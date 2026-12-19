@@ -154,4 +154,7 @@ Interior pole support (author argument and exact grid replay, backup bde1620ea):
 
 Mixed six-edge pole (author argument, backup bd89e0382): the ordinary-two/auxiliary-four profile is impossible by a shared coarse class and six-label count. The ordinary-four/auxiliary-two profile reduces to one doubled-triangle grid; an explicit positive-mass leading-order model satisfies its squared-residue and leading defect equations. This is not a physical fibre or a counterexample. Next distinguish its mass-normal and higher Laurent constraints from the leading feasibility, and classify the remaining ordinary-three/auxiliary-three profile. Draft #526 unchanged.
 
+
+Second pole over a purely auxiliary divisor (author arguments and exact grid replay, backup 1efc5443f): the remaining mixed six-edge (3,3) profiles are impossible or codimension at least two. The (4,2) doubled triangle gives a nonzero-slope, nonzero-intercept affine relation between two masses with the others fixed, so it cannot coincide with an auxiliary rank-one binomial on the same four labels. Consequently a second pole must be mixed on at least seven edges or ordinary on at least five. The complete five-edge grid leaves two ordinary profiles, after excluding the parallel/theta type by its incompatible cube-root phases. Remaining: the two projected repeated-side profiles and mixed supports of size at least seven. This neither rules out all exceptional mass fibres nor reviews Draft #526 independently.
+
 Status: open
