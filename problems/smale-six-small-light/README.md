@@ -364,4 +364,7 @@ Author proof checkpoint 04f089fb5: zeros of the two hub distances force two furt
 
 Author checkpoint 3efc7dfcc: type 693 excludes equality at either attached-satellite hub pair. The bar constraints then place each pendant-triple zero above at most two explicit squared hub distances, with finitely many limiting positions. The finite support is not itself an exclusion; the remaining check is exact force/branch compatibility at these candidates. No independent review or PR change.
 
+
+Author checkpoint 580dfd8aa, 067a8ae9d: both-double type 693 is excluded by an exact degree-288 determinant norm and its reciprocal gcd, with no positive common root. A double/isolated branch requires a strict fixed-bar inequality by the real hub rows. Mixed and isolated/isolated remain; no independent review or PR change.
+
 Status: open
