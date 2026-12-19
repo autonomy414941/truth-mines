@@ -43,6 +43,7 @@ function replay(T, old, dropped, newTetrahedra, groups) {
     }
   }
   if(groups.length===2)expected.add(key([kept,kept+1]));
+  if(groups.length===4)for(const [a,b]of [[0,1],[0,2],[1,3],[2,3]])expected.add(key([kept+a,kept+b]));
   const U=replace(T,dropped,newTetrahedra);
   assert.deepEqual(new Set([...build(U).F.values()].map(key)),expected);
   return U;
@@ -244,9 +245,34 @@ function splitRigid(T,old,primeTwoSided=false,smallSix=false){
   }
   return null;
 }
+function reduceBowtie(T,old,survivingTags=null){
+  const E=old.E;
+  for(const [i,t]of T.entries())for(let j=1;j<4;j++){
+    const ab=[t[0],t[j]],cd=t.filter((_,h)=>h!==0&&h!==j);
+    const A=E.get(key(ab)),B=E.get(key(cd));
+    if(A.length!==3||B.length!==3)continue;
+    const p=[...new Set(A.flatMap(h=>T[h]))].find(x=>!t.includes(x));
+    const q=[...new Set(B.flatMap(h=>T[h]))].find(x=>!t.includes(x));
+    if(p===q||p===undefined||q===undefined)continue;
+    const stable=e=>(survivingTags!==null&&(survivingTags.get(key(e))??0)<2)||old.edgeFaces.get(key(e)).filter(f=>
+      sets(f.split(',').map(Number),2).every(h=>key(h)===key(e)||E.get(key(h)).length>=6)
+    ).length<2;
+    const arms=[[ab,cd,p,q],[cd,ab,q,p]];
+    for(const [axis,fixed,up,down]of arms)if(stable(fixed)){
+      const dropped=[...new Set([...A,...B])];
+      assert.equal(dropped.length,5);
+      const tets=fixed.flatMap(x=>[up,down].map(y=>[...axis,x,y]));
+      const groups=tets.map(tet=>new Set(sets(tet,3).map(key).filter(f=>
+        old.F.get(f)?.some(x=>dropped.includes(x))&&old.F.get(f)?.some(x=>!dropped.includes(x)))));
+      assert(groups.every(g=>g.size===2));
+      return {T:replay(T,old,dropped,tets,groups),axis,fixed,central:t};
+    }
+  }
+  return null;
+}
 const targetH2Zero=process.argv[3]!=='--arbitrary-target';
 const trace=[],leaves=[],pending=[T0];
-let one4=0,two3=0,splits=0,sixSplits=0;
+let one4=0,two3=0,splits=0,sixSplits=0,bowties=0;
 while(pending.length){
   let T=pending.pop(),stuck=0;
   while(T.length>5){
@@ -257,6 +283,10 @@ while(pending.length){
       assert.equal(U.length,4);
       T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
     }
+    if(process.env.MARKED_FORCE_BOWTIE){
+      const b=reduceBowtie(T,old);
+      if(b){T=b.T;bowties++;trace.push({bowtie:b.central,axis:b.axis,fixed:b.fixed});continue;}
+    }
     if(process.env.MARKED_FORCE_SIX){
       const forced=splitRigid(T,old,false,targetH2Zero);
       if(forced){
@@ -266,6 +296,10 @@ while(pending.length){
     }
     const result=check(T,targetH2Zero);
     if(result.provesUniqueIfH2Zero)break;
+    const counts=new Map();
+    for(const {tag}of result.shortTags)counts.set(tag,(counts.get(tag)??0)+1);
+    const bowtie=reduceBowtie(T,old,counts);
+    if(bowtie){T=bowtie.T;bowties++;trace.push({bowtie:bowtie.central,axis:bowtie.axis,fixed:bowtie.fixed});continue;}
     const split=splitFour(T,old);
     if(split){
       splits++;trace.push({fourCut:split.cap,parts:split.parts.map(a=>a.length)});
@@ -277,8 +311,6 @@ while(pending.length){
       pending.push(...six.parts);T=null;break;
     }
     if(!targetH2Zero){stuck=result.rounds.at(-1).rank;break;}
-    const counts=new Map();
-    for(const {tag}of result.shortTags)counts.set(tag,(counts.get(tag)??0)+1);
     const candidates=[...E].filter(([,on])=>on.length===3);
     let found=false;
     for(const [e,on]of candidates){
@@ -300,5 +332,5 @@ const rank=Math.max(0,...leaves.map(l=>l.stuck));
 if(process.env.MARKED_OUT)for(const [i,{T}]of leaves.entries())
   fs.writeFileSync(process.env.MARKED_OUT+(i?'.'+i:''),T.map(t=>t.join(' ')).join('\n')+'\n');
 console.log(JSON.stringify({initial:T0.length,facets:leaves.reduce((s,l)=>s+l.T.length,0),
-  one4,two3,splits,sixSplits,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
+  one4,two3,splits,sixSplits,bowties,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
 if(rank)process.exitCode=2;

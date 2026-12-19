@@ -1,0 +1,123 @@
+# Five-tetrahedron octahedral sides of marked eight-edge bonds
+
+Throughout this note, an eight-edge bond in the marked dual graph
+is an octahedral sphere in the indicated realization. The graph
+identification alone does not mark its six corner labels.
+
+## Shape and recognition
+
+A side with five tetrahedra and eight boundary triangles has no
+interior vertex. Such a vertex would occur in at least four tets
+(its link is a simplicial sphere); its incident tets have at most
+one boundary triangle each, and if there is one remaining tet it
+has at most three boundary triangles by connectivity. In either
+case this gives at most seven boundary triangles. Hence an
+octahedral side with five tets uses exactly its six boundary
+vertices. The exact enumeration in verify-octahedral-bowtie.mjs
+finds six fillings for a fixed labeled octahedral boundary.
+With opposite pairs ab, cd and pq, one normal form has central
+tet abcd and four other tets abcp, abdp, acdq, bcdq. Its inside
+dual graph is a bowtie (two triangles meeting at one vertex only),
+with two outward ports at each of the four noncentral tets.
+
+Conversely, a bond side of that dual type in any closed
+combinatorial 3-manifold has the same shape. The two triangles
+are true edge links. Their defining edges in the central tet
+are disjoint: the two pairs of ridge omissions are disjoint and
+cover the four vertices. Call them ab and cd. In the first
+edge link the two other tets have an extra vertex p outside
+abcd, and the second likewise q. If p=q, the four noncentral
+tets pairwise share ridges, violating the induced bowtie. Thus
+these six vertices are distinct and its eight port triangles
+are exactly the octahedral boundary. This does not identify the
+two ports of any one noncentral tet across an arbitrary marked
+comparison.
+
+## Caps and the precise ambiguity
+
+The two octahedral diagonals ab and cd are interior edges of
+the small side. Neither can occur in the retained other side:
+the full star of each is the corresponding dual triangle.
+More generally a non-boundary edge cannot occur in both sides
+of a spherical cut, since its connected cyclic link would then
+cross a port containing the edge. Once the boundary corners
+are identified (for example from a rigid retained side), one
+can cap the big side using four tets around either ab or cd.
+The presence in the small side already follows from two marked
+ports of one noncentral tet. A quadrilateral disk using either
+of these diagonals exists in the small side, giving a four-tet
+cap of that small side by the disjoint third diagonal rule.
+Therefore both sides admit shrinking synchronized caps if their
+corners are identified and the other side has at least five
+tetrahedra. This sharpens a test based solely on finding an
+existing two-triangle equatorial disk in the side to be capped.
+
+Without corner identification, replacing the five side tets
+by four with axial edge pq would need to pair each port of
+the p arm with a port of the q arm, according to its two
+equatorial corner labels. Each arm has two leaf tets and
+their two ports. The abstract possibilities are exactly the
+16 bijections taking each leaf's two ports to different
+opposite leaves (choose a bijection independently at each
+of the four leaves). This counts abstract boundary assignments,
+not realizable global comparison competitors; pq can also
+be present on the retained side and prevent using that cap
+there. For cap along ab the two p leaves preserve their own
+port pairings; the relative pairing across the q leaves and
+attachment of the resulting four-cycle depend only on the q
+arm's two orientation bits. Symmetrically for axis cd. In
+particular if one arm's labeling is known on its ports
+relative to the central tet, choosing the opposite arm's
+axis makes the corresponding four-tet capped graphs agree;
+no matching of the unresolved arm's two ports within each
+of its leaves is needed, since each such leaf's ports go
+to the same cap tet.
+
+The two interior edges of the bowtie have legal individual
+3-to-2 moves in both triangulations, since their equatorial
+triangles are absent in the bowtie and would otherwise use the
+other interior edge on the opposite side. This does not by
+itself synchronize those moves: the two arm orientation bits
+are the graph-marked obstruction. The next issue is forcing
+at least one arm's port correspondence from the exterior, or
+excluding a potential comparison in which both arms change.
+
+## One-arm synchronized replacement (arbitrary closed target)
+
+Suppose the ab arm is unmarked but the cd arm is known to keep
+both central-to-leaf transports (with the central facet labeling
+fixed). Replace the entire bowtie by abcp, abdp, abcq, abdq.
+This is a ball on the same octahedral boundary, with internal
+four-cycle ordered by the Cartesian product {c,d} by {p,q}.
+The exterior cannot contain ab because its complete old link
+lies in the bowtie, so gluing introduces no collisions.
+
+For the p leaves abcp and abdp, both old ports of either leaf
+become ports of the corresponding cap tetrahedron. Their unknown
+relative ordering is irrelevant. For the q leaves acdq and bcdq,
+the c-ports attach to abcq and d-ports to abdq. The assumed fixed
+transports determine these choices from the marked graph on both
+realizations. Thus the new dual graph with written outside and
+cap markings is shared. In either capped realization, the
+intersection of the four cap tetrahedra gives ab, the
+intersection of the two p cap tetrahedra minus ab gives p,
+and the intersection of the two q cap tetrahedra minus ab gives
+q. The equally marked square edges identify c,d up to the
+permitted simultaneous interchange. A marked simplicial
+isomorphism of the capped pair therefore extends to the original
+five-tet balls by restoring the normal form on these vertices.
+This avoids a separate reconstruction theorem for the small side.
+A minimal nonidentity marked comparison cannot have a bowtie
+with an inactive arm.
+
+A degree-three pair is known in both realizations and its
+ridges can only retain or transpose that pair. Around its
+complete link the number of such transpositions is even. In
+particular the arm is inactive if at most one of its ridges
+can transpose it, e.g. two of the three ridges contain another
+known short pair. The checker also reuses the surviving possible
+short-tag modes from global pruning. This is a valid
+synchronized recursive reduction without an assumption on
+target homology or on either entire boundary being premarked.
+The source homology assumption of downstream peeling is
+preserved because the operation replaces one ball by a ball.
