@@ -33,6 +33,7 @@ public import TruthMines.YangMills4DMassGap.QuadraticRGVarianceAndEffectiveOSCor
 public import TruthMines.YangMills4DMassGap.CoarseZeroMomentumGlueballSusceptibilityAndCollarCoercivity
 public import TruthMines.YangMills4DMassGap.OctahedralRGSymmetryAndMultiscaleContinuumBridge
 public import TruthMines.YangMills4DMassGap.CoarseEffectiveRGSusceptibilityAndOSQuotientBridge
+public import TruthMines.YangMills4DMassGap.PhysicalScaleRGCollarContractionAndDimensionalTransmutation
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -922,6 +923,38 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        plus the lossless `Xi_exp`-free mass-tilted coarse RG susceptibility master corollary
        `0 < mu_RG / d_RG <= mu_RG / delta_RG <= Delta_OS(delta_RG) <= m_gap <= (-ln c_RG) / delta_RG`
        (`dyadicPhysicalRGScale_susceptibility_and_osQuotient_continuum_massGap_bridge`).
+   - **Two-Loop Asymptotic-Freedom RG Scale-Depth & Perturbative Anti-Screening, Physical-Block
+     3D Collar-to-Coarse Contraction & Transverse Spacetime Isotropy, and `c_RG`-Free Multi-Channel
+     `OSQuotientSpace` Continuum Mass-Gap & Non-Triviality Equivalence**
+     (`PhysicalScaleRGCollarContractionAndDimensionalTransmutation`):
+     - Exact dyadic physical-scale additivity `dyadicPhysicalRGScale (2^m * d_RG) a = dyadicPhysicalRGScale d_RG a + m`,
+       closed-form logarithm of `twoLoopLatticeSpacing N Lambda_L beta`, non-asymptotic two-sided
+       two-loop RG running-step & dimensional-transmutation block-size sandwiches, exact
+       asymptotic-freedom linear running slope `12 pi^2 / (11 N^2 ln 2)`, computable UV perturbative
+       RG horizon `uvPerturbativeRGScale N beta` (`1 / (4 ln 2)` logarithmic growth, scale separation
+       `r_UV(beta) / k_phys(beta) -> 0`), and unconditional (`beta`-only, 4D-volume-uniform)
+       `Omega_N(beta^{-7/4})` variance, positive-time drop, and 4D susceptibility lower bounds
+       (`beta^2 Var_{w_{r_UV(beta)}}(O_{0^{++}}) >= c_anti(N) beta^{1/4} -> +infty`:
+       `asymptoticFreedom_dyadicPhysicalRGScale_and_uvPerturbative_antiScreening`).
+     - Coarse spatial-boundary-collar covariance contraction `HasCoarseSpatialBoundaryCovarianceDecay`
+       and planar spatial clover `zeroSlicePlanarSpatialClover`, proving that physical-block (`2^k`)
+       `HasSpatialCollarConditionalVarianceFloor` simultaneously yields step-by-step and antipodal
+       `(0, M_0)` coarse collar contraction, all-channel coarse exponential clustering &
+       susceptibility ceilings, and simultaneous microscopic `1 x 1` fine-lattice even-time
+       exponential clustering (with converse sufficiency of single-pair antipodal `(0, M_0)` coarse
+       collar contraction), plus all-lag coarse OS positive-semidefinite bilinear Cauchy-Schwarz and
+       4D-symmetric `Equiv.swap 0 1` equal-time 3D spatial dominance of `O_oct` by
+       `weightedAxisConnectedCorrelator wk 1 O23`
+       (`coarseEffectiveRG_physicalBlockCollar_and_transverseIsotropy_reduction`).
+     - Single-input (`c_RG`-free & per-channel-hypothesis-free) variance-normalized multi-channel
+       `OSQuotientSpace hGamma` construction from physical-block 3D spatial-collar contraction alone
+       (`|Gamma o1 o2 r| <= q_RG^(r + 1)`, `(Gamma o o 0)^(r + 1) <= Gamma o o r`,
+       `osQuotientShiftOpNorm hGamma hbd 1 <= q_RG < 1`, simultaneous physical-unit microscopic
+       fine-lattice clustering at rate `(-ln q_RG) / d_RG`), exact 3-way `0^(++)` non-triviality
+       equivalence `osChannelClass hGamma none != 0 <-> 0 < Gamma none none 0 <-> exists c_RG > 0, ...`,
+       automatic spectral-gap sandwich for any surviving channel, and per-channel-hypothesis-free
+       `H_cont` + `OSQuotientSpace` unification
+       (`physicalScaleCollar_varianceNormalized_osQuotient_and_nontriviality_iff`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
