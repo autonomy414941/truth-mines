@@ -319,3 +319,13 @@ last_worker=w-c842
 
 ### Actual obstruction inside a 3-sphere (exact computation)
 Unbounded stacked-star recognition is false: a certified 85-tetrahedron combinatorial 3-sphere contains a 30-tetrahedron induced cubic dual patch, with connected outside and 13 triangle contractions to K4, but no common apex. A standalone finite checker verifies all vertex links, triviality of the fundamental group, and 190 elementary collapses after removing one facet. The earlier 8-step recognition range is unchanged. The fixed exterior-corner-map replacement is also impossible: the minimal outside chart has boundary dual with three triangles, versus seven in the induced inside dual. A same-full-dual counterexample to Kalai has not been constructed. Next concrete route: change the exterior corner identifications, seeking two exterior completions with the same port-labelled tetrahedral dual but different boundary dual types. Closest known planar Perles example (Doolittle arXiv:1809.00662 §3) has a nonstacked dual; Haase–Ziegler assumes a stacked ambient polytope, not stacked patch dual. No novelty or minimality claim beyond these comparisons. Exact unsubmitted fork certificate e16ff8fc8.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+### Full dual of the false-star example is rigid (independent computation)
+The 85-tetrahedron example cannot be promoted into a same-whole-dual counterexample by reinterpreting either its exterior or interior. The marked checker with arbitrary target reaches rank zero without graph moves; an independent checker starts at dirty rank one, removes 58 modes, and reaches zero. The source is the previously certified sphere, but the target is any closed combinatorial 3-manifold, without orientability or homology assumptions. This supersedes the conditional central-patch enumeration and closes this particular whole-dual candidate, not Kalai's question. Certificate/status: fork 105734144. All 109 legal one-move neighbors also close under independent peeling. A useful new candidate must survive the one-sided test or use different gluing constraints to produce genuinely different full realizations.
