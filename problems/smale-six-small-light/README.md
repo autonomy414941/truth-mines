@@ -151,4 +151,7 @@ Interior mass-divisor route (author argument, backup d7e5161df, no new PR): at a
 
 Interior pole support (author argument and exact grid replay, backup bde1620ea): full cell adjacency rules out purely ordinary four-edge strongest poles at a generic vertical mass divisor. The last three-ordinary/two-auxiliary profiles are excluded by centre of mass, the fixed log-mass normal, or two independent mass constraints; thus no mixed support of size at most five survives generically. At any support size the depth graph after collapsing parallel edges is a union of paths, not mixed cycles. The six-edge mixed case reduces to two groups sharing one column, of sizes (2,4), (3,3), or (4,2); cancellations between subclasses in those shared columns remain unclassified. This is progress on excluding interior mass divisors, not on all exceptional sets or on independently reviewing Draft #526.
 
+
+Mixed six-edge pole (author argument, backup bd89e0382): the ordinary-two/auxiliary-four profile is impossible by a shared coarse class and six-label count. The ordinary-four/auxiliary-two profile reduces to one doubled-triangle grid; an explicit positive-mass leading-order model satisfies its squared-residue and leading defect equations. This is not a physical fibre or a counterexample. Next distinguish its mass-normal and higher Laurent constraints from the leading feasibility, and classify the remaining ordinary-three/auxiliary-three profile. Draft #526 unchanged.
+
 Status: open
