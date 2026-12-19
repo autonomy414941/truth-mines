@@ -352,4 +352,7 @@ Nine-edge hinge closure (8cc50d7d6): 655 is excluded. For finite R, the limiting
 
 922 residual reduction (bc0981470): author proofs exclude equal appendage lengths, equal-phase common satellites at infinity, and the equal-radii opposite-sheet pair. The sole remaining 922 regime has unequal appendage lengths, common satellite radii swapped with exact midpoint symmetry, all three poles in the same column at the zero hub place, and both appendage coordinates O(d) at infinity. The mixed-phase limiting equations in that mirrored regime are not yet contradicted. Nine-edge total remains 17 of 21 types excluded; other open types 693,700,1880. No independent review.
 
+
+Mirrored 922 checkpoint (211aea6a6): the zero-hub-place finite limit after opposite column rescaling has *positive nonzero squared metrics* on every edge involving a nonhub. A zero would be the sole singular interaction in an appropriate finite row, and chasing possible negative squared metrics through the nonhub imaginary equations contradicts the fixed appendage lengths. Their signed roots need not be positive, so the remaining obstruction is to match the allowed signs and scaled zero-place rows with the mixed-phase infinity rows. Overall nine-edge count remains 17/21 excluded author-side, not independently audited.
+
 Status: open
