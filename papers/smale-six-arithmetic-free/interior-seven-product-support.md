@@ -1,0 +1,150 @@
+# At least four seven-products vary on any hypothetical physical six-body arc
+
+Author proof, independent audit not completed. This is a
+route separate from fixed-distance profile enumeration:
+it applies even if all fifteen individual distances
+vary. It supplies a necessary union-of-poles target
+for the exceptional-mass first-limit classification
+of Chen--Tong, arXiv:2610.23329v1, whose abstract leaves
+exceptional masses to Part II.
+
+For each edge ij let X_ij=r_ij^2 and let P_ij be the
+seven-product of X_ij with the six X-products on the
+complementary four labels. In a Laurent valuation
+write x_ij=v(X_ij), p_ij=v(P_ij), T=sum x_ij,
+s_i=sum_{j!=i} x_ij, and P_i=sum_{j!=i}p_ij. Direct
+counting gives
+    p_ij=2*x_ij+T-s_i-s_j,
+    sum p_ij=7*T,   P_i=3*T-2*s_i.
+Thus
+    28*x_ij = 14*p_ij+4*sum p_ij-7*(P_i+P_j).
+These identities also hold as multiplicative monomial
+identities after integer exponent clearing. In particular
+if every P is fixed, the same is true of every distance.
+
+Let S be the support of the nonconstant P functions on
+the complete normalization. Every such label has a
+negative valuation somewhere, since a nonconstant
+meromorphic function has a pole. The planar
+Cayley--Menger relations on all four-point subsets
+require tropical balance: in each nonzero determinant
+the minimum valuation among its distinct monomials
+is attained at least twice. Substitute the linear
+p-to-x formula above. The exact rational arrangement
+check `verify-seven-product-sparse-support.py` shows:
+* With one or two variable P labels, no negative
+  coordinate of p is possible.
+* With three variable labels, the nonmatching types
+  are star, triangle, four-vertex path, and a
+  two-edge path plus disjoint edge. The only negative
+  direction permitted is (-1,-1,-1) on the star.
+  (A three-edge matching is handled below without
+  using this filter.)
+
+The script explicitly constructs and collects equal
+monomials of the four-point Cayley--Menger
+determinants before substituting coefficients;
+different monomials that project to identical
+valuation forms still count separately. For two
+coordinates it checks all breakpoints and intervals
+in each p1=+/-1 chart and the vertical directions.
+For three, fix any specified negative coordinate
+to -1. The equality lines of all surviving forms,
+their vertical lines and intersection x coordinates
+partition the plane into slabs and boundary
+verticals. For each take a representative x,
+then all height breakpoints and intervening samples
+in y. Order comparisons are constant in each
+resulting cell, so this is a complete exact test.
+For the star the unique passing negative sample
+has both coordinates exactly on their grid
+boundaries and is its own zero-dimensional cell.
+
+## The remaining star direction contradicts a force row
+
+Label the variable products AB,AC,AD, and the remaining
+bodies E,F. Scale valuation units so the direction
+p=(-1,-1,-1) produces the following integer x orders
+by the 28x formula (i.e. multiply all x orders by
+28): all distances squared within A,B,C,D have
+order 2, AE and AF have order 9, pairs from
+B,C,D to E,F have order -5, and EF has order -12.
+Place A at zero by translation. Let N be the
+largest pole order among either coordinate of
+E,F (N>0 since EF diverges). Choose the pole
+column z and, say, E attaining it; bounded other
+choices of gauge are not required. E's strong
+A force then has growth N+27/2. F cannot match
+that order: if it had z pole order N too, both
+w complementary orders would be N+9 and EF
+squared would have order at least 9, impossible.
+If no body among B,C,D has z pole order at least
+N+21/2, then their z forces, with squared
+A metrics of order 2, have growth strictly
+below N+27/2, and the linear centre term
+also has strictly lower growth. This leaves
+the E force unmatched in the A row.
+
+But such a body j in B,C,D with z pole order
+N_j≥N+21/2 is impossible directly by metrics.
+Its w coordinate has order N_j+2. Since EF
+squared has order -12 while the z difference
+of E,F has order at least -N, their w difference
+has order at most N-12. At least one of E,F
+then has a w coordinate of order at most N-12.
+Against that point, j's z difference is
+dominated by its own pole, and j's w difference
+by the other point. Its squared distance thus
+has order at most -(N+21/2)+N-12=-45/2,
+contradicting the required -5. No star pole.
+
+## A three-edge matching cannot be the support either
+
+If p is supported on three pairwise disjoint
+edges, the inverse identity forces their three
+individual squared distances all proportional
+on the physical arc, and within each pair of
+two matched pairs the four cross squared
+distances are proportional to each other.
+Indeed the valuation coefficients in the formula
+are identical within each such class. The
+quotients have divisor zero globally, so the
+constants of proportionality are strictly
+positive from the physical arc.
+
+For any two matched pairs A1,A2 and B1,B2,
+consider a cross squared distance divided by
+the first pair's squared distance. If nonconstant
+it has a zero on the complete curve. Rescale
+over a finite square-root cover so the first
+pair's squared distance is always 1 and put
+its points at (0,0),(1,1) in isotropic columns
+(only ratios are used here). The second pair's
+squared distance is a fixed positive constant,
+while all four cross metrics tend to zero.
+Subtracting the two equations for each B
+position shows its coordinate sum tends to 1
+and its product tends to zero; hence both
+coordinates are bounded and its limit is
+either (1,0) or (0,1). The relative squared
+metric for the two B points tends to either
+0 or -1, contradicting that fixed positive
+constant. Thus the cross/internal ratio is
+constant for each pair of matched pairs.
+Then all fifteen squared distances are
+positive constant multiples of one squared
+distance on the physical arc. Constant
+normalized inertia forces that common
+factor constant as well. No matching arc.
+
+It follows that at least four distinct seven-
+product labels must have poles somewhere
+on a hypothetical physical six-body curve.
+Thus a fixed positive mass vector for which
+the complete first-limit conditions permit
+negative orders in at most three distinct P
+labels cannot support any physical arc. This
+does not say the fourth pole labels occur at
+one place, nor does it establish the required
+label bound over the full exceptional-mass
+arrangement.
