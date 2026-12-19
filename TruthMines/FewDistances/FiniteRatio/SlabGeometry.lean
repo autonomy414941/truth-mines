@@ -883,7 +883,7 @@ theorem typed_slab_obstruction
     have e0 := encode_lt (fun i=>decide (e i))
     have oo : o₀<8 := by dsimp [o₀]; rw [Nat.shiftRight_eq_div_pow]; norm_num; omega
     exact lt_of_le_of_lt Nat.and_le_left oo
-  have orient : o &&& (a >>> 4)=o := by simp [o]
+  have orient : o &&& (a >>> 4)=o := by rw [show o=o₀ &&& (a >>> 4) from rfl, Nat.and_assoc, Nat.and_self]
   have tr (i : Fin 7) : a.testBit i.val=true ↔ T i := by
     change (encode _).testBit i.val=true ↔ _
     rw [encode_bit]
