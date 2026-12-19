@@ -106,6 +106,34 @@ function splitFour(T,old){
   }
   return null;
 }
+function stackedFill(boundary){
+  let F=boundary;
+  const fill=[];
+  while(F.length>4){
+    const verts=[...new Set(F.flat())];
+    const v=verts.find(x=>F.filter(f=>f.includes(x)).length===3);
+    if(v===undefined)return null;
+    const star=F.filter(f=>f.includes(v));
+    const base=[...new Set(star.flat())].filter(x=>x!==v);
+    if(base.length!==3||F.some(f=>key(f)===key(base)))return null;
+    fill.push([v,...base]);F=F.filter(f=>!f.includes(v)).concat([base]);
+  }
+  fill.push([...new Set(F.flat())]);
+  return fill;
+}
+function repairStackedFill(fill,boundary,exists,edgeExists){
+  const ports=new Set(boundary.map(key));
+  const tris=[...new Map(fill.flatMap(t=>sets(t,3)).map(f=>[key(f),f])).values()];
+  let T=fill;
+  for(const f of tris)if(!ports.has(key(f))&&exists(key(f))){
+    const old=T.filter(t=>f.every(v=>t.includes(v)));
+    assert.equal(old.length,2);
+    const uv=old.map(t=>t.find(v=>!f.includes(v)));
+    assert(!edgeExists(key(uv))&&!T.some(t=>uv.every(v=>t.includes(v))));
+    T=T.filter(t=>!old.includes(t)).concat(sets(f,2).map(e=>[...uv,...e]));
+  }
+  return T;
+}
 function splitRigid(T,old,primeTwoSided=false,smallSix=false){
   const fixed=new Set();
   for(const f of old.F.keys())
@@ -137,7 +165,7 @@ function splitRigid(T,old,primeTwoSided=false,smallSix=false){
         assert.equal(cut.size,8);
       }
     }
-    if(cut.size<6||cut.size>maxCut||Math.min(q.length,T.length-q.length)<=(smallSix&&cut.size===6?3:cut.size))continue;
+    if(cut.size<6||cut.size>maxCut||Math.min(q.length,T.length-q.length)<=(smallSix?3:cut.size))continue;
     const boundary=[...cut].map(f=>f.split(',').map(Number)), counts=new Map();
     const verts=new Set(boundary.flat());
     for(const f of boundary)for(const e of sets(f,2)){
@@ -189,20 +217,27 @@ function splitRigid(T,old,primeTwoSided=false,smallSix=false){
       remaining.set(a,new Set(old.G[a].filter(([b])=>!part.has(b)).map(([b])=>b)));
     if(!connected(remaining))continue;
     const caps=[boundary.map(f=>[...f,apex]),boundary.map(f=>[...f,apex])];
-    if(smallSix&&cut.size===6){
-      const [u,v]=sets([...verts],2).find(e=>!counts.has(key(e)));
-      const base=[...verts].filter(w=>w!==u&&w!==v);
-      const tube=old.F.get(key(base));
+    if(smallSix){
+      const stacked=stackedFill(boundary);
       for(const side of [true,false]){
-        const already=tube&&tube.some(i=>part.has(i)===side);
-        const s=Number(!side);
-        if(!already)caps[s]=[[u,...base],[v,...base]];
-        else{
-          assert(!(old.E.get(key([u,v]))??[]).some(i=>part.has(i)===side));
-          caps[s]=sets(base,2).map(e=>[u,v,...e]);
+        const s=Number(!side), inside=on=>on?.some(i=>part.has(i)===side);
+        if(stacked){
+          caps[s]=repairStackedFill(stacked,boundary,f=>inside(old.F.get(f)),
+            e=>inside(old.E.get(e)));
+        }else if(cut.size===8){
+          for(const uv of sets([...verts],2))if(!counts.has(key(uv))){
+            const equator=[...verts].filter(w=>!uv.includes(w));
+            const good=sets(equator,2).some(d=>!counts.has(key(d))&&
+              equator.filter(w=>!d.includes(w)).every(w=>inside(old.F.get(key([...d,w])))));
+            if(!good)continue;
+            assert(!inside(old.E.get(key(uv))));
+            caps[s]=sets(equator,2).filter(e=>counts.has(key(e))).map(e=>[...uv,...e]);
+            break;
+          }
         }
       }
     }
+    if(caps[0].length>=T.length-part.size||caps[1].length>=part.size)continue;
     const parts=[T.filter((_,i)=>part.has(i)).concat(caps[0]),T.filter((_,i)=>!part.has(i)).concat(caps[1])];
     for(const t of parts)build(t);
     return {cut:[...cut],parts,repaired};
