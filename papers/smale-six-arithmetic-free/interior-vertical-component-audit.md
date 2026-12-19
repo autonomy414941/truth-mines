@@ -994,3 +994,28 @@ the single real root gives argument 0 or 180, and cannot pair
 with a nonreal value in that range. The nonreal conjugate pair
 also cannot differ by a positive multiple of 120. This replaces,
 rather than uses, the invalid signed-total proof.
+
+The ordinary six profile (6,222), with the full 2x3 occupancy,
+also has a repair. Orient z uniformly between the two rows. In w
+let u_i be the residue of the edge that moves forward on side i
+of the w triangle, v_i the residue of the reverse edge.
+Their quotient v_i/u_i is pure imaginary and nonzero by the
+squared equations. The normal components are u_i+v_(i-1) and
+v_i+u_(i-1). Realness of these after common rescaling forces
+u_i=p_i+i*t, v_i=q_i-i*t, with real p_i,q_i and constant t,
+using the three-cycle. Then p_i*q_i=t^2>0; t=0 would already
+make the pure imaginary quotient impossible. The true directed
+w side differences are proportional to S_i=u_i+v_i=p_i+q_i.
+If S_i and S_j have the same sign, u_i/u_j is real by the squared
+identities; their common nonzero imaginary part gives p_i=p_j.
+For opposite signs the ratio is pure imaginary, and hence
+p_i*p_j=-t^2, giving p_j=-q_i and S_j=-S_i.
+Thus the three real nonzero S_i have equal absolute values.
+They cannot sum to zero. This uses no equality of signed totals.
+
+The (33,222) ordinary six profile is unaffected: the two centres
+of the literal K2,3 share their w subclass, and each singleton
+intermediate has two incident edges with equal directed w
+difference away from it. Its w force row makes its two residues
+opposite. All three intermediate log-normal entries vanish, so
+the support is too small for an auxiliary rank-one divisor.
