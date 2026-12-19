@@ -701,3 +701,10 @@ Parked; no PR. At adjacent lengths a three-dimensional compression rules out the
 **Argument, not Lean or independent review.** For an early double grade at least two positions before the first switch, its opposite-letter orbit dies after two further steps. Even at middle length two its last image belongs to the tested lower flag, so the compressed product still forces the needed short zero.
 
 Parked; no PR. The unaligned grade just before the first switch also closes by the rank-one turn. The remaining switch and middle-run exceptions are not established; four and five runs also remain.
+
+
+## Near three runs: central double grades and coefficient traces
+
+**Argument, not Lean or independent review.** In the middle-run double-grade branch, trace and determinant on the nil compression force all coefficient tests once the last power is in the initial pure span. In the equality case with one extra B rank, the two opposite nil tests have incompatible last nonzero powers, allowing the remaining powers to be allocated within budget. The first middle grade is also excluded in the anchored case, with either one or two pure-tail vectors.
+
+Parked; no PR. Reopen at the outer-switch double grades, unstable anchors or four/five runs. The general carrier and DFA bounds remain unchanged.
