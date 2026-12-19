@@ -1920,3 +1920,63 @@ remaining alternatives are pure ordinary K5/K6 or mixed
 supports of at least ten. The certificate for this branch
 does not imply the general all-positive-mass theorem or
 independent review of Draft #526.
+
+## A two-group mixed-ten subcase: four auxiliaries with one w value
+
+Suppose the ordinary group is a literal K4, and the four auxiliary
+labels have only one common leading w coefficient W. Overlap is
+forced by label count. Thus the ordinary vertices lie in the
+shared z origin coarse class and each far vertex is auxiliary.
+The nonzero origin auxiliary source forces one ordinary vertex
+in the origin row, so three are far, and the fourth auxiliary E
+is not an ordinary vertex. E's source could not be canceled in
+a new far row, hence E is in one of the existing rows, say A's.
+There are five support labels (origin, A,B,C,E). The log-normal
+need not have all five entries nonzero, but must include E and
+at least three others to match the auxiliary rank-one quadric.
+All possible cell assignments are therefore either four
+singletons including E, with one other label excluded, or
+all five with one two-label cell and three singletons. Each
+partition has three choices of two positive cells up to a
+common sign. There are respectively 12 and 30 assignments.
+
+Normalize W=1 and set the common normal scale to 1 with the
+two free leading unit changes, as in the sourced K4. Write
+L_A=m_A+m_E, L_B=m_B, L_C=m_C, and M=L_A+L_B+L_C.
+The extra auxiliary entry fixes z_A=2*N_E/m_E, and the
+auxiliary barycentre fixes z_C=-(L_A*z_A+L_B*t)/L_C for
+t=z_B. The ordinary degree sums are D_i=N_i-m_i*z_i/2
+(in particular D_0=N_0). The z force is -M at the origin
+and L_i at each corresponding far ordinary vertex, so the
+quadratic Q(t)=sum(D_i*z_i-L_i*z_i^2) must vanish. For
+p=u_0A, the six edge numerator formulas from the sourced
+K4 are unchanged except H=z_A*(t-z_C),
+X=p*H, Y=D_0*z_A*t-M*z_A*t*z_C-p*t*(z_A-z_C),
+G_i=D_i*H, and u_0C numerator G_0-X-Y. For example Y/H
+comes directly from the origin's force equation. Every
+admissible solution has H nonzero and requires all w force
+cubics. Their coefficient t-degree is at most seven:
+each U numerator has t-degree at most two, and each
+difference has degree at most one. The Sylvester
+determinants have t-degree at most 42.
+
+Run verify-interior-four-aux-k4.py for the modular witnesses.
+It independently interpolates the exact formal Sylvester
+determinants at 43 field elements, and checks all 42
+assignments at mass values obtained from (2,3,5,7,11) by
+adjusting one cell's constituent to enforce its rank-one
+quadric over F_1009. In each case Q has degree two and the
+remainders of the three determinant polynomials and their
+t multiples span its two-dimensional quotient space. An
+exact author cross-check using polynomial gcds with Q also
+returned one in all cases. This rank transfers to the
+generic mass field, since row reduction modulo Q only
+divides by its nonzero leading coefficient, present at
+the specialization. Thus the unit is in the ideal of the
+three resultants modulo Q; a common root is impossible at
+a generic point of each auxiliary mass divisor. There is
+no assumption that a general affine-specialization
+failure is enough. This proves only the single-w-class K4
+subcase of mixed ten. Multiple w leading classes among
+four auxiliary labels, splits of ordinary coarse classes,
+and multi-group paths remain.
