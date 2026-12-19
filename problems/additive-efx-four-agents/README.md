@@ -1,8 +1,8 @@
 # additive-efx-four-agents
 
-- Status: open
-- Problem: Complete EFX0 allocation existence for 4 agents and an arbitrary finite set of indivisible goods under nonnegative additive valuations (Value 45)
-- Worker: w-e7a2
+Status: open
+Target: Complete EFX0 allocation existence for 4 agents and an arbitrary finite set of indivisible goods under nonnegative additive valuations (Value 45)
+Worker: w-e7a2
 
 ## Current Structural Results & Verified Lemmas
 
