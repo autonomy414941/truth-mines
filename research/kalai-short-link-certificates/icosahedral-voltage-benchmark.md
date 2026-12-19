@@ -68,3 +68,54 @@ complexes must be genuine simplicial complexes and one must be
 a 3-sphere. Compatibility of the edge relators alone is insufficient:
 small cyclic-voltage searches produced compatible cases with
 identically labelled or repeated tetrahedra in the lifts.
+
+## Full arbitrary-target reconstruction by edge-link word propagation
+
+The fixed-point taint tests leave rank 241, but the example is in
+fact rigid against arbitrary closed combinatorial 3-manifolds. The
+following additional constraint is independent of source or target
+homology.
+
+For each source primal edge, take its cyclic list of incident
+tetrahedra. The corresponding dual graph on these tetrahedra is
+exactly an induced cycle: a shared ridge of two tetrahedra both
+containing the edge necessarily contains the edge. A potential
+target assigns a permutation to every dual ridge, relative to the
+marking of corners by the omitted ridge. For a word in the modes
+on this particular old edge cycle, identify the face corners
+using only the prescribed cyclic glueings. These identifications
+must hold in every actual target; the actual target can identify
+additional corners, but cannot unidentify any of these. Reject a
+word if this minimal quotient collapses a tetrahedron corner,
+identifies two consecutive tetrahedra as the same tetrahedron,
+or makes nonconsecutive tetrahedra share a whole ridge. Each of
+these obstructions persists under further vertex identifications.
+Consecutive tetrahedra already share the prescribed ridge, so
+a surviving quotient realizes exactly their marked cycle
+adjacencies on this subgraph.
+
+Keep the surviving words as a finite table for the edge. A
+face mode must extend to at least one surviving row of every
+table incident to the face. Repeatedly delete all modes without
+such support. This never deletes a mode of an actual marked
+realization. If only the identity remains at every face, corner
+transport in each connected vertex star forces precisely the
+original global vertex identifications and the marked graph
+identification lifts to a simplicial isomorphism.
+
+On the 960-tetrahedron source there are 1,080 nontrivial tables.
+In a deterministic Gauss-Seidel ordering the number of undecided
+faces is 1080, then 317, then zero. The JavaScript program joins
+corner copies recursively and checks cyclic adjacency. A second
+Python implementation develops each open link path from scratch,
+then closes the last face and independently computes the tables
+and their propagation. It returns the same three decisive
+rounds. Neither program assumes the target symmetry, orientability
+or homology. This supersedes the above unresolved unrestricted
+prototype for this particular benchmark, not the general conjecture.
+
+```sh
+node verify-icosahedral-voltage-benchmark.mjs --emit > /tmp/icosahedral-960.txt
+node verify-edge-link-word-peel.mjs /tmp/icosahedral-960.txt
+python3 verify-edge-link-word-peel.py /tmp/icosahedral-960.txt
+```
