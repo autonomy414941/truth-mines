@@ -938,3 +938,35 @@ in the two free masses for any of those finitely many site
 pairs. It rules out the stated coupled, same-column pair at
 generic masses. The argument does not cover site coincidences
 or a third exterior label or auxiliary term at dominant order.
+
+### Three-label contact: dimension bottleneck
+
+In the analogous all-three same-column model with six distinct z
+sites and no subleading or auxiliary term in the chosen balances,
+consider the open branch F_i nonzero and all three exterior edges
+present. Put d_ij=1/(s_i-s_j). Define L_ij, L_ik by the two linear
+equations L_ij+L_ik=-1 and d_ij L_ij+d_ik L_ik=2 F_i'/F_i at each
+outer site i. They are uniquely defined there and are the two
+signed outer potential terms divided by F_i/sqrt(u_i). Symmetry
+of the weighted edge requires nonzero eta_i with
+eta_i L_ij=eta_j L_ji. The first necessary site equation is the
+cycle identity L_12 L_23 L_31=L_21 L_32 L_13. Where it holds, take
+h_i=eta_i^2 for any consistently scaled eta, and A_i^*=F_i^2/h_i.
+Squaring edge terms and eliminating u gives
+
+    Y_j-Y_i=1/((s_i-s_j) h_i L_ij^2 A_i^* A_j^*),
+    Y_i=1/(m_i^2 A_i^*).
+
+In particular the three oriented right sides sum to zero. This
+is a second necessary site equation, before imposing the two
+independent affine conditions on Y. If the two site equations
+have common locus of dimension at most one on the relevant
+square-root cover after discarding all excluded sites and zeros,
+the mass projection has dimension at most two: at each site
+triple the displayed differences leave one free Y parameter.
+This would exclude this fully coupled open contact case at
+generic free exterior masses. I have not proved this dimension
+bound: a shared surface component of the cycle and compatibility
+equations has not been excluded. This is a separate requirement
+from treatment of the F_i=0, missing-edge, auxiliary-dominant,
+and coincident-site strata.
