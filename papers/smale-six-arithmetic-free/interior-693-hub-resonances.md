@@ -204,3 +204,39 @@ coordinates: if any two coincided, its matched leading
 coordinate orders force all three to coincide in both
 columns. Then SQ and SB would have the same limiting
 squared metric, contrary to ell_QS^2≠b_S^2.
+
+## Explicit finite support of the pendant-pole triples
+
+Write X=a_S^2, Y=b_S^2, L=ell_QS^2, V=a^2 and
+delta=X-Y. For finite BP zeros, the proof above gives
+delta≠0 and L≠Y. Choose the column convention w_P=w_Q=d
+at the limit. Put U=d^2 and H=d*(z_S-d) at the limit.
+The two fixed satellite radii give
+    H*[delta-U-H] = Y*U.
+Also z_P-d=(V-U)/d and the fixed SQ bar gives
+    z_Q-d=(1-L/Y)*(z_S-d).
+In the B,P,Q triangle the signed ratio R=(z_Q-d)/(z_P-d)
+is determined by the masses alone. Its absolute value
+is sqrt(m_Q/m_P), and it is negative precisely when B
+is the middle label. This follows from the same
+finite-zero force comparison, with all off-column
+differences nonzero. Thus
+    H=C*(V-U),    C=R/(1-L/Y).
+Consequently the projection of the BP divisor is contained
+in the roots of the explicit polynomial
+    C*(V-U)*[delta-U-C*(V-U)]-Y*U.
+This polynomial is nonzero even if its quadratic coefficient
+vanishes: its value at U=V is -Y*V≠0. At each such U≠0
+the leading z coordinates of B,P,Q and both of S are fixed
+up to the column swap and the sign of d; T has at most two
+choices from its fixed-circle equation. This also holds
+if ST vanishes at the same place. Reflect to obtain the
+corresponding finite list for zeros of TQ.
+
+This support restriction is not yet an exclusion: the
+fixed radii can make the polynomial have finite nonzero roots,
+and a nonconstant meromorphic distance can have all of
+its zeros above finitely many values of another function.
+The actual force and compatibility of the branches at
+these candidates, rather than just this support bound,
+are still required.
