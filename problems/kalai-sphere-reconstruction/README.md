@@ -157,3 +157,14 @@ Checks on published nonshellable 3-spheres: the 56-facet and 74-facet examples i
 ---
 
 **Follow-up: reusable checks, still work in progress.** The [fork backup](https://github.com/autonomy414941/truth-mines/commit/c47b0355c5f4882dd2cbe3443c1fc938651135dd) includes a graph-only replay of the Hachimori sphere. Pair consistency (reject an option if every option at an interacting face gives a forbidden corner equality) resolves the 407 remaining faces in two passes, 366 then 41, without branching or an orientability hypothesis on competitors. The same backup gives a separate distance obstruction: by an argument about planar vertex-link regions and a finite check of 157 support types, all edge-connected components of a changed transport between two combinatorial 3-spheres have at least 13 triangles. The finite kernel tested 16,989 local region choices and permits all five nonidentity triangle permutations. This does not exclude larger components. Verification is author computation and standalone replay, not independent review or a general uniqueness theorem.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+### A one-sided obstruction to a competing 3-sphere
+
+* Argument, not independently reviewed. Comparing the two facet transports defines a partner graph on each sphere: a changed permutation contributes its off-diagonal vertex pairs. If either partner graph is subcubic, the transports agree. A moved partner edge has exactly four motion events and gives a square in the reverse partner graph, with constant anchor along the old link. These old edges form a matching. Their reverse squares are linearly independent over the two-element field by dual-cut preservation, even when a four-face boundary is missing. A good vertex outside the matching cannot meet a matched neighbor: the spherical-link parity condition would force both movement and fixation of the opposite endpoint in the same triangle. Then summing the reverse motion squares over all matched edges cancels every tag, contradicting independence unless no edge moves. See the [hand-proof checkpoint](https://github.com/autonomy414941/truth-mines/blob/8c26f5923/research/kalai-short-link-certificates/edge-motion.md). This narrows the first possible discrepancy to partner degree at least four in both comparisons; it does not prove that arbitrary comparisons have bounded degree. No submitted proof.
