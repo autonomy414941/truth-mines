@@ -216,3 +216,138 @@ lost. Full degree two after this division
 (or three without it) and gcd degree zero
 give the witness. All tests print their counts
 on successful execution.
+
+## Secondary exterior orders: reductions and remaining threshold
+
+Normalize the strongest order to gamma>0 and the internal
+triangle depths to gamma in both columns. The four detector
+labels have a common nonzero absolute w site at depth
+b_0=-2*gamma. E shares A's nonzero z site at gamma, while O
+has zero z site. Let alpha_E=v_0(z_E-z_A)>gamma and
+delta=v_0(w_E-w_A). Then b_0<delta<gamma (otherwise the
+E-A ordinary edge would be stronger); all three w differences
+from E to the literal triangle have that same delta.
+There are only two exterior labels p,q. Let s>0 be their
+maximum exterior ordinary order, with s<gamma. Each exterior
+auxiliary order is <=s from its constant A.
+
+First alpha_E<2*gamma. Otherwise the E-A term of the
+individual w forces at A and E has order
+(3*alpha_E+delta)/2>2*gamma. Other core terms have order at
+most 2*gamma (E-to-other-triangle z depth gamma, w depth
+delta; A's triangle terms have depths gamma). Thus each of
+A,E would need an exterior label with z distance depth
+strictly greater than alpha_E to balance that deep force.
+To see the strictness, whenever an exterior z site matches
+A/E it has absolute z depth gamma, so its absolute w depth
+is >b_0 by the exterior auxiliary bound; its w difference
+to A or E is then b_0, strictly below delta. An exterior
+not matching the A/E z site has z depth at most gamma
+and by the exterior order bound cannot compete. At depth
+at most alpha_E, a matching label's force order is at
+most (3*alpha_E+b_0)/2, strictly too small. The two deeply
+matched exterior labels for A and E would have to be
+distinct. But two labels with absolute w depths >b_0 are
+impossible by w centre, since all four core sites have
+the common nonzero W at b_0. Thus alpha_E<2*gamma.
+
+More generally at most one exterior label can have absolute
+w depth >b_0. If an exterior label has absolute w depth
+<=b_0, its absolute z depth is >=-s-v_0(w)>gamma, by
+the auxiliary bound. A maximal exterior pair edge with
+z depth <=gamma would require w depth 2*s-minus-that-depth
+greater than -gamma>b_0; both endpoints then have absolute
+w depth >b_0, since if both shared a nonzero site at b_0
+or shallower their z depth would instead be >gamma.
+This excludes such a maximal exterior pair edge.
+
+An exterior label p with absolute w depth >b_0 has
+w differences to the whole core at b_0. If it has a
+nonzero z site matching A,B, or E, a maximal core
+edge would need z depth 2*s-b_0>2*gamma. Hence it
+can touch only one of these labels (including A/E,
+by alpha_E<2*gamma). Its mutual edge to the other
+exterior label is lower, since that label has abs w
+depth <=b_0 and z depth >gamma. The fixed A would force
+a maximal auxiliary; the z-force comparison would then
+require w_p/(w_p-w_core)=-2 at the leading scale, which
+cannot hold with absolute w deeper than b_0. A shallower
+z site for such p also cannot supply a positive core
+order at w depth b_0. Thus no matching nonzero core
+site can be maximal in this way.
+
+For an exterior label with abs w depth <=b_0, its
+z depth >gamma makes the z differences to A,B,E all
+of depth gamma. Those three core edges are lower than
+its O-edge unless it aligns in w with E at the relative
+depth delta from the triangle and has w difference to E
+of depth beta>delta; alignments with the literal triangle
+at its internal depth gamma or deeper would already
+give too strong an O-edge. This only potential exceptional
+maximal E-edge would have depths (gamma,beta), where
+beta=2*s-gamma<gamma. Its w coarse class misses both the
+literal triangle and the origin. The normalized exterior
+z-force right sides in that class are lower: the
+exterior labels that share E's nonzero absolute w
+site at b_0 have z order at least -s-b_0 from their
+auxiliary bounds and beta>b_0. Thus the deeper w
+subclass balances must hold, with only E's subclass
+potentially missing and then inferred by antisymmetry.
+An exterior mutual edge at beta would have z depth gamma
+and was just excluded. Hence the possible maximal E-edge
+would require the second exterior-to-E edge at beta.
+Two such edges force the exterior pair to be in a
+deeper w subclass (a singleton among the exterior
+subclasses would be unbalanced). Their z difference
+has depth >gamma, since both their absolute z depths
+are >gamma; this creates a stronger exterior pair
+edge, contradiction.
+
+Consequently a maximal exterior ordinary edge can only be
+p-O, q-O, or p-q, and all selected z depths are >gamma.
+This does not assert that a lower E-edge can be dropped
+from an individual normalized z force: its w denominator
+can amplify it.
+
+If neither exterior auxiliary is maximal, the fixed A
+equations require all three of those ordinary edges or
+none, and the p-O and q-O weights are opposite to p-q.
+For three selected edges of equal ordinary order s, the
+ultrametric minimum in each coordinate must occur twice.
+As the two depths sum to 2*s on each ordinary edge,
+both triples of depths must be constant, say alpha,eta.
+The two w-force equations on the exterior labels
+have no amplified core term (A,B,E z denominators
+have depth gamma<alpha). If eta<=b_0 their right
+sides are lower after normalization, since absolute
+w depths are at least eta and s+alpha+eta=3*s>0.
+If eta>b_0 both exterior absolute w sites have depth
+b_0. A stronger right side would be impossible, and
+an equal right side requires s+alpha+b_0=0; then
+both lower auxiliary orders imply their absolute z
+depths are >alpha, contradicting the selected mutual
+z depth. Hence the right sides are lower in all cases.
+Opposite weights at exterior p then require equal
+scaled z differences to O and q, contradicting the
+selected O-q depth. Thus an exterior zero would need
+at least one maximal exterior auxiliary.
+
+A specific remaining difficulty occurs when an exterior
+p is aligned with E in w, at its relative triangle
+depth delta, while the selected graph contains only
+p-O and p's auxiliary. In a depth-graph treatment
+one can have a missing z depth sum at the O-to-origin
+depth and missing w sums at b_0 (the origin versus
+the common detector w site) and delta (the separate
+E and literal-triangle sites). The class of E at
+delta can contain p despite its E-edge being below
+maximum. Thus dropping E's equation or the amplified
+p-E term is not allowed. The minimal two-edge path
+with the three defects has z depth alpha=v_0(z_p),
+aux w depth b_0, and ordinary w depth delta=b_0+3*s.
+This is also compatible with alpha_E=(4*gamma-delta)/3
+if E-A balances its own w force, so the internal
+E-A ordinary order can equal s. That explains why
+the two-missing-vertex argument for a sourced pair
+cannot simply be repeated. Other auxiliary-presence
+patterns at the weak order are also not yet excluded.
