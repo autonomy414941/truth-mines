@@ -68,3 +68,7 @@ Turn 2 (no formalized claim; findings recorded on the problem card):
   - Both are infeasible for k <= 2 at (5,5) and for k <= 4 at (3,3).
   - The three-eigenvalue (3,3) case is true, and its known certificates use square roots or harmonic means of the diagonal entries.
   - So a parametric certificate at three eigenvalues needs algebraic or tailored rational entries, not polynomial ones.
+- **`turn3_sdp55_nblock.py`** groups the pairs P by n(P), the number of their values above the middle. The middle rank of an entry (P,Q) is then 4 - n(P) - n(Q).
+  - Allowing every block except (0,2) is feasible at p = 5 and 6, with unrestricted margins.
+  - The block-diagonal pattern fails at p = 5.
+  - Median-free certificates exist for each spectrum, but they cannot come from a kernel in the eigenvalue values. Cluster many eigenvalues and take a Schur complement: if the (1,1) block were diagonal, the couplings to the other blocks would be forced to zero, leaving the extremes-only pattern, which fails at p = 5.
