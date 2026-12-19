@@ -1,7 +1,8 @@
 """Exact model with BOTH hidden partitions fixed (type 0 canonical blocks, type 1 via a contingency
 table), solved per table with assumptions on one shared model.  2 types (0011-style).
 usage: ctab.py n m T theta shape types shard nshards time [table_index]
-Set IRR=1 to keep only tables that the nested-block reduction (prune.py) cannot discharge."""
+Environment: IRR=1 keeps only tables that the nested-block reduction (prune.py) cannot discharge;
+WORKERS sets CP-SAT workers; START skips tables with smaller index."""
 import sys, time
 from ortools.sat.python import cp_model
 from tables import tables
@@ -55,10 +56,10 @@ top=group(list(range(n))); md.AddBoolOr([top[FULL]])
 tabs=sorted(tables(sizes0,n))
 if os.environ.get('IRR'): tabs=[t for t in tabs if reducible(t) is None]
 print('built; tables',len(tabs),flush=True)
-sol=cp_model.CpSolver(); sol.parameters.num_workers=1; sol.parameters.max_time_in_seconds=tl
+sol=cp_model.CpSolver(); sol.parameters.num_workers=int(os.environ.get('WORKERS','1')); sol.parameters.max_time_in_seconds=tl
 cnt={'INFEASIBLE':0,'UNKNOWN':0,'FEASIBLE':0,'OPTIMAL':0}; t0=time.time()
 for k,cols in enumerate(tabs):
-    if k%ns!=sh: continue
+    if k%ns!=sh or k<int(os.environ.get('START','0')): continue
     if len(sys.argv)>10 and k!=int(sys.argv[10]): continue
     M=list(zip(*cols))  # rows = type-0 blocks, entries = counts per type-1 bundle
     asg=[]

@@ -47,6 +47,12 @@ Consequences:
 
 Sanity check: at (T, theta) = (42, 41), the solver finds Ezra–Garbuz x 2 at its own irreducible table, and `verify_inst.py` confirms it.
 
+Results with the table method (CP-SAT verdicts, not certified):
+- (T, theta) = (20, 20): every irreducible table is INFEASIBLE, for 3 agents with 10 goods (types 2+1) and for 4 agents with 11 goods (types 2+2 and 3+1). So no two-type, 4-agent, 11-good instance with MMS >= 20 lacks an allocation giving everyone >= 20.
+- (41, 40), types 2+2 and 3+1: every irreducible table is INFEASIBLE (82 three-agent, 149 four-agent per split).
+- (62, 60), types 2+2: every irreducible table is INFEASIBLE. Two three-agent tables needed 4 workers and up to about 1000 s.
+- So the Ezra–Garbuz class (4 agents, 11 goods, two types) does not reach 19/20, 39/41 or 59/62 at these integer scales.
+
 ## Structured family: weighted exact covers
 
 Take valuations v_t(x) = K*w(x) + e_t(x), where w is a common nonnegative integer weight with total n*Tw. Assume:
