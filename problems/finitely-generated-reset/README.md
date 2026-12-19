@@ -652,3 +652,10 @@ Parked; no PR. The original DFA and the remaining two-run, shorter-delay, and la
 **Argument and exact local enumeration, not Lean or independent review.** The two stabilized rays, their shifted binary margins and the centered rank charge exclude every exact reverse-four-run minimum at mu>d+2, without state geometry. A persistent secondary coefficient actually makes the relevant exit collapse. In the central-flex case an exact shift relation makes the centered determinant zero, contradicting the only compatible nontrivial margin profile. The three-run case also closes unless its singleton flexible endpoint yields a two-run minimum.
 
 **Scope correction:** the earlier state-support B-injectivity argument requires Pb=Pc (automatic for the exact fixed-last-A words it was applied to), or independent injectivity. It is not automatic for arbitrary shorter delays. Parked; no PR. The remaining two-run and shorter-delay branches, and the general DFA bound, are not established.
+
+
+## Only the one-slack delay remains at d+2
+
+**Argument and exact local enumeration, not Lean or independent review.** All exact maximum delays L=d-2 are excluded at mu>d+2 in the normalized binary rank-three, rank-one-turn subclass: the two-run branches use a last nil-power compression, and the longer branches use two marker grades and the full entrance/exit spans. The final six-run symmetric local survivor gives an explicit L+3 zero. This is an exact-delay theorem, not a new unconditional carrier upper bound.
+
+Parked; no PR. The remaining branch is L=d-3 (L<=d-4 is already short by direct completion); reopen at control of up to one extra dimension in the short prefix and suffix flags. General mixed rank three and the original DFA bound are unchanged.
