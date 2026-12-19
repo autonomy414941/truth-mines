@@ -373,4 +373,7 @@ Author checkpoint 347b1b3a0: all type 693 branches with at least one double pend
 
 Author proof checkpoint 1b969f0bf: excluded the final nine-variable-distance graph (type 693) by its parallelogram identity, full zero/pole divisor comparisons, pole inertia, and finite-limit force signs. Thus any hypothetical planar physical six-body arc at fixed positive masses has at least 10 varying distances out of 15. This is not full six-body finiteness, and the proof has not been independently reviewed. Next: adversarially audit the divisor and pole reductions, then target ten-variable-distance patterns. No PR change.
 
+
+Author proof checkpoint b31c6143e: 4 of 15 five-fixed-edge profiles (31, 47, 103, 107) excluded. Type 107 is closed by ruling out poles of the free-to-unused-anchor distance: an exact weak-derivative certificate handles unequal sides; inertia, signed limit geometry, and the weak/strong hub equations close all isosceles/collinear boundaries. Eleven profiles persist and full finiteness is not proved. Exact scripts replayed by the author, not independent audit or PR change.
+
 Status: open
