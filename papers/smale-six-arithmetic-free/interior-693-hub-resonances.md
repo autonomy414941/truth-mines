@@ -847,3 +847,32 @@ of order above d. Again the B z force is o(d), since every
 non-A z coordinate tends to d after scaling, while the
 centre z/d=(M-m_A)/M≠1. This is impossible in all cases.
 The reflected conclusion applies at poles of ST as well.
+
+### The fixed four-bar circuit must be a parallelogram
+
+The opposite-phase conclusion gives a global identity. At an
+AB pole, take the satellites in phases S=(1,0), T=(0,1), or
+interchange the two columns. With X=AS^2, Y=BS^2, Z=AT^2,
+W=BT^2 the expansion is
+    z_S-z_T = d-(Y+Z)/d + O(d^-3),
+    w_S-w_T = -d+(X+W)/d + O(d^-3).
+Thus ST^2=-d^2+X+Y+Z+W+O(d^-2).
+In particular ST also has a pole there. Conversely every ST
+pole is an AB pole by the reflected argument, with the same
+cancellation. Hence the meromorphic function AB^2+ST^2 has
+no poles anywhere on the complete normalization of the
+physical curve, so is constant, with value X+Y+Z+W.
+
+At a real physical point, the elementary identity in Cartesian
+coordinates is
+    X+Y+Z+W - AB^2 - ST^2 = |A+B-S-T|^2.
+The constant equality therefore forces A+B=S+T on the
+whole physical arc, and hence in the coordinate function
+field. The opposite fixed radii agree exactly:
+    X=W, Y=Z,
+with X≠Y by the earlier attached-satellite equality
+exclusion. This reaches the remaining isolated/isolated
+branch directly and replaces its independently variable
+four-bar radii by just one positive ratio after scale.
+It does not yet eliminate the resulting parallelogram
+motion with both attached pendants.
