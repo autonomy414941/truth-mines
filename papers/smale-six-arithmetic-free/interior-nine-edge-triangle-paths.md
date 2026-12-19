@@ -141,3 +141,65 @@ in the bounded column both P,Q forces at their
 attachment A are regular, whereas a finite R zero at
 A would be singular in both columns, contradiction.
 Thus R-A cannot vanish.
+
+## 691: three distinct fixed attachments
+
+Fix the triangle A_i (i=1,2,3). Each mover P_i is attached
+only to its corresponding A_i by a fixed positive radius
+r_i. There are no prescribed bars between the movers.
+Any nonconstant curve gives a pole of a mover coordinate.
+The pole observations at a fixed site other than a mover's
+own attachment still apply.
+
+With only one mover unbounded, at a fixed site with another
+mover attached, the unbounded force is regular and the
+only other finite mover can supply at most one singular
+interaction. Its two divergent columns cannot balance
+a centre pole in just one column. With two unbounded
+movers, the attachment site of the finite mover forces
+the centre bounded (all its forces are regular). Thus
+the two poles are in the same column. At the attachment
+site of an unbounded mover its growing force in that
+column cannot be balanced: the other unbounded mover
+is regular there, and a zero of the finite mover would
+give a singular force in the bounded column as well,
+where the attached mover and centre are regular.
+Hence neither partial-pole case occurs.
+
+If all three are unbounded, all must have poles in
+one common column, say z. In fact a fixed site without
+an attached pole in z forces the z centre bounded,
+whereas an attached z pole requires a centre pole in
+that row (all nonattached contributions decay).
+Apply the same observation for w. Write a_i,w_i^A
+for the fixed site coordinates and Z=c_z, which has a
+pole. Put g_i=m_i/r_i^3>0 for the uncorrected Newtonian
+force coefficient of its attached mover (not the
+centre-subtracted coefficient). The exact z force rows
+at the fixed sites give
+
+    z(P_i)-a_i = Z/g_i + K_i + O(Z^(-1/2))
+
+for fixed K_i. Indeed the force from the attached
+mover must carry the pole in the centre; the
+nonattached forces decay like the inverse square root
+of their z pole coordinates, which now have the
+same leading order. The fixed radius then gives
+
+    w(P_i)-w_i^A = r_i^2*g_i/Z + O(Z^(-2)).
+
+In particular c_w is a constant plus a term in 1/Z
+plus O(Z^(-2)), and the attached w force in each
+fixed row has no order Z^(-3/2) term. Each of the two
+nonattached w forces in that row contributes at
+exactly this order, with coefficient
+
+    +/- m_j*g_j^(3/2)*(w_j^A-w_i^A)^(-1/2),    j!=i.
+
+They must cancel. Squaring the equality shows
+(w_j^A-w_i^A)/(w_k^A-w_i^A) is positive real,
+because masses and g's are positive. This cannot
+hold at every vertex of a triple of distinct points:
+a noncollinear triple fails already at any vertex;
+a collinear triple fails at its middle vertex.
+Thus there is no pole, and no nonconstant curve.
