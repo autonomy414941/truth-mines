@@ -30,7 +30,7 @@ public import TruthMines.YangMills4DMassGap.InterScaleRGFluctuationAndTemporalCo
 public import TruthMines.YangMills4DMassGap.BlockAxialHaarIntegrationAndEffectiveRGAction
 public import TruthMines.YangMills4DMassGap.MultiscaleConditionalRGVarianceAndUVFiberCoercivity
 public import TruthMines.YangMills4DMassGap.QuadraticRGVarianceAndEffectiveOSCorrelator
-public import TruthMines.YangMills4DMassGap.CoarseEffectiveRGCorrelatorFloorAndStepRatioBridge
+public import TruthMines.YangMills4DMassGap.CoarseZeroMomentumGlueballSusceptibilityAndCollarCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -843,6 +843,25 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        and constructive `O_{N, k}(1 / beta^2)` two-sided coarse temporal correlator envelopes across
        all canonical `0^{++}` glueball channels
        (`iteratedCondExpectation_covariance_projection_and_coarseCorrelator_floors`).
+   - **4D-Volume-Uniform `Omega_N(2^k / beta^2)` Coarse Zero-Momentum `0^{++}` Glueball
+     Susceptibility, Four-Edge Rectangular Wilson-Loop Casimir Covariance, Quarter-Torus `2^k`-Rung
+     3D Collar Coercivity, and All-Scale Weak-Coupling All-Time Positivity**
+     (`CoarseZeroMomentumGlueballSusceptibilityAndCollarCoercivity`):
+     - Orientation-reversal holonomy inversion, all-four-edge `HasSingleLinkCasimirEigen` (`-((N^2 - 1) / N)`),
+       general `C^2` Dyson-Schwinger Casimir-kernel covariance, and constructive all-plane
+       `2^k x 2^k` rectangular Wilson-loop alignment & `O_N(256^k / beta^2)` quadratic concentration
+       (`planarRectWilsonLoopRe_fourEdge_casimirEigen_and_dsCovariance`).
+     - Exact axis-`1` coarse-backbone 4-plaquette Casimir covariance formula, 4D-volume-uniform
+       (`M`-independent) `Omega_N(2^k / beta^2)` coarse zero-momentum `0^{++}` glueball
+       (`sliceZeroMomentumOctahedralClover 0`) positive-time correlator drops, variance &
+       susceptibility floors, `beta^2`-cancelled multiplicative contractions, and quarter-torus
+       (`M 0 = 4`) `2^k`-rung 3D slab collar fluctuation bounds
+       (`coarseZeroMomentumGlueball_2pow_susceptibility_and_collarCoercivity`).
+     - All-scale (`forall k : Nat`), weak-coupling (`2 <= beta`), all-time (`forall t, tau : Nat`)
+       strict positivity `0 < weightedConnectedCorrelator wk O_zm tau`, unconditional OS midpoint
+       turnaround & consecutive step-ratio monotonicity, and strict coarse glueball effective mass
+       `0 < -Real.log (C_c 1 / C_c 0)`
+       (`coarseZeroMomentumGlueball_allScale_weakCoupling_allTime_positivity_and_hierarchy`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
