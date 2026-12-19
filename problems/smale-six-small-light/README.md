@@ -166,4 +166,7 @@ Correction and replacement (author argument, backup b430391e3): previous notes u
 
 Eight-edge partner exclusion (author argument, backup 253a15a58): the corrected coarse-class proof excludes mixed eight-edge supports over a purely auxiliary rank-one mass divisor. The ordinary depth-group size two is impossible even with two shared columns. The remaining alternatives are pure ordinary K5 or K6, and mixed at least nine. The next obstacles are the complete-graph force system with a real auxiliary normal and mixed two-group nine profiles (3 ordinary, 6 auxiliary) or (6 ordinary, 3 auxiliary), plus longer depth paths. This is not general mass finiteness or independent review; Draft #526 unchanged.
 
+
+Nine-edge partner (author argument, backup c29ca2240): over a purely auxiliary rank-one divisor, mixed support nine reduces to one unresolved two-group model: six ordinary edges on a literal K4, three auxiliary edges on three of those same labels, and genuine forcing in the shared column. Three- and four-group paths are excluded here. The other active alternatives are pure ordinary K5/K6 or mixed supports of at least ten. The pure ordinary normal gives a parallelogram constraint in both coordinates when the auxiliary cells are singletons. This is not all-mass finiteness or external validation; Draft #526 unchanged.
+
 Status: open
