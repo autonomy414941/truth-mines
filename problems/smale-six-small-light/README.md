@@ -310,4 +310,7 @@ Interior 3+3 endgame (fork backup 75a3917cd): nine prescribed cross distances im
 
 Interior collision graph endgame (fork backup 683b1af7d): two anchors with all cross distances fixed satisfy a nonzero cubic in their separation, by projection of one Newton equation; the elimination was independently machine checked by Lean (author run, not independent review). Combined with the author 3+3 lemma, every nonconstant normalized physical curve has a component of at least five labels in the graph of distances vanishing somewhere on the complete complex curve. This is the union across all places, not only strongest edges. Next: control weak cross zeros across distinct pole profiles or constrain the remaining five-plus-one graph; full Smale finiteness not proved.
 
+
+Sparse collision graphs (backup 5f75acb03): any hypothetical physical curve has at least six varying distances; if exactly six, its collision graph is C6. Author exact enumeration: 1296 connected five-edge and 3660 six-edge labeled graphs; closure leaves C6 and the opposite-leaf C4. Projected force at one fixed leaf excludes the latter; with an isolated vertex, one or two rigid angle components are excluded by a positive Fourier argument, so at least seven edges. In C6 the remaining fixed framework is a triangular prism. Fixed physical inertia fixes barycentre separation; pure rotation or pure translation is excluded, but changing orientation and nonzero fixed separation with three matching bars remains. No independent review or full formalization.
+
 Status: open
