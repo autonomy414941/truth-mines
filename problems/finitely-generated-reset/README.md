@@ -715,3 +715,9 @@ Parked; no PR. Reopen at the outer-switch double grades, unstable anchors or fou
 **Argument and exact local matrix checks, not Lean or independent review.** The rank-three marker bounds the gap phases even with a double grade. For truncated flanks the two bad late matrices cannot coexist in the stable-cap semigroup. For a surviving pure tail, adding one initial B tests just the required entrance phase. The same method handles a hidden first grade if the corresponding outer run has length at least two.
 
 Parked; no PR. Endpoint changes reduce to three or five runs. The hidden singleton, reverse four, and five runs remain, as does the general DFA bound.
+
+## The hidden singleton forward-four endpoint also closes
+
+**Argument and exact local matrix checks, not Lean or independent review.** Its hidden row has a forced two-step entrance into the visible B-chain. Short exits see a fixed A phase after adding one letter; long exits have a zero middle local row. Together with the preceding result this disposes of all fixed-endpoint forward four-run minima at the target length.
+
+Parked; no PR. The reverse four, five, and disturbed outer three-run cases remain.
