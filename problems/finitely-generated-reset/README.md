@@ -721,3 +721,9 @@ Parked; no PR. Endpoint changes reduce to three or five runs. The hidden singlet
 **Argument and exact local matrix checks, not Lean or independent review.** Its hidden row has a forced two-step entrance into the visible B-chain. Short exits see a fixed A phase after adding one letter; long exits have a zero middle local row. Together with the preceding result this disposes of all fixed-endpoint forward four-run minima at the target length.
 
 Parked; no PR. The reverse four, five, and disturbed outer three-run cases remain.
+
+## Near five runs close even with a hidden singleton
+
+**Argument and exact local matrix checks, not Lean or independent review.** The three-coordinate cap forces a common entrance plane. An initial B selects the required phase; in the hidden singleton case the earlier second rows determine the later top rows, so the same plane follows by induction. The one-letter saving is within the target budget.
+
+Parked; no PR. Five runs now reduce to reverse four or at most three runs; the general carrier and DFA bounds are unchanged.
