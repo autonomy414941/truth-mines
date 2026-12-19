@@ -1,0 +1,8 @@
+grouped sieved (1, []) A0 Poly(1, c, modulus=19)
+CASE 1 1 1 1 repeat? False
+CASE 1 6 16 11 repeat? False
+CASE 1 7 9 0 repeat? False
+repeat sieved (1, []) A0 Poly(1, c, modulus=19)
+c=1 roots by mode and b=1 separately
+grouped (1, [(Poly(b - 6, b, modulus=19), 1), (Poly(b - 7, b, modulus=19), 2), (Poly(b**2 - 4*b - 6, b, modulus=19), 1), (Poly(b**3 + 7*b**2 + b - 3, b, modulus=19), 1), (Poly(b**7 - 5*b**6 - 8*b**5 - 7*b**4 + b**3 - 5*b**2 - 8*b - 4, b, modulus=19), 1)]) 0
+repeat (1, []) 9

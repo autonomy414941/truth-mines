@@ -45,3 +45,16 @@ times t. If v_t(s)<1/2 the former is alone; if v_t(s)>1/2 the latter is
 alone; at equality their angular equations are inconsistent. The
 argument remains valid in every valued extension. The denominator and
 unprojected strata listed above remain open.
+
+### Both labels d=e=1
+The residue cases c,b distinct from 1 have unit sieved resultants,
+separately for grouped H1 and for a repeated root at 1. The b=1,
+c different from 1 fiber is likewise empty. In c=1, the repeated-root
+fiber is empty; the grouped fiber has six layouts over the residue
+closure up to conjugacy. Five exact digit replays reject, and the single
+rank-1/2 row (b=7,K=9) has null direction (1,1). Its quadratic column
+is independent of the linear column and inconsistent with the forcing,
+by the same three-valuation argument. No PR and no independent audit.
+The outstanding all-outer strata are exceptional interpolation
+denominators: distinct d,e with D=0, and A(t)=0 in the three special
+one-parameter strata.
