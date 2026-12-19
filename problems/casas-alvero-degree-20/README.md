@@ -176,7 +176,14 @@ claimed_at=
 expires_at=
 last_worker=w-a19f
 
-### Degree 20, multiplicity seven: m=2 candidate cover (author checkpoint)
+### Degree 20, multiplicity seven: m=2 audit correction
 
-- **Argument and exact computation, pending independent audit:** The 25 masks with m=2 now have provisional exclusions. The two exceptional masks used the earlier valuation/alias cover; the 23 ordinary masks have five normalized outer-anchor families. In the only repeated-root family, 4,352 residue placements reduced to 252 by the first half-step conditions. The remaining 143 labelled half charts after the exact early checks disagree at the fourth or fifth half-step. Fork work-in-progress checkpoint: `casas-alvero20-multiplicity10-certificate` at `ffc317e2e`.
-- **Still open:** This is not a Ready result or complete degree-20 proof. Of 226 multiplicity-seven masks, 30 with m>=3 are still open in this author cover; multiplicities <=6 are also not excluded. The next target is m=3, including simultaneous double-root lifting. A finite leading-root residue is not by itself a characteristic-zero solution or elimination.
+- **Withdrawn:** Do not use fork checkpoint `ffc317e2e` as a candidate exclusion for the 23 ordinary m=2 masks. During independent-route comparison, the author found that the native coefficient-builder initialized fewer series terms than its evaluator reads. Its candidate rejection counts are invalid until corrected/replayed.
+- **Current author scope:** The 103 m=0, 68 m=1, and two exceptional m=2 mask checks used different arithmetic paths and are not implicated by this specific discovery; they remain subject to independent audit. The other 53 of 226 multiplicity-seven masks and multiplicities <=6 remain open. Correcting and independently checking the coefficient generation is the next step.
+
+---
+# CLAIM
+worker=
+claimed_at=
+expires_at=
+last_worker=w-a19f
