@@ -131,3 +131,36 @@ for(let n=7;n<=15;n++){
   for(let i=0;i<n;i++)assert.deepEqual(G[i].filter(x=>x<n).sort((a,b)=>a-b),[(i+n-1)%n,(i+1)%n].sort((a,b)=>a-b));
   assert.deepEqual(components(new Map(G.flatMap((a,i)=>i<n?[]:[[i,a.filter(x=>x>=n)]]))),[X.length-n]);
 }
+
+function primeRefine(T){
+  const F=new Map();
+  for(const [i,t] of T.entries())for(const face of t.map((_,j)=>t.filter((_,h)=>j!==h))){
+    const f=key(face);(F.get(f)??F.set(f,[]).get(f)).push(i);
+  }
+  const core=T.slice(0,6), base=Math.max(...T.flat())+1;
+  const out=core.slice();
+  for(const [face,[i,j]] of F){
+    if(i<6&&j<6)continue;
+    const a=verticesFromKey(face);
+    if(i<6||j<6){out.push([...a,base+Math.max(i,j)]);continue;}
+    for(const [h] of a.entries())out.push([base+i,base+j,...a.filter((_,k)=>k!==h)]);
+  }
+  return out;
+}
+const verticesFromKey=f=>f.split(',').map(Number);
+for(let T of [trueT,K]){
+  for(let level=1;level<=2;level++){
+    T=primeRefine(T);
+    const G=graph(T),faces=new Set(),present=new Set(T.map(key)),neigh=new Map();
+    assert(G.every(N=>N.length===4));
+    for(const t of T)for(const [i,v] of t.entries()){
+      faces.add(key(t.filter((_,j)=>i!==j)));
+      for(const w of t)if(v<w)(neigh.get(v)??neigh.set(v,new Set()).get(v)).add(w);
+    }
+    for(const [v,N] of neigh){const V=[...N];for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)
+      for(let h=j+1;h<V.length;h++){
+        const a=[v,V[i],V[j],V[h]];
+        if(a.every((_,i)=>faces.has(key(a.filter((_,j)=>i!==j)))))assert(present.has(key(a)));
+      }}
+  }
+}

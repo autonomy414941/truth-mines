@@ -136,3 +136,63 @@ complement does not rescue fixed-radius recognition of any
 degree k>=6. For k>=7 it cannot justify reducing all possible
 false cycles to a common-vertex star at all. This does not rule out
 more powerful global cut or transport conditions.
+
+## Eliminate nontrivial four-cuts without losing the obstruction
+
+The same fixed-radius obstruction exists among prime dual graphs
+(no nontrivial four-edge cut). The initial examples are prime.
+For the joins this follows from the absence of missing tetrahedra:
+the join of two cycles of length at least four is flag, and in a
+suspension of a two-sphere a missing tetrahedron could neither
+contain an apex (its opposite face would already give a tet) nor
+lie in the two-sphere (a tetrahedral boundary would constitute
+the entire two-sphere). For the cyclic four-polytope, a triple
+is a face iff it contains a consecutive pair. A four-set with
+all triples faces therefore has independence number at most two
+in the cyclic adjacency graph. Its induced graph is a union of
+paths, necessarily a four-path or two disjoint edges. It is a
+facet, so there is no missing tetrahedron.
+
+Apply depth d outside-only stellar subdivision as above. On the
+last level, flip every old triangular face between two exterior
+facets, i.e. every face from before this last subdivision that
+does not meet the core via a ridge. Its two incident new tets use
+the distinct latest stellar centers c_i,c_j of the last-level
+parents; their joining edge is absent before flipping that face.
+Two such flips use disjoint tets (a last-level outside tet has
+only one face without its center), and the old parent tets share
+at most one face. Thus all flips are legal, preserve the marked
+hexagon or longer cycle, and create no duplicate new edges.
+
+Any all-old missing tetrahedron from earlier stellar refinement
+is an exterior deleted ancestor; stellar subdivision introduces
+no other missing tetrahedra. It has an old face not abutting the
+core (an original exterior facet has an exterior neighbor, and
+a descendant can touch the core only along inherited original
+port faces). That face is flipped and gone. No all-old triangles
+are added. With one last-level center, a candidate missing
+tetrahedron uses three vertices of its parent, since all
+old-neighbor edges of the center still lead only into that
+parent. The opposite all-old triangle must be an unflipped
+protected port, and gives an actual tetrahedron with the center.
+With two last-level centers the centers must be those of a flipped
+pair, and their two remaining covertices must belong to the old
+interface, giving one of the three actual new tetrahedra.
+There is no triangle of three centers. Thus the result has
+no missing tetrahedron, equivalently no nontrivial four-edge cut.
+
+Before flipping, sufficiently large neighborhoods of the outside
+ports are identical not just as graphs, but as tetrahedron
+patches, independently relabelled per original outside block.
+They identify the protected port face and the latest stellar
+centers. The simultaneous flip is local: a new tetrahedron is
+supported on two neighboring preflip tetrahedra, and an adjacency
+of two different replacement patches crosses an old patch-boundary
+face. A radius-r path after flipping therefore visits preflip
+supports at distance at most 2r+2 from the relevant port. Take
+d large enough that preflip port neighborhoods of that radius
+are disjoint, lie within original outside blocks, and retain
+their core attachment labels. Their identifications induce the
+required bare dual graph isomorphism on the flipped
+radius-r neighborhoods. The proof does not claim that the
+new examples resist six-edge or larger cap reductions.
