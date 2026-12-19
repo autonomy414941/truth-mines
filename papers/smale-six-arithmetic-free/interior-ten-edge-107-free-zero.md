@@ -24,17 +24,14 @@ A,F at this GQ zero, since it has a zero limiting
 coordinate and A,F are nonzero and distinct in both.
 
 Suppose both S,T pole. If their pole columns are
-opposite, then the centre has poles in both columns
-when Q is finite; choose one of A,F where Q is
-regular. Its only possibly unbounded force comes
-from its own radial pole mover and has a bounded
+opposite, the centre has poles in both columns:
+for finite Q this is immediate, and a pole of Q has
+strictly lower order than the G strong row requires,
+so its own pole column still has a larger radial
+pole. Choose one of A,F where Q is regular (any if
+Q poles). Its only unbounded force can come from
+its own radial pole mover, which has a bounded
 complementary column, contradicting one centre pole.
-For Q unbounded, its pole is strictly lower order
-than the G strong row requires; a radial pole in
-its own column must supply that centre term, and
-the other radial pole in the opposite column would
-give a centre pole where the G row from Q, and all
-other contributions, are bounded or lower order.
 Thus both radial poles must share one column, say z.
 
 If Q is finite, G has bounded weak w row apart from
@@ -74,8 +71,7 @@ The anchor F opposite S cannot balance its centre
 pole unless Q is singular there, since S-F diverges
 and the F-T radius is fixed with T finite. In particular
 Q cannot pole in this case, and Q is regular at A.
-At A, T cannot be singular: its finite nonzero-input
-force components would diverge in both columns, and
+At A, T cannot be singular: its force components between finite points would diverge in both columns, and
 the weak row has no other singular term or centre
 pole. This also makes w_T distinct in the limit from
 w_A. Therefore ST diverges, as does SQ since w_Q→0
