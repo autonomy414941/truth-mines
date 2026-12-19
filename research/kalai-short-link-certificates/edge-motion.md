@@ -1466,3 +1466,78 @@ argument in reverse gives |V(C)|-1 <= |V(C')|-2, a
 contradiction. Therefore there can be no active component.
 No hypothesis on orientation of the original planar
 component other than its spherical embedding is needed.
+
+### Sparse dirty endpoints cannot support a large subquartic discrepancy
+
+**Hand proof, independent review pending.** Under both partner degree
+bounds four, let A and A' count active partner vertices and B and B'
+the numbers of endpoints of tainted partner edges. Then
+  A + A' <= 103 (B + B').
+Thus the earlier all-stable obstruction has a quantitative version:
+a nontrivial comparison cannot confine its taint to sublinear endpoint
+sets in the two partner graphs.
+
+Here is the boundary version of the planar argument. Call an active
+vertex good if it is not a tainted-partner endpoint. At every good
+vertex all its incident tags are stable. Its image star has at most
+four edges, hence at most one simple cycle, giving the same
+K_{d_v,2} moving link. Adjacent good vertices have the same two
+apexes. A connected component C of the good-induced graph
+therefore embeds into an apex link sphere; the tags from its
+vertices to bad vertices meet the same apex link. Let Q_C be
+the reverse graph of the stable images of every tag touching C,
+including its boundary tags to bad vertices. Q_C is connected:
+the reverse images at a good vertex form a cycle, and the cycles
+at adjacent good vertices share the image of their common tag.
+
+Contract every image boundary tag in Q_C, leaving possible loops.
+A cut on the contracted graph pulls back to a vector b on the
+old tags touching C whose boundary entries are zero. On C,
+the vector is a cycle by the old running-corner color telescoping,
+including the vanished entries at boundary tags. It is also a cut
+of C by the facial walks in the planar embedding: the two sides
+of each old internal edge exchange its endpoint sector labels,
+and within a face of C the deletion of an intervening boundary
+tag does not change the sector value (its reverse cut entry
+is zero). Thus every such cut gives a vector in the bicycle
+space of C. Pullback is injective for cut vectors, since the
+full stable edge map is injective and the removed boundary
+entries are zero. If q_C is the number of quotient vertices,
+the dimension q_C-1 is therefore at most
+  |V(C)| - 1 - rank_F2 Lap(C),
+where Lap is the ordinary diagonal-degree plus adjacency
+matrix in characteristic two. This is the dimension of
+cut intersect cycle since cut values are gradients with a
+one-dimensional kernel, and taking their boundary is the
+Laplacian.
+
+Call a reverse good vertex remote if every tag in its star
+has inverse image between two old good vertices. Its inverse
+star is a cycle in one old good component C, so it is assigned
+uniquely to C. Such a vertex is never incident to an image
+boundary tag, hence survives as a distinct quotient vertex
+and the number assigned to C is at most
+  |V(C)| - rank_F2 Lap(C).
+For one-vertex C there is in fact no remote assignment
+because there are no internal tags; use deficit one there.
+Otherwise a packing of vertices pairwise at distance at
+least three in C has size at least |V(C)|/17: a greedy
+chosen vertex removes at most 1+4+4*3=17 vertices within
+distance two. The corresponding Laplacian rows are nonzero
+with disjoint closed-neighborhood supports, so their number
+lower bounds the rank. Thus the total number of remote
+reverse good vertices is at most 16/17 the number of old
+good vertices, with the singleton case included.
+
+A reverse good vertex that is not remote meets the image of
+some stable tag incident to an old bad vertex. There are at
+most 3 B such stable tags, since each bad vertex used at
+least one of its at most four partners on a tainted edge.
+So there are at most 6 B reverse good vertices not remote.
+Writing G and G' for the two good counts gives
+  G' <= (16/17) G + 6 B,
+and symmetrically G <= (16/17) G' + 6 B'.
+Adding yields G+G' <= 102(B+B'), and the stated result.
+The comparison still need not have bounded partner degree
+or large regions of stable tags, so this is an obstruction,
+not unrestricted reconstruction.
