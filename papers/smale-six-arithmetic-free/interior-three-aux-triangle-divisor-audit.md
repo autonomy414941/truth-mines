@@ -408,3 +408,173 @@ when setting up that linearized computation.
 This is a blocker in a concrete surviving
 necessary model, not an assertion that every
 maximal weak exterior support has this form.
+
+## Exhausting the weak supports and the last order
+
+The earlier local reductions allow only five selected
+edges: the exterior ordinary edges a=p--O, b=q--O,
+c=p--q, and the auxiliaries j=0--p,k=0--q. Every
+selected auxiliary has z depth >gamma as well. Indeed
+if its z depth were <=gamma its w depth would be
+-s-minus-that-depth >b_0. It could not have a selected
+ordinary edge to O at z depth >gamma, and an exterior
+mutual edge at z depth >gamma would force the other
+label to have the same shallow absolute z depth and
+hence also absolute w depth >b_0 (by the auxiliary
+bound). That would contradict w centre. But an
+auxiliary cannot be selected without an ordinary
+edge at its vertex by the fixed A row.
+
+Make the composite depth graph as in the sourced
+pair proof. Its z column may miss a balance only at
+the full O-to-origin depth. In w, for depths below
+or equal to delta, the literal triangle stays one
+fine subclass; at delta, E may split from that
+subclass; at lower depths E is in it if the coarse
+class also meets E. The origin can split from the
+common coarse detector site only at b_0 with its
+full refined depth. At depths higher than delta,
+only one of E and the literal triangle can occur
+in the relevant coarse class. In the latter case
+its three labels are in one fine subclass until
+gamma; a coarse class meeting an exterior label
+at gamma or deeper would give a too-strong O-edge
+because both share that w site and the exterior
+z depth is greater than gamma. This explains the
+at-most-three possible exceptional depth vertices:
+one in z and the two in w with strictly ordered
+primary depths b_0,delta. Every exterior-only
+subclass equation retains its actual lower terms
+before summing, so lower amplified E terms are
+not omitted by this graph construction.
+
+Every simple cycle is impossible by the same
+parity and least-free-label argument as before:
+every selected exterior label has at most one
+selected core neighbor (O), so the projected
+third side is still exterior. Therefore the
+selected graph is a forest. At most three
+exceptional vertices can be leaves; hence it is
+one tree. If it has at most two exceptional
+vertices it is a path, its normalized coefficients
+alternate +/-1, and the exterior A equations
+would make a surviving auxiliary half-integral,
+impossible. The no-auxiliary case is already
+excluded above. Thus all three possible defects
+are used, with the two w defects in strictly
+increasing order b_0 then delta.
+
+The exact enumeration verify-interior-three-aux-weak-supports.py
+lists the necessary trees. It uses all set
+partitions of the selected five edge endpoints in
+each column, and checks tree connectivity, that
+every leaf is exceptional, and that homogeneous
+balanced depth rows and the two exterior gradient
+rows admit nonzero values on all edges. The last
+criterion is an exact rational rank test: over
+an infinite field a finite union of coordinate
+hyperplanes cannot cover a nullspace unless a
+single hyperplane contains it. Primary depth
+offsets along the tree follow from ordinary
+edge sums 2*s and auxiliary sums -s. When a,b,c
+are all present their two triples of primary
+depths are each constant by the ultrametric
+minimum test. These necessary checks leave 12
+trees and only these support types, up to
+swapping p,q:
+
+  (I) a,j; or (II) a,b,c,j.
+
+In every survivor the absolute w depth of the
+selected auxiliary is b_0 and the selected
+ordinary pair is (alpha,delta), where
+delta=b_0+3*s, alpha=2*gamma-s. This finite
+statement is a necessary support reduction, not
+a proof that any survivor is realized.
+
+For (II), write the leading z sites at alpha
+as Z for O, X for p, and 0 for q (q's fixed A
+has no auxiliary, and both exterior absolute w
+depths are b_0). At delta take the relative w
+sites of p,q from the literal triangle to be
+u,v, nonzero and distinct. All three ordinary
+edges are selected, so X,Z,X-Z are nonzero.
+Let a,b,c denote their coefficients as well,
+so b=-c. If q did not align with E at delta,
+its z-force would have no amplified E term and
+its two opposite weights at differences v
+and v-u would fail to balance. Thus q aligns
+with E and p does not. The p z-force gives
+a=-c*u/(u-v); its fixed A gives
+c*v/(u-v)=P*X*W/2 with P=m_p.
+Put Q=m_q, D=m_O, r=X/Z and k=v/(u-v).
+The q w force gives
+k=P*(r-1)/(2*Q). The squared metric on
+q--O and q--p, whose weights are opposite, gives
+-k/r=D^2/P^2. The p w force gives
+-1=k*(3*r-2). The right sides in the w
+forces are P*W and Q*W; all lower core
+z denominators have depth gamma<alpha.
+It follows that
+r=P^3/(P^3+2*Q*D^2) and
+r*(3*r-2)*D^2=P^2, which is not an identity
+in the free exterior masses (set P=Q=D).
+Hence type (II) is excluded.
+
+For (I), the previous coefficient model
+applies. Only p aligns with E; q is at its
+different coarse w site. The E w force at
+the 2*gamma order fixes its internal A--E
+force: all E-to-exterior z differences are
+of depth gamma and their weights are below
+gamma, and all other core terms at E are
+weaker there. Therefore alpha_E=2*gamma-s
+and the A--E weight has order s. Let L be
+that weight and let Z be the leading O z
+value at alpha. Use W for the leading
+coarse w value of the cluster and u for
+the leading delta-scale w differences
+w_p-w_O and w_E-w_A (equal since p
+aligns with E). The p w force and A give
+z_p=(2/3)*Z and a=-P*W*Z/3.
+The two squared metrics and the E w force give
+
+    a^3*u=P^3*D^2,
+    L^3*u=m_A^2*m_E^3*W.
+
+In these equations the first right side
+carries the same W scale as the second:
+equivalently set W=1, allowed by the
+rotation and pole-coordinate scales, and
+then both formulas have exactly the
+displayed numerical masses on the right.
+Directly before that normalization the
+first identity is a^3*u=P^3*D^2*W.
+Now sum the E and p z forces at scale
+s+delta. Their mutual amplified term
+cancels. The only remaining contributing
+terms are the two weights L,a divided
+by the common u: their other core edges
+have z depth gamma, and the q edges have
+shallower w depth b_0 and lower weight.
+The two RHS terms consist of E at z
+depth gamma and p at the deeper z depth
+alpha. If s<gamma/4 then
+s+delta+gamma=4*s-gamma<0, so E's
+right side is too strong. If s>gamma/4,
+both RHS terms disappear, leaving L=-a.
+Cubing and using the two metric relations
+would give m_A^2*m_E^3=-P^3*D^2,
+impossible at positive masses.
+
+Therefore the only surviving weak support
+in this argument is type (I) at s=gamma/4.
+The E and p z-force sum now gives the
+nonzero relation (L+a)/u=m_E*Z_A, where
+Z_A is the original leading z site at
+gamma. This is compatible with the
+displayed leading equations alone. Any
+full exclusion must address the subsequent
+core correction terms (or use the global
+curve differently); the generic divisor
+is not yet closed.
