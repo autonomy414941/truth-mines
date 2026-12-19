@@ -1428,7 +1428,7 @@ theorem qw4_stencil_or_flatObs41
     rcases qw4_signed_bundle_efx0_or_obs hpos z d1 ci hz_sum hz_le hd1_sum (hsum_of_eq heq)
         with hefx | hn0 | hn1 | hn2 | hn3 | hobs
     · exact Or.inl hefx
-    · dsimp only [ci] at hn0; simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte] at hn0; rw [hc0] at hn0
+    · dsimp only [ci] at hn0; simp only [Fin.isValue, ↓reduceIte] at hn0; rw [hc0] at hn0
       rcases hneg_cover (Or.inl hn0) with h | h | h
       · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
