@@ -105,3 +105,34 @@ has beta2=0 (336 with 20 edges and 24 with 21 edges on seven
 vertices); these are not ruled out by this complement criterion
 or the elementary vertex-link graph planarity test. No realization
 or classification is claimed for those candidates here.
+
+## Degrees seven and up: connected-complement zero-apex obstruction
+
+For every k>=7 take the boundary of the cyclic four-dimensional
+polytope on k moment-curve vertices. Its facets are the unions
+of two disjoint cyclic consecutive pairs. This description follows
+directly by evaluating the supporting hyperplane's polynomial of
+degree four along the moment curve: the four roots must leave
+all unused parameter values in intervals of the same sign.
+The k facets of four cyclic consecutive vertices form a chordless
+k-cycle and have no common vertex.
+
+The dual complement is connected. Write exterior facets as
+ordered pairs (i,j) of cyclic edge-starts with
+3 <= (j-i mod k) <= k-3, forgetting the order afterward. Moving
+either start by one while retaining this gap changes only one
+vertex of the facet, hence is a dual adjacency. Every pair can
+reach gap 3 by decreasing the second start, and gap-3 pairs
+can rotate one step by first moving the second and then the first
+start forward. This uses gap 4, permitted for k>=7.
+
+The first stellar subdivision of every outside tetrahedron assigns
+distinct port facets even when several cycle-to-exterior edges
+formerly landed at the same tetrahedron. Subsequent outside-only
+stellar refinements give identical prescribed-radius neighborhoods
+to a genuine k-link in C_k * C4, as in the six-cycle argument.
+Thus even the added global requirement of connected dual
+complement does not rescue fixed-radius recognition of any
+degree k>=6. For k>=7 it cannot justify reducing all possible
+false cycles to a common-vertex star at all. This does not rule out
+more powerful global cut or transport conditions.

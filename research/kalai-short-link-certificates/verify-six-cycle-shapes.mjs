@@ -119,3 +119,15 @@ const C=Array.from({length:6},(_,i)=>i);
 assert.equal(possibleAnnularStar(graph(trueT),C).possible,false);
 assert.equal(possibleAnnularStar(graph(K),C).possible,true);
 assert.equal(possibleAnnularStar(graph(trueT),C,0).possible,null);
+for(let n=7;n<=15;n++){
+  const E=edgeCycle(n,0);
+  const C=E.map((_,i)=>[i,(i+1)%n,(i+2)%n,(i+3)%n]);
+  const ids=new Set(C.map(key));
+  const all=E.flatMap((e,i)=>E.slice(i+1).filter(f=>e.every(x=>!f.includes(x))).map(f=>e.concat(f)));
+  assert(all.filter(x=>ids.has(key(x))).length===n);
+  assert(!C[0].some(x=>C.every(t=>t.includes(x))));
+  const X=C.concat(all.filter(x=>!ids.has(key(x)))),G=graph(X);
+  assert(G.every(N=>N.length===4));
+  for(let i=0;i<n;i++)assert.deepEqual(G[i].filter(x=>x<n).sort((a,b)=>a-b),[(i+n-1)%n,(i+1)%n].sort((a,b)=>a-b));
+  assert.deepEqual(components(new Map(G.flatMap((a,i)=>i<n?[]:[[i,a.filter(x=>x>=n)]]))),[X.length-n]);
+}
