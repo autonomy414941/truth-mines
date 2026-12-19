@@ -1389,3 +1389,80 @@ violates the true edge-link traversal rule. Thus this
 mutual-triangle-at-the-swap branch is excluded; it does not
 show that every swap-face triangle on one side corresponds
 to a partner triangle on the other.
+
+## A planar cut-space obstruction for all stable tags
+
+**Hand proof, independent review pending.** Assume neither
+partner graph has any tainted edge, and the stable image
+edges of every partner star in either direction contain at
+most one simple cycle. Then the transports agree. In particular
+this closes the all-stable case with both maximum degrees
+four even when both partner graphs contain triangles.
+
+Each changed face has a unique tag and is a swap. At an
+active old vertex v each moving link edge runs from a
+partner to a nonpartner. Each nonpartner link vertex supports
+a closed trail of distinct stable tag images (the v-corner
+moves as one follows its link), of length at least three.
+The image graph of the partner star has at most one simple
+cycle, so every one of these nonempty trails is that same
+cycle. Every partner at v occurs in a changed face and
+therefore in one of these trails. Consequently every
+nonpartner in the moving link connects to all d_v
+partners, with d_v at least three. There are at least two
+nonpartner vertices (otherwise all its edges would be
+bridges) and at most two (otherwise the moving graph in
+a sphere would contain K_{3,3}). Thus D_v=K_{d_v,2}.
+The same argument applies in reverse. One useful sufficient
+condition for the hypothesis is that each maximum partner
+degree is strictly smaller than 3/2 the opposite partner
+girth: two distinct simple cycles would have union of size
+at least 3g/2, from their two lengths and the length of
+their nonempty even symmetric difference.
+
+Every component C of H shares an apex x: the two apexes
+at adjacent partners agree by the two changed faces of their
+stable tag, and hence propagate through the component.
+Thus C embeds in the 2-sphere Lk(x) by the faces xuv.
+The image stable edges of C form an entire connected
+component C' of H': the image star at every vertex of C
+is connected (indeed a cycle), and the same property with
+the inverse stable map ensures that no other edges of a
+reverse component can be missed. Both C and C' are nonempty
+if there is any discrepancy.
+
+Assign arbitrary values in F_2 to vertices of C'. Pull the
+resulting cut edge-vector back along the stable edge
+bijection, obtaining b on C. This b is a cycle vector:
+the image edges in each old vertex star are exactly the
+edges of a simple cycle, so the cut values sum to zero.
+It is also a cut vector of C, as can be checked via the
+faces of the planar embedding in Lk(x). Around any old
+vertex, the label of that corner in the reverse sphere
+is constant within each sector of C in Lk(x), since the
+only moving faces containing the apex and this old vertex
+are the faces from its incident tags. At an edge uv of C,
+the shared face xuv swaps the two corners u,v and fixes
+the apex corner. The two sides of uv in Lk(x) thus
+exchange the reverse values of the two old endpoints.
+For either incident face of the planar embedding, b(uv)
+is the sum of the two corner values on that face-side
+at u and v: one of these values is the other endpoint
+of the reverse tag because of the exchange. Summing around
+the boundary walk of any planar face gives zero, by
+telescoping the sector value at every visit to a vertex.
+The face boundaries span the cycle space of a connected
+planar graph over F_2, so b is orthogonal to every cycle,
+equivalently a cut. This argument allows repeated vertices
+in a face walk.
+
+The image of the cut space of C' has dimension |V(C')|-1
+and is contained in the intersection of the cut and cycle
+spaces of C. This is a proper subspace of the cut space of
+C: a vertex star, viewed as a cut, is not a cycle because
+at any of its neighbors it has degree one in a simple
+graph. Thus |V(C')|-1 <= |V(C)|-2. Applying the same
+argument in reverse gives |V(C)|-1 <= |V(C')|-2, a
+contradiction. Therefore there can be no active component.
+No hypothesis on orientation of the original planar
+component other than its spherical embedding is needed.
