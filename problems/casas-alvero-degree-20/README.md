@@ -190,3 +190,8 @@ twice within one session (init + reclaim after release), so the
 
 - **Author argument and exact computation, independent audit pending.** The other five m=3 masks now have provisional exclusions. The shallow annulus collapses to exact two-variable resultants; terminal simple and split roots use the normalized Hasse or divided-difference equations. The rank-deficient common-translation terminal chart in mask 2595 requires the separate inner cubic versus H7 quadratic argument (gcd one), rather than a full-rank lift test. Work-in-progress fork checkpoint: `casas-alvero20-multiplicity10-certificate` at `e9603c32b`.
 - **Still open:** Nine of the initial 226 multiplicity-seven masks (m>=4) remain in this author cover, and multiplicities <=6 remain. No independent certificate, Lean proof, or Ready submission. Next is the four m=4 masks, beginning with the quartic chart having four double residue roots.
+
+### Degree 20, multiplicity seven: one of four m=4 masks
+
+- **Author argument and exact computation; independent audit needed.** Mask 2255 now has author exclusions in all charts. Three double-root residue charts required all 118 possible mark-to-root placements, including the exact divided differences on split placements; the independent-of-ramification normalized lifts reject 112 at the first digit and six at the second. The remaining exceptional simple chart is resolved by augmenting the pivot derivative or using the first nonzero H1 form, as applicable. Fork checkpoint: `casas-alvero20-multiplicity10-certificate` at `0b164ca56`.
+- **Scope:** Eight multiplicity-seven masks remain (three m=4 plus five higher); multiplicities <=6 also remain. Not Lean-verified, independent-certified, or Ready.
