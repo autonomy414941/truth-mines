@@ -496,3 +496,90 @@ anchors unless the *other* radial bar equals FG
 (for an S pole, FT=FG), or its reflected alternative.
 They do not yet exclude an equilateral or collinear
 balanced limit.
+
+### Only one nonequilateral noncollinear angle can remain
+
+Scale the equal side R to 1 and rotate F to (1,1) in
+the A frame. Write G=(g,g^(-1)) with |g|=1, g nonreal,
+and put D=FG^2=2-g-g^(-1). If the signed cube conditions
+from the preceding section hold, there are cube roots
+alpha,beta of 1 such that for T=(z,w),
+    z*w=alpha,  (z-1)*(w-1)=D,
+    (z-g)*(w-g^(-1))=beta*D.
+Set C=2-D, S=1+alpha-D and P=1+alpha-beta*D.
+Then z+w=S, z/g+w*g=P, and multiplying these two
+linear identities gives
+    C*S*P-S^2-P^2=alpha*(C^2-4).
+The exact nine-case script `verify-107-isosceles-limit.py`
+takes the gcd of the real and normalized imaginary
+polynomials for D. Apart from D=0 it leaves only
+    alpha=beta=1, D=3;
+    alpha=beta a nontrivial cube root,
+        D=(3+sqrt(21))/2.
+Here D must be real positive and less than 4.
+
+The actual equilateral case alpha=beta=1 is impossible.
+Indeed T is the third equilateral point on the same
+real circle, determined uniquely by the two linear
+identities, and the weak mass-centre sum with
+w_F+w_G+w_T=0 forces m_F=m_G=m_T (the two basis
+vectors are independent over the reals). The F strong
+row at the limit and the prior scale relation give
+    c_z(0)=(m_F*z_F+m_G*z_G+m_T*z_T)/FG^3=0.
+Consequently in z_Q=gamma*z_S+c0+o(1),
+gamma=-m_S/m_Q, one has c0=0, since the bounded
+T and fixed F,G strong contributions have zero
+weighted position sum in the limit.
+
+For clarity, the next comparison uses the original
+length normalization, with F and G at radius R.
+Let Z=z_S, tau=Z^(-1/2), and put A0=AS^2, so
+w_S=A0/Z and w_Q=A0/z_Q+O(z_Q^(-2)) by the
+AQ unit estimate above. For j=F,G denote the
+coefficients of tau in the strong S and Q forces
+by A_j and B_j, including the masses and the
+signed inverse cubes. Because w_G/w_F is a primitive
+cube root, their common factor (-w_j)^(-3/2) differs
+by a real sign. The leading cancellation condition
+A_F+B_F=A_G+B_G then makes A_F=A_G and B_F=B_G:
+the two pair terms have perpendicular phases.
+Let D0=A_F+B_F/gamma, which is nonzero for the same
+reason. Expanding the S squared metric
+    (Z-z_j)*(A0/Z-w_j)
+shows that its strong tau^3 coefficient, relative
+to its own tau coefficient, is (3*A0+R^2)/(2*w_j).
+The Q coefficient has the additional factor 1/gamma
+by z_Q=gamma*Z+o(1); there is no constant-offset
+correction because c0=0. Therefore the coefficient
+of tau^3 in the difference of strong pole
+contributions is
+    (3*A0+R^2)/2 * D0*(1/w_F-1/w_G),
+and in the weak difference it is
+    -D0*(w_F-w_G).
+Their ratio is (3*A0+R^2)/(2*w_F*w_G).
+
+On the other hand signed inverse cubes GT and FT
+agree exactly at the limit (this includes the
+actual signs). Hence the derivative of the
+T contribution to the two-row difference is parallel
+to T-G: the derivatives of the vector differences
+cancel, leaving only the derivative of the GT
+inverse cube multiplying T-G. That derivative
+is nonzero. In the G/F normalized chart with
+FT^2/FG^2=1 it could vanish only if the derivative
+of x*w=(1+y)*(1+1/y) vanished, equivalently
+y=±1; neither value belongs to a point with
+GT^2=FG^2 and GT a unit. The first nonvanishing
+weak forcing above therefore makes T vary at
+order exactly tau^3, and the two force coefficients
+must have ratio (z_T-z_G)/(w_T-w_G) =
+-R^2/(w_T*w_G). Equating these ratios would make
+w_T/w_F a negative real number, impossible for
+the two distinct equilateral directions.
+Thus D=3 is excluded in this noncollinear setting.
+
+The remaining noncollinear isosceles candidate
+has the explicit angle D=(3+sqrt(21))/2, both
+nontrivial cube phases equal, and the fixed
+radial bar FT=FG. The collinear anchor regime
+was not addressed by this calculation.
