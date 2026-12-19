@@ -712,3 +712,15 @@ independent formal verification of the geometric
 reduction or this coefficient expansion. Other
 mixed detectors and smaller-dimensional positive
 exception sets are not addressed.
+
+Audit addendum: ThreeAuxCriticalCoefficient.lean checks the
+four coefficient equations' implication for K and the
+simplification using b*y=(a+e)*x, over any characteristic
+zero field. For fixed active masses and K != 1 the affine
+equation permits at most one P. This certifies the elimination
+step, not the Laurent coefficient derivation or its generic
+mass hypotheses. In codimension two the secondary gradient
+coefficient need not be on the leading normal line, and its
+exterior coordinates need not vanish. Thus the affine
+equation for P cannot be imposed on a general exceptional
+codimension-two stratum by this audit.
