@@ -483,3 +483,31 @@ on its left; the first has only one sign choice, for AB.
 These are additional scalar equations for the mixed branch
 with the explicit one-double positions, and avoid the four-
 radical determinant as the sole way to eliminate lambda.
+
+### Mixed-branch sign obstruction from the extra weak rows
+
+In a BP double place, subtract the limiting weak z rows at
+S,T. Their right sides are identical, since x_S=x_T=V.
+Use D_SQ=KY and D_TQ=KW for squared distances: the second
+identity follows from x_Q-V=K*(U-V) and the fixed T-B
+metric W. With epsilon the signed sign of TQ (its square
+is positive), the difference equation is
+    -m_A V (1 - Z^(-3/2))
+    +(U-V)[m_B (Y^(-3/2)-W^(-3/2))
+       +m_Q K ((K Y)^(-3/2)-epsilon*(K W)^(-3/2))]=0,
+where Z=AT^2. Here V>1 and U>V, since
+U/V=(V-delta)/(V-1)>1. Recall
+V=1+kappa'*(Z-1) and W/Y=1-1/kappa'.
+If kappa'<0, then Z<1 and W>Y; all three contributions
+are strictly positive, with either sign epsilon. Thus
+kappa' cannot be negative. Positivity of W/Y then gives
+kappa'>1, so Z>1 and W<Y. With epsilon positive all three
+contributions are strictly negative. Hence every BP double
+branch requires kappa'>1 (T is middle on the reflected
+hub triangle) and the signed TQ distance at this place
+must be negative. The reciprocal statement holds for any
+TQ double branch. This also excludes simultaneous double
+branches directly: a TQ double requires kappa'<0 by its
+own support condition, incompatible with the BP double
+weak-row result. Unlike the norm computation, this proof
+does not use a polynomial gcd.
