@@ -31,6 +31,22 @@ It contains no new impossibility claim.
   - T=21 with both Ezra-Garbuz valuations excluded;
   - 12 goods: T=20 with 2+2 types (shapes 3333, 4332) and (41,40) with 2+2 types (shape 3333).
 
+## Two types: intersection tables and nested-block reduction
+
+`ctab.py` handles two valuation types by fixing both hidden partitions at once. Type 0's partition has canonical contiguous blocks. Type 1's partition is described by the intersection table: how many goods each type-0 block shares with each type-1 bundle, taken up to symmetry (`tables.py`). For each table one shared CP-SAT model is solved under assumptions.
+
+Nested-block reduction (`prune.py`, valid whenever theta <= T):
+- If a block of one type's partition lies inside a single block of the other type's partition, give it to an agent of the first type. The other n-1 agents still have (n-1)-MMS at least T on what is left.
+  - For n = 3 this leaves a 2-agent instance, solved by cut-and-choose.
+  - For n = 4 it leaves a 3-agent instance with two types.
+- For n = 4, if the tables split into two 2x2 components, cut-and-choose on each half finishes.
+
+Consequences:
+- For 11 goods and 4 agents, every type-0 shape with a singleton block is reducible. Only the shapes 3332, 4322 and 5222 remain, with 43 + 86 + 20 = 149 irreducible tables.
+- For 10 goods and 3 agents, only 622, 532, 442 and 433 remain, with 9 + 28 + 19 + 26 = 82 irreducible tables.
+
+Sanity check: at (T, theta) = (42, 41), the solver finds Ezra–Garbuz x 2 at its own irreducible table, and `verify_inst.py` confirms it.
+
 ## Structured family: weighted exact covers
 
 Take valuations v_t(x) = K*w(x) + e_t(x), where w is a common nonnegative integer weight with total n*Tw. Assume:
