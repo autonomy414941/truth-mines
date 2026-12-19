@@ -1305,14 +1305,60 @@ decreasing on every gate/equation reduction, variable specialization, and pair c
 def fullMeasure {n : ℕ} (S : FairSemiCircuit n) : ℕ :=
   S.stepMeasure + S.effDim
 
-/-- **Master Monotone-Trajectory Bridge to `5n + 7 u₀ + 5 ≤ |C| + 12 d`**:
-if every state `(S, R)` computing a dimension-`d` affine disperser `f` on `Z(P)` with
-`S.CheapSpanIndep R` and `d + 1 ≤ S.effDim` admits a next state `(S', R')` preserving
-`ComputesOnPairs f` and `CheapSpanIndep`, non-increasing in `psiPotential`, and strictly decreasing
-in `fullMeasure`, then every unrestricted `FullBinaryCircuit n` (`d + 1 ≤ n`) computing `f`
-satisfies `5 * n + 7 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 12 * d`. -/
-theorem five_mul_inputs_add_seven_unused_add_five_le_of_step
+/-- **Invariant-Carrying Master Monotone-Trajectory Bridge to `5n + 7 u₀ + 5 ≤ |C| + 12 d`**:
+if a Markovian bank invariant `Inv : FairSemiCircuit n → Finset ℕ → Prop` holds at
+`(ofFullBinaryCircuit C, ∅)`, implies `R ⊆ S.u0Vars`, and every state `(S, R)` computing a
+dimension-`d` affine disperser `f` on `Z(P)` with `Inv S R` and `d + 1 ≤ S.effDim` admits a next
+state `(S', R')` preserving `ComputesOnPairs f` and `Inv`, non-increasing in `psiPotential`, and
+strictly decreasing in `fullMeasure`, then every unrestricted `FullBinaryCircuit n` (`d + 1 ≤ n`)
+computing `f` satisfies `5 * n + 7 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 12 * d`. -/
+theorem five_mul_inputs_add_seven_unused_add_five_le_of_inv_step
     {n d : ℕ} (_hd : d + 1 ≤ n)
+    (C : FullBinaryCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f)
+    (hcomp : ∀ x : Fin n → ZMod 2, C.eval x = f x)
+    (Inv : FairSemiCircuit n → Finset ℕ → Prop)
+    (hinv₀ : Inv (ofFullBinaryCircuit C) ∅)
+    (hinv_sub : ∀ (S : FairSemiCircuit n) (R : Finset ℕ), Inv S R → R ⊆ S.u0Vars)
+    (hstep : ∀ (S : FairSemiCircuit n) (R : Finset ℕ),
+      S.ComputesOnPairs f →
+      Inv S R →
+      d + 1 ≤ S.effDim →
+      ∃ (S' : FairSemiCircuit n) (R' : Finset ℕ),
+        S'.ComputesOnPairs f ∧
+        Inv S' R' ∧
+        S'.psiPotential R' ≤ S.psiPotential R ∧
+        S'.fullMeasure < S.fullMeasure) :
+    5 * n + 7 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 12 * d := by
+  have htraj :
+      ∀ (μ : ℕ) (S : FairSemiCircuit n) (R : Finset ℕ),
+        S.fullMeasure = μ →
+        S.ComputesOnPairs f →
+        Inv S R →
+        -12 * (d : ℤ) + 5 ≤ S.psiPotential R := by
+    intro μ
+    induction μ using Nat.strong_induction_on with
+    | h μ ih =>
+      intro S R hμ hcompS hinvS
+      by_cases heff : d + 1 ≤ S.effDim
+      · rcases hstep S R hcompS hinvS heff with
+          ⟨S', R', hcomp', hinv', hpsi', hmeas'⟩
+        exact le_trans (ih S'.fullMeasure (hμ ▸ hmeas') S' R' rfl hcomp' hinv') hpsi'
+      · exact S.neg_twelve_mul_dim_add_five_le_psiPotential_of_effDim_le R
+          hdisp hcompS (hinv_sub S R hinvS) (by omega)
+  let S₀ := ofFullBinaryCircuit C
+  have hlb := htraj S₀.fullMeasure S₀ ∅ rfl
+    (ofFullBinaryCircuit_computes C hcomp) hinv₀
+  have hub := psiPotential_ofFullBinaryCircuit_le C
+  have hchain : -12 * (d : ℤ) + 5 ≤
+      (C.numGates : ℤ) - 5 * (n : ℤ) - 7 * (C.syntacticUnusedInputs.card : ℤ) :=
+    le_trans hlb hub
+  omega
+
+/-- **Master Monotone-Trajectory Bridge to `5n + 7 u₀ + 5 ≤ |C| + 12 d`** (specialized to
+`Inv := CheapSpanIndep`). -/
+theorem five_mul_inputs_add_seven_unused_add_five_le_of_step
+    {n d : ℕ} (hd : d + 1 ≤ n)
     (C : FullBinaryCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f)
     (hcomp : ∀ x : Fin n → ZMod 2, C.eval x = f x)
@@ -1325,31 +1371,10 @@ theorem five_mul_inputs_add_seven_unused_add_five_le_of_step
         S'.CheapSpanIndep R' ∧
         S'.psiPotential R' ≤ S.psiPotential R ∧
         S'.fullMeasure < S.fullMeasure) :
-    5 * n + 7 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 12 * d := by
-  have htraj :
-      ∀ (μ : ℕ) (S : FairSemiCircuit n) (R : Finset ℕ),
-        S.fullMeasure = μ →
-        S.ComputesOnPairs f →
-        S.CheapSpanIndep R →
-        -12 * (d : ℤ) + 5 ≤ S.psiPotential R := by
-    intro μ
-    induction μ using Nat.strong_induction_on with
-    | h μ ih =>
-      intro S R hμ hcompS hspanS
-      by_cases heff : d + 1 ≤ S.effDim
-      · rcases hstep S R hcompS hspanS heff with
-          ⟨S', R', hcomp', hspan', hpsi', hmeas'⟩
-        exact le_trans (ih S'.fullMeasure (hμ ▸ hmeas') S' R' rfl hcomp' hspan') hpsi'
-      · exact S.neg_twelve_mul_dim_add_five_le_psiPotential_of_effDim_le R
-          hdisp hcompS hspanS.1 (by omega)
-  let S₀ := ofFullBinaryCircuit C
-  have hlb := htraj S₀.fullMeasure S₀ ∅ rfl
-    (ofFullBinaryCircuit_computes C hcomp) S₀.cheapSpanIndep_empty
-  have hub := psiPotential_ofFullBinaryCircuit_le C
-  have hchain : -12 * (d : ℤ) + 5 ≤
-      (C.numGates : ℤ) - 5 * (n : ℤ) - 7 * (C.syntacticUnusedInputs.card : ℤ) :=
-    le_trans hlb hub
-  omega
+    5 * n + 7 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 12 * d :=
+  five_mul_inputs_add_seven_unused_add_five_le_of_inv_step hd C hdisp hcomp
+    FairSemiCircuit.CheapSpanIndep (ofFullBinaryCircuit C).cheapSpanIndep_empty
+    (fun _ _ h => h.1) hstep
 
 end FairSemiCircuit
 
