@@ -6,7 +6,7 @@ const T0=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(s=>s.tri
 const key=a=>[...a].sort((a,b)=>a-b).join(',');
 const sets=(a,n)=>n===0?[[]]:a.flatMap((x,i)=>sets(a.slice(i+1),n-1).map(b=>[x,...b]));
 const build=T=>{
-  const F=new Map(),E=new Map(),V=new Map(),G=T.map(()=>[]);
+  const F=new Map(),E=new Map(),V=new Map(),G=T.map(()=>[]), edgeFaces=new Map();
   const append=(M,e,i)=>(M.get(e)??M.set(e,[]).get(e)).push(i);
   for(const [i,t]of T.entries()){
     for(const f of sets(t,3))append(F,key(f),i);
@@ -14,10 +14,11 @@ const build=T=>{
     for(const u of t)append(V,u,i);
   }
   for(const [f,l] of F){
+    for(const e of sets(f.split(',').map(Number),2))append(edgeFaces,key(e),f);
     assert.equal(l.length,2);
     const [i,j]=l;G[i].push([j,f]);G[j].push([i,f]);
   }
-  return {F,E,V,G};
+  return {F,E,V,G,edgeFaces};
 };
 const replace=(T,drop,add)=>{
   const removed=new Set(drop), U=T.filter((_,i)=>!removed.has(i)).concat(add);
@@ -45,6 +46,32 @@ function replay(T, old, dropped, newTetrahedra, groups) {
   assert.deepEqual(new Set([...build(U).F.values()].map(key)),expected);
   return U;
 }
+function smallMembrane(old,base,u,v){
+  const boundary=sets(base,2).map(key), forbidden=new Set([u,v].flatMap(x=>sets(base,2).map(e=>key([...e,x]))));
+  for(const x of base)forbidden.add(key([u,v,x]));
+  // The 3-face cone test is linear in the degree of the smallest boundary edge.
+  const [a,b,c]=base;
+  const census=old.edgeFaces.get(key([a,b]));
+  for(const f of census){
+    const w=f.split(',').map(Number).find(x=>x!==a&&x!==b);
+    if(w!==u&&w!==v&&w!==c&&old.F.has(key([w,a,c]))&&old.F.has(key([w,b,c])))return 3;
+  }
+  if(!process.env.MARKED_FIVE_MEMBRANE)return 0;
+  const around=new Map();
+  const rows=e=>around.get(e)??around.set(e,(old.edgeFaces.get(e)??[]).filter(f=>!forbidden.has(f))).get(e);
+  const visit=(odd,chosen)=>{
+    if(!odd.size)return chosen.size;
+    if(odd.size>3*(5-chosen.size)||chosen.size===5)return 0;
+    const e=[...odd].reduce((a,b)=>rows(a).length<=rows(b).length?a:b);
+    for(const f of rows(e))if(!chosen.has(f)){
+      const B=new Set(odd);
+      for(const h of sets(f.split(',').map(Number),2).map(key))if(!B.delete(h))B.add(h);
+      const n=visit(B,new Set([...chosen,f]));if(n)return n;
+    }
+    return 0;
+  };
+  return visit(new Set(boundary),new Set());
+}
 let T=T0,one4=0,two3=0,stuck;
 const trace=[];
 while(T.length>5){
@@ -59,21 +86,24 @@ while(T.length>5){
   if(result.provesUniqueIfH2Zero){stuck=0;break;}
   const counts=new Map();
   for(const {tag}of result.shortTags)counts.set(tag,(counts.get(tag)??0)+1);
-  const candidates=[...E].filter(([e,on])=>on.length===3 && (counts.get(e)??0)<2);
+  const candidates=[...E].filter(([,on])=>on.length===3);
   let found=false;
   for(const [e,on]of candidates){
     const [u,v]=e.split(',').map(Number);
     const base=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==u&&w!==v);
     assert.equal(base.length,3);
     if(F.has(key(base)))continue;
+    const membrane=(counts.get(e)??0)>=2 ? smallMembrane(old,base,u,v) : 0;
+    if((counts.get(e)??0)>=2 && !membrane)continue;
     // If the opposite triangle existed in the target, its boundary with
     // either port group would be a graph cut. The same cut is closed in the
     // source and its fourth triangle must be the missing source opposite.
     const groups=[u,v].map(x=>new Set(sets(base,2).map(f=>key([...f,x]))));
     T=replay(T,old,on,[[u,...base],[v,...base]],groups);
-    two3++;trace.push({two3:e});found=true;break;
+    two3++;trace.push({two3:e,membrane});found=true;break;
   }
   if(!found){stuck=result.rounds.at(-1).rank;break;}
 }
+if(process.env.MARKED_OUT)fs.writeFileSync(process.env.MARKED_OUT,T.map(t=>t.join(' ')).join('\n')+'\n');
 console.log(JSON.stringify({initial:T0.length,facets:T.length,one4,two3,rank:stuck??0,trace}));
 if(stuck)process.exitCode=2;

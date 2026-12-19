@@ -109,9 +109,9 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
       ridgeBySignature.set(h,i);
       for(const x of roots)(ridgesUsing.get(x)??ridgesUsing.set(x,[]).get(x)).push(i);
     }
-    const rejects=(f,p)=>{
+    const rejects=trials=>{
       let blocks=[];
-      for(let j=0;j<3;j++){
+      for(const {f,p}of trials)for(let j=0;j<3;j++){
         const x=rep(f.a[j]),y=rep(f.b[p[j]]);
         if(x===y)continue;
         const chosen=blocks.filter(b=>b.has(x)||b.has(y));
@@ -134,10 +134,15 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
       }
       return false;
     };
-    return (es,m)=>{
-      const i=idOf(es),f=faces[i];
-      return permutations(es,m,f).every(p=>rejects(f,p));
+    const local=(es,m)=>{
+      const f=faces[idOf(es)];
+      return permutations(es,m,f).every(p=>rejects([{f,p}]));
     };
+    const tagPair=(a,b)=>rejects([a,b].map(({pairs,tag})=>{
+      const f=faces[idOf(pairs)];
+      return {f,p:permutations(pairs,pairs.indexOf(tag)+1,f)[0]};
+    }));
+    return {local,tagPair};
   }
   const rounds=[];
   function graph(){
@@ -171,10 +176,21 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
   }
   for(;;){
     const g=graph();
-    const linkReject=linkBridges(g), cornerReject=forcedCorners();
-    const nextShort=short.filter(({pairs,tag})=>
+    const linkReject=linkBridges(g), corners=forcedCorners();
+    const ring=new Map();
+    for(const s of short)if(edges.get(s.tag)===3)
+      (ring.get(s.tag)??ring.set(s.tag,[]).get(s.tag)).push(s);
+    const impossible=new Set();
+    for(const group of ring.values()){
+      const possible=new Set();
+      for(const [i,a]of group.entries())for(const b of group.slice(i+1))if(!corners.tagPair(a,b)){
+        possible.add(a);possible.add(b);
+      }
+      for(const a of group)if(!possible.has(a))impossible.add(a);
+    }
+    const nextShort=short.filter(s=>!impossible.has(s)).filter(({pairs,tag})=>
       !(targetH2Zero && pairs.some(e=>e.split(',').some(v=>!g.active.has(v))))
-      && !linkReject(pairs,pairs.indexOf(tag)+1) && !cornerReject(pairs,pairs.indexOf(tag)+1));
+      && !linkReject(pairs,pairs.indexOf(tag)+1) && !corners.local(pairs,pairs.indexOf(tag)+1));
     let gone=short.length-nextShort.length;
     const next=allowed.map((A,i)=>A.filter(m=>{
       if(m===0)return true;
@@ -185,7 +201,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
         if(code(a)!==0&&g.sig.get(L[i][a])===0n)reject=true;
         for(const b of ids)if(a<b&&code(a)!==code(b)&&g.sig.get(L[i][a])===g.sig.get(L[i][b]))reject=true;
       }
-      if(linkReject(L[i],m)||cornerReject(L[i],m))reject=true;
+      if(linkReject(L[i],m)||corners.local(L[i],m))reject=true;
       if(reject)++gone;
       return !reject;
     }));
