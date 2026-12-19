@@ -724,3 +724,56 @@ bound of at most 2n-4 edges for at least three vertices.
 So there are no active vertices, proving equality. The conclusion
 is a restriction on any putative counterexample, not a graph-only
 test that all competing reconstructions meet its hypotheses.
+
+### Quartic asymmetry: no six-event anchored word against a triangle-free side
+
+The next joint check permits triangles in H, but supposes both
+partner degree bounds are four and H' is triangle-free.
+The forward checker restricts an anchored motion to four or
+six distinct leaves, with exactly two carrier-flip gaps on
+opposite leaves: reverse spokes are independent on that leaf
+cycle (two neighboring leaves would give a reverse triangle);
+at most three are independent, even parity then allows only
+two flips. The endpoint motion cap is three, so with six events
+they cut the cycle into arcs of length 3 and 3. With four events
+triangle-freeness makes them opposite.
+
+The inverse crossings at the two ends of an original flip gap
+lie on the same reverse spoke's true link, and the intervening
+part of the path also lies in that link. The inverse image pair
+is the original old pair throughout the gap, so these are
+consecutive taints in the reverse motion word. The events change
+the reverse spoke's leaf corner both times (z was fixed by
+both swaps), but induce two disjoint old motion edges: these
+old tags used the two different old endpoints and distinct old
+third vertices. Their shared inverse stationary gap has odd
+tag parity. At those events their common fixed old vertices
+differ, so the inverse word is not anchored. The four-event
+classification is always anchored, independently of triangles,
+so the inverse word has five or six events. Two six-event
+reverse edges cannot meet at z by saturation and the shared
+wedge argument.
+
+The exact finite test verify-quartic-two-spokes.mjs enumerates
+all necessary reverse words satisfying these conditions,
+then places both of them simultaneously over the specified
+old pair and old tags of the forward word. It does not impose
+absence of triangles on the old partner graph. Starting labels
+0 and 1 denote the two old endpoints; labels 2+i denote the
+prescribed distinct old third vertices of the original motion.
+In each reverse word numbered in order of first appearance,
+the pair positions immediately after and before the fixed gap
+identify the corresponding third vertices. Other vertices may
+coincide with unused named vertices or fresh predecessors
+without restriction except injectivity within a word. Taking
+the union of required old edges and imposing degree at most
+four therefore overcounts, rather than missing, actual joint
+placements. Reverse words are deduplicated only after preserving
+their length, the pairs adjacent to the gap, the set of required
+old partner edges, and the count of reverse leaf-centered moves.
+There are 88 such word templates. The stabilized results are:
+60 singly feasible placements and zero joint placements for six
+events; 145 single and 1,363 joint for four events. Therefore
+the six-event anchored case cannot occur, while the four-event
+case is not resolved by this test. This is author-side replay
+of a finite necessary test plus the stated geometric reduction.
