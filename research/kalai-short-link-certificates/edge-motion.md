@@ -1032,3 +1032,125 @@ edge bound. Thus no active old or reverse vertices exist.
 In the asymmetric quartic case any discrepancy must now
 contain one of the bounded nonempty reverse dirty components,
 rather than an all-stable comparison.
+
+### Reverse components cannot all be two-edge paths
+
+**Argument using the finite residual word test; independent review
+pending.** Suppose J is nonempty and all its connected components
+are two-edge paths. Each path has a single old four-event anchor
+edge e=uv: its two reverse edges both have five events, the leaves
+of J cannot have anchored gaps, and the central vertex is light
+for each. The anchor counts on the two central spokes are each
+one, as follows from the odd gap count and the light/heavy test.
+Write z for the reverse anchor and x,y for its two dirty leaves.
+
+For each of these two reverse five-event words with only one
+flip, let u-a and v-b denote the old tags at the two events
+flanking the flip, and let r denote the common neighbor of
+the old chord uv in the motion pentagon. Up to direction
+and labeling the five target-old event faces and their tags
+are as follows:
+  uvb (vb), ubr (ur), bra (ba), rav (vr), uva (ua).
+The centers of those reverse events are respectively leaf,
+center, leaf, center, leaf. This is the one-flip template
+of the finite test (it can likewise be obtained by moving
+two tokens around the pentagon). In particular the two
+reverse center events use old motion edges ur,vr, and
+the third reverse leaf event uses old motion edge ab.
+
+All four of the old rim tags u-a and v-b for the two spokes
+are stable: their reverse images are rim edges incident with
+a reverse J leaf and are not its dirty spoke. Also the four
+third vertices are distinct and none is a common partner
+of u,v. Indeed if a flank triangle were a partner triangle,
+the same event would taint its second partner edge. That
+edge is also a four-event anchor, and the reverse pair gap on
+the other side of the flank event, on the spoke applicable to
+this flank, would then be an additional odd gap. This
+contradicts the single odd gap of that reverse word.
+The two reverse pentagons therefore require the same r,
+distinct from the four rim-third vertices: u and v already
+each have three partners, so they have room for only one
+additional common partner. Both ur and vr are stable. At least
+one of the two reverse words uses two stable center tags,
+because if both used the other dirty spoke as a tag at z,
+they would require the same wedge in opposite directions.
+That word tags stable reverse edges at both its center events,
+which therefore have stable old images ur and vr. These
+stable image tags are exactly the two reverse stable edges
+incident at z, since z also has its two dirty spokes.
+
+The vertex r is incident to an old dirty edge. For example,
+the moving graph D_r contains the link edge u-b from the
+face ubr. The pair rb cannot be an old partner: the same event
+would taint it, with anchor equal to the fixed image of b,
+namely the reverse J leaf x. A J leaf cannot be a forward
+anchor since that requires two spokes. For the same reason
+none of the four rim-third vertices is a partner of r.
+Nor can D_r contain v-b, since the tag rv on that triangle
+would taint the already stable old tag vb. Consequently the
+number of events moving r at the nonpartner b in D_r is at
+most three. If all edges at r were stable, its stable tag
+trail at b would be a nonempty closed trail with at most
+three distinct edges in the triangle-free reverse graph,
+impossible.
+
+Let s be any dirty old edge at r, corresponding to another
+length-two reverse component. Its common partner cannot be
+u or v. For example if it were u, the other endpoint of s
+would have to be a partner of u different from r; it cannot
+be v since rv is stable, and the other two candidates are
+the rim-third vertices at u, none a partner of r. Hence
+the common partner, the other endpoint of s, and u,v are
+four distinct neighbors of r, and the two distinct tag
+neighbors of s at r must be exactly u,v. The reverse images
+of these two stable tags are the two stable edges at z.
+They are consecutive rim edges of the component of s,
+touching at its non-spoke rim midpoint z, so the two
+stable neighbors of z are exactly the two J leaves of
+that other component. This also proves uniqueness of the
+other component, and hence of s. We obtain a directed
+map from the nonempty finite set of components to itself,
+without self-maps, by sending each to this next component.
+
+On a directed cycle of length k number the old edges
+e_i=a_i b_i so that the common neighbor of e_i is a_{i+1}.
+The first endpoint a_i uses as its two tag neighbors the
+endpoints a_{i-1}, b_{i-1}. All these old edges e_i are
+vertex-disjoint: both endpoints have degree four, their
+other three neighbors are stable, and hence no two are
+incident. If k=2 then the common neighbor of e_i is
+one of its own tag neighbors, impossible. Let c_i be the
+tag neighbor at b_i whose event pairs with the event tagged
+a_i a_{i-1} at one of the reverse spokes. The five-event
+template requires a stable edge a_{i-1}c_i, the middle
+reverse leaf-event tag. As a_{i-1} is saturated, and c_i is
+neither b_{i-1} (distinct old event third vertices) nor
+a_i (an endpoint of e_i), it equals a_{i-2} or b_{i-2}.
+If k=3 then a_{i-2}=a_{i+1} is forbidden as the common
+neighbor, so c_i=b_{i+1}. This gives for every i the edge
+b_i b_{i+1}, so b_i has two tag neighbors b_{i+1},b_{i-1}
+(the fourth neighbors after its endpoint and its common
+neighbor). But b_{i-1} already occurs as a tag neighbor at
+a_i, violating distinctness of all four third vertices.
+
+If k is at least four, c_i cannot be a_{i-2}, because
+b_i would then be an additional neighbor of a_{i-2},
+whose saturated list consists of b_{i-2}, a_{i-1},
+a_{i-3}, b_{i-3}. Thus c_i=b_{i-2}. Let x_i be the leaf
+of component i where the middle stable tag is
+a_{i-1}b_{i-2}. That same old tag is one of the rim tags
+of component i-1. Its stable reverse image therefore
+joins x_i to a leaf of component i-1, and x_i must be a
+rim midpoint of component i-1. It is not the midpoint
+z_{i-2} (a distinct center), so it is the other midpoint
+m_{i-1}. Hence x_i is adjacent to both leaves of component
+i-1. Its four reverse neighbors are its own dirty center
+z_i, its two rim midpoints z_{i-1},m_i, and its third
+leaf-event tag neighbor. The two leaves of component
+i-1 are distinct from both z_i and z_{i-1}, so m_i is
+one of those two leaves. But the same argument with
+index i+1 gives m_i=x_{i+1}, a leaf of a different
+component. This is impossible. Thus reverse dirty
+components cannot all be two-edge paths; combinations
+with the longer allowed tree types are still open.
