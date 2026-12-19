@@ -244,19 +244,21 @@ degree. With two exterior labels and at most one
 core neighbour each, the only possible nonempty
 support is their mutual edge and two edges to
 the same core anchor (same by z ultrametric at
-the selected depth). At the smaller exterior
-mass valuation label, chosen before selection
-to be no deeper in primary absolute z than the
-missing depth when possible, its two projected
-z depths must agree by its balanced subclass
-equation. The corresponding two projected w
-depths then also agree by equal weighted order;
-the ultrametric third-side edge, which is exterior,
-has strictly greater order. This is the same
-final contradiction as in the sourced triangle
-audit. In particular the changed number of core
-vertices does not modify a count or a free mass
-coordinate used in that proof.
+the selected depth). The actual exterior edge is the middle
+edge in the depth path, since the fixed A identities make the two anchor
+residues equal and opposite to it. Project through the
+earlier exterior mass coordinate among the two labels.
+The anchor edge incident to that label and the middle
+edge share one depth as consecutive path edges; their
+projected ordinary depth sums agree by the tie of
+weight orders and identical projected mass contribution.
+Thus their other projected depths also coincide, and
+the third side (the other exterior-to-anchor edge) has
+strictly higher projected weight order by the
+ultrametric comparison. This is the corrected final
+triangle argument of the sourced triangle audit and
+does not require passing primary fine-class exclusions
+to full composite classes.
 
 Thus all physical distances involving either
 exterior label have no zero on a completed

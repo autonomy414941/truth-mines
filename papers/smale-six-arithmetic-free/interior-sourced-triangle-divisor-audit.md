@@ -277,13 +277,9 @@ in addition to the partner cases above.
 The preceding at-most-one missing depth sum in each column
 suffices. Choose the composite valuation using independent
 mass coordinates for the three exterior labels, and zero
-secondary mass valuations on S. If the z source-to-origin
-exceptional depth has finite primary value l_0=v_0(z_O),
-order the exterior mass coordinates so that labels with
-absolute z depth at most l_0 come before labels with
-absolute z depth greater than l_0. This is a choice from
-primary data, made before selecting weights. If that
-exception does not exist the choice is immaterial.
+secondary mass valuations on S. Any ordering of exterior
+mass coordinates works for the refined triangle argument
+below.
 
 After omitting the five internal/source strongest weights,
 form the exterior depth graph from maximal exterior
@@ -346,28 +342,25 @@ three weights zero in characteristic zero. Hence
 the only candidate is the ordinary triangle of two
 exterior labels and one source anchor.
 
-The two exterior vertices of that triangle have
-different primary z sites at depth l_0, so at most
-one can have absolute z depth >l_0. By the ordering
-chosen above the least exterior label j of the
-triangle has absolute z depth <=l_0. It shares
-neither the origin's primary fine subclass nor any
-source fine subclass at l_0 (its selected anchor
-difference has depth exactly l_0, and the other
-source sites differ at gamma). At each full depth
-of its two selected incident edges its z subclass
-therefore balances without a missing equation.
-If their full z depths differed, a single
-selected edge would be unbalanced at the greater
-one. Thus the two full z depths agree. On
-projecting through the mass coordinate of j,
-the two other masses have valuation zero.
-The ordinary weight-depth equations then give
-equality of the projected w depths as well.
-The same ultrametric third-side bound as above
-makes their third side, which is exterior,
-strictly stronger than the maximum. This last
-contradiction disposes of the path.
+Let the final triangle have exterior labels P,Q and anchor X.
+In the depth path its middle edge must be PQ: the fixed
+gradient equation (A) gives u_PX=u_QX=-u_PQ, so the two
+anchor edges have the equal sign of the two end edges
+of the path. Take P to be the earlier exterior mass
+coordinate among P,Q and project the value group to
+the initial segment through P. The two adjacent path
+edges PX and PQ share either their z or their w depth
+in the full group. Their projected ordinary depth sums
+are equal as well: they both have the same selected
+weight order, one occurrence of P, and zero projected
+mass value for their other endpoint. Thus both projected
+depths agree. The third side QX has its two projected
+depths at least as deep, by the ultrametric inequalities,
+but no projected mass contribution from P. Therefore it
+has strictly greater projected weight order, impossible
+for an exterior edge. This proof does not pass a
+primary fine-class nonincidence to the composite
+fine class.
 
 Consequently no exterior distance can vanish at a
 pole whose strongest terms are exactly the original
