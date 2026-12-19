@@ -21,7 +21,8 @@ For `n ∈ S(∞, h)` (`h ∈ {5, 13}`, i.e. squarefree `n ≡ h (mod 24)` whose
 3. Deduces the exact `2`-Selmer rank-shift identity
    `selmerCardTwoPi3 n = 2 * selmerCardPi3 n` (`selmerRankTwoPi3 n = selmerRankPi3 n + 1`)
    between Bhowmick's `(2π/3)`-congruent curve `E_{n, 2π/3} = E_{-n, π/3}` and Bhowmick–Pal's
-   `(π/3)`-congruent curve `E_{n, π/3}`, together with unconditional parity:
+   `(π/3)`-congruent curve `E_{n, π/3}`, together with a pure-Lean re-proof of Wei–Guo's
+   `2`-Selmer parity theorem (`arXiv:2210.01678`, Theorem 1.3; Bhowmick–Pal Theorem 6.1):
    `Even (selmerRankPi3 n)` for `n ∈ S(∞, 5)` and `Odd (selmerRankPi3 n)` (`selmerRankPi3 n ≥ 1`,
    `selmerCardPi3 n ≥ 8`) for `n ∈ S(∞, 13)`.
 4. Expands `Nat.card (selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n))` via `𝔽₂`-character
@@ -101,11 +102,6 @@ theorem AdmissiblePi3.primeFactors_card_pos {h n : ℕ} (hh : h = 5 ∨ h = 13)
   have hne0 : n ≠ 0 := by omega
   obtain ⟨p, hp, hdvd⟩ := Nat.exists_prime_and_dvd hne1
   exact Finset.card_pos.mpr ⟨p, Nat.mem_primeFactors.mpr ⟨hp, hdvd, hne0⟩⟩
-
-theorem AdmissiblePi3.not_dvd_two {h n : ℕ} (hh : h = 5 ∨ h = 13) (hn : AdmissiblePi3 h n) :
-    ¬(2 ∣ n) := by
-  have hmod := hn.2.1
-  rcases hh with rfl | rfl <;> omega
 
 theorem AdmissiblePi3.not_dvd_three {h n : ℕ} (hh : h = 5 ∨ h = 13) (hn : AdmissiblePi3 h n) :
     ¬(3 ∣ n) := by
@@ -1993,8 +1989,9 @@ theorem selmerRankTwoPi3_eq_succ {h n : ℕ} (hh : h = 5 ∨ h = 13)
   rw [(selmerCardTwoPi3_eq_four_mul_two_pow hh hn).2,
     (selmerCardPi3_eq_four_mul_two_pow hh hn).2]
 
-/-- **Unconditional `2`-Selmer Parity on `S(∞, 5)`**: every `n ∈ S(∞, 5)` has **even**
-`2`-Selmer rank `s(E_{n, π/3})` (and **odd** `s(E_{n, 2π/3}) ≥ 1`). -/
+/-- **`2`-Selmer Parity on `S(∞, 5)` (Wei–Guo `arXiv:2210.01678`, Theorem 1.3; Bhowmick–Pal
+`arXiv:2602.08912v2`, Theorem 6.1)**: every `n ∈ S(∞, 5)` has **even** `2`-Selmer rank
+`s(E_{n, π/3})` (and **odd** `s(E_{n, 2π/3}) ≥ 1`). -/
 theorem even_selmerRankPi3_of_admissible_five {n : ℕ} (hn : AdmissiblePi3 5 n) :
     Even (selmerRankPi3 n) := by
   obtain ⟨hpar, _, _⟩ := selmerPlusSubmodule_finrank_parity_and_card (t := pi3ThreeVec n)
@@ -2010,9 +2007,9 @@ theorem even_selmerRankPi3_of_admissible_five {n : ℕ} (hn : AdmissiblePi3 5 n)
   · exfalso; apply hnot_ev
     exact ⟨k + 1, by omega⟩
 
-/-- **Unconditional `2`-Selmer Parity & Non-Vanishing on `S(∞, 13)`**: every `n ∈ S(∞, 13)` has
-**odd** `2`-Selmer rank `s(E_{n, π/3}) ≥ 1` (hence `# Sel^{(2)}(E_{n, π/3}/ℚ) ≥ 8`, and
-**even** `s(E_{n, 2π/3}) ≥ 2`). -/
+/-- **`2`-Selmer Parity & Non-Vanishing on `S(∞, 13)` (Wei–Guo `arXiv:2210.01678`, Theorem 1.3;
+Bhowmick–Pal `arXiv:2602.08912v2`, Theorem 6.1)**: every `n ∈ S(∞, 13)` has **odd** `2`-Selmer rank
+`s(E_{n, π/3}) ≥ 1` (hence `# Sel^{(2)}(E_{n, π/3}/ℚ) ≥ 8`, and **even** `s(E_{n, 2π/3}) ≥ 2`). -/
 theorem odd_selmerRankPi3_of_admissible_thirteen {n : ℕ} (hn : AdmissiblePi3 13 n) :
     Odd (selmerRankPi3 n) ∧ 1 ≤ selmerRankPi3 n ∧ 8 ≤ selmerCardPi3 n := by
   obtain ⟨hpar, _, _⟩ := selmerPlusSubmodule_finrank_parity_and_card (t := pi3ThreeVec n)

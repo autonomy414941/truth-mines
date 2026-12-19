@@ -261,9 +261,6 @@ theorem fieldSquareClass_mul_self {K : Type*} [Field K] (c : FieldSquareClass K)
   rw [QuotientGroup.eq_one_iff]
   exact ⟨u, sq u⟩
 
-theorem fieldSquareClass_inv {K : Type*} [Field K] (c : FieldSquareClass K) : c⁻¹ = c :=
-  inv_eq_of_mul_eq_one_right (fieldSquareClass_mul_self c)
-
 theorem fieldSquareClassOf_mul {K : Type*} [Field K] {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) :
     fieldSquareClassOf (a * b) (mul_ne_zero ha hb) =
       fieldSquareClassOf a ha * fieldSquareClassOf b hb := by
@@ -411,17 +408,6 @@ private theorem point_eq_posOneTorsion_of_x {K : Type*} [Field K] {m : ℤ}
   have hy : y = 0 := sq_eq_zero_iff.mp heq
   have hx' : x = (m : K) := sub_eq_zero.mp hx
   subst hx'; subst hy
-  rfl
-
-private theorem point_eq_originTorsion_of_x {K : Type*} [Field K] {m : ℤ}
-    (hm6 : (6 : K) * (m : K) ≠ 0) {x y : K}
-    (hns : (pi3CongruentCurve K m).toAffine.Nonsingular x y) (hx : x = 0) :
-    (Point.some x y hns : (pi3CongruentCurve K m).toAffine.Point) = pi3OriginTorsion hm6 := by
-  have heq := (pi3CongruentCurve_nonsingular_iff hm6 x y).mp hns
-  subst hx
-  rw [zero_mul, zero_mul] at heq
-  have hy : y = 0 := sq_eq_zero_iff.mp heq
-  subst hy
   rfl
 
 private theorem cubic_factor_eval_at_root {K : Type*} [Field K] {m : ℤ} {x₁ x₂ y₁ y₂ : K}

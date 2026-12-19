@@ -24,7 +24,8 @@ import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 /-!
 # Quadratic Dirichlet GRH, Sub-Polynomial Lindelöf Bounds, and Smoothed Perron Sums
 
-This module establishes the unconditional analytic character-sum estimates required to bound the
+This module establishes the analytic character-sum estimates (relative to `dedekindZeta_criticalLine`
+in `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis`) required to bound the
 linked Jacobi-symbol oscillation remainder `pi3LinkedRem n` on `S(X, h)`:
 
 1. **Quadratic Dirichlet GRH (`LFunction_ne_zero_of_cofinite_jacobiSym`)**:

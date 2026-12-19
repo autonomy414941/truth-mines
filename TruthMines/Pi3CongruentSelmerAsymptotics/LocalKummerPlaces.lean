@@ -117,11 +117,6 @@ theorem fieldSquareClassOf_real_eq_one_of_pos {a : ℝ} (ha : 0 < a) :
   rw [fieldSquareClassOf_eq_one_iff]
   exact ⟨Real.sqrt a, (Real.sqrt_pos.mpr ha).ne', Real.sq_sqrt ha.le⟩
 
-theorem fieldSquareClassOf_real_pos_of_eq_one {a : ℝ} (ha : a ≠ 0)
-    (h1 : fieldSquareClassOf a ha = 1) : 0 < a := by
-  rcases (fieldSquareClassOf_eq_one_iff ha).mp h1 with ⟨r, hr, rfl⟩
-  exact sq_pos_of_ne_zero hr
-
 theorem fieldSquareClassOf_real_eq_neg_one_of_neg {a : ℝ} (ha : a < 0) :
     fieldSquareClassOf a ha.ne = fieldSquareClassOf (-1 : ℝ) (by norm_num) := by
   have hpos : 0 < -a := neg_pos.mpr ha
@@ -146,12 +141,6 @@ theorem fieldSquareClass_real_dichotomy (c : FieldSquareClass ℝ) :
   · exact Or.inr (fieldSquareClassOf_real_eq_neg_one_of_neg hlt)
   · exact (hne h0).elim
   · exact Or.inl (fieldSquareClassOf_real_eq_one_of_pos hgt)
-
-theorem fieldSquareClass_real_neg_one_ne_one :
-    fieldSquareClassOf (-1 : ℝ) (by norm_num) ≠ 1 := by
-  intro h
-  have := fieldSquareClassOf_real_pos_of_eq_one (by norm_num) h
-  linarith
 
 /-- For `m > 0`, `im(δ_{ℝ, m}) = {(1, 1), (1, [-1])}`, i.e. `c ∈ im(δ_{ℝ, m}) ↔ c.1 = 1`. -/
 theorem mem_range_pi3KummerHom_real_pos {m : ℤ} (hm : 0 < m)

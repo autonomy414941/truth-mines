@@ -18,8 +18,10 @@ ordered factorizations `n = ∏_{a : Fin 16} D_a` governed by the standard hyper
 2. Every unlinked subset `S ⊆ Fin 16` satisfies `S.card ≤ 4`, and there are `24` unlinked
    `4`-planes `U ⊆ Fin 16`, partitioning by `#{a ∈ U : threeExp a = 1}` into:
    - `9` planes with count `0` (contributing `9`),
-   - `1` plane (`{a : bitU a = 1 ∧ bitY a = 1}`) with count `4` (contributing `J(3 | n) = ∓1`,
-     the exact invariant missed in Bhowmick–Pal `arXiv:2602.08912v2`, Lemma 4.3),
+   - `1` plane (`{6, 7, 14, 15} = {a : bucketU a = 1 ∧ bucketY a = 1}`) with count `4`,
+     corresponding to Bhowmick–Pal's four-variable index type `{13, 14, 23, 24}` (`arXiv:2602.08912v2`,
+     Lemma 4.1, p. 13), to which Lemma 4.3 (p. 14) was wrongly applied even though its character
+     product is the constant `J(3 | n) = ∓1` on `n ≡ h (mod 24)`,
    - `8` planes with count `1` (contributing `8 · (1/2)^{ω_{5 mod 12}(n)}`),
    - `6` planes with count `2` (contributing `6 · 1_{ω_{5 mod 12}(n) = 0}`).
 -/
@@ -499,8 +501,6 @@ theorem threeCount_mem_cases {U : Finset (Fin 16)} (hU : U ∈ unlinkedFourPlane
 private theorem zmod2_zero_or_one (z : ZMod 2) : z = 0 ∨ z = 1 :=
   (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) z
 
-private theorem zmod2_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
-
 private theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := rfl
 
 open scoped BigOperators Classical
@@ -512,10 +512,6 @@ def signZMod2 (z : ZMod 2) : ℝ :=
 @[simp] theorem signZMod2_zero : signZMod2 0 = 1 := rfl
 
 @[simp] theorem signZMod2_one : signZMod2 1 = -1 := rfl
-
-theorem abs_signZMod2 (z : ZMod 2) : |signZMod2 z| = 1 := by
-  rcases zmod2_zero_or_one z with rfl | rfl <;>
-    simp [signZMod2]
 
 theorem signZMod2_add (a b : ZMod 2) :
     signZMod2 (a + b) = signZMod2 a * signZMod2 b := by
