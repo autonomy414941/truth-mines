@@ -345,3 +345,18 @@ demonstrates. A next precise route is a symbolic closure that
 keeps conditional upper as well as lower constraints on
 chords (or exact edge-link states), not just an antichain
 of required edges.
+
+### Why unrestricted homology-only induction fails
+
+The 30-tetrahedron fixture in `verify-stacked-nonorientable-chart.mjs`
+has the cubic dual graph of a stacked sphere (13 triangle contractions
+reduce it to K4), no common vertex, and zero mod-2 second homology.
+The 27-tetrahedron rooted part has K4 frontier; the two 13-tetrahedron
+children have nonzero relative frontier cycle spaces. Each such child
+in this fixture already has an odd orientation holonomy, certified by
+an explicit dual circuit. Thus this is a real tetrahedral chart but
+**not** an induced patch in an orientable combinatorial 3-manifold.
+It refutes extension of the homology-only coarse induction, not the
+stacked-star recognition theorem with a manifold ambient. A valid
+next compression must retain the three port orientation signs, and
+may also need the planarity of partial vertex links.
