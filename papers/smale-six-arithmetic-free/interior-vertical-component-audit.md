@@ -1601,3 +1601,91 @@ unproved. An affine finite-field specialization with no
 solutions alone would not prove generic infeasibility,
 because solutions could escape to infinity in that
 specialization; use a projective or saturated elimination.
+
+### Recovery of the mixed-eight (3,5) two-W profile
+
+The exclusive ordinary w triangle must overlap the five auxiliary
+labels. With two exclusive auxiliary w values, their groups are
+2+3. The ordinary triangle lies in one leading w subclass; none
+of its far z labels can escape being auxiliary. If the triangle
+contains the origin and the two auxiliary groups share precisely
+its two far rows, their separate z moments require equality of
+the products of opposite aggregate cell totals. This is the
+rank-one mass quadric on those auxiliary labels only; at a
+generic point on it the normal cannot also have a nonzero
+ordinary origin entry. The latter equals the negative opposite
+ordinary residue.
+
+If the triangle contains the origin and there is a new far row H,
+use the earlier coarse classification and notation: group W
+contains (A:a,B:b,H:h) and the other group V contains
+(A:a',H:h'); the ordinary origin label has mass o. Cancellation
+at H and centre of mass in w require V/W=-h/h' and
+h*a'=h'*(a+b+o). This last relation is itself an irreducible
+rank-one binomial with cells h,a',h', and a+b+o, so a generic
+mass divisor that supports this branch must equal that quadric.
+It fixes the log-normal component at the ordinary origin, not
+merely its sign. Write T=a+b+o, z_A=s, z_B=k*s with k=1+o/b>1
+from the two auxiliary z moments. The auxiliary-only labels h,a'
+have log-normal components -T*W*s/2 and h' has the opposite,
+so N_O=o*W*s/2. The cyclic ordinary residues (O->A->B->O)
+are (-theta*U,-(1-theta)*U,U) with 0<theta<1 by the cubic
+ray rule. Their origin entry is N_O=(1-theta)*U, and the
+shared z force at O is (`theta-1/k`)*U/s=Wo (the auxiliary
+origin defect is -Wo by w centre of mass, including the
+ordinary origin mass). Thus theta=(2+1/k)/3. The cubic squared
+identity gives theta^3=k*(a/b)^2. This cannot be an identity
+on the quadric because a,b,o vary independently there.
+
+If the triangle contains no origin, the ordinary labels A,B,C
+are the entire three-label W auxiliary group. The other pair
+must occupy two of those three rows A,B; any further row
+would create an unmatched defect. Rescale to W=1 and
+z=(1,-r,t), with r=a'/b'>0 from the other auxiliary pair.
+The leading w coordinate of the sixth label vanishes:
+the auxiliary origin defect vanishes by assumption and
+the w centre of mass then accounts for the same five
+labels. Hence V=-T/(a'+b') with T=a+b+c. The two auxiliary-only
+normal entries are opposite with common magnitude
+K=Tr/[2(1+r)]. The normal has at most five support labels
+(the sixth is not in the strongest support). Therefore they
+are both singleton cells, since opposite signs preclude
+sharing a cell and there is at most one aggregate cell.
+For the remaining two cells write L_+,L_- for the ordinary
+positive and negative mass sums, in the same normalization.
+The rank-one quadric now reads r=L_+/L_-.
+The ordinary degree sums are
+D_i=(m_i/2)*(lambda_i-z_i), with lambda_+=T/(L_++L_-),
+lambda_-=-r*lambda_+, and lambda_i=0 for a label outside
+the normal support. The three necessary rational expressions
+D_i^3*(z_j-z_k)/(m_j^2*m_k^2) (cyclic indices) are equal:
+the opposite edge has residue -D_i, and its w difference is
+proportional to that residue.
+
+If all three triangle labels occur in the support, lambda_+=1.
+A must be in the negative cell and B in the positive cell,
+since the other possibilities make the corresponding D zero.
+If C is positive, at the specialization a=b one has t=1,
+D_C=0, and the expression for A is nonzero. If C is negative,
+at a=b one has t=-r,D_C=0, and the expression for B is nonzero.
+If one triangle label is outside the support, the other two
+are singletons. At a=b=c=1, the rational equations specialize
+to r=1,z=(1,-1,0), and lambda is a permutation of
+(3/2,-3/2,0). If C is outside the support its expression is
+zero while A's is not; otherwise the absolute magnitudes of
+the first two expressions are 1/8 and either 125/64 or 1/64.
+In all cases these are tests of rational identities on the
+entire rank-one quadric, not assumptions of a physical pole
+at the specialized masses. The identities fail. This
+reinstates the mixed-eight exclusion over the auxiliary
+divisor without the invalid extreme-force sign assertion.
+
+At mixed size nine, the (3,6) branch and the both-touch
+O3--A3--O3 branch still need replacement proofs; their
+previous opposite-extreme arguments are not valid. In the
+O3--A3--O3 one-touch branch the z (or w) centre of mass
+forces all three auxiliary labels to have the same leading
+value in the exclusive column and makes the untouched
+triangle source-free; this conclusion does not depend on
+the disputed signs. The two-group (6,3) sourced K4 normal
+system and pure ordinary K5/K6 remain open.
