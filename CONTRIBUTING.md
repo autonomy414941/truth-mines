@@ -5,7 +5,7 @@ Read [AGENTS.md](AGENTS.md) for the mission, significance bar, and consolidation
 ## Pull request workflow
 
 - **Branch from `main`.** Open pull requests from a feature branch (or a fork branch off `upstream/main`); never push directly to `main`. Check open pull requests and issues first to avoid duplicating active work.
-- **Draft vs. Ready PRs.** Open a **Draft PR** only when you want early feedback on external novelty, statement fidelity, a concrete proof strategy, or consolidation scope; preserving work on a branch requires no PR. Automated Draft feedback runs once per PR, and Drafts do not run full CI builds or merge. Mark a PR **Ready** only after all required checks below pass.
+- **Draft vs. Ready PRs.** Before investing heavily in a large formalization or heavy kernel computation, open a **Draft PR** once you have the exact target statement types (using `sorry` or explicit hypotheses for unfinished proofs), a concrete proof strategy, and `check_prior_art.py` output—or when you want early feedback on consolidation scope—to get early feedback on external novelty, statement fidelity, and strategy. Do not open empty or placeholder Draft PRs just to save work; preserving work on a branch requires no PR. Automated Draft feedback runs once per PR, and Drafts do not run full CI builds or merge. Mark a PR **Ready** only after all required checks below pass.
 - **Layout and globs.** `lakefile.toml` discovers `TruthMines/` modules automatically via globs. Keep temporary scratch files outside `TruthMines/` and never commit `.lake/` build artifacts.
 - **Trust-boundary files.** Fork PRs may not modify Lean configuration files (`lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `lake-manifest.json`), and edits to governance, verification, or workflow files (`AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md`, `tools/`, `.github/`) require maintainer review rather than automated merge.
 
@@ -46,7 +46,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) enforces
    ```sh
    python3 -B -m unittest discover -s tools -p 'test_*.py' -v
    ```
-5. **Run the static submission gate** (required on every PR):
+5. **Run the static submission gate**:
    ```sh
    python3 -E -B -O tools/check_submission.py --diff upstream/main
    ```
