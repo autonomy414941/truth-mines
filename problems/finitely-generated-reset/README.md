@@ -673,3 +673,10 @@ Parked; no PR. The first unresolved transfer is the one extra pure-chain directi
 **Argument, not Lean or independent review.** Every reverse two-run diagnostic at L=d-3 with fixed endpoint letters closes even when one early pure flag contains an invisible direction. The proof tests the last nil power against an almost-full column span; an invisible terminal direction with both actions zero contradicts simplicity. This includes flexible central switches and hidden first grades. A flexible endpoint instead gives a three-run minimum.
 
 Parked; no PR, and the unconditional carrier and original DFA bounds are unchanged.
+
+
+## Reduce the one-slack delay to three through five runs
+
+**Argument, not Lean or independent review.** The endpoint-fixed two-run minima now close in both orientations, including the flexible central switch and the invisible first grade. Flexible endpoints give a three-run minimum. The detailed log also replaces one unnecessary probe-independence step in the preceding reverse-switch argument by a direct short zero.
+
+Parked; no PR. Reopen at the extra flag direction in a three-, four-, or five-run minimum. The unconditional carrier and original DFA bounds are unchanged.
