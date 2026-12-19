@@ -307,4 +307,7 @@ Interior divisorial audit: all 22 exact author replay suites completed; the fina
 
 Interior 3+3 endgame (fork backup 75a3917cd): nine prescribed cross distances imply finitely many normalized physical shapes for any positive masses. Author proof uses Kovalev–Orevkov's Dixon I/II classification: type I violates perpendicular forces; type II has an energy pole on the same physical distance component because the two divergent terms cannot cancel at negative squared-distance ratio. Lean checks the two elementary algebra steps only. Still need a uniform cross-zero exclusion for some balanced cut at an actual exceptional stratum, and independent review.
 
+
+Interior collision graph endgame (fork backup 683b1af7d): two anchors with all cross distances fixed satisfy a nonzero cubic in their separation, by projection of one Newton equation; the elimination was independently machine checked by Lean (author run, not independent review). Combined with the author 3+3 lemma, every nonconstant normalized physical curve has a component of at least five labels in the graph of distances vanishing somewhere on the complete complex curve. This is the union across all places, not only strongest edges. Next: control weak cross zeros across distinct pole profiles or constrain the remaining five-plus-one graph; full Smale finiteness not proved.
+
 Status: open
