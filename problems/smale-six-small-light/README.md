@@ -316,4 +316,7 @@ Sparse collision graphs (backup 5f75acb03): any hypothetical physical curve has 
 
 Six-cycle closure (backup 95c935b22): author proof excludes the last sparse C6 graph, hence at least seven varying distances on any hypothetical physical curve. For the fixed triangular prism, the matching distances prevent rotation poles. Translation poles cause all nonmatching lengths to diverge, so a zero needs finite positions. Then a zero forces all six cycle edges to vanish, and alternating z/w equalities contradict positive internal triangle lengths. The same no-rotation-pole argument also reduces directly to pure translation and the positive Fourier argument. The remaining gap is control of at least seven varying distances across all pole profiles; full proof and independent review are absent.
 
+
+Seven-edge and bipartite endgames (3daf22792 and 0fbe72dc3): exact author inventory and force proofs eliminate all seven-edge collision graphs whose fixed-distance closure fixes four or more bodies. More generally two rigid blocks cannot have a nonconstant physical relative motion, even with no fixed cross bars: rotation poles contradict centre terms at two noncentral fixed sites, and residual circular translation or rotation violates constant positive potential. Therefore any varying-distance graph must contain an odd cycle. Four seven-edge types remain (1749,1780,1881,5907); all other counts and hypotheses are documented. These are author results, not full formalization or independent review.
+
 Status: open
