@@ -757,3 +757,9 @@ Parked; no PR. Reopen at unaligned flexible internal outer switches with disturb
 **Argument and exact local checks, not Lean or independent review.** The last fixed-central shift case is excluded by coefficients that lie below the clipped corner degrees, using the original and shifted witnesses. Together with the disturbed-flank and paired-switch branches this removes reverse four from the target inequality.
 
 Parked; no PR. Reopen at the disturbed outer three-run cases. The general carrier and DFA bounds remain unproved.
+
+## Three-run fixed endpoints close; flexible endpoints need a separate audit
+
+**Argument and local exact checks, not Lean or independent review.** The fixed-endpoint three-run proof now incorporates the last-middle double, shorter pure tails, and short-sided completions. The audit found a separate endpoint-toggle cycle with two runs; the strict-opposite, fixed-central reverse-two case is now treated directly.
+
+Parked; no PR. Remaining cases have flexible endpoints with another switch or a nonstrict opposite prefix, or a long variable outer run. The general carrier and DFA bounds are unchanged.
