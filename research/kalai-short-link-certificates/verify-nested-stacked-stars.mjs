@@ -86,14 +86,17 @@ for(let m=1;m<=Number(process.env.MARKED_STACK_MAX??6);m++){
   M.set(canon(Z),Z);
  }
  R=[...M.values()];
+ if(process.env.MARKED_STACK_ONLY&&m!==Number(process.env.MARKED_STACK_ONLY))continue;
+ const start=Number(process.env.MARKED_STACK_START??0), stop=Number(process.env.MARKED_STACK_STOP??R.length);
+ const sample=R.slice(start,stop);
  let mx=0,bad=0,to=0,dropped=0,early=0,example=null;
- for(const F of R){
+ for(const F of sample){
   const r=reconstruct(F);mx=Math.max(mx,r.nodes);bad+=Number(!!r.bad);to+=Number(r.timeout);dropped+=r.discarded;early+=r.early;
   if(r.bad&&!example)example={F,patch:r.bad};
  }
- if(m<=6){
+ if(m<=6&&sample.length===R.length){
   assert.equal(R.length,[0,1,1,3,7,24,93][m]);
   assert.equal(bad,0);assert.equal(to,0);
  }
- console.log(JSON.stringify({m,shapes:R.length,mx,bad,to,dropped,early,example}));
+ console.log(JSON.stringify({m,shapes:R.length,checked:sample.length,mx,bad,to,dropped,early,example}));
 }

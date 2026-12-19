@@ -108,3 +108,59 @@ basis. This gives a possible finite-state reduction using the
 three ports of each stacking-tree cut, rather than tracking
 every globally recurring label, but the resulting boundary
 homology states have not been closed under induction.
+
+## Proposed finite-state closure (not yet executed)
+
+A rooted triangular stacking tree has exactly three residual
+dual ports. Normalize each port's three corner slots; ignore
+additional global edge/vertex coincidences not implied by
+the prescribed face gluings. Every original tet has one
+unique free exterior face, so collapse each tet across that
+face. The resulting 2-complex consists of its lower skeleton
+and the original other triangles. Keep unused port triangles
+out of the column basis, to add each exactly once at the merge
+that glues it; already-glued interior triangles stay in the
+basis. This avoids introducing an artificial dependence from
+two copies of a glued port.
+
+For a rooted piece, let frontier vertices be those in its
+three port triangles, and frontier rows be all existing edges
+between these vertices (including any chords, at most 36).
+Every other edge row is private: it can never be identified
+with a row from a different piece using only port gluings.
+After testing for nonzero closed 2-chains, retain the subspace
+W of frontier boundary vectors arising from internal
+2-chains whose private boundary is zero. By absence of closed
+2-chains, the boundary map on that domain is injective,
+so W represents the domain with no loss of multiplicity.
+At a merger of three pieces, identify frontier corners and
+edge rows by the two-simplex port gluings, take the direct
+sum of their W domains, and add one column for each newly
+glued port. A kernel gives a nonzero actual 2-cycle. Otherwise
+take the kernel of the newly private rows and project its
+boundary onto the remaining frontier rows. This is exactly
+the new W, by elimination of private rows first. Any further
+global coincidence of edges in an actual simplicial
+realization only composes d2 with a row quotient; it cannot
+erase a cycle unless two distinct triangle columns also
+coincide, which would violate the prescribed induced dual
+adjacencies or simplicial distinctness.
+
+For admissibility add finite metadata: the corner partition
+on the frontier, the triangles on frontier labels (with their
+port status), and the family of subsets of frontier labels
+occurring in tetrahedra. Then internal port gluings can
+reject collapsed tetra corners and extra coincident triangles,
+and the tetra subsets test whether a globally surviving
+corner is common. Private labels cannot be identified between
+different pieces by future port gluings. At the final K4
+assembly check commonality before forgetting any remaining
+frontier labels. Reachable state closure over this finite
+signature would prove the general statement if every
+homology-admissible root state has a common apex. An
+admissible non-apex state would instead give a reproducible
+algebraic candidate, still requiring a genuine ambient
+embedding. This is a proposed exact algorithm, not an
+assertion that its closure is small or that it will be
+positive. For k=7 the current explicit enumeration only
+sampled a few of 434 link types, not the entire range.
