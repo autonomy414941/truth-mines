@@ -32,6 +32,7 @@ public import TruthMines.YangMills4DMassGap.MultiscaleConditionalRGVarianceAndUV
 public import TruthMines.YangMills4DMassGap.QuadraticRGVarianceAndEffectiveOSCorrelator
 public import TruthMines.YangMills4DMassGap.CoarseZeroMomentumGlueballSusceptibilityAndCollarCoercivity
 public import TruthMines.YangMills4DMassGap.OctahedralRGSymmetryAndMultiscaleContinuumBridge
+public import TruthMines.YangMills4DMassGap.CoarseEffectiveRGSusceptibilityAndOSQuotientBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -891,6 +892,36 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        for both macroscopic physical-scale `O_oct o spIsoPureRGDecimate k_n` and microscopic
        `zeroSliceOctahedralScalarPlaquette 0` via `E_eff n`
        (`dyadicPhysicalRGScale_A1ppCertified_continuum_massGap_bridge`).
+   - **Coarse Effective-RG 4D/3D Spacetime Susceptibility, Mass-Tilted Susceptibility `<->`
+     Exponential Clustering Equivalence, Spatial-Direction Coarse OS Positivity, `V3_c`-Free
+     Zero-Momentum `0^(++)` Glueball Contraction, and Unshifted-`delta_RG` Multi-Channel
+     `OSQuotientSpace` Continuum Mass-Gap Bridge**
+     (`CoarseEffectiveRGSusceptibilityAndOSQuotientBridge`):
+     - All-scale (`forall k : Nat`) 4D coarse lattice translation (`configTranslate z`)
+       equivariance of `pureRGDecimate k`, `iteratedPushWeight k`, and `iteratedCondExpectation k`,
+       exact 4D-to-3D coarse temporal susceptibility identity & reflection-folded decomposition
+       (`coarseTimeSumObservable`, `coarseTemporalSusceptibility`, `coarseMassTiltedSusceptibility`),
+       sharp `(1 + q_RG) / (1 - q_RG)` ceiling & converse Markov-OS `Xi_RG / (2 tau)` decay, exact
+       two-way (`<->`) equivalence between uniform exponential coarse midpoint decay and uniform
+       finite mass-tilted coarse RG susceptibility, and spatial-direction (`mu : Fin 4`) coarse OS
+       positivity, log-convexity & 4D hypercubic isotropy (`weightedAxisConnectedCorrelator`,
+       `coarseEffectiveRG_4dSusceptibility_spatialOS_and_decay_equivalence`).
+     - Universal (`m`- and `M`-independent) 1D and 3D `L^1` periodic torus geometric-sum bounds
+       `<= (1 + q_sp)/(1 - q_sp)` and `<= ((1 + q_sp)/(1 - q_sp))^3` (`torusAxisDist`,
+       `torusSpatialL1Dist`), exact all-lag 3D spatial & 4D spacetime two-point covariance
+       decompositions for `sliceZeroMomentumOctahedralClover 0`, unconditional `Omega_N(2^k / beta^2)`
+       3D & 4D coarse susceptibility floors, and `V3_c`-free (`M`-independent), `beta`-independent
+       multiplicative positive-time contraction under equal-time spatial clustering
+       (`coarseZeroMomentumGlueball_spatialSusceptibility_and_volumeUniform_contraction`).
+     - Unshifted-`delta_RG in [d_RG / 2, d_RG]`, factor-2-free, `huv_log`-free, `htemp_sched`-free,
+       `hsingle_step`-free, `huv_os`-free multi-channel `OSQuotientSpace hGamma` + continuous-time
+       `H_cont` continuum mass-gap bridge (`Gamma none none r = H_cont (r * delta_RG)`,
+       `|Gamma o1 o2 r| <= q_RG^r`, `C = +1` vs. `C = -1` Hilbert-space superselection
+       orthogonality, `c_RG <= ||T_1||_op <= q_RG < 1`,
+       `0 < (-ln q_RG) / d_RG <= (-ln q_RG) / delta_RG <= Delta_OS(delta_RG) <= m_gap <= (-ln c_RG) / delta_RG`),
+       plus the lossless `Xi_exp`-free mass-tilted coarse RG susceptibility master corollary
+       `0 < mu_RG / d_RG <= mu_RG / delta_RG <= Delta_OS(delta_RG) <= m_gap <= (-ln c_RG) / delta_RG`
+       (`dyadicPhysicalRGScale_susceptibility_and_osQuotient_continuum_massGap_bridge`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
