@@ -25,3 +25,14 @@ If t contains two opposite protected edges, take u on one of them. The six ridge
 Finally a protected uv occurs only in ridges [u,v,t] or [u,v,f]. The latter have two short edges, so every comparison preserves uv on its whole link. All possible changed ridges therefore use an untainted tag; the detecting-chain obstruction gives uniqueness. Stellar subdivisions preserve the PL topology and H_2, as required in applying that obstruction.
 
 If P consists of the three edges of a nontrivial knot in a combinatorial 3-sphere, it meets each original tetrahedron in at most one edge. Indeed two of its edges in any tetrahedron would supply the missing spanning triangle, making the knot trivial. Relative subdivision leaves all three edges and their PL embedding intact. A spanning three-edge nontrivial knot obstructs constructibility (in particular shellability); the theorem therefore recovers a genuinely nonshellable family, not merely a new argument on shellable spheres. This last relevance check uses the Hachimori–Ziegler knot obstruction, not a computational nonshellability test.
+
+## Exact checks, source, and scope
+
+Benedetti–Lutz, [Knots in Collapsible and Non-Collapsible Balls](https://arxiv.org/abs/1303.2070), Section 5, specifies the protected edges 12, 13, 23 and gives the 125-tetrahedron sphere in Theorem 5.2 and Table 11. Its triple trefoil obstruction is stronger than nonshellability (it precludes local constructibility). The obstruction persists when those edges are left unchanged.
+
+```sh
+node research/kalai-short-link-certificates/verify-relative-derived.mjs research/kalai-short-link-certificates/lutz-18-125.json 1,2 1,3 2,3
+node research/kalai-short-link-certificates/verify-relative-derived.mjs research/kalai-short-link-certificates/lutz-18-125.json 1,2 4,9
+```
+
+The first input yields 2,982 tetrahedra and nine all-long ridges; the latter, exercising a tetrahedron with two opposite protected edges, yields 2,984 and eight. The script compares the flag prescription against independent sequential stellar subdivision, then recounts every edge and ridge. It tests the subdivision consequences on the two inputs; it does not machine-certify the general topology and reconstruction argument.
