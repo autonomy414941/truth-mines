@@ -107,3 +107,15 @@ The open step is an exact port-preserving graph isomorphism
 with this prescribed rotation and matching meridians, or a
 theorem proving such an isomorphism cannot exist. No sphere
 counterexample or general reconstruction proof is claimed.
+
+The optional `--bounded-search` replay verifies 1,773 distinct
+generated filling charts (through seven moves, with at most
+three added interior labels and using only 1-to-4, 2-to-3,
+and 3-to-2). It removes duplicate states by relabeling interior
+vertices and by meridian-preserving boundary translations and
+negation. It finds zero collisions in the necessary port distance
+signature across the generated filling pairs, testing the
+twists 2i+s and -2i+s. This is an exact exclusion within that
+finite move search, not an enumeration of all small solid
+tori. The replay without the flag verifies just the 69-move
+calibration path.

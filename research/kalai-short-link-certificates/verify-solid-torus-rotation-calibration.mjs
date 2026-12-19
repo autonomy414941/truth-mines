@@ -43,3 +43,56 @@ const P=props(T),score=portDistance(P);
 assert.equal(T.length,40);
 assert.equal(score,12);
 console.log(JSON.stringify({moves:seq.length,tetrahedra:T.length,noninvariantPortDistance:score}));
+
+if (process.argv.includes('--bounded-search')) {
+
+function perm(a){return !a.length?[[]]:a.flatMap((v,i)=>perm(del(a,i)).map(p=>[v,...p]));}
+function norm(T){
+ const X=[...new Set(T.flat())].filter(x=>x>=7),P=perm(X);
+ let best;for(let s=0;s<7;s++)for(let d of [1,6])for(const p of P){const q=T.map(t=>K(t.map(x=>x<7?(d*x+s)%7:7+p.indexOf(x)))).sort().join(';');if(!best||q<best)best=q;}
+ return best;
+}
+const portOrder=boundary(props(T));
+function read(P){
+ let C=new Map();P.B.forEach((b,i)=>b.forEach(k=>C.set(k,i)));
+ const M=[];
+ for(const k of portOrder){
+   const init=C.get(k),d=P.L.map(()=>-1),Q=[init];d[init]=0;
+   for(let j=0;j<Q.length;j++)for(const w of P.L[Q[j]])if(d[w]<0){d[w]=d[Q[j]]+1;Q.push(w);}
+   M.push(portOrder.map(k=>d[C.get(k)]));
+ }return {P,M};
+}
+function rehead(k,m,s){return K(k.split(',').map(v=>(m*Number(v)+s)%7));}
+function distances(Z,m,s){
+ const p=portOrder.map(k=>portOrder.indexOf(rehead(k,m,s)));let out=[];
+ for(let i=0;i<14;i++)for(let j=0;j<i;j++)out.push(Z.M[p[i]][p[j]]);
+ return [Z.P.L.length,...out].join(',');
+}
+function iso(A,B,m,s){
+ const l=A.P.L,r=B.P.L,n=l.length;assert.equal(n,r.length);
+ const fixedA=A.P.B.map(b=>b.map(k=>rehead(k,m,s)).sort().join(':')),fixedB=B.P.B.map(b=>b.slice().sort().join(':'));
+ let S=l.map((a,i)=>r.map((b,j)=>j).filter(j=>a.length===r[j].length&&fixedA[i]===fixedB[j])),I=Array(n).fill(-1),J=new Set();
+ function go(){
+   let i=-1,Q;for(let a=0;a<n;a++)if(I[a]<0){let p=S[a].filter(b=>!J.has(b)&&I.every((w,k)=>w<0||l[a].includes(k)===r[b].includes(w)));if(!p.length)return false;if(!Q||p.length<Q.length){i=a;Q=p;}}
+   if(i<0)return I.slice();
+   for(const j of Q){I[i]=j;J.add(j);let z=go();if(z)return z;J.delete(j);I[i]=-1;}return false;
+ }return go();
+}
+T=Array.from({length:7},(_,i)=>Array.from({length:4},(_,j)=>(i+j)%7).sort((a,b)=>a-b));
+const seen=new Set([norm(T)]),index=new Map(),raw=[];let S=[{T,seq:[]}],collisions=0, tested=0;
+for(let level=0;level<=7;level++){
+ let N=[];
+ for(const o of S){
+   const P=props(o.T),Z=read(P);assert.deepEqual(boundary(P),portOrder);const k=distances(Z,1,0);
+   if(!index.has(k))index.set(k,[]);index.get(k).push({Z,o});raw.push({Z,o,level});
+   if(level<7)for(const w of moves(o.T,P,10)){const key=norm(w.T);if(seen.has(key))continue;seen.add(key);N.push({T:w.T,seq:[...o.seq,[w.s,w.k]]});}
+ }
+ console.log(JSON.stringify({level,count:S.length}));
+ S=N;
+}
+for(const {Z,o,level} of raw)for(const m of [2,5])for(let s=0;s<7;s++){
+   tested++;const k=distances(Z,m,s);
+   for(const q of index.get(k)??[]){collisions++;const M=iso(q.Z,Z,m,s);if(M){console.log({match:[o,q.o],M,m,s});process.exit(0);}}
+}
+console.log(JSON.stringify({charts:raw.length,tested,collisions,match:false}));
+}
