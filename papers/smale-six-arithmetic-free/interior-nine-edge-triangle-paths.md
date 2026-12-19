@@ -122,3 +122,22 @@ it cannot balance one divergent centre column. Finally
 if P,R finite and Q unbounded, use B where P fixed and
 R the only possible singularity; it cannot balance just
 one divergent column. This excludes every R-A zero.
+
+## 123: two satellites attached to A and one to B
+
+The fixed triangle is 012; P,Q=4,5 are attached to A=0
+and R=3 to B=1. No bar is needed among the three movers.
+Select R-A. At a finite place it cannot vanish: it is
+A's only movable interaction. If R is unbounded its
+distance to A diverges by the distinct attachment B.
+Thus consider R finite with P or Q unbounded.
+If exactly one of P,Q is unbounded, at B it is regular,
+R has fixed radius and the sole potentially singular
+term is the other bounded body. It cannot match the
+one-column centre pole. If both P,Q are unbounded,
+all forces at B are regular, forcing bounded centre
+and hence same-column opposite weighted poles. Then
+in the bounded column both P,Q forces at their
+attachment A are regular, whereas a finite R zero at
+A would be singular in both columns, contradiction.
+Thus R-A cannot vanish.
