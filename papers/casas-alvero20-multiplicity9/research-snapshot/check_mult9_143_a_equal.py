@@ -1,0 +1,6 @@
+exec(open('check_mult9_143_a_chart.py').read().split('for br')[0])
+assert S.Poly(H2,d,b,c,modulus=19).monic().as_expr()==S.expand((c-d)**2)
+J=S.groebner([v.subs(d,c) for v in F[:2]],b,c,modulus=19)
+print('equal',len(J.polys),[v.total_degree() for v in J.polys],flush=True)
+print('factors',[(p.degree(),m) for p,m in S.Poly(J.polys[-1].as_expr(),c,modulus=19).factor_list()[1]],flush=True)
+open('143-a-equal-direct.log','w').write(str(list(J)))

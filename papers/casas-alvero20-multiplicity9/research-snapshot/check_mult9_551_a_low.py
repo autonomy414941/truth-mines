@@ -1,0 +1,5 @@
+exec(open('check_mult9_551_a_chart.py').read().split('J=S.groebner')[0])
+J=S.groebner(F,b,c,modulus=19,method='f5b')
+print('initial low gb deg', [v.total_degree() for v in J.polys],flush=True)
+open('551-a-low.log','w').write(str(list(J)))
+print('factors',[(v.degree(),i) for v,i in S.Poly(J.polys[-1].as_expr(),c,modulus=19).factor_list()[1]],flush=True)
