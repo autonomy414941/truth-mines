@@ -280,4 +280,7 @@ Author continuation (ef8685593): shared-label O3--A6--O3 as primary detector. Ir
 
 Author continuation (cfc3082e7): when same-depth split ordinary triangles share all three rows, their common affine shape gives an irreducible five-parameter mass cover and equality of their two weighted means is a genuine additional constraint. Hence the image has codimension at least two without any pair-scale assumption. Exactly two shared rows remain as a potential divisorial detector. No independent audit or Ready PR.
 
+
+Author continuation (9cc310309): closed the generic same-depth O6+A6 split with two shared rows, conditional on inherited depth classification. Formal specialization proves geometric integrality over the common row mean; eight exact liftable samples establish the unique zero-sum triangle partition and rival mass nonidentities. Cross-group distances then give a pole without a zero. The six-mass mixed-ten cubic and mixed-eleven standalone paths also have an additional nonidentity from the unused ordinary-wing condition, so their detector images cannot be divisors. An exhaustive audit of generic profile enumeration and intersections of detector loci still remain. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
