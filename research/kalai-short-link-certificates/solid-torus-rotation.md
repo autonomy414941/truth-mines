@@ -203,3 +203,59 @@ graphs, not arbitrary symmetric fillings.
 node verify-relative-cone-two-orbits.mjs
 node verify-relative-cone-two-orbits.mjs --deeper
 ```
+
+### All slopes and a global extension test
+
+The seven-vertex boundary has 14 triangular faces. Its 21
+other three-cycles represent seven copies each of the three
+unoriented rotated meridians, as is seen by summing the
+oriented lattice increments. If any such cycle bounds an
+interior triangle in a solid torus, its primitive homology
+class is the meridian. The graph symmetry lets us rotate the
+marking so this is the original meridian. Otherwise no interior
+triangle can have three boundary vertices. The additional
+`--other-slopes` check applies that latter restriction to the
+same four representatives. Each again exhausts its search with
+only the singular completion, so none of those first twelve
+graphs is the port graph of any solid torus.
+
+The stronger `--cohomology` test does not choose an integral
+meridian. For any orientable 3-manifold filling of a single
+torus boundary, the image of the restriction on first mod-2
+cohomology has dimension one. Indeed the connecting map in
+the cohomology exact sequence of the pair is adjoint to
+restriction under Poincare--Lefschetz duality and the boundary
+intersection pairing. Exactness and equal ranks force the
+image dimension to be half the boundary dimension. Rotation f
+permutes the three nonzero mod-2 boundary classes cyclically,
+so a realization can be re-marked under the graph rotation
+to make the original mod-2 boundary winding extend. This
+does not impose equivariance on the filling. An extending
+representative can be chosen with the exact prescribed boundary
+edge values by extending a correcting boundary 0-cochain.
+
+At a partial corner quotient, an unknown bit is assigned to
+each distinct current edge. A boundary edge (x,y) has the
+fixed bit given by (d(x,y)-(y-x))/7 modulo 2, where d is the
+signed increment in {-3,...,3} congruent to y-x modulo 7.
+Each current triangle imposes the linear equation that its
+three bits sum to zero. Even where the partial quotient is
+not a manifold, any actual extension of the boundary class
+would pull back to a solution of these equations. Thus
+Gaussian elimination over F2 can soundly reject a partial
+chart with inconsistent equations.
+
+After a second orbit of 2-to-3 moves there are 28 charts in
+four classes. The representatives numbered 0, 1, and 2 are
+excluded against all orientable 3-manifold fillings by this
+test, with respectively 8,257, 8,769, and 2 search branches,
+no cutoff and no completed chart. Representative 4 remains
+unresolved: the default run stops at its 22,000-branch cap
+without a completion. None of these finite tests excludes
+arbitrary further relative Pachner operations.
+
+```sh
+node verify-relative-cone-two-orbits.mjs --other-slopes
+node verify-relative-cone-two-orbits.mjs --deeper --cohomology 0 1 2
+node verify-relative-cone-two-orbits.mjs --deeper --cohomology 4
+```

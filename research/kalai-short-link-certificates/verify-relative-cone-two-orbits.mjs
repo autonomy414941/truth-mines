@@ -26,7 +26,7 @@ const init={T:base,A:omega,seq:[]};
 
 
 const P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
-function profile(T,cap=3000){
+function profile(T,cap=3000,mode="fixed"){
  let {F}=graph(T),N=T.length,L=Array.from({length:N},()=>new Set()),B=[],V=[];
  for(const [k,q] of F){if(q.length===2){const [[a,i],[b,j]]=q;L[a].add(b);L[b].add(a);V.push({a,i,b,j,labels:null});}else{const [[a,i]]=q;B.push({a,i,labels:k.split(',').map(Number)});}}
  const face=new Map(); for(const v of V){face.set(v.a+','+v.b,v.i);face.set(v.b+','+v.a,v.j);}
@@ -73,7 +73,10 @@ function profile(T,cap=3000){
    for(let k=0;k<4;k++){
     const m=del(M[i],k).map(x=>x-4*N);if(m.some(x=>x<0))continue;
     const j=port.get(K(m));if(j!==undefined){if(i!==j)return null;}
-    else if(winding(m[0],m[1])+winding(m[1],m[2])+winding(m[2],m[0])!==0)return null;
+    else {
+     const charge=winding(m[0],m[1])+winding(m[1],m[2])+winding(m[2],m[0]);
+     if(mode==="other"||(mode==="cohomology"?charge%14:charge)!==0)return null;
+    }
    }
    for(let j=0;j<N;j++)if(i!==j){let c=0;for(const x of M[i])if(M[j].includes(x))c++;if(c>TT[i][j])return null;}
   }
@@ -92,8 +95,18 @@ function profile(T,cap=3000){
    bet.push(p);
   }return 'manifold candidate';
  }
+ function relativeWinding(R){
+ const M=E.map(q=>q.map(x=>root(R,x))), basis=new Map(),id=new Map();
+ const pair=(a,b)=>{if(a>=4*N&&b>=4*N){const x=a-4*N,y=b-4*N,d=((y-x+10)%7)-3;return BigInt(Math.abs((d-(y-x))/7)%2);}const h=a<b?a*(4*N+7)+b:b*(4*N+7)+a;if(!id.has(h))id.set(h,id.size+1);return 1n<<BigInt(id.get(h));};
+ for(const m of M)for(let j=0;j<4;j++){
+  const [a,b,c]=del(m,j);let row=pair(a,b)^pair(b,c)^pair(c,a);
+  while(row>1n){const lead=row&(-row);const k=lead===1n?(row^1n)&(-(row^1n)):lead;
+   if(!basis.has(k)){basis.set(k,row);row=0n;break;}row^=basis.get(k);}
+  if(row===1n)return false;
+ }return true;
+ }
  function go(R,X,J){
-  if(++branches>cap){abort=true;return;}
+  if(++branches>cap){abort=true;return;} if(mode==="cohomology"&&(X.length%4===0||!X.length)&&!relativeWinding(R))return;
   if(!X.length){complete++;const U=E.map(q=>q.map(x=>root(R,x))),d=topo(U);patterns[d]=(patterns[d]??0)+1;if(d==='manifold candidate'){found=U;}return;}
   let pos=-1,O=null;for(let i=0;i<X.length;i++){
    let v=X[i],M=[];
@@ -127,12 +140,13 @@ const coll=moves(init,1).flatMap(a=>moves(a,2)),deeper=process.argv.includes('--
 const U=deeper?coll.flatMap(a=>moves(a,2)):coll.sort((a,b)=>a.T.length-b.T.length);
 const groups=classes(U);
 if(!deeper&&JSON.stringify(groups)!=='[[0,1],[2,4,7,8],[3,5,9,10],[6,11]]')throw Error('unexpected classes');
-const supplied=process.argv.slice(2).filter(x=>x!=='--deeper');
-const ids=supplied.length?supplied.map(Number):deeper?[0]:groups.map(g=>g[0]);
+const mode=process.argv.includes('--cohomology')?'cohomology':process.argv.includes('--other-slopes')?'other':'fixed';
+const supplied=process.argv.slice(2).filter(x=>!x.startsWith('--'));
+const ids=supplied.length?supplied.map(Number):deeper&&mode==='fixed'?[0]:groups.map(g=>g[0]);
 for(const i of ids){
  if(!Number.isInteger(i)||!U[i])throw Error('unknown preset');
- const b=U[i], z=profile(b.T,deeper?7000:10000);
+ const b=U[i], z=profile(b.T,deeper?(mode==='cohomology'?22000:7000):10000,mode);
  console.log(JSON.stringify({i,group:groups.find(g=>g.includes(i)),moveOrbit:b.seq,...z}));
  if(z.found)break;
- if(!deeper&&!supplied.length&&(z.abort||z.complete!==1||z.patterns['not manifold']!==1))throw Error('unexpected result');
+ if(!deeper&&!supplied.length&&mode!=='cohomology'&&(z.abort||z.complete!==1||z.patterns['not manifold']!==1))throw Error('unexpected result');
 }
