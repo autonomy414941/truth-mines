@@ -687,3 +687,10 @@ Parked; no PR. Reopen at the extra flag direction in a three-, four-, or five-ru
 **Argument, not Lean or independent review.** With a regular initial and middle flag and the right pure chain truncated, sufficiently unequal outer lengths give the short word. The balanced lengths also close if the extra late row sends the annihilator of the pure suffix flag into the initial pure span; this includes a late AB image and an invisible first exit. A surviving last-power term need not vanish: the balanced proof instead kills it between two adjacent pure powers.
 
 Parked; no PR. The visible first-exit correction, earlier double grades, and the remaining four- and five-run cases are not settled.
+
+
+## The visible first exit closes in balanced and adjacent cases
+
+**Argument, not Lean or independent review.** With the same regular initial and middle flag, equal outer lengths, and a stable right B anchor, Sylvester equality excludes the one longer A terminal mode. Two consecutive pure powers then give the zero on one of the two sides even though the first of them need not be rank one.
+
+Parked; no PR. At adjacent lengths a three-dimensional compression rules out the extra terminal term and recovers the same budget. Earlier flag exceptions and the four- and five-run cases remain.
