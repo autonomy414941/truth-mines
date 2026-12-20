@@ -730,7 +730,58 @@ theorem set_seven_regroup {X : Type*} (a b c d e f g : X) :
   simp only [Set.mem_union,Set.mem_insert_iff,Set.mem_singleton_iff]
   tauto
 
-set_option maxHeartbeats 2000000 in
+private theorem seven_octa_range_cube
+    {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (P : Fin 7 → E) (a b : Fin 3 → Fin 7) (j : Fin 7)
+    (center : E) (u : Fin 3 → E) (x : Fin 3 → ℝ)
+    (posa : ∀ i, P (a i) = center + u i)
+    (negb : ∀ i, P (b i) = center - u i)
+    (hcover : ∀ l : Fin 7, (∃ i, l = a i) ∨ (∃ i, l = b i) ∨ l = j)
+    (hv : P j - center = x 0 • u 0 + x 1 • u 1 + x 2 • u 2)
+    (X0 : |x 0| = 1) (X1 : |x 1| = 1) (X2 : |x 2| = 1) :
+    ∃ o u' v' w' : E, Set.range P =
+      ({o, o+u', o+v', o+u'+v', o+w', o+u'+w', o+u'+v'+w'} : Set E) := by
+  let w (i : Fin 3) := orientAxis (x i) (u i)
+  have XX : P j - center = w 0 + w 1 + w 2 := by
+    rw [hv]
+    have G (i) : |x i| • w i = x i • u i := abs_smul_orientAxis _ _
+    rw [← G 0, ← G 1, ← G 2, X0, X1, X2, one_smul, one_smul, one_smul]
+  have extra : P j = center + (w 0 + w 1 + w 2) := by rw [← XX]; abel
+  have pair_mem (i : Fin 3) : ({center + w i, center - w i} : Set E) = {P (a i), P (b i)} := by
+    rw [posa, negb]
+    dsimp [w, orientAxis]
+    split
+    · rw [sub_neg_eq_add, ← sub_eq_add_neg]
+      exact Set.pair_comm _ _
+    · rfl
+  have range : Set.range P = ({center + w 0, center - w 0, center + w 1, center - w 1,
+      center + w 2, center - w 2, center + (w 0 + w 1 + w 2)} : Set E) := by
+    have sets : ({center + w 0, center - w 0, center + w 1, center - w 1, center + w 2, center - w 2,
+      center + (w 0 + w 1 + w 2)} : Set E) =
+      ({center + w 0, center - w 0} ∪ {center + w 1, center - w 1} ∪
+       {center + w 2, center - w 2} ∪ {P j}) := by
+      rw [extra]
+      exact set_seven_regroup _ _ _ _ _ _ _
+    rw [sets, pair_mem 0, pair_mem 1, pair_mem 2]
+    apply Set.ext
+    intro p
+    simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨l, rfl⟩
+      rcases hcover l with ⟨i, rfl⟩ | ⟨i, rfl⟩ | rfl
+      · fin_cases i
+        · exact Or.inl (Or.inl (Or.inl (Or.inl rfl)))
+        · exact Or.inl (Or.inl (Or.inr (Or.inl rfl)))
+        · exact Or.inl (Or.inr (Or.inl rfl))
+      · fin_cases i
+        · exact Or.inl (Or.inl (Or.inl (Or.inr rfl)))
+        · exact Or.inl (Or.inl (Or.inr (Or.inr rfl)))
+        · exact Or.inl (Or.inr (Or.inr rfl))
+      · exact Or.inr rfl
+    · rintro ((((L | L) | (L | L)) | (L | L)) | L) <;> rw [L] <;> exact Set.mem_range_self _
+  refine ⟨center + w 0, w 1 + w 2, -w 0 - w 2, -w 0 - w 1, ?_⟩
+  exact range.trans (signed_octa_and_extra_cube center (w 0) (w 1) (w 2))
+
 theorem seven_octa_branch_cube_corner
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (dim : Module.finrank ℝ E=3) (P : Fin 7 → E)
@@ -802,62 +853,36 @@ theorem seven_octa_branch_cube_corner
   have plus (i j) : ‖u i+u j‖=1 := by
     have H := U (a i) (b j) (mix i j)
     rw [posa,negb] at H
-    convert H using 2 <;> abel
+    convert H using 2; abel
   have minus (i j) (ne : i≠j) : ‖u i-u j‖=1 := by
     have H := U (a i) (a j) (ai.ne ne)
     rw [posa,posa] at H
-    convert H using 2 <;> abel
+    convert H using 2; abel
   have vp (i) : ‖v+u i‖=1 := by
     have H := U j (b i) (jb i)
     rw [negb] at H
     dsimp [v]
-    convert H using 2 <;> abel
+    convert H using 2; abel
   have vm (i) : ‖v-u i‖=1 := by
     have H := U j (a i) (ja i)
     rw [posa] at H
     dsimp [v]
-    convert H using 2 <;> abel
+    convert H using 2; abel
   have ⟨X0,X1,X2⟩ := octahedron_extra_point (u 0) (u 1) (u 2) v (x 0) (x 1) (x 2)
     (half 0) (half 1) (half 2)
     (plus 0 1) (minus 0 1 (by decide)) (plus 1 2) (minus 1 2 (by decide))
     (plus 2 0) (minus 2 0 (by decide))
     (vp 0) (vp 1) (vp 2) (vm 0) (vm 1) (vm 2) X
-  let w (i : Fin 3) := orientAxis (x i) (u i)
-  have XX : v=w 0+w 1+w 2 := by
-    rw [X]
-    have G (i) : |x i| • w i=x i • u i := abs_smul_orientAxis _ _
-    rw [←G 0,←G 1,←G 2,X0,X1,X2,one_smul,one_smul,one_smul]
-  have extra : P j=center+(w 0+w 1+w 2) := by rw [←XX]; dsimp [v]; abel
-  have pair_mem (i : Fin 3) : ({center+w i,center-w i} : Set E)={P (a i),P (b i)} := by
-    rw [posa,negb]
-    dsimp [w,orientAxis]
-    split
-    · rw [sub_neg_eq_add,←sub_eq_add_neg]
-      exact Set.pair_comm _ _
-    · rfl
-  have range : Set.range P=({center+w 0,center-w 0,center+w 1,center-w 1,
-      center+w 2,center-w 2,center+(w 0+w 1+w 2)} : Set E) := by
-    have sets : ({center+w 0,center-w 0,center+w 1,center-w 1,center+w 2,center-w 2,
-      center+(w 0+w 1+w 2)} : Set E) =
-      ({center+w 0,center-w 0} ∪ {center+w 1,center-w 1} ∪ {center+w 2,center-w 2} ∪ {P j}) := by
-      rw [extra]
-      exact set_seven_regroup _ _ _ _ _ _ _
-    rw [sets,pair_mem 0,pair_mem 1,pair_mem 2]
-    apply Set.ext
-    intro p
-    simp only [Set.mem_union,Set.mem_insert_iff,Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨l,rfl⟩
-      by_cases lS : l∈S
-      · obtain ⟨⟨s,i⟩,_,rfl⟩ := Finset.mem_image.mp lS
-        cases s <;> fin_cases i <;> simp [k]
-      · have eq : l=j := by
-          have M : l∈Sᶜ := Finset.mem_compl.mpr lS
-          rwa [J,Finset.mem_singleton] at M
-        exact Or.inr (congrArg P eq)
-    · rintro ((((L|L)|(L|L))|(L|L))|L) <;> rw [L] <;> exact Set.mem_range_self _
-  refine ⟨center+w 0,w 1+w 2,-w 0-w 2,-w 0-w 1,?_⟩
-  exact range.trans (signed_octa_and_extra_cube center (w 0) (w 1) (w 2))
+  have hcover (l : Fin 7) : (∃ i, l = a i) ∨ (∃ i, l = b i) ∨ l = j := by
+    by_cases lS : l ∈ S
+    · obtain ⟨⟨s, i⟩, _, rfl⟩ := Finset.mem_image.mp lS
+      cases s
+      · exact Or.inr (Or.inl ⟨i, rfl⟩)
+      · exact Or.inl ⟨i, rfl⟩
+    · have M : l ∈ Sᶜ := Finset.mem_compl.mpr lS
+      rw [J, Finset.mem_singleton] at M
+      exact Or.inr (Or.inr M)
+  exact seven_octa_range_cube P a b j center u x posa negb hcover X X0 X1 X2
 
 
 /-- Seven-point equilateral normal form in three dimensions. Both

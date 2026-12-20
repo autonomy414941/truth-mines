@@ -125,7 +125,6 @@ theorem normalized_large_ratio_25 :
   exact SWAssembly.large_ratio_normalized_class_assembly r rp rs Eq8 short7
     long7 long8 long5 long6 n I X inh H
 
-#print axioms normalized_large_ratio_25
 
 theorem three_dimensional_two_distances_large_ratio_25 :
     ∃ R₀ : ℝ, 3<R₀ ∧
@@ -158,7 +157,6 @@ theorem three_dimensional_two_distances_large_ratio_25 :
   · exact Or.inl (by rw [h,div_eq_inv_mul])
   · exact Or.inr (by rw [h,inv_mul_cancel₀ lp.ne'])
 
-#print axioms three_dimensional_two_distances_large_ratio_25
 theorem three_dimensional_two_distances_large_ratio_25_finset :
     ∃ R₀ : ℝ, 3<R₀ ∧
     ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E],
@@ -173,6 +171,5 @@ theorem three_dimensional_two_distances_large_ratio_25_finset :
   exact H dim S.card (fun i=>(e i).val) short long sp big
     (fun i j ne => pair _ (e i).property _ (e j).property (fun h=>ne (e.injective (Subtype.ext h))))
 
-#print axioms three_dimensional_two_distances_large_ratio_25_finset
 end SWLargeFinal
 end TruthMines.FewDistances.LargeRatio

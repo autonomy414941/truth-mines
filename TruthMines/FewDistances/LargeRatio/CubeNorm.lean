@@ -50,6 +50,5 @@ theorem cube_in_unit_ball_of_corner_differences
   exact norm_affine_segment_in_unit_ball (x • u+y • v) w ⟨E1,E2⟩ z
     (abs_le.mp hz).1 (abs_le.mp hz).2
 
-#print axioms cube_in_unit_ball_of_corner_differences
 end SWCubeNorm
 end TruthMines.FewDistances.LargeRatio

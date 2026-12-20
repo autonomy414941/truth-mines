@@ -55,7 +55,5 @@ theorem near_cube_vertex_singleton
     · exact Z
     · linarith [neg_le_abs (x i-1)]
 
-#print axioms no_equal_far_point_to_cube
-#print axioms near_cube_vertex_singleton
 end SWCubeDist
 end TruthMines.FewDistances.LargeRatio
