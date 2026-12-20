@@ -23,9 +23,12 @@ We prove:
 1. Multiplication law `IsAtkinLehnerCoset N d₁ g₁ → IsAtkinLehnerCoset N d₂ g₂ →
    IsAtkinLehnerCoset N ((d₁ * d₂) / gcd(d₁, d₂)^2) (g₁ * g₂)` and coset disjointness;
 2. Well-definedness of the Atkin–Lehner sign character `atkinLehnerSignHom` on `atkinLehnerGroup N`;
-3. Full generation of `atkinLehnerGroup N` (and hence `(Gamma0 N).map (mapGL ℝ)`) by `-I`, `T₁`,
-   `w_N`, and the small-denominator matrices `smallDenomElem N q a b` for `1 ≤ q ≤ Nat.sqrt N`
-   via `height_generation`;
+3. Full generation of the Atkin–Lehner extension `atkinLehnerGroup N` by `-I`, `T₁`, and the
+   small-denominator matrices `smallDenomElem N hN q hq1 a b` for `1 ≤ q ≤ Nat.sqrt N` (whose
+   `q = 1` instance is the Fricke involution `w_N` in the divisor-`N` coset `Γ₀(N) w_N`, disjoint
+   from `Γ₀(N)` when `N > 1`) via `height_generation`, so that every element of its
+   index-`2^{ω(N)}` subgroup `(Gamma0 N).map (mapGL ℝ)` is expressed as a word in these generators
+   of the extension;
 4. Transitive action of `atkinLehnerGroup N` on `ℙ¹(ℚ)` (sending `∞` to every cusp of `Γ₀(N)`).
 -/
 

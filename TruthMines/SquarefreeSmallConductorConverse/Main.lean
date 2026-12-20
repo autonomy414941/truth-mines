@@ -44,32 +44,46 @@ This module assembles the headline theorems of `TruthMines.SquarefreeSmallConduc
 
 * **Prime-level `q < √p` converse theorem ([Booker–Lee–Zubrilina 2026])**:
   A. R. Booker, M. Lee, and N. Zubrilina, *Towards a twistless converse theorem*
-  (`arXiv:2611.07921`, Nov 2026, Theorem 1.2) prove an asymptotic dimension bound without twists
-  when `rad(N) > √N`, and in p. 3, Remarks (6th bullet) cite their companion note *Prime-Level
-  Converse Theorem with Twists of Modulus Below the Square Root* (`small_conductor_twists.pdf`,
-  Theorem 1 & Corollary 5) for the `q < √p` converse theorem at **prime** levels `N = p`. As noted
-  in `Remark 4` of that companion note, the prime-level argument relies on `N = p` being prime so
-  that every `1 ≤ q ≤ ⌊√p⌋` is automatically coprime to `p` (`N₁ = p`, `M_q = p q²`) and `Γ₀(p)` has
-  only two cusps (`0` and `∞`). Composite squarefree levels `N`—where non-coprime moduli
-  `gcd(q, N) > 1` occur below `√N`, `2^{ω(N)}` Atkin–Lehner cosets multiply via symmetric
-  difference `symmDiv d₁ d₂`, and `Γ₀(N)` has `2^{ω(N)}` cusps—are not covered there.
+  (`arXiv:2611.07921`, Nov 2026) prove finiteness of `#E_σ(N, k)` (Theorem 1.1) and, when
+  `rad(N) > √N`, finiteness and the asymptotic count
+  `#E(N, k) = dim M_k^∘(Γ₀(N)) + O_N(k / log log 2k)` of normalized degree-2 Euler-product
+  candidate sequences satisfying the untwisted functional equation (Theorem 1.2). In p. 3, Remarks
+  (6th bullet), they state: *"For prime `N`, [BLZ26] proves a version of Weil's converse theorem
+  using twists of modulus `q < √N`. By [Ste19, Theorem 1.1], this is sharp up to a constant
+  factor."* In that companion note (*Prime-Level Converse Theorem with Twists of Modulus Below the
+  Square Root*, Theorem 1 & Corollary 5, Remark 4), primality of `N = p` ensures that every
+  `1 ≤ q ≤ ⌊√p⌋` is automatically coprime to `p` (`N₁ = p`, `M_q = p q²`) and `Γ₀(p)` has only two
+  cusps (`0` and `∞`). Composite squarefree levels `N`—where non-coprime moduli `gcd(q, N) > 1`
+  occur below `√N`, `2^{ω(N)}` Atkin–Lehner cosets multiply via symmetric difference
+  `symmDiv d₁ d₂`, and `Γ₀(N)` has `2^{ω(N)}` cusps—are not covered there.
 * **Note on `q < √N` vs. `q ≤ ⌊√N⌋` (`Nat.sqrt N`)**:
   No squarefree integer `N > 1` is a perfect square, so for every squarefree `N > 1` the integer
   ranges `1 ≤ q < √N` and `1 ≤ q ≤ ⌊√N⌋` coincide. Using `q ≤ Nat.sqrt N` additionally includes the
   untwisted `q = 1` Hecke functional equation at `N = 1`.
-* **Comparison with coprime-twist converse theorems ([Weil 1967], [Razar 1977], [Khoai 1983])**:
-  A. Weil (*Math. Ann.* **168** (1967), 149–156), M. J. Razar (*Trans. Amer. Math. Soc.* **231**
-  (1977), 489–495, Theorem 2 & Corollary, pp. 494–495, testing characters modulo `N c` for
-  `1 ≤ c ≤ N`), and Ha Huy Khoai (*Bull. Soc. Math. France* **111** (1983), 3–16, Theorem 1.1,
-  p. 3, testing primitive characters of coprime conductor `m < N²` with `gcd(m, N) = 1`) use only
-  twists **coprime to `N`** without prescribed Atkin–Lehner signs and characterize all of `M_k(Γ₀(N))`
-  / `S_k(Γ₀(N))` (including oldforms). Here we prescribe Atkin–Lehner prime signs `η₀(p) ∈ {±1}`
-  (`p ∣ N`) and allow **non-coprime** twist moduli `1 ≤ q ≤ ⌊√N⌋` at reduced conductor
-  `M_q = (N / gcd(N, q)) q²` with sign `η₀(N / gcd(N, q))`; via Mellin inversion and character
-  orthogonality, these functional equations are equivalent to slash invariance up to `η₀(N₁)` under
-  small-denominator matrices `p_{q,a,b} ∈ Γ₀(N) w_{N₁}` that generate the full Atkin–Lehner normalizer
-  extension `atkinLehnerGroup N`. Thus our results characterize Atkin–Lehner eigenforms (and
-  newforms under `IsHeckeMultiplicative`) rather than arbitrary mixtures of Atkin–Lehner eigenspaces.
+* **Comparison with classical converse theorems ([Weil 1967], [Razar 1977], [Khoai 1992])**:
+  - A. Weil (*Math. Ann.* **168** (1967), 149–156) tests twists by primitive characters of
+    infinitely many prime conductors **coprime to `N`** without prescribed Atkin–Lehner signs,
+    characterizing arbitrary forms in `M_k(Γ₀(N))` / `S_k(Γ₀(N))`.
+  - M. J. Razar (*Trans. Amer. Math. Soc.* **231** (1977), no. 2, 489–495, Theorem 2 & Corollary,
+    pp. 494–495) tests Dirichlet characters modulo `N c` for `1 ≤ c ≤ N`—moduli up to `N²` that are
+    **multiples of `N`** (hence non-coprime to `N` whenever `N > 1`)—without prescribed
+    Atkin–Lehner signs, again characterizing full `Γ₀(N)` modular forms.
+  - Ha Huy Khoai (*Bull. Soc. Math. France* **120** (1992), no. 1, 1–13, Théorème 1.1, p. 2)
+    assumes an untwisted functional equation with a single global Fricke sign `C = ±1` together
+    with twists of **coprime** conductors `m < N²` (`gcd(m, N) = 1`), characterizing `Γ₀(N)` forms
+    in that global Fricke `±1`-eigenspace.
+  - Here, instead of testing moduli `N c ≤ N²` (Razar) or coprime conductors `m < N²` with one
+    global Fricke sign (Khoai), we prescribe individual Atkin–Lehner prime signs `η₀(p) ∈ {±1}` for
+    each prime `p ∣ N` and test all moduli `1 ≤ q ≤ ⌊√N⌋` (both coprime and non-coprime to `N`) at
+    the reduced conductor `M_q = (N / gcd(N, q)) q²` with sign `η₀(N / gcd(N, q))`. Through Mellin
+    inversion and character orthogonality modulo `q`, these reduced-conductor twist equations are
+    equivalent to the slash relations `F ∣[k] p_{q,a,b} = η₀(N₁) F` on the Atkin–Lehner coset
+    `Γ₀(N) w_{N₁}` (`N₁ = N / gcd(N, q)`), generalizing how the `q = 1` untwisted equation encodes
+    the Fricke relation `F ∣[k] w_N = η₀(N) F`; genuine Atkin–Lehner eigenforms and newforms satisfy
+    them automatically by Atkin–Li (1978), as machine-checked in
+    `primitive_twist_fe_of_atkinLehner_cuspForm`. Because these matrices `p_{q,a,b}` for
+    `1 ≤ q ≤ ⌊√N⌋` (with `-I` and `T₁`) generate the full normalizer extension `atkinLehnerGroup N`,
+    our theorems characterize Atkin–Lehner eigenforms (and newforms under `IsHeckeMultiplicative`).
 * **Ramified Euler factors, Atkin–Li root numbers, and other twist-reduction frameworks**:
   The ramified newform factor `A_p = -η₀(p) p^{m_k - 1}` and prime degeneracy trace identity follow
   A. O. L. Atkin and J. Lehner (*Math. Ann.* **185** (1970), 134–160, Lemma 17 & Theorem 3(ii)–(iii)),
