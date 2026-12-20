@@ -39,6 +39,7 @@ public import TruthMines.YangMills4DMassGap.ConstructiveIntermediateDirichletAnd
 public import TruthMines.YangMills4DMassGap.MultiSiteCollarCoercivityAndStaticVarianceAmplification
 public import TruthMines.YangMills4DMassGap.JointPatchShellDetectabilityAndBoxFlowContinuumBridge
 public import TruthMines.YangMills4DMassGap.OpenBoxSmoothedFlowAndRankWitnessContinuumBridge
+public import TruthMines.YangMills4DMassGap.OverlappingBlockJointPatchShellAndContinuumBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1062,4 +1063,33 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      triple-cyclic universal variance bound `wilsonVariance_smoothedMarginalRankWitness_le_one`
      (`Var_β(F_ε) ≤ 1`), and concrete end-to-end continuum OS mass-gap theorem
      `exists_continuum_osQuotient_twoSidedMassGap_of_openBoxFlow_smoothedRank`.
+   - Concrete 4D `SU(N)` region conditional Gibbs projections, non-divisible periodic range-metric
+     overlapping block geometry, finite-volume `ker(H) = ℝ · 1` moment-ratio spectral-gap bootstrap,
+     and paired `(J) + (U)` continuum OS mass-gap sandwich
+     (`OverlappingBlockJointPatchShellAndContinuumBridge`):
+     arbitrary-region `SU(N)` conditional Gibbs expectations `regionGibbsProject` and residuals
+     `regionGibbsResidual` (`regionGibbsProject_subset_left`, `regionGibbsProject_subset_right`,
+     `regionGibbsProject_gaugeTransform`, `regionGibbsProject_zero_comm`, and all-coupling
+     plaquette-disjoint Fubini commutation `regionGibbsProject_comm_of_plaquetteDisjoint`,
+     `regionGibbsResidual_comm_of_plaquetteDisjoint`); 4D periodic `BlockGrid4D k` range metric
+     `gridRangeDist` and rational-radius `9 / 10` link blocks `overlapBlockLinks` without requiring
+     `k μ ∣ L μ` (`exists_mem_overlapBlockLinks`,
+     `arePlaquetteDisjoint_overlapBlockLinks_of_two_le`, `card_gridRangeDist_le = (R + 1)^5 - R^5`,
+     `card_gridRangeDist_eq_one = 30`, two-collar separation
+     `not_both_foldedBoundarySpatialCollars_of_mem_overlapBlockLinks`), instantiating
+     `WilsonOverlappingProjectorFamily` directly via `overlapBlockProjectorFamily` and
+     `overlapBlockConflictBool_degree_le_thirty`; 4D grid-summed local `9,031`-block
+     `HasJointPatchShellCoercivity` reduction `auxBlockHamiltonian_sq_ge_of_jointPatchShell`
+     (`all996_nat_verified` with zero axioms, unconditional all-torus `β = 0` witness
+     `hasJointPatchShellCoercivity_zero_coupling` at `θ = 1 / 4`); 100%-coverage Efron–Stein +
+     monotone moment-ratio spectral-gap bootstrap `auxBlockHamiltonian_dirichlet_ge_of_sq_ge`
+     upgrading `H² ≥ γ H` directly to `⟨u, H u⟩ ≥ γ ‖u‖²` on `1⊥`, 30-neighbor collar contraction
+     `hasSpatialBoundarySliceCovarianceDecay_of_jointPatchShell`, and full 4D bulk slab decay
+     `hasCenteredGaugeInvariantSlabCovarianceDecay_of_jointPatchShell`; and canonical `5`-divisible
+     block grids `canonicalBlockGridCount` wired with bounded-variance positive-window overlap
+     `osCorrelator_zero_sandwich_of_boundedVariance_and_stepFloor` into the two-sided continuum OS
+     mass-gap theorems
+     `exists_subseq_continuum_osQuotient_massGap_of_jointPatchShell_and_boundedWindow` and
+     `exists_subseq_continuum_osQuotient_massGap_of_targetJointPatchShell_and_boundedWindow`
+     (`q_J = jointPatchShellTargetContraction = √(480713295600 / 480714242939) < 1`).
 -/
