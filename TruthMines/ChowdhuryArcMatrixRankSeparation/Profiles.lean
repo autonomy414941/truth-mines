@@ -27,7 +27,10 @@ theorem rankAndUnits_congr {I J F E : Type*} [Fintype I] [DecidableEq I] [Fintyp
     rankAndUnits M = rankAndUnits N :=
   Prod.ext hr (Nat.card_congr (σ.subtypeEquiv hu))
 
-private theorem row_card : Fintype.card (Row 8 4) = 70 := by decide +kernel
+private theorem row_card : Fintype.card (Row 8 4) = 70 := by
+  rw [Fintype.card_subtype, ← Finset.powerset_univ, ← Finset.powersetCard_eq_filter,
+    Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+  decide
 
 /-- The full-rank class contains every unit. The deficient class has a
 one-dimensional left kernel whose ten zeros are the ten units in its image. -/
