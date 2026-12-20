@@ -65,9 +65,9 @@ lemma frickeGL_apply_10 (M : ℕ) (hM : 0 < M) :
 lemma frickeGL_apply_11 (M : ℕ) (hM : 0 < M) :
     (frickeGL M hM : Matrix (Fin 2) (Fin 2) ℝ) 1 1 = 0 := rfl
 
-/-- Explicit `GL (Fin 2) ℝ` element attached to integer parameters `(α, β, γ, δ)` for `d ∣ N`
+/-- Explicit `GL (Fin 2) ℝ` element attached to integer parameters `(α, β, γ, δ)` for `d > 0`
 satisfying `d * α * δ - (N / d) * β * γ = 1`. -/
-def mkAtkinLehnerGL (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
+def mkAtkinLehnerGL (N d : ℕ) (hd_pos : 0 < d)
     (α β γ δ : ℤ) (hdet : (d : ℤ) * α * δ - ((N / d : ℕ) : ℤ) * β * γ = 1) :
     GL (Fin 2) ℝ :=
   let s : ℝ := Real.sqrt (d : ℝ)
@@ -89,37 +89,36 @@ def mkAtkinLehnerGL (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
       _ = (d : ℝ) * (α : ℝ) * (δ : ℝ) - ((N / d : ℕ) : ℝ) * (β : ℝ) * (γ : ℝ) := by
           rw [hs_sq, div_self hs_ne]; ring
       _ = 1 := hdetR
-  have _ := hd_dvd
   Matrix.GeneralLinearGroup.mkOfDetNeZero M (by rw [hM_det]; exact one_ne_zero)
 
 @[simp]
-lemma mkAtkinLehnerGL_apply_00 (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
+lemma mkAtkinLehnerGL_apply_00 (N d : ℕ) (hd_pos : 0 < d)
     (α β γ δ : ℤ) (hdet : (d : ℤ) * α * δ - ((N / d : ℕ) : ℤ) * β * γ = 1) :
-    (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 0 0 =
+    (mkAtkinLehnerGL N d hd_pos α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 0 0 =
       (α : ℝ) * Real.sqrt (d : ℝ) := rfl
 
 @[simp]
-lemma mkAtkinLehnerGL_apply_01 (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
+lemma mkAtkinLehnerGL_apply_01 (N d : ℕ) (hd_pos : 0 < d)
     (α β γ δ : ℤ) (hdet : (d : ℤ) * α * δ - ((N / d : ℕ) : ℤ) * β * γ = 1) :
-    (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 0 1 =
+    (mkAtkinLehnerGL N d hd_pos α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 0 1 =
       (β : ℝ) / Real.sqrt (d : ℝ) := rfl
 
 @[simp]
-lemma mkAtkinLehnerGL_apply_10 (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
+lemma mkAtkinLehnerGL_apply_10 (N d : ℕ) (hd_pos : 0 < d)
     (α β γ δ : ℤ) (hdet : (d : ℤ) * α * δ - ((N / d : ℕ) : ℤ) * β * γ = 1) :
-    (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 0 =
+    (mkAtkinLehnerGL N d hd_pos α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 0 =
       ((N / d : ℕ) : ℝ) * (γ : ℝ) * Real.sqrt (d : ℝ) := rfl
 
 @[simp]
-lemma mkAtkinLehnerGL_apply_11 (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
+lemma mkAtkinLehnerGL_apply_11 (N d : ℕ) (hd_pos : 0 < d)
     (α β γ δ : ℤ) (hdet : (d : ℤ) * α * δ - ((N / d : ℕ) : ℤ) * β * γ = 1) :
-    (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 1 =
+    (mkAtkinLehnerGL N d hd_pos α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 1 =
       (δ : ℝ) * Real.sqrt (d : ℝ) := rfl
 
 @[simp]
-lemma mkAtkinLehnerGL_det (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
+lemma mkAtkinLehnerGL_det (N d : ℕ) (hd_pos : 0 < d)
     (α β γ δ : ℤ) (hdet : (d : ℤ) * α * δ - ((N / d : ℕ) : ℤ) * β * γ = 1) :
-    (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet).det.val = 1 := by
+    (mkAtkinLehnerGL N d hd_pos α β γ δ hdet).det.val = 1 := by
   have hs_pos : 0 < (d : ℝ) := by exact_mod_cast hd_pos
   have hs_ne : Real.sqrt (d : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr hs_pos
   have hs_sq : Real.sqrt (d : ℝ) * Real.sqrt (d : ℝ) = (d : ℝ) := Real.mul_self_sqrt hs_pos.le
@@ -141,9 +140,9 @@ lemma mkAtkinLehnerGL_det (N d : ℕ) (hd_pos : 0 < d) (hd_dvd : d ∣ N)
 
 /-- Intrinsic predicate for `g ∈ Γ₀(N) w_d` inside `GL (Fin 2) ℝ`. -/
 def IsAtkinLehnerCoset (N d : ℕ) (g : GL (Fin 2) ℝ) : Prop :=
-  ∃ (hd_pos : 0 < d) (hd_dvd : d ∣ N) (α β γ δ : ℤ)
+  ∃ (hd_pos : 0 < d) (_hd_dvd : d ∣ N) (α β γ δ : ℤ)
     (hdet : (d : ℤ) * α * δ - ((N / d : ℕ) : ℤ) * β * γ = 1),
-    g = mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet
+    g = mkAtkinLehnerGL N d hd_pos α β γ δ hdet
 
 lemma isAtkinLehnerCoset_one_iff (N : ℕ) (g : GL (Fin 2) ℝ) :
     IsAtkinLehnerCoset N 1 g ↔ g ∈ (Gamma0 N).map (mapGL ℝ) := by
@@ -189,7 +188,7 @@ lemma isAtkinLehnerCoset_inv {N d : ℕ} {g : GL (Fin 2) ℝ}
   rcases hg with ⟨hd_pos, hd_dvd, α, β, γ, δ, hdet, rfl⟩
   have hdet' : (d : ℤ) * δ * α - ((N / d : ℕ) : ℤ) * (-β) * (-γ) = 1 := by linarith
   refine ⟨hd_pos, hd_dvd, δ, -β, -γ, α, hdet', ?_⟩
-  apply mul_left_cancel (a := mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet)
+  apply mul_left_cancel (a := mkAtkinLehnerGL N d hd_pos α β γ δ hdet)
   rw [mul_inv_cancel]
   have hs_pos : 0 < (d : ℝ) := by exact_mod_cast hd_pos
   have hs_ne : Real.sqrt (d : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr hs_pos
@@ -420,8 +419,8 @@ lemma gamma0_le_atkinLehnerGroup (N : ℕ) (hN : 0 < N) :
 lemma atkinLehnerGroup_det_eq_one {N : ℕ} {hN : 0 < N} {g : GL (Fin 2) ℝ}
     (hg : g ∈ atkinLehnerGroup N hN) : g.det.val = 1 := by
   rw [mem_atkinLehnerGroup_iff] at hg
-  rcases hg with ⟨d, _, hd_pos, hd_dvd, α, β, γ, δ, hdet, rfl⟩
-  exact mkAtkinLehnerGL_det N d hd_pos hd_dvd α β γ δ hdet
+  rcases hg with ⟨d, _, hd_pos, _, α, β, γ, δ, hdet, rfl⟩
+  exact mkAtkinLehnerGL_det N d hd_pos α β γ δ hdet
 
 /-- Canonical Atkin–Lehner involution `w_d^{(N)} ∈ G̃_N` for `d ∣ N` when `N` is squarefree. -/
 def canonicalAtkinLehner (N : ℕ) (hN : 0 < N) (hsf : Squarefree N)
@@ -437,7 +436,7 @@ def canonicalAtkinLehner (N : ℕ) (hN : 0 < N) (hsf : Squarefree N)
     rw [hcop.gcd_eq_one, Nat.cast_one] at hbez
     dsimp only [α, β]
     linarith
-  mkAtkinLehnerGL N d hd_pos hd α β 1 1 hdet
+  mkAtkinLehnerGL N d hd_pos α β 1 1 hdet
 
 lemma canonicalAtkinLehner_mem_coset (N : ℕ) (hN : 0 < N) (hsf : Squarefree N)
     (d : ℕ) (hd : d ∣ N) :
@@ -565,7 +564,7 @@ def smallDenomElem (N : ℕ) (hN : 0 < N) (q : ℕ) (hq : 0 < q) (a b : ℤ) : G
   have hM_pos : 0 < N₁ * (q * q) := Nat.mul_pos hN₁_pos (Nat.mul_pos hq hq)
   transGL ((a : ℝ) / (q : ℝ)) * frickeGL (N₁ * (q * q)) hM_pos * transGL (-(b : ℝ) / (q : ℝ))
 
-lemma smallDenomElem_mem_coset (N : ℕ) (hN : 0 < N) (hsf : Squarefree N)
+lemma smallDenomElem_mem_coset (N : ℕ) (hN : 0 < N)
     (q : ℕ) (hq : 0 < q) (a b : ℤ)
     (hcong : (q : ℤ) ∣ (-1 - ((N / Nat.gcd N q : ℕ) : ℤ) * a * b)) :
     IsAtkinLehnerCoset N (N / Nat.gcd N q) (smallDenomElem N hN q hq a b) := by
@@ -589,7 +588,6 @@ lemma smallDenomElem_mem_coset (N : ℕ) (hN : 0 < N) (hsf : Squarefree N)
       rw [hqZ]; ring
     rw [hqk, ← hk]
     ring
-  have _ := hsf
   refine ⟨hN₁_pos, hN₁_dvd_N, a, k, (q₁ : ℤ), -b, hdet, ?_⟩
   have hqR_ne : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
   have hsN₁_pos : 0 < (N₁ : ℝ) := by exact_mod_cast hN₁_pos
@@ -769,7 +767,7 @@ lemma atkinLehnerGroup_lowerLeft_gap {N : ℕ} {hN : 0 < N} {g : GL (Fin 2) ℝ}
     (1 : ℝ) ≤ |g 1 0| := by
   rw [mem_atkinLehnerGroup_iff] at hg
   rcases hg with ⟨d, _, hd_pos, hd_dvd, α, β, γ, δ, hdet, rfl⟩
-  have h10 : (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 0 =
+  have h10 : (mkAtkinLehnerGL N d hd_pos α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 0 =
       ((N / d : ℕ) : ℝ) * (γ : ℝ) * Real.sqrt (d : ℝ) := rfl
   rw [h10] at hc ⊢
   have hNd_pos : 1 ≤ N / d := Nat.div_pos (Nat.le_of_dvd hN hd_dvd) hd_pos
@@ -807,12 +805,12 @@ lemma atkinLehnerGroup_finite_lowerRows (N : ℕ) (hN : 0 < N) (z : ℍ) (B : �
   rintro _ ⟨g, ⟨hg_mem, hB⟩, rfl⟩
   rw [mem_atkinLehnerGroup_iff] at hg_mem
   rcases hg_mem with ⟨d, hd_dvd, hd_pos, _, α, β, γ, δ, hdet, rfl⟩
-  have hB_le : Complex.normSq (denom (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet) z) ≤ B₀ :=
+  have hB_le : Complex.normSq (denom (mkAtkinLehnerGL N d hd_pos α β γ δ hdet) z) ≤ B₀ :=
     hB.trans (le_max_left B 0)
   rw [normSq_denom_eq_lowerRow] at hB_le
-  have h10 : (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 0 =
+  have h10 : (mkAtkinLehnerGL N d hd_pos α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 0 =
       ((N / d : ℕ) : ℝ) * (γ : ℝ) * Real.sqrt (d : ℝ) := rfl
-  have h11 : (mkAtkinLehnerGL N d hd_pos hd_dvd α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 1 =
+  have h11 : (mkAtkinLehnerGL N d hd_pos α β γ δ hdet : Matrix (Fin 2) (Fin 2) ℝ) 1 1 =
       (δ : ℝ) * Real.sqrt (d : ℝ) := rfl
   have hNd_ge : (1 : ℝ) ≤ ((N / d : ℕ) : ℝ) := by
     exact_mod_cast (Nat.div_pos (Nat.le_of_dvd hN hd_dvd) hd_pos)
@@ -871,13 +869,9 @@ lemma atkinLehnerGroup_finite_lowerRows (N : ℕ) (hN : 0 < N) (z : ℍ) (B : �
         Real.sqrt B₀ + |((N / d : ℕ) : ℝ) * (γ : ℝ) * Real.sqrt (d : ℝ) * z.re| := by
       set u : ℝ := ((N / d : ℕ) : ℝ) * (γ : ℝ) * Real.sqrt (d : ℝ) * z.re
       set v : ℝ := (δ : ℝ) * Real.sqrt (d : ℝ)
-      have htri := abs_sub (u + v) u
-      have hsub : (u + v) - u = v := by ring
-      rw [hsub] at htri
-      -- Wait: `abs_add_le (u + v) (-u)` gives `|v| ≤ |u + v| + |-u| = |u + v| + |u|`!
-      have htri' := abs_add_le (u + v) (-u)
+      have htri := abs_add_le (u + v) (-u)
       have hadd : (u + v) + (-u) = v := by ring
-      rw [hadd, abs_neg] at htri'
+      rw [hadd, abs_neg] at htri
       linarith
     have h3 : |((N / d : ℕ) : ℝ) * (γ : ℝ) * Real.sqrt (d : ℝ) * z.re| ≤
         (N : ℝ) * (C_γ : ℝ) * |z.re| * Real.sqrt (N : ℝ) := by
@@ -1091,7 +1085,7 @@ theorem exists_atkinLehnerGroup_smul_infty_eq (N : ℕ) (hN : 0 < N) (hsf : Squa
       have hcc : (N₂ : ℤ) * (-β_neg) * c₁ = -(((N₂ : ℤ) * c₁) * β_neg) := by ring
       rw [hcc, ← hc₁]
       linarith
-    let g := mkAtkinLehnerGL N N₁ hN₁_pos hN₁_dvd a β c₁ δ hdet
+    let g := mkAtkinLehnerGL N N₁ hN₁_pos a β c₁ δ hdet
     have hg_mem : g ∈ atkinLehnerGroup N hN := by
       rw [mem_atkinLehnerGroup_iff]
       exact ⟨N₁, hN₁_dvd, hN₁_pos, hN₁_dvd, a, β, c₁, δ, hdet, rfl⟩

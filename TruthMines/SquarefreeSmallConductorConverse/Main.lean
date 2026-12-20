@@ -6,37 +6,85 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.Discriminant
 public import TruthMines.SquarefreeSmallConductorConverse.NewformTrace
+public import TruthMines.SquarefreeSmallConductorConverse.Level15Witness
 
 /-!
-# Converse Theorems Below `√N` for All Squarefree Levels `N`
+# Small-Conductor Converse Characterizations of Atkin–Lehner Eigenforms and Newforms for Squarefree Levels `N`
 
-This module assembles the headline theorems of `TruthMines.SquarefreeSmallConductorConverse`,
-resolving the composite-level non-coprime denominator obstruction (`gcd(q, N) > 1`) in Weil's
-`GL₂` converse theorem across **all squarefree levels `N ≥ 1`** and even weights `k = 2 m_k ≥ 2`:
+This module assembles the headline theorems of `TruthMines.SquarefreeSmallConductorConverse` across
+**all squarefree levels `N ≥ 1`** and even weights `k = 2 m_k ≥ 2`:
 
 1. **`squarefree_character_sum_converse` & `squarefree_atkinLehner_cuspForm_iff`**:
-   Without assuming an Euler product, character-sum twist functional equations (`HasTwistFEPair`)
-   for moduli `1 ≤ q ≤ ⌊√N⌋` at reduced conductor `M_q = (N / gcd(N, q)) q² = lcm(N, q²)` hold
-   if and only if `F(τ) = ∑_{n ≥ 1} A_n e^{2π i n τ}` defines a genuine holomorphic cusp form
-   `F : CuspForm ((Gamma0 N).map (mapGL ℝ)) (2 * m_k)` satisfying all `2^{ω(N)}` Atkin–Lehner
-   involution equations `F ∣[2 * m_k] w_d^{(N)} = η(d) • F` (`d ∣ N`); moreover, the `q ≤ ⌊√N⌋`
-   functional equations automatically imply `HasTwistFEPair` for **every** modulus `q ≥ 1`.
-   This improves Razar's `q ≤ N²` bound (Trans. Amer. Math. Soc. **231** (1977), 489–495) to
-   `q ≤ ⌊√N⌋` on the Atkin–Lehner eigenspace and extends the prime-level `N = p` (`q < √p`)
-   converse theorem of Booker–Lee–Zubrilina (`arXiv:2611.07921`, Nov 2026) to arbitrary composite
-   squarefree levels `N`.
-2. **`squarefree_primitive_twist_converse`**:
-   For any degree-2 Hecke–Euler product sequence (`IsDegreeTwoEulerProduct N m_k A η`) of
-   polynomial growth at any squarefree level `N ≥ 1` and even weight `k = 2 m_k ≥ 2`, assuming
-   entireness, finite order in vertical strips, and standard Weil–Atkin–Lehner–Li functional
-   equations **only for primitive Dirichlet characters `ψ` of conductor `1 ≤ q* ≤ ⌊√N⌋`** at
-   reduced conductor `M_{q*} = (N / gcd(N, q*)) (q*)²`, `F` defines a genuine cusp form in the
-   Atkin–Lehner **newspace** (`CuspForm.trace ((Gamma0 (N / p)).map (mapGL ℝ)) F = 0` for every
-   prime `p ∣ N`).
-3. **`discriminant_nonvacuity_witness`**:
-   Unconditional non-vacuity instantiation on Ramanujan's weight-`12` modular discriminant `Δ` at
-   `N = 1`, `m_k = 6`, certifying that the analytic hypotheses (`HasPolyGrowth`,
-   `CompletedLSeries`, `HasTwistFEPair`) are inhabited and produce a non-vanishing `CuspForm`.
+   Without assuming an Euler product, paired character-sum twist functional equations
+   (`HasTwistFEPair N m_k A η₀ q χ`) for all moduli `1 ≤ q ≤ ⌊√N⌋` at the reduced conductor
+   `M_q = (N / gcd(N, q)) q² = lcm(N, q²)` hold if and only if `F(τ) = ∑_{n ≥ 1} A_n e^{2π i n τ}`
+   defines a holomorphic cusp form `F : CuspForm ((Gamma0 N).map (mapGL ℝ)) (2 * m_k)` satisfying
+   all `2^{ω(N)}` canonical Atkin–Lehner involution equations `F ∣[2 * m_k] w_d^{(N)} = η₀(d) • F`
+   (`d ∣ N`); moreover, the `1 ≤ q ≤ ⌊√N⌋` functional equations automatically imply `HasTwistFEPair`
+   for **every** modulus `q ≥ 1`.
+2. **`squarefree_primitive_twist_converse`, `primitive_twist_fe_of_atkinLehner_cuspForm`, &
+   `squarefree_primitive_twist_newform_iff`**:
+   For normalized Hecke-multiplicative sequences (`IsHeckeMultiplicative N m_k A`) of polynomial
+   growth with Atkin–Lehner prime signs `η₀(p) ∈ {±1}` (`p ∣ N`), `F` is a `Γ₀(N)`-cusp form of
+   Atkin–Lehner sign `η₀` lying in the Atkin–Lehner **newspace** (vanishing prime degeneracy trace
+   `CuspForm.trace ((Gamma0 (N / p)).map (mapGL ℝ)) F = 0` for every prime `p ∣ N`) if and only if
+   `A_p = -η₀(p) p^{m_k - 1}` for every prime `p ∣ N` ([Atkin–Lehner 1970, Theorem 3(ii)]) and
+   every primitive Dirichlet character `ψ` of conductor `1 ≤ q* ≤ ⌊√N⌋` satisfies the exact
+   reduced-conductor (`M_{q*} = (N / gcd(N, q*)) (q*)²`) Weil–Atkin–Lehner–Li functional equation
+   `Λ(2 m_k - s, A × ψ) = (i^{2 m_k} η₀(N₁) ψ(N₁) τ(ψ)² / q*) Λ(s, A × ψ⁻¹)` with
+   `N₁ = N / gcd(N, q*)` ([Atkin–Li 1978, Theorem 2.2 & Corollary 2.3]).
+3. **`level15_composite_newform_witness` & `discriminant_nonvacuity_witness`**:
+   Unconditional non-vacuity witnesses at composite squarefree level `N = 15 = 3 · 5`, weight `2`
+   (`F₁₅(z) = η(z) η(3z) η(5z) η(15z)`, exercising composite `N`, both prime degeneracy traces to
+   `Γ₀(5)` and `Γ₀(3)`, and the non-coprime primitive quadratic character `quadCharMod3` of
+   conductor `q* = 3 ≤ ⌊√15⌋` with `gcd(15, 3) = 3 > 1` and reduced conductor `M₃ = 45 < 135`) and
+   at level `N = 1`, weight `12` (Ramanujan's `Δ`).
+
+## Literature Comparison and Hypothesis Distinctions
+
+* **Prime-level `q < √p` converse theorem ([Booker–Lee–Zubrilina 2026])**:
+  A. R. Booker, M. Lee, and N. Zubrilina, *Towards a twistless converse theorem*
+  (`arXiv:2611.07921`, Nov 2026, Theorem 1.2) prove an asymptotic dimension bound without twists
+  when `rad(N) > √N`, and in p. 3, Remarks (6th bullet) cite their companion note *Prime-Level
+  Converse Theorem with Twists of Modulus Below the Square Root* (`small_conductor_twists.pdf`,
+  Theorem 1 & Corollary 5) for the `q < √p` converse theorem at **prime** levels `N = p`. As noted
+  in `Remark 4` of that companion note, the prime-level argument relies on `N = p` being prime so
+  that every `1 ≤ q ≤ ⌊√p⌋` is automatically coprime to `p` (`N₁ = p`, `M_q = p q²`) and `Γ₀(p)` has
+  only two cusps (`0` and `∞`). Composite squarefree levels `N`—where non-coprime moduli
+  `gcd(q, N) > 1` occur below `√N`, `2^{ω(N)}` Atkin–Lehner cosets multiply via symmetric
+  difference `symmDiv d₁ d₂`, and `Γ₀(N)` has `2^{ω(N)}` cusps—are not covered there.
+* **Note on `q < √N` vs. `q ≤ ⌊√N⌋` (`Nat.sqrt N`)**:
+  No squarefree integer `N > 1` is a perfect square, so for every squarefree `N > 1` the integer
+  ranges `1 ≤ q < √N` and `1 ≤ q ≤ ⌊√N⌋` coincide. Using `q ≤ Nat.sqrt N` additionally includes the
+  untwisted `q = 1` Hecke functional equation at `N = 1`.
+* **Comparison with coprime-twist converse theorems ([Weil 1967], [Razar 1977], [Khoai 1983])**:
+  A. Weil (*Math. Ann.* **168** (1967), 149–156), M. J. Razar (*Trans. Amer. Math. Soc.* **231**
+  (1977), 489–495, Theorem 2 & Corollary, pp. 494–495, testing characters modulo `N c` for
+  `1 ≤ c ≤ N`), and Ha Huy Khoai (*Bull. Soc. Math. France* **111** (1983), 3–16, Theorem 1.1,
+  p. 3, testing primitive characters of coprime conductor `m < N²` with `gcd(m, N) = 1`) use only
+  twists **coprime to `N`** without prescribed Atkin–Lehner signs and characterize all of `M_k(Γ₀(N))`
+  / `S_k(Γ₀(N))` (including oldforms). Here we prescribe Atkin–Lehner prime signs `η₀(p) ∈ {±1}`
+  (`p ∣ N`) and allow **non-coprime** twist moduli `1 ≤ q ≤ ⌊√N⌋` at reduced conductor
+  `M_q = (N / gcd(N, q)) q²` with sign `η₀(N / gcd(N, q))`; via Mellin inversion and character
+  orthogonality, these functional equations are equivalent to slash invariance up to `η₀(N₁)` under
+  small-denominator matrices `p_{q,a,b} ∈ Γ₀(N) w_{N₁}` that generate the full Atkin–Lehner normalizer
+  extension `atkinLehnerGroup N`. Thus our results characterize Atkin–Lehner eigenforms (and
+  newforms under `IsHeckeMultiplicative`) rather than arbitrary mixtures of Atkin–Lehner eigenspaces.
+* **Ramified Euler factors, Atkin–Li root numbers, and other twist-reduction frameworks**:
+  The ramified newform factor `A_p = -η₀(p) p^{m_k - 1}` and prime degeneracy trace identity follow
+  A. O. L. Atkin and J. Lehner (*Math. Ann.* **185** (1970), 134–160, Lemma 17 & Theorem 3(ii)–(iii)),
+  and the exact reduced-conductor primitive-twist functional equation for `gcd(q*, N) > 1` follows
+  A. O. L. Atkin and W.-C. W. Li (*Invent. Math.* **48** (1978), 221–243, Proposition 1.1,
+  Theorems 2.1–2.2, & Corollary 2.3). Imprimitive character-sum reduction generalizes Lemma 4.12 of
+  S. Bettin *et al.* (*Ramanujan J.* **47** (2018), 659–684) from `(q, N) = 1` to arbitrary `q` on
+  squarefree `N`. Related `GL₂` converse results with restricted twists address either specific small
+  levels (`N ≤ 36`: Conrey–Farmer 1995, Conrey–Farmer–Odgers–Snaith 2007, Bettin *et al.* 2018,
+  Zhang `arXiv:2611.00850`), infinite sparse twisting sets (Bedert–Cooper–Oliver–Zhang, *J. Number
+  Theory* **217** (2020), 142–162; lower bounds without Euler product by Steiner, *J. Théor. Nombres
+  Bordeaux* **31** (2019), 313–321), or number fields `F ≠ ℚ` and not imaginary quadratic where
+  infinite unit groups supply unramified Hecke twists (Zhang, *Q. J. Math.* **76** (2025),
+  1283–1313; Li–Zhang, `arXiv:2612.25674`, Dec 2026; cf. Cogdell–Piatetski-Shapiro 1994 and
+  Booker–Krishnamurthy 2016 for `GL_n`, `n ≥ 3`).
 -/
 
 set_option autoImplicit false
@@ -45,7 +93,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-open Complex Real Finset Filter UpperHalfPlane ModularForm Matrix Matrix.SpecialLinearGroup
+open Complex Real Finset Filter Function UpperHalfPlane ModularForm Matrix Matrix.SpecialLinearGroup
   CongruenceSubgroup
 open scoped ModularForm MatrixGroups Topology
 
@@ -168,7 +216,7 @@ theorem atkinLehner_equivariance_of_hasTwistFEPair
       set N₁ : ℕ := N / Nat.gcd N q
       have hN₁_dvd : N₁ ∣ N := Nat.div_dvd_of_dvd (Nat.gcd_dvd_left N q)
       have hcoset : IsAtkinLehnerCoset N N₁ (smallDenomElem N hN q hq1 a b) :=
-        smallDenomElem_mem_coset N hN hsf q hq1 a b hcong
+        smallDenomElem_mem_coset N hN q hq1 a b hcong
       have h_al : smallDenomElem N hN q hq1 a b ∈ atkinLehnerGroup N hN :=
         mem_atkinLehnerGroup_iff.mpr ⟨N₁, hN₁_dvd, hcoset⟩
       refine ⟨h_al, ?_⟩
@@ -260,7 +308,7 @@ theorem hasTwistFEPair_of_atkinLehner_equivariance
         extendSign η₀ N₁ • fourierCuspSeries A := by
     intro a b hcong
     have hcoset : IsAtkinLehnerCoset N N₁ (smallDenomElem N hN q hq1 a b) :=
-      smallDenomElem_mem_coset N hN hsf q hq1 a b hcong
+      smallDenomElem_mem_coset N hN q hq1 a b hcong
     have h_al : smallDenomElem N hN q hq1 a b ∈ atkinLehnerGroup N hN :=
       mem_atkinLehnerGroup_iff.mpr ⟨N₁, hN₁_dvd, hcoset⟩
     rw [hslash _ h_al]
@@ -435,6 +483,314 @@ theorem squarefree_primitive_twist_converse
     exact h1
   exact newform_trace_eq_zero hN hsf hm_k hp hpN hA (hη p hp hpN) hAp F hF_coe
     (by simpa only [extendSign_prime hp] using hAL p hpN)
+
+/-- **Necessity of the Ramified & Unramified Primitive-Twist Functional Equation
+([Atkin–Li 1978, Theorem 2.2 & Corollary 2.3])**:
+for any squarefree level `N ≥ 1`, even weight `k = 2 m_k ≥ 2`, polynomial-growth sequence
+`A : ℕ → ℂ`, prime signs `η₀(p) ∈ {±1}` (`p ∣ N`), and cusp form
+`F : CuspForm ((Gamma0 N).map (mapGL ℝ)) (2 * m_k)` with `(F : ℍ → ℂ) = fourierCuspSeries A`
+satisfying all canonical Atkin–Lehner involution equations `F ∣[2 * m_k] w_d^{(N)} = η₀(d) • F`
+(`d ∣ N`), **every** modulus `q* ≥ 1` (including non-coprime `gcd(q*, N) > 1`) and **every**
+primitive Dirichlet character `ψ` mod `q*` necessarily satisfy the exact reduced-conductor
+(`M_{q*} = (N / gcd(N, q*)) (q*)²`) functional equation with root number
+`i^{2 m_k} η₀(N₁) ψ(N₁) τ(ψ)² / q*` (`N₁ = N / gcd(N, q*)`). -/
+theorem primitive_twist_fe_of_atkinLehner_cuspForm
+    {N m_k : ℕ} (hN : 0 < N) [NeZero N] (hsf : Squarefree N) (hm_k : 1 ≤ m_k)
+    {A η₀ : ℕ → ℂ} (hA : HasPolyGrowth A)
+    (hη : ∀ p, p.Prime → p ∣ N → η₀ p = 1 ∨ η₀ p = -1)
+    (F : CuspForm ((Gamma0 N).map (mapGL ℝ)) ((2 * m_k : ℕ) : ℤ))
+    (hF_coe : (F : ℍ → ℂ) = fourierCuspSeries A)
+    (hAL : ∀ (d : ℕ) (hd : d ∣ N),
+      (F : ℍ → ℂ) ∣[((2 * m_k : ℕ) : ℤ)] canonicalAtkinLehner N hN hsf d hd =
+        extendSign η₀ d • (F : ℍ → ℂ))
+    (q_star : ℕ) (hq1 : 1 ≤ q_star) [NeZero q_star]
+    (ψ : DirichletCharacter ℂ q_star) (hψ : ψ.IsPrimitive) :
+    let N₁ := N / Nat.gcd N q_star
+    let M_q := N₁ * (q_star * q_star)
+    ∃ Λ_ψ Λ_ψinv : ℂ → ℂ,
+      CompletedLSeries M_q (fun n => ψ (n : ZMod q_star) * A n) Λ_ψ ∧
+      CompletedLSeries M_q (fun n => ψ⁻¹ (n : ZMod q_star) * A n) Λ_ψinv ∧
+      ∀ s : ℂ, Λ_ψ (((2 * m_k : ℕ) : ℂ) - s) =
+        (Complex.I ^ ((2 * m_k : ℕ) : ℤ) * extendSign η₀ N₁ * ψ (N₁ : ZMod q_star) *
+          (gaussSum ψ ZMod.stdAddChar) ^ 2 / (q_star : ℂ)) * Λ_ψinv s := by
+  have hslash_F := atkinLehner_equivariance_of_canonical_cuspForm hN hsf hη F hAL
+  have hslash_A : ∀ (g : GL (Fin 2) ℝ) (hg : g ∈ atkinLehnerGroup N hN),
+      fourierCuspSeries A ∣[((2 * m_k : ℕ) : ℤ)] g =
+        ((atkinLehnerSignHom N hN hsf η₀ hη ⟨g, hg⟩ : ℂˣ) : ℂ) • fourierCuspSeries A :=
+    fun g hg => by simpa only [hF_coe] using hslash_F g hg
+  have hpair : HasTwistFEPair N m_k A η₀ q_star ψ⁻¹ :=
+    hasTwistFEPair_of_atkinLehner_equivariance hN hsf hm_k hA hη hslash_A q_star hq1 ψ⁻¹
+  exact primitive_std_of_hasTwistFEPair hq1 hψ hpair
+
+/-- Uniqueness of Fourier/`q`-expansion coefficients of any `CuspForm ((Gamma0 N).map (mapGL ℝ)) k`
+represented by `fourierCuspSeries c`. -/
+lemma coeff_eq_of_fourierCuspSeries_eq_cuspForm
+    {N : ℕ} {k : ℤ} {c : ℕ → ℂ} (hc : HasPolyGrowth c)
+    {F : CuspForm ((Gamma0 N).map (mapGL ℝ)) k}
+    (hF : (F : ℍ → ℂ) = fourierCuspSeries c) (m : ℕ) :
+    c m = (qExpansion 1 F).coeff m := by
+  refine ModularFormClass.qExpansion_coeff_unique one_pos (one_mem_strictPeriods_Gamma0 N)
+    (f := F) (fun τ => ?_) m
+  have hsum := (fourierCuspTerm_summable hc τ.2).hasSum
+  rw [congr_fun hF τ]
+  refine hsum.congr_fun (fun n => ?_)
+  dsimp [fourierCuspTerm]
+  simp only [Periodic.qParam, Complex.ofReal_one, div_one, ← Complex.exp_nat_mul]
+  congr 2; ring
+
+/-- Any `CuspForm` equal to `fourierCuspSeries c` with `c 1 ≠ 0` is non-zero. -/
+lemma cuspForm_ne_zero_of_fourierCuspSeries_coeff_one_ne_zero
+    {N : ℕ} {k : ℤ} {c : ℕ → ℂ} (hc : HasPolyGrowth c) (hc1 : c 1 ≠ 0)
+    {F : CuspForm ((Gamma0 N).map (mapGL ℝ)) k}
+    (hF : (F : ℍ → ℂ) = fourierCuspSeries c) :
+    F ≠ 0 := by
+  intro h0
+  have hcoeff1 := coeff_eq_of_fourierCuspSeries_eq_cuspForm hc hF 1
+  have hzero_smul : (0 : CuspForm ((Gamma0 N).map (mapGL ℝ)) k) = (0 : ℂ) • F :=
+    (zero_smul ℂ F).symm
+  rw [h0, hzero_smul] at hcoeff1
+  have hcoe_smul : (((0 : ℂ) • F : CuspForm ((Gamma0 N).map (mapGL ℝ)) k) : ℍ → ℂ) =
+      (0 : ℂ) • (F : ℍ → ℂ) := rfl
+  change c 1 = (qExpansion 1 (((0 : ℂ) • F : CuspForm _ k) : ℍ → ℂ)).coeff 1 at hcoeff1
+  rw [hcoe_smul, ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_Gamma0 N) (0 : ℂ) F,
+    PowerSeries.coeff_smul, smul_eq_mul, zero_mul] at hcoeff1
+  exact hc1 hcoeff1
+
+/-- **Exact Bidirectional Characterization of Squarefree Normalized Hecke Newforms via `q* ≤ ⌊√N⌋`
+Primitive Twists ([Atkin–Lehner 1970, Theorem 3(ii)] + [Atkin–Li 1978, Theorem 2.2] + Converse)**:
+for any squarefree level `N ≥ 1`, even weight `k = 2 m_k ≥ 2`, polynomial-growth normalized
+Hecke-multiplicative sequence `A : ℕ → ℂ` (`IsHeckeMultiplicative N m_k A`, without a priori
+pinning the ramified prime values `A_p` for `p ∣ N`), and Atkin–Lehner prime signs
+`η₀ : ℕ → ℂ` (`η₀(p) ∈ {±1}` for prime `p ∣ N`), `fourierCuspSeries A` is a `Γ₀(N)`-cusp form of
+Atkin–Lehner sign `η₀` with vanishing prime degeneracy traces to `Γ₀(N / p)` (`p ∣ N`) if and only
+if:
+1. `A p = -η₀ p * p^(m_k - 1)` for every prime `p ∣ N`, and
+2. every primitive Dirichlet character `ψ` of conductor `1 ≤ q* ≤ ⌊√N⌋` satisfies the reduced-level
+   (`M_{q*} = (N / gcd(N, q*)) (q*)²`) Weil–Atkin–Lehner–Li functional equation. -/
+theorem squarefree_primitive_twist_newform_iff
+    {N m_k : ℕ} (hN : 0 < N) [NeZero N] (hsf : Squarefree N) (hm_k : 1 ≤ m_k)
+    {A η₀ : ℕ → ℂ} (hA : HasPolyGrowth A)
+    (hη : ∀ p, p.Prime → p ∣ N → η₀ p = 1 ∨ η₀ p = -1)
+    (hMul : IsHeckeMultiplicative N m_k A) :
+    (∃ F : CuspForm ((Gamma0 N).map (mapGL ℝ)) ((2 * m_k : ℕ) : ℤ),
+      (F : ℍ → ℂ) = fourierCuspSeries A ∧
+      (∀ (d : ℕ) (hd : d ∣ N),
+        (F : ℍ → ℂ) ∣[((2 * m_k : ℕ) : ℤ)] canonicalAtkinLehner N hN hsf d hd =
+          extendSign η₀ d • (F : ℍ → ℂ)) ∧
+      (∀ (p : ℕ) (hp : p.Prime) (hpN : p ∣ N),
+        letI : NeZero (N / p) :=
+          ⟨(Nat.div_pos (Nat.le_of_dvd hN hpN) hp.pos).ne'⟩
+        letI : ((Gamma0 N).map (mapGL ℝ)).IsFiniteRelIndex ((Gamma0 (N / p)).map (mapGL ℝ)) :=
+          isFiniteRelIndex_of_isArithmetic _ _
+        CuspForm.trace ((Gamma0 (N / p)).map (mapGL ℝ)) F = 0)) ↔
+    ((∀ p : ℕ, p.Prime → p ∣ N → A p = -η₀ p * (p : ℂ) ^ (m_k - 1)) ∧
+      ∀ (q_star : ℕ) (hq1 : 1 ≤ q_star), q_star ≤ Nat.sqrt N →
+        letI : NeZero q_star := ⟨Nat.one_le_iff_ne_zero.mp hq1⟩
+        ∀ ψ : DirichletCharacter ℂ q_star, ψ.IsPrimitive →
+          let N₁ := N / Nat.gcd N q_star
+          let M_q := N₁ * (q_star * q_star)
+          ∃ Λ_ψ Λ_ψinv : ℂ → ℂ,
+            CompletedLSeries M_q (fun n => ψ (n : ZMod q_star) * A n) Λ_ψ ∧
+            CompletedLSeries M_q (fun n => ψ⁻¹ (n : ZMod q_star) * A n) Λ_ψinv ∧
+            ∀ s : ℂ, Λ_ψ (((2 * m_k : ℕ) : ℂ) - s) =
+              (Complex.I ^ ((2 * m_k : ℕ) : ℤ) * extendSign η₀ N₁ * ψ (N₁ : ZMod q_star) *
+                (gaussSum ψ ZMod.stdAddChar) ^ 2 / (q_star : ℂ)) * Λ_ψinv s) := by
+  constructor
+  · rintro ⟨F, hF_coe, hAL, htrace⟩
+    have hF_ne : F ≠ 0 :=
+      cuspForm_ne_zero_of_fourierCuspSeries_coeff_one_ne_zero hA
+        (by rw [hMul.one]; exact one_ne_zero) hF_coe
+    refine ⟨fun p hp hpN => ?_, fun q_star hq1 _hqQ => ?_⟩
+    · let _ : NeZero (N / p) := ⟨(Nat.div_pos (Nat.le_of_dvd hN hpN) hp.pos).ne'⟩
+      exact ramified_coeff_of_newform_trace_eq_zero hN hsf hm_k hp hpN hA (hη p hp hpN)
+        (hMul.ramified_mul hp hpN) F hF_ne hF_coe
+        (by simpa only [extendSign_prime hp] using hAL p hpN) (htrace p hp hpN)
+    · let _ : NeZero q_star := ⟨Nat.one_le_iff_ne_zero.mp hq1⟩
+      intro ψ hψ
+      exact primitive_twist_fe_of_atkinLehner_cuspForm hN hsf hm_k hA hη F hF_coe hAL
+        q_star hq1 ψ hψ
+  · rintro ⟨hram, hprim⟩
+    exact squarefree_primitive_twist_converse hN hsf hm_k hA hη
+      (hMul.toIsDegreeTwoEulerProduct hram) hprim
+
+/-- **Unconditional Composite-Level Newform & Non-Coprime Primitive-Twist Witness (`N = 15 = 3 · 5`,
+`k = 2`)**: instantiates `squarefree_primitive_twist_converse` and
+`squarefree_primitive_twist_newform_iff` unconditionally on the composite-level weight-`2` newform
+`F₁₅(z) = η(z) η(3z) η(5z) η(15z)` (`eta15CuspForm`, corresponding to elliptic curve `15a1`),
+certifying simultaneously:
+1. `15` is squarefree and genuinely composite (`Squarefree 15 ∧ ¬ Nat.Prime 15`);
+2. `A₁₅` satisfies `HasPolyGrowth A₁₅` and `IsDegreeTwoEulerProduct 15 1 A₁₅ η₁₅` with
+   `A₁₅ 1 = 1`, `A₁₅ 3 = -1`, `A₁₅ 5 = 1`;
+3. `squarefree_primitive_twist_converse` applies to `A₁₅` from primitive twists of conductor
+   `1 ≤ q* ≤ ⌊√15⌋ = 3` and recovers the non-vanishing newform `F = eta15CuspForm ≠ 0` with
+   vanishing prime degeneracy traces to both `Γ₀(5)` and `Γ₀(3)`; and
+4. at the non-coprime modulus `q* = 3 ≤ ⌊√15⌋` (`gcd(15, 3) = 3 > 1`) and primitive quadratic
+   Dirichlet character `quadCharMod3` mod `3`, the reduced-conductor (`M₃ = 45 < 15 · 3² = 135`)
+   Atkin–Li twisted completed `L`-function is genuinely non-vanishing (`∃ s₀ : ℂ, Λ_ψ s₀ ≠ 0`). -/
+theorem level15_composite_newform_witness :
+    (Squarefree 15 ∧ ¬ Nat.Prime 15) ∧
+    (A₁₅ 1 = 1 ∧ A₁₅ 3 = -1 ∧ A₁₅ 5 = 1) ∧
+    HasPolyGrowth A₁₅ ∧
+    IsDegreeTwoEulerProduct 15 1 A₁₅ η₁₅ ∧
+    (∃ F : CuspForm ((Gamma0 15).map (mapGL ℝ)) ((2 * 1 : ℕ) : ℤ),
+      (F : ℍ → ℂ) = fourierCuspSeries A₁₅ ∧
+      (F : ℍ → ℂ) = eta15 ∧
+      F ≠ 0 ∧
+      (∀ (d : ℕ) (hd : d ∣ 15),
+        (F : ℍ → ℂ) ∣[((2 * 1 : ℕ) : ℤ)]
+          canonicalAtkinLehner 15 (by decide) squarefree_15 d hd =
+            extendSign η₁₅ d • (F : ℍ → ℂ)) ∧
+      (∀ (p : ℕ) (hp : p.Prime) (hp15 : p ∣ 15),
+        letI : NeZero (15 / p) :=
+          ⟨(Nat.div_pos (Nat.le_of_dvd (by decide) hp15) hp.pos).ne'⟩
+        letI : ((Gamma0 15).map (mapGL ℝ)).IsFiniteRelIndex ((Gamma0 (15 / p)).map (mapGL ℝ)) :=
+          isFiniteRelIndex_of_isArithmetic _ _
+        CuspForm.trace ((Gamma0 (15 / p)).map (mapGL ℝ)) F = 0)) ∧
+    (quadCharMod3.IsPrimitive ∧
+      1 ≤ 3 ∧ 3 ≤ Nat.sqrt 15 ∧ 1 < Nat.gcd 15 3 ∧
+      let N₁ := 15 / Nat.gcd 15 3
+      let M₃ := N₁ * (3 * 3)
+      M₃ = 45 ∧
+      ∃ Λ_ψ Λ_ψinv : ℂ → ℂ,
+        CompletedLSeries M₃ (fun n => quadCharMod3 (n : ZMod 3) * A₁₅ n) Λ_ψ ∧
+        CompletedLSeries M₃ (fun n => quadCharMod3⁻¹ (n : ZMod 3) * A₁₅ n) Λ_ψinv ∧
+        (∃ s₀ : ℂ, Λ_ψ s₀ ≠ 0) ∧
+        ∀ s : ℂ, Λ_ψ (((2 * 1 : ℕ) : ℂ) - s) =
+          (Complex.I ^ ((2 * 1 : ℕ) : ℤ) * extendSign η₁₅ N₁ * quadCharMod3 (N₁ : ZMod 3) *
+            (gaussSum quadCharMod3 ZMod.stdAddChar) ^ 2 / (3 : ℂ)) * Λ_ψinv s) := by
+  have h15_pos : 0 < 15 := by decide
+  have h15_not_prime : ¬ Nat.Prime 15 := by decide
+  have hAL15 : ∀ (d : ℕ) (hd : d ∣ 15),
+      (eta15CuspForm : ℍ → ℂ) ∣[((2 * 1 : ℕ) : ℤ)]
+        canonicalAtkinLehner 15 h15_pos squarefree_15 d hd =
+          extendSign η₁₅ d • (eta15CuspForm : ℍ → ℂ) :=
+    fun d hd => eta15CuspForm_slash_canonical d hd
+  have hprim15 : ∀ (q_star : ℕ) (hq1 : 1 ≤ q_star), q_star ≤ Nat.sqrt 15 →
+      letI : NeZero q_star := ⟨Nat.one_le_iff_ne_zero.mp hq1⟩
+      ∀ ψ : DirichletCharacter ℂ q_star, ψ.IsPrimitive →
+        let N₁ := 15 / Nat.gcd 15 q_star
+        let M_q := N₁ * (q_star * q_star)
+        ∃ Λ_ψ Λ_ψinv : ℂ → ℂ,
+          CompletedLSeries M_q (fun n => ψ (n : ZMod q_star) * A₁₅ n) Λ_ψ ∧
+          CompletedLSeries M_q (fun n => ψ⁻¹ (n : ZMod q_star) * A₁₅ n) Λ_ψinv ∧
+          ∀ s : ℂ, Λ_ψ (((2 * 1 : ℕ) : ℂ) - s) =
+            (Complex.I ^ ((2 * 1 : ℕ) : ℤ) * extendSign η₁₅ N₁ * ψ (N₁ : ZMod q_star) *
+              (gaussSum ψ ZMod.stdAddChar) ^ 2 / (q_star : ℂ)) * Λ_ψinv s :=
+    ((squarefree_primitive_twist_newform_iff h15_pos squarefree_15 le_rfl A₁₅_hasPolyGrowth
+      η₁₅_signs isDegreeTwoEulerProduct_A15.toIsHeckeMultiplicative).mp
+      ⟨eta15CuspForm, fourierCuspSeries_A₁₅.symm, hAL15,
+        fun p hp hp15 => eta15CuspForm_trace_eq_zero hp hp15⟩).2
+  obtain ⟨F, hF_coe, hF_AL, hF_tr⟩ :=
+    squarefree_primitive_twist_converse h15_pos squarefree_15 le_rfl A₁₅_hasPolyGrowth
+      η₁₅_signs isDegreeTwoEulerProduct_A15 hprim15
+  have hF_eta : (F : ℍ → ℂ) = eta15 := hF_coe.trans fourierCuspSeries_A₁₅
+  have hF_ne : F ≠ 0 :=
+    cuspForm_ne_zero_of_fourierCuspSeries_coeff_one_ne_zero A₁₅_hasPolyGrowth
+      (by rw [A₁₅_one]; exact one_ne_zero) hF_coe
+  have h3_le : 3 ≤ Nat.sqrt 15 := Nat.le_sqrt.mpr (by decide)
+  obtain ⟨Λ_ψ, Λ_ψinv, hΛ_ψ, hΛ_ψinv, hfe3⟩ :=
+    hprim15 3 (by decide) h3_le quadCharMod3 quadCharMod3_isPrimitive
+  have hΛ_ne_zero : ∃ s₀ : ℂ, Λ_ψ s₀ ≠ 0 := by
+    by_contra h_all_zero
+    have hΛ0 : ∀ s : ℂ, Λ_ψ s = 0 := fun s => Classical.not_not.mp (fun hne => h_all_zero ⟨s, hne⟩)
+    set B_ψ : ℕ → ℂ := fun n => quadCharMod3 (n : ZMod 3) * A₁₅ n
+    set B_ψinv : ℕ → ℂ := fun n => quadCharMod3⁻¹ (n : ZMod 3) * A₁₅ n
+    have hB_ψ : HasPolyGrowth B_ψ := by
+      rcases A₁₅_hasPolyGrowth with ⟨h0, C, B, hC, hb⟩
+      refine ⟨by simp [B_ψ, h0], C, B, hC, fun n hn => ?_⟩
+      have hchar_le : ‖quadCharMod3 (n : ZMod 3)‖ ≤ 1 := by
+        rcases eq_or_ne (quadCharMod3 (n : ZMod 3)) 0 with hzero | hne
+        · simp [hzero]
+        · have hsq : quadCharMod3 ((n : ZMod 3) * (n : ZMod 3)) = 1 := by
+            have x_cases : ∀ x : ZMod 3, quadCharMod3 x = 0 ∨ quadCharMod3 (x * x) = 1 := by
+              intro x; fin_cases x <;> [exact Or.inl rfl; exact Or.inr rfl; exact Or.inr rfl]
+            exact (x_cases _).resolve_left hne
+          rw [map_mul] at hsq
+          have hnorm_sq : ‖quadCharMod3 (n : ZMod 3)‖ * ‖quadCharMod3 (n : ZMod 3)‖ = 1 := by
+            rw [← norm_mul, hsq, norm_one]
+          nlinarith [norm_nonneg (quadCharMod3 (n : ZMod 3))]
+      calc ‖B_ψ n‖ = ‖quadCharMod3 (n : ZMod 3)‖ * ‖A₁₅ n‖ := norm_mul _ _
+        _ ≤ 1 * (C * (n : ℝ) ^ B) :=
+            mul_le_mul hchar_le (hb n hn) (norm_nonneg _) zero_le_one
+        _ = C * (n : ℝ) ^ B := one_mul _
+    have hself : quadCharMod3⁻¹ = quadCharMod3 := by
+      ext u
+      have hsq1 : quadCharMod3 (u : ZMod 3) * quadCharMod3 (u : ZMod 3) = 1 := by
+        have hcases : ∀ y : ZMod 3, IsUnit y → quadCharMod3 y * quadCharMod3 y = 1 := by
+          intro y hy
+          fin_cases y
+          · exfalso; exact not_isUnit_zero hy
+          · change (1 : ℂ) * 1 = 1; norm_num
+          · change (-1 : ℂ) * (-1) = 1; norm_num
+        exact hcases (u : ZMod 3) u.isUnit
+      have hinv_u : quadCharMod3⁻¹ (u : ZMod 3) * quadCharMod3 (u : ZMod 3) = 1 := by
+        change ((quadCharMod3⁻¹ * quadCharMod3) : DirichletCharacter ℂ 3) (u : ZMod 3) = 1
+        rw [inv_mul_cancel, MulChar.one_apply u.isUnit]
+      exact mul_right_cancel₀
+        (fun h0 => by rw [h0, zero_mul] at hsq1; exact zero_ne_one hsq1)
+        (hinv_u.trans hsq1.symm)
+    have hB_eq : B_ψinv = B_ψ := by
+      ext n; dsimp [B_ψinv, B_ψ]; rw [hself]
+    have hB_ψinv : HasPolyGrowth B_ψinv := hB_eq ▸ hB_ψ
+    have hfe_triv1 : ∀ s : ℂ, Λ_ψ (((2 : ℤ) : ℂ) - s) = (1 : ℂ) * Λ_ψinv s := by
+      intro s
+      have hs0 := hfe3 s
+      rw [hΛ0 (((2 * 1 : ℕ) : ℂ) - s)] at hs0
+      have hc_ne :
+          Complex.I ^ ((2 * 1 : ℕ) : ℤ) * extendSign η₁₅ (15 / Nat.gcd 15 3) *
+            quadCharMod3 ((15 / Nat.gcd 15 3 : ℕ) : ZMod 3) *
+            (gaussSum quadCharMod3 ZMod.stdAddChar) ^ 2 / (3 : ℂ) ≠ 0 := by
+        have hI : Complex.I ^ ((2 * 1 : ℕ) : ℤ) ≠ 0 := zpow_ne_zero _ Complex.I_ne_zero
+        have hη : extendSign η₁₅ (15 / Nat.gcd 15 3) ≠ 0 :=
+          extendSign_ne_zero η₁₅_signs (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left 15 3)) h15_pos
+        have hq5 : quadCharMod3 ((15 / Nat.gcd 15 3 : ℕ) : ZMod 3) ≠ 0 := by
+          have h5 : ((15 / Nat.gcd 15 3 : ℕ) : ZMod 3) = (2 : ZMod 3) := by decide
+          rw [h5]
+          change (-1 : ℂ) ≠ 0
+          norm_num
+        have hgauss_prod :=
+          gaussSum_inv_mul_gaussSum_eq (by decide : 0 < 3) quadCharMod3_isPrimitive
+        have hgauss_ne : gaussSum quadCharMod3 ZMod.stdAddChar ≠ 0 := by
+          intro hg0
+          rw [hg0, mul_zero] at hgauss_prod
+          have hq_m1 : quadCharMod3 (-1 : ZMod 3) = -1 := rfl
+          rw [hq_m1] at hgauss_prod
+          norm_num at hgauss_prod
+        exact div_ne_zero
+          (mul_ne_zero (mul_ne_zero (mul_ne_zero hI hη) hq5) (pow_ne_zero 2 hgauss_ne))
+          (by norm_num)
+      have hΛinv0 : Λ_ψinv s = 0 :=
+        (mul_eq_zero.mp hs0.symm).resolve_left hc_ne
+      simp [hΛ0, hΛinv0]
+    have hfe_triv2 : ∀ s : ℂ, Λ_ψ (((2 : ℤ) : ℂ) - s) = (2 : ℂ) * Λ_ψinv s := by
+      intro s
+      have h1 := hfe_triv1 s
+      rw [hΛ0 (((2 : ℤ) : ℂ) - s)] at h1 ⊢
+      have hinv0 : Λ_ψinv s = 0 := by simpa using h1.symm
+      simp [hinv0]
+    have h45_pos : 0 < (15 / Nat.gcd 15 3) * (3 * 3) := by decide
+    have hfr1 := hecke_paired_fricke_slash h45_pos hB_ψ hB_ψinv hΛ_ψ hΛ_ψinv hfe_triv1
+    have hfr2 := hecke_paired_fricke_slash h45_pos hB_ψ hB_ψinv hΛ_ψ hΛ_ψinv hfe_triv2
+    have hI_inv : Complex.I ^ (-(2 : ℤ)) = (-1 : ℂ) := by norm_num
+    rw [hI_inv] at hfr1 hfr2
+    have hzero_series : fourierCuspSeries B_ψinv =
+        ((0 : CuspForm ((Gamma0 1).map (mapGL ℝ)) 2) : ℍ → ℂ) := by
+      ext τ
+      have h1 := congr_fun hfr1 τ
+      have h2 := congr_fun hfr2 τ
+      simp only [Pi.smul_apply, smul_eq_mul, FunLike.coe_zero, Pi.zero_apply] at h1 h2 ⊢
+      linear_combination h2 - h1
+    have hB1_ne : B_ψinv 1 ≠ 0 := by
+      dsimp [B_ψinv]
+      rw [hself, A₁₅_one, mul_one, Nat.cast_one, MulChar.map_one]
+      exact one_ne_zero
+    exact cuspForm_ne_zero_of_fourierCuspSeries_coeff_one_ne_zero hB_ψinv hB1_ne
+      hzero_series.symm rfl
+  exact ⟨⟨squarefree_15, h15_not_prime⟩, ⟨A₁₅_one, A₁₅_three, A₁₅_five⟩,
+    A₁₅_hasPolyGrowth, isDegreeTwoEulerProduct_A15,
+    ⟨F, hF_coe, hF_eta, hF_ne, hF_AL, hF_tr⟩,
+    ⟨quadCharMod3_isPrimitive, by decide, h3_le, by decide, rfl,
+      Λ_ψ, Λ_ψinv, hΛ_ψ, hΛ_ψinv, hΛ_ne_zero, hfe3⟩⟩
 
 /-- **Unconditional Non-Vacuity Witness (Ramanujan's Modular Discriminant `Δ`, `N = 1`, `k = 12`)**:
 certifies unconditionally that the analytic hypotheses (`HasPolyGrowth`, `CompletedLSeries`,

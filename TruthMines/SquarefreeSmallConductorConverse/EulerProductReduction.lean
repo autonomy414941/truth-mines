@@ -41,8 +41,22 @@ open scoped ModularForm
 
 namespace TruthMines.SquarefreeSmallConductorConverse
 
+/-- Standard normalized Hecke multiplicative recurrence at level `N` and even weight `k = 2 * m_k`
+(`m_k ≥ 1`), **without** prescribing the value of the ramified Fourier coefficients `A p` (`p ∣ N`):
+- `A 0 = 0`, `A 1 = 1`, and `A (a * b) = A a * A b` for `gcd(a, b) = 1`;
+- at ramified primes `p ∣ N`: `A (p^(r+1)) = A p * A (p^r)` (pure `U_p`-eigenform multiplicativity);
+- at unramified primes `p ∤ N`: `A (p^(r+2)) = A p * A (p^(r+1)) - p^(2 * m_k - 1) * A (p^r)`. -/
+structure IsHeckeMultiplicative (N m_k : ℕ) (A : ℕ → ℂ) : Prop where
+  zero : A 0 = 0
+  one : A 1 = 1
+  mul_coprime : ∀ {a b : ℕ}, Nat.Coprime a b → A (a * b) = A a * A b
+  ramified_prime_pow : ∀ {p : ℕ}, p.Prime → p ∣ N →
+    ∀ r : ℕ, A (p ^ (r + 1)) = A p * A (p ^ r)
+  unramified_prime : ∀ {p : ℕ}, p.Prime → ¬(p ∣ N) →
+    ∀ r : ℕ, A (p ^ (r + 2)) = A p * A (p ^ (r + 1)) - (p : ℂ) ^ (2 * m_k - 1) * A (p ^ r)
+
 /-- Hecke-normalized degree-2 Euler-product recurrence at level `N` and even weight `k = 2 * m_k`
-(`m_k ≥ 1`) with Atkin–Lehner prime signs `η`:
+(`m_k ≥ 1`) with Atkin–Lehner prime signs `η` ([Atkin–Lehner 1970, Theorem 3(ii)]):
 - `A 0 = 0`, `A 1 = 1`, and `A (a * b) = A a * A b` for `gcd(a, b) = 1`;
 - at ramified primes `p ∣ N`: `A p = -η p * p^(m_k - 1)` and `A (p^(r+1)) = A p * A (p^r)`;
 - at unramified primes `p ∤ N`: `A (p^(r+2)) = A p * A (p^(r+1)) - p^(2 * m_k - 1) * A (p^r)`. -/
@@ -54,6 +68,45 @@ structure IsDegreeTwoEulerProduct (N m_k : ℕ) (A : ℕ → ℂ) (η : ℕ → 
     A p = -η p * (p : ℂ) ^ (m_k - 1) ∧ ∀ r : ℕ, A (p ^ (r + 1)) = A p * A (p ^ r)
   unramified_prime : ∀ {p : ℕ}, p.Prime → ¬(p ∣ N) →
     ∀ r : ℕ, A (p ^ (r + 2)) = A p * A (p ^ (r + 1)) - (p : ℂ) ^ (2 * m_k - 1) * A (p ^ r)
+
+lemma IsDegreeTwoEulerProduct.toIsHeckeMultiplicative {N m_k : ℕ} {A η : ℕ → ℂ}
+    (hEP : IsDegreeTwoEulerProduct N m_k A η) : IsHeckeMultiplicative N m_k A where
+  zero := hEP.zero
+  one := hEP.one
+  mul_coprime := hEP.mul_coprime
+  ramified_prime_pow hp hpN := (hEP.ramified_prime hp hpN).2
+  unramified_prime := hEP.unramified_prime
+
+lemma IsHeckeMultiplicative.toIsDegreeTwoEulerProduct {N m_k : ℕ} {A η : ℕ → ℂ}
+    (hHM : IsHeckeMultiplicative N m_k A)
+    (hram : ∀ p : ℕ, p.Prime → p ∣ N → A p = -η p * (p : ℂ) ^ (m_k - 1)) :
+    IsDegreeTwoEulerProduct N m_k A η where
+  zero := hHM.zero
+  one := hHM.one
+  mul_coprime := hHM.mul_coprime
+  ramified_prime hp hpN := ⟨hram _ hp hpN, hHM.ramified_prime_pow hp hpN⟩
+  unramified_prime := hHM.unramified_prime
+
+lemma IsHeckeMultiplicative.ramified_mul {N m_k : ℕ} {A : ℕ → ℂ}
+    (hHM : IsHeckeMultiplicative N m_k A) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) (n : ℕ) :
+    A (p * n) = A p * A n := by
+  have hpow : ∀ j : ℕ, A (p ^ j) = (A p) ^ j := by
+    intro j
+    induction j with
+    | zero => simp [hHM.one]
+    | succ j ih => rw [hHM.ramified_prime_pow hp hpN j, ih, pow_succ']
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp [hHM.zero]
+  · set r := n.factorization p
+    set m := n / p ^ r
+    have hsplit : p ^ r * m = n := Nat.ordProj_mul_ordCompl_eq_self n p
+    have hpm : ¬(p ∣ m) := Nat.not_dvd_ordCompl hp hn
+    have hcop1 : Nat.Coprime (p ^ r) m := (hp.coprime_iff_not_dvd.mpr hpm).pow_left r
+    have hcop2 : Nat.Coprime (p ^ (r + 1)) m := (hp.coprime_iff_not_dvd.mpr hpm).pow_left (r + 1)
+    have hmul : p * n = p ^ (r + 1) * m := by
+      rw [← hsplit, pow_succ', mul_assoc]
+    rw [hmul, hHM.mul_coprime hcop2, hpow (r + 1), ← hsplit, hHM.mul_coprime hcop1,
+      hpow r, pow_succ', mul_assoc]
 
 section EulerRecurrenceIdentities
 
@@ -1021,6 +1074,83 @@ lemma hasTwistFEPair_of_primitive_std {N m_k : ℕ} {A η : ℕ → ℂ}
             field_simp [hqC_ne]
       _ = (Complex.I ^ ((2 * m_k : ℕ) : ℤ) * extendSign η N₁ * ψ (-(N₁ : ZMod q))) *
             (τ_ψ * Λ_ψinv s) := by rw [hψ_neg]
+
+/-- Necessity conversion from `HasTwistFEPair N m_k A η q ψ⁻¹` back to the standard
+Atkin–Li primitive character twist functional equation ([Atkin–Li 1978, Theorem 2.2 &
+Corollary 2.3])
+`Λ(2m_k - s, A × ψ) = (i^{2m_k} η(N₁) ψ(N₁) τ(ψ)² / q) Λ(s, A × ψ⁻¹)`
+for any primitive Dirichlet character `ψ` modulo `q ≥ 1` (including non-coprime `gcd(q, N) > 1`). -/
+lemma primitive_std_of_hasTwistFEPair {N m_k : ℕ} {A η : ℕ → ℂ}
+    {q : ℕ} (hq : 0 < q) [NeZero q] {ψ : DirichletCharacter ℂ q} (hψ : ψ.IsPrimitive)
+    (hpair : HasTwistFEPair N m_k A η q ψ⁻¹) :
+    let N₁ := N / Nat.gcd N q
+    let M_q := N₁ * (q * q)
+    ∃ Λ_ψ Λ_ψinv : ℂ → ℂ,
+      CompletedLSeries M_q (fun n => ψ (n : ZMod q) * A n) Λ_ψ ∧
+      CompletedLSeries M_q (fun n => ψ⁻¹ (n : ZMod q) * A n) Λ_ψinv ∧
+      ∀ s : ℂ, Λ_ψ (((2 * m_k : ℕ) : ℂ) - s) =
+        (Complex.I ^ ((2 * m_k : ℕ) : ℤ) * extendSign η N₁ * ψ (N₁ : ZMod q) *
+          (gaussSum ψ ZMod.stdAddChar) ^ 2 / (q : ℂ)) * Λ_ψinv s := by
+  set χ : DirichletCharacter ℂ q := ψ⁻¹
+  have hχ_prim : χ.IsPrimitive := by
+    rw [DirichletCharacter.IsPrimitive] at hψ ⊢
+    exact ψ.conductor_inv.trans hψ
+  have hχ_inv : χ⁻¹ = ψ := inv_inv ψ
+  set N₁ : ℕ := N / Nat.gcd N q
+  set M_q : ℕ := N₁ * (q * q)
+  obtain ⟨Λ, Λ_inv, hΛ, hΛ_inv, hfe⟩ := hpair
+  set τ_χ : ℂ := gaussSum χ ZMod.stdAddChar
+  set τ_ψ : ℂ := gaussSum ψ ZMod.stdAddChar
+  have hqC_ne : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne'
+  have hψ_neg1_sq : ψ (-1 : ZMod q) * ψ (-1 : ZMod q) = 1 := by
+    rw [← map_mul]
+    have h1 : (-1 : ZMod q) * (-1 : ZMod q) = 1 := by ring
+    rw [h1, map_one]
+  have hψ_neg1_ne : ψ (-1 : ZMod q) ≠ 0 := fun h0 => by
+    rw [h0, zero_mul] at hψ_neg1_sq
+    exact zero_ne_one hψ_neg1_sq
+  have hgauss : τ_χ * τ_ψ = ψ (-1 : ZMod q) * (q : ℂ) :=
+    gaussSum_inv_mul_gaussSum_eq hq hψ
+  have hτ_χ_ne : τ_χ ≠ 0 := left_ne_zero_of_mul (hgauss.symm ▸ mul_ne_zero hψ_neg1_ne hqC_ne)
+  have hτ_ψ_ne : τ_ψ ≠ 0 := right_ne_zero_of_mul (hgauss.symm ▸ mul_ne_zero hψ_neg1_ne hqC_ne)
+  refine ⟨fun s => τ_χ⁻¹ * Λ s, fun s => τ_ψ⁻¹ * Λ_inv s, ?_, ?_, ?_⟩
+  · refine CompletedLSeries.of_entireStripBounded_mul hΛ (IsEntireStripBounded.const τ_χ⁻¹) ?_
+    obtain ⟨σ₀, hsum₀⟩ := hΛ.hasSum_right
+    refine ⟨σ₀, fun s hs => ?_⟩
+    refine ((hsum₀ s hs).mul_left τ_χ⁻¹).congr_fun (fun n => ?_)
+    dsimp [dirichletTerm, N₁, M_q]
+    rw [charTwistWeight_primitive hχ_prim n, hχ_inv]
+    change _ = τ_χ⁻¹ * (_ * (τ_χ * ψ ↑n * A n) / ↑n ^ s)
+    symm
+    calc τ_χ⁻¹ * (↑(√↑(N / N.gcd q * (q * q)) / (2 * π)) ^ s * Complex.Gamma s * (τ_χ * ψ ↑n * A n) / ↑n ^ s)
+      _ = (τ_χ⁻¹ * τ_χ) * (↑(√↑(N / N.gcd q * (q * q)) / (2 * π)) ^ s * Complex.Gamma s * (ψ ↑n * A n)) / ↑n ^ s := by ring
+      _ = ↑(√↑(N / N.gcd q * (q * q)) / (2 * π)) ^ s * Complex.Gamma s * (ψ ↑n * A n) / ↑n ^ s := by
+          rw [inv_mul_cancel₀ hτ_χ_ne, one_mul]
+  · refine CompletedLSeries.of_entireStripBounded_mul hΛ_inv (IsEntireStripBounded.const τ_ψ⁻¹) ?_
+    obtain ⟨σ₀, hsum₀⟩ := hΛ_inv.hasSum_right
+    refine ⟨σ₀, fun s hs => ?_⟩
+    refine ((hsum₀ s hs).mul_left τ_ψ⁻¹).congr_fun (fun n => ?_)
+    dsimp [dirichletTerm, N₁, M_q]
+    rw [hχ_inv, charTwistWeight_primitive hψ n]
+    change _ = τ_ψ⁻¹ * (_ * (τ_ψ * ψ⁻¹ ↑n * A n) / ↑n ^ s)
+    symm
+    calc τ_ψ⁻¹ * (↑(√↑(N / N.gcd q * (q * q)) / (2 * π)) ^ s * Complex.Gamma s * (τ_ψ * ψ⁻¹ ↑n * A n) / ↑n ^ s)
+      _ = (τ_ψ⁻¹ * τ_ψ) * (↑(√↑(N / N.gcd q * (q * q)) / (2 * π)) ^ s * Complex.Gamma s * (ψ⁻¹ ↑n * A n)) / ↑n ^ s := by ring
+      _ = ↑(√↑(N / N.gcd q * (q * q)) / (2 * π)) ^ s * Complex.Gamma s * (ψ⁻¹ ↑n * A n) / ↑n ^ s := by
+          rw [inv_mul_cancel₀ hτ_ψ_ne, one_mul]
+  · intro s
+    dsimp only
+    rw [hfe s, hχ_inv]
+    have hψ_neg : ψ (-(N₁ : ZMod q)) = ψ (-1 : ZMod q) * ψ (N₁ : ZMod q) := by
+      have : (-(N₁ : ZMod q)) = (-1 : ZMod q) * (N₁ : ZMod q) := by ring
+      rw [this, map_mul]
+    dsimp [N₁] at hψ_neg ⊢
+    rw [hψ_neg]
+    have hτ_χ_inv : τ_χ⁻¹ = τ_ψ / (ψ (-1 : ZMod q) * (q : ℂ)) := by
+      rw [eq_div_iff (mul_ne_zero hψ_neg1_ne hqC_ne), ← hgauss, ← mul_assoc,
+        inv_mul_cancel₀ hτ_χ_ne, one_mul]
+    rw [hτ_χ_inv]
+    field_simp [hqC_ne, hψ_neg1_ne, hτ_ψ_ne]
 
 /-- **Step 1 (Same-Radical Scaling)**: for squarefree `N` and primitive `χ₀` mod `q₀`, if every
 prime dividing `d > 0` divides `q₀`, then `HasTwistFEPair` lifts in one step from `χ₀` to
