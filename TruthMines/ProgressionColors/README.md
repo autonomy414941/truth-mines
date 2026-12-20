@@ -1,5 +1,8 @@
 # Two different budgets for the two pairs in Erdős 160
 
+The [periodic quadratic construction](QuadraticScores.md) improves the bound below to
+$\log h(N)=O((\log N)^{23/31}(\log\log N)^3)$. Both proofs share the shell and selector arguments.
+
 [Theorem `upper`](Upper.lean) proves
 $$
  h(N) \le \exp\big(O((\log N)^{32/43}(\log\log N)^2)\big).

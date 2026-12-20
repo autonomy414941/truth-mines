@@ -26,3 +26,10 @@ Further changes to the shell construction appear in these files.
   Construction adapts the application in CentreGlue to the new parameters.
 - Nested replaces fine coordinates on the listed blocks by the two
   records, and uses the resulting zero step in the final contradiction.
+
+The periodic quadratic construction factors out the common shell
+parameters, the choice of palette in Nested and Construction, and the
+interval interpolation. Both bounds use the same sign matrices, center
+sampling argument and digit transfer. The periodic scores, dyadic cut
+test and four-vertex estimate are developed in QuadraticCuts and
+ChordRecords. See [the proof guide](QuadraticScores.md).

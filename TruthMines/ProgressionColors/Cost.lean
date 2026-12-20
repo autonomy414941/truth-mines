@@ -60,7 +60,7 @@ theorem Params.cost (h : Params j t k m n D q p a b d) :
     (table m (pair (le_refl (2^(400*j))) (pair two (le_refl (2^(10^11*k)))))))
   have digits := pair (table D (by decide : 288 ≤ 2^9))
     (extra (pair (hd.trans hd') (table 2 h.base.2.2.2.1)))
-  simp only [Palette,PairPalette,FullInner,FullOuter,Inner,Outer,SpreadTag,Packed,Marks,Fine,
+  simp only [Palette,PairPalette,Tagged,FullInner,FullOuter,Inner,Outer,SpreadTag,Packed,Marks,Fine,
     Fintype.card_prod,Fintype.card_fun,Fintype.card_fin]
   apply (pair digits (table 1024 (pair centers (pair sel all)))).trans
   apply Nat.pow_le_pow_right (by decide)

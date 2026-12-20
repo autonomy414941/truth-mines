@@ -79,27 +79,29 @@ lemma error (hcard : (M+1)^p ≤ 2^(s*u-4)) (h4 : 4 ≤ s*u)
   rw [neg_mul,mul_add,mul_add]
   linarith [he (2^s) (by exact_mod_cast h1),he (2^u) (by exact_mod_cast h2),he _ le_rfl]
 
-/-- At the scales in the construction the long list has order p/t
-and the short one has order t^9 log t. -/
-theorem at_scale (hj : 1 ≤ j) (ht : t = 4^j) :
-    Scores (10^8*t^21) (32*(16*t^4)*(10^4*t^16))
-      (32*(16*t^4)*(10^6*j*t^5)) ((16:ℝ)*t^4)⁻¹ := by
-  let M := 16*t^4
-  let p := 10^8*t^21
-  let s := 10^4*t^16
-  let u := 10^6*j*t^5
+/-- The two applications use different powers for the two sampling budgets
+and the inverse resolution. Their product estimate is the same. -/
+theorem power_lists {r v d : ℕ} (hj : 1 ≤ j) (ht : t = 4^j)
+    (hr : 1 ≤ r) (hv : r+v ≤ 21) (hd : d ≤ 4) :
+    Scores (10^8*t^(r+v)) (32*(16*t^d)*(10^4*t^r))
+      (32*(16*t^d)*(10^6*j*t^v)) ((16:ℝ)*t^d)⁻¹ := by
+  let M := 16*t^d
+  let p := 10^8*t^(r+v)
+  let s := 10^4*t^r
+  let u := 10^6*j*t^v
   have ht1 : 1 ≤ t := ht.symm ▸ (one_le_pow₀ (by decide) : 1 ≤ (4:ℕ)^j)
   have hjt : j ≤ t := by rw [ht]; exact (Nat.lt_two_pow_self (n:=j)).le.trans (Nat.pow_le_pow_left (by decide) _)
   have hs : 40+44*j ≤ s := by
-    have h := Nat.pow_le_pow_right (n:=t) ht1 (show 1 ≤ 16 by decide)
+    have h := Nat.pow_le_pow_right (n:=t) ht1 hr
     rw [pow_one] at h
     unfold s; omega
   have hu : 40+44*j ≤ u := by
     have h : 10^6*j ≤ u := Nat.le_mul_of_pos_right _ (by positivity)
     omega
-  have hsu : s*u = 10^10*j*t^21 := by unfold s u; ring
+  have hsu : s*u = 10^10*j*t^(r+v) := by unfold s u; rw [pow_add]; ring
   have hbig : s*u ≤ 2^(40+44*j) := by
     rw [hsu]
+    apply (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right ht1 hv)).trans
     calc
       _ ≤ 2^40*t*t^21 := by exact Nat.mul_le_mul_right _ (Nat.mul_le_mul (by norm_num) hjt)
       _ = 2^(40+44*j) := by
@@ -108,15 +110,16 @@ theorem at_scale (hj : 1 ≤ j) (ht : t = 4^j) :
   have hword : M+1 ≤ 2^(13*j) := by
     have hm : M+1 ≤ 2^5*t^4 := by
       have h := one_le_pow₀ ht1 (n:=4)
+      have h' := Nat.pow_le_pow_right ht1 hd
       unfold M; norm_num; omega
     apply hm.trans
     rw [ht,show (4:ℕ)=2^2 by decide,←pow_mul,←pow_mul,←pow_add]
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
   have hsize : 13*j*p + 4 ≤ s*u := by
     rw [hsu]; unfold p
-    have hp : 1 ≤ j*t^21 := one_le_mul_of_one_le_of_one_le hj (one_le_pow₀ ht1)
-    rw [show 13*j*(10^8*t^21) = 1300000000*(j*t^21) by ring,
-      show 10^10*j*t^21 = 10000000000*(j*t^21) by ring]
+    have hp : 1 ≤ j*t^(r+v) := one_le_mul_of_one_le_of_one_le hj (one_le_pow₀ ht1)
+    rw [show 13*j*(10^8*t^(r+v)) = 1300000000*(j*t^(r+v)) by ring,
+      show 10^10*j*t^(r+v) = 10000000000*(j*t^(r+v)) by ring]
     omega
   have hcard : (M+1)^p ≤ 2^(s*u-4) := by
     apply (Nat.pow_le_pow_left hword p).trans
@@ -128,5 +131,12 @@ theorem at_scale (hj : 1 ≤ j) (ht : t = 4^j) :
     (hbig.trans (Nat.pow_le_pow_right (by decide) hu))
   have hf := of_error (a:=32*M*s) (b:=32*M*u) le_rfl le_rfl (by omega) (by omega) he
   simpa only [M,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat] using hf
+
+/-- At the scales in the construction the long list has order p/t
+and the short one has order t^9 log t. -/
+theorem at_scale (hj : 1 ≤ j) (ht : t = 4^j) :
+    Scores (10^8*t^21) (32*(16*t^4)*(10^4*t^16))
+      (32*(16*t^4)*(10^6*j*t^5)) ((16:ℝ)*t^4)⁻¹ := by
+  exact power_lists (r:=16) (v:=5) (d:=4) hj ht (by decide) (by decide) (by decide)
 
 end TruthMines.ProgressionColors.Selector

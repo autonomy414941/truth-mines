@@ -33,14 +33,22 @@ def scaledBox (q : ℕ)
     EuclideanSpace ℝ (Fin n) :=
   euclid (fun i => V (boxPoint x) j i / W s)
 
-abbrev PairPalette (S T m L F B ℓ p t a b d k : ℕ) :=
-  Fin S → (Fin T → Fin L × (Fin m → Fin F × Fin (2*B))) ×
-    (Fin ℓ → Fin m × FullInner p t a d k) × (Fin m → FullOuter p t b k)
+/-- The only property of the two records needed after locating a deep block. -/
+def BlockRecords (p t k : ℕ) (U V : Type) : Prop :=
+  ∃ (I : Vec p t → U) (O : Vec p t → V),
+    ∀ x y z w g : Vec p t, integral x k → integral y k → integral z k →
+      (∀ j, y j = x j + g j) → (∀ j, z j = y j + g j) → (∀ j, w j = z j + g j) →
+      I y = I z → O x = O w → ∀ i, g i = 0
 
-theorem nested_palette {p t a b d : ℕ}
-    (hp : 0 < p) (ht : 2 ≤ t) (hd : p ≤ t*d) (hnp : n = p*t)
-    (hnle : n ≤ 2^k) (hqD : q*D ≤ 2^(4*k))
-    (hs : Selector.Scores p a b ((16:ℝ)*t^4)⁻¹)
+abbrev Tagged (S T m L F B ℓ : ℕ) (U V : Type) :=
+  Fin S → (Fin T → Fin L × (Fin m → Fin F × Fin (2*B))) ×
+    (Fin ℓ → Fin m × U) × (Fin m → V)
+
+abbrev PairPalette (S T m L F B ℓ p t a b d k : ℕ) :=
+  Tagged S T m L F B ℓ (FullInner p t a d k) (FullOuter p t b k)
+
+theorem nested_records {p t : ℕ} {U Y : Type}
+    (hnp : n = p*t) (hqD : q*D ≤ 2^(4*k)) (hr : BlockRecords p t k U Y)
     (V : Fin S → (Fin D → ℝ) →ₗ[ℝ] (Fin m → Fin n → ℝ))
     (W : Fin T → ℝ) (hk : 0 < k) (hD : 0 < D) (_hn : 0 < n)
     (hδ : (1/10000:ℝ) * (1/(k:ℝ)^2) ≤ δ) (hle : δ ≤ 1)
@@ -52,12 +60,12 @@ theorem nested_palette {p t a b d : ℕ}
         (δ*n ≤ ∑ i, (V b h j i / W s)^2) ∧ ((∑ i, (V b h j i / W s)^2) ≤ C))
     (hlab : ∀ b, Nonempty (LocalLabels (scaledBox q (V b) W)
       √((1-δ)*n) √((1-δ/2)*n) √(n:ℝ) (√(n:ℝ)+3*√C) L F B ℓ)) :
-    ∃ g : (Fin D → Fin q) → PairPalette S T m L F B ℓ p t a b d k, AvoidsNested g := by
+    ∃ g : (Fin D → Fin q) → Tagged S T m L F B ℓ U Y, AvoidsNested g := by
   let lab := fun b => Classical.choice (hlab b)
   let e : (Fin p × Fin t) ≃ Fin n := Fintype.equivFinOfCardEq (by simp [hnp])
   let raw (b : Fin S) (v : Fin D → ℝ) (j : Fin m) : Vec p t :=
     fun i => V b v j (e i) * √(D:ℝ)
-  obtain ⟨I,O,hIO⟩ := block hp ht hd hk (hnp ▸ hnle : p*t ≤ 2^k) hs
+  obtain ⟨I,O,hIO⟩ := hr
   have bound (b) (x : Fin D → Fin q) (j) : integral (raw b (boxPoint x) j) k := by
     intro i
     refine ⟨hZ b x j (e i),?_⟩
@@ -71,7 +79,7 @@ theorem nested_palette {p t a b d : ℕ}
     refine (mul_le_mul_of_nonneg_right (hV b _ j _ hu) (sqrt_nonneg _)).trans ?_
     rw [mul_assoc, mul_self_sqrt (by positivity)]
     exact_mod_cast hqD
-  let g : (Fin D → Fin q) → PairPalette S T m L F B ℓ p t a b d k :=
+  let g : (Fin D → Fin q) → Tagged S T m L F B ℓ U Y :=
     fun x b =>
       (fun s => (lab b).coarse s x,
        fun l => ((lab b).list x l,I (raw b (boxPoint x) ((lab b).list x l))),
@@ -137,6 +145,25 @@ theorem nested_palette {p t a b d : ℕ}
   rw [same] at hnear
   exact ((lab b).good s x j v hv).not_ge (hnear.trans (sqrt_le_sqrt
     (mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _))))
+
+theorem nested_palette {p t a b d : ℕ}
+    (hp : 0 < p) (ht : 2 ≤ t) (hd : p ≤ t*d) (hnp : n = p*t)
+    (hnle : n ≤ 2^k) (hqD : q*D ≤ 2^(4*k))
+    (hs : Selector.Scores p a b ((16:ℝ)*t^4)⁻¹)
+    (V : Fin S → (Fin D → ℝ) →ₗ[ℝ] (Fin m → Fin n → ℝ))
+    (W : Fin T → ℝ) (hk : 0 < k) (hD : 0 < D) (_hn : 0 < n)
+    (hδ : (1/10000:ℝ) * (1/(k:ℝ)^2) ≤ δ) (hle : δ ≤ 1)
+    (hZ : ∀ b (x : Fin D → Fin q) j i, ∃ z : ℤ,
+        V b (boxPoint x) j i * √(D:ℝ) = z)
+    (hV : ∀ b z j i, (∀ a, |z a| ≤ (q:ℝ)) → |V b z j i| ≤ q*√(D:ℝ))
+    (hmix : ∀ h : Fin D → ℝ, 1 ≤ ∑ a, h a ^ 2 → ∑ a, h a ^ 2 ≤ (D:ℝ)*(q:ℝ)^2 →
+      ∃ b s, ∃ J : Finset (Fin m), m ≤ 32*J.card ∧ ∀ j ∈ J,
+        (δ*n ≤ ∑ i, (V b h j i / W s)^2) ∧ ((∑ i, (V b h j i / W s)^2) ≤ C))
+    (hlab : ∀ b, Nonempty (LocalLabels (scaledBox q (V b) W)
+      √((1-δ)*n) √((1-δ/2)*n) √(n:ℝ) (√(n:ℝ)+3*√C) L F B ℓ)) :
+    ∃ g : (Fin D → Fin q) → PairPalette S T m L F B ℓ p t a b d k, AvoidsNested g := by
+  exact nested_records hnp hqD (block hp ht hd hk (hnp ▸ hnle : p*t ≤ 2^k) hs)
+    V W hk hD _hn hδ hle hZ hV hmix hlab
 
 end
 end TruthMines.ProgressionColors

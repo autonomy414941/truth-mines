@@ -51,9 +51,13 @@ private theorem aligned {x d : ℝ} (_ht : 0 < t) (hx : ¬risk t x)
 
 abbrev SpreadTag (p t : ℕ) := Fin t × Packed (p*t) (10*(p*t)) (17*p)
 
-theorem spread [Nonempty ι] (ht : 0 < t) (hn : Fintype.card ι = p*t) :
+/-- The selected shift and *all* the bin indices agree. This form also
+works on an array with several offsets per coordinate. -/
+theorem spread_floor [Nonempty ι] (ht : 0 < t) (hn : Fintype.card ι = p*t) :
     ∃ c : (ι → ℝ) → SpreadTag p t, ∀ x g : ι → ℝ,
-      ∑ i, g i ^ 2 ≤ 4*((p:ℝ)*t) → c x = c (x+g) → ∀ i, g i ^ 2 ≤ (t:ℝ)^3 := by
+      ∑ i, g i ^ 2 ≤ 4*((p:ℝ)*t) → c x = c (x+g) → ∀ i,
+      ⌊x i/width t + shift (c x).1 + offset t⌋ =
+        ⌊(x+g) i/width t + shift (c x).1 + offset t⌋ := by
   have hn1 := Fintype.card_pos (α:=ι)
   rw [hn] at hn1
   let M := 10*(p*t)
@@ -109,10 +113,20 @@ theorem spread [Nonempty ι] (ht : 0 < t) (hn : Fintype.card ι = p*t) :
     have hn' : (1:ℝ) ≤ (p:ℝ)*t := by exact_mod_cast hn1
     unfold M; push_cast
     linarith [(div_le_self (abs_nonneg (g i)) hw).trans (individual g hg i)]
-  have heq := floor_close (wrap_eq hM eq hm)
-  rw [hdist,div_le_iff₀ hw',one_mul] at heq
-  have h := pow_le_pow_left₀ (abs_nonneg _) heq 2
-  rw [sq_abs,width,mul_pow,Real.sq_sqrt ht0.le,←pow_succ] at h
+  exact wrap_eq hM eq hm
+
+theorem spread [Nonempty ι] (ht : 0 < t) (hn : Fintype.card ι = p*t) :
+    ∃ c : (ι → ℝ) → SpreadTag p t, ∀ x g : ι → ℝ,
+      ∑ i, g i ^ 2 ≤ 4*((p:ℝ)*t) → c x = c (x+g) → ∀ i, g i ^ 2 ≤ (t:ℝ)^3 := by
+  obtain ⟨c,hc⟩ := spread_floor (ι:=ι) ht hn
+  refine ⟨c,fun x g hg he i => ?_⟩
+  have h := floor_close (hc x g hg he i)
+  have ht1 : (1:ℝ) ≤ t := by exact_mod_cast ht
+  have hw : 0 < width t := by unfold width; positivity
+  rw [add_sub_add_right_eq_sub,add_sub_add_right_eq_sub,← sub_div,Pi.add_apply,
+    sub_add_cancel_left,abs_div,abs_neg,abs_of_pos hw,div_le_iff₀ hw,one_mul] at h
+  have h := pow_le_pow_left₀ (abs_nonneg _) h 2
+  rw [sq_abs,width,mul_pow,Real.sq_sqrt (Nat.cast_nonneg t),←pow_succ] at h
   exact h
 
 end TruthMines.ProgressionColors
