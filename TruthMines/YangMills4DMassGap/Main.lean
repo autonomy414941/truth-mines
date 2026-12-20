@@ -42,6 +42,7 @@ public import TruthMines.YangMills4DMassGap.OpenBoxSmoothedFlowAndRankWitnessCon
 public import TruthMines.YangMills4DMassGap.OverlappingBlockJointPatchShellAndContinuumBridge
 public import TruthMines.YangMills4DMassGap.PositiveCouplingPatchShellPerturbationAndUnifiedBridge
 public import TruthMines.YangMills4DMassGap.PositiveLyapunovAndArbitraryDensityPatchShellBridge
+public import TruthMines.YangMills4DMassGap.BoundaryInterfaceReductionAndFiniteTensorEnclosure
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1126,4 +1127,21 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      strictly positive degree-`m` Taylor plaquette polynomial truncation
      `patchTaylorBoltzmannWeight` (`one_sub_truncExpPoly_mul_exp_neg_bounds`,
      `patchTaylorBoltzmannWeight_ratio_bounds`).
+   - Exact non-perturbative 4D-to-3D block-boundary interface reduction, single-vertex star gauge
+     absorption, `O(b³)` surface-area scaling, and compact `SU(N)` finite-anchor 3D-interface
+     shifted-Taylor enclosure (`BoundaryInterfaceReductionAndFiniteTensorEnclosure`):
+     mask-cell Fubini commutation `regionGibbsProject_patchDiscardedInteriorLinks_comm_block`,
+     automatic discarded-sector coercivity `patchShell_coercivity_of_blockProject_eq_zero`, exact
+     4D-to-3D equivalence `hasJointPatchShellCoercivity_iff_boundaryReduced`, global 3D-skeleton
+     gap bound `auxBlockHamiltonian_dirichlet_ge_of_globalSkeletonSqGe`, single-site star Haar
+     gauge projection `vertexStarGaugeProject` (`regionGibbsProject_comp_vertexStarGaugeProject`,
+     `regionGibbsProject_pureGaugeStarFluctuation_eq_zero`), strict `O(b³)` 3D interface ceiling
+     `card_patchRetainedBoundaryLinks_canonical_le_cubic` (`≤ 255982518000 * b ^ 3`), unconditional
+     finite `(h / 2)`-anchor dictionary `exists_finiteSUNAnchorNet` and continuous `conv(SU(N))`
+     partition-of-unity interpolant `anchorInterpMatrix` (`posTaylorAnchorInterfaceWeight`,
+     `boltzmannWeight_posTaylorAnchorInterfaceWeight_splice_sandwich`), boundary-reduced weighted
+     enclosure `hasJointPatchShellCoercivity_of_weightedBoundaryReducedEnclosure`,
+     `hasJointPatchShellCoercivity_of_canonicalAnchorInterfaceTaylorModel`, and continuum OS
+     mass-gap bridge
+     `exists_continuum_osQuotient_massGap_of_finiteAnchorInterface_and_openBoxSmoothedRank`.
 -/
