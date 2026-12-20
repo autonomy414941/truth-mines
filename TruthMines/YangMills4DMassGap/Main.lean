@@ -38,6 +38,7 @@ public import TruthMines.YangMills4DMassGap.MultiscaleRGSemigroupAndCylinderWall
 public import TruthMines.YangMills4DMassGap.ConstructiveIntermediateDirichletAndCollarCoercivity
 public import TruthMines.YangMills4DMassGap.MultiSiteCollarCoercivityAndStaticVarianceAmplification
 public import TruthMines.YangMills4DMassGap.JointPatchShellDetectabilityAndBoxFlowContinuumBridge
+public import TruthMines.YangMills4DMassGap.OpenBoxSmoothedFlowAndRankWitnessContinuumBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1045,4 +1046,20 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`osCorrelator_zero_ge_sq_of_variance_le_one`) wired into the two-scale continuum OS mass-gap
      and finite-mass-ceiling theorem
      `exists_continuum_osQuotient_twoSidedMassGap_of_overlappingDetectability_and_unitVarWitness`.
+   - Multi-step open-box 4D `SU(N)` Lie-exponential Wilson flow, exact steepest-descent action
+     derivative, continuous smoothed marginal-rank witness (`Var_β ≤ 1`), and concrete two-scale
+     continuum OS mass-gap bridge (`OpenBoxSmoothedFlowAndRankWitnessContinuumBridge`):
+     traceless Hermitian `𝔰𝔲(N)` force projection `suForceProj` with `SU(N)` adjoint conjugation
+     equivariance (`suForceProj_conj_sun`, `sunExp_conj_sun`); exact single-link steepest-descent
+     Wilson-action derivative `hasDerivAt_boxWilsonAction_singleLink_flow_zero`
+     (`-(1 / N) ∑_{i, j} ‖(suForceProj M)_{i j}‖² ≤ 0`); `S`-step open-box Lie-group exponential
+     Wilson flow `openBoxLieFlow` and flowed plaquette defect `openBoxFlowPlaquetteDefect` with
+     all-step 4D OS positive-window locality
+     `isMultiTimePosWindowObservable_openBoxFlowPlaquetteDefect`; and continuous odd clamped
+     marginal-rank witness `smoothedMarginalRankWitness` (`F_ε(U) = √3 · 𝔼_{U' ∼ μ_β}[K_ε(Y(U) - Y(U'))]`,
+     `ε > 0`) resolving the empirical-CDF discontinuity obstruction on compact `GaugeConfig N L`
+     with exact mean zero (`wilsonExpectation_smoothedMarginalRankWitness_eq_zero`), `S₃`
+     triple-cyclic universal variance bound `wilsonVariance_smoothedMarginalRankWitness_le_one`
+     (`Var_β(F_ε) ≤ 1`), and concrete end-to-end continuum OS mass-gap theorem
+     `exists_continuum_osQuotient_twoSidedMassGap_of_openBoxFlow_smoothedRank`.
 -/
