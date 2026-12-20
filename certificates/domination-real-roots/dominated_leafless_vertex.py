@@ -7,6 +7,10 @@ vertices of C, and the cluster factor contains
     g(x) = (1+x)^(1+c) prod_v f_{m_v}(x) - x^K,   K = sum_v (m_v - 1),
 
 where v runs over the neighbours of w that carry m_v >= 1 leaves.
+The Rolle/logarithmic-derivative real-root bound (at most 9 without m_v = 3,
+at most 13 with it) is proved in README.md; `check_small` checks bounded
+multisets against this bound and verifies non-real-rootedness across all
+327 residual cases of degree at most 13.
 
     python3 dominated_leafless_vertex.py
 """

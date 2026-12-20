@@ -18,7 +18,7 @@ Chebyshev disk on `H₃(1/3)`:
    For every admissible body `K`, every minimal-radius Plane-2 enclosing disk `(c₂, c₃, ρ)`,
    and every direction `(e₂, e₃) ∈ ℝ²`, there exists a Chebyshev boundary witness `w ∈ K`
    with `(w 2 - c₂)² + (w 3 - c₃)² = ρ²` and `0 ≤ (w 2 - c₂) e₂ + (w 3 - c₃) e₃`.
-2. **Acute Three-Witness Carathéodory Theorem (`chebyshev_disk_exists_acute_three_witnesses`)**:
+2. **Acute Three-Witness Carathéodory Theorem (`chebyshev_disk_nonempty_acute_three_witnesses`)**:
    When `1 / 2 < ρ`, setting `c_* := 1 / (2 ρ²) - 1 ∈ [1 / 2, 1)`, there exist an aligned
    Plane-2 unit vector `(u₂, u₃)` and three Chebyshev boundary witnesses `w₀, w₁, w₂ ∈ K`
    whose relative unit vectors `(1, 0), (x₁, y₁), (x₂, y₂)` satisfy `(c₂, c₃) ∈ conv{π₂(w₀),

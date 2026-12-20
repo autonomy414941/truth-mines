@@ -38,8 +38,8 @@ Specifically (scoped strictly to the proved algebraic and arithmetic statements)
    - `odd_prime_perm_fin_four_eq_three` proves unconditionally that any odd prime `ℓ` admitting a
      nontrivial element `τ_orb : Equiv.Perm (Fin 4)` with `τ_orb ^ ℓ = 1` satisfies `ℓ = 3`.
    - `normalizer_unit_prime_dvd_pred` proves from Lagrange's theorem in `(ZMod q)ˣ` that any prime
-     `ℓ` admitting a nontrivial unit `k : (ZMod q)ˣ` with `k ^ ℓ = 1` divides `q - 1`, forcing
-     `ℓ = 3` at `q = 73`, `ℓ = 5` at `q = 101`, and `ℓ = 53` at `q = 107`
+     `ℓ` admitting a nontrivial unit `k : (ZMod q)ˣ` with `k ^ ℓ = 1` divides `q - 1`; for an odd
+     prime `ℓ`, this forces `ℓ = 3` at `q = 73`, `ℓ = 5` at `q = 101`, and `ℓ = 53` at `q = 107`
      (`normalizer_unit_forced_prime`).
 -/
 

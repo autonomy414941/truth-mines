@@ -10,7 +10,7 @@ import Mathlib.Tactic.Ring
 
 Core definitions and foundational algebraic identities for skew-Hadamard matrices (smallest open
 order `n = 404 = 4 × 101` in the December 2026 census `arXiv:2612.12658`), symmetric Hadamard
-matrices (smallest open order `n = 428 = 4 × 107` and the five remaining open `q ≡ 5 (mod 8)`
+matrices (smallest open order `n = 428 = 4 × 107` and the five remaining open prime-power `q ≡ 5 (mod 8)`
 orders `4(q + 2) ∈ {7516, 8860, 9436, 9532, 9564}` below `10,000`), symmetric conference matrices
 (smallest open order `n = 146`), and Turyn's symmetric real doubling of complex-symmetric
 quaternary Hadamard matrices `(X, Y)` over `ℤ`.

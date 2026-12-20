@@ -1,10 +1,10 @@
 schema_version = 1
 family = "eleven-point-realization-spaces"
-description = "Exact algebraic cylindrical-decomposition certificates showing connectedness of every realized chirotope across 74 two-parameter 11-point projective construction families."
+description = "Exact algebraic cylindrical-decomposition certificates showing connectedness of the generic matroid realization space (on the complement of the factor curves) across 74 two-parameter projective construction families (49 on 11 points, 25 on 5–10 points)."
 
 [[claims]]
 id = "two-parameter-sample-connected"
-summary = "Verifies by exact rational arithmetic, Sturm sequences, and resultant root isolation that every realized chirotope across 74 two-parameter 11-point families has a connected realization space."
+summary = "Verifies by exact rational arithmetic, Sturm sequences, and resultant root isolation that the generic matroid realization space (on the complement of the factor curves) across 74 two-parameter projective construction families (49 on 11 points, 25 on 5–10 points) is connected."
 tier = "standard"
 
 [[claims.inputs]]

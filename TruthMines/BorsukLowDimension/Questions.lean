@@ -253,8 +253,14 @@ def EquilateralThreeContactConnectedArcAndPinholeObstruction : Prop :=
         q₂ ∈ ThreeContactAdaptiveFrames.cell k₂ θ j₂) →
       ¬ Set.Icc θ₀ (θ₀ + 2 * Real.pi) ⊆ Set.Icc a₁ a₂ ∪ Set.Icc b₁ b₂) ∧
     (∀ {θ : ℝ}, (∀ k : Fin 3, ¬ FrameSplits K k θ) →
-      (∃ p₁ ∈ K, ∃ q₁ ∈ K, ∃ p₂ ∈ K, ∃ q₂ ∈ K,
-        dist p₁ q₁ = 1 ∧ dist p₂ q₂ = 1 ∧ ({p₁, q₁} : Set _) ≠ {p₂, q₂}) ∨
+      (∃ k₁ k₂ : Fin 3, k₁ ≠ k₂ ∧ ∃ j₁ j₂ : Fin 5, ∃ p₁ ∈ K, ∃ q₁ ∈ K, ∃ p₂ ∈ K, ∃ q₂ ∈ K,
+        p₁ ∈ ThreeContactAdaptiveFrames.cell k₁ θ j₁ ∧
+        q₁ ∈ ThreeContactAdaptiveFrames.cell k₁ θ j₁ ∧
+        dist p₁ q₁ = 1 ∧
+        p₂ ∈ ThreeContactAdaptiveFrames.cell k₂ θ j₂ ∧
+        q₂ ∈ ThreeContactAdaptiveFrames.cell k₂ θ j₂ ∧
+        dist p₂ q₂ = 1 ∧
+        ({p₁, q₁} : Set (EuclideanSpace ℝ (Fin 4))) ≠ {p₂, q₂}) ∨
       (∃ p ∈ K, ∃ q ∈ K, dist p q = 1 ∧
         ∃ j : Fin 5, (j = 2 ∨ j = 3) ∧
           (∀ k : Fin 3,

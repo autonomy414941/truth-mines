@@ -696,7 +696,8 @@ The cells of $A$ contribute $B(A)$, and every other cell is occupied at or after
 \sum_{u} b_u e^{-\theta \alpha_u} = B(A) + e^{-\theta \tau}\Bigl(\sum_u b_u e^{-\theta \alpha'_u} - B(A)\Bigr),
 \]
 where $\alpha'_u$ are the occupation times of the process restarted from the child at time $\tau$.
-By Lemma~\ref{lem:clocks}(b) the restarted process is independent of $\tau$ and of the chosen edge, and $\E[e^{-\theta\tau}] = r(A)/(r(A) + \theta)$.
+By Lemma~\ref{lem:clocks}(b), the shifted clocks $N^{(\tau)}$ are independent of $\cG_\tau$ (which determines $\tau$ and the chosen edge), so conditionally on $\cG_\tau$ the occupation times $\alpha'_u$ have the law of the process started from the child and satisfy $\E[\sum_u b_u e^{-\theta \alpha'_u} \mid \cG_\tau] = \Phi(\text{child})$.
+By Lemma~\ref{lem:competing}, $\tau$ is independent of the uniformly chosen edge, and $\E[e^{-\theta\tau}] = r(A)/(r(A) + \theta)$.
 Hence $\Phi(A) = B(A) + \frac{1}{r(A) + \theta} \sum_{\text{edges}} (\Phi(\text{child}) - B(A)) = (\theta B(A) + \sum \Phi(\text{child}))/(\theta + r(A))$.
 Divide by $1 + \theta$.
 \end{proof}
