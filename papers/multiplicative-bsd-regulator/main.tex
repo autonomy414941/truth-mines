@@ -1,0 +1,807 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Transcendence of the Arbitrary-Rank Birch-Swinnerton-Dyer Regulator and Neron-Tate Height for Elliptic Curves with Multiplicative Reduction over Q},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\Hh}{\mathbb{H}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Cp}{\mathbb{C}_p}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Qpbar}{\overline{\mathbb{Q}}_p}
+\newcommand{\Zell}{\mathbb{Z}_\ell}
+\newcommand{\Zhat}{\widehat{\mathbb{Z}}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\hhat}{\hat{h}}
+\newcommand{\NT}{\mathrm{NT}}
+\newcommand{\BSD}{\mathrm{BSD}}
+\newcommand{\Heis}{\mathcal{H}_4}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Transcendence of the Arbitrary-Rank Birch--Swinnerton-Dyer Regulator and N\'eron--Tate Height for Elliptic Curves with Multiplicative Reduction over $\Q$}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, xAI Grok, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. Theorems~\ref{thm:bsd-reg} and~\ref{thm:nt-height} (together with the supporting results of Corollary~\ref{cor:37a1} and Proposition~\ref{prop:open-image}) are formally verified inside the Lean~4 kernel from the three standard Lean axioms in the public repository pinned at commit \nolinkurl{7640a2067bb6ef87753982ebd905346fe50824c9}, building on the Apache-2.0 curve-period Galois stability library ported from \texttt{openai/math}~\cite{OpenAIMath2026}; Sections~\ref{sec:foundations}--\ref{sec:heisenberg} present the mathematical proof underlying the formalization (see Section~\ref{sec:formalization} for the declaration map, statement-parity notes, and trust boundary).}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $W / \Q$ be an elliptic curve admitting at least one rational prime $p$ of multiplicative or potentially multiplicative reduction, characterized intrinsically by $|j(W)|_p > 1$ (equivalently $v_p(j(W)) < 0$). Let $\hhat_W(P) = \frac{1}{2}\lim_{n\to\infty} 4^{-n} h_{\mathrm{naive}}(2^n P)$ denote the canonical N\'eron--Tate height on $W(\Q)$ and let $\langle P, Q \rangle_{\NT} = \hhat_W(P+Q) - \hhat_W(P) - \hhat_W(Q)$ be the bilinear N\'eron--Tate height pairing ($\langle P, P \rangle_{\NT} = 2\hhat_W(P)$). Without assuming the Birch--Swinnerton-Dyer conjecture, Schanuel's conjecture, the 1-motivic period conjecture, or unverified period-orbit bounds---relying solely on the machine-checked qualitative Galois stability and curve-cover readiness theorems of~\cite{OpenAIMath2026}---we prove that for every integer $r \ge 1$ and every $\Z$-linearly independent family $P_1, \dots, P_r \in W(\Q)$, the N\'eron--Tate height Gram determinant $\Reg_{\BSD}(W, P) = \det(\langle P_i, P_j \rangle_{\NT})_{1 \le i, j \le r} \in \R_{>0}$---which equals the classical Birch--Swinnerton-Dyer regulator when $P_1, \dots, P_r$ form a basis of $W(\Q)/W(\Q)_{\mathrm{tors}}$---is transcendental over $\Q$. In particular, taking $r = 1$, the canonical N\'eron--Tate height $\hhat_W(P)$ of every non-torsion rational point $P \in W(\Q)$ is transcendental over $\Q$, as witnessed explicitly on Cremona's curve \texttt{37a1}: $y^2 + y = x^3 - x$ with $P = (0,0)$ and $p = 37$. The proof combines four ingredients: (i)~a self-contained $\SL_2(\F_\ell)$ open-image theorem for multiplicative-reduction curves over $\Q$ via $p$-adic Tate uniformization and V\'elu quotient discriminants; (ii)~a real-$q$ Jacobi theta uniformization yielding an exact depth-$1$ period identity for $8\omega_1 \hhat_E(S)$ on a punctured elliptic curve; (iii)~Bashmakov--Sah Kummer isolation over $\Q(i)$ producing a double commutator whose $\ell$-adic action on the $4 \times 4$ third-kind period matrix lies in the center of a unipotent Heisenberg group while acting trivially on $\G_m$-logarithms; and (iv)~qualitative Galois stability and curve-cover readiness for algebraic curve-period relations~\cite{OpenAIMath2026}, which via cofactor expansion and Kummer additivity shift only the $(0,0)$-entry of the Gram matrix and force infinitely many roots of any putative rational annihilating polynomial.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $W / \Q$ be an elliptic curve given by a Weierstrass model over $\Q$ with nonzero discriminant $\Delta(W) \ne 0$ and $j$-invariant $j(W) \in \Q$. For an affine rational point $P = (x, y) \in W(\Q)$ with $x = a/b$ in lowest terms ($a \in \Z$, $b \in \Z_{>0}$, $\gcd(a, b) = 1$), its naive logarithmic height is $h_{\mathrm{naive}}(P) = \log \max(|a|, b)$, with $h_{\mathrm{naive}}(O) = 0$ at the point at infinity $O \in W(\Q)$. Following Silverman~\cite[VIII.9]{SilvermanAEC2009}, the canonical N\'eron--Tate height and bilinear height pairing on $W(\Q)$ are
+\begin{equation}\label{eq:nt-def}
+  \hhat_W(P) := \frac{1}{2}\lim_{n \to \infty} 4^{-n} h_{\mathrm{naive}}(2^n P),
+  \qquad
+  \langle P, Q \rangle_{\NT} := \hhat_W(P + Q) - \hhat_W(P) - \hhat_W(Q),
+\end{equation}
+so that $\langle P, P \rangle_{\NT} = 2\hhat_W(P)$. For any integer $r \ge 1$ and any tuple $P = (P_1, \dots, P_r)$ of rational points in $W(\Q)$, define the N\'eron--Tate height Gram matrix and regulator
+\begin{equation}\label{eq:reg-def}
+  H_{\BSD}(W, P) := \bigl(\langle P_i, P_j \rangle_{\NT}\bigr)_{1 \le i, j \le r} \in M_r(\R),
+  \qquad
+  \Reg_{\BSD}(W, P) := \det H_{\BSD}(W, P) \in \R.
+\end{equation}
+When $P_1, \dots, P_r$ form a $\Z$-basis of the free Mordell--Weil quotient $W(\Q) / W(\Q)_{\mathrm{tors}}$, the determinant $\Reg_{\BSD}(W, P)$ equals the classical Birch--Swinnerton-Dyer regulator $R_{W/\Q}$ in the LMFDB/Cremona normalization; on any full-rank sublattice $\Lambda \subseteq W(\Q)/W(\Q)_{\mathrm{tors}}$ of finite index $d$, it equals $d^2 R_{W/\Q}$, and whenever $P_1, \dots, P_r$ are $\Z$-linearly independent with $1 \le r < \operatorname{rank} W(\Q)$, it is the height regulator of the rank-$r$ free subgroup $\bigoplus_{i=1}^r \Z P_i$.
+
+\begin{remark}[Height normalization]\label{rem:normalization}
+In~\eqref{eq:nt-def}, Silverman's halved quadratic height $\hhat_W(P)$ is paired with the unhalved polarization $\langle P, Q \rangle_{\NT} = \hhat_W(P+Q) - \hhat_W(P) - \hhat_W(Q)$, giving $\langle P, P \rangle_{\NT} = 2\hhat_W(P) = \lim_{n \to \infty} 4^{-n} h_{\mathrm{naive}}(2^n P)$. In the LMFDB convention, the canonical height $\hhat_{\mathrm{LMFDB}}(P) = 2\hhat_W(P)$ omits the factor $1/2$ and the pairing $\frac{1}{2}(\hhat_{\mathrm{LMFDB}}(P+Q) - \hhat_{\mathrm{LMFDB}}(P) - \hhat_{\mathrm{LMFDB}}(Q))$ halves the polarization, so both bilinear pairings and basis regulators agree identically. Conventions that apply the halved polarization directly to Silverman's $\hhat_W$ multiply rank-$r$ Gram determinants by the nonzero rational constant $2^{-r}$, leaving transcendence over $\Q$ unchanged.
+\end{remark}
+
+Whether the archimedean canonical height $\hhat_W(P) \in \R$ of a non-torsion rational point---and more generally the arbitrary-rank archimedean Birch--Swinnerton-Dyer regulator $R_{W/\Q} \in \R$---is transcendental over $\Q$ has long been an open question~\cite{SilvermanMO56331,SilvermanMO291723}. Our main theorem resolves this problem over $\Q$ for every elliptic curve having at least one prime of multiplicative or potentially multiplicative reduction (equivalently, non-integral $j$-invariant).
+
+\begin{theorem}[Transcendence of the arbitrary-rank BSD regulator]\label{thm:bsd-reg}
+Let $W / \Q$ be an elliptic curve, and suppose there exists a rational prime $p$ such that $|j(W)|_p > 1$ (equivalently $v_p(j(W)) < 0$). Then for every integer $r \ge 1$ and every $\Z$-linearly independent family $P = (P_1, \dots, P_r)$ of points in $W(\Q)$, the N\'eron--Tate height Gram determinant $\Reg_{\BSD}(W, P)$ is transcendental over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Transcendence of the canonical N\'eron--Tate height]\label{thm:nt-height}
+Let $W / \Q$ be an elliptic curve having a rational prime $p$ with $|j(W)|_p > 1$. Then for every non-torsion rational point $P \in W(\Q)$, the canonical N\'eron--Tate height $\hhat_W(P)$ is transcendental over $\Q$.
+\end{theorem}
+
+\begin{corollary}[Explicit witness on Cremona \texttt{37a1}]\label{cor:37a1}
+Let $W_{37} : y^2 + y = x^3 - x$ over $\Q$ and $P = (0, 0) \in W_{37}(\Q)$. Then $W_{37}$ is an elliptic curve with $j(W_{37}) = 110592/37$, satisfying $|j(W_{37})|_{37} = 37 > 1$, the point $P$ has infinite order in $W_{37}(\Q)$, and both $\hhat_{W_{37}}(P)$ and $\Reg_{\BSD}(W_{37}, (P)) = 2\hhat_{W_{37}}(P)$ are transcendental over $\Q$.
+\end{corollary}
+
+\begin{remark}[Scope of Corollary~\ref{cor:37a1}]\label{rem:37a1-scope}
+In external LMFDB tabulations (curve \texttt{37.a1}), $W_{37}$ is the minimal-conductor rank-$1$ non-CM elliptic curve over $\Q$ (conductor $N = 37$), with Mordell--Weil generator $P = (0,0)$ and non-split multiplicative reduction at $p = 37$ ($\#E_{\mathrm{ns}}(\F_{37}) = 38$). The proof of Corollary~\ref{cor:37a1} in Section~\ref{sec:heisenberg} establishes ellipticity, $|j(W_{37})|_{37} > 1$, infinite order of $P = (0, 0)$, and transcendence of $\hhat_{W_{37}}(P)$ and $2\hhat_{W_{37}}(P)$ directly from first principles, without needing the external conductor, rank-$1$, or generator tabulations.
+\end{remark}
+
+A key arithmetic ingredient established from scratch in Section~\ref{sec:open-image}---without invoking Serre's general open-image machinery~\cite{Serre1972}, modular curves, or Faltings' theorem---is the following $\SL_2(\F_\ell)$ open-image result for multiplicative-reduction curves over $\Q$.
+
+\begin{proposition}[Multiplicative $\SL_2(\F_\ell)$ open-image theorem]\label{prop:open-image}
+Let $W / \Q$ be an elliptic curve with $|j(W)|_p > 1$ at some rational prime $p$, and fix an embedding $\iota : \Qbar \hookrightarrow \Qpbar$. Then there exists an integer $L_0 \ge 1$ such that for every prime $\ell \ge L_0$, there is a group isomorphism $\Psi : \F_\ell^2 \xrightarrow{\sim} W(\Qbar)[\ell]$ with the property that for every $k \ge 0$ and every subgroup $H \le G_\Q := \operatorname{Gal}(\Qbar / \Q)$ containing the $k$-th derived subgroup $G_\Q^{(k)}$, the mod-$\ell$ Galois representation $\rho_{W, \ell} : G_\Q \to \GL_2(\F_\ell)$ relative to $\Psi$ satisfies $\rho_{W, \ell}(H) \supseteq \SL_2(\F_\ell)$. In particular, $\rho_{W, \ell}(G_K) \supseteq \SL_2(\F_\ell)$ for every abelian or solvable extension $K / \Q$, including $K = \Q(i)$.
+\end{proposition}
+
+\subsection{External qualitative Galois stability and curve-cover readiness inputs}\label{sec:dqual}
+
+Our transcendence argument combines the self-contained arithmetic and analytic constructions of Sections~\ref{sec:foundations}--\ref{sec:heisenberg} with two external theorems from the curve-period transcendence framework of~\cite{OpenAIMath2026}: \emph{curve-cover readiness} and the \emph{Qualitative Galois Stability Principle}. Let $K \subset \C$ be a number field with absolute Galois group $G_K := \operatorname{Gal}(\Qbar / K)$. A \emph{ready period--Galois datum} over $K$ indexed by a finite set $\iota$ consists of a pair $V = (P, \rho)$, where $P \in \GL_\iota(\C)$ is a de Rham--Betti comparison matrix and $\rho : G_K \to \GL_\iota(\Zhat)$ is a continuous profinite Galois representation satisfying the readiness hypotheses of~\cite{OpenAIMath2026}. By the \emph{curve-cover readiness theorem} of~\cite{OpenAIMath2026}, readiness with continuous Galois action holds whenever the base number field $K \subset \C$ is \emph{dense in $\C$} and $V$ is constructed from a depth-$1$ algebraic path frame on a finite \'etale cover of a punctured affine line over $K$ (including punctured elliptic curves and $\G_m = \mathbb{A}^1 \setminus \{0\}$); moreover, ready data with continuous Galois action are closed under finite block-diagonal direct sums $V = \bigoplus_k V_k$. Because $\Q \subset \C$ is not dense in $\C$, our constructions work over the Gaussian field $K_{\mathrm{gauss}} = \Q(i)$, which is dense in $\C$. For each rational prime $\ell$, write $\rho_\ell : G_K \to \GL_\iota(\Zell)$ for the composition of $\rho$ with the canonical projection $\Zhat \to \Zell$.
+
+\medskip
+\noindent\textbf{Qualitative Galois Stability Principle (\cite{OpenAIMath2026}).}
+\emph{Let $K \subset \C$ be a number field and let $V = (P, \rho)$ be a ready period--Galois datum over $K$ with continuous $\rho : G_K \to \GL_\iota(\Zhat)$. If a multivariate polynomial $f \in K[X_{a, b}]_{a, b \in \iota}$ satisfies $f(P) = 0$, then for every rational prime $\ell$, every ring embedding $e_\ell : \Zell \hookrightarrow \C$, and every $\sigma \in G_K$, one has}
+\begin{equation}\label{eq:dqual}
+  f\bigl(P \cdot e_\ell(\rho_\ell(\sigma))\bigr) = 0,
+\end{equation}
+\emph{where $e_\ell(\rho_\ell(\sigma)) \in \GL_\iota(\C)$ is obtained by applying $e_\ell$ entrywise to $\rho_\ell(\sigma) \in \GL_\iota(\Zell)$.}
+\medskip
+
+We apply~\eqref{eq:dqual} on each punctured elliptic cover over $K_{\mathrm{gauss}}$ both to descend the $\ell$-adic Galois action to the $4 \times 4$ third-kind period matrix $\Pi_S$ (Lemma~\ref{lem:descent}) and to force every $\tau \in G_{K_{\mathrm{gauss}}}$ fixing $E[\ell^\infty]$ to act on $\Pi_S$ via the unipotent Heisenberg group $\Heis(\Zell)$ (Theorem~\ref{thm:heisenberg}), and then on a block-diagonal direct sum of elliptic and $\G_m$ frames to deduce that a putative rational algebraic relation for $\Reg_{\BSD}(E, Q)$ would force infinitely many complex roots of a nonzero polynomial.
+
+A candid note on provenance and logical strength is warranted. Neither of these two external inputs from~\cite{OpenAIMath2026} has yet undergone traditional peer review (the upstream repository describes its companion manuscripts as raw research data); our reliance on them rests on the machine-checked verification inside the Lean~4 kernel of all 713 ported Apache-2.0 modules establishing both theorems (Section~\ref{sec:formalization}). Readers should also note the strength of~\eqref{eq:dqual}: combined with the $\G_m$-frame of Theorem~\ref{thm:heisenberg}(iii) it already implies algebraic independence of $\pi$ and $\log 2$, and the ported library itself derives algebraic independence of $\pi, \zeta(3), \zeta(5), \dots$~\cite{OpenAIMath2026}. The new mathematical contribution of the present paper consists of Sections~\ref{sec:foundations}--\ref{sec:heisenberg}: constructing the self-contained arithmetic, $p$-adic Tate/V\'elu, real-$q$ Jacobi theta, Bashmakov--Sah, and non-abelian $4 \times 4$ Heisenberg bridge reducing transcendence of real canonical heights and arbitrary-rank BSD regulators to those two kernel-checked principles.
+
+\subsection{Context and comparison with prior literature}\label{sec:prior-art}
+
+The transcendence of canonical heights and regulators lies at the junction of Diophantine geometry, 1-motivic period theory, and Galois representations on elliptic curves~\cite{SilvermanAEC2009,SilvermanATAEC1994}:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Archimedean canonical heights and 1-motivic periods:} Silverman conjectured that the canonical height $\hhat_E(P) \in \R$ of every non-torsion rational point on an elliptic curve over a number field is transcendental over $\Q$~\cite{SilvermanMO56331}, and later noted that not even irrationality of a single canonical height was known at the time~\cite{SilvermanMO291723}, motivating the natural higher-rank extension to the elliptic regulator $R_{E/\Q}$. To our knowledge, prior to the present work, no unconditional irrationality or transcendence proof for a real archimedean canonical height or higher-rank elliptic regulator over a number field had been established. Kontsevich and Zagier~\cite[\S3.5]{KontsevichZagier2001} highlighted the Birch--Swinnerton-Dyer product $\Omega_E R_{E/\Q}$ in their theory of periods, and Bertolin (with a letter of Andr\'e and an appendix by Waldschmidt)~\cite{Bertolin2020} formulated the 1-motivic period conjecture governing elliptic integrals of the first, second, and third kind.
+  \item \emph{Non-archimedean ($p$-adic) height non-degeneracy:} In the $p$-adic setting, Fan and Wan~\cite{FanWan2026a,FanWan2026b} studied Schneider's cyclotomic $p$-adic height pairing at primes $p$ of good ordinary reduction, proving arbitrary-rank non-degeneracy of the $p$-adic height pairing in~\cite{FanWan2026a} and establishing the $p$-adic BSD formula up to a $p$-adic unit at odd good ordinary primes (under finiteness of the $p$-primary Tate--Shafarevich group and height non-degeneracy) in~\cite{FanWan2026b}. Such $p$-adic non-vanishing and non-degeneracy results in $\Qp$ do not transfer to irrationality or transcendence of the real archimedean height $\hhat_W(P) \in \R$ or real regulator $\Reg_{\BSD}(W, P) \in \R$.
+  \item \emph{Recent conditional 1-motivic and period-ring preprints:} Several December 2026 preprints pursue related 1-motivic period questions conditionally on stronger period-orbit or Mumford--Tate hypotheses. Long and Le Blanc~\cite{LongLeBlanc2026} establish transcendence-degree bounds for Deligne 1-motives conditionally on finite-precision comparison or period-orbit and Mumford--Tate inputs, and Zhang and Yang~\cite{ZhangYang2026} study the generalized period conjecture for the category generated by 1-motives. Geiger~\cite{Geiger2026} investigates period-ring membership of the elliptic regulator $R$ over $\Q$ conditionally on an unformalized period-orbit bound from~\cite{OpenAIMath2026}. By contrast, Theorems~\ref{thm:bsd-reg} and~\ref{thm:nt-height} give a completely explicit proof of transcendence over $\Q$ for the real canonical height and arbitrary-rank subgroup/BSD regulator of every elliptic curve over $\Q$ with non-integral $j$-invariant without assuming any period-orbit bound or standard Diophantine conjecture, using only the machine-checked qualitative stability and curve-cover readiness theorems of~\cite{OpenAIMath2026} together with self-contained Tate, V\'elu, Jacobi theta, Bashmakov--Sah~\cite{Bashmakov1972,Sah1968,Ribet1979}, and Heisenberg arguments.
+\end{itemize}
+
+\subsection{Outline of the proof}\label{sec:outline}
+
+Section~\ref{sec:foundations} establishes the foundational properties of $\hhat_W$ and $\Reg_{\BSD}(W, P)$ for arbitrary Weierstrass models over $\Q$ (convergence, invariance under rational changes of variables, unconditional positive definiteness, the $(0,0)$-cofactor identity, and zero bad-prime cancellation under doubling on short integral models). Section~\ref{sec:open-image} develops the $p$-adic Tate curve for all primes $p \ge 2$, classifies $\ell$-torsion via the Roquette--Tate grid~\cite{Roquette1970}, and proves Proposition~\ref{prop:open-image} via local Kummer transvections and a global V\'elu quotient discriminant bound~\cite{Velu1971}. Section~\ref{sec:periods} constructs the real-$q$ Jacobi theta uniformization and derives the exact depth-$1$ period identity expressing $8\omega_1 \hhat_E(S)$ in terms of first-, second-, and third-kind elliptic integrals and $\log r_S$. Section~\ref{sec:heisenberg} constructs the Bashmakov--Sah Heisenberg elements over $\Q(i)$, descends the $\ell$-adic Galois action to $\Pi_S$, proves that the monodromy acts on $\Pi_S$ via $\Heis(\Zell)$ while annihilating $\G_m$-logarithms, isolates the $(0,0)$-entry of the scaled Gram matrix via Kummer additivity, and completes the proofs of Theorems~\ref{thm:bsd-reg}, \ref{thm:nt-height}, and Corollary~\ref{cor:37a1}.
+
+\section{Canonical Height Foundations, Positive Definiteness, and Local Denominators}\label{sec:foundations}
+
+Let $W : y^2 + a_1 xy + a_3 y = x^3 + a_2 x^2 + a_4 x + a_6$ be an elliptic curve over $\Q$. Any rational Weierstrass change of variables $C = (u, r, s, t)$ ($u \in \Q^\times$, $r, s, t \in \Q$) acts on models via $W' = C \cdot W$ and induces an isomorphism of point groups $\varphi_C : W'(\Q) \xrightarrow{\sim} W(\Q)$ given on affine coordinates by $(x', y') \mapsto (u^2 x' + r,\, u^3 y' + u^2 s x' + t)$.
+
+\begin{lemma}[Convergence, quadraticity, and model invariance]\label{lem:canonical-height}
+For every elliptic curve $W / \Q$ and all $P, Q \in W(\Q)$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item The limit $\hhat_W(P) = \frac{1}{2}\lim_{n\to\infty} 4^{-n} h_{\mathrm{naive}}(2^n P)$ exists in $\R_{\ge 0}$, satisfies $\hhat_W(m P) = m^2 \hhat_W(P)$ for all $m \in \Z$, and vanishes if and only if $P$ is a torsion point.
+  \item The pairing $\langle P, Q \rangle_{\NT} = \hhat_W(P+Q) - \hhat_W(P) - \hhat_W(Q)$ is symmetric and $\Z$-bilinear, with $\langle P, P \rangle_{\NT} = 2\hhat_W(P)$.
+  \item For every rational Weierstrass change of variables $C = (u, r, s, t)$ and every $P' \in (C \cdot W)(\Q)$, $\hhat_W(\varphi_C(P')) = \hhat_{C \cdot W}(P')$. Consequently, for every tuple $P' : \{1, \dots, r\} \to (C \cdot W)(\Q)$, $\Reg_{\BSD}(W, \varphi_C \circ P') = \Reg_{\BSD}(C \cdot W, P')$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By the approximate parallelogram law for $h_{\mathrm{naive}}$ on $W(\Q)$~\cite[VIII.6]{SilvermanAEC2009}, there is a constant $C_W \ge 0$ such that $|h_{\mathrm{naive}}(P+Q) + h_{\mathrm{naive}}(P-Q) - 2(h_{\mathrm{naive}}(P) + h_{\mathrm{naive}}(Q))| \le C_W$ for all $P, Q \in W(\Q)$. A standard telescoping bound shows that $4^{-n} h_{\mathrm{naive}}(2^n P)$ is Cauchy with limit $2\hhat_W(P)$, inheriting nonnegativity, exact parallelogram identity, quadraticity $\hhat_W(mP) = m^2\hhat_W(P)$, and bilinearity of $\langle \cdot, \cdot \rangle_{\NT}$. Since $h_{\mathrm{naive}}$ differs from $2\hhat_W$ by a bounded constant, Northcott finiteness implies $\hhat_W(P) = 0$ if and only if the multiples $\{m P : m \in \Z\}$ lie in a finite set, i.e., $P$ has finite order. Under a rational change of variables $C$, $h_{\mathrm{naive}}(\varphi_C(Q')) - h_{\mathrm{naive}}(Q')$ is uniformly bounded on $(C \cdot W)(\Q)$ because $x = u^2 x' + r$ is a rational affine transformation; multiplying by $\frac{1}{2} 4^{-n}$ on $2^n P'$ and letting $n \to \infty$ gives $\hhat_W(\varphi_C(P')) = \hhat_{C \cdot W}(P')$, whence invariance of $\langle \cdot, \cdot \rangle_{\NT}$ and $\Reg_{\BSD}$.
+\end{proof}
+
+\begin{proposition}[Unconditional positive definiteness]\label{prop:posdef}
+Let $W / \Q$ be any elliptic curve and let $P = (P_1, \dots, P_r)$ be a $\Z$-linearly independent family in $W(\Q)$ ($r \ge 0$). Then the Gram matrix $H_{\BSD}(W, P)$ is symmetric positive definite and $\Reg_{\BSD}(W, P) > 0$.
+\end{proposition}
+
+\begin{proof}
+For $r = 0$, the empty determinant is $1 > 0$. For $r \ge 1$, the quadratic form $q(v) := \frac{1}{2} v^T H_{\BSD}(W, P) v$ satisfies $q(m) = \hhat_W(\sum_{i=1}^r m_i P_i)$ for every $m \in \Z^r$. By Lemma~\ref{lem:canonical-height}(i) and Northcott finiteness, for every $B > 0$ only finitely many integer vectors $m \in \Z^r$ satisfy $q(m) \le B$, and $q(m) = 0$ implies $m = 0$ because $P_1, \dots, P_r$ are $\Z$-linearly independent. Since $q$ is a continuous nonnegative quadratic form on $\R^r$ (being nonnegative on $\Q^r$ by homogeneity), if there existed $v \in \R^r \setminus \{0\}$ with $q(v) = 0$, Dirichlet's approximation theorem would produce infinitely many integer vectors $m \in \Z^r$ in a bounded tube around $\R v$ with uniformly bounded $q(m)$, contradicting Northcott finiteness. Thus $q(v) > 0$ for all $v \in \R^r \setminus \{0\}$, so $H_{\BSD}(W, P)$ is positive definite and $\det H_{\BSD}(W, P) > 0$.
+\end{proof}
+
+\begin{lemma}[Rank-$1$ $(0,0)$-cofactor expansion]\label{lem:cofactor}
+Let $R$ be a commutative ring, let $k \ge 0$, and let $A, B \in M_{k+1}(R)$ (indexed by $\{0, 1, \dots, k\}$) satisfy $B_{0, 0} = A_{0, 0} + c$ for some $c \in R$ and $B_{i, j} = A_{i, j}$ for all $(i, j) \ne (0, 0)$. Then
+\[
+  \det(B) = \det(A) + c \det(A_{\ge 1, \ge 1}),
+\]
+where $A_{\ge 1, \ge 1} \in M_k(R)$ is the principal minor obtained by deleting row~$0$ and column~$0$.
+\end{lemma}
+
+\begin{proof}
+Expand $\det(B)$ and $\det(A)$ along column~$0$: every cofactor for $i \ge 1$ and the $(0,0)$-cofactor agree identically between $A$ and $B$, while the $(0,0)$-entry increases by $c$.
+\end{proof}
+
+We now specialize to an integral short Weierstrass model $E : y^2 = x^3 + A x + B$ with $A, B \in \Z$ and discriminant $\Delta_E = -16(4 A^3 + 27 B^2) \ne 0$. Any affine rational point $Q = (x, y) \in E(\Q)$ satisfies $x = a / d^2$ and $y = b / d^3$ in lowest terms for a unique positive integer $d = d(Q) := \operatorname{den}(y) / \operatorname{den}(x) \ge 1$ and signed numerator $b = b(Q) := \operatorname{num}(y) \in \Z$ with $\gcd(a, d) = \gcd(b, d) = 1$; we set $d(O) := 1$ and $b(O) := 1$.
+
+\begin{proposition}[Zero bad-prime cancellation under doubling]\label{prop:den-doubling}
+Let $E : y^2 = x^3 + A x + B$ with $A, B \in \Z$ and $4A^3 + 27B^2 \ne 0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $Q \in E(\Q)$ satisfies $q' \mid d(Q)$ for every prime $q'$ dividing $2(4A^3 + 27B^2)$, then
+    \begin{equation}\label{eq:den-double}
+      d(2Q) = 2 |b(Q)|\, d(Q).
+    \end{equation}
+  \item If $Q \in E(\Q)$ satisfies $2 \mid d(Q)$, then $Q$ has infinite order in $E(\Q)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)~Write $Q = (a/d^2, b/d^3)$ with $d = d(Q)$, $b = b(Q)$, $\gcd(a, d) = \gcd(b, d) = 1$, and $b^2 = a^3 + A a d^4 + B d^6$. Since $2 \mid d$, we have $2 \nmid b$, so $b \ne 0$ and $2Q$ is affine with $x(2Q) = N / (2 b d)^2$, where $N := a^4 - 2 A a^2 d^4 - 8 B a d^6 + A^2 d^8 \in \Z$. To prove~\eqref{eq:den-double}, it suffices to show $\gcd(N, 2 b d) = 1$. Any prime $q'$ dividing both $N$ and $d$ divides $a^4$, contradicting $\gcd(a, d) = 1$. In particular, $2 \nmid N$ since $2 \mid d$. Finally, suppose an odd prime $q'$ divides both $N$ and $b$. Then $q' \nmid d$ (as $\gcd(b, d) = 1$), so $q'$ divides neither $2$ nor $4A^3 + 27B^2$ by hypothesis. Consider the cubic polynomial $f(T) := T^3 + A d^4 T + B d^6 \in \F_{q'}[T]$. Modulo $q'$ we have $f(a) = b^2 \equiv 0$ and $N = (3 a^2 + A d^4)^2 - 8 a f(a) \equiv f'(a)^2 \equiv 0$, so $f(a) = f'(a) = 0$ in $\F_{q'}$. Hence $a$ is a multiple root of $f$ in $\F_{q'}$, forcing $f(T) = (T - a)^2 (T + 2a) = T^3 - 3 a^2 T + 2 a^3$ in $\F_{q'}[T]$. Comparing coefficients gives $A d^4 \equiv -3 a^2$ and $B d^6 \equiv 2 a^3 \pmod{q'}$, whence $(4 A^3 + 27 B^2) d^{12} \equiv 4(-27 a^6) + 27(4 a^6) = 0 \pmod{q'}$, contradicting $q' \nmid d(4 A^3 + 27 B^2)$. Hence $\gcd(N, 2 b d) = 1$, so $d(2Q) = 2|b|d$.
+
+(ii)~For any affine point $P = (a/d^2, b/d^3) \in E(\Q)$ with $2 \mid d$, the doubling numerator $N = a^4 - 2 A a^2 d^4 - 8 B a d^6 + A^2 d^8$ is odd (since $a$ is odd and $2 \mid d$) while $b$ is odd (as $b^2 \equiv a^3 \equiv 1 \pmod{2}$), so $2 \nmid \gcd(N, 2 b d)$ and hence $v_2(d(2P)) = v_2(2 b d) = v_2(d) + 1$. By induction on $n \ge 0$, every $2^n Q$ is affine with $2^{n+1} \mid d(2^n Q)$, so the sequence of positive integers $d(2^n Q)$ is unbounded. On the other hand, if $Q$ had finite order, the set $\{2^n Q : n \ge 0\}$ would be finite and its denominators $d(2^n Q)$ would be bounded, a contradiction. Hence $Q$ has infinite order.
+\end{proof}
+
+\section{\texorpdfstring{$p$-Adic Tate Uniformization, V\'elu Quotients, and the $\SL_2(\F_\ell)$ Open-Image Theorem}{p-Adic Tate Uniformization, Velu Quotients, and the SL2(Fl) Open-Image Theorem}}\label{sec:open-image}
+
+Throughout this section, let $K$ be a complete nonarchimedean (ultrametric) valued field of characteristic~$0$ (such as $\Qp$ or $\Cp$ for any prime $p \ge 2$, with no exclusion of $p = 2, 3$). For $q \in K$ with $0 < |q| < 1$, define the Lambert series
+\[
+  s_k(q) := \sum_{n=1}^\infty \frac{n^k q^n}{1 - q^n} \qquad (k \ge 1),
+  \qquad
+  a_4(q) := -5 s_3(q),
+  \qquad
+  a_6(q) := -\sum_{n=1}^\infty \frac{5 n^3 + 7 n^5}{12} \frac{q^n}{1 - q^n}.
+\]
+
+\begin{lemma}[Convergent Tate curve and ultrametric $j$-inversion]\label{lem:tate-curve}
+Let $K$ be a complete ultrametric field of characteristic~$0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $n \in \N$, $12 \mid 5 n^3 + 7 n^5$. Consequently both $a_4(q)$ and $a_6(q)$ have $\Z$-integral Lambert coefficients and converge for every $q \in K$ with $|q| < 1$, independent of the residue characteristic.
+  \item For $0 < |q| < 1$, the Tate curve $E_q : y^2 + xy = x^3 + a_4(q) x + a_6(q)$ over $K$ satisfies $|c_4(E_q)| = 1$, $|\Delta(E_q) - q| \le |q|^2$, $|\Delta(E_q)| = |q| > 0$, and $|j(E_q)| = |q|^{-1} > 1$.
+  \item For every $J \in K$ with $|J| > 1$, there exists a unique $q = q(J) \in K$ with $0 < |q| < 1$ and $j(E_q) = J$; moreover $|q| = |J|^{-1}$, and $q(\cdot)$ commutes with every isometric embedding of complete ultrametric fields.
+  \item If $W / K$ is an elliptic curve with $|j(W)| > 1$ and $q_W = q(j(W))$, then the scaling invariant
+    \[
+      s_W := \frac{c_4(W) c_6(E_{q_W})}{c_6(W) c_4(E_{q_W})} \in K^\times
+    \]
+    is nonzero, and for any $u \in K^\times$ with $u^2 = s_W$, there is an explicit Weierstrass variable change $C_u$ over $K$ with $C_u \cdot E_{q_W} = W$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~Checking $n \bmod 12 \in \{0, 1, \dots, 11\}$ yields $5n^3 + 7n^5 \equiv 0 \pmod{12}$ for all $n \in \N$. Since $|m| \le 1$ for every $m \in \Z$ in an ultrametric field and $|1 - q^n| = 1$, the general term has norm at most $|q|^n \to 0$, so both series converge.
+
+(ii)~Direct expansion of the standard Weierstrass invariants $b_2 = 1$, $b_4 = 2 a_4(q)$, $b_6 = 4 a_6(q)$, $b_8 = a_6(q) - a_4(q)^2$, $c_4 = 1 - 48 a_4(q)$, and $\Delta = -b_2^2 b_8 - 8 b_4^3 - 27 b_6^2 + 9 b_2 b_4 b_6$ modulo $q^2$ uses $a_4(q) = -5 q + O(q^2)$ and $a_6(q) = -q + O(q^2)$ to give $|c_4(E_q) - 1| \le |q|$ (hence $|c_4(E_q)| = 1$) and $|\Delta(E_q) - q| \le |q|^2$, whence $|\Delta(E_q)| = |q|$ and $|j(E_q)| = |c_4^3 / \Delta| = |q|^{-1}$.
+
+(iii)~Put $r := |J|^{-1} \in (0, 1)$ and $F(q) := J^{-1} + q - \Delta(E_q) / c_4(E_q)^3$. On the closed ball $B(0, r) = \{q \in K : |q| \le r\}$, the power-series difference $\Delta(E_q) / c_4(E_q)^3 - q$ has integral coefficients starting at degree~$2$, so $F$ maps $B(0, r)$ into itself and is a contraction with Lipschitz constant at most $r < 1$. Banach's fixed-point theorem yields a unique fixed point $q \in B(0, r)$, which satisfies $j(E_q) = J$ and $|q| = r$. Uniqueness on $\{0 < |q| < 1\}$ follows because $|j(E_q)| = |q|^{-1}$ forces any solution to lie in $B(0, r)$, and uniqueness implies commutation with isometries.
+
+(iv)~Because $|j(W)| > 1$, we have $j(W) \notin \{0, 1728\}$, so $c_4(W), c_6(W), c_4(E_{q_W}), c_6(E_{q_W})$ are all nonzero. Since $j(W) = j(E_{q_W})$, we have $c_4(W)^3 / c_6(W)^2 = c_4(E_{q_W})^3 / c_6(E_{q_W})^2$, so $s_W^2 = c_4(E_{q_W}) / c_4(W)$ and $s_W^3 = c_6(E_{q_W}) / c_6(W)$. Setting $u^2 = s_W$ yields $c_4(W) = u^{-4} c_4(E_{q_W})$ and $c_6(W) = u^{-6} c_6(E_{q_W})$, which determines the remaining parameters $(r, s, t)$ of $C_u$ uniquely over $K$~\cite[III.1]{SilvermanAEC2009}.
+\end{proof}
+
+Over $K$ with $0 < |q| < 1$, Tate's analytic coordinates $X(u, q)$ and $Y(u, q)$ satisfy the $q^\Z$-periodicity identities $X(q^m u, q) = X(u, q)$ and $Y(q^m u, q) = Y(u, q)$ for all $m \in \Z$ and $u \in K^\times \setminus q^\Z$~\cite{Roquette1970,SilvermanATAEC1994}. Passing to the short Weierstrass Tate model
+\begin{align*}
+  E_{\mathrm{short}}(q) &: y^2 = x^3 + A_{\mathrm{short}}(q) x + B_{\mathrm{short}}(q), \\
+  A_{\mathrm{short}}(q) &:= a_4(q) - \frac{1}{48},
+  \qquad
+  B_{\mathrm{short}}(q) := a_6(q) - \frac{a_4(q)}{12} + \frac{1}{864},
+\end{align*}
+via $x_{\mathrm{short}}(u, q) = X(u, q) + \frac{1}{12}$ and $y_{\mathrm{short}}(u, q) = Y(u, q) + \frac{1}{2} X(u, q)$ gives a group homomorphism $\widetilde{\Phi}_q : K^\times \to E_{\mathrm{short}}(q)(K)$ with kernel $q^\Z$, inducing an injective homomorphism $\Phi_q : K^\times / q^\Z \hookrightarrow E_{\mathrm{short}}(q)(K)$.
+
+\begin{proposition}[Roquette--Tate $\ell$-torsion classification]\label{prop:tate-torsion}
+Let $K$ be a complete algebraically closed ultrametric field of characteristic~$0$, let $q \in K$ satisfy $0 < |q| < 1$, and let $\ell > 2$ be an odd prime. Choose a primitive $\ell$-th root of unity $\zeta \in K^\times$ and an $\ell$-th root $q^{1/\ell} \in K^\times$ of $q$. Then the map
+\[
+  \Psi_{\mathrm{grid}} : \F_\ell^2 \longrightarrow E_{\mathrm{short}}(q)(K)[\ell],
+  \qquad
+  (a, b) \longmapsto \widetilde{\Phi}_q\bigl(\zeta^a (q^{1/\ell})^b\bigr),
+\]
+is an isomorphism of abelian groups.
+\end{proposition}
+
+\begin{proof}
+Because $\widetilde{\Phi}_q : K^\times \to E_{\mathrm{short}}(q)(K)$ is a homomorphism with kernel $q^\Z$~\cite{Roquette1970}, every $(a, b) \in \F_\ell^2$ satisfies $\ell \cdot \Psi_{\mathrm{grid}}(a, b) = \widetilde{\Phi}_q(\zeta^{\ell a} q^b) = O$, and $\Psi_{\mathrm{grid}}$ is injective because $\zeta^a (q^{1/\ell})^b \in q^\Z$ forces $|q|^{b/\ell} \in |q|^\Z$, hence $\ell \mid b$ and then $\zeta^a = 1$, so $\ell \mid a$. On the other hand, the $\ell$-division polynomial $\psi_\ell$ on $E_{\mathrm{short}}(q)$ has degree $(\ell^2 - 1)/2$ and is nonzero, so $E_{\mathrm{short}}(q)(K)[\ell]$ has cardinality at most $1 + 2 \cdot (\ell^2 - 1)/2 = \ell^2$. Since the image of $\Psi_{\mathrm{grid}}$ already has $\ell^2$ distinct elements, $\Psi_{\mathrm{grid}}$ is surjective.
+\end{proof}
+
+We pair the local torsion structure with an elementary criterion for generating $\SL_2$.
+
+\begin{lemma}[Transvection generation and perfection of $\SL_2$]\label{lem:sl2-gen}
+Let $F$ be a field and let $U(b) := \bigl(\begin{smallmatrix} 1 & b \\ 0 & 1 \end{smallmatrix}\bigr) \in \SL_2(F)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If a subgroup $H \le \SL_2(F)$ contains $U(b)$ for every $b \in F$ and contains at least one matrix $g = \bigl(\begin{smallmatrix} \alpha & \beta \\ \gamma & \delta \end{smallmatrix}\bigr) \in H$ with $\gamma \ne 0$, then $H = \SL_2(F)$.
+  \item For every prime $\ell \ge 5$, the commutator subgroup of $\SL_2(\F_\ell)$ is all of $\SL_2(\F_\ell)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~Multiplying $g$ on the left by $U(-\alpha/\gamma)$ and on the right by $U(-\delta/\gamma)$ yields the anti-diagonal matrix $w(\gamma) = \bigl(\begin{smallmatrix} 0 & -\gamma^{-1} \\ \gamma & 0 \end{smallmatrix}\bigr) \in H$. Conjugating $U(b)$ by $w(\gamma)$ produces all lower-triangular transvections $\bigl(\begin{smallmatrix} 1 & 0 \\ c & 1 \end{smallmatrix}\bigr) \in H$ ($c \in F$), and elementary row/column operations with upper and lower transvections generate $\SL_2(F)$.
+
+(ii)~Since $\ell \ge 5$, choose $a \in \F_\ell^\times$ with $a^2 \ne 1$. The commutator of $\operatorname{diag}(a, a^{-1})$ with $U(b)$ equals $U((a^2 - 1) b)$, so $[\SL_2(\F_\ell), \SL_2(\F_\ell)]$ contains all upper transvections, and symmetrically all lower transvections, hence equals $\SL_2(\F_\ell)$ by~(i).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:open-image}]
+Convert $W / \Q$ via a rational Weierstrass change of variables to a short integral model $E : y^2 = x^3 + A x + B$ ($A, B \in \Z$) with $j(E) = j(W)$ and $|j(E)|_p > 1$. By Lemma~\ref{lem:tate-curve}(iii)--(iv), let $q_E \in \Qp^\times$ ($0 < |q_E|_p < 1$) be the unique Tate period of $E$ over $\Qp$ (so $q_E = q_W$ since $j(E) = j(W)$), set $n_p := v_p(q_E) = -v_p(j(E)) \ge 1$, and choose $u \in \Qpbar^\times$ with $u^2 = s_E \in \Qp^\times$. Define the archimedean--$p$-adic constant
+\[
+  C_E := 16{,}000{,}000 \cdot \Bigl(80{,}000 \max\bigl(1, |A|, |B|\bigr)^2\Bigr)^6 \cdot |u^{-2}|_p^6 > 0.
+\]
+Since $p^{n_p \ell}$ grows exponentially in $\ell$ while $C_E \ell^{33}$ grows polynomially, there exists $L_{\mathrm{exp}} \ge 1$ such that $C_E \ell^{33} < p^{n_p \ell}$ for all $\ell \ge L_{\mathrm{exp}}$. Put $L_0 := \max(L_{\mathrm{exp}}, 5, p + 1, n_p + 1)$.
+
+Fix any prime $\ell \ge L_0$. Then $\ell \ge 5$, $\ell \ne p$, and $\ell \nmid n_p$. Using the fixed embedding $\iota : \Qbar \hookrightarrow \Qpbar \hookrightarrow \Cp$, Proposition~\ref{prop:tate-torsion} together with the scaling isomorphism between $E_{\mathrm{short}}(q_E)$ and $E$ over $\Cp$ (and the rational isomorphism $E \cong W$) yields a basis $\Psi : \F_\ell^2 \xrightarrow{\sim} W(\Qbar)[\ell]$ whose first basis vector $e_1 = \Psi(1, 0)$ generates the $\mu_\ell$-line $\langle \zeta_\ell \rangle$ and whose second basis vector $e_2 = \Psi(0, 1)$ corresponds to $q_E^{1/\ell}$.
+
+\emph{Step 1 (Local Kummer transvection).} Over $\Qp(u, \zeta_\ell)$, the ramification index is coprime to $\ell$ (because $\ell \ne p$ and $[\Qp(u, \zeta_\ell) : \Qp] \mid 2(\ell - 1)$), so $v_p(q_E) = n_p$ remains indivisible by $\ell$ in the value group of $\Qp(u, \zeta_\ell)$. Hence $X^\ell - q_E$ is irreducible over $\Qp(u, \zeta_\ell)$, furnishing a local Galois automorphism fixing $\Qp(u, \zeta_\ell)$ and multiplying $q_E^{1/\ell}$ by $\zeta_\ell$. Pulling back via $\iota$ gives $\sigma_{\mathrm{trans}} \in G_\Q$ with $\rho_{W, \ell}(\sigma_{\mathrm{trans}}) = U(1) \in \SL_2(\F_\ell)$. Its powers yield all $U(b)$ ($b \in \F_\ell$).
+
+\emph{Step 2 (Global V\'elu quotient discriminant contradiction).} Suppose toward a contradiction that $\rho_{W, \ell}(G_\Q)$ lies inside the upper Borel subgroup, so that every $\sigma \in G_\Q$ preserves the cyclic subgroup $C := \langle e_1 \rangle \subset E(\Qbar)[\ell]$. Then the finite set $S_\mu := \{x(R) : R \in C \setminus \{O\}\} \subset \Qbar$ (of cardinality at most $\ell$) is $G_\Q$-invariant. For each $x \in S_\mu$ (representing a pair $\{R, -R\}$ in the odd-order subgroup $C \setminus \{O\}$), set the short-Weierstrass V\'elu summands $v_{\mathrm{V}}(x) := 6 x^2 + 2 A$ and $u_{\mathrm{V}}(x) := 4(x^3 + A x + B)$~\cite{Velu1971}, giving the rational quotient invariants
+\begin{align*}
+  A_{\mathrm{V\acute elu}} &:= A - 5 \sum_{x \in S_\mu} v_{\mathrm{V}}(x),
+  \qquad
+  B_{\mathrm{V\acute elu}} := B - 7 \sum_{x \in S_\mu} \bigl(u_{\mathrm{V}}(x) + x v_{\mathrm{V}}(x)\bigr), \\
+  \Delta_{\mathrm{V\acute elu}} &:= -16\bigl(4 A_{\mathrm{V\acute elu}}^3 + 27 B_{\mathrm{V\acute elu}}^2\bigr) \in \Q.
+\end{align*}
+To bound the coordinates of $\ell$-torsion points near infinity both archimedeanly and ultrametrically, pass to formal coordinates $(z, w) := (-x/y, -1/y)$ (with $z(O) = w(O) = 0$), in which $E$ satisfies $w = z^3 + A z w^2 + B w^3$. For any two affine points $P_1 = (z_1, w_1)$ and $P_2 = (z_2, w_2)$ on $E$ with $1 - A z_1(w_2 + w_1) - B(w_2^2 + w_2 w_1 + w_1^2) \ne 0$, the secant (or tangent) line $w = \mu z + \nu$ through $P_1, P_2$ has
+\[
+  \mu := \frac{z_2^2 + z_2 z_1 + z_1^2 + A w_2^2}{1 - A z_1(w_2 + w_1) - B(w_2^2 + w_2 w_1 + w_1^2)},
+  \qquad
+  \nu := w_1 - \mu z_1.
+\]
+Substituting $w = \mu z + \nu$ into $w = z^3 + A z w^2 + B w^3$ produces a cubic in $z$ with leading coefficient $c_3 := 1 + A \mu^2 + B \mu^3$ and quadratic coefficient $c_2 := 2 A \mu \nu + 3 B \mu^2 \nu$; whenever $c_3 \ne 0$ and $1 - B \nu^2 \ne 0$, Vieta's relation for the third intersection point $-(P_1 + P_2)$ yields the exact addition formulas~\cite[IV.1]{SilvermanAEC2009}
+\begin{equation}\label{eq:vieta-formal}
+  z(P_1 + P_2) - (z_1 + z_2) = \frac{2 A \mu \nu + 3 B \mu^2 \nu}{1 + A \mu^2 + B \mu^3},
+  \qquad
+  w(P_1 + P_2) = \mu z(P_1 + P_2) - \nu
+\end{equation}
+(including $P_1 + P_2 = O$, where $z_2 = -z_1$, $w_2 = -w_1$, and $\nu = 0$). We now bound $\Delta_{\mathrm{V\acute elu}}$ in four steps:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \emph{Archimedean $\ell$-torsion bound:} Set $M_0 := \max(1, |A|, |B|)$ and $R_0 := 80{,}000 M_0^2$, and for $R \ge 0$ define the archimedean formal disk around infinity $\mathcal{D}_\infty(R) := \{O\} \cup \{(x, y) \in E(\C) : |x|_\infty \ge 4 M_0,\; |z(P)| \le R\}$. On $|x|_\infty \ge 4 M_0$, the curve equation gives $\frac{1}{2}|x|_\infty^3 \le |y|_\infty^2 \le 2|x|_\infty^3$, whence $\frac{1}{2}|x|_\infty^{-1} \le |z|^2 \le 2|x|_\infty^{-1}$ and $|w| = |y|_\infty^{-1} \le 4|z|^3 \le 4 R^3$. Assuming $M_0 R \le 1/100$ (so $R \le 1/100$), for any $P_1, P_2 \in \mathcal{D}_\infty(R)$ the triangle inequality gives $|1 - A z_1(w_2+w_1) - B(w_2^2 + w_2 w_1 + w_1^2)| \ge 1 - (8 M_0 R^4 + 48 M_0 R^6) \ge 1/2$, $|\mu| \le (3 R^2 + 16 M_0 R^6)/(1/2) \le 8 R^2$, $|\nu| \le 4 R^3 + 8 R^3 = 12 R^3$, $|1 - B \nu^2| \ge 1 - 144 M_0 R^6 \ge 1/2$, $|c_3| \ge 1 - (64 M_0 R^4 + 512 M_0 R^6) \ge 1/2$, and $|c_2| \le 192 M_0 R^5 + 2304 M_0 R^7 \le 200 M_0 R^5$ (as $2304 R^2 \le 8$). Hence~\eqref{eq:vieta-formal} yields $|z(P_1 + P_2) - (z_1 + z_2)| \le 400 M_0 R^5$. Moreover, if $|z(P_1 + P_2)| \le R$ and $P_1 + P_2 \ne O$, then $|w(P_1 + P_2)| \le 8 R^3 + 12 R^3 = 20 R^3 < (16 M_0^2)^{-1}$ (as $320 M_0^2 R^3 < 1$), so $|y(P_1 + P_2)|_\infty > 16 M_0^2$, which forces $|x(P_1 + P_2)|_\infty \ge 4 M_0$ (since $|x|_\infty < 4 M_0$ implies $|y|_\infty^2 \le 69 M_0^3 < (16 M_0^2)^2$) and thus $P_1 + P_2 \in \mathcal{D}_\infty(R)$. Now if $P = (x, y) \in E(\C)[\ell]$ had $|x|_\infty > R_0 \ell^4 \ge 4 M_0$, then $r_0 := |z(P)|$ would satisfy $0 < r_0^2 \le 2/|x|_\infty < (200 M_0 \ell^2)^{-2}$, so setting $R := 2 \ell r_0 < (100 M_0 \ell)^{-1}$ gives $M_0 R \le 1/100$, $P \in \mathcal{D}_\infty(R)$, and $\ell \cdot 400 M_0 R^4 < 1/2$. Induction on $k \in \{0, \dots, \ell\}$ keeps $k P \in \mathcal{D}_\infty(R)$ with $|z(k P) - k z(P)| \le k \cdot 400 M_0 R^5 \le R/2$ (hence $|z(k P)| \le \ell r_0 + R/2 = R$); at $k = \ell$ this yields $|z(\ell P) - \ell z(P)| < R/2 = \ell r_0 = |\ell z(P)|$, contradicting $z(\ell P) = 0$. Therefore every affine $P = (x, y) \in E(\C)[\ell]$ satisfies $|x|_\infty \le R_0 \ell^4$.
+  \item \emph{Ultrametric integrality at every finite prime $q'$:} Over $\C_{q'}$, since $|A|_{q'}, |B|_{q'} \le 1$, for $0 < r < 1$ define the ultrametric formal disk $\mathcal{D}_{q'}(r) := \{O\} \cup \{(x, y) \in E(\C_{q'}) : |x|_{q'} > 1,\; |z(P)|_{q'} \le r\}$. On $|x|_{q'} > 1$, the strong triangle inequality gives $|y|_{q'}^2 = |x|_{q'}^3$, whence $|z|_{q'}^2 = |x|_{q'}^{-1} < 1$ and $|w|_{q'} = |y|_{q'}^{-1} = |z|_{q'}^3 \le r^3$. For any $P_1, P_2 \in \mathcal{D}_{q'}(r)$, the strong triangle inequality in~\eqref{eq:vieta-formal} gives $|1 - A z_1(w_2+w_1) - B(w_2^2 + w_2 w_1 + w_1^2)|_{q'} = 1$, $|\mu|_{q'} \le r^2$, $|\nu|_{q'} \le r^3$, $|1 - B\nu^2|_{q'} = 1$, $|c_3|_{q'} = 1$, and $|c_2|_{q'} \le \max(r^5, r^7) = r^5$, hence $|z(P_1 + P_2) - (z_1 + z_2)|_{q'} \le r^5$, $|z(P_1 + P_2)|_{q'} \le r$, and $|w(P_1 + P_2)|_{q'} \le r^3 < 1$ (forcing $|y(P_1 + P_2)|_{q'} > 1$ and therefore $|x(P_1 + P_2)|_{q'} > 1$ whenever $P_1 + P_2 \ne O$, since $|x|_{q'} \le 1$ implies $|y|_{q'} \le 1$). Thus $\mathcal{D}_{q'}(r)$ is closed under addition. For any affine $P = (x, y) \in E(\C_{q'})[\ell]$ with $|x|_{q'} > 1$, setting $r := |z(P)|_{q'} = |x|_{q'}^{-1/2} < 1$ gives inductively $|z(\ell P) - \ell z(P)|_{q'} \le r^5$; since $\ell P = O$, this forces $|\ell|_{q'} r \le r^5$, so $|\ell|_{q'} \le r^4 = |x|_{q'}^{-2}$, i.e., $|x|_{q'}^2 |\ell|_{q'} \le 1$. Thus $|x|_{q'} \le 1$ whenever $q' \ne \ell$ (where $|\ell|_{q'} = 1$), while $|x|_\ell^2 \le \ell$ at $q' = \ell$ (where $|\ell|_\ell = \ell^{-1}$); in both cases, $|\ell x|_{q'} \le 1$ for every prime $q'$ and every $x \in S_\mu$.
+  \item \emph{Integrality and archimedean bound for $N := \ell^6 \Delta_{\mathrm{V\acute elu}}$:} Under the homothety $(x, A, B) \mapsto (\ell x, \ell^2 A, \ell^3 B)$, the V\'elu discriminant satisfies $\Delta_{\mathrm{V\acute elu}}(\ell S_\mu, \ell^2 A, \ell^3 B) = \ell^6 \Delta_{\mathrm{V\acute elu}}(S_\mu, A, B)$. Since $|\ell x|_{q'} \le 1$ for all $x \in S_\mu$ and $|\ell^2 A|_{q'}, |\ell^3 B|_{q'} \le 1$ at every prime $q'$, the rational number $N := \ell^6 \Delta_{\mathrm{V\acute elu}} \in \Q$ satisfies $|N|_{q'} \le 1$ for every prime $q'$, hence $N \in \Z$. At the archimedean place, substituting $|x|_\infty \le R_0 \ell^4$ and $\#S_\mu \le \ell$ into $v_{\mathrm{V}}(x) = 6 x^2 + 2 A$ and $u_{\mathrm{V}}(x) + x v_{\mathrm{V}}(x) = 10 x^3 + 6 A x + 4 B$ gives $|v_{\mathrm{V}}(x)|_\infty \le 8 R_0^2 \ell^8$ and $|u_{\mathrm{V}}(x) + x v_{\mathrm{V}}(x)|_\infty \le 20 R_0^3 \ell^{12}$, hence $|A_{\mathrm{V\acute elu}}|_\infty \le 41 R_0^2 \ell^9$ and $|B_{\mathrm{V\acute elu}}|_\infty \le 141 R_0^3 \ell^{13}$; therefore
+    \[
+      |\Delta_{\mathrm{V\acute elu}}|_\infty
+      \le 16\bigl(4 \cdot 41^3 + 27 \cdot 141^2\bigr) R_0^6 \ell^{27}
+      = 12{,}999{,}536 R_0^6 \ell^{27}
+      \le 16{,}000{,}000 R_0^6 \ell^{27},
+    \]
+    and consequently $|N|_\infty = \ell^6 |\Delta_{\mathrm{V\acute elu}}|_\infty \le 16{,}000{,}000 R_0^6 \ell^{33}$.
+  \item \emph{Local $p$-adic comparison and product-formula contradiction:} Over $\Cp$, the homothety $\lambda_E := u^{-2} \in \Cp^\times$ satisfies $A = \lambda_E^2 A_{\mathrm{short}}(q_E)$ and $B = \lambda_E^3 B_{\mathrm{short}}(q_E)$ and carries the $\mu_\ell$-subgroup of $E_{\mathrm{short}}(q_E)$ onto $C$. On the Tate uniformization, the $\mu_\ell$-quotient isogeny $\phi : \Cp^\times / q_E^\Z \to \Cp^\times / (q_E^\ell)^\Z$ ($u \mapsto u^\ell$) pulls back the invariant differential $du'/u'$ to $\ell\, du/u$; rescaling the target short model $E_{\mathrm{short}}(q_E^\ell)$ by $\ell^{-1}$ so that the differential pullback matches V\'elu's normalized isogeny~\cite{Velu1971} yields $A_{\mathrm{V\acute elu},\mu_\ell} = \ell^4 A_{\mathrm{short}}(q_E^\ell)$, $B_{\mathrm{V\acute elu},\mu_\ell} = \ell^6 B_{\mathrm{short}}(q_E^\ell)$, and exact discriminant $\Delta_{\mathrm{V\acute elu},\mu_\ell} = \ell^{12} \Delta(E_{q_E^\ell})$. By homothety, $\Delta_{\mathrm{V\acute elu}} = \lambda_E^6 \ell^{12} \Delta(E_{q_E^\ell})$ in $\Cp$. Because $\ell \ne p$, we have $|\ell|_p = 1$, and Lemma~\ref{lem:tate-curve}(ii) gives $|\Delta(E_{q_E^\ell})|_p = |q_E^\ell|_p = p^{-n_p \ell}$. Hence
+    \[
+      |N|_p = |\ell^6 \Delta_{\mathrm{V\acute elu}}|_p = |\lambda_E|_p^6 \cdot p^{-n_p \ell} = |u^{-2}|_p^6 \cdot p^{-n_p \ell} > 0.
+    \]
+\end{enumerate}
+In particular $N \in \Z \setminus \{0\}$, so the product inequality $1 \le |N|_\infty |N|_p$ yields $p^{n_p \ell} \le |N|_\infty |u^{-2}|_p^6 \le C_E \ell^{33}$, contradicting $\ell \ge L_{\mathrm{exp}}$.
+
+Therefore there exists $\sigma_{\mathrm{move}} \in G_\Q$ whose matrix $g = \rho_{W, \ell}(\sigma_{\mathrm{move}}) \in \GL_2(\F_\ell)$ has nonzero $(1, 0)$-entry $\gamma \ne 0$. Conjugating $U(1)$ by $g$ yields $g U(1) g^{-1} \in \rho_{W, \ell}(G_\Q) \cap \SL_2(\F_\ell)$ with $(1, 0)$-entry $-\gamma^2 / \det(g) \ne 0$. By Lemma~\ref{lem:sl2-gen}(i), $\rho_{W, \ell}(G_\Q) \supseteq \SL_2(\F_\ell)$. Since $\ell \ge 5$, Lemma~\ref{lem:sl2-gen}(ii) implies by induction on $k$ that $\rho_{W, \ell}(G_\Q^{(k)}) \supseteq \SL_2(\F_\ell)$ for every $k \ge 0$, whence $\rho_{W, \ell}(H) \supseteq \SL_2(\F_\ell)$ for every $H \ge G_\Q^{(k)}$.
+\end{proof}
+
+\section{Complex Jacobi Theta Uniformization and the Exact Height--Period Identity}\label{sec:periods}
+
+Let $E : y^2 = x^3 + A x + B$ ($A, B \in \Z$, $4 A^3 + 27 B^2 \ne 0$) be an integral short Weierstrass model with $|j(E)|_p > 1$ for some prime $p$. Note that $j(E) \notin \{0, 1728\}$, so $A \ne 0$ and $B \ne 0$.
+
+\begin{proposition}[Real-$q$ uniformization and theta height identity]\label{prop:real-tate}
+Let $E : y^2 = x^3 + A x + B$ with $A, B \in \Z$, $4 A^3 + 27 B^2 \ne 0$, $A \ne 0$, and $B \ne 0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item There exist $\tau \in \Hh = \{z \in \C : \operatorname{Im} z > 0\}$ and real numbers $q_r, \omega_1 \in \R$ with $0 < |q_r| < 1$, $\omega_1 > 0$, $e^{2\pi i \tau} = q_r$, and
+    \[
+      \left(\frac{2\pi i}{\omega_1}\right)^4 A_{\mathrm{short}}(q_r) = A,
+      \qquad
+      \left(\frac{2\pi i}{\omega_1}\right)^6 B_{\mathrm{short}}(q_r) = B.
+    \]
+    The resulting complex analytic uniformization $\Phi_{\C} : \C / \Lambda \xrightarrow{\sim} E(\C)$ ($\Lambda := \Z \omega_1 + \Z \omega_2$, $\omega_2 := \omega_1 \tau$), defined via $u(z) := e^{2\pi i z / \omega_1}$ and $E_{\mathrm{short}}(q_r)$, is a group isomorphism.
+  \item Set $\theta_{\mathrm{sym}}(z) := \bigl(e^{\pi i z / \omega_1} - e^{-\pi i z / \omega_1}\bigr) \prod_{n=1}^\infty (1 - q_r^n u(z))(1 - q_r^n u(z)^{-1})$ and $\psi_\theta(z_S, z) := \theta_{\mathrm{sym}}(z - z_S) / \theta_{\mathrm{sym}}(z + z_S)$. Suppose $S = (x_S, y_S) \in E(\Q)$ is a non-torsion rational point with $2S = (x_{2S}, y_{2S})$, real uniformizing coordinate $z_S \in \R$ ($\Phi_{\C}(z_S) = S$), and $q' \mid d(S)$ for every prime $q' \mid 2(4A^3 + 27B^2)$. Define the rational factor
+    \begin{equation}\label{eq:rat-factor}
+      r_S := \left|\frac{4 y_S y_{2S}\, d(S)^4}{x_{2S} - x_S}\right| \in \Q_{> 0}.
+    \end{equation}
+    Then $\psi_\theta(z_S, 3 z_S) / \psi_\theta(z_S, 2 z_S)$ is nonzero and real, and
+    \begin{equation}\label{eq:four-h-theta}
+      4 \hhat_E(S) = \log \left|\frac{\psi_\theta(z_S, 3 z_S)}{\psi_\theta(z_S, 2 z_S)}\right| + \log r_S.
+    \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)~Set $J := j(E) = 1728 \cdot 4 A^3 / (4 A^3 + 27 B^2) \in \R$. Since $B \ne 0$, we have $J - 1728 = -1728 \cdot 27 B^2 / (4 A^3 + 27 B^2) \ne 0$, so either $J > 1728$ or $J < 1728$. On the imaginary ray $\tau = i t$ ($t > 0$, $q_r = e^{-2\pi t} \in (0, 1)$), the modular invariants $E_4(\tau), E_6(\tau), \Delta(\tau)$ are real with $\Delta(it) > 0$, $j(i) = 1728$ ($E_6(i) = 0$), and as $t \to +\infty$, $E_4(it) \to 1$, $E_6(it) \to 1 > 0$, and $\Delta(it) \to 0^+$, so $j$ maps $i\R_{>0}$ onto $[1728, +\infty)$. Similarly, on the shifted ray $\tau = \frac{1}{2} + it$ ($t > 0$, $q_r = -e^{-2\pi t} \in (-1, 0)$), we have $\Delta(\frac{1}{2} + it) < 0$, $j(\frac{1+i}{2}) = 1728$ ($E_6(\frac{1+i}{2}) = 0$), and as $t \to +\infty$, $E_4 \to 1$, $E_6 \to 1 > 0$, and $\Delta \to 0^-$, so $j$ maps $\frac{1}{2} + i\R_{>0}$ onto $(-\infty, 1728]$.
+
+When $J > 1728$, choose $T > 1$ large enough that $E_6(iT) > 0$ and $j(iT) > J$, and take the largest solution $t^* := \max\{t \in [1, T] : j(it) = J\} \in (1, T)$ (which exists by the intermediate value theorem and continuity of $j$ on $[1, T]$). Since $j(it) > J > 1728$ for all $t \in (t^*, T]$ and $j(it^*) = J \ne 1728$, the continuous function $E_6(it)$ never vanishes on $[t^*, T]$ (as $E_6(\tau) = 0$ implies $j(\tau) = 1728$); by connectedness and $E_6(iT) > 0$, we obtain $E_6(it^*) > 0$. Applying the modular inversion $\bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr) \in \SL_2(\Z)$ sends $\tau = it^* \mapsto i/t^*$, preserving $j(i/t^*) = j(it^*) = J$ while flipping the sign $E_6(i/t^*) = -(t^*)^6 E_6(it^*) < 0$. Symmetrically, when $J < 1728$, taking $t^* := \max\{t \in [1/2, T] : j(\frac{1}{2} + it) = J\} \in (1/2, T)$ for $T$ sufficiently large gives $j(\frac{1}{2} + it) < J < 1728$ on $(t^*, T]$ and hence $E_6(\frac{1}{2} + it^*) > 0$, and applying $\bigl(\begin{smallmatrix} 1 & -1 \\ 2 & -1 \end{smallmatrix}\bigr) \in \SL_2(\Z)$ sends $\frac{1}{2} + it^* \mapsto \frac{1}{2} + \frac{i}{4t^*}$, preserving $j$ while flipping the sign $E_6(\frac{1}{2} + \frac{i}{4t^*}) = -64 (t^*)^6 E_6(\frac{1}{2} + it^*) < 0$.
+
+In both cases, selecting either $t^*$ or its modular involution partner produces $\tau \in \Hh$ and $q_r = e^{2\pi i \tau} \in (-1, 1) \setminus \{0\}$ such that $j(\tau) = J$ and $-E_6(\tau) B > 0$. Set $r_0 := \bigl(-E_6(\tau) / (864 B)\bigr)^{1/6} > 0$ and $\omega_1 := 2\pi r_0 > 0$, so that $\lambda := 2\pi i / \omega_1 = i / r_0$. Using $A_{\mathrm{short}}(q_r) = -E_4(\tau)/48$ and $B_{\mathrm{short}}(q_r) = E_6(\tau)/864$, we get $\lambda^6 B_{\mathrm{short}}(q_r) = -r_0^{-6} E_6(\tau)/864 = B$. Putting $A' := \lambda^4 A_{\mathrm{short}}(q_r) \in \R$, the equality of $j$-invariants $1728 \cdot 4 (A')^3 / (4 (A')^3 + 27 B^2) = J$ with $B \ne 0$ forces $(A')^3 = A^3$, hence $A' = A$ by injectivity of $x \mapsto x^3$ on $\R$. Over $\C$, the complex Tate parametrization $\C^\times \to E_{\mathrm{short}}(q_r)(\C)$ is a group homomorphism with kernel $q_r^\Z$, so composition with $z \mapsto e^{2\pi i z / \omega_1}$ gives $\C / \Lambda \xrightarrow{\sim} E(\C)$.
+
+(ii)~Set $\sigma_E(z) := \theta_{\mathrm{sym}}(z) / \theta'_{\mathrm{sym}}(0)$. Because $S$ satisfies the bad-prime divisibility condition of Proposition~\ref{prop:den-doubling}(i), induction gives $d(2^{n+1} S) = 2 |b(2^n S)|\, d(2^n S) = 2 |y(2^n S)|\, d(2^n S)^4$ with zero cancellation at every prime. On the analytic side, the normalized theta function satisfies the duplication identity $\sigma_E(2w) = C_{\mathrm{doub}} Y_E(w) \sigma_E(w)^4$ with $C_{\mathrm{doub}}^2 = 4$ (so $|C_{\mathrm{doub}}| = 2$), matching the denominator recurrence on the nose: $d(2^{n+1} S)/|\sigma_E(2^{n+1} z_S)| = \bigl(d(2^n S)/|\sigma_E(2^n z_S)|\bigr)^4$ for all $n \ge 0$. Consider $F(w) := \max(1, |X_E(w)|)\, |\sigma_E(w)|^2$ on $\R \setminus \omega_1 \Z$. Because $X_E(w) = w^{-2} + O(1)$ and $\sigma_E(w) = w + O(w^3)$ near $w = 0$, $F$ extends continuously across $\omega_1 \Z$ with $F(m\omega_1) = 1$, is $\omega_1$-periodic, and is strictly positive everywhere on the compact interval $[0, \omega_1]$. Hence $F$ is bounded both above and away from $0$ on $\R$, so $|\log F(w)|$ is uniformly bounded on $\R$ and $4^{-n} \log F(2^n z_S) \to 0$ as $n \to \infty$. Since $\log\max(|a(2^n S)|, d(2^n S)^2) = 2\log d(2^n S) + \log\max(1, |X_E(2^n z_S)|) = 2\log\bigl(d(2^n S)/|\sigma_E(2^n z_S)|\bigr) + \log F(2^n z_S)$, telescoping $2\hhat_E(S) = \lim_{n\to\infty} 4^{-n} \log \max(|a(2^n S)|, d(2^n S)^2)$ yields the exact formula $\hhat_E(S) = \log\bigl(d(S) / |\sigma_E(z_S)|\bigr)$. Now apply the duplication identity at $z_S$ and $2 z_S$ together with the three-term identity $\sigma_E(3 z_S)\sigma_E(z_S) = -(x_{2S} - x_S)\sigma_E(2 z_S)^2 \sigma_E(z_S)^2$ to obtain
+\[
+  \frac{\psi_\theta(z_S, 3 z_S)}{\psi_\theta(z_S, 2 z_S)}
+  = \frac{\sigma_E(2 z_S)\, \sigma_E(3 z_S)}{\sigma_E(4 z_S)\, \sigma_E(z_S)}
+  = -\frac{x_{2S} - x_S}{4 y_S y_{2S}\, \sigma_E(z_S)^4}.
+\]
+Taking the logarithm of the absolute value and adding $\log r_S = \log|4 y_S y_{2S}\, d(S)^4 / (x_{2S} - x_S)|$ cancels all algebraic factors and leaves $\log\bigl(d(S)^4 / |\sigma_E(z_S)|^4\bigr) = 4 \hhat_E(S)$, proving~\eqref{eq:four-h-theta}. Reality of the theta ratio follows because $q_r \in \R$ and $z_S \in \R$, so $\theta_{\mathrm{sym}}(m z_S) \in i \R \setminus \{0\}$ for every $m \ge 1$ (since $S$ is non-torsion), making the quotient of two products of two purely imaginary numbers real and nonzero.
+\end{proof}
+
+To express $\log|\psi_\theta(z_S, 3 z_S) / \psi_\theta(z_S, 2 z_S)|$ as a depth-$1$ period of algebraic differentials on a punctured elliptic curve, consider the smooth affine curve $E_S^\circ$ over a subfield $k \subset \C$ (we use $k = \Q(i)$ in Section~\ref{sec:heisenberg}) obtained by deleting the point at infinity, the $2$-torsion points $\{Y = 0\}$, and the pair of poles $\{X = x_S\}$ (corresponding to $\pm S$):
+\[
+  E_S^\circ := \operatorname{Spec} k\bigl[X, Y, (2Y)^{-1}, (X - x_S)^{-1}\bigr] / (Y^2 - X^3 - A X - B).
+\]
+On $E_S^\circ$, define the algebraic $1$-forms of the first, second, and third kind:
+\begin{equation}\label{eq:three-forms}
+  \omega_{\mathrm{I}} := \frac{dX}{2Y},
+  \qquad
+  \omega_{\mathrm{II}} := X \frac{dX}{2Y},
+  \qquad
+  \xi_S := \frac{2 y_S}{X - x_S} \frac{dX}{2Y}.
+\end{equation}
+Notice that $\xi_S$ has simple poles at $S$ and $-S$ with residues $+1$ and $-1$, respectively. Correspondingly, define the punctured uniformization domain
+\[
+  \Omega_S := \C \setminus \Bigl(\tfrac{1}{2}\Lambda \cup (z_S + \Lambda) \cup (-z_S + \Lambda)\Bigr) \subset \C.
+\]
+Since the deleted set is a countable closed subset of $\C$, $\Omega_S$ is path-connected, and the restriction $\varphi_S : \Omega_S \to E_S^\circ(\C)$ of $\Phi_{\C}$ is a $\Z \times \Z$ lattice-quotient covering map (in which small loops around the punctures $\pm z_S + \Lambda$ remain non-contractible). On $\Omega_S$, the logarithmic derivative of $\psi_\theta(z_S, z)$ relates directly to $\xi_S$ and $\omega_{\mathrm{I}}$ via the Weierstrass addition formula, yielding the exact period identity below.
+
+\begin{theorem}[Punctured loop periods and the exact height--period identity]\label{thm:period-identity}
+Under the hypotheses of Proposition~\ref{prop:real-tate}(ii), let $3S = (x_{3S}, y_{3S})$ and set $\lambda_S := (y_{2S} - y_S)/(x_{2S} - x_S) \in \Q$. Then $u_2 := 2 z_S$ and $u_3 := 3 z_S$ lie in $\Omega_S$ and project under $\varphi_S$ to the $k$-rational points $2S, 3S \in E_S^\circ(k)$. Moreover, there exist fundamental loops $\gamma_1, \gamma_2$ on $E_S^\circ(\C)$ based at $2S$, a path $p_S$ on $E_S^\circ(\C)$ from $2S$ to $3S$ (lifting to a path in $\Omega_S$ from $2 z_S$ to $3 z_S$), and an integer $k_S \in \Z$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $\int_{\gamma_1} \omega_{\mathrm{I}} = \omega_1$, $\int_{\gamma_2} \omega_{\mathrm{I}} = \omega_2 = \omega_1 \tau$, $\int_{p_S} \omega_{\mathrm{I}} = z_S$, and the Legendre relation holds:
+    \begin{equation}\label{eq:legendre}
+      \omega_1 \eta_2 - \omega_2 \eta_1 = 2\pi i,
+      \qquad
+      \text{where } \eta_j := \int_{\gamma_j} \omega_{\mathrm{II}} \quad (j = 1, 2).
+    \end{equation}
+  \item For every closed loop $\gamma$ on $E_S^\circ(\C)$ based at $2S$, there exist $(m_1, m_2) \in \Z^2$ and a residue winding integer $w_S \in \Z$ such that $\int_\gamma \omega_{\mathrm{I}} = m_1 \omega_1 + m_2 \omega_2$, $\int_\gamma \omega_{\mathrm{II}} = m_1 \eta_1 + m_2 \eta_2$, and
+    \begin{equation}\label{eq:third-loop}
+      \int_\gamma \xi_S
+      = -2\left(\int_{p_S} \omega_{\mathrm{II}} + \lambda_S\right) \int_\gamma \omega_{\mathrm{I}}
+        + 2 \left(\int_{p_S} \omega_{\mathrm{I}}\right) \int_\gamma \omega_{\mathrm{II}}
+        + w_S \cdot 2\pi i.
+    \end{equation}
+  \item The canonical N\'eron--Tate height satisfies the exact polynomial period identity
+    \begin{align}\label{eq:eight-omega-height}
+      8 \omega_1 \hhat_E(S)
+      &= 2 \omega_1 \int_{p_S} \xi_S
+        + 4 \omega_1 \left(\int_{p_S} \omega_{\mathrm{II}}\right)\left(\int_{p_S} \omega_{\mathrm{I}}\right)
+        - 4 \eta_1 \left(\int_{p_S} \omega_{\mathrm{I}}\right)^2 \notag\\
+      &\quad + 4 \lambda_S \omega_1 \int_{p_S} \omega_{\mathrm{I}}
+        + 2 \omega_1 \log r_S
+        - k_S \omega_1 (2\pi i).
+    \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $S$ is non-torsion, $m z_S \notin \Lambda$ for every integer $m \ge 1$; in particular, $2 z_S$ and $3 z_S$ avoid $\frac{1}{2}\Lambda$ and $\pm z_S + \Lambda$, so $u_2, u_3 \in \Omega_S$. Since $\Omega_S$ is path-connected, we choose paths $\delta_1 : u_2 \to u_2 + \omega_1$, $\delta_2 : u_2 \to u_2 + \omega_2$, and $\delta_p : u_2 \to u_3$ in $\Omega_S$ and project them under $\varphi_S$ to $\gamma_1, \gamma_2, p_S$ on $E_S^\circ(\C)$.
+
+Define the negative logarithmic derivative $Z_E(z) := -\theta'_{\mathrm{sym}}(z) / \theta_{\mathrm{sym}}(z)$ on $\C \setminus \Lambda$ and set $\eta_{\mathrm{scale}} := (2\pi i / \omega_1)^2 \bigl(2 s_1(q_r) - \frac{1}{12}\bigr)$. Pulling back~\eqref{eq:three-forms} along $\varphi_S$ gives $\varphi_S^* \omega_{\mathrm{I}} = dz$ and $\varphi_S^* \omega_{\mathrm{II}} = X_E(z)\, dz = \wp_{\Lambda}(z)\, dz$ on the short Weierstrass model. Since $Z_E'(z) = X_E(z) + \eta_{\mathrm{scale}}$, the function $Z_E(z) - \eta_{\mathrm{scale}} z$ is a holomorphic primitive of $\varphi_S^* \omega_{\mathrm{II}}$ on $\C \setminus \Lambda$, giving $\eta_1 = -\eta_{\mathrm{scale}} \omega_1$ and $\eta_2 = \frac{2\pi i}{\omega_1} - \eta_{\mathrm{scale}} \omega_2$. Immediately $\omega_1 \eta_2 - \omega_2 \eta_1 = 2\pi i$, proving~\eqref{eq:legendre}.
+
+Next, differentiating $\psi_\theta(z_S, z) = \theta_{\mathrm{sym}}(z - z_S)/\theta_{\mathrm{sym}}(z + z_S)$ on $\Omega_S$ gives
+\[
+  \frac{\psi'_\theta(z_S, z)}{\psi_\theta(z_S, z)}
+  = \frac{2 y_S}{X_E(z) - x_S} + 2 Z_E(z_S),
+\]
+so integrating along any path $\delta : v_0 \to v_1$ in $\Omega_S$ yields
+\begin{equation}\label{eq:psi-exp}
+  \frac{\psi_\theta(z_S, v_1)}{\psi_\theta(z_S, v_0)}
+  = \exp\!\left(\int_{\varphi_S \circ \delta} \xi_S + 2 Z_E(z_S)(v_1 - v_0)\right).
+\end{equation}
+On a closed loop $\gamma$ based at $2S$ lifting to $\delta : u_2 \to u_2 + m_1 \omega_1 + m_2 \omega_2$, the quasi-periodicity of $\theta_{\mathrm{sym}}$ gives $\psi_\theta(z_S, u_2 + m_1\omega_1 + m_2\omega_2) / \psi_\theta(z_S, u_2) = \exp(m_2 \cdot 2 \frac{2\pi i}{\omega_1} z_S)$. Comparing with~\eqref{eq:psi-exp} yields
+\[
+  \int_\gamma \xi_S
+  = -2 Z_E(z_S) \int_\gamma \omega_{\mathrm{I}} + m_2 \cdot \frac{4\pi i}{\omega_1} z_S + w_S \cdot 2\pi i
+\]
+for some $w_S \in \Z$. On the other hand, evaluating the chord-slope addition identity $Z_E(2 z_S + z_S) - Z_E(2 z_S) - Z_E(z_S) = -\lambda_S$ shows
+\[
+  \int_{p_S} \omega_{\mathrm{II}} = \bigl(Z_E(3 z_S) - Z_E(2 z_S)\bigr) - \eta_{\mathrm{scale}} z_S
+  = Z_E(z_S) - \lambda_S - \eta_{\mathrm{scale}} z_S,
+\]
+so $Z_E(z_S) = \bigl(\int_{p_S} \omega_{\mathrm{II}} + \lambda_S\bigr) + \eta_{\mathrm{scale}} z_S$. Substituting this expression for $Z_E(z_S)$ and eliminating $\eta_{\mathrm{scale}}$ via $\eta_1 = -\eta_{\mathrm{scale}}\omega_1$ and $\eta_2 = \frac{2\pi i}{\omega_1} - \eta_{\mathrm{scale}} \omega_2$ cancels $\tau$ identically and proves~\eqref{eq:third-loop}.
+
+Finally, applying~\eqref{eq:psi-exp} to $\delta_p : 2 z_S \to 3 z_S$ gives
+\[
+  \left(\frac{\psi_\theta(z_S, 3 z_S)}{\psi_\theta(z_S, 2 z_S)}\right)^2
+  = \exp\!\left(2 \int_{p_S} \xi_S + 4 Z_E(z_S) z_S\right).
+\]
+Since the left-hand side is strictly positive (by Proposition~\ref{prop:real-tate}(ii), the ratio is real and nonzero), its real logarithm $2\log|\psi_\theta(z_S, 3 z_S) / \psi_\theta(z_S, 2 z_S)|$ differs from the exponent $2\int_{p_S} \xi_S + 4 Z_E(z_S) z_S$ by an integer multiple $k_S \cdot 2\pi i$ ($k_S \in \Z$). Substituting $2\log|\psi_\theta(z_S, 3z_S)/\psi_\theta(z_S, 2z_S)| = 8\hhat_E(S) - 2\log r_S$ from~\eqref{eq:four-h-theta}, multiplying by $\omega_1$, and substituting $Z_E(z_S) = \int_{p_S} \omega_{\mathrm{II}} + \lambda_S - (\eta_1/\omega_1) z_S$ with $z_S = \int_{p_S} \omega_{\mathrm{I}}$ gives~\eqref{eq:eight-omega-height}.
+\end{proof}
+
+\section{Division-Cover Monodromy, Bashmakov--Sah Isolation, and the Heisenberg Obstruction}\label{sec:heisenberg}
+
+Fix an integral short Weierstrass curve $E : y^2 = x^3 + A x + B$ ($A, B \in \Z$, $|j(E)|_p > 1$) and real-$q$ uniformization parameters $(\tau, q_r, \omega_1)$ as in Proposition~\ref{prop:real-tate}(i). We work over the Gaussian base field $K_{\mathrm{gauss}} := \Q(i) \subset \C$ with absolute Galois group $G_{K_{\mathrm{gauss}}} = \operatorname{Gal}(\Qbar / \Q(i))$.
+
+For any rational point $S \in E(\Q)$ satisfying the hypotheses of Proposition~\ref{prop:real-tate}(ii) (in particular $S$ is non-torsion, so $2S, 3S \in E_S^\circ(K_{\mathrm{gauss}})$) and any integer $m \ge 1$, the multiplication-by-$m$ morphism $[m] : E \to E$ restricts to a finite \'etale covering over $E_S^\circ$ whose fiber over $2S$ consists of the points $\Phi_{\C}\bigl((2 z_S + a \omega_1 + b \omega_2)/m\bigr)$ for $(a, b) \in (\Z / m\Z)^2$, and similarly over $3S$. Path transport along any lift $\delta : u_0 \to u_1$ in $\Omega_S$ shifts a division point $\Phi_{\C}(z_{1,0})$ ($m z_{1,0} \equiv u_0 \pmod{\Lambda}$) to $\Phi_{\C}\bigl(z_{1,0} + (u_1 - u_0)/m\bigr)$. In particular, fixing the analytic $\ell$-power torsion compatible bases
+\[
+  \Psi_{\mathrm{an}, n} : (\Z / \ell^{n+1}\Z)^2 \xrightarrow{\;\sim\;} E(\Qbar)[\ell^{n+1}],
+  \qquad
+  (a, b) \longmapsto \Phi_{\C}\!\left(\frac{a \omega_1 + b \omega_2}{\ell^{n+1}}\right)
+\]
+and the canonical division points $S / \ell^{n+1} := \Phi_{\C}(z_S / \ell^{n+1}) \in E(\Qbar)$, transport along the fundamental loops $\gamma_1, \gamma_2$ translates the $[\ell^{n+1}]$-fiber by the generators $\Psi_{\mathrm{an}, n}(1, 0)$ and $\Psi_{\mathrm{an}, n}(0, 1)$, respectively.
+
+\begin{proposition}[Bashmakov--Sah Kummer isolation over $\Q(i)$]\label{prop:bashmakov-sah}
+Let $r \ge 1$ and let $Q = (Q_0, \dots, Q_{r-1})$ be a $\Z$-linearly independent family in $E(\Q)$, where each $Q_i$ satisfies the hypotheses of Proposition~\ref{prop:real-tate}(ii) (with real uniformizing coordinate $z_{Q_i} \in \R$ and canonical division points $Q_i / \ell^{n+1} = \Phi_{\C}(z_{Q_i} / \ell^{n+1})$). Then for every $L_{\mathrm{extra}} \ge 1$, there exist a prime $\ell \ge \max(5, L_{\mathrm{extra}})$ and elements $g_1, g_0, \sigma_1 \in G_{K_{\mathrm{gauss}}}$ such that the commutators
+\[
+  \tau_1 := g_1 \sigma_1 g_1^{-1} \sigma_1^{-1},
+  \qquad
+  \tau_0 := g_0 \sigma_1 g_0^{-1} \sigma_1^{-1},
+  \qquad
+  \gamma_{\mathrm{heis}} := \tau_1 \tau_0 \tau_1^{-1} \tau_0^{-1}
+\]
+satisfy:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $n \ge 0$, both $\tau_1$ and $\tau_0$ act trivially on $E(\Qbar)[\ell^{n+1}]$.
+  \item For every $n \ge 0$ and every $i \in \{1, \dots, r-1\}$, both $\tau_1$ and $\tau_0$ fix $Q_i / \ell^{n+1}$.
+  \item At $i = 0$ and level $n = 0$,
+    \[
+      \tau_1(Q_0 / \ell) = Q_0 / \ell + \Psi_{\mathrm{an}, 0}(2, 0),
+      \qquad
+      \tau_0(Q_0 / \ell) = Q_0 / \ell + \Psi_{\mathrm{an}, 0}(0, 2).
+    \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:open-image} applied to $H = G_{K_{\mathrm{gauss}}} \ge G_\Q^{(1)}$, there is a cutoff $L_0$ such that $\rho_{E, \ell}(G_{K_{\mathrm{gauss}}}) \supseteq \SL_2(\F_\ell)$ for every prime $\ell \ge L_0$. Changing basis from the $p$-adic torsion basis to $\Psi_{\mathrm{an}, 0}$ conjugates $\SL_2(\F_\ell)$ to itself (since $\SL_2(\F_\ell) \trianglelefteq \GL_2(\F_\ell)$), so $\rho_{\Psi_{\mathrm{an}, 0}}(G_{K_{\mathrm{gauss}}}) \supseteq \SL_2(\F_\ell)$. Furthermore, there is a cutoff $L_{\mathrm{MW}} \ge 1$ such that the $\Z$-linearly independent points $Q_0, \dots, Q_{r-1} \in E(\Q)$ remain $\F_\ell$-linearly independent in $E(K_{\mathrm{gauss}}) / \ell E(K_{\mathrm{gauss}})$ for every prime $\ell \ge L_{\mathrm{MW}}$. Indeed, set $C_Q := \frac{1}{2}\sum_{i,j} |\langle Q_i, Q_j \rangle_{\NT}|$ and choose $c_{\mathrm{err}} \ge 0$ with $|h_{\mathrm{naive}} - 2\hhat_E| \le c_{\mathrm{err}}$ on $E(\Q)$ (Section~\ref{sec:foundations}); by Northcott finiteness on $E(\Q)$, the set $F := \{R \in E(\Q) : h_{\mathrm{naive}}(R) \le 2 C_Q + c_{\mathrm{err}}\}$ is finite. Let $M_{\mathrm{prod}} \ge 1$ be the product of positive integers $m(R)$ over all $R \in F$ satisfying $m(R) R \in \bigoplus_{i=0}^{r-1} \Z Q_i$, and put $L_{\mathrm{MW}} := 2 M_{\mathrm{prod}} + 3$. If a prime $\ell \ge L_{\mathrm{MW}}$ admits $R_K \in E(K_{\mathrm{gauss}})$ and $c_i \in \{0, \dots, \ell-1\}$ with $\ell R_K = \sum_{i=0}^{r-1} c_i Q_i$, then the trace $S_0 := R_K + \overline{R_K} \in E(\Q)$ under complex conjugation satisfies $\ell S_0 = 2 \sum_{i=0}^{r-1} c_i Q_i$; shifting $S_0$ by $\sum_{i=0}^{r-1} \lfloor 2 c_i / \ell \rfloor Q_i$ produces $S_1 \in E(\Q)$ with $\ell S_1 = \sum_{i=0}^{r-1} \tilde{c}_i Q_i$ ($\tilde{c}_i \in \{0, \dots, \ell-1\}$, $\tilde{c}_i \equiv 2 c_i \pmod{\ell}$). By bilinearity, $\hhat_E(S_1) = \ell^{-2} \hhat_E(\sum_i \tilde{c}_i Q_i) \le C_Q$, so $S_1 \in F$ and hence $M_{\mathrm{prod}} S_1 = \sum_{i=0}^{r-1} a_i Q_i$ for some $a_i \in \Z$. Multiplying by $\ell$ and using $\Z$-linear independence of $Q_0, \dots, Q_{r-1}$ yields $\ell a_i = M_{\mathrm{prod}} \tilde{c}_i$, whence $\ell \mid 2 M_{\mathrm{prod}} c_i$ and therefore $\ell \mid c_i$ (as $\ell > 2 M_{\mathrm{prod}}$), forcing $c_i = 0$ for all $i$. Choose a prime $\ell \ge \max(L_0, L_{\mathrm{MW}}, 5, L_{\mathrm{extra}})$.
+
+Because $-I_2 \in \SL_2(\F_\ell) \subseteq \rho_{\Psi_{\mathrm{an}, 0}}(G_{K_{\mathrm{gauss}}})$, choose $\sigma_1 \in G_{K_{\mathrm{gauss}}}$ acting as $-I_2$ on $E[\ell]$. By binomial lifting modulo prime powers (since $\ell$ is odd and $(-I_2 + \ell X)^\ell \equiv -I_2 \pmod{\ell^2}$), the power $\widetilde{\sigma}_n := \sigma_1^{\ell^n}$ acts as $-I_2$ on $E[\ell^{n+1}]$ (and hence also on $E[\ell]$) for every $n \ge 0$.
+
+Following the Bashmakov--Sah--Ribet Kummer method~\cite{Sah1968,Bashmakov1972,Ribet1979}, for each $n \ge 0$ let $H_n := \ker\bigl(\rho_{\Psi_{\mathrm{an}, n}}|_{G_{K_{\mathrm{gauss}}}}\bigr) = \operatorname{Gal}(\Qbar / K_{\mathrm{gauss}}(E[\ell^{n+1}]))$ and define the Kummer homomorphism $\kappa_n : H_n \to \bigl((\Z/\ell^{n+1}\Z)^2\bigr)^r$ via $\Psi_{\mathrm{an}, n}(\kappa_n(h)_i) = h(Q_i / \ell^{n+1}) - Q_i / \ell^{n+1}$. We first show that the mod-$\ell$ restriction image $W_n := \kappa_0(H_n) \subseteq (\F_\ell^2)^r$ equals all of $(\F_\ell^2)^r$ for \emph{every} $n \ge 0$. Because $H_n \trianglelefteq G_{K_{\mathrm{gauss}}}$ and $\rho_{\Psi_{\mathrm{an}, 0}}(G_{K_{\mathrm{gauss}}}) \supseteq \SL_2(\F_\ell)$, conjugation inside $G_{K_{\mathrm{gauss}}}$ shows via the cocycle identity that $W_n$ is an $\F_\ell$-subspace of $(\F_\ell^2)^r$ stable under the diagonal action of $\SL_2(\F_\ell)$. Suppose toward a contradiction that $W_n \subsetneq (\F_\ell^2)^r$, and choose a nonzero $\F_\ell$-linear functional $\varphi(w) = \sum_{i=0}^{r-1} (a_{i,0} w_{i,0} + a_{i,1} w_{i,1})$ vanishing on $W_n$. Since $\ell \ge 5$, applying $t_2 := \operatorname{diag}(2, 2^{-1}) \in \SL_2(\F_\ell)$ (for which $2^2 - 1 = 3 \not\equiv 0 \pmod{\ell}$) separates the two coordinates, giving $\sum_{i=0}^{r-1} a_{i,0} w_{i,0} = 0$ and $\sum_{i=0}^{r-1} a_{i,1} w_{i,1} = 0$ for every $w \in W_n$. Picking $b \in \{0, 1\}$ with $(a_{0,b}, \dots, a_{r-1,b}) \ne 0$ and applying $u_{\mathrm{swap}} := \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr) \in \SL_2(\F_\ell)$ yields a nonzero scalar vector $c = (c_0, \dots, c_{r-1}) \in \F_\ell^r \setminus \{0\}$ such that $\sum_{i=0}^{r-1} c_i w_i = 0$ in $\F_\ell^2$ for all $w \in W_n$ (reflecting $\operatorname{End}_{\SL_2(\F_\ell)}(\F_\ell^2) = \F_\ell$).
+
+Lift each $c_i$ to $\tilde{c}_i \in \{0, \dots, \ell-1\}$ and set $P_c := \sum_{i=0}^{r-1} \tilde{c}_i (Q_i / \ell) \in E(\Qbar)$, so $\ell P_c = \sum_i \tilde{c}_i Q_i$ and $P_c$ is fixed by every $h \in H_n$. Put $T_1 := \widetilde{\sigma}_n(P_c) - P_c \in E[\ell]$ and set $R_0 := P_c + m_{\mathrm{half}} T_1 \in E(\Qbar)$, where $m_{\mathrm{half}} := (\ell + 1)/2$ (so $2 m_{\mathrm{half}} = \ell + 1$). For every $g \in G_{K_{\mathrm{gauss}}}$, since $\widetilde{\sigma}_n$ acts as the central matrix $-I_2$ on $E[\ell^{n+1}]$, the commutator $h_g := g \widetilde{\sigma}_n g^{-1} \widetilde{\sigma}_n^{-1}$ lies in $H_n$ and hence fixes both $P_c$ and $E[\ell]$. Writing $U_g := g(P_c) - P_c \in E[\ell]$ and using $g \widetilde{\sigma}_n = h_g \widetilde{\sigma}_n g$ together with $\widetilde{\sigma}_n|_{E[\ell]} = -I_2$ gives $g\widetilde{\sigma}_n(P_c) = P_c + T_1 - U_g$, whence $g(T_1) = T_1 - 2 U_g$. Therefore
+\[
+  g(R_0) = P_c + U_g + m_{\mathrm{half}}(T_1 - 2 U_g) = P_c + m_{\mathrm{half}} T_1 - \ell U_g = R_0
+\]
+for every $g \in G_{K_{\mathrm{gauss}}}$, so $R_0 \in E(K_{\mathrm{gauss}})$ satisfies $\ell R_0 = \ell P_c = \sum_{i=0}^{r-1} \tilde{c}_i Q_i$, contradicting the $\F_\ell$-linear independence of $Q_0, \dots, Q_{r-1}$ in $E(K_{\mathrm{gauss}})/\ell E(K_{\mathrm{gauss}})$. Thus $\kappa_0(H_n) = (\F_\ell^2)^r$ for every $n \ge 0$.
+
+Fix $n \ge 0$; we now prove by Nakayama induction on $k \in \{0, \dots, n\}$ that $\kappa_k(H_n) = \bigl((\Z/\ell^{k+1}\Z)^2\bigr)^r$. The base case $k = 0$ is $\kappa_0(H_n) = (\F_\ell^2)^r$. For the step $k \to k + 1$ ($k + 1 \le n$), given any target $t \in \bigl((\Z/\ell^{k+2}\Z)^2\bigr)^r$, pick $h_0 \in H_n$ with $\kappa_k(h_0) = t \bmod \ell^{k+1}$. Then $t - \kappa_{k+1}(h_0)$ is divisible by $\ell^{k+1}$, so we may write $t - \kappa_{k+1}(h_0) = \ell^{k+1} u \pmod{\ell^{k+2}}$ for some $u \in (\F_\ell^2)^r$ and pick $h_1 \in H_n$ with $\kappa_0(h_1) = u$. Because $H_n \subseteq H_{k+1}$, the element $h_0 h_1^{\ell^{k+1}} \in H_n$ satisfies $\kappa_{k+1}(h_0 h_1^{\ell^{k+1}}) = \kappa_{k+1}(h_0) + \ell^{k+1} \kappa_{k+1}(h_1) = t$. Setting $k = n$ yields surjectivity of $\kappa_n : H_n \to \bigl((\Z/\ell^{n+1}\Z)^2\bigr)^r$ for every $n \ge 0$.
+
+For each vector $b \in \{(1, 0), (0, 1)\} \subset \N^2$ and every $n \ge 0$, define the closed subset
+\[
+  K_n(b) := \Bigl\{ g \in H_n : g(Q_0 / \ell^{n+1}) = Q_0 / \ell^{n+1} + \Psi_{\mathrm{an}, n}(b \bmod \ell^{n+1}),\; g(Q_i / \ell^{n+1}) = Q_i / \ell^{n+1}\; (i \ge 1) \Bigr\}.
+\]
+Each $K_n(b)$ is nonempty by surjectivity of $\kappa_n$, closed in the compact profinite group $G_{K_{\mathrm{gauss}}}$, and decreasing ($K_{n+1}(b) \subseteq K_n(b)$ by multiplication by $\ell$). By compactness, $\bigcap_{n \ge 0} K_n(b)$ is nonempty; choose $g_1 \in \bigcap_{n \ge 0} K_n(1, 0)$ and $g_0 \in \bigcap_{n \ge 0} K_n(0, 1)$, and set $\tau_k := g_k \sigma_1 g_k^{-1} \sigma_1^{-1}$ ($k = 0, 1$). For every $n \ge 0$:
+\begin{itemize}[leftmargin=1.8em]
+  \item On $E[\ell^{n+1}]$, $g_k$ acts as $+I_2$, so $g_k \sigma_1 g_k^{-1} \sigma_1^{-1}$ acts trivially on $E[\ell^{n+1}]$.
+  \item For $i \ge 1$, both $g_k$ and $g_k^{-1}$ fix $Q_i / \ell^{n+1}$ and $E[\ell^{n+1}]$, while $\sigma_1^{-1}(Q_i / \ell^{n+1}) = Q_i / \ell^{n+1} + T$ for some $T \in E[\ell^{n+1}]$; thus $g_k^{-1}$ fixes $\sigma_1^{-1}(Q_i / \ell^{n+1})$, so $\tau_k(Q_i / \ell^{n+1}) = g_k(Q_i / \ell^{n+1}) = Q_i / \ell^{n+1}$.
+  \item At $i = 0$ and $n = 0$, writing $\sigma_1(Q_0 / \ell) = Q_0 / \ell + T$ ($T \in E[\ell]$) and $g_k(Q_0 / \ell) = Q_0 / \ell + w_k$ ($w_1 = \Psi_{\mathrm{an}, 0}(1, 0)$, $w_0 = \Psi_{\mathrm{an}, 0}(0, 1)$), since $\sigma_1|_{E[\ell]} = -I_2$ gives $\sigma_1^{-1}(Q_0 / \ell) = Q_0 / \ell + T$, a direct evaluation yields
+    \[
+      \tau_k(Q_0 / \ell)
+      = g_k \sigma_1 g_k^{-1}(Q_0 / \ell + T)
+      = g_k \sigma_1(Q_0 / \ell - w_k + T)
+      = g_k(Q_0 / \ell + w_k)
+      = Q_0 / \ell + 2 w_k. \qedhere
+    \]
+\end{itemize}
+\end{proof}
+
+Now fix a point $S \in E(\Q)$ satisfying Proposition~\ref{prop:real-tate}(ii), and let $\gamma_1, \gamma_2, p_S$ be the loops and path on $E_S^\circ(\C)$ furnished by Theorem~\ref{thm:period-identity}. Assemble the $4 \times 4$ third-kind period matrix
+\begin{equation}\label{eq:period-mat}
+  \Pi_S :=
+  \begin{pmatrix}
+    \omega_1 & \omega_2 & 0 & \int_{p_S} \omega_{\mathrm{I}} \\
+    \eta_1 & \eta_2 & 0 & \int_{p_S} \omega_{\mathrm{II}} \\
+    g_{1,2} & g_{2,2} & 2\pi i & \int_{p_S} \xi_S \\
+    0 & 0 & 0 & 1
+  \end{pmatrix} \in \GL_4(\C),
+\end{equation}
+where $g_{j, 2} := -2\bigl(\int_{p_S} \omega_{\mathrm{II}} + \lambda_S\bigr) \omega_j + 2 \bigl(\int_{p_S} \omega_{\mathrm{I}}\bigr) \eta_j$ for $j \in \{1, 2\}$. By~\eqref{eq:legendre}, $\det \Pi_S = (\omega_1 \eta_2 - \omega_2 \eta_1)(2\pi i) = (2\pi i)^2 = -4\pi^2 \ne 0$. Let $V_{\mathrm{ell}, S} = (P_S, \rho_{\mathrm{full}, S})$ be the depth-$1$ path-frame period--Galois datum on the punctured elliptic cover $E_S^\circ$ over $K_{\mathrm{gauss}} = \Q(i)$ (which is ready by curve-cover readiness since $K_{\mathrm{gauss}}$ is dense in $\C$, with continuous Galois representation $\rho_{\mathrm{full}, S}$), indexed by the depth-$1$ words $\iota_S$ of size $d$ corresponding to the empty word (reference path $p_S$) and a finite family of algebraic $1$-forms representing a $K_{\mathrm{gauss}}$-basis of $H^1_{\mathrm{dR}}(E_S^\circ / K_{\mathrm{gauss}})$ (dual to generating loops $\delta_a$ at $2S$), and let $N_{S, \ell}(\sigma) \in \GL_d(\Zell)$ denote its $\ell$-adic projection.
+
+To extract $\Pi_S$ from $P_S$, let $\gamma_{\mathrm{res}}$ be a small positively oriented residue loop around $S$ based at $2S$ (so $\int_{\gamma_{\mathrm{res}}} \omega_{\mathrm{I}} = \int_{\gamma_{\mathrm{res}}} \omega_{\mathrm{II}} = 0$ and $\int_{\gamma_{\mathrm{res}}} \xi_S = 2\pi i$). By Theorem~\ref{thm:period-identity}(ii), the fundamental loops $\gamma_1, \gamma_2$ satisfy $\int_{\gamma_j} \xi_S = g_{j, 2} + w_j \cdot 2\pi i$ for winding integers $w_1, w_2 \in \Z$. For any loop $\gamma$ based at $2S$, write $B(\gamma) := b(\gamma * p_S) - b(p_S) \in \Z^d$ for the difference of depth-$1$ Betti coordinate vectors, and define the four columns of $W_S \in M_{d \times 4}(\Z)$ by
+\[
+  W_0 := B(\gamma_1) - w_1 B(\gamma_{\mathrm{res}}),
+  \qquad
+  W_1 := B(\gamma_2) - w_2 B(\gamma_{\mathrm{res}}),
+  \qquad
+  W_2 := B(\gamma_{\mathrm{res}}),
+  \qquad
+  W_3 := b(p_S).
+\]
+In particular, the cycles $W_0, W_1$ subtract off $w_j \cdot 2\pi i$ from $\int_{\gamma_j} \xi_S$ and therefore integrate $\xi_S$ to $g_{1, 2}$ and $g_{2, 2}$, respectively. Define $Z_S \in M_{4 \times d}(\Z)$ by setting its empty-word column to $(0, 0, 0, 1)^T$ and each generating-loop column $\delta_a$ to the integer vector $(m_1(\delta_a), m_2(\delta_a), w_S(\delta_a), 0)^T$ from Theorem~\ref{thm:period-identity}(ii). On the de Rham side, express $\omega_{\mathrm{I}}, \omega_{\mathrm{II}}, \xi_S$ in the frame's $K_{\mathrm{gauss}}$-basis of $H^1_{\mathrm{dR}}(E_S^\circ / K_{\mathrm{gauss}})$ modulo exact differentials $d f$ ($f \in \mathcal{O}(E_S^\circ)$), recording the endpoint evaluations $f(3S) - f(2S) \in K_{\mathrm{gauss}}$ in the empty-word column of $R_S \in M_{4 \times d}(K_{\mathrm{gauss}})$ (with bottom row extracting the empty-word constant $1$). Because $Z_S$ sends $b(p_S), b(\gamma_1 * p_S), b(\gamma_2 * p_S), b(\gamma_{\mathrm{res}} * p_S)$ to $(0, 0, 0, 1)^T$, $(1, 0, w_1, 1)^T$, $(0, 1, w_2, 1)^T$, and $(0, 0, 1, 1)^T$, Theorem~\ref{thm:period-identity}(i)--(ii) yields
+\begin{equation}\label{eq:descent-factor}
+  R_S P_S = \Pi_S Z_S,
+  \qquad
+  Z_S W_S = I_4.
+\end{equation}
+The next lemma descends the $\ell$-adic Galois action from $P_S$ to $\Pi_S$.
+
+\begin{lemma}[Galois descent to the $4 \times 4$ period matrix]\label{lem:descent}
+For every rational prime $\ell$, define $\rho_{S, \ell}(\sigma) := Z_S N_{S, \ell}(\sigma) W_S \in M_4(\Zell)$ for $\sigma \in G_{K_{\mathrm{gauss}}}$, and define the $16$ linear polynomials $Y_S(a, b) := (R_S X W_S)_{a, b} \in K_{\mathrm{gauss}}[X_{u, v}]_{u, v \in \iota_S}$ ($0 \le a, b \le 3$). Then for every $\sigma \in G_{K_{\mathrm{gauss}}}$ and every ring embedding $e_\ell : \Zell \hookrightarrow \C$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $Z_S N_{S, \ell}(\sigma) = \rho_{S, \ell}(\sigma) Z_S$ in $M_{4 \times d}(\Zell)$, and $\rho_{S, \ell} : G_{K_{\mathrm{gauss}}} \to \GL_4(\Zell)$ is a group homomorphism.
+  \item $Y_S(a, b)(P_S) = (\Pi_S)_{a, b}$ and $Y_S(a, b)\bigl(P_S \cdot e_\ell(N_{S, \ell}(\sigma))\bigr) = \bigl(\Pi_S \cdot e_\ell(\rho_{S, \ell}(\sigma))\bigr)_{a, b}$.
+  \item Any multivariate polynomial relation $f \in K_{\mathrm{gauss}}[T_{a, b}]_{0 \le a, b \le 3}$ with $f(\Pi_S) = 0$ satisfies $f\bigl(\Pi_S \cdot e_\ell(\rho_{S, \ell}(\sigma))\bigr) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~Set the integer projector $D_S := I_d - W_S Z_S \in M_d(\Z)$. Then $Z_S D_S = Z_S - (Z_S W_S) Z_S = 0$, so by~\eqref{eq:descent-factor} we have $R_S P_S D_S = \Pi_S Z_S D_S = 0$. Each entry $(a, w)$ of $R_S X D_S$ is a linear polynomial in $K_{\mathrm{gauss}}[X_{u, v}]$ vanishing at $X = P_S$. Applying the Qualitative Galois Stability Principle~\eqref{eq:dqual} to $V_{\mathrm{ell}, S}$ gives $R_S \bigl(P_S \cdot e_\ell(N_{S, \ell}(\sigma))\bigr) D_S = 0$, and substituting $R_S P_S = \Pi_S Z_S$ yields
+\[
+  \Pi_S \cdot \bigl(Z_S\, e_\ell(N_{S, \ell}(\sigma))\, D_S\bigr) = 0.
+\]
+Left-multiplying by $\Pi_S^{-1} \in \GL_4(\C)$ cancels $\Pi_S$, and since $Z_S, D_S$ have integer entries and $e_\ell : \Zell \hookrightarrow \C$ is an injective ring homomorphism, we obtain $Z_S N_{S, \ell}(\sigma) D_S = 0$ in $M_{4 \times d}(\Zell)$. Expanding $D_S = I_d - W_S Z_S$ gives $Z_S N_{S, \ell}(\sigma) = \bigl(Z_S N_{S, \ell}(\sigma) W_S\bigr) Z_S = \rho_{S, \ell}(\sigma) Z_S$. Consequently $\rho_{S, \ell}(1) = Z_S W_S = I_4$ and
+\[
+  \rho_{S, \ell}(\sigma_1 \sigma_2)
+  = \bigl(Z_S N_{S, \ell}(\sigma_1)\bigr) N_{S, \ell}(\sigma_2) W_S
+  = \rho_{S, \ell}(\sigma_1) \bigl(Z_S N_{S, \ell}(\sigma_2) W_S\bigr)
+  = \rho_{S, \ell}(\sigma_1) \rho_{S, \ell}(\sigma_2),
+\]
+so $\rho_{S, \ell}$ is a monoid homomorphism (hence maps into $\GL_4(\Zell)$ with $\rho_{S, \ell}(\sigma)^{-1} = \rho_{S, \ell}(\sigma^{-1})$).
+
+(ii)~By~\eqref{eq:descent-factor}, $R_S P_S W_S = \Pi_S Z_S W_S = \Pi_S$, giving $Y_S(a, b)(P_S) = (\Pi_S)_{a, b}$. Likewise, using~(i),
+\[
+  R_S \bigl(P_S \cdot e_\ell(N_{S, \ell}(\sigma))\bigr) W_S
+  = \Pi_S Z_S\, e_\ell(N_{S, \ell}(\sigma))\, W_S
+  = \Pi_S\, e_\ell\bigl(Z_S N_{S, \ell}(\sigma) W_S\bigr)
+  = \Pi_S \cdot e_\ell(\rho_{S, \ell}(\sigma)).
+\]
+
+(iii)~Composing $f$ with the linear polynomials $Y_S(a, b)$ produces a polynomial $\tilde{f} \in K_{\mathrm{gauss}}[X_{u, v}]$ satisfying $\tilde{f}(P_S) = f(\Pi_S) = 0$. Applying~\eqref{eq:dqual} to $\tilde{f}$ on $V_{\mathrm{ell}, S}$ and evaluating via~(ii) yields $f\bigl(\Pi_S \cdot e_\ell(\rho_{S, \ell}(\sigma))\bigr) = 0$.
+\end{proof}
+
+For any commutative ring $R$ and $u, v, r \in R$, define the $4 \times 4$ unipotent Heisenberg matrix
+\begin{equation}\label{eq:heis-def}
+  \Heis(u, v, r) :=
+  \begin{pmatrix}
+    1 & 0 & 0 & u \\
+    0 & 1 & 0 & v \\
+    -2v & 2u & 1 & r \\
+    0 & 0 & 0 & 1
+  \end{pmatrix} \in \GL_4(R),
+\end{equation}
+which obeys the non-abelian multiplication law
+\begin{equation}\label{eq:heis-mul}
+  \Heis(u_1, v_1, r_1)\, \Heis(u_2, v_2, r_2)
+  = \Heis\bigl(u_1 + u_2,\; v_1 + v_2,\; r_1 + r_2 + 2(u_1 v_2 - v_1 u_2)\bigr).
+\end{equation}
+
+\begin{theorem}[Unipotent Heisenberg action and $\G_m$-logarithm triviality]\label{thm:heisenberg}
+Let $S \in E(\Q)$ satisfy Proposition~\ref{prop:real-tate}(ii), and let $\ell$ be a rational prime.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $\tau \in G_{K_{\mathrm{gauss}}}$ acts trivially on $E(\Qbar)[\ell^{n+1}]$ for every $n \ge 0$, then
+    \[
+      \rho_{S, \ell}(\tau) = \Heis(u, v, r)
+      \qquad
+      \text{for } u = \rho_{S, \ell}(\tau)_{0,3},\; v = \rho_{S, \ell}(\tau)_{1,3},\; r = \rho_{S, \ell}(\tau)_{2,3} \in \Zell.
+    \]
+    Moreover, for every $n \ge 0$, the reduction $(u, v) \bmod \ell^{n+1} \in (\Z/\ell^{n+1}\Z)^2$ equals the Kummer cocycle vector $u_n$ determined by $\tau(S / \ell^{n+1}) = S / \ell^{n+1} + \Psi_{\mathrm{an}, n}(u_n)$.
+  \item If $\tau_1, \tau_0 \in G_{K_{\mathrm{gauss}}}$ both fix $E(\Qbar)[\ell^{n+1}]$ for all $n \ge 0$ and $\gamma_{\mathrm{heis}} := \tau_1 \tau_0 \tau_1^{-1} \tau_0^{-1}$, then for every integer $m \ge 0$,
+    \begin{equation}\label{eq:heis-pow}
+      \rho_{S, \ell}(\gamma_{\mathrm{heis}}^m)
+      = \Heis\bigl(0,\; 0,\; 4 m (u_1 v_0 - v_1 u_0)\bigr),
+    \end{equation}
+    where $(u_k, v_k) := \bigl(\rho_{S, \ell}(\tau_k)_{0,3},\, \rho_{S, \ell}(\tau_k)_{1,3}\bigr)$ for $k \in \{0, 1\}$.
+  \item For every rational number $r_{\mathrm{val}} > 0$, there exists a ready $\G_m$-logarithm period--Galois datum $V_{\G_m}$ over $K_{\mathrm{gauss}}$ with comparison entry $\log r_{\mathrm{val}} \in \C$ such that for any $g_1, g_0, \sigma_1 \in G_{K_{\mathrm{gauss}}}$ with $\tau_k = [g_k, \sigma_1]$ ($k = 0, 1$) and $\gamma_{\mathrm{heis}} = [\tau_1, \tau_0]$, the Galois action of $V_{\G_m}$ satisfies $\rho_{\G_m}(\gamma_{\mathrm{heis}}^m) = I$ for every $m \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i)~Consider the finite \'etale $[\ell^{n+1}]$-division cover over $E_S^\circ$. Because $\tau$ fixes $E[\ell^{n+1}]$ and $\tau(S / \ell^{n+1}) = S / \ell^{n+1} + \Psi_{\mathrm{an}, n}(u_n)$, equivariance of path transport on the $[\ell^{n+1}]$-cover shows that $\tau$ acts trivially on the first two loop classes $\gamma_1, \gamma_2$ modulo $\ell^{n+1}$ and translates the path $p_S : 2S \to 3S$ by $(3 - 2) u_n = u_n \pmod{\ell^{n+1}}$ in the $\langle \gamma_1, \gamma_2 \rangle$-coordinates, while preserving the basepoint row $(0, 0, 0, 1)$. Passing to the inverse limit over $n \ge 0$ fixes rows $0$, $1$, and $3$ of $\rho_{S, \ell}(\tau)$ as
+\[
+  \rho_{S, \ell}(\tau) =
+  \begin{pmatrix}
+    1 & 0 & 0 & u \\
+    0 & 1 & 0 & v \\
+    c_0 & c_1 & c_2 & r \\
+    0 & 0 & 0 & 1
+  \end{pmatrix}
+\]
+with $(u, v) \equiv u_n \pmod{\ell^{n+1}}$ for all $n \ge 0$. Now apply Lemma~\ref{lem:descent}(iii) (derived from~\eqref{eq:dqual}) to the three polynomial relations satisfied by $\Pi_S$ over $K_{\mathrm{gauss}}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item the Legendre relation $\Pi_{0,0}\Pi_{1,1} - \Pi_{0,1}\Pi_{1,0} - \Pi_{2,2} = 0$ (from~\eqref{eq:legendre}), and
+  \item the two third-kind quasi-period relations $\Pi_{2, j} + 2(\Pi_{1, 3} + \lambda_S)\Pi_{0, j} - 2 \Pi_{0, 3}\Pi_{1, j} = 0$ for $j \in \{0, 1\}$ (from~\eqref{eq:third-loop}).
+\end{enumerate}
+Under right multiplication $\Pi' = \Pi_S \cdot e_\ell(\rho_{S, \ell}(\tau))$, the top-left $2 \times 2$ block is unchanged while $\Pi'_{2,2} = e_\ell(c_2) \cdot 2\pi i$, so relation~(a) forces $e_\ell(c_2) = 1$, hence $c_2 = 1$ by injectivity of $e_\ell$. Similarly, $\Pi'_{0,3} = \Pi_{0,3} + e_\ell(u)\omega_1 + e_\ell(v)\omega_2$ and $\Pi'_{1,3} = \Pi_{1,3} + e_\ell(u)\eta_1 + e_\ell(v)\eta_2$, while $\Pi'_{2, 0} = g_{1,2} + e_\ell(c_0)\cdot 2\pi i$ and $\Pi'_{2, 1} = g_{2,2} + e_\ell(c_1)\cdot 2\pi i$. Substituting into~(b) and using $\omega_1 \eta_2 - \omega_2 \eta_1 = 2\pi i$ gives
+\begin{align*}
+  e_\ell(c_0)\cdot 2\pi i &= -2 e_\ell(v)(\omega_1\eta_2 - \omega_2\eta_1) = -2 e_\ell(v)\cdot 2\pi i, \\
+  e_\ell(c_1)\cdot 2\pi i &= -2 e_\ell(u)(\omega_2\eta_1 - \omega_1\eta_2) = 2 e_\ell(u)\cdot 2\pi i,
+\end{align*}
+whence $c_0 = -2v$ and $c_1 = 2u$. Thus $\rho_{S, \ell}(\tau) = \Heis(u, v, r)$.
+
+(ii)~By~\eqref{eq:heis-mul}, $\Heis(u, v, r)^{-1} = \Heis(-u, -v, -r)$, so the commutator of $\Heis(u_1, v_1, r_1)$ and $\Heis(u_0, v_0, r_0)$ equals $\Heis\bigl(0, 0, 4(u_1 v_0 - v_1 u_0)\bigr)$. Since $\Heis(0, 0, c)^m = \Heis(0, 0, m c)$, raising to the $m$-th power yields~\eqref{eq:heis-pow}.
+
+(iii)~The depth-$1$ Kummer frame on $\G_m = \mathbb{A}^1 \setminus \{0\}$ over $K_{\mathrm{gauss}}$ from $1$ to $r_{\mathrm{val}}$ is a ready period--Galois datum whose comparison matrix is $\bigl(\begin{smallmatrix} 1 & 0 \\ \log r_{\mathrm{val}} & 2\pi i \end{smallmatrix}\bigr)$ and whose Galois action lands in the $2 \times 2$ lower-triangular Borel subgroup $\bigl\{\bigl(\begin{smallmatrix} 1 & 0 \\ * & \chi \end{smallmatrix}\bigr)\bigr\} \le \GL_2(\Zhat)$, which is metabelian (solvable of derived length~$2$). Because $\tau_1 = [g_1, \sigma_1]$ and $\tau_0 = [g_0, \sigma_1]$ lie in the first derived subgroup $G_{K_{\mathrm{gauss}}}^{(1)}$, their commutator $\gamma_{\mathrm{heis}} = [\tau_1, \tau_0]$ lies in the second derived subgroup $G_{K_{\mathrm{gauss}}}^{(2)}$, which lies in the kernel of every homomorphism to a metabelian group. Hence $\rho_{\G_m}(\gamma_{\mathrm{heis}}^m) = I$ for all $m \ge 0$.
+\end{proof}
+
+We now combine all four ingredients to prove Theorems~\ref{thm:bsd-reg}, \ref{thm:nt-height}, and Corollary~\ref{cor:37a1}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bsd-reg}]
+By Lemma~\ref{lem:canonical-height}(iii), passing via a rational Weierstrass change of variables to a short integral model $E : y^2 = x^3 + A x + B$ ($A, B \in \Z$) preserves $j(E) = j(W)$ (hence $|j(E)|_p > 1$), $\Z$-linear independence of $P = (P_0, \dots, P_{r-1})$ (indexed by $\{0, \dots, r-1\}$ with $r = r' + 1 \ge 1$), and the regulator $\Reg_{\BSD}(W, P) = \Reg_{\BSD}(E, P)$.
+
+Fix real-$q$ uniformization parameters $(\tau, q_r, \omega_1)$ for $E$ by Proposition~\ref{prop:real-tate}(i). For each prime $q'$ dividing $2(4A^3 + 27B^2)$, the formal-group kernel $E_1(\Q_{q'}) := \{(x, y) \in E(\Q_{q'}) : |x|_{q'} > 1\} \cup \{O\}$ is an open subgroup of the compact $q'$-adic Lie group $E(\Q_{q'})$~\cite[VII]{SilvermanAEC2009}, so it has finite index in $E(\Q_{q'})$. Its intersection $E_1(\Q_{q'}) \cap E(\Q) = \{R \in E(\Q) : q' \mid d(R)\} \cup \{O\}$ therefore has finite index in $E(\Q)$, so there exists an integer $M \ge 1$ such that for every $i \in \{0, \dots, r-1\}$ and every pair $0 \le i < j \le r-1$, every prime $q' \mid 2(4A^3 + 27B^2)$ divides $d(2 M P_i)$ and $d(2 M (P_i + P_j))$. Set $Q_i := 2 M P_i \in E(\Q)$ ($0 \le i \le r-1$). Then $Q = (Q_0, \dots, Q_{r-1})$ is $\Z$-linearly independent, every $S$ in the finite index set
+\[
+  \mathcal{I} := \{Q_i : 0 \le i < r\} \sqcup \{Q_i + Q_j : 0 \le i < j < r\}
+\]
+is a non-torsion rational point of the form $2 R$ with all bad primes dividing $d(S)$, and since $S = 2 R$ lies on the identity connected component of $E(\R)$, each $S \in \mathcal{I}$ has a real uniformizing coordinate $z_S \in \R$. Thus every $S \in \mathcal{I}$ satisfies Proposition~\ref{prop:real-tate}(ii) and Theorem~\ref{thm:period-identity}, furnishing a $4 \times 4$ period matrix $\Pi_S$ and a ready $\G_m$-logarithm datum $V_{\G_m, S}$ for $\log r_S$ by Theorem~\ref{thm:heisenberg}(iii).
+
+Apply Proposition~\ref{prop:bashmakov-sah} to $Q = (Q_0, \dots, Q_{r-1})$ to obtain a prime $\ell \ge 5$ and elements $g_1, g_0, \sigma_1, \tau_1, \tau_0, \gamma_{\mathrm{heis}} \in G_{K_{\mathrm{gauss}}}$. For each $S \in \mathcal{I}$, let $(u_k(S), v_k(S)) \in \Zell^2$ be the Kummer shift of $\tau_k$ ($k = 0, 1$) in Theorem~\ref{thm:heisenberg}(i), and put
+\[
+  \Delta_{\mathrm{heis}}(S) := u_1(S) v_0(S) - v_1(S) u_0(S) \in \Zell.
+\]
+We evaluate $\Delta_{\mathrm{heis}}(S)$ on every $S \in \mathcal{I}$:
+\begin{itemize}[leftmargin=1.8em]
+  \item For $S = Q_0$: by Proposition~\ref{prop:bashmakov-sah}(iii) and Theorem~\ref{thm:heisenberg}(i), $(u_1(Q_0), v_1(Q_0)) \equiv (2, 0) \pmod{\ell}$ and $(u_0(Q_0), v_0(Q_0)) \equiv (0, 2) \pmod{\ell}$, so $\Delta_{\mathrm{heis}}(Q_0) \equiv 4 \not\equiv 0 \pmod{\ell}$ (as $\ell \ge 5$). In particular, $\Delta_{\mathrm{heis}}(Q_0) \ne 0$.
+  \item For $S = Q_i$ with $i \ge 1$: Proposition~\ref{prop:bashmakov-sah}(ii) gives $(u_k(Q_i), v_k(Q_i)) \equiv (0, 0) \pmod{\ell^{n+1}}$ for all $n \ge 0$, so $u_k(Q_i) = v_k(Q_i) = 0$ and $\Delta_{\mathrm{heis}}(Q_i) = 0$.
+  \item For $S = Q_i + Q_j$ with $0 \le i < j < r$: at every level $n \ge 0$, the difference $(Q_i + Q_j)/\ell^{n+1} - (Q_i/\ell^{n+1} + Q_j/\ell^{n+1})$ lies in $E[\ell^{n+1}]$, which is fixed by $\tau_k$. Therefore the Kummer cocycle is additive: $u_k(Q_i + Q_j) = u_k(Q_i) + u_k(Q_j)$ and $v_k(Q_i + Q_j) = v_k(Q_i) + v_k(Q_j)$. Since $j \ge 1$, we have $u_k(Q_j) = v_k(Q_j) = 0$, whence $\Delta_{\mathrm{heis}}(Q_i + Q_j) = \Delta_{\mathrm{heis}}(Q_i) = \Delta_{\mathrm{heis}}(Q_i) + \Delta_{\mathrm{heis}}(Q_j)$.
+\end{itemize}
+
+Form the block-diagonal direct sum $V_{\mathrm{tot}} := \bigoplus_{S \in \mathcal{I}} V_{\mathrm{ell}, S} \oplus \bigoplus_{S \in \mathcal{I}} V_{\G_m, S}$, which is a ready period--Galois datum over $K_{\mathrm{gauss}}$ with continuous Galois action. Fix a ring embedding $e_\ell : \Zell \hookrightarrow \C$, and write $\mathrm{ev}_P$ for evaluation at $V_{\mathrm{tot}}$'s comparison matrix $P_{\mathrm{tot}}$ and $\mathrm{ev}_m$ for evaluation at $P_{\mathrm{tot}} \cdot e_\ell(\rho_{\mathrm{tot}, \ell}(\gamma_{\mathrm{heis}}^m))$.
+
+For each $S \in \mathcal{I}$, let $Y_S(a, b)$ ($0 \le a, b \le 3$) denote the polynomial expression for the $(a, b)$-entry of $\Pi_S$, and let $L_S$ denote the variable evaluating to $\log r_S$. By Theorem~\ref{thm:heisenberg}(ii)--(iii), right multiplication by $e_\ell(\mathcal{H}_4(0, 0, 4m \Delta_{\mathrm{heis}}(S)))$ fixes $L_S$ and fixes every entry of $\Pi_S$ except the $(2, 3)$-entry, which shifts by
+\[
+  \mathrm{ev}_m\bigl(Y_S(2, 3)\bigr) = \Pi_{S, 2, 3} + (2\pi i)\, e_\ell\bigl(4 m \Delta_{\mathrm{heis}}(S)\bigr).
+\]
+Guided by~\eqref{eq:eight-omega-height}, define the polynomial
+\begin{align*}
+  H_{\mathrm{poly}}(S)
+  &:= 2 Y_S(0,0) Y_S(2,3) + 4 Y_S(0,0) Y_S(1,3) Y_S(0,3) - 4 Y_S(1,0) Y_S(0,3)^2 \\
+  &\quad + 4 \lambda_S Y_S(0,0) Y_S(0,3) + 2 Y_S(0,0) L_S - k_S Y_S(0,0) Y_S(2,2).
+\end{align*}
+Then $\mathrm{ev}_P(H_{\mathrm{poly}}(S)) = 8\omega_1 \hhat_E(S)$ and, since $Y_S(0,0)$ evaluates to $\omega_1$ and stays fixed,
+\[
+  \mathrm{ev}_m\bigl(H_{\mathrm{poly}}(S)\bigr)
+  = 8 \omega_1 \hhat_E(S) + m \cdot 8 \omega_1 (2\pi i)\, e_\ell(\Delta_{\mathrm{heis}}(S)).
+\]
+Now form the $r \times r$ polynomial matrix $M_{\mathrm{poly}}$ with entries
+\[
+  M_{\mathrm{poly}}(i, j) :=
+  \begin{cases}
+    H_{\mathrm{poly}}(Q_i + Q_j) - H_{\mathrm{poly}}(Q_i) - H_{\mathrm{poly}}(Q_j) & (i < j), \\
+    H_{\mathrm{poly}}(Q_j + Q_i) - H_{\mathrm{poly}}(Q_j) - H_{\mathrm{poly}}(Q_i) & (j < i), \\
+    2 H_{\mathrm{poly}}(Q_i) & (i = j).
+  \end{cases}
+\]
+Putting $\Omega_{\mathrm{base}} := 8\omega_1 \ne 0$, $\Omega := \Omega_{\mathrm{base}}^r \ne 0$, and $\kappa := 8 \omega_1 (2\pi i)\, e_\ell(\Delta_{\mathrm{heis}}(Q_0))$, we have $\mathrm{ev}_P(M_{\mathrm{poly}}(i, j)) = \Omega_{\mathrm{base}} \langle Q_i, Q_j \rangle_{\NT}$ for all $i, j$. Because $\Delta_{\mathrm{heis}}(Q_i + Q_j) - \Delta_{\mathrm{heis}}(Q_i) - \Delta_{\mathrm{heis}}(Q_j) = 0$ for all $i < j$ and $\Delta_{\mathrm{heis}}(Q_i) = 0$ for all $i \ge 1$, every entry $(i, j) \ne (0, 0)$ is completely invariant under $\mathrm{ev}_m$:
+\[
+  \mathrm{ev}_m\bigl(M_{\mathrm{poly}}(i, j)\bigr) = \mathrm{ev}_P\bigl(M_{\mathrm{poly}}(i, j)\bigr) \qquad \bigl((i, j) \ne (0, 0)\bigr),
+\]
+whereas the $(0, 0)$-entry shifts linearly:
+\[
+  \mathrm{ev}_m\bigl(M_{\mathrm{poly}}(0, 0)\bigr) = \mathrm{ev}_P\bigl(M_{\mathrm{poly}}(0, 0)\bigr) + 2 m \kappa.
+\]
+Applying Lemma~\ref{lem:cofactor} to the determinant $\det M_{\mathrm{poly}}$ gives, for every integer $m \ge 0$,
+\[
+  \mathrm{ev}_m(\det M_{\mathrm{poly}})
+  = \Omega \cdot \bigl(\Reg_{\BSD}(E, Q) + m \cdot \beta\bigr),
+  \qquad
+  \beta := 2 (2\pi i)\, e_\ell(\Delta_{\mathrm{heis}}(Q_0))\, \Reg_{\BSD}(E, Q_{\ge 1}),
+\]
+where $Q_{\ge 1} = (Q_1, \dots, Q_{r-1})$. Since $Q_{\ge 1}$ is $\Z$-linearly independent, Proposition~\ref{prop:posdef} ensures $\Reg_{\BSD}(E, Q_{\ge 1}) > 0$; combined with $\Delta_{\mathrm{heis}}(Q_0) \ne 0$ and injectivity of $e_\ell$, this gives $\beta \ne 0$.
+
+Suppose toward a contradiction that $\Reg_{\BSD}(E, Q)$ is algebraic over $\Q$, with nonzero annihilating polynomial $F(T) = \sum_{d=0}^N c_d T^d \in \Q[T]$ ($c_N \ne 0$). Set $\Omega_{\mathrm{poly}} := (8 Y_{Q_0}(0, 0))^r$, which satisfies $\mathrm{ev}_P(\Omega_{\mathrm{poly}}) = \mathrm{ev}_m(\Omega_{\mathrm{poly}}) = \Omega$ for every $m \ge 0$, and form the homogenized multivariate polynomial
+\[
+  F_{\mathrm{ann}} := \sum_{d=0}^N c_d (\det M_{\mathrm{poly}})^d \, \Omega_{\mathrm{poly}}^{N - d} \in K_{\mathrm{gauss}}[X_{a, b}].
+\]
+Then $\mathrm{ev}_P(F_{\mathrm{ann}}) = \Omega^N F(\Reg_{\BSD}(E, Q)) = 0$. By the Qualitative Galois Stability Principle~\eqref{eq:dqual} applied to $V_{\mathrm{tot}}$ and $\gamma_{\mathrm{heis}}^m$, we obtain
+\[
+  0 = \mathrm{ev}_m(F_{\mathrm{ann}}) = \Omega^N F\bigl(\Reg_{\BSD}(E, Q) + m \beta\bigr) \qquad (\forall m \in \N).
+\]
+Since $\Omega \ne 0$ and $\beta \ne 0$, the nonzero polynomial $F \in \C[T]$ has infinitely many distinct complex roots $\Reg_{\BSD}(E, Q) + m\beta$ ($m \in \N$), a contradiction. Thus $\Reg_{\BSD}(E, Q)$ is transcendental over $\Q$.
+
+Finally, because $Q_i = (2M) P_i$ and $\langle \cdot, \cdot \rangle_{\NT}$ is bilinear, we have $H_{\BSD}(E, Q) = (2M)^2 H_{\BSD}(E, P)$ and therefore $\Reg_{\BSD}(E, Q) = (2M)^{2r} \Reg_{\BSD}(E, P)$. Since $(2M)^{2r} \in \Q^\times$, transcendence of $\Reg_{\BSD}(E, Q)$ implies transcendence of $\Reg_{\BSD}(E, P) = \Reg_{\BSD}(W, P)$ over $\Q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nt-height}]
+If $P \in W(\Q)$ has infinite order, the $1$-tuple $(P)$ is $\Z$-linearly independent in $W(\Q)$, so Theorem~\ref{thm:bsd-reg} with $r = 1$ proves that $\Reg_{\BSD}(W, (P)) = 2 \hhat_W(P)$ is transcendental over $\Q$, whence $\hhat_W(P)$ is transcendental over $\Q$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:37a1}]
+For $W_{37} : y^2 + y = x^3 - x$, direct calculation gives $\Delta(W_{37}) = 37 \ne 0$, $c_4(W_{37}) = 48$, and $j(W_{37}) = 48^3 / 37 = 110592 / 37$. Since $37$ is prime and $37 \nmid 110592$, we have $|j(W_{37})|_{37} = 37 > 1$. Applying the rational change of variables $C = (1/2, 0, 0, -1/2)$ transforms $W_{37}$ to the integral short Weierstrass curve $E_{37} : y^2 = x^3 - 16 x + 16$ and carries $P_1 := (0, 4) \in E_{37}(\Q)$ onto $P = (0, 0) \in W_{37}(\Q)$. Computing multiples on $E_{37}(\Q)$ explicitly yields
+\[
+  2 P_1 = (4, 4), \qquad 4 P_1 = (8, -20), \qquad 5 P_1 = (1, -1), \qquad 10 P_1 = \left(\frac{161}{4}, -\frac{2033}{8}\right).
+\]
+Thus $d(10 P_1) = 8 / 4 = 2$, so $2 \mid d(10 P_1)$ and Proposition~\ref{prop:den-doubling}(ii) implies that $10 P_1$---and hence $P_1$ and $P$---has infinite order. Theorems~\ref{thm:nt-height} and~\ref{thm:bsd-reg} now give transcendence over $\Q$ of both $\hhat_{W_{37}}(P)$ and $\Reg_{\BSD}(W_{37}, (P))$.
+\end{proof}
+
+\section{Formal Verification in Lean 4 and Trust Boundary}\label{sec:formalization}
+
+Theorems~\ref{thm:bsd-reg} and~\ref{thm:nt-height} (together with the supporting results of Corollary~\ref{cor:37a1} and Proposition~\ref{prop:open-image}) are formally verified inside the Lean~4 kernel, with no external proof certificates, no \texttt{native\_decide}, and no axioms beyond the three standard Lean axioms \texttt{\{propext, Classical.choice, Quot.sound\}}. Sections~\ref{sec:foundations}--\ref{sec:heisenberg} present the mathematical proof underlying the formalization; Table~\ref{tab:lean-map} records the declaration-level correspondence, and the notes below document statement parity and the trust boundary.
+
+\subsection{Repository, toolchain, and audit metrics}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{7640a2067bb6ef87753982ebd905346fe50824c9},
+\end{center}
+under
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/7640a2067bb6ef87753982ebd905346fe50824c9/TruthMines/MultiplicativeBsdRegulator}.
+\end{center}
+Independent verification against the frozen commit produced the following audited counts:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Package scope:} 11 Lean modules under \nolinkurl{TruthMines/MultiplicativeBsdRegulator/} (entry module \nolinkurl{NeronTateRegulatorTranscendence.lean}), totaling 32,276 lines and 678 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations (650 non-private and 28 \texttt{private}).
+  \item \emph{Kernel build and static check:} Running \texttt{lake build} on \nolinkurl{TruthMines.MultiplicativeBsdRegulator.NeronTateRegulatorTranscendence} completed successfully across 5,560 build jobs with 0 errors and 0 warnings in \nolinkurl{TruthMines/MultiplicativeBsdRegulator/} (and 1 Mathlib deprecation warning in an upstream \nolinkurl{TruthMines/Core/} module). A comment-stripped static scan across all 11 package files found zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{axiom}.
+  \item \emph{Axiom audit:} Automated compiled-module verification (\nolinkurl{tools/verify_lean.py} with flags \nolinkurl{--compiled} and \nolinkurl{--require-compiled}) across all 11 package modules passed on 11/11 files, auditing 730 compiled kernel theorem reports (including every package declaration in Table~\ref{tab:lean-map}) with 0 disallowed axioms and 0 errors, confirming that every audited declaration depends only on a subset of \texttt{\{propext, Classical.choice, Quot.sound\}}. Direct \texttt{\#print axioms} checks additionally confirmed the same axiom bound with 0 errors on all 38 package declarations in Table~\ref{tab:lean-map} as well as on \nolinkurl{TruthMines.Core.NumberTheory.Transcendence.LoopD.DQual.assembled}; the second external \texttt{Core} theorem \nolinkurl{TruthMines.Core.NumberTheory.Transcendence.Curves.CoverReadyQual.assembled} enters directly into the compiled kernel proof of \nolinkurl{transcendental_bsdRegulator_of_multiplicativeReduction} (audited to depend only on \texttt{\{propext, Classical.choice, Quot.sound\}}).
+\end{itemize}
+
+\subsection{Declaration map and statement parity}
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between results in this paper and Lean~4 declarations under \nolinkurl{TruthMines.MultiplicativeBsdRegulator} (and the two external \texttt{Core} theorems). Every package declaration in the table was audited both in compiled \texttt{.olean} kernel mode and via direct \texttt{\#print axioms} (as was \nolinkurl{LoopD.DQual.assembled}, while \nolinkurl{CoverReadyQual.assembled} is kernel-checked as a dependency of the compiled main theorems) to depend only on subsets of \texttt{\{propext, Classical.choice, Quot.sound\}}.}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.46\textwidth}p{0.30\textwidth}@{}}
+\toprule
+Paper result & Lean declaration & Module \\
+\midrule
+Theorem~\ref{thm:bsd-reg} & \nolinkurl{transcendental_bsdRegulator_of_multiplicativeReduction} & \nolinkurl{NeronTateRegulatorTranscendence} \\
+Theorem~\ref{thm:nt-height} & \nolinkurl{transcendental_neronTateHeight_of_multiplicativeReduction} & \nolinkurl{NeronTateRegulatorTranscendence} \\
+Corollary~\ref{cor:37a1} & \nolinkurl{curve37a1_neronTateHeight_and_bsdRegulator_transcendental}, \nolinkurl{curve37a1_multiplicativeReduction_at_37}, \nolinkurl{point37a1_not_isOfFinAddOrder} & \nolinkurl{NeronTateRegulatorTranscendence} \\
+Proposition~\ref{prop:open-image} & \nolinkurl{multiplicative_sl2_open_image} & \nolinkurl{VeluQuotientAndOpenImage} \\
+Principle~\eqref{eq:dqual} & \nolinkurl{TruthMines.Core.NumberTheory.Transcendence.LoopD.DQual.assembled} & \nolinkurl{Core/.../Proofs/HoffmanBasis} \\
+Curve-cover readiness & \nolinkurl{TruthMines.Core.NumberTheory.Transcendence.Curves.CoverReadyQual.assembled} & \nolinkurl{Core/.../Proofs/ZetaAndExponentials} \\
+Lemma~\ref{lem:canonical-height} & \nolinkurl{tendsto_neronTateHeight}, \nolinkurl{neronTateHeight_variableChange}, \nolinkurl{bsdRegulator_variableChange} & \nolinkurl{CanonicalHeightFoundations} \\
+Proposition~\ref{prop:posdef} & \nolinkurl{bsdHeightMatrix_posDef}, \nolinkurl{bsdRegulator_pos} & \nolinkurl{CanonicalHeightFoundations} \\
+Lemma~\ref{lem:cofactor} & \nolinkurl{det_add_single_zero_zero} & \nolinkurl{CanonicalHeightFoundations} \\
+Proposition~\ref{prop:den-doubling} & \nolinkurl{shortDen_two_nsmul_eq_of_bad_primes_dvd}, \nolinkurl{not_isOfFinAddOrder_of_two_dvd_shortDen} & \nolinkurl{CanonicalHeightFoundations} \\
+Lemma~\ref{lem:tate-curve} & \nolinkurl{twelve_dvd_five_cube_add_seven_fifth}, \nolinkurl{existsUnique_tatePeriod_of_one_lt_norm}, \nolinkurl{tateWeierstrassCurve_tatePeriodOf_j}, \nolinkurl{tateVariableChange_smul_eq} & \nolinkurl{PadicTateCurve}, \nolinkurl{TateUniformizationAndTorsion} \\
+Proposition~\ref{prop:tate-torsion} & \nolinkurl{tateShort_torsion_eq_grid_of_isAlgClosed} & \nolinkurl{VeluQuotientAndOpenImage} \\
+Lemma~\ref{lem:sl2-gen} & \nolinkurl{sl2_eq_top_of_upperTransvections_and_not_fixing_e0}, \nolinkurl{sl2_zmod_commutator_eq_top} & \nolinkurl{MultiplicativeBorelAndSl2} \\
+Proposition~\ref{prop:real-tate} & \nolinkurl{exists_real_tate_uniformization_params}, \nolinkurl{complexTateShortPoint_eq_zero_iff}, \nolinkurl{complexTateShortPoint_mul}, \nolinkurl{four_mul_neronTateHeight_eq_psiTheta_and_rat} & \nolinkurl{RealTateUniformizationAndHeight}, \nolinkurl{ThetaAndThirdKindPeriods}, \nolinkurl{ArchimedeanHeightAndPeriods} \\
+Theorem~\ref{thm:period-identity} & \nolinkurl{isAddQuotientCoveringMap_ellCoverMap}, \nolinkurl{loop_periods_on_puncturedEllipticCover}, \nolinkurl{eight_mul_omega1_neronTateHeight_period_identity} & \nolinkurl{ArchimedeanHeightAndPeriods} \\
+Proposition~\ref{prop:bashmakov-sah} & \nolinkurl{ellDivFinEt_tr_of_map}, \nolinkurl{analyticTorsionEquiv_of_sl2}, \nolinkurl{bashmakov_sah_target_exists}, \nolinkurl{exists_bashmakov_sah_heisenberg_elements} & \nolinkurl{EllipticDivisionCoverAndIsolation} \\
+Lemma~\ref{lem:descent} & \nolinkurl{EllipticPeriodFrame.Z_mul_galPadic} & \nolinkurl{EllipticCoverKummerAndHeisenberg} \\
+Theorem~\ref{thm:heisenberg} & \nolinkurl{heisenberg4_mul}, \nolinkurl{EllipticPeriodFrame.GHom_eq_heisenberg4_of_fix_torsion}, \nolinkurl{EllipticPeriodFrame.GHom_heisenberg_pow}, \nolinkurl{exists_gm_log_vertex_trivial_on_double_commutator} & \nolinkurl{EllipticCoverKummerAndHeisenberg} \\
+Short-model proof & \nolinkurl{transcendental_bsdRegulator_shortIntegral} & \nolinkurl{EllipticCoverKummerAndHeisenberg} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\noindent\textbf{Statement-parity notes.}
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Main theorems:} Theorems~\ref{thm:bsd-reg} and~\ref{thm:nt-height} are mathematically equivalent to their Lean~4 signatures. In particular, the Lean type of \nolinkurl{transcendental_bsdRegulator_of_multiplicativeReduction} quantifies over an arbitrary \texttt{WeierstrassCurve}~$W$ over~$\Q$ with \texttt{[W.IsElliptic]}, any prime~$p$ with $1 < \|j(W_{\Qp})\|_p$ (encoded as $1 < \|\texttt{(W.map (algebraMap }\Q\ \Qp\texttt{)).j}\|$), any $r > 0$, and any $\Z$-linearly independent family $P$ (\texttt{LinearIndependent} $\Z$ \texttt{P}), concluding \texttt{Transcendental} $\Q$ \texttt{(bsdRegulator W P)}.
+  \item \emph{Corollary~\ref{cor:37a1} and Proposition~\ref{prop:open-image}:} For \texttt{37a1}, the public Lean theorems prove ellipticity of \nolinkurl{curve37a1}, multiplicative reduction $1 < \|j(\texttt{37a1})\|_{37}$, infinite order of \nolinkurl{point37a1}, and the conjunction of transcendence of \nolinkurl{neronTateHeight} and \nolinkurl{bsdRegulator}; the exact values $j = 110592/37$, $|j|_{37} = 37$, and $\Reg_{\BSD} = 2\hhat$ come from the internal proof computation and the general rank-$1$ definition, while external LMFDB facts (conductor~$37$, rank~$1$, generator status, and non-split reduction) are contextual commentary only (Remark~\ref{rem:37a1-scope}). In Proposition~\ref{prop:open-image}, \nolinkurl{multiplicative_sl2_open_image} asserts $\exists L_0 : \N$ (trivially upgradeable to $L_0 \ge 1$) and establishes $\SL_2(\F_\ell)$-surjectivity for every subgroup $H \le G_\Q$ containing a derived subgroup $G_\Q^{(k)}$, from which the abelian/solvable extension consequence follows immediately.
+  \item \emph{Bundled helper structures and internal proof details:} In Section~\ref{sec:heisenberg}, \nolinkurl{exists_bashmakov_sah_heisenberg_elements} takes bundled \texttt{AnalyticPointData} and constructs the compatible analytic torsion basis $\Psi_{\mathrm{an}}$; \nolinkurl{EllipticPeriodFrame.Z_mul_galPadic} (together with its companions \texttt{GHom}, \texttt{YPoly}, \nolinkurl{aeval_YPoly_P}, and \nolinkurl{aeval_YPoly_gal} supporting Lemma~\ref{lem:descent}) takes only an \texttt{EllipticPeriodFrame}; and \nolinkurl{EllipticPeriodFrame.GHom_eq_heisenberg4_of_fix_torsion} and \nolinkurl{EllipticPeriodFrame.GHom_heisenberg_pow} take an \texttt{EllipticPeriodFrame} together with an explicit analytic torsion basis isomorphism. All such data are constructed for the scaled points $Q_i = 2 M P_i$ and $Q_i + Q_j$ inside \nolinkurl{transcendental_bsdRegulator_shortIntegral}. Intermediate expressions such as $C_E$ and the Kummer additivity cancellation likewise live inside the corresponding Lean proof bodies.
+\end{enumerate}
+
+\subsection{Trust boundary and third-party provenance}
+
+The machine-checked trust boundary consists of the Lean~4 kernel (\texttt{v4.35.0}), Mathlib (\texttt{v4.35.0}), and the shared \nolinkurl{TruthMines/Core/} library imported by the package. Static dependency analysis (including \texttt{public meta import} directives) against commit \nolinkurl{7640a2067bb6ef87753982ebd905346fe50824c9} identifies 13 direct \nolinkurl{TruthMines.Core} imports and 713 transitive \nolinkurl{TruthMines.Core} modules (61 under \nolinkurl{NumberTheory/Arith/}, 9 under \nolinkurl{NumberTheory/SingleFold/}, and 643 under \nolinkurl{NumberTheory/Transcendence/}). All 713 transitive \nolinkurl{TruthMines.Core} modules are Apache-2.0 adaptations of \texttt{openai/math} commit \nolinkurl{0a7d702ba75db81ba09de7600adeefcd637588c1}~\cite{OpenAIMath2026}, as documented in \nolinkurl{TruthMines/Core/NOTICE}. In particular, the Qualitative Galois Stability Principle~\eqref{eq:dqual} and the curve-cover readiness theorem enter through \nolinkurl{TruthMines.Core.NumberTheory.Transcendence.LoopD.DQual.assembled} and \nolinkurl{TruthMines.Core.NumberTheory.Transcendence.Curves.CoverReadyQual.assembled}, respectively, both checked inside the Lean~4 kernel with no axioms beyond \texttt{\{propext, Classical.choice, Quot.sound\}}. The 11 modules under \nolinkurl{TruthMines/MultiplicativeBsdRegulator/} constitute the new contribution of this work: the complete self-contained arithmetic, $p$-adic Tate/V\'elu open-image, real-$q$ Jacobi theta period-identity, Bashmakov--Sah isolation, and non-abelian $4 \times 4$ Heisenberg reduction to real archimedean canonical heights and arbitrary-rank elliptic regulators.
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
