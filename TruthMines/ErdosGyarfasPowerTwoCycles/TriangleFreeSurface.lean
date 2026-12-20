@@ -12,9 +12,9 @@ public import Mathlib.GroupTheory.Perm.Cycle.Basic
 The proposition-valued statements are not assumed as theorems. The planar statement
 is recorded for comparison with Rehwaldt's planar result. The verified cubic
 polyhedral case at nonnegative Euler characteristic lives in
-`TriangleFreeSurfaceCubicProof.lean`; the unrestricted-degree toroidal target
-remains a proposition. The integer charge bounds and annulus arithmetic below
-are used by the associated formalization.
+`TriangleFreeSurfaceCubicProof.lean`; the full minimum-degree-three polyhedral
+toroidal result lives in `TriangleFreeSurfaceToroidalProof.lean`. The integer
+charge bounds and annulus arithmetic below are used by the formalization.
 -/
 
 @[expose] public section
@@ -93,8 +93,8 @@ def TargetConjecture : Prop :=
       (∃ R : CyclicNeighbors G, R.eulerCharacteristic = 2) →
       HasShortDyadicCycle G
 
-/-- Unproved full-degree target for a polyhedral embedding in the torus.
-The cubic case is proved separately. -/
+/-- The minimum-degree-three target for a polyhedral embedding in the torus.
+It is proved in `TriangleFreeSurfaceToroidalProof.lean`. -/
 def ToroidalTargetConjecture : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     0 < n → G.Connected → (∀ v, 3 ≤ G.degree v) → ¬ HasCycleLength G 3 →
