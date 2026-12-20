@@ -8,7 +8,8 @@ from pathlib import Path
 import subprocess
 
 from verify_faces import (
-    FourFaces, Weights, check_witness, isometries, move, project, reject_float, require, sections,
+    FourFaces, Weights, check_witness, integer, isometries, move, project, reject_float, require,
+    sections,
 )
 
 UNIT = 10**16
@@ -38,20 +39,11 @@ def canonical(a, b, c):
     return frames[0][a], x, y
 
 
-def integer(x):
-    require(type(x) is int, "expected integer")
-    return x
-
-
 class Certificate:
     def __init__(self, faces, data):
         self.n = integer(data["n"])
         require(self.n in TARGETS and data["kind"] in ("coil", "snake"), "unknown case")
         self.snake = data["kind"] == "snake"
-        for field in ("root", "cut"):
-            for row in data[field]:
-                for v in row:
-                    integer(v)
         self.facets = Weights(faces, dict(root=data["root"], cut=data["cut"], mom=[]), self.n)
         self.flags = {}
         for a, shift, weight, terms in data["flags"]:
