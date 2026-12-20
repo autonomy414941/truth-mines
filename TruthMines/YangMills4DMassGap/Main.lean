@@ -40,6 +40,7 @@ public import TruthMines.YangMills4DMassGap.MultiSiteCollarCoercivityAndStaticVa
 public import TruthMines.YangMills4DMassGap.JointPatchShellDetectabilityAndBoxFlowContinuumBridge
 public import TruthMines.YangMills4DMassGap.OpenBoxSmoothedFlowAndRankWitnessContinuumBridge
 public import TruthMines.YangMills4DMassGap.OverlappingBlockJointPatchShellAndContinuumBridge
+public import TruthMines.YangMills4DMassGap.PositiveCouplingPatchShellPerturbationAndUnifiedBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1092,4 +1093,21 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `exists_subseq_continuum_osQuotient_massGap_of_jointPatchShell_and_boundedWindow` and
      `exists_subseq_continuum_osQuotient_massGap_of_targetJointPatchShell_and_boundedWindow`
      (`q_J = jointPatchShellTargetContraction = √(480713295600 / 480714242939) < 1`).
+   - Volume-uniform two-coupling Holley–Stroock perturbation of Joint Patch-Shell coercivity,
+     unconditional positive-coupling all-torus 4D bulk slab contraction, and unified concrete
+     `(J) + (U)` continuum OS mass-gap master bridge
+     (`PositiveCouplingPatchShellPerturbationAndUnifiedBridge`):
+     4D-volume-independent incident-plaquette and `9,031`-block patch+shell cardinality bounds
+     (`card_regionIncidentPlaquettes_le_six_mul_card`, `card_overlapBlockLinks_le`,
+     `card_patchShellLinks_le`, `card_regionIncidentPlaquettes_patchShellLinks_le ≤ 280900224 * b^4`),
+     exact relative conditional-Gibbs factorization
+     `regionGibbsProject_sub_eq_project_residual` (`(P_{S, β₂} - P_{S, β₁}) f = P_{S, β₂}(Q_{S, β₁} f)`)
+     and `regionGibbsProject_superset_sq_residual_sub_le`, two-coupling `(J)` transfer
+     `hasJointPatchShellCoercivity_of_near_coupling`, unconditional all-torus interacting
+     positive-coupling satisfaction of `(J)` and 4D bulk slab decay across
+     `|β| ≤ jointPatchShellPositiveCouplingRadius b` (`β_J(b) > 0` independent of `L` and `N`,
+     `hasJointPatchShellCoercivity_target_of_abs_beta_le`,
+     `hasCenteredGaugeInvariantSlabCovarianceDecay_of_abs_beta_le_jointPatchShell`), and unified
+     concrete `(J) + (U)` continuum OS mass-gap master bridge
+     `exists_continuum_osQuotient_massGap_of_jointPatchShell_and_openBoxSmoothedRank`.
 -/
