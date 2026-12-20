@@ -46,16 +46,10 @@ theorem measurable_unitDistanceAvoiding_cover_five_le {k : ℕ} (C : Fin k → S
     (hC_meas : ∀ c : Fin k, MeasureTheory.NullMeasurableSet (C c) MeasureTheory.volume)
     (hC_avoid : ∀ c : Fin k, IsUnitDistanceAvoiding (C c))
     (hC_cover : (⋃ c : Fin k, C c) = Set.univ) :
-    5 ≤ k := by
-  have h1 : (1 : ℝ) ≤ (k : ℝ) * unitDistanceSupremeDensity :=
-    one_le_card_mul_unitDistanceSupremeDensity_of_cover C hC_meas hC_avoid hC_cover
-  have h2 : unitDistanceSupremeDensity ≤ 3044 / 12500 :=
-    unitDistanceSupremeDensity_le_3044_div_12500
-  have hk_nn : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-  have h3 : (1 : ℝ) ≤ (k : ℝ) * (3044 / 12500) :=
-    le_trans h1 (mul_le_mul_of_nonneg_left h2 hk_nn)
-  have hk_real : (4 : ℝ) < (k : ℝ) := by linarith
-  have hk_nat : 4 < k := by exact_mod_cast hk_real
-  omega
+    5 ≤ k :=
+  TruthMines.Core.EuclideanPeriodization.measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv
+    (by decide : 0 < 4)
+    (lt_of_le_of_lt unitDistanceSupremeDensity_le_3044_div_12500 (by norm_num))
+    C hC_meas hC_avoid hC_cover
 
 end TruthMines.UnitDistanceDensity2D

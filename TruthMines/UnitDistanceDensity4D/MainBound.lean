@@ -244,40 +244,8 @@ theorem measurable_unitDistanceAvoiding_cover_12_le {k : Nat} (C : Fin k → Set
     (hC_meas : ∀ i : Fin k, NullMeasurableSet (C i) volume)
     (hC_avoid : ∀ i : Fin k, IsUnitDistanceAvoiding (C i))
     (hC_cover : (⋃ i : Fin k, C i) = Set.univ) :
-    12 ≤ k := by
-  let L : ℝ := 1000
-  have hL_pos : 0 < L := by dsimp [L]; norm_num
-  have hcube_eq : centeredCube L = ⋃ i ∈ (Finset.univ : Finset (Fin k)), C i ∩ centeredCube L := by
-    ext x
-    simp only [Finset.mem_univ, iUnion_true, ← Set.iUnion_inter, hC_cover, Set.univ_inter]
-  have hfin : ∀ i : Fin k, volume (C i ∩ centeredCube L) ≠ ⊤ := fun i =>
-    ((measure_mono inter_subset_right).trans_lt (volume_centeredCube_lt_top L)).ne
-  have hsum_ne_top : (∑ i : Fin k, volume (C i ∩ centeredCube L)) ≠ ⊤ :=
-    (ENNReal.sum_lt_top.mpr fun i _ => (hfin i).lt_top).ne
-  have hvol_le : volume (centeredCube L) ≤ ∑ i : Fin k, volume (C i ∩ centeredCube L) := by
-    conv_lhs => rw [hcube_eq]
-    exact measure_biUnion_finset_le Finset.univ (fun i => C i ∩ centeredCube L)
-  have htoReal : (volume (centeredCube L)).toReal ≤
-      (∑ i : Fin k, volume (C i ∩ centeredCube L)).toReal :=
-    ENNReal.toReal_mono hsum_ne_top hvol_le
-  rw [volume_centeredCube hL_pos.le, ENNReal.toReal_ofReal (by positivity),
-    ENNReal.toReal_sum (fun i _ => hfin i)] at htoReal
-  have hsum_ub : (∑ i : Fin k, (volume (C i ∩ centeredCube L)).toReal) ≤
-      (k : ℝ) * ((447209 / 5000000) * (L + 2) ^ 4) := by
-    calc (∑ i : Fin k, (volume (C i ∩ centeredCube L)).toReal)
-      _ ≤ ∑ _i : Fin k, ((447209 : ℝ) / 5000000 * (L + 2) ^ 4) :=
-          Finset.sum_le_sum fun i _ =>
-            volume_inter_centeredCube_le_447209_div_5000000 (hC_meas i) (hC_avoid i) hL_pos
-      _ = (k : ℝ) * ((447209 / 5000000) * (L + 2) ^ 4) := by
-          simp [Finset.sum_const]
-  by_contra hlt
-  have hk11 : (k : ℝ) ≤ 11 := by exact_mod_cast (by omega : k ≤ 11)
-  have h11 : (k : ℝ) * ((447209 / 5000000) * (L + 2) ^ 4) ≤
-      11 * ((447209 / 5000000) * (L + 2) ^ 4) :=
-    mul_le_mul_of_nonneg_right hk11 (by dsimp [L]; positivity)
-  have hcomb : L ^ 4 ≤ 11 * ((447209 / 5000000) * (L + 2) ^ 4) :=
-    htoReal.trans (hsum_ub.trans h11)
-  dsimp [L] at hcomb
-  norm_num at hcomb
+    12 ≤ k :=
+  TruthMines.Core.EuclideanPeriodization.measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv
+    (by decide : 0 < 11) unitDistanceSupremeDensity_lt_one_div_11 C hC_meas hC_avoid hC_cover
 
 end TruthMines.UnitDistanceDensity4D
