@@ -41,6 +41,7 @@ public import TruthMines.YangMills4DMassGap.JointPatchShellDetectabilityAndBoxFl
 public import TruthMines.YangMills4DMassGap.OpenBoxSmoothedFlowAndRankWitnessContinuumBridge
 public import TruthMines.YangMills4DMassGap.OverlappingBlockJointPatchShellAndContinuumBridge
 public import TruthMines.YangMills4DMassGap.PositiveCouplingPatchShellPerturbationAndUnifiedBridge
+public import TruthMines.YangMills4DMassGap.PositiveLyapunovAndArbitraryDensityPatchShellBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1110,4 +1111,19 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `hasCenteredGaugeInvariantSlabCovarianceDecay_of_abs_beta_le_jointPatchShell`), and unified
      concrete `(J) + (U)` continuum OS mass-gap master bridge
      `exists_continuum_osQuotient_massGap_of_jointPatchShell_and_openBoxSmoothedRank`.
+   - Doob–Lyapunov positive ground-state shell healing criterion and sweep-free arbitrary-density /
+     Taylor-polynomial finite-model enclosure for Joint Patch-Shell coercivity
+     (`PositiveLyapunovAndArbitraryDensityPatchShellBridge`):
+     conditional Doob–Lyapunov residual drift bound `regionGibbsProject_sq_residual_ge_lyapunov_drift`
+     and positive test-function sufficient criterion `hasJointPatchShellCoercivity_of_positive_lyapunov`;
+     arbitrary-density Bayes–Kallianpur–Striebel region projections `weightedRegionProject` and
+     measure-independent single-block and commuting-pair variational characterizations
+     (`weightedRegionProject_sq_residual_le_of_compl`,
+     `weightedRegionProject_sq_doubleResidual_le_of_comm`), sweep-free radius-6 multiplicative
+     enclosure `hasJointPatchShellCoercivity_of_weightedModel_enclosure` (`sweepFreePatchShellFactor`,
+     `jointPatchShellGap_sweepFree_oneMicro_pos`,
+     `hasCenteredGaugeInvariantSlabCovarianceDecay_of_weightedModel_oneMicro`), and volume-free
+     strictly positive degree-`m` Taylor plaquette polynomial truncation
+     `patchTaylorBoltzmannWeight` (`one_sub_truncExpPoly_mul_exp_neg_bounds`,
+     `patchTaylorBoltzmannWeight_ratio_bounds`).
 -/
