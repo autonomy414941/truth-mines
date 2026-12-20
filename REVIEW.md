@@ -16,9 +16,9 @@ Mechanical gates (mergeability, restricted trust-boundary paths, CI builds, `sor
 
 For a PR that claims **no new result**, these checks replace items 1–2 (items 3–5 still apply). Any PR claiming a new result is not a consolidation and is reviewed under items 1–5 in full.
 
-- **Used now.** Existing modules on `main` use the extracted code in the same PR (no unused helpers left behind), and the change removes real duplication or cross-package coupling (reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt).
-- **Not already present.** The extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
-- **Meaning preserved.** No existing theorem statement or underlying definition changes meaning.
+- **Used now and substantive.** Existing modules on `main` use any extracted code in the same PR (no unused helpers left behind), and the change removes real duplication, cross-package coupling, or heavy proof-engineering overhead—even within a single package (such as excessive shard splits, huge encoded tables, redundant local decision code, or extreme `maxHeartbeats` / `maxRecDepth` settings). Reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt.
+- **Not already present.** Any extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
+- **Meaning and verification preserved.** No existing theorem statement or underlying definition changes meaning, and verification strength is not weakened (never replacing a Lean-kernel proof with an external certificate).
 
 ### Blocking vs. closing
 
