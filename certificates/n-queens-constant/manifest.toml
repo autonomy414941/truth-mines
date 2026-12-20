@@ -1,0 +1,31 @@
+schema_version = 1
+family = "n-queens-constant"
+description = "Continuum entropy certificate for the exponent in the asymptotic number of classical n-queens configurations."
+
+[[claims]]
+id = "alpha"
+summary = "Enclose Simkin's n-queens constant between consecutive multiples of 10^(-65) via a quadratic entropy gap."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "db6fc6398f4878920faa63a8f976ba364daf2eb56131ee2025920fefc2f35c0b"
+
+[[claims.inputs]]
+path = "profiles.json"
+sha256 = "fe75fe1c3e72ebe8f79e1cf81f9d6fecb5a01d4692b19ef1e228cd88e81cd8a8"
+
+[[claims.checks]]
+name = "verify-alpha-interval"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 500
+expect_stdout_contains = ["PASS: 194400102260000149077907968640643615844077869593230107492567634699 < 10^65 alpha < 194400102260000149077907968640643615844077869593230107492567634700"]
+
+[[claims.checks]]
+name = "raise-first-diagonal-panel"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--perturb"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["residual too large for positivity"]
