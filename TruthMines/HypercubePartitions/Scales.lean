@@ -51,7 +51,8 @@ private theorem close_prime {a : ℕ} (ha : 0 < a) :
   rw [eq] at lt
   exact lt_irrefl _ lt
 
-private theorem prime_supply {m : ℕ} (hm : 0 < m) (d : ℕ) :
+/-- Primes just below every sufficiently large bound with a fixed lower cutoff. -/
+theorem prime_supply {m : ℕ} (hm : 0 < m) (d : ℕ) :
     ∃ B : ℕ, ∀ n ≥ B, ∃ p, p.Prime ∧ d ≤ p ∧ p ≤ n ∧ m*(n+2) ≤ (m+1)*p := by
   obtain ⟨B,hB⟩ := eventually_atTop.1 (close_prime (show 0 < 2*m by omega))
   refine ⟨B + (2*m+1)*(d+4*m), fun n hn => ?_⟩
