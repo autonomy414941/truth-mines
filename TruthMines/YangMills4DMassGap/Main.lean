@@ -42,6 +42,7 @@ public import TruthMines.YangMills4DMassGap.OpenBoxSmoothedFlowAndRankWitnessCon
 public import TruthMines.YangMills4DMassGap.OverlappingBlockJointPatchShellAndContinuumBridge
 public import TruthMines.YangMills4DMassGap.PositiveCouplingPatchShellPerturbationAndUnifiedBridge
 public import TruthMines.YangMills4DMassGap.PositiveLyapunovAndArbitraryDensityPatchShellBridge
+public import TruthMines.YangMills4DMassGap.JointPatchShellMatrixCriteriaAndTwoBoxRankComparisonBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1126,4 +1127,20 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      strictly positive degree-`m` Taylor plaquette polynomial truncation
      `patchTaylorBoltzmannWeight` (`one_sub_truncExpPoly_mul_exp_neg_bounds`,
      `patchTaylorBoltzmannWeight_ratio_bounds`).
+   - Perron–Schur positive-vector matrix criteria, reversible Feynman–Kac occupation bounds, and
+     4D-volume-free two-box marginal comparison for `(U)`
+     (`JointPatchShellMatrixCriteriaAndTwoBoxRankComparisonBridge`):
+     two-sided Perron–Schur diagonal-scaling sum-of-squares identity
+     `perronSchur_quadratic_eq_sum_squares` and pairwise residual-cosine coercivity
+     `hasJointPatchShellCoercivity_of_perronSchur_certificate`
+     (`hasCenteredGaugeInvariantSlabCovarianceDecay_of_perronSchur_certificate`); reversible
+     positivity-preserving sub-Markov semigroup contraction `IsWilsonSubMarkovSymmetric`
+     (`l2_sq_le_of_sup_one_le`, `dirichlet_ge_of_sup_one_le`, `potentialSandwich`, `iterate`) and
+     certified `T = 3, τ = 1 / 4, m_3 ≥ 75 / 1000` chord bound
+     `occupationChordLowerBound_three_quarter_gt`; and `L¹` observable perturbation, volume-free
+     two-box marginal total-variation comparison
+     `osCorrelator_smoothedMarginalRankWitness_ge_of_twoBox_marginal_tv`, threshold quadrant
+     concordance `osCorrelator_smoothedMarginalRankWitness_ge_of_threshold_concordance`, and
+     upgraded two-scale master bridge
+     `exists_continuum_osQuotient_massGap_of_jointPatchShell_and_twoBoxMarginalComparison`.
 -/
