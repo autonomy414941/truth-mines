@@ -1,0 +1,8 @@
+module
+
+public import TruthMines.CliqueGeometrySplitting.Defs
+public import TruthMines.CliqueGeometrySplitting.ListProgress
+public import TruthMines.CliqueGeometrySplitting.PointRegularGeometry
+public import TruthMines.CliqueGeometrySplitting.ConfigRefinement
+public import TruthMines.CliqueGeometrySplitting.CliqueEmergence
+public import TruthMines.CliqueGeometrySplitting.CoherentCliqueEmergence
