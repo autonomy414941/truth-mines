@@ -11,7 +11,7 @@ open TruthMines.CyclicTripleBasis
 
 namespace TruthMines.FixedOrderBases
 
-private lemma absorb (d k : ℕ) {u v : ℝ} (hu : 0 < u) (hv : u < v) :
+lemma absorb (d k : ℕ) {u v : ℝ} (hu : 0 < u) (hv : u < v) :
     ∃ n : ℕ, ∀ L : ℕ, n < L → u * ((L : ℝ) + k) ^ d ≤ v * (L : ℝ) ^ d := by
   have v0 := hu.trans hv
   let δ := 1 - u / v
