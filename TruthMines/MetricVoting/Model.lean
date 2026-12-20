@@ -9,8 +9,9 @@ public import Mathlib.Data.Fintype.BigOperators
 /-!
 # Metric distortion with aggregate pairwise comparisons and individual ballot prefixes
 
-The voter set is fixed at ten, sufficient for the lower bound. Candidate names carry
-no restrictions on the rule. In particular we make no neutrality or anonymity assumption.
+The prefix lower bound uses ten voters. The metric definitions allow any finite electorate.
+Candidate names carry no restrictions on the rule. In particular we make no
+neutrality or anonymity assumption.
 See Charikar and Ramakrishnan, *Metric Distortion Bounds for Randomized Social Choice*
 (SODA 2022), §7, for the pairwise matrix plus plurality question.
 -/
@@ -23,11 +24,11 @@ abbrev Voter := Fin 5 × Bool
 abbrev Candidate (k n : ℕ) := (Fin 5 × Fin k) ⊕ Fin n
 abbrev Profile (C : Type) := Voter → C → ℕ
 
-variable {C : Type} [Fintype C]
+variable {V C : Type} [Fintype C]
 
 /-- Each rank map is a permutation of the integers from zero to the candidate count minus one.
 Lower ranks are preferred. -/
-def Valid (P : Profile C) : Prop :=
+def Valid (P : V → C → ℕ) : Prop :=
   ∀ v, Function.Injective (P v) ∧ ∀ c, P v c < Fintype.card C
 
 /-- Number of voters placing the first named candidate ahead of the second. -/
@@ -45,16 +46,16 @@ structure Lottery (C : Type) [Fintype C] where
 
 /-- Rankings must be realized strictly on the disjoint union of voters and candidates.
 A metric (as opposed to a pseudometric) separates all the labels. -/
-def Realizes (P : Profile C) (d : MetricSpace (Voter ⊕ C)) : Prop :=
+def Realizes (P : V → C → ℕ) (d : MetricSpace (V ⊕ C)) : Prop :=
   ∀ v a b, P v a < P v b →
     d.dist (.inl v) (.inr a) < d.dist (.inl v) (.inr b)
 
-def cost (d : MetricSpace (Voter ⊕ C)) (c : C) : ℝ :=
-  ∑ v : Voter, d.dist (.inl v) (.inr c)
+def cost [Fintype V] (d : MetricSpace (V ⊕ C)) (c : C) : ℝ :=
+  ∑ v : V, d.dist (.inl v) (.inr c)
 
 /-- A positive minimum cost and expected cost strictly larger than D times that minimum. -/
-def Beats (P : Profile C) (p : Lottery C) (D : ℝ) : Prop :=
-  ∃ (d : MetricSpace (Voter ⊕ C)) (a : C), Realizes P d ∧
+def Beats [Fintype V] (P : V → C → ℕ) (p : Lottery C) (D : ℝ) : Prop :=
+  ∃ (d : MetricSpace (V ⊕ C)) (a : C), Realizes P d ∧
     0 < cost d a ∧ (∀ b, cost d a ≤ cost d b) ∧
     D * cost d a < ∑ b, p.prob b * cost d b
 

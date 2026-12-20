@@ -24,14 +24,14 @@ namespace TruthMines.MetricVoting
 
 open Finset
 
-variable {C : Type} {P : Profile C}
+variable {V C : Type} {P : V → C → ℕ}
 
 /-- A cut after the last favored candidate on each ballot. Only voters who rank
 all favorites above all outsiders may be left uncharged. -/
-structure Cut (P : Profile C) where
-  charged : Voter → Bool
+structure Cut (P : V → C → ℕ) where
+  charged : V → Bool
   outside : C → Bool
-  last : Voter → ℕ
+  last : V → ℕ
   after_out : ∀ v c, last v < P v c → outside c = true
   free : ∀ v c, charged v = false → outside c = true → last v < P v c
 
@@ -39,22 +39,22 @@ namespace Cut
 
 variable (s : Cut P)
 
-def base (v : Voter) (c : C) : ℕ :=
+def base (v : V) (c : C) : ℕ :=
   (if s.charged v then 1 else 0) + (if s.last v < P v c then 2 else 0)
 
-def sumCost (c : C) : ℝ := ((∑ v, s.base v c : ℕ) : ℝ)
+def sumCost [Fintype V] (c : C) : ℝ := ((∑ v, s.base v c : ℕ) : ℝ)
 
 /- The off-diagonal formulas also obey the triangle inequality before we
 set the diagonal to zero. -/
-private def raw : Voter ⊕ C → Voter ⊕ C → ℕ
+private def raw : V ⊕ C → V ⊕ C → ℕ
   | .inl v, .inl w => (if s.charged v then 1 else 0) + (if s.charged w then 1 else 0)
   | .inr a, .inr b => if s.outside a ∨ s.outside b then 2 else 0
   | .inl v, .inr a | .inr a, .inl v => s.base v a
 
-private theorem raw_comm (x y : Voter ⊕ C) : s.raw x y = s.raw y x := by
+private theorem raw_comm (x y : V ⊕ C) : s.raw x y = s.raw y x := by
   cases x <;> cases y <;> simp only [raw, add_comm, or_comm]
 
-private theorem raw_triangle (x y z : Voter ⊕ C) :
+private theorem raw_triangle (x y z : V ⊕ C) :
     s.raw x z ≤ s.raw x y + s.raw y z := by
   cases x <;> cases y <;> cases z <;> simp only [raw, base]
   · omega
@@ -79,16 +79,16 @@ private theorem raw_triangle (x y z : Voter ⊕ C) :
     split_ifs <;> simp_all
   · split_ifs <;> simp_all
 
-private def extra (P : Profile C) : Voter ⊕ C → Voter ⊕ C → ℕ
+private def extra (P : V → C → ℕ) : V ⊕ C → V ⊕ C → ℕ
   | .inl v, .inr a | .inr a, .inl v => P v a
   | _, _ => 0
 
 variable [Fintype C]
 
-private def bump (P : Profile C) (x y : Voter ⊕ C) : ℝ :=
+private def bump (P : V → C → ℕ) (x y : V ⊕ C) : ℝ :=
   (Fintype.card C : ℝ) + 1 + extra P x y
 
-private theorem bump_triangle (h : Valid P) (x y z : Voter ⊕ C) :
+private theorem bump_triangle (h : Valid P) (x y z : V ⊕ C) :
     bump P x z ≤ bump P x y + bump P y z := by
   have he : extra P x z ≤ Fintype.card C := by
     cases x <;> cases z <;> simp only [extra] <;> first | exact Nat.zero_le _ | exact ((h _).2 _).le
@@ -96,18 +96,18 @@ private theorem bump_triangle (h : Valid P) (x y z : Voter ⊕ C) :
   linarith [Nat.cast_le (α := ℝ) |>.mpr he, Nat.cast_nonneg (α := ℝ) (extra P x y),
     Nat.cast_nonneg (α := ℝ) (extra P y z)]
 
-variable [DecidableEq C]
+variable [DecidableEq V] [DecidableEq C]
 
-private def perturbed (ε : ℝ) (x y : Voter ⊕ C) : ℝ :=
+private def perturbed (ε : ℝ) (x y : V ⊕ C) : ℝ :=
   if x = y then 0 else (s.raw x y : ℝ) + ε * bump P x y
 
-private theorem perturbed_nonneg {ε : ℝ} (he : 0 < ε) (x y : Voter ⊕ C) :
+private theorem perturbed_nonneg {ε : ℝ} (he : 0 < ε) (x y : V ⊕ C) :
     0 ≤ s.perturbed ε x y := by
   unfold perturbed bump
   split <;> positivity
 
 @[instance_reducible]
-private def strictMetric (h : Valid P) {ε : ℝ} (he : 0 < ε) : MetricSpace (Voter ⊕ C) where
+private def strictMetric (h : Valid P) {ε : ℝ} (he : 0 < ε) : MetricSpace (V ⊕ C) where
   dist := s.perturbed ε
   dist_self := by intro x; simp [perturbed]
   dist_comm := by
@@ -133,7 +133,7 @@ private def strictMetric (h : Valid P) {ε : ℝ} (he : 0 < ε) : MetricSpace (V
     simp only [perturbed, ite_eq_right hn, bump] at hxy
     exact (ne_of_gt (by positivity)) hxy
 
-private theorem dist_cross (h : Valid P) {ε : ℝ} (he : 0 < ε) (v : Voter) (c : C) :
+private theorem dist_cross (h : Valid P) {ε : ℝ} (he : 0 < ε) (v : V) (c : C) :
     (s.strictMetric h he).dist (.inl v) (.inr c) =
       (s.base v c : ℝ) + ε * bump P (.inl v) (.inr c) := by
   change s.perturbed _ _ _ = _
@@ -148,13 +148,16 @@ private theorem realizes (h : Valid P) {ε : ℝ} (he : 0 < ε) :
   apply mul_lt_mul_of_pos_left _ he
   simp only [bump, extra, add_lt_add_iff_left, Nat.cast_lt, hab]
 
-private def slope (P : Profile C) (c : C) : ℝ :=
-  ∑ v : Voter, bump P (.inl v) (.inr c)
+variable [Fintype V] [Nonempty V]
 
-omit [DecidableEq C] in
-private theorem slope_pos (P : Profile C) (c : C) : 0 < slope P c :=
+private def slope (P : V → C → ℕ) (c : C) : ℝ :=
+  ∑ v : V, bump P (.inl v) (.inr c)
+
+omit [DecidableEq V] [DecidableEq C] in
+private theorem slope_pos (P : V → C → ℕ) (c : C) : 0 < slope P c :=
   Finset.sum_pos (fun _ _ => by unfold bump; positivity) univ_nonempty
 
+omit [Nonempty V] in
 private theorem cost_eq (h : Valid P) {ε : ℝ} (he : 0 < ε) (c : C) :
     cost (s.strictMetric h he) c = s.sumCost c + ε * slope P c := by
   simp only [cost, s.dist_cross, sumCost, slope, Nat.cast_sum, sum_add_distrib, mul_sum]

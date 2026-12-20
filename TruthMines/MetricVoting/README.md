@@ -8,7 +8,7 @@ $$2+\frac{n}{8n+15}.$$
 
 The observation gives the full pairwise counts and even the ordered top k of **each named voter**. It determines the plurality vector. Each lottery faces a completion of the observation that works for every strictly smaller target ratio. All voters and candidates occupy distinct points in a common metric space and all rankings are strict.
 
-The bound exceeds 2.1248 for n ≥ 1171 and tends to 17/8. Taking k = n² makes the revealed fraction of each ballot tend to one fifth. By [Cai et al., Theorem 1, version 2](https://arxiv.org/pdf/2609.08259v2), full rankings suffice for 2.1248. This comparison with the literature separates the two information models. In particular no implementation of the proposed mechanism in Conjecture 3 that uses only the stated statistics can attain the conjectured guarantee. The precise full-ranking optimum remains open.
+The bound exceeds 2.1248 for n ≥ 1171 and tends to 17/8. Taking k = n² makes the revealed fraction of each ballot tend to one fifth. By [Cai et al., Theorem 1, version 2](https://arxiv.org/pdf/2609.08259v2), full rankings suffice for 2.1248. This comparison with the literature separates the two information models. In particular no implementation of the proposed mechanism in Conjecture 3 that uses only the stated statistics can attain the conjectured guarantee. The precise full-ranking optimum for unrestricted candidate counts remains open. For **four candidates**, the [sharp full-ranking theorem](Four/README.md) gives an exact characterization and the enclosure (2.0495737, 2.049574].
 
 ## A single observation
 
