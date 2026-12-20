@@ -162,10 +162,15 @@ private theorem cost_eq (h : Valid P) {ε : ℝ} (he : 0 < ε) (c : C) :
     cost (s.strictMetric h he) c = s.sumCost c + ε * slope P c := by
   simp only [cost, s.dist_cross, sumCost, slope, Nat.cast_sum, sum_add_distrib, mul_sum]
 
-/-- Any strict gap against a benchmark in the collapsed geometry survives with
-distinct points, strict preferences and comparison to the true minimum. -/
-theorem beats (h : Valid P) (p : Lottery C) (a : C) {D : ℝ}
-    (hD : max D 0 * s.sumCost a < ∑ c, p.prob c * s.sumCost c) : Beats P p D := by
+/-- The perturbation keeps the common distance on every pair of distinct
+candidate names with at least one outside the favored set. -/
+theorem beats_preserving (h : Valid P) (p : Lottery C) (a : C) {D : ℝ}
+    (hD : max D 0 * s.sumCost a < ∑ c, p.prob c * s.sumCost c) :
+    ∃ (d : MetricSpace (V ⊕ C)) (b : C), Realizes P d ∧
+      0 < cost d b ∧ (∀ c, cost d b ≤ cost d c) ∧
+      (∃ r : ℝ, 0 < r ∧ ∀ i j : C, i ≠ j →
+        s.outside i = true ∨ s.outside j = true → d.dist (.inr i) (.inr j) = r) ∧
+      D * cost d b < ∑ c, p.prob c * cost d c := by
   let G := (∑ c, p.prob c * s.sumCost c) - max D 0 * s.sumCost a
   have hg : 0 < G := sub_pos.mpr hD
   have hs : 0 < slope P a := slope_pos _ _
@@ -178,7 +183,10 @@ theorem beats (h : Valid P) (p : Lottery C) (a : C) {D : ℝ}
     exact lt_add_of_pos_right _ (mul_pos he (slope_pos _ _))
   obtain ⟨b, _, hm⟩ := univ.exists_min_image (cost d) ⟨a, mem_univ a⟩
   have hp : 0 < cost d b := lt_of_le_of_lt (by unfold sumCost; positivity) (hb b)
-  refine ⟨d, b, s.realizes h he, hp, fun c => hm c (mem_univ c), ?_⟩
+  refine ⟨d, b, s.realizes h he, hp, fun c => hm c (mem_univ c), ?_, ?_⟩
+  · refine ⟨2 + ε * ((Fintype.card C : ℝ) + 1),by positivity,fun i j hij hij' => ?_⟩
+    change s.perturbed ε (.inr i) (.inr j) = _
+    simp [perturbed,raw,hij,hij',bump,extra]
   calc
     D * cost d b ≤ max D 0 * cost d a :=
       mul_le_mul (le_max_left _ _) (hm a (mem_univ a)) hp.le (le_max_right _ _)
@@ -187,6 +195,13 @@ theorem beats (h : Valid P) (p : Lottery C) (a : C) {D : ℝ}
       unfold G at hc
       linarith
     _ ≤ _ := sum_le_sum fun c _ => mul_le_mul_of_nonneg_left (hb c).le (p.nonneg c)
+
+/-- Any strict gap against a benchmark in the collapsed geometry survives with
+distinct points, strict preferences and comparison to the true minimum. -/
+theorem beats (h : Valid P) (p : Lottery C) (a : C) {D : ℝ}
+    (hD : max D 0 * s.sumCost a < ∑ c, p.prob c * s.sumCost c) : Beats P p D := by
+  obtain ⟨d,b,hr,hb,hm,_,hg⟩ := s.beats_preserving h p a hD
+  exact ⟨d,b,hr,hb,hm,hg⟩
 
 end Cut
 end TruthMines.MetricVoting

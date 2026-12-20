@@ -30,13 +30,13 @@ theorem Ordered.has (r : Rank) (hr : Ordered r) (n : Fin 4) : ∃ i, r i = n := 
   exact ⟨i,congrArg Fin.val hi⟩
 
 /-- Two-level suffix value and drop on the subelection T. -/
-def win (r : Rank) (S : Finset C) (j : C) : ℕ :=
+def win {α : Type} (r : α → ℕ) (S : Finset α) (j : α) : ℕ :=
   if ∀ a ∈ S, r a < r j then 1 else 0
 
-def bad (r : Rank) (T S : Finset C) : ℕ :=
+def bad {α : Type} [DecidableEq α] (r : α → ℕ) (T S : Finset α) : ℕ :=
   if ∃ k ∈ T, k ∉ S ∧ ∃ a ∈ S, r k < r a then 1 else 0
 
-noncomputable def binary (L : ℝ) (r : Rank) (T S : Finset C) (j : C) : ℝ :=
+noncomputable def binary {α : Type} [DecidableEq α] (L : ℝ) (r : α → ℕ) (T S : Finset α) (j : α) : ℝ :=
   (win r S j : ℝ) - L * bad r T S
 
 /-- A code (a,b) with a=b represents a singleton row. Otherwise b has bias two. -/
@@ -66,7 +66,8 @@ theorem entry_diag (L : ℝ) {r : Rank} (hr : Ordered r) (a j : C) :
     entry L r a a j = binary L r univ {a} j := by
   simp [entry, binary, win, gain, drop, first_bad hr]
 
-theorem binary_mono (L : ℝ) (hL : 0 ≤ L) (r : Rank) (T S : Finset C) (i j : C) :
+theorem binary_mono {α : Type} [DecidableEq α] (L : ℝ) (hL : 0 ≤ L)
+    (r : α → ℕ) (T S : Finset α) (i j : α) :
     binary L r T S j ≤ binary L r (T.erase i) (S.erase i) j := by
   have hw : win r S j ≤ win r (S.erase i) j := by
     unfold win

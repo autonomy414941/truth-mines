@@ -4,7 +4,7 @@ For every finite electorate, one lottery chosen from the full rankings must comp
 
 $$2.0495737 < D_4 \le 2.049574.$$
 
-More precisely, **the five-order lower-bound construction of [Charikar and Ramakrishnan, §3, equation (3)](https://arxiv.org/pdf/2111.03694) is sharp**. [Sharp.lean](Sharp.lean) gives an exact variational characterization. It settles the four-candidate case of the sharpness question behind their Conjecture 1 in §7. Table 1 gives 2.04957 to five decimal places. The literal inequality $D_4\le 2.04957$ in the conjecture is false.
+More precisely, **the five-order lower-bound construction of [Charikar and Ramakrishnan, §4, equation (3)](https://arxiv.org/pdf/2111.03694) is sharp**. [Sharp.lean](Sharp.lean) gives an exact variational characterization. It settles the four-candidate case of the sharpness question behind their Conjecture 1 in §7. Table 1 gives 2.04957 to five decimal places. The literal inequality $D_4\le 2.04957$ in the conjecture is false.
 
 [Bae](https://doi.org/10.5281/zenodo.23287878) showed that normalizing an optimizer of the proposed coalition LP can give distortion at least $203/99$ with four candidates. The upper bound here uses different linear inequalities. The optimum for unrestricted candidate counts remains open.
 
