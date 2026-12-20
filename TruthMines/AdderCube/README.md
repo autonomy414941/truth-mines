@@ -15,11 +15,13 @@ and the equivalent power-sum inequality `power_sum_lower`, using the
 
 This proves the remaining three-summand range of
 [Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21).
-Gu gives the collision endpoint in Proposition 3.8 and notes the Shannon
-case in Remark 5.5. [ManyAdder](../ManyAdder/README.md) handles orders below
-one for any number of summands. [AdderSquare](../AdderSquare/README.md)
-handles two copies above order one. The argument here leaves four or more
-copies at intermediate orders $1<a<2$ open.
+Gu presents Yury Polyanskiy's proof of the collision endpoint in
+[Proposition 3.8](https://arxiv.org/pdf/1809.07364#page=13) and notes the
+Shannon case in Remark 5.5. [ManyAdder](../ManyAdder/README.md) handles orders
+below one for any number of summands. [AdderSquare](../AdderSquare/README.md)
+handles two copies above order one, and [AdderFourth](../AdderFourth/README.md)
+handles four copies above order one, leaving five or more copies at
+intermediate orders $1<a<2$ open.
 
 ## A transform that respects cubing
 
