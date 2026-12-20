@@ -17,7 +17,7 @@ This module constructs an unconditional composite-level newform witness at squar
 
 1. `eta15CuspForm : CuspForm ((Gamma0 15).map (mapGL ℝ)) 2`, satisfying all `2² = 4` canonical
    Atkin–Lehner involution equations with prime signs `η₁₅(3) = +1`, `η₁₅(5) = -1`
-   (`η₁₅(15) = -1`), leading Fourier coefficient `A₁₅(1) = 1`, and `eta15CuspForm ≠ 0`.
+   (`extendSign η₁₅ 15 = -1`), leading Fourier coefficient `A₁₅(1) = 1`, and `eta15CuspForm ≠ 0`.
 2. `cuspForm_level15_weight2_eq_smul`: `S₂(Γ₀(15))` is `1`-dimensional and spanned by
    `eta15CuspForm`, proved from `ModularForm.eq_const_of_weight_zero` via division by the
    nowhere-vanishing cusp form `eta15`.
@@ -879,7 +879,8 @@ lemma sign_eq_neg_one_of_eta15_slash_diag_smallDenomElem
   -- `hval : eta15 τ_star * (-1) = c * eta15 τ_star`
   exact mul_right_cancel₀ (eta15_ne_zero τ_star) (by linear_combination -hval)
 
-/-- Prime Atkin–Lehner signs for `eta15`: `η₁₅(3) = +1`, `η₁₅(5) = -1` (hence `η₁₅(15) = -1`). -/
+/-- Prime Atkin–Lehner signs for `eta15`: `η₁₅(3) = +1`, `η₁₅(5) = -1`
+    (hence `extendSign η₁₅ 15 = -1`, proved in `extendSign_η₁₅_15` below). -/
 def η₁₅ (p : ℕ) : ℂ := if p = 5 then -1 else 1
 
 lemma η₁₅_signs (p : ℕ) (_hp : p.Prime) (_hp15 : p ∣ 15) : η₁₅ p = 1 ∨ η₁₅ p = -1 := by

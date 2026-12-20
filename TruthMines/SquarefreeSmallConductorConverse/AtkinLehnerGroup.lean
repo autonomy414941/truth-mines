@@ -394,7 +394,11 @@ lemma isAtkinLehnerCoset_disjoint {N d₁ d₂ : ℕ} {g : GL (Fin 2) ℝ}
     rw [hu₂, one_mul] at this; exact this.symm
   exact heq₁.trans heq₂.symm
 
-/-- The full Atkin–Lehner group `G̃_N ≤ GL(2, ℝ)` for a positive squarefree level `N`. -/
+/-- The Atkin–Lehner normalizer extension subgroup `G̃_N ≤ GL(2, ℝ)` for a positive level `N`.
+    Because `IsAtkinLehnerCoset N d` requires `(d : ℤ) * α * δ - (N / d) * β * γ = 1`, a coset
+    for `d ∣ N` is non-empty if and only if `gcd(d, N / d) = 1` (`d` is a Hall divisor of `N`);
+    when `N` is squarefree, every divisor `d ∣ N` is a Hall divisor, so `atkinLehnerGroup N hN`
+    is the full `2^{ω(N)}`-coset Atkin–Lehner extension `⊔_{d ∣ N} Γ₀(N) w_d^{(N)}`. -/
 def atkinLehnerGroup (N : ℕ) (_hN : 0 < N) : Subgroup (GL (Fin 2) ℝ) where
   carrier := {g | ∃ d : ℕ, d ∣ N ∧ IsAtkinLehnerCoset N d g}
   one_mem' := by

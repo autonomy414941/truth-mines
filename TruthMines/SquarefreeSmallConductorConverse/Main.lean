@@ -50,7 +50,8 @@ This module assembles the headline theorems of `TruthMines.SquarefreeSmallConduc
   candidate sequences satisfying the untwisted functional equation (Theorem 1.2). In p. 3, Remarks
   (6th bullet), they state: *"For prime `N`, [BLZ26] proves a version of Weil's converse theorem
   using twists of modulus `q < √N`. By [Ste19, Theorem 1.1], this is sharp up to a constant
-  factor."* In that companion note (*Prime-Level Converse Theorem with Twists of Modulus Below the
+  factor."* In that supplementary companion note (`arbooker/twistless_converse`,
+  `pdf/small_conductor_twists.pdf`, *Prime-Level Converse Theorem with Twists of Modulus Below the
   Square Root*, Theorem 1 & Corollary 5, Remark 4), primality of `N = p` ensures that every
   `1 ≤ q ≤ ⌊√p⌋` is automatically coprime to `p` (`N₁ = p`, `M_q = p q²`) and `Γ₀(p)` has only two
   cusps (`0` and `∞`). Composite squarefree levels `N`—where non-coprime moduli `gcd(q, N) > 1`
@@ -60,45 +61,72 @@ This module assembles the headline theorems of `TruthMines.SquarefreeSmallConduc
   No squarefree integer `N > 1` is a perfect square, so for every squarefree `N > 1` the integer
   ranges `1 ≤ q < √N` and `1 ≤ q ≤ ⌊√N⌋` coincide. Using `q ≤ Nat.sqrt N` additionally includes the
   untwisted `q = 1` Hecke functional equation at `N = 1`.
-* **Comparison with classical converse theorems ([Weil 1967], [Razar 1977], [Khoai 1992])**:
+* **Comparison with classical Euler-product-free converse theorems ([Weil 1967], [Razar 1977],
+  [Khoai 1992], [Steiner 2019])**:
   - A. Weil (*Math. Ann.* **168** (1967), 149–156) tests twists by primitive characters of
     infinitely many prime conductors **coprime to `N`** without prescribed Atkin–Lehner signs,
     characterizing arbitrary forms in `M_k(Γ₀(N))` / `S_k(Γ₀(N))`.
-  - M. J. Razar (*Trans. Amer. Math. Soc.* **231** (1977), no. 2, 489–495, Theorem 2 & Corollary,
-    pp. 494–495) tests Dirichlet characters modulo `N c` for `1 ≤ c ≤ N`—moduli up to `N²` that are
-    **multiples of `N`** (hence non-coprime to `N` whenever `N > 1`)—without prescribed
-    Atkin–Lehner signs, again characterizing full `Γ₀(N)` modular forms.
+  - M. J. Razar (*Trans. Amer. Math. Soc.* **231** (1977), no. 2, 489–495, unnumbered Theorem and
+    subsequent Remarks, pp. 494–495) tests Dirichlet characters modulo `N c` for `1 ≤ c ≤ N`—moduli
+    up to `N²` that are **multiples of `N`** (hence non-coprime to `N` whenever `N > 1`)—without
+    prescribed Atkin–Lehner signs, again characterizing full `Γ₀(N)` modular forms.
   - Ha Huy Khoai (*Bull. Soc. Math. France* **120** (1992), no. 1, 1–13, Théorème 1.1, p. 2)
     assumes an untwisted functional equation with a single global Fricke sign `C = ±1` together
     with twists of **coprime** conductors `m < N²` (`gcd(m, N) = 1`), characterizing `Γ₀(N)` forms
     in that global Fricke `±1`-eigenspace.
-  - Here, instead of testing moduli `N c ≤ N²` (Razar) or coprime conductors `m < N²` with one
-    global Fricke sign (Khoai), we prescribe individual Atkin–Lehner prime signs `η₀(p) ∈ {±1}` for
-    each prime `p ∣ N` and test all moduli `1 ≤ q ≤ ⌊√N⌋` (both coprime and non-coprime to `N`) at
-    the reduced conductor `M_q = (N / gcd(N, q)) q²` with sign `η₀(N / gcd(N, q))`. Through Mellin
-    inversion and character orthogonality modulo `q`, these reduced-conductor twist equations are
-    equivalent to the slash relations `F ∣[k] p_{q,a,b} = η₀(N₁) F` on the Atkin–Lehner coset
-    `Γ₀(N) w_{N₁}` (`N₁ = N / gcd(N, q)`), generalizing how the `q = 1` untwisted equation encodes
-    the Fricke relation `F ∣[k] w_N = η₀(N) F`; genuine Atkin–Lehner eigenforms and newforms satisfy
-    them automatically by Atkin–Li (1978), as machine-checked in
-    `primitive_twist_fe_of_atkinLehner_cuspForm`. Because these matrices `p_{q,a,b}` for
-    `1 ≤ q ≤ ⌊√N⌋` (with `-I` and `T₁`) generate the full normalizer extension `atkinLehnerGroup N`,
-    our theorems characterize Atkin–Lehner eigenforms (and newforms under `IsHeckeMultiplicative`).
-* **Ramified Euler factors, Atkin–Li root numbers, and other twist-reduction frameworks**:
-  The ramified newform factor `A_p = -η₀(p) p^{m_k - 1}` and prime degeneracy trace identity follow
-  A. O. L. Atkin and J. Lehner (*Math. Ann.* **185** (1970), 134–160, Lemma 17 & Theorem 3(ii)–(iii)),
-  and the exact reduced-conductor primitive-twist functional equation for `gcd(q*, N) > 1` follows
-  A. O. L. Atkin and W.-C. W. Li (*Invent. Math.* **48** (1978), 221–243, Proposition 1.1,
-  Theorems 2.1–2.2, & Corollary 2.3). Imprimitive character-sum reduction generalizes Lemma 4.12 of
-  S. Bettin *et al.* (*Ramanujan J.* **47** (2018), 659–684) from `(q, N) = 1` to arbitrary `q` on
-  squarefree `N`. Related `GL₂` converse results with restricted twists address either specific small
-  levels (`N ≤ 36`: Conrey–Farmer 1995, Conrey–Farmer–Odgers–Snaith 2007, Bettin *et al.* 2018,
-  Zhang `arXiv:2611.00850`), infinite sparse twisting sets (Bedert–Cooper–Oliver–Zhang, *J. Number
-  Theory* **217** (2020), 142–162; lower bounds without Euler product by Steiner, *J. Théor. Nombres
-  Bordeaux* **31** (2019), 313–321), or number fields `F ≠ ℚ` and not imaginary quadratic where
-  infinite unit groups supply unramified Hecke twists (Zhang, *Q. J. Math.* **76** (2025),
-  1283–1313; Li–Zhang, `arXiv:2612.25674`, Dec 2026; cf. Cogdell–Piatetski-Shapiro 1994 and
-  Booker–Krishnamurthy 2016 for `GL_n`, `n ≥ 3`).
+  - R. S. Steiner (*J. Théor. Nombres Bordeaux* **31** (2019), 313–321, Theorem 1.1) proves that
+    without assuming an Euler product, any converse theorem using twists up to modulus `Q` requires
+    `Q ≫ √N` (so `q ≤ ⌊√N⌋` is sharp up to a constant factor in the Euler-product-free setting of
+    `squarefree_character_sum_converse` and `squarefree_atkinLehner_cuspForm_iff`).
+  - Scope comparison: unlike Weil and Razar (which characterize the entire space `M_k(Γ₀(N))`) or
+    Ha Huy Khoai (which characterizes one global Fricke eigenspace using coprime twists `m < N²`),
+    `squarefree_atkinLehner_cuspForm_iff` characterizes **simultaneous Atkin–Lehner eigenforms**
+    with prescribed prime signs `η₀(p) ∈ {±1}` (`p ∣ N`) without an Euler product, testing all
+    moduli `1 ≤ q ≤ ⌊√N⌋` (both coprime and non-coprime to `N`) at the reduced conductor
+    `M_q = (N / gcd(N, q)) q²` with root-number sign `η₀(N / gcd(N, q))`. Through Mellin inversion
+    and character orthogonality modulo `q`, these reduced-conductor twist equations are equivalent
+    to the slash relations `F ∣[k] p_{q,a,b} = η₀(N₁) F` on the Atkin–Lehner coset `Γ₀(N) w_{N₁}`
+    (`N₁ = N / gcd(N, q)`), generalizing how the `q = 1` untwisted equation encodes the Fricke
+    relation `F ∣[k] w_N = η₀(N) F`; genuine Atkin–Lehner eigenforms and newforms satisfy them
+    automatically by Atkin–Li (1978), as machine-checked in
+    `primitive_twist_fe_of_atkinLehner_cuspForm`.
+* **Comparison with single-modulus and restricted-twist criteria assuming an Euler product or
+  Ramanujan-sum equations ([DPZ 2002], [Bettin et al. 2018], [BCOZ 2020])**:
+  - A. Diaconu, A. Perelli, and A. Zaharescu (*C. R. Math. Acad. Sci. Paris* **334** (2002),
+    no. 8, 621–624, unnumbered Theorem, pp. 621–622) prove a holomorphic converse theorem for
+    arbitrary level `N ≥ 1` **assuming a full degree-2 Euler product**, the untwisted functional
+    equation, and twists by all primitive characters modulo **one suitable prime `r ≡ a (mod N c)`**
+    coprime to `N` in an arithmetic progression determined by a generating set of `Γ₁(N)`.
+  - S. Bettin *et al.* (*Ramanujan J.* **47** (2018), 659–684, Theorem 2.5) show for arbitrary
+    level `N` that **assuming all nonlinear Ramanujan-sum functional equations of their Conjecture
+    1.1** (periodic coprime twists for trivial characters modulo all `q` coprime to `N`), there is a
+    density-`1` set `Q` of primes such that primitive twists modulo a single prime `q ∈ Q` suffice
+    for modularity.
+  - B. Bedert, G. Cooper, T. Oliver, and P. Zhang (*J. Number Theory* **217** (2020), 142–162;
+    `arXiv:2003.02557`) establish a Weil-type Maass converse theorem with infinite prime twists
+    (Theorem 2.1), a **single-prime** Maass converse theorem **assuming a full degree-2 Euler
+    product** for a prime `q` satisfying the Diaconu–Perelli–Zaharescu congruence conditions
+    (Theorem 2.2, p. 4), and twistless Euler-product results at small levels `N ≤ 24`
+    (Theorems 2.3–2.4; see also Conrey–Farmer 1995, Conrey–Farmer–Odgers–Snaith 2007, Bettin *et
+    al.* 2018 Theorem 2.1, Zhang `arXiv:2611.00850`, and B. Lee 2026 for `N ≤ 36`).
+  - Over number fields `F ≠ ℚ` and not imaginary quadratic, infinite unit groups supply unramified
+    Hecke twists (P. Zhang, *Q. J. Math.* **76** (2025), 1283–1313; S. Li and P. Zhang,
+    `arXiv:2612.25674`, Dec 2026; cf. Piatetski-Shapiro 1971 `p^r`-twist criterion,
+    Cogdell–Piatetski-Shapiro 1994, and Booker–Krishnamurthy 2016 for `GL_n`, `n ≥ 3`).
+  - By contrast with [DPZ 2002], [Bettin *et al.* 2018, Theorem 2.5], and [BCOZ 2020, Theorem 2.2]:
+    (i) `squarefree_character_sum_converse` and `squarefree_atkinLehner_cuspForm_iff` assume **no**
+    Euler product and **no** Ramanujan-sum Conjecture 1.1 equations; (ii) both our
+    Euler-product-free theorem and our newform theorem (`squarefree_primitive_twist_newform_iff`,
+    under `IsHeckeMultiplicative`) enforce the **explicit uniform conductor bound
+    `1 ≤ q ≤ ⌊√N⌋`** strictly below `N` (for `N > 1`), whereas the single prime
+    `r ≡ a (mod N c)` in [DPZ 2002] and [BCOZ 2020, Theorem 2.2] lies in a progression modulo a
+    multiple of `N` depending on generators of `Γ₁(N)` (so `r` exceeds `√N`, and typically `r > N`);
+    and (iii) at composite squarefree `N`, testing `1 ≤ q ≤ ⌊√N⌋` directly incorporates
+    **non-coprime (ramified) conductors `gcd(q*, N) > 1`** at reduced conductor
+    `M_{q*} = (N / gcd(N, q*)) (q*)²` and characterizes simultaneous Atkin–Lehner eigenforms and
+    newforms via [Atkin–Lehner 1970, Lemma 17 & Theorem 3(ii)–(iii)] and [Atkin–Li 1978,
+    Proposition 1.1, Theorems 2.1–2.2, & Corollary 2.3], generalizing the imprimitive reduction of
+    [Bettin *et al.* 2018, Lemma 4.12] from `gcd(q, N) = 1` to arbitrary `q` on squarefree `N`.
 -/
 
 set_option autoImplicit false
