@@ -9,9 +9,12 @@ public import Mathlib.GroupTheory.Perm.Cycle.Basic
 /-!
 # Short power-of-two cycles in triangle-free surface graphs
 
-The proposition-valued targets record the planar statement and its polyhedral toroidal
-counterpart. The integer charge bounds and the calculation for an orientable annulus
-of three faces are proved below. The definitions of the targets do not assume their proofs.
+The proposition-valued statements are not assumed as theorems. The planar statement
+is recorded for comparison with Rehwaldt's planar result. The verified cubic
+polyhedral case at nonnegative Euler characteristic lives in
+`TriangleFreeSurfaceCubicProof.lean`; the unrestricted-degree toroidal target
+remains a proposition. The integer charge bounds and annulus arithmetic below
+are used by the associated formalization.
 -/
 
 @[expose] public section
@@ -81,15 +84,17 @@ def HasCycleLength {V : Type*} (G : SimpleGraph V) (k : ℕ) : Prop :=
 def HasShortDyadicCycle {V : Type*} (G : SimpleGraph V) : Prop :=
   HasCycleLength G 4 ∨ HasCycleLength G 8 ∨ HasCycleLength G 16
 
-/-- Unproved formal target: the connected planar statement with no upper bound on the
-degrees. Euler characteristic two refers to the orientable rotation system of a sphere. -/
+/-- Reference for comparison with Rehwaldt's planar result, not a novelty claim
+or a verified theorem in this module. Euler characteristic two refers to the
+orientable rotation system of a sphere. -/
 def TargetConjecture : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     0 < n → G.Connected → (∀ v, 3 ≤ G.degree v) → ¬ HasCycleLength G 3 →
       (∃ R : CyclicNeighbors G, R.eulerCharacteristic = 2) →
       HasShortDyadicCycle G
 
-/-- Unproved formal target: the same conclusion for a polyhedral embedding in the torus. -/
+/-- Unproved full-degree target for a polyhedral embedding in the torus.
+The cubic case is proved separately. -/
 def ToroidalTargetConjecture : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     0 < n → G.Connected → (∀ v, 3 ≤ G.degree v) → ¬ HasCycleLength G 3 →

@@ -36,3 +36,29 @@ All proofs are pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms
    - **Cycle components $C$ of $G[L_1]$**: Triangles ($r = 3$) are impossible because $C_4$-freeness forces $\text{deg}_C(x) \le 1$ for all $x \in H$, leaving $\delta(G \setminus C) \ge 3$ and contradicting minimality. Cycles of lengths $r = 4$ and $r = 8$ are power-of-two cycles. Every cycle of length $r \ge 6$ with $r \ne 8$ yields $\lfloor r / 3 \rfloor$ blocks on $H$ satisfying $3r \le 11 \lfloor r/3 \rfloor$ (and $2r \le 7 \lfloor r/3 \rfloor$ when $r$ is even).
    - **Pentagon ($r = 5$) $(H_4, H_5)$ rescue budget**: $C_4$-freeness forces $\text{deg}_C(x) \le 2$ for all $x \in H$, so minimality of $G \setminus C$ forces a vertex $a \in H_4$ adjacent to two consecutive vertices $(v_0, v_1)$ of $C$. The complementary triple $[v_2, v_3, v_4]$ forms a length-$4$ block on $H$. Either an endpoint of $[v_2, v_3, v_4]$ attaches to $H_4$ (consuming $\ge 3$ incident $H_4$-edges, counted in $q_{5,4}$) or both endpoints attach to $H_5$ (consuming $\ge 2$ incident $H_4$-edges and forming an internal-to-$C$ length-$4$ subdivision block on $H_5$, counted in $q_{5,5}$). Thus $3 q_{5,4} + 2 q_{5,5} \le 4 h_4$ and $q_{5,5} \le 2 h_5$.
 3. **Integer Farkas closure**: Combining $\ell_2 + 3 \le 2(h_4 + h_5)$, $B_p + q_{5,4} + q_{5,5} + B_o + 3 \le 2(h_4 + h_5)$, $\ell_{1p} \le 3 B_p + 3\ell_0$, $3\ell_{1co} \le 11 B_o$, $3 q_{5,4} + 2 q_{5,5} \le 4 h_4$, and $q_{5,5} \le 2 h_5$ with weights $(127, 66, 18, 6, 8, 8)$ yields $218 m + 579 \le 418 n$, and parity gives $109 m + 290 \le 209 n$ (and $109 m + 483 \le 209 n$ when $h \ge 6$).
+
+
+## Short cycles in cubic polyhedral surface maps
+
+[`TriangleFreeSurfaceCubicProof.lean`](TriangleFreeSurfaceCubicProof.lean) proves
+`CyclicNeighbors.cubic_polyhedral_nonnegative_euler_has_dyadic`:
+a finite triangle-free cubic simple graph with a polyhedral orientable
+rotation system of nonnegative Euler characteristic and a dart has a
+simple cycle of length 4, 8, or 16. The face boundaries are simple and
+two distinct face boundaries are required to meet in no vertex, one vertex,
+or a common edge and its endpoints. This covers the cubic polyhedral
+toroidal case and makes no assertion for arbitrary toroidal embeddings.
+
+The proof bounds the actual charge received at each face, including the
+short semi-receivers and the sole eleven-face receiver. Zero total charge
+leaves a cubic 5/6/7-face map: the annulus argument handles the nonhexagonal
+faces, and the all-hexagonal case is handled using the translation subgroup
+of the hexagonal dart relations. Each cycle is a simple graph walk checked
+in Lean; no external computation is assumed.
+
+The planar setting overlaps prior work: [Rehwaldt, Theorem 3(a) and §5.1](https://github.com/lollipoll/erdos-gyarfas/blob/0e7a881/paper1_planar/manuscript/planar_eg.tex)
+claims the same lengths for all triangle-free planar graphs of minimum
+degree three, and [Klaise](https://hexagonmath.org/pdf/2612.03434v1#page=1)
+formalizes a power-of-two-cycle result for all cubic planar graphs. No
+planar novelty is claimed. The all-degree toroidal statement and unrestricted
+Erdős Problem #64 are not proved here.
