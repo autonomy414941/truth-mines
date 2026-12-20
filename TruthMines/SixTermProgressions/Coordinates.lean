@@ -21,10 +21,18 @@ open Finset
 namespace TruthMines.SixTermProgressions
 open SevenTermProgressions
 
-def Lin (f : Seq) : Prop := ∀ i < 4, d2 f i = 0
-def Inside (S : Finset ℤ) (f : Seq) : Prop := ∀ i < 6, f i ∈ S
-def Free (S : Finset ℤ) := ∀ f, Inside S f → Lin f → f 0 = f 1
-def Safe (S : Finset ℤ) := ∀ f, Inside S f → Quad f → d2 f 0 = 0
+/-- Use n additional positions beyond the first five. -/
+def LinAt (n : ℕ) (f : Seq) : Prop := ∀ i < n+3, d2 f i = 0
+def QuadAt (n : ℕ) (f : Seq) : Prop := ∀ i < n+2, d3 f i = 0
+def InsideAt (n : ℕ) (S : Finset ℤ) (f : Seq) : Prop := ∀ i < n+5, f i ∈ S
+def FreeAt (n : ℕ) (S : Finset ℤ) := ∀ f, InsideAt n S f → LinAt n f → f 0 = f 1
+def SafeAt (n : ℕ) (S : Finset ℤ) := ∀ f, InsideAt n S f → QuadAt n f → d2 f 0 = 0
+
+-- The original six-position predicates.
+abbrev Lin := LinAt 1
+abbrev Inside := InsideAt 1
+abbrev Free := FreeAt 1
+abbrev Safe := SafeAt 1
 
 def pref (q : ℤ) (D k : ℕ) (x : ℤ) := q^(D-k) * (x % q^k)
 
@@ -98,9 +106,11 @@ theorem norm_bound (hq : 0 < q) (hm : 0 < m) (hm' : m ≤ 4)
   have he := sum_lt_sum_of_nonempty (s := range (D+1)) ⟨0, by simp⟩ (fun j _ => H j)
   simpa using he
 
+variable {n : ℕ}
+
 theorem quad_coord (hq : 0 < q)
-    (h : ∀ l ≤ D+1, Quad fun i => rep q m b l (f i)) (hk : k < D+1) :
-    Quad (fun i => coord q m b k (f i)) := by
+    (h : ∀ l ≤ D+1, QuadAt n fun i => rep q m b l (f i)) (hk : k < D+1) :
+    QuadAt n (fun i => coord q m b k (f i)) := by
   intro i hi
   have a := h k (by omega) i hi
   have e := h (k+1) (by omega) i hi
@@ -110,8 +120,8 @@ theorem quad_coord (hq : 0 < q)
   linear_combination e - a
 
 theorem lin_coord (hq : 0 < q)
-    (h : ∀ l ≤ D+1, Lin fun i => rep q m b l (f i)) (hk : k < D+1) :
-    Lin (fun i => coord q m b k (f i)) := by
+    (h : ∀ l ≤ D+1, LinAt n fun i => rep q m b l (f i)) (hk : k < D+1) :
+    LinAt n (fun i => coord q m b k (f i)) := by
   intro i hi
   have a := h k (by omega) i hi
   have e := h (k+1) (by omega) i hi

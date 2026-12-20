@@ -35,42 +35,48 @@ private theorem overhead_bound (n : ℕ) (hn : 1 ≤ n) :
       mono 3 (by decide), mono 4 (by decide), mono 5 (by decide)]
   exact_mod_cast h
 
-private theorem overhead_eventually :
+private theorem overhead_eventually {overhead : ℕ → ℤ} {k : ℕ}
+    (bound : ∀ n : ℕ, 1 ≤ n → (overhead n : ℝ) ≤ (overhead 1 : ℝ) * (n : ℝ)^k) :
     ∀ᶠ n : ℕ in atTop, (overhead n : ℝ) ≤ (2 : ℝ)^((1/1000 : ℝ)*(n : ℝ)) := by
   let r := (2 : ℝ) ^ (1/1000 : ℝ)
   have hr : 1 < r := Real.one_lt_rpow (by norm_num) (by norm_num)
-  have h := (tendsto_pow_const_div_const_pow_of_one_lt 6 hr).const_mul (overhead 1 : ℝ)
+  have h := (tendsto_pow_const_div_const_pow_of_one_lt k hr).const_mul (overhead 1 : ℝ)
   rw [mul_zero] at h
   filter_upwards [h.eventually (gt_mem_nhds (show (0 : ℝ) < 1 by norm_num)),
     eventually_ge_atTop 1] with n hh hn
-  change (overhead 1 : ℝ) * ((n : ℝ)^6 / r^n) < 1 at hh
+  change (overhead 1 : ℝ) * ((n : ℝ)^k / r^n) < 1 at hh
   rw [← mul_div_assoc, div_lt_iff₀ (by positivity), one_mul] at hh
   rw [Real.rpow_mul_natCast (by norm_num)]
-  exact (overhead_bound n hn).trans hh.le
+  exact (bound n hn).trans hh.le
 
-private theorem price_real :
-    (numerator : ℝ) ≤ (2 : ℝ)^(238/5 : ℝ) * (denominator : ℝ) := by
-  have h : (numerator : ℝ)^5 ≤ 2^238 * (denominator : ℝ)^5 := by exact_mod_cast price
-  have hN : 0 < (numerator : ℝ) := by exact_mod_cast (show 0 < numerator by decide +kernel)
-  have hD : 0 < (denominator : ℝ) := by exact_mod_cast (show 0 < denominator by decide +kernel)
-  apply (pow_le_pow_iff_left₀ hN.le (by positivity) (show (5 : ℕ) ≠ 0 by decide)).mp
+/-- An integer power comparison and a polynomial overhead suffice for
+the asymptotic loss estimate. -/
+theorem cost_of_price {a b k : ℕ} {U V : ℤ} {P : ℕ → ℤ}
+    (hb : b ≠ 0) (hu : 0 < U) (hv : 0 < V) (hp : ∀ n, 0 < P n)
+    (bound : ∀ n : ℕ, 1 ≤ n → (P n : ℝ) ≤ (P 1 : ℝ) * (n : ℝ)^k)
+    (cmp : U^b ≤ 2^a * V^b) :
+    ∀ᶠ n : ℕ in atTop, (U : ℝ)^n * P n ≤
+      (V : ℝ)^n * (2 : ℝ)^(((a:ℝ)/b+1/1000)*(n : ℝ)) := by
+  have hU : 0 < (U : ℝ) := by exact_mod_cast hu
+  have hV : 0 < (V : ℝ) := by exact_mod_cast hv
+  have price_real : (U : ℝ) ≤ (2 : ℝ)^((a:ℝ)/b) * (V : ℝ) := by
+    apply (pow_le_pow_iff_left₀ hU.le (by positivity) hb).mp
+    rw [mul_pow, ← Real.rpow_mul_natCast (by norm_num),
+      div_mul_cancel₀ _ (by exact_mod_cast hb : (b:ℝ) ≠ 0), Real.rpow_natCast]
+    exact_mod_cast cmp
+  filter_upwards [overhead_eventually bound] with n h
+  have hH : 0 < (P n : ℝ) := by exact_mod_cast hp n
+  apply (mul_le_mul (pow_le_pow_left₀ hU.le price_real n) h hH.le (by positivity)).trans_eq
   rw [mul_pow, ← Real.rpow_mul_natCast (by norm_num),
-    show (238/5 : ℝ)*((5 : ℕ) : ℝ) = ((238 : ℕ) : ℝ) by norm_num,
-    Real.rpow_natCast]
-  exact h
+    add_mul, Real.rpow_add (by norm_num)]
+  ring
 
 theorem cost_eventually :
     ∀ᶠ n : ℕ in atTop, (numerator : ℝ)^n * overhead n ≤
       (denominator : ℝ)^n * (2 : ℝ)^((47601/1000 : ℝ)*(n : ℝ)) := by
-  filter_upwards [overhead_eventually] with n h
-  have hN : 0 < (numerator : ℝ) := by exact_mod_cast (show 0 < numerator by decide +kernel)
-  have hD : 0 < (denominator : ℝ) := by exact_mod_cast (show 0 < denominator by decide +kernel)
-  have hH : 0 < (overhead n : ℝ) := by exact_mod_cast overhead_pos n
-  apply (mul_le_mul (pow_le_pow_left₀ hN.le price_real n) h hH.le (by positivity)).trans_eq
-  rw [mul_pow, ← Real.rpow_mul_natCast (by norm_num),
-    show (47601/1000 : ℝ)*n = (238/5 : ℝ)*n + (1/1000 : ℝ)*n by ring,
-    Real.rpow_add (by norm_num)]
-  ring
+  convert cost_of_price (by decide) (by decide +kernel) (by decide +kernel)
+    overhead_pos overhead_bound price using 1
+  norm_num
 
 noncomputable def root (N : ℕ) : ℝ := (Real.logb 2 N) ^ (1/3 : ℝ)
 

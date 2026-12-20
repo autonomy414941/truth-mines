@@ -70,7 +70,7 @@ private theorem digits_ok (h : 0 < B) (ha : (a,b) ∈ tiles) (hs : (s,t) ∈ sma
   have ht0 : 0 ≤ t := by omega
   refine ⟨by linarith, by positivity, by linarith⟩
 
-private theorem unpack {q l r : ℤ} (hl : 0 ≤ l) (hu : l < q) :
+theorem unpack {q l r : ℤ} (hl : 0 ≤ l) (hu : l < q) :
     (l+q*r) % q = l ∧ (l+q*r)/q = r := by
   rw [Int.add_mul_emod_self_left, Int.emod_eq_of_lt hl hu,
     Int.add_mul_ediv_left _ _ (by omega), Int.ediv_eq_zero_of_lt hl hu, zero_add]
@@ -116,7 +116,7 @@ theorem alphabet_bound (h : 0 < B) : pairAlphabet B ⊆ Ico 0 ((base B)^2) := by
   have he : t+90000*B*b+1 ≤ base B := by omega
   exact ⟨by positivity, by linarith [mul_le_mul_of_nonneg_left he hq.le]⟩
 
-private theorem two_digits {q : ℤ} (h : 0 < q) (j : ℕ) (x : ℤ) :
+theorem two_digits {q : ℤ} (h : 0 < q) (j : ℕ) (x : ℤ) :
     digit (q^2) j x = digit q (2*j) x + q*digit q (2*j+1) x := by
   have E := split_prefix h 1 (x/q^(2*j))
   simp only [digit, pow_one, Int.ediv_ediv, not_lt.mpr (pow_nonneg h.le (2*j)), false_and, ite_false, sub_zero] at E

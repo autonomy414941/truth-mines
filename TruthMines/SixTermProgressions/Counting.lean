@@ -65,12 +65,14 @@ private theorem combine {B M R T X Y Z : ℤ} {d : ℕ}
       mul_le_mul_of_nonneg_left he (by unfold L; positivity)
     _ = _ := by unfold L fee; ring
 
+variable {n : ℕ}
+
 theorem linear_stage {B M R T : ℤ} (hB : 0 < B) (d : ℕ)
     (hM : B^2 ≤ M) (hR : 0 < R) (hT : 0 < T)
-    {A : Finset ℤ} (hA : A ⊆ Ico 0 M) (ha : Safe A) (hr : R*M ≤ T*#A) :
-    ∃ C : Finset ℤ, C ⊆ Ico 0 ((300000*B)^d) ∧ Free C ∧
+    {A : Finset ℤ} (hA : A ⊆ Ico 0 M) (ha : SafeAt n A) (hr : R*M ≤ T*#A) :
+    ∃ C : Finset ℤ, C ⊆ Ico 0 ((300000*B)^d) ∧ FreeAt n C ∧
       (199997^d*R)*(300000*B)^d ≤ (300000^d*T*fee d)*#C := by
-  obtain ⟨X,hX,hl,hx⟩ := Linear.linear_pool hB d
+  obtain ⟨X,hX,hl,hx⟩ := Linear.linear_pool (n := n) hB d
   let q := 300000*B
   have hq : 0 < q := by unfold q; positivity
   have hm : 0 < M := lt_of_lt_of_le (by positivity) hM
@@ -91,9 +93,9 @@ open SevenTermProgressions
 variable {M : ℤ} {A : Finset ℤ}
 
 theorem window {N : ℕ} (hN : 0 < N) (hn : (N : ℤ) ≤ M)
-    (hA : A ⊆ Ico 0 M) (hl : Free A) :
+    (hA : A ⊆ Ico 0 M) (hl : FreeAt n A) :
     ∃ S : Finset ℕ, S ⊆ Icc 1 N ∧
-      (∀ a r : ℕ, (∀ i : ℕ, i < 6 → a + i * r ∈ S) → r = 0) ∧
+      (∀ a r : ℕ, (∀ i : ℕ, i < n+5 → a + i * r ∈ S) → r = 0) ∧
       (#A : ℤ) * N ≤ 2*M * #S := by
   obtain ⟨C,hC,t,he,h⟩ := translate (A := A) (H := M) (M := N)
     (by omega) (by omega) (Subset.refl _) id (fun _ hx => hA hx)
@@ -112,7 +114,7 @@ theorem window {N : ℕ} (hN : 0 < N) (hn : (N : ℤ) ≤ M)
     omega
   · intro a r hs
     let f : Seq := fun i => (a : ℤ) + i * (r : ℤ) - 1 + t
-    have hf : Inside A f := by
+    have hf : InsideAt n A f := by
       intro i hi
       obtain ⟨x,hx,e⟩ := mem_image.mp (hs i hi)
       have ee := eq x hx
@@ -120,7 +122,7 @@ theorem window {N : ℕ} (hN : 0 < N) (hn : (N : ℤ) ≤ M)
       push_cast at ee
       have ex : f i = x := by unfold f; omega
       exact ex.symm ▸ hC hx
-    have hp : Lin f := by
+    have hp : LinAt n f := by
       intro i hi
       simp only [f, d2, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
       ring
@@ -137,10 +139,10 @@ theorem window {N : ℕ} (hN : 0 < N) (hn : (N : ℤ) ≤ M)
     exact h.trans (mul_le_mul_of_nonneg_right (by omega) (by positivity))
 
 theorem finish {N : ℕ} {M R T : ℤ} (hN : 0 < N) (hn : (N : ℤ) ≤ M)
-    (hT : 0 < T) {A : Finset ℤ} (hA : A ⊆ Ico 0 M) (ha : Free A)
+    (hT : 0 < T) {A : Finset ℤ} (hA : A ⊆ Ico 0 M) (ha : FreeAt n A)
     (hr : R*M ≤ T*#A) :
     ∃ S : Finset ℕ, S ⊆ Icc 1 N ∧
-      (∀ a r : ℕ, (∀ i : ℕ, i < 6 → a + i * r ∈ S) → r = 0) ∧
+      (∀ a r : ℕ, (∀ i : ℕ, i < n+5 → a + i * r ∈ S) → r = 0) ∧
       R*N ≤ 2*T*#S := by
   obtain ⟨S,hS,hs,h⟩ := window hN hn hA ha
   refine ⟨S,hS,hs,?_⟩

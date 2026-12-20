@@ -3,7 +3,6 @@ module
 public import TruthMines.SixTermProgressions.Norm
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -11,8 +10,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The two-thirds linear lift
 
-Apply the distance weight of Lewis, *A two-thirds alphabet*, to both
-five-position windows. After centering and rescaling a prefix its range
+Apply the distance weight of Lewis, *A two-thirds alphabet*, to each
+five-position window. After centering and rescaling a prefix its range
 is (-p,p) with period 3p. A nonzero second difference forces alternating
 signs throughout the window. Otherwise the distance test detects crossing
 the origin.
@@ -87,22 +86,23 @@ private theorem five (hp : 0 < p) (ha : Good p a) (hb : Good p b)
 def total (q : ℤ) (d : ℕ) (x : ℤ) := ∑ j ∈ range d, |loc q d j x|
 def bin (q : ℤ) (d : ℕ) (x : ℤ) := 1000000 * total q d x / q^d
 
+variable {n : ℕ}
 variable {F : Seq}
 
-private theorem test (hq : 0 < q) (hl : Lin F) (hj : j < d)
-    (h : ∀ i < 6, Good (q^d) (loc q d j (F i))) (i : ℕ) (hi : i < 2) :
+private theorem test (hq : 0 < q) (hl : LinAt n F) (hj : j < d)
+    (h : ∀ i < n+5, Good (q^d) (loc q d j (F i))) (i : ℕ) (hi : i < n+1) :
     let T := fun i => loc q d j (F i)
     let w := fun i => coordLift (q^d) (T i)
     let J := |T i| + |T (i+4)| - 2*|T (i+2)|
     0 ≤ J ∧ (q^d ≤ 100000*J ∨ (d2 w i = 0 ∧ d2 w (i+1) = 0 ∧ d2 w (i+2) = 0)) := by
   let T := fun i => loc q d j (F i)
-  have cut (k : ℕ) (hk : k < 4) : Short (3*q^d) (d2 T k) := by
+  have cut (k : ℕ) (hk : k < n+3) : Short (3*q^d) (d2 T k) := by
     have H : 3*q^d ∣ d2 T k := by
       refine ⟨-d2 (fun n => F n / q^(j+1)) k,?_⟩
       have hh := hl k hk
       simp only [d2,T,loc,pref_eq q hj] at hh ⊢
       linear_combination 3*q^(d-(j+1))*hh
-    have bound (l : ℕ) (hl : l < 6) : -q^d < T l ∧ T l < q^d :=
+    have bound (l : ℕ) (hl : l < n+5) : -q^d < T l ∧ T l < q^d :=
       ⟨(h l hl).1,(h l hl).2.1⟩
     have a := bound k (by omega)
     have b := bound (k+1) (by omega)
@@ -115,12 +115,12 @@ private theorem test (hq : 0 < q) (hl : Lin F) (hj : j < d)
   exact five (by positivity) (h i (by omega)) (h (i+1) (by omega)) (h (i+2) (by omega))
     (h (i+3) (by omega)) (h (i+4) (by omega)) a b c
 
-private theorem linear_lift (hq : 0 < q) (hl : Lin F) (hv : ∀ i < 6, F i ∈ Ico 0 (q^d))
-    (h : ∀ i < 6, ∀ j < d, Good (q^d) (loc q d j (F i)))
-    (v : ℤ) (hbin : ∀ i < 6, bin q d (F i) = v) :
-    ∀ k ≤ d+1, Lin fun i => rep q 2 (bits q d) k (F i) := by
+private theorem linear_lift (hq : 0 < q) (hl : LinAt n F) (hv : ∀ i < n+5, F i ∈ Ico 0 (q^d))
+    (h : ∀ i < n+5, ∀ j < d, Good (q^d) (loc q d j (F i)))
+    (v : ℤ) (hbin : ∀ i < n+5, bin q d (F i) = v) :
+    ∀ k ≤ d+1, LinAt n fun i => rep q 2 (bits q d) k (F i) := by
   have hp : 0 < q^d := by positivity
-  have bound (i : ℕ) (hi : i < 6) :
+  have bound (i : ℕ) (hi : i < n+5) :
       0 ≤ 1000000 * total q d (F i) - q^d*v ∧ 1000000 * total q d (F i) - q^d*v < q^d := by
     let x := 1000000 * total q d (F i)
     have e : x / q^d = v := hbin i hi
@@ -133,7 +133,7 @@ private theorem linear_lift (hq : 0 < q) (hl : Lin F) (hv : ∀ i < 6, F i ∈ I
   intro k hk
   by_cases ht : k = d+1
   · subst k
-    have e (i : ℕ) (hi : i < 6) : rep q 2 (bits q d) (d+1) (F i) = 2*F i := by
+    have e (i : ℕ) (hi : i < n+5) : rep q 2 (bits q d) (d+1) (F i) = 2*F i := by
       have h₀ := mem_Ico.mp (hv i hi)
       have hi' : F i < q^(d+1) := by
         rw [pow_succ]
@@ -144,11 +144,11 @@ private theorem linear_lift (hq : 0 < q) (hl : Lin F) (hv : ∀ i < 6, F i ∈ I
     simp only [d2,e i (by omega),e (i+1) (by omega),e (i+2) (by omega)] at a ⊢
     linear_combination 2*a
   cases k with
-  | zero => simp [Lin,d2,rep,bits]
+  | zero => simp [LinAt,d2,rep,bits]
   | succ j =>
     have hj : j < d := by omega
     let w : Seq := fun i => coordLift (q^d) (loc q d j (F i))
-    have win (i : ℕ) (hi : i < 2) :
+    have win (i : ℕ) (hi : i < n+1) :
         d2 w i = 0 ∧ d2 w (i+1) = 0 ∧ d2 w (i+2) = 0 := by
       let J (r : ℕ) := |loc q d r (F i)| + |loc q d r (F (i+4))| - 2*|loc q d r (F (i+2))|
       have H (r : ℕ) (hr : r < d) := test hq hl hr (fun a ha => h a ha r hr) i hi
@@ -163,15 +163,13 @@ private theorem linear_lift (hq : 0 < q) (hl : Lin F) (hv : ∀ i < 6, F i ∈ I
       have b := bound (i+2) (by omega)
       have c := bound (i+4) (by omega)
       omega
-    have hw : Lin w := by
-      obtain ⟨a,b,c⟩ := win 0 (by decide)
-      have e := (win 1 (by decide)).2.2
+    have hw : LinAt n w := by
       intro i hi
-      interval_cases i
-      · exact a
-      · exact b
-      · exact c
-      · exact e
+      by_cases h : i ≤ n
+      · exact (win i (by omega)).1
+      obtain rfl|rfl : i = n+1 ∨ i = n+2 := by omega
+      · exact (win n (by omega)).2.1
+      · exact (win n (by omega)).2.2
     have e (i : ℕ) : w i = 3*q^(d-(j+1))*rep q 2 (bits q d) (j+1) (F i) - 2*q^d := by
       have hb : bits q d (j+1) (F i) = bit (loc q d j (F i)) := by
         unfold bits
@@ -230,7 +228,7 @@ private theorem good (h : 0 < B) (hx : x ∈ words (300000*B) (alphabet B) d)
 
 theorem linear_pool (h : 0 < B) (d : ℕ) :
     ∃ S : Finset ℤ, S ⊆ Ico 0 ((300000*B)^d) ∧
-      Lifted Lin (300000*B) 2 (bits (300000*B) d) d S ∧
+      LiftedAt n (LinAt n) (300000*B) 2 (bits (300000*B) d) d S ∧
       (199997*B)^d ≤ (1000000*(d:ℤ)+1)*#S := by
   let q := 300000*B
   have hq : 0 < q := by unfold q; positivity

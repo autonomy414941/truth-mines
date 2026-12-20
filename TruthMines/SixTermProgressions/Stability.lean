@@ -42,7 +42,9 @@ private theorem indiv (a : Seq) (L : ℤ) :
   norm_num [steps, d2]
   linarith only [sq_nonneg (L*(a 0-2*a 1+a 2)+a 1), sq_nonneg (L*(a 0-2*a 1+a 2))]
 
-private theorem global (h : ∀ r < d, Quad (g r)) (hj : j < d) (hl : 0 ≤ L) :
+variable {n : ℕ}
+
+private theorem global (h : ∀ r < d, QuadAt n (g r)) (hj : j < d) (hl : 0 ≤ L) :
     L * steps (g j) ≤ L^2 * d4 (mass d g) 0 + L*d2 (mass d g) 0 + mass d g 1 := by
   have hs := single_le_sum (s := range d) (f := fun r => L * steps (g r))
     (fun r _ => mul_nonneg hl (by unfold steps; positivity)) (mem_range.mpr hj)
@@ -55,13 +57,13 @@ private theorem close {x y : ℤ} (hp : 0 < p) (e : 10^16 * (x-y)^2 ≤ p^2) :
     -(p:ℤ) ≤ 100000000*(x-y) ∧ 100000000*(x-y) ≤ p := by
   constructor <;> nlinarith
 
-theorem stable (hp : 0 < p) (h : ∀ r < d, Quad (g r)) (hj : j < d)
-    (hb : ∀ i < 6, ∀ r < d, 0 ≤ g r i ∧ g r i < 12*p)
-    (v : ℤ) (hv : ∀ i < 6, precision d ^ 2 * mass d g i / p^2 = v) :
-    ∀ i < 6, -(p:ℤ) < 160000*(g j i - g j 0) ∧ 160000*(g j i - g j 0) < p := by
+theorem stable (hp : 0 < p) (h : ∀ r < d, QuadAt n (g r)) (hj : j < d)
+    (hb : ∀ i < n+5, ∀ r < d, 0 ≤ g r i ∧ g r i < 12*p)
+    (v : ℤ) (hv : ∀ i < n+5, precision d ^ 2 * mass d g i / p^2 = v) :
+    ∀ i < min (n+5) 6, -(p:ℤ) < 160000*(g j i - g j 0) ∧ 160000*(g j i - g j 0) < p := by
   let L := precision d
   have hL : 1 ≤ L := by unfold L precision; norm_num; omega
-  have hr (i : ℕ) (hi : i < 6) :
+  have hr (i : ℕ) (hi : i < n+5) :
       0 ≤ L^2 * mass d g i - p^2*v ∧ L^2 * mass d g i - p^2*v < p^2 := by
     have e := Int.emod_add_mul_ediv (L^2 * mass d g i) (p^2)
     change L^2 * mass d g i % p^2 + p^2*(precision d ^ 2 * mass d g i / p^2) = _ at e
@@ -71,15 +73,15 @@ theorem stable (hp : 0 < p) (h : ∀ r < d, Quad (g r)) (hj : j < d)
     omega
   have a : L^2 * d4 (mass d g) 0 ≤ 8*p^2 := by
     norm_num [d4]
-    linarith only [hr 0 (by decide), hr 1 (by decide), hr 2 (by decide), hr 3 (by decide),
-      hr 4 (by decide)]
+    linarith only [hr 0 (by omega), hr 1 (by omega), hr 2 (by omega), hr 3 (by omega),
+      hr 4 (by omega)]
   have b : L*d2 (mass d g) 0 ≤ 2*p^2 := by
     apply le_of_mul_le_mul_left _ (show 0 < L by omega)
     norm_num [d2]
-    linarith only [hr 0 (by decide), hr 1 (by decide), hr 2 (by decide),
+    linarith only [hr 0 (by omega), hr 1 (by omega), hr 2 (by omega),
       mul_le_mul_of_nonneg_right hL (sq_nonneg p)]
   have c : mass d g 1 ≤ d*(12*p)^2 :=
-    (mass_bound (g := fun r _ => g r 1) (hb 1 (by decide))).2
+    (mass_bound (g := fun r _ => g r 1) (hb 1 (by omega))).2
   have H := (global h hj (show 0 ≤ L by omega)).trans (add_le_add (add_le_add a b) c)
   have he : 10^16 * steps (g j) ≤ p^2 := by
     apply le_of_mul_le_mul_left _ (show 0 < (d : ℤ)+1 by positivity)
@@ -88,11 +90,12 @@ theorem stable (hp : 0 < p) (h : ∀ r < d, Quad (g r)) (hj : j < d)
   unfold steps at he
   have ha := close (x := g j 0) (y := g j 1) hp (by linarith only [he, sq_nonneg (g j 2-g j 1)])
   have hc := close (x := g j 2) (y := g j 1) hp (by linarith only [he, sq_nonneg (g j 0-g j 1)])
-  have h₀ := h j hj 0 (by decide)
-  have h₁ := h j hj 1 (by decide)
-  have h₂ := h j hj 2 (by decide)
-  norm_num [d3] at h₀ h₁ h₂
+  have h₀ := h j hj 0 (by omega)
+  have h₁ := h j hj 1 (by omega)
+  norm_num [d3] at h₀ h₁
   intro i hi
-  interval_cases i <;> omega
+  have hh : i < 6 := by omega
+  interval_cases i
+  all_goals first | omega | (have h₂ := h j hj 2 (by omega); norm_num [d3] at h₂; omega)
 
 end TruthMines.SixTermProgressions
