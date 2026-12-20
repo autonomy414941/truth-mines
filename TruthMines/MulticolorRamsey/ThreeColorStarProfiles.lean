@@ -157,8 +157,144 @@ theorem checkProfiles_of_mixed {p q : Weights} {u v w D : ℕ}
 
 /-- Pad an integer row of a three-color edge flag for the four-vertex engine. -/
 private def row (a b c : ℤ) : Quad SignedNat :=
-  let entry (x : ℤ) : SignedNat := ⟨decide (x < 0), x.natAbs⟩
+  let entry : ℤ → SignedNat
+    | .ofNat n => ⟨false, n⟩
+    | .negSucc n => ⟨true, n + 1⟩
   ⟨entry a, entry b, entry c, ⟨false, 0⟩⟩
+
+/-- Flat `Nat`-only evaluator for `mixedStar` avoiding `Finset.sum` overhead in `decide`. -/
+private def evalMixedStarQuad (s : Weights) (a0 a1 a2 b0 b1 b2 c0 c1 c2 : ℕ) : ℕ :=
+  let s0 := s.b0; let s1 := s.b1; let s2 := s.b2
+  let t0 :=
+    Nat.add (Nat.mul s0.b0.b0 (Nat.mul (Nat.mul a0 (Nat.sub b0 1)) (Nat.sub c0 2)))
+    (Nat.add (Nat.mul s0.b0.b1 (Nat.mul (Nat.mul a0 (Nat.sub b0 1)) c1))
+    (Nat.add (Nat.mul s0.b0.b2 (Nat.mul (Nat.mul a0 (Nat.sub b0 1)) c2))
+    (Nat.add (Nat.mul s0.b1.b0 (Nat.mul (Nat.mul a0 b1) (Nat.sub c0 1)))
+    (Nat.add (Nat.mul s0.b1.b1 (Nat.mul (Nat.mul a0 b1) (Nat.sub c1 1)))
+    (Nat.add (Nat.mul s0.b1.b2 (Nat.mul (Nat.mul a0 b1) c2))
+    (Nat.add (Nat.mul s0.b2.b0 (Nat.mul (Nat.mul a0 b2) (Nat.sub c0 1)))
+    (Nat.add (Nat.mul s0.b2.b1 (Nat.mul (Nat.mul a0 b2) c1))
+             (Nat.mul s0.b2.b2 (Nat.mul (Nat.mul a0 b2) (Nat.sub c2 1))))))))))
+  let t1 :=
+    Nat.add (Nat.mul s1.b0.b0 (Nat.mul (Nat.mul a1 b0) (Nat.sub c0 1)))
+    (Nat.add (Nat.mul s1.b0.b1 (Nat.mul (Nat.mul a1 b0) (Nat.sub c1 1)))
+    (Nat.add (Nat.mul s1.b0.b2 (Nat.mul (Nat.mul a1 b0) c2))
+    (Nat.add (Nat.mul s1.b1.b0 (Nat.mul (Nat.mul a1 (Nat.sub b1 1)) c0))
+    (Nat.add (Nat.mul s1.b1.b1 (Nat.mul (Nat.mul a1 (Nat.sub b1 1)) (Nat.sub c1 2)))
+    (Nat.add (Nat.mul s1.b1.b2 (Nat.mul (Nat.mul a1 (Nat.sub b1 1)) c2))
+    (Nat.add (Nat.mul s1.b2.b0 (Nat.mul (Nat.mul a1 b2) c0))
+    (Nat.add (Nat.mul s1.b2.b1 (Nat.mul (Nat.mul a1 b2) (Nat.sub c1 1)))
+             (Nat.mul s1.b2.b2 (Nat.mul (Nat.mul a1 b2) (Nat.sub c2 1))))))))))
+  let t2 :=
+    Nat.add (Nat.mul s2.b0.b0 (Nat.mul (Nat.mul a2 b0) (Nat.sub c0 1)))
+    (Nat.add (Nat.mul s2.b0.b1 (Nat.mul (Nat.mul a2 b0) c1))
+    (Nat.add (Nat.mul s2.b0.b2 (Nat.mul (Nat.mul a2 b0) (Nat.sub c2 1)))
+    (Nat.add (Nat.mul s2.b1.b0 (Nat.mul (Nat.mul a2 b1) c0))
+    (Nat.add (Nat.mul s2.b1.b1 (Nat.mul (Nat.mul a2 b1) (Nat.sub c1 1)))
+    (Nat.add (Nat.mul s2.b1.b2 (Nat.mul (Nat.mul a2 b1) (Nat.sub c2 1)))
+    (Nat.add (Nat.mul s2.b2.b0 (Nat.mul (Nat.mul a2 (Nat.sub b2 1)) c0))
+    (Nat.add (Nat.mul s2.b2.b1 (Nat.mul (Nat.mul a2 (Nat.sub b2 1)) c1))
+             (Nat.mul s2.b2.b2 (Nat.mul (Nat.mul a2 (Nat.sub b2 1)) (Nat.sub c2 2))))))))))
+  Nat.add t0 (Nat.add t1 t2)
+
+private theorem mixedStar_eq_evalMixedStarQuad (s : Weights) (A B C : Fin 3 → ℕ) :
+    mixedStar s A B C =
+      evalMixedStarQuad s (A 0) (A 1) (A 2) (B 0) (B 1) (B 2) (C 0) (C 1) (C 2) := by
+  have huniv : (Finset.univ : Finset (Fin 3)) = {0, 1, 2} := by decide
+  have h01 : (0 : Fin 3) ≠ 1 := by decide
+  have h02 : (0 : Fin 3) ≠ 2 := by decide
+  have h10 : (1 : Fin 3) ≠ 0 := by decide
+  have h12 : (1 : Fin 3) ≠ 2 := by decide
+  have h20 : (2 : Fin 3) ≠ 0 := by decide
+  have h21 : (2 : Fin 3) ≠ 1 := by decide
+  have h11 : (1 : ℕ) + 1 = 2 := rfl
+  unfold mixedStar evalMixedStarQuad
+  simp only [huniv, Finset.sum_insert, Finset.sum_singleton, Finset.mem_insert,
+    Finset.mem_singleton, h01, h02, h10, h12, h20, h21, or_self, not_false_eq_true,
+    ↓reduceIte, Fin.val_zero, Fin.val_one, Fin.val_two, Quad.get,
+    Nat.add_eq, Nat.mul_eq, Nat.sub_eq, Nat.sub_zero, add_zero, zero_add, h11]
+  ring
+
+private def checkMixedPair (p q : Weights) (u v w u' v' w' a0 a1 a2 b0 b1 b2 : ℕ) : Bool :=
+  Nat.ble (evalMixedStarQuad p a0 a1 a2 b0 b1 b2 u' v w)
+          (evalMixedStarQuad q a0 a1 a2 b0 b1 b2 u' v w) &&
+  Nat.ble (evalMixedStarQuad p a0 a1 a2 b0 b1 b2 u v' w)
+          (evalMixedStarQuad q a0 a1 a2 b0 b1 b2 u v' w) &&
+  Nat.ble (evalMixedStarQuad p a0 a1 a2 b0 b1 b2 u v w')
+          (evalMixedStarQuad q a0 a1 a2 b0 b1 b2 u v w')
+
+private def checkMixedRow (p q : Weights) (u v w u' v' w' a0 a1 a2 : ℕ) : Bool :=
+  checkMixedPair p q u v w u' v' w' a0 a1 a2 u' v w &&
+  checkMixedPair p q u v w u' v' w' a0 a1 a2 u v' w &&
+  checkMixedPair p q u v w u' v' w' a0 a1 a2 u v w'
+
+/-- Fast boolean checker for `mixedTest p q ![u, v, w] D`. -/
+def checkMixedTestQuad (p q : Weights) (u v w D : ℕ) : Bool :=
+  let u' := Nat.sub u D
+  let v' := Nat.sub v D
+  let w' := Nat.sub w D
+  checkMixedRow p q u v w u' v' w' u' v w &&
+  checkMixedRow p q u v w u' v' w' u v' w &&
+  checkMixedRow p q u v w u' v' w' u v w'
+
+/-- Proves `mixedTest` from the flat `Nat` boolean check `checkMixedTestQuad`. -/
+theorem mixedTest_of_checkMixedTestQuad {p q : Weights} {u v w D : ℕ}
+    (h : checkMixedTestQuad p q u v w D = true) :
+    mixedTest p q ![u, v, w] D := by
+  have h01 : (0 : Fin 3) ≠ 1 := by decide
+  have h02 : (0 : Fin 3) ≠ 2 := by decide
+  have h10 : (1 : Fin 3) ≠ 0 := by decide
+  have h12 : (1 : Fin 3) ≠ 2 := by decide
+  have h20 : (2 : Fin 3) ≠ 0 := by decide
+  have h21 : (2 : Fin 3) ≠ 1 := by decide
+  have hc00 : corner ![u, v, w] D 0 0 = Nat.sub u D := by simp [corner, Nat.sub_eq]
+  have hc01 : corner ![u, v, w] D 0 1 = v := by simp [corner, h01]
+  have hc02 : corner ![u, v, w] D 0 2 = w := by simp [corner, h02]
+  have hc10 : corner ![u, v, w] D 1 0 = u := by simp [corner, h10]
+  have hc11 : corner ![u, v, w] D 1 1 = Nat.sub v D := by simp [corner, Nat.sub_eq]
+  have hc12 : corner ![u, v, w] D 1 2 = w := by simp [corner, h12]
+  have hc20 : corner ![u, v, w] D 2 0 = u := by simp [corner, h20]
+  have hc21 : corner ![u, v, w] D 2 1 = v := by simp [corner, h21]
+  have hc22 : corner ![u, v, w] D 2 2 = Nat.sub w D := by simp [corner, Nat.sub_eq]
+  have hPair : ∀ a0 a1 a2 b0 b1 b2,
+      checkMixedPair p q u v w (Nat.sub u D) (Nat.sub v D) (Nat.sub w D) a0 a1 a2 b0 b1 b2 = true →
+      ∀ e : Fin 3,
+        evalMixedStarQuad p a0 a1 a2 b0 b1 b2
+          (corner ![u, v, w] D e 0) (corner ![u, v, w] D e 1) (corner ![u, v, w] D e 2) ≤
+        evalMixedStarQuad q a0 a1 a2 b0 b1 b2
+          (corner ![u, v, w] D e 0) (corner ![u, v, w] D e 1) (corner ![u, v, w] D e 2) := by
+    intro a0 a1 a2 b0 b1 b2 hp e
+    unfold checkMixedPair at hp
+    rw [Bool.and_eq_true, Bool.and_eq_true] at hp
+    match e with
+    | 0 => rw [hc00, hc01, hc02]; exact Nat.ble_eq.mp hp.1.1
+    | 1 => rw [hc10, hc11, hc12]; exact Nat.ble_eq.mp hp.1.2
+    | 2 => rw [hc20, hc21, hc22]; exact Nat.ble_eq.mp hp.2
+  have hRow : ∀ a0 a1 a2,
+      checkMixedRow p q u v w (Nat.sub u D) (Nat.sub v D) (Nat.sub w D) a0 a1 a2 = true →
+      ∀ b e : Fin 3,
+        evalMixedStarQuad p a0 a1 a2
+          (corner ![u, v, w] D b 0) (corner ![u, v, w] D b 1) (corner ![u, v, w] D b 2)
+          (corner ![u, v, w] D e 0) (corner ![u, v, w] D e 1) (corner ![u, v, w] D e 2) ≤
+        evalMixedStarQuad q a0 a1 a2
+          (corner ![u, v, w] D b 0) (corner ![u, v, w] D b 1) (corner ![u, v, w] D b 2)
+          (corner ![u, v, w] D e 0) (corner ![u, v, w] D e 1) (corner ![u, v, w] D e 2) := by
+    intro a0 a1 a2 hr b e
+    unfold checkMixedRow at hr
+    rw [Bool.and_eq_true, Bool.and_eq_true] at hr
+    match b with
+    | 0 => rw [hc00, hc01, hc02]; exact hPair _ _ _ _ _ _ hr.1.1 e
+    | 1 => rw [hc10, hc11, hc12]; exact hPair _ _ _ _ _ _ hr.1.2 e
+    | 2 => rw [hc20, hc21, hc22]; exact hPair _ _ _ _ _ _ hr.2 e
+  unfold checkMixedTestQuad at h
+  dsimp only at h
+  rw [Bool.and_eq_true, Bool.and_eq_true] at h
+  intro a b e
+  rw [mixedStar_eq_evalMixedStarQuad, mixedStar_eq_evalMixedStarQuad]
+  match a with
+  | 0 => rw [hc00, hc01, hc02]; exact hRow _ _ _ h.1.1 b e
+  | 1 => rw [hc10, hc11, hc12]; exact hRow _ _ _ h.1.2 b e
+  | 2 => rw [hc20, hc21, hc22]; exact hRow _ _ _ h.2 b e
 
 /-- An edge square of weight one, in row-major order of the two incident colors. -/
 def square (a b c d e f g h i : ℤ) : SqNat :=

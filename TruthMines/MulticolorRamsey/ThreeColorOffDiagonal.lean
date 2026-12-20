@@ -9,8 +9,6 @@ positivity of every symmetrized orbit score and coverage of the labeled patterns
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 4096
 
 namespace TruthMines.MulticolorRamsey
 
@@ -137,16 +135,24 @@ private def squares : Quad (List SqNat) :=
 private def colors : List (Quad ℕ) :=
   [⟨0, 1, 2, 3⟩, ⟨0, 2, 1, 3⟩]
 
-private def representatives : List RawPat :=
-  [ ⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩,
+private def representativesPart1 : List RawPat :=
+  [
+    ⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩,
     ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 0, 1, 1⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩,
     ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩,
     ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩,
-    ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩,
-    ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩,
-    ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩,
-    ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩,
-    ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩ ]
+    ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩ ]
+
+private def representativesPart2 : List RawPat :=
+  [
+    ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩,
+    ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩,
+    ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩,
+    ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩,
+    ⟨1, 1, 2, 2, 1, 2⟩ ]
+
+private def representatives : List RawPat :=
+  representativesPart1 ++ representativesPart2
 
 private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
   ⟨⟨⟨⟨0x1220220002a000002220102000a000000270007ffff, 0x425040402250000040103050105000002230103000b, 0x325042101250000042404050224000001230221002b, 0⟩,
@@ -217,19 +223,41 @@ private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
 private def cert := certificate positive negative caps squares colors representatives witnesses
 
 private theorem metadata :
-    checkCertMeta 1197 ![4, 5, 5] ![315, 470, 470] subs cert = true := by
-  decide +kernel
+    checkCertMeta 1197 ![4, 5, 5] ![315, 470, 470] subs cert = true :=
+  checkCertMeta_of_buildBinLookup 1197 ![4, 5, 5] ![315, 470, 470] subs cert
+    ⟨0, 0, 0, 0, 0, 0⟩ 8 ⟨0, 1, 2, 3⟩ 4
+    (by decide) (by decide) (by decide) rfl (by decide) rfl (by decide) (by decide)
 
-private theorem stars : mixedTest positive negative ![315, 470, 470] 59 := by
-  decide +kernel
+private theorem stars : mixedTest positive negative ![315, 470, 470] 59 :=
+  mixedTest_of_checkMixedTestQuad (by decide)
+
+private theorem orbitsPart1 :
+    checkOrbitsFast (1197 - 3) positive negative caps squares colors allRawVps representativesPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
+
+private theorem orbitsPart2 :
+    checkOrbitsFast (1197 - 3) positive negative caps squares colors allRawVps representativesPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem orbits :
-    checkOrbitsFast (1197 - 3) positive negative caps squares colors allRawVps representatives = true := by
-  decide +kernel
+    checkOrbitsFast (1197 - 3) positive negative caps squares colors allRawVps representatives = true :=
+  checkOrbitsFast_append orbitsPart1 orbitsPart2
+
+private theorem coverage0 :
+    checkWitnessSlice3 4 5 5 35 2 cert.repsTree cert.colsTree 0 witnesses.b0 = true := by
+  decide
+
+private theorem coverage1 :
+    checkWitnessSlice3 4 5 5 35 2 cert.repsTree cert.colsTree 1 witnesses.b1 = true := by
+  decide
+
+private theorem coverage2 :
+    checkWitnessSlice3 4 5 5 35 2 cert.repsTree cert.colsTree 2 witnesses.b2 = true := by
+  decide
 
 private theorem coverage :
-    checkAllPatsQuad ![4, 5, 5] 35 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
-  decide +kernel
+    checkAllPatsQuad ![4, 5, 5] 35 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true :=
+  checkAllPatsQuad_three_of_slices coverage0 coverage1 coverage2
 
 end Ramsey4_5_5
 
@@ -334,15 +362,22 @@ private def squares : Quad (List SqNat) :=
 private def colors : List (Quad ℕ) :=
   [⟨0, 1, 2, 3⟩, ⟨0, 2, 1, 3⟩]
 
-private def representatives : List RawPat :=
-  [ ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩,
+private def representativesPart1 : List RawPat :=
+  [
+    ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩,
     ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩,
     ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩,
-    ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩,
-    ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩,
-    ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩,
-    ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩,
-    ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩ ]
+    ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩ ]
+
+private def representativesPart2 : List RawPat :=
+  [
+    ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩,
+    ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩,
+    ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩,
+    ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩ ]
+
+private def representatives : List RawPat :=
+  representativesPart1 ++ representativesPart2
 
 private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
   ⟨⟨⟨⟨0xffffffffffff0000ffffffffffff0000ffffffffffff, 0x1250104ffff000001010005ffff0000ffffffffffff, 0x250121ffff000001240105ffff0000ffffffffffff, 0⟩,
@@ -413,19 +448,41 @@ private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
 private def cert := certificate positive negative caps squares colors representatives witnesses
 
 private theorem metadata :
-    checkCertMeta 1314 ![3, 6, 6] ![159, 618, 618] subs cert = true := by
-  decide +kernel
+    checkCertMeta 1314 ![3, 6, 6] ![159, 618, 618] subs cert = true :=
+  checkCertMeta_of_buildBinLookup 1314 ![3, 6, 6] ![159, 618, 618] subs cert
+    ⟨0, 0, 0, 0, 0, 0⟩ 8 ⟨0, 1, 2, 3⟩ 4
+    (by decide) (by decide) (by decide) rfl (by decide) rfl (by decide) (by decide)
 
-private theorem stars : mixedTest positive negative ![159, 618, 618] 82 := by
-  decide +kernel
+private theorem stars : mixedTest positive negative ![159, 618, 618] 82 :=
+  mixedTest_of_checkMixedTestQuad (by decide)
+
+private theorem orbitsPart1 :
+    checkOrbitsFast (1314 - 3) positive negative caps squares colors allRawVps representativesPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
+
+private theorem orbitsPart2 :
+    checkOrbitsFast (1314 - 3) positive negative caps squares colors allRawVps representativesPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem orbits :
-    checkOrbitsFast (1314 - 3) positive negative caps squares colors allRawVps representatives = true := by
-  decide +kernel
+    checkOrbitsFast (1314 - 3) positive negative caps squares colors allRawVps representatives = true :=
+  checkOrbitsFast_append orbitsPart1 orbitsPart2
+
+private theorem coverage0 :
+    checkWitnessSlice3 3 6 6 30 2 cert.repsTree cert.colsTree 0 witnesses.b0 = true := by
+  decide
+
+private theorem coverage1 :
+    checkWitnessSlice3 3 6 6 30 2 cert.repsTree cert.colsTree 1 witnesses.b1 = true := by
+  decide
+
+private theorem coverage2 :
+    checkWitnessSlice3 3 6 6 30 2 cert.repsTree cert.colsTree 2 witnesses.b2 = true := by
+  decide
 
 private theorem coverage :
-    checkAllPatsQuad ![3, 6, 6] 30 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
-  decide +kernel
+    checkAllPatsQuad ![3, 6, 6] 30 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true :=
+  checkAllPatsQuad_three_of_slices coverage0 coverage1 coverage2
 
 end Ramsey3_6_6
 
@@ -539,16 +596,24 @@ private def squares : Quad (List SqNat) :=
 private def colors : List (Quad ℕ) :=
   [⟨0, 1, 2, 3⟩, ⟨1, 0, 2, 3⟩]
 
-private def representatives : List RawPat :=
-  [ ⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 0, 2⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩,
+private def representativesPart1 : List RawPat :=
+  [
+    ⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 0, 2⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩,
     ⟨0, 0, 0, 0, 2, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩,
     ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 0, 2, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩,
     ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩,
-    ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩,
-    ⟨0, 0, 2, 0, 2, 2⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩,
-    ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 2, 2⟩,
-    ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 0⟩,
-    ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨2, 2, 2, 2, 2, 2⟩ ]
+    ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩ ]
+
+private def representativesPart2 : List RawPat :=
+  [
+    ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 2, 0, 2, 2⟩, ⟨0, 0, 2, 1, 2, 2⟩,
+    ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 1, 1⟩,
+    ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩,
+    ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩,
+    ⟨2, 2, 2, 2, 2, 2⟩ ]
+
+private def representatives : List RawPat :=
+  representativesPart1 ++ representativesPart2
 
 private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
   ⟨⟨⟨⟨0x4020302010a000003000202000a000001070007ffff, 0x702060403040000060105050205000003010203000b, 0x805070504050000070306050305000004030303010b, 0⟩,
@@ -619,19 +684,41 @@ private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
 private def cert := certificate positive negative caps squares colors representatives witnesses
 
 private theorem metadata :
-    checkCertMeta 938 ![4, 4, 6] ![244, 244, 470] subs cert = true := by
-  decide +kernel
+    checkCertMeta 938 ![4, 4, 6] ![244, 244, 470] subs cert = true :=
+  checkCertMeta_of_buildBinLookup 938 ![4, 4, 6] ![244, 244, 470] subs cert
+    ⟨0, 0, 0, 0, 0, 0⟩ 8 ⟨0, 1, 2, 3⟩ 4
+    (by decide) (by decide) (by decide) rfl (by decide) rfl (by decide) (by decide)
 
-private theorem stars : mixedTest positive negative ![244, 244, 470] 21 := by
-  decide +kernel
+private theorem stars : mixedTest positive negative ![244, 244, 470] 21 :=
+  mixedTest_of_checkMixedTestQuad (by decide)
+
+private theorem orbitsPart1 :
+    checkOrbitsFast (938 - 3) positive negative caps squares colors allRawVps representativesPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
+
+private theorem orbitsPart2 :
+    checkOrbitsFast (938 - 3) positive negative caps squares colors allRawVps representativesPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem orbits :
-    checkOrbitsFast (938 - 3) positive negative caps squares colors allRawVps representatives = true := by
-  decide +kernel
+    checkOrbitsFast (938 - 3) positive negative caps squares colors allRawVps representatives = true :=
+  checkOrbitsFast_append orbitsPart1 orbitsPart2
+
+private theorem coverage0 :
+    checkWitnessSlice3 4 4 6 35 2 cert.repsTree cert.colsTree 0 witnesses.b0 = true := by
+  decide
+
+private theorem coverage1 :
+    checkWitnessSlice3 4 4 6 35 2 cert.repsTree cert.colsTree 1 witnesses.b1 = true := by
+  decide
+
+private theorem coverage2 :
+    checkWitnessSlice3 4 4 6 35 2 cert.repsTree cert.colsTree 2 witnesses.b2 = true := by
+  decide
 
 private theorem coverage :
-    checkAllPatsQuad ![4, 4, 6] 35 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
-  decide +kernel
+    checkAllPatsQuad ![4, 4, 6] 35 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true :=
+  checkAllPatsQuad_three_of_slices coverage0 coverage1 coverage2
 
 end Ramsey4_4_6
 
@@ -781,8 +868,9 @@ private def squares : Quad (List SqNat) :=
 private def colors : List (Quad ℕ) :=
   [⟨0, 1, 2, 3⟩]
 
-private def representatives : List RawPat :=
-  [ ⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 0, 2⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩,
+private def representativesPart1 : List RawPat :=
+  [
+    ⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 0, 2⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩,
     ⟨0, 0, 0, 0, 2, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩,
     ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 1, 0, 1, 1⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 0, 2, 2⟩,
     ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩,
@@ -790,15 +878,21 @@ private def representatives : List RawPat :=
     ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩,
     ⟨0, 0, 2, 0, 2, 2⟩, ⟨0, 0, 2, 1, 1, 1⟩, ⟨0, 0, 2, 1, 1, 2⟩, ⟨0, 0, 2, 1, 2, 2⟩,
     ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 1, 1⟩,
-    ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩,
-    ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩,
-    ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 1, 2, 2, 2⟩, ⟨0, 1, 2, 1, 2, 1⟩,
-    ⟨0, 1, 2, 1, 2, 2⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨0, 1, 2, 2, 1, 2⟩,
-    ⟨0, 1, 2, 2, 2, 0⟩, ⟨0, 1, 2, 2, 2, 1⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 0⟩,
-    ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩,
-    ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 1, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩,
-    ⟨1, 1, 2, 2, 1, 2⟩, ⟨1, 1, 2, 2, 2, 2⟩, ⟨1, 2, 2, 2, 2, 1⟩, ⟨1, 2, 2, 2, 2, 2⟩,
-    ⟨2, 2, 2, 2, 2, 2⟩ ]
+    ⟨0, 0, 2, 2, 1, 2⟩ ]
+
+private def representativesPart2 : List RawPat :=
+  [
+    ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩,
+    ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩,
+    ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 1, 2, 2, 2⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 1, 2, 2⟩,
+    ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 2, 0⟩,
+    ⟨0, 1, 2, 2, 2, 1⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩,
+    ⟨0, 2, 2, 2, 2, 2⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩,
+    ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 1, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩,
+    ⟨1, 1, 2, 2, 2, 2⟩, ⟨1, 2, 2, 2, 2, 1⟩, ⟨1, 2, 2, 2, 2, 2⟩, ⟨2, 2, 2, 2, 2, 2⟩ ]
+
+private def representatives : List RawPat :=
+  representativesPart1 ++ representativesPart2
 
 private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
   ⟨⟨⟨⟨0x4020302010a000003000202000a000001070007ffff, 0x702060403040000060105050205000003010203000b, 0x805070504050000070306050305000004030303010b, 0⟩,
@@ -869,19 +963,41 @@ private def witnesses : Quad (Quad (Quad (Quad ℕ))) :=
 private def cert := certificate positive negative caps squares colors representatives witnesses
 
 private theorem metadata :
-    checkCertMeta 2684 ![4, 5, 6] ![618, 937, 1196] subs cert = true := by
-  decide +kernel
+    checkCertMeta 2684 ![4, 5, 6] ![618, 937, 1196] subs cert = true :=
+  checkCertMeta_of_buildBinLookup 2684 ![4, 5, 6] ![618, 937, 1196] subs cert
+    ⟨0, 0, 0, 0, 0, 0⟩ 8 ⟨0, 1, 2, 3⟩ 4
+    (by decide) (by decide) (by decide) rfl (by decide) rfl (by decide) (by decide)
 
-private theorem stars : mixedTest positive negative ![618, 937, 1196] 68 := by
-  decide +kernel
+private theorem stars : mixedTest positive negative ![618, 937, 1196] 68 :=
+  mixedTest_of_checkMixedTestQuad (by decide)
+
+private theorem orbitsPart1 :
+    checkOrbitsFast (2684 - 3) positive negative caps squares colors allRawVps representativesPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
+
+private theorem orbitsPart2 :
+    checkOrbitsFast (2684 - 3) positive negative caps squares colors allRawVps representativesPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem orbits :
-    checkOrbitsFast (2684 - 3) positive negative caps squares colors allRawVps representatives = true := by
-  decide +kernel
+    checkOrbitsFast (2684 - 3) positive negative caps squares colors allRawVps representatives = true :=
+  checkOrbitsFast_append orbitsPart1 orbitsPart2
+
+private theorem coverage0 :
+    checkWitnessSlice3 4 5 6 65 1 cert.repsTree cert.colsTree 0 witnesses.b0 = true := by
+  decide
+
+private theorem coverage1 :
+    checkWitnessSlice3 4 5 6 65 1 cert.repsTree cert.colsTree 1 witnesses.b1 = true := by
+  decide
+
+private theorem coverage2 :
+    checkWitnessSlice3 4 5 6 65 1 cert.repsTree cert.colsTree 2 witnesses.b2 = true := by
+  decide
 
 private theorem coverage :
-    checkAllPatsQuad ![4, 5, 6] 65 1 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
-  decide +kernel
+    checkAllPatsQuad ![4, 5, 6] 65 1 cert.repsTree cert.colsTree allRawVpsTree witnesses = true :=
+  checkAllPatsQuad_three_of_slices coverage0 coverage1 coverage2
 
 end Ramsey4_5_6
 

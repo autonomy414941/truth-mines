@@ -35,7 +35,12 @@ private def front4_5_5Sqs : Quad (List SqNat) := ⟨[⟨234, ⟨⟨⟨false, 0�
 
 private def front4_5_5Cols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨0, 2, 1, 3⟩]
 
-private def front4_5_5Reps : List RawPat := [⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 0, 1, 1⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
+private def front4_5_5RepsPart1 : List RawPat := [⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 0, 1, 1⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩]
+
+private def front4_5_5RepsPart2 : List RawPat := [⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
+
+private def front4_5_5Reps : List RawPat :=
+  front4_5_5RepsPart1 ++ front4_5_5RepsPart2
 
 private def front4_5_5RepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 0, 0, 1⟩) (.leaf ⟨1, 1, 1, 2, 2, 2⟩)) (.leaf ⟨0, 0, 1, 2, 1, 2⟩)) (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨0, 1, 1, 2, 2, 0⟩))) (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨0, 1, 1, 1, 1, 2⟩)) (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 1⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 0, 1, 2⟩) (.leaf ⟨1, 1, 2, 2, 1, 2⟩)) (.leaf ⟨0, 1, 1, 1, 1, 0⟩)) (.node (.leaf ⟨0, 0, 1, 1, 1, 1⟩) (.leaf ⟨0, 1, 2, 1, 2, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 0, 1, 2⟩) (.leaf ⟨0, 1, 1, 1, 2, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 0, 1⟩) (.leaf ⟨1, 1, 1, 1, 1, 2⟩))))) (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 0, 1, 1⟩) (.leaf ⟨1, 1, 2, 2, 1, 1⟩)) (.leaf ⟨0, 0, 1, 2, 2, 2⟩)) (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨0, 1, 1, 2, 2, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 0, 1, 1⟩) (.leaf ⟨0, 1, 1, 1, 2, 0⟩)) (.node (.leaf ⟨0, 0, 1, 2, 0, 0⟩) (.leaf ⟨1, 1, 1, 1, 1, 1⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 1⟩) (.leaf ⟨0, 1, 1, 1, 1, 1⟩)) (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨0, 1, 1, 1, 2, 2⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 1⟩) (.leaf ⟨1, 1, 1, 1, 2, 2⟩))))))
 
@@ -65,49 +70,37 @@ private theorem front4_5_5ProfilesOk :
     (315 + 470 + 470 + 0 - (1201 - 1)) = true
   decide
 
-private def front4_5_5RepsPart1 : List RawPat := [⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 0, 1, 1⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩]
-
-private def front4_5_5RepsPart2 : List RawPat := [⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩]
-
-private def front4_5_5RepsPart3 : List RawPat := [⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem front4_5_5OrbitsPart1Ok :
     checkOrbitsFast (1201 - 3) front4_5_5SPos front4_5_5SNeg front4_5_5Caps front4_5_5Sqs
-      front4_5_5Cols allRawVps front4_5_5RepsPart1 = true := by
-  decide
+      front4_5_5Cols allRawVps front4_5_5RepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem front4_5_5OrbitsPart2Ok :
     checkOrbitsFast (1201 - 3) front4_5_5SPos front4_5_5SNeg front4_5_5Caps front4_5_5Sqs
-      front4_5_5Cols allRawVps front4_5_5RepsPart2 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem front4_5_5OrbitsPart3Ok :
-    checkOrbitsFast (1201 - 3) front4_5_5SPos front4_5_5SNeg front4_5_5Caps front4_5_5Sqs
-      front4_5_5Cols allRawVps front4_5_5RepsPart3 = true := by
-  decide
+      front4_5_5Cols allRawVps front4_5_5RepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem front4_5_5OrbitsOk :
     checkOrbitsFast (1201 - 3) front4_5_5Cert.sPos front4_5_5Cert.sNeg front4_5_5Cert.caps front4_5_5Cert.sqs
-      front4_5_5Cert.cols allRawVps front4_5_5Cert.reps = true := by
-  change checkOrbitsFast (1201 - 3) front4_5_5SPos front4_5_5SNeg front4_5_5Caps front4_5_5Sqs
-    front4_5_5Cols allRawVps front4_5_5Reps = true
-  have hSplit : front4_5_5Reps = ((front4_5_5RepsPart1 ++ front4_5_5RepsPart2) ++ front4_5_5RepsPart3) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append front4_5_5OrbitsPart1Ok front4_5_5OrbitsPart2Ok) front4_5_5OrbitsPart3Ok)
+      front4_5_5Cert.cols allRawVps front4_5_5Cert.reps = true :=
+  checkOrbitsFast_append front4_5_5OrbitsPart1Ok (front4_5_5OrbitsPart2Ok)
 
-set_option maxHeartbeats 400000 in
+private theorem front4_5_5Witness0Ok :
+    checkWitnessSlice3 4 5 5 35 2 front4_5_5RepsTree front4_5_5ColsTree 0
+      front4_5_5WitGrid.b0 = true := by decide
+
+private theorem front4_5_5Witness1Ok :
+    checkWitnessSlice3 4 5 5 35 2 front4_5_5RepsTree front4_5_5ColsTree 1
+      front4_5_5WitGrid.b1 = true := by decide
+
+private theorem front4_5_5Witness2Ok :
+    checkWitnessSlice3 4 5 5 35 2 front4_5_5RepsTree front4_5_5ColsTree 2
+      front4_5_5WitGrid.b2 = true := by decide
+
 private theorem front4_5_5WitnessOk :
     checkAllPatsQuad front4_5_5Target front4_5_5Cert.reps.length front4_5_5Cert.cols.length
-      front4_5_5Cert.repsTree front4_5_5Cert.colsTree allRawVpsTree front4_5_5Cert.witGrid = true := by
-  have hlenR : front4_5_5Cert.reps.length = 35 := rfl
-  have hlenC : front4_5_5Cert.cols.length = 2 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad front4_5_5Target 35 2
-    front4_5_5RepsTree front4_5_5ColsTree allRawVpsTree front4_5_5WitGrid = true
-  decide
+      front4_5_5Cert.repsTree front4_5_5Cert.colsTree allRawVpsTree front4_5_5Cert.witGrid = true :=
+  checkAllPatsQuad_three_of_slices front4_5_5Witness0Ok front4_5_5Witness1Ok front4_5_5Witness2Ok
 
 /-- `R(4, 5, 5) ≤ 1201` under the frontier hypotheses. -/
 theorem ramsey_four_clique_two_five_cliques_frontier (hFront : FrontierRamseyHypotheses) :
@@ -153,7 +146,12 @@ private def front3_6_6Sqs : Quad (List SqNat) := ⟨[⟨25660713, ⟨⟨⟨false
 
 private def front3_6_6Cols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨0, 2, 1, 3⟩]
 
-private def front3_6_6Reps : List RawPat := [⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
+private def front3_6_6RepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩]
+
+private def front3_6_6RepsPart2 : List RawPat := [⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
+
+private def front3_6_6Reps : List RawPat :=
+  front3_6_6RepsPart1 ++ front3_6_6RepsPart2
 
 private def front3_6_6RepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 1⟩) (.leaf ⟨0, 1, 1, 1, 2, 0⟩)) (.node (.leaf ⟨0, 0, 1, 2, 0, 0⟩) (.leaf ⟨1, 1, 1, 1, 1, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨0, 1, 1, 2, 2, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 2, 2⟩) (.leaf ⟨1, 1, 2, 2, 1, 1⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨0, 1, 1, 1, 2, 2⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 1⟩) (.leaf ⟨1, 1, 1, 1, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩)) (.leaf ⟨0, 1, 1, 1, 1, 1⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨0, 1, 1, 1, 2, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 0, 1⟩) (.leaf ⟨1, 1, 1, 1, 1, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 1⟩) (.leaf ⟨0, 1, 2, 1, 2, 1⟩)) (.node (.leaf ⟨0, 1, 1, 1, 1, 0⟩) (.leaf ⟨1, 1, 2, 2, 1, 2⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨0, 1, 1, 2, 2, 0⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 2⟩) (.leaf ⟨1, 1, 1, 2, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 1⟩)) (.leaf ⟨0, 1, 1, 1, 1, 2⟩)))))
 
@@ -183,49 +181,37 @@ private theorem front3_6_6ProfilesOk :
     (159 + 618 + 618 + 0 - (1330 - 1)) = true
   decide
 
-private def front3_6_6RepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩]
-
-private def front3_6_6RepsPart2 : List RawPat := [⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩]
-
-private def front3_6_6RepsPart3 : List RawPat := [⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem front3_6_6OrbitsPart1Ok :
     checkOrbitsFast (1330 - 3) front3_6_6SPos front3_6_6SNeg front3_6_6Caps front3_6_6Sqs
-      front3_6_6Cols allRawVps front3_6_6RepsPart1 = true := by
-  decide
+      front3_6_6Cols allRawVps front3_6_6RepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem front3_6_6OrbitsPart2Ok :
     checkOrbitsFast (1330 - 3) front3_6_6SPos front3_6_6SNeg front3_6_6Caps front3_6_6Sqs
-      front3_6_6Cols allRawVps front3_6_6RepsPart2 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem front3_6_6OrbitsPart3Ok :
-    checkOrbitsFast (1330 - 3) front3_6_6SPos front3_6_6SNeg front3_6_6Caps front3_6_6Sqs
-      front3_6_6Cols allRawVps front3_6_6RepsPart3 = true := by
-  decide
+      front3_6_6Cols allRawVps front3_6_6RepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem front3_6_6OrbitsOk :
     checkOrbitsFast (1330 - 3) front3_6_6Cert.sPos front3_6_6Cert.sNeg front3_6_6Cert.caps front3_6_6Cert.sqs
-      front3_6_6Cert.cols allRawVps front3_6_6Cert.reps = true := by
-  change checkOrbitsFast (1330 - 3) front3_6_6SPos front3_6_6SNeg front3_6_6Caps front3_6_6Sqs
-    front3_6_6Cols allRawVps front3_6_6Reps = true
-  have hSplit : front3_6_6Reps = ((front3_6_6RepsPart1 ++ front3_6_6RepsPart2) ++ front3_6_6RepsPart3) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append front3_6_6OrbitsPart1Ok front3_6_6OrbitsPart2Ok) front3_6_6OrbitsPart3Ok)
+      front3_6_6Cert.cols allRawVps front3_6_6Cert.reps = true :=
+  checkOrbitsFast_append front3_6_6OrbitsPart1Ok (front3_6_6OrbitsPart2Ok)
 
-set_option maxHeartbeats 400000 in
+private theorem front3_6_6Witness0Ok :
+    checkWitnessSlice3 3 6 6 30 2 front3_6_6RepsTree front3_6_6ColsTree 0
+      front3_6_6WitGrid.b0 = true := by decide
+
+private theorem front3_6_6Witness1Ok :
+    checkWitnessSlice3 3 6 6 30 2 front3_6_6RepsTree front3_6_6ColsTree 1
+      front3_6_6WitGrid.b1 = true := by decide
+
+private theorem front3_6_6Witness2Ok :
+    checkWitnessSlice3 3 6 6 30 2 front3_6_6RepsTree front3_6_6ColsTree 2
+      front3_6_6WitGrid.b2 = true := by decide
+
 private theorem front3_6_6WitnessOk :
     checkAllPatsQuad front3_6_6Target front3_6_6Cert.reps.length front3_6_6Cert.cols.length
-      front3_6_6Cert.repsTree front3_6_6Cert.colsTree allRawVpsTree front3_6_6Cert.witGrid = true := by
-  have hlenR : front3_6_6Cert.reps.length = 30 := rfl
-  have hlenC : front3_6_6Cert.cols.length = 2 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad front3_6_6Target 30 2
-    front3_6_6RepsTree front3_6_6ColsTree allRawVpsTree front3_6_6WitGrid = true
-  decide
+      front3_6_6Cert.repsTree front3_6_6Cert.colsTree allRawVpsTree front3_6_6Cert.witGrid = true :=
+  checkAllPatsQuad_three_of_slices front3_6_6Witness0Ok front3_6_6Witness1Ok front3_6_6Witness2Ok
 
 /-- `R(3, 6, 6) ≤ 1330` under the frontier hypotheses. -/
 theorem ramsey_triangle_two_six_cliques_frontier (hFront : FrontierRamseyHypotheses) :
