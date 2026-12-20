@@ -1,0 +1,660 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Strict Symmetry Breaking for the Minimum Autoconvolution Norm at Every Real p > 2},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\PR}{\mathcal{P}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Strict Symmetry Breaking for the Minimum Autoconvolution Norm at Every Real $p > 2$}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, Anthropic Claude, and xAI Grok) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. Theorem~\ref{thm:main} is formally verified inside the Lean~4 kernel from Mathlib alone, with no external verifiers and no axioms beyond the three standard Lean axioms, in the public repository pinned at commit \nolinkurl{8d1adf8bef03f2d39c4a312758fe6f9cd99aa6c8}; Sections~\ref{sec:prelim}--\ref{sec:separation} present the mathematical proof underlying the formalization (see Section~\ref{sec:formalization} for the declaration map, statement parity notes, and trust boundary).}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\D$ denote the class of probability densities $f \in L^1(\R)$ with $f \ge 0$, $f(x) = 0$ for $|x| > 1$, and $\int_{\R} f(x)\,dx = 1$, and define the autoconvolution $p$-th power energy $E_p(f) := \int_{\R} (f * f)(x)^p\,dx$. We prove unconditionally that for every finite real number $p > 2$, there exist a density $f \in \D$ with $(f * f)^p \in L^1(\R)$ and a constant $\gamma = \gamma(p) > 0$ such that
+\[
+  E_p(f) + \gamma \le E_p(g)
+\]
+for every $g \in \D$ satisfying $g(-x) = g(x)$ almost everywhere and $(g * g)^p \in L^1(\R)$. In particular, restricting Green's autoconvolution minimization problem (Problem~35) to reflection-symmetric nonnegative densities strictly raises the infimum at every finite exponent $p > 2$, immediately above the $p = 2$ threshold where symmetrization does not increase the energy by Plancherel's identity. No existence, boundedness, or regularity of a minimizer is assumed. The proof proceeds in two stages after reducing to bounded even densities via truncation and box smoothing: first, paired boundary-strip variations and geometric annuli force the $L^2$ norm of any bounded near-minimizer on $[-1-d, 1+d]$ to diverge as $d \to 0^+$; second, sequential antisymmetric cell exchanges exploit the central peak of $F * F$ together with a level-set split at $\varepsilon \int F^2$ to produce an energy saving of order $d (\int F^2)^{p-1}$ that contradicts the $O(d)$ support-enlargement budget once $\int F^2$ is large.
+\end{abstract}
+
+\section{Introduction and Main Result}\label{sec:intro}
+
+Estimating the minimum possible $L^p$ norm of the self-convolution $f * f$ of a nonnegative probability density $f$ supported on a compact interval is a classical problem at the interface of harmonic analysis and additive combinatorics, posed by Ben Green in connection with Sidon and $B_h[g]$ sets~\cite{Green2001,GreenOpenProblems}. Let $\D$ denote the set of probability densities supported in $[-1, 1]$ and extended by zero to $\R$:
+\[
+  \D := \left\{ f : \R \to \R \;\middle|\; f \in L^1(\R),\; \forall x \in \R,\; f(x) \ge 0,\; \bigl(|x| > 1 \implies f(x) = 0\bigr),\; \int_{\R} f(x)\,dx = 1 \right\}.
+\]
+For $f, g : \R \to \R$, write the Lebesgue convolution
+\[
+  (f * g)(x) := \int_{\R} f(y)\, g(x - y)\,dy,
+\]
+and for a real exponent $p > 0$, define the $p$-th power autoconvolution energy
+\[
+  E_p(f) := \int_{\R} (f * f)(x)^p\,dx.
+\]
+For $f, g \in L^1(\R)$, the fiber integral defining $(f * g)(x)$ is finite for Lebesgue-almost every $x \in \R$; following the standard Bochner-integral convention, we assign $(f * g)(x) := 0$ on any null set of nonintegrable fibers, which does not affect any integrability hypothesis or the value of $E_p(f)$. Our main theorem establishes unconditional strict symmetry breaking throughout the entire range $2 < p < \infty$.
+
+\begin{theorem}[Strict symmetry breaking for all $p > 2$]\label{thm:main}
+For every real number $p > 2$, there exist $f \in \D$ with $(f * f)^p \in L^1(\R)$ and a constant $\gamma > 0$ (depending on $p$) such that
+\[
+  E_p(f) + \gamma \le E_p(g)
+\]
+for every $g \in \D$ satisfying $g(-x) = g(x)$ for Lebesgue-almost every $x \in \R$ and $(g * g)^p \in L^1(\R)$.
+\end{theorem}
+
+\begin{remark}[Normalization and scope]\label{rem:scope}
+Green's Problem~35~\cite{GreenOpenProblems} is stated on $[0, 1]$ for the $L^p$ norm $\|h * h\|_p$ over the class $\mathcal{F} := \{ h \in L^1([0, 1]) : h \ge 0,\; \int_0^1 h = 1 \}$, identifying each $h \in \mathcal{F}$ with its zero extension to $\R$. The affine change of variables $h(t) = 2 f(2t - 1)$ (equivalently $f(x) = \frac{1}{2} h\bigl(\frac{x+1}{2}\bigr)$) maps $\D$ bijectively onto $\mathcal{F}$, carries reflection symmetry $f(-x) = f(x)$ onto symmetry $h(1 - t) = h(t)$ about the midpoint $1/2$, and satisfies
+\[
+  (h * h)(u) = \int_{\R} 2 f(2t - 1)\, 2 f(2(u - t) - 1)\,dt = 2 (f * f)(2u - 2),
+\]
+whence $\|h * h\|_p^p = 2^{p-1} E_p(f)$. Since $z \mapsto z^{1/p}$ is strictly increasing on $[0, \infty)$, Theorem~\ref{thm:main} is equivalent to a strict separation
+\[
+  \inf_{h \in \mathcal{F}} \|h * h\|_p < \inf_{\substack{h \in \mathcal{F} \\ h(1 - \cdot) = h \text{ a.e.}}} \|h * h\|_p
+\]
+for every finite real $p > 2$. Notice that Theorem~\ref{thm:main} assumes neither the existence nor any boundedness or regularity property of an optimizer; restricting to finite-energy competitors $(g * g)^p \in L^1(\R)$ excludes only densities of infinite energy. No explicit numerical value for the gap $\gamma$ is given, and the gap may depend on $p$. Determining the exact numerical infima, allowing signed densities, the endpoint $p = \infty$, and proving endpoint regularity of symmetric minimizers lie outside the scope of Theorem~\ref{thm:main}.
+\end{remark}
+
+\subsection{Context and comparison with prior literature}
+
+At the endpoints $p = 2$ and $p = \infty$, the autoconvolution problem exhibits sharply contrasting behavior~\cite{GreenOpenProblems}:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{The symmetry threshold $p = 2$:} As a classical background fact, symmetrization can never increase $E_2$. Indeed, for any $f \in \D$ with $f * f \in L^2(\R)$, we have $f * f \in L^1(\R) \cap L^2(\R)$ and therefore $\widehat{f * f} = (\widehat{f})^2 \in L^2(\R)$ under the Fourier transform $\widehat{f}(\xi) := \int_{\R} f(x) e^{-2\pi i x \xi}\,dx$. Because $f$ is real-valued, its symmetrization $f_{\mathrm{sym}}(x) := \frac{1}{2}(f(x) + f(-x))$ has Fourier transform $\widehat{f_{\mathrm{sym}}}(\xi) = \operatorname{Re}\widehat{f}(\xi)$, so $|\widehat{f_{\mathrm{sym}}}(\xi)| \le |\widehat{f}(\xi)|$ everywhere and Plancherel's theorem gives $E_2(f_{\mathrm{sym}}) = \int_{\R} |\operatorname{Re}\widehat{f}|^4 \le \int_{\R} |\widehat{f}|^4 = E_2(f)$. White~\cite{White2024} studies the $L^2$ minimization problem, reports existence and uniqueness of a minimizer (which is consequently even), and establishes bounds determining the squared minimum $\inf_{h \in \mathcal{F}} \|h * h\|_2^2$ to within $4 \cdot 10^{-6}$. Bondarenko, Ortega-Cerd\`a, and Seip~\cite[Corollary~1.3 and remark on p.~2]{BondarenkoOrtegaCerdaSeip2026} studied point-evaluation extremals $\varphi_p$ in Paley--Wiener spaces and noted that positivity of $\widehat{\varphi}_p$ (announced for a forthcoming paper) identifies $\widehat{\varphi}_4$ as the $p = 2$ extremizer.
+  \item \emph{The $L^\infty$ endpoint:} For $p = \infty$, Matolcsi and Vinuesa~\cite{MatolcsiVinuesa2010} constructed strongly asymmetric, highly irregular densities giving upper bounds far below the symmetric infimum, while Cloninger and Steinerberger~\cite{CloningerSteinerberger2017} established improved lower bounds (see also Green~\cite{GreenOpenProblems}).
+  \item \emph{Intermediate exponents $2 < p < \infty$:} In a December 2026 unrefereed working paper (v2), Eriksson~\cite{Eriksson2026} reports unconditional symmetry breaking $C_p^+ < C_{p,\mathrm{sym}}^{\pm}$ for all real $p \in [4, \infty]$ via interlacing-pole multi-Laplace RKHS duality and computer-assisted exact arithmetic~\cite[Theorem~1.3(c)]{Eriksson2026}, and proves a center-dipole second-variation instability ruling out local minimality for every real $p > 2$ \emph{conditional on} a symmetric density satisfying $f * f > 0$ almost everywhere on its convolution support, $C^1$ regularity on the open interval, and quantitative inverse-square-root endpoint asymptotics including remainder and derivative bounds (plus positivity at the center for nonnegative competitors)~\cite[Theorem~1.2(b)]{Eriksson2026}. His Open Problem~6.1~\cite{Eriksson2026} proposes establishing this inverse-square-root endpoint regularity for symmetric minimizers on $p \in (2, 4)$ in order to deduce unconditional separation across $(2, \infty]$.
+\end{itemize}
+Theorem~\ref{thm:main} establishes unconditional strict symmetry breaking for nonnegative densities at every finite real $p > 2$---in particular closing the unconditional separation window $2 < p < 4$ for nonnegative densities---by a direct analytic argument requiring no numerical certificates and assuming neither existence nor regularity of any optimizer. The endpoint regularity question posed in~\cite[Open Problem~6.1]{Eriksson2026} remains open here.
+
+\subsection{Overview of the proof}
+
+Let $c_p := \inf \{ E_p(f) : f \text{ bounded probability density on } [-1, 1] \}$, which satisfies $c_p \ge 4^{1-p} > 0$ (Lemma~\ref{lem:dilation}). By a truncation and renormalization argument (Proposition~\ref{prop:truncation}), it suffices to rule out bounded everywhere even densities on $[-1, 1]$ with energy arbitrarily close to $c_p$.
+
+Suppose $a$ is a bounded even probability density on $[-1, 1]$ with $E_p(a) < c_p + d$, where $d = 1/n$ is small. Convolving $a$ with the uniform box kernel $b_d := (2d)^{-1} \1_{[-d, d]}$ produces an even bounded probability density $F := a * b_d$ supported in $[-1 - d, 1 + d]$ with $E_p(F) \le E_p(a) < c_p + d$. Put $G := F * F$ and $M := \int_{\R} F^2$. Any bounded probability density of support radius $R > 0$ satisfies the dilation lower bound $E_p \ge c_p - (p - 1) c_p (R - 1)$ (Lemma~\ref{lem:dilation}).
+
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Forced $L^2$ divergence (Section~\ref{sec:divergence}):} A uniform paired second-variation inequality (Lemma~\ref{lem:paired-var}) shows that for $|h| \le F$, $E_p(F + h) + E_p(F - h) \le 2 E_p(F) + O_{p, K}(\|h\|_1^2)$ whenever $M \le K$. Deleting the outer strip $\{|x| > r\}$ of mass $m \le 1/2$ and renormalizing gives a mass-preserving variation $h$ with $|h| \le F$, $\|h\|_1 \le 4m$, support radius $r$ for $F + h$, and support radius $1 + d$ for $F - h$. Comparing against the dilation bound forces the tail mass outside $1 + d - s^2$ to satisfy $\int_{\{|x| > 1 + d - s^2\}} F \gg_{p, K} s$ whenever $0 < s \le 1/2$ and $s^2 \gg_{p, K} d$, whereas Cauchy--Schwarz bounds the mass outside $1 + d - (sv)^2$ by $\sqrt{2K}\, sv$. Choosing $v$ small leaves a fixed positive $L^2$ contribution $u^2/8$ on each of $N$ disjoint annuli defined by nested boundary strips, contradicting $M \le K$ once $d$ is sufficiently small (Theorem~\ref{thm:large-L2}).
+  \item \emph{Central peak and sequential antisymmetric exchanges (Sections~\ref{sec:cells}--\ref{sec:separation}):} Comparing $F = a * b_d$ with the half-width average $a * b_{d/2}$ and using evenness yields the uniform central peak lower bound $G(x) \ge M / 4$ on $[-d, d]$ (Lemma~\ref{lem:central}). Partitioning $(0, 1]$ into $n = 1/d$ grid cells $I_i$ of length $d$, we place capped block amplitudes $\alpha_i = \min\bigl(\frac{1}{4d} \int_{I_i} a,\, 4M\bigr)$ on $I_i$ and $-I_i$ ($u_i = \alpha_i \1_{I_i}$, $v_i(x) = u_i(-x)$, $w_i = u_i + v_i$). Every $x \in I_i$ sees the full cell $I_i$ in its smoothing window, so $\sum w_i \le F/2$, while charging the cap loss against $\int F^2 = M$ gives $S := \sum (\int u_i)^2 \ge d / 256$ (Proposition~\ref{prop:cells}). Processing the cells sequentially, at step $i$ we add the better sign of $\pm (u_i - v_i)$, maintaining $F/2 \le g \le 2F$ throughout (Lemmas~\ref{lem:exchange}--\ref{lem:iterate}). The negative cross-term $-2(v_i * u_i)$ is supported in $[-d, d]$, where $g * g \ge M / 16$, yielding a net saving $\beta_p M^{p-1} S$. The remaining error is weighted by $G^{p-2}$ against a nonnegative penalty $P = \sum P_i$ with $\int P \ll_p M S$ and $\|P\|_\infty \ll_p d M^3$. Splitting the integral at $G = \varepsilon M$ (Lemma~\ref{lem:fees}) bounds the error by $O_p(\varepsilon^{p-2} M^{p-1} S + \varepsilon^{-2} d M E_p(F))$. Fixing $\varepsilon$ small first absorbs half the saving, leaving $\Omega_p(d M^{p-1}) \le O_p(d M)$, which bounds $M^{p-2} \le O_p(1)$ because $p > 2$---contradicting Theorem~\ref{thm:large-L2} (Proposition~\ref{prop:separated}).
+\end{enumerate}
+
+\section{Preliminaries, Scaling, and Reduction to Bounded Even Densities}\label{sec:prelim}
+
+We work throughout with Lebesgue measure on $\R$. Let $\G$ denote the class of bounded measurable compactly supported real functions: $f \in \G$ if $f : \R \to \R$ is Borel measurable, there exists $K \ge 0$ with $|f(x)| \le K$ for all $x \in \R$, and there exists $R \in \R$ such that $f(x) = 0$ whenever $|x| > R$. For $R \in \R$, define the class of bounded probability densities of support radius $R$:
+\[
+  \PR_R := \left\{ f \in \G \;\middle|\; \forall x \in \R,\; f(x) \ge 0,\; \bigl(|x| > R \implies f(x) = 0\bigr),\; \int_{\R} f(x)\,dx = 1 \right\}.
+\]
+Every $f \in \G$ is integrable, and $\G$ is closed under linear combinations, products, absolute values, positive real powers of nonnegative functions, multiplication by indicators of Borel sets, and convolution (if $f, g \in \G$ vanish outside $[-R, R]$ and $[-S, S]$ respectively, then $f * g \in \G$ vanishes outside $[-(R+S), R+S]$ and $\int (f * g) = (\int f)(\int g)$). For $d > 0$, let $b_d := (2d)^{-1} \1_{[-d, d]} \in \PR_d$ be the even uniform probability density on $[-d, d]$. Define the bounded unit-radius infimum
+\[
+  c_p := \inf \bigl\{ E_p(f) : f \in \PR_1 \bigr\}.
+\]
+Note that $b_1 \in \PR_1$, so the set $\{ E_p(f) : f \in \PR_1 \}$ is nonempty and bounded below by $0$.
+
+\begin{lemma}[Elementary power and convolution inequalities]\label{lem:elem}
+The following inequalities hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Tangent bound:} For every $p > 1$ and $x, y \ge 0$,
+    \[
+      x^p + p x^{p-1} (y - x) \le y^p.
+    \]
+  \item \emph{Upper quadratic power bound:} For every $p > 2$ and $0 \le x, y \le b$,
+    \[
+      y^p \le x^p + p x^{p-1} (y - x) + p(p - 1) b^{p-2} (y - x)^2.
+    \]
+  \item \emph{$L^\infty$--$L^2$ autoconvolution bound:} For every $f \in \G$ and $x \in \R$,
+    \[
+      (f * f)(x) \le \int_{\R} f(t)^2\,dt.
+    \]
+  \item \emph{Pointwise and integrated Young bounds:} Let $f, g \in \G$ be nonnegative. If $p > 1$, $M > 0$, and $\int_{\R} f \le M$, then for every $x \in \R$,
+    \[
+      (f * g)(x)^p \le M^{p-1} (f * g^p)(x).
+    \]
+    In particular, $(f * g)(x)^2 \le M (f * g^2)(x)$ and $\int_{\R} (f * g)(x)^2\,dx \le M^2 \int_{\R} g(t)^2\,dt$.
+  \item \emph{Smoothing contraction:} For every $p > 1$, $f \in \PR_R$, and $g \in \PR_S$, we have $f * g \in \PR_{R+S}$ and
+    \[
+      E_p(f * g) \le E_p(f).
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $x = 0$, the left-hand side vanishes and $y^p \ge 0$. For $x > 0$, put $t = (y - x)/x \ge -1$; Bernoulli's inequality $1 + pt \le (1 + t)^p$ multiplied by $x^p$ gives $x^p + p x^{p-1}(y - x) \le y^p$.
+
+(ii) Suppose first that $x \le y \le b$. Applying~(i) at exponent $p - 1 > 1$ with $(y, x)$ in place of $(x, y)$ gives $y^{p-1} - x^{p-1} \le (p - 1) y^{p-2} (y - x)$, so multiplying by $y - x \ge 0$ and using $y^{p-2} \le b^{p-2}$ yields
+\[
+  (y^{p-1} - x^{p-1})(y - x) \le (p - 1) b^{p-2} (y - x)^2.
+\]
+By symmetry of the left-hand side in $x$ and $y$, the same inequality holds when $y \le x \le b$. Combining $p(y^{p-1} - x^{p-1})(y - x) \le p(p - 1) b^{p-2} (y - x)^2$ with~(i) reversed ($y^p + p y^{p-1}(x - y) \le x^p$) yields~(ii).
+
+(iii) Pointwise, $2 f(y) f(x - y) \le f(y)^2 + f(x - y)^2$; integrating in $y$ and using translation invariance of Lebesgue measure gives $2(f * f)(x) \le 2 \int_{\R} f^2$.
+
+(iv) Put $a := (f * g)(x) / M \ge 0$. Applying~(i) to $(a, g(x - t))$ gives $p a^{p-1} g(x - t) \le (p - 1) a^p + g(x - t)^p$. Multiplying by $f(t) \ge 0$ and integrating in $t$ yields
+\[
+  p M a^p = p a^{p-1} (f * g)(x) \le (p - 1) a^p \int_{\R} f + (f * g^p)(x) \le (p - 1) M a^p + (f * g^p)(x),
+\]
+so $M a^p \le (f * g^p)(x)$. Multiplying by $M^{p-1}$ yields $(f * g)(x)^p \le M^{p-1} (f * g^p)(x)$. Specializing to $p = 2$ and integrating over $x$ using $\int (f * g^2) = (\int f)(\int g^2) \le M \int g^2$ gives $\int (f * g)^2 \le M^2 \int g^2$.
+
+(v) By associativity and commutativity of convolution on $\G$, $(f * g) * (f * g) = (g * g) * (f * f)$ with $g * g \in \PR_{2S}$. Applying~(iv) with $M = 1$ pointwise and integrating over $x$ gives
+\[
+  E_p(f * g) = \int_{\R} \bigl((g * g) * (f * f)\bigr)^p \le \int_{\R} (g * g) * (f * f)^p = \left(\int_{\R} g * g\right) E_p(f) = E_p(f). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Positivity of $c_p$ and dilation lower bound]\label{lem:dilation}
+Let $p > 2$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $c_p \ge 4^{1-p} > 0$.
+  \item For every $R > 0$ and every $f \in \PR_R$,
+    \[
+      c_p \le R^{p-1} E_p(f).
+    \]
+  \item Setting $\alpha_p := (p - 1) c_p > 0$, every $R > 0$ and $f \in \PR_R$ satisfy
+    \[
+      c_p - \alpha_p (R - 1) \le E_p(f).
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For any $u \in \PR_1$, the autoconvolution $u * u$ is supported in $[-2, 2]$ and has integral~$1$. Evaluating $b_2 * (u * u)$ at $0$ gives $(b_2 * (u * u))(0) = \frac{1}{4} \int_{-2}^2 (u * u)(t)\,dt = \frac{1}{4}$. Applying Lemma~\ref{lem:elem}(iv) with $M = 1$ at $x = 0$ yields
+\[
+  4^{-p} = \bigl(b_2 * (u * u)\bigr)(0)^p \le \bigl(b_2 * (u * u)^p\bigr)(0) \le \frac{1}{4} E_p(u),
+\]
+so $E_p(u) \ge 4^{1-p}$. Taking the infimum over $u \in \PR_1$ gives $c_p \ge 4^{1-p} > 0$.
+
+(ii) Given $f \in \PR_R$ with $R > 0$, define $f_R(x) := R f(Rx)$. Then $f_R \in \PR_1$ and $(f_R * f_R)(x) = R (f * f)(Rx)$ for all $x \in \R$. Changing variables $y = Rx$ yields
+\[
+  c_p \le E_p(f_R) = \int_{\R} R^p (f * f)(Rx)^p\,dx = R^{p-1} E_p(f).
+\]
+
+(iii) Since $R > 0$, $(R - 1)^2 \ge 0$ implies $2 - R \le R^{-1}$. Applying Lemma~\ref{lem:elem}(i) at exponent $p - 1 > 1$ with $x = 1$ and $y = R^{-1}$ gives
+\[
+  1 - (p - 1)(R - 1) \le 1 + (p - 1)(R^{-1} - 1) \le R^{-(p-1)}.
+\]
+Multiplying by $c_p > 0$ and applying~(ii) gives $c_p - \alpha_p (R - 1) \le c_p R^{-(p-1)} \le E_p(f)$.
+\end{proof}
+
+\begin{proposition}[Truncation to bounded even densities]\label{prop:truncation}
+Let $p > 0$ and $b \in \R$. Suppose $g \in \D$ satisfies $g(-x) = g(x)$ for almost every $x \in \R$, $(g * g)^p \in L^1(\R)$, and $E_p(g) < b$. Then there exists an everywhere even density $f \in \PR_1$ with $E_p(f) < b$.
+\end{proposition}
+
+\begin{proof}
+Since $g \in L^1(\R)$, there exists a Borel measurable function $\tilde{g} : \R \to \R$ equal to $g$ almost everywhere. Define
+\[
+  h(x) := \1_{[-1, 1]}(x) \max\bigl(0, \min(\tilde{g}(x), \tilde{g}(-x))\bigr).
+\]
+Then $h$ is Borel measurable, everywhere even, everywhere nonnegative, vanishes for $|x| > 1$, and agrees with $g$ almost everywhere (since $g(x) = \tilde{g}(x)$, $g(-x) = \tilde{g}(-x)$, and $g(-x) = g(x)$ hold simultaneously for almost every $x$).
+
+For each $n \in \N$, set $u_n(x) := \min(h(x), n)$. Then $u_n \in \G$ is everywhere even, nonnegative, vanishes for $|x| > 1$, and satisfies $u_n \le g$ almost everywhere. Because $g \in L^1(\R)$, Fubini's theorem implies that the convolution fiber $y \mapsto g(y) g(x - y)$ is integrable for almost every $x \in \R$. On every such fiber, $0 \le u_n(y) u_n(x - y) \le g(y) g(x - y)$ for almost every $y$, so $(u_n * u_n)(x)^p \le (g * g)(x)^p$; integrating over $x \in \R$ yields $E_p(u_n) \le E_p(g)$.
+
+Let $m_n := \int_{\R} u_n(x)\,dx$. Since $0 \le u_n \le g$ a.e., $g \in L^1(\R)$, and $u_n(x) \to g(x)$ for a.e.\ $x$, dominated convergence gives $m_n \to \int_{\R} g = 1$. Consequently $(m_n^{-2})^p E_p(g) \to E_p(g) < b$. Choosing $n$ large enough that $m_n > 0$ and $(m_n^{-2})^p E_p(g) < b$, the renormalized density $f := m_n^{-1} u_n$ lies in $\PR_1$, is everywhere even, and satisfies
+\[
+  E_p(f) = (m_n^{-2})^p E_p(u_n) \le (m_n^{-2})^p E_p(g) < b. \qedhere
+\]
+\end{proof}
+
+\section{Paired Second Variations and Forced \texorpdfstring{$L^2$}{L2} Divergence}\label{sec:divergence}
+
+For $p > 2$ and $K > 0$, define the positive constants
+\[
+  C_p := 50 p(p - 1) 9^{p - 2}, \qquad \Lambda(p, K) := (2p + C_p) K^{p - 1}.
+\]
+The first key tool is a paired variation bound in which the current density $g$ is allowed to vary within a fixed envelope $f$, while linear terms cancel between $+h$ and $-h$.
+
+\begin{lemma}[Uniform paired second variation]\label{lem:paired-var}
+Let $p > 2$ and let $f, g, h, w \in \G$ satisfy $|h| \le g$, $g \le 2f$, and $|h| \le w \le f$ everywhere on $\R$. Then for every $x \in \R$,
+\begin{align}
+  \bigl((g + h) * (g + h)\bigr)(x)^p &+ \bigl((g - h) * (g - h)\bigr)(x)^p \notag\\
+  &\le 2 (g * g)(x)^p + 2p (g * g)(x)^{p-1} (h * h)(x) + C_p (f * f)(x)^{p-2} (w * f)(x)^2. \label{eq:paired-pt}
+\end{align}
+Integrating over $x \in \R$ gives
+\begin{equation}\label{eq:paired-int}
+  E_p(g + h) + E_p(g - h) \le 2 E_p(g) + 2p \int_{\R} (g * g)^{p-1} (h * h) + C_p \int_{\R} (f * f)^{p-2} (w * f)^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $x \in \R$ and write $X := (g * g)(x)$, $Y := ((g + h) * (g + h))(x)$, $Z := ((g - h) * (g - h))(x)$, $B := (f * f)(x)$, $U := (w * f)(x)$, and $V := (h * h)(x)$. By the hypotheses, $g, g \pm h, w, f \ge 0$, $g \le 2f$, and $g \pm h \le 3f$, so $0 \le X \le 4B \le 9B$ and $0 \le Y, Z \le 9B$. Expanding the convolutions gives
+\[
+  Y = X + 2(h * g)(x) + V, \qquad Z = X - 2(h * g)(x) + V,
+\]
+so $(Y - X) + (Z - X) = 2V$. Moreover, $|(h * g)(x)| \le 2 (w * f)(x) = 2U$ and $|V| = |(h * h)(x)| \le (w * f)(x) = U$, whence $|Y - X| \le 5U$ and $|Z - X| \le 5U$, giving $(Y - X)^2 + (Z - X)^2 \le 50 U^2$. Applying Lemma~\ref{lem:elem}(ii) with upper bound $9B$ to $(X, Y)$ and $(X, Z)$ and adding the two inequalities yields
+\begin{align*}
+  Y^p + Z^p &\le 2 X^p + p X^{p-1} \bigl((Y - X) + (Z - X)\bigr) + p(p - 1)(9B)^{p-2}\bigl((Y - X)^2 + (Z - X)^2\bigr) \\
+            &\le 2 X^p + 2p X^{p-1} V + 50 p(p - 1) 9^{p-2} B^{p-2} U^2,
+\end{align*}
+which is~\eqref{eq:paired-pt}. Every term on both sides belongs to $\G$, hence is integrable, so integrating~\eqref{eq:paired-pt} yields~\eqref{eq:paired-int}.
+\end{proof}
+
+For $r \in \R$, write $f_{>r} := \1_{\{|x| > r\}} f$ for the tail of $f$ outside $[-r, r]$.
+
+\begin{lemma}[$L^2$-bounded perturbation cost and boundary-strip bound]\label{lem:strip-price}
+Let $p > 2$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item Suppose $f \in \PR_R$, $h \in \G$, $|h| \le f$, $\int_{\R} f^2 \le K$, and $\int_{\R} |h| \le b$ with $b > 0$. Then
+    \[
+      E_p(f + h) + E_p(f - h) \le 2 E_p(f) + \Lambda(p, K) b^2.
+    \]
+  \item Suppose $d > 0$, $f \in \PR_{1+d}$, $E_p(f) \le c_p + d$, $\int_{\R} f^2 \le K$, $r > 0$, $0 < b \le 1/2$, and $\int_{\R} f_{>r} \le b$. Then
+    \[
+      \alpha_p (1 + d - r) \le (2 + 2\alpha_p) d + 16 \Lambda(p, K) b^2.
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Apply~\eqref{eq:paired-int} with $g = f$ and $w = |h|$. By Lemma~\ref{lem:elem}(iii), $0 \le (f * f)(x) \le \int_{\R} f^2 \le K$ for all $x \in \R$. For the signed term, $|(h * h)(x)| \le (|h| * |h|)(x)$ gives
+\[
+  \int_{\R} (f * f)^{p-1} (h * h) \le K^{p-1} \int_{\R} (|h| * |h|) = K^{p-1} \left(\int_{\R} |h|\right)^2 \le K^{p-1} b^2.
+\]
+For the unsigned term, Lemma~\ref{lem:elem}(iv) gives
+\[
+  \int_{\R} (f * f)^{p-2} (|h| * f)^2 \le K^{p-2} \int_{\R} (|h| * f)^2 \le K^{p-2} b^2 \int_{\R} f^2 \le K^{p-1} b^2.
+\]
+Combining the two bounds in~\eqref{eq:paired-int} yields $E_p(f + h) + E_p(f - h) \le 2 E_p(f) + (2p + C_p) K^{p-1} b^2$.
+
+(ii) Put $m := \int_{\R} f_{>r} \in [0, 1/2]$ and define
+\[
+  h(x) := \frac{1}{1 - m} \bigl(m f(x) - f_{>r}(x)\bigr).
+\]
+Then $h \in \G$ and $\int_{\R} h = 0$. For $|x| > r$, $h(x) = -f(x)$, so $|h(x)| = f(x)$ and $f(x) + h(x) = 0$. For $|x| \le r$, $h(x) = \frac{m}{1 - m} f(x) \in [0, f(x)]$ since $0 \le m \le 1/2$. Thus $|h| \le f$ everywhere, $f + h \in \PR_r$, and $f - h \in \PR_{1+d}$ (whenever $|x| > 1 + d$, $f(x) = 0$ forces $h(x) = 0$). Furthermore, $\frac{1}{1 - m} \le 2$ implies
+\[
+  \int_{\R} |h| \le 2 \int_{\R} (m f + f_{>r}) = 4m \le 4b.
+\]
+Applying~(i) with $4b$ in place of $b$, together with $E_p(f) \le c_p + d$ and Lemma~\ref{lem:dilation}(iii) on $f + h \in \PR_r$ and $f - h \in \PR_{1+d}$, gives
+\[
+  \bigl(c_p - \alpha_p (r - 1)\bigr) + \bigl(c_p - \alpha_p d\bigr) \le E_p(f + h) + E_p(f - h) \le 2(c_p + d) + 16 \Lambda(p, K) b^2.
+\]
+Rearranging yields $\alpha_p (1 + d - r) \le (2 + 2\alpha_p) d + 16 \Lambda(p, K) b^2$.
+\end{proof}
+
+\begin{theorem}[Forced $L^2$ divergence of near-minimizers]\label{thm:large-L2}
+For every $p > 2$ and every $K > 0$, there exists $D = D(p, K) > 0$ such that for every $0 < d \le D$ and every $f \in \PR_{1+d}$ satisfying $E_p(f) \le c_p + d$, one has
+\[
+  \int_{\R} f(x)^2\,dx > K.
+\]
+\end{theorem}
+
+\begin{proof}
+We first record Cauchy--Schwarz on reflected annuli: for any $f \in \G$ and $0 \le r < s$, the set $A_{r, s} := \{x \in \R : r < |x| \le s\}$ has measure $2(s - r)$, and expanding $2a (f_{>r} - f_{>s}) \le a^2 (\1_{[-s, s]} - \1_{[-r, r]}) + (f_{>r}^2 - f_{>s}^2)$ with $a := \bigl(\int f_{>r} - \int f_{>s}\bigr) / (2(s - r))$ and integrating over $\R$ yields
+\begin{equation}\label{eq:annulus-cs}
+  \left(\int_{\R} f_{>r} - \int_{\R} f_{>s}\right)^2 \le 2(s - r) \left(\int_{\R} f_{>r}^2 - \int_{\R} f_{>s}^2\right).
+\end{equation}
+In particular, for $f \in \PR_R$ and $0 \le r < R$, setting $s = R$ (where $f_{>R} \equiv 0$) gives
+\begin{equation}\label{eq:outer-cs}
+  \left(\int_{\R} f_{>r}\right)^2 \le 2(R - r) \int_{\R} f^2.
+\end{equation}
+
+Now fix $p > 2$ and $K > 0$. Since $\alpha_p > 0$ and $\Lambda(p, K) > 0$, we may choose:
+\begin{itemize}[leftmargin=1.8em]
+  \item $u \in (0, 1)$ such that $16 \Lambda(p, K) u^2 \le \alpha_p / 4$;
+  \item $v \in (0, 1)$ such that $2 K v^2 \le u^2 / 4$;
+  \item $N \in \N$ such that $N (u^2 / 8) > K$.
+\end{itemize}
+Set
+\[
+  D := \frac{\alpha_p \bigl(\frac{1}{2} v^N\bigr)^2}{4(2 + 2\alpha_p)} > 0.
+\]
+Suppose for contradiction that $0 < d \le D$ and $f \in \PR_{1+d}$ satisfies $E_p(f) \le c_p + d$ and $\int_{\R} f^2 \le K$.
+
+We claim that for every $s \in (0, 1/2]$ satisfying $(2 + 2\alpha_p) d \le (\alpha_p / 4) s^2$,
+\begin{equation}\label{eq:one-shell}
+  \frac{u^2}{8} \le \int_{\R} f_{> 1 + d - s^2}^2 - \int_{\R} f_{> 1 + d - (sv)^2}^2.
+\end{equation}
+Indeed, $r := 1 + d - s^2 > 0$ and $0 < us \le 1/2$. If $\int_{\R} f_{>r} < us$, then Lemma~\ref{lem:strip-price}(ii) with $b = us$ would yield
+\[
+  \alpha_p s^2 = \alpha_p(1 + d - r) \le (2 + 2\alpha_p) d + 16 \Lambda(p, K) u^2 s^2 \le \frac{\alpha_p}{4} s^2 + \frac{\alpha_p}{4} s^2 = \frac{\alpha_p}{2} s^2,
+\]
+contradicting $\alpha_p s^2 > 0$. Hence $\int_{\R} f_{> 1 + d - s^2} \ge us$. On the other hand, applying~\eqref{eq:outer-cs} at radius $r' := 1 + d - (sv)^2 \in (r, 1 + d)$ yields
+\[
+  \left(\int_{\R} f_{> r'}\right)^2 \le 2 (sv)^2 K \le \frac{u^2}{4} s^2 = \left(\frac{us}{2}\right)^2,
+\]
+so $\int_{\R} f_{> r'} \le us / 2$. Therefore $\int f_{>r} - \int f_{>r'} \ge us / 2 > 0$, and~\eqref{eq:annulus-cs} gives
+\[
+  \frac{u^2 s^2}{4} \le 2\bigl(s^2 - (sv)^2\bigr)\left(\int_{\R} f_{>r}^2 - \int_{\R} f_{>r'}^2\right) \le 2 s^2 \left(\int_{\R} f_{>r}^2 - \int_{\R} f_{>r'}^2\right),
+\]
+proving~\eqref{eq:one-shell}.
+
+For each $j \in \{0, 1, \dots, N - 1\}$, put $s_j := \frac{1}{2} v^j \in (0, 1/2]$. Since $v \in (0, 1)$ and $d \le D$, we have $(2 + 2\alpha_p) d \le (\alpha_p / 4) (\frac{1}{2} v^N)^2 \le (\alpha_p / 4) s_j^2$, so~\eqref{eq:one-shell} applies at $s = s_j$. Telescoping over $j = 0, \dots, N - 1$ gives
+\[
+  K < N \frac{u^2}{8} \le \int_{\R} f_{> 1 + d - s_0^2}^2 - \int_{\R} f_{> 1 + d - s_N^2}^2 \le \int_{\R} f_{> 1 + d - s_0^2}^2 \le \int_{\R} f^2 \le K,
+\]
+a contradiction.
+\end{proof}
+
+\section{Box Smoothing, Central Peak, and Capped Cell Families}\label{sec:cells}
+
+We now turn to the geometry of a box-smoothed even density $F = a * b_d$.
+
+\begin{lemma}[Central peak lower bound]\label{lem:central}
+Let $a \in \PR_1$ be everywhere even, let $d > 0$, and set $F := a * b_d$. Then for every $x \in \R$ with $|x| \le d$,
+\[
+  \int_{\R} F(y)^2\,dy \le 4 (F * F)(x).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $k := a * b_{d/2} \in \PR_{1 + d/2}$. On $[-d, d]$, every $t \le 0$ satisfies $|t + d/2| \le d/2$, and every $t \ge 0$ satisfies $|t - d/2| \le d/2$; therefore
+\[
+  2 b_d(t) \le b_{d/2}(t + d/2) + b_{d/2}(t - d/2) \qquad (\forall t \in \R).
+\]
+Convolving with $a \ge 0$ gives $2 F(t) \le k(t + d/2) + k(t - d/2)$, and hence, by the elementary inequality $(A + B)^2 \le 2(A^2 + B^2)$, $2 F(t)^2 \le k(t + d/2)^2 + k(t - d/2)^2$. Integrating over $t \in \R$ and using translation invariance gives
+\[
+  \int_{\R} F(y)^2\,dy \le \int_{\R} k(y)^2\,dy.
+\]
+Conversely, for any shift $\delta \in \R$ with $|\delta| \le d/2$, $|t + \delta| \le d/2$ implies $|t| \le d$, so $b_{d/2}(t + \delta) \le 2 b_d(t)$ for all $t \in \R$, and convolving with $a \ge 0$ gives $k(t + \delta) \le 2 F(t)$.
+
+Now fix $x$ with $|x| \le d$, so $|x/2| \le d/2$. Since $a$ and $b_d$ are even, $F$ is everywhere even. For every $t \in \R$, applying the preceding bound with $\delta = -x/2$ at $t$ and with $\delta = x/2$ at $t - x$ gives
+\[
+  k(t - x/2) \le 2 F(t), \qquad k(t - x/2) = k\bigl((t - x) + x/2\bigr) \le 2 F(t - x) = 2 F(x - t).
+\]
+Multiplying these two nonnegative inequalities and integrating over $t \in \R$ yields
+\[
+  \int_{\R} F(y)^2\,dy \le \int_{\R} k(y)^2\,dy = \int_{\R} k(t - x/2)^2\,dt \le 4 \int_{\R} F(t) F(x - t)\,dt = 4 (F * F)(x). \qedhere
+\]
+\end{proof}
+
+Next, for $n \in \N_{\ge 1}$ and $d = 1/n$, partition $(0, 1]$ into the $n$ half-open cells
+\[
+  I_i := (id, (i+1)d], \qquad 0 \le i < n.
+\]
+
+\begin{proposition}[Capped positive cell family]\label{prop:cells}
+Let $a \in \PR_1$ be everywhere even, let $n \in \N_{\ge 1}$ with $d := 1/n$, set $F := a * b_d$, and put $M := \int_{\R} F^2 > 0$. For each $0 \le i < n$, define the capped amplitude
+\[
+  \alpha_i := \min\!\left(\frac{1}{4d} \int_{I_i} a(t)\,dt,\; 4M\right),
+\]
+and set $u_i := \alpha_i \1_{I_i}$, $v_i(x) := u_i(-x)$, and $w_i := u_i + v_i$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For each $0 \le i < n$, $u_i, v_i \in \G$ are nonnegative, $\int_{\R} v_i = \int_{\R} u_i = d \alpha_i \le 4 d M$, the mixed convolution $v_i * u_i$ vanishes outside $[-d, d]$, and for every $x \in \R$,
+    \begin{equation}\label{eq:same-side-dom}
+      (u_i * u_i)(x) + (v_i * v_i)(x) \le 4 d M \bigl(u_i(x/2) + v_i(x/2)\bigr).
+    \end{equation}
+  \item For every $x \in \R$,
+    \[
+      \sum_{i=0}^{n-1} w_i(x) \le \frac{1}{2} F(x) \qquad \text{and} \qquad \sum_{i=0}^{n-1} w_i(x) \le 4M.
+    \]
+  \item The total squared cell mass satisfies
+    \[
+      S := \sum_{i=0}^{n-1} \left(\int_{\R} u_i(t)\,dt\right)^2 \ge \frac{d}{256}.
+    \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We first note a visibility estimate: if $x \in I_i$, then every $t \in I_i$ satisfies $|x - t| \le d$, so $b_d(x - t) = (2d)^{-1}$, and hence
+\begin{equation}\label{eq:see-cell}
+  \frac{1}{4d} \int_{I_i} a(t)\,dt \le \frac{1}{2} \int_{I_i} a(t)\, b_d(x - t)\,dt \le \frac{1}{2} F(x).
+\end{equation}
+
+(i) Nonnegativity, membership in $\G$, and $\int v_i = \int u_i = d \alpha_i \le 4 d M$ are immediate from $\alpha_i \in [0, 4M]$ and $|I_i| = d$. If $|x| > d$ and $-t \in I_i$, then $x - t = x + (-t)$ cannot lie in $I_i$ (as any two elements of $I_i$ differ by at most $d$); hence $v_i(t) u_i(x - t) = 0$ for all $t$, so $(v_i * u_i)(x) = 0$. For the same-side bound, if $t \in I_i$ and $x - t \in I_i$, then their midpoint $x/2 \in I_i$, so $u_i(x - t) = \alpha_i = u_i(x/2)$; if $x - t \notin I_i$, then $u_i(x - t) = 0 \le u_i(x/2)$. Integrating $u_i(t) u_i(x - t) \le u_i(t) u_i(x/2)$ in $t$ gives $(u_i * u_i)(x) \le (d \alpha_i) u_i(x/2) \le 4 d M u_i(x/2)$. Since $(v_i * v_i)(x) = (u_i * u_i)(-x)$ and $v_i(x/2) = u_i(-x/2)$, adding the reflected bound yields~\eqref{eq:same-side-dom}.
+
+(ii) The cells $I_0, \dots, I_{n-1} \subset (0, \infty)$ are pairwise disjoint, and their reflections $-I_i \subset (-\infty, 0)$ are pairwise disjoint and disjoint from $(0, \infty)$. Thus for every $x \in \R$, at most one term of $\sum_{i=0}^{n-1} (u_i(x) + v_i(x))$ is nonzero, equal to $\alpha_i$ when $|x| \in I_i$. Both bounds follow from $\alpha_i \le 4M$,~\eqref{eq:see-cell}, and the evenness of $F$.
+
+(iii) Let $q_i := \frac{1}{4d} \int_{I_i} a$. We claim that for every $0 \le i < n$,
+\begin{equation}\label{eq:cap-loss}
+  4M \left(\int_{I_i} a - 4 d \alpha_i\right) = \int_{I_i} 16M (q_i - \alpha_i)\,dt \le \int_{I_i} F(t)^2\,dt.
+\end{equation}
+If $q_i \le 4M$, then $\alpha_i = q_i$ and the left-hand side is $0$. If $q_i > 4M$, then $\alpha_i = 4M$, and for every $t \in I_i$,~\eqref{eq:see-cell} gives $2 q_i \le F(t)$, whence
+\[
+  16M (q_i - 4M) \le 8M F(t) - 64 M^2 = F(t)^2 - (F(t) - 4M)^2 - 48 M^2 \le F(t)^2,
+\]
+proving~\eqref{eq:cap-loss}. Because $a \in \PR_1$ is even, $\int_{(0, 1]} a = 1/2$. Summing~\eqref{eq:cap-loss} over $0 \le i < n$ (using $\bigsqcup_{i=0}^{n-1} I_i = (0, 1]$ since $nd = 1$) yields
+\[
+  4M \left(\frac{1}{2} - 4 d \sum_{i=0}^{n-1} \alpha_i\right) \le \int_{(0, 1]} F^2 \le \int_{\R} F^2 = M.
+\]
+Dividing by $M > 0$ gives $d \sum_{i=0}^{n-1} \alpha_i \ge 1/16$. Finally, for each $i$, $(16 d \alpha_i - d)^2 \ge 0$ implies $d (d \alpha_i) \le 8 (d \alpha_i)^2 + d^2 / 32$. Summing over $0 \le i < n$ and using $nd = 1$ gives
+\[
+  \frac{d}{16} \le d \sum_{i=0}^{n-1} (d \alpha_i) \le 8 \sum_{i=0}^{n-1} (d \alpha_i)^2 + \frac{n d^2}{32} = 8 S + \frac{d}{32},
+\]
+whence $S \ge d / 256$.
+\end{proof}
+
+\section{Sequential Antisymmetric Exchanges and Proof of Theorem~\ref{thm:main}}\label{sec:separation}
+
+Fix $p > 2$ and define the positive $p$-dependent constants
+\[
+  C_{\mathrm{out}}(p) := p \cdot 4^{p-1}, \quad
+  C_{\mathrm{mix}}(p) := \frac{C_p}{2}, \quad
+  C_{\mathrm{tot}}(p) := 2 C_{\mathrm{out}}(p) + 4 C_{\mathrm{mix}}(p), \quad
+  \beta_p := 2p \cdot 16^{1-p}.
+\]
+In the setting of Proposition~\ref{prop:cells}, write $G := F * F$, and for each $0 \le i < n$ define the nonnegative penalty function and $G^{p-2}$-weighted fee
+\[
+  P_i(x) := C_{\mathrm{out}}(p) M \bigl((u_i * u_i)(x) + (v_i * v_i)(x)\bigr) + C_{\mathrm{mix}}(p) (w_i * F)(x)^2,
+  \qquad
+  \Phi_i := \int_{\R} G(x)^{p-2} P_i(x)\,dx.
+\]
+
+\begin{lemma}[Single-step antisymmetric exchange]\label{lem:exchange}
+Assume the setting of Proposition~\ref{prop:cells}, suppose further that $E_p(F) \le c_p + d$, and let $g \in \G$ satisfy $F/2 \le g \le 2F$ everywhere on $\R$. Then for every $0 \le i < n$, setting $h_i := u_i - v_i$,
+\begin{equation}\label{eq:one-exchange}
+  E_p(g + h_i) + E_p(g - h_i) \le 2 \left(E_p(g) + \Phi_i - \beta_p M^{p-1} \left(\int_{\R} u_i\right)^2\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $0 \le u_i, v_i$ and $w_i = u_i + v_i \le F/2 \le g$, we have $|h_i| \le w_i \le F$, $|h_i| \le g$, and $g \le 2F$. Applying Lemma~\ref{lem:paired-var} pointwise at $x \in \R$ with $(F, g, h_i, w_i)$ and expanding $h_i * h_i = u_i * u_i + v_i * v_i - 2 (v_i * u_i)$ gives
+\begin{align}
+  \bigl((g + h_i) * (g + h_i)\bigr)(x)^p &+ \bigl((g - h_i) * (g - h_i)\bigr)(x)^p \notag\\
+  &\le 2 (g * g)(x)^p + 2p (g * g)(x)^{p-1} \bigl((u_i * u_i)(x) + (v_i * v_i)(x)\bigr) \notag\\
+  &\quad - 4p (g * g)(x)^{p-1} (v_i * u_i)(x) + C_p G(x)^{p-2} (w_i * F)(x)^2. \label{eq:exch-expand}
+\end{align}
+For the positive same-side term, $0 \le g \le 2F$ implies $(g * g)(x) \le 4 G(x)$, and Lemma~\ref{lem:elem}(iii) gives $G(x) \le M$, so
+\[
+  p (g * g)(x)^{p-1} \le p \cdot 4^{p-1} G(x)^{p-1} = C_{\mathrm{out}}(p) G(x) G(x)^{p-2} \le C_{\mathrm{out}}(p) M G(x)^{p-2}.
+\]
+For the negative mixed term, if $|x| > d$ then $(v_i * u_i)(x) = 0$ by Proposition~\ref{prop:cells}(i). If $|x| \le d$, then $g \ge F/2$ implies $(g * g)(x) \ge \frac{1}{4} G(x)$, and Lemma~\ref{lem:central} gives $G(x) \ge \frac{1}{4} M$, so $(g * g)(x) \ge \frac{1}{16} M$. Hence for every $x \in \R$,
+\[
+  2p (g * g)(x)^{p-1} (v_i * u_i)(x) \ge 2p \cdot 16^{1-p} M^{p-1} (v_i * u_i)(x) = \beta_p M^{p-1} (v_i * u_i)(x).
+\]
+Substituting both estimates into~\eqref{eq:exch-expand} (noting $C_p = 2 C_{\mathrm{mix}}(p)$) yields
+\[
+  \bigl((g + h_i) * (g + h_i)\bigr)(x)^p + \bigl((g - h_i) * (g - h_i)\bigr)(x)^p
+  \le 2 (g * g)(x)^p + 2 G(x)^{p-2} P_i(x) - 2 \beta_p M^{p-1} (v_i * u_i)(x).
+\]
+Integrating over $x \in \R$ and using $\int (v_i * u_i) = (\int v_i)(\int u_i) = (\int u_i)^2$ gives~\eqref{eq:one-exchange}.
+\end{proof}
+
+\begin{lemma}[Greedy sign iteration and net budget inequality]\label{lem:iterate}
+In the setting of Proposition~\ref{prop:cells}, suppose further that $E_p(F) \le c_p + d$. Then
+\begin{equation}\label{eq:budget}
+  \beta_p M^{p-1} S \le (1 + \alpha_p) d + \sum_{i=0}^{n-1} \Phi_i.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We construct by induction on $0 \le k \le n$ a density $g_k \in \G$ satisfying $\int_{\R} g_k = 1$,
+\[
+  |g_k(x) - F(x)| \le \sum_{i=0}^{k-1} w_i(x) \qquad (\forall x \in \R),
+\]
+and
+\[
+  E_p(g_k) \le E_p(F) + \sum_{i=0}^{k-1} \left(\Phi_i - \beta_p M^{p-1} \left(\int_{\R} u_i\right)^2\right).
+\]
+For $k = 0$, take $g_0 := F$. Given $g_k$ for $k < n$, Proposition~\ref{prop:cells}(ii) gives $\sum_{i=0}^{k-1} w_i \le F/2$, so $F/2 \le g_k \le \frac{3}{2} F \le 2F$. By Lemma~\ref{lem:exchange}, at least one of $g_k + h_k$ or $g_k - h_k$ (where $h_k = u_k - v_k$) has energy at most $E_p(g_k) + \Phi_k - \beta_p M^{p-1} (\int u_k)^2$. Choosing that sign for $g_{k+1}$ preserves $\int g_{k+1} = 1$ (since $\int h_k = \int u_k - \int v_k = 0$) and updates $|g_{k+1} - F| \le |g_k - F| + |h_k| \le \sum_{i=0}^k w_i$.
+
+At $k = n$, $|g_n - F| \le \sum_{i=0}^{n-1} w_i \le F/2$ implies $g_n \ge F/2 \ge 0$ and $g_n(x) = 0$ whenever $F(x) = 0$, so $g_n \in \PR_{1+d}$. Applying Lemma~\ref{lem:dilation}(iii) to $g_n \in \PR_{1+d}$ and using $E_p(F) \le c_p + d$ gives
+\[
+  c_p - \alpha_p d \le E_p(g_n) \le c_p + d + \sum_{i=0}^{n-1} \Phi_i - \beta_p M^{p-1} S,
+\]
+which rearranges to~\eqref{eq:budget}.
+\end{proof}
+
+\begin{lemma}[Integrated penalty, uniform peak bound, and level-set split]\label{lem:fees}
+Assume the setting of Proposition~\ref{prop:cells} and suppose further that $E_p(F) \le c_p + d$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For each $0 \le i < n$,
+    \[
+      \int_{\R} P_i(x)\,dx \le C_{\mathrm{tot}}(p) M \left(\int_{\R} u_i\right)^2.
+    \]
+  \item For every $x \in \R$,
+    \[
+      \sum_{i=0}^{n-1} P_i(x) \le 8 C_{\mathrm{tot}}(p) d M^3.
+    \]
+  \item For every $\varepsilon > 0$,
+    \[
+      \sum_{i=0}^{n-1} \Phi_i \le (\varepsilon M)^{p-2} C_{\mathrm{tot}}(p) M S + \frac{8 C_{\mathrm{tot}}(p) d M}{\varepsilon^2} E_p(F).
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By Proposition~\ref{prop:cells}(i), $\int (u_i * u_i + v_i * v_i) = 2 (\int u_i)^2$ and $\int w_i = 2 \int u_i$. If $\int w_i = 0$ then $w_i = 0$ a.e.\ and $w_i * F \equiv 0$; otherwise Lemma~\ref{lem:elem}(iv) gives $\int (w_i * F)^2 \le (\int w_i)^2 \int F^2 = 4 M (\int u_i)^2$. Therefore
+\[
+  \int_{\R} P_i \le 2 C_{\mathrm{out}}(p) M \left(\int_{\R} u_i\right)^2 + 4 C_{\mathrm{mix}}(p) M \left(\int_{\R} u_i\right)^2 = C_{\mathrm{tot}}(p) M \left(\int_{\R} u_i\right)^2.
+\]
+
+(ii) Fix $x \in \R$. Summing~\eqref{eq:same-side-dom} over $0 \le i < n$ and using Proposition~\ref{prop:cells}(ii) at $x/2$ yields
+\[
+  \sum_{i=0}^{n-1} \bigl((u_i * u_i)(x) + (v_i * v_i)(x)\bigr) \le 4 d M \sum_{i=0}^{n-1} w_i(x/2) \le 16 d M^2.
+\]
+For the mixed sum, since $\int w_i = 2 \int u_i \le 8 d M$, Lemma~\ref{lem:elem}(iv) gives $(w_i * F)(x)^2 \le 8 d M (w_i * F^2)(x)$ for each $i$. Summing over $i$ and invoking $\sum_{i=0}^{n-1} w_i \le 4M$ gives
+\[
+  \sum_{i=0}^{n-1} (w_i * F)(x)^2 \le 8 d M \int_{\R} \left(\sum_{i=0}^{n-1} w_i(t)\right) F(x - t)^2\,dt \le 32 d M^2 \int_{\R} F^2 = 32 d M^3.
+\]
+Combining the two bounds yields
+\[
+  \sum_{i=0}^{n-1} P_i(x) \le \bigl(16 C_{\mathrm{out}}(p) + 32 C_{\mathrm{mix}}(p)\bigr) d M^3 = 8 C_{\mathrm{tot}}(p) d M^3.
+\]
+
+(iii) For any real numbers $a \ge 0$, $0 \le z \le B$, and $L > 0$, we have the elementary split
+\begin{equation}\label{eq:split-weight}
+  a^{p-2} z \le L^{p-2} z + \frac{B}{L^2} a^p,
+\end{equation}
+since $a \le L$ implies $a^{p-2} z \le L^{p-2} z$ (as $p > 2$), while $a \ge L$ implies $z \le B \le (B / L^2) a^2$ and hence $a^{p-2} z \le (B / L^2) a^p$. Applying~\eqref{eq:split-weight} pointwise at $x \in \R$ with $a = G(x)$, $z = \sum_{i=0}^{n-1} P_i(x)$, $B = 8 C_{\mathrm{tot}}(p) d M^3$ (valid by~(ii)), and $L = \varepsilon M > 0$, integrating over $\R$, and invoking~(i) yields
+\[
+  \sum_{i=0}^{n-1} \Phi_i \le (\varepsilon M)^{p-2} C_{\mathrm{tot}}(p) M S + \frac{8 C_{\mathrm{tot}}(p) d M^3}{(\varepsilon M)^2} E_p(F)
+  = (\varepsilon M)^{p-2} C_{\mathrm{tot}}(p) M S + \frac{8 C_{\mathrm{tot}}(p) d M}{\varepsilon^2} E_p(F). \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Strict energy gap for bounded even densities]\label{prop:separated}
+For every real $p > 2$, there exists $d > 0$ such that every everywhere even density $a \in \PR_1$ satisfies
+\[
+  c_p + d \le E_p(a).
+\]
+\end{proposition}
+
+\begin{proof}
+Since $p > 2$, $\beta_p > 0$, and $C_{\mathrm{tot}}(p) > 0$, define
+\[
+  \varepsilon := \left(\frac{\beta_p}{2 C_{\mathrm{tot}}(p)}\right)^{1/(p-2)} > 0,
+\]
+so that $\varepsilon^{p-2} C_{\mathrm{tot}}(p) = \beta_p / 2$. Put
+\[
+  L_0 := \frac{(1 + \alpha_p) + \dfrac{8 C_{\mathrm{tot}}(p)}{\varepsilon^2} (c_p + 1)}{\beta_p / 512}.
+\]
+Because $p - 2 > 0$, $M^{p-2} \to +\infty$ as $M \to +\infty$, so there exists $B_0 \in \R$ such that $M^{p-2} \ge L_0 + 1$ for all $M \ge B_0$. Set $K_0 := \max(1, B_0) > 0$.
+
+Apply Theorem~\ref{thm:large-L2} with $K = K_0$ to obtain $D = D(p, K_0) > 0$, and choose an integer $n \ge 1$ such that $d := 1/n < \min(D, 1)$. We claim that $c_p + d \le E_p(a)$ for every everywhere even $a \in \PR_1$.
+
+Suppose for contradiction that some everywhere even $a \in \PR_1$ satisfies $E_p(a) < c_p + d$. Put $F := a * b_d \in \PR_{1+d}$ and $M := \int_{\R} F^2$. By Lemma~\ref{lem:elem}(v), $E_p(F) \le E_p(a) \le c_p + d \le c_p + 1$. Since $0 < d \le D$, Theorem~\ref{thm:large-L2} gives $M > K_0 \ge 1$ (and $M > B_0$, hence $M^{p-2} \ge L_0 + 1$). Proposition~\ref{prop:cells}, Lemma~\ref{lem:iterate}, and Lemma~\ref{lem:fees}(iii) with our choice of $\varepsilon$ now combine to yield
+\[
+  \beta_p M^{p-1} S \le (1 + \alpha_p) d + \frac{\beta_p}{2} M^{p-1} S + d M \cdot \frac{8 C_{\mathrm{tot}}(p)}{\varepsilon^2} (c_p + 1).
+\]
+Subtracting $\frac{\beta_p}{2} M^{p-1} S$, using $S \ge d/256$ (Proposition~\ref{prop:cells}(iii)) and $(1 + \alpha_p) d \le d M (1 + \alpha_p)$ (as $M \ge 1$), and dividing by $d M > 0$, we obtain
+\[
+  \frac{\beta_p}{512} M^{p-2} \le (1 + \alpha_p) + \frac{8 C_{\mathrm{tot}}(p)}{\varepsilon^2} (c_p + 1),
+\]
+that is, $M^{p-2} \le L_0$, contradicting $M^{p-2} \ge L_0 + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $p > 2$ and let $d > 0$ be given by Proposition~\ref{prop:separated}. By definition of $c_p = \inf \{ E_p(f) : f \in \PR_1 \}$ and $c_p < c_p + d/2$, there exists $f \in \PR_1$ with $E_p(f) < c_p + d/2$. Then $f \in \D$ and $(f * f)^p \in L^1(\R)$ (as $f * f \in \G$). Set $\gamma := d/2 > 0$. If any $g \in \D$ with $g(-x) = g(x)$ a.e.\ and $(g * g)^p \in L^1(\R)$ satisfied $E_p(g) < E_p(f) + \gamma$, then $E_p(g) < c_p + d$, so Proposition~\ref{prop:truncation} would furnish an everywhere even density $u \in \PR_1$ with $E_p(u) < c_p + d$, contradicting Proposition~\ref{prop:separated}. Hence $E_p(f) + \gamma \le E_p(g)$ for every such $g$.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:formalization}
+
+Theorem~\ref{thm:main} is formally verified verbatim inside the Lean~4 kernel from Mathlib alone, with no external proof certificates, no \texttt{native\_decide}, and no custom axioms. Sections~\ref{sec:prelim}--\ref{sec:separation} present the mathematical proof underlying the formalization; Table~\ref{tab:lean-map} records the correspondence with the Lean~4 declarations, and the parity notes below indicate where intermediate quantitative bounds or explicit constructions appear inside Lean proofs rather than as separate public theorem statements.
+
+\subsection{Repository, toolchain, and audit metrics}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{8d1adf8bef03f2d39c4a312758fe6f9cd99aa6c8},
+\end{center}
+under
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/8d1adf8bef03f2d39c4a312758fe6f9cd99aa6c8/TruthMines/Autoconvolution}.
+\end{center}
+Independent verification against the frozen commit produced the following audited counts:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Scope and dependencies:} 23 Lean modules under \nolinkurl{TruthMines/Autoconvolution/} (entry module \nolinkurl{Main.lean}), totaling 2,183 lines and 135 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations (89 non-private and 46 \texttt{private}). The package has zero imports from \nolinkurl{TruthMines/Core/} or any other \nolinkurl{TruthMines/} package; it depends solely on Lean~4 and Mathlib.
+  \item \emph{Kernel build and static check:} \texttt{lake build TruthMines.Autoconvolution.Main} completed successfully with 0 errors and 0 warnings across 2,739 build jobs. A comment-stripped static scan across all 23 source files finds zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{axiom}.
+  \item \emph{Axiom audit:} Automated compiled-module verification (\nolinkurl{tools/verify_lean.py} with \texttt{--compiled --require-compiled}) across all 23 modules passed on 23/23 files and audited 123 compiled environment theorem reports with 0 disallowed axioms and 0 errors, confirming that every audited declaration depends only on a subset of \texttt{\{propext, Classical.choice, Quot.sound\}}. Direct \texttt{\#print axioms} checks on all 29 public declarations marked with~$*$ in Table~\ref{tab:lean-map} confirm that each depends only on \texttt{\{propext, Classical.choice, Quot.sound\}}.
+\end{itemize}
+
+\subsection{Theorem-to-declaration map and trust boundary}
+
+Table~\ref{tab:lean-map} maps Theorem~\ref{thm:main} and the intermediate results of Sections~\ref{sec:prelim}--\ref{sec:separation} to their corresponding Lean~4 declarations under namespace \nolinkurl{TruthMines.Autoconvolution}.
+
+\begin{table}[tbp]
+\centering
+\caption{Correspondence between mathematical results in Sections~\ref{sec:intro}--\ref{sec:separation} and Lean~4 declarations under namespace \nolinkurl{TruthMines.Autoconvolution} at commit \nolinkurl{8d1adf8bef03f2d39c4a312758fe6f9cd99aa6c8}. All 123 compiled environment theorem reports across all 23 modules were axiom-audited and use no axioms outside \texttt{\{propext, Classical.choice, Quot.sound\}}; all 29 public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms}. See the parity notes below for two intermediate results whose explicit constant or construction appears inside the corresponding Lean proof.}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}@{}}
+\toprule
+Paper reference & Source file(s) & Lean~4 declaration (\nolinkurl{TruthMines.Autoconvolution.*}) \\
+\midrule
+Thm.~\ref{thm:main} & \nolinkurl{Main.lean}, \nolinkurl{Problem.lean} & \nolinkurl{symmetry_breaking}$^*$, \nolinkurl{Density}, \nolinkurl{conv}, \nolinkurl{selfConv}, \nolinkurl{energy} \\
+Lem.~\ref{lem:elem}(i)--(v) & \nolinkurl{Power.lean}, \nolinkurl{Bounds.lean}, \nolinkurl{Algebra.lean} & \nolinkurl{tangent}$^*$, \nolinkurl{upper_quad}$^*$, \nolinkurl{conv_le_sq}$^*$, \nolinkurl{conv_point}$^*$, \nolinkurl{conv_sq_point}$^*$, \nolinkurl{conv_sq_mass}$^*$, \nolinkurl{Prob.smooth}$^*$ \\
+Lem.~\ref{lem:dilation}(i)--(iii) & \nolinkurl{Level.lean}, \nolinkurl{Dilation.lean} & \nolinkurl{base}, \nolinkurl{base_pos}$^*$, \nolinkurl{scaled_level}$^*$, \nolinkurl{rate}, \nolinkurl{support_bound}$^*$ \\
+Prop.~\ref{prop:truncation} & \nolinkurl{Truncation.lean} & \nolinkurl{bounded_even}$^*$ \\
+Lem.~\ref{lem:paired-var} & \nolinkurl{Variation.lean}, \nolinkurl{Average.lean} & \nolinkurl{Change}, \nolinkurl{cost}, \nolinkurl{Change.at_point}$^*$, \nolinkurl{Change.average}$^*$ \\
+Lem.~\ref{lem:strip-price}(i)--(ii) & \nolinkurl{BoundaryCost.lean}, \nolinkurl{Strip.lean} & \nolinkurl{loss}, \nolinkurl{small_change}$^*$, \nolinkurl{tail}, \nolinkurl{strip_price}$^*$ \\
+Thm.~\ref{thm:large-L2} & \nolinkurl{Annuli.lean}, \nolinkurl{Divergence.lean} & \nolinkurl{shell_sq}$^*$, \nolinkurl{outer_sq}$^*$, \nolinkurl{large_L2}$^*$ \\
+Lem.~\ref{lem:central} & \nolinkurl{Smoothing.lean} & \nolinkurl{central}$^*$ \\
+Prop.~\ref{prop:cells}(i)--(iii) & \nolinkurl{Cells.lean}, \nolinkurl{Pairs.lean} & \nolinkurl{cell}, \nolinkurl{amp}, \nolinkurl{see_cell}$^*$, \nolinkurl{amp_sq}$^*$, \nolinkurl{Pair}, \nolinkurl{Family}, \nolinkurl{has_family}$^*$ \\
+Lem.~\ref{lem:exchange} & \nolinkurl{Penalty.lean}, \nolinkurl{Peaks.lean}, \nolinkurl{Exchange.lean} & \nolinkurl{penalty}, \nolinkurl{fee}, \nolinkurl{saving}, \nolinkurl{balance}, \nolinkurl{exchange}$^*$ \\
+Lem.~\ref{lem:iterate} & \nolinkurl{Iterate.lean} & \nolinkurl{budget}, \nolinkurl{Family.budget_le}$^*$ \\
+Lem.~\ref{lem:fees}(i)--(iii) & \nolinkurl{Penalty.lean}, \nolinkurl{Peaks.lean} & \nolinkurl{Pair.integral}$^*$, \nolinkurl{Family.peaks}$^*$, \nolinkurl{Family.fees}$^*$ \\
+Prop.~\ref{prop:separated} & \nolinkurl{Separation.lean} & \nolinkurl{separated}$^*$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statement parity and trust boundary.}
+The formal theorem \nolinkurl{symmetry_breaking} in \nolinkurl{Main.lean} matches Theorem~\ref{thm:main} verbatim: \nolinkurl{Density f} encodes $f \in L^1(\R)$, $f \ge 0$, $f(x) = 0$ for $|x| > 1$, and $\int_{\R} f = 1$; \nolinkurl{selfConv f x} is the real Bochner integral $\int_{\R} f(y) f(x - y)\,dy$ (which evaluates to $0$ on any null set of nonintegrable fibers, matching the convention in Section~\ref{sec:intro}); \nolinkurl{energy p f} is $\int_{\R} (\text{\nolinkurl{selfConv}}\; f\; x)^p\,dx$; and the symmetry hypothesis on competitors $g$ is $\forall^{\mathrm{m}} x,\; g(-x) = g(x)$ with \nolinkurl{Integrable (fun x => selfConv g x ^ p)}. Two intermediate results in Sections~\ref{sec:prelim}--\ref{sec:cells} expose slightly stronger or more explicit prose statements than their public Lean signatures: in Lemma~\ref{lem:dilation}(i), the public lemma \nolinkurl{base_pos} exports $0 < \text{\nolinkurl{base}}\; p$ while proving the quantitative lower bound $c_p \ge 4^{1-p}$ inside its proof (\nolinkurl{Level.lean}); in Proposition~\ref{prop:cells}, the public lemma \nolinkurl{has_family} exports the existential statement $\exists u\, v,\; \text{\nolinkurl{Family}}\; (a * b_d)\; d\; M\; n\; u\; v$, while the explicit capped block construction $u_i = \alpha_i \1_{I_i}$, $v_i(x) = u_i(-x)$, and mass formula $\int u_i = d \alpha_i$ are established inside its proof and the private helper \nolinkurl{block_mass} (\nolinkurl{Pairs.lean}). The affine equivalence with Green's $[0, 1]$ normalization in Remark~\ref{rem:scope} and the classical $p = 2$ Plancherel observation in Section~\ref{sec:intro} are unformalized contextual remarks. The mathematical trust boundary therefore consists solely of (i)~the Lean~4 kernel (\nolinkurl{v4.35.0}), the three standard Lean axioms \texttt{\{propext, Classical.choice, Quot.sound\}}, and Mathlib's Lebesgue integration library, and (ii)~fidelity of the four one-line definitions in \nolinkurl{Problem.lean} (\nolinkurl{Density}, \nolinkurl{conv}, \nolinkurl{selfConv}, \nolinkurl{energy}). As disclosed on page~1, no human authorship is claimed and no human has independently verified the technical content at submission time; AI systems (OpenAI Codex, Google Gemini, Anthropic Claude, and xAI Grok) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
