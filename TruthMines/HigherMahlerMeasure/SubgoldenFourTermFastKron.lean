@@ -1,37 +1,22 @@
 import TruthMines.HigherMahlerMeasure.SubgoldenFourTermVerifier
 
 /-!
-# Fast Bitshift Divide-and-Conquer Kronecker SOS Evaluation (`O(M log M)` Binary Splitting)
+# Fast Pure-Bitshift Kronecker SOS Evaluation (`<<<` / `>>>` GMP Primitives)
 
 Proves `compileFullCertFast_eq : compileFullCertFast fc = compileFullCert fc` by replacing
 `Nat.pow`, `Nat.div`, and `Nat.mod` on multi-hundred-kilobit Kronecker integers with native GMP
-`<<<` / `>>>` bitshifts and balanced divide-and-conquer binary splitting (`unpackChunksTree`,
-`evalChunksRelTree`, and `scanKronTailTree`).
+`<<<` / `>>>` bitshifts and balanced binary tail splitting (`scanKronTailTree`).
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.HigherMahlerMeasure
 
-def zeroBlobAcc : BlobEvalAcc := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
-
-def addBlobAcc (a b : BlobEvalAcc) : BlobEvalAcc :=
-  { xpR := a.xpR + b.xpR
-    xmR := a.xmR + b.xmR
-    ypR := a.ypR + b.ypR
-    ymR := a.ymR + b.ymR
-    xrpR := a.xrpR + b.xrpR
-    xrmR := a.xrmR + b.xrmR
-    yrpR := a.yrpR + b.yrpR
-    yrmR := a.yrmR + b.yrmR
-    sxp := a.sxp + b.sxp
-    sxm := a.sxm + b.sxm
-    syp := a.syp + b.syp
-    sym := a.sym + b.sym }
-
 private lemma kronBase_eq_two_pow : kronBase = 2 ^ 96 := by decide
 
 private lemma chunkBase_eq_two_pow : (18446744073709551616 : ℕ) = 2 ^ 64 := by decide
+
+private lemma u32Base_eq_two_pow : (4294967296 : ℕ) = 2 ^ 32 := by decide
 
 @[inline] def fastLowBits (x b : ℕ) : ℕ :=
   x - ((x >>> b) <<< b)
@@ -57,30 +42,6 @@ private lemma shiftRight_96_mul (x h : ℕ) : x >>> (96 * h) = x / (kronBase ^ h
 private lemma shiftLeft_96_mul (x d : ℕ) : x <<< (96 * d) = x * (kronBase ^ d) := by
   rw [Nat.shiftLeft_eq, kronBase_eq_two_pow, ← Nat.pow_mul]
 
-@[inline] def mulPowKronOpt (x d : ℕ) : ℕ :=
-  if d == 0 then x else x <<< (96 * d)
-
-private lemma mulPowKronOpt_eq (x d : ℕ) : mulPowKronOpt x d = x * (kronBase ^ d) := by
-  dsimp [mulPowKronOpt]
-  by_cases h : (d == 0) = true
-  · have hd : d = 0 := beq_iff_eq.mp h
-    subst hd; simp
-  · simp [h, shiftLeft_96_mul]
-
-def scaleBlobAccOpt (df dr : ℕ) (q : BlobEvalAcc) : BlobEvalAcc :=
-  { xpR := mulPowKronOpt q.xpR df
-    xmR := mulPowKronOpt q.xmR df
-    ypR := mulPowKronOpt q.ypR df
-    ymR := mulPowKronOpt q.ymR df
-    xrpR := mulPowKronOpt q.xrpR dr
-    xrmR := mulPowKronOpt q.xrmR dr
-    yrpR := mulPowKronOpt q.yrpR dr
-    yrmR := mulPowKronOpt q.yrmR dr
-    sxp := q.sxp
-    sxm := q.sxm
-    syp := q.syp
-    sym := q.sym }
-
 private lemma mod_pow_succ_div (x B h : ℕ) :
     (x % (B ^ (h + 1))) / B = (x / B) % (B ^ h) := by
   rw [Nat.pow_succ, mul_comm (B ^ h) B, Nat.mod_mul_right_div_self]
@@ -90,112 +51,37 @@ private lemma mod_pow_succ_mod (x B h : ℕ) :
   rw [Nat.pow_succ, mul_comm (B ^ h) B]
   exact Nat.mod_mul_right_mod x B (B ^ h)
 
-def unpackChunksAux : List ℕ → ℕ → List (ℕ × (ℕ × ℕ × ℕ × ℕ))
-  | [], _ => []
-  | k :: ks, cur =>
-      (k, unpackSosChunk (cur % 18446744073709551616)) ::
-        unpackChunksAux ks (cur / 18446744073709551616)
+def zeroBlobAcc : BlobEvalAcc := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
-private lemma unpackChunksAux_mod_pow :
-    ∀ (ks : List ℕ) (cur : ℕ),
-      unpackChunksAux ks (cur % ((18446744073709551616 : ℕ) ^ ks.length)) =
-        unpackChunksAux ks cur
-  | [], _ => rfl
-  | k :: ks, cur => by
-      dsimp only [List.length_cons, unpackChunksAux]
-      rw [mod_pow_succ_mod cur 18446744073709551616 ks.length,
-        mod_pow_succ_div cur 18446744073709551616 ks.length,
-        unpackChunksAux_mod_pow ks]
+def addBlobAcc (a b : BlobEvalAcc) : BlobEvalAcc :=
+  { xpR := a.xpR + b.xpR
+    xmR := a.xmR + b.xmR
+    ypR := a.ypR + b.ypR
+    ymR := a.ymR + b.ymR
+    xrpR := a.xrpR + b.xrpR
+    xrmR := a.xrmR + b.xrmR
+    yrpR := a.yrpR + b.yrpR
+    yrmR := a.yrmR + b.yrmR
+    sxp := a.sxp + b.sxp
+    sxm := a.sxm + b.sxm
+    syp := a.syp + b.syp
+    sym := a.sym + b.sym }
 
-private lemma unpackChunksAux_append :
-    ∀ (ks1 ks2 : List ℕ) (cur : ℕ),
-      unpackChunksAux (ks1 ++ ks2) cur =
-        unpackChunksAux ks1 cur ++
-          unpackChunksAux ks2 (cur / ((18446744073709551616 : ℕ) ^ ks1.length))
-  | [], ks2, cur => by simp [unpackChunksAux]
-  | k :: ks1, ks2, cur => by
-      dsimp only [List.cons_append, List.length_cons, unpackChunksAux]
-      rw [unpackChunksAux_append ks1 ks2]
-      simp only [Nat.pow_succ, mul_comm (_ ^ ks1.length) 18446744073709551616,
-        ← Nat.div_div_eq_div_mul]
-
-def unpackChunksTree : Nat → List ℕ → ℕ → List (ℕ × (ℕ × ℕ × ℕ × ℕ))
-  | _, [], _ => []
-  | _, [k], cur => [(k, unpackSosChunk (fastLowBits cur 64))]
-  | 0, ks, cur => unpackChunksAux ks cur
-  | fuel + 1, k0 :: k1 :: rest, cur =>
-      let ks := k0 :: k1 :: rest
-      let h := ks.length / 2
-      let b := 64 * h
-      unpackChunksTree fuel (ks.take h) (fastLowBits cur b) ++
-        unpackChunksTree fuel (ks.drop h) (cur >>> b)
-
-private lemma unpackChunksTree_eq :
-    ∀ (fuel : Nat) (ks : List ℕ) (cur : ℕ),
-      unpackChunksTree fuel ks cur = unpackChunksAux ks cur := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro ks cur
-      cases ks with
-      | nil => rfl
-      | cons k0 tl =>
-          cases tl with
-          | nil => simp [unpackChunksTree, unpackChunksAux, fastLowBits_64]
-          | cons k1 rest => rfl
-  | succ fuel ih =>
-      intro ks cur
-      cases ks with
-      | nil => rfl
-      | cons k0 tl =>
-          cases tl with
-          | nil => simp [unpackChunksTree, unpackChunksAux, fastLowBits_64]
-          | cons k1 rest =>
-              change (let full := k0 :: k1 :: rest; let h := full.length / 2; let b := 64 * h;
-                unpackChunksTree fuel (full.take h) (fastLowBits cur b) ++
-                  unpackChunksTree fuel (full.drop h) (cur >>> b)) =
-                unpackChunksAux (k0 :: k1 :: rest) cur
-              dsimp only
-              set full := k0 :: k1 :: rest
-              set h := full.length / 2
-              have hlen : (full.take h).length = h :=
-                List.length_take_of_le (Nat.div_le_self _ _)
-              have hb : 2 ^ (64 * h) = (18446744073709551616 : ℕ) ^ h := by
-                rw [chunkBase_eq_two_pow, ← Nat.pow_mul]
-              have hmod := unpackChunksAux_mod_pow (full.take h) cur
-              rw [hlen] at hmod
-              have happ := unpackChunksAux_append (full.take h) (full.drop h) cur
-              rw [List.take_append_drop, hlen] at happ
-              rw [ih (full.take h), ih (full.drop h), fastLowBits_eq_mod,
-                Nat.shiftRight_eq_div_pow, hb, hmod, ← happ]
-
-def evalChunksLinear (nMax : ℕ) : List (ℕ × (ℕ × ℕ × ℕ × ℕ)) → BlobEvalAcc → BlobEvalAcc
-  | [], acc => acc
-  | (k, (xp, xm, yp, ym)) :: rest, acc =>
-      let pFwd := kronBase ^ k
-      let pRev := kronBase ^ (nMax - k)
-      evalChunksLinear nMax rest
-        { xpR := acc.xpR + xp * pFwd
-          xmR := acc.xmR + xm * pFwd
-          ypR := acc.ypR + yp * pFwd
-          ymR := acc.ymR + ym * pFwd
-          xrpR := acc.xrpR + xp * pRev
-          xrmR := acc.xrmR + xm * pRev
-          yrpR := acc.yrpR + yp * pRev
-          yrmR := acc.yrmR + ym * pRev
-          sxp := acc.sxp + xp
-          sxm := acc.sxm + xm
-          syp := acc.syp + yp
-          sym := acc.sym + ym }
-
-private lemma evalSosBlobAux_eq_linear (nMax : ℕ) :
-    ∀ (ks : List ℕ) (cur : ℕ) (acc : BlobEvalAcc),
-      evalSosBlobAux (ks.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))) cur acc =
-        evalChunksLinear nMax (unpackChunksAux ks cur) acc
-  | [], _, _ => rfl
-  | k :: ks, cur, acc => by
-      simp only [List.map_cons, evalSosBlobAux, unpackChunksAux, evalChunksLinear]
-      exact evalSosBlobAux_eq_linear nMax ks (cur / 18446744073709551616) _
+def scaleBlobAccFast (lo dHi : ℕ) (e : BlobEvalAcc) : BlobEvalAcc :=
+  let bL := 96 * lo
+  let bR := 96 * dHi
+  { xpR := e.xpR <<< bL
+    xmR := e.xmR <<< bL
+    ypR := e.ypR <<< bL
+    ymR := e.ymR <<< bL
+    xrpR := e.xrpR <<< bR
+    xrmR := e.xrmR <<< bR
+    yrpR := e.yrpR <<< bR
+    yrmR := e.yrmR <<< bR
+    sxp := e.sxp
+    sxm := e.sxm
+    syp := e.syp
+    sym := e.sym }
 
 private lemma addBlobAcc_assoc (a b c : BlobEvalAcc) :
     addBlobAcc (addBlobAcc a b) c = addBlobAcc a (addBlobAcc b c) := by
@@ -205,173 +91,234 @@ private lemma addBlobAcc_assoc (a b c : BlobEvalAcc) :
 private lemma addBlobAcc_zero_left (a : BlobEvalAcc) : addBlobAcc zeroBlobAcc a = a := by
   cases a; simp [addBlobAcc, zeroBlobAcc]
 
-private lemma evalChunksLinear_acc (nMax : ℕ) :
-    ∀ (xs : List (ℕ × (ℕ × ℕ × ℕ × ℕ))) (acc : BlobEvalAcc),
-      evalChunksLinear nMax xs acc = addBlobAcc acc (evalChunksLinear nMax xs zeroBlobAcc)
-  | [], acc => by cases acc; simp [evalChunksLinear, addBlobAcc, zeroBlobAcc]
-  | (k, (xp, xm, yp, ym)) :: rest, acc => by
-      dsimp only [evalChunksLinear]
+private lemma evalSosBlobAux_acc :
+    ∀ (pows : List (ℕ × ℕ)) (cur : ℕ) (acc : BlobEvalAcc),
+      evalSosBlobAux pows cur acc = addBlobAcc acc (evalSosBlobAux pows cur zeroBlobAcc)
+  | [], _, acc => by cases acc; simp [evalSosBlobAux, addBlobAcc, zeroBlobAcc]
+  | (pFwd, pRev) :: rest, cur, acc => by
+      dsimp only [evalSosBlobAux]
+      rcases unpackSosChunk (cur % 18446744073709551616) with ⟨xp, xm, yp, ym⟩
+      dsimp only
       let step : BlobEvalAcc :=
-        { xpR := xp * (kronBase ^ k), xmR := xm * (kronBase ^ k),
-          ypR := yp * (kronBase ^ k), ymR := ym * (kronBase ^ k),
-          xrpR := xp * (kronBase ^ (nMax - k)), xrmR := xm * (kronBase ^ (nMax - k)),
-          yrpR := yp * (kronBase ^ (nMax - k)), yrmR := ym * (kronBase ^ (nMax - k)),
-          sxp := xp, sxm := xm, syp := yp, sym := ym }
-      have h1 : evalChunksLinear nMax rest (addBlobAcc acc step) =
-          addBlobAcc (addBlobAcc acc step) (evalChunksLinear nMax rest zeroBlobAcc) :=
-        evalChunksLinear_acc nMax rest (addBlobAcc acc step)
-      have h2 : evalChunksLinear nMax rest (addBlobAcc zeroBlobAcc step) =
-          addBlobAcc (addBlobAcc zeroBlobAcc step) (evalChunksLinear nMax rest zeroBlobAcc) :=
-        evalChunksLinear_acc nMax rest (addBlobAcc zeroBlobAcc step)
-      change evalChunksLinear nMax rest (addBlobAcc acc step) =
-        addBlobAcc acc (evalChunksLinear nMax rest (addBlobAcc zeroBlobAcc step))
+        ⟨xp * pFwd, xm * pFwd, yp * pFwd, ym * pFwd,
+         xp * pRev, xm * pRev, yp * pRev, ym * pRev, xp, xm, yp, ym⟩
+      have h1 := evalSosBlobAux_acc rest (cur / 18446744073709551616) (addBlobAcc acc step)
+      have h2 := evalSosBlobAux_acc rest (cur / 18446744073709551616) (addBlobAcc zeroBlobAcc step)
+      change evalSosBlobAux rest (cur / 18446744073709551616) (addBlobAcc acc step) =
+        addBlobAcc acc (evalSosBlobAux rest (cur / 18446744073709551616) (addBlobAcc zeroBlobAcc step))
       rw [h1, h2, addBlobAcc_zero_left, addBlobAcc_assoc]
 
-private lemma evalChunksLinear_append (nMax : ℕ) :
-    ∀ (xs ys : List (ℕ × (ℕ × ℕ × ℕ × ℕ))),
-      evalChunksLinear nMax (xs ++ ys) zeroBlobAcc =
-        addBlobAcc (evalChunksLinear nMax xs zeroBlobAcc) (evalChunksLinear nMax ys zeroBlobAcc)
-  | [], ys => by simp [evalChunksLinear, addBlobAcc_zero_left]
-  | x :: xs, ys => by
-      rcases x with ⟨k, ⟨xp, xm, yp, ym⟩⟩
-      simp only [List.cons_append, evalChunksLinear]
-      rw [evalChunksLinear_acc nMax (xs ++ ys), evalChunksLinear_acc nMax xs,
-        evalChunksLinear_append nMax xs ys, addBlobAcc_assoc]
+private lemma evalSosBlobAux_mod_pow :
+    ∀ (pows : List (ℕ × ℕ)) (cur : ℕ) (acc : BlobEvalAcc),
+      evalSosBlobAux pows (cur % ((18446744073709551616 : ℕ) ^ pows.length)) acc =
+        evalSosBlobAux pows cur acc
+  | [], _, _ => rfl
+  | (pFwd, pRev) :: rest, cur, acc => by
+      dsimp only [List.length_cons, evalSosBlobAux]
+      rw [mod_pow_succ_mod cur 18446744073709551616 rest.length,
+        mod_pow_succ_div cur 18446744073709551616 rest.length,
+        evalSosBlobAux_mod_pow rest]
 
-def evalChunksRelTree : Nat → List (ℕ × (ℕ × ℕ × ℕ × ℕ)) → Option (ℕ × ℕ × BlobEvalAcc)
-  | _, [] => none
-  | _, [(k, (xp, xm, yp, ym))] =>
-      some (k, k, ⟨xp, xm, yp, ym, xp, xm, yp, ym, xp, xm, yp, ym⟩)
-  | 0, _ :: _ :: _ => none
-  | fuel + 1, x0 :: x1 :: rest =>
-      let xs := x0 :: x1 :: rest
-      let h := xs.length / 2
-      match evalChunksRelTree fuel (xs.take h), evalChunksRelTree fuel (xs.drop h) with
-      | some (loL, hiL, qL), some (loR, hiR, qR) =>
-          let lo := min loL loR
-          let hi := max hiL hiR
-          some (lo, hi,
-            addBlobAcc
-              (scaleBlobAccOpt (loL - lo) (hi - hiL) qL)
-              (scaleBlobAccOpt (loR - lo) (hi - hiR) qR))
-      | _, _ => none
+private lemma evalSosBlobAux_append :
+    ∀ (p1 p2 : List (ℕ × ℕ)) (cur : ℕ) (acc : BlobEvalAcc),
+      evalSosBlobAux (p1 ++ p2) cur acc =
+        evalSosBlobAux p2 (cur / ((18446744073709551616 : ℕ) ^ p1.length))
+          (evalSosBlobAux p1 cur acc)
+  | [], p2, cur, acc => by simp [evalSosBlobAux]
+  | pf :: p1, p2, cur, acc => by
+      rcases pf with ⟨pFwd, pRev⟩
+      dsimp only [List.cons_append, List.length_cons, evalSosBlobAux]
+      rw [evalSosBlobAux_append p1 p2]
+      simp only [Nat.pow_succ, mul_comm (_ ^ p1.length) 18446744073709551616,
+        ← Nat.div_div_eq_div_mul]
 
-private lemma scaleBlobAccOpt_add (df dr : ℕ) (a b : BlobEvalAcc) :
-    scaleBlobAccOpt df dr (addBlobAcc a b) =
-      addBlobAcc (scaleBlobAccOpt df dr a) (scaleBlobAccOpt df dr b) := by
+private lemma scaleBlobAccFast_add (lo dHi : ℕ) (a b : BlobEvalAcc) :
+    scaleBlobAccFast lo dHi (addBlobAcc a b) =
+      addBlobAcc (scaleBlobAccFast lo dHi a) (scaleBlobAccFast lo dHi b) := by
   cases a; cases b
-  simp only [scaleBlobAccOpt, addBlobAcc, mulPowKronOpt_eq, Nat.add_mul]
+  simp only [scaleBlobAccFast, addBlobAcc, shiftLeft_96_mul, Nat.add_mul]
 
-private lemma scaleBlobAccOpt_comp (df1 dr1 df2 dr2 : ℕ) (q : BlobEvalAcc) :
-    scaleBlobAccOpt df2 dr2 (scaleBlobAccOpt df1 dr1 q) =
-      scaleBlobAccOpt (df1 + df2) (dr1 + dr2) q := by
-  cases q
-  simp only [scaleBlobAccOpt, mulPowKronOpt_eq, Nat.pow_add, Nat.mul_assoc]
-
-private lemma evalChunksRelTree_spec :
-    ∀ (fuel : Nat) (xs : List (ℕ × (ℕ × ℕ × ℕ × ℕ))) (lo hi : ℕ) (q : BlobEvalAcc),
-      evalChunksRelTree fuel xs = some (lo, hi, q) →
-      lo ≤ hi ∧
-      ∀ nMax : ℕ, hi ≤ nMax →
-        scaleBlobAccOpt lo (nMax - hi) q = evalChunksLinear nMax xs zeroBlobAcc := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro xs lo hi q h
-      cases xs with
-      | nil => simp [evalChunksRelTree] at h
-      | cons x0 tl =>
-          cases tl with
-          | nil =>
-              rcases x0 with ⟨k, ⟨xp, xm, yp, ym⟩⟩
-              dsimp [evalChunksRelTree] at h
-              injection h with hp
-              injection hp with hlo hp2
-              injection hp2 with hhi hq
-              subst hlo hhi hq
-              refine ⟨le_rfl, fun nMax _ ↦ ?_⟩
-              dsimp [scaleBlobAccOpt, evalChunksLinear, zeroBlobAcc]
-              simp only [mulPowKronOpt_eq, Nat.zero_add]
-          | cons x1 rest => simp [evalChunksRelTree] at h
-  | succ fuel ih =>
-      intro xs lo hi q h
-      cases xs with
-      | nil => simp [evalChunksRelTree] at h
-      | cons x0 tl =>
-          cases tl with
-          | nil =>
-              rcases x0 with ⟨k, ⟨xp, xm, yp, ym⟩⟩
-              dsimp [evalChunksRelTree] at h
-              injection h with hp
-              injection hp with hlo hp2
-              injection hp2 with hhi hq
-              subst hlo hhi hq
-              refine ⟨le_rfl, fun nMax _ ↦ ?_⟩
-              dsimp [scaleBlobAccOpt, evalChunksLinear, zeroBlobAcc]
-              simp only [mulPowKronOpt_eq, Nat.zero_add]
-          | cons x1 rest =>
-              dsimp only [evalChunksRelTree] at h
-              set full := x0 :: x1 :: rest
-              set half := full.length / 2
-              cases hL : evalChunksRelTree fuel (full.take half) with
-              | none => rw [hL] at h; cases h
-              | some tL =>
-                  rcases tL with ⟨loL, hiL, qL⟩
-                  rw [hL] at h
-                  cases hR : evalChunksRelTree fuel (full.drop half) with
-                  | none => rw [hR] at h; cases h
-                  | some tR =>
-                      rcases tR with ⟨loR, hiR, qR⟩
-                      rw [hR] at h; dsimp only at h
-                      injection h with hp
-                      injection hp with hlo hp2
-                      injection hp2 with hhi hq
-                      subst hlo hhi hq
-                      obtain ⟨hleL, hspL⟩ := ih (full.take half) loL hiL qL hL
-                      obtain ⟨hleR, hspR⟩ := ih (full.drop half) loR hiR qR hR
-                      refine ⟨by omega, fun nMax hhi_le ↦ ?_⟩
-                      have hhiL_le : hiL ≤ nMax := le_trans (Nat.le_max_left _ _) hhi_le
-                      have hhiR_le : hiR ≤ nMax := le_trans (Nat.le_max_right _ _) hhi_le
-                      rw [scaleBlobAccOpt_add, scaleBlobAccOpt_comp, scaleBlobAccOpt_comp]
-                      have hfL : loL - min loL loR + min loL loR = loL := by omega
-                      have hfR : loR - min loL loR + min loL loR = loR := by omega
-                      have hrL : max hiL hiR - hiL + (nMax - max hiL hiR) = nMax - hiL := by omega
-                      have hrR : max hiL hiR - hiR + (nMax - max hiL hiR) = nMax - hiR := by omega
-                      rw [hfL, hfR, hrL, hrR, hspL nMax hhiL_le, hspR nMax hhiR_le,
-                        ← evalChunksLinear_append, List.take_append_drop]
-
-def evalBlobFast (nMax : ℕ) (ks : List ℕ) (cur : ℕ) : BlobEvalAcc :=
-  let xs := unpackChunksTree 16 ks cur
-  match evalChunksRelTree 16 xs with
-  | some (lo, hi, q) =>
-      if decide (hi ≤ nMax) then
-        scaleBlobAccOpt lo (nMax - hi) q
-      else
-        evalChunksLinear nMax xs zeroBlobAcc
-  | none =>
-      evalChunksLinear nMax xs zeroBlobAcc
-
-private lemma evalBlobFast_eq (nMax : ℕ) (ks : List ℕ) (cur : ℕ) :
-    evalBlobFast nMax ks cur =
-      evalSosBlobAux (ks.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))) cur zeroBlobAcc := by
-  rw [evalSosBlobAux_eq_linear]
-  dsimp [evalBlobFast]
-  rw [unpackChunksTree_eq]
-  cases h : evalChunksRelTree 16 (unpackChunksAux ks cur) with
-  | none => rfl
-  | some t =>
-      rcases t with ⟨lo, hi, q⟩
+private lemma scaleBlobAccFast_evalRel (nMax lo hi : ℕ) (hhi : hi ≤ nMax) :
+    ∀ (sub : List ℕ) (w : ℕ),
+      (∀ k ∈ sub, lo ≤ k ∧ k ≤ hi) →
+      scaleBlobAccFast lo (nMax - hi)
+          (evalSosBlobAux (sub.map (fun k ↦ (kronBase ^ (k - lo), kronBase ^ (hi - k)))) w zeroBlobAcc) =
+        evalSosBlobAux (sub.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))) w zeroBlobAcc
+  | [], _, _ => by simp [evalSosBlobAux, scaleBlobAccFast, zeroBlobAcc]
+  | k :: rest, w, hmem => by
+      obtain ⟨hk_lo, hk_hi⟩ := hmem k (List.mem_cons_self)
+      have hrest : ∀ k' ∈ rest, lo ≤ k' ∧ k' ≤ hi :=
+        fun k' hk' ↦ hmem k' (List.mem_cons_of_mem _ hk')
+      simp only [List.map_cons, evalSosBlobAux]
+      rcases unpackSosChunk (w % 18446744073709551616) with ⟨xp, xm, yp, ym⟩
       dsimp only
-      by_cases hle : hi ≤ nMax
-      · simp only [decide_eq_true hle, ↓reduceIte]
-        exact (evalChunksRelTree_spec 16 _ lo hi q h).2 nMax hle
-      · simp [decide_eq_false hle]
+      conv_lhs => rw [evalSosBlobAux_acc]
+      conv_rhs => rw [evalSosBlobAux_acc]
+      rw [scaleBlobAccFast_add, scaleBlobAccFast_evalRel nMax lo hi hhi rest _ hrest]
+      congr 1
+      have hp1 : kronBase ^ (k - lo) * kronBase ^ lo = kronBase ^ k := by
+        rw [← Nat.pow_add]; congr 1; omega
+      have hp2 : kronBase ^ (hi - k) * kronBase ^ (nMax - hi) = kronBase ^ (nMax - k) := by
+        rw [← Nat.pow_add]; congr 1; omega
+      dsimp [scaleBlobAccFast, zeroBlobAcc]
+      simp only [Nat.zero_add, shiftLeft_96_mul, Nat.mul_assoc, hp1, hp2]
 
-def evalAllSosBlobsFast (nMax : ℕ) (ks : List ℕ) : List ℕ → SosStreamAcc → SosStreamAcc
+@[inline] def stepHalfChunk (raw bFwd bRev aP aM arP arM sP sM : ℕ) :
+    ℕ × ℕ × ℕ × ℕ × ℕ × ℕ :=
+  if Nat.ble 2147483648 raw then
+    let vP := raw - 2147483648
+    if vP == 0 then (aP, aM, arP, arM, sP, sM)
+    else (aP + (vP <<< bFwd), aM, arP + (vP <<< bRev), arM, sP + vP, sM)
+  else
+    let vM := 2147483648 - raw
+    (aP, aM + (vM <<< bFwd), arP, arM + (vM <<< bRev), sP, sM + vM)
+
+private lemma stepHalfChunk_eq (raw k dRev aP aM arP arM sP sM : ℕ) :
+    stepHalfChunk raw (96 * k) (96 * dRev) aP aM arP arM sP sM =
+      (aP + (if Nat.ble 2147483648 raw then raw - 2147483648 else 0) * (kronBase ^ k),
+       aM + (if Nat.ble 2147483648 raw then 0 else 2147483648 - raw) * (kronBase ^ k),
+       arP + (if Nat.ble 2147483648 raw then raw - 2147483648 else 0) * (kronBase ^ dRev),
+       arM + (if Nat.ble 2147483648 raw then 0 else 2147483648 - raw) * (kronBase ^ dRev),
+       sP + (if Nat.ble 2147483648 raw then raw - 2147483648 else 0),
+       sM + (if Nat.ble 2147483648 raw then 0 else 2147483648 - raw)) := by
+  dsimp [stepHalfChunk]
+  cases h : Nat.ble 2147483648 raw
+  · simp [shiftLeft_96_mul]
+  · simp only [↓reduceIte]
+    by_cases hz : ((raw - 2147483648 == 0) = true)
+    · have h0 : raw - 2147483648 = 0 := beq_iff_eq.mp hz
+      simp [h0]
+    · simp [hz, shiftLeft_96_mul]
+
+def evalSosBlobFastAux (nMax : ℕ) : List ℕ → ℕ → BlobEvalAcc → BlobEvalAcc
+  | [], _, acc => acc
+  | k :: rest, cur, acc =>
+      let chunk := fastLowBits cur 64
+      let rawRe := fastLowBits chunk 32
+      let rawIm := chunk >>> 32
+      let bFwd := 96 * k
+      let bRev := 96 * (nMax - k)
+      let (xpR', xmR', xrpR', xrmR', sxp', sxm') :=
+        stepHalfChunk rawRe bFwd bRev acc.xpR acc.xmR acc.xrpR acc.xrmR acc.sxp acc.sxm
+      let (ypR', ymR', yrpR', yrmR', syp', sym') :=
+        stepHalfChunk rawIm bFwd bRev acc.ypR acc.ymR acc.yrpR acc.yrmR acc.syp acc.sym
+      evalSosBlobFastAux nMax rest (cur >>> 64)
+        ⟨xpR', xmR', ypR', ymR', xrpR', xrmR', yrpR', yrmR', sxp', sxm', syp', sym'⟩
+
+private lemma evalSosBlobFastAux_eq (nMax : ℕ) :
+    ∀ (ks : List ℕ) (cur : ℕ) (acc : BlobEvalAcc),
+      evalSosBlobFastAux nMax ks cur acc =
+        evalSosBlobAux (ks.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))) cur acc
+  | [], _, _ => rfl
+  | k :: rest, cur, acc => by
+      dsimp only [evalSosBlobFastAux, List.map_cons, evalSosBlobAux, unpackSosChunk]
+      rw [stepHalfChunk_eq, stepHalfChunk_eq]
+      dsimp only
+      rw [fastLowBits_64, fastLowBits_eq_mod, Nat.shiftRight_eq_div_pow, ← u32Base_eq_two_pow,
+        Nat.shiftRight_eq_div_pow, ← chunkBase_eq_two_pow]
+      exact evalSosBlobFastAux_eq nMax rest (cur / 18446744073709551616) _
+
+def evalSosBlobRelFast (lo hi : ℕ) : List ℕ → ℕ → BlobEvalAcc → BlobEvalAcc
+  | [], _, acc => acc
+  | k :: rest, cur, acc =>
+      let chunk := fastLowBits cur 64
+      let rawRe := fastLowBits chunk 32
+      let rawIm := chunk >>> 32
+      let bFwd := 96 * (k - lo)
+      let bRev := 96 * (hi - k)
+      let (xpR', xmR', xrpR', xrmR', sxp', sxm') :=
+        stepHalfChunk rawRe bFwd bRev acc.xpR acc.xmR acc.xrpR acc.xrmR acc.sxp acc.sxm
+      let (ypR', ymR', yrpR', yrmR', syp', sym') :=
+        stepHalfChunk rawIm bFwd bRev acc.ypR acc.ymR acc.yrpR acc.yrmR acc.syp acc.sym
+      evalSosBlobRelFast lo hi rest (cur >>> 64)
+        ⟨xpR', xmR', ypR', ymR', xrpR', xrmR', yrpR', yrmR', sxp', sxm', syp', sym'⟩
+
+private lemma evalSosBlobRelFast_eq (lo hi : ℕ) :
+    ∀ (sub : List ℕ) (cur : ℕ) (acc : BlobEvalAcc),
+      evalSosBlobRelFast lo hi sub cur acc =
+        evalSosBlobAux (sub.map (fun k ↦ (kronBase ^ (k - lo), kronBase ^ (hi - k)))) cur acc
+  | [], _, _ => rfl
+  | k :: rest, cur, acc => by
+      dsimp only [evalSosBlobRelFast, List.map_cons, evalSosBlobAux, unpackSosChunk]
+      rw [stepHalfChunk_eq, stepHalfChunk_eq]
+      dsimp only
+      rw [fastLowBits_64, fastLowBits_eq_mod, Nat.shiftRight_eq_div_pow, ← u32Base_eq_two_pow,
+        Nat.shiftRight_eq_div_pow, ← chunkBase_eq_two_pow]
+      exact evalSosBlobRelFast_eq lo hi rest (cur / 18446744073709551616) _
+
+def buildKBlocks : Nat → ℕ → List ℕ → List (ℕ × ℕ × List ℕ)
+  | _, _, [] => []
+  | 0, nMax, ks => [(ks.foldl min nMax, ks.foldl max 0, ks)]
+  | fuel + 1, nMax, ks =>
+      let sub := ks.take 24
+      (sub.foldl min nMax, sub.foldl max 0, sub) :: buildKBlocks fuel nMax (ks.drop 24)
+
+def evalBlocksLoop (nMax : ℕ) : List (ℕ × ℕ × List ℕ) → ℕ → BlobEvalAcc → BlobEvalAcc
+  | [], _, acc => acc
+  | (lo, hi, sub) :: rest, cur, acc =>
+      let bBits := 64 * sub.length
+      let w := fastLowBits cur bBits
+      let part :=
+        if decide (hi ≤ nMax) && sub.all (fun k ↦ decide (lo ≤ k ∧ k ≤ hi)) then
+          scaleBlobAccFast lo (nMax - hi) (evalSosBlobRelFast lo hi sub w zeroBlobAcc)
+        else
+          evalSosBlobFastAux nMax sub w zeroBlobAcc
+      evalBlocksLoop nMax rest (cur >>> bBits) (addBlobAcc acc part)
+
+private lemma evalBlocksLoop_eq (nMax : ℕ) :
+    ∀ (blocks : List (ℕ × ℕ × List ℕ)) (cur : ℕ) (acc : BlobEvalAcc),
+      evalBlocksLoop nMax blocks cur acc =
+        evalSosBlobAux
+          (((blocks.map (fun (_, _, sub) ↦ sub)).flatten).map
+            (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k))))
+          cur acc
+  | [], _, acc => by simp [evalBlocksLoop, evalSosBlobAux]
+  | (lo, hi, sub) :: rest, cur, acc => by
+      dsimp only [evalBlocksLoop]
+      simp only [List.map_cons, List.flatten_cons, List.map_append]
+      rw [evalSosBlobAux_append]
+      have hlen : (sub.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))).length = sub.length :=
+        List.length_map _
+      have hb : 2 ^ (64 * sub.length) = (18446744073709551616 : ℕ) ^ sub.length := by
+        rw [chunkBase_eq_two_pow, ← Nat.pow_mul]
+      have hpart :
+          (if decide (hi ≤ nMax) && sub.all (fun k ↦ decide (lo ≤ k ∧ k ≤ hi)) then
+            scaleBlobAccFast lo (nMax - hi)
+              (evalSosBlobRelFast lo hi sub (fastLowBits cur (64 * sub.length)) zeroBlobAcc)
+          else
+            evalSosBlobFastAux nMax sub (fastLowBits cur (64 * sub.length)) zeroBlobAcc) =
+          evalSosBlobAux (sub.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k))))
+            cur zeroBlobAcc := by
+        have hmod := evalSosBlobAux_mod_pow
+          (sub.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))) cur zeroBlobAcc
+        rw [hlen] at hmod
+        by_cases hcond : (decide (hi ≤ nMax) && sub.all (fun k ↦ decide (lo ≤ k ∧ k ≤ hi))) = true
+        · simp only [hcond, ↓reduceIte]
+          simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hcond
+          rw [evalSosBlobRelFast_eq, scaleBlobAccFast_evalRel nMax lo hi hcond.1 sub _ hcond.2,
+            fastLowBits_eq_mod, hb, hmod]
+        · simp only [hcond, Bool.false_eq_true, ↓reduceIte]
+          rw [evalSosBlobFastAux_eq, fastLowBits_eq_mod, hb, hmod]
+      rw [hpart, Nat.shiftRight_eq_div_pow, hb, hlen,
+        ← evalSosBlobAux_acc (sub.map _) cur acc,
+        evalBlocksLoop_eq nMax rest]
+
+private lemma buildKBlocks_flatten :
+    ∀ (fuel : Nat) (nMax : ℕ) (ks : List ℕ),
+      ((buildKBlocks fuel nMax ks).map (fun (_, _, sub) ↦ sub)).flatten = ks
+  | fuel, _, [] => by cases fuel <;> rfl
+  | 0, _, k :: ks => by simp [buildKBlocks]
+  | fuel + 1, nMax, k :: ks => by
+      dsimp only [buildKBlocks]
+      simp only [List.map_cons, List.flatten_cons]
+      rw [buildKBlocks_flatten fuel nMax ((k :: ks).drop 24), List.take_append_drop]
+
+def evalAllSosBlobsBlockedLoop (nMax : ℕ) (blocks : List (ℕ × ℕ × List ℕ)) :
+    List ℕ → SosStreamAcc → SosStreamAcc
   | [], acc => acc
   | b :: bs, acc =>
-      let e := evalBlobFast nMax ks b
-      evalAllSosBlobsFast nMax ks bs
+      let e := evalBlocksLoop nMax blocks b zeroBlobAcc
+      evalAllSosBlobsBlockedLoop nMax blocks bs
         { rePosR := acc.rePosR + (e.xpR * e.xrpR + e.xmR * e.xrmR + e.ypR * e.yrpR + e.ymR * e.yrmR)
           reNegR := acc.reNegR + (e.xpR * e.xrmR + e.xmR * e.xrpR + e.ypR * e.yrmR + e.ymR * e.yrpR)
           imPosR := acc.imPosR + (e.xpR * e.yrpR + e.xmR * e.yrmR + e.ypR * e.xrmR + e.ymR * e.xrpR)
@@ -381,15 +328,29 @@ def evalAllSosBlobsFast (nMax : ℕ) (ks : List ℕ) : List ℕ → SosStreamAcc
           imPos1 := acc.imPos1 + (e.sxp * e.syp + e.sxm * e.sym + e.syp * e.sxm + e.sym * e.sxp)
           imNeg1 := acc.imNeg1 + (e.sxp * e.sym + e.sxm * e.syp + e.syp * e.sxp + e.sym * e.sxm) }
 
-private lemma evalAllSosBlobsFast_eq (nMax : ℕ) (ks : List ℕ) :
+def evalAllSosBlobsFast (nMax : ℕ) (ks : List ℕ) (blobs : List ℕ) (acc : SosStreamAcc) :
+    SosStreamAcc :=
+  evalAllSosBlobsBlockedLoop nMax (buildKBlocks 256 nMax ks) blobs acc
+
+private lemma evalAllSosBlobsBlockedLoop_eq (nMax : ℕ) (blocks : List (ℕ × ℕ × List ℕ)) :
     ∀ (blobs : List ℕ) (acc : SosStreamAcc),
-      evalAllSosBlobsFast nMax ks blobs acc =
-        evalAllSosBlobs (ks.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))) blobs acc
+      evalAllSosBlobsBlockedLoop nMax blocks blobs acc =
+        evalAllSosBlobs
+          (((blocks.map (fun (_, _, sub) ↦ sub)).flatten).map
+            (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k))))
+          blobs acc
   | [], _ => rfl
   | b :: bs, acc => by
-      dsimp only [evalAllSosBlobsFast, evalAllSosBlobs]
-      rw [evalBlobFast_eq nMax ks b]
-      exact evalAllSosBlobsFast_eq nMax ks bs _
+      dsimp only [evalAllSosBlobsBlockedLoop, evalAllSosBlobs]
+      rw [evalBlocksLoop_eq]
+      exact evalAllSosBlobsBlockedLoop_eq nMax blocks bs _
+
+private lemma evalAllSosBlobsFast_eq (nMax : ℕ) (ks : List ℕ) (blobs : List ℕ)
+    (acc : SosStreamAcc) :
+    evalAllSosBlobsFast nMax ks blobs acc =
+      evalAllSosBlobs (ks.map (fun k ↦ (kronBase ^ k, kronBase ^ (nMax - k)))) blobs acc := by
+  dsimp [evalAllSosBlobsFast]
+  rw [evalAllSosBlobsBlockedLoop_eq, buildKBlocks_flatten]
 
 def evalTargStreamFast (D₂ D₃ nMax : ℕ) : List Trig3Term → TargStreamAcc → TargStreamAcc
   | [], acc => acc
@@ -742,5 +703,21 @@ theorem compileFullCertFast_eq (fc : FullCertData) :
   cases fc.is1d <;> congr 1
 
 deriving instance DecidableEq for GroupedCertSigma
+
+/-- Balanced `O(n log n)` pure-bitshift unpacker turning a base-`2^96` packed integer into `n`
+96-bit K-d tree stream words, eliminating large `List ℕ` AST allocations during elaboration. -/
+def unpackWords96Tree : Nat → Nat → ℕ → List ℕ
+  | _, 0, _ => []
+  | _, 1, cur => [fastLowBits cur 96]
+  | 0, n + 1, cur => fastLowBits cur 96 :: unpackWords96Tree 0 n (cur >>> 96)
+  | depth + 1, n, cur =>
+      let h := n / 2
+      let b := 96 * h
+      unpackWords96Tree depth h (fastLowBits cur b) ++
+        unpackWords96Tree depth (n - h) (cur >>> b)
+
+def unpackWordBlobs96 : List (Nat × ℕ) → List ℕ
+  | [] => []
+  | (cnt, blob) :: rest => unpackWords96Tree 14 cnt blob ++ unpackWordBlobs96 rest
 
 end TruthMines.HigherMahlerMeasure

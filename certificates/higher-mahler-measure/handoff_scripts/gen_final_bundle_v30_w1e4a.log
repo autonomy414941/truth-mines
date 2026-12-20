@@ -1,0 +1,248 @@
+Loaded SA=15813, SB=55992!
+Compact Ng = 52
+Loaded SA=15813, SB=55992!
+Compact Ng = 52
+Symbolic F vs grid diff: 5.551e-17
+[v17] Loaded verified A2: 19 certs (3.90s)
+[v19] Loaded 206 B certs (77 2D + 129 1D) in 47.8s! Starting splittable-fixed K-d tree...
+    [progress] splits=25000, m_lo=1428326, max_d=41, certs=206
+    [progress] splits=50000, m_lo=1446770, max_d=48, certs=206
+    [progress] splits=75000, m_lo=1438865, max_d=49, certs=206
+    [progress] splits=100000, m_lo=1428326, max_d=49, certs=206
+    [progress] splits=125000, m_lo=1444135, max_d=52, certs=206
+    [progress] splits=150000, m_lo=1449384, max_d=75, certs=206
+  [INPLACE 0 | deep_box 1D_HI] d=88 sp=174496 pt=(1449402, 57507, -411323, -281258, -202263) mode=(6, 1, 0, 1) pair=[14, 16] v=-0.000000
+  [1D cert mode (6, 1, 0, 1)] MW=13, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.828104 (LP=0.825019), t=111.29s
+  [1D cert mode (6, 1, 1, 1)] MW=13, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.827738 (LP=0.824633), t=104.05s
+    [progress] splits=175000, m_lo=1442817, max_d=88, certs=208
+    [progress] splits=200000, m_lo=1447428, max_d=88, certs=208
+    [progress] splits=225000, m_lo=1449281, max_d=88, certs=208
+  [INPLACE 1 | deep_box 1D_HI] d=88 sp=244753 pt=(1449402, 58690, -411323, -281258, -202263) mode=(7, 1, 0, 0) pair=[17, 20] v=-0.000000
+  [1D cert mode (7, 1, 0, 0)] MW=15, MP=36, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.798345 (LP=0.794742), t=158.06s
+  [1D cert mode (7, 1, 1, 1)] MW=15, MP=36, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.798345 (LP=0.794733), t=149.01s
+    [progress] splits=250000, m_lo=1448746, max_d=88, certs=210
+    [progress] splits=275000, m_lo=1449322, max_d=88, certs=210
+    [progress] splits=300000, m_lo=1449363, max_d=88, certs=210
+    [progress] splits=325000, m_lo=1446770, max_d=88, certs=210
+    [progress] splits=350000, m_lo=1448910, max_d=88, certs=210
+    [progress] splits=375000, m_lo=1449075, max_d=88, certs=210
+  [INPLACE 2 | deep_box 1D_HI] d=88 sp=387260 pt=(1449072, 76842, -435293, -257829, -202263) mode=(5, 2, 1, 0) pair=[27, 28] v=-0.000000
+  [1D cert mode (5, 2, 1, 0)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.835638 (LP=0.832994), t=137.18s
+  [1D cert mode (5, 2, 1, 1)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.835643 (LP=0.833014), t=134.16s
+    [progress] splits=400000, m_lo=1449075, max_d=88, certs=212
+    [progress] splits=425000, m_lo=1449394, max_d=88, certs=212
+  [INPLACE 3 | deep_box 1D_HI] d=88 sp=425587 pt=(1449402, 76842, -432629, -252375, -202263) mode=(5, 1, 0, 1) pair=[10, 11] v=-0.000001
+  [1D cert mode (5, 1, 0, 1)] MW=11, MP=26, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.862680 (LP=0.859098), t=72.34s
+  [1D cert mode (5, 1, 1, 0)] MW=11, MP=26, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.862689 (LP=0.859123), t=68.09s
+    [progress] splits=450000, m_lo=1449240, max_d=88, certs=214
+    [progress] splits=475000, m_lo=1433595, max_d=88, certs=214
+    [progress] splits=500000, m_lo=1438782, max_d=88, certs=214
+    [progress] splits=525000, m_lo=1438535, max_d=88, certs=214
+    [progress] splits=550000, m_lo=1432277, max_d=88, certs=214
+    [progress] splits=575000, m_lo=1438700, max_d=88, certs=214
+  [INPLACE 4 | deep_box 1D_HI] d=88 sp=595698 pt=(1438865, 67236, -411323, -261797, -202263) mode=(7, 2, 1, 0) pair=[31, 32] v=-0.000000
+  [1D cert mode (7, 2, 1, 0)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.859828 (LP=0.856495), t=166.84s
+  [1D cert mode (7, 2, 1, 1)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.859864 (LP=0.856501), t=191.95s
+    [progress] splits=600000, m_lo=1438370, max_d=88, certs=216
+    [progress] splits=625000, m_lo=1435571, max_d=88, certs=216
+    [progress] splits=650000, m_lo=1436065, max_d=88, certs=216
+    [progress] splits=675000, m_lo=1435735, max_d=88, certs=216
+    [progress] splits=700000, m_lo=1436188, max_d=88, certs=216
+  [INPLACE 5 | deep_box 1D_LIFT] d=88 sp=723490 pt=(1436227, 74496, -411323, -257821, -202263) mode=(7, 3, 0, 1) pair=[34, 35] v=-0.000000
+  [1D_LIFT mode (7, 3, 0, 1)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.827317 (LP=0.818561), t=24.50s
+  [1D_LIFT mode (7, 3, 1, 0)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.827063 (LP=0.818521), t=23.37s
+    [progress] splits=725000, m_lo=1436147, max_d=88, certs=218
+    [progress] splits=750000, m_lo=1436065, max_d=88, certs=218
+  [INPLACE 6 | deep_box 1D_LIFT] d=88 sp=759281 pt=(1436227, 75105, -411323, -257821, -202263) mode=(8, 3, 0, 0) pair=[37, 39] v=-0.000001
+  [1D_LIFT mode (8, 3, 0, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.830595 (LP=0.822242), t=26.24s
+  [1D_LIFT mode (8, 3, 1, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.831199 (LP=0.822171), t=25.77s
+    [progress] splits=775000, m_lo=1436188, max_d=88, certs=220
+    [progress] splits=800000, m_lo=1436224, max_d=88, certs=220
+  [INPLACE 7 | deep_box 1D_HI] d=88 sp=802592 pt=(1436227, 76391, -411323, -257821, -202263) mode=(8, 1, 0, 1) pair=[22, 24] v=-0.000000
+  [1D cert mode (8, 1, 0, 1)] MW=17, MP=41, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.875572 (LP=0.872421), t=192.14s
+  [1D cert mode (8, 1, 1, 1)] MW=17, MP=41, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.875623 (LP=0.872495), t=175.00s
+    [progress] splits=825000, m_lo=1438535, max_d=88, certs=222
+    [progress] splits=850000, m_lo=1438041, max_d=88, certs=222
+    [progress] splits=875000, m_lo=1438174, max_d=88, certs=222
+  [INPLACE 8 | deep_box 1D_LIFT] d=88 sp=879352 pt=(1438206, 71681, -411323, -261850, -202263) mode=(7, 3, 0, 1) pair=[34, 35] v=-0.000000
+  [1D_LIFT mode (7, 3, 0, 1)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.825622 (LP=0.817808), t=24.80s
+  [1D_LIFT mode (7, 3, 1, 0)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.824651 (LP=0.817201), t=23.54s
+    [progress] splits=900000, m_lo=1438658, max_d=88, certs=224
+  [INPLACE 9 | deep_box 1D_LIFT] d=88 sp=918145 pt=(1438865, 71883, -411323, -263192, -202263) mode=(8, 3, 1, 0) pair=[39, 37] v=-0.000000
+  [1D_LIFT mode (8, 3, 1, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.831204 (LP=0.824654), t=26.15s
+  [1D_LIFT mode (8, 3, 0, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.831017 (LP=0.824636), t=25.08s
+    [progress] splits=925000, m_lo=1438452, max_d=88, certs=226
+    [progress] splits=950000, m_lo=1438854, max_d=88, certs=226
+  [INPLACE 10 | deep_box 2D] d=88 sp=952309 pt=(1438865, 71053, -411323, -261727, -202263) mode=gen v=-0.000001
+  [2D cert] K_U=6, cloc_d=3, J_A=20, J_B=52, p0=0.832917 (LP=0.827759), t=355.68s
+    [progress] splits=975000, m_lo=1449157, max_d=88, certs=227
+  [INPLACE 11 | deep_box 1D_HI] d=88 sp=992754 pt=(1449402, 57292, -411323, -279794, -202263) mode=(7, 2, 1, 0) pair=[31, 32] v=-0.000000
+  [1D cert mode (7, 2, 1, 0)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.821937 (LP=0.817930), t=295.81s
+  [1D cert mode (7, 2, 1, 1)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.821883 (LP=0.817960), t=179.43s
+  [INPLACE 12 | deep_box 1D_HI] d=88 sp=993668 pt=(1449389, 57325, -411323, -279794, -202263) mode=(7, 2, 1, 0) pair=[31, 32] v=-0.000000
+  [1D cert mode (7, 2, 1, 0)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.827259 (LP=0.823141), t=185.64s
+  [1D cert mode (7, 2, 1, 1)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.827100 (LP=0.823123), t=188.33s
+    [progress] splits=1000000, m_lo=1448087, max_d=89, certs=231
+  [INPLACE 13 | deep_box 1D_HI] d=88 sp=1015079 pt=(1449402, 55200, -411323, -272043, -202263) mode=(4, 1, 1, 0) pair=[7, 5] v=-0.000001
+  [1D cert mode (4, 1, 1, 0)] MW=9, MP=21, K_U=6, cloc_d=0, J_A=26, J_B=56, p0=0.475577 (LP=0.473443), t=50.65s
+  [1D cert mode (4, 1, 0, 0)] MW=9, MP=21, K_U=6, cloc_d=0, J_A=26, J_B=56, p0=0.475606 (LP=0.473491), t=51.02s
+    [progress] splits=1025000, m_lo=1446111, max_d=89, certs=233
+    [progress] splits=1050000, m_lo=1449363, max_d=89, certs=233
+  [INPLACE 14 | deep_box 1D_HI] d=88 sp=1056743 pt=(1449381, 70838, -421976, -269556, -202276) mode=(5, 2, 1, 0) pair=[27, 28] v=-0.000000
+  [1D cert mode (5, 2, 1, 0)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.835361 (LP=0.832019), t=168.36s
+  [1D cert mode (5, 2, 1, 1)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.835378 (LP=0.832082), t=255.34s
+    [progress] splits=1075000, m_lo=1443476, max_d=89, certs=235
+    [progress] splits=1100000, m_lo=1443970, max_d=89, certs=235
+    [progress] splits=1125000, m_lo=1444093, max_d=89, certs=235
+  [INPLACE 15 | deep_box 1D_LIFT] d=88 sp=1140065 pt=(1444132, 73552, -411323, -271791, -202263) mode=(7, 3, 0, 1) pair=[34, 35] v=-0.000000
+  [1D_LIFT mode (7, 3, 0, 1)] MW=21, MP=42, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.738089 (LP=0.731043), t=25.46s
+  [1D_LIFT mode (7, 3, 1, 0)] MW=21, MP=42, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.738048 (LP=0.730887), t=24.17s
+    [progress] splits=1150000, m_lo=1443146, max_d=89, certs=237
+    [progress] splits=1175000, m_lo=1444093, max_d=89, certs=237
+    [progress] splits=1200000, m_lo=1444093, max_d=89, certs=237
+  [INPLACE 16 | deep_box 1D_LIFT] d=88 sp=1207913 pt=(1444132, 75678, -411323, -269724, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.748587 (LP=0.740677), t=25.63s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.747184 (LP=0.739950), t=27.46s
+    [progress] splits=1225000, m_lo=1443805, max_d=89, certs=239
+    [progress] splits=1250000, m_lo=1443805, max_d=89, certs=239
+    [progress] splits=1275000, m_lo=1444793, max_d=89, certs=239
+    [progress] splits=1300000, m_lo=1446687, max_d=89, certs=239
+    [progress] splits=1325000, m_lo=1446759, max_d=89, certs=239
+  [INPLACE 17 | deep_box 1D_HI] d=88 sp=1325351 pt=(1446770, 65916, -411323, -275606, -202263) mode=(8, 1, 0, 1) pair=[22, 24] v=-0.000001
+  [1D cert mode (8, 1, 0, 1)] MW=17, MP=41, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.796103 (LP=0.792685), t=205.01s
+  [1D cert mode (8, 1, 1, 1)] MW=17, MP=41, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.796075 (LP=0.792677), t=244.59s
+    [progress] splits=1350000, m_lo=1445946, max_d=89, certs=241
+  [INPLACE 18 | deep_box 1D_LIFT] d=88 sp=1368072 pt=(1446111, 66925, -411323, -273508, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000001
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.766913 (LP=0.758953), t=35.86s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.765499 (LP=0.758295), t=32.15s
+  [INPLACE 19 | deep_box 1D_LIFT] d=88 sp=1368089 pt=(1446111, 66930, -411323, -273508, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.760517 (LP=0.752277), t=25.13s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.759907 (LP=0.751685), t=25.15s
+  [INPLACE 20 | deep_box 1D_LIFT] d=88 sp=1368090 pt=(1446111, 66935, -411323, -273508, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.767074 (LP=0.759201), t=26.45s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.766478 (LP=0.758989), t=25.65s
+  [INPLACE 21 | deep_box 1D_LIFT] d=88 sp=1368865 pt=(1446111, 66930, -411323, -273500, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000001
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.766185 (LP=0.757797), t=34.51s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.765937 (LP=0.757476), t=33.90s
+  [INPLACE 22 | deep_box 1D_LIFT] d=88 sp=1368866 pt=(1446111, 66935, -411323, -273500, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.767572 (LP=0.758954), t=39.84s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.767673 (LP=0.758798), t=38.43s
+  [INPLACE 23 | deep_box 1D_LIFT] d=88 sp=1368876 pt=(1446111, 66935, -411323, -273493, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000001
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.772795 (LP=0.764925), t=41.61s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.771657 (LP=0.764055), t=31.89s
+  [INPLACE 24 | deep_box 1D_LIFT] d=88 sp=1368923 pt=(1446111, 66935, -411323, -273485, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.777404 (LP=0.768883), t=42.21s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.775788 (LP=0.767939), t=40.20s
+    [progress] splits=1375000, m_lo=1445966, max_d=90, certs=255
+  [INPLACE 25 | deep_box 1D_LIFT] d=88 sp=1384567 pt=(1446069, 67056, -411323, -273454, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.772303 (LP=0.764634), t=27.90s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.772020 (LP=0.764470), t=29.30s
+  [INPLACE 26 | deep_box 1D_LIFT] d=88 sp=1384573 pt=(1446069, 67056, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.769797 (LP=0.761455), t=27.23s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.768497 (LP=0.761158), t=27.06s
+  [INPLACE 27 | deep_box 1D_LIFT] d=88 sp=1384583 pt=(1446069, 67061, -411323, -273454, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.770852 (LP=0.762253), t=40.98s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.769415 (LP=0.761345), t=35.97s
+  [INPLACE 28 | deep_box 1D_LIFT] d=88 sp=1384585 pt=(1446069, 67066, -411323, -273454, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.772766 (LP=0.765584), t=30.44s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.772373 (LP=0.765702), t=28.16s
+  [INPLACE 29 | deep_box 1D_LIFT] d=88 sp=1384596 pt=(1446069, 67066, -411323, -273446, -202276) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000001
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.770076 (LP=0.762214), t=44.53s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.770447 (LP=0.762958), t=39.13s
+  [INPLACE 30 | deep_box 1D_LIFT] d=88 sp=1384598 pt=(1446069, 67061, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.767818 (LP=0.758649), t=35.33s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.766638 (LP=0.757961), t=36.06s
+  [INPLACE 31 | deep_box 1D_LIFT] d=88 sp=1384599 pt=(1446069, 67066, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000003
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.770237 (LP=0.760814), t=28.81s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.768827 (LP=0.760334), t=32.02s
+  [INPLACE 32 | deep_box 1D_LIFT] d=88 sp=1384658 pt=(1446069, 67075, -411323, -273462, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.760860 (LP=0.752666), t=30.35s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.759914 (LP=0.751864), t=27.55s
+  [INPLACE 33 | deep_box 1D_LIFT] d=88 sp=1384668 pt=(1446069, 67080, -411323, -273462, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.770831 (LP=0.763161), t=26.39s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.771249 (LP=0.762554), t=27.68s
+  [INPLACE 34 | deep_box 1D_LIFT] d=88 sp=1384669 pt=(1446069, 67085, -411323, -273462, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.763884 (LP=0.756353), t=28.02s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.764194 (LP=0.756361), t=27.53s
+  [INPLACE 35 | deep_box 1D_LIFT] d=88 sp=1384725 pt=(1446069, 67080, -411334, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.765324 (LP=0.757865), t=28.45s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.764822 (LP=0.757509), t=41.52s
+  [INPLACE 36 | deep_box 1D_LIFT] d=88 sp=1384726 pt=(1446069, 67085, -411334, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.763303 (LP=0.756054), t=25.22s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.762922 (LP=0.755515), t=26.91s
+  [INPLACE 37 | deep_box 1D_LIFT] d=88 sp=1384751 pt=(1446069, 67075, -411323, -273446, -202288) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.762292 (LP=0.755030), t=31.19s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.762101 (LP=0.754767), t=25.83s
+  [INPLACE 38 | deep_box 1D_LIFT] d=88 sp=1384766 pt=(1446069, 67080, -411323, -273446, -202288) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.767514 (LP=0.759598), t=24.18s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.766808 (LP=0.759169), t=23.98s
+  [INPLACE 39 | deep_box 1D_LIFT] d=88 sp=1384767 pt=(1446069, 67085, -411323, -273446, -202288) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.758342 (LP=0.750202), t=25.86s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.757918 (LP=0.749861), t=25.14s
+  [INPLACE 40 | deep_box 1D_LIFT] d=88 sp=1384786 pt=(1446063, 67075, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000001
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.763925 (LP=0.755821), t=25.65s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.763260 (LP=0.755715), t=27.53s
+  [INPLACE 41 | deep_box 1D_LIFT] d=88 sp=1384805 pt=(1446063, 67080, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.764193 (LP=0.755775), t=37.03s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.763510 (LP=0.755600), t=27.71s
+  [INPLACE 42 | deep_box 1D_LIFT] d=88 sp=1384806 pt=(1446063, 67085, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.761343 (LP=0.754051), t=26.68s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.760205 (LP=0.753564), t=62.61s
+  [INPLACE 43 | deep_box 1D_LIFT] d=88 sp=1384817 pt=(1446069, 67070, -411323, -273454, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.770033 (LP=0.762277), t=68.69s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.769971 (LP=0.761292), t=39.04s
+  [INPLACE 44 | deep_box 1D_LIFT] d=88 sp=1384818 pt=(1446069, 67075, -411323, -273454, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.764412 (LP=0.757047), t=44.87s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.764110 (LP=0.757292), t=79.29s
+  [INPLACE 45 | deep_box 1D_LIFT] d=88 sp=1384825 pt=(1446069, 67070, -411329, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.776067 (LP=0.767343), t=30.42s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.774561 (LP=0.766593), t=27.40s
+  [INPLACE 46 | deep_box 1D_LIFT] d=88 sp=1384826 pt=(1446069, 67075, -411329, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.772133 (LP=0.764097), t=42.14s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.771585 (LP=0.764310), t=27.98s
+  [INPLACE 47 | deep_box 1D_LIFT] d=88 sp=1384830 pt=(1446066, 67075, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.763115 (LP=0.755567), t=41.47s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.761872 (LP=0.754723), t=28.63s
+  [INPLACE 48 | deep_box 1D_LIFT] d=88 sp=1384833 pt=(1446069, 67070, -411323, -273446, -202276) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000001
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.766079 (LP=0.758173), t=26.19s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.765630 (LP=0.757619), t=43.12s
+  [INPLACE 49 | deep_box 1D_LIFT] d=88 sp=1384834 pt=(1446069, 67075, -411323, -273446, -202276) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.769092 (LP=0.761752), t=52.62s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.769940 (LP=0.761946), t=46.56s
+  [INPLACE 50 | deep_box 1D_LIFT] d=88 sp=1384837 pt=(1446069, 67070, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000004
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.757485 (LP=0.750105), t=42.12s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.758562 (LP=0.749674), t=64.95s
+  [INPLACE 51 | deep_box 1D_LIFT] d=88 sp=1384842 pt=(1446069, 67075, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000004
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.764083 (LP=0.755936), t=44.34s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.762523 (LP=0.755150), t=43.24s
+  [INPLACE 52 | deep_box 1D_LIFT] d=88 sp=1384859 pt=(1446069, 67085, -411323, -273454, -202276) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.760451 (LP=0.752270), t=45.39s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.759411 (LP=0.751988), t=79.08s
+  [INPLACE 53 | deep_box 1D_LIFT] d=88 sp=1384861 pt=(1446069, 67080, -411323, -273454, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.769906 (LP=0.761306), t=69.75s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.770162 (LP=0.761141), t=44.96s
+  [INPLACE 54 | deep_box 1D_LIFT] d=88 sp=1384863 pt=(1446069, 67085, -411323, -273454, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.764353 (LP=0.756094), t=33.00s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.763472 (LP=0.755960), t=42.85s
+  [INPLACE 55 | deep_box 1D_LIFT] d=88 sp=1384872 pt=(1446069, 67080, -411329, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.769617 (LP=0.761618), t=33.03s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.768895 (LP=0.761381), t=32.92s
+  [INPLACE 56 | deep_box 1D_LIFT] d=88 sp=1384874 pt=(1446069, 67085, -411329, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.764156 (LP=0.756646), t=57.22s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.763318 (LP=0.756009), t=62.66s
+  [INPLACE 57 | deep_box 1D_LIFT] d=88 sp=1384880 pt=(1446066, 67085, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.765069 (LP=0.757051), t=48.53s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.764131 (LP=0.756763), t=41.72s
+  [INPLACE 58 | deep_box 1D_LIFT] d=88 sp=1384883 pt=(1446069, 67080, -411323, -273446, -202276) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.767803 (LP=0.759224), t=44.02s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.767793 (LP=0.759632), t=72.58s
+  [INPLACE 59 | deep_box 1D_LIFT] d=88 sp=1384885 pt=(1446069, 67085, -411323, -273446, -202276) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000002
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.767309 (LP=0.759254), t=70.41s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.766474 (LP=0.758976), t=49.73s
+  [INPLACE 60 | deep_box 1D_LIFT] d=88 sp=1384888 pt=(1446069, 67080, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000004
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.768189 (LP=0.760855), t=39.28s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=20, J_B=36, p0=0.768068 (LP=0.760462), t=36.74s
+  [INPLACE 61 | deep_box 1D_LIFT] d=88 sp=1384898 pt=(1446069, 67085, -411323, -273446, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000004
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.765006 (LP=0.757257), t=31.17s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=20, J_B=36, p0=0.764258 (LP=0.756882), t=37.41s
+  [INPLACE 62 | deep_box 1D_LIFT] d=88 sp=1386696 pt=(1446111, 66939, -411323, -273508, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000001

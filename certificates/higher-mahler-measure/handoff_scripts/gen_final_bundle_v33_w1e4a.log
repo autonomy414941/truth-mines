@@ -1,0 +1,84 @@
+Loaded SA=15813, SB=55992!
+Compact Ng = 52
+Loaded SA=15813, SB=55992!
+Compact Ng = 52
+Symbolic F vs grid diff: 5.551e-17
+[v33] Upgrading 16 representative 1D_LIFT certs across 3 cores...
+  [1D_LIFT mode (7, 3, 0, 1)] MW=21, MP=42, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.733272 (LP=0.730802), t=107.98s
+  [1D_LIFT mode (7, 3, 0, 1)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.821132 (LP=0.817683), t=108.93s
+  [1D_LIFT mode (7, 3, 0, 1)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.748861 (LP=0.744525), t=110.48s
+  [1D_LIFT mode (7, 3, 1, 0)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.749299 (LP=0.744984), t=105.51s
+  [1D_LIFT mode (7, 3, 1, 0)] MW=21, MP=42, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.821196 (LP=0.817579), t=108.66s
+  [1D_LIFT mode (7, 3, 1, 0)] MW=21, MP=42, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.733276 (LP=0.730461), t=120.79s
+  [1D_LIFT mode (8, 3, 0, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.825759 (LP=0.821822), t=110.27s
+  [1D_LIFT mode (8, 3, 0, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.826472 (LP=0.823351), t=110.36s
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.773818 (LP=0.769888), t=111.74s
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.743396 (LP=0.740314), t=107.12s
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.752586 (LP=0.749384), t=108.30s
+  [1D_LIFT mode (8, 3, 1, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.825986 (LP=0.821690), t=109.33s
+  [1D_LIFT mode (8, 3, 1, 0)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.826500 (LP=0.823360), t=113.02s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.773936 (LP=0.769778), t=112.26s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.742803 (LP=0.739746), t=110.68s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=3, J_A=28, J_B=60, p0=0.752524 (LP=0.749150), t=101.66s
+[v33] Upgraded 16 1D_LIFT_HI certs in 649.0s!
+[v33] Starting pure-integer K-d tree with 301 certs at t=695.2s...
+    [v33 progress] splits=50000, m_lo=1438865, max_d=47, certs=301
+    [v33 progress] splits=100000, m_lo=1448746, max_d=57, certs=301
+    [v33 progress] splits=150000, m_lo=1444011, max_d=80, certs=301
+    [v33 progress] splits=200000, m_lo=1446728, max_d=84, certs=301
+  [V33 INPLACE 0 | deep_box 2D_HI] d=84 sp=239868 pt=(1446770, 66147, -411323, -275254, -202263) mode=gen v=-0.000000
+  [2D cert] K_U=6, cloc_d=3, J_A=20, J_B=52, p0=0.735840 (LP=0.730563), t=202.54s
+    [v33 progress] splits=250000, m_lo=1448746, max_d=84, certs=302
+  [V33 INPLACE 1 | deep_box 1D_HI] d=84 sp=256884 pt=(1449405, 60969, -411323, -271876, -202263) mode=(4, 1, 1, 0) pair=[7, 5] v=-0.000002
+  [1D cert mode (4, 1, 1, 0)] MW=9, MP=21, K_U=6, cloc_d=0, J_A=26, J_B=56, p0=0.657487 (LP=0.655076), t=52.99s
+  [1D cert mode (4, 1, 0, 0)] MW=9, MP=21, K_U=6, cloc_d=0, J_A=26, J_B=56, p0=0.657441 (LP=0.655202), t=53.17s
+  [V33 INPLACE 2 | deep_box 1D_HI] d=84 sp=292337 pt=(1449405, 66260, -411323, -271302, -202263) mode=(5, 2, 1, 1) pair=[28, 27] v=-0.000000
+  [1D cert mode (5, 2, 1, 1)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.810907 (LP=0.805385), t=178.15s
+  [1D cert mode (5, 2, 1, 0)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.810964 (LP=0.805525), t=159.24s
+    [v33 progress] splits=300000, m_lo=1447757, max_d=84, certs=306
+  [V33 INPLACE 3 | deep_box 1D_HI] d=84 sp=314595 pt=(1449405, 76147, -411323, -266191, -202263) mode=(4, 1, 1, 0) pair=[7, 5] v=-0.000001
+  [1D cert mode (4, 1, 1, 0)] MW=9, MP=21, K_U=6, cloc_d=0, J_A=26, J_B=56, p0=0.717524 (LP=0.715342), t=53.91s
+  [1D cert mode (4, 1, 0, 0)] MW=9, MP=21, K_U=6, cloc_d=0, J_A=26, J_B=56, p0=0.717494 (LP=0.715342), t=53.89s
+    [v33 progress] splits=350000, m_lo=1448087, max_d=84, certs=308
+  [V33 INPLACE 4 | deep_box 1D_HI] d=84 sp=380187 pt=(1449405, 67301, -411323, -260157, -202263) mode=(5, 1, 0, 1) pair=[10, 11] v=-0.000001
+  [1D cert mode (5, 1, 0, 1)] MW=11, MP=26, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.884296 (LP=0.881358), t=62.77s
+  [1D cert mode (5, 1, 1, 0)] MW=11, MP=26, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.884594 (LP=0.881889), t=62.55s
+    [v33 progress] splits=400000, m_lo=1449240, max_d=84, certs=310
+  [V33 INPLACE 5 | deep_box 1D_LIFT_HI] d=84 sp=415454 pt=(1449405, 69862, -411323, -259202, -202263) mode=(8, 3, 0, 1) pair=[38, 40] v=-0.000000
+  [1D_LIFT mode (8, 3, 0, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.799480 (LP=0.796384), t=105.26s
+  [1D_LIFT mode (8, 3, 1, 1)] MW=21, MP=45, K_U=6, cloc_d=0, J_A=28, J_B=60, p0=0.798994 (LP=0.795936), t=104.78s
+    [v33 progress] splits=450000, m_lo=1449281, max_d=84, certs=312
+  [V33 INPLACE 6 | deep_box 1D_HI] d=84 sp=462311 pt=(1449405, 76287, -411323, -264337, -202263) mode=(5, 2, 1, 0) pair=[27, 28] v=-0.000000
+  [1D cert mode (5, 2, 1, 0)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.801179 (LP=0.797823), t=151.01s
+  [1D cert mode (5, 2, 1, 1)] MW=16, MP=31, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.801068 (LP=0.797793), t=143.30s
+  [V33 INPLACE 7 | deep_box 1D_HI] d=84 sp=499780 pt=(1449405, 71869, -411323, -256510, -202263) mode=(7, 1, 0, 0) pair=[17, 20] v=-0.000000
+  [1D cert mode (7, 1, 0, 0)] MW=15, MP=36, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.874397 (LP=0.871734), t=148.35s
+  [1D cert mode (7, 1, 1, 1)] MW=15, MP=36, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.874517 (LP=0.871809), t=148.01s
+    [v33 progress] splits=500000, m_lo=1449075, max_d=84, certs=316
+  [V33 INPLACE 8 | deep_box 1D_HI] d=84 sp=542682 pt=(1449405, 72564, -411323, -254999, -202263) mode=(7, 2, 1, 0) pair=[31, 32] v=-0.000000
+  [1D cert mode (7, 2, 1, 0)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.858966 (LP=0.855290), t=172.84s
+  [1D cert mode (7, 2, 1, 1)] MW=16, MP=37, K_U=6, cloc_d=0, J_A=34, J_B=56, p0=0.858855 (LP=0.855241), t=165.38s
+    [v33 progress] splits=550000, m_lo=1449240, max_d=84, certs=318
+  [V33 INPLACE 9 | deep_box 2D_HI] d=84 sp=567636 pt=(1449405, 73764, -411323, -255235, -202263) mode=gen v=-0.000001
+  [2D cert] K_U=6, cloc_d=3, J_A=20, J_B=52, p0=0.797561 (LP=0.792576), t=222.00s
+    [v33 progress] splits=600000, m_lo=1446770, max_d=84, certs=319
+    [v33 progress] splits=650000, m_lo=1448087, max_d=84, certs=319
+    [v33 progress] splits=700000, m_lo=1448087, max_d=84, certs=319
+    [v33 progress] splits=750000, m_lo=1448746, max_d=84, certs=319
+    [v33 progress] splits=800000, m_lo=1449322, max_d=84, certs=319
+    [v33 progress] splits=850000, m_lo=1449322, max_d=84, certs=319
+    [v33 progress] splits=900000, m_lo=1449322, max_d=84, certs=319
+    [v33 progress] splits=950000, m_lo=1449240, max_d=84, certs=319
+    [v33 progress] splits=1000000, m_lo=1449363, max_d=84, certs=319
+    [v33 progress] splits=1050000, m_lo=1449075, max_d=84, certs=319
+    [v33 progress] splits=1100000, m_lo=1449322, max_d=84, certs=319
+    [v33 progress] splits=1150000, m_lo=1449240, max_d=84, certs=319
+    [v33 progress] splits=1200000, m_lo=1448581, max_d=84, certs=319
+    [v33 progress] splits=1250000, m_lo=1449384, max_d=84, certs=319
+    [v33 progress] splits=1300000, m_lo=1449384, max_d=84, certs=319
+    [v33 progress] splits=1350000, m_lo=1449384, max_d=84, certs=319
+    [v33 progress] splits=1400000, m_lo=1449322, max_d=84, certs=319
+    [v33 progress] splits=1450000, m_lo=1449322, max_d=84, certs=319
+    [v33 progress] splits=1500000, m_lo=1449384, max_d=84, certs=319
+    [v33 progress] splits=1550000, m_lo=1449363, max_d=84, certs=319
+    [v33 progress] splits=1600000, m_lo=1449240, max_d=84, certs=319
