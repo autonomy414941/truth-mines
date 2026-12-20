@@ -37,6 +37,7 @@ public import TruthMines.YangMills4DMassGap.PhysicalScaleRGCollarContractionAndD
 public import TruthMines.YangMills4DMassGap.MultiscaleRGSemigroupAndCylinderWallSmoothness
 public import TruthMines.YangMills4DMassGap.ConstructiveIntermediateDirichletAndCollarCoercivity
 public import TruthMines.YangMills4DMassGap.MultiSiteCollarCoercivityAndStaticVarianceAmplification
+public import TruthMines.YangMills4DMassGap.JointPatchShellDetectabilityAndBoxFlowContinuumBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1026,4 +1027,22 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      physical effective mass `m_gap(2δ) = m_gap(δ)` bounded by
      `0 < (-ln q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd (2 * δ) ≤ m_gap ≤ B_step / δ` within
      the unified `Option ι` finite-channel-family quotient `OSQuotientSpace hΓ`.
+   - Joint patch-and-shell overlapping-block detectability, radius-6 mod-5 `A₄` rational certificate,
+     and renormalization-free (`Z ≡ 1`) two-scale continuum OS mass-gap bridge
+     (`JointPatchShellDetectabilityAndBoxFlowContinuumBridge`):
+     exact rational `LDLᵀ` four-square decomposition `mod5Sigma_eq_four_rational_squares` with
+     pivots `(1, 9/25, 7/180, 1/28)` and `L²(μ_β)` positivity
+     `wilsonExpectation_mod5Sigma_quadratic_nonneg`; kernel-verified `996`-tuple radius-6 `A₄`-patch
+     certificate (`radius6_certificate_exact_checks`, `radius6_gamma_eq_and_pos`:
+     `d₀ = 44455583 / 788232500`, `L = 8682000 / 5922871`, `γ₆ = 947339 / 534125884 > 0` at
+     `θ = 57 / 1000`); positive-square auxiliary spectral-gap reduction
+     `jointPatchShell_positiveSquare_auxGap_of_globalSum`; arbitrary-order Anshu–Arad–Vidick
+     overlapping-projector detectability and two-collar bulk contraction
+     (`orderedProjectorSweep_telescoping_normSq`, `orderedProjectorSweep_detectability_le`,
+     `hasSpatialBoundarySliceCovarianceDecay_of_overlappingProjectorDetectability`,
+     `hasCenteredGaugeInvariantSlabCovarianceDecay_of_overlappingProjectorDetectability`); and
+     renormalization-free `2 × 2` OS Hankel sandwich `c₀² ≤ osCorrelator N L β F 0 ≤ 1`
+     (`osCorrelator_zero_ge_sq_of_variance_le_one`) wired into the two-scale continuum OS mass-gap
+     and finite-mass-ceiling theorem
+     `exists_continuum_osQuotient_twoSidedMassGap_of_overlappingDetectability_and_unitVarWitness`.
 -/
