@@ -453,6 +453,56 @@ private theorem powerHeckeAt_det_ne (p r : ℕ) [Fact p.Prime] (j : Fin (r+1)) (
     (powerHeckeAt p r j b).det ≠ 0 := by
   simp [powerHeckeAt, upperInt, Matrix.det_fin_two, (Fact.out : Nat.Prime p).ne_zero]
 
+/-- For prime determinant the same rational representatives are the
+diagonal matrix and the p upper-triangular matrices. -/
+theorem sum_unramifiedHeckeMatrix_prime {A : Type*} [AddCommMonoid A] (p : ℕ) [Fact p.Prime]
+    (F : Gq → A) :
+    (∑ i, F (unramifiedHeckeMatrix p (Fact.out : p.Prime).pos i)) =
+      ∑ i : Option (ZMod p), F (primeHeckeMatrix p i) := by
+  let M (j : Fin 2) (b : Fin (p^j.val)) : Gq := ratGL (powerHeckeAt p 1 j b) (powerHeckeAt_det_ne p 1 j b)
+  have reindex : (∑ i, F (unramifiedHeckeMatrix (p^1) (pow_pos (Fact.out : p.Prime).pos 1) i)) =
+      ∑ j : Fin 2, ∑ b, F (M j b) := by
+    rw [← Fintype.sum_sigma', ← Equiv.sum_comp (powerHeckeIndexEquiv p 1)
+      (fun i ↦ F (unramifiedHeckeMatrix (p^1) (pow_pos (Fact.out : p.Prime).pos 1) i))]
+    apply Finset.sum_congr rfl
+    rintro ⟨j,b⟩ _
+    congr 1
+    apply Units.ext
+    dsimp only [unramifiedHeckeMatrix,M]
+    rw [ratGL_val,ratGL_val,hnfAt_power]
+  let total (n : ℕ) : A := if hn : 0 < n then ∑ i, F (unramifiedHeckeMatrix n hn i) else 0
+  have htotal : total (p^1) = ∑ j : Fin 2, ∑ b, F (M j b) := by
+    simpa only [total, dite_eq_left (pow_pos (Fact.out : p.Prime).pos 1)] using reindex
+  rw [pow_one] at htotal
+  have hp := (Fact.out : p.Prime).pos
+  simp only [total,dite_eq_left hp] at htotal
+  rw [htotal, Fin.sum_univ_two, Fintype.sum_option]
+  change (∑ b : Fin 1, F (M 0 b)) + _ = _
+  rw [Fin.sum_univ_one]
+  congr 1
+  · change F (M 0 ⟨0,by simp⟩) = F (primeHeckeMatrix p none)
+    rw [primeHeckeMatrix_none]
+    congr 1
+    apply Units.ext
+    dsimp only [M]
+    rw [ratGL_val,ratGL_val]
+    simp [powerHeckeAt,upperInt,heckeD]
+  · let e : ZMod p ≃ Fin (p^((1 : Fin 2).val)) :=
+      (ZMod.finEquiv p).symm.toEquiv.trans (finCongr (pow_one p).symm)
+    rw [← Equiv.sum_comp e (fun i ↦ F (M 1 i))]
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [primeHeckeMatrix_some]
+    have hv : (e b).val = b.val := by
+      cases p with
+      | zero => exact (Fact.out : Nat.Prime 0).ne_zero rfl |>.elim
+      | succ p => rfl
+    congr 1
+    apply Units.ext
+    dsimp only [M]
+    rw [ratGL_val,ratGL_val]
+    simp [powerHeckeAt,upperInt,heckeU,hv]
+
 private def powerMatAct (p r : ℕ) [Fact p.Prime] (j : Fin (r+1)) (b : Fin (p^j.val)) :
     Module.End ℤ CuspDegreeZero := matrixAct (powerHeckeAt p r j b) (powerHeckeAt_det_ne p r j b)
 

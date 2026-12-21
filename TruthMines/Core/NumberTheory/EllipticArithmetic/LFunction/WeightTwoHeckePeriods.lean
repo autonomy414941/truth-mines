@@ -38,13 +38,6 @@ open HeckeMatrix WeightTwoAdditiveTwist
 def heckeMatrixReal (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) : GL (Fin 2) ℝ :=
   (unramifiedHeckeMatrix n hn i).map (Rat.castHom ℝ)
 
-private theorem heckeMatrixReal_det (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
-    (heckeMatrixReal n hn i).det.val = (n : ℝ) := by
-  rw [heckeMatrixReal, val_det_apply]
-  change ((Rat.castHom ℝ).mapMatrix (unramifiedHeckeMatrix n hn i).val).det = n
-  rw [← RingHom.map_det, ← val_det_apply, unramifiedHeckeMatrix_det]
-  simp
-
 private theorem mapGL_rat_real (γ : SL(2, ℤ)) :
     (mapGL ℚ γ).map (Rat.castHom ℝ) = mapGL ℝ γ := by
   apply Units.ext
@@ -52,66 +45,84 @@ private theorem mapGL_rat_real (γ : SL(2, ℤ)) :
   change (((γ i j : ℤ) : ℚ) : ℝ) = (γ i j : ℝ)
   norm_cast
 
-private def heckeSlashSum (N n : ℕ) (hn : 0 < n) (f : CuspForm (Gamma0 N) 2) : ℍ → ℂ :=
-  ∑ i, (f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn i
+private def matrixSlashSum {ι : Type*} [Fintype ι] (N : ℕ) (A : ι → Gq)
+    (f : CuspForm (Gamma0 N) 2) : ℍ → ℂ :=
+  ∑ i, (f : ℍ → ℂ) ∣[(2 : ℤ)] (A i).map (Rat.castHom ℝ)
 
-private theorem heckeSlashSum_slash (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n)
+private theorem matrixSlashSum_slash {ι : Type*} [Fintype ι] (N : ℕ) (A : ι → Gq)
+    (hA : ∀ a : Gamma0 N, ∃ σ : Equiv.Perm ι, ∀ i, ∃ z : Gamma0 N,
+      A i * mapGL ℚ a.val = mapGL ℚ z.val * A (σ i))
     (f : CuspForm (Gamma0 N) 2) (g : GL (Fin 2) ℝ)
     (hg : g ∈ (Gamma0 N : Subgroup (GL (Fin 2) ℝ))) :
-    (heckeSlashSum N n hn f ∣[(2 : ℤ)] g) = heckeSlashSum N n hn f := by
+    (matrixSlashSum N A f ∣[(2 : ℤ)] g) = matrixSlashSum N A f := by
   obtain ⟨a,ha,rfl⟩ := hg
-  let aΓ : Gamma0 N := ⟨a,ha⟩
-  obtain ⟨σ,hσ⟩ := unramifiedHeckeMatrix_right_perm N n hn hcop aΓ
-  rw [heckeSlashSum, SlashAction.sum_slash]
+  obtain ⟨σ,hσ⟩ := hA ⟨a,ha⟩
+  rw [matrixSlashSum, SlashAction.sum_slash]
   calc
-    _ = ∑ i, (f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn (σ i) := by
+    _ = ∑ i, (f : ℍ → ℂ) ∣[(2 : ℤ)] (A (σ i)).map (Rat.castHom ℝ) := by
       refine Finset.sum_congr rfl ?_
       intro i _
       obtain ⟨z,hz⟩ := hσ i
-      have he : heckeMatrixReal n hn i * mapGL ℝ a =
-          mapGL ℝ z.val * heckeMatrixReal n hn (σ i) := by
-        simpa only [map_mul, mapGL_rat_real, heckeMatrixReal] using
+      have he : (A i).map (Rat.castHom ℝ) * mapGL ℝ a =
+          mapGL ℝ z.val * (A (σ i)).map (Rat.castHom ℝ) := by
+        simpa only [map_mul, mapGL_rat_real] using
           congrArg (Matrix.GeneralLinearGroup.map (Rat.castHom ℝ)) hz
       have hz' : mapGL ℝ z.val ∈ (Gamma0 N : Subgroup (GL (Fin 2) ℝ)) := ⟨z.val,z.property,rfl⟩
       rw [← SlashAction.slash_mul, he, SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq f _ hz']
-    _ = _ := Equiv.sum_comp σ (fun i ↦ (f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn i)
+    _ = _ := Equiv.sum_comp σ (fun i ↦ (f : ℍ → ℂ) ∣[(2 : ℤ)] (A i).map (Rat.castHom ℝ))
 
-/-- The usual unramified Hecke sum on native weight-two cusp forms. -/
-@[no_expose] def cuspFormHecke (N n : ℕ) [NeZero N] (hn : 0 < n) (hcop : Nat.Coprime N n)
+/-- A rational slash sum with a right permutation by the level group
+preserves holomorphy and vanishes at every cusp of that level. -/
+@[no_expose] def cuspFormSlashSum {ι : Type*} [Fintype ι] (N : ℕ) [NeZero N] (A : ι → Gq)
+    (hA : ∀ a : Gamma0 N, ∃ σ : Equiv.Perm ι, ∀ i, ∃ z : Gamma0 N,
+      A i * mapGL ℚ a.val = mapGL ℚ z.val * A (σ i))
     (f : CuspForm (Gamma0 N) 2) : CuspForm (Gamma0 N) 2 where
-  toFun := heckeSlashSum N n hn f
-  slash_action_eq' g hg := heckeSlashSum_slash N n hn hcop f g hg
+  toFun := matrixSlashSum N A f
+  slash_action_eq' g hg := matrixSlashSum_slash N A hA f g hg
   holo' := by
-    change MDiff (∑ i, (f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn i)
+    change MDiff (∑ i, (f : ℍ → ℂ) ∣[(2 : ℤ)] (A i).map (Rat.castHom ℝ))
     exact .sum (fun i _ ↦ (ModularFormClass.holo f).slash _ _)
   zero_at_cusps' hc g hg := by
-    rw [heckeSlashSum, SlashAction.sum_slash]
-    change Tendsto (∑ i, (((f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn i) ∣[(2 : ℤ)] g))
+    rw [matrixSlashSum, SlashAction.sum_slash]
+    change Tendsto (∑ i, (((f : ℍ → ℂ) ∣[(2 : ℤ)] (A i).map (Rat.castHom ℝ)) ∣[(2 : ℤ)] g))
       atImInfty (𝓝 (0 : ℂ))
-    have hcert (i : UnramifiedHeckeIndex n) :
-        Tendsto (((f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn i) ∣[(2 : ℤ)] g)
+    have hcert (i : ι) :
+        Tendsto (((f : ℍ → ℂ) ∣[(2 : ℤ)] (A i).map (Rat.castHom ℝ)) ∣[(2 : ℤ)] g)
           atImInfty (𝓝 (0 : ℂ)) := by
       have hcSL : IsCusp _ 𝒮ℒ := (Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
         (Gamma0 N : Subgroup (GL (Fin 2) ℝ))).mp hc
       have hci := (Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
-        (rationalLevel (Gamma0 N) (unramifiedHeckeMatrix n hn i))).mpr hcSL
-      exact (rationalTranslate f (unramifiedHeckeMatrix n hn i)).zero_at_cusps' hci g hg
-    have hsum := tendsto_finsetSum (Finset.univ : Finset (UnramifiedHeckeIndex n)) (fun i _ ↦ hcert i)
+        (rationalLevel (Gamma0 N) (A i))).mpr hcSL
+      exact (rationalTranslate f (A i)).zero_at_cusps' hci g hg
+    have hsum := tendsto_finsetSum (Finset.univ : Finset ι) (fun i _ ↦ hcert i)
     rw [Finset.sum_fn]
     simpa only [Finset.sum_const_zero] using hsum
+
+theorem cuspFormSlashSum_apply {ι : Type*} [Fintype ι] (N : ℕ) [NeZero N] (A : ι → Gq)
+    (hA : ∀ a : Gamma0 N, ∃ σ : Equiv.Perm ι, ∀ i, ∃ z : Gamma0 N,
+      A i * mapGL ℚ a.val = mapGL ℚ z.val * A (σ i))
+    (f : CuspForm (Gamma0 N) 2) (z : ℍ) :
+    cuspFormSlashSum N A hA f z =
+      ∑ i, ((f : ℍ → ℂ) ∣[(2 : ℤ)] (A i).map (Rat.castHom ℝ)) z := by
+  unfold cuspFormSlashSum matrixSlashSum
+  exact Finset.sum_apply _ _ _
+
+/-- The usual unramified Hecke sum on native weight-two cusp forms. -/
+@[no_expose] def cuspFormHecke (N n : ℕ) [NeZero N] (hn : 0 < n) (hcop : Nat.Coprime N n)
+    (f : CuspForm (Gamma0 N) 2) : CuspForm (Gamma0 N) 2 :=
+  cuspFormSlashSum N (unramifiedHeckeMatrix n hn) (unramifiedHeckeMatrix_right_perm N n hn hcop) f
 
 theorem cuspFormHecke_apply (N n : ℕ) [NeZero N] (hn : 0 < n) (hcop : Nat.Coprime N n)
     (f : CuspForm (Gamma0 N) 2) (z : ℍ) :
     cuspFormHecke N n hn hcop f z =
-      ∑ i, ((f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn i) z := by
-  unfold cuspFormHecke heckeSlashSum
-  exact Finset.sum_apply _ _ _
+      ∑ i, ((f : ℍ → ℂ) ∣[(2 : ℤ)] heckeMatrixReal n hn i) z :=
+  cuspFormSlashSum_apply N _ (unramifiedHeckeMatrix_right_perm N n hn hcop) f z
 
 open ComplexPeriodSymbols WeightTwoPrimitiveTransport
 
 local notation "twoPiI" => (2 * (Real.pi : ℂ) * Complex.I)
 
-private theorem heckeMatrixReal_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
+theorem heckeMatrixReal_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     (heckeMatrixReal n hn i).val =
       !![((n / i.1.val : ℕ) : ℝ), (i.2.val : ℝ); 0, (i.1.val : ℝ)] := by
   change (Rat.castHom ℝ).mapMatrix (unramifiedHeckeMatrix n hn i).val = _
@@ -121,32 +132,8 @@ private theorem heckeMatrixReal_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeI
   rw [← Int.natCast_ediv]
   norm_cast
 
-private theorem heckeMatrixReal_lowerLeft (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
-    heckeMatrixReal n hn i 1 0 = 0 := by
-  simp [heckeMatrixReal_val]
-
 private def heckeAffine (n : ℕ) (i : UnramifiedHeckeIndex n) (r : ℚ) : ℚ :=
   (((n / i.1.val : ℕ) : ℚ) * r + i.2.val) / i.1.val
-
-private def heckeSlope (n : ℕ) (i : UnramifiedHeckeIndex n) : ℝ :=
-  ((n / i.1.val : ℕ) : ℝ) / i.1.val
-
-private theorem heckeSlope_pos (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
-    0 < heckeSlope n i := by
-  have hd : 0 < i.1.val := (Nat.zero_le _).trans_lt i.2.isLt
-  have hdiv : i.1.val ∣ n := (Nat.mem_divisors.mp i.1.property).1
-  have hq : 0 < n / i.1.val := Nat.div_pos (Nat.le_of_dvd hn hdiv) hd
-  unfold heckeSlope
-  positivity
-
-private theorem heckeMatrixReal_smul (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) (z : ℍ) :
-    ((heckeMatrixReal n hn i • z : ℍ) : ℂ) =
-      (((n / i.1.val : ℕ) : ℂ) * (z : ℂ) + i.2.val) / i.1.val := by
-  have hd : 0 < (heckeMatrixReal n hn i).det.val := by
-    rw [heckeMatrixReal_det]
-    exact_mod_cast hn
-  rw [UpperHalfPlane.coe_smul_of_det_pos hd]
-  simp [UpperHalfPlane.num, UpperHalfPlane.denom, heckeMatrixReal_val]
 
 private theorem unramifiedHeckeCusp_infty (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     unramifiedHeckeCusp n hn i (maninCuspAt 1) = maninCuspAt 1 := by
@@ -172,6 +159,50 @@ private theorem tendsto_mul_nhdsGT_zero {u : ℝ} (hu : 0 < u) :
   filter_upwards [self_mem_nhdsWithin] with t ht
   exact mul_pos hu ht
 
+/-- Positive upper-triangular rational matrices carry the normalized
+period at a rational cusp to the period at its affine image. -/
+theorem cuspPeriodValue_translate_upper {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic]
+    (f : CuspForm Γ 2) (g : Gq) (a b d : ℚ) (ha : 0 < a) (hd : 0 < d)
+    (hG : (g.map (Rat.castHom ℝ)).val = !![(a : ℝ), (b : ℝ); 0, (d : ℝ)]) (r : ℚ) :
+    cuspPeriodValue (rationalTranslate f g) (rationalManinCusp r) =
+      cuspPeriodValue f (rationalManinCusp ((a*r+b)/d)) := by
+  rw [cuspPeriodValue_rational,cuspPeriodValue_rational]
+  let G := g.map (Rat.castHom ℝ)
+  let f' := rationalTranslate f g
+  obtain ⟨P,hP,hPi⟩ := exists_normalizedPrimitive f
+  obtain ⟨Q,hQ,hQi⟩ := exists_normalizedPrimitive f'
+  have hGdet : 0 < G.det.val := by
+    rw [val_det_apply,hG, Matrix.det_fin_two_of]
+    have har : 0 < (a : ℝ) := by exact_mod_cast ha
+    have hdr : 0 < (d : ℝ) := by exact_mod_cast hd
+    simpa only [mul_zero,sub_zero] using mul_pos har hdr
+  have h0 : G 1 0 = 0 := by rw [hG]; rfl
+  obtain ⟨c,hc⟩ := primitive_transport_constant G hGdet f P Q twoPiI hP hQ
+  have hlim0 : Tendsto (fun z : ℍ ↦ P (G • z : ℍ)) atImInfty (𝓝 0) :=
+    hPi.comp (tendsto_smul_atImInfty h0)
+  have hlimc : Tendsto (fun z : ℍ ↦ P (G • z : ℍ)) atImInfty (𝓝 c) := by
+    simpa only [hc,zero_add] using (hQi.add (tendsto_const_nhds (x := c)))
+  have hzero : 0 = c := tendsto_nhds_unique hlim0 hlimc
+  have hPQ (z : ℍ) : P (G • z : ℍ) = Q z := by
+    simpa only [← hzero,add_zero] using hc z
+  have hs : 0 < (a : ℝ)/(d : ℝ) := by
+    exact div_pos (by exact_mod_cast ha) (by exact_mod_cast hd)
+  have hL := tendsto_normalizedPrimitive_at_rational f' r hQ hQi
+  have hR := (tendsto_normalizedPrimitive_at_rational f ((a*r+b)/d) hP hPi).comp
+      (tendsto_mul_nhdsGT_zero hs)
+  refine tendsto_nhds_unique hL (hR.congr' ?_)
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  let z : ℍ := ⟨(r : ℂ) + Complex.I * (t : ℂ), by simpa using (show 0 < t from ht)⟩
+  change P ((((a*r+b)/d : ℚ) : ℂ) + Complex.I * ((((a : ℝ)/(d : ℝ))*t : ℝ) : ℂ)) = Q z
+  rw [← hPQ z]
+  congr 1
+  rw [coe_smul_of_det_pos hGdet, UpperHalfPlane.num, UpperHalfPlane.denom, hG]
+  change ((((a*r+b)/d : ℚ) : ℂ) + Complex.I * ((((a : ℝ)/(d : ℝ))*t : ℝ) : ℂ)) =
+    ((((a : ℝ) : ℂ) * (z : ℂ) + ((b : ℝ) : ℂ)) /
+      ((0 : ℂ) * (z : ℂ) + ((d : ℝ) : ℂ)))
+  simp [z, div_eq_mul_inv]
+  ring
+
 private theorem cuspPeriodValue_translate_hecke (N n : ℕ) [NeZero N] (hn : 0 < n)
     (f : CuspForm (Gamma0 N) 2) (i : UnramifiedHeckeIndex n) (x : ManinCusps) :
     cuspPeriodValue (rationalTranslate f (unramifiedHeckeMatrix n hn i)) x =
@@ -182,59 +213,45 @@ private theorem cuspPeriodValue_translate_hecke (N n : ℕ) [NeZero N] (hn : 0 <
   | coe r =>
     change cuspPeriodValue (rationalTranslate f (unramifiedHeckeMatrix n hn i)) (rationalManinCusp r) =
       cuspPeriodValue f (unramifiedHeckeCusp n hn i (rationalManinCusp r))
-    rw [unramifiedHeckeCusp_rational,cuspPeriodValue_rational,cuspPeriodValue_rational]
-    let G := heckeMatrixReal n hn i
-    let f' := rationalTranslate f (unramifiedHeckeMatrix n hn i)
-    obtain ⟨P,hP,hPi⟩ := exists_normalizedPrimitive f
-    obtain ⟨Q,hQ,hQi⟩ := exists_normalizedPrimitive f'
-    have hG : 0 < G.det.val := by
-      dsimp [G]
-      rw [heckeMatrixReal_det]
-      exact_mod_cast hn
-    obtain ⟨c,hc⟩ := primitive_transport_constant G hG f P Q twoPiI hP hQ
-    have hlim0 : Tendsto (fun z : ℍ ↦ P (G • z : ℍ)) atImInfty (𝓝 0) :=
-      hPi.comp (tendsto_smul_atImInfty (heckeMatrixReal_lowerLeft n hn i))
-    have hlimc : Tendsto (fun z : ℍ ↦ P (G • z : ℍ)) atImInfty (𝓝 c) := by
-      simpa only [hc,zero_add] using (hQi.add (tendsto_const_nhds (x := c)))
-    have hzero : 0 = c := tendsto_nhds_unique hlim0 hlimc
-    have hPQ (z : ℍ) : P (G • z : ℍ) = Q z := by
-      simpa only [← hzero,add_zero] using hc z
-    have hL := tendsto_normalizedPrimitive_at_rational f' r hQ hQi
-    have hR := (tendsto_normalizedPrimitive_at_rational f (heckeAffine n i r) hP hPi).comp
-      (tendsto_mul_nhdsGT_zero (heckeSlope_pos n hn i))
-    refine tendsto_nhds_unique hL (hR.congr' ?_)
-    filter_upwards [self_mem_nhdsWithin] with t ht
-    let z : ℍ := ⟨(r : ℂ) + Complex.I * (t : ℂ), by simpa using (show 0 < t from ht)⟩
-    change P ((heckeAffine n i r : ℂ) + Complex.I * ((heckeSlope n i * t : ℝ) : ℂ)) = Q z
-    rw [← hPQ z]
-    congr 1
-    change _ = ((heckeMatrixReal n hn i • z : ℍ) : ℂ)
-    rw [heckeMatrixReal_smul]
-    simp only [z, heckeAffine, heckeSlope, Rat.cast_add, Rat.cast_mul, Rat.cast_natCast,
-      Complex.ofReal_mul, Complex.ofReal_natCast, div_eq_mul_inv, Complex.ofReal_inv, Rat.cast_inv]
-    ring
+    rw [unramifiedHeckeCusp_rational]
+    have hd : 0 < i.1.val := (Nat.zero_le _).trans_lt i.2.isLt
+    have hdiv : i.1.val ∣ n := (Nat.mem_divisors.mp i.1.property).1
+    have ha : 0 < n / i.1.val := Nat.div_pos (Nat.le_of_dvd hn hdiv) hd
+    exact cuspPeriodValue_translate_upper f _ (n / i.1.val : ℕ) i.2.val i.1.val
+      (by exact_mod_cast ha) (by exact_mod_cast hd) (by
+        simpa only [Rat.cast_natCast,heckeMatrixReal] using (heckeMatrixReal_val n hn i)) r
 
-private theorem cuspPeriodValue_cuspFormHecke (N n : ℕ) [NeZero N] (hn : 0 < n) (hcop : Nat.Coprime N n)
+/-- Normalized periods commute with a finite slash sum whose level action
+permutes the rational representatives. -/
+theorem cuspPeriodValue_cuspFormSlashSum {ι : Type*} [Fintype ι] (N : ℕ) [NeZero N]
+    (A : ι → Gq)
+    (hA : ∀ a : Gamma0 N, ∃ σ : Equiv.Perm ι, ∀ i, ∃ z : Gamma0 N,
+      A i * mapGL ℚ a.val = mapGL ℚ z.val * A (σ i))
     (f : CuspForm (Gamma0 N) 2) (x : ManinCusps) :
-    cuspPeriodValue (cuspFormHecke N n hn hcop f) x =
-      ∑ i, cuspPeriodValue f (unramifiedHeckeCusp n hn i x) := by
-  let Q (i : UnramifiedHeckeIndex n) := (exists_normalizedPrimitive
-    (rationalTranslate f (unramifiedHeckeMatrix n hn i))).choose
-  have hQ (i : UnramifiedHeckeIndex n) := (exists_normalizedPrimitive
-    (rationalTranslate f (unramifiedHeckeMatrix n hn i))).choose_spec
+    cuspPeriodValue (cuspFormSlashSum N A hA f) x =
+      ∑ i, cuspPeriodValue (rationalTranslate f (A i)) x := by
+  let Q (i : ι) := (exists_normalizedPrimitive (rationalTranslate f (A i))).choose
+  have hQ (i : ι) := (exists_normalizedPrimitive (rationalTranslate f (A i))).choose_spec
   have hD (z : ℍ) : HasDerivAt (fun w : ℂ ↦ ∑ i, Q i w)
-      (twoPiI * cuspFormHecke N n hn hcop f z) (z : ℂ) := by
-    rw [cuspFormHecke_apply, Finset.mul_sum]
+      (twoPiI * cuspFormSlashSum N A hA f z) (z : ℂ) := by
+    rw [cuspFormSlashSum_apply, Finset.mul_sum]
     exact HasDerivAt.fun_sum (fun i _ ↦ (hQ i).1 z)
   have hI : Tendsto (fun z : ℍ ↦ ∑ i, Q i (z : ℂ)) atImInfty (𝓝 0) := by
     simpa only [Finset.sum_const_zero] using tendsto_finsetSum Finset.univ (fun i _ ↦ (hQ i).2)
   obtain ⟨p,rfl⟩ := maninCuspAt_surjective x
   obtain ⟨γ,rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center (SL(2,ℤ))) p
-  have ha := tendsto_smul_normalizedPrimitive_integral (cuspFormHecke N n hn hcop f) γ hD hI
+  have ha := tendsto_smul_normalizedPrimitive_integral (cuspFormSlashSum N A hA f) γ hD hI
   have hb := tendsto_finsetSum Finset.univ (fun i _ ↦
-    tendsto_smul_normalizedPrimitive_integral (rationalTranslate f (unramifiedHeckeMatrix n hn i))
-      γ (hQ i).1 (hQ i).2)
-  simpa only [cuspPeriodValue_translate_hecke] using tendsto_nhds_unique ha hb
+    tendsto_smul_normalizedPrimitive_integral (rationalTranslate f (A i)) γ (hQ i).1 (hQ i).2)
+  exact tendsto_nhds_unique ha hb
+
+private theorem cuspPeriodValue_cuspFormHecke (N n : ℕ) [NeZero N] (hn : 0 < n) (hcop : Nat.Coprime N n)
+    (f : CuspForm (Gamma0 N) 2) (x : ManinCusps) :
+    cuspPeriodValue (cuspFormHecke N n hn hcop f) x =
+      ∑ i, cuspPeriodValue f (unramifiedHeckeCusp n hn i x) := by
+  unfold cuspFormHecke
+  rw [cuspPeriodValue_cuspFormSlashSum]
+  simp only [cuspPeriodValue_translate_hecke]
 
 /-- The complex period pairing intertwines the usual Hecke sum on cusp forms
 with the existing integral-symbol operator at every positive determinant
