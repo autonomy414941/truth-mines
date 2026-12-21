@@ -17,6 +17,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import TruthMines.SprungChromaticConjectures.ReciprocalQueueAndInterpolant
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.Fricke
 
 /-!
 # Co-Final Primitive Cyclotomic Nonvanishing on Mathlib `CuspForm (Gamma0 N) 2`
@@ -1270,33 +1271,23 @@ def W (N : ℕ) [NeZero N] (z : ℍ) : ℍ :=
 def Fricke (f : S2 N) (w : ℂ) : Prop :=
   ∀ z : ℍ, f (W N z) = -w * (N : ℂ) * (z : ℂ)^2 * f z
 
-def change (N m u v d : ℕ) (h : m * d = 1 + N*u*v) : SL(2,ℤ) :=
-  ⟨!![(d : ℤ),u;↑N*↑v,m], by
-    simp [Matrix.det_fin_two]
-    have h1 : (m : ℤ)*d = 1 + (N : ℤ)*u*v := by exact_mod_cast h
-    linear_combination h1⟩
-
-omit [NeZero m] [NeZero N] in
-lemma change_mem {u v d : ℕ} (h : m*d = 1+N*u*v) :
-    change N m u v d h ∈ Gamma0 N := by
-  rw [Gamma0_mem]
-  simp [change]
+open TruthMines.Core.NumberTheory.EllipticArithmetic.IntegralFricke
 
 omit [NeZero m] [NeZero N] in
 lemma action (f : S2 N) {u v d : ℕ} (h : m*d = 1+N*u*v) (z : ℍ) :
-    f (change N m u v d h • z) = ((N : ℂ)*v*(z : ℂ)+m)^2 * f z := by
-  have ht := SlashInvariantForm.slash_action_eqn_SL'' f (change_mem h) z
-  have hden : denom (change N m u v d h) z =
+    f (reciprocitySL N m u v d h • z) = ((N : ℂ)*v*(z : ℂ)+m)^2 * f z := by
+  have ht := SlashInvariantForm.slash_action_eqn_SL'' f (reciprocitySL_mem h) z
+  have hden : denom (reciprocitySL N m u v d h) z =
       (((↑N*↑v : ℤ) : ℝ) : ℂ) * (z : ℂ) + (((m : ℤ) : ℝ) : ℂ) := by rfl
   rw [hden] at ht
   simpa using ht
 
 omit [NeZero m] [NeZero N] in
 lemma frac {u v d : ℕ} (h : m*d = 1+N*u*v) (z : ℍ) :
-    ((change N m u v d h • z : ℍ) : ℂ) =
+    ((reciprocitySL N m u v d h • z : ℍ) : ℂ) =
       ((d : ℂ)*z+u)/((N : ℂ)*v*(z : ℂ)+m) := by
   rw [UpperHalfPlane.coe_specialLinearGroup_apply]
-  simp [change]
+  simp [reciprocitySL]
 
 lemma geometry {N m t u v x y z r d P : ℂ}
     (hN : N ≠ 0) (hm : m ≠ 0) (ht : t ≠ 0) (hx : x ≠ 0)
@@ -1351,17 +1342,6 @@ lemma normalise (hx : 0 < x) :
   field_simp
   rw [Real.sq_sqrt (by positivity)]
 
-omit [NeZero N] in
-lemma lift_matrix {u v : ZMod m} (h : -(N : ZMod m) * u * v = 1) :
-    ∃ d : ℕ, m * d = 1 + N*u.val*v.val := by
-  have he : m ∣ 1 + N*u.val*v.val := by
-    rw [← ZMod.natCast_eq_zero_iff]
-    push_cast
-    rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-    linear_combination -h
-  obtain ⟨d,hd⟩ := he
-  exact ⟨d,hd.symm⟩
-
 lemma derived (f : S2 N) (hf : Fricke f w) (hN : IsUnit (-(N : ZMod m))) :
     VerticalEquation (coeffs f) (kappa N) w (fricke N m) := by
   intro u hu x hx
@@ -1369,7 +1349,7 @@ lemma derived (f : S2 N) (hf : Fricke f w) (hN : IsUnit (-(N : ZMod m))) :
   have hv : -(N : ZMod m) * u * v = 1 := by
     unfold v fricke
     rw [mul_mul_mul_comm, ZMod.mul_inv_of_unit _ hN, ZMod.mul_inv_of_unit _ hu, one_mul]
-  obtain ⟨d,hd⟩ := lift_matrix hv
+  obtain ⟨d,hd⟩ := reciprocal_lift hv
   have hm := NeZero.pos m
   have hk := kappa_pos N
   let y := (kappa N/m)^2/x
@@ -1385,7 +1365,7 @@ lemma derived (f : S2 N) (hf : Fricke f w) (hN : IsUnit (-(N : ZMod m))) :
   have hx' : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
   obtain ⟨h1,h2⟩ := geometry (w := w) (r := (W N z : ℂ)) (P := f z)
     hn hm' ht hx' z.ne_zero rfl hcoef hxy hZ
-  have ha : change N m u.val v.val d hd • W N z = spot u x hx := by
+  have ha : reciprocitySL N m u.val v.val d hd • W N z = spot u x hx := by
     apply UpperHalfPlane.ext
     rw [frac]
     exact h1

@@ -1054,6 +1054,27 @@ the units. This is a comparison of a finite group ring and a p-adic
 measure of the same eigensymbol. There is no comparison to complex
 periods or claim about a Selmer group.
 
+### Fricke functional equation
+
+[ModularSymbols/Fricke.lean](ModularSymbols/Fricke.lean) descends the
+integral matrix \(W_N = \left(\begin{smallmatrix}0&-1\\N&0\end{smallmatrix}\right)\)
+to an involution on the same weight-two cusp-divisor coinvariants.
+The two existing Sprung reciprocity arguments use its shared
+integral determinant-one witness and residue lift.
+
+For every positive conductor \(m\) coprime to the positive level \(N\),
+[LFunction/MazurTateFricke.lean](LFunction/MazurTateFricke.lean) identifies
+the transformed edge as the negative of the edge at the reciprocal
+residue \((-Nu)^{-1}\). On the full finite group ring this gives
+\(\Theta_m(\varphi\circ W_N)=-[(-N)^{-1}]\iota(\Theta_m(\varphi))\),
+where \(\iota\) inverts group elements. It holds for every integral
+symbol functional over any commutative coefficient ring. The same
+identity holds for each member of the unit-root stabilized family,
+since reciprocal residues commute with reduction. The classical
+comparison is [Ota, §2.3, (2.4) and Proposition 2.5](https://aif.centre-mersenne.org/item/10.5802/aif.3557.pdf#page=10).
+There is no comparison between complex and p-adic periods or claim
+about the rank of a Selmer group.
+
 ## Primary elliptic Selmer comparison
 
 [Selmer/Primary.lean](Selmer/Primary.lean) is the single import for native

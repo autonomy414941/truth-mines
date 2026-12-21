@@ -128,18 +128,30 @@ omit [Fact p.Prime] in
   unfold corestrict
   rfl
 
+/-- The theta element for an arbitrary positive conductor, in the native
+group ring of its residue units. -/
+@[no_expose] def thetaAtConductor (R : Type*) [CommRing R] (N m : ℕ) [NeZero m]
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) : MonoidAlgebra R (ZMod m)ˣ :=
+  MonoidAlgebra.ofCoeff (Finsupp.equivFunOnFinite.symm fun u ↦
+    symbolAt N φ (((u : ZMod m).val : ℚ)/(m : ℚ)))
+
+@[simp] theorem thetaAtConductor_coeff (R : Type*) [CommRing R] (N m : ℕ) [NeZero m]
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (u : (ZMod m)ˣ) :
+    (thetaAtConductor R N m φ).coeff u = symbolAt N φ (((u : ZMod m).val : ℚ)/(m : ℚ)) := by
+  unfold thetaAtConductor
+  rfl
+
 /-- The theta element over the native full finite cyclotomic group ring. -/
 @[no_expose] def theta (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) :
     MonoidAlgebra R (CycUnits p n) :=
-  MonoidAlgebra.ofCoeff (Finsupp.equivFunOnFinite.symm fun u ↦
-    symbolAt N φ (((u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n))
+  thetaAtConductor R N (p^n) φ
 
 omit [Fact p.Prime] in
 @[simp] theorem theta_coeff (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (u : CycUnits p n) :
     (theta p R N n φ).coeff u = symbolAt N φ (((u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n) := by
   unfold theta
-  rfl
+  rw [thetaAtConductor_coeff,Nat.cast_pow]
 
 /-- A coefficient of the projection sums precisely over its fiber. -/
 theorem project_coeff (n : ℕ) (x : MonoidAlgebra R (CycUnits p (n+1))) (u : CycUnits p n) :
@@ -299,6 +311,17 @@ private theorem unit_root_relation (a : R) (α : Rˣ)
   (((α⁻¹ : Rˣ) : R)^(n+1)) • (theta p R N (n+1) φ -
     ((α⁻¹ : Rˣ) : R) • corestrict p R n (theta p R N n φ))
 
+/-- Coefficients of the stabilized finite theta element use the lower
+coefficient at the reduced unit. -/
+theorem stabilizedTheta_coeff_reduce (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
+    (α : Rˣ) (u : CycUnits p (n+1)) :
+    (stabilizedTheta p R N n φ α).coeff u =
+      (((α⁻¹ : Rˣ) : R)^(n+1)) * ((theta p R N (n+1) φ).coeff u -
+        ((α⁻¹ : Rˣ) : R)*(theta p R N n φ).coeff (reduce p n u)) := by
+  unfold stabilizedTheta
+  simp only [MonoidAlgebra.coeff_smul_apply,MonoidAlgebra.coeff_sub,Finsupp.sub_apply,
+    smul_eq_mul,corestrict_coeff]
+
 /-- The coefficient formula for stabilization over the same general coefficient ring. -/
 theorem stabilizedTheta_coeff (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (α : Rˣ) (u : CycUnits p (n+1)) :
@@ -307,10 +330,7 @@ theorem stabilizedTheta_coeff (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projecti
         (symbolAt N φ (((u : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1)) -
          ((α⁻¹ : Rˣ) : R) *
            symbolAt N φ ((p : ℚ) * (((u : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1)))) := by
-  unfold stabilizedTheta
-  simp only [MonoidAlgebra.coeff_smul,MonoidAlgebra.coeff_sub,Finsupp.smul_apply,
-    Finsupp.sub_apply,smul_eq_mul,corestrict_coeff]
-  rw [theta_coeff_reduce,theta_coeff]
+  rw [stabilizedTheta_coeff_reduce, theta_coeff_reduce, theta_coeff]
 
 /-- The classical stabilization yields projectively compatible finite
 group-ring elements on all positive conductor layers. -/
