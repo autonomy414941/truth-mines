@@ -2497,5 +2497,1051 @@ theorem patchStopTime_lipschitzOn {M : Type*} [TopologicalSpace M]
       _ = ε := mul_div_cancel₀ ε hden_pos.ne'
   exact ⟨hlip, hcont⟩
 
+
+/-! ## Section 3B. Global `C^∞` Inverse `E⁻¹`, Unique Interior Tip `(s_*, y_*)`, and `C^∞` Strictly Spacelike Lateral Exit -/
+
+/-! ### 3B.1. Global `C^∞` Inverse `patchGlobalInv4` on `fullOpenCone4` and `(DE)⁻¹` Bounds -/
+
+/-- Global inverse `(patchPos4 Z)⁻¹ : fullOpenCone4 a → patchFullDomain R a 𝒟_open Z` defined via
+`Function.invFunOn`. -/
+def patchGlobalInv4 (R a : ℝ) (𝒟_open : Set (ℝ × Vec3)) (Z : ℝ × Vec3 → State20) :
+    SpacetimePt4 → ℝ × Vec3 :=
+  Function.invFunOn (patchPos4 Z) (patchFullDomain R a 𝒟_open Z)
+
+/-- **Global `C^∞` Diffeomorphism Inverse `patchGlobalInv4` and `(DE)⁻¹` Derivative Bounds**:
+On any `StrictlyOutflowingWindow4 dev R Λ Φ` (`R > 0`, `Λ ≥ 2`) with anchor `A`,
+`E_inv := patchGlobalInv4 R A.a A.𝒟_open A.Z` satisfies:
+1. `Set.BijOn E_inv (fullOpenCone4 A.a) (patchFullDomain R A.a A.𝒟_open A.Z)`,
+   `E_inv (patchPos4 A.Z p) = p` on `patchFullDomain`, and `patchPos4 A.Z (E_inv q) = q` on
+   `fullOpenCone4 A.a`;
+2. `ContDiffOn ℝ ⊤ E_inv (fullOpenCone4 A.a)`;
+3. at every `q ∈ fullOpenCone4 A.a` and `X : SpacetimePt4`,
+   `(fderiv ℝ E_inv q X).1 = - Xᵀ (g4 q) (U(E_inv q))` and
+   `‖fderiv ℝ E_inv q X‖ ≤ 7 * Λ² * A.C_boot * (R / (-q 0))^(1 / 10000) * ‖X‖`. -/
+theorem patchGlobalInv4_smooth_and_fderiv_bounds {M : Type*} [TopologicalSpace M]
+    (dev : VacuumDevelopment4 M) {R Λ : ℝ} (hR : 0 < R) (hΛ : (2 : ℝ) ≤ Λ)
+    {Φ : SpacetimePt4 → M} (W : StrictlyOutflowingWindow4 dev R Λ Φ)
+    (A : NormalGeodesicAnchorData4 dev R Λ Φ W.toShrinkingVacuumEndWindow4) :
+    let E_inv := patchGlobalInv4 R A.a A.𝒟_open A.Z
+    let 𝒟_full := patchFullDomain R A.a A.𝒟_open A.Z
+    Set.BijOn E_inv (fullOpenCone4 A.a) 𝒟_full ∧
+    (∀ p ∈ 𝒟_full, E_inv (patchPos4 A.Z p) = p) ∧
+    (∀ q ∈ fullOpenCone4 A.a, patchPos4 A.Z (E_inv q) = q) ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) E_inv (fullOpenCone4 A.a) ∧
+    (∀ q ∈ fullOpenCone4 A.a, ∀ X : SpacetimePt4,
+      (fderiv ℝ E_inv q X).1 =
+        - dotProduct (fun μ => X μ)
+            (((dev.pullbackMetric Φ) q).mulVec (patchFrame4 A.Z (E_inv q) 0)) ∧
+      ‖fderiv ℝ E_inv q X‖ ≤
+        7 * Λ ^ 2 * A.C_boot * (R / (-q 0)) ^ ((1 : ℝ) / 10000) * ‖X‖) := by
+  intro E_inv 𝒟_full
+  have hΛ_pos : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
+  have hZ_adm : ∀ p ∈ A.𝒟_open,
+      state20Pos (A.Z p) ∈ windowAdmOpen4 W.toShrinkingVacuumEndWindow4 :=
+    fun p hp => (A.hZ_star p hp).2.1
+  obtain ⟨hpos_cd, _, _, _, _, _, _, _, _⟩ :=
+    patch_smoothness_and_initial dev W.toShrinkingVacuumEndWindow4 A.a
+      A.h𝒟_open A.hZ_cd A.hZ_zero hZ_adm
+  obtain ⟨_, _, _, hfull_iff, ⟨hfull_sub, hfull_open, _⟩, _⟩ :=
+    patchStopTime_props_and_open_domain dev hΛ W A
+  obtain ⟨_, _, hfull_bij⟩ := patchPos4_proper_and_global_bijOn dev hR hΛ W A
+  have hleft_inv : ∀ p ∈ 𝒟_full, E_inv (patchPos4 A.Z p) = p := by
+    intro p hp
+    have hex : ∃ p' ∈ 𝒟_full, patchPos4 A.Z p' = patchPos4 A.Z p := ⟨p, hp, rfl⟩
+    have hpos := Function.invFunOn_pos hex
+    exact hfull_bij.injOn hpos.1 hp hpos.2
+  have hmaps_inv : Set.MapsTo E_inv (fullOpenCone4 A.a) 𝒟_full := by
+    intro q hq
+    obtain ⟨p, hp, rfl⟩ := hfull_bij.surjOn hq
+    rwa [hleft_inv p hp]
+  have hright_inv : ∀ q ∈ fullOpenCone4 A.a, patchPos4 A.Z (E_inv q) = q := by
+    intro q hq
+    obtain ⟨p, hp, rfl⟩ := hfull_bij.surjOn hq
+    rw [hleft_inv p hp]
+  have hbij_inv : Set.BijOn E_inv (fullOpenCone4 A.a) 𝒟_full := by
+    refine ⟨hmaps_inv, ?_, ?_⟩
+    · intro q₁ hq₁ q₂ hq₂ heq
+      rw [← hright_inv q₁ hq₁, ← hright_inv q₂ hq₂, heq]
+    · intro p hp
+      exact ⟨patchPos4 A.Z p, hfull_bij.mapsTo hp, hleft_inv p hp⟩
+  -- Local identification with `localInverse` at every `q ∈ fullOpenCone4 A.a`.
+  have hloc_smooth_and_deriv : ∀ q ∈ fullOpenCone4 A.a,
+      ContDiffAt ℝ (⊤ : ℕ∞) E_inv q ∧
+      ∀ X : SpacetimePt4,
+        (fderiv ℝ E_inv q X).1 =
+          - dotProduct (fun μ => X μ)
+              (((dev.pullbackMetric Φ) q).mulVec (patchFrame4 A.Z (E_inv q) 0)) ∧
+        ‖fderiv ℝ E_inv q X‖ ≤
+          7 * Λ ^ 2 * A.C_boot * (R / (-q 0)) ^ ((1 : ℝ) / 10000) * ‖X‖ := by
+    intro q hq
+    let p := E_inv q
+    have hp_full : p ∈ 𝒟_full := hmaps_inv hq
+    have hEp : patchPos4 A.Z p = q := hright_inv q hq
+    have hf := (hfull_iff p).mp hp_full
+    have hrb := A.hray_bounds hf.2.1 hf.1.le hf.2.2.1.2
+    have hb_le : - dotProduct (patchFrame4 A.Z p 0)
+          (((dev.pullbackMetric Φ) (patchPos4 A.Z p)).mulVec
+            (admObserverVec4 (dev.pullbackMetric Φ) (patchPos4 A.Z p))) ≤
+        A.C_boot * (R / (-(patchPos4 A.Z p) 0)) ^ ((1 : ℝ) / 10000) := hrb.2.2.2.2.1
+    obtain ⟨DE_equiv, hstrict, hsymm_bd⟩ := hrb.2.2.2.2.2.2.2.2.2.2.2.1
+    let e0 := hstrict.toOpenPartialHomeomorph (patchPos4 A.Z)
+    let e_loc := e0.restrOpen 𝒟_full hfull_open
+    have hp_src : p ∈ e_loc.source :=
+      ⟨hstrict.mem_toOpenPartialHomeomorph_source, hp_full⟩
+    have hq_tgt : q ∈ e_loc.target := by
+      rw [← hEp]; exact e_loc.map_source hp_src
+    let W_q : Set SpacetimePt4 := e_loc.target ∩ fullOpenCone4 A.a
+    have hW_open : IsOpen W_q := e_loc.open_target.inter (isOpen_fullOpenCone4 A.a)
+    have hq_W : q ∈ W_q := ⟨hq_tgt, hq⟩
+    have hev_eq : E_inv =ᶠ[nhds q] hstrict.localInverse (patchPos4 A.Z) DE_equiv p := by
+      filter_upwards [hW_open.mem_nhds hq_W] with q' hq'
+      have hm := e_loc.map_target hq'.1
+      have h1 : E_inv q' ∈ 𝒟_full := hmaps_inv hq'.2
+      have h2 : e_loc.symm q' ∈ 𝒟_full := hm.2
+      have heq_E : patchPos4 A.Z (E_inv q') = patchPos4 A.Z (e_loc.symm q') := by
+        rw [hright_inv q' hq'.2]
+        exact (e_loc.right_inv hq'.1).symm
+      exact hfull_bij.injOn h1 h2 heq_E
+    have hcd_p : ContDiffAt ℝ (⊤ : ℕ∞) (patchPos4 A.Z) p :=
+      hpos_cd.contDiffAt (A.h𝒟_open.mem_nhds (hfull_sub hp_full))
+    have hcd_loc : ContDiffAt ℝ (⊤ : ℕ∞)
+        (hcd_p.localInverse hstrict.hasFDerivAt (by simp)) (patchPos4 A.Z p) :=
+      hcd_p.to_localInverse hstrict.hasFDerivAt (by simp)
+    rw [hEp] at hcd_loc
+    have hcd_q : ContDiffAt ℝ (⊤ : ℕ∞) E_inv q :=
+      hcd_loc.congr_of_eventuallyEq hev_eq
+    have hfd_loc : HasFDerivAt (hstrict.localInverse (patchPos4 A.Z) DE_equiv p)
+        (DE_equiv.symm : SpacetimePt4 →L[ℝ] (ℝ × Vec3)) (patchPos4 A.Z p) :=
+      hstrict.to_localInverse.hasFDerivAt
+    rw [hEp] at hfd_loc
+    have hfd_q : HasFDerivAt E_inv (DE_equiv.symm : SpacetimePt4 →L[ℝ] (ℝ × Vec3)) q :=
+      hfd_loc.congr_of_eventuallyEq hev_eq
+    have hfderiv_eq : fderiv ℝ E_inv q = (DE_equiv.symm : SpacetimePt4 →L[ℝ] (ℝ × Vec3)) :=
+      hfd_q.fderiv
+    refine ⟨hcd_q, fun X => ?_⟩
+    rw [hfderiv_eq]
+    change (DE_equiv.symm X).1 = _ ∧ ‖DE_equiv.symm X‖ ≤ _
+    obtain ⟨hfst, hnorm_le⟩ := hsymm_bd X
+    rw [hEp] at hfst hnorm_le hb_le
+    refine ⟨hfst, le_trans hnorm_le ?_⟩
+    have hm : 7 * Λ ^ 2 * (- dotProduct (patchFrame4 A.Z p 0)
+        (((dev.pullbackMetric Φ) q).mulVec (admObserverVec4 (dev.pullbackMetric Φ) q))) * ‖X‖ ≤
+        7 * Λ ^ 2 * (A.C_boot * (R / (-q 0)) ^ ((1 : ℝ) / 10000)) * ‖X‖ :=
+      mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hb_le (by positivity))
+        (norm_nonneg X)
+    linarith only [hm]
+  have hcd_on : ContDiffOn ℝ (⊤ : ℕ∞) E_inv (fullOpenCone4 A.a) :=
+    fun q hq => (hloc_smooth_and_deriv q hq).1.contDiffWithinAt
+  exact ⟨hbij_inv, hleft_inv, hright_inv, hcd_on,
+    fun q hq X => (hloc_smooth_and_deriv q hq).2 X⟩
+
+/-! ### 3B.2. Slice Shrinkage, Central Reparametrization, and Unique Interior Tip `(s_*, y_*)` -/
+
+lemma mkSpacetimePt4_reconstruct (q : SpacetimePt4) :
+    mkSpacetimePt4 (q 0) (spatialPart4 q) = q := by
+  apply PiLp.ext
+  intro μ
+  fin_cases μ <;> rfl
+
+lemma mkSpacetimePt4_linear_decomp (t : ℝ) (x : Vec3) :
+    mkSpacetimePt4 t x = t • basisE4 0 + mkSpacetimePt4 0 x := by
+  apply PiLp.ext
+  intro μ
+  fin_cases μ <;>
+    simp [mkSpacetimePt4, basisE4, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+
+lemma mkSpacetimePt4_zero_smul (θ : ℝ) (x : Vec3) :
+    mkSpacetimePt4 0 (θ • x) = θ • mkSpacetimePt4 0 x := by
+  apply PiLp.ext
+  intro μ
+  fin_cases μ <;>
+    simp [mkSpacetimePt4, PiLp.smul_apply, smul_eq_mul]
+
+lemma norm_basisE4_zero : ‖basisE4 0‖ = 1 := by
+  have hsq : ‖basisE4 0‖ ^ 2 = 1 ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_four]
+    simp [basisE4]
+  exact le_antisymm (le_of_sq_le_sq hsq.le zero_le_one)
+    (le_of_sq_le_sq hsq.symm.le (norm_nonneg _))
+
+/-- **Unique Interior Tip `(s_*, y_*)`, Uniform `O((-t)^(9999 / 10000))` Tip Convergence of `E_inv`,
+and Lateral-Exit Classification of `ball 0 A.a \ {y_*}`**:
+On any `StrictlyOutflowingWindow4 dev R Λ Φ` (`R > 0`, `Λ ≥ 2`) with anchor `A`, there exists a
+unique interior label `y_* ∈ Metric.ball (0 : Vec3) A.a` (`‖y_*‖ < A.a`) such that, setting
+`s_* := patchStopTime R A.𝒟_open A.Z y_*`:
+1. `0 < s_*`;
+2. for every `q ∈ fullOpenCone4 A.a`,
+   `‖patchGlobalInv4 R A.a A.𝒟_open A.Z q - (s_*, y_*)‖ ≤
+     15 * Λ ^ 2 * A.C_boot * R ^ (1 / 10000) * (-q 0) ^ (9999 / 10000)`;
+3. `Filter.Tendsto (fun s => patchPos4 A.Z (s, y_*)) (𝓝[<] s_*) (nhds 0)`;
+4. `y_*` is the unique tip ray in `ball 0 A.a`: every `y ∈ Metric.ball (0 : Vec3) A.a` with
+   `y ≠ y_*` exits through the lateral boundary before `t = 0`:
+   `(L y, y) ∈ A.𝒟_open ∧ patchPos4 A.Z (L y, y) ∈ shrinkingCone4 R ∧
+    ‖spatialPart4 (patchPos4 A.Z (L y, y))‖ = -(patchPos4 A.Z (L y, y)) 0`. -/
+theorem patchGlobalInv4_unique_interior_tip {M : Type*} [TopologicalSpace M]
+    (dev : VacuumDevelopment4 M) {R Λ : ℝ} (hR : 0 < R) (hΛ : (2 : ℝ) ≤ Λ)
+    {Φ : SpacetimePt4 → M} (W : StrictlyOutflowingWindow4 dev R Λ Φ)
+    (A : NormalGeodesicAnchorData4 dev R Λ Φ W.toShrinkingVacuumEndWindow4) :
+    let L := patchStopTime R A.𝒟_open A.Z
+    let E_inv := patchGlobalInv4 R A.a A.𝒟_open A.Z
+    ∃ y_tip ∈ Metric.ball (0 : Vec3) A.a,
+      0 < L y_tip ∧
+      (∀ q ∈ fullOpenCone4 A.a,
+        ‖E_inv q - (L y_tip, y_tip)‖ ≤
+          15 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000) * (-q 0) ^ ((9999 : ℝ) / 10000)) ∧
+      Filter.Tendsto (fun s => patchPos4 A.Z (s, y_tip)) (𝓝[<] (L y_tip)) (nhds 0) ∧
+      (∀ y ∈ Metric.ball (0 : Vec3) A.a,
+        Filter.Tendsto (fun s => patchPos4 A.Z (s, y)) (𝓝[<] (L y)) (nhds 0) → y = y_tip) ∧
+      (∀ y ∈ Metric.ball (0 : Vec3) A.a, y ≠ y_tip →
+        (L y, y) ∈ A.𝒟_open ∧
+        patchPos4 A.Z (L y, y) ∈ shrinkingCone4 R ∧
+        ‖spatialPart4 (patchPos4 A.Z (L y, y))‖ = -(patchPos4 A.Z (L y, y)) 0) := by
+  intro L E_inv
+  have hΛ_pos : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
+  have hC_pos : 0 < A.C_boot := lt_of_lt_of_le zero_lt_one A.hC_boot
+  have hZ_adm : ∀ p ∈ A.𝒟_open,
+      state20Pos (A.Z p) ∈ windowAdmOpen4 W.toShrinkingVacuumEndWindow4 :=
+    fun p hp => (A.hZ_star p hp).2.1
+  obtain ⟨hpos_cd, _, _, _, _, _, _, _, hinit0⟩ :=
+    patch_smoothness_and_initial dev W.toShrinkingVacuumEndWindow4 A.a
+      A.h𝒟_open A.hZ_cd A.hZ_zero hZ_adm
+  obtain ⟨hbasic, hrim, hint_ball, hfull_iff, ⟨hfull_sub, _, _⟩, hdichot⟩ :=
+    patchStopTime_props_and_open_domain dev hΛ W A
+  obtain ⟨_, hL_cont⟩ := patchStopTime_lipschitzOn dev hΛ W A
+  obtain ⟨hbij_inv, hleft_inv, hright_inv, hEinv_cd, hEinv_bd⟩ :=
+    patchGlobalInv4_smooth_and_fderiv_bounds dev hR hΛ W A
+  let K₀ : ℝ := 7 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000)
+  have hK₀_pos : 0 < K₀ := by
+    dsimp only [K₀]
+    have h1 := Real.rpow_pos_of_pos hR ((1 : ℝ) / 10000)
+    positivity
+  -- 1. Slice diameter shrinkage: `‖E_inv q - E_inv (mkSpacetimePt4 (q 0) 0)‖ ≤ K₀ * (-q 0)^(9999/10000)`.
+  have hslice_shrink : ∀ q ∈ fullOpenCone4 A.a,
+      ‖E_inv q - E_inv (mkSpacetimePt4 (q 0) 0)‖ ≤
+        K₀ * (-q 0) ^ ((9999 : ℝ) / 10000) := by
+    intro q hq
+    let t := q 0
+    let x := spatialPart4 q
+    have ht_gt : -A.a < t := hq.1
+    have ht_lt : t < 0 := hq.2.1
+    have hneg_pos : 0 < -t := neg_pos.mpr ht_lt
+    have hx_lt : ‖x‖ < -t := hq.2.2
+    let σ : ℝ → SpacetimePt4 := fun θ => mkSpacetimePt4 t (θ • x)
+    have hσ_mem : ∀ θ ∈ Icc (0 : ℝ) 1, σ θ ∈ fullOpenCone4 A.a := by
+      intro θ hθ
+      refine ⟨?_, ?_, ?_⟩
+      · dsimp only [σ]; rw [mkSpacetimePt4_zero]; exact ht_gt
+      · dsimp only [σ]; rw [mkSpacetimePt4_zero]; exact ht_lt
+      · dsimp only [σ]
+        rw [mkSpacetimePt4_zero, spatialPart4_mkSpacetimePt4, norm_smul,
+          Real.norm_of_nonneg hθ.1]
+        calc θ * ‖x‖ ≤ 1 * ‖x‖ := mul_le_mul_of_nonneg_right hθ.2 (norm_nonneg x)
+          _ = ‖x‖ := one_mul _
+          _ < -t := hx_lt
+    have hσ_d : ∀ θ : ℝ, HasDerivAt σ (mkSpacetimePt4 0 x) θ := by
+      intro θ
+      have hfn : σ = fun ξ : ℝ => t • basisE4 0 + ξ • mkSpacetimePt4 0 x := by
+        funext ξ
+        dsimp only [σ]
+        rw [mkSpacetimePt4_linear_decomp, mkSpacetimePt4_zero_smul]
+      rw [hfn]
+      exact (((hasDerivAt_id' θ).smul_const (mkSpacetimePt4 0 x)).const_add
+        (t • basisE4 0)).congr_deriv (by simp)
+    have hcomp_d : ∀ θ ∈ Icc (0 : ℝ) 1,
+        HasDerivWithinAt (fun ξ => E_inv (σ ξ))
+          (fderiv ℝ E_inv (σ θ) (mkSpacetimePt4 0 x)) (Icc 0 1) θ := by
+      intro θ hθ
+      have hcd1 : ContDiffAt ℝ 1 E_inv (σ θ) :=
+        ((hEinv_cd.contDiffAt ((isOpen_fullOpenCone4 A.a).mem_nhds (hσ_mem θ hθ))).of_le (by simp))
+      have hfd := hcd1.differentiableAt (by norm_num) |>.hasFDerivAt
+      exact (show HasDerivAt (E_inv ∘ σ) _ θ from
+        hfd.comp_hasDerivAt θ (hσ_d θ)).hasDerivWithinAt
+    have hcomp_bd : ∀ θ ∈ Icc (0 : ℝ) 1,
+        ‖fderiv ℝ E_inv (σ θ) (mkSpacetimePt4 0 x)‖ ≤
+          K₀ * (-t) ^ ((9999 : ℝ) / 10000) := by
+      intro θ hθ
+      have hbd := (hEinv_bd (σ θ) (hσ_mem θ hθ) (mkSpacetimePt4 0 x)).2
+      have hσ0 : (σ θ) 0 = t := by dsimp only [σ]; rw [mkSpacetimePt4_zero]
+      rw [hσ0, norm_mkSpacetimePt4_zero] at hbd
+      have hdiv_rpow : (R / (-t)) ^ ((1 : ℝ) / 10000) =
+          R ^ ((1 : ℝ) / 10000) * (-t) ^ (-(1 : ℝ) / 10000) := by
+        rw [div_eq_mul_inv, Real.mul_rpow hR.le (inv_nonneg.mpr hneg_pos.le),
+          Real.inv_rpow hneg_pos.le, ← Real.rpow_neg hneg_pos.le]
+        ring_nf
+      have hrpow_mul : (-t) ^ (-(1 : ℝ) / 10000) * (-t) =
+          (-t) ^ ((9999 : ℝ) / 10000) := by
+        calc (-t) ^ (-(1 : ℝ) / 10000) * (-t)
+            = (-t) ^ (-(1 : ℝ) / 10000) * (-t) ^ (1 : ℝ) := by rw [Real.rpow_one]
+          _ = (-t) ^ ((9999 : ℝ) / 10000) := by
+              rw [← Real.rpow_add hneg_pos]; norm_num
+      have hx_le : 7 * Λ ^ 2 * A.C_boot * (R / (-t)) ^ ((1 : ℝ) / 10000) * ‖x‖ ≤
+          7 * Λ ^ 2 * A.C_boot * (R / (-t)) ^ ((1 : ℝ) / 10000) * (-t) :=
+        mul_le_mul_of_nonneg_left hx_lt.le (by
+          have := Real.rpow_pos_of_pos (div_pos hR hneg_pos) ((1 : ℝ) / 10000)
+          positivity)
+      calc ‖fderiv ℝ E_inv (σ θ) (mkSpacetimePt4 0 x)‖
+          ≤ 7 * Λ ^ 2 * A.C_boot * (R / (-t)) ^ ((1 : ℝ) / 10000) * (-t) :=
+            le_trans hbd hx_le
+        _ = K₀ * ((-t) ^ (-(1 : ℝ) / 10000) * (-t)) := by
+            dsimp only [K₀]; rw [hdiv_rpow]; ring
+        _ = K₀ * (-t) ^ ((9999 : ℝ) / 10000) := by rw [hrpow_mul]
+    have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      hcomp_d hcomp_bd (convex_Icc 0 1)
+      (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1)
+      (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1)
+    have hσ1 : σ 1 = q := by
+      dsimp only [σ, t, x]; rw [one_smul, mkSpacetimePt4_reconstruct]
+    have hσ0_pt : σ 0 = mkSpacetimePt4 (q 0) 0 := by
+      dsimp only [σ, t]; rw [zero_smul]
+    rw [hσ1, hσ0_pt] at hmvt
+    simpa only [sub_zero, Real.norm_eq_abs, abs_one, mul_one] using hmvt
+  -- 2. Central axis reparametrization `u = (-t)^(9999 / 10000) ∈ (0, u₀)`.
+  let u₀ : ℝ := A.a ^ ((9999 : ℝ) / 10000)
+  have hu₀_pos : 0 < u₀ := Real.rpow_pos_of_pos A.ha_pos _
+  let q_c : ℝ → SpacetimePt4 := fun u => mkSpacetimePt4 (-(u ^ ((10000 : ℝ) / 9999))) 0
+  have hqc_mem : ∀ u ∈ Ioo 0 u₀, q_c u ∈ fullOpenCone4 A.a := by
+    intro u hu
+    have hu_pow_pos : 0 < u ^ ((10000 : ℝ) / 9999) := Real.rpow_pos_of_pos hu.1 _
+    have hu_pow_lt : u ^ ((10000 : ℝ) / 9999) < A.a := by
+      calc u ^ ((10000 : ℝ) / 9999)
+          < u₀ ^ ((10000 : ℝ) / 9999) :=
+            Real.rpow_lt_rpow hu.1.le hu.2 (by norm_num)
+        _ = A.a := by
+            dsimp only [u₀]
+            rw [← Real.rpow_mul A.ha_pos.le]
+            norm_num
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [q_c]; rw [mkSpacetimePt4_zero]; linarith
+    · dsimp only [q_c]; rw [mkSpacetimePt4_zero]; linarith
+    · dsimp only [q_c]; rw [mkSpacetimePt4_zero, spatialPart4_mkSpacetimePt4, norm_zero]
+      linarith
+  let M_c : ℝ := ((10000 : ℝ) / 9999) * K₀
+  have hMc_pos : 0 < M_c := by dsimp only [M_c]; positivity
+  have hcentral_lip : ∀ u₁ ∈ Ioo 0 u₀, ∀ u₂ ∈ Ioo 0 u₀,
+      ‖E_inv (q_c u₂) - E_inv (q_c u₁)‖ ≤ M_c * ‖u₂ - u₁‖ := by
+    intro u₁ hu₁ u₂ hu₂
+    let a_l := min u₁ u₂
+    let b_r := max u₁ u₂
+    have ha_pos : 0 < a_l := lt_min hu₁.1 hu₂.1
+    have hb_lt : b_r < u₀ := max_lt hu₁.2 hu₂.2
+    have hsub_Ioo : Icc a_l b_r ⊆ Ioo 0 u₀ :=
+      fun u hu => ⟨lt_of_lt_of_le ha_pos hu.1, lt_of_le_of_lt hu.2 hb_lt⟩
+    have hqc_d : ∀ u ∈ Icc a_l b_r,
+        HasDerivWithinAt (fun ξ => E_inv (q_c ξ))
+          (fderiv ℝ E_inv (q_c u)
+            ((-(((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))) • basisE4 0))
+          (Icc a_l b_r) u := by
+      intro u hu
+      have hu_Ioo := hsub_Ioo hu
+      have hrpow_d : HasDerivAt (fun ξ : ℝ => -(ξ ^ ((10000 : ℝ) / 9999)))
+          (-(((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))) u := by
+        have h1 := (Real.hasDerivAt_rpow_const (x := u) (p := (10000 : ℝ) / 9999)
+          (Or.inl hu_Ioo.1.ne')).neg
+        exact h1.congr_deriv (by norm_num)
+      have hq_fn : q_c = fun ξ : ℝ => (-(ξ ^ ((10000 : ℝ) / 9999))) • basisE4 0 := by
+        funext ξ
+        dsimp only [q_c]
+        rw [mkSpacetimePt4_linear_decomp]
+        have h00 : mkSpacetimePt4 0 0 = 0 := by
+          apply PiLp.ext; intro μ; fin_cases μ <;> simp [mkSpacetimePt4]
+        rw [h00, add_zero]
+      have hqd_u : HasDerivAt q_c
+          ((-(((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))) • basisE4 0) u := by
+        rw [hq_fn]; exact hrpow_d.smul_const (basisE4 0)
+      have hcd1 : ContDiffAt ℝ 1 E_inv (q_c u) :=
+        (hEinv_cd.contDiffAt ((isOpen_fullOpenCone4 A.a).mem_nhds (hqc_mem u hu_Ioo))).of_le
+          (by simp)
+      exact (show HasDerivAt (E_inv ∘ q_c) _ u from
+        (hcd1.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt u hqd_u).hasDerivWithinAt
+    have hqc_bd : ∀ u ∈ Icc a_l b_r,
+        ‖fderiv ℝ E_inv (q_c u)
+          ((-(((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))) • basisE4 0)‖ ≤ M_c := by
+      intro u hu
+      have hu_Ioo := hsub_Ioo hu
+      have hu_pos : 0 < u := hu_Ioo.1
+      have hbd := (hEinv_bd (q_c u) (hqc_mem u hu_Ioo)
+        ((-(((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))) • basisE4 0)).2
+      have hqc0 : -((q_c u) 0) = u ^ ((10000 : ℝ) / 9999) := by
+        dsimp only [q_c]; rw [mkSpacetimePt4_zero, neg_neg]
+      rw [hqc0] at hbd
+      have hvel_norm : ‖(-(((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))) • basisE4 0‖ =
+          ((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999) := by
+        have hpos_v : 0 < ((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999) := by
+          have := Real.rpow_pos_of_pos hu_pos ((1 : ℝ) / 9999)
+          positivity
+        rw [norm_smul, norm_basisE4_zero, mul_one, Real.norm_eq_abs, abs_neg,
+          abs_of_pos hpos_v]
+      rw [hvel_norm] at hbd
+      have hcancel : (R / u ^ ((10000 : ℝ) / 9999)) ^ ((1 : ℝ) / 10000) *
+          (((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999)) =
+          ((10000 : ℝ) / 9999) * R ^ ((1 : ℝ) / 10000) := by
+        have hup : 0 < u ^ ((10000 : ℝ) / 9999) := Real.rpow_pos_of_pos hu_pos _
+        rw [div_eq_mul_inv, Real.mul_rpow hR.le (inv_nonneg.mpr hup.le),
+          Real.inv_rpow hup.le, ← Real.rpow_mul hu_pos.le,
+          ← Real.rpow_neg hu_pos.le]
+        have hexp : -(((10000 : ℝ) / 9999) * ((1 : ℝ) / 10000)) = -((1 : ℝ) / 9999) := by
+          norm_num
+        rw [hexp]
+        have hprod : u ^ (-((1 : ℝ) / 9999)) * u ^ ((1 : ℝ) / 9999) = 1 := by
+          rw [← Real.rpow_add hu_pos]
+          norm_num
+        calc R ^ ((1 : ℝ) / 10000) * u ^ (-((1 : ℝ) / 9999)) *
+              (((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))
+            = ((10000 : ℝ) / 9999) * R ^ ((1 : ℝ) / 10000) *
+                (u ^ (-((1 : ℝ) / 9999)) * u ^ ((1 : ℝ) / 9999)) := by ring
+          _ = ((10000 : ℝ) / 9999) * R ^ ((1 : ℝ) / 10000) := by rw [hprod, mul_one]
+      refine le_trans hbd ?_
+      have heq_rhs : 7 * Λ ^ 2 * A.C_boot *
+          (R / u ^ ((10000 : ℝ) / 9999)) ^ ((1 : ℝ) / 10000) *
+          (((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999)) = M_c := by
+        calc _ = 7 * Λ ^ 2 * A.C_boot *
+              ((R / u ^ ((10000 : ℝ) / 9999)) ^ ((1 : ℝ) / 10000) *
+                (((10000 : ℝ) / 9999) * u ^ ((1 : ℝ) / 9999))) := by ring
+          _ = 7 * Λ ^ 2 * A.C_boot * (((10000 : ℝ) / 9999) * R ^ ((1 : ℝ) / 10000)) := by
+              rw [hcancel]
+          _ = M_c := by dsimp only [M_c, K₀]; ring
+      rw [heq_rhs]
+    exact Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      hqc_d hqc_bd (convex_Icc a_l b_r)
+      ⟨min_le_left u₁ u₂, le_max_left u₁ u₂⟩
+      ⟨min_le_right u₁ u₂, le_max_right u₁ u₂⟩
+  -- 3. Cauchy convergence along `u_seq n = u₀ / (n + 2)` to `p_tip = (s_tip, y_tip)`.
+  let u_seq : ℕ → ℝ := fun n => u₀ / ((n : ℝ) + 2)
+  have hu_seq_Ioo : ∀ n : ℕ, u_seq n ∈ Ioo 0 u₀ := by
+    intro n
+    have hden : (1 : ℝ) < (n : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+    exact ⟨div_pos hu₀_pos (by linarith), div_lt_self hu₀_pos hden⟩
+  have hu_seq_tend : Filter.Tendsto u_seq Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop
+      (Filter.tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop)
+  let p_seq : ℕ → ℝ × Vec3 := fun n => E_inv (q_c (u_seq n))
+  have hp_seq_cauchy : CauchySeq p_seq := by
+    rw [Metric.cauchySeq_iff]
+    intro ε hε_pos
+    obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hu_seq_tend (ε / (2 * M_c))
+      (div_pos hε_pos (by positivity))
+    refine ⟨N, fun m hm n hn => ?_⟩
+    rw [dist_eq_norm]
+    have h1 := hcentral_lip (u_seq n) (hu_seq_Ioo n) (u_seq m) (hu_seq_Ioo m)
+    have h2 : ‖u_seq m - u_seq n‖ < ε / M_c := by
+      have hm0 := hN m hm
+      have hn0 := hN n hn
+      rw [Real.dist_eq, sub_zero] at hm0 hn0
+      rw [Real.norm_eq_abs]
+      calc |u_seq m - u_seq n|
+          ≤ |u_seq m| + |u_seq n| := abs_sub _ _
+        _ < ε / (2 * M_c) + ε / (2 * M_c) := add_lt_add hm0 hn0
+        _ = ε / M_c := by ring
+    calc ‖p_seq m - p_seq n‖
+        ≤ M_c * ‖u_seq m - u_seq n‖ := h1
+      _ < M_c * (ε / M_c) := mul_lt_mul_of_pos_left h2 hMc_pos
+      _ = ε := mul_div_cancel₀ ε hMc_pos.ne'
+  obtain ⟨p_tip, hp_tip_tend⟩ := cauchySeq_tendsto_of_complete hp_seq_cauchy
+  let s_tip : ℝ := p_tip.1
+  let y_tip : Vec3 := p_tip.2
+  have hp_tip_eq : p_tip = (s_tip, y_tip) := rfl
+  -- Bound `‖E_inv (q_c u) - p_tip‖ ≤ M_c * u` for all `u ∈ Ioo 0 u₀`.
+  have hcentral_to_tip : ∀ u ∈ Ioo 0 u₀, ‖E_inv (q_c u) - p_tip‖ ≤ M_c * u := by
+    intro u hu
+    have hlim_l : Filter.Tendsto (fun n => ‖E_inv (q_c u) - p_seq n‖)
+        Filter.atTop (nhds ‖E_inv (q_c u) - p_tip‖) :=
+      ((tendsto_const_nhds.sub hp_tip_tend).norm)
+    have hlim_r : Filter.Tendsto (fun n => M_c * ‖u - u_seq n‖)
+        Filter.atTop (nhds (M_c * u)) := by
+      have h1 := ((tendsto_const_nhds (x := u)).sub hu_seq_tend).norm.const_mul M_c
+      simpa only [sub_zero, Real.norm_of_nonneg hu.1.le] using h1
+    have hdiff_nn : 0 ≤ M_c * u - ‖E_inv (q_c u) - p_tip‖ :=
+      ge_of_tendsto (hlim_r.sub hlim_l)
+        (Filter.Eventually.of_forall fun n =>
+          sub_nonneg.mpr (hcentral_lip (u_seq n) (hu_seq_Ioo n) u hu))
+    linarith only [hdiff_nn]
+  -- Global tip convergence rate on `fullOpenCone4 A.a`.
+  have hglobal_tip_bd : ∀ q ∈ fullOpenCone4 A.a,
+      ‖E_inv q - p_tip‖ ≤
+        15 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000) * (-q 0) ^ ((9999 : ℝ) / 10000) := by
+    intro q hq
+    let u := (-q 0) ^ ((9999 : ℝ) / 10000)
+    have hneg_pos : 0 < -q 0 := neg_pos.mpr hq.2.1
+    have hneg_lt : -q 0 < A.a := by linarith [hq.1]
+    have hu_Ioo : u ∈ Ioo 0 u₀ :=
+      ⟨Real.rpow_pos_of_pos hneg_pos _,
+       Real.rpow_lt_rpow hneg_pos.le hneg_lt (by norm_num)⟩
+    have hqcu_eq : q_c u = mkSpacetimePt4 (q 0) 0 := by
+      dsimp only [q_c, u]
+      rw [← Real.rpow_mul hneg_pos.le]
+      have hexp : ((9999 : ℝ) / 10000) * ((10000 : ℝ) / 9999) = 1 := by norm_num
+      rw [hexp, Real.rpow_one, neg_neg]
+    have h1 := hslice_shrink q hq
+    have h2 := hcentral_to_tip u hu_Ioo
+    rw [hqcu_eq] at h2
+    have htri : ‖E_inv q - p_tip‖ ≤
+        ‖E_inv q - E_inv (mkSpacetimePt4 (q 0) 0)‖ +
+          ‖E_inv (mkSpacetimePt4 (q 0) 0) - p_tip‖ := by
+      have h := norm_add_le (E_inv q - E_inv (mkSpacetimePt4 (q 0) 0))
+        (E_inv (mkSpacetimePt4 (q 0) 0) - p_tip)
+      rwa [sub_add_sub_cancel] at h
+    have h15 : K₀ + M_c ≤ 15 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000) := by
+      dsimp only [M_c, K₀]
+      have hpos_prod : 0 ≤ Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000) := by
+        have := Real.rpow_pos_of_pos hR ((1 : ℝ) / 10000)
+        positivity
+      nlinarith only [hpos_prod]
+    have hu_nn : 0 ≤ u := hu_Ioo.1.le
+    calc ‖E_inv q - p_tip‖
+        ≤ (K₀ + M_c) * u := by dsimp only [u] at h2 ⊢; linarith only [htri, h1, h2]
+      _ ≤ (15 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000)) * u :=
+          mul_le_mul_of_nonneg_right h15 hu_nn
+  -- 4. Quarter-cone crossing gives `0 < s_tip`, `y_tip ∈ ball 0 A.a`, and `s_tip = L y_tip`.
+  have hp_seq_full : ∀ n : ℕ, p_seq n ∈ patchFullDomain R A.a A.𝒟_open A.Z :=
+    fun n => hbij_inv.mapsTo (hqc_mem (u_seq n) (hu_seq_Ioo n))
+  have hs_seq_tend : Filter.Tendsto (fun n => (p_seq n).1) Filter.atTop (nhds s_tip) :=
+    continuous_fst.continuousAt.tendsto.comp hp_tip_tend
+  have hy_seq_tend : Filter.Tendsto (fun n => (p_seq n).2) Filter.atTop (nhds y_tip) :=
+    continuous_snd.continuousAt.tendsto.comp hp_tip_tend
+  have hy_tip_cb : y_tip ∈ Metric.closedBall (0 : Vec3) A.a :=
+    Metric.isClosed_closedBall.mem_of_tendsto hy_seq_tend
+      (Filter.Eventually.of_forall fun n =>
+        Metric.ball_subset_closedBall (hp_seq_full n).2.1)
+  have hs_tip_le_L : s_tip ≤ L y_tip := by
+    have hL_seq_tend : Filter.Tendsto (fun n => L (p_seq n).2) Filter.atTop (nhds (L y_tip)) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε_pos
+      obtain ⟨δ, hδ_pos, hL_ball⟩ :=
+        Metric.continuousWithinAt_iff.mp (hL_cont y_tip hy_tip_cb) ε hε_pos
+      obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hy_seq_tend δ hδ_pos
+      exact ⟨N, fun n hn =>
+        hL_ball (Metric.ball_subset_closedBall (hp_seq_full n).2.1) (hN n hn)⟩
+    have hdiff_nn : 0 ≤ L y_tip - s_tip :=
+      ge_of_tendsto (hL_seq_tend.sub hs_seq_tend)
+        (Filter.Eventually.of_forall fun n => sub_nonneg.mpr (hp_seq_full n).2.2.le)
+    linarith only [hdiff_nn]
+  -- Show `0 < s_tip` by crossing `t = -3 * A.a / 4` inside `𝒟_trunc(A.a / 2)`.
+  have hs_tip_pos : 0 < s_tip := by
+    let r_half : ℝ := A.a / 2
+    have hr_half_pos : 0 < r_half := half_pos A.ha_pos
+    let M_half : ℝ := Λ * A.C_boot * (R / r_half) ^ ((1 : ℝ) / 10000)
+    have hM_half_pos : 0 < M_half := by
+      dsimp only [M_half]
+      have := Real.rpow_pos_of_pos (div_pos hR hr_half_pos) ((1 : ℝ) / 10000)
+      positivity
+    have hqc_tend0 : Filter.Tendsto (fun n => q_c (u_seq n)) Filter.atTop (nhds 0) := by
+      have hrpow0 : Filter.Tendsto (fun n => (u_seq n) ^ ((10000 : ℝ) / 9999))
+          Filter.atTop (nhds 0) := by
+        have hc := (Real.continuousAt_rpow_const 0 ((10000 : ℝ) / 9999)
+          (Or.inr (by norm_num))).tendsto.comp hu_seq_tend
+        rwa [Real.zero_rpow (by norm_num)] at hc
+      have hfn : (fun n => q_c (u_seq n)) =
+          fun n => (-((u_seq n) ^ ((10000 : ℝ) / 9999))) • basisE4 0 := by
+        funext n; dsimp only [q_c]; rw [mkSpacetimePt4_linear_decomp]
+        have h00 : mkSpacetimePt4 0 0 = 0 := by
+          apply PiLp.ext; intro μ; fin_cases μ <;> simp [mkSpacetimePt4]
+        rw [h00, add_zero]
+      rw [hfn]
+      simpa only [neg_zero, zero_smul] using hrpow0.neg.smul_const (basisE4 0)
+    have ht_seq_tend0 : Filter.Tendsto (fun n => (q_c (u_seq n)) 0) Filter.atTop (nhds 0) :=
+      (coordCLM4 0).continuous.continuousAt.tendsto.comp hqc_tend0
+    have hev_above : ∀ᶠ n in Filter.atTop, -(A.a / 2) < (q_c (u_seq n)) 0 :=
+      (tendsto_order.mp ht_seq_tend0).1 (-(A.a / 2)) (by linarith [A.ha_pos])
+    have hev_lower : ∀ᶠ n in Filter.atTop, (A.a / 4) / M_half ≤ (p_seq n).1 := by
+      filter_upwards [hev_above] with n hn_gt
+      let s_n := (p_seq n).1
+      let y_n := (p_seq n).2
+      have hpn_full : (s_n, y_n) ∈ patchFullDomain R A.a A.𝒟_open A.Z := hp_seq_full n
+      have hEn : patchPos4 A.Z (s_n, y_n) = q_c (u_seq n) :=
+        hright_inv (q_c (u_seq n)) (hqc_mem (u_seq n) (hu_seq_Ioo n))
+      have hf_n := (hfull_iff (s_n, y_n)).mp hpn_full
+      have hy_n_cb := hf_n.2.1
+      have hs_n_adm := hf_n.2.2.1
+      have hy_n_adm := A.hball_Y y_n hy_n_cb
+      have hp0_n := (hinit0 y_n hy_n_adm).1
+      have hfr0_n := (hinit0 y_n hy_n_adm).2.1
+      obtain ⟨hU0_p, hcomp_p, _, _⟩ :=
+        patch_time_strictMono_on_open dev W.toShrinkingVacuumEndWindow4 A.h𝒟_open A.hZ_cd
+          A.hZ_zero hZ_adm A.hZ_ode A.hZ_orth hy_n_adm hf_n.1.le
+          (fun τ hτ => (hs_n_adm.2 τ hτ).1)
+      have hcont_t : ContinuousOn (fun τ => (patchPos4 A.Z (τ, y_n)) 0) (Icc 0 s_n) :=
+        fun τ hτ => ((hcomp_p τ hτ 0).hasDerivWithinAt).continuousWithinAt
+      have hmono_t : MonotoneOn (fun τ => (patchPos4 A.Z (τ, y_n)) 0) (Icc 0 s_n) :=
+        (strictMonoOn_of_deriv_pos (convex_Icc 0 s_n) hcont_t fun τ hτ => by
+          rw [(hcomp_p τ (interior_subset hτ) 0).deriv]
+          exact hU0_p τ (interior_subset hτ)).monotoneOn
+      have ht0_val : (patchPos4 A.Z (0, y_n)) 0 = -A.a := by
+        rw [hp0_n, mkSpacetimePt4_zero]
+      have hts_val : -(A.a / 2) < (patchPos4 A.Z (s_n, y_n)) 0 := by
+        rwa [hEn]
+      have htarget_mem : -(3 * A.a / 4) ∈
+          Icc ((patchPos4 A.Z (0, y_n)) 0) ((patchPos4 A.Z (s_n, y_n)) 0) := by
+        rw [ht0_val]
+        exact ⟨by linarith [A.ha_pos], by linarith [A.ha_pos, hts_val]⟩
+      obtain ⟨τ_n, hτ_Icc, hτ_eq⟩ :=
+        intermediate_value_Icc hf_n.1.le hcont_t htarget_mem
+      dsimp only at hτ_eq
+      have hτ_pos : 0 < τ_n := by
+        refine lt_of_le_of_ne hτ_Icc.1 fun h0 => ?_
+        rw [← h0, ht0_val] at hτ_eq
+        linarith [A.ha_pos, hτ_eq]
+      have hz0_pos : (state20Pos (A.Z (0, y_n))) 0 = -A.a := ht0_val
+      have hz0_vel : state20Frame (A.Z (0, y_n)) 0 =
+          admObserverVec4 (dev.pullbackMetric Φ) (state20Pos (A.Z (0, y_n))) := by
+        change patchFrame4 A.Z (0, y_n) 0 =
+          admObserverVec4 (dev.pullbackMetric Φ) (patchPos4 A.Z (0, y_n))
+        rw [hp0_n, hfr0_n 0, initLorentzFrame4_zero]
+      have hτ_adm : τ_n ∈ patchRayAdmSet R A.𝒟_open A.Z y_n :=
+        (hbasic y_n hy_n_cb).2.1 hτ_pos.le hτ_Icc.2 hs_n_adm
+      have hb_all := geodesicFrameSpray20_bU_bounds dev hR hΛ W.toShrinkingVacuumEndWindow4
+        A.ha_pos A.ha_le_R hτ_pos.le hz0_pos hz0_vel
+        (fun τ hτ => (hτ_adm.2 τ hτ).2)
+        (fun τ hτ => (A.hZ_ode (τ, y_n) (hτ_adm.2 τ hτ).1).hasDerivWithinAt)
+      let φ_u : ℝ → ℝ := fun τ => M_half * τ - (patchPos4 A.Z (τ, y_n)) 0
+      have hφ_c : ContinuousOn φ_u (Icc 0 τ_n) :=
+        (continuousOn_id.const_mul M_half).sub (hcont_t.mono (Icc_subset_Icc_right hτ_Icc.2))
+      have hφ_d : ∀ τ ∈ interior (Icc 0 τ_n),
+          HasDerivWithinAt φ_u (M_half - patchFrame4 A.Z (τ, y_n) 0 0)
+            (interior (Icc 0 τ_n)) τ := fun τ hτ =>
+        (((hasDerivAt_id τ).const_mul M_half).congr_deriv (mul_one M_half)).hasDerivWithinAt.sub
+          ((hcomp_p τ ⟨(interior_subset hτ).1, le_trans (interior_subset hτ).2 hτ_Icc.2⟩
+            0).hasDerivWithinAt)
+      have hφ_nn : ∀ τ ∈ interior (Icc 0 τ_n),
+          0 ≤ M_half - patchFrame4 A.Z (τ, y_n) 0 0 := by
+        intro τ hτ
+        have hc := interior_subset hτ
+        have hsub_adm : τ ∈ patchRayAdmSet R A.𝒟_open A.Z y_n :=
+          (hbasic y_n hy_n_cb).2.1 hc.1 hc.2 hτ_adm
+        have hrb := A.hray_bounds hy_n_cb hc.1 hsub_adm.2
+        have hb_le := hrb.2.2.2.2.1
+        have hb_eq_nU := (hb_all τ hc).2.1
+        have hn_ge := (W.lapse_bounds (patchPos4 A.Z (τ, y_n)) (hτ_adm.2 τ hc).2).2.1
+        have hn_pos : 0 < admLapse4 (dev.pullbackMetric Φ) (patchPos4 A.Z (τ, y_n)) :=
+          lt_of_lt_of_le (inv_pos.mpr hΛ_pos) hn_ge
+        have hle_τn : (patchPos4 A.Z (τ, y_n)) 0 ≤ (patchPos4 A.Z (τ_n, y_n)) 0 :=
+          hmono_t ⟨hc.1, le_trans hc.2 hτ_Icc.2⟩ hτ_Icc hc.2
+        have hr_le_neg : r_half ≤ -(patchPos4 A.Z (τ, y_n)) 0 := by
+          dsimp only [r_half]; linarith [hle_τn, hτ_eq, A.ha_pos]
+        have hneg_p : 0 < -(patchPos4 A.Z (τ, y_n)) 0 := lt_of_lt_of_le hr_half_pos hr_le_neg
+        have hrpow_le : (R / (-(patchPos4 A.Z (τ, y_n)) 0)) ^ ((1 : ℝ) / 10000) ≤
+            (R / r_half) ^ ((1 : ℝ) / 10000) :=
+          Real.rpow_le_rpow (by positivity)
+            (div_le_div_of_nonneg_left hR.le hr_half_pos hr_le_neg) (by norm_num)
+        have hRr_pos : 0 < (R / r_half) ^ ((1 : ℝ) / 10000) :=
+          Real.rpow_pos_of_pos (div_pos hR hr_half_pos) _
+        have hU0_eq : patchFrame4 A.Z (τ, y_n) 0 0 =
+            (- dotProduct (patchFrame4 A.Z (τ, y_n) 0)
+              (((dev.pullbackMetric Φ) (patchPos4 A.Z (τ, y_n))).mulVec
+                (admObserverVec4 (dev.pullbackMetric Φ) (patchPos4 A.Z (τ, y_n))))) /
+              admLapse4 (dev.pullbackMetric Φ) (patchPos4 A.Z (τ, y_n)) := by
+          have heq : - dotProduct (patchFrame4 A.Z (τ, y_n) 0)
+              (((dev.pullbackMetric Φ) (patchPos4 A.Z (τ, y_n))).mulVec
+                (admObserverVec4 (dev.pullbackMetric Φ) (patchPos4 A.Z (τ, y_n)))) =
+              admLapse4 (dev.pullbackMetric Φ) (patchPos4 A.Z (τ, y_n)) *
+                patchFrame4 A.Z (τ, y_n) 0 0 := hb_eq_nU
+          rw [heq, mul_div_cancel_left₀ _ hn_pos.ne']
+        have hU0_le : patchFrame4 A.Z (τ, y_n) 0 0 ≤ M_half := by
+          rw [hU0_eq]
+          calc _ ≤ (A.C_boot * (R / r_half) ^ ((1 : ℝ) / 10000)) / Λ⁻¹ :=
+                div_le_div₀ (by positivity)
+                  (le_trans hb_le (mul_le_mul_of_nonneg_left hrpow_le hC_pos.le))
+                  (inv_pos.mpr hΛ_pos) hn_ge
+            _ = M_half := by dsimp only [M_half]; rw [div_inv_eq_mul]; ring
+        linarith only [hU0_le]
+      have hle := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 τ_n) hφ_c hφ_d hφ_nn
+        ⟨le_rfl, hτ_pos.le⟩ ⟨hτ_pos.le, le_rfl⟩ hτ_pos.le
+      dsimp only [φ_u] at hle
+      rw [ht0_val, hτ_eq, mul_zero, zero_sub] at hle
+      have hτ_ge : (A.a / 4) / M_half ≤ τ_n :=
+        (div_le_iff₀ hM_half_pos).mpr (by linarith only [hle])
+      exact le_trans hτ_ge hτ_Icc.2
+    exact lt_of_lt_of_le (div_pos (by linarith [A.ha_pos]) hM_half_pos)
+      (ge_of_tendsto hs_seq_tend hev_lower)
+  have hL_tip_pos : 0 < L y_tip := lt_of_lt_of_le hs_tip_pos hs_tip_le_L
+  have hy_tip_ball : y_tip ∈ Metric.ball (0 : Vec3) A.a := by
+    rw [Metric.mem_ball, dist_zero_right]
+    have hle : ‖y_tip‖ ≤ A.a := by simpa [Metric.mem_closedBall] using hy_tip_cb
+    refine lt_of_le_of_ne hle fun hnorm => ?_
+    linarith [hrim y_tip hnorm, hL_tip_pos]
+  -- Helper: `q_c (u_seq n) → 0` forbids `p_tip ∈ A.𝒟_open` with `patchPos4 A.Z p_tip ∈ shrinkingCone4 R`
+  -- or `patchPos4 A.Z p_tip ∈ fullOpenCone4 A.a`.
+  have hqc_tend0_again : Filter.Tendsto (fun n => q_c (u_seq n)) Filter.atTop (nhds 0) := by
+    have hrpow0 : Filter.Tendsto (fun n => (u_seq n) ^ ((10000 : ℝ) / 9999))
+        Filter.atTop (nhds 0) := by
+      have hc := (Real.continuousAt_rpow_const 0 ((10000 : ℝ) / 9999)
+        (Or.inr (by norm_num))).tendsto.comp hu_seq_tend
+      rwa [Real.zero_rpow (by norm_num)] at hc
+    have hfn : (fun n => q_c (u_seq n)) =
+        fun n => (-((u_seq n) ^ ((10000 : ℝ) / 9999))) • basisE4 0 := by
+      funext n; dsimp only [q_c]; rw [mkSpacetimePt4_linear_decomp]
+      have h00 : mkSpacetimePt4 0 0 = 0 := by
+        apply PiLp.ext; intro μ; fin_cases μ <;> simp [mkSpacetimePt4]
+      rw [h00, add_zero]
+    rw [hfn]
+    simpa only [neg_zero, zero_smul] using hrpow0.neg.smul_const (basisE4 0)
+  have hnot_D_neg : ∀ (hp_D : p_tip ∈ A.𝒟_open),
+      (patchPos4 A.Z p_tip) 0 = 0 := by
+    intro hp_D
+    have hcont_tip : ContinuousAt (patchPos4 A.Z) p_tip :=
+      hpos_cd.continuousOn.continuousAt (A.h𝒟_open.mem_nhds hp_D)
+    have ht1 : Filter.Tendsto (fun n => patchPos4 A.Z (p_seq n))
+        Filter.atTop (nhds (patchPos4 A.Z p_tip)) :=
+      hcont_tip.tendsto.comp hp_tip_tend
+    have hfn : (fun n => patchPos4 A.Z (p_seq n)) = fun n => q_c (u_seq n) := by
+      funext n
+      exact hright_inv (q_c (u_seq n)) (hqc_mem (u_seq n) (hu_seq_Ioo n))
+    rw [hfn] at ht1
+    have heq0 : patchPos4 A.Z p_tip = 0 := tendsto_nhds_unique ht1 hqc_tend0_again
+    rw [heq0]; rfl
+  have hs_tip_eq_L : s_tip = L y_tip := by
+    refine le_antisymm hs_tip_le_L ?_
+    by_contra hlt_L
+    have hlt' : s_tip < L y_tip := lt_of_not_ge hlt_L
+    have hp_tip_full : p_tip ∈ patchFullDomain R A.a A.𝒟_open A.Z :=
+      ⟨hs_tip_pos, hy_tip_ball, hlt'⟩
+    have hq_full : patchPos4 A.Z p_tip ∈ fullOpenCone4 A.a :=
+      ((hfull_iff p_tip).mp hp_tip_full).2.2.2
+    have h0 := hnot_D_neg (hfull_sub hp_tip_full)
+    linarith [hq_full.2.1, h0]
+  have htip_tend0 : Filter.Tendsto (fun s => patchPos4 A.Z (s, y_tip))
+      (𝓝[<] (L y_tip)) (nhds 0) := by
+    rcases hdichot y_tip hy_tip_ball with ⟨hD_L, hcone_L, _⟩ | htend
+    · exfalso
+      have hp_eq : (L y_tip, y_tip) = p_tip := by
+        rw [hp_tip_eq, hs_tip_eq_L]
+      rw [hp_eq] at hD_L hcone_L
+      have h0 := hnot_D_neg hD_L
+      linarith [hcone_L.2.1, h0]
+    · exact htend
+  -- 5. Uniqueness of `y_tip` among tip rays in `ball 0 A.a`.
+  have htip_unique : ∀ y ∈ Metric.ball (0 : Vec3) A.a,
+      Filter.Tendsto (fun s => patchPos4 A.Z (s, y)) (𝓝[<] (L y)) (nhds 0) →
+      y = y_tip := by
+    intro y hy_ball hy_tend
+    obtain ⟨hLy_pos, _, _⟩ := hint_ball y hy_ball
+    have hnorm_zero : ‖y - y_tip‖ = 0 := by
+      refine le_antisymm ?_ (norm_nonneg _)
+      have ht0 : Filter.Tendsto (fun s => -(patchPos4 A.Z (s, y)) 0)
+          (𝓝[<] (L y)) (nhds 0) := by
+        have h1 : Filter.Tendsto (fun s => -(patchPos4 A.Z (s, y)) 0)
+            (𝓝[<] (L y)) (nhds (-0)) :=
+          (((coordCLM4 0).continuous.continuousAt (x := (0 : SpacetimePt4))).tendsto.comp hy_tend).neg
+        rwa [neg_zero] at h1
+      have hrpow_t0 : Filter.Tendsto
+          (fun s => (15 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000)) *
+            (-(patchPos4 A.Z (s, y)) 0) ^ ((9999 : ℝ) / 10000))
+          (𝓝[<] (L y)) (nhds 0) := by
+        have hc := ((Real.continuousAt_rpow_const 0 ((9999 : ℝ) / 10000)
+          (Or.inr (by norm_num))).tendsto.comp ht0).const_mul
+          (15 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000))
+        rwa [Real.zero_rpow (by norm_num), mul_zero] at hc
+      have hev_bd : ∀ᶠ s in 𝓝[<] (L y),
+          ‖y - y_tip‖ ≤ (15 * Λ ^ 2 * A.C_boot * R ^ ((1 : ℝ) / 10000)) *
+            (-(patchPos4 A.Z (s, y)) 0) ^ ((9999 : ℝ) / 10000) := by
+        filter_upwards [Ioo_mem_nhdsLT hLy_pos] with s hs
+        have hp_full : (s, y) ∈ patchFullDomain R A.a A.𝒟_open A.Z :=
+          ⟨hs.1, hy_ball, hs.2⟩
+        have hq_full := ((hfull_iff (s, y)).mp hp_full).2.2.2
+        have hbd := hglobal_tip_bd (patchPos4 A.Z (s, y)) hq_full
+        have hli : E_inv (patchPos4 A.Z (s, y)) = (s, y) := hleft_inv (s, y) hp_full
+        rw [hli, hp_tip_eq] at hbd
+        exact le_trans (le_max_right |s - s_tip| ‖y - y_tip‖) hbd
+      exact ge_of_tendsto hrpow_t0 hev_bd
+    exact sub_eq_zero.mp (norm_eq_zero.mp hnorm_zero)
+  have hoff_tip_lat : ∀ y ∈ Metric.ball (0 : Vec3) A.a, y ≠ y_tip →
+      (L y, y) ∈ A.𝒟_open ∧
+      patchPos4 A.Z (L y, y) ∈ shrinkingCone4 R ∧
+      ‖spatialPart4 (patchPos4 A.Z (L y, y))‖ = -(patchPos4 A.Z (L y, y)) 0 := by
+    intro y hy_ball hne
+    rcases hdichot y hy_ball with hlat | htend
+    · exact hlat
+    · exact (hne (htip_unique y hy_ball htend)).elim
+  refine ⟨y_tip, hy_tip_ball, hL_tip_pos, ?_, htip_tend0, htip_unique, hoff_tip_lat⟩
+  intro q hq
+  have hbd := hglobal_tip_bd q hq
+  rwa [hp_tip_eq, hs_tip_eq_L] at hbd
+
+/-! ### 3B.3. `C^∞` Smoothness and Strict Spacelike Gradient Margin of `patchStopTime` on `ball 0 A.a \ {y_*}` -/
+
+/-- **`C^∞` Regularity and Strict Spacelike Gradient Margin of `patchStopTime` Away From `y_tip`**:
+For the unique interior tip label `y_tip ∈ Metric.ball (0 : Vec3) A.a` of
+`patchGlobalInv4_unique_interior_tip`, on the punctured open ball
+`S_lat := Metric.ball (0 : Vec3) A.a \ {y_tip}`:
+1. `ContDiffOn ℝ ⊤ (patchStopTime R A.𝒟_open A.Z) S_lat`;
+2. for every `y ∈ S_lat` and every nonzero `w : Vec3` (`w ≠ 0`),
+   `(fderiv ℝ (patchStopTime R A.𝒟_open A.Z) y w) ^ 2 <
+     dotProduct (fun i => w i)
+       ((patchSyncMetric3 (dev.pullbackMetric Φ) A.Z (patchStopTime R A.𝒟_open A.Z y, y)).mulVec
+         (fun i => w i))`. -/
+theorem patchStopTime_smooth_and_strict_spacelike_off_tip {M : Type*} [TopologicalSpace M]
+    (dev : VacuumDevelopment4 M) {R Λ : ℝ} (hΛ : (2 : ℝ) ≤ Λ)
+    {Φ : SpacetimePt4 → M} (W : StrictlyOutflowingWindow4 dev R Λ Φ)
+    (A : NormalGeodesicAnchorData4 dev R Λ Φ W.toShrinkingVacuumEndWindow4)
+    {y_tip : Vec3}
+    (hoff_tip_lat : ∀ y ∈ Metric.ball (0 : Vec3) A.a, y ≠ y_tip →
+      (patchStopTime R A.𝒟_open A.Z y, y) ∈ A.𝒟_open ∧
+      patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y) ∈ shrinkingCone4 R ∧
+      ‖spatialPart4 (patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y))‖ =
+        -(patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y)) 0) :
+    let L := patchStopTime R A.𝒟_open A.Z
+    let S_lat : Set Vec3 := Metric.ball (0 : Vec3) A.a \ {y_tip}
+    ContDiffOn ℝ (⊤ : ℕ∞) L S_lat ∧
+    (∀ y ∈ S_lat, ∀ w : Vec3, w ≠ 0 →
+      (fderiv ℝ L y w) ^ 2 <
+        dotProduct (fun i => w i)
+          ((patchSyncMetric3 (dev.pullbackMetric Φ) A.Z (L y, y)).mulVec (fun i => w i))) := by
+  intro L S_lat
+  have hS_open : IsOpen S_lat := Metric.isOpen_ball.sdiff isClosed_singleton
+  have hZ_adm : ∀ p ∈ A.𝒟_open,
+      state20Pos (A.Z p) ∈ windowAdmOpen4 W.toShrinkingVacuumEndWindow4 :=
+    fun p hp => (A.hZ_star p hp).2.1
+  obtain ⟨hpos_cd, _, _, _, _, _, _, _, _⟩ :=
+    patch_smoothness_and_initial dev W.toShrinkingVacuumEndWindow4 A.a
+      A.h𝒟_open A.hZ_cd A.hZ_zero hZ_adm
+  obtain ⟨_, _, hint_ball, _, _, _⟩ := patchStopTime_props_and_open_domain dev hΛ W A
+  obtain ⟨_, hL_cont⟩ := patchStopTime_lipschitzOn dev hΛ W A
+  -- Lateral level-set function `Φ_lat (y, s) = E(s, y)_0 + √(∑_i E(s, y)_{spatialIdx4 i}²)`.
+  let swap_clm : (Vec3 × ℝ) →L[ℝ] (ℝ × Vec3) :=
+    (ContinuousLinearMap.snd ℝ Vec3 ℝ).prod (ContinuousLinearMap.fst ℝ Vec3 ℝ)
+  let sq_sp : Vec3 × ℝ → ℝ := fun v =>
+    ∑ i : Fin 3, ((patchPos4 A.Z (swap_clm v)) (spatialIdx4 i)) ^ 2
+  let Φ_lat : Vec3 × ℝ → ℝ := fun v =>
+    (patchPos4 A.Z (swap_clm v)) 0 + Real.sqrt (sq_sp v)
+  have hΦ_eq_norm : ∀ (y : Vec3) (s : ℝ),
+      Φ_lat (y, s) = (patchPos4 A.Z (s, y)) 0 + ‖spatialPart4 (patchPos4 A.Z (s, y))‖ := by
+    intro y s
+    dsimp only [Φ_lat, sq_sp, swap_clm]
+    change (patchPos4 A.Z (s, y)) 0 +
+      Real.sqrt (∑ i : Fin 3, ((patchPos4 A.Z (s, y)) (spatialIdx4 i)) ^ 2) = _
+    congr 1
+    rw [EuclideanSpace.norm_eq]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Real.norm_eq_abs, sq_abs]
+    rfl
+  -- Pointwise `ContDiffAt ℝ ⊤ L y₀` on `y₀ ∈ S_lat` via `ContDiffAt.contDiffAt_implicitFunction`.
+  have hL_cd_at : ∀ y₀ ∈ S_lat, ContDiffAt ℝ (⊤ : ℕ∞) L y₀ := by
+    intro y₀ hy₀
+    have hy₀_ball : y₀ ∈ Metric.ball (0 : Vec3) A.a := hy₀.1
+    have hy₀_ne : y₀ ≠ y_tip := hy₀.2
+    obtain ⟨hD₀, hcone₀, hlat₀⟩ := hoff_tip_lat y₀ hy₀_ball hy₀_ne
+    obtain ⟨hL₀_pos, hIco₀, _⟩ := hint_ball y₀ hy₀_ball
+    have hL₀_adm : L y₀ ∈ patchRayAdmSet R A.𝒟_open A.Z y₀ := by
+      refine ⟨hL₀_pos.le, fun τ hτ => ?_⟩
+      by_cases hτ_eq : τ = L y₀
+      · subst hτ_eq; exact ⟨hD₀, hcone₀⟩
+      · exact (hIco₀ τ ⟨hτ.1, lt_of_le_of_ne hτ.2 hτ_eq⟩).2 τ ⟨hτ.1, le_rfl⟩
+    let u₀ : Vec3 × ℝ := (y₀, L y₀)
+    have hswap_u₀ : swap_clm u₀ = (L y₀, y₀) := rfl
+    have hpos_swap_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun v : Vec3 × ℝ => patchPos4 A.Z (swap_clm v)) u₀ :=
+      (hpos_cd.contDiffAt (A.h𝒟_open.mem_nhds (by rwa [hswap_u₀]))).comp u₀ swap_clm.contDiff.contDiffAt
+    have hsq_pos : 0 < sq_sp u₀ := by
+      have h1 : Real.sqrt (sq_sp u₀) = ‖spatialPart4 (patchPos4 A.Z (L y₀, y₀))‖ := by
+        have h := hΦ_eq_norm y₀ (L y₀)
+        dsimp only [Φ_lat, u₀, swap_clm] at h ⊢
+        change (patchPos4 A.Z (L y₀, y₀)) 0 + Real.sqrt (sq_sp u₀) =
+          (patchPos4 A.Z (L y₀, y₀)) 0 + ‖spatialPart4 (patchPos4 A.Z (L y₀, y₀))‖ at h
+        linarith only [h]
+      rw [hlat₀] at h1
+      have hneg_pos : 0 < -(patchPos4 A.Z (L y₀, y₀)) 0 := neg_pos.mpr hcone₀.2.1
+      have h2 := pow_pos hneg_pos 2
+      rw [← h1, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at h2
+      exact h2
+    have hsq_cd : ContDiffAt ℝ (⊤ : ℕ∞) sq_sp u₀ := by
+      dsimp only [sq_sp]
+      exact ContDiffAt.sum fun i _ =>
+        (((coordCLM4 (spatialIdx4 i)).contDiff.contDiffAt.comp u₀ hpos_swap_cd).pow 2)
+    have hΦ_cd : ContDiffAt ℝ (⊤ : ℕ∞) Φ_lat u₀ :=
+      ((coordCLM4 0).contDiff.contDiffAt.comp u₀ hpos_swap_cd).add
+        (hsq_cd.sqrt hsq_pos.ne')
+    -- Show `(fderiv ℝ Φ_lat u₀ ∘L inr) 1 = d_lat > 0`.
+    have hU_causal : dotProduct (patchFrame4 A.Z (L y₀, y₀) 0)
+        (((dev.pullbackMetric Φ) (patchPos4 A.Z (L y₀, y₀))).mulVec
+          (patchFrame4 A.Z (L y₀, y₀) 0)) ≤ 0 := by
+      have h0 := A.hZ_orth (L y₀, y₀) hD₀ 0 0
+      have h1 : dotProduct (patchFrame4 A.Z (L y₀, y₀) 0)
+          (((dev.pullbackMetric Φ) (patchPos4 A.Z (L y₀, y₀))).mulVec
+            (patchFrame4 A.Z (L y₀, y₀) 0)) = -1 := by
+        dsimp only [patchFrame4, patchPos4]
+        simpa only [minkowskiMetric4, Matrix.diagonal_apply, ↓reduceIte] using h0
+      linarith only [h1]
+    obtain ⟨hU0_p, hcomp_p, _, _⟩ :=
+      patch_time_strictMono_on_open dev W.toShrinkingVacuumEndWindow4 A.h𝒟_open A.hZ_cd
+        A.hZ_zero hZ_adm A.hZ_ode A.hZ_orth
+        (A.hball_Y y₀ (Metric.ball_subset_closedBall hy₀_ball)) hL₀_pos.le
+        (fun τ hτ => (hL₀_adm.2 τ hτ).1)
+    obtain ⟨hsp_ne, hd_lat_pos⟩ :=
+      strict_lateral_outflow_of_zero_pos dev W hcone₀ hlat₀ hU_causal
+        (hU0_p (L y₀) ⟨hL₀_pos.le, le_rfl⟩)
+    let d_lat : ℝ :=
+      patchFrame4 A.Z (L y₀, y₀) 0 0 +
+        ∑ i : Fin 3,
+          (spatialPart4 (patchPos4 A.Z (L y₀, y₀)) i /
+            ‖spatialPart4 (patchPos4 A.Z (L y₀, y₀))‖) *
+            patchFrame4 A.Z (L y₀, y₀) 0 (spatialIdx4 i)
+    have h1d_lat : HasDerivAt (fun s : ℝ => Φ_lat (y₀, s)) d_lat (L y₀) := by
+      have hfn : (fun s : ℝ => Φ_lat (y₀, s)) =
+          fun s : ℝ => (patchPos4 A.Z (s, y₀)) 0 + ‖spatialPart4 (patchPos4 A.Z (s, y₀))‖ := by
+        funext s; exact hΦ_eq_norm y₀ s
+      rw [hfn]
+      exact hasDerivAt_lateral_func4 (fun μ => hcomp_p (L y₀) ⟨hL₀_pos.le, le_rfl⟩ μ) hsp_ne
+    let L_s : ℝ →L[ℝ] ℝ := fderiv ℝ Φ_lat u₀ ∘L ContinuousLinearMap.inr ℝ Vec3 ℝ
+    have hLs1 : L_s 1 = d_lat := by
+      have hΦ_diff : DifferentiableAt ℝ Φ_lat u₀ :=
+        (hΦ_cd.of_le (by simp : (1 : WithTop ℕ∞) ≤ (⊤ : ℕ∞))).differentiableAt (by norm_num)
+      have hcurve : HasDerivAt (fun s : ℝ => (y₀, s)) ((0 : Vec3), (1 : ℝ)) (L y₀) :=
+        ((hasDerivAt_const (L y₀) y₀).prodMk (hasDerivAt_id' (L y₀)))
+      have hchain : HasDerivAt (fun s : ℝ => Φ_lat (y₀, s))
+          ((fderiv ℝ Φ_lat u₀) (0, 1)) (L y₀) :=
+        show HasDerivAt (Φ_lat ∘ fun s : ℝ => (y₀, s)) _ (L y₀) from
+          hΦ_diff.hasFDerivAt.comp_hasDerivAt (L y₀) hcurve
+      exact hchain.unique h1d_lat
+    let A_lin : ℝ ≃ₗ[ℝ] ℝ :=
+      { toFun := fun c => c * d_lat
+        invFun := fun c => c / d_lat
+        left_inv := fun c => mul_div_cancel_right₀ c hd_lat_pos.ne'
+        right_inv := fun c => div_mul_cancel₀ c hd_lat_pos.ne'
+        map_add' := fun c₁ c₂ => add_mul c₁ c₂ d_lat
+        map_smul' := fun r c => by simp [smul_eq_mul, mul_assoc] }
+    let A_cle : ℝ ≃L[ℝ] ℝ :=
+      { toLinearEquiv := A_lin
+        continuous_toFun := continuous_id.mul continuous_const
+        continuous_invFun := continuous_id.div_const d_lat }
+    have hif₂ : L_s.IsInvertible := ⟨A_cle, by
+      ext
+      rw [hLs1]
+      simp [A_cle, A_lin]⟩
+    have hpn : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0 := by simp
+    have hcd_imp := hΦ_cd.contDiffAt_implicitFunction hpn hif₂
+    have hev_imp := hΦ_cd.eventually_apply_eq_iff_implicitFunction hpn hif₂
+    have hL_cont_at : ContinuousAt L y₀ :=
+      hL_cont.continuousAt (Metric.closedBall_mem_nhds_of_mem hy₀_ball)
+    have hgraph_cont : ContinuousAt (fun y : Vec3 => (y, L y)) y₀ :=
+      continuousAt_id.prodMk hL_cont_at
+    have hev_pull : ∀ᶠ y in nhds y₀,
+        Φ_lat (y, L y) = Φ_lat u₀ ↔ hΦ_cd.implicitFunction hpn hif₂ y = L y :=
+      hgraph_cont.eventually hev_imp
+    have hΦ_u₀ : Φ_lat u₀ = 0 := by
+      dsimp only [u₀]; rw [hΦ_eq_norm, hlat₀]; ring
+    have hev_eq_L : L =ᶠ[nhds y₀] hΦ_cd.implicitFunction hpn hif₂ := by
+      filter_upwards [hev_pull, hS_open.mem_nhds hy₀] with y hiff hy_S
+      obtain ⟨_, _, hlat_y⟩ := hoff_tip_lat y hy_S.1 hy_S.2
+      have hΦ_y : Φ_lat (y, L y) = Φ_lat u₀ := by
+        rw [hΦ_eq_norm, hlat_y, hΦ_u₀]; ring
+      exact (hiff.mp hΦ_y).symm
+    exact hcd_imp.congr_of_eventuallyEq hev_eq_L
+  have hL_cd_on : ContDiffOn ℝ (⊤ : ℕ∞) L S_lat :=
+    fun y hy => (hL_cd_at y hy).contDiffWithinAt
+  -- Strict spacelike gradient margin `(fderiv ℝ L y w)² < wᵀ h'(L y, y) w` for `w ≠ 0`.
+  have hspacelike : ∀ y ∈ S_lat, ∀ w : Vec3, w ≠ 0 →
+      (fderiv ℝ L y w) ^ 2 <
+        dotProduct (fun i => w i)
+          ((patchSyncMetric3 (dev.pullbackMetric Φ) A.Z (L y, y)).mulVec (fun i => w i)) := by
+    intro y₀ hy₀ w hw_ne
+    obtain ⟨hD₀, hcone₀, hlat₀⟩ := hoff_tip_lat y₀ hy₀.1 hy₀.2
+    obtain ⟨hL₀_pos, hIco₀, _⟩ := hint_ball y₀ hy₀.1
+    have hL₀_adm : L y₀ ∈ patchRayAdmSet R A.𝒟_open A.Z y₀ := by
+      refine ⟨hL₀_pos.le, fun τ hτ => ?_⟩
+      by_cases hτ_eq : τ = L y₀
+      · subst hτ_eq; exact ⟨hD₀, hcone₀⟩
+      · exact (hIco₀ τ ⟨hτ.1, lt_of_le_of_ne hτ.2 hτ_eq⟩).2 τ ⟨hτ.1, le_rfl⟩
+    let p₀ : ℝ × Vec3 := (L y₀, y₀)
+    let q₀ : SpacetimePt4 := patchPos4 A.Z p₀
+    have hsp₀_ne : spatialPart4 q₀ ≠ 0 := by
+      intro h0
+      rw [h0, norm_zero] at hlat₀
+      linarith [hcone₀.2.1, hlat₀]
+    have hL_diff : DifferentiableAt ℝ L y₀ :=
+      ((hL_cd_at y₀ hy₀).of_le (by simp : (1 : WithTop ℕ∞) ≤ (⊤ : ℕ∞))).differentiableAt
+        (by norm_num)
+    let σ_w : ℝ := fderiv ℝ L y₀ w
+    let γ_w : ℝ → ℝ × Vec3 := fun ξ => (L (y₀ + ξ • w), y₀ + ξ • w)
+    have hγw_0 : γ_w 0 = p₀ := by
+      dsimp only [γ_w, p₀]; simp
+    have hγw_d : HasDerivAt γ_w (σ_w, w) 0 := by
+      have hlin_d : HasDerivAt (fun ξ : ℝ => y₀ + ξ • w) w 0 :=
+        (((hasDerivAt_id' (0 : ℝ)).smul_const w).const_add y₀).congr_deriv (by simp)
+      have hLw_d : HasDerivAt (fun ξ : ℝ => L (y₀ + ξ • w)) σ_w 0 := by
+        have hfd : HasFDerivAt L (fderiv ℝ L y₀) (y₀ + (0 : ℝ) • w) := by
+          simpa using hL_diff.hasFDerivAt
+        exact show HasDerivAt (L ∘ fun ξ : ℝ => y₀ + ξ • w) _ 0 from
+          hfd.comp_hasDerivAt 0 hlin_d
+      exact hLw_d.prodMk hlin_d
+    obtain ⟨hstrict₀, _, _, hquad₀⟩ :=
+      patchPos4_fderiv_and_gauss_quad dev W.toShrinkingVacuumEndWindow4 A hD₀
+    let X_tan : Fin 4 → ℝ := fun μ => (fderiv ℝ (patchPos4 A.Z) p₀ (σ_w, w)) μ
+    have hγE_d : ∀ μ : Fin 4,
+        HasDerivAt (fun ξ => (patchPos4 A.Z (γ_w ξ)) μ) (X_tan μ) 0 := by
+      intro μ
+      have h1 : HasFDerivAt (patchPos4 A.Z) (fderiv ℝ (patchPos4 A.Z) p₀) (γ_w 0) :=
+        hγw_0.symm ▸ hstrict₀.hasFDerivAt
+      have hd_E : HasDerivAt (fun ξ => patchPos4 A.Z (γ_w ξ))
+          (fderiv ℝ (patchPos4 A.Z) p₀ (σ_w, w)) 0 :=
+        show HasDerivAt ((patchPos4 A.Z) ∘ γ_w) _ 0 from
+          h1.comp_hasDerivAt 0 hγw_d
+      exact (coordCLM4 μ).hasFDerivAt.comp_hasDerivAt 0 hd_E
+    let f_w : ℝ → ℝ := fun ξ =>
+      (patchPos4 A.Z (γ_w ξ)) 0 + ‖spatialPart4 (patchPos4 A.Z (γ_w ξ))‖
+    have hfw_d1 : HasDerivAt f_w
+        (X_tan 0 + ∑ i : Fin 3,
+          (spatialPart4 q₀ i / ‖spatialPart4 q₀‖) * X_tan (spatialIdx4 i)) 0 := by
+      have hd := hasDerivAt_lateral_func4 hγE_d (by rwa [hγw_0])
+      rwa [hγw_0] at hd
+    have hfw_ev0 : f_w =ᶠ[nhds (0 : ℝ)] fun _ => 0 := by
+      have hcont_lin : ContinuousAt (fun ξ : ℝ => y₀ + ξ • w) 0 :=
+        continuousAt_const.add (continuousAt_id.smul continuousAt_const)
+      have hmem_S : ∀ᶠ ξ in nhds (0 : ℝ), y₀ + ξ • w ∈ S_lat :=
+        hcont_lin.eventually (hS_open.mem_nhds (by simpa using hy₀))
+      filter_upwards [hmem_S] with ξ hξ_S
+      obtain ⟨_, _, hlat_ξ⟩ := hoff_tip_lat (y₀ + ξ • w) hξ_S.1 hξ_S.2
+      dsimp only [f_w, γ_w]
+      linarith only [hlat_ξ]
+    have hfw_d0 : HasDerivAt f_w 0 0 :=
+      (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hfw_ev0
+    have hlat_ann : X_tan 0 + ∑ i : Fin 3,
+        (spatialPart4 q₀ i / ‖spatialPart4 q₀‖) * X_tan (spatialIdx4 i) = 0 :=
+      hfw_d1.unique hfw_d0
+    -- `X_tan ≠ 0` by invertibility of `fderiv ℝ (patchPos4 A.Z) p₀` and `w ≠ 0`.
+    have hX_ne : X_tan ≠ 0 := by
+      obtain ⟨DE_equiv, hstrict_eq, _⟩ :=
+        (A.hray_bounds (Metric.ball_subset_closedBall hy₀.1) hL₀_pos.le
+          hL₀_adm.2).2.2.2.2.2.2.2.2.2.2.2.1
+      have hfd_eq : fderiv ℝ (patchPos4 A.Z) p₀ = (DE_equiv : (ℝ × Vec3) →L[ℝ] SpacetimePt4) :=
+        hstrict_eq.hasFDerivAt.fderiv
+      intro hX0
+      have hpt0 : fderiv ℝ (patchPos4 A.Z) p₀ (σ_w, w) = 0 := by
+        apply PiLp.ext; intro μ; exact congrFun hX0 μ
+      rw [hfd_eq] at hpt0
+      have hsw0 : (σ_w, w) = 0 := DE_equiv.injective (by simpa using hpt0)
+      exact hw_ne (congrArg Prod.snd hsw0)
+    -- `X_tan` cannot be causal (`X_tanᵀ g4 X_tan ≤ 0`), hence is strictly spacelike (`> 0`).
+    have hX_spacelike : 0 < dotProduct X_tan (((dev.pullbackMetric Φ) q₀).mulVec X_tan) := by
+      by_contra hnot_pos
+      have hX_causal : dotProduct X_tan (((dev.pullbackMetric Φ) q₀).mulVec X_tan) ≤ 0 :=
+        le_of_not_gt hnot_pos
+      have hX0_ne : X_tan 0 ≠ 0 :=
+        causal_vec_zero_ne_zero_of_spatial_posDef (W.spatial_posDef q₀ hcone₀) hX_ne hX_causal
+      rcases lt_or_gt_of_ne hX0_ne with hX0_neg | hX0_pos
+      · let negX : Fin 4 → ℝ := -X_tan
+        have hnegX_causal : dotProduct negX (((dev.pullbackMetric Φ) q₀).mulVec negX) ≤ 0 := by
+          dsimp only [negX]
+          rw [Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct, neg_neg]
+          exact hX_causal
+        have hnegX0_pos : 0 < negX 0 := by
+          change 0 < -X_tan 0; linarith only [hX0_neg]
+        obtain ⟨_, hd_pos⟩ :=
+          strict_lateral_outflow_of_zero_pos dev W hcone₀ hlat₀ hnegX_causal hnegX0_pos
+        have hsum_neg : negX 0 + ∑ i : Fin 3,
+            (spatialPart4 q₀ i / ‖spatialPart4 q₀‖) * negX (spatialIdx4 i) =
+            -(X_tan 0 + ∑ i : Fin 3,
+              (spatialPart4 q₀ i / ‖spatialPart4 q₀‖) * X_tan (spatialIdx4 i)) := by
+          change -X_tan 0 + ∑ i : Fin 3,
+              (spatialPart4 q₀ i / ‖spatialPart4 q₀‖) * (-X_tan (spatialIdx4 i)) = _
+          simp only [Fin.sum_univ_three]; ring
+        linarith only [hd_pos, hsum_neg, hlat_ann]
+      · obtain ⟨_, hd_pos⟩ :=
+          strict_lateral_outflow_of_zero_pos dev W hcone₀ hlat₀ hX_causal hX0_pos
+        linarith only [hd_pos, hlat_ann]
+    have hq_val := hquad₀ σ_w w
+    dsimp only [X_tan, q₀, p₀, σ_w] at hX_spacelike hq_val
+    linarith only [hX_spacelike, hq_val]
+  exact ⟨hL_cd_on, hspacelike⟩
+
 end TruthMines.VacuumShrinkingEndContinuation
 end
