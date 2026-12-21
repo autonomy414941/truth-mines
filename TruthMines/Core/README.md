@@ -175,6 +175,7 @@
 | [OperatorTheory/ManyBody/Kitaev/](OperatorTheory/ManyBody/Kitaev/README.md) | MIT | Five-local unary history-state Hamiltonian, unique initialized history state, and the [uniform inverse-square interpolation gap](OperatorTheory/ManyBody/Kitaev/Interpolation.md) |
 | [OperatorTheory/ManyBody/LiebRobinson/](OperatorTheory/ManyBody/LiebRobinson/README.md) | MIT | Time-dependent finite-volume Lieb–Robinson bound with the two interaction boundaries and the finite interaction norm |
 | [OperatorTheory/ManyBody/LiebRobinson/ImaginaryTime/](OperatorTheory/ManyBody/LiebRobinson/ImaginaryTime/README.md) | MIT | Finite-volume ground-state exponential clustering on the full positive-imaginary-time window, with both physical interaction boundaries |
+| [OperatorTheory/ManyBody/LiebRobinson/CorrelationLightCone/](OperatorTheory/ManyBody/LiebRobinson/CorrelationLightCone/README.md) | MIT | Connected-correlation propagation for time-dependent spin interactions, with a volume-uniform nearest-neighbor light cone |
 | [OperatorTheory/CoupledBlocks/Blocks.lean](OperatorTheory/CoupledBlocks/Blocks.lean) | Apache-2.0 | Cyclic nilpotent blocks and weighted polynomial ideals $I_1^{(k)}$ |
 | [OperatorTheory/CoupledBlocks/Multipliers.lean](OperatorTheory/CoupledBlocks/Multipliers.lean) | Apache-2.0 | Root-of-unity polynomial multipliers with prescribed slot divisibility |
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |

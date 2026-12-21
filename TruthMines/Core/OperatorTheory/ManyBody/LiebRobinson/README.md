@@ -48,6 +48,9 @@ cover infinite-dimensional site spaces.
 - [ImaginaryTime.lean](ImaginaryTime.lean) specializes this physical bound to
   prove [finite-volume exponential clustering](ImaginaryTime/README.md) over
   the full nonnegative imaginary-time window for a gapped Hamiltonian.
+- [CorrelationLightCone.lean](CorrelationLightCone.lean) proves the
+  [generation bound for connected correlations](CorrelationLightCone/README.md),
+  with a volume-uniform nearest-neighbor specialization.
 
 The [CslibFrontier bound](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Quantum/LiebRobinson.html)
 and [QICLean graph bound](https://github.com/LionSR/QICLean/blob/9589affe9143f826d118469c772c744adbbfd29e/QICLean/ManyBody/Dynamics/GraphPropagation.lean)
