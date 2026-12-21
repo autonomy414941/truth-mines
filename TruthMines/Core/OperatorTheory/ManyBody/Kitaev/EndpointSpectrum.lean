@@ -86,6 +86,20 @@ theorem history_norm (G : Circuit T n) : vectorNormSq (history G) = 1 := by
   rw [normalization, inv_pow, Real.sq_sqrt hN.le]
   exact mul_inv_cancel₀ hN.ne'
 
+/-- The normalized history distributes its squared mass uniformly on the
+legal unary words, and assigns no mass to any illegal word. -/
+theorem history_slice_mass (G : Circuit T n) (x : Clock T) :
+    vectorNormSq (dataSlice (history G) x) =
+      (by classical exact if IsLegal x then ((T : ℝ) + 1)⁻¹ else 0) := by
+  classical
+  by_cases h : IsLegal x
+  · rw [ite_eq_left h]
+    rcases h with ⟨t, rfl⟩
+    rw [history_legal, vectorNormSq_smul_real, vectorNormSq_unitary (prefix_unitary G t),
+      inputZero_norm, mul_one, normalization, inv_pow, Real.sq_sqrt (by positivity)]
+  · rw [ite_eq_right h, history_illegal G x h]
+    simp [vectorNormSq]
+
 private theorem overlap_real_smul_left {ι : Type*} [Fintype ι]
     (a : ℝ) (x y : ι → ℂ) :
     overlap (a • x) y = (a : ℂ) * overlap x y := by

@@ -129,6 +129,42 @@ theorem initializedPath_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
         exact sum_comm
       simp only [← mul_sum, sum_add_distrib, he]
 
+private def zeroPad (z : Fin (T + 1) → ℂ) : Fin (T + 1 + 1) → ℂ :=
+  Fin.cases 0 z
+
+private theorem increments_zeroPad (z : Fin (T + 1) → ℂ) :
+    increments (zeroPad z) = ‖z 0‖ ^ 2 + increments z := by
+  unfold increments
+  rw [Fin.sum_univ_succ]
+  have hidx (k : Fin T) : k.succ.castSucc = k.castSucc.succ := Fin.ext rfl
+  simp only [zeroPad, Fin.castSucc_zero, Fin.cases_zero, Fin.cases_succ, hidx, sub_zero]
+
+private theorem zeroPad_point_bound (z : Fin (T + 1) → ℂ) (i : Fin (T + 1)) :
+    ‖z i‖ ^ 2 ≤ ((T : ℝ) + 1) * (‖z 0‖ ^ 2 + increments z) := by
+  have h : ‖z i‖ ≤ lengthSum (zeroPad z) := by
+    simpa [zeroPad] using distance_bound (zeroPad z) i.succ 0
+  have h' := (pow_le_pow_left₀ (norm_nonneg _) h 2).trans (lengthSum_sq_le (zeroPad z))
+  simpa only [increments_zeroPad, Nat.cast_add, Nat.cast_one] using h'
+
+/-- Add a zero-valued site to the start of every scalar coordinate path, then
+apply the telescoping estimate to all coordinates in the moving data frame. -/
+theorem anchoredPath_mass {ι : Type*} [Fintype ι] (v : Fin (T + 1) → ι → ℂ) :
+    ∑ t, vectorNormSq (v t) ≤ ((T : ℝ) + 1) ^ 2 *
+      (vectorNormSq (v 0) + ∑ k : Fin T, vectorNormSq (v k.succ - v k.castSucc)) := by
+  have he : (∑ j : ι, increments (fun t => v t j)) =
+      ∑ k : Fin T, vectorNormSq (v k.succ - v k.castSucc) := by
+    simp only [increments, vectorNormSq, Pi.sub_apply]
+    exact sum_comm
+  have hv : (∑ j : ι, ‖v 0 j‖ ^ 2) = vectorNormSq (v 0) := rfl
+  calc
+    _ ≤ ∑ _ : Fin (T + 1), ∑ j : ι,
+        ((T : ℝ) + 1) * (‖v 0 j‖ ^ 2 + increments (fun t => v t j)) :=
+      sum_le_sum fun i _ => sum_le_sum fun j _ => zeroPad_point_bound (fun t => v t j) i
+    _ = _ := by
+      simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add, Nat.cast_one,
+        ← mul_sum, sum_add_distrib, hv, he]
+      rw [pow_two, mul_assoc]
+
 end
 
 end TruthMines.Core.OperatorTheory.ManyBody.Kitaev
