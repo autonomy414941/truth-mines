@@ -47,13 +47,17 @@ private theorem total_face (hg : 0 < g) (hm : 0 < m) (hp : P.totalDegree = g*m) 
   rw [one_mul,one_mul]
   exact_mod_cast hw.symm
 
-theorem exclude_closed [CharZero K] [IsAlgClosed K] (hg : 0 < g) (hu : g ≤ 34)
-    (hm : 2 ≤ m) (he : Even m) (hn : n+1 = 3*m)
-    (hp : P.totalDegree = g*m) (hq : Q.totalDegree = g*n) :
-    ¬ IsPlanarKellerPair P Q := by
-  rintro ⟨c,hj⟩
+/-- The reductions through positive slopes preserve an upper bound by g.
+No minimality or choice of a pair of lower total degrees is involved. -/
+theorem input_start [CharZero K] [IsAlgClosed K] (hg : 0 < g) (hi : Reduced m n)
+    (hp : P.totalDegree = g*m) (hq : Q.totalDegree = g*n) (hj : IsPlanarKellerPair P Q) :
+    Start K g m n := by
+  obtain ⟨c,hj⟩ := hj
+  have hm := hi.lower
+  have hn := hi.second
+  by_contra avoid
   have h : Ordinary m n (ofPoly P) (ofPoly Q) := by
-    refine ⟨⟨⟨hm,hn⟩,he,c,c.ne_zero,?_⟩,isPolynomialSupport_ofPoly _,isPolynomialSupport_ofPoly _⟩
+    refine ⟨⟨hi,c,c.ne_zero,?_⟩,isPolynomialSupport_ofPoly _,isPolynomialSupport_ofPoly _⟩
     rw [← ofPoly_jacobianBracket,hj,ofPoly_C]
   obtain ⟨bp,fp⟩ := total_face hg (by omega : 0 < m) hp
   obtain ⟨bq,fq⟩ := total_face hg (by omega : 0 < n) hq
@@ -63,8 +67,23 @@ theorem exclude_closed [CharZero K] [IsAlgClosed K] (hg : 0 < g) (hu : g ≤ 34)
     nlinarith
   obtain ⟨B,w⟩ := h.pair.chart (by decide : (0 : ℤ) < 1) (Int.gcd_one_left 1)
     (by decide) (by exact_mod_cast hg) bp bq fp fq gap
-  obtain ⟨k,U,V,_,ha⟩ := h.positive_axis w (by decide) (by exact_mod_cast hu) (fun _ => rfl)
+  obtain ⟨k,U,V,_,ha⟩ := h.positive_axis w avoid (by decide) le_rfl (fun _ => rfl)
   exact no_axis ha (slope_cap ha.vertex.hr 1)
+
+theorem exclude_closed [CharZero K] [IsAlgClosed K] (hg : 0 < g) (hu : g ≤ 34)
+    (hm : 2 ≤ m) (he : Even m) (hn : n+1 = 3*m)
+    (hp : P.totalDegree = g*m) (hq : Q.totalDegree = g*n) :
+    ¬ IsPlanarKellerPair P Q := by
+  intro hj
+  have hc : m.Coprime n := by
+    have ha : m.gcd n ∣ n+1 := by
+      rw [hn]
+      exact dvd_mul_of_dvd_right (Nat.gcd_dvd_left m n) _
+    exact Nat.dvd_one.mp ((Nat.dvd_add_right (Nat.gcd_dvd_right m n)).mp ha)
+  obtain ⟨j,b,r,s,U,V,hj',hb,hb',hs,h,v⟩ :=
+    input_start hg ⟨hm,by omega,hc⟩ hp hq hj
+  have mk : marked j b = true := initial_mark hj' hb (by omega)
+  exact descend he hn mk (fun _ _ => ⟨h.hp,h.hq,.inl hs⟩) v (slope_cap v.hr s)
 
 end
 end TruthMines.JacobianDegreeColumn

@@ -14,14 +14,14 @@ noncomputable section
 
 variable {K : Type*} [Field K]
 
-variable {m n b : ℕ} {r₀ s₀ r s : ℤ} {P Q : LaurentPolyY K}
+variable {m n b g : ℕ} {r₀ s₀ r s : ℤ} {P Q : LaurentPolyY K}
 variable [CharZero K] [IsAlgClosed K]
 
 /-- A numerator greater than one makes the basic weight strictly greater
 than the height, precluding the divisibility for any proper root. -/
-theorem Axis.clear_step (h : Axis r₀ s₀ b m n P Q)
+theorem Axis.clear_step (h : Axis g r₀ s₀ b m n P Q)
     (f : Edge r s (s*b) b m n P Q) (hs : 1 < s) :
-    r = 1 ∧ ∃ U V : LaurentPolyY K, Axis 1 s b m n U V := by
+    r = 1 ∧ ∃ U V : LaurentPolyY K, Axis g 1 s b m n U V := by
   have hpos : 0 < s := by omega
   have hr := f.hr
   have hb := h.height
@@ -47,12 +47,12 @@ theorem Axis.clear_step (h : Axis r₀ s₀ b m n P Q)
   obtain rfl := ht.full hR hb hn
   have w' : Chart 1 S (1*0+(S : ℤ)*b) m n P Q B := by simpa using w
   obtain ⟨t,v,-⟩ := w'.clear hdeg hk
-  exact ⟨rfl,_,_,h.poly.translate hpos.le t,v,hb,h.small⟩
+  exact ⟨rfl,_,_,h.poly.translate hpos.le t,v,hb,h.small,h.avoid⟩
 
-private theorem axis_advance {u : ℕ} (h : Axis r₀ s₀ b m n P Q)
+private theorem axis_advance {u : ℕ} (h : Axis g r₀ s₀ b m n P Q)
     (hc : r₀+s₀ ≤ (u : ℤ)*r₀) :
     ∃ k w s', ∃ U V : LaurentPolyY K, (k < b ∨ k = b ∧ w < u) ∧
-      Axis 1 s' k m n U V ∧ 1+s' ≤ (w : ℤ)*1 := by
+      Axis g 1 s' k m n U V ∧ 1+s' ≤ (w : ℤ)*1 := by
   obtain ⟨r,s,ht,f⟩ := h.vertex.next h.height
   rw [mul_zero,zero_add] at f
   have hr := f.hr
@@ -77,7 +77,7 @@ private theorem axis_advance {u : ℕ} (h : Axis r₀ s₀ b m n P Q)
     slope_cap H.vertex.hr s⟩
 
 theorem no_axis {b u : ℕ} {r s : ℤ} {P Q : LaurentPolyY K}
-    (h : Axis r s b m n P Q) (hc : r+s ≤ (u : ℤ)*r) : False := by
+    (h : Axis g r s b m n P Q) (hc : r+s ≤ (u : ℤ)*r) : False := by
   obtain ⟨k,w,s',U,V,lt,h',hc'⟩ := axis_advance h hc
   exact no_axis h' hc'
 termination_by (b,u)

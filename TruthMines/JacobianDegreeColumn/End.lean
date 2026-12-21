@@ -9,12 +9,29 @@ namespace TruthMines.JacobianDegreeColumn
 
 variable {j b : ℕ}
 
-/-- A terminal pair of faces has an exponent-zero term in the second variable.
-This makes one of the two multiples divisible by the degree determinant. -/
-theorem no_end {r d e : ℤ} {m n : ℕ} (h : marked j b = true)
-    (hm : 2 ≤ m) (hev : Even m) (hn : n + 1 = 3*m) (hr : 0 < r)
+/-- The equality case forces a divisibility in the two reduced degrees. -/
+theorem terminal_dvd {r d e : ℤ} {m n : ℕ} (hm : 2 ≤ m) (hb : 0 < b) (hr : 0 < r)
     (hterm : ((m : ℤ) + n)*d = e) (hd : d+r*j = e*b)
-    (hc : r ∣ (m : ℤ)*d ∨ r ∣ (n : ℤ)*d) : False := by
+    (hc : r ∣ (m : ℤ)*d ∨ r ∣ (n : ℤ)*d) :
+    ((m+n)*b-1) ∣ m*j ∨ ((m+n)*b-1) ∣ n*j := by
+  let D := (m+n)*b-1
+  have hD : (D : ℤ) = (m+(n : ℤ))*b-1 := by
+    unfold D
+    rw [Nat.cast_sub (Nat.mul_pos (by omega) hb),Nat.cast_mul,Nat.cast_add,Nat.cast_one]
+  have w : (D : ℤ)*d = r*j := by
+    rw [hD]
+    linear_combination -hd + (b : ℤ)*hterm
+  have conv (u : ℕ) (hu : r ∣ (u : ℤ)*d) : D ∣ u*j := by
+    rw [← Int.natCast_dvd_natCast,Nat.cast_mul]
+    obtain ⟨v,hv⟩ := hu
+    refine ⟨v,mul_left_cancel₀ hr.ne' ?_⟩
+    linear_combination (D : ℤ)*hv - (u : ℤ)*w
+  exact hc.imp (conv m) (conv n)
+
+/-- The finite invariant excludes both terminal divisibilities in this column. -/
+theorem no_end {m n : ℕ} (h : marked j b = true)
+    (hm : 2 ≤ m) (hev : Even m) (hn : n + 1 = 3*m)
+    (hc : ((m+n)*b-1) ∣ m*j ∨ ((m+n)*b-1) ∣ n*j) : False := by
   obtain ⟨hj,hj',hb,-⟩ := marked_bounds h
   let D := (4*m-1)*b-1
   have hD : (D : ℤ) = (4*(m : ℤ)-1)*b-1 := by
@@ -23,19 +40,13 @@ theorem no_end {r d e : ℤ} {m n : ℕ} (h : marked j b = true)
     push_cast
     rfl
   have hm' : (n : ℤ) + 1 = 3*m := by omega
-  have w : (D : ℤ)*d = r*j := by
-    rw [hD]
-    linear_combination -hd + (b : ℤ)*hterm - (b : ℤ)*d*hm'
-  have conv (u : ℕ) (hu : r ∣ (u : ℤ)*d) : (D : ℤ) ∣ (u : ℤ)*j := by
-    obtain ⟨v,hv⟩ := hu
-    refine ⟨v,mul_left_cancel₀ hr.ne' ?_⟩
-    linear_combination (D : ℤ)*hv - (u : ℤ)*w
+  have hc' : D ∣ m*j ∨ D ∣ n*j := by
+    rw [show m+n = 4*m-1 by omega] at hc
+    exact hc
   rcases le_or_gt m 16 with hs|hs
   · obtain ⟨a,c⟩ := mark_small h hm hev hs
     rw [show 3*m-1=n by omega] at c
-    rcases hc with h|h
-    · exact a (by exact_mod_cast conv m h)
-    exact c (by exact_mod_cast conv n h)
+    exact hc'.elim (fun hu => a hu) (fun hu => c hu)
   have big : ((b : ℤ)+1)*j < D := by
     rw [hD]
     have h₁ : (17 : ℤ) ≤ m := by omega
@@ -54,7 +65,8 @@ theorem no_end {r d e : ℤ} {m n : ℕ} (h : marked j b = true)
       nlinarith [show 1 ≤ v by omega]
     rw [hz, mul_zero] at hv
     exact (mul_eq_zero.mp hv).resolve_right h₁.ne'
-  rcases hc with c|c
+  have conv (u : ℕ) (hu : D ∣ u*j) : (D : ℤ) ∣ (u : ℤ)*j := by exact_mod_cast hu
+  rcases hc' with c|c
   · obtain ⟨v,hv⟩ := conv m c
     have h₀ : (D : ℤ) ∣ ((b : ℤ)+1)*j := by
       refine ⟨4*b*v-j, ?_⟩

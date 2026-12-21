@@ -1,3 +1,4 @@
+import TruthMines.JacobianDegreeColumn.Reduced
 import TruthMines.JacobianDegreeColumn.Euler
 import TruthMines.JacobianF11.Visible
 
@@ -19,8 +20,7 @@ variable {r s d : ℤ} {m n : ℕ} {P Q : LaurentPolyY K} {B : Polynomial K}
 
 /-- Data preserved under the changes of coordinates. -/
 structure Pair (m n : ℕ) (P Q : LaurentPolyY K) : Prop where
-  idx : Indices m n
-  ev : Even m
+  idx : Reduced m n
   unit : ∃ a : K, a ≠ 0 ∧ laurentBracket P Q = C a
 
 /-- A face power after setting x = 1. -/
@@ -72,9 +72,9 @@ theorem Pair.chart (h : Pair m n P Q) (hr : 0 < r) (hg : r.gcd s = 1)
     (hgap : r+s < ((m : ℤ)+n)*d) : ∃ B, Chart r s d m n P Q B := by
   obtain ⟨a,ha,hJ⟩ := h.unit
   have h₀ : Bound r s 0 (laurentBracket P Q) := by rw [hJ]; exact bound_C _ _ _
-  obtain ⟨B,b,hb,hB,fp,fq⟩ :=
+  obtain ⟨B,hB,fp,fq⟩ :=
     h.idx.common hd.ne' hp hq (bp.commutes bq h₀ (by linarith))
-  refine ⟨B,h,hr,hg,he,hd,bp,bq,hB,⟨b,hb,fp⟩,⟨b^3,pow_ne_zero _ hb,fq⟩,?_⟩
+  refine ⟨B,h,hr,hg,he,hd,bp,bq,hB,fp,fq,?_⟩
   have hm : 0 < m := by have := h.idx.lower; omega
   have ht : homogPart r s (m*d) P ≠ 0 := by
     intro hw
@@ -84,7 +84,8 @@ theorem Pair.chart (h : Pair m n P Q) (hr : 0 < r) (hg : r.gcd s = 1)
   obtain ⟨_,_,_,F,_,hf,_,hj,_⟩ := laurent_central_theorem hg he hpos ha hJ
   rw [hl] at hj
   have hu := dehomX_laurentBracket_of_isWeightedHomog hf (homogPart_isWeightedHomog r s (m*d) P)
-  rw [hj, ← face, fp] at hu
+  obtain ⟨b,hb,fb⟩ := fp
+  rw [hj, ← face, fb] at hu
   obtain ⟨c,hc⟩ := cancel_basic hm hr hd he hb hB hu
   refine ⟨dehomX F,c,hc,?_⟩
   have ht' : face r s (r+s) F = dehomX F := by

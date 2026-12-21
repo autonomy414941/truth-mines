@@ -20,7 +20,7 @@ variable {K : Type*} [Field K]
 variable {m n j b k R E D : ℕ} {P Q : LaurentPolyY K} {B : Polynomial K}
 variable {r₀ s₀ s : ℤ}
 
-private theorem zero_index (hw : D+R*j = E*b) (hl : k < b) (hk : D < E*k)
+theorem zero_index (hw : D+R*j = E*b) (hl : k < b) (hk : D < E*k)
     (hs : R ∣ b-k) : ∃ l, R*l+D = E*k := by
   obtain ⟨u,hu⟩ := hs
   have h : R ∣ E*k-D := by
@@ -40,7 +40,8 @@ private theorem gcd_weights (hg : Int.gcd R s = 1) (he : (R : ℤ)+s = E) :
 
 variable [CharZero K] [IsAlgClosed K]
 
-theorem transition (v : Vertex r₀ s₀ ((b : ℤ)-j) b m n P Q)
+theorem transition (hev : Even m) (hrel : n+1 = 3*m)
+    (v : Vertex r₀ s₀ ((b : ℤ)-j) b m n P Q)
     (mg : Guard j b r₀ s₀ m P Q) (mk : marked j b = true)
     (h : Chart R s D m n P Q B) (he : (R : ℤ)+s = E)
     (hb : B.natDegree = b) (hw : D+R*j = E*b)
@@ -74,7 +75,7 @@ theorem transition (v : Vertex r₀ s₀ ((b : ℤ)-j) b m n P Q)
   rcases bad with ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
   have hs : s = -2 := by omega
   subst s
-  exact (forbidden v mg h hb hne hz).elim
+  exact (forbidden hev hrel v mg h hb hne hz).elim
 
 end
 end TruthMines.JacobianDegreeColumn

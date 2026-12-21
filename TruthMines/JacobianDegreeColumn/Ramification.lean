@@ -38,7 +38,7 @@ private theorem ramify_C (r : ℤ) (a : K) : ramify r (C a) = C a := by
 theorem Pair.ramify [CharZero K] (h : Pair m n P Q) (hr : 0 < r) :
     Pair m n (ramify r P) (ramify r Q) := by
   obtain ⟨a,ha,hj⟩ := h.unit
-  refine ⟨h.idx,h.ev,a*r,mul_ne_zero ha (by exact_mod_cast hr.ne'),?_⟩
+  refine ⟨h.idx,a*r,mul_ne_zero ha (by exact_mod_cast hr.ne'),?_⟩
   rw [laurentBracket_comp_ringHom _ (ramify_C r),hj,ramify_C,C_mul]
   congr 1
   simp only [X,Y,ramify_monom,Nat.cast_zero,Nat.cast_one,mul_one,mul_zero,add_zero,zero_add,
@@ -48,7 +48,7 @@ theorem Pair.ramify [CharZero K] (h : Pair m n P Q) (hr : 0 < r) :
 theorem Pair.shear (h : Pair m n P Q) (k : ℤ) (z : K) :
     Pair m n (shearAut k z P) (shearAut k z Q) := by
   obtain ⟨a,ha,hj⟩ := h.unit
-  exact ⟨h.idx,h.ev,a,ha,laurentBracket_shearAut_eq_C k z a hj⟩
+  exact ⟨h.idx,a,ha,laurentBracket_shearAut_eq_C k z a hj⟩
 
 private theorem ramify_weight (r s i : ℤ) (j : ℕ) :
     1*(r*i+(1-r)*j)+(r+s-1)*j = r*i+s*j := by ring

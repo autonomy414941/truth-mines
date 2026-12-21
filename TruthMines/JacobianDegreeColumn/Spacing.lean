@@ -61,9 +61,8 @@ theorem Chart.zero_spacing (h : Chart R s d m n P Q B) :
       exact Polynomial.leadingCoeff_ne_zero.mpr hn
     exact spacing h.hg ht (Polynomial.trailingCoeff_nonzero_iff_nonzero.mpr hn)
       (Polynomial.natTrailingDegree_le_of_ne_zero ht)
-  have h₁ := dvd_mul_of_dvd_right (each h.fp) 3
-  rw [← mul_assoc,← h.pair.idx.rel,add_mul,one_mul] at h₁
-  exact (Nat.dvd_add_right (each h.fq)).mp h₁
+  have hu := Nat.dvd_gcd (each h.fp) (each h.fq)
+  rwa [Nat.gcd_mul_right,h.pair.idx.cop.gcd_eq_one,one_mul] at hu
 
 variable [CharZero K]
 

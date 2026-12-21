@@ -25,7 +25,7 @@ structure Ordinary (m n : ℕ) (P Q : LaurentPolyY K) : Prop where
 
 theorem Ordinary.flip_pair (h : Ordinary m n P Q) : Ordinary m n (flip P) (flip Q) := by
   obtain ⟨c,hc,hj⟩ := h.pair.unit
-  refine ⟨⟨h.pair.idx,h.pair.ev,-c,neg_ne_zero.mpr hc,?_⟩,flip_poly _,flip_poly _⟩
+  refine ⟨⟨h.pair.idx,-c,neg_ne_zero.mpr hc,?_⟩,flip_poly _,flip_poly _⟩
   rw [flip_bracket h.hp h.hq,hj,← ofPoly_C,flip_ofPoly,swapPoly_C,
     ← map_neg,← map_neg,ofPoly_C]
 
@@ -75,16 +75,21 @@ theorem Ordinary.upper (poly : Ordinary m n P Q) (h : Chart 1 s d m n P Q B)
   ⟨poly.flip_pair.pair,hs,flip_bottom hs hw h.bp (h.fp.ne h.hb) h.fp.degree,
     flip_bottom hs hw h.bq (h.fq.ne h.hb) h.fq.degree⟩
 
-theorem Ordinary.forces_axis [CharZero K] [IsAlgClosed K] {I : ℤ}
+/-- An ordinary vertex strictly above the diagonal and off the axes.
+Its coordinate sum is at most the original degree gcd g. -/
+def Start (K : Type*) [Field K] (g m n : ℕ) : Prop :=
+  ∃ (j b : ℕ) (r s : ℤ) (P Q : LaurentPolyY K), 0 < j ∧ j < b ∧ 2*b ≤ g+j ∧
+    0 < s ∧ Ordinary m n P Q ∧ Vertex r s ((b : ℤ)-j) b m n P Q
+
+theorem Ordinary.forces_axis {I : ℤ} {g : ℕ} (avoid : ¬ Start K g m n)
     (h : Ordinary m n P Q) (v : Vertex r s I b m n P Q) (hs : 0 < s)
-    (hlt : I < (b : ℤ)) (hu : I+b ≤ 34) : I = 0 := by
+    (hlt : I < (b : ℤ)) (hu : I+b ≤ g) : I = 0 := by
   have hx := h.nonneg v
   by_contra hn
   let j := b-I.toNat
   have hj : I = (b : ℤ)-j := by unfold j; omega
-  have mk : marked j b = true := initial_mark (by omega) (by omega) (by omega)
   rw [hj] at v
-  exact descend mk (fun _ _ => ⟨h.hp,h.hq,.inl hs⟩) v (slope_cap v.hr s)
+  exact avoid ⟨j,b,r,s,P,Q,by omega,by omega,by omega,hs,h,v⟩
 
 end
 end TruthMines.JacobianDegreeColumn

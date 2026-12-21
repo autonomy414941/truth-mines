@@ -15,7 +15,7 @@ noncomputable section
 variable {K : Type*} [Field K]
 
 variable {r s d : ℤ} {m n : ℕ} {P Q : LaurentPolyY K} {B : Polynomial K}
-variable {b : ℕ}
+variable {b g : ℕ}
 
 /-- A point lower than the tip has positive first exponent, and becomes
 a term of positive second degree after interchanging variables. -/
@@ -42,7 +42,7 @@ private theorem axis_term (hr : 0 < r) (hs : 0 < s)
 theorem Edge.axis_gap (h : Edge r s (s*b) b m n P Q) (hb : 0 < b) (hs : 0 < s) :
     r+s < ((m : ℤ)+n)*(s*b) := by
   have hm := h.pair.idx.lower
-  have hn := h.pair.idx.rel
+  have hn := h.pair.idx.second
   have hs' : s ≤ s*b := by
     have ht := mul_le_mul_of_nonneg_left (show (1 : ℤ) ≤ b by omega) hs.le
     simpa using ht
@@ -56,9 +56,9 @@ variable [CharZero K] [IsAlgClosed K]
 
 /-- At numerator one swap the two coordinates, obtaining basic weight b.
 The nonempty part below the old tip rules out a constant basic form. -/
-theorem Axis.swap_step {r₀ s₀ : ℤ} (h : Axis r₀ s₀ b m n P Q)
+theorem Axis.swap_step {r₀ s₀ : ℤ} (h : Axis g r₀ s₀ b m n P Q)
     (f : Edge r 1 (1*b) b m n P Q) :
-    ∃ k : ℕ, ∃ U V : LaurentPolyY K, r*k = b ∧ Axis 1 r k m n U V := by
+    ∃ k : ℕ, ∃ U V : LaurentPolyY K, r*k = b ∧ Axis g 1 r k m n U V := by
   have hb : 0 < (b : ℤ) := by exact_mod_cast h.height
   have hgap := f.axis_gap h.height (by decide)
   have bp := f.v.bp.flip_bound
@@ -74,7 +74,7 @@ theorem Axis.swap_step {r₀ s₀ : ℤ} (h : Axis r₀ s₀ b m n P Q)
   obtain ⟨B,w⟩ := h.poly.flip_pair.pair.chart (by decide : (0 : ℤ) < 1)
     (Int.gcd_one_left r) (by have := f.hr; omega) hb bp bq
     (hp.face_ne (by decide) (by simp)) (hq.face_ne (by decide) (by simp)) hg
-  apply h.poly.flip_pair.positive_axis w f.hr (by exact_mod_cast h.small)
+  apply h.poly.flip_pair.positive_axis w h.avoid f.hr (by exact_mod_cast h.small)
   intro he
   exfalso
   rcases f.low with hl|hl

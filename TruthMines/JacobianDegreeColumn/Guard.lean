@@ -79,7 +79,8 @@ private theorem degree_column (hr : 0 < r) (hs : 0 ≤ s)
 
 /-- The two supporting lines supply the global hypotheses, and the orbit
 of the nonzero root supplies the entire weighted face. -/
-theorem forbidden [CharZero K] {z : K} (v : Vertex r s 7 21 m n P Q)
+theorem forbidden [CharZero K] {z : K} (he : Even m) (hn : n+1 = 3*m)
+    (v : Vertex r s 7 21 m n P Q)
     (hg : Guard 14 21 r s m P Q) (h : Chart (↑(7 : ℕ)) (-2) 7 m n P Q B)
     (hb : B.natDegree = 21) (hz : z ≠ 0) (hk : B.rootMultiplicity z = 3) : False := by
   obtain ⟨hp,hq,hs⟩ := hg rfl rfl
@@ -95,7 +96,7 @@ theorem forbidden [CharZero K] {z : K} (v : Vertex r s 7 21 m n P Q)
     simp only [weight, Nat.cast_ofNat] at h₁ h₂ h₃
     omega
   have hq' := degree_column v.hr hs' v.q h.bq
-  apply exclude_even_F11 h.pair.idx.lower h.pair.ev h.pair.idx.rel (pow_ne_zero 7 hz) ha hh hq'
+  apply exclude_even_F11 h.pair.idx.lower he hn (pow_ne_zero 7 hz) ha hh hq'
   obtain ⟨a,ha,hj⟩ := h.pair.unit
   refine ⟨Units.mk0 a ha,?_⟩
   rw [jacobianBracket_toPoly hp hq,hj,← ofPoly_C,toPoly_ofPoly]
