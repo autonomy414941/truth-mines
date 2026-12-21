@@ -136,3 +136,65 @@ so no singular distance function at a cone vertex is claimed.
 C. Bär, N. Ginoux and F. Pfäffle, [*Wave equations on Lorentzian manifolds and quantization*](https://arxiv.org/abs/0806.1036),
 Theorem 3.2.11, give the broader existence, uniqueness and causal-support theorem.
 For the flat Euclidean result in Lean, compare [PDEAtlas, §7.2](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Transport-and-Classical-Waves/).
+
+### Varying-inertia variational Cauchy problem
+
+[`CauchyWellPosedness.lean`](CauchyWellPosedness.lean) proves
+`variationalWaveCauchyWellPosed_holds`: on every finite slab and every dense
+injective Hilbert pair `J : V →L[ℝ] H`, one bounded linear map takes **all**
+finite-energy data and Bochner L² forcing to the unique distributional energy
+solution. Both incoming traces are encoded in the integrated equations in
+[`VariationalCauchy.lean`](VariationalCauchy.lean). The inertia acts on H and
+may vary in time; the spatial form on V may have a kernel. The coefficient
+hypotheses are explicit (operator-norm C¹, symmetry, positive inertia,
+Gårding control and relative variation). No solvability, estimate on solutions,
+Galerkin limit or separability of the ambient Hilbert spaces is postulated.
+The target retains a dense embedding for the standard Gelfand triple; the
+uniqueness argument itself needs only injectivity. Relative variation is more
+restrictive than the signed Gårding bound alone: a nonnegative scalar
+stiffness `(r−r₀)²` has unbounded relative derivative near its interior zero.
+
+The forward primitive supplies the integrated graph estimate
+([`CauchyPrimitive`](CauchyPrimitive.lean), [`CauchyCoercivity`](CauchyCoercivity.lean),
+[`CauchyTrajectory`](CauchyTrajectory.lean), [`CauchyObservability`](CauchyObservability.lean)).
+Hahn–Banach on the observed test image and a nonzero-displacement endpoint lift
+give existence ([`CauchyRepresentation`](CauchyRepresentation.lean),
+[`CauchyExistence`](CauchyExistence.lean)).
+The pivot displacement and dual momentum have honest Bochner primitives
+([`CauchyMomentum`](CauchyMomentum.lean)). Their absolutely continuous product
+permits the backwards uniqueness test without assuming that a rough field is a
+smooth test ([`CauchyUniqueness`](CauchyUniqueness.lean)). The closed graph of the
+actual weak equations gives continuous dependence.
+
+[`CauchySpacetime.lean`](CauchySpacetime.lean) proves the separated interior test
+identity on the full time line and specializes it to the existing manifold
+`IsSpacetimeWeakWaveOn` predicate. The comparison uses the two **spatial**
+coefficient pairings on all vectors, L² representatives of the spatial test core,
+and agreement, a.e. in time and space, of the weak gradient with the spatial
+differential of the chosen field `U`. This comparison uses only that differential:
+neither smoothness of `U` nor equality of `U` with the pivot displacement is a
+hypothesis. No wave equation on the geometric fields is assumed. Pointwise
+positivity alone does not supply the Hilbert-space uniform estimates. This result
+does not claim strong-time endpoint regularity or nonlinear Einstein existence.
+
+For a concrete whole-space realization, [`CauchyEuclidean`](CauchyEuclidean.lean)
+takes the closed graph of genuine distributional directional derivatives in
+Lebesgue L². Displacement and gradient are the graph projections.
+[`CauchySobolevPivot`](CauchySobolevPivot.lean) recovers the **physical**
+order-zero field and each weak derivative of Mathlib's order-one Bessel
+potential space; its Schwartz core proves density of the displacement range.
+The order-one Bessel multiplier is not used as the physical value.
+[`CauchyGradientForms`](CauchyGradientForms.lean) derives the graph's
+Gårding and relative-growth bounds from coefficient bounds on their actual
+fibers. For any positive time-C¹ spatially homogeneous weights ρ, κ, only
+pointwise positivity on the **compact time interval** is supplied; the
+uniform bounds are proved. With a full orthonormal basis this realizes
+∂ₜ(ρ∂ₜu) − κΔu = f, for arbitrary finite-energy data and L² forcing,
+on a finite-dimensional Euclidean space. Complex fields are two real
+components. No boundary-value or strong-endpoint theorem is asserted here.
+
+Compare Lions–Magenes, *Non-Homogeneous Boundary Value Problems and Applications*,
+I, Ch. III, §8 (fixed inertia), and Gerken–Grützner,
+[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, Lemma 2.1
+(varying inertia on a separable energy space). The result here is a formalization
+of classical linear hyperbolic theory, not a claim of a new PDE theorem.
