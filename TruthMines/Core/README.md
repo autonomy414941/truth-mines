@@ -38,6 +38,7 @@
 | Module | License | Summary |
 | --- | --- | --- |
 | [Analysis/BetaIntegral.lean](Analysis/BetaIntegral.lean) | MIT | Real beta integrals and the fundamental theorem of calculus on open intervals |
+| [Analysis/CompactTests.lean](Analysis/CompactTests.lean) | MIT | Directional integration by parts for compact C¹ tests, shared by the planar and spatial Dirichlet spectral packages |
 | [Analysis/ExponentialGap.lean](Analysis/ExponentialGap.lean) | Apache-2.0 | Relative exponential decay estimates |
 | [Analysis/HarmonicTensors.lean](Analysis/HarmonicTensors.lean) | MIT | Integration-free symmetric traceless tensor feature maps reproducing spherical Gegenbauer PSD kernels of degrees $1$–$5$ in every dimension $d \ge 1$ |
 | [Analysis/ReverseMinkowski.lean](Analysis/ReverseMinkowski.lean) | MIT | Nonnegative $\ell^a$ functional (`lp`, `lp_nonneg`, `lp_power`, `lp_scale`) and finite reverse Minkowski inequality for $0 < a < 1$ allowing zero rows (`reverse_minkowski`) |
