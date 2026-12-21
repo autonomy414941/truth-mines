@@ -31,7 +31,8 @@ private theorem complexTime_separates :
   refine ⟨complexTime, ⟨complexTime, StarAlgebra.subset_adjoin ℂ _ (Set.mem_singleton _), rfl⟩, ?_⟩
   exact fun h => hxy (Subtype.ext (Complex.ofReal_injective h))
 
-private theorem continuous_timePowers_dense :
+/-- Time-coordinate polynomials are uniformly dense among complex continuous tests. -/
+theorem continuous_timePowers_dense :
     DenseRange (Finsupp.linearCombination ℂ fun n : ℕ => complexTime ^ n) := by
   let A := StarAlgebra.adjoin ℂ ({complexTime} : Set C(unitInterval, ℂ))
   have hA : A.topologicalClosure = ⊤ :=
