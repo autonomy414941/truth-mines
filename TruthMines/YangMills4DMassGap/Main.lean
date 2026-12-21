@@ -44,6 +44,7 @@ public import TruthMines.YangMills4DMassGap.PositiveCouplingPatchShellPerturbati
 public import TruthMines.YangMills4DMassGap.PositiveLyapunovAndArbitraryDensityPatchShellBridge
 public import TruthMines.YangMills4DMassGap.JointPatchShellMatrixCriteriaAndTwoBoxRankComparisonBridge
 public import TruthMines.YangMills4DMassGap.BoundaryInterfaceReductionAndFiniteTensorEnclosure
+public import TruthMines.YangMills4DMassGap.HybridShellHealingLinearGapAndQuadrantDependenceBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1161,4 +1162,20 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `hasJointPatchShellCoercivity_of_canonicalAnchorInterfaceTaylorModel`, and continuum OS
      mass-gap bridge
      `exists_continuum_osQuotient_massGap_of_finiteAnchorInterface_and_openBoxSmoothedRank`.
+   - Bounded smooth-hinge shell healing, first-order linear-to-quadratic patch gap relaxation,
+     arbitrary-margin Galerkin finite-subspace sufficiency, and exact Fubini–Hoeffding–Lehmann
+     positive-quadrant-dependence (`PQD`) bounds for `(U)`
+     (`HybridShellHealingLinearGapAndQuadrantDependenceBridge`):
+     tail-safe globally bounded smooth-hinge Lyapunov family `boundedHingeLyapunov`
+     (`regionGibbs_one_sub_div_boundedHingeLyapunov_ge`,
+     `regionGibbs_one_sub_div_ge_of_bounds`), exact completing-the-square linear-gap identity
+     `regionGibbsProject_activePatch_linearGap_exact_identity` (`patchLinearDiffQuad`,
+     `rad6WeightW_sub_twoThirds_rad6WeightY_ge`), 3D-boundary-reduced hybrid coercivity
+     `hasJointPatchShellCoercivity_of_boundaryReduced_hybrid_linearGap_and_lyapunov`
+     (`hasCenteredGaugeInvariantSlabCovarianceDecay_of_boundaryReduced_hybrid_linearGap_and_lyapunov`),
+     arbitrary-margin Galerkin transfer `hasJointPatchShellCoercivity_of_boundaryReduced_galerkin_margin`,
+     exact Hoeffding–Lehmann identity `osCorrelator_smoothedMarginalRankWitness_eq_hoeffding_covariance`,
+     weak-correlation `PQD` lower bound `osCorrelator_smoothedMarginalRankWitness_ge_of_approx_pqd`,
+     and unified master bridge
+     `exists_continuum_osQuotient_massGap_of_boundaryReducedHybrid_and_approxPQD`.
 -/
