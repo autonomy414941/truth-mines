@@ -12,24 +12,30 @@ estimate and the integral gap `|a-c| ≥ 1` control the height.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option exponentiation.threshold 12000
 
 namespace TruthMines.RadoBoundedness
+
+private lemma pow_two_le {m n : ℕ} (h : m ≤ n) : (2 : ℝ) ^ m ≤ 2 ^ n :=
+  pow_le_pow_right₀ (by norm_num) h
 
 private lemma compact_bound {H D T Z : ℝ} (hh : 1 ≤ H)
     (hd : 0 ≤ D) (ht : 0 ≤ T) (_hz : 0 ≤ Z)
     (hD : D ≤ 8*H^3) (hT : T ≤ 2*H) (hZ : H^3 ≤ 2^20*Z) :
     H * D^270 * T^314 ≤ 2^9500 * Z^380 := by
   have hH : 0 ≤ H := le_trans (by norm_num) hh
+  have h8 : (8 : ℝ) = 2 ^ 3 := by norm_num
   calc
     H*D^270*T^314 ≤ H*(8*H^3)^270*(2*H)^314 := by gcongr
-    _ = 2^1124*H^1125 := by ring
+    _ = 2^1124*H^1125 := by
+      rw [h8, mul_pow, mul_pow, ←pow_mul, ←pow_mul]
+      calc H * (2 ^ (3 * 270) * H ^ (3 * 270)) * (2 ^ 314 * H ^ 314)
+          = (2 ^ (3 * 270) * 2 ^ 314) * (H ^ 1 * H ^ (3 * 270) * H ^ 314) := by ring
+        _ = 2 ^ 1124 * H ^ 1125 := by rw [←pow_add, ←pow_add, ←pow_add]
     _ ≤ 2^1124*H^1140 := by gcongr; decide
-    _ = 2^1124*(H^3)^380 := by ring
+    _ = 2^1124*(H^3)^380 := by rw [←pow_mul]
     _ ≤ 2^1124*(2^20*Z)^380 := by gcongr
-    _ = 2^8724*Z^380 := by ring
-    _ ≤ _ := by gcongr <;> norm_num
+    _ = 2^8724*Z^380 := by rw [mul_pow, ←pow_mul, ←mul_assoc, ←pow_add]
+    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_two_le (by decide)) (by positivity)
 
 private lemma small_bound {a c g H D T Z : ℝ} (ha : 1 ≤ a) (hc : 0 ≤ c)
     (_hg : 0 ≤ g) (_hH : 0 ≤ H) (hD : 0 ≤ D) (hT : 0 ≤ T) (_hZ : 0 ≤ Z)
@@ -37,16 +43,25 @@ private lemma small_bound {a c g H D T Z : ℝ} (ha : 1 ≤ a) (hc : 0 ≤ c)
     (hz : a*c^2 ≤ 4*Z) (hsmall : g^8 ≤ 4^8*a^5*c^3) :
     H * D^270 * T^314 ≤ 2^9500 * Z^380 := by
   have ha0 : 0 ≤ a := le_trans (by norm_num) ha
+  have h4 : (4 : ℝ) = 2 ^ 2 := by norm_num
   calc
     H*D^270*T^314 ≤ (2*c)*(4*c^2*g)^270*(2*g)^314 := by gcongr
-    _ = 2^855*c^541*(g^8)^73 := by ring
+    _ = 2^855*c^541*(g^8)^73 := by
+      rw [h4, mul_pow, mul_pow, mul_pow, ←pow_mul, ←pow_mul]
+      calc (2 * c) * (2 ^ (2 * 270) * c ^ (2 * 270) * g ^ 270) * (2 ^ 314 * g ^ 314)
+          = (2 ^ 1 * 2 ^ (2 * 270) * 2 ^ 314) * (c ^ 1 * c ^ (2 * 270)) * (g ^ 270 * g ^ 314) := by ring
+        _ = 2 ^ 855 * c ^ 541 * (g ^ 8) ^ 73 := by rw [←pow_add, ←pow_add, ←pow_add, ←pow_add, ←pow_mul]
     _ ≤ 2^855*c^541*(4^8*a^5*c^3)^73 := by gcongr
-    _ = 2^2023*a^365*c^760 := by ring
+    _ = 2^2023*a^365*c^760 := by
+      rw [h4, mul_pow, mul_pow, ←pow_mul, ←pow_mul, ←pow_mul, ←pow_mul]
+      calc 2 ^ 855 * c ^ 541 * (2 ^ (2 * 8 * 73) * a ^ (5 * 73) * c ^ (3 * 73))
+          = (2 ^ 855 * 2 ^ (2 * 8 * 73)) * a ^ (5 * 73) * (c ^ 541 * c ^ (3 * 73)) := by ring
+        _ = 2 ^ 2023 * a ^ 365 * c ^ 760 := by rw [←pow_add, ←pow_add]
     _ ≤ 2^2023*a^380*c^760 := by gcongr; decide
-    _ = 2^2023*(a*c^2)^380 := by ring
+    _ = 2^2023*(a*c^2)^380 := by rw [mul_pow, ←pow_mul, mul_assoc]
     _ ≤ 2^2023*(4*Z)^380 := by gcongr
-    _ = 2^2783*Z^380 := by ring
-    _ ≤ _ := by gcongr <;> norm_num
+    _ = 2^2783*Z^380 := by rw [h4, mul_pow, ←pow_mul, ←mul_assoc, ←pow_add]
+    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_two_le (by decide)) (by positivity)
 
 private lemma large_bound {b c d D T Z : ℝ} (hb : 0 ≤ b) (_hc : 0 ≤ c) (hd : 1 ≤ d)
     (hD : 0 ≤ D) (hT : 0 ≤ T) (_hZ : 0 ≤ Z)
@@ -54,20 +69,36 @@ private lemma large_bound {b c d D T Z : ℝ} (hb : 0 ≤ b) (_hc : 0 ≤ c) (hd
     (hgap : d^3*b^5 ≤ 64*c^8) :
     b * D^270 * T^314 ≤ 2^9500 * Z^380 := by
   have hd0 : 0 ≤ d := le_trans (by norm_num) hd
+  have h64 : (64 : ℝ) = 2 ^ 6 := by norm_num
   have hheight : b^5 ≤ 64*c^8 := calc
     b^5 = 1^3*b^5 := by ring
     _ ≤ d^3*b^5 := by gcongr
     _ ≤ _ := hgap
   calc
     b*D^270*T^314 ≤ b*(2*b^2*d)^270*(2*b)^314 := by gcongr
-    _ = 2^584*(d^3*b^5)^90*b^405 := by ring
+    _ = 2^584*(d^3*b^5)^90*b^405 := by
+      rw [mul_pow, mul_pow, mul_pow, ←pow_mul]
+      calc b * (2 ^ 270 * b ^ (2 * 270) * d ^ 270) * (2 ^ 314 * b ^ 314)
+          = (2 ^ 270 * 2 ^ 314) * d ^ 270 * (b ^ 1 * b ^ (2 * 270) * b ^ 314) := by ring
+        _ = 2 ^ 584 * d ^ (3 * 90) * b ^ (5 * 90 + 405) := by rw [←pow_add, ←pow_add, ←pow_add]
+        _ = 2 ^ 584 * (d ^ 3 * b ^ 5) ^ 90 * b ^ 405 := by
+          rw [pow_add, mul_pow, ←pow_mul, ←pow_mul]; ring
     _ ≤ 2^584*(64*c^8)^90*b^405 := by gcongr
-    _ = 2^1124*c^720*b^380*(b^5)^5 := by ring
+    _ = 2^1124*c^720*b^380*(b^5)^5 := by
+      rw [h64, mul_pow, ←pow_mul, ←pow_mul]
+      calc 2 ^ 584 * (2 ^ (6 * 90) * c ^ (8 * 90)) * b ^ 405
+          = (2 ^ 584 * 2 ^ (6 * 90)) * c ^ (8 * 90) * b ^ (380 + 5 * 5) := by ring
+        _ = 2 ^ 1124 * c ^ 720 * b ^ 380 * (b ^ 5) ^ 5 := by
+          rw [←pow_add, pow_add, ←pow_mul]; ring
     _ ≤ 2^1124*c^720*b^380*(64*c^8)^5 := by gcongr
-    _ = 2^1154*(b*c^2)^380 := by ring
+    _ = 2^1154*(b*c^2)^380 := by
+      rw [h64, mul_pow, ←pow_mul, ←pow_mul]
+      calc 2 ^ 1124 * c ^ 720 * b ^ 380 * (2 ^ (6 * 5) * c ^ (8 * 5))
+          = (2 ^ 1124 * 2 ^ (6 * 5)) * (b ^ 380 * (c ^ 720 * c ^ (8 * 5))) := by ring
+        _ = 2 ^ 1154 * (b * c ^ 2) ^ 380 := by rw [←pow_add, ←pow_add, mul_pow, ←pow_mul]
     _ ≤ 2^1154*(2*Z)^380 := by gcongr
-    _ = 2^1534*Z^380 := by ring
-    _ ≤ _ := by gcongr <;> norm_num
+    _ = 2^1534*Z^380 := by rw [mul_pow, ←mul_assoc, ←pow_add]
+    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_two_le (by decide)) (by positivity)
 
 private lemma ratios {a b c : ℝ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
     (hcap : c < archWeightCap a c + archWeightCap b c) :

@@ -77,7 +77,7 @@ theorem output_mem (b : Base) (last : Bool) (f : Flag) (d ext a : ℤ)
   split
   · rename_i h
     unfold output
-    rw [if_neg (show f≠.absent by rw [h.1]; decide),if_pos h]
+    rw [ite_eq_right (show f≠.absent by rw [h.1]; decide), ite_eq_left h]
     exact ha
   · rename_i h
     cases f <;> simp_all [output]
@@ -196,10 +196,295 @@ private def test (b : Base) (l : Layer) (d : LowDigits) : Bool :=
     if (l.a=.absent → x=0) ∧ (l.b=.absent → y=0) ∧ (l.c=.absent → z=0)
     then testOutput b false l d x y z ((l.k+x+z)/b.p) else true
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem table_checked (b : Base) : ((groups b).all fun row => row.2.all (test b row.1)) = true := by
+private def validLow (q : ℕ) (d : LowDigits) : Bool :=
+  decide (0 ≤ d.x ∧ d.x < q ∧ 0 ≤ d.y ∧ d.y < q ∧ 0 ≤ d.z ∧ d.z < q)
+
+private def idxOf (q : ℕ) (d : LowDigits) : ℕ :=
+  d.x.toNat * q * q + d.y.toNat * q + d.z.toNat
+
+private theorem idxOf_inj {q : ℕ} {d₁ d₂ : LowDigits}
+    (h₁ : validLow q d₁ = true) (h₂ : validLow q d₂ = true)
+    (heq : idxOf q d₁ = idxOf q d₂) : d₁ = d₂ := by
+  simp only [validLow, decide_eq_true_eq] at h₁ h₂
+  unfold idxOf at heq
+  have hx1 : d₁.x.toNat < q := by omega
+  have hy1 : d₁.y.toNat < q := by omega
+  have hz1 : d₁.z.toNat < q := by omega
+  have hx2 : d₂.x.toNat < q := by omega
+  have hy2 : d₂.y.toNat < q := by omega
+  have hz2 : d₂.z.toNat < q := by omega
+  have hz : d₁.z.toNat = d₂.z.toNat := by
+    have h1 : (d₁.x.toNat * q * q + d₁.y.toNat * q + d₁.z.toNat) % q = d₁.z.toNat := by
+      have : d₁.x.toNat * q * q + d₁.y.toNat * q + d₁.z.toNat =
+          d₁.z.toNat + q * (d₁.x.toNat * q + d₁.y.toNat) := by ring
+      rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hz1]
+    have h2 : (d₂.x.toNat * q * q + d₂.y.toNat * q + d₂.z.toNat) % q = d₂.z.toNat := by
+      have : d₂.x.toNat * q * q + d₂.y.toNat * q + d₂.z.toNat =
+          d₂.z.toNat + q * (d₂.x.toNat * q + d₂.y.toNat) := by ring
+      rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hz2]
+    rw [← h1, heq, h2]
+  have hxy : d₁.x.toNat * q + d₁.y.toNat = d₂.x.toNat * q + d₂.y.toNat := by nlinarith
+  have hy : d₁.y.toNat = d₂.y.toNat := by
+    have h1 : (d₁.x.toNat * q + d₁.y.toNat) % q = d₁.y.toNat := by
+      have : d₁.x.toNat * q + d₁.y.toNat = d₁.y.toNat + q * d₁.x.toNat := by ring
+      rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hy1]
+    have h2 : (d₂.x.toNat * q + d₂.y.toNat) % q = d₂.y.toNat := by
+      have : d₂.x.toNat * q + d₂.y.toNat = d₂.y.toNat + q * d₂.x.toNat := by ring
+      rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hy2]
+    rw [← h1, hxy, h2]
+  have hx : d₁.x.toNat = d₂.x.toNat := by nlinarith
+  cases d₁ with | mk x₁ y₁ z₁ =>
+  cases d₂ with | mk x₂ y₂ z₂ =>
+  simp only [LowDigits.mk.injEq]
+  have ex1 : (x₁.toNat : ℤ) = x₁ := Int.toNat_of_nonneg h₁.1
+  have ey1 : (y₁.toNat : ℤ) = y₁ := Int.toNat_of_nonneg h₁.2.2.1
+  have ez1 : (z₁.toNat : ℤ) = z₁ := Int.toNat_of_nonneg h₁.2.2.2.2.1
+  have ex2 : (x₂.toNat : ℤ) = x₂ := Int.toNat_of_nonneg h₂.1
+  have ey2 : (y₂.toNat : ℤ) = y₂ := Int.toNat_of_nonneg h₂.2.2.1
+  have ez2 : (z₂.toNat : ℤ) = z₂ := Int.toNat_of_nonneg h₂.2.2.2.2.1
+  dsimp only at hx hy hz
+  omega
+
+private def rowMask (q : ℕ) : List LowDigits → ℕ
+  | [] => 0
+  | d :: ds => rowMask q ds ||| (1 <<< idxOf q d)
+
+private theorem rowMask_sound {q : ℕ} {ds : List LowDigits} {d : LowDigits}
+    (hds : ds.all (validLow q) = true) (hd : validLow q d = true)
+    (hb : (rowMask q ds).testBit (idxOf q d) = true) : ds.contains d = true := by
+  induction ds with
+  | nil => simp [rowMask] at hb
+  | cons d' ds ih =>
+    simp only [List.all_cons, Bool.and_eq_true] at hds
+    simp only [rowMask, Nat.testBit_or, Bool.or_eq_true] at hb
+    rcases hb with h1 | h2
+    · have := ih hds.2 h1
+      simp only [List.contains_iff_mem] at this ⊢
+      exact List.mem_cons_of_mem d' this
+    · rw [Nat.testBit_shiftLeft] at h2
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h2
+      have hsub : idxOf q d - idxOf q d' = 0 := by
+        by_contra hne
+        obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hne
+        have hlt : 1 < 2 ^ (k + 1) := by
+          have : 2 ≤ 2 ^ (k + 1) := by
+            calc 2 = 2 ^ 1 := by decide
+              _ ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by decide) (by omega)
+          omega
+        have hdiv : 1 / 2 ^ (k + 1) = 0 := Nat.div_eq_of_lt hlt
+        have h0 : (1 : ℕ).testBit (k + 1) = false := by
+          simp [Nat.testBit, Nat.shiftRight_eq_div_pow, hdiv]
+        rw [hk, h0] at h2
+        exact Bool.noConfusion h2.2
+      have heq : idxOf q d = idxOf q d' := by omega
+      have := idxOf_inj hd hds.1 heq
+      subst this
+      simp
+
+private def threeMask : Flag → Flag → Flag → ℕ → ℕ → ℕ
+  | .absent, .fresh, .fresh, 0, 0 => 0x100401004010040100401
+  | .fresh, .absent, .fresh, 0, 1 => 0x1
+  | .fresh, .absent, .fresh, 1, 1 => 0x2000000000000000000020000000000000000000200000000000000000002000000000000000000020000000000000000000200000000000000000002000000000000000000020000000000000000000000
+  | .fresh, .fresh, .fresh, 0, 0 => 0x1000000000000000000010040000000000000000100401000000000000001004010040000000000010040100401000000000100401004010040000001004010040100401000010040100401004010040100401004010040100401
+  | .fresh, .fresh, .fresh, 0, 1 => 0x1000000000000000000010040000000000000000100401000000000000001004010040000000000010040100401000000000100401004010040000001004010040100401000010040100401004010040100401004010040100401
+  | .fresh, .fresh, .fresh, 1, 0 => 0x802008020080200802000020080200802008020000000802008020080200000000020080200802000000000000802008020000000000000020080200000000000000000802000000000000000000020000000000000000000000
+  | .fresh, .fresh, .fresh, 1, 1 => 0x802008020080200802000020080200802008020000000802008020080200000000020080200802000000000000802008020000000000000020080200000000000000000802000000000000000000020000000000000000000000
+  | .fresh, .seen, .seen, 0, 0 => 0x1000000000000000000010040000000000000000000001000000000000001000010000000000000010000100001000000000100000000000040000001004010000000401000010040100000004010040000000000000000000000
+  | .fresh, .seen, .seen, 0, 1 => 0x1000000000000000000010040000000000000000100401000000000000001004010040000000000010040100401000000000100401004010040000001004010040100401000010040100401004010040100401004010040100401
+  | .fresh, .seen, .seen, 0, 2 => 0x1000000000000000000010040000000000000000100400000000000000001004000040000000000010040000401000000000000000004010000000001004000040100000000010040000401000000040000000000000000000000
+  | .fresh, .seen, .seen, 1, 0 => 0x2000020080200000000020000200802000000000000000008020000000000000000080200802000000000000802008020000000000000000000200000000000000000002000000000000000000000000000000000000000000
+  | .fresh, .seen, .seen, 1, 1 => 0x802008020080200802000020080200802008020000000802008020080200000000020080200802000000000000802008020000000000000020080200000000000000000802000000000000000000020000000000000000000000
+  | .fresh, .seen, .seen, 1, 2 => 0x800008020000200802000000080200000008020000000800000000080200000000020000200002000000000000000008000000000000000000080200000000000000000002000000000000000000000000000000000000000000
+  | .seen, .absent, .seen, 1, 1 => 0x10000000000000000000000000000000000000001000000000000000000000000000000000000000100000000000000000000000000000000000000010000000000000000000000
+  | .seen, .fresh, .seen, 0, 0 => 0x8000000000000000000080200000000000000000802008000000000000008020080200000000000080000000000000000000802000000000000000008020080000002008000080200802000000080200
+  | .seen, .fresh, .seen, 0, 1 => 0x8000000000000000000080200000000000000000802008000000000000008020080200000000000080200802008000000000802008020080200000008020080200802008000080200802008020080200
+  | .seen, .fresh, .seen, 1, 0 => 0x100401004010040100401004010040100401004010000100400004010000000000004010040100401000000000100401004010000000000004010000100000000000000100400000000000000000004010000000000000000000100
+  | .seen, .fresh, .seen, 1, 1 => 0x100401004010040100401004010040100401004010000100401004010040100000004010040100401000000000100401004010000000000004010040100000000000000100401000000000000000004010000000000000000000100
+  | .seen, .seen, .fresh, 0, 0 => 0x10000000000000000000100400000000000000001004010000000000000010000100000000000000100000000000000000000000010000000400000010000100000004010000100401000010040100400
+  | .seen, .seen, .fresh, 0, 1 => 0x1000000000000000000010040000000000000000100401000000000000001004010040000000000010040100401000000000100401004010040000001004010040100401000010040100401004010040100401004010040100401
+  | .seen, .seen, .fresh, 0, 2 => 0x10000000000000000000100400000000000000000004000000000000000010000000400000000000100400004010000000001004000040100000000010040000401000000000100400004010000000400
+  | .seen, .seen, .fresh, 1, 0 => 0x2000000080000000000020000000802000020000000002008020080200000000020080200802000000000000802000020000000000000020000000000000000000000000000000000000000000000000000000000000000000
+  | .seen, .seen, .fresh, 1, 1 => 0x802008020080200802000020080200802008020000000802008020080200000000020080200802000000000000802008020000000000000020080200000000000000000802000000000000000000020000000000000000000000
+  | .seen, .seen, .fresh, 1, 2 => 0x800008020000000000000000080000000008020000000802000020080200000000020000000000000000000000000008020000000000000020080200000000000000000802000000000000000000020000000000000000000000
+  | .seen, .seen, .seen, 0, 0 => 0x8000000000000000000080200000000000000000802018000000000000008000080000000000000080000000000000000000800000000000000000008020180000002008000080200800000000080000
+  | .seen, .seen, .seen, 0, 1 => 0x1000000000000000000018000000000000000000180601000000000000001806018040000000000018060180600000000000180601802018040000001806018000080601000018060180601806018040180201806008060180601
+  | .seen, .seen, .seen, 0, 2 => 0x1000000000000000000010040000000000000000180600000000000000001004000040000000000010060100401000000000100601006018000000001006010060180001000018040000601800000040100600004018000100401
+  | .seen, .seen, .seen, 1, 0 => 0x100401004010000100400004010000100c010000100001000000040300000000000040100c0300c02000000000100401004030000000000000010000000000000000000100000000000000000000004010000000000000000000000
+  | .seen, .seen, .seen, 1, 1 => 0x40300c0300c03004030040200c0300c0300c030000100c0300c0300c03000000040300c0200c03000000000100c0300c0300000000000040300c0300000000000000100403000000000000000004030000000000000000000100
+  | .seen, .seen, .seen, 1, 2 => 0x8020080200802008020000200c020000000c020000000c030080000c03000000000200000000020000000000008000080200000000000000200c0200000000000000000c03000000000000000000020000000000000000000000
+  | _, _, _, _, _ => 0
+
+private def fiveMask : Flag → Flag → Flag → ℕ → ℕ → ℕ
+  | .absent, .fresh, .fresh, 0, 0 => 0x1041041
+  | .fresh, .absent, .fresh, 0, 1 => 0x1
+  | .fresh, .absent, .fresh, 1, 1 => 0x20000020000020000020000000
+  | .fresh, .fresh, .fresh, 0, 0 => 0x1000001040001041001041041041041
+  | .fresh, .fresh, .fresh, 0, 1 => 0x1000001040001041001041041041041
+  | .fresh, .fresh, .fresh, 1, 0 => 0x820820020820000820000020000000
+  | .fresh, .fresh, .fresh, 1, 1 => 0x820820020820000820000020000000
+  | .fresh, .seen, .seen, 0, 0 => 0x1000000040000001000000000
+  | .fresh, .seen, .seen, 0, 1 => 0x1000001040001041001041041041041
+  | .fresh, .seen, .seen, 0, 2 => 0x1000000040000001000000040000000
+  | .fresh, .seen, .seen, 1, 0 => 0x20000000000000000000000000
+  | .fresh, .seen, .seen, 1, 1 => 0x820820020820000820000020000000
+  | .seen, .fresh, .seen, 0, 0 => 0x800000820000000000
+  | .seen, .fresh, .seen, 0, 1 => 0x800000820000820800820820
+  | .seen, .fresh, .seen, 1, 0 => 0x400000010000000000410000000
+  | .seen, .fresh, .seen, 1, 1 => 0x10410410410410010410000410000010
+  | .seen, .seen, .fresh, 0, 0 => 0x1041000000000
+  | .seen, .seen, .fresh, 0, 1 => 0x1000001040001041001041041041041
+  | .seen, .seen, .fresh, 0, 2 => 0x1041040
+  | .seen, .seen, .fresh, 1, 0 => 0x20000000
+  | .seen, .seen, .fresh, 1, 1 => 0x820820020820000820000020000000
+  | .seen, .seen, .seen, 0, 1 => 0x1800000860001861840820860
+  | .seen, .seen, .seen, 0, 2 => 0x1040000041001041040041061
+  | .seen, .seen, .seen, 1, 0 => 0x10410400400010010010000410000000
+  | .seen, .seen, .seen, 1, 1 => 0xc10430410410010410000430000010
+  | .seen, .seen, .seen, 1, 2 => 0x820820020020000820000020000000
+  | _, _, _, _, _ => 0
+
+private def layerMask (b : Base) (l : Layer) : ℕ :=
+  if l.k == 0 || l.k == 1 then
+    if l.h == 0 || l.h == 1 || l.h == 2 then
+      match b with
+      | .ternary => threeMask l.a l.b l.c l.k.toNat l.h.toNat
+      | .quinary => fiveMask l.a l.b l.c l.k.toNat l.h.toNat
+    else 0
+  else 0
+
+private def allFlags : List Flag := [.absent, .fresh, .seen]
+
+private def allLayers : List Layer :=
+  allFlags.flatMap fun a => allFlags.flatMap fun b => allFlags.flatMap fun c =>
+    ([0, 1] : List ℤ).flatMap fun k => ([0, 1, 2] : List ℤ).map fun h => ⟨a, b, c, k, h⟩
+
+private theorem mem_allLayers {l : Layer}
+    (hk : l.k = 0 ∨ l.k = 1) (hh : l.h = 0 ∨ l.h = 1 ∨ l.h = 2) : l ∈ allLayers := by
+  rcases l with ⟨a, b, c, k, h⟩
+  simp only [allLayers, allFlags, List.mem_flatMap, List.mem_map, List.mem_cons, List.not_mem_nil,
+    or_false]
+  refine ⟨a, by cases a <;> simp, b, by cases b <;> simp, c, by cases c <;> simp,
+    k, hk, h, hh, rfl⟩
+
+private theorem allLayers_mask_ok (b : Base) :
+    (allLayers.all fun l =>
+      let m := layerMask b l
+      m == 0 || (groups b).any fun row =>
+        row.1 == l && row.2.all (validLow b.q.toNat) && rowMask b.q.toNat row.2 == m) = true := by
   cases b <;> decide +kernel
+
+private def fastReachable (b : Base) (l : Layer) (d : LowDigits) : Bool :=
+  let q := b.q.toNat
+  validLow q d && (layerMask b l).testBit (idxOf q d)
+
+private theorem fastReachable_sound {b : Base} {l : Layer} {d : LowDigits}
+    (hr : fastReachable b l d = true) : reachable b l d = true := by
+  simp only [fastReachable, Bool.and_eq_true] at hr
+  obtain ⟨hv, hb⟩ := hr
+  have hm0 : layerMask b l ≠ 0 := by
+    intro h0; rw [h0] at hb; simp at hb
+  have hkh : (l.k = 0 ∨ l.k = 1) ∧ (l.h = 0 ∨ l.h = 1 ∨ l.h = 2) := by
+    by_contra hnot
+    apply hm0
+    unfold layerMask
+    by_cases hk : l.k == 0 || l.k == 1
+    · simp only [hk, ↓reduceIte]
+      have hh : (l.h == 0 || l.h == 1 || l.h == 2) = false := by
+        simp only [Bool.or_eq_true, beq_iff_eq] at hk
+        by_contra hh'
+        have hh'' : (l.h == 0 || l.h == 1 || l.h == 2) = true := Bool.eq_true_of_not_eq_false hh'
+        simp only [Bool.or_eq_true, beq_iff_eq] at hh''
+        exact hnot ⟨hk, by tauto⟩
+      simp [hh]
+    · simp [hk]
+  have hmem := mem_allLayers hkh.1 hkh.2
+  have hok := List.all_eq_true.mp (allLayers_mask_ok b) l hmem
+  simp only [Bool.or_eq_true, beq_iff_eq] at hok
+  have hany := hok.resolve_left hm0
+  obtain ⟨row, hrm, hcond⟩ := List.any_eq_true.mp hany
+  simp only [Bool.and_eq_true, beq_iff_eq] at hcond
+  obtain ⟨⟨hr1, hval⟩, hmask⟩ := hcond
+  rw [← hmask] at hb
+  have hcont := rowMask_sound hval hv hb
+  unfold reachable
+  exact List.any_eq_true.mpr ⟨row, hrm, by simp [hr1, List.contains_iff_mem.mp hcont]⟩
+
+private def fastTestOutput (b : Base) (last : Bool) (l : Layer) (d : LowDigits) (x y z k : ℤ) : Bool :=
+  let m := if last then b.q else b.p
+  (options b last l.a d.x x).all fun u =>
+    (options b last l.c d.z z).all fun v =>
+      let t := l.h+d.y%m+u+v
+      if (options b last l.b d.y y).contains (t%m) then
+        !last && fastReachable b (newLayer b l d k (t/m)) ⟨shift b d.x x,shift b d.y y,shift b d.z z⟩
+      else true
+
+private theorem fastTestOutput_sound {b : Base} {last : Bool} {l : Layer} {d : LowDigits} {x y z k : ℤ}
+    (h : fastTestOutput b last l d x y z k = true) : testOutput b last l d x y z k = true := by
+  simp only [fastTestOutput, testOutput, List.all_eq_true] at h ⊢
+  intro u hu v hv
+  have hv' := h u hu v hv
+  by_cases hc : (options b last l.b d.y y).contains ((l.h + d.y % (if last then b.q else b.p) + u + v) % (if last then b.q else b.p)) = true
+  · simp only [hc, ↓reduceIte, Bool.and_eq_true] at hv' ⊢
+    exact ⟨hv'.1, fastReachable_sound hv'.2⟩
+  · simp only [hc, Bool.false_eq_true, ↓reduceIte]
+
+private def fastTest (b : Base) (l : Layer) (d : LowDigits) : Bool :=
+  (if l.a≠.fresh ∧ l.b≠.fresh ∧ l.c≠.fresh then fastTestOutput b true l d 0 0 0 0 else true) &&
+  (digits b.p).all fun x => (digits b.p).all fun z =>
+    let y := (l.k+x+z)%b.p
+    if (l.a=.absent → x=0) ∧ (l.b=.absent → y=0) ∧ (l.c=.absent → z=0)
+    then fastTestOutput b false l d x y z ((l.k+x+z)/b.p) else true
+
+private theorem fastTest_sound {b : Base} {l : Layer} {d : LowDigits}
+    (h : fastTest b l d = true) : test b l d = true := by
+  simp only [fastTest, test, Bool.and_eq_true, List.all_eq_true] at h ⊢
+  refine ⟨?_, fun x hx z hz => ?_⟩
+  · have h1 := h.1
+    split_ifs at h1 ⊢
+    · exact fastTestOutput_sound h1
+    · rfl
+  · have h2 := h.2 x hx z hz
+    split_ifs at h2 ⊢
+    · exact fastTestOutput_sound h2
+    · rfl
+
+private theorem three_checked_0 :
+    ((threeGroups.take 8).all fun row => row.2.all (fastTest .ternary row.1)) = true := by
+  decide +kernel
+
+private theorem three_checked_1 :
+    (((threeGroups.drop 8).take 8).all fun row => row.2.all (fastTest .ternary row.1)) = true := by
+  decide +kernel
+
+private theorem three_checked_2 :
+    (((threeGroups.drop 16).take 7).all fun row => row.2.all (fastTest .ternary row.1)) = true := by
+  decide +kernel
+
+private theorem three_checked_3 :
+    ((threeGroups.drop 23).all fun row => row.2.all (fastTest .ternary row.1)) = true := by
+  decide +kernel
+
+private theorem five_checked :
+    (fiveGroups.all fun row => row.2.all (fastTest .quinary row.1)) = true := by
+  decide +kernel
+
+private theorem table_checked (b : Base) : ((groups b).all fun row => row.2.all (test b row.1)) = true := by
+  have hfast : ((groups b).all fun row => row.2.all (fastTest b row.1)) = true := by
+    cases b with
+    | quinary => exact five_checked
+    | ternary =>
+      have hsplit : threeGroups =
+          threeGroups.take 8 ++ ((threeGroups.drop 8).take 8 ++
+            ((threeGroups.drop 16).take 7 ++ threeGroups.drop 23)) := by
+        have h23 : threeGroups.drop 23 = (threeGroups.drop 16).drop 7 := by simp [List.drop_drop]
+        have h16 : threeGroups.drop 16 = (threeGroups.drop 8).drop 8 := by simp [List.drop_drop]
+        rw [h23, List.take_append_drop, h16, List.take_append_drop, List.take_append_drop]
+      change (threeGroups.all fun row => row.2.all (fastTest .ternary row.1)) = true
+      rw [hsplit]
+      simp [three_checked_0, three_checked_1, three_checked_2, three_checked_3]
+  simp only [List.all_eq_true] at hfast ⊢
+  intro row hrow d hd
+  exact fastTest_sound (hfast row hrow d hd)
 
 private theorem checked {b : Base} {l : Layer} {d : LowDigits} (hr : reachable b l d=true) : test b l d=true := by
   obtain ⟨row,hm,hy⟩ := List.any_eq_true.mp hr
@@ -223,7 +508,7 @@ theorem terminal {b : Base} {l : Layer} {d : LowDigits} {u v w : ℤ}
     (hu : u∈options b true l.a d.x 0) (hv : v∈options b true l.c d.z 0) (hw : w∈options b true l.b d.y 0) :
     (l.h+d.y%b.q+u+v)%b.q≠w := by
   have H := checked hr
-  simp only [test,Bool.and_eq_true,if_pos (And.intro ha (And.intro hb hc))] at H
+  simp only [test,Bool.and_eq_true,ite_eq_left (And.intro ha (And.intro hb hc))] at H
   intro eqn
   exact Bool.noConfusion (output_result H.1 hu hv hw b.q rfl eqn).1
 
@@ -238,7 +523,7 @@ theorem step {b : Base} {l : Layer} {d : LowDigits} {x y z u v w : ℤ}
   have H := checked hr
   simp only [test,Bool.and_eq_true] at H
   have h := List.all_eq_true.mp (List.all_eq_true.mp H.2 x hx) z hz
-  simp only [hy,if_pos (And.intro ax (And.intro ay az))] at h
+  simp only [hy,ite_eq_left (And.intro ax (And.intro ay az))] at h
   exact (output_result h hu hv hw b.p rfl eqn).2
 
 def initial (B : Base) (a b : Flag) (h x z : ℤ) : Bool :=
@@ -254,6 +539,6 @@ theorem start {B : Base} {a b : Flag} {h x y z : ℤ} (hx : x∈digits B.q) (hz 
   have H : ((digits B.q).all fun x => (digits B.q).all (initial B a b h x))=true := by
     cases B <;> rcases mode with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl|rfl⟩ <;> decide +kernel
   have ht := List.all_eq_true.mp (List.all_eq_true.mp H x hx) z hz
-  simpa only [initial,hy,if_pos (And.intro ax ay)] using ht
+  simpa only [initial,hy,ite_eq_left (And.intro ax ay)] using ht
 
 end TruthMines.RadoBoundedness.TerminalSection

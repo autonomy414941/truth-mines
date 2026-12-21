@@ -32,9 +32,6 @@ private def meets (i j k : ℕ) (s t : ℤ) : Prop :=
   ∀ d : Fin 11, lo i j k d < 42 * dot (direction d) (s,t) ∧
     42 * dot (direction d) (s,t) < hi i j k d
 
-private instance (i j k : ℕ) (s t : ℤ) : Decidable (meets i j k s t) :=
-  inferInstanceAs (Decidable (∀ _d : Fin 11, _ ∧ _))
-
 private theorem widths :
     ∀ c : Fin 9, ∀ u v w : Fin 4,
       let i := slot c u
@@ -44,16 +41,53 @@ private theorem widths :
   intro c
   fin_cases c <;> decide
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 6000000 in
+private def meetsBool (i j k : ℕ) (s t : ℤ) : Bool :=
+  (List.finRange 11).all fun d =>
+    let v := 42 * dot (direction d) (s, t)
+    decide (lo i j k d < v ∧ v < hi i j k d)
+
+private def checkNoCandidateAt (c : Fin 9) : Bool :=
+  let r4 := List.finRange 4
+  let r3 := List.finRange 3
+  r4.all fun u => r4.all fun v => r4.all fun w =>
+    let i := slot c u
+    let j := slot c v
+    let k := slot c w
+    let x0 := lo i j k 0 / 42 + 1
+    let y0 := lo i j k 1 / 42 + 1
+    r3.all fun s => r3.all fun t => !meetsBool i j k (x0 + s.val) (y0 + t.val)
+
+private theorem checkNoCandidate_eq_true : (List.finRange 9).all checkNoCandidateAt = true := by
+  decide +kernel
+
 private theorem no_candidate :
     ∀ c : Fin 9, ∀ u v w : Fin 4, ∀ s t : Fin 3,
       let i := slot c u
       let j := slot c v
       let k := slot c w
       ¬ meets i j k (candidate i j k 0 s) (candidate i j k 1 t) := by
-  intro c
-  fin_cases c <;> decide
+  intro c u v w s t
+  dsimp only
+  intro hm
+  have hc := List.all_eq_true.mp checkNoCandidate_eq_true c (List.mem_finRange c)
+  simp only [checkNoCandidateAt, List.all_eq_true, Bool.not_eq_true'] at hc
+  have hfalse := hc u (List.mem_finRange u) v (List.mem_finRange v) w (List.mem_finRange w)
+    s (List.mem_finRange s) t (List.mem_finRange t)
+  have htrue : meetsBool (slot c u) (slot c v) (slot c w)
+      (lo (slot c u) (slot c v) (slot c w) 0 / 42 + 1 + s.val)
+      (lo (slot c u) (slot c v) (slot c w) 1 / 42 + 1 + t.val) = true := by
+    simp only [meetsBool, List.all_eq_true, decide_eq_true_eq]
+    intro d _
+    have hd := hm d
+    have hx : candidate (slot c u) (slot c v) (slot c w) 0 s =
+        lo (slot c u) (slot c v) (slot c w) 0 / 42 + 1 + s.val := by
+      dsimp [candidate]; ring
+    have hy : candidate (slot c u) (slot c v) (slot c w) 1 t =
+        lo (slot c u) (slot c v) (slot c w) 1 / 42 + 1 + t.val := by
+      dsimp [candidate]; ring
+    rw [hx, hy] at hd
+    exact hd
+  exact Bool.noConfusion (htrue.symm.trans hfalse)
 
 private theorem candidate_of_range {i j k : ℕ} {a : Fin 11} {x : ℤ}
     (h : lo i j k a < 42*x ∧ 42*x < hi i j k a)

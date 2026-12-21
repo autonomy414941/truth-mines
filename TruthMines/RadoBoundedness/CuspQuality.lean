@@ -43,31 +43,35 @@ private theorem power_bounds {A H m : ℕ} (hH : 0<H)
       _ ≤ (2^116*10^1260)*H^18 := Nat.mul_le_mul_right _ (by decide +kernel)
       _ = _ := Nat.mul_assoc ..
 
-set_option maxRecDepth 4096 in
-private theorem quality {r K H : ℕ} (height : 10^126<H)
-    (rad : r^116 ≤ 10^1260*H^18) (sum : H^10 ≤ 4^15*K^12) : r^17<K^5 := by
+private theorem quality_aux {b r K H : ℕ} (hb : 1 < b) (h4 : 4 ^ 15 ≤ b ^ 10)
+    (height : b ^ 126 < H) (rad : r ^ 116 ≤ b ^ 1260 * H ^ 18) (sum : H ^ 10 ≤ 4 ^ 15 * K ^ 12) :
+    r ^ 17 < K ^ 5 := by
   by_contra! low
-  have hH : 0<H := by omega
-  have cmp : H^532 ≤ (4^15)^145*(10^1260)^51 := by
+  have hH : 0 < H := Nat.zero_lt_of_lt height
+  have cmp : H ^ 532 ≤ (4 ^ 15) ^ 145 * (b ^ 1260) ^ 51 := by
     apply (Nat.mul_le_mul_right_iff (pow_pos hH 918)).mp
     calc
-      _ = (H^10)^145 := by ring
-      _ ≤ (4^15*K^12)^145 := Nat.pow_le_pow_left sum 145
-      _ = (4^15)^145*(K^5)^348 := by ring
-      _ ≤ (4^15)^145*(r^17)^348 := by gcongr
-      _ = (4^15)^145*(r^116)^51 := by ring
-      _ ≤ (4^15)^145*(10^1260*H^18)^51 := by gcongr
-      _ = _ := by rw [mul_pow,←pow_mul H 18 51,←mul_assoc]
-  have upper : (4^15:ℕ)^145*(10^1260)^51 ≤ 10^65710 := by
+      _ = (H ^ 10) ^ 145 := by rw [← pow_add H 532 918, ← pow_mul H 10 145]
+      _ ≤ (4 ^ 15 * K ^ 12) ^ 145 := Nat.pow_le_pow_left sum 145
+      _ = (4 ^ 15) ^ 145 * (K ^ 5) ^ 348 := by rw [mul_pow, ← pow_mul K 12 145, ← pow_mul K 5 348]
+      _ ≤ (4 ^ 15) ^ 145 * (r ^ 17) ^ 348 := by gcongr
+      _ = (4 ^ 15) ^ 145 * (r ^ 116) ^ 51 := by rw [← pow_mul r 17 348, ← pow_mul r 116 51]
+      _ ≤ (4 ^ 15) ^ 145 * (b ^ 1260 * H ^ 18) ^ 51 := by gcongr
+      _ = _ := by rw [mul_pow, ← pow_mul H 18 51, ← mul_assoc]
+  have upper : (4 ^ 15) ^ 145 * (b ^ 1260) ^ 51 ≤ b ^ 65710 := by
     calc
-      (4^15:ℕ)^145*(10^1260)^51 ≤ (10^10)^145*(10^1260)^51 :=
-        Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by decide : (4:ℕ)^15 ≤ 10^10) _)
-      _ = _ := by rw [←pow_mul,←pow_mul,←pow_add]
-  have lower : (10^126:ℕ)^532 = 10^67032 := by rw [←pow_mul]
+      (4 ^ 15) ^ 145 * (b ^ 1260) ^ 51 ≤ (b ^ 10) ^ 145 * (b ^ 1260) ^ 51 :=
+        Nat.mul_le_mul_right _ (Nat.pow_le_pow_left h4 _)
+      _ = b ^ (10 * 145 + 1260 * 51) := by rw [← pow_mul b 10 145, ← pow_mul b 1260 51, ← pow_add]
+      _ = b ^ 65710 := by congr 1
+  have lower : (b ^ 126) ^ 532 = b ^ 67032 := by rw [← pow_mul b 126 532]
   have bad := ((Nat.pow_le_pow_left height.le 532).trans cmp).trans upper
   rw [lower] at bad
-  exact (not_le_of_gt (Nat.pow_lt_pow_right (by decide : 1 < (10:ℕ))
-    (by decide : 65710 < 67032))) bad
+  exact (not_le_of_gt (Nat.pow_lt_pow_right hb (by decide : 65710 < 67032))) bad
+
+private theorem quality {r K H : ℕ} (height : 10^126<H)
+    (rad : r^116 ≤ 10^1260*H^18) (sum : H^10 ≤ 4^15*K^12) : r^17<K^5 :=
+  quality_aux (by decide) (by decide) height rad sum
 
 /-- The coefficient on the right-hand side exceeds the smaller same-sign
 coefficient by a factor greater than ten to the seventy-ninth power. -/

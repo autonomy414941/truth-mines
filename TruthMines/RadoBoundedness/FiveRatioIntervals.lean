@@ -31,15 +31,40 @@ private theorem cell_bounds : ∀ n : Fin 210, lo (cell n) ≤ n.val ∧ n.val <
   decide +kernel
 
 private def compatible (i j : Fin 17) : Prop := i = 0 ∨ j = 0 ∨ tag i = tag j
-private instance (i j : Fin 17) : Decidable (compatible i j) :=
-  inferInstanceAs (Decidable (i = 0 ∨ j = 0 ∨ tag i = tag j))
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 2000000 in
+private def classMembers (c : ℕ) : List (Fin 17) :=
+  0 :: (List.finRange 17).filter (fun i => i.val != 0 && (tag i).val == c)
+
+private def checkClass (c : ℕ) : Bool :=
+  let ms := classMembers c
+  ms.all fun i => ms.all fun j => ms.all fun k =>
+    hi i + hi j + 5 * hi k ≤ 210 * ((lo i + lo j + 5 * lo k) / 210 + 1)
+
+private theorem checkClasses_eq_true : (List.range 10).all checkClass = true := by
+  decide
+
 private theorem intervals : ∀ i j k : Fin 17,
     compatible i j → compatible j k → compatible i k →
     hi i + hi j + 5 * hi k ≤ 210 * ((lo i + lo j + 5 * lo k) / 210 + 1) := by
-  decide +kernel
+  have mem_class (c : Fin 10) (u : Fin 17) (hu : u = 0 ∨ tag u = c) : u ∈ classMembers c.val := by
+    rcases hu with rfl | h
+    · simp [classMembers]
+    · by_cases hu0 : u = 0
+      · subst hu0; simp [classMembers]
+      · simp [classMembers, h, hu0]
+  intro i j k hij hjk hik
+  have hcol : ∃ c : Fin 10, (i = 0 ∨ tag i = c) ∧ (j = 0 ∨ tag j = c) ∧ (k = 0 ∨ tag k = c) := by
+    by_cases hi0 : i = 0
+    · by_cases hj0 : j = 0
+      · exact ⟨tag k, Or.inl hi0, Or.inl hj0, Or.inr rfl⟩
+      · exact ⟨tag j, Or.inl hi0, Or.inr rfl, hjk.elim (fun h => (hj0 h).elim) (fun h => h.elim Or.inl (fun e => Or.inr e.symm))⟩
+    · refine ⟨tag i, Or.inr rfl, ?_, ?_⟩
+      · exact hij.elim (fun h => (hi0 h).elim) (fun h => h.elim Or.inl (fun e => Or.inr e.symm))
+      · exact hik.elim (fun h => (hi0 h).elim) (fun h => h.elim Or.inl (fun e => Or.inr e.symm))
+  obtain ⟨c, hci, hcj, hck⟩ := hcol
+  have hc := List.all_eq_true.mp checkClasses_eq_true c.val (List.mem_range.mpr c.isLt)
+  simp only [checkClass, List.all_eq_true, decide_eq_true_eq] at hc
+  exact hc i (mem_class c i hci) j (mem_class c j hcj) k (mem_class c k hck)
 
 private def grid {p : ℕ} [NeZero p] (x : ZMod p) : Fin 210 :=
   ⟨210 * x.val / p, (Nat.div_lt_iff_lt_mul (Nat.pos_of_ne_zero (NeZero.ne p))).mpr
