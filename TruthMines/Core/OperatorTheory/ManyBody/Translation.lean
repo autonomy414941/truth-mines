@@ -34,12 +34,14 @@ private theorem sameSpectators_rotate [NeZero L] (hr : r ≤ L) (j : Fin L)
       SameSpectators (periodicWindow hr (j + 1)) x y := by
   constructor
   · intro h i hi
-    have h' : i - 1 ∉ Set.range (periodicWindow hr j) := by
+    let k := (siteRotation L).symm i
+    have hk : k + 1 = i := (siteRotation L).apply_symm_apply i
+    have h' : k ∉ Set.range (periodicWindow hr j) := by
       intro hh
-      exact hi (by simpa using (periodicWindow_mem_range_shift hr j (i - 1)).mp hh)
-    have he := h (i - 1) h'
-    change x ((i - 1) + 1) = y ((i - 1) + 1) at he
-    simpa using he
+      exact hi (by simpa only [hk] using (periodicWindow_mem_range_shift hr j k).mp hh)
+    have he := h k h'
+    change x (k + 1) = y (k + 1) at he
+    simpa only [hk] using he
   · intro h i hi
     exact h (i + 1) (mt (periodicWindow_mem_range_shift hr j i).mpr hi)
 

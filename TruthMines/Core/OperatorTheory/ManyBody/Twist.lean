@@ -138,19 +138,13 @@ theorem globalTwist_inChargeSector (q : σ → ℤ) (sign M : ℤ) (ψ : SpinSpa
   intro x hx
   rw [globalTwist_apply, hψ _ hx, mul_zero]
 
-/-- The one-cell cycle of lattice sites. -/
-def siteRotation (L : ℕ) [NeZero L] : Fin L ≃ Fin L where
-  toFun i := i + 1
-  invFun i := i - 1
-  left_inv i := add_sub_cancel_right i 1
-  right_inv i := sub_add_cancel i 1
+/-- The one-cell cycle of lattice sites, as the standard additive translation. -/
+abbrev siteRotation (L : ℕ) [NeZero L] : Fin L ≃ Fin L :=
+  Equiv.addRight (1 : Fin L)
 
-/-- Relabel a computational basis configuration by the one-cell cycle. -/
-def rotateConfiguration [NeZero L] : Configuration L σ ≃ Configuration L σ where
-  toFun x i := x (siteRotation L i)
-  invFun x i := x ((siteRotation L).symm i)
-  left_inv x := by funext i; simp
-  right_inv x := by funext i; simp
+/-- The one-cell cycle pulled back to the computational basis configurations. -/
+def rotateConfiguration [NeZero L] : Configuration L σ ≃ Configuration L σ :=
+  Equiv.arrowCongr (siteRotation L).symm (Equiv.refl σ)
 
 omit [DecidableEq σ] in
 @[simp] theorem translate_apply [NeZero L] (ψ : SpinSpace L σ) (x : Configuration L σ) :

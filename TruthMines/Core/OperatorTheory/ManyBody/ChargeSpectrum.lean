@@ -22,21 +22,36 @@ some unit eigenvector of no larger energy. -/
 theorem exists_unit_eigenvector_le_rayleigh (A : E →ₗ[ℂ] E) (hA : A.IsSymmetric)
     (z : E) (hz : ‖z‖ = 1) :
     ∃ (e : ℝ) (x : E), ‖x‖ = 1 ∧ A x = (e : ℂ) • x ∧ e ≤ (inner ℂ z (A z)).re := by
+  have hz₀ : z ≠ 0 := by
+    intro he
+    simp [he] at hz
+  have : Nontrivial E := ⟨⟨z, 0, hz₀⟩⟩
   have := FiniteDimensional.proper_rclike ℂ E
   let T := hA.toSelfAdjoint
-  have hzS : z ∈ Metric.sphere (0 : E) 1 := by simpa using hz
-  obtain ⟨x, hxS, hxMin⟩ := (isCompact_sphere (0 : E) 1).exists_isMinOn
-    ⟨z, hzS⟩ T.val.reApplyInnerSelf_continuous.continuousOn
-  have hx : ‖x‖ = 1 := by simpa using hxS
-  have hx' : IsMinOn T.val.reApplyInnerSelf (Metric.sphere (0 : E) ‖x‖) x := by
-    simpa only [hx] using hxMin
-  have he := T.prop.eq_smul_self_of_isLocalExtrOn (Or.inl hx'.isLocalMinOn)
-  have hE : T.val.rayleighQuotient x = T.val.reApplyInnerSelf x := by
-    simp [ContinuousLinearMap.rayleighQuotient, hx]
-  rw [hE] at he
-  refine ⟨T.val.reApplyInnerSelf x, x, hx, he, ?_⟩
-  have hm := hxMin hzS
-  exact hm.trans_eq (congrArg Complex.re (hA z z))
+  let f : {x : E // x ≠ 0} → ℝ :=
+    fun x => RCLike.re (inner ℂ (A x.val) x.val) / ‖x.val‖ ^ 2
+  let e : ℝ := ⨅ x, f x
+  have he : Module.End.HasEigenvalue A (e : ℂ) := hA.hasEigenvalue_iInf_of_finiteDimensional
+  have hvExists : ∃ v ∈ Module.End.eigenspace A (e : ℂ), v ≠ 0 := by
+    by_contra! hvNone
+    exact he (bot_unique (fun v hv => by
+      simpa only [hvNone v hv] using (⊥ : Submodule ℂ E).zero_mem))
+  obtain ⟨v, hv, hv₀⟩ := hvExists
+  have hvA := Module.End.mem_eigenspace_iff.mp hv
+  let c : ℂ := ((‖v‖⁻¹ : ℝ) : ℂ)
+  have hc : ‖c‖ = ‖v‖⁻¹ := by simp [c, Complex.norm_real]
+  have hxN : ‖c • v‖ = 1 := by
+    rw [norm_smul, hc, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv₀)]
+  have hxA : A (c • v) = (e : ℂ) • (c • v) := by
+    rw [map_smul, hvA, smul_comm c (e : ℂ)]
+  have hf : BddBelow (Set.range f) := by
+    refine ⟨-‖T.val‖, ?_⟩
+    rintro _ ⟨x, rfl⟩
+    exact (abs_le.mp (T.val.rayleighQuotient_le_norm x)).1
+  have hel : e ≤ f ⟨z, hz₀⟩ := ciInf_le hf _
+  change e ≤ T.val.reApplyInnerSelf z / ‖z‖ ^ 2 at hel
+  rw [hz, one_pow, div_one] at hel
+  exact ⟨e, c • v, hxN, hxA, hel.trans_eq (congrArg Complex.re (hA z z))⟩
 
 variable {L : ℕ} {σ : Type*} [Fintype σ] [DecidableEq σ]
 

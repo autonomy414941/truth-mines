@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.ManyBody.Twist
+public import Mathlib.Algebra.Star.BigOperators
 
 /-! Local charge conservation and the cyclic seam of a periodic interaction. -/
 
@@ -13,32 +14,14 @@ open scoped BigOperators Matrix
 
 namespace TruthMines.Core.OperatorTheory.ManyBody
 
-variable {α β σ : Type*} {L r : ℕ}
-
-/-- An embedded window captures the sum of any function vanishing outside it. -/
-theorem sum_supported_window [Fintype α] [Fintype β] (sites : α ↪ β) (f : β → ℤ)
-    (hf : ∀ i ∉ Set.range sites, f i = 0) : (∑ i, f i) = ∑ i, f (sites i) := by
-  classical
-  calc
-    (∑ i, f i) = ∑ i ∈ Finset.univ.map sites, f i := by
-      symm
-      refine Finset.sum_subset (Finset.subset_univ _) ?_
-      intro i _ hi
-      refine hf _ ?_
-      rintro ⟨k, rfl⟩
-      exact hi (Finset.mem_map.mpr ⟨k, Finset.mem_univ _, rfl⟩)
-    _ = _ := by rw [Finset.sum_map]
+variable {σ : Type*} {L r : ℕ}
 
 theorem periodicHamiltonian_isHermitian [Fintype σ] [DecidableEq σ] [NeZero L]
     (hr : r ≤ L) {h : Matrix (Fin r → σ) (Fin r → σ) ℂ} (hh : h.IsHermitian) :
     (periodicHamiltonian hr h).IsHermitian := by
-  classical
-  unfold periodicHamiltonian
-  induction (Finset.univ : Finset (Fin L)) using Finset.induction_on with
-  | empty => simp [Matrix.IsHermitian]
-  | insert j s hj ih =>
-      rw [Finset.sum_insert hj]
-      exact (liftLocal_isHermitian hh).add ih
+  change IsSelfAdjoint (∑ j : Fin L, liftLocal (periodicWindow hr j) h)
+  exact isSelfAdjoint_sum Finset.univ (fun j _ =>
+    liftLocal_isHermitian (sites := periodicWindow hr j) hh)
 
 /-- For configurations differing only in the window, the total charge
 difference coincides with the window charge difference. -/
@@ -47,7 +30,8 @@ theorem totalCharge_sub_eq_window [NeZero L] (hr : r ≤ L) (j : Fin L) (q : σ 
     totalCharge q y - totalCharge q x =
       totalCharge q (y ∘ periodicWindow hr j) - totalCharge q (x ∘ periodicWindow hr j) := by
   simp only [totalCharge, ← Finset.sum_sub_distrib]
-  apply sum_supported_window
+  refine (Fintype.sum_of_injective (periodicWindow hr j) (periodicWindow hr j).injective
+    _ _ ?_ (fun _ => rfl)).symm
   intro i hi
   rw [hxy i hi, sub_self]
 
@@ -97,7 +81,7 @@ theorem chargeMoment_sub_eq_window_add_multiple [NeZero L] (hr : r ≤ L) (j : F
     exact sub_eq_zero.mpr hc.symm
   have h₁ : chargeMoment q y - chargeMoment q x = ∑ i : Fin r, ((sites i).val : ℤ) * δ i := by
     simp only [chargeMoment, ← Finset.sum_sub_distrib, ← mul_sub]
-    apply sum_supported_window
+    refine (Fintype.sum_of_injective sites sites.injective _ _ ?_ (fun _ => rfl)).symm
     intro i hi
     rw [hxy i hi, sub_self, mul_zero]
   have h₂ : chargeMoment q (y ∘ sites) - chargeMoment q (x ∘ sites) =

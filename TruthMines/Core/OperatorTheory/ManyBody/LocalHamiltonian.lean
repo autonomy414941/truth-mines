@@ -4,6 +4,8 @@ module
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Algebra.Group.Fin.Basic
+public import Mathlib.Algebra.Group.Units.Equiv
+public import Mathlib.Data.Fin.Embedding
 
 /-!
 # Local Hamiltonians on finite product Hilbert spaces
@@ -76,12 +78,8 @@ theorem liftLocal_apply (sites : α ↪ β) (h : Matrix (α → σ) (α → σ) 
   by_cases hs : SameSpectators sites x y <;> simp [hs]
 
 /-- The consecutive cyclic window of width `r` starting at `j`. -/
-def periodicWindow [NeZero L] (hr : r ≤ L) (j : Fin L) : Fin r ↪ Fin L where
-  toFun k := j + k.castLE hr
-  inj' := by
-    intro a b hab
-    have hcast : a.castLE hr = b.castLE hr := add_left_cancel hab
-    exact Fin.ext (congrArg (fun i : Fin L => i.val) hcast)
+def periodicWindow [NeZero L] (hr : r ≤ L) (j : Fin L) : Fin r ↪ Fin L :=
+  (Fin.castLEEmb hr).trans (Equiv.addLeft j).toEmbedding
 
 variable [Fintype σ] [DecidableEq σ]
 
