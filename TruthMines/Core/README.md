@@ -48,7 +48,7 @@
 | [Analysis/TransportGauge.lean](Analysis/TransportGauge.lean) | MIT | Increasing transport cost gauges between power laws |
 | [Analysis/TransportPlans.lean](Analysis/TransportPlans.lean) | MIT | Simultaneous moment constraints on compact transport plans |
 | [Analysis/RadialDecay.lean](Analysis/RadialDecay.lean) | MIT | Polynomial radial decay and its integrability threshold |
-| [Analysis/HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) | MIT | Forced scalar wave-energy identity and homogeneous growth estimate on compact manifold slices, including the shared normal Lorentzian metric action |
+| [Analysis/HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) | MIT | Forced scalar wave-energy identity, growth estimates, and finite propagation in moving sublevels on compact manifold slices, including the shared normal Lorentzian metric action |
 
 ### Automata
 

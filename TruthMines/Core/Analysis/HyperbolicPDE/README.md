@@ -88,6 +88,32 @@ points of manifolds with boundary. The geometric theorem
 acceleration, or mixed-derivative assumption. Coefficient derivatives and scalar
 contraction continuity remain explicit analytic hypotheses.
 
+## Local energy and finite speed of propagation
+
+For a C¹ spatial function ψ and a speed c ≥ 0, let U(r) = {x : ψ(x) < R − c(r−s)}.
+Assume A(dψ,dψ) ≤ c²ρ, and the same coefficient-growth bounds as in the global
+energy estimate. A regular wave may have arbitrary forcing **outside** U(r); inside
+U(r), its forcing is zero for r in the closed slab [s,t].
+[FinitePropagation.lean](FinitePropagation.lean) proves the quantitative local inequality
+
+    ∫_{U(t)} e(t) dμ ≤ exp(K(t−s)) ∫_{U(s)} e(s) dμ.
+
+Here e = (ρv² + A(du,du))/2. No regularity or measure-zero condition is imposed on the
+level boundary. The proof in [WaveMultiplier.lean](WaveMultiplier.lean) tests the actual
+weak PDE with a moving weight times velocity. The sharp flux bound follows from positivity
+of A on c·du ± v·dψ; dominated convergence removes the smooth weights.
+
+If μ assigns positive measure to every nonempty open set, zero initial displacement and
+velocity on U(s) give zero displacement **and** velocity on U(t). Without full support the
+integral bound still holds but it need not determine fields on an unobserved open set.
+In [NormalFinitePropagation.lean](NormalFinitePropagation.lean),
+`NormalSpacelikeSlices.stationary_wave_domain_of_dependence` derives this conclusion from
+the Lorentzian action with its **physical** source. The intrinsic speed bound is
+N² h⁻¹(dψ,dψ) ≤ c²: the positive relative slice volume cancels, so the characteristic
+bound is independent of the reference slice. This is a sublevel-set theorem in a normal
+(zero-shift) slicing; it is not the causal-support and global-existence theorem on every
+globally hyperbolic spacetime.
+
 ## Literature and related Lean work
 
 - Michael E. Taylor, [*Partial Differential Equations I*](https://link.springer.com/book/10.1007/978-3-031-33859-5),
@@ -101,3 +127,12 @@ contraction continuity remain explicit analytic hypotheses.
   includes Theorem 7.72 on weak Galerkin existence in a Gelfand triple, and its Galerkin energy calculation for an autonomous
   stiffness form. The present target instead retains the derivatives of both the kinetic
   density and the spatial cometric on an actual manifold slice.
+
+
+For the local argument see B. Yan, [*Partial Differential Equations*](https://users.math.msu.edu/users/yanb/849-full-note.pdf),
+§4.5, Theorem 4.19. Its proof uses the subcharacteristic bound (4.29); its stated theorem
+specializes to the eikonal equality (4.30) away from the vertex. Our fronts are globally C¹,
+so no singular distance function at a cone vertex is claimed.
+C. Bär, N. Ginoux and F. Pfäffle, [*Wave equations on Lorentzian manifolds and quantization*](https://arxiv.org/abs/0806.1036),
+Theorem 3.2.11, give the broader existence, uniqueness and causal-support theorem.
+For the flat Euclidean result in Lean, compare [PDEAtlas, §7.2](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Transport-and-Classical-Waves/).

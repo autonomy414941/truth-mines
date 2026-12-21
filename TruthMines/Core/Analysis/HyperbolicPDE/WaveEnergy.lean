@@ -5,6 +5,7 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -254,6 +255,30 @@ theorem compactWaveEnergyTheorem : CompactWaveEnergyTheorem G μ := by
   rw [← he]
   exact hraw
 
+/-- Scalar energy comparison on a closed time interval, from Mathlib's one-sided
+Grönwall inequality. The differential inequality is required only on this interval. -/
+theorem energy_le_of_derivative_bound {T : Set ℝ} (W P : ℝ → ℝ) (K s t : ℝ)
+    (hder : ∀ r ∈ T, HasDerivAt W (P r) r) (hle : ∀ r ∈ Icc s t, P r ≤ K * W r)
+    (hst : s ≤ t) (hin : Icc s t ⊆ T) : W t ≤ Real.exp (K*(t-s))* W s := by
+  have h := le_gronwallBound_of_liminf_deriv_right_le (f := W) (f' := P)
+    (K := K) (ε := 0) (δ := W s)
+    (fun r h => (hder r (hin h)).continuousAt.continuousWithinAt)
+    (fun r h a ha => (hder r (hin (Ico_subset_Icc_self h))).hasDerivWithinAt.liminf_right_slope_le ha)
+    (le_refl _) (fun r h => by simpa only [add_zero] using hle r (Ico_subset_Icc_self h))
+    t (right_mem_Icc.mpr hst)
+  simpa only [gronwallBound_ε0, mul_comm] using h
+
+omit [MeasurableSpace M] in
+/-- The coefficient-growth hypotheses bound the homogeneous power pointwise,
+before any spatial integration or localization. -/
+theorem homogeneous_power_le_energy {T : Set ℝ} {K : ℝ} (hg : GrowthControlledOn G T K)
+    (u v : ℝ → M → ℝ) (r : ℝ) (hr : r ∈ T) (x : M) :
+    powerDensity G u v (fun _ _ => 0) r x ≤ K * energyDensity G u v r x := by
+  have hm := mul_le_mul_of_nonneg_right (hg.1 r hr x) (sq_nonneg (v r x))
+  have hA := hg.2 r hr x (spatialD I (u r) x)
+  simp only [powerDensity, energyDensity, zero_mul, zero_add]
+  nlinarith only [hm, hA]
+
 /-- Integrating-factor estimate for the homogeneous wave on every compact time subinterval. -/
 theorem compactWaveEstimateTheorem : CompactWaveEstimateTheorem G μ := by
   intro hcomp hhaus hBorel hfin T hT K u v b hg hr hw s t hst hsub
@@ -270,28 +295,9 @@ theorem compactWaveEstimateTheorem : CompactWaveEstimateTheorem G μ := by
       P r ≤ ∫ x, K * energyDensity G u v r x ∂μ := by
         apply integral_mono ip (ie.const_mul K)
         intro x
-        have hm := mul_le_mul_of_nonneg_right (hg.1 r hrT x) (sq_nonneg (v r x))
-        have hA := hg.2 r hrT x (spatialD I (u r) x)
-        simp only [powerDensity, energyDensity, zero_mul, zero_add]
-        nlinarith only [hm, hA]
+        exact homogeneous_power_le_energy G hg u v r hrT x
       _ = K * W r := integral_const_mul _ _
-  let F := fun r : ℝ => Real.exp (K * (t-r)) * W r
-  have hd (r : ℝ) (hrT : r ∈ T) :
-      HasDerivAt F (Real.exp (K * (t-r)) * (P r - K * W r)) r := by
-    have hc : HasDerivAt (fun z : ℝ => K * (t-z)) (-K) r := by
-      convert (((hasDerivAt_const r t).sub (hasDerivAt_id r)).const_mul K) using 1 <;> simp
-    convert (hc.exp.mul (hbal r hrT)) using 1
-    ring
-  have hm : AntitoneOn F (Icc s t) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Icc s t)
-    · intro r hrI
-      exact (hd r (hsub hrI)).continuousAt.continuousWithinAt
-    · intro r hrI
-      exact (hd r (hsub (interior_subset hrI))).differentiableAt.differentiableWithinAt
-    · intro r hrI
-      have hrT := hsub (interior_subset hrI)
-      rw [(hd r hrT).deriv]
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (sub_nonpos.mpr (hp r hrT))
-  simpa [F, W] using hm (left_mem_Icc.mpr hst) (right_mem_Icc.mpr hst) hst
+  exact energy_le_of_derivative_bound W P K s t hbal (fun r h => hp r (hsub h))
+    hst hsub
 
 end TruthMines.Core.Analysis.HyperbolicPDE
