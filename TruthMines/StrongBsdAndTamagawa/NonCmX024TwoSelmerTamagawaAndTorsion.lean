@@ -2,43 +2,24 @@ module
 
 public import TruthMines.StrongBsdAndTamagawa.MordellWeilDescentAndTamagawa
 public import TruthMines.StrongBsdAndTamagawa.LocalCompletionKummerAndShaFidelity
+public import TruthMines.StrongBsdAndTamagawa.NonCmFullTwoTorsionBsd
 
 /-!
-# `p`-Primary Strong BSD Equivalence, Split-Conductor Halving Obstruction, and Unconditional `2`-Part Strong BSD Algebra on Non-CM `X₀(24)^{(q)}` Twists
+# Unconditional `2`-Selmer, `Ш[2^∞] = 0`, Rank-`0`, Torsion, and Local/Global Tamagawa Engine on Non-CM `X₀(24)^{(q)}` Twists
 
-This module establishes three unconditional algebraic pillars for the exact Birch and
-Swinnerton-Dyer leading-coefficient formula (`StrongBsdFor W`) and the full-rational-`2`-torsion
-non-CM `2`-part Strong BSD problem:
+Establishes the unconditional algebraic side of the `2`-part Strong Birch–Swinnerton-Dyer formula
+(`StrongBsdAtPrime (x024Twist q) 2`) across the infinite non-CM full-rational-`2`-torsion quadratic
+twist family `X₀(24)^{(q)}` (`x024Twist q : y² = (x + 2q)(x - q)(x - 2q)`, every prime
+`q % 24 = 5`, `0 sorry`):
 
-1. **`p`-Primary Tate–Shafarevich Decomposition & All-Places Strong BSD Equivalence
-   (`PPrimaryShaAndAllPlacesStrongBsd`)**:
-   - Defines `pPrimarySubgroup A p` (`A[p^∞]`) and `ellipticShaPPrimary W p` (`Ш(W/ℚ)[p^∞]`).
-   - Proves `ellipticShaPPrimary_eq_bot_and_card_one_of_nsmulTorsion_eq_bot`
-     (`Ш(W/ℚ)[p] = 0 ⟹ Ш(W/ℚ)[p^∞] = 0`, yielding `Finite (ellipticShaPPrimary W p)` and
-     `Nat.card (ellipticShaPPrimary W p) = 1` unconditionally without pre-assuming
-     `Finite (ellipticTateShafarevich W)`).
-   - Combines `isOfFinAddOrder_ellipticTateShafarevich` with torsion primary decomposition
-     (`torsionPrimaryEquiv`) to prove `finite_sha_and_strongBsdFor_of_all_primes`:
-     `StrongBsdAtPrimeFor W q_an p` across all primes `p` (`q_an ∈ ℚ_{>0}`) automatically deduces
-     `Finite (ellipticTateShafarevich W)` and `StrongBsdFor W`.
-
-2. **Universal Split-Conductor Halving Obstruction on Full-Rational-`2`-Torsion Curves
-   (`SplitConductorHalvingObstruction`)**:
-   - On any primitive integer cubic `y² = (x - e₁)(x - e₂)(x - e₃)` with
-     `Int.gcd (e₂ - e₁) (e₃ - e₂) = 1`, proves that at every good prime `q` with `q % 4 = 1`
-     splitting all odd prime factors of `(e₂ - e₁)(e₃ - e₂)(e₃ - e₁)`, the unique opposite-parity
-     root `e_{i₀}` halves in `E(𝔽_q)`, generating `ℤ/4ℤ × ℤ/2ℤ` and forcing `8 ∣ Nat.card E(𝔽_q)`.
-
-3. **Unconditional `2`-Selmer, Rank-`0`, Torsion, and Local/Global Tamagawa Engine on the Infinite
-   Non-CM Full-Rational-`2`-Torsion Twist Family `X₀(24)^{(q)}` (`q` prime, `q % 24 = 5`)**:
-   - Defines `x024AlgCurve := cubicTwoTorsionCurve (-2) 1 2` and
-     `x024AlgTwist q := cubicTwoTorsionCurve (-2*q) q (2*q)` (`j = 35152 / 9 ∉ ℤ`).
-   - Proves for every prime `q` with `q % 24 = 5`:
-     `IsGlobalMinimalModel (x024AlgTwist q)`, `#Sel₂(x024AlgTwist q) = 4`,
-     `ellipticShaPPrimary (x024AlgTwist q) 2 = ⊥`, `torsionCard (x024AlgTwist q) = 4`,
-     `localTamagawaNumber (x024AlgTwist q) 2 = 2`, `localTamagawaNumber (x024AlgTwist q) 3 = 2`,
-     `localTamagawaNumber (x024AlgTwist q) q = 4`, `globalTamagawaProduct (x024AlgTwist q) = 16`,
-     and `StrongBsdAtPrimeFor (x024AlgTwist q) q_an 2 ↔ padicValRat 2 q_an = 0`.
+* `IsGlobalMinimalModel (x024Twist q)` (`Δ = 2^8 · 3^2 · q^6`, zero variable change required);
+* `#Sel₂(x024Twist q / ℚ) = 4`, `shaPrimary (x024Twist q) 2 = ⊥` (`#Ш[2^∞] = 1` unconditionally
+  without pre-assuming `Finite (ellipticTateShafarevich (x024Twist q))`), `IsMordellWeilBasisModTorsion (x024Twist q) ![]` (`rank = 0`), and `torsionCard (x024Twist q) = 4`;
+* exact local Tamagawa numbers `c₂ = 2`, `c₃ = 2`, `c_q = 4`, `c_ℓ = 1` (`ℓ ∉ {2, 3, q}`), and
+  `globalTamagawaProduct (x024Twist q) = 16`, so `(∏_ℓ c_ℓ) / (#E_tors)² = 16 / 4² = 1` (`v₂ = 0`);
+* `x024Twist_strongBsdAtPrime_two_of_analyticBsdData` and
+  `x024Twist_classicalCompletionSelmer_and_shaTwo` (classical completion-closure `Sel₂` and
+  `Ш[2^∞]` fidelity across `ℝ` and every `ℚ_[ℓ]`).
 -/
 
 @[expose] public section
@@ -52,37 +33,15 @@ open TruthMines.UniversalBsdRegulatorAndPeriods
 
 namespace TruthMines.StrongBsdAndTamagawa
 
-/-! ## Section 1: `p`-Primary Tate–Shafarevich Subgroup and All-Places `StrongBsdFor` Equivalence -/
+/-! ## Section 1: `p`-Primary Vanishing from `p`-Torsion Vanishing on `Ш(W/ℚ)` -/
 
-section PPrimaryShaAndAllPlacesStrongBsd
+section PrimaryTorsionVanishing
 
-/-- The `p`-primary torsion subgroup `A[p^∞] = {a ∈ A | ∃ k : ℕ, (p ^ k) • a = 0}` of an additive
-commutative group `A`. -/
-def pPrimarySubgroup (A : Type*) [AddCommGroup A] (p : ℕ) : AddSubgroup A where
-  carrier := {a : A | ∃ k : ℕ, (p ^ k) • a = 0}
-  zero_mem' := ⟨0, by simp⟩
-  add_mem' := by
-    rintro x y ⟨kx, hkx⟩ ⟨ky, hky⟩
-    refine ⟨kx + ky, ?_⟩
-    have hx0 : (p ^ (kx + ky)) • x = 0 := by
-      rw [pow_add, mul_comm (p ^ kx), mul_nsmul', hkx, nsmul_zero]
-    have hy0 : (p ^ (kx + ky)) • y = 0 := by
-      rw [pow_add, mul_nsmul', hky, nsmul_zero]
-    rw [nsmul_add, hx0, hy0, add_zero]
-  neg_mem' := by
-    rintro x ⟨kx, hkx⟩
-    exact ⟨kx, by rw [smul_neg, hkx, neg_zero]⟩
-
-@[simp]
-theorem mem_pPrimarySubgroup_iff {A : Type*} [AddCommGroup A] {p : ℕ} (a : A) :
-    a ∈ pPrimarySubgroup A p ↔ ∃ k : ℕ, (p ^ k) • a = 0 :=
-  Iff.rfl
-
-/-- If `A[p] = ⊥`, then the entire `p`-primary subgroup `A[p^∞]` is `⊥` (with zero global finiteness
-assumption on `A`). -/
-theorem pPrimarySubgroup_eq_bot_of_nsmulTorsion_eq_bot {A : Type*} [AddCommGroup A] {p : ℕ}
+/-- If `A[p] = ⊥`, then the entire `p`-primary subgroup `primaryTorsionSubgroup A p` (`A[p^∞]`) is `⊥`
+(with zero global finiteness assumption on `A`). -/
+theorem primaryTorsionSubgroup_eq_bot_of_nsmulTorsion_eq_bot {A : Type*} [AddCommGroup A] {p : ℕ}
     (hbot : nsmulTorsionSubgroup A p = ⊥) :
-    pPrimarySubgroup A p = ⊥ := by
+    primaryTorsionSubgroup A p = ⊥ := by
   have hind : ∀ (k : ℕ) (a : A), (p ^ k) • a = 0 → a = 0 := by
     intro k
     induction k with
@@ -101,353 +60,24 @@ theorem pPrimarySubgroup_eq_bot_of_nsmulTorsion_eq_bot {A : Type*} [AddCommGroup
   rw [AddSubgroup.mem_bot]
   exact hind k a hk
 
-/-- Whenever `H := pPrimarySubgroup A p` is finite and `p` is prime, `Nat.card H` is a pure power
-of `p`: `Nat.card H = p ^ padicValNat p (Nat.card H)`. -/
-theorem card_pPrimarySubgroup_eq_pow_padicValNat {A : Type*} [AddCommGroup A]
-    (p : ℕ) [Fact p.Prime] [Finite (pPrimarySubgroup A p)] :
-    Nat.card (pPrimarySubgroup A p) =
-      p ^ padicValNat p (Nat.card (pPrimarySubgroup A p)) := by
-  let H := pPrimarySubgroup A p
-  let _ : Fintype H := Fintype.ofFinite H
-  let f_exp : H → ℕ := fun x ↦ Classical.choose x.2
-  let K : ℕ := ∑ x : H, f_exp x
-  have htop : nsmulTorsionSubgroup H (p ^ K) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have hkx : (p ^ f_exp x) • x.1 = 0 := Classical.choose_spec x.2
-    have hle : f_exp x ≤ K :=
-      Finset.single_le_sum (f := f_exp) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ x)
-    obtain ⟨d, hd⟩ := Nat.pow_dvd_pow p hle
-    apply Subtype.ext
-    change (p ^ K) • x.1 = 0
-    rw [hd, mul_comm, mul_nsmul', hkx, nsmul_zero]
-  let e : H ≃ nsmulTorsionSubgroup H (p ^ K) :=
-    { toFun := fun x ↦ ⟨x, htop.symm ▸ AddSubgroup.mem_top x⟩
-      invFun := Subtype.val
-      left_inv := fun _ ↦ rfl
-      right_inv := fun ⟨_, _⟩ ↦ rfl }
-  have hcard_eq : Nat.card H = Nat.card (nsmulTorsionSubgroup H (p ^ K)) := Nat.card_congr e
-  calc Nat.card H
-      = Nat.card (nsmulTorsionSubgroup H (p ^ K)) := hcard_eq
-    _ = p ^ padicValNat p (Nat.card (nsmulTorsionSubgroup H (p ^ K))) :=
-        card_nsmulTorsionSubgroup_eq_pow_padicValNat_self (A := H) p K
-    _ = p ^ padicValNat p (Nat.card H) := by rw [← hcard_eq]
-
-/-- A finite `p`-primary subgroup `pPrimarySubgroup A p` with `padicValNat p (Nat.card _) = 0`
-is trivial (`= ⊥`). -/
-theorem pPrimarySubgroup_eq_bot_of_padicValNat_card_eq_zero {A : Type*} [AddCommGroup A]
-    (p : ℕ) [Fact p.Prime] [Finite (pPrimarySubgroup A p)]
-    (hval : padicValNat p (Nat.card (pPrimarySubgroup A p)) = 0) :
-    pPrimarySubgroup A p = ⊥ := by
-  have hcard1 : Nat.card (pPrimarySubgroup A p) = 1 := by
-    rw [card_pPrimarySubgroup_eq_pow_padicValNat (A := A) p, hval, pow_zero]
-  have : Subsingleton (pPrimarySubgroup A p) :=
-    (Finite.card_le_one_iff_subsingleton).mp (by omega)
-  rw [eq_bot_iff]
-  intro a ha
-  have h0 : (⟨a, ha⟩ : pPrimarySubgroup A p) = 0 := Subsingleton.elim _ _
-  rw [AddSubgroup.mem_bot]
-  exact congrArg Subtype.val h0
-
-/-- Primary decomposition isomorphism `(∀ p : S, pPrimarySubgroup A p.1.1) ≃+ A` for any torsion
-additive commutative group `A` (`∀ a : A, IsOfFinAddOrder a`) whose `p`-primary components vanish
-outside a finite set of primes `S : Finset Nat.Primes`. -/
-def torsionPrimaryEquiv {A : Type*} [AddCommGroup A]
-    (htors : ∀ a : A, IsOfFinAddOrder a)
-    (S : Finset Nat.Primes)
-    (hS : ∀ p : Nat.Primes, p ∉ S → pPrimarySubgroup A p.1 = ⊥) :
-    (∀ p : S, pPrimarySubgroup A p.1.1) ≃+ A := by
-  classical
-  let Φ : (∀ p : S, pPrimarySubgroup A p.1.1) →+ A :=
-    { toFun := fun f ↦ ∑ p : S, (f p).1
-      map_zero' := by simp
-      map_add' := fun f g ↦ by
-        change (∑ p : S, (f p + g p).1) = (∑ p : S, (f p).1) + (∑ p : S, (g p).1)
-        simp [Finset.sum_add_distrib] }
-  have hinj : Function.Injective Φ := by
-    rw [injective_iff_map_eq_zero]
-    intro f hf
-    funext p₀
-    obtain ⟨k₀, hk₀⟩ := (f p₀).2
-    let k_of : S → ℕ := fun p ↦ Classical.choose (f p).2
-    have hk_spec : ∀ p : S, (p.1.1 ^ k_of p) • (f p).1 = 0 :=
-      fun p ↦ Classical.choose_spec (f p).2
-    let M : ℕ := ∏ p ∈ Finset.univ.erase p₀, p.1.1 ^ k_of p
-    have hM_other : ∀ p ∈ Finset.univ.erase p₀, M • (f p).1 = 0 := by
-      intro p hp
-      have hdvd : p.1.1 ^ k_of p ∣ M := Finset.dvd_prod_of_mem _ hp
-      obtain ⟨c, hc⟩ := hdvd
-      rw [hc, mul_comm, mul_nsmul', hk_spec p, nsmul_zero]
-    have hM_sum : M • (∑ p : S, (f p).1) = M • (f p₀).1 := by
-      rw [Finset.smul_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ p₀),
-        Finset.sum_eq_zero hM_other, add_zero]
-    have hM_p₀ : M • (f p₀).1 = 0 := by
-      have h0 : M • Φ f = 0 := by rw [hf, nsmul_zero]
-      exact hM_sum.symm.trans h0
-    let Q₀ : ℕ := p₀.1.1 ^ k₀
-    have hQ₀ : Q₀ • (f p₀).1 = 0 := hk₀
-    have hcop : Nat.Coprime M Q₀ := by
-      refine Nat.Coprime.prod_left fun p hp ↦ ?_
-      have hne : p ≠ p₀ := Finset.ne_of_mem_erase hp
-      have hprime_ne : p.1.1 ≠ p₀.1.1 := fun heq ↦ hne (Subtype.ext (Subtype.ext heq))
-      exact ((p.1.2.coprime_iff_not_dvd.mpr fun hdvd ↦
-        hprime_ne ((p₀.1.2.eq_one_or_self_of_dvd p.1.1 hdvd).resolve_left p.1.2.ne_one)).pow
-        (k_of p) k₀)
-    have hbez : (1 : ℤ) = (M : ℤ) * M.gcdA Q₀ + (Q₀ : ℤ) * M.gcdB Q₀ := by
-      have hg := Nat.gcd_eq_gcd_ab M Q₀
-      rwa [hcop.gcd_eq_one, Nat.cast_one] at hg
-    apply Subtype.ext
-    change (f p₀).1 = 0
-    calc (f p₀).1
-        = (1 : ℤ) • (f p₀).1 := (one_zsmul _).symm
-      _ = ((M : ℤ) * M.gcdA Q₀ + (Q₀ : ℤ) * M.gcdB Q₀) • (f p₀).1 := by rw [← hbez]
-      _ = M.gcdA Q₀ • ((M : ℤ) • (f p₀).1) + M.gcdB Q₀ • ((Q₀ : ℤ) • (f p₀).1) := by
-            rw [add_zsmul, mul_comm (M : ℤ), mul_zsmul, mul_comm (Q₀ : ℤ), mul_zsmul]
-      _ = 0 := by
-            rw [natCast_zsmul, hM_p₀, zsmul_zero, natCast_zsmul, hQ₀, zsmul_zero, add_zero]
-  have hmem_range_single : ∀ (p : Nat.Primes) (a : A),
-      a ∈ pPrimarySubgroup A p.1 → a ∈ Φ.range := by
-    intro p a ha
-    by_cases hpS : p ∈ S
-    · refine ⟨fun q ↦ if hq : q.1 = p then ⟨a, hq ▸ ha⟩ else 0, ?_⟩
-      change (∑ q : S, (if hq : q.1 = p then (⟨a, hq ▸ ha⟩ : pPrimarySubgroup A q.1.1) else 0).1) = a
-      rw [Finset.sum_eq_single (⟨p, hpS⟩ : S)]
-      · simp
-      · intro q _ hq_ne
-        have hq_val_ne : q.1 ≠ p := fun hval ↦ hq_ne (Subtype.ext hval)
-        simp [hq_val_ne]
-      · intro hnot
-        exact (hnot (Finset.mem_univ _)).elim
-    · rw [hS p hpS, AddSubgroup.mem_bot] at ha
-      rw [ha]
-      exact Φ.range.zero_mem
-  have hsurj_of_ord : ∀ (n : ℕ), 0 < n → ∀ a : A, n • a = 0 → a ∈ Φ.range := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro hn_pos a hna
-      by_cases hn1 : n = 1
-      · subst hn1
-        rw [one_nsmul] at hna
-        rw [hna]
-        exact Φ.range.zero_mem
-      · let p : ℕ := n.minFac
-        have hp : p.Prime := Nat.minFac_prime hn1
-        have hp_dvd : p ∣ n := Nat.minFac_dvd n
-        let k : ℕ := padicValNat p n
-        have hk_pos : 0 < k := by
-          have _ : Fact p.Prime := ⟨hp⟩
-          exact one_le_padicValNat_of_dvd hn_pos.ne' hp_dvd
-        have hpk_dvd : p ^ k ∣ n := pow_padicValNat_dvd
-        obtain ⟨m, hm_eq⟩ := hpk_dvd
-        have hm_pos : 0 < m := by
-          by_contra hm0
-          have hm_z : m = 0 := by omega
-          rw [hm_z, mul_zero] at hm_eq
-          omega
-        have hpk_gt1 : 1 < p ^ k := one_lt_pow₀ hp.one_lt hk_pos.ne'
-        have hm_lt : m < n := by
-          rw [hm_eq]
-          exact lt_mul_of_one_lt_left hm_pos hpk_gt1
-        have hnot_dvd_m : ¬ (p ∣ m) := by
-          intro hdvd
-          obtain ⟨m', rfl⟩ := hdvd
-          have hpk1 : p ^ (k + 1) ∣ n := ⟨m', by rw [hm_eq, pow_succ]; ring⟩
-          have _ : Fact p.Prime := ⟨hp⟩
-          have hle : k + 1 ≤ padicValNat p n :=
-            (padicValNat_dvd_iff_le hn_pos.ne').mp hpk1
-          dsimp [k] at hle
-          omega
-        let pk : ℕ := p ^ k
-        have hpk_def : pk = p ^ k := rfl
-        have hcop : Nat.Coprime pk m :=
-          (hp.coprime_iff_not_dvd.mpr hnot_dvd_m).pow_left k
-        have hbez : (1 : ℤ) = (pk : ℤ) * pk.gcdA m + (m : ℤ) * pk.gcdB m := by
-          have hg := Nat.gcd_eq_gcd_ab pk m
-          rwa [hcop.gcd_eq_one, Nat.cast_one] at hg
-        let a₁ : A := pk.gcdA m • (pk • a)
-        let a₂ : A := pk.gcdB m • (m • a)
-        have ha_split : a = a₁ + a₂ := by
-          calc a
-              = (1 : ℤ) • a := (one_zsmul a).symm
-            _ = ((pk : ℤ) * pk.gcdA m + (m : ℤ) * pk.gcdB m) • a := by
-                rw [← hbez]
-            _ = a₁ + a₂ := by
-                dsimp [a₁, a₂]
-                rw [add_zsmul, mul_comm (pk : ℤ), mul_zsmul, natCast_zsmul,
-                  mul_comm (m : ℤ), mul_zsmul, natCast_zsmul]
-        have ha₁_ord : m • a₁ = 0 := by
-          dsimp [a₁]
-          have hmpk : m * pk = n := by rw [hpk_def, mul_comm, ← hm_eq]
-          rw [← natCast_zsmul, zsmul_comm, natCast_zsmul, ← mul_nsmul', hmpk, hna, zsmul_zero]
-        have ha₂_mem : a₂ ∈ pPrimarySubgroup A p := by
-          refine ⟨k, ?_⟩
-          dsimp [a₂]
-          have hpkm : p ^ k * m = n := hm_eq.symm
-          rw [← natCast_zsmul, zsmul_comm, natCast_zsmul, ← mul_nsmul', hpkm, hna, zsmul_zero]
-        rw [ha_split]
-        exact Φ.range.add_mem (ih m hm_lt hm_pos a₁ ha₁_ord)
-          (hmem_range_single ⟨p, hp⟩ a₂ ha₂_mem)
-  have hsurj : Function.Surjective Φ := by
-    intro a
-    obtain ⟨n, hn_pos, hna⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp (htors a)
-    exact hsurj_of_ord n hn_pos a hna
-  exact AddEquiv.ofBijective Φ ⟨hinj, hsurj⟩
-
-/-- The `p`-primary Tate–Shafarevich subgroup `Ш(W/ℚ)[p^∞]`. -/
-def ellipticShaPPrimary (W : WeierstrassCurve ℚ) (p : ℕ) :
-    AddSubgroup (ellipticTateShafarevich W) :=
-  pPrimarySubgroup (ellipticTateShafarevich W) p
-
-/-- Whenever `Ш(W/ℚ)[p] = ⊥` (e.g. from `p`-Selmer saturation), the entire `p`-primary subgroup
-`Ш(W/ℚ)[p^∞]` is unconditionally trivial (`Finite` with `Nat.card = 1`), without pre-assuming
-`Finite (ellipticTateShafarevich W)`. -/
-theorem ellipticShaPPrimary_eq_bot_and_card_one_of_nsmulTorsion_eq_bot
+/-- If `Ш(W/ℚ)[p] = ⊥` (e.g. from `#Sel_p(W/ℚ) = #W(ℚ)[p]` at rank `0`), then unconditionally
+`shaPrimary W p = ⊥`, `Finite (shaPrimary W p)`, and `Nat.card (shaPrimary W p) = 1`, without
+assuming `Finite (ellipticTateShafarevich W)`. -/
+theorem shaPrimary_eq_bot_and_card_one_of_nsmulTorsion_eq_bot
     (W : WeierstrassCurve ℚ) (p : ℕ)
     (hbot : nsmulTorsionSubgroup (ellipticTateShafarevich W) p = ⊥) :
-    ellipticShaPPrimary W p = ⊥ ∧
-      Finite (ellipticShaPPrimary W p) ∧
-      Nat.card (ellipticShaPPrimary W p) = 1 := by
-  have hp_bot : ellipticShaPPrimary W p = ⊥ :=
-    pPrimarySubgroup_eq_bot_of_nsmulTorsion_eq_bot hbot
-  have : Subsingleton (ellipticShaPPrimary W p) := by
-    refine ⟨fun x y ↦ Subtype.ext ?_⟩
-    have hx0 : x.1 = 0 := AddSubgroup.mem_bot.mp (hp_bot ▸ x.2)
-    have hy0 : y.1 = 0 := AddSubgroup.mem_bot.mp (hp_bot ▸ y.2)
-    rw [hx0, hy0]
-  have hfin : Finite (ellipticShaPPrimary W p) := Finite.of_subsingleton
-  have hcard : Nat.card (ellipticShaPPrimary W p) = 1 := Nat.card_unique
-  exact ⟨hp_bot, hfin, hcard⟩
+    shaPrimary W p = ⊥ ∧
+      Finite (shaPrimary W p) ∧
+      Nat.card (shaPrimary W p) = 1 := by
+  have hp_bot : shaPrimary W p = ⊥ :=
+    primaryTorsionSubgroup_eq_bot_of_nsmulTorsion_eq_bot hbot
+  have : Subsingleton (shaPrimary W p) := by
+    refine ⟨fun ⟨xv, hxv⟩ ⟨yv, hyv⟩ ↦ ?_⟩
+    rw [hp_bot, AddSubgroup.mem_bot] at hxv hyv
+    exact Subtype.ext (hxv.trans hyv.symm)
+  exact ⟨hp_bot, Finite.of_subsingleton, Nat.card_unique⟩
 
-/-- Whenever `Finite (ellipticTateShafarevich W)`, `padicValNat p (shaCard W)` equals
-`padicValNat p (Nat.card (ellipticShaPPrimary W p))` and
-`Nat.card (ellipticShaPPrimary W p) = p ^ padicValNat p (shaCard W)`. -/
-theorem card_ellipticShaPPrimary_eq_pow_padicValNat_shaCard
-    (W : WeierstrassCurve ℚ) [Finite (ellipticTateShafarevich W)]
-    (p : ℕ) [Fact p.Prime] :
-    Nat.card (ellipticShaPPrimary W p) = p ^ padicValNat p (shaCard W) ∧
-      padicValNat p (Nat.card (ellipticShaPPrimary W p)) = padicValNat p (shaCard W) := by
-  let H := ellipticShaPPrimary W p
-  let _ : Fintype H := Fintype.ofFinite H
-  let f_exp : H → ℕ := fun x ↦ Classical.choose x.2
-  let k : ℕ := max (padicValNat p (shaCard W)) (∑ x : H, f_exp x)
-  have hk_sha : padicValNat p (Nat.card (ellipticTateShafarevich W)) ≤ k := le_max_left _ _
-  have hsub_eq :
-      ellipticShaPPrimary W p = nsmulTorsionSubgroup (ellipticTateShafarevich W) (p ^ k) := by
-    ext x
-    constructor
-    · intro hx
-      have hkx : (p ^ f_exp ⟨x, hx⟩) • x = 0 := Classical.choose_spec hx
-      have hle : f_exp ⟨x, hx⟩ ≤ k :=
-        (Finset.single_le_sum (f := f_exp) (fun _ _ ↦ Nat.zero_le _)
-          (Finset.mem_univ (⟨x, hx⟩ : H))).trans (le_max_right _ _)
-      obtain ⟨d, hd⟩ := Nat.pow_dvd_pow p hle
-      change (p ^ k) • x = 0
-      rw [hd, mul_comm, mul_nsmul', hkx, nsmul_zero]
-    · intro hx
-      exact ⟨k, hx⟩
-  have hcard_eq :
-      Nat.card (ellipticShaPPrimary W p) =
-        Nat.card (nsmulTorsionSubgroup (ellipticTateShafarevich W) (p ^ k)) := by
-    rw [hsub_eq]
-  obtain ⟨hc1, hc2⟩ :=
-    card_nsmulTorsionSubgroup_eq_pow_padicValNat (A := ellipticTateShafarevich W) p hk_sha
-  rw [hcard_eq]
-  exact ⟨hc1, hc2⟩
-
-/-- The **`p`-part of the Strong Birch and Swinnerton-Dyer Conjecture** (`BSD(W/ℚ, p)`,
-following Banwait–Huang `arXiv:2601.16044v3` Definition 2.3) for an elliptic curve `W / ℚ` with
-rational analytic leading-coefficient ratio `q_an ∈ ℚ_{>0}`:
-1. the `p`-primary Tate–Shafarevich subgroup `Ш(W/ℚ)[p^∞]` is finite; and
-2. `v_p(q_an) = v_p(#Ш(W/ℚ)[p^∞]) + v_p(∏_ℓ c_ℓ(W/ℚ)) - 2 · v_p(#W(ℚ)_tors)`.
-Crucially, `StrongBsdAtPrimeFor` does **not** pre-assume global finiteness of `Ш(W/ℚ)`. -/
-def StrongBsdAtPrimeFor (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (q_an : ℚ) (p : ℕ) [Fact p.Prime] : Prop :=
-  Finite (ellipticShaPPrimary W p) ∧
-    padicValRat p q_an =
-      (padicValNat p (Nat.card (ellipticShaPPrimary W p)) : ℤ) +
-        (padicValNat p (globalTamagawaProduct W) : ℤ) -
-        2 * (padicValNat p (torsionCard W) : ℤ)
-
-/-- **All-Places Primary Synthesis (`∀ p, BSD(W/ℚ, p) ⟹ #Ш(W/ℚ) < ∞ ∧ StrongBsdFor W`,
-Proposition 2.4 of Banwait–Huang `arXiv:2601.16044v3`)**:
-Because `isOfFinAddOrder_ellipticTateShafarevich` establishes unconditionally that every element of
-`Ш(W/ℚ)` is torsion, knowing `StrongBsdAtPrimeFor W q_an p` for every prime `p` (`q_an ∈ ℚ_{>0}`)
-automatically implies `Finite (ellipticTateShafarevich W)` and `StrongBsdFor W`, without
-pre-assuming `#Ш(W/ℚ) < ∞`. -/
-theorem finite_sha_and_strongBsdFor_of_all_primes (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    {W_min : WeierstrassCurve ℚ} [hW_min_ell : W_min.IsElliptic]
-    (hmin : IsGlobalMinimalModelFor W W_min)
-    {r : ℕ} {P : Fin r → W.toAffine.Point} (hP : IsMordellWeilBasisModTorsion W P)
-    {L_an : ℂ → ℂ} (hL : HasEntireHasseWeilL W L_an)
-    (hord : analyticOrderAt L_an 1 = (r : ENat))
-    {q_an : ℚ} (hq_pos : 0 < q_an)
-    (htend : Tendsto (fun s : ℂ ↦ L_an s / (s - 1) ^ r) (𝓝[≠] (1 : ℂ))
-      (𝓝 (((realPeriod W_min * bsdRegulator W P * (q_an : ℝ)) : ℝ) : ℂ)))
-    (hall : ∀ (p : ℕ) [Fact p.Prime], StrongBsdAtPrimeFor W q_an p) :
-    Finite (ellipticTateShafarevich W) ∧ StrongBsdFor W := by
-  classical
-  have hnum_ne : q_an.num.natAbs ≠ 0 :=
-    Int.natAbs_ne_zero.mpr (Rat.num_ne_zero.mpr hq_pos.ne')
-  have hden_ne : q_an.den ≠ 0 := q_an.den_nz
-  have htam_ne : globalTamagawaProduct W ≠ 0 := (globalTamagawaProduct_pos W).ne'
-  have htors_ne : torsionCard W ≠ 0 := (torsionCard_pos W).ne'
-  let S_nat : Finset ℕ :=
-    q_an.num.natAbs.primeFactors ∪ q_an.den.primeFactors ∪
-      (globalTamagawaProduct W).primeFactors ∪ (torsionCard W).primeFactors
-  let S : Finset Nat.Primes := S_nat.subtype Nat.Prime
-  have houtside : ∀ p : Nat.Primes, p ∉ S → ellipticShaPPrimary W p.1 = ⊥ := by
-    intro p hpS
-    let _ : Fact p.1.Prime := ⟨p.2⟩
-    have hp_not_nat : p.1 ∉ S_nat := fun hmem ↦ hpS (Finset.mem_subtype.mpr hmem)
-    simp only [S_nat, Finset.mem_union, Nat.mem_primeFactors, not_or, not_and] at hp_not_nat
-    obtain ⟨⟨⟨hnd_num, hnd_den⟩, hnd_tam⟩, hnd_tors⟩ := hp_not_nat
-    have hnot_num : ¬ (p.1 ∣ q_an.num.natAbs) := fun hd ↦ hnd_num p.2 hd hnum_ne
-    have hnot_den : ¬ (p.1 ∣ q_an.den) := fun hd ↦ hnd_den p.2 hd hden_ne
-    have hnot_tam : ¬ (p.1 ∣ globalTamagawaProduct W) := fun hd ↦ hnd_tam p.2 hd htam_ne
-    have hnot_tors : ¬ (p.1 ∣ torsionCard W) := fun hd ↦ hnd_tors p.2 hd htors_ne
-    have hv_q : padicValRat p.1 q_an = 0 := by
-      rw [← Rat.num_div_den q_an]
-      have hnum_q_ne : ((q_an.num : ℚ)) ≠ 0 :=
-        Int.cast_ne_zero.mpr (Rat.num_ne_zero.mpr hq_pos.ne')
-      have hden_q_ne : ((q_an.den : ℚ)) ≠ 0 := Nat.cast_ne_zero.mpr hden_ne
-      rw [padicValRat.div hnum_q_ne hden_q_ne, padicValRat.of_int, padicValRat.of_nat,
-        padicValInt, padicValNat.eq_zero_of_not_dvd hnot_num,
-        padicValNat.eq_zero_of_not_dvd hnot_den]
-      simp
-    have hv_tam : padicValNat p.1 (globalTamagawaProduct W) = 0 :=
-      padicValNat.eq_zero_of_not_dvd hnot_tam
-    have hv_tors : padicValNat p.1 (torsionCard W) = 0 :=
-      padicValNat.eq_zero_of_not_dvd hnot_tors
-    obtain ⟨hfin_p, hbsd_p⟩ := hall p.1
-    have : Finite (pPrimarySubgroup (ellipticTateShafarevich W) p.1) := hfin_p
-    rw [hv_q, hv_tam, hv_tors] at hbsd_p
-    have hv_sha0 : padicValNat p.1 (Nat.card (ellipticShaPPrimary W p.1)) = 0 := by omega
-    exact pPrimarySubgroup_eq_bot_of_padicValNat_card_eq_zero
-      (A := ellipticTateShafarevich W) p.1 hv_sha0
-  let e_sha := torsionPrimaryEquiv (isOfFinAddOrder_ellipticTateShafarevich W) S houtside
-  have hfin_comp : ∀ p : S, Finite (pPrimarySubgroup (ellipticTateShafarevich W) p.1.1) := by
-    intro p
-    let _ : Fact p.1.1.Prime := ⟨p.1.2⟩
-    exact (hall p.1.1).1
-  have : Finite (∀ p : S, pPrimarySubgroup (ellipticTateShafarevich W) p.1.1) := Pi.finite
-  have hsha_fin : Finite (ellipticTateShafarevich W) :=
-    Finite.of_equiv _ e_sha.toEquiv
-  refine ⟨hsha_fin, strongBsdFor_of_analytic_and_padicValRat W hmin hP hL hord hq_pos htend ?_⟩
-  intro p hp_inst
-  rw [(hall p).2, (card_ellipticShaPPrimary_eq_pow_padicValNat_shaCard W p).2,
-    padicValRat_bsdArithmeticFactor W p]
-
-/-- Converse direction of Proposition 2.4 (`Finite (ellipticTateShafarevich W)` implies
-`StrongBsdAtPrimeFor W (bsdArithmeticFactor W) p` at every prime `p`). -/
-theorem strongBsdAtPrimeFor_of_finite_sha (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    [Finite (ellipticTateShafarevich W)] (p : ℕ) [Fact p.Prime] :
-    StrongBsdAtPrimeFor W (bsdArithmeticFactor W) p := by
-  refine ⟨Subtype.finite, ?_⟩
-  rw [padicValRat_bsdArithmeticFactor W p,
-    (card_ellipticShaPPrimary_eq_pow_padicValNat_shaCard W p).2]
-
-end PPrimaryShaAndAllPlacesStrongBsd
+end PrimaryTorsionVanishing
 
 /-! ## Section 2: Universal Split-Conductor Halving Obstruction on Full-Rational-`2`-Torsion Curves -/
 
@@ -664,156 +294,6 @@ theorem eight_dvd_card_cubicCurveOver_of_isSquare_sub {F : Type*} [Field F] [Dec
   have hlag := AddSubgroup.index_mul_card ψ.range
   rw [hcard_range] at hlag
   exact ⟨ψ.range.index, by linarith⟩
-
-/-- Any odd integer `d : ℤ` whose odd prime factors are all quadratic residues modulo a prime
-`q` with `q % 4 = 1` reduces to a square in `ZMod q`. -/
-theorem isSquare_zmod_of_odd_int {q : ℕ} [hq : Fact q.Prime] (hq4 : q % 4 = 1)
-    {d : ℤ} (hd_odd : d.natAbs % 2 = 1)
-    (hprimes : ∀ ℓ : ℕ, ℓ.Prime → ℓ ≠ 2 → (ℓ : ℤ) ∣ d → IsSquare (ℓ : ZMod q)) :
-    IsSquare (d : ZMod q) := by
-  have hnat : ∀ n : ℕ, n % 2 = 1 →
-      (∀ ℓ : ℕ, ℓ.Prime → ℓ ≠ 2 → ℓ ∣ n → IsSquare (ℓ : ZMod q)) →
-      IsSquare (n : ZMod q) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro hn_odd hn_pr
-      have hn_ne0 : n ≠ 0 := by omega
-      by_cases hn1 : n = 1
-      · subst hn1
-        simp
-      · let ℓ : ℕ := n.minFac
-        have hℓ : ℓ.Prime := Nat.minFac_prime hn1
-        have hℓ_dvd : ℓ ∣ n := Nat.minFac_dvd n
-        have hℓ_ne2 : ℓ ≠ 2 := by
-          intro h2
-          rw [h2] at hℓ_dvd
-          omega
-        obtain ⟨m, hm_eq⟩ := hℓ_dvd
-        have hm_pos : 0 < m := by
-          by_contra hm0
-          have hmz : m = 0 := by omega
-          rw [hmz, mul_zero] at hm_eq
-          exact hn_ne0 hm_eq
-        have hm_lt : m < n := by
-          rw [hm_eq]
-          exact lt_mul_of_one_lt_left hm_pos hℓ.one_lt
-        have hm_odd : m % 2 = 1 := by
-          by_contra hm_ev
-          have hm2 : 2 ∣ m := by omega
-          have hn2 : 2 ∣ n := hm_eq ▸ dvd_mul_of_dvd_right hm2 ℓ
-          omega
-        have hsq_ℓ : IsSquare (ℓ : ZMod q) := hn_pr ℓ hℓ hℓ_ne2 (Nat.minFac_dvd n)
-        have hsq_m : IsSquare (m : ZMod q) :=
-          ih m hm_lt hm_odd fun r hr hr2 hrd ↦ hn_pr r hr hr2 (hm_eq ▸ dvd_mul_of_dvd_right hrd ℓ)
-        rw [hm_eq, Nat.cast_mul]
-        exact hsq_ℓ.mul hsq_m
-  have hsq_abs : IsSquare ((d.natAbs : ℕ) : ZMod q) :=
-    hnat d.natAbs hd_odd fun ℓ hℓ hℓ2 hdvd ↦
-      hprimes ℓ hℓ hℓ2 (Int.natCast_dvd.mpr hdvd)
-  rcases Int.natAbs_eq d with hd_pos | hd_neg
-  · rw [hd_pos, Int.cast_natCast]
-    exact hsq_abs
-  · have hsq_neg1 : IsSquare (-1 : ZMod q) := by
-      obtain ⟨z, hz⟩ := (ZMod.exists_sq_eq_neg_one_iff (p := q)).mpr (by omega)
-      exact ⟨z, hz⟩
-    rw [hd_neg, Int.cast_neg, Int.cast_natCast, neg_eq_neg_one_mul]
-    exact hsq_neg1.mul hsq_abs
-
-/-- **Universal Split-Conductor Halving Obstruction on Full-Rational-`2`-Torsion Curves**
-(explaining Banwait–Huang `arXiv:2601.16044v3` Remark 2.15 vs. Theorem 2.14):
-For every primitive integer full-`2`-torsion curve `y² = (x - e₁)(x - e₂)(x - e₃)` with
-`Int.gcd (e₂ - e₁) (e₃ - e₂) = 1`, and every good prime `q` satisfying the split-conductor
-congruence `q % 4 = 1` with every odd prime divisor of `(e₂ - e₁)(e₃ - e₂)(e₃ - e₁)` a quadratic
-residue modulo `q`, the unique opposite-parity `2`-torsion root always halves over `𝔽_q = ZMod q`,
-forcing `8 ∣ Nat.card ((cubicCurveOver e₁ e₂ e₃).baseChange (ZMod q)).toAffine.Point`. -/
-theorem eight_dvd_card_cubicCurveOver_zmod_of_split_conductor
-    {e₁ e₂ e₃ : ℤ} (hgcd : Int.gcd (e₂ - e₁) (e₃ - e₂) = 1)
-    {q : ℕ} [hq : Fact q.Prime] (hq4 : q % 4 = 1)
-    (hgood₁₂ : ((e₂ - e₁ : ℤ) : ZMod q) ≠ 0)
-    (hgood₂₃ : ((e₃ - e₂ : ℤ) : ZMod q) ≠ 0)
-    (hgood₃₁ : ((e₃ - e₁ : ℤ) : ZMod q) ≠ 0)
-    (hsplit : ∀ ℓ : ℕ, ℓ.Prime → ℓ ≠ 2 →
-      (ℓ : ℤ) ∣ (e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁) → IsSquare (ℓ : ZMod q)) :
-    8 ∣ Nat.card ((cubicCurveOver e₁ e₂ e₃).baseChange (ZMod q)).toAffine.Point := by
-  let _ : Fintype (ZMod q) := ZMod.fintype q
-  have h2_ne : (2 : ZMod q) ≠ 0 := by
-    intro h0
-    have hdvd : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h0)
-    have hle : q ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hgt1 : 1 < q := hq.1.one_lt
-    omega
-  -- Extract a permutation `(r₁, r₂, r₃)` of `(e₁, e₂, e₃)` in which `r₁` has opposite parity
-  -- to both `r₂` and `r₃`:
-  have hperm :
-      ∃ r₁ r₂ r₃ : ℤ,
-        cubicCurveOver (r₁ : ZMod q) (r₂ : ZMod q) (r₃ : ZMod q) =
-          cubicCurveOver (e₁ : ZMod q) (e₂ : ZMod q) (e₃ : ZMod q) ∧
-        ((r₁ : ZMod q) ≠ (r₂ : ZMod q)) ∧
-        ((r₂ : ZMod q) ≠ (r₃ : ZMod q)) ∧
-        ((r₃ : ZMod q) ≠ (r₁ : ZMod q)) ∧
-        (r₁ - r₂).natAbs % 2 = 1 ∧
-        (r₁ - r₃).natAbs % 2 = 1 ∧
-        ((r₁ - r₂) ∣ (e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁)) ∧
-        ((r₁ - r₃) ∣ (e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁)) := by
-    have hnot_all_same : ¬ (e₁ % 2 = e₂ % 2 ∧ e₂ % 2 = e₃ % 2) := by
-      rintro ⟨h12, h23⟩
-      have hd1 : (2 : ℤ) ∣ (e₂ - e₁) := by omega
-      have hd2 : (2 : ℤ) ∣ (e₃ - e₂) := by omega
-      have hd_gcd := Int.dvd_gcd hd1 hd2
-      rw [hgcd] at hd_gcd
-      norm_num at hd_gcd
-    have hne12 : (e₁ : ZMod q) ≠ (e₂ : ZMod q) := by
-      intro h; apply hgood₁₂; push_cast; rw [h, sub_self]
-    have hne23 : (e₂ : ZMod q) ≠ (e₃ : ZMod q) := by
-      intro h; apply hgood₂₃; push_cast; rw [h, sub_self]
-    have hne31 : (e₃ : ZMod q) ≠ (e₁ : ZMod q) := by
-      intro h; apply hgood₃₁; push_cast; rw [h, sub_self]
-    by_cases h23_par : e₂ % 2 = e₃ % 2
-    · have h12_par : e₁ % 2 ≠ e₂ % 2 := fun h12 ↦ hnot_all_same ⟨h12, h23_par⟩
-      refine ⟨e₁, e₂, e₃, rfl, hne12, hne23, hne31, by omega, by omega, ?_, ?_⟩
-      · exact ⟨-(e₃ - e₂) * (e₃ - e₁), by ring⟩
-      · exact ⟨-(e₂ - e₁) * (e₃ - e₂), by ring⟩
-    · by_cases h13_par : e₁ % 2 = e₃ % 2
-      · refine ⟨e₂, e₁, e₃, cubicCurveOver_perm_12 _ _ _, hne12.symm, hne31.symm, hne23.symm,
-          by omega, by omega, ?_, ?_⟩
-        · exact ⟨(e₃ - e₂) * (e₃ - e₁), by ring⟩
-        · exact ⟨-(e₂ - e₁) * (e₃ - e₁), by ring⟩
-      · have h12_par : e₁ % 2 = e₂ % 2 := by omega
-        refine ⟨e₃, e₁, e₂, cubicCurveOver_perm_13 _ _ _, hne31, hne12, hne23,
-          by omega, by omega, ?_, ?_⟩
-        · exact ⟨(e₂ - e₁) * (e₃ - e₂), by ring⟩
-        · exact ⟨(e₂ - e₁) * (e₃ - e₁), by ring⟩
-  obtain ⟨r₁, r₂, r₃, hcurve_eq, hr12, hr23, hr31, hodd12, hodd13, hdvd12, hdvd13⟩ := hperm
-  rw [cubicCurveOver_baseChange]
-  change 8 ∣ Nat.card (cubicCurveOver (e₁ : ZMod q) (e₂ : ZMod q) (e₃ : ZMod q)).toAffine.Point
-  rw [← hcurve_eq]
-  have hsq₂ : IsSquare ((r₁ : ZMod q) - (r₂ : ZMod q)) := by
-    have : (r₁ : ZMod q) - (r₂ : ZMod q) = ((r₁ - r₂ : ℤ) : ZMod q) := by push_cast; rfl
-    rw [this]
-    exact isSquare_zmod_of_odd_int hq4 hodd12 fun ℓ hℓ hℓ2 hd ↦ hsplit ℓ hℓ hℓ2 (hd.trans hdvd12)
-  have hsq₃ : IsSquare ((r₁ : ZMod q) - (r₃ : ZMod q)) := by
-    have : (r₁ : ZMod q) - (r₃ : ZMod q) = ((r₁ - r₃ : ℤ) : ZMod q) := by push_cast; rfl
-    rw [this]
-    exact isSquare_zmod_of_odd_int hq4 hodd13 fun ℓ hℓ hℓ2 hd ↦ hsplit ℓ hℓ hℓ2 (hd.trans hdvd13)
-  have _ : Finite (cubicCurveOver (r₁ : ZMod q) (r₂ : ZMod q) (r₃ : ZMod q)).toAffine.Point := by
-    -- Finite affine point set over finite field `ZMod q`:
-    let f_inj : (cubicCurveOver (r₁ : ZMod q) (r₂ : ZMod q) (r₃ : ZMod q)).toAffine.Point →
-        Option (ZMod q × ZMod q) := fun P ↦
-      match P with
-      | 0 => none
-      | Point.some x y _ => some (x, y)
-    have hinj : Function.Injective f_inj := by
-      intro P₁ P₂ h
-      cases P₁ <;> cases P₂
-      · rfl
-      · simp [f_inj] at h
-      · simp [f_inj] at h
-      · simp only [f_inj, Option.some.injEq, Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        rfl
-    exact Finite.of_injective f_inj hinj
-  exact eight_dvd_card_cubicCurveOver_of_isSquare_sub h2_ne hr12 hr23 hr31 hsq₂ hsq₃
 
 end SplitConductorHalvingObstruction
 
@@ -2017,8 +1497,8 @@ For every prime `q` with `q % 24 = 5`:
 1. `Finite (ellipticSelmer (x024AlgTwist q) two_pos)` and
    `Nat.card (ellipticSelmer (x024AlgTwist q) two_pos) = 4`;
 2. `nsmulTorsionSubgroup (ellipticTateShafarevich (x024AlgTwist q)) 2 = ⊥` and
-   `ellipticShaPPrimary (x024AlgTwist q) 2 = ⊥` (`Finite (ellipticShaPPrimary (x024AlgTwist q) 2)` and
-   `Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1` unconditionally without assuming
+   `shaPrimary (x024AlgTwist q) 2 = ⊥` (`Finite (shaPrimary (x024AlgTwist q) 2)` and
+   `Nat.card (shaPrimary (x024AlgTwist q) 2) = 1` unconditionally without assuming
    `Finite (ellipticTateShafarevich (x024AlgTwist q))`);
 3. `IsMordellWeilBasisModTorsion (x024AlgTwist q) ![]` and `bsdRegulator (x024AlgTwist q) ![] = 1`; and
 4. `∀ Q : (x024AlgTwist q).toAffine.Point, IsOfFinAddOrder Q`. -/
@@ -2028,9 +1508,9 @@ theorem x024Twist_twoSelmer_shaTwo_rankZero (q : ℕ) [hq : Fact q.Prime]
     Finite (ellipticSelmer (x024AlgTwist q) two_pos) ∧
     Nat.card (ellipticSelmer (x024AlgTwist q) two_pos) = 4 ∧
     nsmulTorsionSubgroup (ellipticTateShafarevich (x024AlgTwist q)) 2 = ⊥ ∧
-    ellipticShaPPrimary (x024AlgTwist q) 2 = ⊥ ∧
-    Finite (ellipticShaPPrimary (x024AlgTwist q) 2) ∧
-    Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1 ∧
+    shaPrimary (x024AlgTwist q) 2 = ⊥ ∧
+    Finite (shaPrimary (x024AlgTwist q) 2) ∧
+    Nat.card (shaPrimary (x024AlgTwist q) 2) = 1 ∧
     IsMordellWeilBasisModTorsion (x024AlgTwist q) ![] ∧
     bsdRegulator (x024AlgTwist q) ![] = 1 ∧
     (∀ Q : (x024AlgTwist q).toAffine.Point, IsOfFinAddOrder Q) := by
@@ -2165,7 +1645,7 @@ theorem x024Twist_twoSelmer_shaTwo_rankZero (q : ℕ) [hq : Fact q.Prime]
     exact (sub_eq_zero.mp hsub0).symm
   obtain ⟨hfin, hcard4, hsha2_bot, hbasis, hreg, hall_tors⟩ := hmain
   obtain ⟨hp_bot, hp_fin, hp_card1⟩ :=
-    ellipticShaPPrimary_eq_bot_and_card_one_of_nsmulTorsion_eq_bot (x024AlgTwist q) 2 hsha2_bot
+    shaPrimary_eq_bot_and_card_one_of_nsmulTorsion_eq_bot (x024AlgTwist q) 2 hsha2_bot
   exact ⟨hfin, hcard4, hsha2_bot, hp_bot, hp_fin, hp_card1, hbasis, hreg, hall_tors⟩
 
 
@@ -3521,45 +3001,54 @@ theorem x024Twist_bsdArithmeticFactor {q : ℕ} [hq : Fact q.Prime] (hq24 : q % 
   push_cast
   ring
 
-/-- **Unconditional `2`-Part Strong BSD Reduction on the Infinite Non-CM Full-Rational-`2`-Torsion
-Twist Family `X₀(24)^{(q)}` (`q` prime, `q % 24 = 5`)**:
+/-- Definitional identification of `x024AlgCurve` and `x024AlgTwist` with `x024Curve` and
+`x024Twist` from `NonCmFullTwoTorsionBsd`. -/
+theorem x024AlgCurve_eq_x024Curve : x024AlgCurve = x024Curve := rfl
+
+theorem x024AlgTwist_eq_x024Twist (q : ℕ) : x024AlgTwist q = x024Twist q := rfl
+
+/-- **Unconditional `2`-Part Strong BSD Synthesis (`StrongBsdAtPrime (x024Twist q) 2`) from
+`2`-Adic Unit Period Ratio**:
 For every prime `q` with `q % 24 = 5`:
-1. `Finite (ellipticShaPPrimary (x024AlgTwist q) 2)` and
-   `Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1` hold unconditionally (with zero global
-   finiteness assumption on `Ш`);
+1. `Finite (shaPrimary (x024Twist q) 2)` and `shaPrimaryCard (x024Twist q) 2 = 1` hold
+   unconditionally (with zero global finiteness assumption on `Ш`);
 2. the `2`-adic arithmetic BSD exponent
    `v₂(#Ш[2^∞]) + v₂(∏_ℓ c_ℓ) - 2 · v₂(#E(ℚ)_tors) = 0 + 4 - 2 · 2 = 0` vanishes identically; and
-3. for any analytic leading-coefficient ratio `q_an ∈ ℚ`,
-   `StrongBsdAtPrimeFor (x024AlgTwist q) q_an 2 ↔ padicValRat 2 q_an = 0`. -/
-theorem x024Twist_strongBsdAtPrimeFor_two_iff (q : ℕ) [hq : Fact q.Prime]
-    (hq24 : q % 24 = 5) (q_an : ℚ) :
-    letI : NeZero q := ⟨hq.1.ne_zero⟩
+3. any archimedean analytic package `D : AnalyticBsdData (x024Twist q)` with `padicValRat 2 D.q_an = 0`
+   immediately yields both `StrongBsdAtInfty (x024Twist q)` and `StrongBsdAtPrime (x024Twist q) 2`. -/
+theorem x024Twist_strongBsdAtPrime_two_of_analyticBsdData (q : ℕ) [hq : Fact q.Prime]
+    (hq24 : q % 24 = 5) :
+    letI : (x024Twist q).IsElliptic := x024Twist_isElliptic hq.1.ne_zero
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    (Finite (ellipticShaPPrimary (x024AlgTwist q) 2) ∧
-      Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1) ∧
-    (StrongBsdAtPrimeFor (x024AlgTwist q) q_an 2 ↔ padicValRat 2 q_an = 0) := by
+    (Finite (shaPrimary (x024Twist q) 2) ∧ shaPrimaryCard (x024Twist q) 2 = 1) ∧
+    (∀ D : AnalyticBsdData (x024Twist q),
+      padicValRat 2 D.q_an = 0 →
+        StrongBsdAtInfty (x024Twist q) ∧ StrongBsdAtPrime (x024Twist q) 2) := by
+  let _ : (x024Twist q).IsElliptic := x024Twist_isElliptic hq.1.ne_zero
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdesc := x024Twist_twoSelmer_shaTwo_rankZero q hq24
-  have hsha_fin : Finite (ellipticShaPPrimary (x024AlgTwist q) 2) := hdesc.2.2.2.2.1
-  have hsha_card1 : Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1 := hdesc.2.2.2.2.2.1
-  have htam : globalTamagawaProduct (x024AlgTwist q) = 16 := x024Twist_globalTamagawaProduct hq24
-  have htors : torsionCard (x024AlgTwist q) = 4 := x024Twist_torsionCard (by omega)
+  have hsha_fin : Finite (shaPrimary (x024Twist q) 2) := hdesc.2.2.2.2.1
+  have hsha_card1 : shaPrimaryCard (x024Twist q) 2 = 1 := hdesc.2.2.2.2.2.1
+  have htam : globalTamagawaProduct (x024Twist q) = 16 := x024Twist_globalTamagawaProduct hq24
+  have htors : torsionCard (x024Twist q) = 4 := x024Twist_torsionCard (by omega)
   have hv_tam : padicValNat 2 (16 : ℕ) = 4 := by
     have : (16 : ℕ) = 2 ^ 4 := by norm_num
     rw [this, padicValNat.prime_pow]
   have hv_tors : padicValNat 2 (4 : ℕ) = 2 := by
     have : (4 : ℕ) = 2 ^ 2 := by norm_num
     rw [this, padicValNat.prime_pow]
-  refine ⟨⟨hsha_fin, hsha_card1⟩, ?_⟩
-  unfold StrongBsdAtPrimeFor
   have hv_one : padicValNat 2 (1 : ℕ) = 0 :=
     padicValNat.eq_zero_of_not_dvd (by decide)
-  rw [hsha_card1, hv_one, htam, htors, hv_tam, hv_tors]
-  constructor
-  · rintro ⟨_, hval⟩; push_cast at hval; linarith
-  · intro hval; refine ⟨hsha_fin, ?_⟩; push_cast; linarith
-
+  refine ⟨⟨hsha_fin, hsha_card1⟩, fun D hval ↦ ⟨⟨D⟩, ?_⟩⟩
+  refine ⟨D.W_min, D.isElliptic_W_min, D.r, D.P, D.L_an, D.q_an,
+    D.isGlobalMinimalModelFor, D.isMordellWeilBasisModTorsion,
+    finite_torsionSubtype (x024Twist q), hsha_fin,
+    finite_mulSupport_localTamagawaNumber (x024Twist q),
+    D.hasEntireHasseWeilL, D.analyticOrderAt_one, D.q_an_pos.ne',
+    D.tendsto_leadingCoeff, ?_⟩
+  rw [hval, hsha_card1, hv_one, htam, htors, hv_tam, hv_tors]
+  norm_num
 
 /-- Canonical additive isomorphism `ellipticSelmer W hm ≃+ classicalCompletionSelmer W hm` induced by
 `ellipticSelmer_eq_classicalCompletionSelmer`. -/
@@ -3572,11 +3061,11 @@ def ellipticSelmerCompletionEquiv (W : WeierstrassCurve ℚ) [W.IsElliptic]
   right_inv s := by ext; rfl
   map_add' s₁ s₂ := by ext; rfl
 
-/-- Canonical additive isomorphism between `ellipticShaPPrimary W p` (`Ш(W/ℚ)[p^∞]`) and the
+/-- Canonical additive isomorphism between `shaPrimary W p` (`Ш(W/ℚ)[p^∞]`) and the
 `p`-primary subgroup of the classical completion-closure Tate–Shafarevich group
 `classicalCompletionTateShafarevich W` across `ℝ` and all `ℚ_[ℓ]`. -/
-def ellipticShaPPrimaryCompletionEquiv (W : WeierstrassCurve ℚ) [W.IsElliptic] (p : ℕ) :
-    ellipticShaPPrimary W p ≃+ pPrimarySubgroup (classicalCompletionTateShafarevich W) p where
+def shaPrimaryCompletionEquiv (W : WeierstrassCurve ℚ) [W.IsElliptic] (p : ℕ) :
+    shaPrimary W p ≃+ primaryTorsionSubgroup (classicalCompletionTateShafarevich W) p where
   toFun x :=
     ⟨⟨x.1.1, (ellipticTateShafarevich_eq_classicalCompletionTateShafarevich W) ▸ x.1.2⟩,
       let ⟨k, hk⟩ := x.2
@@ -3593,41 +3082,41 @@ def ellipticShaPPrimaryCompletionEquiv (W : WeierstrassCurve ℚ) [W.IsElliptic]
 on the Non-CM Full-Rational-`2`-Torsion Twist Family `X₀(24)^{(q)}` (`q` prime, `q % 24 = 5`)**:
 Both `classicalCompletionSelmer (x024AlgTwist q) two_pos` (defined via `W(AlgebraicClosure ℝ)` and
 `W(AlgebraicClosure ℚ_[ℓ])` across all completions) and
-`pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2` have exact orders `4`
+`primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2` have exact orders `4`
 and `1` unconditionally. -/
 theorem x024Twist_classicalCompletionSelmer_and_shaTwo (q : ℕ) [hq : Fact q.Prime]
     (hq24 : q % 24 = 5) :
     letI : NeZero q := ⟨hq.1.ne_zero⟩
     Finite (classicalCompletionSelmer (x024AlgTwist q) two_pos) ∧
     Nat.card (classicalCompletionSelmer (x024AlgTwist q) two_pos) = 4 ∧
-    pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2 = ⊥ ∧
-    Finite (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) ∧
-    Nat.card (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 1 := by
+    primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2 = ⊥ ∧
+    Finite (primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) ∧
+    Nat.card (primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 1 := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   have hdesc := x024Twist_twoSelmer_shaTwo_rankZero q hq24
   let eSel := ellipticSelmerCompletionEquiv (x024AlgTwist q) two_pos
-  let eSha := ellipticShaPPrimaryCompletionEquiv (x024AlgTwist q) 2
+  let eSha := shaPrimaryCompletionEquiv (x024AlgTwist q) 2
   have _ : Finite (ellipticSelmer (x024AlgTwist q) two_pos) := hdesc.1
-  have _ : Finite (ellipticShaPPrimary (x024AlgTwist q) 2) := hdesc.2.2.2.2.1
+  have _ : Finite (shaPrimary (x024AlgTwist q) 2) := hdesc.2.2.2.2.1
   have hsel_fin : Finite (classicalCompletionSelmer (x024AlgTwist q) two_pos) :=
     Finite.of_equiv _ eSel.toEquiv
   have hsel_card : Nat.card (classicalCompletionSelmer (x024AlgTwist q) two_pos) = 4 := by
     rw [← Nat.card_congr eSel.toEquiv, hdesc.2.1]
-  have hsha_fin : Finite (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) :=
+  have hsha_fin : Finite (primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) :=
     Finite.of_equiv _ eSha.toEquiv
   have hsha_card :
-      Nat.card (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 1 := by
+      Nat.card (primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 1 := by
     rw [← Nat.card_congr eSha.toEquiv, hdesc.2.2.2.2.2.1]
   have hsha_bot :
-      pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2 = ⊥ := by
+      primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2 = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    let y : ellipticShaPPrimary (x024AlgTwist q) 2 := eSha.symm ⟨x, hx⟩
+    let y : shaPrimary (x024AlgTwist q) 2 := eSha.symm ⟨x, hx⟩
     have hy : y = 0 := by
       rcases y with ⟨y_val, hy_mem⟩
       rw [hdesc.2.2.2.1, AddSubgroup.mem_bot] at hy_mem
       exact Subtype.ext hy_mem
-    have hx0 : (⟨x, hx⟩ : pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 0 := by
+    have hx0 : (⟨x, hx⟩ : primaryTorsionSubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 0 := by
       have happ := eSha.apply_symm_apply ⟨x, hx⟩
       change eSha y = ⟨x, hx⟩ at happ
       rw [hy, map_zero] at happ
