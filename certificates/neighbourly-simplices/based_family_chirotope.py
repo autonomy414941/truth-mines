@@ -22,11 +22,26 @@ Every condition is open, so a realisation can be perturbed into general position
 of them, and the perturbation keeps H and g.  An unsatisfiable formula therefore proves that
 the code is not the code of a based neighbourly family, pierced or not.
 
-    python3 based_family_chirotope.py CODES [--dimacs DIR] [--only N]
+    python3 based_family_chirotope.py CODES [--dimacs DIR] [--only N] [--expect-unsat]
+    python3 based_family_chirotope.py CODES --verify-coverage
 
 CODES holds codes over 0/1/* separated by blank lines (ten-word-codes.txt).  Each pure
-shared column is split into private columns first.  Without --dimacs the formulas are
-solved with CaDiCaL through python-sat and one line per code is printed.
+shared column is split into private columns first, and words with fewer than four bits are
+padded with private positions.  Without --dimacs the formulas are solved with CaDiCaL
+through python-sat and one line per code is printed.
+
+Splitting and padding keep realisability.  Padding only writes out private positions that
+the text omits (a bit swap there fixes their bit).  A pure shared column c is never a
+conflict position: give each word that uses c its own copy of hyperplane c.  The family
+does not move, so conditions 2 and 3 still hold, and the general-position perturbation
+above separates the copies.  A realisation of a code thus gives one of its split, so UNSAT
+for the split refutes the code.
+
+--verify-coverage skips chirotope solving.  It checks that every code in CODES is a
+triangle-free neighbourly 4-code with 10 words, distinct supports included, before any
+column is split.  It then runs the uncapped SAT classification classify_largest.classify()
+for classify_largest.py 4 10 5 and requires the split-pure classes of CODES to equal those
+of the classification.  So the refuted codes represent every class it finds.
 """
 import argparse
 import itertools
@@ -34,6 +49,11 @@ import os
 
 from pysat.formula import CNF
 from pysat.solvers import Solver
+
+from classify_largest import certificate, check, classify
+
+COVERAGE_K, COVERAGE_R, COVERAGE_SIDE_MAX = 4, 10, 5
+COVERAGE_CLASSES, COVERAGE_SPLIT_CLASSES = 66, 48
 
 
 def read_codes(path):
@@ -145,13 +165,66 @@ def build(rows, k=4):
     return cnf, n, kinds
 
 
+def verify_coverage(path):
+    """Match the codes in path against classify_largest.py 4 10 5 after split_pure.
+
+    Returns (classified classes, split-pure classes, codes in path); raises RuntimeError
+    on any malformed code, unexpected class count, or missing or extra split-pure class."""
+    k, R = COVERAGE_K, COVERAGE_R
+    codes = read_codes(path)
+    # Validate every code as written, before split_pure: splitting a shared pure column
+    # can turn two words with identical supports into words with distinct supports.
+    for num, rows in enumerate(codes):
+        if len(rows) != R:
+            raise RuntimeError(f"code {num:02d} of {path}: {len(rows)} words, expected {R}")
+        if len({len(w) for w in rows}) != 1 or not set("".join(rows)) <= set("01*"):
+            raise RuntimeError(f"code {num:02d} of {path}: words must be equal-length strings over 0/1/*")
+        try:
+            check(rows, k, triangles=False)
+        except RuntimeError as e:
+            raise RuntimeError(f"code {num:02d} of {path}: {e}") from e
+    file_split = {certificate(split_pure(rows), k) for rows in codes}
+    spec = f"classify_largest.py {k} {R} {COVERAGE_SIDE_MAX}"
+    classified = classify(k, R, COVERAGE_SIDE_MAX, triangles=False, cap=None,
+                          log=lambda line: print(line, flush=True))
+    if len(classified) != COVERAGE_CLASSES:
+        raise RuntimeError(f"{spec} gave {len(classified)} classes, expected {COVERAGE_CLASSES}")
+    classified_split = {certificate(split_pure(words), k) for words, _ in classified.values()}
+    if len(classified_split) != COVERAGE_SPLIT_CLASSES:
+        raise RuntimeError(f"{spec} gave {len(classified_split)} split-pure classes, "
+                           f"expected {COVERAGE_SPLIT_CLASSES}")
+    missing = classified_split - file_split
+    extra = file_split - classified_split
+    problems = []
+    if missing:
+        problems.append(f"{len(missing)} of {len(classified_split)} split-pure classes of {spec} "
+                        f"are missing from {path}")
+    if extra:
+        problems.append(f"{len(extra)} split-pure classes of {path} do not occur in {spec}")
+    if problems:
+        raise RuntimeError("; ".join(problems))
+    return len(classified), len(classified_split), len(codes)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("codes")
     ap.add_argument("--dimacs", help="write code-NN.cnf into this directory instead of solving")
     ap.add_argument("--only", type=int, help="handle only the code with this index")
     ap.add_argument("--expect-unsat", action="store_true", help="exit non-zero if any code is SAT")
+    ap.add_argument("--verify-coverage", action="store_true",
+                    help="instead of solving, check that CODES cover classify_largest.py 4 10 5")
     args = ap.parse_args()
+    if args.verify_coverage:
+        if args.dimacs or args.only is not None or args.expect_unsat:
+            ap.error("--verify-coverage cannot be combined with --dimacs, --only or --expect-unsat")
+        try:
+            n_classes, n_split, n_codes = verify_coverage(args.codes)
+        except RuntimeError as e:
+            raise SystemExit(f"coverage check failed: {e}")
+        print(f"coverage OK: {n_classes} classified classes -> {n_split} split-pure classes "
+              f"matched by {n_codes} file codes", flush=True)
+        return
     sat_codes = []
     solved = 0
     for num, rows in enumerate(read_codes(args.codes)):
