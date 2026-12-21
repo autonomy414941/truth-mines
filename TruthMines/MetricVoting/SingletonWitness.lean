@@ -63,14 +63,21 @@ private theorem excess {V : Type} [Fintype V] (P : V → C → ℕ) (h : Valid P
   by_cases hx : P v i < P v j <;> by_cases hy : 0 < P v i <;> simp [hx, hy]
   ring
 
-private theorem finite_test {D : ℝ} (hd : Equilateral C D) (w : C → ℝ)
-    (hw : ∀ i, 0 ≤ w i) {V : Type} [Fintype V] (P : V → C → ℕ) (h : Valid P) :
+/-- For one profile, a lottery robust to equilateral candidate metrics
+gives a column with nonpositive weighted singleton excess. This is the
+finite test used by `family_test` before passing to real ballot weights.
+Keeping the profile fixed here permits restrictions on its rankings. -/
+theorem profile_test {D : ℝ} (w : C → ℝ)
+    (hw : ∀ i, 0 ≤ w i) {V : Type} [Fintype V] (P : V → C → ℕ) (h : Valid P)
+    (hd : Nonempty V → ∃ p : Lottery C, ∀ d : MetricSpace (V ⊕ C), Realizes P d →
+      (∃ r : ℝ, 0 < r ∧ ∀ i j : C, i ≠ j → d.dist (.inr i) (.inr j) = r) →
+      ∀ a : C, ∑ j, p.prob j * cost d j ≤ D * cost d a) :
     ∃ j, ∑ v, ∑ i, w i * gap (max D 0) (P v) i j ≤ 0 := by
   classical
   cases isEmpty_or_nonempty V with
   | inl he => exact ⟨Classical.arbitrary C, by simp⟩
   | inr hn =>
-    obtain ⟨p, hp⟩ := hd V P h
+    obtain ⟨p, hp⟩ := hd hn
     have row (i : C) : ∑ j, p.prob j * (∑ v, gap (max D 0) (P v) i j) ≤ 0 := by
       simp only [excess P h, mul_sub, sum_sub_distrib, ← sum_mul, p.total, one_mul, sub_nonpos]
       by_contra! hlt
@@ -137,7 +144,8 @@ theorem family_test {D : ℝ} (hd : Equilateral C D) (orders : I → C → ℕ)
   refine real_weights (fun l j => ∑ i, w i * gap (max D 0) (orders l) i j) ?_ q hq
   intro n
   let P (v : Σ i, Fin (n i)) := orders v.1
-  obtain ⟨j,hj⟩ := finite_test hd w hw P fun v => orders_valid v.1
+  have valid : Valid P := fun v => orders_valid v.1
+  obtain ⟨j,hj⟩ := profile_test w hw P valid (fun _ => hd _ P valid)
   refine ⟨j, ?_⟩
   simpa only [P, Fintype.sum_sigma, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] using hj
 

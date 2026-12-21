@@ -1,0 +1,66 @@
+schema_version = 1
+family = "randomized-metric-distortion-three-types"
+description = "Quadratic bounds for randomized metric distortion with three distinct rankings."
+
+[[claims]]
+id = "three-type-region"
+summary = "Verify the implication ThreeTypes.Certificate from leader and prefix inequalities to the neighborhood in ThreeTypes.Near."
+tier = "standard"
+lean_reduction = ["TruthMines.MetricVoting.ThreeTypes.Sharp"]
+
+[[claims.inputs]]
+path = "triangles.txt"
+sha256 = "6bff9a6cb8fa14de3dd7e50f2a4ddf3e13dbe441d562a6ce2e4d35ca10dc21bd"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "3fa326a3d410b4272473d190d205d6751fe8912cb943c9d1a3bbf02711b3c08f"
+
+[[claims.inputs]]
+path = "controls.py"
+sha256 = "bb6d1f1d0b2f2390735ed5320109d86b22337fc5295087e0bf5b20476def77de"
+
+[[claims.build]]
+name = "compile-verifier"
+argv = ["g++", "-std=c++20", "-O3", "-fsanitize=undefined", "-fno-sanitize-recover=all", "-D_GLIBCXX_ASSERTIONS", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "tamper-inputs"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/controls.py", "{tmp_dir}"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "all-triangles"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/triangles.txt"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "4316 triangles after 1438 splits, 204 leader bounds, 462 prefix cases, 21 near bounds",
+  "4025 vertex witnesses, 54980 positive definite matrices",
+  "Verified ThreeTypes.Certificate",
+]
+
+[[claims.checks]]
+name = "reject-erased-products"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/missing-products.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["nonpositive pivot"]
+
+[[claims.checks]]
+name = "reject-whole-simplex"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/coarse.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["leader bound failed"]
+
+[[claims.checks]]
+name = "reject-missing-subtree"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/missing-subtree.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["missing triangle"]
