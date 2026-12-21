@@ -59,6 +59,19 @@ theorem transfer_pow_localQ (n : ℕ) (F : futureObservables (SUN N)) :
       _ = _ := (transfer_localQ hμ (forwardObservable n F)).trans
         (congrArg (localQ hμ) (forwardObservable_succ n F))
 
+/-- The actual physical two-vector time coefficient equals the reflected Wilson integral.
+Both observables may have different finite positive-time windows. -/
+theorem localQ_temporal_inner (F G : futureObservables (SUN N)) (n : ℕ) :
+    inner ℂ (localQ hμ F) (((measureStep hμ).forward.transfer^n) (localQ hμ G)) =
+      ∫ ω, star (F.val (reflection ω)) * G.val (translate n ω) ∂(μ : Measure _) := by
+  calc
+    _ = inner ℂ (localQ hμ F) (localQ hμ (forwardObservable n G)) :=
+      congrArg (fun w : (measureData hμ).space.PhysicalHilbert => inner ℂ (localQ hμ F) w)
+        (transfer_pow_localQ hμ n G)
+    _ = _ := (localQ_inner hμ F (forwardObservable n G)).trans <|
+      integral_congr_ae (Filter.Eventually.of_forall fun ω =>
+        congrArg (star (F.val (reflection ω)) * ·) (forwardObservable_apply n G ω))
+
 theorem localQ_vacuum_norm : ‖localQ hμ (vacuumObservable (SUN N))‖ = 1 := by
   have hh : inner ℂ (localQ hμ (vacuumObservable (SUN N))) (localQ hμ (vacuumObservable (SUN N))) = 1 := by
     rw [localQ_inner]
@@ -82,11 +95,7 @@ theorem wilson_limit_transfer : WilsonLimitTransferTheorem := by
     denseRange_localQ hμ, wilson_transfer_positive hμ hβ, (measureStep hμ).forward.isSelfAdjoint_transfer,
     (measureStep hμ).forward.norm_transfer_le_one, localQ_vacuum_norm hμ, ?_, transfer_localQ hμ, ?_⟩
   · exact (transfer_localQ hμ (vacuumObservable (SUN N))).trans (congrArg (localQ hμ) forwardObservable_vacuum)
-  · intro n F G
-    rw [show (T^n) (localQ hμ G) = localQ hμ (forwardObservable n G) from transfer_pow_localQ hμ n G,
-      localQ_inner]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun ω =>
-      congrArg (star (F.val (reflection ω)) * ·) (forwardObservable_apply n G ω))
+  · exact fun n F G => localQ_temporal_inner hμ F G n
 
 /-- Non-vacuity: for every rank and ferromagnetic coupling there actually exists a
 Wilson probability law together with the stated complete positive transfer representation. -/

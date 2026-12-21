@@ -42,18 +42,6 @@ private theorem localQ_mean (hμ : IsEvenTimePeriodicLimit N β μ) (F : futureO
   change (∫ ω, star (1 : ℂ) * F.val ω ∂(μ : Measure _)) = _
   simp
 
-private theorem localQ_temporalCoefficient (hμ : IsEvenTimePeriodicLimit N β μ)
-    (F G : futureObservables (SUN N)) (n : ℕ) :
-    inner ℂ (localQ hμ F) (((measureStep hμ).forward.transfer^n) (localQ hμ G)) =
-      ∫ ω, star (F.val (reflection ω)) * G.val (translate n ω) ∂(μ : Measure _) := by
-  calc
-    _ = inner ℂ (localQ hμ F) (localQ hμ (forwardObservable n G)) :=
-      congrArg (fun w : (measureData hμ).space.PhysicalHilbert => inner ℂ (localQ hμ F) w)
-        (transfer_pow_localQ hμ n G)
-    _ = _ := (localQ_inner hμ F (forwardObservable n G)).trans <|
-      integral_congr_ae (Filter.Eventually.of_forall fun ω =>
-        congrArg (star (F.val (reflection ω)) * ·) (forwardObservable_apply n G ω))
-
 /-- The subtraction of the unit vacuum contribution is exactly the product of the
 actual Wilson means (including for distinct observables and zero time separation). -/
 theorem localQ_connectedCoefficient (hμ : IsEvenTimePeriodicLimit N β μ)
@@ -61,7 +49,7 @@ theorem localQ_connectedCoefficient (hμ : IsEvenTimePeriodicLimit N β μ)
     inner ℂ (localQ hμ F) (((measureStep hμ).forward.transfer^n) (localQ hμ G)) -
       star (inner ℂ (localQ hμ (vacuumObservable (SUN N))) (localQ hμ F)) *
         inner ℂ (localQ hμ (vacuumObservable (SUN N))) (localQ hμ G) = connectedCorrelation μ n F G :=
-  congrArg₂ (fun a b : ℂ => a-b) (localQ_temporalCoefficient hμ F G n)
+  congrArg₂ (fun a b : ℂ => a-b) (localQ_temporal_inner hμ F G n)
     (congrArg₂ (fun a b : ℂ => star a * b) (localQ_mean hμ F) (localQ_mean hμ G))
 
 private theorem decay_congr {a b : ℕ → ℂ} (r : ℝ) (h : ∀ n, a n = b n) :
