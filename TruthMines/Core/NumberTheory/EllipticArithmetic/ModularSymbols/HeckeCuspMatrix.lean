@@ -66,11 +66,8 @@ private def rationalDivisorAction (g : Gq) : CuspDivisors →ₗ[ℤ] CuspDiviso
 
 private theorem rationalDivisorAction_degree (g : Gq) (x : CuspDivisors) :
     cuspDegree (rationalDivisorAction g x) = cuspDegree x := by
-  have h : cuspDegree.comp (rationalDivisorAction g) = cuspDegree := by
-    apply Finsupp.lhom_ext
-    intro c n
-    simp [rationalDivisorAction, cuspDegree, Finsupp.linearCombination_single]
-  exact LinearMap.congr_fun h x
+  change (cuspDegree.comp (Finsupp.lmapDomain ℤ ℤ (rationalCuspTranslate g))) x = cuspDegree x
+  rw [cuspDegree_lmapDomain]
 
 @[no_expose] def rationalDegreeZeroRep : Representation ℤ Gq CuspDegreeZero where
   toFun g := (rationalDivisorAction g).restrict (fun x hx => by
@@ -130,6 +127,29 @@ private theorem ratGL_integral (g : SL(2, ℤ)) :
   apply Units.ext
   rfl
 
+
+/-- An integral refactorization transports the same actual cusp point. -/
+theorem rationalCuspTranslate_refactor (A B : Mat2) (ha : A.det ≠ 0) (hb : B.det ≠ 0)
+    (g z : SL(2, ℤ)) (h : A * (g : Mat2) = (z : Mat2) * B) (x : ManinCusps) :
+    rationalCuspTranslate (ratGL A ha) (maninCuspTranslate (projectiveModularQuotient g) x) =
+      maninCuspTranslate (projectiveModularQuotient z) (rationalCuspTranslate (ratGL B hb) x) := by
+  have hg : (g : Mat2).det ≠ 0 := by rw [det_coe]; norm_num
+  have hz : (z : Mat2).det ≠ 0 := by rw [det_coe]; norm_num
+  have hAg : (A * (g : Mat2)).det ≠ 0 := by rw [det_mul]; exact mul_ne_zero ha hg
+  have hzB : ((z : Mat2) * B).det ≠ 0 := by rw [det_mul]; exact mul_ne_zero hz hb
+  have heq (U V : Mat2) (hU : U.det ≠ 0) (hV : V.det ≠ 0) (e : U = V) :
+      ratGL U hU = ratGL V hV := by
+    subst V
+    rfl
+  calc
+    _ = rationalCuspTranslate (ratGL (A * (g : Mat2)) hAg) x := by
+      rw [ratGL_mul A (g : Mat2) ha hg, rationalCuspTranslate_mul,
+        ratGL_integral, rationalCuspTranslate_integral]
+    _ = rationalCuspTranslate (ratGL ((z : Mat2) * B) hzB) x := by
+      rw [heq _ _ hAg hzB h]
+    _ = _ := by
+      rw [ratGL_mul (z : Mat2) B hz hb, rationalCuspTranslate_mul,
+        ratGL_integral, rationalCuspTranslate_integral]
 
 def translationMatrix (b : ℤ) : Mat2 := !![1, b; 0, 1]
 

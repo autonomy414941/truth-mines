@@ -25,9 +25,16 @@ local notation "P" => PSL(2, ℤ)
 /-- Integral divisors supported on the cusps. -/
 abbrev CuspDivisors := ManinCusps →₀ ℤ
 
-/-- The sum of the coefficients of a cusp divisor. -/
-def cuspDegree : CuspDivisors →ₗ[ℤ] ℤ :=
+/-- The sum of the coefficients of a cusp divisor, on either points or orbits. -/
+def cuspDegree {α : Type*} : (α →₀ ℤ) →ₗ[ℤ] ℤ :=
   Finsupp.linearCombination ℤ (fun _ => 1)
+
+/-- Passing a divisor along a map on its support preserves its total degree. -/
+theorem cuspDegree_lmapDomain {α β : Type*} (f : α → β) :
+    (cuspDegree (α := β)).comp (Finsupp.lmapDomain ℤ ℤ f) = cuspDegree := by
+  apply Finsupp.lhom_ext
+  intro a n
+  simp [cuspDegree, Finsupp.linearCombination_single]
 
 /-- Degree-zero divisors supported on the actual modular cusps. -/
 def CuspDegreeZero : Submodule ℤ CuspDivisors := cuspDegree.ker
@@ -325,6 +332,22 @@ def weightTwoCuspEdge (N : ℕ) (x y : ManinCusps) : WeightTwoSymbols (Gamma0Pro
 theorem weightTwoCuspEdge_eq_mk (N : ℕ) (x y : ManinCusps) :
     weightTwoCuspEdge N x y = Representation.Coinvariants.mk (cuspDegreeZeroRep (Gamma0Projective N))
       (cuspDivisorFromInfty y - cuspDivisorFromInfty x) := rfl
+
+/-- A linear map out of integral symbols is determined by the oriented cusp edges. -/
+theorem weightTwoCuspEdges_ext (N : ℕ) {V : Type*} [AddCommGroup V] [Module ℤ V]
+    {f g : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] V}
+    (h : ∀ x y, f (weightTwoCuspEdge N x y) = g (weightTwoCuspEdge N x y)) : f = g := by
+  apply LinearMap.ext
+  intro y
+  let q := Representation.Coinvariants.mk (cuspDegreeZeroRep (Gamma0Projective N))
+  obtain ⟨d,rfl⟩ := Representation.Coinvariants.mk_surjective (cuspDegreeZeroRep (Gamma0Projective N)) y
+  have he : f.comp q = g.comp q := by
+    apply normalizedDiv_ext
+    intro x
+    change f (q (cuspDivisorFromInfty x)) = g (q (cuspDivisorFromInfty x))
+    simpa only [q, weightTwoCuspEdge, normalizedDiv_base, sub_zero]
+      using h (maninCuspAt 1) x
+  exact LinearMap.congr_fun he d
 
 /-- A Manin generator maps to the cusp edge used by the Hecke formulas. -/
 theorem weightTwoGamma0ManinEquiv_edge (N : ℕ) (g : P) :

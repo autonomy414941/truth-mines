@@ -348,6 +348,27 @@ theorem weightTwoHecke_apply_mk (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n
 @[no_expose] def unramifiedHeckeCusp (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) (x : ManinCusps) :
     ManinCusps := rationalCuspTranslate (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)) x
 
+/-- On individual cusp points the existing right level action permutes the
+Hecke representatives, with a left level change at each representative. -/
+theorem unramifiedHeckeCusp_translate_perm (N n : ℕ) (hn : 0 < n)
+    (hcop : Nat.Coprime N n) (a : Gamma0Projective N) :
+    ∃ σ : Equiv.Perm (UnramifiedHeckeIndex n), ∀ i, ∃ z : Gamma0Projective N, ∀ x,
+      unramifiedHeckeCusp n hn i (maninCuspTranslate a.val x) =
+        maninCuspTranslate z.val (unramifiedHeckeCusp n hn (σ i) x) := by
+  obtain ⟨g, hgΓ, hg⟩ := Subgroup.mem_map.mp a.property
+  let gΓ : Gamma0 N := ⟨g, hgΓ⟩
+  let σ := hnfIndexPerm N n hn hcop gΓ
+  refine ⟨σ, fun i => ?_⟩
+  obtain ⟨z, hzΓ, h⟩ := (hnfAt_refactor N n hn hcop gΓ i).choose_spec
+  let zΓ : Gamma0Projective N := ⟨projectiveModularQuotient z, ⟨z, hzΓ, rfl⟩⟩
+  refine ⟨zΓ, fun x => ?_⟩
+  have he : (z : Mat2) * unramifiedHeckeRepresentative n (σ i) =
+      unramifiedHeckeRepresentative n i * (g : Mat2) := h
+  rw [← hg]
+  exact rationalCuspTranslate_refactor _ _
+    (unramifiedHeckeRepresentative_det_ne_zero n hn i)
+    (unramifiedHeckeRepresentative_det_ne_zero n hn (σ i)) g z he.symm x
+
 /-- The normalized determinant-n representative acts affinely on actual
 cusp values, and fixes infinity. -/
 theorem unramifiedHeckeCusp_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) (x : ManinCusps) :
