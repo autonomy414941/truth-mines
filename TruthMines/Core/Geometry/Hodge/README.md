@@ -75,3 +75,25 @@ Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://w
 for the compact-group result. This formalization computes the smooth
 complex-valued de Rham groups; it does not prove a graded-ring or
 singular, algebraic, Dolbeault, or sheaf cohomology comparison.
+
+## Hodge decomposition on the smooth de Rham quotient
+
+`ComplexTori/HodgeDecomposition.lean` identifies the `(p,k-p)` summand
+with the classes admitting actual closed smooth forms of that type.
+`torusDeRham_type_iff_constant` shows that the unique invariant
+representative detects this condition. `torusHodgeDecomposition` is the
+canonical complex-linear map from the internal direct sum of these
+subspaces to the same degree-`k` quotient. `torusConjCohom_pure_iff`
+proves Hodge symmetry for the conjugation induced by actual smooth forms.
+
+At a real tangent space, the weight operator inserts its complex structure
+into each slot and sums. After complexification these insertions count
+the (+i) and (-i) directions separately, so its (i(2p-k))-eigenspace
+is the usual type ((p,k-p)). The proof splits the individual slots
+and projects using polynomials in the total action, which preserve
+alternation. Continuous linearity of period averaging proves that this
+pointwise condition passes to the invariant representative, without
+having to choose a metric or identify a different cohomology theory.
+
+References: [Kaloghiros, *Hodge Theory Lecture Notes*, Theorem 0.1 and §4.2](https://people.brunel.ac.uk/~mastaak/Hodge_lectures.pdf)
+and [Birkenhake–Lange, *Complex Abelian Varieties*, §1.4](https://doi.org/10.1007/978-3-662-06307-1_3).

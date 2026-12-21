@@ -130,6 +130,12 @@ public def torusExactForms : (k : ℕ) → Submodule ℂ (torusClosedForms L k)
   | 0 => ⊥
   | k+1 => LinearMap.range (incoming L k)
 
+/-- There are no nonzero exact forms in degree zero. -/
+@[simp]
+public theorem torusExactForms_zero : torusExactForms L 0 = ⊥ := by
+  unfold torusExactForms
+  rfl
+
 /-- A closed form in positive degree is exact precisely when it has a smooth primitive. -/
 public theorem mem_torusExactForms_succ_iff {k : ℕ} (a : torusClosedForms L (k+1)) :
     a ∈ torusExactForms L (k+1) ↔ ∃ b : TorusSmoothForm L k, exteriorD L k b = a.val := by
@@ -153,6 +159,14 @@ private def constantClosed (k : ℕ) :
 public def torusDeRhamClass (k : ℕ) :
     (V [⋀^Fin k]→L[ℝ] ℂ) →ₗ[ℂ] TorusDeRhamCohomology L k :=
   (torusExactForms L k).mkQ.comp (constantClosed L k)
+
+/-- The class of a constant covector is the class of its actual constant smooth form. -/
+public theorem torusDeRhamClass_eq_mkQ_constant {k : ℕ} (c : V [⋀^Fin k]→L[ℝ] ℂ) :
+    torusDeRhamClass L k c =
+      (torusExactForms L k).mkQ ⟨TorusSmoothForm.constant L k c,
+        TorusSmoothForm.exteriorD_constant L c⟩ := by
+  unfold torusDeRhamClass constantClosed
+  rfl
 
 variable [FiniteDimensional ℝ V] [IsZLattice ℝ L]
 
@@ -202,42 +216,50 @@ private theorem invariant_class_injective (k : ℕ) :
   change torusDeRhamClass L k (c-d) = 0
   rw [map_sub, h, sub_self]
 
-private theorem invariant_class_surjective (k : ℕ) :
-    Function.Surjective (torusDeRhamClass L k) := by
-  intro q
-  obtain ⟨a, rfl⟩ := (torusExactForms L k).mkQ_surjective q
+omit [IsZLattice ℝ L] in
+private theorem class_average_aux {k : ℕ} (a : torusClosedForms L k) (l : List V)
+    (hl : ∀ v ∈ l, v ∈ L) (hs : Submodule.span ℝ {v | v ∈ l} = ⊤) :
+    torusDeRhamClass L k (averageList l a.val.lift 0) = (torusExactForms L k).mkQ a := by
   cases k with
   | zero =>
-      let c := a.val.lift 0
-      refine ⟨c, ?_⟩
-      change (torusExactForms L 0).mkQ (constantClosed L 0 c) = (torusExactForms L 0).mkQ a
+      have hcoeff : a.val.lift = fun _ => a.val.lift 0 :=
+        funext (closed_zero_constant a.val.lift (a.val.lift_contDiff.differentiable (by simp))
+          (lift_closed L a))
+      have hc : averageList l a.val.lift 0 = a.val.lift 0 := by
+        rw [hcoeff, averageList_const]
+      rw [hc]
+      change (torusExactForms L 0).mkQ (constantClosed L 0 (a.val.lift 0)) =
+        (torusExactForms L 0).mkQ a
       apply congrArg ((torusExactForms L 0).mkQ)
       apply Subtype.ext
       apply TorusSmoothForm.ext_of_lift
-      change (TorusSmoothForm.constant L 0 c).lift = a.val.lift
+      change (TorusSmoothForm.constant L 0 (a.val.lift 0)).lift = a.val.lift
       rw [TorusSmoothForm.lift_constant]
-      exact (funext (closed_zero_constant a.val.lift (a.val.lift_contDiff.differentiable (by simp))
-        (lift_closed L a))).symm
+      exact hcoeff.symm
   | succ k =>
-      obtain ⟨l, hl, hs⟩ := lattice_period_list L
       let c := averageList l a.val.lift 0
       have hav : averageList l a.val.lift = fun _ => c :=
         funext (averageList_isConstant l (fun v hv => a.val.period v (hl v hv)) hs)
       obtain ⟨b, hb, hbper, hbD⟩ := averageList_sub_exact L l a.val.lift a.val.lift_contDiff
-        (a.val.period) (congrFun (lift_closed L a))
+        a.val.period (congrFun (lift_closed L a))
       let hbp : ∀ v ∈ L, ∀ x, b (x + v) = b x := fun v hv x => hbper v hv x
       let B : TorusSmoothForm L k := TorusSmoothForm.ofPeriodic b hb hbp
       have hB : B.lift = b := TorusSmoothForm.lift_ofPeriodic b hb hbp
-      refine ⟨c, ?_⟩
       apply (Submodule.Quotient.eq (torusExactForms L (k+1))).2
       apply (mem_torusExactForms_succ_iff L _).2
       refine ⟨B, ?_⟩
       apply TorusSmoothForm.ext_of_lift
       change (exteriorD L k B).lift = (TorusSmoothForm.constant L (k+1) c - a.val).lift
-      rw [TorusSmoothForm.lift_exteriorD, TorusSmoothForm.lift_sub, TorusSmoothForm.lift_constant]
-      rw [hB]
+      rw [TorusSmoothForm.lift_exteriorD, TorusSmoothForm.lift_sub, TorusSmoothForm.lift_constant, hB]
       funext x
       simpa only [hav, Pi.sub_apply] using (hbD x).symm
+
+private theorem invariant_class_surjective (k : ℕ) :
+    Function.Surjective (torusDeRhamClass L k) := by
+  intro q
+  obtain ⟨a, rfl⟩ := (torusExactForms L k).mkQ_surjective q
+  obtain ⟨l, hl, hs⟩ := lattice_period_list L
+  exact ⟨averageList l a.val.lift 0, class_average_aux L a l hl hs⟩
 
 /-- The de Rham theorem for a full discrete lattice in a finite-dimensional vector space:
 in every degree inclusion of translation-invariant forms gives a complex-linear
@@ -253,6 +275,23 @@ public theorem torusDeRhamEquiv_apply {k : ℕ} (a : V [⋀^Fin k]→L[ℝ] ℂ)
     torusDeRhamEquiv L k a = torusDeRhamClass L k a := by
   unfold torusDeRhamEquiv
   rfl
+
+/-- A pointwise linear relation on a closed form is inherited by the
+constant representative of its class. -/
+public theorem torusDeRhamEquiv_symm_linear_relation {k : ℕ} (a : torusClosedForms L k)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    (A B : (V [⋀^Fin k]→L[ℝ] ℂ) →L[ℝ] F)
+    (h : ∀ x, A (a.val.lift x) = B (a.val.lift x)) :
+    A ((torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a)) =
+      B ((torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a)) := by
+  obtain ⟨l, hl, hs⟩ := lattice_period_list L
+  have hav : (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a) =
+      averageList l a.val.lift 0 := by
+    apply (torusDeRhamEquiv L k).injective
+    rw [LinearEquiv.apply_symm_apply, torusDeRhamEquiv_apply, class_average_aux L a l hl hs]
+  have he : (⇑A ∘ a.val.lift) = (⇑B ∘ a.val.lift) := funext h
+  rw [hav, congrFun (map_averageList l a.val.lift a.val.lift_contDiff A) 0,
+    congrFun (map_averageList l a.val.lift a.val.lift_contDiff B) 0, he]
 
 /-- Every smooth de Rham class on the compact quotient has exactly one closed
 representative invariant under all genuine quotient translations. -/

@@ -365,7 +365,8 @@ theorem averageList_smooth (l : List E) {f : E → F} (h : ContDiff ℝ ∞ f) :
   | cons v l ih => exact contDiff_weightAvg _ v _ contDiff_const ih
 
 omit [FiniteDimensional ℝ E] in
-theorem averageList_const (l : List E) (a : F) : averageList l (fun _ => a) = fun _ => a := by
+/-- Finite period averaging fixes constant functions. -/
+public theorem averageList_const (l : List E) (a : F) : averageList l (fun _ => a) = fun _ => a := by
   induction l with
   | nil => rfl
   | cons v l ih =>
@@ -523,6 +524,32 @@ public theorem constant_exact_zero (l : List E) {f : E → E [⋀^Fin n]→L[ℝ
   exact (congrFun hd 0).symm
 
 end Invariant
+
+section AverageNaturality
+
+variable {E F G : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
+
+/-- Finite period averaging commutes with continuous real-linear coefficient maps. -/
+public theorem map_averageList (l : List E) (f : E → F) (hf : ContDiff ℝ ∞ f)
+    (A : F →L[ℝ] G) :
+    (fun x => A (averageList l f x)) = averageList l (A ∘ f) := by
+  induction l with
+  | nil => rfl
+  | cons v l ih =>
+      funext x
+      change A (weightAvg (fun _ => 1) v (averageList l f) x) =
+        weightAvg (fun _ => 1) v (averageList l (A ∘ f)) x
+      have hc := (averageList_smooth l hf).continuous
+      rw [linear_weightAvg _ v _ A x continuous_const hc]
+      have h := ih
+      change (A ∘ averageList l f) = averageList l (A ∘ f) at h
+      rw [h]
+
+end AverageNaturality
+
 
 end
 end TruthMines.Core.Geometry.Hodge.DeRham
