@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.InfiniteLattice
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 public import Mathlib.MeasureTheory.Measure.Portmanteau
@@ -41,27 +42,14 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
+open TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal NNReal
 
 /-! ## Section 1: Infinite-Lattice `ℤ⁴` Configuration Space and Periodic Torus Lift -/
 
-/-- Infinite 4D hypercubic lattice sites `ℤ⁴ := Fin 4 → ℤ`. -/
-abbrev SiteZ4 := Fin 4 → ℤ
-
-/-- Directed links `(x, μ)` on `ℤ⁴`. -/
-abbrev LinkZ4 := SiteZ4 × Fin 4
-
 /-- Infinite-volume `SU(N)` lattice gauge field configuration space `ℤ⁴ × Fin 4 → SU(N)`. -/
-abbrev InfiniteGaugeConfig (N : ℕ) := LinkZ4 → SUN N
-
-/-- Forward unit lattice shift `x + e_μ` on `ℤ⁴`. -/
-def shiftSiteZ4 (x : SiteZ4) (μ : Fin 4) : SiteZ4 :=
-  Function.update x μ (x μ + 1)
-
-/-- Euclidean time-axis site `(r, 0, 0, 0) ∈ ℤ⁴` for `r : ℕ`. -/
-def timeAxisSiteZ4 (r : ℕ) : SiteZ4 :=
-  fun μ => if μ = 0 then (r : ℤ) else 0
+abbrev InfiniteGaugeConfig (N : ℕ) := LinkField (SUN N)
 
 /-- Oriented `(μ, ν)`-plaquette holonomy anchored at `x ∈ ℤ⁴` on an infinite-volume configuration. -/
 def infinitePlaquetteHolonomy {N : ℕ} (ω : InfiniteGaugeConfig N)
