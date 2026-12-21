@@ -34,6 +34,10 @@ The finite-channel Hankel quotient in [PR #504](https://github.com/tomato414941/
 
 The finite positive half of a time circle need not be shift-invariant. [The actual infinite-volume Wilson transfer](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/README.md) uses genuine forward-invariant time windows and the separate mid-link positivity of the once-translated observable to give a positive discrete step, without taking half a lattice step.
 
+## Joint time and spatial momentum
+
+[`SpacetimeCalculus`](SpacetimeCalculus.lean) represents a positive contraction and a commuting unitary action of ℤ³ by one continuous calculus on [0,1] × (S¹)³. [`SpacetimeCyclic`](SpacetimeCyclic.lean) specializes the common Gram extension to give the full multiplication model of each closed joint orbit. For the [actual Wilson theorem and its time marginal](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpacetimeSpectrum.md), the mixed moments are the original reflected integrals at every signed spatial displacement, not a pure-point spectral ansatz.
+
 ## Vacuum spectrum and exponential temporal clustering
 
 Let T be the positive one-step transfer for any [actual even-periodic infinite-volume Wilson law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Theorem.lean), Ω its unit constant vacuum, and r > 0. The [Wilson specialization](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpectralGap.lean) identifies three equivalent statements:
