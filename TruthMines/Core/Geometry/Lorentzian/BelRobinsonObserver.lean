@@ -37,7 +37,8 @@ variable (g : LorentzianMetric I M) {x : M}
 local notation "V" => TangentSpace I x
 
 omit [FiniteDimensional ℝ E] in
-private theorem positive_perpendicular {t u : V} (ht : g.form x t t < 0)
+/-- A nonzero vector perpendicular to a timelike direction is spacelike. -/
+theorem positive_perpendicular {t u : V} (ht : g.form x t t < 0)
     (hu : u ≠ 0) (horth : g.form x t u = 0) :
     0 < g.form x u u := by
   obtain ⟨a, _, ha⟩ := g.index_one x
@@ -141,7 +142,7 @@ private theorem exists_observer_basis (hdim : Module.finrank ℝ E = 4)
   exact (orthonormal_iff_ite.mp B.orthonormal) i j
 
 /-- Construct the observer-adapted frame using the positive observer inner product. -/
-private theorem observer_basis_signed (hdim : Module.finrank ℝ E = 4)
+theorem observer_basis_signed (hdim : Module.finrank ℝ E = 4)
     {t : V} (ht : g.form x t t = -1) :
     ∃ b : Module.Basis (Fin 4) ℝ V, b 0 = t ∧
       ∀ i j, g.form x (b i) (b j) =
@@ -196,13 +197,15 @@ private theorem trace_contraction_in_basis (b : Module.Basis ι ℝ V)
     traceContraction raise (fun a b ↦ B a b) = ∑ i, B (b i) (raise (b.coord i)) := by
   exact (basis_eq_trace (Module.finBasis ℝ V) raise B).trans (basis_eq_trace b raise B).symm
 
-private theorem trace_contraction_sum {ι' : Type*} [Fintype ι'] (raise : Module.Dual ℝ V → V)
+/-- A finite sum of integrands may be taken outside the trace contraction. -/
+theorem trace_contraction_sum {ι' : Type*} [Fintype ι'] (raise : Module.Dual ℝ V → V)
     (F : ι' → V → V → ℝ) :
     traceContraction raise (fun a b ↦ ∑ i, F i a b) = ∑ i, traceContraction raise (F i) := by
   unfold traceContraction
   rw [Finset.sum_comm]
 
-private theorem trace_contraction_product (b : Module.Basis ι ℝ V) (raise : Module.Dual ℝ V →ₗ[ℝ] V)
+/-- Evaluate a trace of a product of linear functionals in any basis. -/
+theorem trace_contraction_product (b : Module.Basis ι ℝ V) (raise : Module.Dual ℝ V →ₗ[ℝ] V)
     (L R : V →ₗ[ℝ] ℝ) :
     traceContraction raise (fun u v ↦ L u * R v) =
       ∑ i, L (b i) * R (raise (b.coord i)) := by
@@ -321,7 +324,8 @@ variable {x : M}
 local notation "V" => TangentSpace I x
 variable (g : LorentzianMetric I M) (W : CovariantFour V)
 
-private def weight (i : Fin 4) : ℝ := if i = 0 then -1 else 1
+/-- The sign of an observer-frame coordinate in signature `(-,+,+,+)`. -/
+def weight (i : Fin 4) : ℝ := if i = 0 then -1 else 1
 
 private noncomputable def observerRaiseLinear (t : V) : Module.Dual ℝ V →ₗ[ℝ] V where
   toFun f := (g.toPseudoRiemannianMetric.musical x).symm f + (2 * f t) • t
@@ -330,7 +334,8 @@ private noncomputable def observerRaiseLinear (t : V) : Module.Dual ℝ V →ₗ
   map_smul' c f := by
     simp [smul_eq_mul, smul_smul, smul_add, mul_left_comm]
 
-private theorem metric_raise_coord (b : Module.Basis (Fin 4) ℝ V)
+/-- The metric inverse raises the dual of a signed orthonormal basis vector. -/
+theorem metric_raise_coord (b : Module.Basis (Fin 4) ℝ V)
     (h : ∀ i j, g.form x (b i) (b j) = if i = j then weight i else 0) (i : Fin 4) :
     (g.toPseudoRiemannianMetric.musical x).symm (b.coord i) = weight i • b i := by
   apply (g.toPseudoRiemannianMetric.musical x).injective
