@@ -10,6 +10,16 @@ This module formalizes classical operator quantization, not the Yang–Mills mas
 * `EuclideanMeasure` builds actual Koopman pullbacks on Mathlib `L²(μ)` and identifies every shifted correlation `∫ conjugate(F(θx)) G(τ_t x) dμ` with a matrix coefficient of the completed transfer. Here measure preservation, the original integral site positivity, invariance of the positive-time subspace forward, and strong continuity on ambient `L²` are inputs; none of the conclusions about the physical semigroup is assumed.
 * The downstream `YangMills4DPlaquetteCorrelationLength.SitePhysicalHilbert` constructs the completed Hilbert space of the actual SU(N) Wilson site reflection for all even temporal extents and real couplings, including a unit vacuum. It makes no translation-invariance claim for the positive half of a finite circle.
 
+### Time-zero multiplication and ordered fields
+
+[TimeZeroSharp](TimeZeroSharp.lean) constructs the unique unital star
+representation of the continuous boundary algebra on the reflected Hilbert
+space. Its operator norm is the essential supremum for the original measure;
+the norm on the unreflected ambient space alone would not prove this.
+The [Wilson application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/TimeZeroReconstruction.md)
+recovers the original spatial-slice product integrals at every finite list of
+ordered lattice times, including ties, without assuming the Markov property.
+
 ### Cyclic spectral reconstruction
 
 For a positive discrete-time transfer, `CyclicMeasure` evaluates the real continuous
