@@ -173,6 +173,7 @@
 | [OperatorTheory/Kreiss.lean](OperatorTheory/Kreiss.lean) | MIT | Discrete-time Kreiss constants and arbitrary-norm multipliers (`IsKreissBounded`, `kreissConstant`, `arbitraryNormKreissConstant`), divided differences, Banach first-power Cauchy bound, and nilpotent shift lower bounds |
 | [OperatorTheory/Resolvent.lean](OperatorTheory/Resolvent.lean) | MIT | Bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas |
 | [OperatorTheory/ManyBody/Kitaev/](OperatorTheory/ManyBody/Kitaev/README.md) | MIT | Five-local unary history-state Hamiltonian, unique initialized history state, and the [uniform inverse-square interpolation gap](OperatorTheory/ManyBody/Kitaev/Interpolation.md) |
+| [OperatorTheory/ManyBody/LiebRobinson/](OperatorTheory/ManyBody/LiebRobinson/README.md) | MIT | Time-dependent finite-volume Lieb–Robinson bound with the two interaction boundaries and the finite interaction norm |
 | [OperatorTheory/CoupledBlocks/Blocks.lean](OperatorTheory/CoupledBlocks/Blocks.lean) | Apache-2.0 | Cyclic nilpotent blocks and weighted polynomial ideals $I_1^{(k)}$ |
 | [OperatorTheory/CoupledBlocks/Multipliers.lean](OperatorTheory/CoupledBlocks/Multipliers.lean) | Apache-2.0 | Root-of-unity polynomial multipliers with prescribed slot divisibility |
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
