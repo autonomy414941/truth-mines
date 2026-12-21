@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionGeometry
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.Geometry
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FutureObservables
 

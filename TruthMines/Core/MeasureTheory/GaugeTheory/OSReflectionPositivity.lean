@@ -49,20 +49,6 @@ private abbrev PosSub (M : ℕ) (L : Fin 4 → ℕ) :=
 private abbrev NegSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { e : NonBoundarySub M L // ¬IsPosNonBoundary M e }
 
-private theorem piEquivPiSubtypeProd_symm_apply_pos {ι : Type*} (α : ι → Type*)
-    [∀ i, MeasurableSpace (α i)] (p : ι → Prop) [DecidablePred p]
-    (q : ((i : Subtype p) → α i) × ((i : { j // ¬p j }) → α i)) {i : ι} (hi : p i) :
-    (MeasurableEquiv.piEquivPiSubtypeProd α p).symm q i = q.1 ⟨i, hi⟩ := by
-  change (Equiv.piEquivPiSubtypeProd p α).symm q i = q.1 ⟨i, hi⟩
-  simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
-
-private theorem piEquivPiSubtypeProd_symm_apply_neg {ι : Type*} (α : ι → Type*)
-    [∀ i, MeasurableSpace (α i)] (p : ι → Prop) [DecidablePred p]
-    (q : ((i : Subtype p) → α i) × ((i : { j // ¬p j }) → α i)) {i : ι} (hi : ¬p i) :
-    (MeasurableEquiv.piEquivPiSubtypeProd α p).symm q i = q.2 ⟨i, hi⟩ := by
-  change (Equiv.piEquivPiSubtypeProd p α).symm q i = q.2 ⟨i, hi⟩
-  simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
-
 private theorem reflectPartnerLink_eq_self_of_isBoundaryLink
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
     {e : Link4D L} (he : IsBoundaryLink M e) :
@@ -197,8 +183,8 @@ private theorem assembleCfg_eq_halfCfg_on_boundary {N : ℕ} {L : Fin 4 → ℕ}
     {e : Link4D L} (he : IsBoundaryLink M e) :
     assembleCfg uB uP uN e = halfCfg uB (fun _ => 1) e := by
   unfold halfCfg assembleCfg
-  rw [piEquivPiSubtypeProd_symm_apply_pos _ _ _ he,
-    piEquivPiSubtypeProd_symm_apply_pos _ _ _ he]
+  rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ he,
+    MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ he]
 
 private theorem isPosNonBoundary_of_closedPos_not_boundary {M : ℕ} {L : Fin 4 → ℕ}
     {e : Link4D L} (hc : IsClosedPosHalfLink M e) (hNB : ¬IsBoundaryLink M e) :
@@ -218,14 +204,14 @@ private theorem assembleCfg_eq_halfCfg_on_closedPos {N : ℕ} {L : Fin 4 → ℕ
     assembleCfg uB uP uN e = halfCfg uB uP e := by
   unfold halfCfg assembleCfg
   by_cases hB : IsBoundaryLink M e
-  · rw [piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB,
-      piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB]
+  · rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB,
+      MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB]
   · have hP := isPosNonBoundary_of_closedPos_not_boundary hc hB
-    rw [piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB,
-      piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB]
+    rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB,
+      MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB]
     dsimp only
-    rw [piEquivPiSubtypeProd_symm_apply_pos _ _ _ hP,
-      piEquivPiSubtypeProd_symm_apply_pos _ _ _ hP]
+    rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hP,
+      MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hP]
 
 private theorem siteReflect_assembleCfg_eq_halfCfg_on_closedPos
     {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
@@ -236,8 +222,8 @@ private theorem siteReflect_assembleCfg_eq_halfCfg_on_closedPos
   by_cases hB : IsBoundaryLink M e
   · rw [siteReflectConfig_eq_self_of_isBoundaryLink heven _ hB]
     unfold halfCfg assembleCfg
-    rw [piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB,
-      piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB]
+    rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB,
+      MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB]
   · have hP := isPosNonBoundary_of_closedPos_not_boundary hc hB
     let ep : PosSub M L := ⟨⟨e, hB⟩, hP⟩
     have hNB_ref : ¬IsBoundaryLink M (reflectPartnerLink e) :=
@@ -247,15 +233,15 @@ private theorem siteReflect_assembleCfg_eq_halfCfg_on_closedPos
     have hRHS : halfCfg uB (negToPosMeasurableEquiv N heven uN) e =
         negToPosMeasurableEquiv N heven uN ep := by
       unfold halfCfg assembleCfg
-      rw [piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB]
+      rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB]
       dsimp only
-      rw [piEquivPiSubtypeProd_symm_apply_pos _ _ _ hP]
+      rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hP]
     have hLHS_inner : assembleCfg uB uP uN (reflectPartnerLink e) =
         uN (partnerPosNegEquiv heven ep) := by
       unfold assembleCfg
-      rw [piEquivPiSubtypeProd_symm_apply_neg _ _ _ hNB_ref]
+      rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg _ _ _ hNB_ref]
       dsimp only
-      rw [piEquivPiSubtypeProd_symm_apply_neg _ _ _ hN_ref]
+      rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg _ _ _ hN_ref]
       rfl
     have hEquiv_apply : negToPosMeasurableEquiv N heven uN ep =
         if e.2 = 0 then (uN (partnerPosNegEquiv heven ep))⁻¹
@@ -353,13 +339,13 @@ theorem wilsonExpectationC_siteReflect_pos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ
     · let eb : BoundarySub M L := ⟨e, hB⟩
       have hfn : (fun q : (BoundarySub M L → SUN N) × (NonBoundarySub M L → SUN N) => e1.symm q e) =
           fun q => q.1 eb :=
-        funext fun q => piEquivPiSubtypeProd_symm_apply_pos (fun _ : Link4D L => SUN N) (IsBoundaryLink M) q hB
+        funext fun q => MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos (fun _ : Link4D L => SUN N) (IsBoundaryLink M) q hB
       rw [hfn]
       exact (continuous_apply eb).comp continuous_fst
     · let enb : NonBoundarySub M L := ⟨e, hB⟩
       have hfn : (fun q : (BoundarySub M L → SUN N) × (NonBoundarySub M L → SUN N) => e1.symm q e) =
           fun q => q.2 enb :=
-        funext fun q => piEquivPiSubtypeProd_symm_apply_neg (fun _ : Link4D L => SUN N) (IsBoundaryLink M) q hB
+        funext fun q => MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg (fun _ : Link4D L => SUN N) (IsBoundaryLink M) q hB
       rw [hfn]
       exact (continuous_apply enb).comp continuous_snd
   have hint_prod : Integrable (fun q : (BoundarySub M L → SUN N) × (NonBoundarySub M L → SUN N) =>

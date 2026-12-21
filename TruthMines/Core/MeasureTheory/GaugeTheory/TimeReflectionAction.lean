@@ -19,6 +19,26 @@ and `x_0 = M` on 4D periodic tori with even temporal extent `L 0 = 2 * M` (`1 �
 
 set_option autoImplicit false
 
+namespace MeasurableEquiv
+
+/-- Reassemble a dependent product on a coordinate in the selected subtype. -/
+theorem piEquivPiSubtypeProd_symm_apply_pos {ι : Type*} (α : ι → Type*)
+    [∀ i, MeasurableSpace (α i)] (p : ι → Prop) [DecidablePred p]
+    (q : ((i : Subtype p) → α i) × ((i : { j // ¬p j }) → α i)) {i : ι} (hi : p i) :
+    (MeasurableEquiv.piEquivPiSubtypeProd α p).symm q i = q.1 ⟨i, hi⟩ := by
+  change (Equiv.piEquivPiSubtypeProd p α).symm q i = q.1 ⟨i, hi⟩
+  simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
+
+/-- Reassemble a dependent product on a coordinate in the complementary subtype. -/
+theorem piEquivPiSubtypeProd_symm_apply_neg {ι : Type*} (α : ι → Type*)
+    [∀ i, MeasurableSpace (α i)] (p : ι → Prop) [DecidablePred p]
+    (q : ((i : Subtype p) → α i) × ((i : { j // ¬p j }) → α i)) {i : ι} (hi : ¬p i) :
+    (MeasurableEquiv.piEquivPiSubtypeProd α p).symm q i = q.2 ⟨i, hi⟩ := by
+  change (Equiv.piEquivPiSubtypeProd p α).symm q i = q.2 ⟨i, hi⟩
+  simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
+
+end MeasurableEquiv
+
 namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
 open _root_.MeasureTheory Set Finset Matrix

@@ -26,7 +26,9 @@ continuum result.
 
 [`TimeReflectionAction.lean`](TimeReflectionAction.lean) gives the existing
 site-plane time reflection, Wilson action invariance, and even-time half-torus
-split. [`TimeShift.lean`](TimeShift.lean) contains the finite periodic Euclidean
+split. Both reflection proofs use its single pair of dependent-product
+coordinate evaluations for the Mathlib measurable splitting equivalence.
+[`TimeShift.lean`](TimeShift.lean) contains the finite periodic Euclidean
 time translations and their measure and action invariance. The existing
 site-reflection positivity and semidefinite pairing are in
 [`OSReflectionPositivity.lean`](OSReflectionPositivity.lean), and are used by
@@ -34,3 +36,13 @@ the plaquette package's physical Hilbert space and periodic Wilson limit.
 The site statement applies to closed positive-half observables; its Wilson
 coupling need not be nonnegative. The correlator-specific zero-slice and
 infinite-volume arguments remain in their original package.
+
+[`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) gives the
+existing finite link-plane reflection, crossing links, positive-half
+support, paired configurations, and product-Haar change of variables.
+[`LinkReflectionAction.lean`](LinkReflectionAction.lean) gives the exact
+crossing plaquette action split and its matrix-entry expansion. The
+existing finite link-reflection proof uses both shared modules, and the
+infinite-volume Wilson observables directly use the shared geometry.
+The finite link positivity proof remains in the plaquette package at
+this stage.

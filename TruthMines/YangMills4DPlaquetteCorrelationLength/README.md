@@ -83,6 +83,8 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   [TimeShift.lean](../Core/MeasureTheory/GaugeTheory/TimeShift.lean),
   [TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean),
   [SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean),
+  [LinkReflectionGeometry.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionGeometry.lean),
+  [LinkReflectionAction.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionAction.lean), and
   [LinkReflectionPositivity.lean](LinkReflectionPositivity.lean):
   compact `SU(N)` bi-invariant probability Haar measure, [4D periodic Wilson Gibbs law](../Core/MeasureTheory/GaugeTheory/FiniteVolumeWilsonMeasure.lean),
   site-hyperplane reflection positivity ($L_0 = 2 M$ with $M \ge 1$, all $\beta \in \mathbb{R}$,
