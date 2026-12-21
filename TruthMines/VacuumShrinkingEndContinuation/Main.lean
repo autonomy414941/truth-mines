@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.VacuumShrinkingEndContinuation.Defs
+public import TruthMines.VacuumShrinkingEndContinuation.BianchiStress
 
 /-!
 # Scale-Invariant Continuation at a Shrinking Four-Dimensional Vacuum End
@@ -23,24 +24,34 @@ flow.
 
 ## Four-Stage Proof Architecture
 
-1. **Stage I — Collar opening, commuted Bianchi–Maxwell stress, and 4D vacuum `L⁴` closure
-   (`BianchiStress.lean`, `CommutedEnergy.lean`)**:
-   Widen a possibly null lateral boundary to strict spacelike outflow on a rescaled cone, commute
-   the differential Bianchi system to arbitrary rank `F_j = ∇^j Rm` with spectator-contracted
-   Maxwell stress on the last antisymmetric pair, reconstruct all of `F₀` algebraically from
-   `S_{abc} = R_{abcd} T^d = ±(curl(∇T))_{abc}` via `Ric^{(4)}(g) = 0` in `3` spatial dimensions,
-   close the moving-cone `L³`/`L⁴` trace-and-integration-by-parts estimates `(2)–(4)`, and handle
-   arbitrarily high narrow deformation spikes by adaptive dyadic slab subdivision to obtain
-   `w₀ ≲ τ^{-δ}` and `w₁ ≲ τ^{-1.01}`.
-2. **Stage II — Higher-rank segment Sobolev bootstrap and synchronous normal geodesic frame
-   (`PointwiseBootstrap.lean`, `NormalFrameExtension.lean`)**:
+1. **Stage I — Scale-dependent vanishing collar, commuted Bianchi–Maxwell stress, and 4D vacuum
+   `L⁴` closure (`BianchiStress.lean`, `RankedBianchi.lean`, `CommutedEnergy.lean`)**:
+   Open a possibly null lateral boundary inside `chart.target` via an arbitrarily thin
+   scale-dependent exterior collar `0 < w(τ) < c(τ)` with `K(τ) w(τ) < w'(τ) ≤ 1` (for which
+   rescaling `x_old = (1 + w(τ)/τ) x` satisfies `1 < 1 + w/τ ≤ 2` and `τ |(w/τ)'| ≤ 2` uniformly
+   independently of how fast `c(τ) ↓ 0`, leaves the unit slice-normal `T` geometrically unchanged
+   so `H_collar ≤ H + 1` adds zero to `𝒜`, and yields pointwise strict outflow on every compact
+   strip `t ≤ -r < 0` without needing any uniform positive lower bound on the outflow margin as
+   `τ ↓ 0`); commute the differential Bianchi system to arbitrary rank `F_j = ∇^j Rm` with
+   spectator-contracted Maxwell stress on the last antisymmetric pair; reconstruct all of `F₀`
+   algebraically from `S_{abc} = R_{abcd} T^d = ±(curl(∇T))_{abc}` via `|Rm|_{G_T}² = 4 |S|_{G_T}²`
+   in 4D vacuum; close the moving-cone `L³`/`L⁴` trace-and-integration-by-parts estimates `(2)–(4)`;
+   and transport low-order energy across arbitrarily high narrow deformation spikes (`τ H` unbounded)
+   by adaptive dyadic slab subdivision `N_j = ⌈C_* (1 + M_j² / η²)⌉` (`∑_{j ≤ m} M_j² ≤ C₀ + C ε_Λ² m`)
+   to obtain `w₀ ≲ τ^{-δ}` and `w₁ ≲ τ^{-1.01}`.
+2. **Stage II — Dyadic time-averaged Sobolev + `T`-flow descent bootstrap and synchronous normal
+   geodesic frame (`PointwiseBootstrap.lean`, `NormalFrameExtension.lean`)**:
    Prove the boundary-valid two-segment averaging inequality
-   `u_i ≲ D_t^{3/2} w_i + D_t^{1/2} w_{i+1} + D_t^{-1/2} w_{i+2}` (`D_t = τ⁻¹ + H`), bootstrap
-   ranks `j ≤ 6` in three passes (`b = 1.51 → 1.03 → 0.07`) to `u₀ + u₁ + u₂ ≲ τ^{-0.16}`, shoot
-   future unit normal geodesics `U` from a late low-deformation slice `t = -a` to build a global
-   injective synchronous chart `g = -ds² + h'(s, y)` on `0 < s < L(y)` converging to an interior
-   tip `(s_*, y_*)`, and repeat the stress estimates with `G_U = g + 2 U^♭ ⊗ U^♭` to obtain
-   continuous limits of all metric and curvature jets up to `s = L(y)` including the tip.
+   `u_i ≲ D_t^{3/2} w_i + D_t^{1/2} w_{i+1} + D_t^{-1/2} w_{i+2}` (`D_t = τ⁻¹ + H`), apply it on
+   dyadic time averages `ū_i` (where the dyadic mean of `(1 + τ H)^{3/2}` is `O(d^{-δ})`) for high
+   ranks `i ≥ k`, and integrate along the outgoing `T`-flow (`exp(C ∫ H) ≲ τ^{-δ}`) to descend to
+   uniform pointwise bounds at lower ranks `0 ≤ i < k` across exceptional times where `τ H` may be
+   unbounded; iterate in three passes (`b = 1.51 → 1.03 → 0.07`, `k = 1, 2, 4`) to obtain
+   `u₀ + u₁ + u₂ ≲ τ^{-0.16}`; shoot future unit normal geodesics `U` from a late low-deformation
+   slice `t = -a` to build a global injective synchronous chart `g = -ds² + h'(s, y)` on
+   `0 < s < L(y)` converging to an interior tip `(s_*, y_*)`; and repeat the stress estimates with
+   `G_U = g + 2 U^♭ ⊗ U^♭` (using the rank-independent causal flux sandwich `(2 b_U)⁻¹` to `2 b_U`)
+   to obtain continuous limits of all metric and curvature jets up to `s = L(y)` including the tip.
 3. **Stage III — Smooth jet extension, periodic finite-difference reduced Einstein wave existence,
    and Bianchi constraint propagation (`ReducedWaveExistence.lean`)**:
    Extend the synchronous metric smoothly across `s = L(y)` via implicitly regularized distance
