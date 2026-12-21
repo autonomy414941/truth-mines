@@ -32,12 +32,12 @@ def sumZ : Matrix (Fin 5) (Fin 5) G :=
      0, 0, 0, 0, gi (-1519) 637]
 
 /-- Laplace expansion, executable in the kernel over the Gaussian integers. -/
-private def laplace : (n : ℕ) → Matrix (Fin n) (Fin n) G → G
+def laplace : (n : ℕ) → Matrix (Fin n) (Fin n) G → G
   | 0, _ => 1
   | n+1, M => ∑ j : Fin (n+1), (-1)^(j : ℕ) * M 0 j *
       laplace n (M.submatrix Fin.succ j.succAbove)
 
-private theorem laplace_eq_det (n : ℕ) (M : Matrix (Fin n) (Fin n) G) :
+theorem laplace_eq_det (n : ℕ) (M : Matrix (Fin n) (Fin n) G) :
     laplace n M = M.det := by
   induction n with
   | zero => simp [laplace]

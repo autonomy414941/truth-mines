@@ -1,10 +1,17 @@
-# The fourth coefficient of a sum of normal matrices
+# Fixed elementary symmetric coefficients of a sum of normal matrices
 
 Merikoski and Virtanen's conjecture (Eₘ) asserts that the elementary symmetric
 function of order *m* of the eigenvalues of a sum of two normal matrices lies
 in the convex hull of the results of all eigenvalue matchings.
-We give an exact counterexample for *(m,n)=(4,5)*. This is not a counterexample
-to the classical Marcus–de Oliveira determinant conjecture, which is *m=n*.
+For **every fixed m ≥ 4** we give an exact counterexample in dimension
+**n = m+1**. Together with the literature for degrees one through three, this
+classifies which fixed coefficients have the conjectured containment in all
+dimensions. It does not settle the classical Marcus–de Oliveira determinant
+conjecture, which is *m=n*.
+
+The uniform Lean theorem is [`allHigherFixedOrdersFail`](AllOrdersCounterexample.lean).
+See [the construction and verification](ALL_ORDERS.md). The smallest instance
+also has the separate explicit proof below.
 
 ## Explicit separating example
 
