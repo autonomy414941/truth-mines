@@ -4748,4 +4748,281 @@ theorem kerrSchildExtremalKerr_horizonData {a : ℝ} (ha : 0 < a) :
   zero_mean_surface_gravity :=
     (kerrSchild_sectionSurfaceGravity_and_totalIntegral_eq_zero ha).2
 
+lemma kerrSchildRadius4_axialFlow (a θ : ℝ) (x : Vec4) :
+    kerrSchildRadius4 a (kerrSchildAxialFlow4 θ x) = kerrSchildRadius4 a x := by
+  have h12 :
+      ((kerrSchildAxialFlow4 θ x) 1) ^ 2 + ((kerrSchildAxialFlow4 θ x) 2) ^ 2 =
+        (x 1) ^ 2 + (x 2) ^ 2 := by
+    simp only [kerrSchildAxialFlow4, mkVec4_one, mkVec4_two]
+    calc (Real.cos θ * x 1 - Real.sin θ * x 2) ^ 2 +
+            (Real.sin θ * x 1 + Real.cos θ * x 2) ^ 2
+        = (Real.cos θ ^ 2 + Real.sin θ ^ 2) * ((x 1) ^ 2 + (x 2) ^ 2) := by ring
+      _ = (x 1) ^ 2 + (x 2) ^ 2 := by rw [Real.cos_sq_add_sin_sq, one_mul]
+  have h3 : (kerrSchildAxialFlow4 θ x) 3 = x 3 := by simp [kerrSchildAxialFlow4]
+  unfold kerrSchildRadius4 kerrSchildRadiusSq4
+  dsimp only
+  have hρ : ((kerrSchildAxialFlow4 θ x) 1) ^ 2 + ((kerrSchildAxialFlow4 θ x) 2) ^ 2 +
+      ((kerrSchildAxialFlow4 θ x) 3) ^ 2 - a ^ 2 =
+      (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 - a ^ 2 := by
+    rw [h12, h3]
+  rw [hρ, h3]
+
+/-- **Exit-Conclusion Non-Vacuity & Model-Fidelity Theorem (`0 sorry`)**:
+For every spin parameter `a > 0`, the global pole-free 4D Kerr–Schild extremal Kerr spacetime
+(`M = a`) on `kerrSchildDomain4 a` with axial rotation `(kerrSchildAxialVec4, kerrSchildAxialFlow4)`
+and nonzero horizon angular velocity `Ω_rot = -1 / (2 * a) ≠ 0` satisfies the full conclusion
+(`IsEffectivePeriodicKillingFlow4` and `IsDegenerateKillingHorizon4` for `T - Ω_rot • Z`) of
+`smooth_hawking_rigidity_rotating_mean_degenerate_horizon`. -/
+theorem kerrSchildExtremalKerr_hawking_rigidity_conclusion {a : ℝ} (ha : 0 < a) :
+    (-1 / (2 * a) : ℝ) ≠ 0 ∧
+    IsEffectivePeriodicKillingFlow4
+      (kerrSchildExtremalKerrMetric4 a)
+      kerrSchildStationaryVec4
+      kerrSchildStationaryFlow4
+      kerrSchildAxialVec4
+      kerrSchildAxialFlow4
+      (kerrSchildDomain4 a)
+      (kerrSchildHorizon4 a) ∧
+    IsDegenerateKillingHorizon4
+      (kerrSchildExtremalKerrMetric4 a)
+      (fun x => kerrSchildStationaryVec4 x - (-1 / (2 * a)) • kerrSchildAxialVec4 x)
+      (kerrSchildDomain4 a)
+      (kerrSchildHorizon4 a) := by
+  have hΩ_ne : (-1 / (2 * a) : ℝ) ≠ 0 := div_ne_zero (by norm_num) (by positivity)
+  refine ⟨hΩ_ne, ?_⟩
+  let hData := kerrSchildExtremalKerr_horizonData ha
+  let U := kerrSchildDomain4 a
+  let H := kerrSchildHorizon4 a
+  let g := kerrSchildExtremalKerrMetric4 a
+  have hK_eq :
+      (fun x : Vec4 => kerrSchildStationaryVec4 x - (-1 / (2 * a)) • kerrSchildAxialVec4 x) =
+        kerrSchildHorizonGenVec4 a := by
+    ext x σ
+    rcases fin4_cases σ with rfl | rfl | rfl | rfl <;>
+      (simp [kerrSchildHorizonGenVec4, kerrSchildStationaryVec4, kerrSchildAxialVec4,
+        mkVec4, basisVec4, EuclideanSpace.single];
+       try ring)
+  have hΦZ_U : ∀ θ : ℝ, MapsTo (kerrSchildAxialFlow4 θ) U U := by
+    intro θ x hx
+    change a / 2 < kerrSchildRadius4 a (kerrSchildAxialFlow4 θ x)
+    rw [kerrSchildRadius4_axialFlow]
+    exact hx
+  have hΦZ_H : ∀ θ : ℝ, MapsTo (kerrSchildAxialFlow4 θ) H H := by
+    intro θ x hx
+    refine ⟨hΦZ_U θ hx.1, ?_⟩
+    unfold kerrSchildHorizonDefFn4
+    rw [kerrSchildRadius4_axialFlow]
+    exact hx.2
+  have hZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) kerrSchildAxialVec4 U := by
+    have hfn : kerrSchildAxialVec4 = fun x : Vec4 =>
+        (-x 2) • basisVec4 1 + (x 1) • basisVec4 2 := by
+      ext x σ
+      rcases fin4_cases σ with rfl | rfl | rfl | rfl <;>
+        simp [kerrSchildAxialVec4, mkVec4, basisVec4, EuclideanSpace.single]
+    rw [hfn]
+    have hc1 : ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec4 => x 1) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 4)).contDiff
+    have hc2 : ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec4 => x 2) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 4)).contDiff
+    exact ((hc2.neg.smul contDiff_const).add (hc1.smul contDiff_const)).contDiffOn
+  have hΦZ_sm :
+      ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry kerrSchildAxialFlow4) ((Set.univ : Set ℝ) ×ˢ U) := by
+    have hfn : Function.uncurry kerrSchildAxialFlow4 = fun p : ℝ × Vec4 =>
+        (p.2 0) • basisVec4 0 +
+        (Real.cos p.1 * p.2 1 - Real.sin p.1 * p.2 2) • basisVec4 1 +
+        (Real.sin p.1 * p.2 1 + Real.cos p.1 * p.2 2) • basisVec4 2 +
+        (p.2 3) • basisVec4 3 := by
+      ext p σ
+      rcases fin4_cases σ with rfl | rfl | rfl | rfl <;>
+        simp [Function.uncurry, kerrSchildAxialFlow4, mkVec4, basisVec4, EuclideanSpace.single]
+    rw [hfn]
+    have hcoord : ∀ i : Fin 4, ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => p.2 i) := fun i =>
+      ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff (n := (⊤ : ℕ∞))).comp contDiff_snd
+    have hcos : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => Real.cos p.1) :=
+      Real.contDiff_cos.comp contDiff_fst
+    have hsin : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => Real.sin p.1) :=
+      Real.contDiff_sin.comp contDiff_fst
+    exact (((((hcoord 0).smul contDiff_const).add
+      (((hcos.mul (hcoord 1)).sub (hsin.mul (hcoord 2))).smul contDiff_const)).add
+      (((hsin.mul (hcoord 1)).add (hcos.mul (hcoord 2))).smul contDiff_const)).add
+      ((hcoord 3).smul contDiff_const)).contDiffOn
+  have hΦZ_zero : ∀ x ∈ U, kerrSchildAxialFlow4 0 x = x := by
+    intro x _
+    ext σ
+    rcases fin4_cases σ with rfl | rfl | rfl | rfl <;> simp [kerrSchildAxialFlow4, mkVec4]
+  have hΦZ_add : ∀ θ₁ θ₂ : ℝ, ∀ x ∈ U,
+      kerrSchildAxialFlow4 (θ₁ + θ₂) x =
+        kerrSchildAxialFlow4 θ₁ (kerrSchildAxialFlow4 θ₂ x) := by
+    intro θ₁ θ₂ x _
+    ext σ
+    rcases fin4_cases σ with rfl | rfl | rfl | rfl <;>
+      (simp [kerrSchildAxialFlow4, mkVec4, Real.cos_add, Real.sin_add]; try ring)
+  have hΦZ_per : ∀ x ∈ U, kerrSchildAxialFlow4 (2 * Real.pi) x = x := by
+    intro x _
+    ext σ
+    rcases fin4_cases σ with rfl | rfl | rfl | rfl <;> simp [kerrSchildAxialFlow4, mkVec4]
+  have hΦZ_eff : ∀ θ ∈ Ioo (0 : ℝ) (2 * Real.pi), ∃ x ∈ H, kerrSchildAxialFlow4 θ x ≠ x := by
+    intro θ hθ
+    let q : Vec3 := mkVec3 1 0 0
+    have hq : q ∈ unitSphere2 := by
+      change ‖q‖ = 1
+      have hsq : ‖q‖ ^ 2 = 1 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        simp [Fin.sum_univ_three, q]
+      nlinarith [norm_nonneg q, hsq]
+    let p := kerrSchildSphereEmbed4 a q
+    refine ⟨p, kerrSchildSphereEmbed4_mem_horizon ha hq, ?_⟩
+    intro heq
+    have hc_ne : Real.sqrt 2 * a ≠ 0 := by positivity
+    have h1 := congr_arg (fun v : Vec4 => v 1) heq
+    have h2 := congr_arg (fun v : Vec4 => v 2) heq
+    simp [p, q, kerrSchildAxialFlow4, kerrSchildSphereEmbed4, mkVec4, mkVec3] at h1 h2
+    have hcos1 : Real.cos θ = 1 := by
+      have h1' : (Real.cos θ - 1) * (Real.sqrt 2 * a) = 0 := by linarith
+      linarith [(mul_eq_zero.mp h1').resolve_right hc_ne]
+    have hsin0 : Real.sin θ = 0 := h2.resolve_right ha.ne'
+    rcases lt_trichotomy θ Real.pi with hlt | rfl | hgt
+    · linarith [Real.sin_pos_of_pos_of_lt_pi hθ.1 hlt]
+    · norm_num at hcos1
+    · have hsub_pos : 0 < 2 * Real.pi - θ := by linarith [hθ.2]
+      have hsub_lt : 2 * Real.pi - θ < Real.pi := by linarith [hgt]
+      have hsp := Real.sin_pos_of_pos_of_lt_pi hsub_pos hsub_lt
+      rw [Real.sin_two_pi_sub] at hsp
+      linarith
+  have hΦZ_gen : ∀ x ∈ U, ∀ σ : Fin 4,
+      HasDerivAt (fun θ => kerrSchildAxialFlow4 θ x σ) (kerrSchildAxialVec4 x σ) 0 := by
+    intro x _ σ
+    rcases fin4_cases σ with rfl | rfl | rfl | rfl
+    · simpa [kerrSchildAxialFlow4, kerrSchildAxialVec4] using hasDerivAt_const (0 : ℝ) (x 0)
+    · have hfn : (fun θ : ℝ => kerrSchildAxialFlow4 θ x 1) =
+          fun θ : ℝ => Real.cos θ * x 1 - Real.sin θ * x 2 := rfl
+      rw [hfn]
+      have hd := ((Real.hasDerivAt_cos 0).mul_const (x 1)).sub
+        ((Real.hasDerivAt_sin 0).mul_const (x 2))
+      have hval : -Real.sin 0 * x 1 - Real.cos 0 * x 2 = kerrSchildAxialVec4 x 1 := by
+        simp [kerrSchildAxialVec4]
+      rwa [hval] at hd
+    · have hfn : (fun θ : ℝ => kerrSchildAxialFlow4 θ x 2) =
+          fun θ : ℝ => Real.sin θ * x 1 + Real.cos θ * x 2 := rfl
+      rw [hfn]
+      have hd := ((Real.hasDerivAt_sin 0).mul_const (x 1)).add
+        ((Real.hasDerivAt_cos 0).mul_const (x 2))
+      have hval : Real.cos 0 * x 1 + -Real.sin 0 * x 2 = kerrSchildAxialVec4 x 2 := by
+        simp [kerrSchildAxialVec4]
+      rwa [hval] at hd
+    · simpa [kerrSchildAxialFlow4, kerrSchildAxialVec4] using hasDerivAt_const (0 : ℝ) (x 3)
+  have hTZ : ∀ x ∈ U, lieBracket4 kerrSchildStationaryVec4 kerrSchildAxialVec4 x = 0 := by
+    intro x _
+    ext σ
+    change ∑ μ : Fin 4,
+      (kerrSchildStationaryVec4 x μ * pderiv4 μ (fun z => kerrSchildAxialVec4 z σ) x -
+        kerrSchildAxialVec4 x μ * pderiv4 μ (fun z => kerrSchildStationaryVec4 z σ) x) = 0
+    have hpT : ∀ μ : Fin 4, pderiv4 μ (fun z => kerrSchildStationaryVec4 z σ) x = 0 :=
+      fun μ => pderiv4_const (basisVec4 0 σ) μ x
+    simp_rw [hpT, mul_zero, sub_zero]
+    have hpZ0 : pderiv4 0 (fun z => kerrSchildAxialVec4 z σ) x = 0 := by
+      rcases fin4_cases σ with rfl | rfl | rfl | rfl
+      · simpa [kerrSchildAxialVec4] using pderiv4_const 0 0 x
+      · have hfn : (fun z : Vec4 => kerrSchildAxialVec4 z 1) = fun z : Vec4 => -z 2 := by
+          ext z; simp [kerrSchildAxialVec4]
+        rw [hfn]
+        unfold pderiv4
+        have hd : HasFDerivAt (fun z : Vec4 => -z 2)
+            (-(EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 4))) x :=
+          (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 4)).hasFDerivAt.neg
+        rw [hd.fderiv]
+        simp [basisVec4, EuclideanSpace.single]
+      · simpa [kerrSchildAxialVec4] using pderiv4_coord 0 1 x
+      · simpa [kerrSchildAxialVec4] using pderiv4_const 0 0 x
+    simp [hpZ0, kerrSchildStationaryVec4, basisVec4, EuclideanSpace.single]
+  have hFlows : ∀ s θ : ℝ, ∀ x ∈ U,
+      kerrSchildStationaryFlow4 s (kerrSchildAxialFlow4 θ x) =
+        kerrSchildAxialFlow4 θ (kerrSchildStationaryFlow4 s x) := by
+    intro s θ x _
+    ext σ
+    rcases fin4_cases σ with rfl | rfl | rfl | rfl <;>
+      simp [kerrSchildStationaryFlow4, kerrSchildAxialFlow4, mkVec4, basisVec4,
+        EuclideanSpace.single]
+  have hK_ne : ∀ x ∈ H,
+      (kerrSchildStationaryVec4 x - (-1 / (2 * a)) • kerrSchildAxialVec4 x) ≠ 0 := by
+    intro x _ h0
+    have h00 := congr_arg (fun v : Vec4 => v 0) h0
+    have hK0 : (kerrSchildStationaryVec4 x - (-1 / (2 * a)) • kerrSchildAxialVec4 x) 0 = 1 := by
+      have := congr_fun (congr_arg WithLp.ofLp (congr_fun hK_eq x)) 0
+      simpa [kerrSchildHorizonGenVec4] using this
+    simp [hK0] at h00
+  have hK_null : ∀ x ∈ H,
+      quadForm4 (g x) (kerrSchildStationaryVec4 x - (-1 / (2 * a)) • kerrSchildAxialVec4 x) = 0 := by
+    intro x hx
+    have hx_pos := kerrSchildDomain4_subset_posDomain4 ha hx.1
+    change killingNorm4
+      (fun z => kerrSchildStationaryVec4 z - (-1 / (2 * a)) • kerrSchildAxialVec4 z) g x = 0
+    rw [hK_eq, (kerrSchildHorizonGenVec4_killingNorm_and_geodesic ha).1 x hx_pos, hx.2]
+    ring
+  have hK_norm : ∀ x ∈ H, ∃ α : ℝ, α ≠ 0 ∧
+      ∀ ν : Fin 4,
+        (∑ μ : Fin 4, g x μ ν *
+          (kerrSchildStationaryVec4 x - (-1 / (2 * a)) • kerrSchildAxialVec4 x) μ) =
+          α * pderiv4 ν (kerrSchildHorizonDefFn4 a) x := by
+    intro x hx
+    have hx_pos := kerrSchildDomain4_subset_posDomain4 ha hx.1
+    have hLor := isLorentzianMetric4_kerrSchildExtremalKerr ha x hx.1
+    have hSymm := hLor.isSymm
+    have hdet_ne : (g x).det ≠ 0 := hLor.det_neg.ne
+    have hgrad := (kerrSchild_lorentzGrad_and_gradNormSq ha hx_pos).2.2
+    dsimp only at hgrad
+    have hr_x : kerrSchildRadius4 a x = a := by
+      have hd := hx.2; unfold kerrSchildHorizonDefFn4 at hd; linarith
+    have hsub0 : kerrSchildRadius4 a x - a = 0 := by rw [hr_x, sub_self]
+    rw [hsub0, zero_smul, add_zero, hr_x] at hgrad
+    let c : ℝ := 2 * a * a ^ 3 / (a ^ 4 + a ^ 2 * (x 3) ^ 2)
+    have hc_pos : 0 < c := by dsimp [c]; positivity
+    refine ⟨1 / c, one_div_ne_zero hc_pos.ne', ?_⟩
+    intro ν
+    have hKx : kerrSchildStationaryVec4 x - (-1 / (2 * a)) • kerrSchildAxialVec4 x =
+        kerrSchildHorizonGenVec4 a x := congr_fun hK_eq x
+    rw [hKx]
+    have hmul_c : c * (∑ μ : Fin 4, g x μ ν * kerrSchildHorizonGenVec4 a x μ) =
+        pderiv4 ν (kerrSchildHorizonDefFn4 a) x := by
+      have h1 : c * (∑ μ : Fin 4, g x μ ν * kerrSchildHorizonGenVec4 a x μ) =
+          ∑ μ : Fin 4, g x ν μ * (c • kerrSchildHorizonGenVec4 a x) μ := by
+        calc c * (∑ μ : Fin 4, g x μ ν * kerrSchildHorizonGenVec4 a x μ)
+            = ∑ μ : Fin 4, g x μ ν * (c * kerrSchildHorizonGenVec4 a x μ) := by
+                rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun μ _ => by ring
+          _ = ∑ μ : Fin 4, g x ν μ * (c • kerrSchildHorizonGenVec4 a x) μ := by
+                refine Finset.sum_congr rfl fun μ _ => ?_
+                have hsym : g x μ ν = g x ν μ := by
+                  have := congr_fun (congr_fun hSymm ν) μ
+                  simpa [Matrix.transpose_apply] using this
+                rw [hsym]; rfl
+      rw [h1, ← hgrad]
+      unfold lorentzGrad4
+      have hinv : g x * (g x)⁻¹ = 1 :=
+        Matrix.mul_nonsing_inv (g x) (isUnit_iff_ne_zero.mpr hdet_ne)
+      calc ∑ μ : Fin 4, g x ν μ * (∑ ρ : Fin 4, (g x)⁻¹ μ ρ *
+              pderiv4 ρ (kerrSchildHorizonDefFn4 a) x)
+          = ∑ ρ : Fin 4, (∑ μ : Fin 4, g x ν μ * (g x)⁻¹ μ ρ) *
+              pderiv4 ρ (kerrSchildHorizonDefFn4 a) x := by
+              simp only [Fin.sum_univ_four]; ring
+        _ = ∑ ρ : Fin 4, (g x * (g x)⁻¹) ν ρ * pderiv4 ρ (kerrSchildHorizonDefFn4 a) x := rfl
+        _ = pderiv4 ν (kerrSchildHorizonDefFn4 a) x := by
+              rw [hinv]; simp [Matrix.one_apply]
+    rw [← hmul_c]
+    field_simp [hc_pos.ne']
+  have hK_geod : ∀ x ∈ H,
+      covDerivVec4 g
+        (fun z => kerrSchildStationaryVec4 z - (-1 / (2 * a)) • kerrSchildAxialVec4 z)
+        (fun z => kerrSchildStationaryVec4 z - (-1 / (2 * a)) • kerrSchildAxialVec4 z) x = 0 := by
+    intro x hx
+    rw [hK_eq]
+    exact (kerrSchildHorizonGenVec4_killingNorm_and_geodesic ha).2 x hx
+  have hKillZ : IsKillingField4 kerrSchildAxialVec4 g U :=
+    fun x hx μ ν => isKillingField4_kerrSchildAxialVec4 ha x
+      (kerrSchildDomain4_subset_posDomain4 ha hx) μ ν
+  exact periodicFlow_and_degenerateHorizon_of_subcollar_killing
+    hData (isOpen_kerrSchildDomain4 a) Subset.rfl Subset.rfl (fun _ hx => hx.1)
+    hData.flow_mapsTo hΦZ_U hZ_sm hData.smooth_fH hData.horizon_def hData.fH_regular hData.fH_null
+    hΦZ_sm hΦZ_H hΦZ_zero hΦZ_add hΦZ_per hΦZ_eff hΦZ_gen hTZ hFlows
+    hK_ne hK_null hK_norm hK_geod hKillZ
+
 end TruthMines.RotatingDegenerateHawkingRigidity

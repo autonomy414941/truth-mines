@@ -52,11 +52,15 @@ four-dimensional pure-vacuum (`Ric(g) = 0`, `Λ = 0`) general relativity:
    directly to a rotating mean-degenerate horizon component `H ⊆ Ω` inside a smooth stationary
    asymptotically flat 4D pure-vacuum spacetime (`HasAsymptoticallyFlatStationaryEnd4 g T Ω`).
 
-2. **`kerrSchildExtremalKerr_rotating_mean_degenerate_witness`** (*Non-Vacuity & Calibration
-   Theorem*):
+2. **`kerrSchildExtremalKerr_rotating_mean_degenerate_witness`** and
+   **`kerrSchildExtremalKerr_hawking_rigidity_conclusion_witness`** (*Complete Entry & Exit
+   Non-Vacuity and Model-Fidelity Theorems — `0 sorry` end-to-end*):
    Proves that the exact global pole-free 4D Kerr–Schild extremal Kerr spacetime (`M = a > 0`) on
-   `kerrSchildDomain4 a` simultaneously satisfies `RotatingMeanDegenerateHorizonData4` and
-   `HasAsymptoticallyFlatStationaryEnd4`.
+   `kerrSchildDomain4 a` simultaneously satisfies all entry hypotheses
+   (`RotatingMeanDegenerateHorizonData4`, including `Ric(g_KS) = 0`, `θ = 0`, nonzero rotation, and
+   `⟨κ⟩ = 0`, plus `HasAsymptoticallyFlatStationaryEnd4`) **and** all exit conclusions
+   (`IsEffectivePeriodicKillingFlow4` and `IsDegenerateKillingHorizon4` for
+   `T - (-1 / (2 * a)) • Z`) of `smooth_hawking_rigidity_rotating_mean_degenerate_horizon`.
 -/
 
 @[expose] public section
@@ -104,7 +108,7 @@ theorem smooth_hawking_rigidity_asymptotically_flat_horizon
       IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) U H :=
   smooth_hawking_rigidity_rotating_mean_degenerate_horizon hData
 
-/-- **Non-Vacuity & Model-Fidelity Calibration Theorem**:
+/-- **Entry Non-Vacuity & Model-Fidelity Calibration Theorem (`0 sorry` end-to-end)**:
 For every spin parameter `a > 0`, the exact global pole-free 4D Kerr–Schild extremal Kerr spacetime
 (`M = a`) on `kerrSchildDomain4 a = {x ∈ ℝ⁴ | a / 2 < r_KS(x)}` simultaneously satisfies
 `RotatingMeanDegenerateHorizonData4` and `HasAsymptoticallyFlatStationaryEnd4`. -/
@@ -122,5 +126,27 @@ theorem kerrSchildExtremalKerr_rotating_mean_degenerate_witness {a : ℝ} (ha : 
       kerrSchildStationaryVec4
       (kerrSchildDomain4 a) :=
   ⟨kerrSchildExtremalKerr_horizonData ha, kerrSchildExtremalKerr_asymptoticallyFlatEnd ha⟩
+
+/-- **Exit-Conclusion Model-Fidelity Witness Theorem (`0 sorry` end-to-end)**:
+For every spin parameter `a > 0`, the exact global pole-free 4D Kerr–Schild extremal Kerr spacetime
+(`M = a`) on `U = kerrSchildDomain4 a` with `(Z, ΦZ) = (kerrSchildAxialVec4, kerrSchildAxialFlow4)`
+and `Ω_rot = -1 / (2 * a) ≠ 0` satisfies the full conclusion of
+`smooth_hawking_rigidity_rotating_mean_degenerate_horizon`. -/
+theorem kerrSchildExtremalKerr_hawking_rigidity_conclusion_witness {a : ℝ} (ha : 0 < a) :
+    ∃ (U : Set Vec4) (Z : VecField4) (ΦZ : ℝ → Vec4 → Vec4) (Ω_rot : ℝ),
+      U ⊆ kerrSchildDomain4 a ∧
+      Ω_rot ≠ 0 ∧
+      IsEffectivePeriodicKillingFlow4
+        (kerrSchildExtremalKerrMetric4 a)
+        kerrSchildStationaryVec4
+        kerrSchildStationaryFlow4
+        Z ΦZ U (kerrSchildHorizon4 a) ∧
+      IsDegenerateKillingHorizon4
+        (kerrSchildExtremalKerrMetric4 a)
+        (fun x => kerrSchildStationaryVec4 x - Ω_rot • Z x)
+        U (kerrSchildHorizon4 a) := by
+  rcases kerrSchildExtremalKerr_hawking_rigidity_conclusion ha with ⟨hΩ, hFlow, hHor⟩
+  exact ⟨kerrSchildDomain4 a, kerrSchildAxialVec4, kerrSchildAxialFlow4, -1 / (2 * a),
+    Subset.rfl, hΩ, hFlow, hHor⟩
 
 end TruthMines.RotatingDegenerateHawkingRigidity

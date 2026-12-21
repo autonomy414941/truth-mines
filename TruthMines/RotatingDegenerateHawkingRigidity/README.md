@@ -74,9 +74,15 @@ is a central open problem in mathematical general relativity:
    (*Immediate application*: `smooth_hawking_rigidity_asymptotically_flat_horizon` specializes this
    directly to a rotating mean-degenerate horizon component inside an asymptotically flat 4D
    stationary pure-vacuum spacetime.)
-2. **`kerrSchildExtremalKerr_rotating_mean_degenerate_witness`**:
-   Non-vacuity and model-fidelity calibration on the global pole-free 4D Kerr–Schild extremal Kerr
-   spacetime (`M = a > 0`) on `{x ∈ ℝ⁴ | a / 2 < r_KS(x)}`.
+2. **`kerrSchildExtremalKerr_rotating_mean_degenerate_witness`** and
+   **`kerrSchildExtremalKerr_hawking_rigidity_conclusion_witness`** (`0 sorry` end-to-end):
+   Complete entry **and** exit non-vacuity and model-fidelity calibration on the global pole-free 4D
+   Kerr–Schild extremal Kerr spacetime (`M = a > 0`) on `{x ∈ ℝ⁴ | a / 2 < r_KS(x)}`, including the
+   exact 4D vacuum Einstein equation `Ric(g_KS) = 0`, vanishing null second fundamental form
+   `B_{AB} = 0`, `(r_KS - a)²` Killing-norm factorization (`∇_K K|_H = 0`), pole-free zero surface
+   gravity `α ≡ 0` across all of `unitSphere2` (including both poles), asymptotic flatness,
+   `IsEffectivePeriodicKillingFlow4`, and `IsDegenerateKillingHorizon4` for
+   `T - (-1 / (2 * a)) • Z`.
 
 ## Proof Architecture and Module Layout
 
@@ -90,28 +96,44 @@ is a central open problem in mathematical general relativity:
   of `unitSphere2` (including both poles), `g`-orthogonality and non-vanishing of
   `sectionGeneratorVec4`, global continuity of `sphereChart2`, and exact equivalence with the
   `(y, φ)` spherical-chart area determinant and generator on `(-1, 1) × ℝ`.
-- `GaussianNullJets.lean` — Step 1: Raychaudhuri zero-shear upgrade, automatic `N = 1` `2π`-periodic
-  intrinsic rotation on `S²`, Hollands–Ishibashi periodic reslicing to `α̃ ≡ 0`, calibrated affine
-  transverse null geodesic `dr_aff(L₀) = 1` (`L₀ ≠ 0` everywhere on `U`), Dunajski–Lucietti boosted
-  normalization `Γ_DL |∇r_fn|_g² = r_fn² + O(|r_fn|³)` (`b|_{r=0} ≡ +1`), and smooth all-order
-  transverse jet induction `(D_{L₀})^m (ℒ_Z g)|_H = 0`.
+- `GaussianNullJets.lean` — Step 1: Raychaudhuri zero-shear upgrade
+  (`raychaudhuri_zero_shear_of_non_expanding`, `0 sorry`), Hollands–Ishibashi periodic reslicing ODE
+  and pointwise `α̃ ≡ 0` elimination (`hollands_ishibashi_periodic_reslicing_ode` and
+  `hollands_ishibashi_resliced_surface_gravity_zero`, `0 sorry`), exact `4 × 4` boosted Gaussian
+  null matrix inverse and pure-vacuum (`Λ = 0`) Dunajski–Lucietti spacelike `dr_fn` identity
+  (`boostedGncMat4_inv_eq` and `boostedGncMat4_dunajski_lucietti_spacelike_r`, `0 sorry`),
+  Hollands–Ishibashi smooth `C^∞` all-order axial jet vanishing induction
+  (`all_order_axial_jet_vanishing_induction`, `0 sorry`), and two-sided all-order Taylor flatness
+  bridge along calibrated transverse null geodesics (`all_order_flat_taylor_power_bound` and
+  `boosted_collar_jet_flatness_along_geodesic`, `0 sorry`), reducing Step 1 to the manifold-chart
+  instantiation `exists_equivariant_boosted_collar_with_flat_axial_jets`.
 - `SingularRadialCarleman.lean` (`0 sorry`) — Steps 2–3: singular radial Carleman weight
   `ψ(t) = t - e^{t/2}` (`q ≥ 1/2`, `q' < 0`), quantitative monotonicity gap
   `ψ(t₁) - ψ(t₂) ≥ (t₁ - t₂) / 2`, exact 5-term AM-GM rotational gain
   `τ Ω² s⁻² + τ³ s^{1/2} ≥ 5 · 4^{-4/5} |Ω|^{2/5} τ^{13/5}`, Wirtinger `S¹`-zero-mean Poincaré
-  inequality, two-sided weighted singular wave Carleman inequality, and weighted radial transport
-  ODE Carleman inequality.
+  inequality, two-sided weighted singular wave Carleman inequality
+  (`weighted_two_sided_singular_wave_carleman_3d`), and weighted radial transport ODE Carleman
+  inequality.
 - `KillingWaveTransport.lean` — Step 4: exact `S¹`-average Lie-derivative cancellation
-  `Π(ℒ_Z Riem) = 0 ⟹ Π W = -Π(B₀ ⊙ Riem)` (`circle_average_deriv_periodic_eq_zero`, `0 sorry`),
-  universal 4D Killing-norm gradient / affine geodesic horizon identity
-  `∂_α(g(K, K)) = -2 g_{ασ} (∇_K K)^σ` (`killing_norm_grad_eq_neg_two_covDeriv` and
-  `killing_norm_grad_eq_neg_two_covDeriv_of_lorentzian`, `0 sorry`), and scaled regular-frame
-  Ionescu–Klainerman Weyl-deformation wave-transport unique continuation.
-- `ExtremalKerrWitness.lean` — Exact closed-form Kerr–Schild algebraic inverse, `det = -1`,
-  `(-, +, +, +)` Lorentzian signature, oblate spheroidal polynomial identity, Minkowski-nullity and
-  unit component bound of `kerrSchildNullCov4`, global Lorentzian metricity on
-  `kerrSchildDomain4 a`, ellipsoidal `S²` horizon identity `r_KS(ι_KS(a, q)) = a`, and asymptotic
-  flatness (`kerrSchildExtremalKerr_asymptoticallyFlatEnd`, all `0 sorry`), plus full horizon
-  witness verification (`kerrSchildExtremalKerr_horizonData`).
+  `Π(ℒ_Z Riem) = 0 ⟹ Π W = -Π(B₀ ⊙ Riem)` (`circle_average_deriv_periodic_eq_zero` and
+  `circle_invariant_weyl_mode_l2_bound`, `0 sorry`), variable-coefficient `S¹`-projection commutator
+  bound (`circle_projection_variable_coeff_commutator_l2`, `0 sorry`), coupled 3D singular
+  wave-transport Carleman absorption and inner-cutoff unique continuation from all-order flatness
+  (`coupled_wave_transport_carleman_estimate_3d` and
+  `carleman_unique_continuation_from_all_order_flatness`, `0 sorry`), universal 4D Killing-norm
+  gradient / affine geodesic horizon identity `∂_α(g(K, K)) = -2 g_{ασ} (∇_K K)^σ`
+  (`killing_norm_grad_eq_neg_two_covDeriv_of_lorentzian`, `0 sorry`), flow-isometry ODE integration
+  and degenerate Killing horizon assembly (`pullbackSym2_4_eq_of_isKillingField4`,
+  `periodicFlow_and_degenerateHorizon_of_subcollar_killing`,
+  `subcollar_open_and_equivariant_of_boosted_collar`, and
+  `boosted_collar_spacelike_gradNormSq_bounds`, `0 sorry`), reducing Step 4 to the tensorial Bianchi
+  instantiation `exists_killing_radius_of_equivariant_boosted_collar`.
+- `ExtremalKerrWitness.lean` (`0 sorry`) — Complete global pole-free 4D Kerr–Schild extremal Kerr
+  witness (`M = a > 0`): exact Kerr–Schild algebraic inverse, `det = -1`, `(-, +, +, +)` Lorentzian
+  signature, Xanthopoulos geodesic null Kerr–Schild decomposition and Newman–Janis harmonicity
+  proving `Ric(g_KS) = 0` (`kerrSchildExtremalKerr_ricci_zero`), all 23 fields of
+  `RotatingMeanDegenerateHorizonData4` (`kerrSchildExtremalKerr_horizonData`),
+  `HasAsymptoticallyFlatStationaryEnd4` (`kerrSchildExtremalKerr_asymptoticallyFlatEnd`), and the
+  full exit conclusion (`kerrSchildExtremalKerr_hawking_rigidity_conclusion`).
 - `Main.lean` (`0 sorry` glue) — Public headline theorem, asymptotically flat application, and
-  Kerr–Schild extremal Kerr witness.
+  complete entry + exit Kerr–Schild extremal Kerr witnesses.
