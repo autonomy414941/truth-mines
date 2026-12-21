@@ -42,6 +42,17 @@ Unconditional machine-checked theorems advancing the single-torus partition-func
      deflation against any nonnegative unit test wavefunctional `ϕ ∈ L²(μ)` (`∫ ϕ² = 1`), and at
      `ϕ ≡ 1` bounds `zeroFluxTemporalDefect` directly by the normalized Haar row variance of
      `zeroFluxReducedLoopKernel` on the simply connected closed loop manifold `(SU(N))^{2(2b)³ + 1}`.
+5. **Coupled Sector-I + Sector-II Quadratic Doubling Cascade (`Z^{twist} ≥ (3 / 4) Z` and
+   `d^{(0)} ≤ 1 / 5` at Coarse Sub-Chord `m₀` Implies `a_N(16 m₀; β) < 1 / 100`)**:
+   - `nonZeroFluxSliceKernel`, `partitionFunction_sub_zeroFluxPartitionFunction_four_le_sq`, &
+     `centerFluxRelativeExcess_double_le`: proves in pure real `L²` algebra (zero complex characters)
+     that `K^⊥_m = K_m - K^{(0)}_m` forms an orthogonal symmetric convolution semigroup
+     `K^⊥_{2m} = K^⊥_m ⋆ K^⊥_m`, yielding `Z_N(4m) - Z_N^{(0)}(4m) ≤ (Z_N(2m) - Z_N^{(0)}(2m))²`
+     and `η(4m) ≤ exp(2 d^{(0)}(2m)) * η(2m)²` (`η := Z_N / Z_N^{(0)} - 1`);
+   - `singleTorusPartitionDefect_even_lt_one_hundredth_of_coarseTwistThreeQuarters_and_zeroFluxDefect`:
+     relaxes **both** sectors by `20x–83x` simultaneously, proving `a_N(16 m₀; β) < 1 / 100`
+     whenever `(3 / 4) Z_N ≤ Z_N^{twist = z}` and `d^{(0)}(m₀) ≤ 1 / 5` at the `8x` thinner
+     sub-chord `m₀`.
 -/
 
 @[expose] public section
@@ -850,9 +861,7 @@ theorem symmetricKernel_partitionDefect_le_log_one_add_ortho_sq_div
   have hlog_T₄ := Real.log_le_log (sq_pos_of_pos hNϕ_pos) hcs
   rw [Real.log_pow, Nat.cast_ofNat] at hlog_T₄
   have hT₂_div : T₂ / Nϕ = 1 + Eϕ / Nϕ := by
-    change T₂ / Nϕ = 1 + Eϕ / Nϕ
-    have h1 : T₂ = Nϕ + Eϕ := hpyth
-    rw [h1, add_div, div_self (ne_of_gt hNϕ_pos)]
+    rw [hT₂_eq, add_div, div_self (ne_of_gt hNϕ_pos)]
   have hlog_div : Real.log T₂ - Real.log Nϕ = Real.log (1 + Eϕ / Nϕ) := by
     rw [← Real.log_div (ne_of_gt hT₂_pos) (ne_of_gt hNϕ_pos), hT₂_div]
   linarith
@@ -885,5 +894,524 @@ theorem zeroFluxTemporalDefect_le_log_one_add_rowVariance_div
   rw [zeroFluxPartitionFunction_eq_integral_reducedLoopKernel_sq N b m β,
     zeroFluxPartitionFunction_two_mul_eq_integral_compose_sq N b m β]
   exact hdef
+
+
+/-! ## Section 5: Real Orthogonal Nonzero-Flux Semigroup `K^⊥ = K - K^{(0)}` & Coupled Sector-I + Sector-II Quadratic Doubling Cascade (`20x–83x` Joint Threshold Relaxation) -/
+
+/-- Real nonzero-electric-flux transfer kernel `K^⊥_{N, b, m, β}(u₀, u₁) = K_m(u₀, u₁) - K^{(0)}_m(u₀, u₁)`. -/
+noncomputable def nonZeroFluxSliceKernel
+    (N b m : ℕ) [NeZero N] [NeZero b] (β : ℝ)
+    (u₀ u₁ : SpatialSlice3DConfig N b) : ℝ :=
+  halfTorusSliceKernel N b m β u₀ u₁ - zeroFluxSliceKernel N b m β u₀ u₁
+
+theorem continuous_nonZeroFluxSliceKernel
+    (N b m : ℕ) [NeZero N] [NeZero b] (β : ℝ) :
+    Continuous (Function.uncurry (nonZeroFluxSliceKernel N b m β)) :=
+  ((continuous_halfTorusSliceKernel N b m β).sub
+    (continuous_zeroFluxSliceKernel N b m β)).congr fun ⟨_, _⟩ => rfl
+
+theorem nonZeroFluxSliceKernel_symm
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ)
+    (u₀ u₁ : SpatialSlice3DConfig N b) :
+    nonZeroFluxSliceKernel N b m β u₀ u₁ = nonZeroFluxSliceKernel N b m β u₁ u₀ := by
+  unfold nonZeroFluxSliceKernel
+  rw [halfTorusSliceKernel_symm N b m β u₀ u₁, zeroFluxSliceKernel_symm N b m β u₀ u₁]
+
+/-- Abstract iterated `L²` expansion of `(K - K₀)²` on any compact probability/finite space `Ω`. -/
+theorem integral_kernel_sub_sq_eq {Ω : Type*}
+    [TopologicalSpace Ω] [CompactSpace Ω] [T2Space Ω] [FirstCountableTopology Ω]
+    [MeasurableSpace Ω] [OpensMeasurableSpace Ω]
+    (μ : Measure Ω) [IsFiniteMeasure μ]
+    (K K₀ : Ω → Ω → ℝ)
+    (hK : Continuous (Function.uncurry K))
+    (hK₀ : Continuous (Function.uncurry K₀)) :
+    (∫ x : Ω, ∫ y : Ω, (K x y - K₀ x y) ^ 2 ∂μ ∂μ) =
+      (∫ x : Ω, ∫ y : Ω, (K x y) ^ 2 ∂μ ∂μ) -
+        2 * (∫ x : Ω, ∫ y : Ω, K x y * K₀ x y ∂μ ∂μ) +
+        (∫ x : Ω, ∫ y : Ω, (K₀ x y) ^ 2 ∂μ ∂μ) := by
+  have hc_row : ∀ (x : Ω) {F : Ω → Ω → ℝ}, Continuous (Function.uncurry F) →
+      Continuous (fun y => F x y) :=
+    fun x {_} hF => (hF.comp (continuous_const.prodMk continuous_id)).congr fun _ => rfl
+  have hint_iter : ∀ {F : Ω → Ω → ℝ}, Continuous (Function.uncurry F) →
+      Integrable (fun x : Ω => ∫ y : Ω, F x y ∂μ) μ := by
+    intro F hF
+    have hc := continuous_parametric_integral_of_continuous (μ := μ)
+      (f := F) hF (s := (Set.univ : Set Ω)) isCompact_univ
+    rw [Measure.restrict_univ] at hc
+    exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hinner : ∀ x : Ω,
+      (∫ y : Ω, (K x y - K₀ x y) ^ 2 ∂μ) =
+        ((∫ y : Ω, (K x y) ^ 2 ∂μ) - 2 * (∫ y : Ω, K x y * K₀ x y ∂μ)) +
+          (∫ y : Ω, (K₀ x y) ^ 2 ∂μ) := by
+    intro x
+    have hi1 : Integrable (fun y => (K x y) ^ 2) μ :=
+      ((hc_row x hK).pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    have hi2_raw : Integrable (fun y => K x y * K₀ x y) μ :=
+      ((hc_row x hK).mul (hc_row x hK₀)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+    have hi2 : Integrable (fun y => 2 * (K x y * K₀ x y)) μ := hi2_raw.const_mul 2
+    have hi3 : Integrable (fun y => (K₀ x y) ^ 2) μ :=
+      ((hc_row x hK₀).pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    have hpt : (fun y : Ω => (K x y - K₀ x y) ^ 2) =
+        fun y => ((K x y) ^ 2 - 2 * (K x y * K₀ x y)) + (K₀ x y) ^ 2 := by
+      funext y; ring
+    rw [hpt,
+      integral_add (f := fun y => (K x y) ^ 2 - 2 * (K x y * K₀ x y))
+        (g := fun y => (K₀ x y) ^ 2) (hi1.sub hi2) hi3,
+      integral_sub (f := fun y => (K x y) ^ 2)
+        (g := fun y => 2 * (K x y * K₀ x y)) hi1 hi2,
+      integral_const_mul]
+  simp_rw [hinner]
+  have hI1 : Integrable (fun x : Ω => ∫ y : Ω, (K x y) ^ 2 ∂μ) μ :=
+    hint_iter ((hK.pow 2).congr fun ⟨_, _⟩ => rfl)
+  have hI2_raw : Integrable (fun x : Ω => ∫ y : Ω, K x y * K₀ x y ∂μ) μ :=
+    hint_iter ((hK.mul hK₀).congr fun ⟨_, _⟩ => rfl)
+  have hI2 : Integrable (fun x : Ω => 2 * ∫ y : Ω, K x y * K₀ x y ∂μ) μ :=
+    hI2_raw.const_mul 2
+  have hI3 : Integrable (fun x : Ω => ∫ y : Ω, (K₀ x y) ^ 2 ∂μ) μ :=
+    hint_iter ((hK₀.pow 2).congr fun ⟨_, _⟩ => rfl)
+  rw [integral_add
+      (f := fun x : Ω => (∫ y : Ω, (K x y) ^ 2 ∂μ) - 2 * (∫ y : Ω, K x y * K₀ x y ∂μ))
+      (g := fun x : Ω => ∫ y : Ω, (K₀ x y) ^ 2 ∂μ) (hI1.sub hI2) hI3,
+    integral_sub (f := fun x : Ω => ∫ y : Ω, (K x y) ^ 2 ∂μ)
+      (g := fun x : Ω => 2 * ∫ y : Ω, K x y * K₀ x y ∂μ) hI1 hI2,
+    integral_const_mul]
+
+/-- Exact projection cross-term `∫∫ K_m * K^{(0)}_m = Z_N^{(0)}(2m, (2b)³; β)`. -/
+theorem integral_halfTorusSliceKernel_mul_zeroFluxSliceKernel_eq
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ) :
+    (∫ u₀ : SpatialSlice3DConfig N b,
+      ∫ u₁ : SpatialSlice3DConfig N b,
+        halfTorusSliceKernel N b m β u₀ u₁ * zeroFluxSliceKernel N b m β u₀ u₁
+        ∂(slice3DHaar N b) ∂(slice3DHaar N b)) =
+      zeroFluxPartitionFunction N b m β := by
+  let μ := slice3DHaar N b
+  let K := halfTorusSliceKernel N b m β
+  let K₀ := zeroFluxSliceKernel N b m β
+  have hK_c := continuous_halfTorusSliceKernel N b m β
+  have hinner : ∀ u₀ : SpatialSlice3DConfig N b,
+      (∫ u₁ : SpatialSlice3DConfig N b, K u₀ u₁ * K₀ u₀ u₁ ∂μ) =
+        ((N : ℝ) ^ 3)⁻¹ * ∑ z : (Fin 3 → ZMod N),
+          ∫ u₁ : SpatialSlice3DConfig N b, K u₀ u₁ * K u₀ (spatialCenterTwist z u₁) ∂μ := by
+    intro u₀
+    let g : (Fin 3 → ZMod N) → SpatialSlice3DConfig N b → ℝ :=
+      fun z u₁ => K u₀ u₁ * K u₀ (spatialCenterTwist z u₁)
+    have hg_int : ∀ z, Integrable (g z) μ := fun z =>
+      ((((hK_c.comp (continuous_const.prodMk continuous_id)).congr fun _ => rfl).mul
+        ((hK_c.comp (continuous_const.prodMk (continuous_spatialCenterTwist z))).congr
+          fun _ => rfl)).congr fun _ => rfl).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+    have hfn : (fun u₁ : SpatialSlice3DConfig N b => K u₀ u₁ * K₀ u₀ u₁) =
+        fun u₁ => ((N : ℝ) ^ 3)⁻¹ * ∑ z : (Fin 3 → ZMod N), g z u₁ := by
+      funext u₁
+      dsimp only [K, K₀, g]
+      unfold zeroFluxSliceKernel
+      rw [← mul_assoc, mul_comm (halfTorusSliceKernel N b m β u₀ u₁), mul_assoc, Finset.mul_sum]
+    rw [hfn, integral_const_mul, integral_finsetSum Finset.univ (f := g) fun z _ => hg_int z]
+  change (∫ u₀ : SpatialSlice3DConfig N b, ∫ u₁ : SpatialSlice3DConfig N b, K u₀ u₁ * K₀ u₀ u₁ ∂μ ∂μ) = _
+  simp_rw [hinner]
+  let R : (Fin 3 → ZMod N) → SpatialSlice3DConfig N b → ℝ :=
+    fun z u₀ => ∫ u₁ : SpatialSlice3DConfig N b, K u₀ u₁ * K u₀ (spatialCenterTwist z u₁) ∂μ
+  have hR_int : ∀ z, Integrable (R z) μ := fun z => by
+    have hunc : Continuous (fun p : SpatialSlice3DConfig N b × SpatialSlice3DConfig N b =>
+        K p.1 p.2 * K p.1 (spatialCenterTwist z p.2)) :=
+      (hK_c.mul (hK_c.comp (continuous_fst.prodMk
+        ((continuous_spatialCenterTwist z).comp continuous_snd)))).congr fun ⟨_, _⟩ => rfl
+    have hc := continuous_parametric_integral_of_continuous (μ := μ)
+      (f := fun u₀ u₁ : SpatialSlice3DConfig N b => K u₀ u₁ * K u₀ (spatialCenterTwist z u₁))
+      hunc (s := (Set.univ : Set (SpatialSlice3DConfig N b))) isCompact_univ
+    rw [Measure.restrict_univ] at hc
+    exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  change (∫ u₀ : SpatialSlice3DConfig N b, ((N : ℝ) ^ 3)⁻¹ * ∑ z, R z u₀ ∂μ) = _
+  rw [integral_const_mul, integral_finsetSum Finset.univ (f := R) fun z _ => hR_int z]
+  rfl
+
+/-- Exact `L²` Pythagorean decomposition `∫∫ (K^⊥_m)² = Z_N(2m, (2b)³; β) - Z_N^{(0)}(2m, (2b)³; β)`. -/
+theorem integral_nonZeroFluxSliceKernel_sq_eq
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ) :
+    (∫ u₀ : SpatialSlice3DConfig N b,
+      ∫ u₁ : SpatialSlice3DConfig N b,
+        (nonZeroFluxSliceKernel N b m β u₀ u₁) ^ 2
+        ∂(slice3DHaar N b) ∂(slice3DHaar N b)) =
+      partitionFunction N (kChordTorusDim 2 m b) β -
+        zeroFluxPartitionFunction N b m β := by
+  unfold nonZeroFluxSliceKernel
+  rw [integral_kernel_sub_sq_eq (slice3DHaar N b)
+    (halfTorusSliceKernel N b m β) (zeroFluxSliceKernel N b m β)
+    (continuous_halfTorusSliceKernel N b m β) (continuous_zeroFluxSliceKernel N b m β),
+    ← partitionFunction_kChordTorus_two_eq_integral_sliceKernel_sq N b m β,
+    integral_halfTorusSliceKernel_mul_zeroFluxSliceKernel_eq N b m β,
+    integral_zeroFluxSliceKernel_sq_eq N b m β]
+  unfold zeroFluxPartitionFunction
+  rw [← inv_pow]
+  ring
+
+/-- **Exact Orthogonal Semigroup Closure of `nonZeroFluxSliceKernel`**:
+`K^⊥_{2m}(u₀, u₂) = (K^⊥_m ⋆ K^⊥_m)(u₀, u₂)`. -/
+theorem nonZeroFluxSliceKernel_two_mul_eq_compose
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ)
+    (u₀ u₂ : SpatialSlice3DConfig N b) :
+    nonZeroFluxSliceKernel N b (2 * m) β u₀ u₂ =
+      kernelCompose (slice3DHaar N b)
+        (nonZeroFluxSliceKernel N b m β) (nonZeroFluxSliceKernel N b m β) u₀ u₂ := by
+  let μ := slice3DHaar N b
+  let K := halfTorusSliceKernel N b m β
+  let K₀ := zeroFluxSliceKernel N b m β
+  have hK_c := continuous_halfTorusSliceKernel N b m β
+  have hK₀_c := continuous_zeroFluxSliceKernel N b m β
+  have hKK0 : (∫ u₁ : SpatialSlice3DConfig N b, K u₀ u₁ * K₀ u₁ u₂ ∂μ) =
+      zeroFluxSliceKernel N b (2 * m) β u₀ u₂ := by
+    let g : (Fin 3 → ZMod N) → SpatialSlice3DConfig N b → ℝ :=
+      fun z u₁ => K u₀ u₁ * K u₁ (spatialCenterTwist z u₂)
+    have hg_int : ∀ z, Integrable (g z) μ := fun z =>
+      ((((hK_c.comp (continuous_const.prodMk continuous_id)).congr fun _ => rfl).mul
+        ((hK_c.comp (continuous_id.prodMk continuous_const)).congr fun _ => rfl)).congr
+          fun _ => rfl).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+    have hfn : (fun u₁ : SpatialSlice3DConfig N b => K u₀ u₁ * K₀ u₁ u₂) =
+        fun u₁ => ((N : ℝ) ^ 3)⁻¹ * ∑ z : (Fin 3 → ZMod N), g z u₁ := by
+      funext u₁
+      dsimp only [K, K₀, g]
+      unfold zeroFluxSliceKernel
+      rw [← mul_assoc, mul_comm (halfTorusSliceKernel N b m β u₀ u₁), mul_assoc, Finset.mul_sum]
+    rw [hfn, integral_const_mul, integral_finsetSum Finset.univ (f := g) fun z _ => hg_int z]
+    have h2m : 2 * m = m + m := Nat.two_mul m
+    rw [h2m]
+    unfold zeroFluxSliceKernel
+    refine congrArg (((N : ℝ) ^ 3)⁻¹ * ·) (Finset.sum_congr rfl fun z _ => ?_)
+    exact (halfTorusSliceKernel_add N b m m β u₀ (spatialCenterTwist z u₂)).symm
+  have hK0K : (∫ u₁ : SpatialSlice3DConfig N b, K₀ u₀ u₁ * K u₁ u₂ ∂μ) =
+      zeroFluxSliceKernel N b (2 * m) β u₀ u₂ := by
+    have hsym : (∫ u₁ : SpatialSlice3DConfig N b, K₀ u₀ u₁ * K u₁ u₂ ∂μ) =
+        ∫ u₁ : SpatialSlice3DConfig N b, K u₂ u₁ * K₀ u₁ u₀ ∂μ := by
+      refine integral_congr_ae (Filter.Eventually.of_forall fun u₁ => ?_)
+      dsimp only [K, K₀]
+      rw [halfTorusSliceKernel_symm N b m β u₁ u₂,
+        zeroFluxSliceKernel_symm N b m β u₀ u₁, mul_comm]
+    -- Apply hKK0 with u₀ and u₂ swapped via symmetry of zeroFluxSliceKernel (2 * m)
+    have hswap : (∫ u₁ : SpatialSlice3DConfig N b, K u₂ u₁ * K₀ u₁ u₀ ∂μ) =
+        zeroFluxSliceKernel N b (2 * m) β u₂ u₀ := by
+      let g : (Fin 3 → ZMod N) → SpatialSlice3DConfig N b → ℝ :=
+        fun z u₁ => K u₂ u₁ * K u₁ (spatialCenterTwist z u₀)
+      have hg_int : ∀ z, Integrable (g z) μ := fun z =>
+        ((((hK_c.comp (continuous_const.prodMk continuous_id)).congr fun _ => rfl).mul
+          ((hK_c.comp (continuous_id.prodMk continuous_const)).congr fun _ => rfl)).congr
+            fun _ => rfl).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)
+      have hfn : (fun u₁ : SpatialSlice3DConfig N b => K u₂ u₁ * K₀ u₁ u₀) =
+          fun u₁ => ((N : ℝ) ^ 3)⁻¹ * ∑ z : (Fin 3 → ZMod N), g z u₁ := by
+        funext u₁
+        dsimp only [K, K₀, g]
+        unfold zeroFluxSliceKernel
+        rw [← mul_assoc, mul_comm (halfTorusSliceKernel N b m β u₂ u₁), mul_assoc, Finset.mul_sum]
+      rw [hfn, integral_const_mul, integral_finsetSum Finset.univ (f := g) fun z _ => hg_int z,
+        Nat.two_mul m]
+      unfold zeroFluxSliceKernel
+      refine congrArg (((N : ℝ) ^ 3)⁻¹ * ·) (Finset.sum_congr rfl fun z _ => ?_)
+      exact (halfTorusSliceKernel_add N b m m β u₂ (spatialCenterTwist z u₀)).symm
+    have hne_2m : NeZero (2 * m) := inferInstance
+    rw [hsym, hswap, @zeroFluxSliceKernel_symm N b (2 * m) _ _ hne_2m β u₂ u₀]
+  have hK0K0 : (∫ u₁ : SpatialSlice3DConfig N b, K₀ u₀ u₁ * K₀ u₁ u₂ ∂μ) =
+      zeroFluxSliceKernel N b (2 * m) β u₀ u₂ := by
+    rw [Nat.two_mul m]
+    exact (zeroFluxSliceKernel_add N b m m β u₀ u₂).symm
+  have hKK : (∫ u₁ : SpatialSlice3DConfig N b, K u₀ u₁ * K u₁ u₂ ∂μ) =
+      halfTorusSliceKernel N b (2 * m) β u₀ u₂ := by
+    rw [Nat.two_mul m]
+    exact (halfTorusSliceKernel_add N b m m β u₀ u₂).symm
+  let f1 : SpatialSlice3DConfig N b → ℝ := fun u₁ => K u₀ u₁ * K u₁ u₂
+  let f2 : SpatialSlice3DConfig N b → ℝ := fun u₁ => K u₀ u₁ * K₀ u₁ u₂
+  let f3 : SpatialSlice3DConfig N b → ℝ := fun u₁ => K₀ u₀ u₁ * K u₁ u₂
+  let f4 : SpatialSlice3DConfig N b → ℝ := fun u₁ => K₀ u₀ u₁ * K₀ u₁ u₂
+  have hc_l : ∀ {F : SpatialSlice3DConfig N b → SpatialSlice3DConfig N b → ℝ},
+      Continuous (Function.uncurry F) → Continuous (fun u₁ => F u₀ u₁) :=
+    fun hF => (hF.comp (continuous_const.prodMk continuous_id)).congr fun _ => rfl
+  have hc_r : ∀ {F : SpatialSlice3DConfig N b → SpatialSlice3DConfig N b → ℝ},
+      Continuous (Function.uncurry F) → Continuous (fun u₁ => F u₁ u₂) :=
+    fun hF => (hF.comp (continuous_id.prodMk continuous_const)).congr fun _ => rfl
+  have hi1 : Integrable f1 μ :=
+    ((hc_l hK_c).mul (hc_r hK_c)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hi2 : Integrable f2 μ :=
+    ((hc_l hK_c).mul (hc_r hK₀_c)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hi3 : Integrable f3 μ :=
+    ((hc_l hK₀_c).mul (hc_r hK_c)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hi4 : Integrable f4 μ :=
+    ((hc_l hK₀_c).mul (hc_r hK₀_c)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  unfold kernelCompose
+  have hpt : (fun u₁ : SpatialSlice3DConfig N b =>
+      nonZeroFluxSliceKernel N b m β u₀ u₁ * nonZeroFluxSliceKernel N b m β u₁ u₂) =
+      fun u₁ => ((f1 u₁ - f2 u₁) - f3 u₁) + f4 u₁ := by
+    funext u₁; dsimp only [f1, f2, f3, f4]; unfold nonZeroFluxSliceKernel; ring
+  change _ = ∫ u₁ : SpatialSlice3DConfig N b,
+    nonZeroFluxSliceKernel N b m β u₀ u₁ * nonZeroFluxSliceKernel N b m β u₁ u₂ ∂μ
+  rw [hpt,
+    integral_add (f := fun u₁ => (f1 u₁ - f2 u₁) - f3 u₁) (g := f4)
+      ((hi1.sub hi2).sub hi3) hi4,
+    integral_sub (f := fun u₁ => f1 u₁ - f2 u₁) (g := f3) (hi1.sub hi2) hi3,
+    integral_sub (f := f1) (g := f2) hi1 hi2]
+  dsimp only [f1, f2, f3, f4]
+  rw [hKK, hKK0, hK0K, hK0K0]
+  unfold nonZeroFluxSliceKernel
+  ring
+
+/-- **Quadratic Sector-I Nonzero-Flux Partition Inequality Under Temporal Doubling**:
+`Z_N(4m, (2b)³; β) - Z_N^{(0)}(4m, (2b)³; β) ≤ (Z_N(2m, (2b)³; β) - Z_N^{(0)}(2m, (2b)³; β))²`. -/
+theorem partitionFunction_sub_zeroFluxPartitionFunction_double_le_sq
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ) :
+    partitionFunction N (kChordTorusDim 2 (2 * m) b) β -
+        zeroFluxPartitionFunction N b (2 * m) β ≤
+      (partitionFunction N (kChordTorusDim 2 m b) β -
+        zeroFluxPartitionFunction N b m β) ^ 2 := by
+  have hle := symmetricKernel_traceFour_le_traceTwo_sq (slice3DHaar N b)
+    (nonZeroFluxSliceKernel N b m β)
+    (continuous_nonZeroFluxSliceKernel N b m β)
+    (nonZeroFluxSliceKernel_symm N b m β)
+  have hrhs := integral_nonZeroFluxSliceKernel_sq_eq N b m β
+  have hlhs : (∫ u₀ : SpatialSlice3DConfig N b, ∫ u₂ : SpatialSlice3DConfig N b,
+      (kernelCompose (slice3DHaar N b)
+        (nonZeroFluxSliceKernel N b m β) (nonZeroFluxSliceKernel N b m β) u₀ u₂) ^ 2
+      ∂(slice3DHaar N b) ∂(slice3DHaar N b)) =
+      partitionFunction N (kChordTorusDim 2 (2 * m) b) β -
+        zeroFluxPartitionFunction N b (2 * m) β := by
+    rw [← integral_nonZeroFluxSliceKernel_sq_eq N b (2 * m) β]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun u₀ => ?_)
+    refine integral_congr_ae (Filter.Eventually.of_forall fun u₂ => ?_)
+    dsimp only
+    rw [nonZeroFluxSliceKernel_two_mul_eq_compose N b m β u₀ u₂]
+  rwa [hlhs, hrhs] at hle
+
+/-- Relative electric-flux excess `η_{N, b}(2m; β) = Z_N(2m, (2b)³; β) / Z_N^{(0)}(2m, (2b)³; β) - 1 ≥ 0`. -/
+noncomputable def centerFluxRelativeExcess
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ) : ℝ :=
+  partitionFunction N (kChordTorusDim 2 m b) β / zeroFluxPartitionFunction N b m β - 1
+
+theorem centerFluxRelativeExcess_nonneg
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ) :
+    0 ≤ centerFluxRelativeExcess N b m β := by
+  unfold centerFluxRelativeExcess
+  have hW_pos := zeroFluxPartitionFunction_pos N b m β
+  have hle := zeroFluxPartitionFunction_le_untwisted N b m β
+  have hdiv : 1 ≤ partitionFunction N (kChordTorusDim 2 m b) β / zeroFluxPartitionFunction N b m β :=
+    (one_le_div hW_pos).mpr hle
+  linarith
+
+/-- **Coupled Quadratic Doubling Law for Relative Electric-Flux Excess `η`**:
+`η_{N, b}(4m; β) ≤ exp(2 * d^{(0)}_{N, b}(2m; β)) * (η_{N, b}(2m; β)) ^ 2`. -/
+theorem centerFluxRelativeExcess_double_le
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m] (β : ℝ) :
+    centerFluxRelativeExcess N b (2 * m) β ≤
+      Real.exp (2 * zeroFluxTemporalDefect N b m β) *
+        (centerFluxRelativeExcess N b m β) ^ 2 := by
+  set Z₂ := partitionFunction N (kChordTorusDim 2 m b) β
+  set W₂ := zeroFluxPartitionFunction N b m β
+  set Z₄ := partitionFunction N (kChordTorusDim 2 (2 * m) b) β
+  set W₄ := zeroFluxPartitionFunction N b (2 * m) β
+  have hW₂_pos : 0 < W₂ := zeroFluxPartitionFunction_pos N b m β
+  have hW₄_pos : 0 < W₄ := zeroFluxPartitionFunction_pos N b (2 * m) β
+  have hexp_eq : Real.exp (2 * zeroFluxTemporalDefect N b m β) = W₂ ^ 2 / W₄ := by
+    have hrew : 2 * zeroFluxTemporalDefect N b m β = 2 * Real.log W₂ - Real.log W₄ := by
+      unfold zeroFluxTemporalDefect
+      change 2 * (Real.log W₂ - (1 / 2 : ℝ) * Real.log W₄) = _
+      ring
+    rw [hrew, Real.exp_sub, Real.exp_log hW₄_pos,
+      show (2 : ℝ) * Real.log W₂ = Real.log (W₂ ^ 2) by rw [Real.log_pow, Nat.cast_ofNat],
+      Real.exp_log (sq_pos_of_pos hW₂_pos)]
+  have hsq_le := partitionFunction_sub_zeroFluxPartitionFunction_double_le_sq N b m β
+  change Z₄ - W₄ ≤ (Z₂ - W₂) ^ 2 at hsq_le
+  unfold centerFluxRelativeExcess
+  change Z₄ / W₄ - 1 ≤ Real.exp (2 * zeroFluxTemporalDefect N b m β) * (Z₂ / W₂ - 1) ^ 2
+  rw [hexp_eq]
+  have hW₂_ne : W₂ ≠ 0 := ne_of_gt hW₂_pos
+  have hW₄_ne : W₄ ≠ 0 := ne_of_gt hW₄_pos
+  have hLHS : Z₄ / W₄ - 1 = (Z₄ - W₄) / W₄ := by field_simp [hW₄_ne]
+  have hRHS : (W₂ ^ 2 / W₄) * (Z₂ / W₂ - 1) ^ 2 = (Z₂ - W₂) ^ 2 / W₄ := by
+    field_simp [hW₂_ne, hW₄_ne]
+  rw [hLHS, hRHS]
+  exact div_le_div_of_nonneg_right hsq_le (le_of_lt hW₄_pos)
+
+/-- **Joint `20x–83x`-Relaxed Coarse-to-Fine Master Criterion for `a_N(16 m₀; β) < 1 / 100`**:
+If on spatial side `2b = 32 m₀` at the **`8x` thinner coarse temporal sub-chord `m₀`**:
+1. `(3 / 4) Z_N(2 m₀, (32 m₀)³; β) ≤ Z_N^{twist = z}(2 m₀, (32 m₀)³; β)` for all `z ∈ ℤ_N³`
+   (`25%` twist deficit allowed instead of `0.4%`, an `83x` relaxation of `η`), and
+2. `zeroFluxTemporalDefect N (16 * m₀) m₀ β ≤ 1 / 5` (`= 0.20`, `20x` above `0.01`),
+then `3` coupled quadratic doublings (`m₀ → 2 m₀ → 4 m₀ → 8 m₀`) simultaneously drive
+`η(16 m₀) ≤ 6 / 3125 < 0.002` and `d^{(0)}(16 m₀) ≤ 2187 / 390625 < 0.0056`, closing
+`singleTorusPartitionDefect N (16 * m₀) β < 1 / 100`. -/
+theorem singleTorusPartitionDefect_even_lt_one_hundredth_of_coarseTwistThreeQuarters_and_zeroFluxDefect
+    (N m₀ : ℕ) [NeZero N] [NeZero m₀] (β : ℝ)
+    (htwist₀ : ∀ z : (Fin 3 → ZMod N),
+      (3 / 4 : ℝ) * partitionFunction N (kChordTorusDim 2 m₀ (16 * m₀)) β ≤
+        twistedKChordTwoPartitionFunction N (16 * m₀) m₀ β z)
+    (hd₀ : zeroFluxTemporalDefect N (16 * m₀) m₀ β ≤ 1 / 5) :
+    singleTorusPartitionDefect N (16 * m₀) β < 1 / 100 := by
+  have h2 : NeZero (2 * m₀) := inferInstance
+  have h4 : NeZero (4 * m₀) := ⟨Nat.mul_ne_zero (by decide) (NeZero.ne m₀)⟩
+  have h8 : NeZero (8 * m₀) := ⟨Nat.mul_ne_zero (by decide) (NeZero.ne m₀)⟩
+  have h16 : NeZero (16 * m₀) := ⟨Nat.mul_ne_zero (by decide) (NeZero.ne m₀)⟩
+  have exp_bound : ∀ {d : ℝ}, 0 ≤ d → d ≤ 1 / 5 → Real.exp (2 * d) ≤ 1 / (1 - d) ^ 2 := by
+    intro d hd_nn hd_le
+    have hp : 0 < 1 - d := by linarith
+    have h1 : 1 - d ≤ Real.exp (-d) := by have h := Real.add_one_le_exp (-d); linarith
+    have h2 : (1 - d) ^ 2 ≤ Real.exp (-2 * d) := by
+      calc (1 - d) ^ 2 ≤ (Real.exp (-d)) ^ 2 := pow_le_pow_left₀ (le_of_lt hp) h1 2
+        _ = Real.exp (-d) * Real.exp (-d) := sq _
+        _ = Real.exp (-2 * d) := by rw [← Real.exp_add]; congr 1; ring
+    rw [le_div_iff₀ (sq_pos_of_pos hp)]
+    calc Real.exp (2 * d) * (1 - d) ^ 2
+        ≤ Real.exp (2 * d) * Real.exp (-2 * d) :=
+          mul_le_mul_of_nonneg_left h2 (Real.exp_nonneg _)
+      _ = Real.exp (2 * d + (-2 * d)) := (Real.exp_add _ _).symm
+      _ = 1 := by simp
+  -- Step 0: η₀ ≤ 1 / 3 and d₀ ≤ 1 / 5
+  have hd₀_nn : 0 ≤ zeroFluxTemporalDefect N (16 * m₀) m₀ β :=
+    @zeroFluxTemporalDefect_nonneg N (16 * m₀) m₀ _ h16 _ β
+  have hη₀ : @centerFluxRelativeExcess N (16 * m₀) m₀ _ h16 _ β ≤ 1 / 3 := by
+    unfold centerFluxRelativeExcess
+    set Z₀ := partitionFunction N (kChordTorusDim 2 m₀ (16 * m₀)) β
+    set W₀ := @zeroFluxPartitionFunction N (16 * m₀) m₀ _ h16 β
+    have hW₀_pos : 0 < W₀ := @zeroFluxPartitionFunction_pos N (16 * m₀) m₀ _ h16 β
+    have hN_pos : (0 : ℝ) < (N : ℝ) ^ 3 := pow_pos (Nat.cast_pos.mpr (NeZero.pos N)) 3
+    have hcard : (Fintype.card (Fin 3 → ZMod N) : ℝ) = (N : ℝ) ^ 3 := by
+      rw [Fintype.card_pi]; simp [ZMod.card, pow_three]
+    have hW₀_ge : (3 / 4 : ℝ) * Z₀ ≤ W₀ := by
+      dsimp only [W₀, zeroFluxPartitionFunction]
+      have hsum : (N : ℝ) ^ 3 * ((3 / 4 : ℝ) * Z₀) ≤
+          ∑ z : (Fin 3 → ZMod N), twistedKChordTwoPartitionFunction N (16 * m₀) m₀ β z := by
+        calc (N : ℝ) ^ 3 * ((3 / 4 : ℝ) * Z₀)
+            = ∑ _z : (Fin 3 → ZMod N), (3 / 4 : ℝ) * Z₀ := by
+                rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard]
+          _ ≤ ∑ z, twistedKChordTwoPartitionFunction N (16 * m₀) m₀ β z :=
+                Finset.sum_le_sum fun z _ => htwist₀ z
+      calc (3 / 4 : ℝ) * Z₀
+          = ((N : ℝ) ^ 3)⁻¹ * ((N : ℝ) ^ 3 * ((3 / 4 : ℝ) * Z₀)) :=
+            (inv_mul_cancel_left₀ (ne_of_gt hN_pos) _).symm
+        _ ≤ ((N : ℝ) ^ 3)⁻¹ * ∑ z, twistedKChordTwoPartitionFunction N (16 * m₀) m₀ β z :=
+            mul_le_mul_of_nonneg_left hsum (le_of_lt (inv_pos.mpr hN_pos))
+    have hdiv : Z₀ / W₀ ≤ 4 / 3 := by
+      rw [div_le_div_iff₀ hW₀_pos (by norm_num : (0 : ℝ) < 3)]; linarith
+    linarith
+  have hη₀_nn : 0 ≤ @centerFluxRelativeExcess N (16 * m₀) m₀ _ h16 _ β :=
+    @centerFluxRelativeExcess_nonneg N (16 * m₀) m₀ _ h16 _ β
+  -- Step 1 (2 * m₀): d₁ ≤ 3/25, η₁ ≤ 25/144
+  have hd₁ : zeroFluxTemporalDefect N (16 * m₀) (2 * m₀) β ≤ 3 / 25 := by
+    have hs := @zeroFluxTemporalDefect_double_le_three_mul_sq N (16 * m₀) m₀ _ h16 _ β hd₀
+    have hp : (zeroFluxTemporalDefect N (16 * m₀) m₀ β) ^ 2 ≤ (1 / 5 : ℝ) ^ 2 :=
+      pow_le_pow_left₀ hd₀_nn hd₀ 2
+    linarith
+  have hd₁_nn : 0 ≤ zeroFluxTemporalDefect N (16 * m₀) (2 * m₀) β :=
+    @zeroFluxTemporalDefect_nonneg N (16 * m₀) (2 * m₀) _ h16 h2 β
+  have hexp₀ : Real.exp (2 * zeroFluxTemporalDefect N (16 * m₀) m₀ β) ≤ 25 / 16 := by
+    have he := exp_bound hd₀_nn hd₀
+    have h1 : (4 / 5 : ℝ) ^ 2 ≤ (1 - zeroFluxTemporalDefect N (16 * m₀) m₀ β) ^ 2 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith) 2
+    have h2 : 1 / (1 - zeroFluxTemporalDefect N (16 * m₀) m₀ β) ^ 2 ≤ 25 / 16 := by
+      rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 16)]; linarith
+    exact le_trans he h2
+  have hη₁ : @centerFluxRelativeExcess N (16 * m₀) (2 * m₀) _ h16 h2 β ≤ 25 / 144 := by
+    have hs := @centerFluxRelativeExcess_double_le N (16 * m₀) m₀ _ h16 _ β
+    have hp : (@centerFluxRelativeExcess N (16 * m₀) m₀ _ h16 _ β) ^ 2 ≤ (1 / 3 : ℝ) ^ 2 :=
+      pow_le_pow_left₀ hη₀_nn hη₀ 2
+    calc @centerFluxRelativeExcess N (16 * m₀) (2 * m₀) _ h16 h2 β
+        ≤ Real.exp (2 * zeroFluxTemporalDefect N (16 * m₀) m₀ β) *
+            (@centerFluxRelativeExcess N (16 * m₀) m₀ _ h16 _ β) ^ 2 := hs
+      _ ≤ (25 / 16 : ℝ) * (1 / 3 : ℝ) ^ 2 :=
+          mul_le_mul hexp₀ hp (sq_nonneg _) (by norm_num)
+      _ = 25 / 144 := by norm_num
+  have hη₁_nn : 0 ≤ @centerFluxRelativeExcess N (16 * m₀) (2 * m₀) _ h16 h2 β :=
+    @centerFluxRelativeExcess_nonneg N (16 * m₀) (2 * m₀) _ h16 h2 β
+  -- Step 2 (4 * m₀): d₂ ≤ 27/625, η₂ ≤ 1/25
+  have h4_eq : 4 * m₀ = 2 * (2 * m₀) := by omega
+  have hd₂ : zeroFluxTemporalDefect N (16 * m₀) (4 * m₀) β ≤ 27 / 625 := by
+    rw [h4_eq]
+    have hs := @zeroFluxTemporalDefect_double_le_three_mul_sq N (16 * m₀) (2 * m₀) _ h16 h2 β
+      (by linarith)
+    have hp : (zeroFluxTemporalDefect N (16 * m₀) (2 * m₀) β) ^ 2 ≤ (3 / 25 : ℝ) ^ 2 :=
+      pow_le_pow_left₀ hd₁_nn hd₁ 2
+    linarith
+  have hd₂_nn : 0 ≤ zeroFluxTemporalDefect N (16 * m₀) (4 * m₀) β :=
+    @zeroFluxTemporalDefect_nonneg N (16 * m₀) (4 * m₀) _ h16 h4 β
+  have hexp₁ : Real.exp (2 * zeroFluxTemporalDefect N (16 * m₀) (2 * m₀) β) ≤ 625 / 484 := by
+    have he := exp_bound hd₁_nn (by linarith)
+    have h1 : (22 / 25 : ℝ) ^ 2 ≤ (1 - zeroFluxTemporalDefect N (16 * m₀) (2 * m₀) β) ^ 2 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith) 2
+    have h2 : 1 / (1 - zeroFluxTemporalDefect N (16 * m₀) (2 * m₀) β) ^ 2 ≤ 625 / 484 := by
+      rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 484)]; linarith
+    exact le_trans he h2
+  have hη₂ : @centerFluxRelativeExcess N (16 * m₀) (4 * m₀) _ h16 h4 β ≤ 1 / 25 := by
+    have hs : @centerFluxRelativeExcess N (16 * m₀) (4 * m₀) _ h16 h4 β ≤
+        Real.exp (2 * zeroFluxTemporalDefect N (16 * m₀) (2 * m₀) β) *
+          (@centerFluxRelativeExcess N (16 * m₀) (2 * m₀) _ h16 h2 β) ^ 2 := by
+      have hs' := @centerFluxRelativeExcess_double_le N (16 * m₀) (2 * m₀) _ h16 h2 β
+      simpa only [← h4_eq] using hs'
+    have hp : (@centerFluxRelativeExcess N (16 * m₀) (2 * m₀) _ h16 h2 β) ^ 2 ≤
+        (25 / 144 : ℝ) ^ 2 := pow_le_pow_left₀ hη₁_nn hη₁ 2
+    calc @centerFluxRelativeExcess N (16 * m₀) (4 * m₀) _ h16 h4 β
+        ≤ (625 / 484 : ℝ) * (25 / 144 : ℝ) ^ 2 :=
+            le_trans hs (mul_le_mul hexp₁ hp (sq_nonneg _) (by norm_num))
+      _ ≤ 1 / 25 := by norm_num
+  have hη₂_nn : 0 ≤ @centerFluxRelativeExcess N (16 * m₀) (4 * m₀) _ h16 h4 β :=
+    @centerFluxRelativeExcess_nonneg N (16 * m₀) (4 * m₀) _ h16 h4 β
+  -- Step 3 (8 * m₀): d₃ ≤ 2187/390625, η₃ ≤ 6/3125
+  have h8_eq : 8 * m₀ = 2 * (4 * m₀) := by omega
+  have hd₃ : zeroFluxTemporalDefect N (16 * m₀) (8 * m₀) β ≤ 2187 / 390625 := by
+    rw [h8_eq]
+    have hs := @zeroFluxTemporalDefect_double_le_three_mul_sq N (16 * m₀) (4 * m₀) _ h16 h4 β
+      (by linarith)
+    have hp : (zeroFluxTemporalDefect N (16 * m₀) (4 * m₀) β) ^ 2 ≤ (27 / 625 : ℝ) ^ 2 :=
+      pow_le_pow_left₀ hd₂_nn hd₂ 2
+    linarith
+  have hexp₂ : Real.exp (2 * zeroFluxTemporalDefect N (16 * m₀) (4 * m₀) β) ≤ 6 / 5 := by
+    have he := exp_bound hd₂_nn (by linarith)
+    have h1 : (598 / 625 : ℝ) ^ 2 ≤ (1 - zeroFluxTemporalDefect N (16 * m₀) (4 * m₀) β) ^ 2 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith) 2
+    have h2 : 1 / (1 - zeroFluxTemporalDefect N (16 * m₀) (4 * m₀) β) ^ 2 ≤ 6 / 5 := by
+      rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 5)]; linarith
+    exact le_trans he h2
+  have hη₃ : @centerFluxRelativeExcess N (16 * m₀) (8 * m₀) _ h16 h8 β ≤ 6 / 3125 := by
+    have hs : @centerFluxRelativeExcess N (16 * m₀) (8 * m₀) _ h16 h8 β ≤
+        Real.exp (2 * zeroFluxTemporalDefect N (16 * m₀) (4 * m₀) β) *
+          (@centerFluxRelativeExcess N (16 * m₀) (4 * m₀) _ h16 h4 β) ^ 2 := by
+      have hs' := @centerFluxRelativeExcess_double_le N (16 * m₀) (4 * m₀) _ h16 h4 β
+      simpa only [← h8_eq] using hs'
+    have hp : (@centerFluxRelativeExcess N (16 * m₀) (4 * m₀) _ h16 h4 β) ^ 2 ≤
+        (1 / 25 : ℝ) ^ 2 := pow_le_pow_left₀ hη₂_nn hη₂ 2
+    calc @centerFluxRelativeExcess N (16 * m₀) (8 * m₀) _ h16 h8 β
+        ≤ (6 / 5 : ℝ) * (1 / 25 : ℝ) ^ 2 :=
+            le_trans hs (mul_le_mul hexp₂ hp (sq_nonneg _) (by norm_num))
+      _ = 6 / 3125 := by norm_num
+  have h16_eq : 16 * m₀ = 2 * (8 * m₀) := by omega
+  have hdim_half : halfTorusDim (16 * m₀) = kChordTorusDim 2 (8 * m₀) (16 * m₀) := by
+    funext ν; fin_cases ν
+    · change 16 * m₀ = 2 * (8 * m₀); omega
+    · rfl
+    · rfl
+    · rfl
+  have hratio3 : partitionFunction N (halfTorusDim (16 * m₀)) β /
+      @zeroFluxPartitionFunction N (16 * m₀) (8 * m₀) _ h16 β ≤ 1 + 6 / 3125 := by
+    rw [partitionFunction_congr_dim N hdim_half β]
+    unfold centerFluxRelativeExcess at hη₃
+    linarith
+  have hZ_pos : 0 < partitionFunction N (halfTorusDim (16 * m₀)) β :=
+    partitionFunction_pos N (halfTorusDim (16 * m₀)) β
+  have hW_pos : 0 < @zeroFluxPartitionFunction N (16 * m₀) (8 * m₀) _ h16 β :=
+    @zeroFluxPartitionFunction_pos N (16 * m₀) (8 * m₀) _ h16 β
+  have hlog_tw : Real.log (partitionFunction N (halfTorusDim (16 * m₀)) β /
+      @zeroFluxPartitionFunction N (16 * m₀) (8 * m₀) _ h16 β) ≤ 6 / 3125 := by
+    have h1 := Real.log_le_log (div_pos hZ_pos hW_pos) hratio3
+    have h2 := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 1 + 6 / 3125)
+    linarith
+  have hdecomp : singleTorusPartitionDefect N (16 * m₀) β ≤
+      Real.log (partitionFunction N (halfTorusDim (16 * m₀)) β /
+        @zeroFluxPartitionFunction N (16 * m₀) (8 * m₀) _ h16 β) +
+      zeroFluxTemporalDefect N (16 * m₀) (8 * m₀) β := by
+    have hd := @singleTorusPartitionDefect_even_le_centerTwist_add_zeroFluxTemporalDefect
+      N (8 * m₀) _ h8 β
+    simpa only [← h16_eq] using hd
+  have hnum : (6 / 3125 : ℝ) + 2187 / 390625 < 1 / 100 := by norm_num
+  linarith
 
 end TruthMines.YangMills4DMassGap
