@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
-public import Mathlib.Geometry.Manifold.ContMDiff.Defs
+public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
@@ -26,12 +26,12 @@ variable {L : Submodule ℤ V} [DiscreteTopology L]
 private theorem contDiffOn_of_lattice_displacement {W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℂ W]
     {s : Set W} (hs : IsOpen s) {f g : W → V}
-    (hf : ContinuousOn f s) (hg : ContDiff ℂ ω g)
+    (hf : ContinuousOn f s) (hg : ContDiffOn ℂ ω g s)
     (hL : ∀ x ∈ s, f x - g x ∈ L) : ContDiffOn ℂ ω f s := by
   intro x hx
   let δ : s → L := fun y => ⟨f y - g y, hL y y.property⟩
   have hδ : Continuous δ :=
-    (hf.domRestrict.sub (hg.continuous.comp continuous_subtype_val)).subtype_mk _
+    (hf.domRestrict.sub (hg.continuousOn.domRestrict)).subtype_mk _
   let U : Set s := δ ⁻¹' {δ ⟨x, hx⟩}
   have hU : IsOpen U := (isOpen_discrete _).preimage hδ
   have hU' : IsOpen (Subtype.val '' U : Set W) := hs.isOpenMap_subtype_val _ hU
@@ -41,8 +41,9 @@ private theorem contDiffOn_of_lattice_displacement {W : Type*}
     obtain ⟨y',hy',rfl⟩ := hy
     have hd : f (y' : W) - g (y' : W) = f x - g x := congrArg Subtype.val hy'
     rw [← hd, add_sub_cancel]
-  have h : ContDiff ℂ ω (fun y : W => g y + (f x - g x)) := hg.add contDiff_const
-  exact (h.contDiffAt.congr_of_eventuallyEq heq).contDiffWithinAt
+  have h : ContDiffWithinAt ℂ ω (fun y : W => g y + (f x - g x)) s x :=
+    (hg x hx).add contDiffWithinAt_const
+  exact h.congr_of_eventuallyEq_of_mem (heq.filter_mono nhdsWithin_le_nhds) hx
 
 private theorem chart_transition
     (e f : OpenPartialHomeomorph (ComplexTorus L) V)
@@ -56,7 +57,7 @@ private theorem chart_transition
     change QuotientAddGroup.mk (s := L.toAddSubgroup) (f (e.symm x)) = QuotientAddGroup.mk x
     rw [← congrFun he x, ← congrFun hf (f (e.symm x)), f.left_inv hx']
   apply contDiffOn_of_lattice_displacement (L := L)
-    (e.symm.trans f).open_source (e.symm.trans f).continuousOn (g := id) contDiff_id
+    (e.symm.trans f).open_source (e.symm.trans f).continuousOn (g := id) contDiff_id.contDiffOn
   intro x hx
   change ((e.symm.trans f) x - x) ∈ L.toAddSubgroup
   apply (QuotientAddGroup.eq_zero_iff _).1
@@ -90,12 +91,70 @@ public theorem torus_isManifold (L : Submodule ℤ V) [DiscreteTopology L] :
   have h := chart_transition e f (torus_atlas_inverse L e he) (torus_atlas_inverse L f hf')
   simpa [Function.comp_def, ModelWithCorners.Boundaryless.range_eq_univ] using h
 
+/-- The covering projection of a discrete complex lattice quotient is analytic. -/
+public theorem torus_projection_analytic (L : Submodule ℤ V) [DiscreteTopology L] :
+    let _ := torusChartedSpace L
+    ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, V) ω (QuotientAddGroup.mk (s := L.toAddSubgroup)) := by
+  let _ := torusChartedSpace L
+  let _ := torus_isManifold L
+  let p := QuotientAddGroup.mk' L.toAddSubgroup
+  have hp : Continuous p := QuotientAddGroup.continuous_mk
+  apply contMDiff_iff_target.2
+  refine ⟨hp, ?_⟩
+  intro y
+  let e := chartAt V y
+  let U := p ⁻¹' e.source
+  simp only [extChartAt, OpenPartialHomeomorph.extend, modelWithCornersSelf_partialEquiv,
+    PartialEquiv.trans_refl]
+  rw [contMDiffOn_iff_contDiffOn]
+  change ContDiffOn ℂ ω (e ∘ p) U
+  have hU : IsOpen U := e.open_source.preimage hp
+  have he := torus_atlas_inverse L e (chart_mem_atlas V y)
+  apply contDiffOn_of_lattice_displacement (L := L) hU
+    (e.continuousOn.comp hp.continuousOn (fun _ hx => hx)) contDiff_id.contDiffOn
+  intro x hx
+  change e (p x) - x ∈ L.toAddSubgroup
+  apply (QuotientAddGroup.eq_zero_iff _).1
+  show p (e (p x) - x) = 0
+  rw [map_sub, sub_eq_zero]
+  exact (congrFun he _).symm.trans (e.left_inv hx)
+
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
 
-/-- A map of actual torus quotients induced by a continuous complex-linear lift is analytic. -/
-public theorem torus_contMDiff_of_lift (L : Submodule ℤ V) (K : Submodule ℤ W)
+/-- A continuous lift of an analytic map along a discrete lattice quotient is analytic. -/
+public theorem torus_contDiff_of_continuous_lift {K : Submodule ℤ W} [DiscreteTopology K]
+    {h : V → ComplexTorus K} {g : V → W} (hg : Continuous g)
+    (hh : let _ := torusChartedSpace K; ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, W) ω h)
+    (hlift : ∀ x, QuotientAddGroup.mk (s := K.toAddSubgroup) (g x) = h x) :
+    ContDiff ℂ ω g := by
+  let _ := torusChartedSpace K
+  let _ := torus_isManifold K
+  apply contDiff_iff_contDiffAt.2
+  intro x
+  let e := chartAt W (h x)
+  let U := h ⁻¹' e.source
+  have hU : IsOpen U := e.open_source.preimage hh.continuous
+  have hx : x ∈ U := mem_chart_source W (h x)
+  have he := torus_atlas_inverse K e (chart_mem_atlas W (h x))
+  have hF := (contMDiff_iff_target.1 hh).2 (h x)
+  simp only [extChartAt, OpenPartialHomeomorph.extend, modelWithCornersSelf_partialEquiv,
+    PartialEquiv.trans_refl] at hF
+  rw [contMDiffOn_iff_contDiffOn] at hF
+  have hd : ContDiffOn ℂ ω g U := by
+    apply contDiffOn_of_lattice_displacement (L := K) hU hg.continuousOn hF
+    intro y hy
+    let p := QuotientAddGroup.mk' K.toAddSubgroup
+    change g y - e (h y) ∈ K.toAddSubgroup
+    apply (QuotientAddGroup.eq_zero_iff _).1
+    show p (g y - e (h y)) = 0
+    rw [map_sub, sub_eq_zero]
+    exact (hlift y).trans ((congrFun he _).symm.trans (e.left_inv hy)).symm
+  exact hd.contDiffAt (hU.mem_nhds hx)
+
+/-- A map of actual torus quotients induced by an analytic lift is analytic. -/
+public theorem torus_contMDiff_of_analytic_lift (L : Submodule ℤ V) (K : Submodule ℤ W)
     [DiscreteTopology L] [DiscreteTopology K]
-    (q : ComplexTorus L → ComplexTorus K) (g : V →L[ℂ] W)
+    (q : ComplexTorus L → ComplexTorus K) (g : V → W) (hg : ContDiff ℂ ω g)
     (hq : ∀ x, q (QuotientAddGroup.mk x) = QuotientAddGroup.mk (g x)) :
     let _ := torusChartedSpace L
     let _ := torusChartedSpace K
@@ -109,7 +168,7 @@ public theorem torus_contMDiff_of_lift (L : Submodule ℤ V) (K : Submodule ℤ 
     have heq : q ∘ QuotientAddGroup.mk = (QuotientAddGroup.mk (s := K.toAddSubgroup)) ∘ g :=
       funext hq
     rw [heq]
-    exact QuotientAddGroup.continuous_mk.comp g.continuous
+    exact QuotientAddGroup.continuous_mk.comp hg.continuous
   apply contMDiff_iff.2
   refine ⟨hqcont, ?_⟩
   intro x y
@@ -123,7 +182,7 @@ public theorem torus_contMDiff_of_lift (L : Submodule ℤ V) (K : Submodule ℤ 
   have hcont : ContinuousOn (e' ∘ q ∘ e.symm) s :=
     e'.continuousOn.comp (hqcont.comp_continuousOn (e.symm.continuousOn.mono inter_subset_left))
       (fun _ h => h.2)
-  apply contDiffOn_of_lattice_displacement (L := K) hs hcont g.contDiff
+  apply contDiffOn_of_lattice_displacement (L := K) hs hcont hg.contDiffOn
   intro z hz
   let p := QuotientAddGroup.mk' K.toAddSubgroup
   change ((e' ∘ q ∘ e.symm) z - g z) ∈ K.toAddSubgroup
@@ -138,6 +197,16 @@ public theorem torus_contMDiff_of_lift (L : Submodule ℤ V) (K : Submodule ℤ 
       (congrFun he' _).symm.trans (e'.left_inv hz.2)
     _ = q (QuotientAddGroup.mk z) := congrArg q (congrFun he z)
     _ = _ := hq z
+
+/-- A map of actual torus quotients induced by a continuous complex-linear lift is analytic. -/
+public theorem torus_contMDiff_of_lift (L : Submodule ℤ V) (K : Submodule ℤ W)
+    [DiscreteTopology L] [DiscreteTopology K]
+    (q : ComplexTorus L → ComplexTorus K) (g : V →L[ℂ] W)
+    (hq : ∀ x, q (QuotientAddGroup.mk x) = QuotientAddGroup.mk (g x)) :
+    let _ := torusChartedSpace L
+    let _ := torusChartedSpace K
+    ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, W) ω q :=
+  torus_contMDiff_of_analytic_lift L K q g g.contDiff hq
 
 section
 
