@@ -1,0 +1,674 @@
+module
+
+public import Mathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.Topology.Algebra.Group.Quotient
+public import Mathlib.Topology.LocallyConstant.Basic
+
+/-!
+# Continuous first cohomology and inflation–restriction
+
+The public maps act on Mathlib's `continuousCohomology 1`. To prove exactness
+for discrete coefficients, evaluate a homogeneous invariant cocycle at
+`(1, g)` and identify its class with the class of a locally constant
+inhomogeneous cocycle. The comparison respects Mathlib's induced maps,
+so the abstract degree-one inflation–restriction sequence applies.
+
+See Fontaine and Ouyang, *Theory of p-adic Galois Representations*, Proposition 0.107.
+-/
+
+@[expose] public section
+noncomputable section
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+
+universe u
+
+section AlgebraicComparison
+
+open CategoryTheory Rep Representation groupCohomology
+
+variable {k G H : Type u} [CommRing k] [Group G] [Group H]
+  [TopologicalSpace G] [TopologicalSpace H]
+
+/-- Locally constant cocycles, with the coefficient module viewed as discrete. -/
+private def locallyConstantCocycles (A : Rep k G) : Submodule k (cocycles₁ A) where
+  carrier := {z | IsLocallyConstant (z : G → A)}
+  zero_mem' := IsLocallyConstant.zero
+  add_mem' ha hb := ha.add hb
+  smul_mem' a _z hz := hz.comp (fun x => a • x)
+
+/-- Continuous degree-one cohomology, canonically inside abstract H¹. -/
+private def continuousClasses (A : Rep k G) : Submodule k (H1 A) :=
+  (locallyConstantCocycles A).map (H1π A).hom
+
+private theorem mem_continuousClasses_iff (A : Rep k G) (x : H1 A) :
+    x ∈ continuousClasses A ↔ ∃ z : cocycles₁ A, IsLocallyConstant (z : G → A) ∧ H1π A z = x :=
+  Iff.rfl
+
+private theorem map_mem_continuousClasses (f : G →* H) (hf : Continuous f)
+    {A : Rep k H} {B : Rep k G} (φ : res f A ⟶ B)
+    {x : H1 A} (hx : x ∈ continuousClasses A) :
+    groupCohomology.map f φ 1 x ∈ continuousClasses B := by
+  obtain ⟨z,hz,rfl⟩ := (mem_continuousClasses_iff A x).1 hx
+  refine ⟨mapCocycles₁ f φ z, ?_, ?_⟩
+  · change IsLocallyConstant (mapCocycles₁ f φ z : G → B)
+    rw [coe_mapCocycles₁]
+    exact (hz.comp_continuous hf).comp φ.hom.toLinearMap
+  · exact (H1π_comp_map_apply f φ z).symm
+
+/-- Functoriality on continuous classes for a continuous group homomorphism. -/
+private def mapContinuous (f : G →* H) (hf : Continuous f)
+    {A : Rep k H} {B : Rep k G} (φ : res f A ⟶ B) :
+    continuousClasses A →ₗ[k] continuousClasses B :=
+  ((groupCohomology.map f φ 1).hom.comp (continuousClasses A).subtype).codRestrict _
+    (fun x => map_mem_continuousClasses f hf φ x.prop)
+
+private theorem coboundary_locallyConstant (A : Rep k G)
+    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    {z : G → A} (hz : z ∈ coboundaries₁ A) : IsLocallyConstant z := by
+  obtain ⟨a,ha⟩ := hz
+  subst z
+  exact (horbit a).sub (IsLocallyConstant.const a)
+
+private theorem cocycle_locallyConstant_iff_class (A : Rep k G)
+    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (z : cocycles₁ A) :
+    H1π A z ∈ continuousClasses A ↔ IsLocallyConstant (z : G → A) := by
+  constructor
+  · intro h
+    obtain ⟨z',hz',he⟩ := (mem_continuousClasses_iff A (H1π A z)).1 h
+    have hd := coboundary_locallyConstant A horbit ((H1π_eq_iff z z').1 he.symm)
+    convert hd.add hz' using 1
+    ext g
+    exact (sub_add_cancel _ _).symm
+  · intro h
+    exact ⟨z,h,rfl⟩
+
+variable (A : Rep k G) (N : Subgroup G) [N.Normal]
+
+/-- The inflation on continuous H¹. The quotient carries its quotient topology. -/
+private def inflation :
+    continuousClasses (A.quotientToInvariants N) →ₗ[k] continuousClasses A :=
+  mapContinuous (QuotientGroup.mk' N) QuotientGroup.continuous_mk
+    (Rep.ofHom (A.ρ.quotientToInvariants_lift N))
+
+/-- The restriction on continuous H¹ to the normal subgroup. -/
+private def restriction :
+    continuousClasses A →ₗ[k] continuousClasses (res N.subtype A) :=
+  mapContinuous N.subtype continuous_subtype_val (𝟙 _)
+
+private theorem inflation_injective : Function.Injective (inflation A N) := by
+  intro x y h
+  apply Subtype.ext
+  exact (ModuleCat.mono_iff_injective (H1InfRes A N).f).1 inferInstance
+    (congrArg Subtype.val h)
+
+private theorem continuous_of_inflation_continuous
+    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    {x : H1 (A.quotientToInvariants N)}
+    (hx : (H1InfRes A N).f x ∈ continuousClasses A) :
+    x ∈ continuousClasses (A.quotientToInvariants N) := by
+  induction x using H1_induction_on with
+  | h z =>
+      let φ : res (QuotientGroup.mk' N) (A.quotientToInvariants N) ⟶ A :=
+        Rep.ofHom (A.ρ.quotientToInvariants_lift N)
+      have e : (H1InfRes A N).f (H1π _ z) =
+          H1π A (mapCocycles₁ (QuotientGroup.mk' N) φ z) :=
+        H1π_comp_map_apply _ φ z
+      rw [e] at hx
+      have hc := (cocycle_locallyConstant_iff_class A horbit _).1 hx
+      refine ⟨z, ?_, rfl⟩
+      have hpre : IsLocallyConstant ((z : G ⧸ N → A.quotientToInvariants N) ∘
+          (QuotientGroup.mk : G → G ⧸ N)) := by
+        apply IsLocallyConstant.desc _ Subtype.val _ Subtype.val_injective
+        rw [coe_mapCocycles₁] at hc
+        exact hc
+      intro U
+      exact (QuotientGroup.isQuotientMap_mk N).isOpen_preimage.1 (hpre U)
+
+/-- Continuous inflation–restriction in degree one, with no finiteness
+restriction on the discrete coefficient module. -/
+private theorem inflation_restriction_exact
+    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
+    Function.Exact (inflation A N) (restriction A N) := by
+  have he : Function.Exact (H1InfRes A N).f (H1InfRes A N).g :=
+    (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).1 (H1InfRes_exact A N)
+  intro x
+  constructor
+  · intro hx
+    have hx' : (H1InfRes A N).g x.val = 0 := congrArg Subtype.val hx
+    obtain ⟨y,hy⟩ := (he _).1 hx'
+    refine ⟨⟨y, continuous_of_inflation_continuous A N horbit (by simpa only [hy] using x.prop)⟩, ?_⟩
+    exact Subtype.ext hy
+  · rintro ⟨y,rfl⟩
+    exact Subtype.ext ((he _).2 ⟨y.val,rfl⟩)
+
+end AlgebraicComparison
+
+section NativeContinuous
+
+open CategoryTheory TopRep ContRepresentation
+open scoped Topology
+
+variable {k G : Type u} [CommRing k] [TopologicalSpace k] [Group G]
+  [TopologicalSpace G] [IsTopologicalGroup G]
+
+private abbrev underlyingRep (A : TopRep k G) : Rep k G :=
+  Rep.of A.ρ.toRepresentation
+
+variable (A : TopRep k G)
+
+private abbrev HomCo (i : ℕ) := (TopRep.homogeneousCochains A).X i
+
+private abbrev forgetTopology : TopModuleCat k ⥤ ModuleCat k :=
+  forget₂ (TopModuleCat k) (ModuleCat k)
+
+private abbrev topShort := (TopRep.homogeneousCochains A).sc' 0 1 2
+
+private abbrev shapeShort := (TopRep.homogeneousCochains A).sc 1
+
+private def topScIso : shapeShort A ≅ topShort A :=
+  (TopRep.homogeneousCochains A).isoSc' 0 1 2
+    ((ComplexShape.up ℕ).prev_eq' (show (ComplexShape.up ℕ).Rel 0 1 from rfl))
+    ((ComplexShape.up ℕ).next_eq' (show (ComplexShape.up ℕ).Rel 1 2 from rfl))
+
+private theorem topScIso_middle : (topScIso A).hom.τ₂ = 𝟙 _ := rfl
+
+private abbrev algShort := (topShort A).map (forgetTopology (k := k))
+
+private abbrev cycleKer := (algShort A).g.hom.ker
+
+private def eval₀ (f : HomCo A 0) (x : G) : A := f.val x
+
+private def eval₁ (f : HomCo A 1) (x y : G) : A := f.val x y
+
+private def eval₂ (f : HomCo A 2) (x y z : G) : A := f.val x y z
+
+private theorem eval_d₀ (f : HomCo A 0) (x y : G) :
+    eval₁ A ((TopRep.homogeneousCochains A).d 0 1 f) x y =
+      eval₀ A f y - eval₀ A f x := by
+  unfold eval₁ eval₀
+  rw [TopRep.homogeneousCochains.d_apply]
+  rfl
+
+private theorem eval_d₁ (f : HomCo A 1) (x y z : G) :
+    eval₂ A ((TopRep.homogeneousCochains A).d 1 2 f) x y z =
+      eval₁ A f y z - (eval₁ A f x z - eval₁ A f x y) := by
+  unfold eval₂ eval₁
+  rw [TopRep.homogeneousCochains.d_apply]
+  rfl
+
+private theorem eval₀_equivariant (f : HomCo A 0) (g x : G) :
+    A.ρ g (eval₀ A f (g⁻¹*x)) = eval₀ A f x := by
+  have h : A.ρ.coind₁ g f.val = f.val := f.prop g
+  exact DFunLike.congr_fun h x
+
+private theorem eval₁_equivariant (f : HomCo A 1) (g x y : G) :
+    A.ρ g (eval₁ A f (g⁻¹*x) (g⁻¹*y)) = eval₁ A f x y := by
+  have h : A.ρ.coind₁.coind₁ g f.val = f.val := f.prop g
+  exact DFunLike.congr_fun (DFunLike.congr_fun h x) y
+
+private theorem eval₀_at (f : HomCo A 0) (x : G) :
+    eval₀ A f x = A.ρ x (eval₀ A f 1) := by
+  simpa only [inv_mul_cancel] using (eval₀_equivariant A f x x).symm
+
+private theorem eval₁_at (f : HomCo A 1) (x y : G) :
+    eval₁ A f x y = A.ρ x (eval₁ A f 1 (x⁻¹*y)) := by
+  simpa only [inv_mul_cancel] using (eval₁_equivariant A f x x y).symm
+
+section Discrete
+
+variable [DiscreteTopology A]
+
+private def kernelToCocycle (f : cycleKer A) :
+    locallyConstantCocycles (underlyingRep A) := by
+  let c : G → A := eval₁ A f.val 1
+  have hc : c ∈ groupCohomology.cocycles₁ (underlyingRep A) := by
+    rw [groupCohomology.mem_cocycles₁_iff]
+    intro x y
+    have h0 := congrArg (fun t : HomCo A 2 => eval₂ A t 1 x (x*y))
+      (LinearMap.mem_ker.mp f.prop)
+    change eval₂ A ((TopRep.homogeneousCochains A).d 1 2 f.val) 1 x (x*y) = 0 at h0
+    rw [eval_d₁, eval₁_at A f.val x (x*y), inv_mul_cancel_left] at h0
+    change c (x*y) = A.ρ x (c y) + c x
+    change A.ρ x (c y) - (c (x*y) - c x) = 0 at h0
+    exact (sub_eq_iff_eq_add.mp (sub_eq_zero.mp h0).symm)
+  exact ⟨⟨c,hc⟩, (IsLocallyConstant.iff_continuous c).2 (f.val.val 1).continuous⟩
+
+private theorem kernelToCocycle_apply (f : cycleKer A) (g : G) :
+    (kernelToCocycle A f).val g = eval₁ A f.val 1 g := rfl
+
+variable (hact : Continuous (fun z : G × A => A.ρ z.1 z.2))
+
+private def homOneOf (c : locallyConstantCocycles (underlyingRep A)) : HomCo A 1 := by
+  let z : C(G,A) := ⟨_, (IsLocallyConstant.iff_continuous _).1 c.prop⟩
+  let q : C(G × G,A) :=
+    ⟨fun p => A.ρ p.1 (z (p.1⁻¹*p.2)), hact.comp
+      (continuous_fst.prodMk (z.continuous.comp (continuous_fst.inv.mul continuous_snd)))⟩
+  refine ⟨q.curry,?_⟩
+  intro g
+  apply ContinuousMap.ext fun x => ContinuousMap.ext fun y => ?_
+  change A.ρ g (A.ρ (g⁻¹*x) (c.val ((g⁻¹*x)⁻¹*(g⁻¹*y)))) =
+      A.ρ x (c.val (x⁻¹*y))
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
+  congr 2
+  group
+
+private theorem eval_homOneOf (c : locallyConstantCocycles (underlyingRep A)) (x y : G) :
+    eval₁ A (homOneOf A hact c) x y = A.ρ x (c.val (x⁻¹*y)) := rfl
+
+private def cocycleToKernel (c : locallyConstantCocycles (underlyingRep A)) :
+    cycleKer A := by
+  refine ⟨homOneOf A hact c, ?_⟩
+  rw [LinearMap.mem_ker]
+  apply Subtype.ext
+  apply ContinuousMap.ext fun x => ContinuousMap.ext fun y => ContinuousMap.ext fun z => ?_
+  change eval₂ A ((TopRep.homogeneousCochains A).d 1 2 (homOneOf A hact c)) x y z = 0
+  rw [eval_d₁, eval_homOneOf, eval_homOneOf, eval_homOneOf]
+  have hc := (groupCohomology.mem_cocycles₁_iff (c.val : G → A)).1 c.val.prop
+    (x⁻¹*y) (y⁻¹*z)
+  have e : (x⁻¹*y)*(y⁻¹*z)=x⁻¹*z := by group
+  rw [e] at hc
+  change c.val (x⁻¹*z) = A.ρ (x⁻¹*y) (c.val (y⁻¹*z)) + c.val (x⁻¹*y) at hc
+  rw [hc, map_add, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
+  abel
+
+private def kernelEquiv : cycleKer A ≃ₗ[k] locallyConstantCocycles (underlyingRep A) where
+  toFun := kernelToCocycle A
+  invFun := cocycleToKernel A hact
+  left_inv f := by
+    apply Subtype.ext
+    apply Subtype.ext
+    apply ContinuousMap.ext fun x => ContinuousMap.ext fun y => ?_
+    change eval₁ A (homOneOf A hact (kernelToCocycle A f)) x y = eval₁ A f.val x y
+    rw [eval_homOneOf, kernelToCocycle_apply, ← eval₁_at]
+  right_inv c := by
+    apply Subtype.ext
+    apply Subtype.ext
+    funext g
+    change eval₁ A (homOneOf A hact c) 1 g = c.val g
+    simp only [eval_homOneOf, map_one, inv_one, one_mul]
+    rfl
+  map_add' f f' := by
+    apply Subtype.ext
+    apply Subtype.ext
+    rfl
+  map_smul' a f := by
+    apply Subtype.ext
+    apply Subtype.ext
+    rfl
+
+private def orbitZero (a : A) : HomCo A 0 := by
+  refine ⟨⟨fun x => A.ρ x a, hact.comp (continuous_id.prodMk continuous_const)⟩, ?_⟩
+  intro g
+  apply ContinuousMap.ext fun x => ?_
+  change A.ρ g (A.ρ (g⁻¹*x) a) = A.ρ x a
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
+
+omit [DiscreteTopology A] in
+private theorem eval_orbitZero (a : A) (x : G) :
+    eval₀ A (orbitZero A hact a) x = A.ρ x a := rfl
+
+private def classMap : locallyConstantCocycles (underlyingRep A) →ₗ[k]
+    continuousClasses (underlyingRep A) :=
+  ((groupCohomology.H1π (underlyingRep A)).hom.comp (locallyConstantCocycles
+    (underlyingRep A)).subtype).codRestrict _ (fun z => ⟨z.val,z.prop,rfl⟩)
+
+omit [IsTopologicalGroup G] [DiscreteTopology A] in
+private theorem classMap_surjective : Function.Surjective (classMap A) := by
+  intro x
+  obtain ⟨z,hz,he⟩ := x.prop
+  exact ⟨⟨z,hz⟩,Subtype.ext he⟩
+
+private def cycleClass : cycleKer A →ₗ[k] continuousClasses (underlyingRep A) :=
+  (classMap A).comp (kernelEquiv A hact).toLinearMap
+
+private theorem cycleClass_surjective : Function.Surjective (cycleClass A hact) :=
+  (classMap_surjective A).comp (kernelEquiv A hact).surjective
+
+private theorem ker_cycleClass :
+    LinearMap.ker (cycleClass A hact) = (algShort A).moduleCatToCycles.range := by
+  ext z
+  change cycleClass A hact z = 0 ↔ ∃ f : HomCo A 0, (algShort A).moduleCatToCycles f = z
+  have he : cycleClass A hact z = 0 ↔
+      ((kernelToCocycle A z).val : G → A) ∈ groupCohomology.coboundaries₁ (underlyingRep A) := by
+    let t := (kernelToCocycle A z).val
+    change cycleClass A hact z = 0 ↔ (t : G → A) ∈ _
+    rw [← groupCohomology.H1π_eq_zero_iff]
+    constructor
+    · exact congrArg Subtype.val
+    · intro ht
+      apply Subtype.ext
+      exact ht
+  rw [he]
+  constructor
+  · rintro ⟨a,ha⟩
+    let f := orbitZero A hact a
+    refine ⟨f, ?_⟩
+    apply (kernelEquiv A hact).injective
+    apply Subtype.ext
+    apply Subtype.ext
+    funext g
+    change eval₁ A ((TopRep.homogeneousCochains A).d 0 1 f) 1 g = eval₁ A z.val 1 g
+    rw [eval_d₀, eval_orbitZero, eval_orbitZero, map_one]
+    exact congrFun ha g
+  · rintro ⟨f,rfl⟩
+    refine ⟨eval₀ A f 1, ?_⟩
+    funext g
+    change A.ρ g (eval₀ A f 1) - eval₀ A f 1 =
+      eval₁ A ((TopRep.homogeneousCochains A).d 0 1 f) 1 g
+    rw [eval_d₀, eval₀_at A f g]
+
+private def quotientComparison : (cycleKer A ⧸ (algShort A).moduleCatToCycles.range) ≃ₗ[k]
+    continuousClasses (underlyingRep A) :=
+  LinearEquiv.ofBijective
+    ((algShort A).moduleCatToCycles.range.liftQ (cycleClass A hact) (ker_cycleClass A hact).ge)
+    ⟨LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot' _ _ (ker_cycleClass A hact).symm),
+      by
+        intro x
+        obtain ⟨z,rfl⟩ := cycleClass_surjective A hact x
+        exact ⟨_, Submodule.liftQ_apply _ _ z⟩⟩
+
+private abbrev topHomData := (topShort A).homologyData.left
+
+private abbrev mappedHomData := (topHomData A).map forgetTopology
+
+private def unforgetCycles :
+    forgetTopology.obj (topHomData A).K ≅ (algShort A).cycles :=
+  (mappedHomData A).cyclesIso.symm
+
+private def unforgetHomology :
+    forgetTopology.obj (topHomData A).H ≅ (algShort A).homology :=
+  (mappedHomData A).homologyIso.symm
+
+private def algebraicCycles :
+    (forgetTopology (k := k)).obj (shapeShort A).cycles ≅
+      (algShort A).moduleCatLeftHomologyData.K :=
+  forgetTopology.mapIso (ShortComplex.cyclesMapIso (topScIso A)) ≪≫
+    forgetTopology.mapIso (topHomData A).cyclesIso ≪≫
+    unforgetCycles A ≪≫ (algShort A).moduleCatCyclesIso
+
+private def algebraicHomology :
+    (forgetTopology (k := k)).obj (shapeShort A).homology ≅
+      (algShort A).moduleCatLeftHomologyData.H :=
+  forgetTopology.mapIso (ShortComplex.homologyMapIso (topScIso A)) ≪≫
+    forgetTopology.mapIso (topHomData A).homologyIso ≪≫
+    unforgetHomology A ≪≫ (algShort A).moduleCatHomologyIso
+
+omit [DiscreteTopology A] in
+private theorem algebraicCycles_i :
+    (algebraicCycles A).hom ≫ (algShort A).moduleCatLeftHomologyData.i =
+      forgetTopology.map (shapeShort A).iCycles := by
+  have hc : (unforgetCycles A).hom ≫ (algShort A).iCycles =
+      forgetTopology.map (topHomData A).i :=
+    (mappedHomData A).cyclesIso_inv_comp_iCycles
+  simp only [algebraicCycles, Iso.trans_hom, Category.assoc, Functor.mapIso_hom,
+    ShortComplex.moduleCatCyclesIso_hom_i, hc, ← Functor.map_comp]
+  congr 1
+  rw [ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i]
+  change ShortComplex.cyclesMap (topScIso A).hom ≫ (topShort A).iCycles = _
+  rw [ShortComplex.cyclesMap_i, topScIso_middle]
+  exact Category.comp_id _
+
+omit [DiscreteTopology A] in
+private theorem algebraicHomology_π :
+    forgetTopology.map (shapeShort A).homologyπ ≫ (algebraicHomology A).hom =
+      (algebraicCycles A).hom ≫ (algShort A).moduleCatLeftHomologyData.π := by
+  have hn : (shapeShort A).homologyπ ≫
+      (ShortComplex.homologyMapIso (topScIso A)).hom =
+    (ShortComplex.cyclesMapIso (topScIso A)).hom ≫ (topShort A).homologyπ :=
+    ShortComplex.homologyπ_naturality (topScIso A).hom
+  have ht := congrArg (forgetTopology (k := k)).map
+    (topHomData A).homologyπ_comp_homologyIso_hom
+  simp only [Functor.map_comp] at ht
+  have hm : forgetTopology.map (topHomData A).π ≫ (unforgetHomology A).hom =
+      (unforgetCycles A).hom ≫ (algShort A).homologyπ :=
+    (mappedHomData A).π_comp_homologyIso_inv
+  simp only [algebraicHomology, algebraicCycles, Iso.trans_hom, Category.assoc, Functor.mapIso_hom]
+  rw [← Functor.map_comp_assoc, hn]
+  simp only [Functor.map_comp, Category.assoc]
+  simp only [reassoc_of% ht, reassoc_of% hm, ShortComplex.π_moduleCatCyclesIso_hom]
+
+private def comparison : continuousCohomology 1 A ≃ₗ[k] continuousClasses (underlyingRep A) :=
+  (algebraicHomology A).toLinearEquiv.trans (quotientComparison A hact)
+
+private def representedCycle (z : (shapeShort A).cycles) : cycleKer A :=
+  (algebraicCycles A).hom z
+
+omit [DiscreteTopology A] in
+private theorem algebraicCycles_apply_val (z : (shapeShort A).cycles) :
+    (representedCycle A z).val = (shapeShort A).iCycles z := by
+  have e := congr($(algebraicCycles_i A) z)
+  exact e
+
+private theorem comparison_apply_π (z : (shapeShort A).cycles) :
+    comparison A hact ((shapeShort A).homologyπ z) =
+      cycleClass A hact (representedCycle A z) := by
+  have e := congr($(algebraicHomology_π A) z)
+  change (algebraicHomology A).hom ((shapeShort A).homologyπ z) =
+    (algShort A).moduleCatToCycles.range.mkQ ((algebraicCycles A).hom z) at e
+  change quotientComparison A hact ((algebraicHomology A).hom
+    ((shapeShort A).homologyπ z)) = _
+  rw [e]
+  rfl
+
+end Discrete
+
+section Naturality
+
+variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+  {X : TopRep k G} {Y : TopRep k H} [DiscreteTopology X] [DiscreteTopology Y]
+variable (φ : H →ₜ* G) (f : TopRep.res (φ : H →* G) X ⟶ Y)
+
+private abbrev underlyingHom : Rep.res (φ : H →* G) (underlyingRep X) ⟶ underlyingRep Y :=
+  Rep.ofHom f.hom.toIntertwiningMap
+
+omit [DiscreteTopology X] [DiscreteTopology Y] in
+private theorem cochainsMap_eval (F : HomCo X 1) (a b : H) :
+    eval₁ Y ((_root_.ContinuousCohomology.cochainsMap φ f).f 1 F) a b =
+      f.hom (eval₁ X F (φ a) (φ b)) := rfl
+
+private def nativeCyclesMap : (shapeShort X).cycles ⟶ (shapeShort Y).cycles :=
+  _root_.ContinuousCohomology.cocyclesMap φ f 1
+
+omit [DiscreteTopology X] [DiscreteTopology Y] in
+private theorem cyclesMap_val (z : (shapeShort X).cycles) :
+    (shapeShort Y).iCycles (nativeCyclesMap φ f z) =
+      (_root_.ContinuousCohomology.cochainsMap φ f).f 1 ((shapeShort X).iCycles z) :=
+  congr($(HomologicalComplex.cyclesMap_i (_root_.ContinuousCohomology.cochainsMap φ f) 1) z)
+
+private theorem mapCocycles_kernelToCocycle (z : (shapeShort X).cycles) :
+    (kernelToCocycle Y (representedCycle Y (nativeCyclesMap φ f z))).val =
+    groupCohomology.mapCocycles₁ (φ : H →* G) (underlyingHom φ f)
+      (kernelToCocycle X (representedCycle X z)).val := by
+  apply Subtype.ext
+  funext g
+  change eval₁ Y (representedCycle Y (nativeCyclesMap φ f z)).val 1 g =
+    f.hom (eval₁ X (representedCycle X z).val 1 (φ g))
+  rw [algebraicCycles_apply_val, algebraicCycles_apply_val, cyclesMap_val]
+  let F : HomCo X 1 := (shapeShort X).iCycles z
+  change eval₁ Y ((_root_.ContinuousCohomology.cochainsMap φ f).f 1 F) 1 g =
+    f.hom (eval₁ X F 1 (φ g))
+  rw [cochainsMap_eval, map_one]
+
+private theorem comparison_natural
+    (hx : Continuous (fun z : G × X => X.ρ z.1 z.2))
+    (hy : Continuous (fun z : H × Y => Y.ρ z.1 z.2))
+    (x : continuousCohomology 1 X) :
+    comparison Y hy (_root_.ContinuousCohomology.map φ f 1 x) =
+      mapContinuous (φ : H →* G) φ.continuous_toFun (underlyingHom φ f)
+        (comparison X hx x) := by
+  have hsurj : Function.Surjective
+      (fun z : (shapeShort X).cycles => (shapeShort X).homologyπ z) :=
+    (ModuleCat.epi_iff_surjective (forgetTopology.map (shapeShort X).homologyπ)).1 inferInstance
+  obtain ⟨z,rfl⟩ := hsurj x
+  have e := congr($(_root_.ContinuousCohomology.π_map φ f 1) z)
+  change _root_.ContinuousCohomology.map φ f 1 ((shapeShort X).homologyπ z) =
+    (shapeShort Y).homologyπ (nativeCyclesMap φ f z) at e
+  rw [e, comparison_apply_π, comparison_apply_π]
+  apply Subtype.ext
+  change groupCohomology.H1π _ (kernelToCocycle Y (representedCycle Y (nativeCyclesMap φ f z))).val =
+    groupCohomology.map (φ : H →* G) (underlyingHom φ f) 1
+      (groupCohomology.H1π _ (kernelToCocycle X (representedCycle X z)).val)
+  rw [groupCohomology.H1π_comp_map_apply, mapCocycles_kernelToCocycle]
+
+end Naturality
+
+section DiscreteLift
+
+variable [DiscreteTopology k] {H : Type u} [Group H] [TopologicalSpace H]
+
+/-- Equip a representation over a discrete coefficient ring with the
+discrete topology on its coefficient module. -/
+def discreteTopRep (A : Rep.{u,u,u} k G) : TopRep.{u,u,u} k G := by
+  letI : TopologicalSpace A.V := ⊥
+  letI : DiscreteTopology A.V := ⟨rfl⟩
+  letI : ContinuousSMul k A.V := ⟨continuous_of_discreteTopology⟩
+  refine TopRep.of (X := A.V)
+    ⟨{toFun := fun g => ⟨A.ρ g, continuous_of_discreteTopology⟩,
+       map_one' := ?_, map_mul' := ?_}⟩
+  · ext x
+    change A.ρ 1 x = x
+    rw [map_one]
+    rfl
+  · intro x y
+    ext a
+    change A.ρ (x*y) a = A.ρ x (A.ρ y a)
+    rw [map_mul]
+    rfl
+
+instance (A : Rep.{u,u,u} k G) : DiscreteTopology (discreteTopRep A) := ⟨rfl⟩
+
+omit [IsTopologicalGroup G] in
+theorem discreteTopRep_action_continuous (A : Rep.{u,u,u} k G)
+    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
+    Continuous (fun z : G × discreteTopRep A => (discreteTopRep A).ρ z.1 z.2) :=
+  continuous_prod_of_discrete_right.2 (fun a =>
+    (show IsLocallyConstant (fun g => (discreteTopRep A).ρ g a) from horbit a).continuous)
+
+/-- Regard an equivariant linear map of discrete modules as a morphism
+of topological representations. -/
+def discreteTopHom {f : H →* G} {X : Rep.{u,u,u} k G} {Y : Rep.{u,u,u} k H}
+    (φ : Rep.res f X ⟶ Y) : TopRep.res f (discreteTopRep X) ⟶ discreteTopRep Y := by
+  let ℓ : TopRep.res f (discreteTopRep X) →L[k] discreteTopRep Y :=
+    ⟨φ.hom.toLinearMap, continuous_of_discreteTopology⟩
+  let η : (TopRep.res f (discreteTopRep X)).ρ →ⁱL (discreteTopRep Y).ρ :=
+    ⟨ℓ, fun g => ContinuousLinearMap.ext
+      (LinearMap.congr_fun (φ.hom.isIntertwining' g))⟩
+  exact ConcreteCategory.ofHom (C := TopRep.{u,u,u} k H)
+    (X := TopRep.res f (discreteTopRep X)) (Y := discreteTopRep Y) η
+
+section
+
+variable (A : Rep.{u,u,u} k G) (N : Subgroup G) [N.Normal]
+
+omit [DiscreteTopology k] [TopologicalSpace k] [IsTopologicalGroup G] in
+private theorem quotient_orbit_locallyConstant
+    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (a : A.quotientToInvariants N) :
+    IsLocallyConstant (fun x : G ⧸ N => (A.quotientToInvariants N).ρ x a) := by
+  let ρ := A.quotientToInvariants N
+  let u : G ⧸ N → ρ := fun x => ρ.ρ x a
+  have h : IsLocallyConstant (u ∘ (QuotientGroup.mk : G → G ⧸ N)) :=
+    IsLocallyConstant.desc _ Subtype.val (horbit a.val) Subtype.val_injective
+  intro s
+  exact (QuotientGroup.isQuotientMap_mk N).isOpen_preimage.1 (h s)
+
+end
+
+section InflationRestriction
+
+variable (A : Rep.{u,u,u} k G) (N : Subgroup G) [N.Normal]
+
+private abbrev quotientProjection : G →ₜ* G ⧸ N :=
+  ⟨QuotientGroup.mk' N, QuotientGroup.continuous_mk⟩
+
+private abbrev subgroupInclusion : N →ₜ* G :=
+  ⟨N.subtype, continuous_subtype_val⟩
+
+/-- Inflation is Mathlib's continuous-cohomology map for the quotient
+projection and the inclusion of invariant coefficients. -/
+def nativeInflation :
+    continuousCohomology (k := k) (G := G ⧸ N) 1 (discreteTopRep (A.quotientToInvariants N)) ⟶
+      continuousCohomology (k := k) (G := G) 1 (discreteTopRep A) :=
+  _root_.ContinuousCohomology.map (k := k) (G := G ⧸ N) (H := G)
+    ⟨QuotientGroup.mk' N, QuotientGroup.continuous_mk⟩
+    (discreteTopHom (Rep.ofHom (A.ρ.quotientToInvariants_lift N))) 1
+
+/-- Restriction is Mathlib's continuous-cohomology map for the subgroup
+inclusion and the identity on the restricted coefficients. -/
+def nativeRestriction :
+    continuousCohomology (k := k) (G := G) 1 (discreteTopRep A) ⟶
+      continuousCohomology (k := k) (G := N) 1 (discreteTopRep (Rep.res N.subtype A)) :=
+  _root_.ContinuousCohomology.map (k := k) (G := G) (H := N)
+    ⟨N.subtype, continuous_subtype_val⟩
+    (discreteTopHom (𝟙 _ : Rep.res N.subtype A ⟶ _)) 1
+
+private def discComparison (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
+    continuousCohomology (k := k) (G := G) 1 (discreteTopRep A) ≃ₗ[k] continuousClasses A :=
+  comparison _ (discreteTopRep_action_continuous A horbit)
+
+variable (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+
+omit [TopologicalSpace k] [IsTopologicalGroup G] [DiscreteTopology k] [N.Normal] in
+include horbit in
+private theorem restricted_orbit_locallyConstant (a : Rep.res N.subtype A) :
+    IsLocallyConstant (fun g : N => (Rep.res N.subtype A).ρ g a) :=
+  (horbit a).comp_continuous continuous_subtype_val
+
+private theorem inflation_natural
+    (x : continuousCohomology (k := k) (G := G ⧸ N) 1 (discreteTopRep (A.quotientToInvariants N))) :
+    discComparison A horbit (nativeInflation A N x) =
+      inflation A N (discComparison (A.quotientToInvariants N)
+        (quotient_orbit_locallyConstant A N horbit) x) :=
+  comparison_natural (quotientProjection (G := G) N) _
+    (discreteTopRep_action_continuous _ (quotient_orbit_locallyConstant A N horbit))
+    (discreteTopRep_action_continuous A horbit) x
+
+omit [N.Normal] in
+private theorem restriction_natural (x : continuousCohomology (k := k) (G := G) 1 (discreteTopRep A)) :
+    discComparison (Rep.res N.subtype A) (restricted_orbit_locallyConstant A N horbit)
+      (nativeRestriction A N x) = restriction A N (discComparison A horbit x) :=
+  comparison_natural (subgroupInclusion (G := G) N) _
+    (discreteTopRep_action_continuous A horbit)
+    (discreteTopRep_action_continuous _ (restricted_orbit_locallyConstant A N horbit)) x
+
+include horbit in
+/-- The degree-one continuous inflation–restriction exact sequence for a
+discrete module with continuous action. No finiteness of the group or
+coefficient module is required. -/
+theorem native_inflation_restriction :
+    Function.Injective (nativeInflation A N) ∧
+      Function.Exact (nativeInflation A N) (nativeRestriction A N) := by
+  let e₀ := discComparison (A.quotientToInvariants N) (quotient_orbit_locallyConstant A N horbit)
+  let e₁ := discComparison A horbit
+  let e₂ := discComparison (Rep.res N.subtype A) (restricted_orbit_locallyConstant A N horbit)
+  have hi (x) : e₁ (nativeInflation A N x) = inflation A N (e₀ x) :=
+    inflation_natural A N horbit x
+  have hr (x) : e₂ (nativeRestriction A N x) = restriction A N (e₁ x) :=
+    restriction_natural A N horbit x
+  refine ⟨?_, ?_⟩
+  · intro x y he
+    apply e₀.injective
+    apply inflation_injective A N
+    rw [← hi, ← hi, he]
+  · intro x
+    constructor
+    · intro h
+      have he : restriction A N (e₁ x) = 0 := by rw [← hr, h, map_zero]
+      obtain ⟨y,hy⟩ := (inflation_restriction_exact A N horbit (e₁ x)).1 he
+      obtain ⟨z,rfl⟩ := e₀.surjective y
+      exact ⟨z,e₁.injective ((hi z).trans hy)⟩
+    · rintro ⟨z,rfl⟩
+      apply e₂.injective
+      rw [map_zero, hr, hi]
+      exact (inflation_restriction_exact A N horbit _).2 ⟨e₀ z,rfl⟩
+
+end InflationRestriction
+
+end DiscreteLift
+
+end NativeContinuous
+
+end TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
