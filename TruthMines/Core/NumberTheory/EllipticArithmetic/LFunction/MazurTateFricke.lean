@@ -63,9 +63,9 @@ private theorem infty_val : (maninCuspAt 1).val = (OnePoint.infty : OnePoint ℝ
 private theorem reciprocity_infty (N m u v d : ℕ) [NeZero N] [NeZero m] (h : m*d = 1+N*u*v)
     (hA : ((reciprocitySL N m u v d h : Mat2)*frickeMatrix N).det ≠ 0) :
     rationalCuspTranslate (ratGL ((reciprocitySL N m u v d h : Mat2)*frickeMatrix N) hA)
-      (maninCuspAt 1) = rationalCusp ((u : ℚ)/m) := by
+      (maninCuspAt 1) = rationalManinCusp ((u : ℚ)/m) := by
   apply Subtype.ext
-  rw [rationalCuspTranslate_val,infty_val,OnePoint.smul_infty_eq_ite]
+  rw [rationalCuspTranslate_val,infty_val,rationalManinCusp_val,OnePoint.smul_infty_eq_ite]
   simp only [ratGL_real_entry,reciprocityProduct]
   change (if (((N : ℤ)*m : ℤ) : ℝ) = 0 then (OnePoint.infty : OnePoint ℝ)
       else (((((N : ℤ)*u : ℤ) : ℝ) / (((N : ℤ)*m : ℤ) : ℝ) : ℝ) : OnePoint ℝ)) =
@@ -79,11 +79,9 @@ private theorem reciprocity_infty (N m u v d : ℕ) [NeZero N] [NeZero m] (h : m
 private theorem reciprocity_to_infty (N m u v d : ℕ) [NeZero N] [NeZero m] (h : m*d = 1+N*u*v)
     (hA : ((reciprocitySL N m u v d h : Mat2)*frickeMatrix N).det ≠ 0) :
     rationalCuspTranslate (ratGL ((reciprocitySL N m u v d h : Mat2)*frickeMatrix N) hA)
-      (rationalCusp ((v : ℚ)/m)) = maninCuspAt 1 := by
+      (rationalManinCusp ((v : ℚ)/m)) = maninCuspAt 1 := by
   apply Subtype.ext
-  rw [rationalCuspTranslate_val,infty_val]
-  change ((ratGL _ hA).map (Rat.castHom ℝ)) • (((((v : ℚ)/m : ℚ) : ℝ)) : OnePoint ℝ) = OnePoint.infty
-  rw [OnePoint.smul_some_eq_ite]
+  rw [rationalCuspTranslate_val,rationalManinCusp_val,infty_val,OnePoint.smul_some_eq_ite]
   apply ite_eq_left
   rw [ratGL_real_entry,ratGL_real_entry,reciprocityProduct]
   have hm : (m : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne m
@@ -96,9 +94,9 @@ private theorem reciprocity_to_infty (N m u v d : ℕ) [NeZero N] [NeZero m] (h 
 reverses the edge and uses the exact reciprocal residue (−Nu)⁻¹. -/
 theorem weightTwoFricke_rational_edge (N m : ℕ) [NeZero N] [NeZero m]
     (hNm : Nat.Coprime N m) (u : (ZMod m)ˣ) :
-    weightTwoFricke N (weightTwoCuspEdge N (maninCuspAt 1) (rationalCusp (((u : ZMod m).val : ℚ)/m))) =
+    weightTwoFricke N (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp (((u : ZMod m).val : ℚ)/m))) =
       -weightTwoCuspEdge N (maninCuspAt 1)
-        (rationalCusp (((frickeResidue N m hNm u : ZMod m).val : ℚ)/m)) := by
+        (rationalManinCusp (((frickeResidue N m hNm u : ZMod m).val : ℚ)/m)) := by
   let v := frickeResidue N m hNm u
   have h := frickeResidue_congruence N m hNm u
   have hp : -(N : ZMod m)*(v : ZMod m)*(u : ZMod m) = 1 := by
@@ -106,14 +104,14 @@ theorem weightTwoFricke_rational_edge (N m : ℕ) [NeZero N] [NeZero m]
   obtain ⟨d,hd⟩ := reciprocal_lift hp
   let g := reciprocitySL N m (v : ZMod m).val (u : ZMod m).val d hd
   have hg := reciprocitySL_mem hd
-  change weightTwoFricke N (cuspQ N (cuspDivisorFromInfty (rationalCusp (((u : ZMod m).val : ℚ)/m)) -
+  change weightTwoFricke N (cuspQ N (cuspDivisorFromInfty (rationalManinCusp (((u : ZMod m).val : ℚ)/m)) -
     cuspDivisorFromInfty (maninCuspAt 1))) = _
   rw [weightTwoFricke_mk_left N g hg]
   unfold matrixAct
   rw [rationalDegreeZeroRep_edge,reciprocity_infty,reciprocity_to_infty]
   change cuspQ N (cuspDivisorFromInfty (maninCuspAt 1) -
-    cuspDivisorFromInfty (rationalCusp (((v : ZMod m).val : ℚ)/m))) =
-    -(cuspQ N (cuspDivisorFromInfty (rationalCusp (((v : ZMod m).val : ℚ)/m)) -
+    cuspDivisorFromInfty (rationalManinCusp (((v : ZMod m).val : ℚ)/m))) =
+    -(cuspQ N (cuspDivisorFromInfty (rationalManinCusp (((v : ZMod m).val : ℚ)/m)) -
       cuspDivisorFromInfty (maninCuspAt 1)))
   rw [← map_neg,neg_sub]
 

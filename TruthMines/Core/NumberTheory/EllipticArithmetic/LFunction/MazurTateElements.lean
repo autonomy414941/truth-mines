@@ -144,14 +144,15 @@ group ring of its residue units. -/
 /-- The theta element over the native full finite cyclotomic group ring. -/
 @[no_expose] def theta (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) :
     MonoidAlgebra R (CycUnits p n) :=
-  thetaAtConductor R N (p^n) φ
+  MonoidAlgebra.ofCoeff (Finsupp.equivFunOnFinite.symm fun u ↦
+    symbolAt N φ (((u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n))
 
 omit [Fact p.Prime] in
 @[simp] theorem theta_coeff (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (u : CycUnits p n) :
     (theta p R N n φ).coeff u = symbolAt N φ (((u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n) := by
   unfold theta
-  rw [thetaAtConductor_coeff,Nat.cast_pow]
+  rfl
 
 /-- A coefficient of the projection sums precisely over its fiber. -/
 theorem project_coeff (n : ℕ) (x : MonoidAlgebra R (CycUnits p (n+1))) (u : CycUnits p n) :
@@ -311,6 +312,7 @@ private theorem unit_root_relation (a : R) (α : Rˣ)
   (((α⁻¹ : Rˣ) : R)^(n+1)) • (theta p R N (n+1) φ -
     ((α⁻¹ : Rˣ) : R) • corestrict p R n (theta p R N n φ))
 
+omit [Fact p.Prime] in
 /-- Coefficients of the stabilized finite theta element use the lower
 coefficient at the reduced unit. -/
 theorem stabilizedTheta_coeff_reduce (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
