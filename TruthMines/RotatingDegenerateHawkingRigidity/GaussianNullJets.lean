@@ -884,6 +884,535 @@ theorem zero_orbit_mean_of_total_surface_gravity_zero
   refine ⟨hc0, fun y hy => ?_⟩
   rw [horb y hy, hc0, mul_zero]
 
+
+/-! ### 1G. Intrinsic Horizon Null-Normal Collinearity and Section-Shift Killing Identity (`0 sorry`) -/
+
+lemma hasDerivAt_vec4_of_coords {f : ℝ → Vec4} {v : Vec4} {t : ℝ}
+    (h : ∀ σ : Fin 4, HasDerivAt (fun z => f z σ) (v σ) t) :
+    HasDerivAt f v t := by
+  have hf_eq : f = fun z => ∑ σ : Fin 4, (f z σ) • basisVec4 σ := by
+    ext z ν
+    exact congr_arg (fun w => w ν) (vec4_eq_sum_basis (f z))
+  have hv_eq : v = ∑ σ : Fin 4, (v σ) • basisVec4 σ :=
+    vec4_eq_sum_basis v
+  rw [hf_eq, hv_eq]
+  have hsum := HasDerivAt.sum (u := (univ : Finset (Fin 4)))
+    (A := fun (σ : Fin 4) (z : ℝ) => (f z σ) • basisVec4 σ)
+    (fun σ _ => (h σ).smul_const (basisVec4 σ))
+  simpa [Finset.sum_fn] using hsum
+
+/-- **Exact 4D Killing Equation in Covariant-Derivative Form (`0 sorry`)**:
+For any smooth symmetric nonsingular 4D metric `g` on an open set `U ⊆ ℝ⁴`, vector field `K`,
+`x ∈ U`, and tangent vectors `u, v : Vec4`,
+`g_x(∇_u K, v) + g_x(∇_v K, u) = u^μ v^ν (ℒ_K g)_{μν}(x)`. In particular, whenever
+`IsKillingField4 K g U`, `g_x(∇_u K, v) + g_x(∇_v K, u) = 0`. -/
+theorem killing_covDerivAlongVec4_eq_lieDerivMetric4
+    {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4} {K : VecField4}
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    {x : Vec4} (hx : x ∈ U) (u v : Vec4) :
+    bilinForm4 (g x) (covDerivAlongVec4 g u K x) v +
+      bilinForm4 (g x) (covDerivAlongVec4 g v K x) u =
+    bilinForm4 (lieDerivMetric4 K g x) u v := by
+  have hgs : ∀ a b : Fin 4, g x a b = g x b a := fun a b => by
+    simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm x hx) b) a
+  have hdg_sym : ∀ c a b : Fin 4,
+      pderiv4 c (fun z => g z a b) x = pderiv4 c (fun z => g z b a) x := by
+    intro c a b
+    unfold pderiv4
+    have hev : (fun z => g z a b) =ᶠ[nhds x] fun z => g z b a := by
+      filter_upwards [hOpen.mem_nhds hx] with z hz
+      simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm z hz) b) a
+    rw [hev.fderiv_eq]
+  have hlow_Γ : ∀ τ a b : Fin 4,
+      ∑ σ : Fin 4, g x τ σ * christoffel4 g x σ a b =
+        (1 / 2 : ℝ) * (pderiv4 a (fun z => g z b τ) x +
+          pderiv4 b (fun z => g z a τ) x - pderiv4 τ (fun z => g z a b) x) := by
+    intro τ a b
+    unfold christoffel4
+    have hinv : g x * (g x)⁻¹ = 1 :=
+      Matrix.mul_nonsing_inv (g x) (isUnit_iff_ne_zero.mpr (hdet x hx))
+    calc ∑ σ : Fin 4, g x τ σ * ((1 / 2 : ℝ) * ∑ ρ : Fin 4, (g x)⁻¹ σ ρ *
+            (pderiv4 a (fun z => g z b ρ) x + pderiv4 b (fun z => g z a ρ) x -
+              pderiv4 ρ (fun z => g z a b) x))
+        = (1 / 2 : ℝ) * ∑ ρ : Fin 4, ((g x * (g x)⁻¹) τ ρ) *
+            (pderiv4 a (fun z => g z b ρ) x + pderiv4 b (fun z => g z a ρ) x -
+              pderiv4 ρ (fun z => g z a b) x) := by
+            simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
+      _ = (1 / 2 : ℝ) * (pderiv4 a (fun z => g z b τ) x +
+            pderiv4 b (fun z => g z a τ) x - pderiv4 τ (fun z => g z a b) x) := by
+            rw [hinv]; simp [Matrix.one_apply]
+  have hbilin_cov : ∀ w₁ w₂ : Vec4,
+      bilinForm4 (g x) (covDerivAlongVec4 g w₁ K x) w₂ =
+        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ σ : Fin 4,
+          g x σ τ * pderiv4 μ (fun z => K z σ) x * w₁ μ * w₂ τ) +
+        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ ν : Fin 4,
+          (∑ σ : Fin 4, g x τ σ * christoffel4 g x σ μ ν) * K x ν * w₁ μ * w₂ τ) := by
+    intro w₁ w₂
+    unfold bilinForm4 covDerivAlongVec4
+    have hs : ∀ σ τ : Fin 4, g x σ τ = g x τ σ := fun σ τ => hgs σ τ
+    simp only [WithLp.equiv_symm_apply]
+    have h1 :
+        ∑ σ : Fin 4, ∑ τ : Fin 4, g x σ τ *
+          (∑ μ : Fin 4, w₁ μ * (pderiv4 μ (fun z => K z σ) x +
+            ∑ ν : Fin 4, christoffel4 g x σ μ ν * K x ν)) * w₂ τ =
+        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ σ : Fin 4,
+          g x σ τ * pderiv4 μ (fun z => K z σ) x * w₁ μ * w₂ τ) +
+        (∑ μ : Fin 4, ∑ τ : Fin 4, ∑ ν : Fin 4,
+          (∑ σ : Fin 4, g x σ τ * christoffel4 g x σ μ ν) * K x ν * w₁ μ * w₂ τ) := by
+      simp only [Fin.sum_univ_four]; ring
+    rw [h1]
+    congr 1
+    refine Finset.sum_congr rfl fun μ _ =>
+      Finset.sum_congr rfl fun τ _ =>
+        Finset.sum_congr rfl fun ν _ => ?_
+    congr 3
+    refine Finset.sum_congr rfl fun σ _ => by rw [hs σ τ]
+  rw [hbilin_cov u v, hbilin_cov v u]
+  simp_rw [hlow_Γ]
+  unfold bilinForm4 lieDerivMetric4
+  have hgs0 : ∀ a : Fin 4, g x 0 a = g x a 0 := fun a => hgs 0 a
+  have hgs1 : ∀ a : Fin 4, g x 1 a = g x a 1 := fun a => hgs 1 a
+  have hgs2 : ∀ a : Fin 4, g x 2 a = g x a 2 := fun a => hgs 2 a
+  have hgs3 : ∀ a : Fin 4, g x 3 a = g x a 3 := fun a => hgs 3 a
+  have hd0 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 0 a) x = pderiv4 c (fun z => g z a 0) x := fun c a => hdg_sym c 0 a
+  have hd1 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 1 a) x = pderiv4 c (fun z => g z a 1) x := fun c a => hdg_sym c 1 a
+  have hd2 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 2 a) x = pderiv4 c (fun z => g z a 2) x := fun c a => hdg_sym c 2 a
+  have hd3 : ∀ c a : Fin 4, pderiv4 c (fun z => g z 3 a) x = pderiv4 c (fun z => g z a 3) x := fun c a => hdg_sym c 3 a
+  simp only [Fin.sum_univ_four]
+  simp_rw [hgs1 0, hgs2 0, hgs2 1, hgs3 0, hgs3 1, hgs3 2,
+           hd0 _ 1, hd0 _ 2, hd0 _ 3, hd1 _ 2, hd1 _ 3, hd2 _ 3]
+  ring
+
+theorem killing_covDerivAlongVec4_skew
+    {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4} {K : VecField4}
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    (hKill : IsKillingField4 K g U)
+    {x : Vec4} (hx : x ∈ U) (u v : Vec4) :
+    bilinForm4 (g x) (covDerivAlongVec4 g u K x) v +
+      bilinForm4 (g x) (covDerivAlongVec4 g v K x) u = 0 := by
+  rw [killing_covDerivAlongVec4_eq_lieDerivMetric4 hOpen hSymm hdet hx u v]
+  unfold bilinForm4
+  simp_rw [hKill x hx, zero_mul]
+  simp
+
+/-- Pairing identity `g_x(∇^♯ f(x), v) = ∑_ν ∂_ν f(x) v^ν` (`0 sorry`). -/
+lemma bilinForm4_lorentzGrad4_left_gnj
+    {g : Sym2Field4} {f : Vec4 → ℝ} {x : Vec4}
+    (hSymm : (g x).IsSymm) (hdet : (g x).det ≠ 0) (v : Vec4) :
+    bilinForm4 (g x) (lorentzGrad4 g f x) v = ∑ ν : Fin 4, pderiv4 ν f x * v ν := by
+  have hgs : ∀ a b : Fin 4, g x a b = g x b a := fun a b => by
+    simpa [Matrix.transpose_apply] using congr_fun (congr_fun hSymm b) a
+  have hinv : g x * (g x)⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv (g x) (isUnit_iff_ne_zero.mpr hdet)
+  unfold bilinForm4 lorentzGrad4
+  simp only [WithLp.equiv_symm_apply]
+  calc ∑ μ : Fin 4, ∑ τ : Fin 4, g x μ τ * (∑ ν : Fin 4, (g x)⁻¹ μ ν * pderiv4 ν f x) * v τ
+      = ∑ μ : Fin 4, ∑ τ : Fin 4, g x τ μ * (∑ ν : Fin 4, (g x)⁻¹ μ ν * pderiv4 ν f x) * v τ := by
+          refine Finset.sum_congr rfl fun μ _ =>
+            Finset.sum_congr rfl fun τ _ => by rw [hgs μ τ]
+    _ = ∑ τ : Fin 4, ∑ ν : Fin 4, ((g x * (g x)⁻¹) τ ν) * pderiv4 ν f x * v τ := by
+          simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
+    _ = ∑ ν : Fin 4, pderiv4 ν f x * v ν := by
+          rw [hinv]; simp [Matrix.one_apply]
+
+/-- **Stationary Killing Orthogonality to the Horizon Null Normal (`0 sorry`)**:
+Under `RotatingMeanDegenerateHorizonData4`, `T` annihilates `df_H` and is `g`-orthogonal to
+`lorentzGrad4 g f_H` everywhere on `Ω`. -/
+theorem stationary_orthog_horizon_null_normal
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    {x : Vec4} (hx : x ∈ Ω) :
+    (∑ μ : Fin 4, T x μ * pderiv4 μ f_H x = 0) ∧
+    bilinForm4 (g x) (T x) (lorentzGrad4 g f_H x) = 0 := by
+  have hγ : HasDerivAt (fun s => ΦT s x) (T x) 0 :=
+    hasDerivAt_vec4_of_coords (hData.flow_generator x hx)
+  have hf_diff : DifferentiableAt ℝ f_H (ΦT 0 x) := by
+    rw [hData.flow_zero x hx]
+    exact (hData.smooth_fH.contDiffAt (hData.vacuum.isOpen_domain.mem_nhds hx)).differentiableAt (by simp)
+  have hcomp := hasDerivAt_comp_vec4_scalar hf_diff hγ
+  rw [hData.flow_zero x hx] at hcomp
+  have hconst : (fun s => f_H (ΦT s x)) = fun _ => f_H x := by
+    ext s; exact hData.fH_stationary s x hx
+  rw [hconst] at hcomp
+  have hd0 : ∑ μ : Fin 4, T x μ * pderiv4 μ f_H x = 0 :=
+    hcomp.unique (hasDerivAt_const (0 : ℝ) (f_H x))
+  refine ⟨hd0, ?_⟩
+  have hLor := hData.vacuum.lorentzian x hx
+  rw [bilinForm4_symm hLor.isSymm,
+      bilinForm4_lorentzGrad4_left_gnj hLor.isSymm hLor.det_neg.ne]
+  convert hd0 using 1
+  refine Finset.sum_congr rfl fun μ _ => mul_comm _ _
+
+/-- **Horizon Null Normal Non-Vanishing, Nullness, and Section Orthogonality (`0 sorry`)**:
+At every `q ∈ unitSphere2` (including both poles), `ℓ_H(ι q) = lorentzGrad4 g f_H (ι q)` is
+nonvanishing, null (`g(ℓ_H, ℓ_H) = 0`), and `g`-orthogonal to every tangent vector `dι_q(u)` of
+`Σ₀ = ι '' unitSphere2` (`⟨q, u⟩ = 0`). -/
+theorem horizon_null_normal_properties_on_section
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    {q : Vec3} (hq : q ∈ unitSphere2) :
+    lorentzGrad4 g f_H (ι q) ≠ 0 ∧
+    quadForm4 (g (ι q)) (lorentzGrad4 g f_H (ι q)) = 0 ∧
+    (∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 →
+      bilinForm4 (g (ι q)) (lorentzGrad4 g f_H (ι q)) (fderiv ℝ ι q u) = 0) := by
+  have hp_H : ι q ∈ H := hData.section_mapsTo hq
+  have hp_Ω : ι q ∈ Ω := hData.horizon_subset_domain hp_H
+  have hLor := hData.vacuum.lorentzian (ι q) hp_Ω
+  have hdet : (g (ι q)).det ≠ 0 := hLor.det_neg.ne
+  -- 1. Non-vanishing of lorentzGrad4 g f_H (ι q)
+  have hne : lorentzGrad4 g f_H (ι q) ≠ 0 := by
+    rcases hData.fH_regular (ι q) hp_H with ⟨ν₀, hν₀⟩
+    intro h0
+    have hpair := bilinForm4_lorentzGrad4_left_gnj hLor.isSymm hdet (basisVec4 ν₀) (f := f_H)
+    rw [h0] at hpair
+    have hzero_lhs : bilinForm4 (g (ι q)) 0 (basisVec4 ν₀) = 0 := by
+      unfold bilinForm4; simp
+    rw [hzero_lhs] at hpair
+    have hrhs : (∑ ν : Fin 4, pderiv4 ν f_H (ι q) * basisVec4 ν₀ ν) = pderiv4 ν₀ f_H (ι q) := by
+      fin_cases ν₀ <;> simp [basisVec4, EuclideanSpace.single]
+    rw [hrhs] at hpair
+    exact hν₀ hpair.symm
+  -- 2. Nullness of lorentzGrad4 g f_H (ι q)
+  have hnull : quadForm4 (g (ι q)) (lorentzGrad4 g f_H (ι q)) = 0 := by
+    unfold quadForm4
+    rw [bilinForm4_lorentzGrad4_left_gnj hLor.isSymm hdet (lorentzGrad4 g f_H (ι q))]
+    unfold lorentzGrad4
+    simp only [WithLp.equiv_symm_apply]
+    have hinv_symm : ((g (ι q))⁻¹).IsSymm := by
+      change ((g (ι q))⁻¹)ᵀ = (g (ι q))⁻¹
+      rw [Matrix.transpose_nonsing_inv, hLor.isSymm.eq]
+    have hginv_s : ∀ α ν : Fin 4, (g (ι q))⁻¹ α ν = (g (ι q))⁻¹ ν α := fun α ν => by
+      simpa [Matrix.transpose_apply] using congr_fun (congr_fun hinv_symm ν) α
+    have hgn : ∑ ν : Fin 4, pderiv4 ν f_H (ι q) * (∑ α : Fin 4, (g (ι q))⁻¹ ν α * pderiv4 α f_H (ι q)) =
+        gradNormSq4 g f_H (ι q) := by
+      unfold gradNormSq4
+      calc ∑ ν : Fin 4, pderiv4 ν f_H (ι q) * (∑ α : Fin 4, (g (ι q))⁻¹ ν α * pderiv4 α f_H (ι q))
+          = ∑ α : Fin 4, ∑ ν : Fin 4, (g (ι q))⁻¹ ν α * pderiv4 α f_H (ι q) * pderiv4 ν f_H (ι q) := by
+              simp only [Fin.sum_univ_four]; ring
+        _ = ∑ α : Fin 4, ∑ ν : Fin 4, (g (ι q))⁻¹ α ν * pderiv4 α f_H (ι q) * pderiv4 ν f_H (ι q) := by
+              refine Finset.sum_congr rfl fun α _ =>
+                Finset.sum_congr rfl fun ν _ => by rw [hginv_s α ν]
+    rw [hgn]
+    exact hData.fH_null (ι q) hp_H
+  -- 3. Orthogonality to dι_q(u) for all u ∈ T_q S² via great-circle curve γ(t) = cos t • q + sin t • (u / ‖u‖)
+  refine ⟨hne, hnull, ?_⟩
+  intro u hqu
+  by_cases hu0 : u = 0
+  · rw [hu0, map_zero]
+    unfold bilinForm4; simp
+  · have hu_norm_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu0
+    let u_hat : Vec3 := (1 / ‖u‖) • u
+    have hq_uhat : @inner ℝ Vec3 _ q u_hat = 0 := by
+      dsimp [u_hat]; rw [real_inner_smul_right, hqu, mul_zero]
+    have huhat_sq : @inner ℝ Vec3 _ u_hat u_hat = 1 := by
+      dsimp [u_hat]
+      rw [real_inner_smul_left, real_inner_smul_right, real_inner_self_eq_norm_sq]
+      field_simp [hu_norm_pos.ne']
+    let c_sph : ℝ → Vec3 := fun t => Real.cos t • q + Real.sin t • u_hat
+    have hc_mem : ∀ t : ℝ, c_sph t ∈ unitSphere2 := by
+      intro t
+      change ‖c_sph t‖ = 1
+      have hqq : ∑ i : Fin 3, q i * q i = 1 := by
+        have h := unitSphere2_inner_self hq; rwa [vec3_inner_eq_sum] at h
+      have hqu' : ∑ i : Fin 3, q i * u_hat i = 0 := by
+        have h := hq_uhat; rwa [vec3_inner_eq_sum] at h
+      have huu : ∑ i : Fin 3, u_hat i * u_hat i = 1 := by
+        have h := huhat_sq; rwa [vec3_inner_eq_sum] at h
+      have hsq : ‖c_sph t‖ ^ 2 = 1 := by
+        rw [← real_inner_self_eq_norm_sq, vec3_inner_eq_sum]
+        dsimp [c_sph]
+        simp only [Fin.sum_univ_three] at hqq hqu' huu ⊢
+        calc (Real.cos t * q 0 + Real.sin t * u_hat 0) * (Real.cos t * q 0 + Real.sin t * u_hat 0) +
+             (Real.cos t * q 1 + Real.sin t * u_hat 1) * (Real.cos t * q 1 + Real.sin t * u_hat 1) +
+             (Real.cos t * q 2 + Real.sin t * u_hat 2) * (Real.cos t * q 2 + Real.sin t * u_hat 2)
+            = Real.cos t ^ 2 * (q 0 * q 0 + q 1 * q 1 + q 2 * q 2) +
+              2 * Real.cos t * Real.sin t * (q 0 * u_hat 0 + q 1 * u_hat 1 + q 2 * u_hat 2) +
+              Real.sin t ^ 2 * (u_hat 0 * u_hat 0 + u_hat 1 * u_hat 1 + u_hat 2 * u_hat 2) := by ring
+          _ = Real.cos t ^ 2 * 1 + 2 * Real.cos t * Real.sin t * 0 + Real.sin t ^ 2 * 1 := by
+              rw [hqq, hqu', huu]
+          _ = 1 := by linarith [Real.cos_sq_add_sin_sq t]
+      nlinarith [norm_nonneg (c_sph t), hsq]
+    have hc0 : c_sph 0 = q := by
+      dsimp [c_sph]; simp
+    have hc_deriv : HasDerivAt c_sph u_hat 0 := by
+      apply hasDerivAt_vec3_of_coords
+      intro i
+      have hcos : HasDerivAt (fun z : ℝ => Real.cos z * q i) (-Real.sin 0 * q i) 0 :=
+        (Real.hasDerivAt_cos 0).mul_const (q i)
+      have hsin : HasDerivAt (fun z : ℝ => Real.sin z * u_hat i) (Real.cos 0 * u_hat i) 0 :=
+        (Real.hasDerivAt_sin 0).mul_const (u_hat i)
+      have h1 := hcos.fun_add hsin
+      have hval : -Real.sin 0 * q i + Real.cos 0 * u_hat i = u_hat i := by simp
+      rw [hval] at h1
+      exact h1
+    have hι_diff : DifferentiableAt ℝ ι q :=
+      (hData.smooth_section.contDiffAt).differentiableAt (by simp)
+    have hι_comp : HasDerivAt (fun t => ι (c_sph t)) (fderiv ℝ ι q u_hat) 0 := by
+      have h1 : HasFDerivAt ι (fderiv ℝ ι q) (c_sph 0) := by
+        rw [hc0]; exact hι_diff.hasFDerivAt
+      exact h1.comp_hasDerivAt 0 hc_deriv
+    have hf_diff : DifferentiableAt ℝ f_H (ι (c_sph 0)) := by
+      rw [hc0]
+      exact (hData.smooth_fH.contDiffAt (hData.vacuum.isOpen_domain.mem_nhds hp_Ω)).differentiableAt
+        (by simp)
+    have hf_comp := hasDerivAt_comp_vec4_scalar hf_diff hι_comp
+    rw [hc0] at hf_comp
+    have hf_zero_fn : (fun t => f_H (ι (c_sph t))) = fun _ => (0 : ℝ) := by
+      ext t
+      have hH_t : ι (c_sph t) ∈ H := hData.section_mapsTo (hc_mem t)
+      rw [hData.horizon_def] at hH_t
+      exact hH_t.2
+    rw [hf_zero_fn] at hf_comp
+    have hd_uhat : ∑ μ : Fin 4, (fderiv ℝ ι q u_hat) μ * pderiv4 μ f_H (ι q) = 0 :=
+      hf_comp.unique (hasDerivAt_const (0 : ℝ) (0 : ℝ))
+    have hu_eq : u = ‖u‖ • u_hat := by
+      dsimp [u_hat]; rw [smul_smul]; field_simp [hu_norm_pos.ne']; simp
+    rw [hu_eq, map_smul, bilinForm4_smul_right,
+        bilinForm4_lorentzGrad4_left_gnj hLor.isSymm hdet (fderiv ℝ ι q u_hat)]
+    have hsum_eq : ∑ ν : Fin 4, pderiv4 ν f_H (ι q) * (fderiv ℝ ι q u_hat) ν =
+        ∑ ν : Fin 4, (fderiv ℝ ι q u_hat) ν * pderiv4 ν f_H (ι q) :=
+      Finset.sum_congr rfl fun ν _ => mul_comm _ _
+    rw [hsum_eq, hd_uhat, mul_zero]
+
+/-- **Pole-Free Collinearity and Nullness of `sectionGeneratorVec4` Across `unitSphere2` (`0 sorry`)**:
+At every `q ∈ unitSphere2` (including both poles), the slicing-normalized horizon generator
+`sectionGeneratorVec4 g T ι q = T(ι q) - sectionShiftVec4 g T ι q` is a nonzero scalar multiple
+of `lorentzGrad4 g f_H (ι q)` and is strictly null (`quadForm4 (g (ι q)) (n₀(q)) = 0`). -/
+theorem sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    {q : Vec3} (hq : q ∈ unitSphere2) :
+    (∃ c : ℝ, c ≠ 0 ∧ sectionGeneratorVec4 g T ι q = c • lorentzGrad4 g f_H (ι q)) ∧
+    quadForm4 (g (ι q)) (sectionGeneratorVec4 g T ι q) = 0 := by
+  have hp_H : ι q ∈ H := hData.section_mapsTo hq
+  have hp_Ω : ι q ∈ Ω := hData.horizon_subset_domain hp_H
+  have hLor := hData.vacuum.lorentzian (ι q) hp_Ω
+  have hSymm := hLor.isSymm
+  have hdet : (g (ι q)).det ≠ 0 := hLor.det_neg.ne
+  have hgen := sectionGeneratorVec4_orthog_and_ne_zero hq hSymm
+    (hData.section_spacelike q hq) (hData.slicing_transverse q hq)
+  have hnorm := horizon_null_normal_properties_on_section hData hq
+  have hT_orth := (stationary_orthog_horizon_null_normal hData hp_Ω).2
+  let p := ι q
+  let ℓ := lorentzGrad4 g f_H p
+  let n₀ := sectionGeneratorVec4 g T ι q
+  -- n₀ = T(p) - dι_q(sectionShiftParam3) is g-orthogonal to ℓ
+  have hn_ℓ : bilinForm4 (g p) n₀ ℓ = 0 := by
+    have hs_ℓ : bilinForm4 (g p) (sectionShiftVec4 g T ι q) ℓ = 0 := by
+      rw [bilinForm4_symm hSymm]
+      exact hnorm.2.2 (sectionShiftParam3 g T ι q) hgen.1
+    unfold n₀ sectionGeneratorVec4
+    rw [bilinForm4_sub_left, hT_orth, hs_ℓ, sub_zero]
+  -- Pick an orthonormal basis (u₁, u₂) of T_q S² and Gram–Schmidt orthonormalize (dι_q u₁, dι_q u₂)
+  have hq_sq := unitSphere2_sq_sum hq
+  have hframe : ∃ u₁ u₂ : Vec3,
+      @inner ℝ Vec3 _ q u₁ = 0 ∧ @inner ℝ Vec3 _ q u₂ = 0 ∧
+      u₁ ≠ 0 ∧ @inner ℝ Vec3 _ u₁ u₂ = 0 ∧ @inner ℝ Vec3 _ u₂ u₂ = 1 := by
+    by_cases h01 : (q 0) ^ 2 + (q 1) ^ 2 = 0
+    · have hq0 : q 0 = 0 := by nlinarith [sq_nonneg (q 0), sq_nonneg (q 1)]
+      have hq1 : q 1 = 0 := by nlinarith [sq_nonneg (q 0), sq_nonneg (q 1)]
+      refine ⟨mkVec3 1 0 0, mkVec3 0 1 0, ?_, ?_, ?_, ?_, ?_⟩
+      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
+      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
+      · intro h0; have h1 := congr_arg (fun w : Vec3 => w 0) h0; simp at h1
+      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
+      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
+    · have h01_pos : 0 < (q 0) ^ 2 + (q 1) ^ 2 :=
+        lt_of_le_of_ne (by positivity) (Ne.symm h01)
+      let r := Real.sqrt ((q 0) ^ 2 + (q 1) ^ 2)
+      have hr_pos : 0 < r := Real.sqrt_pos.mpr h01_pos
+      have hr_sq : r ^ 2 = (q 0) ^ 2 + (q 1) ^ 2 := Real.sq_sqrt h01_pos.le
+      refine ⟨mkVec3 (-q 2 * q 0 / r) (-q 2 * q 1 / r) r,
+              mkVec3 (-q 1 / r) (q 0 / r) 0, ?_, ?_, ?_, ?_, ?_⟩
+      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
+        field_simp [hr_pos.ne']; linear_combination q 2 * hr_sq
+      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
+        field_simp [hr_pos.ne']; ring
+      · intro h0; have h2 := congr_arg (fun w : Vec3 => w 2) h0; simp at h2; linarith
+      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
+        field_simp [hr_pos.ne']; ring
+      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
+        field_simp [hr_pos.ne']; nlinarith [hr_sq]
+  rcases hframe with ⟨u₁, u₂, hqu₁, hqu₂, hu₁_ne, hu₁₂, hu₂_norm⟩
+  let V₁ := fderiv ℝ ι q u₁
+  have hg11_pos : 0 < quadForm4 (g p) V₁ := hData.section_spacelike q hq u₁ hqu₁ hu₁_ne
+  let g11 := quadForm4 (g p) V₁
+  let g12 := bilinForm4 (g p) V₁ (fderiv ℝ ι q u₂)
+  let w₂ : Vec3 := u₂ - (g12 / g11) • u₁
+  have hqw₂ : @inner ℝ Vec3 _ q w₂ = 0 := by
+    dsimp [w₂]; rw [inner_sub_right, real_inner_smul_right, hqu₂, hqu₁]; ring
+  have hw₂_ne : w₂ ≠ 0 := by
+    intro h0
+    have hdot : @inner ℝ Vec3 _ u₂ w₂ = 0 := by rw [h0, inner_zero_right]
+    dsimp [w₂] at hdot
+    rw [inner_sub_right, real_inner_smul_right, hu₂_norm,
+        show @inner ℝ Vec3 _ u₂ u₁ = 0 by rw [real_inner_comm, hu₁₂]] at hdot
+    linarith
+  let V₂ := fderiv ℝ ι q w₂
+  have hg22_pos : 0 < quadForm4 (g p) V₂ := hData.section_spacelike q hq w₂ hqw₂ hw₂_ne
+  have hV₁₂_orth : bilinForm4 (g p) V₁ V₂ = 0 := by
+    have hV₂_eq : V₂ = fderiv ℝ ι q u₂ - (g12 / g11) • V₁ := by
+      dsimp [V₂, w₂, V₁]; rw [map_sub, map_smul]
+    rw [hV₂_eq, bilinForm4_symm hSymm, bilinForm4_sub_left, bilinForm4_smul_left,
+        bilinForm4_symm hSymm (fderiv ℝ ι q u₂) V₁]
+    change g12 - (g12 / g11) * g11 = 0
+    rw [div_mul_cancel₀ _ hg11_pos.ne', sub_self]
+  -- Assemble 4 × 4 matrix A with columns [V₁, V₂, ℓ, n₀]
+  let cols : Fin 4 → Vec4 := ![V₁, V₂, ℓ, n₀]
+  let A : Matrix (Fin 4) (Fin 4) ℝ := fun μ j => cols j μ
+  have hgram_entry : ∀ i j : Fin 4, (A.transpose * g p * A) i j = bilinForm4 (g p) (cols i) (cols j) := by
+    intro i j
+    change ∑ a : Fin 4, (∑ b : Fin 4, A.transpose i b * g p b a) * A a j =
+      bilinForm4 (g p) (cols i) (cols j)
+    simp only [Matrix.transpose_apply]
+    unfold bilinForm4
+    dsimp [A]
+    simp only [Fin.sum_univ_four]
+    ring
+  -- Row 2 (corresponding to cols 2 = ℓ) of Aᵀ (g p) A is identically zero!
+  have hrow2_zero : ∀ j : Fin 4, (A.transpose * g p * A) 2 j = 0 := by
+    intro j
+    rw [hgram_entry 2 j]
+    fin_cases j
+    · exact hnorm.2.2 u₁ hqu₁
+    · exact hnorm.2.2 w₂ hqw₂
+    · exact hnorm.2.1
+    · rw [bilinForm4_symm hSymm]; exact hn_ℓ
+  have hgram_det_zero : (A.transpose * g p * A).det = 0 :=
+    Matrix.det_eq_zero_of_row_eq_zero 2 hrow2_zero
+  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose] at hgram_det_zero
+  have hAdet_zero : A.det = 0 := by
+    have h1 : A.det * (g p).det * A.det = 0 := hgram_det_zero
+    have h2 : (g p).det * (A.det * A.det) = 0 := by linarith
+    rcases mul_eq_zero.mp h2 with hg0 | hA2
+    · exact False.elim (hdet hg0)
+    · exact (mul_self_eq_zero.mp hA2)
+  rcases Matrix.exists_mulVec_eq_zero_iff.mpr hAdet_zero with ⟨v, hv_ne, hv_zero⟩
+  have hcomb : v 0 • V₁ + v 1 • V₂ + v 2 • ℓ + v 3 • n₀ = 0 := by
+    ext μ
+    have hμ := congr_fun hv_zero μ
+    dsimp [Matrix.mulVec, dotProduct, A, cols] at hμ
+    simp only [Fin.sum_univ_four, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val, Fin.isValue] at hμ
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply]
+    linarith
+  -- Pair hcomb with V₁ and V₂ under g p to force v 0 = 0 and v 1 = 0
+  have hv0 : v 0 = 0 := by
+    have hp1 : bilinForm4 (g p) (v 0 • V₁ + v 1 • V₂ + v 2 • ℓ + v 3 • n₀) V₁ = 0 := by
+      rw [hcomb]; unfold bilinForm4; simp
+    rw [bilinForm4_add_left, bilinForm4_add_left, bilinForm4_add_left,
+        bilinForm4_smul_left, bilinForm4_smul_left, bilinForm4_smul_left, bilinForm4_smul_left,
+        show bilinForm4 (g p) V₂ V₁ = 0 by rw [bilinForm4_symm hSymm, hV₁₂_orth],
+        show bilinForm4 (g p) ℓ V₁ = 0 from hnorm.2.2 u₁ hqu₁,
+        show bilinForm4 (g p) n₀ V₁ = 0 from hgen.2.1 u₁ hqu₁] at hp1
+    change v 0 * g11 + v 1 * 0 + v 2 * 0 + v 3 * 0 = 0 at hp1
+    have hmul0 : v 0 * g11 = 0 := by linarith
+    exact (mul_eq_zero.mp hmul0).resolve_right hg11_pos.ne'
+  have hv1 : v 1 = 0 := by
+    have hp2 : bilinForm4 (g p) (v 0 • V₁ + v 1 • V₂ + v 2 • ℓ + v 3 • n₀) V₂ = 0 := by
+      rw [hcomb]; unfold bilinForm4; simp
+    rw [bilinForm4_add_left, bilinForm4_add_left, bilinForm4_add_left,
+        bilinForm4_smul_left, bilinForm4_smul_left, bilinForm4_smul_left, bilinForm4_smul_left,
+        hV₁₂_orth,
+        show bilinForm4 (g p) ℓ V₂ = 0 from hnorm.2.2 w₂ hqw₂,
+        show bilinForm4 (g p) n₀ V₂ = 0 from hgen.2.1 w₂ hqw₂] at hp2
+    change v 0 * 0 + v 1 * quadForm4 (g p) V₂ + v 2 * 0 + v 3 * 0 = 0 at hp2
+    have hmul0 : v 1 * quadForm4 (g p) V₂ = 0 := by linarith
+    exact (mul_eq_zero.mp hmul0).resolve_right hg22_pos.ne'
+  rw [hv0, hv1, zero_smul, zero_smul, zero_add, zero_add] at hcomb
+  have hv3_ne : v 3 ≠ 0 := by
+    intro hv3
+    rw [hv3, zero_smul, add_zero] at hcomb
+    rcases smul_eq_zero.mp hcomb with hv2 | hℓ0
+    · apply hv_ne
+      ext j; fin_cases j <;> assumption
+    · exact hnorm.1 hℓ0
+  let c : ℝ := -v 2 / v 3
+  have hn_eq : n₀ = c • ℓ := by
+    ext μ
+    have hμ := congr_arg (fun w : Vec4 => w μ) hcomb
+    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply] at hμ
+    dsimp [c]
+    field_simp [hv3_ne]
+    linarith
+  have hc_ne : c ≠ 0 := by
+    intro hc0
+    rw [hc0, zero_smul] at hn_eq
+    exact hgen.2.2 hn_eq
+  refine ⟨⟨c, hc_ne, hn_eq⟩, ?_⟩
+  change quadForm4 (g p) n₀ = 0
+  rw [hn_eq]
+  unfold quadForm4
+  rw [bilinForm4_smul_left, bilinForm4_smul_right]
+  change c * (c * quadForm4 (g p) ℓ) = 0
+  rw [hnorm.2.1, mul_zero, mul_zero]
+
+/-- **Intrinsic Horizon Section-Shift Killing Theorem from Vanishing Second Fundamental Form
+(`0 sorry`)** (Hollands–Ishibashi `arXiv:0809.2659`, §2; Chruściel `arXiv:2305.07329`, §3):
+Whenever `T = N_ext + S_ext` on an open set `U ⊆ Ω` with `IsKillingField4 T g Ω` and the null
+generator extension `N_ext` has vanishing symmetrized second fundamental form
+`g(∇_{E₁} N_ext, E₂) + g(∇_{E₂} N_ext, E₁) = 0` on `T_{ι(q)} Σ₀` (supplied by
+`raychaudhuri_zero_shear_of_non_expanding`), the section-shift field `S_ext` satisfies the exact
+intrinsic Killing equation `g(∇_{E₁} S_ext, E₂) + g(∇_{E₂} S_ext, E₁) = 0` on `T_{ι(q)} Σ₀`. -/
+theorem intrinsic_section_shift_killing_of_zero_second_fundamental_form
+    {g : Sym2Field4} {T N_ext S_ext : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω U H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    (hOpenU : IsOpen U) (hU_Ω : U ⊆ Ω)
+    (hN_sm : ContDiffOn ℝ (⊤ : ℕ∞) N_ext U)
+    (hS_sm : ContDiffOn ℝ (⊤ : ℕ∞) S_ext U)
+    (hdecomp : ∀ z ∈ U, T z = N_ext z + S_ext z)
+    {q : Vec3} (_hq : q ∈ unitSphere2) (hιU : ι q ∈ U)
+    {E₁ E₂ : Vec4}
+    (hN_sff_zero :
+      bilinForm4 (g (ι q)) (covDerivAlongVec4 g E₁ N_ext (ι q)) E₂ +
+      bilinForm4 (g (ι q)) (covDerivAlongVec4 g E₂ N_ext (ι q)) E₁ = 0) :
+    bilinForm4 (g (ι q)) (covDerivAlongVec4 g E₁ S_ext (ι q)) E₂ +
+      bilinForm4 (g (ι q)) (covDerivAlongVec4 g E₂ S_ext (ι q)) E₁ = 0 := by
+  have hp_Ω : ι q ∈ Ω := hU_Ω hιU
+  have hSymm : ∀ z ∈ Ω, (g z).IsSymm := fun z hz => (hData.vacuum.lorentzian z hz).isSymm
+  have hdet : ∀ z ∈ Ω, (g z).det ≠ 0 := fun z hz => (hData.vacuum.lorentzian z hz).det_neg.ne
+  have hT_skew := killing_covDerivAlongVec4_skew hData.vacuum.isOpen_domain
+    hSymm hdet hData.killing_T hp_Ω E₁ E₂
+  have hcov_add : ∀ w : Vec4,
+      covDerivAlongVec4 g w T (ι q) =
+        covDerivAlongVec4 g w N_ext (ι q) + covDerivAlongVec4 g w S_ext (ι q) := by
+    intro w
+    have hN_coord : ∀ σ : Fin 4, DifferentiableAt ℝ (fun z => N_ext z σ) (ι q) := fun σ =>
+      (((contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) σ)).clm_apply hN_sm).contDiffAt
+        (hOpenU.mem_nhds hιU)).differentiableAt (by simp)
+    have hS_coord : ∀ σ : Fin 4, DifferentiableAt ℝ (fun z => S_ext z σ) (ι q) := fun σ =>
+      (((contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) σ)).clm_apply hS_sm).contDiffAt
+        (hOpenU.mem_nhds hιU)).differentiableAt (by simp)
+    ext σ
+    unfold covDerivAlongVec4
+    simp only [WithLp.equiv_symm_apply, PiLp.add_apply]
+    have hp_eq : ∀ μ : Fin 4,
+        pderiv4 μ (fun z => T z σ) (ι q) =
+          pderiv4 μ (fun z => N_ext z σ) (ι q) + pderiv4 μ (fun z => S_ext z σ) (ι q) := by
+      intro μ
+      unfold pderiv4
+      have hev : (fun z => T z σ) =ᶠ[nhds (ι q)] fun z => N_ext z σ + S_ext z σ := by
+        filter_upwards [hOpenU.mem_nhds hιU] with z hz
+        simpa using congr_arg (fun v : Vec4 => v σ) (hdecomp z hz)
+      rw [hev.fderiv_eq]
+      have ha : HasFDerivAt (fun z => N_ext z σ + S_ext z σ)
+          (fderiv ℝ (fun z => N_ext z σ) (ι q) + fderiv ℝ (fun z => S_ext z σ) (ι q)) (ι q) :=
+        (hN_coord σ).hasFDerivAt.add (hS_coord σ).hasFDerivAt
+      rw [ha.fderiv]
+      simp
+    have hpt_eq : ∀ ν : Fin 4, T (ι q) ν = N_ext (ι q) ν + S_ext (ι q) ν := fun ν => by
+      simpa using congr_arg (fun v : Vec4 => v ν) (hdecomp (ι q) hιU)
+    simp_rw [hp_eq, hpt_eq]
+    simp only [Fin.sum_univ_four]; ring
+  rw [hcov_add E₁, hcov_add E₂, bilinForm4_add_left, bilinForm4_add_left] at hT_skew
+  linarith [hT_skew, hN_sff_zero]
+
 /-- **Step 1 Theorem (`C^∞` Equivariant Boosted Gaussian Null Collar & Formal `∞`-Jet Axisymmetry)**:
 Every smooth 4D stationary pure-vacuum rotating mean-degenerate `S²` horizon component admits a
 calibrated two-sided equivariant boosted Gaussian null collar

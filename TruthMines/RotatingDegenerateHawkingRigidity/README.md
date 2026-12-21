@@ -97,10 +97,14 @@ is a central open problem in mathematical general relativity:
   `sectionGeneratorVec4`, global continuity of `sphereChart2`, and exact equivalence with the
   `(y, φ)` spherical-chart area determinant and generator on `(-1, 1) × ℝ`.
 - `GaussianNullJets.lean` — Step 1: Raychaudhuri zero-shear upgrade
-  (`raychaudhuri_zero_shear_of_non_expanding`, `0 sorry`), zero orbit-mean surface gravity from
-  `totalSurfaceGravityIntegral4 = 0` (`zero_orbit_mean_of_total_surface_gravity_zero`, `0 sorry`),
-  Hollands–Ishibashi periodic reslicing ODE and pointwise `α̃ ≡ 0` elimination
-  (`hollands_ishibashi_periodic_reslicing_ode` and
+  (`raychaudhuri_zero_shear_of_non_expanding`, `0 sorry`), stationary-to-intrinsic horizon shift
+  decomposition and intrinsic `S²` shift Killing theorem from vanishing second fundamental form
+  (`stationary_orthog_horizon_null_normal`, `horizon_null_normal_properties_on_section`,
+  `sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null`, and
+  `intrinsic_section_shift_killing_of_zero_second_fundamental_form`, `0 sorry`), zero orbit-mean
+  surface gravity from `totalSurfaceGravityIntegral4 = 0`
+  (`zero_orbit_mean_of_total_surface_gravity_zero`, `0 sorry`), Hollands–Ishibashi periodic
+  reslicing ODE and pointwise `α̃ ≡ 0` elimination (`hollands_ishibashi_periodic_reslicing_ode` and
   `hollands_ishibashi_resliced_surface_gravity_zero`, `0 sorry`), exact `4 × 4` boosted Gaussian
   null matrix inverse and pure-vacuum (`Λ = 0`) Dunajski–Lucietti spacelike `dr_fn` identity
   (`boostedGncMat4_inv_eq` and `boostedGncMat4_dunajski_lucietti_spacelike_r`, `0 sorry`),
@@ -124,10 +128,16 @@ is a central open problem in mathematical general relativity:
   and Penrose–Eddington geometric curvature wave equation `□_g Riem = Riem * Riem`
   (`riemann4_divergence_eq_zero_of_einsteinVacuum`, `covDeriv2_13_ricci_comm`, and
   `penrose_einstein_vacuum_riemann_wave_equation`, `0 sorry`), exact 4D linearized pure-vacuum
-  Einstein / Lichnerowicz equation (`linearized_einstein_vacuum_of_ricci_zero`, `0 sorry`), exact 4D
-  transverse null-geodesic transport ODE system for `π = ℒ_Z g` and `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`
-  (`transverse_geodesic_transport_lieDerivMetric4` and
-  `transverse_geodesic_transport_lieDerivChristoffel4`, `0 sorry`), all-order transverse-to-full
+  Einstein / Lichnerowicz equation, linearized Riemann divergence, linearized Penrose curvature wave
+  equation for `ℒ_Z Riem`, and Ionescu–Klainerman modified curvature deformation-curl Palatini
+  cancellation `(ℒ_Z Γ)^σ_{αb} - (∇_α B_IK)^σ_b = (1/2) P_IK^σ_{bα}`
+  (`linearized_einstein_vacuum_of_ricci_zero`, `linearized_riemann4_divergence_of_einsteinVacuum`,
+  `linearized_penrose_wave_equation_lieDerivRiemann4`, and
+  `ionescu_klainerman_palatini_cancellation`, `0 sorry`), exact 4D transverse null-geodesic
+  transport ODE system for `π = ℒ_Z g`, `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`, and full `(ℒ_Z Γ)^σ_{αb}`
+  (`transverse_geodesic_transport_lieDerivMetric4`,
+  `transverse_geodesic_transport_lieDerivChristoffel4`, and
+  `transverse_geodesic_transport_full_lieDerivChristoffel4`, `0 sorry`), all-order transverse-to-full
   partial-derivative jet propagation from `(D_{L₀})^m (ℒ_Z g)|_H = 0` to `∇(ℒ_Z g)`, `ℒ_Z Γ`,
   `∇(ℒ_Z Γ)`, `ℒ_Z Riem`, and `∂_α(ℒ_Z Riem)` (`pderiv4_eq_zero_on_levelSet_of_transverse_zero`,
   `all_transverse_jets_pderiv4_eq_zero`, and
