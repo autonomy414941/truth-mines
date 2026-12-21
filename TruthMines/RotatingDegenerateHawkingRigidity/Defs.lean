@@ -68,6 +68,10 @@ def mkVec4 (x₀ x₁ x₂ x₃ : ℝ) : Vec4 :=
 @[simp] lemma mkVec4_two (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 2 = x₂ := rfl
 @[simp] lemma mkVec4_three (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 3 = x₃ := rfl
 
+/-- Standard `i`-th coordinate basis vector `e_i` in `ℝ³`. -/
+def basisVec3 (i : Fin 3) : Vec3 :=
+  EuclideanSpace.single i (1 : ℝ)
+
 /-- Explicit constructor `(u₀, u₁, u₂) ∈ ℝ³`. -/
 def mkVec3 (u₀ u₁ u₂ : ℝ) : Vec3 :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![u₀, u₁, u₂]
@@ -242,9 +246,69 @@ structure IsEffectivePeriodicKillingFlow4
 
 /-! ### 3. Coordinate-free entry data for a rotating mean-degenerate `S²` horizon component -/
 
-/-- Standard spherical chart `(y, φ) ↦ (√(1 - y²) cos φ, √(1 - y²) sin φ, y)` covering
-`unitSphere2` up to a measure-zero meridian (used solely to evaluate intrinsic 2D surface-area
-integrals on `Σ₀ = ι '' unitSphere2`). -/
+/-- Global polynomial orthogonal projection `P_q(u) = u - ⟨q, u⟩ q` onto `T_q S² ⊂ ℝ³` (smooth and
+pole-free everywhere on `ℝ³`). -/
+def sphereTangentProj3 (q u : Vec3) : Vec3 :=
+  u - (@inner ℝ Vec3 _ q u) • q
+
+/-- Pole-free `3 × 3` augmented intrinsic Gram matrix
+`G_q(i, j) = q_i q_j + g_{ι(q)}(dι_q(P_q e_i), dι_q(P_q e_j))` of the section `Σ₀ = ι '' unitSphere2`
+at `q ∈ unitSphere2`. On `T_q S² ⊕ ℝ q`, `G_q` is block-diagonal `γ_q ⊕ 1`, so `G_q` is globally
+`C^∞` and strictly positive-definite across all of `unitSphere2` (including both poles), with
+`det G_q` equal to the square of the intrinsic Riemannian area density `dμ_γ / dμ_{S²}`. -/
+def sectionGramMat3 (g : Sym2Field4) (ι : Vec3 → Vec4) (q : Vec3) : Matrix (Fin 3) (Fin 3) ℝ :=
+  fun i j =>
+    q i * q j +
+      bilinForm4 (g (ι q))
+        (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 i)))
+        (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)))
+
+/-- Pole-free intrinsic Riemannian area density `√(det G_q) = dμ_γ / dμ_{S²}` on `unitSphere2`. -/
+def sectionAreaDensity3 (g : Sym2Field4) (ι : Vec3 → Vec4) (q : Vec3) : ℝ :=
+  Real.sqrt (sectionGramMat3 g ι q).det
+
+/-- Intrinsic `T_q S²` parameter `u_s(q) ∈ T_q S²` of the `g`-orthogonal projection `s(ι q)` of
+`T(ι q)` onto `T_{ι(q)} Σ₀`, globally smooth and pole-free across `unitSphere2`. -/
+def sectionShiftParam3 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) (q : Vec3) : Vec3 :=
+  let Ginv := (sectionGramMat3 g ι q)⁻¹
+  let b : Fin 3 → ℝ := fun j =>
+    bilinForm4 (g (ι q)) (T (ι q)) (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)))
+  ∑ i : Fin 3, (∑ j : Fin 3, Ginv i j * b j) • sphereTangentProj3 q (basisVec3 i)
+
+/-- Pole-free intrinsic `g`-orthogonal shift vector `s₀(q) = dι_q(u_s(q)) ∈ T_{ι(q)} Σ₀`. -/
+def sectionShiftVec4 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) (q : Vec3) : Vec4 :=
+  fderiv ℝ ι q (sectionShiftParam3 g T ι q)
+
+/-- Pole-free slicing-normalized null generator `n₀(q) = T(ι q) - s₀(q)` along `Σ₀ = ι '' unitSphere2`
+(Hollands–Ishibashi `arXiv:0809.2659`, §2, eq. (21)–(22); Chruściel `arXiv:2305.07329`, §3,
+eq. (3.6)–(3.7)). -/
+def sectionGeneratorVec4 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) (q : Vec3) : Vec4 :=
+  T (ι q) - sectionShiftVec4 g T ι q
+
+/-- Pole-free intrinsic 4D Levi-Civita covariant acceleration `(∇_n n)(ι q)` of the `ΦT`-invariant
+slicing-normalized null generator `n(ΦT v (ι q)) = (dΦT_v)_{ι(q)}(n₀(q))` evaluated at `ι q ∈ Σ₀`:
+because `(d/dv)|_{v=0} (dΦT_v)_{ι(q)}(n₀(q)) = (dT)_{ι(q)}(n₀(q))` and `n₀(q) = T(ι q) - dι_q(u_s(q))`,
+`(D_n n)(ι q) = (dT)_{ι(q)}(n₀(q)) - (dn₀)_q(u_s(q))` globally across `unitSphere2` (including both
+poles). -/
+def sectionGeneratorAccel4 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) (q : Vec3) : Vec4 :=
+  let p := ι q
+  let n0 := sectionGeneratorVec4 g T ι q
+  let us := sectionShiftParam3 g T ι q
+  (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
+    fderiv ℝ (fun z => T z σ) p n0 -
+    fderiv ℝ (fun w => sectionGeneratorVec4 g T ι w σ) q us +
+    ∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g p σ μ ν * n0 μ * n0 ν
+
+/-- Pole-free intrinsic slicing-normalized surface gravity function `α(q)` on `unitSphere2`
+characterized by `∇_n n = α n` along `H` (Chruściel `arXiv:2305.07329`, §3, eq. (3.6)–(3.7)). -/
+def sectionSurfaceGravity3 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) (q : Vec3) : ℝ :=
+  let n0 := sectionGeneratorVec4 g T ι q
+  let acc := sectionGeneratorAccel4 g T ι q
+  (@inner ℝ Vec4 _ n0 acc) / ‖n0‖ ^ 2
+
+/-- Standard cylindrical equal-area spherical parameterization
+`(y, φ) ↦ (√(1 - y²) cos φ, √(1 - y²) sin φ, y)` with unit round Jacobian `dμ_{S²} = dy dφ` on
+`[-1, 1] × [0, 2π]`. -/
 def sphereChart2 (y φ : ℝ) : Vec3 :=
   mkVec3 (Real.sqrt (1 - y ^ 2) * Real.cos φ) (Real.sqrt (1 - y ^ 2) * Real.sin φ) y
 
@@ -268,7 +332,8 @@ def horizonChartDphi4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ
     deriv (fun ψ => horizonChart4 ΦT ι v y ψ σ) φ
 
 /-- Determinant `Δ_γ(y, φ) = γ_{yy} γ_{φφ} - γ_{yφ}²` of the induced 2D Riemannian metric on
-`Σ₀ = ι '' unitSphere2` in `(y, φ)` coordinates. -/
+`Σ₀ = ι '' unitSphere2` in `(y, φ)` coordinates (shown in `SectionCalibration.lean` to equal
+`(sectionGramMat3 g ι (sphereChart2 y φ)).det` everywhere on `(-1, 1) × ℝ`). -/
 def sectionMetricDet2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
     (y φ : ℝ) : ℝ :=
   let p := horizonChart4 ΦT ι 0 y φ
@@ -280,9 +345,7 @@ def sectionMetricDet2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 
   g11 * g22 - g12 ^ 2
 
 /-- Coordinates `(s^y(y, φ), s^φ(y, φ))` of the canonical `g`-orthogonal projection `s` of `T`
-onto `T Σ_v`, so that `n := T - s` is `g`-orthogonal to `T Σ_v` and hence tangent to the null
-generators of `H` with slicing normalization `du_{Σ₀}(n) = 1` (Hollands–Ishibashi `arXiv:0809.2659`,
-§2, eq. (21)–(22); Chruściel `arXiv:2305.07329`, §3, eq. (3.6)–(3.7)). -/
+onto `T Σ_v` away from the poles `y = ±1`. -/
 def slicingShiftCoords2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
     (y φ : ℝ) : ℝ × ℝ :=
   let p := horizonChart4 ΦT ι 0 y φ
@@ -297,57 +360,42 @@ def slicingShiftCoords2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec
   let b2 := bilinForm4 (g p) Ev Ep
   ((g22 * b1 - g12 * b2) / detG, (g11 * b2 - g12 * b1) / detG)
 
-/-- Slicing-normalized null generator vector field `n(v, y, φ) = ∂_v Ψ_H - s^y ∂_y Ψ_H - s^φ ∂_φ Ψ_H`
-along `H`. -/
+/-- Coordinate expression `n(v, y, φ) = ∂_v Ψ_H - s^y ∂_y Ψ_H - s^φ ∂_φ Ψ_H` of the
+slicing-normalized null generator away from the poles `y = ±1` (shown in `SectionCalibration.lean`
+to agree identically at `v = 0` with `sectionGeneratorVec4 g T ι (sphereChart2 y φ)` on
+`(-1, 1) × ℝ`). -/
 def slicingGeneratorChart4 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
     (v y φ : ℝ) : Vec4 :=
   let sc := slicingShiftCoords2 g ΦT ι y φ
   horizonChartDv4 ΦT ι v y φ - sc.1 • horizonChartDy4 ΦT ι v y φ -
     sc.2 • horizonChartDphi4 ΦT ι v y φ
 
-/-- Exact intrinsic 4D Levi-Civita covariant acceleration `(∇_n n)(0, y, φ)` of the
-slicing-normalized null generator `n` along `H` at `(0, y, φ)`. -/
-def slicingGeneratorAccel4 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
-    (y φ : ℝ) : Vec4 :=
-  let p := horizonChart4 ΦT ι 0 y φ
-  let sc := slicingShiftCoords2 g ΦT ι y φ
-  let n0 := slicingGeneratorChart4 g ΦT ι 0 y φ
-  (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
-    deriv (fun v => slicingGeneratorChart4 g ΦT ι v y φ σ) 0 -
-    sc.1 * deriv (fun z => slicingGeneratorChart4 g ΦT ι 0 z φ σ) y -
-    sc.2 * deriv (fun ψ => slicingGeneratorChart4 g ΦT ι 0 y ψ σ) φ +
-    ∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g p σ μ ν * n0 μ * n0 ν
-
-/-- Slicing-normalized surface gravity profile `α(y, φ)` on `Σ₀` characterized by
-`∇_n n = α n` along `H` (Chruściel `arXiv:2305.07329`, §3, eq. (3.6)–(3.7)). -/
-def slicingSurfaceGravityFn2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
-    (y φ : ℝ) : ℝ :=
-  let n0 := slicingGeneratorChart4 g ΦT ι 0 y φ
-  let acc := slicingGeneratorAccel4 g ΦT ι y φ
-  (@inner ℝ Vec4 _ n0 acc) / ‖n0‖ ^ 2
-
-/-- Intrinsic Riemannian surface integral `∫_{Σ₀} α dμ_γ` of the slicing-normalized generator
-acceleration `α` over `Σ₀ = ι '' unitSphere2` (numerator of Chruściel's mean surface gravity
-`⟨κ⟩ = (1 / A) ∫_{Σ₀} α dμ_γ`, `arXiv:2305.07329`, eq. (3.7)). -/
-def totalSurfaceGravityIntegral4 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) :
+/-- Intrinsic Riemannian surface integral `∫_{Σ₀} α dμ_γ` of the pole-free slicing-normalized
+generator acceleration `α` over `Σ₀ = ι '' unitSphere2` (numerator of Chruściel's mean surface
+gravity `⟨κ⟩ = (1 / A) ∫_{Σ₀} α dμ_γ`, `arXiv:2305.07329`, eq. (3.7)). Because both
+`sectionSurfaceGravity3` and `sectionAreaDensity3` are globally continuous on `unitSphere2` and
+`sphereChart2` has unit round Jacobian `dμ_{S²} = dy dφ`, the integrand is globally continuous and
+integrable on the entire closed rectangle `[-1, 1] × [0, 2π]` including both poles `y = ±1`. -/
+def totalSurfaceGravityIntegral4 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) :
     ℝ :=
   ∫ y in (-1 : ℝ)..1,
     ∫ φ in (0 : ℝ)..(2 * Real.pi),
-      slicingSurfaceGravityFn2 g ΦT ι y φ *
-        Real.sqrt (sectionMetricDet2 g ΦT ι y φ)
+      sectionSurfaceGravity3 g T ι (sphereChart2 y φ) *
+        sectionAreaDensity3 g ι (sphereChart2 y φ)
 
 /-- Coordinate-free entry hypotheses for a smooth (`C^∞`) 4D stationary pure-vacuum rotating
 mean-degenerate horizon component `H ⊆ Ω` with compact `S²` cross-sections `Σ₀ = ι '' unitSphere2`:
 * `SatisfiesEinsteinVacuum4 g Ω` (`C^∞`, signature `(-, +, +, +)`, `Ric(g) = 0`),
 * smooth complete stationary Killing flow `(T, ΦT)` on `Ω`,
 * smooth `T`-invariant embedded regular non-expanding null horizon `H = {x ∈ Ω | f_H x = 0}`,
-* smooth compact spacelike `S²` cross-section `Σ₀ = ι '' unitSphere2` globally slicing `H`
-  transversely under `ΦT` (smooth across both poles of `S²`),
+* smooth compact spacelike `S²` cross-section `Σ₀ = ι '' unitSphere2 ⊆ H` (`section_mapsTo`)
+  globally slicing `H` transversely under `ΦT` (smooth across both poles of `S²`),
 * **nonzero induced rotation** (`T` is not everywhere tangent to the null generators of `H`), and
 * **zero mean surface gravity** (`∫_{Σ₀} α dμ_γ = 0`).
 
 No second Killing field, constant surface gravity, real analyticity, bifurcation sphere, small spin,
-agreement with Kerr to positive transverse order, or non-trapping condition is assumed. -/
+spacelike-graph condition (`Λ > 0`), agreement with Kerr to positive transverse order, or
+non-trapping condition is assumed. -/
 structure RotatingMeanDegenerateHorizonData4
     (g : Sym2Field4) (T : VecField4) (ΦT : ℝ → Vec4 → Vec4)
     (Ω H : Set Vec4) (f_H : Vec4 → ℝ) (ι : Vec3 → Vec4) : Prop where
@@ -365,6 +413,7 @@ structure RotatingMeanDegenerateHorizonData4
   fH_regular : ∀ x ∈ H, ∃ μ : Fin 4, pderiv4 μ f_H x ≠ 0
   fH_null : ∀ x ∈ H, gradNormSq4 g f_H x = 0
   smooth_section : ContDiff ℝ (⊤ : ℕ∞) ι
+  section_mapsTo : MapsTo ι unitSphere2 H
   section_inj : InjOn ι unitSphere2
   section_spacelike :
     ∀ q ∈ unitSphere2, ∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 → u ≠ 0 →
@@ -385,7 +434,7 @@ structure RotatingMeanDegenerateHorizonData4
       bilinForm4 (g (ι q)) (covDerivAlongVec4 g E₁ (lorentzGrad4 g f_H) (ι q)) E₁ +
         bilinForm4 (g (ι q)) (covDerivAlongVec4 g E₂ (lorentzGrad4 g f_H) (ι q)) E₂ = 0
   rotating : ∃ x ∈ H, ¬ ∃ c : ℝ, T x = c • lorentzGrad4 g f_H x
-  zero_mean_surface_gravity : totalSurfaceGravityIntegral4 g ΦT ι = 0
+  zero_mean_surface_gravity : totalSurfaceGravityIntegral4 g T ι = 0
 
 /-- Standard Minkowski metric `η = diag(-1, 1, 1, 1)` on `ℝ⁴`. -/
 def minkowskiMat4 : Matrix (Fin 4) (Fin 4) ℝ :=

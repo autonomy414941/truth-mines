@@ -279,9 +279,33 @@ theorem covDerivVec4_self_eq_zero_of_killing_norm_grad_zero
     simp [hdelta]
   linarith
 
+/-- Lorentzian specialization of `killing_norm_grad_eq_neg_two_covDeriv` (`0 sorry`): on any open
+set `U` where `g` is a differentiable 4D Lorentzian metric (`IsLorentzianMetric4 g U`, so `g x` is
+symmetric with `(g x).det < 0`), every differentiable Killing vector field `K` satisfies
+`∂_α(g(K, K)) = -2 g_{ασ} (∇_K K)^σ`, and `d(g(K, K)) = 0` at `x ∈ U` forces `(∇_K K)(x) = 0`. -/
+theorem killing_norm_grad_eq_neg_two_covDeriv_of_lorentzian
+    {g : Sym2Field4} {K : VecField4} {U : Set Vec4}
+    (hOpen : IsOpen U)
+    (hLor : IsLorentzianMetric4 g U)
+    (hg_diff : ∀ μ ν : Fin 4, DifferentiableOn ℝ (fun z => g z μ ν) U)
+    (hK_diff : ∀ σ : Fin 4, DifferentiableOn ℝ (fun z => K z σ) U)
+    (hKill : IsKillingField4 K g U) :
+    (∀ x ∈ U, ∀ α : Fin 4,
+      pderiv4 α (killingNorm4 K g) x =
+        -2 * ∑ σ : Fin 4, g x α σ * (covDerivVec4 g K K x) σ) ∧
+    (∀ x ∈ U, (∀ α : Fin 4, pderiv4 α (killingNorm4 K g) x = 0) →
+      covDerivVec4 g K K x = 0) := by
+  have hSymm : ∀ z ∈ U, (g z).IsSymm := fun z hz => (hLor z hz).isSymm
+  have hDet : ∀ z ∈ U, (g z).det ≠ 0 := fun z hz => (hLor z hz).det_neg.ne
+  refine ⟨killing_norm_grad_eq_neg_two_covDeriv hOpen hg_diff hK_diff hSymm hDet hKill, ?_⟩
+  intro x hx hGrad
+  exact covDerivVec4_self_eq_zero_of_killing_norm_grad_zero
+    hOpen hx hg_diff hK_diff hSymm hDet hKill hGrad
+
 /-- **Step 4 Theorem (Unique Continuation from Formal `∞`-Jet Axisymmetry to Genuine `C^∞` Collar
 Isometry)**:
-Given a 4D pure-vacuum spacetime `(Ω, g)` with smooth stationary Killing flow `(T, ΦT)` and an
+Given full smooth 4D pure-vacuum rotating mean-degenerate horizon data
+`RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι` together with a calibrated two-sided
 equivariant boosted Gaussian null collar around `H` (`EquivariantBoostedCollar4 g T ΦT Ω H`),
 there exist a `T`-invariant open collar neighborhood `U ⊆ Ω` containing `H`, a smooth vector field
 `Z` with effective `2π`-periodic `S¹` Killing flow `ΦZ` on `U` commuting with `(T, ΦT)`, and a
@@ -289,10 +313,8 @@ nonzero angular velocity `Ω_rot ≠ 0` such that `K := fun x => T x - Ω_rot �
 degenerate (`κ = 0`) Killing horizon on `U` with affinely geodesic null generators. -/
 theorem collar_killing_extension_of_equivariant_boosted_collar
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4}
-    (hVac : SatisfiesEinsteinVacuum4 g Ω)
-    (hSmoothT : ContDiffOn ℝ (⊤ : ℕ∞) T Ω)
-    (hKillT : IsKillingField4 T g Ω)
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
     (hCollar : EquivariantBoostedCollar4 g T ΦT Ω H) :
     ∃ (U : Set Vec4) (Z : VecField4) (ΦZ : ℝ → Vec4 → Vec4) (Ω_rot : ℝ),
       U ⊆ Ω ∧
