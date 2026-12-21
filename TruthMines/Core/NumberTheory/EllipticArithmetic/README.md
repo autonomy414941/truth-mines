@@ -66,6 +66,23 @@ appears. Later compatibility can use the existing Core places, adele,
 and local/global arithmetic interfaces, and the Automorphic namespace
 once available.
 
+## Weight-two rational additive twists
+
+[WeightTwoAdditiveTwist.lean](LFunction/WeightTwoAdditiveTwist.lean)
+identifies the Mellin continuation of the rational additive twist of a
+Mathlib weight-two cusp form and proves equality to its phased Fourier
+Dirichlet series on the certified range `Re(s) > 2`. The vertical limit
+of the normalized primitive at each rational point is the central
+value of the corresponding twist times the strict width, which is one
+on Gamma0. The completed additive twist at `a/c` satisfies the
+functional equation with the slashed form at `-d/c`, with the
+explicit denominator factor and weight-two sign. For an integral Γ₀(N)
+cusp representative, the companion is on the existing real cusp
+coordinate, with its Fourier expansion measured using the proven cusp
+width. The shift uses the same slash-translation identity as Core's
+Weil converse theorem. No modularity,
+algebraic period, or p-adic comparison is assumed or asserted.
+
 ## Rational local Euler factors
 
 [LocalMinimalPolynomials.lean](LFunction/LocalMinimalPolynomials.lean)
