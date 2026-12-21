@@ -26,6 +26,7 @@ public import TruthMines.YangMills4DMassGap.ZeroSliceSpatialFlowAndContinuumBrid
 public import TruthMines.YangMills4DMassGap.SingleTorusPartitionDefectAndHolonomyContraction
 public import TruthMines.YangMills4DMassGap.SingleTorusStrongCouplingAndFidelityCriteria
 public import TruthMines.YangMills4DMassGap.SingleTorusAxialGaugeAndMutualInfoBounds
+public import TruthMines.YangMills4DMassGap.SingleTorusSemigroupOrbitAndCenterTwist
 
 /-!
 # Four-Dimensional `SU(N)` Lattice Yang–Mills Theory and Active Two-Scale `(J)_{d_blk} + (U)_δ` Continuum Architecture (Draft)
