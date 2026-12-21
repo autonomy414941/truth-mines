@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import TruthMines.EuclideanNumberFields.ImaginaryQuadratic
 public import TruthMines.EuclideanNumberFields.MotzkinFiltration
 
 /-!
@@ -123,8 +124,8 @@ theorem weinberger_isEuclideanDomain_iff (K : Type*) [Field K] [NumberField K]
 theorem exists_euclideanDomain_of_not_infinite_units_iff
     (K : Type*) [Field K] [NumberField K] (hfin : ¬ Infinite (𝓞 K)ˣ) :
     (∃ E : EuclideanDomain (𝓞 K), E.toCommRing = (inferInstance : CommRing (𝓞 K))) ↔
-      (NumberField.discr K).natAbs ≤ 11 := by
-  sorry
+      (NumberField.discr K).natAbs ≤ 11 :=
+  exists_euclideanDomain_of_not_infinite_units_iff_proved K hfin
 
 /-- **Complete Classification of Euclidean Rings of Algebraic Integers**:
 for every algebraic number field `K`, the ring of integers `𝓞 K` admits a compatible

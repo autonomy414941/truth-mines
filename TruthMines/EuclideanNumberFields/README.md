@@ -31,4 +31,4 @@ This directory formalizes an unconditional proof of **Weinberger's Conjecture (1
 - M. Harper and M. Ram Murty, *Euclidean rings of algebraic integers*, Canad. J. Math. 56 (2004), 71–76.
 - M. R. Murty and K. L. Petersen, *The Euclidean algorithm for number fields and primitive roots*, Proc. Amer. Math. Soc. 140 (2012), 181–190.
 - M. Blem, *The Euclidean algorithm in solvable number fields of prime degree*, Zenodo (Oct 2026), `doi:10.5281/zenodo.23373238`.
-- H. Grobner, *On Weinberger's theorem*, `arXiv:2610.24900v3` (Dec 2026).
+- H. Grobner, *All totally real abelian number fields of class number one are Euclidean*, `arXiv:2610.24900v3` (Dec 2026).
