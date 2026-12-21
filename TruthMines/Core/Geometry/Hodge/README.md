@@ -32,3 +32,22 @@ bundle, or any Hodge-cohomology theorem.
 
 Reference: Birkenhake and Lange, *Complex Abelian Varieties*, Ch. 4, §2,
 "The Riemann Relations."
+
+## Maps and polarized complements
+
+`ComplexTori/Morphisms.lean` classifies every holomorphic map from a
+compact complex torus to a complex lattice quotient as an affine map
+induced from the covering vector spaces. The linear part is unique and
+sends source periods into target periods; the converse constructs the
+holomorphic map directly on the quotient.
+
+`ComplexTori/Poincare.lean` proves Poincaré complete reducibility in
+its analytic form. For any injective holomorphic group homomorphism
+from a compact complex torus into a polarized one, the orthogonal
+complement has a full lattice, a restricted Riemann form and a
+holomorphic closed embedding. Addition is a surjective finite covering
+of the original torus by the product. This does not assert algebraization
+or comparison with scheme or sheaf cohomology.
+
+Reference: Ribet and Stein, *Lectures on Modular Forms and Hecke
+Operators*, Chapter 13, Theorem 13.3.8.

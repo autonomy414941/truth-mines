@@ -208,6 +208,70 @@ public theorem torus_contMDiff_of_lift (L : Submodule ℤ V) (K : Submodule ℤ 
     ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, W) ω q :=
   torus_contMDiff_of_analytic_lift L K q g g.contDiff hq
 
+/-- A map out of a product of lattice quotients is analytic if the product
+of the covering projections pulls it back from an analytic ambient map. -/
+public theorem torus_contMDiff_of_analytic_prod_lift
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    (L : Submodule ℤ V) (K : Submodule ℤ W) (M : Submodule ℤ X)
+    [DiscreteTopology L] [DiscreteTopology K] [DiscreteTopology M]
+    (q : ComplexTorus L × ComplexTorus K → ComplexTorus M)
+    (g : V × W → X) (hg : ContDiff ℂ ω g)
+    (hq : ∀ z, q (QuotientAddGroup.mk z.1, QuotientAddGroup.mk z.2) =
+      QuotientAddGroup.mk (g z)) :
+    let _ := torusChartedSpace L
+    let _ := torusChartedSpace K
+    let _ := torusChartedSpace M
+    ContMDiff (𝓘(ℂ, V).prod 𝓘(ℂ, W)) 𝓘(ℂ, X) ω q := by
+  let _ := torusChartedSpace L
+  let _ := torusChartedSpace K
+  let _ := torusChartedSpace M
+  let _ := torus_isManifold L
+  let _ := torus_isManifold K
+  let _ := torus_isManifold M
+  let p : V × W → ComplexTorus L × ComplexTorus K :=
+    Prod.map QuotientAddGroup.mk QuotientAddGroup.mk
+  let r : X → ComplexTorus M := QuotientAddGroup.mk
+  have hpOpen : IsOpenMap p :=
+    (torus_projection_covering L).isLocalHomeomorph.isOpenMap.prodMap
+      (torus_projection_covering K).isLocalHomeomorph.isOpenMap
+  have hpCont : Continuous p := QuotientAddGroup.continuous_mk.prodMap
+    QuotientAddGroup.continuous_mk
+  have hpSurj : Function.Surjective p :=
+    QuotientAddGroup.mk_surjective.prodMap QuotientAddGroup.mk_surjective
+  have hqp : q ∘ p = r ∘ g := funext hq
+  have hqcont : Continuous q :=
+    (hpOpen.isQuotientMap hpCont hpSurj).continuous_iff.2 <|
+      hqp.symm ▸ QuotientAddGroup.continuous_mk.comp hg.continuous
+  have hrg : ContMDiff 𝓘(ℂ, V × W) 𝓘(ℂ, X) ω (r ∘ g) :=
+    (torus_projection_analytic M).comp hg.contMDiff
+  apply contMDiff_iff.2
+  refine ⟨hqcont, ?_⟩
+  intro x y
+  let e := chartAt (ModelProd V W) x
+  let e' := chartAt X y
+  have hsrc : (e.symm : V × W → ComplexTorus L × ComplexTorus K) = p := by
+    have hL := torus_atlas_inverse L (chartAt V x.1) (chart_mem_atlas V x.1)
+    have hK := torus_atlas_inverse K (chartAt W x.2) (chart_mem_atlas W x.2)
+    rw [show e = (chartAt V x.1).prod (chartAt W x.2) from prodChartedSpace_chartAt,
+      OpenPartialHomeomorph.prod_symm]
+    funext z
+    exact Prod.ext (congrFun hL z.1) (congrFun hK z.2)
+  have heq : q ∘ (e.symm : V × W → ComplexTorus L × ComplexTorus K) = r ∘ g :=
+    hsrc.symm ▸ hqp
+  have ht := (contMDiff_iff_target.1 hrg).2 y
+  rw [contMDiffOn_iff_contDiffOn] at ht
+  simp only [extChartAt_prod]
+  simp only [extChartAt, OpenPartialHomeomorph.extend, modelWithCornersSelf_partialEquiv,
+    PartialEquiv.trans_refl] at ht ⊢
+  change ContDiffOn (E := V × W) ℂ ω
+    (e' ∘ q ∘ (e.symm : V × W → ComplexTorus L × ComplexTorus K))
+    ((e.target : Set (V × W)) ∩ e.symm ⁻¹' q ⁻¹' e'.source)
+  rw [heq]
+  exact ht.mono (fun z hz => by
+    change (r ∘ g) z ∈ e'.source
+    rw [← heq]
+    exact hz.2)
+
 section
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
