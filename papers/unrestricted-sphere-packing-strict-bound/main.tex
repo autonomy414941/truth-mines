@@ -1,0 +1,949 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={A Strict Asymptotic Upper Bound for Unrestricted Sphere Packing},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\code}[1]{{\footnotesize\nolinkurl{#1}}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Strict Asymptotic Upper Bound for Unrestricted Sphere Packing}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This manuscript is released under the CC BY 4.0 license (\url{https://creativecommons.org/licenses/by/4.0/}); in the public repository pinned at commit \nolinkurl{e2f7f237d30e357facb1d7e07cbbb0070087f13e}, the $30$ original Lean~4 modules are MIT-licensed, while $16$ supporting analytic and contour-deformation modules are adapted under CC BY 4.0 from Qian Peng and Peiwei Wu~\cite{PengWu2026} (version~1.2.0, Zenodo DOI \nolinkurl{10.5281/zenodo.25408059}). Peng and Wu did not write the new unrestricted-packing argument presented here, and no endorsement is implied. Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:contour-density}, together with the adapted Peng--Wu inputs cited in Section~\ref{sec:contour-density}, is formally verified inside the Lean~4 kernel from the three standard Lean axioms; Sections~\ref{sec:finite-arc}--\ref{sec:contour-density} present the self-contained mathematical proof of the new unrestricted-packing reduction and shifted-contour interface while citing~\cite{PengWu2026} for the reusable fixed-gap exclusion, periodic Poisson/approximation lemmas, and saddle/energy bounds (see Section~\ref{sec:formalization} for the declaration map, Peng--Wu provenance record, statement-parity notes, and trust boundary).}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\Delta_n$ denote the supremum of upper densities of packings of congruent Euclidean balls in $\R^n$, without any lattice or periodicity restriction. We prove the strict asymptotic inequalities
+\[
+  \limsup_{n \to \infty} \Delta_n^{2/n} < \frac{e}{2\pi}
+  \qquad\text{and}\qquad
+  \liminf_{n \to \infty} \frac{-\log_2 \Delta_n}{n} > \frac{1}{2}\log_2\!\left(\frac{2\pi}{e}\right) \approx 0.6044005.
+\]
+Recent work determined the exact asymptotic rate $\mathrm{LP}_n^{1/n} \to \sqrt{e/(2\pi)}$ of the Schwartz Cohn--Elkies two-point linear program (OpenAI, 2026) and established the non-strict unrestricted rate together with a strict saving for lattice packings via partial Poisson summation (Peng and Wu, 2026). The lattice argument relies on separation of distinct difference vectors, which fails for arbitrary packings because arbitrarily many distinct pair displacements can cluster at bounded distances. We replace that step by an intrinsic finite-configuration Gaussian-packet cancellation bound on a fixed complex boundary window, controlled solely by a real Gaussian Rayleigh quotient $M_X$. Whenever $M_X$ is exponentially large, normalizing a weighted off-diagonal pair sum while retaining the diagonal in the squared Fourier modulus produces a positive crossing pair with a strictly enlarged primal gap, contradicting the Peng--Wu one-sided gap exclusion. Box averaging transfers this dichotomy to arbitrary periodic configurations with unrestricted motif cardinality, zero-coordinate padding handles both parities of the dimension, and an adapted tilted contour profile whose positive boundary bump lies on heights $257 \le |y| \le 259$ forces exponential decay of the normalized dual atom at zero. Fixed-dimensional periodic approximation then passes to all unrestricted packings. The proof yields a fixed positive saving in the exponential rate without specifying its numerical magnitude, and leaves open both the existence and the value of a limiting packing exponent. All main theorems and supporting lemmas are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+For an integer $n \ge 1$, equip $\R^n$ with its standard Euclidean norm $\|\cdot\|$ and $n$-dimensional Lebesgue measure $\vol_n$, and write $B_R(x) := \{y \in \R^n : \|y - x\| < R\}$ for the open Euclidean ball of radius $R > 0$ centered at $x \in \R^n$. A set of centers $X \subseteq \R^n$ is \emph{$r$-separated} (for $r > 0$) if $\|x - y\| \ge r$ for all distinct $x, y \in X$; equivalently, the open balls $\{B_{r/2}(x) : x \in X\}$ are pairwise disjoint. The \emph{upper density} of the resulting packing is
+\[
+  \overline{\delta}(r, X)
+  := \limsup_{R \to \infty}
+     \frac{\vol_n\!\left(B_R(0) \cap \bigcup_{x \in X} B_{r/2}(x)\right)}{\vol_n(B_R(0))},
+\]
+and the maximal unrestricted sphere-packing density in $\R^n$ is
+\[
+  \Delta_n := \sup\bigl\{\overline{\delta}(r, X) : r > 0,\ X \subseteq \R^n \text{ is } r\text{-separated}\bigr\}.
+\]
+Our main theorem establishes a strict exponential improvement over the benchmark constant $e/(2\pi)$ for unrestricted sphere packings in high dimensions.
+
+\begin{theorem}[Strict asymptotic upper bound for unrestricted sphere packing]\label{thm:main-unrestricted}
+As $n \to \infty$,
+\begin{equation}\label{eq:main-strict-density}
+  \limsup_{n \to \infty} \Delta_n^{2/n} < \frac{e}{2\pi},
+\end{equation}
+and equivalently, in the base-$2$ exponential convention,
+\begin{equation}\label{eq:main-strict-exponent}
+  \liminf_{n \to \infty} \frac{-\log_2 \Delta_n}{n}
+  > \frac{1}{2}\log_2\!\left(\frac{2\pi}{e}\right)
+  = 0.604400544291677\ldots
+\end{equation}
+\end{theorem}
+
+The key intermediate statement is a uniform, scale-invariant strict upper bound for arbitrary periodic configurations with unrestricted motif cardinality. For a full-rank lattice $L \subset \R^n$, write $\covol(L)$ for the volume of a fundamental cell of $L$.
+
+\begin{theorem}[Uniform strict bound for periodic packings]\label{thm:strict-periodic}
+There exist constants $B \in (0, 2/\pi)$ and $M > 0$ such that for every integer $n \ge \max(1, 2M)$, every full-rank lattice $L \subset \R^n$, every nonempty finite set $S \subset \R^n$, and every $r > 0$ satisfying
+\[
+  \|v + x - y\| \ge r
+  \qquad\text{for all } v \in L \text{ and } x, y \in S \text{ with } v \ne 0 \text{ or } x \ne y,
+\]
+one has
+\begin{equation}\label{eq:strict-periodic}
+  \frac{\pi r^2}{n/2}\left(\frac{|S|}{\covol(L)}\right)^{2/n} \le B.
+\end{equation}
+\end{theorem}
+
+\subsection{Context and comparison with prior work}\label{subsec:context}
+
+For nearly five decades, the best known asymptotic decay exponent for $\Delta_n$ was the spherical-code bound of Kabatyanskii and Levenshtein~\cite{KabatyanskiiLevenshtein1978}, which gives
+\[
+  \liminf_{n \to \infty} \frac{-\log_2 \Delta_n}{n} \ge 0.599055766860310\ldots
+\]
+Cohn and Elkies~\cite{CohnElkies2003} introduced a Fourier-analytic linear-programming bound $\Delta_n \le \mathrm{LP}_n$ whose exactness settled optimal sphere packings in dimensions $8$ and $24$~\cite{Viazovska2017,CohnKumarMillerRadchenkoViazovska2017}. Cohn and Zhao~\cite{CohnZhao2014} proved that $\mathrm{LP}_n$ is always at least as strong as the Kabatyanskii--Levenshtein bound, and Afkhami-Jeddi, Cohn, Hartman, de Laat, and Tajdini~\cite{AfkhamiJeddiCohnHartmanDeLaatTajdini2020} conjectured that its asymptotic rate equals $\frac{1}{2}\log_2(2\pi/e)$.
+
+Three recent developments frame the exact role of Theorem~\ref{thm:main-unrestricted}:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textbf{Exact Cohn--Elkies LP exponent.} OpenAI~\cite[Chapter~1, Theorem~1.1]{OpenAITenAdvances2026} determined the exact asymptotic growth rate of the Cohn--Elkies linear program over real Schwartz test functions:
+  \[
+    \lim_{n \to \infty} \mathrm{LP}_n^{1/n} = \sqrt{\frac{e}{2\pi}},
+    \qquad\text{i.e.,}\qquad
+    \lim_{n \to \infty} \mathrm{LP}_n^{2/n} = \frac{e}{2\pi}.
+  \]
+  Combined with~\eqref{eq:main-strict-density}, Theorem~\ref{thm:main-unrestricted} unconditionally separates actual unrestricted sphere-packing densities from the Schwartz Cohn--Elkies two-point linear-programming bound by an exponential factor.
+  \item \textbf{Pair-correlation realizability.} Vanoni, Guo, and Torquato~\cite[Sections~VI--VII]{VanoniGuoTorquato2026} announced a construction of ordinary nonnegative radial pair-correlation test functions approaching the same exponent $\frac{1}{2}\log_2(2\pi/e)$ in the Torquato--Stillinger dual program (with detailed analytic proofs deferred to follow-up work), and noted that whether optimizing pair correlations at that rate are realizable by point configurations remained open. Theorem~\ref{thm:main-unrestricted} precludes any sequence of sphere packings from realizing the rate $\frac{1}{2}\log_2(2\pi/e)$ (while leaving weaker conjectural lower densities with larger decay exponents possible).
+  \item \textbf{Peng--Wu crossing-pair framework and the lattice obstruction.} Peng and Wu~\cite{PengWu2026} developed a Laplace-transform crossing-pair framework for positive measures, proving the non-strict unrestricted upper bound $\Delta_n \le 2^{-(\alpha+o(1))n}$ with $\alpha = \frac{1}{2}\log_2(2\pi/e)$ (equation~(B) of their main theorem) together with a strict improvement $\limsup_{n\to\infty} \gamma_n/n < 1/\pi^2$ for the Hermite constant $\gamma_n$, i.e., for \emph{lattice} sphere packings (equation~(C) of their main theorem). Their boundary-arc cancellation step~\cite[\S11]{PengWu2026} uses partial Poisson summation on a squared lattice theta series and relies critically on the separation of distinct lattice difference vectors. For general (non-lattice) packings this separation fails completely: for instance, the one-dimensional $1$-separated set $\bigcup_{j=1}^{N} \{4j, 4j + 1 + \varepsilon_j\}$ with distinct $\varepsilon_j \in (0, 1/10)$ has minimum center separation at least~$1$, yet produces $N$ distinct pair displacements clustered inside $(1, 1.1)$.
+\end{enumerate}
+
+\begin{remark}[Scope and open questions]\label{rem:open}
+Theorem~\ref{thm:main-unrestricted} establishes the existence of a fixed positive exponential saving over $\frac{1}{2}\log_2(2\pi/e)$ for all sufficiently large dimensions, without quantifying the numerical size of the saving. Both the explicit magnitude of the improvement and the existence and value of $\lim_{n\to\infty} (-\log_2 \Delta_n)/n$ remain open.
+\end{remark}
+
+\subsection{Proof architecture}\label{subsec:architecture}
+
+The proof proceeds in three stages:
+\begin{enumerate}[label=\textup{\arabic*.},leftmargin=2.0em]
+  \item \textbf{Finite Gaussian-packet cancellation without separated differences (Section~\ref{sec:finite-arc}).} For an arbitrary finite indexed family $X = (X_i)_{i \in \iota}$ in $\R^{2m}$—with no separation or lattice assumption—we control the complex pair sum $S_X(z) = \sum_{i,j} \exp(-\pi z \|X_i - X_j\|^2)$ in terms of an intrinsic real Gaussian Rayleigh quotient $M_X$. Pairing two modulated Gaussian wave-packet sums on the unit circle $|a + ib| = 1$ (using a shifted Gaussian bound and Schur's test to collapse four-index sums) and interpolating into a horizontal half-strip via a damped maximum-modulus barrier yields an exponential saving $a^m |S_X(z) - N| \le 3 M_X N e^{-\lambda m}$ on a fixed open window $U$ covering the right-edge boundary arcs $257 \le |Y| \le 259$.
+  \item \textbf{Weighted crossing-pair dichotomy and uniform periodic transfer (Section~\ref{sec:periodic}).} If $M_X > D^m$ on a separated finite family with minimal squared energy $q$, dilating by the supremum scale of the weighted off-diagonal energy yields a pair of positive Borel measures $(\mu, \nu)$—with $\mu$ supported on off-diagonal pair energies $\ge Dq$ and $\nu$ given by pushing forward the \emph{full} squared Fourier modulus (retaining the diagonal)—that satisfies the normalized crossing identity of Peng and Wu at the enlarged gap $Dq$. Averaging over boxes $\{0, \dots, k\}^d$ transfers this alternative to any periodic configuration $P(\Z^d) + X$ regardless of motif size. Padding odd dimensions with one zero coordinate and discharging the enlarged-gap alternative via Peng and Wu's one-sided gap exclusion theorem yields a uniform exponential arc bound in all sufficiently large dimensions of either parity.
+  \item \textbf{Tilted contour deformation, zero-atom decay, and unrestricted packings (Section~\ref{sec:contour-density}).} Applying Poisson summation to an arbitrary periodic packing yields a crossing pair $(\mu, \nu)$ whose normalized Laplace transform coincides with the dilated per-center Gaussian sum minus~$1$, while leaving $q \rho^{1/m}$ invariant. Adapting Peng and Wu's tilted contour profile so that its positive boundary bump region is $257 \le |y| \le 259$ (concentrated near $\pm 258$) converts the uniform arc bound into exponential decay $\nu_{\mathrm{norm}}(\{0\}) \le e^{-cm}$ whenever the normalized gap approaches $2/\pi$. Combining all three gap regimes proves Theorem~\ref{thm:strict-periodic}, and fixed-dimensional periodic approximation together with $n \vol_n(B_1(0))^{2/n} \to 2\pi e$ yields Theorem~\ref{thm:main-unrestricted}.
+\end{enumerate}
+
+\section{Gaussian-Packet Cancellation for Arbitrary Finite Configurations}\label{sec:finite-arc}
+
+Throughout this section, let $E$ be a finite-dimensional real inner product space of even dimension $\dim_\R E = 2m$ ($m \in \N$), and let $X : \iota \to E$ be a finite indexed family of points with cardinality $N := |\iota|$. (Repetitions $X_i = X_j$ for $i \ne j$ are permitted.) For $z \in \C$ and $v \in E$, define the Gaussian kernel
+\[
+  K_z(v) := \exp\bigl(-\pi z \|v\|^2\bigr).
+\]
+For $t > 0$ and $u : \iota \to \R$, define the real weighted quadratic energy and the complex pair sum
+\[
+  E_X(t, u) := \sum_{i, j \in \iota} u_i u_j K_t(X_i - X_j),
+  \qquad
+  S_X(z) := \sum_{i, j \in \iota} K_z(X_i - X_j).
+\]
+The intrinsic real control factor of $X$ at half-dimension $m$ is
+\begin{equation}\label{eq:def-control}
+  M_X := \max\!\left(1,\; \sup\left\{
+    \frac{E_X(t, u)}{(1 + t^{-m}) \sum_{i \in \iota} u_i^2}
+    : t > 0,\; u : \iota \to \R_{\ge 0},\; \sum_{i \in \iota} u_i^2 > 0
+  \right\}\right),
+\end{equation}
+with the convention $M_\varnothing = 1$ when $\iota = \varnothing$. Since $0 < K_t(v) \le 1$ for $t > 0$ and $(\sum_i u_i)^2 \le N \sum_i u_i^2$ by Cauchy--Schwarz, every ratio in~\eqref{eq:def-control} is at most $N$, so $1 \le M_X \le \max(1, N)$ and
+\begin{equation}\label{eq:energy-control}
+  E_X(t, u) \le M_X (1 + t^{-m}) \sum_{i \in \iota} u_i^2
+  \qquad (t > 0,\ u : \iota \to \R_{\ge 0}).
+\end{equation}
+Setting $u \equiv 1$ gives $\sum_{i,j} K_t(X_i - X_j) \le M_X (1 + t^{-m}) N$, and hence for every $z \in \C$ with $0 < \RePart z \le 1$,
+\begin{equation}\label{eq:trivial-real-bound}
+  (\RePart z)^m |S_X(z)|
+  \le (\RePart z)^m \sum_{i,j \in \iota} K_{\RePart z}(X_i - X_j)
+  \le M_X \bigl((\RePart z)^m + 1\bigr) N
+  \le 2 M_X N.
+\end{equation}
+
+\subsection{Shifted Gaussian sums and Schur collapse}\label{subsec:shift-schur}
+
+The first ingredient controls the Gaussian sum centered at an arbitrary point $p \in E$ without paying a factor of~$N$.
+
+\begin{lemma}[Shifted Gaussian sum bound]\label{lem:shifted}
+For every $c \ge 2$ and every $p \in E$,
+\[
+  \sum_{i \in \iota} K_c(X_i - p) \le 2 M_X.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $v_i := X_i - p$, $g_i := K_c(v_i) > 0$, and $u_i := K_{c/2}(v_i) > 0$, so that $u_i^2 = g_i$. Since $c/2 \ge 1$, we have $(c/2)^{-m} \le 1$, and~\eqref{eq:energy-control} gives
+\[
+  E_X(c/2, u) \le M_X \bigl(1 + (c/2)^{-m}\bigr) \sum_{i \in \iota} u_i^2 \le 2 M_X \sum_{i \in \iota} g_i.
+\]
+On the other hand, expanding $\|v_i - v_j\|^2 = \|v_i\|^2 + \|v_j\|^2 - 2\langle v_i, v_j\rangle$ yields
+\[
+  u_i u_j K_{c/2}(X_i - X_j)
+  = u_i u_j K_{c/2}(v_i - v_j)
+  = g_i g_j \exp\bigl(\pi c \langle v_i, v_j\rangle\bigr).
+\]
+By the tangent inequality $e^s \ge 1 + s$ ($s \in \R$),
+\[
+  g_i g_j + \pi c \langle g_i v_i, g_j v_j\rangle \le u_i u_j K_{c/2}(X_i - X_j).
+\]
+Summing over all $i, j \in \iota$ gives
+\[
+  \left(\sum_{i \in \iota} g_i\right)^2 + \pi c \left\|\sum_{i \in \iota} g_i v_i\right\|^2
+  \le E_X(c/2, u)
+  \le 2 M_X \sum_{i \in \iota} g_i.
+\]
+Dropping the nonnegative norm term and dividing by $\sum_i g_i$ (or noting the empty case $0 \le 2 M_X$) yields $\sum_i g_i \le 2 M_X$.
+\end{proof}
+
+Now set $v_{i,k} := X_i - X_k$ and $c_{i,k} := K_{\ell/2}(X_i - X_k)$ for $(i, k) \in \iota \times \iota$ and $\ell > 0$.
+
+\begin{lemma}[Schur collapse of pair-indexed sums]\label{lem:schur-endpoint}
+For every $c \ge 2$, $\ell > 0$, and $t > 0$,
+\[
+  \sum_{i, k, j, h \in \iota} c_{i,k} c_{j,h}\, K_c(v_{i,k} - v_{j,h})\, K_t(X_i - X_j)
+  \le 2 M_X^3 (1 + t^{-m})(1 + \ell^{-m}) N.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $i, j \in \iota$ and consider the nonnegative matrix $A_{k,h} := K_c(v_{i,k} - v_{j,h})$ on $\iota \times \iota$. Since $v_{i,k} - v_{j,h} = X_h - (X_j - v_{i,k}) = -\bigl(X_k - (X_i - v_{j,h})\bigr)$, Lemma~\ref{lem:shifted} implies that every row sum and every column sum of $A$ is at most $2 M_X$:
+\[
+  \sum_{h \in \iota} A_{k,h} \le 2 M_X,
+  \qquad
+  \sum_{k \in \iota} A_{k,h} \le 2 M_X.
+\]
+By Schur's test (Cauchy--Schwarz applied to $c_{i,k}\sqrt{A_{k,h}}$ and $c_{j,h}\sqrt{A_{k,h}}$),
+\[
+  \sum_{k, h \in \iota} c_{i,k} c_{j,h} A_{k,h}
+  \le 2 M_X r_i r_j,
+  \qquad\text{where}\qquad
+  r_i := \left(\sum_{k \in \iota} c_{i,k}^2\right)^{1/2} = \left(\sum_{k \in \iota} K_\ell(X_i - X_k)\right)^{1/2}.
+\]
+Multiplying by $K_t(X_i - X_j)$ and summing over $i, j \in \iota$, we apply~\eqref{eq:energy-control} twice—first to $E_X(t, r)$ and then to $\sum_i r_i^2 = E_X(\ell, \mathbf{1})$—to obtain
+\[
+  \sum_{i, k, j, h \in \iota} c_{i,k} c_{j,h} A_{k,h} K_t(X_i - X_j)
+  \le 2 M_X E_X(t, r)
+  \le 2 M_X^2 (1 + t^{-m}) \sum_{i \in \iota} r_i^2
+  \le 2 M_X^3 (1 + t^{-m})(1 + \ell^{-m}) N.\qedhere
+\]
+\end{proof}
+
+\subsection{Unit-circle estimate via Gaussian wave packets}\label{subsec:unit-circle}
+
+For $t > 0$ and $p, u \in E$, define the modulated Gaussian wave packet
+\[
+  \psi_{t, p, u}(w) := \exp\bigl(-\pi t \|w - p\|^2 + 2\pi i \langle u, w\rangle\bigr) \qquad (w \in E).
+\]
+Completing the square in the exponent shows that for any $T > 0$, $r \in (0, 1)$, and $x, y, u, v \in E$,
+\[
+  \psi_{rT, x, u}(w)\,\overline{\psi_{(1-r)T, y, v}(w)}
+  = K_{T r(1-r)}(x - y)\, \psi_{T,\, rx + (1-r)y,\, u - v}(w).
+\]
+Integrating over $E \cong \R^{2m}$ using the Gaussian Fourier transform $\int_E \psi_{T, 0, \xi}(w)\,dw = T^{-m} K_{T^{-1}}(\xi)$ and translation invariance yields the exact overlap formula
+\begin{equation}\label{eq:packet-pair}
+  \int_E \psi_{rT, x, u}(w)\,\overline{\psi_{(1-r)T, y, v}(w)}\,dw
+  = T^{-m} K_{T r(1-r)}(x - y)\, K_{T^{-1}}(u - v)\, e^{2\pi i \langle u - v,\, rx + (1-r)y\rangle}.
+\end{equation}
+In particular, when $r = 1/2$ and $T = t$, taking absolute values gives
+\begin{equation}\label{eq:packet-norm}
+  \left|\int_E \psi_{t/2, x, u}(w)\,\overline{\psi_{t/2, y, v}(w)}\,dw\right|
+  = t^{-m} K_{t/4}(x - y)\, K_{t^{-1}}(u - v).
+\end{equation}
+
+\begin{proposition}[Unit-circle cancellation]\label{prop:unit-circle}
+Let $a, b \in \R$ satisfy $a > 0$, $b \ge 10a$, and $a^2 + b^2 = 1$. Then
+\[
+  \bigl(2(1 - b)\bigr)^{m/2} |S_X(a + ib)| \le 2 M_X N.
+\]
+\end{proposition}
+
+\begin{proof}
+If $N = 0$, both sides vanish. Assume $N \ge 1$ and set
+\[
+  D := \frac{b}{a} \ge 10,
+  \qquad
+  \ell := \frac{1 - b}{a} = \frac{a}{1 + b} \in (0, 1].
+\]
+Observe that $D + \ell = 1/a$, $(2a)\ell = 2(1 - b)$, and
+\[
+  \frac{\ell}{2} + \frac{b(1 - b)}{2a} = \frac{(1 - b)(1 + b)}{2a} = \frac{a^2}{2a} = \frac{a}{2}.
+\]
+Define the two finite wave-packet sums on $E$ by
+\[
+  F(w) := \sum_{j \in \iota} \psi_{\ell/2,\, 0,\, X_j}(w),
+  \qquad
+  H(w) := \sum_{i, k \in \iota} K_{\ell/2}(X_i - X_k)\, \psi_{D/2,\, X_i - X_k,\, \frac{1}{2}(X_i + X_k)}(w).
+\]
+We evaluate the mixed inner product $\int_E H(w) \overline{F(w)}\,dw$ using~\eqref{eq:packet-pair} with $T = (D+\ell)/2 = (2a)^{-1}$ and $r = b$ (so $rT = D/2$, $(1-r)T = \ell/2$, and $T^{-1} = 2a$). For any $i, k, j \in \iota$, put $p := X_i - X_j$ and $q := X_k - X_j$, so that $X_i - X_k = p - q$ and $\frac{1}{2}(X_i + X_k) - X_j = \frac{1}{2}(p + q)$. The algebraic polarization identity
+\[
+  -\frac{a}{2}\|p - q\|^2 - 2a\left\|\frac{p + q}{2}\right\|^2 + 2i \left\langle \frac{p + q}{2},\, b(p - q)\right\rangle
+  = -(a - ib)\|p\|^2 - (a + ib)\|q\|^2
+\]
+implies
+\[
+  K_{\ell/2}(p - q) K_{b(1-b)/(2a)}(p - q) K_{2a}\!\left(\tfrac{p + q}{2}\right) e^{2\pi i \langle \frac{p+q}{2},\, b(p - q)\rangle}
+  = \overline{K_{a+ib}(p)}\, K_{a+ib}(q).
+\]
+Summing over $i, k, j \in \iota$ therefore gives
+\[
+  \int_E H(w)\overline{F(w)}\,dw
+  = (2a)^m \sum_{j \in \iota} \left|\sum_{i \in \iota} K_{a+ib}(X_i - X_j)\right|^2.
+\]
+By Cauchy--Schwarz in $j \in \iota$,
+\begin{equation}\label{eq:mixed-lower}
+  (2a)^m |S_X(a + ib)|^2
+  \le N \left|\int_E H(w)\overline{F(w)}\,dw\right|.
+\end{equation}
+
+We now bound $\|F\|_{L^2(E)}^2$ and $\|H\|_{L^2(E)}^2$. Applying~\eqref{eq:packet-norm} with $t = \ell$ and using~\eqref{eq:energy-control} together with $\ell \le 1$, we have
+\[
+  \|F\|_{L^2(E)}^2
+  \le \ell^{-m} \sum_{i, j \in \iota} K_{\ell^{-1}}(X_i - X_j)
+  \le \ell^{-m} M_X (1 + \ell^m) N
+  \le 2 M_X N \ell^{-m}.
+\]
+For $H$, write $v_\alpha = X_{\alpha_1} - X_{\alpha_2}$, $u_\alpha = \frac{1}{2}(X_{\alpha_1} + X_{\alpha_2})$, and $c_\alpha = K_{\ell/2}(v_\alpha)$ for $\alpha = (\alpha_1, \alpha_2) \in \iota \times \iota$. By~\eqref{eq:packet-norm} with $t = D$,
+\[
+  \|H\|_{L^2(E)}^2
+  \le D^{-m} \sum_{\alpha, \beta \in \iota \times \iota}
+      c_\alpha c_\beta\, K_{D/4}(v_\alpha - v_\beta)\, K_{D^{-1}}(u_\alpha - u_\beta).
+\]
+For any $\alpha, \beta$, set $p := X_{\alpha_1} - X_{\beta_1}$ and $q := X_{\alpha_2} - X_{\beta_2}$, so $v_\alpha - v_\beta = p - q$ and $u_\alpha - u_\beta = \frac{1}{2}(p + q)$. By the parallelogram identity $\|p - q\|^2 + \|p + q\|^2 = 2\|p\|^2 + 2\|q\|^2$ and the arithmetic--geometric mean inequality,
+\begin{align*}
+  K_{D/4}(p - q)\, K_{D^{-1}}\!\left(\tfrac{p + q}{2}\right)
+  &= K_{(D - D^{-1})/4}(p - q)\, K_{D^{-1}/2}(p)\, K_{D^{-1}/2}(q) \\
+  &\le K_{(D - D^{-1})/4}(p - q)\,\frac{K_{D^{-1}}(p) + K_{D^{-1}}(q)}{2}.
+\end{align*}
+Simultaneously swapping coordinates in both pairs, $(\alpha, \beta) \mapsto ((\alpha_2, \alpha_1), (\beta_2, \beta_1))$, leaves $c_\alpha c_\beta$ and $\|v_\alpha - v_\beta\|$ invariant (sending $v_\alpha - v_\beta \mapsto -(v_\alpha - v_\beta)$) while interchanging $p$ and $q$, so both halves yield the same total sum. Since $D \ge 10$, we have $c := (D - D^{-1})/4 \ge 2$, and Lemma~\ref{lem:schur-endpoint} with $t = D^{-1}$ gives
+\[
+  \|H\|_{L^2(E)}^2
+  \le D^{-m}\cdot 2 M_X^3 (1 + D^m)(1 + \ell^{-m}) N
+  \le 8 M_X^3 N \ell^{-m},
+\]
+where the last step uses $D^{-m}(1 + D^m) = D^{-m} + 1 \le 2$ and $1 + \ell^{-m} \le 2\ell^{-m}$.
+
+Finally, integrating the pointwise inequality $4 M_X |H(w)\overline{F(w)}| \le |H(w)|^2 + 4 M_X^2 |F(w)|^2$ over $E$ yields
+\[
+  4 M_X \left|\int_E H(w)\overline{F(w)}\,dw\right|
+  \le \|H\|_{L^2(E)}^2 + 4 M_X^2 \|F\|_{L^2(E)}^2
+  \le 16 M_X^3 N \ell^{-m},
+\]
+so $\left|\int_E H\overline{F}\right| \le 4 M_X^2 N \ell^{-m}$. Substituting this into~\eqref{eq:mixed-lower} and multiplying by $\ell^m$ gives
+\[
+  \bigl(2(1 - b)\bigr)^m |S_X(a + ib)|^2 = (2a\ell)^m |S_X(a + ib)|^2 \le 4 M_X^2 N^2,
+\]
+and taking square roots completes the proof.
+\end{proof}
+
+\subsection{Half-strip interpolation and the open boundary window}\label{subsec:strip-window}
+
+To propagate cancellation off the unit circle into the neighborhood of the Peng--Wu boundary curve, introduce the inversion coordinate
+\[
+  z(w) := i + w^{-1} \qquad (w \in \C \setminus \{0\}).
+\]
+Writing $w = x + iy$, we have $\RePart z(w) = x/|w|^2$ and $\ImPart z(w) = 1 - y/|w|^2$. On the horizontal half-strip $\{w \in \C : x \ge 12,\; 0 \le y \le 1/2\}$, the bottom edge $y = 0$ corresponds to $\ImPart z = 1$ (where $|w|^{-1} = \RePart z$), while the top edge $y = 1/2$ maps into the unit circle $|z(w)| = 1$ with $\ImPart z(w) \ge 10\,\RePart z(w) > 0$ and $\sqrt{2(1 - \ImPart z(w))} = |w|^{-1}$.
+
+\begin{proposition}[Half-strip estimate]\label{prop:strip}
+Suppose $m \ge 1$, and let $w = x + iy \in \C$ satisfy $x \ge 12$ and $0 \le y \le 1/2$. Then
+\[
+  |w|^{-m} |S_X(i + w^{-1})| \le 2 M_X N \exp\bigl(m e^{4(12 - x)} \sin(4y)\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Set $\gamma(w) := e^{4(12 - x)} \sin(4y)$. Since $0 \le 4y \le 2$, the elementary bound $\sin u \ge u - u^3/6$ gives $\sin(4y) \ge 4y(1 - 16y^2/6) \ge y \ge 0$, so $\gamma(w) \ge 0$ throughout the half-strip. Define the holomorphic function
+\[
+  G(w) := w^{-m} S_X(i + w^{-1}) \exp\bigl(-m i e^{4(12 - w)}\bigr) \qquad (\RePart w \ge 12).
+\]
+Because $\RePart(-m i e^{4(12 - w)}) = -m \gamma(w)$, we have $|G(w)| = |w|^{-m} |S_X(i + w^{-1})| e^{-m\gamma(w)}$. Choose $R := \max(N, x) + 1 > 12$ and consider the compact rectangle $[12, R] \times [0, 1/2]$. We verify $|G(\zeta)| \le 2 M_X N$ on all four edges:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Top edge ($\ImPart \zeta = 1/2$):} Writing $z = i + \zeta^{-1} = a + ib$, we have $a^2 + b^2 = 1$, $b \ge 10a > 0$, and $\sqrt{2(1 - b)} = |\zeta|^{-1}$. Proposition~\ref{prop:unit-circle} and $\gamma(\zeta) \ge 0$ give $|G(\zeta)| \le |\zeta|^{-m} |S_X(z)| \le 2 M_X N$.
+  \item \emph{Bottom edge ($\ImPart \zeta = 0$) and left edge ($\RePart \zeta = 12$):} Here $0 < \RePart z(\zeta) \le 1$, so~\eqref{eq:trivial-real-bound} gives $(\RePart z(\zeta))^m |S_X(z(\zeta))| \le 2 M_X N$. Moreover $|\zeta|^{-1} = \RePart z(\zeta)\cdot(|\zeta|/\RePart \zeta)$, where $|\zeta|/\RePart \zeta \le 1 + \ImPart \zeta / \RePart \zeta \le 1 + \ImPart \zeta \le e^{\gamma(\zeta)}$ because $\ImPart \zeta = 0 \le \gamma(\zeta)$ on the bottom edge and $\ImPart \zeta \le \sin(4\ImPart \zeta) = \gamma(\zeta)$ on the left edge. Hence $|G(\zeta)| \le 2 M_X N$.
+  \item \emph{Right edge ($\RePart \zeta = R$):} Since $|\zeta| \ge R \ge \max(1, N)$ and $m \ge 1$, we have $|\zeta|^m \ge R \ge N$. Together with $\RePart z(\zeta) > 0$, $|S_X(z(\zeta))| \le N^2$, $M_X \ge 1$, and $\gamma(\zeta) \ge 0$, this gives $|G(\zeta)| \le N^2 / |\zeta|^m \le N \le 2 M_X N$.
+\end{itemize}
+By the maximum modulus principle on $(12, R) \times (0, 1/2)$, $|G(w)| \le 2 M_X N$, which rearranges to the desired estimate.
+\end{proof}
+
+\begin{theorem}[Finite boundary-arc cancellation]\label{thm:finite-arc}
+For all $a, b \in \R$ satisfying $0 < a \le 1/256$ and $e^{-7/(2a)} \le 1 - b \le a^2/2$,
+\begin{equation}\label{eq:finite-arc}
+  a^m |S_X(a + ib)| \le 2 M_X N \exp\!\left(-\frac{m(1 - b)^2}{8}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If $m = 0$,~\eqref{eq:trivial-real-bound} already gives $|S_X(a+ib)| \le 2 M_X N$. Assume $m \ge 1$ and put $d := 1 - b > 0$, $R := a^2 + d^2$, $z := a + ib$, and $w := (z - i)^{-1} = (a + id)/R$. Since $a \le 1/256$ and $d \le a^2/2 \le a/8$, we have $R \le \frac{65}{64} a^2 < 1$, and
+\[
+  \left(80 a + \frac{7}{2}\right) R \le \frac{61}{16} \cdot \frac{65}{64} a^2 < 4 a^2,
+  \qquad\text{so}\qquad
+  4\,\RePart w = \frac{4a}{R} \ge 80 + \frac{7}{2a}.
+\]
+In particular $\RePart w \ge 20 > 12$, and $0 < \ImPart w = d/R \le (a^2/2)/a^2 = 1/2$. Using $32 < e^{32}$ and $e^{-7/(2a)} \le d$, we obtain
+\[
+  32 e^{4(12 - \RePart w)} \le \exp\bigl(32 + 48 - 4\,\RePart w\bigr) \le e^{-7/(2a)} \le d,
+\]
+and therefore $\gamma(w) = e^{4(12-\RePart w)}\sin(4\,\ImPart w) \le (d/32)\cdot(4d/R) = d^2/(8R)$. Next, $(a|w|)^2 = a^2/R = 1 - d^2/R \le e^{-d^2/R}$, so $a|w| \le e^{-d^2/(2R)}$. Since $R \le 1$,
+\[
+  a|w| e^{\gamma(w)}
+  \le \exp\!\left(-\frac{d^2}{2R} + \frac{d^2}{8R}\right)
+  = \exp\!\left(-\frac{3d^2}{8R}\right)
+  \le \exp\!\left(-\frac{d^2}{8}\right).
+\]
+Multiplying the conclusion of Proposition~\ref{prop:strip} by $(a|w|)^m$ gives~\eqref{eq:finite-arc}.
+\end{proof}
+
+Now define the conjugation-symmetric open neighborhood $U \subset \C$ and positive rate $\lambda$ by
+\begin{equation}\label{eq:def-window}
+  U := \left\{z \in \C : \frac{1}{1024} < \RePart z < \frac{1}{256},\; e^{-850} < 1 - |\ImPart z| < \frac{1}{2^{21}}\right\},
+  \qquad
+  \lambda := \frac{e^{-1700}}{8}.
+\end{equation}
+Also define the right-edge boundary curve of the Peng--Wu crossing strip by
+\[
+  z_{\mathrm{edge}}(Y) := \frac{\tanh(\pi Y/2)}{Y} + i\tanh\!\left(\frac{\pi Y}{2}\right) \qquad (Y \in \R \setminus \{0\}).
+\]
+
+\begin{corollary}[Off-diagonal cancellation on the fixed open window]\label{cor:window}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $Y \in \R$ with $257 \le |Y| \le 259$, one has $z_{\mathrm{edge}}(Y) \in U$.
+  \item For every $z \in U$,
+  \begin{equation}\label{eq:off-diag-window}
+    (\RePart z)^m |S_X(z) - N| \le 3 M_X N e^{-\lambda m}.
+  \end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i)~By symmetry under $Y \mapsto -Y$ (which sends $z_{\mathrm{edge}}(Y)$ to $\overline{z_{\mathrm{edge}}(Y)}$), it suffices to consider $257 \le Y \le 259$. Then $700 < \pi Y < 850$ and $e^{\pi Y} > e^{700} > 700^3/6 > 2^{22}$. Using $1 - \tanh(\pi Y/2) = 2/(e^{\pi Y} + 1)$, we get $e^{-850} < 1 - \tanh(\pi Y/2) < 2^{-21}$. Hence $1/2 < \tanh(\pi Y/2) < 1$, which implies $1/1024 < \tanh(\pi Y/2)/Y < 1/256$, so $z_{\mathrm{edge}}(Y) \in U$.
+
+(ii)~For $z = a + ib \in U$, we have $|S_X(a + ib)| = |S_X(a + i|b|)|$ because $S_X(\overline{z}) = \overline{S_X(z)}$. Since $0 < a < 1/256$ implies $-7/(2a) < -896 < -850$ and $a > 1/1024$ implies $2^{-21} = (1/1024)^2/2 < a^2/2$, we have $e^{-7/(2a)} < e^{-850} < 1 - |b| < 2^{-21} < a^2/2$. Theorem~\ref{thm:finite-arc} therefore gives $a^m |S_X(z)| \le 2 M_X N e^{-m(1-|b|)^2/8} \le 2 M_X N e^{-\lambda m}$. Moreover, $\lambda \le 1/8$ implies $a < 1/256 < 1 - \lambda \le e^{-\lambda}$, so $a^m \le M_X e^{-\lambda m}$. By the triangle inequality, $a^m |S_X(z) - N| \le a^m |S_X(z)| + N a^m \le 3 M_X N e^{-\lambda m}$.
+\end{proof}
+
+\section{Weighted Crossing-Pair Dichotomy and Uniform Periodic Arc Bound}\label{sec:periodic}
+
+We now connect the intrinsic control factor $M_X$ to the positive-measure crossing-pair framework of Peng and Wu~\cite{PengWu2026}. For $m > 0$ and a Borel measure $\mu$ on $\R$ for which $x \mapsto e^{-m(\RePart z)x}$ is $\mu$-integrable, denote its scaled Laplace transform by
+\[
+  \calL_m[\mu](z) := \int_\R e^{-m z x}\,d\mu(x) \qquad (\RePart z > 0).
+\]
+
+\begin{definition}[Normalized crossing pair]\label{def:crossing-pair}
+For $m > 0$ and $q > 0$, a \emph{crossing pair} at parameter $(m, q)$ consists of Borel measures $(\mu, \nu)$ on $\R$ such that $\mu \ne 0$, $\mu((-\infty, q)) = 0$, $\nu((-\infty, 0)) = 0$, the functions $x \mapsto e^{-mtx}$ are integrable against $\mu$ and $\nu$ for every $t > 0$, and
+\begin{equation}\label{eq:crossing-id}
+  \calL_m[\nu](t) = t^{-m}\bigl(1 + \calL_m[\mu](1/t)\bigr) \qquad (t > 0).
+\end{equation}
+The pair $(\mu, \nu)$ is \emph{normalized} if in addition
+\begin{equation}\label{eq:crossing-norm}
+  \sup_{t > 0} t^m \calL_m[\mu](t) = 1.
+\end{equation}
+\end{definition}
+
+Note that in~\eqref{eq:crossing-id} the dual measure $\nu$ is required only to be supported on $[0, \infty)$: it need have neither a spectral gap nor an atom at~$0$.
+
+\subsection{Large real control yields an enlarged primal gap}\label{subsec:large-control}
+
+For a finite family $X : \iota \to E$ and weights $u : \iota \to \R_{\ge 0}$, decompose the quadratic energy into diagonal and off-diagonal parts:
+\[
+  E_X(t, u) = \sum_{i \in \iota} u_i^2 + E_X^{\mathrm{off}}(t, u),
+  \qquad
+  E_X^{\mathrm{off}}(t, u) := \sum_{\substack{i, j \in \iota \\ i \ne j}} u_i u_j K_t(X_i - X_j).
+\]
+
+\begin{proposition}[Weighted crossing-pair construction]\label{prop:large-control-gap}
+Let $E$ have even dimension $\dim_\R E = 2m$ with $m \ge 1$, let $X : \iota \to E$ be a finite family, and let $q > 0$ and $D \ge 1$. Suppose that $\pi\|X_i - X_j\|^2 \ge mq$ for all $i \ne j$ and that $M_X > D^m$. Then there exists a normalized crossing pair $(\mu, \nu)$ at parameter $(m, Dq)$.
+\end{proposition}
+
+\begin{proof}
+We first extract a normalized witness $(u, t_0)$. If $t^m E_X^{\mathrm{off}}(t, u) \le D^m$ held for every $t > 0$ and every unit-norm vector $u : \iota \to \R_{\ge 0}$ ($\sum_i u_i^2 = 1$), then for every $t > 0$ and nonzero $v : \iota \to \R_{\ge 0}$ the normalized vector $u = v / \|v\|_2$ would satisfy
+\[
+  \frac{E_X(t, v)}{\sum_i v_i^2} = 1 + E_X^{\mathrm{off}}(t, u) \le 1 + D^m t^{-m} \le D^m (1 + t^{-m}),
+\]
+contradicting $M_X > D^m$. Hence there exist $u : \iota \to \R_{\ge 0}$ with $\sum_i u_i^2 = 1$ and $t_0 > 0$ such that $t_0^m E_X^{\mathrm{off}}(t_0, u) > D^m$.
+
+For every $t > 0$ and $i \ne j$, the inequality $(tq)^m \le e^{m t q}$ and the separation $\pi\|X_i - X_j\|^2 \ge mq$ give $t^m K_t(X_i - X_j) \le q^{-m}$. Thus
+\[
+  L := \sup_{t > 0} t^m E_X^{\mathrm{off}}(t, u) \in (D^m, \infty).
+\]
+Set $s := L^{1/m} > D$ and define the dilated family $Y_i := \sqrt{s}\,X_i$. Then $\pi\|Y_i - Y_j\|^2 = s\pi\|X_i - X_j\|^2 \ge m(sq) \ge m(Dq)$ for all $i \ne j$. Moreover, $E_Y^{\mathrm{off}}(t, u) = E_X^{\mathrm{off}}(st, u)$, so
+\[
+  \sup_{t > 0} t^m E_Y^{\mathrm{off}}(t, u) = s^{-m} \sup_{\tau > 0} \tau^m E_X^{\mathrm{off}}(\tau, u) = \frac{L}{s^m} = 1.
+\]
+Now define the radial energy map $\rho_m(v) := \pi \|v\|^2 / m$ on $E$, so that $e^{-m t \rho_m(v)} = K_t(v)$, and construct two positive Borel measures on $\R$:
+\begin{itemize}[leftmargin=1.8em]
+  \item Let $\mu$ be the finite discrete measure pushing forward the off-diagonal weights $u_i u_j$ ($i \ne j$) under $(i, j) \mapsto \rho_m(Y_i - Y_j)$, so $\mu = \sum_{i \ne j} u_i u_j \delta_{\rho_m(Y_i - Y_j)}$. Then $\mu((-\infty, Dq)) = 0$, $\calL_m[\mu](t) = E_Y^{\mathrm{off}}(t, u)$ is finite for all $t > 0$, $\sup_{t > 0} t^m \calL_m[\mu](t) = 1$ (which also forces $\mu \ne 0$), and $\mu$ omits the diagonal.
+  \item Let $\nu$ be the pushforward under $w \mapsto \rho_m(w)$ of the nonnegative measure
+  \[
+    \left|\sum_{i \in \iota} u_i e^{2\pi i \langle Y_i, w\rangle}\right|^2 dw
+  \]
+  on $E$. Crucially, the diagonal terms $i = j$ are \emph{retained} inside the squared Fourier modulus. Clearly $\nu((-\infty, 0)) = 0$. For every $t > 0$, applying~\eqref{eq:packet-pair} (with $T = t$, $r = 1/2$, $x = y = 0$) to the wave packet $w \mapsto \sum_i u_i \psi_{t/2, 0, Y_i}(w)$ shows that $x \mapsto e^{-mtx}$ is $\nu$-integrable and
+  \[
+    \calL_m[\nu](t)
+    = \int_E \left|\sum_{i \in \iota} u_i e^{2\pi i \langle Y_i, w\rangle}\right|^2 K_t(w)\,dw
+    = t^{-m} E_Y(t^{-1}, u)
+    = t^{-m}\bigl(1 + \calL_m[\mu](1/t)\bigr),
+  \]
+  where the final equality uses $\sum_i u_i^2 = 1$.
+\end{itemize}
+Thus $(\mu, \nu)$ is a normalized crossing pair at $(m, Dq)$.
+\end{proof}
+
+Combining Corollary~\ref{cor:window}(ii) and Proposition~\ref{prop:large-control-gap} with $D = e^{\lambda/2}$ immediately yields the finite dichotomy.
+
+\begin{corollary}[Finite cancellation or enlarged gap]\label{cor:finite-alternative}
+Let $m \ge 1$, $\dim_\R E = 2m$, and $q > 0$, and let $X : \iota \to E$ be a finite indexed family of cardinality $N$ satisfying $\pi \|X_i - X_j\|^2 \ge mq$ for all distinct $i, j \in \iota$. Then at least one of the following holds:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item For every $z \in U$, $(\RePart z)^m |S_X(z) - N| \le 3 N e^{-\lambda m/2}$.
+  \item There exists a normalized crossing pair at parameter $(m, e^{\lambda/2} q)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+If $M_X \le e^{\lambda m/2}$, then Corollary~\ref{cor:window}(ii) yields~(a). Otherwise $M_X > (e^{\lambda/2})^m$, and Proposition~\ref{prop:large-control-gap} yields~(b).
+\end{proof}
+
+\subsection{Box-average transfer to arbitrary periodic configurations}\label{subsec:periodic-transfer}
+
+Let $d \ge 0$, let $P : \Z^d \to E$ be an additive homomorphism, and let $X : \iota \to E$ be a finite motif of cardinality $N = |\iota|$. Consider the indexed periodic family of centers $(g, i) \mapsto P(g) + X_i$ on $\Z^d \times \iota$, and for $z \in \C$ define the cell displacement sums
+\[
+  A_z(g) := \sum_{i, j \in \iota} K_z\bigl(P(g) + X_i - X_j\bigr) \qquad (g \in \Z^d).
+\]
+
+\begin{proposition}[Periodic alternative for unrestricted motifs]\label{prop:periodic-alternative}
+Let $\dim_\R E = 2m$ with $m \ge 1$, let $q > 0$, and suppose that
+\[
+  \pi \|(P(g) + X_i) - (P(h) + X_j)\|^2 \ge mq
+  \qquad\text{whenever } (g, i) \ne (h, j) \text{ in } \Z^d \times \iota.
+\]
+Then at least one of the following holds:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item For every $z \in U$, both $\sum_{g \in \Z^d} A_{\RePart z}(g)$ and $\sum_{g \in \Z^d} A_z(g)$ converge absolutely, and
+  \[
+    (\RePart z)^m \left|\sum_{g \in \Z^d} A_z(g) - N\right| \le 3 N e^{-\lambda m/2}.
+  \]
+  \item There exists a normalized crossing pair at parameter $(m, e^{\lambda/2} q)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Assume~(b) fails. For each integer $k \ge 0$, consider the finite cube $Q_k := \{0, \dots, k\}^d \subset \Z^d$ of cardinality $(k + 1)^d$ and the finite restriction $X^{(k)} : Q_k \times \iota \to E$ defined by $X^{(k)}(v, i) := P(v) + X_i$. Every distinct pair in $Q_k \times \iota$ inherits the separation $\pi\|X^{(k)}(a) - X^{(k)}(b)\|^2 \ge mq$. Since~(b) fails, Proposition~\ref{prop:large-control-gap} implies $M_{X^{(k)}} \le e^{\lambda m/2}$ for every $k \ge 0$.
+
+For any function $f : \Z^d \to \C$ (or $\R$), define the box average
+\[
+  \mathcal{B}_k(f) := \frac{1}{|Q_k|} \sum_{u, v \in Q_k} f(u - v)
+  = \sum_{g \in \Z^d} \phi_k(g)\, f(g),
+  \qquad
+  \phi_k(g) := \frac{|\{(u, v) \in Q_k^2 : u - v = g\}|}{|Q_k|}.
+\]
+For each fixed $g \in \Z^d$, the map $(u, v) \mapsto u$ injects $\{(u, v) \in Q_k^2 : u - v = g\}$ into $Q_k$, so $0 \le \phi_k(g) \le 1$. Choosing $L \in \N$ with $|g_\ell| \le L$ for all $\ell \in \{1, \dots, d\}$, every $t \in Q_{k - 2L}$ ($k \ge 2L$) produces a valid pair $(t + L\mathbf{1}, t + L\mathbf{1} - g) \in Q_k^2$ with difference $g$, whence
+\[
+  \left(1 - \frac{2L}{k + 1}\right)^d = \frac{|Q_{k-2L}|}{|Q_k|} \le \phi_k(g) \le 1
+  \qquad (k \ge 2L),
+\]
+so $\lim_{k\to\infty} \phi_k(g) = 1$.
+
+Now fix $z \in U$ and put $a := \RePart z > 0$. By~\eqref{eq:energy-control} applied to $X^{(k)}$ with constant weights~$1$,
+\[
+  \mathcal{B}_k(A_a)
+  = \frac{1}{|Q_k|} E_{X^{(k)}}(a, \mathbf{1})
+  \le M_{X^{(k)}} (1 + a^{-m}) N
+  \le e^{\lambda m/2} (1 + a^{-m}) N
+\]
+for every $k \ge 0$. For any finite subset $F \subset \Z^d$, nonnegativity of $A_a$ gives $\sum_{g \in F} \phi_k(g) A_a(g) \le \mathcal{B}_k(A_a) \le e^{\lambda m/2}(1 + a^{-m})N$; letting $k \to \infty$ shows $\sum_{g \in F} A_a(g) \le e^{\lambda m/2}(1 + a^{-m})N$. Thus $\sum_{g \in \Z^d} A_a(g) < \infty$. Since $|A_z(g)| \le A_a(g)$ for every $g \in \Z^d$, the complex series $\sum_{g \in \Z^d} A_z(g)$ converges absolutely, and dominated convergence (using $|\phi_k(g) A_z(g)| \le A_a(g)$ and $\phi_k(g) \to 1$) gives
+\[
+  \lim_{k \to \infty} \mathcal{B}_k(A_z) = \sum_{g \in \Z^d} A_z(g).
+\]
+Finally, $\mathcal{B}_k(A_z) - N = |Q_k|^{-1}(S_{X^{(k)}}(z) - |Q_k| N)$. Since~(b) fails, Corollary~\ref{cor:finite-alternative} applied to $X^{(k)}$ gives
+\[
+  a^m |\mathcal{B}_k(A_z) - N|
+  = \frac{a^m}{|Q_k|} |S_{X^{(k)}}(z) - |Q_k| N|
+  \le 3 N e^{-\lambda m/2}
+\]
+for every $k \ge 0$. Letting $k \to \infty$ yields~(a).
+\end{proof}
+
+\subsection{Discharging the second alternative and handling both parities}\label{subsec:uniform-both-parities}
+
+To eliminate alternative~(b) uniformly in large dimensions, we invoke the fixed-gap case of Peng and Wu's one-sided gap theorem~\cite[Proposition~1]{PengWu2026}.
+
+\begin{theorem}[Peng--Wu fixed-gap exclusion~\cite{PengWu2026}]\label{thm:pw-gap}
+For every $c > 0$, there exists $M_0 > 0$ such that no normalized crossing pair exists at parameter $(m, q)$ whenever $m \ge M_0$ and $q \ge 2/\pi + c$.
+\end{theorem}
+
+Embedding an odd-dimensional configuration into the next even dimension by appending a zero coordinate preserves all pairwise distances and Gaussian sums, yielding a uniform arc bound across all sufficiently large dimensions of either parity.
+
+\begin{theorem}[Uniform periodic arc bound in both parities]\label{thm:uniform-periodic-arc}
+There exist constants $\delta \in (0, 2/\pi)$ and $M > 0$ such that for every integer $n \ge 2M$, every $d \ge 0$, every $n$-dimensional real inner product space $E$, every additive map $P : \Z^d \to E$, and every finite family $X : \iota \to E$ of cardinality $N$ satisfying
+\[
+  \pi \|(P(g) + X_i) - (P(h) + X_j)\|^2 \ge \frac{n}{2}\left(\frac{2}{\pi} - \delta\right)
+  \qquad\text{whenever } (g, i) \ne (h, j),
+\]
+the displacement sum $\sum_{g \in \Z^d} A_z(g)$ converges absolutely for every $z \in U$ and obeys
+\begin{equation}\label{eq:uniform-arc}
+  (\RePart z)^{n/2} \left|\sum_{g \in \Z^d} A_z(g) - N\right|
+  \le N \exp\!\left(-\frac{n}{2}\cdot\frac{\lambda}{4}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $p := 2/\pi$ and $D := e^{\lambda/2} > 1$, and set
+\[
+  c := \frac{(D - 1)p}{4} > 0,
+  \qquad
+  \delta := \frac{c}{D} \in (0, p).
+\]
+Notice that $D(p - \delta) = Dp - c = p + 3c$. Let $K = M_0(c) > 0$ be the threshold from Theorem~\ref{thm:pw-gap} at gap $p + c$, and set
+\[
+  M := \max\!\left(\frac{12288}{\lambda},\; K,\; \frac{p + c}{2c}\right).
+\]
+Now let $n \ge 2M$, set $m := n/2 \ge M$, and let $k := \lceil n/2 \rceil = \lfloor (n + 1)/2 \rfloor \in \N$. Then $m \le k \le m + 1$, so $k \ge M \ge K$ and, since $m \ge (p + c)/(2c)$,
+\[
+  k(p + c) \le (m + 1)(p + c) \le m(p + c) + 2mc = m(p + 3c) = m D(p - \delta).
+\]
+Hence every distinct pair of centers satisfies $\pi\|(P(g) + X_i) - (P(h) + X_j)\|^2 \ge k \cdot (p + c)/D$.
+
+Isometrically embed $E$ into the $2k$-dimensional space $E \times \R^{2k - n}$ via $x \mapsto (x, 0)$. This leaves all pairwise norms and all sums $A_z(g)$ unchanged. By Theorem~\ref{thm:pw-gap} at integer parameter $k \ge K$, no normalized crossing pair exists at $(k, D \cdot (p + c)/D) = (k, p + c)$. Proposition~\ref{prop:periodic-alternative} in dimension $2k$ therefore forces absolute convergence of $\sum_{g \in \Z^d} A_z(g)$ and
+\[
+  a^k \left|\sum_{g \in \Z^d} A_z(g) - N\right| \le 3 N e^{-k\lambda/2}
+  \qquad (z \in U,\ a := \RePart z).
+\]
+Because $1/1024 < a < 1$ and $k \le m + 1$, we have $a^m \le a^{k - 1} \le 1024\, a^k$. Moreover $m \ge 12288/\lambda$ implies $3072 \le m\lambda/4 \le e^{m\lambda/4}$. Combining these inequalities with $k \ge m$ gives
+\[
+  a^m \left|\sum_{g \in \Z^d} A_z(g) - N\right|
+  \le 3072\, N e^{-k\lambda/2}
+  \le N e^{m\lambda/4 - m\lambda/2}
+  = N e^{-m\lambda/4},
+\]
+which is~\eqref{eq:uniform-arc}.
+\end{proof}
+
+\section{Tilted Contour Deformation, Zero-Atom Decay, and Unrestricted Packings}\label{sec:contour-density}
+
+We now specialize Theorem~\ref{thm:uniform-periodic-arc} to the normalized crossing pair of an arbitrary periodic packing, feed the resulting boundary cancellation into an adapted Peng--Wu tilted contour integral, and deduce Theorems~\ref{thm:strict-periodic} and~\ref{thm:main-unrestricted}.
+
+\subsection{The periodic crossing pair and normalization transfer}\label{subsec:periodic-pair}
+
+Fix $n \ge 1$, put $m := n/2$, and let $(L, S, r)$ be a periodic packing in $\R^n$: $L \subset \R^n$ is a full-rank lattice, $S \subset \R^n$ is a nonempty finite motif of cardinality $N := |S|$, and $\|v + x - y\| \ge r > 0$ whenever $v \in L$, $x, y \in S$, and $(v \ne 0 \text{ or } x \ne y)$. Set $\rho := N / \covol(L)$ and $q_0 := \pi r^2 / m$.
+
+By Poisson summation~\cite[\S1]{PengWu2026}, $(L, S, r)$ determines a crossing pair $P = (\mu, \nu)$ at parameter $(m, q_0)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item $\mu$ is the off-diagonal pair-energy measure
+  \[
+    \mu := \frac{1}{N} \sum_{\substack{(v, x, y) \in L \times S \times S \\ v \ne 0 \text{ or } x \ne y}} \delta_{\pi\|v + x - y\|^2 / m},
+  \]
+  supported on $[q_0, \infty)$;
+  \item $\nu$ is the dual-lattice spectral measure
+  \[
+    \nu := \frac{1}{N\,\covol(L)} \sum_{w \in L^*} \left|\sum_{x \in S} e^{2\pi i \langle w, x\rangle}\right|^2 \delta_{\pi\|w\|^2 / m},
+  \]
+  supported on $[0, \infty)$, whose atom at $0$ equals $\nu(\{0\}) = \frac{1}{N\,\covol(L)} N^2 = \rho$.
+\end{itemize}
+Write $f := \calL_m[\mu]$ and $G := \calL_m[\nu]$, and put $L_{\sup} := \sup_{t > 0} t^m f(t)$. This supremum is finite and strictly positive: because $\mu \ne 0$ (as $L$ has full rank), we have $L_{\sup} \ge f(1) > 0$; for $0 < t \le 1$, the crossing identity~\eqref{eq:crossing-id} and monotonicity of $G$ give $t^m f(t) = G(1/t) - t^m \le G(1)$; and for $t \ge 1$, the support condition $\mu((-\infty, q_0)) = 0$ gives $t^m f(t) \le t^m e^{-m q_0 (t - 1)} f(1)$, which is bounded on $[1, \infty)$. Setting $u := L_{\sup}^{1/m} > 0$, we define the normalized crossing pair $P_{\mathrm{norm}} = (\mu_{\mathrm{norm}}, \nu_{\mathrm{norm}})$ by pushing forward $\mu$ along $x \mapsto ux$ (without dividing its mass) and pushing forward $\nu$ along $x \mapsto x/u$ while dividing by $L_{\sup}$:
+\[
+  \mu_{\mathrm{norm}} := (x \mapsto ux)_* \mu,
+  \qquad
+  \nu_{\mathrm{norm}} := \frac{1}{L_{\sup}} (x \mapsto x/u)_* \nu.
+\]
+Their scaled Laplace transforms satisfy $\calL_m[\mu_{\mathrm{norm}}](z) = f(uz)$ and $\calL_m[\nu_{\mathrm{norm}}](z) = L_{\sup}^{-1} G(z/u)$ for all $\RePart z > 0$, so
+\[
+  \sup_{t > 0} t^m \calL_m[\mu_{\mathrm{norm}}](t) = u^{-m} L_{\sup} = 1,
+  \qquad
+  \calL_m[\nu_{\mathrm{norm}}](t) = t^{-m}\bigl(1 + \calL_m[\mu_{\mathrm{norm}}](1/t)\bigr) \quad (t > 0),
+\]
+and $P_{\mathrm{norm}}$ is a normalized crossing pair at parameter $(m, q)$ satisfying
+\begin{equation}\label{eq:norm-invariants}
+  q := u q_0 = L_{\sup}^{1/m} \frac{\pi r^2}{m},
+  \qquad
+  \nu_{\mathrm{norm}}(\{0\}) = \frac{\rho}{L_{\sup}},
+  \qquad
+  q\,\nu_{\mathrm{norm}}(\{0\})^{1/m} = q_0 \rho^{1/m}.
+\end{equation}
+Notice that the product $q_0 \rho^{1/m}$ is invariant under normalization. Moreover, since $\nu$ is supported on $[0, \infty)$ and $t^m f(t) \le L_{\sup}$ for all $t > 0$, every $t > 0$ obeys
+\[
+  \rho = \nu(\{0\}) \le G(1/t) = t^m\bigl(1 + f(t)\bigr) \le t^m + L_{\sup};
+\]
+letting $t \downarrow 0$ yields $\rho \le L_{\sup}$, so $\nu_{\mathrm{norm}}(\{0\}) \le 1$ unconditionally.
+
+Now choose a $\Z$-basis isomorphism $e : \Z^n \xrightarrow{\sim} L$ and consider the dilated periodic configuration $P_{\mathrm{dil}}(g) := \sqrt{u}\, e(g)$, $X_{\mathrm{dil}}(x) := \sqrt{u}\, x$ ($x \in S$). For every $z \in \C$ with $\RePart z > 0$, separating the $N$ diagonal terms $(0, x, x)$ yields
+\[
+  \sum_{g \in \Z^n} \sum_{x, y \in S} K_z\bigl(\sqrt{u}(e(g) + x - y)\bigr) - N
+  = N \calL_m[\mu](u z)
+  = N \calL_m[\mu_{\mathrm{norm}}](z).
+\]
+Furthermore, every distinct pair in $\Z^n \times S$ satisfies $\pi\|\sqrt{u}(e(g) + x - y)\|^2 \ge \pi u r^2 = m q$. Applying Theorem~\ref{thm:uniform-periodic-arc} to $(P_{\mathrm{dil}}, X_{\mathrm{dil}})$ and dividing by $N \ge 1$ immediately produces the uniform normalized-transform estimate:
+
+\begin{corollary}[Normalized periodic arc cancellation]\label{cor:periodic-normalized-arc}
+There exist $\delta_1 > 0$ and $M_1 > 0$ such that for every periodic packing $(L, S, r)$ in $\R^n$ ($n \ge 1$) with $m = n/2 \ge M_1$ and normalized gap $q \ge 2/\pi - \delta_1$,
+\begin{equation}\label{eq:normalized-arc-bound}
+  (\RePart z)^m \bigl|\calL_m[\mu_{\mathrm{norm}}](z)\bigr| \le \exp\!\left(-m\frac{\lambda}{4}\right)
+  \qquad\text{for all } z \in U.
+\end{equation}
+\end{corollary}
+
+\subsection{Adapted tilted contour and exponential decay of the zero atom}\label{subsec:tilted-contour}
+
+We recall the strip geometry of Peng and Wu~\cite[\S\S2--3, 12--15]{PengWu2026} and record the adaptation to our high-arc window. On the open vertical strip $S_{\mathrm{strip}} := \{w \in \C : -1 < \RePart w < 2\}$, define the holomorphic map
+\[
+  Z(w) := \frac{\sinc(\frac{\pi}{2}(1 - w))}{\sinc(\frac{\pi}{2} w)} = \frac{w}{1 - w}\cot\!\left(\frac{\pi}{2} w\right)
+\]
+(where $\sinc(u) := (\sin u)/u$ with $\sinc(0) = 1$, and removable singularities are filled in at $w = 0$ and $w = 1$), which satisfies $Z(1 - w) = Z(w)^{-1}$, $Z(0) = 2/\pi$, $Z(1) = \pi/2$, and $Z(1 + iy) = z_{\mathrm{edge}}(y)$ for every $y \in \R \setminus \{0\}$. Define also the primitive $D(w) := \int_0^w v (Z'(v)/Z(v))\,dv$ on $S_{\mathrm{strip}}$, which obeys the reflection identity $\exp(D(w) - D(1 - w)) = Z(w)$ on $S_{\mathrm{strip}}$.
+
+Write $I_{\mathrm{arc}} := \{y \in \R : 257 \le |y| \le 259\}$. By Corollary~\ref{cor:window}(i), $Z(1 - iy) = z_{\mathrm{edge}}(-y) \in U$ for every $y \in I_{\mathrm{arc}}$. Since $U$ and $S_{\mathrm{strip}}$ are open, $Z$ is continuous on $S_{\mathrm{strip}}$, and $\{0\} \times I_{\mathrm{arc}}$ is compact, the tube lemma yields a uniform displacement parameter $b > 0$ such that
+\begin{equation}\label{eq:displaced}
+  Z(1 + \varepsilon - iy) \in U
+  \qquad\text{for all } 0 < \varepsilon \le b \text{ and all } y \in I_{\mathrm{arc}}.
+\end{equation}
+
+In~\cite[\S12]{PengWu2026}, Peng and Wu construct an analytic tilt function $\psi$ on a neighborhood of the closed strip $0 \le \RePart w \le 1$ from a rational boundary profile $g_\sigma(y)$ on the left edge $\RePart w = 0$. Moving the positive bump region to $I_{\mathrm{arc}} = \{257 \le |y| \le 259\}$ (concentrated near $\pm 258$), we define
+\[
+  g_\sigma(y) := -\frac{y^2}{1 + y^2}
+  + \frac{y^2 (y^2 - 257^2)(259^2 - y^2)}{\bigl((y^2 - 258^2)^2 + \sigma^2\bigr)^2}.
+\]
+The bump term is strictly positive on $257 < |y| < 259$ and nonpositive outside $I_{\mathrm{arc}}$, so $g_\sigma(y) \le -y^2/(1 + y^2)$ for all $y \notin I_{\mathrm{arc}}$. Because $1 + g_\sigma(t)$ extends holomorphically to a horizontal band around $\R$ of half-width $c(\sigma) := \min(1/4, \sigma/2500)$, the strip Poisson extension $F_\sigma$ satisfying $F_\sigma(0) = 0$, $\RePart F_\sigma(iy) = g_\sigma(y)$, and $\RePart F_\sigma(1 + iy) = -1$ continues holomorphically to $-c(\sigma) < \RePart w < 2 - c(\sigma)$ with conjugation symmetry $F_\sigma(\overline{w}) = \overline{F_\sigma(w)}$. Passing to the limit $s \downarrow 0$ in the strip Poisson kernel representation by dominated convergence yields
+\[
+  \RePart F_\sigma'(0) = \frac{\pi}{2}\int_{-\infty}^{\infty} \frac{g_\sigma(t)}{\cosh(\pi t) - 1}\,dt - 1.
+\]
+On the interval $[258 - \sigma, 258 + \sigma] \subset [257, 259]$ (for $0 < \sigma \le 1/8$), the integrand is bounded below by a positive constant multiple of $\sigma^{-4}$, so its integral over this interval of length $2\sigma$ grows at least as a positive multiple of $\sigma^{-3}$, whereas the negative contribution from the remainder of $\R$ is bounded uniformly in $\sigma$. Choosing a fixed sufficiently small $\sigma_* \in (0, 1/8]$ gives $d_* := \RePart F_{\sigma_*}'(0) > 0$. Setting $\psi := F_{\sigma_*}/d_*$, $\kappa_{\mathrm{tilt}} := 1/d_* > 0$, and $\delta_\psi := c(\sigma_*)/2 > 0$ produces a holomorphic function $\psi$ on $-2\delta_\psi < \RePart w < 2 - 2\delta_\psi$ satisfying
+\[
+  \psi(0) = 0,
+  \quad
+  \psi'(0) = 1,
+  \quad
+  \psi(\overline{w}) = \overline{\psi(w)},
+  \quad
+  \RePart \psi(1 + iy) = -\kappa_{\mathrm{tilt}},
+  \quad
+  \RePart \psi(iy) = \kappa_{\mathrm{tilt}} g_{\sigma_*}(y),
+\]
+together with uniform bounds on $\psi, \psi', \psi'', \psi'''$ over $[-\delta_\psi, 1 + \delta_\psi] \times \R$ and a fixed tilt constant $\tau_{\mathrm{tilt}} > 0$ (independent of $m$ and the crossing pair).
+
+For $m > 0$, $\varepsilon > 0$, and $x \in \R$, the tilted contour kernel is defined along $\RePart w = 1$ with the Gaussian window $W(w) := \exp(w^2)$ by
+\[
+  K_{m,\varepsilon}(x) := \RePart\!\left[
+    \frac{1}{2\pi} \int_{-\infty}^{\infty}
+      W(1 + iy)\, \exp\bigl(m(D(1 + iy) + \varepsilon \psi(1 + iy) - x Z(1 + iy))\bigr)\,dy
+  \right],
+\]
+and the energy cutoff is $x_{\mathrm{cut}}(\varepsilon) := 2/\pi - \varepsilon^{3/4}$. Let $a_\varepsilon(y) := \RePart Z(1 + \varepsilon - iy)$ and $A(y) := \RePart Z(1 + iy) \in (0, \pi/2]$. For any normalized crossing pair $P = (\mu, \nu)$ and $0 < \varepsilon \le \varepsilon_{\max}$ (with $\varepsilon_{\max} \le \delta_\psi$ chosen so that $\RePart Z(w) > 0$ throughout $-\varepsilon_{\max} \le \RePart w \le 1 + \varepsilon_{\max}$), normalization gives $A(y)^m \calL_m[\nu](A(y)) = 1 + \calL_m[\mu](1/A(y)) \le 1 + A(y)^m \le 1 + (\pi/2)^m$; together with $|W(1 + iy)| = e^{1 - y^2}$ and $\RePart D(1 + iy) = \log A(y)$, this yields uniform Gaussian dominance for joint integrability on $\R \times \R$, and hence $K_{m,\varepsilon} \in L^1(\nu)$. Moreover, since $\RePart Z(w) > 0$ on $-\varepsilon_{\max} \le \RePart w \le 1 + \varepsilon_{\max}$, the principal logarithm $\operatorname{Log} Z(w)$ is holomorphic there and satisfies $D(w) - D(1 - w) = \operatorname{Log} Z(w)$, giving the single-valued identity $e^{m D(w)} Z(w)^{-m} = e^{m D(1 - w)}$ for real $m > 0$. Applying Fubini's theorem, substituting the crossing identity $\calL_m[\nu](Z(w)) = Z(w)^{-m}(1 + \calL_m[\mu](Z(1 - w)))$, separating the constant-$1$ term along $\RePart w = 1$ (where $\RePart\psi(1 + iy) = -\kappa_{\mathrm{tilt}}$ gives a bound $C_{\mathrm{win}} e^{-\kappa_{\mathrm{tilt}}\varepsilon m}$), and shifting the $\calL_m[\mu](Z(1 - w))$ contour from $\RePart w = 1$ to $\RePart w = -\varepsilon$ yields
+\begin{multline}\label{eq:shifted-crossing}
+  \left|\int_\R K_{m,\varepsilon}(x)\,d\nu(x)\right|
+  \le C_{\mathrm{win}} e^{-\kappa_{\mathrm{tilt}}\varepsilon m} \\
+  + \frac{1}{2\pi}\int_{-\infty}^{\infty} e^{\varepsilon^2 - y^2}
+    \exp\!\Bigl(m\bigl[\RePart D(1 + \varepsilon - iy) + \varepsilon\RePart\psi(-\varepsilon + iy)\bigr]\Bigr)
+    \bigl|\calL_m[\mu]\bigl(Z(1 + \varepsilon - iy)\bigr)\bigr|\,dy.
+\end{multline}
+Inside~\eqref{eq:shifted-crossing}, the integral splits into two regions. For $y \in I_{\mathrm{arc}}$, hypothesis~\eqref{eq:arc-hyp} below provides a fixed exponential saving $\eta > 0$ in $a_\varepsilon(y)^m |\calL_m[\mu](Z(1 + \varepsilon - iy))|$, which overwhelms the $O(\varepsilon)$ positive bump of $\varepsilon\RePart\psi(-\varepsilon + iy)$ as soon as $\varepsilon$ is small enough relative to $\eta$. For $y \notin I_{\mathrm{arc}}$, the off-arc negativity $\RePart\psi(iy) \le -\kappa_{\mathrm{tilt}} y^2/(1 + y^2)$ combines with the universal normalized crossing-pair envelope $a_\varepsilon(y)^m |\calL_m[\mu](Z(1 + \varepsilon - iy))| \le \exp(-m I_+(q a_\varepsilon(y)))$ (where $I_+(v) := 0$ for $0 < v \le 1$ and $I_+(v) := v - 1 - \log v$ for $v > 1$) to keep the exponential cost at most $-(1/2 + 3\tau_{\mathrm{tilt}})\varepsilon^2$ uniformly for $|q - 2/\pi| \le \delta_q(\varepsilon)$, yielding~(E1) below. Moreover, the high-energy tail, low-energy positivity, and zero-energy saddle estimates~(E2)--(E4) of~\cite[\S\S13--15]{PengWu2026} depend on $\psi$ only through its analyticity, conjugation symmetry, uniform $C^3$ bounds on $[-\delta_\psi, 1 + \delta_\psi] \times \R$, $\psi(0) = 0$, $\psi'(0) = 1$, and $\RePart\psi(1 + iy) = -\kappa_{\mathrm{tilt}}$, and therefore hold for our shifted profile~$\psi$ as well. Summarizing, for all sufficiently small $\varepsilon > 0$ and all $m$ above an $\varepsilon$-dependent threshold:
+\begin{enumerate}[label=\textup{(E\arabic*)},leftmargin=2.6em]
+  \item \emph{Generalized primal contour bound:} For every $\eta > 0$, if $0 < \varepsilon \le e_1(\eta)$, $|q - 2/\pi| \le \delta_q(\varepsilon)$, $m \ge M_{\mathrm{prim}}(\varepsilon)$, and a normalized crossing pair $P = (\mu, \nu)$ satisfies
+  \begin{equation}\label{eq:arc-hyp}
+    a_\varepsilon(y)^m \bigl|\calL_m[\mu]\bigl(Z(1 + \varepsilon - iy)\bigr)\bigr|
+    \le e^{-m\eta}
+    \qquad (y \in I_{\mathrm{arc}}),
+  \end{equation}
+  then $K_{m,\varepsilon} \in L^1(\nu)$ and $\left|\int_\R K_{m,\varepsilon}(x)\,d\nu(x)\right| \le \exp\!\bigl(-m(\frac{1}{2} + 2\tau_{\mathrm{tilt}})\varepsilon^2\bigr)$.
+  \item \emph{High-energy tail bound:} For $0 < \varepsilon \le e_2$ and $m \ge M_{\mathrm{high}}(\varepsilon)$,
+  \[
+    \int_{[x_{\mathrm{cut}}(\varepsilon), \infty)} |K_{m,\varepsilon}(x)|\,d\nu(x)
+    \le \exp\!\left(-\frac{\kappa_{\mathrm{tilt}}\varepsilon m}{2}\right).
+  \]
+  \item \emph{Low-energy positivity:} For $0 < \varepsilon \le e_3$ and $m \ge M_{\mathrm{low}}(\varepsilon)$, $K_{m,\varepsilon}(x) > 0$ for all $x \in [0, x_{\mathrm{cut}}(\varepsilon)]$.
+  \item \emph{Zero-energy lower bound:} For $0 < \varepsilon \le e_4$ and $m \ge M_{\mathrm{zero}}(\varepsilon)$,
+  \[
+    K_{m,\varepsilon}(0) \ge \exp\!\left(-m\left(\frac{1}{2} + \frac{\tau_{\mathrm{tilt}}}{2}\right)\varepsilon^2\right).
+  \]
+\end{enumerate}
+
+\begin{proposition}[Exponential decay of the normalized zero atom]\label{prop:atom-decay}
+For every $\eta > 0$ and $b > 0$, there exist constants $c > 0$, $\delta_2 > 0$, and $M_2 > 0$ such that every normalized crossing pair $P = (\mu, \nu)$ at parameter $(m, q)$ with $m \ge M_2$, $|q - 2/\pi| \le \delta_2$, and~\eqref{eq:arc-hyp} holding for all $0 < \varepsilon \le b$ satisfies
+\[
+  \nu(\{0\}) \le e^{-cm}.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $R_0 := \frac{1}{2} + 2\tau_{\mathrm{tilt}} > 0$ and fix a single displacement parameter
+\[
+  \varepsilon := \min\!\left(e_1(\eta),\; e_2,\; e_3,\; e_4,\; b,\; \frac{\kappa_{\mathrm{tilt}}}{2 R_0},\; \pi^{-4/3}\right) > 0.
+\]
+Then $x_{\mathrm{cut}}(\varepsilon) = \frac{2}{\pi} - \varepsilon^{3/4} \ge \frac{1}{\pi} > 0$ and $R_0 \varepsilon^2 \le \frac{1}{2}\kappa_{\mathrm{tilt}}\varepsilon$. Put
+\[
+  c := \tau_{\mathrm{tilt}} \varepsilon^2 > 0,
+  \qquad
+  \delta_2 := \delta_q(\varepsilon) > 0,
+  \qquad
+  M_2 := \max\!\left(M_{\mathrm{prim}}(\varepsilon),\; M_{\mathrm{high}}(\varepsilon),\; M_{\mathrm{low}}(\varepsilon),\; M_{\mathrm{zero}}(\varepsilon),\; \frac{4}{c}\right).
+\]
+Let $P = (\mu, \nu)$ satisfy the hypotheses with $m \ge M_2$. Since $\nu((-\infty, 0)) = 0$ and $K_{m,\varepsilon} > 0$ on $[0, x_{\mathrm{cut}}(\varepsilon)]$ by~(E3), pointwise comparison on $\{0\}$, $(0, x_{\mathrm{cut}}(\varepsilon))$, and $[x_{\mathrm{cut}}(\varepsilon), \infty)$ yields
+\begin{align*}
+  \nu(\{0\}) K_{m,\varepsilon}(0)
+  &\le \int_\R K_{m,\varepsilon}(x)\,d\nu(x) + \int_{[x_{\mathrm{cut}}(\varepsilon), \infty)} |K_{m,\varepsilon}(x)|\,d\nu(x) \\
+  &\le \left|\int_\R K_{m,\varepsilon}(x)\,d\nu(x)\right| + \int_{[x_{\mathrm{cut}}(\varepsilon), \infty)} |K_{m,\varepsilon}(x)|\,d\nu(x).
+\end{align*}
+By~(E1),~(E2), and $R_0 \varepsilon^2 \le \kappa_{\mathrm{tilt}}\varepsilon/2$, the right-hand side is at most $2\exp(-m R_0 \varepsilon^2)$. Since $m \ge 4/(\tau_{\mathrm{tilt}}\varepsilon^2)$, we have $2 \le \frac{1}{2} m \tau_{\mathrm{tilt}} \varepsilon^2 \le \exp(m(\tau_{\mathrm{tilt}}/2)\varepsilon^2)$. Dividing by the lower bound~(E4) gives
+\[
+  \nu(\{0\})
+  \le \frac{2\exp\bigl(-m(\frac{1}{2} + 2\tau_{\mathrm{tilt}})\varepsilon^2\bigr)}{\exp\bigl(-m(\frac{1}{2} + \frac{\tau_{\mathrm{tilt}}}{2})\varepsilon^2\bigr)}
+  \le \exp\bigl(-m\tau_{\mathrm{tilt}}\varepsilon^2\bigr)
+  = e^{-cm}.\qedhere
+\]
+\end{proof}
+
+\subsection{Proofs of Theorems~\ref{thm:strict-periodic} and~\ref{thm:main-unrestricted}}\label{subsec:main-proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict-periodic}]
+Let $b > 0$ be the displacement from~\eqref{eq:displaced}, let $(\delta_1, M_1)$ be the constants from Corollary~\ref{cor:periodic-normalized-arc}, and apply Proposition~\ref{prop:atom-decay} with $\eta = \lambda/4 > 0$ and $b$ to obtain $(c, \delta_2, M_2)$. Set
+\[
+  \alpha := \min(\delta_1, \delta_2) > 0,
+  \qquad
+  \beta := \min\!\left(\delta_2,\; \frac{2}{\pi}\cdot\frac{e^c - 1}{2}\right) > 0,
+\]
+so that $(2/\pi + \beta) e^{-c} < 2/\pi$. Let $M_3 > 0$ be the threshold from Theorem~\ref{thm:pw-gap} at gap $2/\pi + \beta$, and define
+\[
+  B := \max\!\left(\frac{2}{\pi} - \alpha,\; \left(\frac{2}{\pi} + \beta\right) e^{-c}\right) \in \left(0, \frac{2}{\pi}\right),
+  \qquad
+  M := \max(M_1, M_2, M_3).
+\]
+Now let $n \ge \max(1, 2M)$ and let $(L, S, r)$ be any periodic packing in $\R^n$. Set $m := n/2 \ge M$, $\rho := |S|/\covol(L)$, $q_0 := \pi r^2 / m$, and let $P_{\mathrm{norm}} = (\mu_{\mathrm{norm}}, \nu_{\mathrm{norm}})$ be the normalized periodic crossing pair from Section~\ref{subsec:periodic-pair} with normalized gap $q$. By~\eqref{eq:norm-invariants},
+\[
+  q_0 \rho^{1/m} = q\,\nu_{\mathrm{norm}}(\{0\})^{1/m}.
+\]
+Because $m \ge M_3$, Theorem~\ref{thm:pw-gap} excludes $q > 2/\pi + \beta$, so $q \le 2/\pi + \beta$. We consider two cases:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $q \le 2/\pi - \alpha$, then $\nu_{\mathrm{norm}}(\{0\}) \le 1$ immediately yields $q\,\nu_{\mathrm{norm}}(\{0\})^{1/m} \le 2/\pi - \alpha \le B$.
+  \item If $q > 2/\pi - \alpha$, then $q \ge 2/\pi - \delta_1$ and $|q - 2/\pi| \le \max(\alpha, \beta) \le \delta_2$. Since $m \ge M_1$, Corollary~\ref{cor:periodic-normalized-arc} and~\eqref{eq:displaced} verify~\eqref{eq:arc-hyp} with $\eta = \lambda/4$ for all $0 < \varepsilon \le b$. Because $m \ge M_2$, Proposition~\ref{prop:atom-decay} yields $\nu_{\mathrm{norm}}(\{0\}) \le e^{-cm}$, and hence $\nu_{\mathrm{norm}}(\{0\})^{1/m} \le e^{-c}$. Therefore
+  \[
+    q\,\nu_{\mathrm{norm}}(\{0\})^{1/m} \le \left(\frac{2}{\pi} + \beta\right) e^{-c} \le B.
+  \]
+\end{itemize}
+In either case $q_0 \rho^{1/m} \le B$, which is~\eqref{eq:strict-periodic}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-unrestricted}]
+Write $V_n := \vol_n(B_1(0)) = \pi^{n/2}/\Gamma(n/2 + 1)$ for the volume of the unit ball in $\R^n$. A standard greedy covering argument gives $\Delta_n \ge 3^{-n} > 0$ for every $n \ge 1$. Fix $n \ge 1$. By definition of $\Delta_n$, there exist $r > 0$ and an $r$-separated packing $X \subseteq \R^n$ with $\overline{\delta}(r, X) > \Delta_n/2 > 0$. By fixed-dimensional periodic approximation (selecting an appropriate translate $x_0 + [0, H)^n$ of near-maximal density and periodizing by the cubic lattice $L := (H + r)\Z^n$ with buffer $r$~\cite[\S8]{PengWu2026}), there exist $H > 0$ and a nonempty finite motif $T \subset \R^n$ such that $(L, T, r)$ is an $r$-separated periodic packing and
+\[
+  \frac{1}{2}\,\overline{\delta}(r, X) \le \rho V_n (r/2)^n,
+  \qquad\text{where}\qquad
+  \rho := \frac{|T|}{\covol(L)} = \frac{|T|}{(H + r)^n}.
+\]
+Hence $\Delta_n \le 4 \rho V_n (r/2)^n$. Raising both sides to the power $2/n$ and rearranging gives
+\[
+  \Delta_n^{2/n}
+  \le 4^{2/n}\cdot \frac{n V_n^{2/n}}{8\pi}\cdot \left(\frac{\pi r^2}{n/2}\,\rho^{2/n}\right).
+\]
+Let $B \in (0, 2/\pi)$ and $M > 0$ be the constants from Theorem~\ref{thm:strict-periodic}. For every $n \ge \max(1, 2M)$, Theorem~\ref{thm:strict-periodic} bounds the parenthesized factor by~$B$, so
+\[
+  \Delta_n^{2/n} \le 4^{2/n}\cdot \frac{n V_n^{2/n}}{8\pi}\cdot B.
+\]
+Since $4^{2/n} \to 1$ and $n V_n^{2/n} \to 2\pi e$ as $n \to \infty$ (by Stirling's formula for $\Gamma(n/2 + 1)$), the right-hand side converges to $\frac{2\pi e}{8\pi} B = \frac{B e}{4} < \frac{e}{2\pi}$. This establishes~\eqref{eq:main-strict-density}:
+\[
+  \limsup_{n \to \infty} \Delta_n^{2/n} \le \frac{B e}{4} < \frac{e}{2\pi}.
+\]
+
+To deduce~\eqref{eq:main-strict-exponent}, choose $R \in \R$ with $\limsup_{n\to\infty} \Delta_n^{2/n} < R < e/(2\pi)$. Since $\Delta_n \ge 3^{-n} > 0$, we have $R > 0$, $-\frac{1}{n}\log_2 \Delta_n \le \log_2 3$ for all $n \ge 1$, and $\Delta_n^{2/n} < R$ for all sufficiently large $n$. Taking $\log_2$ of $\Delta_n^{2/n} < R$ for such $n$ gives
+\[
+  \frac{-\log_2 \Delta_n}{n} \ge -\frac{1}{2}\log_2 R
+\]
+eventually, and hence
+\[
+  \liminf_{n \to \infty} \frac{-\log_2 \Delta_n}{n}
+  \ge -\frac{1}{2}\log_2 R
+  > -\frac{1}{2}\log_2\!\left(\frac{e}{2\pi}\right)
+  = \frac{1}{2}\log_2\!\left(\frac{2\pi}{e}\right).\qedhere
+\]
+\end{proof}
+
+\section{Formalization, Provenance, and Verification}\label{sec:formalization}
+
+The complete proof of Theorems~\ref{thm:main-unrestricted} and~\ref{thm:strict-periodic}—including the adapted Peng--Wu crossing-pair and tilted-contour machinery—is formalized in Lean~4 (\texttt{leanprover/lean4:v4.35.0}) in the public Truth Mines repository under \texttt{TruthMines/SpherePackingArc/}, pinned at commit
+\[
+  \text{\nolinkurl{e2f7f237d30e357facb1d7e07cbbb0070087f13e}}
+\]
+(\url{https://github.com/tomato414941/truth-mines/tree/e2f7f237d30e357facb1d7e07cbbb0070087f13e/TruthMines/SpherePackingArc}). The package comprises $46$ Lean modules totaling $20{,}974$ lines of Lean code ($30$ original modules implementing the finite Gaussian-packet estimate, weighted crossing-pair dichotomy, periodic transfer, zero-atom decay, and unrestricted packing conclusion, plus $16$ adapted modules under \texttt{PengWu/}). No external proof certificate, auxiliary Python verifier, or additional Lake dependency is used.
+
+\subsection{Theorem-to-declaration map}\label{subsec:decl-map}
+
+Table~\ref{tab:decl-map} maps every numbered mathematical result in Sections~\ref{sec:intro}--\ref{sec:contour-density}, as well as the adapted Peng--Wu inputs cited in Section~\ref{sec:contour-density}, to its verified Lean declaration. Unless explicitly prefixed with \texttt{SpherePackingPW.}, every declaration resides in namespace \texttt{SpherePackingArc}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical results in this paper and verified Lean~4 declarations at pinned commit \texttt{e2f7f237d} (default namespace \texttt{SpherePackingArc}).}
+\label{tab:decl-map}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
+\toprule
+Paper result & Lean declaration & Module \\
+\midrule
+Theorem~\ref{thm:main-unrestricted}~\eqref{eq:main-strict-density} & \code{unrestricted}, \code{strict_density} & \code{Unrestricted.lean}, \code{Density.lean} \\
+Theorem~\ref{thm:main-unrestricted}~\eqref{eq:main-strict-exponent} & \code{strict_exponent} & \code{Main.lean} \\
+Theorem~\ref{thm:strict-periodic} & \code{strict_periodic} & \code{Strict.lean} \\
+Lemma~\ref{lem:shifted} & \code{shifted} & \code{Shift.lean} \\
+Lemma~\ref{lem:schur-endpoint} & \code{endpoint_le} & \code{Schur.lean} \\
+Proposition~\ref{prop:unit-circle} & \code{unit_circle} & \code{Circle.lean} \\
+Proposition~\ref{prop:strip} & \code{strip_estimate} & \code{Strip.lean} \\
+Theorem~\ref{thm:finite-arc} & \code{boundary_arc} & \code{Arc.lean} \\
+Corollary~\ref{cor:window} & \code{rightEdge_mem}, \code{off_diagonal_window} & \code{Window.lean} \\
+Proposition~\ref{prop:large-control-gap} & \code{large_control_gap} & \code{Gap.lean} \\
+Corollary~\ref{cor:finite-alternative} & \code{arc_or_larger_gap} & \code{Gap.lean} \\
+Proposition~\ref{prop:periodic-alternative} & \code{periodic_arc_or_larger_gap} & \code{Periodic.lean} \\
+Theorem~\ref{thm:pw-gap} & \code{SpherePackingPW.}\allowbreak\code{no_normalized_crossing_pair_above_pCrit}, \code{pw_gap} & \code{PengWu/OneSidedGap.lean}, \code{Boundary.lean} \\
+Theorem~\ref{thm:uniform-periodic-arc} & \code{uniform_periodic_arc} (applied to \code{pw_gap}) & \code{Uniform.lean}, \code{Transfer.lean} \\
+Periodic crossing pair (\S\ref{subsec:periodic-pair}) & \code{SpherePackingPW.periodicCrossingPair} & \code{PengWu/GaussianPoisson.lean} \\
+Corollary~\ref{cor:periodic-normalized-arc} & \code{periodic_normalized_arc} & \code{Transfer.lean} \\
+Equation~\eqref{eq:displaced} & \code{displaced} & \code{Boundary.lean} \\
+Estimates (E1)--(E4) (\S\ref{subsec:tilted-contour}) & \code{general_primal_bound}, \code{tilted_high_energy_bound}, \code{tilted_low_energy_pos}, \code{tilted_zero_lower} (all in \code{SpherePackingPW}) & \code{PengWu/Primal.lean}, \code{High.lean}, \code{Low.lean} \\
+Proposition~\ref{prop:atom-decay} & \code{atom_small} & \code{Atom.lean} \\
+Periodic approx.\ \& $\Delta_n \ge 3^{-n}$ & \code{periodic_approx_packing}, \code{deltaPacking_ge_inv_three_pow} (both in \code{SpherePackingPW}) & \code{PengWu/PackingDensity.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Provenance and CC BY 4.0 adaptation of the Peng--Wu modules}\label{subsec:provenance}
+
+This manuscript is released under the Creative Commons Attribution~4.0 International license (\texttt{CC-BY-4.0}, \url{https://creativecommons.org/licenses/by/4.0/}). In the repository, the $16$ Lean files under \nolinkurl{TruthMines/SpherePackingArc/PengWu/} are adapted under \texttt{CC-BY-4.0} from Qian Peng and Peiwei Wu~\cite{PengWu2026}, version~1.2.0 (December~19, 2026, Zenodo DOI \nolinkurl{10.5281/zenodo.25408059}), whose source archive \nolinkurl{strict-hermite-bound-beyond-one-over-pi-squared-v1.2.0.tar.xz} has SHA-256 checksum
+\[
+  \text{\nolinkurl{1372a00c8d4275d890d6561d8be8fe48d3605afd9c586f9a53f10550c3e56d0b}}.
+\]
+Table~\ref{tab:pengwu-provenance} summarizes the scope of the adaptations recorded in \texttt{PengWu/NOTICE.md} inside the package directory. The $30$ original Lean modules in the parent directory \texttt{TruthMines/SpherePackingArc/} (covering the entire Gaussian-packet cancellation proof, weighted crossing-pair dichotomy, periodic box-average transfer, zero-coordinate parity padding, zero-atom decay, and unrestricted packing density theorems) are MIT-licensed; Peng and Wu did not author this unrestricted-packing argument, and no endorsement is implied.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the $16$ modules adapted from Peng and Wu~\cite{PengWu2026} (v1.2.0, CC BY 4.0) under \nolinkurl{TruthMines/SpherePackingArc/PengWu/}.}
+\label{tab:pengwu-provenance}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}@{}}
+\toprule
+Adapted modules & Role and modifications relative to~\cite{PengWu2026} v1.2.0 \\
+\midrule
+\code{Spec.lean} & Packing, lattice, Laplace, and crossing-pair definitions; separate lattice-only specs omitted. \\
+\code{ComplexTools.lean}, \code{StripCore.lean}, \code{StripSigns.lean}, \code{SaddlePoint.lean} & Crossing strip map $Z$, primitive $D$, sign structure, saddle estimates, and ball-volume asymptotics. \\
+\code{CrossingPair.lean}, \code{KernelLow.lean}, \code{DualEnvelope.lean}, \code{Reconstruction.lean}, \code{OneSidedGap.lean} & Complete proof of the fixed-gap exclusion (Theorem~\ref{thm:pw-gap}) for positive normalized crossing pairs. \\
+\code{GaussianPoisson.lean}, \code{PackingDensity.lean} & Periodic Poisson crossing pair, fixed-dimensional periodic approximation, and elementary density bounds; separate lattice estimates and LP comparison omitted. \\
+\code{Profile.lean} (from \code{AnalyticTilt.lean}) & Shifted positive bump region to $257 \le |y| \le 259$ (concentrated near $\pm 258$); reproved pole-free strip, rational estimates, and positive boundary derivative. \\
+\code{Primal.lean} (from \code{TiltedPrimal.lean}) & Generalized contour estimate~(E1) to any normalized crossing pair with exponential saving $\eta > 0$ on $257 \le |y| \le 259$, removing lattice-specific hypotheses. \\
+\code{High.lean}, \code{Low.lean} (from \code{TiltedHighEnergy.lean}, \code{TiltedLowEnergy.lean}) & Adapted estimates~(E2)--(E4) to the shifted profile through the updated profile and imports. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statement parity and trust boundary}\label{subsec:trust-boundary}
+
+Both headline declarations (\texttt{unrestricted} and \texttt{strict\_exponent} in namespace \texttt{SpherePackingArc}) take zero hypotheses and expand the sphere-packing density definition directly in standard Mathlib primitives (\texttt{EuclideanSpace}, \texttt{Metric.ball}, \texttt{volume.real}, \texttt{sSup}, \texttt{Filter.limsup}, \texttt{Filter.liminf}, and \texttt{Real.logb}), with no custom project predicate, periodicity assumption, or finiteness hypothesis remaining in the final types. Three minor parity points are noted explicitly:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item The strict exponential separation between $\Delta_n$ and the Schwartz Cohn--Elkies bound $\mathrm{LP}_n$ stated in Section~\ref{subsec:context} combines our Lean-verified Theorem~\ref{thm:main-unrestricted} with the external LP limit theorem of OpenAI~\cite{OpenAITenAdvances2026}; the LP limit itself is not formalized in this package.
+  \item In the formalization, the intermediate attainability predicate takes $m \in \N$ (whereas Definition~\ref{def:crossing-pair} allows real $m > 0$); this suffices because Theorem~\ref{thm:uniform-periodic-arc} applies it only at integer $k = \lceil n/2 \rceil \in \N$.
+  \item The Lean types of \texttt{strict\_periodic}, \texttt{periodic\_normalized\_arc}, and \texttt{atom\_small} assert existence of a real threshold $M \in \R$ without tagging $M > 0$ in the statement; replacing $M$ by $\max(1, M)$ yields the stated $M > 0$ forms immediately by monotonicity.
+\end{enumerate}
+
+All $46$ modules were compiled cleanly with \texttt{lake build} \nolinkurl{TruthMines.SpherePackingArc.Main} ($3{,}238$ jobs). Two complementary axiom checks were recorded: (a)~a compiled-environment \texttt{.olean} audit via \nolinkurl{tools/verify_lean.py} with flags \texttt{-{}-compiled} and \texttt{-{}-require-compiled} inspected all $46$ modules ($509$ compiled theorems, including all $25$ theorems listed in Table~\ref{tab:decl-map}; the remaining entry \texttt{periodicCrossingPair} is a definition audited through its dependent theorems) and confirmed that each depends exclusively on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; (b)~separate \texttt{\#check} and \texttt{\#print axioms} queries were recorded for $13$ core declarations, including both headline results \texttt{unrestricted} and \texttt{strict\_exponent}, whose axiom reports account for all transitive dependencies of these results. Zero \texttt{sorry}, zero \texttt{native\_decide}, and no custom axioms occur anywhere in the package. Note that compiled \texttt{.olean} environment auditing verifies the compiled environment rather than performing a separate external full-term kernel replay. The remaining trust boundary is the Lean~4 kernel, Mathlib, and the human reader's verification that the expanded Mathlib expressions for Euclidean volume, $r$-separated center sets, and $\limsup/\liminf$ faithfully encode the classical unrestricted sphere-packing density $\Delta_n$.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
