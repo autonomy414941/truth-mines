@@ -17,7 +17,7 @@ sha256 = "03a7decf7f00c802ab32a9ccabb05c3a4cc58aeb38b5eae1c402192a5861f365"
 
 [[claims.inputs]]
 path = "verify_faces.py"
-sha256 = "abb2af4824aa8567efa06e4d83f27617a9bd945ae7a552f2f0e688a3b3c5de4d"
+sha256 = "e051dc0601277553bad74ffe40c5690a4bcb43b9c2860868bf2aadb2d693d017"
 
 [[claims.checks]]
 name = "verify-faces"
@@ -57,6 +57,20 @@ argv = [
 timeout_seconds = 60
 expect_stderr_contains = ["invalid lower witness"]
 
+[[claims.checks]]
+name = "nonfinite-weights-rejected"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, verify_faces; data = json.loads(pathlib.Path('weights.json').read_text(encoding='utf-8')); data['10']['coil']['mom'] = [[0, {}, float('inf')]]; bad = pathlib.Path('{tmp_dir}') / 'nonfinite_weights.json'; bad.write_text(json.dumps(data, allow_nan=True), encoding='utf-8'); verify_faces.check(weights_path=str(bad))",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["noninteger certificate coefficient: Infinity"]
+
 [[claims]]
 id = "hypercube-layer-bounds"
 summary = "Bound induced cycles and paths in edges by (220,221), (446,447), (898,900), (1808,1811) and (3636,3639) in Q9 through Q13."
@@ -72,11 +86,11 @@ sha256 = "03a7decf7f00c802ab32a9ccabb05c3a4cc58aeb38b5eae1c402192a5861f365"
 
 [[claims.inputs]]
 path = "verify_faces.py"
-sha256 = "abb2af4824aa8567efa06e4d83f27617a9bd945ae7a552f2f0e688a3b3c5de4d"
+sha256 = "e051dc0601277553bad74ffe40c5690a4bcb43b9c2860868bf2aadb2d693d017"
 
 [[claims.inputs]]
 path = "verify_layers.py"
-sha256 = "f3e35c76cfa8007fd260858ce51923fd48f3e2a5fc1e38daf0375803c7daa4c4"
+sha256 = "005e2e2967ab4763390a79aafad4dcbfb38c43525335eecfe8c32e77a6c57412"
 
 [[claims.inputs]]
 path = "extensions.cpp"
