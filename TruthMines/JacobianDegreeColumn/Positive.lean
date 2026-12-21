@@ -1,0 +1,66 @@
+import TruthMines.JacobianDegreeColumn.Ordinary
+
+/-!
+# Reducing positive weights to a vertex on the axis
+-/
+
+set_option autoImplicit false
+
+namespace TruthMines.JacobianDegreeColumn
+
+open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11
+
+noncomputable section
+
+variable {K : Type*} [Field K]
+
+variable {r s d : ℤ} {m n : ℕ} {P Q : LaurentPolyY K} {B : Polynomial K}
+variable {b : ℕ}
+
+/-- The remaining ordinary configurations have their common endpoint on the axis. -/
+structure Axis (r s : ℤ) (b m n : ℕ) (P Q : LaurentPolyY K) : Prop where
+  poly : Ordinary m n P Q
+  vertex : Vertex r s 0 b m n P Q
+  height : 0 < b
+  small : b ≤ 34
+
+variable [CharZero K] [IsAlgClosed K]
+
+/-- For an integral positive direction either the upper end after swapping
+variables or the lower end after translation lies strictly above the diagonal.
+The preceding descent then forces the first coordinate to vanish. -/
+theorem Ordinary.positive_axis (h : Ordinary m n P Q) (f : Chart 1 s d m n P Q B)
+    (hs : 0 < s) (hd : d ≤ 34) (hc : B.natDegree = 0 → s = 1) :
+    ∃ k : ℕ, ∃ U V : LaurentPolyY K, s*k = d ∧ Axis 1 s k m n U V := by
+  have h₁ : 1 ≤ s := by omega
+  rcases le_or_gt d ((1+s)*B.natDegree) with hl|hl
+  · obtain ⟨T,c,ht,-⟩ := f.aux
+    obtain ⟨z,hz⟩ := ht.high hl
+    let k := B.rootMultiplicity z
+    let I := d-s*k
+    have hw : 1*I+s*k = d := by unfold I; ring
+    have v := f.translate (z := z) hw rfl
+    have poly := h.translate hs.le z
+    have hlt : I < (k : ℤ) := by unfold I k; linarith
+    have hu : I+k ≤ 34 := by
+      unfold I
+      linarith [mul_le_mul_of_nonneg_right h₁ (show (0 : ℤ) ≤ k by omega)]
+    have he := poly.forces_axis v hs hlt hu
+    rw [he] at v hw
+    exact ⟨k,_,_,by simpa using hw,poly,v,by omega,by omega⟩
+  obtain ⟨k,hk⟩ := Int.eq_ofNat_of_zero_le
+    (show 0 ≤ d-s*B.natDegree by linarith [show 0 ≤ (B.natDegree : ℤ) by omega])
+  have hw : (k : ℤ)+s*B.natDegree = d := by linarith
+  have v := h.upper f hs hw
+  have ht : (B.natDegree : ℤ) < k := by linarith
+  have hu : (B.natDegree : ℤ)+k ≤ 34 := by
+    linarith [mul_le_mul_of_nonneg_right h₁ (show (0 : ℤ) ≤ B.natDegree by omega)]
+  have he := h.flip_pair.forces_axis v (by decide) ht hu
+  have hh : B.natDegree = 0 := by omega
+  have hs₀ := hc hh
+  subst s
+  rw [he] at v hw
+  exact ⟨k,_,_,by omega,h.flip_pair,v,by omega,by omega⟩
+
+end
+end TruthMines.JacobianDegreeColumn
