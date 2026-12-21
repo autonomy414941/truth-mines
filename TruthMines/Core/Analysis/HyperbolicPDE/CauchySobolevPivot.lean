@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.FunctionalSpaces.BesselPotentialSpace
 public import Mathlib.Analysis.Distribution.Sobolev
-import Mathlib.Analysis.Normed.Operator.Banach
+import TruthMines.Core.Analysis.HyperbolicPDE.CauchyClosedGraph
 
 /-! # Physical pivot and weak derivative operators of Mathlib’s order-one Sobolev space -/
 
@@ -11,32 +11,6 @@ open MeasureTheory TemperedDistribution Set LineDeriv
 open scoped SchwartzMap LineDeriv ENNReal
 noncomputable section
 namespace TruthMines.Core.Analysis.HyperbolicPDE.Variational
-
-/-- A distribution-valued bounded map taking values in an injectively embedded Banach
-space has a bounded lift, without assuming that the distributional embedding is closed. -/
-private theorem boundedLift {X Y T : Type*}
-    [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
-    [NormedAddCommGroup Y] [NormedSpace ℂ Y] [CompleteSpace Y]
-    [AddCommGroup T] [Module ℂ T] [TopologicalSpace T] [T2Space T]
-    (A : X →L[ℂ] T) (B : Y →L[ℂ] T) (iB : Function.Injective B)
-    (ex : ∀ x, ∃ y, B y = A x) :
-    ∃ L : X →L[ℂ] Y, ∀ x, B (L x) = A x := by
-  classical
-  choose g hg using ex
-  let l : X →ₗ[ℂ] Y := {
-    toFun := g
-    map_add' := fun x y => iB (by rw [hg,map_add,map_add,hg x,hg y])
-    map_smul' := fun c x => iB (by rw [hg,map_smul,map_smul,hg x]; rfl) }
-  have hl (x : X) : B (l x) = A x := hg x
-  have eq : (l.graph : Set (X × Y)) = {z | B z.2 = A z.1} := by
-    ext z
-    change z.2 = l z.1 ↔ B z.2 = A z.1
-    constructor
-    · intro h; rw [h,hl]
-    · intro h; exact iB (h.trans (hl z.1).symm)
-  have hc : IsClosed (l.graph : Set (X × Y)) := by
-    rw [eq]; exact isClosed_eq (B.continuous.comp continuous_snd) (A.continuous.comp continuous_fst)
-  exact ⟨ContinuousLinearMap.ofIsClosedGraph hc,hl⟩
 
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]

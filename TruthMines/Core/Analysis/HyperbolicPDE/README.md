@@ -198,3 +198,37 @@ I, Ch. III, §8 (fixed inertia), and Gerken–Grützner,
 [*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, Lemma 2.1
 (varying inertia on a separable energy space). The result here is a formalization
 of classical linear hyperbolic theory, not a claim of a new PDE theorem.
+
+## Strong energy traces and exact energy balance
+
+[`variationalWaveStrongEnergy_holds`](CauchyStrongWellPosedness.lean) proves
+the [closed-slab specification](CauchyStrongTraces.lean) for the same weak Cauchy
+problem. For all finite-energy data and Bochner L² forcing, the displacement is
+continuous into V and the velocity into H, with their prescribed initial values.
+There is one bounded linear solution operator into these **uniform** trajectory
+norms, and its L² representatives are exactly all original variational solutions.
+
+For **every** pair of times a,b, with either order, the difference of the actual
+quadratic energies `E=(m(W,W)+a(U,U))/2` is the oriented integral of the physical
+power `⟨f,W⟩ + (a′(U,U) − m′(W,W))/2`. The negative inertia-derivative sign is
+for the original equation `(J* M W)′ = J* f − A U`. No separability, fixed inertia,
+common strong operator domain, or assumed strong-solution approximation is added.
+This is a linear wave theorem; it does not assert nonlinear Einstein evolution.
+
+**Proof map.** [Centered differences](CauchyStrongDifferences.lean) and
+[mixed Bochner integration by parts](CauchyStrongDuality.lean) give the interior
+[distributional energy law](CauchyStrongEnergyLaw.lean) via
+[compact time cutoffs](CauchyStrongCutoffs.lean). [Scalar energy estimates](CauchyStrongScalar.lean)
+and [weak recovery](CauchyStrongWeakTrace.lean) give bounded actual weakly continuous
+phases on the closed interval. That alone need not identify the norm at exceptional
+times. The [endpoint-held primitives](CauchyStrongEndpointPrimitives.lean) and
+[four finite edge strips](CauchyStrongEndpointStrips.lean) retain one fixed endpoint
+factor in each edge average. Their [limits](CauchyStrongEndpointBalance.lean) identify
+the physical energies at arbitrary times. The [closed-slab argument](CauchyStrongClosedSlab.lean)
+then uses coercivity. The [uniform-norm solution operator](CauchyStrongWellPosedness.lean)
+and the [physical Sobolev jet](CauchySobolevPivot.lean) both use the same
+[scalar-generic Banach lift](CauchyClosedGraph.lean) into a Hausdorff weak target.
+
+Compare Lions and Magenes, [*Non-Homogeneous Boundary Value Problems and Applications* I](https://doi.org/10.1007/978-3-642-65161-8),
+Ch. III §8.4, Theorem 8.2 and Lemma 8.3 (fixed inertia). [Gerken and Grützner, Lemma 2.1](https://arxiv.org/abs/1808.00804)
+give weak existence and uniqueness in a varying-inertia framework. This formalizes classical theory; it is not a claim of a new analytic result.
