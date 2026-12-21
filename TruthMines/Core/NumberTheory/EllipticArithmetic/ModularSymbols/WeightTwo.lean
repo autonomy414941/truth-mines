@@ -316,6 +316,23 @@ def weightTwoGamma0ManinEquiv (N : ℕ) :
     ManinPresentation (Gamma0Projective N) ≃ₗ[ℤ] WeightTwoSymbols (Gamma0Projective N) :=
   weightTwoManinEquiv (Gamma0Projective N)
 
+/-- The modular symbol of the oriented edge from the cusp x to the cusp y. -/
+def weightTwoCuspEdge (N : ℕ) (x y : ManinCusps) : WeightTwoSymbols (Gamma0Projective N) :=
+  Representation.Coinvariants.mk (cuspDegreeZeroRep (Gamma0Projective N))
+    (cuspDivisorFromInfty y - cuspDivisorFromInfty x)
+
+/-- An oriented cusp edge is the class of the difference of its endpoints. -/
+theorem weightTwoCuspEdge_eq_mk (N : ℕ) (x y : ManinCusps) :
+    weightTwoCuspEdge N x y = Representation.Coinvariants.mk (cuspDegreeZeroRep (Gamma0Projective N))
+      (cuspDivisorFromInfty y - cuspDivisorFromInfty x) := rfl
+
+/-- A Manin generator maps to the cusp edge used by the Hecke formulas. -/
+theorem weightTwoGamma0ManinEquiv_edge (N : ℕ) (g : P) :
+    weightTwoGamma0ManinEquiv N (maninEdge (Gamma0Projective N) g) =
+      weightTwoCuspEdge N (maninCuspAt g) (maninCuspAt (g * projectiveModularS)) := by
+  simpa only [weightTwoGamma0ManinEquiv, weightTwoCuspEdge_eq_mk] using
+    weightTwoManinEquiv_edge (Gamma0Projective N) g
+
 #print axioms weightTwoManinEquiv
 
 end
