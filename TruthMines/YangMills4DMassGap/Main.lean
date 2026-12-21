@@ -23,6 +23,7 @@ public import TruthMines.YangMills4DMassGap.RescaledTwoBoxRankStabilityAndSweepF
 public import TruthMines.YangMills4DMassGap.ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization
 public import TruthMines.YangMills4DMassGap.ZeroSliceSpectralChordAndPeeling
 public import TruthMines.YangMills4DMassGap.ZeroSliceSpatialFlowAndContinuumBridge
+public import TruthMines.YangMills4DMassGap.SingleTorusPartitionDefectAndHolonomyContraction
 
 /-!
 # Four-Dimensional `SU(N)` Lattice Yang–Mills Theory and Active Two-Scale `(J)_{d_blk} + (U)_δ` Continuum Architecture (Draft)
