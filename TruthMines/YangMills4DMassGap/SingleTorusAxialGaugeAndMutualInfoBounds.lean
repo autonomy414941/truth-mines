@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.MeasureTheory.Integral.Pi
 public import TruthMines.YangMills4DMassGap.SingleTorusStrongCouplingAndFidelityCriteria
 
 /-!
@@ -38,6 +39,18 @@ Unconditional machine-checked theorems advancing the single-torus partition-func
    - Exact 1D-Laplacian `cosh` eigenweight contraction across `0 ≤ β` with `(12 + r + r⁻¹) tanh β < 1`
      (`14 * tanh β < 1`), yielding explicit concrete threshold `|a_N(b; β)| < 1 / 100` for **all**
      `N : ℕ`, `0 ≤ β ≤ 1 / 20`, and `b ≥ 24`.
+4. **Concrete 4D `SU(N)` Half-Torus Transfer Kernel `halfTorusSliceKernel`, Exact `k`-Chord Torus
+   Fubini Disintegration, and Unconditional Opposite-Slice Mutual-Information / TV Bounds**:
+   - `partitionFunction_halfTorus_even_eq_integral_sliceKernel_sq`,
+     `wilsonExpectation_oppositeSlice_eq_integral_jointDensity`, and
+     `partitionFunction_isoDoubleTorus_even_eq_integral_sliceKernelTwo_sq`: exact measure-preserving
+     `k`-chord disintegration of `configHaar` and `boltzmannWeight` proving `Z_N(2m, (4m)³; β) =
+     ∫∫ K(u₀, u_m)²`, `Z_N([4m]⁴; β) = ∫∫ (∫ K(u₀, u₁) K(u₁, u₂))²`, and identifying
+     `p(u₀, u_m) = K(u₀, u_m)² / Z₂` as the exact 4D Wilson joint law of `(U|_{t=0}, U|_{t=m})`;
+   - `singleTorusPartitionDefect_even_le_oppositeSlice_mutualInfo` &
+     `singleTorusPartitionDefect_even_lt_one_hundredth_of_oppositeSlice_tv_le`: unconditional
+     proofs that `a_N(2m; β) ≤ I_KL(U|_{t=0} ; U|_{t=m})` and
+     `d_TV(p, π ⊗ π) ≤ 498 / 100000 ⟹ a_N(2m; β) < 1 / 100` for all `N : ℕ`, `m ≥ 1`, and `β ∈ ℝ`.
 -/
 
 @[expose] public section
@@ -2668,5 +2681,1551 @@ theorem abs_singleTorusPartitionDefect_lt_one_hundredth_of_le_one_twentieth
           (1536 / 35 : ℝ) * ((m' : ℝ) ^ 4 / (7 : ℝ) ^ (m' / 2 - 1)) :=
         mul_le_mul_of_nonneg_left hratio_le (by norm_num)
       exact lt_of_le_of_lt hstep_le (ih m' hm'_lt hm'_ge)
+
+/-! ## Section 4: Concrete 4D `SU(N)` Half-Torus Transfer Kernel `K_{N, b, m, β}`, Exact Fubini
+    Identities `Z(2m, (2b)³) = ∫∫ K²` & `Z(4m, (2b)³) = ∫∫ K₂²`, and Unconditional Single-Torus
+    Opposite-Slice Mutual-Information / Total-Variation Criteria -/
+
+instance instFintypeSpatial3DAxial (b : ℕ) [NeZero b] : Fintype (Spatial3D b) := by
+  change Fintype (Fin 3 → ZMod (2 * b))
+  infer_instance
+
+/-- Product `SU(N)` Haar probability measure on a single 3D spatial link slice
+`SpatialSlice3DConfig N b = ((Spatial3D b × Fin 3) → SUN N)`. -/
+noncomputable def slice3DHaar (N b : ℕ) [NeZero b] : Measure (SpatialSlice3DConfig N b) :=
+  Measure.pi fun _ => sunHaar N
+
+instance instIsProbabilityMeasureSlice3DHaar (N b : ℕ) [NeZero b] :
+    IsProbabilityMeasure (slice3DHaar N b) := by
+  unfold slice3DHaar; infer_instance
+
+/-- Oriented magnetic plaquettes `(x, (i < j))` on a single 3D spatial slice `(ℤ / 2bℤ)³`. -/
+abbrev MagPlaq3D (b : ℕ) := Spatial3D b × { p : Fin 3 × Fin 3 // p.1 < p.2 }
+
+/-- Oriented magnetic plaquette holonomy on a 3D spatial link slice. -/
+def slice3DPlaqHolonomy {N b : ℕ} (u : SpatialSlice3DConfig N b) (P : MagPlaq3D b) : SUN N :=
+  u (P.1, P.2.1.1) * u (shiftSpatial3D P.1 P.2.1.1, P.2.1.2) *
+    (u (shiftSpatial3D P.1 P.2.1.2, P.2.1.1))⁻¹ * (u (P.1, P.2.1.2))⁻¹
+
+/-- Purely magnetic 3D Wilson action on a single spatial link slice. -/
+noncomputable def slice3DMagneticAction {N b : ℕ} [NeZero b]
+    (β : ℝ) (u : SpatialSlice3DConfig N b) : ℝ :=
+  β * ∑ P : MagPlaq3D b, (1 - ((slice3DPlaqHolonomy u P).1.trace.re) / (N : ℝ))
+
+theorem continuous_slice3DMagneticAction {N b : ℕ} [NeZero b] (β : ℝ) :
+    Continuous (slice3DMagneticAction (N := N) (b := b) β) := by
+  unfold slice3DMagneticAction
+  refine continuous_const.mul (continuous_finsetSum _ fun P _ => ?_)
+  refine continuous_const.sub (Continuous.div_const ?_ _)
+  have hhol_c : Continuous (fun u : SpatialSlice3DConfig N b => slice3DPlaqHolonomy u P) := by
+    unfold slice3DPlaqHolonomy
+    have c0 : Continuous (fun u : SpatialSlice3DConfig N b => u (P.1, P.2.1.1)) :=
+      continuous_apply (P.1, P.2.1.1)
+    have c1 : Continuous (fun u : SpatialSlice3DConfig N b =>
+        u (shiftSpatial3D P.1 P.2.1.1, P.2.1.2)) :=
+      continuous_apply (shiftSpatial3D P.1 P.2.1.1, P.2.1.2)
+    have c2 : Continuous (fun u : SpatialSlice3DConfig N b =>
+        (u (shiftSpatial3D P.1 P.2.1.2, P.2.1.1))⁻¹) :=
+      (continuous_apply (shiftSpatial3D P.1 P.2.1.2, P.2.1.1)).inv
+    have c3 : Continuous (fun u : SpatialSlice3DConfig N b => (u (P.1, P.2.1.2))⁻¹) :=
+      (continuous_apply (P.1, P.2.1.2)).inv
+    exact ((c0.mul c1).mul c2).mul c3
+  have hsum : (fun u : SpatialSlice3DConfig N b => ((slice3DPlaqHolonomy u P).1.trace.re)) =
+      fun u => ∑ i : Fin N, (((slice3DPlaqHolonomy u P).1 i i).re) := by
+    funext u
+    change Complex.reAddGroupHom (∑ i : Fin N, (slice3DPlaqHolonomy u P).1 i i) = _
+    exact map_sum Complex.reAddGroupHom _ _
+  rw [hsum]
+  refine continuous_finsetSum _ fun i _ => ?_
+  have hentry : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M i i) := by
+    change Continuous (fun M : Fin N → Fin N → ℂ => M i i)
+    exact (continuous_apply i).comp (continuous_apply i)
+  exact Complex.continuous_re.comp (hentry.comp (continuous_subtype_val.comp hhol_c))
+
+/-- Interior links of an open temporal chord of length `m`: all `m` temporal link layers
+(`0 ≤ r < m`, `μ = 0`) together with the `m - 1` interior spatial link layers
+(`1 ≤ r < m`, `μ ≠ 0`), excluding the bottom (`r = 0`) and top (`r = m`) cut spatial slices. -/
+abbrev ChordInteriorLink (b m : ℕ) :=
+  { q : (Fin m × Spatial3D b) × Fin 4 // ¬(q.1.1.val = 0 ∧ q.2 ≠ 0) }
+
+/-- Gauge configurations on the interior links of a length-`m` temporal chord. -/
+abbrev ChordInteriorConfig (N b m : ℕ) := ChordInteriorLink b m → SUN N
+
+/-- Product `SU(N)` Haar probability measure on `ChordInteriorConfig N b m`. -/
+noncomputable def chordHaar (N b m : ℕ) [NeZero b] : Measure (ChordInteriorConfig N b m) :=
+  Measure.pi fun _ => sunHaar N
+
+instance instIsProbabilityMeasureChordHaar (N b m : ℕ) [NeZero b] :
+    IsProbabilityMeasure (chordHaar N b m) := by
+  unfold chordHaar; infer_instance
+
+/-- Elementary 4D plaquettes inside an open temporal chord of length `m`: all `m` electric
+plaquette layers (`0 ≤ r < m`, `μ = 0 < ν`) and the `m - 1` interior magnetic plaquette layers
+(`1 ≤ r < m`, `0 < μ < ν`), excluding the cut-slice magnetic plaquettes at `r = 0` and `r = m`. -/
+abbrev ChordPlaquette (b m : ℕ) :=
+  { p : (Fin m × Spatial3D b) × OrientedPlane4D // ¬(p.1.1.val = 0 ∧ p.2.1.1 ≠ 0) }
+
+/-- Unified link lookup at relative time `0 ≤ r ≤ m` inside a chord bounded by bottom spatial slice
+`u_bot` (`r = 0`) and top spatial slice `u_top` (`r = m`) with interior links `w`. -/
+def evalChordLink {N b m : ℕ}
+    (u_bot : SpatialSlice3DConfig N b)
+    (w : ChordInteriorConfig N b m)
+    (u_top : SpatialSlice3DConfig N b)
+    (r : ℕ) (hr : r ≤ m) (x : Spatial3D b) (μ : Fin 4)
+    (hμ_lt : μ = 0 → r < m) : SUN N :=
+  if h0 : μ = 0 then
+    w ⟨((⟨r, hμ_lt h0⟩, x), 0), by simp⟩
+  else if hr0 : r = 0 then
+    u_bot (x, μ.pred h0)
+  else if hrm : r = m then
+    u_top (x, μ.pred h0)
+  else
+    w ⟨((⟨r, by omega⟩, x), μ), by simp [hr0]⟩
+
+/-- Oriented plaquette holonomy for a chord plaquette `p : ChordPlaquette b m`. -/
+def chordPlaqHolonomy {N b m : ℕ}
+    (u_bot : SpatialSlice3DConfig N b)
+    (w : ChordInteriorConfig N b m)
+    (u_top : SpatialSlice3DConfig N b)
+    (p : ChordPlaquette b m) : SUN N :=
+  let r := p.1.1.1.val
+  let hr_lt := p.1.1.1.isLt
+  let x := p.1.1.2
+  let μ := p.1.2.1.1
+  let ν := p.1.2.1.2
+  have hν : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) p.1.2.2)
+  let l0 := evalChordLink u_bot w u_top r (le_of_lt hr_lt) x μ (fun _ => hr_lt)
+  let l1 :=
+    if hμ : μ = 0 then
+      evalChordLink u_bot w u_top (r + 1) (by omega) x ν (fun h => absurd h hν)
+    else
+      evalChordLink u_bot w u_top r (le_of_lt hr_lt) (shiftSpatial3D x (μ.pred hμ)) ν
+        (fun h => absurd h hν)
+  let l2 := evalChordLink u_bot w u_top r (le_of_lt hr_lt) (shiftSpatial3D x (ν.pred hν)) μ
+    (fun _ => hr_lt)
+  let l3 := evalChordLink u_bot w u_top r (le_of_lt hr_lt) x ν (fun h => absurd h hν)
+  l0 * l1 * l2⁻¹ * l3⁻¹
+
+/-- Wilson action of all plaquettes strictly inside a length-`m` temporal chord. -/
+noncomputable def chordAction {N b m : ℕ} [NeZero b]
+    (β : ℝ) (u_bot : SpatialSlice3DConfig N b)
+    (w : ChordInteriorConfig N b m)
+    (u_top : SpatialSlice3DConfig N b) : ℝ :=
+  β * ∑ p : ChordPlaquette b m,
+    (1 - ((chordPlaqHolonomy u_bot w u_top p).1.trace.re) / (N : ℝ))
+
+/-- Symmetric `1/2`-boundary-dressed Boltzmann weight of a single length-`m` temporal chord. -/
+noncomputable def chordIntegrand {N b m : ℕ} [NeZero b]
+    (β : ℝ) (u_bot : SpatialSlice3DConfig N b)
+    (w : ChordInteriorConfig N b m)
+    (u_top : SpatialSlice3DConfig N b) : ℝ :=
+  Real.exp (-(1 / 2 : ℝ) * slice3DMagneticAction β u_bot -
+    chordAction β u_bot w u_top -
+    (1 / 2 : ℝ) * slice3DMagneticAction β u_top)
+
+/-- **Concrete 4D `SU(N)` Symmetric Half-Torus Transfer Kernel `K_{N, b, m, β}(u_bot, u_top)`**:
+Integrates out all `m` temporal link layers and `m - 1` interior spatial link layers of an open
+length-`m` temporal chord between spatial 3D slices `u_bot` and `u_top`, dressed symmetrically by
+`exp(-(1/2) S_{3D}(β, u_bot))` and `exp(-(1/2) S_{3D}(β, u_top))`. -/
+noncomputable def halfTorusSliceKernel (N b m : ℕ) [NeZero b]
+    (β : ℝ) (u_bot u_top : SpatialSlice3DConfig N b) : ℝ :=
+  ∫ w : ChordInteriorConfig N b m, chordIntegrand β u_bot w u_top ∂(chordHaar N b m)
+
+theorem continuous_chordIntegrand_uncurry {N b m : ℕ} [NeZero b] (β : ℝ) :
+    Continuous (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+        ChordInteriorConfig N b m =>
+      chordIntegrand β q.1.1 q.2 q.1.2) := by
+  have heval_c : ∀ (r : ℕ) (hr : r ≤ m) (x : Spatial3D b) (μ : Fin 4) (hμ_lt : μ = 0 → r < m),
+      Continuous (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+          ChordInteriorConfig N b m =>
+        evalChordLink q.1.1 q.2 q.1.2 r hr x μ hμ_lt) := by
+    intro r hr x μ hμ_lt
+    unfold evalChordLink
+    by_cases h0 : μ = 0
+    · simp only [h0, ↓reduceDIte]
+      let idx : ChordInteriorLink b m := ⟨((⟨r, hμ_lt h0⟩, x), 0), by simp⟩
+      exact (continuous_apply idx).comp continuous_snd
+    · simp only [h0, ↓reduceDIte]
+      by_cases hr0 : r = 0
+      · simp only [hr0, ↓reduceDIte]
+        let idx : Spatial3D b × Fin 3 := (x, μ.pred h0)
+        exact (continuous_apply idx).comp (continuous_fst.comp continuous_fst)
+      · simp only [hr0, ↓reduceDIte]
+        by_cases hrm : r = m
+        · simp only [hrm, ↓reduceDIte]
+          let idx : Spatial3D b × Fin 3 := (x, μ.pred h0)
+          exact (continuous_apply idx).comp (continuous_snd.comp continuous_fst)
+        · simp only [hrm, ↓reduceDIte]
+          let idx : ChordInteriorLink b m := ⟨((⟨r, by omega⟩, x), μ), by simp [hr0]⟩
+          exact (continuous_apply idx).comp continuous_snd
+  have hhol_c : ∀ p : ChordPlaquette b m,
+      Continuous (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+          ChordInteriorConfig N b m =>
+        chordPlaqHolonomy q.1.1 q.2 q.1.2 p) := by
+    intro p
+    unfold chordPlaqHolonomy
+    dsimp only
+    have c0 := heval_c p.1.1.1.val (le_of_lt p.1.1.1.isLt) p.1.1.2 p.1.2.1.1
+      (fun _ => p.1.1.1.isLt)
+    have hν : p.1.2.1.2 ≠ 0 :=
+      ne_of_gt (lt_of_le_of_lt (Fin.zero_le p.1.2.1.1) p.1.2.2)
+    have c1 : Continuous (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+        ChordInteriorConfig N b m =>
+        if hμ : p.1.2.1.1 = 0 then
+          evalChordLink q.1.1 q.2 q.1.2 (p.1.1.1.val + 1) (by have := p.1.1.1.isLt; omega)
+            p.1.1.2 p.1.2.1.2 (fun h => absurd h hν)
+        else
+          evalChordLink q.1.1 q.2 q.1.2 p.1.1.1.val (le_of_lt p.1.1.1.isLt)
+            (shiftSpatial3D p.1.1.2 (p.1.2.1.1.pred hμ)) p.1.2.1.2 (fun h => absurd h hν)) := by
+      by_cases hμ : p.1.2.1.1 = 0
+      · simp only [hμ, ↓reduceDIte]; exact heval_c _ _ _ _ _
+      · simp only [hμ, ↓reduceDIte]; exact heval_c _ _ _ _ _
+    have c2 := heval_c p.1.1.1.val (le_of_lt p.1.1.1.isLt)
+      (shiftSpatial3D p.1.1.2 (p.1.2.1.2.pred hν)) p.1.2.1.1 (fun _ => p.1.1.1.isLt)
+    have c3 := heval_c p.1.1.1.val (le_of_lt p.1.1.1.isLt) p.1.1.2 p.1.2.1.2
+      (fun h => absurd h hν)
+    exact ((c0.mul c1).mul c2.inv).mul c3.inv
+  have hact_c : Continuous (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+      ChordInteriorConfig N b m => chordAction β q.1.1 q.2 q.1.2) := by
+    unfold chordAction
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ => ?_)
+    refine continuous_const.sub (Continuous.div_const ?_ _)
+    have hsum : (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+        ChordInteriorConfig N b m => ((chordPlaqHolonomy q.1.1 q.2 q.1.2 p).1.trace.re)) =
+        fun q => ∑ i : Fin N, (((chordPlaqHolonomy q.1.1 q.2 q.1.2 p).1 i i).re) := by
+      funext q
+      change Complex.reAddGroupHom (∑ i : Fin N, (chordPlaqHolonomy q.1.1 q.2 q.1.2 p).1 i i) = _
+      exact map_sum Complex.reAddGroupHom _ _
+    rw [hsum]
+    refine continuous_finsetSum _ fun i _ => ?_
+    have hentry : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M i i) := by
+      change Continuous (fun M : Fin N → Fin N → ℂ => M i i)
+      exact (continuous_apply i).comp (continuous_apply i)
+    exact Complex.continuous_re.comp (hentry.comp (continuous_subtype_val.comp (hhol_c p)))
+  unfold chordIntegrand
+  refine Real.continuous_exp.comp ?_
+  have hp1 : Continuous (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+      ChordInteriorConfig N b m => q.1.1) := continuous_fst.comp continuous_fst
+  have hp2 : Continuous (fun q : (SpatialSlice3DConfig N b × SpatialSlice3DConfig N b) ×
+      ChordInteriorConfig N b m => q.1.2) := continuous_snd.comp continuous_fst
+  exact ((continuous_const.mul ((continuous_slice3DMagneticAction β).comp hp1)).sub hact_c).sub
+    (continuous_const.mul ((continuous_slice3DMagneticAction β).comp hp2))
+
+theorem continuous_halfTorusSliceKernel (N b m : ℕ) [NeZero b] (β : ℝ) :
+    Continuous (Function.uncurry (halfTorusSliceKernel N b m β)) := by
+  have hc := continuous_parametric_integral_of_continuous
+    (μ := chordHaar N b m)
+    (f := fun p : SpatialSlice3DConfig N b × SpatialSlice3DConfig N b =>
+      fun w : ChordInteriorConfig N b m => chordIntegrand β p.1 w p.2)
+    (continuous_chordIntegrand_uncurry β) (s := Set.univ) isCompact_univ
+  rw [Measure.restrict_univ] at hc
+  exact hc.congr fun ⟨_, _⟩ => rfl
+
+theorem halfTorusSliceKernel_pos (N b m : ℕ) [NeZero b] (β : ℝ)
+    (u_bot u_top : SpatialSlice3DConfig N b) :
+    0 < halfTorusSliceKernel N b m β u_bot u_top := by
+  have hmap : Continuous (fun w : ChordInteriorConfig N b m => ((u_bot, u_top), w)) :=
+    Continuous.prodMk continuous_const continuous_id
+  have hw_c : Continuous (fun w : ChordInteriorConfig N b m =>
+      chordIntegrand β u_bot w u_top) :=
+    ((continuous_chordIntegrand_uncurry (N := N) (b := b) (m := m) β).comp hmap).congr
+      fun _ => rfl
+  obtain ⟨wm, _, hwm⟩ := isCompact_univ.exists_isMinOn
+    (⟨(fun _ => 1), Set.mem_univ _⟩ : (Set.univ : Set (ChordInteriorConfig N b m)).Nonempty)
+    hw_c.continuousOn
+  have hle : (∫ _w : ChordInteriorConfig N b m, chordIntegrand β u_bot wm u_top ∂(chordHaar N b m)) ≤
+      halfTorusSliceKernel N b m β u_bot u_top :=
+    integral_mono (integrable_const _)
+      (hw_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+      (fun w => hwm (Set.mem_univ w))
+  have hc : (∫ _w : ChordInteriorConfig N b m, chordIntegrand β u_bot wm u_top ∂(chordHaar N b m)) =
+      chordIntegrand β u_bot wm u_top := by simp [Measure.real, measure_univ]
+  exact lt_of_lt_of_le (Real.exp_pos _) (hc ▸ hle)
+
+/-- Open-chord link reflection involutive bijection reversing temporal links `r ↦ m - 1 - r` and
+interior spatial links `r ↦ m - r` (`1 ≤ r < m`). -/
+def chordReflectLink {b m : ℕ} (q : ChordInteriorLink b m) : ChordInteriorLink b m :=
+  let r := q.1.1.1
+  let x := q.1.1.2
+  let μ := q.1.2
+  if hμ : μ = 0 then
+    ⟨((⟨m - 1 - r.val, by have := r.isLt; omega⟩, x), 0), by simp⟩
+  else
+    ⟨((⟨m - r.val, by
+        have hr_ne0 : r.val ≠ 0 := fun h0 => q.2 ⟨h0, hμ⟩
+        have := r.isLt; omega⟩, x), μ),
+      by simp [hμ]; have := r.isLt; omega⟩
+
+theorem chordReflectLink_involutive {b m : ℕ} (q : ChordInteriorLink b m) :
+    chordReflectLink (chordReflectLink q) = q := by
+  rcases q with ⟨⟨⟨r, x⟩, μ⟩, hq⟩
+  by_cases hμ : μ = 0
+  · subst hμ
+    unfold chordReflectLink
+    dsimp only
+    simp only [↓reduceDIte]
+    apply Subtype.ext
+    refine Prod.ext (Prod.ext (Fin.ext ?_) rfl) rfl
+    dsimp only
+    have := r.isLt; omega
+  · unfold chordReflectLink
+    dsimp only
+    simp only [hμ, ↓reduceDIte]
+    apply Subtype.ext
+    refine Prod.ext (Prod.ext (Fin.ext ?_) rfl) rfl
+    dsimp only
+    have hr_ne0 : r.val ≠ 0 := fun h0 => hq ⟨h0, hμ⟩
+    have := r.isLt; omega
+
+/-- Open-chord configuration time-reversal `w ↦ w^R` (inverting temporal links). -/
+def chordReflectCfg {N b m : ℕ} (w : ChordInteriorConfig N b m) : ChordInteriorConfig N b m :=
+  fun q => if q.1.2 = 0 then (w (chordReflectLink q))⁻¹ else w (chordReflectLink q)
+
+theorem chordReflectCfg_involutive {N b m : ℕ} (w : ChordInteriorConfig N b m) :
+    chordReflectCfg (chordReflectCfg w) = w := by
+  funext q
+  unfold chordReflectCfg
+  by_cases hμ : q.1.2 = 0
+  · have hμ' : (chordReflectLink q).1.2 = 0 := by unfold chordReflectLink; simp [hμ]
+    simp [hμ, hμ', chordReflectLink_involutive]
+  · have hμ' : (chordReflectLink q).1.2 ≠ 0 := by unfold chordReflectLink; simp [hμ]
+    simp [hμ, hμ', chordReflectLink_involutive]
+
+noncomputable def chordReflectMeasurableEquiv (N b m : ℕ) :
+    ChordInteriorConfig N b m ≃ᵐ ChordInteriorConfig N b m where
+  toFun := chordReflectCfg
+  invFun := chordReflectCfg
+  left_inv := chordReflectCfg_involutive
+  right_inv := chordReflectCfg_involutive
+  measurable_toFun := by
+    refine Measurable.of_eval fun q => ?_
+    change Measurable fun w : ChordInteriorConfig N b m => chordReflectCfg w q
+    by_cases h : q.1.2 = 0
+    · have hfn : (fun w : ChordInteriorConfig N b m => chordReflectCfg w q) =
+          fun w => (w (chordReflectLink q))⁻¹ := by
+        funext w; simp [chordReflectCfg, h]
+      rw [hfn]; exact (measurable_pi_apply _).inv
+    · have hfn : (fun w : ChordInteriorConfig N b m => chordReflectCfg w q) =
+          fun w => w (chordReflectLink q) := by
+        funext w; simp [chordReflectCfg, h]
+      rw [hfn]; exact measurable_pi_apply _
+  measurable_invFun := by
+    refine Measurable.of_eval fun q => ?_
+    change Measurable fun w : ChordInteriorConfig N b m => chordReflectCfg w q
+    by_cases h : q.1.2 = 0
+    · have hfn : (fun w : ChordInteriorConfig N b m => chordReflectCfg w q) =
+          fun w => (w (chordReflectLink q))⁻¹ := by
+        funext w; simp [chordReflectCfg, h]
+      rw [hfn]; exact (measurable_pi_apply _).inv
+    · have hfn : (fun w : ChordInteriorConfig N b m => chordReflectCfg w q) =
+          fun w => w (chordReflectLink q) := by
+        funext w; simp [chordReflectCfg, h]
+      rw [hfn]; exact measurable_pi_apply _
+
+theorem measurePreserving_chordReflectCfg (N b m : ℕ) [NeZero b] :
+    MeasurePreserving (chordReflectMeasurableEquiv N b m)
+      (chordHaar N b m) (chordHaar N b m) := by
+  let permEquiv : ChordInteriorLink b m ≃ ChordInteriorLink b m :=
+    { toFun := chordReflectLink
+      invFun := chordReflectLink
+      left_inv := chordReflectLink_involutive
+      right_inv := chordReflectLink_involutive }
+  have hmp_perm : MeasurePreserving
+      (MeasurableEquiv.piCongrLeft (fun _ : ChordInteriorLink b m => SUN N) permEquiv)
+      (chordHaar N b m) (chordHaar N b m) := by
+    unfold chordHaar
+    exact measurePreserving_piCongrLeft (fun _ : ChordInteriorLink b m => sunHaar N) permEquiv
+  have hmp_inv : MeasurePreserving
+      (fun (w : ChordInteriorConfig N b m) (q : ChordInteriorLink b m) =>
+        if q.1.2 = 0 then (w q)⁻¹ else w q)
+      (chordHaar N b m) (chordHaar N b m) := by
+    unfold chordHaar
+    refine measurePreserving_pi
+      (μ := fun _ : ChordInteriorLink b m => sunHaar N)
+      (ν := fun _ : ChordInteriorLink b m => sunHaar N)
+      (f := fun (q : ChordInteriorLink b m) (g : SUN N) =>
+        if q.1.2 = 0 then g⁻¹ else g) fun q => ?_
+    by_cases h : q.1.2 = 0
+    · simp only [h, ↓reduceIte]; exact Measure.measurePreserving_inv (sunHaar N)
+    · simp only [h, ↓reduceIte]; exact MeasurePreserving.id (sunHaar N)
+  have hcomp : (chordReflectMeasurableEquiv N b m :
+      ChordInteriorConfig N b m → ChordInteriorConfig N b m) =
+      (fun (w : ChordInteriorConfig N b m) (q : ChordInteriorLink b m) =>
+        if q.1.2 = 0 then (w q)⁻¹ else w q) ∘
+        (MeasurableEquiv.piCongrLeft (fun _ : ChordInteriorLink b m => SUN N) permEquiv) := by
+    funext w q
+    simp [chordReflectMeasurableEquiv, chordReflectCfg, MeasurableEquiv.coe_piCongrLeft,
+      Equiv.piCongrLeft_apply, permEquiv]
+  simpa only [hcomp] using hmp_inv.comp hmp_perm
+
+private theorem re_trace_conj_inv_sun {N : ℕ} (g W : SUN N) :
+    (((g⁻¹ * W⁻¹ * g).1).trace).re = (W.1.trace).re := by
+  have htr : ((g⁻¹ * W⁻¹ * g).1).trace = (W⁻¹).1.trace := by
+    change ((g⁻¹).1 * (W⁻¹).1 * g.1).trace = _
+    rw [Matrix.trace_mul_cycle]
+    have h1 : g.1 * (g⁻¹).1 = 1 := by
+      change (g * g⁻¹).1 = 1
+      rw [mul_inv_cancel]; rfl
+    rw [h1, Matrix.one_mul]
+  rw [htr, coe_inv_sun, Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
+
+/-- **Exact Symmetry `K_{N, b, m, β}(u_bot, u_top) = K_{N, b, m, β}(u_top, u_bot)`** of the
+4D `SU(N)` half-torus transfer kernel via open-chord Euclidean time reflection. -/
+theorem halfTorusSliceKernel_symm (N b m : ℕ) [NeZero b] [NeZero m]
+    (β : ℝ) (u_bot u_top : SpatialSlice3DConfig N b) :
+    halfTorusSliceKernel N b m β u_bot u_top = halfTorusSliceKernel N b m β u_top u_bot := by
+  have hm_pos : 0 < m := NeZero.pos m
+  have hm_ne0 : m ≠ 0 := NeZero.ne m
+  have heval0 : ∀ (w : ChordInteriorConfig N b m) (r : ℕ) (hr_lt : r < m) (x : Spatial3D b),
+      evalChordLink u_bot (chordReflectCfg w) u_top r (le_of_lt hr_lt) x 0 (fun _ => hr_lt) =
+        (evalChordLink u_top w u_bot (m - 1 - r) (by omega) x 0 (by omega))⁻¹ := by
+    intro w r hr_lt x
+    rfl
+  have heval_sp : ∀ (w : ChordInteriorConfig N b m) (r : ℕ) (hr : r ≤ m) (x : Spatial3D b)
+      (μ : Fin 4) (hμ : μ ≠ 0),
+      evalChordLink u_bot (chordReflectCfg w) u_top r hr x μ (fun h => absurd h hμ) =
+        evalChordLink u_top w u_bot (m - r) (by omega) x μ (fun h => absurd h hμ) := by
+    intro w r hr x μ hμ
+    unfold evalChordLink
+    simp only [hμ, ↓reduceDIte]
+    by_cases hr0 : r = 0
+    · subst hr0
+      simp [hm_ne0]
+    · by_cases hrm : r = m
+      · subst hrm
+        simp [hr0]
+      · have hmr_ne0 : m - r ≠ 0 := by omega
+        have hmr_nem : m - r ≠ m := by omega
+        simp only [hr0, hrm, hmr_ne0, hmr_nem, ↓reduceDIte]
+        unfold chordReflectCfg chordReflectLink
+        dsimp only
+        simp [hμ]
+  let reflectChordPlaq : ChordPlaquette b m → ChordPlaquette b m := fun p =>
+    let r := p.1.1.1
+    let x := p.1.1.2
+    let q := p.1.2
+    if hμ : q.1.1 = 0 then
+      ⟨((⟨m - 1 - r.val, by have := r.isLt; omega⟩, x), q), by simp [hμ]⟩
+    else
+      ⟨((⟨m - r.val, by
+          have hr_ne0 : r.val ≠ 0 := fun h0 => p.2 ⟨h0, hμ⟩
+          have := r.isLt; omega⟩, x), q),
+        by
+          have := r.isLt
+          simp [hμ]; omega⟩
+  have hreflectPlaq_inv : ∀ p : ChordPlaquette b m,
+      reflectChordPlaq (reflectChordPlaq p) = p := by
+    intro p
+    rcases p with ⟨⟨⟨r, x⟩, q⟩, hp⟩
+    by_cases hμ : q.1.1 = 0
+    · dsimp only [reflectChordPlaq]
+      simp only [hμ, ↓reduceDIte]
+      apply Subtype.ext
+      refine Prod.ext (Prod.ext (Fin.ext ?_) rfl) rfl
+      dsimp only
+      have := r.isLt; omega
+    · dsimp only [reflectChordPlaq]
+      simp only [hμ, ↓reduceDIte]
+      apply Subtype.ext
+      refine Prod.ext (Prod.ext (Fin.ext ?_) rfl) rfl
+      dsimp only
+      have hr_ne0 : r.val ≠ 0 := fun h0 => hp ⟨h0, hμ⟩
+      have := r.isLt; omega
+  have hact_ref : ∀ w : ChordInteriorConfig N b m,
+      chordAction β u_bot (chordReflectCfg w) u_top = chordAction β u_top w u_bot := by
+    intro w
+    unfold chordAction
+    apply congrArg (β * ·)
+    have htr_eq : ∀ p : ChordPlaquette b m,
+        ((chordPlaqHolonomy u_bot (chordReflectCfg w) u_top p).1.trace).re =
+          ((chordPlaqHolonomy u_top w u_bot (reflectChordPlaq p)).1.trace).re := by
+      intro p
+      rcases p with ⟨⟨⟨r, x⟩, ⟨⟨μ, ν⟩, hlt⟩⟩, hp⟩
+      have hν : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) hlt)
+      have hr_lt : r.val < m := r.isLt
+      by_cases hμ : μ = 0
+      · subst hμ
+        let p' : ChordPlaquette b m :=
+          ⟨((⟨m - 1 - r.val, by omega⟩, x), ⟨(0, ν), hlt⟩), by simp⟩
+        have hp'_eq : reflectChordPlaq ⟨((r, x), ⟨(0, ν), hlt⟩), hp⟩ = p' := rfl
+        rw [hp'_eq]
+        have hlhs : chordPlaqHolonomy u_bot (chordReflectCfg w) u_top
+            ⟨((r, x), ⟨(0, ν), hlt⟩), hp⟩ =
+          evalChordLink u_bot (chordReflectCfg w) u_top r.val (le_of_lt hr_lt) x 0 (fun _ => hr_lt) *
+            evalChordLink u_bot (chordReflectCfg w) u_top (r.val + 1) (by omega) x ν
+              (fun h => absurd h hν) *
+            (evalChordLink u_bot (chordReflectCfg w) u_top r.val (le_of_lt hr_lt)
+              (shiftSpatial3D x (ν.pred hν)) 0 (fun _ => hr_lt))⁻¹ *
+            (evalChordLink u_bot (chordReflectCfg w) u_top r.val (le_of_lt hr_lt) x ν
+              (fun h => absurd h hν))⁻¹ := by
+          unfold chordPlaqHolonomy; dsimp only; rfl
+        have hrhs : chordPlaqHolonomy u_top w u_bot p' =
+          evalChordLink u_top w u_bot (m - 1 - r.val) (by omega) x 0 (by omega) *
+            evalChordLink u_top w u_bot ((m - 1 - r.val) + 1) (by omega) x ν
+              (fun h => absurd h hν) *
+            (evalChordLink u_top w u_bot (m - 1 - r.val) (by omega)
+              (shiftSpatial3D x (ν.pred hν)) 0 (by omega))⁻¹ *
+            (evalChordLink u_top w u_bot (m - 1 - r.val) (by omega) x ν
+              (fun h => absurd h hν))⁻¹ := by
+          unfold chordPlaqHolonomy; dsimp only [p']; rfl
+        rw [hlhs, hrhs,
+          heval0 w r.val hr_lt x,
+          heval_sp w (r.val + 1) (by omega) x ν hν,
+          heval0 w r.val hr_lt (shiftSpatial3D x (ν.pred hν)),
+          heval_sp w r.val (le_of_lt hr_lt) x ν hν]
+        have hl1_eq : evalChordLink u_top w u_bot (m - (r.val + 1)) (by omega) x ν
+            (fun h => absurd h hν) =
+          evalChordLink u_top w u_bot (m - 1 - r.val) (by omega) x ν
+            (fun h => absurd h hν) := by
+          have hm1 : m - (r.val + 1) = m - 1 - r.val := by omega
+          congr 1
+        have hl3_eq : evalChordLink u_top w u_bot (m - r.val) (by omega) x ν
+            (fun h => absurd h hν) =
+          evalChordLink u_top w u_bot ((m - 1 - r.val) + 1) (by omega) x ν
+            (fun h => absurd h hν) := by
+          have hm2 : m - r.val = (m - 1 - r.val) + 1 := by omega
+          congr 1
+        rw [hl1_eq, hl3_eq]
+        set L0 := evalChordLink u_top w u_bot (m - 1 - r.val) (by omega) x 0 (by omega)
+        set L1 := evalChordLink u_top w u_bot ((m - 1 - r.val) + 1) (by omega) x ν
+          (fun h => absurd h hν)
+        set L2 := evalChordLink u_top w u_bot (m - 1 - r.val) (by omega)
+          (shiftSpatial3D x (ν.pred hν)) 0 (by omega)
+        set L3 := evalChordLink u_top w u_bot (m - 1 - r.val) (by omega) x ν
+          (fun h => absurd h hν)
+        have hgrp : L0⁻¹ * L3 * (L2⁻¹)⁻¹ * L1⁻¹ = L0⁻¹ * (L0 * L1 * L2⁻¹ * L3⁻¹)⁻¹ * L0 := by
+          group
+        rw [hgrp, re_trace_conj_inv_sun]
+      · have hr_ne0 : r.val ≠ 0 := fun h0 => hp ⟨h0, hμ⟩
+        let p' : ChordPlaquette b m :=
+          ⟨((⟨m - r.val, by omega⟩, x), ⟨(μ, ν), hlt⟩), by simp [hμ]; omega⟩
+        have hp'_eq : reflectChordPlaq ⟨((r, x), ⟨(μ, ν), hlt⟩), hp⟩ = p' := by
+          dsimp only [reflectChordPlaq]; simp only [hμ, ↓reduceDIte]; rfl
+        rw [hp'_eq]
+        have hlhs : chordPlaqHolonomy u_bot (chordReflectCfg w) u_top
+            ⟨((r, x), ⟨(μ, ν), hlt⟩), hp⟩ =
+          evalChordLink u_bot (chordReflectCfg w) u_top r.val (le_of_lt hr_lt) x μ
+              (fun h => absurd h hμ) *
+            evalChordLink u_bot (chordReflectCfg w) u_top r.val (le_of_lt hr_lt)
+              (shiftSpatial3D x (μ.pred hμ)) ν (fun h => absurd h hν) *
+            (evalChordLink u_bot (chordReflectCfg w) u_top r.val (le_of_lt hr_lt)
+              (shiftSpatial3D x (ν.pred hν)) μ (fun h => absurd h hμ))⁻¹ *
+            (evalChordLink u_bot (chordReflectCfg w) u_top r.val (le_of_lt hr_lt) x ν
+              (fun h => absurd h hν))⁻¹ := by
+          unfold chordPlaqHolonomy; dsimp only; simp only [hμ, ↓reduceDIte]
+        have hrhs : chordPlaqHolonomy u_top w u_bot p' =
+          evalChordLink u_top w u_bot (m - r.val) (by omega) x μ (fun h => absurd h hμ) *
+            evalChordLink u_top w u_bot (m - r.val) (by omega)
+              (shiftSpatial3D x (μ.pred hμ)) ν (fun h => absurd h hν) *
+            (evalChordLink u_top w u_bot (m - r.val) (by omega)
+              (shiftSpatial3D x (ν.pred hν)) μ (fun h => absurd h hμ))⁻¹ *
+            (evalChordLink u_top w u_bot (m - r.val) (by omega) x ν
+              (fun h => absurd h hν))⁻¹ := by
+          unfold chordPlaqHolonomy; dsimp only [p']; simp only [hμ, ↓reduceDIte]
+        rw [hlhs, hrhs,
+          heval_sp w r.val (le_of_lt hr_lt) x μ hμ,
+          heval_sp w r.val (le_of_lt hr_lt) (shiftSpatial3D x (μ.pred hμ)) ν hν,
+          heval_sp w r.val (le_of_lt hr_lt) (shiftSpatial3D x (ν.pred hν)) μ hμ,
+          heval_sp w r.val (le_of_lt hr_lt) x ν hν]
+    simp_rw [htr_eq]
+    let ePlaq : ChordPlaquette b m ≃ ChordPlaquette b m :=
+      { toFun := reflectChordPlaq
+        invFun := reflectChordPlaq
+        left_inv := hreflectPlaq_inv
+        right_inv := hreflectPlaq_inv }
+    exact Fintype.sum_equiv ePlaq _ _ (fun _ => rfl)
+  unfold halfTorusSliceKernel
+  rw [← (measurePreserving_chordReflectCfg N b m).integral_comp']
+  refine integral_congr_ae (Filter.Eventually.of_forall fun w => ?_)
+  dsimp only [chordReflectMeasurableEquiv, MeasurableEquiv.coe_mk, Equiv.coe_fn_mk, chordIntegrand]
+  rw [hact_ref w]
+  congr 1; ring
+
+/-- Measurable currying equivalence `(I → J → α) ≃ᵐ (I × J → α)`. -/
+def uncurryPiMeasurableEquiv (I J α : Type*) [MeasurableSpace α] :
+    (I → J → α) ≃ᵐ (I × J → α) where
+  toFun f p := f p.1 p.2
+  invFun g i j := g (i, j)
+  left_inv _ := rfl
+  right_inv _ := rfl
+  measurable_toFun :=
+    Measurable.of_eval fun p => (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)
+  measurable_invFun :=
+    Measurable.of_eval fun i => Measurable.of_eval fun j => measurable_pi_apply (i, j)
+
+theorem measurePreserving_uncurryPi {I J α : Type*} [Fintype I] [Fintype J]
+    [MeasurableSpace α] (μ : Measure α) [SigmaFinite μ] :
+    MeasurePreserving (uncurryPiMeasurableEquiv I J α)
+      (Measure.pi fun _ : I => Measure.pi fun _ : J => μ)
+      (Measure.pi fun _ : I × J => μ) where
+  measurable := (uncurryPiMeasurableEquiv I J α).measurable
+  map_eq := by
+    refine (Measure.pi_eq fun s _ => ?_).symm
+    rw [MeasurableEquiv.map_apply]
+    have hpre : uncurryPiMeasurableEquiv I J α ⁻¹' (Set.univ.pi s) =
+        Set.univ.pi (fun i : I => Set.univ.pi (fun j : J => s (i, j))) := by
+      ext f; simp [uncurryPiMeasurableEquiv, Set.mem_pi]
+    rw [hpre, Measure.pi_pi]
+    simp_rw [Measure.pi_pi]
+    exact (Fintype.prod_prod_type (fun p : I × J => μ (s p))).symm
+
+instance instCountableSpatial3DAxial (b : ℕ) [NeZero b] : Countable (Spatial3D b) :=
+  Finite.to_countable
+
+instance instSecondCountableSpatialSlice3D (N b : ℕ) [NeZero b] :
+    SecondCountableTopology (SpatialSlice3DConfig N b) := by
+  unfold SpatialSlice3DConfig; infer_instance
+
+instance instOpensMeasurableSpatialSlice3D (N b : ℕ) [NeZero b] :
+    OpensMeasurableSpace (SpatialSlice3DConfig N b) := by
+  unfold SpatialSlice3DConfig; infer_instance
+
+instance instSecondCountableChordInterior (N b m : ℕ) [NeZero b] :
+    SecondCountableTopology (ChordInteriorConfig N b m) := by
+  unfold ChordInteriorConfig; infer_instance
+
+instance instOpensMeasurableChordInterior (N b m : ℕ) [NeZero b] :
+    OpensMeasurableSpace (ChordInteriorConfig N b m) := by
+  unfold ChordInteriorConfig; infer_instance
+
+/-- Periodic 4-torus `(k * m, 2b, 2b, 2b)` decomposed into `k` sequential temporal chords of
+length `m` separated by `k` spatial 3-torus slices `(ℤ / 2bℤ)³`. For `k = 2` and `b = 2 * m`,
+`kChordTorusDim 2 m (2 * m)` is definitionally `halfTorusDim (2 * m)`. -/
+abbrev kChordTorusDim (k m b : ℕ) : Fin 4 → ℕ :=
+  vec4Dim (k * m) (2 * b) (2 * b) (2 * b)
+
+instance instNeZeroMulNatAxial (k m : ℕ) [NeZero k] [NeZero m] : NeZero (k * m) :=
+  ⟨Nat.mul_ne_zero (NeZero.ne k) (NeZero.ne m)⟩
+
+/-- Site constructor on `kChordTorusDim k m b` from `(t₀ : ZMod (k * m), x : Spatial3D b)`. -/
+def mkKChordSite (k m : ℕ) {b : ℕ} (t₀ : ZMod (k * m)) (x : Spatial3D b) :
+    Site4D (kChordTorusDim k m b)
+  | 0 => t₀
+  | 1 => x 0
+  | 2 => x 1
+  | 3 => x 2
+
+/-- Temporal coordinate projection on `kChordTorusDim k m b` typed explicitly in `ZMod (k * m)`. -/
+def kChordTimeCoord {k m b : ℕ} (X : Site4D (kChordTorusDim k m b)) : ZMod (k * m) :=
+  X 0
+
+/-- Spatial 3-coordinate projection on `kChordTorusDim k m b`. -/
+def kChordSpatialProj {k m b : ℕ} (X : Site4D (kChordTorusDim k m b)) : Spatial3D b
+  | 0 => X 1
+  | 1 => X 2
+  | 2 => X 3
+
+@[simp]
+lemma kChordTimeCoord_mk (k m : ℕ) {b : ℕ} (t₀ : ZMod (k * m)) (x : Spatial3D b) :
+    kChordTimeCoord (mkKChordSite k m t₀ x) = t₀ := rfl
+
+@[simp]
+lemma kChordSpatialProj_mk (k m : ℕ) {b : ℕ} (t₀ : ZMod (k * m)) (x : Spatial3D b) :
+    kChordSpatialProj (mkKChordSite k m t₀ x) = x := by
+  ext j; fin_cases j <;> rfl
+
+@[simp]
+lemma mkKChordSite_eta {k m b : ℕ} (X : Site4D (kChordTorusDim k m b)) :
+    mkKChordSite k m (kChordTimeCoord X) (kChordSpatialProj X) = X := by
+  ext μ; fin_cases μ <;> rfl
+
+lemma shiftSite_mkKChordSite_zero (k m : ℕ) {b : ℕ} (t₀ : ZMod (k * m)) (x : Spatial3D b) :
+    shiftSite (mkKChordSite k m t₀ x) 0 = mkKChordSite k m (t₀ + 1) x := by
+  ext μ; fin_cases μ <;> rfl
+
+lemma shiftSite_mkKChordSite_succ (k m : ℕ) {b : ℕ} (t₀ : ZMod (k * m)) (x : Spatial3D b)
+    (i : Fin 3) :
+    shiftSite (mkKChordSite k m t₀ x) i.succ = mkKChordSite k m t₀ (shiftSpatial3D x i) := by
+  ext μ; fin_cases μ <;> fin_cases i <;> rfl
+
+/-- Cyclic successor `s ↦ (s + 1) mod k` on `Fin k`. -/
+def finCyclicSucc {k : ℕ} [NeZero k] (s : Fin k) : Fin k :=
+  ⟨(s.val + 1) % k, Nat.mod_lt _ (NeZero.pos k)⟩
+
+/-- Cyclic predecessor `s ↦ (s + k - 1) mod k` on `Fin k`. -/
+def finCyclicPred {k : ℕ} [NeZero k] (s : Fin k) : Fin k :=
+  ⟨(s.val + k - 1) % k, Nat.mod_lt _ (NeZero.pos k)⟩
+
+/-- Cyclic shift permutation `Fin k ≃ Fin k`. -/
+def finCyclicEquiv (k : ℕ) [NeZero k] : Fin k ≃ Fin k where
+  toFun := finCyclicSucc
+  invFun := finCyclicPred
+  left_inv s := by
+    apply Fin.ext
+    dsimp only [finCyclicSucc, finCyclicPred]
+    have hs := s.isLt
+    by_cases h : s.val + 1 < k
+    · rw [Nat.mod_eq_of_lt h]
+      have h1 : s.val + 1 + k - 1 = s.val + k := by omega
+      rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt hs]
+    · have hk : s.val + 1 = k := by omega
+      have hkm : k - 1 < k := by omega
+      rw [hk, Nat.mod_self, zero_add, Nat.mod_eq_of_lt hkm]
+      omega
+  right_inv s := by
+    apply Fin.ext
+    dsimp only [finCyclicSucc, finCyclicPred]
+    have hs := s.isLt
+    have hk_pos : 0 < k := NeZero.pos k
+    by_cases h0 : s.val = 0
+    · have hkm : k - 1 < k := by omega
+      have h1 : k - 1 + 1 = k := by omega
+      rw [h0, zero_add, Nat.mod_eq_of_lt hkm, h1, Nat.mod_self]
+    · have hsm : s.val - 1 < k := by omega
+      have h1 : s.val + k - 1 = (s.val - 1) + k := by omega
+      have h2 : s.val - 1 + 1 = s.val := by omega
+      rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt hsm, h2, Nat.mod_eq_of_lt hs]
+
+lemma finMulAdd_lt {k m : ℕ} (s : Fin k) (r : Fin m) :
+    s.val * m + r.val < k * m := by
+  have hle : (s.val + 1) * m ≤ k * m := Nat.mul_le_mul_right m (Nat.succ_le_of_lt s.isLt)
+  rw [Nat.succ_mul] at hle
+  have hr := r.isLt
+  omega
+
+lemma div_lt_of_lt_mul_right {v k m : ℕ} (hv : v < k * m) : v / m < k := by
+  by_contra hge
+  have hk : k ≤ v / m := Nat.le_of_not_lt hge
+  have h1 : k * m ≤ (v / m) * m := Nat.mul_le_mul_right m hk
+  have h2 : (v / m) * m ≤ v := by rw [mul_comm]; exact Nat.mul_div_le v m
+  omega
+
+/-- Division-remainder bijection `Fin k × Fin m ≃ ZMod (k * m)` sending `(s, r) ↦ s * m + r`. -/
+def finMulEquivZMod (k m : ℕ) [NeZero k] [NeZero m] : Fin k × Fin m ≃ ZMod (k * m) where
+  toFun p := ((p.1.val * m + p.2.val : ℕ) : ZMod (k * m))
+  invFun t :=
+    (⟨@ZMod.val (k * m) t / m, div_lt_of_lt_mul_right (@ZMod.val_lt (k * m) _ t)⟩,
+     ⟨@ZMod.val (k * m) t % m, Nat.mod_lt _ (NeZero.pos m)⟩)
+  left_inv := fun ⟨s, r⟩ => by
+    have hm_pos : 0 < m := NeZero.pos m
+    have hval : @ZMod.val (k * m) ((s.val * m + r.val : ℕ) : ZMod (k * m)) =
+        s.val * m + r.val := by
+      rw [ZMod.val_natCast, Nat.mod_eq_of_lt (finMulAdd_lt s r)]
+    apply Prod.ext <;> apply Fin.ext <;> dsimp only <;> rw [hval]
+    · have hrew : s.val * m + r.val = r.val + m * s.val := by ring
+      rw [hrew, Nat.add_mul_div_left _ _ hm_pos, Nat.div_eq_of_lt r.isLt, zero_add]
+    · have hrew : s.val * m + r.val = r.val + m * s.val := by ring
+      rw [hrew, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt r.isLt]
+  right_inv t := by
+    dsimp only
+    have hdiv : (@ZMod.val (k * m) t / m) * m + @ZMod.val (k * m) t % m =
+        @ZMod.val (k * m) t := by
+      rw [mul_comm]; exact Nat.div_add_mod (@ZMod.val (k * m) t) m
+    rw [hdiv]
+    exact ZMod.natCast_zmod_val t
+
+@[simp]
+lemma finMulEquivZMod_apply (k m : ℕ) [NeZero k] [NeZero m] (p : Fin k × Fin m) :
+    finMulEquivZMod k m p = ((p.1.val * m + p.2.val : ℕ) : ZMod (k * m)) := rfl
+
+lemma finMulEquivZMod_top (k m : ℕ) [NeZero k] [NeZero m] (s : Fin k) :
+    ((s.val * m + m : ℕ) : ZMod (k * m)) =
+      finMulEquivZMod k m (finCyclicSucc s, ⟨0, NeZero.pos m⟩) := by
+  rw [finMulEquivZMod_apply]
+  dsimp only [finCyclicSucc]
+  have hs := s.isLt
+  have h1 : s.val * m + m = (s.val + 1) * m := by ring
+  rw [h1]
+  by_cases hlt : s.val + 1 < k
+  · rw [Nat.mod_eq_of_lt hlt, add_zero]
+  · have hk : s.val + 1 = k := by omega
+    rw [hk, Nat.mod_self, zero_mul, add_zero, ZMod.natCast_self, Nat.cast_zero]
+
+/-- Forward map of `kChordLinkEquiv`. -/
+def kChordLinkToFun (k m b : ℕ) [NeZero k] [NeZero m] :
+    (Fin k × (Spatial3D b × Fin 3)) ⊕ (Fin k × ChordInteriorLink b m) →
+      Link4D (kChordTorusDim k m b)
+  | Sum.inl (s, (x, i)) =>
+      (mkKChordSite k m (finMulEquivZMod k m (s, ⟨0, NeZero.pos m⟩)) x, i.succ)
+  | Sum.inr (s, q) =>
+      (mkKChordSite k m (finMulEquivZMod k m (s, q.1.1.1)) q.1.1.2, q.1.2)
+
+/-- Inverse map of `kChordLinkEquiv`. -/
+def kChordLinkInvFun (k m b : ℕ) [NeZero k] [NeZero m]
+    (e : Link4D (kChordTorusDim k m b)) :
+    (Fin k × (Spatial3D b × Fin 3)) ⊕ (Fin k × ChordInteriorLink b m) :=
+  let t₀ := kChordTimeCoord e.1
+  let sr := (finMulEquivZMod k m).symm t₀
+  let x := kChordSpatialProj e.1
+  if h : sr.2.val = 0 ∧ e.2 ≠ 0 then
+    Sum.inl (sr.1, (x, e.2.pred h.2))
+  else
+    Sum.inr (sr.1, ⟨((sr.2, x), e.2), h⟩)
+
+/-- Exact partition of all 4D links `Link4D (kChordTorusDim k m b)` into `k` cut 3D spatial link
+slices `(Fin k × (Spatial3D b × Fin 3))` (`r = 0, μ ≠ 0`) and `k` open-chord link interiors
+`(Fin k × ChordInteriorLink b m)` (`¬(r = 0 ∧ μ ≠ 0)`). -/
+def kChordLinkEquiv (k m b : ℕ) [NeZero k] [NeZero m] :
+    (Fin k × (Spatial3D b × Fin 3)) ⊕ (Fin k × ChordInteriorLink b m) ≃
+      Link4D (kChordTorusDim k m b) where
+  toFun := kChordLinkToFun k m b
+  invFun := kChordLinkInvFun k m b
+  left_inv z := by
+    rcases z with ⟨s, ⟨x, i⟩⟩ | ⟨s, ⟨⟨⟨r, x⟩, μ⟩, hq⟩⟩
+    · have ht : kChordTimeCoord (kChordLinkToFun k m b (Sum.inl (s, (x, i)))).1 =
+          finMulEquivZMod k m (s, ⟨0, NeZero.pos m⟩) := rfl
+      have hx : kChordSpatialProj (kChordLinkToFun k m b (Sum.inl (s, (x, i)))).1 = x :=
+        kChordSpatialProj_mk k m _ x
+      have hμ : (kChordLinkToFun k m b (Sum.inl (s, (x, i)))).2 = i.succ := rfl
+      unfold kChordLinkInvFun
+      dsimp only
+      simp only [ht, hx, hμ, (finMulEquivZMod k m).symm_apply_apply, Fin.pred_succ]
+      split_ifs with h
+      · rfl
+      · exact absurd ⟨trivial, Fin.succ_ne_zero i⟩ h
+    · have ht : kChordTimeCoord (kChordLinkToFun k m b (Sum.inr (s, ⟨((r, x), μ), hq⟩))).1 =
+          finMulEquivZMod k m (s, r) := rfl
+      have hx : kChordSpatialProj (kChordLinkToFun k m b (Sum.inr (s, ⟨((r, x), μ), hq⟩))).1 =
+          x := kChordSpatialProj_mk k m _ x
+      have hμ : (kChordLinkToFun k m b (Sum.inr (s, ⟨((r, x), μ), hq⟩))).2 = μ := rfl
+      unfold kChordLinkInvFun
+      dsimp only
+      simp only [ht, hx, hμ, (finMulEquivZMod k m).symm_apply_apply]
+      have hq' : ¬(r.val = 0 ∧ μ ≠ 0) := hq
+      simp only [hq', ↓reduceDIte]
+  right_inv := fun ⟨X, μ⟩ => by
+    unfold kChordLinkInvFun
+    dsimp only
+    split_ifs with h
+    · unfold kChordLinkToFun
+      dsimp only
+      have hr_pair : (((finMulEquivZMod k m).symm (kChordTimeCoord X)).1,
+          (⟨0, NeZero.pos m⟩ : Fin m)) =
+          (finMulEquivZMod k m).symm (kChordTimeCoord X) :=
+        Prod.ext rfl (Fin.ext h.1.symm)
+      rw [hr_pair, (finMulEquivZMod k m).apply_symm_apply, mkKChordSite_eta, Fin.succ_pred]
+    · unfold kChordLinkToFun
+      dsimp only
+      rw [Prod.mk.eta, (finMulEquivZMod k m).apply_symm_apply, mkKChordSite_eta]
+
+@[simp]
+lemma kChordLinkEquiv_apply_inl (k m b : ℕ) [NeZero k] [NeZero m]
+    (s : Fin k) (x : Spatial3D b) (i : Fin 3) :
+    kChordLinkEquiv k m b (Sum.inl (s, (x, i))) =
+      (mkKChordSite k m (finMulEquivZMod k m (s, ⟨0, NeZero.pos m⟩)) x, i.succ) := rfl
+
+@[simp]
+lemma kChordLinkEquiv_apply_inr (k m b : ℕ) [NeZero k] [NeZero m]
+    (s : Fin k) (q : ChordInteriorLink b m) :
+    kChordLinkEquiv k m b (Sum.inr (s, q)) =
+      (mkKChordSite k m (finMulEquivZMod k m (s, q.1.1.1)) q.1.1.2, q.1.2) := rfl
+
+/-- Measurable equivalence assembling `k` cut 3D spatial slices `u` and `k` chord interiors `w`
+into `U : GaugeConfig N (kChordTorusDim k m b)`. -/
+noncomputable def assembleKChordMeasurableEquiv (N k m b : ℕ) [NeZero k] [NeZero m] :
+    (Fin k → SpatialSlice3DConfig N b) × (Fin k → ChordInteriorConfig N b m) ≃ᵐ
+      GaugeConfig N (kChordTorusDim k m b) :=
+  ((uncurryPiMeasurableEquiv (Fin k) (Spatial3D b × Fin 3) (SUN N)).prodCongr
+      (uncurryPiMeasurableEquiv (Fin k) (ChordInteriorLink b m) (SUN N))).trans
+    ((MeasurableEquiv.sumPiEquivProdPi
+        (fun _ : (Fin k × (Spatial3D b × Fin 3)) ⊕ (Fin k × ChordInteriorLink b m) =>
+          SUN N)).symm.trans
+      (MeasurableEquiv.piCongrLeft (fun _ : Link4D (kChordTorusDim k m b) => SUN N)
+        (kChordLinkEquiv k m b)))
+
+theorem measurePreserving_assembleKChordMeasurableEquiv
+    (N k m b : ℕ) [NeZero k] [NeZero m] [NeZero b] :
+    MeasurePreserving (assembleKChordMeasurableEquiv N k m b)
+      ((Measure.pi fun _ : Fin k => slice3DHaar N b).prod
+        (Measure.pi fun _ : Fin k => chordHaar N b m))
+      (configHaar N (kChordTorusDim k m b)) := by
+  unfold assembleKChordMeasurableEquiv slice3DHaar chordHaar configHaar
+  have h1 := (measurePreserving_uncurryPi (I := Fin k) (J := Spatial3D b × Fin 3)
+      (sunHaar N)).prod
+    (measurePreserving_uncurryPi (I := Fin k) (J := ChordInteriorLink b m) (sunHaar N))
+  have h2 := measurePreserving_sumPiEquivProdPi_symm
+    (fun _ : (Fin k × (Spatial3D b × Fin 3)) ⊕ (Fin k × ChordInteriorLink b m) => sunHaar N)
+  have h3 := measurePreserving_piCongrLeft
+    (fun _ : Link4D (kChordTorusDim k m b) => sunHaar N) (kChordLinkEquiv k m b)
+  exact h3.comp (h2.comp h1)
+
+lemma assembleKChord_apply_kChordLinkEquiv_inl {N k m b : ℕ} [NeZero k] [NeZero m]
+    (u : Fin k → SpatialSlice3DConfig N b) (w : Fin k → ChordInteriorConfig N b m)
+    (s : Fin k) (e3 : Spatial3D b × Fin 3) :
+    assembleKChordMeasurableEquiv N k m b (u, w) (kChordLinkEquiv k m b (Sum.inl (s, e3))) =
+      u s e3 := by
+  change (Equiv.piCongrLeft (fun _ : Link4D (kChordTorusDim k m b) => SUN N)
+    (kChordLinkEquiv k m b)) _ (kChordLinkEquiv k m b (Sum.inl (s, e3))) = u s e3
+  rw [Equiv.piCongrLeft_apply_apply]
+  rfl
+
+lemma assembleKChord_apply_kChordLinkEquiv_inr {N k m b : ℕ} [NeZero k] [NeZero m]
+    (u : Fin k → SpatialSlice3DConfig N b) (w : Fin k → ChordInteriorConfig N b m)
+    (s : Fin k) (q : ChordInteriorLink b m) :
+    assembleKChordMeasurableEquiv N k m b (u, w) (kChordLinkEquiv k m b (Sum.inr (s, q))) =
+      w s q := by
+  change (Equiv.piCongrLeft (fun _ : Link4D (kChordTorusDim k m b) => SUN N)
+    (kChordLinkEquiv k m b)) _ (kChordLinkEquiv k m b (Sum.inr (s, q))) = w s q
+  rw [Equiv.piCongrLeft_apply_apply]
+  rfl
+
+lemma assembleKChord_apply_relTime {N k m b : ℕ} [NeZero k] [NeZero m]
+    (u : Fin k → SpatialSlice3DConfig N b) (w : Fin k → ChordInteriorConfig N b m)
+    (s : Fin k) (r : ℕ) (hr : r ≤ m) (x : Spatial3D b) (μ : Fin 4)
+    (hμ_lt : μ = 0 → r < m) :
+    assembleKChordMeasurableEquiv N k m b (u, w)
+        (mkKChordSite k m ((s.val * m + r : ℕ) : ZMod (k * m)) x, μ) =
+      evalChordLink (u s) (w s) (u (finCyclicSucc s)) r hr x μ hμ_lt := by
+  unfold evalChordLink
+  by_cases h0 : μ = 0
+  · subst h0
+    simp only [↓reduceDIte]
+    have hr_lt : r < m := hμ_lt rfl
+    let q : ChordInteriorLink b m := ⟨((⟨r, hr_lt⟩, x), 0), by simp⟩
+    have hlink : (mkKChordSite k m ((s.val * m + r : ℕ) : ZMod (k * m)) x, (0 : Fin 4)) =
+        kChordLinkEquiv k m b (Sum.inr (s, q)) := rfl
+    rw [hlink, assembleKChord_apply_kChordLinkEquiv_inr]
+  · simp only [h0, ↓reduceDIte]
+    by_cases hr0 : r = 0
+    · subst hr0
+      simp only [↓reduceDIte]
+      have hlink : (mkKChordSite k m ((s.val * m + 0 : ℕ) : ZMod (k * m)) x, μ) =
+          kChordLinkEquiv k m b (Sum.inl (s, (x, μ.pred h0))) := by
+        rw [kChordLinkEquiv_apply_inl, finMulEquivZMod_apply, Fin.succ_pred]
+      rw [hlink, assembleKChord_apply_kChordLinkEquiv_inl]
+    · simp only [hr0, ↓reduceDIte]
+      by_cases hrm : r = m
+      · simp only [hrm, ↓reduceDIte]
+        have hlink : (mkKChordSite k m ((s.val * m + m : ℕ) : ZMod (k * m)) x, μ) =
+            kChordLinkEquiv k m b (Sum.inl (finCyclicSucc s, (x, μ.pred h0))) := by
+          rw [kChordLinkEquiv_apply_inl, ← finMulEquivZMod_top, Fin.succ_pred]
+        rw [hlink, assembleKChord_apply_kChordLinkEquiv_inl]
+      · simp only [hrm, ↓reduceDIte]
+        have hr_lt : r < m := by omega
+        let q : ChordInteriorLink b m := ⟨((⟨r, hr_lt⟩, x), μ), by simp [hr0]⟩
+        have hlink : (mkKChordSite k m ((s.val * m + r : ℕ) : ZMod (k * m)) x, μ) =
+            kChordLinkEquiv k m b (Sum.inr (s, q)) := rfl
+        rw [hlink, assembleKChord_apply_kChordLinkEquiv_inr]
+
+/-- Forward map of `kChordPlaqEquiv`. -/
+def kChordPlaqToFun (k m b : ℕ) [NeZero k] [NeZero m] :
+    (Fin k × MagPlaq3D b) ⊕ (Fin k × ChordPlaquette b m) →
+      Plaquette4D (kChordTorusDim k m b)
+  | Sum.inl (s, P) =>
+      ⟨(mkKChordSite k m (finMulEquivZMod k m (s, ⟨0, NeZero.pos m⟩)) P.1,
+        (P.2.1.1.succ, P.2.1.2.succ)), Fin.succ_lt_succ_iff.mpr P.2.2⟩
+  | Sum.inr (s, p) =>
+      ⟨(mkKChordSite k m (finMulEquivZMod k m (s, p.1.1.1)) p.1.1.2, p.1.2.1), p.1.2.2⟩
+
+/-- Inverse map of `kChordPlaqEquiv`. -/
+def kChordPlaqInvFun (k m b : ℕ) [NeZero k] [NeZero m]
+    (p : Plaquette4D (kChordTorusDim k m b)) :
+    (Fin k × MagPlaq3D b) ⊕ (Fin k × ChordPlaquette b m) :=
+  let t₀ := kChordTimeCoord p.1.1
+  let sr := (finMulEquivZMod k m).symm t₀
+  let x := kChordSpatialProj p.1.1
+  let μ := p.1.2.1
+  let ν := p.1.2.2
+  if h : sr.2.val = 0 ∧ μ ≠ 0 then
+    have hν : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) p.2)
+    Sum.inl (sr.1, (x, ⟨(μ.pred h.2, ν.pred hν), by
+      rw [← Fin.succ_lt_succ_iff, Fin.succ_pred, Fin.succ_pred]; exact p.2⟩))
+  else
+    Sum.inr (sr.1, ⟨((sr.2, x), ⟨(μ, ν), p.2⟩), h⟩)
+
+/-- Exact partition of all 4D plaquettes `Plaquette4D (kChordTorusDim k m b)` into `k` cut-slice
+magnetic plaquette sets `(Fin k × MagPlaq3D b)` and `k` open-chord plaquette sets
+`(Fin k × ChordPlaquette b m)`. -/
+def kChordPlaqEquiv (k m b : ℕ) [NeZero k] [NeZero m] :
+    (Fin k × MagPlaq3D b) ⊕ (Fin k × ChordPlaquette b m) ≃
+      Plaquette4D (kChordTorusDim k m b) where
+  toFun := kChordPlaqToFun k m b
+  invFun := kChordPlaqInvFun k m b
+  left_inv z := by
+    rcases z with ⟨s, ⟨x, ⟨⟨i, j⟩, hij⟩⟩⟩ | ⟨s, ⟨⟨⟨r, x⟩, ⟨⟨μ, ν⟩, hlt⟩⟩, hp⟩⟩
+    · have ht : kChordTimeCoord (kChordPlaqToFun k m b (Sum.inl (s, (x, ⟨(i, j), hij⟩)))).1.1 =
+          finMulEquivZMod k m (s, ⟨0, NeZero.pos m⟩) := rfl
+      have hx : kChordSpatialProj
+          (kChordPlaqToFun k m b (Sum.inl (s, (x, ⟨(i, j), hij⟩)))).1.1 = x :=
+        kChordSpatialProj_mk k m _ x
+      have hμ : (kChordPlaqToFun k m b (Sum.inl (s, (x, ⟨(i, j), hij⟩)))).1.2.1 = i.succ := rfl
+      have hν : (kChordPlaqToFun k m b (Sum.inl (s, (x, ⟨(i, j), hij⟩)))).1.2.2 = j.succ := rfl
+      unfold kChordPlaqInvFun
+      dsimp only
+      simp only [ht, hx, hμ, hν, (finMulEquivZMod k m).symm_apply_apply, Fin.pred_succ]
+      split_ifs with h
+      · rfl
+      · exact absurd ⟨trivial, Fin.succ_ne_zero i⟩ h
+    · have ht : kChordTimeCoord (kChordPlaqToFun k m b (Sum.inr (s, ⟨((r, x), ⟨(μ, ν), hlt⟩), hp⟩))).1.1 =
+          finMulEquivZMod k m (s, r) := rfl
+      have hx : kChordSpatialProj
+          (kChordPlaqToFun k m b (Sum.inr (s, ⟨((r, x), ⟨(μ, ν), hlt⟩), hp⟩))).1.1 = x :=
+        kChordSpatialProj_mk k m _ x
+      have hμ : (kChordPlaqToFun k m b (Sum.inr (s, ⟨((r, x), ⟨(μ, ν), hlt⟩), hp⟩))).1.2.1 =
+          μ := rfl
+      have hν : (kChordPlaqToFun k m b (Sum.inr (s, ⟨((r, x), ⟨(μ, ν), hlt⟩), hp⟩))).1.2.2 =
+          ν := rfl
+      unfold kChordPlaqInvFun
+      dsimp only
+      simp only [ht, hx, hμ, hν, (finMulEquivZMod k m).symm_apply_apply]
+      have hp' : ¬(r.val = 0 ∧ μ ≠ 0) := hp
+      simp only [hp', ↓reduceDIte]
+  right_inv := fun ⟨⟨X, ⟨μ, ν⟩⟩, hlt⟩ => by
+    unfold kChordPlaqInvFun
+    dsimp only
+    split_ifs with h
+    · unfold kChordPlaqToFun
+      apply Subtype.ext
+      dsimp only
+      have hr_pair : (((finMulEquivZMod k m).symm (kChordTimeCoord X)).1,
+          (⟨0, NeZero.pos m⟩ : Fin m)) =
+          (finMulEquivZMod k m).symm (kChordTimeCoord X) :=
+        Prod.ext rfl (Fin.ext h.1.symm)
+      rw [hr_pair, (finMulEquivZMod k m).apply_symm_apply, mkKChordSite_eta,
+        Fin.succ_pred, Fin.succ_pred]
+    · unfold kChordPlaqToFun
+      apply Subtype.ext
+      dsimp only
+      rw [Prod.mk.eta, (finMulEquivZMod k m).apply_symm_apply, mkKChordSite_eta]
+
+@[simp]
+lemma kChordPlaqEquiv_apply_inl (k m b : ℕ) [NeZero k] [NeZero m]
+    (s : Fin k) (P : MagPlaq3D b) :
+    kChordPlaqEquiv k m b (Sum.inl (s, P)) =
+      ⟨(mkKChordSite k m (finMulEquivZMod k m (s, ⟨0, NeZero.pos m⟩)) P.1,
+        (P.2.1.1.succ, P.2.1.2.succ)), Fin.succ_lt_succ_iff.mpr P.2.2⟩ := rfl
+
+@[simp]
+lemma kChordPlaqEquiv_apply_inr (k m b : ℕ) [NeZero k] [NeZero m]
+    (s : Fin k) (p : ChordPlaquette b m) :
+    kChordPlaqEquiv k m b (Sum.inr (s, p)) =
+      ⟨(mkKChordSite k m (finMulEquivZMod k m (s, p.1.1.1)) p.1.1.2, p.1.2.1), p.1.2.2⟩ := rfl
+
+lemma plaquetteHolonomy_assembleKChord_inl {N k m b : ℕ} [NeZero k] [NeZero m]
+    (u : Fin k → SpatialSlice3DConfig N b) (w : Fin k → ChordInteriorConfig N b m)
+    (s : Fin k) (P : MagPlaq3D b) :
+    plaquetteHolonomy (assembleKChordMeasurableEquiv N k m b (u, w))
+        (kChordPlaqEquiv k m b (Sum.inl (s, P))) =
+      slice3DPlaqHolonomy (u s) P := by
+  rcases P with ⟨x, ⟨⟨i, j⟩, hij⟩⟩
+  rw [kChordPlaqEquiv_apply_inl]
+  unfold plaquetteHolonomy slice3DPlaqHolonomy
+  dsimp only
+  rw [finMulEquivZMod_apply]
+  dsimp only
+  rw [shiftSite_mkKChordSite_succ, shiftSite_mkKChordSite_succ,
+    assembleKChord_apply_relTime u w s 0 (Nat.zero_le m) x i.succ
+      (fun h => absurd h (Fin.succ_ne_zero i)),
+    assembleKChord_apply_relTime u w s 0 (Nat.zero_le m) (shiftSpatial3D x i) j.succ
+      (fun h => absurd h (Fin.succ_ne_zero j)),
+    assembleKChord_apply_relTime u w s 0 (Nat.zero_le m) (shiftSpatial3D x j) i.succ
+      (fun h => absurd h (Fin.succ_ne_zero i)),
+    assembleKChord_apply_relTime u w s 0 (Nat.zero_le m) x j.succ
+      (fun h => absurd h (Fin.succ_ne_zero j))]
+  unfold evalChordLink
+  simp [Fin.succ_ne_zero, Fin.pred_succ]
+
+lemma plaquetteHolonomy_assembleKChord_inr {N k m b : ℕ} [NeZero k] [NeZero m]
+    (u : Fin k → SpatialSlice3DConfig N b) (w : Fin k → ChordInteriorConfig N b m)
+    (s : Fin k) (p : ChordPlaquette b m) :
+    plaquetteHolonomy (assembleKChordMeasurableEquiv N k m b (u, w))
+        (kChordPlaqEquiv k m b (Sum.inr (s, p))) =
+      chordPlaqHolonomy (u s) (w s) (u (finCyclicSucc s)) p := by
+  rcases p with ⟨⟨⟨r, x⟩, ⟨⟨μ, ν⟩, hlt⟩⟩, hp⟩
+  have hν : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) hlt)
+  have hr_lt : r.val < m := r.isLt
+  rw [kChordPlaqEquiv_apply_inr]
+  unfold plaquetteHolonomy chordPlaqHolonomy
+  dsimp only
+  rw [finMulEquivZMod_apply]
+  dsimp only
+  have hshift_ν : shiftSite (mkKChordSite k m ((s.val * m + r.val : ℕ) : ZMod (k * m)) x) ν =
+      mkKChordSite k m ((s.val * m + r.val : ℕ) : ZMod (k * m))
+        (shiftSpatial3D x (ν.pred hν)) := by
+    have hs1 := shiftSite_mkKChordSite_succ k m ((s.val * m + r.val : ℕ) : ZMod (k * m))
+      x (ν.pred hν)
+    rwa [Fin.succ_pred ν hν] at hs1
+  by_cases hμ : μ = 0
+  · subst hμ
+    simp only [↓reduceDIte]
+    have hshift_0 : shiftSite (mkKChordSite k m ((s.val * m + r.val : ℕ) : ZMod (k * m)) x) 0 =
+        mkKChordSite k m ((s.val * m + (r.val + 1) : ℕ) : ZMod (k * m)) x := by
+      rw [shiftSite_mkKChordSite_zero]
+      congr 1; push_cast; ring
+    rw [hshift_0, hshift_ν,
+      assembleKChord_apply_relTime u w s r.val (le_of_lt hr_lt) x 0 (fun _ => hr_lt),
+      assembleKChord_apply_relTime u w s (r.val + 1) (by omega) x ν (fun h => absurd h hν),
+      assembleKChord_apply_relTime u w s r.val (le_of_lt hr_lt)
+        (shiftSpatial3D x (ν.pred hν)) 0 (fun _ => hr_lt),
+      assembleKChord_apply_relTime u w s r.val (le_of_lt hr_lt) x ν (fun h => absurd h hν)]
+  · simp only [hμ, ↓reduceDIte]
+    have hshift_μ : shiftSite (mkKChordSite k m ((s.val * m + r.val : ℕ) : ZMod (k * m)) x) μ =
+        mkKChordSite k m ((s.val * m + r.val : ℕ) : ZMod (k * m))
+          (shiftSpatial3D x (μ.pred hμ)) := by
+      have hs1 := shiftSite_mkKChordSite_succ k m ((s.val * m + r.val : ℕ) : ZMod (k * m))
+        x (μ.pred hμ)
+      rwa [Fin.succ_pred μ hμ] at hs1
+    rw [hshift_μ, hshift_ν,
+      assembleKChord_apply_relTime u w s r.val (le_of_lt hr_lt) x μ (fun h => absurd h hμ),
+      assembleKChord_apply_relTime u w s r.val (le_of_lt hr_lt)
+        (shiftSpatial3D x (μ.pred hμ)) ν (fun h => absurd h hν),
+      assembleKChord_apply_relTime u w s r.val (le_of_lt hr_lt)
+        (shiftSpatial3D x (ν.pred hν)) μ (fun h => absurd h hμ),
+      assembleKChord_apply_relTime u w s r.val (le_of_lt hr_lt) x ν (fun h => absurd h hν)]
+
+/-- Exact factorization of the 4D Wilson Boltzmann weight on `(k * m, 2b, 2b, 2b)` into the
+product of `k` symmetric boundary-dressed length-`m` chord integrands. -/
+theorem boltzmannWeight_assembleKChord {N k m b : ℕ} [NeZero k] [NeZero m] [NeZero b]
+    (β : ℝ) (u : Fin k → SpatialSlice3DConfig N b) (w : Fin k → ChordInteriorConfig N b m) :
+    boltzmannWeight β (assembleKChordMeasurableEquiv N k m b (u, w)) =
+      ∏ s : Fin k, chordIntegrand β (u s) (w s) (u (finCyclicSucc s)) := by
+  have hact : wilsonAction β (assembleKChordMeasurableEquiv N k m b (u, w)) =
+      (∑ s : Fin k, slice3DMagneticAction β (u s)) +
+        (∑ s : Fin k, chordAction β (u s) (w s) (u (finCyclicSucc s))) := by
+    unfold wilsonAction
+    let fPlaq : Plaquette4D (kChordTorusDim k m b) → ℝ := fun p =>
+      1 - ((plaquetteHolonomy (assembleKChordMeasurableEquiv N k m b (u, w)) p).1.trace.re) /
+        (N : ℝ)
+    have hbij : (∑ z : (Fin k × MagPlaq3D b) ⊕ (Fin k × ChordPlaquette b m),
+        fPlaq (kChordPlaqEquiv k m b z)) =
+        ∑ p : Plaquette4D (kChordTorusDim k m b), fPlaq p :=
+      Fintype.sum_bijective (kChordPlaqEquiv k m b) (kChordPlaqEquiv k m b).bijective
+        (fun z => fPlaq (kChordPlaqEquiv k m b z)) fPlaq (fun _ => rfl)
+    change β * (∑ p : Plaquette4D (kChordTorusDim k m b), fPlaq p) = _
+    rw [← hbij, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type, mul_add,
+      Finset.mul_sum, Finset.mul_sum]
+    refine congrArg₂ (· + ·) ?_ ?_
+    · refine Finset.sum_congr rfl fun s _ => ?_
+      unfold slice3DMagneticAction
+      refine congrArg (β * ·) (Finset.sum_congr rfl fun P _ => ?_)
+      dsimp only [fPlaq]
+      rw [plaquetteHolonomy_assembleKChord_inl]
+    · refine Finset.sum_congr rfl fun s _ => ?_
+      unfold chordAction
+      refine congrArg (β * ·) (Finset.sum_congr rfl fun p _ => ?_)
+      dsimp only [fPlaq]
+      rw [plaquetteHolonomy_assembleKChord_inr]
+  have hcyc : ∑ s : Fin k, slice3DMagneticAction β (u (finCyclicSucc s)) =
+      ∑ s : Fin k, slice3DMagneticAction β (u s) :=
+    Fintype.sum_bijective (finCyclicEquiv k) (finCyclicEquiv k).bijective
+      (fun s => slice3DMagneticAction β (u (finCyclicSucc s)))
+      (fun s => slice3DMagneticAction β (u s)) (fun _ => rfl)
+  unfold boltzmannWeight chordIntegrand
+  rw [← Real.exp_sum Finset.univ (fun s : Fin k =>
+    -(1 / 2 : ℝ) * slice3DMagneticAction β (u s) -
+      chordAction β (u s) (w s) (u (finCyclicSucc s)) -
+      (1 / 2 : ℝ) * slice3DMagneticAction β (u (finCyclicSucc s))), hact]
+  apply congrArg Real.exp
+  have hsplit : ∑ s : Fin k,
+      (-(1 / 2 : ℝ) * slice3DMagneticAction β (u s) -
+        chordAction β (u s) (w s) (u (finCyclicSucc s)) -
+        (1 / 2 : ℝ) * slice3DMagneticAction β (u (finCyclicSucc s))) =
+      -(1 / 2 : ℝ) * (∑ s : Fin k, slice3DMagneticAction β (u s)) -
+        (∑ s : Fin k, chordAction β (u s) (w s) (u (finCyclicSucc s))) -
+        (1 / 2 : ℝ) * (∑ s : Fin k, slice3DMagneticAction β (u (finCyclicSucc s))) := by
+    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum]
+  rw [hsplit, hcyc]
+  set S1 : ℝ := ∑ s : Fin k, slice3DMagneticAction β (u s)
+  set S2 : ℝ := ∑ s : Fin k, chordAction β (u s) (w s) (u (finCyclicSucc s))
+  ring
+
+/-- Restriction of a 4D gauge configuration `U : GaugeConfig N (kChordTorusDim k m b)` to its `k`
+equally spaced spatial 3D link slices `t = s * m` (`s ∈ Fin k`). -/
+def restrictToKChordSlices {N k m b : ℕ} [NeZero k] [NeZero m]
+    (U : GaugeConfig N (kChordTorusDim k m b)) : Fin k → SpatialSlice3DConfig N b :=
+  fun s e3 => U (mkKChordSite k m (finMulEquivZMod k m (s, ⟨0, NeZero.pos m⟩)) e3.1, e3.2.succ)
+
+@[simp]
+lemma restrictToKChordSlices_assembleKChord {N k m b : ℕ} [NeZero k] [NeZero m]
+    (u : Fin k → SpatialSlice3DConfig N b) (w : Fin k → ChordInteriorConfig N b m) :
+    restrictToKChordSlices (assembleKChordMeasurableEquiv N k m b (u, w)) = u := by
+  funext s ⟨x, i⟩
+  change assembleKChordMeasurableEquiv N k m b (u, w)
+    (kChordLinkEquiv k m b (Sum.inl (s, (x, i)))) = u s (x, i)
+  exact assembleKChord_apply_kChordLinkEquiv_inl u w s (x, i)
+
+/-- **Exact `k`-Chord Torus Disintegration Master Formula**:
+Integrating out all `k` open temporal chords on `kChordTorusDim k m b = (k * m, 2b, 2b, 2b)` reduces
+the unnormalized 4D Wilson expectation of any continuous `k`-slice observable `Φ` to the `k`-slice
+Haar integral against `∏_{s ∈ Fin k} K_{N, b, m, β}(u_s, u_{s+1})`. -/
+theorem integral_kChordTorus_sliceObservable
+    (N k m b : ℕ) [NeZero k] [NeZero m] [NeZero b] (β : ℝ)
+    {Φ : (Fin k → SpatialSlice3DConfig N b) → ℝ} (hΦ_cont : Continuous Φ) :
+    ∫ U : GaugeConfig N (kChordTorusDim k m b),
+        Φ (restrictToKChordSlices U) * boltzmannWeight β U
+          ∂(configHaar N (kChordTorusDim k m b)) =
+      ∫ u : (Fin k → SpatialSlice3DConfig N b),
+        Φ u * (∏ s : Fin k, halfTorusSliceKernel N b m β (u s) (u (finCyclicSucc s)))
+          ∂(Measure.pi fun _ : Fin k => slice3DHaar N b) := by
+  have hcont_assemble : Continuous (assembleKChordMeasurableEquiv N k m b) := by
+    refine continuous_pi fun e => ?_
+    let z := (kChordLinkEquiv k m b).symm e
+    have he : e = kChordLinkEquiv k m b z :=
+      ((kChordLinkEquiv k m b).apply_symm_apply e).symm
+    rw [he]
+    rcases z with ⟨s, e3⟩ | ⟨s, q⟩
+    · have hfn : (fun p : (Fin k → SpatialSlice3DConfig N b) ×
+          (Fin k → ChordInteriorConfig N b m) =>
+          assembleKChordMeasurableEquiv N k m b p (kChordLinkEquiv k m b (Sum.inl (s, e3)))) =
+          fun p => p.1 s e3 := by
+        funext ⟨u, w⟩; exact assembleKChord_apply_kChordLinkEquiv_inl u w s e3
+      rw [hfn]
+      exact (continuous_apply e3).comp ((continuous_apply s).comp continuous_fst)
+    · have hfn : (fun p : (Fin k → SpatialSlice3DConfig N b) ×
+          (Fin k → ChordInteriorConfig N b m) =>
+          assembleKChordMeasurableEquiv N k m b p (kChordLinkEquiv k m b (Sum.inr (s, q)))) =
+          fun p => p.2 s q := by
+        funext ⟨u, w⟩; exact assembleKChord_apply_kChordLinkEquiv_inr u w s q
+      rw [hfn]
+      exact (continuous_apply q).comp ((continuous_apply s).comp continuous_snd)
+  rw [← (measurePreserving_assembleKChordMeasurableEquiv N k m b).integral_comp']
+  let Fprod : (Fin k → SpatialSlice3DConfig N b) × (Fin k → ChordInteriorConfig N b m) → ℝ :=
+    fun p => Φ p.1 * boltzmannWeight β (assembleKChordMeasurableEquiv N k m b p)
+  have hFprod_cont : Continuous Fprod :=
+    (hΦ_cont.comp continuous_fst).mul ((continuous_boltzmannWeight β).comp hcont_assemble)
+  have hFprod_eq : (fun p : (Fin k → SpatialSlice3DConfig N b) ×
+      (Fin k → ChordInteriorConfig N b m) =>
+      Φ (restrictToKChordSlices (assembleKChordMeasurableEquiv N k m b p)) *
+        boltzmannWeight β (assembleKChordMeasurableEquiv N k m b p)) = Fprod := by
+    funext ⟨u, w⟩
+    simp [Fprod]
+  rw [hFprod_eq, MeasureTheory.integral_prod Fprod
+    (hFprod_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+  dsimp only [Fprod]
+  simp_rw [boltzmannWeight_assembleKChord]
+  rw [integral_const_mul]
+  congr 1
+  simpa only [halfTorusSliceKernel] using
+    (MeasureTheory.integral_fin_nat_prod_eq_prod
+      (μ := fun _ : Fin k => chordHaar N b m)
+      (fun s (ws : ChordInteriorConfig N b m) =>
+        chordIntegrand β (u s) ws (u (finCyclicSucc s))))
+
+lemma partitionFunction_congr_dim (N : ℕ) {L₁ L₂ : Fin 4 → ℕ}
+    [h₁ : ∀ μ, NeZero (L₁ μ)] [h₂ : ∀ μ, NeZero (L₂ μ)]
+    (hL : L₁ = L₂) (β : ℝ) :
+    partitionFunction N L₁ β = partitionFunction N L₂ β := by
+  subst hL; rfl
+
+/-- **Exact Two-Chord Fubini Identity `Z_N(2m, (4m)³; β) = ∫∫ K_{N, 2m, m, β}(u₀, u_m)²`** -/
+theorem partitionFunction_halfTorus_even_eq_integral_sliceKernel_sq
+    (N m : ℕ) [NeZero m] (β : ℝ) :
+    partitionFunction N (halfTorusDim (2 * m)) β =
+      ∫ u₀ : SpatialSlice3DConfig N (2 * m),
+        ∫ u₁ : SpatialSlice3DConfig N (2 * m),
+          (halfTorusSliceKernel N (2 * m) m β u₀ u₁) ^ 2
+            ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) := by
+  have h1 := integral_kChordTorus_sliceObservable N 2 m (2 * m) β
+    (Φ := fun _ => (1 : ℝ)) continuous_const
+  have hlhs : (∫ U : GaugeConfig N (kChordTorusDim 2 m (2 * m)),
+      (1 : ℝ) * boltzmannWeight β U ∂(configHaar N (kChordTorusDim 2 m (2 * m)))) =
+      partitionFunction N (halfTorusDim (2 * m)) β := by
+    simp [partitionFunction]
+  rw [← hlhs, h1]
+  have hprod2 : ∀ u : Fin 2 → SpatialSlice3DConfig N (2 * m),
+      (1 : ℝ) * (∏ s : Fin 2, halfTorusSliceKernel N (2 * m) m β (u s) (u (finCyclicSucc s))) =
+        (halfTorusSliceKernel N (2 * m) m β (u 0) (u 1)) ^ 2 := by
+    intro u
+    rw [one_mul, Fin.prod_univ_two]
+    have hc0 : finCyclicSucc (0 : Fin 2) = 1 := rfl
+    have hc1 : finCyclicSucc (1 : Fin 2) = 0 := rfl
+    rw [hc0, hc1, halfTorusSliceKernel_symm N (2 * m) m β (u 1) (u 0), sq]
+  simp_rw [hprod2]
+  let g : SpatialSlice3DConfig N (2 * m) × SpatialSlice3DConfig N (2 * m) → ℝ :=
+    fun p => (halfTorusSliceKernel N (2 * m) m β p.1 p.2) ^ 2
+  have hg_cont : Continuous g := (continuous_halfTorusSliceKernel N (2 * m) m β).pow 2
+  have hfin2 := (measurePreserving_finTwoArrow (slice3DHaar N (2 * m))).integral_comp' g
+  change (∫ u : Fin 2 → SpatialSlice3DConfig N (2 * m),
+      g (MeasurableEquiv.finTwoArrow u) ∂(Measure.pi fun _ => slice3DHaar N (2 * m))) = _
+  rw [hfin2, MeasureTheory.integral_prod g
+    (hg_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
+
+/-- **Opposite-Cut Joint Density Theorem on `halfTorusDim (2 * m)`** -/
+theorem wilsonExpectation_oppositeSlice_eq_integral_jointDensity
+    (N m : ℕ) [NeZero m] (β : ℝ)
+    {F : SpatialSlice3DConfig N (2 * m) × SpatialSlice3DConfig N (2 * m) → ℝ}
+    (hF_cont : Continuous F) :
+    wilsonExpectation N (halfTorusDim (2 * m)) β
+        (fun U => F (restrictToSpatialSlice3D 0 U,
+          restrictToSpatialSlice3D (m : ZMod (2 * m)) U)) =
+      ∫ u₀ : SpatialSlice3DConfig N (2 * m),
+        ∫ u₁ : SpatialSlice3DConfig N (2 * m),
+          F (u₀, u₁) * ((halfTorusSliceKernel N (2 * m) m β u₀ u₁) ^ 2 /
+            partitionFunction N (halfTorusDim (2 * m)) β)
+          ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) := by
+  let Φ : (Fin 2 → SpatialSlice3DConfig N (2 * m)) → ℝ := fun u => F (u 0, u 1)
+  have hΦ_cont : Continuous Φ :=
+    hF_cont.comp (Continuous.prodMk (continuous_apply 0) (continuous_apply 1))
+  have hslice_eq : ∀ U : GaugeConfig N (halfTorusDim (2 * m)),
+      Φ (restrictToKChordSlices (k := 2) (m := m) (b := 2 * m) U) =
+        F (restrictToSpatialSlice3D 0 U, restrictToSpatialSlice3D (m : ZMod (2 * m)) U) := by
+    intro U
+    refine congrArg F (Prod.ext ?_ ?_)
+    · funext e3
+      unfold restrictToKChordSlices restrictToSpatialSlice3D
+      apply congrArg U
+      refine Prod.ext ?_ rfl
+      ext μ; fin_cases μ <;> (simp [mkKChordSite, mkHalfTorusSite, finMulEquivZMod]; rfl)
+    · funext e3
+      unfold restrictToKChordSlices restrictToSpatialSlice3D
+      apply congrArg U
+      refine Prod.ext ?_ rfl
+      ext μ; fin_cases μ <;> (simp [mkKChordSite, mkHalfTorusSite, finMulEquivZMod]; rfl)
+  have hmaster := integral_kChordTorus_sliceObservable N 2 m (2 * m) β hΦ_cont
+  have hprod2 : ∀ u : Fin 2 → SpatialSlice3DConfig N (2 * m),
+      Φ u * (∏ s : Fin 2, halfTorusSliceKernel N (2 * m) m β (u s) (u (finCyclicSucc s))) =
+        F (u 0, u 1) * (halfTorusSliceKernel N (2 * m) m β (u 0) (u 1)) ^ 2 := by
+    intro u
+    rw [Fin.prod_univ_two]
+    have hc0 : finCyclicSucc (0 : Fin 2) = 1 := rfl
+    have hc1 : finCyclicSucc (1 : Fin 2) = 0 := rfl
+    rw [hc0, hc1, halfTorusSliceKernel_symm N (2 * m) m β (u 1) (u 0), sq]
+  simp_rw [hslice_eq, hprod2] at hmaster
+  let g : SpatialSlice3DConfig N (2 * m) × SpatialSlice3DConfig N (2 * m) → ℝ :=
+    fun p => F p * (halfTorusSliceKernel N (2 * m) m β p.1 p.2) ^ 2
+  have hg_cont : Continuous g :=
+    hF_cont.mul ((continuous_halfTorusSliceKernel N (2 * m) m β).pow 2)
+  have hfin2 := (measurePreserving_finTwoArrow (slice3DHaar N (2 * m))).integral_comp' g
+  change _ = ∫ u : Fin 2 → SpatialSlice3DConfig N (2 * m),
+      g (MeasurableEquiv.finTwoArrow u) ∂(Measure.pi fun _ => slice3DHaar N (2 * m)) at hmaster
+  rw [hfin2, MeasureTheory.integral_prod g
+    (hg_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))] at hmaster
+  unfold wilsonExpectation
+  rw [hmaster]
+  set Z₂ := partitionFunction N (halfTorusDim (2 * m)) β
+  rw [← MeasureTheory.integral_div Z₂]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun u₀ => ?_)
+  dsimp only [g]
+  rw [← MeasureTheory.integral_div Z₂]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun u₁ => ?_)
+  ring
+
+def fin4EvenOddEquiv : Fin 2 ⊕ Fin 2 ≃ Fin 4 where
+  toFun
+    | Sum.inl 0 => 0
+    | Sum.inl 1 => 2
+    | Sum.inr 0 => 1
+    | Sum.inr 1 => 3
+  invFun
+    | 0 => Sum.inl 0
+    | 1 => Sum.inr 0
+    | 2 => Sum.inl 1
+    | 3 => Sum.inr 1
+  left_inv x := by rcases x with i | i <;> fin_cases i <;> rfl
+  right_inv y := by fin_cases y <;> rfl
+
+noncomputable def quadSliceMeasurableEquiv (S : Type*) [MeasurableSpace S] :
+    (S × S) × (S × S) ≃ᵐ (Fin 4 → S) :=
+  ((MeasurableEquiv.finTwoArrow (α := S)).symm.prodCongr
+      (MeasurableEquiv.finTwoArrow (α := S)).symm).trans
+    (((MeasurableEquiv.sumPiEquivProdPi (fun _ : Fin 2 ⊕ Fin 2 => S)).symm).trans
+      (MeasurableEquiv.piCongrLeft (fun _ : Fin 4 => S) fin4EvenOddEquiv))
+
+theorem measurePreserving_quadSlice {S : Type*} [MeasurableSpace S]
+    (μ : Measure S) [SigmaFinite μ] :
+    MeasurePreserving (quadSliceMeasurableEquiv S)
+      ((μ.prod μ).prod (μ.prod μ)) (Measure.pi fun _ : Fin 4 => μ) := by
+  unfold quadSliceMeasurableEquiv
+  have h1 := ((measurePreserving_finTwoArrow μ).symm).prod
+    ((measurePreserving_finTwoArrow μ).symm)
+  have h2 := measurePreserving_sumPiEquivProdPi_symm (fun _ : Fin 2 ⊕ Fin 2 => μ)
+  have h3 := measurePreserving_piCongrLeft (fun _ : Fin 4 => μ) fin4EvenOddEquiv
+  exact h3.comp (h2.comp h1)
+
+lemma quadSliceMeasurableEquiv_apply_zero {S : Type*} [MeasurableSpace S]
+    (u₀ u₂ u₁ u₃ : S) :
+    quadSliceMeasurableEquiv S ((u₀, u₂), (u₁, u₃)) 0 = u₀ := by
+  unfold quadSliceMeasurableEquiv
+  simp [MeasurableEquiv.trans_apply, MeasurableEquiv.coe_piCongrLeft,
+    Equiv.piCongrLeft_apply, fin4EvenOddEquiv, MeasurableEquiv.coe_sumPiEquivProdPi_symm,
+    Equiv.sumPiEquivProdPi_symm_apply]
+  rfl
+
+lemma quadSliceMeasurableEquiv_apply_one {S : Type*} [MeasurableSpace S]
+    (u₀ u₂ u₁ u₃ : S) :
+    quadSliceMeasurableEquiv S ((u₀, u₂), (u₁, u₃)) 1 = u₁ := by
+  unfold quadSliceMeasurableEquiv
+  simp [MeasurableEquiv.trans_apply, MeasurableEquiv.coe_piCongrLeft,
+    Equiv.piCongrLeft_apply, fin4EvenOddEquiv, MeasurableEquiv.coe_sumPiEquivProdPi_symm,
+    Equiv.sumPiEquivProdPi_symm_apply]
+  rfl
+
+lemma quadSliceMeasurableEquiv_apply_two {S : Type*} [MeasurableSpace S]
+    (u₀ u₂ u₁ u₃ : S) :
+    quadSliceMeasurableEquiv S ((u₀, u₂), (u₁, u₃)) 2 = u₂ := by
+  unfold quadSliceMeasurableEquiv
+  simp [MeasurableEquiv.trans_apply, MeasurableEquiv.coe_piCongrLeft,
+    Equiv.piCongrLeft_apply, fin4EvenOddEquiv, MeasurableEquiv.coe_sumPiEquivProdPi_symm,
+    Equiv.sumPiEquivProdPi_symm_apply]
+  rfl
+
+lemma quadSliceMeasurableEquiv_apply_three {S : Type*} [MeasurableSpace S]
+    (u₀ u₂ u₁ u₃ : S) :
+    quadSliceMeasurableEquiv S ((u₀, u₂), (u₁, u₃)) 3 = u₃ := by
+  unfold quadSliceMeasurableEquiv
+  simp [MeasurableEquiv.trans_apply, MeasurableEquiv.coe_piCongrLeft,
+    Equiv.piCongrLeft_apply, fin4EvenOddEquiv, MeasurableEquiv.coe_sumPiEquivProdPi_symm,
+    Equiv.sumPiEquivProdPi_symm_apply]
+  rfl
+
+/-- Generic 4-slice cyclic integral identity on any compact second-countable space `(S, μ)`:
+`∫_{u : Fin 4 → S} K(u₀, u₁) K(u₁, u₂) K(u₂, u₃) K(u₃, u₀) = ∫ u₀, ∫ u₂, (∫ u₁, K(u₀, u₁) K(u₁, u₂))²`
+for any symmetric continuous kernel `K`. -/
+theorem integral_fin4_cyclic_eq_integral_kernelTwo_sq
+    {S : Type*} [TopologicalSpace S] [CompactSpace S] [T2Space S] [SecondCountableTopology S]
+    [MeasurableSpace S] [OpensMeasurableSpace S]
+    (μ : Measure S) [IsFiniteMeasure μ]
+    (K : S → S → ℝ) (hK_c : Continuous (Function.uncurry K))
+    (hK_symm : ∀ x y, K x y = K y x) :
+    ∫ u : (Fin 4 → S), (1 : ℝ) * (∏ s : Fin 4, K (u s) (u (finCyclicSucc s)))
+        ∂(Measure.pi fun _ : Fin 4 => μ) =
+      ∫ u₀ : S, ∫ u₂ : S, (∫ u₁ : S, K u₀ u₁ * K u₁ u₂ ∂μ) ^ 2 ∂μ ∂μ := by
+  rw [← (measurePreserving_quadSlice μ).integral_comp']
+  let G : (S × S) × (S × S) → ℝ :=
+    fun p => (K p.1.1 p.2.1 * K p.2.1 p.1.2) * (K p.1.1 p.2.2 * K p.2.2 p.1.2)
+  have hG_cont : Continuous G := by
+    have c11 : Continuous (fun p : (S × S) × (S × S) => p.1.1) := continuous_fst.comp continuous_fst
+    have c12 : Continuous (fun p : (S × S) × (S × S) => p.1.2) := continuous_snd.comp continuous_fst
+    have c21 : Continuous (fun p : (S × S) × (S × S) => p.2.1) := continuous_fst.comp continuous_snd
+    have c22 : Continuous (fun p : (S × S) × (S × S) => p.2.2) := continuous_snd.comp continuous_snd
+    exact ((hK_c.comp (c11.prodMk c21)).mul (hK_c.comp (c21.prodMk c12))).mul
+      ((hK_c.comp (c11.prodMk c22)).mul (hK_c.comp (c22.prodMk c12)))
+  have hG_eq : (fun p : (S × S) × (S × S) =>
+      (1 : ℝ) * (∏ s : Fin 4, K (quadSliceMeasurableEquiv S p s)
+        (quadSliceMeasurableEquiv S p (finCyclicSucc s)))) = G := by
+    funext ⟨⟨u₀, u₂⟩, ⟨u₁, u₃⟩⟩
+    have hprod4 : ∀ f : Fin 4 → ℝ, (∏ s : Fin 4, f s) = f 0 * f 1 * f 2 * f 3 := by
+      intro f
+      rw [Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.prod_univ_two]
+      have hi1 : (Fin.succ (0 : Fin 3)) = (1 : Fin 4) := rfl
+      have hi2 : (Fin.succ (Fin.succ (0 : Fin 2))) = (2 : Fin 4) := rfl
+      have hi3 : (Fin.succ (Fin.succ (1 : Fin 2))) = (3 : Fin 4) := rfl
+      rw [hi1, hi2, hi3]; ring
+    rw [one_mul, hprod4]
+    have hc0 : finCyclicSucc (0 : Fin 4) = 1 := rfl
+    have hc1 : finCyclicSucc (1 : Fin 4) = 2 := rfl
+    have hc2 : finCyclicSucc (2 : Fin 4) = 3 := rfl
+    have hc3 : finCyclicSucc (3 : Fin 4) = 0 := rfl
+    rw [hc0, hc1, hc2, hc3,
+      quadSliceMeasurableEquiv_apply_zero,
+      quadSliceMeasurableEquiv_apply_one,
+      quadSliceMeasurableEquiv_apply_two,
+      quadSliceMeasurableEquiv_apply_three]
+    dsimp only [G]
+    rw [hK_symm u₂ u₃, hK_symm u₃ u₀]
+    ring
+  change (∫ p : (S × S) × (S × S),
+      (1 : ℝ) * (∏ s : Fin 4, K (quadSliceMeasurableEquiv S p s)
+        (quadSliceMeasurableEquiv S p (finCyclicSucc s)))
+      ∂((μ.prod μ).prod (μ.prod μ))) = _
+  rw [hG_eq, MeasureTheory.integral_prod G
+    (hG_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
+  let K₂sq : S × S → ℝ := fun p => (∫ u₁ : S, K p.1 u₁ * K u₁ p.2 ∂μ) ^ 2
+  have hK₂_c : Continuous (fun p : S × S => ∫ u₁ : S, K p.1 u₁ * K u₁ p.2 ∂μ) := by
+    have hunc : Continuous (fun q : (S × S) × S => K q.1.1 q.2 * K q.2 q.1.2) := by
+      have c1 : Continuous (fun q : (S × S) × S => q.1.1) := continuous_fst.comp continuous_fst
+      have c2 : Continuous (fun q : (S × S) × S => q.1.2) := continuous_snd.comp continuous_fst
+      exact (hK_c.comp (c1.prodMk continuous_snd)).mul (hK_c.comp (continuous_snd.prodMk c2))
+    have hc := continuous_parametric_integral_of_continuous (μ := μ)
+      (f := fun (p : S × S) (u₁ : S) => K p.1 u₁ * K u₁ p.2)
+      hunc (s := Set.univ) isCompact_univ
+    rw [Measure.restrict_univ] at hc
+    exact hc.congr fun ⟨_, _⟩ => rfl
+  have hinner : ∀ p : S × S, (∫ q : S × S, G (p, q) ∂(μ.prod μ)) = K₂sq p := by
+    intro p
+    dsimp only [G, K₂sq]
+    rw [MeasureTheory.integral_prod_mul (μ := μ) (ν := μ)
+      (fun u₁ : S => K p.1 u₁ * K u₁ p.2) (fun u₃ : S => K p.1 u₃ * K u₃ p.2), ← sq]
+  simp_rw [hinner]
+  exact MeasureTheory.integral_prod K₂sq
+    ((hK₂_c.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+
+/-- **Exact Four-Chord Fubini Identity `Z_N([4m]⁴; β) = ∫∫ (∫ K(u₀, u₁) K(u₁, u₂))²`** -/
+theorem partitionFunction_isoDoubleTorus_even_eq_integral_sliceKernelTwo_sq
+    (N m : ℕ) [NeZero m] (β : ℝ) :
+    partitionFunction N (isoDoubleTorusDim (2 * m)) β =
+      ∫ u₀ : SpatialSlice3DConfig N (2 * m),
+        ∫ u₂ : SpatialSlice3DConfig N (2 * m),
+          (∫ u₁ : SpatialSlice3DConfig N (2 * m),
+            halfTorusSliceKernel N (2 * m) m β u₀ u₁ *
+              halfTorusSliceKernel N (2 * m) m β u₁ u₂
+            ∂(slice3DHaar N (2 * m))) ^ 2
+          ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) := by
+  have hdim : isoDoubleTorusDim (2 * m) = kChordTorusDim 4 m (2 * m) := by
+    funext μ
+    fin_cases μ
+    · change 2 * (2 * m) = 4 * m; omega
+    · rfl
+    · rfl
+    · rfl
+  rw [partitionFunction_congr_dim N hdim β]
+  have h1 := integral_kChordTorus_sliceObservable N 4 m (2 * m) β
+    (Φ := fun _ => (1 : ℝ)) continuous_const
+  have hlhs : (∫ U : GaugeConfig N (kChordTorusDim 4 m (2 * m)),
+      (1 : ℝ) * boltzmannWeight β U ∂(configHaar N (kChordTorusDim 4 m (2 * m)))) =
+      partitionFunction N (kChordTorusDim 4 m (2 * m)) β := by
+    simp [partitionFunction]
+  rw [← hlhs, h1]
+  exact integral_fin4_cyclic_eq_integral_kernelTwo_sq (slice3DHaar N (2 * m))
+    (halfTorusSliceKernel N (2 * m) m β)
+    (continuous_halfTorusSliceKernel N (2 * m) m β)
+    (halfTorusSliceKernel_symm N (2 * m) m β)
+
+/-- **Unconditional Single-Torus Opposite-Slice Mutual-Information Upper Bound**:
+`a_N(2m; β) ≤ I_KL(U|_{t=0} ; U|_{t=m})` on `(2m, 4m, 4m, 4m)` for all `N : ℕ`, `m ≥ 1`, `β ∈ ℝ`. -/
+theorem singleTorusPartitionDefect_even_le_oppositeSlice_mutualInfo
+    (N m : ℕ) [NeZero m] (β : ℝ) :
+    let K := halfTorusSliceKernel N (2 * m) m β
+    let Z₂ := partitionFunction N (halfTorusDim (2 * m)) β
+    let p : SpatialSlice3DConfig N (2 * m) → SpatialSlice3DConfig N (2 * m) → ℝ :=
+      fun u₀ u₁ => (K u₀ u₁) ^ 2 / Z₂
+    let π : SpatialSlice3DConfig N (2 * m) → ℝ :=
+      fun u₀ => ∫ u₁, p u₀ u₁ ∂(slice3DHaar N (2 * m))
+    singleTorusPartitionDefect N (2 * m) β ≤
+      ∫ u₀, ∫ u₁, p u₀ u₁ * Real.log (p u₀ u₁ / (π u₀ * π u₁))
+        ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) := by
+  intro K Z₂ p π
+  have hmi := symmetricKernel_partitionDefect_le_mutualInfo
+    (μ := slice3DHaar N (2 * m))
+    (K := K)
+    (continuous_halfTorusSliceKernel N (2 * m) m β)
+    (halfTorusSliceKernel_pos N (2 * m) m β)
+    (halfTorusSliceKernel_symm N (2 * m) m β)
+  dsimp only at hmi
+  unfold singleTorusPartitionDefect
+  have hZ2 : Z₂ = ∫ u₀, ∫ u₁, (K u₀ u₁) ^ 2 ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) :=
+    partitionFunction_halfTorus_even_eq_integral_sliceKernel_sq N m β
+  have hZ4 : partitionFunction N (isoDoubleTorusDim (2 * m)) β =
+      ∫ u₀, ∫ u₂, (∫ u₁, K u₀ u₁ * K u₁ u₂ ∂(slice3DHaar N (2 * m))) ^ 2
+        ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) :=
+    partitionFunction_isoDoubleTorus_even_eq_integral_sliceKernelTwo_sq N m β
+  change Real.log Z₂ - (1 / 2 : ℝ) * Real.log (partitionFunction N (isoDoubleTorusDim (2 * m)) β) ≤ _
+  simpa only [← hZ2, ← hZ4] using hmi
+
+/-- **Unconditional Single-Torus Opposite-Slice Total-Variation `< 0.01` Criterion**:
+If `(1 / 2) ∫∫ |p(u₀, u_m) - π(u₀) π(u_m)| ≤ 498 / 100000`, then `a_N(2m; β) < 1 / 100`. -/
+theorem singleTorusPartitionDefect_even_lt_one_hundredth_of_oppositeSlice_tv_le
+    (N m : ℕ) [NeZero m] (β : ℝ)
+    (htv :
+      let K := halfTorusSliceKernel N (2 * m) m β
+      let Z₂ := partitionFunction N (halfTorusDim (2 * m)) β
+      let p : SpatialSlice3DConfig N (2 * m) → SpatialSlice3DConfig N (2 * m) → ℝ :=
+        fun u₀ u₁ => (K u₀ u₁) ^ 2 / Z₂
+      let π : SpatialSlice3DConfig N (2 * m) → ℝ :=
+        fun u₀ => ∫ u₁, p u₀ u₁ ∂(slice3DHaar N (2 * m))
+      (1 / 2 : ℝ) * (∫ u₀, ∫ u₁, |p u₀ u₁ - π u₀ * π u₁|
+        ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m))) ≤ 498 / 100000) :
+    singleTorusPartitionDefect N (2 * m) β < 1 / 100 := by
+  let K := halfTorusSliceKernel N (2 * m) m β
+  have hZ2 : partitionFunction N (halfTorusDim (2 * m)) β =
+      ∫ u₀, ∫ u₁, (K u₀ u₁) ^ 2 ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) :=
+    partitionFunction_halfTorus_even_eq_integral_sliceKernel_sq N m β
+  have hZ4 : partitionFunction N (isoDoubleTorusDim (2 * m)) β =
+      ∫ u₀, ∫ u₂, (∫ u₁, K u₀ u₁ * K u₁ u₂ ∂(slice3DHaar N (2 * m))) ^ 2
+        ∂(slice3DHaar N (2 * m)) ∂(slice3DHaar N (2 * m)) :=
+    partitionFunction_isoDoubleTorus_even_eq_integral_sliceKernelTwo_sq N m β
+  dsimp only at htv
+  rw [hZ2] at htv
+  have hlt := symmetricKernel_partitionDefect_lt_one_hundredth_of_tv_le
+    (μ := slice3DHaar N (2 * m))
+    (K := K)
+    (continuous_halfTorusSliceKernel N (2 * m) m β)
+    (halfTorusSliceKernel_pos N (2 * m) m β)
+    (halfTorusSliceKernel_symm N (2 * m) m β)
+    htv
+  unfold singleTorusPartitionDefect
+  rw [hZ2, hZ4]
+  exact hlt
 
 end TruthMines.YangMills4DMassGap
