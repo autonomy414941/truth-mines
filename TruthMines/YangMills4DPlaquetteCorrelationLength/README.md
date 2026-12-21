@@ -84,8 +84,9 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   [TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean),
   [SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean),
   [LinkReflectionGeometry.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionGeometry.lean),
-  [LinkReflectionAction.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionAction.lean), and
-  [LinkReflectionPositivity.lean](LinkReflectionPositivity.lean):
+  [LinkReflectionAction.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionAction.lean),
+  [Core LinkReflectionPositivity.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionPositivity.lean), and
+  [link reflection correlators](LinkReflectionPositivity.lean):
   compact `SU(N)` bi-invariant probability Haar measure, [4D periodic Wilson Gibbs law](../Core/MeasureTheory/GaugeTheory/FiniteVolumeWilsonMeasure.lean),
   site-hyperplane reflection positivity ($L_0 = 2 M$ with $M \ge 1$, all $\beta \in \mathbb{R}$,
   giving $|C_O(\tau)| \le C_O(0)$ and even-lag non-negativity $0 \le C_O(2t) \le C_O(0)$ for

@@ -37,12 +37,12 @@ The site statement applies to closed positive-half observables; its Wilson
 coupling need not be nonnegative. The correlator-specific zero-slice and
 infinite-volume arguments remain in their original package.
 
-[`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) gives the
-existing finite link-plane reflection, crossing links, positive-half
-support, paired configurations, and product-Haar change of variables.
-[`LinkReflectionAction.lean`](LinkReflectionAction.lean) gives the exact
-crossing plaquette action split and its matrix-entry expansion. The
-existing finite link-reflection proof uses both shared modules, and the
-infinite-volume Wilson observables directly use the shared geometry.
-The finite link positivity proof remains in the plaquette package at
-this stage.
+[`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) contains the
+existing link-plane reflection, crossing links, paired configurations,
+and Haar changes of variables. [`LinkReflectionAction.lean`](LinkReflectionAction.lean)
+splits the Wilson action and expresses the time-like crossing contribution
+in matrix entries. [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
+gives the original finite link-reflection positivity at even time extent
+`2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
+observables supported on the link-positive half. The finite shifted-Hankel
+corollaries and the actual infinite Wilson limit remain downstream.

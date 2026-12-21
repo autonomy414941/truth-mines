@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionPositivity
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.LimitLaw
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.Observables
 
