@@ -139,4 +139,19 @@ Abelian Varieties*, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#p
 for the classical recurrence. The latter reference formulates its
 module using a torsion-free quotient; the matrix proof here establishes
 the identity before taking such a quotient. This section does not
-assert ramified relations or the coprime-product relation.
+assert ramified relations.
+
+### Coprime products
+
+[UnramifiedHeckeProducts.lean](UnramifiedHeckeProducts.lean) proves
+$T_mT_n=T_{mn}$ when $m,n$ are positive, prime to the level, and
+relatively prime to each other. Each lower diagonal of the product
+has a unique pair of divisor factors. In a fixed pair, the upper
+entries $b,c$ map bijectively to the residue of
+$(m/d)c+be$ modulo $de$. Reducing modulo $e$ first determines $c$;
+the remaining congruence modulo $d$ gives $b$. A left integral
+translation subtracts the excess multiple of $de$, so it does not
+change the term in the coinvariants. Thus each determinant-$mn$
+representative contributes once on the actual integral module.
+
+See [Stein, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
