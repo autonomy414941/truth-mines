@@ -46,6 +46,7 @@ public import TruthMines.YangMills4DMassGap.JointPatchShellMatrixCriteriaAndTwoB
 public import TruthMines.YangMills4DMassGap.BoundaryInterfaceReductionAndFiniteTensorEnclosure
 public import TruthMines.YangMills4DMassGap.HybridShellHealingLinearGapAndQuadrantDependenceBridge
 public import TruthMines.YangMills4DMassGap.RescaledTwoBoxRankStabilityAndSweepFreeBoundaryBridge
+public import TruthMines.YangMills4DMassGap.KaczmarzBlockSweepContractionAndPatchPoincareBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1195,4 +1196,17 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`hasJointPatchShellCoercivity_of_sweepFreeCanonicalAnchorInterface_oneMicro`), and unified
      continuum OS mass-gap master bridge
      `exists_continuum_osQuotient_massGap_of_sweepFreeAnchorInterface_and_rescaledCoupling`.
+   - Exact Kaczmarz alternating-projection Pythagorean variance bound (`constant = 1`) and
+     one-sweep block-contraction criterion for 3D-boundary-reduced `(J)`
+     (`KaczmarzBlockSweepContractionAndPatchPoincareBridge`):
+     order-independent sequential block-sweep bound
+     `regionGibbsProject_sq_sub_foldBlockSweep_le_sum_residual_sq`
+     (`regionGibbsProject_sq_sub_canonicalActivePatchSweep_le_linearDiffQuad`, with zero `4,651`-block
+     or `16`-color factor loss!), 1-sweep centered `L²` contraction to first-order Poincaré gap
+     `one_sub_sq_mul_var_le_sq_sub_foldBlockSweep` (`kaczmarz_fortyThreePercent_contraction_ge`
+     certifying `ρ ≤ 43 / 100`), 3D-boundary-reduced one-sweep contraction + Lyapunov healing
+     `hasJointPatchShellCoercivity_of_boundaryReduced_oneSweep_contraction_and_lyapunov`
+     (`hasCenteredGaugeInvariantSlabCovarianceDecay_of_boundaryReduced_oneSweep_contraction_and_lyapunov`),
+     and unified master bridge
+     `exists_continuum_osQuotient_massGap_of_oneSweepContraction_and_rescaledCoupling`.
 -/
