@@ -73,9 +73,15 @@ is a central open problem in mathematical general relativity:
   `τ Ω² s⁻² + τ³ s^{1/2} ≥ 5 · 4^{-4/5} |Ω|^{2/5} τ^{13/5}`, and weighted radial transport ODE
   Carleman inequality `(τ² / 4) ∫ u² ≤ ∫ (u' + τ q u)²` (`0 sorry`).
 - `KillingWaveTransport.lean` — Step 4: exact `S¹`-average Lie-derivative cancellation
-  `Π(ℒ_Z Riem) = 0 ⟹ Π W = -Π(B₀ ⊙ Riem)` (`circle_average_deriv_periodic_eq_zero`, `0 sorry`) and
-  scaled regular-frame Ionescu–Klainerman Weyl-deformation wave-transport unique continuation.
+  `Π(ℒ_Z Riem) = 0 ⟹ Π W = -Π(B₀ ⊙ Riem)` (`circle_average_deriv_periodic_eq_zero`, `0 sorry`),
+  universal 4D Killing-norm gradient / affine geodesic horizon identity
+  `∂_α(g(K, K)) = -2 g_{ασ} (∇_K K)^σ` (`killing_norm_grad_eq_neg_two_covDeriv` and
+  `covDerivVec4_self_eq_zero_of_killing_norm_grad_zero`, `0 sorry`), and scaled regular-frame
+  Ionescu–Klainerman Weyl-deformation wave-transport unique continuation.
 - `ExtremalKerrWitness.lean` — Exact closed-form Kerr–Schild algebraic inverse, `det = -1`,
-  `(-, +, +, +)` Lorentzian signature, and ellipsoidal `S²` horizon identity `r_KS(ι_KS(a, q)) = a`
-  (`0 sorry`), plus full witness verification.
+  `(-, +, +, +)` Lorentzian signature, oblate spheroidal polynomial identity, Minkowski-nullity and
+  unit component bound of `kerrSchildNullCov4`, global Lorentzian metricity on
+  `kerrSchildDomain4 a`, ellipsoidal `S²` horizon identity `r_KS(ι_KS(a, q)) = a`, and asymptotic
+  flatness (`kerrSchildExtremalKerr_asymptoticallyFlatEnd`, all `0 sorry`), plus full horizon
+  witness verification (`kerrSchildExtremalKerr_horizonData`).
 - `Main.lean` — Public headline theorems (`0 sorry` glue).

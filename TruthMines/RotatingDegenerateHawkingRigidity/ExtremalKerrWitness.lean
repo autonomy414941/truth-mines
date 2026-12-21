@@ -14,14 +14,16 @@ Kerr–Schild extremal Kerr spacetime (`M = a > 0`) on `Ω_KS(a) = {x ∈ ℝ⁴
    for any Minkowski-null covector `ℓ` (`-ℓ₀² + ℓ₁² + ℓ₂² + ℓ₃² = 0`) and non-negative profile
    `H ≥ 0`, `M = η + 2 H ℓ ℓᵀ` satisfies `M * (η - 2 H (η ℓ)(η ℓ)ᵀ) = 1`, `det M = -1`, and
    `IsLorentzianMatrix4 M` (signature `(-, +, +, +)`).
-2. **Exact ellipsoidal `S²` horizon radius (`0 sorry`)**:
+2. **Exact oblate spheroidal identity, Minkowski-nullity of `kerrSchildNullCov4`, and global
+   Lorentzian metricity (`0 sorry`)**:
+   on `{x ∈ ℝ⁴ | 0 < r_KS(x)}`, `r² (r² + a²) = r² (x₁² + x₂²) + (r² + a²) x₃²`, so
+   `kerrSchildNullCov4 a x` is Minkowski-null with `|ℓ_μ(x)| ≤ 1`, and
+   `kerrSchildExtremalKerrMetric4 a` satisfies `IsLorentzianMetric4` on `kerrSchildDomain4 a`.
+3. **Exact ellipsoidal `S²` horizon radius (`0 sorry`)**:
    for every `a > 0` and every `q ∈ unitSphere2` (`‖q‖ = 1`),
-   `kerrSchildRadius4 a (kerrSchildSphereEmbed4 a q) = a`, so `ι_KS(a)` embeds `S²` globally and
-   smoothly across both poles onto the `t = 0` cross-section of `kerrSchildHorizon4 a`.
-3. **Full witness theorems (`kerrSchildExtremalKerr_horizonData`,
-   `kerrSchildExtremalKerr_asymptoticallyFlatEnd`)**:
-   `kerrSchildExtremalKerrMetric4 a` satisfies `RotatingMeanDegenerateHorizonData4` and
-   `HasAsymptoticallyFlatStationaryEnd4` on `kerrSchildDomain4 a` for every `a > 0`.
+   `kerrSchildRadius4 a (kerrSchildSphereEmbed4 a q) = a`.
+4. **Asymptotically flat stationary end (`kerrSchildExtremalKerr_asymptoticallyFlatEnd`, `0 sorry`)**
+   and full horizon witness (`kerrSchildExtremalKerr_horizonData`).
 -/
 
 @[expose] public section
@@ -125,6 +127,93 @@ theorem isLorentzianMatrix4_kerrSchildRank1Mat4 {H : ℝ} {l : Fin 4 → ℝ}
       mul_nonneg (by linarith) (sq_nonneg _)
     linarith
 
+/-! ### Oblate spheroidal Kerr–Schild identities and asymptotic flatness (`0 sorry`) -/
+
+lemma kerrSchildRadiusSq4_nonneg (a : ℝ) (x : Vec4) :
+    0 ≤ kerrSchildRadiusSq4 a x := by
+  unfold kerrSchildRadiusSq4
+  set ρ2 : ℝ := (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 - a ^ 2
+  have hle : |ρ2| ≤ Real.sqrt (ρ2 ^ 2 + 4 * a ^ 2 * (x 3) ^ 2) := by
+    rw [← Real.sqrt_sq_eq_abs ρ2]
+    apply Real.sqrt_le_sqrt
+    nlinarith [sq_nonneg (a * x 3)]
+  have hneg : -ρ2 ≤ |ρ2| := neg_le_abs ρ2
+  linarith
+
+lemma sq_kerrSchildRadius4 (a : ℝ) (x : Vec4) :
+    (kerrSchildRadius4 a x) ^ 2 = kerrSchildRadiusSq4 a x :=
+  Real.sq_sqrt (kerrSchildRadiusSq4_nonneg a x)
+
+/-- **Exact polynomial oblate spheroidal equation (`0 sorry`)**: everywhere on `ℝ⁴`,
+`r² (r² + a²) = r² (x₁² + x₂²) + (r² + a²) x₃²` for `r = kerrSchildRadius4 a x`. -/
+theorem kerrSchild_oblate_poly_eq (a : ℝ) (x : Vec4) :
+    let r := kerrSchildRadius4 a x
+    r ^ 2 * (r ^ 2 + a ^ 2) =
+      r ^ 2 * ((x 1) ^ 2 + (x 2) ^ 2) + (r ^ 2 + a ^ 2) * (x 3) ^ 2 := by
+  dsimp only
+  rw [sq_kerrSchildRadius4]
+  set r2 := kerrSchildRadiusSq4 a x
+  set ρ2 : ℝ := (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 - a ^ 2
+  have h2r : 2 * r2 - ρ2 = Real.sqrt (ρ2 ^ 2 + 4 * a ^ 2 * (x 3) ^ 2) := by
+    dsimp [r2, kerrSchildRadiusSq4, ρ2]
+    ring
+  have hsq : (2 * r2 - ρ2) ^ 2 = ρ2 ^ 2 + 4 * a ^ 2 * (x 3) ^ 2 := by
+    rw [h2r, Real.sq_sqrt (by positivity)]
+  have hquad : r2 ^ 2 - r2 * ρ2 = a ^ 2 * (x 3) ^ 2 := by linarith
+  dsimp [ρ2] at hquad
+  linarith
+
+/-- **Minkowski-nullity and unit component bound for `kerrSchildNullCov4` (`0 sorry`)**. -/
+theorem kerrSchildNullCov4_null_and_abs_le_one {a : ℝ} (ha : 0 < a) {x : Vec4}
+    (hr : 0 < kerrSchildRadius4 a x) :
+    -(kerrSchildNullCov4 a x 0) ^ 2 + (kerrSchildNullCov4 a x 1) ^ 2 +
+      (kerrSchildNullCov4 a x 2) ^ 2 + (kerrSchildNullCov4 a x 3) ^ 2 = 0 ∧
+      ∀ μ : Fin 4, |kerrSchildNullCov4 a x μ| ≤ 1 := by
+  set r := kerrSchildRadius4 a x
+  have hr2 : 0 < r ^ 2 := sq_pos_of_pos hr
+  have hra2 : 0 < r ^ 2 + a ^ 2 := by positivity
+  have hpoly : r ^ 2 * (r ^ 2 + a ^ 2) =
+      r ^ 2 * ((x 1) ^ 2 + (x 2) ^ 2) + (r ^ 2 + a ^ 2) * (x 3) ^ 2 :=
+    kerrSchild_oblate_poly_eq a x
+  have hl123 : (kerrSchildNullCov4 a x 1) ^ 2 + (kerrSchildNullCov4 a x 2) ^ 2 +
+      (kerrSchildNullCov4 a x 3) ^ 2 = 1 := by
+    simp only [kerrSchildNullCov4, Matrix.cons_val_one, Matrix.cons_val, Fin.isValue]
+    change ((r * x 1 + a * x 2) / (r ^ 2 + a ^ 2)) ^ 2 +
+      ((r * x 2 - a * x 1) / (r ^ 2 + a ^ 2)) ^ 2 + (x 3 / r) ^ 2 = 1
+    field_simp [hr.ne', hra2.ne']
+    linear_combination -(r ^ 2 + a ^ 2) * hpoly
+  have hl0 : kerrSchildNullCov4 a x 0 = 1 := rfl
+  refine ⟨by rw [hl0]; linarith, ?_⟩
+  intro μ
+  have hsq_le : (kerrSchildNullCov4 a x μ) ^ 2 ≤ 1 := by
+    fin_cases μ
+    · change (kerrSchildNullCov4 a x 0) ^ 2 ≤ 1
+      simp [hl0]
+    · change (kerrSchildNullCov4 a x 1) ^ 2 ≤ 1
+      nlinarith [hl123, sq_nonneg (kerrSchildNullCov4 a x 2), sq_nonneg (kerrSchildNullCov4 a x 3)]
+    · change (kerrSchildNullCov4 a x 2) ^ 2 ≤ 1
+      nlinarith [hl123, sq_nonneg (kerrSchildNullCov4 a x 1), sq_nonneg (kerrSchildNullCov4 a x 3)]
+    · change (kerrSchildNullCov4 a x 3) ^ 2 ≤ 1
+      nlinarith [hl123, sq_nonneg (kerrSchildNullCov4 a x 1), sq_nonneg (kerrSchildNullCov4 a x 2)]
+  rw [← Real.sqrt_sq_eq_abs]
+  calc Real.sqrt ((kerrSchildNullCov4 a x μ) ^ 2)
+      ≤ Real.sqrt 1 := Real.sqrt_le_sqrt hsq_le
+    _ = 1 := Real.sqrt_one
+
+/-- **Global 4D Lorentzian signature `(-, +, +, +)` of `kerrSchildExtremalKerrMetric4 a` on
+`kerrSchildDomain4 a` (`0 sorry`)**. -/
+theorem isLorentzianMetric4_kerrSchildExtremalKerr {a : ℝ} (ha : 0 < a) :
+    IsLorentzianMetric4 (kerrSchildExtremalKerrMetric4 a) (kerrSchildDomain4 a) := by
+  intro x hx
+  have hr : 0 < kerrSchildRadius4 a x := by
+    have h1 : a / 2 < kerrSchildRadius4 a x := hx
+    linarith
+  have hH : 0 ≤ kerrSchildProfile4 a x := by
+    unfold kerrSchildProfile4
+    positivity
+  have hnull := (kerrSchildNullCov4_null_and_abs_le_one ha hr).1
+  exact isLorentzianMatrix4_kerrSchildRank1Mat4 hH rfl hnull
+
 /-- **Exact ellipsoidal `S²` horizon radius (`0 sorry`)**: for every `a > 0` and every
 `q ∈ unitSphere2`, `kerrSchildRadius4 a (kerrSchildSphereEmbed4 a q) = a`. -/
 theorem kerrSchildRadius4_sphereEmbed {a : ℝ} (ha : 0 < a) {q : Vec3} (hq : q ∈ unitSphere2) :
@@ -155,6 +244,102 @@ theorem kerrSchildRadius4_sphereEmbed {a : ℝ} (ha : 0 < a) {q : Vec3} (hq : q 
   rw [hsum]
   exact Real.sqrt_sq ha.le
 
+lemma spatialRadius4_div_two_le_kerrSchildRadius4 {a : ℝ} (ha : 0 < a) {x : Vec4}
+    (hR : 5 * a < spatialRadius4 x) :
+    spatialRadius4 x / 2 ≤ kerrSchildRadius4 a x := by
+  have hR_pos : 0 < spatialRadius4 x := by linarith
+  have hR2 : (spatialRadius4 x) ^ 2 = (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 :=
+    Real.sq_sqrt (by positivity)
+  set ρ2 : ℝ := (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 - a ^ 2
+  have hρ2_pos : 0 < ρ2 := by
+    dsimp [ρ2]
+    nlinarith [hR, hR2, ha]
+  have hD_ge : ρ2 ≤ Real.sqrt (ρ2 ^ 2 + 4 * a ^ 2 * (x 3) ^ 2) :=
+    calc ρ2 = Real.sqrt (ρ2 ^ 2) := (Real.sqrt_sq hρ2_pos.le).symm
+      _ ≤ Real.sqrt (ρ2 ^ 2 + 4 * a ^ 2 * (x 3) ^ 2) :=
+        Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (a * x 3)])
+  have hr2_ge : (spatialRadius4 x / 2) ^ 2 ≤ kerrSchildRadiusSq4 a x := by
+    unfold kerrSchildRadiusSq4
+    nlinarith [hD_ge, hR2, hR, ha]
+  calc spatialRadius4 x / 2 = Real.sqrt ((spatialRadius4 x / 2) ^ 2) :=
+      (Real.sqrt_sq (by positivity)).symm
+    _ ≤ kerrSchildRadius4 a x := Real.sqrt_le_sqrt hr2_ge
+
+/-- **Non-Vacuity & Model-Fidelity Theorem 2 (`0 sorry`)**: for every `a > 0`, the 4D Kerr–Schild
+extremal Kerr spacetime satisfies `HasAsymptoticallyFlatStationaryEnd4` on `kerrSchildDomain4 a`
+(with exterior cutoff `R₀ = 5 a` and decay constant `C = 4 a`). -/
+theorem kerrSchildExtremalKerr_asymptoticallyFlatEnd {a : ℝ} (ha : 0 < a) :
+    HasAsymptoticallyFlatStationaryEnd4
+      (kerrSchildExtremalKerrMetric4 a)
+      kerrSchildStationaryVec4
+      (kerrSchildDomain4 a) where
+  exists_end := by
+    refine ⟨5 * a, 4 * a, by positivity, by positivity, ?_, ?_, ?_, ?_⟩
+    · -- {x | 5 * a < spatialRadius4 x} ⊆ kerrSchildDomain4 a
+      intro x hx
+      have hR : 5 * a < spatialRadius4 x := hx
+      have hr_ge := spatialRadius4_div_two_le_kerrSchildRadius4 ha hR
+      change a / 2 < kerrSchildRadius4 a x
+      linarith
+    · -- T x = basisVec4 0
+      intro _ _
+      rfl
+    · -- killingNorm4 T g x < 0 for 5 * a < spatialRadius4 x
+      intro x hR
+      have hr_ge := spatialRadius4_div_two_le_kerrSchildRadius4 ha hR
+      set r := kerrSchildRadius4 a x
+      have hr_gt : (5 / 2 : ℝ) * a < r := by linarith
+      have hr_pos : 0 < r := by linarith
+      have hH_le : kerrSchildProfile4 a x ≤ a / r := by
+        unfold kerrSchildProfile4
+        rw [div_le_div_iff₀ (by positivity) hr_pos]
+        have h1 : a * r ^ 3 * r = a * r ^ 4 := by ring
+        rw [h1]
+        nlinarith [ha, sq_nonneg (a * x 3), pow_pos hr_pos 2]
+      have hH_lt : kerrSchildProfile4 a x < 2 / 5 := by
+        have har : a / r < 2 / 5 := by
+          rw [div_lt_div_iff₀ hr_pos (by norm_num)]
+          linarith
+        linarith
+      have hkn : killingNorm4 kerrSchildStationaryVec4 (kerrSchildExtremalKerrMetric4 a) x =
+          -1 + 2 * kerrSchildProfile4 a x := by
+        unfold killingNorm4 quadForm4 bilinForm4 kerrSchildStationaryVec4
+          kerrSchildExtremalKerrMetric4 minkowskiMat4 kerrSchildNullCov4
+        simp only [Fin.sum_univ_four]
+        simp [basisVec4]
+      rw [hkn]
+      linarith
+    · -- |g_{μν}(x) - η_{μν}| ≤ (4 a) / spatialRadius4 x
+      intro x hR μ ν
+      have hR_pos : 0 < spatialRadius4 x := by linarith
+      have hr_ge := spatialRadius4_div_two_le_kerrSchildRadius4 ha hR
+      set r := kerrSchildRadius4 a x
+      have hr_pos : 0 < r := by linarith
+      have hH_nonneg : 0 ≤ kerrSchildProfile4 a x := by
+        unfold kerrSchildProfile4; positivity
+      have hH_le : kerrSchildProfile4 a x ≤ a / r := by
+        unfold kerrSchildProfile4
+        rw [div_le_div_iff₀ (by positivity) hr_pos]
+        nlinarith [ha, sq_nonneg (a * x 3), pow_pos hr_pos 2]
+      have har_le : a / r ≤ (2 * a) / spatialRadius4 x := by
+        rw [div_le_div_iff₀ hr_pos hR_pos]
+        nlinarith [ha, hr_ge]
+      have hl_abs := (kerrSchildNullCov4_null_and_abs_le_one ha hr_pos).2
+      have hdiff : kerrSchildExtremalKerrMetric4 a x μ ν - minkowskiMat4 μ ν =
+          2 * kerrSchildProfile4 a x * kerrSchildNullCov4 a x μ *
+            kerrSchildNullCov4 a x ν := by
+        unfold kerrSchildExtremalKerrMetric4
+        ring
+      rw [hdiff, abs_mul, abs_mul, abs_of_nonneg (mul_nonneg (by norm_num) hH_nonneg)]
+      have hprod_le : |kerrSchildNullCov4 a x μ| * |kerrSchildNullCov4 a x ν| ≤ 1 := by
+        nlinarith [hl_abs μ, hl_abs ν, abs_nonneg (kerrSchildNullCov4 a x μ),
+          abs_nonneg (kerrSchildNullCov4 a x ν)]
+      have h1 : 2 * kerrSchildProfile4 a x * |kerrSchildNullCov4 a x μ| *
+          |kerrSchildNullCov4 a x ν| ≤ 2 * kerrSchildProfile4 a x := by
+        nlinarith [hH_nonneg, hprod_le]
+      have h2 : 2 * ((2 * a) / spatialRadius4 x) = (4 * a) / spatialRadius4 x := by ring
+      linarith
+
 /-- **Non-Vacuity & Model-Fidelity Theorem 1**: for every spin parameter `a > 0`, the global
 pole-free 4D Kerr–Schild extremal Kerr spacetime (`M = a`) on `kerrSchildDomain4 a` satisfies all
 entry hypotheses of `RotatingMeanDegenerateHorizonData4`. -/
@@ -167,15 +352,6 @@ theorem kerrSchildExtremalKerr_horizonData {a : ℝ} (ha : 0 < a) :
       (kerrSchildHorizon4 a)
       (kerrSchildHorizonDefFn4 a)
       (kerrSchildSphereEmbed4 a) := by
-  sorry
-
-/-- **Non-Vacuity & Model-Fidelity Theorem 2**: for every `a > 0`, the 4D Kerr–Schild extremal Kerr
-spacetime satisfies `HasAsymptoticallyFlatStationaryEnd4` on `kerrSchildDomain4 a`. -/
-theorem kerrSchildExtremalKerr_asymptoticallyFlatEnd {a : ℝ} (ha : 0 < a) :
-    HasAsymptoticallyFlatStationaryEnd4
-      (kerrSchildExtremalKerrMetric4 a)
-      kerrSchildStationaryVec4
-      (kerrSchildDomain4 a) := by
   sorry
 
 end TruthMines.RotatingDegenerateHawkingRigidity
