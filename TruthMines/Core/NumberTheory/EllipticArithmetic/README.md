@@ -89,3 +89,24 @@ Core entry point now has one repository dependency,
 `LocalMinimalPolynomials`, and no Sprung dependencies. The existing
 coefficient proof still uses these theorems, but changes to signed
 interpolation no longer invalidate their separate Lean modules.
+
+### Rational Euler-product coefficients
+
+`LFunction/RationalEulerCoefficients.lean` consolidates the existing
+multiplicativity and prime-power coefficient identity for Mathlib's
+`WeierstrassCurve.LFunction`, using the canonical p-adic factor proved
+in `LFunction.RationalEuler`. The original Sprung definition
+`EulerBounds.globalCoeff` and theorem `WeierstrassSigned.local_product`
+remain in `SprungChromaticConjectures/EllipticModularLFunctionBridge.lean`;
+the latter now invokes these two Core results. The shared p-adic
+integer residue cardinality used by both this bridge and the existing
+Sprung Hasse inequality is transported from `Core.NumberTheory.Arith.Local.card_res_qp`
+via the canonical `equivZp`. Finiteness of the set of places
+with bounded residue-field size is obtained from Mathlib's
+Northcott instance for absolute ideal norms, via the quotient equivalence
+induced by `𝓞 ℚ ≃+* ℤ`.
+
+These coefficient results are unconditional and import no Sprung module.
+They do not provide analytic continuation or assume equality to the
+Fourier coefficients of a modular form; that hypothesis remains with
+signed interpolation.
