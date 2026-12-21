@@ -296,7 +296,7 @@ private lemma ideal_le_prod_of_forall_le {R : Type*} [CommRing R] [IsDedekindDom
 for any number field `K` with `Infinite (𝓞 K)ˣ`, there exists `C_GM ≥ 1` such that for every
 `Y ≥ 1` and every `Finset` `S` of prime ideals `𝔭` of `𝓞 K` with
 `Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ Y`, we have `(S.card : ℝ) ≤ C_GM * (Y : ℝ) ^ 2`. -/
-private lemma card_primes_small_unitRange_le (K : Type*) [Field K] [NumberField K]
+lemma card_primes_small_unitRange_le (K : Type*) [Field K] [NumberField K]
     [Infinite (𝓞 K)ˣ] :
     ∃ C_GM : ℝ, 1 ≤ C_GM ∧
       ∀ (Y : ℕ), 1 ≤ Y →
