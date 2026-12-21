@@ -21,6 +21,11 @@ are locally lattice translations. This gives the analytic Mathlib
 manifold structure and proves that the period normalizer and its inverse
 are analytic for these structures.
 
+`ComplexTori/GenusOne.lean` connects the normalized one-dimensional
+period lattice with the pair of periods and exponential membership
+criterion used by the BSD regulator. The previous period-set API is the
+carrier of the native integer submodule.
+
 This development states the period theorem for a marked lattice. It does
 not assert the algebraicity of the torus, existence of a polarizing line
 bundle, or any Hodge-cohomology theorem.
