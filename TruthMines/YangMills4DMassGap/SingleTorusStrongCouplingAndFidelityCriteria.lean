@@ -2228,6 +2228,67 @@ theorem tendsto_singleTorusPartitionDefect_atTop_zero
 
 end SlabClassicalDecidable
 
+/-- **Unconditional `a_N(b; β) ≤ 0.01` Threshold Theorem at Positive Strong Coupling**:
+For every `N : ℕ` and every positive coupling `0 ≤ β` satisfying `18 * tanh β < 1`, there exists an
+explicit cutoff `B ≥ 1` such that `|singleTorusPartitionDefect N b β| ≤ 1 / 100` (in particular
+`singleTorusPartitionDefect N b β ≤ 0.01 < a_crit`) for all torus sizes `b ≥ B`. -/
+theorem exists_abs_singleTorusPartitionDefect_le_one_hundredth
+    (N : ℕ) {β : ℝ} (hβ : 0 ≤ β) (hDob : 18 * Real.tanh β < 1) :
+    ∃ B : ℕ, ∃ (hB : 1 ≤ B), ∀ (b : ℕ) (hb : B ≤ b),
+      haveI : NeZero b := ⟨by omega⟩
+      |singleTorusPartitionDefect N b β| ≤ (1 : ℝ) / 100 := by
+  have htend := tendsto_singleTorusPartitionDefect_atTop_zero N hβ hDob
+  rcases (Metric.tendsto_atTop.mp htend) ((1 : ℝ) / 100) (by norm_num) with ⟨B0, hB0⟩
+  refine ⟨max 1 B0, le_max_left 1 B0, fun b hb => ?_⟩
+  have hb1 : 1 ≤ b := le_trans (le_max_left 1 B0) hb
+  have hb_ne : b ≠ 0 := by omega
+  have hlt := hB0 b (le_trans (le_max_right 1 B0) hb)
+  rw [Real.dist_eq, sub_zero] at hlt
+  simp only [hb_ne, ↓reduceDIte] at hlt
+  exact le_of_lt hlt
+
+/-- **Three-Piece Vertical-Ray Scale-Bridging Master Bound for `a_N(b; β)`**:
+For every `N : ℕ`, every torus size `b ≥ 4`, and every decomposition `0 ≤ β₀ ≤ β₁ ≤ β` of the
+vertical coupling ray into:
+1. a positive strong-coupling anchor `[0, β₀]` with `18 * tanh β₀ < 1` (unconditionally bounded by
+   `384 * b⁴ * β₀ * (18 * tanh β₀) ^ (b / 2 - 2)`),
+2. a fixed bare-coupling intermediate crossover valley `[β₀, β₁]` with finite-size plaquette excess
+   `avgPlaquetteTrace(b, 2b³; β') - avgPlaquetteTrace([2b]⁴; β') ≤ ε_valley`, and
+3. a physical scaling window `[β₁, β]` (of `O(1)` width `β - β₁` along `L(β) ≍ D / a(β)`) with
+   plaquette excess `≤ ε_scale`,
+the single-torus partition-function defect satisfies
+`singleTorusPartitionDefect N b β ≤
+  384 * b⁴ * β₀ * (18 * tanh β₀) ^ (b / 2 - 2) +
+  48 * b⁴ * (β₁ - β₀) * ε_valley + 48 * b⁴ * (β - β₁) * ε_scale`. -/
+theorem singleTorusPartitionDefect_le_threePiece_verticalRay
+    (N b : ℕ) (hb : 4 ≤ b) {β₀ β₁ β ε_valley ε_scale : ℝ}
+    (hβ₀ : 0 ≤ β₀) (hDob₀ : 18 * Real.tanh β₀ < 1)
+    (h₀₁ : β₀ ≤ β₁) (h₁₂ : β₁ ≤ β)
+    (hvalley : ∀ β' ∈ Set.Icc β₀ β₁,
+      haveI : NeZero b := ⟨by omega⟩
+      avgPlaquetteTrace N (halfTorusDim b) β' -
+        avgPlaquetteTrace N (isoDoubleTorusDim b) β' ≤ ε_valley)
+    (hscale : ∀ β' ∈ Set.Icc β₁ β,
+      haveI : NeZero b := ⟨by omega⟩
+      avgPlaquetteTrace N (halfTorusDim b) β' -
+        avgPlaquetteTrace N (isoDoubleTorusDim b) β' ≤ ε_scale) :
+    haveI : NeZero b := ⟨by omega⟩
+    singleTorusPartitionDefect N b β ≤
+      384 * (b : ℝ) ^ 4 * β₀ * (18 * Real.tanh β₀) ^ (b / 2 - 2) +
+        48 * (b : ℝ) ^ 4 * (β₁ - β₀) * ε_valley +
+        48 * (b : ℝ) ^ 4 * (β - β₁) * ε_scale := by
+  have : NeZero b := ⟨by omega⟩
+  have hpiece1 : singleTorusPartitionDefect N b β₀ ≤
+      384 * (b : ℝ) ^ 4 * β₀ * (18 * Real.tanh β₀) ^ (b / 2 - 2) :=
+    (le_abs_self _).trans (abs_singleTorusPartitionDefect_le_strongCoupling N b hb hβ₀ hDob₀)
+  have hpiece2 : singleTorusPartitionDefect N b β₁ ≤
+      singleTorusPartitionDefect N b β₀ + 48 * (b : ℝ) ^ 4 * (β₁ - β₀) * ε_valley :=
+    singleTorusPartitionDefect_le_of_anchor_and_plaquetteExcess N b h₀₁ hvalley
+  have hpiece3 : singleTorusPartitionDefect N b β ≤
+      singleTorusPartitionDefect N b β₁ + 48 * (b : ℝ) ^ 4 * (β - β₁) * ε_scale :=
+    singleTorusPartitionDefect_le_of_anchor_and_plaquetteExcess N b h₁₂ hscale
+  linarith
+
 /-! ## Section 4: Quarter-Cut Isotropic `χ² ≥ tanh a`, Opposite-Cut Bhattacharyya / TV Bounds,
     and Circular `χ²` Trace Convexity -/
 
