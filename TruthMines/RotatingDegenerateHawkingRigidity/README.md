@@ -100,8 +100,10 @@ is a central open problem in mathematical general relativity:
   (`raychaudhuri_zero_shear_of_non_expanding`, `0 sorry`), stationary-to-intrinsic horizon shift
   decomposition and intrinsic `S²` shift Killing theorem from vanishing second fundamental form
   (`stationary_orthog_horizon_null_normal`, `horizon_null_normal_properties_on_section`,
-  `sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null`, and
-  `intrinsic_section_shift_killing_of_zero_second_fundamental_form`, `0 sorry`), zero orbit-mean
+  `sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null`,
+  `intrinsic_section_shift_killing_of_zero_second_fundamental_form`,
+  `stationary_collinear_with_lorentzGrad4_along_flow`, and
+  `exists_nonzero_sectionShiftVec4_of_rotating`, `0 sorry`), zero orbit-mean
   surface gravity from `totalSurfaceGravityIntegral4 = 0`
   (`zero_orbit_mean_of_total_surface_gravity_zero`, `0 sorry`), Hollands–Ishibashi periodic
   reslicing ODE and pointwise `α̃ ≡ 0` elimination (`hollands_ishibashi_periodic_reslicing_ode` and
@@ -129,11 +131,18 @@ is a central open problem in mathematical general relativity:
   (`riemann4_divergence_eq_zero_of_einsteinVacuum`, `covDeriv2_13_ricci_comm`, and
   `penrose_einstein_vacuum_riemann_wave_equation`, `0 sorry`), exact 4D linearized pure-vacuum
   Einstein / Lichnerowicz equation, linearized Riemann divergence, linearized Penrose curvature wave
-  equation for `ℒ_Z Riem`, and Ionescu–Klainerman modified curvature deformation-curl Palatini
-  cancellation `(ℒ_Z Γ)^σ_{αb} - (∇_α B_IK)^σ_b = (1/2) P_IK^σ_{bα}`
+  equation for `ℒ_Z Riem`, Ionescu–Klainerman modified curvature deformation-curl Palatini
+  cancellation `(ℒ_Z Γ)^σ_{αb} - (∇_α B_IK)^σ_b = (1/2) P_IK^σ_{bα}`, closed derivative-loss-free
+  modified curvature wave equation `□_g W_IK = M(B_IK, ∇B_IK, P_IK, ∇P_IK, W_IK)`, closed geodesic
+  transport system for `(B_IK, Ḃ_IK, P_IK)` along `L₀`, Killing recovery `B_IK = 0 ⟹ ℒ_Z g = 0`,
+  adapted `S¹`-orbit reduction `∫ W_IK = ∫ (B_IK ⊙ Riem)`, and all-order horizon jet propagation
+  to `(A_aux, B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK, ∂W_IK)`
   (`linearized_einstein_vacuum_of_ricci_zero`, `linearized_riemann4_divergence_of_einsteinVacuum`,
-  `linearized_penrose_wave_equation_lieDerivRiemann4`, and
-  `ionescu_klainerman_palatini_cancellation`, `0 sorry`), exact 4D transverse null-geodesic
+  `linearized_penrose_wave_equation_lieDerivRiemann4`, `ionescu_klainerman_palatini_cancellation`,
+  `lieDerivMetric4_eq_symm_ikDeformB4`, `isKillingField4_of_ikDeformB4_eq_zero`,
+  `covDeriv12_palatini_cancellation`, `ionescu_klainerman_modified_curvature_wave_equation`,
+  `ionescu_klainerman_transport_equations`, `adapted_orbit_integral_ikModifiedCurvature4`, and
+  `all_transverse_jets_ikSystem_of_metric_jets`, `0 sorry`), exact 4D transverse null-geodesic
   transport ODE system for `π = ℒ_Z g`, `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`, and full `(ℒ_Z Γ)^σ_{αb}`
   (`transverse_geodesic_transport_lieDerivMetric4`,
   `transverse_geodesic_transport_lieDerivChristoffel4`, and

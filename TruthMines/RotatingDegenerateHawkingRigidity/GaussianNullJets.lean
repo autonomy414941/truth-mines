@@ -1,5 +1,9 @@
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -1412,6 +1416,402 @@ theorem intrinsic_section_shift_killing_of_zero_second_fundamental_form
     simp only [Fin.sum_univ_four]; ring
   rw [hcov_add E₁, hcov_add E₂, bilinForm4_add_left, bilinForm4_add_left] at hT_skew
   linarith [hT_skew, hN_sff_zero]
+
+private lemma pderiv4_comm_of_contDiffOn_gnj {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {x : Vec4} (hx : x ∈ U) (α β : Fin 4) :
+    pderiv4 α (pderiv4 β f) x = pderiv4 β (pderiv4 α f) x := by
+  have h2 : ContDiffAt ℝ 2 f x :=
+    (hf.contDiffAt (hOpen.mem_nhds hx)).of_le (by simp)
+  have hp : ∀ μ ν : Fin 4, pderiv4 μ (pderiv4 ν f) x =
+      fderiv ℝ (fderiv ℝ f) x (basisVec4 μ) (basisVec4 ν) := by
+    intro μ ν
+    unfold pderiv4
+    have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
+      (h2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+    have hcomp : HasFDerivAt (fun z => fderiv ℝ f z (basisVec4 ν))
+        (((ContinuousLinearMap.apply ℝ ℝ (basisVec4 ν)).comp (fderiv ℝ (fderiv ℝ f) x))) x :=
+      (ContinuousLinearMap.apply ℝ ℝ (basisVec4 ν)).hasFDerivAt.comp x hd.hasFDerivAt
+    rw [hcomp.fderiv]
+    rfl
+  rw [hp α β, hp β α]
+  exact h2.isSymmSndFDerivAt (by norm_num) (basisVec4 α) (basisVec4 β)
+
+private lemma contDiffOn_pderiv4_gnj {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (μ : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ f) U := by
+  have hdf : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ f) U :=
+    hf.fderiv_of_isOpen hOpen (by simp)
+  exact (ContinuousLinearMap.apply ℝ ℝ (basisVec4 μ)).contDiff.comp_contDiffOn hdf
+
+/-- **Stationary Collinearity Propagation Along Complete Killing Orbits (`0 sorry`)**:
+Under `RotatingMeanDegenerateHorizonData4`, if `T(p) = c • lorentzGrad4 g f_H p` at `p ∈ Ω`, then
+`T(ΦT s p) = c • lorentzGrad4 g f_H (ΦT s p)` for every `s ∈ ℝ`. -/
+theorem stationary_collinear_with_lorentzGrad4_along_flow
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    {p : Vec4} (hp_Ω : p ∈ Ω) {c : ℝ}
+    (hp_coll : T p = c • lorentzGrad4 g f_H p) (s : ℝ) :
+    T (ΦT s p) = c • lorentzGrad4 g f_H (ΦT s p) := by
+  have hOpen : IsOpen Ω := hData.vacuum.isOpen_domain
+  have hT_coord : ∀ σ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => T z σ) Ω := fun σ =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) σ)).clm_apply hData.smooth_T
+  let ω_c : Vec4 → Fin 4 → ℝ := fun z μ =>
+    (∑ τ : Fin 4, g z μ τ * T z τ) - c * pderiv4 μ f_H z
+  have hω_iff : ∀ z ∈ Ω, (∀ μ : Fin 4, ω_c z μ = 0) ↔ T z = c • lorentzGrad4 g f_H z := by
+    intro z hz
+    have hLor := hData.vacuum.lorentzian z hz
+    have hdet : (g z).det ≠ 0 := hLor.det_neg.ne
+    have hinv_l : (g z)⁻¹ * g z = 1 :=
+      Matrix.nonsing_inv_mul (g z) (isUnit_iff_ne_zero.mpr hdet)
+    have hinv_r : g z * (g z)⁻¹ = 1 :=
+      Matrix.mul_nonsing_inv (g z) (isUnit_iff_ne_zero.mpr hdet)
+    constructor
+    · intro h0
+      ext σ
+      have hsum : ∑ μ : Fin 4, (g z)⁻¹ σ μ * ω_c z μ = 0 := by
+        simp_rw [h0, mul_zero]; simp
+      dsimp only [ω_c] at hsum
+      have hlhs : ∑ μ : Fin 4, (g z)⁻¹ σ μ * (∑ τ : Fin 4, g z μ τ * T z τ) = T z σ := by
+        calc ∑ μ : Fin 4, (g z)⁻¹ σ μ * (∑ τ : Fin 4, g z μ τ * T z τ)
+            = ∑ τ : Fin 4, ((g z)⁻¹ * g z) σ τ * T z τ := by
+                simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
+          _ = T z σ := by rw [hinv_l]; simp [Matrix.one_apply]
+      have hrhs : ∑ μ : Fin 4, (g z)⁻¹ σ μ * (c * pderiv4 μ f_H z) =
+          (c • lorentzGrad4 g f_H z) σ := by
+        unfold lorentzGrad4
+        simp only [PiLp.smul_apply, smul_eq_mul, WithLp.equiv_symm_apply, Fin.sum_univ_four]
+        ring
+      have hsub : (∑ μ : Fin 4, (g z)⁻¹ σ μ * (∑ τ : Fin 4, g z μ τ * T z τ)) -
+          (∑ μ : Fin 4, (g z)⁻¹ σ μ * (c * pderiv4 μ f_H z)) = 0 := by
+        rw [← Finset.sum_sub_distrib]
+        convert hsum using 2 with μ _
+        ring
+      linarith [hsub, hlhs, hrhs]
+    · intro hTz μ
+      dsimp only [ω_c]
+      simp_rw [hTz]
+      unfold lorentzGrad4
+      simp only [PiLp.smul_apply, smul_eq_mul, WithLp.equiv_symm_apply]
+      have hmul : ∑ τ : Fin 4, g z μ τ * (c * ∑ ν : Fin 4, (g z)⁻¹ τ ν * pderiv4 ν f_H z) =
+          c * ∑ ν : Fin 4, (g z * (g z)⁻¹) μ ν * pderiv4 ν f_H z := by
+        simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
+      rw [hmul, hinv_r]
+      simp [Matrix.one_apply]
+  have hω_smooth : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ω_c z μ) Ω := fun μ =>
+    (ContDiffOn.sum fun τ _ => (hData.vacuum.smooth μ τ).mul (hT_coord τ)).sub
+      (contDiffOn_const.mul (contDiffOn_pderiv4_gnj hOpen hData.smooth_fH μ))
+  -- Exact Lie-derivative cancellation (ℒ_T ω_c)_μ = 0 on Ω
+  have hω_lie : ∀ z ∈ Ω, ∀ μ : Fin 4,
+      (∑ σ : Fin 4, T z σ * pderiv4 σ (fun w => ω_c w μ) z) =
+        - ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) z * ω_c z σ := by
+    intro z hz μ
+    have hgd : ∀ a b : Fin 4, DifferentiableAt ℝ (fun w => g w a b) z := fun a b =>
+      ((hData.vacuum.smooth a b).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
+    have hTd : ∀ a : Fin 4, DifferentiableAt ℝ (fun w => T w a) z := fun a =>
+      ((hT_coord a).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
+    have hpfd : ∀ a : Fin 4, DifferentiableAt ℝ (pderiv4 a f_H) z := fun a =>
+      ((contDiffOn_pderiv4_gnj hOpen hData.smooth_fH a).contDiffAt (hOpen.mem_nhds hz)).differentiableAt
+        (by simp)
+    have hp_α : ∀ σ : Fin 4,
+        pderiv4 σ (fun w => ∑ τ : Fin 4, g w μ τ * T w τ) z =
+          ∑ τ : Fin 4, (pderiv4 σ (fun w => g w μ τ) z * T z τ +
+            g z μ τ * pderiv4 σ (fun w => T w τ) z) := by
+      intro σ
+      have hhas : HasFDerivAt (fun w => ∑ τ : Fin 4, g w μ τ * T w τ)
+          (∑ τ ∈ (univ : Finset (Fin 4)),
+            (g z μ τ • fderiv ℝ (fun w => T w τ) z + T z τ • fderiv ℝ (fun w => g w μ τ) z)) z :=
+        HasFDerivAt.fun_sum fun τ _ => (hgd μ τ).hasFDerivAt.mul (hTd τ).hasFDerivAt
+      unfold pderiv4
+      rw [hhas.fderiv]
+      simp only [_root_.sum_apply, _root_.add_apply, _root_.smul_apply, smul_eq_mul]
+      refine Finset.sum_congr rfl fun τ _ => by ring
+    have hp_Tf :
+        ∑ σ : Fin 4, (pderiv4 μ (fun w => T w σ) z * pderiv4 σ f_H z +
+          T z σ * pderiv4 σ (pderiv4 μ f_H) z) = 0 := by
+      let tf : Vec4 → ℝ := fun w => ∑ σ : Fin 4, T w σ * pderiv4 σ f_H w
+      have hev : tf =ᶠ[nhds z] fun _ => (0 : ℝ) := by
+        filter_upwards [hOpen.mem_nhds hz] with w hw
+        exact (stationary_orthog_horizon_null_normal hData hw).1
+      have hd0 : fderiv ℝ tf z (basisVec4 μ) = 0 := by
+        rw [hev.fderiv_eq]; simp
+      have hhas : HasFDerivAt tf
+          (∑ σ ∈ (univ : Finset (Fin 4)),
+            (T z σ • fderiv ℝ (pderiv4 σ f_H) z + pderiv4 σ f_H z • fderiv ℝ (fun w => T w σ) z)) z :=
+        HasFDerivAt.fun_sum fun σ _ => (hTd σ).hasFDerivAt.mul (hpfd σ).hasFDerivAt
+      rw [hhas.fderiv] at hd0
+      simp only [_root_.sum_apply, _root_.add_apply, _root_.smul_apply, smul_eq_mul] at hd0
+      have hsum0 : ∑ σ : Fin 4,
+          (T z σ * pderiv4 μ (pderiv4 σ f_H) z +
+           pderiv4 σ f_H z * pderiv4 μ (fun w => T w σ) z) = 0 := hd0
+      have hcomm : ∀ σ : Fin 4, pderiv4 μ (pderiv4 σ f_H) z = pderiv4 σ (pderiv4 μ f_H) z :=
+        fun σ => pderiv4_comm_of_contDiffOn_gnj hOpen hData.smooth_fH hz μ σ
+      simp_rw [hcomm] at hsum0
+      have hre : ∑ σ : Fin 4, (pderiv4 μ (fun w => T w σ) z * pderiv4 σ f_H z +
+          T z σ * pderiv4 σ (pderiv4 μ f_H) z) =
+        ∑ σ : Fin 4, (T z σ * pderiv4 σ (pderiv4 μ f_H) z +
+          pderiv4 σ f_H z * pderiv4 μ (fun w => T w σ) z) :=
+        Finset.sum_congr rfl fun σ _ => by ring
+      linarith [hsum0, hre]
+    have hp_ω : ∀ σ : Fin 4,
+        pderiv4 σ (fun w => ω_c w μ) z =
+          (∑ τ : Fin 4, (pderiv4 σ (fun w => g w μ τ) z * T z τ +
+            g z μ τ * pderiv4 σ (fun w => T w τ) z)) -
+          c * pderiv4 σ (pderiv4 μ f_H) z := by
+      intro σ
+      let α_fn : Vec4 → ℝ := fun w => ∑ τ : Fin 4, g w μ τ * T w τ
+      let β_fn : Vec4 → ℝ := fun w => c * pderiv4 μ f_H w
+      have hαd : DifferentiableAt ℝ α_fn z :=
+        DifferentiableAt.fun_sum fun τ _ => (hgd μ τ).fun_mul (hTd τ)
+      have hβ_has : HasFDerivAt β_fn (c • fderiv ℝ (pderiv4 μ f_H) z) z :=
+        (hpfd μ).hasFDerivAt.const_mul c
+      have hsub_has : HasFDerivAt (fun w => α_fn w - β_fn w)
+          (fderiv ℝ α_fn z - c • fderiv ℝ (pderiv4 μ f_H) z) z :=
+        hαd.hasFDerivAt.sub hβ_has
+      change fderiv ℝ (fun w => α_fn w - β_fn w) z (basisVec4 σ) = _
+      rw [hsub_has.fderiv]
+      simp only [_root_.sub_apply, _root_.smul_apply, smul_eq_mul]
+      change pderiv4 σ α_fn z - c * pderiv4 σ (pderiv4 μ f_H) z = _
+      rw [hp_α σ]
+    have hkill_sum :
+        ∑ τ : Fin 4, lieDerivMetric4 T g z μ τ * T z τ = 0 := by
+      refine Finset.sum_eq_zero fun τ _ => by rw [hData.killing_T z hz μ τ, zero_mul]
+    unfold lieDerivMetric4 at hkill_sum
+    simp_rw [hp_ω]
+    have halg :
+        (∑ σ : Fin 4, T z σ *
+          ((∑ τ : Fin 4, (pderiv4 σ (fun w => g w μ τ) z * T z τ +
+            g z μ τ * pderiv4 σ (fun w => T w τ) z)) -
+           c * pderiv4 σ (pderiv4 μ f_H) z)) +
+        (∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) z * ω_c z σ) =
+        (∑ τ : Fin 4,
+          ((∑ σ : Fin 4, T z σ * pderiv4 σ (fun w => g w μ τ) z) +
+           (∑ σ : Fin 4, g z σ τ * pderiv4 μ (fun w => T w σ) z) +
+           (∑ σ : Fin 4, g z μ σ * pderiv4 τ (fun w => T w σ) z)) * T z τ) -
+        c * (∑ σ : Fin 4, (pderiv4 μ (fun w => T w σ) z * pderiv4 σ f_H z +
+          T z σ * pderiv4 σ (pderiv4 μ f_H) z)) := by
+      dsimp only [ω_c]
+      simp only [Fin.sum_univ_four]; ring
+    rw [hkill_sum, hp_Tf, mul_zero, sub_zero] at halg
+    linarith [halg]
+  -- Differentiate V_μ(r) = ω_c (ΦT r p) μ and E(r) = ∑_μ V_μ(r)² along ℝ
+  let γ : ℝ → Vec4 := fun r => ΦT r p
+  have hγ_mem : ∀ r : ℝ, γ r ∈ Ω := fun r => hData.flow_mapsTo r hp_Ω
+  have hγ_deriv : ∀ r : ℝ, HasDerivAt γ (T (γ r)) r := by
+    intro r
+    apply hasDerivAt_vec4_of_coords
+    intro σ
+    have h0 : HasDerivAt (fun h : ℝ => ΦT h (γ r) σ) (T (γ r) σ) 0 :=
+      hData.flow_generator (γ r) (hγ_mem r) σ
+    let sh : ℝ → ℝ := fun t => t - r
+    have hsub : HasDerivAt sh 1 r := by
+      simpa [sh] using (hasDerivAt_id r).sub_const r
+    have h0' : HasDerivAt (fun h : ℝ => ΦT h (γ r) σ) (T (γ r) σ) (sh r) := by
+      dsimp [sh]; rw [sub_self]; exact h0
+    have hcomp : HasDerivAt (fun t : ℝ => ΦT (sh t) (γ r) σ) (T (γ r) σ * 1) r :=
+      h0'.comp r hsub
+    rw [mul_one] at hcomp
+    have hfn_eq : (fun t : ℝ => ΦT (sh t) (γ r) σ) = fun t : ℝ => γ t σ := by
+      ext t
+      dsimp [γ, sh]
+      rw [← hData.flow_add (t - r) r p hp_Ω, sub_add_cancel]
+    rwa [hfn_eq] at hcomp
+  let V : Fin 4 → ℝ → ℝ := fun μ r => ω_c (γ r) μ
+  have hV_deriv : ∀ (μ : Fin 4) (r : ℝ),
+      HasDerivAt (V μ) (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r) r := by
+    intro μ r
+    have hω_d : DifferentiableAt ℝ (fun z => ω_c z μ) (γ r) :=
+      ((hω_smooth μ).contDiffAt (hOpen.mem_nhds (hγ_mem r))).differentiableAt (by simp)
+    have hc := hasDerivAt_comp_vec4_scalar hω_d (hγ_deriv r)
+    have hval : (∑ σ : Fin 4, (T (γ r)) σ * pderiv4 σ (fun z => ω_c z μ) (γ r)) =
+        - ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r :=
+      hω_lie (γ r) (hγ_mem r) μ
+    rwa [hval] at hc
+  let E : ℝ → ℝ := fun r => ∑ μ : Fin 4, (V μ r) ^ 2
+  have hE0 : E 0 = 0 := by
+    have h0_mem : γ 0 = p := hData.flow_zero p hp_Ω
+    have hω0 := (hω_iff p hp_Ω).mpr hp_coll
+    dsimp [E, V]
+    rw [h0_mem]
+    simp_rw [hω0, sq]; simp
+  have hE_nonneg : ∀ r : ℝ, 0 ≤ E r := fun r =>
+    Finset.sum_nonneg fun μ _ => sq_nonneg (V μ r)
+  have hE_deriv : ∀ r : ℝ,
+      HasDerivAt E
+        (∑ μ : Fin 4, 2 * V μ r * (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r)) r := by
+    intro r
+    have hsq : ∀ μ : Fin 4,
+        HasDerivAt (fun t => (V μ t) ^ 2)
+          (2 * V μ r * (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r)) r := by
+      intro μ
+      have hm := (hV_deriv μ r).pow 2
+      convert hm using 1
+      ring
+    exact HasDerivAt.fun_sum fun μ _ => hsq μ
+  -- Continuity of r ↦ pderiv4 μ (T^σ) (γ r) gives a uniform bound K on [min 0 s, max 0 s]
+  have hγ_cont : Continuous γ :=
+    continuous_iff_continuousAt.mpr fun r => (hγ_deriv r).continuousAt
+  let a_lo : ℝ := min 0 s
+  let b_hi : ℝ := max 0 s
+  let rateFn : ℝ → ℝ := fun r =>
+    1 + 2 * ∑ μ : Fin 4, ∑ σ : Fin 4, |pderiv4 μ (fun w => T w σ) (γ r)|
+  have hrate_cont : Continuous rateFn := by
+    refine continuous_const.add (continuous_const.mul (continuous_finsetSum univ fun μ _ =>
+      continuous_finsetSum univ fun σ _ => Continuous.abs ?_))
+    have hp_cd : ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ (fun w => T w σ)) Ω :=
+      contDiffOn_pderiv4_gnj hOpen (hT_coord σ) μ
+    exact hp_cd.continuousOn.comp_continuous hγ_cont hγ_mem
+  obtain ⟨r_max, _, hK_max⟩ :=
+    isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr (min_le_max (a := (0 : ℝ)) (b := s)))
+      hrate_cont.continuousOn
+  let K : ℝ := rateFn r_max
+  have hE'_bound : ∀ r ∈ Icc a_lo b_hi,
+      |∑ μ : Fin 4, 2 * V μ r * (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r)| ≤
+        K * E r := by
+    intro r hr
+    have hr_le_K : rateFn r ≤ K := hK_max hr
+    have hV_sq_le : ∀ α β : Fin 4, |V α r| * |V β r| ≤ E r := by
+      intro α β
+      by_cases hαβ : α = β
+      · subst hαβ
+        calc |V α r| * |V α r|
+            = |V α r| ^ 2 := (sq _).symm
+          _ = (V α r) ^ 2 := sq_abs _
+          _ ≤ E r := Finset.single_le_sum (fun i _ => sq_nonneg (V i r)) (mem_univ α)
+      · have hpair : (V α r) ^ 2 + (V β r) ^ 2 ≤ E r := by
+          have hsub : ({α, β} : Finset (Fin 4)) ⊆ univ := subset_univ _
+          have hsum2 : ∑ i ∈ ({α, β} : Finset (Fin 4)), (V i r) ^ 2 = (V α r) ^ 2 + (V β r) ^ 2 :=
+            Finset.sum_pair hαβ
+          rw [← hsum2]
+          exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun i _ _ => sq_nonneg (V i r)
+        have hamgm : 2 * (|V α r| * |V β r|) ≤ (V α r) ^ 2 + (V β r) ^ 2 := by
+          nlinarith [sq_nonneg (|V α r| - |V β r|), sq_abs (V α r), sq_abs (V β r)]
+        nlinarith [hE_nonneg r]
+    calc |∑ μ : Fin 4, 2 * V μ r * (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r)|
+        ≤ ∑ μ : Fin 4, |2 * V μ r * (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r)| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ μ : Fin 4, 2 * |V μ r| * |∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r| := by
+            refine Finset.sum_congr rfl fun μ _ => ?_
+            rw [abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      _ ≤ ∑ μ : Fin 4, 2 * |V μ r| * (∑ σ : Fin 4, |pderiv4 μ (fun w => T w σ) (γ r)| * |V σ r|) := by
+            refine Finset.sum_le_sum fun μ _ => mul_le_mul_of_nonneg_left
+              ((Finset.abs_sum_le_sum_abs _ _).trans_eq
+                (Finset.sum_congr rfl fun σ _ => abs_mul _ _)) (by positivity)
+      _ = 2 * ∑ μ : Fin 4, ∑ σ : Fin 4,
+            |pderiv4 μ (fun w => T w σ) (γ r)| * (|V μ r| * |V σ r|) := by
+            simp only [Fin.sum_univ_four]; ring
+      _ ≤ 2 * ∑ μ : Fin 4, ∑ σ : Fin 4, |pderiv4 μ (fun w => T w σ) (γ r)| * E r := by
+            refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun μ _ =>
+              Finset.sum_le_sum fun σ _ =>
+                mul_le_mul_of_nonneg_left (hV_sq_le μ σ) (abs_nonneg _)) (by norm_num)
+      _ = (2 * ∑ μ : Fin 4, ∑ σ : Fin 4, |pderiv4 μ (fun w => T w σ) (γ r)|) * E r := by
+            simp only [Fin.sum_univ_four]; ring
+      _ ≤ rateFn r * E r := by
+            dsimp [rateFn]; nlinarith [hE_nonneg r]
+      _ ≤ K * E r := mul_le_mul_of_nonneg_right hr_le_K (hE_nonneg r)
+  have hEs_zero : E s = 0 := by
+    by_cases hs : 0 ≤ s
+    · let G : ℝ → ℝ := fun r => Real.exp (-K * r) * E r
+      have hG_deriv : ∀ r : ℝ,
+          HasDerivAt G
+            (Real.exp (-K * r) *
+              ((∑ μ : Fin 4, 2 * V μ r * (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r)) -
+               K * E r)) r := by
+        intro r
+        have hexp : HasDerivAt (fun t => Real.exp (-K * t)) (Real.exp (-K * r) * (-K)) r := by
+          simpa using ((hasDerivAt_id r).const_mul (-K)).exp
+        convert hexp.fun_mul (hE_deriv r) using 1
+        ring
+      have hG_anti : AntitoneOn G (Icc 0 s) := by
+        apply antitoneOn_of_deriv_nonpos (convex_Icc 0 s)
+        · exact fun r _ => (hG_deriv r).continuousAt.continuousWithinAt
+        · exact fun r _ => (hG_deriv r).differentiableAt.differentiableWithinAt
+        · intro r hr
+          rw [(hG_deriv r).deriv]
+          have hr_ab : r ∈ Icc a_lo b_hi := by
+            dsimp [a_lo, b_hi]; rw [min_eq_left hs, max_eq_right hs]
+            exact interior_subset hr
+          have hb := (abs_le.mp (hE'_bound r hr_ab)).2
+          exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
+      have hGs_le : G s ≤ G 0 := hG_anti ⟨le_rfl, hs⟩ ⟨hs, le_rfl⟩ hs
+      dsimp [G] at hGs_le
+      rw [hE0, mul_zero] at hGs_le
+      have hGs_ge : 0 ≤ Real.exp (-K * s) * E s :=
+        mul_nonneg (Real.exp_pos _).le (hE_nonneg s)
+      have hGs_eq : Real.exp (-K * s) * E s = 0 := le_antisymm hGs_le hGs_ge
+      exact (mul_eq_zero.mp hGs_eq).resolve_left (Real.exp_pos _).ne'
+    · have hs_neg : s < 0 := lt_of_not_ge hs
+      let H_fn : ℝ → ℝ := fun r => Real.exp (K * r) * E r
+      have hH_deriv : ∀ r : ℝ,
+          HasDerivAt H_fn
+            (Real.exp (K * r) *
+              ((∑ μ : Fin 4, 2 * V μ r * (- ∑ σ : Fin 4, pderiv4 μ (fun w => T w σ) (γ r) * V σ r)) +
+               K * E r)) r := by
+        intro r
+        have hexp : HasDerivAt (fun t => Real.exp (K * t)) (Real.exp (K * r) * K) r := by
+          simpa using ((hasDerivAt_id r).const_mul K).exp
+        convert hexp.fun_mul (hE_deriv r) using 1
+        ring
+      have hH_mono : MonotoneOn H_fn (Icc s 0) := by
+        apply monotoneOn_of_deriv_nonneg (convex_Icc s 0)
+        · exact fun r _ => (hH_deriv r).continuousAt.continuousWithinAt
+        · exact fun r _ => (hH_deriv r).differentiableAt.differentiableWithinAt
+        · intro r hr
+          rw [(hH_deriv r).deriv]
+          have hr_ab : r ∈ Icc a_lo b_hi := by
+            dsimp [a_lo, b_hi]; rw [min_eq_right hs_neg.le, max_eq_left hs_neg.le]
+            exact interior_subset hr
+          have hb := (abs_le.mp (hE'_bound r hr_ab)).1
+          exact mul_nonneg (Real.exp_pos _).le (by linarith)
+      have hHs_le : H_fn s ≤ H_fn 0 := hH_mono ⟨le_rfl, hs_neg.le⟩ ⟨hs_neg.le, le_rfl⟩ hs_neg.le
+      dsimp [H_fn] at hHs_le
+      rw [hE0, mul_zero] at hHs_le
+      have hHs_ge : 0 ≤ Real.exp (K * s) * E s :=
+        mul_nonneg (Real.exp_pos _).le (hE_nonneg s)
+      have hHs_eq : Real.exp (K * s) * E s = 0 := le_antisymm hHs_le hHs_ge
+      exact (mul_eq_zero.mp hHs_eq).resolve_left (Real.exp_pos _).ne'
+  apply (hω_iff (ΦT s p) (hγ_mem s)).mp
+  intro μ
+  have hsq_le : (V μ s) ^ 2 ≤ E s :=
+    Finset.single_le_sum (fun i _ => sq_nonneg (V i s)) (mem_univ μ)
+  rw [hEs_zero] at hsq_le
+  exact sq_eq_zero_iff.mp (le_antisymm hsq_le (sq_nonneg _))
+
+/-- **Non-Vanishing Intrinsic Horizon Shift Theorem (`0 sorry`)**:
+Under `RotatingMeanDegenerateHorizonData4`, the rotation hypothesis
+`∃ x ∈ H, ¬ ∃ c : ℝ, T x = c • lorentzGrad4 g f_H x` forces the intrinsic `S²` horizon shift
+vector field `sectionShiftVec4 g T ι` (and parameter `sectionShiftParam3 g T ι`) to be non-zero at
+some point `q₀ ∈ unitSphere2`. -/
+theorem exists_nonzero_sectionShiftVec4_of_rotating
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι) :
+    ∃ q₀ ∈ unitSphere2,
+      sectionShiftVec4 g T ι q₀ ≠ 0 ∧ sectionShiftParam3 g T ι q₀ ≠ 0 := by
+  by_contra h_none
+  have hshift_zero : ∀ q ∈ unitSphere2, sectionShiftVec4 g T ι q = 0 := by
+    intro q hq
+    by_contra hne
+    have hparam_ne : sectionShiftParam3 g T ι q ≠ 0 := by
+      intro hp0
+      apply hne
+      unfold sectionShiftVec4
+      rw [hp0, map_zero]
+    exact h_none ⟨q, hq, hne, hparam_ne⟩
+  rcases hData.rotating with ⟨x, hx_H, hx_not_coll⟩
+  have hx_slice : x ∈ {p : Vec4 | ∃ s : ℝ, ∃ q ∈ unitSphere2, ΦT s (ι q) = p} := by
+    rwa [← hData.horizon_slicing]
+  rcases hx_slice with ⟨s, q, hq, hΦ_eq⟩
+  rcases (sectionGeneratorVec4_collinear_with_lorentzGrad4_and_null hData hq).1 with
+    ⟨c, _, hgen_eq⟩
+  have hTp_eq : T (ι q) = c • lorentzGrad4 g f_H (ι q) := by
+    unfold sectionGeneratorVec4 at hgen_eq
+    rw [hshift_zero q hq, sub_zero] at hgen_eq
+    exact hgen_eq
+  have hp_Ω : ι q ∈ Ω := hData.horizon_subset_domain (hData.section_mapsTo hq)
+  have hx_coll := stationary_collinear_with_lorentzGrad4_along_flow hData hp_Ω hTp_eq s
+  rw [hΦ_eq] at hx_coll
+  exact hx_not_coll ⟨c, hx_coll⟩
 
 /-- **Step 1 Theorem (`C^∞` Equivariant Boosted Gaussian Null Collar & Formal `∞`-Jet Axisymmetry)**:
 Every smooth 4D stationary pure-vacuum rotating mean-degenerate `S²` horizon component admits a
