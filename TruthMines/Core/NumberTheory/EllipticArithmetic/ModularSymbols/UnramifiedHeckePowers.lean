@@ -285,6 +285,31 @@ private noncomputable def hnfIndexPerm (N n : ℕ) (hn : 0 < n) (hcop : Nat.Copr
 theorem unramifiedHeckeRepresentative_det_ne_zero (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     (unramifiedHeckeRepresentative n i).det ≠ 0 := by rw [hnfAt_det]; exact_mod_cast hn.ne'
 
+/-- The normalized determinant-n representative in rational GL₂. -/
+@[no_expose] def unramifiedHeckeMatrix (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) : Gq :=
+  ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)
+
+theorem unramifiedHeckeMatrix_det (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
+    (unramifiedHeckeMatrix n hn i).det.val = (n : ℚ) := by
+  rw [unramifiedHeckeMatrix,ratGL_det_val,hnfAt_det,Int.cast_natCast]
+
+theorem unramifiedHeckeMatrix_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
+    (unramifiedHeckeMatrix n hn i).val =
+      (Int.castRingHom ℚ).mapMatrix (unramifiedHeckeRepresentative n i) := by
+  rw [unramifiedHeckeMatrix,ratGL_val]
+
+/-- Right level multiplication permutes the same determinant-n left-coset
+representatives that act on integral cusp divisors. -/
+theorem unramifiedHeckeMatrix_right_perm (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n)
+    (a : Gamma0 N) :
+    ∃ σ : Equiv.Perm (UnramifiedHeckeIndex n), ∀ i, ∃ z : Gamma0 N,
+      unramifiedHeckeMatrix n hn i * mapGL ℚ a.val =
+        mapGL ℚ z.val * unramifiedHeckeMatrix n hn (σ i) := by
+  let σ := hnfIndexPerm N n hn hcop a
+  refine ⟨σ,fun i ↦ ?_⟩
+  obtain ⟨z,hz,he⟩ := (hnfAt_refactor N n hn hcop a i).choose_spec
+  exact ⟨⟨z,hz⟩,ratGL_mul_refactor _ _ _ _ a.val z he.symm⟩
+
 /-- A normalized Hecke representative acts on degree-zero cusp divisors. -/
 def unramifiedHeckeRepresentativeAct (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     Module.End ℤ CuspDegreeZero :=

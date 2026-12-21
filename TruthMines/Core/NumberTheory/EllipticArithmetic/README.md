@@ -321,6 +321,27 @@ The ordinary p-adic modules use the same rational cusp embedding. No
 algebraic period comparison, modularity, or p-adic interpolation of
 complex values is asserted here.
 
+### Unramified Hecke action and complex periods
+
+[WeightTwoHeckePeriods.lean](LFunction/WeightTwoHeckePeriods.lean)
+constructs the classical `T_n` on Mathlib weight-two cusp forms for
+every `n > 0` coprime to the positive Gamma0 level. It uses exactly the
+same normalized Hermite representatives as the integral modular-symbol
+operator. The complex period map intertwines the cusp-form action with
+precomposition on the integral symbols. In particular this compares the
+two actions on every rational oriented edge with its analytically
+continued endpoint values, not just on formal or approximate integrals.
+
+By injectivity it also identifies the native cusp-form product
+`T_m T_n = ∑_{d ∣ gcd(m,n)} d T_{mn/d²}`, including the identity
+operator and commutativity, without repeating the integral-symbol
+double-coset proof. The classical references are
+[Stein, Theorem 1.42](https://www.wstein.org/books/modform/modform/modular_symbols.html)
+for period equivariance and
+[Voight, Proposition 40.5.10](https://jvoight.github.io/quat-book.pdf)
+for the multiplication formula. The ramified operator and algebraic
+period normalization are not part of this result.
+
 ## Mazur–Tate elements over the full finite unit groups
 
 [MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native
