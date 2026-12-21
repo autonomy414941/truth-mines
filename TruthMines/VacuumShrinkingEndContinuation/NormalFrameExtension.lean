@@ -3693,7 +3693,38 @@ theorem exists_canonical_geodesic_patch20 {M : Type*} [TopologicalSpace M]
   exact ⟨𝒟_open, Z, h𝒟_open, hZ_cd, hZ_zero, hball_Y, hZ_star, hZ_ode,
     hZ_orth, hZ_capture, hZ_cont_strip⟩
 
+
 /-! ### 2B. Parallel-Frame Jacobi System, Nondegeneracy, and Uniform `|∇U|_{G_U}` Bounds -/
+
+lemma spatialIdx4_injective : Function.Injective spatialIdx4 := by
+  intro i j h
+  ext
+  have hv := congrArg Fin.val h
+  dsimp [spatialIdx4] at hv
+  omega
+
+@[simp]
+lemma basisVec3_apply_eq (i j : Fin 3) :
+    (basisVec3 i) j = if j = i then (1 : ℝ) else 0 := by
+  simp [basisVec3, EuclideanSpace.single]
+
+@[simp]
+lemma basisE4_apply_eq (μ ν : Fin 4) :
+    (basisE4 μ) ν = if ν = μ then (1 : ℝ) else 0 := by
+  simp [basisE4, EuclideanSpace.single]
+
+lemma hasDerivAt_line_of_hasFDerivAt {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : E → F} {f' : E →L[ℝ] F} {y v : E} (hf : HasFDerivAt f f' y) :
+    HasDerivAt (fun t : ℝ => f (y + t • v)) (f' v) 0 := by
+  have hline : HasDerivAt (fun t : ℝ => y + t • v) v 0 := by
+    have h1 := ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add y
+    rwa [one_smul] at h1
+  have hy0 : y = y + (0 : ℝ) • v := by simp
+  rw [hy0] at hf
+  have hc := hf.comp_hasDerivAt (0 : ℝ) hline
+  simpa only [Function.comp_def, zero_smul, add_zero] using hc
 
 /-- Partial spatial directional derivative `(s, y) ↦ fderiv ℝ (fun z => f (s, z)) y v` on an open
 subset `O ⊆ ℝ × Vec3` agrees with `(fderiv ℝ f (s, y)) (0, v)` and is `C^∞` on `O` whenever `f`
@@ -3800,22 +3831,19 @@ lemma frobNormSq3_mul_le (M N : Matrix (Fin 3) (Fin 3) ℝ) :
 lemma abs_sum_mul_matrix3_le (M N : Matrix (Fin 3) (Fin 3) ℝ) :
     |∑ A : Fin 3, ∑ B : Fin 3, M A B * N A B| ≤
       Real.sqrt (frobNormSq3 M) * Real.sqrt (frobNormSq3 N) := by
-  let e : Fin 3 × Fin 3 ≃ Fin 9 := Fintype.equivFin (Fin 3 × Fin 3)
-  have hsum : (∑ A : Fin 3, ∑ B : Fin 3, M A B * N A B) =
-      ∑ k : Fin 9, M (e.symm k).1 (e.symm k).2 * N (e.symm k).1 (e.symm k).2 := by
-    rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
-  have hM : frobNormSq3 M = ∑ k : Fin 9, (M (e.symm k).1 (e.symm k).2) ^ 2 := by
-    dsimp [frobNormSq3]; rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
-  have hN : frobNormSq3 N = ∑ k : Fin 9, (N (e.symm k).1 (e.symm k).2) ^ 2 := by
-    dsimp [frobNormSq3]; rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
-  have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
-    (fun k : Fin 9 => M (e.symm k).1 (e.symm k).2)
-    (fun k : Fin 9 => N (e.symm k).1 (e.symm k).2)
-  rw [← hsum, ← hM, ← hN] at hcs
-  have hrhs_nn : 0 ≤ Real.sqrt (frobNormSq3 M) * Real.sqrt (frobNormSq3 N) := by positivity
-  rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_mul (frobNormSq3_nonneg M)]
-  exact Real.sqrt_le_sqrt (le_trans hcs (by
-    rw [Real.sq_sqrt (frobNormSq3_nonneg M), Real.sq_sqrt (frobNormSq3_nonneg N)]))
+  let fM : Fin 3 × Fin 3 → ℝ := fun x => M x.1 x.2
+  let fN : Fin 3 × Fin 3 → ℝ := fun x => N x.1 x.2
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin 3 × Fin 3)) fM fN
+  have hsum : (∑ x : Fin 3 × Fin 3, fM x * fN x) = ∑ A : Fin 3, ∑ B : Fin 3, M A B * N A B :=
+    Fintype.sum_prod_type _
+  have hM : (∑ x : Fin 3 × Fin 3, fM x ^ 2) = frobNormSq3 M := Fintype.sum_prod_type _
+  have hN : (∑ x : Fin 3 × Fin 3, fN x ^ 2) = frobNormSq3 N := Fintype.sum_prod_type _
+  rw [hsum, hM, hN] at hcs
+  have hsq : (∑ A : Fin 3, ∑ B : Fin 3, M A B * N A B) ^ 2 ≤
+      (Real.sqrt (frobNormSq3 M) * Real.sqrt (frobNormSq3 N)) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (frobNormSq3_nonneg M), Real.sq_sqrt (frobNormSq3_nonneg N)]
+    exact hcs
+  exact abs_le.mpr (abs_le_of_sq_le_sq' hsq (by positivity))
 
 /-- Smoothness (`C^∞` on `𝒟_open`) and `s = 0` anchor slice values for all normal patch fields. -/
 lemma patch_smoothness_and_initial {M : Type*} [TopologicalSpace M]
@@ -3917,8 +3945,11 @@ lemma patch_smoothness_and_initial {M : Type*} [TopologicalSpace M]
     exact ((hfr_cd (spatialIdx4 A) μ).mul (hg_comp μ ν)).mul (hcov_cd i ν)
   have hR3_cd : ∀ A B : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun p => patchTidalR3 g4 Z p A B) 𝒟_open := by
     intro A B
-    refine ContDiffOn.sum fun τ _ => ContDiffOn.sum fun β _ =>
-      ContDiffOn.sum fun α _ => ContDiffOn.sum fun σ _ => ?_
+    dsimp only [patchTidalR3, Matrix.of_apply]
+    refine ContDiffOn.sum (s := Finset.univ) fun τ _ =>
+      ContDiffOn.sum (s := Finset.univ) fun β _ =>
+      ContDiffOn.sum (s := Finset.univ) fun α _ =>
+      ContDiffOn.sum (s := Finset.univ) fun σ _ => ?_
     exact ((((hR_comp τ β α σ).mul (hfr_cd (spatialIdx4 A) τ)).mul (hfr_cd 0 β)).mul
       (hfr_cd 0 α)).mul (hfr_cd (spatialIdx4 B) σ)
   have hsync_cd : ∀ i j : Fin 3,
@@ -3938,34 +3969,49 @@ lemma patch_smoothness_and_initial {M : Type*} [TopologicalSpace M]
   have hfr0 : ∀ b : Fin 4, patchFrame4 Z (0, y) b = initLorentzFrame4 g4 (mkSpacetimePt4 (-a) y) b := by
     intro b; ext μ; dsimp [patchFrame4]; rw [(hZ_zero y hy).2]; dsimp [initState20]
     exact state20Frame_mkState20 _ _ b μ
-  have hmk_fderiv : ∀ v : Vec3,
-      HasFDerivAt (mkSpacetimePt4 (-a))
-        ((∑ i : Fin 3, ((EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ).smulRight
-          (basisE4 (spatialIdx4 i)))) : Vec3 →L[ℝ] SpacetimePt4) y := by
-    intro _
-    have hrewrite : mkSpacetimePt4 (-a) = fun z : Vec3 =>
-        (-a) • basisE4 0 + ∑ i : Fin 3, (EuclideanSpace.proj i z) • basisE4 (spatialIdx4 i) := by
-      ext z μ
-      rw [PiLp.add_apply, piLp_sum_apply]
+  let L_slice : Vec3 →L[ℝ] SpacetimePt4 :=
+    ∑ j : Fin 3, (EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ).smulRight (basisE4 (spatialIdx4 j))
+  have hL_basis : ∀ i : Fin 3, L_slice (basisVec3 i) = basisE4 (spatialIdx4 i) := by
+    intro i
+    dsimp [L_slice]
+    rw [_root_.sum_apply, Finset.sum_eq_single i]
+    · have hproj : (EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ) (basisVec3 i) = 1 := by
+        change (basisVec3 i) i = 1; simp
+      rw [ContinuousLinearMap.smulRight_apply, hproj, one_smul]
+    · intro j _ hne
+      have hproj : (EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ) (basisVec3 i) = 0 := by
+        change (basisVec3 i) j = 0; simp [hne]
+      rw [ContinuousLinearMap.smulRight_apply, hproj, zero_smul]
+    · intro h; exact (h (Finset.mem_univ i)).elim
+  have hmk_fderiv : HasFDerivAt (mkSpacetimePt4 (-a)) L_slice y := by
+    have hrewrite : mkSpacetimePt4 (-a) = fun z : Vec3 => (-a) • basisE4 0 + L_slice z := by
+      funext z
+      apply PiLp.ext
+      intro μ
+      rw [PiLp.add_apply]
+      change (mkSpacetimePt4 (-a) z) μ =
+        ((-a) • basisE4 0) μ +
+          ((∑ j : Fin 3, (EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ).smulRight
+            (basisE4 (spatialIdx4 j))) z) μ
+      rw [_root_.sum_apply, piLp_sum_apply]
       by_cases hμ : μ = 0
       · subst hμ
         rw [Finset.sum_eq_zero]
-        · simp [PiLp.smul_apply, basisE4]
-        · intro i _; simp [PiLp.smul_apply, basisE4, spatialIdx4]
+        · simp [PiLp.smul_apply]
+        · intro i _
+          simp [ContinuousLinearMap.smulRight_apply, PiLp.smul_apply, (spatialIdx4_ne_zero i).symm]
       · have hpos : 0 < μ.val := Nat.pos_of_ne_zero fun h => hμ (Fin.ext h)
         let j : Fin 3 := ⟨μ.val - 1, by omega⟩
         have hμj : μ = spatialIdx4 j := by ext; dsimp [j, spatialIdx4]; omega
         rw [hμj, Finset.sum_eq_single j]
-        · simp [PiLp.smul_apply, basisE4, spatialIdx4]
+        · simp [ContinuousLinearMap.smulRight_apply, PiLp.smul_apply]
+          rfl
         · intro i _ hne
-          simp [PiLp.smul_apply, basisE4]
-          intro hji; exact (hne (spatialIdx4_injective hji.symm)).elim
+          have hij : spatialIdx4 j ≠ spatialIdx4 i := fun h => hne (spatialIdx4_injective h).symm
+          simp [ContinuousLinearMap.smulRight_apply, PiLp.smul_apply, hij]
         · intro h; exact (h (Finset.mem_univ j)).elim
     rw [hrewrite]
-    have hlin := ContinuousLinearMap.hasFDerivAt
-      (∑ i : Fin 3, ((EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ).smulRight (basisE4 (spatialIdx4 i))))
-      (x := y)
-    simpa using (hasFDerivAt_const ((-a) • basisE4 0) y).add hlin
+    exact L_slice.hasFDerivAt.const_add ((-a) • basisE4 0)
   have hvar0 : ∀ i : Fin 3, patchVarVec4 Z (0, y) i = fun μ => basisE4 (spatialIdx4 i) μ := by
     intro i; ext μ
     have hev : (fun z : Vec3 => (patchPos4 Z (0, z)) μ) =ᶠ[nhds y]
@@ -3973,19 +4019,11 @@ lemma patch_smoothness_and_initial {M : Type*} [TopologicalSpace M]
       filter_upwards [hY_open.mem_nhds hy] with z hz
       dsimp [patchPos4]; rw [(hZ_zero z hz).2]; dsimp [initState20]; rw [state20Pos_mkState20]
     have hfd : HasFDerivAt (fun z : Vec3 => (mkSpacetimePt4 (-a) z) μ)
-        ((coordCLM4 μ).comp
-          (∑ j : Fin 3, ((EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ).smulRight
-            (basisE4 (spatialIdx4 j))))) y :=
-      (coordCLM4 μ).hasFDerivAt.comp y (hmk_fderiv (basisVec3 i))
+        ((coordCLM4 μ).comp L_slice) y :=
+      (coordCLM4 μ).hasFDerivAt.comp y hmk_fderiv
     dsimp [patchVarVec4]
-    rw [(hfd.congr_of_eventuallyEq hev).fderiv]
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.sum_apply,
-      ContinuousLinearMap.smulRight_apply, EuclideanSpace.proj_apply, basisVec3_apply]
-    change (∑ x : Fin 3, (if x = i then (1 : ℝ) else 0) • basisE4 (spatialIdx4 x)) μ = _
-    rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hne; simp [hne]
-    · intro h; exact (h (Finset.mem_univ i)).elim
+    rw [(hfd.congr_of_eventuallyEq hev).fderiv, ContinuousLinearMap.comp_apply, hL_basis i]
+    rfl
   have hcov0 : ∀ i : Fin 3, ∀ ρ : Fin 4,
       patchCovDerivVar4 g4 Z (0, y) i ρ =
         covDerivVec4 g4 (admObserverVec4 g4) (mkSpacetimePt4 (-a) y) (spatialIdx4 i) ρ := by
@@ -3999,43 +4037,35 @@ lemma patch_smoothness_and_initial {M : Type*} [TopologicalSpace M]
     have hT_diff : DifferentiableAt ℝ (fun q => admObserverVec4 g4 q ρ) p₀ :=
       differentiableAt_of_contDiffOn hU_adm (n := 1) le_rfl ((hT_cd ρ).of_le (by simp)) hy
     have hcomp : HasFDerivAt (fun z : Vec3 => admObserverVec4 g4 (mkSpacetimePt4 (-a) z) ρ)
-        ((fderiv ℝ (fun q => admObserverVec4 g4 q ρ) p₀).comp
-          (∑ j : Fin 3, ((EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ).smulRight
-            (basisE4 (spatialIdx4 j))))) y :=
-      hT_diff.hasFDerivAt.comp y (hmk_fderiv (basisVec3 i))
+        ((fderiv ℝ (fun q => admObserverVec4 g4 q ρ) p₀).comp L_slice) y :=
+      show HasFDerivAt ((fun q => admObserverVec4 g4 q ρ) ∘ mkSpacetimePt4 (-a)) _ y from
+        HasFDerivAt.comp y hT_diff.hasFDerivAt hmk_fderiv
     have hfd_val : fderiv ℝ (fun z => patchFrame4 Z (0, z) 0 ρ) y (basisVec3 i) =
         pderivE4 (spatialIdx4 i) (fun q => admObserverVec4 g4 q ρ) p₀ := by
-      rw [(hcomp.congr_of_eventuallyEq hev).fderiv]
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.sum_apply,
-        ContinuousLinearMap.smulRight_apply, EuclideanSpace.proj_apply, basisVec3_apply]
-      rw [Finset.sum_eq_single i]
-      · simp [pderivE4]
-      · intro j _ hne; simp [hne]
-      · intro h; exact (h (Finset.mem_univ i)).elim
+      rw [(hcomp.congr_of_eventuallyEq hev).fderiv, ContinuousLinearMap.comp_apply, hL_basis i]
+      rfl
     dsimp [patchCovDerivVar4, covDerivVec4]
     rw [hfd_val, hp0, hfr0 0, initLorentzFrame4_zero, hvar0 i]
     congr 1
     refine Finset.sum_congr rfl fun α _ => ?_
     rw [Finset.sum_eq_single (spatialIdx4 i)]
-    · simp only [basisE4, EuclideanSpace.single_apply, ↓reduceIte, mul_one]
+    · simp only [basisE4_apply_eq, ↓reduceIte, mul_one]
       rw [christoffel4_symm hU_adm hvac.lorentzian hy ρ α (spatialIdx4 i)]
     · intro σ _ hne
-      have h0 : basisE4 (spatialIdx4 i) σ = 0 := by
-        simp [basisE4, EuclideanSpace.single_apply, Ne.symm hne]
-      rw [h0, mul_zero]
+      simp [hne]
     · intro h; exact (h (Finset.mem_univ _)).elim
   have hsync0 : patchSyncMetric3 g4 Z (0, y) = admSpatialBlock4 g4 (mkSpacetimePt4 (-a) y) := by
     ext i j
-    dsimp [patchSyncMetric3, admSpatialBlock4]
+    dsimp only [patchSyncMetric3, admSpatialBlock4, Matrix.of_apply]
     rw [hp0, hvar0 i, hvar0 j]
     simp only [dotProduct, Matrix.mulVec]
     rw [Finset.sum_eq_single (spatialIdx4 i)]
-    · simp only [basisE4, EuclideanSpace.single_apply, ↓reduceIte, one_mul]
+    · simp only [basisE4_apply_eq, ↓reduceIte, one_mul]
       rw [Finset.sum_eq_single (spatialIdx4 j)]
       · simp
-      · intro ν _ hne; simp [Ne.symm hne]
+      · intro ν _ hne; simp [hne]
       · intro h; exact (h (Finset.mem_univ _)).elim
-    · intro μ _ hne; simp [basisE4, EuclideanSpace.single_apply, Ne.symm hne]
+    · intro μ _ hne; simp [hne]
     · intro h; exact (h (Finset.mem_univ _)).elim
   exact ⟨hp0, hfr0, hvar0, hcov0, hsync0⟩
 /-- **Gauss's Lemma (`g4(V_i, U) = 0`) and Exact Parallel-Frame Jacobi ODE (`∂_s J = K`,
@@ -4086,7 +4116,7 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
   intro g4
   obtain ⟨hU_adm, _, hvac, hg4_cd, _, _, hpt_adm⟩ := windowAdmOpen4_props dev W
   have hZ_adm : ∀ p ∈ 𝒟_open, state20Pos (Z p) ∈ windowAdmOpen4 W := fun p hp => (hZ_star p hp).2.1
-  obtain ⟨hpos_cd, hfr_cd, hvar_cd, hcov_cd, _, _, _, _, hinit0⟩ :=
+  obtain ⟨hpos_cd, hfr_cd, _, _, _, _, _, _, hinit0⟩ :=
     patch_smoothness_and_initial dev W a h𝒟_open hZ_cd hZ_zero hZ_adm
   have hinv_adm : ∀ α β : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun q => (g4 q)⁻¹ α β) (windowAdmOpen4 W) :=
     contDiffOn_inv_matrix4 hg4_cd fun q hq => ne_of_lt (hvac.lorentzian.det_neg q hq)
@@ -4100,7 +4130,6 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
     unfold christoffel4
     refine (contDiffOn_const (c := (1 / 2 : ℝ))).mul (ContDiffOn.sum fun σ _ => ?_)
     exact (hinv_adm ρ σ).mul (((hdg_adm α β σ).add (hdg_adm β α σ)).sub (hdg_adm σ α β))
-  -- Component proper-time derivatives of `patchPos4 Z` and `patchFrame4 Z`.
   have hpos_s : ∀ p ∈ 𝒟_open,
       HasDerivAt (fun τ => patchPos4 Z (τ, p.2))
         (∑ ν : Fin 4, patchFrame4 Z p 0 ν • basisE4 ν) p.1 := by
@@ -4119,8 +4148,8 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
         patchFrame4 Z p 0 μ := by
       change (∑ ν : Fin 4, patchFrame4 Z p 0 ν • basisE4 ν) μ = patchFrame4 Z p 0 μ
       rw [piLp_sum_apply, Finset.sum_eq_single μ]
-      · simp [PiLp.smul_apply, basisE4]
-      · intro ν _ hne; simp [PiLp.smul_apply, basisE4]; intro h0; exact (hne h0.symm).elim
+      · simp [PiLp.smul_apply]
+      · intro ν _ hne; simp [PiLp.smul_apply, Ne.symm hne]
       · intro h; exact (h (Finset.mem_univ μ)).elim
     rwa [hval] at hd
   have hfr_s : ∀ p ∈ 𝒟_open, ∀ b μ : Fin 4,
@@ -4153,6 +4182,8 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
     intro p hp b W_vec dW hdW
     let q := patchPos4 Z p
     have hq_adm : q ∈ windowAdmOpen4 W := hZ_adm p hp
+    have hsym_q : ∀ μ ν : Fin 4, g4 q μ ν = g4 q ν μ := fun μ ν =>
+      congrFun (congrFun (hvac.lorentzian.symm q hq_adm).eq ν) μ
     have hg_s : ∀ μ ν : Fin 4,
         HasDerivAt (fun τ => g4 (patchPos4 Z (τ, p.2)) μ ν)
           (∑ α : Fin 4, pderivE4 α (fun r => g4 r μ ν) q * patchFrame4 Z p 0 α) p.1 := by
@@ -4185,81 +4216,118 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
            (patchFrame4 Z p b μ * g4 q μ ν) * dW ν)) p.1 := by
       refine HasDerivAt.fun_sum fun μ _ => HasDerivAt.fun_sum fun ν _ => ?_
       exact ((hfr_s p hp b μ).mul (hg_s μ ν)).mul (hdW ν)
-    convert hd_raw using 1
+    refine hd_raw.congr_deriv ?_
     have hcompat : ∀ α μ ν : Fin 4, pderivE4 α (fun r => g4 r μ ν) q =
         (∑ ρ : Fin 4, g4 q ν ρ * christoffel4 g4 q ρ α μ) +
         (∑ ρ : Fin 4, g4 q μ ρ * christoffel4 g4 q ρ α ν) :=
       fun α μ ν => pderivE4_g4_eq_christoffel4 hU_adm hvac.lorentzian hq_adm α μ ν
-    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-    suffices hdiff0 :
-        (∑ μ : Fin 4, ∑ ν : Fin 4,
-          (((- ∑ α : Fin 4, ∑ β : Fin 4,
-                christoffel4 g4 q μ α β * patchFrame4 Z p 0 α * patchFrame4 Z p b β) *
-              g4 q μ ν +
-            patchFrame4 Z p b μ *
-              (∑ α : Fin 4, pderivE4 α (fun r => g4 r μ ν) q * patchFrame4 Z p 0 α)) *
-            W_vec p.1 ν +
-           (patchFrame4 Z p b μ * g4 q μ ν) * dW ν)) -
-        (∑ μ : Fin 4, ∑ ν : Fin 4,
-          patchFrame4 Z p b μ *
-            (g4 q μ ν *
-              (dW ν + ∑ α : Fin 4, ∑ σ : Fin 4,
-                christoffel4 g4 q ν α σ * patchFrame4 Z p 0 α * W_vec p.1 σ))) = 0 by
-      linarith
-    simp_rw [hcompat]
-    let eb := patchFrame4 Z p b
-    let U0 := patchFrame4 Z p 0
-    let W0 := W_vec p.1
-    let Gq := g4 q
-    let Gam := christoffel4 g4 q
+    let eb : Fin 4 → ℝ := patchFrame4 Z p b
+    let U0 : Fin 4 → ℝ := patchFrame4 Z p 0
+    let W0 : Fin 4 → ℝ := W_vec p.1
+    let Gq : Fin 4 → Fin 4 → ℝ := fun μ ν => g4 q μ ν
+    let Gam : Fin 4 → Fin 4 → Fin 4 → ℝ := fun ρ α β => christoffel4 g4 q ρ α β
+    have hGq_sym : ∀ μ ν : Fin 4, Gq μ ν = Gq ν μ := hsym_q
+    have hrhs_eq : dotProduct eb ((g4 q).mulVec (fun ν => dW ν + ∑ α : Fin 4, ∑ σ : Fin 4,
+          Gam ν α σ * U0 α * W0 σ)) =
+        (∑ μ : Fin 4, ∑ ν : Fin 4, eb μ * Gq μ ν * dW ν) +
+        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
+          eb μ * Gq μ ν * Gam ν α σ * U0 α * W0 σ) := by
+      simp only [dotProduct, Matrix.mulVec]
+      change (∑ μ : Fin 4, eb μ * ∑ ν : Fin 4, Gq μ ν *
+          (dW ν + ∑ α : Fin 4, ∑ σ : Fin 4, Gam ν α σ * U0 α * W0 σ)) = _
+      simp only [mul_add, Finset.mul_sum, Finset.sum_add_distrib]
+      refine congrArg₂ (· + ·)
+        (Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring)
+        (Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
+          Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun σ _ => by ring)
     change (∑ μ : Fin 4, ∑ ν : Fin 4,
         (((- ∑ α : Fin 4, ∑ β : Fin 4, Gam μ α β * U0 α * eb β) * Gq μ ν +
-          eb μ * (∑ α : Fin 4,
-            ((∑ ρ : Fin 4, Gq ν ρ * Gam ρ α μ) + (∑ ρ : Fin 4, Gq μ ρ * Gam ρ α ν)) * U0 α)) *
-          W0 ν +
-         (eb μ * Gq μ ν) * dW ν)) -
-      (∑ μ : Fin 4, ∑ ν : Fin 4,
-        eb μ * (Gq μ ν * (dW ν + ∑ α : Fin 4, ∑ σ : Fin 4, Gam ν α σ * U0 α * W0 σ))) = 0
-    have halg :
+          eb μ * (∑ α : Fin 4, pderivE4 α (fun r => g4 r μ ν) q * U0 α)) * W0 ν +
+         (eb μ * Gq μ ν) * dW ν)) =
+      dotProduct eb ((g4 q).mulVec (fun ν => dW ν + ∑ α : Fin 4, ∑ σ : Fin 4,
+        Gam ν α σ * U0 α * W0 σ))
+    rw [hrhs_eq]
+    simp_rw [hcompat]
+    have hlhs_eq :
         (∑ μ : Fin 4, ∑ ν : Fin 4,
           (((- ∑ α : Fin 4, ∑ β : Fin 4, Gam μ α β * U0 α * eb β) * Gq μ ν +
             eb μ * (∑ α : Fin 4,
               ((∑ ρ : Fin 4, Gq ν ρ * Gam ρ α μ) + (∑ ρ : Fin 4, Gq μ ρ * Gam ρ α ν)) * U0 α)) *
             W0 ν +
-           (eb μ * Gq μ ν) * dW ν)) -
-        (∑ μ : Fin 4, ∑ ν : Fin 4,
-          eb μ * (Gq μ ν * (dW ν + ∑ α : Fin 4, ∑ σ : Fin 4, Gam ν α σ * U0 α * W0 σ))) =
-        ((∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
-            eb μ * W0 ν * Gq ν ρ * Gam ρ α μ * U0 α) -
-         (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
-            Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν)) +
-        ((∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
-            eb μ * W0 ν * Gq μ ρ * Gam ρ α ν * U0 α) -
-         (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
-            eb μ * Gq μ ν * Gam ν α σ * U0 α * W0 σ)) := by
-      simp only [Fin.sum_univ_four]; ring
-    rw [halg]
-    have h1 : (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
-          eb μ * W0 ν * Gq ν ρ * Gam ρ α μ * U0 α) -
+           (eb μ * Gq μ ν) * dW ν)) =
+        (∑ μ : Fin 4, ∑ ν : Fin 4, eb μ * Gq μ ν * dW ν) -
         (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
-          Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν) = 0 := by
-      have hsym_q : ∀ μ ν : Fin 4, Gq μ ν = Gq ν μ := fun μ ν =>
-        congrFun (congrFun (hvac.lorentzian.symm q hq_adm).eq ν) μ
-      have hswap : (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
-            eb μ * W0 ν * Gq ν ρ * Gam ρ α μ * U0 α) =
-          ∑ β : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ μ : Fin 4,
-            Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν := by
-        refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun ν _ =>
-          Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun μ _ => ?_
-        rw [hsym_q ν μ]; ring
-      rw [hswap]
-      simp only [Fin.sum_univ_four]; ring
-    have h2 : (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
-          eb μ * W0 ν * Gq μ ρ * Gam ρ α ν * U0 α) -
+          Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν) +
+        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
+          eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν) +
+        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
+          eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν) := by
+      have hpt : ∀ μ ν : Fin 4,
+          (((- ∑ α : Fin 4, ∑ β : Fin 4, Gam μ α β * U0 α * eb β) * Gq μ ν +
+            eb μ * (∑ α : Fin 4,
+              ((∑ ρ : Fin 4, Gq ν ρ * Gam ρ α μ) + (∑ ρ : Fin 4, Gq μ ρ * Gam ρ α ν)) * U0 α)) *
+            W0 ν +
+           (eb μ * Gq μ ν) * dW ν) =
+          ((eb μ * Gq μ ν * dW ν -
+            ∑ α : Fin 4, ∑ β : Fin 4, Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν) +
+            ∑ α : Fin 4, ∑ ρ : Fin 4, eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν) +
+            ∑ α : Fin 4, ∑ ρ : Fin 4, eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν := by
+        intro μ ν
+        simp only [add_mul, mul_add, neg_mul, Finset.sum_mul, Finset.mul_sum,
+          Finset.sum_add_distrib]
+        have hs1 : (- ∑ α : Fin 4, ∑ β : Fin 4, Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν) =
+            - (∑ α : Fin 4, ∑ β : Fin 4, Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν) := rfl
+        have hs2 : (∑ x : Fin 4, ∑ x_1 : Fin 4, eb μ * (Gq ν x_1 * Gam x_1 x μ * U0 x) * W0 ν) =
+            ∑ α : Fin 4, ∑ ρ : Fin 4, eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν :=
+          Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun ρ _ => by ring
+        have hs3 : (∑ x : Fin 4, ∑ x_1 : Fin 4, eb μ * (Gq μ x_1 * Gam x_1 x ν * U0 x) * W0 ν) =
+            ∑ α : Fin 4, ∑ ρ : Fin 4, eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν :=
+          Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun ρ _ => by ring
+        rw [hs2, hs3]
+        ring
+      simp only [hpt, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [hlhs_eq]
+    have hcancel1 :
+        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
+          eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν) =
+        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+          Gam μ α β * U0 α * eb β * Gq μ ν * W0 ν) := by
+      calc (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
+              eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν)
+          = ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ ρ : Fin 4, ∑ α : Fin 4,
+              eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        _ = ∑ μ : Fin 4, ∑ ρ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
+              eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        _ = ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
+              eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν := Finset.sum_comm
+        _ = ∑ ρ : Fin 4, ∑ ν : Fin 4, ∑ μ : Fin 4, ∑ α : Fin 4,
+              eb μ * Gq ν ρ * Gam ρ α μ * U0 α * W0 ν :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        _ = ∑ ρ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ μ : Fin 4,
+              Gam ρ α μ * U0 α * eb μ * Gq ρ ν * W0 ν := by
+            refine Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun ν _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun μ _ => ?_
+            rw [hGq_sym ν ρ]; ring
+    have hcancel2 :
+        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
+          eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν) =
         (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
-          eb μ * Gq μ ν * Gam ν α σ * U0 α * W0 σ) = 0 := by
-      simp only [Fin.sum_univ_four]; ring
-    rw [h1, h2, add_zero]
+          eb μ * Gq μ ν * Gam ν α σ * U0 α * W0 σ) := by
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      calc (∑ ν : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4,
+              eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν)
+          = ∑ ν : Fin 4, ∑ ρ : Fin 4, ∑ α : Fin 4,
+              eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        _ = ∑ ρ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
+              eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν := Finset.sum_comm
+        _ = ∑ ρ : Fin 4, ∑ α : Fin 4, ∑ ν : Fin 4,
+              eb μ * Gq μ ρ * Gam ρ α ν * U0 α * W0 ν :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    rw [hcancel1, hcancel2]; ring
   -- 1. `∂_s (V_i^ρ) = ∂_{y^i} (U^ρ)` via `mixed_deriv_s_y3`.
   have hvar_s : ∀ p ∈ 𝒟_open, ∀ i : Fin 3, ∀ ρ : Fin 4,
       HasDerivAt (fun τ => patchVarVec4 Z (τ, p.2) i ρ)
@@ -4296,28 +4364,34 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
           (h𝒟_open.mem_nhds (by simpa using hp))
       filter_upwards [hmem] with z hz
       have horth00 := hZ_orth (p.1, z) hz 0 0
-      simpa [patchPos4, patchFrame4, dotProduct, Matrix.mulVec, Finset.mul_sum,
-        minkowskiMetric4, mul_assoc] using horth00
+      dsimp only [patchPos4, patchFrame4]
+      simp only [dotProduct, Matrix.mulVec, minkowskiMetric4, Matrix.diagonal_apply,
+        ↓reduceIte] at horth00
+      rw [← horth00]
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun ν _ => by ring
     have hpos_z_fd : HasFDerivAt (fun z : Vec3 => patchPos4 Z (p.1, z))
         ((fderiv ℝ (patchPos4 Z) p).comp (ContinuousLinearMap.inr ℝ ℝ Vec3)) p.2 := by
       have hd : DifferentiableAt ℝ (patchPos4 Z) (p.1, p.2) :=
-        (hpos_cd.contDiffAt (h𝒟_open.mem_nhds (by simpa using hp))).differentiableAt (by simp)
-      simpa using hd.hasFDerivAt.comp p.2 (hasFDerivAt_prodMk_right p.1 p.2)
+        (hpos_cd.contDiffAt (h𝒟_open.mem_nhds hp)).differentiableAt (by simp)
+      exact (show HasFDerivAt ((patchPos4 Z) ∘ Prod.mk p.1) _ p.2 from
+        HasFDerivAt.comp p.2 hd.hasFDerivAt (hasFDerivAt_prodMk_right p.1 p.2))
     have hpos_z_vi : ((fderiv ℝ (patchPos4 Z) p).comp (ContinuousLinearMap.inr ℝ ℝ Vec3))
         (basisVec3 i) = ∑ σ : Fin 4, patchVarVec4 Z p i σ • basisE4 σ := by
-      ext σ
+      apply PiLp.ext
+      intro σ
       rw [piLp_sum_apply, Finset.sum_eq_single σ]
-      · simp only [PiLp.smul_apply, basisE4, EuclideanSpace.single_apply, ↓reduceIte, mul_one]
+      · simp only [PiLp.smul_apply, basisE4_apply_eq, ↓reduceIte, smul_eq_mul, mul_one]
         have h1 := (contDiffOn_spatial_fderiv3_top h𝒟_open
           ((coordCLM4 σ).contDiff.comp_contDiffOn hpos_cd) (basisVec3 i)).1 p hp
-        dsimp [patchVarVec4]
-        rw [h1]
         have hd : DifferentiableAt ℝ (patchPos4 Z) p :=
           (hpos_cd.contDiffAt (h𝒟_open.mem_nhds hp)).differentiableAt (by simp)
-        have h2 := ((coordCLM4 σ).hasFDerivAt.comp p hd.hasFDerivAt).fderiv
-        change (fderiv ℝ ((coordCLM4 σ) ∘ patchPos4 Z) p) (0, basisVec3 i) = _ at *
-        rw [h2]; rfl
-      · intro τ _ hne; simp [PiLp.smul_apply, basisE4]; intro h0; exact (hne h0.symm).elim
+        have h2 := DFunLike.congr_fun
+          (((coordCLM4 σ).hasFDerivAt.comp p hd.hasFDerivAt).fderiv) (0, basisVec3 i)
+        dsimp only [patchVarVec4]
+        exact (h1.trans h2).symm
+      · intro τ _ hne; simp [PiLp.smul_apply, Ne.symm hne]
       · intro h; exact (h (Finset.mem_univ σ)).elim
     have hg_z_fd : ∀ μ ν : Fin 4,
         (fderiv ℝ (fun z : Vec3 => g4 (patchPos4 Z (p.1, z)) μ ν) p.2) (basisVec3 i) =
@@ -4333,40 +4407,68 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
       rw [h1, hpos_z_vi, map_sum]
       refine Finset.sum_congr rfl fun σ _ => ?_
       rw [map_smul, smul_eq_mul, mul_comm]; rfl
-    have hU_z_diff : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z : Vec3 => patchFrame4 Z (p.1, z) 0 μ) p.2 := by
+    have hU_line : ∀ μ : Fin 4,
+        HasDerivAt (fun t : ℝ => patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 μ)
+          (fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 μ) p.2 (basisVec3 i)) 0 := by
       intro μ
       have hd : DifferentiableAt ℝ (fun r => patchFrame4 Z r 0 μ) (p.1, p.2) :=
-        ((hfr_cd 0 μ).contDiffAt (h𝒟_open.mem_nhds (by simpa using hp))).differentiableAt (by simp)
-      exact hd.comp p.2 (hasFDerivAt_prodMk_right p.1 p.2).differentiableAt
-    have hg_z_diff : ∀ μ ν : Fin 4,
-        DifferentiableAt ℝ (fun z : Vec3 => g4 (patchPos4 Z (p.1, z)) μ ν) p.2 := by
+        ((hfr_cd 0 μ).contDiffAt (h𝒟_open.mem_nhds hp)).differentiableAt (by simp)
+      have hfd : HasFDerivAt (fun z : Vec3 => patchFrame4 Z (p.1, z) 0 μ)
+          ((fderiv ℝ (fun r => patchFrame4 Z r 0 μ) (p.1, p.2)).comp
+            (ContinuousLinearMap.inr ℝ ℝ Vec3)) p.2 :=
+        show HasFDerivAt ((fun r => patchFrame4 Z r 0 μ) ∘ Prod.mk p.1) _ p.2 from
+          HasFDerivAt.comp p.2 hd.hasFDerivAt (hasFDerivAt_prodMk_right p.1 p.2)
+      rw [hfd.fderiv]
+      exact hasDerivAt_line_of_hasFDerivAt hfd
+    have hg_line : ∀ μ ν : Fin 4,
+        HasDerivAt (fun t : ℝ => g4 (patchPos4 Z (p.1, p.2 + t • basisVec3 i)) μ ν)
+          (∑ σ : Fin 4, pderivE4 σ (fun r => g4 r μ ν) q * patchVarVec4 Z p i σ) 0 := by
       intro μ ν
       have hdiff := differentiableAt_of_contDiffOn hU_adm (n := 1) le_rfl
         ((hg4_cd μ ν).of_le (by simp)) hq_adm
-      exact hdiff.comp p.2 hpos_z_fd.differentiableAt
-    have hsum_fd : HasFDerivAt
-        (fun z : Vec3 => ∑ μ : Fin 4, ∑ ν : Fin 4,
-          g4 (patchPos4 Z (p.1, z)) μ ν *
-            patchFrame4 Z (p.1, z) 0 μ * patchFrame4 Z (p.1, z) 0 ν)
+      have hfd : HasFDerivAt (fun z : Vec3 => g4 (patchPos4 Z (p.1, z)) μ ν)
+          ((fderiv ℝ (fun r => g4 r μ ν) q).comp
+            ((fderiv ℝ (patchPos4 Z) p).comp (ContinuousLinearMap.inr ℝ ℝ Vec3))) p.2 :=
+        show HasFDerivAt ((fun r => g4 r μ ν) ∘ fun z => patchPos4 Z (p.1, z)) _ p.2 from
+          HasFDerivAt.comp p.2 hdiff.hasFDerivAt hpos_z_fd
+      have hval := DFunLike.congr_fun hfd.fderiv (basisVec3 i)
+      rw [← hg_z_fd μ ν, hval]
+      exact hasDerivAt_line_of_hasFDerivAt hfd
+    have hsum_line : HasDerivAt
+        (fun t : ℝ => ∑ μ : Fin 4, ∑ ν : Fin 4,
+          g4 (patchPos4 Z (p.1, p.2 + t • basisVec3 i)) μ ν *
+            patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 μ *
+            patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 ν)
         (∑ μ : Fin 4, ∑ ν : Fin 4,
-          ((((fderiv ℝ (fun z => g4 (patchPos4 Z (p.1, z)) μ ν) p.2).smulRight
-                (patchFrame4 Z p 0 μ)) +
-              g4 q μ ν • fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 μ) p.2).smulRight
-              (patchFrame4 Z p 0 ν) +
-            (g4 q μ ν * patchFrame4 Z p 0 μ) •
-              fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 ν) p.2)) p.2 := by
-      refine HasFDerivAt.sum fun μ _ => HasFDerivAt.sum fun ν _ => ?_
-      have h1 := ((hg_z_diff μ ν).hasFDerivAt.mul (hU_z_diff μ).hasFDerivAt).mul
-        (hU_z_diff ν).hasFDerivAt
-      simpa using h1
-    have hzero_fd : ((fderiv ℝ (fun z : Vec3 => ∑ μ : Fin 4, ∑ ν : Fin 4,
-        g4 (patchPos4 Z (p.1, z)) μ ν *
-          patchFrame4 Z (p.1, z) 0 μ * patchFrame4 Z (p.1, z) 0 ν) p.2) (basisVec3 i)) = 0 := by
-      rw [hconst_z.fderiv_eq]; simp
-    rw [hsum_fd.fderiv] at hzero_fd
-    simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
-      hg_z_fd] at hzero_fd
+          ((((∑ σ : Fin 4, pderivE4 σ (fun r => g4 r μ ν) q * patchVarVec4 Z p i σ) *
+                patchFrame4 Z p 0 μ +
+              g4 q μ ν *
+                fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 μ) p.2 (basisVec3 i)) *
+              patchFrame4 Z p 0 ν) +
+            (g4 q μ ν * patchFrame4 Z p 0 μ) *
+              fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 ν) p.2 (basisVec3 i))) 0 := by
+      refine HasDerivAt.fun_sum fun μ _ => HasDerivAt.fun_sum fun ν _ => ?_
+      have h1 := ((hg_line μ ν).mul (hU_line μ)).mul (hU_line ν)
+      simp only [Pi.mul_def, zero_smul, add_zero] at h1
+      exact h1
+    have hconst_line : HasDerivAt
+        (fun t : ℝ => ∑ μ : Fin 4, ∑ ν : Fin 4,
+          g4 (patchPos4 Z (p.1, p.2 + t • basisVec3 i)) μ ν *
+            patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 μ *
+            patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 ν) 0 0 := by
+      have hcont0 : ContinuousAt (fun t : ℝ => p.2 + t • basisVec3 i) 0 :=
+        continuousAt_const.add (continuousAt_id.smul continuousAt_const)
+      have hlim : Filter.Tendsto (fun t : ℝ => p.2 + t • basisVec3 i) (nhds 0) (nhds p.2) := by
+        simpa only [zero_smul, add_zero] using hcont0.tendsto
+      have hev0 :
+          (fun t : ℝ => ∑ μ : Fin 4, ∑ ν : Fin 4,
+            g4 (patchPos4 Z (p.1, p.2 + t • basisVec3 i)) μ ν *
+              patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 μ *
+              patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 ν) =ᶠ[nhds 0]
+          (fun _ : ℝ => (-1 : ℝ)) :=
+        hlim.eventually hconst_z
+      exact (hasDerivAt_const (0 : ℝ) (-1 : ℝ)).congr_of_eventuallyEq hev0
+    have hzero_fd := hsum_line.unique hconst_line
     have hcompat : ∀ σ μ ν : Fin 4, pderivE4 σ (fun r => g4 r μ ν) q =
         (∑ ρ : Fin 4, g4 q ν ρ * christoffel4 g4 q ρ σ μ) +
         (∑ ρ : Fin 4, g4 q μ ρ * christoffel4 g4 q ρ σ ν) :=
@@ -4375,10 +4477,12 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
       fun ρ σ μ => christoffel4_symm hU_adm hvac.lorentzian hq_adm ρ σ μ
     simp_rw [hcompat] at hzero_fd
     let dU : Fin 4 → ℝ := fun μ => fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 μ) p.2 (basisVec3 i)
-    let U0 := patchFrame4 Z p 0
-    let Vi := patchVarVec4 Z p i
-    let Gq := g4 q
-    let Gam := christoffel4 g4 q
+    let U0 : Fin 4 → ℝ := patchFrame4 Z p 0
+    let Vi : Fin 4 → ℝ := patchVarVec4 Z p i
+    let Gq : Fin 4 → Fin 4 → ℝ := fun μ ν => g4 q μ ν
+    let Gam : Fin 4 → Fin 4 → Fin 4 → ℝ := fun ρ α β => christoffel4 g4 q ρ α β
+    have hGq_sym : ∀ μ ν : Fin 4, Gq μ ν = Gq ν μ := hsym_q
+    have hGam_sym : ∀ ρ σ μ : Fin 4, Gam ρ σ μ = Gam ρ μ σ := hΓ_sym
     change (∑ μ : Fin 4, ∑ ν : Fin 4,
       ((((∑ σ : Fin 4, ((∑ ρ : Fin 4, Gq ν ρ * Gam ρ σ μ) +
             (∑ ρ : Fin 4, Gq μ ρ * Gam ρ σ ν)) * Vi σ) * U0 μ +
@@ -4390,15 +4494,80 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
                 (∑ ρ : Fin 4, Gq μ ρ * Gam ρ σ ν)) * Vi σ) * U0 μ +
               Gq μ ν * dU μ) * U0 ν) +
             (Gq μ ν * U0 μ) * dU ν)) =
-        2 * dotProduct (patchCovDerivVar4 g4 Z p i) (Gq.mulVec U0) := by
-      have hsym_all : ∀ μ ν : Fin 4, Gq μ ν = Gq ν μ := hsym_q
-      have hΓ_all : ∀ ρ α β : Fin 4, Gam ρ α β = Gam ρ β α := hΓ_sym
-      dsimp [patchCovDerivVar4, dotProduct, Matrix.mulVec, dU, U0, Vi, Gq, Gam]
-      simp only [Fin.sum_univ_four, hsym_all 1 0, hsym_all 2 0, hsym_all 3 0,
-        hsym_all 2 1, hsym_all 3 1, hsym_all 3 2,
-        hΓ_all _ 1 0, hΓ_all _ 2 0, hΓ_all _ 3 0,
-        hΓ_all _ 2 1, hΓ_all _ 3 1, hΓ_all _ 3 2]
-      ring
+        2 * dotProduct (patchCovDerivVar4 g4 Z p i) ((g4 q).mulVec U0) := by
+      have hsplit_lhs :
+          (∑ μ : Fin 4, ∑ ν : Fin 4,
+            ((((∑ σ : Fin 4, ((∑ ρ : Fin 4, Gq ν ρ * Gam ρ σ μ) +
+                  (∑ ρ : Fin 4, Gq μ ρ * Gam ρ σ ν)) * Vi σ) * U0 μ +
+                Gq μ ν * dU μ) * U0 ν) +
+              (Gq μ ν * U0 μ) * dU ν)) =
+          (∑ μ : Fin 4, ∑ ν : Fin 4, Gq μ ν * dU μ * U0 ν) +
+          (∑ μ : Fin 4, ∑ ν : Fin 4, Gq μ ν * U0 μ * dU ν) +
+          (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4,
+            Gq ν ρ * Gam ρ σ μ * Vi σ * U0 μ * U0 ν) +
+          (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4,
+            Gq μ ρ * Gam ρ σ ν * Vi σ * U0 μ * U0 ν) := by
+        have hpt : ∀ μ ν : Fin 4,
+            ((((∑ σ : Fin 4, ((∑ ρ : Fin 4, Gq ν ρ * Gam ρ σ μ) +
+                  (∑ ρ : Fin 4, Gq μ ρ * Gam ρ σ ν)) * Vi σ) * U0 μ +
+                Gq μ ν * dU μ) * U0 ν) +
+              (Gq μ ν * U0 μ) * dU ν) =
+            ((Gq μ ν * dU μ * U0 ν + Gq μ ν * U0 μ * dU ν) +
+              ∑ σ : Fin 4, ∑ ρ : Fin 4, Gq ν ρ * Gam ρ σ μ * Vi σ * U0 μ * U0 ν) +
+              ∑ σ : Fin 4, ∑ ρ : Fin 4, Gq μ ρ * Gam ρ σ ν * Vi σ * U0 μ * U0 ν := by
+          intro μ ν
+          simp only [add_mul, Finset.sum_mul, Finset.sum_add_distrib]
+          ring
+        simp only [hpt, Finset.sum_add_distrib]
+      have hsym_dU :
+          (∑ μ : Fin 4, ∑ ν : Fin 4, Gq μ ν * U0 μ * dU ν) =
+          (∑ μ : Fin 4, ∑ ν : Fin 4, Gq μ ν * dU μ * U0 ν) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun μ _ => ?_
+        rw [hGq_sym μ ν]; ring
+      have hsym_G1 :
+          (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4,
+            Gq ν ρ * Gam ρ σ μ * Vi σ * U0 μ * U0 ν) =
+          (∑ ρ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
+            Gq ρ ν * Gam ρ α σ * U0 α * Vi σ * U0 ν) := by
+        calc (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4,
+                Gq ν ρ * Gam ρ σ μ * Vi σ * U0 μ * U0 ν)
+            = ∑ ν : Fin 4, ∑ μ : Fin 4, ∑ ρ : Fin 4, ∑ σ : Fin 4,
+                Gq ν ρ * Gam ρ σ μ * Vi σ * U0 μ * U0 ν := by
+              rw [Finset.sum_comm]
+              exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ ν : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+                Gq ν ρ * Gam ρ σ μ * Vi σ * U0 μ * U0 ν :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ ρ : Fin 4, ∑ ν : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+                Gq ρ ν * Gam ρ μ σ * U0 μ * Vi σ * U0 ν := by
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun ν _ =>
+                Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun σ _ => ?_
+              rw [hGq_sym ν ρ, hGam_sym ρ σ μ]; ring
+      have hsym_G2 :
+          (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4,
+            Gq μ ρ * Gam ρ σ ν * Vi σ * U0 μ * U0 ν) =
+          (∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
+            Gq ρ μ * Gam ρ α σ * U0 α * Vi σ * U0 μ) := by
+        rw [Finset.sum_comm]
+        refine Eq.trans ?_ hsym_G1
+        exact Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun μ _ =>
+          Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ρ _ => by ring
+      have hrhs_exp :
+          dotProduct (patchCovDerivVar4 g4 Z p i) ((g4 q).mulVec U0) =
+          (∑ μ : Fin 4, ∑ ν : Fin 4, Gq μ ν * dU μ * U0 ν) +
+          (∑ ρ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
+            Gq ρ ν * Gam ρ α σ * U0 α * Vi σ * U0 ν) := by
+        simp only [dotProduct, Matrix.mulVec]
+        change (∑ ρ : Fin 4, (dU ρ + ∑ α : Fin 4, ∑ σ : Fin 4, Gam ρ α σ * U0 α * Vi σ) *
+          ∑ ν : Fin 4, Gq ρ ν * U0 ν) = _
+        simp only [add_mul, Finset.mul_sum, Finset.sum_mul, Finset.sum_add_distrib]
+        exact congrArg₂ (· + ·)
+          (Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring)
+          (Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun ν _ =>
+            Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun σ _ => by ring)
+      rw [hsplit_lhs, hsym_dU, hsym_G1, hsym_G2, hrhs_exp]; ring
     linarith
   -- 3. Gauss's Lemma: `g4(V_i, U) = 0` everywhere on `𝒟_open` via star-shaped segment `θ ∈ [0, 1]`.
   have hvar_orth_U : ∀ p ∈ 𝒟_open, ∀ i : Fin 3,
@@ -4431,8 +4600,13 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
           ((g4 (patchPos4 Z (θ * p.1, p.2))).mulVec (patchCovDerivVar4 g4 Z (θ * p.1, p.2) i)))
           (θ * p.1) at hd_τ
         rwa [hsym_dot, hcov_orth_U (θ * p.1, p.2) hpθ i] at hd_τ
-      have hcomp := hd0.scomp θ ((hasDerivAt_id θ).mul_const p.1)
-      simpa [φ] using hcomp
+      have hlin : HasDerivAt (fun t : ℝ => t * p.1) (1 * p.1) θ :=
+        (hasDerivAt_id θ).mul_const p.1
+      exact (show HasDerivAt
+          ((fun τ => dotProduct (patchFrame4 Z (τ, p.2) 0)
+            ((g4 (patchPos4 Z (τ, p.2))).mulVec (patchVarVec4 Z (τ, p.2) i))) ∘
+            fun t : ℝ => t * p.1) 0 θ from
+        (hd0.comp θ hlin).congr_deriv (by ring))
     have hφ_cont : ContinuousOn φ (Icc (0 : ℝ) 1) :=
       fun θ hθ => (hφ_deriv θ hθ).continuousAt.continuousWithinAt
     have hφ_eq : φ 1 = φ 0 := by
@@ -4468,8 +4642,8 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
       rw [hsym_dot]
       simp only [dotProduct]
       rw [Finset.sum_eq_single (spatialIdx4 i)]
-      · simp [basisE4, hcovec0 (spatialIdx4 i), spatialIdx4]
-      · intro μ _ hne; simp [basisE4, EuclideanSpace.single_apply, Ne.symm hne]
+      · simp [hcovec0 (spatialIdx4 i), spatialIdx4_ne_zero i]
+      · intro μ _ hne; simp [hne]
       · intro h; exact (h (Finset.mem_univ _)).elim
     have hφ1 : φ 1 = dotProduct (patchFrame4 Z p 0)
         ((g4 (patchPos4 Z p)).mulVec (patchVarVec4 Z p i)) := by
@@ -4495,7 +4669,9 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
     have hsym_p := hvac.lorentzian.symm (patchPos4 Z p) hq_adm
     obtain ⟨_, _, _, _, hdecomp, _, _⟩ :=
       lorentzOrthonormalFrame_props hvac.lorentzian hq_adm (hZ_orth p hp)
-    rw [hdecomp (patchVarVec4 Z p i) μ, hvar_orth_U p hp i, neg_zero, zero_mul, zero_add]
+    have hv0 : dotProduct (patchVarVec4 Z p i)
+        ((g4 (state20Pos (Z p))).mulVec (state20Frame (Z p) 0)) = 0 := hvar_orth_U p hp i
+    rw [hdecomp (patchVarVec4 Z p i) μ, hv0, neg_zero, zero_mul, zero_add]
     refine Finset.sum_congr rfl fun B _ => ?_
     congr 1
     dsimp [patchJacobiJ3, patchFrame4, patchPos4]
@@ -4510,7 +4686,7 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
     intro p hp
     ext i j
     rw [Matrix.mul_apply]
-    dsimp [patchSyncMetric3]
+    dsimp only [patchSyncMetric3, Matrix.of_apply]
     have hvi : patchVarVec4 Z p i =
         fun μ => ∑ A : Fin 3, patchJacobiJ3 g4 Z p A i * patchFrame4 Z p (spatialIdx4 A) μ := by
       ext μ; exact hvar_decomp p hp i μ
@@ -4526,7 +4702,7 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
           patchJacobiJ3 g4 Z p A i * patchJacobiJ3 g4 Z p B j *
             dotProduct (patchFrame4 Z p (spatialIdx4 A))
               ((g4 (patchPos4 Z p)).mulVec (patchFrame4 Z p (spatialIdx4 B))) := by
-      simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_four, Fin.sum_univ_three]
+      simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_three, Fin.sum_univ_four]
       ring
     rw [hbilin]
     refine Finset.sum_congr rfl fun A _ => ?_
@@ -4557,7 +4733,6 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
     have hq_adm : q ∈ windowAdmOpen4 W := hZ_adm p hp
     have hΓ_sym : ∀ ρ α β : Fin 4, christoffel4 g4 q ρ α β = christoffel4 g4 q ρ β α :=
       fun ρ α β => christoffel4_symm hU_adm hvac.lorentzian hq_adm ρ α β
-    -- Compute `∂_s (patchCovDerivVar4 g4 Z (τ, p.2) i ρ)`.
     have hcov_s : ∀ ρ : Fin 4,
         HasDerivAt (fun τ => patchCovDerivVar4 g4 Z (τ, p.2) i ρ)
           ((∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
@@ -4567,7 +4742,6 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
               christoffel4 g4 q ρ α μ *
                 patchFrame4 Z p 0 α * patchCovDerivVar4 g4 Z p i μ)) p.1 := by
       intro ρ
-      -- First term: `∂_s (∂_{y^i} U^ρ) = ∂_{y^i} (∂_s U^ρ)` via `mixed_deriv_s_y3`.
       have hUρ_cd : ContDiffOn ℝ 2 (fun r => patchFrame4 Z r 0 ρ) 𝒟_open :=
         (hfr_cd 0 ρ).of_le (by simp)
       have hmix := mixed_deriv_s_y3 h𝒟_open hUρ_cd (v := basisVec3 i)
@@ -4584,23 +4758,24 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
       have hpos_z_fd : HasFDerivAt (fun z : Vec3 => patchPos4 Z (p.1, z))
           ((fderiv ℝ (patchPos4 Z) p).comp (ContinuousLinearMap.inr ℝ ℝ Vec3)) p.2 := by
         have hd : DifferentiableAt ℝ (patchPos4 Z) (p.1, p.2) :=
-          (hpos_cd.contDiffAt (h𝒟_open.mem_nhds (by simpa using hp))).differentiableAt (by simp)
-        simpa using hd.hasFDerivAt.comp p.2 (hasFDerivAt_prodMk_right p.1 p.2)
+          (hpos_cd.contDiffAt (h𝒟_open.mem_nhds hp)).differentiableAt (by simp)
+        exact (show HasFDerivAt ((patchPos4 Z) ∘ Prod.mk p.1) _ p.2 from
+          HasFDerivAt.comp p.2 hd.hasFDerivAt (hasFDerivAt_prodMk_right p.1 p.2))
       have hpos_z_vi : ((fderiv ℝ (patchPos4 Z) p).comp (ContinuousLinearMap.inr ℝ ℝ Vec3))
           (basisVec3 i) = ∑ σ : Fin 4, patchVarVec4 Z p i σ • basisE4 σ := by
-        ext σ
+        apply PiLp.ext
+        intro σ
         rw [piLp_sum_apply, Finset.sum_eq_single σ]
-        · simp only [PiLp.smul_apply, basisE4, EuclideanSpace.single_apply, ↓reduceIte, mul_one]
+        · simp only [PiLp.smul_apply, basisE4_apply_eq, ↓reduceIte, smul_eq_mul, mul_one]
           have h1 := (contDiffOn_spatial_fderiv3_top h𝒟_open
             ((coordCLM4 σ).contDiff.comp_contDiffOn hpos_cd) (basisVec3 i)).1 p hp
-          dsimp [patchVarVec4]
-          rw [h1]
           have hd : DifferentiableAt ℝ (patchPos4 Z) p :=
             (hpos_cd.contDiffAt (h𝒟_open.mem_nhds hp)).differentiableAt (by simp)
-          have h2 := ((coordCLM4 σ).hasFDerivAt.comp p hd.hasFDerivAt).fderiv
-          change (fderiv ℝ ((coordCLM4 σ) ∘ patchPos4 Z) p) (0, basisVec3 i) = _ at *
-          rw [h2]; rfl
-        · intro τ _ hne; simp [PiLp.smul_apply, basisE4]; intro h0; exact (hne h0.symm).elim
+          have h2 := DFunLike.congr_fun
+            (((coordCLM4 σ).hasFDerivAt.comp p hd.hasFDerivAt).fderiv) (0, basisVec3 i)
+          dsimp only [patchVarVec4]
+          exact (h1.trans h2).symm
+        · intro τ _ hne; simp [PiLp.smul_apply, Ne.symm hne]
         · intro h; exact (h (Finset.mem_univ σ)).elim
       have hΓ_z_fd : ∀ α β : Fin 4,
           (fderiv ℝ (fun z : Vec3 => christoffel4 g4 (patchPos4 Z (p.1, z)) ρ α β) p.2)
@@ -4619,33 +4794,57 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
         rw [h1, hpos_z_vi, map_sum]
         refine Finset.sum_congr rfl fun σ _ => ?_
         rw [map_smul, smul_eq_mul, mul_comm]; rfl
-      have hU_z_diff : ∀ μ : Fin 4,
-          DifferentiableAt ℝ (fun z : Vec3 => patchFrame4 Z (p.1, z) 0 μ) p.2 := by
+      have hU_z_fd : ∀ μ : Fin 4,
+          HasFDerivAt (fun z : Vec3 => patchFrame4 Z (p.1, z) 0 μ)
+            ((fderiv ℝ (fun r => patchFrame4 Z r 0 μ) (p.1, p.2)).comp
+              (ContinuousLinearMap.inr ℝ ℝ Vec3)) p.2 := by
         intro μ
         have hd : DifferentiableAt ℝ (fun r => patchFrame4 Z r 0 μ) (p.1, p.2) :=
-          ((hfr_cd 0 μ).contDiffAt (h𝒟_open.mem_nhds (by simpa using hp))).differentiableAt (by simp)
-        exact hd.comp p.2 (hasFDerivAt_prodMk_right p.1 p.2).differentiableAt
-      have hΓ_z_diff : ∀ α β : Fin 4,
-          DifferentiableAt ℝ (fun z : Vec3 => christoffel4 g4 (patchPos4 Z (p.1, z)) ρ α β) p.2 := by
+          ((hfr_cd 0 μ).contDiffAt (h𝒟_open.mem_nhds hp)).differentiableAt (by simp)
+        exact (show HasFDerivAt ((fun r => patchFrame4 Z r 0 μ) ∘ Prod.mk p.1) _ p.2 from
+          HasFDerivAt.comp p.2 hd.hasFDerivAt (hasFDerivAt_prodMk_right p.1 p.2))
+      have hU_line : ∀ μ : Fin 4,
+          HasDerivAt (fun t : ℝ => patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 μ)
+            (fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 μ) p.2 (basisVec3 i)) 0 := by
+        intro μ
+        rw [(hU_z_fd μ).fderiv]
+        exact hasDerivAt_line_of_hasFDerivAt (hU_z_fd μ)
+      have hΓ_z_hasFD : ∀ α β : Fin 4,
+          HasFDerivAt (fun z : Vec3 => christoffel4 g4 (patchPos4 Z (p.1, z)) ρ α β)
+            ((fderiv ℝ (fun r => christoffel4 g4 r ρ α β) q).comp
+              ((fderiv ℝ (patchPos4 Z) p).comp (ContinuousLinearMap.inr ℝ ℝ Vec3))) p.2 := by
         intro α β
         have hdiff := differentiableAt_of_contDiffOn hU_adm (n := 1) le_rfl
           ((hΓ_adm ρ α β).of_le (by simp)) hq_adm
-        exact hdiff.comp p.2 hpos_z_fd.differentiableAt
-      have hspray_z_fd : HasFDerivAt
-          (fun z : Vec3 => - ∑ α : Fin 4, ∑ β : Fin 4,
-            christoffel4 g4 (patchPos4 Z (p.1, z)) ρ α β *
-              patchFrame4 Z (p.1, z) 0 α * patchFrame4 Z (p.1, z) 0 β)
+        exact (show HasFDerivAt ((fun r => christoffel4 g4 r ρ α β) ∘
+            fun z => patchPos4 Z (p.1, z)) _ p.2 from
+          HasFDerivAt.comp p.2 hdiff.hasFDerivAt hpos_z_fd)
+      have hΓ_line : ∀ α β : Fin 4,
+          HasDerivAt (fun t : ℝ =>
+              christoffel4 g4 (patchPos4 Z (p.1, p.2 + t • basisVec3 i)) ρ α β)
+            (∑ σ : Fin 4, pderivE4 σ (fun r => christoffel4 g4 r ρ α β) q *
+              patchVarVec4 Z p i σ) 0 := by
+        intro α β
+        have hval := DFunLike.congr_fun (hΓ_z_hasFD α β).fderiv (basisVec3 i)
+        rw [← hΓ_z_fd α β, hval]
+        exact hasDerivAt_line_of_hasFDerivAt (hΓ_z_hasFD α β)
+      have hspray_line : HasDerivAt
+          (fun t : ℝ => - ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 g4 (patchPos4 Z (p.1, p.2 + t • basisVec3 i)) ρ α β *
+              patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 α *
+              patchFrame4 Z (p.1, p.2 + t • basisVec3 i) 0 β)
           (- ∑ α : Fin 4, ∑ β : Fin 4,
-            ((((fderiv ℝ (fun z => christoffel4 g4 (patchPos4 Z (p.1, z)) ρ α β) p.2).smulRight
-                  (patchFrame4 Z p 0 α)) +
-                christoffel4 g4 q ρ α β • fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 α) p.2).smulRight
-                (patchFrame4 Z p 0 β) +
-              (christoffel4 g4 q ρ α β * patchFrame4 Z p 0 α) •
-                fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 β) p.2)) p.2 := by
-        refine HasFDerivAt.neg (HasFDerivAt.sum fun α _ => HasFDerivAt.sum fun β _ => ?_)
-        have h1 := ((hΓ_z_diff α β).hasFDerivAt.mul (hU_z_diff α).hasFDerivAt).mul
-          (hU_z_diff β).hasFDerivAt
-        simpa using h1
+            ((((∑ σ : Fin 4, pderivE4 σ (fun r => christoffel4 g4 r ρ α β) q *
+                  patchVarVec4 Z p i σ) * patchFrame4 Z p 0 α +
+                christoffel4 g4 q ρ α β *
+                  fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 α) p.2 (basisVec3 i)) *
+                patchFrame4 Z p 0 β) +
+              (christoffel4 g4 q ρ α β * patchFrame4 Z p 0 α) *
+                fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 β) p.2 (basisVec3 i))) 0 := by
+        refine HasDerivAt.neg (HasDerivAt.fun_sum fun α _ => HasDerivAt.fun_sum fun β _ => ?_)
+        have h1 := ((hΓ_line α β).mul (hU_line α)).mul (hU_line β)
+        simp only [Pi.mul_def, zero_smul, add_zero] at h1
+        exact h1
       have hmix_val : fderiv ℝ (fun z => deriv (fun τ => patchFrame4 Z (τ, z) 0 ρ) p.1) p.2
           (basisVec3 i) =
           - ∑ α : Fin 4, ∑ β : Fin 4,
@@ -4656,12 +4855,17 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
                 patchFrame4 Z p 0 β) +
               (christoffel4 g4 q ρ α β * patchFrame4 Z p 0 α) *
                 fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 β) p.2 (basisVec3 i)) := by
-        rw [hev_Uz.fderiv_eq, hspray_z_fd.fderiv]
-        simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.sum_apply,
-          ContinuousLinearMap.add_apply, ContinuousLinearMap.smulRight_apply,
-          ContinuousLinearMap.smul_apply, smul_eq_mul, hΓ_z_fd]
+        have hspray_diff : DifferentiableAt ℝ
+            (fun z : Vec3 => - ∑ α : Fin 4, ∑ β : Fin 4,
+              christoffel4 g4 (patchPos4 Z (p.1, z)) ρ α β *
+                patchFrame4 Z (p.1, z) 0 α * patchFrame4 Z (p.1, z) 0 β) p.2 :=
+          DifferentiableAt.neg (DifferentiableAt.fun_sum fun α _ =>
+            DifferentiableAt.fun_sum fun β _ =>
+              (((hΓ_z_hasFD α β).differentiableAt.mul
+                (hU_z_fd α).differentiableAt).mul (hU_z_fd β).differentiableAt))
+        rw [hev_Uz.fderiv_eq]
+        exact (hasDerivAt_line_of_hasFDerivAt hspray_diff.hasFDerivAt).unique hspray_line
       rw [hmix_val] at hmix
-      -- Second term: `∂_s (∑_{α, σ} Γ^ρ_{α σ}(E) U^α V_i^σ)`.
       have hΓ_s : ∀ α σ : Fin 4,
           HasDerivAt (fun τ => christoffel4 g4 (patchPos4 Z (τ, p.2)) ρ α σ)
             (∑ β : Fin 4, pderivE4 β (fun r => christoffel4 g4 r ρ α σ) q *
@@ -4694,12 +4898,13 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
         exact ((hΓ_s α σ).mul (hfr_s p hp 0 α)).mul (hvar_s p hp i σ)
       have hsum_raw := hmix.add hconn_s
       change HasDerivAt (fun τ => patchCovDerivVar4 g4 Z (τ, p.2) i ρ) _ p.1 at hsum_raw
-      convert hsum_raw using 1
-      -- Pure 4-index algebraic identity matching `riemann4 g4 q ρ β α σ`.
+      refine hsum_raw.congr_deriv ?_
+      -- Fast `Finset.sum_comm` Riemann curvature identity (zero 4-fold `Fin.sum_univ_four`).
       let dU : Fin 4 → ℝ := fun μ => fderiv ℝ (fun z => patchFrame4 Z (p.1, z) 0 μ) p.2 (basisVec3 i)
-      let U0 := patchFrame4 Z p 0
-      let Vi := patchVarVec4 Z p i
-      let Gam := christoffel4 g4 q
+      let U0 : Fin 4 → ℝ := patchFrame4 Z p 0
+      let Vi : Fin 4 → ℝ := patchVarVec4 Z p i
+      let Gam : Fin 4 → Fin 4 → Fin 4 → ℝ := fun τ α β => christoffel4 g4 q τ α β
+      have hGam_sym : ∀ τ α β : Fin 4, Gam τ α β = Gam τ β α := hΓ_sym
       let dGam : Fin 4 → Fin 4 → Fin 4 → ℝ := fun γ α β =>
         pderivE4 γ (fun r => christoffel4 g4 r ρ α β) q
       have hdGam_sym : ∀ γ α β : Fin 4, dGam γ α β = dGam γ β α := by
@@ -4711,36 +4916,247 @@ theorem patch_gauss_and_jacobi_ode {M : Type*} [TopologicalSpace M]
           exact christoffel4_symm hU_adm hvac.lorentzian hr ρ α β
         rw [hev.fderiv_eq]
       dsimp [riemann4, patchCovDerivVar4]
-      change (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
-          ((dGam α σ β - dGam σ α β) +
-            ∑ μ : Fin 4, (Gam ρ α μ * Gam μ σ β - Gam ρ σ μ * Gam μ α β)) *
-            U0 α * U0 β * Vi σ) -
-        (∑ α : Fin 4, ∑ μ : Fin 4,
-          Gam ρ α μ * U0 α *
-            (dU μ + ∑ γ : Fin 4, ∑ σ : Fin 4, Gam μ γ σ * U0 γ * Vi σ)) =
-        (- ∑ α : Fin 4, ∑ β : Fin 4,
+      change (- ∑ α : Fin 4, ∑ β : Fin 4,
           ((((∑ σ : Fin 4, dGam σ α β * Vi σ) * U0 α + Gam ρ α β * dU α) * U0 β) +
             (Gam ρ α β * U0 α) * dU β)) +
         (∑ α : Fin 4, ∑ σ : Fin 4,
           ((((∑ β : Fin 4, dGam β α σ * U0 β) * U0 α +
               Gam ρ α σ * (- ∑ β : Fin 4, ∑ γ : Fin 4, Gam α β γ * U0 β * U0 γ)) * Vi σ) +
-            (Gam ρ α σ * U0 α) * dU σ))
-      simp only [Fin.sum_univ_four,
-        hdGam_sym _ 1 0, hdGam_sym _ 2 0, hdGam_sym _ 3 0,
-        hdGam_sym _ 2 1, hdGam_sym _ 3 1, hdGam_sym _ 3 2,
-        hΓ_sym _ 1 0, hΓ_sym _ 2 0, hΓ_sym _ 3 0,
-        hΓ_sym _ 2 1, hΓ_sym _ 3 1, hΓ_sym _ 3 2]
-      ring
+            (Gam ρ α σ * U0 α) * dU σ)) =
+        (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+          ((dGam α σ β - dGam σ α β) +
+            ∑ μ : Fin 4, (Gam ρ α μ * Gam μ σ β - Gam ρ σ μ * Gam μ α β)) *
+            U0 α * U0 β * Vi σ) -
+        (∑ α : Fin 4, ∑ μ : Fin 4,
+          Gam ρ α μ * U0 α *
+            (dU μ + ∑ γ : Fin 4, ∑ σ : Fin 4, Gam μ γ σ * U0 γ * Vi σ))
+      have hlhs_split :
+          (- ∑ α : Fin 4, ∑ β : Fin 4,
+            ((((∑ σ : Fin 4, dGam σ α β * Vi σ) * U0 α + Gam ρ α β * dU α) * U0 β) +
+              (Gam ρ α β * U0 α) * dU β)) +
+          (∑ α : Fin 4, ∑ σ : Fin 4,
+            ((((∑ β : Fin 4, dGam β α σ * U0 β) * U0 α +
+                Gam ρ α σ * (- ∑ β : Fin 4, ∑ γ : Fin 4, Gam α β γ * U0 β * U0 γ)) * Vi σ) +
+              (Gam ρ α σ * U0 α) * dU σ)) =
+          (- ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, dGam σ α β * U0 α * U0 β * Vi σ) -
+          (∑ α : Fin 4, ∑ β : Fin 4, Gam ρ α β * dU α * U0 β) -
+          (∑ α : Fin 4, ∑ β : Fin 4, Gam ρ α β * U0 α * dU β) +
+          (∑ α : Fin 4, ∑ σ : Fin 4, ∑ β : Fin 4, dGam β α σ * U0 β * U0 α * Vi σ) -
+          (∑ α : Fin 4, ∑ σ : Fin 4, ∑ β : Fin 4, ∑ γ : Fin 4,
+            Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ) +
+          (∑ α : Fin 4, ∑ σ : Fin 4, Gam ρ α σ * U0 α * dU σ) := by
+        have h1 : ∀ α β : Fin 4,
+            ((((∑ σ : Fin 4, dGam σ α β * Vi σ) * U0 α + Gam ρ α β * dU α) * U0 β) +
+              (Gam ρ α β * U0 α) * dU β) =
+            ((∑ σ : Fin 4, dGam σ α β * U0 α * U0 β * Vi σ) + Gam ρ α β * dU α * U0 β) +
+              Gam ρ α β * U0 α * dU β := by
+          intro α β
+          simp only [add_mul, Finset.sum_mul]
+          refine congrArg₂ (· + ·)
+            (congrArg₂ (· + ·) (Finset.sum_congr rfl fun σ _ => by ring) (by ring))
+            (by ring)
+        have h2 : ∀ α σ : Fin 4,
+            ((((∑ β : Fin 4, dGam β α σ * U0 β) * U0 α +
+                Gam ρ α σ * (- ∑ β : Fin 4, ∑ γ : Fin 4, Gam α β γ * U0 β * U0 γ)) * Vi σ) +
+              (Gam ρ α σ * U0 α) * dU σ) =
+            ((∑ β : Fin 4, dGam β α σ * U0 β * U0 α * Vi σ) -
+              ∑ β : Fin 4, ∑ γ : Fin 4, Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ) +
+              Gam ρ α σ * U0 α * dU σ := by
+          intro α σ
+          simp only [add_mul, mul_neg, neg_mul, Finset.mul_sum, Finset.sum_mul]
+          have ha : (∑ β : Fin 4, dGam β α σ * U0 β * U0 α * Vi σ) +
+              (- ∑ β : Fin 4, ∑ γ : Fin 4, Gam ρ α σ * (Gam α β γ * U0 β * U0 γ) * Vi σ) =
+              (∑ β : Fin 4, dGam β α σ * U0 β * U0 α * Vi σ) -
+              ∑ β : Fin 4, ∑ γ : Fin 4, Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ := by
+            rw [sub_eq_add_neg]
+            refine congrArg (_ + ·) (congrArg Neg.neg ?_)
+            exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun γ _ => by ring
+          rw [ha]
+        simp only [h1, h2, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+        ring
+      have hrhs_split :
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+            ((dGam α σ β - dGam σ α β) +
+              ∑ μ : Fin 4, (Gam ρ α μ * Gam μ σ β - Gam ρ σ μ * Gam μ α β)) *
+              U0 α * U0 β * Vi σ) -
+          (∑ α : Fin 4, ∑ μ : Fin 4,
+            Gam ρ α μ * U0 α *
+              (dU μ + ∑ γ : Fin 4, ∑ σ : Fin 4, Gam μ γ σ * U0 γ * Vi σ)) =
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, dGam α σ β * U0 α * U0 β * Vi σ) -
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, dGam σ α β * U0 α * U0 β * Vi σ) +
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4,
+            Gam ρ α μ * Gam μ σ β * U0 α * U0 β * Vi σ) -
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4,
+            Gam ρ σ μ * Gam μ α β * U0 α * U0 β * Vi σ) -
+          (∑ α : Fin 4, ∑ μ : Fin 4, Gam ρ α μ * U0 α * dU μ) -
+          (∑ α : Fin 4, ∑ μ : Fin 4, ∑ γ : Fin 4, ∑ σ : Fin 4,
+            Gam ρ α μ * Gam μ γ σ * U0 α * U0 γ * Vi σ) := by
+        have h1 : ∀ α β σ : Fin 4,
+            ((dGam α σ β - dGam σ α β) +
+              ∑ μ : Fin 4, (Gam ρ α μ * Gam μ σ β - Gam ρ σ μ * Gam μ α β)) *
+              U0 α * U0 β * Vi σ =
+            ((dGam α σ β * U0 α * U0 β * Vi σ - dGam σ α β * U0 α * U0 β * Vi σ) +
+              ∑ μ : Fin 4, Gam ρ α μ * Gam μ σ β * U0 α * U0 β * Vi σ) -
+              ∑ μ : Fin 4, Gam ρ σ μ * Gam μ α β * U0 α * U0 β * Vi σ := by
+          intro α β σ
+          simp only [add_mul, sub_mul, Finset.sum_mul, Finset.sum_sub_distrib]
+          ring
+        have h2 : ∀ α μ : Fin 4,
+            Gam ρ α μ * U0 α *
+              (dU μ + ∑ γ : Fin 4, ∑ σ : Fin 4, Gam μ γ σ * U0 γ * Vi σ) =
+            Gam ρ α μ * U0 α * dU μ +
+              ∑ γ : Fin 4, ∑ σ : Fin 4, Gam ρ α μ * Gam μ γ σ * U0 α * U0 γ * Vi σ := by
+          intro α μ
+          simp only [mul_add, Finset.mul_sum]
+          refine congrArg (Gam ρ α μ * U0 α * dU μ + ·)
+            (Finset.sum_congr rfl fun γ _ => Finset.sum_congr rfl fun σ _ => by ring)
+        simp_rw [h1, h2]
+        simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+        ring
+      have hdU_swap :
+          (∑ α : Fin 4, ∑ β : Fin 4, Gam ρ α β * dU α * U0 β) =
+          (∑ α : Fin 4, ∑ β : Fin 4, Gam ρ α β * U0 α * dU β) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => ?_
+        rw [hGam_sym ρ α β]; ring
+      have hdGam_swap :
+          (∑ α : Fin 4, ∑ σ : Fin 4, ∑ β : Fin 4, dGam β α σ * U0 β * U0 α * Vi σ) =
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, dGam α σ β * U0 α * U0 β * Vi σ) := by
+        calc (∑ α : Fin 4, ∑ σ : Fin 4, ∑ β : Fin 4, dGam β α σ * U0 β * U0 α * Vi σ)
+            = ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, dGam β α σ * U0 β * U0 α * Vi σ :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ β : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4, dGam β σ α * U0 β * U0 α * Vi σ := by
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ =>
+                Finset.sum_congr rfl fun σ _ => ?_
+              rw [hdGam_sym β α σ]
+      have hGG_swap1 :
+          (∑ α : Fin 4, ∑ σ : Fin 4, ∑ β : Fin 4, ∑ γ : Fin 4,
+            Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ) =
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4,
+            Gam ρ σ μ * Gam μ α β * U0 α * U0 β * Vi σ) := by
+        calc (∑ α : Fin 4, ∑ σ : Fin 4, ∑ β : Fin 4, ∑ γ : Fin 4,
+                Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ)
+            = ∑ σ : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4, ∑ γ : Fin 4,
+                Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ := Finset.sum_comm
+          _ = ∑ σ : Fin 4, ∑ β : Fin 4, ∑ α : Fin 4, ∑ γ : Fin 4,
+                Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ :=
+              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ β : Fin 4, ∑ σ : Fin 4, ∑ γ : Fin 4, ∑ α : Fin 4,
+                Gam ρ α σ * Gam α β γ * U0 β * U0 γ * Vi σ := by
+              rw [Finset.sum_comm]
+              exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+          _ = ∑ β : Fin 4, ∑ γ : Fin 4, ∑ σ : Fin 4, ∑ α : Fin 4,
+                Gam ρ σ α * Gam α β γ * U0 β * U0 γ * Vi σ := by
+              refine Finset.sum_congr rfl fun β _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun γ _ => Finset.sum_congr rfl fun σ _ =>
+                Finset.sum_congr rfl fun α _ => ?_
+              rw [hGam_sym ρ α σ]
+      have hGG_swap2 :
+          (∑ α : Fin 4, ∑ μ : Fin 4, ∑ γ : Fin 4, ∑ σ : Fin 4,
+            Gam ρ α μ * Gam μ γ σ * U0 α * U0 γ * Vi σ) =
+          (∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4,
+            Gam ρ α μ * Gam μ σ β * U0 α * U0 β * Vi σ) := by
+        refine Finset.sum_congr rfl fun α _ => ?_
+        calc (∑ μ : Fin 4, ∑ γ : Fin 4, ∑ σ : Fin 4,
+                Gam ρ α μ * Gam μ γ σ * U0 α * U0 γ * Vi σ)
+            = ∑ γ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+                Gam ρ α μ * Gam μ γ σ * U0 α * U0 γ * Vi σ := Finset.sum_comm
+          _ = ∑ γ : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4,
+                Gam ρ α μ * Gam μ σ γ * U0 α * U0 γ * Vi σ := by
+              refine Finset.sum_congr rfl fun γ _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun μ _ => ?_
+              rw [hGam_sym μ γ σ]
+      rw [hlhs_split, hrhs_split, hdU_swap, hdGam_swap, hGG_swap1, hGG_swap2]; ring
     have hd_K := hinner_s hp (spatialIdx4 A) hcov_s
-    convert hd_K using 1
+    refine hd_K.congr_deriv ?_
+    have hcancel_conn : ∀ ν : Fin 4,
+        ((∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+            riemann4 g4 q ν β α σ *
+              patchFrame4 Z p 0 α * patchFrame4 Z p 0 β * patchVarVec4 Z p i σ) -
+         (∑ α : Fin 4, ∑ μ : Fin 4,
+            christoffel4 g4 q ν α μ *
+              patchFrame4 Z p 0 α * patchCovDerivVar4 g4 Z p i μ)) +
+        (∑ α : Fin 4, ∑ σ : Fin 4,
+          christoffel4 g4 q ν α σ *
+            patchFrame4 Z p 0 α * patchCovDerivVar4 g4 Z p i σ) =
+        ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+          riemann4 g4 q ν β α σ *
+            patchFrame4 Z p 0 α * patchFrame4 Z p 0 β * patchVarVec4 Z p i σ := by
+      intro ν; ring
+    change dotProduct (patchFrame4 Z p (spatialIdx4 A))
+      ((g4 q).mulVec (fun ν =>
+        ((∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+            riemann4 g4 q ν β α σ *
+              patchFrame4 Z p 0 α * patchFrame4 Z p 0 β * patchVarVec4 Z p i σ) -
+         (∑ α : Fin 4, ∑ μ : Fin 4,
+            christoffel4 g4 q ν α μ *
+              patchFrame4 Z p 0 α * patchCovDerivVar4 g4 Z p i μ)) +
+        (∑ α : Fin 4, ∑ σ : Fin 4,
+          christoffel4 g4 q ν α σ *
+            patchFrame4 Z p 0 α * patchCovDerivVar4 g4 Z p i σ))) =
+      (patchTidalR3 g4 Z p * patchJacobiJ3 g4 Z p) A i
+    simp_rw [hcancel_conn, hvar_decomp p hp i]
     rw [Matrix.mul_apply]
     dsimp [patchTidalR3, riemannCov4, dotProduct, Matrix.mulVec, q]
-    have hvi : patchVarVec4 Z p i =
-        fun σ => ∑ B : Fin 3, patchJacobiJ3 g4 Z p B i * patchFrame4 Z p (spatialIdx4 B) σ := by
-      ext σ; exact hvar_decomp p hp i σ
-    rw [hvi]
-    simp only [Fin.sum_univ_four, Fin.sum_univ_three]
-    ring
+    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    -- Reorder `(τ, ν, α, β, σ, B)` to `(B, τ, β, α, σ, ν)`.
+    calc (∑ τ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4, ∑ B : Fin 3,
+            patchFrame4 Z p (spatialIdx4 A) τ *
+              (g4 (patchPos4 Z p) τ ν *
+                (riemann4 g4 (patchPos4 Z p) ν β α σ *
+                  patchFrame4 Z p 0 α * patchFrame4 Z p 0 β *
+                  (patchJacobiJ3 g4 Z p B i * patchFrame4 Z p (spatialIdx4 B) σ))))
+        = ∑ τ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4, ∑ B : Fin 3, ∑ σ : Fin 4,
+            patchFrame4 Z p (spatialIdx4 A) τ *
+              (g4 (patchPos4 Z p) τ ν *
+                (riemann4 g4 (patchPos4 Z p) ν β α σ *
+                  patchFrame4 Z p 0 α * patchFrame4 Z p 0 β *
+                  (patchJacobiJ3 g4 Z p B i * patchFrame4 Z p (spatialIdx4 B) σ))) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+            Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ τ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ B : Fin 3, ∑ β : Fin 4, ∑ σ : Fin 4,
+            patchFrame4 Z p (spatialIdx4 A) τ *
+              (g4 (patchPos4 Z p) τ ν *
+                (riemann4 g4 (patchPos4 Z p) ν β α σ *
+                  patchFrame4 Z p 0 α * patchFrame4 Z p 0 β *
+                  (patchJacobiJ3 g4 Z p B i * patchFrame4 Z p (spatialIdx4 B) σ))) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ τ : Fin 4, ∑ ν : Fin 4, ∑ B : Fin 3, ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+            patchFrame4 Z p (spatialIdx4 A) τ *
+              (g4 (patchPos4 Z p) τ ν *
+                (riemann4 g4 (patchPos4 Z p) ν β α σ *
+                  patchFrame4 Z p 0 α * patchFrame4 Z p 0 β *
+                  (patchJacobiJ3 g4 Z p B i * patchFrame4 Z p (spatialIdx4 B) σ))) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ τ : Fin 4, ∑ B : Fin 3, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+            patchFrame4 Z p (spatialIdx4 A) τ *
+              (g4 (patchPos4 Z p) τ ν *
+                (riemann4 g4 (patchPos4 Z p) ν β α σ *
+                  patchFrame4 Z p 0 α * patchFrame4 Z p 0 β *
+                  (patchJacobiJ3 g4 Z p B i * patchFrame4 Z p (spatialIdx4 B) σ))) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = ∑ B : Fin 3, ∑ τ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4, ∑ σ : Fin 4,
+            patchFrame4 Z p (spatialIdx4 A) τ *
+              (g4 (patchPos4 Z p) τ ν *
+                (riemann4 g4 (patchPos4 Z p) ν β α σ *
+                  patchFrame4 Z p 0 α * patchFrame4 Z p 0 β *
+                  (patchJacobiJ3 g4 Z p B i * patchFrame4 Z p (spatialIdx4 B) σ))) := Finset.sum_comm
+      _ = ∑ B : Fin 3, ∑ τ : Fin 4, ∑ β : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
+            g4 (patchPos4 Z p) τ ν * riemann4 g4 (patchPos4 Z p) ν β α σ *
+              patchFrame4 Z p (spatialIdx4 A) τ * patchFrame4 Z p 0 β *
+              patchFrame4 Z p 0 α * patchFrame4 Z p (spatialIdx4 B) σ *
+              patchJacobiJ3 g4 Z p B i := by
+          refine Finset.sum_congr rfl fun B _ => Finset.sum_congr rfl fun τ _ => ?_
+          refine (Finset.sum_comm).trans ?_
+          refine (Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans ?_
+          refine (Finset.sum_comm).trans ?_
+          refine (Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans ?_
+          exact Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ =>
+            Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => by ring
   exact ⟨hvar_s, hcov_orth_U, hvar_orth_U, hvar_decomp, hsync_eq, hJ_s, hK_s⟩
 
 /-- **Frobenius Norm Bound on the `3 × 3` Tidal Curvature Matrix**:
@@ -4770,35 +5186,33 @@ lemma patchTidalR3_frob_le {M : Type*} [TopologicalSpace M]
     lorentzOrthonormalFrame_props hvac.lorentzian hq_adm horth
   let Em : Fin 4 → Fin 4 → ℝ := fun μ a => patchFrame4 Z p a μ
   let K_AB : Fin 3 × Fin 3 → (Fin 4 → Fin 4) := fun x =>
-    Fin.cons (spatialIdx4 x.1) (Fin.cons 0 (Fin.cons 0 (Fin.cons (spatialIdx4 x.2) Fin.elim0)))
+    Fin.cons (spatialIdx4 x.1)
+      (Fin.cons 0 (Fin.cons 0 (Fin.cons (spatialIdx4 x.2) (Fin.elim0 : Fin 0 → Fin 4))))
   have hK_inj : Function.Injective K_AB := by
     intro x y hxy
     have h0 : K_AB x 0 = K_AB y 0 := congrFun hxy 0
-    have h3 : K_AB x 3 = K_AB y 3 := congrFun hxy 3
-    have hx1 : x.1 = y.1 := spatialIdx4_injective (by simpa [K_AB] using h0)
-    have hx2 : x.2 = y.2 := spatialIdx4_injective (by
-      change Fin.cons (spatialIdx4 x.1)
-        (Fin.cons 0 (Fin.cons 0 (Fin.cons (spatialIdx4 x.2) Fin.elim0))) (Fin.succ (Fin.succ (Fin.succ 0))) =
-        Fin.cons (spatialIdx4 y.1)
-        (Fin.cons 0 (Fin.cons 0 (Fin.cons (spatialIdx4 y.2) Fin.elim0))) (Fin.succ (Fin.succ (Fin.succ 0))) at h3
-      simpa using h3)
+    have h3 : K_AB x (Fin.succ (Fin.succ (Fin.succ 0))) =
+        K_AB y (Fin.succ (Fin.succ (Fin.succ 0))) := congrFun hxy _
+    have hx1 : x.1 = y.1 := spatialIdx4_injective (by simpa only [K_AB, Fin.cons_zero] using h0)
+    have hx2 : x.2 = y.2 :=
+      spatialIdx4_injective (by simpa only [K_AB, Fin.cons_succ, Fin.cons_zero] using h3)
     exact Prod.ext hx1 hx2
   have hentry_eq : ∀ A B : Fin 3,
       patchTidalR3 g4 Z p A B =
         genFrameTransform4 Em (iteratedCovRiemannGen4 g4 0 q) (K_AB (A, B)) := by
     intro A B
-    dsimp [K_AB, iteratedCovRiemannGen4, riemannGen4]
+    dsimp only [patchTidalR3, Matrix.of_apply, K_AB, iteratedCovRiemannGen4, riemannGen4]
     rw [genFrameTransform4_cons]
     refine Finset.sum_congr rfl fun τ _ => ?_
-    rw [genFrameTransform4_cons, Finset.mul_sum]
+    rw [genFrameTransform4_cons]; simp only [Finset.mul_sum]
     refine Finset.sum_congr rfl fun β _ => ?_
-    rw [genFrameTransform4_cons, Finset.mul_sum]
+    rw [genFrameTransform4_cons]; simp only [Finset.mul_sum]
     refine Finset.sum_congr rfl fun α _ => ?_
-    rw [genFrameTransform4_cons, Finset.mul_sum]
+    rw [genFrameTransform4_cons]; simp only [Finset.mul_sum]
     refine Finset.sum_congr rfl fun σ _ => ?_
     change _ = Em τ (spatialIdx4 A) *
       (Em β 0 * (Em α 0 * (Em σ (spatialIdx4 B) * riemannCov4 g4 q τ β α σ)))
-    dsimp [Em]; ring
+    dsimp only [Em]; ring
   have hfrob_le : frobNormSq3 (patchTidalR3 g4 Z p) ≤
       genObserverNormSq4 g4 q (patchFrame4 Z p 0) (iteratedCovRiemannGen4 g4 0 q) := by
     rw [htensor (iteratedCovRiemannGen4 g4 0 q)]
@@ -4825,6 +5239,1101 @@ lemma patchTidalR3_frob_le {M : Type*} [TopologicalSpace M]
     _ = 16 * b_U ^ 4 * curvNorm4 g4 0 q := by ring
     _ ≤ 16 * b_U ^ 4 * sliceCurvMax4 g4 0 (q 0) :=
         mul_le_mul_of_nonneg_left hmax (by positivity)
+/-- **Standalone `3 × 3` Jacobi-Lyapunov Matrix Integration Lemma**:
+Given `3 × 3` matrix curves `J_fn, K_fn, R_fn` and scalar barrier `Ψ` on `[0, s₁]` (`s₁ < Λ * a`,
+`Λ ≥ 2`) satisfying `J' = K`, `K' = R * J`, `frobNormSq3 (J 0) ≤ 3 * Λ`,
+`Λ⁻¹ ‖w‖² ≤ wᵀ (J(0)ᵀ J(0)) w ≤ Λ ‖w‖²`, `√(frobNormSq3 (K 0)) ≤ 2 * Λ * H_a`,
+`a * H_a ≤ (256 * Λ³)⁻¹`, `2000 * Λ³ * C_tidal * a ≤ 1`, and `√(frobNormSq3 (R τ)) ≤ C_tidal * Ψ'(τ)`
+(`0 ≤ Ψ(τ) ≤ 2`, `Ψ(0) = 0`), the matrix `J_fn s₁` is nonsingular with uniform metric, Frobenius,
+inverse-Frobenius, and velocity bounds. -/
+lemma jacobi_lyapunov_matrix3_bounds
+    {Λ a s₁ C_tidal H_a : ℝ}
+    (hΛ : (2 : ℝ) ≤ Λ) (ha_pos : 0 < a) (hs₁ : 0 ≤ s₁) (hs₁_lt : s₁ < Λ * a)
+    (hCtidal_pos : 0 < C_tidal)
+    (haH_K : a * H_a ≤ (256 * Λ ^ 3)⁻¹)
+    (ha_tidal_le : 2000 * Λ ^ 3 * C_tidal * a ≤ 1)
+    {J_fn K_fn R_fn : ℝ → Matrix (Fin 3) (Fin 3) ℝ}
+    {Ψ dΨ_fn : ℝ → ℝ}
+    (hJ0_frob : frobNormSq3 (J_fn 0) ≤ 3 * Λ)
+    (hJ0_quad : ∀ w : Fin 3 → ℝ,
+      Λ⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤ dotProduct w (((J_fn 0)ᵀ * J_fn 0).mulVec w) ∧
+      dotProduct w (((J_fn 0)ᵀ * J_fn 0).mulVec w) ≤ Λ * (∑ i : Fin 3, (w i) ^ 2))
+    (hK0_frob : Real.sqrt (frobNormSq3 (K_fn 0)) ≤ 2 * Λ * H_a)
+    (hΨ_zero : Ψ 0 = 0)
+    (hΨ_bounds : ∀ τ ∈ Icc 0 s₁, 0 ≤ Ψ τ ∧ Ψ τ ≤ 2)
+    (hΨ_deriv : ∀ τ ∈ Icc 0 s₁,
+      0 ≤ dΨ_fn τ ∧
+      HasDerivWithinAt Ψ (dΨ_fn τ) (Icc 0 s₁) τ ∧
+      Real.sqrt (frobNormSq3 (R_fn τ)) ≤ C_tidal * dΨ_fn τ)
+    (hJ_d : ∀ τ ∈ Icc 0 s₁, ∀ A i : Fin 3,
+      HasDerivAt (fun r => J_fn r A i) (K_fn τ A i) τ)
+    (hK_d : ∀ τ ∈ Icc 0 s₁, ∀ A i : Fin 3,
+      HasDerivAt (fun r => K_fn r A i) ((R_fn τ * J_fn τ) A i) τ) :
+    (∀ w : Fin 3 → ℝ,
+      (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤
+        dotProduct w (((J_fn s₁)ᵀ * J_fn s₁).mulVec w) ∧
+      dotProduct w (((J_fn s₁)ᵀ * J_fn s₁).mulVec w) ≤
+        4 * Λ * (∑ i : Fin 3, (w i) ^ 2)) ∧
+    ((J_fn s₁)ᵀ * J_fn s₁).PosDef ∧
+    IsUnit (J_fn s₁).det ∧
+    frobNormSq3 (J_fn s₁) ≤ 81 * Λ ^ 2 ∧
+    (∀ u : Fin 3 → ℝ,
+      ∑ i : Fin 3, (((J_fn s₁)⁻¹.mulVec u) i) ^ 2 ≤ 4 * Λ * (∑ A : Fin 3, (u A) ^ 2)) ∧
+    frobNormSq3 ((J_fn s₁)⁻¹) ≤ 12 * Λ ∧
+    frobNormSq3 (K_fn s₁) ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 := by
+  have hΛ_pos : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
+  have hΛ2 : (4 : ℝ) ≤ Λ ^ 2 := by nlinarith only [hΛ]
+  let δ_K : ℝ := (256 * Λ ^ 2 * a)⁻¹
+  have hδK_pos : 0 < δ_K := by dsimp only [δ_K]; positivity
+  let fJ : ℝ → ℝ := fun τ => Real.sqrt (1 + frobNormSq3 (J_fn τ))
+  let fK : ℝ → ℝ := fun τ => Real.sqrt (δ_K ^ 2 + frobNormSq3 (K_fn τ))
+  let dJ_fn : ℝ → ℝ := fun τ =>
+    (2 * ∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i) / (2 * fJ τ)
+  let dK_fn : ℝ → ℝ := fun τ =>
+    (2 * ∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i) / (2 * fK τ)
+  have hfJK_deriv : ∀ τ ∈ Icc 0 s₁,
+      HasDerivWithinAt fJ (dJ_fn τ) (Icc 0 s₁) τ ∧
+      HasDerivWithinAt fK (dK_fn τ) (Icc 0 s₁) τ ∧
+      dJ_fn τ ≤ fK τ ∧
+      dK_fn τ ≤ Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ := by
+    intro τ hτ
+    have hJ_sq_d : HasDerivAt (fun r => 1 + frobNormSq3 (J_fn r))
+        (2 * ∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i) τ := by
+      have h1 : HasDerivAt (fun r => frobNormSq3 (J_fn r))
+          (∑ A : Fin 3, ∑ i : Fin 3, 2 * J_fn τ A i * K_fn τ A i) τ := by
+        dsimp only [frobNormSq3]
+        refine HasDerivAt.fun_sum fun A _ => HasDerivAt.fun_sum fun i _ => ?_
+        exact ((hJ_d τ hτ A i).pow 2).congr_deriv (by ring)
+      refine (h1.const_add (1 : ℝ)).congr_deriv ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun A _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    have hK_sq_d : HasDerivAt (fun r => δ_K ^ 2 + frobNormSq3 (K_fn r))
+        (2 * ∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i) τ := by
+      have h1 : HasDerivAt (fun r => frobNormSq3 (K_fn r))
+          (∑ A : Fin 3, ∑ i : Fin 3, 2 * K_fn τ A i * (R_fn τ * J_fn τ) A i) τ := by
+        dsimp only [frobNormSq3]
+        refine HasDerivAt.fun_sum fun A _ => HasDerivAt.fun_sum fun i _ => ?_
+        exact ((hK_d τ hτ A i).pow 2).congr_deriv (by ring)
+      refine (h1.const_add (δ_K ^ 2)).congr_deriv ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun A _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    have hfJ_pos : 0 < 1 + frobNormSq3 (J_fn τ) :=
+      lt_of_lt_of_le zero_lt_one (by linarith [frobNormSq3_nonneg (J_fn τ)])
+    have hfK_pos : 0 < δ_K ^ 2 + frobNormSq3 (K_fn τ) :=
+      lt_of_lt_of_le (sq_pos_of_pos hδK_pos) (by linarith [frobNormSq3_nonneg (K_fn τ)])
+    have hdJ : HasDerivAt fJ (dJ_fn τ) τ := hJ_sq_d.sqrt hfJ_pos.ne'
+    have hdK : HasDerivAt fK (dK_fn τ) τ := hK_sq_d.sqrt hfK_pos.ne'
+    refine ⟨hdJ.hasDerivWithinAt, hdK.hasDerivWithinAt, ?_, ?_⟩
+    · have hnum : ∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i ≤ fJ τ * fK τ := by
+        calc ∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i
+            ≤ |∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i| := le_abs_self _
+          _ ≤ Real.sqrt (frobNormSq3 (J_fn τ)) * Real.sqrt (frobNormSq3 (K_fn τ)) :=
+              abs_sum_mul_matrix3_le _ _
+          _ ≤ fJ τ * fK τ :=
+              mul_le_mul
+                (Real.sqrt_le_sqrt (by linarith))
+                (Real.sqrt_le_sqrt (by linarith [sq_nonneg δ_K]))
+                (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      have hpos_fJ : 0 < 2 * fJ τ := mul_pos two_pos (Real.sqrt_pos.mpr hfJ_pos)
+      dsimp only [dJ_fn]
+      exact (div_le_iff₀ hpos_fJ).mpr (by linarith)
+    · have hRJ : Real.sqrt (frobNormSq3 (R_fn τ * J_fn τ)) ≤
+          Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ := by
+        calc Real.sqrt (frobNormSq3 (R_fn τ * J_fn τ))
+            ≤ Real.sqrt (frobNormSq3 (R_fn τ) * frobNormSq3 (J_fn τ)) :=
+              Real.sqrt_le_sqrt (frobNormSq3_mul_le _ _)
+          _ = Real.sqrt (frobNormSq3 (R_fn τ)) * Real.sqrt (frobNormSq3 (J_fn τ)) :=
+              Real.sqrt_mul (frobNormSq3_nonneg _) _
+          _ ≤ Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ :=
+              mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (by linarith)) (Real.sqrt_nonneg _)
+      have hnum : ∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i ≤
+          fK τ * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) := by
+        calc ∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i
+            ≤ |∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i| := le_abs_self _
+          _ ≤ Real.sqrt (frobNormSq3 (K_fn τ)) * Real.sqrt (frobNormSq3 (R_fn τ * J_fn τ)) :=
+              abs_sum_mul_matrix3_le _ _
+          _ ≤ fK τ * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) :=
+              mul_le_mul (Real.sqrt_le_sqrt (by linarith [sq_nonneg δ_K])) hRJ
+                (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      have hpos_fK : 0 < 2 * fK τ := mul_pos two_pos (Real.sqrt_pos.mpr hfK_pos)
+      dsimp only [dK_fn]
+      exact (div_le_iff₀ hpos_fK).mpr (by linarith)
+  have hfK0_mul : (Λ * a) * fK 0 ≤ (64 * Λ)⁻¹ := by
+    have hfK0_sum : fK 0 ≤ δ_K + Real.sqrt (frobNormSq3 (K_fn 0)) := by
+      have hsq' : δ_K ^ 2 + frobNormSq3 (K_fn 0) ≤
+          (δ_K + Real.sqrt (frobNormSq3 (K_fn 0))) ^ 2 := by
+        rw [add_sq, Real.sq_sqrt (frobNormSq3_nonneg (K_fn 0))]
+        have : 0 ≤ 2 * δ_K * Real.sqrt (frobNormSq3 (K_fn 0)) := by positivity
+        linarith
+      exact le_trans (Real.sqrt_le_sqrt hsq') (by rw [Real.sqrt_sq (by positivity)])
+    have hterm1 : (Λ * a) * δ_K = (256 * Λ)⁻¹ := by
+      dsimp only [δ_K]; field_simp [hΛ_pos.ne', ha_pos.ne']
+    have hterm2 : (Λ * a) * (2 * Λ * H_a) ≤ (128 * Λ)⁻¹ := by
+      have h1 : 2 * Λ ^ 2 * (a * H_a) ≤ 2 * Λ ^ 2 * (256 * Λ ^ 3)⁻¹ :=
+        mul_le_mul_of_nonneg_left haH_K (by positivity)
+      have h2 : 2 * Λ ^ 2 * (256 * Λ ^ 3)⁻¹ = (128 * Λ)⁻¹ := by
+        field_simp [hΛ_pos.ne']; ring
+      have h3 : (Λ * a) * (2 * Λ * H_a) = 2 * Λ ^ 2 * (a * H_a) := by ring
+      linarith
+    have h34 : (256 * Λ)⁻¹ + (128 * Λ)⁻¹ ≤ (64 * Λ)⁻¹ := by
+      have hpos64 : (0 : ℝ) < (64 * Λ)⁻¹ := by positivity
+      have heq : (256 * Λ)⁻¹ + (128 * Λ)⁻¹ = (3 / 4 : ℝ) * (64 * Λ)⁻¹ := by
+        field_simp [hΛ_pos.ne']; ring
+      linarith
+    calc (Λ * a) * fK 0
+        ≤ (Λ * a) * (δ_K + 2 * Λ * H_a) :=
+          mul_le_mul_of_nonneg_left (le_trans hfK0_sum (add_le_add le_rfl hK0_frob))
+            (by positivity)
+      _ = (Λ * a) * δ_K + (Λ * a) * (2 * Λ * H_a) := by ring
+      _ ≤ (64 * Λ)⁻¹ := le_trans (add_le_add (le_of_eq hterm1) hterm2) h34
+  let W_JK : ℝ → ℝ := fun τ => fJ τ + (Λ * a - τ) * fK τ
+  let E_lyap : ℝ → ℝ := fun τ => W_JK τ * Real.exp (- (Λ * a * C_tidal) * Ψ τ)
+  have hW0_le : W_JK 0 ≤ 3 * Λ := by
+    have hfJ0_le : fJ 0 ≤ 2 * Λ := by
+      have hsq : 1 + frobNormSq3 (J_fn 0) ≤ (2 * Λ) ^ 2 := by nlinarith only [hΛ, hJ0_frob]
+      exact le_trans (Real.sqrt_le_sqrt hsq) (by rw [Real.sqrt_sq (by positivity)])
+    have h64_le1 : (64 * Λ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith only [hΛ])
+    dsimp only [W_JK]; rw [sub_zero]; linarith
+  have hfJ_le_6Λ : ∀ τ ∈ Icc 0 s₁, fJ τ ≤ 6 * Λ := by
+    let dE_fn : ℝ → ℝ := fun τ =>
+      (dJ_fn τ + ((-1) * fK τ + (Λ * a - τ) * dK_fn τ)) *
+        Real.exp (- (Λ * a * C_tidal) * Ψ τ) +
+      W_JK τ *
+        (Real.exp (- (Λ * a * C_tidal) * Ψ τ) * ((- (Λ * a * C_tidal)) * dΨ_fn τ))
+    have hE_d : ∀ τ ∈ Icc 0 s₁,
+        HasDerivWithinAt E_lyap (dE_fn τ) (Icc 0 s₁) τ ∧ dE_fn τ ≤ 0 := by
+      intro τ hτ
+      obtain ⟨hdJ, hdK, hdJ_le, hdK_le⟩ := hfJK_deriv τ hτ
+      obtain ⟨hdΨ_nn, hΨ_d, hR_le_Ψ⟩ := hΨ_deriv τ hτ
+      have hlin_d : HasDerivWithinAt (fun r => Λ * a - r) (-1) (Icc 0 s₁) τ :=
+        (((hasDerivAt_id τ).const_sub (Λ * a)).congr_deriv (by ring)).hasDerivWithinAt
+      have hW_d : HasDerivWithinAt W_JK
+          (dJ_fn τ + ((-1) * fK τ + (Λ * a - τ) * dK_fn τ)) (Icc 0 s₁) τ :=
+        hdJ.add (hlin_d.mul hdK)
+      have hexp_d : HasDerivWithinAt (fun r => Real.exp (- (Λ * a * C_tidal) * Ψ r))
+          (Real.exp (- (Λ * a * C_tidal) * Ψ τ) * ((- (Λ * a * C_tidal)) * dΨ_fn τ))
+          (Icc 0 s₁) τ :=
+        (hΨ_d.const_mul (- (Λ * a * C_tidal))).exp
+      refine ⟨hW_d.mul hexp_d, ?_⟩
+      have hLa_sub_nn : 0 ≤ Λ * a - τ := by linarith [hτ.2, hs₁_lt]
+      have hLa_sub_le : Λ * a - τ ≤ Λ * a := by linarith [hτ.1]
+      have hfJ_nn : 0 ≤ fJ τ := Real.sqrt_nonneg _
+      have hfK_nn : 0 ≤ fK τ := Real.sqrt_nonneg _
+      have hfJ_le_W : fJ τ ≤ W_JK τ := by
+        dsimp only [W_JK]; linarith [mul_nonneg hLa_sub_nn hfK_nn]
+      have hW'_le : dJ_fn τ + ((-1) * fK τ + (Λ * a - τ) * dK_fn τ) ≤
+          (Λ * a * C_tidal) * dΨ_fn τ * W_JK τ := by
+        have h1 : dJ_fn τ + ((-1) * fK τ + (Λ * a - τ) * dK_fn τ) ≤
+            (Λ * a - τ) * dK_fn τ := by linarith
+        have h2 : (Λ * a - τ) * dK_fn τ ≤
+            (Λ * a) * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) :=
+          le_trans (mul_le_mul_of_nonneg_left hdK_le hLa_sub_nn)
+            (mul_le_mul_of_nonneg_right hLa_sub_le
+              (mul_nonneg (Real.sqrt_nonneg _) hfJ_nn))
+        have h3 : (Λ * a) * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) ≤
+            (Λ * a) * ((C_tidal * dΨ_fn τ) * W_JK τ) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul hR_le_Ψ hfJ_le_W hfJ_nn (mul_nonneg hCtidal_pos.le hdΨ_nn))
+            (by positivity)
+        linarith
+      have hexp_pos : 0 < Real.exp (- (Λ * a * C_tidal) * Ψ τ) := Real.exp_pos _
+      have hmul := mul_le_mul_of_nonneg_right hW'_le hexp_pos.le
+      dsimp only [dE_fn]
+      linarith
+    have hneg_mono : MonotoneOn (fun τ => - E_lyap τ) (Icc 0 s₁) := by
+      have hcont : ContinuousOn (fun τ => - E_lyap τ) (Icc 0 s₁) :=
+        fun τ hτ => (hE_d τ hτ).1.neg.continuousWithinAt
+      exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
+        (fun τ hτ => (hE_d τ (interior_subset hτ)).1.neg.mono interior_subset)
+        (fun τ hτ => neg_nonneg.mpr (hE_d τ (interior_subset hτ)).2)
+    intro τ hτ
+    have hE_le : E_lyap τ ≤ E_lyap 0 := by
+      have h1 := hneg_mono ⟨le_rfl, hs₁⟩ hτ hτ.1
+      linarith
+    have hE0 : E_lyap 0 = W_JK 0 := by
+      dsimp only [E_lyap]; rw [hΨ_zero, mul_zero, Real.exp_zero, mul_one]
+    rw [hE0] at hE_le
+    have hW_le_exp : W_JK τ ≤ W_JK 0 * Real.exp ((Λ * a * C_tidal) * Ψ τ) := by
+      have hm := mul_le_mul_of_nonneg_right hE_le (Real.exp_pos ((Λ * a * C_tidal) * Ψ τ)).le
+      dsimp only [E_lyap] at hm
+      rw [mul_assoc, ← Real.exp_add] at hm
+      have hcancel : - (Λ * a * C_tidal) * Ψ τ + (Λ * a * C_tidal) * Ψ τ = 0 := by ring
+      rw [hcancel, Real.exp_zero, mul_one] at hm
+      exact hm
+    have hexp_le2 : Real.exp ((Λ * a * C_tidal) * Ψ τ) ≤ 2 := by
+      have hx_le : (Λ * a * C_tidal) * Ψ τ ≤ 1 / 2 := by
+        have hΨ2 := (hΨ_bounds τ hτ).2
+        have h1 : (Λ * a * C_tidal) * Ψ τ ≤ 2 * Λ * C_tidal * a := by
+          have hm1 := mul_le_mul_of_nonneg_left hΨ2 (by positivity : (0 : ℝ) ≤ Λ * a * C_tidal)
+          linarith
+        have h2 : 2 * (2 * Λ * C_tidal * a) ≤ 2000 * Λ ^ 3 * C_tidal * a := by
+          have hΛ3 : 4 * Λ ≤ 2000 * Λ ^ 3 := by nlinarith only [hΛ, hΛ2]
+          have hm2 := mul_le_mul_of_nonneg_right hΛ3 (by positivity : (0 : ℝ) ≤ C_tidal * a)
+          linarith
+        linarith
+      have h_one_sub : (1 : ℝ) / 2 ≤ Real.exp (- ((Λ * a * C_tidal) * Ψ τ)) :=
+        le_trans (by linarith) (Real.add_one_le_exp (- ((Λ * a * C_tidal) * Ψ τ)))
+      have hm := mul_le_mul_of_nonneg_right h_one_sub
+        (by positivity : (0 : ℝ) ≤ 2 * Real.exp ((Λ * a * C_tidal) * Ψ τ))
+      have hprod1 : Real.exp (- ((Λ * a * C_tidal) * Ψ τ)) *
+          Real.exp ((Λ * a * C_tidal) * Ψ τ) = 1 := by
+        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+      linarith
+    have hfJ_le_W : fJ τ ≤ W_JK τ := by
+      dsimp only [W_JK]
+      have h1 : 0 ≤ Λ * a - τ := by linarith [hτ.2, hs₁_lt]
+      exact le_add_of_nonneg_right (mul_nonneg h1 (Real.sqrt_nonneg _))
+    calc fJ τ ≤ W_JK τ := hfJ_le_W
+      _ ≤ W_JK 0 * Real.exp ((Λ * a * C_tidal) * Ψ τ) := hW_le_exp
+      _ ≤ (3 * Λ) * 2 := mul_le_mul hW0_le hexp_le2 (Real.exp_nonneg _) (by positivity)
+      _ = 6 * Λ := by ring
+  have hfK_le_all : ∀ τ ∈ Icc 0 s₁, fK τ ≤ (32 * Λ ^ 2 * a)⁻¹ := by
+    let G_K : ℝ → ℝ := fun τ => (6 * Λ * C_tidal) * Ψ τ - fK τ
+    let dG_fn : ℝ → ℝ := fun τ => (6 * Λ * C_tidal) * dΨ_fn τ - dK_fn τ
+    have hG_d : ∀ τ ∈ Icc 0 s₁,
+        HasDerivWithinAt G_K (dG_fn τ) (Icc 0 s₁) τ ∧ 0 ≤ dG_fn τ := by
+      intro τ hτ
+      obtain ⟨_, hdK, _, hdK_le⟩ := hfJK_deriv τ hτ
+      obtain ⟨_, hΨ_d, hR_le_Ψ⟩ := hΨ_deriv τ hτ
+      refine ⟨(hΨ_d.const_mul (6 * Λ * C_tidal)).sub hdK, ?_⟩
+      have h1 : dK_fn τ ≤ Real.sqrt (frobNormSq3 (R_fn τ)) * (6 * Λ) :=
+        le_trans hdK_le (mul_le_mul_of_nonneg_left (hfJ_le_6Λ τ hτ) (Real.sqrt_nonneg _))
+      have h2 : Real.sqrt (frobNormSq3 (R_fn τ)) * (6 * Λ) ≤ (6 * Λ * C_tidal) * dΨ_fn τ := by
+        have hm := mul_le_mul_of_nonneg_right hR_le_Ψ (by positivity : (0 : ℝ) ≤ 6 * Λ)
+        linarith
+      dsimp only [dG_fn]; linarith
+    have hGK_mono : MonotoneOn G_K (Icc 0 s₁) := by
+      have hcont : ContinuousOn G_K (Icc 0 s₁) :=
+        fun τ hτ => (hG_d τ hτ).1.continuousWithinAt
+      exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
+        (fun τ hτ => (hG_d τ (interior_subset hτ)).1.mono interior_subset)
+        (fun τ hτ => (hG_d τ (interior_subset hτ)).2)
+    intro τ hτ
+    have hle0 := hGK_mono ⟨le_rfl, hs₁⟩ hτ hτ.1
+    dsimp only [G_K] at hle0
+    rw [hΨ_zero, mul_zero, zero_sub] at hle0
+    have hfK_le_sum : fK τ ≤ fK 0 + 12 * Λ * C_tidal := by
+      have hΨ2 := (hΨ_bounds τ hτ).2
+      have hm := mul_le_mul_of_nonneg_left hΨ2 (by positivity : (0 : ℝ) ≤ 6 * Λ * C_tidal)
+      linarith
+    have hmul_tidal : (Λ * a) * (12 * Λ * C_tidal) ≤ (64 * Λ)⁻¹ := by
+      have hΛ3_nn : (0 : ℝ) ≤ Λ ^ 3 * C_tidal * a := by positivity
+      have h1 : 768 * Λ ^ 3 * C_tidal * a ≤ 1 := by linarith
+      have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ (64 * Λ)⁻¹)
+      have h3 : (64 * Λ)⁻¹ * (768 * Λ ^ 3 * C_tidal * a) = (Λ * a) * (12 * Λ * C_tidal) := by
+        field_simp [hΛ_pos.ne']; ring
+      rwa [h3, mul_one] at h2
+    have hLa_fK : (Λ * a) * fK τ ≤ (32 * Λ)⁻¹ := by
+      calc (Λ * a) * fK τ
+          ≤ (Λ * a) * (fK 0 + 12 * Λ * C_tidal) :=
+            mul_le_mul_of_nonneg_left hfK_le_sum (by positivity)
+        _ = (Λ * a) * fK 0 + (Λ * a) * (12 * Λ * C_tidal) := by ring
+        _ ≤ (64 * Λ)⁻¹ + (64 * Λ)⁻¹ := add_le_add hfK0_mul hmul_tidal
+        _ = (32 * Λ)⁻¹ := by field_simp [hΛ_pos.ne']; ring
+    have hdiv := mul_le_mul_of_nonneg_left hLa_fK (by positivity : (0 : ℝ) ≤ (Λ * a)⁻¹)
+    have h1 : (Λ * a)⁻¹ * ((Λ * a) * fK τ) = fK τ := by
+      rw [← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
+    have h2 : (Λ * a)⁻¹ * (32 * Λ)⁻¹ = (32 * Λ ^ 2 * a)⁻¹ := by
+      field_simp [hΛ_pos.ne', ha_pos.ne']
+    rwa [h1, h2] at hdiv
+  have hsync_bounds : ∀ w : Fin 3 → ℝ,
+      (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤
+        dotProduct w (((J_fn s₁)ᵀ * J_fn s₁).mulVec w) ∧
+      dotProduct w (((J_fn s₁)ᵀ * J_fn s₁).mulVec w) ≤
+        4 * Λ * (∑ i : Fin 3, (w i) ^ 2) := by
+    intro w
+    let nw : ℝ := Real.sqrt (∑ i : Fin 3, (w i) ^ 2)
+    have hnw_sq : nw ^ 2 = ∑ i : Fin 3, (w i) ^ 2 :=
+      Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+    have hnw_nn : 0 ≤ nw := Real.sqrt_nonneg _
+    let v_fn : ℝ → Fin 3 → ℝ := fun τ A => ∑ i : Fin 3, J_fn τ A i * w i
+    have hv_diff : ∀ A : Fin 3, |v_fn s₁ A - v_fn 0 A| ≤ (32 * Λ)⁻¹ * nw := by
+      intro A
+      let C_sl : ℝ := (32 * Λ ^ 2 * a)⁻¹ * nw
+      have hC_nn : 0 ≤ C_sl := by dsimp only [C_sl]; positivity
+      have hv_d : ∀ τ ∈ Icc 0 s₁,
+          HasDerivWithinAt (fun r => v_fn r A) (∑ i : Fin 3, K_fn τ A i * w i) (Icc 0 s₁) τ ∧
+          |∑ i : Fin 3, K_fn τ A i * w i| ≤ C_sl := by
+        intro τ hτ
+        have hd : HasDerivAt (fun r => v_fn r A) (∑ i : Fin 3, K_fn τ A i * w i) τ :=
+          HasDerivAt.fun_sum fun i _ => (hJ_d τ hτ A i).mul_const (w i)
+        have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => K_fn τ A i) w
+        have hrow_le : ∑ i : Fin 3, (K_fn τ A i) ^ 2 ≤ (fK τ) ^ 2 := by
+          rw [Real.sq_sqrt (add_nonneg (sq_nonneg δ_K) (frobNormSq3_nonneg (K_fn τ)))]
+          have h1 : ∑ i : Fin 3, (K_fn τ A i) ^ 2 ≤ frobNormSq3 (K_fn τ) :=
+            Finset.single_le_sum (fun B _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
+              (Finset.mem_univ A)
+          linarith [sq_nonneg δ_K]
+        have habs_sq : (∑ i : Fin 3, K_fn τ A i * w i) ^ 2 ≤ (fK τ * nw) ^ 2 := by
+          rw [mul_pow, hnw_sq]
+          exact le_trans hcs (mul_le_mul_of_nonneg_right hrow_le
+            (Finset.sum_nonneg fun _ _ => sq_nonneg _))
+        have habs_le : |∑ i : Fin 3, K_fn τ A i * w i| ≤ C_sl := by
+          have h1 : |∑ i : Fin 3, K_fn τ A i * w i| ≤ fK τ * nw :=
+            abs_le.mpr (abs_le_of_sq_le_sq' habs_sq (mul_nonneg (Real.sqrt_nonneg _) hnw_nn))
+          exact le_trans h1 (mul_le_mul_of_nonneg_right (hfK_le_all τ hτ) hnw_nn)
+        exact ⟨hd.hasDerivWithinAt, habs_le⟩
+      have hup : v_fn s₁ A - v_fn 0 A ≤ s₁ * C_sl := by
+        let g_up : ℝ → ℝ := fun τ => C_sl * τ - v_fn τ A
+        have hcont : ContinuousOn g_up (Icc 0 s₁) := fun τ hτ =>
+          (((hasDerivAt_id τ).const_mul C_sl).hasDerivWithinAt.sub
+            (hv_d τ hτ).1).continuousWithinAt
+        have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
+          (fun τ hτ =>
+            ((((hasDerivAt_id τ).const_mul C_sl).congr_deriv (mul_one C_sl)).hasDerivWithinAt.sub
+              ((hv_d τ (interior_subset hτ)).1)).mono interior_subset)
+          (fun τ hτ => by
+            have hb := (abs_le.mp (hv_d τ (interior_subset hτ)).2).2
+            linarith)
+          ⟨le_rfl, hs₁⟩ ⟨hs₁, le_rfl⟩ hs₁
+        dsimp only [g_up] at hmono
+        linarith
+      have hlow : -(s₁ * C_sl) ≤ v_fn s₁ A - v_fn 0 A := by
+        let g_low : ℝ → ℝ := fun τ => C_sl * τ + v_fn τ A
+        have hcont : ContinuousOn g_low (Icc 0 s₁) := fun τ hτ =>
+          (((hasDerivAt_id τ).const_mul C_sl).hasDerivWithinAt.add
+            (hv_d τ hτ).1).continuousWithinAt
+        have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
+          (fun τ hτ =>
+            ((((hasDerivAt_id τ).const_mul C_sl).congr_deriv (mul_one C_sl)).hasDerivWithinAt.add
+              ((hv_d τ (interior_subset hτ)).1)).mono interior_subset)
+          (fun τ hτ => by
+            have hb := (abs_le.mp (hv_d τ (interior_subset hτ)).2).1
+            linarith)
+          ⟨le_rfl, hs₁⟩ ⟨hs₁, le_rfl⟩ hs₁
+        dsimp only [g_low] at hmono
+        linarith
+      have hsC : s₁ * C_sl ≤ (32 * Λ)⁻¹ * nw := by
+        calc s₁ * C_sl ≤ (Λ * a) * ((32 * Λ ^ 2 * a)⁻¹ * nw) :=
+              mul_le_mul_of_nonneg_right hs₁_lt.le hC_nn
+          _ = (32 * Λ)⁻¹ * nw := by field_simp [hΛ_pos.ne', ha_pos.ne']
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
+    let v0_euc : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm (v_fn 0)
+    let vs_euc : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm (v_fn s₁)
+    have hv0_norm_sq : ‖v0_euc‖ ^ 2 = dotProduct w (((J_fn 0)ᵀ * J_fn 0).mulVec w) := by
+      rw [EuclideanSpace.norm_sq_eq]
+      simp only [Real.norm_eq_abs, sq_abs]
+      change ∑ A : Fin 3, (v_fn 0 A) ^ 2 = dotProduct w (((J_fn 0)ᵀ * J_fn 0).mulVec w)
+      simp only [v_fn, dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
+        Fin.sum_univ_three, sq]
+      ring
+    have hvs_norm_sq : ‖vs_euc‖ ^ 2 = dotProduct w (((J_fn s₁)ᵀ * J_fn s₁).mulVec w) := by
+      rw [EuclideanSpace.norm_sq_eq]
+      simp only [Real.norm_eq_abs, sq_abs]
+      change ∑ A : Fin 3, (v_fn s₁ A) ^ 2 = dotProduct w (((J_fn s₁)ᵀ * J_fn s₁).mulVec w)
+      simp only [v_fn, dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
+        Fin.sum_univ_three, sq]
+      ring
+    have hv0_bds := hJ0_quad w
+    rw [← hnw_sq, ← hv0_norm_sq] at hv0_bds
+    have hv0_low : (Real.sqrt Λ)⁻¹ * nw ≤ ‖v0_euc‖ := by
+      have h1 : ((Real.sqrt Λ)⁻¹ * nw) ^ 2 ≤ ‖v0_euc‖ ^ 2 := by
+        rw [mul_pow, inv_pow, Real.sq_sqrt hΛ_pos.le]; exact hv0_bds.1
+      exact le_of_sq_le_sq h1 (norm_nonneg _)
+    have hv0_high : ‖v0_euc‖ ≤ Real.sqrt Λ * nw := by
+      have h1 : ‖v0_euc‖ ^ 2 ≤ (Real.sqrt Λ * nw) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt hΛ_pos.le]; exact hv0_bds.2
+      exact le_of_sq_le_sq h1 (by positivity)
+    have hdiff_norm : ‖vs_euc - v0_euc‖ ≤ (16 * Λ)⁻¹ * nw := by
+      have hsq : ‖vs_euc - v0_euc‖ ^ 2 ≤ ((16 * Λ)⁻¹ * nw) ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        have hterm : ∀ A : Fin 3, ‖(vs_euc - v0_euc) A‖ ^ 2 ≤ ((32 * Λ)⁻¹ * nw) ^ 2 := by
+          intro A
+          rw [PiLp.sub_apply, Real.norm_eq_abs]
+          change |v_fn s₁ A - v_fn 0 A| ^ 2 ≤ ((32 * Λ)⁻¹ * nw) ^ 2
+          exact sq_le_sq.mpr (by
+            rw [abs_abs, abs_of_nonneg (mul_nonneg (by positivity) hnw_nn)]
+            exact hv_diff A)
+        calc ∑ A : Fin 3, ‖(vs_euc - v0_euc) A‖ ^ 2
+            ≤ ∑ _A : Fin 3, ((32 * Λ)⁻¹ * nw) ^ 2 := Finset.sum_le_sum fun A _ => hterm A
+          _ = 3 * ((32 * Λ)⁻¹ * nw) ^ 2 := by simp
+          _ ≤ 4 * ((32 * Λ)⁻¹ * nw) ^ 2 := by linarith [sq_nonneg ((32 * Λ)⁻¹ * nw)]
+          _ = ((16 * Λ)⁻¹ * nw) ^ 2 := by field_simp [hΛ_pos.ne']; ring
+      exact le_of_sq_le_sq hsq (by positivity)
+    have h16_le_half_sqrt : (16 * Λ)⁻¹ ≤ (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ := by
+      have hsqrt_le : Real.sqrt Λ ≤ Λ := by
+        have h1 : (Real.sqrt Λ) ^ 2 ≤ Λ ^ 2 := by
+          rw [Real.sq_sqrt hΛ_pos.le]; nlinarith only [hΛ]
+        exact le_of_sq_le_sq h1 hΛ_pos.le
+      have h2_le_16 : 2 * Real.sqrt Λ ≤ 16 * Λ := by linarith
+      have hinv := inv_anti₀ (by positivity : 0 < 2 * Real.sqrt Λ) h2_le_16
+      have heq : (2 * Real.sqrt Λ)⁻¹ = (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ := by
+        field_simp [(Real.sqrt_pos.mpr hΛ_pos).ne']
+      rwa [heq] at hinv
+    have hdiff_half : ‖vs_euc - v0_euc‖ ≤ (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ * nw :=
+      le_trans hdiff_norm (mul_le_mul_of_nonneg_right h16_le_half_sqrt hnw_nn)
+    have hvs_low : (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ * nw ≤ ‖vs_euc‖ := by
+      have htri : ‖v0_euc‖ ≤ ‖vs_euc‖ + ‖vs_euc - v0_euc‖ := by
+        have h := norm_add_le vs_euc (v0_euc - vs_euc)
+        rw [add_sub_cancel, norm_sub_rev] at h
+        exact h
+      linarith
+    have hvs_high : ‖vs_euc‖ ≤ 2 * Real.sqrt Λ * nw := by
+      have htri : ‖vs_euc‖ ≤ ‖v0_euc‖ + ‖vs_euc - v0_euc‖ := by
+        have h := norm_add_le v0_euc (vs_euc - v0_euc)
+        rwa [add_sub_cancel] at h
+      have h_inv_le_sqrt : (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ ≤ Real.sqrt Λ := by
+        have h1 : (1 : ℝ) ≤ Real.sqrt Λ := by
+          rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith only [hΛ])
+        have h2 : (Real.sqrt Λ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ h1
+        linarith
+      have hm := mul_le_mul_of_nonneg_right h_inv_le_sqrt hnw_nn
+      linarith
+    rw [← hvs_norm_sq, ← hnw_sq]
+    constructor
+    · have h1 := pow_le_pow_left₀ (by positivity) hvs_low 2
+      have h2 : ((1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ * nw) ^ 2 = (4 * Λ)⁻¹ * nw ^ 2 := by
+        rw [mul_pow, mul_pow, inv_pow, Real.sq_sqrt hΛ_pos.le]
+        field_simp [hΛ_pos.ne']; ring
+      rwa [h2] at h1
+    · have h1 := pow_le_pow_left₀ (norm_nonneg _) hvs_high 2
+      have h2 : (2 * Real.sqrt Λ * nw) ^ 2 = 4 * Λ * nw ^ 2 := by
+        rw [mul_pow, mul_pow, Real.sq_sqrt hΛ_pos.le]; ring
+      rwa [h2] at h1
+  have hsync_posDef : ((J_fn s₁)ᵀ * J_fn s₁).PosDef := by
+    rw [Matrix.posDef_iff_dotProduct_mulVec]
+    have hsym_mat : ((J_fn s₁)ᵀ * J_fn s₁).IsHermitian := by
+      rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial,
+        Matrix.transpose_mul, Matrix.transpose_transpose]
+    refine ⟨hsym_mat, fun w hw => ?_⟩
+    have hsum_pos : 0 < ∑ i : Fin 3, (w i) ^ 2 := by
+      by_contra hnot
+      have h0 : ∑ i : Fin 3, (w i) ^ 2 = 0 :=
+        le_antisymm (le_of_not_gt hnot) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+      apply hw; ext i
+      have hi0 : (w i) ^ 2 = 0 :=
+        le_antisymm (by
+          rw [← h0]
+          exact Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
+          (sq_nonneg _)
+      exact sq_eq_zero_iff.mp hi0
+    have hlow := (hsync_bounds w).1
+    have hpos : 0 < (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) := by positivity
+    rw [star_trivial]
+    exact lt_of_lt_of_le hpos hlow
+  have hJ_unit : IsUnit (J_fn s₁).det := by
+    have hdet_pos := hsync_posDef.det_pos
+    rw [Matrix.det_mul, Matrix.det_transpose] at hdet_pos
+    exact isUnit_iff_ne_zero.mpr fun h0 => by rw [h0, mul_zero] at hdet_pos; exact lt_irrefl 0 hdet_pos
+  have hJ_frob_s₁ : frobNormSq3 (J_fn s₁) ≤ 81 * Λ ^ 2 := by
+    have h1 : (Real.sqrt (1 + frobNormSq3 (J_fn s₁))) ^ 2 ≤ (6 * Λ) ^ 2 :=
+      pow_le_pow_left₀ (Real.sqrt_nonneg _) (hfJ_le_6Λ s₁ ⟨hs₁, le_rfl⟩) 2
+    have hnn := frobNormSq3_nonneg (J_fn s₁)
+    rw [Real.sq_sqrt (by linarith only [hnn])] at h1
+    nlinarith only [h1, hΛ]
+  have hJinv_vec : ∀ u : Fin 3 → ℝ,
+      ∑ i : Fin 3, (((J_fn s₁)⁻¹.mulVec u) i) ^ 2 ≤ 4 * Λ * (∑ A : Fin 3, (u A) ^ 2) := by
+    intro u
+    let Js := J_fn s₁
+    let w := Js⁻¹.mulVec u
+    have hJw : Js.mulVec w = u := by
+      dsimp only [w]; rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv Js hJ_unit, Matrix.one_mulVec]
+    have hquad_u : dotProduct w ((Jsᵀ * Js).mulVec w) = ∑ A : Fin 3, (u A) ^ 2 := by
+      have h1 : dotProduct w ((Jsᵀ * Js).mulVec w) =
+          dotProduct (Js.mulVec w) (Js.mulVec w) := by
+        simp only [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
+          Fin.sum_univ_three]
+        ring
+      rw [h1, hJw]
+      simp [dotProduct, sq]
+    have hlow := (hsync_bounds w).1
+    rw [hquad_u] at hlow
+    have hm := mul_le_mul_of_nonneg_left hlow (by positivity : (0 : ℝ) ≤ 4 * Λ)
+    rwa [← mul_assoc, mul_inv_cancel₀ (by positivity), one_mul] at hm
+  have hJinv_frob : frobNormSq3 ((J_fn s₁)⁻¹) ≤ 12 * Λ := by
+    let Js := J_fn s₁
+    dsimp only [frobNormSq3]
+    rw [Finset.sum_comm]
+    have hcol : ∀ A : Fin 3, ∑ i : Fin 3, (Js⁻¹ i A) ^ 2 ≤ 4 * Λ := by
+      intro A
+      have hv := hJinv_vec (stdBasisFun3 A)
+      have heq_l : (∑ i : Fin 3, ((Js⁻¹.mulVec (stdBasisFun3 A)) i) ^ 2) =
+          ∑ i : Fin 3, (Js⁻¹ i A) ^ 2 := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        congr 1
+        simp only [Matrix.mulVec, dotProduct, stdBasisFun3]
+        rw [Finset.sum_eq_single A]
+        · simp
+        · intro B _ hne; simp [hne]
+        · intro h; exact (h (Finset.mem_univ A)).elim
+      have heq_r : (∑ B : Fin 3, (stdBasisFun3 A B) ^ 2) = 1 := by
+        rw [Finset.sum_eq_single A]
+        · simp [stdBasisFun3]
+        · intro B _ hne; simp [stdBasisFun3, hne]
+        · intro h; exact (h (Finset.mem_univ A)).elim
+      rw [heq_l, heq_r, mul_one] at hv
+      exact hv
+    calc ∑ A : Fin 3, ∑ i : Fin 3, (Js⁻¹ i A) ^ 2
+        ≤ ∑ _A : Fin 3, 4 * Λ := Finset.sum_le_sum fun A _ => hcol A
+      _ = 12 * Λ := by simp; ring
+  have hK_frob_s₁ : frobNormSq3 (K_fn s₁) ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 := by
+    have h1 : (Real.sqrt (δ_K ^ 2 + frobNormSq3 (K_fn s₁))) ^ 2 ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 :=
+      pow_le_pow_left₀ (Real.sqrt_nonneg _) (hfK_le_all s₁ ⟨hs₁, le_rfl⟩) 2
+    rw [Real.sq_sqrt (add_nonneg (sq_nonneg δ_K) (frobNormSq3_nonneg (K_fn s₁)))] at h1
+    have hδ_nn := sq_nonneg δ_K
+    linarith only [h1, hδ_nn]
+  exact ⟨hsync_bounds, hsync_posDef, hJ_unit, hJ_frob_s₁, hJinv_vec, hJinv_frob, hK_frob_s₁⟩
+
+/-- Pure 5-fold finite-sum reordering identity for `G_U`-norm of `∇U` in an orthonormal frame. -/
+lemma quad_trace_frame_reord4 (F G C : Fin 4 → Fin 4 → ℝ) :
+    (∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+      (∑ a : Fin 4, F α a * F β a) * G μ ν * C α μ * C β ν) =
+    ∑ a : Fin 4,
+      dotProduct (fun μ => ∑ α : Fin 4, F α a * C α μ)
+        ((Matrix.of G).mulVec (fun ν => ∑ β : Fin 4, F β a * C β ν)) := by
+  simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum]
+  calc (∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ a : Fin 4,
+          F α a * F β a * G μ ν * C α μ * C β ν)
+      = ∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ a : Fin 4, ∑ ν : Fin 4,
+          F α a * F β a * G μ ν * C α μ * C β ν :=
+        Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ α : Fin 4, ∑ β : Fin 4, ∑ a : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+          F α a * F β a * G μ ν * C α μ * C β ν :=
+        Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ α : Fin 4, ∑ a : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+          F α a * F β a * G μ ν * C α μ * C β ν :=
+        Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ a : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+          F α a * F β a * G μ ν * C α μ * C β ν := Finset.sum_comm
+    _ = ∑ a : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ β : Fin 4, ∑ α : Fin 4,
+          F α a * C α μ * (G μ ν * (F β a * C β ν)) := by
+        refine Finset.sum_congr rfl fun a _ => ?_
+        refine (Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans ?_
+        refine (Finset.sum_comm).trans ?_
+        refine (Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans ?_
+        refine (Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans ?_
+        refine (Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans ?_
+        exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
+          Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => by ring
+
+/-- **Standalone Pointwise `(DE)⁻¹` Equivalence and `|∇U_loc|_{G_U} ≤ (8 * Λ * a)⁻¹` Lemma**:
+At any point `(s₁, y) ∈ 𝒟_open` where `patchPos4 Z (s₁, y) ∈ shrinkingCone4 R` and the Jacobi
+matrix `J = patchJacobiJ3 g4 Z (s₁, y)` is invertible with `|(J⁻¹ u)|² ≤ 4 * Λ * |u|²`,
+`frobNormSq3 (J⁻¹) ≤ 12 * Λ`, and `frobNormSq3 K ≤ ((32 * Λ² * a)⁻¹)²`, `patchPos4 Z` has
+invertible strict Fréchet derivative `DE_equiv` with explicit inverse norm bound
+`‖DE_equiv.symm X‖ ≤ 7 * Λ² * b_U * ‖X‖`, and any local observer vector field `U_loc` agreeing
+with `patchFrame4 Z · 0` near `(s₁, y)` satisfies `unitObserverDeformationNorm4 g4 U_loc q ≤ (8 * Λ * a)⁻¹`. -/
+lemma patch_DE_equiv_and_deformation_bound
+    {M : Type*} [TopologicalSpace M]
+    (dev : VacuumDevelopment4 M) {R Λ a : ℝ} (hΛ : (2 : ℝ) ≤ Λ) (ha_pos : 0 < a)
+    {Φ : SpacetimePt4 → M} (W : ShrinkingVacuumEndWindow4 dev R Λ Φ)
+    {𝒟_open : Set (ℝ × Vec3)} {Z : ℝ × Vec3 → State20}
+    (h𝒟_open : IsOpen 𝒟_open)
+    (hpos_cd : ContDiffOn ℝ (⊤ : ℕ∞) (patchPos4 Z) 𝒟_open)
+    (hfr_cd : ∀ b μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun p => patchFrame4 Z p b μ) 𝒟_open)
+    (hZ_ode : ∀ p ∈ 𝒟_open,
+      HasDerivAt (fun τ => Z (τ, p.2)) (geodesicFrameSpray20 (dev.pullbackMetric Φ) (Z p)) p.1)
+    (hZ_orth : ∀ p ∈ 𝒟_open, ∀ b c : Fin 4,
+      dotProduct (state20Frame (Z p) b)
+        (((dev.pullbackMetric Φ) (state20Pos (Z p))).mulVec (state20Frame (Z p) c)) =
+        minkowskiMetric4 (state20Pos (Z p)) b c)
+    (hcov_orth_U : ∀ p ∈ 𝒟_open, ∀ i : Fin 3,
+      dotProduct (patchCovDerivVar4 (dev.pullbackMetric Φ) Z p i)
+        (((dev.pullbackMetric Φ) (patchPos4 Z p)).mulVec (patchFrame4 Z p 0)) = 0)
+    (hvar_orth_U : ∀ p ∈ 𝒟_open, ∀ i : Fin 3,
+      dotProduct (patchVarVec4 Z p i)
+        (((dev.pullbackMetric Φ) (patchPos4 Z p)).mulVec (patchFrame4 Z p 0)) = 0)
+    (hvar_decomp : ∀ p ∈ 𝒟_open, ∀ i : Fin 3, ∀ μ : Fin 4,
+      patchVarVec4 Z p i μ =
+        ∑ B : Fin 3, patchJacobiJ3 (dev.pullbackMetric Φ) Z p B i *
+          patchFrame4 Z p (spatialIdx4 B) μ)
+    {s₁ : ℝ} {y : Vec3}
+    (hp_s₁ : (s₁, y) ∈ 𝒟_open)
+    (hq_s₁_cone : patchPos4 Z (s₁, y) ∈ shrinkingCone4 R)
+    (hb1_s₁ : 1 ≤ - dotProduct (patchFrame4 Z (s₁, y) 0)
+      (((dev.pullbackMetric Φ) (patchPos4 Z (s₁, y))).mulVec
+        (admObserverVec4 (dev.pullbackMetric Φ) (patchPos4 Z (s₁, y)))))
+    (hJ_unit : IsUnit (patchJacobiJ3 (dev.pullbackMetric Φ) Z (s₁, y)).det)
+    (hJinv_vec : ∀ u : Fin 3 → ℝ,
+      ∑ i : Fin 3, (((patchJacobiJ3 (dev.pullbackMetric Φ) Z (s₁, y))⁻¹.mulVec u) i) ^ 2 ≤
+        4 * Λ * (∑ A : Fin 3, (u A) ^ 2))
+    (hJinv_frob : frobNormSq3 ((patchJacobiJ3 (dev.pullbackMetric Φ) Z (s₁, y))⁻¹) ≤ 12 * Λ)
+    (hK_frob_s₁ : frobNormSq3 (patchJacobiK3 (dev.pullbackMetric Φ) Z (s₁, y)) ≤
+      ((32 * Λ ^ 2 * a)⁻¹) ^ 2) :
+    let g4 := dev.pullbackMetric Φ
+    let q := patchPos4 Z (s₁, y)
+    let U := patchFrame4 Z (s₁, y) 0
+    let b_U := - dotProduct U ((g4 q).mulVec (admObserverVec4 g4 q))
+    (∃ DE_equiv : (ℝ × Vec3) ≃L[ℝ] SpacetimePt4,
+      HasStrictFDerivAt (patchPos4 Z) (DE_equiv : (ℝ × Vec3) →L[ℝ] SpacetimePt4) (s₁, y) ∧
+      (∀ X : SpacetimePt4,
+        (DE_equiv.symm X).1 = - dotProduct (fun μ => X μ) ((g4 q).mulVec U) ∧
+        ‖DE_equiv.symm X‖ ≤ 7 * Λ ^ 2 * b_U * ‖X‖)) ∧
+    (∀ {U_loc : SpacetimePt4 → Fin 4 → ℝ},
+      (∀ μ : Fin 4, DifferentiableAt ℝ (fun r => U_loc r μ) q) →
+      ((fun p => U_loc (patchPos4 Z p)) =ᶠ[nhds (s₁, y)] (fun p => patchFrame4 Z p 0)) →
+      unitObserverDeformationNorm4 g4 U_loc q ≤ (8 * Λ * a)⁻¹) := by
+  intro g4 q U b_U
+  have hΛ_pos : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
+  obtain ⟨hU_adm, hcone_sub, hvac, _, _, _, _⟩ := windowAdmOpen4_props dev W
+  have hstrict_E : HasStrictFDerivAt (patchPos4 Z) (fderiv ℝ (patchPos4 Z) (s₁, y)) (s₁, y) := by
+    have hcd1 : ContDiffAt ℝ 1 (patchPos4 Z) (s₁, y) :=
+      (hpos_cd.contDiffAt (h𝒟_open.mem_nhds hp_s₁)).of_le (by simp)
+    exact hcd1.hasStrictFDerivAt (by norm_num)
+  have hcurve_s : HasDerivAt (fun τ : ℝ => (τ, y)) ((1 : ℝ), (0 : Vec3)) s₁ := by
+    have hc := ((ContinuousLinearMap.inl ℝ ℝ Vec3).hasFDerivAt (x := s₁)).hasDerivAt
+    have hconst : HasDerivAt (fun _ : ℝ => ((0 : ℝ), y)) ((0 : ℝ), (0 : Vec3)) s₁ :=
+      hasDerivAt_const s₁ ((0 : ℝ), y)
+    have hsum := hc.add hconst
+    simp only [Pi.add_def, ContinuousLinearMap.inl_apply, Prod.mk_add_mk, add_zero, zero_add] at hsum
+    exact hsum
+  let L_DE : (ℝ × Vec3) →L[ℝ] SpacetimePt4 := fderiv ℝ (patchPos4 Z) (s₁, y)
+  have hL_DE_apply : ∀ (σ : ℝ) (w : Vec3) (μ : Fin 4),
+      (L_DE (σ, w)) μ = σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ := by
+    intro σ w μ
+    have hsplit : (σ, w) = σ • ((1 : ℝ), (0 : Vec3)) + ∑ i : Fin 3, (w i) • ((0 : ℝ), basisVec3 i) := by
+      apply Prod.ext
+      · simp [Prod.fst_sum]
+      · apply PiLp.ext
+        intro j
+        rw [Prod.snd_add, Prod.smul_snd, smul_zero, zero_add, Prod.snd_sum, piLp_sum_apply,
+          Finset.sum_eq_single j]
+        · simp [PiLp.smul_apply]
+        · intro i _ hne; simp [PiLp.smul_apply, Ne.symm hne]
+        · intro h; exact (h (Finset.mem_univ j)).elim
+    rw [hsplit, map_add, map_smul, map_sum]
+    simp only [map_smul]
+    rw [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, piLp_sum_apply]
+    have h10 : (L_DE (1, 0)) μ = U μ := by
+      have hd : HasDerivAt (fun τ => patchPos4 Z (τ, y)) (L_DE (1, 0)) s₁ :=
+        show HasDerivAt ((patchPos4 Z) ∘ fun τ : ℝ => (τ, y)) _ s₁ from
+          hstrict_E.hasFDerivAt.comp_hasDerivAt s₁ hcurve_s
+      have hd_μ := (coordCLM4 μ).hasFDerivAt.comp_hasDerivAt s₁ hd
+      have hpos_s_μ : HasDerivAt (fun τ => (patchPos4 Z (τ, y)) μ) (U μ) s₁ := by
+        have hd_z := ((coordCLM4 μ).comp state20Pos).hasFDerivAt.comp_hasDerivAt s₁
+          (hZ_ode (s₁, y) hp_s₁)
+        have hval : ((coordCLM4 μ).comp state20Pos) (geodesicFrameSpray20 g4 (Z (s₁, y))) = U μ := by
+          change (state20Pos (geodesicFrameSpray20 g4 (Z (s₁, y)))) μ = U μ
+          dsimp [geodesicFrameSpray20, U, patchFrame4]
+          rw [state20Pos_mkState20, piLp_sum_apply, Finset.sum_eq_single μ]
+          · simp [PiLp.smul_apply]
+          · intro ν _ hne; simp [PiLp.smul_apply, Ne.symm hne]
+          · intro h; exact (h (Finset.mem_univ μ)).elim
+        rwa [hval] at hd_z
+      exact hd_μ.unique hpos_s_μ
+    rw [h10]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [PiLp.smul_apply, smul_eq_mul]
+    congr 1
+    have hvi := (contDiffOn_spatial_fderiv3_top h𝒟_open
+      ((coordCLM4 μ).contDiff.comp_contDiffOn hpos_cd) (basisVec3 i)).1 (s₁, y) hp_s₁
+    have h2 := DFunLike.congr_fun
+      (((coordCLM4 μ).hasFDerivAt.comp (s₁, y) hstrict_E.hasFDerivAt).fderiv) (0, basisVec3 i)
+    dsimp only [patchVarVec4]
+    exact (hvi.trans h2).symm
+  let Js := patchJacobiJ3 g4 Z (s₁, y)
+  let c0_lin : SpacetimePt4 →ₗ[ℝ] ℝ :=
+    { toFun := fun X => - dotProduct (fun μ => X μ) ((g4 q).mulVec U)
+      map_add' := fun X Y => by
+        simp only [PiLp.add_apply, dotProduct, add_mul, Finset.sum_add_distrib]; ring
+      map_smul' := fun r X => by
+        simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, dotProduct,
+          mul_assoc, ← Finset.mul_sum]; ring }
+  let w_lin : SpacetimePt4 →ₗ[ℝ] Vec3 :=
+    { toFun := fun X => (WithLp.equiv 2 (Fin 3 → ℝ)).symm
+        (Js⁻¹.mulVec fun A =>
+          dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec fun μ => X μ))
+      map_add' := fun X Y => by
+        apply PiLp.ext
+        intro i
+        change (∑ A : Fin 3, Js⁻¹ i A *
+            ∑ μ : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 A) μ *
+              ∑ ν : Fin 4, g4 q μ ν * (X ν + Y ν)) =
+          (∑ A : Fin 3, Js⁻¹ i A *
+            ∑ μ : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 A) μ *
+              ∑ ν : Fin 4, g4 q μ ν * X ν) +
+          (∑ A : Fin 3, Js⁻¹ i A *
+            ∑ μ : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 A) μ *
+              ∑ ν : Fin 4, g4 q μ ν * Y ν)
+        simp only [mul_add, Finset.sum_add_distrib]
+      map_smul' := fun r X => by
+        ext i
+        simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, Matrix.mulVec, dotProduct]
+        change (∑ A : Fin 3, Js⁻¹ i A *
+            ∑ μ : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 A) μ *
+              ∑ ν : Fin 4, g4 q μ ν * (r * X ν)) =
+          r * ∑ A : Fin 3, Js⁻¹ i A *
+            ∑ μ : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 A) μ *
+              ∑ ν : Fin 4, g4 q μ ν * X ν
+        simp only [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun μ _ =>
+          Finset.sum_congr rfl fun ν _ => by ring }
+  let L_inv : SpacetimePt4 →L[ℝ] (ℝ × Vec3) :=
+    (LinearMap.prod c0_lin w_lin).toContinuousLinearMap
+  have hsym_q : ∀ μ ν : Fin 4, g4 q μ ν = g4 q ν μ := fun μ ν =>
+    congrFun (congrFun (hvac.lorentzian.symm q (hcone_sub hq_s₁_cone)).eq ν) μ
+  have hleft_inv : ∀ p_v : ℝ × Vec3, L_inv (L_DE p_v) = p_v := by
+    rintro ⟨σ, w⟩
+    have hL_vec : (fun μ => (L_DE (σ, w)) μ) =
+        fun μ => σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ := by
+      ext μ; exact hL_DE_apply σ w μ
+    have hc0 : c0_lin (L_DE (σ, w)) = σ := by
+      dsimp [c0_lin]
+      rw [hL_vec]
+      have h1 : dotProduct (fun μ => σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ)
+            ((g4 q).mulVec U) =
+          σ * dotProduct U ((g4 q).mulVec U) +
+            ∑ i : Fin 3, w i * dotProduct (patchVarVec4 Z (s₁, y) i) ((g4 q).mulVec U) := by
+        simp only [dotProduct, Fin.sum_univ_four, Fin.sum_univ_three]; ring
+      have hUU : dotProduct U ((g4 q).mulVec U) = -1 := by
+        have h0 := hZ_orth (s₁, y) hp_s₁ 0 0
+        dsimp only [U, q, patchFrame4, patchPos4]
+        simpa only [minkowskiMetric4, Matrix.diagonal_apply, ↓reduceIte] using h0
+      rw [h1, hUU]
+      have hv_orth : ∀ i : Fin 3, dotProduct (patchVarVec4 Z (s₁, y) i) ((g4 q).mulVec U) = 0 :=
+        fun i => hvar_orth_U (s₁, y) hp_s₁ i
+      simp only [hv_orth, mul_zero, Finset.sum_const_zero]
+      ring
+    have hcw : (fun A => dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A))
+          ((g4 q).mulVec fun μ => (L_DE (σ, w)) μ)) =
+        Js.mulVec (fun i => w i) := by
+      ext A
+      rw [hL_vec]
+      have h1 : dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A))
+            ((g4 q).mulVec fun μ => σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ) =
+          σ * dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec U) +
+            ∑ i : Fin 3, w i * Js A i := by
+        dsimp [Js, patchJacobiJ3, q]
+        simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_four, Fin.sum_univ_three]; ring
+      have heU : dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec U) = 0 := by
+        have h0 := hZ_orth (s₁, y) hp_s₁ (spatialIdx4 A) 0
+        dsimp only [U, q, patchFrame4, patchPos4]
+        simpa only [minkowskiMetric4, Matrix.diagonal_apply, spatialIdx4_ne_zero A, ↓reduceIte]
+          using h0
+      rw [h1, heU, mul_zero, zero_add]
+      simp [Matrix.mulVec, dotProduct, mul_comm]
+    apply Prod.ext
+    · exact hc0
+    · ext i
+      change ((Js⁻¹.mulVec fun A =>
+        dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A))
+          ((g4 q).mulVec fun μ => (L_DE (σ, w)) μ)) i) = w i
+      rw [hcw, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul Js hJ_unit, Matrix.one_mulVec]
+  have hright_inv : ∀ X : SpacetimePt4, L_DE (L_inv X) = X := by
+    intro X
+    obtain ⟨_, _, _, _, hdecomp_q, _, _⟩ :=
+      lorentzOrthonormalFrame_props hvac.lorentzian (hcone_sub hq_s₁_cone) (hZ_orth (s₁, y) hp_s₁)
+    ext μ
+    rw [hL_DE_apply (L_inv X).1 (L_inv X).2 μ]
+    have h1 : (L_inv X).1 = - dotProduct (fun ν => X ν) ((g4 q).mulVec U) := rfl
+    let cA : Fin 3 → ℝ := fun A =>
+      dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec fun ν => X ν)
+    have h2 : (fun i => (L_inv X).2 i) = Js⁻¹.mulVec cA := rfl
+    have hsum_var : (∑ i : Fin 3, (L_inv X).2 i * patchVarVec4 Z (s₁, y) i μ) =
+        ∑ B : Fin 3, dotProduct (fun ν => X ν)
+          ((g4 q).mulVec (patchFrame4 Z (s₁, y) (spatialIdx4 B))) *
+          patchFrame4 Z (s₁, y) (spatialIdx4 B) μ := by
+      simp only [hvar_decomp (s₁, y) hp_s₁ _ μ, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun B _ => ?_
+      have hcoeff : (∑ i : Fin 3, (L_inv X).2 i * Js B i) = cA B := by
+        have hJw : (Js.mulVec (fun i => (L_inv X).2 i)) B = cA B := by
+          rw [h2, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv Js hJ_unit, Matrix.one_mulVec]
+        rw [← hJw]
+        simp [Matrix.mulVec, dotProduct, mul_comm]
+      have hmul_eq : (∑ i : Fin 3, (L_inv X).2 i * (Js B i * patchFrame4 Z (s₁, y) (spatialIdx4 B) μ)) =
+          (∑ i : Fin 3, (L_inv X).2 i * Js B i) * patchFrame4 Z (s₁, y) (spatialIdx4 B) μ := by
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hmul_eq, hcoeff]
+      congr 1
+      dsimp [cA]
+      simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun α _ => ?_
+      rw [hsym_q α ν]; ring
+    rw [h1, hsum_var]
+    exact (hdecomp_q (fun ν => X ν) μ).symm
+  let DE_equiv : (ℝ × Vec3) ≃L[ℝ] SpacetimePt4 :=
+    ContinuousLinearEquiv.equivOfInverse L_DE L_inv hleft_inv hright_inv
+  have hDE_symm_bound : ∀ X : SpacetimePt4,
+      (DE_equiv.symm X).1 = - dotProduct (fun μ => X μ) ((g4 q).mulVec U) ∧
+      ‖DE_equiv.symm X‖ ≤ 7 * Λ ^ 2 * b_U * ‖X‖ := by
+    intro X
+    have hsymm_eq : DE_equiv.symm X = L_inv X := rfl
+    rw [hsymm_eq]
+    refine ⟨rfl, ?_⟩
+    obtain ⟨_, _, _, _, _, hGU_quad_q, _⟩ :=
+      lorentzOrthonormalFrame_props hvac.lorentzian (hcone_sub hq_s₁_cone) (hZ_orth (s₁, y) hp_s₁)
+    obtain ⟨_, _, hGU_eucl_q, _⟩ :=
+      orthonormal_frame_coord_bounds dev hΛ W hq_s₁_cone (hZ_orth (s₁, y) hp_s₁)
+        (lt_of_lt_of_le zero_lt_one hb1_s₁)
+    let cA : Fin 3 → ℝ := fun A =>
+      dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec fun ν => X ν)
+    have hc_sum_le : ((L_inv X).1) ^ 2 + ∑ A : Fin 3, (cA A) ^ 2 =
+        dotProduct (fun μ => X μ) ((unitObserverMetric4 g4 q U).mulVec (fun μ => X μ)) := by
+      have hq_quad := hGU_quad_q (fun μ => X μ)
+      have hcA_sym : ∀ A : Fin 3,
+          cA A = dotProduct (fun ν => X ν)
+            ((g4 q).mulVec (patchFrame4 Z (s₁, y) (spatialIdx4 A))) := by
+        intro A; dsimp [cA]
+        simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun α _ => ?_
+        rw [hsym_q α ν]; ring
+      change (- dotProduct (fun μ => X μ) ((g4 q).mulVec U)) ^ 2 + ∑ A : Fin 3, (cA A) ^ 2 = _
+      simp only [hcA_sym]
+      exact hq_quad.symm
+    have hc_sum_b : ((L_inv X).1) ^ 2 + ∑ A : Fin 3, (cA A) ^ 2 ≤
+        12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2 := by
+      have hX_norm_sq : (∑ μ : Fin 4, (X μ) ^ 2) = ‖X‖ ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        refine Finset.sum_congr rfl fun μ _ => by rw [Real.norm_eq_abs, sq_abs]
+      rw [hc_sum_le, ← hX_norm_sq]
+      exact (hGU_eucl_q (fun μ => X μ)).1
+    have h1_le : |(L_inv X).1| ≤ 7 * Λ ^ 2 * b_U * ‖X‖ := by
+      have hsq : ((L_inv X).1) ^ 2 ≤ (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by
+        have hnn : 0 ≤ ∑ A : Fin 3, (cA A) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+        have hΛ3_nn : (0 : ℝ) ≤ Λ ^ 3 := by positivity
+        have h12_le : 12 * Λ ^ 3 ≤ 49 * Λ ^ 4 := by nlinarith only [hΛ, hΛ3_nn]
+        calc ((L_inv X).1) ^ 2
+            ≤ 12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2 := by linarith only [hc_sum_b, hnn]
+          _ ≤ 49 * Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by
+              have hm := mul_le_mul_of_nonneg_right h12_le (by positivity : 0 ≤ b_U ^ 2 * ‖X‖ ^ 2)
+              have hr1 : (12 * Λ ^ 3) * (b_U ^ 2 * ‖X‖ ^ 2) = 12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2 := by ring
+              have hr2 : (49 * Λ ^ 4) * (b_U ^ 2 * ‖X‖ ^ 2) = 49 * Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by ring
+              linarith only [hm, hr1, hr2]
+          _ = (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by ring
+      exact abs_le.mpr (abs_le_of_sq_le_sq' hsq (by positivity))
+    have h2_le : ‖(L_inv X).2‖ ≤ 7 * Λ ^ 2 * b_U * ‖X‖ := by
+      have hsq : ‖(L_inv X).2‖ ^ 2 ≤ (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        simp only [Real.norm_eq_abs, sq_abs]
+        have hw_le := hJinv_vec cA
+        have hcA_le : ∑ A : Fin 3, (cA A) ^ 2 ≤ 12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2 := by
+          have hnn1 := sq_nonneg ((L_inv X).1)
+          linarith only [hc_sum_b, hnn1]
+        calc ∑ i : Fin 3, (((L_inv X).2) i) ^ 2
+            ≤ 4 * Λ * (∑ A : Fin 3, (cA A) ^ 2) := hw_le
+          _ ≤ 4 * Λ * (12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2) :=
+              mul_le_mul_of_nonneg_left hcA_le (by positivity)
+          _ = 48 * Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by ring
+          _ ≤ 49 * Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by
+              have hnn2 : 0 ≤ Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by positivity
+              linarith only [hnn2]
+          _ = (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by ring
+      exact le_of_sq_le_sq hsq (by positivity)
+    rw [Prod.norm_def, Real.norm_eq_abs]
+    exact max_le h1_le h2_le
+  have hdef_U_loc : ∀ {U_loc : SpacetimePt4 → Fin 4 → ℝ},
+      (∀ μ : Fin 4, DifferentiableAt ℝ (fun r => U_loc r μ) q) →
+      ((fun p => U_loc (patchPos4 Z p)) =ᶠ[nhds (s₁, y)] (fun p => patchFrame4 Z p 0)) →
+      unitObserverDeformationNorm4 g4 U_loc q ≤ (8 * Λ * a)⁻¹ := by
+    intro U_loc hU_diff hU_ev
+    have hUq : U_loc q = U := hU_ev.eq_of_nhds
+    have hΓ_sym : ∀ ρ α β : Fin 4, christoffel4 g4 q ρ α β = christoffel4 g4 q ρ β α :=
+      fun ρ α β => christoffel4_symm hU_adm hvac.lorentzian (hcone_sub hq_s₁_cone) ρ α β
+    have hdir_U : ∀ μ : Fin 4,
+        ∑ α : Fin 4, U α * covDerivVec4 g4 U_loc q α μ = 0 := by
+      intro μ
+      have hcomp_fd : HasFDerivAt (fun p => U_loc (patchPos4 Z p) μ)
+          ((fderiv ℝ (fun r => U_loc r μ) q).comp L_DE) (s₁, y) :=
+        show HasFDerivAt ((fun r => U_loc r μ) ∘ patchPos4 Z) _ (s₁, y) from
+          (hU_diff μ).hasFDerivAt.comp (s₁, y) hstrict_E.hasFDerivAt
+      have hev_μ : (fun p => patchFrame4 Z p 0 μ) =ᶠ[nhds (s₁, y)]
+          (fun p => U_loc (patchPos4 Z p) μ) := hU_ev.symm.mono fun _ hp => congrFun hp μ
+      have hd_τ1 : HasDerivAt (fun τ => patchFrame4 Z (τ, y) 0 μ)
+          (((fderiv ℝ (fun r => U_loc r μ) q).comp L_DE) (1, 0)) s₁ :=
+        show HasDerivAt ((fun p => patchFrame4 Z p 0 μ) ∘ fun τ : ℝ => (τ, y)) _ s₁ from
+          (hcomp_fd.congr_of_eventuallyEq hev_μ).comp_hasDerivAt s₁ hcurve_s
+      have hd_τ2 : HasDerivAt (fun τ => patchFrame4 Z (τ, y) 0 μ)
+          (- ∑ α : Fin 4, ∑ β : Fin 4, christoffel4 g4 q μ α β * U α * U β) s₁ := by
+        have hd := (state20FrameComp 0 μ).hasFDerivAt.comp_hasDerivAt s₁ (hZ_ode (s₁, y) hp_s₁)
+        have hval : (state20FrameComp 0 μ) (geodesicFrameSpray20 g4 (Z (s₁, y))) =
+            - ∑ α : Fin 4, ∑ β : Fin 4, christoffel4 g4 q μ α β * U α * U β := by
+          change state20Frame (geodesicFrameSpray20 g4 (Z (s₁, y))) 0 μ = _
+          dsimp [geodesicFrameSpray20, q, U, patchPos4, patchFrame4]
+          exact state20Frame_mkState20 _ _ 0 μ
+        rwa [hval] at hd
+      have h10_eq : L_DE (1, 0) = ∑ α : Fin 4, U α • basisE4 α := by
+        ext α
+        rw [hL_DE_apply 1 0 α, one_mul, piLp_sum_apply, Finset.sum_eq_single α]
+        · simp [PiLp.smul_apply]
+        · intro β _ hne; simp [PiLp.smul_apply, Ne.symm hne]
+        · intro h; exact (h (Finset.mem_univ α)).elim
+      have hpderiv_U : ∑ α : Fin 4, U α * pderivE4 α (fun r => U_loc r μ) q =
+          - ∑ α : Fin 4, ∑ β : Fin 4, christoffel4 g4 q μ α β * U α * U β := by
+        have hu := hd_τ1.unique hd_τ2
+        rw [ContinuousLinearMap.comp_apply, h10_eq, map_sum] at hu
+        rw [← hu]
+        refine Finset.sum_congr rfl fun α _ => ?_
+        rw [map_smul, smul_eq_mul]; rfl
+      dsimp only [covDerivVec4]
+      rw [hUq]
+      simp only [mul_add, Finset.sum_add_distrib]
+      rw [hpderiv_U]
+      have hassoc : (∑ α : Fin 4, U α * ∑ β : Fin 4, christoffel4 g4 q μ α β * U β) =
+          ∑ α : Fin 4, ∑ β : Fin 4, christoffel4 g4 q μ α β * U α * U β := by
+        refine Finset.sum_congr rfl fun α _ => ?_
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun β _ => by ring
+      rw [hassoc]; ring
+    have hdir_V : ∀ (i : Fin 3) (μ : Fin 4),
+        ∑ α : Fin 4, patchVarVec4 Z (s₁, y) i α * covDerivVec4 g4 U_loc q α μ =
+          patchCovDerivVar4 g4 Z (s₁, y) i μ := by
+      intro i μ
+      have hcomp_fd : HasFDerivAt (fun p => U_loc (patchPos4 Z p) μ)
+          ((fderiv ℝ (fun r => U_loc r μ) q).comp L_DE) (s₁, y) :=
+        show HasFDerivAt ((fun r => U_loc r μ) ∘ patchPos4 Z) _ (s₁, y) from
+          (hU_diff μ).hasFDerivAt.comp (s₁, y) hstrict_E.hasFDerivAt
+      have hev_μ : (fun p => patchFrame4 Z p 0 μ) =ᶠ[nhds (s₁, y)]
+          (fun p => U_loc (patchPos4 Z p) μ) := hU_ev.symm.mono fun _ hp => congrFun hp μ
+      have h0i_eq : L_DE (0, basisVec3 i) =
+          ∑ α : Fin 4, patchVarVec4 Z (s₁, y) i α • basisE4 α := by
+        apply PiLp.ext
+        intro α
+        rw [hL_DE_apply 0 (basisVec3 i) α, zero_mul, zero_add, piLp_sum_apply]
+        rw [Finset.sum_eq_single i]
+        · rw [Finset.sum_eq_single α]
+          · simp [PiLp.smul_apply]
+          · intro β _ hne; simp [PiLp.smul_apply, Ne.symm hne]
+          · intro h; exact (h (Finset.mem_univ α)).elim
+        · intro j _ hne; simp [hne]
+        · intro h; exact (h (Finset.mem_univ i)).elim
+      have hpderiv_V : ∑ α : Fin 4, patchVarVec4 Z (s₁, y) i α * pderivE4 α (fun r => U_loc r μ) q =
+          fderiv ℝ (fun z => patchFrame4 Z (s₁, z) 0 μ) y (basisVec3 i) := by
+        have h1 := (contDiffOn_spatial_fderiv3_top h𝒟_open (hfr_cd 0 μ) (basisVec3 i)).1 (s₁, y) hp_s₁
+        have h2 := DFunLike.congr_fun
+          ((hcomp_fd.congr_of_eventuallyEq hev_μ).fderiv) (0, basisVec3 i)
+        rw [h1, h2, ContinuousLinearMap.comp_apply, h0i_eq, map_sum]
+        refine Finset.sum_congr rfl fun α _ => ?_
+        rw [map_smul, smul_eq_mul]; rfl
+      dsimp only [covDerivVec4, patchCovDerivVar4, q]
+      rw [hUq]
+      simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
+      rw [hpderiv_V]
+      congr 1
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => ?_
+      rw [hΓ_sym μ α β]; ring
+    have heB_eq : ∀ (B : Fin 3) (α : Fin 4),
+        patchFrame4 Z (s₁, y) (spatialIdx4 B) α =
+          ∑ i : Fin 3, Js⁻¹ i B * patchVarVec4 Z (s₁, y) i α := by
+      intro B α
+      simp only [hvar_decomp (s₁, y) hp_s₁ _ α, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      rw [Finset.sum_eq_single B]
+      · have h1 : ∑ i : Fin 3, Js⁻¹ i B * (Js B i * patchFrame4 Z (s₁, y) (spatialIdx4 B) α) =
+            (∑ i : Fin 3, Js B i * Js⁻¹ i B) * patchFrame4 Z (s₁, y) (spatialIdx4 B) α := by
+          rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ => by ring
+        have h2 : ∑ i : Fin 3, Js B i * Js⁻¹ i B = 1 := by
+          simpa [Matrix.mul_apply] using
+            congrFun (congrFun (Matrix.mul_nonsing_inv Js hJ_unit) B) B
+        rw [h1, h2, one_mul]
+      · intro C _ hne
+        have h1 : ∑ i : Fin 3, Js⁻¹ i B * (Js C i * patchFrame4 Z (s₁, y) (spatialIdx4 C) α) =
+            (∑ i : Fin 3, Js C i * Js⁻¹ i B) * patchFrame4 Z (s₁, y) (spatialIdx4 C) α := by
+          rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ => by ring
+        have h2 : ∑ i : Fin 3, Js C i * Js⁻¹ i B = 0 := by
+          have hm := congrFun (congrFun (Matrix.mul_nonsing_inv Js hJ_unit) C) B
+          simpa [Matrix.mul_apply, hne] using hm
+        rw [h1, h2, zero_mul]
+      · intro h; exact (h (Finset.mem_univ B)).elim
+    have hdir_eB : ∀ (B : Fin 3) (μ : Fin 4),
+        ∑ α : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 B) α * covDerivVec4 g4 U_loc q α μ =
+          ∑ i : Fin 3, Js⁻¹ i B * patchCovDerivVar4 g4 Z (s₁, y) i μ := by
+      intro B μ
+      simp only [heB_eq B, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [← hdir_V i μ, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun α _ => by ring
+    obtain ⟨_, _, hFFt_q, _, _, hGU_quad_q, _⟩ :=
+      lorentzOrthonormalFrame_props hvac.lorentzian (hcone_sub hq_s₁_cone) (hZ_orth (s₁, y) hp_s₁)
+    let F_fn : Fin 4 → Fin 4 → ℝ := fun α a => patchFrame4 Z (s₁, y) a α
+    have hGinv_F : ∀ α β : Fin 4,
+        unitObserverInv4 g4 q U α β = ∑ a : Fin 4, F_fn α a * F_fn β a := by
+      intro α β
+      have h : unitObserverInv4 g4 q U α β =
+          ((Matrix.of F_fn) * (Matrix.of F_fn)ᵀ) α β :=
+        congrFun (congrFun hFFt_q.symm α) β
+      rw [Matrix.mul_apply] at h
+      exact h
+    have hdef_sq_eq :
+        (∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+          unitObserverInv4 g4 q (U_loc q) α β *
+            unitObserverMetric4 g4 q (U_loc q) μ ν *
+            covDerivVec4 g4 U_loc q α μ *
+            covDerivVec4 g4 U_loc q β ν) =
+        frobNormSq3 (patchJacobiK3 g4 Z (s₁, y) * Js⁻¹) := by
+      rw [hUq]
+      simp only [hGinv_F]
+      have hreord := quad_trace_frame_reord4 F_fn (fun μ ν => unitObserverMetric4 g4 q U μ ν)
+        (fun α μ => covDerivVec4 g4 U_loc q α μ)
+      have hmat_of : Matrix.of (fun μ ν => unitObserverMetric4 g4 q U μ ν) =
+          unitObserverMetric4 g4 q U := by ext μ ν; rfl
+      rw [hmat_of] at hreord
+      rw [hreord]
+      have hs1 : (1 : Fin 4) = spatialIdx4 0 := rfl
+      have hs2 : (2 : Fin 4) = spatialIdx4 1 := rfl
+      have hs3 : (3 : Fin 4) = spatialIdx4 2 := rfl
+      rw [Fin.sum_univ_four, hs1, hs2, hs3]
+      have ha0 : dotProduct (fun μ => ∑ α : Fin 4, F_fn α 0 * covDerivVec4 g4 U_loc q α μ)
+            ((unitObserverMetric4 g4 q U).mulVec
+              (fun ν => ∑ β : Fin 4, F_fn β 0 * covDerivVec4 g4 U_loc q β ν)) = 0 := by
+        have hzero_vec : (fun μ => ∑ α : Fin 4, F_fn α 0 * covDerivVec4 g4 U_loc q α μ) = 0 := by
+          ext μ; exact hdir_U μ
+        rw [hzero_vec]; simp [dotProduct]
+      have haB : ∀ B : Fin 3,
+          dotProduct (fun μ => ∑ α : Fin 4, F_fn α (spatialIdx4 B) * covDerivVec4 g4 U_loc q α μ)
+            ((unitObserverMetric4 g4 q U).mulVec
+              (fun ν => ∑ β : Fin 4, F_fn β (spatialIdx4 B) * covDerivVec4 g4 U_loc q β ν)) =
+          ∑ A : Fin 3, ((patchJacobiK3 g4 Z (s₁, y) * Js⁻¹) A B) ^ 2 := by
+        intro B
+        let wB : Fin 4 → ℝ := fun μ =>
+          ∑ α : Fin 4, F_fn α (spatialIdx4 B) * covDerivVec4 g4 U_loc q α μ
+        have hwB_eq : wB = fun μ => ∑ i : Fin 3, Js⁻¹ i B * patchCovDerivVar4 g4 Z (s₁, y) i μ := by
+          ext μ; exact hdir_eB B μ
+        have hq_wB : dotProduct wB ((unitObserverMetric4 g4 q U).mulVec wB) =
+            (- dotProduct wB ((g4 q).mulVec U)) ^ 2 +
+              ∑ A : Fin 3, (dotProduct wB ((g4 q).mulVec (patchFrame4 Z (s₁, y) (spatialIdx4 A)))) ^ 2 :=
+          hGU_quad_q wB
+        change dotProduct wB ((unitObserverMetric4 g4 q U).mulVec wB) = _
+        rw [hq_wB]
+        have hwB_U : dotProduct wB ((g4 q).mulVec U) = 0 := by
+          rw [hwB_eq]
+          have h1 : dotProduct (fun μ => ∑ i : Fin 3, Js⁻¹ i B * patchCovDerivVar4 g4 Z (s₁, y) i μ)
+                ((g4 q).mulVec U) =
+              ∑ i : Fin 3, Js⁻¹ i B * dotProduct (patchCovDerivVar4 g4 Z (s₁, y) i) ((g4 q).mulVec U) := by
+            simp only [dotProduct, Fin.sum_univ_four, Fin.sum_univ_three]; ring
+          rw [h1]
+          have hc_orth : ∀ i : Fin 3, dotProduct (patchCovDerivVar4 g4 Z (s₁, y) i) ((g4 q).mulVec U) = 0 :=
+            fun i => hcov_orth_U (s₁, y) hp_s₁ i
+          simp only [hc_orth, mul_zero, Finset.sum_const_zero]
+        rw [hwB_U, neg_zero, sq, mul_zero, zero_add]
+        refine Finset.sum_congr rfl fun A _ => ?_
+        congr 1
+        rw [hwB_eq, Matrix.mul_apply]
+        have hsym_p : ∀ μ ν : Fin 4,
+            g4 (patchPos4 Z (s₁, y)) μ ν = g4 (patchPos4 Z (s₁, y)) ν μ := hsym_q
+        dsimp only [patchJacobiK3, Matrix.of_apply, q]
+        simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_three, Fin.sum_univ_four,
+          hsym_p 0 1, hsym_p 0 2, hsym_p 0 3, hsym_p 1 2, hsym_p 1 3, hsym_p 2 3]
+        ring
+      rw [ha0, zero_add, haB 0, haB 1, haB 2]
+      dsimp only [frobNormSq3]
+      simp only [Fin.sum_univ_three]
+      ring
+    unfold unitObserverDeformationNorm4
+    rw [hdef_sq_eq]
+    have hprod_le : frobNormSq3 (patchJacobiK3 g4 Z (s₁, y) * Js⁻¹) ≤ ((8 * Λ * a)⁻¹) ^ 2 := by
+      calc frobNormSq3 (patchJacobiK3 g4 Z (s₁, y) * Js⁻¹)
+          ≤ frobNormSq3 (patchJacobiK3 g4 Z (s₁, y)) * frobNormSq3 (Js⁻¹) :=
+            frobNormSq3_mul_le _ _
+        _ ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 * (12 * Λ) :=
+            mul_le_mul hK_frob_s₁ hJinv_frob (frobNormSq3_nonneg _) (by positivity)
+        _ ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 * (16 * Λ ^ 2) :=
+            mul_le_mul_of_nonneg_left (by nlinarith only [hΛ]) (by positivity)
+        _ = ((8 * Λ * a)⁻¹) ^ 2 := by field_simp [hΛ_pos.ne', ha_pos.ne']; ring
+    exact le_trans (Real.sqrt_le_sqrt hprod_le) (by rw [Real.sqrt_sq (by positivity)])
+  exact ⟨⟨DE_equiv, hstrict_E, hDE_symm_bound⟩, hdef_U_loc⟩
+
 /-- **Stage-IIb Anchor Selection, Uniform Jacobi Nondegeneracy, Explicit `(DE)⁻¹`, and Uniform
 `|∇U|_{G_U}` Bound (`exists_normal_jacobi_anchor_and_bounds`)**:
 For every `Λ ≥ 2`, there exists `ε_jacobi > 0` (`ε_jacobi ≤ 1 / 10000`) depending **only** on `Λ`
@@ -4856,7 +6365,7 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
     let K_extra : ℝ := max (200 * Λ) (256 * Λ ^ 3)
     ∃ ε_jacobi : ℝ, 0 < ε_jacobi ∧ ε_jacobi ≤ (1 : ℝ) / 10000 ∧ ε_jacobi ≤ 1 / K_extra ∧
       ∀ {M : Type*} [TopologicalSpace M]
-        (dev : VacuumDevelopment4 M) {R : ℝ} (hR : 0 < R)
+        (dev : VacuumDevelopment4 M) {R : ℝ} (_hR : 0 < R)
         {Φ : SpacetimePt4 → M} (W : ShrinkingVacuumEndWindow4 dev R Λ Φ),
         HasSmallLogDeformationAvg4 dev R Φ ε_jacobi →
         let g4 := dev.pullbackMetric Φ
@@ -4939,7 +6448,10 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
     exists_eps_pointwise_curv_bootstrap hΛ hK_ge1
   refine ⟨ε_jacobi, hε_pos, hε_le_δ, hε_le_invK, ?_⟩
   intro M _ dev R hR Φ W hsmall g4
-  obtain ⟨hU_adm, hcone_sub, hvac, hg4_cd, _, hdef_cont, hpt_adm⟩ := windowAdmOpen4_props dev W
+  obtain ⟨hU_adm, hcone_sub, hvac, hg4_cd, _, _, hpt_adm⟩ := windowAdmOpen4_props dev W
+  have hadm_fields := contDiffOn_adm_fields4 hU_adm hg4_cd hvac.lorentzian
+  have hdef_cont : ContinuousOn (observerDeformationNorm4 g4) (windowAdmOpen4 W) :=
+    hadm_fields.2.2.2.2.2.2.2.mono fun p hp => ⟨hp, hp.2.det_pos⟩
   obtain ⟨C_boot, hCboot_1, hexp_amp, hmom, hanchor, hu012⟩ := hboot dev hR W hsmall
   let C_tidal : ℝ := 16 * Λ * C_boot ^ 2 * R ^ ((1 : ℝ) / 10000)
   have hCtidal_pos : 0 < C_tidal := by
@@ -4966,9 +6478,9 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
     exists_canonical_geodesic_patch20 dev hR hΛ W ha_pos ha_le_R
   let Y_adm : Set Vec3 := {y : Vec3 | mkSpacetimePt4 (-a) y ∈ windowAdmOpen4 W}
   have hZ_adm : ∀ p ∈ 𝒟_open, state20Pos (Z p) ∈ windowAdmOpen4 W := fun p hp => (hZ_star p hp).2.1
-  obtain ⟨hpos_cd, hfr_cd, hvar_cd, _, _, _, _, _, hinit0⟩ :=
+  obtain ⟨hpos_cd, hfr_cd, _, _, _, _, _, _, hinit0⟩ :=
     patch_smoothness_and_initial dev W a h𝒟_open hZ_cd hZ_zero hZ_adm
-  obtain ⟨hvar_s, hcov_orth_U, hvar_orth_U, hvar_decomp, hsync_eq, hJ_s, hK_s⟩ :=
+  obtain ⟨_, hcov_orth_U, hvar_orth_U, hvar_decomp, hsync_eq, hJ_s, hK_s⟩ :=
     patch_gauss_and_jacobi_ode dev W a h𝒟_open hZ_cd hZ_zero hZ_star hZ_ode hZ_orth
   refine ⟨C_boot, a, 𝒟_open, Z, hCboot_1, ha_pos, ha_le_R, ha_le_1, haH_le,
     hexp_amp, hmom, hu012, h𝒟_open, hZ_cd, hZ_zero, hball_Y, hZ_star, hZ_ode,
@@ -5017,12 +6529,17 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
       have hc : τ ∈ Icc 0 s₁ :=
         ⟨le_trans hτ₁.1 (interior_subset hτ).1, le_trans (interior_subset hτ).2 hτ₂.2⟩
       obtain ⟨_, hb_eq_nU, _, hU0_ge, _, _⟩ := hb_all τ hc
-      have hn_pos := (hpt_adm (patchPos4 Z (τ, y)) (hcone_sub (hray τ hc).2)).1
-      change 0 ≤ Λ * (- dotProduct (state20Frame (Z (τ, y)) 0)
-        ((g4 (state20Pos (Z (τ, y)))).mulVec (admObserverVec4 g4 (state20Pos (Z (τ, y))))) /
+      have hn_pos : 0 < admLapse4 g4 (state20Pos (Z (τ, y))) :=
+        (hpt_adm (patchPos4 Z (τ, y)) (hcone_sub (hray τ hc).2)).1
+      have hb_eq' : - dotProduct (patchFrame4 Z (τ, y) 0)
+          ((g4 (patchPos4 Z (τ, y))).mulVec (admObserverVec4 g4 (patchPos4 Z (τ, y)))) =
+          admLapse4 g4 (state20Pos (Z (τ, y))) * state20Frame (Z (τ, y)) 0 0 := hb_eq_nU
+      have hU0_ge' : Λ⁻¹ ≤ state20Frame (Z (τ, y)) 0 0 := hU0_ge
+      change 0 ≤ Λ * (- dotProduct (patchFrame4 Z (τ, y) 0)
+        ((g4 (patchPos4 Z (τ, y))).mulVec (admObserverVec4 g4 (patchPos4 Z (τ, y)))) /
         admLapse4 g4 (state20Pos (Z (τ, y)))) - 1
-      rw [hb_eq_nU, mul_div_cancel_left₀ _ hn_pos.ne']
-      have hm := mul_le_mul_of_nonneg_left hU0_ge hΛ_pos.le
+      rw [hb_eq', mul_div_cancel_left₀ _ hn_pos.ne']
+      have hm := mul_le_mul_of_nonneg_left hU0_ge' hΛ_pos.le
       rw [mul_inv_cancel₀ hΛ_pos.ne'] at hm
       linarith
     have hle := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc τ₁ τ₂) hφ_cont hφ_d hφ_nn
@@ -5084,22 +6601,22 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
       let wi : Vec3 := basisVec3 i
       have hwi_norm : ‖wi‖ ^ 2 = 1 := by
         rw [EuclideanSpace.norm_sq_eq, Finset.sum_eq_single i]
-        · simp [wi, basisVec3_apply]
-        · intro j _ hne; simp [wi, basisVec3_apply, hne]
+        · simp [wi]
+        · intro j _ hne; simp [wi, hne]
         · intro h; exact (h (Finset.mem_univ i)).elim
       have hsp := (W.spatial_metric_bounds (mkSpacetimePt4 (-a) y) hp0_cone wi).2
       rw [hwi_norm, mul_one, ← hJtJ] at hsp
       have hquad : dotProduct (fun j => wi j) (((J_fn 0)ᵀ * J_fn 0).mulVec (fun j => wi j)) =
           ∑ A : Fin 3, (J_fn 0 A i) ^ 2 := by
         simp only [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
-          wi, basisVec3_apply, Fin.sum_univ_three]
+          wi, basisVec3_apply_eq, Fin.sum_univ_three]
         fin_cases i <;> simp [sq]
       rwa [hquad] at hsp
     dsimp [frobNormSq3]
     rw [Finset.sum_comm]
     calc ∑ i : Fin 3, ∑ A : Fin 3, (J_fn 0 A i) ^ 2
         ≤ ∑ _i : Fin 3, Λ := Finset.sum_le_sum fun i _ => hcol i
-      _ = 3 * Λ := by simp; ring
+      _ = 3 * Λ := by simp
   have hK0_frob : Real.sqrt (frobNormSq3 (K_fn 0)) ≤ 2 * Λ * windowDeformationMax4 dev Φ (-a) := by
     let p₀ := mkSpacetimePt4 (-a) y
     have h0_in : ((0 : ℝ), y) ∈ 𝒟_open := (hZ_zero y hy_adm).1
@@ -5108,7 +6625,7 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
     have hn0 := (hpt_adm p₀ hy_adm).1
     have hcovec0 := (admObserverCovec4_eq_and_unit g4 p₀ hsym0 hh0 hn0).1
     obtain ⟨_, hF0_det, hF0_FFt, hF0_FtGF, _, hGU_quad0, _⟩ :=
-      lorentzOrthonormalFrame_props hvac.lorentzian (by rw [← hp0_y]; exact hZ_adm (0, y) h0_in)
+      lorentzOrthonormalFrame_props hvac.lorentzian (hZ_adm (0, y) h0_in)
         (hZ_orth (0, y) h0_in)
     have hp0_eq : patchPos4 Z (0, y) = p₀ := hp0_y
     have hU0_eq : patchFrame4 Z (0, y) 0 = admObserverVec4 g4 p₀ := by
@@ -5155,10 +6672,20 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
               (NablaTᵀ * observerRiemannianMetric4 g4 p₀ * NablaT)).trace := by
               rw [hGT_inv_eq0]
         _ = observerDeformationNormSq4 g4 p₀ := by
+              have hGT_sym : ∀ μ ν : Fin 4,
+                  observerRiemannianMetric4 g4 p₀ ν μ = observerRiemannianMetric4 g4 p₀ μ ν := by
+                intro μ ν
+                unfold observerRiemannianMetric4
+                dsimp only [Matrix.of_apply]
+                have hg_sym : g4 p₀ ν μ = g4 p₀ μ ν := congrFun (congrFun hsym0.eq μ) ν
+                rw [hg_sym]; ring
               unfold observerDeformationNormSq4
               simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-                NablaT, Fin.sum_univ_four]
-              ring
+                Finset.mul_sum, Finset.sum_mul]
+              dsimp only [NablaT]
+              refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => ?_
+              refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+              rw [hGT_sym μ ν]; ring
     have hcol_K0 : ∀ i : Fin 3,
         ∑ A : Fin 3, (K_fn 0 A i) ^ 2 ≤ Λ * observerDeformationNormSq4 g4 p₀ := by
       intro i
@@ -5169,8 +6696,8 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
         rw [hcov0_y i ρ]
         dsimp [wi, NablaT, Matrix.mulVec, dotProduct, vi]
         rw [Finset.sum_eq_single (spatialIdx4 i)]
-        · simp [basisE4]
-        · intro α _ hne; simp [basisE4, EuclideanSpace.single_apply, Ne.symm hne]
+        · simp only [basisE4_apply_eq, ↓reduceIte, mul_one]; rfl
+        · intro α _ hne; simp [hne]
         · intro h; exact (h (Finset.mem_univ _)).elim
       have hKA_le : ∑ A : Fin 3, (K_fn 0 A i) ^ 2 ≤
           dotProduct wi ((observerRiemannianMetric4 g4 p₀).mulVec wi) := by
@@ -5202,14 +6729,18 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
         let ci : Fin 4 → ℝ := F₀⁻¹.mulVec vi
         have hvi_norm : dotProduct vi ((observerRiemannianMetric4 g4 p₀).mulVec vi) =
             ∑ c : Fin 4, (ci c) ^ 2 := by
-          rw [hGT_eq0, ← matrix4_quad_mul_eq F₀⁻¹ 1 vi vi, Matrix.one_mulVec]
+          have hq1 := matrix4_quad_mul_eq F₀⁻¹ 1 vi vi
+          rw [Matrix.mul_one] at hq1
+          rw [hGT_eq0, ← hq1, Matrix.one_mulVec]
           simp [dotProduct, ci, sq]
         have hwi_norm : dotProduct wi ((observerRiemannianMetric4 g4 p₀).mulVec wi) =
             ∑ b : Fin 4, ((M_mat.mulVec ci) b) ^ 2 := by
           have hMc : M_mat.mulVec ci = F₀⁻¹.mulVec wi := by
             dsimp [M_mat, ci, wi]
             simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc, hF0_inv, Matrix.mul_one]
-          rw [hGT_eq0, ← matrix4_quad_mul_eq F₀⁻¹ 1 wi wi, Matrix.one_mulVec, ← hMc]
+          have hq1 := matrix4_quad_mul_eq F₀⁻¹ 1 wi wi
+          rw [Matrix.mul_one] at hq1
+          rw [hGT_eq0, ← hq1, Matrix.one_mulVec, ← hMc]
           simp [dotProduct, sq]
         rw [hwi_norm, hvi_norm, ← hM_frob]
         calc ∑ b : Fin 4, ((M_mat.mulVec ci) b) ^ 2
@@ -5220,32 +6751,26 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
           _ = (∑ c : Fin 4, (ci c) ^ 2) * (∑ b : Fin 4, ∑ c : Fin 4, (M_mat b c) ^ 2) := by
               rw [← Finset.sum_mul, mul_comm]
       have hvi_GT_le : dotProduct vi ((observerRiemannianMetric4 g4 p₀).mulVec vi) ≤ Λ := by
-        have hcov_vi : dotProduct vi (admObserverCovec4 g4 p₀) = 0 := by
-          simp only [dotProduct, vi]
-          rw [Finset.sum_eq_single (spatialIdx4 i)]
-          · simp [basisE4, hcovec0 (spatialIdx4 i), spatialIdx4]
-          · intro α _ hne; simp [basisE4, EuclideanSpace.single_apply, Ne.symm hne]
-          · intro h; exact (h (Finset.mem_univ _)).elim
         have h1 : dotProduct vi ((observerRiemannianMetric4 g4 p₀).mulVec vi) =
             admSpatialBlock4 g4 p₀ i i := by
           unfold observerRiemannianMetric4 admSpatialBlock4
-          have h0 : vi 0 = 0 := by simp [vi, basisE4, spatialIdx4]
+          have h0 : vi 0 = 0 := by simp [vi, (spatialIdx4_ne_zero i).symm]
           simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Fin.sum_univ_four,
-            hcovec0 1, hcovec0 2, hcovec0 3, h0, mul_zero, zero_mul, add_zero]
+            hcovec0 1, hcovec0 2, hcovec0 3, h0, mul_zero, zero_mul]
           dsimp [vi]
-          fin_cases i <;> simp [basisE4, spatialIdx4]
+          fin_cases i <;> simp [spatialIdx4]
         rw [h1]
         let bi3 : Vec3 := basisVec3 i
         have hbi_norm : ‖bi3‖ ^ 2 = 1 := by
           rw [EuclideanSpace.norm_sq_eq, Finset.sum_eq_single i]
-          · simp [bi3, basisVec3_apply]
-          · intro j _ hne; simp [bi3, basisVec3_apply, hne]
+          · simp [bi3]
+          · intro j _ hne; simp [bi3, hne]
           · intro h; exact (h (Finset.mem_univ i)).elim
         have hsp := (W.spatial_metric_bounds p₀ hp0_cone bi3).2
         rw [hbi_norm, mul_one] at hsp
         have hdiag : dotProduct (fun j => bi3 j)
             ((admSpatialBlock4 g4 p₀).mulVec (fun j => bi3 j)) = admSpatialBlock4 g4 p₀ i i := by
-          simp only [dotProduct, Matrix.mulVec, bi3, basisVec3_apply, Fin.sum_univ_three]
+          simp only [dotProduct, Matrix.mulVec, bi3, basisVec3_apply_eq, Fin.sum_univ_three]
           fin_cases i <;> simp
         rwa [← hdiag]
       exact le_trans hKA_le
@@ -5265,13 +6790,13 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
             Metric.closedBall (0 : Vec3) (- (-a))) :=
         ((isCompact_closedBall (0 : Vec3) (- (-a))).image_of_continuousOn hc_slice).bddAbove
       exact le_csSup hbdd ⟨y, by simpa using hy_cb, rfl⟩
-    have hH_nn0 : 0 ≤ windowDeformationMax4 dev Φ (-a) :=
-      le_trans (Real.sqrt_nonneg _) hH_ge0
     have hdef_sq_le : observerDeformationNormSq4 g4 p₀ ≤ (windowDeformationMax4 dev Φ (-a)) ^ 2 := by
       have hnn : 0 ≤ observerDeformationNormSq4 g4 p₀ := by
         rw [← hM_frob]; exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
       have h1 := pow_le_pow_left₀ (Real.sqrt_nonneg _) hH_ge0 2
-      rwa [observerDeformationNorm4, Real.sq_sqrt hnn] at h1
+      rwa [Real.sq_sqrt hnn] at h1
+    have hH_nn0 : 0 ≤ windowDeformationMax4 dev Φ (-a) :=
+      le_trans (Real.sqrt_nonneg _) hH_ge0
     have hK0_sq_le : frobNormSq3 (K_fn 0) ≤ (2 * Λ * windowDeformationMax4 dev Φ (-a)) ^ 2 := by
       dsimp [frobNormSq3]
       rw [Finset.sum_comm]
@@ -5280,8 +6805,8 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
         calc ∑ i : Fin 3, ∑ A : Fin 3, (K_fn 0 A i) ^ 2
             ≤ ∑ _i : Fin 3, Λ * observerDeformationNormSq4 g4 p₀ :=
               Finset.sum_le_sum fun i _ => hcol_K0 i
-          _ = 3 * Λ * observerDeformationNormSq4 g4 p₀ := by simp; ring
-      have h3le4 : 3 * Λ ≤ 4 * Λ ^ 2 := by nlinarith
+          _ = 3 * Λ * observerDeformationNormSq4 g4 p₀ := by simp [mul_assoc]
+      have h3le4 : 3 * Λ ≤ 4 * Λ ^ 2 := by nlinarith only [hΛ]
       calc ∑ i : Fin 3, ∑ A : Fin 3, (K_fn 0 A i) ^ 2
           ≤ 3 * Λ * (windowDeformationMax4 dev Φ (-a)) ^ 2 :=
             le_trans hsum3 (mul_le_mul_of_nonneg_left hdef_sq_le (by positivity))
@@ -5289,12 +6814,8 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
             mul_le_mul_of_nonneg_right h3le4 (sq_nonneg _)
         _ = (2 * Λ * windowDeformationMax4 dev Φ (-a)) ^ 2 := by ring
     exact le_trans (Real.sqrt_le_sqrt hK0_sq_le)
-      (by rw [Real.sqrt_sq (by positivity)])
-  -- Regularized Lyapunov integration of `(J_fn, K_fn)` along `[0, s₁]`.
-  let δ_K : ℝ := (256 * Λ ^ 2 * a)⁻¹
-  have hδK_pos : 0 < δ_K := by dsimp [δ_K]; positivity
-  let fJ : ℝ → ℝ := fun τ => Real.sqrt (1 + frobNormSq3 (J_fn τ))
-  let fK : ℝ → ℝ := fun τ => Real.sqrt (δ_K ^ 2 + frobNormSq3 (K_fn τ))
+      (by rw [Real.sqrt_sq (mul_nonneg (by positivity) hH_nn0)])
+  -- Barrier function `Ψ` along `[0, s₁]`.
   let F_anti : ℝ → ℝ := fun t => - ((100 : ℝ) / 83) * (-t) ^ ((83 : ℝ) / 100)
   let Ψ : ℝ → ℝ := fun τ => F_anti ((patchPos4 Z (τ, y)) 0) - F_anti (-a)
   have hΨ_zero : Ψ 0 = 0 := by
@@ -5314,31 +6835,40 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
     dsimp [Ψ, F_anti]
     rw [neg_neg]
     exact ⟨by linarith, by linarith⟩
+  let dΨ_fn : ℝ → ℝ := fun τ =>
+    (-(patchPos4 Z (τ, y)) 0) ^ (-(17 : ℝ) / 100) *
+      (- dotProduct (patchFrame4 Z (τ, y) 0)
+          ((g4 (patchPos4 Z (τ, y))).mulVec (admObserverVec4 g4 (patchPos4 Z (τ, y)))) /
+        admLapse4 g4 (patchPos4 Z (τ, y)))
   have hΨ_deriv : ∀ τ ∈ Icc 0 s₁,
-      let qτ := patchPos4 Z (τ, y)
-      let bτ := - dotProduct (patchFrame4 Z (τ, y) 0) ((g4 qτ).mulVec (admObserverVec4 g4 qτ))
-      HasDerivWithinAt Ψ ((-qτ 0) ^ (-(17 : ℝ) / 100) * (bτ / admLapse4 g4 qτ)) (Icc 0 s₁) τ ∧
-      Real.sqrt (frobNormSq3 (R_fn τ)) ≤
-        C_tidal * ((-qτ 0) ^ (-(17 : ℝ) / 100) * (bτ / admLapse4 g4 qτ)) := by
-    intro τ hτ qτ bτ
+      0 ≤ dΨ_fn τ ∧
+      HasDerivWithinAt Ψ (dΨ_fn τ) (Icc 0 s₁) τ ∧
+      Real.sqrt (frobNormSq3 (R_fn τ)) ≤ C_tidal * dΨ_fn τ := by
+    intro τ hτ
+    let qτ := patchPos4 Z (τ, y)
+    let bτ := - dotProduct (patchFrame4 Z (τ, y) 0) ((g4 qτ).mulVec (admObserverVec4 g4 qτ))
     have hq_cone := (hray τ hτ).2
     have hq_lt : qτ 0 < 0 := hq_cone.2.1
     have hq_ge : -a ≤ qτ 0 := hq0_ge_a τ hτ
     have h_pos1 : 0 < -qτ 0 := neg_pos.mpr hq_lt
     have h_le1 : -qτ 0 ≤ 1 := by linarith [ha_le_1]
+    obtain ⟨hb1, hb4⟩ := hb4_bound τ hτ
+    have hn_pos := (hpt_adm qτ (hcone_sub hq_cone)).1
+    have hdΨ_nn : 0 ≤ dΨ_fn τ := by
+      dsimp [dΨ_fn]
+      exact mul_nonneg (Real.rpow_nonneg h_pos1.le _)
+        (div_nonneg (le_trans zero_le_one hb1) hn_pos.le)
     have hF_d : HasDerivAt F_anti ((-qτ 0) ^ (-(17 : ℝ) / 100)) (qτ 0) := by
-      have hrp := (Real.hasDerivAt_rpow_const (x := -qτ 0) (p := (83 : ℝ) / 100)
-        (Or.inl h_pos1.ne')).comp (qτ 0) (hasDerivAt_neg (qτ 0))
-      have hm := hrp.const_mul (- ((100 : ℝ) / 83))
-      convert hm using 1
+      have hneg_id : HasDerivAt (fun t : ℝ => -t) (-1) (qτ 0) := (hasDerivAt_id (qτ 0)).neg
+      have hm := (hneg_id.rpow_const
+        (p := (83 : ℝ) / 100) (Or.inl h_pos1.ne')).const_mul (- ((100 : ℝ) / 83))
+      refine hm.congr_deriv ?_
       have hexp : (83 : ℝ) / 100 - 1 = -(17 : ℝ) / 100 := by norm_num
       rw [hexp]; ring
     have hq0_d := (hb_all τ hτ).2.2.2.2.1
-    have hΨ_d : HasDerivWithinAt Ψ
-        ((-qτ 0) ^ (-(17 : ℝ) / 100) * (bτ / admLapse4 g4 qτ)) (Icc 0 s₁) τ :=
+    have hΨ_d : HasDerivWithinAt Ψ (dΨ_fn τ) (Icc 0 s₁) τ :=
       (hF_d.comp_hasDerivWithinAt τ hq0_d).sub_const (F_anti (-a))
-    refine ⟨hΨ_d, ?_⟩
-    obtain ⟨hb1, hb4⟩ := hb4_bound τ hτ
+    refine ⟨hdΨ_nn, hΨ_d, ?_⟩
     have horth_τ := hZ_orth (τ, y) (hray τ hτ).1
     have hR_frob := patchTidalR3_frob_le dev W hq_cone horth_τ (lt_of_lt_of_le zero_lt_one hb1)
     have hu0_le : sliceCurvMax4 g4 0 (qτ 0) ≤ C_boot * (-qτ 0) ^ (-(16 : ℝ) / 100) := by
@@ -5360,12 +6890,11 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
         (Real.rpow_nonneg h_pos1.le (-(17 : ℝ) / 100))
       rw [← Real.rpow_add h_pos1, one_mul] at hmul
       convert hmul using 2; norm_num
-    have hn_pos := (hpt_adm qτ (hcone_sub hq_cone)).1
     have hn_le : admLapse4 g4 qτ ≤ Λ := (W.lapse_bounds qτ hq_cone).2.2
     have h1_le_speed : 1 ≤ Λ * (bτ / admLapse4 g4 qτ) := by
       have hdiv_ge : Λ⁻¹ ≤ bτ / admLapse4 g4 qτ := by
         rw [inv_eq_one_div]
-        exact div_le_div₀ zero_le_one hb1 hn_pos hn_le
+        exact div_le_div₀ (le_trans zero_le_one hb1) hb1 hn_pos hn_le
       have hm := mul_le_mul_of_nonneg_left hdiv_ge hΛ_pos.le
       rwa [mul_inv_cancel₀ hΛ_pos.ne'] at hm
     have hR_step1 : Real.sqrt (frobNormSq3 (R_fn τ)) ≤
@@ -5385,1021 +6914,71 @@ theorem exists_normal_jacobi_anchor_and_bounds {Λ : ℝ} (hΛ : (2 : ℝ) ≤ �
         _ ≤ (16 * C_boot ^ 2 * R ^ ((1 : ℝ) / 10000)) * (-qτ 0) ^ (-(17 : ℝ) / 100) :=
             mul_le_mul_of_nonneg_left hpow_prod (by positivity)
     calc Real.sqrt (frobNormSq3 (R_fn τ))
-        ≤ ((16 * C_boot ^ 2 * R ^ ((1 : ℝ) / 10000)) * (-qτ 0) ^ (-(17 : ℝ) / 100)) *
+        ≤ (16 * C_boot ^ 2 * R ^ ((1 : ℝ) / 10000)) * (-qτ 0) ^ (-(17 : ℝ) / 100) := hR_step1
+      _ ≤ ((16 * C_boot ^ 2 * R ^ ((1 : ℝ) / 10000)) * (-qτ 0) ^ (-(17 : ℝ) / 100)) *
             (Λ * (bτ / admLapse4 g4 qτ)) :=
-          le_mul_of_one_le_right (le_trans (Real.sqrt_nonneg _) hR_step1) h1_le_speed
-      _ = C_tidal * ((-qτ 0) ^ (-(17 : ℝ) / 100) * (bτ / admLapse4 g4 qτ)) := by
-          dsimp [C_tidal]; ring
-  have hfJK_deriv : ∀ τ ∈ Icc 0 s₁,
-      ∃ dJ dK : ℝ,
-        HasDerivWithinAt fJ dJ (Icc 0 s₁) τ ∧
-        HasDerivWithinAt fK dK (Icc 0 s₁) τ ∧
-        dJ ≤ fK τ ∧
-        dK ≤ Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ := by
-    intro τ hτ
-    have hp_τ := (hray τ hτ).1
-    have hJ_sq_d : HasDerivAt (fun r => 1 + frobNormSq3 (J_fn r))
-        (2 * ∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i) τ := by
-      have h1 : HasDerivAt (fun r => ∑ A : Fin 3, ∑ i : Fin 3, (J_fn r A i) ^ 2)
-          (∑ A : Fin 3, ∑ i : Fin 3, 2 * J_fn τ A i * K_fn τ A i) τ := by
-        refine HasDerivAt.fun_sum fun A _ => HasDerivAt.fun_sum fun i _ => ?_
-        have hd := (hJ_s (τ, y) hp_τ A i).pow 2
-        simpa [J_fn, K_fn, mul_assoc] using hd
-      have h2 := (hasDerivAt_const τ (1 : ℝ)).add h1
-      convert h2 using 1
-      rw [zero_add, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun A _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => by ring
-    have hK_sq_d : HasDerivAt (fun r => δ_K ^ 2 + frobNormSq3 (K_fn r))
-        (2 * ∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i) τ := by
-      have h1 : HasDerivAt (fun r => ∑ A : Fin 3, ∑ i : Fin 3, (K_fn r A i) ^ 2)
-          (∑ A : Fin 3, ∑ i : Fin 3, 2 * K_fn τ A i * (R_fn τ * J_fn τ) A i) τ := by
-        refine HasDerivAt.fun_sum fun A _ => HasDerivAt.fun_sum fun i _ => ?_
-        have hd := (hK_s (τ, y) hp_τ A i).pow 2
-        simpa [K_fn, R_fn, J_fn, mul_assoc] using hd
-      have h2 := (hasDerivAt_const τ (δ_K ^ 2)).add h1
-      convert h2 using 1
-      rw [zero_add, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun A _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => by ring
-    have hfJ_pos : 0 < 1 + frobNormSq3 (J_fn τ) :=
-      lt_of_lt_of_le zero_lt_one (by linarith [frobNormSq3_nonneg (J_fn τ)])
-    have hfK_pos : 0 < δ_K ^ 2 + frobNormSq3 (K_fn τ) :=
-      lt_of_lt_of_le (sq_pos_of_pos hδK_pos) (by linarith [frobNormSq3_nonneg (K_fn τ)])
-    have hdJ := hJ_sq_d.sqrt hfJ_pos.ne'
-    have hdK := hK_sq_d.sqrt hfK_pos.ne'
-    refine ⟨_, _, hdJ.hasDerivWithinAt, hdK.hasDerivWithinAt, ?_, ?_⟩
-    · have hnum : ∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i ≤ fJ τ * fK τ := by
-        calc ∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i
-            ≤ |∑ A : Fin 3, ∑ i : Fin 3, J_fn τ A i * K_fn τ A i| := le_abs_self _
-          _ ≤ Real.sqrt (frobNormSq3 (J_fn τ)) * Real.sqrt (frobNormSq3 (K_fn τ)) :=
-              abs_sum_mul_matrix3_le _ _
-          _ ≤ fJ τ * fK τ :=
-              mul_le_mul
-                (Real.sqrt_le_sqrt (by linarith))
-                (Real.sqrt_le_sqrt (by linarith [sq_nonneg δ_K]))
-                (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-      have hpos_fJ : 0 < 2 * fJ τ := mul_pos two_pos (Real.sqrt_pos.mpr hfJ_pos)
-      exact (div_le_iff₀ hpos_fJ).mpr (by linarith)
-    · have hRJ : Real.sqrt (frobNormSq3 (R_fn τ * J_fn τ)) ≤
-          Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ := by
-        calc Real.sqrt (frobNormSq3 (R_fn τ * J_fn τ))
-            ≤ Real.sqrt (frobNormSq3 (R_fn τ) * frobNormSq3 (J_fn τ)) :=
-              Real.sqrt_le_sqrt (frobNormSq3_mul_le _ _)
-          _ = Real.sqrt (frobNormSq3 (R_fn τ)) * Real.sqrt (frobNormSq3 (J_fn τ)) :=
-              Real.sqrt_mul (frobNormSq3_nonneg _) _
-          _ ≤ Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ :=
-              mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (by linarith)) (Real.sqrt_nonneg _)
-      have hnum : ∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i ≤
-          fK τ * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) := by
-        calc ∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i
-            ≤ |∑ A : Fin 3, ∑ i : Fin 3, K_fn τ A i * (R_fn τ * J_fn τ) A i| := le_abs_self _
-          _ ≤ Real.sqrt (frobNormSq3 (K_fn τ)) * Real.sqrt (frobNormSq3 (R_fn τ * J_fn τ)) :=
-              abs_sum_mul_matrix3_le _ _
-          _ ≤ fK τ * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) :=
-              mul_le_mul (Real.sqrt_le_sqrt (by linarith [sq_nonneg δ_K])) hRJ
-                (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-      have hpos_fK : 0 < 2 * fK τ := mul_pos two_pos (Real.sqrt_pos.mpr hfK_pos)
-      exact (div_le_iff₀ hpos_fK).mpr (by linarith)
-  -- Step 1: Bound `W_JK(τ) := fJ(τ) + (Λ * a - τ) * fK(τ) ≤ 6 * Λ` on `[0, s₁]`.
-  let W_JK : ℝ → ℝ := fun τ => fJ τ + (Λ * a - τ) * fK τ
-  let E_lyap : ℝ → ℝ := fun τ => W_JK τ * Real.exp (- (Λ * a * C_tidal) * Ψ τ)
-  have hW0_le : W_JK 0 ≤ 3 * Λ := by
-    have hfJ0_le : fJ 0 ≤ 2 * Λ := by
-      have hsq : 1 + frobNormSq3 (J_fn 0) ≤ (2 * Λ) ^ 2 := by nlinarith [hJ0_frob]
-      exact le_trans (Real.sqrt_le_sqrt hsq) (by rw [Real.sqrt_sq (by positivity)])
-    have hfK0_mul : (Λ * a) * fK 0 ≤ (64 * Λ)⁻¹ := by
-      have hfK0_sum : fK 0 ≤ δ_K + Real.sqrt (frobNormSq3 (K_fn 0)) := by
-        have hsq' : δ_K ^ 2 + frobNormSq3 (K_fn 0) ≤
-            (δ_K + Real.sqrt (frobNormSq3 (K_fn 0))) ^ 2 := by
-          rw [add_sq, Real.sq_sqrt (frobNormSq3_nonneg (K_fn 0))]
-          have : 0 ≤ 2 * δ_K * Real.sqrt (frobNormSq3 (K_fn 0)) := by positivity
-          linarith
-        exact le_trans (Real.sqrt_le_sqrt hsq')
-          (by rw [Real.sqrt_sq (by positivity)])
-      have haH_K : a * windowDeformationMax4 dev Φ (-a) ≤ (256 * Λ ^ 3)⁻¹ := by
-        have h256 : 256 * Λ ^ 3 ≤ K_extra := le_max_right _ _
-        have hinv : 1 / K_extra ≤ (256 * Λ ^ 3)⁻¹ := by
-          rw [one_div]
-          exact inv_anti₀ (by positivity) h256
-        exact le_trans haH_le (le_trans hε_le_invK hinv)
-      have hterm1 : (Λ * a) * δ_K = (256 * Λ)⁻¹ := by
-        dsimp [δ_K]; field_simp [hΛ_pos.ne', ha_pos.ne']; ring
-      have hterm2 : (Λ * a) * (2 * Λ * windowDeformationMax4 dev Φ (-a)) ≤ (128 * Λ)⁻¹ := by
-        have h1 : 2 * Λ ^ 2 * (a * windowDeformationMax4 dev Φ (-a)) ≤
-            2 * Λ ^ 2 * (256 * Λ ^ 3)⁻¹ :=
-          mul_le_mul_of_nonneg_left haH_K (by positivity)
-        have h2 : 2 * Λ ^ 2 * (256 * Λ ^ 3)⁻¹ = (128 * Λ)⁻¹ := by
-          field_simp [hΛ_pos.ne']; ring
-        linarith
-      calc (Λ * a) * fK 0
-          ≤ (Λ * a) * (δ_K + 2 * Λ * windowDeformationMax4 dev Φ (-a)) :=
-            mul_le_mul_of_nonneg_left (le_trans hfK0_sum (add_le_add_left hK0_frob _))
-              (by positivity)
-        _ = (Λ * a) * δ_K + (Λ * a) * (2 * Λ * windowDeformationMax4 dev Φ (-a)) := by ring
-        _ ≤ (256 * Λ)⁻¹ + (128 * Λ)⁻¹ := add_le_add (le_of_eq hterm1) hterm2
-        _ ≤ (64 * Λ)⁻¹ := by
-            have hpos64 : (0 : ℝ) < (64 * Λ)⁻¹ := by positivity
-            have heq : (256 * Λ)⁻¹ + (128 * Λ)⁻¹ = (3 / 4 : ℝ) * (64 * Λ)⁻¹ := by
-              field_simp [hΛ_pos.ne']; ring
-            linarith
-    have h64_le1 : (64 * Λ)⁻¹ ≤ 1 :=
-      inv_le_one_of_one_le₀ (by linarith)
-    dsimp [W_JK]
-    rw [sub_zero]
-    linarith
-  have hfJ_le_6Λ : ∀ τ ∈ Icc 0 s₁, fJ τ ≤ 6 * Λ := by
-    have hneg_mono : MonotoneOn (fun τ => - E_lyap τ) (Icc 0 s₁) := by
-      have hE_d : ∀ τ ∈ Icc 0 s₁, ∃ dE : ℝ,
-          HasDerivWithinAt E_lyap dE (Icc 0 s₁) τ ∧ dE ≤ 0 := by
-        intro τ hτ
-        rcases hfJK_deriv τ hτ with ⟨dJ, dK, hdJ, hdK, hdJ_le, hdK_le⟩
-        obtain ⟨hΨ_d, hR_le_Ψ⟩ := hΨ_deriv τ hτ
-        have hlin_d : HasDerivWithinAt (fun r => Λ * a - r) (-1) (Icc 0 s₁) τ := by
-          simpa using ((hasDerivAt_const τ (Λ * a)).sub (hasDerivAt_id τ)).hasDerivWithinAt
-        have hW_d : HasDerivWithinAt W_JK (dJ + ((-1) * fK τ + (Λ * a - τ) * dK)) (Icc 0 s₁) τ :=
-          hdJ.add (hlin_d.mul hdK)
-        have hexp_d : HasDerivWithinAt (fun r => Real.exp (- (Λ * a * C_tidal) * Ψ r))
-            (Real.exp (- (Λ * a * C_tidal) * Ψ τ) *
-              ((- (Λ * a * C_tidal)) *
-                ((-(patchPos4 Z (τ, y)) 0) ^ (-(17 : ℝ) / 100) *
-                  (- dotProduct (patchFrame4 Z (τ, y) 0)
-                      ((g4 (patchPos4 Z (τ, y))).mulVec
-                        (admObserverVec4 g4 (patchPos4 Z (τ, y)))) /
-                    admLapse4 g4 (patchPos4 Z (τ, y)))))) (Icc 0 s₁) τ :=
-          (hΨ_d.const_mul (- (Λ * a * C_tidal))).exp
-        have hprod_d := hW_d.mul hexp_d
-        refine ⟨_, hprod_d, ?_⟩
-        have hLa_sub_nn : 0 ≤ Λ * a - τ := by linarith [hτ.2, hs₁_lt]
-        have hLa_sub_le : Λ * a - τ ≤ Λ * a := by linarith [hτ.1]
-        have hfJ_nn : 0 ≤ fJ τ := Real.sqrt_nonneg _
-        have hfK_nn : 0 ≤ fK τ := Real.sqrt_nonneg _
-        have hfJ_le_W : fJ τ ≤ W_JK τ := by
-          dsimp [W_JK]; linarith [mul_nonneg hLa_sub_nn hfK_nn]
-        have hW'_le : dJ + ((-1) * fK τ + (Λ * a - τ) * dK) ≤
-            (Λ * a * C_tidal) *
-              ((-(patchPos4 Z (τ, y)) 0) ^ (-(17 : ℝ) / 100) *
-                (- dotProduct (patchFrame4 Z (τ, y) 0)
-                    ((g4 (patchPos4 Z (τ, y))).mulVec
-                      (admObserverVec4 g4 (patchPos4 Z (τ, y)))) /
-                  admLapse4 g4 (patchPos4 Z (τ, y)))) *
-              W_JK τ := by
-          have h1 : dJ + ((-1) * fK τ + (Λ * a - τ) * dK) ≤ (Λ * a - τ) * dK := by linarith
-          have h2 : (Λ * a - τ) * dK ≤ (Λ * a) * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) :=
-            le_trans (mul_le_mul_of_nonneg_left hdK_le hLa_sub_nn)
-              (mul_le_mul_of_nonneg_right hLa_sub_le
-                (mul_nonneg (Real.sqrt_nonneg _) hfJ_nn))
-          have h3 : (Λ * a) * (Real.sqrt (frobNormSq3 (R_fn τ)) * fJ τ) ≤
-              (Λ * a) *
-                ((C_tidal *
-                  ((-(patchPos4 Z (τ, y)) 0) ^ (-(17 : ℝ) / 100) *
-                    (- dotProduct (patchFrame4 Z (τ, y) 0)
-                        ((g4 (patchPos4 Z (τ, y))).mulVec
-                          (admObserverVec4 g4 (patchPos4 Z (τ, y)))) /
-                      admLapse4 g4 (patchPos4 Z (τ, y))))) * W_JK τ) :=
-            mul_le_mul_of_nonneg_left
-              (mul_le_mul hR_le_Ψ hfJ_le_W hfJ_nn
-                (mul_nonneg hCtidal_pos.le (mul_nonneg
-                  (Real.rpow_nonneg (neg_pos.mpr (hray τ hτ).2.2.1).le _)
-                  (div_nonneg (le_trans zero_le_one (hb4_bound τ hτ).1)
-                    (hpt_adm _ (hcone_sub (hray τ hτ).2)).1.le))))
-              (by positivity)
-          linarith
-        have hexp_pos : 0 < Real.exp (- (Λ * a * C_tidal) * Ψ τ) := Real.exp_pos _
-        have hmul := mul_le_mul_of_nonneg_right hW'_le hexp_pos.le
-        linarith
-      have hcont : ContinuousOn (fun τ => - E_lyap τ) (Icc 0 s₁) :=
-        fun τ hτ => (Classical.choose_spec (hE_d τ hτ)).1.neg.continuousWithinAt
-      exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
-        (fun τ hτ => (Classical.choose_spec (hE_d τ (interior_subset hτ))).1.neg.mono
-          interior_subset)
-        (fun τ hτ => neg_nonneg.mpr (Classical.choose_spec (hE_d τ (interior_subset hτ))).2)
-    intro τ hτ
-    have hE_le : E_lyap τ ≤ E_lyap 0 := by
-      have h1 := hneg_mono ⟨le_rfl, hs₁⟩ hτ hτ.1
-      linarith
-    have hE0 : E_lyap 0 = W_JK 0 := by
-      dsimp [E_lyap]; rw [hΨ_zero, mul_zero, Real.exp_zero, mul_one]
-    rw [hE0] at hE_le
-    have hW_le_exp : W_JK τ ≤ W_JK 0 * Real.exp ((Λ * a * C_tidal) * Ψ τ) := by
-      have hm := mul_le_mul_of_nonneg_right hE_le (Real.exp_pos ((Λ * a * C_tidal) * Ψ τ)).le
-      dsimp [E_lyap] at hm
-      rw [mul_assoc, ← Real.exp_add] at hm
-      have hcancel : - (Λ * a * C_tidal) * Ψ τ + (Λ * a * C_tidal) * Ψ τ = 0 := by ring
-      rw [hcancel, Real.exp_zero, mul_one] at hm
-      exact hm
-    have hexp_le2 : Real.exp ((Λ * a * C_tidal) * Ψ τ) ≤ 2 := by
-      have hx_le : (Λ * a * C_tidal) * Ψ τ ≤ 1 / 2 := by
-        have hΨ2 := (hΨ_bounds τ hτ).2
-        have h1 : (Λ * a * C_tidal) * Ψ τ ≤ 2 * Λ * C_tidal * a := by
-          have := mul_le_mul_of_nonneg_left hΨ2 (by positivity : (0 : ℝ) ≤ Λ * a * C_tidal)
-          linarith
-        have h2 : 2 * Λ * C_tidal * a ≤ 2000 * Λ ^ 3 * C_tidal * a := by
-          have hΛ3 : 2 * Λ ≤ 2000 * Λ ^ 3 := by nlinarith
-          exact mul_le_mul_of_nonneg_right hΛ3 (by positivity)
-        linarith
-      have h_one_sub : (1 : ℝ) / 2 ≤ Real.exp (- ((Λ * a * C_tidal) * Ψ τ)) :=
-        le_trans (by linarith) (Real.add_one_le_exp (- ((Λ * a * C_tidal) * Ψ τ)))
-      have hm := mul_le_mul_of_nonneg_right h_one_sub
-        (by positivity : (0 : ℝ) ≤ 2 * Real.exp ((Λ * a * C_tidal) * Ψ τ))
-      have hprod1 : Real.exp (- ((Λ * a * C_tidal) * Ψ τ)) *
-          Real.exp ((Λ * a * C_tidal) * Ψ τ) = 1 := by
-        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-      linarith
-    have hfJ_le_W : fJ τ ≤ W_JK τ := by
-      dsimp [W_JK]
-      have h1 : 0 ≤ Λ * a - τ := by linarith [hτ.2, hs₁_lt]
-      exact le_add_of_nonneg_right (mul_nonneg h1 (Real.sqrt_nonneg _))
-    calc fJ τ ≤ W_JK τ := hfJ_le_W
-      _ ≤ W_JK 0 * Real.exp ((Λ * a * C_tidal) * Ψ τ) := hW_le_exp
-      _ ≤ (3 * Λ) * 2 := mul_le_mul hW0_le hexp_le2 (Real.exp_nonneg _) (by positivity)
-      _ = 6 * Λ := by ring
-  -- Step 2: Uniform velocity bound `(Λ * a) * fK(τ) ≤ (32 * Λ)⁻¹` across `[0, s₁]`.
-  have hfK_le_all : ∀ τ ∈ Icc 0 s₁, fK τ ≤ (32 * Λ ^ 2 * a)⁻¹ := by
-    let G_K : ℝ → ℝ := fun τ => (6 * Λ * C_tidal) * Ψ τ - fK τ
-    have hGK_mono : MonotoneOn G_K (Icc 0 s₁) := by
-      have hG_d : ∀ τ ∈ Icc 0 s₁, ∃ dG : ℝ,
-          HasDerivWithinAt G_K dG (Icc 0 s₁) τ ∧ 0 ≤ dG := by
-        intro τ hτ
-        rcases hfJK_deriv τ hτ with ⟨_, dK, _, hdK, _, hdK_le⟩
-        obtain ⟨hΨ_d, hR_le_Ψ⟩ := hΨ_deriv τ hτ
-        refine ⟨_, (hΨ_d.const_mul (6 * Λ * C_tidal)).sub hdK, ?_⟩
-        have h1 : dK ≤ Real.sqrt (frobNormSq3 (R_fn τ)) * (6 * Λ) :=
-          le_trans hdK_le (mul_le_mul_of_nonneg_left (hfJ_le_6Λ τ hτ) (Real.sqrt_nonneg _))
-        have h2 : Real.sqrt (frobNormSq3 (R_fn τ)) * (6 * Λ) ≤
-            (6 * Λ * C_tidal) *
-              ((-(patchPos4 Z (τ, y)) 0) ^ (-(17 : ℝ) / 100) *
-                (- dotProduct (patchFrame4 Z (τ, y) 0)
-                    ((g4 (patchPos4 Z (τ, y))).mulVec
-                      (admObserverVec4 g4 (patchPos4 Z (τ, y)))) /
-                  admLapse4 g4 (patchPos4 Z (τ, y)))) := by
-          have hm := mul_le_mul_of_nonneg_right hR_le_Ψ (by positivity : (0 : ℝ) ≤ 6 * Λ)
-          linarith
-        linarith
-      have hcont : ContinuousOn G_K (Icc 0 s₁) :=
-        fun τ hτ => (Classical.choose_spec (hG_d τ hτ)).1.continuousWithinAt
-      exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
-        (fun τ hτ => (Classical.choose_spec (hG_d τ (interior_subset hτ))).1.mono interior_subset)
-        (fun τ hτ => (Classical.choose_spec (hG_d τ (interior_subset hτ))).2)
-    intro τ hτ
-    have hle0 := hGK_mono ⟨le_rfl, hs₁⟩ hτ hτ.1
-    dsimp [G_K] at hle0
-    rw [hΨ_zero, mul_zero, zero_sub] at hle0
-    have hfK_le_sum : fK τ ≤ fK 0 + 12 * Λ * C_tidal := by
-      have hΨ2 := (hΨ_bounds τ hτ).2
-      have hm := mul_le_mul_of_nonneg_left hΨ2 (by positivity : (0 : ℝ) ≤ 6 * Λ * C_tidal)
-      linarith
-    have hfK0_mul : (Λ * a) * fK 0 ≤ (64 * Λ)⁻¹ := by
-      have hfK0_sum : fK 0 ≤ δ_K + Real.sqrt (frobNormSq3 (K_fn 0)) := by
-        have hsq' : δ_K ^ 2 + frobNormSq3 (K_fn 0) ≤
-            (δ_K + Real.sqrt (frobNormSq3 (K_fn 0))) ^ 2 := by
-          rw [add_sq, Real.sq_sqrt (frobNormSq3_nonneg (K_fn 0))]
-          have : 0 ≤ 2 * δ_K * Real.sqrt (frobNormSq3 (K_fn 0)) := by positivity
-          linarith
-        exact le_trans (Real.sqrt_le_sqrt hsq') (by rw [Real.sqrt_sq (by positivity)])
-      have haH_K : a * windowDeformationMax4 dev Φ (-a) ≤ (256 * Λ ^ 3)⁻¹ := by
-        have h256 : 256 * Λ ^ 3 ≤ K_extra := le_max_right _ _
-        have hinv : 1 / K_extra ≤ (256 * Λ ^ 3)⁻¹ := by
-          rw [one_div]; exact inv_anti₀ (by positivity) h256
-        exact le_trans haH_le (le_trans hε_le_invK hinv)
-      have hterm1 : (Λ * a) * δ_K = (256 * Λ)⁻¹ := by
-        dsimp [δ_K]; field_simp [hΛ_pos.ne', ha_pos.ne']; ring
-      have hterm2 : (Λ * a) * (2 * Λ * windowDeformationMax4 dev Φ (-a)) ≤ (128 * Λ)⁻¹ := by
-        have h1 : 2 * Λ ^ 2 * (a * windowDeformationMax4 dev Φ (-a)) ≤
-            2 * Λ ^ 2 * (256 * Λ ^ 3)⁻¹ :=
-          mul_le_mul_of_nonneg_left haH_K (by positivity)
-        have h2 : 2 * Λ ^ 2 * (256 * Λ ^ 3)⁻¹ = (128 * Λ)⁻¹ := by
-          field_simp [hΛ_pos.ne']; ring
-        linarith
-      have h34 : (256 * Λ)⁻¹ + (128 * Λ)⁻¹ ≤ (64 * Λ)⁻¹ := by
-        have hpos64 : (0 : ℝ) < (64 * Λ)⁻¹ := by positivity
-        have heq : (256 * Λ)⁻¹ + (128 * Λ)⁻¹ = (3 / 4 : ℝ) * (64 * Λ)⁻¹ := by
-          field_simp [hΛ_pos.ne']; ring
-        linarith
-      calc (Λ * a) * fK 0
-          ≤ (Λ * a) * (δ_K + 2 * Λ * windowDeformationMax4 dev Φ (-a)) :=
-            mul_le_mul_of_nonneg_left (le_trans hfK0_sum (add_le_add_left hK0_frob _))
-              (by positivity)
-        _ = (Λ * a) * δ_K + (Λ * a) * (2 * Λ * windowDeformationMax4 dev Φ (-a)) := by ring
-        _ ≤ (64 * Λ)⁻¹ := le_trans (add_le_add (le_of_eq hterm1) hterm2) h34
-    have hmul_tidal : (Λ * a) * (12 * Λ * C_tidal) ≤ (64 * Λ)⁻¹ := by
-      have h1 : 768 * Λ ^ 3 * C_tidal * a ≤ 1 :=
-        le_trans (mul_le_mul_of_nonneg_right (by nlinarith : 768 * Λ ^ 3 ≤ 2000 * Λ ^ 3)
-          (by positivity)) ha_tidal_le
-      have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ (64 * Λ)⁻¹)
-      have h3 : (64 * Λ)⁻¹ * (768 * Λ ^ 3 * C_tidal * a) = (Λ * a) * (12 * Λ * C_tidal) := by
-        field_simp [hΛ_pos.ne']; ring
-      rwa [h3, mul_one] at h2
-    have hLa_fK : (Λ * a) * fK τ ≤ (32 * Λ)⁻¹ := by
-      calc (Λ * a) * fK τ
-          ≤ (Λ * a) * (fK 0 + 12 * Λ * C_tidal) :=
-            mul_le_mul_of_nonneg_left hfK_le_sum (by positivity)
-        _ = (Λ * a) * fK 0 + (Λ * a) * (12 * Λ * C_tidal) := by ring
-        _ ≤ (64 * Λ)⁻¹ + (64 * Λ)⁻¹ := add_le_add hfK0_mul hmul_tidal
-        _ = (32 * Λ)⁻¹ := by field_simp [hΛ_pos.ne']; ring
-    have hdiv := mul_le_mul_of_nonneg_left hLa_fK (by positivity : (0 : ℝ) ≤ (Λ * a)⁻¹)
-    have h1 : (Λ * a)⁻¹ * ((Λ * a) * fK τ) = fK τ := by
-      rw [← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
-    have h2 : (Λ * a)⁻¹ * (32 * Λ)⁻¹ = (32 * Λ ^ 2 * a)⁻¹ := by
-      field_simp [hΛ_pos.ne', ha_pos.ne']; ring
-    rwa [h1, h2] at hdiv
-  -- Step 3: Uniform spatial metric bounds `(4 * Λ)⁻¹ ‖w‖² ≤ wᵀ h'(s₁, y) w ≤ 4 * Λ ‖w‖²`.
+          le_mul_of_one_le_right (by
+            have hpow_nn := Real.rpow_nonneg h_pos1.le (-(17 : ℝ) / 100)
+            have hR_nn := Real.rpow_nonneg hR.le ((1 : ℝ) / 10000)
+            positivity) h1_le_speed
+      _ = C_tidal * dΨ_fn τ := by
+          dsimp [C_tidal, dΨ_fn, qτ, bτ]; ring
+  -- Invoke standalone `jacobi_lyapunov_matrix3_bounds` on `[0, s₁]`.
+  have hJ0_quad : ∀ w : Fin 3 → ℝ,
+      Λ⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤ dotProduct w (((J_fn 0)ᵀ * J_fn 0).mulVec w) ∧
+      dotProduct w (((J_fn 0)ᵀ * J_fn 0).mulVec w) ≤ Λ * (∑ i : Fin 3, (w i) ^ 2) := by
+    intro w
+    have h0_in : ((0 : ℝ), y) ∈ 𝒟_open := (hZ_zero y hy_adm).1
+    have hJtJ : (J_fn 0)ᵀ * J_fn 0 = admSpatialBlock4 g4 (mkSpacetimePt4 (-a) y) := by
+      dsimp only [J_fn]; rw [← hsync_eq (0, y) h0_in, hsync0_y]
+    rw [hJtJ]
+    let w_euc : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm w
+    have hw_sq : ‖w_euc‖ ^ 2 = ∑ i : Fin 3, (w i) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      exact Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs]; rfl
+    have hbds := W.spatial_metric_bounds (mkSpacetimePt4 (-a) y) hp0_cone w_euc
+    rwa [hw_sq] at hbds
+  have haH_K : a * windowDeformationMax4 dev Φ (-a) ≤ (256 * Λ ^ 3)⁻¹ := by
+    have h256 : 256 * Λ ^ 3 ≤ K_extra := le_max_right _ _
+    have hinv : 1 / K_extra ≤ (256 * Λ ^ 3)⁻¹ := by
+      rw [one_div]; exact inv_anti₀ (by positivity) h256
+    exact le_trans haH_le (le_trans hε_le_invK hinv)
+  obtain ⟨hsync_bounds_J, hsync_posDef_J, hJ_unit, hJ_frob_s₁, hJinv_vec, hJinv_frob, hK_frob_s₁⟩ :=
+    jacobi_lyapunov_matrix3_bounds hΛ ha_pos hs₁ hs₁_lt hCtidal_pos haH_K ha_tidal_le
+      hJ0_frob hJ0_quad hK0_frob hΨ_zero hΨ_bounds hΨ_deriv
+      (fun τ hτ A i => hJ_s (τ, y) (hray τ hτ).1 A i)
+      (fun τ hτ A i => hK_s (τ, y) (hray τ hτ).1 A i)
+  have hp_s₁ := (hray s₁ ⟨hs₁, le_rfl⟩).1
+  have hq_s₁_cone := (hray s₁ ⟨hs₁, le_rfl⟩).2
   have hsync_bounds : ∀ w : Fin 3 → ℝ,
       (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤
         dotProduct w ((patchSyncMetric3 g4 Z (s₁, y)).mulVec w) ∧
       dotProduct w ((patchSyncMetric3 g4 Z (s₁, y)).mulVec w) ≤
         4 * Λ * (∑ i : Fin 3, (w i) ^ 2) := by
-    intro w
-    let nw : ℝ := Real.sqrt (∑ i : Fin 3, (w i) ^ 2)
-    have hnw_sq : nw ^ 2 = ∑ i : Fin 3, (w i) ^ 2 :=
-      Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-    have hnw_nn : 0 ≤ nw := Real.sqrt_nonneg _
-    let v_fn : ℝ → Fin 3 → ℝ := fun τ A => ∑ i : Fin 3, J_fn τ A i * w i
-    have hv_diff : ∀ A : Fin 3, |v_fn s₁ A - v_fn 0 A| ≤ (32 * Λ)⁻¹ * nw := by
-      intro A
-      let C_sl : ℝ := (32 * Λ ^ 2 * a)⁻¹ * nw
-      have hC_nn : 0 ≤ C_sl := by dsimp [C_sl]; positivity
-      have hv_d : ∀ τ ∈ Icc 0 s₁,
-          HasDerivWithinAt (fun r => v_fn r A) (∑ i : Fin 3, K_fn τ A i * w i) (Icc 0 s₁) τ ∧
-          |∑ i : Fin 3, K_fn τ A i * w i| ≤ C_sl := by
-        intro τ hτ
-        have hd : HasDerivAt (fun r => v_fn r A) (∑ i : Fin 3, K_fn τ A i * w i) τ := by
-          refine HasDerivAt.fun_sum fun i _ => ?_
-          simpa [J_fn, K_fn] using (hJ_s (τ, y) (hray τ hτ).1 A i).mul_const (w i)
-        have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => K_fn τ A i) w
-        have hrow_le : ∑ i : Fin 3, (K_fn τ A i) ^ 2 ≤ (fK τ) ^ 2 := by
-          rw [Real.sq_sqrt (by positivity : 0 ≤ δ_K ^ 2 + frobNormSq3 (K_fn τ))]
-          have h1 : ∑ i : Fin 3, (K_fn τ A i) ^ 2 ≤ frobNormSq3 (K_fn τ) :=
-            Finset.single_le_sum (fun B _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
-              (Finset.mem_univ A)
-          linarith [sq_nonneg δ_K]
-        have habs_sq : (∑ i : Fin 3, K_fn τ A i * w i) ^ 2 ≤ (fK τ * nw) ^ 2 := by
-          rw [mul_pow, hnw_sq]
-          exact le_trans hcs (mul_le_mul_of_nonneg_right hrow_le
-            (Finset.sum_nonneg fun _ _ => sq_nonneg _))
-        have habs_le : |∑ i : Fin 3, K_fn τ A i * w i| ≤ C_sl := by
-          have h1 : |∑ i : Fin 3, K_fn τ A i * w i| ≤ fK τ * nw :=
-            abs_le.mpr (abs_le_of_sq_le_sq' habs_sq (mul_nonneg (Real.sqrt_nonneg _) hnw_nn))
-          exact le_trans h1 (mul_le_mul_of_nonneg_right (hfK_le_all τ hτ) hnw_nn)
-        exact ⟨hd.hasDerivWithinAt, habs_le⟩
-      have hup : v_fn s₁ A - v_fn 0 A ≤ s₁ * C_sl := by
-        let g_up : ℝ → ℝ := fun τ => C_sl * τ - v_fn τ A
-        have hcont : ContinuousOn g_up (Icc 0 s₁) := fun τ hτ =>
-          (((hasDerivAt_id τ).const_mul C_sl).hasDerivWithinAt.sub
-            (hv_d τ hτ).1).continuousWithinAt
-        have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
-          (fun τ hτ => by
-            have hd := (((hasDerivAt_id τ).const_mul C_sl).hasDerivWithinAt.sub
-              ((hv_d τ (interior_subset hτ)).1)).mono interior_subset
-            simpa using hd)
-          (fun τ hτ => by
-            have hb := (abs_le.mp (hv_d τ (interior_subset hτ)).2).2
-            linarith)
-          ⟨le_rfl, hs₁⟩ ⟨hs₁, le_rfl⟩ hs₁
-        dsimp [g_up] at hmono
-        linarith
-      have hlow : -(s₁ * C_sl) ≤ v_fn s₁ A - v_fn 0 A := by
-        let g_low : ℝ → ℝ := fun τ => C_sl * τ + v_fn τ A
-        have hcont : ContinuousOn g_low (Icc 0 s₁) := fun τ hτ =>
-          (((hasDerivAt_id τ).const_mul C_sl).hasDerivWithinAt.add
-            (hv_d τ hτ).1).continuousWithinAt
-        have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s₁) hcont
-          (fun τ hτ => by
-            have hd := (((hasDerivAt_id τ).const_mul C_sl).hasDerivWithinAt.add
-              ((hv_d τ (interior_subset hτ)).1)).mono interior_subset
-            simpa using hd)
-          (fun τ hτ => by
-            have hb := (abs_le.mp (hv_d τ (interior_subset hτ)).2).1
-            linarith)
-          ⟨le_rfl, hs₁⟩ ⟨hs₁, le_rfl⟩ hs₁
-        dsimp [g_low] at hmono
-        linarith
-      have hsC : s₁ * C_sl ≤ (32 * Λ)⁻¹ * nw := by
-        calc s₁ * C_sl ≤ (Λ * a) * ((32 * Λ ^ 2 * a)⁻¹ * nw) :=
-              mul_le_mul_of_nonneg_right hs₁_lt.le hC_nn
-          _ = (32 * Λ)⁻¹ * nw := by field_simp [hΛ_pos.ne', ha_pos.ne']; ring
-      exact abs_le.mpr ⟨by linarith, by linarith⟩
-    let v0_euc : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm (v_fn 0)
-    let vs_euc : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm (v_fn s₁)
-    let w_euc : Vec3 := (WithLp.equiv 2 (Fin 3 → ℝ)).symm w
-    have hw_norm_eq : ‖w_euc‖ = nw := by
-      dsimp [nw]
-      rw [← Real.sqrt_sq (norm_nonneg w_euc), EuclideanSpace.norm_sq_eq]
-      congr 1; refine Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs]; rfl
-    have hv0_norm_sq : ‖v0_euc‖ ^ 2 =
-        dotProduct w ((admSpatialBlock4 g4 (mkSpacetimePt4 (-a) y)).mulVec w) := by
-      have h0_in : ((0 : ℝ), y) ∈ 𝒟_open := (hZ_zero y hy_adm).1
-      rw [EuclideanSpace.norm_sq_eq, ← hsync0_y, hsync_eq (0, y) h0_in]
-      simp only [Real.norm_eq_abs, sq_abs]
-      change ∑ A : Fin 3, (v_fn 0 A) ^ 2 =
-        dotProduct w (((J_fn 0)ᵀ * J_fn 0).mulVec w)
-      simp only [v_fn, dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
-        Fin.sum_univ_three, sq]
-      ring
-    have hvs_norm_sq : ‖vs_euc‖ ^ 2 =
-        dotProduct w ((patchSyncMetric3 g4 Z (s₁, y)).mulVec w) := by
-      rw [EuclideanSpace.norm_sq_eq, hsync_eq (s₁, y) (hray s₁ ⟨hs₁, le_rfl⟩).1]
-      simp only [Real.norm_eq_abs, sq_abs]
-      change ∑ A : Fin 3, (v_fn s₁ A) ^ 2 =
-        dotProduct w (((J_fn s₁)ᵀ * J_fn s₁).mulVec w)
-      simp only [v_fn, dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
-        Fin.sum_univ_three, sq]
-      ring
-    have hv0_bds := W.spatial_metric_bounds (mkSpacetimePt4 (-a) y) hp0_cone w_euc
-    rw [hw_norm_eq] at hv0_bds
-    change Λ⁻¹ * nw ^ 2 ≤ dotProduct w ((admSpatialBlock4 g4 (mkSpacetimePt4 (-a) y)).mulVec w) ∧
-      dotProduct w ((admSpatialBlock4 g4 (mkSpacetimePt4 (-a) y)).mulVec w) ≤ Λ * nw ^ 2 at hv0_bds
-    rw [← hv0_norm_sq] at hv0_bds
-    have hv0_low : (Real.sqrt Λ)⁻¹ * nw ≤ ‖v0_euc‖ := by
-      have h1 : ((Real.sqrt Λ)⁻¹ * nw) ^ 2 ≤ ‖v0_euc‖ ^ 2 := by
-        rw [mul_pow, inv_pow, Real.sq_sqrt hΛ_pos.le]; exact hv0_bds.1
-      exact le_of_sq_le_sq h1 (norm_nonneg _)
-    have hv0_high : ‖v0_euc‖ ≤ Real.sqrt Λ * nw := by
-      have h1 : ‖v0_euc‖ ^ 2 ≤ (Real.sqrt Λ * nw) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt hΛ_pos.le]; exact hv0_bds.2
-      exact le_of_sq_le_sq h1 (by positivity)
-    have hdiff_norm : ‖vs_euc - v0_euc‖ ≤ (16 * Λ)⁻¹ * nw := by
-      have hsq : ‖vs_euc - v0_euc‖ ^ 2 ≤ ((16 * Λ)⁻¹ * nw) ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]
-        have hterm : ∀ A : Fin 3, ‖(vs_euc - v0_euc) A‖ ^ 2 ≤ ((32 * Λ)⁻¹ * nw) ^ 2 := by
-          intro A
-          rw [Real.norm_eq_abs, sq_abs]
-          have h1 := hv_diff A
-          exact sq_le_sq' (by linarith [(abs_le.mp h1).1]) (abs_le.mp h1).2
-        calc ∑ A : Fin 3, ‖(vs_euc - v0_euc) A‖ ^ 2
-            ≤ ∑ _A : Fin 3, ((32 * Λ)⁻¹ * nw) ^ 2 := Finset.sum_le_sum fun A _ => hterm A
-          _ = 3 * ((32 * Λ)⁻¹ * nw) ^ 2 := by simp; ring
-          _ ≤ 4 * ((32 * Λ)⁻¹ * nw) ^ 2 := by nlinarith [sq_nonneg ((32 * Λ)⁻¹ * nw)]
-          _ = ((16 * Λ)⁻¹ * nw) ^ 2 := by field_simp [hΛ_pos.ne']; ring
-      exact le_of_sq_le_sq hsq (by positivity)
-    have h16_le_half_sqrt : (16 * Λ)⁻¹ ≤ (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ := by
-      have hsqrt_le : Real.sqrt Λ ≤ Λ := by
-        have h1 : (Real.sqrt Λ) ^ 2 ≤ Λ ^ 2 := by
-          rw [Real.sq_sqrt hΛ_pos.le]; nlinarith
-        exact le_of_sq_le_sq h1 hΛ_pos.le
-      have h2_le_16 : 2 * Real.sqrt Λ ≤ 16 * Λ := by linarith
-      have hinv := inv_anti₀ (by positivity : 0 < 2 * Real.sqrt Λ) h2_le_16
-      have heq : (2 * Real.sqrt Λ)⁻¹ = (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ := by
-        field_simp [(Real.sqrt_pos.mpr hΛ_pos).ne']; ring
-      rwa [heq] at hinv
-    have hdiff_half : ‖vs_euc - v0_euc‖ ≤ (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ * nw :=
-      le_trans hdiff_norm (mul_le_mul_of_nonneg_right h16_le_half_sqrt hnw_nn)
-    have hvs_low : (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ * nw ≤ ‖vs_euc‖ := by
-      have htri : ‖v0_euc‖ ≤ ‖vs_euc‖ + ‖vs_euc - v0_euc‖ := by
-        have h := norm_add_le vs_euc (v0_euc - vs_euc)
-        rw [add_sub_cancel, norm_sub_rev] at h
-        exact h
-      linarith
-    have hvs_high : ‖vs_euc‖ ≤ 2 * Real.sqrt Λ * nw := by
-      have htri : ‖vs_euc‖ ≤ ‖v0_euc‖ + ‖vs_euc - v0_euc‖ := by
-        have h := norm_add_le v0_euc (vs_euc - v0_euc)
-        rwa [add_sub_cancel] at h
-      have h_inv_le_sqrt : (1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ ≤ Real.sqrt Λ := by
-        have h1 : (1 : ℝ) ≤ Real.sqrt Λ := by
-          rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith)
-        have h2 : (Real.sqrt Λ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ h1
-        linarith
-      have hm := mul_le_mul_of_nonneg_right h_inv_le_sqrt hnw_nn
-      linarith
-    rw [← hvs_norm_sq, ← hnw_sq]
-    constructor
-    · have h1 := pow_le_pow_left₀ (by positivity) hvs_low 2
-      have h2 : ((1 / 2 : ℝ) * (Real.sqrt Λ)⁻¹ * nw) ^ 2 = (4 * Λ)⁻¹ * nw ^ 2 := by
-        rw [mul_pow, mul_pow, inv_pow, Real.sq_sqrt hΛ_pos.le]
-        field_simp [hΛ_pos.ne']; ring
-      rwa [h2] at h1
-    · have h1 := pow_le_pow_left₀ (norm_nonneg _) hvs_high 2
-      have h2 : (2 * Real.sqrt Λ * nw) ^ 2 = 4 * Λ * nw ^ 2 := by
-        rw [mul_pow, mul_pow, Real.sq_sqrt hΛ_pos.le]; ring
-      rwa [h2] at h1
-  -- Step 4: `PosDef`, `IsUnit J.det`, `frobNormSq3 J`, `frobNormSq3 J⁻¹`, and `frobNormSq3 K`.
-  have hp_s₁ := (hray s₁ ⟨hs₁, le_rfl⟩).1
-  have hq_s₁_cone := (hray s₁ ⟨hs₁, le_rfl⟩).2
+    intro w; rw [hsync_eq (s₁, y) hp_s₁]; exact hsync_bounds_J w
   have hsync_posDef : (patchSyncMetric3 g4 Z (s₁, y)).PosDef := by
-    rw [Matrix.posDef_iff_dotProduct_mulVec]
-    have hsym_mat : (patchSyncMetric3 g4 Z (s₁, y)).IsHermitian := by
-      rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial,
-        hsync_eq (s₁, y) hp_s₁, Matrix.transpose_mul, Matrix.transpose_transpose]
-    refine ⟨hsym_mat, fun w hw => ?_⟩
-    have hsum_pos : 0 < ∑ i : Fin 3, (w i) ^ 2 := by
-      by_contra hnot
-      have h0 : ∑ i : Fin 3, (w i) ^ 2 = 0 :=
-        le_antisymm (le_of_not_gt hnot) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-      apply hw; ext i
-      have hi0 : (w i) ^ 2 = 0 :=
-        le_antisymm (by
-          rw [← h0]
-          exact Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
-          (sq_nonneg _)
-      exact sq_eq_zero_iff.mp hi0
-    have hlow := (hsync_bounds w).1
-    have hpos : 0 < (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) := by positivity
-    simpa using lt_of_lt_of_le hpos hlow
-  have hJ_unit : IsUnit (patchJacobiJ3 g4 Z (s₁, y)).det := by
-    have hdet_pos := hsync_posDef.det_pos
-    rw [hsync_eq (s₁, y) hp_s₁, Matrix.det_mul, Matrix.det_transpose] at hdet_pos
-    exact isUnit_iff_ne_zero.mpr fun h0 => by rw [h0, mul_zero] at hdet_pos; exact lt_irrefl 0 hdet_pos
-  have hJ_frob_s₁ : frobNormSq3 (patchJacobiJ3 g4 Z (s₁, y)) ≤ 81 * Λ ^ 2 := by
-    have h1 := pow_le_pow_left₀ (Real.sqrt_nonneg _) (hfJ_le_6Λ s₁ ⟨hs₁, le_rfl⟩) 2
-    dsimp [fJ, J_fn] at h1
-    rw [Real.sq_sqrt (by linarith [frobNormSq3_nonneg (patchJacobiJ3 g4 Z (s₁, y))])] at h1
-    nlinarith
-  have hJinv_vec : ∀ u : Fin 3 → ℝ,
-      ∑ i : Fin 3, (((patchJacobiJ3 g4 Z (s₁, y))⁻¹.mulVec u) i) ^ 2 ≤
-        4 * Λ * (∑ A : Fin 3, (u A) ^ 2) := by
-    intro u
-    let Js := patchJacobiJ3 g4 Z (s₁, y)
-    let w := Js⁻¹.mulVec u
-    have hJw : Js.mulVec w = u := by
-      dsimp [w]; rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv Js hJ_unit, Matrix.one_mulVec]
-    have hquad_u : dotProduct w ((patchSyncMetric3 g4 Z (s₁, y)).mulVec w) =
-        ∑ A : Fin 3, (u A) ^ 2 := by
-      rw [hsync_eq (s₁, y) hp_s₁]
-      change dotProduct w ((Jsᵀ * Js).mulVec w) = _
-      have h1 : dotProduct w ((Jsᵀ * Js).mulVec w) =
-          dotProduct (Js.mulVec w) (Js.mulVec w) := by
-        simp only [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply,
-          Fin.sum_univ_three]
-        ring
-      rw [h1, hJw]
-      simp [dotProduct, sq]
-    have hlow := (hsync_bounds w).1
-    rw [hquad_u] at hlow
-    have hm := mul_le_mul_of_nonneg_left hlow (by positivity : (0 : ℝ) ≤ 4 * Λ)
-    rwa [← mul_assoc, mul_inv_cancel₀ (by positivity), one_mul] at hm
-  have hJinv_frob : frobNormSq3 ((patchJacobiJ3 g4 Z (s₁, y))⁻¹) ≤ 12 * Λ := by
-    let Js := patchJacobiJ3 g4 Z (s₁, y)
-    dsimp [frobNormSq3]
-    rw [Finset.sum_comm]
-    have hcol : ∀ A : Fin 3, ∑ i : Fin 3, (Js⁻¹ i A) ^ 2 ≤ 4 * Λ := by
-      intro A
-      have hv := hJinv_vec (stdBasisFun3 A)
-      have heq_l : (∑ i : Fin 3, ((Js⁻¹.mulVec (stdBasisFun3 A)) i) ^ 2) =
-          ∑ i : Fin 3, (Js⁻¹ i A) ^ 2 := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        congr 1
-        simp only [Matrix.mulVec, dotProduct, stdBasisFun3]
-        rw [Finset.sum_eq_single A]
-        · simp
-        · intro B _ hne; simp [hne]
-        · intro h; exact (h (Finset.mem_univ A)).elim
-      have heq_r : (∑ B : Fin 3, (stdBasisFun3 A B) ^ 2) = 1 := by
-        rw [Finset.sum_eq_single A]
-        · simp [stdBasisFun3]
-        · intro B _ hne; simp [stdBasisFun3, hne]
-        · intro h; exact (h (Finset.mem_univ A)).elim
-      rw [heq_l, heq_r, mul_one] at hv
-      exact hv
-    calc ∑ A : Fin 3, ∑ i : Fin 3, (Js⁻¹ i A) ^ 2
-        ≤ ∑ _A : Fin 3, 4 * Λ := Finset.sum_le_sum fun A _ => hcol A
-      _ = 12 * Λ := by simp; ring
-  have hK_frob_s₁ : frobNormSq3 (patchJacobiK3 g4 Z (s₁, y)) ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 := by
-    have h1 := pow_le_pow_left₀ (Real.sqrt_nonneg _) (hfK_le_all s₁ ⟨hs₁, le_rfl⟩) 2
-    dsimp [fK, K_fn] at h1
-    rw [Real.sq_sqrt (by positivity : 0 ≤ δ_K ^ 2 + frobNormSq3 (patchJacobiK3 g4 Z (s₁, y)))] at h1
-    linarith [sq_nonneg δ_K]
-  -- Step 5: Explicit `(DE)⁻¹` (`DE_equiv`) and `HasStrictFDerivAt`.
-  let q := patchPos4 Z (s₁, y)
-  let U := patchFrame4 Z (s₁, y) 0
-  let b_U := - dotProduct U ((g4 q).mulVec (admObserverVec4 g4 q))
+    rw [hsync_eq (s₁, y) hp_s₁]; exact hsync_posDef_J
+  -- Invoke standalone `patch_DE_equiv_and_deformation_bound` at `(s₁, y)`.
   obtain ⟨hb1_s₁, hb4_s₁⟩ := hb4_bound s₁ ⟨hs₁, le_rfl⟩
-  have hb_s₁_le : b_U ≤ C_boot * (R / (-q 0)) ^ ((1 : ℝ) / 10000) := by
-    have h14 : b_U ≤ b_U ^ 4 := by
-      have hb2 : 1 ≤ b_U ^ 2 := by nlinarith
-      have hb3 : 1 ≤ b_U ^ 3 := by nlinarith
-      nlinarith
+  have hb_s₁_le :
+      - dotProduct (patchFrame4 Z (s₁, y) 0)
+          ((g4 (patchPos4 Z (s₁, y))).mulVec (admObserverVec4 g4 (patchPos4 Z (s₁, y)))) ≤
+        C_boot * (R / (-(patchPos4 Z (s₁, y)) 0)) ^ ((1 : ℝ) / 10000) := by
+    let b_val := - dotProduct (patchFrame4 Z (s₁, y) 0)
+      ((g4 (patchPos4 Z (s₁, y))).mulVec (admObserverVec4 g4 (patchPos4 Z (s₁, y))))
+    have hb1' : 1 ≤ b_val := hb1_s₁
+    have h14 : b_val ≤ b_val ^ 4 := by
+      have hb2 : 1 ≤ b_val ^ 2 := by nlinarith only [hb1']
+      have hb3 : 1 ≤ b_val ^ 3 := by nlinarith only [hb1', hb2]
+      nlinarith only [hb1', hb3]
     exact le_trans h14 hb4_s₁
-  have hstrict_E : HasStrictFDerivAt (patchPos4 Z) (fderiv ℝ (patchPos4 Z) (s₁, y)) (s₁, y) := by
-    have hcd1 : ContDiffAt ℝ 1 (patchPos4 Z) (s₁, y) :=
-      (hpos_cd.contDiffAt (h𝒟_open.mem_nhds hp_s₁)).of_le (by simp)
-    exact hcd1.hasStrictFDerivAt (by norm_num)
-  let L_DE : (ℝ × Vec3) →L[ℝ] SpacetimePt4 := fderiv ℝ (patchPos4 Z) (s₁, y)
-  have hL_DE_apply : ∀ (σ : ℝ) (w : Vec3) (μ : Fin 4),
-      (L_DE (σ, w)) μ = σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ := by
-    intro σ w μ
-    have hsplit : (σ, w) = σ • ((1 : ℝ), (0 : Vec3)) + ∑ i : Fin 3, (w i) • ((0 : ℝ), basisVec3 i) := by
-      apply Prod.ext
-      · simp
-      · ext j
-        simp only [Prod.fst_add, Prod.snd_add, Prod.smul_snd, smul_zero, zero_add,
-          Prod.snd_sum, Finset.sum_apply, PiLp.smul_apply, basisVec3_apply, smul_eq_mul]
-        rw [Finset.sum_eq_single j]
-        · simp
-        · intro i _ hne; simp [Ne.symm hne]
-        · intro h; exact (h (Finset.mem_univ j)).elim
-    rw [hsplit, map_add, map_smul, map_sum]
-    simp_rw [map_smul]
-    rw [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, piLp_sum_apply]
-    have h10 : (L_DE (1, 0)) μ = U μ := by
-      have hd : HasDerivAt (fun τ => patchPos4 Z (τ, y)) (L_DE (1, 0)) s₁ :=
-        hstrict_E.hasFDerivAt.comp_hasDerivAt s₁
-          ((hasDerivAt_id s₁).prodMk (hasDerivAt_const s₁ y))
-      have hd_μ := (coordCLM4 μ).hasFDerivAt.comp_hasDerivAt s₁ hd
-      have hpos_s_μ : HasDerivAt (fun τ => (patchPos4 Z (τ, y)) μ) (U μ) s₁ := by
-        have hd_z := ((coordCLM4 μ).comp state20Pos).hasFDerivAt.comp_hasDerivAt s₁
-          (hZ_ode (s₁, y) hp_s₁)
-        have hval : ((coordCLM4 μ).comp state20Pos) (geodesicFrameSpray20 g4 (Z (s₁, y))) = U μ := by
-          change (state20Pos (geodesicFrameSpray20 g4 (Z (s₁, y)))) μ = U μ
-          dsimp [geodesicFrameSpray20, U, patchFrame4]
-          rw [state20Pos_mkState20, piLp_sum_apply, Finset.sum_eq_single μ]
-          · simp [PiLp.smul_apply, basisE4]
-          · intro ν _ hne; simp [PiLp.smul_apply, basisE4]; intro h0; exact (hne h0.symm).elim
-          · intro h; exact (h (Finset.mem_univ μ)).elim
-        rwa [hval] at hd_z
-      exact hd_μ.unique hpos_s_μ
-    rw [h10]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [PiLp.smul_apply, smul_eq_mul]
-    congr 1
-    have hvi := (contDiffOn_spatial_fderiv3_top h𝒟_open
-      ((coordCLM4 μ).contDiff.comp_contDiffOn hpos_cd) (basisVec3 i)).1 (s₁, y) hp_s₁
-    dsimp [patchVarVec4]
-    rw [hvi]
-    have h2 := ((coordCLM4 μ).hasFDerivAt.comp (s₁, y) hstrict_E.hasFDerivAt).fderiv
-    change _ = (fderiv ℝ ((coordCLM4 μ) ∘ patchPos4 Z) (s₁, y)) (0, basisVec3 i)
-    rw [h2]; rfl
-  -- Linear inverse `L_inv_lin` of `L_DE`.
-  let Js := patchJacobiJ3 g4 Z (s₁, y)
-  let c0_lin : SpacetimePt4 →ₗ[ℝ] ℝ :=
-    { toFun := fun X => - dotProduct (fun μ => X μ) ((g4 q).mulVec U)
-      map_add' := fun X Y => by
-        simp only [PiLp.add_apply, dotProduct, add_mul, Finset.sum_add_distrib]; ring
-      map_smul' := fun r X => by
-        simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, dotProduct,
-          mul_assoc, ← Finset.mul_sum]; ring }
-  let w_lin : SpacetimePt4 →ₗ[ℝ] Vec3 :=
-    { toFun := fun X => (WithLp.equiv 2 (Fin 3 → ℝ)).symm
-        (Js⁻¹.mulVec fun A =>
-          dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec fun μ => X μ))
-      map_add' := fun X Y => by
-        ext i
-        simp only [PiLp.add_apply, Matrix.mulVec, dotProduct, add_mul, mul_add,
-          Finset.sum_add_distrib]
-        rfl
-      map_smul' := fun r X => by
-        ext i
-        simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply, Matrix.mulVec, dotProduct]
-        change (∑ A : Fin 3, Js⁻¹ i A *
-            ∑ μ : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 A) μ *
-              ∑ ν : Fin 4, g4 q μ ν * (r * X ν)) =
-          r * ∑ A : Fin 3, Js⁻¹ i A *
-            ∑ μ : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 A) μ *
-              ∑ ν : Fin 4, g4 q μ ν * X ν
-        simp_rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun μ _ =>
-          Finset.sum_congr rfl fun ν _ => by ring }
-  let L_inv : SpacetimePt4 →L[ℝ] (ℝ × Vec3) :=
-    (LinearMap.prod c0_lin w_lin).toContinuousLinearMap
-  have hsym_q : ∀ μ ν : Fin 4, g4 q μ ν = g4 q ν μ := fun μ ν =>
-    congrFun (congrFun (hvac.lorentzian.symm q (hcone_sub hq_s₁_cone)).eq ν) μ
-  have hleft_inv : ∀ p_v : ℝ × Vec3, L_inv (L_DE p_v) = p_v := by
-    rintro ⟨σ, w⟩
-    have hL_vec : (fun μ => (L_DE (σ, w)) μ) =
-        fun μ => σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ := by
-      ext μ; exact hL_DE_apply σ w μ
-    have hc0 : c0_lin (L_DE (σ, w)) = σ := by
-      dsimp [c0_lin]
-      rw [hL_vec]
-      have h1 : dotProduct (fun μ => σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ)
-            ((g4 q).mulVec U) =
-          σ * dotProduct U ((g4 q).mulVec U) +
-            ∑ i : Fin 3, w i * dotProduct (patchVarVec4 Z (s₁, y) i) ((g4 q).mulVec U) := by
-        simp only [dotProduct, Fin.sum_univ_four, Fin.sum_univ_three]; ring
-      have hUU : dotProduct U ((g4 q).mulVec U) = -1 := by
-        simpa [U, q, minkowskiMetric4] using hZ_orth (s₁, y) hp_s₁ 0 0
-      rw [h1, hUU]
-      simp_rw [hvar_orth_U (s₁, y) hp_s₁, mul_zero, Finset.sum_const_zero]
-      ring
-    have hcw : (fun A => dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A))
-          ((g4 q).mulVec fun μ => (L_DE (σ, w)) μ)) =
-        Js.mulVec (fun i => w i) := by
-      ext A
-      rw [hL_vec]
-      have h1 : dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A))
-            ((g4 q).mulVec fun μ => σ * U μ + ∑ i : Fin 3, w i * patchVarVec4 Z (s₁, y) i μ) =
-          σ * dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec U) +
-            ∑ i : Fin 3, w i * Js A i := by
-        dsimp [Js, patchJacobiJ3, q]
-        simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_four, Fin.sum_univ_three]; ring
-      have heU : dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec U) = 0 := by
-        have h0 := hZ_orth (s₁, y) hp_s₁ (spatialIdx4 A) 0
-        simpa [patchFrame4, q, U, minkowskiMetric4, spatialIdx4] using h0
-      rw [h1, heU, mul_zero, zero_add]
-      simp [Matrix.mulVec, dotProduct, mul_comm]
-    apply Prod.ext
-    · exact hc0
-    · ext i
-      change ((Js⁻¹.mulVec fun A =>
-        dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A))
-          ((g4 q).mulVec fun μ => (L_DE (σ, w)) μ)) i) = w i
-      rw [hcw, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul Js hJ_unit, Matrix.one_mulVec]
-  have hright_inv : ∀ X : SpacetimePt4, L_DE (L_inv X) = X := by
-    intro X
-    obtain ⟨_, _, _, _, hdecomp_q, _, _⟩ :=
-      lorentzOrthonormalFrame_props hvac.lorentzian (hcone_sub hq_s₁_cone) (hZ_orth (s₁, y) hp_s₁)
-    ext μ
-    rw [hL_DE_apply (L_inv X).1 (L_inv X).2 μ]
-    have h1 : (L_inv X).1 = - dotProduct (fun ν => X ν) ((g4 q).mulVec U) := rfl
-    let cA : Fin 3 → ℝ := fun A =>
-      dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec fun ν => X ν)
-    have h2 : (fun i => (L_inv X).2 i) = Js⁻¹.mulVec cA := rfl
-    have hsum_var : (∑ i : Fin 3, (L_inv X).2 i * patchVarVec4 Z (s₁, y) i μ) =
-        ∑ B : Fin 3, dotProduct (fun ν => X ν)
-          ((g4 q).mulVec (patchFrame4 Z (s₁, y) (spatialIdx4 B))) *
-          patchFrame4 Z (s₁, y) (spatialIdx4 B) μ := by
-      simp_rw [hvar_decomp (s₁, y) hp_s₁ _ μ, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun B _ => ?_
-      have hcoeff : (∑ i : Fin 3, (L_inv X).2 i * Js B i) = cA B := by
-        have hJw : (Js.mulVec (fun i => (L_inv X).2 i)) B = cA B := by
-          rw [h2, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv Js hJ_unit, Matrix.one_mulVec]
-        rw [← hJw]
-        simp [Matrix.mulVec, dotProduct, mul_comm]
-      have hmul_eq : (∑ i : Fin 3, (L_inv X).2 i * (Js B i * patchFrame4 Z (s₁, y) (spatialIdx4 B) μ)) =
-          (∑ i : Fin 3, (L_inv X).2 i * Js B i) * patchFrame4 Z (s₁, y) (spatialIdx4 B) μ := by
-        rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i _ => by ring
-      rw [hmul_eq, hcoeff]
-      congr 1
-      dsimp [cA]
-      simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun α _ => ?_
-      rw [hsym_q α ν]; ring
-    rw [h1, hsum_var]
-    exact (hdecomp_q (fun ν => X ν) μ).symm
-  let DE_equiv : (ℝ × Vec3) ≃L[ℝ] SpacetimePt4 :=
-    ContinuousLinearEquiv.equivOfInverse L_DE L_inv hleft_inv hright_inv
-  have hDE_symm_bound : ∀ X : SpacetimePt4,
-      (DE_equiv.symm X).1 = - dotProduct (fun μ => X μ) ((g4 q).mulVec U) ∧
-      ‖DE_equiv.symm X‖ ≤ 7 * Λ ^ 2 * b_U * ‖X‖ := by
-    intro X
-    have hsymm_eq : DE_equiv.symm X = L_inv X := rfl
-    rw [hsymm_eq]
-    refine ⟨rfl, ?_⟩
-    obtain ⟨_, _, _, _, _, hGU_quad_q, _⟩ :=
-      lorentzOrthonormalFrame_props hvac.lorentzian (hcone_sub hq_s₁_cone) (hZ_orth (s₁, y) hp_s₁)
-    obtain ⟨_, _, hGU_eucl_q, _⟩ :=
-      orthonormal_frame_coord_bounds dev hΛ W hq_s₁_cone (hZ_orth (s₁, y) hp_s₁)
-        (lt_of_lt_of_le zero_lt_one hb1_s₁)
-    let cA : Fin 3 → ℝ := fun A =>
-      dotProduct (patchFrame4 Z (s₁, y) (spatialIdx4 A)) ((g4 q).mulVec fun ν => X ν)
-    have hc_sum_le : ((L_inv X).1) ^ 2 + ∑ A : Fin 3, (cA A) ^ 2 ≤
-        12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2 := by
-      have hq_quad := hGU_quad_q (fun μ => X μ)
-      have hcA_sym : ∀ A : Fin 3,
-          cA A = dotProduct (fun ν => X ν)
-            ((g4 q).mulVec (patchFrame4 Z (s₁, y) (spatialIdx4 A))) := by
-        intro A; dsimp [cA]
-        simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun α _ => ?_
-        rw [hsym_q α ν]; ring
-      have h1 : ((L_inv X).1) ^ 2 + ∑ A : Fin 3, (cA A) ^ 2 =
-          dotProduct (fun μ => X μ) ((unitObserverMetric4 g4 q U).mulVec (fun μ => X μ)) := by
-        change (- dotProduct (fun μ => X μ) ((g4 q).mulVec U)) ^ 2 + ∑ A : Fin 3, (cA A) ^ 2 = _
-        simp_rw [hcA_sym]
-        exact hq_quad.symm
-      have hX_norm_sq : (∑ μ : Fin 4, (X μ) ^ 2) = ‖X‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]
-        refine Finset.sum_congr rfl fun μ _ => by rw [Real.norm_eq_abs, sq_abs]
-      rw [h1, ← hX_norm_sq]
-      exact (hGU_eucl_q (fun μ => X μ)).1
-    have h1_le : |(L_inv X).1| ≤ 7 * Λ ^ 2 * b_U * ‖X‖ := by
-      have hsq : ((L_inv X).1) ^ 2 ≤ (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by
-        have hnn : 0 ≤ ∑ A : Fin 3, (cA A) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
-        have h12_le : 12 * Λ ^ 3 ≤ 49 * Λ ^ 4 := by nlinarith
-        calc ((L_inv X).1) ^ 2
-            ≤ 12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2 := by linarith
-          _ ≤ 49 * Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by
-              have hm := mul_le_mul_of_nonneg_right h12_le (by positivity : 0 ≤ b_U ^ 2 * ‖X‖ ^ 2)
-              linarith
-          _ = (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by ring
-      exact abs_le.mpr (abs_le_of_sq_le_sq' hsq (by positivity))
-    have h2_le : ‖(L_inv X).2‖ ≤ 7 * Λ ^ 2 * b_U * ‖X‖ := by
-      have hsq : ‖(L_inv X).2‖ ^ 2 ≤ (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]
-        simp only [Real.norm_eq_abs, sq_abs]
-        have hw_le := hJinv_vec cA
-        have hcA_le : ∑ A : Fin 3, (cA A) ^ 2 ≤ 12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2 := by
-          linarith [sq_nonneg ((L_inv X).1)]
-        calc ∑ i : Fin 3, (((L_inv X).2) i) ^ 2
-            ≤ 4 * Λ * (∑ A : Fin 3, (cA A) ^ 2) := hw_le
-          _ ≤ 4 * Λ * (12 * Λ ^ 3 * b_U ^ 2 * ‖X‖ ^ 2) :=
-              mul_le_mul_of_nonneg_left hcA_le (by positivity)
-          _ = 48 * Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by ring
-          _ ≤ 49 * Λ ^ 4 * b_U ^ 2 * ‖X‖ ^ 2 := by
-              nlinarith [sq_nonneg (Λ ^ 2 * b_U * ‖X‖)]
-          _ = (7 * Λ ^ 2 * b_U * ‖X‖) ^ 2 := by ring
-      exact le_of_sq_le_sq hsq (by positivity)
-    rw [Prod.norm_def, Real.norm_eq_abs]
-    exact max_le h1_le h2_le
-  -- Step 6: Exact parallel-frame `|∇U_loc|_{G_U} = √(frobNormSq3 (K * J⁻¹)) ≤ (8 * Λ * a)⁻¹`.
-  have hdef_U_loc : ∀ {U_loc : SpacetimePt4 → Fin 4 → ℝ},
-      (∀ μ : Fin 4, DifferentiableAt ℝ (fun r => U_loc r μ) q) →
-      ((fun p => U_loc (patchPos4 Z p)) =ᶠ[nhds (s₁, y)] (fun p => patchFrame4 Z p 0)) →
-      unitObserverDeformationNorm4 g4 U_loc q ≤ (8 * Λ * a)⁻¹ := by
-    intro U_loc hU_diff hU_ev
-    have hUq : U_loc q = U := hU_ev.eq_of_nhds
-    have hΓ_sym : ∀ ρ α β : Fin 4, christoffel4 g4 q ρ α β = christoffel4 g4 q ρ β α :=
-      fun ρ α β => christoffel4_symm hU_adm hvac.lorentzian (hcone_sub hq_s₁_cone) ρ α β
-    -- Chain rule along `(1, 0)` and `(0, basisVec3 i)`.
-    have hdir_U : ∀ μ : Fin 4,
-        ∑ α : Fin 4, U α * covDerivVec4 g4 U_loc q α μ = 0 := by
-      intro μ
-      have hcomp_fd : HasFDerivAt (fun p => U_loc (patchPos4 Z p) μ)
-          ((fderiv ℝ (fun r => U_loc r μ) q).comp L_DE) (s₁, y) :=
-        (hU_diff μ).hasFDerivAt.comp (s₁, y) hstrict_E.hasFDerivAt
-      have hev_μ : (fun p => U_loc (patchPos4 Z p) μ) =ᶠ[nhds (s₁, y)]
-          (fun p => patchFrame4 Z p 0 μ) := hU_ev.mono fun _ hp => congrFun hp μ
-      have hd_τ1 : HasDerivAt (fun τ => patchFrame4 Z (τ, y) 0 μ)
-          (((fderiv ℝ (fun r => U_loc r μ) q).comp L_DE) (1, 0)) s₁ :=
-        (hcomp_fd.congr_of_eventuallyEq hev_μ).comp_hasDerivAt s₁
-          ((hasDerivAt_id s₁).prodMk (hasDerivAt_const s₁ y))
-      have hd_τ2 : HasDerivAt (fun τ => patchFrame4 Z (τ, y) 0 μ)
-          (- ∑ α : Fin 4, ∑ β : Fin 4, christoffel4 g4 q μ α β * U α * U β) s₁ := by
-        have hd := (state20FrameComp 0 μ).hasFDerivAt.comp_hasDerivAt s₁ (hZ_ode (s₁, y) hp_s₁)
-        have hval : (state20FrameComp 0 μ) (geodesicFrameSpray20 g4 (Z (s₁, y))) =
-            - ∑ α : Fin 4, ∑ β : Fin 4, christoffel4 g4 q μ α β * U α * U β := by
-          change state20Frame (geodesicFrameSpray20 g4 (Z (s₁, y))) 0 μ = _
-          dsimp [geodesicFrameSpray20, q, U, patchPos4, patchFrame4]
-          exact state20Frame_mkState20 _ _ 0 μ
-        rwa [hval] at hd
-      have h10_eq : L_DE (1, 0) = ∑ α : Fin 4, U α • basisE4 α := by
-        ext α
-        rw [hL_DE_apply 1 0 α, one_mul, piLp_sum_apply, Finset.sum_eq_single α]
-        · simp [PiLp.smul_apply, basisE4]
-        · intro β _ hne; simp [PiLp.smul_apply, basisE4]; intro h0; exact (hne h0.symm).elim
-        · intro h; exact (h (Finset.mem_univ α)).elim
-      have hpderiv_U : ∑ α : Fin 4, U α * pderivE4 α (fun r => U_loc r μ) q =
-          - ∑ α : Fin 4, ∑ β : Fin 4, christoffel4 g4 q μ α β * U α * U β := by
-        have hu := hd_τ1.unique hd_τ2
-        rw [ContinuousLinearMap.comp_apply, h10_eq, map_sum] at hu
-        rw [← hu]
-        refine Finset.sum_congr rfl fun α _ => ?_
-        rw [map_smul, smul_eq_mul]; rfl
-      dsimp [covDerivVec4]
-      rw [hUq]
-      simp_rw [mul_add, Finset.sum_add_distrib, hpderiv_U, Finset.mul_sum]
-      linarith
-    have hdir_V : ∀ (i : Fin 3) (μ : Fin 4),
-        ∑ α : Fin 4, patchVarVec4 Z (s₁, y) i α * covDerivVec4 g4 U_loc q α μ =
-          patchCovDerivVar4 g4 Z (s₁, y) i μ := by
-      intro i μ
-      have hcomp_fd : HasFDerivAt (fun p => U_loc (patchPos4 Z p) μ)
-          ((fderiv ℝ (fun r => U_loc r μ) q).comp L_DE) (s₁, y) :=
-        (hU_diff μ).hasFDerivAt.comp (s₁, y) hstrict_E.hasFDerivAt
-      have hev_μ : (fun p => U_loc (patchPos4 Z p) μ) =ᶠ[nhds (s₁, y)]
-          (fun p => patchFrame4 Z p 0 μ) := hU_ev.mono fun _ hp => congrFun hp μ
-      have h0i_eq : L_DE (0, basisVec3 i) =
-          ∑ α : Fin 4, patchVarVec4 Z (s₁, y) i α • basisE4 α := by
-        ext α
-        rw [hL_DE_apply 0 (basisVec3 i) α, zero_mul, zero_add, piLp_sum_apply]
-        rw [Finset.sum_eq_single i]
-        · rw [Finset.sum_eq_single α]
-          · simp [basisVec3_apply, PiLp.smul_apply, basisE4]
-          · intro β _ hne; simp [PiLp.smul_apply, basisE4]; intro h0; exact (hne h0.symm).elim
-          · intro h; exact (h (Finset.mem_univ α)).elim
-        · intro j _ hne; simp [basisVec3_apply, hne]
-        · intro h; exact (h (Finset.mem_univ i)).elim
-      have hpderiv_V : ∑ α : Fin 4, patchVarVec4 Z (s₁, y) i α * pderivE4 α (fun r => U_loc r μ) q =
-          fderiv ℝ (fun z => patchFrame4 Z (s₁, z) 0 μ) y (basisVec3 i) := by
-        have h1 := (contDiffOn_spatial_fderiv3_top h𝒟_open (hfr_cd 0 μ) (basisVec3 i)).1 (s₁, y) hp_s₁
-        rw [h1, ← (hcomp_fd.congr_of_eventuallyEq hev_μ).fderiv,
-          ContinuousLinearMap.comp_apply, h0i_eq, map_sum]
-        refine Finset.sum_congr rfl fun α _ => ?_
-        rw [map_smul, smul_eq_mul]; rfl
-      dsimp [covDerivVec4, patchCovDerivVar4, q]
-      rw [hUq]
-      simp_rw [mul_add, Finset.sum_add_distrib, hpderiv_V, Finset.mul_sum]
-      congr 1
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => ?_
-      rw [hΓ_sym μ α β]; ring
-    have heB_eq : ∀ (B : Fin 3) (α : Fin 4),
-        patchFrame4 Z (s₁, y) (spatialIdx4 B) α =
-          ∑ i : Fin 3, Js⁻¹ i B * patchVarVec4 Z (s₁, y) i α := by
-      intro B α
-      simp_rw [hvar_decomp (s₁, y) hp_s₁ _ α, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      rw [Finset.sum_eq_single B]
-      · have h1 : ∑ i : Fin 3, Js⁻¹ i B * (Js B i * patchFrame4 Z (s₁, y) (spatialIdx4 B) α) =
-            (∑ i : Fin 3, Js B i * Js⁻¹ i B) * patchFrame4 Z (s₁, y) (spatialIdx4 B) α := by
-          rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ => by ring
-        have h2 : ∑ i : Fin 3, Js B i * Js⁻¹ i B = 1 := by
-          simpa [Matrix.mul_apply] using
-            congrFun (congrFun (Matrix.mul_nonsing_inv Js hJ_unit) B) B
-        rw [h1, h2, one_mul]
-      · intro C _ hne
-        have h1 : ∑ i : Fin 3, Js⁻¹ i B * (Js C i * patchFrame4 Z (s₁, y) (spatialIdx4 C) α) =
-            (∑ i : Fin 3, Js C i * Js⁻¹ i B) * patchFrame4 Z (s₁, y) (spatialIdx4 C) α := by
-          rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ => by ring
-        have h2 : ∑ i : Fin 3, Js C i * Js⁻¹ i B = 0 := by
-          have hm := congrFun (congrFun (Matrix.mul_nonsing_inv Js hJ_unit) C) B
-          simpa [Matrix.mul_apply, hne] using hm
-        rw [h1, h2, zero_mul]
-      · intro h; exact (h (Finset.mem_univ B)).elim
-    have hdir_eB : ∀ (B : Fin 3) (μ : Fin 4),
-        ∑ α : Fin 4, patchFrame4 Z (s₁, y) (spatialIdx4 B) α * covDerivVec4 g4 U_loc q α μ =
-          ∑ i : Fin 3, Js⁻¹ i B * patchCovDerivVar4 g4 Z (s₁, y) i μ := by
-      intro B μ
-      simp_rw [heB_eq B, Finset.sum_mul]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← hdir_V i μ, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun α _ => by ring
-    -- Express `unitObserverDeformationNorm4 g4 U_loc q` in the parallel frame `(U, e_1, e_2, e_3)`.
-    obtain ⟨_, _, hFFt_q, _, _, hGU_quad_q, _⟩ :=
-      lorentzOrthonormalFrame_props hvac.lorentzian (hcone_sub hq_s₁_cone) (hZ_orth (s₁, y) hp_s₁)
-    let F_q : Matrix (Fin 4) (Fin 4) ℝ := fun α a => patchFrame4 Z (s₁, y) a α
-    have hGinv_F : ∀ α β : Fin 4,
-        unitObserverInv4 g4 q (U_loc q) α β = ∑ a : Fin 4, F_q α a * F_q β a := by
-      intro α β
-      rw [hUq]
-      simpa [F_q, Matrix.mul_apply, Matrix.transpose_apply] using
-        congrFun (congrFun hFFt_q.symm α) β
-    have hdef_sq_eq :
-        (∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-          unitObserverInv4 g4 q (U_loc q) α β *
-            unitObserverMetric4 g4 q (U_loc q) μ ν *
-            covDerivVec4 g4 U_loc q α μ *
-            covDerivVec4 g4 U_loc q β ν) =
-        frobNormSq3 (patchJacobiK3 g4 Z (s₁, y) * Js⁻¹) := by
-      simp_rw [hGinv_F, hUq]
-      have hreord :
-          (∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-            (∑ a : Fin 4, F_q α a * F_q β a) *
-              unitObserverMetric4 g4 q U μ ν *
-              covDerivVec4 g4 U_loc q α μ *
-              covDerivVec4 g4 U_loc q β ν) =
-          ∑ a : Fin 4,
-            dotProduct (fun μ => ∑ α : Fin 4, F_q α a * covDerivVec4 g4 U_loc q α μ)
-              ((unitObserverMetric4 g4 q U).mulVec
-                (fun ν => ∑ β : Fin 4, F_q β a * covDerivVec4 g4 U_loc q β ν)) := by
-        simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_four]; ring
-      rw [hreord]
-      have hs1 : (1 : Fin 4) = spatialIdx4 0 := rfl
-      have hs2 : (2 : Fin 4) = spatialIdx4 1 := rfl
-      have hs3 : (3 : Fin 4) = spatialIdx4 2 := rfl
-      rw [Fin.sum_univ_four, hs1, hs2, hs3]
-      have ha0 : dotProduct (fun μ => ∑ α : Fin 4, F_q α 0 * covDerivVec4 g4 U_loc q α μ)
-            ((unitObserverMetric4 g4 q U).mulVec
-              (fun ν => ∑ β : Fin 4, F_q β 0 * covDerivVec4 g4 U_loc q β ν)) = 0 := by
-        have hzero_vec : (fun μ => ∑ α : Fin 4, F_q α 0 * covDerivVec4 g4 U_loc q α μ) = 0 := by
-          ext μ; exact hdir_U μ
-        rw [hzero_vec]; simp [dotProduct]
-      have haB : ∀ B : Fin 3,
-          dotProduct (fun μ => ∑ α : Fin 4, F_q α (spatialIdx4 B) * covDerivVec4 g4 U_loc q α μ)
-            ((unitObserverMetric4 g4 q U).mulVec
-              (fun ν => ∑ β : Fin 4, F_q β (spatialIdx4 B) * covDerivVec4 g4 U_loc q β ν)) =
-          ∑ A : Fin 3, ((patchJacobiK3 g4 Z (s₁, y) * Js⁻¹) A B) ^ 2 := by
-        intro B
-        let wB : Fin 4 → ℝ := fun μ =>
-          ∑ α : Fin 4, F_q α (spatialIdx4 B) * covDerivVec4 g4 U_loc q α μ
-        have hwB_eq : wB = fun μ => ∑ i : Fin 3, Js⁻¹ i B * patchCovDerivVar4 g4 Z (s₁, y) i μ := by
-          ext μ; exact hdir_eB B μ
-        change dotProduct wB ((unitObserverMetric4 g4 q U).mulVec wB) = _
-        rw [hGU_quad_q wB]
-        have hwB_U : dotProduct wB ((g4 q).mulVec U) = 0 := by
-          rw [hwB_eq]
-          have h1 : dotProduct (fun μ => ∑ i : Fin 3, Js⁻¹ i B * patchCovDerivVar4 g4 Z (s₁, y) i μ)
-                ((g4 q).mulVec U) =
-              ∑ i : Fin 3, Js⁻¹ i B * dotProduct (patchCovDerivVar4 g4 Z (s₁, y) i) ((g4 q).mulVec U) := by
-            simp only [dotProduct, Fin.sum_univ_four, Fin.sum_univ_three]; ring
-          rw [h1]
-          simp_rw [hcov_orth_U (s₁, y) hp_s₁, mul_zero, Finset.sum_const_zero]
-        rw [hwB_U, neg_zero, sq, mul_zero, zero_add]
-        refine Finset.sum_congr rfl fun A _ => ?_
-        congr 1
-        rw [hwB_eq, Matrix.mul_apply]
-        dsimp [patchJacobiK3, q]
-        simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun μ _ => ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun ν _ => ?_
-        rw [hsym_q μ ν]; ring
-      rw [ha0, zero_add, haB 0, haB 1, haB 2]
-      dsimp [frobNormSq3]
-      rw [Finset.sum_comm, Fin.sum_univ_three]
-    unfold unitObserverDeformationNorm4
-    rw [hdef_sq_eq]
-    have hprod_le : frobNormSq3 (patchJacobiK3 g4 Z (s₁, y) * Js⁻¹) ≤ ((8 * Λ * a)⁻¹) ^ 2 := by
-      calc frobNormSq3 (patchJacobiK3 g4 Z (s₁, y) * Js⁻¹)
-          ≤ frobNormSq3 (patchJacobiK3 g4 Z (s₁, y)) * frobNormSq3 (Js⁻¹) :=
-            frobNormSq3_mul_le _ _
-        _ ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 * (12 * Λ) :=
-            mul_le_mul hK_frob_s₁ hJinv_frob (frobNormSq3_nonneg _) (by positivity)
-        _ ≤ ((32 * Λ ^ 2 * a)⁻¹) ^ 2 * (16 * Λ ^ 2) :=
-            mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
-        _ = ((8 * Λ * a)⁻¹) ^ 2 := by field_simp [hΛ_pos.ne', ha_pos.ne']; ring
-    exact le_trans (Real.sqrt_le_sqrt hprod_le) (by rw [Real.sqrt_sq (by positivity)])
+  obtain ⟨hDE_ex, hdef_U_loc⟩ :=
+    patch_DE_equiv_and_deformation_bound dev hΛ ha_pos W h𝒟_open hpos_cd hfr_cd
+      hZ_ode hZ_orth hcov_orth_U hvar_orth_U hvar_decomp
+      hp_s₁ hq_s₁_cone hb1_s₁ hJ_unit hJinv_vec hJinv_frob hK_frob_s₁
   exact ⟨hs₁_lt, hq0_ge_a s₁ ⟨hs₁, le_rfl⟩, hq_s₁_cone.2.1, hb1_s₁, hb_s₁_le,
     hsync_bounds, hsync_posDef, hJ_unit, hJ_frob_s₁, hJinv_frob, hK_frob_s₁,
-    ⟨DE_equiv, hstrict_E, hDE_symm_bound⟩, hdef_U_loc⟩
+    hDE_ex, hdef_U_loc⟩
 
 end TruthMines.VacuumShrinkingEndContinuation
 end
