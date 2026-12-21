@@ -123,7 +123,11 @@ is a central open problem in mathematical general relativity:
   / Lichnerowicz equation (`linearized_einstein_vacuum_of_ricci_zero`, `0 sorry`), exact 4D
   transverse null-geodesic transport ODE system for `π = ℒ_Z g` and `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`
   (`transverse_geodesic_transport_lieDerivMetric4` and
-  `transverse_geodesic_transport_lieDerivChristoffel4`, `0 sorry`), 4D `S¹`-orbit
+  `transverse_geodesic_transport_lieDerivChristoffel4`, `0 sorry`), all-order transverse-to-full
+  partial-derivative jet propagation from `(D_{L₀})^m (ℒ_Z g)|_H = 0` to `∇(ℒ_Z g)`, `ℒ_Z Γ`,
+  `∇(ℒ_Z Γ)`, `ℒ_Z Riem`, and `∂_α(ℒ_Z Riem)` (`pderiv4_eq_zero_on_levelSet_of_transverse_zero`,
+  `all_transverse_jets_pderiv4_eq_zero`, and
+  `all_transverse_jets_christoffel_and_riemann_of_metric_jets`, `0 sorry`), 4D `S¹`-orbit
   curvature-deformation cancellation (`circle_average_deriv_periodic_eq_zero`,
   `orbit_integral_directional_deriv_periodic_flow_eq_zero`,
   `adapted_orbit_integral_covDeriv_lieDerivChristoffel4_eq_zero`, and
