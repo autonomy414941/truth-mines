@@ -46,7 +46,8 @@ def realCalculus (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1) :
     (hn : ‖T‖ ≤ 1) : realCalculus T hT hn timeCoordinate = T :=
   cfcHomSuperset_id _ _
 
-private theorem realCalculus_nonneg (T : H →L[ℂ] H) (hT : T.IsPositive)
+/-- A pointwise nonnegative real spectral test gives a positive transfer observable. -/
+theorem realCalculus_nonneg (T : H →L[ℂ] H) (hT : T.IsPositive)
     (hn : ‖T‖ ≤ 1) (f : C(unitInterval, ℝ)) (hf : 0 ≤ f) :
     0 ≤ realCalculus T hT hn f := by
   change 0 ≤ cfcHom hT.isSelfAdjoint _
