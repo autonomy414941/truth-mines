@@ -11,7 +11,7 @@ open scoped Topology Real MatrixGroups ModularForm Manifold
 namespace TruthMines.Core.NumberTheory.Automorphic.HeckeConverse
 
 /-- The positive imaginary axis is a uniqueness set inside the upper half-plane. -/
-private theorem eq_of_axis {f g : ℍ → ℂ} (hf : MDiff f) (hg : MDiff g)
+theorem eq_of_axis {f g : ℍ → ℂ} (hf : MDiff f) (hg : MDiff g)
     (he : ∀ (v : ℝ) (hv : 0 < v), f (imaginaryPoint v hv) = g (imaginaryPoint v hv)) :
     f = g := by
   let p (t : ℝ) := UpperHalfPlane.ofComplex ((t : ℂ) * Complex.I)
