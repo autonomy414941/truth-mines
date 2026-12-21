@@ -10,6 +10,14 @@ The observation gives the full pairwise counts and even the ordered top k of **e
 
 The bound exceeds 2.1248 for n ≥ 1171 and tends to 17/8. Taking k = n² makes the revealed fraction of each ballot tend to one fifth. By [Cai et al., Theorem 1, version 2](https://arxiv.org/pdf/2609.08259v2), full rankings suffice for 2.1248. This comparison with the literature separates the two information models. In particular no implementation of the proposed mechanism in Conjecture 3 that uses only the stated statistics can attain the conjectured guarantee. The precise full-ranking optimum for unrestricted candidate counts remains open. For **four candidates**, the [sharp full-ranking theorem](Four/README.md) gives an exact characterization and the enclosure (2.0495737, 2.049574].
 
+For **unrestricted metrics** at every candidate count, the
+[group-score theorem](../../certificates/randomized-metric-distortion/README.md)
+gives an upper bound of **2.12437422673**. The
+[Lean reduction](GroupScores/Main.lean) and independent certificate
+cover weakly consistent pseudometrics. The guarantee lies below the
+interval for the optimal worst case over all stable lotteries with a
+fixed continuous activation reported in [Cai et al., §6](https://arxiv.org/pdf/2609.08259v2#page=22).
+
 For **generalized (0,1,2,3) metrics** at every candidate count at least four, the [sharp two-level theorem](TwoLevel/README.md) shows that the lower-bound election family in their equation (3) is extremal. The optimal uniform factor lies in (2.11263537, 2.11263538].
 
 ## A single observation
