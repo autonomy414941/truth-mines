@@ -5,7 +5,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
-public import TruthMines.Core.Unitary
+public import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # Compact `SU(N)` Probability Haar Measure and `ℤ_N` Center Phase Symmetry
