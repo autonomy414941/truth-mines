@@ -139,6 +139,7 @@
 | --- | --- | --- |
 | [LinearAlgebra/Permanent.lean](LinearAlgebra/Permanent.lean) | MIT | `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) |
 | [LinearAlgebra/RegularMatrixDecomposition.lean](LinearAlgebra/RegularMatrixDecomposition.lean) | MIT | Regular nonnegative integer matrices as sums of permutation matrices |
+| [LinearAlgebra/PauliOperators.lean](LinearAlgebra/PauliOperators.lean) | MIT | Single-qubit Pauli matrices, their adjoints and squares, and the trace Gram identity |
 | [LinearAlgebra/Unitary.lean](LinearAlgebra/Unitary.lean) | MIT | Complex Hilbert–Schmidt inner product, orthonormal Hermitian basis, commuting real-symmetric eigenbasis, and smooth unitary exponential curves |
 | [LinearAlgebra/ArcMatrix.lean](LinearAlgebra/ArcMatrix.lean) | MIT | Finite arcs, Chowdhury's determinant matrix, and the projective Vandermonde formula |
 | [LinearAlgebra/Determinant/Cyclic.lean](LinearAlgebra/Determinant/Cyclic.lean) | Apache-2.0 | Consecutive rows of a cyclic system over an integral domain |

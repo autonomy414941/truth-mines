@@ -1,4 +1,5 @@
 import Mathlib.Tactic.FinCases
+import TruthMines.Core.LinearAlgebra.PauliOperators
 import TruthMines.AbsolutePPTSeparability.LegendreCovarianceWitness
 
 /-!
@@ -32,18 +33,21 @@ open scoped BigOperators Matrix ComplexOrder
 
 namespace TruthMines.AbsolutePPTSeparability
 
-/-- Normalized traceless 2-qubit Pauli matrices `P_0 = σ_x / √2`, `P_1 = σ_y / √2`,
-`P_2 = σ_z / √2` forming an orthonormal real basis of `Herm₀(ℂ^2)`. -/
+/-- Normalized traceless single-qubit Pauli matrices in the order X, Y, Z. -/
 noncomputable def pauli3 (k : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  let s : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
-  match k with
-  | ⟨0, _⟩ => Matrix.of fun i j =>
-      if i = 0 then (if j = 0 then 0 else s) else (if j = 0 then s else 0)
-  | ⟨1, _⟩ => Matrix.of fun i j =>
-      if i = 0 then (if j = 0 then 0 else -Complex.I * s)
-      else (if j = 0 then Complex.I * s else 0)
-  | ⟨2, _⟩ => Matrix.of fun i j =>
-      if i = 0 then (if j = 0 then s else 0) else (if j = 0 then 0 else -s)
+  ((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix k.succ
+
+/-- Entry formulas used in the explicit two-qubit witness computations. -/
+private theorem pauli3_entries (k : Fin 3) (i j : Fin 2) :
+    pauli3 k i j =
+      let s : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
+      match k with
+      | ⟨0, _⟩ => if i = 0 then (if j = 0 then 0 else s) else (if j = 0 then s else 0)
+      | ⟨1, _⟩ => if i = 0 then (if j = 0 then 0 else -Complex.I * s)
+        else (if j = 0 then Complex.I * s else 0)
+      | ⟨2, _⟩ => if i = 0 then (if j = 0 then s else 0) else (if j = 0 then 0 else -s) := by
+  fin_cases k <;> fin_cases i <;> fin_cases j <;>
+    simp [pauli3, Core.pauliMatrix, Matrix.smul_apply, smul_eq_mul, mul_comm]
 
 /-- Antisymmetric `2 × 2` symplectic matrix `J₂ = [[0, -1], [1, 0]]`. -/
 def pauliJ2 : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -66,41 +70,35 @@ private theorem sqrt2_pow5 : Real.sqrt 2 ^ 5 = 4 * Real.sqrt 2 := by
     _ = 4 * Real.sqrt 2 := by rw [sqrt2_pow4]
 
 theorem pauli3_isHermitian (k : Fin 3) : (pauli3 k).IsHermitian := by
-  ext i j
-  fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [pauli3, Matrix.conjTranspose_apply]
+  unfold Matrix.IsHermitian pauli3
+  rw [Matrix.conjTranspose_smul, Core.pauliMatrix_conjTranspose]
+  simp
 
 theorem pauli3_trace_eq_zero (k : Fin 3) : (pauli3 k).trace = 0 := by
-  fin_cases k <;> simp [pauli3, Matrix.trace, Fin.sum_univ_two]
+  rw [pauli3, Matrix.trace_smul, Core.pauliMatrix_trace_of_ne_zero (Fin.succ_ne_zero k)]
+  simp
 
 theorem pauli3_tracelessPart (k : Fin 3) : tracelessPart (pauli3 k) = pauli3 k := by
   unfold tracelessPart
   rw [pauli3_trace_eq_zero k]
   simp
 
+private theorem normalizedPauli_trace_mul (a b : Fin 4) :
+    ((((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix a) *
+      (((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix b)).trace = if a = b then 1 else 0 := by
+  have hsR : (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2 * 2) = 1 := by
+    nlinarith only [sqrt2_sq]
+  have hs : ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (((Real.sqrt 2 / 2 : ℝ) : ℂ) * 2) = 1 := by
+    exact_mod_cast hsR
+  rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
+    Core.pauliMatrix_trace_mul]
+  by_cases h : a = b
+  · simpa only [ite_eq_left h, smul_eq_mul] using hs
+  · simp only [ite_eq_right h, smul_zero]
+
 theorem pauli3_isOrthonormalHermitianFamily : IsOrthonormalHermitianFamily pauli3 := by
-  have hs : (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) + (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) = 1 := by
-    calc (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) + (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2)
-        = (Real.sqrt 2 ^ 2) / 2 := by ring
-      _ = 1 := by rw [sqrt2_sq]; norm_num
   refine ⟨pauli3_isHermitian, fun a b => ?_⟩
-  fin_cases a <;> fin_cases b
-  · apply Complex.ext <;>
-      simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, Complex.mul_re, hs]
-  · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
-  · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
-  · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
-  · apply Complex.ext
-    · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two,
-        Complex.mul_re, Complex.mul_im]
-      linarith only [hs]
-    · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two,
-        Complex.mul_re, Complex.mul_im]
-  · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
-  · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
-  · simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
-  · apply Complex.ext <;>
-      simp [pauli3, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, Complex.mul_re, hs]
+  simpa [pauli3] using normalizedPauli_trace_mul a.succ b.succ
 
 /-- Every `2 × 2` Hermitian matrix has traceless part expanded orthogonally in `pauli3`. -/
 theorem tracelessPart_eq_sum_pauli3 {X : Matrix (Fin 2) (Fin 2) ℂ} (hX : X.IsHermitian) :
@@ -125,16 +123,16 @@ theorem tracelessPart_eq_sum_pauli3 {X : Matrix (Fin 2) (Fin 2) ℂ} (hX : X.IsH
     rw [h10_eq, h01]
     apply Complex.ext <;> simp
   have hc0 : (X * pauli3 0).trace.re = Real.sqrt 2 * x := by
-    simp only [pauli3, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.of_apply, ↓reduceIte, one_ne_zero]
+    simp only [pauli3_entries, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
+      ↓reduceIte, one_ne_zero]
     rw [h01, h10]; simp [Complex.mul_re]; ring
   have hc1 : (X * pauli3 1).trace.re = -Real.sqrt 2 * y := by
-    simp only [pauli3, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.of_apply, ↓reduceIte, one_ne_zero]
+    simp only [pauli3_entries, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
+      ↓reduceIte, one_ne_zero]
     rw [h01, h10]; simp [Complex.mul_re]; ring
   have hc2 : (X * pauli3 2).trace.re = (Real.sqrt 2 / 2) * (r0 - r1) := by
-    simp only [pauli3, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.of_apply, ↓reduceIte, one_ne_zero]
+    simp only [pauli3_entries, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
+      ↓reduceIte, one_ne_zero]
     rw [h00, h11]; simp [Complex.mul_re]; ring
   have htr : X.trace.re = r0 + r1 := by
     simp [Matrix.trace, Fin.sum_univ_two, r0, r1]
@@ -143,7 +141,7 @@ theorem tracelessPart_eq_sum_pauli3 {X : Matrix (Fin 2) (Fin 2) ℂ} (hX : X.IsH
   simp only [tracelessPart, htr, hc0, hc1, hc2, Matrix.sub_apply, Matrix.add_apply,
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;>
-    simp only [pauli3, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one, one_ne_zero,
+    simp only [pauli3_entries, ↓reduceIte, Fin.zero_eta, Fin.mk_one, one_ne_zero,
       h00, h01, h10, h11] <;>
     (apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;>
       ring_nf <;> simp only [sqrt2_sq] <;> ring)
@@ -197,7 +195,7 @@ private theorem pauli3_witness_coord_identity
     Prod.mk.injEq]
   fin_cases i₁ <;> fin_cases j₁ <;> fin_cases i₂ <;> fin_cases j₂
   all_goals
-    simp only [pauli3, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
+    simp only [pauli3_entries, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
       one_ne_zero, and_self, and_false, false_and]
     apply Complex.ext
     all_goals
@@ -369,7 +367,7 @@ theorem pauliReflectW_mul_conjTranspose {v : Fin 3 → ℝ} (hv : (∑ a : Fin 3
     Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j
   all_goals
-    simp only [pauli3, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
+    simp only [pauli3_entries, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
       one_ne_zero]
     apply Complex.ext
     all_goals
@@ -388,7 +386,7 @@ theorem pauliReflectW_conjTranspose_mul {v : Fin 3 → ℝ} (hv : (∑ a : Fin 3
     Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j
   all_goals
-    simp only [pauli3, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
+    simp only [pauli3_entries, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
       one_ne_zero]
     apply Complex.ext
     all_goals
@@ -410,7 +408,7 @@ theorem pauliReflectW_action {v : Fin 3 → ℝ} (hv : (∑ a : Fin 3, (v a) ^ 2
     Matrix.smul_apply, Matrix.one_apply, Matrix.of_apply, smul_eq_mul]
   fin_cases b <;> fin_cases i <;> fin_cases j
   all_goals
-    simp only [pauli3, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
+    simp only [pauli3_entries, pauliJ2, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one,
       Fin.isValue, one_ne_zero]
     apply Complex.ext
     all_goals
@@ -1400,36 +1398,17 @@ noncomputable def pauliBasis4 (k : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
   else if k = 2 then pauli3 1
   else pauli3 2
 
+private theorem pauliBasis4_eq_normalized (k : Fin 4) :
+    pauliBasis4 k = ((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix k := by
+  fin_cases k <;> simp [pauliBasis4, pauli3, Core.pauliMatrix_zero]
+
 theorem pauliBasis4_isOrthonormalHermitianFamily : IsOrthonormalHermitianFamily pauliBasis4 := by
-  have hs : (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) + (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) = 1 := by
-    calc (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) + (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2)
-        = (Real.sqrt 2 ^ 2) / 2 := by ring
-      _ = 1 := by rw [sqrt2_sq]; norm_num
   refine ⟨fun k => ?_, fun a b => ?_⟩
-  · fin_cases k
-    · simp [Matrix.IsHermitian, pauliBasis4]
-    · exact pauli3_isHermitian 0
-    · exact pauli3_isHermitian 1
-    · exact pauli3_isHermitian 2
-  · fin_cases a <;> fin_cases b
-    · apply Complex.ext
-      · simp [pauliBasis4, Matrix.trace]; linarith only [hs]
-      · simp [pauliBasis4, Matrix.trace]
-    · simp [pauliBasis4, pauli3_trace_eq_zero 0]
-    · simp [pauliBasis4, pauli3_trace_eq_zero 1]
-    · simp [pauliBasis4, pauli3_trace_eq_zero 2]
-    · simp [pauliBasis4, pauli3_trace_eq_zero 0]
-    · exact pauli3_isOrthonormalHermitianFamily.2 0 0
-    · exact pauli3_isOrthonormalHermitianFamily.2 0 1
-    · exact pauli3_isOrthonormalHermitianFamily.2 0 2
-    · simp [pauliBasis4, pauli3_trace_eq_zero 1]
-    · exact pauli3_isOrthonormalHermitianFamily.2 1 0
-    · exact pauli3_isOrthonormalHermitianFamily.2 1 1
-    · exact pauli3_isOrthonormalHermitianFamily.2 1 2
-    · simp [pauliBasis4, pauli3_trace_eq_zero 2]
-    · exact pauli3_isOrthonormalHermitianFamily.2 2 0
-    · exact pauli3_isOrthonormalHermitianFamily.2 2 1
-    · exact pauli3_isOrthonormalHermitianFamily.2 2 2
+  · rw [pauliBasis4_eq_normalized]
+    unfold Matrix.IsHermitian
+    rw [Matrix.conjTranspose_smul, Core.pauliMatrix_conjTranspose]
+    simp
+  · simpa only [pauliBasis4_eq_normalized] using normalizedPauli_trace_mul a b
 
 /-- Maximally entangled 2-qubit Bell state vector `|Φ⁺⟩ = (|00⟩ + |11⟩) / √2`. -/
 noncomputable def bellVec : Fin 2 × Fin 2 → ℂ :=
@@ -1516,12 +1495,12 @@ theorem bellState_violates_covarianceMatrixCriterion :
     rw [crossCovarianceMatrix_apply, hρA, hρB]
     fin_cases a <;> fin_cases b
     all_goals
-      simp only [pauliBasis4, pauli3, d4, Matrix.diagonal_apply, Matrix.trace, Matrix.diag,
+      simp only [pauliBasis4, pauli3_entries, d4, Matrix.diagonal_apply, Matrix.trace, Matrix.diag,
         Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, kron_apply, hbell_diag,
-        Matrix.smul_apply, Matrix.one_apply, Matrix.of_apply, smul_eq_mul, ↓reduceIte,
+        Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, ↓reduceIte,
         Fin.zero_eta, Fin.mk_one, Fin.isValue, one_ne_zero, zero_ne_one, and_self,
         and_false, false_and]
-      simp [Complex.mul_re, Complex.mul_im]
+      simp [pauli3_entries, Complex.mul_re, Complex.mul_im]
       try (ring_nf; (try rw [sqrt2_sq]); (try norm_num))
   have hgram4 : C4ᵀ * C4 =
       Matrix.diagonal (fun k : Fin 4 => if k = 0 then (0 : ℝ) else 1 / 4) := by
