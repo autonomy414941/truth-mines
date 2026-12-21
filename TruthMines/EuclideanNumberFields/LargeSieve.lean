@@ -59,12 +59,6 @@ private lemma expChar_add (θ₁ θ₂ : ℝ) : expChar (θ₁ + θ₂) = expCha
   push_cast
   ring_nf
 
-private lemma expChar_neg (θ : ℝ) : expChar (-θ) = (expChar θ)⁻¹ := by
-  unfold expChar
-  rw [← Complex.exp_neg]
-  push_cast
-  ring_nf
-
 private lemma norm_expChar (θ : ℝ) : ‖expChar θ‖ = 1 := by
   unfold expChar
   have h : 2 * Real.pi * Complex.I * (θ : ℂ) = ((2 * Real.pi * θ : ℝ) : ℂ) * Complex.I := by

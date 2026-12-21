@@ -50,21 +50,6 @@ lemma motzkinSet_mono {R : Type*} [CommRing R] {m n : ℕ} (hmn : m ≤ n) :
   | zero => exact Set.Subset.rfl
   | succ k ih => exact ih.trans (motzkinSet_subset_succ R (m + k))
 
-/-- Step 1 of Motzkin's filtration in a nontrivial commutative ring consists of `0` and the units:
-`motzkinSet R 1 = {0} ∪ {u : R | IsUnit u}`. -/
-lemma mem_motzkinSet_one_iff {R : Type*} [CommRing R] [Nontrivial R] {b : R} :
-    b ∈ motzkinSet R 1 ↔ b = 0 ∨ IsUnit b := by
-  simp only [motzkinSet, Set.mem_union, Set.mem_singleton_iff, Set.mem_ofPred_eq]
-  constructor
-  · rintro (rfl | ⟨_, hdiv⟩)
-    · exact Or.inl rfl
-    · obtain ⟨r, hr0, hdvd⟩ := hdiv 1
-      rw [hr0, sub_zero] at hdvd
-      exact Or.inr (isUnit_of_dvd_one hdvd)
-  · rintro (rfl | hu)
-    · exact Or.inl rfl
-    · exact Or.inr ⟨hu.ne_zero, fun a => ⟨0, rfl, by simpa using hu.dvd⟩⟩
-
 /-- In an integral domain `R`, Motzkin's sets are closed under taking left divisors of nonzero
 multiples: if `b ≠ 0` and `a * b ∈ motzkinSet R n`, then `a ∈ motzkinSet R n`. -/
 lemma mem_motzkinSet_of_mul_right {R : Type*} [CommRing R] [IsDomain R]

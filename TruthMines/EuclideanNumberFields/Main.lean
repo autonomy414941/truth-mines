@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import TruthMines.EuclideanNumberFields.HarperCriterion
 public import TruthMines.EuclideanNumberFields.ImaginaryQuadratic
+public import TruthMines.EuclideanNumberFields.KummerSynthesis
 public import TruthMines.EuclideanNumberFields.MotzkinFiltration
 
 /-!
@@ -10,16 +11,18 @@ public import TruthMines.EuclideanNumberFields.MotzkinFiltration
 
 This module states and assembles the unconditional resolution of:
 
-1. **Quantitative Number-Field Artin Primitive Root Theorem (`numberField_artin_primitive_root_density`,
-   Murty–Petersen 2012, Conjecture 1.2)**:
+1. **Quantitative Number-Field Artin Primitive Root Theorem (`numberField_artin_primitive_root_density`)**:
    For every algebraic number field `K` whose ring of integers `𝓞 K` has infinitely many units
    (`Infinite (𝓞 K)ˣ`), there exist constants `c > 0` and `X₀ ≥ 2` such that for every `x ≥ X₀`,
-   `unitSurjectivePrimesUpTo K x` is finite and has cardinality at least `c * x / Real.log x`.
-2. **Qualitative Number-Field Artin Primitive Root Conjecture (`infinite_primes_surjective_units`)**:
+   `unitSurjectivePrimesUpTo K x` is finite and has cardinality at least `c * x / Real.log x`
+   (strengthening the `c * x / (Real.log x) ^ 2` growth threshold of `harper_murty_criterion` and
+   the qualitative infinitude of Murty–Petersen 2013, Conjecture 1.2).
+2. **Number-Field Artin Primitive Root Conjecture (`infinite_primes_surjective_units`,
+   Murty–Petersen 2013, Conjecture 1.2)**:
    For every algebraic number field `K` with `Infinite (𝓞 K)ˣ`, infinitely many nonzero prime
    ideals `𝔭` of `𝓞 K` have surjective unit reduction `(𝓞 K)ˣ →* (𝓞 K ⧸ 𝔭.asIdeal)ˣ`.
 3. **Weinberger's Conjecture (`weinberger_euclidean_conjecture`, Weinberger 1973; Murty–Petersen
-   Conjecture 1.1)**:
+   2013, Conjecture 1.1)**:
    For every algebraic number field `K` with `Infinite (𝓞 K)ˣ`, `𝓞 K` admits a compatible
    `EuclideanDomain` structure (`∃ E : EuclideanDomain (𝓞 K), E.toCommRing = (inferInstance : CommRing (𝓞 K))`,
    equivalently `IsEuclideanDomain (𝓞 K)`) if and only if `𝓞 K` is a Principal Ideal Domain
@@ -38,20 +41,22 @@ namespace TruthMines.EuclideanNumberFields
 
 open NumberField IsDedekindDomain
 
-/-- **Quantitative Number-Field Artin Primitive Root Theorem** (Murty–Petersen Conjecture 1.2,
-positive-density form): for every algebraic number field `K` with `Infinite (𝓞 K)ˣ`, there exist
-`c > 0` and `X₀ ≥ 2` such that for all `x ≥ X₀`, the set `unitSurjectivePrimesUpTo K x` of nonzero
-prime ideals `𝔭` of `𝓞 K` with `(Ideal.absNorm 𝔭.asIdeal : ℝ) ≤ x` and surjective unit reduction
-`(𝓞 K)ˣ →* (𝓞 K ⧸ 𝔭.asIdeal)ˣ` is finite of cardinality at least `c * x / Real.log x`. -/
+/-- **Quantitative Number-Field Artin Primitive Root Theorem**:
+for every algebraic number field `K` with `Infinite (𝓞 K)ˣ`, there exist `c > 0` and `X₀ ≥ 2`
+such that for all `x ≥ X₀`, the set `unitSurjectivePrimesUpTo K x` of nonzero prime ideals `𝔭` of
+`𝓞 K` with `(Ideal.absNorm 𝔭.asIdeal : ℝ) ≤ x` and surjective unit reduction
+`(𝓞 K)ˣ →* (𝓞 K ⧸ 𝔭.asIdeal)ˣ` is finite of cardinality at least `c * x / Real.log x`
+(establishing a positive proportion of prime ideals and implying both the `x / (log x) ^ 2`
+threshold of `harper_murty_criterion` and Murty–Petersen 2013, Conjecture 1.2). -/
 theorem numberField_artin_primitive_root_density (K : Type*) [Field K] [NumberField K]
     [Infinite (𝓞 K)ˣ] :
     ∃ c X₀ : ℝ, 0 < c ∧ 2 ≤ X₀ ∧
       ∀ x : ℝ, X₀ ≤ x →
         (unitSurjectivePrimesUpTo K x).Finite ∧
-          c * x / Real.log x ≤ ((unitSurjectivePrimesUpTo K x).ncard : ℝ) := by
-  sorry
+          c * x / Real.log x ≤ ((unitSurjectivePrimesUpTo K x).ncard : ℝ) :=
+  numberField_artin_primitive_root_density_proved K
 
-/-- **Number-Field Artin Primitive Root Conjecture** (Murty–Petersen 2012, Conjecture 1.2):
+/-- **Number-Field Artin Primitive Root Conjecture** (Murty–Petersen 2013, Conjecture 1.2):
 for every algebraic number field `K` with `Infinite (𝓞 K)ˣ`, there are infinitely many nonzero
 prime ideals `𝔭` of `𝓞 K` such that `(𝓞 K)ˣ` maps surjectively onto `(𝓞 K ⧸ 𝔭.asIdeal)ˣ`. -/
 theorem infinite_primes_surjective_units (K : Type*) [Field K] [NumberField K]

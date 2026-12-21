@@ -22,11 +22,11 @@ public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivia
 public import TruthMines.EuclideanNumberFields.UniverseTransfer
 
 /-!
-# Uniform ERH Degree-One and Splitting-Prime Upper Bounds via Weil Positivity & Borel–Carathéodory
+# Uniform ERH Degree-One Prime Upper Bounds via Shifted Gaussian Contour & Borel–Carathéodory
 
 This module proves an explicit, field-uniform upper bound on the degree-one prime count
-`∑_{p ≤ x} #(ones F p)` and the completely split prime count `#{p ≤ x : Splits F p}` of an
-arbitrary algebraic number field `F`, with explicit dependence on `[F : ℚ]` (`Module.finrank ℚ F`)
+`∑_{p ≤ x} #(ones F p)` (`degreeOne_primes_count_le_of_erh`) of an arbitrary algebraic number
+field `F`, with explicit dependence on `[F : ℚ]` (`Module.finrank ℚ F`)
 and `Real.log |(NumberField.discr F).natAbs|`, unconditionally from
 `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.dedekindZeta_criticalLine`.
 
@@ -47,9 +47,8 @@ and `Real.log |(NumberField.discr F).natAbs|`, unconditionally from
    a holomorphic branch of `log (g_F (c + ·) / g_F c)` on `Metric.ball 0 (3 / 2 - δ / 2)` via
    `DifferentiableOn.isExactOn_ball`, and applies `Complex.borelCaratheodory_zero` together with
    Cauchy's derivative estimate to bound `‖logDeriv g_F z‖` on `1 / 2 + δ ≤ z.re ≤ 2`.
-4. **Shifted Gaussian Contour Explicit Formula & Uniform Splitting-Prime Bound
-   (`degreeOne_prime_log_sum_le_of_erh`, `degreeOne_primes_count_le_of_erh`,
-   `completelySplit_primes_count_le_of_erh`)**:
+4. **Shifted Gaussian Contour Explicit Formula & Uniform Degree-One Prime Bound
+   (`degreeOne_prime_log_sum_le_of_erh`, `degreeOne_primes_count_le_of_erh`)**:
    Shifts `F_clean z * Gaussian.kernel 1 t z` to `Re z = 1 / 2 + 1 / log X` (`X = e * x`) via
    `Rectangle.residues` (crossing only the simple pole at `z = 1` of residue `1`, with zero nontrivial
    zeros crossed!) and integrates `e^t` over `t ∈ [0, log X]`.
@@ -3513,42 +3512,6 @@ theorem degreeOne_primes_count_le_of_erh :
       Real.log_nonneg (by exact_mod_cast Int.natAbs_pos.mpr (NumberField.discr_ne_zero F))
     positivity
   linarith
-
-/-- **Uniform ERH Completely-Split Prime Count Upper Bound** (standalone theorem with explicit
-`[F : ℚ]` and `log |(NumberField.discr F).natAbs|` dependence):
-there exists an absolute constant `C > 0` such that for every algebraic number field `F` and every
-`x ≥ 2`, the number of rational primes `p ≤ x` having `[F : ℚ]` distinct degree-one prime ideals
-above `p` in `F` is at most
-`C * (x / ([F : ℚ] * log x) + √x * log x * (1 + log |discr F| / [F : ℚ]))`. -/
-theorem completelySplit_primes_count_le_of_erh :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (F : Type*) [Field F] [NumberField F] (x : ℝ), 2 ≤ x →
-        (((primes ⌊x⌋₊).filter (fun p => (ones F p).card = Module.finrank ℚ F)).card : ℝ) ≤
-          C * (x / ((Module.finrank ℚ F : ℝ) * Real.log x) +
-            Real.sqrt x * Real.log x *
-              (1 + Real.log ((NumberField.discr F).natAbs : ℝ) / (Module.finrank ℚ F : ℝ))) := by
-  obtain ⟨C, hC_pos, hC⟩ := degreeOne_primes_count_le_of_erh
-  refine ⟨C, hC_pos, ?_⟩
-  intro F _ _ x hx_ge2
-  have hdeg_pos : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := by
-    exact_mod_cast (Module.finrank_pos (R := ℚ) (M := F))
-  let S_split := (primes ⌊x⌋₊).filter (fun p => (ones F p).card = Module.finrank ℚ F)
-  have hmul_le :
-      (S_split.card : ℝ) * (Module.finrank ℚ F : ℝ) ≤
-        ∑ p ∈ primes ⌊x⌋₊, ((ones F p).card : ℝ) := by
-    have heq : (S_split.card : ℝ) * (Module.finrank ℚ F : ℝ) =
-        ∑ p ∈ S_split, ((ones F p).card : ℝ) := by
-      rw [← nsmul_eq_mul, ← Finset.sum_const]
-      refine Finset.sum_congr rfl fun p hp => ?_
-      exact_mod_cast ((Finset.mem_filter.mp hp).2).symm
-    rw [heq]
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-      fun _ _ _ => Nat.cast_nonneg _
-  have hbound := (le_div_iff₀ hdeg_pos).mpr (hmul_le.trans (hC F x hx_ge2))
-  refine hbound.trans (le_of_eq ?_)
-  have hdeg_ne : (Module.finrank ℚ F : ℝ) ≠ 0 := hdeg_pos.ne'
-  have hlog_ne : Real.log x ≠ 0 := (Real.log_pos (by linarith)).ne'
-  field_simp [hdeg_ne, hlog_ne]
 
 end TruthMines.EuclideanNumberFields
 end

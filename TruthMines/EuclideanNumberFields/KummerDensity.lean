@@ -18,20 +18,22 @@ public import Mathlib.RingTheory.DedekindDomain.Different
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.ChebotarevProof
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobHecke
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobRestrict
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobZeta
 public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 public import TruthMines.EuclideanNumberFields.HarperCriterion
 public import TruthMines.EuclideanNumberFields.WeilPositivity
 
 /-!
-# Kummer Non-Splitting Density and the Quantitative Number-Field Artin Primitive Root Theorem
+# Cutoff-Independent Kummer Non-Splitting Frobenius Proportion & Range 1 Chebotarev Lower Bound
 
-This module proves the unconditional positive-density lower bound on unit-surjective primes
-`unitSurjectivePrimesUpTo K x` (`numberField_artin_primitive_root_density_proved`) for every
-algebraic number field `K` with `Infinite (𝓞 K)ˣ`:
+This module establishes the Galois-theoretic Kummer non-splitting proportion and Range 1 Chebotarev
+lower bound underlying the four-range proof of `numberField_artin_primitive_root_density_proved`
+(completed in `KummerSynthesis.lean`):
 
-1. **Primitive Fundamental Unit & Sharp Kummer Discriminant Bounds**:
+1. **Primitive Fundamental Unit & Sharp Kummer Discriminant Bounds (`kummerStep_finrank_and_discr`)**:
    Extracts a basis element `ε ∈ (𝓞 K)ˣ` of the Dirichlet unit lattice (`∀ m ≥ 2, ∀ b : K, b^m ≠ ε`)
    and maximal `2`-power torsion `η ∈ (𝓞 K)ˣ` (`IsPrimitiveRoot η (2 ^ a₂)`), proves `[H_ℓ : K(ζ_ℓ)] = ℓ`
    for every prime `ℓ`, and establishes `(discr H_ℓ).natAbs ∣ (ℓ^2 * (discr K).natAbs)^{[H_ℓ : ℚ]}`
@@ -39,14 +41,11 @@ algebraic number field `K` with `Infinite (𝓞 K)ˣ`:
 2. **Cutoff-Independent Kummer Non-Splitting Frobenius Proportion (`kummer_nonsplitting_proportion_ge`)**:
    Proves a standalone uniform positive lower bound `c_K > 0` on the joint non-splitting Frobenius
    proportion in `Gal(M_Z / K₀)` across `U_2 = K₀(ξ)` (`ξ^2 = η`) and `U_ℓ = K₀(ζ_ℓ, ε^{1/ℓ})` for
-   all odd primes `3 ≤ ℓ ≤ Z`, valid for **all** cutoffs `Z : ℕ`.
-3. **Four-Range Analytic & Sieve Assembly**:
-   Combines `Primes.chebotarev M_{Z₀} (Primes.frobAnalytic M_{Z₀})` (`ℓ ≤ Z₀`),
-   `WeilPositivity.degreeOne_primes_count_le_of_erh` (`Z₀ < ℓ ≤ √x / (log x)^4`),
-   `Sieve.linearFormsPrimeCount_one_le_of_cutoff` + dyadic `ChebyshevEffective.chebyshev_psi_le`
-   (`√x / (log x)^4 < ℓ ≤ √x (log x)^4`), and `HarperCriterion.card_primes_small_unitRange_le`
-   (`ℓ > √x (log x)^4`), then transfers across universes via `IsAlgClosed.lift` and
-   `UniverseTransfer`.
+   all odd primes `3 ≤ ℓ ≤ Z`, independent of the cutoff `Z : ℕ`.
+3. **Range 1 Chebotarev Lower Bound (`range1_chebotarev_lower_bound`)**:
+   Explicitly supplies `IsGalois ℚ M` and `Primes.frobAnalytic M` to `Primes.chebotarev M` on the
+   dyadic band `B = [1/2, 1]` and descends good Frobenius places of `M` to degree-one places
+   `𝔭 ∈ ones K₀ p` satisfying `∀ ℓ ≤ Z₀, ¬ failsAtPrime K₀ 𝔭 ℓ`.
 -/
 
 @[expose] public section
@@ -3142,6 +3141,547 @@ theorem kummer_nonsplitting_proportion_ge
     kummer_nonsplitting_proportion_ge_of_cutoff K₀ hη_prim hη_nonsq hξ ε hε_prim
       B₁ (three_le_kummerBaseCutoff K₀ a₂ ε) hinv
   exact ⟨_, hc_pos, hZ⟩
+
+/-! ## Section 3: Frobenius Root Criterion and Range 1 Chebotarev Lower Bound -/
+
+section Section3
+
+open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Prime.PIT
+open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
+
+/-- A degree-one prime ideal `𝔭 : FinPlace K` *fails unit surjectivity at prime `ℓ`* if `ℓ` is
+prime, `ℓ ∣ (𝔭.resPrime.val - 1)`, and every global unit `u : (𝓞 K)ˣ` reduces modulo `𝔭.asIdeal`
+to an `ℓ`-th power in `(𝓞 K ⧸ 𝔭.asIdeal)ˣ` (in the sense that its `((p - 1) / ℓ)`-th power is `1`). -/
+def failsAtPrime (K : Type*) [Field K] [NumberField K] (𝔭 : FinPlace K) (ℓ : ℕ) : Prop :=
+  ℓ.Prime ∧ ℓ ∣ (𝔭.resPrime.val - 1) ∧
+    ∀ u : (𝓞 K)ˣ, (unitQuotientMap (𝓞 K) 𝔭.asIdeal u) ^ ((𝔭.resPrime.val - 1) / ℓ) = 1
+
+/-- Every finite place `v ∈ pPlaces F p` over a rational prime `p > |discr F|` is unramified
+(`v.e = 1`). -/
+lemma ramificationIdx_eq_one_of_gt_natAbs_discr
+    {F : Type*} [Field F] [NumberField F] {p : ℕ} (hp : p.Prime)
+    (hgt : (NumberField.discr F).natAbs < p) {v : FinPlace F} (hv : v ∈ pPlaces F p) :
+    v.e = 1 := by
+  have hnd : ¬ (p : ℤ) ∣ NumberField.discr F := by
+    rw [Int.natCast_dvd]
+    exact fun hd => hgt.not_ge
+      (Nat.le_of_dvd (Int.natAbs_pos.mpr (NumberField.discr_ne_zero F)) hd)
+  have hun := (NumberField.not_dvd_discr_iff_isUnramifiedIn F (𝓞 F)
+    (Nat.prime_iff_prime_int.mp hp)).mp hnd
+  have hvp : v.resPrime.val = p := mem_pPlaces.mp hv
+  exact hun.ramificationIdx_eq_one ⟨by rw [v.under_int, hvp]⟩
+
+/-- **Root-of-unity non-collision modulo `w.asIdeal`**:
+if `u : 𝓞 F` satisfies `u ^ ℓ = 1` (`ℓ` prime), `u - 1 ∈ w.asIdeal`, and `w.resPrime.val ≠ ℓ`,
+then `u = 1`. -/
+lemma eq_one_of_pow_prime_eq_one_of_sub_one_mem
+    {F : Type*} [Field F] [NumberField F]
+    {w : FinPlace F} {ℓ : ℕ} (hℓ : ℓ.Prime) (hpℓ : w.resPrime.val ≠ ℓ)
+    {u : 𝓞 F} (hpow : u ^ ℓ = 1) (hsub : u - 1 ∈ w.asIdeal) :
+    u = 1 := by
+  by_contra hu_ne
+  have hmul : (∑ j ∈ Finset.range ℓ, u ^ j) * (u - 1) = 0 := by
+    rw [geom_sum_mul, hpow, sub_self]
+  have hsum_zero : ∑ j ∈ Finset.range ℓ, u ^ j = 0 :=
+    (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr hu_ne)
+  let q := Ideal.Quotient.mk w.asIdeal
+  have hqu : q u = 1 := by
+    have h0 : q (u - 1) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hsub
+    rw [map_sub, map_one] at h0
+    exact sub_eq_zero.mp h0
+  have hq_ell : q (ℓ : 𝓞 F) = 0 := by
+    have h1 : q (∑ j ∈ Finset.range ℓ, u ^ j) = 0 := by rw [hsum_zero, map_zero]
+    rw [map_sum] at h1
+    have h2 : (∑ j ∈ Finset.range ℓ, q (u ^ j)) = (ℓ : 𝓞 F ⧸ w.asIdeal) := by
+      have hterm : ∀ j ∈ Finset.range ℓ, q (u ^ j) = (1 : 𝓞 F ⧸ w.asIdeal) := fun j _ => by
+        rw [map_pow, hqu, one_pow]
+      rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+    rw [map_natCast, ← h2]
+    exact h1
+  have hell_mem : (ℓ : 𝓞 F) ∈ w.asIdeal := Ideal.Quotient.eq_zero_iff_mem.mp hq_ell
+  exact hpℓ ((w.prime_mem_iff ℓ hℓ).mp hell_mem)
+
+/-- **Unified Frobenius `ℓ`-th Root Fixing Lemma** on bare `Type*` number fields:
+if `v : FinPlace M` satisfies `IsFrob v g` with `v.resPrime.val ≠ ℓ` (`ℓ` prime, `ℓ ∣ p - 1`),
+`u : (𝓞 M)ˣ` is fixed by `g` and satisfies `(u : 𝓞 M) ^ ((p - 1) / ℓ) - 1 ∈ v.asIdeal`, and
+`θ : 𝓞 M` satisfies `θ ^ ℓ = (u : 𝓞 M)`, then `g • θ = θ`. -/
+lemma frob_fixes_nth_root_of_unit_pow_congr
+    {M : Type*} [Field M] [NumberField M]
+    {v : FinPlace M} {g : Gal(M/ℚ)} (hg : Primes.IsFrob v g)
+    {ℓ : ℕ} (hℓ : ℓ.Prime) (hpℓ : v.resPrime.val ≠ ℓ)
+    (hdvd : ℓ ∣ (v.resPrime.val - 1))
+    (u : (𝓞 M)ˣ) (hu_fix : g • (u : 𝓞 M) = (u : 𝓞 M))
+    (hu_congr : (u : 𝓞 M) ^ ((v.resPrime.val - 1) / ℓ) - 1 ∈ v.asIdeal)
+    (θ : 𝓞 M) (hθ : θ ^ ℓ = (u : 𝓞 M)) :
+    g • θ = θ := by
+  set p : ℕ := v.resPrime.val
+  have hp_ge2 : 2 ≤ p := v.resPrime.prop.two_le
+  have hmul_div : ℓ * ((p - 1) / ℓ) = p - 1 := Nat.mul_div_cancel' hdvd
+  have hp_eq : (p - 1) + 1 = p := by omega
+  have hθ_p1 : θ ^ (p - 1) - 1 ∈ v.asIdeal := by
+    have hpow_eq : θ ^ (p - 1) = (u : 𝓞 M) ^ ((p - 1) / ℓ) := by
+      conv_lhs => rw [← hmul_div, pow_mul, hθ]
+    rwa [hpow_eq]
+  have hθ_p : θ ^ p - θ ∈ v.asIdeal := by
+    have hfac : θ ^ p - θ = θ * (θ ^ (p - 1) - 1) := by
+      conv_lhs => rw [← hp_eq, pow_succ']
+      ring
+    rw [hfac]
+    exact v.asIdeal.mul_mem_left θ hθ_p1
+  have hg_sub : g • θ - θ ∈ v.asIdeal := by
+    have h1 : g • θ - θ ^ p ∈ v.asIdeal := hg.2 θ
+    have hsum := v.asIdeal.add_mem h1 hθ_p
+    have hEq : (g • θ - θ ^ p) + (θ ^ p - θ) = g • θ - θ := by ring
+    rwa [hEq] at hsum
+  let θ_inv : 𝓞 M := θ ^ (ℓ - 1) * ((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M)
+  have hθ_mul_inv : θ * θ_inv = 1 := by
+    dsimp [θ_inv]
+    rw [← mul_assoc]
+    have hpow_ell : θ * θ ^ (ℓ - 1) = θ ^ ℓ := by
+      have hℓ1 : 1 + (ℓ - 1) = ℓ := by have := hℓ.one_le; omega
+      conv_rhs => rw [← hℓ1, pow_add, pow_one]
+    rw [hpow_ell, hθ]
+    exact Units.mul_inv u
+  let w : 𝓞 M := (g • θ) * θ_inv
+  have hw_sub : w - 1 ∈ v.asIdeal := by
+    have hfac : w - 1 = (g • θ - θ) * θ_inv := by
+      dsimp [w]; rw [sub_mul, hθ_mul_inv]
+    rw [hfac]
+    exact v.asIdeal.mul_mem_right θ_inv hg_sub
+  have hw_pow : w ^ ℓ = 1 := by
+    dsimp [w, θ_inv]
+    rw [mul_pow, mul_pow]
+    have hsmul_pow : (g • θ) ^ ℓ = (u : 𝓞 M) := by
+      have hhom : ((g • θ) ^ ℓ : 𝓞 M) = g • (θ ^ ℓ) := by
+        apply Subtype.ext
+        change (g (θ : M)) ^ ℓ = g (((θ ^ ℓ : 𝓞 M) : M))
+        rw [← map_pow]; rfl
+      rw [hhom, hθ, hu_fix]
+    have hinv_pow : (θ ^ (ℓ - 1)) ^ ℓ * (((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) ^ ℓ) = ((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) := by
+      rw [← pow_mul, mul_comm (ℓ - 1) ℓ, pow_mul, hθ]
+      have hcancel : (u : 𝓞 M) * ((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) = 1 := Units.mul_inv u
+      have hℓ_split : ℓ = (ℓ - 1) + 1 := by have := hℓ.one_le; omega
+      conv_lhs => rw [show (((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) ^ ℓ) =
+        (((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) ^ (ℓ - 1)) * ((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) by
+          conv_lhs => rw [hℓ_split, pow_add, pow_one]]
+      rw [← mul_assoc, ← mul_pow, hcancel, one_pow, one_mul]
+    rw [hsmul_pow, hinv_pow]
+    exact Units.mul_inv u
+  have hw_eq1 : w = 1 :=
+    eq_one_of_pow_prime_eq_one_of_sub_one_mem hℓ hpℓ hw_pow hw_sub
+  calc
+    g • θ = (g • θ) * 1 := (mul_one _).symm
+    _ = (g • θ) * (θ_inv * θ) := by rw [mul_comm θ_inv θ, hθ_mul_inv]
+    _ = w * θ := (mul_assoc _ _ _).symm
+    _ = 1 * θ := by rw [hw_eq1]
+    _ = θ := one_mul _
+
+/-- **Frobenius Consequence of `isKummerGoodFrob`**:
+if `g : Gal(M / ℚ)` satisfies `isKummerGoodFrob K₀ ξ ε Z₀ M g` and `v : FinPlace M` lies above a
+prime `p` with `max 2 Z₀ < p.val` and `IsFrob v g`, then the restricted place
+`𝔭 := v.comap (IntermediateField.inclusion hKM).toRingHom` lies in `ones K₀ p` and does NOT satisfy
+`failsAtPrime K₀ 𝔭 ℓ` for any `ℓ ≤ Z₀`. -/
+lemma good_comap_of_isKummerGoodFrob
+    (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
+    {η : (𝓞 K₀)ˣ} {ξ : ℂ} (hξ : ξ ^ 2 = ((η : K₀) : ℂ))
+    (ε : (𝓞 K₀)ˣ) (Z₀ : ℕ)
+    (M : IntermediateField ℚ ℂ) [FiniteDimensional ℚ M] [IsGalois ℚ M]
+    (hKM : K₀ ≤ M) (hξM : ξ ∈ M)
+    (hoddM : ∀ ℓ : ℕ, ℓ.Prime → 3 ≤ ℓ → ℓ ≤ Z₀ →
+      primRootComplex ℓ ∈ M ∧ kummerRoot ε ℓ ∈ M)
+    {g : Gal(M/ℚ)} (hg_good : isKummerGoodFrob K₀ ξ ε Z₀ M g)
+    {p : Nat.Primes} (hp_gt : max 2 Z₀ < p.val)
+    {v : FinPlace M} (hv_p : v.resPrime = p) (hv_frob : Primes.IsFrob v g) :
+    let i : K₀ →+* M := (IntermediateField.inclusion hKM).toRingHom
+    v.comap i ∈ ones K₀ p ∧ ∀ ℓ : ℕ, ℓ ≤ Z₀ → ¬ failsAtPrime K₀ (v.comap i) ℓ := by
+  intro i
+  have hg_fixes_i : ∀ x : K₀, g (i x) = i x := fun x =>
+    Subtype.ext (hg_good.1 (x : ℂ) x.2 (hKM x.2))
+  have hf1 : (v.comap i).f = 1 := (hv_frob.fixes_iff i).mp hg_fixes_i
+  have hres_eq : (v.comap i).resPrime = p := (FinPlace.resPrime_comap i v).trans hv_p
+  have hmem_ones : v.comap i ∈ ones K₀ p :=
+    Finset.mem_filter.mpr ⟨Primes.mem_pPlaces_iff.mpr hres_eq, hf1⟩
+  refine ⟨hmem_ones, fun ℓ hℓ_le hfail => ?_⟩
+  rcases hfail with ⟨hℓ, hℓ_dvd_comap, hpow_all⟩
+  rw [hres_eq] at hℓ_dvd_comap hpow_all
+  have hℓ_dvd : ℓ ∣ (v.resPrime.val - 1) := by rwa [hv_p]
+  have hp_ne_ℓ : v.resPrime.val ≠ ℓ := by
+    rw [hv_p]
+    have hZ : Z₀ < p.val := (le_max_right 2 Z₀).trans_lt hp_gt
+    omega
+  let j : 𝓞 K₀ →+* 𝓞 M := RingOfIntegers.mapRingHom i
+  have hunit_lift :
+      ∀ u : (𝓞 K₀)ˣ,
+        g • ((Units.map j.toMonoidHom u : (𝓞 M)ˣ) : 𝓞 M) =
+          ((Units.map j.toMonoidHom u : (𝓞 M)ˣ) : 𝓞 M) ∧
+        (((Units.map j.toMonoidHom u : (𝓞 M)ˣ) : 𝓞 M)) ^ ((v.resPrime.val - 1) / ℓ) - 1 ∈
+          v.asIdeal := by
+    intro u
+    refine ⟨?_, ?_⟩
+    · apply Subtype.ext
+      exact hg_fixes_i (u : K₀)
+    · rw [hv_p]
+      have hq1 := hpow_all u
+      have hval1 : Ideal.Quotient.mk (v.comap i).asIdeal
+          (((u : 𝓞 K₀) ^ ((p.val - 1) / ℓ)) - 1) = 0 := by
+        rw [map_sub, map_one, map_pow]
+        have hqval : (Ideal.Quotient.mk (v.comap i).asIdeal (u : 𝓞 K₀)) ^ ((p.val - 1) / ℓ) = 1 := by
+          simpa [unitQuotientMap] using congrArg Units.val hq1
+        rw [hqval, sub_self]
+      have hmem_comap : (u : 𝓞 K₀) ^ ((p.val - 1) / ℓ) - 1 ∈ (v.comap i).asIdeal :=
+        Ideal.Quotient.eq_zero_iff_mem.mp hval1
+      rw [FinPlace.mem_comap_asIdeal, map_sub, map_one, map_pow] at hmem_comap
+      exact hmem_comap
+  by_cases hℓ2 : ℓ = 2
+  · subst hℓ2
+    obtain ⟨hη_fix, hη_congr⟩ := hunit_lift η
+    let ξ_M : M := ⟨ξ, hξM⟩
+    have hξ_M_sq : ξ_M ^ 2 = i (η : K₀) := Subtype.ext hξ
+    have hint_η : IsIntegral ℤ (i (η : K₀)) :=
+      ((Units.map j.toMonoidHom η : (𝓞 M)ˣ) : 𝓞 M).2
+    let θ_ξ : 𝓞 M := ⟨ξ_M, isIntegral_of_pow_pos zero_lt_two (hξ_M_sq.symm ▸ hint_η)⟩
+    have hθ_ξ_sq : θ_ξ ^ 2 = ((Units.map j.toMonoidHom η : (𝓞 M)ˣ) : 𝓞 M) :=
+      Subtype.ext hξ_M_sq
+    have hg_θ_ξ : g • θ_ξ = θ_ξ :=
+      frob_fixes_nth_root_of_unit_pow_congr hv_frob Nat.prime_two hp_ne_ℓ hℓ_dvd
+        (Units.map j.toMonoidHom η) hη_fix hη_congr θ_ξ hθ_ξ_sq
+    have hg_ξ_val : (g ⟨ξ, hξM⟩ : ℂ) = ξ :=
+      congrArg (fun z : 𝓞 M => ((z : M) : ℂ)) hg_θ_ξ
+    exact hg_good.2.1 hξM hg_ξ_val
+  · have hℓ3 : 3 ≤ ℓ := by
+      have := hℓ.two_le; omega
+    obtain ⟨hζM, hαM⟩ := hoddM ℓ hℓ hℓ3 hℓ_le
+    -- First show `g` fixes `ζ_ℓ`
+    let ζ_M : M := ⟨primRootComplex ℓ, hζM⟩
+    have hζ_pow_C : (primRootComplex ℓ) ^ ℓ = 1 :=
+      (isPrimitiveRoot_primRootComplex hℓ.ne_zero).pow_eq_one
+    have hζ_M_pow : ζ_M ^ ℓ = 1 := Subtype.ext hζ_pow_C
+    let θ_ζ : 𝓞 M := ⟨ζ_M, isIntegral_of_pow_pos hℓ.pos (hζ_M_pow.symm ▸ isIntegral_one)⟩
+    have hθ_ζ_pow : θ_ζ ^ ℓ = ((1 : (𝓞 M)ˣ) : 𝓞 M) := Subtype.ext hζ_M_pow
+    have h1_fix : g • ((1 : (𝓞 M)ˣ) : 𝓞 M) = ((1 : (𝓞 M)ˣ) : 𝓞 M) :=
+      Subtype.ext (map_one g)
+    have h1_congr : (((1 : (𝓞 M)ˣ) : 𝓞 M)) ^ ((v.resPrime.val - 1) / ℓ) - 1 ∈ v.asIdeal := by
+      rw [Units.val_one, one_pow, sub_self]
+      exact v.asIdeal.zero_mem
+    have hg_θ_ζ : g • θ_ζ = θ_ζ :=
+      frob_fixes_nth_root_of_unit_pow_congr hv_frob hℓ hp_ne_ℓ hℓ_dvd 1 h1_fix h1_congr θ_ζ hθ_ζ_pow
+    have hg_ζ_val : (g ⟨primRootComplex ℓ, hζM⟩ : ℂ) = primRootComplex ℓ :=
+      congrArg (fun z : 𝓞 M => ((z : M) : ℂ)) hg_θ_ζ
+    -- Next show `g` fixes `α_ℓ`
+    obtain ⟨hε_fix, hε_congr⟩ := hunit_lift ε
+    let α_M : M := ⟨kummerRoot ε ℓ, hαM⟩
+    have hα_M_pow : α_M ^ ℓ = i (ε : K₀) := Subtype.ext (kummerRoot_pow ε hℓ.pos)
+    have hint_ε : IsIntegral ℤ (i (ε : K₀)) :=
+      ((Units.map j.toMonoidHom ε : (𝓞 M)ˣ) : 𝓞 M).2
+    let θ_α : 𝓞 M := ⟨α_M, isIntegral_of_pow_pos hℓ.pos (hα_M_pow.symm ▸ hint_ε)⟩
+    have hθ_α_pow : θ_α ^ ℓ = ((Units.map j.toMonoidHom ε : (𝓞 M)ˣ) : 𝓞 M) :=
+      Subtype.ext hα_M_pow
+    have hg_θ_α : g • θ_α = θ_α :=
+      frob_fixes_nth_root_of_unit_pow_congr hv_frob hℓ hp_ne_ℓ hℓ_dvd
+        (Units.map j.toMonoidHom ε) hε_fix hε_congr θ_α hθ_α_pow
+    have hg_α_val : (g ⟨kummerRoot ε ℓ, hαM⟩ : ℂ) = kummerRoot ε ℓ :=
+      congrArg (fun z : 𝓞 M => ((z : M) : ℂ)) hg_θ_α
+    exact hg_good.2.2 ℓ hℓ hℓ3 hℓ_le hζM hαM ⟨hg_ζ_val, hg_α_val⟩
+
+/-- Single-interval dyadic band `B = [1 / 2, 1]` of logarithmic length `Real.log 2`. -/
+def dyadicHalfBand : Primes.Band where
+  intervals := {((1 / 2 : ℝ), (1 : ℝ))}
+  pos i hi := by
+    rw [Finset.mem_singleton] at hi; rw [hi]; norm_num
+  lt i hi := by
+    rw [Finset.mem_singleton] at hi; rw [hi]; norm_num
+  separated i hi j hj hij := by
+    rw [Finset.mem_singleton] at hi hj
+    exact False.elim (hij (hi.trans hj.symm))
+
+lemma dyadicHalfBand_logLength : dyadicHalfBand.logLength = Real.log 2 := by
+  dsimp [Primes.Band.logLength, dyadicHalfBand]
+  rw [Finset.sum_singleton, Real.log_one, zero_sub,
+    show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv, neg_neg]
+
+lemma mem_dyadicHalfBand_primes_inv {x : ℝ} (hx : 0 < x) {p : Nat.Primes} :
+    p ∈ dyadicHalfBand.primes (1 / x) ↔ x / 2 ≤ (p.val : ℝ) ∧ (p.val : ℝ) ≤ x := by
+  rw [Primes.Band.mem_primes, Primes.Band.mem_carrier]
+  simp only [dyadicHalfBand, Finset.mem_singleton, exists_eq_left, Set.mem_Icc]
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hm1 := mul_le_mul_of_nonneg_left h1 hx.le
+    have hm2 := mul_le_mul_of_nonneg_left h2 hx.le
+    have heq : x * (1 / x * (p.val : ℝ)) = (p.val : ℝ) := by field_simp [hx.ne']
+    rw [heq] at hm1 hm2
+    exact ⟨by linarith, by linarith⟩
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, ?_⟩
+    · rw [one_div_mul_eq_div, div_le_div_iff₀ (by norm_num) hx]; linarith
+    · rw [one_div_mul_eq_div, div_le_one hx]; exact h2
+
+lemma dyadicHalfBand_primes_subset_primes {x : ℝ} (hx : 0 < x) :
+    dyadicHalfBand.primes (1 / x) ⊆ primes ⌊x⌋₊ := by
+  intro p hp
+  have hle : (p.val : ℝ) ≤ x := (mem_dyadicHalfBand_primes_inv hx |>.mp hp).2
+  exact mem_primes.mpr ((Nat.le_floor_iff hx.le).mpr hle)
+
+/-- Per-prime Frobenius weight upper bound on `dyadicHalfBand.primes (1 / x)` for an abstract
+`ℚ`-Galois field `M : IntermediateField ℚ ℂ` (keeping `M` as a plain variable so tactics never
+unfold `kummerSplittingField` or `NumberField.discr`). -/
+private lemma range1_prime_weight_sum_le
+    (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
+    {η : (𝓞 K₀)ˣ} {ξ : ℂ} (hξ : ξ ^ 2 = ((η : K₀) : ℂ))
+    (ε : (𝓞 K₀)ˣ) (Z₀ : ℕ)
+    (M : IntermediateField ℚ ℂ) [FiniteDimensional ℚ M] [IsGalois ℚ M]
+    (hKM : K₀ ≤ M) (hξM : ξ ∈ M)
+    (hoddM : ∀ ℓ : ℕ, ℓ.Prime → 3 ≤ ℓ → ℓ ≤ Z₀ →
+      primRootComplex ℓ ∈ M ∧ kummerRoot ε ℓ ∈ M)
+    {x : ℝ} (hx_ge2 : 2 ≤ x)
+    (hdiscrK_lt : ((NumberField.discr K₀).natAbs : ℝ) < x / 2)
+    (hZ₀_lt : ((max 2 Z₀ : ℕ) : ℝ) < x / 2) :
+    let goodQ : Finset Gal(M/ℚ) :=
+      (Finset.univ : Finset Gal(M/ℚ)).filter (isKummerGoodFrob K₀ ξ ε Z₀ M)
+    let goodOnes : Nat.Primes → Finset (FinPlace K₀) :=
+      fun p => (ones K₀ p).filter (fun 𝔭 => ∀ ℓ : ℕ, ℓ ≤ Z₀ → ¬ failsAtPrime K₀ 𝔭 ℓ)
+    (∑ g ∈ goodQ, dyadicHalfBand.weight (1 / x) (Primes.primeWeight g)) ≤
+      ((2 * Real.log x) / (x * (Module.finrank ℚ K₀ : ℝ))) *
+        ∑ p ∈ dyadicHalfBand.primes (1 / x), ((goodOnes p).card : ℝ) := by
+  intro goodQ goodOnes
+  have hx_pos : 0 < x := by linarith only [hx_ge2]
+  let i_hom : K₀ →+* M := (IntermediateField.inclusion hKM).toRingHom
+  have hprime_upper :
+      ∀ p ∈ dyadicHalfBand.primes (1 / x),
+        (∑ g ∈ goodQ, Primes.primeWeight g p) ≤
+          ((2 * Real.log x) / (x * (Module.finrank ℚ K₀ : ℝ))) * ((goodOnes p).card : ℝ) := by
+    intro p hp_band
+    obtain ⟨hp_lo, hp_hi⟩ := (mem_dyadicHalfBand_primes_inv hx_pos).mp hp_band
+    have hp_gt_discrK : (NumberField.discr K₀).natAbs < p.val := by
+      have : ((NumberField.discr K₀).natAbs : ℝ) < (p.val : ℝ) := lt_of_lt_of_le hdiscrK_lt hp_lo
+      exact_mod_cast this
+    have hp_gt_Z₀ : max 2 Z₀ < p.val := by
+      have : ((max 2 Z₀ : ℕ) : ℝ) < (p.val : ℝ) := lt_of_lt_of_le hZ₀_lt hp_lo
+      exact_mod_cast this
+    have hmass_le :
+        (∑ g ∈ goodQ, Primes.mass g p) ≤
+          ((goodOnes p).card : ℝ) / (Module.finrank ℚ K₀ : ℝ) := by
+      have hdisj : (goodQ : Set Gal(M/ℚ)).PairwiseDisjoint (fun g => Primes.frobPlaces g p) := by
+        intro g₁ _ g₂ _ hne
+        refine Finset.disjoint_left.mpr fun v hv₁ hv₂ => hne ?_
+        exact (Primes.mem_frobPlaces.mp hv₁).2.unique (Primes.mem_frobPlaces.mp hv₂).2
+      have hsub :
+          goodQ.biUnion (fun g => Primes.frobPlaces g p) ⊆
+            (pPlaces M p.val).filter (fun v => v.comap i_hom ∈ goodOnes p) := by
+        intro v hv
+        rcases Finset.mem_biUnion.mp hv with ⟨g, hg_mem, hvf⟩
+        have hg_good : isKummerGoodFrob K₀ ξ ε Z₀ M g := (Finset.mem_filter.mp hg_mem).2
+        obtain ⟨hvp, hvfrob⟩ := Primes.mem_frobPlaces.mp hvf
+        obtain ⟨hones, hnofail⟩ :=
+          good_comap_of_isKummerGoodFrob K₀ hξ ε Z₀ M hKM hξM hoddM hg_good hp_gt_Z₀ hvp hvfrob
+        exact Finset.mem_filter.mpr ⟨Primes.mem_pPlaces_iff.mpr hvp,
+          Finset.mem_filter.mpr ⟨hones, hnofail⟩⟩
+      have hbi :
+          (∑ g ∈ goodQ, Primes.mass g p) =
+            ∑ v ∈ goodQ.biUnion (fun g => Primes.frobPlaces g p), v.place.weight := by
+        dsimp [Primes.mass]
+        exact (Finset.sum_biUnion hdisj).symm
+      have hpush_C :=
+        congrArg Complex.re
+          (Primes.weight_push i_hom p (fun u => if u ∈ goodOnes p then (1 : ℂ) else 0))
+      simp only [Complex.re_sum, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+        zero_mul, sub_zero] at hpush_C
+      have hpush_L :
+          (∑ v ∈ (pPlaces M p.val).filter (fun v => v.comap i_hom ∈ goodOnes p), v.place.weight) =
+            ∑ v ∈ pPlaces M p.val,
+              v.place.weight * (if v.comap i_hom ∈ goodOnes p then (1 : ℂ) else 0).re := by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun v _ => ?_
+        by_cases h : v.comap i_hom ∈ goodOnes p <;> simp [h]
+      have hpush_R :
+          (∑ u ∈ pPlaces K₀ p.val,
+              u.place.weight * (if u ∈ goodOnes p then (1 : ℂ) else 0).re) =
+            ((goodOnes p).card : ℝ) / (Module.finrank ℚ K₀ : ℝ) := by
+        have hsub_ones : goodOnes p ⊆ pPlaces K₀ p.val :=
+          (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
+        have hrew :
+            (∑ u ∈ pPlaces K₀ p.val,
+                u.place.weight * (if u ∈ goodOnes p then (1 : ℂ) else 0).re) =
+              ∑ u ∈ goodOnes p, u.place.weight := by
+          symm
+          refine (Finset.sum_congr rfl fun u hu => ?_).trans
+            (Finset.sum_subset hsub_ones fun u _ hu => by simp [hu])
+          simp [hu]
+        rw [hrew]
+        have hu_wt : ∀ u ∈ goodOnes p, u.place.weight = 1 / (Module.finrank ℚ K₀ : ℝ) := by
+          intro u hu
+          have hu_ones : u ∈ ones K₀ p := (Finset.mem_filter.mp hu).1
+          have hu_p : u ∈ pPlaces K₀ p.val := (Finset.mem_filter.mp hu_ones).1
+          have hu_f : u.f = 1 := (Finset.mem_filter.mp hu_ones).2
+          have hu_e : u.e = 1 := ramificationIdx_eq_one_of_gt_natAbs_discr p.prop hp_gt_discrK hu_p
+          simp [Place.weight, FinPlace.deg, hu_e, hu_f]
+        rw [Finset.sum_congr rfl hu_wt, Finset.sum_const, nsmul_eq_mul]
+        ring
+      rw [hbi]
+      refine (Finset.sum_le_sum_of_subset_of_nonneg hsub fun v _ _ => v.place.weight_pos.le).trans ?_
+      rw [hpush_L, hpush_C, hpush_R]
+    have hdLog_le : Primes.dLog p ≤ (2 * Real.log x) / x := by
+      unfold Primes.dLog
+      have hp_pos : (0 : ℝ) < (p.val : ℝ) := Nat.cast_pos.mpr p.prop.pos
+      have hlogp_nn : 0 ≤ Real.log (p.val : ℝ) :=
+        Real.log_nonneg (by exact_mod_cast p.prop.one_lt.le)
+      have hlogp_le : Real.log (p.val : ℝ) ≤ Real.log x := Real.log_le_log hp_pos hp_hi
+      have h1 : ((p.val : ℝ) - 1) / (p.val : ℝ) ^ 2 ≤ 1 / (p.val : ℝ) := by
+        rw [div_le_div_iff₀ (pow_pos hp_pos 2) hp_pos]
+        nlinarith only [hp_pos]
+      have h2 : 1 / (p.val : ℝ) ≤ 2 / x := by
+        rw [div_le_div_iff₀ hp_pos hx_pos]
+        linarith only [hp_lo]
+      calc
+        ((p.val : ℝ) - 1) / (p.val : ℝ) ^ 2 * Real.log (p.val : ℝ)
+            ≤ (2 / x) * Real.log x :=
+              mul_le_mul (h1.trans h2) hlogp_le hlogp_nn (by positivity)
+        _ = (2 * Real.log x) / x := by ring
+    calc
+      (∑ g ∈ goodQ, Primes.primeWeight g p)
+          = (∑ g ∈ goodQ, Primes.mass g p) * Primes.dLog p := by
+            dsimp [Primes.primeWeight]; rw [← Finset.sum_mul]
+      _ ≤ (((goodOnes p).card : ℝ) / (Module.finrank ℚ K₀ : ℝ)) * ((2 * Real.log x) / x) :=
+            mul_le_mul hmass_le hdLog_le (Primes.dLog_pos p).le (by positivity)
+      _ = ((2 * Real.log x) / (x * (Module.finrank ℚ K₀ : ℝ))) * ((goodOnes p).card : ℝ) := by
+            ring
+  dsimp [Primes.Band.weight]
+  rw [Finset.sum_comm, Finset.mul_sum]
+  exact Finset.sum_le_sum fun p hp => hprime_upper p hp
+
+private lemma range1_cancel_rhs {x d L S : ℝ} (hx : x ≠ 0) (hd : d ≠ 0) (hL : L ≠ 0) :
+    ((x * d) / (2 * L)) * (((2 * L) / (x * d)) * S) = S := by
+  field_simp [hx, hd, hL]
+
+private lemma range1_cancel_lhs {x d L c_K l2 : ℝ} (hL : L ≠ 0) :
+    ((x * d) / (2 * L)) * (c_K * (l2 / 2)) = (d * c_K * l2 / 4) * x / L := by
+  field_simp [hL]
+  ring
+
+/-- **Range 1 Chebotarev Lower Bound (`range1_chebotarev_lower_bound`)**:
+given an algebraic number field `K₀ : IntermediateField ℚ ℂ`, maximal `2`-power torsion `η : (𝓞 K₀)ˣ`,
+square root `ξ : ℂ` (`ξ^2 = η`), and primitive unit `ε : (𝓞 K₀)ˣ`, there exists a **cutoff-independent**
+constant `c₁ > 0` such that for **every** cutoff `Z₀ : ℕ`, there exists `X₁ ≥ 2` such that for every
+`x ≥ X₁`, the count of degree-one primes `𝔭 ∈ ones K₀ p` with `p ∈ dyadicHalfBand.primes (1 / x)`
+(`x / 2 ≤ p ≤ x`) that do NOT fail unit surjectivity at any prime `ℓ ≤ Z₀` is at least
+`c₁ * x / Real.log x`. -/
+lemma range1_chebotarev_lower_bound
+    (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
+    {a₂ : ℕ} {η : (𝓞 K₀)ˣ} (hη_prim : IsPrimitiveRoot (η : K₀) (2 ^ a₂))
+    (hη_nonsq : ∀ b : K₀, b ^ 2 ≠ (η : K₀))
+    {ξ : ℂ} (hξ : ξ ^ 2 = ((η : K₀) : ℂ))
+    (ε : (𝓞 K₀)ˣ) (hε_prim : ∀ m : ℕ, 2 ≤ m → ∀ b : K₀, b ^ m ≠ (ε : K₀)) :
+    ∃ c₁ : ℝ, 0 < c₁ ∧
+      ∀ Z₀ : ℕ, ∃ X₁ : ℝ, 2 ≤ X₁ ∧
+        ∀ x : ℝ, X₁ ≤ x →
+          c₁ * x / Real.log x ≤
+            ∑ p ∈ dyadicHalfBand.primes (1 / x),
+              (((ones K₀ p).filter
+                (fun 𝔭 => ∀ ℓ : ℕ, ℓ ≤ Z₀ → ¬ failsAtPrime K₀ 𝔭 ℓ)).card : ℝ) := by
+  obtain ⟨c_K, hcK_pos, hKummer⟩ :=
+    kummer_nonsplitting_proportion_ge K₀ hη_prim hη_nonsq hξ ε hε_prim
+  have hdegK_pos : (0 : ℝ) < (Module.finrank ℚ K₀ : ℝ) := by
+    exact_mod_cast (Module.finrank_pos (R := ℚ) (M := K₀))
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
+  let c₁ : ℝ := (Module.finrank ℚ K₀ : ℝ) * c_K * Real.log 2 / 4
+  have hc₁_pos : 0 < c₁ := by dsimp [c₁]; positivity
+  refine ⟨c₁, hc₁_pos, fun Z₀ => ?_⟩
+  -- Abstract `M` via existential witness so tactics never unfold `kummerSplittingField`
+  have hexM :
+      ∃ (M : IntermediateField ℚ ℂ) (_ : FiniteDimensional ℚ M) (_ : IsGalois ℚ M),
+        K₀ ≤ M ∧ ξ ∈ M ∧
+        (∀ ℓ : ℕ, ℓ.Prime → 3 ≤ ℓ → ℓ ≤ Z₀ →
+          primRootComplex ℓ ∈ M ∧ kummerRoot ε ℓ ∈ M) ∧
+        c_K ≤ (((Finset.univ : Finset Gal(M/ℚ)).filter
+          (isKummerGoodFrob K₀ ξ ε Z₀ M)).card : ℝ) / (Fintype.card Gal(M/ℚ) : ℝ) := by
+    obtain ⟨hKM, hξM, hoddM, hpropQ⟩ := hKummer Z₀
+    exact ⟨kummerSplittingField K₀ a₂ ε (max (kummerBaseCutoff K₀ a₂ ε) Z₀),
+      instFiniteDimensionalKummerSplitting K₀ a₂ ε _,
+      instIsGaloisKummerSplitting K₀ a₂ ε _,
+      hKM, hξM, hoddM, hpropQ⟩
+  obtain ⟨M, hfdM, hgalM, hKM, hξM, hoddM, hpropQ⟩ := hexM
+  have _ : FiniteDimensional ℚ M := hfdM
+  have _ : IsGalois ℚ M := hgalM
+  -- Explicitly invoke `Primes.frobAnalytic M` and `Primes.chebotarev M` (Early Draft Feedback #3)
+  have hfrob_an : Primes.FrobAnalytic M := Primes.frobAnalytic M
+  have hcheb : Primes.Chebotarev M := Primes.chebotarev M hfrob_an
+  let goodQ : Finset Gal(M/ℚ) :=
+    (Finset.univ : Finset Gal(M/ℚ)).filter (isKummerGoodFrob K₀ ξ ε Z₀ M)
+  have hdegM_pos : (0 : ℝ) < (Module.finrank ℚ M : ℝ) := by
+    exact_mod_cast (Module.finrank_pos (R := ℚ) (M := M))
+  have hcardGalM : (Fintype.card Gal(M/ℚ) : ℝ) = (Module.finrank ℚ M : ℝ) := by
+    rw [← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank]
+  let c_single : ℝ := (Real.log 2 / 2) / (Module.finrank ℚ M : ℝ)
+  have hc_lt : c_single < dyadicHalfBand.logLength / (Module.finrank ℚ M : ℝ) := by
+    rw [dyadicHalfBand_logLength]
+    dsimp [c_single]
+    exact div_lt_div_of_pos_right (by linarith only [hlog2_pos]) hdegM_pos
+  have hev_s : ∀ᶠ s in 𝓝[>] (0 : ℝ),
+      ∀ g ∈ goodQ, c_single ≤ dyadicHalfBand.weight s (Primes.primeWeight g) :=
+    (Filter.eventually_all_finset goodQ).mpr fun g _ => hcheb.band g dyadicHalfBand hc_lt
+  have htend_inv : Tendsto (fun x : ℝ => 1 / x) atTop (𝓝[>] (0 : ℝ)) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, Filter.eventually_gt_atTop (0 : ℝ) |>.mono fun x hx => one_div_pos.mpr hx⟩
+    simpa only [one_div] using tendsto_inv_atTop_zero
+  have hev_x := htend_inv.eventually hev_s
+  rw [Filter.eventually_atTop] at hev_x
+  obtain ⟨X_cheb, hX_cheb⟩ := hev_x
+  let X₁ : ℝ :=
+    max (max 2 X_cheb)
+      (max (2 * ((NumberField.discr K₀).natAbs : ℝ) + 2) (2 * ((max 2 Z₀ : ℕ) : ℝ) + 2))
+  refine ⟨X₁, (le_max_left 2 X_cheb).trans (le_max_left _ _), fun x hx => ?_⟩
+  have hx_ge2 : 2 ≤ x := ((le_max_left 2 X_cheb).trans (le_max_left _ _)).trans hx
+  have hx_pos : 0 < x := by linarith only [hx_ge2]
+  have hlogx_pos : 0 < Real.log x := Real.log_pos (by linarith only [hx_ge2])
+  have hx_cheb : X_cheb ≤ x := ((le_max_right 2 X_cheb).trans (le_max_left _ _)).trans hx
+  have hdiscrK_lt : ((NumberField.discr K₀).natAbs : ℝ) < x / 2 := by
+    have h1 : 2 * ((NumberField.discr K₀).natAbs : ℝ) + 2 ≤ x :=
+      ((le_max_left _ _).trans (le_max_right _ _)).trans hx
+    linarith only [h1]
+  have hZ₀_lt : ((max 2 Z₀ : ℕ) : ℝ) < x / 2 := by
+    have h1 : 2 * ((max 2 Z₀ : ℕ) : ℝ) + 2 ≤ x :=
+      ((le_max_right _ _).trans (le_max_right _ _)).trans hx
+    linarith only [h1]
+  have hsum_cheb_ge :
+      c_K * (Real.log 2 / 2) ≤
+        ∑ g ∈ goodQ, dyadicHalfBand.weight (1 / x) (Primes.primeWeight g) := by
+    have h1 : (goodQ.card : ℝ) * c_single ≤
+        ∑ g ∈ goodQ, dyadicHalfBand.weight (1 / x) (Primes.primeWeight g) := by
+      rw [← nsmul_eq_mul, ← Finset.sum_const]
+      exact Finset.sum_le_sum fun g hg => hX_cheb x hx_cheb g hg
+    have h2 : c_K * (Real.log 2 / 2) ≤ (goodQ.card : ℝ) * c_single := by
+      dsimp [c_single]
+      have hprop' : c_K ≤ (goodQ.card : ℝ) / (Module.finrank ℚ M : ℝ) := by
+        rwa [← hcardGalM]
+      calc
+        c_K * (Real.log 2 / 2) ≤
+            ((goodQ.card : ℝ) / (Module.finrank ℚ M : ℝ)) * (Real.log 2 / 2) :=
+          mul_le_mul_of_nonneg_right hprop' (by positivity)
+        _ = (goodQ.card : ℝ) * ((Real.log 2 / 2) / (Module.finrank ℚ M : ℝ)) := by ring
+    exact h2.trans h1
+  have htotal_upper :=
+    range1_prime_weight_sum_le K₀ hξ ε Z₀ M hKM hξM hoddM hx_ge2 hdiscrK_lt hZ₀_lt
+  let goodOnes : Nat.Primes → Finset (FinPlace K₀) :=
+    fun p => (ones K₀ p).filter (fun 𝔭 => ∀ ℓ : ℕ, ℓ ≤ Z₀ → ¬ failsAtPrime K₀ 𝔭 ℓ)
+  have hcomb : c_K * (Real.log 2 / 2) ≤
+      ((2 * Real.log x) / (x * (Module.finrank ℚ K₀ : ℝ))) *
+        ∑ p ∈ dyadicHalfBand.primes (1 / x), ((goodOnes p).card : ℝ) :=
+    hsum_cheb_ge.trans htotal_upper
+  have hfac_pos : 0 < (x * (Module.finrank ℚ K₀ : ℝ)) / (2 * Real.log x) := by positivity
+  have hmul := mul_le_mul_of_nonneg_left hcomb hfac_pos.le
+  have hrhs_simp :
+      ((x * (Module.finrank ℚ K₀ : ℝ)) / (2 * Real.log x)) *
+        (((2 * Real.log x) / (x * (Module.finrank ℚ K₀ : ℝ))) *
+          ∑ p ∈ dyadicHalfBand.primes (1 / x), ((goodOnes p).card : ℝ)) =
+        ∑ p ∈ dyadicHalfBand.primes (1 / x), ((goodOnes p).card : ℝ) :=
+    range1_cancel_rhs hx_pos.ne' hdegK_pos.ne' hlogx_pos.ne'
+  have hlhs_simp :
+      ((x * (Module.finrank ℚ K₀ : ℝ)) / (2 * Real.log x)) * (c_K * (Real.log 2 / 2)) =
+        c₁ * x / Real.log x :=
+    range1_cancel_lhs hlogx_pos.ne'
+  rwa [hrhs_simp, hlhs_simp] at hmul
+
+end Section3
 
 end TruthMines.EuclideanNumberFields
 end

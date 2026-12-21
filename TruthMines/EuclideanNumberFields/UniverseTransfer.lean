@@ -14,7 +14,7 @@ Because analytic modules in `TruthMines.Core.NumberTheory` (such as
 headline theorems in `TruthMines.EuclideanNumberFields.Main` quantify universe-polymorphically over
 `(K : Type*) [Field K] [NumberField K]`, this module constructs for any number field `K : Type u` an
 isomorphic `ℚ`-algebra number field `K₀ : Type 0` (`AdjoinRoot (minpoly ℚ pb.gen)`) and proves
-that all Euclidean, PID, unit-group, discriminant, and prime-ideal unit-surjectivity predicates are
+that all Euclidean, unit-group, discriminant, and prime-ideal unit-surjectivity predicates are
 invariant under `K ≃ₐ[ℚ] K₀`.
 -/
 
@@ -52,40 +52,6 @@ theorem isEuclideanDomain_iff_of_ringEquiv {R S : Type*} [CommRing R] [CommRing 
     (f : R ≃+* S) :
     IsEuclideanDomain R ↔ IsEuclideanDomain S :=
   ⟨isEuclideanDomain_of_ringEquiv f, isEuclideanDomain_of_ringEquiv f.symm⟩
-
-/-- Forward transport of `IsPrincipalIdealRing` across a ring isomorphism. -/
-lemma isPrincipalIdealRing_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
-    (g : R ≃+* S) (hR : IsPrincipalIdealRing R) :
-    IsPrincipalIdealRing S := by
-  refine ⟨fun I => ?_⟩
-  obtain ⟨a, ha⟩ := hR.principal (I.comap g.toRingHom)
-  refine ⟨g a, ?_⟩
-  ext x
-  rw [Ideal.mem_span_singleton]
-  constructor
-  · intro hx
-    have hx' : g.symm x ∈ I.comap g.toRingHom := by
-      change g (g.symm x) ∈ I
-      simpa using hx
-    rw [ha, Ideal.mem_span_singleton] at hx'
-    rcases hx' with ⟨c, hc⟩
-    refine ⟨g c, ?_⟩
-    calc
-      x = g (g.symm x) := (g.apply_symm_apply x).symm
-      _ = g (a * c) := by rw [hc]
-      _ = g a * g c := map_mul g a c
-  · rintro ⟨c, rfl⟩
-    have ha_mem : g a ∈ I := by
-      have : a ∈ I.comap g.toRingHom := by
-        rw [ha, Ideal.mem_span_singleton]
-      exact this
-    exact I.mul_mem_right c ha_mem
-
-/-- `IsPrincipalIdealRing` is invariant under ring isomorphism. -/
-theorem isPrincipalIdealRing_iff_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
-    (f : R ≃+* S) :
-    IsPrincipalIdealRing R ↔ IsPrincipalIdealRing S :=
-  ⟨isPrincipalIdealRing_of_ringEquiv f, isPrincipalIdealRing_of_ringEquiv f.symm⟩
 
 /-- Infinitude of the unit group is invariant under ring isomorphism. -/
 theorem infinite_units_iff_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]

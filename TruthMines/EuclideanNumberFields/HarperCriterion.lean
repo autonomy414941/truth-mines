@@ -41,9 +41,10 @@ some `c > 0` and all `x ≥ X₀`, then `IsEuclideanDomain (𝓞 K)`.
    every coprime pair `(α, β)` a stage-2 prime ideal `𝔭 = Ideal.span {π} ∈ stageTwoPrimes K` with
    `β ∣ (π - α)`.
 4. **Harper's Stage-Weighted Motzkin Induction (`harper_murty_criterion`)**:
-   Inducts on the integer complexity measure `μ(β) = 4 * Ω(β) + Λ(β)` (where `wt(π) ∈ {1, 2, 3}`
-   records the minimal prime stage `B₁ ⊆ B₂ ⊆ univ`) to prove `β ∈ motzkinSet (𝓞 K) (μ(β) + 3)` for
-   all nonzero `β ∈ 𝓞 K`, concluding `IsEuclideanDomain (𝓞 K)` by Motzkin's criterion.
+   Inducts on the stage-weighted prime-factorization complexity `stageMeasure K β` (with prime
+   weights `wtPrime K 𝔭 ∈ {5, 6, 7}` recording the minimal stage `B₁ ⊆ B₂ ⊆ univ`) to prove
+   `β ∈ motzkinSet (𝓞 K) (stageMeasure K β + 1)` for all nonzero `β ∈ 𝓞 K`, concluding
+   `IsEuclideanDomain (𝓞 K)` by Motzkin's criterion.
 -/
 
 @[expose] public section
@@ -90,52 +91,6 @@ private lemma stageOneGenerators_mul_unit {K : Type*} [Field K] [NumberField K]
   · exact Or.inl (mul_zero _)
   · exact Or.inr (Or.inl (u.isUnit.mul hu))
   · exact Or.inr (Or.inr ⟨𝔭, hsurj, hspan.trans (span_singleton_unit_mul u x).symm⟩)
-
-/-- Every element of `stageOneGenerators K` belongs to `motzkinSet (𝓞 K) 2`. -/
-private lemma stageOneGenerators_subset_motzkinSet_two (K : Type*) [Field K] [NumberField K] :
-    stageOneGenerators K ⊆ motzkinSet (𝓞 K) 2 := by
-  intro x hx
-  rcases hx with rfl | hu | ⟨𝔭, hsurj, hspan⟩
-  · exact zero_mem_motzkinSet (𝓞 K) 2
-  · exact motzkinSet_subset_succ (𝓞 K) 1 (mem_motzkinSet_one_iff.mpr (Or.inr hu))
-  · have hx_ne : x ≠ 0 := by
-      intro h0
-      apply 𝔭.ne_bot
-      rw [hspan, h0]
-      simp
-    refine Set.mem_union_right _ ⟨hx_ne, fun a => ?_⟩
-    by_cases ha : a ∈ 𝔭.asIdeal
-    · refine ⟨0, zero_mem_motzkinSet (𝓞 K) 1, ?_⟩
-      rw [sub_zero, ← Ideal.mem_span_singleton, ← hspan]
-      exact ha
-    · have _ : 𝔭.asIdeal.IsMaximal := 𝔭.isMaximal
-      let _ : Field (𝓞 K ⧸ 𝔭.asIdeal) := Ideal.Quotient.field 𝔭.asIdeal
-      have hqa_ne : Ideal.Quotient.mk 𝔭.asIdeal a ≠ 0 :=
-        mt Ideal.Quotient.eq_zero_iff_mem.mp ha
-      obtain ⟨u, hu_eq⟩ := hsurj (Units.mk0 (Ideal.Quotient.mk 𝔭.asIdeal a) hqa_ne)
-      refine ⟨(u : 𝓞 K), mem_motzkinSet_one_iff.mpr (Or.inr u.isUnit), ?_⟩
-      rw [← Ideal.mem_span_singleton, ← hspan, ← Ideal.Quotient.eq_zero_iff_mem, map_sub]
-      have hu_val : Ideal.Quotient.mk 𝔭.asIdeal (u : 𝓞 K) = Ideal.Quotient.mk 𝔭.asIdeal a :=
-        congrArg Units.val hu_eq
-      rw [hu_val, sub_self]
-
-/-- Every principal generator of a prime ideal in `stageTwoPrimes K` belongs to
-`motzkinSet (𝓞 K) 3`. -/
-private lemma generator_mem_motzkinSet_three_of_stageTwo {K : Type*} [Field K] [NumberField K]
-    {𝔭 : HeightOneSpectrum (𝓞 K)} (h𝔭 : 𝔭 ∈ stageTwoPrimes K)
-    {π : 𝓞 K} (hspan : 𝔭.asIdeal = Ideal.span ({π} : Set (𝓞 K))) :
-    π ∈ motzkinSet (𝓞 K) 3 := by
-  have hπ_ne : π ≠ 0 := by
-    intro h0
-    apply 𝔭.ne_bot
-    rw [hspan, h0]
-    simp
-  refine Set.mem_union_right _ ⟨hπ_ne, fun a => ?_⟩
-  obtain ⟨r, hr, hmem⟩ := h𝔭 a
-  refine ⟨r, stageOneGenerators_subset_motzkinSet_two K hr, ?_⟩
-  rw [← Ideal.mem_span_singleton, ← hspan]
-  have hneg : -(r - a) ∈ 𝔭.asIdeal := 𝔭.asIdeal.neg_mem hmem
-  simpa only [neg_sub] using hneg
 
 /-- If `𝔭 ∉ stageTwoPrimes K` and `A ⊆ stageOneGenerators K`, then `A` misses at least
 `Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range` residue classes in `𝓞 K ⧸ 𝔭.asIdeal`. -/
