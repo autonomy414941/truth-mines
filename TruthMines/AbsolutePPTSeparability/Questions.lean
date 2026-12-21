@@ -22,6 +22,8 @@ N. Johnston, and V. Russo, *"Is Absolute Separability Determined by the Partial 
 
 set_option autoImplicit false
 
+open TruthMines.Core.InformationTheory.Quantum
+
 namespace TruthMines.AbsolutePPTSeparability
 
 /-- **Arunachalam–Johnston–Russo All-Dimension Werner State APPT Characterization (2015, §6.1)**:
@@ -50,8 +52,8 @@ def AllDimensionTraceNormCovarianceMatrixAPPTNonDetection : Prop :=
       ∀ {A : Fin kA → Matrix (Fin m) (Fin m) ℂ} {B : Fin kB → Matrix (Fin n) (Fin n) ℂ},
         IsOrthonormalHermitianFamily A → IsOrthonormalHermitianFamily B →
         (nuclearNorm (crossCovarianceMatrix ρ A B)) ^ 2 ≤
-          (1 - (partialTraceB ρ * partialTraceB ρ).trace.re) *
-            (1 - (partialTraceA ρ * partialTraceA ρ).trace.re)
+          (1 - (partialTraceRight ρ * partialTraceRight ρ).trace.re) *
+            (1 - (partialTraceLeft ρ * partialTraceLeft ρ).trace.re)
 
 theorem allDimensionTraceNormCovarianceMatrixAPPTNonDetection_proved :
     AllDimensionTraceNormCovarianceMatrixAPPTNonDetection := by

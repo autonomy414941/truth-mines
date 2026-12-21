@@ -35,6 +35,8 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
+open TruthMines.Core.InformationTheory.Quantum
+
 namespace TruthMines.AbsolutePPTSeparability
 
 /-- Traceless part `X - (Re Tr(X) / d) • 1` of a `d × d` complex matrix `X`. -/
@@ -389,53 +391,6 @@ theorem cmcLegendreWitness_pureProductState_nonneg
   rw [heq]
   exact hQ_nn
 
-theorem partialTraceB_posSemidef {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.PosSemidef) :
-    (partialTraceB ρ).PosSemidef := by
-  rw [Matrix.posSemidef_iff_dotProduct_mulVec] at hρ ⊢
-  refine ⟨partialTraceB_isHermitian hρ.1, fun x => ?_⟩
-  let v : β → α × β → ℂ := fun j p => if p.2 = j then x p.1 else 0
-  have heq : star x ⬝ᵥ (partialTraceB ρ).mulVec x =
-      ∑ j : β, star (v j) ⬝ᵥ ρ.mulVec (v j) := by
-    have hLHS : star x ⬝ᵥ (partialTraceB ρ).mulVec x =
-        ∑ i₁ : α, ∑ i₂ : α, ∑ j : β, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) := by
-      simp only [dotProduct, Matrix.mulVec, partialTraceB_apply, Pi.star_apply]
-      refine Finset.sum_congr rfl fun i₁ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i₂ _ => ?_
-      rw [Finset.sum_mul, Finset.mul_sum]
-    have hRHS : (∑ j : β, star (v j) ⬝ᵥ ρ.mulVec (v j)) =
-        ∑ j : β, ∑ i₁ : α, ∑ i₂ : α, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) := by
-      refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [dotProduct, Matrix.mulVec, Pi.star_apply, v, Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun i₁ _ => ?_
-      rw [Finset.sum_eq_single j]
-      · simp only [↓reduceIte]
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i₂ _ => ?_
-        congr 1
-        rw [Finset.sum_eq_single j]
-        · simp
-        · intro k _ hk; simp [hk]
-        · intro h; exact (h (Finset.mem_univ _)).elim
-      · intro k _ hk; simp [hk]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    calc star x ⬝ᵥ (partialTraceB ρ).mulVec x
-        = ∑ i₁ : α, ∑ i₂ : α, ∑ j : β, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) := hLHS
-      _ = ∑ i₁ : α, ∑ j : β, ∑ i₂ : α, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) :=
-          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      _ = ∑ j : β, ∑ i₁ : α, ∑ i₂ : α, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) :=
-          Finset.sum_comm
-      _ = ∑ j : β, star (v j) ⬝ᵥ ρ.mulVec (v j) := hRHS.symm
-  rw [heq]
-  exact Finset.sum_nonneg fun j _ => hρ.2 (v j)
-
-theorem partialTraceA_posSemidef {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
-    {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.PosSemidef) :
-    (partialTraceA ρ).PosSemidef := by
-  rw [← partialTraceB_swapBipartite]
-  exact partialTraceB_posSemidef (swapBipartite_posSemidef hρ)
-
 theorem purity_le_one_of_isQuantumState {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Matrix α α ℂ} (hσ : IsQuantumState σ) :
     (σ * σ).trace.re ≤ 1 := by
@@ -560,18 +515,18 @@ theorem diag_sum_sq_le_of_cmcLegendreWitness_nonneg
     {A : ι → Matrix (Fin m) (Fin m) ℂ} {B : ι → Matrix (Fin n) (Fin n) ℂ}
     (hA : IsOrthonormalHermitianFamily A) (hB : IsOrthonormalHermitianFamily B)
     (hW_nn : ∀ {α : ℝ}, 0 < α →
-      0 ≤ (ρ * cmcLegendreWitness α (tracelessPart (partialTraceB ρ))
-        (tracelessPart (partialTraceA ρ)) A B).trace.re)
+      0 ≤ (ρ * cmcLegendreWitness α (tracelessPart (partialTraceRight ρ))
+        (tracelessPart (partialTraceLeft ρ)) A B).trace.re)
     (hS_nn : 0 ≤ ∑ s : ι, crossCovarianceMatrix ρ A B s s) :
     (∑ s : ι, crossCovarianceMatrix ρ A B s s) ^ 2 ≤
-      (1 - (partialTraceB ρ * partialTraceB ρ).trace.re) *
-        (1 - (partialTraceA ρ * partialTraceA ρ).trace.re) := by
-  let ρA := partialTraceB ρ
-  let ρB := partialTraceA ρ
+      (1 - (partialTraceRight ρ * partialTraceRight ρ).trace.re) *
+        (1 - (partialTraceLeft ρ * partialTraceLeft ρ).trace.re) := by
+  let ρA := partialTraceRight ρ
+  let ρB := partialTraceLeft ρ
   have hρA_st : IsQuantumState ρA :=
-    ⟨partialTraceB_posSemidef hρ.1, by rw [partialTraceB_trace, hρ.2]⟩
+    ⟨posSemidef_partialTraceRight hρ.1, by rw [trace_partialTraceRight, hρ.2]⟩
   have hρB_st : IsQuantumState ρB :=
-    ⟨partialTraceA_posSemidef hρ.1, by rw [partialTraceA_trace, hρ.2]⟩
+    ⟨posSemidef_partialTraceLeft hρ.1, by rw [trace_partialTraceLeft, hρ.2]⟩
   let PA : ℝ := 1 - (ρA * ρA).trace.re
   let PB : ℝ := 1 - (ρB * ρB).trace.re
   have hPA_nn : 0 ≤ PA := sub_nonneg.mpr (purity_le_one_of_isQuantumState hρA_st)
@@ -714,18 +669,18 @@ theorem nuclearNorm_crossCovarianceMatrix_sq_le_of_isSeparableState
     {A : κA → Matrix (Fin m) (Fin m) ℂ} {B : κB → Matrix (Fin n) (Fin n) ℂ}
     (hA : IsOrthonormalHermitianFamily A) (hB : IsOrthonormalHermitianFamily B) :
     (nuclearNorm (crossCovarianceMatrix ρ A B)) ^ 2 ≤
-      (1 - (partialTraceB ρ * partialTraceB ρ).trace.re) *
-        (1 - (partialTraceA ρ * partialTraceA ρ).trace.re) := by
+      (1 - (partialTraceRight ρ * partialTraceRight ρ).trace.re) *
+        (1 - (partialTraceLeft ρ * partialTraceLeft ρ).trace.re) := by
   rcases exists_orthonormal_diag_sum_eq_nuclearNorm ρ hA hB with ⟨S, A', B', hA', hB', hnorm⟩
   rw [hnorm]
-  have hXA_h : (tracelessPart (partialTraceB ρ)).IsHermitian :=
-    tracelessPart_isHermitian (partialTraceB_isHermitian hρ_st.1.isHermitian)
-  have hXA_0 : (tracelessPart (partialTraceB ρ)).trace = 0 :=
-    tracelessPart_trace_eq_zero hm (partialTraceB_isHermitian hρ_st.1.isHermitian)
-  have hXB_h : (tracelessPart (partialTraceA ρ)).IsHermitian :=
-    tracelessPart_isHermitian (partialTraceA_isHermitian hρ_st.1.isHermitian)
-  have hXB_0 : (tracelessPart (partialTraceA ρ)).trace = 0 :=
-    tracelessPart_trace_eq_zero hn (partialTraceA_isHermitian hρ_st.1.isHermitian)
+  have hXA_h : (tracelessPart (partialTraceRight ρ)).IsHermitian :=
+    tracelessPart_isHermitian (isHermitian_partialTraceRight hρ_st.1.isHermitian)
+  have hXA_0 : (tracelessPart (partialTraceRight ρ)).trace = 0 :=
+    tracelessPart_trace_eq_zero hm (isHermitian_partialTraceRight hρ_st.1.isHermitian)
+  have hXB_h : (tracelessPart (partialTraceLeft ρ)).IsHermitian :=
+    tracelessPart_isHermitian (isHermitian_partialTraceLeft hρ_st.1.isHermitian)
+  have hXB_0 : (tracelessPart (partialTraceLeft ρ)).trace = 0 :=
+    tracelessPart_trace_eq_zero hn (isHermitian_partialTraceLeft hρ_st.1.isHermitian)
   refine diag_sum_sq_le_of_cmcLegendreWitness_nonneg hm hn hρ_st hA' hB' ?_ ?_
   · intro α hα
     exact trace_mul_nonneg_of_isSeparableState hρ_sep fun hψ hφ =>

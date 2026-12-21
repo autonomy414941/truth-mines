@@ -58,6 +58,8 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
+open TruthMines.Core.InformationTheory.Quantum
+
 namespace TruthMines.AbsolutePPTSeparability
 
 /-- Every absolutely PPT state is in particular PPT (evaluating at `U = 1 ∈ U(α × β)`). -/
@@ -75,19 +77,19 @@ private theorem diag_sum_sq_le_of_isAbsolutelyPPT_le
     (hA : IsOrthonormalHermitianFamily A) (hB : IsOrthonormalHermitianFamily B)
     (hS_nn : 0 ≤ ∑ s : ι, crossCovarianceMatrix ρ A B s s) :
     (∑ s : ι, crossCovarianceMatrix ρ A B s s) ^ 2 ≤
-      (1 - (partialTraceB ρ * partialTraceB ρ).trace.re) *
-        (1 - (partialTraceA ρ * partialTraceA ρ).trace.re) := by
+      (1 - (partialTraceRight ρ * partialTraceRight ρ).trace.re) *
+        (1 - (partialTraceLeft ρ * partialTraceLeft ρ).trace.re) := by
   have hm1 : 1 ≤ m := by omega
   have hn2 : 2 ≤ n := le_trans hm hmn
   have hn1 : 1 ≤ n := by omega
-  have hXA_h : (tracelessPart (partialTraceB ρ)).IsHermitian :=
-    tracelessPart_isHermitian (partialTraceB_isHermitian hρ.1.1.isHermitian)
-  have hXA_0 : (tracelessPart (partialTraceB ρ)).trace = 0 :=
-    tracelessPart_trace_eq_zero hm1 (partialTraceB_isHermitian hρ.1.1.isHermitian)
-  have hXB_h : (tracelessPart (partialTraceA ρ)).IsHermitian :=
-    tracelessPart_isHermitian (partialTraceA_isHermitian hρ.1.1.isHermitian)
-  have hXB_0 : (tracelessPart (partialTraceA ρ)).trace = 0 :=
-    tracelessPart_trace_eq_zero hn1 (partialTraceA_isHermitian hρ.1.1.isHermitian)
+  have hXA_h : (tracelessPart (partialTraceRight ρ)).IsHermitian :=
+    tracelessPart_isHermitian (isHermitian_partialTraceRight hρ.1.1.isHermitian)
+  have hXA_0 : (tracelessPart (partialTraceRight ρ)).trace = 0 :=
+    tracelessPart_trace_eq_zero hm1 (isHermitian_partialTraceRight hρ.1.1.isHermitian)
+  have hXB_h : (tracelessPart (partialTraceLeft ρ)).IsHermitian :=
+    tracelessPart_isHermitian (isHermitian_partialTraceLeft hρ.1.1.isHermitian)
+  have hXB_0 : (tracelessPart (partialTraceLeft ρ)).trace = 0 :=
+    tracelessPart_trace_eq_zero hn1 (isHermitian_partialTraceLeft hρ.1.1.isHermitian)
   refine diag_sum_sq_le_of_cmcLegendreWitness_nonneg hm1 hn1 hρ.1 hA hB ?_ hS_nn
   intro α hα
   rcases cmcLegendreWitness_frobenius_le_three hm hmn hne22 hα hXA_h hXA_0 hXB_h hXB_0 hA hB
@@ -109,8 +111,8 @@ theorem nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT
     {A : κA → Matrix (Fin m) (Fin m) ℂ} {B : κB → Matrix (Fin n) (Fin n) ℂ}
     (hA : IsOrthonormalHermitianFamily A) (hB : IsOrthonormalHermitianFamily B) :
     (nuclearNorm (crossCovarianceMatrix ρ A B)) ^ 2 ≤
-      (1 - (partialTraceB ρ * partialTraceB ρ).trace.re) *
-        (1 - (partialTraceA ρ * partialTraceA ρ).trace.re) := by
+      (1 - (partialTraceRight ρ * partialTraceRight ρ).trace.re) *
+        (1 - (partialTraceLeft ρ * partialTraceLeft ρ).trace.re) := by
   by_cases h22 : m = 2 ∧ n = 2
   · obtain ⟨rfl, rfl⟩ := h22
     exact twoQubit_nuclearNorm_crossCovarianceMatrix_sq_le_of_isPPT
@@ -133,7 +135,7 @@ theorem nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT
         rwa [← hdiag_swap]
       have hswap := diag_sum_sq_le_of_isAbsolutelyPPT_le hn hnm hne_nm
         (isAbsolutelyPPT_swapBipartite hρ) hB' hA' hS_swap_nn
-      rw [partialTraceB_swapBipartite, partialTraceA_swapBipartite, mul_comm] at hswap
+      rw [partialTraceRight_swapBipartite, partialTraceLeft_swapBipartite, mul_comm] at hswap
       exact hswap
 
 /-- Direct non-detection form: no finite orthonormal Hermitian observable pair `(A, B)` can witness
@@ -145,8 +147,8 @@ theorem not_covarianceMatrixCriterion_violation_of_isAbsolutelyPPT
     {ρ : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ} (hρ : IsAbsolutelyPPT ρ)
     {A : κA → Matrix (Fin m) (Fin m) ℂ} {B : κB → Matrix (Fin n) (Fin n) ℂ}
     (hA : IsOrthonormalHermitianFamily A) (hB : IsOrthonormalHermitianFamily B) :
-    ¬ ((1 - (partialTraceB ρ * partialTraceB ρ).trace.re) *
-        (1 - (partialTraceA ρ * partialTraceA ρ).trace.re) <
+    ¬ ((1 - (partialTraceRight ρ * partialTraceRight ρ).trace.re) *
+        (1 - (partialTraceLeft ρ * partialTraceLeft ρ).trace.re) <
       (nuclearNorm (crossCovarianceMatrix ρ A B)) ^ 2) :=
   not_lt.mpr (nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT hm hn hρ hA hB)
 
