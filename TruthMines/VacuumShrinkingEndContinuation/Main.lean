@@ -5,6 +5,7 @@ public import TruthMines.VacuumShrinkingEndContinuation.BianchiStress
 public import TruthMines.VacuumShrinkingEndContinuation.RankedBianchi
 public import TruthMines.VacuumShrinkingEndContinuation.RankedCurvCurrent
 public import TruthMines.VacuumShrinkingEndContinuation.ChartPullback
+public import TruthMines.VacuumShrinkingEndContinuation.CollarReduction
 
 /-!
 # Scale-Invariant Continuation at a Shrinking Four-Dimensional Vacuum End
@@ -105,6 +106,7 @@ theorem shrinking_vacuum_end_continuation.{u} (Λ : ℝ) (hΛ : (2 : ℝ) ≤ Λ
           HasSmallLogDeformationAvg4 dev R Φ ε →
           ∃ p : M, ∀ O ∈ nhds p, ∃ a : ℝ, 0 < a ∧
             ∀ q ∈ shrinkingCone4 R, -a < q 0 → Φ q ∈ O := by
+  apply shrinking_window_reduces_to_strictly_outflowing Λ hΛ
   sorry
 
 end TruthMines.VacuumShrinkingEndContinuation
