@@ -39,11 +39,13 @@ open scoped BigOperators AbstractMeasure Topology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.OrdinarySymbolMeasure
 
-private def children (p n : ℕ) : Fin (p ^ n) × Fin p ≃ Fin (p ^ (n + 1)) :=
+/-- The finer residue classes numbered by parent and extra p-adic digit. -/
+def residueChildren (p n : ℕ) : Fin (p ^ n) × Fin p ≃ Fin (p ^ (n + 1)) :=
   (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (finCongr (pow_succ' p n).symm))
 
-private theorem children_val (p n : ℕ) (a : Fin (p ^ n)) (j : Fin p) :
-    (children p n (a,j)).val = a.val + p ^ n * j.val := rfl
+/-- The canonical representative of a parent residue with its extra digit. -/
+theorem residueChildren_val (p n : ℕ) (a : Fin (p ^ n)) (j : Fin p) :
+    (residueChildren p n (a,j)).val = a.val + p ^ n * j.val := rfl
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -52,21 +54,21 @@ private def residueSum (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p]) (n : ℕ)
   ∑ a : Fin (p ^ n), M n a * f (a.val : ℤ_[p])
 
 private theorem residueSum_step (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
-    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (children p n (a,j)))
+    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (residueChildren p n (a,j)))
     (n : ℕ) (f : C(ℤ_[p], ℤ_[p])) :
     residueSum M (n + 1) f - residueSum M n f =
       ∑ a : Fin (p ^ n), ∑ j : Fin p,
-        M (n + 1) (children p n (a,j)) *
-          (f ((children p n (a,j)).val : ℤ_[p]) - f (a.val : ℤ_[p])) := by
+        M (n + 1) (residueChildren p n (a,j)) *
+          (f ((residueChildren p n (a,j)).val : ℤ_[p]) - f (a.val : ℤ_[p])) := by
   have hone : residueSum M (n + 1) f =
       ∑ a : Fin (p ^ n), ∑ j : Fin p,
-        M (n + 1) (children p n (a,j)) * f ((children p n (a,j)).val : ℤ_[p]) := by
+        M (n + 1) (residueChildren p n (a,j)) * f ((residueChildren p n (a,j)).val : ℤ_[p]) := by
     unfold residueSum
-    rw [← Equiv.sum_comp (children p n) (fun b => M (n + 1) b * f (b.val : ℤ_[p])),
+    rw [← Equiv.sum_comp (residueChildren p n) (fun b => M (n + 1) b * f (b.val : ℤ_[p])),
       Fintype.sum_prod_type]
   have hzero : residueSum M n f =
       ∑ a : Fin (p ^ n), ∑ j : Fin p,
-        M (n + 1) (children p n (a,j)) * f (a.val : ℤ_[p]) := by
+        M (n + 1) (residueChildren p n (a,j)) * f (a.val : ℤ_[p]) := by
     unfold residueSum
     refine Finset.sum_congr rfl (fun a _ => ?_)
     rw [hM n a, Finset.sum_mul]
@@ -86,8 +88,8 @@ private theorem residueSum_norm (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
     (f.norm_coe_le_norm _)
 
 private theorem child_dist_le (n : ℕ) (a : Fin (p ^ n)) (j : Fin p) :
-    dist ((children p n (a,j)).val : ℤ_[p]) (a.val : ℤ_[p]) ≤ ‖(p : ℤ_[p])‖ ^ n := by
-  rw [dist_eq_norm, children_val, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
+    dist ((residueChildren p n (a,j)).val : ℤ_[p]) (a.val : ℤ_[p]) ≤ ‖(p : ℤ_[p])‖ ^ n := by
+  rw [dist_eq_norm, residueChildren_val, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
     add_sub_cancel_left, norm_mul, norm_pow]
   exact mul_le_of_le_one_right (pow_nonneg (norm_nonneg _) _) (PadicInt.norm_le_one _)
 
@@ -99,7 +101,7 @@ private theorem norm_p_pow_tendsto :
   exact tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) hp
 
 private theorem residueSum_cauchy (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
-    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (children p n (a,j)))
+    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (residueChildren p n (a,j)))
     (f : C(ℤ_[p], ℤ_[p])) : CauchySeq (fun n => residueSum M n f) := by
   refine Metric.cauchySeq_iff'.mpr (fun ε hε => ?_)
   obtain ⟨δ, hδ, huf⟩ :=
@@ -126,7 +128,7 @@ private theorem residueSum_cauchy (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
       (max_lt (hstep n hn) hind)
 
 private theorem exists_measure_of_residue_masses (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
-    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (children p n (a,j))) :
+    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (residueChildren p n (a,j))) :
     ∃ μ : D(ℤ_[p], ℤ_[p]), ∀ f : C(ℤ_[p], ℤ_[p]),
       Tendsto (fun n => residueSum M n f) atTop (𝓝 (μ f)) := by
   choose L hL using fun f : C(ℤ_[p], ℤ_[p]) =>
@@ -174,7 +176,8 @@ theorem cylinderIndicator_apply (n : ℕ) (a : Fin (p ^ n)) (x : ℤ_[p]) :
   · rw [ite_eq_left h, Set.indicator_of_mem ((mem_cylinderSet n a x).mpr h)]
   · rw [ite_eq_right h, Set.indicator_of_notMem (fun hx => h ((mem_cylinderSet n a x).mp hx))]
 
-private theorem cylinderIndicator_at_repr (n : ℕ) (a b : Fin (p ^ n)) :
+/-- A cylinder indicator is the Kronecker delta on canonical representatives. -/
+theorem cylinderIndicator_at_repr (n : ℕ) (a b : Fin (p ^ n)) :
     cylinderIndicator n a (b.val : ℤ_[p]) = if b = a then 1 else 0 := by
   rw [cylinderIndicator_apply, map_natCast]
   have hiff : (b.val : ZMod (p ^ n)) = (a.val : ZMod (p ^ n)) ↔ b = a := by
@@ -188,14 +191,14 @@ private theorem cylinderIndicator_at_repr (n : ℕ) (a b : Fin (p ^ n)) :
 
 private theorem cylinderIndicator_child (n k : ℕ) (hk : n ≤ k) (a : Fin (p ^ n))
     (b : Fin (p ^ k)) (j : Fin p) :
-    cylinderIndicator n a ((children p k (b,j)).val : ℤ_[p]) =
+    cylinderIndicator n a ((residueChildren p k (b,j)).val : ℤ_[p]) =
       cylinderIndicator n a (b.val : ℤ_[p]) := by
-  rw [cylinderIndicator_apply, cylinderIndicator_apply, map_natCast, map_natCast, children_val,
+  rw [cylinderIndicator_apply, cylinderIndicator_apply, map_natCast, map_natCast, residueChildren_val,
     Nat.cast_add, Nat.cast_mul,
     (ZMod.natCast_eq_zero_iff (p^k) (p^n)).mpr (pow_dvd_pow p hk), zero_mul, add_zero]
 
 private theorem residueSum_cylinderIndicator (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
-    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (children p n (a,j)))
+    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (residueChildren p n (a,j)))
     (n : ℕ) (a : Fin (p ^ n)) (k : ℕ) (hk : n ≤ k) :
     residueSum M k (cylinderIndicator n a) = M n a := by
   induction k, hk using Nat.le_induction with
@@ -208,7 +211,7 @@ private theorem residueSum_cylinderIndicator (M : ∀ n : ℕ, Fin (p ^ n) → �
     exact (sub_eq_zero.mp hs).trans ih
 
 private theorem exists_measure_of_residue_masses_spec (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
-    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (children p n (a,j))) :
+    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (residueChildren p n (a,j))) :
     ∃ μ : D(ℤ_[p], ℤ_[p]), ∀ n a, μ (cylinderIndicator n a) = M n a := by
   obtain ⟨μ, hμ⟩ := exists_measure_of_residue_masses M hM
   refine ⟨μ, fun n a => tendsto_nhds_unique (hμ (cylinderIndicator n a)) ?_⟩
@@ -223,6 +226,34 @@ private theorem residueIndex_cast (n : ℕ) (x : ℤ_[p]) :
     ((residueIndex n x).val : ZMod (p ^ n)) = PadicInt.toZModPow n x := by
   let _ : NeZero (p ^ n) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
   exact ZMod.natCast_zmod_val _
+
+/-- A residue cylinder is the disjoint sum of its p finer cylinders. -/
+theorem cylinderIndicator_sum_residueChildren (n : ℕ) (a : Fin (p^n)) :
+    cylinderIndicator n a = ∑ j : Fin p, cylinderIndicator (n+1) (residueChildren p n (a,j)) := by
+  classical
+  ext x
+  obtain ⟨⟨b,j⟩, hb⟩ := (residueChildren p n).surjective (residueIndex (n+1) x)
+  have hx : PadicInt.toZModPow (n+1) x = ((residueChildren p n (b,j)).val : ZMod (p^(n+1))) := by
+    rw [hb, residueIndex_cast]
+  have hxp : PadicInt.toZModPow n x = (b.val : ZMod (p^n)) := by
+    have hcomp := DFunLike.congr_fun
+      (PadicInt.zmod_cast_comp_toZModPow n (n+1) (Nat.le_succ n)) x
+    change ZMod.castHom (pow_dvd_pow p (Nat.le_succ n)) (ZMod (p^n)) (PadicInt.toZModPow (n+1) x) = _ at hcomp
+    rw [← hcomp, hx, map_natCast, residueChildren_val, Nat.cast_add, Nat.cast_mul,
+      (ZMod.natCast_eq_zero_iff _ _).mpr (dvd_refl (p^n)), zero_mul, add_zero]
+  rw [cylinderIndicator_apply, hxp, ← map_natCast (PadicInt.toZModPow n) b.val,
+    ← cylinderIndicator_apply, cylinderIndicator_at_repr]
+  simp only [ContinuousMap.sum_apply]
+  have hstep (i : Fin p) : cylinderIndicator (n+1) (residueChildren p n (a,i)) x =
+      if (b,j) = (a,i) then 1 else 0 := by
+    rw [cylinderIndicator_apply, hx, ← map_natCast (PadicInt.toZModPow (n+1)) (residueChildren p n (b,j)).val,
+      ← cylinderIndicator_apply, cylinderIndicator_at_repr]
+    simp only [Equiv.apply_eq_iff_eq]
+  simp_rw [hstep]
+  by_cases h : b = a
+  · subst b
+    simp [Prod.mk.injEq, eq_comm (a := j)]
+  · simp [Prod.mk.injEq,h]
 
 private def residueStep (n : ℕ) (f : C(ℤ_[p], ℤ_[p])) : C(ℤ_[p], ℤ_[p]) :=
   ∑ a : Fin (p ^ n), f (a.val : ℤ_[p]) • cylinderIndicator n a
@@ -275,7 +306,7 @@ theorem measure_ext_cylinders {μ ν : D(ℤ_[p], ℤ_[p])}
   exact tendsto_nhds_unique hμ (hν.congr' (Eventually.of_forall (fun n => (he n).symm)))
 
 private theorem existsUnique_measure_of_residue_masses (M : ∀ n : ℕ, Fin (p ^ n) → ℤ_[p])
-    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (children p n (a,j))) :
+    (hM : ∀ n a, M n a = ∑ j : Fin p, M (n + 1) (residueChildren p n (a,j))) :
     ∃! μ : D(ℤ_[p], ℤ_[p]), ∀ n a, μ (cylinderIndicator n a) = M n a := by
   obtain ⟨μ, hμ⟩ := exists_measure_of_residue_masses_spec M hM
   exact ⟨μ, hμ, fun ν hν => measure_ext_cylinders (fun n a => (hν n a).trans (hμ n a).symm)⟩
@@ -384,7 +415,8 @@ private theorem translationCusp_infty (k : ℤ) :
   rw [translationCusp_val, maninCuspAt_one_val]
   rfl
 
-private theorem symbolAt_add_int (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
+/-- Translating the rational endpoint by an integer does not change its symbol from infinity. -/
+theorem symbolAt_add_int (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
     (q : ℚ) (k : ℤ) : symbolAt N φ (q + k) = symbolAt N φ q := by
   have h := cuspQ_translAct N k
     (cuspDivisorFromInfty (rationalCusp q) - cuspDivisorFromInfty (maninCuspAt 1))
@@ -399,14 +431,14 @@ private theorem symbolAt_add_int (N : ℕ) (φ : WeightTwoSymbols (Gamma0Project
 private def sampledCusp (p n a : ℕ) : ℚ := (a : ℚ)/(p : ℚ)^n
 
 private theorem sampledCusp_child (n : ℕ) (a : Fin (p^n)) (j : Fin p) :
-    sampledCusp p (n+1) (children p n (a,j)).val =
+    sampledCusp p (n+1) (residueChildren p n (a,j)).val =
       (sampledCusp p n a.val + j.val)/p := by
   have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  simp only [sampledCusp, children_val, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, pow_succ]
+  simp only [sampledCusp, residueChildren_val, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, pow_succ]
   field_simp [hp]
 
 private theorem sampledCusp_p_mul_child (n : ℕ) (a : Fin (p^n)) (j : Fin p) :
-    (p : ℚ) * sampledCusp p (n+1) (children p n (a,j)).val =
+    (p : ℚ) * sampledCusp p (n+1) (residueChildren p n (a,j)).val =
       sampledCusp p n a.val + j.val := by
   have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   rw [sampledCusp_child]
@@ -467,7 +499,7 @@ private theorem ordinarySymbolMass_refine {N : ℕ} (hcop : Nat.Coprime N p)
     (α : ℤ_[p]ˣ) (hα : (α : ℤ_[p])^2 - a * (α : ℤ_[p]) + p = 0)
     (n : ℕ) (r : Fin (p^n)) :
     ordinarySymbolMass N φ α n r =
-      ∑ j : Fin p, ordinarySymbolMass N φ α (n+1) (children p n (r,j)) := by
+      ∑ j : Fin p, ordinarySymbolMass N φ α (n+1) (residueChildren p n (r,j)) := by
   let A : ℤ_[p] := α
   let B : ℤ_[p] := ((α⁻¹ : ℤ_[p]ˣ) : ℤ_[p])
   have hAB : A * B = 1 := by simp [A, B]
@@ -486,7 +518,7 @@ private theorem ordinarySymbolMass_refine {N : ℕ} (hcop : Nat.Coprime N p)
     cases p with
     | zero => exact ((Fact.out : Nat.Prime 0).ne_zero rfl).elim
     | succ p => rfl
-  have hS : (∑ j : Fin p, F (sampledCusp p (n+1) (children p n (r,j)).val)) =
+  have hS : (∑ j : Fin p, F (sampledCusp p (n+1) (residueChildren p n (r,j)).val)) =
       a * F q - F ((p : ℚ)*q) := by
     calc
       _ = ∑ j : Fin p, F ((q + (e j).val)/p) := by
@@ -497,16 +529,16 @@ private theorem ordinarySymbolMass_refine {N : ℕ} (hcop : Nat.Coprime N p)
         have h := symbolAt_Hecke_eigenrelation hcop φ a hφ q
         change a * F q = F ((p : ℚ)*q) + ∑ b : ZMod p, F ((q + b.val)/p) at h
         linear_combination -h
-  have hshift (j : Fin p) : F ((p : ℚ)*sampledCusp p (n+1) (children p n (r,j)).val) = F q := by
+  have hshift (j : Fin p) : F ((p : ℚ)*sampledCusp p (n+1) (residueChildren p n (r,j)).val) = F q := by
     rw [sampledCusp_p_mul_child]
     simpa only [F, q, Int.cast_natCast] using symbolAt_add_int N φ q (j.val : ℤ)
   symm
   calc
     _ = ∑ j : Fin p,
-        B^(n+1) * (F (sampledCusp p (n+1) (children p n (r,j)).val) - B * F q) := by
+        B^(n+1) * (F (sampledCusp p (n+1) (residueChildren p n (r,j)).val) - B * F q) := by
       change ∑ j : Fin p, B^(n+1) *
-        (F (sampledCusp p (n+1) (children p n (r,j)).val) -
-          B * F ((p : ℚ)*sampledCusp p (n+1) (children p n (r,j)).val)) = _
+        (F (sampledCusp p (n+1) (residueChildren p n (r,j)).val) -
+          B * F ((p : ℚ)*sampledCusp p (n+1) (residueChildren p n (r,j)).val)) = _
       simp only [hshift]
     _ = B^(n+1) * (a * F q - F ((p : ℚ)*q) - (p : ℤ_[p])*(B*F q)) := by
       rw [← Finset.mul_sum, Finset.sum_sub_distrib, hS,
