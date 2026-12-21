@@ -27,6 +27,23 @@ module is assumed. Quotient groups use the quotient topology. For the
 homogeneous and inhomogeneous formulas, see Neukirch–Schmidt–Wingberg,
 [*Cohomology of Number Fields*, Chapter I, §2](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=27).
 
+## Kummer sequence
+
+**Kummer.lean** proves the canonical sequence
+`0 → E(K)/nE(K) → H¹(K,E[n]) → H¹(K,E)[n] → 0`
+for every positive integer `n` and elliptic Weierstrass curve over a Core
+number field. Both cohomology groups are Mathlib's native continuous H¹ on
+the discrete geometric point or torsion representation. The maps are the
+connecting map and the one induced by coefficient inclusion.
+
+The geometric argument proves surjectivity of multiplication over
+algebraically closed characteristic-zero fields on Mathlib points.
+It is used in the coefficient short exact sequence, not assumed in the
+number-field theorem. The classical reference is Silverman,
+*The Arithmetic of Elliptic Curves*, 2nd ed., III.4.2 and X.4, sequence (*).
+The theorem does not identify completions, impose Selmer local conditions,
+or assert finiteness of Selmer or Tate–Shafarevich groups.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;

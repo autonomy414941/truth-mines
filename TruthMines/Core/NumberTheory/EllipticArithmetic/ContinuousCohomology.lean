@@ -32,21 +32,21 @@ variable {k G H : Type u} [CommRing k] [Group G] [Group H]
   [TopologicalSpace G] [TopologicalSpace H]
 
 /-- Locally constant cocycles, with the coefficient module viewed as discrete. -/
-private def locallyConstantCocycles (A : Rep k G) : Submodule k (cocycles₁ A) where
+def locallyConstantCocycles (A : Rep k G) : Submodule k (cocycles₁ A) where
   carrier := {z | IsLocallyConstant (z : G → A)}
   zero_mem' := IsLocallyConstant.zero
   add_mem' ha hb := ha.add hb
   smul_mem' a _z hz := hz.comp (fun x => a • x)
 
 /-- Continuous degree-one cohomology, canonically inside abstract H¹. -/
-private def continuousClasses (A : Rep k G) : Submodule k (H1 A) :=
+def continuousClasses (A : Rep k G) : Submodule k (H1 A) :=
   (locallyConstantCocycles A).map (H1π A).hom
 
-private theorem mem_continuousClasses_iff (A : Rep k G) (x : H1 A) :
+theorem mem_continuousClasses_iff (A : Rep k G) (x : H1 A) :
     x ∈ continuousClasses A ↔ ∃ z : cocycles₁ A, IsLocallyConstant (z : G → A) ∧ H1π A z = x :=
   Iff.rfl
 
-private theorem map_mem_continuousClasses (f : G →* H) (hf : Continuous f)
+theorem map_mem_continuousClasses (f : G →* H) (hf : Continuous f)
     {A : Rep k H} {B : Rep k G} (φ : res f A ⟶ B)
     {x : H1 A} (hx : x ∈ continuousClasses A) :
     groupCohomology.map f φ 1 x ∈ continuousClasses B := by
@@ -58,7 +58,7 @@ private theorem map_mem_continuousClasses (f : G →* H) (hf : Continuous f)
   · exact (H1π_comp_map_apply f φ z).symm
 
 /-- Functoriality on continuous classes for a continuous group homomorphism. -/
-private def mapContinuous (f : G →* H) (hf : Continuous f)
+def mapContinuous (f : G →* H) (hf : Continuous f)
     {A : Rep k H} {B : Rep k G} (φ : res f A ⟶ B) :
     continuousClasses A →ₗ[k] continuousClasses B :=
   ((groupCohomology.map f φ 1).hom.comp (continuousClasses A).subtype).codRestrict _
@@ -71,7 +71,7 @@ private theorem coboundary_locallyConstant (A : Rep k G)
   subst z
   exact (horbit a).sub (IsLocallyConstant.const a)
 
-private theorem cocycle_locallyConstant_iff_class (A : Rep k G)
+theorem cocycle_locallyConstant_iff_class (A : Rep k G)
     (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (z : cocycles₁ A) :
     H1π A z ∈ continuousClasses A ↔ IsLocallyConstant (z : G → A) := by
@@ -670,5 +670,59 @@ end InflationRestriction
 end DiscreteLift
 
 end NativeContinuous
+
+end TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+
+end
+end
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+
+open CategoryTheory ShortComplex Rep
+
+universe w
+
+noncomputable section
+
+variable {k G : Type w} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+
+@[expose] public section
+
+abbrev nativeH1 (A : Rep.{w,w,w} k G) := continuousCohomology (k := k) 1 (discreteTopRep A)
+
+/-- The native continuous-cohomology map induced by a morphism of discrete representations. -/
+def nativeCoeffMap {A B : Rep.{w,w,w} k G} (f : A ⟶ B) : nativeH1 A ⟶ nativeH1 B :=
+  _root_.ContinuousCohomology.map (ContinuousMonoidHom.id G) (discreteTopHom f) 1
+
+end
+
+private theorem discCoeff_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (hB : ∀ b : B, IsLocallyConstant (fun g : G => B.ρ g b)) (x : nativeH1 A) :
+    discComparison B hB (nativeCoeffMap f x) = mapContinuous (MonoidHom.id G) continuous_id f (discComparison A hA x) :=
+  comparison_natural _ _ (discreteTopRep_action_continuous A hA)
+    (discreteTopRep_action_continuous B hB) x
+
+
+/-- Comparison for a discrete coefficient module with locally constant orbit maps.
+The choice of internal cochain representatives is kept behind this interface. -/
+public def discreteH1Comparison (A : Rep.{w,w,w} k G)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
+    nativeH1 A ≃ₗ[k] continuousClasses A :=
+  discComparison A hA
+
+@[expose] public section
+
+theorem discreteH1Comparison_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (hB : ∀ b : B, IsLocallyConstant (fun g : G => B.ρ g b)) (x : nativeH1 A) :
+    discreteH1Comparison B hB (nativeCoeffMap f x) =
+      mapContinuous (MonoidHom.id G) continuous_id f (discreteH1Comparison A hA x) :=
+  discCoeff_natural f hA hB x
+
+end
+
+end
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
