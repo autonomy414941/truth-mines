@@ -9,6 +9,7 @@ public import TruthMines.VacuumShrinkingEndContinuation.CollarReduction
 public import TruthMines.VacuumShrinkingEndContinuation.CommutedEnergy
 public import TruthMines.VacuumShrinkingEndContinuation.LowOrderClosure
 public import TruthMines.VacuumShrinkingEndContinuation.SpikeSubdivision
+public import TruthMines.VacuumShrinkingEndContinuation.PointwiseBootstrap
 
 /-!
 # Scale-Invariant Continuation at a Shrinking Four-Dimensional Vacuum End
