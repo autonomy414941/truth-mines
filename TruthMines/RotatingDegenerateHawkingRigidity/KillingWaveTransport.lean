@@ -11316,6 +11316,2825 @@ theorem coupled_wave_transport_unique_continuation_3d {b : ℝ} {NW NU : ℕ}
       ((U j).cont_u.comp (continuous_const.prodMk (continuous_fst.prodMk continuous_snd)))
       hEUj0 y hy φ hφ
 
+/-! ### 15. Pole-Free `S²` Chain-Rule Laplacian, `Vec3` Profile Lifting, and Global `S²` Coupled Unique Continuation (`0 sorry`) -/
+
+/-- Extends an inequality `f y ≤ g y` between continuous functions on `ℝ` from the open meridian
+interval `Ioo (-1, 1)` to the closed interval `Icc (-1, 1)` (including both poles `y = ±1`)
+by continuity and radial contraction `y' = (1 - η) y` (`0 sorry`). -/
+lemma le_on_Icc_of_le_on_Ioo_continuous {f g : ℝ → ℝ}
+    (hf : Continuous f) (hg : Continuous g)
+    (h_ioo : ∀ y ∈ Ioo (-1 : ℝ) 1, f y ≤ g y) :
+    ∀ y ∈ Icc (-1 : ℝ) 1, f y ≤ g y := by
+  intro y hy
+  by_contra hlt
+  have hgt : 0 < f y - g y := sub_pos.mpr (lt_of_not_ge hlt)
+  rcases Metric.continuous_iff.mp (hf.sub hg) y ((f y - g y) / 2) (half_pos hgt) with
+    ⟨δ, hδ_pos, hball⟩
+  let η : ℝ := min (1 / 2 : ℝ) (δ / 2)
+  have hη_pos : 0 < η := lt_min (by norm_num) (half_pos hδ_pos)
+  have hη_half : η ≤ 1 / 2 := min_le_left _ _
+  have hη_δ : η ≤ δ / 2 := min_le_right _ _
+  let y' : ℝ := (1 - η) * y
+  have hy'_ioo : y' ∈ Ioo (-1 : ℝ) 1 := by
+    dsimp [y']
+    exact ⟨by nlinarith [hy.1, hy.2, hη_pos, hη_half],
+           by nlinarith [hy.1, hy.2, hη_pos, hη_half]⟩
+  have habs_y : |y| ≤ 1 := abs_le.mpr hy
+  have hdist : dist y' y < δ := by
+    rw [Real.dist_eq, show y' - y = -η * y by dsimp [y']; ring, abs_mul, abs_neg,
+        abs_of_pos hη_pos]
+    have h1 : η * |y| ≤ η * 1 := mul_le_mul_of_nonneg_left habs_y hη_pos.le
+    linarith
+  have hd := hball y' hdist
+  rw [Real.dist_eq, abs_lt] at hd
+  dsimp at hd
+  have hioo := h_ioo y' hy'_ioo
+  linarith [hd.1]
+
+/-- Smooth `C²` upper radial clamp `clampUpperC2 b t = b + quarticSatC2 (t - b)`:
+maps `ℝ → (-∞, b + 1/2]`, equals `t` identically (with derivative `1` and second derivative `0`)
+for all `t ≤ b`, and saturates smoothly at `b + 1/2` for `t ≥ b + 1`. -/
+def clampUpperC2 (b t : ℝ) : ℝ :=
+  b + quarticSatC2 (t - b)
+
+def clampUpperC2Deriv (b t : ℝ) : ℝ :=
+  quarticSatC2Deriv (t - b)
+
+def clampUpperC2Deriv2 (b t : ℝ) : ℝ :=
+  quarticSatC2Deriv2 (t - b)
+
+lemma hasDerivAt_clampUpperC2 (b t : ℝ) :
+    HasDerivAt (clampUpperC2 b) (clampUpperC2Deriv b t) t := by
+  unfold clampUpperC2 clampUpperC2Deriv
+  have h1 : HasDerivAt (fun z => z - b) 1 t := by
+    simpa using (hasDerivAt_id t).sub_const b
+  have h2 := (hasDerivAt_quarticSatC2 (t - b)).comp t h1
+  simpa [mul_one] using h2.const_add b
+
+lemma hasDerivAt_clampUpperC2Deriv (b t : ℝ) :
+    HasDerivAt (clampUpperC2Deriv b) (clampUpperC2Deriv2 b t) t := by
+  unfold clampUpperC2Deriv clampUpperC2Deriv2
+  have h1 : HasDerivAt (fun z => z - b) 1 t := by
+    simpa using (hasDerivAt_id t).sub_const b
+  change HasDerivAt (quarticSatC2Deriv ∘ fun z => z - b) (quarticSatC2Deriv2 (t - b)) t
+  simpa [mul_one] using (hasDerivAt_quarticSatC2Deriv (t - b)).comp t h1
+
+lemma continuous_clampUpperC2 (b : ℝ) : Continuous (clampUpperC2 b) :=
+  continuous_iff_continuousAt.mpr fun t => (hasDerivAt_clampUpperC2 b t).continuousAt
+
+lemma continuous_clampUpperC2Deriv (b : ℝ) : Continuous (clampUpperC2Deriv b) :=
+  continuous_iff_continuousAt.mpr fun t => (hasDerivAt_clampUpperC2Deriv b t).continuousAt
+
+lemma continuous_clampUpperC2Deriv2 (b : ℝ) : Continuous (clampUpperC2Deriv2 b) := by
+  unfold clampUpperC2Deriv2
+  exact continuous_quarticSatC2Deriv2.comp (continuous_id.sub continuous_const)
+
+lemma clampUpperC2_properties (b : ℝ) :
+    (∀ t : ℝ, clampUpperC2 b t ≤ b + 1 / 2) ∧
+    (∀ t ≤ b,
+      clampUpperC2 b t = t ∧
+      clampUpperC2Deriv b t = 1 ∧
+      clampUpperC2Deriv2 b t = 0) := by
+  refine ⟨fun t => ?_, fun t ht => ?_⟩
+  · unfold clampUpperC2
+    by_cases hle : t - b ≤ 0
+    · unfold quarticSatC2; simp only [hle, ↓reduceIte]; linarith
+    · have hu : 0 ≤ t - b := le_of_not_ge hle
+      have hb := (quarticSatC2_nonneg_bounds hu).2
+      linarith
+  · have hle : t - b ≤ 0 := sub_nonpos.mpr ht
+    refine ⟨?_, ?_, ?_⟩
+    · unfold clampUpperC2 quarticSatC2; simp only [hle, ↓reduceIte]; ring
+    · unfold clampUpperC2Deriv quarticSatC2Deriv; simp only [hle, ↓reduceIte]
+    · unfold clampUpperC2Deriv2 quarticSatC2Deriv2; simp only [hle, ↓reduceIte]
+
+/-- Clamped latitude `y ↦ max (-1) (min 1 y) ∈ [-1, 1]` and globally `unitSphere2`-valued
+extension `sphereChartClamped2 y φ = sphereChart2 (max (-1) (min 1 y)) φ` (`0 sorry`). -/
+def clampLat1 (y : ℝ) : ℝ :=
+  max (-1 : ℝ) (min 1 y)
+
+lemma continuous_clampLat1 : Continuous clampLat1 :=
+  continuous_const.max (continuous_const.min continuous_id)
+
+lemma clampLat1_mem_Icc (y : ℝ) : clampLat1 y ∈ Icc (-1 : ℝ) 1 := by
+  unfold clampLat1
+  exact ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+
+lemma clampLat1_eq_of_mem {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) : clampLat1 y = y := by
+  unfold clampLat1
+  rw [min_eq_right hy.2, max_eq_right hy.1]
+
+def sphereChartClamped2 (y φ : ℝ) : Vec3 :=
+  sphereChart2 (clampLat1 y) φ
+
+lemma continuous_sphereChartClamped2 : Continuous (Function.uncurry sphereChartClamped2) :=
+  continuous_sphereChart2.comp ((continuous_clampLat1.comp continuous_fst).prodMk continuous_snd)
+
+lemma sphereChartClamped2_mem_unitSphere2 (y φ : ℝ) :
+    sphereChartClamped2 y φ ∈ unitSphere2 :=
+  sphereChart2_mem_unitSphere2 (clampLat1_mem_Icc y) φ
+
+lemma sphereChartClamped2_eq_of_mem {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
+    sphereChartClamped2 y φ = sphereChart2 y φ := by
+  unfold sphereChartClamped2
+  rw [clampLat1_eq_of_mem hy]
+
+/-- Globally continuous unit meridian tangent vector `e_θ(y, φ) = (-y cos φ, -y sin φ, √(1 - y²))`
+and smooth unit azimuthal tangent vector `e_φ(φ) = (-sin φ, cos φ, 0)` on `S² ⊂ ℝ³`. -/
+def sphereMeridianVec3 (y φ : ℝ) : Vec3 :=
+  let yc := clampLat1 y
+  mkVec3 (-yc * Real.cos φ) (-yc * Real.sin φ) (Real.sqrt (1 - yc ^ 2))
+
+def sphereAzimuthVec3 (φ : ℝ) : Vec3 :=
+  mkVec3 (-Real.sin φ) (Real.cos φ) 0
+
+def sphereChartClampedDphi3 (y φ : ℝ) : Vec3 :=
+  Real.sqrt (1 - (clampLat1 y) ^ 2) • sphereAzimuthVec3 φ
+
+def sphereChartClampedDphi2_3 (y φ : ℝ) : Vec3 :=
+  let s := Real.sqrt (1 - (clampLat1 y) ^ 2)
+  mkVec3 (-s * Real.cos φ) (-s * Real.sin φ) 0
+
+lemma continuous_mkVec3_of_coords {α : Type*} [TopologicalSpace α] {f0 f1 f2 : α → ℝ}
+    (h0 : Continuous f0) (h1 : Continuous f1) (h2 : Continuous f2) :
+    Continuous (fun a => mkVec3 (f0 a) (f1 a) (f2 a)) := by
+  have hrew : (fun a => mkVec3 (f0 a) (f1 a) (f2 a)) =
+      fun a => f0 a • basisVec3 0 + f1 a • basisVec3 1 + f2 a • basisVec3 2 := by
+    ext a i
+    fin_cases i <;> simp [mkVec3, basisVec3]
+  rw [hrew]
+  exact ((h0.smul continuous_const).add (h1.smul continuous_const)).add (h2.smul continuous_const)
+
+lemma continuous_sphereMeridianVec3 : Continuous (Function.uncurry sphereMeridianVec3) := by
+  have cyc : Continuous fun p : ℝ × ℝ => clampLat1 p.1 := continuous_clampLat1.comp continuous_fst
+  exact continuous_mkVec3_of_coords
+    (cyc.neg.mul (Real.continuous_cos.comp continuous_snd))
+    (cyc.neg.mul (Real.continuous_sin.comp continuous_snd))
+    (Real.continuous_sqrt.comp (continuous_const.sub (cyc.pow 2)))
+
+lemma continuous_sphereAzimuthVec3 : Continuous sphereAzimuthVec3 :=
+  continuous_mkVec3_of_coords
+    (Real.continuous_sin.neg) Real.continuous_cos continuous_const
+
+lemma continuous_sphereChartClampedDphi3 :
+    Continuous (Function.uncurry sphereChartClampedDphi3) := by
+  have cyc : Continuous fun p : ℝ × ℝ => clampLat1 p.1 := continuous_clampLat1.comp continuous_fst
+  exact (Real.continuous_sqrt.comp (continuous_const.sub (cyc.pow 2))).smul
+    (continuous_sphereAzimuthVec3.comp continuous_snd)
+
+lemma continuous_sphereChartClampedDphi2_3 :
+    Continuous (Function.uncurry sphereChartClampedDphi2_3) := by
+  have cyc : Continuous fun p : ℝ × ℝ => clampLat1 p.1 := continuous_clampLat1.comp continuous_fst
+  have cs : Continuous fun p : ℝ × ℝ => Real.sqrt (1 - (clampLat1 p.1) ^ 2) :=
+    Real.continuous_sqrt.comp (continuous_const.sub (cyc.pow 2))
+  exact continuous_mkVec3_of_coords
+    (cs.neg.mul (Real.continuous_cos.comp continuous_snd))
+    (cs.neg.mul (Real.continuous_sin.comp continuous_snd))
+    continuous_const
+
+/-- First and second coordinate derivatives of `sphereChart2` on the open meridian belt
+`y ∈ Ioo (-1, 1)` (`0 sorry`). -/
+def sphereChartDy3 (y φ : ℝ) : Vec3 :=
+  (1 / Real.sqrt (1 - y ^ 2)) •
+    mkVec3 (-y * Real.cos φ) (-y * Real.sin φ) (Real.sqrt (1 - y ^ 2))
+
+def sphereChartDphi3 (y φ : ℝ) : Vec3 :=
+  Real.sqrt (1 - y ^ 2) • sphereAzimuthVec3 φ
+
+def sphereChartDyy3 (y φ : ℝ) : Vec3 :=
+  let s := Real.sqrt (1 - y ^ 2)
+  mkVec3 (-(Real.cos φ / s ^ 3)) (-(Real.sin φ / s ^ 3)) 0
+
+def sphereChartDyp3 (y φ : ℝ) : Vec3 :=
+  let s := Real.sqrt (1 - y ^ 2)
+  mkVec3 ((y / s) * Real.sin φ) (-(y / s) * Real.cos φ) 0
+
+def sphereChartDpp3 (y φ : ℝ) : Vec3 :=
+  let s := Real.sqrt (1 - y ^ 2)
+  mkVec3 (-s * Real.cos φ) (-s * Real.sin φ) 0
+
+lemma continuousOn_sphereChartDy3 :
+    ContinuousOn (Function.uncurry sphereChartDy3) {p : ℝ × ℝ | p.1 ∈ Ioo (-1 : ℝ) 1} := by
+  have hs_ne : ∀ p ∈ {p : ℝ × ℝ | p.1 ∈ Ioo (-1 : ℝ) 1}, Real.sqrt (1 - p.1 ^ 2) ≠ 0 :=
+    fun p hp => (Real.sqrt_pos.mpr (by nlinarith [hp.1, hp.2])).ne'
+  have cs : Continuous fun p : ℝ × ℝ => Real.sqrt (1 - p.1 ^ 2) :=
+    Real.continuous_sqrt.comp (continuous_const.sub (continuous_fst.pow 2))
+  have cvec : Continuous fun p : ℝ × ℝ =>
+      mkVec3 (-p.1 * Real.cos p.2) (-p.1 * Real.sin p.2) (Real.sqrt (1 - p.1 ^ 2)) :=
+    continuous_mkVec3_of_coords
+      (continuous_fst.neg.mul (Real.continuous_cos.comp continuous_snd))
+      (continuous_fst.neg.mul (Real.continuous_sin.comp continuous_snd))
+      cs
+  exact (continuousOn_const.div cs.continuousOn hs_ne).smul cvec.continuousOn
+
+lemma continuousOn_sphereChartDyy3 :
+    ContinuousOn (Function.uncurry sphereChartDyy3) {p : ℝ × ℝ | p.1 ∈ Ioo (-1 : ℝ) 1} := by
+  have hs3_ne : ∀ p ∈ {p : ℝ × ℝ | p.1 ∈ Ioo (-1 : ℝ) 1}, (Real.sqrt (1 - p.1 ^ 2)) ^ 3 ≠ 0 :=
+    fun p hp => pow_ne_zero 3 (Real.sqrt_pos.mpr (by nlinarith [hp.1, hp.2])).ne'
+  have cs3 : Continuous fun p : ℝ × ℝ => (Real.sqrt (1 - p.1 ^ 2)) ^ 3 :=
+    (Real.continuous_sqrt.comp (continuous_const.sub (continuous_fst.pow 2))).pow 3
+  have hrew : Function.uncurry sphereChartDyy3 = fun p : ℝ × ℝ =>
+      (-(Real.cos p.2 / (Real.sqrt (1 - p.1 ^ 2)) ^ 3)) • basisVec3 0 +
+      (-(Real.sin p.2 / (Real.sqrt (1 - p.1 ^ 2)) ^ 3)) • basisVec3 1 := by
+    ext p i; fin_cases i <;> simp [Function.uncurry, sphereChartDyy3, mkVec3, basisVec3]
+  rw [hrew]
+  exact (((Real.continuous_cos.comp continuous_snd).continuousOn.div cs3.continuousOn hs3_ne).neg.smul
+      continuousOn_const).add
+    ((((Real.continuous_sin.comp continuous_snd).continuousOn.div cs3.continuousOn hs3_ne).neg.smul
+      continuousOn_const))
+
+lemma continuousOn_sphereChartDyp3 :
+    ContinuousOn (Function.uncurry sphereChartDyp3) {p : ℝ × ℝ | p.1 ∈ Ioo (-1 : ℝ) 1} := by
+  have hs_ne : ∀ p ∈ {p : ℝ × ℝ | p.1 ∈ Ioo (-1 : ℝ) 1}, Real.sqrt (1 - p.1 ^ 2) ≠ 0 :=
+    fun p hp => (Real.sqrt_pos.mpr (by nlinarith [hp.1, hp.2])).ne'
+  have cs : Continuous fun p : ℝ × ℝ => Real.sqrt (1 - p.1 ^ 2) :=
+    Real.continuous_sqrt.comp (continuous_const.sub (continuous_fst.pow 2))
+  have hrew : Function.uncurry sphereChartDyp3 = fun p : ℝ × ℝ =>
+      ((p.1 / Real.sqrt (1 - p.1 ^ 2)) * Real.sin p.2) • basisVec3 0 +
+      (-(p.1 / Real.sqrt (1 - p.1 ^ 2)) * Real.cos p.2) • basisVec3 1 := by
+    ext p i; fin_cases i <;> simp [Function.uncurry, sphereChartDyp3, mkVec3, basisVec3]
+  rw [hrew]
+  have cq := continuous_fst.continuousOn.div cs.continuousOn hs_ne
+  exact ((cq.mul (Real.continuous_sin.comp continuous_snd).continuousOn).smul continuousOn_const).add
+    ((cq.neg.mul (Real.continuous_cos.comp continuous_snd).continuousOn).smul continuousOn_const)
+
+lemma hasDerivAt_sphereChart2_y_vec {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
+    HasDerivAt (fun z => sphereChart2 z φ) (sphereChartDy3 y φ) y :=
+  hasDerivAt_vec3_of_coords (hasDerivAt_sphereChart2_y hy φ)
+
+lemma hasDerivAt_sphereChart2_phi_vec (y φ : ℝ) :
+    HasDerivAt (fun ψ => sphereChart2 y ψ) (sphereChartDphi3 y φ) φ :=
+  hasDerivAt_vec3_of_coords (hasDerivAt_sphereChart2_phi y φ)
+
+lemma hasDerivAt_sphereChartDy3_y {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
+    HasDerivAt (fun z => sphereChartDy3 z φ) (sphereChartDyy3 y φ) y := by
+  apply hasDerivAt_vec3_of_coords
+  intro i
+  have hy2_pos : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+  set s : ℝ := Real.sqrt (1 - y ^ 2)
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr hy2_pos
+  have hs_sq : s ^ 2 = 1 - y ^ 2 := Real.sq_sqrt hy2_pos.le
+  have hpoly : HasDerivAt (fun z : ℝ => 1 - z ^ 2) (-2 * y) y := by
+    have hsq : HasDerivAt (fun z : ℝ => z ^ 2) (2 * y) y := by
+      convert (hasDerivAt_id' y).fun_mul (hasDerivAt_id' y) using 1
+      · ext z; ring
+      · ring
+    convert (hasDerivAt_const y (1 : ℝ)).sub hsq using 1; ring
+  have hsqrt : HasDerivAt (fun z : ℝ => Real.sqrt (1 - z ^ 2)) (-y / s) y := by
+    convert hpoly.sqrt hy2_pos.ne' using 1
+    dsimp [s]; field_simp [hs_pos.ne']
+  have hquot : HasDerivAt (fun z : ℝ => -z / Real.sqrt (1 - z ^ 2)) (-(1 / s ^ 3)) y := by
+    have hneg : HasDerivAt (fun z : ℝ => -z) (-1) y := (hasDerivAt_id' y).fun_neg
+    have h1 := hneg.fun_div hsqrt hs_pos.ne'
+    convert h1 using 1
+    change -(1 / s ^ 3) = (-1 * s - -y * (-y / s)) / s ^ 2
+    field_simp [hs_pos.ne']
+    linear_combination hs_sq
+  fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  · have hfn : (fun z => sphereChartDy3 z φ 0) =
+        fun z => (-z / Real.sqrt (1 - z ^ 2)) * Real.cos φ := by
+      ext z; simp [sphereChartDy3, mkVec3, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
+    rw [hfn]
+    convert hquot.mul_const (Real.cos φ) using 1
+    simp [sphereChartDyy3, mkVec3, s]; ring
+  · have hfn : (fun z => sphereChartDy3 z φ 1) =
+        fun z => (-z / Real.sqrt (1 - z ^ 2)) * Real.sin φ := by
+      ext z; simp [sphereChartDy3, mkVec3, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
+    rw [hfn]
+    convert hquot.mul_const (Real.sin φ) using 1
+    simp [sphereChartDyy3, mkVec3, s]; ring
+  · have heq : (fun z => sphereChartDy3 z φ 2) =ᶠ[nhds y] fun _ => (1 : ℝ) := by
+      filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
+      have hpos : 0 < Real.sqrt (1 - z ^ 2) := Real.sqrt_pos.mpr (by nlinarith [hz.1, hz.2])
+      simp [sphereChartDy3, mkVec3]
+      exact inv_mul_cancel₀ hpos.ne'
+    simpa [sphereChartDyy3, mkVec3] using (hasDerivAt_const y (1 : ℝ)).congr_of_eventuallyEq heq
+
+lemma hasDerivAt_sphereChartDy3_phi (y φ : ℝ) :
+    HasDerivAt (fun ψ => sphereChartDy3 y ψ) (sphereChartDyp3 y φ) φ := by
+  apply hasDerivAt_vec3_of_coords
+  intro i
+  set s : ℝ := Real.sqrt (1 - y ^ 2)
+  fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  · have hfn : (fun ψ => sphereChartDy3 y ψ 0) = fun ψ => (-y / s) * Real.cos ψ := by
+      ext ψ; simp [sphereChartDy3, mkVec3, s, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
+    rw [hfn]
+    convert (Real.hasDerivAt_cos φ).const_mul (-y / s) using 1
+    simp [sphereChartDyp3, mkVec3, s]; ring
+  · have hfn : (fun ψ => sphereChartDy3 y ψ 1) = fun ψ => (-y / s) * Real.sin ψ := by
+      ext ψ; simp [sphereChartDy3, mkVec3, s, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm]
+    rw [hfn]
+    convert (Real.hasDerivAt_sin φ).const_mul (-y / s) using 1
+    simp [sphereChartDyp3, mkVec3, s]; ring
+  · have hfn : (fun ψ => sphereChartDy3 y ψ 2) = fun _ => (1 / s) * s := by
+      ext ψ; simp [sphereChartDy3, mkVec3, s]
+    rw [hfn]
+    simpa [sphereChartDyp3, mkVec3] using hasDerivAt_const φ ((1 / s) * s)
+
+lemma hasDerivAt_sphereChartDphi3_y {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
+    HasDerivAt (fun z => sphereChartDphi3 z φ) (sphereChartDyp3 y φ) y := by
+  apply hasDerivAt_vec3_of_coords
+  intro i
+  have hy2_pos : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+  set s : ℝ := Real.sqrt (1 - y ^ 2)
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr hy2_pos
+  have hpoly : HasDerivAt (fun z : ℝ => 1 - z ^ 2) (-2 * y) y := by
+    have hsq : HasDerivAt (fun z : ℝ => z ^ 2) (2 * y) y := by
+      convert (hasDerivAt_id' y).fun_mul (hasDerivAt_id' y) using 1
+      · ext z; ring
+      · ring
+    convert (hasDerivAt_const y (1 : ℝ)).sub hsq using 1; ring
+  have hsqrt : HasDerivAt (fun z : ℝ => Real.sqrt (1 - z ^ 2)) (-y / s) y := by
+    convert hpoly.sqrt hy2_pos.ne' using 1
+    dsimp [s]; field_simp [hs_pos.ne']
+  fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  · have hfn : (fun z => sphereChartDphi3 z φ 0) =
+        fun z => Real.sqrt (1 - z ^ 2) * (-Real.sin φ) := by
+      ext z; simp [sphereChartDphi3, sphereAzimuthVec3, mkVec3]
+    rw [hfn]
+    convert hsqrt.mul_const (-Real.sin φ) using 1
+    simp [sphereChartDyp3, mkVec3, s]; ring
+  · have hfn : (fun z => sphereChartDphi3 z φ 1) =
+        fun z => Real.sqrt (1 - z ^ 2) * Real.cos φ := by
+      ext z; simp [sphereChartDphi3, sphereAzimuthVec3, mkVec3]
+    rw [hfn]
+    convert hsqrt.mul_const (Real.cos φ) using 1
+    simp [sphereChartDyp3, mkVec3, s]; ring
+  · have hfn : (fun z => sphereChartDphi3 z φ 2) = fun _ => (0 : ℝ) := by
+      ext z; simp [sphereChartDphi3, sphereAzimuthVec3, mkVec3]
+    rw [hfn]
+    simpa [sphereChartDyp3, mkVec3] using hasDerivAt_const y (0 : ℝ)
+
+lemma hasDerivAt_sphereChartDphi3_phi (y φ : ℝ) :
+    HasDerivAt (fun ψ => sphereChartDphi3 y ψ) (sphereChartDpp3 y φ) φ := by
+  apply hasDerivAt_vec3_of_coords
+  intro i
+  set s : ℝ := Real.sqrt (1 - y ^ 2)
+  fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  · have hfn : (fun ψ => sphereChartDphi3 y ψ 0) = fun ψ => -s * Real.sin ψ := by
+      ext ψ; simp [sphereChartDphi3, sphereAzimuthVec3, mkVec3, s]
+    rw [hfn]
+    convert (Real.hasDerivAt_sin φ).const_mul (-s) using 1
+    simp [sphereChartDpp3, mkVec3, s]
+  · have hfn : (fun ψ => sphereChartDphi3 y ψ 1) = fun ψ => s * Real.cos ψ := by
+      ext ψ; simp [sphereChartDphi3, sphereAzimuthVec3, mkVec3, s]
+    rw [hfn]
+    convert (Real.hasDerivAt_cos φ).const_mul s using 1
+    simp [sphereChartDpp3, mkVec3, s]
+  · have hfn : (fun ψ => sphereChartDphi3 y ψ 2) = fun _ => (0 : ℝ) := by
+      ext ψ; simp [sphereChartDphi3, sphereAzimuthVec3, mkVec3]
+    rw [hfn]
+    simpa [sphereChartDpp3, mkVec3] using hasDerivAt_const φ (0 : ℝ)
+
+/-- **Exact `S²` Vector Harmonic Identity (`Δ_{S²} q = -2 q`, `0 sorry`)**:
+Everywhere on the open belt `y ∈ (-1, 1)`, the embedding `q(y, φ) = sphereChart2 y φ ∈ S² ⊂ ℝ³`
+satisfies `(-2 * y) • ∂_y q + (1 - y²) • ∂_y² q + (1 / (1 - y²)) • ∂_φ² q = (-2 : ℝ) • q`. -/
+theorem sphereChart2_harmonic_vec_eq {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
+    (-2 * y) • sphereChartDy3 y φ + (1 - y ^ 2) • sphereChartDyy3 y φ +
+      (1 / (1 - y ^ 2)) • sphereChartDpp3 y φ = (-2 : ℝ) • sphereChart2 y φ := by
+  have hy2_pos : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+  set s : ℝ := Real.sqrt (1 - y ^ 2)
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr hy2_pos
+  have hs_sq : s ^ 2 = 1 - y ^ 2 := Real.sq_sqrt hy2_pos.le
+  ext i
+  fin_cases i
+  · simp only [sphereChartDy3, sphereChartDyy3, sphereChartDpp3, sphereChart2, mkVec3]
+    change -2 * y * (1 / s * (-y * Real.cos φ)) + (1 - y ^ 2) * -(Real.cos φ / s ^ 3) +
+      1 / (1 - y ^ 2) * (-s * Real.cos φ) = -2 * (s * Real.cos φ)
+    rw [← hs_sq]
+    field_simp [hs_pos.ne']
+    linear_combination 2 * Real.cos φ * hs_sq
+  · simp only [sphereChartDy3, sphereChartDyy3, sphereChartDpp3, sphereChart2, mkVec3]
+    change -2 * y * (1 / s * (-y * Real.sin φ)) + (1 - y ^ 2) * -(Real.sin φ / s ^ 3) +
+      1 / (1 - y ^ 2) * (-s * Real.sin φ) = -2 * (s * Real.sin φ)
+    rw [← hs_sq]
+    field_simp [hs_pos.ne']
+    linear_combination 2 * Real.sin φ * hs_sq
+  · simp only [sphereChartDy3, sphereChartDyy3, sphereChartDpp3, sphereChart2, mkVec3]
+    change -2 * y * (1 / s * s) + (1 - y ^ 2) * 0 + 1 / (1 - y ^ 2) * 0 = -2 * y
+    rw [one_div_mul_cancel hs_pos.ne']
+    ring
+
+private lemma hasDerivAt_pair {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : ℝ → E} {g : ℝ → F} {f' : E} {g' : F} {x : ℝ}
+    (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun z => (f z, g z)) (f', g') x := by
+  simpa using (hf.hasFDerivAt.prodMk hg.hasFDerivAt).hasDerivAt
+
+private lemma hasDerivAt_clm_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {L : ℝ → E →L[ℝ] ℝ} {v : ℝ → E} {L' : E →L[ℝ] ℝ} {v' : E} {x : ℝ}
+    (hL : HasDerivAt L L' x) (hv : HasDerivAt v v' x) :
+    HasDerivAt (fun z => L z (v z)) (L' (v x) + L x v') x := by
+  have h1 := (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := E) (F := ℝ)).hasFDerivAt (L x, v x)
+  have h2 := h1.comp_hasDerivAt x (hasDerivAt_pair hL hv)
+  change HasDerivAt (fun z => L z (v z)) (L x v' + L' (v x)) x at h2
+  rwa [add_comm] at h2
+
+private lemma sphereChart2_two_pi_eq (y : ℝ) :
+    sphereChart2 y (2 * Real.pi) = sphereChart2 y 0 ∧
+    sphereMeridianVec3 y (2 * Real.pi) = sphereMeridianVec3 y 0 ∧
+    sphereAzimuthVec3 (2 * Real.pi) = sphereAzimuthVec3 0 ∧
+    sphereChartDy3 y (2 * Real.pi) = sphereChartDy3 y 0 ∧
+    sphereChartDphi3 y (2 * Real.pi) = sphereChartDphi3 y 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    (ext i; fin_cases i <;>
+      simp [sphereChart2, sphereMeridianVec3, sphereAzimuthVec3, sphereChartDy3,
+        sphereChartDphi3, mkVec3, Real.cos_two_pi, Real.sin_two_pi])
+
+/-- Un-cutoff pole-free smooth `S²` zero-`S¹`-mean 3D wave profile on `ℝ × [-1, 1] × [0, 2π]`
+for an axisymmetric spherical metric with inverse azimuthal weight `wp₀(y) / (1 - y²)` (`0 sorry`). -/
+structure UncutoffSphereZeroMeanWaveProfile3D (wp₀ : ℝ → ℝ) where
+  w : ℝ → ℝ → ℝ → ℝ
+  wt : ℝ → ℝ → ℝ → ℝ
+  wy : ℝ → ℝ → ℝ → ℝ
+  wp : ℝ → ℝ → ℝ → ℝ
+  wtt : ℝ → ℝ → ℝ → ℝ
+  wty : ℝ → ℝ → ℝ → ℝ
+  wtp : ℝ → ℝ → ℝ → ℝ
+  wyy : ℝ → ℝ → ℝ → ℝ
+  wyp : ℝ → ℝ → ℝ → ℝ
+  wpp : ℝ → ℝ → ℝ → ℝ
+  wy_norm : ℝ → ℝ → ℝ → ℝ
+  wp_norm : ℝ → ℝ → ℝ → ℝ
+  w_ang_lap : ℝ → ℝ → ℝ → ℝ
+  cont_w : Continuous fun p : ℝ × ℝ × ℝ => w p.1 p.2.1 p.2.2
+  cont_wt : Continuous fun p : ℝ × ℝ × ℝ => wt p.1 p.2.1 p.2.2
+  cont_wp : Continuous fun p : ℝ × ℝ × ℝ => wp p.1 p.2.1 p.2.2
+  cont_wtt : Continuous fun p : ℝ × ℝ × ℝ => wtt p.1 p.2.1 p.2.2
+  cont_wtp : Continuous fun p : ℝ × ℝ × ℝ => wtp p.1 p.2.1 p.2.2
+  cont_wpp : Continuous fun p : ℝ × ℝ × ℝ => wpp p.1 p.2.1 p.2.2
+  cont_wy_norm : Continuous fun p : ℝ × ℝ × ℝ => wy_norm p.1 p.2.1 p.2.2
+  cont_wp_norm : Continuous fun p : ℝ × ℝ × ℝ => wp_norm p.1 p.2.1 p.2.2
+  cont_w_ang_lap : Continuous fun p : ℝ × ℝ × ℝ => w_ang_lap p.1 p.2.1 p.2.2
+  contOn_wy : ContinuousOn (fun p : ℝ × ℝ × ℝ => wy p.1 p.2.1 p.2.2)
+    {p | p.2.1 ∈ Ioo (-1 : ℝ) 1}
+  contOn_wty : ContinuousOn (fun p : ℝ × ℝ × ℝ => wty p.1 p.2.1 p.2.2)
+    {p | p.2.1 ∈ Ioo (-1 : ℝ) 1}
+  contOn_wyy : ContinuousOn (fun p : ℝ × ℝ × ℝ => wyy p.1 p.2.1 p.2.2)
+    {p | p.2.1 ∈ Ioo (-1 : ℝ) 1}
+  contOn_wyp : ContinuousOn (fun p : ℝ × ℝ × ℝ => wyp p.1 p.2.1 p.2.2)
+    {p | p.2.1 ∈ Ioo (-1 : ℝ) 1}
+  deriv_w_t : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => w z y φ) (wt t y φ) t
+  deriv_w_y : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => w t z φ) (wy t y φ) y
+  deriv_w_p : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => w t y z) (wp t y φ) φ
+  deriv_wt_t : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wt z y φ) (wtt t y φ) t
+  deriv_wt_y : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wt t z φ) (wty t y φ) y
+  deriv_wt_p : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wt t y z) (wtp t y φ) φ
+  deriv_wy_t : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wy z y φ) (wty t y φ) t
+  deriv_wy_y : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wy t z φ) (wyy t y φ) y
+  deriv_wy_p : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wy t y z) (wyp t y φ) φ
+  deriv_wp_t : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wp z y φ) (wtp t y φ) t
+  deriv_wp_y : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wp t z φ) (wyp t y φ) y
+  deriv_wp_p : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ, HasDerivAt (fun z => wp t y z) (wpp t y φ) φ
+  wy_norm_eq : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ,
+    wy_norm t y φ = Real.sqrt (1 - y ^ 2) * wy t y φ
+  wp_norm_eq : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ,
+    wp t y φ = Real.sqrt (1 - y ^ 2) * wp_norm t y φ
+  ang_lap_eq : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ,
+    w_ang_lap t y φ =
+      -2 * y * wy t y φ + (1 - y ^ 2) * wyy t y φ + (wp₀ y / (1 - y ^ 2)) * wpp t y φ
+  per_w : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, w t y (2 * Real.pi) = w t y 0
+  per_wt : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, wt t y (2 * Real.pi) = wt t y 0
+  per_wy : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, wy t y (2 * Real.pi) = wy t y 0
+  per_wp : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1, wp t y (2 * Real.pi) = wp t y 0
+  zero_mean : ∀ t, ∀ y ∈ Ioo (-1 : ℝ) 1,
+    ∫ φ in (0 : ℝ)..(2 * Real.pi), w t y φ = 0
+
+/-- Physical un-conjugated principal wave operator on an `UncutoffSphereZeroMeanWaveProfile3D`:
+`(∂_t² w + 2 β(t) ∂_t ∂_φ w + w_ang_lap)(t, y, φ)`. -/
+def physicalSphereSingularWaveOp3D {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (σ_side Ω_rot k t y φ : ℝ) : ℝ :=
+  W.wtt t y φ + 2 * twoSidedAxialDrift σ_side Ω_rot k t * W.wtp t y φ + W.w_ang_lap t y φ
+
+/-- Lifts any `C¹` profile `F : ℝ → Vec3 → ℝ` on `Iio b_ext ×ˢ O_S2` (`b + 1/2 < b_ext`,
+`IsOpen O_S2`, `unitSphere2 ⊆ O_S2`) into an `UncutoffTransportProfile3D` via
+`(t, y, φ) ↦ F (clampUpperC2 b t) (sphereChartClamped2 y φ)` (`0 sorry`). -/
+def mkUncutoffTransportProfile_of_C1Vec3 (F : ℝ → Vec3 → ℝ)
+    {b b_ext : ℝ} {O_S2 : Set Vec3}
+    (hb_ext : b + 1 / 2 < b_ext) (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
+    (hC1 : ContDiffOn ℝ 1 (Function.uncurry F) (Iio b_ext ×ˢ O_S2)) :
+    UncutoffTransportProfile3D :=
+  let G : ℝ × Vec3 → ℝ := Function.uncurry F
+  let S_dom : Set (ℝ × Vec3) := Iio b_ext ×ˢ O_S2
+  have hOpen_S : IsOpen S_dom := isOpen_Iio.prod hOpen_O
+  let Pt : ℝ × ℝ × ℝ → ℝ × Vec3 :=
+    fun p => (clampUpperC2 b p.1, sphereChartClamped2 p.2.1 p.2.2)
+  have hPt_cont : Continuous Pt :=
+    ((continuous_clampUpperC2 b).comp continuous_fst).prodMk
+      (continuous_sphereChartClamped2.comp continuous_snd)
+  have hPt_mem : ∀ p : ℝ × ℝ × ℝ, Pt p ∈ S_dom := fun p =>
+    ⟨lt_of_le_of_lt ((clampUpperC2_properties b).1 p.1) hb_ext,
+     hS2_O (sphereChartClamped2_mem_unitSphere2 p.2.1 p.2.2)⟩
+  have hG_c : Continuous fun p : ℝ × ℝ × ℝ => G (Pt p) :=
+    continuousOn_univ.mp (hC1.continuousOn.comp hPt_cont.continuousOn fun p _ => hPt_mem p)
+  have hD1_c : Continuous fun p : ℝ × ℝ × ℝ => fderiv ℝ G (Pt p) :=
+    continuousOn_univ.mp ((hC1.continuousOn_fderiv_of_isOpen hOpen_S le_rfl).comp
+      hPt_cont.continuousOn fun p _ => hPt_mem p)
+  have hD1_t_c : Continuous fun p : ℝ × ℝ × ℝ => fderiv ℝ G (Pt p) ((1 : ℝ), (0 : Vec3)) :=
+    (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec3))).continuous.comp hD1_c
+  { u := fun t y φ => G (clampUpperC2 b t, sphereChartClamped2 y φ)
+    ut := fun t y φ =>
+      clampUpperC2Deriv b t * fderiv ℝ G (clampUpperC2 b t, sphereChartClamped2 y φ) (1, 0)
+    cont_u := hG_c
+    cont_ut := ((continuous_clampUpperC2Deriv b).comp continuous_fst).mul hD1_t_c
+    deriv_u_t := fun t y φ => by
+      have hp_mem : (clampUpperC2 b t, sphereChartClamped2 y φ) ∈ S_dom := hPt_mem (t, y, φ)
+      have hdiff : DifferentiableAt ℝ G (clampUpperC2 b t, sphereChartClamped2 y φ) :=
+        (hC1.contDiffAt (hOpen_S.mem_nhds hp_mem)).differentiableAt one_ne_zero
+      have hγ : HasDerivAt (fun z => (clampUpperC2 b z, sphereChartClamped2 y φ))
+          (clampUpperC2Deriv b t, (0 : Vec3)) t :=
+        hasDerivAt_pair (hasDerivAt_clampUpperC2 b t) (hasDerivAt_const t _)
+      have hcomp := hdiff.hasFDerivAt.comp_hasDerivAt t hγ
+      have hlin : fderiv ℝ G (clampUpperC2 b t, sphereChartClamped2 y φ)
+          (clampUpperC2Deriv b t, (0 : Vec3)) =
+          clampUpperC2Deriv b t *
+            fderiv ℝ G (clampUpperC2 b t, sphereChartClamped2 y φ) (1, 0) := by
+        have hv : (clampUpperC2Deriv b t, (0 : Vec3)) =
+            (clampUpperC2Deriv b t) • ((1 : ℝ), (0 : Vec3)) := by
+          ext <;> simp
+        rw [hv, map_smul, smul_eq_mul]
+      rwa [hlin] at hcomp }
+
+lemma mkUncutoffTransportProfile_of_C1Vec3_on_collar (F : ℝ → Vec3 → ℝ)
+    {b b_ext : ℝ} {O_S2 : Set Vec3}
+    (hb_ext : b + 1 / 2 < b_ext) (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
+    (hC1 : ContDiffOn ℝ 1 (Function.uncurry F) (Iio b_ext ×ˢ O_S2))
+    {t y : ℝ} (ht : t ≤ b) (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
+    let U := mkUncutoffTransportProfile_of_C1Vec3 F hb_ext hOpen_O hS2_O hC1
+    U.u t y φ = F t (sphereChart2 y φ) ∧
+    U.ut t y φ = fderiv ℝ (Function.uncurry F) (t, sphereChart2 y φ) (1, 0) := by
+  have hc := (clampUpperC2_properties b).2 t ht
+  have hq := sphereChartClamped2_eq_of_mem hy φ
+  dsimp [mkUncutoffTransportProfile_of_C1Vec3]
+  rw [hc.1, hc.2.1, hq, one_mul]
+  exact ⟨rfl, rfl⟩
+
+private lemma c2_first_deriv_along {G : ℝ × Vec3 → ℝ} {S_dom : Set (ℝ × Vec3)}
+    (hOpen_S : IsOpen S_dom) (hC2 : ContDiffOn ℝ 2 G S_dom)
+    {γ : ℝ → ℝ × Vec3} {γ' : ℝ × Vec3} {x : ℝ}
+    (hmem : γ x ∈ S_dom) (hγ : HasDerivAt γ γ' x) :
+    HasDerivAt (fun z => G (γ z)) (fderiv ℝ G (γ x) γ') x := by
+  have hdiff : DifferentiableAt ℝ G (γ x) :=
+    (hC2.contDiffAt (hOpen_S.mem_nhds hmem)).differentiableAt (by norm_num)
+  exact hdiff.hasFDerivAt.comp_hasDerivAt x hγ
+
+private lemma c2_second_deriv_along {G : ℝ × Vec3 → ℝ} {S_dom : Set (ℝ × Vec3)}
+    (hOpen_S : IsOpen S_dom) (hC2 : ContDiffOn ℝ 2 G S_dom)
+    {γ v : ℝ → ℝ × Vec3} {γ' v' : ℝ × Vec3} {x : ℝ}
+    (hmem : γ x ∈ S_dom) (hγ : HasDerivAt γ γ' x) (hv : HasDerivAt v v' x) :
+    HasDerivAt (fun z => fderiv ℝ G (γ z) (v z))
+      (fderiv ℝ (fderiv ℝ G) (γ x) γ' (v x) + fderiv ℝ G (γ x) v') x := by
+  have hD1_cd : ContDiffOn ℝ 1 (fderiv ℝ G) S_dom :=
+    hC2.fderiv_of_isOpen hOpen_S (by norm_num)
+  have hD1_diff : DifferentiableAt ℝ (fderiv ℝ G) (γ x) :=
+    (hD1_cd.contDiffAt (hOpen_S.mem_nhds hmem)).differentiableAt one_ne_zero
+  have hL : HasDerivAt (fun z => fderiv ℝ G (γ z)) (fderiv ℝ (fderiv ℝ G) (γ x) γ') x :=
+    hD1_diff.hasFDerivAt.comp_hasDerivAt x hγ
+  exact hasDerivAt_clm_apply hL hv
+
+private lemma c2_symm_at {G : ℝ × Vec3 → ℝ} {S_dom : Set (ℝ × Vec3)}
+    (hOpen_S : IsOpen S_dom) (hC2 : ContDiffOn ℝ 2 G S_dom)
+    {p : ℝ × Vec3} (hp : p ∈ S_dom) (u v : ℝ × Vec3) :
+    fderiv ℝ (fderiv ℝ G) p u v = fderiv ℝ (fderiv ℝ G) p v u :=
+  (hC2.contDiffAt (hOpen_S.mem_nhds hp)).isSymmSndFDerivAt (by norm_num) u v
+
+/-- **Pole-Free `Vec3` Lifting Constructor (`0 sorry`)**:
+Lifts any `C²` zero-`S¹`-mean profile `F : ℝ → Vec3 → ℝ` on `Iio b_ext ×ˢ O_S2`
+(`b + 1/2 < b_ext`, `IsOpen O_S2`, `unitSphere2 ⊆ O_S2`) and any smooth spherical azimuthal weight
+`wp₀(y) = 1 + (1 - y²) q_wp(y)` (`Continuous q_wp`) directly into an
+`UncutoffSphereZeroMeanWaveProfile3D wp₀` across all of `S²` (including both poles `y = ±1`). -/
+def mkUncutoffSphereWaveProfile_of_C2Vec3 (F : ℝ → Vec3 → ℝ)
+    {wp₀ q_wp : ℝ → ℝ}
+    {b b_ext : ℝ} {O_S2 : Set Vec3}
+    (hb_ext : b + 1 / 2 < b_ext) (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
+    (hwp_decomp : ∀ y : ℝ, wp₀ y = 1 + (1 - y ^ 2) * q_wp y)
+    (hqwp_cont : Continuous q_wp)
+    (hC2 : ContDiffOn ℝ 2 (Function.uncurry F) (Iio b_ext ×ˢ O_S2))
+    (h_zero_mean : ∀ t : ℝ, ∀ y ∈ Ioo (-1 : ℝ) 1,
+      ∫ φ in (0 : ℝ)..(2 * Real.pi), F (clampUpperC2 b t) (sphereChart2 y φ) = 0) :
+    UncutoffSphereZeroMeanWaveProfile3D wp₀ :=
+  let G : ℝ × Vec3 → ℝ := Function.uncurry F
+  let S_dom : Set (ℝ × Vec3) := Iio b_ext ×ˢ O_S2
+  have hOpen_S : IsOpen S_dom := isOpen_Iio.prod hOpen_O
+  let c : ℝ → ℝ := clampUpperC2 b
+  let c' : ℝ → ℝ := clampUpperC2Deriv b
+  let c'' : ℝ → ℝ := clampUpperC2Deriv2 b
+  let Pt : ℝ × ℝ × ℝ → ℝ × Vec3 := fun p => (c p.1, sphereChartClamped2 p.2.1 p.2.2)
+  have hPt_cont : Continuous Pt :=
+    ((continuous_clampUpperC2 b).comp continuous_fst).prodMk
+      (continuous_sphereChartClamped2.comp continuous_snd)
+  have hPt_mem : ∀ p : ℝ × ℝ × ℝ, Pt p ∈ S_dom := fun p =>
+    ⟨lt_of_le_of_lt ((clampUpperC2_properties b).1 p.1) hb_ext,
+     hS2_O (sphereChartClamped2_mem_unitSphere2 p.2.1 p.2.2)⟩
+  have hD1_cd : ContDiffOn ℝ 1 (fderiv ℝ G) S_dom :=
+    hC2.fderiv_of_isOpen hOpen_S (by norm_num)
+  have hG_c : Continuous fun p : ℝ × ℝ × ℝ => G (Pt p) :=
+    continuousOn_univ.mp (hC2.continuousOn.comp hPt_cont.continuousOn fun p _ => hPt_mem p)
+  have hD1_c : Continuous fun p : ℝ × ℝ × ℝ => fderiv ℝ G (Pt p) :=
+    continuousOn_univ.mp (hD1_cd.continuousOn.comp hPt_cont.continuousOn fun p _ => hPt_mem p)
+  have hD2_c : Continuous fun p : ℝ × ℝ × ℝ => fderiv ℝ (fderiv ℝ G) (Pt p) :=
+    continuousOn_univ.mp ((hD1_cd.continuousOn_fderiv_of_isOpen hOpen_S le_rfl).comp
+      hPt_cont.continuousOn fun p _ => hPt_mem p)
+  have app1 : ∀ {V : ℝ × ℝ × ℝ → ℝ × Vec3}, Continuous V →
+      Continuous (fun p => fderiv ℝ G (Pt p) (V p)) := fun hV =>
+    (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := ℝ × Vec3) (F := ℝ)).continuous.comp
+      (hD1_c.prodMk hV)
+  have app2 : ∀ {U V : ℝ × ℝ × ℝ → ℝ × Vec3}, Continuous U → Continuous V →
+      Continuous (fun p => fderiv ℝ (fderiv ℝ G) (Pt p) (U p) (V p)) := fun hU hV =>
+    (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := ℝ × Vec3) (F := ℝ)).continuous.comp
+      (((isBoundedBilinearMap_apply (𝕜 := ℝ) (E := ℝ × Vec3)
+        (F := (ℝ × Vec3) →L[ℝ] ℝ)).continuous.comp (hD2_c.prodMk hU)).prodMk hV)
+  let Belt3 : Set (ℝ × ℝ × ℝ) := {p | p.2.1 ∈ Ioo (-1 : ℝ) 1}
+  have app1_on : ∀ {V : ℝ × ℝ × ℝ → ℝ × Vec3}, ContinuousOn V Belt3 →
+      ContinuousOn (fun p => fderiv ℝ G (Pt p) (V p)) Belt3 := fun hV =>
+    (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := ℝ × Vec3) (F := ℝ)).continuous.comp_continuousOn
+      (hD1_c.continuousOn.prodMk hV)
+  have app2_on : ∀ {U V : ℝ × ℝ × ℝ → ℝ × Vec3}, ContinuousOn U Belt3 → ContinuousOn V Belt3 →
+      ContinuousOn (fun p => fderiv ℝ (fderiv ℝ G) (Pt p) (U p) (V p)) Belt3 := fun hU hV =>
+    (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := ℝ × Vec3) (F := ℝ)).continuous.comp_continuousOn
+      (((isBoundedBilinearMap_apply (𝕜 := ℝ) (E := ℝ × Vec3)
+        (F := (ℝ × Vec3) →L[ℝ] ℝ)).continuous.comp_continuousOn
+          (hD2_c.continuousOn.prodMk hU)).prodMk hV)
+  let e_t : ℝ × Vec3 := ((1 : ℝ), (0 : Vec3))
+  have hc'_c : Continuous fun p : ℝ × ℝ × ℝ => c' p.1 :=
+    (continuous_clampUpperC2Deriv b).comp continuous_fst
+  have hc''_c : Continuous fun p : ℝ × ℝ × ℝ => c'' p.1 :=
+    (continuous_clampUpperC2Deriv2 b).comp continuous_fst
+  have hVp_c : Continuous fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereChartClampedDphi3 p.2.1 p.2.2) :=
+    continuous_const.prodMk (continuous_sphereChartClampedDphi3.comp continuous_snd)
+  have hVpp_c : Continuous fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereChartClampedDphi2_3 p.2.1 p.2.2) :=
+    continuous_const.prodMk (continuous_sphereChartClampedDphi2_3.comp continuous_snd)
+  have hEth_c : Continuous fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereMeridianVec3 p.2.1 p.2.2) :=
+    continuous_const.prodMk (continuous_sphereMeridianVec3.comp continuous_snd)
+  have hEph_c : Continuous fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereAzimuthVec3 p.2.2) :=
+    continuous_const.prodMk (continuous_sphereAzimuthVec3.comp (continuous_snd.comp continuous_snd))
+  have hQ_c : Continuous fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereChartClamped2 p.2.1 p.2.2) :=
+    continuous_const.prodMk (continuous_sphereChartClamped2.comp continuous_snd)
+  have hVy_on : ContinuousOn (fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereChartDy3 p.2.1 p.2.2)) Belt3 :=
+    continuousOn_const.prodMk
+      (continuousOn_sphereChartDy3.comp continuous_snd.continuousOn fun _ hp => hp)
+  have hVyy_on : ContinuousOn (fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereChartDyy3 p.2.1 p.2.2)) Belt3 :=
+    continuousOn_const.prodMk
+      (continuousOn_sphereChartDyy3.comp continuous_snd.continuousOn fun _ hp => hp)
+  have hVyp_on : ContinuousOn (fun p : ℝ × ℝ × ℝ => ((0 : ℝ), sphereChartDyp3 p.2.1 p.2.2)) Belt3 :=
+    continuousOn_const.prodMk
+      (continuousOn_sphereChartDyp3.comp continuous_snd.continuousOn fun _ hp => hp)
+  let wpp_fn : ℝ → ℝ → ℝ → ℝ := fun t y φ =>
+    fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ)
+      (0, sphereChartClampedDphi3 y φ) (0, sphereChartClampedDphi3 y φ) +
+    fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereChartClampedDphi2_3 y φ)
+  have hwpp_c : Continuous fun p : ℝ × ℝ × ℝ => wpp_fn p.1 p.2.1 p.2.2 :=
+    (app2 hVp_c hVp_c).add (app1 hVpp_c)
+  { w := fun t y φ => G (c t, sphereChartClamped2 y φ)
+    wt := fun t y φ => c' t * fderiv ℝ G (c t, sphereChartClamped2 y φ) e_t
+    wy := fun t y φ => fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereChartDy3 y φ)
+    wp := fun t y φ => fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereChartClampedDphi3 y φ)
+    wtt := fun t y φ =>
+      c'' t * fderiv ℝ G (c t, sphereChartClamped2 y φ) e_t +
+      (c' t) ^ 2 * fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ) e_t e_t
+    wty := fun t y φ =>
+      c' t * fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ) e_t (0, sphereChartDy3 y φ)
+    wtp := fun t y φ =>
+      c' t * fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ)
+        e_t (0, sphereChartClampedDphi3 y φ)
+    wyy := fun t y φ =>
+      fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ)
+        (0, sphereChartDy3 y φ) (0, sphereChartDy3 y φ) +
+      fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereChartDyy3 y φ)
+    wyp := fun t y φ =>
+      fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ)
+        (0, sphereChartDy3 y φ) (0, sphereChartClampedDphi3 y φ) +
+      fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereChartDyp3 y φ)
+    wpp := wpp_fn
+    wy_norm := fun t y φ => fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereMeridianVec3 y φ)
+    wp_norm := fun t y φ => fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereAzimuthVec3 φ)
+    w_ang_lap := fun t y φ =>
+      fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ)
+        (0, sphereMeridianVec3 y φ) (0, sphereMeridianVec3 y φ) +
+      fderiv ℝ (fderiv ℝ G) (c t, sphereChartClamped2 y φ)
+        (0, sphereAzimuthVec3 φ) (0, sphereAzimuthVec3 φ) -
+      2 * fderiv ℝ G (c t, sphereChartClamped2 y φ) (0, sphereChartClamped2 y φ) +
+      q_wp y * wpp_fn t y φ
+    cont_w := hG_c
+    cont_wt := hc'_c.mul (app1 (V := fun _ => e_t) continuous_const)
+    cont_wp := app1 hVp_c
+    cont_wtt := (hc''_c.mul (app1 (V := fun _ => e_t) continuous_const)).add
+      ((hc'_c.pow 2).mul (app2 (U := fun _ => e_t) (V := fun _ => e_t)
+        continuous_const continuous_const))
+    cont_wtp := hc'_c.mul (app2 (U := fun _ => e_t) continuous_const hVp_c)
+    cont_wpp := hwpp_c
+    cont_wy_norm := app1 hEth_c
+    cont_wp_norm := app1 hEph_c
+    cont_w_ang_lap :=
+      ((((app2 hEth_c hEth_c).add (app2 hEph_c hEph_c)).sub
+        (continuous_const.mul (app1 hQ_c))).add
+        ((hqwp_cont.comp (continuous_fst.comp continuous_snd)).mul hwpp_c))
+    contOn_wy := app1_on hVy_on
+    contOn_wty := hc'_c.continuousOn.mul (app2_on (U := fun _ => e_t) continuousOn_const hVy_on)
+    contOn_wyy := (app2_on hVy_on hVy_on).add (app1_on hVyy_on)
+    contOn_wyp := (app2_on hVy_on hVp_c.continuousOn).add (app1_on hVyp_on)
+    deriv_w_t := fun t y _ φ => by
+      have hγ := hasDerivAt_pair (hasDerivAt_clampUpperC2 b t)
+        (hasDerivAt_const t (sphereChartClamped2 y φ))
+      have h1 := c2_first_deriv_along hOpen_S hC2 (hPt_mem (t, y, φ)) hγ
+      have hv : (clampUpperC2Deriv b t, (0 : Vec3)) = (c' t) • e_t := by ext <;> simp [c', e_t]
+      rw [hv, map_smul, smul_eq_mul] at h1
+      exact h1
+    deriv_w_y := fun t y hy φ => by
+      have heq : (fun z => G (c t, sphereChartClamped2 z φ)) =ᶠ[nhds y]
+          fun z => G (c t, sphereChart2 z φ) := by
+        filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
+        rw [sphereChartClamped2_eq_of_mem ⟨hz.1.le, hz.2.le⟩]
+      have hmem : (c t, sphereChart2 y φ) ∈ S_dom := by
+        rw [← sphereChartClamped2_eq_of_mem ⟨hy.1.le, hy.2.le⟩]; exact hPt_mem (t, y, φ)
+      have hγ := hasDerivAt_pair (hasDerivAt_const y (c t)) (hasDerivAt_sphereChart2_y_vec hy φ)
+      have h1 := (c2_first_deriv_along hOpen_S hC2 hmem hγ).congr_of_eventuallyEq heq
+      rwa [← sphereChartClamped2_eq_of_mem ⟨hy.1.le, hy.2.le⟩ φ] at h1
+    deriv_w_p := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hcl : clampLat1 y = y := clampLat1_eq_of_mem hy_c
+      have hγ : HasDerivAt (fun z => (c t, sphereChartClamped2 y z))
+          (0, sphereChartClampedDphi3 y φ) φ := by
+        unfold sphereChartClamped2 sphereChartClampedDphi3
+        rw [hcl]
+        exact hasDerivAt_pair (hasDerivAt_const φ (c t)) (hasDerivAt_sphereChart2_phi_vec y φ)
+      exact c2_first_deriv_along hOpen_S hC2 (hPt_mem (t, y, φ)) hγ
+    deriv_wt_t := fun t y _ φ => by
+      have hγ := hasDerivAt_pair (hasDerivAt_clampUpperC2 b t)
+        (hasDerivAt_const t (sphereChartClamped2 y φ))
+      have h2 := c2_second_deriv_along hOpen_S hC2 (hPt_mem (t, y, φ)) hγ (hasDerivAt_const t e_t)
+      have hv : (clampUpperC2Deriv b t, (0 : Vec3)) = (c' t) • e_t := by ext <;> simp [c', e_t]
+      rw [hv, map_smul, _root_.smul_apply, smul_eq_mul, map_zero, add_zero] at h2
+      have hprod := (hasDerivAt_clampUpperC2Deriv b t).fun_mul h2
+      convert hprod using 1
+      dsimp [c', c'']; ring
+    deriv_wt_y := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have heq : (fun z => c' t * fderiv ℝ G (c t, sphereChartClamped2 z φ) e_t) =ᶠ[nhds y]
+          fun z => c' t * fderiv ℝ G (c t, sphereChart2 z φ) e_t := by
+        filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
+        rw [sphereChartClamped2_eq_of_mem ⟨hz.1.le, hz.2.le⟩]
+      have hmem : (c t, sphereChart2 y φ) ∈ S_dom := by
+        rw [← sphereChartClamped2_eq_of_mem hy_c]; exact hPt_mem (t, y, φ)
+      have hγ := hasDerivAt_pair (hasDerivAt_const y (c t)) (hasDerivAt_sphereChart2_y_vec hy φ)
+      have h2 := c2_second_deriv_along hOpen_S hC2 hmem hγ (hasDerivAt_const y e_t)
+      have hsymm := c2_symm_at hOpen_S hC2 hmem (0, sphereChartDy3 y φ) e_t
+      rw [map_zero, add_zero, hsymm] at h2
+      have h3 := (h2.const_mul (c' t)).congr_of_eventuallyEq heq
+      rwa [← sphereChartClamped2_eq_of_mem hy_c φ] at h3
+    deriv_wt_p := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hcl : clampLat1 y = y := clampLat1_eq_of_mem hy_c
+      have hγ : HasDerivAt (fun z => (c t, sphereChartClamped2 y z))
+          (0, sphereChartClampedDphi3 y φ) φ := by
+        unfold sphereChartClamped2 sphereChartClampedDphi3
+        rw [hcl]
+        exact hasDerivAt_pair (hasDerivAt_const φ (c t)) (hasDerivAt_sphereChart2_phi_vec y φ)
+      have hmem := hPt_mem (t, y, φ)
+      have h2 := c2_second_deriv_along hOpen_S hC2 hmem hγ (hasDerivAt_const φ e_t)
+      have hsymm := c2_symm_at hOpen_S hC2 hmem (0, sphereChartClampedDphi3 y φ) e_t
+      rw [map_zero, add_zero, hsymm] at h2
+      exact h2.const_mul (c' t)
+    deriv_wy_t := fun t y _ φ => by
+      have hγ := hasDerivAt_pair (hasDerivAt_clampUpperC2 b t)
+        (hasDerivAt_const t (sphereChartClamped2 y φ))
+      have h2 := c2_second_deriv_along hOpen_S hC2 (hPt_mem (t, y, φ)) hγ
+        (hasDerivAt_const t (0, sphereChartDy3 y φ))
+      have hv : (clampUpperC2Deriv b t, (0 : Vec3)) = (c' t) • e_t := by ext <;> simp [c', e_t]
+      rw [hv, map_smul, _root_.smul_apply, smul_eq_mul, map_zero, add_zero] at h2
+      exact h2
+    deriv_wy_y := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have heq : (fun z => fderiv ℝ G (c t, sphereChartClamped2 z φ) (0, sphereChartDy3 z φ))
+          =ᶠ[nhds y] fun z => fderiv ℝ G (c t, sphereChart2 z φ) (0, sphereChartDy3 z φ) := by
+        filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
+        rw [sphereChartClamped2_eq_of_mem ⟨hz.1.le, hz.2.le⟩]
+      have hmem : (c t, sphereChart2 y φ) ∈ S_dom := by
+        rw [← sphereChartClamped2_eq_of_mem hy_c]; exact hPt_mem (t, y, φ)
+      have hγ := hasDerivAt_pair (hasDerivAt_const y (c t)) (hasDerivAt_sphereChart2_y_vec hy φ)
+      have hv := hasDerivAt_pair (hasDerivAt_const y (0 : ℝ)) (hasDerivAt_sphereChartDy3_y hy φ)
+      have h2 := (c2_second_deriv_along hOpen_S hC2 hmem hγ hv).congr_of_eventuallyEq heq
+      rwa [← sphereChartClamped2_eq_of_mem hy_c φ] at h2
+    deriv_wy_p := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hcl : clampLat1 y = y := clampLat1_eq_of_mem hy_c
+      have hγ : HasDerivAt (fun z => (c t, sphereChartClamped2 y z))
+          (0, sphereChartClampedDphi3 y φ) φ := by
+        unfold sphereChartClamped2 sphereChartClampedDphi3
+        rw [hcl]
+        exact hasDerivAt_pair (hasDerivAt_const φ (c t)) (hasDerivAt_sphereChart2_phi_vec y φ)
+      have hv := hasDerivAt_pair (hasDerivAt_const φ (0 : ℝ)) (hasDerivAt_sphereChartDy3_phi y φ)
+      have hmem := hPt_mem (t, y, φ)
+      have h2 := c2_second_deriv_along hOpen_S hC2 hmem hγ hv
+      have hsymm := c2_symm_at hOpen_S hC2 hmem
+        (0, sphereChartClampedDphi3 y φ) (0, sphereChartDy3 y φ)
+      rwa [hsymm] at h2
+    deriv_wp_t := fun t y _ φ => by
+      have hγ := hasDerivAt_pair (hasDerivAt_clampUpperC2 b t)
+        (hasDerivAt_const t (sphereChartClamped2 y φ))
+      have h2 := c2_second_deriv_along hOpen_S hC2 (hPt_mem (t, y, φ)) hγ
+        (hasDerivAt_const t (0, sphereChartClampedDphi3 y φ))
+      have hv : (clampUpperC2Deriv b t, (0 : Vec3)) = (c' t) • e_t := by ext <;> simp [c', e_t]
+      rw [hv, map_smul, _root_.smul_apply, smul_eq_mul, map_zero, add_zero] at h2
+      exact h2
+    deriv_wp_y := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have heq : (fun z => fderiv ℝ G (c t, sphereChartClamped2 z φ)
+            (0, sphereChartClampedDphi3 z φ)) =ᶠ[nhds y]
+          fun z => fderiv ℝ G (c t, sphereChart2 z φ) (0, sphereChartDphi3 z φ) := by
+        filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
+        have hzc : z ∈ Icc (-1 : ℝ) 1 := ⟨hz.1.le, hz.2.le⟩
+        rw [sphereChartClamped2_eq_of_mem hzc]
+        unfold sphereChartClampedDphi3 sphereChartDphi3
+        rw [clampLat1_eq_of_mem hzc]
+      have hmem : (c t, sphereChart2 y φ) ∈ S_dom := by
+        rw [← sphereChartClamped2_eq_of_mem hy_c]; exact hPt_mem (t, y, φ)
+      have hγ := hasDerivAt_pair (hasDerivAt_const y (c t)) (hasDerivAt_sphereChart2_y_vec hy φ)
+      have hv := hasDerivAt_pair (hasDerivAt_const y (0 : ℝ)) (hasDerivAt_sphereChartDphi3_y hy φ)
+      have h2 := (c2_second_deriv_along hOpen_S hC2 hmem hγ hv).congr_of_eventuallyEq heq
+      have hvp_eq : sphereChartDphi3 y φ = sphereChartClampedDphi3 y φ := by
+        unfold sphereChartClampedDphi3 sphereChartDphi3; rw [clampLat1_eq_of_mem hy_c]
+      rw [← sphereChartClamped2_eq_of_mem hy_c φ, hvp_eq] at h2
+      exact h2
+    deriv_wp_p := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hcl : clampLat1 y = y := clampLat1_eq_of_mem hy_c
+      have hγ : HasDerivAt (fun z => (c t, sphereChartClamped2 y z))
+          (0, sphereChartClampedDphi3 y φ) φ := by
+        unfold sphereChartClamped2 sphereChartClampedDphi3
+        rw [hcl]
+        exact hasDerivAt_pair (hasDerivAt_const φ (c t)) (hasDerivAt_sphereChart2_phi_vec y φ)
+      have hv : HasDerivAt (fun z => ((0 : ℝ), sphereChartClampedDphi3 y z))
+          (0, sphereChartClampedDphi2_3 y φ) φ := by
+        unfold sphereChartClampedDphi3 sphereChartClampedDphi2_3
+        simp_rw [hcl]
+        exact hasDerivAt_pair (hasDerivAt_const φ (0 : ℝ)) (hasDerivAt_sphereChartDphi3_phi y φ)
+      exact c2_second_deriv_along hOpen_S hC2 (hPt_mem (t, y, φ)) hγ hv
+    wy_norm_eq := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hy2_pos : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+      set s : ℝ := Real.sqrt (1 - y ^ 2)
+      have hs_pos : 0 < s := Real.sqrt_pos.mpr hy2_pos
+      have hv : ((0 : ℝ), sphereMeridianVec3 y φ) = s • ((0 : ℝ), sphereChartDy3 y φ) := by
+        unfold sphereMeridianVec3 sphereChartDy3
+        rw [clampLat1_eq_of_mem hy_c]
+        ext
+        · simp
+        · simp [smul_smul, mul_inv_cancel₀ hs_pos.ne', s]
+      rw [hv, map_smul, smul_eq_mul]
+    wp_norm_eq := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hv : ((0 : ℝ), sphereChartClampedDphi3 y φ) =
+          Real.sqrt (1 - y ^ 2) • ((0 : ℝ), sphereAzimuthVec3 φ) := by
+        unfold sphereChartClampedDphi3
+        rw [clampLat1_eq_of_mem hy_c]
+        ext <;> simp
+      rw [hv, map_smul, smul_eq_mul]
+    ang_lap_eq := fun t y hy φ => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hy2_pos : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+      set s : ℝ := Real.sqrt (1 - y ^ 2)
+      have hs_pos : 0 < s := Real.sqrt_pos.mpr hy2_pos
+      have hs_sq : s ^ 2 = 1 - y ^ 2 := Real.sq_sqrt hy2_pos.le
+      set p0 : ℝ × Vec3 := (c t, sphereChartClamped2 y φ)
+      set L := fderiv ℝ G p0
+      set B := fderiv ℝ (fderiv ℝ G) p0
+      have hcl : clampLat1 y = y := clampLat1_eq_of_mem hy_c
+      have hq_eq : sphereChartClamped2 y φ = sphereChart2 y φ :=
+        sphereChartClamped2_eq_of_mem hy_c φ
+      have hdy : ((0 : ℝ), sphereChartDy3 y φ) =
+          (1 / s) • ((0 : ℝ), sphereMeridianVec3 y φ) := by
+        unfold sphereChartDy3 sphereMeridianVec3
+        rw [hcl]; ext <;> simp [s]
+      have hdp : ((0 : ℝ), sphereChartClampedDphi3 y φ) =
+          s • ((0 : ℝ), sphereAzimuthVec3 φ) := by
+        unfold sphereChartClampedDphi3
+        rw [hcl]; ext <;> simp [s]
+      have hdpp_eq : sphereChartClampedDphi2_3 y φ = sphereChartDpp3 y φ := by
+        unfold sphereChartClampedDphi2_3 sphereChartDpp3; rw [hcl]
+      have hB_y : (1 - y ^ 2) * B (0, sphereChartDy3 y φ) (0, sphereChartDy3 y φ) =
+          B (0, sphereMeridianVec3 y φ) (0, sphereMeridianVec3 y φ) := by
+        rw [hdy, map_smul, map_smul, _root_.smul_apply, smul_eq_mul, smul_eq_mul, ← hs_sq]
+        field_simp [hs_pos.ne']
+      have hB_p : (1 / (1 - y ^ 2)) *
+            B (0, sphereChartClampedDphi3 y φ) (0, sphereChartClampedDphi3 y φ) =
+          B (0, sphereAzimuthVec3 φ) (0, sphereAzimuthVec3 φ) := by
+        rw [hdp, map_smul, map_smul, _root_.smul_apply, smul_eq_mul, smul_eq_mul, ← hs_sq]
+        field_simp [hs_pos.ne']
+      have hL_harm :
+          -2 * y * L (0, sphereChartDy3 y φ) +
+            (1 - y ^ 2) * L (0, sphereChartDyy3 y φ) +
+            (1 / (1 - y ^ 2)) * L (0, sphereChartClampedDphi2_3 y φ) =
+          -2 * L (0, sphereChartClamped2 y φ) := by
+        rw [hdpp_eq, hq_eq]
+        have hvec :
+            (-2 * y) • ((0 : ℝ), sphereChartDy3 y φ) +
+              (1 - y ^ 2) • ((0 : ℝ), sphereChartDyy3 y φ) +
+              (1 / (1 - y ^ 2)) • ((0 : ℝ), sphereChartDpp3 y φ) =
+            (-2 : ℝ) • ((0 : ℝ), sphereChart2 y φ) := by
+          have hv3 := sphereChart2_harmonic_vec_eq hy φ
+          ext
+          · simp
+          · simpa using congr_arg (fun w : Vec3 => w _) hv3
+        have hmap := congr_arg L hvec
+        simpa only [map_add, map_smul, smul_eq_mul] using hmap
+      have hwp_split :
+          (wp₀ y / (1 - y ^ 2)) * wpp_fn t y φ =
+            (1 / (1 - y ^ 2)) * wpp_fn t y φ + q_wp y * wpp_fn t y φ := by
+        rw [hwp_decomp y]
+        field_simp [hy2_pos.ne']
+      dsimp only [wpp_fn] at hwp_split ⊢
+      change B (0, sphereMeridianVec3 y φ) (0, sphereMeridianVec3 y φ) +
+          B (0, sphereAzimuthVec3 φ) (0, sphereAzimuthVec3 φ) -
+          2 * L (0, sphereChartClamped2 y φ) +
+          q_wp y * (B (0, sphereChartClampedDphi3 y φ) (0, sphereChartClampedDphi3 y φ) +
+            L (0, sphereChartClampedDphi2_3 y φ)) =
+        -2 * y * L (0, sphereChartDy3 y φ) +
+          (1 - y ^ 2) * (B (0, sphereChartDy3 y φ) (0, sphereChartDy3 y φ) +
+            L (0, sphereChartDyy3 y φ)) +
+          (wp₀ y / (1 - y ^ 2)) *
+            (B (0, sphereChartClampedDphi3 y φ) (0, sphereChartClampedDphi3 y φ) +
+             L (0, sphereChartClampedDphi2_3 y φ))
+      linarith [hB_y, hB_p, hL_harm, hwp_split]
+    per_w := fun t y hy => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      simp only [sphereChartClamped2_eq_of_mem hy_c, (sphereChart2_two_pi_eq y).1]
+    per_wt := fun t y hy => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      simp only [sphereChartClamped2_eq_of_mem hy_c, (sphereChart2_two_pi_eq y).1]
+    per_wy := fun t y hy => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      simp only [sphereChartClamped2_eq_of_mem hy_c, (sphereChart2_two_pi_eq y).1,
+        (sphereChart2_two_pi_eq y).2.2.2.1]
+    per_wp := fun t y hy => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      have hdp_per : sphereChartClampedDphi3 y (2 * Real.pi) = sphereChartClampedDphi3 y 0 := by
+        unfold sphereChartClampedDphi3
+        rw [(sphereChart2_two_pi_eq y).2.2.1]
+      simp only [sphereChartClamped2_eq_of_mem hy_c, (sphereChart2_two_pi_eq y).1, hdp_per]
+    zero_mean := fun t y hy => by
+      have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+      simp_rw [sphereChartClamped2_eq_of_mem hy_c]
+      exact h_zero_mean t y hy }
+
+
+/-- Exact field and physical wave-operator agreement of `mkUncutoffSphereWaveProfile_of_C2Vec3`
+with `(t, y, φ) ↦ F t (sphereChart2 y φ)` on `t ≤ b` (`0 sorry`). -/
+theorem mkUncutoffSphereWaveProfile_of_C2Vec3_on_collar (F : ℝ → Vec3 → ℝ)
+    {wp₀ q_wp : ℝ → ℝ}
+    {b b_ext : ℝ} {O_S2 : Set Vec3}
+    (hb_ext : b + 1 / 2 < b_ext) (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
+    (hwp_decomp : ∀ y : ℝ, wp₀ y = 1 + (1 - y ^ 2) * q_wp y)
+    (hqwp_cont : Continuous q_wp)
+    (hC2 : ContDiffOn ℝ 2 (Function.uncurry F) (Iio b_ext ×ˢ O_S2))
+    (h_zero_mean : ∀ t : ℝ, ∀ y ∈ Ioo (-1 : ℝ) 1,
+      ∫ φ in (0 : ℝ)..(2 * Real.pi), F (clampUpperC2 b t) (sphereChart2 y φ) = 0)
+    {t : ℝ} (ht : t ≤ b) :
+    let W := mkUncutoffSphereWaveProfile_of_C2Vec3 F hb_ext hOpen_O hS2_O
+      hwp_decomp hqwp_cont hC2 h_zero_mean
+    let G := Function.uncurry F
+    (∀ {y : ℝ}, y ∈ Icc (-1 : ℝ) 1 → ∀ φ : ℝ,
+      W.w t y φ = F t (sphereChart2 y φ) ∧
+      W.wt t y φ = fderiv ℝ G (t, sphereChart2 y φ) (1, 0) ∧
+      W.wp t y φ = fderiv ℝ G (t, sphereChart2 y φ) (0, sphereChartDphi3 y φ) ∧
+      W.wy_norm t y φ = fderiv ℝ G (t, sphereChart2 y φ) (0, sphereMeridianVec3 y φ) ∧
+      W.wp_norm t y φ = fderiv ℝ G (t, sphereChart2 y φ) (0, sphereAzimuthVec3 φ)) ∧
+    (∀ {y : ℝ}, y ∈ Ioo (-1 : ℝ) 1 → ∀ φ : ℝ,
+      W.wy t y φ = fderiv ℝ G (t, sphereChart2 y φ) (0, sphereChartDy3 y φ) ∧
+      W.wtt t y φ = fderiv ℝ (fderiv ℝ G) (t, sphereChart2 y φ) (1, 0) (1, 0) ∧
+      W.wtp t y φ = fderiv ℝ (fderiv ℝ G) (t, sphereChart2 y φ) (1, 0) (0, sphereChartDphi3 y φ) ∧
+      W.wyy t y φ =
+        fderiv ℝ (fderiv ℝ G) (t, sphereChart2 y φ)
+          (0, sphereChartDy3 y φ) (0, sphereChartDy3 y φ) +
+        fderiv ℝ G (t, sphereChart2 y φ) (0, sphereChartDyy3 y φ) ∧
+      W.wpp t y φ =
+        fderiv ℝ (fderiv ℝ G) (t, sphereChart2 y φ)
+          (0, sphereChartDphi3 y φ) (0, sphereChartDphi3 y φ) +
+        fderiv ℝ G (t, sphereChart2 y φ) (0, sphereChartDpp3 y φ) ∧
+      (∀ σ_side Ω_rot k : ℝ,
+        physicalSphereSingularWaveOp3D W σ_side Ω_rot k t y φ =
+          W.wtt t y φ + 2 * twoSidedAxialDrift σ_side Ω_rot k t * W.wtp t y φ +
+            (-2 * y * W.wy t y φ + (1 - y ^ 2) * W.wyy t y φ +
+             (wp₀ y / (1 - y ^ 2)) * W.wpp t y φ))) := by
+  intro W G
+  have hc := (clampUpperC2_properties b).2 t ht
+  refine ⟨fun {y} hy φ => ?_, fun {y} hy φ => ?_⟩
+  · have hq := sphereChartClamped2_eq_of_mem hy φ
+    have hdp : sphereChartClampedDphi3 y φ = sphereChartDphi3 y φ := by
+      unfold sphereChartClampedDphi3 sphereChartDphi3
+      rw [clampLat1_eq_of_mem hy]
+    dsimp [W, G, mkUncutoffSphereWaveProfile_of_C2Vec3]
+    rw [hc.1, hc.2.1, hq, hdp, one_mul]
+    exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+  · have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+    have hq := sphereChartClamped2_eq_of_mem hy_c φ
+    have hdp : sphereChartClampedDphi3 y φ = sphereChartDphi3 y φ := by
+      unfold sphereChartClampedDphi3 sphereChartDphi3
+      rw [clampLat1_eq_of_mem hy_c]
+    have hdpp : sphereChartClampedDphi2_3 y φ = sphereChartDpp3 y φ := by
+      unfold sphereChartClampedDphi2_3 sphereChartDpp3
+      rw [clampLat1_eq_of_mem hy_c]
+    refine ⟨?_, ?_, ?_, ?_, ?_, fun σ_side Ω_rot k => ?_⟩
+    · dsimp [W, G, mkUncutoffSphereWaveProfile_of_C2Vec3]; rw [hc.1, hq]
+    · dsimp [W, G, mkUncutoffSphereWaveProfile_of_C2Vec3]
+      rw [hc.1, hc.2.1, hc.2.2, hq]; ring
+    · dsimp [W, G, mkUncutoffSphereWaveProfile_of_C2Vec3]
+      rw [hc.1, hc.2.1, hq, hdp, one_mul]
+    · dsimp [W, G, mkUncutoffSphereWaveProfile_of_C2Vec3]; rw [hc.1, hq]
+    · dsimp [W, G, mkUncutoffSphereWaveProfile_of_C2Vec3]; rw [hc.1, hq, hdp, hdpp]
+    · unfold physicalSphereSingularWaveOp3D
+      rw [W.ang_lap_eq t y hy φ]
+
+/-- **Pole-Free `S²` Coupled 3D Singular Wave–Transport Carleman Estimate (`0 sorry`)**:
+Combines `weighted_two_sided_sphere_singular_wave_carleman_3d` on `PW : Fin NW → C2SphereZeroMeanWaveProfile3D a b wp₀`
+with `weighted_radial_ode_carleman_3d` on `U : Fin NU → C1TransportProfile3D a b`, requiring all
+pointwise PDE bounds ONLY on the open meridian belt `y ∈ Ioo (-1, 1)`. -/
+theorem coupled_sphere_wave_transport_carleman_estimate_3d {a b : ℝ} {NW NU : ℕ}
+    {wp₀ : ℝ → ℝ}
+    (PW : Fin NW → C2SphereZeroMeanWaveProfile3D a b wp₀)
+    (U : Fin NU → C1TransportProfile3D a b)
+    {L_W R_1 E_cut_W : Fin NW → ℝ → ℝ → ℝ → ℝ}
+    {E_cut_U : Fin NU → ℝ → ℝ → ℝ → ℝ}
+    {σ_side Ω_rot k K₀ C_pert C_WU C_UW τ : ℝ}
+    (hab : a ≤ b) (hb0 : b ≤ 0)
+    (hσ : σ_side ^ 2 = 1) (hΩ : Ω_rot ≠ 0)
+    (hK₀ : 0 < K₀) (hk : |k| ≤ K₀)
+    (hCp : 0 ≤ C_pert) (_hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp₀_cont : Continuous wp₀) (hwp₀_nonneg : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (hLW_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => L_W i p.1 p.2.1 p.2.2)
+    (hEcutW_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => E_cut_W i p.1 p.2.1 p.2.2)
+    (hEcutU_cont : ∀ j, Continuous fun p : ℝ × ℝ × ℝ => E_cut_U j p.1 p.2.1 p.2.2)
+    (hb_small : Real.exp b ≤ |Ω_rot| / (4 * K₀))
+    (hτ_lin : 16 * C_pert + 4 * (8 * C_pert + 2) + 8 ≤ τ)
+    (hτ_rot : (2 * (8 * C_pert + 2) + (8 * C_pert + 2) ^ 2 + 2) * τ ^ 2 ≤
+      singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ))
+    (hτ_coup : 8 * (8 * ((NU : ℝ) + 1) * (C_UW + 1)) * (4 * (NW : ℝ) * C_WU + 1) ≤ τ)
+    (h_op_le : ∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |conjugatedSphereSingularWaveOp3D (PW i) σ_side Ω_rot k τ t y φ| ≤
+        |L_W i t y φ| + |R_1 i t y φ|)
+    (h_R1_le : ∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (R_1 i t y φ) ^ 2 ≤ C_pert *
+        ((collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ +
+            τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2 +
+         ((PW i).vy_norm t y φ) ^ 2 +
+         wp₀ y * ((PW i).vp_norm t y φ) ^ 2 +
+         ((PW i).v t y φ) ^ 2))
+    (h_LW_le : ∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (L_W i t y φ) ^ 2 ≤
+        C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2) + E_cut_W i t y φ)
+    (h_U_le : ∀ j, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ + τ * carlemanWeightQ t * (U j).u t y φ) ^ 2 ≤
+        C_UW * ((∑ l : Fin NU, ((U l).u t y φ) ^ 2) +
+          ∑ i : Fin NW,
+            (((PW i).v t y φ) ^ 2 +
+             (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ +
+               τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 +
+             Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2 +
+             ((PW i).vy_norm t y φ) ^ 2 +
+             wp₀ y * ((PW i).vp_norm t y φ) ^ 2)) +
+        E_cut_U j t y φ) :
+    let M_scale : ℝ := 8 * ((NU : ℝ) + 1) * (C_UW + 1)
+    (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) *
+        (∑ i : Fin NW,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((PW i).v t y φ) ^ 2) +
+      (τ / (8 * M_scale)) *
+        (∑ j : Fin NU,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2) ≤
+      4 * (∑ i : Fin NW,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_W i t y φ) +
+      (1 / (M_scale * τ)) * (∑ j : Fin NU,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_U j t y φ) := by
+  intro M_scale
+  have hτ_ge8 : 8 ≤ τ := by linarith only [hCp, hτ_lin]
+  have hτ_pos : 0 < τ := by linarith only [hτ_ge8]
+  have hM_pos : 0 < M_scale := by dsimp [M_scale]; positivity
+  let Iv : Fin NW → ℝ := fun i =>
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((PW i).v t y φ) ^ 2
+  let IDt : Fin NW → ℝ := fun i =>
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ) ^ 2
+  let Irot : Fin NW → ℝ := fun i =>
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2
+  let Iang : Fin NW → ℝ := fun i =>
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      (((PW i).vy_norm t y φ) ^ 2 + wp₀ y * ((PW i).vp_norm t y φ) ^ 2)
+  let Iu : Fin NU → ℝ := fun j =>
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2
+  let IEW : Fin NW → ℝ := fun i =>
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_W i t y φ
+  let IEU : Fin NU → ℝ := fun j =>
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_U j t y φ
+  have hβ_c : Continuous (twoSidedAxialDrift σ_side Ω_rot k) := by
+    unfold twoSidedAxialDrift; fun_prop
+  have cy3 : Continuous fun p : ℝ × ℝ × ℝ => p.2.1 := continuous_fst.comp continuous_snd
+  have hexp_m2t_c : Continuous fun p : ℝ × ℝ × ℝ => Real.exp (-2 * p.1) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_fst)
+  have hDt_c : ∀ i, Continuous fun p : ℝ × ℝ × ℝ =>
+      collarSphereWaveDt (PW i) σ_side Ω_rot k p.1 p.2.1 p.2.2 := fun i =>
+    (PW i).cont_vt.add ((hβ_c.comp continuous_fst).mul (PW i).cont_vp)
+  have hv2_c : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => ((PW i).v p.1 p.2.1 p.2.2) ^ 2 :=
+    fun i => (PW i).cont_v.pow 2
+  have hDt2_c : ∀ i, Continuous fun p : ℝ × ℝ × ℝ =>
+      (collarSphereWaveDt (PW i) σ_side Ω_rot k p.1 p.2.1 p.2.2) ^ 2 := fun i => (hDt_c i).pow 2
+  have hrot_c : ∀ i, Continuous fun p : ℝ × ℝ × ℝ =>
+      Ω_rot ^ 2 * Real.exp (-2 * p.1) * ((PW i).vp p.1 p.2.1 p.2.2) ^ 2 := fun i =>
+    (continuous_const.mul hexp_m2t_c).mul ((PW i).cont_vp.pow 2)
+  have hang_c : ∀ i, Continuous fun p : ℝ × ℝ × ℝ =>
+      ((PW i).vy_norm p.1 p.2.1 p.2.2) ^ 2 +
+        wp₀ p.2.1 * ((PW i).vp_norm p.1 p.2.1 p.2.2) ^ 2 := fun i =>
+    ((PW i).cont_vy_norm.pow 2).add ((hwp₀_cont.comp cy3).mul ((PW i).cont_vp_norm.pow 2))
+  have hu2_c : ∀ j, Continuous fun p : ℝ × ℝ × ℝ => ((U j).u p.1 p.2.1 p.2.2) ^ 2 :=
+    fun j => (U j).cont_u.pow 2
+  have hsum_u2_c : Continuous fun p : ℝ × ℝ × ℝ => ∑ j : Fin NU, ((U j).u p.1 p.2.1 p.2.2) ^ 2 :=
+    continuous_finsetSum univ fun j _ => hu2_c j
+  have hIv_nn : 0 ≤ ∑ i : Fin NW, Iv i :=
+    Finset.sum_nonneg fun i _ => triple_int_nonneg hab (hv2_c i) (fun _ _ _ _ _ _ => sq_nonneg _)
+  have hIDt_nn : 0 ≤ ∑ i : Fin NW, IDt i :=
+    Finset.sum_nonneg fun i _ => triple_int_nonneg hab (hDt2_c i) (fun _ _ _ _ _ _ => sq_nonneg _)
+  have hIrot_nn : 0 ≤ ∑ i : Fin NW, Irot i :=
+    Finset.sum_nonneg fun i _ => triple_int_nonneg hab (hrot_c i) (fun _ _ _ _ _ _ => by positivity)
+  have hIang_nn : 0 ≤ ∑ i : Fin NW, Iang i :=
+    Finset.sum_nonneg fun i _ => triple_int_nonneg hab (hang_c i) (fun _ _ y hy _ _ => by
+      have hwp_y := hwp₀_nonneg y hy
+      positivity)
+  have hIu_nn : 0 ≤ ∑ j : Fin NU, Iu j :=
+    Finset.sum_nonneg fun j _ => triple_int_nonneg hab (hu2_c j) (fun _ _ _ _ _ _ => sq_nonneg _)
+  have hWave_each : ∀ i : Fin NW,
+      singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ) * Iv i +
+        (τ ^ 2 / 4) * IDt i + (τ / 4) * Irot i + Iang i ≤
+      4 * C_WU * (∑ j : Fin NU, Iu j) + 4 * IEW i := by
+    intro i
+    have hw := weighted_two_sided_sphere_singular_wave_carleman_3d (PW i) hab hb0 hσ hΩ hK₀ hk hCp
+      hwp₀_cont hwp₀_nonneg (hLW_cont i) hb_small hτ_lin hτ_rot (h_op_le i) (h_R1_le i)
+    have hsplit_lhs :
+        (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+          (singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ) * ((PW i).v t y φ) ^ 2 +
+           (τ ^ 2 / 4) * (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ) ^ 2 +
+           (τ / 4) * Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2 +
+           ((PW i).vy_norm t y φ) ^ 2 +
+           wp₀ y * ((PW i).vp_norm t y φ) ^ 2)) =
+        singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ) * Iv i +
+          (τ ^ 2 / 4) * IDt i + (τ / 4) * Irot i + Iang i := by
+      have hfn : ∀ t y φ : ℝ,
+          singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ) * ((PW i).v t y φ) ^ 2 +
+           (τ ^ 2 / 4) * (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ) ^ 2 +
+           (τ / 4) * Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2 +
+           ((PW i).vy_norm t y φ) ^ 2 +
+           wp₀ y * ((PW i).vp_norm t y φ) ^ 2 =
+          (((singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ)) * ((PW i).v t y φ) ^ 2 +
+            (τ ^ 2 / 4) * (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ) ^ 2) +
+            (τ / 4) * (Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2)) +
+           (((PW i).vy_norm t y φ) ^ 2 + wp₀ y * ((PW i).vp_norm t y φ) ^ 2) :=
+        fun _ _ _ => by ring
+      simp_rw [hfn]
+      have c1 : Continuous fun p : ℝ × ℝ × ℝ =>
+          (singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ)) * ((PW i).v p.1 p.2.1 p.2.2) ^ 2 :=
+        continuous_const.mul (hv2_c i)
+      have c2 : Continuous fun p : ℝ × ℝ × ℝ =>
+          (τ ^ 2 / 4) * (collarSphereWaveDt (PW i) σ_side Ω_rot k p.1 p.2.1 p.2.2) ^ 2 :=
+        continuous_const.mul (hDt2_c i)
+      have c3 : Continuous fun p : ℝ × ℝ × ℝ =>
+          (τ / 4) * (Ω_rot ^ 2 * Real.exp (-2 * p.1) * ((PW i).vp p.1 p.2.1 p.2.2) ^ 2) :=
+        continuous_const.mul (hrot_c i)
+      rw [triple_int_add ((c1.add c2).add c3) (hang_c i),
+          triple_int_add (c1.add c2) c3,
+          triple_int_add c1 c2,
+          triple_int_const_mul _ (hv2_c i),
+          triple_int_const_mul _ (hDt2_c i),
+          triple_int_const_mul _ (hrot_c i)]
+    have hLW_icc : ∀ t ∈ Icc a b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+        (L_W i t y φ) ^ 2 ≤ C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2) + E_cut_W i t y φ := by
+      intro t ht y hy φ hφ
+      exact le_on_Icc_of_le_on_Ioo_continuous
+        (((hLW_cont i).pow 2).comp (continuous_const.prodMk (continuous_id.prodMk continuous_const)))
+        (((continuous_const.mul hsum_u2_c).add (hEcutW_cont i)).comp
+          (continuous_const.prodMk (continuous_id.prodMk continuous_const)))
+        (fun y' hy' => h_LW_le i t ht y' hy' φ hφ) y hy
+    have hLW_int :
+        (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), (L_W i t y φ) ^ 2) ≤
+          C_WU * (∑ j : Fin NU, Iu j) + IEW i := by
+      have hm := triple_int_mono hab ((hLW_cont i).pow 2)
+        ((continuous_const.mul hsum_u2_c).add (hEcutW_cont i)) hLW_icc
+      rw [triple_int_add (continuous_const.mul hsum_u2_c) (hEcutW_cont i),
+          triple_int_const_mul C_WU hsum_u2_c,
+          triple_int_fin_sum hu2_c] at hm
+      exact hm
+    rw [hsplit_lhs] at hw
+    linarith only [hw, hLW_int]
+  have hWave_sum :
+      singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ) * (∑ i : Fin NW, Iv i) +
+        (τ ^ 2 / 4) * (∑ i : Fin NW, IDt i) +
+        (τ / 4) * (∑ i : Fin NW, Irot i) +
+        (∑ i : Fin NW, Iang i) ≤
+      4 * (NW : ℝ) * C_WU * (∑ j : Fin NU, Iu j) + 4 * (∑ i : Fin NW, IEW i) := by
+    have hs := Finset.sum_le_sum (s := (univ : Finset (Fin NW))) (fun i _ => hWave_each i)
+    simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul] at hs
+    linarith
+  let W_mode_pt : Fin NW → ℝ → ℝ → ℝ → ℝ := fun i t y φ =>
+    (1 + 2 * τ ^ 2) * ((PW i).v t y φ) ^ 2 +
+    2 * (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ) ^ 2 +
+    (Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2) +
+    (((PW i).vy_norm t y φ) ^ 2 + wp₀ y * ((PW i).vp_norm t y φ) ^ 2)
+  have hW_mode_c : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => W_mode_pt i p.1 p.2.1 p.2.2 := fun i =>
+    (((continuous_const.mul (hv2_c i)).add (continuous_const.mul (hDt2_c i))).add (hrot_c i)).add
+      (hang_c i)
+  have hsum_W_c : Continuous fun p : ℝ × ℝ × ℝ => ∑ i : Fin NW, W_mode_pt i p.1 p.2.1 p.2.2 :=
+    continuous_finsetSum univ fun i _ => hW_mode_c i
+  have hW_mode_int : ∀ i : Fin NW,
+      (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), W_mode_pt i t y φ) =
+        (1 + 2 * τ ^ 2) * Iv i + 2 * IDt i + Irot i + Iang i := by
+    intro i
+    dsimp only [W_mode_pt]
+    have c1 : Continuous fun p : ℝ × ℝ × ℝ =>
+        (1 + 2 * τ ^ 2) * ((PW i).v p.1 p.2.1 p.2.2) ^ 2 :=
+      continuous_const.mul (hv2_c i)
+    have c2 : Continuous fun p : ℝ × ℝ × ℝ =>
+        2 * (collarSphereWaveDt (PW i) σ_side Ω_rot k p.1 p.2.1 p.2.2) ^ 2 :=
+      continuous_const.mul (hDt2_c i)
+    rw [triple_int_add ((c1.add c2).add (hrot_c i)) (hang_c i),
+        triple_int_add (c1.add c2) (hrot_c i),
+        triple_int_add c1 c2,
+        triple_int_const_mul _ (hv2_c i),
+        triple_int_const_mul _ (hDt2_c i)]
+  have hTrans_each : ∀ j : Fin NU,
+      (τ ^ 2 / 4) * Iu j ≤
+        C_UW * ((∑ l : Fin NU, Iu l) +
+          ((1 + 2 * τ ^ 2) * (∑ i : Fin NW, Iv i) +
+           2 * (∑ i : Fin NW, IDt i) +
+           (∑ i : Fin NW, Irot i) +
+           (∑ i : Fin NW, Iang i))) + IEU j := by
+    intro j
+    have ho := weighted_radial_ode_carleman_3d (U j) hab hb0 hτ_pos
+    have hq_c : Continuous carlemanWeightQ := by unfold carlemanWeightQ; fun_prop
+    have hLHS_o : Continuous fun p : ℝ × ℝ × ℝ =>
+        ((U j).ut p.1 p.2.1 p.2.2 + τ * carlemanWeightQ p.1 * (U j).u p.1 p.2.1 p.2.2) ^ 2 :=
+      ((U j).cont_ut.add ((continuous_const.mul (hq_c.comp continuous_fst)).mul (U j).cont_u)).pow 2
+    have hpt_j_ioo : ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+        ((U j).ut t y φ + τ * carlemanWeightQ t * (U j).u t y φ) ^ 2 ≤
+          C_UW * ((∑ l : Fin NU, ((U l).u t y φ) ^ 2) + ∑ i : Fin NW, W_mode_pt i t y φ) +
+            E_cut_U j t y φ := by
+      intro t ht y hy φ hφ
+      have ht0 : t ≤ 0 := le_trans ht.2 hb0
+      have hq_half := carlemanWeightQ_ge_half ht0
+      have hq_one := carlemanWeightQ_le_one t
+      have hq2_le : (carlemanWeightQ t) ^ 2 ≤ 1 := by
+        have h1 : 1 - (carlemanWeightQ t) ^ 2 =
+            (1 - carlemanWeightQ t) * (1 + carlemanWeightQ t) := by ring
+        have hp := mul_nonneg (by linarith only [hq_one] : 0 ≤ 1 - carlemanWeightQ t)
+          (by linarith only [hq_half] : 0 ≤ 1 + carlemanWeightQ t)
+        linarith only [h1, hp]
+      have hsum_le :
+          (∑ i : Fin NW,
+            (((PW i).v t y φ) ^ 2 +
+             (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ +
+               τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 +
+             Ω_rot ^ 2 * Real.exp (-2 * t) * ((PW i).vp t y φ) ^ 2 +
+             ((PW i).vy_norm t y φ) ^ 2 +
+             wp₀ y * ((PW i).vp_norm t y φ) ^ 2)) ≤
+          ∑ i : Fin NW, W_mode_pt i t y φ := by
+        apply Finset.sum_le_sum
+        intro i _
+        dsimp only [W_mode_pt]
+        have hsq := sq_nonneg (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ -
+          τ * carlemanWeightQ t * (PW i).v t y φ)
+        have hqv : (τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 ≤ τ ^ 2 * ((PW i).v t y φ) ^ 2 := by
+          have hm := mul_le_mul_of_nonneg_left hq2_le
+            (by positivity : 0 ≤ τ ^ 2 * ((PW i).v t y φ) ^ 2)
+          linarith [show (τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 =
+            (carlemanWeightQ t) ^ 2 * (τ ^ 2 * ((PW i).v t y φ) ^ 2) by ring]
+        have hcs :
+            (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ +
+              τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 ≤
+            2 * (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ) ^ 2 +
+              2 * (τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 := by
+          have hrw :
+              2 * (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ) ^ 2 +
+                2 * (τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 -
+              (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ +
+                τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 =
+              (collarSphereWaveDt (PW i) σ_side Ω_rot k t y φ -
+                τ * carlemanWeightQ t * (PW i).v t y φ) ^ 2 := by ring
+          linarith only [hsq, hrw]
+        linarith only [hcs, hqv]
+      have hm := mul_le_mul_of_nonneg_left hsum_le hCUW
+      have hu_pt := h_U_le j t ht y hy φ hφ
+      linarith
+    have hRHS_o : Continuous fun p : ℝ × ℝ × ℝ =>
+        C_UW * ((∑ l : Fin NU, ((U l).u p.1 p.2.1 p.2.2) ^ 2) +
+          ∑ i : Fin NW, W_mode_pt i p.1 p.2.1 p.2.2) + E_cut_U j p.1 p.2.1 p.2.2 :=
+      (continuous_const.mul (hsum_u2_c.add hsum_W_c)).add (hEcutU_cont j)
+    have hpt_j : ∀ t ∈ Icc a b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+        ((U j).ut t y φ + τ * carlemanWeightQ t * (U j).u t y φ) ^ 2 ≤
+          C_UW * ((∑ l : Fin NU, ((U l).u t y φ) ^ 2) + ∑ i : Fin NW, W_mode_pt i t y φ) +
+            E_cut_U j t y φ := by
+      intro t ht y hy φ hφ
+      exact le_on_Icc_of_le_on_Ioo_continuous
+        (hLHS_o.comp (continuous_const.prodMk (continuous_id.prodMk continuous_const)))
+        (hRHS_o.comp (continuous_const.prodMk (continuous_id.prodMk continuous_const)))
+        (fun y' hy' => hpt_j_ioo t ht y' hy' φ hφ) y hy
+    have hm := triple_int_mono hab hLHS_o hRHS_o hpt_j
+    rw [triple_int_add (continuous_const.mul (hsum_u2_c.add hsum_W_c)) (hEcutU_cont j),
+        triple_int_const_mul C_UW (hsum_u2_c.add hsum_W_c),
+        triple_int_add hsum_u2_c hsum_W_c,
+        triple_int_fin_sum hu2_c,
+        triple_int_fin_sum hW_mode_c] at hm
+    simp_rw [hW_mode_int] at hm
+    simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hm
+    exact le_trans ho hm
+  have hTrans_sum :
+      (τ ^ 2 / 4) * (∑ j : Fin NU, Iu j) ≤
+        (NU : ℝ) * C_UW * ((∑ l : Fin NU, Iu l) +
+          ((1 + 2 * τ ^ 2) * (∑ i : Fin NW, Iv i) +
+           2 * (∑ i : Fin NW, IDt i) +
+           (∑ i : Fin NW, Irot i) +
+           (∑ i : Fin NW, Iang i))) + (∑ j : Fin NU, IEU j) := by
+    have hs := Finset.sum_le_sum (s := (univ : Finset (Fin NU))) (fun j _ => hTrans_each j)
+    simp_rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul] at hs
+    linarith
+  have hMτ_pos : 0 < M_scale * τ := mul_pos hM_pos hτ_pos
+  have hTrans_scaled := mul_le_mul_of_nonneg_left hTrans_sum (by positivity : 0 ≤ 1 / (M_scale * τ))
+  have hLHS_trans_eq :
+      (1 / (M_scale * τ)) * ((τ ^ 2 / 4) * (∑ j : Fin NU, Iu j)) =
+        (τ / (4 * M_scale)) * (∑ j : Fin NU, Iu j) := by
+    field_simp [hM_pos.ne', hτ_pos.ne']
+  rw [hLHS_trans_eq] at hTrans_scaled
+  have hratio_le : (1 / (M_scale * τ)) * ((NU : ℝ) * C_UW) ≤ 1 / (8 * τ) := by
+    rw [show (1 / (M_scale * τ)) * ((NU : ℝ) * C_UW) = ((NU : ℝ) * C_UW) / (M_scale * τ) by ring]
+    rw [div_le_div_iff₀ hMτ_pos (by positivity : 0 < 8 * τ)]
+    dsimp [M_scale]
+    have hcoeff : (NU : ℝ) * C_UW * 8 ≤ 8 * ((NU : ℝ) + 1) * (C_UW + 1) := by
+      have hp : 0 ≤ (NU : ℝ) * 8 + 8 * C_UW + 8 := by positivity
+      linarith [show 8 * ((NU : ℝ) + 1) * (C_UW + 1) - (NU : ℝ) * C_UW * 8 =
+        (NU : ℝ) * 8 + 8 * C_UW + 8 by ring]
+    have hm := mul_le_mul_of_nonneg_right hcoeff hτ_pos.le
+    linarith [hm, show ((NU : ℝ) * C_UW * 8) * τ = (NU : ℝ) * C_UW * (8 * τ) by ring]
+  have hbig_nn :
+      0 ≤ (∑ l : Fin NU, Iu l) +
+          ((1 + 2 * τ ^ 2) * (∑ i : Fin NW, Iv i) +
+           2 * (∑ i : Fin NW, IDt i) +
+           (∑ i : Fin NW, Irot i) +
+           (∑ i : Fin NW, Iang i)) := by positivity
+  have hTrans_bound :
+      (τ / (4 * M_scale)) * (∑ j : Fin NU, Iu j) ≤
+        (1 / (8 * τ)) * (∑ j : Fin NU, Iu j) +
+        ((1 + 2 * τ ^ 2) / (8 * τ)) * (∑ i : Fin NW, Iv i) +
+        (1 / (4 * τ)) * (∑ i : Fin NW, IDt i) +
+        (1 / (8 * τ)) * (∑ i : Fin NW, Irot i) +
+        (1 / (8 * τ)) * (∑ i : Fin NW, Iang i) +
+        (1 / (M_scale * τ)) * (∑ j : Fin NU, IEU j) := by
+    have hm := mul_le_mul_of_nonneg_right hratio_le hbig_nn
+    linarith [hTrans_scaled, hm,
+      show (1 / (M_scale * τ)) * ((NU : ℝ) * C_UW * ((∑ l : Fin NU, Iu l) +
+          ((1 + 2 * τ ^ 2) * (∑ i : Fin NW, Iv i) + 2 * (∑ i : Fin NW, IDt i) +
+           (∑ i : Fin NW, Irot i) + (∑ i : Fin NW, Iang i))) + (∑ j : Fin NU, IEU j)) =
+        ((1 / (M_scale * τ)) * ((NU : ℝ) * C_UW)) * ((∑ l : Fin NU, Iu l) +
+          ((1 + 2 * τ ^ 2) * (∑ i : Fin NW, Iv i) + 2 * (∑ i : Fin NW, IDt i) +
+           (∑ i : Fin NW, Irot i) + (∑ i : Fin NW, Iang i))) +
+        (1 / (M_scale * τ)) * (∑ j : Fin NU, IEU j) by ring,
+      show (1 / (8 * τ)) * ((∑ l : Fin NU, Iu l) +
+          ((1 + 2 * τ ^ 2) * (∑ i : Fin NW, Iv i) + 2 * (∑ i : Fin NW, IDt i) +
+           (∑ i : Fin NW, Irot i) + (∑ i : Fin NW, Iang i))) =
+        (1 / (8 * τ)) * (∑ j : Fin NU, Iu j) +
+        ((1 + 2 * τ ^ 2) / (8 * τ)) * (∑ i : Fin NW, Iv i) +
+        (1 / (4 * τ)) * (∑ i : Fin NW, IDt i) +
+        (1 / (8 * τ)) * (∑ i : Fin NW, Irot i) +
+        (1 / (8 * τ)) * (∑ i : Fin NW, Iang i) by ring]
+  have hu_abs :
+      (4 * (NW : ℝ) * C_WU + 1 / (8 * τ)) * (∑ j : Fin NU, Iu j) ≤
+        (τ / (8 * M_scale)) * (∑ j : Fin NU, Iu j) := by
+    apply mul_le_mul_of_nonneg_right _ hIu_nn
+    have h1 : 1 / (8 * τ) ≤ 1 := by
+      rw [div_le_one (by positivity : 0 < 8 * τ)]; linarith only [hτ_ge8]
+    have h2 : 4 * (NW : ℝ) * C_WU + 1 ≤ τ / (8 * M_scale) := by
+      rw [le_div_iff₀ (by positivity : 0 < 8 * M_scale)]
+      dsimp [M_scale] at hτ_coup ⊢
+      linarith only [hτ_coup]
+    linarith only [h1, h2]
+  have hv_abs :
+      ((1 + 2 * τ ^ 2) / (8 * τ)) * (∑ i : Fin NW, Iv i) ≤
+        (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * (∑ i : Fin NW, Iv i) := by
+    apply mul_le_mul_of_nonneg_right _ hIv_nn
+    have h1 : (1 + 2 * τ ^ 2) / (8 * τ) ≤ τ ^ 2 := by
+      rw [div_le_iff₀ (by positivity : 0 < 8 * τ)]
+      have hp1 := mul_nonneg (by linarith only [hτ_ge8] : (0 : ℝ) ≤ τ - 8) (sq_nonneg τ)
+      have hp2 := mul_nonneg (by linarith only [hτ_ge8] : (0 : ℝ) ≤ τ - 8)
+        (by linarith only [hτ_ge8] : (0 : ℝ) ≤ τ + 8)
+      linarith
+    have h2 : τ ^ 2 ≤ (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) := by
+      have hpos_c : 0 ≤ (2 * (8 * C_pert + 2) + (8 * C_pert + 2) ^ 2) * τ ^ 2 := by positivity
+      linarith only [hτ_rot, hpos_c]
+    linarith only [h1, h2]
+  have hDt_abs : (1 / (4 * τ)) * (∑ i : Fin NW, IDt i) ≤ (τ ^ 2 / 4) * (∑ i : Fin NW, IDt i) := by
+    apply mul_le_mul_of_nonneg_right _ hIDt_nn
+    rw [div_le_div_iff₀ (by positivity : 0 < 4 * τ) (by norm_num : (0 : ℝ) < 4)]
+    have hcu : 1 ≤ τ ^ 2 * τ := by
+      have h1 : 1 ≤ τ ^ 2 := by
+        have hp' := mul_nonneg (by linarith only [hτ_ge8] : (0 : ℝ) ≤ τ - 1)
+          (by linarith only [hτ_ge8] : (0 : ℝ) ≤ τ + 1)
+        linarith
+      have hm := mul_le_mul h1 (by linarith only [hτ_ge8] : (1 : ℝ) ≤ τ) (by norm_num) (sq_nonneg τ)
+      linarith
+    linarith only [hcu]
+  have hrot_abs : (1 / (8 * τ)) * (∑ i : Fin NW, Irot i) ≤ (τ / 4) * (∑ i : Fin NW, Irot i) := by
+    apply mul_le_mul_of_nonneg_right _ hIrot_nn
+    rw [div_le_div_iff₀ (by positivity : 0 < 8 * τ) (by norm_num : (0 : ℝ) < 4)]
+    have hp := mul_nonneg (by linarith only [hτ_ge8] : (0 : ℝ) ≤ τ - 1)
+      (by linarith only [hτ_ge8] : (0 : ℝ) ≤ τ + 1)
+    linarith
+  have hang_abs : (1 / (8 * τ)) * (∑ i : Fin NW, Iang i) ≤ ∑ i : Fin NW, Iang i := by
+    have h1 : 1 / (8 * τ) ≤ 1 := by
+      rw [div_le_one (by positivity : 0 < 8 * τ)]; linarith only [hτ_ge8]
+    have hm := mul_le_mul_of_nonneg_right h1 hIang_nn
+    linarith
+  have hIu_split : (τ / (4 * M_scale)) * (∑ j : Fin NU, Iu j) =
+      (τ / (8 * M_scale)) * (∑ j : Fin NU, Iu j) +
+      (τ / (8 * M_scale)) * (∑ j : Fin NU, Iu j) := by simp only [← div_div]; ring
+  have hIv_split :
+      singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ) * (∑ i : Fin NW, Iv i) =
+      (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * (∑ i : Fin NW, Iv i) +
+      (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * (∑ i : Fin NW, Iv i) := by ring
+  have hu_comb :
+      4 * (NW : ℝ) * C_WU * (∑ j : Fin NU, Iu j) + (1 / (8 * τ)) * (∑ j : Fin NU, Iu j) =
+      (4 * (NW : ℝ) * C_WU + 1 / (8 * τ)) * (∑ j : Fin NU, Iu j) := by ring
+  change (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * (∑ i : Fin NW, Iv i) +
+      (τ / (8 * M_scale)) * (∑ j : Fin NU, Iu j) ≤
+    4 * (∑ i : Fin NW, IEW i) + (1 / (M_scale * τ)) * (∑ j : Fin NU, IEU j)
+  linarith only [hWave_sum, hTrans_bound, hu_abs, hv_abs, hDt_abs, hrot_abs, hang_abs,
+    hIu_split, hIv_split, hu_comb]
+
+/-- Constructs a compactly cut-off Carleman-weighted `C2SphereZeroMeanWaveProfile3D a b wp₀`
+`v_cut(t, y, φ) = e^{-τ ψ(t)} χ_{a, t₂, b}(t) w(t, y, φ)` from an
+`UncutoffSphereZeroMeanWaveProfile3D wp₀` (`0 sorry`). -/
+def mkWeightedCutoffSphereWaveProfile3D {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ : ℝ) :
+    C2SphereZeroMeanWaveProfile3D a b wp₀ :=
+  let E : ℝ → ℝ := fun t => Real.exp (-τ * carlemanWeightPsi t)
+  let q : ℝ → ℝ := carlemanWeightQ
+  let qp : ℝ → ℝ := carlemanWeightQp
+  let χ : ℝ → ℝ := twoSidedRadialCutoffC2 a t₂ b
+  let χ' : ℝ → ℝ := twoSidedRadialCutoffC2Deriv a t₂ b
+  let χ'' : ℝ → ℝ := twoSidedRadialCutoffC2Deriv2 a t₂ b
+  let A : ℝ → ℝ := fun t => E t * χ t
+  let A' : ℝ → ℝ := fun t => E t * (-τ * q t * χ t + χ' t)
+  let A'' : ℝ → ℝ := fun t =>
+    E t * ((τ ^ 2 * (q t) ^ 2 - τ * qp t) * χ t - 2 * τ * q t * χ' t + χ'' t)
+  have hE_d : ∀ t : ℝ, HasDerivAt E (E t * (-τ * q t)) t := fun t => by
+    simpa [E, q] using ((hasDerivAt_carlemanWeightPsi t).const_mul (-τ)).exp
+  have hA_d : ∀ t : ℝ, HasDerivAt A (A' t) t := fun t => by
+    convert (hE_d t).fun_mul (hasDerivAt_twoSidedRadialCutoffC2 htb t) using 1
+    dsimp [A', E, χ, χ', q]; ring
+  have hA'_d : ∀ t : ℝ, HasDerivAt A' (A'' t) t := fun t => by
+    have hinner : HasDerivAt (fun z => -τ * q z * χ z + χ' z)
+        (-τ * qp t * χ t + (-τ * q t) * χ' t + χ'' t) t :=
+      (((hasDerivAt_carlemanWeightQ t).const_mul (-τ)).fun_mul
+        (hasDerivAt_twoSidedRadialCutoffC2 htb t)).fun_add
+        (hasDerivAt_twoSidedRadialCutoffC2Deriv htb t)
+    convert (hE_d t).fun_mul hinner using 1
+    dsimp [A'', E, χ, χ', χ'', q, qp]; ring
+  have hE_c : Continuous E :=
+    Real.continuous_exp.comp (continuous_const.mul
+      (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightPsi t).continuousAt))
+  have hQ_c : Continuous q :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightQ t).continuousAt
+  have hQp_c : Continuous qp :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightQp t).continuousAt
+  have hχ_c := continuous_twoSidedRadialCutoffC2 a t₂ b
+  have hχ'_c := continuous_twoSidedRadialCutoffC2Deriv a t₂ b
+  have hχ''_c := continuous_twoSidedRadialCutoffC2Deriv2 a t₂ b
+  have hA_c : Continuous A := hE_c.mul hχ_c
+  have hA'_c : Continuous A' := hE_c.mul (((continuous_const.mul hQ_c).mul hχ_c).add hχ'_c)
+  have hA''_c : Continuous A'' := hE_c.mul
+    (((((continuous_const.mul (hQ_c.pow 2)).sub (continuous_const.mul hQp_c)).mul hχ_c).sub
+      ((continuous_const.mul hQ_c).mul hχ'_c)).add hχ''_c)
+  have hprops := twoSidedRadialCutoffC2_properties (a := a) htb
+  have hAa0 : A a = 0 := by dsimp [A, χ]; rw [hprops.1, mul_zero]
+  have hA'a0 : A' a = 0 := by dsimp [A', χ, χ']; rw [hprops.1, hprops.2.1]; ring
+  have hAb0 : A b = 0 := by dsimp [A, χ]; rw [hprops.2.2.1, mul_zero]
+  have hA'b0 : A' b = 0 := by dsimp [A', χ, χ']; rw [hprops.2.2.1, hprops.2.2.2.1]; ring
+  { v := fun t y φ => A t * W.w t y φ
+    vt := fun t y φ => A' t * W.w t y φ + A t * W.wt t y φ
+    vy := fun t y φ => A t * W.wy t y φ
+    vp := fun t y φ => A t * W.wp t y φ
+    vtt := fun t y φ => A'' t * W.w t y φ + 2 * A' t * W.wt t y φ + A t * W.wtt t y φ
+    vty := fun t y φ => A' t * W.wy t y φ + A t * W.wty t y φ
+    vtp := fun t y φ => A' t * W.wp t y φ + A t * W.wtp t y φ
+    vyy := fun t y φ => A t * W.wyy t y φ
+    vyp := fun t y φ => A t * W.wyp t y φ
+    vpp := fun t y φ => A t * W.wpp t y φ
+    vy_norm := fun t y φ => A t * W.wy_norm t y φ
+    vp_norm := fun t y φ => A t * W.wp_norm t y φ
+    v_ang_lap := fun t y φ => A t * W.w_ang_lap t y φ
+    cont_v := (hA_c.comp continuous_fst).mul W.cont_w
+    cont_vt := ((hA'_c.comp continuous_fst).mul W.cont_w).add ((hA_c.comp continuous_fst).mul W.cont_wt)
+    cont_vp := (hA_c.comp continuous_fst).mul W.cont_wp
+    cont_vtt := (((hA''_c.comp continuous_fst).mul W.cont_w).add
+      ((continuous_const.mul (hA'_c.comp continuous_fst)).mul W.cont_wt)).add
+      ((hA_c.comp continuous_fst).mul W.cont_wtt)
+    cont_vtp := ((hA'_c.comp continuous_fst).mul W.cont_wp).add ((hA_c.comp continuous_fst).mul W.cont_wtp)
+    cont_vpp := (hA_c.comp continuous_fst).mul W.cont_wpp
+    cont_vy_norm := (hA_c.comp continuous_fst).mul W.cont_wy_norm
+    cont_vp_norm := (hA_c.comp continuous_fst).mul W.cont_wp_norm
+    cont_v_ang_lap := (hA_c.comp continuous_fst).mul W.cont_w_ang_lap
+    contOn_vy := (hA_c.comp continuous_fst).continuousOn.mul W.contOn_wy
+    contOn_vty := ((hA'_c.comp continuous_fst).continuousOn.mul W.contOn_wy).add
+      ((hA_c.comp continuous_fst).continuousOn.mul W.contOn_wty)
+    contOn_vyy := (hA_c.comp continuous_fst).continuousOn.mul W.contOn_wyy
+    contOn_vyp := (hA_c.comp continuous_fst).continuousOn.mul W.contOn_wyp
+    deriv_v_t := fun t y hy φ => (hA_d t).fun_mul (W.deriv_w_t t y hy φ)
+    deriv_v_y := fun t y hy φ => (W.deriv_w_y t y hy φ).const_mul (A t)
+    deriv_v_p := fun t y hy φ => (W.deriv_w_p t y hy φ).const_mul (A t)
+    deriv_vt_t := fun t y hy φ => by
+      convert ((hA'_d t).fun_mul (W.deriv_w_t t y hy φ)).fun_add
+        ((hA_d t).fun_mul (W.deriv_wt_t t y hy φ)) using 1
+      ring
+    deriv_vt_y := fun t y hy φ =>
+      ((W.deriv_w_y t y hy φ).const_mul (A' t)).fun_add ((W.deriv_wt_y t y hy φ).const_mul (A t))
+    deriv_vt_p := fun t y hy φ =>
+      ((W.deriv_w_p t y hy φ).const_mul (A' t)).fun_add ((W.deriv_wt_p t y hy φ).const_mul (A t))
+    deriv_vy_t := fun t y hy φ => (hA_d t).fun_mul (W.deriv_wy_t t y hy φ)
+    deriv_vy_y := fun t y hy φ => (W.deriv_wy_y t y hy φ).const_mul (A t)
+    deriv_vy_p := fun t y hy φ => (W.deriv_wy_p t y hy φ).const_mul (A t)
+    deriv_vp_t := fun t y hy φ => (hA_d t).fun_mul (W.deriv_wp_t t y hy φ)
+    deriv_vp_y := fun t y hy φ => (W.deriv_wp_y t y hy φ).const_mul (A t)
+    deriv_vp_p := fun t y hy φ => (W.deriv_wp_p t y hy φ).const_mul (A t)
+    vy_norm_eq := fun t y hy φ => by rw [W.wy_norm_eq t y hy φ]; ring
+    vp_norm_eq := fun t y hy φ => by rw [W.wp_norm_eq t y hy φ]; ring
+    ang_lap_eq := fun t y hy φ => by rw [W.ang_lap_eq t y hy φ]; ring
+    bdry_a := fun y _ φ => by simp [hAa0, hA'a0]
+    bdry_b := fun y _ φ => by simp [hAb0, hA'b0]
+    per_v := fun t y hy => by rw [W.per_w t y hy]
+    per_vt := fun t y hy => by rw [W.per_w t y hy, W.per_wt t y hy]
+    per_vy := fun t y hy => by rw [W.per_wy t y hy]
+    per_vp := fun t y hy => by rw [W.per_wp t y hy]
+    zero_mean := fun t _ y hy => by
+      rw [intervalIntegral.integral_const_mul, W.zero_mean t y hy, mul_zero] }
+
+lemma mkWeightedCutoffSphereWaveProfile3D_v {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffSphereWaveProfile3D W a htb τ).v t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * W.w t y φ := rfl
+
+lemma mkWeightedCutoffSphereWaveProfile3D_vp {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffSphereWaveProfile3D W a htb τ).vp t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * W.wp t y φ := rfl
+
+lemma mkWeightedCutoffSphereWaveProfile3D_vy_norm {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffSphereWaveProfile3D W a htb τ).vy_norm t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * W.wy_norm t y φ := rfl
+
+lemma mkWeightedCutoffSphereWaveProfile3D_vp_norm {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffSphereWaveProfile3D W a htb τ).vp_norm t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * W.wp_norm t y φ := rfl
+
+theorem mkWeightedCutoffSphereWaveProfile3D_conj_eq {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (σ_side Ω_rot k τ t y φ : ℝ) :
+    (collarSphereWaveDt (mkWeightedCutoffSphereWaveProfile3D W a htb τ) σ_side Ω_rot k t y φ +
+       τ * carlemanWeightQ t * (mkWeightedCutoffSphereWaveProfile3D W a htb τ).v t y φ =
+     Real.exp (-τ * carlemanWeightPsi t) *
+       (twoSidedRadialCutoffC2 a t₂ b t *
+          (W.wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * W.wp t y φ) +
+        twoSidedRadialCutoffC2Deriv a t₂ b t * W.w t y φ)) ∧
+    (conjugatedSphereSingularWaveOp3D (mkWeightedCutoffSphereWaveProfile3D W a htb τ)
+       σ_side Ω_rot k τ t y φ =
+     Real.exp (-τ * carlemanWeightPsi t) *
+       (twoSidedRadialCutoffC2 a t₂ b t *
+          physicalSphereSingularWaveOp3D W σ_side Ω_rot k t y φ +
+        2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+          (W.wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * W.wp t y φ) +
+        twoSidedRadialCutoffC2Deriv2 a t₂ b t * W.w t y φ)) := by
+  refine ⟨?_, ?_⟩
+  · unfold collarSphereWaveDt; dsimp [mkWeightedCutoffSphereWaveProfile3D]; ring
+  · unfold conjugatedSphereSingularWaveOp3D physicalSphereSingularWaveOp3D
+    dsimp [mkWeightedCutoffSphereWaveProfile3D]; ring
+
+/-- Total un-cutoff pole-free `S²` physical 1-jet energy density on `ℝ × [-1, 1] × [0, 2π]`
+for a coupled 3D singular wave–transport system (`0 sorry`). -/
+def uncutoffSphereSystemJetDensity3D {NW NU : ℕ} {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    (σ_side Ω_rot k t y φ : ℝ) : ℝ :=
+  (∑ j : Fin NU, ((U j).u t y φ) ^ 2) +
+  (∑ i : Fin NW,
+    (((W i).w t y φ) ^ 2 +
+     ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+     Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+     ((W i).wy_norm t y φ) ^ 2 +
+     wp₀ y * ((W i).wp_norm t y φ) ^ 2))
+
+lemma continuous_uncutoffSphereSystemJetDensity3D {NW NU : ℕ} {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    (hwp₀_cont : Continuous wp₀) (σ_side Ω_rot k : ℝ) :
+    Continuous fun p : ℝ × ℝ × ℝ =>
+      uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k p.1 p.2.1 p.2.2 := by
+  have hβ_c : Continuous (twoSidedAxialDrift σ_side Ω_rot k) := by
+    unfold twoSidedAxialDrift; fun_prop
+  have cy3 : Continuous fun p : ℝ × ℝ × ℝ => p.2.1 := continuous_fst.comp continuous_snd
+  have hexp_c : Continuous fun p : ℝ × ℝ × ℝ => Real.exp (-2 * p.1) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_fst)
+  unfold uncutoffSphereSystemJetDensity3D
+  refine (continuous_finsetSum univ fun j _ => (U j).cont_u.pow 2).add
+    (continuous_finsetSum univ fun i _ => ?_)
+  exact (((((W i).cont_w.pow 2).add
+    (((W i).cont_wt.add ((hβ_c.comp continuous_fst).mul (W i).cont_wp)).pow 2)).add
+    ((continuous_const.mul hexp_c).mul ((W i).cont_wp.pow 2))).add
+    ((W i).cont_wy_norm.pow 2)).add
+    ((hwp₀_cont.comp cy3).mul ((W i).cont_wp_norm.pow 2))
+
+lemma uncutoffSphereSystemJetDensity3D_nonneg {NW NU : ℕ} {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    (hwp₀_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (σ_side Ω_rot k t : ℝ) {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
+    0 ≤ uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ := by
+  unfold uncutoffSphereSystemJetDensity3D
+  refine add_nonneg (Finset.sum_nonneg fun j _ => sq_nonneg _)
+    (Finset.sum_nonneg fun i _ => ?_)
+  have hwp_y : 0 ≤ wp₀ y := hwp₀_nn y hy
+  positivity
+
+private lemma uncutoffSphereSystemJetDensity3D_pieces {NW NU : ℕ} {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    (hwp₀_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (σ_side Ω_rot k t : ℝ) {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
+    (∀ i : Fin NW,
+      ((W i).w t y φ) ^ 2 ≤ uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ ∧
+      ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 ≤
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ ∧
+      (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+       Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+       ((W i).wy_norm t y φ) ^ 2 +
+       wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+       ((W i).w t y φ) ^ 2) ≤ uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) ∧
+    (∀ j : Fin NU,
+      ((U j).u t y φ) ^ 2 ≤ uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) := by
+  have hsumU_nn : 0 ≤ ∑ l : Fin NU, ((U l).u t y φ) ^ 2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  let termW : Fin NW → ℝ := fun i =>
+    ((W i).w t y φ) ^ 2 +
+    ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+    Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+    ((W i).wy_norm t y φ) ^ 2 +
+    wp₀ y * ((W i).wp_norm t y φ) ^ 2
+  have htermW_nn : ∀ l : Fin NW, 0 ≤ termW l := by
+    intro l; dsimp [termW]; have := hwp₀_nn y hy; positivity
+  have hsumW_nn : 0 ≤ ∑ l : Fin NW, termW l := Finset.sum_nonneg fun l _ => htermW_nn l
+  refine ⟨fun i => ?_, fun j => ?_⟩
+  · have hi_le : termW i ≤ uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ := by
+      have hsingle := Finset.single_le_sum (fun l _ => htermW_nn l) (mem_univ i)
+      dsimp [uncutoffSphereSystemJetDensity3D, termW] at hsingle ⊢
+      linarith
+    have hwp_y : 0 ≤ wp₀ y := hwp₀_nn y hy
+    have hrot_nn : 0 ≤ Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 := by positivity
+    have hang1_nn : 0 ≤ ((W i).wy_norm t y φ) ^ 2 := sq_nonneg _
+    have hang2_nn : 0 ≤ wp₀ y * ((W i).wp_norm t y φ) ^ 2 := by positivity
+    have hw0_nn : 0 ≤ ((W i).w t y φ) ^ 2 := sq_nonneg _
+    have hw1_nn : 0 ≤ ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 :=
+      sq_nonneg _
+    dsimp [termW] at hi_le
+    exact ⟨by linarith, by linarith, by linarith⟩
+  · have hj_le := Finset.single_le_sum (f := fun l : Fin NU => ((U l).u t y φ) ^ 2)
+      (fun _ _ => sq_nonneg _) (mem_univ j)
+    dsimp [uncutoffSphereSystemJetDensity3D] at hsumW_nn ⊢
+    linarith
+
+private def cutoffSphereWaveL3D {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (L_phys_i R_phys_i : ℝ → ℝ → ℝ → ℝ)
+    (a t₂' t₂ b σ_side Ω_rot k τ t y φ : ℝ) : ℝ :=
+  Real.exp (-τ * carlemanWeightPsi t) *
+    (twoSidedRadialCutoffC2 a t₂ b t * |L_phys_i t y φ| +
+     ((1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) *
+        twoSidedRadialCutoffC2 a t₂ b t * |R_phys_i t y φ| +
+      |2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+          (W.wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * W.wp t y φ) +
+       twoSidedRadialCutoffC2Deriv2 a t₂ b t * W.w t y φ|))
+
+private lemma continuous_cutoffSphereWaveL3D {wp₀ : ℝ → ℝ}
+    (W : UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    {L_phys_i R_phys_i : ℝ → ℝ → ℝ → ℝ}
+    (hL_c : Continuous fun p : ℝ × ℝ × ℝ => L_phys_i p.1 p.2.1 p.2.2)
+    (hR_c : Continuous fun p : ℝ × ℝ × ℝ => R_phys_i p.1 p.2.1 p.2.2)
+    (a t₂' t₂ b σ_side Ω_rot k τ : ℝ) :
+    Continuous fun p : ℝ × ℝ × ℝ =>
+      cutoffSphereWaveL3D W L_phys_i R_phys_i a t₂' t₂ b σ_side Ω_rot k τ p.1 p.2.1 p.2.2 := by
+  have cfst3 : Continuous fun p : ℝ × ℝ × ℝ => p.1 := continuous_fst
+  have hPsi_c : Continuous carlemanWeightPsi :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightPsi t).continuousAt
+  have hE_c : Continuous fun t : ℝ => Real.exp (-τ * carlemanWeightPsi t) :=
+    Real.continuous_exp.comp (continuous_const.mul hPsi_c)
+  have hβ_c : Continuous (twoSidedAxialDrift σ_side Ω_rot k) := by
+    unfold twoSidedAxialDrift; fun_prop
+  have cχ := (continuous_twoSidedRadialCutoffC2 a t₂ b).comp cfst3
+  have cχ' := (continuous_twoSidedRadialCutoffC2Deriv a t₂ b).comp cfst3
+  have cχ'' := (continuous_twoSidedRadialCutoffC2Deriv2 a t₂ b).comp cfst3
+  have cξ := (continuous_twoSidedRadialCutoffC2 (a + 1) t₂' t₂).comp cfst3
+  unfold cutoffSphereWaveL3D
+  exact (hE_c.comp cfst3).mul
+    ((cχ.mul hL_c.abs).add
+      ((((continuous_const.sub cξ).mul cχ).mul hR_c.abs).add
+        ((((continuous_const.mul cχ').mul
+          (W.cont_wt.add ((hβ_c.comp cfst3).mul W.cont_wp))).add
+          (cχ''.mul W.cont_w)).abs)))
+
+private lemma cutoff_sphere_wave_pointwise_bounds_3d {a t₂' t₂ b : ℝ} {NW NU : ℕ}
+    {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {L_phys R_phys : Fin NW → ℝ → ℝ → ℝ → ℝ}
+    {σ_side Ω_rot k C_pert C_WU C_UW τ : ℝ}
+    (ht2'_t2 : t₂' < t₂) (ht2_b : t₂ < b)
+    (hCp : 0 ≤ C_pert) (_hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp₀_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (h_op_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ| ≤
+        |L_phys i t y φ| + |R_phys i t y φ|)
+    (h_Rphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (R_phys i t y φ) ^ 2 ≤ C_pert *
+        (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+         ((W i).wy_norm t y φ) ^ 2 +
+         wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+         ((W i).w t y φ) ^ 2))
+    (h_Lphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (L_phys i t y φ) ^ 2 ≤ C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2)) :
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    (∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |conjugatedSphereSingularWaveOp3D (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ)
+         σ_side Ω_rot k τ t y φ| ≤
+        |cutoffSphereWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ| +
+        |cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ|) ∧
+    (∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ) ^ 2 ≤ C_pert *
+        ((collarSphereWaveDt (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ)
+            σ_side Ω_rot k t y φ +
+            τ * carlemanWeightQ t *
+              (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) *
+           ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+         ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vy_norm t y φ) ^ 2 +
+         wp₀ y * ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp_norm t y φ) ^ 2 +
+         ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2)) ∧
+    (∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (cutoffSphereWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ) ^ 2 ≤
+        (2 * C_WU) * (∑ j : Fin NU,
+          ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2) +
+        (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+          uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) := by
+  intro K_cut
+  have hnest := twoSidedRadialCutoffC2_nested_support a ht2'_t2 ht2_b
+  have hpχ := twoSidedRadialCutoffC2_properties (a := a) ht2_b
+  have hpξ := twoSidedRadialCutoffC2_properties (a := a + 1) ht2'_t2
+  refine ⟨?_, ?_, ?_⟩
+  · intro i t ht y hy φ hφ
+    rw [(mkWeightedCutoffSphereWaveProfile3D_conj_eq (W i) a ht2_b σ_side Ω_rot k τ t y φ).2]
+    set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+    set χ : ℝ := twoSidedRadialCutoffC2 a t₂ b t
+    set ξ : ℝ := twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t
+    set comm : ℝ :=
+      2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+        ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+      twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ
+    have hE_pos : 0 < E := Real.exp_pos _
+    have hχ_nn : 0 ≤ χ := (hpχ.2.2.2.2.1 t).1
+    have hξ_b : 0 ≤ ξ ∧ ξ ≤ 1 := hpξ.2.2.2.2.1 t
+    have h1mξ_nn : 0 ≤ 1 - ξ := by linarith [hξ_b.2]
+    have hpart : (1 - ξ) * χ + ξ = χ := hnest.2.1 t
+    have hLW_nn : 0 ≤ cutoffSphereWaveL3D (W i) (L_phys i) (R_phys i)
+        a t₂' t₂ b σ_side Ω_rot k τ t y φ := by
+      unfold cutoffSphereWaveL3D
+      exact mul_nonneg hE_pos.le (add_nonneg (mul_nonneg hχ_nn (abs_nonneg _))
+        (add_nonneg (mul_nonneg (mul_nonneg h1mξ_nn hχ_nn) (abs_nonneg _)) (abs_nonneg _)))
+    have hR1_abs : |cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ| = E * ξ * |R_phys i t y φ| := by
+      unfold cutoffWaveR13D
+      rw [abs_mul, abs_mul, abs_of_pos hE_pos, abs_of_nonneg hξ_b.1]
+    rw [abs_of_nonneg hLW_nn, hR1_abs, abs_mul, abs_of_pos hE_pos]
+    have hassoc :
+        χ * physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ +
+          2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+            ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+          twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ =
+        χ * physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ + comm := by
+      dsimp [comm]; ring
+    rw [hassoc]
+    have htri1 :
+        |χ * physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ + comm| ≤
+          χ * |physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ| + |comm| := by
+      refine (abs_add_le _ _).trans_eq ?_
+      rw [abs_mul, abs_of_nonneg hχ_nn]
+    have htri2 := add_le_add_left
+      (mul_le_mul_of_nonneg_left (h_op_le i t ht.2 y hy φ hφ) hχ_nn) |comm|
+    have hm := mul_le_mul_of_nonneg_left (htri1.trans htri2) hE_pos.le
+    have halg :
+        E * (χ * (|L_phys i t y φ| + |R_phys i t y φ|) + |comm|) =
+          cutoffSphereWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ +
+            E * ξ * |R_phys i t y φ| := by
+      unfold cutoffSphereWaveL3D
+      change E * (χ * (|L_phys i t y φ| + |R_phys i t y φ|) + |comm|) =
+        E * (χ * |L_phys i t y φ| + ((1 - ξ) * χ * |R_phys i t y φ| + |comm|)) +
+          E * ξ * |R_phys i t y φ|
+      linear_combination -(E * |R_phys i t y φ|) * hpart
+    linarith
+  · intro i t ht y hy φ hφ
+    have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+    have hwp_y : 0 ≤ wp₀ y := hwp₀_nn y hy_c
+    by_cases hξ0 : twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t = 0
+    · have h0 : (cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ) ^ 2 = 0 := by
+        unfold cutoffWaveR13D; rw [hξ0]; ring
+      rw [h0]; positivity
+    · have hχ1 := hnest.1 t hξ0
+      rw [(mkWeightedCutoffSphereWaveProfile3D_conj_eq (W i) a ht2_b σ_side Ω_rot k τ t y φ).1,
+          mkWeightedCutoffSphereWaveProfile3D_v, mkWeightedCutoffSphereWaveProfile3D_vp,
+          mkWeightedCutoffSphereWaveProfile3D_vy_norm, mkWeightedCutoffSphereWaveProfile3D_vp_norm,
+          hχ1.1, hχ1.2.1]
+      have hξ_b := hpξ.2.2.2.2.1 t
+      have hξ_sq : (twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 ≤ 1 := by
+        nlinarith [hξ_b.1, hξ_b.2]
+      set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+      calc (cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ) ^ 2
+          = E ^ 2 * (twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 * (R_phys i t y φ) ^ 2 := by
+              unfold cutoffWaveR13D; ring
+        _ ≤ E ^ 2 * 1 * (R_phys i t y φ) ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hξ_sq (sq_nonneg _)) (sq_nonneg _)
+        _ ≤ E ^ 2 * (C_pert *
+              (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+               Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+               ((W i).wy_norm t y φ) ^ 2 +
+               wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+               ((W i).w t y φ) ^ 2)) := by
+            rw [mul_one]
+            exact mul_le_mul_of_nonneg_left (h_Rphys_le i t ht.2 y hy φ hφ) (sq_nonneg _)
+        _ = _ := by ring
+  · intro i t ht y hy φ hφ
+    have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+    have hDp := uncutoffSphereSystemJetDensity3D_pieces W U hwp₀_nn σ_side Ω_rot k t hy_c φ
+    have hD_nn := uncutoffSphereSystemJetDensity3D_nonneg W U hwp₀_nn σ_side Ω_rot k t hy_c φ
+    have hr1_sq : (|R_phys i t y φ|) ^ 2 ≤
+        C_pert * uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ := by
+      rw [sq_abs]
+      exact le_trans (h_Rphys_le i t ht.2 y hy φ hφ)
+        (mul_le_mul_of_nonneg_left (hDp.1 i).2.2 hCp)
+    set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+    have hE_sq : E ^ 2 = Real.exp (-2 * τ * carlemanWeightPsi t) := by
+      dsimp [E]; rw [sq, ← Real.exp_add]; congr 1; ring
+    have hsplit := sq_wave_cutoff_split_le hCp hD_nn hr1_sq (hDp.1 i).2.1 (hDp.1 i).1
+      (K_cut := K_cut) (X := twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|)
+      (ξ := twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t)
+      (χ := twoSidedRadialCutoffC2 a t₂ b t)
+      (χ' := twoSidedRadialCutoffC2Deriv a t₂ b t)
+      (χ'' := twoSidedRadialCutoffC2Deriv2 a t₂ b t)
+      (by dsimp [K_cut]; linarith)
+    have hm : E ^ 2 *
+        (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ| +
+         ((1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) *
+            twoSidedRadialCutoffC2 a t₂ b t * |R_phys i t y φ| +
+          |2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+              ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+           twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ|)) ^ 2 ≤
+        E ^ 2 * (2 * (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|) ^ 2) +
+        E ^ 2 * (K_cut * cutoffEnvelopeB a t₂' t₂ b t *
+          uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) := by
+      have hm0 := mul_le_mul_of_nonneg_left hsplit (sq_nonneg E)
+      unfold cutoffEnvelopeB
+      linarith
+    have hL_sq :
+        E ^ 2 * (2 * (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|) ^ 2) ≤
+          (2 * C_WU) * (∑ j : Fin NU,
+            ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2) := by
+      simp_rw [mkWeightedCutoffTransportProfile3D_u]
+      have h1 : (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|) ^ 2 =
+          (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 * (L_phys i t y φ) ^ 2 := by
+        rw [mul_pow, sq_abs]
+      rw [h1]
+      calc E ^ 2 * (2 * ((twoSidedRadialCutoffC2 a t₂ b t) ^ 2 * (L_phys i t y φ) ^ 2))
+          ≤ E ^ 2 * (2 * ((twoSidedRadialCutoffC2 a t₂ b t) ^ 2 *
+              (C_WU * ∑ j : Fin NU, ((U j).u t y φ) ^ 2))) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_left (h_Lphys_le i t ht.2 y hy φ hφ) (sq_nonneg _))
+                (by norm_num)) (sq_nonneg _)
+        _ = ((2 * C_WU) * E ^ 2 * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) *
+              ∑ j : Fin NU, ((U j).u t y φ) ^ 2 := by ring
+        _ = (2 * C_WU) * ∑ j : Fin NU,
+              (E * twoSidedRadialCutoffC2 a t₂ b t * (U j).u t y φ) ^ 2 := by
+            rw [Finset.mul_sum, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun j _ => by ring
+    have hLHS_eq :
+        (cutoffSphereWaveL3D (W i) (L_phys i) (R_phys i)
+          a t₂' t₂ b σ_side Ω_rot k τ t y φ) ^ 2 =
+          E ^ 2 *
+            (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ| +
+             ((1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) *
+                twoSidedRadialCutoffC2 a t₂ b t * |R_phys i t y φ| +
+              |2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+                  ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+               twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ|)) ^ 2 := by
+      unfold cutoffSphereWaveL3D; ring
+    have hEcut_eq :
+        E ^ 2 * (K_cut * cutoffEnvelopeB a t₂' t₂ b t *
+            uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) =
+          (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+            uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ := by
+      rw [hE_sq]; ring
+    linarith
+
+private lemma cutoff_sphere_transport_pointwise_bound_3d {a t₂' t₂ b : ℝ} {NW NU : ℕ}
+    {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {σ_side Ω_rot k C_pert C_UW τ : ℝ}
+    (ht2'_t2 : t₂' < t₂) (ht2_b : t₂ < b)
+    (hCp : 0 ≤ C_pert) (hCUW : 0 ≤ C_UW)
+    (hwp₀_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (h_Uphys_le : ∀ j, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ) ^ 2 ≤ C_UW *
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) :
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    ∀ j, ∀ t ∈ Icc a b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).ut t y φ +
+         τ * carlemanWeightQ t *
+           (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2 ≤
+        (2 * C_UW) * ((∑ l : Fin NU,
+            ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+          ∑ i : Fin NW,
+            (((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             (collarSphereWaveDt (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ)
+               σ_side Ω_rot k t y φ +
+               τ * carlemanWeightQ t *
+                 (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             Ω_rot ^ 2 * Real.exp (-2 * t) *
+               ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+             ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vy_norm t y φ) ^ 2 +
+             wp₀ y * ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp_norm t y φ) ^ 2)) +
+        (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+          uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ := by
+  intro K_cut j t ht y hy φ hφ
+  have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+  have hnest := twoSidedRadialCutoffC2_nested_support a ht2'_t2 ht2_b
+  have hpξ := twoSidedRadialCutoffC2_properties (a := a + 1) ht2'_t2
+  have hDp := uncutoffSphereSystemJetDensity3D_pieces W U hwp₀_nn σ_side Ω_rot k t hy_c φ
+  have hD_nn := uncutoffSphereSystemJetDensity3D_nonneg W U hwp₀_nn σ_side Ω_rot k t hy_c φ
+  set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+  set χ : ℝ := twoSidedRadialCutoffC2 a t₂ b t
+  set ξ : ℝ := twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t
+  have hE_sq : E ^ 2 = Real.exp (-2 * τ * carlemanWeightPsi t) := by
+    dsimp [E]; rw [sq, ← Real.exp_add]; congr 1; ring
+  have hpart : (1 - ξ) * χ + ξ = χ := hnest.2.1 t
+  have hrewU :
+      (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).ut t y φ +
+        τ * carlemanWeightQ t *
+          (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ =
+      E * (ξ * (U j).ut t y φ +
+        ((1 - ξ) * χ * (U j).ut t y φ +
+         twoSidedRadialCutoffC2Deriv a t₂ b t * (U j).u t y φ)) := by
+    rw [mkWeightedCutoffTransportProfile3D_conj_eq (U j) a ht2_b τ t y φ]
+    change E * (χ * (U j).ut t y φ + twoSidedRadialCutoffC2Deriv a t₂ b t * (U j).u t y φ) = _
+    linear_combination -(E * (U j).ut t y φ) * hpart
+  have hsplit := sq_transport_cutoff_split_le hCUW hD_nn
+    (h_Uphys_le j t ht.2 y hy φ hφ) (hDp.2 j)
+    (K_cut := K_cut) (X := ξ * (U j).ut t y φ)
+    (ξ := ξ) (χ := χ)
+    (χ' := twoSidedRadialCutoffC2Deriv a t₂ b t)
+    (χ'' := twoSidedRadialCutoffC2Deriv2 a t₂ b t)
+    (by dsimp [K_cut]; linarith)
+  have hm := mul_le_mul_of_nonneg_left hsplit (sq_nonneg E)
+  have hX_le :
+      E ^ 2 * (2 * (ξ * (U j).ut t y φ) ^ 2) ≤
+        (2 * C_UW) * ((∑ l : Fin NU,
+            ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+          ∑ i : Fin NW,
+            (((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             (collarSphereWaveDt (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ)
+               σ_side Ω_rot k t y φ +
+               τ * carlemanWeightQ t *
+                 (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             Ω_rot ^ 2 * Real.exp (-2 * t) *
+               ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+             ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vy_norm t y φ) ^ 2 +
+             wp₀ y * ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp_norm t y φ) ^ 2)) := by
+    have hwp_y : 0 ≤ wp₀ y := hwp₀_nn y hy_c
+    by_cases hξ0 : ξ = 0
+    · rw [hξ0]
+      have hrhs_nn :
+          0 ≤ (∑ l : Fin NU,
+              ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+            ∑ i : Fin NW,
+              (((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               (collarSphereWaveDt (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ)
+                 σ_side Ω_rot k t y φ +
+                 τ * carlemanWeightQ t *
+                   (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               Ω_rot ^ 2 * Real.exp (-2 * t) *
+                 ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+               ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vy_norm t y φ) ^ 2 +
+               wp₀ y * ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp_norm t y φ) ^ 2) :=
+        add_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+          (Finset.sum_nonneg fun _ _ => by positivity)
+      have hzero : E ^ 2 * (2 * (0 * (U j).ut t y φ) ^ 2) = 0 := by ring
+      rw [hzero]
+      exact mul_nonneg (by positivity) hrhs_nn
+    · have hχ1 := hnest.1 t hξ0
+      have hξ_b : 0 ≤ ξ ∧ ξ ≤ 1 := hpξ.2.2.2.2.1 t
+      have hξ_sq : ξ ^ 2 ≤ 1 := by nlinarith [hξ_b.1, hξ_b.2]
+      have hD_match :
+          E ^ 2 * uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ =
+            (∑ l : Fin NU,
+              ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+            ∑ i : Fin NW,
+              (((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               (collarSphereWaveDt (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ)
+                 σ_side Ω_rot k t y φ +
+                 τ * carlemanWeightQ t *
+                   (mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               Ω_rot ^ 2 * Real.exp (-2 * t) *
+                 ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+               ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vy_norm t y φ) ^ 2 +
+               wp₀ y * ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).vp_norm t y φ) ^ 2) := by
+        unfold uncutoffSphereSystemJetDensity3D
+        rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+        congr 1
+        · refine Finset.sum_congr rfl fun l _ => ?_
+          rw [mkWeightedCutoffTransportProfile3D_u, hχ1.1]; ring
+        · refine Finset.sum_congr rfl fun i _ => ?_
+          rw [(mkWeightedCutoffSphereWaveProfile3D_conj_eq (W i) a ht2_b σ_side Ω_rot k τ t y φ).1,
+              mkWeightedCutoffSphereWaveProfile3D_v, mkWeightedCutoffSphereWaveProfile3D_vp,
+              mkWeightedCutoffSphereWaveProfile3D_vy_norm, mkWeightedCutoffSphereWaveProfile3D_vp_norm,
+              hχ1.1, hχ1.2.1]
+          ring
+      calc E ^ 2 * (2 * (ξ * (U j).ut t y φ) ^ 2)
+          = 2 * E ^ 2 * ξ ^ 2 * ((U j).ut t y φ) ^ 2 := by ring
+        _ ≤ 2 * E ^ 2 * 1 * ((U j).ut t y φ) ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hξ_sq (by positivity)) (sq_nonneg _)
+        _ ≤ 2 * E ^ 2 * (C_UW * uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) := by
+            rw [mul_one]
+            exact mul_le_mul_of_nonneg_left (h_Uphys_le j t ht.2 y hy φ hφ) (by positivity)
+        _ = (2 * C_UW) * (E ^ 2 * uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) := by
+            ring
+        _ = _ := by rw [hD_match]
+  have hLHS_eq :
+      ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).ut t y φ +
+        τ * carlemanWeightQ t *
+          (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2 =
+      E ^ 2 * (ξ * (U j).ut t y φ +
+        ((1 - ξ) * χ * (U j).ut t y φ +
+         twoSidedRadialCutoffC2Deriv a t₂ b t * (U j).u t y φ)) ^ 2 := by
+    rw [hrewU]; ring
+  have hEcut_eq :
+      E ^ 2 * (K_cut * cutoffEnvelopeB a t₂' t₂ b t *
+          uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) =
+        (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+          uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ := by
+    rw [hE_sq]; ring
+  dsimp [χ, ξ] at hm
+  rw [mul_add] at hm
+  unfold cutoffEnvelopeB at hEcut_eq ⊢
+  linarith
+
+private lemma coupled_sphere_wave_transport_cutoff_step_3d {a t₀ t_star t₂' t₂ b : ℝ} {NW NU : ℕ}
+    {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {L_phys R_phys : Fin NW → ℝ → ℝ → ℝ → ℝ}
+    {σ_side Ω_rot k K₀ C_pert C_WU C_UW τ : ℝ}
+    (ha_t0 : a + 2 ≤ t₀) (ht0_ts : t₀ < t_star) (hts_t2' : t_star < t₂')
+    (ht2'_t2 : t₂' < t₂) (ht2_b : t₂ < b) (hb0 : b ≤ 0)
+    (hσ : σ_side ^ 2 = 1) (hΩ : Ω_rot ≠ 0)
+    (hK₀ : 0 < K₀) (hk : |k| ≤ K₀)
+    (hCp : 0 ≤ C_pert) (hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp₀_cont : Continuous wp₀) (hwp₀_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (hLphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => L_phys i p.1 p.2.1 p.2.2)
+    (hRphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => R_phys i p.1 p.2.1 p.2.2)
+    (hb_small : Real.exp b ≤ |Ω_rot| / (4 * K₀))
+    (hτ_ge1 : 1 ≤ τ)
+    (hτ_lin : 16 * C_pert + 4 * (8 * C_pert + 2) + 8 ≤ τ)
+    (hτ_rot : (2 * (8 * C_pert + 2) + (8 * C_pert + 2) ^ 2 + 2) * τ ^ 2 ≤
+      singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ))
+    (hτ_coup : 8 * (8 * ((NU : ℝ) + 1) * (2 * C_UW + 1)) * (4 * (NW : ℝ) * (2 * C_WU) + 1) ≤ τ)
+    (h_op_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ| ≤
+        |L_phys i t y φ| + |R_phys i t y φ|)
+    (h_Rphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (R_phys i t y φ) ^ 2 ≤ C_pert *
+        (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+         ((W i).wy_norm t y φ) ^ 2 +
+         wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+         ((W i).w t y φ) ^ 2))
+    (h_Lphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (L_phys i t y φ) ^ 2 ≤ C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2))
+    (h_Uphys_le : ∀ j, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ) ^ 2 ≤ C_UW *
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ) :
+    let M_scale : ℝ := 8 * ((NU : ℝ) + 1) * (2 * C_UW + 1)
+    let c₀ : ℝ := min (singularWaveCarlemanRotConst Ω_rot / 2) (1 / (8 * M_scale))
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    let M_B : ℝ := 1 + (2 + 2 / (b - t₂)) ^ 2 + (16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2) ^ 2
+    let C_tot : ℝ := (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut / c₀
+    let D_int : ℝ → ℝ := fun t =>
+      ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ
+    let E : ℝ → ℝ := fun t =>
+      (∑ i : Fin NW, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((W i).w t y φ) ^ 2) +
+      (∑ j : Fin NU, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2)
+    (∫ t in t₀..t_star, Real.exp (-2 * τ * carlemanWeightPsi t) * E t) ≤
+      (1 + τ ^ 2) * (C_tot * M_B * ∫ t in t₂'..b, D_int t) *
+        Real.exp (-2 * τ * carlemanWeightPsi t₂') +
+      Real.exp (-2 * τ * carlemanWeightPsi a) *
+        (C_tot * M_B * ∫ t in a..(a + 2), D_int t) := by
+  intro M_scale c₀ K_cut M_B C_tot D_int E
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+  have ha_b : a ≤ b := by linarith
+  have ht2'_b : t₂' < b := lt_trans ht2'_t2 ht2_b
+  have hτ_pos : 0 < τ := lt_of_lt_of_le zero_lt_one hτ_ge1
+  have hM_pos : 0 < M_scale := by dsimp [M_scale]; positivity
+  have hc_rot_pos : 0 < singularWaveCarlemanRotConst Ω_rot := singularWaveCarlemanRotConst_pos hΩ
+  have hc₀_pos : 0 < c₀ := lt_min (by positivity) (by positivity)
+  have hK_cut_pos : 0 < K_cut := by dsimp [K_cut]; positivity
+  have hMB_pos : 0 < M_B := by dsimp [M_B]; positivity
+  have hCtot_nn : 0 ≤ C_tot := by dsimp [C_tot]; positivity
+  let EW : Fin NW → ℝ → ℝ := fun i t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((W i).w t y φ) ^ 2
+  let EU : Fin NU → ℝ → ℝ := fun j t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2
+  have hEW_cont : ∀ i : Fin NW, Continuous (EW i) :=
+    fun i => continuous_double_integral_t ((W i).cont_w.pow 2)
+  have hEU_cont : ∀ j : Fin NU, Continuous (EU j) :=
+    fun j => continuous_double_integral_t ((U j).cont_u.pow 2)
+  have hE_cont : Continuous E :=
+    (continuous_finsetSum univ fun i _ => hEW_cont i).add
+      (continuous_finsetSum univ fun j _ => hEU_cont j)
+  have hD_cont := continuous_uncutoffSphereSystemJetDensity3D W U hwp₀_cont σ_side Ω_rot k
+  have hDint_cont : Continuous D_int := continuous_double_integral_t hD_cont
+  have hEW_nn : ∀ i : Fin NW, ∀ t : ℝ, 0 ≤ EW i t := fun i t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hEU_nn : ∀ j : Fin NU, ∀ t : ℝ, 0 ≤ EU j t := fun j t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hE_nn : ∀ t : ℝ, 0 ≤ E t := fun t =>
+    add_nonneg (Finset.sum_nonneg fun i _ => hEW_nn i t)
+      (Finset.sum_nonneg fun j _ => hEU_nn j t)
+  have hDint_nn : ∀ t : ℝ, 0 ≤ D_int t := fun t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y hy =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ =>
+        uncutoffSphereSystemJetDensity3D_nonneg W U hwp₀_nn σ_side Ω_rot k t hy φ
+  have hnest := twoSidedRadialCutoffC2_nested_support a ht2'_t2 ht2_b
+  have hpχ := twoSidedRadialCutoffC2_properties (a := a) ht2_b
+  have hPsi_c : Continuous carlemanWeightPsi :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightPsi t).continuousAt
+  let E_exp2 : ℝ → ℝ := fun t => Real.exp (-2 * τ * carlemanWeightPsi t)
+  have hEexp2_c : Continuous E_exp2 := Real.continuous_exp.comp (continuous_const.mul hPsi_c)
+  have hBcut_c := continuous_cutoffEnvelopeB a t₂' t₂ b
+  let E_cut_fn : ℝ → ℝ → ℝ → ℝ := fun t y φ =>
+    (K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t) *
+      uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ
+  have hEcut_cont : Continuous fun p : ℝ × ℝ × ℝ => E_cut_fn p.1 p.2.1 p.2.2 :=
+    (((continuous_const.mul (hEexp2_c.comp continuous_fst)).mul
+      (hBcut_c.comp continuous_fst)).mul hD_cont)
+  have hLW_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ =>
+      cutoffSphereWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ p.1 p.2.1 p.2.2 :=
+    fun i => continuous_cutoffSphereWaveL3D (W i) (hLphys_cont i) (hRphys_cont i)
+      a t₂' t₂ b σ_side Ω_rot k τ
+  have hWaveBds := cutoff_sphere_wave_pointwise_bounds_3d W U ht2'_t2 ht2_b hCp hCWU hCUW
+    hwp₀_nn h_op_le h_Rphys_le h_Lphys_le (a := a) (τ := τ)
+  have hTransBds := cutoff_sphere_transport_pointwise_bound_3d W U ht2'_t2 ht2_b hCp hCUW
+    hwp₀_nn h_Uphys_le (a := a) (τ := τ)
+  have hCarl := coupled_sphere_wave_transport_carleman_estimate_3d
+    (PW := fun i => mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ)
+    (U := fun j => mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ)
+    (wp₀ := wp₀)
+    (L_W := fun i => cutoffSphereWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ)
+    (R_1 := fun i => cutoffWaveR13D (R_phys i) a t₂' t₂ τ)
+    (E_cut_W := fun _ => E_cut_fn)
+    (E_cut_U := fun _ => E_cut_fn)
+    (σ_side := σ_side) (Ω_rot := Ω_rot) (k := k) (K₀ := K₀)
+    (C_pert := C_pert) (C_WU := 2 * C_WU) (C_UW := 2 * C_UW) (τ := τ)
+    ha_b hb0 hσ hΩ hK₀ hk hCp (by positivity) (by positivity)
+    hwp₀_cont hwp₀_nn hLW_cont (fun _ => hEcut_cont) (fun _ => hEcut_cont)
+    hb_small hτ_lin hτ_rot hτ_coup hWaveBds.1 hWaveBds.2.1 hWaveBds.2.2 hTransBds
+  have hwχ_c : Continuous fun t : ℝ => E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 :=
+    hEexp2_c.mul ((continuous_twoSidedRadialCutoffC2 a t₂ b).pow 2)
+  have hPW_1d : ∀ i : Fin NW,
+      (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2) =
+      ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW i t := by
+    intro i
+    have hpt : ∀ t y φ : ℝ,
+        ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 =
+        (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * ((W i).w t y φ) ^ 2 := by
+      intro t y φ
+      rw [mkWeightedCutoffSphereWaveProfile3D_v]
+      dsimp [E_exp2]
+      have hexp : (Real.exp (-τ * carlemanWeightPsi t)) ^ 2 =
+          Real.exp (-2 * τ * carlemanWeightPsi t) := by
+        rw [sq, ← Real.exp_add]; congr 1; ring
+      rw [mul_pow, mul_pow, hexp]
+    simp_rw [hpt]
+    exact triple_int_factor_t (fun t => E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2)
+      (fun t y φ => ((W i).w t y φ) ^ 2)
+  have hPU_1d : ∀ j : Fin NU,
+      (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2) =
+      ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU j t := by
+    intro j
+    have hpt : ∀ t y φ : ℝ,
+        ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2 =
+        (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * ((U j).u t y φ) ^ 2 := by
+      intro t y φ
+      rw [mkWeightedCutoffTransportProfile3D_u]
+      dsimp [E_exp2]
+      have hexp : (Real.exp (-τ * carlemanWeightPsi t)) ^ 2 =
+          Real.exp (-2 * τ * carlemanWeightPsi t) := by
+        rw [sq, ← Real.exp_add]; congr 1; ring
+      rw [mul_pow, mul_pow, hexp]
+    simp_rw [hpt]
+    exact triple_int_factor_t (fun t => E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2)
+      (fun t y φ => ((U j).u t y φ) ^ 2)
+  let IW_sum : ℝ := ∑ i : Fin NW,
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      ((mkWeightedCutoffSphereWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2
+  let IU_sum : ℝ := ∑ j : Fin NU,
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2
+  have hIW_nn : 0 ≤ IW_sum := by
+    dsimp [IW_sum]; simp_rw [hPW_1d]
+    exact Finset.sum_nonneg fun i _ =>
+      intervalIntegral.integral_nonneg ha_b fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hEW_nn i t)
+  have hIU_nn : 0 ≤ IU_sum := by
+    dsimp [IU_sum]; simp_rw [hPU_1d]
+    exact Finset.sum_nonneg fun j _ =>
+      intervalIntegral.integral_nonneg ha_b fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hEU_nn j t)
+  have hsum_1d : IW_sum + IU_sum =
+      ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * E t := by
+    dsimp [IW_sum, IU_sum]
+    simp_rw [hPW_1d, hPU_1d]
+    have hSW :
+        (∑ x : Fin NW, ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) =
+          ∫ t in a..b, ∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t :=
+      (intervalIntegral.integral_finsetSum
+        (f := fun i t => (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW i t)
+        fun i _ => (hwχ_c.mul (hEW_cont i)).intervalIntegrable a b).symm
+    have hSU :
+        (∑ x : Fin NU, ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t) =
+          ∫ t in a..b, ∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t :=
+      (intervalIntegral.integral_finsetSum
+        (f := fun j t => (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU j t)
+        fun j _ => (hwχ_c.mul (hEU_cont j)).intervalIntegrable a b).symm
+    have hSadd :
+        (∫ t in a..b, ∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) +
+        (∫ t in a..b, ∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t) =
+        ∫ t in a..b,
+          ((∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) +
+           (∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t)) :=
+      (intervalIntegral.integral_add
+        (f := fun t => ∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t)
+        (g := fun t => ∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t)
+        ((continuous_finsetSum univ fun i _ => hwχ_c.mul (hEW_cont i)).intervalIntegrable a b)
+        ((continuous_finsetSum univ fun j _ => hwχ_c.mul (hEU_cont j)).intervalIntegrable a b)).symm
+    rw [hSW, hSU, hSadd]
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    change (∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) +
+        (∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t) =
+      (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * (∑ i, EW i t + ∑ j, EU j t)
+    rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+  have hsub_t0_ts :
+      (∫ t in t₀..t_star, E_exp2 t * E t) ≤ IW_sum + IU_sum := by
+    rw [hsum_1d]
+    let f_lhs : ℝ → ℝ := fun t => (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * E t
+    have hf_int : ∀ u v : ℝ, IntervalIntegrable f_lhs volume u v :=
+      fun u v => (hwχ_c.mul hE_cont).intervalIntegrable u v
+    have hsplit :
+        (∫ t in a..b, f_lhs t) =
+          (∫ t in a..t₀, f_lhs t) + (∫ t in t₀..t_star, f_lhs t) +
+          (∫ t in t_star..b, f_lhs t) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals (hf_int a t_star) (hf_int t_star b),
+          ← intervalIntegral.integral_add_adjacent_intervals (hf_int a t₀) (hf_int t₀ t_star)]
+    have h1_nn : 0 ≤ ∫ t in a..t₀, f_lhs t :=
+      intervalIntegral.integral_nonneg (by linarith only [ha_t0]) fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hE_nn t)
+    have h3_nn : 0 ≤ ∫ t in t_star..b, f_lhs t :=
+      intervalIntegral.integral_nonneg (by linarith only [hts_t2', ht2'_t2, ht2_b]) fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hE_nn t)
+    have h2_eq : (∫ t in t₀..t_star, f_lhs t) = ∫ t in t₀..t_star, E_exp2 t * E t := by
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [Set.uIcc_of_le ht0_ts.le] at ht
+      have ht_χ : t ∈ Icc (a + 1) t₂ :=
+        ⟨by linarith only [ha_t0, ht.1], le_trans ht.2 (le_trans hts_t2'.le ht2'_t2.le)⟩
+      dsimp [f_lhs]
+      rw [(hpχ.2.2.2.2.2.1 t ht_χ).1]
+      ring
+    linarith only [hsplit, h1_nn, h3_nn, h2_eq]
+  have hLHS_lb :
+      c₀ * (∫ t in t₀..t_star, E_exp2 t * E t) ≤
+        (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * IW_sum +
+        (τ / (8 * M_scale)) * IU_sum := by
+    have hrpow_ge1 : 1 ≤ τ ^ (13 / 5 : ℝ) := Real.one_le_rpow hτ_ge1 (by norm_num)
+    have hc1 : c₀ ≤ (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) :=
+      le_trans (min_le_left _ _)
+        (by simpa using mul_le_mul_of_nonneg_left hrpow_ge1 (by positivity :
+              0 ≤ singularWaveCarlemanRotConst Ω_rot / 2))
+    have hc2 : c₀ ≤ τ / (8 * M_scale) :=
+      le_trans (min_le_right _ _) (div_le_div_of_nonneg_right hτ_ge1 (by positivity))
+    have hm1 := mul_le_mul_of_nonneg_right hc1 hIW_nn
+    have hm2 := mul_le_mul_of_nonneg_right hc2 hIU_nn
+    have hm3 := mul_le_mul_of_nonneg_left hsub_t0_ts hc₀_pos.le
+    have hadd_c0 : c₀ * (IW_sum + IU_sum) = c₀ * IW_sum + c₀ * IU_sum := mul_add _ _ _
+    linarith only [hm1, hm2, hm3, hadd_c0]
+  have hEcut_1d :
+      (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) =
+        K_cut * ∫ t in a..b, E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t := by
+    dsimp [E_cut_fn]
+    rw [triple_int_factor_t (fun t => K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t)
+          (uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k)]
+    change ∫ t in a..b, (K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t) * D_int t = _
+    simp_rw [show ∀ t : ℝ, (K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t) * D_int t =
+      K_cut * (E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t) from fun _ => by ring]
+    exact intervalIntegral.integral_const_mul K_cut _
+  let g_cut : ℝ → ℝ := fun t => E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t
+  have hgcut_int : ∀ u v : ℝ, IntervalIntegrable g_cut volume u v :=
+    fun u v => ((hEexp2_c.mul hBcut_c).mul hDint_cont).intervalIntegrable u v
+  have hB_bds : ∀ t : ℝ, 0 ≤ cutoffEnvelopeB a t₂' t₂ b t ∧ cutoffEnvelopeB a t₂' t₂ b t ≤ M_B :=
+    fun t => by unfold cutoffEnvelopeB; exact hnest.2.2.2 t
+  have hgcut_nn : 0 ≤ ∫ t in a..b, g_cut t :=
+    intervalIntegral.integral_nonneg ha_b fun t _ =>
+      mul_nonneg (mul_nonneg (Real.exp_pos _).le (hB_bds t).1) (hDint_nn t)
+  have hsumW_cut :
+      (∑ _i : Fin NW,
+        ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) =
+      (NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t) := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hEcut_1d]
+  have hsumU_cut :
+      (∑ _j : Fin NU,
+        ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) =
+      (NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t) := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hEcut_1d]
+  have hCarl' :
+      (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * IW_sum +
+        (τ / (8 * M_scale)) * IU_sum ≤
+      4 * ((NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) +
+      (1 / (M_scale * τ)) * ((NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) := by
+    have hc :
+        (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * IW_sum +
+          (τ / (8 * M_scale)) * IU_sum ≤
+        4 * (∑ _i : Fin NW,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) +
+        (1 / (M_scale * τ)) * (∑ _j : Fin NU,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) := hCarl
+    rwa [hsumW_cut, hsumU_cut] at hc
+  clear hWaveBds hTransBds hCarl hsumW_cut hsumU_cut
+  have hRHS_ub1 :
+      4 * ((NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) +
+        (1 / (M_scale * τ)) * ((NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) ≤
+      (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut * (∫ t in a..b, g_cut t) := by
+    have h1_tau : 1 / (M_scale * τ) ≤ 1 / M_scale := by
+      rw [one_div_le_one_div (mul_pos hM_pos hτ_pos) hM_pos]
+      exact le_mul_of_one_le_right hM_pos.le hτ_ge1
+    have hnu_nn : 0 ≤ (NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t) :=
+      mul_nonneg (Nat.cast_nonneg _) (mul_nonneg hK_cut_pos.le hgcut_nn)
+    have hm := mul_le_mul_of_nonneg_right h1_tau hnu_nn
+    have hr_alg : 4 * ((NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) +
+        (1 / M_scale) * ((NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) =
+        (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut * (∫ t in a..b, g_cut t) := by ring
+    linarith only [hm, hr_alg]
+  have hsplit_g :
+      (∫ t in a..b, g_cut t) =
+        (∫ t in a..(a + 2), g_cut t) + (∫ t in (a + 2)..t₂', g_cut t) +
+        (∫ t in t₂'..b, g_cut t) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hgcut_int a t₂') (hgcut_int t₂' b),
+        ← intervalIntegral.integral_add_adjacent_intervals (hgcut_int a (a + 2))
+            (hgcut_int (a + 2) t₂')]
+  have hmid_zero : (∫ t in (a + 2)..t₂', g_cut t) = 0 := by
+    have h0 : ∀ t ∈ uIcc (a + 2) t₂', g_cut t = 0 := by
+      intro t ht
+      rw [Set.uIcc_of_le (by linarith only [ha_t0, ht0_ts, hts_t2'])] at ht
+      dsimp [g_cut]
+      have hB0 : cutoffEnvelopeB a t₂' t₂ b t = 0 := by
+        unfold cutoffEnvelopeB; exact hnest.2.2.1 t ht
+      rw [hB0]; ring
+    rw [intervalIntegral.integral_congr h0, intervalIntegral.integral_zero]
+  have hin_ub :
+      (∫ t in a..(a + 2), g_cut t) ≤
+        E_exp2 a * (M_B * ∫ t in a..(a + 2), D_int t) := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    apply integral_mono_on (by linarith only) (hgcut_int a (a + 2))
+      (((continuous_const.mul (continuous_const.mul hDint_cont))).intervalIntegrable _ _)
+    intro t ht
+    have ht0 : t ≤ 0 := by linarith only [ht.2, ha_t0, ht0_ts, hts_t2', ht2'_t2, ht2_b, hb0]
+    have hpsi_ge : carlemanWeightPsi a ≤ carlemanWeightPsi t := by
+      have hg := carlemanWeightPsi_sub_ge_half ht.1 ht0
+      linarith only [hg, ht.1]
+    have hexp_le : E_exp2 t ≤ E_exp2 a :=
+      Real.exp_le_exp.mpr (by
+        have hm := mul_le_mul_of_nonneg_left hpsi_ge (by positivity : 0 ≤ 2 * τ)
+        linarith only [hm])
+    dsimp [g_cut]
+    calc E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t
+        ≤ E_exp2 a * M_B * D_int t :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul hexp_le (hB_bds t).2 (hB_bds t).1 (Real.exp_pos _).le)
+            (hDint_nn t)
+      _ = E_exp2 a * (M_B * D_int t) := by ring
+  have hout_ub :
+      (∫ t in t₂'..b, g_cut t) ≤
+        E_exp2 t₂' * (M_B * ∫ t in t₂'..b, D_int t) := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    apply integral_mono_on ht2'_b.le (hgcut_int t₂' b)
+      (((continuous_const.mul (continuous_const.mul hDint_cont))).intervalIntegrable _ _)
+    intro t ht
+    have ht0 : t ≤ 0 := le_trans ht.2 hb0
+    have hpsi_ge : carlemanWeightPsi t₂' ≤ carlemanWeightPsi t := by
+      have hg := carlemanWeightPsi_sub_ge_half ht.1 ht0
+      linarith only [hg, ht.1]
+    have hexp_le : E_exp2 t ≤ E_exp2 t₂' :=
+      Real.exp_le_exp.mpr (by
+        have hm := mul_le_mul_of_nonneg_left hpsi_ge (by positivity : 0 ≤ 2 * τ)
+        linarith only [hm])
+    dsimp [g_cut]
+    calc E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t
+        ≤ E_exp2 t₂' * M_B * D_int t :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul hexp_le (hB_bds t).2 (hB_bds t).1 (Real.exp_pos _).le)
+            (hDint_nn t)
+      _ = E_exp2 t₂' * (M_B * D_int t) := by ring
+  have hg_tot_ub :
+      (∫ t in a..b, g_cut t) ≤
+        E_exp2 t₂' * (M_B * ∫ t in t₂'..b, D_int t) +
+        E_exp2 a * (M_B * ∫ t in a..(a + 2), D_int t) := by
+    linarith only [hsplit_g, hmid_zero, hin_ub, hout_ub]
+  have hchain :
+      c₀ * (∫ t in t₀..t_star, E_exp2 t * E t) ≤
+        c₀ * ((C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' +
+              E_exp2 a * (C_tot * M_B * ∫ t in a..(a + 2), D_int t)) := by
+    have hcoef_nn : 0 ≤ c₀ * C_tot := mul_nonneg hc₀_pos.le hCtot_nn
+    have hcoef_eq : (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut = c₀ * C_tot := by
+      dsimp [C_tot]; rw [mul_div_cancel₀ _ hc₀_pos.ne']
+    rw [hcoef_eq] at hRHS_ub1
+    have hm := mul_le_mul_of_nonneg_left hg_tot_ub hcoef_nn
+    have hrew :
+        (c₀ * C_tot) *
+          (E_exp2 t₂' * (M_B * ∫ t in t₂'..b, D_int t) +
+           E_exp2 a * (M_B * ∫ t in a..(a + 2), D_int t)) =
+        c₀ * ((C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' +
+              E_exp2 a * (C_tot * M_B * ∫ t in a..(a + 2), D_int t)) := by ring
+    linarith only [hLHS_lb, hCarl', hRHS_ub1, hm, hrew]
+  have hdiv := le_of_mul_le_mul_left hchain hc₀_pos
+  have hMout_nn : 0 ≤ C_tot * M_B * ∫ t in t₂'..b, D_int t :=
+    mul_nonneg (mul_nonneg hCtot_nn hMB_pos.le)
+      (intervalIntegral.integral_nonneg ht2'_b.le fun t _ => hDint_nn t)
+  have h1_le_1tau2 :
+      (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' ≤
+        (1 + τ ^ 2) * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' := by
+    have hnn : 0 ≤ τ ^ 2 * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' :=
+      mul_nonneg (mul_nonneg (sq_nonneg _) hMout_nn) (Real.exp_pos _).le
+    have hmul : (1 + τ ^ 2) * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' =
+        (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' +
+        τ ^ 2 * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' := by ring
+    linarith only [hnn, hmul]
+  dsimp [E_exp2] at hdiv h1_le_1tau2
+  exact le_trans hdiv (add_le_add h1_le_1tau2 le_rfl)
+
+/-- **Pole-Free `S²` 3D Coupled Singular Wave–Transport Unique Continuation Theorem (`0 sorry`)**:
+Given an un-cutoff system of pole-free `S²` zero-`S¹`-mean `C²` wave profiles
+`W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀` and `C¹` radial transport profiles
+`U : Fin NU → UncutoffTransportProfile3D` satisfying the physical coupled singular wave–transport
+differential inequalities and all-order horizon flatness (`O((e^t)^{2N})` as `t → -∞`) on the open
+meridian belt `y ∈ Ioo (-1, 1)`, every wave component `(W i).w` and every transport component
+`(U j).u` vanishes identically across the **entire closed `2`-sphere**
+`(-∞, b] × [-1, 1] × [0, 2π]` (including both poles `y = ±1`). -/
+theorem coupled_sphere_wave_transport_unique_continuation_3d {b : ℝ} {NW NU : ℕ}
+    {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {L_phys R_phys : Fin NW → ℝ → ℝ → ℝ → ℝ}
+    {σ_side Ω_rot k K₀ C_pert C_WU C_UW : ℝ}
+    (hb0 : b ≤ 0)
+    (hσ : σ_side ^ 2 = 1) (hΩ : Ω_rot ≠ 0)
+    (hK₀ : 0 < K₀) (hk : |k| ≤ K₀)
+    (hCp : 0 ≤ C_pert) (hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp₀_cont : Continuous wp₀) (hwp₀_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (hLphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => L_phys i p.1 p.2.1 p.2.2)
+    (hRphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => R_phys i p.1 p.2.1 p.2.2)
+    (hb_small : Real.exp b ≤ |Ω_rot| / (4 * K₀))
+    (h_op_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ| ≤
+        |L_phys i t y φ| + |R_phys i t y φ|)
+    (h_Rphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (R_phys i t y φ) ^ 2 ≤ C_pert *
+        (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+         ((W i).wy_norm t y φ) ^ 2 +
+         wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+         ((W i).w t y φ) ^ 2))
+    (h_Lphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (L_phys i t y φ) ^ 2 ≤ C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2))
+    (h_Uphys_le : ∀ j, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ) ^ 2 ≤ C_UW *
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ)
+    (h_flat : ∀ N : ℕ, ∃ C_N : ℝ, 0 ≤ C_N ∧
+      ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ ≤
+          C_N * (Real.exp t) ^ (2 * N)) :
+    (∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (W i).w t y φ = 0) ∧
+    (∀ j, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (U j).u t y φ = 0) := by
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+  let EW : Fin NW → ℝ → ℝ := fun i t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((W i).w t y φ) ^ 2
+  let EU : Fin NU → ℝ → ℝ := fun j t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2
+  let E : ℝ → ℝ := fun t => (∑ i : Fin NW, EW i t) + (∑ j : Fin NU, EU j t)
+  let D : ℝ → ℝ → ℝ → ℝ := uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k
+  let D_int : ℝ → ℝ := fun t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), D t y φ
+  have hEW_cont : ∀ i : Fin NW, Continuous (EW i) :=
+    fun i => continuous_double_integral_t ((W i).cont_w.pow 2)
+  have hEU_cont : ∀ j : Fin NU, Continuous (EU j) :=
+    fun j => continuous_double_integral_t ((U j).cont_u.pow 2)
+  have hE_cont : Continuous E :=
+    (continuous_finsetSum univ fun i _ => hEW_cont i).add
+      (continuous_finsetSum univ fun j _ => hEU_cont j)
+  have hD_cont := continuous_uncutoffSphereSystemJetDensity3D W U hwp₀_cont σ_side Ω_rot k
+  have hDint_cont : Continuous D_int := continuous_double_integral_t hD_cont
+  have hEW_nn : ∀ i : Fin NW, ∀ t : ℝ, 0 ≤ EW i t := fun i t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hEU_nn : ∀ j : Fin NU, ∀ t : ℝ, 0 ≤ EU j t := fun j t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hE_nn : ∀ t : ℝ, 0 ≤ E t := fun t =>
+    add_nonneg (Finset.sum_nonneg fun i _ => hEW_nn i t)
+      (Finset.sum_nonneg fun j _ => hEU_nn j t)
+  have hDint_nn : ∀ t : ℝ, 0 ≤ D_int t := fun t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y hy =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ =>
+        uncutoffSphereSystemJetDensity3D_nonneg W U hwp₀_nn σ_side Ω_rot k t hy φ
+  have hE_zero_lt : ∀ t_eval < b, E t_eval = 0 := by
+    intro t_eval ht_lt_b
+    let t_star : ℝ := (3 * t_eval + b) / 4
+    let t₂' : ℝ := (2 * t_eval + 2 * b) / 4
+    let t₂ : ℝ := (t_eval + 3 * b) / 4
+    have hte_ts : t_eval ≤ t_star := by dsimp [t_star]; linarith
+    have hts_t2' : t_star < t₂' := by dsimp [t_star, t₂']; linarith
+    have ht2'_t2 : t₂' < t₂ := by dsimp [t₂', t₂]; linarith
+    have ht2_b : t₂ < b := by dsimp [t₂]; linarith
+    have ht2'_b : t₂' < b := lt_trans ht2'_t2 ht2_b
+    let M_scale : ℝ := 8 * ((NU : ℝ) + 1) * (2 * C_UW + 1)
+    have hM_pos : 0 < M_scale := by dsimp [M_scale]; positivity
+    let c_rot : ℝ := singularWaveCarlemanRotConst Ω_rot
+    have hc_rot_pos : 0 < c_rot := singularWaveCarlemanRotConst_pos hΩ
+    let c₀ : ℝ := min (c_rot / 2) (1 / (8 * M_scale))
+    have hc₀_pos : 0 < c₀ := lt_min (by positivity) (by positivity)
+    let A_rot : ℝ := 2 * (8 * C_pert + 2) + (8 * C_pert + 2) ^ 2 + 2
+    let τ₀ : ℝ :=
+      max (max 1 (16 * C_pert + 4 * (8 * C_pert + 2) + 8))
+        (max ((A_rot / c_rot) ^ 5 + 1) (8 * M_scale * (4 * (NW : ℝ) * (2 * C_WU) + 1)))
+    have hτ₀_pos : 0 < τ₀ :=
+      lt_of_lt_of_le zero_lt_one (le_trans (le_max_left _ _) (le_max_left _ _))
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    let M_B : ℝ := 1 + (2 + 2 / (b - t₂)) ^ 2 + (16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2) ^ 2
+    have hMB_pos : 0 < M_B := by dsimp [M_B]; positivity
+    let C_tot : ℝ := (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut / c₀
+    have hCtot_nn : 0 ≤ C_tot := by dsimp [C_tot, K_cut]; positivity
+    let M_out : ℝ := C_tot * M_B * ∫ t in t₂'..b, D_int t
+    have hMout_nn : 0 ≤ M_out :=
+      mul_nonneg (mul_nonneg hCtot_nn hMB_pos.le)
+        (intervalIntegral.integral_nonneg ht2'_b.le fun t _ => hDint_nn t)
+    refine carleman_unique_continuation_from_all_order_flatness
+      (E := E) (t_star := t_star) (t₂ := t₂') (b := b) (M_out := M_out) (τ₀ := τ₀)
+      hE_cont (fun t _ => hE_nn t) hts_t2' ht2'_b.le hb0 hMout_nn hτ₀_pos ?_ t_eval hte_ts
+    intro t₀ ht₀_ts τ hτ_ge
+    have hτ_ge1 : 1 ≤ τ := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hτ_ge
+    have hτ_lin : 16 * C_pert + 4 * (8 * C_pert + 2) + 8 ≤ τ :=
+      le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hτ_ge
+    have hτ_5 : (A_rot / c_rot) ^ 5 ≤ τ := by
+      have h1 : (A_rot / c_rot) ^ 5 + 1 ≤ τ :=
+        le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hτ_ge
+      linarith
+    have hτ_rot : A_rot * τ ^ 2 ≤ c_rot * τ ^ (13 / 5 : ℝ) :=
+      rpow_13_div_5_threshold hc_rot_pos hτ_ge1 hτ_5
+    have hτ_coup : 8 * M_scale * (4 * (NW : ℝ) * (2 * C_WU) + 1) ≤ τ :=
+      le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hτ_ge
+    refine ⟨t₀ - 2, fun a => C_tot * M_B * ∫ t in a..(a + 2), D_int t, by linarith, ?_, ?_⟩
+    · intro a ha_le
+      exact coupled_sphere_wave_transport_cutoff_step_3d W U (by linarith) ht₀_ts hts_t2' ht2'_t2
+        ht2_b hb0 hσ hΩ hK₀ hk hCp hCWU hCUW hwp₀_cont hwp₀_nn hLphys_cont hRphys_cont hb_small
+        hτ_ge1 hτ_lin hτ_rot hτ_coup h_op_le h_Rphys_le h_Lphys_le h_Uphys_le
+    · intro N
+      rcases h_flat N with ⟨C_N, hCN_nn, hCN⟩
+      refine ⟨C_tot * M_B * (8 * Real.pi * C_N * Real.exp (4 * (N : ℝ))),
+              by positivity, fun a ha_le => ⟨?_, ?_⟩⟩
+      · exact mul_nonneg (mul_nonneg hCtot_nn hMB_pos.le)
+          (intervalIntegral.integral_nonneg (by linarith) fun t _ => hDint_nn t)
+      · have ha_add2_b : a + 2 ≤ b := by linarith
+        let K_val : ℝ → ℝ := fun a => C_N * Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N)
+        have hCN_icc : ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+            D t y φ ≤ C_N * (Real.exp t) ^ (2 * N) := by
+          intro t ht_b y hy φ hφ
+          exact le_on_Icc_of_le_on_Ioo_continuous
+            (hD_cont.comp (continuous_const.prodMk (continuous_id.prodMk continuous_const)))
+            continuous_const
+            (fun y' hy' => hCN t ht_b y' hy' φ hφ) y hy
+        have hDint_ub : ∀ t ∈ Icc a (a + 2), D_int t ≤ 4 * Real.pi * K_val a := by
+          intro t ht
+          have hexp_pow : (Real.exp t) ^ (2 * N) ≤
+              Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N) := by
+            have hle : (Real.exp t) ^ (2 * N) ≤ (Real.exp (a + 2)) ^ (2 * N) :=
+              pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_le_exp.mpr ht.2) (2 * N)
+            have heq : (Real.exp (a + 2)) ^ (2 * N) =
+                Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N) := by
+              rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add]
+              congr 1; push_cast; ring
+            rwa [heq] at hle
+          have hpt : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+              D t y φ ≤ K_val a := by
+            intro y hy φ hφ
+            calc D t y φ
+                ≤ C_N * (Real.exp t) ^ (2 * N) := hCN_icc t (le_trans ht.2 ha_add2_b) y hy φ hφ
+              _ ≤ C_N * (Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N)) :=
+                  mul_le_mul_of_nonneg_left hexp_pow hCN_nn
+              _ = K_val a := by dsimp [K_val]; ring
+          have hφ_ub : ∀ y ∈ Icc (-1 : ℝ) 1,
+              (∫ φ in (0 : ℝ)..(2 * Real.pi), D t y φ) ≤ 2 * Real.pi * K_val a := by
+            intro y hy
+            have hc : 2 * Real.pi * K_val a = ∫ _φ in (0 : ℝ)..(2 * Real.pi), K_val a := by
+              rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+            rw [hc]
+            have hDφ_c : Continuous (fun φ => D t y φ) :=
+              hD_cont.comp (continuous_const.prodMk (continuous_const.prodMk continuous_id))
+            exact integral_mono_on h2pi_pos.le (hDφ_c.intervalIntegrable _ _)
+              intervalIntegrable_const fun φ hφ => hpt y hy φ hφ
+          have hc2 : 4 * Real.pi * K_val a = ∫ _y in (-1 : ℝ)..1, (2 * Real.pi * K_val a) := by
+            rw [intervalIntegral.integral_const, smul_eq_mul]; ring
+          rw [hc2]
+          have hDy_pair : Continuous (Function.uncurry fun y φ => D t y φ) :=
+            hD_cont.comp (continuous_const.prodMk (continuous_fst.prodMk continuous_snd))
+          have hDy_c : Continuous (fun y => ∫ φ in (0 : ℝ)..(2 * Real.pi), D t y φ) :=
+            continuous_parametric_intervalIntegral_of_continuous' hDy_pair 0 (2 * Real.pi)
+          exact integral_mono_on (by norm_num) (hDy_c.intervalIntegrable _ _)
+            intervalIntegrable_const hφ_ub
+        have hint_t :
+            (∫ t in a..(a + 2), D_int t) ≤ 2 * (4 * Real.pi * K_val a) := by
+          have hc3 : 2 * (4 * Real.pi * K_val a) =
+              ∫ _t in a..(a + 2), (4 * Real.pi * K_val a) := by
+            rw [intervalIntegral.integral_const, smul_eq_mul]; ring
+          rw [hc3]
+          exact integral_mono_on (by linarith) (hDint_cont.intervalIntegrable _ _)
+            intervalIntegrable_const hDint_ub
+        have hm := mul_le_mul_of_nonneg_left hint_t (mul_nonneg hCtot_nn hMB_pos.le)
+        dsimp [K_val] at hm
+        linarith
+  have hE_zero_le : ∀ t ≤ b, E t = 0 := by
+    intro t ht
+    rcases lt_or_eq_of_le ht with hlt | heq
+    · exact hE_zero_lt t hlt
+    · rw [heq]
+      by_contra hne
+      have hpos : 0 < E b := lt_of_le_of_ne (hE_nn b) (Ne.symm hne)
+      rcases Metric.continuous_iff.mp hE_cont b (E b / 2) (by linarith) with ⟨δ, hδ_pos, hball⟩
+      have hdist : dist (b - δ / 2) b < δ := by
+        rw [Real.dist_eq, show (b - δ / 2) - b = -(δ / 2) by ring, abs_neg,
+            abs_of_pos (by linarith)]
+        linarith
+      have hb_d := hball (b - δ / 2) hdist
+      rw [hE_zero_lt (b - δ / 2) (by linarith), Real.dist_eq, zero_sub, abs_neg,
+          abs_of_pos hpos] at hb_d
+      linarith
+  refine ⟨fun i t ht y hy φ hφ => ?_, fun j t ht y hy φ hφ => ?_⟩
+  · have hE0 := hE_zero_le t ht
+    have hEWi_le : EW i t ≤ E t := by
+      have hs := Finset.single_le_sum (fun l _ => hEW_nn l t) (mem_univ i)
+      have hU_nn : 0 ≤ ∑ l : Fin NU, EU l t := Finset.sum_nonneg fun l _ => hEU_nn l t
+      dsimp [E]; linarith
+    have hEWi0 : EW i t = 0 := le_antisymm (hEWi_le.trans_eq hE0) (hEW_nn i t)
+    exact eq_zero_on_rect_of_double_integral_sq_eq_zero
+      ((W i).cont_w.comp (continuous_const.prodMk (continuous_fst.prodMk continuous_snd)))
+      hEWi0 y hy φ hφ
+  · have hE0 := hE_zero_le t ht
+    have hEUj_le : EU j t ≤ E t := by
+      have hs := Finset.single_le_sum (fun l _ => hEU_nn l t) (mem_univ j)
+      have hW_nn : 0 ≤ ∑ l : Fin NW, EW l t := Finset.sum_nonneg fun l _ => hEW_nn l t
+      dsimp [E]; linarith
+    have hEUj0 : EU j t = 0 := le_antisymm (hEUj_le.trans_eq hE0) (hEU_nn j t)
+    exact eq_zero_on_rect_of_double_integral_sq_eq_zero
+      ((U j).cont_u.comp (continuous_const.prodMk (continuous_fst.prodMk continuous_snd)))
+      hEUj0 y hy φ hφ
+
+/-- **Single-Inequality Pole-Free `S²` Coupled Unique Continuation Corollary (`0 sorry`)**:
+Eliminates the auxiliary `(L_phys, R_phys)` split altogether: if the squared principal wave operator
+`(physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ)²` is bounded on `t ≤ b, y ∈ Ioo (-1, 1)`
+by `C_WU ∑ u_j² + C_pert ((wt_i + β wp_i)² + Ω_rot² e^{-2t} wp_i² + wy_norm_i² + wp₀ vp_norm_i² + w_i²)`,
+along with the transport ODE bound and all-order horizon flatness on `y ∈ Ioo (-1, 1)`, then
+`W = 0` and `U = 0` across all of `(-∞, b] × [-1, 1] × [0, 2π]` (including both poles `y = ±1`). -/
+theorem coupled_sphere_wave_transport_unique_continuation_sq_3d {b : ℝ} {NW NU : ℕ}
+    {wp₀ : ℝ → ℝ}
+    (W : Fin NW → UncutoffSphereZeroMeanWaveProfile3D wp₀)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {σ_side Ω_rot k K₀ C_pert C_WU C_UW : ℝ}
+    (hb0 : b ≤ 0)
+    (hσ : σ_side ^ 2 = 1) (hΩ : Ω_rot ≠ 0)
+    (hK₀ : 0 < K₀) (hk : |k| ≤ K₀)
+    (hCp : 0 ≤ C_pert) (hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp₀_cont : Continuous wp₀) (hwp₀_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp₀ y)
+    (hb_small : Real.exp b ≤ |Ω_rot| / (4 * K₀))
+    (h_wave_sq_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ) ^ 2 ≤
+        C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2) +
+        C_pert *
+          (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+           Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+           ((W i).wy_norm t y φ) ^ 2 +
+           wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+           ((W i).w t y φ) ^ 2))
+    (h_Uphys_le : ∀ j, ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ) ^ 2 ≤ C_UW *
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ)
+    (h_flat : ∀ N : ℕ, ∃ C_N : ℝ, 0 ≤ C_N ∧
+      ∀ t ≤ b, ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+        uncutoffSphereSystemJetDensity3D W U σ_side Ω_rot k t y φ ≤
+          C_N * (Real.exp t) ^ (2 * N)) :
+    (∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (W i).w t y φ = 0) ∧
+    (∀ j, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (U j).u t y φ = 0) := by
+  let L_phys : Fin NW → ℝ → ℝ → ℝ → ℝ := fun _ t y φ =>
+    Real.sqrt (C_WU * ∑ j : Fin NU, ((U j).u t y φ) ^ 2)
+  let R_phys : Fin NW → ℝ → ℝ → ℝ → ℝ := fun i t y φ =>
+    Real.sqrt (C_pert *
+      (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+       Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+       ((W i).wy_norm t y φ) ^ 2 +
+       wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+       ((W i).w t y φ) ^ 2))
+  have hβ_c : Continuous (twoSidedAxialDrift σ_side Ω_rot k) := by
+    unfold twoSidedAxialDrift; fun_prop
+  have cy3 : Continuous fun p : ℝ × ℝ × ℝ => p.2.1 := continuous_fst.comp continuous_snd
+  have hexp_c : Continuous fun p : ℝ × ℝ × ℝ => Real.exp (-2 * p.1) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_fst)
+  have hLphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => L_phys i p.1 p.2.1 p.2.2 := fun _ =>
+    Real.continuous_sqrt.comp (continuous_const.mul
+      (continuous_finsetSum univ fun j _ => (U j).cont_u.pow 2))
+  have hRphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => R_phys i p.1 p.2.1 p.2.2 := fun i =>
+    Real.continuous_sqrt.comp (continuous_const.mul
+      (((((((W i).cont_wt.add ((hβ_c.comp continuous_fst).mul (W i).cont_wp)).pow 2).add
+        ((continuous_const.mul hexp_c).mul ((W i).cont_wp.pow 2))).add
+        ((W i).cont_wy_norm.pow 2)).add
+        ((hwp₀_cont.comp cy3).mul ((W i).cont_wp_norm.pow 2))).add
+        ((W i).cont_w.pow 2)))
+  refine coupled_sphere_wave_transport_unique_continuation_3d W U
+    (L_phys := L_phys) (R_phys := R_phys)
+    hb0 hσ hΩ hK₀ hk hCp hCWU hCUW hwp₀_cont hwp₀_nn hLphys_cont hRphys_cont hb_small
+    ?_ ?_ ?_ h_Uphys_le h_flat
+  · intro i t ht y hy φ hφ
+    have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+    have hwp_y : 0 ≤ wp₀ y := hwp₀_nn y hy_c
+    set A : ℝ := C_WU * ∑ j : Fin NU, ((U j).u t y φ) ^ 2
+    set B : ℝ := C_pert *
+      (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+       Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+       ((W i).wy_norm t y φ) ^ 2 +
+       wp₀ y * ((W i).wp_norm t y φ) ^ 2 +
+       ((W i).w t y φ) ^ 2)
+    have hA_nn : 0 ≤ A := mul_nonneg hCWU (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+    have hB_nn : 0 ≤ B := by dsimp [B]; positivity
+    have hsq : (|physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ|) ^ 2 ≤
+        (|L_phys i t y φ| + |R_phys i t y φ|) ^ 2 := by
+      rw [sq_abs]
+      have hLA : |L_phys i t y φ| = Real.sqrt A := abs_of_nonneg (Real.sqrt_nonneg _)
+      have hRB : |R_phys i t y φ| = Real.sqrt B := abs_of_nonneg (Real.sqrt_nonneg _)
+      rw [hLA, hRB]
+      have hprod : 0 ≤ 2 * (Real.sqrt A * Real.sqrt B) := by positivity
+      calc (physicalSphereSingularWaveOp3D (W i) σ_side Ω_rot k t y φ) ^ 2
+          ≤ A + B := h_wave_sq_le i t ht y hy φ hφ
+        _ = (Real.sqrt A) ^ 2 + (Real.sqrt B) ^ 2 := by
+              rw [Real.sq_sqrt hA_nn, Real.sq_sqrt hB_nn]
+        _ ≤ (Real.sqrt A + Real.sqrt B) ^ 2 := by nlinarith [hprod]
+    by_contra hlt
+    exact not_lt_of_ge hsq (pow_lt_pow_left₀ (lt_of_not_ge hlt)
+      (add_nonneg (abs_nonneg _) (abs_nonneg _)) (by decide : 2 ≠ 0))
+  · intro i t _ y hy _ _
+    have hy_c : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
+    have hwp_y : 0 ≤ wp₀ y := hwp₀_nn y hy_c
+    exact le_of_eq (Real.sq_sqrt (by positivity))
+  · intro i _ _ _ _ _ _
+    exact le_of_eq (Real.sq_sqrt (mul_nonneg hCWU (Finset.sum_nonneg fun _ _ => sq_nonneg _)))
+
 /-- **4D Vacuum Bianchi Wave–Transport Killing-Radius Core Lemma**:
 Instantiates the scaled regular-frame Ionescu–Klainerman curvature/deformation PDE system on an
 `EquivariantBoostedCollar4` around `H` in a 4D pure-vacuum spacetime (`Ric(g) = 0`) within the

@@ -120,8 +120,10 @@ is a central open problem in mathematical general relativity:
   `ψ(t₁) - ψ(t₂) ≥ (t₁ - t₂) / 2`, exact 5-term AM-GM rotational gain
   `τ Ω² s⁻² + τ³ s^{1/2} ≥ 5 · 4^{-4/5} |Ω|^{2/5} τ^{13/5}`, Wirtinger `S¹`-zero-mean Poincaré
   inequality, two-sided weighted singular wave Carleman inequality
-  (`weighted_two_sided_singular_wave_carleman_3d`), and weighted radial transport ODE Carleman
-  inequality.
+  (`weighted_two_sided_singular_wave_carleman_3d`), pole-free `S²` `C²` belt-exhaustion singular
+  wave Carleman inequality (`clampBeltC2` and `weighted_two_sided_sphere_singular_wave_carleman_3d`,
+  eliminating north/south pole coordinate singularities via `O(√ε)` meridian boundary flux), and
+  weighted radial transport ODE Carleman inequality.
 - `KillingWaveTransport.lean` — Step 4: exact 4D tensorial Yano–Palatini Christoffel and Riemann
   curvature Lie-derivative identities (`lieDerivChristoffel4_eq_palatini` and
   `lieDerivRiemann4_eq_covDeriv_lieDerivChristoffel4`, `0 sorry`), exact 4D differential second
@@ -168,7 +170,12 @@ is a central open problem in mathematical general relativity:
   `carleman_unique_continuation_from_all_order_flatness`, `hermiteStepC2`,
   `twoSidedRadialCutoffC2`, `mkWeightedCutoffTransportProfile3D_conj_eq`,
   `mkWeightedCutoffWaveProfile3D_conj_eq`, and `coupled_wave_transport_unique_continuation_3d`,
-  `0 sorry`), universal 4D Killing-norm
+  `0 sorry`), pole-free `S²` harmonic chain-rule Laplacian, `Vec3` `C¹`/`C²` collar profile lifting,
+  and global `S²` coupled singular wave-transport unique continuation across both poles `y = ±1`
+  (`sphereChart2_harmonic_vec_eq`, `mkUncutoffTransportProfile_of_C1Vec3`,
+  `mkUncutoffSphereWaveProfile_of_C2Vec3`, `coupled_sphere_wave_transport_carleman_estimate_3d`,
+  `coupled_sphere_wave_transport_unique_continuation_3d`, and
+  `coupled_sphere_wave_transport_unique_continuation_sq_3d`, `0 sorry`), universal 4D Killing-norm
   gradient / affine geodesic horizon identity `∂_α(g(K, K)) = -2 g_{ασ} (∇_K K)^σ`
   (`killing_norm_grad_eq_neg_two_covDeriv_of_lorentzian`, `0 sorry`), flow-isometry ODE integration
   and degenerate Killing horizon assembly (`pullbackSym2_4_eq_of_isKillingField4`,
