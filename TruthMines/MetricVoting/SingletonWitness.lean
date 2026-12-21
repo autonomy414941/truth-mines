@@ -100,7 +100,7 @@ private theorem finite_test {D : ℝ} (hd : Equilateral C D) (w : C → ℝ)
       _ ≤ _ := sum_le_sum fun k hk => mul_le_mul_of_nonneg_left (hj k hk) (p.nonneg k)
 
 omit [DecidableEq C] in
-private theorem real_weights (f : I → C → ℝ)
+theorem real_weights (f : I → C → ℝ)
     (h : ∀ n : I → ℕ, ∃ j, ∑ i, (n i : ℝ) * f i j ≤ 0)
     (q : I → ℝ) (hq : ∀ i, 0 ≤ q i) : ∃ j, ∑ i, q i * f i j ≤ 0 := by
   by_contra! hall
