@@ -13,9 +13,6 @@ namespace TruthMines.FanSubfieldObstruction.GlynnFast
 
 open Finset Matrix GlynnPacked GlynnBoundary
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000
-
 private def pack (base : Nat) : Nat → (Nat → Nat) → Nat
   | 0, _ => 0
   | n+1, f => f 0 + base * pack base n (fun i => f (i+1))

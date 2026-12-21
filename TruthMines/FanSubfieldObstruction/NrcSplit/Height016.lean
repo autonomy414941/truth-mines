@@ -7,9 +7,6 @@ namespace TruthMines.FanSubfieldObstruction.NrcSplitInputs
 
 open GlynnSplitInputs
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 def row01601 : Nat → Nat × Nat
   | 0 => rowBlock% 0xb64000000c9000000000860000000c4000000023000000061000000000004820c500000000000001840040a00000000000066c1b0c000000000000c401000000000000000402208a2000000000000884210400000000000011806080000000000008014051400000000000405014002000000000003405004800000000000110488208000000000044202082000000000000842404400000000000028090810000000000002208051400000000000800aa0002000000000008280a00a000000000010090240080000000000401806004000000000040300c004000000000000430003100000000000118001840000000000004180018400000000000430003040000000000000028a29000000000000002186100000000000000000000000000000000016cb2400000
   | 1 => rowBlock% 0x44008028900000000001401000080004800000130000000000608000000021804300002000000080220044000200000008020404080020800000103000110000040000080044000600080000000801400280000a00000100048009000008000005005a00b400028000005001000200000000000010c0000060300000000108100004080400000008300000204c0000000020300000c0080000000201400000a28000000008808000404100000000c40000020000000000015680000b450000000001600000064000000000b000000580010000000840200020100800000020c000006030000000008410000208100000000141000020810800000003800000001c00000001c000000038000000000c02000001000000000090cc0000660480000001050000028028000000201200000900200000
@@ -430,46 +427,46 @@ def row01687 : Nat → Nat × Nat
   | 26 => rowBlock% 0x8200000000000000000200002000000000000020000000000000200000800008000000000000080000000000000000000000000000000000000200000000000000000000200040000000080000
   | _ => (0, 0)
 
-theorem heightCheck01601 : NrcHeightCheck 7056 row01601 := by
-  constructor <;> check_rows
+theorem heightCheck01601 : NrcHeightCheck 7056 row01601 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01622 : NrcHeightCheck 15075 row01622 := by
-  constructor <;> check_rows
+theorem heightCheck01622 : NrcHeightCheck 15075 row01622 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01623 : NrcHeightCheck 21636 row01623 := by
-  constructor <;> check_rows
+theorem heightCheck01623 : NrcHeightCheck 21636 row01623 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01626 : NrcHeightCheck 41319 row01626 := by
-  constructor <;> check_rows
+theorem heightCheck01626 : NrcHeightCheck 41319 row01626 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01631 : NrcHeightCheck 9243 row01631 := by
-  constructor <;> check_rows
+theorem heightCheck01631 : NrcHeightCheck 9243 row01631 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01632 : NrcHeightCheck 15804 row01632 := by
-  constructor <;> check_rows
+theorem heightCheck01632 : NrcHeightCheck 15804 row01632 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01634 : NrcHeightCheck 28926 row01634 := by
-  constructor <;> check_rows
+theorem heightCheck01634 : NrcHeightCheck 28926 row01634 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01635 : NrcHeightCheck 35487 row01635 := by
-  constructor <;> check_rows
+theorem heightCheck01635 : NrcHeightCheck 35487 row01635 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01642 : NrcHeightCheck 16533 row01642 := by
-  constructor <;> check_rows
+theorem heightCheck01642 : NrcHeightCheck 16533 row01642 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01644 : NrcHeightCheck 29655 row01644 := by
-  constructor <;> check_rows
+theorem heightCheck01644 : NrcHeightCheck 29655 row01644 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01670 : NrcHeightCheck 5598 row01670 := by
-  constructor <;> check_rows
+theorem heightCheck01670 : NrcHeightCheck 5598 row01670 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01671 : NrcHeightCheck 12159 row01671 := by
-  constructor <;> check_rows
+theorem heightCheck01671 : NrcHeightCheck 12159 row01671 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01681 : NrcHeightCheck 12888 row01681 := by
-  constructor <;> check_rows
+theorem heightCheck01681 : NrcHeightCheck 12888 row01681 :=
+  NrcHeightCheck.of_check rfl rfl
 
-theorem heightCheck01687 : NrcHeightCheck 52254 row01687 := by
-  constructor <;> check_rows
+theorem heightCheck01687 : NrcHeightCheck 52254 row01687 :=
+  NrcHeightCheck.of_check rfl rfl
 
 end TruthMines.FanSubfieldObstruction.NrcSplitInputs

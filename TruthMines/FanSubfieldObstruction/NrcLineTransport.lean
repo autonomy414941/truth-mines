@@ -166,17 +166,16 @@ private def nrcChangeOf (g : Fin 3) : Matrix (Fin 5) (Fin 5) F9 :=
 private def nrcUndoChange (g : Fin 3) : Matrix (Fin 5) (Fin 5) F9 :=
   fun i j => fin9ToF9 (nrcInvCoordTable g i j)
 
-set_option maxRecDepth 100000 in
-private theorem nrc_undo_change : ∀ g, nrcUndoChange g * nrcChangeOf g = 1 := by decide +kernel
+private theorem nrc_undo_change : ∀ g, nrcUndoChange g * nrcChangeOf g = 1 := by
+  intro g; funext i j; fin_cases g <;> fin_cases i <;> fin_cases j <;> decide
 
 private theorem nrc_nonzero_factors : ∀ g i, fin9ToF9 (nrcScaleTable g i) ≠ 0 := by
-  decide +kernel
+  intro g i; fin_cases g <;> fin_cases i <;> decide
 
-set_option maxRecDepth 100000 in
 private theorem nrc_fixed_points : ∀ g i,
     fin9ToF9 (nrcScaleTable g i) •
       (nrcChangeOf g).mulVec (base (nrcPermTable g i)) = base i := by
-  decide +kernel
+  intro g i; funext j; fin_cases g <;> fin_cases i <;> fin_cases j <;> decide
 
 /-- Translation (`x ↦ x + 1`), primitive dilation, and inversion (`x ↦ x⁻¹`)
 generating the order-720 `PGL(2, 9)` action on the rational normal quartic. -/

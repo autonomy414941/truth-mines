@@ -21,9 +21,6 @@ namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 /-- Origin of the unique admissible `NormalChartLine` with `pivot = 9`. -/
 def infinityPivotOrigin : Fin 10 → F9 :=
   ![0, 0, 0, 0, 0, 1, fin9ToF9 8, fin9ToF9 5, fin9ToF9 1, 0]
@@ -64,64 +61,116 @@ private def candOrigin (idx : Fin 729) : Fin 10 → F9 :=
 private def wRow (idx : Fin 729) : Fin 252 := Fin.ofNat 252 (infinityWitnessRow idx.val)
 private def wPt (idx : Fin 729) : Fin 10 := Fin.ofNat 10 (infinityWitnessPoint idx.val)
 
-private def fastLineResidual (g : Fin 10 → F9) (d : Fin 252) (p : Fin 10) : F9 :=
-  g p - (weights d p 0 * g (label d 0) +
-         weights d p 1 * g (label d 1) +
-         weights d p 2 * g (label d 2) +
-         weights d p 3 * g (label d 3) +
-         weights d p 4 * g (label d 4))
+private def candOriginCode (idx u : Nat) : Nat :=
+  match u with
+  | 5 => 1
+  | 6 => idx % 9
+  | 7 => (idx / 9) % 9
+  | 8 => (idx / 81) % 9
+  | _ => 0
 
-private theorem fastLineResidual_eq (g : Fin 10 → F9) (d : Fin 252) (p : Fin 10) :
-    fastLineResidual g d p = lineResidual g d p := by
-  simp [fastLineResidual, lineResidual, Fin.sum_univ_five]
+private def infDirCode (u : Nat) : Nat :=
+  if u == 9 then 1 else 0
 
-private def idxChunk (off : Nat) (j : Fin 243) : Fin 729 := Fin.ofNat 729 (off + j.val)
+private def lineResidualCode (g : Nat → Nat) (d p : Nat) : Nat :=
+  f9Sub (g p)
+    (f9SumAux (fun k => f9Mul (weightsCode d p k) (g (GlynnMinorData.label (5 * d + k) % 10))) 5)
 
-private theorem by_idxChunk {P : Fin 729 → Prop}
-    (h0 : ∀ j, P (idxChunk 0 j)) (h1 : ∀ j, P (idxChunk 243 j)) (h2 : ∀ j, P (idxChunk 486 j))
-    (idx : Fin 729) : P idx := by
+private theorem lineResidual_eq_f9OfNat (g : Fin 10 → F9) (gn : Nat → Nat)
+    (hg : ∀ u : Fin 10, g u = f9OfNat (gn u.val)) (d : Fin 252) (p : Fin 10) :
+    lineResidual g d p = f9OfNat (lineResidualCode gn d.val p.val) := by
+  rw [lineResidual, lineResidualCode, ← f9OfNat_sub, hg p]
+  congr 1
+  refine f9OfNat_sum_fin _ _ fun k => ?_
+  rw [weights_eq_f9OfNat, hg (label d k), f9OfNat_mul]
+  rfl
+
+private theorem candOrigin_eq_f9OfNat (idx : Fin 729) (u : Fin 10) :
+    candOrigin idx u = f9OfNat (candOriginCode idx.val u.val) := by
+  fin_cases u <;> simp [candOrigin, candOriginCode, fin9ToF9_eq_f9OfNat] <;> rfl
+
+private theorem infDir_eq_f9OfNat (u : Fin 10) :
+    infinityPivotDirection u = f9OfNat (infDirCode u.val) := by
+  fin_cases u <;> rfl
+
+private theorem allRange_729 {f : Nat → Bool}
+    (h0 : allRange 0 243 f = true) (h1 : allRange 243 243 f = true)
+    (h2 : allRange 486 243 f = true) (idx : Fin 729) : f idx.val = true := by
   by_cases c0 : idx.val < 243
-  · have hi : idxChunk 0 ⟨idx.val, c0⟩ = idx := by
-      apply Fin.ext; change (0 + idx.val) % 729 = idx.val; rw [Nat.zero_add, Nat.mod_eq_of_lt idx.isLt]
-    exact hi ▸ h0 ⟨idx.val, c0⟩
+  · simpa only [Nat.zero_add] using allRange_sound h0 idx.val c0
   · by_cases c1 : idx.val < 486
-    · have hi : idxChunk 243 ⟨idx.val - 243, by omega⟩ = idx := by
-        apply Fin.ext; change (243 + (idx.val - 243)) % 729 = idx.val
-        rw [show 243 + (idx.val - 243) = idx.val by omega, Nat.mod_eq_of_lt idx.isLt]
-      exact hi ▸ h1 ⟨idx.val - 243, by omega⟩
-    · have hi : idxChunk 486 ⟨idx.val - 486, by omega⟩ = idx := by
-        apply Fin.ext; change (486 + (idx.val - 486)) % 729 = idx.val
-        rw [show 486 + (idx.val - 486) = idx.val by omega, Nat.mod_eq_of_lt idx.isLt]
-      exact hi ▸ h2 ⟨idx.val - 486, by omega⟩
+    · have h := allRange_sound h1 (idx.val - 243) (by omega)
+      rwa [show 243 + (idx.val - 243) = idx.val by omega] at h
+    · have h := allRange_sound h2 (idx.val - 486) (by have := idx.isLt; omega)
+      rwa [show 486 + (idx.val - 486) = idx.val by omega] at h
+
+private theorem check_inf_notMem :
+    allRange 0 729 (fun idx =>
+      (idx == 134) || !(GlynnIncidenceData.rowMask (infinityWitnessRow idx % 252)).testBit
+        (infinityWitnessPoint idx % 10 + 1)) = true := rfl
 
 private theorem infinity_witness_notMem : ∀ idx : Fin 729,
     idx.val = 134 ∨ (wPt idx).succ ∉ (row (wRow idx)).val := by
-  decide +kernel
+  intro idx
+  have h := allRange_sound check_inf_notMem idx.val idx.isLt
+  simp only [Nat.zero_add, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
+  rcases h with h134 | hbit
+  · exact Or.inl h134
+  · refine Or.inr fun hmem => ?_
+    have hm := (mem_row_iff _ _).mp hmem
+    change (GlynnIncidenceData.rowMask (infinityWitnessRow idx.val % 252)).testBit
+        (infinityWitnessPoint idx.val % 10 + 1) = true at hm
+    rw [hbit] at hm
+    cases hm
 
-private theorem infinity_witness_dir_0 : ∀ j, (idxChunk 0 j).val = 134 ∨ fastLineResidual infinityPivotDirection (wRow (idxChunk 0 j)) (wPt (idxChunk 0 j)) = 0 := by decide +kernel
-private theorem infinity_witness_dir_1 : ∀ j, (idxChunk 243 j).val = 134 ∨ fastLineResidual infinityPivotDirection (wRow (idxChunk 243 j)) (wPt (idxChunk 243 j)) = 0 := by decide +kernel
-private theorem infinity_witness_dir_2 : ∀ j, (idxChunk 486 j).val = 134 ∨ fastLineResidual infinityPivotDirection (wRow (idxChunk 486 j)) (wPt (idxChunk 486 j)) = 0 := by decide +kernel
+private def checkInfDir (idx : Nat) : Bool :=
+  (idx == 134) ||
+    (lineResidualCode infDirCode (infinityWitnessRow idx % 252) (infinityWitnessPoint idx % 10) == 0)
+
+private theorem check_inf_dir_0 : allRange 0 243 checkInfDir = true := rfl
+private theorem check_inf_dir_1 : allRange 243 243 checkInfDir = true := rfl
+private theorem check_inf_dir_2 : allRange 486 243 checkInfDir = true := rfl
 
 private theorem infinity_witness_dir (idx : Fin 729) :
     idx.val = 134 ∨ lineResidual infinityPivotDirection (wRow idx) (wPt idx) = 0 := by
-  rw [← fastLineResidual_eq]
-  exact by_idxChunk
-    (P := fun i => i.val = 134 ∨ fastLineResidual infinityPivotDirection (wRow i) (wPt i) = 0)
-    infinity_witness_dir_0 infinity_witness_dir_1 infinity_witness_dir_2 idx
+  have h := allRange_729 check_inf_dir_0 check_inf_dir_1 check_inf_dir_2 idx
+  simp only [checkInfDir, Bool.or_eq_true, beq_iff_eq] at h
+  rcases h with h134 | hres
+  · exact Or.inl h134
+  · refine Or.inr ?_
+    rw [lineResidual_eq_f9OfNat infinityPivotDirection infDirCode infDir_eq_f9OfNat]
+    change f9OfNat (lineResidualCode infDirCode (infinityWitnessRow idx.val % 252)
+      (infinityWitnessPoint idx.val % 10)) = 0
+    rw [hres]
+    rfl
 
-private theorem infinity_witness_orig_0 : ∀ j, (idxChunk 0 j).val = 134 ∨ fastLineResidual (candOrigin (idxChunk 0 j)) (wRow (idxChunk 0 j)) (wPt (idxChunk 0 j)) = 0 := by decide +kernel
-private theorem infinity_witness_orig_1 : ∀ j, (idxChunk 243 j).val = 134 ∨ fastLineResidual (candOrigin (idxChunk 243 j)) (wRow (idxChunk 243 j)) (wPt (idxChunk 243 j)) = 0 := by decide +kernel
-private theorem infinity_witness_orig_2 : ∀ j, (idxChunk 486 j).val = 134 ∨ fastLineResidual (candOrigin (idxChunk 486 j)) (wRow (idxChunk 486 j)) (wPt (idxChunk 486 j)) = 0 := by decide +kernel
+private def checkInfOrig (idx : Nat) : Bool :=
+  (idx == 134) ||
+    (lineResidualCode (candOriginCode idx) (infinityWitnessRow idx % 252)
+      (infinityWitnessPoint idx % 10) == 0)
+
+private theorem check_inf_orig_0 : allRange 0 243 checkInfOrig = true := rfl
+private theorem check_inf_orig_1 : allRange 243 243 checkInfOrig = true := rfl
+private theorem check_inf_orig_2 : allRange 486 243 checkInfOrig = true := rfl
 
 private theorem infinity_witness_orig (idx : Fin 729) :
     idx.val = 134 ∨ lineResidual (candOrigin idx) (wRow idx) (wPt idx) = 0 := by
-  rw [← fastLineResidual_eq]
-  exact by_idxChunk
-    (P := fun i => i.val = 134 ∨ fastLineResidual (candOrigin i) (wRow i) (wPt i) = 0)
-    infinity_witness_orig_0 infinity_witness_orig_1 infinity_witness_orig_2 idx
+  have h := allRange_729 check_inf_orig_0 check_inf_orig_1 check_inf_orig_2 idx
+  simp only [checkInfOrig, Bool.or_eq_true, beq_iff_eq] at h
+  rcases h with h134 | hres
+  · exact Or.inl h134
+  · refine Or.inr ?_
+    rw [lineResidual_eq_f9OfNat (candOrigin idx) (candOriginCode idx.val) (candOrigin_eq_f9OfNat idx)]
+    change f9OfNat (lineResidualCode (candOriginCode idx.val) (infinityWitnessRow idx.val % 252)
+      (infinityWitnessPoint idx.val % 10)) = 0
+    rw [hres]
+    rfl
 
 private def digit (x : F9) : Fin 9 := Fin.ofNat 9 (x.re.val + 3 * x.im.val)
-private theorem digit_spec : ∀ x : F9, fin9ToF9 (digit x) = x := by decide +kernel
+private theorem digit_spec : ∀ x : F9, fin9ToF9 (digit x) = x := by
+  intro x
+  rcases x with ⟨r, i⟩
+  fin_cases r <;> fin_cases i <;> decide
 
 private def pack3 (x y z : Fin 9) : Fin 729 :=
   ⟨x.val + 9 * y.val + 81 * z.val, by omega⟩
@@ -191,12 +240,14 @@ private theorem infinity_const_eq : ∀ u : Fin 10,
     infinityPivotOrigin u =
       fin9ToF9 3 * (tangentDirection false u + fin9ToF9 7 * tangentDirection true u) +
         ∑ j : Fin 5, infinityShift j * base u j := by
-  decide +kernel
+  intro u
+  fin_cases u <;> decide
 
 private theorem infinity_lin_eq : ∀ u : Fin 10,
     infinityPivotDirection u =
       fin9ToF9 3 * (fin9ToF9 6 * tangentDirection true u) := by
-  decide +kernel
+  intro u
+  fin_cases u <;> decide
 
 /-- The unique admissible `pivot = 9` chart line belongs to the projective height
 class of the model rational-tangent line `tangentHeight`. -/

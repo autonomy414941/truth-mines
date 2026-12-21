@@ -13,98 +13,160 @@ open GlynnBoundary GlynnChartCover NrcSecant
 
 namespace Cover
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+private def originNat (p a : Nat) : Nat :=
+  1 + 9 * (a % 9 ^ p) + 9 ^ (p + 2) * (a / 9 ^ p)
 
-private def union (f : Nat → BitVec 729) : Nat → BitVec 729
-  | 0 => 0
-  | n + 1 => union f n ||| f n
+private def directionNat (p b : Nat) : Nat :=
+  9 ^ (p + 1) * (1 + 9 * b)
 
-private theorem exists_of_bit {f : Nat → BitVec 729} (n : Nat) {b : Fin 729}
-    (h : (union f n).getLsbD b.val = true) :
-    ∃ i, i < n ∧ (f i).getLsbD b.val = true := by
-  induction n with
-  | zero => simp [union] at h
-  | succ n ih =>
-    rw [union, BitVec.getLsbD_or, Bool.or_eq_true] at h
-    rcases h with hl | hr
-    · obtain ⟨i, hi, hb⟩ := ih hl
-      exact ⟨i, by omega, hb⟩
-    · exact ⟨n, by omega, hr⟩
+private def blockedNat (p a : Nat) : Nat :=
+  orRange 0 210 fun s =>
+    if (NrcCoverData.zeroPlane (210 * (p * 2) + s)).testBit a then
+      NrcCoverData.zeroPlane (210 * (p * 2 + 1) + s)
+    else 0
 
-private def blocked (p : Fin 3) (a : Fin 729) : BitVec 729 :=
-  union (fun s => let k := Fin.ofNat 210 s
-                  if (nrcZeros p false k).getLsbD a.val then nrcZeros p true k else 0) 210
+private def listedNat (p a w : Nat) : Nat :=
+  let i := (w / 729) % 21585
+  let b := w % 729
+  if NrcOrbitData.origin i == originNat p a &&
+      NrcOrbitData.direction i == directionNat p b then
+    1 <<< b
+  else 0
 
-private def listed (p : Fin 3) (a : Fin 729) (w : Nat) : BitVec 729 :=
-  let i := Fin.ofNat 21585 (w / 729)
-  let b := Fin.ofNat 729 w
-  if nrcOriginCode i = GlynnChartCover.origin p a ∧
-      nrcDirectionCode i = GlynnChartCover.direction p b then
-    BitVec.twoPow 729 b.val else 0
-
-private def nodes (p : Fin 3) (a : Fin 729) : BitVec 729 :=
-  let k := p.val * 729 + a.val
+private def nodesNat (p a : Nat) : Nat :=
+  let k := p * 729 + a
   let st := NrcCoverData.start k
-  union (fun j => listed p a (NrcCoverData.witness (st + j)))
-    (NrcCoverData.start (k + 1) - st)
+  orRange st (NrcCoverData.start (k + 1) - st) fun j =>
+    listedNat p a (NrcCoverData.witness j)
 
-private theorem listed_witness {p : Fin 3} {a b : Fin 729} (w : Nat)
-    (h : (listed p a w).getLsbD b.val = true) :
-    ∃ i : Fin 21585, nrcOriginCode i = GlynnChartCover.origin p a ∧
-      nrcDirectionCode i = GlynnChartCover.direction p b := by
-  unfold listed at h
-  dsimp only at h
-  split at h
-  · rename_i he
-    have hb : b = Fin.ofNat 729 w := by
-      simpa [Fin.ext_iff, BitVec.getLsbD_twoPow, b.isLt, eq_comm] using h
-    exact ⟨_, he.1, hb ▸ he.2⟩
-  · simp at h
+private def checkCoverRow (p a : Nat) : Bool :=
+  let k := p * 729 + a
+  let len := NrcCoverData.start (k + 1) - NrcCoverData.start k
+  let m := (1 <<< (9 ^ (3 - p))) - 1
+  (len <= 65536) && (((blockedNat p a ||| nodesNat p a) &&& m) == m)
 
-private def valid (p : Fin 3) : BitVec 729 := BitVec.ofNat 729 (2 ^ numDirections p - 1)
+private theorem check_p0_0 : allRange 0 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_1 : allRange 81 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_2 : allRange 162 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_3 : allRange 243 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_4 : allRange 324 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_5 : allRange 405 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_6 : allRange 486 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_7 : allRange 567 81 (checkCoverRow 0) = true := rfl
+private theorem check_p0_8 : allRange 648 81 (checkCoverRow 0) = true := rfl
 
-private theorem valid_bit : ∀ (p : Fin 3) (b : Fin 729), b.val < numDirections p →
-    (valid p).getLsbD b.val = true := by
-  decide +kernel
+private theorem check_p1_0 : allRange 0 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_1 : allRange 81 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_2 : allRange 162 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_3 : allRange 243 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_4 : allRange 324 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_5 : allRange 405 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_6 : allRange 486 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_7 : allRange 567 81 (checkCoverRow 1) = true := rfl
+private theorem check_p1_8 : allRange 648 81 (checkCoverRow 1) = true := rfl
 
-private def checked (p : Fin 3) (a : Fin 729) : Prop :=
-  (blocked p a ||| nodes p a) &&& valid p = valid p
+private theorem check_p2_0 : allRange 0 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_1 : allRange 81 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_2 : allRange 162 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_3 : allRange 243 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_4 : allRange 324 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_5 : allRange 405 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_6 : allRange 486 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_7 : allRange 567 81 (checkCoverRow 2) = true := rfl
+private theorem check_p2_8 : allRange 648 81 (checkCoverRow 2) = true := rfl
 
-private instance (p : Fin 3) (a : Fin 729) : Decidable (checked p a) :=
-  inferInstanceAs (Decidable (_ = _))
+private theorem check_cover_all_a (p : Nat)
+    (h0 : allRange 0 81 (checkCoverRow p) = true)
+    (h1 : allRange 81 81 (checkCoverRow p) = true)
+    (h2 : allRange 162 81 (checkCoverRow p) = true)
+    (h3 : allRange 243 81 (checkCoverRow p) = true)
+    (h4 : allRange 324 81 (checkCoverRow p) = true)
+    (h5 : allRange 405 81 (checkCoverRow p) = true)
+    (h6 : allRange 486 81 (checkCoverRow p) = true)
+    (h7 : allRange 567 81 (checkCoverRow p) = true)
+    (h8 : allRange 648 81 (checkCoverRow p) = true)
+    (a : Fin 729) : checkCoverRow p a.val = true := by
+  by_cases c0 : a.val < 81
+  · simpa only [Nat.zero_add] using allRange_sound h0 a.val c0
+  · by_cases c1 : a.val < 162
+    · have h := allRange_sound h1 (a.val - 81) (by omega)
+      rwa [show 81 + (a.val - 81) = a.val by omega] at h
+    · by_cases c2 : a.val < 243
+      · have h := allRange_sound h2 (a.val - 162) (by omega)
+        rwa [show 162 + (a.val - 162) = a.val by omega] at h
+      · by_cases c3 : a.val < 324
+        · have h := allRange_sound h3 (a.val - 243) (by omega)
+          rwa [show 243 + (a.val - 243) = a.val by omega] at h
+        · by_cases c4 : a.val < 405
+          · have h := allRange_sound h4 (a.val - 324) (by omega)
+            rwa [show 324 + (a.val - 324) = a.val by omega] at h
+          · by_cases c5 : a.val < 486
+            · have h := allRange_sound h5 (a.val - 405) (by omega)
+              rwa [show 405 + (a.val - 405) = a.val by omega] at h
+            · by_cases c6 : a.val < 567
+              · have h := allRange_sound h6 (a.val - 486) (by omega)
+                rwa [show 486 + (a.val - 486) = a.val by omega] at h
+              · by_cases c7 : a.val < 648
+                · have h := allRange_sound h7 (a.val - 567) (by omega)
+                  rwa [show 567 + (a.val - 567) = a.val by omega] at h
+                · have h := allRange_sound h8 (a.val - 648) (by have := a.isLt; omega)
+                  rwa [show 648 + (a.val - 648) = a.val by omega] at h
 
-private theorem check_rows : ∀ (p : Fin 3) (a : Fin 729), checked p a := by
-  suffices h : ∀ (p : Fin 3) (j : Fin 27) (i : Fin 27),
-      checked p (Fin.ofNat 729 (27 * j.val + i.val)) by
-    intro p a
-    let j : Fin 27 := ⟨a.val / 27, by have := a.isLt; omega⟩
-    let i : Fin 27 := ⟨a.val % 27, Nat.mod_lt _ (by decide)⟩
-    have he : Fin.ofNat 729 (27 * j.val + i.val) = a := by
-      apply Fin.ext
-      change (27 * (a.val / 27) + a.val % 27) % 729 = a.val
-      rw [Nat.div_add_mod, Nat.mod_eq_of_lt a.isLt]
-    exact he ▸ h p j i
-  intro p j
-  fin_cases p <;> fin_cases j <;> decide +kernel
+private theorem check_cover_row (p : Fin 3) (a : Fin 729) : checkCoverRow p.val a.val = true := by
+  fin_cases p
+  · exact check_cover_all_a 0 check_p0_0 check_p0_1 check_p0_2 check_p0_3 check_p0_4
+      check_p0_5 check_p0_6 check_p0_7 check_p0_8 a
+  · exact check_cover_all_a 1 check_p1_0 check_p1_1 check_p1_2 check_p1_3 check_p1_4
+      check_p1_5 check_p1_6 check_p1_7 check_p1_8 a
+  · exact check_cover_all_a 2 check_p2_0 check_p2_1 check_p2_2 check_p2_3 check_p2_4
+      check_p2_5 check_p2_6 check_p2_7 check_p2_8 a
 
 theorem complete (p : Fin 3) (a b : Fin 729) (hb : b.val < numDirections p)
     (ha : ∀ s : Fin 210, (nrcZeros p false s).getLsbD a.val = true →
       (nrcZeros p true s).getLsbD b.val ≠ true) :
     ∃ i : Fin 21585, nrcOriginCode i = GlynnChartCover.origin p a ∧
       nrcDirectionCode i = GlynnChartCover.direction p b := by
-  have he := congrArg (fun v : BitVec 729 => v.getLsbD b.val) (check_rows p a)
-  have hh : (blocked p a).getLsbD b.val = true ∨ (nodes p a).getLsbD b.val = true := by
-    simpa [BitVec.getLsbD_and, BitVec.getLsbD_or, valid_bit p b hb] using he
-  rcases hh with h | h
-  · obtain ⟨i, _, hi⟩ := exists_of_bit _ h
-    let s := Fin.ofNat 210 i
-    change (if (nrcZeros p false s).getLsbD a.val then nrcZeros p true s else 0).getLsbD b.val = true at hi
-    split at hi
-    next hu => exact (ha s hu hi).elim
-    next => simp at hi
-  · obtain ⟨j, _, hj⟩ := exists_of_bit _ h
-    exact listed_witness _ hj
+  have hchk := check_cover_row p a
+  simp only [checkCoverRow, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hchk
+  rcases hchk with ⟨hlen, hmask⟩
+  have hmbit : ((1 <<< (9 ^ (3 - p.val))) - 1).testBit b.val = true := by
+    rw [show (1 <<< (9 ^ (3 - p.val))) - 1 = 2 ^ (9 ^ (3 - p.val)) - 1 by simp [Nat.shiftLeft_eq],
+        Nat.testBit_two_pow_sub_one]
+    simpa [numDirections] using hb
+  have htb := congrArg (fun x => x.testBit b.val) hmask
+  simp only [Nat.testBit_and, Nat.testBit_or, hmbit, Bool.and_true, Bool.or_eq_true] at htb
+  rcases htb with hbl | hnd
+  · obtain ⟨s, hs, hsb⟩ := exists_of_testBit_orRange (by decide : 210 ≤ 2 ^ 16) hbl
+    simp only [Nat.zero_add] at hsb
+    split at hsb
+    next hza =>
+      let sf : Fin 210 := ⟨s, hs⟩
+      have ha' : (nrcZeros p false sf).getLsbD a.val = true := by
+        simp only [nrcZeros, planeGroup, Bool.false_eq_true, ↓reduceIte, Nat.add_zero,
+          BitVec.getLsbD_ofNat, a.isLt, decide_true, Bool.true_and]
+        exact hza
+      have hb' : (nrcZeros p true sf).getLsbD b.val = true := by
+        simp only [nrcZeros, planeGroup, ↓reduceIte, BitVec.getLsbD_ofNat, b.isLt, decide_true,
+          Bool.true_and]
+        exact hsb
+      exact (ha sf ha' hb').elim
+    next => simp at hsb
+  · obtain ⟨j, _, hjb⟩ := exists_of_testBit_orRange hlen hnd
+    unfold listedNat at hjb
+    dsimp only at hjb
+    split at hjb
+    next he =>
+      simp only [Bool.and_eq_true, beq_iff_eq] at he
+      rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow, decide_eq_true_eq] at hjb
+      let w := NrcCoverData.witness (NrcCoverData.start (p.val * 729 + a.val) + j)
+      let i : Fin 21585 := Fin.ofNat 21585 (w / 729)
+      have hb_eq : w % 729 = b.val := hjb
+      refine ⟨i, ?_, ?_⟩
+      · exact he.1
+      · change NrcOrbitData.direction ((w / 729) % 21585) = directionNat p.val b.val
+        rw [← hb_eq]
+        exact he.2
+    next => simp at hjb
 
 end Cover
 end TruthMines.FanSubfieldObstruction.NrcOrbitTable

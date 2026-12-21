@@ -74,7 +74,94 @@ def repDirection (j : Fin 71) : Nat :=
     | _ => 0
   (block >>> (16 * (j.val % 8))) % 65536
 
-theorem rep_reduced : ∀ j, Reduced (repOrigin j) (repDirection j) := by decide +kernel
+def reducedNat (u v : Nat) : Bool :=
+  let v0 := v % 9
+  let v1 := (v / 9) % 9
+  let v2 := (v / 81) % 9
+  if u % 9 != 1 || v0 != 0 then false
+  else if v1 != 0 then v1 == 1 && (u / 9) % 9 == 0
+  else if v2 != 0 then v2 == 1 && (u / 81) % 9 == 0
+  else (v / 729) % 9 == 1 && (u / 729) % 9 == 0
+
+theorem reduced_of_reducedNat {u v : Nat} (h : reducedNat u v = true) : Reduced u v := by
+  unfold reducedNat at h
+  dsimp only at h
+  have h0 : u % 9 = 1 ∧ v % 9 = 0 := by
+    by_cases hc : (u % 9 != 1 || v % 9 != 0) = true
+    · rw [ite_eq_left hc] at h; cases h
+    · simp only [Bool.or_eq_true, bne_iff_ne, not_or, not_not] at hc
+      exact hc
+  have hcond : (u % 9 != 1 || v % 9 != 0) = false := by simp [h0.1, h0.2]
+  rw [hcond] at h
+  simp only [Bool.false_eq_true, ↓reduceIte] at h
+  have hd0u : digit u 0 = 1 := Fin.ext (by simpa [digit] using h0.1)
+  have hd0v : digit v 0 = 0 := Fin.ext (by simpa [digit] using h0.2)
+  by_cases hv1 : (v / 9) % 9 = 0
+  · have hv1d : digit v 1 = 0 := Fin.ext (by simpa [digit] using hv1)
+    have hp1 : ¬ digit v 1 ≠ 0 := not_not.mpr hv1d
+    simp only [hv1, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte] at h
+    by_cases hv2 : (v / 81) % 9 = 0
+    · have hv2d : digit v 2 = 0 := Fin.ext (by simpa [digit] using hv2)
+      have hp2 : ¬ digit v 2 ≠ 0 := not_not.mpr hv2d
+      simp only [hv2, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
+        Bool.and_eq_true, beq_iff_eq] at h
+      have hpiv : pivotOf v = 2 := by simp only [pivotOf, hp1, hp2, ↓reduceIte]
+      refine ⟨hd0u, ?_, ?_, ?_⟩
+      · rw [hpiv]; exact Fin.ext (by simpa [digit] using h.2)
+      · rw [hpiv]; exact Fin.ext (by simpa [digit] using h.1)
+      · intro j hj
+        rw [hpiv] at hj
+        fin_cases j
+        · exact hd0v
+        · exact hv1d
+        · exact hv2d
+        · simp at hj
+    · have hv2ne : ((v / 81) % 9 != 0) = true := bne_iff_ne.mpr hv2
+      have hp2 : digit v 2 ≠ 0 := fun he => hv2 (by simpa [digit, Fin.ext_iff] using he)
+      simp only [hv2ne, ↓reduceIte, Bool.and_eq_true, beq_iff_eq] at h
+      have hpiv : pivotOf v = 1 := by simp only [pivotOf, eq_false hp1, eq_true hp2, ↓reduceIte]
+      refine ⟨hd0u, ?_, ?_, ?_⟩
+      · rw [hpiv]; exact Fin.ext (by simpa [digit] using h.2)
+      · rw [hpiv]; exact Fin.ext (by simpa [digit] using h.1)
+      · intro j hj
+        rw [hpiv] at hj
+        fin_cases j
+        · exact hd0v
+        · exact hv1d
+        · simp at hj
+        · simp at hj
+  · have hv1ne : ((v / 9) % 9 != 0) = true := bne_iff_ne.mpr hv1
+    have hp1 : digit v 1 ≠ 0 := fun he => hv1 (by simpa [digit, Fin.ext_iff] using he)
+    simp only [hv1ne, ↓reduceIte, Bool.and_eq_true, beq_iff_eq] at h
+    have hpiv : pivotOf v = 0 := by simp only [pivotOf, eq_true hp1, ↓reduceIte]
+    refine ⟨hd0u, ?_, ?_, ?_⟩
+    · rw [hpiv]; exact Fin.ext (by simpa [digit] using h.2)
+    · rw [hpiv]; exact Fin.ext (by simpa [digit] using h.1)
+    · intro j hj
+      rw [hpiv] at hj
+      fin_cases j
+      · exact hd0v
+      · simp at hj
+      · simp at hj
+      · simp at hj
+
+def checkReducedRange (orig dir : Nat → Nat) (start count : Nat) : Bool :=
+  allRange start count fun i => reducedNat (orig i) (dir i)
+
+theorem reduced_of_checkReducedRange {orig dir : Nat → Nat} {start count : Nat}
+    (h : checkReducedRange orig dir start count = true) {k : Nat} (hk : k < count) :
+    Reduced (orig (start + k)) (dir (start + k)) :=
+  reduced_of_reducedNat (allRange_sound h k hk)
+
+private theorem check_rep_reduced :
+    checkReducedRange (fun i => repOrigin (Fin.ofNat 71 i))
+      (fun i => repDirection (Fin.ofNat 71 i)) 0 71 = true := rfl
+
+theorem rep_reduced : ∀ j, Reduced (repOrigin j) (repDirection j) := by
+  intro j
+  have h := reduced_of_checkReducedRange check_rep_reduced j.isLt
+  have hj : Fin.ofNat 71 (0 + j.val) = j := Fin.ext (by simp)
+  simpa [hj] using h
 
 def rep (j : Fin 71) : GlynnChartLine := chart _ _ (rep_reduced j)
 

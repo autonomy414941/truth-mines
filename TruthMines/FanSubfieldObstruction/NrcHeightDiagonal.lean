@@ -16,9 +16,27 @@ private def num (p : Fin 10) : F9 :=
 private def den (p : Fin 10) : F9 := if p.val < 9 then 1 else 0
 
 private theorem homogeneous_base : ∀ (p : Fin 10) (j : Fin 5),
-    base p j = homMomentVec 5 (num p) (den p) j := by decide +kernel
+    base p j = homMomentVec 5 (num p) (den p) j := by
+  intro p j
+  by_cases hp : p.val < 9
+  · simp only [base, num, den, homMomentVec, hp, ↓reduceDIte, ↓reduceIte, one_pow, mul_one]
+    fin_cases j <;> simp [pow_zero, pow_one, sq]
+  · simp only [base, num, den, homMomentVec, hp, ↓reduceDIte, ↓reduceIte, one_pow, one_mul]
+    fin_cases j <;> simp
+
 private theorem distinct_base : ∀ p q : Fin 10, p ≠ q →
-    num p * den q - num q * den p ≠ 0 := by decide +kernel
+    num p * den q - num q * den p ≠ 0 := by
+  intro p q hpq
+  by_cases hp : p.val < 9 <;> by_cases hq : q.val < 9
+  · simp only [num, den, hp, hq, ↓reduceDIte, ↓reduceIte, mul_one]
+    apply sub_ne_zero.mpr
+    intro he
+    rw [node, fin9ToF9_eq_f9OfNat, fin9ToF9_eq_f9OfNat, f9OfNat_eq_iff,
+      Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hq] at he
+    exact hpq (Fin.ext he)
+  · simp [num, den, hp, hq]
+  · simp [num, den, hp, hq]
+  · exact absurd (Fin.ext (by omega)) hpq
 
 private theorem quartic_det_ne (φ : F9 →+* K) (b : K) (hb : ∀ s, b ≠ φ s)
     (f : Fin 4 → Fin 10) (hf : Function.Injective f) :
