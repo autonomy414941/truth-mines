@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Analysis.Calculus.FDeriv.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -45,8 +47,8 @@ transport ODE Carleman inequality of `SingularRadialCarleman.lean`):
 
 noncomputable section
 
-open Finset intervalIntegral Matrix MeasureTheory Set
-open scoped ContDiff Real
+open Filter Finset intervalIntegral Matrix MeasureTheory Set
+open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
@@ -7762,6 +7764,3557 @@ theorem all_transverse_jets_ikSystem_of_metric_jets
          fun m x hxH β σ b α => (hcovP_flat β σ b α).2 m x hxH,
          fun m x hxH σ ρ μ ν => (hW_flat σ ρ μ ν).2 m x hxH,
          fun m x hxH α σ ρ μ ν => (hpW_flat α σ ρ μ ν).2 m x hxH⟩
+
+/-! ### 13. Auxiliary Two-Form Gauge Propagation and First-Derivative Ionescu–Klainerman Geodesic Transport Closure (`0 sorry`) -/
+
+private lemma pderiv4_add_m16 {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
+    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (α : Fin 4) :
+    pderiv4 α (fun z => f₁ z + f₂ z) x = pderiv4 α f₁ x + pderiv4 α f₂ x := by
+  have ha : HasFDerivAt (fun z => f₁ z + f₂ z) (fderiv ℝ f₁ x + fderiv ℝ f₂ x) x :=
+    hf₁.hasFDerivAt.add hf₂.hasFDerivAt
+  unfold pderiv4; rw [ha.fderiv]; simp
+
+private lemma pderiv4_sub_m16 {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
+    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (α : Fin 4) :
+    pderiv4 α (fun z => f₁ z - f₂ z) x = pderiv4 α f₁ x - pderiv4 α f₂ x := by
+  have ha : HasFDerivAt (fun z => f₁ z - f₂ z) (fderiv ℝ f₁ x - fderiv ℝ f₂ x) x :=
+    hf₁.hasFDerivAt.sub hf₂.hasFDerivAt
+  unfold pderiv4; rw [ha.fderiv]; simp
+
+private lemma pderiv4_mul_m16 {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
+    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (α : Fin 4) :
+    pderiv4 α (fun z => f₁ z * f₂ z) x = pderiv4 α f₁ x * f₂ x + f₁ x * pderiv4 α f₂ x := by
+  have ha : HasFDerivAt (fun z => f₁ z * f₂ z)
+      (f₁ x • fderiv ℝ f₂ x + f₂ x • fderiv ℝ f₁ x) x :=
+    hf₁.hasFDerivAt.mul hf₂.hasFDerivAt
+  unfold pderiv4; rw [ha.fderiv]; simp [add_comm, mul_comm]
+
+private lemma pderiv4_const_mul_m16 (c : ℝ) {f : Vec4 → ℝ} {x : Vec4}
+    (hf : DifferentiableAt ℝ f x) (α : Fin 4) :
+    pderiv4 α (fun z => c * f z) x = c * pderiv4 α f x := by
+  unfold pderiv4
+  rw [(hf.hasFDerivAt.const_mul c).fderiv]
+  simp
+
+private lemma pderiv4_sum_m16 {ι : Type*} (s : Finset ι) {f : ι → Vec4 → ℝ} {x : Vec4}
+    (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) (α : Fin 4) :
+    pderiv4 α (fun z => ∑ i ∈ s, f i z) x = ∑ i ∈ s, pderiv4 α (f i) x := by
+  have hhas : HasFDerivAt (fun z => ∑ i ∈ s, f i z) (∑ i ∈ s, fderiv ℝ (f i) x) x :=
+    HasFDerivAt.fun_sum fun i hi => (hf i hi).hasFDerivAt
+  unfold pderiv4
+  rw [hhas.fderiv]
+  simp [_root_.sum_apply]
+
+private lemma pderiv4_congr_nhds_m16 {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
+    (h : f₁ =ᶠ[nhds x] f₂) (α : Fin 4) :
+    pderiv4 α f₁ x = pderiv4 α f₂ x := by
+  unfold pderiv4; rw [h.fderiv_eq]
+
+private lemma contDiffOn_pderiv4_m16 {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (μ : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ f) U := by
+  have hdf : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ f) U :=
+    hf.fderiv_of_isOpen hOpen (by simp)
+  exact (ContinuousLinearMap.apply ℝ ℝ (basisVec4 μ)).contDiff.comp_contDiffOn hdf
+
+/-- **Two-Sided Homogeneous Linear ODE Grönwall Vanishing Lemma on `[-s_max, s_max]` (`0 sorry`)**:
+If a finite family of differentiable curves `V : ι → ℝ → ℝ` on `[-s_max, s_max]` (`s_max ≥ 0`)
+vanishes at `0` (`∀ i ∈ J, V i 0 = 0`) and its energy `E(r) = ∑_{i ∈ J} (V i r)²` satisfies
+`|E'(r)| ≤ K(r) E(r)` with a continuous rate `K : ℝ → ℝ` on `[-s_max, s_max]`, then `V i s = 0`
+for all `i ∈ J` and all `s ∈ [-s_max, s_max]`. -/
+private lemma gronwall_zero_on_symm_Icc {ι : Type*} [DecidableEq ι] (J : Finset ι)
+    {V V' : ι → ℝ → ℝ} {rateFn : ℝ → ℝ} {s_max : ℝ} (hs_max : 0 ≤ s_max)
+    (hV_deriv : ∀ i ∈ J, ∀ r ∈ Icc (-s_max) s_max, HasDerivAt (V i) (V' i r) r)
+    (hV0 : ∀ i ∈ J, V i 0 = 0)
+    (hrate_cont : ContinuousOn rateFn (Icc (-s_max) s_max))
+    (hrate_bound : ∀ r ∈ Icc (-s_max) s_max,
+      |∑ i ∈ J, 2 * V i r * V' i r| ≤ rateFn r * (∑ i ∈ J, (V i r) ^ 2)) :
+    ∀ s ∈ Icc (-s_max) s_max, ∀ i ∈ J, V i s = 0 := by
+  have h0_mem : (0 : ℝ) ∈ Icc (-s_max) s_max := ⟨by linarith, hs_max⟩
+  let E : ℝ → ℝ := fun r => ∑ i ∈ J, (V i r) ^ 2
+  have hE0 : E 0 = 0 := by
+    dsimp [E]; refine Finset.sum_eq_zero fun i hi => by rw [hV0 i hi, sq, mul_zero]
+  have hE_nn : ∀ r : ℝ, 0 ≤ E r := fun r => Finset.sum_nonneg fun i _ => sq_nonneg (V i r)
+  have hE_deriv : ∀ r ∈ Icc (-s_max) s_max,
+      HasDerivAt E (∑ i ∈ J, 2 * V i r * V' i r) r := by
+    intro r hr
+    refine HasDerivAt.fun_sum fun i hi => ?_
+    have hm := (hV_deriv i hi r hr).pow 2
+    convert hm using 1; ring
+  obtain ⟨r_max, _, hK_max⟩ :=
+    isCompact_Icc.exists_isMaxOn ⟨0, h0_mem⟩ (continuousOn_const.add (hrate_cont.abs))
+  let K : ℝ := 1 + |rateFn r_max|
+  have hE'_le : ∀ r ∈ Icc (-s_max) s_max,
+      |∑ i ∈ J, 2 * V i r * V' i r| ≤ K * E r := by
+    intro r hr
+    have h1 : rateFn r ≤ |rateFn r| := le_abs_self _
+    have h2 : 1 + |rateFn r| ≤ K := hK_max hr
+    have h3 : rateFn r ≤ K := by linarith
+    exact (hrate_bound r hr).trans (mul_le_mul_of_nonneg_right h3 (hE_nn r))
+  intro s hs i hi
+  have hEs_zero : E s = 0 := by
+    by_cases hs0 : 0 ≤ s
+    · have hsub : Icc 0 s ⊆ Icc (-s_max) s_max := fun r hr => ⟨by linarith [hr.1], le_trans hr.2 hs.2⟩
+      let G : ℝ → ℝ := fun r => Real.exp (-K * r) * E r
+      have hG_deriv : ∀ r ∈ Icc 0 s,
+          HasDerivAt G (Real.exp (-K * r) * ((∑ j ∈ J, 2 * V j r * V' j r) - K * E r)) r := by
+        intro r hr
+        have hexp : HasDerivAt (fun t => Real.exp (-K * t)) (Real.exp (-K * r) * (-K)) r := by
+          simpa using ((hasDerivAt_id r).const_mul (-K)).exp
+        convert hexp.fun_mul (hE_deriv r (hsub hr)) using 1; ring
+      have hG_anti : AntitoneOn G (Icc 0 s) := by
+        apply antitoneOn_of_deriv_nonpos (convex_Icc 0 s)
+        · exact fun r hr => (hG_deriv r hr).continuousAt.continuousWithinAt
+        · exact fun r hr => (hG_deriv r (interior_subset hr)).differentiableAt.differentiableWithinAt
+        · intro r hr
+          have hr_cc : r ∈ Icc 0 s := interior_subset hr
+          rw [(hG_deriv r hr_cc).deriv]
+          have hb := (abs_le.mp (hE'_le r (hsub hr_cc))).2
+          exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
+      have hGs_le : G s ≤ G 0 := hG_anti ⟨le_rfl, hs0⟩ ⟨hs0, le_rfl⟩ hs0
+      dsimp [G] at hGs_le
+      rw [hE0, mul_zero] at hGs_le
+      have hGs_eq : Real.exp (-K * s) * E s = 0 :=
+        le_antisymm hGs_le (mul_nonneg (Real.exp_pos _).le (hE_nn s))
+      exact (mul_eq_zero.mp hGs_eq).resolve_left (Real.exp_pos _).ne'
+    · have hs_neg : s < 0 := lt_of_not_ge hs0
+      have hsub : Icc s 0 ⊆ Icc (-s_max) s_max := fun r hr => ⟨le_trans hs.1 hr.1, by linarith [hr.2]⟩
+      let H_fn : ℝ → ℝ := fun r => Real.exp (K * r) * E r
+      have hH_deriv : ∀ r ∈ Icc s 0,
+          HasDerivAt H_fn (Real.exp (K * r) * ((∑ j ∈ J, 2 * V j r * V' j r) + K * E r)) r := by
+        intro r hr
+        have hexp : HasDerivAt (fun t => Real.exp (K * t)) (Real.exp (K * r) * K) r := by
+          simpa using ((hasDerivAt_id r).const_mul K).exp
+        convert hexp.fun_mul (hE_deriv r (hsub hr)) using 1; ring
+      have hH_mono : MonotoneOn H_fn (Icc s 0) := by
+        apply monotoneOn_of_deriv_nonneg (convex_Icc s 0)
+        · exact fun r hr => (hH_deriv r hr).continuousAt.continuousWithinAt
+        · exact fun r hr => (hH_deriv r (interior_subset hr)).differentiableAt.differentiableWithinAt
+        · intro r hr
+          have hr_cc : r ∈ Icc s 0 := interior_subset hr
+          rw [(hH_deriv r hr_cc).deriv]
+          have hb := (abs_le.mp (hE'_le r (hsub hr_cc))).1
+          exact mul_nonneg (Real.exp_pos _).le (by linarith)
+      have hHs_le : H_fn s ≤ H_fn 0 := hH_mono ⟨le_rfl, hs_neg.le⟩ ⟨hs_neg.le, le_rfl⟩ hs_neg.le
+      dsimp [H_fn] at hHs_le
+      rw [hE0, mul_zero] at hHs_le
+      have hHs_eq : Real.exp (K * s) * E s = 0 :=
+        le_antisymm hHs_le (mul_nonneg (Real.exp_pos _).le (hE_nn s))
+      exact (mul_eq_zero.mp hHs_eq).resolve_left (Real.exp_pos _).ne'
+  have hsq_le : (V i s) ^ 2 ≤ E s :=
+    Finset.single_le_sum (fun j _ => sq_nonneg (V j s)) hi
+  rw [hEs_zero] at hsq_le
+  exact sq_eq_zero_iff.mp (le_antisymm hsq_le (sq_nonneg _))
+
+/-- **Exact Antisymmetry and `L₀`-Transversality of the Ionescu–Klainerman Auxiliary 2-Form `A_aux`
+Along Null Geodesics (`0 sorry`)** (`arXiv:1108.3575`, §2.1, Lemma 2.6, eq. (2.10b)):
+Along any integral curve `γ : [-s_max, s_max] → U` of `L₀` (`γ'(s) = L₀(γ(s))`, `γ(0) ∈ H`) where
+`∇_{L₀} L₀ = 0`, `L₀^μ (ℒ_Z g)_{μν} = 0`, `A_aux|_H = 0`, and `A_aux` solves
+`(∇_{L₀} A_aux)_{ντ} = (∇_τ L₀)^μ π_{νμ} - (∇_ν L₀)^μ π_{τμ}`, we have for every `s ∈ [-s_max, s_max]`:
+1. `A_aux (γ s) ν τ + A_aux (γ s) τ ν = 0` (antisymmetry),
+2. `∑_τ L₀ (γ s) τ * A_aux (γ s) ν τ = 0` (radial transversality of `A_aux`), and
+3. `∑_b L₀ (γ s) b * ikDeformB4 g Z A_aux (γ s) σ b = 0` (radial transversality of `B_IK`). -/
+theorem ikAuxTwoForm_antisymm_and_transverse_along_geodesic
+    {U H : Set Vec4} (hOpen : IsOpen U)
+    {g : Sym2Field4} {Z L₀ : VecField4} {A_aux : Sym2Field4}
+    {s_max : ℝ} (hs_max : 0 ≤ s_max)
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hL₀ : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hA : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    (hL₀_geod : ∀ z ∈ U, covDerivVec4 g L₀ L₀ z = 0)
+    (hL₀_gauge : ∀ z ∈ U, ∀ β : Fin 4, ∑ μ : Fin 4, L₀ z μ * lieDerivMetric4 Z g z μ β = 0)
+    (hA_H : ∀ x ∈ H, ∀ ν τ : Fin 4, A_aux x ν τ = 0)
+    (hA_ode : ∀ z ∈ U, ∀ ν τ : Fin 4,
+      ∑ μ : Fin 4, L₀ z μ * covDerivSym2_4 g A_aux z μ ν τ =
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z τ μ * lieDerivMetric4 Z g z ν μ) -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z ν μ * lieDerivMetric4 Z g z τ μ))
+    {γ : ℝ → Vec4}
+    (hγ0_H : γ 0 ∈ H)
+    (hγ_U : ∀ s ∈ Icc (-s_max) s_max, γ s ∈ U)
+    (hγ_deriv : ∀ s ∈ Icc (-s_max) s_max, HasDerivAt γ (L₀ (γ s)) s) :
+    (∀ s ∈ Icc (-s_max) s_max, ∀ ν τ : Fin 4, A_aux (γ s) ν τ + A_aux (γ s) τ ν = 0) ∧
+    (∀ s ∈ Icc (-s_max) s_max, ∀ ν : Fin 4, ∑ τ : Fin 4, L₀ (γ s) τ * A_aux (γ s) ν τ = 0) ∧
+    (∀ s ∈ Icc (-s_max) s_max, ∀ σ : Fin 4,
+      ∑ b : Fin 4, L₀ (γ s) b * ikDeformB4 g Z A_aux (γ s) σ b = 0) := by
+  have hL₀_coord : ∀ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => L₀ z a) U := fun a =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) a)).clm_apply hL₀
+  have hΓ_sm : ∀ s a c : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z s a c) U :=
+    fun s a c => contDiffOn_christoffel4 hOpen hg hdet s a c
+  have hγ_cont : ContinuousOn γ (Icc (-s_max) s_max) :=
+    fun s hs => (hγ_deriv s hs).continuousAt.continuousWithinAt
+  -- Part 1: Antisymmetry S(ν, τ)(s) = A_aux(γ s) ν τ + A_aux(γ s) τ ν = 0
+  let S_fn : (Fin 4 × Fin 4) → Vec4 → ℝ := fun p z => A_aux z p.1 p.2 + A_aux z p.2 p.1
+  let V_S : (Fin 4 × Fin 4) → ℝ → ℝ := fun p s => S_fn p (γ s)
+  let V_S' : (Fin 4 × Fin 4) → ℝ → ℝ := fun p s =>
+    ∑ μ : Fin 4, L₀ (γ s) μ *
+      ((∑ lam : Fin 4, christoffel4 g (γ s) lam μ p.1 * V_S (lam, p.2) s) +
+       (∑ lam : Fin 4, christoffel4 g (γ s) lam μ p.2 * V_S (p.1, lam) s))
+  have hVS_deriv : ∀ p ∈ (univ : Finset (Fin 4 × Fin 4)), ∀ r ∈ Icc (-s_max) s_max,
+      HasDerivAt (V_S p) (V_S' p r) r := by
+    intro p _ r hr
+    have hz := hγ_U r hr
+    have hSd : DifferentiableAt ℝ (S_fn p) (γ r) :=
+      (((hA p.1 p.2).add (hA p.2 p.1)).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
+    have hc := hasDerivAt_comp_vec4_scalar hSd (hγ_deriv r hr)
+    have hod1 := hA_ode (γ r) hz p.1 p.2
+    have hod2 := hA_ode (γ r) hz p.2 p.1
+    have hsum_ode :
+        (∑ μ : Fin 4, L₀ (γ r) μ * covDerivSym2_4 g A_aux (γ r) μ p.1 p.2) +
+        (∑ μ : Fin 4, L₀ (γ r) μ * covDerivSym2_4 g A_aux (γ r) μ p.2 p.1) = 0 := by
+      linarith [hod1, hod2]
+    unfold covDerivSym2_4 at hsum_ode
+    have hp_add : ∀ μ : Fin 4,
+        pderiv4 μ (S_fn p) (γ r) =
+          pderiv4 μ (fun z => A_aux z p.1 p.2) (γ r) +
+          pderiv4 μ (fun z => A_aux z p.2 p.1) (γ r) := fun μ =>
+      pderiv4_add_m16
+        (((hA p.1 p.2).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp))
+        (((hA p.2 p.1).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)) μ
+    have hval : (∑ μ : Fin 4, L₀ (γ r) μ * pderiv4 μ (S_fn p) (γ r)) = V_S' p r := by
+      simp_rw [hp_add]
+      dsimp only [V_S', V_S, S_fn]
+      have halg :
+          ((∑ μ : Fin 4, L₀ (γ r) μ *
+            (pderiv4 μ (fun z => A_aux z p.1 p.2) (γ r) -
+             (∑ lam : Fin 4, christoffel4 g (γ r) lam μ p.1 * A_aux (γ r) lam p.2) -
+             (∑ lam : Fin 4, christoffel4 g (γ r) lam μ p.2 * A_aux (γ r) p.1 lam))) +
+           (∑ μ : Fin 4, L₀ (γ r) μ *
+            (pderiv4 μ (fun z => A_aux z p.2 p.1) (γ r) -
+             (∑ lam : Fin 4, christoffel4 g (γ r) lam μ p.2 * A_aux (γ r) lam p.1) -
+             (∑ lam : Fin 4, christoffel4 g (γ r) lam μ p.1 * A_aux (γ r) p.2 lam)))) +
+          (∑ μ : Fin 4, L₀ (γ r) μ *
+            ((∑ lam : Fin 4, christoffel4 g (γ r) lam μ p.1 * (A_aux (γ r) lam p.2 + A_aux (γ r) p.2 lam)) +
+             (∑ lam : Fin 4, christoffel4 g (γ r) lam μ p.2 * (A_aux (γ r) p.1 lam + A_aux (γ r) lam p.1)))) =
+          ∑ μ : Fin 4, L₀ (γ r) μ *
+            (pderiv4 μ (fun z => A_aux z p.1 p.2) (γ r) + pderiv4 μ (fun z => A_aux z p.2 p.1) (γ r)) := by
+        generalize christoffel4 g (γ r) = Γr
+        simp only [Fin.sum_univ_four]; ring
+      linarith [hsum_ode, halg]
+    rwa [hval] at hc
+  have hVS0 : ∀ p ∈ (univ : Finset (Fin 4 × Fin 4)), V_S p 0 = 0 := by
+    intro p _; dsimp [V_S, S_fn]; rw [hA_H (γ 0) hγ0_H p.1 p.2, hA_H (γ 0) hγ0_H p.2 p.1, add_zero]
+  let rate_S : ℝ → ℝ := fun r =>
+    16 * ∑ μ : Fin 4, |L₀ (γ r) μ| *
+      (∑ a : Fin 4, ∑ c : Fin 4, |christoffel4 g (γ r) c μ a|)
+  have hrateS_cont : ContinuousOn rate_S (Icc (-s_max) s_max) := by
+    refine continuousOn_const.mul (continuousOn_finsetSum univ fun μ _ => ?_)
+    refine ((hL₀_coord μ).continuousOn.comp hγ_cont hγ_U).abs.mul ?_
+    exact continuousOn_finsetSum univ fun a _ =>
+      continuousOn_finsetSum univ fun c _ =>
+        ((hΓ_sm c μ a).continuousOn.comp hγ_cont hγ_U).abs
+  have hrateS_bdd : ∀ r ∈ Icc (-s_max) s_max,
+      |∑ p ∈ (univ : Finset (Fin 4 × Fin 4)), 2 * V_S p r * V_S' p r| ≤
+        rate_S r * (∑ p ∈ (univ : Finset (Fin 4 × Fin 4)), (V_S p r) ^ 2) := by
+    intro r _
+    let E_r : ℝ := ∑ p ∈ (univ : Finset (Fin 4 × Fin 4)), (V_S p r) ^ 2
+    have hpair_le : ∀ q₁ q₂ : Fin 4 × Fin 4, |V_S q₁ r| * |V_S q₂ r| ≤ E_r := by
+      intro q₁ q₂
+      have h1 : (V_S q₁ r) ^ 2 ≤ E_r :=
+        Finset.single_le_sum (fun q _ => sq_nonneg (V_S q r)) (mem_univ q₁)
+      have h2 : (V_S q₂ r) ^ 2 ≤ E_r :=
+        Finset.single_le_sum (fun q _ => sq_nonneg (V_S q r)) (mem_univ q₂)
+      nlinarith [sq_nonneg (|V_S q₁ r| - |V_S q₂ r|), sq_abs (V_S q₁ r), sq_abs (V_S q₂ r)]
+    calc |∑ p ∈ (univ : Finset (Fin 4 × Fin 4)), 2 * V_S p r * V_S' p r|
+        ≤ ∑ p ∈ (univ : Finset (Fin 4 × Fin 4)), |2 * V_S p r * V_S' p r| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ p ∈ (univ : Finset (Fin 4 × Fin 4)),
+            2 * |V_S p r| *
+              (∑ μ : Fin 4, |L₀ (γ r) μ| *
+                ((∑ lam : Fin 4, |christoffel4 g (γ r) lam μ p.1| * |V_S (lam, p.2) r|) +
+                 (∑ lam : Fin 4, |christoffel4 g (γ r) lam μ p.2| * |V_S (p.1, lam) r|))) := by
+            refine Finset.sum_le_sum fun p _ => ?_
+            rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+            dsimp only [V_S']
+            refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun μ _ => ?_)
+            rw [abs_mul]
+            refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+            refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+            · exact (Finset.abs_sum_le_sum_abs _ _).trans_eq
+                (Finset.sum_congr rfl fun lam _ => abs_mul _ _)
+            · exact (Finset.abs_sum_le_sum_abs _ _).trans_eq
+                (Finset.sum_congr rfl fun lam _ => abs_mul _ _)
+      _ = ∑ p : Fin 4 × Fin 4, ∑ μ : Fin 4, |L₀ (γ r) μ| *
+            ((∑ lam : Fin 4, 2 * |christoffel4 g (γ r) lam μ p.1| * (|V_S p r| * |V_S (lam, p.2) r|)) +
+             (∑ lam : Fin 4, 2 * |christoffel4 g (γ r) lam μ p.2| * (|V_S p r| * |V_S (p.1, lam) r|))) := by
+            simp only [Finset.mul_sum]; congr 1; ext p; simp only [Fin.sum_univ_four]; ring
+      _ ≤ ∑ p : Fin 4 × Fin 4, ∑ μ : Fin 4, |L₀ (γ r) μ| *
+            ((∑ lam : Fin 4, 2 * |christoffel4 g (γ r) lam μ p.1| * E_r) +
+             (∑ lam : Fin 4, 2 * |christoffel4 g (γ r) lam μ p.2| * E_r)) := by
+            refine Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun μ _ =>
+              mul_le_mul_of_nonneg_left (add_le_add
+                (Finset.sum_le_sum fun lam _ =>
+                  mul_le_mul_of_nonneg_left (hpair_le p (lam, p.2)) (by positivity))
+                (Finset.sum_le_sum fun lam _ =>
+                  mul_le_mul_of_nonneg_left (hpair_le p (p.1, lam)) (by positivity))) (abs_nonneg _)
+      _ = rate_S r * E_r := by
+            dsimp [rate_S]; rw [Fintype.sum_prod_type]
+            simp only [Fin.sum_univ_four]; ring
+  have hS_zero := gronwall_zero_on_symm_Icc (univ : Finset (Fin 4 × Fin 4)) hs_max
+    hVS_deriv hVS0 hrateS_cont hrateS_bdd
+  have hskew : ∀ s ∈ Icc (-s_max) s_max, ∀ ν τ : Fin 4, A_aux (γ s) ν τ + A_aux (γ s) τ ν = 0 :=
+    fun s hs ν τ => hS_zero s hs (ν, τ) (mem_univ _)
+  -- Part 2: W_A(ν)(s) = ∑_τ L₀(γ s) τ * A_aux(γ s) ν τ = 0
+  let W_fn : Fin 4 → Vec4 → ℝ := fun ν z => ∑ τ : Fin 4, L₀ z τ * A_aux z ν τ
+  let V_W : Fin 4 → ℝ → ℝ := fun ν s => W_fn ν (γ s)
+  let V_W' : Fin 4 → ℝ → ℝ := fun ν s =>
+    ∑ μ : Fin 4, ∑ lam : Fin 4, L₀ (γ s) μ * christoffel4 g (γ s) lam μ ν * V_W lam s
+  have hVW_deriv : ∀ ν ∈ (univ : Finset (Fin 4)), ∀ r ∈ Icc (-s_max) s_max,
+      HasDerivAt (V_W ν) (V_W' ν r) r := by
+    intro ν _ r hr
+    have hz := hγ_U r hr
+    have hWd : DifferentiableAt ℝ (W_fn ν) (γ r) :=
+      ((ContDiffOn.sum fun τ _ => (hL₀_coord τ).mul (hA ν τ)).contDiffAt
+        (hOpen.mem_nhds hz)).differentiableAt (by simp)
+    have hc := hasDerivAt_comp_vec4_scalar hWd (hγ_deriv r hr)
+    have hL₀d : ∀ τ : Fin 4, DifferentiableAt ℝ (fun z => L₀ z τ) (γ r) := fun τ =>
+      ((hL₀_coord τ).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
+    have hAd : ∀ τ : Fin 4, DifferentiableAt ℝ (fun z => A_aux z ν τ) (γ r) := fun τ =>
+      ((hA ν τ).contDiffAt (hOpen.mem_nhds hz)).differentiableAt (by simp)
+    have hp_W : ∀ μ : Fin 4,
+        pderiv4 μ (W_fn ν) (γ r) =
+          ∑ τ : Fin 4, (pderiv4 μ (fun z => L₀ z τ) (γ r) * A_aux (γ r) ν τ +
+            L₀ (γ r) τ * pderiv4 μ (fun z => A_aux z ν τ) (γ r)) := by
+      intro μ
+      dsimp only [W_fn]
+      rw [pderiv4_sum_m16 univ (f := fun τ z => L₀ z τ * A_aux z ν τ)
+        (fun τ _ => (hL₀d τ).fun_mul (hAd τ)) μ]
+      refine Finset.sum_congr rfl fun τ _ => pderiv4_mul_m16 (hL₀d τ) (hAd τ) μ
+    have hgeod_r : ∀ ρ : Fin 4, ∑ μ : Fin 4, L₀ (γ r) μ * covDerivVec10_4 g L₀ (γ r) μ ρ = 0 :=
+      covDerivVec4_zero_iff_covDerivVec10_4 (hL₀_geod (γ r) hz)
+    have hsrc_zero :
+        ∑ τ : Fin 4, L₀ (γ r) τ *
+          (∑ μ : Fin 4, L₀ (γ r) μ * covDerivSym2_4 g A_aux (γ r) μ ν τ) = 0 := by
+      simp_rw [hA_ode (γ r) hz ν _]
+      have hex :
+          ∑ τ : Fin 4, L₀ (γ r) τ *
+            ((∑ μ : Fin 4, covDerivVec10_4 g L₀ (γ r) τ μ * lieDerivMetric4 Z g (γ r) ν μ) -
+             (∑ μ : Fin 4, covDerivVec10_4 g L₀ (γ r) ν μ * lieDerivMetric4 Z g (γ r) τ μ)) =
+          (∑ μ : Fin 4, (∑ τ : Fin 4, L₀ (γ r) τ * covDerivVec10_4 g L₀ (γ r) τ μ) *
+            lieDerivMetric4 Z g (γ r) ν μ) -
+          (∑ μ : Fin 4, covDerivVec10_4 g L₀ (γ r) ν μ *
+            (∑ τ : Fin 4, L₀ (γ r) τ * lieDerivMetric4 Z g (γ r) τ μ)) := by
+        simp only [Fin.sum_univ_four]; ring
+      rw [hex]
+      simp_rw [hgeod_r, hL₀_gauge (γ r) hz, zero_mul, mul_zero]
+      simp
+    have hval : (∑ μ : Fin 4, L₀ (γ r) μ * pderiv4 μ (W_fn ν) (γ r)) = V_W' ν r := by
+      simp_rw [hp_W]
+      dsimp only [V_W', V_W, W_fn]
+      unfold covDerivSym2_4 at hsrc_zero
+      have hgeod_A : ∑ τ : Fin 4, (∑ μ : Fin 4, L₀ (γ r) μ * covDerivVec10_4 g L₀ (γ r) μ τ) *
+          A_aux (γ r) ν τ = 0 := by
+        simp_rw [hgeod_r, zero_mul]; simp
+      unfold covDerivVec10_4 at hgeod_A
+      have halg :
+          (∑ μ : Fin 4, L₀ (γ r) μ *
+            (∑ τ : Fin 4, (pderiv4 μ (fun z => L₀ z τ) (γ r) * A_aux (γ r) ν τ +
+              L₀ (γ r) τ * pderiv4 μ (fun z => A_aux z ν τ) (γ r)))) -
+          (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ (γ r) μ * christoffel4 g (γ r) lam μ ν *
+            (∑ τ : Fin 4, L₀ (γ r) τ * A_aux (γ r) lam τ)) =
+          (∑ τ : Fin 4, (∑ μ : Fin 4, L₀ (γ r) μ *
+            (pderiv4 μ (fun z => L₀ z τ) (γ r) +
+             ∑ lam : Fin 4, christoffel4 g (γ r) τ μ lam * L₀ (γ r) lam)) * A_aux (γ r) ν τ) +
+          (∑ τ : Fin 4, L₀ (γ r) τ *
+            (∑ μ : Fin 4, L₀ (γ r) μ *
+              (pderiv4 μ (fun z => A_aux z ν τ) (γ r) -
+               (∑ lam : Fin 4, christoffel4 g (γ r) lam μ ν * A_aux (γ r) lam τ) -
+               (∑ lam : Fin 4, christoffel4 g (γ r) lam μ τ * A_aux (γ r) ν lam)))) := by
+        generalize christoffel4 g (γ r) = Γr
+        simp only [Fin.sum_univ_four]; ring
+      linarith [halg, hgeod_A, hsrc_zero]
+    rwa [hval] at hc
+  have hVW0 : ∀ ν ∈ (univ : Finset (Fin 4)), V_W ν 0 = 0 := by
+    intro ν _; dsimp [V_W, W_fn]; simp_rw [hA_H (γ 0) hγ0_H ν _, mul_zero]; simp
+  let rate_W : ℝ → ℝ := fun r =>
+    2 * ∑ μ : Fin 4, |L₀ (γ r) μ| *
+      (∑ ν : Fin 4, ∑ lam : Fin 4, |christoffel4 g (γ r) lam μ ν|)
+  have hrateW_cont : ContinuousOn rate_W (Icc (-s_max) s_max) := by
+    refine continuousOn_const.mul (continuousOn_finsetSum univ fun μ _ => ?_)
+    refine ((hL₀_coord μ).continuousOn.comp hγ_cont hγ_U).abs.mul ?_
+    exact continuousOn_finsetSum univ fun ν _ =>
+      continuousOn_finsetSum univ fun lam _ =>
+        ((hΓ_sm lam μ ν).continuousOn.comp hγ_cont hγ_U).abs
+  have hrateW_bdd : ∀ r ∈ Icc (-s_max) s_max,
+      |∑ ν ∈ (univ : Finset (Fin 4)), 2 * V_W ν r * V_W' ν r| ≤
+        rate_W r * (∑ ν ∈ (univ : Finset (Fin 4)), (V_W ν r) ^ 2) := by
+    intro r _
+    let E_r : ℝ := ∑ ν ∈ (univ : Finset (Fin 4)), (V_W ν r) ^ 2
+    have hpair_le : ∀ α β : Fin 4, |V_W α r| * |V_W β r| ≤ E_r := by
+      intro α β
+      have h1 : (V_W α r) ^ 2 ≤ E_r :=
+        Finset.single_le_sum (fun i _ => sq_nonneg (V_W i r)) (mem_univ α)
+      have h2 : (V_W β r) ^ 2 ≤ E_r :=
+        Finset.single_le_sum (fun i _ => sq_nonneg (V_W i r)) (mem_univ β)
+      nlinarith [sq_nonneg (|V_W α r| - |V_W β r|), sq_abs (V_W α r), sq_abs (V_W β r)]
+    calc |∑ ν ∈ (univ : Finset (Fin 4)), 2 * V_W ν r * V_W' ν r|
+        ≤ ∑ ν : Fin 4, 2 * |V_W ν r| *
+            (∑ μ : Fin 4, ∑ lam : Fin 4,
+              |L₀ (γ r) μ| * |christoffel4 g (γ r) lam μ ν| * |V_W lam r|) := by
+            refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ν _ => ?_)
+            rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+            dsimp only [V_W']
+            refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun μ _ => ?_)
+            refine (Finset.abs_sum_le_sum_abs _ _).trans_eq (Finset.sum_congr rfl fun lam _ => ?_)
+            rw [abs_mul, abs_mul]
+      _ = ∑ ν : Fin 4, ∑ μ : Fin 4, ∑ lam : Fin 4,
+            2 * |L₀ (γ r) μ| * |christoffel4 g (γ r) lam μ ν| * (|V_W ν r| * |V_W lam r|) := by
+            simp only [Fin.sum_univ_four]; ring
+      _ ≤ ∑ ν : Fin 4, ∑ μ : Fin 4, ∑ lam : Fin 4,
+            2 * |L₀ (γ r) μ| * |christoffel4 g (γ r) lam μ ν| * E_r := by
+            refine Finset.sum_le_sum fun ν _ => Finset.sum_le_sum fun μ _ =>
+              Finset.sum_le_sum fun lam _ =>
+                mul_le_mul_of_nonneg_left (hpair_le ν lam) (by positivity)
+      _ = rate_W r * E_r := by dsimp [rate_W]; simp only [Fin.sum_univ_four]; ring
+  have hW_zero := gronwall_zero_on_symm_Icc (univ : Finset (Fin 4)) hs_max
+    hVW_deriv hVW0 hrateW_cont hrateW_bdd
+  have hA_trans : ∀ s ∈ Icc (-s_max) s_max, ∀ ν : Fin 4,
+      ∑ τ : Fin 4, L₀ (γ s) τ * A_aux (γ s) ν τ = 0 :=
+    fun s hs ν => hW_zero s hs ν (mem_univ _)
+  refine ⟨hskew, hA_trans, ?_⟩
+  intro s hs σ
+  unfold ikDeformB4
+  have hex :
+      ∑ b : Fin 4, L₀ (γ s) b *
+        ((1 / 2 : ℝ) * ∑ τ : Fin 4, (g (γ s))⁻¹ σ τ *
+          (lieDerivMetric4 Z g (γ s) b τ + A_aux (γ s) b τ)) =
+      (1 / 2 : ℝ) * ∑ τ : Fin 4, (g (γ s))⁻¹ σ τ *
+        ((∑ b : Fin 4, L₀ (γ s) b * lieDerivMetric4 Z g (γ s) b τ) +
+         (∑ b : Fin 4, L₀ (γ s) b * A_aux (γ s) b τ)) := by
+    simp only [Fin.sum_univ_four]; ring
+  rw [hex]
+  refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun τ _ => ?_)
+  have hA_bt : ∑ b : Fin 4, L₀ (γ s) b * A_aux (γ s) b τ =
+      - ∑ b : Fin 4, L₀ (γ s) b * A_aux (γ s) τ b := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun b _ => by
+      linear_combination (L₀ (γ s) b) * hskew s hs b τ
+  rw [hL₀_gauge (γ s) (hγ_U s hs) τ, hA_bt, hA_trans s hs τ]
+  ring
+
+/-- Second covariant derivative `(∇_c ∇_ν X)^μ(x)` of a `(1, 0)` vector field `X`. -/
+def covDeriv2Vec10_4 (g : Sym2Field4) (X : VecField4)
+    (x : Vec4) (c ν μ : Fin 4) : ℝ :=
+  covDeriv11_4 g (fun z m n => covDerivVec10_4 g X z n m) x c μ ν
+
+/-- Second covariant derivative `(∇_μ ∇_c P)^σ_{b α}(x)` of a `(1, 2)` tensor field `P`. -/
+def covDeriv2_12_4 (g : Sym2Field4) (P : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (x : Vec4) (μ c σ b α : Fin 4) : ℝ :=
+  covDeriv13_4 g (fun z s d l a => covDeriv12_4 g P z d s l a) x μ σ c b α
+
+/-- **Exact `(1, 2)` Ricci Curvature Commutator Identity (`0 sorry`)**:
+For any smooth symmetric nonsingular 4D metric `g` and smooth `(1, 2)` tensor field `P` on open `U`,
+`(∇_μ ∇_c P)^σ_{b α} - (∇_c ∇_μ P)^σ_{b α} = ∑_λ R^σ_{λ μ c} P^λ_{b α} - ∑_λ R^λ_{b μ c} P^σ_{λ α} - ∑_λ R^λ_{α μ c} P^σ_{b λ}`. -/
+theorem covDeriv2_12_ricci_comm
+    {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4}
+    {P : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hg : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z a b) U)
+    (hP : ∀ s l a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => P z s l a) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    {x : Vec4} (hx : x ∈ U) (μ c σ b α : Fin 4) :
+    covDeriv2_12_4 g P x μ c σ b α - covDeriv2_12_4 g P x c μ σ b α =
+      (∑ lam : Fin 4, riemann4 g x σ lam μ c * P x lam b α) -
+      (∑ lam : Fin 4, riemann4 g x lam b μ c * P x σ lam α) -
+      (∑ lam : Fin 4, riemann4 g x lam α μ c * P x σ b lam) := by
+  have hΓ_sm : ∀ s a d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z s a d) U :=
+    fun s a d => contDiffOn_christoffel4 hOpen hg hdet s a d
+  have hPd : ∀ s l a : Fin 4, DifferentiableAt ℝ (fun z => P z s l a) x := fun s l a =>
+    ((hP s l a).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hpPd : ∀ d s l a : Fin 4, DifferentiableAt ℝ (pderiv4 d (fun z => P z s l a)) x :=
+    fun d s l a =>
+      ((contDiffOn_pderiv4_m16 hOpen (hP s l a) d).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hΓd : ∀ s a d : Fin 4, DifferentiableAt ℝ (fun z => christoffel4 g z s a d) x :=
+    fun s a d => ((hΓ_sm s a d).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hp_cov12 : ∀ e d s l a : Fin 4,
+      pderiv4 e (fun z => covDeriv12_4 g P z d s l a) x =
+        pderiv4 e (pderiv4 d (fun z => P z s l a)) x +
+        (∑ lam : Fin 4, (pderiv4 e (fun z => christoffel4 g z s d lam) x * P x lam l a +
+          christoffel4 g x s d lam * pderiv4 e (fun z => P z lam l a) x)) -
+        (∑ lam : Fin 4, (pderiv4 e (fun z => christoffel4 g z lam d l) x * P x s lam a +
+          christoffel4 g x lam d l * pderiv4 e (fun z => P z s lam a) x)) -
+        (∑ lam : Fin 4, (pderiv4 e (fun z => christoffel4 g z lam d a) x * P x s l lam +
+          christoffel4 g x lam d a * pderiv4 e (fun z => P z s l lam) x)) := by
+    intro e d s l a
+    unfold covDeriv12_4
+    have hs1 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 4, christoffel4 g z s d lam * P z lam l a) x :=
+      DifferentiableAt.fun_sum fun lam _ => (hΓd s d lam).fun_mul (hPd lam l a)
+    have hs2 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 4, christoffel4 g z lam d l * P z s lam a) x :=
+      DifferentiableAt.fun_sum fun lam _ => (hΓd lam d l).fun_mul (hPd s lam a)
+    have hs3 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 4, christoffel4 g z lam d a * P z s l lam) x :=
+      DifferentiableAt.fun_sum fun lam _ => (hΓd lam d a).fun_mul (hPd s l lam)
+    rw [pderiv4_sub_m16 (((hpPd d s l a).fun_add hs1).fun_sub hs2) hs3 e,
+        pderiv4_sub_m16 ((hpPd d s l a).fun_add hs1) hs2 e,
+        pderiv4_add_m16 (hpPd d s l a) hs1 e,
+        pderiv4_sum_m16 univ (f := fun lam z => christoffel4 g z s d lam * P z lam l a)
+          (fun lam _ => (hΓd s d lam).fun_mul (hPd lam l a)) e,
+        pderiv4_sum_m16 univ (f := fun lam z => christoffel4 g z lam d l * P z s lam a)
+          (fun lam _ => (hΓd lam d l).fun_mul (hPd s lam a)) e,
+        pderiv4_sum_m16 univ (f := fun lam z => christoffel4 g z lam d a * P z s l lam)
+          (fun lam _ => (hΓd lam d a).fun_mul (hPd s l lam)) e]
+    congr 1
+    · congr 1
+      · congr 1
+        refine Finset.sum_congr rfl fun lam _ => pderiv4_mul_m16 (hΓd s d lam) (hPd lam l a) e
+      · refine Finset.sum_congr rfl fun lam _ => pderiv4_mul_m16 (hΓd lam d l) (hPd s lam a) e
+    · refine Finset.sum_congr rfl fun lam _ => pderiv4_mul_m16 (hΓd lam d a) (hPd s l lam) e
+  have hP_comm : pderiv4 μ (pderiv4 c (fun z => P z σ b α)) x =
+      pderiv4 c (pderiv4 μ (fun z => P z σ b α)) x :=
+    pderiv4_comm_of_contDiffOn hOpen (hP σ b α) hx μ c
+  have hΓ_sym : ∀ lam : Fin 4, christoffel4 g x lam μ c = christoffel4 g x lam c μ :=
+    fun lam => christoffel4_symm hOpen hSymm hx lam μ c
+  unfold covDeriv2_12_4 covDeriv13_4
+  rw [hp_cov12 μ c σ b α, hp_cov12 c μ σ b α, hP_comm]
+  simp_rw [hΓ_sym]
+  unfold covDeriv12_4 riemann4
+  generalize christoffel4 g = Γ
+  simp only [Fin.sum_univ_four]
+  ring
+
+/-- **Universal `(1, 1)` Covariant-Derivative Transverse Transport Identity (`0 sorry`)**:
+For any smooth `(1, 1)` tensor field `M` and smooth vector field `L₀` on open `U`,
+`∑_μ L₀^μ (∇_μ ∇_c M)^σ_b = (∇_c (∇_{L₀} M))^σ_b - ∑_μ (∇_c L₀)^μ (∇_μ M)^σ_b + ∑_μ L₀^μ (R^σ_{λ μ c} M^λ_b - R^λ_{b μ c} M^σ_λ)`. -/
+theorem transverse_transport_covDeriv11
+    {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
+    {M : Vec4 → Fin 4 → Fin 4 → ℝ}
+    (hg : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z a b) U)
+    (hL₀ : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hM : ∀ s l : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => M z s l) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    {x : Vec4} (hx : x ∈ U) (c σ b : Fin 4) :
+    ∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g M x μ c σ b =
+      covDeriv11_4 g (fun z s l => ∑ μ : Fin 4, L₀ z μ * covDeriv11_4 g M z μ s l) x c σ b -
+      (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * covDeriv11_4 g M x μ σ b) +
+      ∑ μ : Fin 4, L₀ x μ *
+        ((∑ lam : Fin 4, riemann4 g x σ lam μ c * M x lam b) -
+         (∑ lam : Fin 4, riemann4 g x lam b μ c * M x σ lam)) := by
+  have hL₀_coord : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => L₀ z μ) U := fun μ =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply hL₀
+  have hΓ_sm : ∀ s a d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z s a d) U :=
+    fun s a d => contDiffOn_christoffel4 hOpen hg hdet s a d
+  have hcovM_sm : ∀ μ s l : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDeriv11_4 g M z μ s l) U := by
+    intro μ s l; unfold covDeriv11_4
+    exact ((contDiffOn_pderiv4_m16 hOpen (hM s l) μ).add
+      (ContDiffOn.sum fun lam _ => (hΓ_sm s μ lam).mul (hM lam l))).sub
+      (ContDiffOn.sum fun lam _ => (hΓ_sm lam μ l).mul (hM s lam))
+  have hL₀d : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => L₀ z μ) x := fun μ =>
+    ((hL₀_coord μ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hcovMd : ∀ μ s l : Fin 4, DifferentiableAt ℝ (fun z => covDeriv11_4 g M z μ s l) x :=
+    fun μ s l => ((hcovM_sm μ s l).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  let dM : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ := covDeriv11_4 g M
+  have hleib :
+      covDeriv11_4 g (fun z s l => ∑ μ : Fin 4, L₀ z μ * dM z μ s l) x c σ b =
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * dM x μ σ b) +
+        (∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g M x c μ σ b) := by
+    have hp :
+        pderiv4 c (fun z => ∑ μ : Fin 4, L₀ z μ * dM z μ σ b) x =
+          ∑ μ : Fin 4, (pderiv4 c (fun z => L₀ z μ) x * dM x μ σ b +
+            L₀ x μ * pderiv4 c (fun z => dM z μ σ b) x) := by
+      rw [pderiv4_sum_m16 univ (f := fun μ z => L₀ z μ * dM z μ σ b)
+        (fun μ _ => (hL₀d μ).fun_mul (hcovMd μ σ b)) c]
+      refine Finset.sum_congr rfl fun μ _ => pderiv4_mul_m16 (hL₀d μ) (hcovMd μ σ b) c
+    unfold covDeriv11_4
+    rw [hp]
+    change (∑ μ : Fin 4, (pderiv4 c (fun z => L₀ z μ) x * dM x μ σ b +
+              L₀ x μ * pderiv4 c (fun z => dM z μ σ b) x)) +
+           (∑ lam : Fin 4, christoffel4 g x σ c lam * (∑ μ : Fin 4, L₀ x μ * dM x μ lam b)) -
+           (∑ lam : Fin 4, christoffel4 g x lam c b * (∑ μ : Fin 4, L₀ x μ * dM x μ σ lam)) =
+      (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * dM x μ σ b) +
+      (∑ μ : Fin 4, L₀ x μ * covDeriv12_4 g (fun z s a l => dM z a s l) x c σ μ b)
+    unfold covDerivVec10_4 covDeriv12_4
+    generalize christoffel4 g x = Γx
+    simp only [Fin.sum_univ_four]
+    ring
+  have hcomm :
+      ∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g M x μ c σ b =
+        (∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g M x c μ σ b) +
+        (∑ μ : Fin 4, L₀ x μ *
+          ((∑ lam : Fin 4, riemann4 g x σ lam μ c * M x lam b) -
+           (∑ lam : Fin 4, riemann4 g x lam b μ c * M x σ lam))) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    have hrc := covDeriv2_11_ricci_comm hOpen hg hM hSymm hdet hx μ c σ b
+    linear_combination (L₀ x μ) * hrc
+  dsimp only [dM] at hleib
+  linarith [hleib, hcomm]
+
+/-- **Universal `(1, 2)` Covariant-Derivative Transverse Transport Identity (`0 sorry`)**:
+For any smooth `(1, 2)` tensor field `P` and smooth vector field `L₀` on open `U`,
+`∑_μ L₀^μ (∇_μ ∇_c P)^σ_{b α} = (∇_c (∇_{L₀} P))^σ_{b α} - ∑_μ (∇_c L₀)^μ (∇_μ P)^σ_{b α} + ∑_μ L₀^μ (R^σ_{λ μ c} P^λ_{b α} - R^λ_{b μ c} P^σ_{λ α} - R^λ_{α μ c} P^σ_{b λ})`. -/
+theorem transverse_transport_covDeriv12
+    {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
+    {P : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hg : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z a b) U)
+    (hL₀ : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hP : ∀ s l a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => P z s l a) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    {x : Vec4} (hx : x ∈ U) (c σ b α : Fin 4) :
+    ∑ μ : Fin 4, L₀ x μ * covDeriv2_12_4 g P x μ c σ b α =
+      covDeriv12_4 g (fun z s l a => ∑ μ : Fin 4, L₀ z μ * covDeriv12_4 g P z μ s l a) x c σ b α -
+      (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * covDeriv12_4 g P x μ σ b α) +
+      ∑ μ : Fin 4, L₀ x μ *
+        ((∑ lam : Fin 4, riemann4 g x σ lam μ c * P x lam b α) -
+         (∑ lam : Fin 4, riemann4 g x lam b μ c * P x σ lam α) -
+         (∑ lam : Fin 4, riemann4 g x lam α μ c * P x σ b lam)) := by
+  have hL₀_coord : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => L₀ z μ) U := fun μ =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply hL₀
+  have hΓ_sm : ∀ s a d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z s a d) U :=
+    fun s a d => contDiffOn_christoffel4 hOpen hg hdet s a d
+  have hcovP_sm : ∀ μ s l a : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDeriv12_4 g P z μ s l a) U := by
+    intro μ s l a; unfold covDeriv12_4
+    exact (((contDiffOn_pderiv4_m16 hOpen (hP s l a) μ).add
+      (ContDiffOn.sum fun lam _ => (hΓ_sm s μ lam).mul (hP lam l a))).sub
+      (ContDiffOn.sum fun lam _ => (hΓ_sm lam μ l).mul (hP s lam a))).sub
+      (ContDiffOn.sum fun lam _ => (hΓ_sm lam μ a).mul (hP s l lam))
+  have hL₀d : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => L₀ z μ) x := fun μ =>
+    ((hL₀_coord μ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hcovPd : ∀ μ s l a : Fin 4, DifferentiableAt ℝ (fun z => covDeriv12_4 g P z μ s l a) x :=
+    fun μ s l a => ((hcovP_sm μ s l a).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  let dP : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ := covDeriv12_4 g P
+  have hleib :
+      covDeriv12_4 g (fun z s l a => ∑ μ : Fin 4, L₀ z μ * dP z μ s l a) x c σ b α =
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * dP x μ σ b α) +
+        (∑ μ : Fin 4, L₀ x μ * covDeriv2_12_4 g P x c μ σ b α) := by
+    have hp :
+        pderiv4 c (fun z => ∑ μ : Fin 4, L₀ z μ * dP z μ σ b α) x =
+          ∑ μ : Fin 4, (pderiv4 c (fun z => L₀ z μ) x * dP x μ σ b α +
+            L₀ x μ * pderiv4 c (fun z => dP z μ σ b α) x) := by
+      rw [pderiv4_sum_m16 univ (f := fun μ z => L₀ z μ * dP z μ σ b α)
+        (fun μ _ => (hL₀d μ).fun_mul (hcovPd μ σ b α)) c]
+      refine Finset.sum_congr rfl fun μ _ => pderiv4_mul_m16 (hL₀d μ) (hcovPd μ σ b α) c
+    unfold covDeriv12_4
+    rw [hp]
+    change (∑ μ : Fin 4, (pderiv4 c (fun z => L₀ z μ) x * dP x μ σ b α +
+              L₀ x μ * pderiv4 c (fun z => dP z μ σ b α) x)) +
+           (∑ lam : Fin 4, christoffel4 g x σ c lam * (∑ μ : Fin 4, L₀ x μ * dP x μ lam b α)) -
+           (∑ lam : Fin 4, christoffel4 g x lam c b * (∑ μ : Fin 4, L₀ x μ * dP x μ σ lam α)) -
+           (∑ lam : Fin 4, christoffel4 g x lam c α * (∑ μ : Fin 4, L₀ x μ * dP x μ σ b lam)) =
+      (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * dP x μ σ b α) +
+      (∑ μ : Fin 4, L₀ x μ * covDeriv13_4 g (fun z s d l a => dP z d s l a) x c σ μ b α)
+    unfold covDerivVec10_4 covDeriv13_4
+    generalize christoffel4 g x = Γx
+    simp only [Fin.sum_univ_four]
+    ring
+  have hcomm :
+      ∑ μ : Fin 4, L₀ x μ * covDeriv2_12_4 g P x μ c σ b α =
+        (∑ μ : Fin 4, L₀ x μ * covDeriv2_12_4 g P x c μ σ b α) +
+        (∑ μ : Fin 4, L₀ x μ *
+          ((∑ lam : Fin 4, riemann4 g x σ lam μ c * P x lam b α) -
+           (∑ lam : Fin 4, riemann4 g x lam b μ c * P x σ lam α) -
+           (∑ lam : Fin 4, riemann4 g x lam α μ c * P x σ b lam))) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    have hrc := covDeriv2_12_ricci_comm hOpen hg hP hSymm hdet hx μ c σ b α
+    linear_combination (L₀ x μ) * hrc
+  dsimp only [dP] at hleib
+  linarith [hleib, hcomm]
+
+private lemma covDeriv12_L0W_alg
+    (L₀ dL₀ : Fin 4 → ℝ) (W dW : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ) (c σ b α : Fin 4) :
+    (∑ μ : Fin 4, (dL₀ μ * W σ b μ α + L₀ μ * dW σ b μ α)) +
+    (∑ lam : Fin 4, Γ σ c lam * (∑ μ : Fin 4, L₀ μ * W lam b μ α)) -
+    (∑ lam : Fin 4, Γ lam c b * (∑ μ : Fin 4, L₀ μ * W σ lam μ α)) -
+    (∑ lam : Fin 4, Γ lam c α * (∑ μ : Fin 4, L₀ μ * W σ b μ lam)) =
+    ∑ μ : Fin 4,
+      ((dL₀ μ + ∑ lam : Fin 4, Γ μ c lam * L₀ lam) * W σ b μ α +
+       L₀ μ * (dW σ b μ α +
+         (∑ lam : Fin 4, Γ σ c lam * W lam b μ α) -
+         (∑ lam : Fin 4, Γ lam c b * W σ lam μ α) -
+         (∑ lam : Fin 4, Γ lam c μ * W σ b lam α) -
+         (∑ lam : Fin 4, Γ lam c α * W σ b μ lam))) := by
+  simp only [Fin.sum_univ_four]; ring
+
+private lemma covDeriv12_dLP_alg
+    (dL ddL : Fin 4 → Fin 4 → ℝ) (P dP : Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ) (c σ b α : Fin 4) :
+    (∑ μ : Fin 4, (ddL α μ * P σ b μ + dL α μ * dP σ b μ)) +
+    (∑ lam : Fin 4, Γ σ c lam * (∑ μ : Fin 4, dL α μ * P lam b μ)) -
+    (∑ lam : Fin 4, Γ lam c b * (∑ μ : Fin 4, dL α μ * P σ lam μ)) -
+    (∑ lam : Fin 4, Γ lam c α * (∑ μ : Fin 4, dL lam μ * P σ b μ)) =
+    ∑ μ : Fin 4,
+      ((ddL α μ + (∑ lam : Fin 4, Γ μ c lam * dL α lam) -
+        (∑ lam : Fin 4, Γ lam c α * dL lam μ)) * P σ b μ +
+       dL α μ * (dP σ b μ +
+         (∑ lam : Fin 4, Γ σ c lam * P lam b μ) -
+         (∑ lam : Fin 4, Γ lam c b * P σ lam μ) -
+         (∑ lam : Fin 4, Γ lam c μ * P σ b lam))) := by
+  simp only [Fin.sum_univ_four]; ring
+
+private lemma covDeriv12_L0BR_part1_alg
+    (L₀ dL₀ : Fin 4 → ℝ) (B dB : Fin 4 → Fin 4 → ℝ)
+    (R dR : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ) (c σ b α : Fin 4) :
+    (∑ μ : Fin 4, ∑ lam : Fin 4,
+      (dL₀ μ * (B lam μ * R σ b lam α) +
+       L₀ μ * (dB lam μ * R σ b lam α + B lam μ * dR σ b lam α))) +
+    (∑ τ : Fin 4, Γ σ c τ * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam μ * R τ b lam α))) -
+    (∑ τ : Fin 4, Γ τ c b * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam μ * R σ τ lam α))) -
+    (∑ τ : Fin 4, Γ τ c α * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam μ * R σ b lam τ))) =
+    ∑ μ : Fin 4, ∑ lam : Fin 4,
+      ((dL₀ μ + ∑ τ : Fin 4, Γ μ c τ * L₀ τ) * (B lam μ * R σ b lam α) +
+       L₀ μ *
+         ((dB lam μ + (∑ τ : Fin 4, Γ lam c τ * B τ μ) - (∑ τ : Fin 4, Γ τ c μ * B lam τ)) *
+            R σ b lam α +
+          B lam μ *
+            (dR σ b lam α +
+             (∑ τ : Fin 4, Γ σ c τ * R τ b lam α) -
+             (∑ τ : Fin 4, Γ τ c b * R σ τ lam α) -
+             (∑ τ : Fin 4, Γ τ c lam * R σ b τ α) -
+             (∑ τ : Fin 4, Γ τ c α * R σ b lam τ)))) := by
+  simp only [Fin.sum_univ_four]; ring
+
+private lemma covDeriv12_L0BR_part2_alg
+    (L₀ dL₀ : Fin 4 → ℝ) (B dB : Fin 4 → Fin 4 → ℝ)
+    (R dR : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ) (c σ b α : Fin 4) :
+    (∑ μ : Fin 4, ∑ lam : Fin 4,
+      (dL₀ μ * (B lam α * R σ b μ lam) +
+       L₀ μ * (dB lam α * R σ b μ lam + B lam α * dR σ b μ lam))) +
+    (∑ τ : Fin 4, Γ σ c τ * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam α * R τ b μ lam))) -
+    (∑ τ : Fin 4, Γ τ c b * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam α * R σ τ μ lam))) -
+    (∑ τ : Fin 4, Γ τ c α * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam τ * R σ b μ lam))) =
+    ∑ μ : Fin 4, ∑ lam : Fin 4,
+      ((dL₀ μ + ∑ τ : Fin 4, Γ μ c τ * L₀ τ) * (B lam α * R σ b μ lam) +
+       L₀ μ *
+         ((dB lam α + (∑ τ : Fin 4, Γ lam c τ * B τ α) - (∑ τ : Fin 4, Γ τ c α * B lam τ)) *
+            R σ b μ lam +
+          B lam α *
+            (dR σ b μ lam +
+             (∑ τ : Fin 4, Γ σ c τ * R τ b μ lam) -
+             (∑ τ : Fin 4, Γ τ c b * R σ τ μ lam) -
+             (∑ τ : Fin 4, Γ τ c μ * R σ b τ lam) -
+             (∑ τ : Fin 4, Γ τ c lam * R σ b μ τ)))) := by
+  simp only [Fin.sum_univ_four]; ring
+
+private lemma covDeriv12_split_lhs_alg
+    (L₀ dL₀ : Fin 4 → ℝ)
+    (W dW R dR : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (B dB dL ddL : Fin 4 → Fin 4 → ℝ)
+    (P dP Γ : Fin 4 → Fin 4 → Fin 4 → ℝ) (c σ b α : Fin 4) :
+    (1 / 2 : ℝ) *
+      ((2 * ∑ μ : Fin 4, (dL₀ μ * W σ b μ α + L₀ μ * dW σ b μ α) +
+        2 * ∑ μ : Fin 4, ∑ lam : Fin 4,
+          (dL₀ μ * (B lam μ * R σ b lam α + B lam α * R σ b μ lam) +
+           L₀ μ * (dB lam μ * R σ b lam α + B lam μ * dR σ b lam α +
+             dB lam α * R σ b μ lam + B lam α * dR σ b μ lam)) -
+        ∑ μ : Fin 4, (ddL α μ * P σ b μ + dL α μ * dP σ b μ)) +
+       (∑ lam : Fin 4, Γ σ c lam *
+         (2 * ∑ μ : Fin 4, L₀ μ * W lam b μ α +
+          2 * ∑ μ : Fin 4, ∑ τ : Fin 4, L₀ μ * (B τ μ * R lam b τ α + B τ α * R lam b μ τ) -
+          ∑ μ : Fin 4, dL α μ * P lam b μ)) -
+       (∑ lam : Fin 4, Γ lam c b *
+         (2 * ∑ μ : Fin 4, L₀ μ * W σ lam μ α +
+          2 * ∑ μ : Fin 4, ∑ τ : Fin 4, L₀ μ * (B τ μ * R σ lam τ α + B τ α * R σ lam μ τ) -
+          ∑ μ : Fin 4, dL α μ * P σ lam μ)) -
+       (∑ lam : Fin 4, Γ lam c α *
+         (2 * ∑ μ : Fin 4, L₀ μ * W σ b μ lam +
+          2 * ∑ μ : Fin 4, ∑ τ : Fin 4, L₀ μ * (B τ μ * R σ b τ lam + B τ lam * R σ b μ τ) -
+          ∑ μ : Fin 4, dL lam μ * P σ b μ))) =
+    ((∑ μ : Fin 4, (dL₀ μ * W σ b μ α + L₀ μ * dW σ b μ α)) +
+     (∑ lam : Fin 4, Γ σ c lam * (∑ μ : Fin 4, L₀ μ * W lam b μ α)) -
+     (∑ lam : Fin 4, Γ lam c b * (∑ μ : Fin 4, L₀ μ * W σ lam μ α)) -
+     (∑ lam : Fin 4, Γ lam c α * (∑ μ : Fin 4, L₀ μ * W σ b μ lam))) +
+    ((∑ μ : Fin 4, ∑ lam : Fin 4,
+       (dL₀ μ * (B lam μ * R σ b lam α) +
+        L₀ μ * (dB lam μ * R σ b lam α + B lam μ * dR σ b lam α))) +
+     (∑ τ : Fin 4, Γ σ c τ * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam μ * R τ b lam α))) -
+     (∑ τ : Fin 4, Γ τ c b * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam μ * R σ τ lam α))) -
+     (∑ τ : Fin 4, Γ τ c α * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam μ * R σ b lam τ)))) +
+    ((∑ μ : Fin 4, ∑ lam : Fin 4,
+       (dL₀ μ * (B lam α * R σ b μ lam) +
+        L₀ μ * (dB lam α * R σ b μ lam + B lam α * dR σ b μ lam))) +
+     (∑ τ : Fin 4, Γ σ c τ * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam α * R τ b μ lam))) -
+     (∑ τ : Fin 4, Γ τ c b * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam α * R σ τ μ lam))) -
+     (∑ τ : Fin 4, Γ τ c α * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ μ * (B lam τ * R σ b μ lam)))) -
+    (1 / 2 : ℝ) *
+    ((∑ μ : Fin 4, (ddL α μ * P σ b μ + dL α μ * dP σ b μ)) +
+     (∑ lam : Fin 4, Γ σ c lam * (∑ μ : Fin 4, dL α μ * P lam b μ)) -
+     (∑ lam : Fin 4, Γ lam c b * (∑ μ : Fin 4, dL α μ * P σ lam μ)) -
+     (∑ lam : Fin 4, Γ lam c α * (∑ μ : Fin 4, dL lam μ * P σ b μ))) := by
+  simp only [Fin.sum_univ_four]; ring
+
+/-- **Complete First-Covariant-Derivative Ionescu–Klainerman Geodesic Transport System (`0 sorry`)**
+(`arXiv:1108.3575`, §2.1, Proposition 2.9, eq. (2.20)):
+Under the hypotheses of `ionescu_klainerman_transport_equations`, the first covariant derivatives
+`∇_c B_IK`, `∇_c Ḃ_IK`, and `∇_c P_IK` satisfy closed radial transport ODEs along `L₀` driven
+purely algebraically by `(B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK, ∇W_IK)` with smooth
+background coefficients `(L₀, ∇L₀, ∇²L₀, Riem, ∇Riem)` — closing the entire 6-component transport
+hierarchy against `(W_IK, ∇W_IK)` with zero derivative loss. -/
+theorem ionescu_klainerman_first_deriv_transport_equations
+    {U : Set Vec4} (hOpen : IsOpen U) {g : Sym2Field4} {Z L₀ : VecField4} {A_aux : Sym2Field4}
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hZ : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
+    (hL₀ : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hA : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    (hL₀_geod : ∀ z ∈ U, covDerivVec4 g L₀ L₀ z = 0)
+    (hL₀_gauge : ∀ z ∈ U, ∀ β : Fin 4, ∑ μ : Fin 4, L₀ z μ * lieDerivMetric4 Z g z μ β = 0)
+    (hA_ode : ∀ z ∈ U, ∀ ν τ : Fin 4,
+      ∑ μ : Fin 4, L₀ z μ * covDerivSym2_4 g A_aux z μ ν τ =
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z τ μ * lieDerivMetric4 Z g z ν μ) -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z ν μ * lieDerivMetric4 Z g z τ μ))
+    {x : Vec4} (hx : x ∈ U) :
+    let B_IK := ikDeformB4 g Z A_aux
+    let Bdot_IK := ikDeformBdot4 g Z L₀ A_aux
+    let P_IK := ikCurlP4 g Z A_aux
+    let W_IK := ikModifiedCurvature4 g Z A_aux
+    let dR_eff : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ :=
+      fun z s r m n => W_IK z s r m n - endomorphAct13_4 B_IK (riemann4 g) z s r m n
+    (∀ c σ b : Fin 4,
+      ∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g B_IK x μ c σ b =
+        covDeriv11_4 g Bdot_IK x c σ b -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * covDeriv11_4 g B_IK x μ σ b) +
+        ∑ μ : Fin 4, L₀ x μ *
+          ((∑ lam : Fin 4, riemann4 g x σ lam μ c * B_IK x lam b) -
+           (∑ lam : Fin 4, riemann4 g x lam b μ c * B_IK x σ lam))) ∧
+    (∀ c σ ν : Fin 4,
+      ∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g Bdot_IK x μ c σ ν =
+        (∑ μ : Fin 4, ∑ ρ : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ * L₀ x ρ * dR_eff x σ ρ μ ν +
+           L₀ x μ * covDerivVec10_4 g L₀ x c ρ * dR_eff x σ ρ μ ν +
+           L₀ x μ * L₀ x ρ *
+             (covDeriv13_4 g W_IK x c σ ρ μ ν -
+              endomorphAct13_4 (fun z s l => covDeriv11_4 g B_IK z c s l) (riemann4 g) x σ ρ μ ν -
+              endomorphAct13_4 B_IK (fun z s r m n => covDeriv13_4 g (riemann4 g) z c s r m n)
+                x σ ρ μ ν))) -
+        2 * (∑ μ : Fin 4,
+          (covDeriv2Vec10_4 g L₀ x c ν μ * Bdot_IK x σ μ +
+           covDerivVec10_4 g L₀ x ν μ * covDeriv11_4 g Bdot_IK x c σ μ)) -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * covDeriv11_4 g Bdot_IK x μ σ ν) +
+        ∑ μ : Fin 4, L₀ x μ *
+          ((∑ lam : Fin 4, riemann4 g x σ lam μ c * Bdot_IK x lam ν) -
+           (∑ lam : Fin 4, riemann4 g x lam ν μ c * Bdot_IK x σ lam))) ∧
+    (∀ c σ b α : Fin 4,
+      (1 / 2 : ℝ) * (∑ μ : Fin 4, L₀ x μ * covDeriv2_12_4 g P_IK x μ c σ b α) =
+        (∑ μ : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ * W_IK x σ b μ α +
+           L₀ x μ * covDeriv13_4 g W_IK x c σ b μ α)) +
+        (∑ μ : Fin 4, ∑ lam : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ *
+            (B_IK x lam μ * riemann4 g x σ b lam α + B_IK x lam α * riemann4 g x σ b μ lam) +
+           L₀ x μ *
+            (covDeriv11_4 g B_IK x c lam μ * riemann4 g x σ b lam α +
+             B_IK x lam μ * covDeriv13_4 g (riemann4 g) x c σ b lam α +
+             covDeriv11_4 g B_IK x c lam α * riemann4 g x σ b μ lam +
+             B_IK x lam α * covDeriv13_4 g (riemann4 g) x c σ b μ lam))) -
+        (1 / 2 : ℝ) * (∑ μ : Fin 4,
+          (covDeriv2Vec10_4 g L₀ x c α μ * P_IK x σ b μ +
+           covDerivVec10_4 g L₀ x α μ * covDeriv12_4 g P_IK x c σ b μ)) -
+        (1 / 2 : ℝ) * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * covDeriv12_4 g P_IK x μ σ b α) +
+        (1 / 2 : ℝ) * ∑ μ : Fin 4, L₀ x μ *
+          ((∑ lam : Fin 4, riemann4 g x σ lam μ c * P_IK x lam b α) -
+           (∑ lam : Fin 4, riemann4 g x lam b μ c * P_IK x σ lam α) -
+           (∑ lam : Fin 4, riemann4 g x lam α μ c * P_IK x σ b lam))) := by
+  intro B_IK Bdot_IK P_IK W_IK dR_eff
+  have hZ_coord : ∀ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => Z z a) U := fun a =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) a)).clm_apply hZ
+  have hL₀_coord : ∀ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => L₀ z a) U := fun a =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) a)).clm_apply hL₀
+  have hΓ_sm : ∀ s a d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z s a d) U :=
+    fun s a d => contDiffOn_christoffel4 hOpen hg hdet s a d
+  have hginv_sm : ∀ s d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => (g z)⁻¹ s d) U :=
+    fun s d => contDiffOn_matrix4_inv hg hdet s d
+  have hR_sm : ∀ s r m n : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => riemann4 g z s r m n) U := by
+    intro s r m n; unfold riemann4
+    exact ((contDiffOn_pderiv4_m16 hOpen (hΓ_sm s n r) m).sub
+      (contDiffOn_pderiv4_m16 hOpen (hΓ_sm s m r) n)).add
+      (ContDiffOn.sum fun lam _ =>
+        ((hΓ_sm s m lam).mul (hΓ_sm lam n r)).sub ((hΓ_sm s n lam).mul (hΓ_sm lam m r)))
+  have hpi_sm : ∀ p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => lieDerivMetric4 Z g z p q) U := by
+    intro p q; unfold lieDerivMetric4
+    exact ((ContDiffOn.sum fun s _ => (hZ_coord s).mul (contDiffOn_pderiv4_m16 hOpen (hg p q) s)).add
+      (ContDiffOn.sum fun s _ => (hg s q).mul (contDiffOn_pderiv4_m16 hOpen (hZ_coord s) p))).add
+      (ContDiffOn.sum fun s _ => (hg p s).mul (contDiffOn_pderiv4_m16 hOpen (hZ_coord s) q))
+  have hB_sm : ∀ s d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => B_IK z s d) U := by
+    intro s d; dsimp only [B_IK]; unfold ikDeformB4
+    exact contDiffOn_const.mul (ContDiffOn.sum fun τ _ =>
+      (hginv_sm s τ).mul ((hpi_sm d τ).add (hA d τ)))
+  have hcovB_sm : ∀ a s d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDeriv11_4 g B_IK z a s d) U := by
+    intro a s d; unfold covDeriv11_4
+    exact ((contDiffOn_pderiv4_m16 hOpen (hB_sm s d) a).add
+      (ContDiffOn.sum fun lam _ => (hΓ_sm s a lam).mul (hB_sm lam d))).sub
+      (ContDiffOn.sum fun lam _ => (hΓ_sm lam a d).mul (hB_sm s lam))
+  have hBdot_sm : ∀ s d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => Bdot_IK z s d) U :=
+    fun s d => ContDiffOn.sum fun μ _ => (hL₀_coord μ).mul (hcovB_sm μ s d)
+  have hcovSym2_sm : ∀ {S : Sym2Field4},
+      (∀ p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => S z p q) U) →
+      ∀ a p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDerivSym2_4 g S z a p q) U := by
+    intro S hS a p q; unfold covDerivSym2_4
+    exact ((contDiffOn_pderiv4_m16 hOpen (hS p q) a).sub
+      (ContDiffOn.sum fun lam _ => (hΓ_sm lam a p).mul (hS lam q))).sub
+      (ContDiffOn.sum fun lam _ => (hΓ_sm lam a q).mul (hS p lam))
+  have hP_sm : ∀ s d a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => P_IK z s d a) U := by
+    intro s d a; dsimp only [P_IK]; unfold ikCurlP4
+    exact ContDiffOn.sum fun τ _ => (hginv_sm s τ).mul
+      (((hcovSym2_sm hpi_sm d τ a).sub (hcovSym2_sm hpi_sm τ d a)).sub (hcovSym2_sm hA a d τ))
+  have hlieR_sm : ∀ s r m n : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => lieDerivRiemann4 Z g z s r m n) U := by
+    intro s r m n; unfold lieDerivRiemann4
+    exact ((((ContDiffOn.sum fun d _ => (hZ_coord d).mul
+      (contDiffOn_pderiv4_m16 hOpen (hR_sm s r m n) d)).sub
+      (ContDiffOn.sum fun d _ => (hR_sm d r m n).mul
+        (contDiffOn_pderiv4_m16 hOpen (hZ_coord s) d))).add
+      (ContDiffOn.sum fun d _ => (hR_sm s d m n).mul
+        (contDiffOn_pderiv4_m16 hOpen (hZ_coord d) r))).add
+      (ContDiffOn.sum fun d _ => (hR_sm s r d n).mul
+        (contDiffOn_pderiv4_m16 hOpen (hZ_coord d) m))).add
+      (ContDiffOn.sum fun d _ => (hR_sm s r m d).mul
+        (contDiffOn_pderiv4_m16 hOpen (hZ_coord d) n))
+  have hBR_sm : ∀ s r m n : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => endomorphAct13_4 B_IK (riemann4 g) z s r m n) U := by
+    intro s r m n; unfold endomorphAct13_4
+    exact (((ContDiffOn.sum fun lam _ => (hB_sm s lam).mul (hR_sm lam r m n)).sub
+      (ContDiffOn.sum fun lam _ => (hB_sm lam r).mul (hR_sm s lam m n))).sub
+      (ContDiffOn.sum fun lam _ => (hB_sm lam m).mul (hR_sm s r lam n))).sub
+      (ContDiffOn.sum fun lam _ => (hB_sm lam n).mul (hR_sm s r m lam))
+  have hW_sm : ∀ s r m n : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => W_IK z s r m n) U :=
+    fun s r m n => (hlieR_sm s r m n).add (hBR_sm s r m n)
+  have hdR_sm : ∀ s r m n : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => dR_eff z s r m n) U :=
+    fun s r m n => (hW_sm s r m n).sub (hBR_sm s r m n)
+  have hcovL₀_sm : ∀ a μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDerivVec10_4 g L₀ z a μ) U := by
+    intro a μ; unfold covDerivVec10_4
+    exact (contDiffOn_pderiv4_m16 hOpen (hL₀_coord μ) a).add
+      (ContDiffOn.sum fun lam _ => (hΓ_sm μ a lam).mul (hL₀_coord lam))
+  have htrans := ionescu_klainerman_transport_equations hOpen hg hZ hL₀ hA hSymm hdet
+    hL₀_geod hL₀_gauge hA_ode
+  -- 1. ∇_{L₀} (∇_c B_IK)
+  have h1 : ∀ c σ b : Fin 4,
+      ∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g B_IK x μ c σ b =
+        covDeriv11_4 g Bdot_IK x c σ b -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * covDeriv11_4 g B_IK x μ σ b) +
+        ∑ μ : Fin 4, L₀ x μ *
+          ((∑ lam : Fin 4, riemann4 g x σ lam μ c * B_IK x lam b) -
+           (∑ lam : Fin 4, riemann4 g x lam b μ c * B_IK x σ lam)) :=
+    fun c σ b => transverse_transport_covDeriv11 hOpen hg hL₀ hB_sm hSymm hdet hx c σ b
+  -- Differentiability at x
+  have hL₀d : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => L₀ z μ) x := fun μ =>
+    ((hL₀_coord μ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hcovL₀d : ∀ a μ : Fin 4, DifferentiableAt ℝ (fun z => covDerivVec10_4 g L₀ z a μ) x :=
+    fun a μ => ((hcovL₀_sm a μ).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hBd : ∀ s d : Fin 4, DifferentiableAt ℝ (fun z => B_IK z s d) x := fun s d =>
+    ((hB_sm s d).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hBdotd : ∀ s d : Fin 4, DifferentiableAt ℝ (fun z => Bdot_IK z s d) x := fun s d =>
+    ((hBdot_sm s d).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hPd : ∀ s d a : Fin 4, DifferentiableAt ℝ (fun z => P_IK z s d a) x := fun s d a =>
+    ((hP_sm s d a).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hWd : ∀ s r m n : Fin 4, DifferentiableAt ℝ (fun z => W_IK z s r m n) x := fun s r m n =>
+    ((hW_sm s r m n).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hBRd : ∀ s r m n : Fin 4,
+      DifferentiableAt ℝ (fun z => endomorphAct13_4 B_IK (riemann4 g) z s r m n) x :=
+    fun s r m n => ((hBR_sm s r m n).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hdRd : ∀ s r m n : Fin 4, DifferentiableAt ℝ (fun z => dR_eff z s r m n) x :=
+    fun s r m n => ((hdR_sm s r m n).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  have hRd : ∀ s r m n : Fin 4, DifferentiableAt ℝ (fun z => riemann4 g z s r m n) x :=
+    fun s r m n => ((hR_sm s r m n).contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+  -- 2. ∇_{L₀} (∇_c Ḃ_IK)
+  have h2 : ∀ c σ ν : Fin 4,
+      ∑ μ : Fin 4, L₀ x μ * covDeriv2_11_4 g Bdot_IK x μ c σ ν =
+        (∑ μ : Fin 4, ∑ ρ : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ * L₀ x ρ * dR_eff x σ ρ μ ν +
+           L₀ x μ * covDerivVec10_4 g L₀ x c ρ * dR_eff x σ ρ μ ν +
+           L₀ x μ * L₀ x ρ *
+             (covDeriv13_4 g W_IK x c σ ρ μ ν -
+              endomorphAct13_4 (fun z s l => covDeriv11_4 g B_IK z c s l) (riemann4 g) x σ ρ μ ν -
+              endomorphAct13_4 B_IK (fun z s r m n => covDeriv13_4 g (riemann4 g) z c s r m n)
+                x σ ρ μ ν))) -
+        2 * (∑ μ : Fin 4,
+          (covDeriv2Vec10_4 g L₀ x c ν μ * Bdot_IK x σ μ +
+           covDerivVec10_4 g L₀ x ν μ * covDeriv11_4 g Bdot_IK x c σ μ)) -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x c μ * covDeriv11_4 g Bdot_IK x μ σ ν) +
+        ∑ μ : Fin 4, L₀ x μ *
+          ((∑ lam : Fin 4, riemann4 g x σ lam μ c * Bdot_IK x lam ν) -
+           (∑ lam : Fin 4, riemann4 g x lam ν μ c * Bdot_IK x σ lam)) := by
+    intro c σ ν
+    rw [transverse_transport_covDeriv11 hOpen hg hL₀ hBdot_sm hSymm hdet hx c σ ν]
+    let RHS_Bdot : Vec4 → Fin 4 → Fin 4 → ℝ := fun z s n =>
+      (∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ z μ * L₀ z ρ * dR_eff z s ρ μ n) -
+      2 * (∑ μ : Fin 4, covDerivVec10_4 g L₀ z n μ * Bdot_IK z s μ)
+    have hpt_rhs : ∀ z ∈ U, ∀ s n : Fin 4,
+        (∑ μ : Fin 4, L₀ z μ * covDeriv11_4 g Bdot_IK z μ s n) = RHS_Bdot z s n := by
+      intro z hz s n
+      dsimp only [RHS_Bdot, dR_eff, Bdot_IK, W_IK, B_IK]
+      linarith [htrans.2.2.1 z hz s n]
+    have hev_rhs : (fun z => ∑ μ : Fin 4, L₀ z μ * covDeriv11_4 g Bdot_IK z μ σ ν) =ᶠ[nhds x]
+        fun z => RHS_Bdot z σ ν := by
+      filter_upwards [hOpen.mem_nhds hx] with z hz
+      exact hpt_rhs z hz σ ν
+    have hcov_dR : ∀ μ ρ : Fin 4,
+        covDeriv13_4 g dR_eff x c σ ρ μ ν =
+          covDeriv13_4 g W_IK x c σ ρ μ ν -
+          endomorphAct13_4 (fun z s l => covDeriv11_4 g B_IK z c s l) (riemann4 g) x σ ρ μ ν -
+          endomorphAct13_4 B_IK (fun z s r m n => covDeriv13_4 g (riemann4 g) z c s r m n)
+            x σ ρ μ ν := by
+      intro μ ρ
+      have hsub_cov :
+          covDeriv13_4 g dR_eff x c σ ρ μ ν =
+            covDeriv13_4 g W_IK x c σ ρ μ ν -
+            covDeriv13_4 g (endomorphAct13_4 B_IK (riemann4 g)) x c σ ρ μ ν := by
+        unfold covDeriv13_4
+        dsimp only [dR_eff]
+        rw [pderiv4_sub_m16 (hWd σ ρ μ ν) (hBRd σ ρ μ ν) c]
+        simp only [Fin.sum_univ_four]; ring
+      rw [hsub_cov, covDeriv13_endomorphAct13_eq hOpen hB_sm hR_sm hx c σ ρ μ ν]
+      ring
+    have hcov_congr :
+        covDeriv11_4 g (fun z s n => ∑ μ : Fin 4, L₀ z μ * covDeriv11_4 g Bdot_IK z μ s n) x c σ ν =
+          covDeriv11_4 g RHS_Bdot x c σ ν := by
+      unfold covDeriv11_4
+      have hev' : (fun z => ∑ μ : Fin 4, L₀ z μ *
+          (pderiv4 μ (fun w => Bdot_IK w σ ν) z +
+           (∑ lam : Fin 4, christoffel4 g z σ μ lam * Bdot_IK z lam ν) -
+           (∑ lam : Fin 4, christoffel4 g z lam μ ν * Bdot_IK z σ lam))) =ᶠ[nhds x]
+          fun z => RHS_Bdot z σ ν := hev_rhs
+      rw [pderiv4_congr_nhds_m16 hev' c]
+      have hpt' : ∀ s n : Fin 4,
+          (∑ μ : Fin 4, L₀ x μ *
+            (pderiv4 μ (fun w => Bdot_IK w s n) x +
+             (∑ lam : Fin 4, christoffel4 g x s μ lam * Bdot_IK x lam n) -
+             (∑ lam : Fin 4, christoffel4 g x lam μ n * Bdot_IK x s lam))) =
+          RHS_Bdot x s n := hpt_rhs x hx
+      simp_rw [hpt']
+    have hcov_RHS :
+        covDeriv11_4 g (fun z s n => ∑ μ : Fin 4, L₀ z μ * covDeriv11_4 g Bdot_IK z μ s n) x c σ ν =
+          (∑ μ : Fin 4, ∑ ρ : Fin 4,
+            (covDerivVec10_4 g L₀ x c μ * L₀ x ρ * dR_eff x σ ρ μ ν +
+             L₀ x μ * covDerivVec10_4 g L₀ x c ρ * dR_eff x σ ρ μ ν +
+             L₀ x μ * L₀ x ρ * covDeriv13_4 g dR_eff x c σ ρ μ ν)) -
+          2 * (∑ μ : Fin 4,
+            (covDeriv2Vec10_4 g L₀ x c ν μ * Bdot_IK x σ μ +
+             covDerivVec10_4 g L₀ x ν μ * covDeriv11_4 g Bdot_IK x c σ μ)) := by
+      rw [hcov_congr]
+      have hRHS_open :
+          covDeriv11_4 g RHS_Bdot x c σ ν =
+            pderiv4 c (fun z => RHS_Bdot z σ ν) x +
+            (∑ lam : Fin 4, christoffel4 g x σ c lam * RHS_Bdot x lam ν) -
+            (∑ lam : Fin 4, christoffel4 g x lam c ν * RHS_Bdot x σ lam) := rfl
+      rw [hRHS_open]
+      have ht1_d : DifferentiableAt ℝ
+          (fun z => ∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ z μ * L₀ z ρ * dR_eff z σ ρ μ ν) x :=
+        DifferentiableAt.fun_sum fun μ _ => DifferentiableAt.fun_sum fun ρ _ =>
+          ((hL₀d μ).fun_mul (hL₀d ρ)).fun_mul (hdRd σ ρ μ ν)
+      have ht2_d : DifferentiableAt ℝ
+          (fun z => ∑ μ : Fin 4, covDerivVec10_4 g L₀ z ν μ * Bdot_IK z σ μ) x :=
+        DifferentiableAt.fun_sum fun μ _ => (hcovL₀d ν μ).fun_mul (hBdotd σ μ)
+      dsimp only [RHS_Bdot]
+      rw [pderiv4_sub_m16 ht1_d ((differentiableAt_const (2 : ℝ)).fun_mul ht2_d) c,
+          pderiv4_const_mul_m16 (2 : ℝ) ht2_d c,
+          pderiv4_sum_m16 univ (f := fun μ z => ∑ ρ : Fin 4, L₀ z μ * L₀ z ρ * dR_eff z σ ρ μ ν)
+            (fun μ _ => DifferentiableAt.fun_sum fun ρ _ =>
+              ((hL₀d μ).fun_mul (hL₀d ρ)).fun_mul (hdRd σ ρ μ ν)) c,
+          pderiv4_sum_m16 univ (f := fun μ z => covDerivVec10_4 g L₀ z ν μ * Bdot_IK z σ μ)
+            (fun μ _ => (hcovL₀d ν μ).fun_mul (hBdotd σ μ)) c]
+      have hp1 :
+          ∑ μ : Fin 4, pderiv4 c (fun z => ∑ ρ : Fin 4, L₀ z μ * L₀ z ρ * dR_eff z σ ρ μ ν) x =
+            ∑ μ : Fin 4, ∑ ρ : Fin 4,
+              (pderiv4 c (fun z => L₀ z μ) x * L₀ x ρ * dR_eff x σ ρ μ ν +
+               L₀ x μ * pderiv4 c (fun z => L₀ z ρ) x * dR_eff x σ ρ μ ν +
+               L₀ x μ * L₀ x ρ * pderiv4 c (fun z => dR_eff z σ ρ μ ν) x) := by
+        refine Finset.sum_congr rfl fun μ _ => ?_
+        rw [pderiv4_sum_m16 univ (f := fun ρ z => L₀ z μ * L₀ z ρ * dR_eff z σ ρ μ ν)
+          (fun ρ _ => ((hL₀d μ).fun_mul (hL₀d ρ)).fun_mul (hdRd σ ρ μ ν)) c]
+        refine Finset.sum_congr rfl fun ρ _ => ?_
+        rw [pderiv4_mul_m16 ((hL₀d μ).fun_mul (hL₀d ρ)) (hdRd σ ρ μ ν) c,
+            pderiv4_mul_m16 (hL₀d μ) (hL₀d ρ) c]
+        ring
+      have hp2 :
+          ∑ μ : Fin 4, pderiv4 c (fun z => covDerivVec10_4 g L₀ z ν μ * Bdot_IK z σ μ) x =
+            ∑ μ : Fin 4,
+              (pderiv4 c (fun z => covDerivVec10_4 g L₀ z ν μ) x * Bdot_IK x σ μ +
+               covDerivVec10_4 g L₀ x ν μ * pderiv4 c (fun z => Bdot_IK z σ μ) x) :=
+        Finset.sum_congr rfl fun μ _ => pderiv4_mul_m16 (hcovL₀d ν μ) (hBdotd σ μ) c
+      rw [hp1, hp2]
+      let dL : Vec4 → Fin 4 → Fin 4 → ℝ := covDerivVec10_4 g L₀
+      change _ =
+        (∑ μ : Fin 4, ∑ ρ : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ * L₀ x ρ * dR_eff x σ ρ μ ν +
+           L₀ x μ * covDerivVec10_4 g L₀ x c ρ * dR_eff x σ ρ μ ν +
+           L₀ x μ * L₀ x ρ * covDeriv13_4 g dR_eff x c σ ρ μ ν)) -
+        2 * (∑ μ : Fin 4,
+          (covDeriv11_4 g (fun z m n => dL z n m) x c μ ν * Bdot_IK x σ μ +
+           dL x ν μ * covDeriv11_4 g Bdot_IK x c σ μ))
+      unfold covDeriv13_4 covDeriv11_4
+      -- Unfold ONLY the two c-covDerivVec10_4 factors while keeping dL opaque!
+      have hdL_c : ∀ a : Fin 4, covDerivVec10_4 g L₀ x c a =
+          pderiv4 c (fun z => L₀ z a) x + ∑ lam : Fin 4, christoffel4 g x a c lam * L₀ x lam :=
+        fun _ => rfl
+      simp_rw [hdL_c]
+      dsimp only [dL]
+      generalize covDerivVec10_4 g L₀ = dL_fn
+      generalize dR_eff = dR_fn
+      generalize Bdot_IK = Bdot_fn
+      generalize christoffel4 g = Γ_fn
+      simp only [Fin.sum_univ_four]
+      ring
+    rw [hcov_RHS]
+    simp_rw [hcov_dR]
+  -- 3. (1/2) ∇_{L₀} (∇_c P_IK)
+  refine ⟨h1, h2, ?_⟩
+  intro c σ b α
+  rw [transverse_transport_covDeriv12 hOpen hg hL₀ hP_sm hSymm hdet hx c σ b α]
+  let RHS_P : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ := fun z s l a =>
+    2 * (∑ μ : Fin 4, L₀ z μ * W_IK z s l μ a) +
+    2 * (∑ μ : Fin 4, ∑ lam : Fin 4, L₀ z μ *
+      (B_IK z lam μ * riemann4 g z s l lam a + B_IK z lam a * riemann4 g z s l μ lam)) -
+    (∑ μ : Fin 4, covDerivVec10_4 g L₀ z a μ * P_IK z s l μ)
+  have hpt_P : ∀ z ∈ U, ∀ s l a : Fin 4,
+      (∑ μ : Fin 4, L₀ z μ * covDeriv12_4 g P_IK z μ s l a) = RHS_P z s l a := by
+    intro z hz s l a
+    dsimp only [RHS_P, P_IK, W_IK, B_IK]
+    linarith [htrans.2.2.2 z hz s l a]
+  have hev_P : (fun z => ∑ μ : Fin 4, L₀ z μ * covDeriv12_4 g P_IK z μ σ b α) =ᶠ[nhds x]
+      fun z => RHS_P z σ b α := by
+    filter_upwards [hOpen.mem_nhds hx] with z hz
+    exact hpt_P z hz σ b α
+  have hcovP_congr :
+      covDeriv12_4 g (fun z s l a => ∑ μ : Fin 4, L₀ z μ * covDeriv12_4 g P_IK z μ s l a)
+        x c σ b α =
+        covDeriv12_4 g RHS_P x c σ b α := by
+    unfold covDeriv12_4
+    have hev' : (fun z => ∑ μ : Fin 4, L₀ z μ *
+        (pderiv4 μ (fun w => P_IK w σ b α) z +
+         (∑ lam : Fin 4, christoffel4 g z σ μ lam * P_IK z lam b α) -
+         (∑ lam : Fin 4, christoffel4 g z lam μ b * P_IK z σ lam α) -
+         (∑ lam : Fin 4, christoffel4 g z lam μ α * P_IK z σ b lam))) =ᶠ[nhds x]
+        fun z => RHS_P z σ b α := hev_P
+    rw [pderiv4_congr_nhds_m16 hev' c]
+    have hpt' : ∀ s l a : Fin 4,
+        (∑ μ : Fin 4, L₀ x μ *
+          (pderiv4 μ (fun w => P_IK w s l a) x +
+           (∑ lam : Fin 4, christoffel4 g x s μ lam * P_IK x lam l a) -
+           (∑ lam : Fin 4, christoffel4 g x lam μ l * P_IK x s lam a) -
+           (∑ lam : Fin 4, christoffel4 g x lam μ a * P_IK x s l lam))) =
+        RHS_P x s l a := hpt_P x hx
+    simp_rw [hpt']
+  have hcov_RHSP :
+      (1 / 2 : ℝ) *
+        covDeriv12_4 g (fun z s l a => ∑ μ : Fin 4, L₀ z μ * covDeriv12_4 g P_IK z μ s l a)
+          x c σ b α =
+        (∑ μ : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ * W_IK x σ b μ α +
+           L₀ x μ * covDeriv13_4 g W_IK x c σ b μ α)) +
+        (∑ μ : Fin 4, ∑ lam : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ *
+            (B_IK x lam μ * riemann4 g x σ b lam α + B_IK x lam α * riemann4 g x σ b μ lam) +
+           L₀ x μ *
+            (covDeriv11_4 g B_IK x c lam μ * riemann4 g x σ b lam α +
+             B_IK x lam μ * covDeriv13_4 g (riemann4 g) x c σ b lam α +
+             covDeriv11_4 g B_IK x c lam α * riemann4 g x σ b μ lam +
+             B_IK x lam α * covDeriv13_4 g (riemann4 g) x c σ b μ lam))) -
+        (1 / 2 : ℝ) * (∑ μ : Fin 4,
+          (covDeriv2Vec10_4 g L₀ x c α μ * P_IK x σ b μ +
+           covDerivVec10_4 g L₀ x α μ * covDeriv12_4 g P_IK x c σ b μ)) := by
+    rw [hcovP_congr]
+    have hRHSP_open :
+        covDeriv12_4 g RHS_P x c σ b α =
+          pderiv4 c (fun z => RHS_P z σ b α) x +
+          (∑ lam : Fin 4, christoffel4 g x σ c lam * RHS_P x lam b α) -
+          (∑ lam : Fin 4, christoffel4 g x lam c b * RHS_P x σ lam α) -
+          (∑ lam : Fin 4, christoffel4 g x lam c α * RHS_P x σ b lam) := rfl
+    rw [hRHSP_open]
+    have ht1_d : DifferentiableAt ℝ (fun z => ∑ μ : Fin 4, L₀ z μ * W_IK z σ b μ α) x :=
+      DifferentiableAt.fun_sum fun μ _ => (hL₀d μ).fun_mul (hWd σ b μ α)
+    have ht2_d : DifferentiableAt ℝ
+        (fun z => ∑ μ : Fin 4, ∑ lam : Fin 4, L₀ z μ *
+          (B_IK z lam μ * riemann4 g z σ b lam α + B_IK z lam α * riemann4 g z σ b μ lam)) x :=
+      DifferentiableAt.fun_sum fun μ _ => DifferentiableAt.fun_sum fun lam _ =>
+        (hL₀d μ).fun_mul (((hBd lam μ).fun_mul (hRd σ b lam α)).fun_add
+          ((hBd lam α).fun_mul (hRd σ b μ lam)))
+    have ht3_d : DifferentiableAt ℝ
+        (fun z => ∑ μ : Fin 4, covDerivVec10_4 g L₀ z α μ * P_IK z σ b μ) x :=
+      DifferentiableAt.fun_sum fun μ _ => (hcovL₀d α μ).fun_mul (hPd σ b μ)
+    dsimp only [RHS_P]
+    rw [pderiv4_sub_m16
+          (((differentiableAt_const (2 : ℝ)).fun_mul ht1_d).fun_add
+            ((differentiableAt_const (2 : ℝ)).fun_mul ht2_d)) ht3_d c,
+        pderiv4_add_m16
+          ((differentiableAt_const (2 : ℝ)).fun_mul ht1_d)
+          ((differentiableAt_const (2 : ℝ)).fun_mul ht2_d) c,
+        pderiv4_const_mul_m16 (2 : ℝ) ht1_d c,
+        pderiv4_const_mul_m16 (2 : ℝ) ht2_d c,
+        pderiv4_sum_m16 univ (f := fun μ z => L₀ z μ * W_IK z σ b μ α)
+          (fun μ _ => (hL₀d μ).fun_mul (hWd σ b μ α)) c,
+        pderiv4_sum_m16 univ
+          (f := fun μ z => ∑ lam : Fin 4, L₀ z μ *
+            (B_IK z lam μ * riemann4 g z σ b lam α + B_IK z lam α * riemann4 g z σ b μ lam))
+          (fun μ _ => DifferentiableAt.fun_sum fun lam _ =>
+            (hL₀d μ).fun_mul (((hBd lam μ).fun_mul (hRd σ b lam α)).fun_add
+              ((hBd lam α).fun_mul (hRd σ b μ lam)))) c,
+        pderiv4_sum_m16 univ (f := fun μ z => covDerivVec10_4 g L₀ z α μ * P_IK z σ b μ)
+          (fun μ _ => (hcovL₀d α μ).fun_mul (hPd σ b μ)) c]
+    have hp1 :
+        ∑ μ : Fin 4, pderiv4 c (fun z => L₀ z μ * W_IK z σ b μ α) x =
+          ∑ μ : Fin 4, (pderiv4 c (fun z => L₀ z μ) x * W_IK x σ b μ α +
+            L₀ x μ * pderiv4 c (fun z => W_IK z σ b μ α) x) :=
+      Finset.sum_congr rfl fun μ _ => pderiv4_mul_m16 (hL₀d μ) (hWd σ b μ α) c
+    have hp2 :
+        ∑ μ : Fin 4, pderiv4 c
+          (fun z => ∑ lam : Fin 4, L₀ z μ *
+            (B_IK z lam μ * riemann4 g z σ b lam α + B_IK z lam α * riemann4 g z σ b μ lam)) x =
+          ∑ μ : Fin 4, ∑ lam : Fin 4,
+            (pderiv4 c (fun z => L₀ z μ) x *
+              (B_IK x lam μ * riemann4 g x σ b lam α + B_IK x lam α * riemann4 g x σ b μ lam) +
+             L₀ x μ *
+              (pderiv4 c (fun z => B_IK z lam μ) x * riemann4 g x σ b lam α +
+               B_IK x lam μ * pderiv4 c (fun z => riemann4 g z σ b lam α) x +
+               pderiv4 c (fun z => B_IK z lam α) x * riemann4 g x σ b μ lam +
+               B_IK x lam α * pderiv4 c (fun z => riemann4 g z σ b μ lam) x)) := by
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      rw [pderiv4_sum_m16 univ
+        (f := fun lam z => L₀ z μ *
+          (B_IK z lam μ * riemann4 g z σ b lam α + B_IK z lam α * riemann4 g z σ b μ lam))
+        (fun lam _ => (hL₀d μ).fun_mul (((hBd lam μ).fun_mul (hRd σ b lam α)).fun_add
+          ((hBd lam α).fun_mul (hRd σ b μ lam)))) c]
+      refine Finset.sum_congr rfl fun lam _ => ?_
+      rw [pderiv4_mul_m16 (hL₀d μ)
+            (((hBd lam μ).fun_mul (hRd σ b lam α)).fun_add ((hBd lam α).fun_mul (hRd σ b μ lam))) c,
+          pderiv4_add_m16 ((hBd lam μ).fun_mul (hRd σ b lam α))
+            ((hBd lam α).fun_mul (hRd σ b μ lam)) c,
+          pderiv4_mul_m16 (hBd lam μ) (hRd σ b lam α) c,
+          pderiv4_mul_m16 (hBd lam α) (hRd σ b μ lam) c]
+      ring
+    have hp3 :
+        ∑ μ : Fin 4, pderiv4 c (fun z => covDerivVec10_4 g L₀ z α μ * P_IK z σ b μ) x =
+          ∑ μ : Fin 4, (pderiv4 c (fun z => covDerivVec10_4 g L₀ z α μ) x * P_IK x σ b μ +
+            covDerivVec10_4 g L₀ x α μ * pderiv4 c (fun z => P_IK z σ b μ) x) :=
+      Finset.sum_congr rfl fun μ _ => pderiv4_mul_m16 (hcovL₀d α μ) (hPd σ b μ) c
+    rw [hp1, hp2, hp3]
+    have hpartW := covDeriv12_L0W_alg
+      (L₀ x) (fun μ => pderiv4 c (fun z => L₀ z μ) x)
+      (W_IK x) (fun s r m n => pderiv4 c (fun z => W_IK z s r m n) x)
+      (christoffel4 g x) c σ b α
+    have hpartP := covDeriv12_dLP_alg
+      (covDerivVec10_4 g L₀ x) (fun a m => pderiv4 c (fun z => covDerivVec10_4 g L₀ z a m) x)
+      (P_IK x) (fun s l a => pderiv4 c (fun z => P_IK z s l a) x)
+      (christoffel4 g x) c σ b α
+    have hpartBR1 := covDeriv12_L0BR_part1_alg
+      (L₀ x) (fun μ => pderiv4 c (fun z => L₀ z μ) x)
+      (B_IK x) (fun s l => pderiv4 c (fun z => B_IK z s l) x)
+      (riemann4 g x) (fun s r m n => pderiv4 c (fun z => riemann4 g z s r m n) x)
+      (christoffel4 g x) c σ b α
+    have hpartBR2 := covDeriv12_L0BR_part2_alg
+      (L₀ x) (fun μ => pderiv4 c (fun z => L₀ z μ) x)
+      (B_IK x) (fun s l => pderiv4 c (fun z => B_IK z s l) x)
+      (riemann4 g x) (fun s r m n => pderiv4 c (fun z => riemann4 g z s r m n) x)
+      (christoffel4 g x) c σ b α
+    have hsplit_lhs := covDeriv12_split_lhs_alg
+      (L₀ x) (fun μ => pderiv4 c (fun z => L₀ z μ) x)
+      (W_IK x) (fun s r m n => pderiv4 c (fun z => W_IK z s r m n) x)
+      (riemann4 g x) (fun s r m n => pderiv4 c (fun z => riemann4 g z s r m n) x)
+      (B_IK x) (fun s l => pderiv4 c (fun z => B_IK z s l) x)
+      (covDerivVec10_4 g L₀ x) (fun a m => pderiv4 c (fun z => covDerivVec10_4 g L₀ z a m) x)
+      (P_IK x) (fun s l a => pderiv4 c (fun z => P_IK z s l a) x)
+      (christoffel4 g x) c σ b α
+    rw [hsplit_lhs, hpartW, hpartBR1, hpartBR2, hpartP]
+    have hmergeBR :
+        (∑ μ : Fin 4, ∑ lam : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ * (B_IK x lam μ * riemann4 g x σ b lam α) +
+           L₀ x μ *
+             (covDeriv11_4 g B_IK x c lam μ * riemann4 g x σ b lam α +
+              B_IK x lam μ * covDeriv13_4 g (riemann4 g) x c σ b lam α))) +
+        (∑ μ : Fin 4, ∑ lam : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ * (B_IK x lam α * riemann4 g x σ b μ lam) +
+           L₀ x μ *
+             (covDeriv11_4 g B_IK x c lam α * riemann4 g x σ b μ lam +
+              B_IK x lam α * covDeriv13_4 g (riemann4 g) x c σ b μ lam))) =
+        ∑ μ : Fin 4, ∑ lam : Fin 4,
+          (covDerivVec10_4 g L₀ x c μ *
+            (B_IK x lam μ * riemann4 g x σ b lam α + B_IK x lam α * riemann4 g x σ b μ lam) +
+           L₀ x μ *
+            (covDeriv11_4 g B_IK x c lam μ * riemann4 g x σ b lam α +
+             B_IK x lam μ * covDeriv13_4 g (riemann4 g) x c σ b lam α +
+             covDeriv11_4 g B_IK x c lam α * riemann4 g x σ b μ lam +
+             B_IK x lam α * covDeriv13_4 g (riemann4 g) x c σ b μ lam)) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun lam _ => by ring
+    change (∑ μ : Fin 4,
+              (covDerivVec10_4 g L₀ x c μ * W_IK x σ b μ α +
+               L₀ x μ * covDeriv13_4 g W_IK x c σ b μ α)) +
+           (∑ μ : Fin 4, ∑ lam : Fin 4,
+              (covDerivVec10_4 g L₀ x c μ * (B_IK x lam μ * riemann4 g x σ b lam α) +
+               L₀ x μ *
+                 (covDeriv11_4 g B_IK x c lam μ * riemann4 g x σ b lam α +
+                  B_IK x lam μ * covDeriv13_4 g (riemann4 g) x c σ b lam α))) +
+           (∑ μ : Fin 4, ∑ lam : Fin 4,
+              (covDerivVec10_4 g L₀ x c μ * (B_IK x lam α * riemann4 g x σ b μ lam) +
+               L₀ x μ *
+                 (covDeriv11_4 g B_IK x c lam α * riemann4 g x σ b μ lam +
+                  B_IK x lam α * covDeriv13_4 g (riemann4 g) x c σ b μ lam))) -
+           (1 / 2 : ℝ) * (∑ μ : Fin 4,
+              (covDeriv2Vec10_4 g L₀ x c α μ * P_IK x σ b μ +
+               covDerivVec10_4 g L₀ x α μ * covDeriv12_4 g P_IK x c σ b μ)) = _
+    linarith [hmergeBR]
+  linarith [hcov_RHSP]
+
+/-! ### 14. Two-Sided Quintic Hermite `C²` Radial Carleman Cutoff and 3D Coupled Singular Wave–Transport Unique Continuation (`0 sorry`) -/
+
+/-- Quintic Hermite `C²` step function `0` on `(-∞, 0]`, `10 s³ - 15 s⁴ + 6 s⁵` on `(0, 1)`, and
+`1` on `[1, ∞)`. -/
+def hermiteStepC2 (s : ℝ) : ℝ :=
+  if s ≤ 0 then 0 else if 1 ≤ s then 1 else s ^ 3 * (10 - 15 * s + 6 * s ^ 2)
+
+/-- First derivative `30 s² (1 - s)²` (clamped to `0` outside `(0, 1)`) of `hermiteStepC2`. -/
+def hermiteStepC2Deriv (s : ℝ) : ℝ :=
+  if s ≤ 0 then 0 else if 1 ≤ s then 0 else 30 * s ^ 2 * (1 - s) ^ 2
+
+/-- Second derivative `60 s (1 - s) (1 - 2 s)` (clamped to `0` outside `(0, 1)`) of `hermiteStepC2`. -/
+def hermiteStepC2Deriv2 (s : ℝ) : ℝ :=
+  if s ≤ 0 then 0 else if 1 ≤ s then 0 else 60 * s * (1 - s) * (1 - 2 * s)
+
+lemma hermiteStepC2_symm (s : ℝ) : hermiteStepC2 (1 - s) = 1 - hermiteStepC2 s := by
+  unfold hermiteStepC2
+  by_cases hs0 : s ≤ 0
+  · have h1 : ¬ (1 - s ≤ 0) := by linarith
+    have h2 : 1 ≤ 1 - s := by linarith
+    simp [hs0, h1, h2]
+  · by_cases hs1 : 1 ≤ s
+    · by_cases h1 : 1 - s ≤ 0
+      · simp [hs0, hs1, h1]
+      · exfalso; linarith
+    · have h1 : ¬ (1 - s ≤ 0) := by linarith
+      have h2 : ¬ (1 ≤ 1 - s) := by linarith
+      simp only [hs0, hs1, h1, h2, ↓reduceIte]
+      ring
+
+lemma hermiteStepC2Deriv_symm (s : ℝ) : hermiteStepC2Deriv (1 - s) = hermiteStepC2Deriv s := by
+  unfold hermiteStepC2Deriv
+  by_cases hs0 : s ≤ 0
+  · by_cases h1 : 1 - s ≤ 0
+    · exfalso; linarith
+    · have h2 : 1 ≤ 1 - s := by linarith
+      simp [hs0, h1, h2]
+  · by_cases hs1 : 1 ≤ s
+    · by_cases h1 : 1 - s ≤ 0
+      · simp [hs0, hs1, h1]
+      · exfalso; linarith
+    · have h1 : ¬ (1 - s ≤ 0) := by linarith
+      have h2 : ¬ (1 ≤ 1 - s) := by linarith
+      simp only [hs0, hs1, h1, h2, ↓reduceIte]
+      ring
+
+lemma hermiteStepC2_bounds (s : ℝ) :
+    0 ≤ hermiteStepC2 s ∧ hermiteStepC2 s ≤ 1 ∧
+    |hermiteStepC2Deriv s| ≤ 2 ∧ |hermiteStepC2Deriv2 s| ≤ 16 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold hermiteStepC2
+    split_ifs with h0 h1
+    · norm_num
+    · norm_num
+    · have hs_pos : 0 < s := lt_of_not_ge h0
+      have hpoly : 0 ≤ 10 - 15 * s + 6 * s ^ 2 := by
+        nlinarith [sq_nonneg (s - 5 / 4)]
+      exact mul_nonneg (pow_nonneg hs_pos.le 3) hpoly
+  · have hsym := hermiteStepC2_symm s
+    have hnn : 0 ≤ hermiteStepC2 (1 - s) := by
+      unfold hermiteStepC2
+      split_ifs with h0 h1
+      · norm_num
+      · norm_num
+      · have hs_pos : 0 < 1 - s := lt_of_not_ge h0
+        have hpoly : 0 ≤ 10 - 15 * (1 - s) + 6 * (1 - s) ^ 2 := by
+          nlinarith [sq_nonneg ((1 - s) - 5 / 4)]
+        exact mul_nonneg (pow_nonneg hs_pos.le 3) hpoly
+    linarith
+  · unfold hermiteStepC2Deriv
+    split_ifs with h0 h1
+    · simp
+    · simp
+    · have hs0 : 0 < s := lt_of_not_ge h0
+      have hs1 : s < 1 := lt_of_not_ge h1
+      have hnn : 0 ≤ 30 * s ^ 2 * (1 - s) ^ 2 := by positivity
+      rw [abs_of_nonneg hnn]
+      have ham : s * (1 - s) ≤ 1 / 4 := by nlinarith [sq_nonneg (s - 1 / 2)]
+      have hsq : s ^ 2 * (1 - s) ^ 2 ≤ (1 / 4) ^ 2 := by
+        have h1' : s ^ 2 * (1 - s) ^ 2 = (s * (1 - s)) ^ 2 := by ring
+        rw [h1']
+        exact pow_le_pow_left₀ (by positivity) ham 2
+      linarith
+  · unfold hermiteStepC2Deriv2
+    split_ifs with h0 h1
+    · simp
+    · simp
+    · have hs0 : 0 < s := lt_of_not_ge h0
+      have hs1 : s < 1 := lt_of_not_ge h1
+      have hprod : s * (1 - s) ≤ 1 / 4 := by nlinarith [sq_nonneg (s - 1 / 2)]
+      have habs2 : |1 - 2 * s| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+      calc |60 * s * (1 - s) * (1 - 2 * s)|
+          = (60 * (s * (1 - s))) * |1 - 2 * s| := by
+              have hpos : 0 ≤ 60 * s * (1 - s) := by nlinarith
+              rw [abs_mul, abs_of_nonneg hpos]; ring
+        _ ≤ (60 * (1 / 4)) * 1 :=
+              mul_le_mul (by linarith) habs2 (abs_nonneg _) (by norm_num)
+        _ ≤ 16 := by norm_num
+
+private lemma tendsto_const_mul_abs_nhdsWithin_zero (C : ℝ) :
+    Tendsto (fun t : ℝ => C * |t|) (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
+  have hc : Continuous (fun t : ℝ => C * |t|) := continuous_const.mul continuous_abs
+  have ht := hc.tendsto (0 : ℝ)
+  simp only [abs_zero, mul_zero] at ht
+  exact ht.mono_left nhdsWithin_le_nhds
+
+lemma hasDerivAt_hermiteStepC2 (s : ℝ) :
+    HasDerivAt hermiteStepC2 (hermiteStepC2Deriv s) s := by
+  by_cases hs_neg : s < 0
+  · have hev : hermiteStepC2 =ᶠ[nhds s] fun _ => (0 : ℝ) := by
+      filter_upwards [Iio_mem_nhds hs_neg] with z (hz : z < 0)
+      unfold hermiteStepC2; simp [le_of_lt hz]
+    have hval : hermiteStepC2Deriv s = 0 := by unfold hermiteStepC2Deriv; simp [le_of_lt hs_neg]
+    rw [hval]
+    exact (hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq hev
+  · by_cases hs_gt1 : 1 < s
+    · have hev : hermiteStepC2 =ᶠ[nhds s] fun _ => (1 : ℝ) := by
+        filter_upwards [Ioi_mem_nhds hs_gt1] with z (hz : 1 < z)
+        unfold hermiteStepC2
+        have hnot0 : ¬ (z ≤ 0) := by linarith
+        simp [hnot0, le_of_lt hz]
+      have hval : hermiteStepC2Deriv s = 0 := by
+        unfold hermiteStepC2Deriv
+        have hnot0 : ¬ (s ≤ 0) := by linarith
+        simp [hnot0, le_of_lt hs_gt1]
+      rw [hval]
+      exact (hasDerivAt_const s (1 : ℝ)).congr_of_eventuallyEq hev
+    · by_cases hs0 : s = 0
+      · subst hs0
+        have hval : hermiteStepC2Deriv 0 = 0 := by unfold hermiteStepC2Deriv; simp
+        rw [hval, hasDerivAt_iff_tendsto_slope_zero]
+        have hquad : ∀ t : ℝ, |hermiteStepC2 t| ≤ 31 * t ^ 2 := by
+          intro t
+          unfold hermiteStepC2
+          split_ifs with h0 h1
+          · simp; positivity
+          · rw [abs_one]; nlinarith [sq_nonneg (t - 1)]
+          · have ht0 : 0 < t := lt_of_not_ge h0
+            have ht1 : t < 1 := lt_of_not_ge h1
+            have hpoly : |10 - 15 * t + 6 * t ^ 2| ≤ 31 :=
+              abs_le.mpr ⟨by nlinarith [sq_nonneg t], by nlinarith [sq_nonneg t]⟩
+            calc |t ^ 3 * (10 - 15 * t + 6 * t ^ 2)|
+                = t ^ 2 * (t * |10 - 15 * t + 6 * t ^ 2|) := by
+                    rw [abs_mul, abs_of_pos (pow_pos ht0 3)]; ring
+              _ ≤ t ^ 2 * (1 * 31) := mul_le_mul_of_nonneg_left
+                    (mul_le_mul ht1.le hpoly (abs_nonneg _) zero_le_one) (sq_nonneg t)
+              _ = 31 * t ^ 2 := by ring
+        have h0_val : hermiteStepC2 0 = 0 := by unfold hermiteStepC2; simp
+        refine squeeze_zero_norm' ?_ (tendsto_const_mul_abs_nhdsWithin_zero 31)
+        filter_upwards [self_mem_nhdsWithin] with t ht
+        have ht_ne : t ≠ 0 := ht
+        simp only [zero_add, h0_val, sub_zero, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_inv]
+        calc |t|⁻¹ * |hermiteStepC2 t|
+            ≤ |t|⁻¹ * (31 * t ^ 2) :=
+                mul_le_mul_of_nonneg_left (hquad t) (inv_nonneg.mpr (abs_nonneg t))
+          _ = 31 * |t| := by
+                have hsq : t ^ 2 = |t| ^ 2 := (sq_abs t).symm
+                rw [hsq]; field_simp [abs_ne_zero.mpr ht_ne]
+      · by_cases hs1 : s = 1
+        · subst hs1
+          have hval : hermiteStepC2Deriv 1 = 0 := by unfold hermiteStepC2Deriv; norm_num
+          rw [hval, hasDerivAt_iff_tendsto_slope_zero]
+          have hquad1 : ∀ t : ℝ, |hermiteStepC2 (1 + t) - 1| ≤ 31 * t ^ 2 := by
+            intro t
+            have hsym := hermiteStepC2_symm (-t)
+            have h1t : 1 - (-t) = 1 + t := by ring
+            rw [h1t] at hsym
+            have hdiff : hermiteStepC2 (1 + t) - 1 = - hermiteStepC2 (-t) := by linarith
+            rw [hdiff, abs_neg]
+            unfold hermiteStepC2
+            split_ifs with h0 h1'
+            · simp; positivity
+            · rw [abs_one]; nlinarith [sq_nonneg (-t - 1)]
+            · have ht0 : 0 < -t := lt_of_not_ge h0
+              have ht1 : -t < 1 := lt_of_not_ge h1'
+              have hpoly : |10 - 15 * (-t) + 6 * (-t) ^ 2| ≤ 31 :=
+                abs_le.mpr ⟨by nlinarith [sq_nonneg t], by nlinarith [sq_nonneg t]⟩
+              calc |(-t) ^ 3 * (10 - 15 * (-t) + 6 * (-t) ^ 2)|
+                  = t ^ 2 * ((-t) * |10 - 15 * (-t) + 6 * (-t) ^ 2|) := by
+                      rw [abs_mul, abs_of_pos (pow_pos ht0 3)]; ring
+                _ ≤ t ^ 2 * (1 * 31) := mul_le_mul_of_nonneg_left
+                      (mul_le_mul ht1.le hpoly (abs_nonneg _) zero_le_one) (sq_nonneg t)
+                _ = 31 * t ^ 2 := by ring
+          have h1_val : hermiteStepC2 1 = 1 := by unfold hermiteStepC2; norm_num
+          refine squeeze_zero_norm' ?_ (tendsto_const_mul_abs_nhdsWithin_zero 31)
+          filter_upwards [self_mem_nhdsWithin] with t ht
+          have ht_ne : t ≠ 0 := ht
+          simp only [h1_val, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_inv]
+          calc |t|⁻¹ * |hermiteStepC2 (1 + t) - 1|
+              ≤ |t|⁻¹ * (31 * t ^ 2) :=
+                  mul_le_mul_of_nonneg_left (hquad1 t) (inv_nonneg.mpr (abs_nonneg t))
+            _ = 31 * |t| := by
+                  have hsq : t ^ 2 = |t| ^ 2 := (sq_abs t).symm
+                  rw [hsq]; field_simp [abs_ne_zero.mpr ht_ne]
+        · have hs_pos : 0 < s := lt_of_le_of_ne (le_of_not_gt hs_neg) (Ne.symm hs0)
+          have hs_lt1 : s < 1 := lt_of_le_of_ne (le_of_not_gt hs_gt1) hs1
+          have hev : hermiteStepC2 =ᶠ[nhds s]
+              fun z : ℝ => 10 * z ^ 3 - 15 * z ^ 4 + 6 * z ^ 5 := by
+            filter_upwards [Ioo_mem_nhds hs_pos hs_lt1] with z hz
+            unfold hermiteStepC2
+            simp only [not_le.mpr hz.1, not_le.mpr hz.2, ↓reduceIte]; ring
+          have hpoly_d : HasDerivAt (fun z : ℝ => 10 * z ^ 3 - 15 * z ^ 4 + 6 * z ^ 5)
+              (30 * s ^ 2 * (1 - s) ^ 2) s := by
+            have hd3 : HasDerivAt (fun z : ℝ => 10 * z ^ 3) (10 * (3 * s ^ 2)) s := by
+              simpa using ((hasDerivAt_id s).pow 3).const_mul 10
+            have hd4 : HasDerivAt (fun z : ℝ => 15 * z ^ 4) (15 * (4 * s ^ 3)) s := by
+              simpa using ((hasDerivAt_id s).pow 4).const_mul 15
+            have hd5 : HasDerivAt (fun z : ℝ => 6 * z ^ 5) (6 * (5 * s ^ 4)) s := by
+              simpa using ((hasDerivAt_id s).pow 5).const_mul 6
+            convert (hd3.sub hd4).add hd5 using 1; ring
+          have hval : hermiteStepC2Deriv s = 30 * s ^ 2 * (1 - s) ^ 2 := by
+            unfold hermiteStepC2Deriv
+            simp [not_le.mpr hs_pos, not_le.mpr hs_lt1]
+          rw [hval]
+          exact hpoly_d.congr_of_eventuallyEq hev
+
+lemma hasDerivAt_hermiteStepC2Deriv (s : ℝ) :
+    HasDerivAt hermiteStepC2Deriv (hermiteStepC2Deriv2 s) s := by
+  by_cases hs_neg : s < 0
+  · have hev : hermiteStepC2Deriv =ᶠ[nhds s] fun _ => (0 : ℝ) := by
+      filter_upwards [Iio_mem_nhds hs_neg] with z (hz : z < 0)
+      unfold hermiteStepC2Deriv; simp [le_of_lt hz]
+    have hval : hermiteStepC2Deriv2 s = 0 := by unfold hermiteStepC2Deriv2; simp [le_of_lt hs_neg]
+    rw [hval]
+    exact (hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq hev
+  · by_cases hs_gt1 : 1 < s
+    · have hev : hermiteStepC2Deriv =ᶠ[nhds s] fun _ => (0 : ℝ) := by
+        filter_upwards [Ioi_mem_nhds hs_gt1] with z (hz : 1 < z)
+        unfold hermiteStepC2Deriv
+        have hnot0 : ¬ (z ≤ 0) := by linarith
+        simp [hnot0, le_of_lt hz]
+      have hval : hermiteStepC2Deriv2 s = 0 := by
+        unfold hermiteStepC2Deriv2
+        have hnot0 : ¬ (s ≤ 0) := by linarith
+        simp [hnot0, le_of_lt hs_gt1]
+      rw [hval]
+      exact (hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq hev
+    · by_cases hs0 : s = 0
+      · subst hs0
+        have hval : hermiteStepC2Deriv2 0 = 0 := by unfold hermiteStepC2Deriv2; simp
+        rw [hval, hasDerivAt_iff_tendsto_slope_zero]
+        have hquad : ∀ t : ℝ, |hermiteStepC2Deriv t| ≤ 30 * t ^ 2 := by
+          intro t
+          unfold hermiteStepC2Deriv
+          split_ifs with h0 h1
+          · simp; positivity
+          · simp; positivity
+          · have ht0 : 0 < t := lt_of_not_ge h0
+            have ht1 : t < 1 := lt_of_not_ge h1
+            rw [abs_of_nonneg (by positivity)]
+            have h1s : (1 - t) ^ 2 ≤ 1 := by nlinarith
+            nlinarith [sq_nonneg t]
+        have h0_val : hermiteStepC2Deriv 0 = 0 := by unfold hermiteStepC2Deriv; simp
+        refine squeeze_zero_norm' ?_ (tendsto_const_mul_abs_nhdsWithin_zero 30)
+        filter_upwards [self_mem_nhdsWithin] with t ht
+        have ht_ne : t ≠ 0 := ht
+        simp only [zero_add, h0_val, sub_zero, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_inv]
+        calc |t|⁻¹ * |hermiteStepC2Deriv t|
+            ≤ |t|⁻¹ * (30 * t ^ 2) :=
+                mul_le_mul_of_nonneg_left (hquad t) (inv_nonneg.mpr (abs_nonneg t))
+          _ = 30 * |t| := by
+                have hsq : t ^ 2 = |t| ^ 2 := (sq_abs t).symm
+                rw [hsq]; field_simp [abs_ne_zero.mpr ht_ne]
+      · by_cases hs1 : s = 1
+        · subst hs1
+          have hval : hermiteStepC2Deriv2 1 = 0 := by unfold hermiteStepC2Deriv2; norm_num
+          rw [hval, hasDerivAt_iff_tendsto_slope_zero]
+          have hquad1 : ∀ t : ℝ, |hermiteStepC2Deriv (1 + t)| ≤ 30 * t ^ 2 := by
+            intro t
+            have hsym := hermiteStepC2Deriv_symm (-t)
+            have h1t : 1 - (-t) = 1 + t := by ring
+            rw [h1t] at hsym
+            rw [hsym]
+            unfold hermiteStepC2Deriv
+            split_ifs with h0 h1'
+            · simp; positivity
+            · simp; positivity
+            · have ht0 : 0 < -t := lt_of_not_ge h0
+              have ht1 : -t < 1 := lt_of_not_ge h1'
+              rw [abs_of_nonneg (by positivity)]
+              have h1s : (1 - (-t)) ^ 2 ≤ 1 := by nlinarith
+              nlinarith [sq_nonneg t]
+          have h1_val : hermiteStepC2Deriv 1 = 0 := by unfold hermiteStepC2Deriv; norm_num
+          refine squeeze_zero_norm' ?_ (tendsto_const_mul_abs_nhdsWithin_zero 30)
+          filter_upwards [self_mem_nhdsWithin] with t ht
+          have ht_ne : t ≠ 0 := ht
+          simp only [h1_val, sub_zero, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_inv]
+          calc |t|⁻¹ * |hermiteStepC2Deriv (1 + t)|
+              ≤ |t|⁻¹ * (30 * t ^ 2) :=
+                  mul_le_mul_of_nonneg_left (hquad1 t) (inv_nonneg.mpr (abs_nonneg t))
+            _ = 30 * |t| := by
+                  have hsq : t ^ 2 = |t| ^ 2 := (sq_abs t).symm
+                  rw [hsq]; field_simp [abs_ne_zero.mpr ht_ne]
+        · have hs_pos : 0 < s := lt_of_le_of_ne (le_of_not_gt hs_neg) (Ne.symm hs0)
+          have hs_lt1 : s < 1 := lt_of_le_of_ne (le_of_not_gt hs_gt1) hs1
+          have hev : hermiteStepC2Deriv =ᶠ[nhds s]
+              fun z : ℝ => 30 * z ^ 2 - 60 * z ^ 3 + 30 * z ^ 4 := by
+            filter_upwards [Ioo_mem_nhds hs_pos hs_lt1] with z hz
+            unfold hermiteStepC2Deriv
+            simp only [not_le.mpr hz.1, not_le.mpr hz.2, ↓reduceIte]; ring
+          have hpoly_d : HasDerivAt (fun z : ℝ => 30 * z ^ 2 - 60 * z ^ 3 + 30 * z ^ 4)
+              (60 * s * (1 - s) * (1 - 2 * s)) s := by
+            have hd2 : HasDerivAt (fun z : ℝ => 30 * z ^ 2) (30 * (2 * s ^ 1)) s := by
+              simpa using ((hasDerivAt_id s).pow 2).const_mul 30
+            have hd3 : HasDerivAt (fun z : ℝ => 60 * z ^ 3) (60 * (3 * s ^ 2)) s := by
+              simpa using ((hasDerivAt_id s).pow 3).const_mul 60
+            have hd4 : HasDerivAt (fun z : ℝ => 30 * z ^ 4) (30 * (4 * s ^ 3)) s := by
+              simpa using ((hasDerivAt_id s).pow 4).const_mul 30
+            convert (hd2.sub hd3).add hd4 using 1; ring
+          have hval : hermiteStepC2Deriv2 s = 60 * s * (1 - s) * (1 - 2 * s) := by
+            unfold hermiteStepC2Deriv2
+            simp [not_le.mpr hs_pos, not_le.mpr hs_lt1]
+          rw [hval]
+          exact hpoly_d.congr_of_eventuallyEq hev
+
+lemma continuous_hermiteStepC2 : Continuous hermiteStepC2 :=
+  continuous_iff_continuousAt.mpr fun s => (hasDerivAt_hermiteStepC2 s).continuousAt
+
+lemma continuous_hermiteStepC2Deriv : Continuous hermiteStepC2Deriv :=
+  continuous_iff_continuousAt.mpr fun s => (hasDerivAt_hermiteStepC2Deriv s).continuousAt
+
+lemma continuous_hermiteStepC2Deriv2 : Continuous hermiteStepC2Deriv2 := by
+  rw [continuous_iff_continuousAt]
+  intro s
+  by_cases hs_lt0 : s < 0
+  · refine (continuousAt_const : ContinuousAt (fun _ : ℝ => (0 : ℝ)) s).congr ?_
+    filter_upwards [Iio_mem_nhds hs_lt0] with z (hz : z < 0)
+    unfold hermiteStepC2Deriv2; simp [le_of_lt hz]
+  · by_cases hs_gt1 : 1 < s
+    · refine (continuousAt_const : ContinuousAt (fun _ : ℝ => (0 : ℝ)) s).congr ?_
+      filter_upwards [Ioi_mem_nhds hs_gt1] with z (hz : 1 < z)
+      unfold hermiteStepC2Deriv2
+      have hn0 : ¬ (z ≤ 0) := by linarith
+      simp [hn0, le_of_lt hz]
+    · by_cases hs0 : s = 0
+      · subst hs0
+        rw [Metric.continuousAt_iff]
+        intro ε hε
+        refine ⟨min (1 / 2) (ε / 61), lt_min (by norm_num) (by positivity), ?_⟩
+        intro z hz
+        rw [Real.dist_eq, sub_zero] at hz
+        have hval0 : hermiteStepC2Deriv2 0 = 0 := by unfold hermiteStepC2Deriv2; simp
+        rw [Real.dist_eq, hval0, sub_zero]
+        unfold hermiteStepC2Deriv2
+        split_ifs with h0 h1
+        · simpa using hε
+        · exfalso; have := lt_of_lt_of_le hz (min_le_left _ _); rw [abs_lt] at this; linarith
+        · have hz0 : 0 < z := lt_of_not_ge h0
+          have hz_half : z < 1 / 2 := by
+            have := lt_of_lt_of_le hz (min_le_left _ _); rwa [abs_of_pos hz0] at this
+          have hz_eps : z < ε / 61 := by
+            have := lt_of_lt_of_le hz (min_le_right _ _); rwa [abs_of_pos hz0] at this
+          have h1z : |1 - z| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+          have h12z : |1 - 2 * z| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+          calc |60 * z * (1 - z) * (1 - 2 * z)|
+              = 60 * z * (|1 - z| * |1 - 2 * z|) := by
+                  rw [abs_mul, abs_mul, abs_of_pos (by positivity : 0 < 60 * z)]; ring
+            _ ≤ 60 * z * (1 * 1) := mul_le_mul_of_nonneg_left
+                  (mul_le_mul h1z h12z (abs_nonneg _) zero_le_one) (by positivity)
+            _ < 61 * (ε / 61) := by nlinarith
+            _ = ε := by ring
+      · by_cases hs1 : s = 1
+        · subst hs1
+          rw [Metric.continuousAt_iff]
+          intro ε hε
+          refine ⟨min (1 / 2) (ε / 61), lt_min (by norm_num) (by positivity), ?_⟩
+          intro z hz
+          rw [Real.dist_eq] at hz
+          have hval1 : hermiteStepC2Deriv2 1 = 0 := by unfold hermiteStepC2Deriv2; norm_num
+          rw [Real.dist_eq, hval1, sub_zero]
+          unfold hermiteStepC2Deriv2
+          split_ifs with h0 h1
+          · simpa using hε
+          · simpa using hε
+          · have hz1 : z < 1 := lt_of_not_ge h1
+            have h1z_pos : 0 < 1 - z := by linarith
+            have h1z_half : 1 - z < 1 / 2 := by
+              have := lt_of_lt_of_le hz (min_le_left _ _); rw [abs_lt] at this; linarith
+            have h1z_eps : 1 - z < ε / 61 := by
+              have := lt_of_lt_of_le hz (min_le_right _ _); rw [abs_lt] at this; linarith
+            have hz_le1 : |z| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+            have h12z : |1 - 2 * z| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+            calc |60 * z * (1 - z) * (1 - 2 * z)|
+                = 60 * (1 - z) * (|z| * |1 - 2 * z|) := by
+                    rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 60),
+                        abs_of_pos h1z_pos]; ring
+              _ ≤ 60 * (1 - z) * (1 * 1) := mul_le_mul_of_nonneg_left
+                    (mul_le_mul hz_le1 h12z (abs_nonneg _) zero_le_one) (by positivity)
+              _ < 61 * (ε / 61) := by nlinarith
+              _ = ε := by ring
+        · have hs_pos : 0 < s := lt_of_le_of_ne (le_of_not_gt hs_lt0) (Ne.symm hs0)
+          have hs_lt1 : s < 1 := lt_of_le_of_ne (le_of_not_gt hs_gt1) hs1
+          have hpoly_c : ContinuousAt (fun z : ℝ => 60 * z * (1 - z) * (1 - 2 * z)) s :=
+            (by fun_prop : Continuous fun z : ℝ => 60 * z * (1 - z) * (1 - 2 * z)).continuousAt
+          refine hpoly_c.congr ?_
+          filter_upwards [Ioo_mem_nhds hs_pos hs_lt1] with z hz
+          unfold hermiteStepC2Deriv2
+          simp [not_le.mpr hz.1, not_le.mpr hz.2]
+
+/-- Two-sided `C²` radial Carleman cutoff `χ_{a, t₂, b}(t) = H(t - a) · H((b - t) / (b - t₂))`:
+equals `0` (with first derivative `0`) at `t = a` and `t = b`, equals `1` (with `χ' = χ'' = 0`)
+on `[a + 1, t₂]`, and restricts all cutoff derivatives to `[a, a + 1] ∪ [t₂, b]`. -/
+def twoSidedRadialCutoffC2 (a t₂ b t : ℝ) : ℝ :=
+  hermiteStepC2 (t - a) * hermiteStepC2 ((b - t) / (b - t₂))
+
+/-- First derivative `χ'_{a, t₂, b}(t)` of `twoSidedRadialCutoffC2`. -/
+def twoSidedRadialCutoffC2Deriv (a t₂ b t : ℝ) : ℝ :=
+  hermiteStepC2Deriv (t - a) * hermiteStepC2 ((b - t) / (b - t₂)) -
+  (1 / (b - t₂)) * hermiteStepC2 (t - a) * hermiteStepC2Deriv ((b - t) / (b - t₂))
+
+/-- Second derivative `χ''_{a, t₂, b}(t)` of `twoSidedRadialCutoffC2`. -/
+def twoSidedRadialCutoffC2Deriv2 (a t₂ b t : ℝ) : ℝ :=
+  hermiteStepC2Deriv2 (t - a) * hermiteStepC2 ((b - t) / (b - t₂)) -
+  (2 / (b - t₂)) * hermiteStepC2Deriv (t - a) * hermiteStepC2Deriv ((b - t) / (b - t₂)) +
+  (1 / (b - t₂) ^ 2) * hermiteStepC2 (t - a) * hermiteStepC2Deriv2 ((b - t) / (b - t₂))
+
+lemma hasDerivAt_twoSidedRadialCutoffC2 {a t₂ b : ℝ} (htb : t₂ < b) (t : ℝ) :
+    HasDerivAt (twoSidedRadialCutoffC2 a t₂ b) (twoSidedRadialCutoffC2Deriv a t₂ b t) t := by
+  have hden_ne : b - t₂ ≠ 0 := sub_ne_zero.mpr htb.ne'
+  have h1 : HasDerivAt (fun z : ℝ => hermiteStepC2 (z - a)) (hermiteStepC2Deriv (t - a)) t := by
+    have hs : HasDerivAt (fun z : ℝ => z - a) 1 t := (hasDerivAt_id t).sub_const a
+    simpa only [Function.comp_def, mul_one] using (hasDerivAt_hermiteStepC2 (t - a)).comp t hs
+  have h2 : HasDerivAt (fun z : ℝ => hermiteStepC2 ((b - z) / (b - t₂)))
+      (-(1 / (b - t₂)) * hermiteStepC2Deriv ((b - t) / (b - t₂))) t := by
+    have hs : HasDerivAt (fun z : ℝ => (b - z) / (b - t₂)) ((-1) / (b - t₂)) t :=
+      (((hasDerivAt_const t b).fun_sub (hasDerivAt_id t)).div_const (b - t₂)).congr_deriv (by ring)
+    simpa only [Function.comp_def] using
+      ((hasDerivAt_hermiteStepC2 ((b - t) / (b - t₂))).comp t hs).congr_deriv (by ring)
+  unfold twoSidedRadialCutoffC2 twoSidedRadialCutoffC2Deriv
+  exact (h1.fun_mul h2).congr_deriv (by field_simp [hden_ne]; ring)
+
+lemma hasDerivAt_twoSidedRadialCutoffC2Deriv {a t₂ b : ℝ} (htb : t₂ < b) (t : ℝ) :
+    HasDerivAt (twoSidedRadialCutoffC2Deriv a t₂ b) (twoSidedRadialCutoffC2Deriv2 a t₂ b t) t := by
+  have hden_ne : b - t₂ ≠ 0 := sub_ne_zero.mpr htb.ne'
+  have h1 : HasDerivAt (fun z : ℝ => hermiteStepC2 (z - a)) (hermiteStepC2Deriv (t - a)) t := by
+    have hs : HasDerivAt (fun z : ℝ => z - a) 1 t := (hasDerivAt_id t).sub_const a
+    simpa only [Function.comp_def, mul_one] using (hasDerivAt_hermiteStepC2 (t - a)).comp t hs
+  have h1' : HasDerivAt (fun z : ℝ => hermiteStepC2Deriv (z - a)) (hermiteStepC2Deriv2 (t - a)) t := by
+    have hs : HasDerivAt (fun z : ℝ => z - a) 1 t := (hasDerivAt_id t).sub_const a
+    simpa only [Function.comp_def, mul_one] using (hasDerivAt_hermiteStepC2Deriv (t - a)).comp t hs
+  have h2 : HasDerivAt (fun z : ℝ => hermiteStepC2 ((b - z) / (b - t₂)))
+      (-(1 / (b - t₂)) * hermiteStepC2Deriv ((b - t) / (b - t₂))) t := by
+    have hs : HasDerivAt (fun z : ℝ => (b - z) / (b - t₂)) ((-1) / (b - t₂)) t :=
+      (((hasDerivAt_const t b).fun_sub (hasDerivAt_id t)).div_const (b - t₂)).congr_deriv (by ring)
+    simpa only [Function.comp_def] using
+      ((hasDerivAt_hermiteStepC2 ((b - t) / (b - t₂))).comp t hs).congr_deriv (by ring)
+  have h2' : HasDerivAt (fun z : ℝ => hermiteStepC2Deriv ((b - z) / (b - t₂)))
+      (-(1 / (b - t₂)) * hermiteStepC2Deriv2 ((b - t) / (b - t₂))) t := by
+    have hs : HasDerivAt (fun z : ℝ => (b - z) / (b - t₂)) ((-1) / (b - t₂)) t :=
+      (((hasDerivAt_const t b).fun_sub (hasDerivAt_id t)).div_const (b - t₂)).congr_deriv (by ring)
+    simpa only [Function.comp_def] using
+      ((hasDerivAt_hermiteStepC2Deriv ((b - t) / (b - t₂))).comp t hs).congr_deriv (by ring)
+  unfold twoSidedRadialCutoffC2Deriv twoSidedRadialCutoffC2Deriv2
+  have hp1 := h1'.fun_mul h2
+  have hp2 := (h1.const_mul (1 / (b - t₂))).fun_mul h2'
+  exact (hp1.fun_sub hp2).congr_deriv (by field_simp [hden_ne]; ring)
+
+lemma continuous_twoSidedRadialCutoffC2 (a t₂ b : ℝ) :
+    Continuous (twoSidedRadialCutoffC2 a t₂ b) := by
+  unfold twoSidedRadialCutoffC2
+  exact (continuous_hermiteStepC2.comp (continuous_id.sub continuous_const)).mul
+    (continuous_hermiteStepC2.comp ((continuous_const.sub continuous_id).div_const _))
+
+lemma continuous_twoSidedRadialCutoffC2Deriv (a t₂ b : ℝ) :
+    Continuous (twoSidedRadialCutoffC2Deriv a t₂ b) := by
+  unfold twoSidedRadialCutoffC2Deriv
+  exact ((continuous_hermiteStepC2Deriv.comp (continuous_id.sub continuous_const)).mul
+    (continuous_hermiteStepC2.comp ((continuous_const.sub continuous_id).div_const _))).sub
+    ((continuous_const.mul (continuous_hermiteStepC2.comp (continuous_id.sub continuous_const))).mul
+      (continuous_hermiteStepC2Deriv.comp ((continuous_const.sub continuous_id).div_const _)))
+
+lemma continuous_twoSidedRadialCutoffC2Deriv2 (a t₂ b : ℝ) :
+    Continuous (twoSidedRadialCutoffC2Deriv2 a t₂ b) := by
+  unfold twoSidedRadialCutoffC2Deriv2
+  exact (((continuous_hermiteStepC2Deriv2.comp (continuous_id.sub continuous_const)).mul
+    (continuous_hermiteStepC2.comp ((continuous_const.sub continuous_id).div_const _))).sub
+    ((continuous_const.mul (continuous_hermiteStepC2Deriv.comp (continuous_id.sub continuous_const))).mul
+      (continuous_hermiteStepC2Deriv.comp ((continuous_const.sub continuous_id).div_const _)))).add
+    ((continuous_const.mul (continuous_hermiteStepC2.comp (continuous_id.sub continuous_const))).mul
+      (continuous_hermiteStepC2Deriv2.comp ((continuous_const.sub continuous_id).div_const _)))
+
+lemma twoSidedRadialCutoffC2_properties {a t₂ b : ℝ} (htb : t₂ < b) :
+    twoSidedRadialCutoffC2 a t₂ b a = 0 ∧
+    twoSidedRadialCutoffC2Deriv a t₂ b a = 0 ∧
+    twoSidedRadialCutoffC2 a t₂ b b = 0 ∧
+    twoSidedRadialCutoffC2Deriv a t₂ b b = 0 ∧
+    (∀ t : ℝ, 0 ≤ twoSidedRadialCutoffC2 a t₂ b t ∧ twoSidedRadialCutoffC2 a t₂ b t ≤ 1) ∧
+    (∀ t ∈ Icc (a + 1) t₂,
+      twoSidedRadialCutoffC2 a t₂ b t = 1 ∧
+      twoSidedRadialCutoffC2Deriv a t₂ b t = 0 ∧
+      twoSidedRadialCutoffC2Deriv2 a t₂ b t = 0) ∧
+    (∀ t : ℝ,
+      |twoSidedRadialCutoffC2Deriv a t₂ b t| ≤ 2 + 2 / (b - t₂) ∧
+      |twoSidedRadialCutoffC2Deriv2 a t₂ b t| ≤
+        16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2) := by
+  have hden_pos : 0 < b - t₂ := sub_pos.mpr htb
+  have hH0 : hermiteStepC2 0 = 0 := by unfold hermiteStepC2; simp
+  have hHD0 : hermiteStepC2Deriv 0 = 0 := by unfold hermiteStepC2Deriv; simp
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold twoSidedRadialCutoffC2; rw [sub_self, hH0, zero_mul]
+  · unfold twoSidedRadialCutoffC2Deriv; rw [sub_self, hH0, hHD0]; ring
+  · unfold twoSidedRadialCutoffC2; rw [sub_self, zero_div, hH0, mul_zero]
+  · unfold twoSidedRadialCutoffC2Deriv; rw [sub_self, zero_div, hH0, hHD0]; ring
+  · intro t
+    unfold twoSidedRadialCutoffC2
+    have hb1 := hermiteStepC2_bounds (t - a)
+    have hb2 := hermiteStepC2_bounds ((b - t) / (b - t₂))
+    exact ⟨mul_nonneg hb1.1 hb2.1, by nlinarith [hb1.1, hb1.2.1, hb2.1, hb2.2.1]⟩
+  · intro t ht
+    have hge1_1 : 1 ≤ t - a := by linarith [ht.1]
+    have hge1_2 : 1 ≤ (b - t) / (b - t₂) := by
+      rw [one_le_div hden_pos]; linarith [ht.2]
+    have hn0_1 : ¬ (t - a ≤ 0) := by linarith
+    have hn0_2 : ¬ ((b - t) / (b - t₂) ≤ 0) := by linarith
+    have hv1 : hermiteStepC2 (t - a) = 1 := by unfold hermiteStepC2; simp [hn0_1, hge1_1]
+    have hv2 : hermiteStepC2 ((b - t) / (b - t₂)) = 1 := by
+      unfold hermiteStepC2; simp [hn0_2, hge1_2]
+    have hd1 : hermiteStepC2Deriv (t - a) = 0 := by unfold hermiteStepC2Deriv; simp [hn0_1, hge1_1]
+    have hd2 : hermiteStepC2Deriv ((b - t) / (b - t₂)) = 0 := by
+      unfold hermiteStepC2Deriv; simp [hn0_2, hge1_2]
+    have hdd1 : hermiteStepC2Deriv2 (t - a) = 0 := by
+      unfold hermiteStepC2Deriv2; simp [hn0_1, hge1_1]
+    have hdd2 : hermiteStepC2Deriv2 ((b - t) / (b - t₂)) = 0 := by
+      unfold hermiteStepC2Deriv2; simp [hn0_2, hge1_2]
+    refine ⟨by unfold twoSidedRadialCutoffC2; rw [hv1, hv2]; ring,
+            by unfold twoSidedRadialCutoffC2Deriv; rw [hd1, hd2]; ring,
+            by unfold twoSidedRadialCutoffC2Deriv2; rw [hdd1, hd1, hd2, hdd2]; ring⟩
+  · intro t
+    have hb1 := hermiteStepC2_bounds (t - a)
+    have hb2 := hermiteStepC2_bounds ((b - t) / (b - t₂))
+    have habs_H1 : |hermiteStepC2 (t - a)| ≤ 1 := by
+      rw [abs_of_nonneg hb1.1]; exact hb1.2.1
+    have habs_H2 : |hermiteStepC2 ((b - t) / (b - t₂))| ≤ 1 := by
+      rw [abs_of_nonneg hb2.1]; exact hb2.2.1
+    refine ⟨?_, ?_⟩
+    · unfold twoSidedRadialCutoffC2Deriv
+      calc |hermiteStepC2Deriv (t - a) * hermiteStepC2 ((b - t) / (b - t₂)) -
+              (1 / (b - t₂)) * hermiteStepC2 (t - a) * hermiteStepC2Deriv ((b - t) / (b - t₂))|
+          ≤ |hermiteStepC2Deriv (t - a) * hermiteStepC2 ((b - t) / (b - t₂))| +
+            |(1 / (b - t₂)) * hermiteStepC2 (t - a) * hermiteStepC2Deriv ((b - t) / (b - t₂))| :=
+              abs_sub _ _
+        _ = |hermiteStepC2Deriv (t - a)| * |hermiteStepC2 ((b - t) / (b - t₂))| +
+            (1 / (b - t₂)) * |hermiteStepC2 (t - a)| * |hermiteStepC2Deriv ((b - t) / (b - t₂))| := by
+              rw [abs_mul, abs_mul, abs_mul, abs_of_pos (one_div_pos.mpr hden_pos)]
+        _ ≤ 2 * 1 + (1 / (b - t₂)) * 1 * 2 := add_le_add
+              (mul_le_mul hb1.2.2.1 habs_H2 (abs_nonneg _) (by norm_num))
+              (mul_le_mul (mul_le_mul_of_nonneg_left habs_H1 (by positivity))
+                hb2.2.2.1 (abs_nonneg _) (by positivity))
+        _ = 2 + 2 / (b - t₂) := by ring
+    · unfold twoSidedRadialCutoffC2Deriv2
+      have htri : ∀ x y z : ℝ, |x - y + z| ≤ |x| + |y| + |z| := fun x y z =>
+        (abs_add_le (x - y) z).trans (add_le_add_left (abs_sub x y) _)
+      calc |hermiteStepC2Deriv2 (t - a) * hermiteStepC2 ((b - t) / (b - t₂)) -
+              (2 / (b - t₂)) * hermiteStepC2Deriv (t - a) *
+                hermiteStepC2Deriv ((b - t) / (b - t₂)) +
+              (1 / (b - t₂) ^ 2) * hermiteStepC2 (t - a) *
+                hermiteStepC2Deriv2 ((b - t) / (b - t₂))|
+          ≤ |hermiteStepC2Deriv2 (t - a)| * |hermiteStepC2 ((b - t) / (b - t₂))| +
+            (2 / (b - t₂)) * |hermiteStepC2Deriv (t - a)| *
+              |hermiteStepC2Deriv ((b - t) / (b - t₂))| +
+            (1 / (b - t₂) ^ 2) * |hermiteStepC2 (t - a)| *
+              |hermiteStepC2Deriv2 ((b - t) / (b - t₂))| := by
+              refine (htri _ _ _).trans_eq ?_
+              rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_mul,
+                  abs_of_pos (div_pos (by norm_num) hden_pos),
+                  abs_of_pos (div_pos (by norm_num) (pow_pos hden_pos 2))]
+        _ ≤ 16 * 1 + (2 / (b - t₂)) * 2 * 2 + (1 / (b - t₂) ^ 2) * 1 * 16 := add_le_add
+              (add_le_add
+                (mul_le_mul hb1.2.2.2 habs_H2 (abs_nonneg _) (by norm_num))
+                (mul_le_mul (mul_le_mul_of_nonneg_left hb1.2.2.1 (by positivity))
+                  hb2.2.2.1 (abs_nonneg _) (by positivity)))
+              (mul_le_mul (mul_le_mul_of_nonneg_left habs_H1 (by positivity))
+                hb2.2.2.2 (abs_nonneg _) (by positivity))
+        _ = 16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2 := by ring
+
+/-- Un-cutoff `C²` zero-`S¹`-mean 3D wave profile on `ℝ × [-1, 1] × [0, 2π]` (with **no** radial
+boundary vanishing imposed). -/
+structure UncutoffZeroMeanWaveProfile3D where
+  w : ℝ → ℝ → ℝ → ℝ
+  wt : ℝ → ℝ → ℝ → ℝ
+  wy : ℝ → ℝ → ℝ → ℝ
+  wp : ℝ → ℝ → ℝ → ℝ
+  wtt : ℝ → ℝ → ℝ → ℝ
+  wty : ℝ → ℝ → ℝ → ℝ
+  wtp : ℝ → ℝ → ℝ → ℝ
+  wyy : ℝ → ℝ → ℝ → ℝ
+  wyp : ℝ → ℝ → ℝ → ℝ
+  wpp : ℝ → ℝ → ℝ → ℝ
+  cont_w : Continuous fun p : ℝ × ℝ × ℝ => w p.1 p.2.1 p.2.2
+  cont_wt : Continuous fun p : ℝ × ℝ × ℝ => wt p.1 p.2.1 p.2.2
+  cont_wy : Continuous fun p : ℝ × ℝ × ℝ => wy p.1 p.2.1 p.2.2
+  cont_wp : Continuous fun p : ℝ × ℝ × ℝ => wp p.1 p.2.1 p.2.2
+  cont_wtt : Continuous fun p : ℝ × ℝ × ℝ => wtt p.1 p.2.1 p.2.2
+  cont_wty : Continuous fun p : ℝ × ℝ × ℝ => wty p.1 p.2.1 p.2.2
+  cont_wtp : Continuous fun p : ℝ × ℝ × ℝ => wtp p.1 p.2.1 p.2.2
+  cont_wyy : Continuous fun p : ℝ × ℝ × ℝ => wyy p.1 p.2.1 p.2.2
+  cont_wyp : Continuous fun p : ℝ × ℝ × ℝ => wyp p.1 p.2.1 p.2.2
+  cont_wpp : Continuous fun p : ℝ × ℝ × ℝ => wpp p.1 p.2.1 p.2.2
+  deriv_w_t : ∀ t y φ, HasDerivAt (fun z => w z y φ) (wt t y φ) t
+  deriv_w_y : ∀ t y φ, HasDerivAt (fun z => w t z φ) (wy t y φ) y
+  deriv_w_p : ∀ t y φ, HasDerivAt (fun z => w t y z) (wp t y φ) φ
+  deriv_wt_t : ∀ t y φ, HasDerivAt (fun z => wt z y φ) (wtt t y φ) t
+  deriv_wt_y : ∀ t y φ, HasDerivAt (fun z => wt t z φ) (wty t y φ) y
+  deriv_wt_p : ∀ t y φ, HasDerivAt (fun z => wt t y z) (wtp t y φ) φ
+  deriv_wy_t : ∀ t y φ, HasDerivAt (fun z => wy z y φ) (wty t y φ) t
+  deriv_wy_y : ∀ t y φ, HasDerivAt (fun z => wy t z φ) (wyy t y φ) y
+  deriv_wy_p : ∀ t y φ, HasDerivAt (fun z => wy t y z) (wyp t y φ) φ
+  deriv_wp_t : ∀ t y φ, HasDerivAt (fun z => wp z y φ) (wtp t y φ) t
+  deriv_wp_y : ∀ t y φ, HasDerivAt (fun z => wp t z φ) (wyp t y φ) y
+  deriv_wp_p : ∀ t y φ, HasDerivAt (fun z => wp t y z) (wpp t y φ) φ
+  per_w : ∀ t y, w t y (2 * Real.pi) = w t y 0
+  per_wt : ∀ t y, wt t y (2 * Real.pi) = wt t y 0
+  per_wy : ∀ t y, wy t y (2 * Real.pi) = wy t y 0
+  per_wp : ∀ t y, wp t y (2 * Real.pi) = wp t y 0
+  zero_mean : ∀ t : ℝ, ∀ y ∈ Icc (-1 : ℝ) 1,
+    ∫ φ in (0 : ℝ)..(2 * Real.pi), w t y φ = 0
+
+/-- Un-cutoff `C¹` 3D radial transport profile on `ℝ × [-1, 1] × [0, 2π]` (with **no** radial
+boundary vanishing imposed). -/
+structure UncutoffTransportProfile3D where
+  u : ℝ → ℝ → ℝ → ℝ
+  ut : ℝ → ℝ → ℝ → ℝ
+  cont_u : Continuous fun p : ℝ × ℝ × ℝ => u p.1 p.2.1 p.2.2
+  cont_ut : Continuous fun p : ℝ × ℝ × ℝ => ut p.1 p.2.1 p.2.2
+  deriv_u_t : ∀ t y φ, HasDerivAt (fun z => u z y φ) (ut t y φ) t
+
+/-- Physical un-conjugated principal wave operator
+`(∂_t² w + 2 β(t) ∂_t ∂_φ w - 2 y ∂_y w + (1 - y²) ∂_y² w + wp(y) ∂_φ² w)(t, y, φ)`. -/
+def physicalSingularWaveOp3D (W : UncutoffZeroMeanWaveProfile3D)
+    (wp_fn : ℝ → ℝ) (σ_side Ω_rot k t y φ : ℝ) : ℝ :=
+  W.wtt t y φ + 2 * twoSidedAxialDrift σ_side Ω_rot k t * W.wtp t y φ +
+    (-2 * y * W.wy t y φ + (1 - y ^ 2) * W.wyy t y φ + wp_fn y * W.wpp t y φ)
+
+/-- Constructs a compactly cut-off Carleman-weighted `C1TransportProfile3D a b`
+`u_cut(t, y, φ) = e^{-τ ψ(t)} χ_{a, t₂, b}(t) u(t, y, φ)` from an `UncutoffTransportProfile3D`
+(`0 sorry`). -/
+def mkWeightedCutoffTransportProfile3D (U : UncutoffTransportProfile3D)
+    (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ : ℝ) : C1TransportProfile3D a b :=
+  let E : ℝ → ℝ := fun t => Real.exp (-τ * carlemanWeightPsi t)
+  let χ : ℝ → ℝ := twoSidedRadialCutoffC2 a t₂ b
+  let χ' : ℝ → ℝ := twoSidedRadialCutoffC2Deriv a t₂ b
+  let A : ℝ → ℝ := fun t => E t * χ t
+  let A' : ℝ → ℝ := fun t => E t * (-τ * carlemanWeightQ t * χ t + χ' t)
+  have hE_d : ∀ t : ℝ, HasDerivAt E (E t * (-τ * carlemanWeightQ t)) t := fun t => by
+    have hp := (hasDerivAt_carlemanWeightPsi t).const_mul (-τ)
+    simpa [E, mul_assoc] using hp.exp
+  have hA_d : ∀ t : ℝ, HasDerivAt A (A' t) t := fun t => by
+    convert (hE_d t).fun_mul (hasDerivAt_twoSidedRadialCutoffC2 htb t) using 1
+    dsimp [A', E, χ, χ']; ring
+  have hE_c : Continuous E :=
+    Real.continuous_exp.comp (continuous_const.mul
+      (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightPsi t).continuousAt))
+  have hQ_c : Continuous carlemanWeightQ :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightQ t).continuousAt
+  have hA_c : Continuous A := hE_c.mul (continuous_twoSidedRadialCutoffC2 a t₂ b)
+  have hA'_c : Continuous A' := hE_c.mul
+    (((continuous_const.mul hQ_c).mul (continuous_twoSidedRadialCutoffC2 a t₂ b)).add
+      (continuous_twoSidedRadialCutoffC2Deriv a t₂ b))
+  have hprops := twoSidedRadialCutoffC2_properties (a := a) htb
+  { u := fun t y φ => A t * U.u t y φ
+    ut := fun t y φ => A' t * U.u t y φ + A t * U.ut t y φ
+    cont_u := (hA_c.comp continuous_fst).mul U.cont_u
+    cont_ut := ((hA'_c.comp continuous_fst).mul U.cont_u).add
+      ((hA_c.comp continuous_fst).mul U.cont_ut)
+    deriv_u_t := fun t y φ => (hA_d t).fun_mul (U.deriv_u_t t y φ)
+    bdry_a := fun y φ => by dsimp [A, χ]; rw [hprops.1, mul_zero, zero_mul]
+    bdry_b := fun y φ => by dsimp [A, χ]; rw [hprops.2.2.1, mul_zero, zero_mul] }
+
+/-- Exact Carleman conjugation identity for `mkWeightedCutoffTransportProfile3D` (`0 sorry`):
+`u_cut_t + τ q u_cut = e^{-τ ψ(t)} (χ(t) u_t + χ'(t) u)`. -/
+lemma mkWeightedCutoffTransportProfile3D_conj_eq
+    (U : UncutoffTransportProfile3D) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffTransportProfile3D U a htb τ).ut t y φ +
+      τ * carlemanWeightQ t * (mkWeightedCutoffTransportProfile3D U a htb τ).u t y φ =
+    Real.exp (-τ * carlemanWeightPsi t) *
+      (twoSidedRadialCutoffC2 a t₂ b t * U.ut t y φ +
+       twoSidedRadialCutoffC2Deriv a t₂ b t * U.u t y φ) := by
+  dsimp [mkWeightedCutoffTransportProfile3D]
+  ring
+
+/-- Constructs a compactly cut-off Carleman-weighted `C2ZeroMeanWaveProfile3D a b`
+`v_cut(t, y, φ) = e^{-τ ψ(t)} χ_{a, t₂, b}(t) w(t, y, φ)` from an `UncutoffZeroMeanWaveProfile3D`
+(`0 sorry`). -/
+def mkWeightedCutoffWaveProfile3D (W : UncutoffZeroMeanWaveProfile3D)
+    (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ : ℝ) : C2ZeroMeanWaveProfile3D a b :=
+  let E : ℝ → ℝ := fun t => Real.exp (-τ * carlemanWeightPsi t)
+  let χ : ℝ → ℝ := twoSidedRadialCutoffC2 a t₂ b
+  let χ' : ℝ → ℝ := twoSidedRadialCutoffC2Deriv a t₂ b
+  let χ'' : ℝ → ℝ := twoSidedRadialCutoffC2Deriv2 a t₂ b
+  let q : ℝ → ℝ := carlemanWeightQ
+  let qp : ℝ → ℝ := carlemanWeightQp
+  let A : ℝ → ℝ := fun t => E t * χ t
+  let A' : ℝ → ℝ := fun t => E t * (-τ * q t * χ t + χ' t)
+  let A'' : ℝ → ℝ := fun t =>
+    E t * ((τ ^ 2 * (q t) ^ 2 - τ * qp t) * χ t - 2 * τ * q t * χ' t + χ'' t)
+  have hE_d : ∀ t : ℝ, HasDerivAt E (E t * (-τ * q t)) t := fun t => by
+    have hp := (hasDerivAt_carlemanWeightPsi t).const_mul (-τ)
+    simpa [E, q, mul_assoc] using hp.exp
+  have hA_d : ∀ t : ℝ, HasDerivAt A (A' t) t := fun t => by
+    convert (hE_d t).fun_mul (hasDerivAt_twoSidedRadialCutoffC2 htb t) using 1
+    dsimp [A', E, χ, χ', q]; ring
+  have hA'_d : ∀ t : ℝ, HasDerivAt A' (A'' t) t := fun t => by
+    have hinner : HasDerivAt (fun z => -τ * q z * χ z + χ' z)
+        ((-τ * qp t * χ t + (-τ * q t) * χ' t) + χ'' t) t :=
+      (((hasDerivAt_carlemanWeightQ t).const_mul (-τ)).fun_mul
+        (hasDerivAt_twoSidedRadialCutoffC2 htb t)).fun_add
+        (hasDerivAt_twoSidedRadialCutoffC2Deriv htb t)
+    convert (hE_d t).fun_mul hinner using 1
+    dsimp [A'', E, χ, χ', χ'', q, qp]; ring
+  have hE_c : Continuous E :=
+    Real.continuous_exp.comp (continuous_const.mul
+      (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightPsi t).continuousAt))
+  have hQ_c : Continuous q :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightQ t).continuousAt
+  have hQp_c : Continuous qp :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightQp t).continuousAt
+  have hχ_c := continuous_twoSidedRadialCutoffC2 a t₂ b
+  have hχ'_c := continuous_twoSidedRadialCutoffC2Deriv a t₂ b
+  have hχ''_c := continuous_twoSidedRadialCutoffC2Deriv2 a t₂ b
+  have hA_c : Continuous A := hE_c.mul hχ_c
+  have hA'_c : Continuous A' := hE_c.mul (((continuous_const.mul hQ_c).mul hχ_c).add hχ'_c)
+  have hA''_c : Continuous A'' := hE_c.mul
+    (((((continuous_const.mul (hQ_c.pow 2)).sub (continuous_const.mul hQp_c)).mul hχ_c).sub
+      ((continuous_const.mul hQ_c).mul hχ'_c)).add hχ''_c)
+  have hprops := twoSidedRadialCutoffC2_properties (a := a) htb
+  have hAa0 : A a = 0 := by dsimp [A, χ]; rw [hprops.1, mul_zero]
+  have hA'a0 : A' a = 0 := by dsimp [A', χ, χ']; rw [hprops.1, hprops.2.1]; ring
+  have hAb0 : A b = 0 := by dsimp [A, χ]; rw [hprops.2.2.1, mul_zero]
+  have hA'b0 : A' b = 0 := by dsimp [A', χ, χ']; rw [hprops.2.2.1, hprops.2.2.2.1]; ring
+  { v := fun t y φ => A t * W.w t y φ
+    vt := fun t y φ => A' t * W.w t y φ + A t * W.wt t y φ
+    vy := fun t y φ => A t * W.wy t y φ
+    vp := fun t y φ => A t * W.wp t y φ
+    vtt := fun t y φ => A'' t * W.w t y φ + 2 * A' t * W.wt t y φ + A t * W.wtt t y φ
+    vty := fun t y φ => A' t * W.wy t y φ + A t * W.wty t y φ
+    vtp := fun t y φ => A' t * W.wp t y φ + A t * W.wtp t y φ
+    vyy := fun t y φ => A t * W.wyy t y φ
+    vyp := fun t y φ => A t * W.wyp t y φ
+    vpp := fun t y φ => A t * W.wpp t y φ
+    cont_v := (hA_c.comp continuous_fst).mul W.cont_w
+    cont_vt := ((hA'_c.comp continuous_fst).mul W.cont_w).add ((hA_c.comp continuous_fst).mul W.cont_wt)
+    cont_vy := (hA_c.comp continuous_fst).mul W.cont_wy
+    cont_vp := (hA_c.comp continuous_fst).mul W.cont_wp
+    cont_vtt := (((hA''_c.comp continuous_fst).mul W.cont_w).add
+      ((continuous_const.mul (hA'_c.comp continuous_fst)).mul W.cont_wt)).add
+      ((hA_c.comp continuous_fst).mul W.cont_wtt)
+    cont_vty := ((hA'_c.comp continuous_fst).mul W.cont_wy).add ((hA_c.comp continuous_fst).mul W.cont_wty)
+    cont_vtp := ((hA'_c.comp continuous_fst).mul W.cont_wp).add ((hA_c.comp continuous_fst).mul W.cont_wtp)
+    cont_vyy := (hA_c.comp continuous_fst).mul W.cont_wyy
+    cont_vyp := (hA_c.comp continuous_fst).mul W.cont_wyp
+    cont_vpp := (hA_c.comp continuous_fst).mul W.cont_wpp
+    deriv_v_t := fun t y φ => (hA_d t).fun_mul (W.deriv_w_t t y φ)
+    deriv_v_y := fun t y φ => (W.deriv_w_y t y φ).const_mul (A t)
+    deriv_v_p := fun t y φ => (W.deriv_w_p t y φ).const_mul (A t)
+    deriv_vt_t := fun t y φ => by
+      convert ((hA'_d t).fun_mul (W.deriv_w_t t y φ)).fun_add ((hA_d t).fun_mul (W.deriv_wt_t t y φ)) using 1
+      ring
+    deriv_vt_y := fun t y φ =>
+      ((W.deriv_w_y t y φ).const_mul (A' t)).fun_add ((W.deriv_wt_y t y φ).const_mul (A t))
+    deriv_vt_p := fun t y φ =>
+      ((W.deriv_w_p t y φ).const_mul (A' t)).fun_add ((W.deriv_wt_p t y φ).const_mul (A t))
+    deriv_vy_t := fun t y φ => (hA_d t).fun_mul (W.deriv_wy_t t y φ)
+    deriv_vy_y := fun t y φ => (W.deriv_wy_y t y φ).const_mul (A t)
+    deriv_vy_p := fun t y φ => (W.deriv_wy_p t y φ).const_mul (A t)
+    deriv_vp_t := fun t y φ => (hA_d t).fun_mul (W.deriv_wp_t t y φ)
+    deriv_vp_y := fun t y φ => (W.deriv_wp_y t y φ).const_mul (A t)
+    deriv_vp_p := fun t y φ => (W.deriv_wp_p t y φ).const_mul (A t)
+    bdry_a := fun y φ => by simp [hAa0, hA'a0]
+    bdry_b := fun y φ => by simp [hAb0, hA'b0]
+    per_v := fun t y => by rw [W.per_w t y]
+    per_vt := fun t y => by rw [W.per_w t y, W.per_wt t y]
+    per_vy := fun t y => by rw [W.per_wy t y]
+    per_vp := fun t y => by rw [W.per_wp t y]
+    zero_mean := fun t _ y hy => by
+      rw [intervalIntegral.integral_const_mul, W.zero_mean t y hy, mul_zero] }
+
+/-- **Exact `τ`-Free Carleman Conjugation Identities for `mkWeightedCutoffWaveProfile3D` (`0 sorry`)**:
+Both `collarWaveDt + τ q v` and `conjugatedSingularWaveOp3D` commute cleanly with `e^{-τ ψ(t)}`,
+producing `τ`-independent radial cutoff commutators supported strictly in `[a, a + 1] ∪ [t₂, b]`. -/
+theorem mkWeightedCutoffWaveProfile3D_conj_eq
+    (W : UncutoffZeroMeanWaveProfile3D) (wp_fn : ℝ → ℝ)
+    (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (σ_side Ω_rot k τ t y φ : ℝ) :
+    (collarWaveDt (mkWeightedCutoffWaveProfile3D W a htb τ) σ_side Ω_rot k t y φ +
+       τ * carlemanWeightQ t * (mkWeightedCutoffWaveProfile3D W a htb τ).v t y φ =
+     Real.exp (-τ * carlemanWeightPsi t) *
+       (twoSidedRadialCutoffC2 a t₂ b t *
+          (W.wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * W.wp t y φ) +
+        twoSidedRadialCutoffC2Deriv a t₂ b t * W.w t y φ)) ∧
+    (conjugatedSingularWaveOp3D (mkWeightedCutoffWaveProfile3D W a htb τ)
+       wp_fn σ_side Ω_rot k τ t y φ =
+     Real.exp (-τ * carlemanWeightPsi t) *
+       (twoSidedRadialCutoffC2 a t₂ b t *
+          physicalSingularWaveOp3D W wp_fn σ_side Ω_rot k t y φ +
+        2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+          (W.wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * W.wp t y φ) +
+        twoSidedRadialCutoffC2Deriv2 a t₂ b t * W.w t y φ)) := by
+  refine ⟨?_, ?_⟩
+  · unfold collarWaveDt; dsimp [mkWeightedCutoffWaveProfile3D]; ring
+  · unfold conjugatedSingularWaveOp3D physicalSingularWaveOp3D
+    dsimp [mkWeightedCutoffWaveProfile3D]; ring
+
+/-- Pointwise vanishing on `[a, b]` of a continuous nonnegative function whose interval integral
+vanishes (`0 sorry`). -/
+private lemma eq_zero_on_Icc_of_integral_eq_zero {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
+    (hf_cont : Continuous f) (hf_nn : ∀ x ∈ Icc a b, 0 ≤ f x)
+    (hint : ∫ x in a..b, f x = 0) :
+    ∀ x ∈ Icc a b, f x = 0 := by
+  intro x₀ hx₀
+  by_contra hne
+  have hpos : 0 < f x₀ := lt_of_le_of_ne (hf_nn x₀ hx₀) (Ne.symm hne)
+  rcases Metric.continuous_iff.mp hf_cont x₀ (f x₀ / 2) (by linarith) with ⟨δ, hδ_pos, hball⟩
+  let c : ℝ := max a (x₀ - δ / 2)
+  let d : ℝ := min b (x₀ + δ / 2)
+  have hac : a ≤ c := le_max_left _ _
+  have hdb : d ≤ b := min_le_left _ _
+  have hcd : c < d := by
+    dsimp [c, d]
+    rw [lt_min_iff, max_lt_iff, max_lt_iff]
+    exact ⟨⟨hab, by linarith [hx₀.2]⟩, ⟨by linarith [hx₀.1], by linarith⟩⟩
+  have hint_f : ∀ u v : ℝ, IntervalIntegrable f volume u v :=
+    fun u v => hf_cont.intervalIntegrable u v
+  have hsplit :
+      (∫ x in a..b, f x) =
+        (∫ x in a..c, f x) + (∫ x in c..d, f x) + (∫ x in d..b, f x) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hint_f a d) (hint_f d b),
+        ← intervalIntegral.integral_add_adjacent_intervals (hint_f a c) (hint_f c d)]
+  have h1 : 0 ≤ ∫ x in a..c, f x :=
+    intervalIntegral.integral_nonneg hac fun x hx =>
+      hf_nn x ⟨hx.1, le_trans hx.2 (le_trans hcd.le hdb)⟩
+  have h3 : 0 ≤ ∫ x in d..b, f x :=
+    intervalIntegral.integral_nonneg hdb fun x hx =>
+      hf_nn x ⟨le_trans hac (le_trans hcd.le hx.1), hx.2⟩
+  have h2 : (d - c) * (f x₀ / 2) ≤ ∫ x in c..d, f x := by
+    have hconst : (d - c) * (f x₀ / 2) = ∫ _x in c..d, (f x₀ / 2) := by
+      rw [intervalIntegral.integral_const, smul_eq_mul]
+    rw [hconst]
+    apply integral_mono_on hcd.le intervalIntegrable_const (hint_f c d)
+    intro x hx
+    have hdist : dist x x₀ < δ := by
+      rw [Real.dist_eq, abs_lt]
+      have hc1 : x₀ - δ / 2 ≤ c := le_max_right _ _
+      have hd1 : d ≤ x₀ + δ / 2 := min_le_right _ _
+      exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+    have hfd := hball x hdist
+    rw [Real.dist_eq, abs_lt] at hfd
+    linarith [hfd.1]
+  have h2_pos : 0 < (d - c) * (f x₀ / 2) := mul_pos (by linarith) (by linarith)
+  linarith
+
+/-- Pointwise vanishing on `[-1, 1] × [0, 2π]` of a continuous function whose squared integral
+over `[-1, 1] × [0, 2π]` vanishes (`0 sorry`). -/
+private lemma eq_zero_on_rect_of_double_integral_sq_eq_zero {g : ℝ → ℝ → ℝ}
+    (hg_cont : Continuous fun p : ℝ × ℝ => g p.1 p.2)
+    (hint0 : (∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), (g y φ) ^ 2) = 0) :
+    ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi), g y φ = 0 := by
+  have hg2_cont : Continuous (Function.uncurry fun y φ => (g y φ) ^ 2) := hg_cont.pow 2
+  let Fy : ℝ → ℝ := fun y => ∫ φ in (0 : ℝ)..(2 * Real.pi), (g y φ) ^ 2
+  have hFy_cont : Continuous Fy :=
+    continuous_parametric_intervalIntegral_of_continuous' hg2_cont 0 (2 * Real.pi)
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+  have hFy_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ Fy y := fun y _ =>
+    intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg (g y φ)
+  have hFy_zero := eq_zero_on_Icc_of_integral_eq_zero (by norm_num : (-1 : ℝ) < 1)
+    hFy_cont hFy_nn hint0
+  intro y hy φ hφ
+  have hgφ_cont : Continuous fun z => (g y z) ^ 2 :=
+    (hg_cont.comp (continuous_const.prodMk continuous_id)).pow 2
+  have hsq0 := eq_zero_on_Icc_of_integral_eq_zero h2pi_pos hgφ_cont
+    (fun z _ => sq_nonneg _) (hFy_zero y hy) φ hφ
+  exact sq_eq_zero_iff.mp hsq0
+
+/-- Total un-cutoff physical 1-jet energy density on `ℝ × [-1, 1] × [0, 2π]` for a coupled
+3D singular wave–transport system (`0 sorry`). -/
+def uncutoffSystemJetDensity3D {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    (wp : ℝ → ℝ) (σ_side Ω_rot k t y φ : ℝ) : ℝ :=
+  (∑ j : Fin NU, ((U j).u t y φ) ^ 2) +
+  (∑ i : Fin NW,
+    (((W i).w t y φ) ^ 2 +
+     ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+     Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+     (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 +
+     wp y * ((W i).wp t y φ) ^ 2))
+
+lemma continuous_uncutoffSystemJetDensity3D {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {wp : ℝ → ℝ} (hwp_cont : Continuous wp) (σ_side Ω_rot k : ℝ) :
+    Continuous fun p : ℝ × ℝ × ℝ =>
+      uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k p.1 p.2.1 p.2.2 := by
+  have hβ_c : Continuous (twoSidedAxialDrift σ_side Ω_rot k) := by
+    unfold twoSidedAxialDrift; fun_prop
+  have cy3 : Continuous fun p : ℝ × ℝ × ℝ => p.2.1 := continuous_fst.comp continuous_snd
+  have hexp_c : Continuous fun p : ℝ × ℝ × ℝ => Real.exp (-2 * p.1) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_fst)
+  unfold uncutoffSystemJetDensity3D
+  refine (continuous_finsetSum univ fun j _ => (U j).cont_u.pow 2).add
+    (continuous_finsetSum univ fun i _ => ?_)
+  exact (((((W i).cont_w.pow 2).add
+    (((W i).cont_wt.add ((hβ_c.comp continuous_fst).mul (W i).cont_wp)).pow 2)).add
+    ((continuous_const.mul hexp_c).mul ((W i).cont_wp.pow 2))).add
+    ((continuous_const.sub (cy3.pow 2)).mul ((W i).cont_wy.pow 2))).add
+    ((hwp_cont.comp cy3).mul ((W i).cont_wp.pow 2))
+
+lemma uncutoffSystemJetDensity3D_nonneg {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {wp : ℝ → ℝ} (hwp_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp y)
+    (σ_side Ω_rot k t : ℝ) {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
+    0 ≤ uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ := by
+  unfold uncutoffSystemJetDensity3D
+  refine add_nonneg (Finset.sum_nonneg fun j _ => sq_nonneg _)
+    (Finset.sum_nonneg fun i _ => ?_)
+  have hy2 : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+  have hwp_y : 0 ≤ wp y := hwp_nn y hy
+  positivity
+
+private lemma triple_int_factor_t {a b : ℝ} (f : ℝ → ℝ) (G : ℝ → ℝ → ℝ → ℝ) :
+    (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), f t * G t y φ) =
+      ∫ t in a..b, f t * (∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), G t y φ) := by
+  have h1 : ∀ t y : ℝ,
+      (∫ φ in (0 : ℝ)..(2 * Real.pi), f t * G t y φ) =
+        f t * ∫ φ in (0 : ℝ)..(2 * Real.pi), G t y φ :=
+    fun t _ => intervalIntegral.integral_const_mul (f t) _
+  simp_rw [h1]
+  have h2 : ∀ t : ℝ,
+      (∫ y in (-1 : ℝ)..1, f t * ∫ φ in (0 : ℝ)..(2 * Real.pi), G t y φ) =
+        f t * ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), G t y φ :=
+    fun t => intervalIntegral.integral_const_mul (f t) _
+  simp_rw [h2]
+
+/-- Nested double-cutoff support and commutator-envelope properties for
+`χ = twoSidedRadialCutoffC2 a t₂ b` and `ξ = twoSidedRadialCutoffC2 (a + 1) t₂' t₂`
+(`t₂' < t₂ < b`, `0 sorry`). -/
+private lemma twoSidedRadialCutoffC2_nested_support
+    (a : ℝ) {t₂' t₂ b : ℝ} (ht2 : t₂' < t₂) (htb : t₂ < b) :
+    (∀ t : ℝ, twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t ≠ 0 →
+      twoSidedRadialCutoffC2 a t₂ b t = 1 ∧
+      twoSidedRadialCutoffC2Deriv a t₂ b t = 0 ∧
+      twoSidedRadialCutoffC2Deriv2 a t₂ b t = 0) ∧
+    (∀ t : ℝ,
+      (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) * twoSidedRadialCutoffC2 a t₂ b t +
+        twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t =
+      twoSidedRadialCutoffC2 a t₂ b t) ∧
+    (∀ t ∈ Icc (a + 2) t₂',
+      (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 *
+        (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 +
+      (twoSidedRadialCutoffC2Deriv a t₂ b t) ^ 2 +
+      (twoSidedRadialCutoffC2Deriv2 a t₂ b t) ^ 2 = 0) ∧
+    (∀ t : ℝ,
+      0 ≤ (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 *
+            (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 +
+          (twoSidedRadialCutoffC2Deriv a t₂ b t) ^ 2 +
+          (twoSidedRadialCutoffC2Deriv2 a t₂ b t) ^ 2 ∧
+      (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 *
+        (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 +
+      (twoSidedRadialCutoffC2Deriv a t₂ b t) ^ 2 +
+      (twoSidedRadialCutoffC2Deriv2 a t₂ b t) ^ 2 ≤
+        1 + (2 + 2 / (b - t₂)) ^ 2 + (16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2) ^ 2) := by
+  have hpχ := twoSidedRadialCutoffC2_properties (a := a) htb
+  have hpξ := twoSidedRadialCutoffC2_properties (a := a + 1) ht2
+  have hsupp : ∀ t : ℝ, twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t ≠ 0 →
+      twoSidedRadialCutoffC2 a t₂ b t = 1 ∧
+      twoSidedRadialCutoffC2Deriv a t₂ b t = 0 ∧
+      twoSidedRadialCutoffC2Deriv2 a t₂ b t = 0 := by
+    intro t hne
+    apply hpχ.2.2.2.2.2.1
+    refine ⟨?_, ?_⟩
+    · by_contra hlt
+      apply hne
+      unfold twoSidedRadialCutoffC2 hermiteStepC2
+      have hle : t - (a + 1) ≤ 0 := by linarith
+      simp [hle]
+    · by_contra hgt
+      apply hne
+      unfold twoSidedRadialCutoffC2
+      have hden : 0 < t₂ - t₂' := sub_pos.mpr ht2
+      have hle : (t₂ - t) / (t₂ - t₂') ≤ 0 :=
+        div_nonpos_of_nonpos_of_nonneg (by linarith) hden.le
+      have h0 : hermiteStepC2 ((t₂ - t) / (t₂ - t₂')) = 0 := by
+        unfold hermiteStepC2; simp [hle]
+      rw [h0, mul_zero]
+  refine ⟨hsupp, ?_, ?_, ?_⟩
+  · intro t
+    by_cases h0 : twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t = 0
+    · rw [h0]; ring
+    · rw [(hsupp t h0).1]; ring
+  · intro t ht
+    have ht_ξ : t ∈ Icc ((a + 1) + 1) t₂' := ⟨by linarith [ht.1], ht.2⟩
+    have ht_χ : t ∈ Icc (a + 1) t₂ := ⟨by linarith [ht.1], le_trans ht.2 ht2.le⟩
+    rw [(hpξ.2.2.2.2.2.1 t ht_ξ).1, (hpχ.2.2.2.2.2.1 t ht_χ).2.1,
+        (hpχ.2.2.2.2.2.1 t ht_χ).2.2]
+    ring
+  · intro t
+    refine ⟨by positivity, ?_⟩
+    have hbχ := hpχ.2.2.2.2.1 t
+    have hbξ := hpξ.2.2.2.2.1 t
+    have hdχ := hpχ.2.2.2.2.2.2 t
+    have h1 : (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 *
+        (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 ≤ 1 := by
+      have ha1 : (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 ≤ 1 := by
+        nlinarith [hbξ.1, hbξ.2]
+      have ha2 : (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 ≤ 1 := by
+        nlinarith [hbχ.1, hbχ.2]
+      nlinarith [sq_nonneg (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t),
+                 sq_nonneg (twoSidedRadialCutoffC2 a t₂ b t)]
+    have h2 : (twoSidedRadialCutoffC2Deriv a t₂ b t) ^ 2 ≤ (2 + 2 / (b - t₂)) ^ 2 := by
+      rw [← sq_abs (twoSidedRadialCutoffC2Deriv a t₂ b t)]
+      exact pow_le_pow_left₀ (abs_nonneg _) hdχ.1 2
+    have h3 : (twoSidedRadialCutoffC2Deriv2 a t₂ b t) ^ 2 ≤
+        (16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2) ^ 2 := by
+      rw [← sq_abs (twoSidedRadialCutoffC2Deriv2 a t₂ b t)]
+      exact pow_le_pow_left₀ (abs_nonneg _) hdχ.2 2
+    linarith
+
+/-- Direct `rfl` field projections for `mkWeightedCutoffTransportProfile3D` and
+`mkWeightedCutoffWaveProfile3D` so downstream proofs never unfold their proof-carrying bodies. -/
+lemma mkWeightedCutoffTransportProfile3D_u
+    (U : UncutoffTransportProfile3D) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffTransportProfile3D U a htb τ).u t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * U.u t y φ := rfl
+
+lemma mkWeightedCutoffWaveProfile3D_v
+    (W : UncutoffZeroMeanWaveProfile3D) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffWaveProfile3D W a htb τ).v t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * W.w t y φ := rfl
+
+lemma mkWeightedCutoffWaveProfile3D_vy
+    (W : UncutoffZeroMeanWaveProfile3D) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffWaveProfile3D W a htb τ).vy t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * W.wy t y φ := rfl
+
+lemma mkWeightedCutoffWaveProfile3D_vp
+    (W : UncutoffZeroMeanWaveProfile3D) (a : ℝ) {t₂ b : ℝ} (htb : t₂ < b) (τ t y φ : ℝ) :
+    (mkWeightedCutoffWaveProfile3D W a htb τ).vp t y φ =
+      Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * W.wp t y φ := rfl
+
+private lemma continuous_double_integral_t {F : ℝ → ℝ → ℝ → ℝ}
+    (hF : Continuous fun p : ℝ × ℝ × ℝ => F p.1 p.2.1 p.2.2) :
+    Continuous fun t : ℝ => ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), F t y φ := by
+  have h1 : Continuous (Function.uncurry fun p : ℝ × ℝ => fun φ => F p.1 p.2 φ) :=
+    hF.comp (continuous_fst.fst.prodMk (continuous_fst.snd.prodMk continuous_snd))
+  have h2 : Continuous (Function.uncurry fun t y =>
+      ∫ φ in (0 : ℝ)..(2 * Real.pi), F t y φ) :=
+    continuous_parametric_intervalIntegral_of_continuous' h1 0 (2 * Real.pi)
+  exact continuous_parametric_intervalIntegral_of_continuous' h2 (-1) 1
+
+/-- Threshold inequality `A * τ ^ 2 ≤ c * τ ^ (13 / 5)` once `τ ≥ max 1 ((A / c) ^ 5 + 1)`
+(`0 sorry`). -/
+private lemma rpow_13_div_5_threshold {A c τ : ℝ}
+    (hc : 0 < c) (hτ1 : 1 ≤ τ) (hτ5 : (A / c) ^ 5 ≤ τ) :
+    A * τ ^ 2 ≤ c * τ ^ (13 / 5 : ℝ) := by
+  have hτ_pos : 0 < τ := lt_of_lt_of_le zero_lt_one hτ1
+  have hrhs_nn : 0 ≤ c * τ ^ (13 / 5 : ℝ) :=
+    mul_nonneg hc.le (Real.rpow_nonneg hτ_pos.le _)
+  have hrpow5 : (τ ^ (13 / 5 : ℝ)) ^ 5 = τ ^ 13 := by
+    rw [← Real.rpow_natCast (τ ^ (13 / 5 : ℝ)) 5, ← Real.rpow_mul hτ_pos.le]
+    norm_num
+  have hτ_le_τ3 : τ ≤ τ ^ 3 := by nlinarith [sq_nonneg (τ - 1)]
+  have hAc5 : A ^ 5 ≤ c ^ 5 * τ ^ 3 := by
+    have hdiv : A ^ 5 / c ^ 5 ≤ τ ^ 3 := by
+      rw [← div_pow]
+      exact le_trans hτ5 hτ_le_τ3
+    have hm := (div_le_iff₀ (pow_pos hc 5)).mp hdiv
+    linarith
+  have h5_le : (A * τ ^ 2) ^ 5 ≤ (c * τ ^ (13 / 5 : ℝ)) ^ 5 := by
+    calc (A * τ ^ 2) ^ 5
+        = A ^ 5 * τ ^ 10 := by ring
+      _ ≤ (c ^ 5 * τ ^ 3) * τ ^ 10 :=
+          mul_le_mul_of_nonneg_right hAc5 (pow_nonneg hτ_pos.le 10)
+      _ = c ^ 5 * τ ^ 13 := by ring
+      _ = c ^ 5 * (τ ^ (13 / 5 : ℝ)) ^ 5 := by rw [hrpow5]
+      _ = (c * τ ^ (13 / 5 : ℝ)) ^ 5 := by ring
+  by_contra hlt
+  exact not_lt_of_ge h5_le (pow_lt_pow_left₀ (lt_of_not_ge hlt) hrhs_nn (by decide : 5 ≠ 0))
+
+/-- Algebraic Cauchy-Schwarz helper for bounding `L_W²` against `2 X² + E_cut` (`0 sorry`). -/
+private lemma sq_wave_cutoff_split_le {X r₁ w₁ w₀ ξ χ χ' χ'' C_pert D K_cut : ℝ}
+    (hCp : 0 ≤ C_pert) (hD_nn : 0 ≤ D)
+    (hr1_sq : r₁ ^ 2 ≤ C_pert * D) (hw1_sq : w₁ ^ 2 ≤ D) (hw0_sq : w₀ ^ 2 ≤ D)
+    (hK : 8 * (C_pert + 4) ≤ K_cut) :
+    (X + ((1 - ξ) * χ * r₁ + |2 * χ' * w₁ + χ'' * w₀|)) ^ 2 ≤
+      2 * X ^ 2 + K_cut * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D := by
+  set Y₁ : ℝ := (1 - ξ) * χ * r₁
+  set Y₂ : ℝ := |2 * χ' * w₁ + χ'' * w₀|
+  have hXY : (X + (Y₁ + Y₂)) ^ 2 ≤ 2 * X ^ 2 + 2 * (Y₁ + Y₂) ^ 2 := by
+    nlinarith [sq_nonneg (X - (Y₁ + Y₂))]
+  have hY12 : (Y₁ + Y₂) ^ 2 ≤ 2 * Y₁ ^ 2 + 2 * Y₂ ^ 2 := by
+    nlinarith [sq_nonneg (Y₁ - Y₂)]
+  have hY2_tri : Y₂ ≤ 2 * |χ'| * |w₁| + |χ''| * |w₀| := by
+    dsimp [Y₂]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have hY2_sq : Y₂ ^ 2 ≤ 8 * χ' ^ 2 * w₁ ^ 2 + 2 * χ'' ^ 2 * w₀ ^ 2 := by
+    have hsq1 : Y₂ ^ 2 ≤ (2 * |χ'| * |w₁| + |χ''| * |w₀|) ^ 2 :=
+      pow_le_pow_left₀ (abs_nonneg _) hY2_tri 2
+    have hsq2 : (2 * |χ'| * |w₁| + |χ''| * |w₀|) ^ 2 ≤
+        2 * (2 * |χ'| * |w₁|) ^ 2 + 2 * (|χ''| * |w₀|) ^ 2 := by
+      nlinarith [sq_nonneg (2 * |χ'| * |w₁| - |χ''| * |w₀|)]
+    have habs : 2 * (2 * |χ'| * |w₁|) ^ 2 + 2 * (|χ''| * |w₀|) ^ 2 =
+        8 * χ' ^ 2 * w₁ ^ 2 + 2 * χ'' ^ 2 * w₀ ^ 2 := by
+      calc 2 * (2 * |χ'| * |w₁|) ^ 2 + 2 * (|χ''| * |w₀|) ^ 2
+          = 8 * |χ'| ^ 2 * |w₁| ^ 2 + 2 * |χ''| ^ 2 * |w₀| ^ 2 := by ring
+        _ = 8 * χ' ^ 2 * w₁ ^ 2 + 2 * χ'' ^ 2 * w₀ ^ 2 := by simp only [sq_abs]
+    linarith
+  have hY1_sq : Y₁ ^ 2 ≤ (1 - ξ) ^ 2 * χ ^ 2 * (C_pert * D) := by
+    dsimp [Y₁]
+    calc ((1 - ξ) * χ * r₁) ^ 2
+        = (1 - ξ) ^ 2 * χ ^ 2 * r₁ ^ 2 := by ring
+      _ ≤ (1 - ξ) ^ 2 * χ ^ 2 * (C_pert * D) :=
+          mul_le_mul_of_nonneg_left hr1_sq (by positivity)
+  have hw1_b : 8 * χ' ^ 2 * w₁ ^ 2 ≤ 8 * χ' ^ 2 * D :=
+    mul_le_mul_of_nonneg_left hw1_sq (by positivity)
+  have hw0_b : 2 * χ'' ^ 2 * w₀ ^ 2 ≤ 2 * χ'' ^ 2 * D :=
+    mul_le_mul_of_nonneg_left hw0_sq (by positivity)
+  have hB_nn : 0 ≤ (1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2 := by positivity
+  have hdiff_nn :
+      0 ≤ (8 * (C_pert + 4)) * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D -
+        (4 * ((1 - ξ) ^ 2 * χ ^ 2 * (C_pert * D)) +
+         4 * (8 * χ' ^ 2 * D + 2 * χ'' ^ 2 * D)) := by
+    have hrew :
+        (8 * (C_pert + 4)) * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D -
+          (4 * ((1 - ξ) ^ 2 * χ ^ 2 * (C_pert * D)) +
+           4 * (8 * χ' ^ 2 * D + 2 * χ'' ^ 2 * D)) =
+        ((4 * C_pert + 32) * ((1 - ξ) ^ 2 * χ ^ 2) +
+         (8 * C_pert) * χ' ^ 2 +
+         (8 * C_pert + 24) * χ'' ^ 2) * D := by ring
+    rw [hrew]
+    positivity
+  have hK_mono :
+      (8 * (C_pert + 4)) * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D ≤
+        K_cut * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK hB_nn) hD_nn
+  linarith
+
+/-- Algebraic Cauchy-Schwarz helper for bounding `(u_cut_t + τ q u_cut)²` against `2 X² + E_cut`
+(`0 sorry`). -/
+private lemma sq_transport_cutoff_split_le {X ut u ξ χ χ' χ'' C_UW D K_cut : ℝ}
+    (hCUW : 0 ≤ C_UW) (hD_nn : 0 ≤ D)
+    (hut_sq : ut ^ 2 ≤ C_UW * D) (hu_sq : u ^ 2 ≤ D)
+    (hK : 4 * (C_UW + 1) ≤ K_cut) :
+    (X + ((1 - ξ) * χ * ut + χ' * u)) ^ 2 ≤
+      2 * X ^ 2 + K_cut * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D := by
+  set Y₁ : ℝ := (1 - ξ) * χ * ut
+  set Y₂ : ℝ := χ' * u
+  have hXY : (X + (Y₁ + Y₂)) ^ 2 ≤ 2 * X ^ 2 + 2 * (Y₁ + Y₂) ^ 2 := by
+    nlinarith [sq_nonneg (X - (Y₁ + Y₂))]
+  have hY12 : (Y₁ + Y₂) ^ 2 ≤ 2 * Y₁ ^ 2 + 2 * Y₂ ^ 2 := by
+    nlinarith [sq_nonneg (Y₁ - Y₂)]
+  have hY1_sq : Y₁ ^ 2 ≤ (1 - ξ) ^ 2 * χ ^ 2 * (C_UW * D) := by
+    dsimp [Y₁]
+    calc ((1 - ξ) * χ * ut) ^ 2
+        = (1 - ξ) ^ 2 * χ ^ 2 * ut ^ 2 := by ring
+      _ ≤ (1 - ξ) ^ 2 * χ ^ 2 * (C_UW * D) :=
+          mul_le_mul_of_nonneg_left hut_sq (by positivity)
+  have hY2_sq : Y₂ ^ 2 ≤ χ' ^ 2 * D := by
+    dsimp [Y₂]
+    calc (χ' * u) ^ 2
+        = χ' ^ 2 * u ^ 2 := by ring
+      _ ≤ χ' ^ 2 * D := mul_le_mul_of_nonneg_left hu_sq (by positivity)
+  have hB_nn : 0 ≤ (1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2 := by positivity
+  have hdiff_nn :
+      0 ≤ (4 * (C_UW + 1)) * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D -
+        (4 * ((1 - ξ) ^ 2 * χ ^ 2 * (C_UW * D)) + 4 * (χ' ^ 2 * D)) := by
+    have hrew :
+        (4 * (C_UW + 1)) * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D -
+          (4 * ((1 - ξ) ^ 2 * χ ^ 2 * (C_UW * D)) + 4 * (χ' ^ 2 * D)) =
+        (4 * ((1 - ξ) ^ 2 * χ ^ 2) + (4 * C_UW) * χ' ^ 2 +
+         (4 * C_UW + 4) * χ'' ^ 2) * D := by ring
+    rw [hrew]
+    positivity
+  have hK_mono :
+      (4 * (C_UW + 1)) * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D ≤
+        K_cut * ((1 - ξ) ^ 2 * χ ^ 2 + χ' ^ 2 + χ'' ^ 2) * D :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK hB_nn) hD_nn
+  linarith
+
+/-- Component dominations inside `uncutoffSystemJetDensity3D` (`0 sorry`). -/
+private lemma uncutoffSystemJetDensity3D_pieces {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {wp : ℝ → ℝ} (hwp_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp y)
+    (σ_side Ω_rot k t : ℝ) {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
+    (∀ i : Fin NW,
+      ((W i).w t y φ) ^ 2 ≤ uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ ∧
+      ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 ≤
+        uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ ∧
+      (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+       Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+       (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 +
+       wp y * ((W i).wp t y φ) ^ 2 +
+       ((W i).w t y φ) ^ 2) ≤ uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) ∧
+    (∀ j : Fin NU, ((U j).u t y φ) ^ 2 ≤ uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) := by
+  have hsumU_nn : 0 ≤ ∑ l : Fin NU, ((U l).u t y φ) ^ 2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  let termW : Fin NW → ℝ := fun i =>
+    ((W i).w t y φ) ^ 2 +
+    ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+    Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+    (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 +
+    wp y * ((W i).wp t y φ) ^ 2
+  have htermW_nn : ∀ l : Fin NW, 0 ≤ termW l := by
+    intro l
+    dsimp [termW]
+    have hy2 : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    have hwp_y : 0 ≤ wp y := hwp_nn y hy
+    positivity
+  have hsumW_nn : 0 ≤ ∑ l : Fin NW, termW l :=
+    Finset.sum_nonneg fun l _ => htermW_nn l
+  refine ⟨fun i => ?_, fun j => ?_⟩
+  · have hi_le : termW i ≤ uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ := by
+      have hsingle := Finset.single_le_sum (fun l _ => htermW_nn l) (mem_univ i)
+      dsimp [uncutoffSystemJetDensity3D, termW] at hsingle ⊢
+      linarith
+    have hy2 : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    have hwp_y : 0 ≤ wp y := hwp_nn y hy
+    have hrot_nn : 0 ≤ Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 := by positivity
+    have hang1_nn : 0 ≤ (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 := by positivity
+    have hang2_nn : 0 ≤ wp y * ((W i).wp t y φ) ^ 2 := by positivity
+    have hw0_nn : 0 ≤ ((W i).w t y φ) ^ 2 := sq_nonneg _
+    have hw1_nn : 0 ≤ ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 :=
+      sq_nonneg _
+    dsimp [termW] at hi_le
+    exact ⟨by linarith, by linarith, by linarith⟩
+  · have hj_le := Finset.single_le_sum (f := fun l : Fin NU => ((U l).u t y φ) ^ 2)
+      (fun _ _ => sq_nonneg _) (mem_univ j)
+    dsimp [uncutoffSystemJetDensity3D] at hsumW_nn ⊢
+    linarith
+
+/-- Explicit definitions of the cutoff wave RHS `L_W`, `R_1`, and commutator density `E_cut_fn`
+so all pointwise lemmas stay compact (`0 sorry`). -/
+private def cutoffWaveL3D (W : UncutoffZeroMeanWaveProfile3D)
+    (L_phys_i R_phys_i : ℝ → ℝ → ℝ → ℝ)
+    (a t₂' t₂ b σ_side Ω_rot k τ t y φ : ℝ) : ℝ :=
+  Real.exp (-τ * carlemanWeightPsi t) *
+    (twoSidedRadialCutoffC2 a t₂ b t * |L_phys_i t y φ| +
+     ((1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) *
+        twoSidedRadialCutoffC2 a t₂ b t * |R_phys_i t y φ| +
+      |2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+          (W.wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * W.wp t y φ) +
+       twoSidedRadialCutoffC2Deriv2 a t₂ b t * W.w t y φ|))
+
+private def cutoffWaveR13D (R_phys_i : ℝ → ℝ → ℝ → ℝ)
+    (a t₂' t₂ τ t y φ : ℝ) : ℝ :=
+  Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t * R_phys_i t y φ
+
+private def cutoffEnvelopeB (a t₂' t₂ b t : ℝ) : ℝ :=
+  (1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 *
+    (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 +
+  (twoSidedRadialCutoffC2Deriv a t₂ b t) ^ 2 +
+  (twoSidedRadialCutoffC2Deriv2 a t₂ b t) ^ 2
+
+private lemma continuous_cutoffEnvelopeB (a t₂' t₂ b : ℝ) :
+    Continuous (cutoffEnvelopeB a t₂' t₂ b) := by
+  unfold cutoffEnvelopeB
+  exact ((((continuous_const.sub (continuous_twoSidedRadialCutoffC2 (a + 1) t₂' t₂)).pow 2).mul
+    ((continuous_twoSidedRadialCutoffC2 a t₂ b).pow 2)).add
+    ((continuous_twoSidedRadialCutoffC2Deriv a t₂ b).pow 2)).add
+    ((continuous_twoSidedRadialCutoffC2Deriv2 a t₂ b).pow 2)
+
+private lemma continuous_cutoffWaveL3D (W : UncutoffZeroMeanWaveProfile3D)
+    {L_phys_i R_phys_i : ℝ → ℝ → ℝ → ℝ}
+    (hL_c : Continuous fun p : ℝ × ℝ × ℝ => L_phys_i p.1 p.2.1 p.2.2)
+    (hR_c : Continuous fun p : ℝ × ℝ × ℝ => R_phys_i p.1 p.2.1 p.2.2)
+    (a t₂' t₂ b σ_side Ω_rot k τ : ℝ) :
+    Continuous fun p : ℝ × ℝ × ℝ =>
+      cutoffWaveL3D W L_phys_i R_phys_i a t₂' t₂ b σ_side Ω_rot k τ p.1 p.2.1 p.2.2 := by
+  have cfst3 : Continuous fun p : ℝ × ℝ × ℝ => p.1 := continuous_fst
+  have hPsi_c : Continuous carlemanWeightPsi :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightPsi t).continuousAt
+  have hE_c : Continuous fun t : ℝ => Real.exp (-τ * carlemanWeightPsi t) :=
+    Real.continuous_exp.comp (continuous_const.mul hPsi_c)
+  have hβ_c : Continuous (twoSidedAxialDrift σ_side Ω_rot k) := by
+    unfold twoSidedAxialDrift; fun_prop
+  have cχ := (continuous_twoSidedRadialCutoffC2 a t₂ b).comp cfst3
+  have cχ' := (continuous_twoSidedRadialCutoffC2Deriv a t₂ b).comp cfst3
+  have cχ'' := (continuous_twoSidedRadialCutoffC2Deriv2 a t₂ b).comp cfst3
+  have cξ := (continuous_twoSidedRadialCutoffC2 (a + 1) t₂' t₂).comp cfst3
+  unfold cutoffWaveL3D
+  exact (hE_c.comp cfst3).mul
+    ((cχ.mul hL_c.abs).add
+      ((((continuous_const.sub cξ).mul cχ).mul hR_c.abs).add
+        ((((continuous_const.mul cχ').mul
+          (W.cont_wt.add ((hβ_c.comp cfst3).mul W.cont_wp))).add
+          (cχ''.mul W.cont_w)).abs)))
+
+/-- Pointwise wave Carleman inequalities (`h_op_le`, `h_R1_le`, `h_LW_le`) for
+`mkWeightedCutoffWaveProfile3D` (`0 sorry`). -/
+private lemma cutoff_wave_pointwise_bounds_3d {a t₂' t₂ b : ℝ} {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {wp : ℝ → ℝ}
+    {L_phys R_phys : Fin NW → ℝ → ℝ → ℝ → ℝ}
+    {σ_side Ω_rot k C_pert C_WU C_UW τ : ℝ}
+    (ht2'_t2 : t₂' < t₂) (ht2_b : t₂ < b)
+    (hCp : 0 ≤ C_pert) (_hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp y)
+    (h_op_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |physicalSingularWaveOp3D (W i) wp σ_side Ω_rot k t y φ| ≤
+        |L_phys i t y φ| + |R_phys i t y φ|)
+    (h_Rphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (R_phys i t y φ) ^ 2 ≤ C_pert *
+        (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+         (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 +
+         wp y * ((W i).wp t y φ) ^ 2 +
+         ((W i).w t y φ) ^ 2))
+    (h_Lphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (L_phys i t y φ) ^ 2 ≤ C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2)) :
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    (∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |conjugatedSingularWaveOp3D (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ)
+         wp σ_side Ω_rot k τ t y φ| ≤
+        |cutoffWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ| +
+        |cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ|) ∧
+    (∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ) ^ 2 ≤ C_pert *
+        ((collarWaveDt (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ) σ_side Ω_rot k t y φ +
+            τ * carlemanWeightQ t * (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+         (1 - y ^ 2) * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vy t y φ) ^ 2 +
+         wp y * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+         ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2)) ∧
+    (∀ i, ∀ t ∈ Icc a b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (cutoffWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ) ^ 2 ≤
+        (2 * C_WU) * (∑ j : Fin NU,
+          ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2) +
+        (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+          uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) := by
+  intro K_cut
+  have hnest := twoSidedRadialCutoffC2_nested_support a ht2'_t2 ht2_b
+  have hpχ := twoSidedRadialCutoffC2_properties (a := a) ht2_b
+  have hpξ := twoSidedRadialCutoffC2_properties (a := a + 1) ht2'_t2
+  refine ⟨?_, ?_, ?_⟩
+  · intro i t ht y hy φ hφ
+    rw [(mkWeightedCutoffWaveProfile3D_conj_eq (W i) wp a ht2_b σ_side Ω_rot k τ t y φ).2]
+    set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+    set χ : ℝ := twoSidedRadialCutoffC2 a t₂ b t
+    set ξ : ℝ := twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t
+    set comm : ℝ :=
+      2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+        ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+      twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ
+    have hE_pos : 0 < E := Real.exp_pos _
+    have hχ_nn : 0 ≤ χ := (hpχ.2.2.2.2.1 t).1
+    have hξ_b : 0 ≤ ξ ∧ ξ ≤ 1 := hpξ.2.2.2.2.1 t
+    have h1mξ_nn : 0 ≤ 1 - ξ := by linarith [hξ_b.2]
+    have hpart : (1 - ξ) * χ + ξ = χ := hnest.2.1 t
+    have hLW_nn : 0 ≤ cutoffWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ := by
+      unfold cutoffWaveL3D
+      exact mul_nonneg hE_pos.le (add_nonneg (mul_nonneg hχ_nn (abs_nonneg _))
+        (add_nonneg (mul_nonneg (mul_nonneg h1mξ_nn hχ_nn) (abs_nonneg _)) (abs_nonneg _)))
+    have hR1_abs : |cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ| = E * ξ * |R_phys i t y φ| := by
+      unfold cutoffWaveR13D
+      rw [abs_mul, abs_mul, abs_of_pos hE_pos, abs_of_nonneg hξ_b.1]
+    rw [abs_of_nonneg hLW_nn, hR1_abs, abs_mul, abs_of_pos hE_pos]
+    have hassoc :
+        χ * physicalSingularWaveOp3D (W i) wp σ_side Ω_rot k t y φ +
+          2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+            ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+          twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ =
+        χ * physicalSingularWaveOp3D (W i) wp σ_side Ω_rot k t y φ + comm := by
+      dsimp [comm]; ring
+    rw [hassoc]
+    have htri1 :
+        |χ * physicalSingularWaveOp3D (W i) wp σ_side Ω_rot k t y φ + comm| ≤
+          χ * |physicalSingularWaveOp3D (W i) wp σ_side Ω_rot k t y φ| + |comm| := by
+      refine (abs_add_le _ _).trans_eq ?_
+      rw [abs_mul, abs_of_nonneg hχ_nn]
+    have htri2 := add_le_add_left
+      (mul_le_mul_of_nonneg_left (h_op_le i t ht.2 y hy φ hφ) hχ_nn) |comm|
+    have hm := mul_le_mul_of_nonneg_left (htri1.trans htri2) hE_pos.le
+    have halg :
+        E * (χ * (|L_phys i t y φ| + |R_phys i t y φ|) + |comm|) =
+          cutoffWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ +
+            E * ξ * |R_phys i t y φ| := by
+      unfold cutoffWaveL3D
+      change E * (χ * (|L_phys i t y φ| + |R_phys i t y φ|) + |comm|) =
+        E * (χ * |L_phys i t y φ| + ((1 - ξ) * χ * |R_phys i t y φ| + |comm|)) +
+          E * ξ * |R_phys i t y φ|
+      linear_combination -(E * |R_phys i t y φ|) * hpart
+    linarith
+  · intro i t ht y hy φ hφ
+    have hy2 : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    have hwp_y : 0 ≤ wp y := hwp_nn y hy
+    by_cases hξ0 : twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t = 0
+    · have h0 : (cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ) ^ 2 = 0 := by
+        unfold cutoffWaveR13D; rw [hξ0]; ring
+      rw [h0]; positivity
+    · have hχ1 := hnest.1 t hξ0
+      rw [(mkWeightedCutoffWaveProfile3D_conj_eq (W i) wp a ht2_b σ_side Ω_rot k τ t y φ).1,
+          mkWeightedCutoffWaveProfile3D_v, mkWeightedCutoffWaveProfile3D_vy,
+          mkWeightedCutoffWaveProfile3D_vp, hχ1.1, hχ1.2.1]
+      have hξ_b := hpξ.2.2.2.2.1 t
+      have hξ_sq : (twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 ≤ 1 := by
+        nlinarith [hξ_b.1, hξ_b.2]
+      set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+      calc (cutoffWaveR13D (R_phys i) a t₂' t₂ τ t y φ) ^ 2
+          = E ^ 2 * (twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) ^ 2 * (R_phys i t y φ) ^ 2 := by
+              unfold cutoffWaveR13D; ring
+        _ ≤ E ^ 2 * 1 * (R_phys i t y φ) ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hξ_sq (sq_nonneg _)) (sq_nonneg _)
+        _ ≤ E ^ 2 * (C_pert *
+              (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+               Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+               (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 +
+               wp y * ((W i).wp t y φ) ^ 2 +
+               ((W i).w t y φ) ^ 2)) := by
+            rw [mul_one]; exact mul_le_mul_of_nonneg_left (h_Rphys_le i t ht.2 y hy φ hφ) (sq_nonneg _)
+        _ = _ := by ring
+  · intro i t ht y hy φ hφ
+    have hDp := uncutoffSystemJetDensity3D_pieces W U hwp_nn σ_side Ω_rot k t hy φ
+    have hD_nn := uncutoffSystemJetDensity3D_nonneg W U hwp_nn σ_side Ω_rot k t hy φ
+    have hr1_sq : (|R_phys i t y φ|) ^ 2 ≤
+        C_pert * uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ := by
+      rw [sq_abs]
+      exact le_trans (h_Rphys_le i t ht.2 y hy φ hφ)
+        (mul_le_mul_of_nonneg_left (hDp.1 i).2.2 hCp)
+    set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+    have hE_sq : E ^ 2 = Real.exp (-2 * τ * carlemanWeightPsi t) := by
+      dsimp [E]; rw [sq, ← Real.exp_add]; ring_nf
+    have hsplit := sq_wave_cutoff_split_le hCp hD_nn hr1_sq (hDp.1 i).2.1 (hDp.1 i).1
+      (K_cut := K_cut) (X := twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|)
+      (ξ := twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t)
+      (χ := twoSidedRadialCutoffC2 a t₂ b t)
+      (χ' := twoSidedRadialCutoffC2Deriv a t₂ b t)
+      (χ'' := twoSidedRadialCutoffC2Deriv2 a t₂ b t)
+      (by dsimp [K_cut]; linarith)
+    have hm : E ^ 2 *
+        (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ| +
+         ((1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) *
+            twoSidedRadialCutoffC2 a t₂ b t * |R_phys i t y φ| +
+          |2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+              ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+           twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ|)) ^ 2 ≤
+        E ^ 2 * (2 * (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|) ^ 2) +
+        E ^ 2 * (K_cut * cutoffEnvelopeB a t₂' t₂ b t *
+          uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) := by
+      have hm0 := mul_le_mul_of_nonneg_left hsplit (sq_nonneg E)
+      unfold cutoffEnvelopeB
+      linarith
+    have hL_sq :
+        E ^ 2 * (2 * (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|) ^ 2) ≤
+          (2 * C_WU) * (∑ j : Fin NU,
+            ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2) := by
+      simp_rw [mkWeightedCutoffTransportProfile3D_u]
+      have h1 : (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ|) ^ 2 =
+          (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 * (L_phys i t y φ) ^ 2 := by
+        rw [mul_pow, sq_abs]
+      rw [h1]
+      calc E ^ 2 * (2 * ((twoSidedRadialCutoffC2 a t₂ b t) ^ 2 * (L_phys i t y φ) ^ 2))
+          ≤ E ^ 2 * (2 * ((twoSidedRadialCutoffC2 a t₂ b t) ^ 2 *
+              (C_WU * ∑ j : Fin NU, ((U j).u t y φ) ^ 2))) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_left (h_Lphys_le i t ht.2 y hy φ hφ) (sq_nonneg _))
+                (by norm_num)) (sq_nonneg _)
+        _ = ((2 * C_WU) * E ^ 2 * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) *
+              ∑ j : Fin NU, ((U j).u t y φ) ^ 2 := by ring
+        _ = (2 * C_WU) * ∑ j : Fin NU,
+              (E * twoSidedRadialCutoffC2 a t₂ b t * (U j).u t y φ) ^ 2 := by
+            rw [Finset.mul_sum, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun j _ => by ring
+    have hLHS_eq :
+        (cutoffWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ t y φ) ^ 2 =
+          E ^ 2 *
+            (twoSidedRadialCutoffC2 a t₂ b t * |L_phys i t y φ| +
+             ((1 - twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t) *
+                twoSidedRadialCutoffC2 a t₂ b t * |R_phys i t y φ| +
+              |2 * twoSidedRadialCutoffC2Deriv a t₂ b t *
+                  ((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) +
+               twoSidedRadialCutoffC2Deriv2 a t₂ b t * (W i).w t y φ|)) ^ 2 := by
+      unfold cutoffWaveL3D; ring
+    have hEcut_eq :
+        E ^ 2 * (K_cut * cutoffEnvelopeB a t₂' t₂ b t *
+            uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) =
+          (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+            uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ := by
+      rw [hE_sq]; ring
+    linarith
+
+/-- Pointwise transport Carleman inequality (`h_U_le`) for `mkWeightedCutoffTransportProfile3D`
+(`0 sorry`). -/
+private lemma cutoff_transport_pointwise_bound_3d {a t₂' t₂ b : ℝ} {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {wp : ℝ → ℝ}
+    {σ_side Ω_rot k C_pert C_UW τ : ℝ}
+    (ht2'_t2 : t₂' < t₂) (ht2_b : t₂ < b)
+    (hCp : 0 ≤ C_pert) (hCUW : 0 ≤ C_UW)
+    (hwp_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp y)
+    (h_Uphys_le : ∀ j, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ) ^ 2 ≤ C_UW *
+        uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) :
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    ∀ j, ∀ t ∈ Icc a b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).ut t y φ +
+         τ * carlemanWeightQ t *
+           (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2 ≤
+        (2 * C_UW) * ((∑ l : Fin NU,
+            ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+          ∑ i : Fin NW,
+            (((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             (collarWaveDt (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ) σ_side Ω_rot k t y φ +
+               τ * carlemanWeightQ t *
+                 (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             Ω_rot ^ 2 * Real.exp (-2 * t) *
+               ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+             (1 - y ^ 2) * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vy t y φ) ^ 2 +
+             wp y * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2)) +
+        (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+          uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ := by
+  intro K_cut j t ht y hy φ hφ
+  have hnest := twoSidedRadialCutoffC2_nested_support a ht2'_t2 ht2_b
+  have hpξ := twoSidedRadialCutoffC2_properties (a := a + 1) ht2'_t2
+  have hDp := uncutoffSystemJetDensity3D_pieces W U hwp_nn σ_side Ω_rot k t hy φ
+  have hD_nn := uncutoffSystemJetDensity3D_nonneg W U hwp_nn σ_side Ω_rot k t hy φ
+  set E : ℝ := Real.exp (-τ * carlemanWeightPsi t)
+  set χ : ℝ := twoSidedRadialCutoffC2 a t₂ b t
+  set ξ : ℝ := twoSidedRadialCutoffC2 (a + 1) t₂' t₂ t
+  have hE_sq : E ^ 2 = Real.exp (-2 * τ * carlemanWeightPsi t) := by
+    dsimp [E]; rw [sq, ← Real.exp_add]; ring_nf
+  have hpart : (1 - ξ) * χ + ξ = χ := hnest.2.1 t
+  have hrewU :
+      (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).ut t y φ +
+        τ * carlemanWeightQ t *
+          (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ =
+      E * (ξ * (U j).ut t y φ +
+        ((1 - ξ) * χ * (U j).ut t y φ +
+         twoSidedRadialCutoffC2Deriv a t₂ b t * (U j).u t y φ)) := by
+    rw [mkWeightedCutoffTransportProfile3D_conj_eq (U j) a ht2_b τ t y φ]
+    change E * (χ * (U j).ut t y φ + twoSidedRadialCutoffC2Deriv a t₂ b t * (U j).u t y φ) = _
+    linear_combination -(E * (U j).ut t y φ) * hpart
+  have hsplit := sq_transport_cutoff_split_le hCUW hD_nn
+    (h_Uphys_le j t ht.2 y hy φ hφ) (hDp.2 j)
+    (K_cut := K_cut) (X := ξ * (U j).ut t y φ)
+    (ξ := ξ) (χ := χ)
+    (χ' := twoSidedRadialCutoffC2Deriv a t₂ b t)
+    (χ'' := twoSidedRadialCutoffC2Deriv2 a t₂ b t)
+    (by dsimp [K_cut]; linarith)
+  have hm := mul_le_mul_of_nonneg_left hsplit (sq_nonneg E)
+  have hX_le :
+      E ^ 2 * (2 * (ξ * (U j).ut t y φ) ^ 2) ≤
+        (2 * C_UW) * ((∑ l : Fin NU,
+            ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+          ∑ i : Fin NW,
+            (((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             (collarWaveDt (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ) σ_side Ω_rot k t y φ +
+               τ * carlemanWeightQ t *
+                 (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+             Ω_rot ^ 2 * Real.exp (-2 * t) *
+               ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+             (1 - y ^ 2) * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vy t y φ) ^ 2 +
+             wp y * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2)) := by
+    have hy2 : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
+    have hwp_y : 0 ≤ wp y := hwp_nn y hy
+    by_cases hξ0 : ξ = 0
+    · rw [hξ0]
+      have hrhs_nn :
+          0 ≤ (∑ l : Fin NU,
+              ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+            ∑ i : Fin NW,
+              (((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               (collarWaveDt (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ) σ_side Ω_rot k t y φ +
+                 τ * carlemanWeightQ t *
+                   (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               Ω_rot ^ 2 * Real.exp (-2 * t) *
+                 ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+               (1 - y ^ 2) * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vy t y φ) ^ 2 +
+               wp y * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2) :=
+        add_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+          (Finset.sum_nonneg fun _ _ => by positivity)
+      have hzero : E ^ 2 * (2 * (0 * (U j).ut t y φ) ^ 2) = 0 := by ring
+      rw [hzero]
+      exact mul_nonneg (by positivity) hrhs_nn
+    · have hχ1 := hnest.1 t hξ0
+      have hξ_b : 0 ≤ ξ ∧ ξ ≤ 1 := hpξ.2.2.2.2.1 t
+      have hξ_sq : ξ ^ 2 ≤ 1 := by nlinarith [hξ_b.1, hξ_b.2]
+      have hD_match :
+          E ^ 2 * uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ =
+            (∑ l : Fin NU,
+              ((mkWeightedCutoffTransportProfile3D (U l) a ht2_b τ).u t y φ) ^ 2) +
+            ∑ i : Fin NW,
+              (((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               (collarWaveDt (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ) σ_side Ω_rot k t y φ +
+                 τ * carlemanWeightQ t *
+                   (mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 +
+               Ω_rot ^ 2 * Real.exp (-2 * t) *
+                 ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2 +
+               (1 - y ^ 2) * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vy t y φ) ^ 2 +
+               wp y * ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).vp t y φ) ^ 2) := by
+        unfold uncutoffSystemJetDensity3D
+        rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+        congr 1
+        · refine Finset.sum_congr rfl fun l _ => ?_
+          rw [mkWeightedCutoffTransportProfile3D_u, hχ1.1]; ring
+        · refine Finset.sum_congr rfl fun i _ => ?_
+          rw [(mkWeightedCutoffWaveProfile3D_conj_eq (W i) wp a ht2_b σ_side Ω_rot k τ t y φ).1,
+              mkWeightedCutoffWaveProfile3D_v, mkWeightedCutoffWaveProfile3D_vy,
+              mkWeightedCutoffWaveProfile3D_vp, hχ1.1, hχ1.2.1]
+          ring
+      calc E ^ 2 * (2 * (ξ * (U j).ut t y φ) ^ 2)
+          = 2 * E ^ 2 * ξ ^ 2 * ((U j).ut t y φ) ^ 2 := by ring
+        _ ≤ 2 * E ^ 2 * 1 * ((U j).ut t y φ) ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hξ_sq (by positivity)) (sq_nonneg _)
+        _ ≤ 2 * E ^ 2 * (C_UW * uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) := by
+            rw [mul_one]
+            exact mul_le_mul_of_nonneg_left (h_Uphys_le j t ht.2 y hy φ hφ) (by positivity)
+        _ = (2 * C_UW) * (E ^ 2 * uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) := by ring
+        _ = _ := by rw [hD_match]
+  have hLHS_eq :
+      ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).ut t y φ +
+        τ * carlemanWeightQ t *
+          (mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2 =
+      E ^ 2 * (ξ * (U j).ut t y φ +
+        ((1 - ξ) * χ * (U j).ut t y φ +
+         twoSidedRadialCutoffC2Deriv a t₂ b t * (U j).u t y φ)) ^ 2 := by
+    rw [hrewU]; ring
+  have hEcut_eq :
+      E ^ 2 * (K_cut * cutoffEnvelopeB a t₂' t₂ b t *
+          uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) =
+        (K_cut * Real.exp (-2 * τ * carlemanWeightPsi t) * cutoffEnvelopeB a t₂' t₂ b t) *
+          uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ := by
+    rw [hE_sq]; ring
+  dsimp [χ, ξ] at hm
+  rw [mul_add] at hm
+  unfold cutoffEnvelopeB at hEcut_eq ⊢
+  linarith
+
+/-- Single-window two-sided radial cutoff Carleman bound (`0 sorry`). -/
+private lemma coupled_wave_transport_cutoff_step_3d {a t₀ t_star t₂' t₂ b : ℝ} {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {wp : ℝ → ℝ}
+    {L_phys R_phys : Fin NW → ℝ → ℝ → ℝ → ℝ}
+    {σ_side Ω_rot k K₀ C_pert C_WU C_UW τ : ℝ}
+    (ha_t0 : a + 2 ≤ t₀) (ht0_ts : t₀ < t_star) (hts_t2' : t_star < t₂')
+    (ht2'_t2 : t₂' < t₂) (ht2_b : t₂ < b) (hb0 : b ≤ 0)
+    (hσ : σ_side ^ 2 = 1) (hΩ : Ω_rot ≠ 0)
+    (hK₀ : 0 < K₀) (hk : |k| ≤ K₀)
+    (hCp : 0 ≤ C_pert) (hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp_cont : Continuous wp) (hwp_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp y)
+    (hLphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => L_phys i p.1 p.2.1 p.2.2)
+    (hRphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => R_phys i p.1 p.2.1 p.2.2)
+    (hb_small : Real.exp b ≤ |Ω_rot| / (4 * K₀))
+    (hτ_ge1 : 1 ≤ τ)
+    (hτ_lin : 16 * C_pert + 4 * (8 * C_pert + 2) + 8 ≤ τ)
+    (hτ_rot : (2 * (8 * C_pert + 2) + (8 * C_pert + 2) ^ 2 + 2) * τ ^ 2 ≤
+      singularWaveCarlemanRotConst Ω_rot * τ ^ (13 / 5 : ℝ))
+    (hτ_coup : 8 * (8 * ((NU : ℝ) + 1) * (2 * C_UW + 1)) * (4 * (NW : ℝ) * (2 * C_WU) + 1) ≤ τ)
+    (h_op_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |physicalSingularWaveOp3D (W i) wp σ_side Ω_rot k t y φ| ≤
+        |L_phys i t y φ| + |R_phys i t y φ|)
+    (h_Rphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (R_phys i t y φ) ^ 2 ≤ C_pert *
+        (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+         (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 +
+         wp y * ((W i).wp t y φ) ^ 2 +
+         ((W i).w t y φ) ^ 2))
+    (h_Lphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (L_phys i t y φ) ^ 2 ≤ C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2))
+    (h_Uphys_le : ∀ j, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ) ^ 2 ≤ C_UW *
+        uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ) :
+    let M_scale : ℝ := 8 * ((NU : ℝ) + 1) * (2 * C_UW + 1)
+    let c₀ : ℝ := min (singularWaveCarlemanRotConst Ω_rot / 2) (1 / (8 * M_scale))
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    let M_B : ℝ := 1 + (2 + 2 / (b - t₂)) ^ 2 + (16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2) ^ 2
+    let C_tot : ℝ := (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut / c₀
+    let D_int : ℝ → ℝ := fun t =>
+      ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ
+    let E : ℝ → ℝ := fun t =>
+      (∑ i : Fin NW, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((W i).w t y φ) ^ 2) +
+      (∑ j : Fin NU, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2)
+    (∫ t in t₀..t_star, Real.exp (-2 * τ * carlemanWeightPsi t) * E t) ≤
+      (1 + τ ^ 2) * (C_tot * M_B * ∫ t in t₂'..b, D_int t) *
+        Real.exp (-2 * τ * carlemanWeightPsi t₂') +
+      Real.exp (-2 * τ * carlemanWeightPsi a) *
+        (C_tot * M_B * ∫ t in a..(a + 2), D_int t) := by
+  intro M_scale c₀ K_cut M_B C_tot D_int E
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+  have ha_b : a ≤ b := by linarith
+  have ht2'_b : t₂' < b := lt_trans ht2'_t2 ht2_b
+  have hτ_pos : 0 < τ := lt_of_lt_of_le zero_lt_one hτ_ge1
+  have hM_pos : 0 < M_scale := by dsimp [M_scale]; positivity
+  have hc_rot_pos : 0 < singularWaveCarlemanRotConst Ω_rot := singularWaveCarlemanRotConst_pos hΩ
+  have hc₀_pos : 0 < c₀ := lt_min (by positivity) (by positivity)
+  have hK_cut_pos : 0 < K_cut := by dsimp [K_cut]; positivity
+  have hMB_pos : 0 < M_B := by dsimp [M_B]; positivity
+  have hCtot_nn : 0 ≤ C_tot := by dsimp [C_tot]; positivity
+  let EW : Fin NW → ℝ → ℝ := fun i t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((W i).w t y φ) ^ 2
+  let EU : Fin NU → ℝ → ℝ := fun j t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2
+  have hEW_cont : ∀ i : Fin NW, Continuous (EW i) :=
+    fun i => continuous_double_integral_t ((W i).cont_w.pow 2)
+  have hEU_cont : ∀ j : Fin NU, Continuous (EU j) :=
+    fun j => continuous_double_integral_t ((U j).cont_u.pow 2)
+  have hE_cont : Continuous E :=
+    (continuous_finsetSum univ fun i _ => hEW_cont i).add
+      (continuous_finsetSum univ fun j _ => hEU_cont j)
+  have hD_cont := continuous_uncutoffSystemJetDensity3D W U hwp_cont σ_side Ω_rot k
+  have hDint_cont : Continuous D_int := continuous_double_integral_t hD_cont
+  have hEW_nn : ∀ i : Fin NW, ∀ t : ℝ, 0 ≤ EW i t := fun i t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hEU_nn : ∀ j : Fin NU, ∀ t : ℝ, 0 ≤ EU j t := fun j t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hE_nn : ∀ t : ℝ, 0 ≤ E t := fun t =>
+    add_nonneg (Finset.sum_nonneg fun i _ => hEW_nn i t)
+      (Finset.sum_nonneg fun j _ => hEU_nn j t)
+  have hDint_nn : ∀ t : ℝ, 0 ≤ D_int t := fun t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y hy =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ =>
+        uncutoffSystemJetDensity3D_nonneg W U hwp_nn σ_side Ω_rot k t hy φ
+  have hnest := twoSidedRadialCutoffC2_nested_support a ht2'_t2 ht2_b
+  have hpχ := twoSidedRadialCutoffC2_properties (a := a) ht2_b
+  let E_exp2 : ℝ → ℝ := fun t => Real.exp (-2 * τ * carlemanWeightPsi t)
+  have hPsi_c : Continuous carlemanWeightPsi :=
+    continuous_iff_continuousAt.mpr fun t => (hasDerivAt_carlemanWeightPsi t).continuousAt
+  have hEexp2_c : Continuous E_exp2 := Real.continuous_exp.comp (continuous_const.mul hPsi_c)
+  have hEexp_sq : ∀ t : ℝ, (Real.exp (-τ * carlemanWeightPsi t)) ^ 2 = E_exp2 t := fun t => by
+    dsimp [E_exp2]; rw [sq, ← Real.exp_add]; ring_nf
+  have hBcut_c : Continuous (cutoffEnvelopeB a t₂' t₂ b) :=
+    continuous_cutoffEnvelopeB a t₂' t₂ b
+  have cfst3 : Continuous fun p : ℝ × ℝ × ℝ => p.1 := continuous_fst
+  let E_cut_fn : ℝ → ℝ → ℝ → ℝ := fun t y φ =>
+    (K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t) *
+      uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ
+  have hEcut_cont : Continuous fun p : ℝ × ℝ × ℝ => E_cut_fn p.1 p.2.1 p.2.2 :=
+    (((continuous_const.mul (hEexp2_c.comp cfst3)).mul (hBcut_c.comp cfst3)).mul hD_cont)
+  have hWaveBds := cutoff_wave_pointwise_bounds_3d (a := a) W U ht2'_t2 ht2_b hCp hCWU hCUW hwp_nn
+    h_op_le h_Rphys_le h_Lphys_le (τ := τ)
+  have hTransBds := cutoff_transport_pointwise_bound_3d (a := a) W U ht2'_t2 ht2_b hCp hCUW hwp_nn
+    h_Uphys_le (τ := τ)
+  have hCarl := coupled_wave_transport_carleman_estimate_3d
+    (fun i => mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ)
+    (fun j => mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ)
+    (wp := wp)
+    (L_W := fun i => cutoffWaveL3D (W i) (L_phys i) (R_phys i) a t₂' t₂ b σ_side Ω_rot k τ)
+    (R_1 := fun i => cutoffWaveR13D (R_phys i) a t₂' t₂ τ)
+    (E_cut_W := fun _ => E_cut_fn) (E_cut_U := fun _ => E_cut_fn)
+    (σ_side := σ_side) (Ω_rot := Ω_rot) (k := k) (K₀ := K₀)
+    (C_pert := C_pert) (C_WU := 2 * C_WU) (C_UW := 2 * C_UW) (τ := τ)
+    ha_b hb0 hσ hΩ hK₀ hk hCp (by positivity) (by positivity) hwp_cont hwp_nn
+    (fun i => continuous_cutoffWaveL3D (W i) (hLphys_cont i) (hRphys_cont i)
+      a t₂' t₂ b σ_side Ω_rot k τ)
+    (fun _ => hEcut_cont) (fun _ => hEcut_cont)
+    hb_small hτ_lin hτ_rot hτ_coup
+    hWaveBds.1 hWaveBds.2.1 hWaveBds.2.2 hTransBds
+  -- Collapse 3D integrals to 1D integrals in t
+  have hPW_1d : ∀ i : Fin NW,
+      (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2) =
+      ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW i t := by
+    intro i
+    have hfn : ∀ t y φ : ℝ,
+        ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2 =
+          (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * ((W i).w t y φ) ^ 2 := by
+      intro t y φ
+      rw [mkWeightedCutoffWaveProfile3D_v]
+      calc (Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * (W i).w t y φ) ^ 2
+          = (Real.exp (-τ * carlemanWeightPsi t)) ^ 2 *
+              (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 * ((W i).w t y φ) ^ 2 := by ring
+        _ = (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * ((W i).w t y φ) ^ 2 := by
+            rw [hEexp_sq t]
+    simp_rw [hfn]
+    exact triple_int_factor_t _ _
+  have hPU_1d : ∀ j : Fin NU,
+      (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+        ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2) =
+      ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU j t := by
+    intro j
+    have hfn : ∀ t y φ : ℝ,
+        ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2 =
+          (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * ((U j).u t y φ) ^ 2 := by
+      intro t y φ
+      rw [mkWeightedCutoffTransportProfile3D_u]
+      calc (Real.exp (-τ * carlemanWeightPsi t) * twoSidedRadialCutoffC2 a t₂ b t * (U j).u t y φ) ^ 2
+          = (Real.exp (-τ * carlemanWeightPsi t)) ^ 2 *
+              (twoSidedRadialCutoffC2 a t₂ b t) ^ 2 * ((U j).u t y φ) ^ 2 := by ring
+        _ = (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * ((U j).u t y φ) ^ 2 := by
+            rw [hEexp_sq t]
+    simp_rw [hfn]
+    exact triple_int_factor_t _ _
+  have hwχ_c : Continuous (fun t => E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) :=
+    hEexp2_c.mul ((continuous_twoSidedRadialCutoffC2 a t₂ b).pow 2)
+  let IW_sum : ℝ := ∑ i : Fin NW,
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      ((mkWeightedCutoffWaveProfile3D (W i) a ht2_b τ).v t y φ) ^ 2
+  let IU_sum : ℝ := ∑ j : Fin NU,
+    ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      ((mkWeightedCutoffTransportProfile3D (U j) a ht2_b τ).u t y φ) ^ 2
+  have hIW_nn : 0 ≤ IW_sum := by
+    dsimp [IW_sum]; simp_rw [hPW_1d]
+    exact Finset.sum_nonneg fun i _ =>
+      intervalIntegral.integral_nonneg ha_b fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hEW_nn i t)
+  have hIU_nn : 0 ≤ IU_sum := by
+    dsimp [IU_sum]; simp_rw [hPU_1d]
+    exact Finset.sum_nonneg fun j _ =>
+      intervalIntegral.integral_nonneg ha_b fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hEU_nn j t)
+  have hsum_1d : IW_sum + IU_sum =
+      ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * E t := by
+    dsimp [IW_sum, IU_sum]
+    simp_rw [hPW_1d, hPU_1d]
+    have hSW :
+        (∑ x : Fin NW, ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) =
+          ∫ t in a..b, ∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t :=
+      (intervalIntegral.integral_finsetSum
+        (f := fun i t => (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW i t)
+        fun i _ => (hwχ_c.mul (hEW_cont i)).intervalIntegrable a b).symm
+    have hSU :
+        (∑ x : Fin NU, ∫ t in a..b, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t) =
+          ∫ t in a..b, ∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t :=
+      (intervalIntegral.integral_finsetSum
+        (f := fun j t => (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU j t)
+        fun j _ => (hwχ_c.mul (hEU_cont j)).intervalIntegrable a b).symm
+    have hSadd :
+        (∫ t in a..b, ∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) +
+        (∫ t in a..b, ∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t) =
+        ∫ t in a..b,
+          ((∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) +
+           (∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t)) :=
+      (intervalIntegral.integral_add
+        (f := fun t => ∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t)
+        (g := fun t => ∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t)
+        ((continuous_finsetSum univ fun i _ => hwχ_c.mul (hEW_cont i)).intervalIntegrable a b)
+        ((continuous_finsetSum univ fun j _ => hwχ_c.mul (hEU_cont j)).intervalIntegrable a b)).symm
+    rw [hSW, hSU, hSadd]
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    change (∑ x : Fin NW, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EW x t) +
+        (∑ x : Fin NU, (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * EU x t) =
+      (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * (∑ i, EW i t + ∑ j, EU j t)
+    rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+  have hsub_t0_ts :
+      (∫ t in t₀..t_star, E_exp2 t * E t) ≤ IW_sum + IU_sum := by
+    rw [hsum_1d]
+    let f_lhs : ℝ → ℝ := fun t => (E_exp2 t * (twoSidedRadialCutoffC2 a t₂ b t) ^ 2) * E t
+    have hf_int : ∀ u v : ℝ, IntervalIntegrable f_lhs volume u v :=
+      fun u v => (hwχ_c.mul hE_cont).intervalIntegrable u v
+    have hsplit :
+        (∫ t in a..b, f_lhs t) =
+          (∫ t in a..t₀, f_lhs t) + (∫ t in t₀..t_star, f_lhs t) +
+          (∫ t in t_star..b, f_lhs t) := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals (hf_int a t_star) (hf_int t_star b),
+          ← intervalIntegral.integral_add_adjacent_intervals (hf_int a t₀) (hf_int t₀ t_star)]
+    have h1_nn : 0 ≤ ∫ t in a..t₀, f_lhs t :=
+      intervalIntegral.integral_nonneg (by linarith only [ha_t0]) fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hE_nn t)
+    have h3_nn : 0 ≤ ∫ t in t_star..b, f_lhs t :=
+      intervalIntegral.integral_nonneg (by linarith only [hts_t2', ht2'_t2, ht2_b]) fun t _ =>
+        mul_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) (hE_nn t)
+    have h2_eq : (∫ t in t₀..t_star, f_lhs t) = ∫ t in t₀..t_star, E_exp2 t * E t := by
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [Set.uIcc_of_le ht0_ts.le] at ht
+      have ht_χ : t ∈ Icc (a + 1) t₂ :=
+        ⟨by linarith only [ha_t0, ht.1], le_trans ht.2 (le_trans hts_t2'.le ht2'_t2.le)⟩
+      dsimp [f_lhs]
+      rw [(hpχ.2.2.2.2.2.1 t ht_χ).1]
+      ring
+    linarith only [hsplit, h1_nn, h3_nn, h2_eq]
+  have hLHS_lb :
+      c₀ * (∫ t in t₀..t_star, E_exp2 t * E t) ≤
+        (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * IW_sum +
+        (τ / (8 * M_scale)) * IU_sum := by
+    have hrpow_ge1 : 1 ≤ τ ^ (13 / 5 : ℝ) := Real.one_le_rpow hτ_ge1 (by norm_num)
+    have hc1 : c₀ ≤ (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) :=
+      le_trans (min_le_left _ _)
+        (by simpa using mul_le_mul_of_nonneg_left hrpow_ge1 (by positivity :
+              0 ≤ singularWaveCarlemanRotConst Ω_rot / 2))
+    have hc2 : c₀ ≤ τ / (8 * M_scale) :=
+      le_trans (min_le_right _ _) (div_le_div_of_nonneg_right hτ_ge1 (by positivity))
+    have hm1 := mul_le_mul_of_nonneg_right hc1 hIW_nn
+    have hm2 := mul_le_mul_of_nonneg_right hc2 hIU_nn
+    have hm3 := mul_le_mul_of_nonneg_left hsub_t0_ts hc₀_pos.le
+    have hadd_c0 : c₀ * (IW_sum + IU_sum) = c₀ * IW_sum + c₀ * IU_sum := mul_add _ _ _
+    linarith only [hm1, hm2, hm3, hadd_c0]
+  have hEcut_1d :
+      (∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) =
+        K_cut * ∫ t in a..b, E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t := by
+    dsimp [E_cut_fn]
+    rw [triple_int_factor_t (fun t => K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t)
+          (uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k)]
+    change ∫ t in a..b, (K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t) * D_int t = _
+    simp_rw [show ∀ t : ℝ, (K_cut * E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t) * D_int t =
+      K_cut * (E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t) from fun _ => by ring]
+    exact intervalIntegral.integral_const_mul K_cut _
+  let g_cut : ℝ → ℝ := fun t => E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t
+  have hgcut_int : ∀ u v : ℝ, IntervalIntegrable g_cut volume u v :=
+    fun u v => ((hEexp2_c.mul hBcut_c).mul hDint_cont).intervalIntegrable u v
+  have hB_bds : ∀ t : ℝ, 0 ≤ cutoffEnvelopeB a t₂' t₂ b t ∧ cutoffEnvelopeB a t₂' t₂ b t ≤ M_B :=
+    fun t => by unfold cutoffEnvelopeB; exact hnest.2.2.2 t
+  have hgcut_nn : 0 ≤ ∫ t in a..b, g_cut t :=
+    intervalIntegral.integral_nonneg ha_b fun t _ =>
+      mul_nonneg (mul_nonneg (Real.exp_pos _).le (hB_bds t).1) (hDint_nn t)
+  have hsumW_cut :
+      (∑ _i : Fin NW,
+        ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) =
+      (NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t) := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hEcut_1d]
+  have hsumU_cut :
+      (∑ _j : Fin NU,
+        ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) =
+      (NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t) := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hEcut_1d]
+  have hCarl' :
+      (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * IW_sum +
+        (τ / (8 * M_scale)) * IU_sum ≤
+      4 * ((NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) +
+      (1 / (M_scale * τ)) * ((NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) := by
+    have hc :
+        (singularWaveCarlemanRotConst Ω_rot / 2) * τ ^ (13 / 5 : ℝ) * IW_sum +
+          (τ / (8 * M_scale)) * IU_sum ≤
+        4 * (∑ _i : Fin NW,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) +
+        (1 / (M_scale * τ)) * (∑ _j : Fin NU,
+          ∫ t in a..b, ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), E_cut_fn t y φ) := hCarl
+    rwa [hsumW_cut, hsumU_cut] at hc
+  clear hWaveBds hTransBds hCarl hsumW_cut hsumU_cut
+  have hRHS_ub1 :
+      4 * ((NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) +
+        (1 / (M_scale * τ)) * ((NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) ≤
+      (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut * (∫ t in a..b, g_cut t) := by
+    have h1_tau : 1 / (M_scale * τ) ≤ 1 / M_scale := by
+      rw [one_div_le_one_div (mul_pos hM_pos hτ_pos) hM_pos]
+      exact le_mul_of_one_le_right hM_pos.le hτ_ge1
+    have hnu_nn : 0 ≤ (NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t) :=
+      mul_nonneg (Nat.cast_nonneg _) (mul_nonneg hK_cut_pos.le hgcut_nn)
+    have hm := mul_le_mul_of_nonneg_right h1_tau hnu_nn
+    have hr_alg : 4 * ((NW : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) +
+        (1 / M_scale) * ((NU : ℝ) * (K_cut * ∫ t in a..b, g_cut t)) =
+        (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut * (∫ t in a..b, g_cut t) := by ring
+    linarith only [hm, hr_alg]
+  have hsplit_g :
+      (∫ t in a..b, g_cut t) =
+        (∫ t in a..(a + 2), g_cut t) + (∫ t in (a + 2)..t₂', g_cut t) +
+        (∫ t in t₂'..b, g_cut t) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hgcut_int a t₂') (hgcut_int t₂' b),
+        ← intervalIntegral.integral_add_adjacent_intervals (hgcut_int a (a + 2))
+            (hgcut_int (a + 2) t₂')]
+  have hmid_zero : (∫ t in (a + 2)..t₂', g_cut t) = 0 := by
+    have h0 : ∀ t ∈ uIcc (a + 2) t₂', g_cut t = 0 := by
+      intro t ht
+      rw [Set.uIcc_of_le (by linarith only [ha_t0, ht0_ts, hts_t2'])] at ht
+      dsimp [g_cut]
+      have hB0 : cutoffEnvelopeB a t₂' t₂ b t = 0 := by
+        unfold cutoffEnvelopeB; exact hnest.2.2.1 t ht
+      rw [hB0]; ring
+    rw [intervalIntegral.integral_congr h0, intervalIntegral.integral_zero]
+  have hin_ub :
+      (∫ t in a..(a + 2), g_cut t) ≤
+        E_exp2 a * (M_B * ∫ t in a..(a + 2), D_int t) := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    apply integral_mono_on (by linarith only) (hgcut_int a (a + 2))
+      (((continuous_const.mul (continuous_const.mul hDint_cont))).intervalIntegrable _ _)
+    intro t ht
+    have ht0 : t ≤ 0 := by linarith only [ht.2, ha_t0, ht0_ts, hts_t2', ht2'_t2, ht2_b, hb0]
+    have hpsi_ge : carlemanWeightPsi a ≤ carlemanWeightPsi t := by
+      have hg := carlemanWeightPsi_sub_ge_half ht.1 ht0
+      linarith only [hg, ht.1]
+    have hexp_le : E_exp2 t ≤ E_exp2 a :=
+      Real.exp_le_exp.mpr (by
+        have hm := mul_le_mul_of_nonneg_left hpsi_ge (by positivity : 0 ≤ 2 * τ)
+        linarith only [hm])
+    dsimp [g_cut]
+    calc E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t
+        ≤ E_exp2 a * M_B * D_int t :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul hexp_le (hB_bds t).2 (hB_bds t).1 (Real.exp_pos _).le)
+            (hDint_nn t)
+      _ = E_exp2 a * (M_B * D_int t) := by ring
+  have hout_ub :
+      (∫ t in t₂'..b, g_cut t) ≤
+        E_exp2 t₂' * (M_B * ∫ t in t₂'..b, D_int t) := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    apply integral_mono_on ht2'_b.le (hgcut_int t₂' b)
+      (((continuous_const.mul (continuous_const.mul hDint_cont))).intervalIntegrable _ _)
+    intro t ht
+    have ht0 : t ≤ 0 := le_trans ht.2 hb0
+    have hpsi_ge : carlemanWeightPsi t₂' ≤ carlemanWeightPsi t := by
+      have hg := carlemanWeightPsi_sub_ge_half ht.1 ht0
+      linarith only [hg, ht.1]
+    have hexp_le : E_exp2 t ≤ E_exp2 t₂' :=
+      Real.exp_le_exp.mpr (by
+        have hm := mul_le_mul_of_nonneg_left hpsi_ge (by positivity : 0 ≤ 2 * τ)
+        linarith only [hm])
+    dsimp [g_cut]
+    calc E_exp2 t * cutoffEnvelopeB a t₂' t₂ b t * D_int t
+        ≤ E_exp2 t₂' * M_B * D_int t :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul hexp_le (hB_bds t).2 (hB_bds t).1 (Real.exp_pos _).le)
+            (hDint_nn t)
+      _ = E_exp2 t₂' * (M_B * D_int t) := by ring
+  have hg_tot_ub :
+      (∫ t in a..b, g_cut t) ≤
+        E_exp2 t₂' * (M_B * ∫ t in t₂'..b, D_int t) +
+        E_exp2 a * (M_B * ∫ t in a..(a + 2), D_int t) := by
+    linarith only [hsplit_g, hmid_zero, hin_ub, hout_ub]
+  have hchain :
+      c₀ * (∫ t in t₀..t_star, E_exp2 t * E t) ≤
+        c₀ * ((C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' +
+              E_exp2 a * (C_tot * M_B * ∫ t in a..(a + 2), D_int t)) := by
+    have hcoef_nn : 0 ≤ c₀ * C_tot := mul_nonneg hc₀_pos.le hCtot_nn
+    have hcoef_eq : (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut = c₀ * C_tot := by
+      dsimp [C_tot]
+      rw [mul_div_cancel₀ _ hc₀_pos.ne']
+    rw [hcoef_eq] at hRHS_ub1
+    have hm := mul_le_mul_of_nonneg_left hg_tot_ub hcoef_nn
+    have hrew :
+        (c₀ * C_tot) *
+          (E_exp2 t₂' * (M_B * ∫ t in t₂'..b, D_int t) +
+           E_exp2 a * (M_B * ∫ t in a..(a + 2), D_int t)) =
+        c₀ * ((C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' +
+              E_exp2 a * (C_tot * M_B * ∫ t in a..(a + 2), D_int t)) := by ring
+    linarith only [hLHS_lb, hCarl', hRHS_ub1, hm, hrew]
+  have hdiv := le_of_mul_le_mul_left hchain hc₀_pos
+  have hMout_nn : 0 ≤ C_tot * M_B * ∫ t in t₂'..b, D_int t :=
+    mul_nonneg (mul_nonneg hCtot_nn hMB_pos.le)
+      (intervalIntegral.integral_nonneg ht2'_b.le fun t _ => hDint_nn t)
+  have h1_le_1tau2 :
+      (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' ≤
+        (1 + τ ^ 2) * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' := by
+    have hnn : 0 ≤ τ ^ 2 * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' :=
+      mul_nonneg (mul_nonneg (sq_nonneg _) hMout_nn) (Real.exp_pos _).le
+    have hmul : (1 + τ ^ 2) * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' =
+        (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' +
+        τ ^ 2 * (C_tot * M_B * ∫ t in t₂'..b, D_int t) * E_exp2 t₂' := by ring
+    linarith only [hnn, hmul]
+  dsimp [E_exp2] at hdiv h1_le_1tau2
+  exact le_trans hdiv (add_le_add h1_le_1tau2 le_rfl)
+
+/-- **3D Coupled Singular Wave–Transport Unique Continuation Theorem (`0 sorry`)**:
+Given an un-cutoff system of zero-`S¹`-mean `C²` wave profiles
+`W : Fin NW → UncutoffZeroMeanWaveProfile3D` and `C¹` radial transport profiles
+`U : Fin NU → UncutoffTransportProfile3D` on `(-∞, b] × [-1, 1] × [0, 2π]`
+(`b ≤ 0`, `e^b ≤ |Ω_rot| / (4 K₀)`) satisfying the physical coupled singular wave–transport
+differential inequalities together with all-order horizon flatness (`O((e^t)^{2N})` as `t → -∞`),
+every wave component `(W i).w` and every transport component `(U j).u` vanishes identically on
+`(-∞, b] × [-1, 1] × [0, 2π]`. -/
+theorem coupled_wave_transport_unique_continuation_3d {b : ℝ} {NW NU : ℕ}
+    (W : Fin NW → UncutoffZeroMeanWaveProfile3D)
+    (U : Fin NU → UncutoffTransportProfile3D)
+    {wp : ℝ → ℝ}
+    {L_phys R_phys : Fin NW → ℝ → ℝ → ℝ → ℝ}
+    {σ_side Ω_rot k K₀ C_pert C_WU C_UW : ℝ}
+    (hb0 : b ≤ 0)
+    (hσ : σ_side ^ 2 = 1) (hΩ : Ω_rot ≠ 0)
+    (hK₀ : 0 < K₀) (hk : |k| ≤ K₀)
+    (hCp : 0 ≤ C_pert) (hCWU : 0 ≤ C_WU) (hCUW : 0 ≤ C_UW)
+    (hwp_cont : Continuous wp) (hwp_nn : ∀ y ∈ Icc (-1 : ℝ) 1, 0 ≤ wp y)
+    (hLphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => L_phys i p.1 p.2.1 p.2.2)
+    (hRphys_cont : ∀ i, Continuous fun p : ℝ × ℝ × ℝ => R_phys i p.1 p.2.1 p.2.2)
+    (hb_small : Real.exp b ≤ |Ω_rot| / (4 * K₀))
+    (h_op_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      |physicalSingularWaveOp3D (W i) wp σ_side Ω_rot k t y φ| ≤
+        |L_phys i t y φ| + |R_phys i t y φ|)
+    (h_Rphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (R_phys i t y φ) ^ 2 ≤ C_pert *
+        (((W i).wt t y φ + twoSidedAxialDrift σ_side Ω_rot k t * (W i).wp t y φ) ^ 2 +
+         Ω_rot ^ 2 * Real.exp (-2 * t) * ((W i).wp t y φ) ^ 2 +
+         (1 - y ^ 2) * ((W i).wy t y φ) ^ 2 +
+         wp y * ((W i).wp t y φ) ^ 2 +
+         ((W i).w t y φ) ^ 2))
+    (h_Lphys_le : ∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (L_phys i t y φ) ^ 2 ≤ C_WU * (∑ j : Fin NU, ((U j).u t y φ) ^ 2))
+    (h_Uphys_le : ∀ j, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      ((U j).ut t y φ) ^ 2 ≤ C_UW *
+        uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ)
+    (h_flat : ∀ N : ℕ, ∃ C_N : ℝ, 0 ≤ C_N ∧
+      ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+        uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k t y φ ≤
+          C_N * (Real.exp t) ^ (2 * N)) :
+    (∀ i, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (W i).w t y φ = 0) ∧
+    (∀ j, ∀ t ≤ b, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+      (U j).u t y φ = 0) := by
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+  let EW : Fin NW → ℝ → ℝ := fun i t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((W i).w t y φ) ^ 2
+  let EU : Fin NU → ℝ → ℝ := fun j t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), ((U j).u t y φ) ^ 2
+  let E : ℝ → ℝ := fun t => (∑ i : Fin NW, EW i t) + (∑ j : Fin NU, EU j t)
+  let D : ℝ → ℝ → ℝ → ℝ := uncutoffSystemJetDensity3D W U wp σ_side Ω_rot k
+  let D_int : ℝ → ℝ := fun t =>
+    ∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), D t y φ
+  have hEW_cont : ∀ i : Fin NW, Continuous (EW i) :=
+    fun i => continuous_double_integral_t ((W i).cont_w.pow 2)
+  have hEU_cont : ∀ j : Fin NU, Continuous (EU j) :=
+    fun j => continuous_double_integral_t ((U j).cont_u.pow 2)
+  have hE_cont : Continuous E :=
+    (continuous_finsetSum univ fun i _ => hEW_cont i).add
+      (continuous_finsetSum univ fun j _ => hEU_cont j)
+  have hD_cont := continuous_uncutoffSystemJetDensity3D W U hwp_cont σ_side Ω_rot k
+  have hDint_cont : Continuous D_int := continuous_double_integral_t hD_cont
+  have hEW_nn : ∀ i : Fin NW, ∀ t : ℝ, 0 ≤ EW i t := fun i t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hEU_nn : ∀ j : Fin NU, ∀ t : ℝ, 0 ≤ EU j t := fun j t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y _ =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ => sq_nonneg _
+  have hE_nn : ∀ t : ℝ, 0 ≤ E t := fun t =>
+    add_nonneg (Finset.sum_nonneg fun i _ => hEW_nn i t)
+      (Finset.sum_nonneg fun j _ => hEU_nn j t)
+  have hDint_nn : ∀ t : ℝ, 0 ≤ D_int t := fun t =>
+    intervalIntegral.integral_nonneg (by norm_num) fun y hy =>
+      intervalIntegral.integral_nonneg h2pi_pos.le fun φ _ =>
+        uncutoffSystemJetDensity3D_nonneg W U hwp_nn σ_side Ω_rot k t hy φ
+  -- Step 1: Prove E t_eval = 0 for all t_eval < b
+  have hE_zero_lt : ∀ t_eval < b, E t_eval = 0 := by
+    intro t_eval ht_lt_b
+    let t_star : ℝ := (3 * t_eval + b) / 4
+    let t₂' : ℝ := (2 * t_eval + 2 * b) / 4
+    let t₂ : ℝ := (t_eval + 3 * b) / 4
+    have hte_ts : t_eval ≤ t_star := by dsimp [t_star]; linarith
+    have hts_t2' : t_star < t₂' := by dsimp [t_star, t₂']; linarith
+    have ht2'_t2 : t₂' < t₂ := by dsimp [t₂', t₂]; linarith
+    have ht2_b : t₂ < b := by dsimp [t₂]; linarith
+    have ht2'_b : t₂' < b := lt_trans ht2'_t2 ht2_b
+    let M_scale : ℝ := 8 * ((NU : ℝ) + 1) * (2 * C_UW + 1)
+    have hM_pos : 0 < M_scale := by dsimp [M_scale]; positivity
+    let c_rot : ℝ := singularWaveCarlemanRotConst Ω_rot
+    have hc_rot_pos : 0 < c_rot := singularWaveCarlemanRotConst_pos hΩ
+    let c₀ : ℝ := min (c_rot / 2) (1 / (8 * M_scale))
+    have hc₀_pos : 0 < c₀ := lt_min (by positivity) (by positivity)
+    let A_rot : ℝ := 2 * (8 * C_pert + 2) + (8 * C_pert + 2) ^ 2 + 2
+    let τ₀ : ℝ :=
+      max (max 1 (16 * C_pert + 4 * (8 * C_pert + 2) + 8))
+        (max ((A_rot / c_rot) ^ 5 + 1) (8 * M_scale * (4 * (NW : ℝ) * (2 * C_WU) + 1)))
+    have hτ₀_pos : 0 < τ₀ :=
+      lt_of_lt_of_le zero_lt_one (le_trans (le_max_left _ _) (le_max_left _ _))
+    let K_cut : ℝ := 12 * (C_pert + C_UW + 4)
+    let M_B : ℝ := 1 + (2 + 2 / (b - t₂)) ^ 2 + (16 + 8 / (b - t₂) + 16 / (b - t₂) ^ 2) ^ 2
+    have hMB_pos : 0 < M_B := by dsimp [M_B]; positivity
+    let C_tot : ℝ := (4 * (NW : ℝ) + (NU : ℝ) / M_scale) * K_cut / c₀
+    have hCtot_nn : 0 ≤ C_tot := by dsimp [C_tot, K_cut]; positivity
+    let M_out : ℝ := C_tot * M_B * ∫ t in t₂'..b, D_int t
+    have hMout_nn : 0 ≤ M_out :=
+      mul_nonneg (mul_nonneg hCtot_nn hMB_pos.le)
+        (intervalIntegral.integral_nonneg ht2'_b.le fun t _ => hDint_nn t)
+    refine carleman_unique_continuation_from_all_order_flatness
+      (E := E) (t_star := t_star) (t₂ := t₂') (b := b) (M_out := M_out) (τ₀ := τ₀)
+      hE_cont (fun t _ => hE_nn t) hts_t2' ht2'_b.le hb0 hMout_nn hτ₀_pos ?_ t_eval hte_ts
+    intro t₀ ht₀_ts τ hτ_ge
+    have hτ_ge1 : 1 ≤ τ := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hτ_ge
+    have hτ_lin : 16 * C_pert + 4 * (8 * C_pert + 2) + 8 ≤ τ :=
+      le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hτ_ge
+    have hτ_5 : (A_rot / c_rot) ^ 5 ≤ τ := by
+      have h1 : (A_rot / c_rot) ^ 5 + 1 ≤ τ :=
+        le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hτ_ge
+      linarith
+    have hτ_rot : A_rot * τ ^ 2 ≤ c_rot * τ ^ (13 / 5 : ℝ) :=
+      rpow_13_div_5_threshold hc_rot_pos hτ_ge1 hτ_5
+    have hτ_coup : 8 * M_scale * (4 * (NW : ℝ) * (2 * C_WU) + 1) ≤ τ :=
+      le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hτ_ge
+    refine ⟨t₀ - 2, fun a => C_tot * M_B * ∫ t in a..(a + 2), D_int t, by linarith, ?_, ?_⟩
+    · intro a ha_le
+      exact coupled_wave_transport_cutoff_step_3d W U (by linarith) ht₀_ts hts_t2' ht2'_t2 ht2_b
+        hb0 hσ hΩ hK₀ hk hCp hCWU hCUW hwp_cont hwp_nn hLphys_cont hRphys_cont hb_small
+        hτ_ge1 hτ_lin hτ_rot hτ_coup h_op_le h_Rphys_le h_Lphys_le h_Uphys_le
+    · intro N
+      rcases h_flat N with ⟨C_N, hCN_nn, hCN⟩
+      refine ⟨C_tot * M_B * (8 * Real.pi * C_N * Real.exp (4 * (N : ℝ))),
+              by positivity, fun a ha_le => ⟨?_, ?_⟩⟩
+      · exact mul_nonneg (mul_nonneg hCtot_nn hMB_pos.le)
+          (intervalIntegral.integral_nonneg (by linarith) fun t _ => hDint_nn t)
+      · have ha_add2_b : a + 2 ≤ b := by linarith
+        let K_val : ℝ → ℝ := fun a => C_N * Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N)
+        have hDint_ub : ∀ t ∈ Icc a (a + 2), D_int t ≤ 4 * Real.pi * K_val a := by
+          intro t ht
+          have hexp_pow : (Real.exp t) ^ (2 * N) ≤
+              Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N) := by
+            have hle : (Real.exp t) ^ (2 * N) ≤ (Real.exp (a + 2)) ^ (2 * N) :=
+              pow_le_pow_left₀ (Real.exp_pos _).le (Real.exp_le_exp.mpr ht.2) (2 * N)
+            have heq : (Real.exp (a + 2)) ^ (2 * N) =
+                Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N) := by
+              rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add]
+              push_cast; ring_nf
+            rwa [heq] at hle
+          have hpt : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ ∈ Icc (0 : ℝ) (2 * Real.pi),
+              D t y φ ≤ K_val a := by
+            intro y hy φ hφ
+            calc D t y φ
+                ≤ C_N * (Real.exp t) ^ (2 * N) := hCN t (le_trans ht.2 ha_add2_b) y hy φ hφ
+              _ ≤ C_N * (Real.exp (4 * (N : ℝ)) * (Real.exp a) ^ (2 * N)) :=
+                  mul_le_mul_of_nonneg_left hexp_pow hCN_nn
+              _ = K_val a := by dsimp [K_val]; ring
+          have hφ_ub : ∀ y ∈ Icc (-1 : ℝ) 1,
+              (∫ φ in (0 : ℝ)..(2 * Real.pi), D t y φ) ≤ 2 * Real.pi * K_val a := by
+            intro y hy
+            have hc : 2 * Real.pi * K_val a = ∫ _φ in (0 : ℝ)..(2 * Real.pi), K_val a := by
+              rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+            rw [hc]
+            have hDφ_c : Continuous (fun φ => D t y φ) :=
+              hD_cont.comp (continuous_const.prodMk (continuous_const.prodMk continuous_id))
+            exact integral_mono_on h2pi_pos.le (hDφ_c.intervalIntegrable _ _)
+              intervalIntegrable_const fun φ hφ => hpt y hy φ hφ
+          have hc2 : 4 * Real.pi * K_val a = ∫ _y in (-1 : ℝ)..1, (2 * Real.pi * K_val a) := by
+            rw [intervalIntegral.integral_const, smul_eq_mul]; ring
+          rw [hc2]
+          have hDy_pair : Continuous (Function.uncurry fun y φ => D t y φ) :=
+            hD_cont.comp (continuous_const.prodMk (continuous_fst.prodMk continuous_snd))
+          have hDy_c : Continuous (fun y => ∫ φ in (0 : ℝ)..(2 * Real.pi), D t y φ) :=
+            continuous_parametric_intervalIntegral_of_continuous' hDy_pair 0 (2 * Real.pi)
+          exact integral_mono_on (by norm_num) (hDy_c.intervalIntegrable _ _)
+            intervalIntegrable_const hφ_ub
+        have hint_t :
+            (∫ t in a..(a + 2), D_int t) ≤ 2 * (4 * Real.pi * K_val a) := by
+          have hc3 : 2 * (4 * Real.pi * K_val a) =
+              ∫ _t in a..(a + 2), (4 * Real.pi * K_val a) := by
+            rw [intervalIntegral.integral_const, smul_eq_mul]; ring
+          rw [hc3]
+          exact integral_mono_on (by linarith) (hDint_cont.intervalIntegrable _ _)
+            intervalIntegrable_const hDint_ub
+        have hm := mul_le_mul_of_nonneg_left hint_t (mul_nonneg hCtot_nn hMB_pos.le)
+        dsimp [K_val] at hm
+        linarith
+  -- Step 2: Extend E t = 0 from t < b to t ≤ b by continuity at b
+  have hE_zero_le : ∀ t ≤ b, E t = 0 := by
+    intro t ht
+    rcases lt_or_eq_of_le ht with hlt | heq
+    · exact hE_zero_lt t hlt
+    · rw [heq]
+      by_contra hne
+      have hpos : 0 < E b := lt_of_le_of_ne (hE_nn b) (Ne.symm hne)
+      rcases Metric.continuous_iff.mp hE_cont b (E b / 2) (by linarith) with ⟨δ, hδ_pos, hball⟩
+      have hdist : dist (b - δ / 2) b < δ := by
+        rw [Real.dist_eq, show (b - δ / 2) - b = -(δ / 2) by ring, abs_neg,
+            abs_of_pos (by linarith)]
+        linarith
+      have hb_d := hball (b - δ / 2) hdist
+      rw [hE_zero_lt (b - δ / 2) (by linarith), Real.dist_eq, zero_sub, abs_neg,
+          abs_of_pos hpos] at hb_d
+      linarith
+  -- Step 3: Pointwise vanishing on (-∞, b] × [-1, 1] × [0, 2π]
+  refine ⟨fun i t ht y hy φ hφ => ?_, fun j t ht y hy φ hφ => ?_⟩
+  · have hE0 := hE_zero_le t ht
+    have hEWi_le : EW i t ≤ E t := by
+      have hs := Finset.single_le_sum (fun l _ => hEW_nn l t) (mem_univ i)
+      have hU_nn : 0 ≤ ∑ l : Fin NU, EU l t := Finset.sum_nonneg fun l _ => hEU_nn l t
+      dsimp [E]; linarith
+    have hEWi0 : EW i t = 0 := le_antisymm (hEWi_le.trans_eq hE0) (hEW_nn i t)
+    exact eq_zero_on_rect_of_double_integral_sq_eq_zero
+      ((W i).cont_w.comp (continuous_const.prodMk (continuous_fst.prodMk continuous_snd)))
+      hEWi0 y hy φ hφ
+  · have hE0 := hE_zero_le t ht
+    have hEUj_le : EU j t ≤ E t := by
+      have hs := Finset.single_le_sum (fun l _ => hEU_nn l t) (mem_univ j)
+      have hW_nn : 0 ≤ ∑ l : Fin NW, EW l t := Finset.sum_nonneg fun l _ => hEW_nn l t
+      dsimp [E]; linarith
+    have hEUj0 : EU j t = 0 := le_antisymm (hEUj_le.trans_eq hE0) (hEU_nn j t)
+    exact eq_zero_on_rect_of_double_integral_sq_eq_zero
+      ((U j).cont_u.comp (continuous_const.prodMk (continuous_fst.prodMk continuous_snd)))
+      hEUj0 y hy φ hφ
 
 /-- **4D Vacuum Bianchi Wave–Transport Killing-Radius Core Lemma**:
 Instantiates the scaled regular-frame Ionescu–Klainerman curvature/deformation PDE system on an

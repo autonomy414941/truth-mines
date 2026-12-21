@@ -142,8 +142,14 @@ is a central open problem in mathematical general relativity:
   `lieDerivMetric4_eq_symm_ikDeformB4`, `isKillingField4_of_ikDeformB4_eq_zero`,
   `covDeriv12_palatini_cancellation`, `ionescu_klainerman_modified_curvature_wave_equation`,
   `ionescu_klainerman_transport_equations`, `adapted_orbit_integral_ikModifiedCurvature4`, and
-  `all_transverse_jets_ikSystem_of_metric_jets`, `0 sorry`), exact 4D transverse null-geodesic
-  transport ODE system for `π = ℒ_Z g`, `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`, and full `(ℒ_Z Γ)^σ_{αb}`
+  `all_transverse_jets_ikSystem_of_metric_jets`, `0 sorry`), exact auxiliary two-form gauge
+  propagation `A_aux_{ντ} = -A_aux_{τν}`, `L₀^τ A_aux_{ντ} = 0`, `L₀^b B_IK^σ_b = 0` along every
+  `L₀`-geodesic and full 6-component first-derivative geodesic transport closure for
+  `(B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK)` against `(W_IK, ∇W_IK)`
+  (`ikAuxTwoForm_antisymm_and_transverse_along_geodesic`, `covDeriv2_12_ricci_comm`,
+  `transverse_transport_covDeriv11`, `transverse_transport_covDeriv12`, and
+  `ionescu_klainerman_first_deriv_transport_equations`, `0 sorry`), exact 4D transverse
+  null-geodesic transport ODE system for `π = ℒ_Z g`, `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`, and full `(ℒ_Z Γ)^σ_{αb}`
   (`transverse_geodesic_transport_lieDerivMetric4`,
   `transverse_geodesic_transport_lieDerivChristoffel4`, and
   `transverse_geodesic_transport_full_lieDerivChristoffel4`, `0 sorry`), all-order transverse-to-full
@@ -156,9 +162,13 @@ is a central open problem in mathematical general relativity:
   `adapted_orbit_integral_covDeriv_lieDerivChristoffel4_eq_zero`, and
   `circle_invariant_weyl_mode_l2_bound`, `0 sorry`), variable-coefficient `S¹`-projection commutator
   bound (`circle_projection_variable_coeff_commutator_l2`, `0 sorry`), coupled 3D singular
-  wave-transport Carleman absorption and inner-cutoff unique continuation from all-order flatness
-  (`coupled_wave_transport_carleman_estimate_3d` and
-  `carleman_unique_continuation_from_all_order_flatness`, `0 sorry`), universal 4D Killing-norm
+  wave-transport Carleman absorption, two-sided quintic Hermite `C²` radial Carleman cutoff
+  `τ`-free conjugation, and full un-cutoff 3D coupled singular wave-transport unique continuation
+  from all-order horizon flatness (`coupled_wave_transport_carleman_estimate_3d`,
+  `carleman_unique_continuation_from_all_order_flatness`, `hermiteStepC2`,
+  `twoSidedRadialCutoffC2`, `mkWeightedCutoffTransportProfile3D_conj_eq`,
+  `mkWeightedCutoffWaveProfile3D_conj_eq`, and `coupled_wave_transport_unique_continuation_3d`,
+  `0 sorry`), universal 4D Killing-norm
   gradient / affine geodesic horizon identity `∂_α(g(K, K)) = -2 g_{ασ} (∇_K K)^σ`
   (`killing_norm_grad_eq_neg_two_covDeriv_of_lorentzian`, `0 sorry`), flow-isometry ODE integration
   and degenerate Killing horizon assembly (`pullbackSym2_4_eq_of_isKillingField4`,
