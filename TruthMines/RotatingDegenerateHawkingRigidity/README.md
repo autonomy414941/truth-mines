@@ -118,9 +118,13 @@ is a central open problem in mathematical general relativity:
   inequality.
 - `KillingWaveTransport.lean` — Step 4: exact 4D tensorial Yano–Palatini Christoffel and Riemann
   curvature Lie-derivative identities (`lieDerivChristoffel4_eq_palatini` and
-  `lieDerivRiemann4_eq_covDeriv_lieDerivChristoffel4`, `0 sorry`), exact 4D linearized pure-vacuum
-  Einstein / Lichnerowicz equation (`linearized_einstein_vacuum_of_ricci_zero`, `0 sorry`), 4D
-  `S¹`-orbit curvature-deformation cancellation (`circle_average_deriv_periodic_eq_zero`,
+  `lieDerivRiemann4_eq_covDeriv_lieDerivChristoffel4`, `0 sorry`), exact 4D differential second
+  Bianchi identity (`riemann4_second_bianchi`, `0 sorry`), exact 4D linearized pure-vacuum Einstein
+  / Lichnerowicz equation (`linearized_einstein_vacuum_of_ricci_zero`, `0 sorry`), exact 4D
+  transverse null-geodesic transport ODE system for `π = ℒ_Z g` and `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`
+  (`transverse_geodesic_transport_lieDerivMetric4` and
+  `transverse_geodesic_transport_lieDerivChristoffel4`, `0 sorry`), 4D `S¹`-orbit
+  curvature-deformation cancellation (`circle_average_deriv_periodic_eq_zero`,
   `orbit_integral_directional_deriv_periodic_flow_eq_zero`,
   `adapted_orbit_integral_covDeriv_lieDerivChristoffel4_eq_zero`, and
   `circle_invariant_weyl_mode_l2_bound`, `0 sorry`), variable-coefficient `S¹`-projection commutator
