@@ -27,7 +27,10 @@ Here L is the number of unit cells (sites in the product presentation),
 r is the width of an interaction window, B bounds the absolute onsite
 charge, h is the local matrix, and
 C = 2π² (2Br²)² ‖h‖ₕₛ. At charge M the finite-ring filling condition is
-that L does not divide M.
+that L does not divide M. In the spin-chain specialization, the local
+charge is the eigenvalue of Sᶻ + S, with S the spin quantum number.
+Thus M is the total shifted charge, not the unshifted magnetization.
+For a cell with several spins, its local charge is their sum.
 
 ## Formal structure
 
@@ -63,6 +66,9 @@ to obtain an actual energy eigenstate.
 * E. Lieb, T. Schultz and D. Mattis, [*Two Soluble Models of an
   Antiferromagnetic Chain*](https://doi.org/10.1016/0003-4916(61)90115-4)
   (1961), Appendix B.
+* M. Yamanaka, M. Oshikawa and I. Affleck, [*Nonperturbative Approach to
+  Luttinger's Theorem in One Dimension*](https://doi.org/10.1103/PhysRevLett.79.1110)
+  (1997).
 * H. Tasaki, [*Lieb–Schultz–Mattis Theorem with a Local Twist for
   General One-Dimensional Quantum Systems*](https://arxiv.org/abs/1708.05186)
   (2018), Theorem 0 and §4.1. A unit cell may combine several physical

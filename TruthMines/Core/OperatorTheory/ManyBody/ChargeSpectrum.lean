@@ -57,12 +57,6 @@ def chargePerp (q : σ → ℤ) (M : ℤ) (ψ : SpinSpace L σ) : Submodule ℂ 
     change s * x c = _
     rw [hx c hc, mul_zero]
 
-theorem matrix_isSymmetric {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {H : Matrix ι ι ℂ} (hH : H.IsHermitian) : H.toEuclideanLin.IsSymmetric := by
-  rw [LinearMap.isSymmetric_iff_isSelfAdjoint]
-  change H.toEuclideanLin.adjoint = H.toEuclideanLin
-  rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hH.eq]
-
 theorem exists_sector_eigenvector_le_energy
     (q : σ → ℤ) (M : ℤ) (H : Matrix (Configuration L σ) (Configuration L σ) ℂ)
     (hH : H.IsHermitian)
@@ -74,7 +68,10 @@ theorem exists_sector_eigenvector_le_energy
       inner ℂ ψ x = 0 ∧ H.toEuclideanLin x = (e : ℂ) • x ∧ e ≤ energy H z := by
   let U := chargePerp q M ψ
   let A := H.toEuclideanLin
-  have hA := matrix_isSymmetric hH
+  have hA : LinearMap.IsSymmetric (𝕜 := ℂ) (E := SpinSpace L σ) A := by
+    rw [LinearMap.isSymmetric_iff_isSelfAdjoint]
+    change H.toEuclideanLin.adjoint = H.toEuclideanLin
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hH.eq]
   have hU : ∀ x ∈ U, A x ∈ U := by
     intro x hx
     change InChargeSector q M x ∧ inner ℂ ψ x = 0 at hx

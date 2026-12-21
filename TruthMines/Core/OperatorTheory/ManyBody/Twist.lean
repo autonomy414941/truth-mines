@@ -38,9 +38,6 @@ noncomputable def lsmConstant (r : ℕ) (B : ℝ)
     (h : Matrix (Fin r → σ) (Fin r → σ) ℂ) : ℝ :=
   2 * Real.pi ^ 2 * (2 * B * (r : ℝ) ^ 2) ^ 2 * Real.sqrt (hsNormSq h)
 
-@[simp] theorem chargePhase_zero (L : ℕ) : chargePhase L 0 = 1 := by
-  simp [chargePhase]
-
 theorem chargePhase_add (L : ℕ) (a b : ℤ) :
     chargePhase L (a + b) = chargePhase L a * chargePhase L b := by
   simp only [chargePhase, ← Complex.exp_add]

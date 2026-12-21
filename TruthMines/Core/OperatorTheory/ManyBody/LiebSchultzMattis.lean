@@ -28,7 +28,7 @@ unit trial vector at fractional filling, with an explicit inverse-length
 energy excess. The input need not be a ground state. -/
 theorem lieb_schultz_mattis_variational [NeZero L] (hr : r ≤ L)
     (q : σ → ℤ) (B : ℝ) (M : ℤ) (h : Matrix (Fin r → σ) (Fin r → σ) ℂ)
-    (ψ : SpinSpace L σ) (_hHerm : h.IsHermitian) (hc : PreservesLocalCharge q h)
+    (ψ : SpinSpace L σ) (hc : PreservesLocalCharge q h)
     (hB : 0 ≤ B) (hq : ∀ s, |(q s : ℝ)| ≤ B) (hfill : ¬ (L : ℤ) ∣ M)
     (hsec : InChargeSector q M ψ) (hψ : ‖ψ‖ = 1) (hmomentum : ∃ κ : ℂ, translate ψ = κ • ψ) :
     ∃ sign : ℤ, (sign = 1 ∨ sign = -1) ∧
@@ -111,7 +111,7 @@ theorem lieb_schultz_mattis_of_momentum [NeZero L] (hr : r ≤ L)
         E ≤ E₀ + lsmConstant r B h / (L : ℝ) := by
   let H := periodicHamiltonian hr h
   obtain ⟨s, _, _, hzNorm, hzSec, hzOrtho, hzEnergy⟩ :=
-    lieb_schultz_mattis_variational hr q B M h ψ hHerm hc hB hq hfill hsec hψ hmomentum
+    lieb_schultz_mattis_variational hr q B M h ψ hc hB hq hfill hsec hψ hmomentum
   let z := (globalTwistMatrix q s).toEuclideanLin ψ
   obtain ⟨E, φ, hφNorm, hφSec, hφOrtho, hφEigen, hφEnergy⟩ :=
     exists_sector_eigenvector_le_energy q M H (periodicHamiltonian_isHermitian hr hHerm)
