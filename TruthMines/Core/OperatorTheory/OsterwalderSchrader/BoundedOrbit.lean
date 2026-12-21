@@ -57,13 +57,12 @@ theorem bounded_logConvex_first_le (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n)
   obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (B / a 0) hr
   exact (not_lt_of_ge ((hg n).trans (hb n))) ((div_lt_iff₀ h0).mp hn)
 
-/-- The elementary bounded-orbit criterion, valid even on a nonseparated pre-Hilbert
-space. In particular null vectors are mapped to null vectors. -/
-theorem norm_apply_le_of_symmetric_bounded_orbits {E : Type*} [SeminormedAddCommGroup E]
-    [InnerProductSpace ℂ E] (T : E →ₗ[ℂ] E) (hT : T.IsSymmetric)
-    (hbounded : ∀ x : E, ∃ B : ℝ, ∀ n : ℕ, ‖T^[n] x‖ ≤ B) (x : E) :
-    ‖T x‖ ≤ ‖x‖ := by
-  obtain ⟨B, hB⟩ := hbounded x
+/-- A single bounded forward orbit of a symmetric operator controls its initial step;
+no information about other vectors is required. -/
+theorem norm_apply_le_of_symmetric_bounded_orbit {E : Type*} [SeminormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (T : E →ₗ[ℂ] E) (hT : T.IsSymmetric) (x : E)
+    (hbounded : ∃ B : ℝ, ∀ n : ℕ, ‖T^[n] x‖ ≤ B) : ‖T x‖ ≤ ‖x‖ := by
+  obtain ⟨B, hB⟩ := hbounded
   change ‖T^[1] x‖ ≤ ‖T^[0] x‖
   apply bounded_logConvex_first_le (fun n => ‖T^[n] x‖) (fun _ => norm_nonneg _) _ B hB
   intro n
@@ -76,5 +75,12 @@ theorem norm_apply_le_of_symmetric_bounded_orbits {E : Type*} [SeminormedAddComm
       rw [inner_self_eq_norm_sq_to_K]; norm_num
     _ = ‖inner ℂ (T^[n] x) (T^[n+2] x)‖ := congrArg norm heq
     _ ≤ _ := norm_inner_le_norm _ _
+
+/-- The elementary bounded-orbit criterion, valid even on a nonseparated pre-Hilbert
+space. In particular null vectors are mapped to null vectors. -/
+theorem norm_apply_le_of_symmetric_bounded_orbits {E : Type*} [SeminormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (T : E →ₗ[ℂ] E) (hT : T.IsSymmetric)
+    (hbounded : ∀ x : E, ∃ B : ℝ, ∀ n : ℕ, ‖T^[n] x‖ ≤ B) (x : E) :
+    ‖T x‖ ≤ ‖x‖ := norm_apply_le_of_symmetric_bounded_orbit T hT x (hbounded x)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader
