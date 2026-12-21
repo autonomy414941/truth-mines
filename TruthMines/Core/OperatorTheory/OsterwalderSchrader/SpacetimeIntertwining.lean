@@ -22,8 +22,12 @@ open scoped CStarAlgebra
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 local notation "Op" => H →L[ℂ] H
 
+section GramOnCompactMetric
+
+variable {K : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]
+
 /-- Multiplication on L² really multiplies representatives of continuous tests. -/
-theorem multiplier_toLp (ν : Measure SpectralBox) [IsFiniteMeasure ν] (g h : C(SpectralBox, ℂ)) :
+theorem multiplier_toLp (ν : Measure K) [IsFiniteMeasure ν] (g h : C(K, ℂ)) :
     multiplier ν g (ContinuousMap.toLp 2 ν ℂ h) = ContinuousMap.toLp 2 ν ℂ (g*h) := by
   apply Lp.ext
   filter_upwards [multiplier_ae ν g (ContinuousMap.toLp 2 ν ℂ h),
@@ -33,7 +37,7 @@ theorem multiplier_toLp (ν : Measure SpectralBox) [IsFiniteMeasure ν] (g h : C
 
 /-- The Gram pairing of every two continuous spectral tests equals the original
 Hilbert pairing; neither test is required to be real. -/
-theorem vectorMeasure_gram (Φ : C(SpectralBox, ℂ) →⋆ₐ[ℂ] Op) (x : H) (g h : C(SpectralBox, ℂ)) :
+theorem vectorMeasure_gram (Φ : C(K, ℂ) →⋆ₐ[ℂ] Op) (x : H) (g h : C(K, ℂ)) :
     inner ℂ (Φ g x) (Φ h x) =
       inner ℂ (ContinuousMap.toLp 2 (vectorMeasure Φ x) ℂ g) (ContinuousMap.toLp 2 (vectorMeasure Φ x) ℂ h) := by
   let ν := vectorMeasure Φ x
@@ -49,6 +53,8 @@ theorem vectorMeasure_gram (Φ : C(SpectralBox, ℂ) →⋆ₐ[ℂ] Op) (x : H) 
         ContinuousMap.coeFn_toLp (p := 2) ν (𝕜 := ℂ) h] with p hg hh
       rw [hg, hh]
       exact mul_comm _ _
+
+end GramOnCompactMetric
 
 /-- An orbit correspondence on the dense Fourier–Hausdorff system agrees on every
 continuous test and intertwines multiplication on the entire L² space. -/

@@ -40,18 +40,24 @@ def character (a : Fin 3 → ℤ) : C(SpectralBox, ℂ) := by
 /-- Fourier in the three spatial coordinates and Hausdorff powers in integer time. -/
 def kernel (n : ℕ) (a : Fin 3 → ℤ) : C(SpectralBox, ℂ) := lambda^n * character a
 
+section MultiplicationOnCompactMetric
+
+variable {K : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]
+
 /-- Multiplication on L² by an actual bounded continuous spectral test function. -/
-def multiplier (ν : Measure SpectralBox) [IsFiniteMeasure ν] (g : C(SpectralBox, ℂ)) :
+def multiplier (ν : Measure K) [IsFiniteMeasure ν] (g : C(K, ℂ)) :
     Lp ℂ 2 ν →L[ℂ] Lp ℂ 2 ν :=
   (ContinuousLinearMap.mul ℂ ℂ).holderL ν ∞ 2 2 (ContinuousMap.toLp ∞ ν ℂ g)
 
-theorem multiplier_ae (ν : Measure SpectralBox) [IsFiniteMeasure ν]
-    (g : C(SpectralBox, ℂ)) (f : Lp ℂ 2 ν) :
+theorem multiplier_ae (ν : Measure K) [IsFiniteMeasure ν]
+    (g : C(K, ℂ)) (f : Lp ℂ 2 ν) :
     multiplier ν g f =ᵐ[ν] (fun p => g p * f p) := by
   filter_upwards [(ContinuousLinearMap.mul ℂ ℂ).coeFn_holder
     (r := 2) (ContinuousMap.toLp ∞ ν ℂ g) f, ContinuousMap.coeFn_toLp (p := ∞) ν (𝕜 := ℂ) g]
     with p hp hg
   exact hp.trans (congrArg (· * f p) hg)
+
+end MultiplicationOnCompactMetric
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 

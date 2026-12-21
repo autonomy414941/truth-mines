@@ -25,15 +25,21 @@ theorem dense_span_atoms : Dense (Submodule.span ℂ (Set.range atom) : Set C(Sp
   have h := continuous_atoms_dense
   rwa [DenseRange, ← LinearMap.coe_range, Finsupp.range_linearCombination] at h
 
-def integralFunctional (μ : Measure SpectralBox) [IsFiniteMeasure μ] :
-    C(SpectralBox, ℂ) →L[ℂ] ℂ :=
+section IntegralOnCompactMetric
+
+variable {K : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]
+
+def integralFunctional (μ : Measure K) [IsFiniteMeasure μ] :
+    C(K, ℂ) →L[ℂ] ℂ :=
   (L1.integralCLM' ℂ).comp (ContinuousMap.toLp 1 μ ℂ)
 
-theorem integralFunctional_apply (μ : Measure SpectralBox) [IsFiniteMeasure μ]
-    (f : C(SpectralBox, ℂ)) : integralFunctional μ f = ∫ p, f p ∂μ := by
+theorem integralFunctional_apply (μ : Measure K) [IsFiniteMeasure μ]
+    (f : C(K, ℂ)) : integralFunctional μ f = ∫ p, f p ∂μ := by
   change L1.integralCLM' ℂ (ContinuousMap.toLp 1 μ ℂ f) = _
   rw [← L1.integral_eq', L1.integral_eq_integral]
   exact integral_congr_ae (ContinuousMap.coeFn_toLp (p := 1) μ (𝕜 := ℂ) f)
+
+end IntegralOnCompactMetric
 
 /-- The full Fourier–Hausdorff moment array determines a finite positive Borel measure
 on the transfer interval times the Brillouin torus. -/

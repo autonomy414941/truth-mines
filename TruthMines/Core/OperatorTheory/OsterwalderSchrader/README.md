@@ -38,6 +38,8 @@ The finite positive half of a time circle need not be shift-invariant. [The actu
 
 [`SpacetimeCalculus`](SpacetimeCalculus.lean) represents a positive contraction and a commuting unitary action of ℤ³ by one continuous calculus on [0,1] × (S¹)³. [`SpacetimeCyclic`](SpacetimeCyclic.lean) specializes the common Gram extension to give the full multiplication model of each closed joint orbit. For the [actual Wilson theorem and its time marginal](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpacetimeSpectrum.md), the mixed moments are the original reflected integrals at every signed spatial displacement, not a pure-point spectral ansatz.
 
+[The Borel projection theorem](BorelProjectionTheorem.lean) passes from vector-wise cyclic models to one operator on the entire original Hilbert space for each Borel event. For every representation of C(K) on a complex Hilbert space, with K an arbitrary compact metric space, it constructs a unique normalized resolution by orthogonal projections, with strong countable additivity. The [Wilson theorem](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/JointProjections.md) identifies its diagonal event weights with the actual joint time and spatial momentum measures, including the zero-transfer slice.
+
 ## Vacuum spectrum and exponential temporal clustering
 
 Let T be the positive one-step transfer for any [actual even-periodic infinite-volume Wilson law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Theorem.lean), Ω its unit constant vacuum, and r > 0. The [Wilson specialization](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpectralGap.lean) identifies three equivalent statements:
