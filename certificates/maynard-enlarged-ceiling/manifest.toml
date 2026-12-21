@@ -1,0 +1,83 @@
+schema_version = 1
+family = "maynard-enlarged-ceiling"
+description = "Uniform upper bound for the Polymath8b enlarged Maynard constant through tuple size 49"
+
+[[claims]]
+id = "pair-rows-49"
+summary = "PairCertificate for every 0 <= epsilon < 1, yielding M_{k,epsilon} <= 19999/5000 for 2 <= k <= 49"
+tier = "standard"
+lean_reduction = [
+    "TruthMines.MaynardEnlargedCeiling.PairBound",
+    "TruthMines.TwinPrimeActiveTubeBounds.ActiveTubeReduction",
+    "TruthMines.TwinPrimeActiveTubeBounds.Defs",
+]
+
+[[claims.inputs]]
+path = "coefficients.txt"
+sha256 = "21139741d0c790a692eecdff7d4f30c8ef12dc3d01169d02c10bb9d1a71eeffc"
+
+[[claims.inputs]]
+path = "bad-coefficients.txt"
+sha256 = "5450eb1271db8a1942e885d0a45b0c8549b24010c93956904527f5cee22ede44"
+
+[[claims.build]]
+name = "build-forward"
+argv = ["g++", "-std=c++20", "-O3", "forward.cpp", "-o", "{build_dir}/forward"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "build-reverse"
+argv = ["gcc", "-std=c11", "-O3", "reverse.c", "-o", "{build_dir}/reverse"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "lean-source-binding"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "bind.py"]
+timeout_seconds = 10
+expect_stdout_contains = ["reduction and both upstream Lean dependencies verified"]
+
+[[claims.checks]]
+name = "exterior-ranges"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "exterior.py", "9999/10000"]
+timeout_seconds = 30
+expect_stdout_contains = ["both exterior ranges verified"]
+
+[[claims.checks]]
+name = "forward-cover"
+kind = "positive"
+argv = ["{build_dir}/forward", "coefficients.txt"]
+timeout_seconds = 600
+expect_stdout_contains = ["forward cover verified"]
+
+[[claims.checks]]
+name = "reverse-cover"
+kind = "positive"
+argv = ["{build_dir}/reverse", "coefficients.txt"]
+timeout_seconds = 600
+expect_stdout_contains = ["reverse cover verified"]
+
+[[claims.checks]]
+name = "reject-excessive-contraction"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "exterior.py", "99/100"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["row inequality failed"]
+
+[[claims.checks]]
+name = "reject-perturbed-forward"
+kind = "negative"
+argv = ["{build_dir}/forward", "bad-coefficients.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["unresolved weight or transfer inequality"]
+
+[[claims.checks]]
+name = "reject-perturbed-reverse"
+kind = "negative"
+argv = ["{build_dir}/reverse", "bad-coefficients.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["reverse inequality unresolved"]
