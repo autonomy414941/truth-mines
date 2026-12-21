@@ -54,17 +54,17 @@ both local-sparsity conventions:
 
 ### Reusable Core Foundations (`TruthMines/Core/`)
 
-- `TruthMines/Core/ProbabilisticCombinatorics/LovaszLocalLemma.lean`:
+- `TruthMines/Core/Combinatorics/LovaszLocalLemma.lean`:
   coordinate-dependency framework (`DependsOnCoords`, `unifProb_and_eq_mul_of_disjoint`) and the
   general asymmetric and symmetric Lovász Local Lemma on finite product probability spaces
   (`unifProb_forall_not_pos_of_general_lll`, `unifProb_forall_not_pos_of_symmetric_lll`,
   `exists_avoiding_of_symmetric_lll`).
-- `TruthMines/Core/ProbabilisticCombinatorics/Talagrand.lean`:
+- `TruthMines/Core/Combinatorics/Talagrand.lean`:
   Talagrand's convex-distance moment bound (`talagrand_convex_distance_mgf`) on finite product
   spaces `Π i : ι, Ω i` via two-point induction, together with asymmetric weighted
   upward-certificate tail concentration (`HasUpwardCertificates`, `unifProb_upward_product_le`,
   `unifProb_abs_sub_expect_ge_le_of_upwardCertificates`).
-- `TruthMines/Core/ExtremalGraphTheory/AhlswedeKatona.lean`:
+- `TruthMines/Core/Combinatorics/AhlswedeKatona.lean`:
   the Ahlswede–Katona (1978) piecewise convex degree-square upper bound
   `sum_degree_sq_le_ahlswedeKatona`
   ($\sum_{v \in V} d_G(v)^2 \le \max(E^{3/2}, 2 n E - n^3 + (n^2 - E)^{3/2})$ for $n = |V|$ and

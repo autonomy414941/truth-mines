@@ -15,7 +15,8 @@ are retained. The bound will be used on a short witness.
 
 namespace TruthMines.SparseMahler
 
-open Polynomial Finset SparseLehmer Real
+open Polynomial Finset Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer Real
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 open scoped Classical
 
 variable {P Q : ℤ[X]} {k : ℕ}

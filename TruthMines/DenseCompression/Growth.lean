@@ -1,4 +1,5 @@
-import TruthMines.CernyCubicResetBound.MergeGraphsAndBlockCap
+import TruthMines.Core.Automata.Compression
+import TruthMines.Core.Automata.MergeGraph
 
 /-!
 # Growing a large independent set at a cost proportional to its defect
@@ -10,30 +11,13 @@ images of a set can remain maximum independent sets. Iteration down
 to the defect of a test word costs a difference of squares.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open scoped Classical
 
 namespace TruthMines.DenseCompression
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {S : Finset Q} {m t T : ℕ}
-
-lemma shift (hs : A.IsMergeIndependent T S) {w : List α} (hw : w.length + t ≤ T) :
-    #(A.image S w) = S.card ∧ A.IsMergeIndependent t (A.image S w) := by
-  constructor
-  · apply card_image_of_injOn
-    intro x hx y hy he
-    exact of_not_not fun h => hs x hx y hy (A.mem_mergeNeighbors.mpr ⟨h, w, by omega, he⟩)
-  · intro x hx y hy h
-    obtain ⟨a, ha, rfl⟩ := A.mem_image.mp hx
-    obtain ⟨b, hb, rfl⟩ := A.mem_image.mp hy
-    obtain ⟨hne, u, hu, he⟩ := A.mem_mergeNeighbors.mp h
-    exact hs a ha b hb (A.mem_mergeNeighbors.mpr ⟨fun h => hne (by rw [h]),
-      w ++ u, by rw [List.length_append]; omega, by simpa using he⟩)
-
-lemma independent_fits (hs : A.IsMergeIndependent T S) {w : List α} (hw : w.length ≤ T) :
-    S.card ≤ #(A.image univ w) :=
-  (shift (t := 0) hs hw).1.ge.trans (card_le_card (A.image_subset_image (subset_univ _) w))
 
 /-- Hajnal's intersection bound. Minimize the intersection `I`, keeping a
 set `U` compatible with all of it. Intersecting with any further maximum
@@ -90,7 +74,7 @@ lemma grow (hsync : A.IsSynchronizing) (hm : S.card + m = Fintype.card Q)
       fun h => by rw [h] at he; omega⟩
   obtain ⟨w, hw, hw'⟩ := A.exists_avoiding_or_compressing_word hsync
     (card_pos.mp (show 0 < B.card by omega)) hsub
-  obtain ⟨heq, hind⟩ := shift (t := t) (w := w) hs (by omega)
+  obtain ⟨heq, hind⟩ := A.isMergeIndependent_image_shift (t := t) (w := w) hs (by omega)
   exact hw'.elim (fun h => h (hb.trans (hc _ hind heq))) (by omega)
 
 /-- A test word of defect `d` bounds the time for a set missing `m`
@@ -109,7 +93,7 @@ theorem rank_budget (hsync : A.IsSynchronizing) (hs : A.IsMergeIndependent T S)
     obtain ⟨U, hu, hi⟩ := grow hsync hm hn hs ht.le
     rcases eq_or_lt_of_le hle with he | hlt
     · subst d
-      have := independent_fits hi (show v.length ≤ t by omega)
+      have := A.card_le_card_image_univ_of_isMergeIndependent hi (show v.length ≤ t by omega)
       omega
     · have := ih (m-1) (by omega) hi (by omega) (by omega) (by omega)
       rw [show m - 1 + 1 = m by omega] at this

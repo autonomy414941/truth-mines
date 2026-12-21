@@ -1,6 +1,6 @@
 # Eleven-point realization spaces (two-parameter certificates)
 
-Standalone exact algebraic certificates for 74 two-parameter 11-point projective construction families, verifying via exact rational arithmetic, Sturm sequences, and resultant root isolation that every realized rank-3 oriented matroid (chirotope) in each family has a connected realization space.
+Standalone exact algebraic certificates for 74 two-parameter projective construction families (49 with 11 points and 25 with 5–10 points), verifying via exact rational arithmetic, Sturm sequences, and resultant root isolation that in each family the generic realized rank-3 oriented matroid (chirotope) on the complement of the factor curves (excluding specializations with extra vanishing brackets) has a connected realization space.
 
 ## Scope
 

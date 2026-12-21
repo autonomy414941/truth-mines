@@ -9,7 +9,7 @@ maximizing coordinate. Exactly b−1 coordinates of the resulting
 code need a range growing with the prescribed cost.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

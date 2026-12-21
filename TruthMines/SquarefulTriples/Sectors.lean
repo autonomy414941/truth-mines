@@ -27,7 +27,7 @@ lemma orient_unique (hw : PositivePair w) (hv : PositivePair v)
 
 lemma orient_quad (f : Form) (b : Bool) (w : ℕ × ℕ) :
     f.sqDir (orient b w) = f.quad w.1 w.2 := by
-  cases b <;> simp [Form.sqDir,orient,Form.quad]
+  cases b <;> simp [Form.sqDir, orient, TruthMines.Core.NumberTheory.Campana.Form.quad]
 
 lemma orient_class {f : Form} (s : f.Seed) (b : Bool)
     (h : residue s.period w = residue s.period v) :

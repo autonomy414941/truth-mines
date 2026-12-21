@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.EvenSlicing.ProjectedTest
-public import TruthMines.Core.TransportDual
+public import TruthMines.Core.Analysis.TransportDual
 
 /-!
 # Wasserstein powers and Haar-averaged projected distances

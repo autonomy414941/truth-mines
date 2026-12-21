@@ -1,5 +1,6 @@
 import TruthMines.AbcDensity.Weight
-import TruthMines.AbcSpectrum.PrimeSupply
+import TruthMines.Core.NumberTheory.Arith.Prime.PrimeCounting
+import Mathlib.NumberTheory.AbelSummation
 
 /-!
 # A lower estimate for the reciprocal logarithmic prime sum
@@ -10,6 +11,7 @@ part of the integrated derivative.
 -/
 
 open Filter MeasureTheory Real Finset
+  TruthMines.Core.NumberTheory.Arith.Prime
 open scoped Topology
 
 noncomputable section
@@ -109,8 +111,8 @@ private lemma partial_integral {d a b : ℝ} (hd : 0 < d) (ha : 1 < a) (hab : a 
 theorem supply_lower {d : ℝ} (hd : 0 < d) (hd' : d < 1) :
     ∀ᶠ a : ℝ in atTop, ∀ b ≥ a, d/log a - d/log b - 2/(log a)^2 ≤ supply (primes a b) := by
   have hh : ∀ᶠ t : ℝ in atTop, d*(t/log t) ≤ piR t ∧ piR t ≤ 2*(t/log t) := by
-    filter_upwards [AbcSpectrum.primes_ratio.eventually (eventually_gt_nhds hd'),
-      AbcSpectrum.primes_ratio.eventually (eventually_lt_nhds (by norm_num : (1:ℝ) < 2)),
+    filter_upwards [primes_ratio.eventually (eventually_gt_nhds hd'),
+      primes_ratio.eventually (eventually_lt_nhds (by norm_num : (1:ℝ) < 2)),
       eventually_gt_atTop (1:ℝ)] with t ht hu hp
     have h := div_pos (zero_lt_one.trans hp) (log_pos hp)
     exact ⟨((lt_div_iff₀ h).mp ht).le,((div_lt_iff₀ h).mp hu).le⟩
@@ -152,7 +154,7 @@ theorem supply_upper {D : ℝ} (hD : 1 < D) :
   obtain ⟨d,hd,hd'⟩ := exists_between hD
   have hd₀ := zero_lt_one.trans hd
   have hz : ∀ᶠ t : ℝ in atTop, piR t ≤ d*(t/log t) ∧ d*(log t + 1) ≤ D*log t := by
-    filter_upwards [AbcSpectrum.primes_ratio.eventually (eventually_lt_nhds hd),
+    filter_upwards [primes_ratio.eventually (eventually_lt_nhds hd),
       eventually_gt_atTop (1:ℝ),tendsto_log_atTop.eventually_ge_atTop (d/(D-d))]
       with t ht hp hl
     have h := div_pos (zero_lt_one.trans hp) (log_pos hp)

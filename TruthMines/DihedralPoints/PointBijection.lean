@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Triples
 # Four signed points per positive triple
 -/
 
-open SquarefulTriples Finset TruthMines.Core.NumberTheory.ABC.Effective
+open TruthMines.Core.NumberTheory.Campana Finset TruthMines.Core.NumberTheory.ABC.Effective
 open scoped Classical
 
 noncomputable section

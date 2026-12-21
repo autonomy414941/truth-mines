@@ -8,7 +8,7 @@ h ≠ 0, the points (a,b,c) belong to finitely many rational planes
 c = r a + s b, apart from a set projecting to a proper curve in (a/b,b).
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

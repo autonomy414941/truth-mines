@@ -18,6 +18,8 @@ noncomputable section
 namespace TruthMines.BMC
 
 open Finset Filter
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {Ω Γ A B C D E F X Y : Type} [Fintype Ω] [Fintype Γ]
 

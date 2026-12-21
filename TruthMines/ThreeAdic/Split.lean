@@ -14,7 +14,7 @@ are squares in the 3-adic field.
 
 namespace TruthMines.ThreeAdic
 
-open Polynomial TotallyPadic
+open Polynomial Core.NumberTheory.TotallyPadic
 
 lemma lift_square (b : ℤ_[3]) (hb : PadicInt.toZMod b = 1) :
     ∃ r : ℤ_[3], r^2 = b := by

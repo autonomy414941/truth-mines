@@ -110,5 +110,5 @@ and the dimension-30 MDS conjecture over `GF(81)` (`MdsConjectureGF81DimensionTh
 `Questions.lean` registers the `@[open_question]` propositions and their settlement proofs
 (`fanSystemD32NineArcRigidity_refuted`, `glynnTenArcLiftKernelExclusionGF81_proved`,
 `rationalNormalQuarticLiftRigidityGF81_proved`, bridging directly to
-`TruthMines.Core.ArcMatrix`) together with the remaining parent targets
+`TruthMines.Core.LinearAlgebra.ArcMatrix`) together with the remaining parent targets
 `ElevenArcChowdhuryRigidityGF81` and `MdsConjectureGF81DimensionThirty`.

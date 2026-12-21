@@ -18,7 +18,8 @@ def Obstruction (f : Form) :=
   (f.a : ZMod 4) = f.b ∧ (f.b : ZMod 4) = -f.c
 
 lemma odd_parts (ho : ¬2 ∣ f.weight) : (¬2 ∣ f.a) ∧ (¬2 ∣ f.b) ∧ ¬2 ∣ f.c := by
-  simpa only [weight,Nat.prime_two.dvd_mul,not_or,and_assoc] using ho
+  simpa only [TruthMines.Core.NumberTheory.Campana.Form.weight,Nat.prime_two.dvd_mul,
+    not_or,and_assoc] using ho
 
 private lemma even_vector (ho : ¬2 ∣ f.weight) (hb : f.Obstruction)
     {v : Coord} (hv : f.cube.value v = 0) : 2 ∣ v.x ∧ 2 ∣ v.y ∧ 2 ∣ v.z := by
@@ -58,7 +59,7 @@ theorem no_roots (h : f.Coprime) (ho : ¬2 ∣ f.weight) (hb : f.Obstruction) :
       exact dvd_sub (dvd_add (dvd_mul_of_dvd_right hx _) (dvd_mul_of_dvd_right hy _))
         (dvd_mul_of_dvd_right hz _)
     have hi : f.cube.index = ↑(f.weight^3) := by
-      simp [index,cube,weight,mul_pow]
+      simp [index,cube,TruthMines.Core.NumberTheory.Campana.Form.weight,mul_pow]
     rw [hi] at hd
     exact ho (Nat.prime_two.dvd_of_dvd_pow (by exact_mod_cast hd : 2 ∣ f.weight^3))
   simp

@@ -16,7 +16,8 @@ in an equidistribution estimate, including when a power loses degree.
 
 namespace TruthMines.SparseMahler
 
-open Polynomial Finset SparseLehmer Real
+open Polynomial Finset Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer Real
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 open scoped Classical
 
 variable {s : Finset O} {P : ℤ[X]} {φ : O →+* ℂ}

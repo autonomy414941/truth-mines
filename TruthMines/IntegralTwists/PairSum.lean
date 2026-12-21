@@ -7,7 +7,7 @@ The sum of the ratios y^r/v^r costs T² for r < 1 and T^(1+r)
 for r > 1, with a logarithmic loss at the transition.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

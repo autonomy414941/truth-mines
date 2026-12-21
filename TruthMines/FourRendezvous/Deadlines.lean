@@ -10,7 +10,7 @@ words is itself a preimage of a fixed unavoidable set. In particular
 its deadline is much later.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

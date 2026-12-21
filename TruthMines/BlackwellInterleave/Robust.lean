@@ -20,6 +20,7 @@ open Finset Filter Real
 open scoped Classical
 
 open Sharp
+open TruthMines.Core.InformationTheory.UniformAverage
 
 variable {W Ω Γ X Y A B J : Type} [Fintype W] [Fintype Ω] [Fintype Γ] [Fintype J]
   {x : Ω → X} {y : Ω → Y} {a : Γ → A} {b : Γ → B} {f : Ω → J}

@@ -1,13 +1,11 @@
 import TruthMines.SphericalPoints.Entries
-import TruthMines.SquarefulTriples.Denominator
 
 /-!
 # An exact bijection for each residual coefficient label
 -/
 
 open Finset TruthMines.Core.NumberTheory.ABC.Effective
-open DihedralPoints (identify)
-open SquarefulTriples (Form)
+open TruthMines.Core.NumberTheory.Campana (Form identify)
 open scoped Classical
 
 noncomputable section

@@ -14,7 +14,7 @@ and its inverse.
 
 namespace TruthMines.CMLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb IntermediateField
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb IntermediateField
 open scoped Classical
 open scoped ComplexConjugate
 

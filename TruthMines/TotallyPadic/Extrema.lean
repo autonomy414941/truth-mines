@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.TotallyPadic.Lower
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 public import TruthMines.TotallyPadic.Upper
 
 /-!
@@ -15,7 +15,7 @@ degree, with no restriction on the remaining points.
 
 namespace TruthMines.TotallyPadic
 
-open Core.NumberTheory.Arith Real
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Polynomial Real
 open scoped Classical
 
 /-- Infimum of the positive heights at exact relative degree n. -/
@@ -52,6 +52,26 @@ private lemma upper_except (p : Nat.Primes) (hn : 0 < n) (s : Finset A) :
   · exact ⟨x,⟨hs,hd⟩,rfl⟩
   rw [le_div_iff₀ (by positivity), mul_comm]
   exact hx
+
+private theorem finite_collisions (p : Nat.Primes) (n : ℕ) :
+    {x : A | relativeDegree p x = n ∧ x ^ p.val ∈ conjugates p x}.Finite := by
+  let S := fun i j : Fin (n + 1) ↦
+    {x : A | i ≠ j ∧ x ^ (p.val ^ i.val) = x ^ (p.val ^ j.val)}
+  have hs (i j : Fin (n + 1)) : (S i j).Finite := by
+    by_cases hij : i = j
+    · simp [S, hij]
+    have hn : (X ^ (p.val ^ i.val) - X ^ (p.val ^ j.val) : A[X]) ≠ 0 := by
+      intro h
+      have hh := congrArg natDegree (sub_eq_zero.mp h)
+      rw [natDegree_X_pow, natDegree_X_pow] at hh
+      exact hij (Fin.ext ((pow_right_strictMono₀ p.property.one_lt).injective hh))
+    apply (finite_setOfPred_isRoot hn).subset
+    rintro z ⟨_, hz⟩
+    simp [IsRoot, hz]
+  refine (Set.finite_iUnion fun i ↦ Set.finite_iUnion (hs i)).subset ?_
+  rintro z ⟨hd, h⟩
+  obtain ⟨i, j, hij, he⟩ := orbit_collision (totallyPadic p) p.val hd h
+  exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨j, hij, he⟩⟩
 
 /-- The same explicit interval contains both quantities. -/
 theorem extrema_bounds (p : Nat.Primes) (hn : 0 < n) :

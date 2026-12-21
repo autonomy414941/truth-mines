@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.MergeGraphsAndBlockCap
+import TruthMines.Core.Automata.MergeGraph
 import TruthMines.TripleRendezvous.EdgeCounts
 
 /-!
@@ -10,7 +10,7 @@ of the two cardinalities makes an overlap of translates quantitatively
 large, without iterating intersections of cliques.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.TripleRendezvous
 open scoped Classical
 
 namespace TruthMines.FourRendezvous

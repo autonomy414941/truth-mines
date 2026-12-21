@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.HighGirthDegeneracy.Layers
+public import TruthMines.Core.Combinatorics.GraphDegeneracy
 public import TruthMines.LocalDegeneracy.Exponential
 
 /-!
@@ -16,7 +16,7 @@ namespace TruthMines.LocalDegeneracy
 
 variable {V : Type*}
 
-open HighGirthDegeneracy
+open TruthMines.Core.Combinatorics
 
 variable {K : Type*} {A : OrderData V} {x y : V}
 

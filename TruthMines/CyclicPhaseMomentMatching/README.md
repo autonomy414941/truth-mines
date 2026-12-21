@@ -59,5 +59,5 @@ From the repository root, build and audit the module with
 ```sh
 lake build TruthMines.CyclicPhaseMomentMatching.Questions
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
-  TruthMines/Core/WeightedVariance.lean TruthMines/CyclicPhaseMomentMatching/*.lean
+  TruthMines/Core/Analysis/WeightedVariance.lean TruthMines/CyclicPhaseMomentMatching/*.lean
 ```

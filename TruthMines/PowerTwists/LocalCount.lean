@@ -10,7 +10,7 @@ The resulting root-count series converges strictly inside the range
 given by the genus inequality.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.FiniteAbelianTwoTorsion
+public import TruthMines.Core.Algebra.FiniteAbelianTwoTorsion
 public import TruthMines.RyserLatinSquareTransversal.UniversalAbelianQuotient
 
 /-!

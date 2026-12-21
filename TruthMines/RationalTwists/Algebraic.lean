@@ -9,7 +9,7 @@ show that two points on a plane curve separated by a rational vector
 times a transcendental parameter have algebraic intercept.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

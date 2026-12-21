@@ -19,13 +19,6 @@ namespace TruthMines.MahlerPeriods
 open Core.NumberTheory.Transcendence Filter
 open scoped Filter
 
-theorem sampling_of_frequently {p : ℕ → Prop} (hp : ∃ᶠ n in atTop, p n) :
-    ∃ _ : Sampling, ∀ᶠ n in along, p n := by
-  let f := (atTop : Filter ℕ) ⊓ 𝓟 {n | p n}
-  have hf : f.NeBot := frequently_iff_neBot.mp hp
-  refine ⟨⟨Ultrafilter.of f, (Ultrafilter.of_le f).trans inf_le_left⟩, ?_⟩
-  exact ((Ultrafilter.of_le f).trans inf_le_right) (mem_principal_self _)
-
 /-- Within the approximation field, algebraicity over curve periods
 forces algebraicity over the rationals. -/
 theorem algebraic_of_mem [Sampling] {z : ℂ} (ha : z ∈ approximationField)
@@ -36,6 +29,8 @@ theorem algebraic_of_mem [Sampling] {z : ℂ} (ha : z ∈ approximationField)
   exact mem_algebraicClosure_iff.mpr (ht.restrictScalars ℚ)
 
 namespace Digits
+
+export TruthMines.Core.Combinatorics.Words (LinearBound)
 
 variable {b K : ℕ} {x : ℝ}
 
@@ -62,10 +57,6 @@ theorem mem_of_few_words [Sampling] (hb : 1 < b)
     (h : ∀ᶠ n in along, complexity b x (4 * n) ≤ K * n) :
     (x : ℂ) ∈ approximationField :=
   (represent_of_few_words qbar hb h).mem
-
-/-- Linear complexity in base b with a specified constant K. -/
-def LinearBound (b : ℕ) (x : ℝ) (K : ℕ) : Prop :=
-  ∀ n : ℕ, 0 < n → complexity b x n ≤ K * n
 
 end Digits
 

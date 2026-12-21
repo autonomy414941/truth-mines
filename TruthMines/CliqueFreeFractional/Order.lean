@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.GraphDegeneracy
 public import TruthMines.CliqueFreeFractional.Sampling
 
 /-!
@@ -13,23 +14,22 @@ open scoped Classical
 
 namespace TruthMines.CliqueFreeFractional
 
+export TruthMines.Core.Combinatorics (Strict back Bound mem_back back_mono)
+
+namespace Strict
+export TruthMines.Core.Combinatorics.Strict (restrict)
+end Strict
+
+namespace Bound
+export TruthMines.Core.Combinatorics.Bound (restrict)
+end Bound
+
 variable {V : Type*}
-
-variable {G : SimpleGraph V} {S T U : Finset V} {x y z : V} {d r : ℕ} {p : ℝ}
-
-variable {f : V → ℕ} {a c : ℝ} {m : ℕ}
-
-def Strict (G : SimpleGraph V) (f : V → ℕ) (S : Finset V) : Prop :=
-  ∀ x ∈ S, ∀ y ∈ S, G.Adj x y → f x ≠ f y
+variable {G : SimpleGraph V} {S T : Finset V} {x y z : V} {r : ℕ}
+variable {f : V → ℕ}
 
 def Avoids (G : SimpleGraph V) (S : Finset V) (r : ℕ) : Prop :=
   ∀ T ⊆ S, ¬ G.IsNClique r T
-
-def back (G : SimpleGraph V) (f : V → ℕ) (S : Finset V) (y : V) :=
-  S.filter fun x => G.Adj y x ∧ f x < f y
-
-def Bound (G : SimpleGraph V) (f : V → ℕ) (S : Finset V) (d : ℕ) : Prop :=
-  ∀ y ∈ S, #(back G f S y) ≤ d
 
 def degree (G : SimpleGraph V) (f : V → ℕ) (S : Finset V) (y : V) : ℝ :=
   #(back G f S y)
@@ -41,20 +41,8 @@ def common (G : SimpleGraph V) (f : V → ℕ) (S : Finset V) (x y : V) : ℝ :=
 def triangles (G : SimpleGraph V) (f : V → ℕ) (S : Finset V) (y : V) : ℝ :=
   ∑ x ∈ back G f S y, common G f S x y
 
-theorem mem_back : x ∈ back G f S y ↔ x ∈ S ∧ G.Adj y x ∧ f x < f y := mem_filter
-
-theorem Strict.restrict (h : Strict G f S) (s : T ⊆ S) : Strict G f T :=
-  fun i hi j hj => h i (s hi) j (s hj)
-
 theorem Avoids.restrict (h : Avoids G S r) (s : T ⊆ S) : Avoids G T r :=
   fun _ hu => h _ (hu.trans s)
-
-theorem back_mono (G : SimpleGraph V) (f : V → ℕ) (s : T ⊆ S) (y : V) :
-    back G f T y ⊆ back G f S y :=
-  filter_subset_filter _ s
-
-theorem Bound.restrict (h : Bound G f S d) (s : T ⊆ S) : Bound G f T d :=
-  fun i hi => (card_le_card (back_mono G f s i)).trans (h i (s hi))
 
 theorem degree_mono (G : SimpleGraph V) (f : V → ℕ) (s : T ⊆ S) (y : V) :
     degree G f T y ≤ degree G f S y :=
@@ -73,7 +61,7 @@ theorem triangles_mono (G : SimpleGraph V) (f : V → ℕ) (s : T ⊆ S) (y : V)
 
 theorem triangle_present (hx : x ∈ back G f S y) (hz : z ∈ back G f S x ∩ back G f S y) :
     1 ≤ triangles G f S y := by
-  have pos := card_pos.mpr (show (back G f S x ∩ back G f S y).Nonempty from ⟨z,hz⟩)
+  have pos := card_pos.mpr (show (back G f S x ∩ back G f S y).Nonempty from ⟨z, hz⟩)
   have he : 1 ≤ common G f S x y := by unfold common; exact_mod_cast pos
   exact he.trans (single_le_sum (f := fun x => common G f S x y)
     (fun _ _ => Nat.cast_nonneg _) hx)
@@ -82,17 +70,17 @@ theorem back_weight (G : SimpleGraph V) (f : V → ℕ) (s : T ⊆ S) (y : V) :
     degree G f T y = ∑ x ∈ back G f S y, hit x T := by
   have he : (back G f S y).filter (· ∈ T) = back G f T y := by
     ext x
-    simp only [mem_filter,mem_back]
+    simp only [mem_filter, mem_back]
     grind
   unfold degree hit
-  rw [sum_boole,he]
+  rw [sum_boole, he]
 
 theorem triangle_weight (G : SimpleGraph V) (f : V → ℕ) (s : T ⊆ S) (y : V) :
     triangles G f T y = ∑ x ∈ back G f S y,
       ∑ z ∈ back G f S x ∩ back G f S y, hit x T * hit z T := by
   have he : (back G f S y).filter (· ∈ T) = back G f T y := by
     ext x
-    simp only [mem_filter,mem_back]
+    simp only [mem_filter, mem_back]
     grind
   unfold triangles
   rw [← he, sum_filter]
@@ -100,10 +88,10 @@ theorem triangle_weight (G : SimpleGraph V) (f : V → ℕ) (s : T ⊆ S) (y : V
   have eq : (back G f S x ∩ back G f S y).filter (· ∈ T) =
       back G f T x ∩ back G f T y := by
     ext z
-    simp only [mem_filter,mem_inter,mem_back]
+    simp only [mem_filter, mem_inter, mem_back]
     grind
   by_cases hx : x ∈ T
   · simp only [hx, ite_true, hit, one_mul, sum_boole, eq, common]
-  simp [hit,hx]
+  simp [hit, hx]
 
 end TruthMines.CliqueFreeFractional

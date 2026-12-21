@@ -1,4 +1,4 @@
-import TruthMines.Core.Resolvent
+import TruthMines.Core.OperatorTheory.Resolvent
 import TruthMines.PowerTransitiveOperators.AlternatingTower
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.Calculus.MeanValue

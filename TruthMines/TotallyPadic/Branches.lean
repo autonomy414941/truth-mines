@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.TotallyPadic.Basic
-public import TruthMines.TotallyPadic.Hensel
+public import TruthMines.Core.NumberTheory.TotallyPadic.Orbit
+public import TruthMines.Core.NumberTheory.TotallyPadic.Hensel
 
 /-!
 # An infinite family with valuation one at a specified embedding
@@ -15,7 +15,7 @@ preimages, then take a last preimage divisible by p exactly once.
 
 namespace TruthMines.TotallyPadic
 
-open Core.NumberTheory.Arith Polynomial Real
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Polynomial Real
 open scoped Classical
 attribute [local instance] primes_fact
 
@@ -91,6 +91,24 @@ lemma lift_branch (σ : A →+* PadicAlgCl p.val) (b : A) {u : PadicAlgCl p.val}
   refine ⟨z,?_,he⟩
   rw [mem_roots (fiber_ne _)] at hz
   simpa [IsRoot, fiberPoly, sub_eq_zero] using hz
+
+private theorem unit_lift {p : ℕ} [Fact p.Prime] (b : ℤ_[p]) :
+    ∃ z : ℤ_[p], z ^ p = z + p * b ∧ ‖z‖ = 1 := by
+  obtain ⟨z, hz, he⟩ := lift_residue b 1
+  exact ⟨z, hz, norm_one_of_residue (he ▸ one_ne_zero)⟩
+
+private theorem uniformizer_lift {p : ℕ} [hp : Fact p.Prime] {b : ℤ_[p]} (hb : ‖b‖ = 1) :
+    ∃ z : ℤ_[p], z ^ p = z + p * b ∧ ‖z‖ = (p : ℝ)⁻¹ := by
+  obtain ⟨z, hz, he⟩ := lift_residue b 0
+  refine ⟨z, hz, ?_⟩
+  have h1 : ‖z ^ (p - 1) - 1‖ = 1 := by
+    apply norm_one_of_residue
+    have hp1 := Nat.sub_pos_of_lt hp.out.one_lt
+    rw [map_sub, map_pow, he, zero_pow hp1.ne', map_one, zero_sub]
+    exact neg_ne_zero.mpr one_ne_zero
+  have h2 : z * (z ^ (p - 1) - 1) = p * b := by
+    rw [mul_sub, ← pow_succ', Nat.sub_add_cancel hp.out.pos, hz, mul_one, add_sub_cancel_left]
+  simpa only [norm_mul, h1, hb, mul_one, PadicInt.norm_p] using congrArg norm h2
 
 private def unitsAt (p : Nat.Primes) (σ : A →+* PadicAlgCl p.val) : Set A :=
   {b | Good p b ∧ ‖σ b‖ = 1}

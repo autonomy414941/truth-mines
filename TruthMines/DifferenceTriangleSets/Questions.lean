@@ -1,4 +1,4 @@
-import TruthMines.Core.DifferencePacking
+import TruthMines.Core.Combinatorics.DifferencePacking
 import TruthMines.DifferenceTriangleSets.Defs
 import TruthMines.DifferenceTriangleSets.LayerDualityAndLowerBounds
 import TruthMines.DifferenceTriangleSets.WildKotzigCompositionAndHoscMemory

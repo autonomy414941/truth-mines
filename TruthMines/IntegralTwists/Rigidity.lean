@@ -9,7 +9,7 @@ Simplicity of that root gives w = a by differentiation. Over the
 rationals this leaves only slopes 1 and −1.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

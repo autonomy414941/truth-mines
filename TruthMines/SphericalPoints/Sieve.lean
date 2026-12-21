@@ -1,5 +1,5 @@
 import TruthMines.SphericalPoints.CellError
-import TruthMines.SquarefulTriples.PrimitiveDensity
+import TruthMines.Core.NumberTheory.Campana.EllipseSieve
 
 /-!
 # Möbius inversion for signed lattice vectors
@@ -9,7 +9,7 @@ divisors. Summing these individual series first avoids any restrictions on
 which coordinate may vanish.
 -/
 
-open Finset ArithmeticFunction SquarefulTriples
+open Finset ArithmeticFunction TruthMines.Core.NumberTheory.Campana
 open scoped Classical
 
 noncomputable section

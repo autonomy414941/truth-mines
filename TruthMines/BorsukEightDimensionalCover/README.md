@@ -6,7 +6,7 @@ The theorem `borsuk_partition` uses Mathlib's `EuclideanSpace ℝ (Fin 8)` and `
 
 ## Proof
 
-Normalize to diameter one. Jung's theorem supplies an enclosing ball of radius $2/3$. A farthest point in the closure gives a second enclosing ball of radius one. Aligning this point with the last coordinate puts the set in a lens cut at height $81/200$. [Jung's theorem](../Core/Jung.lean) · [Lens reduction](Lens.lean)
+Normalize to diameter one. Jung's theorem supplies an enclosing ball of radius $2/3$. A farthest point in the closure gives a second enclosing ball of radius one. Aligning this point with the last coordinate puts the set in a lens cut at height $81/200$. [Jung's theorem](../Core/Geometry/Jung.lean) · [Lens reduction](Lens.lean)
 
 | Layer | Horizontal colors | Lower bound on the inner product of unit directions |
 | --- | ---: | ---: |

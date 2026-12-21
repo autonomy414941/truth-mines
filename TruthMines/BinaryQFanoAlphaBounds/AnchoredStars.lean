@@ -8,9 +8,9 @@ this set, hence induce an alternating form on its span. Choose a pair where
 the pairing is one. Keeping the two supporting hyperplanes fixed leaves
 only a four-dimensional change of coordinates.
 
-`StarBounds` is the finite assertion checked independently in
-`experiments/binary-q-fano-extremal-sections/verify_sections.py`. All results
-using the external check take this proposition as an explicit hypothesis.
+`StarBounds` is an uncertified finite proposition characterizing the maximum number
+of `β`-flats in a hyperplane section of `PG(5, 2)`. All results in this module
+and `ExtremalSections` take `StarBounds` as an explicit hypothesis.
 -/
 
 namespace TruthMines.BinaryQFanoAlphaBounds

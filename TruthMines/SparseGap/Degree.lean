@@ -15,7 +15,8 @@ of terms of the original polynomial.
 
 namespace TruthMines.SparseGap
 
-open Polynomial Finset Real SparseLehmer SparseMahler
+open Polynomial Finset Real Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer SparseMahler
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 
 variable {P : ℤ[X]} {m : ℕ}
 

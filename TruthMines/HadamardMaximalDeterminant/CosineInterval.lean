@@ -1,4 +1,4 @@
-import TruthMines.Core.TrigHornerSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
 import TruthMines.HadamardMaximalDeterminant.FourierDiagonalization
 
 /-!
@@ -6,7 +6,7 @@ import TruthMines.HadamardMaximalDeterminant.FourierDiagonalization
 
 Connects the Wiener–Khinchin cosine-product formula `abs_det_borderedBicirculant_odd` to the
 zero-Mathlib `2^31`-scale range-reduced trigonometric Horner evaluator in
-`TruthMines.Core.KernelFixedPoint` (`evalSinCosNat` / `evalSinCosNat_sound`), using balanced
+`TruthMines.Core.Verification.KernelFixedPoint` (`evalSinCosNat` / `evalSinCosNat_sound`), using balanced
 binary-tree reduction (`treeSumSInt`, `treeSumChecked`, `treeProdOptionNat`, `treeAllBool`,
 `fastPowNat`) so pure-kernel `rfl` certification runs at logarithmic recursion depth (`≤ 8` per
 layer, well inside Lean's default `maxRecDepth = 512` and `maxHeartbeats = 200000`).

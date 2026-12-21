@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.GraphDegeneracy
 public import TruthMines.CliqueFreeLists.Color
 public import TruthMines.CliqueFreeLists.Start
 
@@ -15,7 +16,7 @@ open scoped Classical
 namespace TruthMines.CliqueFreeLists
 
 universe u v
-open Real HighGirthDegeneracy
+open Real TruthMines.Core.Combinatorics
 
 /-- At each fixed target ratio ε, exponentially many vertices are allowed.
 The exponent and degree threshold can depend on ε and the forbidden clique. -/
@@ -66,7 +67,8 @@ theorem list_coloring (r : ℕ) (hr : 3 ≤ r) {ε : ℝ} (he : 0 < ε) :
     exact card_pos.mp (by exact_mod_cast le)
   choose seed _ using hn
   obtain ⟨g,good,proper⟩ := solve seed law h strict bound (Subset.refl _) (by simp) ok
-  exact ⟨SimpleGraph.Coloring.mk g (fun {x y} e => proper x (mem_univ _) y (mem_univ _) e),
+  exact ⟨coloringOfRanking (fun x y e => strict x (mem_univ _) y (mem_univ _) e) g
+      (fun x y e _ => proper x (mem_univ _) y (mem_univ _) e),
     fun x => (mem_inter.mp (good x (mem_univ _))).1⟩
 
 /-- Bradač, Fox, Steiner, Sudakov and Zhang, Problem 6.3. -/

@@ -18,7 +18,7 @@ $$m_1(\mathbb{R}^{16}) \le \frac{111}{5000000} = 0.0000222 < \frac{1}{45045} \ap
 ## Mathematical Architecture
 
 1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
-   Instantiates `TruthMines.Core.EuclideanPeriodization` at $d = 16$, including the explicit $10^{16}$-color proper Borel grid coloring (`boxColorCoord 5`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{16}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
+   Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 16$, including the explicit $10^{16}$-color proper Borel grid coloring (`boxColorCoord 5`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{16}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Sixteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical16DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel
    $$\Omega_{16}(x) = J_0(x) + \frac{7}{4} J_2(x) + \frac{7}{6} J_4(x) + \frac{7}{12} J_6(x) + \frac{7}{33} J_8(x) + \frac{7}{132} J_{10}(x) + \frac{7}{858} J_{12}(x) + \frac{1}{1716} J_{14}(x) = \frac{2048}{429\pi} \int_0^\pi \cos(x \cos\theta) \sin^{14}\theta\,d\theta = \frac{645120 J_7(x)}{x^7},$$

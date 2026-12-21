@@ -33,7 +33,7 @@ and `146` for symmetric conference matrices).
   kernel-checked order-`28` realization (`yamadaKiyasu_order_28_exists`, `q = 5`). In
   `arXiv:2612.12658` (Table 1 & Appendix A entry `1711`, code `B`), Russo and Vincent's skew-Hadamard
   matrix of order `856` settles `6844 = 4(1709 + 2)`, leaving `{7516, 8860, 9436, 9532, 9564}` open
-  among `q ≡ 5 (mod 8)` orders `4(q + 2) ≤ 10,000`.
+  among prime powers `q ≡ 5 (mod 8)` with `4(q + 2) ≤ 10,000`.
 - `SymmetrySpectraObstructions.lean`: Scoped arithmetic and finite-group certificates:
   1. `even_cycle_count_of_comm_sq_zmod`: any `c × c` matrix `A` over `ZMod ℓ` (`ℓ` odd prime,
      `(d / ℓ) = -1`) with `A * A = d • 1` has `Even c`.
@@ -43,10 +43,10 @@ and `146` for symmetric conference matrices).
      `isAdmissiblePrimeSplit` (note: `f > c` splits such as `(q, c, f) = (19, 20, 48)` at `n = 428`
      lie outside the `f ≤ c` predicate, and bridging matrix automorphisms to `A² = d I_c` is not
      claimed here).
-  3. Unconditional `Equiv.Perm (Fin 4)` prime-exponent lemma `odd_prime_perm_fin_four_eq_three`
-     (`ℓ = 3`) and Lagrange divisibility `normalizer_unit_prime_dvd_pred` in `(ZMod q)ˣ`
-     (`k ^ ℓ = 1 ∧ k ≠ 1 ⟹ ℓ ∣ (q - 1)`, forcing `ℓ = 3` at `q = 73`, `ℓ = 5` at `q = 101`, and
-     `ℓ = 53` at `q = 107` in `normalizer_unit_forced_prime`).
+  3. Unconditional `Equiv.Perm (Fin 4)` odd-prime-exponent lemma `odd_prime_perm_fin_four_eq_three`
+     (`ℓ` odd prime `⟹ ℓ = 3`) and Lagrange divisibility `normalizer_unit_prime_dvd_pred` in `(ZMod q)ˣ`
+     (`ℓ` prime and `k ^ ℓ = 1 ∧ k ≠ 1 ⟹ ℓ ∣ (q - 1)`, forcing `ℓ = 3` at `q = 73`, `ℓ = 5` at `q = 101`, and
+     `ℓ = 53` at `q = 107` for any odd prime `ℓ` in `normalizer_unit_forced_prime`).
 - `Questions.lean`: `#frontier` registration of `NoSymmetricOneOneDesignTheorem` and the three
   December 2026 smallest open benchmark existence questions
   (`SkewHadamardOrder404Exists`, `SymmetricHadamardOrder428Exists`,

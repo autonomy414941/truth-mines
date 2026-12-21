@@ -14,9 +14,7 @@ cardinality can all be read row by row.
 
 namespace TruthMines.NonpartitionableSphere
 
-open Finset
-
-open NonpartitionableBall StanleyIdeal Function
+open Finset Core.Combinatorics StanleyIdeal Function
 
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
   {K : Set (Finset V)} {s t : Finset (I × V)} {r : ℕ}
@@ -39,19 +37,8 @@ theorem rows_ext (h : ∀ i, row s i = row t i) : s = t :=
   Subset.antisymm (rows_sub.mpr (fun i => (h i).subset))
     (rows_sub.mpr fun i => (h i).symm.subset)
 
-theorem rows_card (s : Finset (I × V)) : s.card = ∑ i, (row s i).card := by
-  have he (i : I) : (row s i).card = (s.filter fun z => z.1 = i).card := by
-    apply card_bij fun v _ => (i, v)
-    · exact fun _ hv => mem_filter.mpr ⟨mem_row.mp hv, rfl⟩
-    · exact fun _ _ _ _ h => (Prod.mk.inj h).2
-    rintro ⟨j, v⟩ hx
-    obtain ⟨hx, hji⟩ := mem_filter.mp hx
-    change j = i at hji
-    subst j
-    exact ⟨v, mem_row.mpr hx, rfl⟩
-  simp_rw [he]
-  rw [sum_card_fiberwise_eq_card_filter]
-  simp
+theorem rows_card (s : Finset (I × V)) : s.card = ∑ i, (row s i).card :=
+  (sum_card_prodRow s).symm
 
 theorem facet_rows : Facet (power I K) s ↔ ∀ i, Facet K (row s i) := by
   constructor
@@ -82,13 +69,7 @@ theorem pure_power (hr : ∀ f, Facet K f → f.card = r) (s : Finset (I × V))
   simp [fun i => hr _ (facet_rows.mp h i)]
 
 omit [DecidableEq V] in
-theorem enlarge {a : Finset V} (ha : a ∈ K) : ∃ f, Facet K f ∧ a ⊆ f := by
-  classical
-  let L := univ.filter fun t : Finset V => t ∈ K ∧ a ⊆ t
-  obtain ⟨f, hf, hm⟩ := exists_max_image L Finset.card
-    ⟨a, mem_filter.mpr ⟨mem_univ _, ha, Subset.rfl⟩⟩
-  obtain ⟨hf, haf⟩ := (mem_filter.mp hf).2
-  exact ⟨f, ⟨hf, fun g hg hfg => (eq_of_subset_of_card_le hfg
-    (hm _ (mem_filter.mpr ⟨mem_univ _, hg, haf.trans hfg⟩))).symm⟩, haf⟩
+theorem enlarge {a : Finset V} (ha : a ∈ K) : ∃ f, Facet K f ∧ a ⊆ f :=
+  Facet.exists_superset ha
 
 end TruthMines.NonpartitionableSphere

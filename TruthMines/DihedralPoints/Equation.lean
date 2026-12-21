@@ -7,7 +7,7 @@ The count is over the integer order. Including both signs makes the
 archimedean condition a full ellipse after descent.
 -/
 
-open SquarefulTriples QuadraticAlgebra Finset
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra Finset
 
 noncomputable section
 

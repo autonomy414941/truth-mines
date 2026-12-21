@@ -10,7 +10,7 @@ has fewer fast neighbors than the price. A greedy independent set in this
 image can be grown and then tested against any second word.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 
 namespace TruthMines.CompressWithAnother
 

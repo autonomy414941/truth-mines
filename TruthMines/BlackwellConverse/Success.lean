@@ -18,6 +18,9 @@ namespace TruthMines.BMC.Converse
 
 open Finset Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 variable {A B : Type} [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
   {w cap δ : ℝ} {n : ℕ}

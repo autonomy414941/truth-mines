@@ -1,4 +1,4 @@
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.QuaternionRotation
 
 /-!
 # Exact Quaternion `B⁴` Rotational Averaging on `SO(3)`

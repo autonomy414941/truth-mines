@@ -8,7 +8,7 @@ Use an integer parameter `N` with `n ≤ N^32`. The two short-prefix
 covers use the same discounted horizon and may have exponentially
 large initial prices. All inequalities are finite.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 namespace TruthMines.FourRendezvous.Cover
 
 structure Scale (n N : ℕ) : Prop where

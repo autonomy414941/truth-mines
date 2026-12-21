@@ -4,7 +4,7 @@ import TruthMines.AbcDensity.Axis
 # Determinant divisibility in one residue class
 -/
 
-open Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 namespace AbcDensity
 

@@ -137,6 +137,6 @@ $\mathcal R G_N$. [ProjectedTest](ProjectedTest.lean) and
 infinity and take the supremum.
 
 The common Haar action and dual definitions live in
-[Core/OrthogonalHaar](../Core/OrthogonalHaar.lean) and
-[Core/TransportDual](../Core/TransportDual.lean). They are also used by the
+[Core/MeasureTheory/OrthogonalHaar](../Core/MeasureTheory/OrthogonalHaar.lean) and
+[Core/Analysis/TransportDual](../Core/Analysis/TransportDual.lean). They are also used by the
 Rado lattice covering and planar slicing developments, respectively.

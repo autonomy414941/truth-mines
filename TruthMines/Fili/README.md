@@ -30,7 +30,7 @@ This also disproves both suggested lower bounds in
 [Dimitrov, §5.6, p. 24](https://arxiv.org/abs/1912.12545),
 for all points and for integral points. Each liminf is the supremum of
 infima after excluding arbitrary finite sets of algebraic numbers. The
-proof uses [the full base field](../TotallyPadic/Basic.lean) and
+proof uses [the full base field](../Core/NumberTheory/TotallyPadic/Orbit.lean) and
 [the normalized Mathlib height](../Core/NumberTheory/Arith/AlgHeight/Defs.lean).
 The actual values of the liminfs remain undetermined.
 
@@ -71,7 +71,7 @@ x^p-x=pb.
 $$
 
 These roots are distinct totally p-adic algebraic integers by the
-[full residue class argument](../TotallyPadic/Hensel.lean).
+[full residue class argument](../Core/NumberTheory/TotallyPadic/Hensel.lean).
 At every complex embedding we have $|pb|\ge p/3>2$, whereas
 $|x^p-x|\le2$ on the closed unit disk. Therefore
 [every root has modulus greater than one](LastFiber.lean) there.
@@ -90,7 +90,7 @@ $\log p/p$. Distinct inputs have disjoint fibers.
 ### Exact relative degrees
 
 Every member $x$ of the last fiber has positive height by the
-[Frobenius estimate](../TotallyPadic/Lower.lean) at relative degree one.
+[Frobenius estimate](../Core/NumberTheory/TotallyPadic/Local.lean) at relative degree one.
 Some finite place has $|x|<1$, since otherwise the product formula and
 expansion at infinity give height zero. The equation forces
 $|x|=|p|$ there. Consequently this is [an embedding above p](Uniformizer.lean)

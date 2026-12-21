@@ -1,5 +1,6 @@
 import TruthMines.DihedralPoints.Canonical
 import TruthMines.DihedralPoints.SignedEstimate
+import TruthMines.Core.NumberTheory.AbcCounting.Triples
 
 /-!
 # Primitive Campana triples of signature (2,2,k)
@@ -8,7 +9,7 @@ The first two entries are ordered, and the bound on their sum is
 inclusive. A label records three canonical coefficients.
 -/
 
-open SquarefulTriples Finset TruthMines.Core.NumberTheory.ABC.Effective
+open TruthMines.Core.NumberTheory.Campana Finset TruthMines.Core.NumberTheory.ABC.Effective
 open scoped Classical
 
 noncomputable section
@@ -16,7 +17,7 @@ noncomputable section
 namespace DihedralPoints
 
 def Good (k : ℕ) (t : RawTriple) : Prop :=
-  TruthMines.Core.NumberTheory.ABC.Effective.Admissible t ∧ Squareful t.1 ∧ Squareful t.2.1 ∧ Full k t.2.2
+  TruthMines.Core.NumberTheory.ABC.Effective.Admissible t ∧ Full 2 t.1 ∧ Full 2 t.2.1 ∧ Full k t.2.2
 
 def triples (k : ℕ) (B : ℝ) : Finset RawTriple :=
   let s := range (⌊B⌋₊+1)
@@ -56,10 +57,11 @@ lemma equations (hk : 0 < k) (ht : t ∈ slice k B f) :
       f.c * root k t.2.2 ^ k = t.2.2 := by
   obtain ⟨⟨ha,hx,hy,hz⟩,_,rfl⟩ := mem_slice.mp ht
   exact ⟨decompose (by decide : 0 < 2) ha.1 hx,decompose (by decide : 0 < 2) ha.2.1 hy,
-    decompose hk (AbcCounting.sum_pos ha) hz⟩
+    decompose hk (TruthMines.Core.NumberTheory.AbcCounting.sum_pos ha) hz⟩
 
 def toPoint (f : Form) (t : RawTriple) (b : Signs) :=
-  pack f (SquarefulTriples.signed b.1 (root 2 t.1)) (SquarefulTriples.signed b.2 (root 2 t.2.1))
+  pack f (TruthMines.Core.NumberTheory.Campana.signed b.1 (root 2 t.1))
+    (TruthMines.Core.NumberTheory.Campana.signed b.2 (root 2 t.2.1))
 
 lemma regular_pack (f : Form) (x y : ℤ) :
     Regular (pack f x y) ↔ 0 < x.natAbs ∧ 0 < y.natAbs := by

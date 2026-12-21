@@ -18,6 +18,8 @@ namespace TruthMines.BMC.Corner
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {Ω Γ X Y J K I : Type} {x : Ω → X} {y : Ω → Y}
   {n : ℕ} {P : Point} {t r s : ℝ}

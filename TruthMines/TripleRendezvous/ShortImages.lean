@@ -14,7 +14,7 @@ replay the extended word. This makes any specified point of its image a doubled
 output, at the cost of omitting only a few points of that image.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset
 
 namespace TruthMines.TripleRendezvous

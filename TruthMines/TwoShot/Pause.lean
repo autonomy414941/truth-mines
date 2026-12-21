@@ -19,28 +19,18 @@ variable {P : Type} {K : Kit} {i : K.Id} {p j : P} {n : ℕ}
 
 namespace Call
 
-def Here (i : K.Id) (c : Call P K) : Prop := ∃ a, c = .use i a
-
-noncomputable def query (i : K.Id) (c : Call P K) : Option (K.obj i).Op :=
-  if h : c.Here i then some h.choose else none
-
-@[simp] theorem use_here (a : (K.obj i).Op) : (use (P := P) i a).Here i :=
-  ⟨a,rfl⟩
-
-@[simp] theorem use_query (a : (K.obj i).Op) : (use (P := P) i a).query i = some a := by
-  let h := use_here (P := P) a
-  rw [query, dite_eq_left h]
-  have e := h.choose_spec
-  exact congrArg some (eq_of_heq ((Call.use.inj e).2.symm))
-
-theorem cost_here (a : (K.obj i).Op) : (use (P := P) i a).cost i = 1 := by
-  simp [cost]
+export Core.Distributed.SharedMemory.Call (Here query use_here use_query cost_here)
 
 end Call
 
-namespace Tree
+end TruthMines.TwoShot
 
-variable {t : Tree P K Bool}
+namespace TruthMines.Core.Distributed.SharedMemory.Tree
+
+open Function
+open scoped Classical
+
+variable {P : Type} {K : Kit} {i : K.Id} {n : ℕ} {t : Tree P K Bool}
 
 def Gate (i : K.Id) : Tree P K Bool → Prop
   | .done _ => True
@@ -85,11 +75,14 @@ theorem Limit.stopAt {a : K.Id} (ht : t.Limit a n)
     · obtain ⟨k,hk,h⟩ := ht
       exact ⟨k,hk,fun r => ih r (h r)⟩
 
-end Tree
+end TruthMines.Core.Distributed.SharedMemory.Tree
 
-namespace Config
+namespace TruthMines.Core.Distributed.SharedMemory.Config
 
-variable {x : Config P K Bool}
+open Function
+open scoped Classical
+
+variable {P : Type} {K : Kit} {i : K.Id} {p j : P} {n : ℕ} {x : Config P K Bool}
 
 noncomputable def pause (x : Config P K Bool) (i : K.Id) (p : P) :=
   if (x.pc p).Gate i then x else x.move p
@@ -198,6 +191,24 @@ theorem gate_solo (h : x.Bound n) (p : P) (i : K.Id) :
     · assumption
     · contradiction
 
+end TruthMines.Core.Distributed.SharedMemory.Config
+
+namespace TruthMines.TwoShot
+
+namespace Tree
+export Core.Distributed.SharedMemory.Tree (Gate choiceAt stop stop_done)
+namespace Short
+export Core.Distributed.SharedMemory.Tree.Short (stopAt)
+end Short
+namespace Limit
+export Core.Distributed.SharedMemory.Tree.Limit (stopAt)
+end Limit
+end Tree
+
+namespace Config
+export Core.Distributed.SharedMemory.Config
+  (pause drive crop pause_crop drive_nil drive_cons drive_append drive_crop pause_other
+   drive_other drive_gate drive_bound drive_limit gate_solo)
 end Config
 
 end TruthMines.TwoShot

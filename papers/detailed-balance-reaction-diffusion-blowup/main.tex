@@ -1,0 +1,1064 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Finite-Time Interior Blowup in a Detailed-Balanced Mass-Action Reaction-Diffusion System},pdfauthor={Toru Tanaka}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ccone}{\mathcal{C}}
+\newcommand{\Pcone}{\mathcal{P}}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Finite-Time Interior Blowup in a Detailed-Balanced\\ Mass-Action Reaction--Diffusion System}
+
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). The entire proof of Theorems~\ref{thm:main} and~\ref{thm:unique} is machine-checked inside the Lean~4 kernel (\texttt{leanprover/lean4:v4.35.0}) with no external verifiers and only the standard Lean axioms in the public repository pinned at commit \texttt{45a57acdef36601f532695097bbf4b380f8afbb3}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We establish the existence of a one-dimensional, autonomous, constant-coefficient mass-action reaction--diffusion system of $14$ chemical species on $[-\pi, \pi]$ with strictly positive unequal diffusivities, homogeneous Neumann boundary conditions, strict detailed balance (and hence complex balance) at a strictly positive equilibrium, and exact total-mass conservation arising from a common reactant and product molecularity, admitting a $C^\infty$, strictly positive, Neumann-compatible classical solution on $[0, 1/16) \times [-\pi, \pi]$ that blows up at the interior point $x = 0$ as $t \to (1/16)^-$.
+Moreover, we prove an unconditional classical uniqueness theorem on compact slabs without a priori sign assumptions, from which it follows that no classical solution---even without nonnegativity---can continue past $t = 1/16$ from the same initial data.
+The construction couples an explicit singular profile family inspired by self-similar scaling along $D(t, x) = (1/16 - t) + 1 - \cos x$ and an exact polynomial compatibility calculus with a uniform-degree positive certificate cone and a two-hub detailed-balanced network synthesis mechanism that establishes a certificate-degree threshold uniform in the blowup parameter, resolving the circular dependence between network synthesis and exponent selection and yielding (non-constructively) a single finite reversible network of common molecularity $N$.
+The complete proof---from mass-action kinetics and PDE definitions through cone-certified polynomial inequalities, network synthesis, interior blowup, and maximum-principle uniqueness---is formally verified in Lean~4 ($32$ modules, $2{,}855$ lines) using only the three standard Lean axioms and no external verifiers.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 35K57; Secondary 35B44, 92C45, 80A30, 68V20.\\
+\noindent\textbf{Keywords:} reaction--diffusion systems, mass-action kinetics, detailed balance, complex balance, finite-time blowup, Neumann boundary conditions, classical uniqueness, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Reaction--diffusion systems governed by polynomial mass-action kinetics~\cite{horn1972} model interacting chemical species diffusing in a bounded vessel $\Omega \subset \R^d$:
+\begin{equation}
+\label{eq:rd-general}
+\partial_t u_i = d_i \Delta u_i + f_i(u), \qquad i \in J,
+\end{equation}
+equipped with positive diffusion coefficients $d_i > 0$ and homogeneous Neumann boundary conditions $\partial_\nu u_i = 0$ on $\partial \Omega$.
+A fundamental open question in the theory of parabolic systems asks whether physically natural structural properties---in particular, quasi-positivity, mass conservation or dissipation, and thermodynamic entropy dissipation arising from detailed or complex balance---prevent finite-time $L^\infty$ blowup of classical solutions when the diffusivities $d_i$ are distinct~\cite{pierre2010,agresti2026}.
+
+For general mass-dissipative systems without entropy structure, Pierre and Schmitt~\cite{pierre2000} demonstrated that unequal diffusivities can drive finite-time $L^\infty$ blowup even when total mass is controlled; see Pierre's comprehensive survey~\cite{pierre2010} and the later superquadratic blowup constructions of Pierre and Schmitt~\cite{pierre2023}.
+In low spatial dimensions, Goudon and Vasseur~\cite{goudon2010} established boundedness and regularity results for reversible mass-conserving reaction--diffusion systems via De Giorgi iteration, and Tang~\cite{tang2018} proved global classical existence with polynomial-in-time $L^\infty$ bounds for locally Lipschitz, quasi-positive nonlinearities satisfying an entropy inequality and at most cubic growth in dimension one or quadratic growth in dimension two; in dimension one, Yang, Kostianko, Sun, Tang, and Zelik~\cite{yang2024} remove the entropy assumption and establish global boundedness under a cubic intermediate sum condition with mass dissipation alone (and global existence for mass-controlled systems under a slightly supercubic intermediate sum condition).
+When the reaction network has positive reaction rate constants and satisfies detailed balance or complex balance at a positive equilibrium $e \in (0, \infty)^J$, the Boltzmann free energy $\sum_{i \in J} u_i(\log(u_i/e_i) - 1)$ is formally dissipated, yielding global renormalized solutions in arbitrary dimension (Fischer~\cite{fischer2015}).
+For spatially homogeneous ODEs with positive constant rates and strictly positive initial states, weakly reversible mass-action systems exhibit global boundedness and persistence~\cite{openaimath2026}; in the stochastic PDE setting on the torus in dimensions $d \ge 2$, Agresti, Kniely, and Tang~\cite{agresti2026} prove that, for complex-balanced networks without boundary equilibria and for nonnegative bounded initial data with positive componentwise spatial means, a prescribed uniform $L^\infty$ bound, and conserved quantities lying in a prescribed compact set of positive values, suitably chosen transport noise yields unique spatially classical strong solutions that are global in time with arbitrarily high probability.
+In the deterministic renormalized framework, a recent Hexagon preprint~\cite{mislan2026} proves that on smooth bounded connected domains with no-flux boundary conditions and smooth strictly positive initial data bounded away from zero, every global renormalized solution (in the sense of its Appendix~A) of a conservative complex-balanced mass-action reaction--diffusion system---allowing unequal diffusivities, boundary equilibria, and arbitrary finite dimension and reaction order---converges in essential time in $L^1$ to the positive equilibrium selected by its initial spatial means.
+Both Fischer's global renormalized existence~\cite{fischer2015} and this $L^1$ asymptotic convergence~\cite{mislan2026} are fully compatible with finite-time $L^\infty$ blowup of classical solutions: exact total-mass conservation keeps the $L^1$ norm uniformly bounded even as a pointwise concentration diverges.
+Whether strict \emph{detailed balance}---a stronger thermodynamic reversibility condition than complex balance---still permits finite-time \emph{interior} blowup of smooth positive classical solutions in one space dimension under homogeneous Neumann boundary conditions remained a major open problem for high-order mass-action kinetics (cf.~\cite{agresti2026}).
+
+In this paper we resolve that question in the affirmative.
+Using an explicit $14$-species singular profile family inspired by self-similar scaling on $[-\pi, \pi]$ with explicit constant positive unequal diffusivities, we prove the existence of a finite, autonomous, constant-coefficient reversible mass-action network of common molecularity $N$ with strict detailed balance at a positive equilibrium $e \in (0, \infty)^{14}$ (chosen non-constructively via a uniform cone degree threshold and small-parameter synthesis), whose smooth strictly positive Neumann-compatible classical solution blows up at the interior point $x = 0$ as $t \to (1/16)^-$ and admits no classical continuation past $t = 1/16$.
+In our construction, the proof witness takes $N = M_k + 1 = k + 10^6 + 1 \ge 10^6 + 1 > 3$ (where $k \in \N$ is a uniform cone-degree threshold and $M_k := k + 10^6$; see Sections~\ref{sec:architecture}, \ref{sec:ansatz}, and~\ref{sec:formalization}, noting that this lower bound is a property of the witness rather than an explicit conjunct in the formal statement of Theorem~\ref{thm:main}), which is consistent with the low-dimensional regularity results of Goudon--Vasseur~\cite{goudon2010} and Tang~\cite{tang2018}; we do not pursue sharp order thresholds or impose absence of boundary equilibria.
+
+\subsection{Definitions and notation}
+\label{sec:defs}
+
+Let $J$ be a finite set of chemical species.
+A \emph{complex} is represented as a finite list $u$ of elements of $J$; its \emph{stoichiometric multiplicity vector} is $\operatorname{counts}(u) : J \to \N$, where $\operatorname{counts}(u)(i)$ counts the occurrences of $i$ in $u$, and its \emph{molecularity} is the list length $|u| = \sum_{i \in J} \operatorname{counts}(u)(i)$.
+For a concentration vector $x : J \to \R$, the mass-action monomial associated with $u$ is $x^u := \prod_{j \in u} x_j$ (with $x^\emptyset = 1$).
+
+\begin{definition}[Reversible mass-action network, detailed balance, and complex balance]
+\label{def:network}
+A \emph{reversible exchange} on $J$ is a quadruple $r = (s_r, t_r, k_r^+, k_r^-)$ consisting of a reactant complex $s_r$, a product complex $t_r$, and real rate constants $k_r^+, k_r^- \in \R$.
+Its reaction force on species $i \in J$ at state $x : J \to \R$ is
+\[
+\Phi_r(x)_i := \bigl(k_r^+ x^{s_r} - k_r^- x^{t_r}\bigr)\bigl(\operatorname{counts}(t_r)(i) - \operatorname{counts}(s_r)(i)\bigr).
+\]
+For a finite list $L$ of reversible exchanges, the induced \emph{mass-action vector field} is $f_L(x)_i := \sum_{r \in L} \Phi_r(x)_i$.
+Given a reference state $e : J \to \R$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $L$ is \emph{detailed balanced} at $e$ if $e_i > 0$ for every $i \in J$ and every exchange $r \in L$ satisfies
+\[
+k_r^+ > 0, \qquad k_r^- > 0, \qquad k_r^+ e^{s_r} = k_r^- e^{t_r}.
+\]
+\item $L$ is \emph{complex balanced} at $e$ if $e_i > 0$ for every $i \in J$ and for every stoichiometric multiplicity vector $y : J \to \N$,
+\[
+\sum_{\substack{r \in L \\ \operatorname{counts}(s_r) = y}} k_r^+ e^{s_r}
++ \sum_{\substack{r \in L \\ \operatorname{counts}(t_r) = y}} k_r^- e^{t_r}
+=
+\sum_{\substack{r \in L \\ \operatorname{counts}(t_r) = y}} k_r^+ e^{s_r}
++ \sum_{\substack{r \in L \\ \operatorname{counts}(s_r) = y}} k_r^- e^{t_r}.
+\]
+\end{enumerate}
+\end{definition}
+
+Every detailed-balanced network is automatically complex balanced at the same equilibrium $e$, since each exchange balances its forward and reverse fluxes term-by-term.
+Furthermore, discarding stoichiometrically trivial exchanges ($\operatorname{counts}(s_r) = \operatorname{counts}(t_r)$) leaves the vector field $f_L$ unchanged; if the original network is detailed balanced at $e$ and has common molecularity $N$, then the filtered network retains both properties and is therefore also complex balanced at $e$.
+If every exchange $r \in L$ satisfies $|s_r| = |t_r| = N$, then $f_L$ is homogeneous of degree $N$, i.e., $f_L(\lambda x) = \lambda^N f_L(x)$ for all $\lambda \in \R$, and total mass is identically conserved by the reaction kinetics:
+\[
+\sum_{i \in J} f_L(x)_i
+= \sum_{r \in L} \bigl(k_r^+ x^{s_r} - k_r^- x^{t_r}\bigr)\bigl(|t_r| - |s_r|\bigr) = 0.
+\]
+
+For $T \in \R$, define the parabolic cylinder $Q_T := [0, T) \times [-\pi, \pi]$.
+
+\begin{definition}[Classical solutions and Neumann-compatible initial data]
+\label{def:classical}
+Let $d : J \to \R$, let $L$ be a finite list of reversible exchanges on $J$, and let $T \in \R$.
+A map $u : J \to \R \to \R \to \R$ (written $u_i(t, x)$) is a \emph{classical solution} on $Q_T$ if:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item for every $i \in J$, $(t, x) \mapsto u_i(t, x)$ is continuous on $Q_T$;
+\item for every $i \in J$, every $t \in (0, T)$, and $x \in \{-\pi, \pi\}$, the one-sided spatial derivative of $u_i(t, \cdot)$ within $[-\pi, \pi]$ at $x$ vanishes;
+\item for every $i \in J$, every $t \in (0, T)$, and every $x \in (-\pi, \pi)$, both $y \mapsto u_i(t, y)$ and $y \mapsto \partial_y u_i(t, y)$ are differentiable at $x$;
+\item for every $i \in J$, every $t \in (0, T)$, and every $x \in (-\pi, \pi)$, the time derivative $\partial_t u_i(t, x)$ exists and satisfies
+\[
+\partial_t u_i(t, x) = d_i \partial_{xx} u_i(t, x) + f_L(u(t, x))_i.
+\]
+\end{enumerate}
+An initial datum $u_0 : J \to \R \to \R$ is \emph{compatible} if for every $i \in J$, $u_{0,i} \in C^\infty(\R)$, $u_{0,i}(x) > 0$ for all $x \in [-\pi, \pi]$, and $u_{0,i}'(-\pi) = u_{0,i}'(\pi) = 0$.
+\end{definition}
+
+Note that Definition~\ref{def:classical} imposes neither a time derivative at $t = 0$ nor a nonnegativity constraint on $u$; this makes the non-continuation assertion in Theorem~\ref{thm:main} as strong as possible.
+
+\subsection{Main theorems}
+\label{sec:main-theorems}
+
+\begin{theorem}[Finite-time interior blowup under strict detailed balance]
+\label{thm:main}
+There exist a $14$-species finite set $J$, strictly positive unequal diffusivities $d : J \to (0, \infty)$ (with $d_i \ne d_j$ for some $i, j \in J$), a strictly positive equilibrium $e : J \to (0, \infty)$, a natural number $N$, a nonempty finite reversible mass-action network $L$ on $J$, and a solution $u : J \to \R \to \R \to \R$ such that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $L$ is both detailed balanced and complex balanced at $e$, and every exchange $r \in L$ is stoichiometrically nontrivial with common molecularity $|s_r| = |t_r| = N$;
+\item the initial datum $u(\cdot, 0, \cdot)$ is $C^\infty$, strictly positive on $[-\pi, \pi]$, and satisfies $\partial_x u_i(0, -\pi) = \partial_x u_i(0, \pi) = 0$ for all $i \in J$;
+\item $u$ is a classical solution of~\eqref{eq:rd-general} on $Q_{1/16} = [0, 1/16) \times [-\pi, \pi]$ in the sense of Definition~\ref{def:classical};
+\item for every $i \in J$, $u_i$ is jointly $C^\infty$ on $(-\infty, 1/16) \times \R$ and strictly positive on $[0, 1/16) \times \R$;
+\item there exists a species $i_0 \in J$ whose concentration blows up at the interior point $x = 0$:
+\[
+\lim_{t \to (1/16)^-} u_{i_0}(t, 0) = +\infty;
+\]
+\item for every $T > 1/16$ and every function $v : J \to \R \to \R \to \R$ satisfying $v_i(0, x) = u_i(0, x)$ for all $i \in J$ and $x \in [-\pi, \pi]$, $v$ is not a classical solution on $Q_T$.
+\end{enumerate}
+\end{theorem}
+
+Immediate consequences of property~(1) and the remarks following Definition~\ref{def:network} are that $N \ge 1$ (since $L$ is nonempty and every exchange has $\operatorname{counts}(s_r) \ne \operatorname{counts}(t_r)$) and that total mass is identically conserved by the kinetics: $\sum_{i \in J} f_L(x)_i \equiv 0$.
+In our proof, the witness for $N$ is $N = M_k + 1 = k + 10^6 + 1 \ge 10^6 + 1$ for a uniform cone-degree threshold $k \in \N$ (this lower bound is a property of the constructed witness rather than an explicit conjunct in the exported statement of Theorem~\ref{thm:main}; see Section~\ref{sec:trust-boundary}).
+
+Property~(6) follows from a general classical uniqueness principle that holds for arbitrary polynomial mass-action systems with positive diffusivities, without sign hypotheses or continuity of second derivatives.
+
+\begin{theorem}[Unconditional classical uniqueness on compact slabs]
+\label{thm:unique}
+Let $J$ be a finite set, let $d : J \to (0, \infty)$, let $L$ be any finite list of reversible exchanges on $J$, and let $T \in \R$.
+If $u$ and $v$ are classical solutions on $Q_T$ satisfying $u_i(0, x) = v_i(0, x)$ for all $i \in J$ and $x \in [-\pi, \pi]$, then $u_i(t, x) = v_i(t, x)$ for all $i \in J$ and $(t, x) \in Q_T$.
+\end{theorem}
+
+\subsection{Architecture of the proof}
+\label{sec:architecture}
+
+Constructing a detailed-balanced blowup solution faces a fundamental circularity: for a singular amplitude $Y = D^{-\alpha}$ with $\alpha = 1/M$ to match the homogeneity of an $N$-molecular mass-action field, one needs $N = M + 1$, so the polynomial degree of the reaction network grows with $1/\alpha$; yet realizing prescribed polynomial residuals by detailed-balanced mass action requires polynomial multipliers whose degree $k$ is only determined once the profile bounds are fixed.
+Our proof breaks this circularity in four modular stages:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Exact polynomial compatibility calculus} (Section~\ref{sec:ansatz}).
+  Working on the regularized radius $D(t, x) = (1/16 - t) + 1 - \cos x$ with independent symbolic coordinates $(\alpha, Z, V, W) = (1/M_n, s/D, D, D^\alpha)$, the PDE residual $\partial_t u_P - d\,\partial_{xx} u_P$ factors as $(Y/D)\,\mathcal{R}_d(P)$ for an algebraic operator $\mathcal{R}_d$.
+  We exhibit two explicit low-degree polynomials $P_{\mathrm{tot}}$ and $P_{\mathrm{wt}}$ satisfying $\mathcal{T}(P_{\mathrm{tot}}) = \mathcal{L}(P_{\mathrm{wt}})$ identically, solving the global mass-conservation constraint algebraically.
+\item \emph{Uniform-degree positive certificate cones} (Section~\ref{sec:cones}).
+  We work inside the cone $\Pcone_X$ generated by $n$-dependent nonnegative constants and the coordinate profiles $X_j$.
+  The realizability predicate $\operatorname{Can}(q, X, e, F)$ quantifies $\exists k \in \N$ \emph{before} $\forall n \in \N,\,\forall N \ge k$, certifying a uniform degree threshold $k$ independent of $n$.
+  Setting $n := k$ and $N := M_k + 1 = k + 10^6 + 1 \ge k$ then yields a single finite detailed-balanced network matching the exact PDE exponent $\alpha_k = 1/M_k$.
+  Because arbitrary squares are not available in $\Pcone_X$, we prove a cone-native geometric-truncation Young inequality alongside a geometric-series reciprocal approximation.
+\item \emph{Two-hub detailed-balanced synthesis} (Section~\ref{sec:synthesis}).
+  Two constant-profile anchor species $A$ ($e_A = 1$) and $B$ ($e_B = \varepsilon^{-1}$, $0 < \varepsilon < 1/2$) partition the remaining $12$ slots into a low group ($e_j = 1$) and a high group ($e_j = \varepsilon^{-1}$).
+  Replicated reactions $A + m H \rightleftarrows B + m j$ drive any bounded signed residual on a uniformly positive slot at arbitrarily small hub-transfer cost $\delta$, while a two-reaction selector mechanism handles auxiliary profiles approaching zero at formal box faces.
+  A finite intersection of right-hand neighborhoods of $\varepsilon = 0$ selects one equilibrium simultaneously for all $12$ slots.
+\item \emph{Fourteen-species configuration and unconditional uniqueness} (Sections~\ref{sec:config}--\ref{sec:blowup-unique}).
+  Two high-group species (\emph{drive} and \emph{brake}) jointly create a strictly positive hub-transfer surplus $\ge 1/2 > 12/100$; two low-group fill species reconcile the global mass and flux totals $10^5 P_{\mathrm{tot}}$ and $10^5 P_{\mathrm{wt}}$; and eight tiny ($10^{-12}$-scaled) auxiliary species generate the extended coordinate box and close their own residuals via cheap-slot control, inflow selectors, linear removal, or the cone Young inequality.
+  An exponential-quadratic barrier $e^{\lambda t}(1 + x^2)$ establishes Theorem~\ref{thm:unique}, which yields non-continuation past $t = 1/16$.
+\end{enumerate}
+
+\section{Singular Profile Ansatz and Polynomial Compatibility Calculus}
+\label{sec:ansatz}
+
+Fix the blowup time $T^* := 1/16$.
+For $t < 1/16$ and $x \in \R$, set
+\[
+s(t) := \frac{1}{16} - t, \qquad D(t, x) := s(t) + 1 - \cos x.
+\]
+For each natural number $n \in \N$, define the integer order and blowup exponent
+\[
+M_n := n + 10^6, \qquad \alpha_n := \frac{1}{M_n} \in (0, 10^{-6}],
+\]
+and the four physical coordinate functions together with the singular amplitude:
+\begin{align*}
+Z(t, x) &:= \frac{s(t)}{D(t, x)}, &
+V(t, x) &:= D(t, x), \\
+W_n(t, x) &:= D(t, x)^{\alpha_n}, &
+Y_n(t, x) &:= D(t, x)^{-\alpha_n} = W_n(t, x)^{-1}.
+\end{align*}
+Because $1/\alpha_n = M_n$ is a positive integer, the amplitude satisfies the exact homogeneity identity
+\begin{equation}
+\label{eq:homog-factor}
+Y_n(t, x)^{M_n + 1} = D(t, x)^{-\alpha_n (M_n + 1)} = D(t, x)^{-1 - \alpha_n} = \frac{Y_n(t, x)}{D(t, x)}.
+\end{equation}
+
+\begin{lemma}[Physical coordinate bounds]
+\label{lem:phys-bounds}
+For every $n \in \N$, $t \in [0, 1/16)$, and $x \in \R$:
+\[
+0 < D(t, x) \le \frac{33}{16}, \qquad
+0 < Z(t, x) \le 1, \qquad
+0 < W_n(t, x) < 2, \qquad
+D(t, x) \le 4 W_n(t, x).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $0 < s(t) \le 1/16$ and $0 \le 1 - \cos x \le 2$, we immediately have $0 < s(t) \le D(t, x) \le 1/16 + 2 = 33/16$, whence $0 < Z = s/D \le 1$.
+For $W_n = D^{\alpha_n} > 0$, note that $D \le 33/16 < 4$ and $\alpha_n \le 10^{-6} < 1/2$, so $W_n = D^{\alpha_n} < 4^{1/2} = 2$ (if $D \le 1$, then $D^{\alpha_n} \le 1 < 2$; if $D > 1$, then $D^{\alpha_n} < D^{1/2} < 4^{1/2} = 2$).
+Similarly, if $D \le 1$, then $D \le D^{\alpha_n} = W_n \le 4 W_n$ because $0 < \alpha_n < 1$; if $D > 1$, then $W_n = D^{\alpha_n} \ge 1$ and $D \le 33/16 \le 4 \le 4 W_n$.
+\end{proof}
+
+To perform symbolic differentiation algebraically, consider the coordinate space $\Omega := \N \times \R^3$ of tuples $p = (n, z, v, w)$, writing $\alpha(p) = \alpha_n$, $z(p) = z$, $v(p) = v$, $w(p) = w$, and define the derived polynomial functions on $\Omega$:
+\[
+g := 1 - z, \qquad h := v(1 - z), \qquad c := 1 - h, \qquad b := (1 - z)(2 - h).
+\]
+Along the physical map $\gamma_n(t, x) := (n, Z(t, x), V(t, x), W_n(t, x))$, one verifies immediately that
+\[
+g(\gamma_n) = \frac{1 - \cos x}{D}, \qquad
+h(\gamma_n) = 1 - \cos x, \qquad
+c(\gamma_n) = \cos x, \qquad
+b(\gamma_n) = \frac{\sin^2 x}{D},
+\]
+since $(1 - \cos x)(2 - (1 - \cos x)) = 1 - \cos^2 x = \sin^2 x$.
+
+Let $\mathcal{F}$ be the polynomial algebra generated over $\R$ by the formal symbols $A, Z, V, W$ (evaluating at $p \in \Omega$ to $\alpha, z, v, w$).
+Define two $\R$-linear derivations $\partial_1, \partial_2 : \mathcal{F} \to \mathcal{F}$ (corresponding geometrically to $D\,\partial_D|_s$ and $D\,\partial_s|_D$) by setting $\partial_1(A) = \partial_2(A) = 0$ and
+\begin{align*}
+\partial_1(Z) &= -Z, & \partial_1(V) &= V, & \partial_1(W) &= A W,\\
+\partial_2(Z) &= 1,  & \partial_2(V) &= 0, & \partial_2(W) &= 0,
+\end{align*}
+extended by the Leibniz rule.
+From $\partial_1$ and $\partial_2$ we form the algebraic slope, time, Laplacian, and residual operators on $\mathcal{F}$:
+\begin{align}
+\mathcal{S}(P) &:= \partial_1(P) - A P, \label{eq:op-slope}\\
+\mathcal{T}(P) &:= -\bigl(\mathcal{S}(P) + \partial_2(P)\bigr), \label{eq:op-time}\\
+\mathcal{L}(P) &:= c\,\mathcal{S}(P) + b\,\bigl(\mathcal{S}(\mathcal{S}(P)) - \mathcal{S}(P)\bigr), \label{eq:op-lap}\\
+\mathcal{R}_d(P) &:= \mathcal{T}(P) - d\,\mathcal{L}(P) \qquad (d \in \R). \label{eq:op-res}
+\end{align}
+Each form $P \in \mathcal{F}$ lifts to a concrete function $u_P^{(n)}(t, x) := Y_n(t, x)\,P(\gamma_n(t, x))$ on $(-\infty, 1/16) \times \R$.
+
+\begin{proposition}[Lifted differential calculus]
+\label{prop:lifted-calc}
+For every $P \in \mathcal{F}$, $n \in \N$, $t < 1/16$, and $x \in \R$, the lifted function $u_P^{(n)}$ is jointly $C^\infty$ at $(t, x)$ and satisfies
+\begin{align*}
+\partial_t u_P^{(n)}(t, x) &= \frac{Y_n(t, x)}{D(t, x)}\,\mathcal{T}(P)(\gamma_n(t, x)),\\
+\partial_x u_P^{(n)}(t, x) &= \frac{Y_n(t, x)}{D(t, x)}\,\sin x\;\mathcal{S}(P)(\gamma_n(t, x)),\\
+\partial_{xx} u_P^{(n)}(t, x) &= \frac{Y_n(t, x)}{D(t, x)}\,\mathcal{L}(P)(\gamma_n(t, x)).
+\end{align*}
+In particular, $\partial_x u_P^{(n)}(t, -\pi) = \partial_x u_P^{(n)}(t, \pi) = 0$ identically, and for every $d \in \R$,
+\[
+\bigl(\partial_t - d\,\partial_{xx}\bigr) u_P^{(n)}(t, x)
+= \frac{Y_n(t, x)}{D(t, x)}\,\mathcal{R}_d(P)(\gamma_n(t, x)).
+\]
+\end{proposition}
+
+\begin{proof}
+Since $D(t, x) > 0$ on $(-\infty, 1/16) \times \R$, the functions $D$, $Z = s/D$, $W_n = D^{\alpha_n}$, and $Y_n = D^{-\alpha_n}$ are $C^\infty$ there, hence so is $u_P^{(n)}$.
+Observe that $\partial_t D = -1$, $\partial_t s = -1$, and $\partial_x D = \sin x$, $\partial_x s = 0$.
+By the chain rule on $(Z, V, W) = (s/D, D, D^{\alpha_n})$,
+\begin{align*}
+D\,\partial_x(Z, V, W) &= \sin x\,(-Z, V, \alpha_n W), &
+D\,\partial_t(Z, V, W) &= -(-Z, V, \alpha_n W) - (1, 0, 0),\\
+D\,\partial_x Y_n &= -\alpha_n \sin x\,Y_n, &
+D\,\partial_t Y_n &= \alpha_n Y_n.
+\end{align*}
+Induction on the polynomial structure of $P$ gives $D\,\partial_x(P \circ \gamma_n) = \sin x\,(\partial_1 P) \circ \gamma_n$ and $D\,\partial_t(P \circ \gamma_n) = -(\partial_1 P + \partial_2 P) \circ \gamma_n$.
+Multiplying by $Y_n$ and applying the product rule immediately yields the formulas for $\partial_x u_P^{(n)}$ and $\partial_t u_P^{(n)}$.
+For the second spatial derivative, note that $\partial_x(Y_n/D) = -(1 + \alpha_n)(Y_n/D^2)\sin x$ and write $\partial_x u_P^{(n)} = \sin x \cdot D^{-1} u_{\mathcal{S}(P)}^{(n)}$.
+Differentiating in $x$ gives
+\begin{align*}
+\partial_{xx} u_P^{(n)}
+&= \cos x \cdot \frac{Y_n}{D}\,\mathcal{S}(P)(\gamma_n)
++ \sin x \left( \frac{Y_n}{D^2} \sin x\,\mathcal{S}(\mathcal{S}(P))(\gamma_n)
+- \frac{Y_n}{D^2} \sin x\,\mathcal{S}(P)(\gamma_n) \right)\\
+&= \frac{Y_n}{D}\Bigl(c\,\mathcal{S}(P) + b\bigl(\mathcal{S}^2(P) - \mathcal{S}(P)\bigr)\Bigr)(\gamma_n)
+= \frac{Y_n}{D}\,\mathcal{L}(P)(\gamma_n).
+\end{align*}
+Finally, $\sin(\pm \pi) = 0$ gives the homogeneous Neumann conditions at $x = \pm \pi$.
+\end{proof}
+
+Evaluating~\eqref{eq:op-slope}--\eqref{eq:op-res} directly on the four generators produces compact formulas governed by three auxiliary quantities:
+\begin{align*}
+\mathrm{base}(d) &:= \alpha\bigl(1 + d c - d(1 + \alpha) b\bigr),\\
+\mathrm{drift}(d) &:= -(1 - z) + d z\bigl(c - 2(1 + \alpha) b\bigr),\\
+\mathrm{loss}(d) &:= (1 - \alpha)\bigl(1 + d c - d\alpha b\bigr).
+\end{align*}
+
+\begin{lemma}[Generator residuals]
+\label{lem:gen-res}
+For every $k, d \in \R$, the following identities hold on $\Omega$:
+\[
+\mathcal{R}_d(k) = k\,\mathrm{base}(d), \qquad
+\mathcal{R}_d(Z) = z\,\mathrm{base}(d) + \mathrm{drift}(d), \qquad
+\mathcal{R}_d(V) = -v\,\mathrm{loss}(d), \qquad
+\mathcal{R}_d(W) = 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Direct evaluation of $\mathcal{S}$ gives $\mathcal{S}(k) = -\alpha k$, $\mathcal{S}(Z) = -(1 + \alpha)Z$, $\mathcal{S}(V) = (1 - \alpha)V$, and $\mathcal{S}(W) = 0$.
+Applying $\mathcal{S}$ once more yields $\mathcal{S}^2(k) = \alpha^2 k$, $\mathcal{S}^2(Z) = (1 + \alpha)^2 Z$, $\mathcal{S}^2(V) = (1 - \alpha)^2 V$, and $\mathcal{S}^2(W) = 0$.
+Since $\partial_2(k) = \partial_2(V) = \partial_2(W) = 0$ and $\partial_2(Z) = 1$, substituting into~\eqref{eq:op-time}--\eqref{eq:op-res} yields
+\begin{align*}
+\mathcal{R}_d(k) &= \alpha k - d\bigl(-\alpha c + \alpha(\alpha + 1)b\bigr)k = k\,\mathrm{base}(d),\\
+\mathcal{R}_d(Z) &= (1 + \alpha)z - 1 - d\bigl(-(1 + \alpha)c + (1 + \alpha)(2 + \alpha)b\bigr)z = z\,\mathrm{base}(d) + \mathrm{drift}(d),\\
+\mathcal{R}_d(V) &= -(1 - \alpha)v - d\bigl((1 - \alpha)c - \alpha(1 - \alpha)b\bigr)v = -v\,\mathrm{loss}(d),
+\end{align*}
+and $\mathcal{R}_d(W) = 0$ immediately because both $\mathcal{S}(W)$ and $\partial_2(W)$ vanish.
+\end{proof}
+
+Notice that $u_W^{(n)}(t, x) = Y_n W_n = 1$ is identically constant, which explains $\mathcal{R}_d(W) = 0$.
+More remarkably, the conservation requirement $\sum_{i} \mathcal{R}_{d_i}(P_i) = 0$ is equivalent to $\mathcal{T}(\sum_i P_i) = \mathcal{L}(\sum_i d_i P_i)$, which admits an exact low-degree polynomial solution.
+
+\begin{proposition}[Exact polynomial compatibility identity]
+\label{prop:compat}
+Define the total mass and diffusivity-weighted forms in $\mathcal{F}$ by
+\begin{align*}
+P_{\mathrm{tot}} &:= \bigl(1 - V(1 - Z)\bigr)(1 - A + 2 A Z) - A(1 - Z)\bigl(2 - V(1 - Z)\bigr)\bigl(1 - A + 2(1 + A)Z\bigr) + 8W,\\
+P_{\mathrm{wt}} &:= 1 + A - 2 A Z + 8W.
+\end{align*}
+Then $\mathcal{T}(P_{\mathrm{tot}}) = \mathcal{L}(P_{\mathrm{wt}})$ identically on $\Omega$.
+\end{proposition}
+
+\begin{proof}
+Because $\mathcal{T}(W) = \mathcal{L}(W) = 0$, the additive term $8W$ drops out of both sides (it serves to keep both polynomials strictly positive on the physical region).
+For the remaining terms, observe that $\mathcal{T}(1) = A$ and $\mathcal{T}(Z) = (1 + A)Z - 1$, while $\partial_1(h) = h + v z = v$ and $\partial_2(h) = -v$.
+On the right-hand side, $\mathcal{S}(1 + A - 2 A Z) = -A(1 + A) + 2 A(1 + A)Z = -A(1 + A)(1 - 2Z)$ and $\mathcal{S}^2(1 + A - 2 A Z) = A^2(1 + A) - 2 A(1 + A)^2 Z$.
+Expanding both $\mathcal{T}(P_{\mathrm{tot}})$ and $\mathcal{L}(P_{\mathrm{wt}})$ in the polynomial ring $\R[A, Z, V, W]$ shows that all monomials cancel identically:
+\[
+\mathcal{T}(P_{\mathrm{tot}}) = \mathcal{L}(P_{\mathrm{wt}})
+= -A(1 + A)\Bigl(c(1 - 2Z) - b\bigl(1 + A - 2(2 + A)Z\bigr)\Bigr). \qedhere
+\]
+\end{proof}
+
+\section{Positive Certificate Cones and Uniform-Degree Realization}
+\label{sec:cones}
+
+To synthesize a detailed-balanced network without knowing its final molecularity in advance, we organize all positivity arguments inside an abstract cone of functions on $\Omega$.
+
+\begin{definition}[Positive cone, cone bounds, and safe positivity]
+\label{def:cone}
+A \emph{cone} on a set $\Omega$ is a family $\Ccone$ of real-valued functions $\Omega \to \R$ that contains all nonnegative constant functions and is closed under pointwise addition and pointwise multiplication.
+For $f : \Omega \to \R$ and $a, b \in \R$:
+\begin{itemize}
+\item We write $\operatorname{Bound}_\Ccone(f, a, b)$ if $f - a \in \Ccone$, $b - f \in \Ccone$, and $a \le b$.
+\item We say $f$ is \emph{cone-bounded}, $\operatorname{Bdd}_\Ccone(f)$, if $\operatorname{Bound}_\Ccone(f, a, b)$ holds for some $a \le b$.
+\item We say $f$ is \emph{safe}, $\operatorname{Safe}_\Ccone(f)$, if $\operatorname{Bound}_\Ccone(f, a, b)$ holds for some $0 < a \le b$.
+\end{itemize}
+\end{definition}
+
+Cone bounds obey standard interval arithmetic inside $\Ccone$.
+In particular, if $\operatorname{Bound}_\Ccone(f, a_1, b_1)$ and $\operatorname{Bound}_\Ccone(g, a_2, b_2)$, then $\operatorname{Bound}_\Ccone(f + g, a_1 + a_2, b_1 + b_2)$; moreover, when $a_1 < b_1$ and $a_2 < b_2$, we have $\operatorname{Bound}_\Ccone(f g, \ell, r)$ whenever $\ell \le \min\{a_1 a_2, a_1 b_2, b_1 a_2, b_1 b_2\}$ and $r \ge \max\{a_1 a_2, a_1 b_2, b_1 a_2, b_1 b_2\}$.
+Indeed, writing $u_1 = f - a_1$, $v_1 = b_1 - f$, $u_2 = g - a_2$, $v_2 = b_2 - g \in \Ccone$ with $u_1 + v_1 = b_1 - a_1 > 0$ and $u_2 + v_2 = b_2 - a_2 > 0$, dividing the bilinear identity
+\[
+(b_1 - a_1)(b_2 - a_2)(f g - \ell)
+= (a_1 a_2 - \ell) v_1 v_2 + (a_1 b_2 - \ell) v_1 u_2 + (b_1 a_2 - \ell) u_1 v_2 + (b_1 b_2 - \ell) u_1 u_2
+\]
+by $(b_1 - a_1)(b_2 - a_2) > 0$ expresses $f g - \ell$ as a nonnegative combination of products in $\Ccone$, and symmetrically for $r - f g$ (the degenerate cases $a_i = b_i$ are elementary mathematically, though only the strict case $a_1 < b_1$, $a_2 < b_2$ is needed in our proofs).
+Moreover, every cone-bounded function $f$ splits as $f = y_+ - y_-$ with $y_+, y_- \in \Ccone$ and $\operatorname{Bdd}_\Ccone(y_+)$, $\operatorname{Bdd}_\Ccone(y_-)$ (taking $y_+ = f - a$, $y_- = -a$ if $a \le 0$, or $y_+ = f$, $y_- = 0$ if $a > 0$), and safe functions are closed under products, nonnegative integer powers, and sufficiently small bounded perturbations: if $\operatorname{Safe}_\Ccone(f)$ and $\operatorname{Bdd}_\Ccone(g)$, then $\operatorname{Safe}_\Ccone(f - \varepsilon g)$ for all sufficiently small $\varepsilon > 0$.
+
+Two nontrivial cone-native analytical tools are needed later: approximate polynomial reciprocals and a cone version of Young's inequality.
+
+\begin{proposition}[Cone reciprocal approximation]
+\label{prop:recip}
+Let $\Ccone$ be a cone on $\Omega$, and suppose $\operatorname{Safe}_\Ccone(x)$ with $\operatorname{Bound}_\Ccone(x, a, b)$, $0 < a \le b$.
+Then there exists $\eta \in \Ccone$ such that $\operatorname{Bound}_\Ccone(\eta x, 1, 2)$.
+\end{proposition}
+
+\begin{proof}
+Set $r := 1 - b^{-1} x$.
+Since $\operatorname{Bound}_\Ccone(x, a, b)$, we have $r = b^{-1}(b - x) \in \Ccone$ and $(1 - a/b) - r = b^{-1}(x - a) \in \Ccone$, so $\operatorname{Bound}_\Ccone(r, 0, 1 - a/b)$.
+Because $0 \le 1 - a/b < 1$, we can choose $m \in \N$ such that $(1 - a/b)^m \le 1/2$.
+Define
+\[
+\eta := 2 b^{-1} \sum_{j=0}^{m-1} r^j \in \Ccone.
+\]
+By the telescoping identity $(1 - r)\sum_{j=0}^{m-1} r^j = 1 - r^m$ and $1 - r = b^{-1} x$, we obtain $\eta x = 2(1 - r^m)$.
+Hence $2 - \eta x = 2 r^m \in \Ccone$, and since $r^m \le (1 - a/b)^m \le 1/2$ in $\Ccone$ (inductively, $\operatorname{Bound}_\Ccone(r^m, 0, (1-a/b)^m)$), we also have $\eta x - 1 = 1 - 2 r^m = 2\bigl((1/2 - (1-a/b)^m) + ((1-a/b)^m - r^m)\bigr) \in \Ccone$.
+\end{proof}
+
+\begin{proposition}[Cone-certified Young inequality]
+\label{prop:young}
+Let $\Ccone$ be a cone on $\Omega$, and suppose $\operatorname{Bound}_\Ccone(x, 0, 2)$.
+Then for every $m \in \N$,
+\[
+\frac{2}{m + 1} + \frac{m}{2}\,x^2 - x \in \Ccone.
+\]
+\end{proposition}
+
+\begin{proof}
+Note that completing the square is unavailable in an arbitrary cone $\Ccone$, because squares of signed functions need not lie in $\Ccone$.
+Instead, set $y := x/2$, so $\operatorname{Bound}_\Ccone(y, 0, 1)$ and $\operatorname{Bound}_\Ccone(1 - y, 0, 1)$.
+We establish two auxiliary memberships by induction on $m$:
+\begin{align}
+m y^2 + y(1 - y)^m - y &\in \Ccone, \label{eq:young-1}\\
+1 - (1 - y)^{m+1} - (m + 1) y(1 - y)^m &\in \Ccone. \label{eq:young-2}
+\end{align}
+For~\eqref{eq:young-1}, the base case $m = 0$ is $0 \in \Ccone$; the induction step follows from the identity
+\[
+\bigl((m + 1)y^2 + y(1 - y)^{m+1} - y\bigr)
+= \bigl(m y^2 + y(1 - y)^m - y\bigr) + y^2\bigl(1 - (1 - y)^m\bigr),
+\]
+where $1 - (1 - y)^m \in \Ccone$ since $\operatorname{Bound}_\Ccone(1 - y, 0, 1)$ implies $\operatorname{Bound}_\Ccone((1 - y)^m, 0, 1)$.
+For~\eqref{eq:young-2}, the base case $m = 0$ is $0 \in \Ccone$; the induction step follows from
+\[
+1 - (1 - y)^{m+2} - (m + 2)y(1 - y)^{m+1}
+= (1 - y)\bigl(1 - (1 - y)^{m+1} - (m + 1)y(1 - y)^m\bigr)
++ y\bigl(1 - (1 - y)^{m+1}\bigr).
+\]
+Adding $(1 - y)^{m+1} \in \Ccone$ to~\eqref{eq:young-2} and dividing by $m + 1 > 0$ gives $(m + 1)^{-1} - y(1 - y)^m \in \Ccone$.
+Adding this to~\eqref{eq:young-1} cancels $y(1 - y)^m$ and yields $(m + 1)^{-1} + m y^2 - y \in \Ccone$.
+Multiplying by $2$ and substituting $y = x/2$ produces $\frac{2}{m + 1} + \frac{m}{2} x^2 - x \in \Ccone$.
+\end{proof}
+
+We now connect abstract cones to mass-action network realization.
+Let $q : \Omega \to \N$ be a slice index (in our application, $q(n, z, v, w) = n$), and let $X : J \to \Omega \to \R$ be a tuple of species profiles on a finite set $J$.
+
+\begin{definition}[Certificate cone and uniform-degree realizability]
+\label{def:can}
+The \emph{certificate cone} $\Pcone_X$ generated by $(q, X)$ is the smallest cone on $\Omega$ containing every $q$-dependent nonnegative coefficient $p \mapsto c(q(p))$ ($c : \N \to [0, \infty)$) and every coordinate profile $X_j$ ($j \in J$).
+Given a positive equilibrium $e : J \to (0, \infty)$ and a target vector field $F : J \to \Omega \to \R$, we say that $F$ is \emph{uniformly realizable}, written $\operatorname{Can}(q, X, e, F)$, if there exists a degree threshold $k \in \N$ such that for \emph{every} $n \in \N$ and \emph{every} integer $N \ge k$, there exists a finite list $L$ of reversible exchanges on $J$ satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item every $r \in L$ is detailed balanced at $e$ and has common molecularity $|s_r| = |t_r| = N$;
+\item for every $p \in \Omega$ with $q(p) = n$ and every $i \in J$, $f_L(X(p))_i = F_i(p)$.
+\end{enumerate}
+\end{definition}
+
+The quantifier order in Definition~\ref{def:can} is the key mechanism that breaks degree circularity: the threshold $k$ is independent of the slice index $n$.
+Once $\operatorname{Can}(q, X, e, F)$ is proved for the full $14$-species system, specializing $n := k$ and $N := M_k + 1 = k + 10^6 + 1 \ge k$ immediately produces a single concrete finite detailed-balanced network of molecularity $N = M_k + 1$ whose mass-action field agrees with $F$ on the slice $n = k$.
+
+\begin{lemma}[Algebraic closure of uniform realizability]
+\label{lem:can-closure}
+Suppose there exists an anchor species $a \in J$ with $X_a \equiv 1$ on $\Omega$.
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\operatorname{Can}(q, X, e, 0)$ holds (with threshold $k = 0$ and empty list $L = \emptyset$).
+\item If $\operatorname{Can}(q, X, e, F)$ and $\operatorname{Can}(q, X, e, G)$, then $\operatorname{Can}(q, X, e, F + G)$.
+\item If $\operatorname{Can}(q, X, e, F)$ and $w \in \Pcone_X$, then $\operatorname{Can}(q, X, e, w \cdot F)$.
+\item If $r = (s_r, t_r, k_r^+, k_r^-)$ is a single detailed-balanced exchange at $e$ with $|s_r| = |t_r| = d_0$, then $\operatorname{Can}(q, X, e, \Phi_r \circ X)$ holds (with threshold $k = d_0$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Property~(1) is immediate.
+For~(2), if $F$ and $G$ have thresholds $k_1, k_2$, then for any $N \ge \max(k_1, k_2)$ the concatenation $L_1 \mathbin{\Vert} L_2$ realizes $F + G$ at molecularity $N$.
+For~(3), we induct on the certificate derivation of $w \in \Pcone_X$:
+\begin{itemize}
+\item If $w(p) = c(q(p)) \ge 0$, fix $n \in \N$. If $c(n) = 0$, the empty list works; if $c(n) > 0$, multiplying both $k_r^+$ and $k_r^-$ of every exchange in $L$ by $c(n)$ preserves positivity, detailed balance, and molecularity, and scales $f_L$ by $c(n)$.
+\item If $w = X_j$, adding one catalyst copy of species $j$ to both $s_r$ and $t_r$ of every exchange $r \in L$ (shifting the threshold from $k$ to $k + 1$) preserves detailed balance (both sides multiply by $e_j > 0$), leaves stoichiometric differences unchanged, increases both $|s_r|$ and $|t_r|$ by $1$, and multiplies $\Phi_r(X)$ by $X_j$.
+\item Closure under addition and multiplication of $w$ follows from~(2) and composition of induction hypotheses.
+\end{itemize}
+For~(4), given any $N \ge d_0$, pad both $s_r$ and $t_r$ with $N - d_0$ catalyst copies of the anchor species $a$.
+Because $X_a \equiv 1$ and $e_a > 0$, padding preserves detailed balance and the reaction force while lifting both complex lengths to $N$.
+\end{proof}
+
+\section{Two-Hub Detailed-Balanced Synthesis}
+\label{sec:synthesis}
+
+We now construct a general mechanism for realizing globally conserved vector fields $F$ that satisfy a high-group surplus condition and per-slot positivity certificates on a species set of the form $J = \{A, B\} \sqcup S$ (here $A$ denotes the low hub species---distinct from the formal exponent variable $A$ of Section~\ref{sec:ansatz}---$B$ is the high hub species, and $S$ is a finite set of slots), where the two hubs satisfy $X_A = X_B \equiv 1$.
+For any $u, v \in J$, let $\operatorname{dir}(u, v) : J \to \Omega \to \R$ denote the unit transfer vector from $u$ to $v$:
+\[
+\operatorname{dir}(u, v)_i := \delta_{v, i} - \delta_{u, i}.
+\]
+Notice the chain identity $\operatorname{dir}(j, B) = \operatorname{dir}(A, B) - \operatorname{dir}(A, j)$.
+
+Given a partition $\chi : S \to \{\mathrm{low}, \mathrm{high}\}$ of the slots and a bias parameter $\varepsilon \in (0, 1/2)$, define the equilibrium $e^{(\varepsilon)} : J \to (0, \infty)$ by
+\[
+e^{(\varepsilon)}_A := 1, \qquad
+e^{(\varepsilon)}_B := \varepsilon^{-1}, \qquad
+e^{(\varepsilon)}_s := \begin{cases} \varepsilon^{-1} & \text{if } \chi(s) = \mathrm{high}, \\ 1 & \text{if } \chi(s) = \mathrm{low}, \end{cases}
+\]
+and let $H(s) \in \{A, B\}$ be the group hub of slot $s$ (so $e^{(\varepsilon)}_{H(s)} = e^{(\varepsilon)}_s$ and $X_{H(s)} \equiv 1$).
+For a weight $w : \Omega \to \R$ and vector field $F : J \to \Omega \to \R$, we write
+\[
+\operatorname{WithCost}_\varepsilon(w, F)
+\quad:\Longleftrightarrow\quad
+\operatorname{Can}\bigl(q, X, e^{(\varepsilon)},\, w \cdot \operatorname{dir}(A, B) + F\bigr),
+\]
+representing realization of $F$ at an extra forward hub-transfer cost $w$ from $A$ to $B$.
+The single exchange $A \rightleftarrows B$ with rates $(1, \varepsilon)$ is detailed balanced at $e^{(\varepsilon)}$ (since $1 \cdot 1 = \varepsilon \cdot \varepsilon^{-1}$) and yields force $(1 - \varepsilon)\operatorname{dir}(A, B)$.
+Scaling by $(1 - \varepsilon)^{-1} w$ via Lemma~\ref{lem:can-closure} proves that $\operatorname{Can}(q, X, e^{(\varepsilon)}, w \cdot \operatorname{dir}(A, B))$ holds for every $w \in \Pcone_X$.
+Consequently, $\operatorname{WithCost}_\varepsilon$ is additive in $(w, F)$, closed under multiplication by $\Pcone_X$, and upward-closed in the cost: if $\operatorname{WithCost}_\varepsilon(w, F)$ and $w' - w \in \Pcone_X$, then $\operatorname{WithCost}_\varepsilon(w', F)$.
+
+\begin{lemma}[Cheap signed transfer for safe profiles]
+\label{lem:cheap-slot}
+Let $H \in \{A, B\}$ and $v \in S$ satisfy $e^{(\varepsilon)}_H = e^{(\varepsilon)}_v$ (so $X_H \equiv 1$).
+Suppose $\operatorname{Safe}_{\Pcone_X}(X_v)$, $\operatorname{Bdd}_{\Pcone_X}(\zeta)$, and $\delta > 0$.
+Then for all sufficiently small $\varepsilon > 0$,
+\[
+\operatorname{WithCost}_\varepsilon\bigl(\delta,\, \zeta \cdot \operatorname{dir}(H, v)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\operatorname{Bdd}_{\Pcone_X}(\zeta)$, write $\zeta = y_+ - y_-$ with $y_+, y_- \in \Pcone_X$ and $\operatorname{Bound}_{\Pcone_X}(y_+ + y_-, 0, \ell)$ for some $\ell \ge 0$.
+Choose a positive integer $m > 6\ell/\delta$.
+Set $x := X_v^m$; since $\operatorname{Safe}_{\Pcone_X}(X_v)$, we also have $\operatorname{Safe}_{\Pcone_X}(x)$.
+
+Consider the two replicated exchanges
+\[
+A + m H \underset{\varepsilon}{\overset{1}{\rightleftarrows}} B + m v,
+\qquad
+A + m v \underset{\varepsilon}{\overset{1}{\rightleftarrows}} B + m H.
+\]
+Both are detailed balanced at $e^{(\varepsilon)}$ (because $e_A e_H^m = 1 \cdot e_H^m = \varepsilon e_B e_v^m$ and $e_A e_v^m = \varepsilon e_B e_H^m$) and have common molecularity $m + 1$.
+Since $X_A = X_B = X_H \equiv 1$, their reaction forces are
+\[
+\widehat{U} \cdot \bigl(\operatorname{dir}(A, B) + m\,\operatorname{dir}(H, v)\bigr)
+\qquad\text{and}\qquad
+\widehat{V} \cdot \bigl(\operatorname{dir}(A, B) - m\,\operatorname{dir}(H, v)\bigr),
+\]
+where $\widehat{U} := 1 - \varepsilon x$ and $\widehat{V} := x - \varepsilon$.
+
+For all sufficiently small $\varepsilon \in (0, 1/2)$, perturbation of safe bounds ensures $\operatorname{Safe}_{\Pcone_X}(\widehat{V})$ and $1 - 2\varepsilon x \in \Pcone_X$, whence $\widehat{U} - \varepsilon \widehat{V} = (1 - 2\varepsilon x) + \varepsilon^2 \in \Pcone_X$ and $\widehat{U} + \varepsilon \widehat{V} = 1 - \varepsilon^2 =: \kappa > 0$.
+By Proposition~\ref{prop:recip} applied to $\widehat{V}$, there exists $\eta \in \Pcone_X$ with $\operatorname{Bound}_{\Pcone_X}(\eta \widehat{V}, 1, 2)$.
+Notice also that $\widehat{U} \in \Pcone_X$, $\kappa - \widehat{U} = \varepsilon \widehat{V} \in \Pcone_X$, and
+\[
+\eta \widehat{U} - \varepsilon = \eta(\widehat{U} - \varepsilon \widehat{V}) + \varepsilon(\eta \widehat{V} - 1) \in \Pcone_X.
+\]
+For either sign $s \in \{-1, +1\}$, set
+\[
+p_s := \kappa^{-1}(\eta \widehat{V} + s), \qquad r_s := \kappa^{-1}(\eta \widehat{U} - s \varepsilon).
+\]
+Then $p_s, r_s \in \Pcone_X$ (using $\eta \widehat{V} \ge 1 \ge -s$ and $\eta \widehat{U} \ge \varepsilon \ge s\varepsilon$ in $\Pcone_X$), and algebraically
+\[
+p_s \widehat{U} - r_s \widehat{V} = \kappa^{-1} s(\widehat{U} + \varepsilon \widehat{V}) = s.
+\]
+Moreover, using $\widehat{U} + \varepsilon \widehat{V} = \kappa$, direct expansion gives
+\[
+6\kappa - \bigl((\eta \widehat{V} + s)\widehat{U} + (\eta \widehat{U} - s\varepsilon)\widehat{V}\bigr)
+= 2(2 - \eta \widehat{V})\widehat{U} + (1 - s)\widehat{U} + (1 + s)\varepsilon \widehat{V} + 5(\kappa - \widehat{U}) + \widehat{U} \in \Pcone_X,
+\]
+so $6 - (p_s \widehat{U} + r_s \widehat{V}) \in \Pcone_X$.
+Weighting the two replicated exchanges by $p_s$ and $r_s$ and raising the hub cost from $p_s \widehat{U} + r_s \widehat{V}$ to $6$ yields
+\[
+\operatorname{WithCost}_\varepsilon\bigl(6,\, (s m)\,\operatorname{dir}(H, v)\bigr) \qquad (s \in \{-1, +1\}).
+\]
+Finally, combining the $s = +1$ realization weighted by $m^{-1} y_+ \in \Pcone_X$ with the $s = -1$ realization weighted by $m^{-1} y_- \in \Pcone_X$ gives $\operatorname{WithCost}_\varepsilon\bigl(6 m^{-1}(y_+ + y_-),\, \zeta \cdot \operatorname{dir}(H, v)\bigr)$.
+Since $6 m^{-1}(y_+ + y_-) \le 6 m^{-1}\ell \le \delta$ in $\Pcone_X$, raising the hub cost to $\delta$ completes the proof.
+\end{proof}
+
+Auxiliary species that define the faces of the coordinate box can vanish on those formal faces, so they are not safe.
+The next lemma handles low-group slots whose profile lies in $[0, 1/2]_{\Pcone_X}$ whenever the target residual has a strictly positive inflow at the face.
+
+\begin{lemma}[Boundary-face selector for low-group profiles]
+\label{lem:selector}
+Let $j \in S$ satisfy $\chi(j) = \mathrm{low}$ (so $e^{(\varepsilon)}_j = 1$ and $H(j) = A$), and suppose $\operatorname{Bound}_{\Pcone_X}(X_j, 0, 1/2)$.
+Suppose $f = A_0 - X_j B_0$ with $B_0 \in \Pcone_X$, $A_0 - \varepsilon B_0 \in \Pcone_X$ for all sufficiently small $\varepsilon > 0$, and $\delta - (A_0 + X_j B_0) \in \Pcone_X$.
+Then for all sufficiently small $\varepsilon > 0$,
+\[
+\operatorname{WithCost}_\varepsilon\bigl(\delta,\, f \cdot \operatorname{dir}(A, j)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+First we prove the unit injection $\operatorname{WithCost}_\varepsilon(1, \operatorname{dir}(A, j))$ for every $\varepsilon \in (0, 1/2)$.
+Consider the two unimolecular detailed-balanced exchanges
+\[
+A \underset{1}{\overset{1}{\rightleftarrows}} j, \qquad
+j \underset{\varepsilon}{\overset{1}{\rightleftarrows}} B,
+\]
+with reaction forces $(1 - X_j)\operatorname{dir}(A, j)$ and $(X_j - \varepsilon)\operatorname{dir}(j, B) = (X_j - \varepsilon)\bigl(\operatorname{dir}(A, B) - \operatorname{dir}(A, j)\bigr)$.
+Set
+\[
+p := (1 - \varepsilon)^{-1}\bigl((1 - 2\varepsilon) + 2 X_j\bigr), \qquad
+r := (1 - \varepsilon)^{-1}(1 - 2 X_j).
+\]
+Because $0 < \varepsilon < 1/2$ and $\operatorname{Bound}_{\Pcone_X}(X_j, 0, 1/2)$, both $p, r \in \Pcone_X$; furthermore, $2 - r = p \in \Pcone_X$, so
+\[
+1 - r(X_j - \varepsilon) = (2 - r) X_j + (1 - 2 X_j) + \varepsilon r \in \Pcone_X.
+\]
+Algebraically, $p(1 - X_j) - r(X_j - \varepsilon) = 1$, so weighting $A \rightleftarrows j$ by $p$ and $j \rightleftarrows B$ by $r$ yields force $r(X_j - \varepsilon)\operatorname{dir}(A, B) + \operatorname{dir}(A, j)$; raising the hub cost to $1$ establishes $\operatorname{WithCost}_\varepsilon(1, \operatorname{dir}(A, j))$.
+
+Now take $\varepsilon \in (0, 1/2)$ small enough that $A_0 - \varepsilon B_0 \in \Pcone_X$.
+Scale $\operatorname{WithCost}_\varepsilon(1, \operatorname{dir}(A, j))$ by $A_0 - \varepsilon B_0 \in \Pcone_X$ and add the exchange $j \rightleftarrows B$ scaled by $B_0 \in \Pcone_X$.
+The resulting vector field is
+\[
+\bigl((A_0 - \varepsilon B_0) + B_0(X_j - \varepsilon)\bigr)\operatorname{dir}(A, B)
++ \bigl((A_0 - \varepsilon B_0) - B_0(X_j - \varepsilon)\bigr)\operatorname{dir}(A, j).
+\]
+The coefficient of $\operatorname{dir}(A, j)$ simplifies identically to $A_0 - X_j B_0 = f$, while the hub cost satisfies
+\[
+\delta - \bigl((A_0 - \varepsilon B_0) + B_0(X_j - \varepsilon)\bigr)
+= \bigl(\delta - (A_0 + X_j B_0)\bigr) + 2\varepsilon B_0 \in \Pcone_X.
+\]
+Raising the hub cost to $\delta$ yields $\operatorname{WithCost}_\varepsilon(\delta, f \cdot \operatorname{dir}(A, j))$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:cheap-slot} and~\ref{lem:selector} across all slots gives the global synthesis theorem.
+
+\begin{theorem}[Two-hub detailed-balanced synthesis]
+\label{thm:synthesis}
+Let $J = \{A, B\} \sqcup S$ with $S$ finite, $\chi : S \to \{\mathrm{low}, \mathrm{high}\}$, $X_A = X_B \equiv 1$, and $\delta > 0$.
+Assume that a target field $F : J \to \Omega \to \R$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Conservation:} $F_A + F_B + \sum_{s \in S} F_s = 0$;
+\item \emph{High-group surplus:} $F_{\mathrm{high}} - |S|\,\delta \in \Pcone_X$, where $F_{\mathrm{high}} := F_B + \sum_{s \in S:\, \chi(s) = \mathrm{high}} F_s$;
+\item \emph{Per-slot test:} every slot $s \in S$ satisfies either the hypotheses of Lemma~\ref{lem:cheap-slot} (with $\zeta = F_s$) or the hypotheses of Lemma~\ref{lem:selector} (with $f = F_s$).
+\end{enumerate}
+Then there exists a strictly positive equilibrium $e : J \to (0, \infty)$ such that $\operatorname{Can}(q, X, e, F)$ holds.
+\end{theorem}
+
+\begin{proof}
+For each $s \in S$, either Lemma~\ref{lem:cheap-slot} or Lemma~\ref{lem:selector} guarantees $\operatorname{WithCost}_\varepsilon(\delta, F_s \cdot \operatorname{dir}(H(s), s))$ for all sufficiently small $\varepsilon > 0$.
+Because $S$ is finite, the intersection of these right-hand neighborhoods of $0$ with $(0, 1/2)$ is nonempty; fix one $\varepsilon \in (0, 1/2)$ belonging to this intersection and set $e := e^{(\varepsilon)}$.
+Summing the $|S|$ slot realizations gives
+\[
+\operatorname{WithCost}_\varepsilon\biggl(|S|\,\delta,\, \sum_{s \in S} F_s \cdot \operatorname{dir}(H(s), s)\biggr).
+\]
+By hypothesis~(ii), $F_{\mathrm{high}} - |S|\,\delta \in \Pcone_X$, so raising the hub cost to $F_{\mathrm{high}}$ yields
+\[
+\operatorname{Can}\biggl(q, X, e,\; F_{\mathrm{high}} \cdot \operatorname{dir}(A, B) + \sum_{s \in S} F_s \cdot \operatorname{dir}(H(s), s)\biggr).
+\]
+Direct coordinatewise evaluation confirms that this vector field equals $F$:
+at each slot $s \in S$ the entry is $F_s$;
+at $B$ the entry is $F_{\mathrm{high}} - \sum_{\chi(s)=\mathrm{high}} F_s = F_B$;
+and at $A$ the entry is $-F_{\mathrm{high}} - \sum_{\chi(s)=\mathrm{low}} F_s = -F_B - \sum_{s \in S} F_s = F_A$ by~(i).
+\end{proof}
+
+\section{The Fourteen-Species Configuration and Cone Verification}
+\label{sec:config}
+
+We now instantiate Theorem~\ref{thm:synthesis} with $12$ slots ($|J| = 14$ species total): four main slots (\textsf{drive}, \textsf{brake}, \textsf{slowFill}, \textsf{fastFill}) and eight scaled auxiliary slots (\textsf{left}, \textsf{right}, \textsf{guard}, \textsf{inner}, \textsf{outer}, \textsf{near}, \textsf{far}, \textsf{joint}).
+Let $\tau := 10^{-12}$ and define the shifted coordinate and two nonlinear face expressions on $\Omega$:
+\[
+\sigma := \frac{65}{64} - z, \qquad
+\mathrm{cut} := \sigma^2 - 10^{-12}, \qquad
+\mathrm{wedge} := w + \frac{1}{64} - \frac{1}{4} v.
+\]
+Every species $i \in J$ is assigned a diffusivity $d_i > 0$, a polynomial profile $P_i \in \mathcal{F}$, a profile function $X_i := P_i(\cdot)$, and target residual $F_i := \mathcal{R}_{d_i}(P_i)$, as listed in Table~\ref{tab:species}.
+The two fill profiles $P_{\mathrm{slow}}, P_{\mathrm{fast}}$ are defined from $P_{\mathrm{tot}}$ and $P_{\mathrm{wt}}$ of Proposition~\ref{prop:compat} by reconciling the global mass and flux totals:
+\begin{align}
+P_{\mathrm{mass}} &:= 10^5 P_{\mathrm{tot}} - \Bigl(1 + 1 + P_{\mathrm{drive}} + P_{\mathrm{brake}} + \sum_{j \in \mathrm{Aux}} P_j\Bigr), \label{eq:bmass}\\
+P_{\mathrm{flux}} &:= 10^5 P_{\mathrm{wt}} - \Bigl(1 + 1 + 12 P_{\mathrm{drive}} + P_{\mathrm{brake}} + \sum_{j \in \mathrm{Aux}} d_j P_j\Bigr), \label{eq:bflux}\\
+P_{\mathrm{slow}} &:= \frac{100}{9999}\bigl(100 P_{\mathrm{mass}} - P_{\mathrm{flux}}\bigr), \qquad
+P_{\mathrm{fast}} := \frac{100}{9999}\bigl(P_{\mathrm{flux}} - \tfrac{1}{100} P_{\mathrm{mass}}\bigr). \label{eq:slow-fast}
+\end{align}
+
+\begin{table}[htbp]
+\centering
+\caption{The $14$-species detailed-balanced blowup configuration ($\tau = 10^{-12}$, $\sigma = 65/64 - Z$). All eight auxiliary profiles are scaled by $\tau$.}
+\label{tab:species}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Species & Group & $d_i$ & Profile $P_i$ & Box cone range & Synthesis route \\
+\midrule
+$A$ (\textsf{low}) & low hub & $1$ & $1$ & $[1, 1]$ & Hub ($e_A = 1$) \\
+$B$ (\textsf{high}) & high hub & $1$ & $1$ & $[1, 1]$ & Hub ($e_B = \varepsilon^{-1}$) \\
+\midrule
+\textsf{drive} & high & $12$ & $2 + Z$ & $[1, 4]$ & Safe (Lem.~\ref{lem:cheap-slot}) \\
+\textsf{brake} & high & $1$ & $16 - 11Z$ & $[4, 17]$ & Safe (Lem.~\ref{lem:cheap-slot}) \\
+\textsf{slowFill} & low & $1/100$ & $P_{\mathrm{slow}}$ in~\eqref{eq:slow-fast} & $[1, 3\cdot 10^6]$ & Safe (Lem.~\ref{lem:cheap-slot}) \\
+\textsf{fastFill} & low & $100$ & $P_{\mathrm{fast}}$ in~\eqref{eq:slow-fast} & $[1, 3\cdot 10^6]$ & Safe (Lem.~\ref{lem:cheap-slot}) \\
+\midrule
+\textsf{left} & low & $512$ & $\tau(Z + 1/64)$ & $[0, 5\tau]$ & Selector (source, Lem.~\ref{lem:selector}) \\
+\textsf{right} & low & $1$ & $\tau(65/64 - Z)$ & $[\tfrac{1}{2}\tau^2, 2\tau]$ & Safe via \textsf{guard} (Lem.~\ref{lem:cheap-slot}) \\
+\textsf{guard} & low & $1$ & $\tau(\sigma^2 - 10^{-12})$ & $[0, 5\tau]$ & Selector + Young (Lem.~\ref{lem:selector}) \\
+\textsf{inner} & low & $1/100$ & $\tau(V + 1/16)$ & $[0, 5\tau]$ & Selector (source, Lem.~\ref{lem:selector}) \\
+\textsf{outer} & low & $1/100$ & $\tau(9/4 - V)$ & $[0, 5\tau]$ & Selector (source, Lem.~\ref{lem:selector}) \\
+\textsf{near} & low & $1/100$ & $\tau(W + 1/128)$ & $[0, 5\tau]$ & Selector (inflow, Lem.~\ref{lem:selector}) \\
+\textsf{far} & low & $1/100$ & $\tau(2 - W)$ & $[0, 5\tau]$ & Selector (inflow, Lem.~\ref{lem:selector}) \\
+\textsf{joint} & low & $1/100$ & $\tau(W + 1/64 - V/4)$ & $[0, 5\tau]$ & Selector (source, Lem.~\ref{lem:selector}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Global conservation]
+\label{lem:conservation}
+The $14$-species residual vector field satisfies $\sum_{i \in J} F_i = 0$ identically on $\Omega$.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:slow-fast}, $P_{\mathrm{slow}} + P_{\mathrm{fast}} = P_{\mathrm{mass}}$ and $\frac{1}{100} P_{\mathrm{slow}} + 100 P_{\mathrm{fast}} = P_{\mathrm{flux}}$.
+By linearity of $\mathcal{T}$ and $\mathcal{L}$, summing $\mathcal{R}_{d_i}(P_i) = \mathcal{T}(P_i) - d_i \mathcal{L}(P_i)$ over all $14$ species gives
+\[
+\sum_{i \in J} F_i
+= \mathcal{T}\biggl(\sum_{i \in J} P_i\biggr) - \mathcal{L}\biggl(\sum_{i \in J} d_i P_i\biggr)
+= 10^5\bigl(\mathcal{T}(P_{\mathrm{tot}}) - \mathcal{L}(P_{\mathrm{wt}})\bigr) = 0,
+\]
+using Proposition~\ref{prop:compat}.
+\end{proof}
+
+\subsection{The extended coordinate box}
+\label{sec:box}
+
+Say that a cone $\Ccone$ on $\Omega$ satisfies the \emph{box property} $\operatorname{Box}(\Ccone)$ if:
+\begin{align*}
+\operatorname{Bound}_\Ccone(\alpha, 0, 10^{-6}), \qquad
+&\operatorname{Bound}_\Ccone(z, -1/64, 65/64), \qquad
+\operatorname{Bound}_\Ccone(v, -1/16, 9/4),\\
+\operatorname{Bound}_\Ccone(w, -1/128, 2), \qquad
+&\mathrm{cut} \in \Ccone, \qquad
+\mathrm{wedge} \in \Ccone.
+\end{align*}
+In the certificate cone $\Pcone_X$, the parameter bounds $\alpha \in [0, 10^{-6}]$ come directly from $n$-dependent nonnegative constants $\alpha_n \ge 0$ and $10^{-6} - \alpha_n \ge 0$, while multiplying each of the eight auxiliary profiles $X_j = \tau P_j^{\mathrm{raw}} \in \Pcone_X$ by $\tau^{-1} = 10^{12} > 0$ immediately certifies all eight remaining scalar box inequalities in $\Pcone_X$.
+Thus $\operatorname{Box}(\Pcone_X)$ holds automatically.
+
+From $\operatorname{Box}(\Ccone)$ alone (for \emph{any} cone $\Ccone$ satisfying it---both $\Pcone_X$ and, later, the pointwise evaluation cone at any physical point $(t, x)$), interval arithmetic in $\Ccone$ yields the derived bounds:
+\begin{align}
+\operatorname{Bound}_\Ccone(\sigma, 0, 2), \qquad
+\operatorname{Bound}_\Ccone(g, -1/64, 65/64), \qquad
+\operatorname{Bound}_\Ccone(h, -1/8, 5/2), \label{eq:box-derived-1}\\
+\operatorname{Bound}_\Ccone(c, -2, 2), \qquad
+\operatorname{Bound}_\Ccone(b, -1, 3), \qquad
+\operatorname{Bound}_\Ccone(2z - 1, -11/10, 11/10). \label{eq:box-derived-2}
+\end{align}
+Every polynomial form $P \in \mathcal{F}$ and its residual $\mathcal{R}_d(P)$ are therefore cone-bounded in $\Ccone$.
+Furthermore, the quadratic guard forces $\sigma$ itself to be strictly positive in $\Ccone$:
+\begin{equation}
+\label{eq:sigma-safe}
+\sigma - \frac{1}{2}\cdot 10^{-12}
+= \frac{1}{2}\bigl(\sigma^2 - 10^{-12}\bigr) + \frac{1}{2}\,\sigma(2 - \sigma)
+= \frac{1}{2}\,\mathrm{cut} + \frac{1}{2}\,\sigma(2 - \sigma) \in \Ccone,
+\end{equation}
+so $\operatorname{Safe}_\Ccone(\sigma)$ holds with lower bound $\frac{1}{2}\cdot 10^{-12}$ and upper bound $2$.
+Consequently, the auxiliary slot \textsf{right} ($X_{\mathrm{right}} = \tau \sigma$) is safe and passes Lemma~\ref{lem:cheap-slot} directly without needing a selector argument.
+
+Using~\eqref{eq:box-derived-1}--\eqref{eq:box-derived-2}, we also obtain uniform cone bounds on the elementary residual coefficients:
+\begin{itemize}
+\item For any $d \in [0, 12]$, $\operatorname{Bound}_\Ccone((1 + \alpha)b, -2, 4)$ gives $1 + d c - d(1 + \alpha)b \in [-100, 100]_\Ccone$, hence $\operatorname{Bound}_\Ccone(\mathrm{base}(d), -10^{-3}, 10^{-3})$.
+\item For $d = 1/100$, $1 + \frac{1}{100} c - \frac{1}{100}(1 + \alpha)b \in [9/10, 11/10]_\Ccone$ and $1 + \frac{1}{100} c - \frac{1}{100}\alpha b \in [9/10, 11/10]_\Ccone$, giving
+\[
+\operatorname{Bound}_\Ccone\bigl(\mathrm{base}(1/100), 0, 10^{-3}\bigr), \qquad
+\operatorname{Bound}_\Ccone\bigl(\mathrm{loss}(1/100), 4/5, 6/5\bigr).
+\]
+\end{itemize}
+
+\subsection{Verification of the high-group surplus and main slots}
+\label{sec:main-slots}
+
+\begin{proposition}[High-group surplus and safe main profiles]
+\label{prop:surplus-fills}
+Assume $\operatorname{Box}(\Ccone)$.
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\operatorname{Bound}_\Ccone(P_{\mathrm{drive}}, 1, 4)$ and $\operatorname{Bound}_\Ccone(P_{\mathrm{brake}}, 4, 17)$;
+\item the high-group net rate $F_{\mathrm{high}} = \mathcal{R}_1(1) + \mathcal{R}_{12}(P_{\mathrm{drive}}) + \mathcal{R}_1(P_{\mathrm{brake}})$ satisfies $\operatorname{Bound}_\Ccone(F_{\mathrm{high}}, 1/2, 25)$;
+\item $\operatorname{Bound}_\Ccone(P_{\mathrm{tot}}, 1/2, 25)$ and $\operatorname{Bound}_\Ccone(P_{\mathrm{wt}}, 1/2, 25)$;
+\item $\operatorname{Bound}_\Ccone(P_{\mathrm{slow}}, 1, 3\cdot 10^6)$ and $\operatorname{Bound}_\Ccone(P_{\mathrm{fast}}, 1, 3\cdot 10^6)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) is immediate from $z \in [-1/64, 65/64]_\Ccone$.
+
+For~(2), applying Lemma~\ref{lem:gen-res} to $P_{\mathrm{drive}} = 2 + Z$ ($d = 12$) and $P_{\mathrm{brake}} = 16 - 11 Z$ ($d = 1$) and collecting terms gives the exact polynomial identity
+\begin{align*}
+F_{\mathrm{high}}
+&= \mathrm{base}(1) + P_{\mathrm{drive}}\,\mathrm{base}(12) + P_{\mathrm{brake}}\,\mathrm{base}(1)
++ \mathrm{drift}(12) - 11\,\mathrm{drift}(1)\\
+&= \mathrm{base}(1) + P_{\mathrm{drive}}\,\mathrm{base}(12) + P_{\mathrm{brake}}\,\mathrm{base}(1)
++ 1 + g\bigl(9 - 4z - v z(2z - 1)\bigr) - 2\alpha z b.
+\end{align*}
+Here the leading cancellation $\mathrm{drift}(12) - 11\,\mathrm{drift}(1) = 10 g + z(c - 2(1+\alpha)b) = 1 + g(9 - 4z - v z(2z-1)) - 2\alpha z b$ is the heart of the blowup driver: at the blowup core $z = 1$ ($g = 0$), the term $10 g$ vanishes while the diffusive excess $12 - 11 = 1$ leaves $+1$.
+In $\Ccone$, we have $v z \in [-1, 5/2]_\Ccone$, $v z(2z - 1) \in [-3, 3]_\Ccone$, so $9 - 4z - v z(2z-1) \in [1, 13]_\Ccone$, whence $g(9 - 4z - v z(2z-1)) \in [-1/4, 20]_\Ccone$ (the negative slack $-1/4$ coming from the formal overshoot $g \ge -1/64$).
+Combining with $\mathrm{base}(1) \in [-10^{-3}, 10^{-3}]_\Ccone$, $P_{\mathrm{drive}}\,\mathrm{base}(12) \in [-10^{-2}, 10^{-2}]_\Ccone$, $P_{\mathrm{brake}}\,\mathrm{base}(1) \in [-10^{-1}, 10^{-1}]_\Ccone$, and $2\alpha z b \in [-2\cdot 10^{-3}, 2\cdot 10^{-3}]_\Ccone$ yields $F_{\mathrm{high}} \in [1/2, 25]_\Ccone$.
+
+For~(3), $P_{\mathrm{wt}} = 1 - \alpha(2z - 1) + 8w$ satisfies $\alpha(2z - 1) \in [-1/10, 1/10]_\Ccone$ and $8w \in [-1/16, 16]_\Ccone$, giving $P_{\mathrm{wt}} \in [1/2, 25]_\Ccone$.
+For $P_{\mathrm{tot}} = (c + 8w) + \alpha\bigl(c(2z - 1) - b(1 - \alpha + 2(1+\alpha)z)\bigr)$, the wedge constraint controls the main term via the identity
+\[
+c + 8w - \frac{5}{8}
+= \bigl(1 - v + v z\bigr) + 8w - \frac{5}{8}
+= \Bigl(v(1 + z) + \frac{1}{4}\Bigr) + 8\Bigl(w + \frac{1}{64} - \frac{1}{4} v\Bigr)
+= \Bigl(v(1 + z) + \frac{1}{4}\Bigr) + 8\,\mathrm{wedge}.
+\]
+Since $v(1 + z) \in [-1/4, 6]_\Ccone$ and $\mathrm{wedge} \in \Ccone$, we obtain $c + 8w \in [5/8, 18]_\Ccone$; adding the $O(\alpha)$ remainder (bounded in $[-1/10, 1/10]_\Ccone$) yields $P_{\mathrm{tot}} \in [1/2, 25]_\Ccone$.
+
+For~(4), each of the eight raw auxiliary profiles lies in $[0, 5]_\Ccone$, so each scaled auxiliary satisfies $P_j \in [0, 10^{-3}]_\Ccone$ and $d_j P_j \in [0, 1]_\Ccone$ (since $d_j \le 512$ and $512 \cdot 5\tau < 1$).
+Hence $\sum_{j \in \mathrm{Aux}} P_j \in [0, 8]_\Ccone$ and $\sum_{j \in \mathrm{Aux}} d_j P_j \in [0, 8]_\Ccone$.
+Substituting into~\eqref{eq:bmass}--\eqref{eq:bflux} gives $P_{\mathrm{mass}}, P_{\mathrm{flux}} \in [49000, 2.5\cdot 10^6]_\Ccone$, and therefore~\eqref{eq:slow-fast} yields $P_{\mathrm{slow}}, P_{\mathrm{fast}} \in [1, 3\cdot 10^6]_\Ccone$.
+\end{proof}
+
+Notice that $F_{\mathrm{high}} \ge 1/2 > 12/100 = 12\,\delta$ in $\Ccone$ for $\delta := 1/100$, discharging hypothesis~(ii) of Theorem~\ref{thm:synthesis} with ample margin.
+
+\subsection{Verification of the eight auxiliary slots}
+\label{sec:aux-slots}
+
+Fix $\delta := 1/100$.
+For any cone $\Ccone$ satisfying $\operatorname{Box}(\Ccone)$, every auxiliary slot $j$ has $X_j = \tau P_j^{\mathrm{raw}}$ with $\operatorname{Bound}_\Ccone(P_j^{\mathrm{raw}}, 0, 5)$, hence $\operatorname{Bound}_\Ccone(X_j, 0, 10^{-3})$ (well inside $[0, 1/2]$).
+To discharge Lemma~\ref{lem:selector} for a scaled auxiliary $X_j = \tau P_j^{\mathrm{raw}}$, two general criteria suffice:
+\begin{itemize}
+\item \emph{Positive-source linear removal:} if $\mathcal{R}_{d_j}(P_j^{\mathrm{raw}}) = A_{\mathrm{raw}} - P_j^{\mathrm{raw}} D_{\mathrm{raw}}$ with $\operatorname{Bound}_\Ccone(A_{\mathrm{raw}}, \ell, 10^9)$ ($\ell > 0$) and $\operatorname{Bound}_\Ccone(D_{\mathrm{raw}}, 0, 10^9)$, then setting $A_0 := \tau A_{\mathrm{raw}}$ and $B_0 := D_{\mathrm{raw}}$ gives $F_j = A_0 - X_j B_0$, $\operatorname{Safe}_\Ccone(A_0)$ (hence $A_0 - \varepsilon B_0 \in \Ccone$ for small $\varepsilon > 0$), and $A_0 + X_j B_0 = \tau(A_{\mathrm{raw}} + P_j^{\mathrm{raw}} D_{\mathrm{raw}}) \le \tau(10^9 + 5\cdot 10^9) = 6\cdot 10^{-3} < 1/100 = \delta$ in $\Ccone$.
+\item \emph{Pure nonnegative inflow:} if $\operatorname{Bound}_\Ccone(\mathcal{R}_{d_j}(P_j^{\mathrm{raw}}), 0, 1)$, then setting $A_0 := F_j$ and $B_0 := 0$ satisfies Lemma~\ref{lem:selector} trivially since $\tau \le 1/100$.
+\end{itemize}
+
+\begin{proposition}[Auxiliary slot certificates]
+\label{prop:aux-slots}
+Assume $\operatorname{Box}(\Ccone)$ and $\delta = 1/100$.
+Then every auxiliary slot $j \in \{\textsf{left}, \textsf{right}, \textsf{guard}, \textsf{inner}, \textsf{outer}, \textsf{near}, \textsf{far}, \textsf{joint}\}$ satisfies the per-slot certificate conditions of Theorem~\ref{thm:synthesis} with $\Ccone$ in place of $\Pcone_X$.
+In particular, specializing to $\Ccone = \Pcone_X$ discharges the per-slot hypothesis of Theorem~\ref{thm:synthesis} for all eight auxiliary slots.
+\end{proposition}
+
+\begin{proof}
+We verify each slot using Lemma~\ref{lem:gen-res}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textsf{right} ($P^{\mathrm{raw}} = \sigma = 65/64 - Z$, $d = 1$): safe by~\eqref{eq:sigma-safe} ($\operatorname{Safe}_\Ccone(\tau \sigma)$), so the safe-slot certificate applies.
+\item \textsf{near} ($W + 1/128$, $d = 1/100$) and \textsf{far} ($2 - W$, $d = 1/100$): since $\mathcal{R}_d(W) = 0$, their raw residuals are $\frac{1}{128}\mathrm{base}(1/100)$ and $2\,\mathrm{base}(1/100)$, both in $[0, 1]_\Ccone$, discharging pure nonnegative inflow.
+\item \textsf{inner} ($V + 1/16$, $d = 1/100$), \textsf{outer} ($9/4 - V$, $d = 1/100$), and \textsf{joint} ($W + 1/64 - V/4$, $d = 1/100$): Lemma~\ref{lem:gen-res} yields exact linear-removal decompositions with $D_{\mathrm{raw}} = \mathrm{loss}(1/100) \in [0, 6/5]_\Ccone$ and raw sources:
+\begin{align*}
+A_{\mathrm{inner}} &= \tfrac{1}{16}\bigl(\mathrm{base}(1/100) + \mathrm{loss}(1/100)\bigr) \in [1/100, 10^9]_\Ccone,\\
+A_{\mathrm{outer}} &= \tfrac{9}{4}\bigl(\mathrm{base}(1/100) + \mathrm{loss}(1/100)\bigr) \in [1, 10^9]_\Ccone,\\
+A_{\mathrm{joint}} &= \tfrac{1}{64}\,\mathrm{base}(1/100) + \bigl(w + \tfrac{1}{64}\bigr)\mathrm{loss}(1/100) \in [1/1000, 10^9]_\Ccone,
+\end{align*}
+where $w + 1/64 \in [1/128, 3]_\Ccone$ because $w \ge -1/128$.
+\item \textsf{left} ($Z + 1/64$, $d = 512$): Lemma~\ref{lem:gen-res} gives
+\[
+\mathcal{R}_{512}(Z + 1/64)
+= \bigl(\mathrm{drift}(512) + 10^4(z + 1/64)\bigr) - (z + 1/64)\bigl(10^4 - \mathrm{base}(512)\bigr).
+\]
+Here $\mathrm{base}(512) \in [-1, 1]_\Ccone$, so $D_{\mathrm{raw}} = 10^4 - \mathrm{base}(512) \in [0, 10^9]_\Ccone$.
+Setting $\mathrm{corr} := c - 2(1 + \alpha)b \in [-10, 10]_\Ccone$, direct algebraic expansion gives
+\[
+\mathrm{drift}(512) + 10^4(z + 1/64)
+= \Bigl(8\bigl(\tfrac{49}{16} + h(2z - 1) + 2\alpha b\bigr) - g\Bigr)
++ (z + 1/64)(9968 + 512\,\mathrm{corr}).
+\]
+At the artificial face $z = -1/64$, the large diffusivity $d = 512$ pushes the drift inward: $h(2z - 1) \in [-11/4, 11/4]_\Ccone$, $\alpha b \in [-10^{-3}, 10^{-3}]_\Ccone$, so $8(\frac{49}{16} + h(2z-1) + 2\alpha b) - g \in [1, 100]_\Ccone$; meanwhile $9968 + 512\,\mathrm{corr} \in [0, 20000]_\Ccone$ and $z + 1/64 \in [0, 5]_\Ccone$.
+Hence the source lies in $[1, 10^9]_\Ccone$.
+\item \textsf{guard} ($\mathrm{cut} = \sigma^2 - 10^{-12}$, $d = 1$): expanding $\mathcal{R}_1(\sigma^2 - 10^{-12})$ via~\eqref{eq:op-slope}--\eqref{eq:op-res} yields the exact identity
+\[
+\mathcal{R}_1(\mathrm{cut})
+= \bigl(I - \sigma E + 5\cdot 10^6\,\mathrm{cut}\bigr) - \mathrm{cut}\cdot\bigl(5\cdot 10^6 - \mathrm{base}(1)\bigr),
+\]
+where the boundary intercept and linear error coefficient are
+\begin{align*}
+I &:= \frac{(65/64)^2}{32}\Bigl(2 + \frac{v}{64}\Bigr),\\
+E &:= 2\,\mathrm{drift}(1) + \frac{1}{32}\Bigl(2 + \frac{v}{64}\Bigr)\Bigl(\frac{65}{64} + z\Bigr) + \frac{1}{32}\,v z^2 + 2(2 - h)z^2.
+\end{align*}
+From $\operatorname{Box}(\Ccone)$, one computes $I \in [1/20, 1]_\Ccone$, $\mathrm{drift}(1) \in [-15, 15]_\Ccone$, and $E \in [-100, 100]_\Ccone$.
+Applying the cone-certified Young inequality (Proposition~\ref{prop:young}) to $\operatorname{Bound}_\Ccone(\sigma, 0, 2)$ with $m = 10^5$ gives
+\[
+\frac{2}{100001} + 5\cdot 10^4 \sigma^2 - \sigma \in \Ccone.
+\]
+Multiplying by $100$ and combining with $I - 1/20 \in \Ccone$, $\sigma(100 - E) \in \Ccone$, and the numerical margin
+\[
+\frac{1}{20} - \frac{1}{100} - \frac{200}{100001} - \frac{5\cdot 10^6}{10^{12}} > 0
+\]
+yields the cone identity
+\begin{align*}
+\bigl(I - \sigma E + 5\cdot 10^6\,\mathrm{cut}\bigr) - \frac{1}{100}
+&= \Bigl(I - \frac{1}{20}\Bigr) + \sigma(100 - E) + 100\Bigl(\frac{2}{100001} + 5\cdot 10^4 \sigma^2 - \sigma\Bigr)\\
+&\quad + \Bigl(\frac{1}{20} - \frac{1}{100} - \frac{200}{100001} - 5\cdot 10^{-6}\Bigr) \in \Ccone.
+\end{align*}
+Since $\sigma E \in [-200, 200]_\Ccone$ and $\mathrm{cut} \in [0, 5]_\Ccone$, the source lies in $[1/100, 10^9]_\Ccone$, and $D_{\mathrm{raw}} = 5\cdot 10^6 - \mathrm{base}(1) \in [0, 10^9]_\Ccone$, completing the verification. \qedhere
+\end{enumerate}
+\end{proof}
+
+Specializing Propositions~\ref{prop:surplus-fills} and~\ref{prop:aux-slots} to $\Ccone = \Pcone_X$ and combining with Lemma~\ref{lem:conservation} and Theorem~\ref{thm:synthesis} gives a strictly positive equilibrium $e : J \to (0, \infty)$ such that $\operatorname{Can}(q, X, e, F)$ holds.
+Specializing the uniform threshold $k$ to $n := k$ and $N := M_k + 1 = k + 10^6 + 1 \ge k$ yields:
+
+\begin{corollary}[Concrete detailed-balanced network]
+\label{cor:concrete-network}
+There exist $n \in \N$, a strictly positive equilibrium $e : J \to (0, \infty)$, and a finite reversible mass-action network $L_0$ on the $14$-species set $J$ such that every exchange $r \in L_0$ is detailed balanced at $e$ with common molecularity $|s_r| = |t_r| = M_n + 1$, and $f_{L_0}(X(p))_i = F_i(p)$ for all $p \in \Omega$ with $q(p) = n$ and all $i \in J$.
+\end{corollary}
+
+\section{Positivity, Finite-Time Blowup, and Classical Uniqueness}
+\label{sec:blowup-unique}
+
+Let $(n, e, L_0)$ be the network from Corollary~\ref{cor:concrete-network}, and let $L$ be the effective network obtained from $L_0$ by discarding any exchange with $\operatorname{counts}(s_r) = \operatorname{counts}(t_r)$.
+Then $L$ remains detailed balanced (hence complex balanced) at $e$, every exchange in $L$ has common molecularity $N := M_n + 1$ and nontrivial stoichiometry, and $f_L(X(p)) = F(p)$ whenever $q(p) = n$.
+Moreover, $L$ is nonempty: evaluating at $p = (n, 1, 1, 1)$ gives $f_L(X(p))_A = \mathcal{R}_1(1)(p) = \mathrm{base}(1)(p) = 2\alpha_n > 0$ (since $g = h = b = 0$ and $c = 1$ at $z = 1$), so $L$ cannot be empty.
+
+Define the candidate solution $u_i(t, x) := u_{P_i}^{(n)}(t, x) = Y_n(t, x)\,P_i(\gamma_n(t, x))$ for $i \in J$.
+
+\begin{proposition}[Strict positivity, classical solution, and interior blowup]
+\label{prop:blowup-sol}
+The trajectory $u$ satisfies properties~\textup{(2)--(5)} of Theorem~\ref{thm:main}.
+\end{proposition}
+
+\begin{proof}
+\emph{Strict positivity.}
+Fix $t \in [0, 1/16)$ and $x \in \R$, and set $p := \gamma_n(t, x)$.
+By Lemma~\ref{lem:phys-bounds}, $0 < Z \le 1$, $0 < V \le 33/16$, $0 < W < 2$, and $V \le 4 W$, which implies $\sigma = 65/64 - Z \ge 1/64$, $\sigma^2 - 10^{-12} \ge 1/4096 - 10^{-12} > 0$, and $W + 1/64 - V/4 \ge 1/64 > 0$.
+Thus all eight auxiliary profiles are strictly positive at $p$.
+Consider the pointwise evaluation cone $\Ccone_p := \{\varphi : \Omega \to \R \mid \varphi(p) \ge 0\}$.
+Because $0 < \alpha_n \le 10^{-6}$ and all eight auxiliary profiles are nonnegative at $p$, the cone $\Ccone_p$ satisfies $\operatorname{Box}(\Ccone_p)$.
+Applying Proposition~\ref{prop:surplus-fills} in $\Ccone_p$ immediately gives $P_i(p) \ge 1 > 0$ for all four main slots ($P_{\mathrm{drive}} \ge 1$, $P_{\mathrm{brake}} \ge 4$, $P_{\mathrm{slow}} \ge 1$, $P_{\mathrm{fast}} \ge 1$), while $P_A = P_B = 1 > 0$.
+Multiplying by $Y_n(t, x) = D(t, x)^{-\alpha_n} > 0$ yields $u_i(t, x) > 0$ for every $i \in J$.
+
+\emph{Smoothness, Neumann compatibility, and PDE.}
+By Proposition~\ref{prop:lifted-calc}, every $u_i$ is jointly $C^\infty$ on $(-\infty, 1/16) \times \R$ and satisfies $\partial_x u_i(t, \pm \pi) = 0$ for all $t < 1/16$; in particular, $u(\cdot, 0, \cdot)$ is compatible and $u$ satisfies conditions~(i)--(iii) of Definition~\ref{def:classical} on $Q_{1/16}$.
+For condition~(iv), homogeneity of $f_L$ of degree $N = M_n + 1$ together with~\eqref{eq:homog-factor} and Corollary~\ref{cor:concrete-network} gives
+\[
+f_L\bigl(u(t, x)\bigr)_i
+= f_L\bigl(Y_n(t, x)\,X(\gamma_n(t, x))\bigr)_i
+= Y_n(t, x)^{M_n + 1} f_L\bigl(X(\gamma_n(t, x))\bigr)_i
+= \frac{Y_n(t, x)}{D(t, x)}\,F_i(\gamma_n(t, x)).
+\]
+On the other hand, Proposition~\ref{prop:lifted-calc} gives $\partial_t u_i - d_i \partial_{xx} u_i = (Y_n / D)\,\mathcal{R}_{d_i}(P_i)(\gamma_n) = (Y_n / D)\,F_i(\gamma_n)$, so~\eqref{eq:rd-general} holds pointwise on $(0, 1/16) \times (-\pi, \pi)$.
+
+\emph{Interior blowup.}
+At $x = 0$, $1 - \cos 0 = 0$ and $D(t, 0) = s(t) = 1/16 - t$.
+Since $P_A \equiv 1$,
+\[
+u_A(t, 0) = Y_n(t, 0) = \Bigl(\frac{1}{16} - t\Bigr)^{-\alpha_n} \longrightarrow +\infty
+\qquad\text{as } t \to (1/16)^-. \qedhere
+\]
+\end{proof}
+
+It remains to prove Theorem~\ref{thm:unique} (unconditional classical uniqueness) and deduce property~(6) of Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:unique}]
+Suppose for contradiction that $u$ and $v$ are classical solutions on $Q_T$ agreeing at $t = 0$ on $[-\pi, \pi]$, yet $u(t_0, x_0) \ne v(t_0, x_0)$ for some $(t_0, x_0) \in Q_T$.
+Consider the compact slab $\Sigma_{t_0} := [0, t_0] \times [-\pi, \pi] \subset Q_T$, equipping $\R^J$ with the supremum norm $\|w\|_\infty := \max_{i \in J} |w_i|$.
+Because $u$ and $v$ are continuous on $\Sigma_{t_0}$, their images are bounded in $\R^J$.
+Since $f_L : \R^J \to \R^J$ is polynomial (hence locally Lipschitz), there exists a constant $K \ge 0$ such that
+\begin{equation}
+\label{eq:slab-lip}
+\bigl\|f_L(u(s, y)) - f_L(v(s, y))\bigr\|_\infty \le K\,\|u(s, y) - v(s, y)\|_\infty
+\qquad \forall (s, y) \in \Sigma_{t_0}.
+\end{equation}
+Let $D_{\max} := \max_{i \in J} d_i > 0$, set $\lambda := K + 2 D_{\max} + 1$, and define the strictly positive barrier
+\[
+\beta(s, y) := e^{\lambda s}(1 + y^2).
+\]
+Then the quotient $Q(s, y) := \|u(s, y) - v(s, y)\|_\infty / \beta(s, y)$ is continuous on the compact slab $\Sigma_{t_0}$, so it attains its maximum $M > 0$ at some point $(s^*, y^*) \in \Sigma_{t_0}$.
+By definition of $M$,
+\[
+\|u(s, y) - v(s, y)\|_\infty \le M \beta(s, y) \qquad \forall (s, y) \in \Sigma_{t_0},
+\]
+with equality at $(s^*, y^*)$.
+Pick a species $i \in J$ achieving $\|u(s^*, y^*) - v(s^*, y^*)\|_\infty = |u_i(s^*, y^*) - v_i(s^*, y^*)| = M \beta(s^*, y^*)$.
+Swapping $u$ and $v$ if necessary, we may assume $u_i(s^*, y^*) - v_i(s^*, y^*) = M \beta(s^*, y^*)$.
+
+We rule out every possible location of $(s^*, y^*) \in \Sigma_{t_0}$:
+\begin{itemize}
+\item \emph{Initial slice $s^* = 0$:} impossible because $u_i(0, y^*) - v_i(0, y^*) = 0 < M \beta(0, y^*)$.
+\item \emph{Neumann boundary $y^* \in \{-\pi, \pi\}$ with $s^* > 0$:}
+  set $\psi(y) := (u_i(s^*, y) - v_i(s^*, y)) - M \beta(s^*, y)$ on $[-\pi, \pi]$.
+  Then $\psi \le 0$ on $[-\pi, \pi]$ and $\psi(y^*) = 0$.
+  By Definition~\ref{def:classical}(ii), the one-sided derivative of $u_i(s^*, \cdot) - v_i(s^*, \cdot)$ within $[-\pi, \pi]$ at $y^*$ vanishes, so the one-sided derivative of $\psi$ within $[-\pi, \pi]$ at $y^*$ equals $-M \partial_y \beta(s^*, y^*) = -2 M y^* e^{\lambda s^*}$.
+  At $y^* = \pi$, this left-hand derivative is $-2\pi M e^{\lambda s^*} < 0$, contradicting that $\psi$ attains its maximum on $[-\pi, \pi]$ at the right endpoint $\pi$ (which forces left-hand derivative $\ge 0$).
+  At $y^* = -\pi$, the right-hand derivative is $+2\pi M e^{\lambda s^*} > 0$, contradicting that $\psi$ attains its maximum on $[-\pi, \pi]$ at the left endpoint $-\pi$ (which forces right-hand derivative $\le 0$).
+\item \emph{Interior point $(s^*, y^*) \in (0, t_0] \times (-\pi, \pi)$:}
+  Consider the spatial slice $\psi(y) := (u_i(s^*, y) - v_i(s^*, y)) - M \beta(s^*, y)$ on $(-\pi, \pi)$.
+  Because $y^* \in (-\pi, \pi)$ is a local maximum of $\psi$ and both $\psi$ and $\psi'$ are differentiable at $y^*$ by Definition~\ref{def:classical}(iii), we have $\psi'(y^*) = 0$ and $\psi''(y^*) \le 0$.
+  (Indeed, if $\psi''(y^*) > 0$, then by differentiability of $\psi'$ at $y^*$, $\psi'(y) > 0$ for all $y$ in some open interval $(y^*, y^* + \eta)$, so by the mean value theorem $\psi(y) > \psi(y^*)$ on $(y^*, y^* + \eta)$, contradicting maximality---no continuity of $\psi''$ is required.)
+  Since $\partial_{yy} \beta(s^*, y^*) = 2 e^{\lambda s^*}$, this yields
+  \[
+  \partial_{yy} u_i(s^*, y^*) - \partial_{yy} v_i(s^*, y^*) \le 2 M e^{\lambda s^*}.
+  \]
+  Similarly, the time slice $\phi(s) := (u_i(s, y^*) - v_i(s, y^*)) - M \beta(s, y^*)$ attains its maximum on $[0, s^*]$ at the right endpoint $s^* > 0$ and is differentiable at $s^* < T$, so $\phi'(s^*) \ge 0$, which gives
+  \[
+  \partial_t u_i(s^*, y^*) - \partial_t v_i(s^*, y^*) \ge M \partial_t \beta(s^*, y^*) = \lambda M e^{\lambda s^*}\bigl(1 + (y^*)^2\bigr).
+  \]
+  Subtracting the PDEs from Definition~\ref{def:classical}(iv) at $(s^*, y^*)$ and applying~\eqref{eq:slab-lip} and $1 \le 1 + (y^*)^2$ produces
+  \begin{align*}
+  \lambda M e^{\lambda s^*}\bigl(1 + (y^*)^2\bigr)
+  &\le d_i\bigl(\partial_{yy} u_i - \partial_{yy} v_i\bigr)(s^*, y^*)
+  + \bigl(f_L(u(s^*, y^*))_i - f_L(v(s^*, y^*))_i\bigr)\\
+  &\le 2 d_i M e^{\lambda s^*} + K M e^{\lambda s^*}\bigl(1 + (y^*)^2\bigr)\\
+  &\le (K + 2 d_i) M e^{\lambda s^*}\bigl(1 + (y^*)^2\bigr),
+  \end{align*}
+  contradicting $\lambda = K + 2 D_{\max} + 1 > K + 2 d_i$ since $M e^{\lambda s^*}(1 + (y^*)^2) > 0$.
+\end{itemize}
+All cases fail, so $u = v$ on $Q_T$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Corollary~\ref{cor:concrete-network} to obtain $n \in \N$, $e \in (0, \infty)^{14}$, and the detailed-balanced (hence complex-balanced) network $L$ of common molecularity $N = M_n + 1 = n + 10^6 + 1$ with every exchange stoichiometrically nontrivial.
+(Non-emptiness of $L$ follows because at the coordinate $(n, 1, 1, 1)$ we have $c = 1$ and $b = 0$, so the anchor residual is $F_A(n, 1, 1, 1) = \mathcal{R}_1(1)(n, 1, 1, 1) = 2\alpha_n > 0$, whereas an empty network has $f_\emptyset \equiv 0$; unequal diffusivities follow directly from $d_A = 1 \ne 12 = d_{\mathrm{drive}}$.)
+Proposition~\ref{prop:blowup-sol} yields properties~(2)--(5) for the trajectory $u = u^{(n)}$ with $i_0 = A$.
+Finally, for property~(6), suppose $v$ were a classical solution on $Q_T$ with $T > 1/16$ agreeing with $u$ at $t = 0$ on $[-\pi, \pi]$.
+Then the restriction of $v$ to $Q_{1/16}$ is also a classical solution on $Q_{1/16}$, so Theorem~\ref{thm:unique} implies $v_A(t, 0) = u_A(t, 0)$ for all $t \in [0, 1/16)$.
+By Definition~\ref{def:classical}(i), $v_A$ is continuous at $(1/16, 0) \in Q_T$ relative to $Q_T$, so $\lim_{t \to (1/16)^-} v_A(t, 0) = v_A(1/16, 0) \in \R$, contradicting $\lim_{t \to (1/16)^-} u_A(t, 0) = +\infty$.
+\end{proof}
+
+\section{Lean~4 Formalization, Axiom Audit, and Trust Boundary}
+\label{sec:formalization}
+
+The complete proof of Theorems~\ref{thm:main} and~\ref{thm:unique} is formally verified inside the Lean~4 kernel (\texttt{leanprover/lean4:v4.35.0}) over Mathlib in the public repository pinned at commit \texttt{45a57acdef36601f532695097bbf4b380f8afbb3}:
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines/tree/45a57acdef36601f532695097bbf4b380f8afbb3/TruthMines/DiffusionSingularity}
+\end{center}
+Unlike computer-assisted proofs that discharge numerical inequalities externally, the Lean~4 proofs of Theorems~\ref{thm:main} and~\ref{thm:unique} check every analytical, algebraic, and cone-positivity step required for their formal statements directly inside the Lean~4 kernel with no external scripts or numerical certificates (the exposition also records elementary consequences, remarks, and equivalent alternative derivations---such as the general total-mass identity following Definition~\ref{def:network}, degenerate interval endpoints, and the sign-splitting formula in Section~\ref{sec:cones}---that are not formalized in that exact form).
+
+\subsection{Lean~4 module architecture and axiom audit}
+\label{sec:lean-arch}
+
+The formalization comprises $32$ Lean~4 modules totalling $2{,}855$ lines under \nolinkurl{TruthMines/DiffusionSingularity/}.
+Table~\ref{tab:lean-map} records the correspondence between the mathematical results in this paper and the machine-checked modules and fully qualified declarations in namespace \nolinkurl{TruthMines.DiffusionSingularity}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results, Lean~4 modules, and declarations at pinned commit \texttt{45a57acdef36601f532695097bbf4b380f8afbb3} (all under namespace \texttt{TruthMines.DiffusionSingularity}).}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} @{}}
+\toprule
+Lean~4 module(s) & Declaration(s) & Verified mathematical content \\
+\midrule
+\texttt{Kinetics.lean}, \texttt{Balance.lean}, \texttt{Classical.lean} & \texttt{Exchange}, \texttt{Detailed}, \texttt{ComplexBalanced}, \texttt{effective}, \texttt{ClassicalSolution}, \texttt{Compatible} & Definitions~\ref{def:network}--\ref{def:classical}, detailed $\Rightarrow$ complex balance, effective filtering, homogeneity scaling. \\
+\texttt{Calculus.lean}, \texttt{Identities.lean}, \texttt{Curve.lean}, \texttt{Smooth.lean}, \texttt{Differentiate.lean} & \texttt{Form}, \texttt{Form.residual}, \texttt{compatibility}, \texttt{lifted\us time}, \texttt{lifted\us space}, \texttt{lifted\us lap} & Section~\ref{sec:ansatz}: physical bounds (Lemma~\ref{lem:phys-bounds}), lifted calculus (Proposition~\ref{prop:lifted-calc}), Lemma~\ref{lem:gen-res}, and Proposition~\ref{prop:compat}. \\
+\texttt{Cone.lean}, \texttt{Approximate.lean}, \texttt{Young.lean}, \texttt{Certificates.lean} & \texttt{Cone}, \texttt{Cone.Safe.reciprocal}, \texttt{Cone.Bound.linear\us quadratic}, \texttt{Can} & Section~\ref{sec:cones}: cone arithmetic, Propositions~\ref{prop:recip}--\ref{prop:young}, uniform realizability (Lemma~\ref{lem:can-closure}). \\
+\texttt{Coupling.lean}, \texttt{Directions.lean}, \texttt{Budget.lean}, \texttt{Selectors.lean}, \texttt{Synthesis.lean} & \texttt{Hubs.cheap}, \texttt{Hubs.selector}, \texttt{synthesize} & Section~\ref{sec:synthesis}: Lemmas~\ref{lem:cheap-slot}--\ref{lem:selector} and Theorem~\ref{thm:synthesis}. \\
+\texttt{Box.lean}, \texttt{Totals.lean}, \texttt{Auxiliaries.lean}, \texttt{Linear.lean}, \texttt{Left.lean}, \texttt{Guard.lean}, \texttt{Fill.lean}, \texttt{Realization.lean} & \texttt{Box}, \texttt{Box.surplus\us bound}, \texttt{Aux.tests}, \texttt{conservation}, \texttt{network} & Section~\ref{sec:config}: Lemma~\ref{lem:conservation}, Propositions~\ref{prop:surplus-fills}--\ref{prop:aux-slots}, Corollary~\ref{cor:concrete-network}. \\
+\texttt{Positive.lean}, \texttt{Blowup.lean} & \texttt{trajectory\us pos}, \texttt{trajectory\us classical}, \texttt{trajectory\us blowup} & Proposition~\ref{prop:blowup-sol}: positivity, smoothness, PDE satisfaction, and interior blowup at $x = 0$. \\
+\texttt{Uniform.lean}, \texttt{Contact.lean}, \texttt{Comparison.lean}, \texttt{Unique.lean} & \texttt{classical\us unique} & Theorem~\ref{thm:unique}: compact-slab Lipschitz bound and exponential-quadratic barrier uniqueness. \\
+\texttt{Counterexample.lean} & \texttt{species\us card}, \texttt{no\us continuation}, \texttt{detailed\us balance\us blowup} & Main Theorem~\ref{thm:main}, species count $|J| = 14$, and non-continuation for the constructed trajectory family (discharging Theorem~\ref{thm:main}(6)). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Building the entry-point target \texttt{lake build} \nolinkurl{TruthMines.DiffusionSingularity.Counterexample} at commit \texttt{45a57acdef36601f532695097bbf4b380f8afbb3} succeeds cleanly with zero errors and zero \texttt{sorry}.
+Direct \texttt{\#print axioms} verification in Lean~4 reports strictly the three standard axioms for all four top-level declarations:
+\begin{verbatim}
+'TruthMines.DiffusionSingularity.detailed_balance_blowup' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'TruthMines.DiffusionSingularity.no_continuation' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'TruthMines.DiffusionSingularity.species_card' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'TruthMines.DiffusionSingularity.classical_unique' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+
+\subsection{Explicit trust boundary and provenance}
+\label{sec:trust-boundary}
+
+Because the proof is verified entirely inside the Lean~4 kernel without external certificates, the mathematical trust boundary for the two main theorems (\texttt{detailed\us balance\us blowup} and \texttt{classical\us unique}) consists solely of the Lean~4 kernel, Mathlib's real-analysis library, and the specification-level definitions in \texttt{Kinetics.lean}, \texttt{Balance.lean}, and \texttt{Classical.lean} (together with the finite index type \texttt{Species} of cardinality $14$):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \texttt{Exchange}, \texttt{Detailed}, and \texttt{ComplexBalanced} encode reversible mass-action kinetics, strict positivity of equilibrium and forward/reverse rate constants, detailed balance, and complex balance exactly as in Definition~\ref{def:network}.
+\item \texttt{Evolution}, \texttt{Compatible}, and \texttt{ClassicalSolution} encode smooth strictly positive Neumann-compatible initial data, continuity on $Q_T = [0, T) \times [-\pi, \pi]$, one-sided homogeneous Neumann boundary conditions at $x = \pm\pi$ for $t \in (0, T)$, and the PDE on $(0, T) \times (-\pi, \pi)$ exactly as in Definition~\ref{def:classical}.
+  (The helper lemma \texttt{no\us continuation} is specialized to the constructed diffusivity vector \texttt{diff}, blowup time \texttt{finish} $= 1/16$, and trajectory family \texttt{trajectory}, and is used internally to discharge property~(6) of \texttt{detailed\us balance\us blowup}.)
+\item \emph{Scope remarks.}
+  The exported statement of \texttt{detailed\us balance\us blowup} asserts only the existence of a common molecularity $N \in \N$; the lower bound $N = M_n + 1 = n + 10^6 + 1 \ge 10^6 + 1$ is read off the proof witness \texttt{order n + 1} in \texttt{Counterexample.lean}, while $n$ and the equilibrium $e$ are determined non-constructively via the uniform cone degree threshold and finite filter intersection over $\varepsilon \to 0^+$. No explicit numerical upper bound on $N$, sharp order threshold, exclusion of boundary equilibria, or minimal species count is claimed, nor is uniqueness of weak or renormalized solutions past $t = 1/16$ addressed.
+\end{enumerate}
+
+The uniform-degree cone realization step in \texttt{Certificates.lean} adapts the homogeneous lift and support-control elimination mechanism (\texttt{linearChangeWeights} and \texttt{eliminationToCertificates}) from the Alp{\"o}ge--Anonymous--Claude auxiliary-polynomial proof suite~\cite{sutherland2026,alpoge_deobf2026}, replacing linear span with a positive cone and using total complex multiplicity as weight; all proofs in the present repository are written from scratch with no number-theoretic imports.
+
+Finally, regarding attribution: Toru Tanaka acts solely as the human sponsor, project administrator, and submitter of this work.
+No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human prior to submission.
+AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

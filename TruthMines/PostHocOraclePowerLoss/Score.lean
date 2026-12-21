@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NeymanPearson
+public import TruthMines.Core.Probability.NeymanPearson
 
 /-! # E-values and randomized post-hoc power -/
 

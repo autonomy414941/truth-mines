@@ -2214,4 +2214,1159 @@ theorem ramseyUpperBound_of_fourVertexCert {r k : ℕ} (hr : r = 3 ∨ r = 4)
     exact hGlobalLeZero cτ havoidτ
   linarith
 
+/-! ## Fast Kernel-Checked Proof Helpers -/
+
+/-- Construct a `Quad` from its four entries `0, 1, 2, 3`. -/
+def Quad.ofFn {α : Type} (f : ℕ → α) : Quad α :=
+  ⟨f 0, f 1, f 2, f 3⟩
+
+private theorem Quad.get_ofFn_eq {α : Type} (f : ℕ → α) (i : ℕ)
+    (hclamp : ∀ n ≥ 3, f n = f 3) : (Quad.ofFn f).get i = f i := by
+  match i with
+  | 0 => rfl
+  | 1 => rfl
+  | 2 => rfl
+  | n + 3 => exact (hclamp (n + 3) (by omega)).symm
+
+private theorem Quad.get_ge_three {α : Type} (q : Quad α) {i : ℕ} (hi : 3 ≤ i) :
+    q.get i = q.get 3 := by
+  match i with
+  | 0 | 1 | 2 => omega
+  | _ + 3 => rfl
+
+/-! ### Fast Metadata Proof Helpers -/
+
+private def splitParityList {α : Type} : List α → List α × List α
+  | [] => ([], [])
+  | [a] => ([a], [])
+  | a :: b :: rest =>
+    let p := splitParityList rest
+    (a :: p.1, b :: p.2)
+
+private theorem buildBinLookupAux_splitParity_eq {α : Type} (xs : List α) :
+    buildBinLookupAux.splitParity xs = splitParityList xs := by
+  match xs with
+  | [] => rfl
+  | [a] => rfl
+  | a :: b :: rest =>
+    unfold buildBinLookupAux.splitParity splitParityList
+    rw [buildBinLookupAux_splitParity_eq rest]
+
+private theorem splitParityList_length {α : Type} (xs : List α) :
+    (splitParityList xs).1.length = (xs.length + 1) / 2 ∧
+      (splitParityList xs).2.length = xs.length / 2 := by
+  match xs with
+  | [] => simp [splitParityList]
+  | [a] => simp [splitParityList]
+  | a :: b :: rest =>
+    have ih := splitParityList_length rest
+    simp only [splitParityList, List.length_cons]
+    omega
+
+private theorem splitParityList_getElem? {α : Type} (xs : List α) (k : ℕ) :
+    (splitParityList xs).1[k]? = xs[2 * k]? ∧
+      (splitParityList xs).2[k]? = xs[2 * k + 1]? := by
+  match xs with
+  | [] => simp [splitParityList]
+  | [a] =>
+    cases k with
+    | zero => simp [splitParityList]
+    | succ k' => simp [splitParityList]
+  | a :: b :: rest =>
+    cases k with
+    | zero => simp [splitParityList]
+    | succ k' =>
+      have ih := splitParityList_getElem? rest k'
+      simp only [splitParityList, List.getElem?_cons_succ]
+      rw [show 2 * (k' + 1) = 2 * k' + 2 by omega]
+      simpa only [show 2 * k' + 2 + 1 = (2 * k' + 1) + 2 by omega, List.getElem?_cons_succ] using ih
+
+private theorem buildBinLookupAux_getElem? {α : Type} (dflt : α) (fuel : ℕ) (xs : List α)
+    (hfuel : xs.length ≤ 2 ^ fuel) (idx : ℕ) (hidx : idx < xs.length) :
+    (buildBinLookupAux dflt fuel xs).get idx = xs[idx]'hidx := by
+  induction fuel generalizing xs idx with
+  | zero =>
+    match xs with
+    | [] => simp at hidx
+    | [a] =>
+      have h0 : idx = 0 := by simp at hidx; omega
+      subst h0; rfl
+    | _ :: _ :: _ => simp at hfuel
+  | succ f ih =>
+    match xs with
+    | [] => simp at hidx
+    | [a] =>
+      have h0 : idx = 0 := by simp at hidx; omega
+      subst h0; rfl
+    | a :: b :: rest =>
+      unfold buildBinLookupAux
+      rw [buildBinLookupAux_splitParity_eq]
+      dsimp only
+      unfold BinLookup.get
+      have hlen := splitParityList_length (a :: b :: rest)
+      have hget := splitParityList_getElem? (a :: b :: rest) (idx / 2)
+      have hpow : 2 ^ (f + 1) = 2 * 2 ^ f := by ring
+      by_cases hmod : idx % 2 = 0
+      · have hbeq : Nat.beq (Nat.mod idx 2) 0 = true := Nat.beq_eq.mpr hmod
+        simp only [hbeq, ↓reduceIte]
+        have hlt1 : idx / 2 < (splitParityList (a :: b :: rest)).1.length := by omega
+        have hrec := ih (splitParityList (a :: b :: rest)).1 (by omega) (idx / 2) hlt1
+        change (buildBinLookupAux dflt f (splitParityList (a :: b :: rest)).1).get (idx / 2) = _
+        rw [hrec]
+        have heq := hget.1
+        rw [List.getElem?_eq_getElem hlt1, show 2 * (idx / 2) = idx by omega,
+          List.getElem?_eq_getElem hidx] at heq
+        exact Option.some.inj heq
+      · have hbeq : Nat.beq (Nat.mod idx 2) 0 = false := nat_beq_false_of_ne hmod
+        simp only [hbeq, Bool.false_eq_true, ↓reduceIte]
+        have hlt2 : idx / 2 < (splitParityList (a :: b :: rest)).2.length := by omega
+        have hrec := ih (splitParityList (a :: b :: rest)).2 (by omega) (idx / 2) hlt2
+        change (buildBinLookupAux dflt f (splitParityList (a :: b :: rest)).2).get (idx / 2) = _
+        rw [hrec]
+        have heq := hget.2
+        rw [List.getElem?_eq_getElem hlt2, show 2 * (idx / 2) + 1 = idx by omega,
+          List.getElem?_eq_getElem hidx] at heq
+        exact Option.some.inj heq
+
+/-- Linear-time check that `tree.get (off + i) = xs[i]` for every `i < xs.length`. -/
+def checkTreeRange {α : Type} [DecidableEq α] (tree : BinLookup α) : ℕ → List α → Bool
+  | _, [] => true
+  | off, x :: xs => decide (tree.get off = x) && checkTreeRange tree (off + 1) xs
+
+theorem checkTreeRange_append {α : Type} [DecidableEq α] (tree : BinLookup α)
+    (off : ℕ) (xs ys : List α)
+    (hx : checkTreeRange tree off xs = true)
+    (hy : checkTreeRange tree (off + xs.length) ys = true) :
+    checkTreeRange tree off (xs ++ ys) = true := by
+  induction xs generalizing off with
+  | nil => simpa using hy
+  | cons x rest ih =>
+    simp only [List.cons_append, checkTreeRange, Bool.and_eq_true] at hx ⊢
+    refine ⟨hx.1, ih (off + 1) hx.2 ?_⟩
+    simpa [Nat.add_assoc, Nat.add_comm 1 rest.length] using hy
+
+private theorem checkTreeRange_sound {α : Type} [DecidableEq α] (tree : BinLookup α)
+    (off : ℕ) (xs : List α) (h : checkTreeRange tree off xs = true) :
+    ∀ idx (hidx : idx < xs.length), tree.get (off + idx) = xs[idx]'hidx := by
+  induction xs generalizing off with
+  | nil => intro _ hidx; simp at hidx
+  | cons x rest ih =>
+    simp only [checkTreeRange, Bool.and_eq_true, decide_eq_true_eq] at h
+    intro idx hidx
+    cases idx with
+    | zero => simpa using h.1
+    | succ k =>
+      have hlt : k < rest.length := by simpa using hidx
+      have hrec := ih (off + 1) h.2 k hlt
+      simpa [Nat.add_assoc, Nat.add_comm 1 k] using hrec
+
+/-- Proves `checkCertMeta` using linear `checkTreeRange` verification for `cert.repsTree`. -/
+theorem checkCertMeta_of_checkTreeRange {r k : ℕ} (n : ℕ) (t degCap : Fin r → ℕ)
+    (subBounds : Fin k → (Fin r → ℕ) × ℕ) (cert : FourVertexCertData)
+    (hDeg : Nat.ble (n - 1) (∑ col : Fin r, degCap col) = true)
+    (hCols : checkColGroupValid t cert.cols = true)
+    (hRepsValid : cert.reps.all (checkRawPatValid r) = true)
+    (hRepsTree : checkTreeRange cert.repsTree 0 cert.reps = true)
+    (hColsTree : checkTreeRange cert.colsTree 0 cert.cols = true)
+    (hCaps : allBelow r (fun a => allBelow r (fun b => allBelow r (fun d =>
+      (((cert.caps.get a).get b).get d).all fun item =>
+        if hlt : item.subIdx < k then
+          let pair := subBounds ⟨item.subIdx, hlt⟩
+          checkCapItemValid t pair.1 pair.2 a b d item
+        else false))) = true) :
+    checkCertMeta n t degCap subBounds cert = true := by
+  unfold checkCertMeta
+  simp only [hDeg, hCols, hRepsValid, hCaps, Bool.true_and, Bool.and_true, Bool.and_eq_true]
+  constructor
+  · rw [allBelow_iff]
+    intro idx hidx
+    rw [List.getElem?_eq_getElem hidx]
+    have heq := checkTreeRange_sound cert.repsTree 0 cert.reps hRepsTree idx hidx
+    simpa using heq
+  · rw [allBelow_iff]
+    intro idx hidx
+    rw [List.getElem?_eq_getElem hidx]
+    have heq := checkTreeRange_sound cert.colsTree 0 cert.cols hColsTree idx hidx
+    simpa using heq
+
+/-- Proves `checkCertMeta` when `repsTree` and `colsTree` are built via `buildBinLookupAux`. -/
+theorem checkCertMeta_of_buildBinLookup {r k : ℕ} (n : ℕ) (t degCap : Fin r → ℕ)
+    (subBounds : Fin k → (Fin r → ℕ) × ℕ) (cert : FourVertexCertData)
+    (dfltR : RawPat) (fuelR : ℕ) (dfltC : Quad ℕ) (fuelC : ℕ)
+    (hDeg : Nat.ble (n - 1) (∑ col : Fin r, degCap col) = true)
+    (hCols : checkColGroupValid t cert.cols = true)
+    (hRepsValid : cert.reps.all (checkRawPatValid r) = true)
+    (hRepsTreeEq : cert.repsTree = buildBinLookupAux dfltR fuelR cert.reps)
+    (hRepsFuel : cert.reps.length ≤ 2 ^ fuelR)
+    (hColsTreeEq : cert.colsTree = buildBinLookupAux dfltC fuelC cert.cols)
+    (hColsFuel : cert.cols.length ≤ 2 ^ fuelC)
+    (hCaps : allBelow r (fun a => allBelow r (fun b => allBelow r (fun d =>
+      (((cert.caps.get a).get b).get d).all fun item =>
+        if hlt : item.subIdx < k then
+          let pair := subBounds ⟨item.subIdx, hlt⟩
+          checkCapItemValid t pair.1 pair.2 a b d item
+        else false))) = true) :
+    checkCertMeta n t degCap subBounds cert = true := by
+  unfold checkCertMeta
+  simp only [hDeg, hCols, hRepsValid, hCaps, Bool.true_and, Bool.and_true, Bool.and_eq_true]
+  constructor
+  · rw [allBelow_iff]
+    intro idx hidx
+    rw [List.getElem?_eq_getElem hidx, hRepsTreeEq]
+    exact decide_eq_true (buildBinLookupAux_getElem? dfltR fuelR cert.reps hRepsFuel idx hidx)
+  · rw [allBelow_iff]
+    intro idx hidx
+    rw [List.getElem?_eq_getElem hidx, hColsTreeEq]
+    exact decide_eq_true (buildBinLookupAux_getElem? dfltC fuelC cert.cols hColsFuel idx hidx)
+
+/-! ### Fast Paired-Permutation Orbit Positivity Checker -/
+
+/-- Sum of cap weights matching `(e2, e4, e5)` without multiplying by `n - 3` in the inner loop. -/
+def sumCapsHit (e2 e4 e5 : ℕ) : List CapNat → ℕ
+  | [] => 0
+  | item :: rest =>
+    let cur :=
+      if optMatchNat item.req0 e2 && optMatchNat item.req1 e4 &&
+         optMatchNat item.req2 e5 then item.weight else 0
+    Nat.add cur (sumCapsHit e2 e4 e5 rest)
+
+private theorem sumCapsPos_eq_mul_sumCapsHit (nMinus3 e2 e4 e5 : ℕ) (L : List CapNat) :
+    sumCapsPos nMinus3 e2 e4 e5 L = sumCapsHit e2 e4 e5 L * nMinus3 := by
+  induction L with
+  | nil => simp [sumCapsPos, sumCapsHit]
+  | cons item rest ih =>
+    unfold sumCapsPos sumCapsHit
+    dsimp only
+    rw [Nat.add_eq, Nat.add_eq, ih]
+    split_ifs <;> simp [Nat.mul_eq, Nat.add_mul]
+
+/-- Diagonal square contribution `∑ w * f(e1, e3)^2` independent of `n - 3`. -/
+def sumSqDiag (e1 e3 : ℕ) : List SqNat → ℕ
+  | [] => 0
+  | item :: rest =>
+    let f1 := (item.vec.get e1).get e3
+    Nat.add (Nat.mul item.weight (Nat.mul f1.mag f1.mag)) (sumSqDiag e1 e3 rest)
+
+/-- Cross square contribution `(pos, neg)` independent of `n - 3`, skipping zero entries. -/
+def sumSqCross (e1 e3 e2 e4 : ℕ) : List SqNat → ℕ × ℕ
+  | [] => (0, 0)
+  | item :: rest =>
+    let acc := sumSqCross e1 e3 e2 e4 rest
+    let f1 := (item.vec.get e1).get e3
+    let f2 := (item.vec.get e2).get e4
+    if Nat.beq f1.mag 0 || Nat.beq f2.mag 0 then acc
+    else
+      let term := Nat.mul item.weight (Nat.mul f1.mag f2.mag)
+      if Bool.beq f1.isNeg f2.isNeg then (acc.1, Nat.add term acc.2)
+      else (Nat.add term acc.1, acc.2)
+
+private theorem sumSqsPos_eq_mul_sumSqCross (nMinus3 e1 e2 e3 e4 : ℕ) (L : List SqNat) :
+    sumSqsPos nMinus3 e1 e2 e3 e4 L = (sumSqCross e1 e3 e2 e4 L).1 * nMinus3 := by
+  induction L with
+  | nil => simp [sumSqsPos, sumSqCross]
+  | cons item rest ih =>
+    unfold sumSqsPos sumSqCross
+    dsimp only
+    set f1 := (item.vec.get e1).get e3
+    set f2 := (item.vec.get e2).get e4
+    by_cases hz : (Nat.beq f1.mag 0 || Nat.beq f2.mag 0) = true
+    · simp only [hz, ↓reduceIte]
+      have hmul0 : f1.mag * f2.mag = 0 := by
+        simp only [Bool.or_eq_true, Nat.beq_eq] at hz
+        rcases hz with h1 | h2
+        · simp [h1]
+        · simp [h2]
+      rw [Nat.add_eq, ih]
+      split_ifs <;> simp [Nat.mul_eq, hmul0]
+    · simp only [hz, Bool.false_eq_true, ↓reduceIte]
+      rw [Nat.add_eq, ih]
+      split_ifs
+      · simp
+      · simp [Nat.add_eq, Nat.mul_eq]; ring
+
+private theorem sumSqsNeg_eq_diag_add_mul_sumSqCross (nMinus3 e1 e2 e3 e4 : ℕ) (L : List SqNat) :
+    sumSqsNeg nMinus3 e1 e2 e3 e4 L =
+      sumSqDiag e1 e3 L + (sumSqCross e1 e3 e2 e4 L).2 * nMinus3 := by
+  induction L with
+  | nil => simp [sumSqsNeg, sumSqDiag, sumSqCross]
+  | cons item rest ih =>
+    unfold sumSqsNeg sumSqDiag sumSqCross
+    dsimp only
+    set f1 := (item.vec.get e1).get e3
+    set f2 := (item.vec.get e2).get e4
+    by_cases hz : (Nat.beq f1.mag 0 || Nat.beq f2.mag 0) = true
+    · simp only [hz, ↓reduceIte]
+      have hmul0 : f1.mag * f2.mag = 0 := by
+        simp only [Bool.or_eq_true, Nat.beq_eq] at hz
+        rcases hz with h1 | h2
+        · simp [h1]
+        · simp [h2]
+      rw [Nat.add_eq, Nat.add_eq, Nat.add_eq, ih]
+      split_ifs <;> simp [Nat.mul_eq, hmul0] <;> ring
+    · simp only [hz, Bool.false_eq_true, ↓reduceIte]
+      rw [Nat.add_eq, Nat.add_eq, Nat.add_eq, ih]
+      split_ifs <;> simp [Nat.add_eq, Nat.mul_eq] <;> ring
+
+private theorem sumSqCross_symm (e1 e3 e2 e4 : ℕ) (L : List SqNat) :
+    sumSqCross e1 e3 e2 e4 L = sumSqCross e2 e4 e1 e3 L := by
+  induction L with
+  | nil => rfl
+  | cons item rest ih =>
+    unfold sumSqCross
+    dsimp only
+    rw [ih]
+    set f1 := (item.vec.get e1).get e3
+    set f2 := (item.vec.get e2).get e4
+    have hor : (Nat.beq f1.mag 0 || Nat.beq f2.mag 0) = (Nat.beq f2.mag 0 || Nat.beq f1.mag 0) :=
+      Bool.or_comm _ _
+    have hbeq : Bool.beq f1.isNeg f2.isNeg = Bool.beq f2.isNeg f1.isNeg := by
+      cases f1.isNeg <;> cases f2.isNeg <;> rfl
+    have hmul : Nat.mul f1.mag f2.mag = Nat.mul f2.mag f1.mag := by
+      simp [Nat.mul_eq, Nat.mul_comm]
+    rw [hor, hbeq, hmul]
+
+/-- Cancel common mass in a `(pos, neg)` pair of natural numbers while preserving `pos - neg`. -/
+def cancelPair (a b : ℕ) : ℕ × ℕ :=
+  if Nat.ble a b then (0, Nat.sub b a) else (Nat.sub a b, 0)
+
+private theorem cancelPair_sub (a b : ℕ) :
+    ((cancelPair a b).1 : ℤ) - ((cancelPair a b).2 : ℤ) = (a : ℤ) - (b : ℤ) := by
+  unfold cancelPair
+  cases h : Nat.ble a b
+  · have hlt : b < a := by
+      have hne : ¬ a ≤ b := fun hle => by rw [Nat.ble_eq.mpr hle] at h; exact Bool.noConfusion h
+      omega
+    simp only [Bool.false_eq_true, ↓reduceIte, Nat.sub_eq, Nat.cast_zero, sub_zero]
+    omega
+  · have hle : a ≤ b := Nat.ble_eq.mp h
+    simp only [↓reduceIte, Nat.sub_eq, Nat.cast_zero, zero_sub]
+    omega
+
+/-- Precomputed per-certificate tables factoring `n - 3` out of the orbit score loop. -/
+structure OrbitEvalTables where
+  starPair : Quad (Quad (Quad (ℕ × ℕ)))
+  caps : Quad (Quad (Quad (List CapNat)))
+  capSqNeg : Quad (Quad (Quad ℕ))
+  sqCross : Quad (Quad (Quad (Quad (Quad (ℕ × ℕ)))))
+
+def mkOrbitEvalTables (sPos sNeg : Quad (Quad (Quad ℕ)))
+    (caps : Quad (Quad (Quad (List CapNat)))) (sqs : Quad (List SqNat)) : OrbitEvalTables :=
+  { starPair := Quad.ofFn fun e0 => Quad.ofFn fun e1 => Quad.ofFn fun e2 =>
+      cancelPair (Nat.add (((sPos.get e0).get e1).get e2) (((sPos.get e0).get e2).get e1))
+                 (Nat.add (((sNeg.get e0).get e1).get e2) (((sNeg.get e0).get e2).get e1))
+    caps := caps
+    capSqNeg := Quad.ofFn fun e0 => Quad.ofFn fun e1 => Quad.ofFn fun e3 =>
+      Nat.add (sumCapsNeg (((caps.get e0).get e1).get e3)) (sumSqDiag e1 e3 (sqs.get e0))
+    sqCross := sqs.map fun L =>
+      Quad.ofFn fun e1 => Quad.ofFn fun e3 => Quad.ofFn fun e2 => Quad.ofFn fun e4 =>
+        let pn := sumSqCross e1 e3 e2 e4 L
+        cancelPair pn.1 pn.2 }
+
+structure OrbAcc where
+  constPos : ℕ
+  constNeg : ℕ
+  linPos : ℕ
+  linNeg : ℕ
+
+private def OrbAcc.toInt (nMinus3 : ℕ) (a : OrbAcc) : ℤ :=
+  ((a.constPos : ℤ) - (a.constNeg : ℤ)) +
+    (nMinus3 : ℤ) * ((a.linPos : ℤ) - (a.linNeg : ℤ))
+
+def addPairScore (tbl : OrbitEvalTables) (e0 e1 e2 e3 e4 e5 : ℕ) (acc : OrbAcc) : OrbAcc :=
+  let st := ((tbl.starPair.get e0).get e1).get e2
+  let cn := Nat.add (((tbl.capSqNeg.get e0).get e1).get e3) (((tbl.capSqNeg.get e0).get e2).get e4)
+  let ch := Nat.add (sumCapsHit e2 e4 e5 (((tbl.caps.get e0).get e1).get e3))
+                    (sumCapsHit e1 e3 e5 (((tbl.caps.get e0).get e2).get e4))
+  let sq0 := tbl.sqCross.get e0
+  let cr :=
+    if Nat.blt e2 e1 || (Nat.beq e1 e2 && Nat.blt e4 e3) then
+      (((sq0.get e2).get e4).get e1).get e3
+    else
+      (((sq0.get e1).get e3).get e2).get e4
+  { constPos := Nat.add acc.constPos st.1
+    constNeg := Nat.add acc.constNeg (Nat.add st.2 cn)
+    linPos := Nat.add acc.linPos (Nat.add ch (Nat.add cr.1 cr.1))
+    linNeg := Nat.add acc.linNeg (Nat.add cr.2 cr.2) }
+
+private theorem sumSqDiag_clamp (e1 e3 : ℕ) (L : List SqNat) :
+    (∀ n ≥ 3, sumSqDiag n e3 L = sumSqDiag 3 e3 L) ∧
+      (∀ n ≥ 3, sumSqDiag e1 n L = sumSqDiag e1 3 L) := by
+  induction L with
+  | nil => simp [sumSqDiag]
+  | cons item rest ih =>
+    constructor
+    · intro n hn
+      unfold sumSqDiag
+      rw [Quad.get_ge_three item.vec hn, ih.1 n hn]
+    · intro n hn
+      unfold sumSqDiag
+      rw [Quad.get_ge_three (item.vec.get e1) hn, ih.2 n hn]
+
+private theorem sumSqCross_clamp (e1 e3 e2 e4 : ℕ) (L : List SqNat) :
+    (∀ n ≥ 3, sumSqCross n e3 e2 e4 L = sumSqCross 3 e3 e2 e4 L) ∧
+      (∀ n ≥ 3, sumSqCross e1 n e2 e4 L = sumSqCross e1 3 e2 e4 L) ∧
+      (∀ n ≥ 3, sumSqCross e1 e3 n e4 L = sumSqCross e1 e3 3 e4 L) ∧
+      (∀ n ≥ 3, sumSqCross e1 e3 e2 n L = sumSqCross e1 e3 e2 3 L) := by
+  induction L with
+  | nil => simp [sumSqCross]
+  | cons item rest ih =>
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro n hn; unfold sumSqCross; rw [Quad.get_ge_three item.vec hn, ih.1 n hn]
+    · intro n hn; unfold sumSqCross; rw [Quad.get_ge_three (item.vec.get e1) hn, ih.2.1 n hn]
+    · intro n hn; unfold sumSqCross; rw [Quad.get_ge_three item.vec hn, ih.2.2.1 n hn]
+    · intro n hn; unfold sumSqCross; rw [Quad.get_ge_three (item.vec.get e2) hn, ih.2.2.2 n hn]
+
+private theorem addPairScore_toInt (nMinus3 : ℕ) (cert : FourVertexCertData)
+    (e0 e1 e2 e3 e4 e5 : ℕ) (acc : OrbAcc) :
+    (addPairScore (mkOrbitEvalTables cert.sPos cert.sNeg cert.caps cert.sqs)
+        e0 e1 e2 e3 e4 e5 acc).toInt nMinus3 =
+      acc.toInt nMinus3 +
+        rawScoreInt nMinus3 cert ⟨e0, e1, e2, e3, e4, e5⟩ +
+        rawScoreInt nMinus3 cert ⟨e0, e2, e1, e4, e3, e5⟩ := by
+  set tbl := mkOrbitEvalTables cert.sPos cert.sNeg cert.caps cert.sqs
+  have hStar : ((tbl.starPair.get e0).get e1).get e2 =
+      cancelPair (Nat.add (((cert.sPos.get e0).get e1).get e2) (((cert.sPos.get e0).get e2).get e1))
+                 (Nat.add (((cert.sNeg.get e0).get e1).get e2) (((cert.sNeg.get e0).get e2).get e1)) := by
+    simp only [tbl, mkOrbitEvalTables]
+    rw [Quad.get_ofFn_eq _ e0 (fun n hn => by
+          congr 1; funext a; congr 1; funext b
+          rw [Quad.get_ge_three cert.sPos hn, Quad.get_ge_three cert.sNeg hn]),
+        Quad.get_ofFn_eq _ e1 (fun n hn => by
+          congr 1; funext b
+          rw [Quad.get_ge_three (cert.sPos.get e0) hn, Quad.get_ge_three (cert.sNeg.get e0) hn,
+            Quad.get_ge_three ((cert.sPos.get e0).get b) hn,
+            Quad.get_ge_three ((cert.sNeg.get e0).get b) hn]),
+        Quad.get_ofFn_eq _ e2 (fun n hn => by
+          rw [Quad.get_ge_three ((cert.sPos.get e0).get e1) hn,
+            Quad.get_ge_three ((cert.sNeg.get e0).get e1) hn,
+            Quad.get_ge_three (cert.sPos.get e0) hn, Quad.get_ge_three (cert.sNeg.get e0) hn])]
+  have hCapSq : ∀ a b : ℕ, ((tbl.capSqNeg.get e0).get a).get b =
+      Nat.add (sumCapsNeg (((cert.caps.get e0).get a).get b)) (sumSqDiag a b (cert.sqs.get e0)) := by
+    intro a b
+    simp only [tbl, mkOrbitEvalTables]
+    rw [Quad.get_ofFn_eq _ e0 (fun n hn => by
+          congr 1; funext u; congr 1; funext v
+          rw [Quad.get_ge_three cert.caps hn, Quad.get_ge_three cert.sqs hn]),
+        Quad.get_ofFn_eq _ a (fun n hn => by
+          congr 1; funext v
+          rw [Quad.get_ge_three (cert.caps.get e0) hn, (sumSqDiag_clamp n v _).1 n hn]),
+        Quad.get_ofFn_eq _ b (fun n hn => by
+          rw [Quad.get_ge_three ((cert.caps.get e0).get a) hn, (sumSqDiag_clamp a n _).2 n hn])]
+  have hCross : ∀ a b c d : ℕ, ((((tbl.sqCross.get e0).get a).get b).get c).get d =
+      cancelPair (sumSqCross a b c d (cert.sqs.get e0)).1
+                 (sumSqCross a b c d (cert.sqs.get e0)).2 := by
+    intro a b c d
+    simp only [tbl, mkOrbitEvalTables, Quad.get_map]
+    rw [Quad.get_ofFn_eq _ a (fun n hn => by
+          congr 1; funext u; congr 1; funext v; congr 1; funext w
+          rw [(sumSqCross_clamp n u v w _).1 n hn]),
+        Quad.get_ofFn_eq _ b (fun n hn => by
+          congr 1; funext v; congr 1; funext w
+          rw [(sumSqCross_clamp a n v w _).2.1 n hn]),
+        Quad.get_ofFn_eq _ c (fun n hn => by
+          congr 1; funext w
+          rw [(sumSqCross_clamp a b n w _).2.2.1 n hn]),
+        Quad.get_ofFn_eq _ d (fun n hn => by
+          rw [(sumSqCross_clamp a b c n _).2.2.2 n hn])]
+  have hCrSub :
+      let sq0 := tbl.sqCross.get e0
+      let cr :=
+        if Nat.blt e2 e1 || (Nat.beq e1 e2 && Nat.blt e4 e3) then
+          (((sq0.get e2).get e4).get e1).get e3
+        else
+          (((sq0.get e1).get e3).get e2).get e4
+      (cr.1 : ℤ) - (cr.2 : ℤ) =
+        ((sumSqCross e1 e3 e2 e4 (cert.sqs.get e0)).1 : ℤ) -
+        ((sumSqCross e1 e3 e2 e4 (cert.sqs.get e0)).2 : ℤ) := by
+    dsimp only
+    split_ifs
+    · rw [hCross e2 e4 e1 e3, cancelPair_sub, sumSqCross_symm e2 e4 e1 e3]
+    · rw [hCross e1 e3 e2 e4, cancelPair_sub]
+  unfold addPairScore OrbAcc.toInt rawScoreInt rawPosNat rawNegNat
+  dsimp only
+  rw [hStar, hCapSq e1 e3, hCapSq e2 e4]
+  have hCapsEq : tbl.caps = cert.caps := rfl
+  rw [hCapsEq]
+  have hst := cancelPair_sub
+    (Nat.add (((cert.sPos.get e0).get e1).get e2) (((cert.sPos.get e0).get e2).get e1))
+    (Nat.add (((cert.sNeg.get e0).get e1).get e2) (((cert.sNeg.get e0).get e2).get e1))
+  simp only [Nat.add_eq, Nat.cast_add,
+    sumCapsPos_eq_mul_sumCapsHit, sumSqsPos_eq_mul_sumSqCross,
+    sumSqsNeg_eq_diag_add_mul_sumSqCross, sumSqCross_symm e2 e4 e1 e3] at hst ⊢
+  have hcr : ((if Nat.blt e2 e1 || (Nat.beq e1 e2 && Nat.blt e4 e3) then
+      ((((tbl.sqCross.get e0).get e2).get e4).get e1).get e3
+    else ((((tbl.sqCross.get e0).get e1).get e3).get e2).get e4).1 : ℤ) -
+    ((if Nat.blt e2 e1 || (Nat.beq e1 e2 && Nat.blt e4 e3) then
+      ((((tbl.sqCross.get e0).get e2).get e4).get e1).get e3
+    else ((((tbl.sqCross.get e0).get e1).get e3).get e2).get e4).2 : ℤ) =
+    ((sumSqCross e1 e3 e2 e4 (cert.sqs.get e0)).1 : ℤ) -
+    ((sumSqCross e1 e3 e2 e4 (cert.sqs.get e0)).2 : ℤ) := hCrSub
+  have hcrMul :
+      (nMinus3 : ℤ) *
+        (((if Nat.blt e2 e1 || (Nat.beq e1 e2 && Nat.blt e4 e3) then
+            ((((tbl.sqCross.get e0).get e2).get e4).get e1).get e3
+          else ((((tbl.sqCross.get e0).get e1).get e3).get e2).get e4).1 : ℤ) -
+         ((if Nat.blt e2 e1 || (Nat.beq e1 e2 && Nat.blt e4 e3) then
+            ((((tbl.sqCross.get e0).get e2).get e4).get e1).get e3
+          else ((((tbl.sqCross.get e0).get e1).get e3).get e2).get e4).2 : ℤ)) =
+      (nMinus3 : ℤ) *
+        (((sumSqCross e1 e3 e2 e4 (cert.sqs.get e0)).1 : ℤ) -
+         ((sumSqCross e1 e3 e2 e4 (cert.sqs.get e0)).2 : ℤ)) :=
+    congrArg ((nMinus3 : ℤ) * ·) hcr
+  push_cast
+  linarith [hst, hcrMul]
+
+def addAllPairs24 (tbl : OrbitEvalTables) (a0 a1 a2 a3 a4 a5 : ℕ) (acc : OrbAcc) : OrbAcc :=
+  let acc := addPairScore tbl a0 a1 a2 a3 a4 a5 acc
+  let acc := addPairScore tbl a1 a0 a2 a3 a5 a4 acc
+  let acc := addPairScore tbl a2 a0 a1 a4 a5 a3 acc
+  let acc := addPairScore tbl a0 a3 a4 a1 a2 a5 acc
+  let acc := addPairScore tbl a3 a0 a4 a1 a5 a2 acc
+  let acc := addPairScore tbl a4 a0 a3 a2 a5 a1 acc
+  let acc := addPairScore tbl a1 a3 a5 a0 a2 a4 acc
+  let acc := addPairScore tbl a3 a1 a5 a0 a4 a2 acc
+  let acc := addPairScore tbl a5 a1 a3 a2 a4 a0 acc
+  let acc := addPairScore tbl a2 a4 a5 a0 a1 a3 acc
+  let acc := addPairScore tbl a4 a2 a5 a0 a3 a1 acc
+  addPairScore tbl a5 a2 a4 a1 a3 a0 acc
+
+private theorem addAllPairs24_toInt (nMinus3 : ℕ) (cert : FourVertexCertData)
+    (cm : Quad ℕ) (rep : RawPat) (acc : OrbAcc) :
+    (addAllPairs24 (mkOrbitEvalTables cert.sPos cert.sNeg cert.caps cert.sqs)
+        (cm.get rep.e0) (cm.get rep.e1) (cm.get rep.e2)
+        (cm.get rep.e3) (cm.get rep.e4) (cm.get rep.e5) acc).toInt nMinus3 =
+      acc.toInt nMinus3 +
+        (allRawVps.map fun vp => rawScoreInt nMinus3 cert (applyPermAndCol cm vp rep)).sum := by
+  have hall : allRawVps =
+      [⟨0, 1, 2, 3, 4, 5⟩, ⟨0, 2, 1, 4, 3, 5⟩, ⟨1, 0, 2, 3, 5, 4⟩, ⟨1, 2, 0, 5, 3, 4⟩,
+       ⟨2, 0, 1, 4, 5, 3⟩, ⟨2, 1, 0, 5, 4, 3⟩, ⟨0, 3, 4, 1, 2, 5⟩, ⟨0, 4, 3, 2, 1, 5⟩,
+       ⟨3, 0, 4, 1, 5, 2⟩, ⟨3, 4, 0, 5, 1, 2⟩, ⟨4, 0, 3, 2, 5, 1⟩, ⟨4, 3, 0, 5, 2, 1⟩,
+       ⟨1, 3, 5, 0, 2, 4⟩, ⟨1, 5, 3, 2, 0, 4⟩, ⟨3, 1, 5, 0, 4, 2⟩, ⟨3, 5, 1, 4, 0, 2⟩,
+       ⟨5, 1, 3, 2, 4, 0⟩, ⟨5, 3, 1, 4, 2, 0⟩, ⟨2, 4, 5, 0, 1, 3⟩, ⟨2, 5, 4, 1, 0, 3⟩,
+       ⟨4, 2, 5, 0, 3, 1⟩, ⟨4, 5, 2, 3, 0, 1⟩, ⟨5, 2, 4, 1, 3, 0⟩, ⟨5, 4, 2, 3, 1, 0⟩] := rfl
+  rw [hall]
+  unfold addAllPairs24
+  simp only [addPairScore_toInt, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    applyPermAndCol, RawPat.atIdx]
+  ring
+
+def evalOrbitCols (tbl : OrbitEvalTables) (rep : RawPat) : List (Quad ℕ) → OrbAcc → OrbAcc
+  | [], acc => acc
+  | cm :: rest, acc =>
+    evalOrbitCols tbl rep rest
+      (addAllPairs24 tbl (cm.get rep.e0) (cm.get rep.e1) (cm.get rep.e2)
+        (cm.get rep.e3) (cm.get rep.e4) (cm.get rep.e5) acc)
+
+private theorem evalOrbitCols_toInt (nMinus3 : ℕ) (cert : FourVertexCertData)
+    (rep : RawPat) (cols : List (Quad ℕ)) (acc : OrbAcc) :
+    (evalOrbitCols (mkOrbitEvalTables cert.sPos cert.sNeg cert.caps cert.sqs) rep cols acc).toInt nMinus3 =
+      acc.toInt nMinus3 +
+        (cols.map fun cm =>
+          (allRawVps.map fun vp => rawScoreInt nMinus3 cert (applyPermAndCol cm vp rep)).sum).sum := by
+  induction cols generalizing acc with
+  | nil => simp [evalOrbitCols]
+  | cons cm rest ih =>
+    unfold evalOrbitCols
+    rw [ih, addAllPairs24_toInt, List.map_cons, List.sum_cons]
+    ring
+
+/-- Fast paired-permutation orbit positivity checker using precomputed `OrbitEvalTables`. -/
+def checkOrbitsWithTables (nMinus3 : ℕ) (tbl : OrbitEvalTables) (cols : List (Quad ℕ)) :
+    List RawPat → Bool
+  | [] => true
+  | rep :: rest =>
+    let acc := evalOrbitCols tbl rep cols ⟨0, 0, 0, 0⟩
+    let pos := Nat.add acc.constPos (Nat.mul nMinus3 acc.linPos)
+    let neg := Nat.add acc.constNeg (Nat.mul nMinus3 acc.linNeg)
+    match Nat.blt neg pos with
+    | true => checkOrbitsWithTables nMinus3 tbl cols rest
+    | false => false
+
+/-- Fast orbit positivity checker computing tables once per list of representatives. -/
+def checkOrbitsOpt (nMinus3 : ℕ) (sPos sNeg : Quad (Quad (Quad ℕ)))
+    (caps : Quad (Quad (Quad (List CapNat)))) (sqs : Quad (List SqNat))
+    (cols : List (Quad ℕ)) (reps : List RawPat) : Bool :=
+  checkOrbitsWithTables nMinus3 (mkOrbitEvalTables sPos sNeg caps sqs) cols reps
+
+private theorem checkOrbitsFast_of_symScorePos {nMinus3 : ℕ} {cert : FourVertexCertData}
+    {rs : List RawPat} (h : ∀ rep ∈ rs, 0 < symScoreList nMinus3 cert rep) :
+    checkOrbitsFast nMinus3 cert.sPos cert.sNeg cert.caps cert.sqs
+      cert.cols allRawVps rs = true := by
+  unfold checkOrbitsFast
+  set cn := cert.caps.map (fun q1 => q1.map (fun q2 => q2.map sumCapsNeg))
+  have hNegEq : ∀ p : RawPat,
+      Nat.add (((cert.sNeg.get p.e0).get p.e1).get p.e2)
+        (Nat.add (((cn.get p.e0).get p.e1).get p.e3)
+          (sumSqsNeg nMinus3 p.e1 p.e2 p.e3 p.e4 (cert.sqs.get p.e0))) =
+      rawNegNat nMinus3 cert.sNeg cert.caps cert.sqs p := fun p => by
+    simp only [cn, rawNegNat, Quad.get_map]
+  induction rs with
+  | nil => rfl
+  | cons rep rest ih =>
+    unfold checkOrbitsFast.checkOrbitsLoop
+    dsimp only
+    simp_rw [hNegEq]
+    have hpos : 0 < symScoreList nMinus3 cert rep := h rep List.mem_cons_self
+    have hinner : ∀ cm : Quad ℕ,
+        ((allRawVps.foldr (fun vp a => Nat.add (rawPosNat nMinus3 cert.sPos cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0 : ℕ) : ℤ) -
+        ((allRawVps.foldr (fun vp a => Nat.add (rawNegNat nMinus3 cert.sNeg cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0 : ℕ) : ℤ) =
+        (allRawVps.map (fun vp => rawScoreInt nMinus3 cert (applyPermAndCol cm vp rep))).sum :=
+      fun cm => foldr_natAdd_sub allRawVps _ _
+    have hsub :
+        ((cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawPosNat nMinus3 cert.sPos cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0 : ℕ) : ℤ) -
+        ((cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawNegNat nMinus3 cert.sNeg cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0 : ℕ) : ℤ) =
+        symScoreList nMinus3 cert rep := by
+      rw [foldr_natAdd_sub]
+      unfold symScoreList
+      simp only [hinner]
+    have hlt :
+        cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawNegNat nMinus3 cert.sNeg cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0 <
+        cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawPosNat nMinus3 cert.sPos cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0 := by
+      omega
+    have hblt : Nat.blt
+        (cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawNegNat nMinus3 cert.sNeg cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0)
+        (cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawPosNat nMinus3 cert.sPos cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0) = true :=
+      Nat.blt_eq.mpr hlt
+    change (match Nat.blt
+        (cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawNegNat nMinus3 cert.sNeg cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0)
+        (cert.cols.foldr (fun cm acc => Nat.add (allRawVps.foldr (fun vp a =>
+          Nat.add (rawPosNat nMinus3 cert.sPos cert.caps cert.sqs (applyPermAndCol cm vp rep)) a) 0) acc) 0) with
+      | true => checkOrbitsFast.checkOrbitsLoop nMinus3 cert.sPos cert.sNeg cert.caps cn cert.sqs cert.cols allRawVps rest
+      | false => false) = true
+    rw [hblt]
+    exact ih (fun r hr => h r (List.mem_cons_of_mem _ hr))
+
+/-- Converts a `checkOrbitsOpt` proof into `checkOrbitsFast = true`. -/
+theorem checkOrbitsFast_of_opt {nMinus3 : ℕ} {sPos sNeg : Quad (Quad (Quad ℕ))}
+    {caps : Quad (Quad (Quad (List CapNat)))} {sqs : Quad (List SqNat)}
+    {cols : List (Quad ℕ)} {reps : List RawPat}
+    (h : checkOrbitsOpt nMinus3 sPos sNeg caps sqs cols reps = true) :
+    checkOrbitsFast nMinus3 sPos sNeg caps sqs cols allRawVps reps = true := by
+  let cert : FourVertexCertData :=
+    ⟨sPos, sNeg, caps, sqs, cols, reps, .leaf ⟨0, 0, 0, 0, 0, 0⟩, .leaf idQuad,
+      ⟨⟨⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩⟩,
+       ⟨⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩⟩,
+       ⟨⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩⟩,
+       ⟨⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩,
+        ⟨⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩⟩⟩⟩
+  refine checkOrbitsFast_of_symScorePos (cert := cert) ?_
+  unfold checkOrbitsOpt at h
+  suffices hloop : ∀ rs : List RawPat,
+      checkOrbitsWithTables nMinus3 (mkOrbitEvalTables cert.sPos cert.sNeg cert.caps cert.sqs)
+        cert.cols rs = true →
+      ∀ rep ∈ rs, 0 < symScoreList nMinus3 cert rep from
+    hloop reps h
+  intro rs
+  induction rs with
+  | nil => intro _ _ hm; exact (List.not_mem_nil hm).elim
+  | cons hd tl ih =>
+    intro hcons rep hmem
+    unfold checkOrbitsWithTables at hcons
+    set acc := evalOrbitCols (mkOrbitEvalTables cert.sPos cert.sNeg cert.caps cert.sqs) hd cert.cols ⟨0, 0, 0, 0⟩
+    change (match Nat.blt (Nat.add acc.constNeg (Nat.mul nMinus3 acc.linNeg))
+        (Nat.add acc.constPos (Nat.mul nMinus3 acc.linPos)) with
+      | true => checkOrbitsWithTables nMinus3 (mkOrbitEvalTables cert.sPos cert.sNeg cert.caps cert.sqs) cert.cols tl
+      | false => false) = true at hcons
+    cases hblt : Nat.blt (Nat.add acc.constNeg (Nat.mul nMinus3 acc.linNeg))
+        (Nat.add acc.constPos (Nat.mul nMinus3 acc.linPos))
+    · rw [hblt] at hcons; exact Bool.noConfusion hcons
+    · rw [hblt] at hcons
+      rcases List.mem_cons.mp hmem with rfl | htl
+      · have hlt : acc.constNeg + nMinus3 * acc.linNeg < acc.constPos + nMinus3 * acc.linPos := by
+          simpa [Nat.add_eq, Nat.mul_eq] using Nat.blt_eq.mp hblt
+        have hval := evalOrbitCols_toInt nMinus3 cert rep cert.cols ⟨0, 0, 0, 0⟩
+        have hzero : (⟨0, 0, 0, 0⟩ : OrbAcc).toInt nMinus3 = 0 := by simp [OrbAcc.toInt]
+        rw [hzero, zero_add] at hval
+        change acc.toInt nMinus3 = symScoreList nMinus3 cert rep at hval
+        rw [← hval]
+        unfold OrbAcc.toInt
+        have hcast : ((acc.constNeg + nMinus3 * acc.linNeg : ℕ) : ℤ) <
+            ((acc.constPos + nMinus3 * acc.linPos : ℕ) : ℤ) := Nat.cast_lt.mpr hlt
+        push_cast at hcast
+        linarith
+      · exact ih hcons rep htl
+
+/-! ### Fast Sliced Witness Coverage Checkers -/
+
+/-- Direct `Nat`-based forbidden clique check for a single color `c` with clique threshold `m`. -/
+def forbidsColorNat (m c e0 e1 e2 e3 e4 e5 : ℕ) : Bool :=
+  if Nat.beq m 0 || Nat.beq m 1 then true
+  else if Nat.beq m 2 then
+    Nat.beq e0 c || Nat.beq e1 c || Nat.beq e2 c ||
+    Nat.beq e3 c || Nat.beq e4 c || Nat.beq e5 c
+  else if Nat.beq m 3 then
+    (Nat.beq e0 c && Nat.beq e1 c && Nat.beq e3 c) ||
+    (Nat.beq e0 c && Nat.beq e2 c && Nat.beq e4 c) ||
+    (Nat.beq e1 c && Nat.beq e2 c && Nat.beq e5 c) ||
+    (Nat.beq e3 c && Nat.beq e4 c && Nat.beq e5 c)
+  else if Nat.beq m 4 then
+    Nat.beq e0 c && Nat.beq e1 c && Nat.beq e2 c &&
+    Nat.beq e3 c && Nat.beq e4 c && Nat.beq e5 c
+  else false
+
+/-- Direct `24`-way vertex-permutation and color-relabeling application without `allRawVpsTree`. -/
+def applyVpCol (cm : Quad ℕ) (vi : ℕ) (rep : RawPat) : RawPat :=
+  match vi with
+  | 0 => ⟨cm.get rep.e0, cm.get rep.e1, cm.get rep.e2, cm.get rep.e3, cm.get rep.e4, cm.get rep.e5⟩
+  | 1 => ⟨cm.get rep.e0, cm.get rep.e2, cm.get rep.e1, cm.get rep.e4, cm.get rep.e3, cm.get rep.e5⟩
+  | 2 => ⟨cm.get rep.e1, cm.get rep.e0, cm.get rep.e2, cm.get rep.e3, cm.get rep.e5, cm.get rep.e4⟩
+  | 3 => ⟨cm.get rep.e1, cm.get rep.e2, cm.get rep.e0, cm.get rep.e5, cm.get rep.e3, cm.get rep.e4⟩
+  | 4 => ⟨cm.get rep.e2, cm.get rep.e0, cm.get rep.e1, cm.get rep.e4, cm.get rep.e5, cm.get rep.e3⟩
+  | 5 => ⟨cm.get rep.e2, cm.get rep.e1, cm.get rep.e0, cm.get rep.e5, cm.get rep.e4, cm.get rep.e3⟩
+  | 6 => ⟨cm.get rep.e0, cm.get rep.e3, cm.get rep.e4, cm.get rep.e1, cm.get rep.e2, cm.get rep.e5⟩
+  | 7 => ⟨cm.get rep.e0, cm.get rep.e4, cm.get rep.e3, cm.get rep.e2, cm.get rep.e1, cm.get rep.e5⟩
+  | 8 => ⟨cm.get rep.e3, cm.get rep.e0, cm.get rep.e4, cm.get rep.e1, cm.get rep.e5, cm.get rep.e2⟩
+  | 9 => ⟨cm.get rep.e3, cm.get rep.e4, cm.get rep.e0, cm.get rep.e5, cm.get rep.e1, cm.get rep.e2⟩
+  | 10 => ⟨cm.get rep.e4, cm.get rep.e0, cm.get rep.e3, cm.get rep.e2, cm.get rep.e5, cm.get rep.e1⟩
+  | 11 => ⟨cm.get rep.e4, cm.get rep.e3, cm.get rep.e0, cm.get rep.e5, cm.get rep.e2, cm.get rep.e1⟩
+  | 12 => ⟨cm.get rep.e1, cm.get rep.e3, cm.get rep.e5, cm.get rep.e0, cm.get rep.e2, cm.get rep.e4⟩
+  | 13 => ⟨cm.get rep.e1, cm.get rep.e5, cm.get rep.e3, cm.get rep.e2, cm.get rep.e0, cm.get rep.e4⟩
+  | 14 => ⟨cm.get rep.e3, cm.get rep.e1, cm.get rep.e5, cm.get rep.e0, cm.get rep.e4, cm.get rep.e2⟩
+  | 15 => ⟨cm.get rep.e3, cm.get rep.e5, cm.get rep.e1, cm.get rep.e4, cm.get rep.e0, cm.get rep.e2⟩
+  | 16 => ⟨cm.get rep.e5, cm.get rep.e1, cm.get rep.e3, cm.get rep.e2, cm.get rep.e4, cm.get rep.e0⟩
+  | 17 => ⟨cm.get rep.e5, cm.get rep.e3, cm.get rep.e1, cm.get rep.e4, cm.get rep.e2, cm.get rep.e0⟩
+  | 18 => ⟨cm.get rep.e2, cm.get rep.e4, cm.get rep.e5, cm.get rep.e0, cm.get rep.e1, cm.get rep.e3⟩
+  | 19 => ⟨cm.get rep.e2, cm.get rep.e5, cm.get rep.e4, cm.get rep.e1, cm.get rep.e0, cm.get rep.e3⟩
+  | 20 => ⟨cm.get rep.e4, cm.get rep.e2, cm.get rep.e5, cm.get rep.e0, cm.get rep.e3, cm.get rep.e1⟩
+  | 21 => ⟨cm.get rep.e4, cm.get rep.e5, cm.get rep.e2, cm.get rep.e3, cm.get rep.e0, cm.get rep.e1⟩
+  | 22 => ⟨cm.get rep.e5, cm.get rep.e2, cm.get rep.e4, cm.get rep.e1, cm.get rep.e3, cm.get rep.e0⟩
+  | _ => ⟨cm.get rep.e5, cm.get rep.e4, cm.get rep.e2, cm.get rep.e3, cm.get rep.e1, cm.get rep.e0⟩
+
+private theorem applyVpCol_eq (cm : Quad ℕ) (vi : ℕ) (hvi : vi < 24) (rep : RawPat) :
+    applyVpCol cm vi rep = applyPermAndCol cm (allRawVpsTree.get vi) rep := by
+  have hk := allRawVpsTree_get ⟨vi, hvi⟩
+  rw [hk]
+  rcases (by omega :
+      vi = 0 ∨ vi = 1 ∨ vi = 2 ∨ vi = 3 ∨ vi = 4 ∨ vi = 5 ∨
+      vi = 6 ∨ vi = 7 ∨ vi = 8 ∨ vi = 9 ∨ vi = 10 ∨ vi = 11 ∨
+      vi = 12 ∨ vi = 13 ∨ vi = 14 ∨ vi = 15 ∨ vi = 16 ∨ vi = 17 ∨
+      vi = 18 ∨ vi = 19 ∨ vi = 20 ∨ vi = 21 ∨ vi = 22 ∨ vi = 23) with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+
+/-- Fast witness leaf check using a caller-supplied `forbids` function and `applyVpCol`. -/
+def checkWitnessLeafFast (forbids : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool) (numReps numCols : ℕ)
+    (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 e1 e2 e3 e4 e5 code : ℕ) : Bool :=
+  if Nat.beq code 65535 then forbids e0 e1 e2 e3 e4 e5
+  else
+    let ri := Nat.div code 256
+    let rem := Nat.mod code 256
+    let ci := Nat.div rem 32
+    let vi := Nat.mod rem 32
+    if Nat.blt ri numReps && Nat.blt ci numCols && Nat.blt vi 24 then
+      RawPat.beq (applyVpCol (cols.get ci) vi (reps.get ri)) ⟨e0, e1, e2, e3, e4, e5⟩
+    else false
+
+private theorem checkWitnessLeafFast_eq {r : ℕ} (t : Fin r → ℕ)
+    (forbids : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool)
+    (hforb : ∀ e0 e1 e2 e3 e4 e5, forbids e0 e1 e2 e3 e4 e5 = forbidsRaw t ⟨e0, e1, e2, e3, e4, e5⟩)
+    (numReps numCols : ℕ) (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 e1 e2 e3 e4 e5 code : ℕ) (h4 : e4 < r) (h5 : e5 < r) :
+    checkWitnessLeafFast forbids numReps numCols reps cols e0 e1 e2 e3 e4 e5 code =
+      checkWitnessLeaf t numReps numCols reps cols allRawVpsTree e0 e1 e2 e3 e4 e5 code := by
+  unfold checkWitnessLeafFast checkWitnessLeaf
+  have hge : (Nat.ble r e4 || Nat.ble r e5) = false := by
+    rw [nat_ble_false_of_lt h4, nat_ble_false_of_lt h5]; rfl
+  rw [hge]
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  by_cases hc : Nat.beq code 65535 = true
+  · simp only [hc, ↓reduceIte, hforb]
+  · simp only [hc, Bool.false_eq_true, ↓reduceIte]
+    set ri := Nat.div code 256
+    set rem := Nat.mod code 256
+    set ci := Nat.div rem 32
+    set vi := Nat.mod rem 32
+    by_cases hbd : (Nat.blt ri numReps && Nat.blt ci numCols && Nat.blt vi 24) = true
+    · simp only [hbd, ↓reduceIte, Bool.true_and]
+      have hvi : vi < 24 := by
+        simp only [Bool.and_eq_true, Nat.blt_eq] at hbd
+        exact hbd.2
+      rw [applyVpCol_eq _ vi hvi]
+    · simp only [hbd, Bool.false_eq_true, ↓reduceIte, Bool.false_and]
+
+/-- Fast `3`-color witness block check (only tests the `3 × 3 = 9` active `(e4, e5)` pairs). -/
+def checkWitnessBlock3 (t0 t1 t2 numReps numCols : ℕ)
+    (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 e1 e2 e3 packed : ℕ) : Bool :=
+  let forb (a0 a1 a2 a3 a4 a5 : ℕ) : Bool :=
+    forbidsColorNat t0 0 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t1 1 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t2 2 a0 a1 a2 a3 a4 a5
+  let checkRow (e4 w : ℕ) : Option ℕ :=
+    if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 0 (Nat.mod w 65536) then
+      let w1 := Nat.div w 65536
+      if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 1 (Nat.mod w1 65536) then
+        let w2 := Nat.div w1 65536
+        if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 2 (Nat.mod w2 65536) then
+          some (Nat.div (Nat.div w2 65536) 65536)
+        else none
+      else none
+    else none
+  match checkRow 0 packed with
+  | none => false
+  | some r1 =>
+    match checkRow 1 r1 with
+    | none => false
+    | some r2 =>
+      match checkRow 2 r2 with
+      | none => false
+      | some _ => true
+
+/-- Fast `3`-color witness slice for a fixed `e0 ∈ {0, 1, 2}`. -/
+def checkWitnessSlice3 (t0 t1 t2 numReps numCols : ℕ)
+    (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 : ℕ) (slice : Quad (Quad (Quad ℕ))) : Bool :=
+  let checkE1 (e1 : ℕ) (q1 : Quad (Quad ℕ)) : Bool :=
+    let checkE2 (e2 : ℕ) (q2 : Quad ℕ) : Bool :=
+      checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 e2 0 q2.b0 &&
+      checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 e2 1 q2.b1 &&
+      checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 e2 2 q2.b2
+    checkE2 0 q1.b0 && checkE2 1 q1.b1 && checkE2 2 q1.b2
+  checkE1 0 slice.b0 && checkE1 1 slice.b1 && checkE1 2 slice.b2
+
+private theorem stepQuad_congr {α : Type} {f g : ℕ → α → Option α}
+    (h : ∀ i < 4, ∀ st, f i st = g i st) (st : α) :
+    stepQuad f st = stepQuad g st := by
+  unfold stepQuad
+  rw [h 0 (by omega)]
+  cases g 0 st with
+  | none => rfl
+  | some s1 =>
+    dsimp only
+    rw [h 1 (by omega)]
+    cases g 1 s1 with
+    | none => rfl
+    | some s2 =>
+      dsimp only
+      rw [h 2 (by omega)]
+      cases g 2 s2 with
+      | none => rfl
+      | some s3 => exact h 3 (by omega) s3
+
+private theorem stepQuad_eq_some {α : Type} {f : ℕ → α → Option α} {st s1 s2 s3 s4 : α}
+    (h0 : f 0 st = some s1) (h1 : f 1 s1 = some s2) (h2 : f 2 s2 = some s3) (h3 : f 3 s3 = some s4) :
+    stepQuad f st = some s4 := by
+  unfold stepQuad
+  simp only [h0, h1, h2, h3]
+
+private theorem forbidsRaw_three_eq (t0 t1 t2 e0 e1 e2 e3 e4 e5 : ℕ) :
+    (forbidsColorNat t0 0 e0 e1 e2 e3 e4 e5 ||
+     forbidsColorNat t1 1 e0 e1 e2 e3 e4 e5 ||
+     forbidsColorNat t2 2 e0 e1 e2 e3 e4 e5) =
+      forbidsRaw ![t0, t1, t2] ⟨e0, e1, e2, e3, e4, e5⟩ := by
+  have hfr : List.finRange 3 = [0, 1, 2] := by decide
+  unfold forbidsRaw forbidsColorNat
+  rw [hfr]
+  simp only [List.any_cons, List.any_nil, Bool.or_false, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two,
+    Bool.or_assoc]
+  rfl
+
+private theorem checkWitnessBlock3_sound (t0 t1 t2 numReps numCols : ℕ)
+    (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 e1 e2 e3 packed : ℕ)
+    (h : checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 e2 e3 packed = true) :
+    checkWitnessBlock ![t0, t1, t2] numReps numCols reps cols allRawVpsTree e0 e1 e2 e3 packed = true := by
+  have hforb := forbidsRaw_three_eq t0 t1 t2
+  let forb (a0 a1 a2 a3 a4 a5 : ℕ) : Bool :=
+    forbidsColorNat t0 0 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t1 1 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t2 2 a0 a1 a2 a3 a4 a5
+  let checkRow (e4 w : ℕ) : Option ℕ :=
+    if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 0 (Nat.mod w 65536) then
+      let w1 := Nat.div w 65536
+      if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 1 (Nat.mod w1 65536) then
+        let w2 := Nat.div w1 65536
+        if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 2 (Nat.mod w2 65536) then
+          some (Nat.div (Nat.div w2 65536) 65536)
+        else none
+      else none
+    else none
+  have hRow : ∀ e4 w wOut, e4 < 3 → checkRow e4 w = some wOut →
+      stepQuad (fun e5 w =>
+        if checkWitnessLeaf ![t0, t1, t2] numReps numCols reps cols allRawVpsTree
+            e0 e1 e2 e3 e4 e5 (Nat.mod w 65536) = true then
+          some (Nat.div w 65536)
+        else none) w = some wOut := by
+    intro e4 w wOut he4 hr
+    dsimp only [checkRow] at hr
+    split_ifs at hr with h0 h1 h2
+    · injection hr with hr
+      subst hr
+      unfold stepQuad
+      rw [checkWitnessLeafFast_eq ![t0, t1, t2] forb hforb _ _ _ _ _ _ _ _ e4 0 _ he4 (by omega)] at h0
+      rw [checkWitnessLeafFast_eq ![t0, t1, t2] forb hforb _ _ _ _ _ _ _ _ e4 1 _ he4 (by omega)] at h1
+      rw [checkWitnessLeafFast_eq ![t0, t1, t2] forb hforb _ _ _ _ _ _ _ _ e4 2 _ he4 (by omega)] at h2
+      have h3 : checkWitnessLeaf ![t0, t1, t2] numReps numCols reps cols allRawVpsTree
+          e0 e1 e2 e3 e4 3 (Nat.mod (Nat.div (Nat.div (Nat.div w 65536) 65536) 65536) 65536) = true := by
+        simp [checkWitnessLeaf]
+      simp [h0, h1, h2, h3]
+  have h' :
+      (match checkRow 0 packed with
+      | none => false
+      | some r1 =>
+        match checkRow 1 r1 with
+        | none => false
+        | some r2 =>
+          match checkRow 2 r2 with
+          | none => false
+          | some _ => true) = true := h
+  cases h0 : checkRow 0 packed with
+  | none => rw [h0] at h'; exact Bool.noConfusion h'
+  | some r1 =>
+    rw [h0] at h'
+    dsimp only at h'
+    cases h1 : checkRow 1 r1 with
+    | none => rw [h1] at h'; exact Bool.noConfusion h'
+    | some r2 =>
+      rw [h1] at h'
+      dsimp only at h'
+      cases h2 : checkRow 2 r2 with
+      | none => rw [h2] at h'; exact Bool.noConfusion h'
+      | some r3 =>
+        have hs0 := hRow 0 packed r1 (by omega) h0
+        have hs1 := hRow 1 r1 r2 (by omega) h1
+        have hs2 := hRow 2 r2 r3 (by omega) h2
+        have hs3 : ∀ w, ∃ w',
+            stepQuad (fun e5 w =>
+              if checkWitnessLeaf ![t0, t1, t2] numReps numCols reps cols allRawVpsTree
+                  e0 e1 e2 e3 3 e5 (Nat.mod w 65536) = true then
+                some (Nat.div w 65536)
+              else none) w = some w' := fun w => by
+          refine ⟨Nat.div (Nat.div (Nat.div (Nat.div w 65536) 65536) 65536) 65536, ?_⟩
+          simp [stepQuad, checkWitnessLeaf]
+        obtain ⟨r4, hs3⟩ := hs3 r3
+        unfold checkWitnessBlock
+        dsimp only
+        rw [stepQuad_eq_some hs0 hs1 hs2 hs3]
+
+/-- Proves `checkAllPatsQuad` for `r = 3` from three `e0`-slices. -/
+theorem checkAllPatsQuad_three_of_slices {t0 t1 t2 numReps numCols : ℕ}
+    {reps : BinLookup RawPat} {cols : BinLookup (Quad ℕ)}
+    {grid : Quad (Quad (Quad (Quad ℕ)))}
+    (h0 : checkWitnessSlice3 t0 t1 t2 numReps numCols reps cols 0 grid.b0 = true)
+    (h1 : checkWitnessSlice3 t0 t1 t2 numReps numCols reps cols 1 grid.b1 = true)
+    (h2 : checkWitnessSlice3 t0 t1 t2 numReps numCols reps cols 2 grid.b2 = true) :
+    checkAllPatsQuad ![t0, t1, t2] numReps numCols reps cols allRawVpsTree grid = true := by
+  have hSlice : ∀ e0 slice, checkWitnessSlice3 t0 t1 t2 numReps numCols reps cols e0 slice = true →
+      allBelow 3 (fun e1 => allBelow 3 (fun e2 => allBelow 3 (fun e3 =>
+        checkWitnessBlock ![t0, t1, t2] numReps numCols reps cols allRawVpsTree e0 e1 e2 e3
+          (((slice.get e1).get e2).get e3)))) = true := by
+    have hOneE1 : ∀ e0 e1 (q1 : Quad (Quad ℕ)),
+        ((checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 0 0 q1.b0.b0 &&
+          checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 0 1 q1.b0.b1 &&
+          checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 0 2 q1.b0.b2) &&
+         (checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 1 0 q1.b1.b0 &&
+          checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 1 1 q1.b1.b1 &&
+          checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 1 2 q1.b1.b2) &&
+         (checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 2 0 q1.b2.b0 &&
+          checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 2 1 q1.b2.b1 &&
+          checkWitnessBlock3 t0 t1 t2 numReps numCols reps cols e0 e1 2 2 q1.b2.b2)) = true →
+        allBelow 3 (fun e2 => allBelow 3 (fun e3 =>
+          checkWitnessBlock ![t0, t1, t2] numReps numCols reps cols allRawVpsTree e0 e1 e2 e3
+            ((q1.get e2).get e3))) = true := by
+      intro e0 e1 q1 hq
+      simp only [Bool.and_eq_true] at hq
+      rcases hq with ⟨⟨⟨⟨h00, h01⟩, h02⟩, ⟨⟨h10, h11⟩, h12⟩⟩, ⟨⟨h20, h21⟩, h22⟩⟩
+      simp only [allBelow_iff]
+      intro e2 he2 e3 he3
+      rcases (by omega : e2 = 0 ∨ e2 = 1 ∨ e2 = 2) with rfl | rfl | rfl <;>
+        rcases (by omega : e3 = 0 ∨ e3 = 1 ∨ e3 = 2) with rfl | rfl | rfl <;>
+        (simp only [Quad.get]; exact checkWitnessBlock3_sound t0 t1 t2 numReps numCols reps cols _ _ _ _ _ (by assumption))
+    intro e0 slice hs
+    unfold checkWitnessSlice3 at hs
+    dsimp only at hs
+    rw [Bool.and_eq_true, Bool.and_eq_true] at hs
+    rcases hs with ⟨⟨ha, hb⟩, hc⟩
+    rw [allBelow_iff]
+    intro e1 he1
+    rcases (by omega : e1 = 0 ∨ e1 = 1 ∨ e1 = 2) with rfl | rfl | rfl
+    · exact hOneE1 e0 0 slice.b0 ha
+    · exact hOneE1 e0 1 slice.b1 hb
+    · exact hOneE1 e0 2 slice.b2 hc
+  unfold checkAllPatsQuad
+  rw [allBelow_iff]
+  intro e0 he0
+  rcases (by omega : e0 = 0 ∨ e0 = 1 ∨ e0 = 2) with rfl | rfl | rfl
+  · exact hSlice 0 grid.b0 h0
+  · exact hSlice 1 grid.b1 h1
+  · exact hSlice 2 grid.b2 h2
+
+/-- Fast `4`-color witness block check using direct `forbidsColorNat` and `applyVpCol`. -/
+def checkWitnessBlock4 (t0 t1 t2 t3 numReps numCols : ℕ)
+    (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 e1 e2 e3 packed : ℕ) : Bool :=
+  let forb (a0 a1 a2 a3 a4 a5 : ℕ) : Bool :=
+    forbidsColorNat t0 0 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t1 1 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t2 2 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t3 3 a0 a1 a2 a3 a4 a5
+  let step (e4 e5 w : ℕ) : Option ℕ :=
+    if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 e5 (Nat.mod w 65536) then
+      some (Nat.div w 65536)
+    else none
+  match stepQuad (fun e4 => stepQuad (fun e5 => step e4 e5)) packed with
+  | some _ => true
+  | none => false
+
+/-- Fast `4`-color witness half-slice for fixed `e0` and two `e1` values (`e1a`, `e1b`). -/
+def checkWitnessHalfSlice4 (t0 t1 t2 t3 numReps numCols : ℕ)
+    (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 e1a e1b : ℕ) (qa qb : Quad (Quad ℕ)) : Bool :=
+  let checkE1 (e1 : ℕ) (q1 : Quad (Quad ℕ)) : Bool :=
+    let checkE2 (e2 : ℕ) (q2 : Quad ℕ) : Bool :=
+      checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 e2 0 q2.b0 &&
+      checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 e2 1 q2.b1 &&
+      checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 e2 2 q2.b2 &&
+      checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 e2 3 q2.b3
+    checkE2 0 q1.b0 && checkE2 1 q1.b1 && checkE2 2 q1.b2 && checkE2 3 q1.b3
+  checkE1 e1a qa && checkE1 e1b qb
+
+private theorem forbidsRaw_four_eq (t0 t1 t2 t3 e0 e1 e2 e3 e4 e5 : ℕ) :
+    (forbidsColorNat t0 0 e0 e1 e2 e3 e4 e5 ||
+     forbidsColorNat t1 1 e0 e1 e2 e3 e4 e5 ||
+     forbidsColorNat t2 2 e0 e1 e2 e3 e4 e5 ||
+     forbidsColorNat t3 3 e0 e1 e2 e3 e4 e5) =
+      forbidsRaw ![t0, t1, t2, t3] ⟨e0, e1, e2, e3, e4, e5⟩ := by
+  have hfr : List.finRange 4 = [0, 1, 2, 3] := by decide
+  have hv3 : ((3 : Fin 4) : ℕ) = 3 := rfl
+  unfold forbidsRaw forbidsColorNat
+  rw [hfr]
+  simp only [List.any_cons, List.any_nil, Bool.or_false, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two,
+    hv3, Bool.or_assoc]
+  rfl
+
+private theorem checkWitnessBlock4_sound (t0 t1 t2 t3 numReps numCols : ℕ)
+    (reps : BinLookup RawPat) (cols : BinLookup (Quad ℕ))
+    (e0 e1 e2 e3 packed : ℕ)
+    (h : checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 e2 e3 packed = true) :
+    checkWitnessBlock ![t0, t1, t2, t3] numReps numCols reps cols allRawVpsTree e0 e1 e2 e3 packed = true := by
+  have hforb := forbidsRaw_four_eq t0 t1 t2 t3
+  let forb (a0 a1 a2 a3 a4 a5 : ℕ) : Bool :=
+    forbidsColorNat t0 0 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t1 1 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t2 2 a0 a1 a2 a3 a4 a5 ||
+    forbidsColorNat t3 3 a0 a1 a2 a3 a4 a5
+  let stepNew (e4 e5 w : ℕ) : Option ℕ :=
+    if checkWitnessLeafFast forb numReps numCols reps cols e0 e1 e2 e3 e4 e5 (Nat.mod w 65536) then
+      some (Nat.div w 65536)
+    else none
+  let stepOld (e4 e5 w : ℕ) : Option ℕ :=
+    if checkWitnessLeaf ![t0, t1, t2, t3] numReps numCols reps cols allRawVpsTree
+        e0 e1 e2 e3 e4 e5 (Nat.mod w 65536) then
+      some (Nat.div w 65536)
+    else none
+  have hStep : ∀ e4 e5 w, e4 < 4 → e5 < 4 → stepNew e4 e5 w = stepOld e4 e5 w := fun e4 e5 w h4 h5 => by
+    dsimp only [stepNew, stepOld]
+    rw [checkWitnessLeafFast_eq ![t0, t1, t2, t3] forb hforb _ _ _ _ _ _ _ _ e4 e5 _ h4 h5]
+  have hRow : ∀ e4 < 4, ∀ w, stepQuad (stepNew e4) w = stepQuad (stepOld e4) w := fun e4 h4 w =>
+    stepQuad_congr (fun e5 h5 w' => hStep e4 e5 w' h4 h5) w
+  have hOuter : stepQuad (fun e4 => stepQuad (stepNew e4)) packed =
+      stepQuad (fun e4 => stepQuad (stepOld e4)) packed :=
+    stepQuad_congr hRow packed
+  change (match stepQuad (fun e4 => stepQuad (stepNew e4)) packed with | some _ => true | none => false) = true at h
+  change (match stepQuad (fun e4 => stepQuad (stepOld e4)) packed with | some _ => true | none => false) = true
+  rw [← hOuter]
+  exact h
+
+/-- Proves `checkAllPatsQuad` for `r = 4` from eight `(e0, e1)` half-slices. -/
+theorem checkAllPatsQuad_four_of_halfSlices {t0 t1 t2 t3 numReps numCols : ℕ}
+    {reps : BinLookup RawPat} {cols : BinLookup (Quad ℕ)}
+    {grid : Quad (Quad (Quad (Quad ℕ)))}
+    (h0a : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 0 0 1 grid.b0.b0 grid.b0.b1 = true)
+    (h0b : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 0 2 3 grid.b0.b2 grid.b0.b3 = true)
+    (h1a : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 1 0 1 grid.b1.b0 grid.b1.b1 = true)
+    (h1b : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 1 2 3 grid.b1.b2 grid.b1.b3 = true)
+    (h2a : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 2 0 1 grid.b2.b0 grid.b2.b1 = true)
+    (h2b : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 2 2 3 grid.b2.b2 grid.b2.b3 = true)
+    (h3a : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 3 0 1 grid.b3.b0 grid.b3.b1 = true)
+    (h3b : checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols 3 2 3 grid.b3.b2 grid.b3.b3 = true) :
+    checkAllPatsQuad ![t0, t1, t2, t3] numReps numCols reps cols allRawVpsTree grid = true := by
+  have hPair : ∀ e0 e1a e1b qa qb,
+      checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols e0 e1a e1b qa qb = true →
+      (allBelow 4 (fun e2 => allBelow 4 (fun e3 =>
+        checkWitnessBlock ![t0, t1, t2, t3] numReps numCols reps cols allRawVpsTree e0 e1a e2 e3
+          ((qa.get e2).get e3))) = true) ∧
+      (allBelow 4 (fun e2 => allBelow 4 (fun e3 =>
+        checkWitnessBlock ![t0, t1, t2, t3] numReps numCols reps cols allRawVpsTree e0 e1b e2 e3
+          ((qb.get e2).get e3))) = true) := by
+    have hOneE1 : ∀ e0 e1 (q1 : Quad (Quad ℕ)),
+        ((checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 0 0 q1.b0.b0 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 0 1 q1.b0.b1 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 0 2 q1.b0.b2 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 0 3 q1.b0.b3) &&
+         (checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 1 0 q1.b1.b0 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 1 1 q1.b1.b1 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 1 2 q1.b1.b2 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 1 3 q1.b1.b3) &&
+         (checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 2 0 q1.b2.b0 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 2 1 q1.b2.b1 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 2 2 q1.b2.b2 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 2 3 q1.b2.b3) &&
+         (checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 3 0 q1.b3.b0 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 3 1 q1.b3.b1 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 3 2 q1.b3.b2 &&
+          checkWitnessBlock4 t0 t1 t2 t3 numReps numCols reps cols e0 e1 3 3 q1.b3.b3)) = true →
+        allBelow 4 (fun e2 => allBelow 4 (fun e3 =>
+          checkWitnessBlock ![t0, t1, t2, t3] numReps numCols reps cols allRawVpsTree e0 e1 e2 e3
+            ((q1.get e2).get e3))) = true := by
+      intro e0 e1 q1 hq
+      simp only [Bool.and_eq_true] at hq
+      rcases hq with ⟨⟨⟨⟨⟨⟨h00, h01⟩, h02⟩, h03⟩, ⟨⟨⟨h10, h11⟩, h12⟩, h13⟩⟩,
+        ⟨⟨⟨h20, h21⟩, h22⟩, h23⟩⟩, ⟨⟨⟨h30, h31⟩, h32⟩, h33⟩⟩
+      simp only [allBelow_iff]
+      intro e2 he2 e3 he3
+      rcases (by omega : e2 = 0 ∨ e2 = 1 ∨ e2 = 2 ∨ e2 = 3) with rfl | rfl | rfl | rfl <;>
+        rcases (by omega : e3 = 0 ∨ e3 = 1 ∨ e3 = 2 ∨ e3 = 3) with rfl | rfl | rfl | rfl <;>
+        (simp only [Quad.get]; exact checkWitnessBlock4_sound t0 t1 t2 t3 numReps numCols reps cols _ _ _ _ _ (by assumption))
+    intro e0 e1a e1b qa qb hs
+    unfold checkWitnessHalfSlice4 at hs
+    dsimp only at hs
+    rw [Bool.and_eq_true] at hs
+    exact ⟨hOneE1 e0 e1a qa hs.1, hOneE1 e0 e1b qb hs.2⟩
+  have hQuad : ∀ e0 (s : Quad (Quad (Quad ℕ))),
+      checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols e0 0 1 s.b0 s.b1 = true →
+      checkWitnessHalfSlice4 t0 t1 t2 t3 numReps numCols reps cols e0 2 3 s.b2 s.b3 = true →
+      allBelow 4 (fun e1 => allBelow 4 (fun e2 => allBelow 4 (fun e3 =>
+        checkWitnessBlock ![t0, t1, t2, t3] numReps numCols reps cols allRawVpsTree e0 e1 e2 e3
+          (((s.get e1).get e2).get e3)))) = true := by
+    intro e0 s ha hb
+    have pa := hPair e0 0 1 s.b0 s.b1 ha
+    have pb := hPair e0 2 3 s.b2 s.b3 hb
+    rw [allBelow_iff]
+    intro e1 he1
+    rcases (by omega : e1 = 0 ∨ e1 = 1 ∨ e1 = 2 ∨ e1 = 3) with rfl | rfl | rfl | rfl
+    · exact pa.1
+    · exact pa.2
+    · exact pb.1
+    · exact pb.2
+  unfold checkAllPatsQuad
+  rw [allBelow_iff]
+  intro e0 he0
+  rcases (by omega : e0 = 0 ∨ e0 = 1 ∨ e0 = 2 ∨ e0 = 3) with rfl | rfl | rfl | rfl
+  · exact hQuad 0 grid.b0 h0a h0b
+  · exact hQuad 1 grid.b1 h1a h1b
+  · exact hQuad 2 grid.b2 h2a h2b
+  · exact hQuad 3 grid.b3 h3a h3b
+
 end TruthMines.MulticolorRamsey

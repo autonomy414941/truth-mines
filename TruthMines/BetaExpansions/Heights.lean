@@ -42,7 +42,7 @@ theorem HasPrefixes.height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α�
   exact (hn v i hi).trans (le_exp_log _)
 
 theorem height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n)
+    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n)
     (hz : series α f d = algebraMap K ℂ Z) (L : ℕ) :
     ∃ C D : ℝ, ∀ᶠ n in along, ∀ i ≤ L*n,
       height (remainder α f d Z i) ≤ C + D * log n :=

@@ -14,7 +14,7 @@ The errors over successive groups of halvings form a geometric series.
 
 namespace TruthMines.SparseGap
 
-open Polynomial Finset Real MeasureTheory Filter SparseLehmer
+open Polynomial Finset Real MeasureTheory Filter Core.NumberTheory.MahlerMeasure.LogKernel
 open scoped Topology
 
 variable {r x : ℝ} {k : ℕ}

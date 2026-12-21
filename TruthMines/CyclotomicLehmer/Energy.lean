@@ -14,7 +14,7 @@ two-place comparison are the same in both cases.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Real
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Real
 open scoped Classical
 attribute [local instance] primes_fact
 
@@ -83,7 +83,7 @@ private def joint (s : Finset ι) (g : ι → A) (v : Emb A) :=
   ∑ i ∈ s, ∑ j ∈ s, pair (g i) (g j) v
 
 private lemma joint_light (s : Finset ι) (g : ι → A) : light (joint s g) := by
-  have h (z : A) : light (TruthMines.Fili.localHeight z) := light_logsAff Set.finite_range_const
+  have h (z : A) : light (localHeight z) := light_logsAff Set.finite_range_const
   unfold joint pair
   exact light_sum fun _ _ ↦ light_sum fun _ _ ↦ ((h _).add (h _)).sub (light_log _)
 

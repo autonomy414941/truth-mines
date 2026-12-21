@@ -18,9 +18,9 @@ The script checks, with exact arithmetic in PARI:
 2. that h_w divides D(G,x) on random graphs with several leafless vertices,
    for every leafless w at distance at least 3 from the others;
 3. that f_m violates Newton's inequalities for 3 <= m <= 60;
-4. that h has no more real roots than the proof allows (9 without m = 3,
-   13 with it) for every multiset of 1s, 2s and 3s with at most 20 of each
-   value and at most 6 threes;
+4. that h has no more real roots than the Rolle/logarithmic-derivative proof
+   in README.md allows (9 without m = 3, 13 with it) for every multiset of 1s,
+   2s and 3s with at most 20 of each value and at most 6 threes;
 5. that h is not real-rooted for every multiset that the bound leaves open:
    1 + a + 2b + 3c <= 13 with a + b + c >= 2 and c <= 4, where a, b and c
    count the neighbours of w with one, two and three leaves.

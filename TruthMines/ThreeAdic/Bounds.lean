@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.ThreeAdic.Parity
-public import TruthMines.TotallyPadic.Hensel
+public import TruthMines.Core.NumberTheory.TotallyPadic.Hensel
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 
 /-!
 # Adelic lower bound for an integral argument
@@ -16,7 +17,7 @@ contribution must be at least m log 3.
 
 namespace TruthMines.ThreeAdic
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real TruthMines.ThreeAdic.Dense
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real TruthMines.ThreeAdic.Dense
 open scoped Classical
 
 abbrev three : Nat.Primes := ⟨3, Nat.prime_three⟩
@@ -41,17 +42,15 @@ private lemma arch_bound (s : List ℤ) (x : A) (v : Emb A) (hv : v.base = none)
         refine (mul_le_mul hx hi (v.abv.nonneg _) (by linarith)).trans_eq ?_
         ring
 
-private def L (x : A) (v : Emb A) := v.logsAff (fun _ : Unit ↦ x)
-
-private lemma cost (x : A) : Budget (L x) (height x) :=
+private lemma cost (x : A) : Budget (localHeight x) (height x) :=
   Budget.logsAff Set.finite_range_const
 
 private lemma all_places {s : List ℤ} {x : A} (hx : IsIntegral ℤ x) (hs : 0 < mass s)
     (d : ℕ) (hd : s.length = d+1) (v : Emb A) :
-    v.abv (atPoint (x^2) s) ≤ exp (v.arch (log (mass s)) + (2*d : ℝ) * L x v) := by
+    v.abv (atPoint (x^2) s) ≤ exp (v.arch (log (mass s)) + (2*d : ℝ) * localHeight x v) := by
   by_cases hv : v.base = none
   · have hb := one_le_exp ((cost x).nonneg v)
-    have h : v.abv x ≤ exp (L x v) := v.abv_le_exp_logsAff Set.finite_range_const ()
+    have h : v.abv x ≤ exp (localHeight x v) := v.abv_le_exp_logsAff Set.finite_range_const ()
     refine (arch_bound s (x^2) v hv _ (one_le_pow₀ hb (n := 2)) ?_ d hd.le).trans_eq ?_
     · rw [map_pow]
       exact pow_le_pow_left₀ (v.abv.nonneg _) h _

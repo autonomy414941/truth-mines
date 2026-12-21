@@ -10,7 +10,7 @@ they use the same time scale. We first choose a scale on which the corank
 changes very little even after the time available is tripled.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset
 
 namespace TruthMines.TripleRendezvous

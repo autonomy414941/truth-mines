@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Rat.Defs
-public import TruthMines.Core.DifferencePacking
+public import TruthMines.Core.Combinatorics.DifferencePacking
 
 /-!
 # Difference Triangle Sets and Higher-Order Staircase Code Memory: Definitions

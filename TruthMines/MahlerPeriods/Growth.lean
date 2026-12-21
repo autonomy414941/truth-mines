@@ -3,8 +3,8 @@ module
 public import Mathlib.Algebra.Algebra.Hom.Rat
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.Quotient.Basic
-public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.Order.Filter.Germ.Basic
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!
 # Exponential approximation spaces
@@ -23,17 +23,12 @@ namespace TruthMines.MahlerPeriods
 
 open Filter
 
-/-- A single free ultrafilter is used at every degree and precision.
-It can be chosen to concentrate on any prescribed infinite set of scales. -/
-class Sampling where
-  filter : Ultrafilter ℕ
-  free : filter.toFilter ≤ atTop
+export TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le
+  sampling_of_frequently)
 
-abbrev standardSampling : Sampling := ⟨hyperfilter ℕ, Nat.hyperfilter_le_atTop⟩
-
-abbrev along [Sampling] := Sampling.filter.toFilter
-
-theorem along_le [Sampling] : along ≤ atTop := Sampling.free
+namespace Sampling
+export TruthMines.Core.Combinatorics.Words.Sampling (filter free mk)
+end Sampling
 
 /-- Exponential scale with real exponent. -/
 def scale (a : ℝ) (n : ℕ) := Real.exp (a * n)

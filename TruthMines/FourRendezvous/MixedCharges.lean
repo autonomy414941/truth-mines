@@ -8,7 +8,7 @@ Give the third charge to triples approaching a failure. Omitting any
 member of such a triple leaves a jointly fast set. It still survives
 the short omissions, so the charge is entirely removed.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

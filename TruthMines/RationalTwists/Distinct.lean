@@ -9,7 +9,7 @@ representative. Every extra survivor is a first representative of
 an unlisted repetition.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

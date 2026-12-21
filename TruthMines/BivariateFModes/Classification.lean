@@ -10,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Probability.Distributions.Beta
 import Mathlib.Topology.Order.IntermediateValue
-import TruthMines.Core.BetaIntegral
+import TruthMines.Core.Analysis.BetaIntegral
 
 set_option autoImplicit false
 

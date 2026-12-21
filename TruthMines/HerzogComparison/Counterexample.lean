@@ -15,7 +15,7 @@ monomials in the ideal and of all standard monomials, respectively.
 
 namespace TruthMines.HerzogComparison
 
-open Finset StanleyIdeal StanleyDeficit
+open Finset StanleyIdeal Core.Combinatorics
 
 /-- For every k, some squarefree monomial ideal I satisfies
 sdepth(I) + k < sdepth(S/I) in the fine multigrading. -/

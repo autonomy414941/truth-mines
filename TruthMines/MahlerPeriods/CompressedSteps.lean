@@ -18,17 +18,9 @@ noncomputable section
 
 namespace TruthMines.MahlerPeriods.Digits
 
+export TruthMines.Core.Combinatorics.Words (digit_bounds digitFin digitFin_eq)
+
 variable {b n m K : ℕ} {x : ℝ}
-
-theorem digit_bounds (hb : 1 < b) (x : ℝ) (i : ℕ) :
-    0 ≤ digit b x i ∧ digit b x i < (b : ℤ) := by
-  simpa only [digit, pow_one] using code_bounds hb x 1 i
-
-def digitFin (hb : 1 < b) (x : ℝ) (i : ℕ) : Fin b :=
-  ⟨(digit b x i).toNat, by have := digit_bounds hb x i; omega⟩
-
-theorem digitFin_eq (hb : 1 < b) (x : ℝ) (i : ℕ) :
-    ((digitFin hb x i).val : ℤ) = digit b x i := Int.toNat_of_nonneg (digit_bounds hb x i).1
 
 abbrev Tag (K : ℕ) := Fin (K + 2)
 
@@ -39,17 +31,11 @@ private theorem forced_coeff (hb : 1 < b) (hn : 0 < n) (hm : 2 * n ≤ m)
     (hw : complexity b x m ≤ K * n) (M : Marking (digit b x) m K) (e : Tag K × Fin b) :
     ∃ D : ℚ, Sized b ((K + 1) * n) D ∧ ∀ u v, M.Gap u v → M.tag u = e.1 →
       digitFin hb x (u + m) = e.2 → (code b x (v - u) u : ℚ) = D := by
-  by_cases he : ∃ u v, M.Gap u v ∧ M.tag u = e.1 ∧ digitFin hb x (u + m) = e.2
-  · obtain ⟨p, q, h, ht, hd⟩ := he
-    have hl := M.gap_bound (finite_digits hb x) h
-    change q - p ≤ complexity b x m + 1 at hl
-    refine ⟨_, Sized.code hb x p (show q - p ≤ (K + 1) * n by rw [add_mul]; omega),
-      fun u v h' ht' hd' => ?_⟩
-    have hdig : digit b x (u + m) = digit b x (p + m) := by
-      rw [← digitFin_eq hb, ← digitFin_eq hb x (p + m), hd', hd]
-    obtain ⟨hle, hbl⟩ := Marking.gap_word (by omega) h' h (ht'.trans ht.symm) hdig
-    rw [code_of_block hbl, hle]
-  · exact ⟨0, Sized.zero hb _, fun u v h ht hd => (he ⟨u, v, h, ht, hd⟩).elim⟩
+  obtain ⟨D, hD, hd⟩ := M.forced_table (finite_digits hb x) hn hm hw
+    (fun u t => (code b x t u : ℚ)) (fun h => congrArg Int.cast (code_of_block h))
+    (Sized.zero hb _) (fun p t ht => Sized.code hb x p ht) e.1 (e.2.val : ℤ)
+  refine ⟨D, hD, fun u v h ht hf => hd u v h ht ?_⟩
+  rw [← digitFin_eq hb, hf]
 
 /-- Each step consumes at least n digits. Only the shifts and the
 selection from the same three tables can depend on the position. -/
@@ -64,13 +50,7 @@ theorem compress (hb : 1 < b) (hn : 0 < n) (hx : complexity b x (4 * n) ≤ K * 
       (∀ c, Sized b ((K + 1) * n) (z c)) ∧ P start ∧ Steps b n K x z P := by
   obtain ⟨m, hm, -, hw, hbr⟩ := few_branches (finite_digits hb x) hn hx
   obtain ⟨M, hi⟩ := marking (finite_digits hb x) hbr start
-  let R (e : Tag K × Tag K) (i s : ℕ) :=
-    s < n ∧ M.mark i ∧ M.tag i = e.1 ∧ M.mark (i + s) ∧ M.tag (i + s) = e.2
-  have hl (e) : Links (digit b x) m n (R e) := by
-    refine ⟨hm, fun h => h.1, ?_, ?_⟩
-    · exact fun h k => M.read h.2.1 k.2.1 (h.2.2.1.trans k.2.2.1.symm)
-    · exact fun h k => M.read h.2.2.2.1 k.2.2.2.1 (h.2.2.2.2.trans k.2.2.2.2.symm)
-  choose r A B hA hB hs using fun e => short_transitions hb (hl e)
+  choose r A B hA hB hs using fun e => short_transitions hb (M.tagLinks hm e)
   choose D hD hd using forced_coeff hb hn hm hw M
   refine ⟨Sum.elim A (Sum.elim B D), M.mark, ?_, hi, ?_⟩
   · rintro (e | (e | e))
@@ -81,11 +61,7 @@ theorem compress (hb : 1 < b) (hn : 0 < n) (hx : complexity b x (4 * n) ≤ K * 
   obtain ⟨u, v, hu, hu', hv, hg⟩ := M.split hmi hn
   let e := (M.tag i, M.tag u)
   let f := (M.tag u, digitFin hb x (u + m))
-  have hr : R e i (u - i) := by
-    unfold R
-    rw [Nat.add_sub_of_le hu]
-    exact ⟨by omega, hmi, rfl, hg.2.1, rfl⟩
-  have h₁ := hs e i (u - i) hr
+  have h₁ := hs e i (u - i) (M.tagRel_sub hmi hg.2.1 hu hu')
   rw [Nat.add_sub_of_le hu] at h₁
   have h₂ := rest_split hb x u (v - u)
   rw [Nat.add_sub_of_le hg.1.le] at h₂

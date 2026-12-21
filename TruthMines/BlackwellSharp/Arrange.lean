@@ -20,6 +20,7 @@ open Finset Filter Real
 open scoped Classical
 
 open Pairs Shares
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 namespace Slots
 

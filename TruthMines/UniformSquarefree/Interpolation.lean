@@ -1,9 +1,9 @@
 import TruthMines.UniformSquarefree.Pivot
-import TruthMines.PolynomialPowerFree.Periodic
+import TruthMines.Core.NumberTheory.PowerFree.PeriodicCRT
 
 /-! # A large set of roots of a congruence contains a redundant root -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 noncomputable section
 namespace UniformSquarefree
 

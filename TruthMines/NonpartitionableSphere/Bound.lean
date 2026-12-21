@@ -17,7 +17,7 @@ namespace TruthMines.NonpartitionableSphere
 
 open Finset
 
-open NonpartitionableBall StanleyIdeal StanleyDeficit
+open Core.Combinatorics StanleyIdeal StanleyDeficit
 
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
   {K : Set (Finset V)} {d : ℕ}
@@ -30,8 +30,8 @@ theorem sphere_bound [Fintype K] (hr : ∀ f, Facet K f → f.card = d + 1)
       Fintype.card K * (sphereRank I d + 1) := by
   obtain ⟨a, ha⟩ := hb.2
   obtain ⟨Q, hq, htop⟩ := slice_partition hk hr (a := a) ha hp
-  obtain ⟨L, hl, hfree⟩ := to_power (is_complex hk) hq
-  obtain ⟨l, hl', hcost⟩ := power_bound (is_complex hk) hr hn hl
+  obtain ⟨L, hl, hfree⟩ := to_power hk.isComplex hq
+  obtain ⟨l, hl', hcost⟩ := power_bound hk.isComplex hr hn hl
   obtain ⟨q, hq', he⟩ := hfree l hl'
   obtain ⟨p, hp', hs⟩ := htop q hq'
   rw [he] at hcost
@@ -58,7 +58,7 @@ theorem join_ball (hr : ∀ f, Facet K f → f.card = d + 1)
   · intro s hs hc
     exact at_most_two hr hb he hs hc
   obtain ⟨a, ha⟩ := hb.2
-  obtain ⟨s, hs, _⟩ := enlarge (is_complex (power_constructible I hk)).1
+  obtain ⟨s, hs, _⟩ := enlarge (power_constructible I hk).isComplex.1
   exact ⟨prepend a s, prepend_ridge hr ha hs⟩
 
 end TruthMines.NonpartitionableSphere

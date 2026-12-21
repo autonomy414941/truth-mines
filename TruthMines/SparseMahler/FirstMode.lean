@@ -15,7 +15,7 @@ from quantitative equidistribution of small points.
 
 namespace TruthMines.SparseMahler
 
-open Polynomial Finset SparseLehmer Real
+open Polynomial Finset Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer Real
 open scoped Classical ComplexConjugate
 
 variable {s : Finset O} {φ : O →+* ℂ}
@@ -29,31 +29,6 @@ private lemma first_energy {f : O → ℂ} (h : ∀ x ∈ s, ‖f x‖ < 1) :
     positivity
   simpa only [Complex.mul_conj,Complex.ofReal_re,Complex.normSq_eq_norm_sq,
     moment,pow_one,Nat.cast_one,div_one] using le_hasSum hn 1 h0
-
-lemma kernel_bound {D : ℝ} (hd : 0 < D) (x y : ℂ) :
-    kernel (point (1/D) x) (point (1/D) y) ≤ log (D+1) := by
-  let z := point (1/D) x
-  have ht : 0 < 1/D := by positivity
-  have hu : ‖z‖ ≤ 1 / (1 + 1/D) := by
-    rw [show z = point _ _ from rfl, point_norm, div_le_div_iff₀ (denom_pos _ _) (by positivity)]
-    rw [one_mul, mul_comm, denom]
-    exact mul_le_mul (by linarith [add_one_le_exp (1/D)])
-      ((norm_le_size x).trans (le_self_pow₀ (size_one x) (by decide)))
-      (norm_nonneg _) (exp_pos _).le
-  have he : 1 / (D+1) = 1 - 1 / (1 + 1/D) := by field_simp; ring
-  have hdist : 1 / (D+1) ≤ ‖1 - z * conj (point (1/D) y)‖ := by
-    have h := norm_sub_norm_le (1 : ℂ) (z * conj (point (1/D) y))
-    rw [norm_one, norm_mul, Complex.norm_conj] at h
-    rw [he]
-    exact le_trans (sub_le_sub_left ((mul_le_of_le_one_right (norm_nonneg z)
-      (point_inside ht y).le).trans hu) _) h
-  have hh := log_le_log (by positivity) hdist
-  rw [one_div, log_inv] at hh
-  exact neg_le.mp hh
-
-lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
-    kernel (point (1/D) x) (point (1/D) x) ≤ log (D+1) :=
-  kernel_bound hd x x
 
 /-- The discriminant controls the full logarithmic energy at any
 smoothing radius. The first moment estimate takes D equal to the degree. -/

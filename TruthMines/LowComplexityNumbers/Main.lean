@@ -21,7 +21,7 @@ namespace TruthMines.LowComplexityNumbers
 open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits IntermediateField
+open Core.Combinatorics.Words IntermediateField
 
 private theorem finite_independence {I : Type} [Fintype I] {a : I → ℕ} {x : I → ℝ}
     (ha : ∀ i, 1 < a i) (hi : Pairwise fun i j => Independent (a i) (a j))

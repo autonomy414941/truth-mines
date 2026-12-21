@@ -1,4 +1,4 @@
-import TruthMines.Core.OrthogonalHaar
+import TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 /-!
 # Orthogonal Group Haar Averaging and Exact Spherical-Cap Identity in `ℝ^d`

@@ -1,58 +1,20 @@
 module
 
-public import TruthMines.RelativeLehmer.Distance
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 
 /-!
-# Amplification along a common power
+# Row amplification along a totally p-adic orbit
 
-If a product of chordal distances already saves p, then powering
-both sides by p saves another p on the product. No individual
-distance has to be as small as 1/p.
+Combining the local Frobenius gain with chordal amplification yields a
+factor `(1/p)^(j+1)` on every row product over the conjugates of `x`.
 -/
 
 @[expose] public noncomputable section
 
 namespace TruthMines.RelativeLehmer
 
-open TotallyPadic Finset
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Finset
 open scoped Classical
-
-variable {ι : Type*} {p : ℕ} [hp : Fact p.Prime]
-
-lemma truncate {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1) (s : Finset ι) (d : ι → ℝ)
-    (hd : ∀ i ∈ s, d i ≤ 1) (h : ∏ i ∈ s, d i ≤ u) :
-    ∏ i ∈ s, max u (d i) ≤ u := by
-  by_cases H : ∀ i ∈ s, u ≤ d i
-  · rwa [prod_congr rfl (fun i hi ↦ max_eq_right (H i hi))]
-  push Not at H
-  obtain ⟨j,hj,hj'⟩ := H
-  have hh : ∏ i ∈ s, max u (d i) ≤ ∏ i ∈ s, if i = j then u else 1 := by
-    refine prod_le_prod₀ (fun _ _ ↦ hu.trans (le_max_left ..)) ?_
-    intro i hi
-    split
-    · subst i; exact (max_eq_left hj'.le).le
-    · exact max_le hu' (hd i hi)
-  simpa only [prod_ite_eq',ite_eq_left hj] using hh
-
-theorem amplify (s : Finset ι) (x : PadicAlgCl p) (y : ι → PadicAlgCl p)
-    (h : ∏ i ∈ s, chord x (y i) ≤ 1/(p:ℝ)) (k : ℕ) :
-    ∏ i ∈ s, chord (x^(p^k)) ((y i)^(p^k)) ≤ (1/(p:ℝ))^(k+1) := by
-  induction k with
-  | zero => simpa only [pow_zero,pow_one,zero_add] using h
-  | succ k ih =>
-    have hu : 1/(p:ℝ) ≤ 1 :=
-      div_le_one_of_le₀ (by exact_mod_cast hp.out.one_lt.le) (by positivity)
-    have ht := truncate (by positivity) hu s (fun i ↦ chord (x^(p^k)) ((y i)^(p^k)))
-      (fun i _ ↦ chord_le ..) (ih.trans (pow_le_of_le_one (by positivity) hu (Nat.succ_ne_zero _)))
-    rw [pow_succ (1/(p:ℝ)) (k+1),pow_succ p k]
-    simp_rw [pow_mul]
-    refine le_trans (prod_le_prod₀ (fun _ _ ↦ chord_nonneg ..)
-      (fun i _ ↦ chord_step (x^(p^k)) ((y i)^(p^k)))) ?_
-    rw [prod_mul_distrib]
-    exact mul_le_mul ih ht (prod_nonneg fun _ _ ↦ (by positivity : 0 ≤ 1/(p:ℝ)).trans
-      (le_max_left ..)) (by positivity)
-
-open Core.NumberTheory.Arith
 attribute [local instance] primes_fact
 
 variable {q : Nat.Primes} {x y : A}
@@ -78,7 +40,7 @@ theorem row_product (σ : A →+* PadicAlgCl q.val) (hy : y ∈ conjugates q x)
   have hs : conjugates q x = conjugates q y := by
     have he := mem_conjugates.mp hy
     rw [isConjRoot_def] at he
-    rw [conjugates,conjugates,he]
+    rw [conjugates, conjugates, orbit, orbit, he]
   obtain ⟨r,rfl⟩ := Nat.exists_eq_add_of_le hij
   rw [hs,add_comm j,pow_add]
   simp only [map_pow,pow_mul]

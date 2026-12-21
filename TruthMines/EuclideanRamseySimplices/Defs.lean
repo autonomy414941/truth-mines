@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.EuclideanPeriodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp

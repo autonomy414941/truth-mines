@@ -33,7 +33,18 @@ private def pubTripleTriangleSixSqs : Quad (List SqNat) := ⟨[⟨139029, ⟨⟨
 
 private def pubTripleTriangleSixCols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨0, 2, 1, 3⟩, ⟨1, 0, 2, 3⟩, ⟨1, 2, 0, 3⟩, ⟨2, 0, 1, 3⟩, ⟨2, 1, 0, 3⟩]
 
-private def pubTripleTriangleSixReps : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩, ⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩, ⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩, ⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩, ⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩, ⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+private def pubTripleTriangleSixRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩]
+
+private def pubTripleTriangleSixRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩]
+
+private def pubTripleTriangleSixRepsPart3 : List RawPat := [⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩, ⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩, ⟨0, 0, 3, 3, 0, 0⟩]
+
+private def pubTripleTriangleSixRepsPart4 : List RawPat := [⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩, ⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩]
+
+private def pubTripleTriangleSixRepsPart5 : List RawPat := [⟨0, 1, 3, 2, 3, 3⟩, ⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩, ⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+
+private def pubTripleTriangleSixReps : List RawPat :=
+  pubTripleTriangleSixRepsPart1 ++ (pubTripleTriangleSixRepsPart2 ++ (pubTripleTriangleSixRepsPart3 ++ (pubTripleTriangleSixRepsPart4 ++ pubTripleTriangleSixRepsPart5)))
 
 private def pubTripleTriangleSixRepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨0, 0, 3, 3, 0, 3⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 2⟩) (.leaf ⟨0, 3, 3, 3, 3, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 3⟩) (.leaf ⟨0, 1, 2, 3, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 2, 2⟩))) (.node (.node (.node (.leaf ⟨0, 0, 0, 3, 3, 3⟩) (.leaf ⟨0, 0, 3, 3, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 0, 0⟩)) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 3⟩) (.leaf ⟨0, 1, 3, 3, 1, 3⟩)) (.leaf ⟨0, 0, 3, 1, 2, 3⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 2, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 2⟩)) (.node (.leaf ⟨0, 0, 1, 2, 2, 3⟩) (.leaf ⟨3, 3, 3, 3, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 3⟩) (.leaf ⟨0, 1, 3, 3, 1, 0⟩)) (.leaf ⟨0, 0, 1, 3, 3, 3⟩))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨0, 1, 2, 2, 1, 3⟩)) (.leaf ⟨0, 0, 1, 3, 0, 3⟩)) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 0⟩) (.leaf ⟨0, 1, 3, 3, 3, 3⟩)) (.leaf ⟨0, 0, 3, 3, 0, 0⟩))))) (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 3⟩) (.leaf ⟨0, 3, 3, 3, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 1, 3, 2, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 2, 3⟩))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩)) (.leaf ⟨0, 0, 1, 3, 0, 2⟩)) (.node (.node (.leaf ⟨0, 0, 1, 1, 3, 3⟩) (.leaf ⟨0, 1, 3, 3, 2, 3⟩)) (.leaf ⟨0, 0, 3, 1, 3, 3⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 3, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 3⟩)) (.leaf ⟨0, 0, 1, 2, 3, 3⟩)) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 1, 3, 3, 1, 2⟩)) (.leaf ⟨0, 0, 3, 1, 2, 2⟩))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨0, 1, 2, 2, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 1, 3⟩)) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 3⟩) (.leaf ⟨0, 3, 3, 3, 3, 0⟩)) (.leaf ⟨0, 0, 3, 3, 0, 1⟩))))))
 
@@ -63,97 +74,76 @@ private theorem pubTripleTriangleSixProfilesOk :
     (90 + 90 + 90 + 317 - (564 - 1)) = true
   decide
 
-private def pubTripleTriangleSixRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩]
-
-private def pubTripleTriangleSixRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩]
-
-private def pubTripleTriangleSixRepsPart3 : List RawPat := [⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩]
-
-private def pubTripleTriangleSixRepsPart4 : List RawPat := [⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩]
-
-private def pubTripleTriangleSixRepsPart5 : List RawPat := [⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩]
-
-private def pubTripleTriangleSixRepsPart6 : List RawPat := [⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩]
-
-private def pubTripleTriangleSixRepsPart7 : List RawPat := [⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩]
-
-private def pubTripleTriangleSixRepsPart8 : List RawPat := [⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩]
-
-private def pubTripleTriangleSixRepsPart9 : List RawPat := [⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem pubTripleTriangleSixOrbitsPart1Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart1 = true := by
-  decide
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pubTripleTriangleSixOrbitsPart2Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart2 = true := by
-  decide
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pubTripleTriangleSixOrbitsPart3Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart3 = true := by
-  decide
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart3 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pubTripleTriangleSixOrbitsPart4Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart4 = true := by
-  decide
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart4 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pubTripleTriangleSixOrbitsPart5Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart5 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPart6Ok :
-    checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart6 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPart7Ok :
-    checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart7 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPart8Ok :
-    checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart8 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPart9Ok :
-    checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart9 = true := by
-  decide
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart5 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem pubTripleTriangleSixOrbitsOk :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixCert.sPos pubTripleTriangleSixCert.sNeg pubTripleTriangleSixCert.caps pubTripleTriangleSixCert.sqs
-      pubTripleTriangleSixCert.cols allRawVps pubTripleTriangleSixCert.reps = true := by
-  change checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-    pubTripleTriangleSixCols allRawVps pubTripleTriangleSixReps = true
-  have hSplit : pubTripleTriangleSixReps = ((((((((pubTripleTriangleSixRepsPart1 ++ pubTripleTriangleSixRepsPart2) ++ pubTripleTriangleSixRepsPart3) ++ pubTripleTriangleSixRepsPart4) ++ pubTripleTriangleSixRepsPart5) ++ pubTripleTriangleSixRepsPart6) ++ pubTripleTriangleSixRepsPart7) ++ pubTripleTriangleSixRepsPart8) ++ pubTripleTriangleSixRepsPart9) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append pubTripleTriangleSixOrbitsPart1Ok pubTripleTriangleSixOrbitsPart2Ok) pubTripleTriangleSixOrbitsPart3Ok) pubTripleTriangleSixOrbitsPart4Ok) pubTripleTriangleSixOrbitsPart5Ok) pubTripleTriangleSixOrbitsPart6Ok) pubTripleTriangleSixOrbitsPart7Ok) pubTripleTriangleSixOrbitsPart8Ok) pubTripleTriangleSixOrbitsPart9Ok)
+      pubTripleTriangleSixCert.cols allRawVps pubTripleTriangleSixCert.reps = true :=
+  checkOrbitsFast_append pubTripleTriangleSixOrbitsPart1Ok (checkOrbitsFast_append pubTripleTriangleSixOrbitsPart2Ok (checkOrbitsFast_append pubTripleTriangleSixOrbitsPart3Ok (checkOrbitsFast_append pubTripleTriangleSixOrbitsPart4Ok (pubTripleTriangleSixOrbitsPart5Ok))))
 
-set_option maxHeartbeats 1200000 in
+private theorem pubTripleTriangleSixWitness0aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 0 0 1
+      pubTripleTriangleSixWitGrid.b0.b0 pubTripleTriangleSixWitGrid.b0.b1 = true := by decide
+
+private theorem pubTripleTriangleSixWitness0bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 0 2 3
+      pubTripleTriangleSixWitGrid.b0.b2 pubTripleTriangleSixWitGrid.b0.b3 = true := by decide
+
+private theorem pubTripleTriangleSixWitness1aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 1 0 1
+      pubTripleTriangleSixWitGrid.b1.b0 pubTripleTriangleSixWitGrid.b1.b1 = true := by decide
+
+private theorem pubTripleTriangleSixWitness1bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 1 2 3
+      pubTripleTriangleSixWitGrid.b1.b2 pubTripleTriangleSixWitGrid.b1.b3 = true := by decide
+
+private theorem pubTripleTriangleSixWitness2aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 2 0 1
+      pubTripleTriangleSixWitGrid.b2.b0 pubTripleTriangleSixWitGrid.b2.b1 = true := by decide
+
+private theorem pubTripleTriangleSixWitness2bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 2 2 3
+      pubTripleTriangleSixWitGrid.b2.b2 pubTripleTriangleSixWitGrid.b2.b3 = true := by decide
+
+private theorem pubTripleTriangleSixWitness3aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 3 0 1
+      pubTripleTriangleSixWitGrid.b3.b0 pubTripleTriangleSixWitGrid.b3.b1 = true := by decide
+
+private theorem pubTripleTriangleSixWitness3bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree 3 2 3
+      pubTripleTriangleSixWitGrid.b3.b2 pubTripleTriangleSixWitGrid.b3.b3 = true := by decide
+
 private theorem pubTripleTriangleSixWitnessOk :
     checkAllPatsQuad pubTripleTriangleSixTarget pubTripleTriangleSixCert.reps.length pubTripleTriangleSixCert.cols.length
-      pubTripleTriangleSixCert.repsTree pubTripleTriangleSixCert.colsTree allRawVpsTree pubTripleTriangleSixCert.witGrid = true := by
-  have hlenR : pubTripleTriangleSixCert.reps.length = 51 := rfl
-  have hlenC : pubTripleTriangleSixCert.cols.length = 6 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad pubTripleTriangleSixTarget 51 6
-    pubTripleTriangleSixRepsTree pubTripleTriangleSixColsTree allRawVpsTree pubTripleTriangleSixWitGrid = true
-  decide
+      pubTripleTriangleSixCert.repsTree pubTripleTriangleSixCert.colsTree allRawVpsTree pubTripleTriangleSixCert.witGrid = true :=
+  checkAllPatsQuad_four_of_halfSlices
+    pubTripleTriangleSixWitness0aOk pubTripleTriangleSixWitness0bOk
+    pubTripleTriangleSixWitness1aOk pubTripleTriangleSixWitness1bOk
+    pubTripleTriangleSixWitness2aOk pubTripleTriangleSixWitness2bOk
+    pubTripleTriangleSixWitness3aOk pubTripleTriangleSixWitness3bOk
 
 /-- `R(3, 3, 3, 6) ≤ 564` under the survey hypotheses. -/
 theorem ramsey_three_triangles_six_clique_survey (hSurvey : SurveyRamseyHypotheses) :

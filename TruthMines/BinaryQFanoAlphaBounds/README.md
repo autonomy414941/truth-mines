@@ -14,25 +14,9 @@ In [*Alpha-points of a putative binary $q$-analog of the Fano plane*](https://ar
 * **Problem 8.1**: improve the lower bound $|\mathcal{X}_H| \ge 41$ of Theorem 6.10 (every bound $|\mathcal{X}_H| \ge t$ transfers directly to $2\text{-}(7, 3, 1)_2$ designs via Lemma 6.11 and binary Griesmer coding bounds);
 * **Problem 8.2**: determine the maximum number of $\beta$-flats in a hyperplane section of $\mathrm{PG}(5, 2)$ (known to lie in $[15, 22]$).
 
-## Sharp bounds with an independently checked finite search
+## Conditional bounds modulo `AnchoredStars.StarBounds`
 
-The [exhaustion and classification](../../experiments/binary-q-fano-extremal-sections/)
-give the exact maximum **15** for Problem 8.2 and the sharp minimum **48**
-for Problem 8.1. Eight classes under $\mathrm{GL}(6,2)$ attain the maximum.
-The maximum is **11** when the foci span the section.
-
-A putative design has at most **19** $\alpha$-points, at least **108**
-non-$\alpha$-points and at most **635** design $\beta$-flats. If there are
-more than 15 $\alpha$-points globally, a hyperplane maximizing their
-number must have them span it. This lets us use the 11-point bound
-before applying Griesmer. Existence of the design remains open.
-
-The Lean theorems `sharp_section_bound`, `spanning_bound`,
-`no_16_beta_flats_of_starBounds` and `global_bounds_of_starBounds`
-take `AnchoredStars.StarBounds` as an explicit hypothesis. The independent
-Python verifier checks this finite assertion, the orbit classification
-and the spanning example. The following earlier bounds hold in Lean
-without any certificate hypothesis.
+In [`AnchoredStars.lean`](AnchoredStars.lean) and [`ExtremalSections.lean`](ExtremalSections.lean), the Lean theorems `sharp_section_bound`, `spanning_bound`, `no_16_beta_flats_of_starBounds`, and `global_bounds_of_starBounds` take `(cert : AnchoredStars.StarBounds)` as an explicit hypothesis: assuming `StarBounds`, every hyperplane section of $\mathrm{PG}(5, 2)$ has at most **15** $\beta$-flats (and at most **11** when the foci span the section), and any putative $2\text{-}(7, 3, 1)_2$ design has at most **19** $\alpha$-points, at least **108** non-$\alpha$-points, and at most **635** design $\beta$-flats. Because `StarBounds` is not certified inside this repository (no external Python verifier is included), **Problem 8.2** (`16` to `19` $\beta$-flats) remains open in [`Questions.lean`](Questions.lean). The following earlier bounds hold in Lean without any certificate hypothesis.
 
 ## Unconditional Lean results
 
@@ -49,7 +33,7 @@ All proofs in `TruthMines/BinaryQFanoAlphaBounds/` are checked in pure-kernel Le
   $$|\mathcal{X}_H| = |\mathcal{Y}_H| \ge 44 \quad \text{and} \quad |\mathcal{B}_H| \le 19,$$
   improving Theorem 6.10 from $41$ to $44$ (**Problem 8.1**) and narrowing the maximum number of $\beta$-flats in a hyperplane section from $[15, 22]$ to **$[15, 19]$** (**Problem 8.2**), with the lower bracket $15$ ($|\mathcal{X}_H| = 48$) certified by `witness48HyperplaneSection_betaFlats_and_nonFocalPoints`.
 * **Improved Global Bounds for Putative $2\text{-}(7, 3, 1)_2$ Subspace Designs (`card_nonAlphaPoints_inter_hyperplane_ge_44`, `card_nonAlphaPoints_ge_92`, `card_alphaPoints_le_35`, `card_nonDesignBetaFlats_ge_1863`, `card_designBetaFlats_le_804`)**:
-  Transferring $|\mathcal{N} \cap H| \ge |\mathcal{X}_H| \ge 44$ to the projective binary linear code attached to the multi-set of non-$\alpha$-points and applying a from-scratch formalization of the binary Griesmer bound ([J. H. Griesmer, *IBM J. Res. Develop.* **4**, 532–542, 1960](https://doi.org/10.1147/rd.45.0532); `binary_griesmer_bound`, `griesmerThreshold7 44 = 92`) proves that every binary $q$-analogue of the Fano plane $\mathcal{D}$ satisfies:
+  Transferring $|\mathcal{N} \cap H| \ge |\mathcal{X}_H| \ge 44$ to the projective binary linear code whose columns are indexed by the set $\mathcal{A} = P_7 \setminus \mathcal{N}$ of $\alpha$-points and applying a from-scratch formalization of the binary Griesmer bound ([J. H. Griesmer, *IBM J. Res. Develop.* **4**, 532–542, 1960](https://doi.org/10.1147/rd.45.0532); `binary_griesmer_bound`, `griesmerThreshold7 44 = 92`) proves that every binary $q$-analogue of the Fano plane $\mathcal{D}$ satisfies:
   * $|\mathcal{N} \cap H| \ge 44$ and $|\mathcal{A} \cap H| \le 19$ for every hyperplane $H \le \mathbb{F}_2^7$;
   * **$|\mathcal{N}| \ge 92$** non-$\alpha$-points and **$|\mathcal{A}| \le 35$** $\alpha$-points globally (improving Kurz 2026 from $|\mathcal{N}| \ge 85$ and $|\mathcal{A}| \le 42$ by $+7$ non-$\alpha$-points);
   * at least **$\lceil 127 \cdot 44 / 3 \rceil = 1863$** of the $2667$ five-subspaces of $\mathbb{F}_2^7$ are **not** design $\beta$-flats, leaving at most **$804$** design $\beta$-flats (improving Kurz 2026 from $1736$ and $931$ by $+127$).
@@ -64,6 +48,6 @@ All proofs in `TruthMines/BinaryQFanoAlphaBounds/` are checked in pure-kernel Le
 | [`SymplecticPolarityBound.lean`](SymplecticPolarityBound.lean) | Alternating $\mathbb{F}_2$-bilinear forms, hyperbolic splitting and canonical coordinate equivalences in dimensions $4$ and $5$, spanning polarity existence, spread parity Lemma 5.5, $W(2)$ focal orthogonality Lemma 5.6, and spanning bound `card_nonFocalPoints_ge_44_of_span_top` |
 | [`FarkasCertificateSoundness.lean`](FarkasCertificateSoundness.lean) | Soundness of the integer Farkas/symmetry branch-and-bound certificates (`no_betaFlat_profile_le_12`, `no_patternT2_subset_ge_19`), rank-`4` degenerate polarity on `span(𝒜'_H)` (`exists_rank4_polarity_on_focal_span`), and bit-coordinate `Sp(4, 2)` / Pattern-`t_2` automorphism infrastructure |
 | [`NonSpanningAndMainBounds.lean`](NonSpanningAndMainBounds.lean) | Rank-$4$ degenerate polarity on $F = \langle \mathcal{A}'_H \rangle$, elimination of $m \le 3$ and mixed-TI $m = 5$ spreads, primal shadow-defect bounds and Farkas tree soundness for $m = 5$ (`betaFlatFarkasTree12`) and $m = 4$ (`patternT2FarkasTree19`), unconditional section bounds $44 \le |\mathcal{X}_H|$ and $|\mathcal{B}_H| \le 19$, and global $2\text{-}(7, 3, 1)_2$ bounds $|\mathcal{N}| \ge 92$, $|\mathcal{A}| \le 35$, and $\ge 1863$ non-$\beta$-flats |
-| [`Questions.lean`](Questions.lean) | `#frontier` registrations of the settled hyperplane-section and $2\text{-}(7, 3, 1)_2$ theorems and the existence, Problem 8.2 extremal-section, and zero-$\alpha$-point questions |
+| [`Questions.lean`](Questions.lean) | Definitions and statements of the settled hyperplane-section and $2\text{-}(7, 3, 1)_2$ theorems and the existence, Problem 8.2 extremal-section, and zero-$\alpha$-point questions |
 | [`AnchoredStars.lean`](AnchoredStars.lean) | Reduction to the finite marked-star assertion, section maximum and bound for spanning foci |
 | [`ExtremalSections.lean`](ExtremalSections.lean) | Exclusion of 16 $\beta$-flats and global design bounds from `AnchoredStars.StarBounds` |

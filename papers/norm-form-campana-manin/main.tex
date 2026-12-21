@@ -1,0 +1,611 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Exact Log-Manin Asymptotics for Weak Campana Points and Powerful Values of Galois Norm Forms},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\II}{\mathbb{I}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\prim}{\mathrm{prim}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Exact Log-Manin Asymptotics for Weak Campana Points\\ and Powerful Values of Galois Norm Forms}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. All numbered theorems, corollaries, and propositions in Sections~\ref{sec:intro}--\ref{sec:tauberian} are formally verified inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{86969c8ae6ab479ad4116f9f8dd07adaa59c6715}; see Section~\ref{sec:formalization} for the declaration map, third-party classical library attribution, and trust boundary.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $E/K$ be a Galois extension of number fields of degree $d = [E : K] \ge 2$ with Galois group $G = \Gal(E/K)$, let $\omega = (\omega_i)_{i \in \iota}$ be a $K$-basis of $E$ with norm form $N_\omega(x) = N_{E/K}(\sum_{i \in \iota} x_i \omega_i)$, and let $m \ge 2$ be an integer weight. For the Campana orbifold $(\PP_K^{d-1}, \Delta_m^\omega)$ with boundary $\Delta_m^\omega = (1 - \frac{1}{m}) Z(N_\omega)$, equipped with the Batyrev--Tschinkel anticanonical toric height $H_\omega$, and any finite set of places $S$ of $K$ containing the archimedean places and the finite bad basis places $S(\omega)$, we prove unconditionally that the weak Campana counting function satisfies
+\[
+  N\bigl((\PP_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr)
+  = B^{1/m} P(\log B) + O\bigl(B^{1/m - \delta}\bigr) \qquad (B \ge 2)
+\]
+with empty excluded thin set ($Z = \emptyset$), for an existential real polynomial $P \in \R[X]$ of exact degree $b(G, m) - 1$ with strictly positive leading coefficient and an existential power-saving exponent $\delta > 0$, where $b(G, m) = \#\bigl(\{w : G \to \N \mid \min_{g \in G} w(g) = 0,\; \sum_{g \in G} w(g) = m\} / G\bigr)$ is the Galois-orbit log-Manin exponent. When $K = \Q$ and $\omega_{\Z}$ is a $\Z$-basis of $\OO_E$, an exact $2$-to-$1$ correspondence yields the matching power-saving asymptotic for primitive integer vectors $x \in \Z^d_{\prim}$ of bounded height $H(x) \asymp (\max_i |x_i|)^d$ whose norm $|N_{\omega_{\Z}}(x)|$ is $m$-full. This resolves the open composite non-coprime regime $\gcd(d, m) > 1$ highlighted by Streeter (\emph{Math.\ Z.}, 2022, Note~5.16) for the Batyrev--Tschinkel toric height and establishes unconditionally the growth rate and Galois-orbit exponent predicted by Moerman (2026, Conjecture~1.4 and \S9.5, Theorem~9.1). The proof combines a Mackey double-coset decomposition of boundary weight vectors with stabilizer-subfield id\`ele transfers $\Phi_o : \II_{E^{H_o}} \to \II_E$, spherical toric Poisson summation, closed-form Weyl-chamber archimedean transforms, all-place Euler regularization with uniform Phragm\'en--Lindel\"of vertical-strip convexity, critical-value positivity via character orthogonality, and a two-fold smoothed Perron contour shift with quadratic second-difference unsmoothing. Every numbered theorem, corollary, and proposition in this paper is machine-checked inside the Lean~4 kernel using only the three standard Lean axioms and classical adelic/Tate-thesis foundations (independent of the $abc$, Vojta, and extended Riemann conjectures).
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Understanding the asymptotic growth of rational and semi-integral points of bounded height on Fano varieties is a central problem in arithmetic geometry. For smooth projective Fano varieties over a number field $K$, Manin's conjecture~\cite{FrankeManinTschinkel1989,BatyrevManin1990}, together with Peyre's refinement of the leading constant~\cite{Peyre1995}, predicts that away from an accumulating thin set $Z$, the number of $K$-rational points of anticanonical height at most $B$ grows asymptotically like $c B (\log B)^{\operatorname{rk} \operatorname{Pic}(X) - 1}$. Using adelic harmonic analysis and Poisson summation on algebraic tori, Batyrev and Tschinkel proved Manin's conjecture for all smooth equivariant compactifications of anisotropic tori~\cite{BatyrevTschinkel1995,BatyrevTschinkel1998}.
+
+To interpolate between rational points and integral points, Campana~\cite{Campana2004,Campana2011} and Abramovich~\cite{Abramovich2009} introduced \emph{Campana orbifolds} $(X, D_{\boldsymbol{\epsilon}})$ and their Campana points. Pieropan, Smeets, Tanimoto, and V\'arilly-Alvarado~\cite{PieropanSmeetsTanimotoVarillyAlvarado2021} formulated a log-Manin conjecture for Campana points on klt log-Fano orbifolds and established it for vector group compactifications, while Van Valckenborgh~\cite{VanValckenborgh2012} and Browning and Yamagishi~\cite{BrowningYamagishi2021} obtained asymptotics for powerful values on diagonal hyperplanes via the circle method. For anisotropic toric orbifolds, Shute and Streeter~\cite{ShuteStreeter2024} proved asymptotics for \emph{geometric} Campana and Darmon points (deducing the ordinary Campana and Darmon cases via~\cite[Corollary~2.15]{ShuteStreeter2024} whenever the irreducible boundary components over $K$ are smooth), and Moerman~\cite{Moerman2026General,Moerman2026Toric} developed a unified framework of $\mathcal{M}$-points encompassing Campana, Darmon, and weak Campana points, proving power-saving asymptotics for \emph{split} toric varieties over $\Q$~\cite[Theorem~1.1]{Moerman2026Toric} while noting in~\cite[Remark~1.4]{Moerman2026Toric} that norm-form orbifolds are non-split Galois twists.
+
+A paradigmatic non-split toric orbifold is attached to a Galois norm form. Let $E/K$ be a Galois extension of number fields of degree $d = [E : K] \ge 2$ with Galois group $G = \Gal(E/K)$, let $\omega = (\omega_i)_{i \in \iota}$ be a $K$-basis of $E$ (with $|\iota| = d$), and let
+\[
+  N_\omega(x) := N_{E/K}\!\left(\sum_{i \in \iota} x_i \omega_i\right)
+\]
+be the associated norm form of degree $d$. For an integer weight $m \ge 2$, consider the Campana orbifold $(\PP_K^{d-1}, \Delta_m^\omega)$ with boundary $\Q$-divisor $\Delta_m^\omega = \bigl(1 - \frac{1}{m}\bigr) Z(N_\omega)$. Because $Z(N_\omega)$ is geometrically singular for $d \ge 3$ (a Galois orbit of $d$ coordinate hyperplanes in general position), ordinary Campana points and \emph{weak} Campana points behave very differently: under Streeter's prime-degree or coprimality hypothesis, ordinary Campana points grow like $c B^{1/m}$ with logarithmic exponent $0$~\cite[Theorem~1.4]{Streeter2022}, whereas weak Campana points---which over $K = \Q$ with an integral basis $\omega_{\Z}$ of $\OO_E$ correspond $2$-to-$1$ to primitive integer vectors $x \in \Z^d_{\prim}$ whose norm $|N_{\omega_{\Z}}(x)|$ is $m$-full (every prime divisor divides $|N_{\omega_{\Z}}(x)|$ to at least the $m$-th power)---exhibit a nontrivial logarithmic power.
+
+In~\cite[Theorem~1.1 and Corollary~1.3]{Streeter2022}, Streeter proved a leading-term asymptotic ($\sim$, without a lower-order log-polynomial or power-saving error term) for weak Campana points and $m$-full values of Galois norm forms under the restriction that \emph{$d$ is prime or $\gcd(d, m) = 1$}. Under that restriction, only totally split finite places contribute to the leading pole of the height zeta function, and the local Fourier transform is regularized by a power of a single Hecke $L$-function over $E$. Streeter explicitly observed in~\cite[Note~5.16]{Streeter2022} that removing the prime-degree or coprimality assumption forces one to approximate local Fourier transforms at places of multiple splitting types simultaneously and therefore requires a new approach. Subsequently, Moerman~\cite[Conjecture~1.4 and \S9.5, Theorem~9.1]{Moerman2026General} predicted that for arbitrary $(G, m)$ the growth rate should be $c B^{1/m} (\log B)^{b(G, m) - 1}$, governed by the Galois-orbit count
+\begin{equation}\label{eq:orbit-exponent-def}
+  b(G, m) := \#\Bigl(\Bigl\{w : G \to \N \;\Big|\; \min_{g \in G} w(g) = 0,\; \sum_{g \in G} w(g) = m\Bigr\} \Big/ G\Bigr),
+\end{equation}
+where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$. However, the asymptotic formula in the composite non-coprime regime $\gcd(d, m) > 1$ remained open.
+
+\subsection{Statement of the main theorems}
+
+Write $\PP^{d-1}(K)$ for the projective space on $K^\iota \setminus \{0\}$, identified on the dense norm torus $T(K) = E^\times / K^\times$ via the basis $\omega$. Let $H_\omega : \PP^{d-1}(K) \to \R_{\ge 1}$ denote the \emph{Batyrev--Tschinkel anticanonical toric height}~\cite[Definitions~2.1.4 and~2.1.6]{BatyrevTschinkel1995} (defined precisely in Section~\ref{sec:heights}), and let
+\[
+  H_{\mathrm{Weil}, -K}([x]) := \prod_{v} \Bigl(\max_{i \in \iota} |x_i|_v\Bigr)^{d \cdot \deg v}
+\]
+denote the standard projective Weil anticanonical height on $\PP^{d-1}(K)$, where $\deg v = [K_v : \Q_p]$ for $v \mid p$ and $[K_v : \R]$ for $v \mid \infty$, and $|\cdot|_v$ is the absolute value normalized on $\Q_p$ or $\R$ (so that $|\cdot|_v^{\deg v}$ is the local module character). Let $S(\omega)$ be the finite set of places of $K$ consisting of all archimedean places together with the finite places at which the multiplication constants, Galois action matrices, or identity coordinates of $\omega$ fail to be integral (Section~\ref{sec:heights}). For any finite set of places $S$ of $K$ with $S(\omega) \subseteq S$, let $N((\PP_K^{d-1}, \Delta_m^\omega), H_\omega, B, S)$ denote the number of weak Campana $\OO_{K, S}$-points $P \in \PP^{d-1}(K)$ satisfying $H_\omega(P) \le B$.
+
+\begin{theorem}[Unconditional Log-Manin asymptotic with power saving for general Galois norm forms]\label{thm:main-weak-campana}
+Let $E/K$ be a Galois extension of number fields of degree $d = [E : K] \ge 2$ with Galois group $G = \Gal(E/K)$, let $\omega = (\omega_i)_{i \in \iota}$ be a $K$-basis of $E$, let $m \ge 2$ be an integer, and let $S$ be any finite set of places of $K$ containing $S(\omega)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Anticanonical height comparability:} there exist constants $C_1, C_2 > 0$ (depending only on $E/K$ and $\omega$) such that for every $P \in \PP^{d-1}(K)$,
+  \[
+    C_1 \, H_{\mathrm{Weil}, -K}(P) \le H_\omega(P) \le C_2 \, H_{\mathrm{Weil}, -K}(P).
+  \]
+  \item \emph{Full log-polynomial asymptotic with power saving:} there exist a real polynomial $P \in \R[X]$ of exact degree $b(G, m) - 1$ with strictly positive leading coefficient $\lc(P) > 0$, together with constants $\delta > 0$ and $C > 0$, such that for all $B \ge 2$,
+  \[
+    \Bigl|N\bigl((\PP_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr) - B^{1/m} P(\log B)\Bigr|
+    \le C B^{1/m - \delta}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Leading-term Log-Manin asymptotic with $Z = \emptyset$]\label{cor:weak-campana-asymp}
+Under the hypotheses of Theorem~\ref{thm:main-weak-campana}, there exists $c > 0$ such that
+\[
+  N\bigl((\PP_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr)
+  \sim c \, B^{1/m} (\log B)^{b(\Gal(E/K), m) - 1}
+  \qquad (B \to \infty),
+\]
+with empty excluded thin set ($Z = \emptyset$).
+\end{corollary}
+
+Specializing to $K = \Q$ and a $\Z$-basis $\omega_{\Z} = (\omega_i)_{i \in \iota}$ of the ring of integers $\OO_E$ yields $S(\omega_{\Q}) = \{\infty\}$ and identifies weak Campana $\Z$-points $2$-to-$1$ (via $x \mapsto \pm x$) with primitive integer vectors $x \in \Z^\iota_{\prim}$ ($\gcd_{i \in \iota} |x_i| = 1$) whose norm $|N_{\omega_{\Z}}(x)|$ is $m$-full.
+
+\begin{theorem}[Unconditional power-saving asymptotic for $m$-full values of integral Galois norm forms]\label{thm:main-powerful-norm}
+Let $E/\Q$ be a Galois extension of degree $d = [E : \Q] \ge 2$, let $\omega_{\Z}$ be a $\Z$-basis of $\OO_E$, and let $m \ge 2$ be an integer. Write $H(x) := H_{\omega_{\Q}}([x])$ for the Batyrev--Tschinkel anticanonical toric height of a primitive integer vector $x \in \Z^\iota_{\prim}$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item there exist constants $C_1, C_2 > 0$ such that for all $x \in \Z^\iota_{\prim}$,
+  \[
+    C_1 \Bigl(\max_{i \in \iota} |x_i|\Bigr)^d \le H(x) \le C_2 \Bigl(\max_{i \in \iota} |x_i|\Bigr)^d;
+  \]
+  \item there exist a real polynomial $Q \in \R[X]$ of exact degree $b(\Gal(E/\Q), m) - 1$ with $\lc(Q) > 0$, and constants $\delta > 0$, $C' > 0$, such that for all $B \ge 2$,
+  \[
+    \Bigl|\#\bigl\{x \in \Z^\iota_{\prim} : H(x) \le B,\; |N_{\omega_{\Z}}(x)| \text{ is } m\text{-full}\bigr\}
+    - B^{1/m} Q(\log B)\Bigr| \le C' B^{1/m - \delta}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:powerful-norm-asymp}
+Under the hypotheses of Theorem~\ref{thm:main-powerful-norm}, there exists $c' > 0$ such that
+\[
+  \#\bigl\{x \in \Z^\iota_{\prim} : H(x) \le B,\; |N_{\omega_{\Z}}(x)| \text{ is } m\text{-full}\bigr\}
+  \sim c' \, B^{1/m} (\log B)^{b(\Gal(E/\Q), m) - 1}
+  \qquad (B \to \infty).
+\]
+\end{corollary}
+
+\begin{remark}[Height normalization relative to Streeter~\cite{Streeter2022}]\label{rem:height-normalization}
+Theorems~\ref{thm:main-weak-campana} and~\ref{thm:main-powerful-norm} use the Batyrev--Tschinkel anticanonical toric height~\cite[Definitions~2.1.4 and~2.1.6]{BatyrevTschinkel1995} (as in~\cite[\S9.5]{Moerman2026General}), given locally by
+\[
+  H_v(t_v) = \frac{\bigl(\max_{w \mid v} \|t_w\|\bigr)^{d \cdot \deg v}}{\prod_{w \mid v} \|t_w\|^{\deg w}},
+\]
+which Theorem~\ref{thm:main-weak-campana}(i) certifies to lie within bounded constant ratios of $H_{\mathrm{Weil}, -K}$ across all of $\PP^{d-1}(K)$. By contrast, the literal local height formula printed in~\cite[Definitions~2.13 and~4.5]{Streeter2022} sets $\deg_{T, E, v} = [E_w : K_v] \deg_{T, v}$ with $+\log |\chi_v(t_v)|_v$ at archimedean places (yielding $H_v(t_v^{-1})^{[E_w : K_v]}$ in our notation, which differs by a power $[E_w : K_v]$ at complexified places and reverses orientation on archimedean units) and sets $\deg_{T, E, v} = e(w/v) \deg_{T, v}$ at ramified finite places (introducing an extra exponent $e(w/v)$ when $e(w/v) \ge 2$ and $\#\{w \mid v\} \ge 2$). Accordingly, Theorems~\ref{thm:main-weak-campana} and~\ref{thm:main-powerful-norm} resolve the general $(G, m)$ regime for the Batyrev--Tschinkel anticanonical toric height rather than literally extending the counting function defined by the printed formula of~\cite[Definitions~2.13 and~4.5]{Streeter2022}. The Galois-orbit exponent $b(G, m)$ is independent of the choice of anticanonical metrization and recovers Streeter's exponent whenever $d$ is prime or $\gcd(d, m) = 1$ (as shown in~\cite[Theorem~9.1]{Moerman2026General} and~\cite[Theorem~1.1 and Remark~5.12]{Streeter2022}).
+\end{remark}
+
+\begin{remark}[Existential nature of $c$ and $\delta$]\label{rem:existential-constants}
+Both the strictly positive leading coefficient $c = \lc(P) > 0$ (resp.\ $c' = 2c > 0$) and the power-saving exponent $\delta > 0$ are quantified existentially in Theorems~\ref{thm:main-weak-campana} and~\ref{thm:main-powerful-norm}. Although the proofs in Sections~\ref{sec:euler}--\ref{sec:tauberian} construct a concrete parameter-dependent witness $\delta = \eta / (6m)$, we do not optimize or state an explicit numerical saving in the main theorems, nor do we identify $c$ with the conjectural Tamagawa-measure constant of Peyre~\cite{Peyre1995} and Moerman~\cite[Conjecture~1.4 and \S9.5, Theorem~9.1]{Moerman2026General}.
+\end{remark}
+
+\subsection{Overview of the proof architecture}
+
+The core obstruction identified in~\cite[Note~5.16]{Streeter2022} is that when $\gcd(d, m) > 1$ and $d$ is composite, boundary weight vectors $w \in \Gamma_{M^\circ}(G, m)$ can have nontrivial proper stabilizers $1 \ne H_o \subsetneq G$. At a good finite place $v \notin S_{\mathrm{bad}}$ of $K$ with decomposition group $D_v \le G$, a weight vector $w$ contributes to the $q_v^{-ms}$ coefficient of the local Campana Fourier transform if and only if $w$ is $D_v$-invariant---which can happen even when $v$ does \emph{not} split completely in $E$, precisely when $D_v$ is conjugate into $H_o$.
+
+Our proof resolves this multi-splitting-type regime cleanly in six stages:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{Mackey double-coset decomposition (Section~\ref{sec:mackey}):} For every subgroup $D \le G$, sums over $D$-invariant boundary weight vectors $\Gamma_{M^\circ}(G, m)^D$ split canonically over orbits $o \in \Gamma_{M^\circ}(G, m) / G$ and $D$-fixed cosets $q \in (G / H_o)^D$.
+  \item \emph{Adelic norm-torus heights and Weil comparability (Section~\ref{sec:heights}):} We establish Northcott summability, cofinite agreement $H'_v = H_v$ between the Weil coordinate height and the Batyrev--Tschinkel toric height, global comparability with $H_{\mathrm{Weil}, -K}$, and the exact $2$-to-$1$ arithmetic bridge over $\Q$.
+  \item \emph{Stabilizer-subfield id\`ele transfer and spherical Gr\"ossencharaktere (Section~\ref{sec:grossenchar}):} For each orbit $o$ with fixed field $F_o = E^{H_o}$, an explicit continuous homomorphism $\Phi_o : \II_{F_o} \to \II_E$ identifies the $D_v$-fixed cosets $(G/H_o)^{D_v}$ with the relative degree-$1$ places of $F_o$ above $v$ and matches their uniformizer images to the local weight-$m$ Campana vectors. Via Tate's thesis~\cite{Tate1967}, we derive uniform zero-Stirling Phragm\'en--Lindel\"of vertical-strip convexity bounds for every pullback spherical Gr\"ossencharakter $\chi \circ \Phi_o$ on $F_o$.
+  \item \emph{Spherical toric quotient and Poisson summation (Section~\ref{sec:poisson}):} Factoring $\II_E$ by $\II_K$, the full archimedean maximal compact unit-norm subgroup, and finite compact open Campana level subgroups $\mathcal{K}_v$ produces a locally compact abelian group $G_T = V_T \times D_T$ in which the image $\Gamma_T$ of $T(K)$ is cocompact with finite torsion kernel. Every character $\chi \in \widehat{G_T / \Gamma_T}$ lifts to a genuinely spherical Gr\"ossencharakter of $E$, yielding exact Poisson summation for $\RePart(s) \ge 3|G|$.
+  \item \emph{Weyl-chamber archimedean transform, all-place Euler regularization, and positivity (Section~\ref{sec:euler}):} The archimedean Fourier transform is evaluated in closed form by Weyl-chamber decomposition and enjoys weighted lattice summability absorbing all $b(G, m)$ Phragm\'en--Lindel\"of convexity exponents into $(1 + |\ImPart(s)|)^{1/4}$. Across all finite places, the discrete Fourier transform factors as $G(s, \chi) \prod_o L(ms, \chi \circ \Phi_o)$, where $G(s, \chi)$ is holomorphic on $\RePart(s) > \bigl(1 - \frac{1}{2(m+1)}\bigr)/m$ with character-independent bounds on closed sub-half-planes. Strict positivity of the normalized critical value $F_{\mathrm{reg}}(1/m) > 0$ follows unconditionally from character orthogonality over the finite $m$-torsion maximal-pole subgroup $U_{\max}$.
+  \item \emph{Two-fold smoothed Perron shift and quadratic unsmoothing (Section~\ref{sec:tauberian}):} Shifting a two-fold logarithmically smoothed Perron integral across the order-$b(G, m)$ pole at $s = 1/m$ to $\RePart(s) = (1 - \eta)/m$ via iterated divided-difference Laurent extraction, and unsmoothing with quadratic second differences at step $\tau = \frac{1}{8} B^{-\eta/(3m)}$, yields the exact degree-$(b(G, m) - 1)$ log-polynomial main term with residual power saving $\delta = \eta / (6m) > 0$.
+\end{enumerate}
+
+\section{Galois-Orbit Weight Vectors and Mackey Decomposition}\label{sec:mackey}
+
+Let $G$ be a finite group of order $d \ge 2$ and let $m \ge 2$ be an integer. Define the finite set of \emph{boundary weight vectors}
+\[
+  \Gamma_{M^\circ}(G, m) := \Bigl\{w : G \to \N \;\Big|\; (\exists g \in G,\; w(g) = 0) \;\wedge\; \sum_{g \in G} w(g) = m\Bigr\}.
+\]
+Every $w \in \Gamma_{M^\circ}(G, m)$ satisfies $0 \le w(g) \le m$ for all $g \in G$. The group $G$ acts on the left on $\Gamma_{M^\circ}(G, m)$ by
+\[
+  (y \cdot w)(g) := w(g y) \qquad (y, g \in G).
+\]
+This action preserves both the zero-coordinate condition (if $w(g_0) = 0$, then $(y \cdot w)(g_0 y^{-1}) = 0$) and the coordinate sum (since right multiplication by $y$ permutes $G$). Write $\mathcal{O}(G, m) := \Gamma_{M^\circ}(G, m) / G$ for the orbit set and $b(G, m) := \#\mathcal{O}(G, m)$ for the Galois-orbit log-Manin exponent. Because $|G| \ge 2$, the vector sending $1 \mapsto m$ and all $g \ne 1$ to $0$ lies in $\Gamma_{M^\circ}(G, m)$, so $b(G, m) \ge 1$.
+
+For each orbit $o \in \mathcal{O}(G, m)$, fix a representative $w_o \in o$ and denote its stabilizer subgroup by
+\[
+  H_o := \Stab_G(w_o) = \{h \in G : h \cdot w_o = w_o\} \le G.
+\]
+The map $\iota_o : G / H_o \to \Gamma_{M^\circ}(G, m)$ given by $\iota_o(y H_o) := y \cdot w_o$ is well-defined, $G$-equivariant, and injective, with image precisely the orbit $o$.
+
+\begin{proposition}[Mackey double-coset decomposition]\label{prop:mackey-sum}
+Let $D \le G$ be any subgroup, let $(M, +, 0)$ be an additive commutative monoid, and let $f : \Gamma_{M^\circ}(G, m) \to M$ be any function. Then
+\[
+  \sum_{w \in \Gamma_{M^\circ}(G, m)^D} f(w)
+  = \sum_{o \in \mathcal{O}(G, m)} \sum_{q \in (G / H_o)^D} f(\iota_o(q)),
+\]
+where $\Gamma_{M^\circ}(G, m)^D$ and $(G / H_o)^D$ denote the subsets of $D$-fixed elements.
+\end{proposition}
+
+\begin{proof}
+Partitioning $\Gamma_{M^\circ}(G, m)^D$ by $G$-orbits gives
+\[
+  \sum_{w \in \Gamma_{M^\circ}(G, m)^D} f(w)
+  = \sum_{o \in \mathcal{O}(G, m)} \sum_{w \in o \cap \Gamma_{M^\circ}(G, m)^D} f(w).
+\]
+For each orbit $o \in \mathcal{O}(G, m)$, the map $\iota_o$ is a $G$-equivariant bijection $G / H_o \xrightarrow{\sim} o$. Hence for every $q \in G / H_o$ and $d \in D$, $d \cdot \iota_o(q) = \iota_o(d \cdot q) = \iota_o(q)$ holds if and only if $d \cdot q = q$. Thus $\iota_o$ restricts to a bijection $(G / H_o)^D \xrightarrow{\sim} o \cap \Gamma_{M^\circ}(G, m)^D$, yielding the identity.
+\end{proof}
+
+\section{Adelic Norm-Torus Heights and the Arithmetic Bridge}\label{sec:heights}
+
+Let $E/K$ be a Galois extension of number fields of degree $d = [E : K] \ge 2$ with Galois group $G = \Gal(E/K)$, and let $\omega = (\omega_i)_{i \in \iota}$ be a $K$-basis of $E$ ($|\iota| = d$). For any place $v$ of $K$, write $\deg v$ for its absolute local degree ($[K_v : \Q_p]$ if $v \mid p$, and $[K_v : \R]$ if $v \mid \infty$), and write $\|\cdot\|$ on $E_w$ for the absolute value extending the standard absolute value on $\Q_p$ or $\R$ (normalized so that $\|t_w\| = q_v^{-\ord_w(t_w) / (e(w/v) \deg v)}$ at a finite place $w \mid v$ with residue field cardinality $q_v = N_{K/\Q}(\mathfrak{p}_v)$, and $|t_w|_{\R}$ at an archimedean place). Then the local module character on $E_w^\times$ is $|t_w|_w := \|t_w\|^{\deg w}$, and the degree identity $\sum_{w \mid v} \deg w = d \cdot \deg v$ holds at every place $v$ of $K$.
+
+\subsection{Batyrev--Tschinkel toric height and local Weil height}
+
+For each place $v$ of $K$ and local tuple $t_v = (t_w)_{w \mid v} \in \prod_{w \mid v} E_w^\times$, define the \emph{local Batyrev--Tschinkel anticanonical toric height}
+\begin{equation}\label{eq:local-toric-height}
+  H_v(t_v) := \frac{\bigl(\max_{w \mid v} \|t_w\|\bigr)^{d \cdot \deg v}}{\prod_{w \mid v} |t_w|_w}.
+\end{equation}
+By $\sum_{w \mid v} \deg w = d \cdot \deg v$, we have $H_v(t_v) \ge 1$ everywhere, $H_v(c \cdot t_v) = H_v(t_v)$ for every $c \in K_v^\times$, $H_v(s_v t_v) \le H_v(s_v) H_v(t_v)$, and $H_v(t_v) = 1$ whenever $\|t_w\| = 1$ for all $w \mid v$. At a finite place $v \nmid \infty$ with relative residue degree $f_{w/v}$ (independent of $w \mid v$ since $E/K$ is Galois), setting $n_w = \ord_w(t_w)$ gives
+\[
+  H_v(t_v) = q_v^{f_{w/v} \sum_{w \mid v} (n_w - \min_{u \mid v} n_u)}.
+\]
+At an archimedean place $v \mid \infty$, $H_v(t_v) = (\max_{w \mid v} |t_w|_{\R})^{d [K_v : \R]} / \prod_{w \mid v} |t_w|_{\R}^{[E_w : \R]}$. For an id\`ele $t \in \II_E$, almost all factors equal $1$, so the global height $H(t) := \prod_v H_v(t_v)$ is a finite product descending to $T(K) = E^\times / K^\times$ and thence via the basis isomorphism $P \mapsto [\sum_i x_i \omega_i]$ to $H_\omega : \PP^{d-1}(K) \to \R_{\ge 1}$.
+
+To define the integral model and weak Campana condition, expand the basis structure constants in $K$:
+\[
+  \omega_i \omega_j = \sum_{k \in \iota} a^{ij}_k \omega_k, \qquad
+  g(\omega_i) = \sum_{k \in \iota} b^{g, i}_k \omega_k \;\; (g \in G), \qquad
+  1 = \sum_{k \in \iota} c_k \omega_k.
+\]
+A finite place $v$ of $K$ is a \emph{good basis place} if $|a^{ij}_k|_v, |b^{g,i}_k|_v, |c_k|_v \le 1$ for all $i, j, k \in \iota$ and $g \in G$; let $S(\omega)$ be the finite union of all archimedean places of $K$ and all finite places failing this condition (cf.~\cite[Definition~4.1]{Streeter2022}). At each finite place $v$ of $K$, the basis $\omega$ induces a $K_v$-linear isomorphism $K_v^\iota \xrightarrow{\sim} \prod_{w \mid v} E_w$; writing $x = (x_i)_{i \in \iota} \in K_v^\iota$ for the coordinate vector of $t_v \in \prod_{w \mid v} E_w^\times$, define the \emph{local Weil coordinate height} (cf.~\cite[Definition~4.6]{Streeter2022})
+\begin{equation}\label{eq:local-weil-height}
+  H'_v(t_v) := \frac{\bigl(\max_{i \in \iota} \|x_i\|_v\bigr)^{d \cdot \deg v}}{\prod_{w \mid v} |t_w|_w}.
+\end{equation}
+
+\begin{proposition}[Northcott summability, cofinite height agreement, and Weil comparability]\label{prop:heights-summary}
+Let $E/K$ be Galois of degree $d \ge 2$ with $K$-basis $\omega$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Northcott finiteness and Dirichlet summability:} The series $\sum_{P \in T(K)} H(P)^{-3d}$ converges; in particular, for every $B \in \R$, the set $\{P \in \PP^{d-1}(K) : H_\omega(P) \le B\}$ is finite.
+  \item \emph{Cofinite agreement $H'_v = H_v$:} For all but finitely many finite places $v$ of $K$, one has $H'_v(t_v) = H_v(t_v)$ for all $t_v \in \prod_{w \mid v} E_w^\times$ (cf.~\cite[Lemma~4.8]{Streeter2022}).
+  \item \emph{Global anticanonical comparability:} There exist $C_1, C_2 > 0$ such that $C_1 H_{\mathrm{Weil}, -K}(P) \le H_\omega(P) \le C_2 H_{\mathrm{Weil}, -K}(P)$ for all $P \in \PP^{d-1}(K)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For (i), bounding the Galois-cocycle height of a representative $\alpha \in E^\times$ shows that $H(\alpha)$ controls the Weil height of the ratios $g(\alpha) / \alpha$ across $g \in G$, from which standard Northcott counting on projective space yields $\sum_{P \in T(K)} H(P)^{-3d} < \infty$. For (ii), when every $\omega_i$ and trace-dual basis element $\omega_i^\vee$ has $\| \cdot \|_w \le 1$ at all $w \mid v$, the ultrametric triangle inequality for both $\sum_i x_i \omega_i$ and the trace recovery $x_i = \operatorname{Tr}_{E/K}(t \omega_i^\vee)$ forces $\max_i \|x_i\|_v = \max_{w \mid v} \|t_w\|$, so $H'_v = H_v$. (Note that an unramified place outside $S(\omega)$ can still divide $\operatorname{disc}(\omega)$---for instance $E = \Q(i)$, $\omega = (1, 3i)$, $v = 3$---so the finitely many places where $H'_v \ne H_v$ are tracked separately in Section~\ref{sec:euler}.) For (iii), by the product formula $\prod_v \prod_{w \mid v} |\alpha|_w = 1$ on $E^\times$, the ratio $H_\omega(P) / H_{\mathrm{Weil}, -K}(P)$ equals the product over the finitely many archimedean and exceptional finite places of the local norm ratio $(\max_{w \mid v} \|t_w\| / \max_i \|x_i\|_v)^{d \cdot \deg v}$, which is bounded above and below by positive constants by norm equivalence on finite-dimensional $K_v$-vector spaces.
+\end{proof}
+
+\subsection{Weak Campana indicator and the \texorpdfstring{$2$-to-$1$}{2-to-1} bridge over \texorpdfstring{$\Q$}{Q}}
+
+For any finite set of places $S \supseteq S(\omega)$ and integer $m \ge 2$, define the \emph{local weak Campana indicator} $\phi_{m, v} : \II_E \to \{0, 1\}$ (cf.~\cite[Definition~4.10]{Streeter2022}) by $\phi_{m, v}(t) = 1$ if $v \in S$ (which includes all archimedean places), and for finite $v \notin S$ by
+\[
+  \phi_{m, v}(t) := \begin{cases}
+    1 & \text{if } H'_v(t_v) = 1 \text{ or } H'_v(t_v) \ge q_v^m, \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+By Proposition~\ref{prop:heights-summary}(ii), $\phi_{m, v}(t) = 1$ for almost all $v$, so the global indicator $\phi_m(t) := \prod_v \phi_{m, v}(t)$ is well-defined and descends to $T(K)$. A point $P \in \PP^{d-1}(K)$ is a \emph{weak Campana $\OO_{K, S}$-point} of $(\PP_K^{d-1}, \Delta_m^\omega)$ (cf.~\cite[Lemma~4.12]{Streeter2022}) precisely when $\phi_m(P) = 1$, and we set
+\[
+  N\bigl((\PP_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr)
+  := \#\bigl\{P \in \PP^{d-1}(K) : H_\omega(P) \le B,\; \phi_m(P) = 1\bigr\}.
+\]
+
+\begin{proposition}[Integral-basis $2$-to-$1$ arithmetic bridge over $\Q$]\label{prop:rat-bridge}
+Let $E/\Q$ be Galois of degree $d \ge 2$, let $\omega_{\Z}$ be a $\Z$-basis of $\OO_E$, and let $\omega_{\Q}$ be the induced $\Q$-basis of $E$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $S(\omega_{\Q}) = \{\infty\}$ (cf.~\cite[Note~1.2 and Remark~4.4]{Streeter2022});
+  \item a primitive integer vector $x \in \Z^\iota_{\prim}$ maps to a weak Campana $\Z$-point $[x] \in \PP^{d-1}(\Q)$ if and only if $|N_{\omega_{\Z}}(x)|$ is $m$-full;
+  \item for every $B \in \R$,
+  \[
+    \#\bigl\{x \in \Z^\iota_{\prim} : H_{\omega_{\Q}}([x]) \le B,\; |N_{\omega_{\Z}}(x)| \text{ is } m\text{-full}\bigr\}
+    = 2 \, N\bigl((\PP_\Q^{d-1}, \Delta_m^{\omega_{\Q}}), H_{\omega_{\Q}}, B, \{\infty\}\bigr);
+  \]
+  \item there exist constants $C_1, C_2 > 0$ such that $C_1 (\max_{i \in \iota} |x_i|)^d \le H_{\omega_{\Q}}([x]) \le C_2 (\max_{i \in \iota} |x_i|)^d$ for all $x \in \Z^\iota_{\prim}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\OO_E$ is a $\Gal(E/\Q)$-stable ring containing $1$, all structure constants $a^{ij}_k, b^{g,i}_k, c_k$ lie in $\Z$, so no finite prime lies in $S(\omega_{\Q})$, proving (i). For any $x \in \Z^\iota_{\prim}$ and finite prime $p$, primitivity implies $\max_i |x_i|_p = 1$, while $\prod_{w \mid p} |\sum_i x_i \omega_i|_w = |N_{\omega_{\Z}}(x)|_p = p^{-v_p(N_{\omega_{\Z}}(x))}$; hence $H'_p([x]) = p^{v_p(N_{\omega_{\Z}}(x))}$. Thus $H'_p([x]) = 1$ or $H'_p([x]) \ge p^m$ holds for every prime $p$ if and only if every prime dividing $|N_{\omega_{\Z}}(x)|$ satisfies $v_p(N_{\omega_{\Z}}(x)) \ge m$, proving (ii). Since each projective point $P \in \PP^{d-1}(\Q)$ has exactly two primitive integer representatives $\pm x$ with identical norm absolute value and height, (iii) follows immediately. Finally, for $x \in \Z^\iota_{\prim}$, $H_{\mathrm{Weil}, -K}([x]) = (\max_{i \in \iota} |x_i|)^d$, so (iv) follows directly from Proposition~\ref{prop:heights-summary}(iii).
+\end{proof}
+
+\section{Stabilizer-Subfield Id\`ele Transfer and Spherical Gr\"ossencharaktere}\label{sec:grossenchar}
+
+For each orbit $o \in \mathcal{O}(G, m)$ with representative $w_o$ and stabilizer $H_o = \Stab_G(w_o)$, let $F_o := E^{H_o}$ be the fixed subfield of $E$. For each coset $q = r H_o \in G / H_o$, the map $\alpha \mapsto (r \cdot \iota_{F_o \hookrightarrow E}(\alpha))^{w_o(r)}$ is independent of the coset representative $r$ (since $h \in H_o$ fixes $\iota_{F_o \hookrightarrow E}(\alpha)$ and satisfies $w_o(r h) = (h \cdot w_o)(r) = w_o(r)$). Define the continuous \emph{id\`ele transfer homomorphism}
+\begin{equation}\label{eq:idele-transfer}
+  \Phi_o : \II_{F_o} \longrightarrow \II_E, \qquad
+  \Phi_o(\alpha) := \prod_{r H_o \in G / H_o} \bigl(r \cdot \iota_{F_o \hookrightarrow E}(\alpha)\bigr)^{w_o(r)}.
+\end{equation}
+The map $\Phi_o$ sends principal id\`eles $\operatorname{diag}(F_o^\times)$ into $\operatorname{diag}(E^\times)$ and sends the unit-norm id\`eles of $F_o$ into those of $E$. Moreover, on the free orbit $o_{\mathrm{free}}$ represented by $w_0(1) = m$ and $w_0(g) = 0$ ($g \ne 1$), we have $H_{o_{\mathrm{free}}} = \{1\}$, $F_{o_{\mathrm{free}}} = E$, and $\Phi_{o_{\mathrm{free}}}(\beta) = \beta^m$, so every $m$-th power in $\II_E$ lies in the image of $\Phi_{o_{\mathrm{free}}}$.
+
+\begin{proposition}[Degree-$1$ place bijection and uniformizer transfer]\label{prop:transfer-local}
+Let $v$ be a finite place of $K$ that is unramified in $E/K$, fix a place $\tilde{v}$ of $E$ above $v$, and let $D_v := \Stab_G(\tilde{v}) \le G$ be its decomposition subgroup. For every orbit $o \in \mathcal{O}(G, m)$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item The assignment $y H_o \mapsto (y^{-1} \cdot \tilde{v})|_{F_o}$ defines a bijection
+  \[
+    (G / H_o)^{D_v} \xrightarrow{\;\sim\;} \bigl\{u \mid v \text{ in } F_o : f(u / v) = 1\bigr\}
+  \]
+  between $D_v$-fixed cosets and finite places $u$ of $F_o$ above $v$ of relative residue degree $1$.
+  \item If $q \in (G / H_o)^{D_v}$ corresponds to $u$ under \textup{(i)} and $\pi_u$ is the fixed local uniformizer at $u$, then $\beta := \Phi_o(\mathrm{single}_u(\pi_u)) \in \II_E$ satisfies $\beta_{w_\infty} = 1$ at every archimedean place $w_\infty$ of $E$, $\ord_w(\beta_w) = 0$ at every finite place $w$ of $E$ not lying over $v$, and
+  \[
+    \ord_{g \cdot \tilde{v}}\bigl(\beta_{g \cdot \tilde{v}}\bigr) = \iota_o(q)(g) \qquad \text{for all } g \in G.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For (i), since $v$ is unramified in $E/K$, the places of $F_o$ above $v$ correspond bijectively to double cosets $D_v \backslash G / H_o$ via $D_v y H_o \mapsto (y^{-1} \cdot \tilde{v})|_{F_o}$ (well-defined because $y' = d y h$ gives $(y')^{-1} \cdot \tilde{v} = h^{-1} y^{-1} d^{-1} \cdot \tilde{v} = h^{-1} y^{-1} \cdot \tilde{v}$, which restricts to the same place of $F_o$), and the relative residue degree $f(u/v)$ equals the size of the $D_v$-orbit of $y H_o$ in $G / H_o$. Thus $f(u/v) = 1$ holds precisely when $y H_o \in (G / H_o)^{D_v}$. For (ii), $\mathrm{single}_u(\pi_u)$ is supported solely at the finite place $u \mid v$, so its Galois conjugates in $\Phi_o$ are trivial at all infinite places and at all finite places of $E$ not above $v$. At $w = g \cdot \tilde{v}$, the $w$-valuation of the factor $(r \cdot \iota_{F_o \hookrightarrow E}(\mathrm{single}_u(\pi_u)))^{w_o(r)}$ equals $w_o(r)$ times the $(r^{-1} \cdot w)$-valuation of $\iota_{F_o \hookrightarrow E}(\mathrm{single}_u(\pi_u))$, which equals $w_o(r)$ precisely when $r^{-1} \cdot w$ lies over $u = (y^{-1} \cdot \tilde{v})|_{F_o}$ (where $e((r^{-1} \cdot w)/u) = 1$ because $v$ is unramified in $E/K$) and $0$ otherwise. Since $D_v$ fixes $y H_o$, the condition $(r^{-1} g \cdot \tilde{v})|_{F_o} = (y^{-1} \cdot \tilde{v})|_{F_o}$ holds for the unique coset $r H_o = g y H_o$, yielding $\ord_{g \cdot \tilde{v}}(\beta_{g \cdot \tilde{v}}) = w_o(g y) = (y \cdot w_o)(g) = \iota_o(q)(g)$.
+\end{proof}
+
+\subsection{Spherical Gr\"ossencharaktere and zero-Stirling Phragm\'en--Lindel\"of convexity}
+
+For a number field $F$, a \emph{spherical Gr\"ossencharakter} $\psi$ on $F$ is a continuous unitary character $\psi : \II_F / F^\times \to S^1$ that is trivial on the archimedean unit-norm subgroup $\prod_{w \mid \infty} \{z \in F_w^\times : \|z\| = 1\}$ and satisfies the zero-weighted-frequency (central-normalization) condition: writing its archimedean local component at $w \mid \infty$ as $z \mapsto |z|_w^{i \kappa_w}$ ($\kappa_w \in \R$), we require $\sum_{w \mid \infty} \deg w \cdot \kappa_w = 0$ (equivalently, $\psi$ is trivial on the positive diagonal archimedean center $\R_{>0} \hookrightarrow \prod_{w \mid \infty} F_w^\times$). Write $\|\psi\|_\infty := \max_{w \mid \infty} |\kappa_w|$. Every spherical Gr\"ossencharakter $\psi$ of $E$ pulls back via $\Phi_o$ to a spherical Gr\"ossencharakter $\psi \circ \Phi_o$ of $F_o$.
+
+For each finite place $\mathfrak{p}$ of $F$, define the Euler coefficient $a_{\mathfrak{p}}(\psi) := \psi_{\mathfrak{p}}(\pi_{\mathfrak{p}})$ if $\psi$ is unramified at $\mathfrak{p}$ (independent of the choice of uniformizer $\pi_{\mathfrak{p}}$) and $a_{\mathfrak{p}}(\psi) := 0$ otherwise. Using Tate's completed zeta integrals and functional equation~\cite{Tate1967}, the finite-place Hecke $L$-function $L(\psi, u) = \prod_{\mathfrak{p}} (1 - a_{\mathfrak{p}}(\psi) N\mathfrak{p}^{-u})^{-1}$ ($\RePart(u) > 1$) extends to an entire function for $\psi \ne 1$, while for $\psi = 1$ the pole-removed Dedekind zeta function $(u - 1) L(1_F, u)$ extends to an entire function with strictly positive real value $\Res_{u=1} L(1_F, u) > 0$. To avoid Stirling-asymptotic boilerplate in the functional equation, we establish a uniform vertical-strip Phragm\'en--Lindel\"of bound directly from the completed functional equation and a Gaussian damping factor $\exp((z - u)^2)$.
+
+\begin{theorem}[Uniform vertical-strip convexity for spherical Gr\"ossencharaktere]\label{thm:convexity}
+Let $F$ be a number field, let $H_0 \le \II_F$ be a subgroup such that $H_0 \cap F_w^\times$ is open in $F_w^\times$ for every finite place $w$ and contains $\OO_{F_w}^\times$ for almost all $w$, and let $0 < \varepsilon \le 1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item There exists $C > 0$ such that for every nontrivial spherical Gr\"ossencharakter $\psi \ne 1$ on $F$ with $H_0 \le \ker \psi$ and every $u \in \C$ with $-1/2 \le \RePart(u) \le 1 + \varepsilon$,
+  \[
+    \bigl|L(\psi, u)\bigr| \le C \bigl(2 + |\ImPart(u)| + \|\psi\|_\infty\bigr)^{[F : \Q]\,\frac{1 + \varepsilon - \RePart(u)}{3/2 + \varepsilon}}.
+  \]
+  \item There exists $C_1 > 0$ such that for the entire pole-removed function $L_1^*(u) := (u - 1) L(1_F, u)$ and every $u \in \C$ with $-1/2 \le \RePart(u) \le 1 + \varepsilon$,
+  \[
+    \bigl|L_1^*(u)\bigr| \le C_1 (2 + |\ImPart(u)|)^{1 + [F : \Q]\,\frac{1 + \varepsilon - \RePart(u)}{3/2 + \varepsilon}}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Because $H_0$ bounds the finite conductor uniformly across all $\psi$ with $H_0 \le \ker \psi$, the functional equation relates $L(\psi, -\frac{1}{2} + it)$ to $L(\overline{\psi}, \frac{3}{2} - it)$ via a finite conductor factor and archimedean Gamma ratios whose modulus on $\RePart(u) = -\frac{1}{2}$ grows at most like $C_{\mathrm{left}} (2 + |t| + \|\psi\|_\infty)^{[F : \Q]}$. On $\RePart(u) = 1 + \varepsilon$, $|L(\psi, u)| \le L(1_F, 1 + \varepsilon) =: C_{\mathrm{right}}$. Applying the maximum modulus principle on the strip $-\frac{1}{2} \le \RePart(z) \le 1 + \varepsilon$ to $f(z) = L(\psi, z) e^{(z - u)^2} e^{\lambda (z - (1 + \varepsilon))}$ with $\lambda = [F : \Q] \log(2 + |\ImPart(u)| + \|\psi\|_\infty) / (\frac{3}{2} + \varepsilon)$ (and analogously with $(z - 1) L(1_F, z)$ for $\psi = 1$) yields both bounds.
+\end{proof}
+
+\section{Spherical Toric Quotient and Adelic Poisson Summation}\label{sec:poisson}
+
+Rather than performing harmonic analysis on the full adelic torus $T(\mathbb{A}_K)$ (where non-spherical archimedean characters carry additional discrete angular parameters), we exploit the invariance of both the Batyrev--Tschinkel height $H$ and the weak Campana indicator $\phi_m$ under the full archimedean unit-norm subgroup and finite compact open level subgroups.
+
+For each finite place $v$ of $K$, define the compact open \emph{local level subgroup}
+\[
+  \mathcal{K}_v := \Bigl\{t_v \in \prod_{w \mid v} \OO_{E_w}^\times \;\Big|\; v \notin S \implies H'_v(t_v) = 1\Bigr\}
+  \le \prod_{w \mid v} E_w^\times.
+\]
+Since $S \supseteq S(\omega)$, $H'_v$ is continuous and submultiplicative with $H'_v(1) = 1$ at all $v \notin S$, making $\mathcal{K}_v$ an open compact subgroup of $\prod_{w \mid v} E_w^\times$ on which both $H_v$ and $\phi_{m, v}$ are invariant. Let
+\[
+  D_T := \bigoplus_{v \nmid \infty} \Bigl(\prod_{w \mid v} E_w^\times\Bigr) \Big/ \bigl(K_v^\times \cdot \mathcal{K}_v\bigr)
+\]
+be the discrete direct sum of the local quotients at finite places (equipped with counting measure), and for each archimedean place $v \mid \infty$ of $K$, let
+\[
+  V_{T, v} := \Bigl\{y = (y_w)_{w \mid v} \in \R^{\{w \mid v\}} \;\Big|\; \sum_{w \mid v} y_w = 0\Bigr\} \cong \R^{n_v - 1}
+\]
+(where $n_v = \#\{w \mid v\}$), setting $V_T := \prod_{v \mid \infty} V_{T, v}$ equipped with product Lebesgue Haar measure $\mu_\infty$. Writing $G_T := V_T \times D_T$ with product Haar measure $\mu_T = \mu_\infty \times \mu_{\mathrm{count}}$, we obtain a continuous surjective group homomorphism
+\[
+  \pi_T : \II_E \longrightarrow G_T
+\]
+whose archimedean coordinate at $w \mid v$ is $\log \|t_w\| - \frac{1}{n_v} \sum_{u \mid v} \log \|t_u\|$ and whose finite coordinates are the cosets in $D_T$. By construction, $\pi_T$ vanishes on $\II_K$, on $\prod_{w \mid \infty} \{z \in E_w^\times : \|z\| = 1\}$, and on $\prod_{v \nmid \infty} \mathcal{K}_v$, so both $H$ and $\phi_m$ descend to functions $H_T$ and $\phi_{m, T}$ on $G_T$.
+
+Let $\Gamma_T \le G_T$ be the image of $T(K) = E^\times / K^\times$ under the induced map $\bar{\pi}_T : T(K) \to G_T$, and let $\widehat{G_T / \Gamma_T}$ be its Pontryagin dual.
+
+\begin{theorem}[Compactness, finite kernel, spherical lift, and toric Poisson summation]\label{thm:toric-poisson}
+Let $E/K$, $\omega$, $m$, and $S \supseteq S(\omega)$ be as in Theorem~\ref{thm:main-weak-campana}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item The quotient $G_T / \Gamma_T$ is compact (from Dirichlet's unit theorem and finiteness of the class group of $E$), and $\ker(\bar{\pi}_T) \le T(K)$ is finite (contained in $\{P \in T(K) : H(P) \le 1\}$).
+  \item Every dual character $\chi \in \widehat{G_T / \Gamma_T}$ lifts via $\chi \circ \pi_T$ to a genuinely spherical Gr\"ossencharakter $\psi_\chi$ of $E$ whose kernel contains the finite-place level subgroup $\prod_{v \nmid \infty} \mathcal{K}_v$.
+  \item Let $s \in \C$ satisfy $\RePart(s) \ge 3|G|$. If $p \mapsto \phi_{m, T}(p) H_T(p)^{-s}$ is $\mu_T$-integrable on $G_T$ and its Fourier transforms $\widehat{f}_s(\chi) := \int_{G_T} \phi_{m, T}(p) H_T(p)^{-s} \overline{\chi(p)}\,d\mu_T(p)$ are absolutely summable over $\chi \in \widehat{G_T / \Gamma_T}$, then the weak Campana height zeta series $Z_m(s) := \sum_{P \in T(K)} \phi_m(P) H(P)^{-s}$ converges absolutely and satisfies
+  \begin{equation}\label{eq:poisson}
+    Z_m(s) = \frac{|\ker(\bar{\pi}_T)|}{\mu_T(\mathcal{F}_T)}
+      \sum_{\chi \in \widehat{G_T / \Gamma_T}}
+      \int_{G_T} \phi_{m, T}(p) H_T(p)^{-s} \overline{\chi(p)}\,d\mu_T(p),
+  \end{equation}
+  where $\mathcal{F}_T \subset G_T$ is a measurable fundamental domain for $\Gamma_T$ with $0 < \mu_T(\mathcal{F}_T) < \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Part (i) follows from compactness of the norm-$1$ id\`ele class group $\II_E^1 / E^\times$ together with the fact that $\bar{\pi}_T(P) = 0$ implies $H(P) = H_T(0) = 1$, which is finite by Proposition~\ref{prop:heights-summary}(i). Part (ii) holds directly because $\pi_T$ maps $\operatorname{diag}(E^\times)$ into $\Gamma_T$ (on which $\chi$ is trivial), kills the archimedean unit-norm torus, and vanishes on $\II_K$ (in particular centering $\log \|t_w\|$ at each $v \mid \infty$, where all $w \mid v$ share the same local degree $\deg w$ since $E/K$ is Galois, so $\sum_{w \mid \infty} \deg w \cdot \kappa_w = 0$ automatically); thus $\psi_\chi = \chi \circ \pi_T$ is a spherical Gr\"ossencharakter of $E$. For (iii), the periodization $F(x) := \sum_{\gamma \in \Gamma_T} \phi_{m, T}(x + \gamma) H_T(x + \gamma)^{-s}$ converges uniformly on compact subsets by the submultiplicativity of $H_T$ and Proposition~\ref{prop:heights-summary}(i) (since $\RePart(s) \ge 3|G|$); Fourier inversion on the compact abelian group $G_T / \Gamma_T$ evaluates $F(0)$ as $\mu_T(\mathcal{F}_T)^{-1} \sum_\chi \widehat{f}_s(\chi)$, and multiplying by the fiber cardinality $|\ker(\bar{\pi}_T)|$ yields~\eqref{eq:poisson}.
+\end{proof}
+
+\section{Weyl-Chamber Transform, Mackey Euler Regularization, and Critical Positivity}\label{sec:euler}
+
+By Fubini's theorem on $G_T = V_T \times D_T$, each spectral integral in~\eqref{eq:poisson} factors into an archimedean integral over $V_T$ and a discrete sum over $D_T$ (at $\chi \mapsto -\chi$). We analyze both factors in turn and then establish positivity of the leading pole residue.
+
+\subsection{Weyl-chamber archimedean Fourier transform and weighted lattice summability}
+
+At an archimedean place $v \mid \infty$ of $K$, write $n_v = \#\{w \mid v\}$ and $d_v = [E_w : \R]$ (independent of $w \mid v$ by Galois symmetry), so $d \cdot [K_v : \R] = n_v d_v$. On $V_{T, v} = \{y \in \R^{n_v} : \sum_{w \mid v} y_w = 0\}$, the local height reads $H_{\infty, v}(y) = \exp\bigl(n_v d_v \max_{w \mid v} y_w\bigr)$. Decomposing $V_{T, v}$ (up to measure zero) into the $n_v$ open Weyl chambers $C_r := \{y \in V_{T, v} : y_r > y_w\ \forall w \ne r\}$, each chamber maps linearly onto the positive orthant $(0, \infty)^{n_v - 1}$ via $u_w = y_r - y_w$ ($w \ne r$) with constant Jacobian $J_v > 0$, transforming $H_{\infty, v}(y)^{-s}$ into $\exp\bigl(-s d_v \sum_{w \ne r} u_w\bigr)$ and integrating in closed form.
+
+\begin{theorem}[Weyl-chamber transform and weighted lattice summability]\label{thm:arch-transform}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $v \mid \infty$ of $K$, every $s \in \C$ with $\RePart(s) > 0$, and every real frequency tuple $(\kappa_w)_{w \mid v}$ with $\sum_{w \mid v} \kappa_w = 0$, the local archimedean transform is integrable and evaluates to
+  \[
+    \int_{V_{T, v}} H_{\infty, v}(y)^{-s} \exp\!\Bigl(i \sum_{w \mid v} d_v \kappa_w y_w\Bigr)\,dy
+    = \frac{J_v n_v}{d_v^{n_v - 1}} \cdot \frac{s}{\prod_{w \mid v} (s + i \kappa_w)}.
+  \]
+  Multiplying over $v \mid \infty$ yields the exact global archimedean transform $\widehat{H}_\infty(s, \chi)$.
+  \item Let $0 < \theta \le \frac{1}{8([E : \Q] + 1)}$ and $0 < \sigma_{\mathrm{lo}} \le \sigma_{\mathrm{hi}}$. There exists $C_{\mathrm{arch}} > 0$ such that for every $s \in \C$ with $\sigma_{\mathrm{lo}} \le \RePart(s) \le \sigma_{\mathrm{hi}}$,
+  \[
+    \sum_{\chi \in \widehat{G_T / \Gamma_T}} \bigl|\widehat{H}_\infty(s, \chi)\bigr| \, \bigl(2 + |m \ImPart(s)| + \|\psi_\chi\|_\infty\bigr)^\theta
+    \le C_{\mathrm{arch}} (1 + |\ImPart(s)|)^{1/4}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For (i), on each chamber $C_r$ the exponential integral over $(0, \infty)^{n_v - 1}$ gives $J_v d_v^{-(n_v - 1)} \prod_{w \ne r} (s + i \kappa_w)^{-1}$; summing over all $r \mid v$ yields the numerator $\sum_{r \mid v} (s + i \kappa_r) = n_v s$ because $\sum_{r \mid v} \kappa_r = 0$. For (ii), the archimedean frequency map $\chi \mapsto (\kappa_w(\chi))_{w \mid \infty}$ sends $\widehat{G_T / \Gamma_T}$ onto a full-rank lattice in a space of dimension $r_T = \sum_{v \mid \infty} (n_v - 1)$ with finite kernel. Each fiber $v$ contributes $|s| / \prod_{w \mid v} |s + i \kappa_w|$, giving an extra factor of decay in every independent coordinate direction; splitting into regions according to whether $|\kappa_w|$ is near $|\ImPart(s)|$ and applying H\"older/integral-comparison bounds absorbs the $(2 + |m \ImPart(s)| + \|\psi_\chi\|_\infty)^\theta$ weight whenever $([E:\Q] + 1)\theta \le 1/8$, leaving growth at most $C_{\mathrm{arch}} (1 + |\ImPart(s)|)^{1/4}$.
+\end{proof}
+
+\subsection{All-place Mackey Euler factorization and uniform regularization}
+
+Define the finite set of \emph{exceptional Euler places} $S_{\mathrm{bad}}$ to be the union of: (1)~all finite places in $S$, (2)~all finite places $v$ where $H'_v \ne H_v$ (finite by Proposition~\ref{prop:heights-summary}(ii)), and (3)~all finite places $v$ that ramify in $E/K$.
+
+At every good finite place $v \notin S_{\mathrm{bad}}$, the local discrete quotient is parameterized canonically by normalized valuation tuples $a : \{w \mid v\} \to \N$ with $\min_{w \mid v} a(w) = 0$. Setting $f_v := f(w/v)$ (independent of $w \mid v$), the local toric height equals $q_v^{f_v \sum_{w \mid v} a(w)}$, and the weak Campana indicator retains $a = 0$ together with all tuples satisfying $f_v \sum_{w \mid v} a(w) \ge m$. Expanding the local discrete Fourier sum $\widehat{H}_v(\phi_{m, v}, \chi; s)$ in powers of $q_v^{-s}$, the constant term is $1$, all terms of weight $1 \le k < m$ vanish, and the weight-$m$ term is
+\[
+  q_v^{-ms} \sum_{\substack{a : \{w \mid v\} \to \N \\ \min a = 0,\; f_v \sum a = m}} \psi_\chi(\alpha_v(a)),
+\]
+where $\alpha_v(a) \in \II_E$ has valuation $a(w)$ at each $w \mid v$ and is trivial elsewhere. Fix $\tilde{v} \mid v$ with decomposition group $D_v \le G$; lifting $a$ along $g \mapsto g \cdot \tilde{v}$ identifies the index set bijectively with $\Gamma_{M^\circ}(G, m)^{D_v}$. Combining Proposition~\ref{prop:mackey-sum} with Proposition~\ref{prop:transfer-local} yields the exact Mackey identity at every $v \notin S_{\mathrm{bad}}$:
+\begin{equation}\label{eq:mackey-good-place}
+  \sum_{\substack{a : \{w \mid v\} \to \N \\ \min a = 0,\; f_v \sum a = m}} \psi_\chi(\alpha_v(a))
+  = \sum_{o \in \mathcal{O}(G, m)} \sum_{\substack{u \mid v \text{ in } F_o \\ f(u/v) = 1}} (\psi_\chi \circ \Phi_o)(\pi_u).
+\end{equation}
+On the other hand, the Euler product $\prod_{o \in \mathcal{O}(G, m)} L(\psi_\chi \circ \Phi_o, ms)$ has local inverse factor
+\[
+  D_v(s, \chi) := \prod_{o \in \mathcal{O}(G, m)} \prod_{u \mid v \text{ in } F_o} \bigl(1 - a_u(\psi_\chi \circ \Phi_o) q_v^{-m f(u/v) s}\bigr).
+\]
+At every good place $v \notin S_{\mathrm{bad}}$, the pullback $\psi_\chi \circ \Phi_o$ is unramified at every $u \mid v$ (since $\mathcal{K}_v = \prod_{w \mid v} \OO_{E_w}^\times \le \ker \psi_\chi$), so $a_u(\psi_\chi \circ \Phi_o) = (\psi_\chi \circ \Phi_o)(\pi_u)$ and the $q_v^{-ms}$ coefficient of $D_v(s, \chi)$ cancels~\eqref{eq:mackey-good-place} \emph{identically} across every unramified splitting type $D_v$, while every remaining term from either the higher-weight Campana tail ($k \ge m + 1$), higher-degree places ($f(u/v) \ge 2$, contributing $q_v^{-2ms}$), or cross-products ($q_v^{-2ms}$) is $O(q_v^{-(m+1)\RePart(s)})$. Defining the local regularized factor $R_v(s, \chi) := \widehat{H}_v(\phi_{m, v}, \chi; s) D_v(s, \chi)$ at every finite place $v$ (including $v \in S_{\mathrm{bad}}$, where $\widehat{H}_v$ is holomorphic on $\RePart(s) > 0$ and uniformly bounded in $\chi$ on every closed half-plane $\RePart(s) \ge \sigma_0 > 0$) and setting $G(s, \chi) := \prod_{v \nmid \infty} R_v(s, \chi)$, we obtain:
+
+\begin{theorem}[Uniform Mackey Euler regularization]\label{thm:euler-reg}
+Set $\sigma_{\mathrm{reg}} := \bigl(1 - \frac{1}{2(m+1)}\bigr) / m$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $\chi \in \widehat{G_T / \Gamma_T}$, the Euler product $G(s, \chi) = \prod_{v \nmid \infty} R_v(s, \chi)$ defines a holomorphic function on the open half-plane $\RePart(s) > \sigma_{\mathrm{reg}}$. For every $\sigma_{\mathrm{lo}} > \sigma_{\mathrm{reg}}$, there exists a character-independent constant $M_{\mathrm{reg}}(\sigma_{\mathrm{lo}}) > 0$ such that $|G(s, \chi)| \le M_{\mathrm{reg}}(\sigma_{\mathrm{lo}})$ for all $\RePart(s) \ge \sigma_{\mathrm{lo}}$ and all $\chi \in \widehat{G_T / \Gamma_T}$.
+  \item For every $s \in \C$ with $\RePart(s) > 1/m$ and every $\chi \in \widehat{G_T / \Gamma_T}$, the discrete Campana Fourier sum over $D_T$ is absolutely summable and satisfies
+  \[
+    \widehat{H}_{\mathrm{fin}}(\phi_m, \chi; s)
+    = G(s, \chi) \prod_{o \in \mathcal{O}(G, m)} L(\psi_\chi \circ \Phi_o, ms).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For every $v \notin S_{\mathrm{bad}}$ and $\RePart(s) \ge \sigma_{\mathrm{reg}}$, the cancellation~\eqref{eq:mackey-good-place} implies $|R_v(s, \chi) - 1| \le C_{\mathrm{good}} \, q_v^{-(1 + \frac{1}{4m})}$ with $C_{\mathrm{good}}$ independent of $\chi$, because $(m+1)\sigma_{\mathrm{reg}} = 1 + \frac{1}{2m} > 1 + \frac{1}{4m}$ and $2m\sigma_{\mathrm{reg}} \ge \frac{5}{3} > 1 + \frac{1}{4m}$ for $m \ge 2$. Since $\sum_v q_v^{-(1 + 1/(4m))} < \infty$, the Euler product converges locally uniformly and absolutely on $\RePart(s) > \sigma_{\mathrm{reg}}$, yielding holomorphicity and uniform bounds on every closed sub-half-plane $\RePart(s) \ge \sigma_{\mathrm{lo}} > \sigma_{\mathrm{reg}}$ (after multiplying by the finitely many bad-place bounds for $v \in S_{\mathrm{bad}}$). For $\RePart(s) > 1/m$, multiplying by the convergent Euler product $\prod_v D_v(s, \chi)^{-1} = \prod_o L(\psi_\chi \circ \Phi_o, ms)$ gives (ii).
+\end{proof}
+
+\subsection{Meromorphic continuation, vertical-strip growth, and positivity at \texorpdfstring{$s = 1/m$}{s = 1/m}}
+
+For each orbit $o \in \mathcal{O}(G, m)$ and $\chi \in \widehat{G_T / \Gamma_T}$, define the pole-removed factor
+\[
+  \widetilde{L}_o(s, \chi) := \begin{cases}
+    (ms - 1) L(1_{F_o}, ms) & \text{if } \psi_\chi \circ \Phi_o = 1, \\
+    (ms - 1) L(\psi_\chi \circ \Phi_o, ms) & \text{if } \psi_\chi \circ \Phi_o \ne 1,
+  \end{cases}
+\]
+which is entire in $s$ in both cases (vanishing at $s = 1/m$ whenever $\psi_\chi \circ \Phi_o \ne 1$, and taking the strictly positive value $\Res_{u=1} L(1_{F_o}, u) > 0$ at $s = 1/m$ whenever $\psi_\chi \circ \Phi_o = 1$). Set
+\begin{equation}\label{eq:Freg-def}
+  F_{\mathrm{reg}}(s) := \frac{|\ker(\bar{\pi}_T)|}{\mu_T(\mathcal{F}_T)}
+    \sum_{\chi \in \widehat{G_T / \Gamma_T}}
+    \widehat{H}_\infty(s, -\chi) \, G(s, -\chi) \prod_{o \in \mathcal{O}(G, m)} \widetilde{L}_o(s, -\chi).
+\end{equation}
+Define the \emph{maximal-pole subgroup}
+\[
+  U_{\max} := \bigl\{\chi \in \widehat{G_T / \Gamma_T} : \psi_\chi \circ \Phi_o = 1 \text{ for all } o \in \mathcal{O}(G, m)\bigr\}.
+\]
+Because the free orbit $o_{\mathrm{free}}$ satisfies $\Phi_{o_{\mathrm{free}}}(\beta) = \beta^m$, every $\chi \in U_{\max}$ is $m$-torsion ($\psi_\chi^m = 1$) and therefore has zero archimedean frequency ($\kappa_w(\chi) = 0$ for all $w \mid \infty$). Since $\chi \mapsto (\kappa_w(\chi))$ has finite kernel on $\widehat{G_T / \Gamma_T}$, the subgroup $U_{\max}$ is \emph{finite}. Moreover, every character $\chi \notin U_{\max}$ has at least one orbit $o$ with $\psi_\chi \circ \Phi_o \ne 1$, so its summand in~\eqref{eq:Freg-def} vanishes at $s = 1/m$.
+
+\begin{theorem}[Master analytic regularization and critical positivity]\label{thm:master-reg}
+Let $b := b(G, m)$ and $\sigma_1 := 3|G| + 1$. There exist $\eta \in \bigl(0, \tfrac{1}{2}\bigr)$, $\sigma_{\mathrm{dom}} \in \bigl(0, (1 - \eta)/m\bigr)$, and $C_Z > 0$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $F_{\mathrm{reg}}$ is holomorphic on the open half-plane $\RePart(s) > \sigma_{\mathrm{dom}}$;
+  \item $F_{\mathrm{reg}}(1/m)$ is real and strictly positive: $\ImPart(F_{\mathrm{reg}}(1/m)) = 0$ and $F_{\mathrm{reg}}(1/m) > 0$;
+  \item for all $s \in \C$ with $\RePart(s) \ge \sigma_1$, the weak Campana height zeta series $Z_m(s)$ converges absolutely and satisfies $F_{\mathrm{reg}}(s) = (ms - 1)^b Z_m(s)$;
+  \item for all $s \in \C$ in the pole-punctured vertical strip $(1 - \eta)/m \le \RePart(s) \le \sigma_1$ with $|ms - 1| \ge \eta$,
+  \[
+    \left|\frac{F_{\mathrm{reg}}(s)}{(ms - 1)^b}\right| \le C_Z (1 + |\ImPart(s)|)^{1/4}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+One may take $\eta := \min\bigl(\frac{1}{6(m + 1)},\, \frac{1}{32 b ([E : \Q] + 1)^2}\bigr) \in \bigl(0, \frac{1}{2}\bigr)$ and $\sigma_{\mathrm{dom}} := (1 - 3\eta/2)/m > \sigma_{\mathrm{reg}}$ (since $3\eta/2 \le \frac{1}{4(m+1)} < \frac{1}{2(m+1)}$). Because every $\chi \in \widehat{G_T / \Gamma_T}$ vanishes on the open compact level subgroup $\prod_{v \nmid \infty} \mathcal{K}_v$, the pullbacks $\psi_\chi \circ \Phi_o$ share a common conductor subgroup $H_{0, o} \le \II_{F_o}$ whose intersection with $F_{o, u}^\times$ is open for every finite place $u$ and contains $\OO_{F_{o, u}}^\times$ for almost all $u$ (with $\|\psi_\chi \circ \Phi_o\|_\infty$ controlled linearly by $\|\chi\|_\infty$). Choosing $\varepsilon > 0$ small enough in Theorem~\ref{thm:convexity} so that the accumulated convexity exponent across all $b$ orbit fields $F_o$ satisfies $b [E : \Q] \frac{3\eta/2 + \varepsilon}{3/2 + \varepsilon} \le \frac{1}{8([E : \Q] + 1)}$, Theorems~\ref{thm:arch-transform}(ii) and~\ref{thm:euler-reg}(i), together with the compact-rectangle archimedean comparison $|\widehat{H}_\infty(s, \chi)| \le C_R |\widehat{H}_\infty(\sigma_{\mathrm{lo}}, \chi)|$ ($s \in R \subset \{\RePart(s) \ge \sigma_{\mathrm{lo}}\}$), supply a $\chi$-summable uniform majorant on every compact rectangle $R$ inside $\RePart(s) > \sigma_{\mathrm{dom}}$. Hence~\eqref{eq:Freg-def} converges locally uniformly and absolutely on $\RePart(s) > \sigma_{\mathrm{dom}}$, proving (i) and the strip bound (iv) once $|ms - 1| \ge \eta$ controls the denominators. On $\RePart(s) \ge \sigma_1$, Theorems~\ref{thm:toric-poisson}(iii), \ref{thm:arch-transform}(i), and~\ref{thm:euler-reg}(ii) identify $F_{\mathrm{reg}}(s) = (ms - 1)^b Z_m(s)$, proving (iii).
+
+For critical positivity (ii), since every $\chi \notin U_{\max}$ vanishes at $s = 1/m$,
+\[
+  F_{\mathrm{reg}}\!\left(\frac{1}{m}\right)
+  = \frac{|\ker(\bar{\pi}_T)|}{\mu_T(\mathcal{F}_T)} \, \widehat{H}_\infty\!\left(\frac{1}{m}, 1\right)
+    \Bigl(\prod_{o \in \mathcal{O}(G, m)} \Res_{u=1} L(1_{F_o}, u)\Bigr)
+    \sum_{\chi \in U_{\max}} G\!\left(\frac{1}{m}, \chi\right).
+\]
+The prefactor, archimedean integral $\widehat{H}_\infty(1/m, 1) > 0$, and every Dedekind residue $\Res_{u=1} L(1_{F_o}, u) > 0$ are strictly positive real numbers. To prove $\sum_{\chi \in U_{\max}} G(1/m, \chi) > 0$, observe that for any $\sigma > 1/m$ and every $\chi \in U_{\max}$, $\psi_\chi \circ \Phi_o = 1$ for all $o$, so $D_v(\sigma, \chi) = D_v(\sigma, 1)$ is independent of $\chi \in U_{\max}$ and strictly positive. Hence
+\[
+  \sum_{\chi \in U_{\max}} G(\sigma, \chi)
+  = \Bigl(\prod_{v \nmid \infty} D_v(\sigma, 1)\Bigr) \sum_{\chi \in U_{\max}} \widehat{H}_{\mathrm{fin}}(\phi_m, \chi; \sigma).
+\]
+By character orthogonality on the finite subgroup $U_{\max}$, for every discrete element $d \in D_T$ the sum $\sum_{\chi \in U_{\max}} \overline{\chi(d)}$ equals $|U_{\max}|$ if $d \in U_{\max}^\perp$ and $0$ otherwise; in particular, every term is nonnegative. Keeping only the trivial element $0$ at all places in $S_{\mathrm{bad}}$ and the $0$-element together with the $A_v := \#\Gamma_{M^\circ}(G, m)^{D_v}$ weight-$m$ vectors at every good place $v \notin S_{\mathrm{bad}}$ (on which every $\chi \in U_{\max}$ is trivial by~\eqref{eq:mackey-good-place}) gives the local lower bound $(1 + A_v q_v^{-m\sigma}) D_v(\sigma, 1) \ge 1 - (bd + 1)^2 q_v^{-2}$ uniformly for $\sigma > 1/m$ and all sufficiently large $q_v$. Since $\sum_v q_v^{-2} < \infty$ and the finitely many remaining small good places and bad places are bounded below by strictly positive $\sigma$-independent constants, the product admits a strictly positive $\sigma$-independent lower bound $c_{\mathrm{pos}} > 0$ valid for all $\sigma > 1/m$. Passing to the limit $\sigma \downarrow 1/m$ by continuity of $G(\cdot, \chi)$ establishes $\ImPart(F_{\mathrm{reg}}(1/m)) = 0$ and $F_{\mathrm{reg}}(1/m) > 0$.
+\end{proof}
+
+\section{Smoothed Perron Contour Shift, Unsmoothing, and Main Proofs}\label{sec:tauberian}
+
+To extract the full log-polynomial main term and power-saving error without relying on an external Tauberian black box, we apply two-fold logarithmic Perron smoothing directly to Theorem~\ref{thm:master-reg}. For $X \ge 1$, define the two-fold smoothed counting function
+\[
+  N_{\mathrm{sm}}(X) := \sum_{\substack{P \in T(K) \\ \phi_m(P) = 1,\; H(P) \le X}}
+    \frac{1}{2} \bigl(\log X - \log H(P)\bigr)^2.
+\]
+Using the classical Mellin identity $\frac{1}{2\pi i} \int_{\sigma_1 - i\infty}^{\sigma_1 + i\infty} y^s \frac{ds}{s^3} = \frac{1}{2} (\log y)^2 \mathbf{1}_{y \ge 1}$ ($\sigma_1 > 0$) and absolute convergence of $Z_m(s)$ on $\RePart(s) = \sigma_1 = 3|G| + 1$, term-by-term integration gives
+\[
+  N_{\mathrm{sm}}(X) = \frac{1}{2\pi} \int_{-\infty}^{\infty}
+    \frac{F_{\mathrm{reg}}(\sigma_1 + it)}{(m(\sigma_1 + it) - 1)^b} \, \frac{X^{\sigma_1 + it}}{(\sigma_1 + it)^3}\,dt
+  \qquad (X \ge 1).
+\]
+
+\begin{proposition}[Shifted-contour asymptotic for the smoothed count]\label{prop:smoothed-asymp}
+There exist a real polynomial $P_2 \in \R[X]$ of exact degree $b - 1$ with $\lc(P_2) > 0$, together with $\eta \in (0, 1/2)$ and $C_2 > 0$, such that for all $X \ge 1$,
+\[
+  \Bigl|N_{\mathrm{sm}}(X) - X^{1/m} P_2(\log X)\Bigr| \le C_2 X^{(1 - \eta)/m}.
+\]
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Let $s_0 = 1/m$ and $\sigma_0 = (1 - \eta)/m$. Iterated divided differences expand the holomorphic function $F_{\mathrm{reg}}(s) / s^3$ around $s = s_0$ into a Taylor polynomial of degree $b - 1$ plus $(s - s_0)^b g(s)$, splitting the integrand $Z_m(s) X^s / s^3$ into its principal part $\sum_{j=1}^b c_j X^s (s - s_0)^{-j}$ (whose top coefficient $c_b = F_{\mathrm{reg}}(s_0) / (m^b s_0^3) = m^{3 - b} F_{\mathrm{reg}}(1/m)$ is real and strictly positive by Theorem~\ref{thm:master-reg}(ii)) and a holomorphic remainder on $\RePart(s) > \sigma_{\mathrm{dom}}$. By Cauchy's integral theorem on tall rectangles $[\sigma_0, \sigma_1] \times [-T, T]$ as $T \to \infty$, the horizontal integrals vanish because $|Z_m(s) X^s / s^3| \ll (1 + |t|)^{1/4 - 3} = (1 + |t|)^{-11/4}$ by Theorem~\ref{thm:master-reg}(iv). The residue of the principal part at $s = s_0$ equals $X^{1/m} P_2(\log X)$ with $\deg P_2 = b - 1$ and $\lc(P_2) = c_b / (b - 1)! > 0$, while the shifted vertical integral along $\RePart(s) = \sigma_0$ is bounded by $C_2 X^{\sigma_0}$ since $\int_{-\infty}^\infty (1 + |t|)^{-11/4}\,dt < \infty$.
+\end{proof}
+
+\begin{theorem}[Mackey-regularized Tauberian theorem with power saving]\label{thm:tauberian}
+Under the hypotheses of Theorem~\ref{thm:main-weak-campana}, there exist a real polynomial $P \in \R[X]$ of exact degree $b(G, m) - 1$ with $\lc(P) > 0$, and constants $\delta > 0$, $C > 0$, such that for all $B \ge 2$,
+\[
+  \Bigl|N\bigl((\PP_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr) - B^{1/m} P(\log B)\Bigr|
+  \le C B^{1/m - \delta}.
+\]
+\end{theorem}
+
+\begin{proof}
+Set $a := 1/m$, $\sigma_0 := (1 - \eta)/m$, and $\delta := \eta / (6m) > 0$, where $P_2, \eta, C_2$ come from Proposition~\ref{prop:smoothed-asymp}. Define the linear differential operator $\mathcal{D}_a(Q) := a Q + Q'$ on $\R[X]$, which satisfies $\frac{d}{dw}(e^{a w} Q(w)) = e^{a w} (\mathcal{D}_a Q)(w)$ and preserves exact degree and positivity of the leading coefficient (multiplying $\lc(Q)$ by $a > 0$). Set $Q_1 := \mathcal{D}_a(P_2)$, $P := \mathcal{D}_a(Q_1)$, and $P_3 := \mathcal{D}_a(P)$, so $\deg P = b(G, m) - 1$ and $\lc(P) = a^2 \lc(P_2) > 0$.
+
+Write $N(X) := N((\PP_K^{d-1}, \Delta_m^\omega), H_\omega, X, S)$ and $w := \log B$ for $B \ge 2$. Observe that $N_{\mathrm{sm}}(e^u)$ is twice weakly differentiated with second derivative $N(e^u)$ in the sense that for any step $\tau > 0$, the monotone forward and backward second differences of $u \mapsto N_{\mathrm{sm}}(e^u)$ sandwich $N(B)$:
+\begin{equation}\label{eq:second-diff-sandwich}
+  \frac{N_{\mathrm{sm}}(B) - 2 N_{\mathrm{sm}}(B e^{-\tau}) + N_{\mathrm{sm}}(B e^{-2\tau})}{\tau^2}
+  \le N(B)
+  \le \frac{N_{\mathrm{sm}}(B e^{2\tau}) - 2 N_{\mathrm{sm}}(B e^{\tau}) + N_{\mathrm{sm}}(B)}{\tau^2}.
+\end{equation}
+Choose the step size $\tau := \frac{1}{8} B^{-2\delta} = \frac{1}{8} B^{-\eta/(3m)} \in (0, \frac{1}{8}]$. For every $c \in [-2\tau, 2\tau]$, we have $B e^c \ge 2 \cdot \frac{3}{4} > 1$, so Proposition~\ref{prop:smoothed-asymp} approximates $N_{\mathrm{sm}}(B e^c)$ by $M(w + c) := e^{a(w + c)} P_2(w + c)$ up to error at most $C_2 e^{\sigma_0} B^{\sigma_0}$. Dividing four times this error by $\tau^2 = \frac{1}{64} B^{-4\delta}$ contributes at most
+\[
+  \frac{4 C_2 e^{\sigma_0} B^{\sigma_0}}{\tau^2}
+  = 256 C_2 e^{\sigma_0} B^{\sigma_0 + 4\delta}
+  = 256 C_2 e^{\sigma_0} B^{a - 2\delta}
+  \le 256 C_2 e^{\sigma_0} B^{a - \delta}.
+\]
+On the main term $M(w) = e^{a w} P_2(w)$, we have $M''(w) = e^{a w} P(w)$ and $M'''(u) = e^{a u} P_3(u)$. By Taylor's theorem with integral remainder, the forward and backward second differences of $M$ at step $\tau$ differ from $M''(w) = B^a P(\log B)$ by at most $2\tau \sup_{|u - w| \le 2\tau} |M'''(u)|$. Since $\tau \le \frac{1}{8}$, this Taylor remainder is bounded by $O(\tau B^a (1 + \log B)^{\deg P_3}) = O(B^{a - 2\delta} (1 + \log B)^{\deg P_3}) = O(B^{a - \delta})$ using $(1 + \log B)^{\deg P_3} \ll_\delta B^\delta$. Combining both bounds in~\eqref{eq:second-diff-sandwich} yields $|N(B) - B^{1/m} P(\log B)| \le C B^{1/m - \delta}$ for all $B \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main-weak-campana} and~\ref{thm:main-powerful-norm} and Corollaries~\ref{cor:weak-campana-asymp} and~\ref{cor:powerful-norm-asymp}]
+Theorem~\ref{thm:main-weak-campana}(i) is Proposition~\ref{prop:heights-summary}(iii), and Theorem~\ref{thm:main-weak-campana}(ii) is Theorem~\ref{thm:tauberian}. Dividing the power-saving estimate by $\lc(P) B^{1/m} (\log B)^{b(G, m) - 1}$ and letting $B \to \infty$ gives Corollary~\ref{cor:weak-campana-asymp}. For Theorem~\ref{thm:main-powerful-norm}, part (i) is Proposition~\ref{prop:rat-bridge}(iv), while part (ii) follows by applying Theorem~\ref{thm:main-weak-campana}(ii) to $K = \Q$, $\omega = \omega_{\Q}$, and $S = \{\infty\} = S(\omega_{\Q})$ (Proposition~\ref{prop:rat-bridge}(i)) and multiplying by $2$ via the exact $2$-to-$1$ identity of Proposition~\ref{prop:rat-bridge}(iii) with $Q := 2P$ and $C' := 2C$. Corollary~\ref{cor:powerful-norm-asymp} follows immediately.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:formalization}
+
+Theorems~\ref{thm:main-weak-campana} and~\ref{thm:main-powerful-norm}, Corollaries~\ref{cor:weak-campana-asymp} and~\ref{cor:powerful-norm-asymp}, and every numbered theorem and proposition in Sections~\ref{sec:mackey}--\ref{sec:tauberian} (mapped in Table~\ref{tab:lean-map}) are formally verified inside the Lean~4 kernel without external proof certificates, without \texttt{native\_decide}, and without custom axioms; the proof outlines in Sections~\ref{sec:mackey}--\ref{sec:tauberian} provide mathematical expositions of the formal proofs.
+
+\subsection{Repository, toolchain, and audit metrics}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{86969c8ae6ab479ad4116f9f8dd07adaa59c6715},
+\end{center}
+under
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/86969c8ae6ab479ad4116f9f8dd07adaa59c6715/TruthMines/NormFormCampanaManin}.
+\end{center}
+Independent verification against the frozen commit produced the following audited counts:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Scope:} 8 Lean modules (\nolinkurl{TruthMines/NormFormCampanaManin.lean} and 7 modules under \nolinkurl{TruthMines/NormFormCampanaManin/}), totaling 20,156 lines and 449 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations (368 non-private and 81 \texttt{private}).
+  \item \emph{Classical library dependencies and independence from open conjectures:} Across the repository, the package transitively imports 61 shared modules under \nolinkurl{TruthMines/Core/}: the repository-native \nolinkurl{Campana.Powerful} module (defining $m$-full integers) and 60 classical arithmetic, Tate-thesis, and auxiliary library modules (including \nolinkurl{Arith.Place}, \nolinkurl{Arith.Adele}, \nolinkurl{Arith.SUnitDirichlet}, \nolinkurl{Arith.CFT.Hecke}, \nolinkurl{Arith.Thesis}, \nolinkurl{ABC.Basic}---which provides the elementary radical definition; its \texttt{Conjecture} proposition is imported as a definition and never assumed---and \nolinkurl{Transcendence.PeriodRelations.Frobenius.CharacterSums}) adapted under the Apache-2.0 license from \nolinkurl{openai/math} commit \nolinkurl{0a7d702b} as documented in \nolinkurl{TruthMines/Core/NOTICE}. None of the proofs assume or depend on any $abc$-conjecture, Vojta-conjecture, or extended Riemann hypothesis results.
+  \item \emph{Kernel build and static check:} \texttt{lake build TruthMines.NormFormCampanaManin} completed cleanly (4,219 jobs, 0 errors). A comment-stripped static scan across all 8 source files finds zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{axiom}.
+  \item \emph{Axiom audit:} Automated compiled-module verification (\nolinkurl{tools/verify_lean.py} with \texttt{--require-compiled}) across all 8 modules audited 442 compiled environment propositional reports (distinct from the 449 syntactic \texttt{theorem}/\allowbreak\texttt{lemma} declarations because the checker audits compiled propositional constants, including compiler-generated lemmas, while private helpers are checked transitively inside their enclosing theorems), with 0 disallowed axioms and 0 errors, confirming that every audited declaration depends only on a subset of \texttt{\{propext, Classical.choice, Quot.sound\}}. Direct \texttt{\#print axioms} checks on all 29 public declarations marked with~$*$ in Table~\ref{tab:lean-map} confirm that each depends solely on \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\subsection{Theorem-to-declaration map and trust boundary}
+
+Table~\ref{tab:lean-map} maps the mathematical results of Sections~\ref{sec:intro}--\ref{sec:tauberian} to their Lean~4 declarations under \nolinkurl{TruthMines.NormFormCampanaManin}.
+
+\begin{table}[tbp]
+\centering
+\caption{Correspondence between mathematical results in Sections~\ref{sec:intro}--\ref{sec:tauberian} and Lean~4 declarations under \nolinkurl{TruthMines.NormFormCampanaManin} at commit \nolinkurl{86969c8ae6ab479ad4116f9f8dd07adaa59c6715}. All 442 compiled propositional reports across all 8 modules were axiom-audited and use no axioms outside \texttt{\{propext, Classical.choice, Quot.sound\}}; all 29 public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms}.}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}
+\toprule
+Paper reference & Source file & Lean~4 declaration (\nolinkurl{TruthMines.NormFormCampanaManin.*}) \\
+\midrule
+Thm.~\ref{thm:main-weak-campana} & \nolinkurl{Main.lean} & \nolinkurl{weak_campana_log_manin_power_saving}$^*$ \\
+Cor.~\ref{cor:weak-campana-asymp} & \nolinkurl{Main.lean} & \nolinkurl{weak_campana_log_manin_asymptotic}$^*$ \\
+Thm.~\ref{thm:main-powerful-norm} & \nolinkurl{Main.lean} & \nolinkurl{powerful_values_norm_form_power_saving}$^*$ \\
+Cor.~\ref{cor:powerful-norm-asymp} & \nolinkurl{Main.lean} & \nolinkurl{powerful_values_norm_form_asymptotic}$^*$ \\
+Sec.~\ref{sec:mackey}, Prop.~\ref{prop:mackey-sum} & \nolinkurl{OrbitExponent.lean} & \nolinkurl{orbitExponent_pos}$^*$, \nolinkurl{mackey_fixed_orbit_sum}$^*$ \\
+Prop.~\ref{prop:heights-summary}(i)--(iii) & \nolinkurl{NormTorusHeight.lean} & \nolinkurl{summable_toricHeight_inv_pow}$^*$, \nolinkurl{eventually_localWeilHeightLocal_eq_toric}$^*$, \nolinkurl{exists_projToricHeight_asymp_projWeilAnticanonicalHeight}$^*$ \\
+Prop.~\ref{prop:rat-bridge}(i)--(iv) & \nolinkurl{NormTorusHeight.lean} & \nolinkurl{badBasisPlaces_ratBasisOfIntBasis}$^*$, \nolinkurl{isWeakCampanaPoint_primToProj_iff}$^*$, \nolinkurl{primPowerfulNormCount_eq_two_mul_weakCampanaCount}$^*$, \nolinkurl{exists_projToricHeight_primToProj_asymp_sup_pow}$^*$ \\
+Prop.~\ref{prop:transfer-local}(i)--(ii) & \nolinkurl{SphericalGrossenchar.lean} & \nolinkurl{fixedCosetEquivDegreeOnePlace}$^*$, \nolinkurl{ideleTransfer_single_degreeOnePlace}$^*$ \\
+Thm.~\ref{thm:convexity}(i)--(ii) & \nolinkurl{SphericalGrossenchar.lean} & \nolinkurl{SphericalGrossenchar.residueL1_pos}$^*$, \nolinkurl{SphericalGrossenchar.uniform_vertical_strip_convexity}$^*$, \nolinkurl{SphericalGrossenchar.poleRemovedL1_vertical_strip_convexity}$^*$ \\
+Thm.~\ref{thm:toric-poisson}(i)--(iii) & \nolinkurl{ToricPoisson.lean} & \nolinkurl{compactSpace_toricQuotient}$^*$, \nolinkurl{finite_ker_torusToToricHom}$^*$, \nolinkurl{toSphericalGrossenchar} (\texttt{def}), \nolinkurl{toric_poisson_zeta}$^*$ \\
+Thm.~\ref{thm:arch-transform}(i)--(ii) & \nolinkurl{ChamberAndEuler.lean} & \nolinkurl{archFiber_weylChamber_integral}$^*$, \nolinkurl{archHaar_fourier_transform}$^*$, \nolinkurl{summable_weighted_archTransformFormula}$^*$ \\
+Thm.~\ref{thm:euler-reg}(i)--(ii) & \nolinkurl{ChamberAndEuler.lean} & \nolinkurl{differentiableOn_and_bounded_globalRegEuler}$^*$, \nolinkurl{discFourier_eq_globalRegEuler_mul_L}$^*$ \\
+Thm.~\ref{thm:master-reg}(i)--(iv) & \nolinkurl{ChamberAndEuler.lean} & \nolinkurl{campanaRegZeta_real_pos_at_inv_m}$^*$, \nolinkurl{campana_zeta_meromorphic_regularization}$^*$ \\
+Prop.~\ref{prop:smoothed-asymp} & \nolinkurl{MackeyRegularization.lean} & \nolinkurl{smoothed_campana_shifted_contour} (\texttt{private}) \\
+Thm.~\ref{thm:tauberian} & \nolinkurl{MackeyRegularization.lean} & \nolinkurl{mackey_campana_tauberian_power_saving}$^*$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statement parity and trust boundary.}
+The formal statements of \nolinkurl{weak_campana_log_manin_power_saving}, \nolinkurl{weak_campana_log_manin_asymptotic}, \nolinkurl{powerful_values_norm_form_power_saving}, and \nolinkurl{powerful_values_norm_form_asymptotic} in \nolinkurl{Main.lean} match Theorems~\ref{thm:main-weak-campana} and~\ref{thm:main-powerful-norm} and Corollaries~\ref{cor:weak-campana-asymp} and~\ref{cor:powerful-norm-asymp} directly, with arbitrary finite indexing type $\iota$ for the basis $\omega$ (so $|\iota| = [E : K] = d$), projective points represented as the quotient \nolinkurl{ProjPoint K ι} of nonzero coordinate vectors modulo $K^\times$, weak Campana points defined by the local Weil height inequality \nolinkurl{IsWeakCampanaPoint} via \nolinkurl{localWeilHeightLocal} at all finite places outside $S$, and $m$-full natural numbers formalized by \nolinkurl{Campana.Full m} in \nolinkurl{TruthMines/Core/NumberTheory/Campana/Powerful.lean}. As noted in Remark~\ref{rem:height-normalization}, \nolinkurl{projToricHeight} formalizes the Batyrev--Tschinkel anticanonical toric height rather than the printed archimedean/ramified local height formula of~\cite[Definitions~2.13 and~4.5]{Streeter2022}. The mathematical trust boundary consists solely of the Lean~4 kernel (\nolinkurl{v4.35.0}), the three standard Lean axioms \texttt{\{propext, Classical.choice, Quot.sound\}}, and fidelity of the core definitions (\nolinkurl{orbitExponent}, \nolinkurl{badBasisPlaces}, \nolinkurl{localToricHeightLocal}, \nolinkurl{projToricHeight}, \nolinkurl{projWeilAnticanonicalHeight}, \nolinkurl{IsWeakCampanaPoint}, \nolinkurl{weakCampanaCount}, \nolinkurl{intNormForm}, \nolinkurl{primPowerfulNormCount}, and \nolinkurl{Campana.Full}). As disclosed on page~1, no human authorship is claimed and no human has independently verified the technical content at submission time; AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

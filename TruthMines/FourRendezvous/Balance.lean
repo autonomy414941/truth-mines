@@ -15,7 +15,7 @@ gives `2t ≤ c²`, and the absence of a four-element fiber forces `3c ≤ 2n`.
 In both cases `18(j+t) ≤ 4n²`, up to the stated errors.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.TripleRendezvous
 
 namespace TruthMines.FourRendezvous
 

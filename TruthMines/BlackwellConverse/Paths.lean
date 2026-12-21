@@ -24,6 +24,7 @@ namespace TruthMines.BMC.Converse
 
 open Finset Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 variable {A B I J : Type}
 
@@ -84,15 +85,7 @@ def advance (u : A → Bool) (v : B → Bool) (P : A → Forecast) (S : Bool →
   own a b := (P a).own.atBit (u a) + (S (u a && v b)).own a b
   recv a b := listen (P a).recv (u a) (v b) + (S (u a && v b)).recv a b
 
-def extend (i : A → I) (u : A → Bool) (a : A) : I × Bool := (i a, u a)
-
 variable [Fintype A]
-
-def group (i : A → I) (h : I) := univ.filter fun a ↦ i a = h
-
-theorem group_extend (i : A → I) (u : A → Bool) (h : I) (d : Bool) :
-    group (extend i u) (h, d) = part (group i h) u d := by
-  simp [group, extend, part, filter_filter]
 
 /-- Bounds for the two descriptions of the first message that are
 available when the second message is fixed. -/

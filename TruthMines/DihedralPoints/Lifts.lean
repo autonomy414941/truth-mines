@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Representatives
 # Integral lifts of points in a fixed power class
 -/
 
-open SquarefulTriples Finset
+open TruthMines.Core.NumberTheory.Campana Finset
 open scoped Classical
 
 noncomputable section

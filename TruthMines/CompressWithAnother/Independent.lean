@@ -1,3 +1,4 @@
+import TruthMines.Core.Automata.Compression
 import TruthMines.TripleRendezvous.ReachablePairs
 
 /-!
@@ -10,7 +11,7 @@ to free the place of `q` again, spending at most `n-1` units of time.
 This gives a lower bound on the rank of *every* short word.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 
 namespace TruthMines.CompressWithAnother
 
@@ -20,26 +21,6 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
 /-- No word of length at most `T` merges `q` with any other state. -/
 def Isolated (A : Automaton Q α) (q : Q) (T : ℕ) : Prop :=
   ∀ y, ¬ A.AreMergedWithin T q y
-
-private lemma shift {w : List α} (hs : A.IsMergeIndependent T S)
-    (ht : w.length + t ≤ T) :
-    #(A.image S w) = S.card ∧ A.IsMergeIndependent t (A.image S w) := by
-  constructor
-  · apply card_image_of_injOn
-    intro x hx y hy he
-    by_contra hne
-    exact hs x hx y hy ((A.mem_mergeNeighbors).mpr ⟨hne, w, by omega, he⟩)
-  · intro x hx y hy he
-    obtain ⟨a, ha, rfl⟩ := A.mem_image.mp hx
-    obtain ⟨b, hb, rfl⟩ := A.mem_image.mp hy
-    obtain ⟨hne, u, hu, he⟩ := A.mem_mergeNeighbors.mp he
-    exact hs a ha b hb ((A.mem_mergeNeighbors).mpr ⟨fun h => hne (by rw [h]),
-      w ++ u, by rw [List.length_append]; omega, by simpa using he⟩)
-
-private lemma independent_fits {w : List α} (hs : A.IsMergeIndependent t S)
-    (hw : w.length ≤ t) : S.card ≤ #(A.image univ w) := by
-  have he := (shift (t := 0) (w := w) hs (by omega)).1
-  exact he.ge.trans (card_le_card (A.image_subset_image (subset_univ _) w))
 
 private lemma Isolated.insert_state (h : Isolated A q T) (ht : t ≤ T)
     (hs : A.IsMergeIndependent t S) : A.IsMergeIndependent t (insert q S) := by
@@ -69,7 +50,7 @@ private lemma Isolated.grow_from (h : Isolated A q T) (hsync : A.IsSynchronizing
     obtain ⟨w, hw, ho⟩ := A.exists_avoiding_or_compressing_word hsync
       (singleton_nonempty _) hsub
     rw [card_singleton] at hw
-    obtain ⟨he, hw'⟩ := shift (t := u) (w := w) hi (by omega)
+    obtain ⟨he, hw'⟩ := A.isMergeIndependent_image_shift (t := u) (w := w) hi (by omega)
     have hmiss : q ∉ A.image R w :=
       fun hm => ho.elim (fun hno => hno (singleton_subset_iff.mpr hm)) (by omega)
     exact ⟨_, by rw [card_insert_of_notMem hmiss, he]; omega,
@@ -94,7 +75,7 @@ lemma Isolated.rank_bound (h : Isolated A q T) (hsync : A.IsSynchronizing)
     T < v.length + (#(A.image univ v) - 1) * (Fintype.card Q - 1) := by
   by_contra! hle
   obtain ⟨S, hc, _, hs⟩ := h.grow hsync hn _ hle
-  have := independent_fits hs (le_refl v.length)
+  have := A.card_le_card_image_univ_of_isMergeIndependent hs (le_refl v.length)
   omega
 
 /-- Grow a given independent set, leaving enough time to read a second
@@ -110,7 +91,7 @@ lemma Isolated.rank_bound_from (h : Isolated A q T) (hsync : A.IsSynchronizing)
   · let U := insert q S
     have hu := h.insert_state ht hs
     have hsu : S.card ≤ U.card := card_le_card (subset_insert _ _)
-    have hur : U.card ≤ r := independent_fits hu hw
+    have hur : U.card ≤ r := A.card_le_card_image_univ_of_isMergeIndependent hu hw
     let k := r+1-U.card
     have hk : r+1 = k + U.card := by unfold k; omega
     have hl : t < w.length + k * n := by
@@ -118,7 +99,7 @@ lemma Isolated.rank_bound_from (h : Isolated A q T) (hsync : A.IsSynchronizing)
       have hkn := Nat.mul_le_mul_left k (Nat.sub_le n 1)
       obtain ⟨R, hR, _, hRi⟩ := h.grow_from hsync ht hu (mem_insert_self _ _)
         (hc.trans hsu) k w.length (by change w.length + k*(n-1) ≤ t; omega)
-      have hc' : R.card ≤ r := independent_fits hRi le_rfl
+      have hc' : R.card ≤ r := A.card_le_card_image_univ_of_isMergeIndependent hRi le_rfl
       change R.card = k + U.card at hR
       omega
     change t+1 + S.card * n ≤ w.length + (r+1)*n

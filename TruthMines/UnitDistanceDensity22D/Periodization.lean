@@ -4,7 +4,7 @@ import TruthMines.UnitDistanceDensity22D.Defs
 # Compact Distance-Gap Thickening and Periodic Torus Embedding in `ℝ²²`
 
 This module instantiates the dimension-generic periodization layer from
-`TruthMines.Core.EuclideanPeriodization` at dimension `d = 22`.
+`TruthMines.Core.Geometry.EuclideanPeriodization` at dimension `d = 22`.
 -/
 
 set_option autoImplicit false

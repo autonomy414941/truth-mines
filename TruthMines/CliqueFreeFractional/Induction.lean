@@ -8,20 +8,18 @@ public import TruthMines.CliqueFreeFractional.Transfer
 
 @[expose] public noncomputable section
 
-open Finset
+open Finset TruthMines.Core.Combinatorics
 open scoped Classical
-
-namespace TruthMines.CliqueFreeFractional
 
 universe u
 
-variable {V : Type u}
+namespace TruthMines.Core.Combinatorics
 
-variable {G : SimpleGraph V} {S T U : Finset V} {x y z : V} {d r : ℕ} {p : ℝ}
-variable {f : V → ℕ} {a c : ℝ} {m : ℕ}
-
-theorem Strict.triangle_free (strict : Strict G f S)
-    (small : ∀ y ∈ S, triangles G f S y < 1) : Avoids G S 3 := by
+theorem Strict.triangle_free {V : Type u} {G : SimpleGraph V} {S : Finset V} {f : V → ℕ}
+    (strict : Strict G f S)
+    (small : ∀ y ∈ S, TruthMines.CliqueFreeFractional.triangles G f S y < 1) :
+    TruthMines.CliqueFreeFractional.Avoids G S 3 := by
+  open TruthMines.CliqueFreeFractional in
   have two {x y z : V} (hx : x ∈ S) (hy : y ∈ S) (hz : z ∈ S)
       (yx : G.Adj y x) (yz : G.Adj y z) (xz : G.Adj x z)
       (a : f x < f y) (b : f z < f y) : False := by
@@ -42,6 +40,19 @@ theorem Strict.triangle_free (strict : Strict G f S)
   rcases lt_or_gt_of_ne (strict x hx z hz xz) with h | h
   · exact two hx hz hy xz.symm yz.symm xy h (l.trans h)
   exact two hy hx hz xy xz yz l h
+
+end TruthMines.Core.Combinatorics
+
+namespace TruthMines.CliqueFreeFractional
+
+variable {V : Type u}
+
+variable {G : SimpleGraph V} {S T U : Finset V} {x y z : V} {d r : ℕ} {p : ℝ}
+variable {f : V → ℕ} {a c : ℝ} {m : ℕ}
+
+namespace Strict
+export TruthMines.Core.Combinatorics.Strict (triangle_free)
+end Strict
 
 /-- At the first scale it suffices to discard all vertices that are
 last in a triangle, as well as vertices with more than 2m predecessors. -/

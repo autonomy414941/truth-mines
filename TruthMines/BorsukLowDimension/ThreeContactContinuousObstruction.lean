@@ -130,8 +130,10 @@ second-plane diagonal `(2, 2, 2)` or `(3, 3, 3)` at `θ` (and cannot remain in t
 at any `θ'` with `Real.cos (θ' - θ) ≤ 7 / 8`). -/
 theorem unsplit_angle_multi_chord_or_diagonal_pinhole {K : Set E} (hK : Admissible K)
     {θ : ℝ} (hunsplit : ∀ k : Fin 3, ¬ FrameSplits K k θ) :
-    (∃ p₁ ∈ K, ∃ q₁ ∈ K, ∃ p₂ ∈ K, ∃ q₂ ∈ K,
-      dist p₁ q₁ = 1 ∧ dist p₂ q₂ = 1 ∧ ({p₁, q₁} : Set E) ≠ {p₂, q₂}) ∨
+    (∃ k₁ k₂ : Fin 3, k₁ ≠ k₂ ∧ ∃ j₁ j₂ : Fin 5, ∃ p₁ ∈ K, ∃ q₁ ∈ K, ∃ p₂ ∈ K, ∃ q₂ ∈ K,
+      p₁ ∈ cell k₁ θ j₁ ∧ q₁ ∈ cell k₁ θ j₁ ∧ dist p₁ q₁ = 1 ∧
+      p₂ ∈ cell k₂ θ j₂ ∧ q₂ ∈ cell k₂ θ j₂ ∧ dist p₂ q₂ = 1 ∧
+      ({p₁, q₁} : Set E) ≠ {p₂, q₂}) ∨
     (∃ p ∈ K, ∃ q ∈ K, dist p q = 1 ∧
       ∃ j : Fin 5, (j = 2 ∨ j = 3) ∧
         (∀ k : Fin 3, p ∈ cell k θ j ∧ q ∈ cell k θ j) ∧
@@ -190,8 +192,10 @@ theorem unsplit_angle_multi_chord_or_diagonal_pinhole {K : Set E} (hK : Admissib
           have hgt := second_plane_cell_cos_sub_gt 0 (Or.inr rfl)
             (hhull p₀ hp₀) (hhull q₀ hq₀) hp₀c hq₀c hp' hq' hd₀
           linarith
-    · exact Or.inl ⟨p₀, hp₀, q₀, hq₀, p₂, hp₂, q₂, hq₂, hd₀, hd₂, h02⟩
-  · exact Or.inl ⟨p₀, hp₀, q₀, hq₀, p₁, hp₁, q₁, hq₁, hd₀, hd₁, h01⟩
+    · exact Or.inl ⟨0, 2, by decide, j₀, j₂, p₀, hp₀, q₀, hq₀, p₂, hp₂, q₂, hq₂,
+        hp₀c, hq₀c, hd₀, hp₂c, hq₂c, hd₂, h02⟩
+  · exact Or.inl ⟨0, 1, by decide, j₀, j₁, p₀, hp₀, q₀, hq₀, p₁, hp₁, q₁, hq₁,
+      hp₀c, hq₀c, hd₀, hp₁c, hq₁c, hd₁, h01⟩
 
 /-- Cylindrical and shifted-2D-Jung strict-sub-unit five-part Borsuk covering theorem on
 `H₃(1/3)`: every admissible body `K` (`Admissible K`) falling into the centered Plane-2 cylinder

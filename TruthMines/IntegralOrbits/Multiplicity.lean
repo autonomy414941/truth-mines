@@ -9,7 +9,7 @@ fixed nonzero bivariate polynomial. Schwartz–Zippel bounds the size
 of this set uniformly in the squareclass.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

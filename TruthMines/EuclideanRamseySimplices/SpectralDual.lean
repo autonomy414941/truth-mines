@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.TorusSpectralDual
+public import TruthMines.Core.Geometry.TorusSpectralDual
 public import TruthMines.EuclideanRamseySimplices.Defs
 public import TruthMines.EuclideanRamseySimplices.IsotropicFrame
 
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 
 Bridges finite unit-sphere codes `W : Fin N → S^{d - 1}` avoiding unit-chord `m`-cliques with
 full `O(d)` frame rotational averaging (`IsotropicFrame`) and torus Fourier spectral duality
-(`TruthMines.Core.TorusSpectralDual`), establishing the master dimension- and arity-generic upper
+(`TruthMines.Core.Geometry.TorusSpectralDual`), establishing the master dimension- and arity-generic upper
 bound on `unitSimplexSupremeDensity d (m + 1)` (`α(ℝ^d, m + 1)`):
 
 `unitSimplexSupremeDensity d (m + 1) ≤ ((A : ℝ) / (N : ℝ) - m_min) / (1 - m_min)`

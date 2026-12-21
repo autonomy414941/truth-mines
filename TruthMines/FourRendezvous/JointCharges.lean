@@ -7,7 +7,7 @@ This third fee is used twice, first with triple markers for the pair
 charges, then with cheaper words obtained from an unavoidable cell.
 In both cases double markers suffice for the joint charge.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

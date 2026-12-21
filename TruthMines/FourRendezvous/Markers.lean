@@ -9,7 +9,7 @@ A triple at an output excludes every fast neighbor. A double at a
 member of a fast triple excludes at least one of the other members.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

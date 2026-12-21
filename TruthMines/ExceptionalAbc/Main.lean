@@ -1,6 +1,7 @@
-import TruthMines.ExceptionalAbc.PrimeMass
-import TruthMines.ExceptionalAbc.PrimePowers
+import TruthMines.ExceptionalAbc.Collision
 import TruthMines.ExceptionalAbc.Scale
+import TruthMines.Core.NumberTheory.AbcCounting.OddPrimeSupply
+import TruthMines.Core.NumberTheory.AbcCounting.PrimeWordCollisions
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -16,33 +17,13 @@ The denominator in this bound is outside the square root.
 -/
 
 open Filter Finset Real UniqueFactorizationMonoid
+  TruthMines.Core.NumberTheory.AbcCounting
+  TruthMines.Core.NumberTheory.AbcCounting.PrimeWords
 noncomputable section
 
 namespace ExceptionalAbc
 
-variable {κ ε X : ℝ}
-
-lemma prime_card {S : Finset ℕ} (he : ε < 1 / 4) (hx : 2 < X)
-    (hp : ∀ p ∈ S, p.Prime ∧ 2 < p ∧ (p : ℝ) ≤ X)
-    (hm : (1 - ε) * X < (∑ p ∈ S, (log X - log p)) * log X) :
-    1 ≤ (#S : ℝ) ∧ (1 - ε) * X ≤ #S * (log X)^2 ∧ (#S : ℝ) ≤ X := by
-  have h₁ : 0 < 1 - ε := by linarith
-  have hl : 0 < log X := log_pos (by linarith)
-  have hn : (1 - ε) * X < #S * (log X)^2 := by
-    refine hm.trans_le ?_
-    rw [sq, ← mul_assoc]
-    apply mul_le_mul_of_nonneg_right _ hl.le
-    rw [← nsmul_eq_mul, ← sum_const]
-    exact sum_le_sum fun p _ => sub_le_self _ (log_natCast_nonneg p)
-  have hpos : (0 : ℝ) < #S := pos_of_mul_pos_left
-    ((mul_pos h₁ (by linarith : 0 < X)).trans hn) (sq_nonneg _)
-  have hc : #S ≤ ⌊X⌋₊ := by
-    have sub : S ⊆ Ioc 0 ⌊X⌋₊ := by
-      intro p h
-      exact mem_Ioc.mpr ⟨(hp p h).1.pos, Nat.le_floor (hp p h).2.2⟩
-    simpa only [Nat.card_Ioc, Nat.sub_zero] using card_le_card sub
-  exact ⟨by exact_mod_cast (show 1 ≤ #S by exact_mod_cast hpos), hn.le,
-    (Nat.cast_le.mpr hc).trans (Nat.floor_le (by linarith))⟩
+variable {κ : ℝ}
 
 /-- Arbitrarily large logarithmic heights, with a bound on the actual
 natural-number radical of the product. -/
@@ -52,10 +33,10 @@ theorem exceptional_log (hκ : 0 < κ) (hlt : κ < 4 * √(exp 1)) (A : ℝ) :
       log (radical (a * b * c) : ℕ) + κ * √(log c) / log (log c) < log c := by
   obtain ⟨ε, hε, he, hc⟩ := choose_slack hκ hlt
   obtain ⟨M, hM⟩ := eventually_atTop.mp (eventually_parameters hε he (max A (exp 2)))
-  obtain ⟨X, S, hm, hx, hp, hG⟩ := PrimeMass.exists_primes
-    (θ := 1 - ε) (by linarith) (by linarith) M
+  obtain ⟨X, S, hm, hx, hp, hG⟩ := exists_oddPrimes
+    (c := 1 - ε) (by linarith) (by linarith) M
   obtain ⟨hA, hs, hj, hmargin, hblocks⟩ := hM X hm
-  obtain ⟨hcard, hn, hn'⟩ := prime_card he hx hp hG
+  obtain ⟨hcard, hn, hn'⟩ := oddPrime_card_bounds he hx hp hG
   have hx' : 0 < X := by linarith
   have hl : 0 < log X := log_pos (by linarith)
   have hsize := hmargin #S hn hn'

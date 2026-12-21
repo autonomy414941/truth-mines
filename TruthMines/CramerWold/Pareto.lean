@@ -2,7 +2,7 @@ module
 
 public import TruthMines.CramerWold.Upper
 public import Mathlib.Probability.Distributions.Pareto
-public import TruthMines.Core.ProbabilityMixtures
+public import TruthMines.Core.Probability.ProbabilityMixtures
 
 /-!
 # The Pareto variable used in the sharpness examples

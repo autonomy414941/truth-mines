@@ -20,7 +20,7 @@ nonunits. The main quantitative argument is in `orbit_bound`.
 
 namespace TruthMines.SparseLehmer
 
-open Real Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.LogKernel Real Polynomial Finset
 
 private lemma binomial_mahler {n : ℕ} (hn : 0 < n) (z : ℂ) :
     (X ^ n - C z).mahlerMeasure = size z := by

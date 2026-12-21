@@ -7,7 +7,7 @@ When both kinds of prefix have length at most `s`, discount increments
 at rate `1/(2s)`. Each iteration sacrifices `s` letters of horizon and
 halves the variable part of the bound.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 namespace TruthMines.FourRendezvous.Cover
 
 variable {α : Type*} {s : ℕ}

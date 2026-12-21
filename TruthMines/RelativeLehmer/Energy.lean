@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.RelativeLehmer.Powers
-public import TruthMines.Fili.Heights
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 
 /-!
 # Adelic energy of the layers
@@ -14,7 +14,7 @@ nonnegative, and every term has mean equal to the sum of two heights.
 
 namespace TruthMines.RelativeLehmer
 
-open Core.NumberTheory.Arith Emb TotallyPadic Fili Real Finset
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real Finset
 open scoped Classical
 
 variable {p : Nat.Primes} {x y : A}
@@ -27,13 +27,6 @@ def block (p : Nat.Primes) (x : A) (i j : ℕ) (v : Emb A) :=
 
 def total (p : Nat.Primes) (x : A) (m : ℕ) (v : Emb A) :=
   ∑ i ∈ range m, ∑ j ∈ range m, block p x i j v
-
-lemma local_eq (x : A) (v : Emb A) : localHeight x v = log (max 1 (v.abv x)) := by
-  rcases le_total 1 (v.abv x) with h|h
-  · rw [max_eq_right h,local_high h]
-  · rw [max_eq_left h,log_one]
-    exact le_antisymm (v.logsAff_le le_rfl (fun _ ↦ h.trans_eq exp_zero.symm))
-      (v.logsAff_nonneg Set.finite_range_const)
 
 lemma pair_diag (x : A) (v : Emb A) : 0 ≤ pair x x v := by
   have hh : 0 ≤ localHeight x v := v.logsAff_nonneg Set.finite_range_const

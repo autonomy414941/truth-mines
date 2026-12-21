@@ -18,6 +18,7 @@ namespace TruthMines.BMC.Feedback
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 abbrev Source (m : ℕ) := ↥((univ : Finset (Fin (3*m))).powersetCard m)
 

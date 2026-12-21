@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.BlackwellConverse.Loss
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-!
 # An exponential moment on a product of message sets
@@ -16,42 +17,9 @@ noncomputable section
 namespace TruthMines.BMC.Converse
 
 open Finset Real
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 variable {A B : Type}
-
-def part (s : Finset A) (u : A → Bool) (d : Bool) := s.filter fun a ↦ u a = d
-
-def freq (s : Finset A) (u : A → Bool) : ℝ := (part s u true).card / (s.card : ℝ)
-
-theorem freq_nonneg (s : Finset A) (u : A → Bool) : 0 ≤ freq s u := by unfold freq; positivity
-
-theorem freq_le (s : Finset A) (u : A → Bool) : freq s u ≤ 1 := by
-  have hc : (part s u true).card ≤ s.card := card_filter_le ..
-  rcases s.card.eq_zero_or_pos with h | h
-  · simp [freq, h]
-  · exact (div_le_iff₀ (by exact_mod_cast h : (0 : ℝ) < s.card)).mpr (by simpa)
-
-theorem sum_parts (s : Finset A) (u : A → Bool) (f : A → ℝ) :
-    (∑ a ∈ s, f a) = ∑ d : Bool, ∑ a ∈ part s u d, f a :=
-  (sum_fiberwise s u f).symm
-
-theorem sum_bits (s : Finset A) (u : A → Bool) (f : Bool → ℝ) :
-    (∑ a ∈ s, f (u a)) = s.card * ((1 - freq s u) * f false + freq s u * f true) := by
-  rcases s.eq_empty_or_nonempty with h | h
-  · simp [h]
-  have hc : (0 : ℝ) < s.card := by exact_mod_cast card_pos.mpr h
-  have hd : ((part s u false).card : ℝ) + (part s u true).card = s.card := by
-    have hh := sum_parts s u (fun _ ↦ 1)
-    simpa [Fintype.sum_bool, add_comm] using hh.symm
-  have hh (d : Bool) : (∑ a ∈ part s u d, f (u a)) = (part s u d).card * f d := by
-    calc
-      _ = ∑ _ ∈ part s u d, f d :=
-        sum_congr rfl fun _ ha ↦ congrArg f (mem_filter.mp ha).2
-      _ = _ := by simp [nsmul_eq_mul]
-  rw [sum_parts s u, Fintype.sum_bool, hh, hh, eq_sub_iff_add_eq.mpr hd]
-  unfold freq
-  field_simp
-  ring
 
 def listen (p : Loss) (u v : Bool) : ℝ := if u then p.atBit v else 0
 

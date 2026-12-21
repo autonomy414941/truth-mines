@@ -15,7 +15,7 @@ the distinct conjugates of the corresponding power.
 
 namespace TruthMines.SparseMahler
 
-open Polynomial Finset SparseLehmer Real
+open Polynomial Finset Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer Real
 open scoped Classical ComplexConjugate
 
 variable {s : Finset O} {φ : O →+* ℂ} {m : ℝ} {d i j : ℕ}

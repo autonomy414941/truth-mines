@@ -23,6 +23,7 @@ open Finset Filter Real
 open scoped Classical
 
 open Asymmetric
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- Closure of fixed-length zero-error rate pairs, with downward closure. -/
 def ZeroErrorPair (r s : ℝ) : Prop :=

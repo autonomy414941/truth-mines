@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Detection
 
 /-! # Separating the length of the interval from the height of the coefficients -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

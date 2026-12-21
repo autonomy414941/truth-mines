@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Content
 # Lifting the integral and local conditions through a congruence
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 namespace DihedralPoints
 

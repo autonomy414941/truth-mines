@@ -3,7 +3,7 @@ import Mathlib.Data.Int.CardIntervalMod
 
 /-! # Counting one class on an initial segment -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

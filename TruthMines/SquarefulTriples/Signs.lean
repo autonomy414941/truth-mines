@@ -4,25 +4,14 @@ import TruthMines.SquarefulTriples.Evaluation
 # Four signed lifts of a positive squareful triple
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 
 namespace SquarefulTriples
 
-def signed (b : Bool) (x : ℕ) : ℤ := if b then -(x : ℤ) else x
-
-lemma abs_signed (b : Bool) (x : ℕ) : (signed b x).natAbs = x := by
-  cases b <;> simp [signed]
-
-lemma signed_inj {x : ℕ} (h : 0 < x) {b c : Bool} (he : signed b x = signed c x) : b = c := by
-  cases b <;> cases c <;> simp [signed] at he ⊢ <;> omega
-
-lemma signed_abs (x : ℤ) : signed (decide (x < 0)) x.natAbs = x := by
-  simp only [signed,decide_eq_true_eq]
-  split <;> omega
-
-abbrev Signs := Bool × Bool
+export TruthMines.Core.NumberTheory.Campana
+  (signed abs_signed signed_inj signed_abs Signs)
 
 def lift (t : RawTriple) (b : Signs) : Coord :=
   ⟨signed b.1 (root t.1),signed b.2 (root t.2.1),root t.2.2⟩

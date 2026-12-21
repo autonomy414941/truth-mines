@@ -17,7 +17,7 @@ sha256 = "82999b3f0fbb01ad80df5588495ca3e50c71e9f98fcb800ecac49407f94aa047"
 
 [[claims.inputs]]
 path = "verify_adfm_hadwiger.py"
-sha256 = "f62170dca5ba5060153fa087c8f5ce07f8a66a0d601540e949dab938cc27feff"
+sha256 = "de7ebc27533484d17165cc4e1db77790d3e9df7123cf59dd25aa16c2f5518d8c"
 
 [[claims.checks]]
 name = "verify-bounds"

@@ -8,7 +8,7 @@ Below radius D^(3/4) we bound the number of labels in a dyadic range of
 weights by the number of distinct primitive ABC triples they give.
 -/
 
-open Filter Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting Real
+open Filter Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

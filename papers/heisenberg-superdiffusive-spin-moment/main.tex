@@ -1,0 +1,835 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={A Superdiffusive Lower Bound on the Positive Second Spin Moment of the Infinite Isotropic Heisenberg Chain},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathbf{1}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Superdiffusive Lower Bound on the Positive Second Spin Moment\\ of the Infinite Isotropic Heisenberg Chain}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. The principal results of Theorems~\ref{thm:thermo}--\ref{thm:bulk-fast} are formally verified inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{366a10736e99334cce3085fe5a95ac71b60c2ffa}; see Section~\ref{sec:formalization} for the declaration map and presentation details.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove an unconditional microscopic superdiffusive lower bound for infinite-temperature spin transport in the one-dimensional isotropic spin-$1/2$ Heisenberg chain at zero magnetic field. Working directly with open chains of length $n$ under Pauli normalization $H_n = \frac{1}{2}\sum_{i=0}^{n-2}(\sigma_i^x\sigma_{i+1}^x + \sigma_i^y\sigma_{i+1}^y + \sigma_i^z\sigma_{i+1}^z)$ and real normalized Hilbert--Schmidt geometry, we construct the infinite-volume two-point spin correlation $C(i,j;t) = \lim_{N\to\infty} 2^{-3N}\operatorname{Tr}(\tau_t^{(3N)}(\sigma_{N+i}^z)\sigma_{N+j}^z)$, establish its translation and cyclic spin-axis invariance, fixed-time exponential spatial decay, summability of all polynomial moments, and the exact conservation sum rule $\sum_{d=0}^{\infty} s(d,t) = 1$ for $t > 0$, where $s(0,t) = C(0,0;t)$ and $s(d,t) = C(d,0;t) + C(0,d;t)$ for $d \ge 1$. For the positive second moment $M_+(t) = \sum_{d=1}^{\infty} d^2 \max\{s(d,t), 0\}$, we prove that for every integer $r \ge 100$ there exists an integer $j$ with $r < j \le 10r$ such that $(2^r)^2 \cdot 2^j \le 2^{50} r^2 M_+(2^j)$, demonstrating superdiffusive growth of $M_+(2^j)$ along arbitrarily late dyadic scales $2^j \in (2^r, 2^{10r}]$. The argument combines a spatially averaged bilocal almost-conserved Pauli charge, an independent-leg smoothing whose Hilbert--Schmidt error is controlled by four strips, each consisting of pairwise orthogonal Pauli words, iterated Cauchy--Schwarz interpolation against high single-block spin moments, and a dyadic time-doubling obstruction on compact trapezoidal spin ramps. No Bethe ansatz, hydrodynamic projection, correlation-positivity hypothesis, or assumed transport coefficient is used. Theorems~1.1--1.3 are formally verified inside the Lean~4 kernel using only the three standard Lean axioms.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+High-temperature spin transport in the one-dimensional isotropic spin-$1/2$ Heisenberg chain (the XXX chain) is a central benchmark in nonequilibrium quantum statistical mechanics. Early numerical simulations~\cite{Znidaric2011} and inhomogeneous quench studies~\cite{LjubotinaZnidaricProsen2017} revealed anomalous spin transport at infinite temperature. Subsequent hydrodynamic and kinetic analyses argued for a diverging spin diffusion constant via Drude-weight curvature~\cite{IlievskiDeNardisMedenjakProsen2018} and predicted superdiffusive scaling with dynamical exponent $z = 3/2$ and $D(t) \sim t^{1/3}$~\cite{GopalakrishnanVasseur2019}, while large-scale numerical simulations observed a stationary Kardar--Parisi--Zhang (KPZ) scaling profile for the infinite-temperature two-point spin correlation~\cite{LjubotinaZnidaricProsen2019}; related anomalous spin diffusion was also investigated in low-temperature antiferromagnetic spin chains~\cite{DeNardisMedenjakKarraschIlievski2019} (see the reviews~\cite{BertiniEtAl2021,BulchandaniGopalakrishnanIlievski2021}). On the rigorous side, Prosen~\cite{Prosen2014} introduced quadratically extensive bilocal almost-conserved operators to establish strictly positive lower bounds on high-temperature spin diffusion constants under integrability assumptions on the current autocorrelation function (existence of its spatial sum as well as its time and first-time-weighted integrals), and Medenjak, Karrasch, and Prosen~\cite{MedenjakKarraschProsen2017} bounded diffusion via the curvature of the Drude weight; hydrodynamic arguments subsequently connected a diverging curvature bound to superdiffusion~\cite{IlievskiDeNardisMedenjakProsen2018}. To our knowledge, an unconditional finite-time superdiffusive lower bound for the positive second moment of the symmetrized infinite-temperature spin correlation, derived directly from the microscopic unitary dynamics without Bethe-ansatz assumptions, hydrodynamic projections, correlation-positivity hypotheses, or integrability assumptions on transport coefficients, has not previously been established.
+
+The purpose of this paper is to prove such an unconditional superdiffusive lower bound directly from the finite-volume unitary dynamics and its thermodynamic limit. Specifically, we prove that for every integer $r \ge 100$ there is a dyadic time $2^j \in (2^r, 2^{10r}]$ at which the positive second moment of the symmetrized infinite-volume spin correlation satisfies $(2^r)^2 \cdot 2^j \le 2^{50} r^2 M_+(2^j)$ (Theorem~\ref{thm:main}), and we establish a companion variance lower bound for compact trapezoidal spin ramps prior to taking any positive part (Theorem~\ref{thm:bulk-fast}).
+
+\subsection{Model and notation}
+
+Throughout, $\N = \{0, 1, 2, \dots\}$ and empty sums vanish. For each integer $n \in \N$, consider the finite open spin-$1/2$ chain on the sites $\{0, 1, \dots, n-1\}$ with Hilbert space $\mathcal{H}_n = (\C^2)^{\otimes n}$ of dimension $2^n$ (with $\mathcal{H}_0 = \C$ for $n = 0$). Let $\mathcal{A}_n = \mathrm{End}(\mathcal{H}_n)$ denote the algebra of linear operators on $\mathcal{H}_n$, equipped with the real normalized Hilbert--Schmidt (infinite-temperature tracial) inner product and norm
+\begin{equation}\label{eq:hs-def}
+  \langle A, B \rangle := \frac{1}{2^n}\RePart\Tr(A^\dagger B), \qquad \|A\|_2 := \sqrt{\langle A, A \rangle}.
+\end{equation}
+This normalization is independent of $n$: $\|I\|_2 = 1$, and $\|UA\|_2 = \|A\|_2$ for every unitary $U \in \mathcal{A}_n$. Let $\sigma^x, \sigma^y, \sigma^z$ be the standard Pauli matrices,
+\[
+  \sigma^x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+  \sigma^y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad
+  \sigma^z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},
+\]
+and let $\sigma_i^a \in \mathcal{A}_n$ ($a \in \{x,y,z\}$, $0 \le i < n$) act as $\sigma^a$ on site $i$ and as the identity on all other sites. For notational convenience, we extend $\sigma_i^a \in \mathcal{A}_n$ to all $i \in \N$ by setting $\sigma_i^a := I_{\mathcal{H}_n}$ whenever $i \ge n$. All site-indexed expressions below---including finite-volume correlations, blocks, boxes, algebraic bond operators, and linked words---use this extension for arbitrary $i \in \N$, whereas the physical Hamiltonian $H_n$ sums only over physical bonds $0 \le i < n - 1$ (i.e., $i + 1 < n$). We orient the axes cyclically via $x^+ = y$, $y^+ = z$, $z^+ = x$ and $x^- = z$, $y^- = x$, $z^- = y$, so that $\sigma_i^a \sigma_i^{a^+} = i\sigma_i^{a^-}$ and $\sigma_i^{a^+}\sigma_i^a = -i\sigma_i^{a^-}$ for $0 \le i < n$.
+
+The open-chain isotropic Heisenberg Hamiltonian in Pauli normalization is
+\begin{equation}\label{eq:ham-def}
+  H_n := \frac{1}{2}\sum_{i=0}^{n-2}\bigl(\sigma_i^x\sigma_{i+1}^x + \sigma_i^y\sigma_{i+1}^y + \sigma_i^z\sigma_{i+1}^z\bigr),
+\end{equation}
+with skew-adjoint Heisenberg generator $G_n := iH_n = \sum_{i=0}^{n-2} b_i$, where the algebraic bond operator $b_i := \frac{i}{2}(\sigma_i^x\sigma_{i+1}^x + \sigma_i^y\sigma_{i+1}^y + \sigma_i^z\sigma_{i+1}^z)$ is defined for all $i \in \N$, the sum in $G_n$ runs over physical bonds $i + 1 < n$, and $G_n^\dagger = -G_n$. For $A \in \mathcal{A}_n$ and $t \in \R$, write
+\begin{equation}\label{eq:flow-def}
+  \tau_t^{(n)}(A) := e^{tG_n} A e^{-tG_n}, \qquad \dot{A} := [G_n, A] = G_n A - A G_n, \qquad \Delta_t^{(n)}(A) := \tau_t^{(n)}(A) - A.
+\end{equation}
+Because $G_n^\dagger = -G_n$, $\tau_t^{(n)}$ is a $*$-automorphism preserving $\langle \cdot, \cdot \rangle$ and $\|\cdot\|_2$. The finite-volume spin two-point function at infinite temperature is
+\begin{equation}\label{eq:corr-def}
+  C_n^a(t; i, j) := \bigl\langle \tau_t^{(n)}(\sigma_i^a), \sigma_j^a \bigr\rangle \qquad (a \in \{x,y,z\},\; t \in \R,\; i, j \in \N).
+\end{equation}
+Since $\tau_t^{(n)}(\sigma_i^a)$ and $\sigma_j^a$ are self-adjoint, $C_n^a(t; i, j) = 2^{-n}\Tr(\tau_t^{(n)}(\sigma_i^a)\sigma_j^a)$.
+
+\begin{remark}[Conversion to spin-$1/2$ normalization]\label{rem:spin-norm}
+Under the spin-operator convention $S_i^a = \frac{1}{2}\sigma_i^a$ and $H_n^{\mathrm{spin}} = \sum_{i=0}^{n-2} \mathbf{S}_i \cdot \mathbf{S}_{i+1} = \frac{1}{4}\sum_{i=0}^{n-2} \boldsymbol{\sigma}_i \cdot \boldsymbol{\sigma}_{i+1} = \frac{1}{2}H_n$, the Heisenberg evolution $S_i^z(t_{\mathrm{spin}}) = e^{it_{\mathrm{spin}}H_n^{\mathrm{spin}}} S_i^z e^{-it_{\mathrm{spin}}H_n^{\mathrm{spin}}}$ equals $\frac{1}{2}\tau_{t_{\mathrm{spin}}/2}^{(n)}(\sigma_i^z)$. Hence switching to $H_n^{\mathrm{spin}}$ rescales time by a factor of $2$ and the two-point correlations (and their second moments) by a factor of $1/4$, leaving all scaling exponents unchanged.
+\end{remark}
+
+\subsection{Statements of the main results}
+
+We pass to the thermodynamic limit along centered open chains of length $3N$ with observation sites $N+i$ and $N+j$ ($i, j \in \N$).
+
+\begin{theorem}[Thermodynamic limit, exponential decay, and conservation sum rule]\label{thm:thermo}
+For every $t \ge 0$ and all $i, j \in \N$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Cyclic spin-axis invariance:} For every finite volume $n \in \N$, every $a \in \{x,y,z\}$, every $s \in \R$, and all $i, j \in \N$, $C_n^a(s; i, j) = C_n^z(s; i, j)$.
+  \item \emph{Existence and translation invariance of the bulk limit:} The limit
+  \[
+    C(i, j; t) := \lim_{N \to \infty} C_{3N}^z(t; N+i, N+j)
+  \]
+  exists and satisfies $C(p+i, p+j; t) = C(i, j; t)$ for all $p \in \N$.
+  \item \emph{Fixed-time exponential decay and moment summability:} Whenever $R \in \N$ satisfies $|i - j| > R$,
+  \[
+    |C(i, j; t)| \le 2\exp\bigl(1 - R e^{-4e^2 t}\bigr).
+  \]
+  Defining the symmetrized displacement correlation
+  \begin{equation}\label{eq:shell-def}
+    s(d, t) := \begin{cases} C(0, 0; t) & \text{if } d = 0, \\ C(d, 0; t) + C(0, d; t) & \text{if } d \ge 1, \end{cases}
+  \end{equation}
+  the series $\sum_{d=0}^{\infty} d^k |s(d, t)|$ converges for every $k \in \N$.
+  \item \emph{Conservation sum rule:} For every $t > 0$,
+  \[
+    \sum_{d=0}^{\infty} s(d, t) = 1.
+  \]
+\end{enumerate}
+\end{theorem}
+
+The sum rule in Theorem~\ref{thm:thermo}(iv) also holds trivially at $t = 0$, where $C(0,0;0) = 1$ and $C(i,j;0) = 0$ for $i \neq j$. By translation invariance (Theorem~\ref{thm:thermo}(ii)), $C(0, d; t) = C(p, p+d; t)$ plays the role of the bulk correlation at negative displacement $-d$, so writing $C_{\mathrm{bulk}}(d,t) := C(d,0;t)$ for $d \ge 0$ and $C_{\mathrm{bulk}}(-d,t) := C(0,d;t)$ for $d \ge 1$, we have $s(d,t) = C_{\mathrm{bulk}}(d,t) + C_{\mathrm{bulk}}(-d,t)$ for $d \ge 1$.
+
+Define the positive second moment of the symmetrized bulk correlation by
+\begin{equation}\label{eq:pos-moment-def}
+  M_+(t) := \sum_{d=0}^{\infty} d^2 \max\{s(d, t), 0\} = \sum_{d=1}^{\infty} d^2 \max\{C(d, 0; t) + C(0, d; t), 0\},
+\end{equation}
+which converges for every $t \ge 0$ by Theorem~\ref{thm:thermo}(iii).
+
+\begin{theorem}[Superdiffusive positive second spin moment]\label{thm:main}
+For every integer $r \ge 100$, there exists an integer $j$ with $r < j \le 10r$ such that
+\begin{equation}\label{eq:main-bound}
+  (2^r)^2 \cdot 2^j \le 2^{50} r^2 M_+(2^j).
+\end{equation}
+\end{theorem}
+
+Before taking any positive part, the proof establishes an unconditional superdiffusive fluctuation lower bound for compact trapezoidal spin-ramp observables. For $k, l \in \N$, define the \emph{block} and \emph{box} (trapezoidal ramp) observables on $\mathcal{H}_n$ by
+\begin{equation}\label{eq:block-box-def}
+  b_{a;p,l}^{(n)} := \sum_{u=0}^{l-1} \sigma_{p+u+1}^a, \qquad
+  B_{a;p;k,l}^{(n)} := \sum_{i=0}^{k-1} b_{a;p+i,l}^{(n)} = \sum_{i=0}^{k-1}\sum_{u=0}^{l-1} \sigma_{p+i+u+1}^a.
+\end{equation}
+For any function $F : \N \times \N \to \R$, write $\mathcal{E}_{k,l}(F) := \sum_{i=0}^{k-1}\sum_{u=0}^{l-1}\sum_{j=0}^{k-1}\sum_{v=0}^{l-1} F(i+u+1, j+v+1)$, and let
+\begin{equation}\label{eq:weight-var-def}
+  w_{k,l}(d) := \mathcal{E}_{k,l}\bigl((i,j) \mapsto \1_{\{i = d+j\}}\bigr), \qquad
+  \Var(t; k, l) := 2\bigl(w_{k,l}(0) - \mathcal{E}_{k,l}(C(\cdot,\cdot;t))\bigr).
+\end{equation}
+Set the dimensionless superdiffusive gain factor
+\begin{equation}\label{eq:gain-def}
+  G(r) := \frac{2^r}{2^{24} r}.
+\end{equation}
+
+\begin{theorem}[Superdiffusive bulk ramp fluctuations]\label{thm:bulk-fast}
+For every $t \ge 0$, $p, k, l \in \N$, and $a \in \{x,y,z\}$,
+\begin{equation}\label{eq:var-limit}
+  \lim_{N \to \infty} \bigl\|\Delta_t^{(3N)}\bigl(B_{a;N+p;k,l}^{(3N)}\bigr)\bigr\|_2^2 = \Var(t; k, l),
+\end{equation}
+and for every $t > 0$,
+\begin{equation}\label{eq:var-formula}
+  \Var(t; k, l) = 2\sum_{d=0}^{\infty} \bigl(w_{k,l}(0) - w_{k,l}(d)\bigr) s(d, t).
+\end{equation}
+Moreover, for every integer $r \ge 100$, there exist integers $j, k, l \in \N$ with $j \le 10r$, $G(r)^2 < 16 \cdot 2^j$ (in particular $r < j$), and $l \ge 1$ such that
+\begin{equation}\label{eq:bulk-fast}
+  G(r)^2 \cdot 2^j \cdot l \le \Var(2^j; k, l).
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Elementary scaling interpretation; unformalized]\label{rem:scaling}
+As an elementary explanatory consequence of Theorems~\ref{thm:thermo}(iii) and~\ref{thm:main} (not separately formalized as a standalone Lean declaration; see Section~\ref{sec:formalization}), let $r \ge 100$ and let $j \in (r, 10r]$ satisfy~\eqref{eq:main-bound}. Setting $t := 2^j \in (2^r, 2^{10r}]$, we have $2r + j \ge \frac{6}{5}j$ (since $j \le 10r$) and $r < j = \log_2 t$, so~\eqref{eq:main-bound} implies
+\begin{equation}\label{eq:power-law}
+  M_+(t) \ge \frac{(2^r)^2 \cdot 2^j}{2^{50} r^2} > \frac{t^{6/5}}{2^{50}(\log_2 t)^2}.
+\end{equation}
+Furthermore, for every $d \ge 1$, Theorem~\ref{thm:thermo}(iii) gives $|C(d,0;t)|, |C(0,d;t)| \le 2\exp(1 - (d-1)e^{-4e^2 t})$, so the directional absolute second moment $M_{\mathrm{abs}}(t) := \sum_{d=1}^{\infty} d^2(|C(d,0;t)| + |C(0,d;t)|)$ converges and satisfies
+\[
+  M_{\mathrm{abs}}(t) \ge \sum_{d=1}^{\infty} d^2 |s(d, t)| \ge M_+(t) > \frac{t^{6/5}}{2^{50}(\log_2 t)^2}.
+\]
+In particular, the diffusive upper bound $M_{\mathrm{abs}}(t) = O(t)$ is impossible, and $M_+(t) \neq o\bigl(t^{6/5}/(\log_2 t)^2\bigr)$.
+\end{remark}
+
+\subsection{Scope, comparison with prior work, and proof overview}
+
+Theorem~\ref{thm:main} establishes a superdiffusive lower bound for the positive second moment directly from the microscopic Hamiltonian~\eqref{eq:ham-def} (see Remark~\ref{rem:scaling} for an unformalized scaling interpretation). At the same time, it is important to record clearly what the present proof \emph{does not} establish:
+\begin{itemize}[leftmargin=1.8em]
+  \item It does not prove a lower bound for the \emph{signed} second moment $\sum_{d=1}^{\infty} d^2 s(d,t)$, because we make no positivity assumption on $C(d,0;t) + C(0,d;t)$.
+  \item It does not bound the growth of single-cut integrated spin-current variance, nor does it rule out a locally diffusive central peak accompanied by heavy tails.
+  \item It produces witnesses at dyadic times $t = 2^j \in (2^r, 2^{10r}]$ for every $r \ge 100$ rather than a lower bound valid at every single time $t$ simultaneously.
+  \item It does not attain the conjectural KPZ exponent $4/3$ (corresponding to $z = 3/2$) or identify the stationary KPZ two-point scaling function~\cite{LjubotinaZnidaricProsen2019,BulchandaniGopalakrishnanIlievski2021}.
+\end{itemize}
+
+The proof proceeds in four self-contained stages, using no Bethe ansatz, no hydrodynamic projections, and no external assumptions:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Bilocal charge and independent-leg smoothing (Section~\ref{sec:micro}):} Starting from the exact lattice continuity and contact identities for $H_n$, for $m \ge 1$, $l \le m$, and $p + 6m < n$, the ordered bilocal operator $R_{p,m} = \sum_{0 \le i < j < m} \sigma_{p+i+1}^x \sigma_{p+j+1}^y$ telescopes in the interior so that its spatial average $Q_{p,m}$ satisfies $\|\dot{Q}_{p,m}\|_2 \le 6$ uniformly in the chain length $n$ (a finite-window variant of Prosen's quadratically extensive bilocal almost-conserved charge~\cite{Prosen2014}). Independently translating the $x$- and $y$-legs through $l$ positions (a geometric smoothing idea inspired by~\cite{OpenAI2026Family379}) defines a smoothed tensor $S_{p,m,l}$ and test operator $A_{p,m,l} = l^2 Q_{p,m} - S_{p,m,l}$. Each shifted triangle differs from $R_{p,m}$ by four strips, each consisting of pairwise orthogonal Pauli words, giving $\|A_{p,m,l}\|_2 \le 4l^2\sqrt{ml}$, while a triangular $z$-spin probe $P_{p,m} = B_{z;p;3m,3m}^{(n)}$ has static current overlap $\langle \dot{P}_{p,m}, A_{p,m,l}\rangle \ge l^2(m-1) - 2m^2$.
+  \item \emph{High-moment multiplication and dyadic doubling (Section~\ref{sec:dyadic}):} Choosing $b = 2^r$ ($r \ge 100$), $m = b^{12}$, $l = b^8$, and $T = b^{10} = 2^{10r}$, we suppose for contradiction that every compact box profile in the window satisfies the enlarged diffusive bound $\|\Delta_t B\|_2^2 \le G(r)^2 t l$ at all dyadic times $t = 2^j$ ($0 \le j \le 10r$). Expanding the time increment $\Delta_t S_{p,m,l}$ in opposite summation orders on the two legs produces products of box increments with ordinary single-time spin blocks. Without assuming any independence across distinct times, we prove high even-moment bounds for a single spin block and apply iterated Cauchy--Schwarz interpolation of order $d = 2^{\lfloor \log_2 r\rfloor + 1} \in (r, 2r]$ to bound $\|\Delta_t A_{p,m,l}\|_2 \le 8b^{21}\sqrt{t}$. A general dyadic doubling inequality then bounds $\langle \dot{P}_{p,m}, A_{p,m,l}\rangle$ by $O(r G(r) b^{27})$, contradicting the static overlap $\ge \frac{1}{2}b^{28}$.
+  \item \emph{Thermodynamic limit, decay, and conservation (Section~\ref{sec:thermo}):} Rather than invoking a full Lieb--Robinson linear light cone~\cite{LiebRobinson1972}, we use a short fixed-time word-length hierarchy with the exponential majorant $2\exp(k - R e^{-4e^2 s})$. This yields both Cauchy convergence of $C_{3N}^z(t; N+i, N+j)$ to $C(i,j;t)$ and fixed-time exponential spatial decay of $|C(i,j;t)|$, establishing absolute summability of all polynomial moments, cyclic spin-axis invariance, finite-set transfer of the superdiffusive ramp witness to the infinite chain (Theorem~\ref{thm:bulk-fast}), and the exact conservation sum rule $\sum_{d=0}^{\infty} s(d,t) = 1$ (Theorem~\ref{thm:thermo}).
+  \item \emph{From ramp variance to the positive second moment (Section~\ref{sec:main-proof}):} A discrete gradient estimate bounds the autocorrelation deficit of any box profile by $0 \le w_{k,l}(0) - w_{k,l}(d) \le 2ld^2$. Combined with~\eqref{eq:var-formula}, this gives $\Var(t; k, l) \le 4l M_+(t)$, which turns Theorem~\ref{thm:bulk-fast} into Theorem~\ref{thm:main}.
+\end{enumerate}
+
+The Lean~4 formalization, exact theorem-to-declaration map, axiom audit, and trust boundary are documented separately in Section~\ref{sec:formalization}.
+
+\section{Microscopic Algebra, Bilocal Charge, and Smoothed Test Tensor}\label{sec:micro}
+
+Throughout Sections~\ref{sec:micro} and~\ref{sec:dyadic}, we work on a fixed open chain of length $n$ and write $\tau_t = \tau_t^{(n)}$, $\Delta_t = \Delta_t^{(n)}$, $b_{a;p,l} = b_{a;p,l}^{(n)}$, and $B_{a;p;k,l} = B_{a;p;k,l}^{(n)}$ whenever $n$ is clear from context.
+
+\subsection{Heisenberg flow and lattice continuity}
+
+For any skew-adjoint generator $G \in \mathcal{A}_n$ ($G^\dagger = -G$) and any $A, B \in \mathcal{A}_n$, the unitary flow $\tau_t(A) = e^{tG} A e^{-tG}$ satisfies $\tau_0(A) = A$, $\tau_t(AB) = \tau_t(A)\tau_t(B)$, $\tau_{2t}(A) = \tau_t(\tau_t(A))$, $\tau_t(A)^\dagger = \tau_t(A^\dagger)$, and $\langle \tau_t(A), \tau_t(B)\rangle = \langle A, B\rangle$. The increment $\Delta_t(A) = \tau_t(A) - A$ obeys the product rule
+\begin{equation}\label{eq:step-mul}
+  \Delta_t(AB) = \Delta_t(A)\,\tau_t(B) + A\,\Delta_t(B)
+\end{equation}
+and the doubling identity $\Delta_{2t}(A) = \Delta_t(A) + \tau_t(\Delta_t(A))$. Differentiating $s \mapsto \langle \tau_s(A), B\rangle$ yields $\frac{d}{ds}\langle \tau_s(A), B\rangle = \langle \tau_s(\dot{A}), B\rangle$. Applying the mean value theorem on $[0,t]$ ($t > 0$) gives an $s \in (0,t)$ with $\langle \Delta_t(A), B\rangle = t\langle \tau_s(\dot{A}), B\rangle$; taking $B = \Delta_t(A)$ and applying Cauchy--Schwarz with $\|\tau_s(\dot{A})\|_2 = \|\dot{A}\|_2$ yields the basic mean-value bound
+\begin{equation}\label{eq:step-bound}
+  \|\Delta_t(A)\|_2 \le t\|\dot{A}\|_2 \qquad (t > 0).
+\end{equation}
+
+For each axis $a \in \{x,y,z\}$ and index $i \in \N$, define the algebraic spin current across bond $(i, i+1)$ by
+\begin{equation}\label{eq:current-def}
+  J_i^a := \sigma_i^{a^+}\sigma_{i+1}^{a^-} - \sigma_i^{a^-}\sigma_{i+1}^{a^+},
+\end{equation}
+using the extension $\sigma_k^c = I_{\mathcal{H}_n}$ for $k \ge n$ (while only physical bonds $i + 1 < n$ enter the generator $G_n = \sum_{i=0}^{n-2} b_i$).
+
+\begin{lemma}[Continuity and contact identities]\label{lem:continuity-contact}
+Let $a \in \{x,y,z\}$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $i < n$, $[b_i, \sigma_i^a] = -J_i^a$; for $i+1 < n$, $[b_i, \sigma_{i+1}^a] = J_i^a$; and $[b_i, \sigma_j^a] = 0$ whenever $j \notin \{i, i+1\}$. Consequently, at every interior site $i+1$ with $i+2 < n$,
+  \begin{equation}\label{eq:continuity}
+    \dot{\sigma}_{i+1}^a = [G_n, \sigma_{i+1}^a] = J_i^a - J_{i+1}^a.
+  \end{equation}
+  \item For every bond $i$ with $i+1 < n$,
+  \begin{equation}\label{eq:contact}
+    -J_i^a \sigma_{i+1}^{a^+} + \sigma_i^a J_i^{a^+} = \sigma_i^{a^-} - \sigma_{i+1}^{a^-}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By cyclicity of $(a, a^+, a^-)$, $b_i = \frac{i}{2}(\sigma_i^a\sigma_{i+1}^a + \sigma_i^{a^+}\sigma_{i+1}^{a^+} + \sigma_i^{a^-}\sigma_{i+1}^{a^-})$. Since operators on distinct sites commute while $\sigma_i^{a^+}\sigma_i^a = -i\sigma_i^{a^-}$ and $\sigma_i^{a^-}\sigma_i^a = i\sigma_i^{a^+}$, we compute
+\[
+  [b_i, \sigma_i^a] = \frac{i}{2}\bigl(-2i\sigma_i^{a^-}\sigma_{i+1}^{a^+} + 2i\sigma_i^{a^+}\sigma_{i+1}^{a^-}\bigr) = \sigma_i^{a^-}\sigma_{i+1}^{a^+} - \sigma_i^{a^+}\sigma_{i+1}^{a^-} = -J_i^a.
+\]
+The computation of $[b_i, \sigma_{i+1}^a] = J_i^a$ is identical, and summing over all bonds $j \in \{0, \dots, n-2\}$ gives~\eqref{eq:continuity}. For~\eqref{eq:contact}, expanding $J_i^a = \sigma_i^{a^+}\sigma_{i+1}^{a^-} - \sigma_i^{a^-}\sigma_{i+1}^{a^+}$ and $J_i^{a^+} = \sigma_i^{a^-}\sigma_{i+1}^a - \sigma_i^a\sigma_{i+1}^{a^-}$, and applying $(\sigma_k^c)^2 = I$, $\sigma_i^a\sigma_i^{a^-} = -i\sigma_i^{a^+}$, and $\sigma_{i+1}^{a^-}\sigma_{i+1}^{a^+} = -i\sigma_{i+1}^a$, we obtain
+\[
+  -J_i^a\sigma_{i+1}^{a^+} + \sigma_i^a J_i^{a^+}
+  = \bigl(i\sigma_i^{a^+}\sigma_{i+1}^a + \sigma_i^{a^-}\bigr) + \bigl(-i\sigma_i^{a^+}\sigma_{i+1}^a - \sigma_{i+1}^{a^-}\bigr)
+  = \sigma_i^{a^-} - \sigma_{i+1}^{a^-}. \qedhere
+\]
+\end{proof}
+
+Two Pauli words $\prod_{k=0}^{n-1} M_k$ and $\prod_{k=0}^{n-1} N_k$ with $M_k, N_k \in \{I, \sigma^x, \sigma^y, \sigma^z\}$ are orthogonal in $\langle \cdot, \cdot \rangle$ whenever $\Tr(M_i^\dagger N_i) = 0$ for at least one site $i < n$, and every Pauli word is unitary and hence has $\|\cdot\|_2 = 1$. In particular, for distinct axes $a \neq b$, $i, j < n$, and arbitrary $k, l \in \N$ (noting that if $k \ge n$ or $l \ge n$, the corresponding factor is $I$ and the inner product vanishes),
+\begin{equation}\label{eq:pair-two}
+  \langle \sigma_i^a \sigma_j^b, \sigma_k^a \sigma_l^b \rangle = \1_{\{i = k \text{ and } j = l\}}.
+\end{equation}
+
+Recall the block and box observables~\eqref{eq:block-box-def}; exchanging summation indices shows $B_{a;p;m,l} = B_{a;p;l,m}$. Define the integrated current $F_{a;p,l} := \sum_{i=0}^{l-1} J_{p+i}^a$.
+
+\begin{lemma}[Box continuity and flux norm]\label{lem:box-rate}
+Let $a \in \{x,y,z\}$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $p+l+1 < n$, then $\dot{b}_{a;p,l} = J_p^a - J_{p+l}^a$.
+  \item If $p+m+l < n$, then $\dot{B}_{a;p;m,l} = F_{a;p,l} - F_{a;p+m,l}$, $\|\dot{B}_{a;p;m,l}\|_2 \le 4\sqrt{l}$, and for all $t > 0$,
+  \begin{equation}\label{eq:box-step}
+    \|\Delta_t(B_{a;p;m,l})\|_2 \le 4t\sqrt{l}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) telescopes~\eqref{eq:continuity} over $i = p, \dots, p+l-1$. Applying~(i) to $B_{a;p;m,l} = B_{a;p;l,m} = \sum_{i=0}^{l-1} b_{a;p+i,m}$ gives $\dot{B}_{a;p;m,l} = F_{a;p,l} - F_{a;p+m,l}$. Each $F_{a;q,l}$ with $q+l < n$ is the difference of two sums of $l$ pairwise orthogonal unit-norm Pauli words $\sigma_{q+i}^{a^+}\sigma_{q+i+1}^{a^-}$ and $\sigma_{q+i}^{a^-}\sigma_{q+i+1}^{a^+}$ (orthogonal by~\eqref{eq:pair-two} since $a^+ \neq a^-$), so $\|F_{a;q,l}\|_2 \le 2\sqrt{l}$. By the triangle inequality $\|\dot{B}_{a;p;m,l}\|_2 \le 4\sqrt{l}$, and~\eqref{eq:step-bound} yields~\eqref{eq:box-step}.
+\end{proof}
+
+\subsection{The bilocal almost-conserved charge}
+
+For $p, m \in \N$, define the ordered bilocal triangle $R_{p,m}$, and for $m \ge 1$ define its spatial average $Q_{p,m}$, by
+\begin{equation}\label{eq:area-charge-def}
+  R_{p,m} := \sum_{j=0}^{m-1} b_{x;p,j}\,\sigma_{p+j+1}^y = \sum_{0 \le i < j < m} \sigma_{p+i+1}^x \sigma_{p+j+1}^y, \qquad
+  Q_{p,m} := \frac{1}{m}\sum_{a=0}^{m-1} R_{p+a, m}.
+\end{equation}
+
+\begin{proposition}[Uniform time-derivative bound for $Q_{p,m}$]\label{prop:charge-rate}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $m \ge 1$ and $p + m + 1 < n$,
+  \begin{equation}\label{eq:area-rate}
+    \dot{R}_{p,m} = \sigma_{p+1}^z - \sigma_{p+m}^z + J_p^x b_{y;p+1, m-1} - b_{x;p, m-1} J_{p+m}^y.
+  \end{equation}
+  \item For every $m \ge 1$ and $p + 2m + 1 < n$,
+  \begin{equation}\label{eq:charge-rate}
+    \|\dot{Q}_{p,m}\|_2 \le 6.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We prove~\eqref{eq:area-rate} by induction on $m \ge 1$. At $m = 1$, $R_{p,1} = 0$ and the right-hand side vanishes. Passing from $m$ to $m+1$ adds $b_{x;p,m}\sigma_{p+m+1}^y$ to $R_{p,m}$; by the derivation rule, Lemma~\ref{lem:box-rate}(i), and~\eqref{eq:continuity},
+\[
+  \bigl[G_n, b_{x;p,m}\sigma_{p+m+1}^y\bigr]
+  = (J_p^x - J_{p+m}^x)\sigma_{p+m+1}^y + b_{x;p,m}(J_{p+m}^y - J_{p+m+1}^y).
+\]
+Writing $b_{x;p,m} = b_{x;p,m-1} + \sigma_{p+m}^x$ in the coefficient of $J_{p+m}^y$, the term $b_{x;p,m-1}J_{p+m}^y$ cancels the final term of $\dot{R}_{p,m}$, the terms $J_p^x b_{y;p+1,m-1} + J_p^x\sigma_{p+m+1}^y$ combine into $J_p^x b_{y;p+1,m}$, and the adjacent contact $-J_{p+m}^x\sigma_{p+m+1}^y + \sigma_{p+m}^x J_{p+m}^y = \sigma_{p+m}^z - \sigma_{p+m+1}^z$ (by~\eqref{eq:contact} for $a=x$) telescopes with $-\sigma_{p+m}^z$ to leave $-\sigma_{p+m+1}^z$. This proves~(i).
+
+For~(ii), summing~\eqref{eq:area-rate} over $a \in \{0, \dots, m-1\}$ gives
+\[
+  m\dot{Q}_{p,m} = \sum_{a=0}^{m-1} \sigma_{p+a+1}^z - \sum_{a=0}^{m-1} \sigma_{p+a+m}^z
+  + \sum_{a=0}^{m-1} J_{p+a}^x b_{y;p+a+1, m-1} - \sum_{a=0}^{m-1} b_{x;p+a, m-1} J_{p+a+m}^y.
+\]
+The first two sums each have $\|\cdot\|_2 \le m$ by the triangle inequality. Expanding $J_{p+a}^x = \sigma_{p+a}^y\sigma_{p+a+1}^z - \sigma_{p+a}^z\sigma_{p+a+1}^y$, the third sum splits into two double sums of the form
+\[
+  \sum_{a=0}^{m-1}\sum_{j=0}^{m-2} \sigma_{p+a}^\alpha \sigma_{p+a+1}^\beta \sigma_{p+a+j+2}^y
+\]
+with $(\alpha,\beta) \in \{(y,z), (z,y)\}$. Every summand is a unit-norm three-spin Pauli word. Two summands with $a < a'$ are orthogonal because site $p+a$ appears only in the first word; two summands with $a = a'$ and $j \neq j'$ are orthogonal because after cancelling $\sigma_{p+a}^\alpha\sigma_{p+a+1}^\beta$ on the left, $\langle \sigma_{p+a+j+2}^y, \sigma_{p+a+j'+2}^y\rangle = 0$. Hence each of these two double sums has squared norm $m(m-1) \le m^2$, giving norm at most $2m$ for the third sum. Symmetrically, expanding $J_{p+a+m}^y$, for $a < a'$ the rightmost site $p+a'+m+1$ of the second word does not occur in the first, and the first site distinguishes different $j$ at equal $a$, giving norm at most $2m$ for the fourth sum. Summing $m + m + 2m + 2m = 6m$ and dividing by $m$ yields~\eqref{eq:charge-rate}.
+\end{proof}
+
+\subsection{Independent-leg shifts and the smoothed test tensor}
+
+The idea of estimating the Hilbert--Schmidt cost of independently translating the two legs of the bilocal operator was inspired by OpenAI's preprint on Euclidean geometry in the asymptotic spectrum of tensors~\cite{OpenAI2026Family379}; we establish the concrete tracial norm bounds needed here directly. For $u, v \in \N$, define the independently shifted triangle
+\begin{equation}\label{eq:sheet-def}
+  R_{p,m}^{(u,v)} := \sum_{j=0}^{m-1}\sum_{i=0}^{j-1} \sigma_{p+i+u+1}^x \sigma_{p+j+v+1}^y.
+\end{equation}
+Summing over $0 \le u, v < l$ replaces each single spin in $R_{p,m}$ by a length-$l$ block:
+\begin{equation}\label{eq:tail-def}
+  \widetilde{R}_{p,m,l} := \sum_{j=0}^{m-1} B_{x;p;j,l}\, b_{y;p+j,l}
+  = \sum_{u=0}^{l-1}\sum_{v=0}^{l-1} R_{p,m}^{(u,v)}.
+\end{equation}
+For $m \ge 1$, define the spatially averaged smoothed tensor $S_{p,m,l}$ and the difference test operator $A_{p,m,l}$ by
+\begin{equation}\label{eq:test-def}
+  S_{p,m,l} := \frac{1}{m}\sum_{a=0}^{m-1} \widetilde{R}_{p+a, m, l}, \qquad
+  A_{p,m,l} := l^2 Q_{p,m} - S_{p,m,l}.
+\end{equation}
+
+\begin{proposition}[Four-strip smoothing bound]\label{prop:test-size}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $u \le l$, $v \le l$, and $p + m + l < n$, then $\|R_{p,m} - R_{p,m}^{(u,v)}\|_2 \le 4\sqrt{ml}$.
+  \item If $m \ge 1$ and $p + 2m + l < n$, then
+  \begin{equation}\label{eq:test-size}
+    \|A_{p,m,l}\|_2 \le 4l^2\sqrt{ml}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any sequence $(f_i)$ in an abelian group and integers $0 \le k \le m$, $u \ge 0$, the prefix and suffix shift identities read
+\begin{align*}
+  \sum_{i=0}^{m-1} f_{i+u} - \sum_{i=0}^{m-1} f_i &= \sum_{i=0}^{u-1} f_{m+i} - \sum_{i=0}^{u-1} f_i, \\
+  \sum_{i=k}^{m-1} f_{i+u} - \sum_{i=k}^{m-1} f_i &= \sum_{i=0}^{u-1} f_{m+i} - \sum_{i=0}^{u-1} f_{k+i}.
+\end{align*}
+For any strip $\sum_{i=0}^{m-1}\sum_{j=0}^{k-1} \sigma_{\phi(i,j)}^x \sigma_{\psi(i,j)}^y$ with $k \le l$, $\phi(i,j), \psi(i,j) < n$, and $(i,j) \mapsto (\phi(i,j), \psi(i,j))$ injective, the $mk$ summands are pairwise orthogonal unit vectors by~\eqref{eq:pair-two} (even if $\phi(i,j) = \psi(i,j)$ for some indices), so the strip has norm $\sqrt{mk} \le \sqrt{ml}$.
+
+Now write $R_{p,m}^{(u,v)} - R_{p,m} = (R_{p,m}^{(u,v)} - R_{p,m}^{(0,v)}) + (R_{p,m}^{(0,v)} - R_{p,m})$. Applying the prefix shift to the inner $i$-sum of $R_{p,m}^{(u,v)} - R_{p,m}^{(0,v)}$ produces two strips with $(\phi(j,i), \psi(j,i)) = (p+j+i+1, p+j+v+1)$ and $(p+i+1, p+j+v+1)$ ($0 \le j < m$, $0 \le i < u$), both clearly injective and bounded by $p+m+l < n$, giving $\|R_{p,m}^{(u,v)} - R_{p,m}^{(0,v)}\|_2 \le 2\sqrt{ml}$. Exchanging summation order in $R_{p,m}^{(0,v)} - R_{p,m}$ ($\sum_{j=0}^{m-1}\sum_{i=0}^{j-1} = \sum_{i=0}^{m-1}\sum_{j=i+1}^{m-1}$) and applying the suffix shift to the inner $j$-sum produces two more injective strips with $(\phi(i,j), \psi(i,j)) = (p+i+1, p+m+j+1)$ and $(p+i+1, p+i+1+j+1)$ ($0 \le i < m$, $0 \le j < v$), giving $\|R_{p,m}^{(0,v)} - R_{p,m}\|_2 \le 2\sqrt{ml}$. Combining both gives~(i).
+
+For~(ii), $l^2 R_{p+a, m} - \widetilde{R}_{p+a, m, l} = \sum_{u=0}^{l-1}\sum_{v=0}^{l-1} (R_{p+a, m} - R_{p+a, m}^{(u,v)})$ has norm at most $4l^2\sqrt{ml}$ for every $0 \le a < m$ since $p+a+m+l < p+2m+l < n$. Averaging over $a \in \{0, \dots, m-1\}$ gives~\eqref{eq:test-size}.
+\end{proof}
+
+\subsection{Static overlap with a triangular spin probe}
+
+Define the symmetric triangular $z$-spin probe of width $6m - 1$ by
+\begin{equation}\label{eq:probe-def}
+  P_{p,m} := B_{z;p;3m, 3m}.
+\end{equation}
+
+\begin{proposition}[Static current overlap]\label{prop:overlap}
+If $m \ge 1$, $l \le m$, and $p + 6m < n$, then
+\begin{equation}\label{eq:overlap}
+  \langle \dot{P}_{p,m}, A_{p,m,l} \rangle \ge l^2(m-1) - 2m^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:box-rate}(ii), $\dot{P}_{p,m} = F_{z;p,3m} - F_{z;p+3m,3m}$. For any $i, j$ satisfying $p \le i, j < p + 3m$, every bond $k \in \{p+3m, \dots, p+6m-1\}$ lies strictly above $i$ and $j$, so $\langle F_{z;p+3m,3m}, \sigma_i^x\sigma_j^y\rangle = 0$. Meanwhile, $J_k^z = \sigma_k^x\sigma_{k+1}^y - \sigma_{k+1}^x\sigma_k^y$, so~\eqref{eq:pair-two} yields
+\[
+  \langle \dot{P}_{p,m}, \sigma_i^x\sigma_j^y \rangle
+  = \sum_{k=p}^{p+3m-1}\bigl(\1_{\{i=k,\; j=k+1\}} - \1_{\{j=k,\; i=k+1\}}\bigr)
+  = \1_{\{i+1=j\}} - \1_{\{j+1=i\}}.
+\]
+For each $0 \le a < m$, every index in $R_{p+a, m}$ lies in $[p, p+2m) \subset [p, p+3m)$. In $R_{p+a, m} = \sum_{j=0}^{m-1}\sum_{i=0}^{j-1} \sigma_{p+a+i+1}^x \sigma_{p+a+j+1}^y$, the condition $i < j$ rules out $j+1 = i$ and allows $i+1 = j$ uniquely at $i = j-1$ for each $1 \le j \le m-1$. Hence $\langle \dot{P}_{p,m}, R_{p+a,m}\rangle = m-1$ for every $a$, and averaging gives
+\[
+  \langle \dot{P}_{p,m}, Q_{p,m} \rangle = m - 1.
+\]
+Next, for each $0 \le a < m$, every index $p+a+i+u+1$ and $p+a+j+v+1$ in $\widetilde{R}_{p+a, m, l}$ satisfies $p+a+j+v+1 \le p + (m-1) + (m-1) + (l-1) + 1 < p + 3m$ since $l \le m$. For any fixed $i, j \in \N$, define $f(s) := \sum_{v=0}^{l-1} \1_{\{i+s = j+1+v\}} \in [0, 1]$. For every $u \in \N$,
+\[
+  \sum_{v=0}^{l-1}\bigl(\1_{\{i+u+1 = j+v\}} - \1_{\{j+v+1 = i+u\}}\bigr) = f(u+2) - f(u).
+\]
+Summing over $u = 0, \dots, l-1$ telescopes by the prefix shift identity to
+\[
+  \sum_{u=0}^{l-1}\sum_{v=0}^{l-1}\bigl(\1_{\{i+u+1 = j+v\}} - \1_{\{j+v+1 = i+u\}}\bigr)
+  = f(l) + f(l+1) - f(0) - f(1) \le 2.
+\]
+Applying this to each of the $\binom{m}{2} \le m^2$ pairs $0 \le i < j < m$ in~\eqref{eq:tail-def} gives $\langle \dot{P}_{p,m}, \widetilde{R}_{p+a,m,l}\rangle \le 2m^2$, hence $\langle \dot{P}_{p,m}, S_{p,m,l}\rangle \le 2m^2$. Subtracting this from $l^2\langle \dot{P}_{p,m}, Q_{p,m}\rangle = l^2(m-1)$ yields~\eqref{eq:overlap}.
+\end{proof}
+
+\section{High-Moment Block Multiplication and Finite-Volume Dyadic Obstruction}\label{sec:dyadic}
+
+\subsection{High moments of a single spin block and iterated Cauchy--Schwarz}
+
+To bound products of box increments with spin blocks at possibly distinct times without assuming independence across times, we first bound arbitrary even moments of a single static spin block.
+
+\begin{lemma}[Uniform high moments of a spin block]\label{lem:block-moment}
+Let $c \in \{x,y,z\}$, $p + l < n$, $k \in \N$, and $D \in \R$ with $2k \le D$. Then
+\begin{equation}\label{eq:block-moment}
+  \bigl\|(b_{c;p,l})^k\bigr\|_2 \le \bigl(D\sqrt{l}\bigr)^k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $b_{c;p,l}$ is self-adjoint, $\|(b_{c;p,l})^k\|_2^2 = \langle I, (b_{c;p,l})^{2k}\rangle$, so it suffices to prove by induction on $l$ that for all $k \in \N$ and $D \ge 2k$,
+\begin{equation}\label{eq:even-moment}
+  \bigl\langle I, (b_{c;p,l})^{2k} \bigr\rangle \le (l D^2)^k.
+\end{equation}
+At $l = 0$, $b_{c;p,0} = 0$, so~\eqref{eq:even-moment} holds for all $k$ (both sides equal $1$ when $k = 0$ and $0$ when $k \ge 1$). For the step from $l$ to $l+1$ (with $p + l + 1 < n$), write $A := b_{c;p,l}$ and $U := \sigma_{p+l+1}^c$. Because $U$ commutes with $A$, $(A+U)^{2k} = \sum_{r=0}^{2k} \binom{2k}{r} A^r U^{2k-r}$. Let $W := \sigma_{p+l+1}^{c^+}$. Then $W^2 = I$, $W$ commutes with $A$, and $WU = -UW$, whence
+\[
+  \Tr(A^r U) = \Tr(W^2 A^r U) = \Tr(W A^r U W) = \Tr(A^r W U W) = -\Tr(A^r U),
+\]
+so $\langle I, A^r U\rangle = 0$. Since $U^2 = I$, terms containing odd powers of $U$ have zero trace (as $U^{2j+1} = U$) while even powers equal $I$, leaving
+\[
+  \bigl\langle I, (A+U)^{2k}\bigr\rangle = \sum_{j=0}^{k} \binom{2k}{2j} \langle I, A^{2j}\rangle.
+\]
+For $0 \le j \le k$, we have $\binom{2k}{2j} = \binom{2k}{2(k-j)} \le (2k)^{2(k-j)} \le (D^2)^{k-j}\binom{k}{j}$ (as $\binom{k}{j} \ge 1$). Combining this with the induction hypothesis $\langle I, A^{2j}\rangle \le (lD^2)^j$ yields
+\[
+  \bigl\langle I, (A+U)^{2k}\bigr\rangle
+  \le \sum_{j=0}^{k} \binom{k}{j} (D^2)^{k-j} (lD^2)^j
+  = \bigl((l+1)D^2\bigr)^k. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Iterated Cauchy--Schwarz interpolation]\label{lem:interpolate}
+Let $X, Y \in \mathcal{A}_n$ with $Y^\dagger = Y$, let $U, K \ge 0$, and suppose $\|X\|_2 \le U$. If $i, j \in \N$ satisfy $\|X Y^{2^i j}\|_2 \le U K^{2^i j}$, then $\|X Y^j\|_2 \le U K^j$.
+\end{lemma}
+
+\begin{proof}
+By induction on $i$, it suffices to treat $i = 1$: using $Y^\dagger = Y$ and Cauchy--Schwarz,
+\[
+  \|X Y^j\|_2^2 = \langle X Y^j, X Y^j\rangle = \langle X, X Y^{2j}\rangle \le \|X\|_2 \|X Y^{2j}\|_2 \le U \cdot U K^{2j} = (UK^j)^2. \qedhere
+\]
+\end{proof}
+
+We now fix a scale integer $r \ge 100$ and set
+\begin{equation}\label{eq:scales-def}
+  b := 2^r, \qquad m := b^{12}, \qquad l := b^8, \qquad G := G(r) = \frac{2^r}{2^{24} r}.
+\end{equation}
+Notice that $G \cdot (2^{24} r) = b$ and that $G \ge 4$ for every $r \ge 100$ (since $2^{100} \ge 2^{26} \cdot 100$, and doubling $2^r$ outpaces $r \mapsto r+1$).
+
+\begin{proposition}[Multiplication of a box increment by a time-shifted block]\label{prop:step-product}
+Let $a, c \in \{x,y,z\}$, $r \ge 100$, $b = 2^r$, $k \le b^{12}$, $l = b^8$, $q + l < n$, $w \ge 1$, and $t, s \in \R$. If $\|\Delta_t(B_{a;p;k,l})\|_2 \le G b^4 w$, then
+\begin{equation}\label{eq:step-product}
+  \bigl\|\Delta_t(B_{a;p;k,l})\,\tau_s(b_{c;q,l})\bigr\|_2 \le b^9 w
+  \qquad\text{and}\qquad
+  \bigl\|b_{c;q,l}\,\Delta_t(B_{a;p;k,l})\bigr\|_2 \le b^9 w.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $X := \Delta_t(B_{a;p;k,l})$ and $Y := \tau_s(b_{c;q,l})$, so $Y^\dagger = Y$. Every summand $\tau_t(\sigma_i^a)$ and $\sigma_i^a$ in $X$ is unitary, so the triangle inequality gives the crude operator-norm estimate $\|X Z\|_2 \le 2kl\|Z\|_2 \le 2b^{20}\|Z\|_2$ for every $Z \in \mathcal{A}_n$.
+
+Choose $d := 2^{\lfloor \log_2 r\rfloor + 1}$, so $d$ is a power of $2$ with $r < d \le 2r$. Then $D := 4r \ge 2d$, and Lemma~\ref{lem:block-moment} (with $\sqrt{l} = b^4$) gives
+\[
+  \|Y^d\|_2 = \|\tau_s((b_{c;q,l})^d)\|_2 = \|(b_{c;q,l})^d\|_2 \le (4r b^4)^d.
+\]
+Since $r \le d$ and $r \ge 100$, we have $2b^{20} = 2^{20r+1} \le 2^{22d} = (2^{22})^d$. Also $U := G b^4 w \ge 1$ because $G \ge 4$, $b \ge 1$, and $w \ge 1$. Setting $K := 2^{24} r b^4$, we obtain
+\[
+  \|X Y^d\|_2 \le 2b^{20}(4r b^4)^d \le (2^{22})^d (4r b^4)^d = (2^{24} r b^4)^d \le U K^d.
+\]
+Applying Lemma~\ref{lem:interpolate} with $2^i = d$ and $j = 1$ yields
+\[
+  \|X Y\|_2 \le U K = (G b^4 w)(2^{24} r b^4) = (G \cdot 2^{24} r) b^8 w = b^9 w.
+\]
+Taking $s = 0$ and applying $\|Z^\dagger\|_2 = \|Z\|_2$ with $X^\dagger = X$ and $b_{c;q,l}^\dagger = b_{c;q,l}$ gives the second inequality in~\eqref{eq:step-product}.
+\end{proof}
+
+\subsection{Time increment of the smoothed test operator}
+
+For a window starting at $p$, say that the box fluctuations are \emph{quiet at level $w$ and time $t$} if
+\begin{equation}\label{eq:quiet-def}
+  \|\Delta_t(B_{c;q;k,l})\|_2 \le G b^4 w
+  \qquad \forall c \in \{x,y,z\},\; \forall q \ge p,\; \forall k \le m \text{ with } q + k \le p + 2m.
+\end{equation}
+
+\begin{proposition}[Test-operator increment bound]\label{prop:test-step}
+Assume $r \ge 100$, $b = 2^r$, $m = b^{12}$, $l = b^8$, and $p + 6m < n$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $t > 0$, $w \ge 1$, and~\eqref{eq:quiet-def} holds, then
+  \begin{equation}\label{eq:test-step}
+    \|\Delta_t(A_{p,m,l})\|_2 \le 6 b^{16} t + 2 b^{21} w.
+  \end{equation}
+  In particular, if $t \le w^2$ and $w \le b^5$, then $\|\Delta_t(A_{p,m,l})\|_2 \le 8 b^{21} w$.
+  \item For every $t \in (0, 1)$, condition~\eqref{eq:quiet-def} holds with $w = 1$, and consequently $\|\Delta_t(A_{p,m,l})\|_2 \le 8 b^{21}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Expanding $\Delta_t(\widetilde{R}_{p+a, m, l})$ using~\eqref{eq:step-mul} on~\eqref{eq:tail-def}, and then exchanging summation order on the second sum, gives the opposite-order decomposition
+\begin{align}
+  \Delta_t(\widetilde{R}_{p+a, m, l})
+  &= \sum_{j=0}^{m-1} \Delta_t(B_{x;p+a;j,l})\,\tau_t(b_{y;p+a+j,l})
+   + \sum_{j=0}^{m-1} B_{x;p+a;j,l}\,\Delta_t(b_{y;p+a+j,l}) \nonumber\\
+  &= \sum_{j=0}^{m-1} \Delta_t(B_{x;p+a;j,l})\,\tau_t(b_{y;p+a+j,l})
+   + \sum_{i=0}^{m-1} b_{x;p+a+i,l}\,\Delta_t(B_{y;p+a+i+1;m-i-1,l}). \label{eq:expand-step}
+\end{align}
+For each $0 \le a < m$, every term in both sums satisfies the hypotheses of Proposition~\ref{prop:step-product} under~\eqref{eq:quiet-def} (since $p+a+m+l < p+2m+l < p+6m < n$), so each of the $2m$ terms has norm at most $b^9 w$. Thus $\|\Delta_t(\widetilde{R}_{p+a, m, l})\|_2 \le 2m b^9 w = 2b^{21} w$, and averaging over $a$ gives $\|\Delta_t(S_{p,m,l})\|_2 \le 2b^{21} w$. Meanwhile, by~\eqref{eq:step-bound} and Proposition~\ref{prop:charge-rate}(ii), $\|l^2\Delta_t(Q_{p,m})\|_2 \le l^2 \cdot 6t = 6b^{16} t$. Combining both via $A_{p,m,l} = l^2 Q_{p,m} - S_{p,m,l}$ proves~\eqref{eq:test-step}. If $t \le w^2$ and $w \le b^5$, then $t \le b^5 w$, so $6b^{16}t + 2b^{21}w \le 8b^{21}w$.
+
+For~(ii), if $t \in (0, 1)$, then for every $q, k$ with $q + k \le p + 2m$ we have $q+k+l < p+6m < n$, so Lemma~\ref{lem:box-rate}(ii) and $G \ge 4$ give $\|\Delta_t(B_{c;q;k,l})\|_2 \le 4t\sqrt{l} \le 4b^4 \le Gb^4$, establishing~\eqref{eq:quiet-def} with $w = 1$. Part~(i) with $w = 1 \le b^5$ and $t < 1 = w^2$ yields $\|\Delta_t(A_{p,m,l})\|_2 \le 8b^{21}$.
+\end{proof}
+
+\subsection{Dyadic doubling and the finite-volume obstruction}
+
+\begin{lemma}[Dyadic time-doubling bound]\label{lem:dyadic}
+Let $G \in \mathcal{A}_n$ satisfy $G^\dagger = -G$, let $P, Q \in \mathcal{A}_n$, let $k \in \N$, and let $U, V, W \in \R$ satisfy:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $\|\dot{P}\|_2 \|\Delta_t(Q)\|_2 \le U$ for all $t \in (0, 1)$;
+  \item $\|\Delta_{2^j}(P)\|_2 \|\Delta_{2^j}(Q)\|_2 \le V \cdot 2^j$ for all $0 \le j < k$;
+  \item $\|\Delta_{2^k}(P)\|_2 \|Q\|_2 \le W \cdot 2^k$.
+\end{enumerate}
+Then $\langle \dot{P}, Q \rangle \le W + U + kV$.
+\end{lemma}
+
+\begin{proof}
+For any $X, Y \in \mathcal{A}_n$ and $t \in \R$, unitary invariance of $\langle \cdot, \cdot\rangle$ and Cauchy--Schwarz give
+\begin{equation}\label{eq:mismatch}
+  \langle X, Y \rangle - \langle \tau_t(X), Y \rangle
+  = \langle \tau_t(X), \tau_t(Y) - Y \rangle
+  \le \|\tau_t(X)\|_2 \|\Delta_t(Y)\|_2 = \|X\|_2 \|\Delta_t(Y)\|_2.
+\end{equation}
+We prove by induction on $0 \le i \le k$ that
+\[
+  2^i \langle \dot{P}, Q \rangle \le \langle \Delta_{2^i}(P), Q \rangle + (U + iV) 2^i.
+\]
+For $i = 0$, the mean value theorem gives $s \in (0,1)$ with $\langle \Delta_1(P), Q \rangle = \langle \tau_s(\dot{P}), Q \rangle$; applying~\eqref{eq:mismatch} to $X = \dot{P}$, $Y = Q$ at time $s$ and using~(i) gives $\langle \dot{P}, Q \rangle \le \langle \Delta_1(P), Q \rangle + U$. For the step $i \to i+1$ ($i < k$), write $\Delta_{2^{i+1}}(P) = \Delta_{2^i}(P) + \tau_{2^i}(\Delta_{2^i}(P))$. Applying~\eqref{eq:mismatch} to $X = \Delta_{2^i}(P)$ and $Y = Q$ at time $2^i$ and using~(ii) gives
+\[
+  2\langle \Delta_{2^i}(P), Q \rangle - \langle \Delta_{2^{i+1}}(P), Q \rangle
+  = \langle \Delta_{2^i}(P), Q \rangle - \langle \tau_{2^i}(\Delta_{2^i}(P)), Q \rangle
+  \le V \cdot 2^i.
+\]
+Combining this with twice the induction hypothesis (and noting $V \cdot 2^i \ge 0$, so $V \ge 0$ and $V \cdot 2^i \le V \cdot 2^{i+1}$) yields
+\[
+  2^{i+1}\langle \dot{P}, Q \rangle
+  \le \langle \Delta_{2^{i+1}}(P), Q \rangle + 2(U + iV)2^i + V \cdot 2^i
+  \le \langle \Delta_{2^{i+1}}(P), Q \rangle + (U + (i+1)V)2^{i+1}.
+\]
+Setting $i = k$, bounding $\langle \Delta_{2^k}(P), Q \rangle \le \|\Delta_{2^k}(P)\|_2 \|Q\|_2 \le W \cdot 2^k$ by~(iii), and dividing by $2^k > 0$ completes the proof.
+\end{proof}
+
+\begin{theorem}[Finite-volume superdiffusive box witness]\label{thm:fast-box}
+For every integer $r \ge 100$ and all $p, n \in \N$ with $p + 6 \cdot (2^r)^{12} < n$, there exist $j \in \N$, $c \in \{x,y,z\}$, and $q, k, l \in \N$ such that $j \le 10r$, $G(r)^2 < 16 \cdot 2^j$, $p \le q$, $q + k + l \le p + 6 \cdot (2^r)^{12}$, $l \ge 1$, and
+\begin{equation}\label{eq:fast-box}
+  G(r)^2 \cdot 2^j \cdot l < \bigl\|\Delta_{2^j}^{(n)}\bigl(B_{c;q;k,l}^{(n)}\bigr)\bigr\|_2^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $b = 2^r$, $m = b^{12}$, $l_0 = b^8$, and $G = G(r)$. Suppose for contradiction that for every $0 \le j \le 10r$ and every $c \in \{x,y,z\}$, $q \ge p$, $k \in \N$, $l \ge 1$ with $q + k + l \le p + 6m$, we have
+\begin{equation}\label{eq:slow-hyp}
+  \|\Delta_{2^j}(B_{c;q;k,l})\|_2^2 \le G^2 \cdot 2^j \cdot l.
+\end{equation}
+We verify the hypotheses of Lemma~\ref{lem:dyadic} for $P = P_{p,m}$, $Q = A_{p,m,l_0}$, and $k_{\mathrm{dy}} = 10r$ (so $2^{k_{\mathrm{dy}}} = b^{10}$):
+\begin{itemize}[leftmargin=1.8em]
+  \item By Lemma~\ref{lem:box-rate}(ii), $\|\dot{P}\|_2 \le 4\sqrt{3m} \le 8b^6$. Combined with Proposition~\ref{prop:test-step}(ii), for all $t \in (0,1)$,
+  \[
+    \|\dot{P}\|_2 \|\Delta_t(Q)\|_2 \le (8b^6)(8b^{21}) = 64 b^{27} =: U.
+  \]
+  \item For every $0 \le j \le 10r$, applying~\eqref{eq:slow-hyp} to $P = B_{z;p;3m,3m}$ gives $\|\Delta_{2^j}(P)\|_2 \le G\sqrt{3m \cdot 2^j} \le 2Gb^6\sqrt{2^j}$. Moreover,~\eqref{eq:slow-hyp} at $l = l_0 = b^8$ implies~\eqref{eq:quiet-def} with $w = \sqrt{2^j} \in [1, b^5]$ and $t = 2^j = w^2$, so Proposition~\ref{prop:test-step}(i) yields $\|\Delta_{2^j}(Q)\|_2 \le 8b^{21}\sqrt{2^j}$. Hence for all $0 \le j < 10r$,
+  \[
+    \|\Delta_{2^j}(P)\|_2 \|\Delta_{2^j}(Q)\|_2 \le (2Gb^6\sqrt{2^j})(8b^{21}\sqrt{2^j}) = (16 G b^{27}) \cdot 2^j,
+  \]
+  giving $V := 16 G b^{27}$.
+  \item At $j = 10r$, $\sqrt{2^{10r}} = b^5$ and $\|Q\|_2 \le 4l_0^2\sqrt{ml_0} = 4b^{26}$ by Proposition~\ref{prop:test-size}(ii), so
+  \[
+    \|\Delta_{2^{10r}}(P)\|_2 \|Q\|_2 \le (2Gb^6 \cdot b^5)(4b^{26}) = 8Gb^{37} = (8Gb^{27}) \cdot 2^{10r},
+  \]
+  giving $W := 8Gb^{27}$.
+\end{itemize}
+Lemma~\ref{lem:dyadic} therefore gives
+\[
+  \langle \dot{P}, Q \rangle \le \bigl(8G + 64 + 160rG\bigr) b^{27}.
+\]
+On the other hand, since $b = 2^r \ge 2^{100} \ge 2^{30}$, we have $b^{16} \le b^{24}$ and $6b^{24} \le b^{28}$, so Proposition~\ref{prop:overlap} gives
+\[
+  \langle \dot{P}, Q \rangle \ge b^{16}(b^{12} - 1) - 2b^{24} \ge \frac{1}{2}b^{28}.
+\]
+Hence $b \le 2(8G + 64 + 160rG)$. Using $r \ge 100$ and $G \ge 1$, however,
+\[
+  2(8G + 64 + 160rG) = 320rG + 16G + 128 < 2^{24} r G = b,
+\]
+a contradiction. Thus~\eqref{eq:slow-hyp} fails for some $(j, c, q, k, l)$ with $j \le 10r$, $p \le q$, $q + k + l \le p + 6m$, and $l \ge 1$, giving~\eqref{eq:fast-box}. Finally, comparing~\eqref{eq:fast-box} with the short-time bound $\|\Delta_{2^j}(B_{c;q;k,l})\|_2^2 \le 16(2^j)^2 l$ from~\eqref{eq:box-step} (valid since $q + k + l \le p + 6m < n$) and dividing by $2^j l > 0$ yields $G^2 < 16 \cdot 2^j$.
+\end{proof}
+
+\section{Thermodynamic Limit, Exponential Decay, and Conservation Sum Rule}\label{sec:thermo}
+
+\subsection{Word-length locality hierarchy and exponential majorant}
+
+To construct the infinite-volume limit and establish fixed-time spatial decay, we track pairs of realizations of the same spin word in two finite chains of lengths $n$ and $n'$. Given $p, p', m \in \N$, define inductively the family $\mathcal{L}_{n,n'}(p,p',m; k)$ of \emph{linked} pairs $(A, B) \in \mathcal{A}_n \times \mathcal{A}_{n'}$ of word length $k$:
+\begin{itemize}[leftmargin=1.8em]
+  \item For every $a \in \{x,y,z\}$ and $0 \le i < m$, $(\sigma_{p+i}^a, \sigma_{p'+i}^a) \in \mathcal{L}_{n,n'}(p,p',m; 1)$.
+  \item If $(A, B) \in \mathcal{L}_{n,n'}(p,p',m; k)$ and $(C, D) \in \mathcal{L}_{n,n'}(p,p',m; l)$, then $(AC, BD) \in \mathcal{L}_{n,n'}(p,p',m; k+l)$.
+\end{itemize}
+Every $(A, B) \in \mathcal{L}_{n,n'}(p,p',m; k)$ consists of unitary operators ($A^\dagger A = I$, $B^\dagger B = I$) supported on $[p, p+m)$ and $[p', p'+m)$ respectively, with identical padded single-site factors. Consequently, if $p + m \le n$ and $p' + m \le n'$, then:
+\begin{itemize}[leftmargin=1.8em]
+  \item $\langle A, \sigma_{p+j}^a\rangle = \langle B, \sigma_{p'+j}^a\rangle$ for every $a \in \{x,y,z\}$ and $0 \le j < m$;
+  \item $\langle A, \sigma_j^a\rangle = 0$ for every $a \in \{x,y,z\}$ and $j < n$ outside $[p, p+m)$.
+\end{itemize}
+Moreover, if $(A, B) \in \mathcal{L}_{n,n'}(p+1, p'+1, m; k)$ with $p + m + 2 \le n$ and $p' + m + 2 \le n'$, then each single spin differentiates via~\eqref{eq:continuity} into a signed sum of $4$ linked length-$2$ words supported on $[p, p+m+2)$ and $[p', p'+m+2)$. Induction on $k$ via the derivation rule $\dot{(AC)} = \dot{A}C + A\dot{C}$ yields the following comparison estimate.
+
+\begin{lemma}[Commutator hierarchy for linked words]\label{lem:locality}
+Let $(A, B) \in \mathcal{L}_{n,n'}(p+1, p'+1, m; k)$ with $p + m + 2 \le n$ and $p' + m + 2 \le n'$. Let $D : \mathcal{A}_n \times \mathcal{A}_{n'} \to \R$ be jointly additive ($D(X+Y, Z+W) = D(X,Z) + D(Y,W)$). If $|D(X,Y)| \le L$ for all $(X,Y) \in \mathcal{L}_{n,n'}(p,p',m+2; k+1)$, then
+\[
+  \bigl|D\bigl([G_n, A], [G_{n'}, B]\bigr)\bigr| \le 4k L.
+\]
+\end{lemma}
+
+Set $v := 4e^2$ and define the fixed-time exponential majorant
+\begin{equation}\label{eq:barrier-def}
+  \beta(R, k, s) := 2\exp\bigl(k - R e^{-v s}\bigr) \qquad (R, k \in \N,\; s \in \R).
+\end{equation}
+
+\begin{lemma}[Differential barrier step]\label{lem:barrier}
+Let $R, k \in \N$, $t \ge 0$, and let $f : \R \to \R$ be differentiable with derivative $g$ such that $f(0) = 0$, $|f(t)| \le 2$, and $|g(s)| \le 4k\,\beta(R, k+1, s)$ for all $s \in (0, t)$. Then $|f(t)| \le \beta(R+1, k, t)$.
+\end{lemma}
+
+\begin{proof}
+If $t = 0$, the bound follows directly from $f(0) = 0$; assume henceforth that $t > 0$. If $(R+1)e^{-vt} \le k$, then $\beta(R+1, k, t) \ge 2 \ge |f(t)|$. Otherwise $k < (R+1)e^{-vt} \le (R+1)e^{-vs}$ for all $s \in (0, t)$. Since $e^{-vs} \le 1$, we have $\beta(R, k+1, s) = \beta(R+1, k, s)\exp(1 + e^{-vs}) \le e^2 \beta(R+1, k, s)$, and therefore
+\[
+  |g(s)| \le 4k e^2 \beta(R+1, k, s) \le v(R+1)e^{-vs}\beta(R+1, k, s) = \frac{d}{ds}\beta(R+1, k, s)
+\]
+for all $s \in (0, t)$. Applying the mean value theorem to $\beta(R+1, k, \cdot) \mp f$ on $[0, t]$ with $\beta(R+1, k, 0) \ge 0 = \pm f(0)$ yields $|f(t)| \le \beta(R+1, k, t)$.
+\end{proof}
+
+\begin{proposition}[Volume comparison and spatial decay]\label{prop:compare-decay}
+Let $t \ge 0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $R \le p$, $R \le p'$, $p + m + R \le n$, $p' + m + R \le n'$, and $i, j < m$, then for every $a \in \{x,y,z\}$,
+  \begin{equation}\label{eq:corr-compare}
+    \bigl|C_n^a(t; p+i, p+j) - C_{n'}^a(t; p'+i, p'+j)\bigr| \le \beta(R, 1, t).
+  \end{equation}
+  \item If $(A, B) \in \mathcal{L}_{n,n}(p,p,m; k)$, $R \le p$, $p + m + R \le n$, $j < n$, and either $j + R < p$ or $p + m + R \le j$, then $|\langle \tau_t^{(n)}(A), \sigma_j^z\rangle| \le \beta(R, k, t)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), we prove by induction on $R$ that for every $(A, B) \in \mathcal{L}_{n,n'}(p,p',m; k)$ with $R \le p$, $R \le p'$, $p+m+R \le n$, $p'+m+R \le n'$, and $j < m$,
+\[
+  \bigl|\langle \tau_t^{(n)}(A), \sigma_{p+j}^a\rangle - \langle \tau_t^{(n')}(B), \sigma_{p'+j}^a\rangle\bigr| \le \beta(R, k, t).
+\]
+At $R = 0$, both inner products have modulus at most $1$ by unitarity, so the difference is at most $2 \le \beta(0, k, t)$. For $R \to R+1$, the function $f(s) := \langle \tau_s^{(n)}(A), \sigma_{p+j}^a\rangle - \langle \tau_s^{(n')}(B), \sigma_{p'+j}^a\rangle$ satisfies $f(0) = 0$ (by equal initial traces of linked words), $|f(t)| \le 2$, and $f'(s) = D_s([G_n, A], [G_{n'}, B])$ where $D_s(X,Y) = \langle \tau_s^{(n)}(X), \sigma_{p+j}^a\rangle - \langle \tau_s^{(n')}(Y), \sigma_{p'+j}^a\rangle$. By the induction hypothesis on the enlarged window of length $m+2$ with margin $R$, Lemma~\ref{lem:locality} gives $|f'(s)| \le 4k\,\beta(R, k+1, s)$ on $(0, t)$, and Lemma~\ref{lem:barrier} completes the induction. Specializing to the linked length-$1$ pair $(A, B) = (\sigma_{p+i}^a, \sigma_{p'+i}^a)$ ($i < m$) yields~\eqref{eq:corr-compare}.
+
+Part~(ii) is proved by the same induction on $R$, using $f(s) := \langle \tau_s^{(n)}(A), \sigma_j^z\rangle$, which vanishes at $s = 0$ because site $j$ lies outside $[p, p+m)$.
+\end{proof}
+
+\subsection{Cyclic spin-axis invariance, bulk limit, and transfer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:thermo}\textup{(i)--(iii)}]
+For~(i), define the $2 \times 2$ matrix
+\[
+  U_{\mathrm{rot}} := \frac{1}{2}\begin{pmatrix} 1-i & -1-i \\ 1-i & 1+i \end{pmatrix}.
+\]
+Direct $2 \times 2$ multiplication verifies $U_{\mathrm{rot}}^\dagger U_{\mathrm{rot}} = U_{\mathrm{rot}} U_{\mathrm{rot}}^\dagger = I_2$ and $U_{\mathrm{rot}} \sigma^a = \sigma^{a^+} U_{\mathrm{rot}}$ for each $a \in \{x,y,z\}$. Hence the global tensor power $U_n := U_{\mathrm{rot}}^{\otimes n} \in \mathcal{A}_n$ is unitary, satisfies $U_n \sigma_i^a = \sigma_i^{a^+} U_n$ for all $i$, and commutes with every bond $b_i$ and therefore with $G_n$ and $e^{tG_n}$. Unitary invariance of $\langle \cdot, \cdot\rangle$ then gives $C_n^a(t; i, j) = C_n^{a^+}(t; i, j)$, whence $C_n^a(t; i, j) = C_n^z(t; i, j)$ for all $a \in \{x,y,z\}$.
+
+For~(ii), fix $t \ge 0$ and $i, j \in \N$. Since $\beta(R, 1, t) = 2\exp(1 - R e^{-vt}) \to 0$ as $R \to \infty$, for any $\varepsilon > 0$ we can choose $R$ with $\beta(R, 1, t) < \varepsilon$. For all $N, N' \ge R + i + j + 1$, Proposition~\ref{prop:compare-decay}(i) with $m = i + j + 1$ gives $|C_{3N}^z(t; N+i, N+j) - C_{3N'}^z(t; N'+i, N'+j)| \le \beta(R, 1, t) < \varepsilon$. Thus $(C_{3N}^z(t; N+i, N+j))_{N \ge 1}$ is Cauchy and converges to $C(i, j; t)$. Similarly, for any $p \in \N$ and $N \ge R + p + i + j + 1$, Proposition~\ref{prop:compare-decay}(i) gives $|C_{3N}^z(t; N+p+i, N+p+j) - C_{3N}^z(t; N+i, N+j)| \le \beta(R, 1, t) < \varepsilon$, proving $C(p+i, p+j; t) = C(i, j; t)$.
+
+For~(iii), whenever $|i - j| > R$ (equivalently $i + R < j$ or $j + R < i$), applying Proposition~\ref{prop:compare-decay}(ii) to $(\sigma_{N+i}^z, \sigma_{N+i}^z)$ on chain length $3N$ for $N \ge R + i + j + 1$ gives $|C_{3N}^z(t; N+i, N+j)| \le \beta(R, 1, t)$, and letting $N \to \infty$ gives $|C(i,j;t)| \le \beta(R, 1, t)$. In particular, for every $d \in \N$,
+\[
+  |s(d+1, t)| \le |C(d+1, 0; t)| + |C(0, d+1; t)| \le 2\beta(d, 1, t) = 4e \cdot \rho(t)^d,
+\]
+where $\rho(t) := \exp(-e^{-vt}) \in (0, 1)$. Comparison with the geometric series $\sum_{d=0}^{\infty} (d+1)^k \rho(t)^d < \infty$ proves that $\sum_{d=0}^{\infty} d^k |s(d, t)| < \infty$ for every $k \in \N$.
+\end{proof}
+
+\subsection{Discrete gradient cost, conservation sum rule, and bulk transfer}
+
+\begin{lemma}[Box autocorrelation and discrete gradient cost]\label{lem:weight-cost}
+Let $k, l, d \in \N$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $a \in \{x,y,z\}$ and $p + k + l < n$, $\langle B_{a;p;k,l}, B_{a;p+d;k,l}\rangle = w_{k,l}(d)$. In particular, $w_{k,1}(0) = k$.
+  \item The autocorrelation deficit satisfies
+  \begin{equation}\label{eq:weight-cost}
+    0 \le w_{k,l}(0) - w_{k,l}(d) \le 2l d^2.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Expanding $B_{a;p;k,l}$ and $B_{a;p+d;k,l}$ via~\eqref{eq:block-box-def}, every site index $p+i+u+1$ in $B_{a;p;k,l}$ satisfies $p+i+u+1 < n$ (since $p+k+l < n$), so $\sigma_{p+i+u+1}^a$ is traceless and orthogonal to $\sigma_{p+d+j+v+1}^a$ both at any distinct in-range site and whenever $p+d+j+v+1 \ge n$ (where $\sigma_{p+d+j+v+1}^a = I_{\mathcal{H}_n}$). Thus for all $d \in \N$,
+\[
+  \langle \sigma_{p+i+u+1}^a, \sigma_{p+d+j+v+1}^a\rangle = \1_{\{i+u+1 = d + j+v+1\}},
+\]
+which yields~(i), and $w_{k,1}(0) = \|b_{z;0,k}\|_2^2 = k$.
+
+For~(ii), work on chain length $n = d + k + l + 1$. Since $B_{z;q;k,l} - B_{z;q+1;k,l} = b_{z;q,l} - b_{z;q+k,l}$ telescopes in the $i$-sum and each length-$l$ block has $\|b_{z;q,l}\|_2 = \sqrt{l}$, we have $\|B_{z;q;k,l} - B_{z;q+1;k,l}\|_2 \le 2\sqrt{l}$. By the triangle inequality over $d$ unit shifts, $\|B_{z;0;k,l} - B_{z;d;k,l}\|_2 \le 2d\sqrt{l}$. On the other hand, expanding the squared norm using~(i) gives
+\[
+  0 \le \|B_{z;0;k,l} - B_{z;d;k,l}\|_2^2 = 2\bigl(w_{k,l}(0) - w_{k,l}(d)\bigr) \le (2d\sqrt{l})^2 = 4ld^2,
+\]
+and dividing by $2$ establishes~\eqref{eq:weight-cost}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:thermo}\textup{(iv)} and Theorem~\ref{thm:bulk-fast}]
+First, for any $p, k, l \in \N$, $a \in \{x,y,z\}$, and $N \ge p + k + l + 1$, expanding $\|\Delta_t^{(3N)}(B_{a;N+p;k,l}^{(3N)})\|_2^2$ via unitary invariance, cyclic spin-axis invariance (Theorem~\ref{thm:thermo}(i)), and Lemma~\ref{lem:weight-cost}(i) yields
+\[
+  \bigl\|\Delta_t^{(3N)}\bigl(B_{a;N+p;k,l}^{(3N)}\bigr)\bigr\|_2^2
+  = 2\Bigl(w_{k,l}(0) - \mathcal{E}_{k,l}\bigl((i,j) \mapsto C_{3N}^z(t; N+p+i, N+p+j)\bigr)\Bigr).
+\]
+Since the sum in $\mathcal{E}_{k,l}$ is finite, letting $N \to \infty$ and using Theorem~\ref{thm:thermo}(ii) proves~\eqref{eq:var-limit}. For $l = 1$ and $t > 0$,~\eqref{eq:box-step} gives $\|\Delta_t^{(3N)}(B_{z;N;k,1}^{(3N)})\|_2^2 \le 16t^2$ for all $N \ge k+2$, so taking $N \to \infty$ gives
+\begin{equation}\label{eq:var-block}
+  0 \le \Var(t; k, 1) \le 16t^2 \qquad (t > 0,\; k \in \N).
+\end{equation}
+
+Next, grouping pairs $(i,j)$ by displacement $d = |i - j|$ via translation invariance $C(i,j;t) = C(i-j, 0; t)$ ($i \ge j$) and $C(i,j;t) = C(0, j-i; t)$ ($i < j$), and noting that $\mathcal{E}_{k,l}((i,j) \mapsto \1_{\{j = d+i\}}) = w_{k,l}(d)$ by symmetry of $\mathcal{E}_{k,l}$, we obtain the finite-support displacement identity
+\begin{equation}\label{eq:profile-sum}
+  \mathcal{E}_{k,l}(C(\cdot,\cdot;t)) = \sum_{d=0}^{\infty} w_{k,l}(d) s(d, t) \qquad (t \ge 0).
+\end{equation}
+Let $S(t) := \sum_{d=0}^{\infty} s(d, t)$ (convergent by Theorem~\ref{thm:thermo}(iii)). Subtracting~\eqref{eq:profile-sum} from $w_{k,l}(0) S(t)$ yields
+\begin{equation}\label{eq:deficit-sum}
+  w_{k,l}(0) S(t) - \mathcal{E}_{k,l}(C(\cdot,\cdot;t)) = \sum_{d=0}^{\infty} \bigl(w_{k,l}(0) - w_{k,l}(d)\bigr) s(d, t).
+\end{equation}
+Specializing to $l = 1$ (so $w_{k,1}(0) = k$), Lemma~\ref{lem:weight-cost}(ii) gives $|(k - w_{k,1}(d))s(d,t)| \le 2d^2|s(d,t)|$, hence $|kS(t) - \mathcal{E}_{k,1}(C(\cdot,\cdot;t))| \le 2M_2(t)$ where $M_2(t) := \sum_{d=0}^{\infty} d^2|s(d,t)| < \infty$. On the other hand, for $t > 0$,~\eqref{eq:var-block} and~\eqref{eq:weight-var-def} give $|\mathcal{E}_{k,1}(C(\cdot,\cdot;t)) - k| = \frac{1}{2}\Var(t; k, 1) \le 8t^2$. By the triangle inequality,
+\[
+  k|S(t) - 1| \le 2M_2(t) + 8t^2 \qquad \forall k \in \N.
+\]
+Choosing $k > (2M_2(t) + 8t^2)/|S(t) - 1|$ if $S(t) \neq 1$ produces a contradiction, proving $S(t) = 1$, i.e., Theorem~\ref{thm:thermo}(iv). Substituting $S(t) = 1$ into~\eqref{eq:deficit-sum} and multiplying by $2$ proves~\eqref{eq:var-formula}.
+
+Finally, to prove~\eqref{eq:bulk-fast}, fix $r \ge 100$ and set $W := 6 \cdot (2^r)^{12}$. Suppose for contradiction that $\Var(2^j; k, l) < G(r)^2 \cdot 2^j \cdot l$ for all $j \le 10r$, $k, l \in \N$ with $G(r)^2 < 16 \cdot 2^j$ and $l \ge 1$. Because the index set
+\[
+  \{0, \dots, 10r\} \times \{0, \dots, W\} \times \{0, \dots, W\} \times \{0, \dots, W\} \times \{x, y, z\}
+\]
+is finite,~\eqref{eq:var-limit} yields a single sufficiently large $N \ge W + 1$ such that for every tuple $(j, p, k, l, a)$ in this finite set with $G(r)^2 < 16 \cdot 2^j$ and $l \ge 1$,
+\[
+  \bigl\|\Delta_{2^j}^{(3N)}\bigl(B_{a;N+p;k,l}^{(3N)}\bigr)\bigr\|_2^2 < G(r)^2 \cdot 2^j \cdot l.
+\]
+Since $N + W < 3N$, Theorem~\ref{thm:fast-box} applied to chain length $3N$ and base site $N$ produces a witness $(j, a, q, k, l)$ with $N \le q$, $q + k + l \le N + W$, $j \le 10r$, $G(r)^2 < 16 \cdot 2^j$, and $l \ge 1$ violating this inequality (taking $p = q - N \le W$), a contradiction. Thus~\eqref{eq:bulk-fast} holds. The fact that $G(r)^2 < 16 \cdot 2^j$ forces $r < j$ is proved in Section~\ref{sec:main-proof}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:main-proof}
+
+\begin{lemma}[Variance bounded by the positive second moment]\label{lem:var-moment}
+For every $t > 0$ and all $k, l \in \N$,
+\begin{equation}\label{eq:var-moment}
+  \Var(t; k, l) \le 4l M_+(t).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $d \in \N$, Lemma~\ref{lem:weight-cost}(ii) gives $0 \le w_{k,l}(0) - w_{k,l}(d) \le 2ld^2$. Since $s(d,t) \le \max\{s(d,t), 0\}$ and $\max\{s(d,t), 0\} \ge 0$, we obtain termwise
+\[
+  2\bigl(w_{k,l}(0) - w_{k,l}(d)\bigr) s(d, t)
+  \le 2\bigl(w_{k,l}(0) - w_{k,l}(d)\bigr) \max\{s(d, t), 0\}
+  \le 4l d^2 \max\{s(d, t), 0\}.
+\]
+Summing over $d \in \N$ via~\eqref{eq:var-formula} and the convergence of~\eqref{eq:pos-moment-def} yields~\eqref{eq:var-moment}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $r \ge 100$, and let $(j, k, l)$ be the witness produced by Theorem~\ref{thm:bulk-fast}, so $j \le 10r$, $G(r)^2 < 16 \cdot 2^j$, $l \ge 1$, and $G(r)^2 \cdot 2^j \cdot l \le \Var(2^j; k, l)$.
+
+First we show $r < j$. By induction on $r \ge 100$, $2^{52} r^2 \le 2^r$: at $r = 100$ we have $2^{52} \cdot 100^2 < 2^{66} < 2^{100}$, and for $r \ge 100$, $(r+1)^2 \le 2r^2$ so $2^{52}(r+1)^2 \le 2 \cdot 2^{52} r^2 \le 2^{r+1}$. Multiplying by $2^r$ and dividing by $(2^{24} r)^2 = 2^{48} r^2$ gives
+\[
+  16 \cdot 2^r \le \frac{(2^r)^2}{2^{48} r^2} = G(r)^2 < 16 \cdot 2^j,
+\]
+whence $r < j$.
+
+Second, combining~\eqref{eq:bulk-fast} with Lemma~\ref{lem:var-moment} at $t = 2^j > 0$ gives $G(r)^2 \cdot 2^j \cdot l \le 4l M_+(2^j)$. Dividing by $l > 0$ yields $G(r)^2 \cdot 2^j \le 4 M_+(2^j)$. Multiplying both sides by $(2^{24} r)^2 = 2^{48} r^2$ and using $G(r) \cdot (2^{24} r) = 2^r$, we conclude
+\[
+  (2^r)^2 \cdot 2^j \le 4 \cdot 2^{48} r^2 M_+(2^j) = 2^{50} r^2 M_+(2^j). \qedhere
+\]
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:formalization}
+
+The principal results of Theorems~\ref{thm:thermo}, \ref{thm:main}, and~\ref{thm:bulk-fast}, together with the finite-volume and thermodynamic machinery of Sections~\ref{sec:micro}--\ref{sec:main-proof} mapped in Table~\ref{tab:lean-map}, are formally verified inside the Lean~4 kernel without external certificates, without \texttt{native\_decide}, and without custom axioms.
+
+\subsection{Repository, toolchain, and audit metrics}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{366a10736e99334cce3085fe5a95ac71b60c2ffa},
+\end{center}
+under
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/366a10736e99334cce3085fe5a95ac71b60c2ffa/TruthMines/SpinTransport}.
+\end{center}
+Verification was performed against the following frozen environment and produced the following audited counts:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Scope:} 28 Lean modules in \nolinkurl{TruthMines/SpinTransport/} (2,707 lines; 226 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations: 143 non-private and 83 \texttt{private}; the compiled-environment audit reports 150 non-private theorem constants, including 7 compiler-generated constants), plus the shared helper \nolinkurl{TruthMines/Core/LinearAlgebra/Unitary.lean} (1,177 lines; 56 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations, importing only Mathlib), from which \texttt{SpinTransport} uses the Frobenius inner product \texttt{hsInner} and its elementary trace identities. No other repository modules are imported.
+  \item \emph{Kernel build and static check:} \texttt{lake build} of \nolinkurl{TruthMines.SpinTransport.Transport} completed successfully (2,777 jobs; 7 non-fatal warnings: 5 module-system import warnings and 2 unused section-variable warnings). A comment-stripped static scan across all 29 source files finds zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{axiom}.
+  \item \emph{Axiom audit:} Automated compiled-module verification across all 28 modules in \nolinkurl{TruthMines/SpinTransport/} (150 non-private compiled theorem constants) and direct \texttt{\#print axioms} checks on the 23 main public declarations marked with~$*$ in Table~\ref{tab:lean-map} confirm that every audited theorem depends solely on the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\subsection{Theorem-to-declaration map and trust boundary}
+
+Table~\ref{tab:lean-map} maps the results in Sections~\ref{sec:intro}--\ref{sec:main-proof} to their corresponding Lean~4 declarations in \nolinkurl{TruthMines/SpinTransport/}. All non-private declarations in all 28 modules were audited by the compiled-environment verifier, and the 23 main public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms}; all depend only on \texttt{[propext, Classical.choice, Quot.sound]}. Auxiliary results proved inside Lean as \texttt{private} lemmas are marked accordingly in Table~\ref{tab:lean-map} and are kernel-checked as dependencies of the listed public theorems.
+
+\begin{table}[tbp]
+\centering
+\caption{Correspondence between mathematical results in Sections~\ref{sec:intro}--\ref{sec:main-proof} and Lean~4 declarations under \texttt{TruthMines.SpinTransport} at commit \nolinkurl{366a10736e99334cce3085fe5a95ac71b60c2ffa}. All 150 compiled non-private theorem constants across all 28 modules were axiom-audited; the 23 public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms}. All audited declarations depend solely on \texttt{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:lean-map}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+\toprule
+Paper reference & Source file & Lean~4 declaration (\texttt{TruthMines.SpinTransport.*}) \\
+\midrule
+Thm.~\ref{thm:thermo}(i) & \texttt{Rotation.lean} & \texttt{corr\_z}$^*$ \\
+Thm.~\ref{thm:thermo}(ii) & \texttt{Bulk.lean} & \texttt{bulk\_limit}$^*$, \texttt{bulk\_translate}$^*$ \\
+Thm.~\ref{thm:thermo}(iii) & \texttt{Decay.lean} & \texttt{shell\_summable}$^*$ (via \texttt{private} \texttt{remote}) \\
+Thm.~\ref{thm:thermo}(iv) & \texttt{SumRule.lean} & \texttt{sum\_rule}$^*$ \\
+Thm.~\ref{thm:main} & \texttt{Transport.lean} & \texttt{superdiffusive\_moment}$^*$ (via \texttt{private} \texttt{late}, \texttt{private} \texttt{variance\_le\_moment}) \\
+Thm.~\ref{thm:bulk-fast} & \texttt{Transfer.lean}, \texttt{SumRule.lean} & \texttt{variance\_limit}$^*$, \texttt{variance\_formula}$^*$, \texttt{bulk\_fast}$^*$ \\
+Lem.~\ref{lem:continuity-contact} & \texttt{Local.lean} & \texttt{bond\_left}, \texttt{bond\_right}, \texttt{continuity\_eq}$^*$, \texttt{contact}$^*$ \\
+Lem.~\ref{lem:box-rate} & \texttt{Blocks.lean} & \texttt{block\_rate}, \texttt{box\_rate}, \texttt{flux\_size}, \texttt{box\_rate\_size}, \texttt{box\_step\_size} \\
+Prop.~\ref{prop:charge-rate} & \texttt{Boundary.lean} & \texttt{area\_rate}, \texttt{charge\_rate}$^*$ \\
+Prop.~\ref{prop:test-size} & \texttt{Shift.lean}, \texttt{Smoothing.lean} & \texttt{sheet\_error}, \texttt{test\_size}$^*$ \\
+Prop.~\ref{prop:overlap} & \texttt{Overlap.lean} & \texttt{overlap}$^*$ \\
+Lem.~\ref{lem:block-moment} & \texttt{Moments.lean} & \texttt{block\_moment}$^*$ \\
+Lem.~\ref{lem:interpolate} & \texttt{Product.lean} & \texttt{private} \texttt{interpolate} (in \texttt{step\_product}) \\
+Prop.~\ref{prop:step-product} & \texttt{Product.lean} & \texttt{step\_product}$^*$, \texttt{product\_step}$^*$ \\
+Prop.~\ref{prop:test-step} & \texttt{Increment.lean}, \texttt{Scales.lean} & \texttt{test\_step}$^*$, \texttt{scale\_step}, \texttt{scale\_short} \\
+Lem.~\ref{lem:dyadic} & \texttt{Doubling.lean} & \texttt{dyadic\_bound}$^*$ \\
+Thm.~\ref{thm:fast-box} & \texttt{Fluctuation.lean} & \texttt{fast\_box}$^*$ \\
+Lem.~\ref{lem:locality} & \texttt{Locality.lean} & \texttt{Linked.estimate} \\
+Lem.~\ref{lem:barrier} & \texttt{Barrier.lean} & \texttt{barrier\_step} \\
+Prop.~\ref{prop:compare-decay} & \texttt{Comparison.lean}, \texttt{Decay.lean} & \texttt{corr\_compare}$^*$, \texttt{private} \texttt{far} (in \texttt{remote}) \\
+Lem.~\ref{lem:weight-cost} & \texttt{Profile.lean} & \texttt{static\_pair}, \texttt{weight\_block}, \texttt{weight\_cost}$^*$ \\
+Eqs.~\eqref{eq:var-block}, \eqref{eq:profile-sum}, \eqref{eq:deficit-sum} & \texttt{Transfer.lean}, \texttt{Displacement.lean}, \texttt{SumRule.lean} & \texttt{variance\_block}$^*$, \texttt{profile\_sum}, \texttt{private} \texttt{deficit} \\
+Lem.~\ref{lem:var-moment} & \texttt{Transport.lean} & \texttt{private} \texttt{variance\_le\_moment} (in \texttt{superdiffusive\_moment}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statement parity and presentation differences.}
+The mathematical results of Theorems~\ref{thm:thermo}, \ref{thm:main}, and~\ref{thm:bulk-fast} agree with their Lean~4 counterparts under the Pauli normalization~\eqref{eq:ham-def} and real normalized tracial inner product~\eqref{eq:hs-def}, up to the following explicit presentation differences:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \texttt{corr\_z} (\texttt{Rotation.lean}) holds for all $s \in \R$ and $n, i, j \in \N$ under the out-of-range convention $\sigma_k^a = I_{\mathcal{H}_n}$ ($k \ge n$).
+  \item Theorem~\ref{thm:thermo}(ii) combines the \texttt{limUnder} definition \texttt{bulk} with the convergence theorem \texttt{bulk\_limit} (\texttt{Tendsto}) and \texttt{bulk\_translate}.
+  \item The explicit pointwise exponential bound in Theorem~\ref{thm:thermo}(iii) is proved as \texttt{private} \texttt{remote} (\texttt{Decay.lean}) and kernel-checked inside \texttt{shell\_summable}; similarly, the onset implication $G(r)^2 < 16 \cdot 2^j \implies r < j$ (noted in Theorem~\ref{thm:bulk-fast} and used in Theorem~\ref{thm:main}) and Lemma~\ref{lem:var-moment} are proved as \texttt{private} \texttt{late} and \texttt{variance\_le\_moment} (\texttt{Transport.lean}) and kernel-checked inside \texttt{superdiffusive\_moment}.
+  \item \texttt{sum\_rule} is formalized for $t > 0$ (the $t = 0$ case is an immediate remark). Both \texttt{sum\_rule} and \texttt{positiveMoment} use Lean's unconditional sum \texttt{tsum} ($\sum'$), whose convergence is separately certified by \texttt{shell\_summable} and \texttt{private} \texttt{moment\_sum}, whereas \texttt{variance\_formula} is stated directly via \texttt{HasSum}.
+  \item Remark~\ref{rem:scaling} (the algebraic rewriting $M_+(t) > t^{6/5}/(2^{50}(\log_2 t)^2)$ and the directional absolute-moment comparison $M_{\mathrm{abs}}(t)$) is an unformalized explanatory remark, not a separately declared Lean theorem.
+\end{enumerate}
+
+\paragraph{Trust boundary and provenance.}
+The mathematical trust boundary consists solely of the Lean~4 kernel (\texttt{v4.35.0}), the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}, and fidelity of the model definitions to the isotropic spin-$1/2$ Heisenberg chain in Section~\ref{sec:intro}: namely \texttt{hsInner} (\texttt{Unitary.lean}); \texttt{pair} and \texttt{size} (\texttt{Hilbert.lean}); \texttt{Axis}, \texttt{pauli}, \texttt{word}, \texttt{letter}, and \texttt{spin} (\texttt{Pauli.lean}, where $\sigma_i^a = I_{\mathcal{H}_n}$ for $i \ge n$, a convention that never affects the bulk limits since $N + i, N + j < 3N$ for all large $N$); \texttt{bond} and \texttt{generator} (\texttt{Local.lean}); \texttt{flow} and \texttt{step} (\texttt{Flow.lean}); \texttt{corr} (\texttt{Comparison.lean}); \texttt{bulk} (\texttt{Bulk.lean}); \texttt{shell} (\texttt{Decay.lean}); \texttt{positiveMoment} (\texttt{Transport.lean}); and, for Theorem~\ref{thm:bulk-fast}, \texttt{block} and \texttt{box} (\texttt{Blocks.lean}), \texttt{gain} (\texttt{Product.lean}), \texttt{evaluate} and \texttt{weight} (\texttt{Profile.lean}), and \texttt{variance} (\texttt{Transfer.lean}). As disclosed on page~1, no human authorship is claimed and no human has independently verified the technical content at submission time; AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

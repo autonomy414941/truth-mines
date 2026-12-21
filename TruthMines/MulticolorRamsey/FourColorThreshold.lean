@@ -39,7 +39,18 @@ private def fourColorThresholdSqs : Quad (List SqNat) := ⟨[⟨6082319, ⟨⟨�
 
 private def fourColorThresholdCols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨0, 1, 3, 2⟩, ⟨1, 0, 2, 3⟩, ⟨1, 0, 3, 2⟩]
 
-private def fourColorThresholdReps : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 1, 1⟩, ⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩, ⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩, ⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩, ⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 3, 2, 0⟩, ⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩]
+private def fourColorThresholdRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩]
+
+private def fourColorThresholdRepsPart2 : List RawPat := [⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩]
+
+private def fourColorThresholdRepsPart3 : List RawPat := [⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 1, 1⟩, ⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩, ⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩]
+
+private def fourColorThresholdRepsPart4 : List RawPat := [⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩]
+
+private def fourColorThresholdRepsPart5 : List RawPat := [⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩, ⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 3, 2, 0⟩, ⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩]
+
+private def fourColorThresholdReps : List RawPat :=
+  fourColorThresholdRepsPart1 ++ (fourColorThresholdRepsPart2 ++ (fourColorThresholdRepsPart3 ++ (fourColorThresholdRepsPart4 ++ fourColorThresholdRepsPart5)))
 
 private def fourColorThresholdRepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨0, 2, 3, 3, 2, 0⟩)) (.leaf ⟨0, 0, 2, 3, 0, 0⟩)) (.node (.leaf ⟨0, 0, 1, 2, 2, 2⟩) (.leaf ⟨0, 1, 2, 3, 1, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 0, 2, 3, 3, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 2⟩) (.leaf ⟨0, 2, 2, 2, 3, 0⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 2, 2, 3⟩) (.leaf ⟨2, 2, 2, 2, 3, 3⟩)) (.leaf ⟨0, 0, 2, 3, 1, 2⟩)) (.node (.leaf ⟨0, 0, 2, 1, 2, 3⟩) (.leaf ⟨0, 2, 2, 2, 2, 0⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 2⟩) (.leaf ⟨0, 1, 2, 2, 2, 2⟩)) (.node (.leaf ⟨0, 0, 2, 2, 1, 3⟩) (.leaf ⟨0, 2, 2, 3, 3, 0⟩))))) (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 2, 3⟩) (.leaf ⟨0, 2, 3, 3, 2, 2⟩)) (.leaf ⟨0, 0, 2, 3, 0, 2⟩)) (.node (.leaf ⟨0, 0, 1, 2, 3, 3⟩) (.leaf ⟨0, 1, 2, 3, 2, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 3⟩) (.leaf ⟨0, 1, 2, 2, 1, 2⟩)) (.node (.leaf ⟨0, 0, 2, 2, 1, 1⟩) (.leaf ⟨0, 2, 2, 2, 3, 2⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨2, 2, 3, 3, 2, 2⟩)) (.leaf ⟨0, 0, 2, 3, 2, 2⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 0⟩) (.leaf ⟨0, 2, 2, 2, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 1, 2⟩) (.leaf ⟨0, 1, 2, 2, 3, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 2, 3⟩) (.leaf ⟨0, 2, 2, 3, 3, 2⟩)))))) (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 2, 2⟩) (.leaf ⟨0, 2, 3, 3, 2, 1⟩)) (.leaf ⟨0, 0, 2, 3, 0, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 2, 3⟩) (.leaf ⟨0, 1, 2, 3, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 3⟩) (.leaf ⟨0, 2, 2, 2, 3, 1⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨2, 2, 2, 3, 3, 3⟩)) (.leaf ⟨0, 0, 2, 3, 1, 3⟩)) (.node (.leaf ⟨0, 0, 2, 1, 3, 3⟩) (.leaf ⟨0, 2, 2, 2, 2, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 3⟩) (.leaf ⟨0, 1, 2, 2, 2, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 2, 2⟩) (.leaf ⟨0, 2, 2, 3, 3, 1⟩))))) (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 2, 2, 2⟩) (.leaf ⟨2, 2, 2, 2, 2, 3⟩)) (.leaf ⟨0, 0, 2, 3, 1, 1⟩)) (.node (.leaf ⟨0, 0, 2, 1, 2, 2⟩) (.leaf ⟨0, 1, 2, 3, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 0⟩) (.leaf ⟨0, 1, 2, 2, 1, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 1, 2⟩) (.leaf ⟨0, 2, 2, 2, 3, 3⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨2, 2, 3, 3, 2, 3⟩)) (.leaf ⟨0, 0, 2, 3, 2, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 1⟩) (.leaf ⟨0, 2, 2, 2, 2, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 1, 3⟩) (.leaf ⟨0, 1, 2, 3, 1, 0⟩)) (.node (.leaf ⟨0, 0, 2, 2, 3, 3⟩) (.leaf ⟨0, 2, 3, 2, 3, 2⟩)))))))
 
@@ -69,89 +80,76 @@ private theorem fourColorThresholdProfilesOk :
     (76 + 76 + 153 + 153 - (429 - 1)) = true
   decide
 
-private def fourColorThresholdRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩]
-
-private def fourColorThresholdRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩]
-
-private def fourColorThresholdRepsPart3 : List RawPat := [⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩]
-
-private def fourColorThresholdRepsPart4 : List RawPat := [⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 1, 1⟩]
-
-private def fourColorThresholdRepsPart5 : List RawPat := [⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩, ⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 2, 2⟩]
-
-private def fourColorThresholdRepsPart6 : List RawPat := [⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩]
-
-private def fourColorThresholdRepsPart7 : List RawPat := [⟨0, 2, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩, ⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩]
-
-private def fourColorThresholdRepsPart8 : List RawPat := [⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 3, 2, 0⟩, ⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem fourColorThresholdOrbitsPart1Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart1 = true := by
-  decide
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem fourColorThresholdOrbitsPart2Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart2 = true := by
-  decide
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem fourColorThresholdOrbitsPart3Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart3 = true := by
-  decide
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart3 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem fourColorThresholdOrbitsPart4Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart4 = true := by
-  decide
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart4 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem fourColorThresholdOrbitsPart5Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart5 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPart6Ok :
-    checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart6 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPart7Ok :
-    checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart7 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPart8Ok :
-    checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPart8 = true := by
-  decide
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart5 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem fourColorThresholdOrbitsOk :
     checkOrbitsFast (429 - 3) fourColorThresholdCert.sPos fourColorThresholdCert.sNeg fourColorThresholdCert.caps fourColorThresholdCert.sqs
-      fourColorThresholdCert.cols allRawVps fourColorThresholdCert.reps = true := by
-  change checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-    fourColorThresholdCols allRawVps fourColorThresholdReps = true
-  have hSplit : fourColorThresholdReps = (((((((fourColorThresholdRepsPart1 ++ fourColorThresholdRepsPart2) ++ fourColorThresholdRepsPart3) ++ fourColorThresholdRepsPart4) ++ fourColorThresholdRepsPart5) ++ fourColorThresholdRepsPart6) ++ fourColorThresholdRepsPart7) ++ fourColorThresholdRepsPart8) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append fourColorThresholdOrbitsPart1Ok fourColorThresholdOrbitsPart2Ok) fourColorThresholdOrbitsPart3Ok) fourColorThresholdOrbitsPart4Ok) fourColorThresholdOrbitsPart5Ok) fourColorThresholdOrbitsPart6Ok) fourColorThresholdOrbitsPart7Ok) fourColorThresholdOrbitsPart8Ok)
+      fourColorThresholdCert.cols allRawVps fourColorThresholdCert.reps = true :=
+  checkOrbitsFast_append fourColorThresholdOrbitsPart1Ok (checkOrbitsFast_append fourColorThresholdOrbitsPart2Ok (checkOrbitsFast_append fourColorThresholdOrbitsPart3Ok (checkOrbitsFast_append fourColorThresholdOrbitsPart4Ok (fourColorThresholdOrbitsPart5Ok))))
 
-set_option maxHeartbeats 1200000 in
+private theorem fourColorThresholdWitness0aOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 0 0 1
+      fourColorThresholdWitGrid.b0.b0 fourColorThresholdWitGrid.b0.b1 = true := by decide
+
+private theorem fourColorThresholdWitness0bOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 0 2 3
+      fourColorThresholdWitGrid.b0.b2 fourColorThresholdWitGrid.b0.b3 = true := by decide
+
+private theorem fourColorThresholdWitness1aOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 1 0 1
+      fourColorThresholdWitGrid.b1.b0 fourColorThresholdWitGrid.b1.b1 = true := by decide
+
+private theorem fourColorThresholdWitness1bOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 1 2 3
+      fourColorThresholdWitGrid.b1.b2 fourColorThresholdWitGrid.b1.b3 = true := by decide
+
+private theorem fourColorThresholdWitness2aOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 2 0 1
+      fourColorThresholdWitGrid.b2.b0 fourColorThresholdWitGrid.b2.b1 = true := by decide
+
+private theorem fourColorThresholdWitness2bOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 2 2 3
+      fourColorThresholdWitGrid.b2.b2 fourColorThresholdWitGrid.b2.b3 = true := by decide
+
+private theorem fourColorThresholdWitness3aOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 3 0 1
+      fourColorThresholdWitGrid.b3.b0 fourColorThresholdWitGrid.b3.b1 = true := by decide
+
+private theorem fourColorThresholdWitness3bOk :
+    checkWitnessHalfSlice4 3 3 4 4 72 4 fourColorThresholdRepsTree fourColorThresholdColsTree 3 2 3
+      fourColorThresholdWitGrid.b3.b2 fourColorThresholdWitGrid.b3.b3 = true := by decide
+
 private theorem fourColorThresholdWitnessOk :
     checkAllPatsQuad fourColorThresholdTarget fourColorThresholdCert.reps.length fourColorThresholdCert.cols.length
-      fourColorThresholdCert.repsTree fourColorThresholdCert.colsTree allRawVpsTree fourColorThresholdCert.witGrid = true := by
-  have hlenR : fourColorThresholdCert.reps.length = 72 := rfl
-  have hlenC : fourColorThresholdCert.cols.length = 4 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad fourColorThresholdTarget 72 4
-    fourColorThresholdRepsTree fourColorThresholdColsTree allRawVpsTree fourColorThresholdWitGrid = true
-  decide
+      fourColorThresholdCert.repsTree fourColorThresholdCert.colsTree allRawVpsTree fourColorThresholdCert.witGrid = true :=
+  checkAllPatsQuad_four_of_halfSlices
+    fourColorThresholdWitness0aOk fourColorThresholdWitness0bOk
+    fourColorThresholdWitness1aOk fourColorThresholdWitness1bOk
+    fourColorThresholdWitness2aOk fourColorThresholdWitness2bOk
+    fourColorThresholdWitness3aOk fourColorThresholdWitness3bOk
 
 /-- `R(3, 3, 4, 4) ≤ 429` follows from `R(3, 3, 4) ≤ 30`. -/
 theorem ramsey_two_triangles_two_four_cliques (h30 : RamseyUpperBound ![3, 3, 4] 30) :

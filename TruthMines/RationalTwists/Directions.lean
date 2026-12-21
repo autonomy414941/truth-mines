@@ -8,7 +8,7 @@ including the root at infinity when the affine degree is odd.
 Compactness gives a single constant for a finite set of directions.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

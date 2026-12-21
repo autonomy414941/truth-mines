@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.SparseLehmer.Products
-public import TruthMines.SparseLehmer.Kernel
+public import TruthMines.Core.NumberTheory.MahlerMeasure.LogarithmicKernel
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
@@ -17,7 +17,7 @@ by the exponent times the original one.
 
 namespace TruthMines.SparseLehmer
 
-open Real Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.LogKernel Real Polynomial Finset
 open scoped ComplexConjugate Classical
 
 private def twists (n : ℕ) := (nthRootsFinset n (1 : ℂ)).erase 1

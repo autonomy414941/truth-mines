@@ -15,7 +15,7 @@ to the logarithm at exp(−L).
 
 namespace TruthMines.CMLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Fili Real SparseLehmer
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Real
 open scoped Classical
 open scoped ComplexConjugate
 

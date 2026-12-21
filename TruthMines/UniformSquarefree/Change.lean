@@ -3,7 +3,7 @@ import TruthMines.UniformSquarefree.Precision
 
 /-! # Comparing observed counts on two consecutive scales -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

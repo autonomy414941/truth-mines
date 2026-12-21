@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.TotallyPadic.Hensel
+public import TruthMines.Core.NumberTheory.TotallyPadic.Hensel
 
 /-!
 # Lifting the projective residue classes
@@ -13,7 +13,7 @@ coefficients exchanged. This also supplies the point at infinity.
 
 namespace TruthMines.ProjectiveSplitting
 
-open Polynomial TotallyPadic
+open Polynomial Core.NumberTheory.TotallyPadic
 open scoped Classical
 
 def equation {R : Type*} [CommRing R] (p : ℕ) (d e c z : R) :=
@@ -66,10 +66,10 @@ lemma projective_lift (d e c : ℤ_[p]) (hc : PadicInt.toZMod c ≠ 0) (r : ZMod
     apply norm_one_of_residue
     simp [poly, derivative_mul, derivative_X_pow, hc]
   have he : ‖aeval a (poly p d e c)‖ < ‖aeval a (derivative (poly p d e c))‖ ^ 2 := by
-    rw [hd, one_pow, TotallyPadic.norm_lt_one_iff_residue_zero]
+    rw [hd, one_pow, norm_lt_one_iff_residue_zero]
     simp [poly, ZMod.pow_card]
   obtain ⟨z,hz,hza,_⟩ := hensels_lemma he
-  rw [hd, TotallyPadic.norm_lt_one_iff_residue_zero, map_sub, sub_eq_zero] at hza
+  rw [hd, norm_lt_one_iff_residue_zero, map_sub, sub_eq_zero] at hza
   exact ⟨z,by simpa [equation,poly] using hz,by rw [hza]; simp [a]⟩
 
 end TruthMines.ProjectiveSplitting

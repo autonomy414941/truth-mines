@@ -11,7 +11,7 @@ point forces every fast neighbor to be missing, even after steering
 the point to any prescribed state.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover
@@ -25,12 +25,6 @@ def Mandatory (A : Automaton Q α) (H : ℕ) (F : Finset Q) :=
 lemma Mandatory.nonempty (hm : Mandatory A H F) : F.Nonempty := by
   simpa using (hm [] (Nat.zero_le _)).1
 
-private lemma sum_pull (A : Automaton Q α) (p : Q → ℚ) (w : List α) (F : Finset Q) :
-    ∑ y ∈ F, A.pushMap w p y = ∑ z ∈ A.preimage F w, p z := by
-  simp only [Automaton.pushMap, LinearMap.coe_mk, AddHom.coe_mk, Automaton.preimage, sum_filter]
-  rw [sum_comm]
-  simp
-
 private lemma small_test (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
     (hn : 4 ≤ Fintype.card Q) (hm : Mandatory A H F) (hH : Fintype.card Q ≤ H) :
     ∃ w : List α, w.length ≤ Fintype.card Q ∧ (A.preimage F w).card ≤ 2 := by
@@ -38,29 +32,17 @@ private lemma small_test (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
   by_contra! h
   let p (_ : Q) : ℚ := 1
   have short (w : List α) (hw : w.length ≤ Fintype.card Q) :
-      ∑ y ∈ F, A.pushMap w p y = 3 := by
+      ∑ z ∈ A.preimage F w, p z = 3 := by
     have hh := (hm w (hw.trans hH)).2
     have hh' := h w hw
     have he : (A.preimage F w).card = 3 := by omega
-    simp [sum_pull,p,he]
-  have base : ∑ y ∈ F, p y = 3 := by simpa using short [] (Nat.zero_le _)
-  have hall (z : Q → ℚ) (hz : z ∈ Submodule.span ℚ
-      {z | ∃ w : List α, w.length ≤ Fintype.card Q ∧ z = A.pushMap w p - p}) :
-      ∑ y ∈ F, z y = 0 := by
-    induction hz using Submodule.span_induction with
-    | mem z hz =>
-      obtain ⟨w, hw, rfl⟩ := hz
-      simp only [Pi.sub_apply, sum_sub_distrib, short w hw, base, sub_self]
-    | zero => simp
-    | add z z' _ _ hz hz' => simp [sum_add_distrib, hz, hz']
-    | smul a z _ hz => simp [← mul_sum, hz]
+    simp [p, he]
   obtain ⟨x,hx⟩ := hm.nonempty
   obtain ⟨u,y,hu⟩ := hs
   obtain ⟨v,hv⟩ := hc y x
-  have he := hall _ (mem_short_variations A p (u ++ v))
+  have he := A.sum_preimage_eq_of_short p F short (u ++ v)
   have hu' : A.preimage F (u ++ v) = univ := by ext; simp [hu,hv,hx]
-  simp only [Pi.sub_apply,sum_sub_distrib,base,sum_pull,sub_eq_zero,hu',p,
-    sum_const,card_univ,nsmul_eq_mul,mul_one] at he
+  simp only [hu', p, sum_const, card_univ, nsmul_eq_mul, mul_one] at he
   have : Fintype.card Q = 3 := by exact_mod_cast he
   omega
 

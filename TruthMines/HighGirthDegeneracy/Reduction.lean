@@ -12,13 +12,11 @@ public import TruthMines.HighGirthDegeneracy.Estimates
 open Finset
 open scoped Classical
 
-namespace TruthMines.HighGirthDegeneracy
+namespace TruthMines.Core.Combinatorics.OrderData
 
-variable {V : Type*}
+open TruthMines.HighGirthDegeneracy
 
-namespace OrderData
-
-variable {A : OrderData V} {s k q d m t b : ℕ} {W : Finset V}
+variable {V : Type*} {A : OrderData V} {s k q d m t b : ℕ} {W : Finset V}
 
 /-- Restrict predecessor sets to the subgraph induced by W. -/
 def restrict (A : OrderData V) (W : Finset V) : OrderData V where
@@ -96,6 +94,19 @@ theorem reduction (tree : A.Branches (k+2)) (limit : A.Limit W d)
   · exact mem_union_left _ (mem_inter.mpr ⟨hz, ht⟩)
   · exact mem_union_right _ (mem_sdiff.mpr ⟨hz, ht⟩)
 
+end TruthMines.Core.Combinatorics.OrderData
+
+namespace TruthMines.HighGirthDegeneracy
+
+namespace OrderData
+export TruthMines.Core.Combinatorics.OrderData
+  (restrict mem_restrict layer_restrict paint_of_restrict reduction)
+namespace Branches
+export TruthMines.Core.Combinatorics.OrderData.Branches (restrict)
+end Branches
+namespace Limit
+export TruthMines.Core.Combinatorics.OrderData.Limit (restrict)
+end Limit
 end OrderData
 
 end TruthMines.HighGirthDegeneracy

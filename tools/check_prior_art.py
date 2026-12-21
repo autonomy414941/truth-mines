@@ -101,6 +101,8 @@ WATCHED_MINER_REPOS: tuple[tuple[str, str], ...] = (
     ("elder-plinius/V3R1T4S", "TROPHY_CASE.md"),
     ("ProgramComputer/open-math-research", "README.md"),
     ("Aafimalek/novel-discoveries", "README.md"),
+    ("fortnow/AI-Papers", "2026-results.md"),
+    ("MColbrook/AIM", "RESOLVED.md"),
 )
 
 ALL_VENUES: tuple[str, ...] = (
@@ -137,7 +139,9 @@ ARXIV_CACHE_TTL_SECONDS = 6 * 60 * 60
 ARXIV_REQUEST_DELAY_SECONDS = 3.0
 ZENODO_CACHE_TTL_SECONDS = 6 * 60 * 60
 ZENODO_REQUEST_DELAY_SECONDS = 2.0
-OPENALEX_CACHE_TTL_SECONDS = 24 * 60 * 60
+OPENALEX_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
+OPENALEX_FETCH_PER_PAGE = 25
+_OPENALEX_MAX_BACKOFF_SECONDS = 24 * 60 * 60.0
 DEFAULT_WALL_TIMEOUT_SECONDS = 60
 LIVE_WALL_TIMEOUT_SECONDS = 25
 
@@ -301,7 +305,17 @@ def _extract_response_headers(resp: object) -> dict[str, str]:
     if raw_headers is None or not hasattr(raw_headers, "get"):
         return {}
     out: dict[str, str] = {}
-    for key in ("etag", "retry-after", "x-ratelimit-remaining", "x-ratelimit-reset"):
+    for key in (
+        "etag",
+        "retry-after",
+        "x-ratelimit-remaining",
+        "x-ratelimit-reset",
+        "x-ratelimit-limit-usd",
+        "x-ratelimit-remaining-usd",
+        "x-ratelimit-cost-usd",
+        "x-ratelimit-cost-required-usd",
+        "x-ratelimit-prepaid-remaining-usd",
+    ):
         val = raw_headers.get(key)
         if isinstance(val, str) and val.strip():
             out[key] = val.strip()
@@ -330,8 +344,25 @@ def default_transport(method: str, url: str, headers: dict[str, str], timeout: i
             response = exc
         with response as resp:
             resp_headers = _extract_response_headers(resp)
-            if isinstance(resp, HTTPError) or method == "HEAD" or int(resp.status) == 304:
+            if method == "HEAD" or int(resp.status) == 304:
                 body = ""
+            elif isinstance(resp, HTTPError):
+                if int(resp.status) == 429:
+                    try:
+                        raw_bytes = resp.read(4096) or b""
+                        raw_hdrs = getattr(resp, "headers", None)
+                        encoding = (
+                            str(raw_hdrs.get("Content-Encoding") or raw_hdrs.get("content-encoding") or "").strip().lower()
+                            if raw_hdrs is not None and hasattr(raw_hdrs, "get")
+                            else ""
+                        )
+                        if encoding == "gzip" and raw_bytes:
+                            raw_bytes = gzip.decompress(raw_bytes)
+                        body = raw_bytes.decode("utf-8", errors="replace")
+                    except (OSError, ValueError, EOFError):
+                        body = ""
+                else:
+                    body = ""
             else:
                 raw_bytes = resp.read()
                 raw_hdrs = getattr(resp, "headers", None)
@@ -451,6 +482,13 @@ def _extract_external_comment_links(body: str, repo_label: str) -> list[str]:
     for raw in URL_RE.findall(body or ""):
         cleaned = raw.rstrip(".,;:)`]>*_")
         if not cleaned or cleaned in seen:
+            continue
+        parts = urlsplit(cleaned)
+        host = (parts.hostname or "").lower()
+        path = (parts.path or "").lower()
+        if host in {"github.com", "www.github.com"} and (
+            path == "/notifications" or path.startswith("/notifications/")
+        ):
             continue
         m = re.match(r"https?://github\.com/([^/]+/[^/]+)(?:/|$)", cleaned, re.IGNORECASE)
         if m:
@@ -1032,17 +1070,51 @@ _PROCESS_BACKOFF_SECONDS = 300.0
 _MAX_BACKOFF_SECONDS = 3600.0
 _BACKOFF_LOCK = threading.Lock()
 _PROCESS_BACKOFF_UNTIL: dict[str, float] = {}
+_PROCESS_BACKOFF_EPOCH: dict[str, float] = {}
+_PROCESS_BACKOFF_REASON: dict[str, str | None] = {}
+_UNSET_BACKOFF_DIR = object()
+
+
+def _is_openalex_budget_exhausted(
+    headers: dict[str, str] | None, response_body: str = ""
+) -> tuple[bool, str | None]:
+    reason: str | None = None
+    if response_body:
+        try:
+            parsed = json.loads(response_body)
+            if isinstance(parsed, dict):
+                raw_reason = parsed.get("reason")
+                if isinstance(raw_reason, str) and raw_reason.strip():
+                    reason = raw_reason.strip().lower()
+        except (json.JSONDecodeError, ValueError):
+            pass
+    if reason and ("daily" in reason or "budget" in reason):
+        return True, reason
+    if headers:
+        rem_raw = headers.get("x-ratelimit-remaining-usd", "").strip()
+        req_raw = headers.get("x-ratelimit-cost-required-usd", "").strip()
+        if rem_raw and req_raw:
+            try:
+                if float(rem_raw) < float(req_raw):
+                    return True, reason or "daily_budget"
+            except ValueError:
+                pass
+    return False, reason
 
 
 def _parse_retry_after(
-    headers: dict[str, str] | None, default_seconds: float = _PROCESS_BACKOFF_SECONDS
+    headers: dict[str, str] | None,
+    default_seconds: float = _PROCESS_BACKOFF_SECONDS,
+    *,
+    max_backoff_seconds: float = _MAX_BACKOFF_SECONDS,
+    response_body: str = "",
 ) -> float:
     if not headers:
         return default_seconds
     retry_after = headers.get("retry-after", "").strip()
     if retry_after:
         try:
-            return max(5.0, min(_MAX_BACKOFF_SECONDS, float(retry_after)))
+            return max(5.0, min(max_backoff_seconds, float(retry_after)))
         except ValueError:
             try:
                 parsed_dt = parsedate_to_datetime(retry_after)
@@ -1050,36 +1122,47 @@ def _parse_retry_after(
                     parsed_dt = parsed_dt.replace(tzinfo=dt.timezone.utc)
                 delta = (parsed_dt - dt.datetime.now(dt.timezone.utc)).total_seconds()
                 if delta > 0:
-                    return max(5.0, min(_MAX_BACKOFF_SECONDS, delta))
+                    return max(5.0, min(max_backoff_seconds, delta))
             except (TypeError, ValueError, OverflowError):
                 pass
-    if headers.get("x-ratelimit-remaining", "").strip() == "0":
+    budget_exhausted, _ = _is_openalex_budget_exhausted(headers, response_body)
+    if headers.get("x-ratelimit-remaining", "").strip() == "0" or budget_exhausted:
         reset_raw = headers.get("x-ratelimit-reset", "").strip()
         if reset_raw:
             try:
-                delta = float(reset_raw) - time.time()
+                reset_val = float(reset_raw)
+                delta = reset_val - time.time() if reset_val >= 1_000_000_000.0 else reset_val
                 if delta > 0:
-                    return max(5.0, min(_MAX_BACKOFF_SECONDS, delta))
+                    return max(5.0, min(max_backoff_seconds, delta))
             except ValueError:
                 pass
     return default_seconds
 
 
-def _is_process_backed_off(key: str, cache_dir: Path | None = None) -> bool:
+def _get_process_backoff_info(
+    key: str, cache_dir: Path | None = None
+) -> tuple[bool, float | None, str | None]:
     now_mono = time.monotonic()
     with _BACKOFF_LOCK:
         if now_mono < _PROCESS_BACKOFF_UNTIL.get(key, 0.0):
-            return True
+            return True, _PROCESS_BACKOFF_EPOCH.get(key), _PROCESS_BACKOFF_REASON.get(key)
     if cache_dir is not None:
         path = _cache_path(cache_dir, "backoff", key)
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
             until_epoch = float(payload.get("until") or 0.0)
             if time.time() < until_epoch:
-                return True
+                raw_reason = payload.get("reason")
+                reason = raw_reason if isinstance(raw_reason, str) and raw_reason else None
+                return True, until_epoch, reason
         except (OSError, ValueError, TypeError, json.JSONDecodeError):
             pass
-    return False
+    return False, None, None
+
+
+def _is_process_backed_off(key: str, cache_dir: Path | None = None) -> bool:
+    backed_off, _, _ = _get_process_backoff_info(key, cache_dir)
+    return backed_off
 
 
 def _set_process_backoff(
@@ -1087,17 +1170,21 @@ def _set_process_backoff(
     seconds: float = _PROCESS_BACKOFF_SECONDS,
     *,
     cache_dir: Path | None = None,
+    max_backoff_seconds: float = _MAX_BACKOFF_SECONDS,
+    reason: str | None = None,
 ) -> None:
-    clamped = max(0.0, min(_MAX_BACKOFF_SECONDS, seconds))
+    clamped = max(0.0, min(max_backoff_seconds, seconds))
     until_mono = time.monotonic() + clamped
+    until_epoch = time.time() + clamped
     with _BACKOFF_LOCK:
         if until_mono > _PROCESS_BACKOFF_UNTIL.get(key, 0.0):
             _PROCESS_BACKOFF_UNTIL[key] = until_mono
+            _PROCESS_BACKOFF_EPOCH[key] = until_epoch
+            _PROCESS_BACKOFF_REASON[key] = reason
     if cache_dir is not None and clamped > 0:
         backoff_dir = cache_dir / "backoff"
         path = _cache_path(cache_dir, "backoff", key)
         lock_path = backoff_dir / ".lock"
-        until_epoch = time.time() + clamped
         try:
             backoff_dir.mkdir(parents=True, exist_ok=True)
             with open(lock_path, "a+", encoding="utf-8") as lock_file:
@@ -1111,7 +1198,10 @@ def _set_process_backoff(
                             existing_until = 0.0
                     if until_epoch > existing_until:
                         tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
-                        tmp.write_text(json.dumps({"key": key, "until": until_epoch}), encoding="utf-8")
+                        payload_obj: dict[str, object] = {"key": key, "until": until_epoch}
+                        if reason:
+                            payload_obj["reason"] = reason
+                        tmp.write_text(json.dumps(payload_obj), encoding="utf-8")
                         os.replace(tmp, path)
                 finally:
                     fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
@@ -1122,6 +1212,8 @@ def _set_process_backoff(
 def _reset_process_backoffs() -> None:
     with _BACKOFF_LOCK:
         _PROCESS_BACKOFF_UNTIL.clear()
+        _PROCESS_BACKOFF_EPOCH.clear()
+        _PROCESS_BACKOFF_REASON.clear()
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1133,6 +1225,10 @@ class _CachedFetchResult:
     timed_out: bool = False
     rate_limited: bool = False
     not_found: bool = False
+    response_headers: dict[str, str] = dataclasses.field(default_factory=dict)
+    http_status: int | None = None
+    from_cache: bool = False
+    rate_limit_reason: str | None = None
 
 
 def _fetch_cached_text(
@@ -1146,96 +1242,212 @@ def _fetch_cached_text(
     timeout: int,
     transport: Transport,
     cache_dir: Path | None,
+    backoff_dir: Path | None | object = _UNSET_BACKOFF_DIR,
     deadline: float | None = None,
     backoff_key: str | None = None,
     use_etag: bool = False,
     allow_404: bool = False,
     label_timeout: bool = False,
     label_network_error: bool = False,
+    lock_fetch: bool = False,
     rate_limit_fn: Callable[[int, dict[str, str]], bool] | None = None,
+    backoff_seconds_fn: Callable[[HttpResponse], tuple[float, float, str | None]] | None = None,
     validate_and_serialize: Callable[[str], tuple[object, str]] | None = None,
 ) -> _CachedFetchResult:
-    cached_body, cached_etag, cached_at, is_fresh = _cache_read_entry(
-        cache_dir, bucket, cache_key, ttl_seconds
-    )
-    if is_fresh and cached_body is not None:
-        if validate_and_serialize is None:
-            return _CachedFetchResult(body=cached_body, data=cached_body, fetched_at=cached_at)
-        try:
-            cached_data, _ = validate_and_serialize(cached_body)
-            return _CachedFetchResult(body=cached_body, data=cached_data, fetched_at=cached_at)
-        except (json.JSONDecodeError, ValueError):
-            pass
+    effective_backoff_dir: Path | None = cache_dir if backoff_dir is _UNSET_BACKOFF_DIR else backoff_dir  # type: ignore[assignment]
 
-    use_backoff = backoff_key is not None and transport is default_transport
-    if use_backoff and backoff_key is not None and _is_process_backed_off(backoff_key, cache_dir):
-        return _CachedFetchResult(error=f"HTTP 429 for {label} (backoff)", rate_limited=True)
-
-    req_timeout = _effective_timeout(timeout, deadline)
-    if req_timeout is None:
-        err_msg = f"{label}: wall-clock timeout exceeded" if label_timeout else "wall-clock timeout exceeded"
-        return _CachedFetchResult(error=err_msg, timed_out=True)
-
-    req_headers = dict(headers)
-    if use_etag and cached_etag and cached_body is not None:
-        req_headers["If-None-Match"] = cached_etag
-
-    try:
-        resp = transport("GET", url, req_headers, req_timeout)
-    except RuntimeError as exc:
-        err_msg = f"{label}: {exc}" if label_network_error else str(exc)
-        return _CachedFetchResult(error=err_msg)
-
-    if use_etag and resp.status == 304 and cached_body is not None:
-        if validate_and_serialize is not None:
+    def _try_fresh_cache() -> tuple[_CachedFetchResult | None, str | None, str | None]:
+        cached_body, cached_etag, cached_at, is_fresh = _cache_read_entry(
+            cache_dir, bucket, cache_key, ttl_seconds
+        )
+        if is_fresh and cached_body is not None:
+            if validate_and_serialize is None:
+                return (
+                    _CachedFetchResult(
+                        body=cached_body,
+                        data=cached_body,
+                        fetched_at=cached_at,
+                        http_status=200,
+                        from_cache=True,
+                    ),
+                    cached_body,
+                    cached_etag,
+                )
             try:
                 cached_data, _ = validate_and_serialize(cached_body)
+                return (
+                    _CachedFetchResult(
+                        body=cached_body,
+                        data=cached_data,
+                        fetched_at=cached_at,
+                        http_status=200,
+                        from_cache=True,
+                    ),
+                    cached_body,
+                    cached_etag,
+                )
+            except (json.JSONDecodeError, ValueError):
+                pass
+        return None, cached_body, cached_etag
+
+    fresh_res, cached_body, cached_etag = _try_fresh_cache()
+    if fresh_res is not None:
+        return fresh_res
+
+    def _do_network_fetch(cur_cached_body: str | None, cur_cached_etag: str | None) -> _CachedFetchResult:
+        use_backoff = backoff_key is not None and transport is default_transport
+        if use_backoff and backoff_key is not None:
+            backed_off, until_epoch, bo_reason = _get_process_backoff_info(backoff_key, effective_backoff_dir)
+            if backed_off:
+                detail = "backoff"
+                if bo_reason or until_epoch:
+                    parts: list[str] = ["backoff"]
+                    if bo_reason:
+                        parts.append(bo_reason)
+                    if until_epoch:
+                        until_iso = dt.datetime.fromtimestamp(until_epoch, tz=dt.timezone.utc).strftime(
+                            "%Y-%m-%dT%H:%M:%SZ"
+                        )
+                        parts.append(f"until {until_iso}")
+                    detail = "; ".join(parts)
+                return _CachedFetchResult(
+                    error=f"HTTP 429 for {label} ({detail})",
+                    rate_limited=True,
+                    http_status=429,
+                    rate_limit_reason=bo_reason,
+                )
+
+        req_timeout = _effective_timeout(timeout, deadline)
+        if req_timeout is None:
+            err_msg = f"{label}: wall-clock timeout exceeded" if label_timeout else "wall-clock timeout exceeded"
+            return _CachedFetchResult(error=err_msg, timed_out=True)
+
+        req_headers = dict(headers)
+        if use_etag and cur_cached_etag and cur_cached_body is not None:
+            req_headers["If-None-Match"] = cur_cached_etag
+
+        try:
+            resp = transport("GET", url, req_headers, req_timeout)
+        except RuntimeError as exc:
+            err_msg = f"{label}: {exc}" if label_network_error else str(exc)
+            return _CachedFetchResult(error=err_msg, http_status=0)
+
+        if use_etag and resp.status == 304 and cur_cached_body is not None:
+            if validate_and_serialize is not None:
+                try:
+                    cached_data, _ = validate_and_serialize(cur_cached_body)
+                except json.JSONDecodeError as exc:
+                    return _CachedFetchResult(
+                        error=f"JSON parse error for {label} cache: {type(exc).__name__}",
+                        response_headers=resp.headers,
+                        http_status=resp.status,
+                    )
+                except ValueError as exc:
+                    return _CachedFetchResult(
+                        error=str(exc),
+                        response_headers=resp.headers,
+                        http_status=resp.status,
+                    )
+            else:
+                cached_data = cur_cached_body
+            refreshed_at = _cache_write_entry(
+                cache_dir, bucket, cache_key, cur_cached_body, etag=resp.headers.get("etag") or cur_cached_etag
+            )
+            return _CachedFetchResult(
+                body=cur_cached_body,
+                data=cached_data,
+                fetched_at=refreshed_at,
+                response_headers=resp.headers,
+                http_status=resp.status,
+                from_cache=True,
+            )
+
+        if allow_404 and resp.status == 404:
+            return _CachedFetchResult(
+                not_found=True,
+                response_headers=resp.headers,
+                http_status=resp.status,
+            )
+
+        if resp.status != 200:
+            rl_check = rate_limit_fn or (lambda status, _hdrs: status == 429)
+            is_rl = rl_check(resp.status, resp.headers)
+            bo_reason: str | None = None
+            if is_rl:
+                if backoff_seconds_fn is not None:
+                    bo_sec, bo_max, bo_reason = backoff_seconds_fn(resp)
+                else:
+                    bo_sec = _parse_retry_after(resp.headers, response_body=resp.body)
+                    bo_max = _MAX_BACKOFF_SECONDS
+                    bo_reason = None
+                if use_backoff and backoff_key is not None:
+                    _set_process_backoff(
+                        backoff_key,
+                        bo_sec,
+                        cache_dir=effective_backoff_dir,
+                        max_backoff_seconds=bo_max,
+                        reason=bo_reason,
+                    )
+            return _CachedFetchResult(
+                error=_format_http_error(resp.status, label),
+                rate_limited=is_rl,
+                response_headers=resp.headers,
+                http_status=resp.status,
+                rate_limit_reason=bo_reason,
+            )
+
+        body_to_cache = resp.body
+        parsed_data: object = resp.body
+        if validate_and_serialize is not None:
+            try:
+                parsed_data, body_to_cache = validate_and_serialize(resp.body)
             except json.JSONDecodeError as exc:
                 return _CachedFetchResult(
-                    error=f"JSON parse error for {label} cache: {type(exc).__name__}"
+                    error=f"JSON parse error for {label}: {type(exc).__name__}",
+                    response_headers=resp.headers,
+                    http_status=resp.status,
                 )
             except ValueError as exc:
-                return _CachedFetchResult(error=str(exc))
-        else:
-            cached_data = cached_body
-        refreshed_at = _cache_write_entry(
-            cache_dir, bucket, cache_key, cached_body, etag=resp.headers.get("etag") or cached_etag
+                return _CachedFetchResult(
+                    error=str(exc),
+                    response_headers=resp.headers,
+                    http_status=resp.status,
+                )
+
+        fetched_at = _cache_write_entry(
+            cache_dir,
+            bucket,
+            cache_key,
+            body_to_cache,
+            etag=resp.headers.get("etag") if use_etag else None,
         )
-        return _CachedFetchResult(body=cached_body, data=cached_data, fetched_at=refreshed_at)
-
-    if allow_404 and resp.status == 404:
-        return _CachedFetchResult(not_found=True)
-
-    if resp.status != 200:
-        rl_check = rate_limit_fn or (lambda status, _hdrs: status == 429)
-        is_rl = rl_check(resp.status, resp.headers)
-        if is_rl and use_backoff and backoff_key is not None:
-            _set_process_backoff(
-                backoff_key, _parse_retry_after(resp.headers), cache_dir=cache_dir
-            )
         return _CachedFetchResult(
-            error=_format_http_error(resp.status, label),
-            rate_limited=is_rl,
+            body=body_to_cache,
+            data=parsed_data,
+            fetched_at=fetched_at,
+            response_headers=resp.headers,
+            http_status=resp.status,
         )
 
-    body_to_cache = resp.body
-    parsed_data: object = resp.body
-    if validate_and_serialize is not None:
+    if lock_fetch and cache_dir is not None:
+        lock_dir = cache_dir / bucket / ".locks"
+        lock_digest = hashlib.sha256(cache_key.encode("utf-8")).hexdigest()[:16]
+        lock_path = lock_dir / f"{lock_digest}.lock"
         try:
-            parsed_data, body_to_cache = validate_and_serialize(resp.body)
-        except json.JSONDecodeError as exc:
-            return _CachedFetchResult(error=f"JSON parse error for {label}: {type(exc).__name__}")
-        except ValueError as exc:
-            return _CachedFetchResult(error=str(exc))
+            lock_dir.mkdir(parents=True, exist_ok=True)
+            with open(lock_path, "a+", encoding="utf-8") as lock_file:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                try:
+                    fresh_res, cached_body, cached_etag = _try_fresh_cache()
+                    if fresh_res is not None:
+                        return fresh_res
+                    return _do_network_fetch(cached_body, cached_etag)
+                finally:
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
 
-    fetched_at = _cache_write_entry(
-        cache_dir,
-        bucket,
-        cache_key,
-        body_to_cache,
-        etag=resp.headers.get("etag") if use_etag else None,
-    )
-    return _CachedFetchResult(body=body_to_cache, data=parsed_data, fetched_at=fetched_at)
+    return _do_network_fetch(cached_body, cached_etag)
 
 
 def _fetch_cached_json(
@@ -1249,13 +1461,16 @@ def _fetch_cached_json(
     timeout: int,
     transport: Transport,
     cache_dir: Path | None,
+    backoff_dir: Path | None | object = _UNSET_BACKOFF_DIR,
     deadline: float | None = None,
     backoff_key: str | None = None,
     use_etag: bool = False,
     allow_404: bool = False,
     label_timeout: bool = False,
     label_network_error: bool = False,
+    lock_fetch: bool = False,
     rate_limit_fn: Callable[[int, dict[str, str]], bool] | None = None,
+    backoff_seconds_fn: Callable[[HttpResponse], tuple[float, float, str | None]] | None = None,
     expected_type: type = dict,
     transform: Callable[[object], object] | None = None,
 ) -> _CachedFetchResult:
@@ -1278,13 +1493,16 @@ def _fetch_cached_json(
         timeout=timeout,
         transport=transport,
         cache_dir=cache_dir,
+        backoff_dir=backoff_dir,
         deadline=deadline,
         backoff_key=backoff_key,
         use_etag=use_etag,
         allow_404=allow_404,
         label_timeout=label_timeout,
         label_network_error=label_network_error,
+        lock_fetch=lock_fetch,
         rate_limit_fn=rate_limit_fn,
+        backoff_seconds_fn=backoff_seconds_fn,
         validate_and_serialize=_validate,
     )
 
@@ -2112,6 +2330,19 @@ def _write_cached_hits(
     _cache_write(cache_dir, bucket, cache_key, json.dumps(payload, ensure_ascii=False))
 
 
+_ARXIV_STRIP_CHARS_RE = re.compile(r'["()\[\]*~]')
+
+
+def _format_arxiv_query(term: str) -> str:
+    cleaned = " ".join(_ARXIV_STRIP_CHARS_RE.sub(" ", term).split()).strip()
+    if not cleaned:
+        return ""
+    tokens = cleaned.split()
+    if len(tokens) == 1:
+        return f'all:"{tokens[0]}"'
+    return " AND ".join(f'all:"{tok}"' for tok in tokens)
+
+
 def _check_arxiv(
     terms: list[str],
     *,
@@ -2119,12 +2350,14 @@ def _check_arxiv(
     timeout: int,
     transport: Transport,
     cache_dir: Path | None = None,
+    backoff_dir: Path | None | object = _UNSET_BACKOFF_DIR,
     delay_seconds: float = ARXIV_REQUEST_DELAY_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
     deadline: float | None = None,
 ) -> VenueResult:
     if not terms:
         return VenueResult(venue="arxiv", status="skipped", queries_run=(), hits=())
+    effective_backoff_dir: Path | None = cache_dir if backoff_dir is _UNSET_BACKOFF_DIR else backoff_dir  # type: ignore[assignment]
     arxiv_headers = {"User-Agent": "truth-mines-prior-art-checker"}
     datacite_headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
     queries_run: list[str] = []
@@ -2134,19 +2367,21 @@ def _check_arxiv(
     succeeded = 0
     made_arxiv_request = False
     use_process_backoff = transport is default_transport
-    arxiv_blocked = use_process_backoff and _is_process_backed_off("arxiv", cache_dir)
+    arxiv_blocked = use_process_backoff and _is_process_backed_off("arxiv", effective_backoff_dir)
 
     for term in terms:
-        search_q = f'all:"{term}"'
+        search_q = _format_arxiv_query(term)
+        if not search_q:
+            continue
         queries_run.append(search_q)
-        cache_key = f"{limit}:{search_q}"
+        cache_key = f"v2:{limit}:{search_q.lower()}"
 
         term_hits = _read_cached_hits(
             cache_dir, "arxiv", "arxiv", ARXIV_CACHE_TTL_SECONDS, cache_key, search_q
         )
         if term_hits is None:
             arxiv_block_status: int | None = None
-            if not arxiv_blocked and use_process_backoff and _is_process_backed_off("arxiv", cache_dir):
+            if not arxiv_blocked and use_process_backoff and _is_process_backed_off("arxiv", effective_backoff_dir):
                 arxiv_blocked = True
             if not arxiv_blocked:
                 req_timeout = _effective_timeout(timeout, deadline)
@@ -2183,7 +2418,7 @@ def _check_arxiv(
                     arxiv_block_status = resp.status
                     if use_process_backoff:
                         _set_process_backoff(
-                            "arxiv", _parse_retry_after(resp.headers), cache_dir=cache_dir
+                            "arxiv", _parse_retry_after(resp.headers), cache_dir=effective_backoff_dir
                         )
                 else:
                     errors.append(_format_http_error(resp.status, search_q))
@@ -2240,6 +2475,164 @@ def _check_arxiv(
     return VenueResult(venue="arxiv", status="ok", queries_run=tuple(queries_run), hits=hits)
 
 
+_OPENALEX_BARE_NUM_RE = re.compile(r"^[+-]?\d+(?:[.,_]\d+)*(?:[eE][+-]?\d+)?$")
+_OPENALEX_ARXIV_ID_RE = re.compile(
+    r"^(?:arXiv:)?(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?/\d{7})(?:v\d+)?$",
+    re.IGNORECASE,
+)
+_OPENALEX_DOI_TERM_RE = re.compile(
+    r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)?(10\.\d{4,9}/\S+)$",
+    re.IGNORECASE,
+)
+_OPENALEX_NON_SEARCH_ID_RE = re.compile(
+    r"^(?:(?:QIQCOP|QEC)-\d+|ARR-20\d{2}-[A-Z0-9]{8,})$",
+    re.IGNORECASE,
+)
+_OPENALEX_STRIP_CHARS_RE = re.compile(r'["*~()\[\]{}]')
+_OPENALEX_BOOL_WORD_RE = re.compile(r"\b(AND|OR|NOT)\b")
+_OPENALEX_WORK_ID_RE = re.compile(r"\b(W\d+)\b", re.IGNORECASE)
+_OPENALEX_SELECT_FIELDS = "id,doi,display_name,publication_date,authorships,primary_location"
+
+
+def _format_openalex_search_query(term: str) -> str:
+    cleaned = " ".join(_OPENALEX_STRIP_CHARS_RE.sub(" ", term).split()).strip()
+    if not cleaned:
+        return ""
+    return _OPENALEX_BOOL_WORD_RE.sub(lambda m: m.group(1).lower(), cleaned)
+
+
+def _classify_openalex_term(term: str) -> tuple[str, str] | None:
+    s = term.strip()
+    if not s:
+        return None
+    m_doi = _OPENALEX_DOI_TERM_RE.fullmatch(s)
+    if m_doi:
+        doi = m_doi.group(1).rstrip(".,;:)")
+        if doi:
+            return ("doi", doi)
+    if _OPENALEX_BARE_NUM_RE.fullmatch(s):
+        return None
+    if _OPENALEX_ARXIV_ID_RE.fullmatch(s):
+        return None
+    if _OPENALEX_NON_SEARCH_ID_RE.fullmatch(s):
+        return None
+    formatted = _format_openalex_search_query(s)
+    if not formatted:
+        return None
+    return ("search", formatted)
+
+
+def _sanitize_openalex_payload(parsed: object, *, label: str) -> object:
+    if not isinstance(parsed, dict):
+        raise ValueError(f"JSON parse error for {label}: expected dict")
+    meta = parsed.get("meta")
+    if isinstance(meta, dict):
+        if meta.get("timed_out") is True:
+            raise ValueError(f"OpenAlex search timed out for {label}")
+        if "notice" in meta:
+            cleaned = dict(parsed)
+            cleaned_meta = dict(meta)
+            cleaned_meta.pop("notice", None)
+            cleaned["meta"] = cleaned_meta
+            return cleaned
+    return parsed
+
+
+def _record_openalex_telemetry(
+    telemetry_dir: Path | None,
+    *,
+    kind: str,
+    auth: str,
+    query: str,
+    res: _CachedFetchResult,
+) -> None:
+    if telemetry_dir is None:
+        return
+    hdrs = res.response_headers or {}
+    meta_count: int | None = None
+    if isinstance(res.data, dict):
+        meta = res.data.get("meta")
+        if isinstance(meta, dict) and isinstance(meta.get("count"), int):
+            meta_count = meta["count"]
+    record: dict[str, object] = {
+        "ts": _utc_now_iso(),
+        "pid": os.getpid(),
+        "kind": kind,
+        "auth": auth,
+        "cached": res.from_cache,
+        "query_hash": hashlib.sha256(query.lower().encode("utf-8")).hexdigest()[:16],
+        "status": res.http_status,
+        "cost_usd": hdrs.get("x-ratelimit-cost-usd"),
+        "remaining_usd": hdrs.get("x-ratelimit-remaining-usd"),
+        "prepaid_remaining_usd": hdrs.get("x-ratelimit-prepaid-remaining-usd"),
+        "limit_usd": hdrs.get("x-ratelimit-limit-usd"),
+        "reset_seconds": hdrs.get("x-ratelimit-reset"),
+        "meta_count": meta_count,
+        "rate_limited": res.rate_limited,
+        "reason": res.rate_limit_reason,
+    }
+    line = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    log_path = telemetry_dir / "openalex-usage.jsonl"
+    try:
+        telemetry_dir.mkdir(parents=True, exist_ok=True)
+        fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        try:
+            os.write(fd, line)
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
+
+
+def _extract_openalex_work_hit(work: dict[str, object], query_label: str) -> PriorArtHit | None:
+    primary = work.get("primary_location") or {}
+    if not isinstance(primary, dict):
+        primary = {}
+    work_url = str(work.get("doi") or primary.get("landing_page_url") or work.get("id") or "").strip()
+    if not work_url:
+        return None
+    title = " ".join(str(work.get("display_name") or work.get("id") or "").split())
+    published = str(work.get("publication_date") or "")[:10] or None
+    authors = [
+        str((a.get("author") or {}).get("display_name") or "").strip()
+        for a in (work.get("authorships") or [])[:3]
+        if isinstance(a, dict)
+    ]
+    source_obj = primary.get("source")
+    venue_name = str(source_obj.get("display_name") or "").strip() if isinstance(source_obj, dict) else ""
+    parts = [", ".join(a for a in authors if a)]
+    if venue_name:
+        parts.append(venue_name)
+    summary = " · ".join(p for p in parts if p)
+    return PriorArtHit(
+        venue="openalex",
+        query=query_label,
+        title=title,
+        url=work_url,
+        date=published,
+        summary=summary,
+    )
+
+
+def _openalex_backoff_seconds(resp: HttpResponse) -> tuple[float, float, str | None]:
+    exhausted, reason = _is_openalex_budget_exhausted(resp.headers, resp.body)
+    if exhausted:
+        seconds = _parse_retry_after(
+            resp.headers,
+            default_seconds=_OPENALEX_MAX_BACKOFF_SECONDS,
+            max_backoff_seconds=_OPENALEX_MAX_BACKOFF_SECONDS,
+            response_body=resp.body,
+        )
+        return seconds, _OPENALEX_MAX_BACKOFF_SECONDS, reason or "daily_budget"
+    seconds = _parse_retry_after(
+        resp.headers,
+        default_seconds=30.0,
+        max_backoff_seconds=_MAX_BACKOFF_SECONDS,
+        response_body=resp.body,
+    )
+    return seconds, _MAX_BACKOFF_SECONDS, reason or "rate_limit"
+
+
 def _check_openalex(
     terms: list[str],
     *,
@@ -2248,45 +2641,190 @@ def _check_openalex(
     transport: Transport,
     api_key: str | None = None,
     cache_dir: Path | None = None,
+    backoff_dir: Path | None | object = _UNSET_BACKOFF_DIR,
     deadline: float | None = None,
+    max_search_terms: int | None = None,
+    max_doi_terms: int | None = None,
+    fetch_citing: bool = True,
 ) -> VenueResult:
     if not terms:
         return VenueResult(venue="openalex", status="skipped", queries_run=(), hits=())
+
+    effective_backoff_dir: Path | None = cache_dir if backoff_dir is _UNSET_BACKOFF_DIR else backoff_dir  # type: ignore[assignment]
+    telemetry_dir = effective_backoff_dir or cache_dir
+    classified: list[tuple[str, str]] = []
+    seen_classified: set[tuple[str, str]] = set()
+    search_count = 0
+    doi_count = 0
+    for term in terms:
+        item = _classify_openalex_term(term)
+        if item is None:
+            continue
+        kind, value = item
+        dedupe_key = (kind, value.lower())
+        if dedupe_key in seen_classified:
+            continue
+        if kind == "search" and max_search_terms is not None and search_count >= max_search_terms:
+            continue
+        if kind == "doi" and max_doi_terms is not None and doi_count >= max_doi_terms:
+            continue
+        seen_classified.add(dedupe_key)
+        classified.append((kind, value))
+        if kind == "search":
+            search_count += 1
+        elif kind == "doi":
+            doi_count += 1
+
+    if not classified:
+        return VenueResult(venue="openalex", status="not_applicable", queries_run=(), hits=())
+
     headers = {"Accept": "application/json", "User-Agent": "truth-mines-prior-art-checker"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    auth_mode = "keyed" if api_key else "anon"
+    backoff_key = f"openalex:{auth_mode}"
+    fetch_per_page = min(100, max(OPENALEX_FETCH_PER_PAGE, limit))
+
     queries_run: list[str] = []
     hits_by_url: dict[str, PriorArtHit] = {}
     errors: list[str] = []
     timed_out = False
     succeeded = 0
-    backoff_key = "openalex:keyed" if api_key else "openalex:anon"
 
-    for term in terms:
-        search_q = f'"{term}"' if " " in term else term
+    for kind, value in classified:
+        if kind == "doi":
+            query_label = f"doi:{value}"
+            queries_run.append(query_label)
+            url = f"{OPENALEX_API_URL}/https://doi.org/{quote(value, safe='/')}?select={_OPENALEX_SELECT_FIELDS}"
+            res = _fetch_cached_json(
+                url=url,
+                headers=headers,
+                bucket="openalex",
+                cache_key=f"v2:doi:{value.lower()}",
+                ttl_seconds=OPENALEX_CACHE_TTL_SECONDS,
+                label=query_label,
+                timeout=timeout,
+                transport=transport,
+                cache_dir=cache_dir,
+                backoff_dir=effective_backoff_dir,
+                deadline=deadline,
+                backoff_key=backoff_key,
+                allow_404=True,
+                lock_fetch=True,
+                backoff_seconds_fn=_openalex_backoff_seconds,
+                expected_type=dict,
+                transform=lambda p, lbl=query_label: _sanitize_openalex_payload(p, label=lbl),
+            )
+            _record_openalex_telemetry(telemetry_dir, kind="doi", auth=auth_mode, query=value, res=res)
+            if res.not_found:
+                succeeded += 1
+                continue
+            if res.error is not None or not isinstance(res.data, dict):
+                errors.append(res.error or f"failed to fetch {query_label}")
+                if res.timed_out:
+                    timed_out = True
+                    break
+                if res.rate_limited:
+                    break
+                continue
+            work = res.data
+            succeeded += 1
+            hit = _extract_openalex_work_hit(work, query_label)
+            if hit is not None and hit.url not in hits_by_url:
+                hits_by_url[hit.url] = hit
+
+            if fetch_citing:
+                raw_id = str(work.get("id") or "")
+                m_wid = _OPENALEX_WORK_ID_RE.search(raw_id)
+                if m_wid:
+                    work_id = m_wid.group(1).upper()
+                    cites_label = f"cites:{work_id}"
+                    queries_run.append(cites_label)
+                    cites_url = (
+                        f"{OPENALEX_API_URL}?filter=cites:{work_id}"
+                        f"&sort=publication_date:desc&per-page={fetch_per_page}"
+                        f"&select={_OPENALEX_SELECT_FIELDS}"
+                    )
+                    cites_cache_key = (
+                        f"v2:cites:{work_id}"
+                        if fetch_per_page == OPENALEX_FETCH_PER_PAGE
+                        else f"v2:cites:{work_id}:p{fetch_per_page}"
+                    )
+                    cites_res = _fetch_cached_json(
+                        url=cites_url,
+                        headers=headers,
+                        bucket="openalex",
+                        cache_key=cites_cache_key,
+                        ttl_seconds=OPENALEX_CACHE_TTL_SECONDS,
+                        label=cites_label,
+                        timeout=timeout,
+                        transport=transport,
+                        cache_dir=cache_dir,
+                        backoff_dir=effective_backoff_dir,
+                        deadline=deadline,
+                        backoff_key=backoff_key,
+                        lock_fetch=True,
+                        backoff_seconds_fn=_openalex_backoff_seconds,
+                        expected_type=dict,
+                        transform=lambda p, lbl=cites_label: _sanitize_openalex_payload(p, label=lbl),
+                    )
+                    _record_openalex_telemetry(
+                        telemetry_dir, kind="cites", auth=auth_mode, query=work_id, res=cites_res
+                    )
+                    if cites_res.error is not None or not isinstance(cites_res.data, dict):
+                        errors.append(cites_res.error or f"failed to fetch {cites_label}")
+                        if cites_res.timed_out:
+                            timed_out = True
+                            break
+                        if cites_res.rate_limited:
+                            break
+                        continue
+                    raw_cites = cites_res.data.get("results")
+                    citing_works = raw_cites if isinstance(raw_cites, list) else []
+                    for cwork in citing_works[:limit]:
+                        if not isinstance(cwork, dict):
+                            continue
+                        chit = _extract_openalex_work_hit(cwork, cites_label)
+                        if chit is not None and chit.url not in hits_by_url:
+                            hits_by_url[chit.url] = chit
+            continue
+
+        search_q = value
         queries_run.append(search_q)
         url = (
-            f"{OPENALEX_API_URL}?search={quote_plus(search_q)}&per-page={limit}"
-            "&select=id,doi,display_name,publication_date,authorships,primary_location"
+            f"{OPENALEX_API_URL}?search={quote_plus(search_q)}&per-page={fetch_per_page}"
+            f"&select={_OPENALEX_SELECT_FIELDS}"
         )
-        if api_key:
-            url += f"&api_key={quote_plus(api_key)}"
+        cache_key = (
+            f"v2:search:{search_q.lower()}"
+            if fetch_per_page == OPENALEX_FETCH_PER_PAGE
+            else f"v2:search:{search_q.lower()}:p{fetch_per_page}"
+        )
         res = _fetch_cached_json(
             url=url,
             headers=headers,
             bucket="openalex",
-            cache_key=f"{limit}:{search_q}",
+            cache_key=cache_key,
             ttl_seconds=OPENALEX_CACHE_TTL_SECONDS,
             label=search_q,
             timeout=timeout,
             transport=transport,
             cache_dir=cache_dir,
+            backoff_dir=effective_backoff_dir,
             deadline=deadline,
             backoff_key=backoff_key,
+            lock_fetch=True,
+            backoff_seconds_fn=_openalex_backoff_seconds,
             expected_type=dict,
+            transform=lambda p, lbl=search_q: _sanitize_openalex_payload(p, label=lbl),
         )
+        _record_openalex_telemetry(telemetry_dir, kind="search", auth=auth_mode, query=search_q, res=res)
         if res.error is not None or not isinstance(res.data, dict):
             errors.append(res.error or f"failed to fetch {search_q}")
             if res.timed_out:
                 timed_out = True
+                break
+            if res.rate_limited:
                 break
             continue
 
@@ -2297,30 +2835,9 @@ def _check_openalex(
         for work in works[:limit]:
             if not isinstance(work, dict):
                 continue
-            primary = work.get("primary_location") or {}
-            work_url = str(work.get("doi") or primary.get("landing_page_url") or work.get("id") or "").strip()
-            if not work_url or work_url in hits_by_url:
-                continue
-            title = " ".join(str(work.get("display_name") or work.get("id") or "").split())
-            published = str(work.get("publication_date") or "")[:10] or None
-            authors = [
-                str((a.get("author") or {}).get("display_name") or "").strip()
-                for a in (work.get("authorships") or [])[:3]
-                if isinstance(a, dict)
-            ]
-            venue_name = str(((primary.get("source") or {}).get("display_name")) or "").strip()
-            parts = [", ".join(a for a in authors if a)]
-            if venue_name:
-                parts.append(venue_name)
-            summary = " · ".join(p for p in parts if p)
-            hits_by_url[work_url] = PriorArtHit(
-                venue="openalex",
-                query=search_q,
-                title=title,
-                url=work_url,
-                date=published,
-                summary=summary,
-            )
+            hit = _extract_openalex_work_hit(work, search_q)
+            if hit is not None and hit.url not in hits_by_url:
+                hits_by_url[hit.url] = hit
 
     hits = tuple(hits_by_url.values())
     status = "ok"
@@ -3681,6 +4198,11 @@ def run_prior_art_check(
     resolved_openalex_key = _resolve_openalex_api_key(openalex_api_key)
     cache_enabled = (transport is default_transport) if use_cache is None else use_cache
     active_cache_dir = (cache_dir or _default_cache_dir()) if cache_enabled else None
+    backoff_cache_dir = (
+        (cache_dir or _default_cache_dir())
+        if (transport is default_transport and (cache_dir is not None or urlopen is _STDLIB_URLOPEN))
+        else active_cache_dir
+    )
     effective_arxiv_delay = (
         (ARXIV_REQUEST_DELAY_SECONDS if transport is default_transport else 0.0)
         if arxiv_delay is None
@@ -3808,6 +4330,7 @@ def run_prior_art_check(
                     timeout=timeout,
                     transport=transport,
                     cache_dir=active_cache_dir,
+                    backoff_dir=backoff_cache_dir,
                     delay_seconds=effective_arxiv_delay,
                     sleep=sleep,
                     deadline=deadline,
@@ -3825,7 +4348,11 @@ def run_prior_art_check(
                     transport=transport,
                     api_key=resolved_openalex_key,
                     cache_dir=active_cache_dir,
+                    backoff_dir=backoff_cache_dir,
                     deadline=deadline,
+                    max_search_terms=1 if live else None,
+                    max_doi_terms=1 if live else None,
+                    fetch_citing=not live,
                 ),
             )
         )
@@ -4133,7 +4660,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--live",
         action="store_true",
-        help="Fast live-registry mode: query real-time registries, GitHub, OpenAlex, and 1-term arXiv (skipping Zenodo).",
+        help="Fast live-registry mode: query real-time registries, GitHub, 1-term OpenAlex, and 1-term arXiv (skipping Zenodo).",
     )
     parser.add_argument("--skip-erdosproblems", action="store_true", help="Skip teorth/erdosproblems registry check.")
     parser.add_argument("--skip-arxiv", action="store_true", help="Skip arXiv API query.")

@@ -9,7 +9,7 @@ time shifted by the prefix budget. The shift lets the minimum account
 pay for what remains of the diameter after an omission.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

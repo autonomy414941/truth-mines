@@ -8,7 +8,7 @@ import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import TruthMines.Core.Resolvent
+import TruthMines.Core.OperatorTheory.Resolvent
 
 /-!
 # Half-Line Toeplitz Operators, Transfer Functions, and Spectral Value Sets

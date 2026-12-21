@@ -19,6 +19,8 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+open TruthMines.Core.Combinatorics
+
 /-- Exact `360`-digit cardinality `M` of the `700`-coordinate independent set denoted by state `0`
 of root shape `SevenHundredRoot` (global shape `59`). -/
 def crossDecompositionCodeCardinality : ℕ :=

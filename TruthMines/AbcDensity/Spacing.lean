@@ -9,7 +9,7 @@ division by the gcd supplies the spacing. The square of the height is
 then at least the index divided by its radical and a small height loss.
 -/
 
-open Filter Real AbcCounting TruthMines.Core.NumberTheory
+open Filter Real TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory
 
 noncomputable section
 

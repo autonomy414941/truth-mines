@@ -9,7 +9,7 @@ cover. In particular there is room to charge a fixed positive
 fraction of the logarithm of the twist at each point.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

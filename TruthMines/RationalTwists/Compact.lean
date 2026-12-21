@@ -9,7 +9,7 @@ cell and residue class is either entirely accepted or entirely rejected.
 The error divided by X² tends uniformly to zero as the mesh shrinks.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

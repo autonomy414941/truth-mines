@@ -1,5 +1,5 @@
-import TruthMines.Core.PureKernelStreamEngine
-import TruthMines.Core.PureKernelGraphCert
+import TruthMines.Core.Verification.PureKernelStreamEngine
+import TruthMines.Core.Verification.PureKernelGraphCert
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -7,7 +7,7 @@ set_option Elab.async false
 /-!
 # Pure-Kernel Radix-Tree and Coprime-Product Certificate Evaluator Re-Exports
 
-Re-exports the zero-Mathlib pure-`Init` radix-tree (`TruthMines.Core.PureKernelStreamEngine`) and
+Re-exports the zero-Mathlib pure-`Init` radix-tree (`TruthMines.Core.Verification.PureKernelStreamEngine`) and
 simple-graph degree/diameter certificate primitives (`TruthMines.Core.PureKernelGraphCert`) for the
 `TruthMines.DegreeDiameterBounds` witness modules (`WitnessDeg19Diam3`, `WitnessDeg20Diam3`).
 -/

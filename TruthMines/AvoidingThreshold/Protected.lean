@@ -12,42 +12,12 @@ words. Once their sum reaches `k`, another `k+1` letters suffice to reach
 `k+2`, as long as `k+2 ≤ n`. The cost telescopes in the square of the sum.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AvoidingThreshold
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {q : Q} {T t k : ℕ}
-
-omit [Fintype Q] in
-/-- A shortest route from inside `X` to outside `S` uses at most one
-initial vertex of `X` and otherwise only vertices in `S ∖ X` before it exits. -/
-lemma exit_path (A : Automaton Q α) (X S : Finset Q) (hXS : X ⊆ S)
-    (hex : ∃ x ∈ X, ∃ w, A.eval x w ∉ S) :
-    ∃ w : List α, w.length + #X ≤ #S + 1 ∧ ∃ x ∈ X, A.eval x w ∉ S := by
-  have hstep : ∃ x ∈ X, ∃ a : α, A.step x a ∉ X := by
-    by_contra! h
-    obtain ⟨x, hx, w, hw⟩ := hex
-    apply hw
-    apply hXS
-    clear hw
-    induction w generalizing x with
-    | nil => exact hx
-    | cons a w ih => exact ih _ (h _ hx a)
-  obtain ⟨x, hx, a, ha⟩ := hstep
-  by_cases hs : A.step x a ∈ S
-  · have he := card_insert_of_notMem ha
-    obtain ⟨w, hw, y, hy, hy'⟩ := exit_path A (insert (A.step x a) X) S
-      (insert_subset hs hXS) (hex.imp fun _ h => ⟨mem_insert_of_mem h.1, h.2⟩)
-    rcases mem_insert.mp hy with rfl | hy
-    · exact ⟨a :: w, by rw [List.length_cons]; omega, x, hx, hy'⟩
-    · exact ⟨w, by omega, y, hy, hy'⟩
-  · exact ⟨[a], by have := card_le_card hXS; simp; omega, x, hx, hs⟩
-termination_by #S - #X
-decreasing_by
-  have := card_le_card (insert_subset hs hXS)
-  rw [he] at this ⊢
-  omega
 
 private def Protected (A : Automaton Q α) (T t : ℕ) (w : List α) (Z : Finset Q) : Prop :=
   ∀ u : List α, u.length + t ≤ T → Z ⊆ A.image univ (u ++ w)
@@ -81,7 +51,7 @@ private lemma protect_one (h : ∀ u : List α, u.length ≤ T → q ∈ A.image
     · obtain ⟨x, hx⟩ := exists_mem_notMem_of_card_lt_card
         (show #S < #(univ : Finset Q) by rw [card_univ]; omega)
       obtain ⟨u, hu⟩ := hsc q x
-      obtain ⟨a, ha, y, hy, hy'⟩ := exit_path A {q} S (singleton_subset_iff.mpr hq)
+      obtain ⟨a, ha, y, hy, hy'⟩ := A.exit_path {q} S (singleton_subset_iff.mpr hq)
         ⟨q, mem_singleton_self _, u, by rw [hu]; exact hx.2⟩
       rw [card_singleton] at ha
       rw [mem_singleton.mp hy] at hy'
@@ -115,7 +85,7 @@ private lemma protect_many (h : ∀ u : List α, u.length ≤ T → q ∈ A.imag
   have hc : #(R \ Z) + #Z = #R := card_sdiff_add_card_eq_card (filter_subset _ _)
   change Fintype.card Q + #Z < #R + m + 1 at hsmall
   obtain ⟨x, hx⟩ := card_pos.mp (show 0 < #(R \ Z) by omega)
-  obtain ⟨u, hu, he⟩ := steer A q (R \ Z) ⟨x, hx, hsc x q⟩
+  obtain ⟨u, hu, he⟩ := A.steer q (R \ Z) ⟨x, hx, hsc x q⟩
   have hi : Set.InjOn (fun y => A.eval y u) (R : Set Q) := by
     have hr := hnd u (by omega)
     rw [A.image_append] at hr

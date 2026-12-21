@@ -9,7 +9,7 @@ the extracted power cancels the slack in the signed triple count
 uniformly in the height and the relative label budget.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
@@ -18,7 +18,7 @@ namespace PowerTwists
 
 open RationalTwists
 
-open AbcCounting
+open TruthMines.Core.NumberTheory.AbcCounting
 
 private lemma combine_radical {r N : ℕ} {h H K C v V a g z β δ : ℝ} (hn : r+1 ≤ N)
     (hp : 0 < H) (hh : H ≤ h) (hk : 0 < K) (hc : 0 < C) (hz : 0 < z)

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.IntervalBnB
+public import TruthMines.Core.Verification.IntervalBnB
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
 

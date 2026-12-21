@@ -9,7 +9,7 @@ deadline at a triple with no high-degree vertex using at most
 need only the last deadline for each low-degree incident pair.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

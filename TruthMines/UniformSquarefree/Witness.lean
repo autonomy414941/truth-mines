@@ -3,7 +3,7 @@ import TruthMines.UniformSquarefree.RegularPrimes
 
 /-! # A common witness for the two uses of the discriminant -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Core.SphericalBesselChecker
-public import TruthMines.Core.TrigHornerSoundness
-public import TruthMines.Core.SphericalRotationalAverage
+public import TruthMines.Core.Verification.SphericalBesselChecker
+public import TruthMines.Core.Verification.TrigHornerSoundness
+public import TruthMines.Core.Geometry.SphericalRotationalAverage
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -14,8 +14,8 @@ import Mathlib.Tactic.Ring
 # Lightweight `module`-System Soundness Bridge for `evalSeriesUW` on `sphericalOmega d`
 
 Self-contained `module`-compatible soundness bridge connecting the zero-Mathlib `evalSeriesUW`
-evaluator (`TruthMines.Core.SphericalBesselChecker`) directly to `sphericalOmega d`
-(`TruthMines.Core.SphericalRotationalAverage`) for exact dyadic arguments `(u : ℝ) = B_SER * z`,
+evaluator (`TruthMines.Core.Verification.SphericalBesselChecker`) directly to `sphericalOmega d`
+(`TruthMines.Core.Geometry.SphericalRotationalAverage`) for exact dyadic arguments `(u : ℝ) = B_SER * z`,
 `(w : ℝ) = B_SER * z²`, avoiding legacy non-`module` import chains.
 -/
 

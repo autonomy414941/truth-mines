@@ -42,6 +42,6 @@ theorem asymptotic (hp : 2 ≤ p) (hq : 2 ≤ q) (hr : 2 ≤ r)
     ∃ C : ℝ, 0 < C ∧ Tendsto
       (fun B : ℝ => (#(triples p q r B) : ℝ) / B^(exponent p q r)) atTop (𝓝 C) := by
   obtain ⟨C,hC,δ,hδ,_,_,h⟩ := power_saving hp hq hr he
-  exact ⟨C,hC,DihedralPoints.limit_of_saving hδ h⟩
+  exact ⟨C,hC,TruthMines.Core.NumberTheory.Campana.limit_of_saving hδ h⟩
 
 end SphericalPoints

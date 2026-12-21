@@ -1,3 +1,4 @@
+import TruthMines.Core.Automata.Compression
 import TruthMines.SetRendezvous.Capacity
 
 /-!
@@ -9,7 +10,7 @@ of overshoot. For general automata the argument runs inside the sink
 component when it has room for `k` states.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.SetRendezvous
 

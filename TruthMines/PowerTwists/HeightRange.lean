@@ -9,7 +9,7 @@ cost of the box and capped at one. If the cap is active, only the
 ordinary estimate for the size of the form is needed.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

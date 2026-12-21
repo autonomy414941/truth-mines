@@ -17,10 +17,10 @@ $$m_1(\mathbb{R}^{17}) \le \frac{2310589}{200000000000} = 0.000011552945 < \frac
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.EuclideanPeriodization`)**:
-   Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.EuclideanPeriodization` to $d = 17$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{17}$ into $(\mathbb{R}/\mathbb{Z})^{17}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
+1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
+   Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.Geometry.EuclideanPeriodization` to $d = 17$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{17}$ into $(\mathbb{R}/\mathbb{Z})^{17}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Nine-Rung Odd-Dimensional Radial-Derivative Ladder (`SpectralDual.lean`, `SphericalProfiles.lean`)**:
-   Instantiates `TruthMines.Core.SphericalRotationalAverage` and `TruthMines.Core.TorusSpectralDual` at $d = 17$, propagating thickened-shell vanishing across eight successive radial scale-derivative transfers
+   Instantiates `TruthMines.Core.Geometry.SphericalRotationalAverage` and `TruthMines.Core.Geometry.TorusSpectralDual` at $d = 17$, propagating thickened-shell vanishing across eight successive radial scale-derivative transfers
    $$x\,\Omega_d'(x) = (d - 2)(\Omega_{d-2}(x) - \Omega_d(x)) \quad (d \in \{17, 15, 13, 11, 9, 7, 5\}), \qquad x\,\Omega_3'(x) = \cos x - \Omega_3(x),$$
    yielding the nine-rung radial dual profile $H_{17}(t) = B + \sum_{m \in \{17,15,13,11,9,7,5,3\}} c_m \Omega_m(t) + c_{\cos}\cos t$. Solving the active contact system at the **non-consecutive** positive root quadruple $(z_1, z_2, z_3, z_8) \approx (12.7908, 16.6410, 20.1825, 36.7145)$ of $\Omega_{19}(z) = 0$ (skipping $z_4, z_5, z_6, z_7$, where $H_{17}(z_j) \ge 3.225 \times 10^{-6} > 0$) achieves $B_{17}^* \approx 1.15529442002 \times 10^{-5} < \frac{1}{86558} \approx 1.15529471568 \times 10^{-5}$, crossing the integer reciprocal threshold $86558$.
 3. **Zero-Mathlib `2^{136}`-Scale Second-Order Taylor Verifier & Polynomial Cauchy–Schwarz Tail (`IntervalChecker.lean`, `IntervalSoundness.lean`, `CertificateData.lean`, `MainBound.lean`)**:

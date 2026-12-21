@@ -14,7 +14,7 @@ Their total logarithmic mass with repetitions equals the original mass.
 
 namespace TruthMines.SparseGap
 
-open Finset Real SparseLehmer
+open Finset Real Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer
 open scoped Classical
 
 variable {s : Finset O} {p : ℕ}

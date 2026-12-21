@@ -22,7 +22,7 @@ This directory contains a pure-kernel Lean 4 formalization of:
 ## Module Structure
 
 * `Defs.lean`: Centered cubes `[-R, R]^{13}`, unit-distance-avoiding sets, supreme upper cube density `unitDistanceSupremeDensity`, measurable unit-distance colorings, measurable chromatic number `measurableChromaticNumber` (with explicit $16^{13}$ grid witness), and Lebesgue inner-regularity reductions.
-* `Periodization.lean`: Reduction of compact unit-distance-avoiding subsets of `ℝ^{13}` to periodic sets on the thirteen-torus `𝕋^{13}` via `TruthMines.Core.EuclideanPeriodization`.
+* `Periodization.lean`: Reduction of compact unit-distance-avoiding subsets of `ℝ^{13}` to periodic sets on the thirteen-torus `𝕋^{13}` via `TruthMines.Core.Geometry.EuclideanPeriodization`.
 * `SphericalProfiles.lean`: Ultraspherical Bessel profiles `omega5` through `omega15`, Gegenbauer integral identities, alternating quadratic-quartic envelopes, adjacent ladder recurrences, and radial scale-derivative identities.
 * `RotationalAverage.lean`: Householder reflections on `ℝ^{13}`, ball-cap volume geometry for `B^{13}`, Bochner positive semidefiniteness `omega13_matrix_posSemidef`, and two-dimensional orthogonal-frame averaging over `rotDomain`.
 * `SpectralDual.lean`: Thirteen-torus Plancherel expansion, radial scale-derivative transfer, planar integer hypermetric cuts `PlanarHypermetricCut`, and the master density bound `unitDistanceSupremeDensity_le_of_dualProfile`.

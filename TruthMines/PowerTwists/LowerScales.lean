@@ -9,7 +9,7 @@ complete the total cost exactly. A fixed positive offset in
 every coordinate allows a uniform rectangular density estimate.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.TotallyPadic.Hensel
+public import TruthMines.Core.NumberTheory.TotallyPadic.Hensel
 
 /-!
 # Lifting a quadratic with two distinct residue roots
@@ -13,7 +13,7 @@ for both solutions in the algebraic closure, including their residues.
 
 namespace TruthMines.ProjectiveSplitting
 
-open Polynomial TotallyPadic
+open Polynomial Core.NumberTheory.TotallyPadic
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
@@ -30,10 +30,10 @@ lemma split_quadratic (u v t : ℤ_[p]) (r : ZMod p)
     apply norm_one_of_residue
     simpa [P,derivative_mul,hs,add_comm] using hd
   have h2 : ‖aeval s P‖ < ‖aeval s (derivative P)‖ ^ 2 := by
-    rw [h1,one_pow,TotallyPadic.norm_lt_one_iff_residue_zero]
+    rw [h1,one_pow,norm_lt_one_iff_residue_zero]
     simp [P,hs,hr]
   obtain ⟨a,ha,ha',_⟩ := hensels_lemma h2
-  rw [h1,TotallyPadic.norm_lt_one_iff_residue_zero,map_sub,sub_eq_zero,hs] at ha'
+  rw [h1,norm_lt_one_iff_residue_zero,map_sub,sub_eq_zero,hs] at ha'
   have he : (a-u)*(a-v) = t := by simpa [P,sub_eq_zero] using ha
   have H := congrArg (includeInt p) he
   rw [map_mul,map_sub,map_sub] at H

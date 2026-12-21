@@ -1,0 +1,815 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={A Dimension-Independent Quarter of the Neumann Weyl Count},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\ind}{\mathbf{1}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Dimension-Independent Quarter of the Neumann Weyl Count}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). The complete proof of Theorem~\ref{thm:main} is machine-checked inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{45fecde3c061532d244bc91db44a8f0bf54636e1}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove a dimension-independent lower bound of one quarter of the Weyl term for the variational Neumann Laplacian counting function on an arbitrary finite-measure Borel set in Euclidean space.
+Specifically, for every dimension $d \ge 1$, every Borel measurable set $\Omega \subset \R^d$ of finite Lebesgue measure $|\Omega| < \infty$, every spectral threshold $\Lambda > 0$, and every nonnegative integer $k$ satisfying
+\[
+  k < \frac{1}{4}\,|\Omega|\,\omega_d \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^d,
+\]
+where $\omega_d$ is the volume of the unit Euclidean ball in $\R^d$, there exist $k + 1$ smooth complex-valued functions $f_0, \dots, f_k \in C^\infty(\R^d, \C)$ (constructed in the proof as finite linear combinations of plane waves) such that every nonzero linear combination $u = \sum_{r=0}^k c_r f_r$ satisfies $u \in L^2(\Omega)$, $\partial_\ell u \in L^2(\Omega)$ for all $1 \le \ell \le d$, $\int_\Omega |u(x)|^2\,dx > 0$, and
+\[
+  \int_\Omega \sum_{\ell=1}^d |\partial_\ell u(x)|^2\,dx < \Lambda \int_\Omega |u(x)|^2\,dx.
+\]
+No boundary regularity, boundedness, or compact Sobolev embedding is assumed (and replacing $\Omega$ by a Borel set agreeing up to a null set extends the conclusion immediately to all finite-measure Lebesgue measurable sets).
+As an immediate classical application of the quadratic-form min-max principle (not separately formalized in Lean), on any nonempty open set $\Omega \subset \R^d$ of finite measure whose Neumann Laplacian has discrete spectrum $0 = \mu_0 \le \mu_1 \le \cdots \to \infty$, we obtain $N_N(\Omega, \Lambda) := \#\{j \ge 0 : \mu_j < \Lambda\} \ge \lceil \frac{1}{4} W_d(\Omega, \Lambda) \rceil$ for all $\Lambda > 0$ and $\mu_k \le 4^{2/d}(2\pi)^2 (k/(\omega_d |\Omega|))^{2/d}$ for all $k \ge 1$, improving on the universal Kr\"oger--Laptev factor $2/(d+2)$ in every dimension $d \ge 7$ and eliminating its $O(1/d)$ decay.
+
+The proof pairs a plane-wave energy kernel restricted to the frequency ball $B(0, \sqrt{\Lambda}/(2\pi))$ with an elementary dimension-uniform estimate for the weighted lens integral over translates of the ball, proved via the parallelogram law, exact radial moments, and a finite sum-of-squares polynomial inequality.
+Combined with Plancherel's identity, probabilistic discretization of the continuous kernel, and the elementary quadratic trace minorant $2s\lambda - s^2\lambda^2 \le \ind_{\lambda > 0}$ (for $s > 0$) on Hermitian matrices, this extracts the required $(k+1)$-dimensional trial space directly.
+The complete proof of the main theorem is formally verified inside the Lean~4 kernel on top of Mathlib ($11$ modules, $1{,}016$ lines) using only the three standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 35P15; Secondary 35P20, 35J05, 47A75, 68V20.\\
+\noindent\textbf{Keywords:} Neumann eigenvalues, Weyl counting function, P\'olya conjecture, plane-wave test functions, Hilbert--Schmidt bound, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+For a measurable set $\Omega \subset \R^d$ of finite $d$-dimensional Lebesgue measure $|\Omega|$ and a spectral threshold $\Lambda > 0$, the semiclassical Weyl term is
+\[
+  W_d(\Omega, \Lambda) := |\Omega|\,\omega_d \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^d = \frac{\omega_d |\Omega|}{(2\pi)^d}\,\Lambda^{d/2},
+\]
+where $\omega_d := |B(0, 1)|$ denotes the Lebesgue measure of the open unit Euclidean ball in $\R^d$.
+On a bounded open set $\Omega \subset \R^d$ whose Neumann Laplacian $-\Delta_N$ has discrete spectrum $0 = \mu_0 \le \mu_1 \le \mu_2 \le \cdots \to \infty$ (counted with multiplicity), let $N_N(\Omega, \Lambda) := \#\{j \ge 0 : \mu_j < \Lambda\}$ denote the Neumann counting function.
+For sufficiently regular bounded domains (such as bounded Lipschitz domains~\cite{netrusovsafarov2005} or domains with piecewise smooth boundary), Weyl's asymptotic law~\cite{weyl1912} states that $N_N(\Omega, \Lambda) \sim W_d(\Omega, \Lambda)$ as $\Lambda \to \infty$, whereas on rougher bounded domains with discrete spectrum---such as certain H\"older domains~\cite[Theorem~1.10]{netrusovsafarov2005}---the Neumann counting function can grow strictly faster than the Weyl term.
+P\'olya~\cite{polya1954} originally conjectured for bounded planar domains that the $k$-th Dirichlet eigenvalue exceeds $4\pi k / |\Omega|$ and (in our $0$-based indexing $0 = \mu_0 \le \mu_1 \le \cdots$) that $\mu_k < 4\pi (k + 1)/|\Omega|$; in its stronger modern $d$-dimensional formulation, P\'olya's conjecture asserts that for every bounded Euclidean domain $\Omega \subset \R^d$ with discrete Neumann spectrum,
+\[
+  N_D(\Omega, \Lambda) \le W_d(\Omega, \Lambda) \le N_N(\Omega, \Lambda)
+  \qquad \text{for all } \Lambda > 0
+\]
+(equivalently $\mu_k \le (2\pi)^2 (k/(\omega_d |\Omega|))^{2/d}$ for all $k \ge 1$), where $N_D(\Omega, \Lambda)$ is the corresponding Dirichlet counting function.
+P\'olya~\cite{polya1961} proved the conjecture for planar domains that tile $\R^2$ by congruent copies in the Dirichlet case, and for regularly tiling planar polygons in the Neumann case.
+Laptev~\cite{laptev1997} extended P\'olya's Dirichlet inequality to Cartesian products $\Omega_1 \times \Omega_2$ whenever $\Omega_1 \subset \R^{d_1}$ ($d_1 \ge 2$) satisfies P\'olya's Dirichlet bound and $\Omega_2 \subset \R^{d_2}$ ($d_2 \ge 1$) has finite measure, and Filonov, Levitin, Polterovich, and Sher~\cite{flps2023} settled P\'olya's conjecture for Euclidean disks (Dirichlet and Neumann), arbitrary planar sectors, and Euclidean balls of every dimension in the Dirichlet case.
+In the Dirichlet setting, the Berezin--Li--Yau inequality~\cite{berezin1972,liyau1983} establishes universal eigenvalue-sum bounds with the sharp semiclassical constant, yielding a universal upper bound on $N_D(\Omega, \Lambda)$ up to a dimension-dependent factor.
+
+For general domains in the Neumann problem, Kr\"oger~\cite{kroger1992} proved partial-sum and individual-eigenvalue upper bounds on bounded domains with piecewise smooth boundary via averaged plane-wave trial functions (see also~\cite{kroger1994}), and Laptev~\cite[Theorem~3.1 and Corollary~3.3]{laptev1997} established the corresponding first Riesz mean lower bound $\sum_{\mu_j < \Lambda} (\Lambda - \mu_j) \ge \frac{2}{d+2}\,\Lambda\,W_d(\Omega, \Lambda)$ for open sets of finite measure with discrete Neumann spectrum, which by Legendre transformation implies Kr\"oger's partial-sum bound $\sum_{j=0}^{k-1} \mu_j \le \frac{d}{d+2}\,(2\pi)^2 (k/(\omega_d |\Omega|))^{2/d}\,k$.
+Since $0 \le \Lambda - \mu_j \le \Lambda$ for $\mu_j \in [0, \Lambda)$, this Kr\"oger--Laptev Riesz mean bound immediately implies the universal counting estimate
+\begin{equation}
+  \label{eq:kroger-count}
+  N_N(\Omega, \Lambda) \ge \frac{2}{d+2}\,W_d(\Omega, \Lambda)
+  \qquad \text{and} \qquad
+  \mu_k \le \left(\frac{d+2}{2}\right)^{2/d} (2\pi)^2 \left(\frac{k}{\omega_d |\Omega|}\right)^{2/d}.
+\end{equation}
+While~\eqref{eq:kroger-count} holds universally for all dimensions and all spectral parameters, its counting prefactor $\frac{2}{d+2}$ decays as $O(1/d)$ when the dimension grows.
+Recently, Ji~\cite{ji2026} combined plane-wave test functions supported on a frequency sphere with a Hilbert--Schmidt estimate to establish the strict P\'olya inequality (constant $1$) for every bounded open set with compact Sobolev embedding $H^1(\Omega) \hookrightarrow L^2(\Omega)$ in dimension $d \ge 6$ on the explicit initial index range $1 \le k \le \frac{1.7d - 3.5}{d^2}(0.5175 d)^{d/2}$.
+
+In this paper we specialize the general plane-wave energy kernel of Ji~\cite[Lemma~2.1]{ji2026} to Lebesgue measure on the full frequency ball $B(0, R)$ of radius $R = \sqrt{\Lambda}/(2\pi)$, in place of the spherical measure used in the initial-index estimate of~\cite{ji2026}, and prove a dimension-uniform bound on the weighted squared overlap integral over translates of the ball.
+Our chord-midpoint reduction adapts the squared midpoint idea from OpenAI's \emph{Euclidean geometry in the asymptotic spectrum of tensors}~\cite[Family~379, Lemma~4.4]{openai2026}; in the present Euclidean setting the classical parallelogram law suffices, and pairing it with exact radial second moments and a dimension-uniform polynomial-exponential inequality yields a universal lower bound of one quarter of the Weyl term across \emph{all} dimensions $d \ge 1$ and \emph{all} spectral thresholds $\Lambda > 0$, directly in the variational trial-space formulation and without any compactness or boundary hypotheses.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+Let $d \ge 1$ be an integer, let $\Omega \subset \R^d$ be a Borel measurable set of finite Lebesgue measure $|\Omega| < \infty$, let $\Lambda > 0$, and let $k \in \N = \{0, 1, 2, \dots\}$ satisfy
+\begin{equation}
+  \label{eq:main-hyp}
+  k < \frac{1}{4}\,|\Omega|\,\omega_d \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^d.
+\end{equation}
+Then there exist $k + 1$ smooth functions $f_0, \dots, f_k \in C^\infty(\R^d, \C)$ such that for every nonzero coefficient vector $c = (c_0, \dots, c_k) \in \C^{k+1} \setminus \{0\}$, the linear combination $u(x) := \sum_{r=0}^k c_r f_r(x)$ satisfies
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $u \in L^2(\Omega)$ and $\partial_\ell u \in L^2(\Omega)$ for every $\ell \in \{1, \dots, d\}$;
+  \item $\int_\Omega |u(x)|^2\,dx > 0$; and
+  \item $\int_\Omega \sum_{\ell=1}^d |\partial_\ell u(x)|^2\,dx < \Lambda \int_\Omega |u(x)|^2\,dx$.
+\end{enumerate}
+\end{theorem}
+
+The proof constructs each $f_r$ as a finite linear combination of plane waves; we omit that structural property from the statement of Theorem~\ref{thm:main} so that the theorem matches our Lean~4 formalization directly (Section~\ref{sec:formalization}).
+Condition~(ii) guarantees that the restrictions $f_0|_\Omega, \dots, f_k|_\Omega$ are linearly independent even modulo almost-everywhere equality on $\Omega$, so they span a $(k+1)$-dimensional subspace of $L^2(\Omega)$ (and of $H^1(\Omega)$ whenever $\Omega$ is open).
+Note also that when $|\Omega| = 0$, condition~\eqref{eq:main-hyp} cannot hold for any $k \in \N$, so Theorem~\ref{thm:main} holds vacuously.
+Furthermore, for an arbitrary Lebesgue measurable set $\Omega \subset \R^d$ of finite measure, choosing a Borel set $B \subset \R^d$ with $|\Omega \triangle B| = 0$ leaves all integrals unchanged and immediately transfers conclusions~(i)--(iii) to $\Omega$ (this null-set replacement is not formalized separately in Lean).
+
+On open sets admitting a discrete Neumann spectrum, Theorem~\ref{thm:main} yields the corresponding counting-function and individual-eigenvalue bounds immediately by applying the quadratic-form min-max principle~\cite[Theorem~XIII.2]{reedsimon1978}.
+
+\begin{corollary}[Spectral Interpretation]
+\label{cor:spectral}
+Let $\Omega \subset \R^d$ ($d \ge 1$) be a nonempty open set of finite measure $|\Omega| < \infty$, and let $-\Delta_N$ be the nonnegative self-adjoint Neumann Laplacian on $L^2(\Omega)$ defined by the closed quadratic form $q(u) = \int_\Omega |\nabla u|^2\,dx$ with form domain $H^1(\Omega)$.
+Assume that $-\Delta_N$ has purely discrete spectrum $0 = \mu_0 \le \mu_1 \le \mu_2 \le \cdots \to \infty$ (for example, any bounded open set with compact Sobolev embedding $H^1(\Omega) \hookrightarrow L^2(\Omega)$).
+Then for every $\Lambda > 0$,
+\begin{equation}
+  \label{eq:cor-count}
+  N_N(\Omega, \Lambda) := \#\{j \ge 0 : \mu_j < \Lambda\}
+  \ge \left\lceil \frac{1}{4}\,W_d(\Omega, \Lambda) \right\rceil
+  \ge \frac{1}{4}\,W_d(\Omega, \Lambda),
+\end{equation}
+and equivalently, for every integer $k \ge 0$,
+\begin{equation}
+  \label{eq:cor-eig}
+  \mu_k \le 4^{2/d}\,(2\pi)^2 \left(\frac{k}{\omega_d |\Omega|}\right)^{2/d}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Since $\Omega$ is nonempty and open, it is Borel measurable with $|\Omega| > 0$, so $W_d(\Omega, \Lambda) > 0$.
+Set $M := \lceil \frac{1}{4} W_d(\Omega, \Lambda) \rceil \ge 1$ and $k := M - 1 \in \N$.
+Then $k < \frac{1}{4} W_d(\Omega, \Lambda)$, so Theorem~\ref{thm:main} yields smooth functions $f_0, \dots, f_{M-1} \in C^\infty(\R^d, \C)$ satisfying~(i)--(iii).
+Because each linear combination $u = \sum_{r=0}^{M-1} c_r f_r$ is smooth on $\R^d$ and satisfies $u \in L^2(\Omega)$ and $\partial_\ell u \in L^2(\Omega)$ for all $1 \le \ell \le d$ by~(i), its classical partial derivatives on the open set $\Omega$ coincide with its weak derivatives, so $u|_\Omega \in H^1(\Omega)$.
+By~(ii), the restrictions $f_0|_\Omega, \dots, f_{M-1}|_\Omega$ span an $M$-dimensional subspace $E \subset H^1(\Omega)$, and by~(iii) every nonzero $u \in E$ satisfies $q(u) / \|u\|_{L^2(\Omega)}^2 < \Lambda$.
+Since $E$ is finite-dimensional, the continuous Rayleigh quotient attains its maximum $m := \max_{u \in E \setminus \{0\}} q(u) / \|u\|_{L^2(\Omega)}^2 < \Lambda$ on the $L^2(\Omega)$-unit sphere of $E$.
+For any choice of $\varphi_1, \dots, \varphi_{M-1} \in L^2(\Omega)$, dimension counting yields a nonzero $u \in E \cap \{\varphi_1, \dots, \varphi_{M-1}\}^\perp$ (with $u \in H^1(\Omega)$ and $q(u)/\|u\|_{L^2(\Omega)}^2 \le m$).
+Applying the quadratic-form min-max principle~\cite[Theorem~XIII.2]{reedsimon1978} to the $M$-th eigenvalue $\mu_{M-1}$ (accounting for our $0$-based indexing vs.\ the $1$-based indexing in~\cite{reedsimon1978}) therefore gives
+\[
+  \mu_{M-1}
+  = \sup_{\varphi_1, \dots, \varphi_{M-1} \in L^2(\Omega)}\;
+    \inf_{\substack{u \in H^1(\Omega) \setminus \{0\} \\ u \perp \varphi_1, \dots, \varphi_{M-1}}}
+    \frac{q(u)}{\|u\|_{L^2(\Omega)}^2}
+  \le m < \Lambda,
+\]
+whence $N_N(\Omega, \Lambda) \ge M$ and~\eqref{eq:cor-count} follows.
+For~\eqref{eq:cor-eig}, the case $k = 0$ is trivial since $\mu_0 = 0$; for $k \ge 1$, any $\Lambda > 4^{2/d}(2\pi)^2 (k/(\omega_d |\Omega|))^{2/d}$ satisfies $k < \frac{1}{4} W_d(\Omega, \Lambda)$, so $N_N(\Omega, \Lambda) \ge k + 1$ and hence $\mu_k < \Lambda$.
+Letting $\Lambda$ decrease to $4^{2/d}(2\pi)^2 (k/(\omega_d |\Omega|))^{2/d}$ yields~\eqref{eq:cor-eig}.
+\end{proof}
+
+\begin{remark}[Comparison with prior bounds]
+\label{rem:comparison}
+Comparing~\eqref{eq:cor-count} and~\eqref{eq:cor-eig} with the Kr\"oger--Laptev bound~\eqref{eq:kroger-count}, the prefactor $\frac{2}{d+2}$ is larger than $\frac{1}{4}$ for $1 \le d \le 5$, agrees with $\frac{1}{4}$ at $d = 6$, and is strictly smaller than $\frac{1}{4}$ for every $d \ge 7$, where $\frac{2}{d+2} \to 0$ as $d \to \infty$ whereas our factor remains fixed at $\frac{1}{4}$.
+Unlike Ji~\cite{ji2026}, which achieves the sharp constant $1$ on a finite initial index range in dimensions $d \ge 6$ assuming compact Sobolev embedding, Theorem~\ref{thm:main} applies for every $d \ge 1$, every $k \in \N$ (all $\Lambda > 0$), and every finite-measure Borel set $\Omega \subset \R^d$ (and hence every finite-measure Lebesgue measurable set).
+Note that Theorem~\ref{thm:main} is the statement formally verified in Lean~4; Corollary~\ref{cor:spectral} follows by directly applying~\cite[Theorem~XIII.2]{reedsimon1978} and is not formalized as a separate Lean theorem (see Section~\ref{sec:formalization}).
+\end{remark}
+
+\paragraph{Proof overview.}
+Set $R := \sqrt{\Lambda}/(2\pi)$ so that $(2\pi R)^2 = \Lambda$.
+In Section~\ref{sec:kernel}, we introduce the plane waves $w_p(x) = e^{-2\pi i \langle x, p\rangle}$, the Fourier overlap $\widehat{\ind_\Omega}(z) = \int_\Omega w_z(x)\,dx$ satisfying Plancherel's identity $\int_{\R^d} |\widehat{\ind_\Omega}(z)|^2\,dz = |\Omega|$, and the Hermitian energy kernel $K_{\Omega,R}(p, q) = (R^2 - \langle p, q\rangle)\widehat{\ind_\Omega}(q - p)$, showing that strict positivity of the finite matrix $A_{rs} = K_{\Omega,R}(p_r, p_s)$ on a vector $b \in \C^n$ is equivalent to the strict Rayleigh inequality $\int_\Omega |\nabla u|^2 < \Lambda \int_\Omega |u|^2$ for $u = \sum_r b_r w_{p_r}$.
+In Section~\ref{sec:lens}, we compute the radial moments on the frequency ball $B_R = B(0, R)$ of volume $W = R^d \omega_d$ and mean energy gap $\delta = \frac{2R^2}{d+2}$, and prove the key dimension-uniform lens bound: for every displacement $z \in \R^d$,
+\[
+  \int_{\R^d} \ind_{B_R \times B_R}(p, z+p)\,(R^2 - \langle p, z+p\rangle)^2\,dp \le 4 W \delta^2.
+\]
+The proof shifts to the chord midpoint $x = p + z/2$, uses the parallelogram law to enclose the midpoint set inside the ball of radius $\sqrt{R^2 - \|z/2\|^2}$, evaluates the resulting radial second moment explicitly, and bounds the ratio uniformly in $d \ge 1$ via an elementary logarithmic inequality and an explicit sum-of-squares polynomial decomposition.
+In Section~\ref{sec:hs}, a measure-preserving shear $(p, z) \mapsto (p, z+p)$ separates the lens integral from $|\widehat{\ind_\Omega}(z)|^2$, yielding the Hilbert--Schmidt bound $\iint_{B_R \times B_R} |K_{\Omega,R}(p, q)|^2\,dp\,dq \le 4 W \delta^2 |\Omega|$ by Plancherel; a short probabilistic discretization over i.i.d.\ draws from the uniform measure on $B_R$ then produces a finite frequency list $p_1, \dots, p_n \in \R^d$ (drawn with full probability from $B_R$) and scale $s > 0$ with $2s \Tr(A) - s^2 \|A\|_\HS^2 > k$.
+Finally, in Section~\ref{sec:trace}, the pointwise inequality $2s\lambda - s^2\lambda^2 \le \ind_{\lambda > 0}$ shows that $A$ has at least $k+1$ strictly positive eigenvalues, whose orthonormal eigenvectors define the smooth trial functions $f_0, \dots, f_k$ of Theorem~\ref{thm:main}.
+Section~\ref{sec:formalization} documents the Lean~4 formalization and verification artifacts.
+
+\section{Plane-Wave Kernel, Plancherel Identity, and Rayleigh Form}
+\label{sec:kernel}
+
+Throughout, we write $\langle x, y\rangle = \sum_{\ell=1}^d x_\ell y_\ell$ and $\|x\| = \langle x, x\rangle^{1/2}$ for the standard inner product and norm on $\R^d$, and $B_R := \{x \in \R^d : \|x\| < R\}$ for the open ball of radius $R > 0$.
+For each frequency $p \in \R^d$, define the plane wave $w_p : \R^d \to \C$ by
+\[
+  w_p(x) := e^{-2\pi i \langle x, p\rangle}.
+\]
+Each $w_p$ belongs to $C^\infty(\R^d, \C)$ and satisfies $|w_p(x)| = 1$,
+\begin{equation}
+  \label{eq:wave-identities}
+  \overline{w_p(x)}\,w_q(x) = w_{q-p}(x),
+  \qquad \text{and} \qquad
+  \partial_\ell w_p(x) = -2\pi i\,p_\ell\,w_p(x)
+\end{equation}
+for all $p, q, x \in \R^d$ and $\ell \in \{1, \dots, d\}$.
+For a Borel measurable set $\Omega \subset \R^d$ of finite Lebesgue measure $|\Omega| < \infty$, define its Fourier overlap $\widehat{\ind_\Omega} : \R^d \to \C$ by
+\[
+  \widehat{\ind_\Omega}(z) := \int_{\R^d} \ind_\Omega(x)\,e^{-2\pi i \langle x, z\rangle}\,dx = \int_\Omega w_z(x)\,dx.
+\]
+
+\begin{lemma}[Continuity and Plancherel identity]
+\label{lem:plancherel}
+Let $\Omega \subset \R^d$ be Borel measurable with $|\Omega| < \infty$.
+Then $\widehat{\ind_\Omega}$ is continuous on $\R^d$, satisfies $\widehat{\ind_\Omega}(0) = |\Omega|$, and obeys
+\begin{equation}
+  \label{eq:plancherel}
+  \int_{\R^d} |\widehat{\ind_\Omega}(z)|^2\,dz = |\Omega|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $|\Omega| < \infty$, the indicator $\ind_\Omega$ lies in $L^1(\R^d) \cap L^2(\R^d)$.
+Continuity of $\widehat{\ind_\Omega}$ follows immediately from dominated convergence because $|w_z(x)| = 1$ on $\Omega$, and evaluating at $z = 0$ gives $\widehat{\ind_\Omega}(0) = \int_\Omega 1\,dx = |\Omega|$.
+Let $\mathcal{F}_{L^2}(\ind_\Omega) \in L^2(\R^d)$ denote the unitary $L^2$-Fourier transform of $\ind_\Omega$ (normalized with the $2\pi$ factor in the exponent).
+For every real-valued test function $g \in C_c^\infty(\R^d)$, $g$ belongs to the Schwartz space $\mathcal{S}(\R^d)$, so the distributional definition of $\mathcal{F}_{L^2}$ and Fubini's theorem (valid since $g, \ind_\Omega \in L^1(\R^d)$) give
+\[
+  \int_{\R^d} g(z)\,\mathcal{F}_{L^2}(\ind_\Omega)(z)\,dz
+  = \int_{\R^d} \widehat{g}(x)\,\ind_\Omega(x)\,dx
+  = \int_{\R^d} g(z)\,\widehat{\ind_\Omega}(z)\,dz.
+\]
+Since both $\mathcal{F}_{L^2}(\ind_\Omega)$ and $\widehat{\ind_\Omega}$ are locally integrable on $\R^d$ and agree against every $g \in C_c^\infty(\R^d)$, they coincide almost everywhere on $\R^d$.
+In particular, $\widehat{\ind_\Omega} \in L^2(\R^d)$, and the unitarity of $\mathcal{F}_{L^2}$ yields
+\[
+  \int_{\R^d} |\widehat{\ind_\Omega}(z)|^2\,dz
+  = \|\mathcal{F}_{L^2}(\ind_\Omega)\|_{L^2(\R^d)}^2
+  = \|\ind_\Omega\|_{L^2(\R^d)}^2
+  = |\Omega|.
+  \qedhere
+\]
+\end{proof}
+
+Following the mixed plane-wave energy kernel in Ji~\cite[Lemma~2.1]{ji2026}, for any radius $R > 0$ we define $K_{\Omega,R} : \R^d \times \R^d \to \C$ by
+\begin{equation}
+  \label{eq:kernel-def}
+  K_{\Omega,R}(p, q) := \bigl(R^2 - \langle p, q\rangle\bigr)\,\widehat{\ind_\Omega}(q - p).
+\end{equation}
+By Lemma~\ref{lem:plancherel}, $K_{\Omega,R}$ is continuous on $\R^d \times \R^d$.
+On the diagonal $p = q$,
+\begin{equation}
+  \label{eq:kernel-diag}
+  \RePart K_{\Omega,R}(p, p) = (R^2 - \|p\|^2)\,|\Omega|.
+\end{equation}
+Moreover, $K_{\Omega,R}$ is Hermitian: using~\eqref{eq:wave-identities},
+\[
+  \overline{K_{\Omega,R}(p, q)}
+  = \bigl(R^2 - \langle q, p\rangle\bigr)\int_\Omega \overline{w_{q-p}(x)}\,dx
+  = \bigl(R^2 - \langle q, p\rangle\bigr)\int_\Omega w_{p-q}(x)\,dx
+  = K_{\Omega,R}(q, p).
+\]
+Consequently, for any finite list of frequencies $p_1, \dots, p_n \in \R^d$, the $n \times n$ matrix
+\begin{equation}
+  \label{eq:matrix-def}
+  A = \bigl(A_{rs}\bigr)_{1 \le r, s \le n},
+  \qquad A_{rs} := K_{\Omega,R}(p_r, p_s),
+\end{equation}
+is Hermitian.
+
+For any coefficient vector $b = (b_1, \dots, b_n) \in \C^n$, consider the finite plane-wave combination
+\[
+  u(x) := \sum_{r=1}^n b_r\,w_{p_r}(x).
+\]
+Then $u \in C^\infty(\R^d, \C)$, and by~\eqref{eq:wave-identities} its $\ell$-th partial derivative is also a finite plane-wave combination:
+\begin{equation}
+  \label{eq:trial-deriv}
+  \partial_\ell u(x) = \sum_{r=1}^n \bigl(-2\pi i\,(p_r)_\ell\,b_r\bigr)\,w_{p_r}(x),
+  \qquad \ell \in \{1, \dots, d\}.
+\end{equation}
+Since $|u(x)| \le \sum_{r=1}^n |b_r|$ for every $x \in \R^d$ and $|\Omega| < \infty$, the function $|u|^2$ is bounded and continuous, hence integrable on $\Omega$; the same applies to $|\partial_\ell u|^2$ for every $\ell \in \{1, \dots, d\}$.
+
+\begin{proposition}[Rayleigh quadratic form identity]
+\label{prop:rayleigh}
+Let $\Omega \subset \R^d$ be Borel measurable with $|\Omega| < \infty$, let $R > 0$, let $p_1, \dots, p_n \in \R^d$, and let $A$ be the Hermitian matrix~\eqref{eq:matrix-def}.
+For every $b \in \C^n$, the trial function $u(x) = \sum_{r=1}^n b_r w_{p_r}(x)$ satisfies
+\begin{equation}
+  \label{eq:rayleigh-id}
+  (2\pi R)^2 \int_\Omega |u(x)|^2\,dx - \int_\Omega \sum_{\ell=1}^d |\partial_\ell u(x)|^2\,dx
+  = (2\pi)^2 \RePart(b^* A b).
+\end{equation}
+In particular, if $\RePart(b^* A b) > 0$, then
+\[
+  \int_\Omega \sum_{\ell=1}^d |\partial_\ell u(x)|^2\,dx < (2\pi R)^2 \int_\Omega |u(x)|^2\,dx.
+\]
+\end{proposition}
+
+\begin{proof}
+Expanding $|u(x)|^2 = \overline{u(x)}\,u(x)$ with~\eqref{eq:wave-identities} and integrating term by term over $\Omega$ (each summand is bounded and continuous on the finite-measure set $\Omega$) gives the mass form
+\begin{equation}
+  \label{eq:mass-form}
+  \int_\Omega |u(x)|^2\,dx
+  = \sum_{r=1}^n \sum_{s=1}^n \overline{b_r}\,b_s \int_\Omega \overline{w_{p_r}(x)}\,w_{p_s}(x)\,dx
+  = \sum_{r=1}^n \sum_{s=1}^n \overline{b_r}\,b_s\,\widehat{\ind_\Omega}(p_s - p_r).
+\end{equation}
+Applying~\eqref{eq:mass-form} to the partial derivative~\eqref{eq:trial-deriv} with coefficients $d^{(\ell)}_r := -2\pi i (p_r)_\ell b_r$ and summing over $\ell = 1, \dots, d$, we use
+\[
+  \sum_{\ell=1}^d \overline{d^{(\ell)}_r}\,d^{(\ell)}_s
+  = \sum_{\ell=1}^d \bigl(2\pi i\,(p_r)_\ell\,\overline{b_r}\bigr)\bigl(-2\pi i\,(p_s)_\ell\,b_s\bigr)
+  = (2\pi)^2 \langle p_r, p_s\rangle\,\overline{b_r}\,b_s
+\]
+to obtain the gradient form
+\begin{equation}
+  \label{eq:grad-form}
+  \int_\Omega \sum_{\ell=1}^d |\partial_\ell u(x)|^2\,dx
+  = \sum_{r=1}^n \sum_{s=1}^n (2\pi)^2 \langle p_r, p_s\rangle\,\overline{b_r}\,b_s\,\widehat{\ind_\Omega}(p_s - p_r).
+\end{equation}
+Subtracting~\eqref{eq:grad-form} from $(2\pi R)^2$ times~\eqref{eq:mass-form} gives the complex identity
+\[
+  (2\pi R)^2 \int_\Omega |u(x)|^2\,dx - \int_\Omega \sum_{\ell=1}^d |\partial_\ell u(x)|^2\,dx
+  = (2\pi)^2 \sum_{r=1}^n \sum_{s=1}^n \overline{b_r}\,K_{\Omega,R}(p_r, p_s)\,b_s
+  = (2\pi)^2 (b^* A b).
+\]
+Taking real parts yields~\eqref{eq:rayleigh-id} (indeed $b^* A b$ is already real since $A$ is Hermitian), and the strict inequality follows immediately when $\RePart(b^* A b) > 0$.
+\end{proof}
+
+\section{Ball Moments and the Dimension-Uniform Lens Inequality}
+\label{sec:lens}
+
+For $d \ge 1$ and $R > 0$, denote the volume of the frequency ball $B_R = B(0, R)$ and its mean radial gap by
+\[
+  W := |B_R| = R^d \omega_d > 0,
+  \qquad
+  \delta := \frac{2 R^2}{d + 2} > 0.
+\]
+
+\begin{lemma}[Radial moments on a ball]
+\label{lem:moments}
+Let $d \ge 1$ and $R \ge 0$.
+For every integer $m \ge 0$,
+\begin{equation}
+  \label{eq:radial-moment}
+  \int_{B_R} \|x\|^m\,dx = |B_R|\,\frac{d}{d + m}\,R^m.
+\end{equation}
+Consequently,
+\begin{equation}
+  \label{eq:first-moment}
+  \int_{B_R} (R^2 - \|x\|^2)\,dx = |B_R|\,\delta,
+\end{equation}
+and for every real number $s \in \R$,
+\begin{equation}
+  \label{eq:second-moment}
+  \int_{B_R} (s - \|x\|^2)^2\,dx
+  = |B_R|\left(s^2 - \frac{2 s d R^2}{d + 2} + \frac{d R^4}{d + 4}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Integrating in polar coordinates on $\R^d$ (where the unit sphere $S^{d-1}$ has surface area $d \omega_d$), we obtain
+\[
+  \int_{B_R} \|x\|^m\,dx
+  = d\,\omega_d \int_0^R r^{d - 1 + m}\,dr
+  = d\,\omega_d\,\frac{R^{d + m}}{d + m}
+  = (R^d \omega_d)\,\frac{d}{d + m}\,R^m
+  = |B_R|\,\frac{d}{d + m}\,R^m.
+\]
+Taking $m = 0$ and $m = 2$ yields
+\[
+  \int_{B_R} (R^2 - \|x\|^2)\,dx
+  = |B_R|\left(R^2 - \frac{d}{d + 2}\,R^2\right)
+  = |B_R|\,\frac{2 R^2}{d + 2}
+  = |B_R|\,\delta.
+\]
+Expanding $(s - \|x\|^2)^2 = s^2 - 2s\|x\|^2 + \|x\|^4$ and applying~\eqref{eq:radial-moment} for $m = 0, 2, 4$ immediately yields~\eqref{eq:second-moment}.
+\end{proof}
+
+We now prove the dimension-uniform analytic estimate that controls the weighted volume of every chord-midpoint ball.
+
+\begin{lemma}[Exponential decay bound]
+\label{lem:radius-decay}
+For every integer $d \ge 1$ and every real $t \in (0, 1]$,
+\[
+  t^d \exp\!\left(d\,\frac{1 - t^2}{1 + t^2}\right) \le 1.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $u := \frac{1 - t^2}{1 + t^2}$.
+Since $t \in (0, 1]$, we have $0 \le u < 1$ and $\frac{1 + u}{1 - u} = t^{-2}$.
+Using the Maclaurin series $\log\frac{1 + u}{1 - u} = 2 \sum_{m=0}^\infty \frac{u^{2m+1}}{2m+1} \ge 2u$ for $u \in [0, 1)$, we obtain
+\[
+  -2\log t = \log(t^{-2}) = \log\frac{1 + u}{1 - u} \ge 2u,
+\]
+so $\log t + u \le 0$.
+Multiplying by $d \ge 1$ gives $d\log t + d u \le 0$, and exponentiating yields $t^d e^{du} \le 1$.
+\end{proof}
+
+\begin{lemma}[Polynomial-exponential comparison]
+\label{lem:price-poly}
+For all real numbers $d \ge 1$ and $y \ge 0$,
+\begin{equation}
+  \label{eq:price-poly}
+  (d + 2)^2 y^2 + (d + 2) y (d - y) + \frac{d + 2}{2(d + 4)}(d - y)^2
+  \le e^y (d + y)^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $y \ge 0$, truncating the power series of $e^y$ at degree $4$ gives
+\[
+  e^y \ge 1 + y + \frac{y^2}{2} + \frac{y^3}{6} + \frac{y^4}{24}.
+\]
+Multiplying the desired strengthened inequality by $24(d + 4) > 0$, it suffices to show that
+\begin{align*}
+  \Delta(d, y)
+  &:= (d + 4)(24 + 24y + 12y^2 + 4y^3 + y^4)(d + y)^2 \\
+  &\quad - 24(d + 4)\bigl((d + 2)^2 y^2 + (d + 2)y(d - y)\bigr)
+   - 12(d + 2)(d - y)^2
+\end{align*}
+is nonnegative for all $d \ge 1$ and $y \ge 0$.
+Write $d = 1 + a$ with $a \ge 0$.
+Direct polynomial expansion in powers of $a$ gives the exact identity
+\[
+  \Delta(1 + a, y) = P_0(y) + a\,P_1(y) + a^2\,P_2(y) + a^3\,P_3(y),
+\]
+where
+\begin{align*}
+  P_0(y) &= 5y^6 + 30y^5 + 105y^4 + 260y^3 - 336y^2 + 72y + 84, \\
+  P_1(y) &= y^6 + 16y^5 + 71y^4 + 212y^3 - 312y^2 + 96y + 180, \\
+  P_2(y) &= 2y^5 + 15y^4 + 52y^3 - 108y^2 + 24y + 108, \\
+  P_3(y) &= y^4 + 4y^3 - 12y^2 + 12.
+\end{align*}
+Each of the four polynomials is nonnegative for all $y \ge 0$.
+Indeed, completing squares yields the exact algebraic identities
+\begin{align*}
+  P_0(y) &= y(16y - 8)^2 + (10y^2 - 9)^2 + 5y^6 + 30y^5 + 5y^4 + 4y^3 + 100y^2 + 8y + 3, \\
+  P_1(y) &= y(14y - 9)^2 + (8y^2 - 9)^2 + y^6 + 16y^5 + 7y^4 + 16y^3 + 84y^2 + 15y + 99, \\
+  P_2(y) &= y(7y - 4)^2 + (3y^2 - 9)^2 + 2y^5 + 6y^4 + 3y^3 + 2y^2 + 8y + 27,
+\end{align*}
+every term of which is manifestly nonnegative for $y \ge 0$.
+For $P_3(y)$, if $0 \le y \le 1$ then $y^2 \le 1$ and hence $P_3(y) = y^4 + 4y^3 + 12(1 - y^2) \ge 0$; if $y \ge 1$, setting $v := y - 1 \ge 0$ gives
+\[
+  P_3(1 + v) = v^4 + 8v^3 + (2v - 2)^2 + 2v^2 + 1 > 0.
+\]
+Since $a \ge 0$, it follows that $\Delta(1 + a, y) \ge 0$, proving~\eqref{eq:price-poly}.
+\end{proof}
+
+\begin{proposition}[Dimension-uniform radial inequality]
+\label{prop:radius-price}
+For every integer $d \ge 1$ and every real $t \in (0, 1]$,
+\begin{equation}
+  \label{eq:radius-price}
+  t^d\left(4(1 - t^2)^2 + \frac{8(1 - t^2)t^2}{d + 2} + \frac{8 t^4}{(d + 2)(d + 4)}\right)
+  \le 4\left(\frac{2}{d + 2}\right)^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $y := d\,\frac{1 - t^2}{1 + t^2} \ge 0$.
+Direct algebra yields
+\[
+  (1 - t^2)(d + y)
+  = (1 - t^2)\,d\,\frac{2}{1 + t^2}
+  = 2y,
+  \qquad \text{and hence} \qquad
+  t^2(d + y) = (d + y) - (1 - t^2)(d + y) = d - y.
+\]
+Since $d + y > 0$, we may substitute $1 - t^2 = \frac{2y}{d + y}$ and $t^2 = \frac{d - y}{d + y}$ into the parenthetical factor of~\eqref{eq:radius-price}:
+\begin{align*}
+  &4(1 - t^2)^2 + \frac{8(1 - t^2)t^2}{d + 2} + \frac{8 t^4}{(d + 2)(d + 4)} \\
+  &\qquad = \frac{16 y^2}{(d + y)^2}
+   + \frac{16 y (d - y)}{(d + 2)(d + y)^2}
+   + \frac{8 (d - y)^2}{(d + 2)(d + 4)(d + y)^2} \\
+  &\qquad = \frac{4\bigl(\frac{2}{d + 2}\bigr)^2}{(d + y)^2}
+     \left((d + 2)^2 y^2 + (d + 2) y (d - y) + \frac{d + 2}{2(d + 4)}(d - y)^2\right).
+\end{align*}
+Applying Lemma~\ref{lem:price-poly} to the bracketed expression and then multiplying by $t^d > 0$ gives
+\[
+  t^d\left(4(1 - t^2)^2 + \frac{8(1 - t^2)t^2}{d + 2} + \frac{8 t^4}{(d + 2)(d + 4)}\right)
+  \le 4\left(\frac{2}{d + 2}\right)^2 (t^d e^y)
+  \le 4\left(\frac{2}{d + 2}\right)^2,
+\]
+where the last step uses Lemma~\ref{lem:radius-decay}.
+\end{proof}
+
+\begin{theorem}[Uniform lens bound]
+\label{thm:lens}
+For every integer $d \ge 1$, every $R > 0$, and every displacement $z \in \R^d$,
+\begin{equation}
+  \label{eq:lens-price}
+  \int_{\R^d} \ind_{B_R \times B_R}(p, z + p)\,\bigl(R^2 - \langle p, z + p\rangle\bigr)^2\,dp
+  \le 4 W \delta^2,
+\end{equation}
+where $W = |B_R|$ and $\delta = \frac{2R^2}{d + 2}$.
+\end{theorem}
+
+\begin{proof}
+Adapting the chord-midpoint reduction from~\cite[Family~379, Lemma~4.4]{openai2026} to Euclidean space, set $w := z/2$ and translate the integration variable by setting $p = x - w$, so that $z + p = x + w$.
+Define the midpoint lens
+\[
+  S_w := \{x \in \R^d : x - w \in B_R \text{ and } x + w \in B_R\}.
+\]
+For every $x \in \R^d$, expanding the inner product gives
+\[
+  R^2 - \langle x - w, x + w\rangle = R^2 + \|w\|^2 - \|x\|^2.
+\]
+By translation invariance of Lebesgue measure on $\R^d$, the left-hand side of~\eqref{eq:lens-price} equals
+\[
+  \int_{S_w} \bigl(R^2 + \|w\|^2 - \|x\|^2\bigr)^2\,dx.
+\]
+For any $x \in S_w$, both $\|x - w\| < R$ and $\|x + w\| < R$, so the Euclidean parallelogram identity yields
+\[
+  2\|x\|^2 + 2\|w\|^2 = \|x - w\|^2 + \|x + w\|^2 < 2 R^2,
+  \qquad \text{hence} \qquad
+  \|x\|^2 + \|w\|^2 < R^2.
+\]
+If $\|w\|^2 \ge R^2$, then $S_w = \emptyset$ and the integral vanishes, making~\eqref{eq:lens-price} trivial since $4 W \delta^2 > 0$.
+
+Assume therefore that $\|w\|^2 < R^2$, and set $r := \sqrt{R^2 - \|w\|^2} \in (0, R]$ and $t := r/R \in (0, 1]$.
+Then $\|w\|^2 = (1 - t^2) R^2$, $|B_r| = r^d \omega_d = t^d W$, and every $x \in S_w$ satisfies $\|x\| < r$, i.e., $S_w \subseteq B_r$.
+Since the integrand is nonnegative, enlarging $S_w$ to $B_r$ and applying Lemma~\ref{lem:moments} (equation~\eqref{eq:second-moment}) with $s := R^2 + \|w\|^2 = (2 - t^2)R^2$ gives
+\[
+  \int_{S_w} (R^2 + \|w\|^2 - \|x\|^2)^2\,dx
+  \le \int_{B_r} (s - \|x\|^2)^2\,dx
+  = t^d W\left(s^2 - \frac{2 s d r^2}{d + 2} + \frac{d r^4}{d + 4}\right).
+\]
+Using $s = (2(1 - t^2) + t^2)R^2$ and $r^2 = t^2 R^2$, we simplify the quadratic expression in $R^2$:
+\begin{align*}
+  s^2 - \frac{2 s d r^2}{d + 2} + \frac{d r^4}{d + 4}
+  &= R^4\left(\bigl(2(1 - t^2) + t^2\bigr)^2 - \frac{2d(2(1 - t^2) + t^2)t^2}{d + 2} + \frac{d t^4}{d + 4}\right) \\
+  &= R^4\left(4(1 - t^2)^2 + 4\left(1 - \frac{d}{d + 2}\right)(1 - t^2)t^2
+     + \left(1 - \frac{2d}{d + 2} + \frac{d}{d + 4}\right)t^4\right) \\
+  &= R^4\left(4(1 - t^2)^2 + \frac{8(1 - t^2)t^2}{d + 2} + \frac{8 t^4}{(d + 2)(d + 4)}\right),
+\end{align*}
+using $1 - \frac{2d}{d + 2} + \frac{d}{d + 4} = \frac{(d^2 + 6d + 8) - (2d^2 + 8d) + (d^2 + 2d)}{(d + 2)(d + 4)} = \frac{8}{(d + 2)(d + 4)}$.
+Multiplying by $t^d W$ and applying Proposition~\ref{prop:radius-price}, we conclude that
+\[
+  \int_{S_w} (R^2 + \|w\|^2 - \|x\|^2)^2\,dx
+  \le W R^4 \cdot 4\left(\frac{2}{d + 2}\right)^2
+  = 4 W \delta^2.
+  \qedhere
+\]
+\end{proof}
+
+\section{Hilbert--Schmidt Estimate and Probabilistic Discretization}
+\label{sec:hs}
+
+Combining Theorem~\ref{thm:lens} with Plancherel's identity gives a dimension-uniform bound on the Hilbert--Schmidt norm of the continuous frequency kernel $K_{\Omega,R}$ on $B_R \times B_R$.
+
+\begin{proposition}[Hilbert--Schmidt bound]
+\label{prop:hs}
+Let $d \ge 1$, let $\Omega \subset \R^d$ be Borel measurable with $|\Omega| < \infty$, and let $R > 0$.
+Then
+\begin{equation}
+  \label{eq:hs-bound}
+  \iint_{B_R \times B_R} |K_{\Omega,R}(p, q)|^2\,dp\,dq \le 4 W \delta^2 |\Omega|,
+\end{equation}
+where $W = |B_R|$ and $\delta = \frac{2R^2}{d + 2}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:plancherel}, the map $(p, q) \mapsto |K_{\Omega,R}(p, q)|^2$ is continuous on $\R^d \times \R^d$, hence bounded on the compact set $\overline{B_R} \times \overline{B_R}$.
+Therefore $G(p, q) := \ind_{B_R \times B_R}(p, q)\,|K_{\Omega,R}(p, q)|^2$ is integrable on $\R^d \times \R^d$.
+The shear map $\Phi : \R^d \times \R^d \to \R^d \times \R^d$ defined by $\Phi(p, z) := (p, z + p)$ preserves product Lebesgue measure (for each fixed $p$, $z \mapsto z + p$ preserves Lebesgue measure on $\R^d$).
+Applying this change of variables and Fubini's theorem yields
+\begin{align*}
+  \iint_{B_R \times B_R} |K_{\Omega,R}(p, q)|^2\,dp\,dq
+  &= \iint_{\R^d \times \R^d} G(p, z + p)\,dp\,dz \\
+  &= \int_{\R^d} \left(\int_{\R^d} G(p, z + p)\,dp\right) dz.
+\end{align*}
+For every $p, z \in \R^d$, by~\eqref{eq:kernel-def} we have
+\[
+  G(p, z + p)
+  = \ind_{B_R \times B_R}(p, z + p)\,\bigl(R^2 - \langle p, z + p\rangle\bigr)^2\,|\widehat{\ind_\Omega}(z)|^2.
+\]
+Pulling $|\widehat{\ind_\Omega}(z)|^2$ out of the inner $p$-integral and applying Theorem~\ref{thm:lens} for each $z \in \R^d$, we obtain
+\[
+  \int_{\R^d} G(p, z + p)\,dp \le 4 W \delta^2\,|\widehat{\ind_\Omega}(z)|^2.
+\]
+Integrating both sides over $z \in \R^d$ and invoking Lemma~\ref{lem:plancherel} (equation~\eqref{eq:plancherel}) gives
+\[
+  \iint_{B_R \times B_R} |K_{\Omega,R}(p, q)|^2\,dp\,dq
+  \le 4 W \delta^2 \int_{\R^d} |\widehat{\ind_\Omega}(z)|^2\,dz
+  = 4 W \delta^2 |\Omega|.
+  \qedhere
+\]
+\end{proof}
+
+To pass from the continuous integral estimates on $B_R$ to a finite-dimensional Hermitian matrix without appealing to infinite-dimensional compact operator theory, we use an elementary i.i.d.\ sampling argument in which the diagonal contribution decays as $O(1/n)$.
+
+\begin{lemma}[Probabilistic discretization]
+\label{lem:sample}
+Let $(X, \mu)$ be a probability space, let $g \in L^1(\mu)$ be real-valued, and let $h : X \times X \to [0, \infty)$ be $\mu \times \mu$-integrable with $\mu$-integrable diagonal $x \mapsto h(x, x)$.
+Set
+\[
+  G := \int_X g\,d\mu,
+  \qquad
+  H := \iint_{X \times X} h\,d(\mu \times \mu),
+  \qquad
+  D := \int_X h(x, x)\,d\mu \ge 0.
+\]
+Suppose $t > 0$ and $k \in \R$ satisfy $k < 2 t G - t^2 H$.
+Then there exist an integer $n \in \N$, points $p_1, \dots, p_n \in X$, and a real number $s > 0$ such that
+\begin{equation}
+  \label{eq:sample-target}
+  k < 2 s \sum_{i=1}^n g(p_i) - s^2 \sum_{i=1}^n \sum_{j=1}^n h(p_i, p_j).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $\eta := 2 t G - t^2 H - k > 0$.
+Since $t^2 D / \eta \ge 0$, we may choose $n \in \N$ such that $n > t^2 D / \eta$ (which forces $n \ge 1$), and set $s := t / n > 0$.
+Endow $X^n$ with the product probability measure $\nu := \mu^{\otimes n}$, and consider the random variables
+\[
+  S_1(p) := \sum_{i=1}^n g(p_i),
+  \qquad
+  S_2(p) := \sum_{i=1}^n \sum_{j=1}^n h(p_i, p_j)
+\]
+for $p = (p_1, \dots, p_n) \in X^n$.
+Each coordinate projection $p \mapsto p_i$ pushes $\nu$ forward to $\mu$, so $S_1 \in L^1(\nu)$ and $\E_\nu[S_1] = n G$.
+Similarly, for each pair $(i, j)$ with $i \ne j$, the map $p \mapsto (p_i, p_j)$ pushes $\nu$ forward to $\mu \times \mu$ (hence $\E_\nu[h(p_i, p_j)] = H$), while for $i = j$ we have $\E_\nu[h(p_i, p_i)] = D$.
+Thus $S_2 \in L^1(\nu)$ and, since $H \ge 0$,
+\[
+  \E_\nu[S_2] = n(n - 1) H + n D \le n(n H + D).
+\]
+Consequently,
+\[
+  \E_\nu[2 s S_1 - s^2 S_2]
+  \ge 2\frac{t}{n}(n G) - \frac{t^2}{n^2}\,n(n H + D)
+  = 2 t G - t^2 H - \frac{t^2 D}{n}
+  > 2 t G - t^2 H - \eta
+  = k.
+\]
+Since the expectation of $2s S_1 - s^2 S_2$ strictly exceeds the constant $k$ on the probability space $(X^n, \nu)$, there exists at least one tuple $(p_1, \dots, p_n) \in X^n$ satisfying~\eqref{eq:sample-target}.
+\end{proof}
+
+\begin{proposition}[Finite frequency sample]
+\label{prop:freq-sample}
+Let $d \ge 1$, let $\Omega \subset \R^d$ be Borel measurable with $|\Omega| < \infty$, let $R > 0$, and let $k \in \N$ satisfy $k < \frac{1}{4}\,|\Omega|\,W$, where $W = |B_R|$.
+Then there exist $n \in \N$, frequencies $p_1, \dots, p_n \in \R^d$, and a real number $s > 0$ such that
+\begin{equation}
+  \label{eq:freq-sample}
+  k < 2 s \sum_{i=1}^n \RePart K_{\Omega,R}(p_i, p_i)
+    - s^2 \sum_{i=1}^n \sum_{j=1}^n |K_{\Omega,R}(p_i, p_j)|^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $\mu := W^{-1}\,\mathrm{vol}|_{B_R}$ be the normalized Lebesgue probability measure supported on $B_R$ (viewed as a probability measure on $\R^d$), and define
+\[
+  g(p) := \RePart K_{\Omega,R}(p, p),
+  \qquad
+  h(p, q) := |K_{\Omega,R}(p, q)|^2 \ge 0.
+\]
+Because $K_{\Omega,R}$ is continuous on $\R^d \times \R^d$, the functions $g$, $h$, and $p \mapsto h(p, p)$ are bounded and continuous on $\overline{B_R}$ and $\overline{B_R} \times \overline{B_R}$, hence integrable with respect to $\mu$ and $\mu \times \mu$.
+By~\eqref{eq:kernel-diag} and Lemma~\ref{lem:moments} (equation~\eqref{eq:first-moment}),
+\[
+  G := \int_{\R^d} g\,d\mu
+  = \frac{|\Omega|}{W} \int_{B_R} (R^2 - \|p\|^2)\,dp
+  = \delta |\Omega|.
+\]
+By Proposition~\ref{prop:hs},
+\[
+  H := \iint_{\R^d \times \R^d} h\,d(\mu \times \mu)
+  = \frac{1}{W^2} \iint_{B_R \times B_R} |K_{\Omega,R}(p, q)|^2\,dp\,dq
+  \le \frac{4 \delta^2 |\Omega|}{W}.
+\]
+Choosing $t := \frac{W}{4\delta} > 0$, we obtain
+\[
+  2 t G - t^2 H
+  \ge 2\left(\frac{W}{4\delta}\right)(\delta |\Omega|)
+    - \left(\frac{W}{4\delta}\right)^2 \frac{4 \delta^2 |\Omega|}{W}
+  = \frac{1}{2}\,W|\Omega| - \frac{1}{4}\,W|\Omega|
+  = \frac{1}{4}\,W|\Omega|
+  > k.
+\]
+Applying Lemma~\ref{lem:sample} yields $n \in \N$, $p_1, \dots, p_n \in \R^d$, and $s > 0$ satisfying~\eqref{eq:freq-sample} (and since $\mu(B_R) = 1$, the sample can be taken with every $p_i \in B_R$).
+\end{proof}
+
+\section{Quadratic Trace Minorant and Proof of the Main Theorem}
+\label{sec:trace}
+
+\begin{lemma}[Quadratic trace minorant]
+\label{lem:trace-minorant}
+Let $A \in \C^{n \times n}$ be a Hermitian matrix with real eigenvalues $\lambda_1, \dots, \lambda_n$ (counted with multiplicity), and let $s > 0$.
+Then
+\begin{equation}
+  \label{eq:trace-minorant}
+  2 s \sum_{i=1}^n \RePart(A_{ii}) - s^2 \sum_{i=1}^n \sum_{j=1}^n |A_{ij}|^2
+  \le \#\{i \in \{1, \dots, n\} : \lambda_i > 0\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $U \in \C^{n \times n}$ be a unitary matrix such that $U^* A U = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$.
+Since $A$ is Hermitian, each diagonal entry $A_{ii}$ is real, and cyclic invariance of the trace gives
+\[
+  \sum_{i=1}^n \RePart(A_{ii}) = \Tr(A) = \Tr(U^* A U) = \sum_{i=1}^n \lambda_i
+\]
+and
+\[
+  \sum_{i=1}^n \sum_{j=1}^n |A_{ij}|^2 = \Tr(A^* A) = \Tr(A^2) = \Tr\bigl((U^* A U)^2\bigr) = \sum_{i=1}^n \lambda_i^2.
+\]
+Hence the left-hand side of~\eqref{eq:trace-minorant} equals $\sum_{i=1}^n (2 s \lambda_i - s^2 \lambda_i^2)$.
+For each $i \in \{1, \dots, n\}$:
+\begin{itemize}[leftmargin=1.8em]
+  \item if $\lambda_i > 0$, then $2 s \lambda_i - s^2 \lambda_i^2 = 1 - (s\lambda_i - 1)^2 \le 1$;
+  \item if $\lambda_i \le 0$, then $2 s \lambda_i \le 0$ and $-s^2 \lambda_i^2 \le 0$ (since $s > 0$), so $2 s \lambda_i - s^2 \lambda_i^2 \le 0$.
+\end{itemize}
+Summing over $i = 1, \dots, n$ gives~\eqref{eq:trace-minorant}.
+\end{proof}
+
+\begin{proposition}[Positive subspace extraction]
+\label{prop:pos-space}
+Let $A \in \C^{n \times n}$ be Hermitian, let $s > 0$, and let $k \in \N$ satisfy
+\[
+  k < 2 s \sum_{i=1}^n \RePart(A_{ii}) - s^2 \sum_{i=1}^n \sum_{j=1}^n |A_{ij}|^2.
+\]
+Then there exists a matrix $V \in \C^{n \times (k+1)}$ such that $\RePart\bigl((V c)^* A (V c)\bigr) > 0$ for every nonzero $c \in \C^{k+1} \setminus \{0\}$.
+\end{proposition}
+
+\begin{proof}
+Let $\lambda_1, \dots, \lambda_n \in \R$ be the eigenvalues of $A$, with unitary matrix $U \in \C^{n \times n}$ satisfying $U^* A U = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$.
+By Lemma~\ref{lem:trace-minorant}, the integer $\#\{i \in \{1, \dots, n\} : \lambda_i > 0\}$ is strictly greater than $k$, hence at least $k + 1$.
+Choose $k + 1$ distinct indices $j_0, \dots, j_k \in \{1, \dots, n\}$ such that $\lambda_{j_r} > 0$ for every $r \in \{0, \dots, k\}$, and let $V \in \C^{n \times (k+1)}$ be the submatrix of $U$ formed by columns $j_0, \dots, j_k$.
+Then $V^* A V$ is the $(k+1) \times (k+1)$ principal submatrix of $U^* A U$ indexed by $(j_0, \dots, j_k)$, namely
+\[
+  V^* A V = \operatorname{diag}(\lambda_{j_0}, \dots, \lambda_{j_k}).
+\]
+For every nonzero $c = (c_0, \dots, c_k) \in \C^{k+1} \setminus \{0\}$, at least one coordinate $c_{r_0}$ is nonzero, so
+\[
+  \RePart\bigl((V c)^* A (V c)\bigr)
+  = \RePart\bigl(c^* (V^* A V) c\bigr)
+  = \sum_{r=0}^k \lambda_{j_r} |c_r|^2
+  \ge \lambda_{j_{r_0}} |c_{r_0}|^2
+  > 0.
+  \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Set $R := \sqrt{\Lambda}/(2\pi) > 0$, so that $(2\pi R)^2 = \Lambda$ and $W = |B_R| = R^d \omega_d$.
+Hypothesis~\eqref{eq:main-hyp} then reads $k < \frac{1}{4}\,|\Omega|\,W$.
+By Proposition~\ref{prop:freq-sample}, there exist $n \in \N$, frequencies $p_1, \dots, p_n \in \R^d$, and $s > 0$ such that the Hermitian matrix $A = \bigl(K_{\Omega,R}(p_i, p_j)\bigr)_{1 \le i, j \le n}$ satisfies
+\[
+  k < 2 s \sum_{i=1}^n \RePart(A_{ii}) - s^2 \sum_{i=1}^n \sum_{j=1}^n |A_{ij}|^2.
+\]
+By Proposition~\ref{prop:pos-space}, there exists $V \in \C^{n \times (k+1)}$ such that $\RePart\bigl((V c)^* A (V c)\bigr) > 0$ for every $c \in \C^{k+1} \setminus \{0\}$.
+For each $r \in \{0, \dots, k\}$, define
+\[
+  f_r(x) := \sum_{j=1}^n V_{jr}\,w_{p_j}(x).
+\]
+Each $f_r$ is a finite linear combination of plane waves, hence belongs to $C^\infty(\R^d, \C)$.
+Let $c = (c_0, \dots, c_k) \in \C^{k+1} \setminus \{0\}$ and put $b := V c \in \C^n$.
+Exchanging the finite sums gives
+\[
+  u(x)
+  := \sum_{r=0}^k c_r f_r(x)
+  = \sum_{r=0}^k \sum_{j=1}^n c_r V_{jr}\,w_{p_j}(x)
+  = \sum_{j=1}^n b_j\,w_{p_j}(x).
+\]
+As established in Section~\ref{sec:kernel}, $u$ and every partial derivative $\partial_\ell u$ ($1 \le \ell \le d$) are bounded continuous functions on the finite-measure set $\Omega$, so $u \in L^2(\Omega)$ and $\partial_\ell u \in L^2(\Omega)$ for all $\ell$, verifying~(i).
+Since $\RePart(b^* A b) = \RePart\bigl((V c)^* A (V c)\bigr) > 0$, Proposition~\ref{prop:rayleigh} and $(2\pi R)^2 = \Lambda$ yield
+\[
+  \int_\Omega \sum_{\ell=1}^d |\partial_\ell u(x)|^2\,dx
+  < (2\pi R)^2 \int_\Omega |u(x)|^2\,dx
+  = \Lambda \int_\Omega |u(x)|^2\,dx,
+\]
+which proves~(iii).
+Finally, because the left-hand side is nonnegative and $\Lambda > 0$, this strict inequality forces $\Lambda \int_\Omega |u(x)|^2\,dx > 0$ and hence $\int_\Omega |u(x)|^2\,dx > 0$, establishing~(ii).
+\end{proof}
+
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+
+The complete proof of Theorem~\ref{thm:main} is formally verified inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) on top of Mathlib (\nolinkurl{v4.35.0}, revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the public repository pinned at commit \nolinkurl{45fecde3c061532d244bc91db44a8f0bf54636e1}:
+\begin{center}
+\href{https://github.com/tomato414941/truth-mines/tree/45fecde3c061532d244bc91db44a8f0bf54636e1/TruthMines/NeumannCount}{\nolinkurl{https://github.com/tomato414941/truth-mines/tree/45fecde3c061532d244bc91db44a8f0bf54636e1/TruthMines/NeumannCount}}
+\end{center}
+The development consists of $11$ Lean modules totaling $1{,}016$ lines with $31$ public theorems across these $11$ modules and depends solely on Mathlib (no custom repository-core modules are imported).
+Table~\ref{tab:modules} summarizes the module structure and maps each file to the corresponding results in Sections~\ref{sec:intro}--\ref{sec:trace}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+Module & Lines & Key Declarations & Role in Proof \\
+\midrule
+\nolinkurl{Fourier.lean} & 109 & \nolinkurl{Space}, \nolinkurl{wave}, \nolinkurl{overlap}, \nolinkurl{overlap_plancherel} & Plane waves, Fourier overlap continuity, and Plancherel identity (Lemma~\ref{lem:plancherel}). \\
+\nolinkurl{Moments.lean} & 86 & \nolinkurl{ballMass}, \nolinkurl{meanGap}, \nolinkurl{mean_power}, \nolinkurl{first_moment}, \nolinkurl{second_moment} & Ball volume scaling and exact radial first and second moments (Lemma~\ref{lem:moments}). \\
+\nolinkurl{Radius.lean} & 101 & \nolinkurl{radius_price} & Logarithmic decay, SOS polynomial comparison, and radial bound (Lemmas~\ref{lem:radius-decay}--\ref{lem:price-poly}, Prop.~\ref{prop:radius-price}). \\
+\nolinkurl{Lens.lean} & 96 & \nolinkurl{lens_price} & Midpoint shift, parallelogram inclusion, and uniform lens estimate (Theorem~\ref{thm:lens}). \\
+\nolinkurl{OverlapBound.lean} & 81 & \nolinkurl{energy}, \nolinkurl{diag_eq}, \nolinkurl{square_bound} & Shifted energy kernel, shear change of variables, and Hilbert--Schmidt bound (Prop.~\ref{prop:hs}). \\
+\nolinkurl{Sampling.lean} & 103 & \nolinkurl{finite_sample} & Abstract i.i.d.\ probabilistic discretization with $O(1/n)$ diagonal error (Lemma~\ref{lem:sample}). \\
+\nolinkurl{Frequency.lean} & 74 & \nolinkurl{frequency_sample} & Instantiation on uniform $B_R$ measure at $t = W/(4\delta)$ (Prop.~\ref{prop:freq-sample}). \\
+\nolinkurl{Waves.lean} & 90 & \nolinkurl{energy_hermitian}, \nolinkurl{trial}, \nolinkurl{trial_smooth}, \nolinkurl{trial_derivative}, \nolinkurl{trial_int} & Hermitian kernel symmetry, smoothness, derivatives, and $L^2(\Omega)$ integrability (Section~\ref{sec:kernel}). \\
+\nolinkurl{Forms.lean} & 97 & \nolinkurl{rayleigh} & Exact mass and gradient forms and Rayleigh strict inequality (Prop.~\ref{prop:rayleigh}). \\
+\nolinkurl{Positive.lean} & 95 & \nolinkurl{positive_space} & Quadratic trace minorant and spectral positive-subspace extraction (Lemma~\ref{lem:trace-minorant}, Prop.~\ref{prop:pos-space}). \\
+\nolinkurl{Counting.lean} & 84 & \nolinkurl{neumann_quarter} & Assembly of the full variational trial-space theorem (Theorem~\ref{thm:main}). \\
+\midrule
+\textbf{Total} & \textbf{1,016} & \textbf{31 public theorems} & \textbf{Pure Mathlib closure} \\
+\bottomrule
+\end{tabular}
+\caption{Module architecture of the Lean~4 formalization at pinned commit \nolinkurl{45fecde3c061532d244bc91db44a8f0bf54636e1}.}
+\label{tab:modules}
+\end{table}
+
+\paragraph{Verification and formalization scope.}
+At commit \nolinkurl{45fecde3c061532d244bc91db44a8f0bf54636e1}, verification combines three complementary checks:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \nolinkurl{lake build TruthMines.NeumannCount.Counting} compiles all $11$ modules inside the Lean~4 kernel with zero errors.
+  \item \nolinkurl{python3 tools/verify_lean.py --compiled --json TruthMines/NeumannCount/*.lean} audits all $11$ files and all $31$ public theorems in the compiled environment, confirming that every theorem depends exclusively on the three standard Lean axioms \nolinkurl{[propext, Classical.choice, Quot.sound]} with no external verifiers.
+  \item Independently, a source-level static scan (\nolinkurl{grep}) across all $11$ files confirms zero occurrences of \nolinkurl{sorry}, \nolinkurl{admit}, \nolinkurl{axiom}, \nolinkurl{native_decide}, \nolinkurl{unsafe}, \nolinkurl{implemented_by}, or \nolinkurl{extern}, and direct \nolinkurl{#print axioms} queries on \nolinkurl{TruthMines.NeumannCount.neumann_quarter} and $10$ core intermediate theorems (\nolinkurl{frequency_sample}, \nolinkurl{finite_sample}, \nolinkurl{square_bound}, \nolinkurl{lens_price}, \nolinkurl{radius_price}, \nolinkurl{overlap_plancherel}, \nolinkurl{first_moment}, \nolinkurl{second_moment}, \nolinkurl{rayleigh}, and \nolinkurl{positive_space}) report the same standard axiom set.
+\end{enumerate}
+In Lean, the ambient space is \nolinkurl{Space d := EuclideanSpace} $\R$ \nolinkurl{(Fin d)} endowed with its Borel measurable space, so \nolinkurl{MeasurableSet} $\Omega$ encodes Borel measurability; the partial derivative $\partial_\ell u(x)$ is formalized as the Fr\'echet derivative \nolinkurl{fderiv} $\R$ \nolinkurl{u x (EuclideanSpace.single l 1)}; and the volumes of $\Omega$ and the unit ball are expressed via \nolinkurl{volume.real}.
+As noted in Section~\ref{sec:intro}, \nolinkurl{neumann_quarter} formalizes Theorem~\ref{thm:main} directly (quantifying over smooth functions $f_0, \dots, f_k \in C^\infty(\R^d, \C)$ without exposing the plane-wave expansion in its return type); the null-set extension to general Lebesgue measurable sets and Corollary~\ref{cor:spectral} via~\cite[Theorem~XIII.2]{reedsimon1978} are immediate classical deductions and are not formalized as separate Lean theorems.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

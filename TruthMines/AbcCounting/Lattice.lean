@@ -1,4 +1,4 @@
-import TruthMines.AbcCounting.Division
+import TruthMines.AbcCounting.DivisorSum
 
 /-!
 # Many points of a congruence lattice in a square
@@ -9,7 +9,7 @@ Subtract any one point of that fiber. The translated points are
 distinct and meet all the divisibilities, although entries may vanish.
 -/
 
-open Real Finset
+open Real Finset TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

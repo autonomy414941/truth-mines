@@ -8,7 +8,7 @@ a positive second coordinate even for the zero residue. Its common
 divisor is coprime to the modulus for every primitive input.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

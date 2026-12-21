@@ -9,7 +9,7 @@ bounded by total gains along the full word. This remains true when the
 other accounts rise in the same step.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

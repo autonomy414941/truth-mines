@@ -16,7 +16,7 @@ and for the product of degree and height.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
 open scoped Classical
 attribute [local instance] primes_fact
 

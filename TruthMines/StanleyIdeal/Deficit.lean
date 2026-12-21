@@ -17,7 +17,7 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open NonpartitionableBall StanleyDeficit
+open Core.Combinatorics StanleyDeficit
 
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
   {K : Set (Finset V)} {r : ℕ}
@@ -31,7 +31,7 @@ theorem to_power (hk : Complex K) {Q : Set (Finset (I × V) × Finset (I × V))}
     exact hk.2 _ (ht i) _ fun v hv => mem_row.mpr (hu (mem_row.mp hv))
   obtain ⟨P, hp, he⟩ := lift_partition hc h
   have eq (a : I × V → ℕ) : supp a ∈ power I K ↔ Standard K a := by
-    simp only [power, Set.mem_ofPred_eq, row, mem_supp, Standard]
+    simp only [power, Set.mem_ofPred_eq, row, prodRow, mem_supp, Standard]
   exact ⟨P, ⟨fun p h₁ a h₂ => (eq a).mp (hp.1 p h₁ a h₂),
     fun a h₁ => hp.2 a ((eq a).mpr h₁)⟩, he⟩
 

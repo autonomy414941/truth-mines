@@ -8,24 +8,15 @@ last coordinate of the seed. Both squared parameters can be removed
 by Bézout's identity.
 -/
 
-namespace SquarefulTriples.Form
-
-def weight (f : Form) := f.a * f.b * f.c
-
-lemma weight_pos (f : Form) : 0 < f.weight := Nat.mul_pos (Nat.mul_pos f.ha f.hb) f.hc
-
-lemma weight_dvd (f : Form) : f.a ∣ f.weight ∧ f.b ∣ f.weight ∧ f.c ∣ f.weight :=
-  ⟨dvd_mul_of_dvd_left (dvd_mul_right _ _) _,dvd_mul_of_dvd_left (dvd_mul_left _ _) _,
-    dvd_mul_left _ _⟩
-
-namespace Seed
+namespace SquarefulTriples.Form.Seed
 
 variable {f : Form} (s : Seed f) {u : Dir}
 
 def bound : ℕ := 2*f.weight*s.p.z.toNat^3
 
 lemma bound_cast : (s.bound : ℤ) = 2 * f.a * f.b * f.c * s.p.z^3 := by
-  simp only [bound,weight,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_pow,Int.toNat_of_nonneg s.pos.le]
+  simp only [bound, TruthMines.Core.NumberTheory.Campana.Form.weight, Nat.cast_mul, Nat.cast_ofNat,
+    Nat.cast_pow, Int.toNat_of_nonneg s.pos.le]
   ring
 
 lemma bound_pos : 0 < s.bound := Nat.mul_pos (Nat.mul_pos (by decide)
@@ -71,5 +62,4 @@ theorem content_dvd_bound (hu : Canonical u) : (s.raw u).content ∣ s.bound := 
     rw [he]
     exact dvd_add (dvd_mul_of_dvd_right hd _) (dvd_mul_of_dvd_right hz _)
 
-end Seed
-end SquarefulTriples.Form
+end SquarefulTriples.Form.Seed

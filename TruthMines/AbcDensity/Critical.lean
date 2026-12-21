@@ -11,7 +11,7 @@ handled by a second tilt. Larger radical products force a conic
 with small product of the squarefree coefficients.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

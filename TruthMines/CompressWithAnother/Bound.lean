@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Real.Sqrt
 import TruthMines.CompressWithAnother.Tradeoff
+import TruthMines.CompressWithAnother.QuarterBalance
 
 /-!
 # An upper bound for the compress-with-another threshold
@@ -11,7 +12,7 @@ This is a partial result toward [Szykuła, Conjecture 6](https://arxiv.org/abs/2
 which asks for a linear bound.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.CompressWithAnother
 
@@ -97,6 +98,65 @@ theorem compress_with_another_priced (ε : ℝ) (hε : 0 < ε) :
     linarith only [(div_lt_iff₀ hε).mp hk]
   exact ((mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hw) hk'.le).trans hu).trans
     (mul_le_mul_of_nonneg_right hc (sq_nonneg _))
+
+private lemma quarter_optimize {k n c r l m D C : ℝ}
+    (hk : 0 < k) (hc : 0 ≤ c) (hn : 0 ≤ n) (hC : C ≤ n)
+    (hD : 0 ≤ D) (hlarge : k*(4*D+2) ≤ n) (hr : r+c=n) (hl : l ≤ D*n)
+    (hprice : m ≤ (31/57 : ℝ)*(r*n+4*l) + (5496311/581981400 : ℝ)*n^2+2*n)
+    (hsmall : 2*k*m ≤ k*c^2+n^2+C*n) :
+    k*m ≤ (k*(2051/10000 : ℝ)+1)*n^2 := by
+  by_cases h : (1601/2500 : ℝ)*n ≤ c
+  · have hR : r ≤ (899/2500 : ℝ)*n := by linarith only [h,hr]
+    have hM : r*n+4*l ≤ (899/2500 : ℝ)*n^2+4*D*n := by
+      linarith only [mul_le_mul_of_nonneg_right hR hn,hl]
+    have hb : (31/57 : ℝ)*(899/2500)+(5496311/581981400) ≤ (2051/10000 : ℝ) := by
+      norm_num
+    have hU : m ≤ (2051/10000 : ℝ)*n^2+(4*D+2)*n := by
+      linarith only [hprice, mul_le_mul_of_nonneg_left hM (by norm_num :
+        (0:ℝ) ≤ 31/57), mul_le_mul_of_nonneg_right hb (sq_nonneg n),
+        mul_nonneg hD hn]
+    linarith only [mul_le_mul_of_nonneg_left hU hk.le, mul_le_mul_of_nonneg_right hlarge hn]
+  · have hc₂ : c^2 ≤ ((1601/2500 : ℝ)*n)^2 := pow_le_pow_left₀ hc (le_of_not_ge h) 2
+    have hb : (1601/2500 : ℝ)^2 ≤ 2*(2051/10000 : ℝ) := by norm_num
+    have hu : c^2 ≤ (2*(2051/10000 : ℝ))*n^2 := by
+      calc
+        _ ≤ ((1601/2500 : ℝ)*n)^2 := hc₂
+        _ = (1601/2500 : ℝ)^2*n^2 := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right hb (sq_nonneg n)
+    linarith only [hsmall, mul_le_mul_of_nonneg_left hu hk.le, mul_le_mul_of_nonneg_right hC hn]
+
+/-- **Compressing a prescribed state with another.** In every sufficiently large
+strongly connected synchronizing DFA, any specified state can be merged with
+a different input state in at most `(0.2051+ε)n²` letters. The choice of
+sufficient size is uniform over the automaton and its alphabet. -/
+theorem compress_with_another_quarter_priced (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α),
+      A.IsSynchronizing → A.IsStronglyConnected → N ≤ Fintype.card Q →
+      ∀ q : Q, ∃ (p : Q) (w : List α), p ≠ q ∧ A.eval p w = A.eval q w ∧
+        (w.length : ℝ) ≤ (2051/10000 + ε) * (Fintype.card Q : ℝ)^2 := by
+  obtain ⟨k, hk⟩ := exists_nat_gt (1/ε)
+  have hk' : 0 < (k : ℝ) := lt_trans (by positivity) hk
+  have hkpos : 0 < k := Nat.cast_pos.mp hk'
+  obtain ⟨D,C,hDC⟩ := short_image_pair_tradeoff k hkpos
+  refine ⟨max 2 (max C (k*(4*D+2))), ?_⟩
+  intro Q α _ _ A hsync hsc hN q
+  let : Nonempty Q := ⟨q⟩
+  obtain ⟨hn, hmore⟩ := max_le_iff.mp hN
+  obtain ⟨hC, hD⟩ := max_le_iff.mp hmore
+  obtain ⟨T,p,w,hT,hp,he,hw⟩ := last_isolated hsync hn q
+  obtain ⟨v,c,hv,hcard,hsmall⟩ := hDC A hsync hsc hn q T hT
+  have hprice := hT.quarter_rank_price_bound hsync hsc hn v
+  have hu := quarter_optimize (r := #(A.image univ v)) (c := c) (n := Fintype.card Q)
+    (l := v.length) (D := D) (C := C) (m := ((T+1 : ℕ) : ℝ)) hk'
+    (by positivity) (by positivity) (by exact_mod_cast hC) (by positivity) (by exact_mod_cast hD)
+    (by exact_mod_cast hcard) (by exact_mod_cast hv) hprice (by exact_mod_cast hsmall)
+  refine ⟨p,w,hp,he,?_⟩
+  apply le_of_mul_le_mul_left _ hk'
+  rw [← mul_assoc]
+  have hkε : (k : ℝ)*(2051/10000 : ℝ)+1 ≤ k*(2051/10000+ε) := by
+    linarith only [(div_lt_iff₀ hε).mp hk]
+  exact ((mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hw) hk'.le).trans hu).trans
+    (mul_le_mul_of_nonneg_right hkε (sq_nonneg _))
 
 /-- The earlier coefficient follows from the improved bound. -/
 theorem compress_with_another (ε : ℝ) (hε : 0 < ε) :

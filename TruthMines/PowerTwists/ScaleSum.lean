@@ -4,7 +4,7 @@ import TruthMines.PowerTwists.Decay
 # Summing all dyadic scales with sharp logarithmic order
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -1,3 +1,4 @@
+import TruthMines.Core.Verification.SignedKernelEngine
 import TruthMines.UnitDistanceDensity4D.IntervalChecker
 import TruthMines.UnitDistanceDensity2D.GraphChecker
 
@@ -14,7 +15,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity2D
 
-open TruthMines.UnitDistanceDensity4D
+open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel TruthMines.UnitDistanceDensity4D
 
 def T_TAIL_1024 : Nat := 4194304
 def T_SPLIT_1024 : Nat := 1048576
@@ -137,15 +138,8 @@ def evalJ0SmallHi (zLo : Nat) : SInt :=
   let oddLo := Nat.div (Nat.mul zLo oLo) B_HI
   sDiffNat (Nat.add eHi REM30_J0) oddLo
 
-@[inline] def sLeB (a b : SInt) : Bool :=
-  match a.neg, b.neg with
-  | true, false => true
-  | false, true => Nat.beq a.mag 0 && Nat.beq b.mag 0
-  | false, false => Nat.ble a.mag b.mag
-  | true, true => Nat.ble b.mag a.mag
-
-@[inline] def sMin2D (a b : SInt) : SInt := if sLeB a b then a else b
-@[inline] def sMax2D (a b : SInt) : SInt := if sLeB a b then b else a
+@[inline] def sMin2D (a b : SInt) : SInt := if sLe a b then a else b
+@[inline] def sMax2D (a b : SInt) : SInt := if sLe a b then b else a
 
 @[inline] def checkSqrt1024 (tNum1024 s24 : Nat) : Bool :=
   let target := Nat.mul SHIFT46_2D tNum1024
@@ -213,10 +207,7 @@ def evalRadii2DLoop (tNum1024 t2 s24 : Nat) : List RadiusEntry2D → SInt → Bo
     let (ok, term) := evalRadius2DLb tNum1024 t2 s24 e
     if !ok then (false, sZero)
     else
-      let acc' := sAdd acc term
-      SInt.casesOn (motive := fun _ => Bool × SInt) acc' fun ng mg =>
-        strictNat mg (false, sZero) fun mgS =>
-          evalRadii2DLoop tNum1024 t2 s24 es ⟨ng, mgS⟩
+      withStrictSInt (sAdd acc term) (evalRadii2DLoop tNum1024 t2 s24 es)
 
 def evalProfile2DEndpointLb (c0Minus1 : Nat) (rads : List RadiusEntry2D)
     (tNum1024 s24 : Nat) : Bool × SInt :=

@@ -14,7 +14,7 @@ detects this even when n is divisible by p.
 
 namespace TruthMines.TotallyPadic
 
-open Core.NumberTheory.Arith Polynomial Finset
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Polynomial Finset
 open scoped Classical
 attribute [local instance] primes_fact
 

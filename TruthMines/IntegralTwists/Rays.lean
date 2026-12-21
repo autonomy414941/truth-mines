@@ -8,7 +8,7 @@ local root counts. If there is a symmetry of the twist labels only
 the positive ray contributes to the leading term.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

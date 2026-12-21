@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.WeightedVariance
+public import TruthMines.Core.Analysis.WeightedVariance
 public import TruthMines.CyclicPhaseMomentMatching.Representation
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Tactic.FieldSimp

@@ -1,10 +1,10 @@
 import TruthMines.UnitDistanceDensity6D.BesselFixedPoint
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Bessel-Hankel Interval Checker for `ℝ¹⁸`
 
-Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.KernelFixedPoint`, using pure
+Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.Verification.KernelFixedPoint`, using pure
 `Nat` / `Bool` / `List` primitives) for the 18D unit-distance-avoiding dual certificate:
 
 1. Exact rational planar coordinates `(x_i, y_i) / coordDen ∈ ℚ²` and exact rational pairwise

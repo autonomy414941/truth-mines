@@ -17,7 +17,7 @@ namespace TruthMines.NonpartitionableSphere
 
 open Finset
 
-open NonpartitionableBall StanleyIdeal
+open Core.Combinatorics StanleyIdeal
 
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
   {K : Set (Finset V)} {a : Finset V} {s : Finset (I × V)} {t : Finset (Option I × V)}

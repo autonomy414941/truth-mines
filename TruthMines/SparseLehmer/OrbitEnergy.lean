@@ -15,7 +15,7 @@ use all nontrivial twists at once.
 
 namespace TruthMines.SparseLehmer
 
-open Real Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.LogKernel Real Polynomial Finset
 
 def logMass (s : Finset O) (φ : O →+* ℂ) : ℝ := ∑ x ∈ s, cost (φ x)
 

@@ -4,7 +4,7 @@ import TruthMines.UnitDistanceDensity6D.Defs
 # Compact Distance-Gap Thickening and Periodic Torus Embedding in `ℝ⁶`
 
 This module instantiates the dimension-generic periodization layer from
-`TruthMines.Core.EuclideanPeriodization` at dimension `d = 6`.
+`TruthMines.Core.Geometry.EuclideanPeriodization` at dimension `d = 6`.
 -/
 
 set_option autoImplicit false

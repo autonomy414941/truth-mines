@@ -15,7 +15,7 @@ allows transfer to a much smaller smoothing parameter at logarithmic cost.
 
 namespace TruthMines.SparseLehmer
 
-open Real Finset
+open Core.NumberTheory.MahlerMeasure.LogKernel Real Finset
 open scoped ComplexConjugate
 
 private lemma log_three {x a b c L : ℝ} (hx : 0 ≤ x) (ha : 0 < a) (hab : a ≤ b)

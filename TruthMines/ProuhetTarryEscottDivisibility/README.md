@@ -43,7 +43,7 @@ monic polynomials of degree $k+1$ with simple roots. In particular there
 are such ideal pairs for *every prime and every positive size*. For
 $T(p,s)\le k<p^s$ this gives the exact set of possible nonzero constants.
 See `Padic.all_sizes`, `Padic.exists_pair` and `Padic.constant_iff` in
-[AllSizes.lean](AllSizes.lean). The shared [Vieta–Newton identities](../Core/IdealPte.lean)
+[AllSizes.lean](AllSizes.lean). The shared [Vieta–Newton identities](../Core/Algebra/IdealPte.lean)
 give the equal power sums from the polynomial identity. The existence of
 nontrivial integer pairs at size eleven remains open.
 
@@ -201,7 +201,7 @@ The entry point is [Divisibility.lean](Divisibility.lean).
    discrepancy divisible by 4 and nonzero modulo 8 forces another in the
    sibling class. Its even size makes the outside factor constant modulo 4.
    Vanishing of two Taylor coefficients then forces divisibility by 8.
-7. [Core/MixedDifferences](../Core/MixedDifferences.lean) gives both the
+7. [Core/Algebra/MixedDifferences](../Core/Algebra/MixedDifferences.lean) gives both the
    exact and finite-precision transfer for integer-valued functionals.
    [PadicTransfer](PadicTransfer.lean) uses integer representatives at
    sufficiently high precision, allowing for the denominators of every

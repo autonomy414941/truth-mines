@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.StanleyLimits
 
-open Finset Function StanleyDeficit AnalyticSpread
+open Finset Function Core.Combinatorics
 
 variable {W : Type} [Fintype W]
 

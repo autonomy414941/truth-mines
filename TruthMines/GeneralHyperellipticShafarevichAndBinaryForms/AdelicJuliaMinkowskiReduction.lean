@@ -3,7 +3,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
 import Mathlib.NumberTheory.NumberField.Discriminant.Basic
-import TruthMines.Core.MinkowskiFractionalIdealAndCovering
+import TruthMines.Core.NumberTheory.MinkowskiFractionalIdealAndCovering
 import TruthMines.GeneralHyperellipticShafarevichAndBinaryForms.FourRootCrossRatioSubextension
 
 /-!

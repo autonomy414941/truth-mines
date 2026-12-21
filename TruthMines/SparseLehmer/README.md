@@ -51,11 +51,11 @@ in characteristic $p$, which is impossible here.
 For the roots $x_j$ put $\xi_j=x_j/|x_j|$ and $A_n=\sum_j\xi_j^n$.
 Except in finitely many directions $\theta$, the sum of principal arguments of
 $-x_j e^{i\theta}$ has absolute value at most $(k+1)\pi$.
-[Arguments](Arguments.lean) follows the factors along the segments from $1$ to
+[Arguments](../Core/NumberTheory/MahlerMeasure/AngularBessel.lean) follows the factors along the segments from $1$ to
 $-x_j e^{i\theta}$. Each crossing of an odd multiple of $\pi/2$ by the sum yields
 a positive zero of the real part of a rotated polynomial. Descartes' rule bounds
-the number of such zeros. [Fourier coefficients](Modes.lean) and
-[Bessel's inequality](Bessel.lean) now give $\sum_{n\ge1}|A_n|^2/n^2\le((k+1)\pi)^2$.
+the number of such zeros. [Fourier coefficients](../Core/NumberTheory/MahlerMeasure/AngularBessel.lean) and
+[Bessel's inequality](../Core/NumberTheory/MahlerMeasure/AngularBessel.lean) now give $\sum_{n\ge1}|A_n|^2/n^2\le((k+1)\pi)^2$.
 
 Put $\varepsilon=1/(100m^3)$, $t=\varepsilon/d$, $b=k/d$, and
 
@@ -80,7 +80,7 @@ the degree after division by $d$.
 Set $u_j=e^{-t}x_j/\max(1,|x_j|)^2$ and let
 $E_{a,c}=-\sum_{i,j}\log |1-u_i^a\overline{u_j^c}|$.
 The [logarithm series](Energy.lean) expresses the quadratic form as a sum
-of squares. [Chordal comparison](Kernel.lean) and [integral products](Products.lean)
+of squares. [Chordal comparison](../Core/NumberTheory/MahlerMeasure/LogarithmicKernel.lean) and [integral products](Products.lean)
 give the following [entry estimates](OrbitEnergy.lean).
 
 * For $a\ne c$, the two powered orbits are disjoint by transitivity and $H>0$.

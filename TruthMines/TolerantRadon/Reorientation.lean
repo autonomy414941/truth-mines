@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.AntipodalShattering
+public import TruthMines.Core.Combinatorics.AntipodalShattering
 public import Mathlib.Combinatorics.Matroid.Circuit
 public import Mathlib.Data.ENat.Lattice
 

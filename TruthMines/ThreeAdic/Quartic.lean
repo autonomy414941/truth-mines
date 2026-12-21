@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ThreeAdic.Circle
-public import TruthMines.TotallyPadic.Lower
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 
 /-!
 # The 3-adic nonintegral upper bound
@@ -15,36 +15,23 @@ roots is zero or torsion, by the relative Frobenius estimate.
 
 namespace TruthMines.ThreeAdic
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real Polynomial
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real Polynomial
 open scoped Classical
 
-private def L (x : A) (v : Emb A) := v.logsAff (fun _ : Unit ↦ x)
-
-private lemma L_eq (x : A) (v : Emb A) : L x v = log (size v x) := by
-  apply le_antisymm
-  · apply v.logsAff_le (log_nonneg (le_max_left ..))
-    intro _
-    rw [exp_log (show 0 < max 1 (v.abv x) by positivity)]
-    exact le_max_right ..
-  · apply (log_le_iff_le_exp (size_pos ..)).mpr
-    exact max_le (one_le_exp (v.logsAff_nonneg Set.finite_range_const))
-      (v.abv_le_exp_logsAff Set.finite_range_const ())
-
 private lemma arch_zero {v : Emb A} {x : A} (h : v.abv x = 1) :
-    L x v + L x⁻¹ v = 0 := by
-  simp [L_eq,size,h]
+    localHeight x v + localHeight x⁻¹ v = 0 := by
+  simp [local_eq, h]
 
 private lemma total_height {s t x y : A} (hs : 3*s^2+2*s = 7) (ht : 3*t^2+2*t = 7)
     (hsum : 3*(s+t) = -2) (hprod : 3*s*t = -7)
     (hx : x^2-s*x+1 = 0) (hy : y^2-t*y+1 = 0) :
     (height x + height x⁻¹) + (height y + height y⁻¹) ≤ log 3 := by
-  have hh (z : A) : light (L z) := light_logsAff Set.finite_range_const
-  have he (z : A) : mean A (L z) = height z := mean_logsAff Set.finite_range_const
+  have hh (z : A) : light (localHeight z) := light_logsAff Set.finite_range_const
   have H := mean_mono ((light_log (3:A)).add (((hh x).add (hh x⁻¹)).add ((hh y).add (hh y⁻¹))))
     (light_arch (log 3))
-  suffices hs' : ∀ v : Emb A, log (v.abv 3) + ((L x v + L x⁻¹ v) +
-      (L y v + L y⁻¹ v)) ≤ v.arch (log 3) by
-    simpa only [mean_add, product_formula, zero_add, mean_arch, he] using H hs'
+  suffices hs' : ∀ v : Emb A, log (v.abv 3) + ((localHeight x v + localHeight x⁻¹ v) +
+      (localHeight y v + localHeight y⁻¹ v)) ≤ v.arch (log 3) by
+    simpa only [mean_add, product_formula, zero_add, mean_arch, mean_local] using H hs'
   intro v
   by_cases hv : v.base = none
   · rw [arch_zero (trace_circle hs hx hv), arch_zero (trace_circle ht hy hv), arch,
@@ -61,7 +48,7 @@ private lemma total_height {s t x y : A} (hs : 3*s^2+2*s = 7) (ht : 3*t^2+2*t = 
   have ht' := log_le_log (mul_pos hz (mul_pos (h4 x) (h4 y))) h2
   rw [log_mul hz.ne' (mul_pos (h4 x) (h4 y)).ne', log_mul (h4 x).ne' (h4 y).ne',
     log_mul (h3 x).ne' (h3 x⁻¹).ne', log_mul (h3 y).ne' (h3 y⁻¹).ne',log_one] at ht'
-  simpa only [L_eq,arch,ite_eq_right hv] using ht'
+  simpa only [local_eq, size, arch, ite_eq_right hv] using ht'
 
 private lemma frobenius_nonzero {s x : A} (hs : 3*s^2+2*s = 7)
     (hx : x^2-s*x+1 = 0) : x^3 ≠ x := by

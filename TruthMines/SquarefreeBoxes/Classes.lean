@@ -27,21 +27,21 @@ variable {τ : Type} {p : Poly τ} {t : τ → ℕ} {H Z ε C : ℝ}
 theorem ClassBound.modulus (h : ClassBound p t H ε C)
     (hZ : 0 < Z) (hZH : Z ≤ H) {b : ℕ} (hb : 0 < b)
     {r : ℤ[X]} (hr : ∀ (b n : ℕ), (b : ℤ)^2 ∣ (fibre p t).eval (n : ℤ) →
-      b ∣ PolynomialPowerFree.value r n)
+      b ∣ TruthMines.Core.NumberTheory.PowerFree.value r n)
     (s : Finset ℕ) (hs : ∀ i ∈ s, 0 < i ∧ (i : ℝ) ≤ H)
     (hc : ∀ i ∈ s, Candidate (fibre p t) Z b i) :
-    Z * #s ≤ PolynomialPowerFree.rho r b * (C * H ^ (1 + ε)) := by
+    Z * #s ≤ TruthMines.Core.NumberTheory.PowerFree.rho r b * (C * H ^ (1 + ε)) := by
   let f := r
-  let u := (range b).filter (fun i => b ∣ PolynomialPowerFree.value f i)
-  have he : PolynomialPowerFree.rho r b * (C * H ^ (1 + ε)) =
+  let u := (range b).filter (fun i => b ∣ TruthMines.Core.NumberTheory.PowerFree.value f i)
+  have he : TruthMines.Core.NumberTheory.PowerFree.rho r b * (C * H ^ (1 + ε)) =
       ∑ _j ∈ u, C * H ^ (1 + ε) := by
-    rw [PolynomialPowerFree.rho_eq_card, sum_const, nsmul_eq_mul]
+    rw [TruthMines.Core.NumberTheory.PowerFree.rho_eq_card, sum_const, nsmul_eq_mul]
   rw [he]
   refine count_by s u Z (fun _ => C * H ^ (1 + ε)) (fun i j => i ≡ j [MOD b]) ?_ ?_
   · intro i hi
     have hh := Nat.mod_modEq i b
     exact ⟨i%b, mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt i hb),
-      (PolynomialPowerFree.same_residue f hh).mpr (hr _ _ (hc i hi).1)⟩, hh.symm⟩
+      (TruthMines.Core.NumberTheory.PowerFree.same_residue f hh).mpr (hr _ _ (hc i hi).1)⟩, hh.symm⟩
   · intro j _ r hr heq
     refine h b Z hb hZ hZH r (fun i hi => hs i (hr hi)) ?_
       (fun hbZ i hi => (hc i (hr hi)).2 hbZ)

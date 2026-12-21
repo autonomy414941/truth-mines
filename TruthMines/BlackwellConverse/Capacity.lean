@@ -19,6 +19,8 @@ noncomputable section
 namespace TruthMines.BMC
 
 open Real Converse
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- If the sum of the two rates is at least `2 * (0.639083 + γ)` bits per
 use, the probability of joint success is at most `exp (-n * γ² / 1024)`. -/

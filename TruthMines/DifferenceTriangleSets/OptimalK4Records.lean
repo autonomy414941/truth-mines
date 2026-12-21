@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
-public import TruthMines.Core.DifferencePacking
+public import TruthMines.Core.Combinatorics.DifferencePacking
 public import TruthMines.DifferenceTriangleSets.Defs
 public import TruthMines.DifferenceTriangleSets.LayerDualityAndLowerBounds
 public import TruthMines.DifferenceTriangleSets.WildKotzigCompositionAndHoscMemory

@@ -1,7 +1,7 @@
-import TruthMines.Core.SphericalDualLP
-import TruthMines.Core.SphericalBesselHorner
-import TruthMines.Core.TrigHornerSoundness
-import TruthMines.Core.BesselIntervalSoundness
+import TruthMines.Core.Verification.SphericalDualLP
+import TruthMines.Core.Verification.SphericalBesselHorner
+import TruthMines.Core.Verification.TrigHornerSoundness
+import TruthMines.Core.Verification.BesselIntervalSoundness
 import TruthMines.UnitDistanceDensity25D.IntervalChecker
 import TruthMines.UnitDistanceDensity25D.SphericalProfiles
 import TruthMines.UnitDistanceDensity25D.SpectralDual

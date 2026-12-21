@@ -1,65 +1,23 @@
 module
 
-public import TruthMines.VanDerWaerdenFiveColours.Bases
+public import TruthMines.Core.Combinatorics.VanDerWaerden.Palette
+public meta import Lean.Elab.Term
 
 /-!
 # Character blocks for the multicolour bounds
 
 The plain blocks are from Kim, arXiv:2610.32000, §5. At lengths 27 and 28 we
-also use a five-label block of period 3155. It uses the character of
-order five modulo 631, subtracting the argument modulo five.
+also use a five-label block of period 3155 (`twist_block` on the character of
+order five modulo 631).
 -/
 
 @[expose] public section
 
 namespace TruthMines.VanDerWaerdenJacobi
 
-open VanDerWaerden17
-open VanDerWaerdenFiveColours (rows table)
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
-/-- Subtracting the argument from the label multiplies the period by
-the prime label count, provided all slopes pass the window test. -/
-theorem twist_block {p h k u : ℕ} {w : ℕ → ℕ}
-    (win : Windows p h h w k u) (g : Generator p u) (hh : h.Prime)
-    (co : h.Coprime p) (le : h ≤ k) : Polychromatic (h*p) h k := by
-  have : Fact h.Prime := ⟨hh⟩
-  let m := fun a => (label h hh.pos w (a%p)).val
-  let f := fun a => (m a : ZMod h) - a
-  refine ⟨fun a => ⟨(f a).val, ZMod.val_lt _⟩, ?_, ?_⟩
-  · intro a
-    apply Fin.ext
-    have e : f (a%(h*p)) = f a := by
-      unfold f m
-      rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left p h),
-        ← ZMod.natCast_mod (a%(h*p)) h, Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right h p),
-        ZMod.natCast_mod]
-    exact congrArg ZMod.val e.symm
-  intro a d hd c
-  suffices hit : ∃ i < k, f (a+i*d) = (c.val : ZMod h) by
-    obtain ⟨i, hi, e⟩ := hit
-    exact ⟨i, hi, Fin.ext ((congrArg ZMod.val e).trans (ZMod.val_natCast_of_lt c.isLt))⟩
-  by_cases z : d%p = 0
-  · have dn : (d : ZMod h) ≠ 0 := by
-      intro e
-      have dh : d%h = 0 := by rw [← ZMod.val_natCast, e, ZMod.val_zero]
-      exact hd (Nat.mod_eq_zero_of_dvd (co.mul_dvd_of_dvd_of_dvd
-        (Nat.dvd_of_mod_eq_zero dh) (Nat.dvd_of_mod_eq_zero z)))
-    let i : ZMod h := (f a - c.val)/d
-    have fixed : m (a+i.val*d) = m a := by
-      unfold m
-      rw [Nat.add_mod, Nat.mul_mod, z, Nat.mul_zero, Nat.zero_mod, Nat.add_zero, Nat.mod_mod]
-    refine ⟨i.val, Nat.lt_of_lt_of_le i.val_lt le, ?_⟩
-    unfold f
-    rw [fixed, Nat.cast_add, Nat.cast_mul, ZMod.natCast_zmod_val, ← sub_sub,
-      show i * d = f a - c.val from div_mul_cancel₀ _ dn]
-    exact sub_sub_cancel (f a) _
-  obtain ⟨i, hi, _, bit⟩ := win.progression g a d z (d%h) (Nat.mod_lt _ hh.pos)
-    ((c.val+a)%h) (Nat.mod_lt _ hh.pos)
-  refine ⟨i, hi, ?_⟩
-  unfold f m
-  rw [label_of_bit win.unique hh.pos (Nat.mod_lt _ hh.pos) bit, ZMod.natCast_mod,
-    Nat.cast_add, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod,
-    Nat.cast_add, Nat.cast_mul, add_assoc, add_sub_cancel_right]
+export TruthMines.Core.Combinatorics.VanDerWaerden (twist_block)
 
 private noncomputable def cubic20 := rows (by_elab return table 77431 3 3)
 
@@ -120,7 +78,8 @@ theorem quartic_28 : Polychromatic 37049 4 28 :=
 theorem quintic_27 : Polychromatic 3155 5 27 :=
   twist_block (check_sound (p := 631) (g := 3) (n := 10) (w := quintic20)
     (by decide) (by decide +kernel))
-    (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide) (by decide) (by decide)
+    (certify (by decide) (by decide +kernel) (by decide +kernel))
+    (by decide) (by decide) (by decide)
 
 private noncomputable def sextic27 := rows (by_elab return table 1447 6 3)
 

@@ -18,6 +18,7 @@ namespace TruthMines.BMC.Corner
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
 
 variable {Ω X Y J : Type} [Fintype Ω] {P : Point}
   {x : Ω → X} {y : Ω → Y} {f : Ω → J} {t r s : ℝ}

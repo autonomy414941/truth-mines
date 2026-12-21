@@ -5,6 +5,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TruthMines.CernyCubicResetBound.PinFranklAndAvoiding
+import TruthMines.Core.Automata.MergeGraph
 
 /-!
 # Merge Graphs, Degree Transport, Dyadic AP Plateau Prefix Bound, and Singularity-Free Block Cap
@@ -26,6 +27,8 @@ synchronizing DFAs:
 
 namespace TruthMines.CernyCubicResetBound
 
+open TruthMines.Core.Automata
+
 open scoped BigOperators
 
 /-! ### Bounded monotone calm-step pigeonhole lemma -/
@@ -43,185 +46,63 @@ lemma mono_le_of_step {seq : ℕ → ℕ} (hStep : ∀ k : ℕ, seq k ≤ seq (k
       · exact le_rfl
       · exact (ih (Nat.le_of_lt_succ hLt)).trans (hStep prev)
 
-/-- Pigeonhole calm-step lemma: any nondecreasing sequence `seq : ℕ → ℕ` bounded above by `cap`
-admits a step among `steps ≥ 1` consecutive strides of size `stride` starting at `start` where
-`seq` increases by at most `cap / steps`. -/
-lemma exists_calm_step {seq : ℕ → ℕ} {cap steps : ℕ}
-    (hMono : ∀ k : ℕ, seq k ≤ seq (k + 1))
-    (hBound : ∀ k : ℕ, seq k ≤ cap)
-    (hStepsPos : 1 ≤ steps) (start stride : ℕ) :
-    ∃ idx < steps,
-      seq (start + (idx + 1) * stride) - seq (start + idx * stride) ≤ cap / steps := by
-  by_contra hNoCalm
-  have hEachLarge : ∀ idx < steps,
-      cap / steps + 1 ≤ seq (start + (idx + 1) * stride) - seq (start + idx * stride) := by
-    intro idx hIdx
-    have hNotLe : ¬ (seq (start + (idx + 1) * stride) - seq (start + idx * stride) ≤ cap / steps) :=
-      fun hLe => hNoCalm ⟨idx, hIdx, hLe⟩
-    omega
-  have hTelescope : ∀ count ≤ steps,
-      count * (cap / steps + 1) + seq start ≤ seq (start + count * stride) := by
-    intro count
-    induction count with
-    | zero =>
-        intro _
-        simp
-    | succ prev ih =>
-        intro hSuccLe
-        have hPrev := ih (by omega)
-        have hStepLe := mono_le_of_step hMono
-          (show start + prev * stride ≤ start + (prev + 1) * stride by
-            have : prev * stride ≤ (prev + 1) * stride :=
-              Nat.mul_le_mul_right stride (Nat.le_succ prev)
-            omega)
-        have hLarge := hEachLarge prev (by omega)
-        rw [Nat.succ_mul]
-        omega
-  have hAtSteps := hTelescope steps le_rfl
-  have hTopLe : seq (start + steps * stride) ≤ cap := hBound _
-  have hGtCap : cap < steps * (cap / steps + 1) := by
-    have hMod := Nat.mod_add_div cap steps
-    have hModLt : cap % steps < steps := Nat.mod_lt cap (by omega)
-    have hMul : steps * (cap / steps + 1) = steps * (cap / steps) + steps := by ring
-    omega
-  omega
-
 /-! ### Length-bounded merge graphs and strict edge growth -/
 
 section MergeGraphs
 
 variable {Q α : Type*}
 
-/-- Distinct states `leftState ≠ rightState` merged by a word of length at most `time`. -/
-def Automaton.AreMergedWithin (A : Automaton Q α) (time : ℕ) (leftState rightState : Q) : Prop :=
-  leftState ≠ rightState ∧
-    ∃ w : List α, w.length ≤ time ∧ A.eval leftState w = A.eval rightState w
-
-lemma Automaton.areMergedWithin_symm (A : Automaton Q α) {time : ℕ} {leftState rightState : Q}
-    (hMerged : A.AreMergedWithin time leftState rightState) :
-    A.AreMergedWithin time rightState leftState :=
-  ⟨hMerged.1.symm, let ⟨w, hwLen, hwEq⟩ := hMerged.2; ⟨w, hwLen, hwEq.symm⟩⟩
-
-lemma Automaton.not_areMergedWithin_self (A : Automaton Q α) (time : ℕ) (q : Q) :
-    ¬ A.AreMergedWithin time q q :=
-  fun h => h.1 rfl
-
-lemma Automaton.areMergedWithin_mono (A : Automaton Q α) {lowTime highTime : ℕ}
-    (hLe : lowTime ≤ highTime) {leftState rightState : Q}
-    (hMerged : A.AreMergedWithin lowTime leftState rightState) :
-    A.AreMergedWithin highTime leftState rightState :=
-  ⟨hMerged.1, let ⟨w, hwLen, hwEq⟩ := hMerged.2; ⟨w, hwLen.trans hLe, hwEq⟩⟩
-
 variable [Fintype Q]
 
-/-- Neighborhood of `center` in the length-`time` merge graph `E_time`. -/
-noncomputable def Automaton.mergeNeighbors (A : Automaton Q α) (time : ℕ) (center : Q) :
-    Finset Q :=
-  open Classical in
-  Finset.univ.filter (fun other => A.AreMergedWithin time center other)
 
-@[simp]
-lemma Automaton.mem_mergeNeighbors (A : Automaton Q α) {time : ℕ} {center other : Q} :
-    other ∈ A.mergeNeighbors time center ↔ A.AreMergedWithin time center other := by
-  classical
-  simp [Automaton.mergeNeighbors]
-
-lemma Automaton.mem_mergeNeighbors_symm (A : Automaton Q α) {time : ℕ} {leftState rightState : Q} :
-    rightState ∈ A.mergeNeighbors time leftState ↔
-      leftState ∈ A.mergeNeighbors time rightState := by
-  simp only [Automaton.mem_mergeNeighbors]
-  exact ⟨A.areMergedWithin_symm, A.areMergedWithin_symm⟩
-
-lemma Automaton.not_mem_mergeNeighbors_self (A : Automaton Q α) (time : ℕ) (q : Q) :
-    q ∉ A.mergeNeighbors time q := by
-  rw [Automaton.mem_mergeNeighbors]
-  exact A.not_areMergedWithin_self time q
-
-lemma Automaton.mergeNeighbors_mono (A : Automaton Q α) {lowTime highTime : ℕ}
-    (hLe : lowTime ≤ highTime) (center : Q) :
-    A.mergeNeighbors lowTime center ⊆ A.mergeNeighbors highTime center := by
-  intro other hMem
-  rw [Automaton.mem_mergeNeighbors] at hMem ⊢
-  exact A.areMergedWithin_mono hLe hMem
-
-/-- Degree of `center` in the length-`time` merge graph. -/
-noncomputable def Automaton.mergeDeg (A : Automaton Q α) (time : ℕ) (center : Q) : ℕ :=
-  (A.mergeNeighbors time center).card
-
-lemma Automaton.mergeDeg_mono (A : Automaton Q α) {lowTime highTime : ℕ}
+lemma _root_.TruthMines.Core.Automata.Automaton.mergeDeg_mono (A : Automaton Q α) {lowTime highTime : ℕ}
     (hLe : lowTime ≤ highTime) (center : Q) :
     A.mergeDeg lowTime center ≤ A.mergeDeg highTime center :=
   Finset.card_le_card (A.mergeNeighbors_mono hLe center)
 
-lemma Automaton.mergeDeg_le_card (A : Automaton Q α) (time : ℕ) (center : Q) :
+lemma _root_.TruthMines.Core.Automata.Automaton.mergeDeg_le_card (A : Automaton Q α) (time : ℕ) (center : Q) :
     A.mergeDeg time center ≤ Fintype.card Q := by
   simpa [Automaton.mergeDeg] using Finset.card_le_univ (A.mergeNeighbors time center)
 
-/-- Minimum degree `m_time` of the length-`time` merge graph. -/
-noncomputable def Automaton.minMergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) : ℕ :=
-  (Finset.univ.image (A.mergeDeg time)).min' (Finset.univ_nonempty.image _)
-
-/-- Maximum degree `Δ_time` of the length-`time` merge graph. -/
-noncomputable def Automaton.maxMergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) : ℕ :=
-  (Finset.univ.image (A.mergeDeg time)).max' (Finset.univ_nonempty.image _)
-
-lemma Automaton.minMergeDeg_le_mergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) (q : Q) :
-    A.minMergeDeg time ≤ A.mergeDeg time q :=
-  Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ q))
-
-lemma Automaton.mergeDeg_le_maxMergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) (q : Q) :
-    A.mergeDeg time q ≤ A.maxMergeDeg time :=
-  Finset.le_max' _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ q))
-
-lemma Automaton.exists_state_minMergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) :
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_state_minMergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) :
     ∃ q : Q, A.mergeDeg time q = A.minMergeDeg time := by
   have hMem := Finset.min'_mem (Finset.univ.image (A.mergeDeg time))
     (Finset.univ_nonempty.image _)
   rcases Finset.mem_image.mp hMem with ⟨q, -, hEq⟩
   exact ⟨q, hEq⟩
 
-lemma Automaton.exists_state_maxMergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) :
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_state_maxMergeDeg [Nonempty Q] (A : Automaton Q α) (time : ℕ) :
     ∃ q : Q, A.mergeDeg time q = A.maxMergeDeg time := by
   have hMem := Finset.max'_mem (Finset.univ.image (A.mergeDeg time))
     (Finset.univ_nonempty.image _)
   rcases Finset.mem_image.mp hMem with ⟨q, -, hEq⟩
   exact ⟨q, hEq⟩
 
-lemma Automaton.maxMergeDeg_le_card [Nonempty Q] (A : Automaton Q α) (time : ℕ) :
+lemma _root_.TruthMines.Core.Automata.Automaton.maxMergeDeg_le_card [Nonempty Q] (A : Automaton Q α) (time : ℕ) :
     A.maxMergeDeg time ≤ Fintype.card Q := by
   rcases A.exists_state_maxMergeDeg time with ⟨q, hEq⟩
   rw [← hEq]
   exact A.mergeDeg_le_card time q
 
-lemma Automaton.minMergeDeg_mono [Nonempty Q] (A : Automaton Q α) {lowTime highTime : ℕ}
+lemma _root_.TruthMines.Core.Automata.Automaton.minMergeDeg_mono [Nonempty Q] (A : Automaton Q α) {lowTime highTime : ℕ}
     (hLe : lowTime ≤ highTime) :
     A.minMergeDeg lowTime ≤ A.minMergeDeg highTime := by
   rcases A.exists_state_minMergeDeg highTime with ⟨q, hEq⟩
   rw [← hEq]
   exact (A.minMergeDeg_le_mergeDeg lowTime q).trans (A.mergeDeg_mono hLe q)
 
-lemma Automaton.maxMergeDeg_mono [Nonempty Q] (A : Automaton Q α) {lowTime highTime : ℕ}
+lemma _root_.TruthMines.Core.Automata.Automaton.maxMergeDeg_mono [Nonempty Q] (A : Automaton Q α) {lowTime highTime : ℕ}
     (hLe : lowTime ≤ highTime) :
     A.maxMergeDeg lowTime ≤ A.maxMergeDeg highTime := by
   rcases A.exists_state_maxMergeDeg lowTime with ⟨q, hEq⟩
   rw [← hEq]
   exact (A.mergeDeg_mono hLe q).trans (A.mergeDeg_le_maxMergeDeg highTime q)
 
-/-- A subset `S ⊆ Q` is independent in the length-`time` merge graph if no two states of `S`
-are adjacent in `E_time`. -/
-def Automaton.IsMergeIndependent (A : Automaton Q α) (time : ℕ) (S : Finset Q) : Prop :=
-  ∀ u ∈ S, ∀ v ∈ S, v ∉ A.mergeNeighbors time u
-
-lemma Automaton.isMergeIndependent_mono (A : Automaton Q α) {lowTime highTime : ℕ}
-    (hLe : lowTime ≤ highTime) {S : Finset Q} (hIndep : A.IsMergeIndependent highTime S) :
-    A.IsMergeIndependent lowTime S :=
-  fun u hu v hv hLow => hIndep u hu v hv (A.mergeNeighbors_mono hLe u hLow)
-
 variable [DecidableEq Q]
 
 /-- For `time < corankGap r` (`r + 1 < card Q`), `E_time` contains an independent set of exact
 size `card Q - r`. -/
-lemma Automaton.exists_mergeIndependent_of_lt_corankGap [Nonempty Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_mergeIndependent_of_lt_corankGap [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r time : ℕ} (hr : r + 1 < Fintype.card Q) (hTime : time < A.corankGap r) :
     ∃ indepSet : Finset Q,
@@ -262,7 +143,7 @@ lemma Automaton.exists_mergeIndependent_of_lt_corankGap [Nonempty Q]
 /-- Bipartite edge double-counting across an independent set `S` in `E_time` and a subset
 `targetSub ⊆ Q \ S` containing all `E_time`-neighbors of `S`:
 `∑ u ∈ S, mergeDeg time u ≤ ∑ v ∈ targetSub, (mergeNeighbors time v ∩ S).card`. -/
-lemma Automaton.sum_mergeDeg_indep_le_sum_inter (A : Automaton Q α) (time : ℕ)
+lemma _root_.TruthMines.Core.Automata.Automaton.sum_mergeDeg_indep_le_sum_inter (A : Automaton Q α) (time : ℕ)
     {S targetSub : Finset Q}
     (hNeighborsSub : ∀ u ∈ S, A.mergeNeighbors time u ⊆ targetSub) :
     ∑ u ∈ S, A.mergeDeg time u =
@@ -301,14 +182,14 @@ lemma Automaton.sum_mergeDeg_indep_le_sum_inter (A : Automaton Q α) (time : ℕ
       fun hRev => hAdj ((A.mem_mergeNeighbors_symm).mpr hRev)
     simp [hAdj, hSymm]
 
-lemma Automaton.indep_mergeNeighbors_subset_compl (A : Automaton Q α) {time : ℕ} {S : Finset Q}
+lemma _root_.TruthMines.Core.Automata.Automaton.indep_mergeNeighbors_subset_compl (A : Automaton Q α) {time : ℕ} {S : Finset Q}
     (hIndep : A.IsMergeIndependent time S) :
     ∀ u ∈ S, A.mergeNeighbors time u ⊆ Finset.univ \ S := by
   intro u hu v hv
   exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ v, fun hvS => hIndep u hu v hvS hv⟩
 
 /-- Strict edge growth below `corankGap r`: `2 * time ≤ ∑ x, mergeDeg time x`. -/
-lemma Automaton.two_mul_time_le_sum_mergeDeg [Nonempty Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.two_mul_time_le_sum_mergeDeg [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r time : ℕ} (hr : r + 1 < Fintype.card Q) (hTime : time < A.corankGap r) :
     2 * time ≤ ∑ x : Q, A.mergeDeg time x := by
@@ -393,7 +274,7 @@ lemma Automaton.two_mul_time_le_sum_mergeDeg [Nonempty Q]
 
 /-- Bipartite degree comparison and time-degree inequality for `time < corankGap r`:
 `(card Q - r) * minMergeDeg time ≤ r * maxMergeDeg time` and `time ≤ r * maxMergeDeg time`. -/
-lemma Automaton.minMergeDeg_and_time_le_maxMergeDeg [Nonempty Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.minMergeDeg_and_time_le_maxMergeDeg [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r time : ℕ} (hr : r + 1 < Fintype.card Q) (hTime : time < A.corankGap r) :
     (Fintype.card Q - r) * A.minMergeDeg time ≤ r * A.maxMergeDeg time ∧
@@ -433,55 +314,10 @@ lemma Automaton.minMergeDeg_and_time_le_maxMergeDeg [Nonempty Q]
     (le_of_eq hBipartite).trans (hComplLe.trans hSumComplMax)
   omega
 
-/-- **Hong's degree transport inequality** (Hong, November 2026, `hexagon:2611.00172v1`,
-`hexagon:2611.00506v1`): in a strongly connected DFA on `n` states,
-`Δ_time ≤ D(n - 1) + m_{time + (n - 1)}`. -/
-theorem Automaton.maxMergeDeg_le_shortCorank_add_minMergeDeg [Nonempty Q]
-    (A : Automaton Q α) (hSC : A.IsStronglyConnected) (time : ℕ) :
-    A.maxMergeDeg time ≤
-      A.maxCorankAtLength (Fintype.card Q - 1) +
-        A.minMergeDeg (time + (Fintype.card Q - 1)) := by
-  set shortLen := Fintype.card Q - 1
-  rcases A.exists_state_maxMergeDeg time with ⟨highState, hHighEq⟩
-  rcases A.exists_state_minMergeDeg (time + shortLen) with ⟨lowState, hLowEq⟩
-  rcases A.exists_word_le_pred_card hSC lowState highState with ⟨bridge, hBridgeLen, hBridgeEval⟩
-  have hPreSub :
-      A.preimage (A.mergeNeighbors time highState) bridge ⊆
-        A.mergeNeighbors (time + shortLen) lowState := by
-    intro p hp
-    have hEvalIn : A.eval p bridge ∈ A.mergeNeighbors time highState :=
-      (A.mem_preimage).mp hp
-    rw [A.mem_mergeNeighbors] at hEvalIn ⊢
-    rcases hEvalIn with ⟨hEvalNe, uWord, hULen, hUEq⟩
-    have hpNeLow : lowState ≠ p := fun hEq => hEvalNe (hEq ▸ hBridgeEval).symm
-    refine ⟨hpNeLow, bridge ++ uWord, ?_, ?_⟩
-    · rw [List.length_append]
-      omega
-    · rw [A.eval_append, A.eval_append, hBridgeEval, hUEq]
-  set nbrs := A.mergeNeighbors time highState
-  set img := A.image Finset.univ bridge
-  have hSplitNbrs : nbrs.card = (nbrs ∩ img).card + (nbrs \ img).card :=
-    (Finset.card_inter_add_card_sdiff nbrs img).symm
-  have hInterLe : (nbrs ∩ img).card ≤ A.minMergeDeg (time + shortLen) := by
-    calc (nbrs ∩ img).card
-        ≤ (A.preimage nbrs bridge).card := A.card_inter_image_univ_le_card_preimage nbrs bridge
-      _ ≤ (A.mergeNeighbors (time + shortLen) lowState).card := Finset.card_le_card hPreSub
-      _ = A.minMergeDeg (time + shortLen) := hLowEq
-  have hSdiffLe : (nbrs \ img).card ≤ A.maxCorankAtLength shortLen := by
-    have hSubCompl : nbrs \ img ⊆ Finset.univ \ img :=
-      Finset.sdiff_subset_sdiff (Finset.subset_univ nbrs) ( Finset.Subset.refl img )
-    have hComplEq : (Finset.univ \ img).card = Fintype.card Q - img.card := by
-      rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ]
-    exact (Finset.card_le_card hSubCompl).trans
-      ((le_of_eq hComplEq).trans (A.corank_le_maxCorankAtLength hBridgeLen))
-  rw [← hHighEq]
-  change nbrs.card ≤ _
-  omega
-
 /-- **Unconditional telescoping AP plateau inequality** (division-free `ℕ` form):
 for `1 ≤ r`, `2 * r < card Q`, and `1 ≤ steps`,
 `steps * (n - 2 * r) * δ(r) ≤ steps * r * (n - r) * D(n - 1) + r^2 * n + steps^2 * (n - 2 * r) * n`. -/
-theorem Automaton.corankGap_ap_plateau_nat [Nonempty Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_ap_plateau_nat [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {r steps : ℕ} (hrPos : 1 ≤ r) (hrHalf : 2 * r < Fintype.card Q) (hStepsPos : 1 ≤ steps) :
     steps * (Fintype.card Q - 2 * r) * A.corankGap r ≤
@@ -744,7 +580,7 @@ lemma dyadicCut_margin_lt {n k r : ℕ} (hr : r < dyadicCut n (k + 1)) :
   omega
 
 /-- Pointwise corank-gap bound on dyadic bin `k` when `qScale * D(n - 1) ≤ n`. -/
-lemma Automaton.corankGap_le_on_dyadic_bin {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.corankGap_le_on_dyadic_bin {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {qScale k r : ℕ} (hqPos : 1 ≤ qScale)
     (hSmallShort : qScale * A.maxCorankAtLength (Fintype.card Q - 1) ≤ Fintype.card Q)
@@ -843,7 +679,7 @@ lemma Automaton.corankGap_le_on_dyadic_bin {Q α : Type*} [Fintype Q] [Decidable
 AP plateau bound across `numBins` dyadic bins together with Pin–Frankl on the residual strip of
 width `n / 2^{numBins + 1}` yields
 `λ(⌊n / 2⌋) ≤ ((3 * numBins) / (16 * qScale) + 1 / (4 * 2^{numBins + 1})) n^3 + O(n^2)`. -/
-theorem Automaton.minCorankLength_half_le_dyadic_prefix {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.minCorankLength_half_le_dyadic_prefix {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {qScale numBins : ℕ} (hqPos : 1 ≤ qScale) (hnGeFour : 4 ≤ Fintype.card Q)
@@ -1018,14 +854,14 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q]
 
 /-- Block-cover set `Cov_{v, time}(center)`: image elements `rep ∈ Q · v` whose entire preimage
 fiber `rep v⁻¹` is contained in `mergeNeighbors time center`. -/
-noncomputable def Automaton.blockCovers (A : Automaton Q α) (v : List α) (time : ℕ)
+noncomputable def _root_.TruthMines.Core.Automata.Automaton.blockCovers (A : Automaton Q α) (v : List α) (time : ℕ)
     (center : Q) : Finset Q :=
   open Classical in
   (A.image Finset.univ v).filter
     (fun rep => A.preimage ({rep} : Finset Q) v ⊆ A.mergeNeighbors time center)
 
 @[simp]
-lemma Automaton.mem_blockCovers (A : Automaton Q α) {v : List α} {time : ℕ} {center rep : Q} :
+lemma _root_.TruthMines.Core.Automata.Automaton.mem_blockCovers (A : Automaton Q α) {v : List α} {time : ℕ} {center rep : Q} :
     rep ∈ A.blockCovers v time center ↔
       rep ∈ A.image Finset.univ v ∧
         A.preimage ({rep} : Finset Q) v ⊆ A.mergeNeighbors time center := by
@@ -1033,37 +869,37 @@ lemma Automaton.mem_blockCovers (A : Automaton Q α) {v : List α} {time : ℕ} 
   simp [Automaton.blockCovers]
 
 /-- Block-cover degree `K_time(center) = |Cov_{v, time}(center)|`. -/
-noncomputable def Automaton.blockCoverDeg (A : Automaton Q α) (v : List α) (time : ℕ)
+noncomputable def _root_.TruthMines.Core.Automata.Automaton.blockCoverDeg (A : Automaton Q α) (v : List α) (time : ℕ)
     (center : Q) : ℕ :=
   (A.blockCovers v time center).card
 
-lemma Automaton.blockCovers_mono (A : Automaton Q α) (v : List α) {lowTime highTime : ℕ}
+lemma _root_.TruthMines.Core.Automata.Automaton.blockCovers_mono (A : Automaton Q α) (v : List α) {lowTime highTime : ℕ}
     (hLe : lowTime ≤ highTime) (center : Q) :
     A.blockCovers v lowTime center ⊆ A.blockCovers v highTime center := by
   intro rep hMem
   rw [A.mem_blockCovers] at hMem ⊢
   exact ⟨hMem.1, hMem.2.trans (A.mergeNeighbors_mono hLe center)⟩
 
-lemma Automaton.blockCoverDeg_mono (A : Automaton Q α) (v : List α) {lowTime highTime : ℕ}
+lemma _root_.TruthMines.Core.Automata.Automaton.blockCoverDeg_mono (A : Automaton Q α) (v : List α) {lowTime highTime : ℕ}
     (hLe : lowTime ≤ highTime) (center : Q) :
     A.blockCoverDeg v lowTime center ≤ A.blockCoverDeg v highTime center :=
   Finset.card_le_card (A.blockCovers_mono v hLe center)
 
-lemma Automaton.blockCoverDeg_le_card (A : Automaton Q α) (v : List α) (time : ℕ) (center : Q) :
+lemma _root_.TruthMines.Core.Automata.Automaton.blockCoverDeg_le_card (A : Automaton Q α) (v : List α) (time : ℕ) (center : Q) :
     A.blockCoverDeg v time center ≤ Fintype.card Q := by
   simpa [Automaton.blockCoverDeg] using Finset.card_le_univ (A.blockCovers v time center)
 
 /-- Maximum block-cover degree `K_time = max_{x ∈ Q} K_time(x)`. -/
-noncomputable def Automaton.maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α) (v : List α)
+noncomputable def _root_.TruthMines.Core.Automata.Automaton.maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α) (v : List α)
     (time : ℕ) : ℕ :=
   (Finset.univ.image (A.blockCoverDeg v time)).max' (Finset.univ_nonempty.image _)
 
-lemma Automaton.blockCoverDeg_le_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α)
+lemma _root_.TruthMines.Core.Automata.Automaton.blockCoverDeg_le_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α)
     (v : List α) (time : ℕ) (q : Q) :
     A.blockCoverDeg v time q ≤ A.maxBlockCoverDeg v time :=
   Finset.le_max' _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ q))
 
-lemma Automaton.exists_state_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α)
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_state_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α)
     (v : List α) (time : ℕ) :
     ∃ q : Q, A.blockCoverDeg v time q = A.maxBlockCoverDeg v time := by
   have hMem := Finset.max'_mem (Finset.univ.image (A.blockCoverDeg v time))
@@ -1071,14 +907,14 @@ lemma Automaton.exists_state_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α)
   rcases Finset.mem_image.mp hMem with ⟨q, -, hEq⟩
   exact ⟨q, hEq⟩
 
-lemma Automaton.maxBlockCoverDeg_mono [Nonempty Q] (A : Automaton Q α) (v : List α)
+lemma _root_.TruthMines.Core.Automata.Automaton.maxBlockCoverDeg_mono [Nonempty Q] (A : Automaton Q α) (v : List α)
     {lowTime highTime : ℕ} (hLe : lowTime ≤ highTime) :
     A.maxBlockCoverDeg v lowTime ≤ A.maxBlockCoverDeg v highTime := by
   rcases A.exists_state_maxBlockCoverDeg v lowTime with ⟨q, hEq⟩
   rw [← hEq]
   exact (A.blockCoverDeg_mono v hLe q).trans (A.blockCoverDeg_le_maxBlockCoverDeg v highTime q)
 
-lemma Automaton.maxBlockCoverDeg_le_card [Nonempty Q] (A : Automaton Q α) (v : List α)
+lemma _root_.TruthMines.Core.Automata.Automaton.maxBlockCoverDeg_le_card [Nonempty Q] (A : Automaton Q α) (v : List α)
     (time : ℕ) :
     A.maxBlockCoverDeg v time ≤ Fintype.card Q := by
   rcases A.exists_state_maxBlockCoverDeg v time with ⟨q, hEq⟩
@@ -1088,7 +924,7 @@ lemma Automaton.maxBlockCoverDeg_le_card [Nonempty Q] (A : Automaton Q α) (v : 
 /-- **Complement degree bound** (Borisov, November 2026, `hexagon:2611.00932v1`):
 for every DFA `A`, every word `v` of corank `C = card Q - card (Q · v)`, every `time`, and
 every state `center`, `mergeDeg time center ≤ C + blockCoverDeg v time center`. -/
-theorem Automaton.mergeDeg_le_corank_add_blockCoverDeg (A : Automaton Q α)
+theorem _root_.TruthMines.Core.Automata.Automaton.mergeDeg_le_corank_add_blockCoverDeg (A : Automaton Q α)
     (v : List α) (time : ℕ) (center : Q) :
     A.mergeDeg time center ≤
       (Fintype.card Q - (A.image Finset.univ v).card) + A.blockCoverDeg v time center := by
@@ -1137,7 +973,7 @@ theorem Automaton.mergeDeg_le_corank_add_blockCoverDeg (A : Automaton Q α)
 
 /-- Neighborhood of `rep ∈ Q · v` in the block-join graph `Γ_time`: distinct `other ∈ Q · v`
 such that every pair in `rep v⁻¹ × other v⁻¹` is adjacent in `E_time`. -/
-noncomputable def Automaton.blockJoinNeighbors (A : Automaton Q α) (v : List α) (time : ℕ)
+noncomputable def _root_.TruthMines.Core.Automata.Automaton.blockJoinNeighbors (A : Automaton Q α) (v : List α) (time : ℕ)
     (rep : Q) : Finset Q :=
   open Classical in
   ((A.image Finset.univ v).erase rep).filter
@@ -1146,7 +982,7 @@ noncomputable def Automaton.blockJoinNeighbors (A : Automaton Q α) (v : List α
         ∀ b ∈ A.preimage ({other} : Finset Q) v,
           b ∈ A.mergeNeighbors time a)
 
-lemma Automaton.mem_blockJoinNeighbors (A : Automaton Q α) {v : List α} {time : ℕ}
+lemma _root_.TruthMines.Core.Automata.Automaton.mem_blockJoinNeighbors (A : Automaton Q α) {v : List α} {time : ℕ}
     {rep other : Q} :
     other ∈ A.blockJoinNeighbors v time rep ↔
       other ≠ rep ∧ other ∈ A.image Finset.univ v ∧
@@ -1156,7 +992,7 @@ lemma Automaton.mem_blockJoinNeighbors (A : Automaton Q α) {v : List α} {time 
   classical
   simp [Automaton.blockJoinNeighbors, Finset.mem_erase, and_assoc]
 
-lemma Automaton.mem_blockJoinNeighbors_symm (A : Automaton Q α) {v : List α} {time : ℕ}
+lemma _root_.TruthMines.Core.Automata.Automaton.mem_blockJoinNeighbors_symm (A : Automaton Q α) {v : List α} {time : ℕ}
     {rep other : Q} (hRepIn : rep ∈ A.image Finset.univ v)
     (hMem : other ∈ A.blockJoinNeighbors v time rep) :
     rep ∈ A.blockJoinNeighbors v time other := by
@@ -1166,7 +1002,7 @@ lemma Automaton.mem_blockJoinNeighbors_symm (A : Automaton Q α) {v : List α} {
   intro b hb a ha
   exact (A.mem_mergeNeighbors_symm).mp (hPairs a ha b hb)
 
-lemma Automaton.blockJoinDeg_le_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α)
+lemma _root_.TruthMines.Core.Automata.Automaton.blockJoinDeg_le_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q α)
     (v : List α) (time : ℕ) {rep : Q} (hRep : rep ∈ A.image Finset.univ v) :
     (A.blockJoinNeighbors v time rep).card ≤ A.maxBlockCoverDeg v time := by
   rcases A.mem_image.mp hRep with ⟨src, -, hSrcEval⟩
@@ -1185,7 +1021,7 @@ lemma Automaton.blockJoinDeg_le_maxBlockCoverDeg [Nonempty Q] (A : Automaton Q �
 for any strongly connected DFA `A`, word `v`, time `time`, and `baseRep ∈ Q · v`,
 `maxBlockCoverDeg v time ≤ (blockJoinNeighbors v (time + |v| + n - 1) baseRep).card + a₀`,
 where `a₀ = D(2 |v| + n - 1) - corank(v)`. -/
-lemma Automaton.maxBlockCoverDeg_le_blockJoinDeg_add [Nonempty Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.maxBlockCoverDeg_le_blockJoinDeg_add [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (v : List α) (time : ℕ)
     {baseRep : Q} (_hBaseRep : baseRep ∈ A.image Finset.univ v) :
     A.maxBlockCoverDeg v time ≤
@@ -1268,7 +1104,7 @@ lemma Automaton.maxBlockCoverDeg_le_blockJoinDeg_add [Nonempty Q]
   omega
 
 /-- Calm-time consequence of whole-block transport. -/
-lemma Automaton.exists_calm_block_time [Nonempty Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_calm_block_time [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (v : List α)
     {steps topTime : ℕ} (hStepsPos : 1 ≤ steps)
     (hTopGe : (steps + 1) * (v.length + (Fintype.card Q - 1)) ≤ topTime) :
@@ -1321,7 +1157,7 @@ on `n` states, any word `v` of corank `C = n - |Q · v|`, and any `r, steps` wit
 `1 ≤ steps`, and `n - C < 2 (n - r)`,
 `δ(r) ≤ min(C^2, n C / 2) + (n / 2 + min(C, n / 2)) * ((n - r) * η₀) / (2 (n - r) - (n - C)) + Ω`,
 where `Ω = (steps + 1) (|v| + n - 1) + 1` and `η₀ = (D(2 |v| + n - 1) - C) + ⌊n / steps⌋`. -/
-theorem Automaton.corankGap_le_singularityFree_cap_rat [Nonempty Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_le_singularityFree_cap_rat [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (v : List α) {r steps : ℕ}
     (hrLt : r + 1 < Fintype.card Q) (hStepsPos : 1 ≤ steps)
@@ -1637,5 +1473,64 @@ theorem Automaton.corankGap_le_singularityFree_cap_rat [Nonempty Q]
   linarith
 
 end BlockCap
+
+
+namespace Automaton
+
+export TruthMines.Core.Automata.Automaton (
+  AreMergedWithin
+  areMergedWithin_symm
+  not_areMergedWithin_self
+  areMergedWithin_mono
+  mergeNeighbors
+  mem_mergeNeighbors
+  mem_mergeNeighbors_symm
+  not_mem_mergeNeighbors_self
+  mergeNeighbors_mono
+  mergeDeg
+  mergeDeg_mono
+  mergeDeg_le_card
+  minMergeDeg
+  maxMergeDeg
+  minMergeDeg_le_mergeDeg
+  mergeDeg_le_maxMergeDeg
+  exists_state_minMergeDeg
+  exists_state_maxMergeDeg
+  maxMergeDeg_le_card
+  minMergeDeg_mono
+  maxMergeDeg_mono
+  IsMergeIndependent
+  isMergeIndependent_mono
+  exists_mergeIndependent_of_lt_corankGap
+  sum_mergeDeg_indep_le_sum_inter
+  indep_mergeNeighbors_subset_compl
+  two_mul_time_le_sum_mergeDeg
+  minMergeDeg_and_time_le_maxMergeDeg
+  maxMergeDeg_le_shortCorank_add_minMergeDeg
+  corankGap_ap_plateau_nat
+  corankGap_le_on_dyadic_bin
+  minCorankLength_half_le_dyadic_prefix
+  blockCovers
+  mem_blockCovers
+  blockCoverDeg
+  blockCovers_mono
+  blockCoverDeg_mono
+  blockCoverDeg_le_card
+  maxBlockCoverDeg
+  blockCoverDeg_le_maxBlockCoverDeg
+  exists_state_maxBlockCoverDeg
+  maxBlockCoverDeg_mono
+  maxBlockCoverDeg_le_card
+  mergeDeg_le_corank_add_blockCoverDeg
+  blockJoinNeighbors
+  mem_blockJoinNeighbors
+  mem_blockJoinNeighbors_symm
+  blockJoinDeg_le_maxBlockCoverDeg
+  maxBlockCoverDeg_le_blockJoinDeg_add
+  exists_calm_block_time
+  corankGap_le_singularityFree_cap_rat
+)
+
+end Automaton
 
 end TruthMines.CernyCubicResetBound

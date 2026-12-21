@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Product
 
 /-! # A lower bound for the Euler product uniform in the coefficients -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

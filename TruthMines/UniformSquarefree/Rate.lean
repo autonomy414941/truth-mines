@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Distribution
 
 /-! # Uniform local bounds even when the polynomial reduces to zero -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

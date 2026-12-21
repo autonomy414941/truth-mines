@@ -21,6 +21,8 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+open TruthMines.Core.Combinatorics
+
 noncomputable section
 
 open SimpleGraph

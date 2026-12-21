@@ -10,7 +10,7 @@ algebraically independent ultraproduct point has finitely many
 witnesses away from a single proper plane curve.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

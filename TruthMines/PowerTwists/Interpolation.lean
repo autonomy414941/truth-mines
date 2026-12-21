@@ -8,7 +8,7 @@ congruence estimate when y^m ≤ H z. On the other side, trading
 H^δ for (y^m/z)^δ pays for the loss in the radical estimate.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

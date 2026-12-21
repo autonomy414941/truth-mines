@@ -7,7 +7,7 @@ import TruthMines.PowerTwists.Multiplicity
 # From disjoint boxes to many distinct twist labels
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

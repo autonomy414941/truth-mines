@@ -9,7 +9,7 @@ A bounded list of matrices controls the multiplicity on all fibres
 that contain a good candidate.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

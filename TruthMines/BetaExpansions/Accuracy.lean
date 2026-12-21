@@ -63,7 +63,7 @@ theorem contracting_pow (hα : ‖algebraMap K ℂ α‖ < 1) :
 
 theorem prefixes_of_words (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
     (f : ℤ → K) (hd : (Set.range d).Finite)
-    (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n) : HasPrefixes α f d 0 := by
+    (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n) : HasPrefixes α f d 0 := by
   obtain ⟨A,hA,x,hx,h₁,h⟩ := prefixes ha (contracting_pow hα) f hd hw
   refine ⟨A,hA,x,hx,h₁,fun L => ?_⟩
   obtain ⟨p,hp,i,hi⟩ := h L
@@ -100,7 +100,8 @@ theorem HasPrefixes.approximable (hα : ‖algebraMap K ℂ α‖ < 1)
   exact ⟨p,shiftedBy_le powers_le _ hp,hp'⟩
 
 theorem approximable (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (f : ℤ → K) (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n) :
+    (f : ℤ → K) (hd : (Set.range d).Finite)
+    (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n) :
     Approximable K (series α f d) :=
   HasPrefixes.approximable hα hd (prefixes_of_words ha hα f hd hw)
 
@@ -132,7 +133,7 @@ theorem HasPrefixes.local_prefix (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α�
   exact hn'
 
 theorem local_prefix (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n)
+    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n)
     {Z : K} (hz : series α f d = algebraMap K ℂ Z)
     (v : Place K) (hv : v.abv α < 1) (R : ℝ) (L : ℕ) :
     ∃ (N : ℕ) (i : ℕ → ℕ), ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ N*n ∧

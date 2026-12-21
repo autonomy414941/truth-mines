@@ -7,7 +7,7 @@ An axial witness is allowed here. Its residue class gives a positive
 main term in an open quadrant too.
 -/
 
-open SquarefulTriples Finset
+open TruthMines.Core.NumberTheory.Campana Finset
 open scoped Classical
 
 noncomputable section

@@ -15,7 +15,7 @@ coefficient embeddings in every pair differ by the required iterate.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Local Real
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Local Real
 open scoped Classical
 attribute [local instance] primes_fact
 

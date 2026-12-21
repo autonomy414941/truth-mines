@@ -8,7 +8,7 @@ Use the deadline charge at the third choice of scales. We can now
 take enough excluded levels for the charging bound while still
 allowing `128 N^17` doublings in the price.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 namespace TruthMines.FourRendezvous.Cover
 

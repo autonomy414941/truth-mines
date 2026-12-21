@@ -62,7 +62,7 @@ theorem uniform_prefixes (ha : α ≠ 0) (hα : ∀ k : ℕ, 0 < k → α ^ k �
     (f : ℤ → K) (hd : (Set.range d).Finite) (B : ℕ) :
     ∃ (A : Type) (_ : Fintype A) (C : ℝ), 0 < C ∧
       ∀ [Sampling] (e : ℕ → ℕ → ℤ), (∀ n i, e n i ∈ Set.range d) →
-      (∀ᶠ n in along, Digits.words (e n) (4*n) ≤ B*n) →
+      (∀ᶠ n in along, Core.Combinatorics.Words.words (e n) (4*n) ≤ B*n) →
       ∃ x : A → ℕ → K, (∀ a, ∀ᶠ n in along, height (x a n) ≤ C*n) ∧
         (∃ a, x a = 1) ∧ ∀ L : ℕ, ∃ p ∈ shiftedBy (powers α) x, ∃ i : ℕ → ℕ,
           ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f (e n) 0 (i n) := by
@@ -101,7 +101,7 @@ the complexity constant must be uniform. -/
 theorem varying_prefixes {e : ℕ → ℕ → ℤ} (ha : α ≠ 0) (hα : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
     (f : ℤ → K) (hd : (Set.range d).Finite)
     (he : ∀ n i, e n i ∈ Set.range d)
-    (hw : ∀ᶠ n in along, Digits.words (e n) (4*n) ≤ B*n) :
+    (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words (e n) (4*n) ≤ B*n) :
     ∃ (A : Type) (_ : Fintype A) (x : A → ℕ → K), (∀ a, Moderate (x a)) ∧
       (∃ a, x a = 1) ∧ ∀ L : ℕ, ∃ p ∈ shiftedBy (powers α) x, ∃ i : ℕ → ℕ,
         ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f (e n) 0 (i n) := by
@@ -113,7 +113,7 @@ theorem varying_prefixes {e : ℕ → ℕ → ℤ} (ha : α ≠ 0) (hα : ∀ k 
 scale is exactly a linear combination of power shifts of fixed blocks. -/
 theorem prefixes (ha : α ≠ 0) (hα : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
     (f : ℤ → K) (hd : (Set.range d).Finite)
-    (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n) :
+    (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n) :
     ∃ (A : Type) (_ : Fintype A) (x : A → ℕ → K), (∀ a, Moderate (x a)) ∧
       (∃ a, x a = 1) ∧ ∀ L : ℕ, ∃ p ∈ shiftedBy (powers α) x, ∃ i : ℕ → ℕ,
         ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f d 0 (i n) :=

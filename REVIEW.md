@@ -16,13 +16,13 @@ Mechanical gates (mergeability, restricted trust-boundary paths, CI builds, `sor
 
 For a PR that claims **no new result**, these checks replace items 1–2 (items 3–5 still apply). Any PR claiming a new result is not a consolidation and is reviewed under items 1–5 in full.
 
-- **Used now.** Existing modules on `main` use the extracted code in the same PR (no unused helpers left behind), and the change removes real duplication or cross-package coupling (reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt).
-- **Not already present.** The extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
-- **Meaning preserved.** No existing theorem statement or underlying definition changes meaning.
+- **Used now and substantive.** Existing modules on `main` use any extracted code in the same PR (no unused helpers left behind), and the change removes real duplication, cross-package coupling, or heavy proof-engineering overhead—even within a single package (such as excessive shard splits, huge encoded tables, redundant local decision code, or extreme `maxHeartbeats` / `maxRecDepth` settings). Reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt.
+- **Not already present.** Any extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
+- **Meaning and verification preserved.** No existing theorem statement or underlying definition changes meaning, and verification strength is not weakened (never replacing a Lean-kernel proof with an external certificate).
 
 ### Blocking vs. closing
 
-Block (`REQUEST_CHANGES` or `CLOSE`) **only** for genuine defects under items 1–5 above (or the consolidation checks for consolidation PRs). Do **not** block merge over cosmetic or journal-style nits (citation formatting, minor README phrasing, non-fatal warnings, optional catalog or README updates, or rebasing when the PR merges cleanly); approve and leave minor follow-ups as notes.
+Block (`REQUEST_CHANGES` or `CLOSE`) **only** for genuine defects under items 1–5 above (or the consolidation checks for consolidation PRs), and **never downgrade a confirmed defect under items 1–5 (or the consolidation checks) to a non-blocking note**. In particular, if primary evidence confirms unused bundled side-results or lemmas, a misquoted external problem or closest known result, a materially overstated headline or claim (for example, claiming an equivalence or unconditional range when the proof establishes only one direction or a restricted range), an unverified or undocumented verifier/certificate bound, or a vacuous or weakened specification, block (`REQUEST_CHANGES` or `CLOSE`) rather than approving with a note. Conversely, do **not** block merge over cosmetic or journal-style nits (citation formatting, minor stylistic phrasing that does not alter the mathematical claim, non-fatal warnings, optional catalog or README updates, or rebasing when the PR merges cleanly); approve and leave minor follow-ups as notes.
 
 Use `REQUEST_CHANGES` only when concrete fixes can bring the PR above the merge bar. Use `CLOSE` when the headline result is already settled, superseded, weaker than known results, or otherwise cannot clear the bar—citing the exact paper, repository module, or counterexample (and noting any reusable lemmas that could return alongside a qualifying result). When reviewers disagree, primary evidence establishing a fatal defect overrides an approval that missed it.
 

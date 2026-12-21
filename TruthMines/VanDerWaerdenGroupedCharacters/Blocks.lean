@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.VanDerWaerdenGroupedCharacters.Sums
-public import TruthMines.VanDerWaerdenFiveColours.Bases
+public meta import Lean.Elab.Term
 
 /-!
 # Three two-prime blocks
@@ -15,8 +15,7 @@ primes, using index zero at a zero residue.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerden17
-open VanDerWaerdenFiveColours (rows table)
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 private def leftCubic22 := rows (by_elab return table 547 3 2)
 private def rightCubic22 := rows (by_elab return table 211 3 29)

@@ -13,7 +13,7 @@ of degree at most 2d. We also keep the possibility of a zero component.
 
 namespace TruthMines.SparseGap
 
-open Polynomial Finset Real SparseLehmer
+open Polynomial Finset Real Core.NumberTheory.MahlerMeasure.LogKernel
 open scoped ComplexConjugate
 
 lemma circle_turn (t : ℝ) : circleMap 0 1 t = turn t := by simp [circleMap, turn]

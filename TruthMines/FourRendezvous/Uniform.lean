@@ -8,7 +8,7 @@ bound. Use a much finer precision for the rank estimate to absorb all
 losses from the translated rectangles.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open TruthMines.Core.Automata TruthMines.TripleRendezvous
 
 namespace TruthMines.FourRendezvous
 

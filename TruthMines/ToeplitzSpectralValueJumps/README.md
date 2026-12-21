@@ -44,7 +44,7 @@ All objects use faithful Mathlib definitions with no toy proxies:
   operator `toeplitzPolyOp p = Polynomial.aeval shiftOp p` for `p : Polynomial ℂ`;
 - `spectrum ℂ`, `resolvent`, `IsCompactOperator`, `Submodule.starProjection`,
   `connectedComponentIn`, and `Metric.hausdorffDist` are Mathlib's standard definitions;
-- resolvent algebra and eigenvector spectrum lemmas are reused from `TruthMines/Core/Resolvent.lean`.
+- resolvent algebra and eigenvector spectrum lemmas are reused from `TruthMines/Core/OperatorTheory/Resolvent.lean`.
 
 ## Proof structure
 

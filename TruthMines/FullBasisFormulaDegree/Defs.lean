@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.Basic
-public import TruthMines.Core.ProbabilisticPolynomials
+public import TruthMines.Core.Probability.ProbabilisticPolynomials
 
 /-!
 # Full-Binary-Basis (`B₂`) Boolean Formulas, Depth-3 Parity-of-AND Sums, and `𝔽₂` Correlation

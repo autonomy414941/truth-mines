@@ -1,8 +1,10 @@
 module
 
+public import TruthMines.VanDerWaerden17.Blocks
+public import TruthMines.VanDerWaerdenFiveColours.Bases
+public import TruthMines.VanDerWaerdenFiveColours.Blocks
 public import TruthMines.VanDerWaerdenJacobi.Certificates
 public import TruthMines.VanDerWaerdenJacobi.Palettes
-public import TruthMines.VanDerWaerdenFiveColours.Blocks
 
 /-!
 # Two-prime lower bounds for van der Waerden numbers
@@ -70,7 +72,8 @@ Table 3. The length-27 statement takes the four-colour bound as input.
 
 namespace TruthMines.VanDerWaerdenJacobi
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
+open VanDerWaerden17 (cubic_block quartic_block)
 open VanDerWaerdenFiveColours (cubic_block_14 quartic_block_14
   block_14 block_17)
 

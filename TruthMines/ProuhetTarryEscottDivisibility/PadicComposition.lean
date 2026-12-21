@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.IdealPte
+public import TruthMines.Core.Algebra.IdealPte
 public import Mathlib.NumberTheory.Padics.Hensel
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import Mathlib.FieldTheory.Finite.Basic

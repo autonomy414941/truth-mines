@@ -15,7 +15,7 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open NonpartitionableBall MaximumDualVC.Parity
+open Core.Combinatorics MaximumDualVC.Parity
 
 theorem ideal_bound {W : Type} [Fintype W] [DecidableEq W]
     {B : Set (Finset W)} {H : Finset (Finset W)} {r : ℕ} (hb : Constructible r B)

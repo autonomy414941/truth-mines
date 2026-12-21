@@ -56,12 +56,3 @@ All definitions in [`Definitions.lean`](Definitions.lean) match the standard Mat
 | [`OuterMin*Cert.lean`](OuterMinPrimaryCert.lean) (12 modules), [`OuterStripCert.lean`](OuterStripCert.lean) | Outer-strip ($\|a_3\| \in (39/50, 33/10]$, $r = 28867513/50000000$) minorant shards (`Primary`, `Boundary`, `NearSteep`, `MidSteep`, `FarSteep`, `Moderate`, `Broad`, `Wide`, `Positive`, `FarPositive`, `Extreme`, `OuterTail`) and 3D `PPrimalTree` certificate |
 | [`MainTheorem.lean`](MainTheorem.lean) | Assembly of all four strips into `blochConstant_ge_rational`, `blochConstant_lower_bound_improved`, `blochConstant_gt_wikstrom_2026`, `blochConstant_lower_bound`, and induced bounds on $\mathcal{B}_\infty, \mathcal{B}_u, \mathcal{L}$ |
 | [`Questions.lean`](Questions.lean) | `#frontier` registrations of the three settled lower bounds (`BlochConstantChenGauthierBound`, `BlochConstantImprovedRadicalBound`, `BlochConstantCertifiedRationalBound`) and open questions (`BlochConstantNineTwentiethsBound`, `LandauRademacherConjecture`) |
-
-## Verification
-
-From the repository root:
-
-```bash
-check-lean-claim TruthMines/BlochAndLandauConstants/MainTheorem.lean TruthMines/BlochAndLandauConstants/Questions.lean
-python3 -E -B tools/check_submission.py --diff main --check-frontier
-```

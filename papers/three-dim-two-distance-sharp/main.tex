@@ -1,0 +1,752 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Sharp Cardinality Bounds for Two-Distance Sets in Three-Dimensional Normed Spaces},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\abs}[1]{|#1|}
+\newcommand{\Apex}{\mathrm{Apex}}
+\newcommand{\Line}{\mathrm{Line}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Sharp Cardinality Bounds for Two-Distance Sets\\ in Three-Dimensional Normed Spaces}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. Theorems~\ref{thm:main} and~\ref{thm:structural} are machine-checked end to end inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{0826bb0da8aa77b16f1cbbec411e8cd89195c8b8}; Corollary~\ref{cor:all-ratio} combines Theorem~\ref{thm:main} outside Lean with the explicit Brunn--Minkowski packing inequality from the proof of Swanepoel~\cite[Lemma~3]{swanepoel1999} for distance ratios at most two; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove that in every three-dimensional real normed space, with no assumption on the shape of the unit ball, any finite set whose distinct pairwise distances belong to $\{s, \ell\}$ with $0 < s$ and $\ell > 2s$ contains at most $26$ points.
+Combined with the explicit Brunn--Minkowski packing inequality $|S| \le (1 + \ell/s)^3 \le 27$ for $\ell \le 2s$ established in the proof of Swanepoel~\cite[Lemma~3]{swanepoel1999} and the classical equilateral bound $|S| \le 8$, this yields the sharp cardinality bound of Swanepoel's conjecture for two-distance sets in dimension three: every finite subset of a three-dimensional real normed space with at most two nonzero pairwise distances has at most $27$ points (sharp for $\{0,1,2\}^3$ in $\ell_\infty^3$), and at most $26$ points whenever the distance ratio is not equal to $2$.
+
+The proof normalizes $\ell = 1$ and partitions the set into short-distance equilateral classes of side $r = s/\ell \in (0, 1/2)$.
+Using the three-dimensional near-cube classification of seven equilateral points and cube rigidity for eight equilateral points, all cases reduce to five or six classes of size at most six.
+For six classes, if two classes have size at least five then either the remaining four classes admit no affinely independent transversal (capping the total cardinality at $24$), or an affinely independent four-class transversal leads to a contradiction via an octahedral coordinate analysis for centrally paired six-point transversals and a seven-slab bitmask reduction whose infeasible patterns are certified by $726$ integer linear contradiction proofs and an exhaustive check over all $431$ nonempty active-slab and orientation configurations, yielding at most $26$ points.
+For five classes, under the contradiction hypothesis of total size at least $26$, we pass to a volume-maximal four-class transversal, partition the omitted class via supporting functionals into apex and line territories in barycentric coordinates, eliminate line points by volume-preserving anchor exchange, rule out coplanar four-point short squares alongside a five-point class via parallel unit-ball sections, and reduce the omitted class to a contradiction by a final anchor swap, yielding at most $25$ points.
+In the same formalization we also prove by compactness the existence of a norm-independent (non-constructive) threshold $R_0 > 3$ above which every three-dimensional two-distance set has at most $25$ points.
+Theorems~\ref{thm:main} and~\ref{thm:structural} are formally verified end to end inside the Lean~4 kernel using only the three standard Lean axioms; Corollary~\ref{cor:all-ratio} combines Theorem~\ref{thm:main} outside Lean with Swanepoel's published packing inequality for $\ell \le 2s$.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 52C10; Secondary 52A21, 46B20, 52C17, 68V20.\\
+\noindent\textbf{Keywords:} Two-distance sets, Minkowski spaces, Swanepoel's conjecture, equilateral sets, finite-dimensional normed spaces, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+A finite subset $S$ of a metric space is called a \emph{$k$-distance set} if its pairwise distances between distinct points take at most $k$ (or, in strict terminology, exactly $k$) positive values; a $1$-distance set is an \emph{equilateral set}.
+For a $d$-dimensional real normed space (Minkowski space) $(E, \norm{\cdot})$, Danzer and Gr\"unbaum~\cite{danzergruenbaum1962} and Petty~\cite{petty1971} proved that every equilateral set has cardinality at most $2^d$, with equality attainable if and only if the unit ball of $(E, \norm{\cdot})$ is a parallelotope.
+Generalizing this theorem to multiple distances, Swanepoel~\cite[Conjecture~1]{swanepoel1999} conjectured that every $k$-distance set in a $d$-dimensional real normed space has cardinality at most $(k+1)^d$, with equality attainable if and only if the unit ball is a parallelotope (where the grid $\{0, 1, \dots, k\}^d \subset (\R^d, \norm{\cdot}_\infty)$ attains $(k+1)^d$).
+
+Swanepoel~\cite{swanepoel1999} proved this conjecture in full for $d = 2$ (Theorem~3) and for parallelotope norms in every dimension (Theorem~1), while establishing the general upper bound $2^{kd}$ (Lemma~3) and sharper estimates for large $k$.
+Subsequent general-dimension improvements include Polyanskii~\cite{polyanskii2017} (see also the survey~\cite{swanepoel2018}).
+Yet even the first open instance beyond the plane and beyond equilateral sets---namely $k = 2$ distances in dimension $d = 3$, where Swanepoel's conjecture predicts the sharp bound $(2+1)^3 = 27$---has remained open for arbitrary three-dimensional norms.
+Swanepoel's Lemma~3 yields $2^6 = 64$ in general, and in fact its Brunn--Minkowski volume step directly yields
+\begin{equation}
+\label{eq:swanepoel-ratio}
+  \abs{S} \le \left(1 + \frac{\ell}{s}\right)^3
+\end{equation}
+for any two-distance set with distances $0 < s < \ell$ in a three-dimensional normed space, which immediately gives $\abs{S} \le 27$ whenever $\ell/s \le 2$.
+In a recent unrefereed preprint, Correia~\cite{correia2026} reports an unrestricted upper bound of $37$ for all three-dimensional norms, along with the sharp bound $27$ when $\ell/s \le 3$ or when the unit ball is a polytope with at most four pairs of opposite facets.
+
+In this paper we remove all restrictions on both the unit ball and the distance ratio above two, establishing a strict upper bound of $26$ throughout the entire regime $\ell > 2s$.
+
+\subsection{Statement of the main theorems}
+
+\begin{theorem}[Main Machine-Checked Theorem: Ratio Above Two]
+\label{thm:main}
+Let $(E, \norm{\cdot})$ be a three-dimensional real normed space, let $0 < s$ and $\ell > 2s$ be real numbers, and let $S \subset E$ be a finite set such that $\norm{x - y} \in \{s, \ell\}$ for all distinct $x, y \in S$.
+Then
+\[
+  \abs{S} \le 26.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:main} is assembled from the following structural bounds on the short-distance equivalence classes of a normalized two-distance set, together with a uniform large-ratio strengthening proved in the same Lean~4 package.
+
+\begin{theorem}[Machine-Checked Structural and Large-Ratio Bounds]
+\label{thm:structural}
+Let $(E, \norm{\cdot})$ be a three-dimensional real normed space.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Equilateral bound and eight-class singleton lock:} Every finite unit equilateral set in $E$ has cardinality at most $8$. Moreover, for any $r \in (0, 1)$, if $C_1, \dots, C_8 \subset E$ are eight nonempty finite sets with $\norm{x - y} = r$ for distinct $x, y \in C_i$ and $\norm{x - y} = 1$ for $x \in C_i$, $y \in C_j$ ($i \neq j$), then $\sum_{i=1}^8 \abs{C_i} = 8$ (hence every $C_i$ is a singleton).
+  \item \emph{Six-class bound:} For any $r \in (0, 1/2)$, if $C_1, \dots, C_6 \subset E$ are six nonempty finite short-distance classes of side $r$ at mutual inter-class distance $1$, then $\sum_{i=1}^6 \abs{C_i} \le 26$.
+  \item \emph{Five-class bound:} For any $r \in (0, 1/2)$, if $C_1, \dots, C_5 \subset E$ are five nonempty finite short-distance classes of side $r$ at mutual inter-class distance $1$ with $\abs{C_i} \le 6$ for every $i$, then $\sum_{i=1}^5 \abs{C_i} \le 25$.
+  \item \emph{Uniform large-ratio bound:} There exists a constant $R_0 > 3$, independent of $(E, \norm{\cdot})$ (established non-constructively by compactness), such that every finite set $S \subset E$ whose distinct pairwise distances lie in $\{s, \ell\}$ with $0 < s$ and $R_0 s < \ell$ satisfies $\abs{S} \le 25$.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:main} outside Lean with the explicit Brunn--Minkowski packing inequality~\eqref{eq:swanepoel-ratio} established in the proof of Swanepoel~\cite[Lemma~3]{swanepoel1999} for $\ell \le 2s$ yields the sharp cardinality bound of Swanepoel's conjecture in dimension three for two-distance sets.
+
+\begin{corollary}[Sharp All-Ratio Bound in Dimension Three]
+\label{cor:all-ratio}
+Let $(E, \norm{\cdot})$ be a three-dimensional real normed space and let $S \subset E$ be a finite set with at most two distinct nonzero pairwise distances.
+Then $\abs{S} \le 27$.
+Moreover, $\abs{S} \le 26$ unless $S$ has exactly two distinct nonzero pairwise distances $s < \ell$ with $\ell = 2s$.
+The bound $27$ is sharp, attained by $\{0, 1, 2\}^3 \subset (\R^3, \norm{\cdot}_\infty)$.
+\end{corollary}
+
+\begin{remark}[Formalization Scope and the Equality Case at Ratio Two]
+\label{rem:scope}
+Theorems~\ref{thm:main} and~\ref{thm:structural} are formally verified end to end inside the Lean~4 kernel, with each part of Theorem~\ref{thm:structural} corresponding directly to standalone top-level declarations (Section~\ref{sec:formalization}).
+In Corollary~\ref{cor:all-ratio}, neither the explicit packing inequality $m \le (1 + \rho_k/\rho_1)^d$ established in the proof of Swanepoel~\cite[Lemma~3]{swanepoel1999} (giving $\abs{S} \le (1 + \ell/s)^3 \le 27$ for $\ell \le 2s$) nor the final case-split combining $\ell > 2s$ with $\ell \le 2s$ is formalized in Lean~4 here.
+Likewise, the geometric equality characterization at ratio $\ell/s = 2$---namely, whether $\abs{S} = 27$ forces the unit ball of $(E, \norm{\cdot})$ to be a parallelotope (in which case~\cite[proof of Theorem~1]{swanepoel1999} notes that the extremal sets are affine images of $\{0, 1, 2\}^3$)---is neither proved nor formalized here; see~\cite[Lemma~1 and proof of Theorem~3]{swanepoel1999} for the two-dimensional Brunn--Minkowski equality analysis and the unrefereed preprint~\cite{correia2026} for a prose discussion in dimension three.
+Higher dimensions ($d \ge 4$) and three or more distances ($k \ge 3$) remain outside the scope of this work.
+\end{remark}
+
+\subsection{Outline of the proof}
+
+Section~\ref{sec:decomp} normalizes $\ell = 1$, introduces the short-distance equivalence relation for $r = s/\ell \in (0, 1/2)$, and develops the three-dimensional equilateral geometry yielding Theorem~\ref{thm:structural}(a) and the extreme-class bounds of Proposition~\ref{prop:extreme-classes}, reducing Theorem~\ref{thm:main} to $n \in \{5, 6\}$ classes of size at most six.
+Section~\ref{sec:six-class} proves Theorem~\ref{thm:structural}(b) (the six-class bound $\le 26$ at arbitrary $r \in (0, 1/2)$) via an affinely independent transversal, octahedral exclusion of centrally paired transversals, and a kernel-certified seven-slab bitmask obstruction.
+Section~\ref{sec:five-class} proves Theorem~\ref{thm:structural}(c) (the five-class bound $\le 25$ at arbitrary $r \in (0, 1/2)$) via a maximum-volume four-class transversal, barycentric apex/line territory decomposition, volume-preserving anchor exchange, and parallel unit-ball square sections.
+Section~\ref{sec:assembly} assembles Theorem~\ref{thm:main}, summarizes the compactness proof of Theorem~\ref{thm:structural}(d), and proves Corollary~\ref{cor:all-ratio}.
+Section~\ref{sec:formalization} documents the pinned Lean~4 formalization, axiom audit, kernel-checked certificates, and module-by-module correspondence.
+
+\section{Short-Distance Class Decomposition and Equilateral Geometry}
+\label{sec:decomp}
+
+Let $(E, \norm{\cdot})$ be a three-dimensional real normed space and let $S \subset E$ be a finite set with distinct pairwise distances in $\{s, \ell\}$ where $0 < s$ and $\ell > 2s$.
+Rescaling $S$ by $\ell^{-1}$ replaces $(s, \ell)$ with $(r, 1)$ where $r = s/\ell \in (0, 1/2)$.
+
+\begin{lemma}[Short-Distance Equivalence Classes]
+\label{lem:short-classes}
+For $r \in (0, 1/2)$, the relation $x \sim y \iff \norm{x - y} \le r$ is an equivalence relation on the normalized set $S$.
+Its equivalence classes $C_1, \dots, C_n$ satisfy $\norm{x - y} = r$ for distinct $x, y \in C_i$ and $\norm{x - y} = 1$ for $x \in C_i$, $y \in C_j$ with $i \neq j$.
+\end{lemma}
+
+\begin{proof}
+Reflexivity and symmetry are immediate.
+If $\norm{x - y} \le r$ and $\norm{y - z} \le r$, then $\norm{x - z} \le 2r < 1$; since distinct points of $S$ lie at distance $r$ or $1$, we must have $\norm{x - z} \le r$, giving transitivity.
+The intra-class and inter-class distance identities follow directly from the two-distance hypothesis.
+\end{proof}
+
+Each class $C_i$, scaled by $r^{-1}$, is a unit equilateral set in $E$, and any choice of one representative $R_i \in C_i$ per class forms a unit equilateral set of size $n$ in $E$.
+The classical planar bound $\le 4$ for equilateral sets in two-dimensional normed spaces, together with its four-point parallelogram rigidity, plays a recurring role throughout our three-dimensional arguments; we recall both statements as proved in our formalization.
+
+\begin{lemma}[Planar Equilateral Geometry]
+\label{lem:planar-eq}
+Let $W$ be a real normed space of dimension at most $2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every equilateral set in $W$ has at most $4$ points.
+  \item Every four-point unit equilateral set $\{A_1, A_2, A_3, A_4\} \subset W$ is a parallelogram with bisecting diagonals (after relabeling, $A_1 + A_2 = A_3 + A_4$), and the side vectors $u = A_3 - A_1$, $v = A_4 - A_1$ span $W$ and satisfy $\norm{a u + b v} = \max(\abs{a}, \abs{b})$ for all $a, b \in \R$.
+  \item No four-point equilateral set of side $r \in (0, 1/2)$ in $W$ can be at distance $1$ from an external point $z \in W$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Part~(a) follows from the standard supporting-line / Petty argument in dimension two.
+For~(b), four unit equilateral points in a plane form a convex quadrilateral whose opposing sides are parallel and equal, giving bisecting diagonals $A_1 + A_2 = A_3 + A_4$ and $\norm{u} = \norm{v} = \norm{u + v} = \norm{u - v} = 1$; convexity and symmetry of the unit ball then force the unit circle in $\mathrm{span}(u, v)$ to be the square $\max(\abs{a}, \abs{b}) = 1$.
+For~(c), rescaling by $r^{-1}$ places the four points at the corners of a unit $\ell_\infty$ square of side $1$, and no point in $(\R^2, \norm{\cdot}_\infty)$ has equal $\ell_\infty$-distance $r^{-1} > 2$ (indeed $> 1/2$) to all four corners of $[0, 1]^2$.
+\end{proof}
+
+In three dimensions, Sch\"urmann and Swanepoel~\cite[Theorems~2.4 and~5.8]{schurmannswanepoel2006} established the exact affine normal form of seven-point equilateral sets.
+We reprove this classification inside our formalization using an affine Gale transform and finite sign-pattern verification for six equilateral points, followed by exposed-face incidence for the seventh point.
+
+\begin{proposition}[Near-Cube Form of Seven Equilateral Points and Cube Rigidity for Eight]
+\label{prop:near-cube}
+Let $(E, \norm{\cdot})$ be a three-dimensional real normed space.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every seven-point unit equilateral set $P \subset E$, there exist $o, u, v, w \in E$ and $t \in [0, 1]$ such that
+  \[
+    P = \{o,\, o + u,\, o + v,\, o + u + v,\, o + tv + w,\, o + u + w,\, o + u + v + w\}.
+  \]
+  Equivalently, there exist $o' \in E$ and a linear isomorphism $T : \R^3 \to E$ sending the seven points
+  \[
+    \mathcal{C}_7(t) := \{(0,0,t),\, (1,0,0),\, (0,1,0),\, (1,1,0),\, (1,0,1),\, (0,1,1),\, (1,1,1)\}
+  \]
+  bijectively onto $P - o'$, such that $\norm{T(e_i)} = 1$ for $i = 1, 2, 3$, $\norm{T(x)} \ge \norm{x}_\infty$ for all $x \in \R^3$, $\norm{T(x)} \le 1$ whenever $\norm{x}_\infty \le 1/2$, and $\norm{T(p - q)} \le 1$ for all $p, q \in \mathcal{C}_7(t)$.
+  \item For every eight-point unit equilateral set $Q \subset E$, there exist $o' \in E$ and a linear isomorphism $T : \R^3 \to E$ such that $Q = o' + T(\{0, 1\}^3)$ and $\norm{T(x)} = \norm{x}_\infty$ for all $x \in \R^3$.
+  \item Every equilateral set in $E$ has cardinality at most $8$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+First, any six-point unit equilateral set in $E$ either is centrally paired into three pairs with a common midpoint or admits a supporting slab separating it into two parallel triangles (analyzed via an affine Gale transform and a finite sign check).
+Adding a seventh equilateral point forces exposed-face incidences that lock six of the points onto three parallel pairs of edges of a parallelepiped and constrain the seventh point to a segment parameterized by $t \in [0, 1]$, giving~(a).
+Relabeling the missing edge to the third coordinate axis produces the linear chart $T$ with $\mathcal{C}_7(t)$; supporting functionals on the opposite faces of the unit-edge box yield $\norm{T(x)} \ge \norm{x}_\infty$, while convexity of the unit ball across the realized signed corner differences yields the inscribed box inclusion $\norm{T(x)} \le 1$ for $\norm{x}_\infty \le 1/2$.
+For~(b), an eighth point at unit distance from all seven points of $\mathcal{C}_7(t)$ forces $t \in \{0, 1\}$ and occupies the complementary cube corner $(0, 0, 1 - t)$; since all corner differences $\{\pm 1\}^3$ have norm at most $1$ while $\norm{T(x)} \ge \norm{x}_\infty$, convexity of the unit ball gives $\norm{T(x)} = \norm{x}_\infty$.
+For~(c), a ninth unit equilateral point would have equal $\ell_\infty$-distance $1 > 1/2$ to all eight vertices of $\{0, 1\}^3$, which is impossible because every coordinate $x_k$ would have to satisfy $\abs{x_k} \le 1$ and $\abs{x_k - 1} \le 1$, hence $x_k \in [0, 1]$, leaving $\max_k \abs{x_k - b_k} \le 1/2 < 1$ for the vertex $b \in \{0, 1\}^3$ closest to $x$.
+\end{proof}
+
+Proposition~\ref{prop:near-cube} controls all extreme class counts and class sizes in Proposition~\ref{prop:extreme-classes} below; in the formalization, parts~(a) and~(d) of Proposition~\ref{prop:extreme-classes} correspond directly to Theorem~\ref{thm:structural}(a), while parts~(b) and~(c) combine standalone chart-form theorems with their class-level assembly inside the proof of Theorem~\ref{thm:main} (Table~\ref{tab:axioms}).
+
+\begin{proposition}[Extreme-Class Bounds]
+\label{prop:extreme-classes}
+Let $C_1, \dots, C_n \subset E$ be nonempty finite short-distance classes of side $r \in (0, 1/2)$ at mutual inter-class distance $1$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $n \le 8$ and $\abs{C_i} \le 8$ for every $i$.
+  \item If $\abs{C_i} \ge 7$ for some $i$, then $n \le 2$ (so $\sum_j \abs{C_j} \le 16$).
+  \item If $n = 7$, then $\sum_{i=1}^7 \abs{C_i} \le 18$.
+  \item If $n = 8$, then $\abs{C_i} = 1$ for every $i$ (so $\sum_{i=1}^8 \abs{C_i} = 8$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Part~(a) is immediate from Proposition~\ref{prop:near-cube}(c) applied to representatives and to each rescaled class $r^{-1} C_i$.
+
+For~(b), suppose $\abs{C_i} \ge 7$ and $n \ge 3$.
+Pick seven points in $C_i$ and representatives from two other classes $C_j, C_k$, and rescale by $r^{-1}$.
+This yields a seven-point unit equilateral set $P$ and two points $B, C \in E$ with $\norm{P_\nu - B} = \norm{P_\nu - C} = \norm{C - B} = R := r^{-1} > 2$.
+In the near-cube chart $T$ of Proposition~\ref{prop:near-cube}(a), write $B' = T^{-1}(B - o')$ and $C' = T^{-1}(C - o')$, and consider the normalized directions $u_B := (B' - (1,0,0))/R$ and $u_C := (C' - (1,0,0))/R$.
+Because $B'$ and $C'$ lie at distance $R$ from all seven points of $\mathcal{C}_7(t)$ and $\norm{T(x)} \ge \norm{x}_\infty$, every coordinate of $u_B$ and $u_C$ is forced to satisfy $\abs{(u_B)_m - (u_C)_m} \le 1 - (1 - 1/R) = 1/R < 1/2$ for $m \in \{1, 2, 3\}$.
+Scaling $u_B - u_C$ by $R/2 > 1$ still lies inside the half-cube $[-1/2, 1/2]^3$, where the inscribed box bound of Proposition~\ref{prop:near-cube}(a) gives $\norm{T((R/2)(u_B - u_C))} \le 1$, hence $\norm{T(u_B - u_C)} \le 2/R < 1$, contradicting $\norm{T(u_B - u_C)} = \norm{B - C}/R = 1$.
+
+For~(c), apply Proposition~\ref{prop:near-cube}(a) to a transversal of representatives $R_1, \dots, R_7$ of the seven classes.
+In the chart $T$, every point of the six corner classes indexed by $\mathcal{C}_7(t) \setminus \{(0,0,t)\}$ lies within $\ell_\infty$-distance $r < 1/2$ of its binary corner and at unit distance from the other six classes.
+At each binary corner, unit-distance constraints against the adjacent cube corners lock coordinates onto a $1$-dimensional segment (holding at most $2$ points of an $r$-equilateral set), and at two of the six corners lock all three coordinates to force singletons, giving a combined upper bound of $2 + 2 + 2 + 2 + 1 + 1 = 10$ across the six corner classes (stated in the normalized Lean theorem as $\mathrm{exceptional} + \sum_{j=1}^6 \abs{C'_j} \le 17$ for any parameter $\mathrm{exceptional} \le 7$, which is equivalent to $\sum_{j=1}^6 \abs{C'_j} \le 10$).
+Since the seventh class at $(0,0,t)$ has size at most $8$ by~(a), the total is at most $10 + 8 = 18$.
+
+For~(d), apply Proposition~\ref{prop:near-cube}(b) to eight class representatives $R_1, \dots, R_8$ so that $R_i = o' + T(b^{(i)})$ with $b^{(i)} \in \{0, 1\}^3$ and $\norm{T(x)} = \norm{x}_\infty$.
+If $x \in C_i \setminus \{R_i\}$, set $a = T^{-1}(x - o')$.
+Then $\norm{a - b^{(i)}}_\infty = r < 1$, so $\abs{a_k - b^{(i)}_k} < 1$ for every $k \in \{1, 2, 3\}$.
+Yet for each $k$, the neighbor vertex $b^{(j)}$ obtained by flipping the $k$-th bit of $b^{(i)}$ satisfies $\norm{a - b^{(j)}}_\infty = 1$, which can only be achieved in coordinate $k$ (since the other two coordinates satisfy $\abs{a_m - b^{(i)}_m} < 1$), forcing $a_k = b^{(i)}_k$.
+Thus $a = b^{(i)}$ and $x = R_i$, contradicting $x \neq R_i$.
+\end{proof}
+
+If $n \le 4$ and every class has size at most $6$, then $\sum_{i=1}^n \abs{C_i} \le 4 \cdot 6 = 24$.
+By Proposition~\ref{prop:extreme-classes}, the proof of Theorem~\ref{thm:main} is therefore reduced to the cases $n = 6$ and $n = 5$ with $\abs{C_i} \le 6$ for all $i$.
+
+\section{The Six-Class Bound at Arbitrary Ratio Above Two}
+\label{sec:six-class}
+
+In this section we prove Theorem~\ref{thm:structural}(b): six nonempty short-distance classes $C_1, \dots, C_6$ at side $r \in (0, 1/2)$ satisfy $\sum_{i=1}^6 \abs{C_i} \le 26$.
+By Proposition~\ref{prop:extreme-classes}(b), every class satisfies $\abs{C_i} \le 6$.
+If at most one class has size at least $5$, then $\sum_{i=1}^6 \abs{C_i} \le 6 + 5 \cdot 4 = 26$ immediately.
+Assume therefore for contradiction that at least two classes, say $C_5$ and $C_6$, satisfy $\abs{C_5} \ge 5$ and $\abs{C_6} \ge 5$, and label the remaining four classes $D_0, D_1, D_2, D_3$.
+
+\subsection{Coplanar fallback and affinely independent transversals}
+
+\begin{lemma}[Coplanar Fallback]
+\label{lem:coplanar-fallback}
+Suppose $D_0, D_1, D_2, D_3 \subset E$ are nonempty finite short-distance classes of side $r \in (0, 1/2)$ at mutual inter-class distance $1$.
+If there is no affinely independent transversal $(R_0, R_1, R_2, R_3) \in D_0 \times D_1 \times D_2 \times D_3$, then $\abs{D_k} \le 3$ for every $k \in \{0, 1, 2, 3\}$.
+\end{lemma}
+
+\begin{proof}
+Pick any transversal $(R_0, R_1, R_2, R_3) \in \prod_{k=0}^3 D_k$.
+Since it is affinely dependent, $W := \mathrm{span}\{R_k - R_0 : 0 \le k \le 3\}$ has dimension at most $2$.
+On the other hand, any three distinct representatives form a unit equilateral triangle and cannot be collinear (three collinear points in a normed space have one pairwise distance equal to the sum of the other two), so every $3$-point subtransversal already spans a $2$-dimensional subspace, which must coincide with $W$.
+Replacing $R_i$ by any $x \in D_i$ yields another affinely dependent $4$-tuple whose $3$-point subtransversal omitting index $i$ still spans $W$; hence $x - R_0 \in W$ for every $x \in D_i$ and every $i$.
+If some $\abs{D_i} \ge 4$, then $D_i - R_0$ contains a four-point equilateral set of side $r$ in the plane $W$ at unit distance from $R_j - R_0 \in W$ ($j \neq i$), contradicting Lemma~\ref{lem:planar-eq}(c).
+\end{proof}
+
+If no affinely independent transversal exists across $D_0, \dots, D_3$, Lemma~\ref{lem:coplanar-fallback} gives $\sum_{i=1}^6 \abs{C_i} \le 4 \cdot 3 + 6 + 6 = 24 \le 26$.
+Otherwise, choose an affinely independent transversal $B = (B_0, B_1, B_2, B_3) \in \prod_{k=0}^3 D_k$.
+Because $\dim E = 3$, $B$ is an affine basis of $E$ with $\norm{B_i - B_j} = 1$ for all $i \neq j$.
+
+For every pair $(x, y) \in C_5 \times C_6$, the six-point set $Z(x, y) := (B_0, B_1, B_2, B_3, x, y)$ is a unit equilateral set in $E$.
+By the six-point classification established in our formalization (relying on an affine Gale transform and finite sign check, paralleling Sch\"urmann--Swanepoel~\cite{schurmannswanepoel2006} and Csik\'os--Kiss--Swanepoel--de~Wet~\cite{csikoskissswanepoeldewet2009}), every six-point unit equilateral set $Z : \{0, \dots, 5\} \to E$ satisfies at least one of the following two alternatives:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Reflective (centrally paired):} $\{0, \dots, 5\}$ splits into three disjoint pairs $\{\alpha_k, \beta_k\}$ ($k = 0, 1, 2$) such that $Z(\alpha_k) + Z(\beta_k) = c$ for a common vector $c \in E$; or
+  \item \emph{Parallel-triangle slab:} there exist a $3$-element subset $U \subset \{0, \dots, 5\}$, a linear functional $g \in E^*$ with $\norm{g} \le 1$, and $c \in \R$ such that $g(Z(m)) = c + 1$ for $m \in U$ and $g(Z(m)) = c$ for $m \notin U$.
+\end{enumerate}
+
+\subsection{Octahedral exclusion of reflective transversals}
+
+\begin{proposition}[Octahedral Obstruction]
+\label{prop:octahedral}
+No pair $(x, y) \in C_5 \times C_6$ can make $Z(x, y) = (B_0, B_1, B_2, B_3, x, y)$ reflective.
+\end{proposition}
+
+\begin{proof}
+Suppose $Z = Z(x, y)$ is reflective, with pairs $\{\alpha_k, \beta_k\}$ ($k = 0, 1, 2$) summing to $c \in E$.
+Reindexing the three pairs and swapping within a pair if needed, we may assume $Z(\alpha_0) = x$.
+Set $M := \frac{1}{2} c$ and $w_k := Z(\alpha_k) - Z(\beta_k)$ for $k = 0, 1, 2$, so that $Z(\alpha_k) - M = \frac{1}{2} w_k$ and $Z(\beta_k) - M = -\frac{1}{2} w_k$.
+The span of $\{w_0, w_1, w_2\}$ contains the six unit equilateral points $Z(m) - M$, so by Lemma~\ref{lem:planar-eq}(a) it cannot have dimension $\le 2$; hence $(w_0, w_1, w_2)$ is a linear basis of $E$.
+Moreover, because $Z$ is unit equilateral:
+\[
+  \norm{w_k} = 1 \quad (k \in \{0,1,2\}), \qquad
+  \left\|\tfrac{1}{2}(s w_i + t w_j)\right\| = 1 \quad (i \neq j,\; s, t \in \{\pm 1\}).
+\]
+Write $\operatorname{sgn}(t) := 1$ for $t \ge 0$ and $-1$ for $t < 0$.
+For any $v = \sum_{k=0}^2 \xi_k w_k$, the triangle inequality gives $\norm{v} \le \sum_{k=0}^2 \abs{\xi_k}$, and conversely $\abs{\xi_i} \le \norm{v}$ for each $i \in \{0, 1, 2\}$: choosing $\{j, k\} = \{0, 1, 2\} \setminus \{i\}$ with $\abs{\xi_k} \le \abs{\xi_j}$ and a unit-norm supporting functional $f \in E^*$ at $\frac{1}{2}(\operatorname{sgn}(\xi_i) w_i + \operatorname{sgn}(\xi_j) w_j)$ forces $\operatorname{sgn}(\xi_i) f(w_i) = \operatorname{sgn}(\xi_j) f(w_j) = 1$ and $\abs{f(w_k)} \le 1$, hence $\norm{v} \ge f(v) \ge \abs{\xi_i} + \abs{\xi_j} - \abs{\xi_k} \ge \abs{\xi_i}$.
+
+Now express every $z \in C_5$ in this basis as $z - M = \sum_{k=0}^2 \xi_k w_k$.
+Since $\norm{z - Z(m)} \le 1$ for all $m$ and $\norm{z - Z(m)} = 1$ for all $m \neq \alpha_0$, applying $\abs{\cdot} \le \norm{\cdot}$ to $z - (M \mp \frac{1}{2} w_k)$ yields $\abs{\xi_k} + \frac{1}{2} \le 1$, hence $\abs{\xi_k} \le \frac{1}{2}$ for all $k$.
+For $z \neq x$, $\norm{z - x} = r < \frac{1}{2}$ gives $\abs{\xi_0 - \frac{1}{2}} \le r < \frac{1}{2}$, so $\xi_0 > 0$.
+Applying the $\ell_1$ upper bound to the unit distances $\norm{z - (M + \frac{1}{2}\operatorname{sgn}(\xi_k) w_k)} = 1$ for $k = 1, 2$ gives
+\[
+  1 \le \xi_0 + \left(\tfrac{1}{2} - \abs{\xi_1}\right) + \abs{\xi_2}, \qquad
+  1 \le \xi_0 + \abs{\xi_1} + \left(\tfrac{1}{2} - \abs{\xi_2}\right).
+\]
+Adding the two inequalities yields $2 \le 2\xi_0 + 1$, so $\xi_0 \ge \frac{1}{2}$ and hence $\xi_0 = \frac{1}{2}$; substituting back forces $\abs{\xi_1} = \abs{\xi_2}$.
+Furthermore, for any vector of the form $\eta(s w_1 + t w_2)$ with $s, t \in \{\pm 1\}$ and $\eta \ge 0$, its norm equals $2\eta \norm{\frac{1}{2}(s w_1 + t w_2)} = 2\eta$.
+Since $z - x = \xi_1 w_1 + \xi_2 w_2$ has norm $r$, we obtain $\abs{\xi_1} = \abs{\xi_2} = r/2$.
+
+Consequently, $C_5$ is contained in the five-point set
+\[
+  T = \left\{x,\; x + \tfrac{r}{2}(w_1 + w_2),\; x + \tfrac{r}{2}(w_1 - w_2),\; x + \tfrac{r}{2}(-w_1 + w_2),\; x + \tfrac{r}{2}(-w_1 - w_2)\right\}.
+\]
+Since $\abs{C_5} \ge 5$, we must have $C_5 = T$.
+In particular, both $p_+ = x + \frac{r}{2}(w_1 + w_2)$ and $p_- = x - \frac{r}{2}(w_1 + w_2)$ belong to $C_5$, so $\norm{p_+ - p_-} = r$.
+Yet $p_+ - p_- = 2r \cdot \frac{1}{2}(w_1 + w_2)$ has norm $2r \neq r$, a contradiction.
+\end{proof}
+
+\subsection{Seven-slab bitmask reduction and kernel-certified elimination}
+
+By Proposition~\ref{prop:octahedral}, every pair $(x, y) \in C_5 \times C_6$ admits a parallel-triangle supporting slab $g$ on $Z(x, y) = (B_0, B_1, B_2, B_3, x, y)$.
+Let $\beta(p) = (\beta_0(p), \beta_1(p), \beta_2(p), \beta_3(p))$ ($\sum_{k=0}^3 \beta_k(p) = 1$) denote the barycentric coordinates of $p \in E$ with respect to the affine basis $B$.
+Because a parallel-triangle slab splits $\{0, \dots, 5\}$ into two triples taking values $0$ and $1$ after shifting and possibly negating $g$, its restriction to $\{B_0, B_1, B_2, B_3\}$ either separates one anchor $B_i$ (at value $1$, together with both $x$ and $y$) from the other three anchors (at value $0$), or splits the four anchors $2 + 2$ while placing $x$ and $y$ on opposite endpoints $\{0, 1\}$.
+Since an affine functional is uniquely determined by its values on the affine basis $B$, up to replacing $g$ by $1 - g$ every such slab coincides with one of the \emph{seven canonical barycentric linear forms}
+\begin{equation}
+\label{eq:seven-forms}
+\begin{aligned}
+  f_0(\beta) &= \beta_0, & f_1(\beta) &= \beta_1, & f_2(\beta) &= \beta_2, & f_3(\beta) &= \beta_3,\\
+  f_4(\beta) &= \beta_0 + \beta_1, & f_5(\beta) &= \beta_0 + \beta_2, & f_6(\beta) &= \beta_0 + \beta_3,
+\end{aligned}
+\end{equation}
+with endpoint conditions:
+\begin{itemize}[nosep]
+  \item for $i \in \{0, 1, 2, 3\}$: $f_i(\beta(x)) = 1$ and $f_i(\beta(y)) = 1$;
+  \item for $i \in \{4, 5, 6\}$: $(f_i(\beta(x)), f_i(\beta(y))) \in \{(0, 1), (1, 0)\}$.
+\end{itemize}
+
+Call a slab index $i \in \{0, \dots, 6\}$ \emph{active} if $f_i$ is $1$-Lipschitz on $(E, \norm{\cdot})$ and actually realizes its endpoint condition for at least one pair $(x, y) \in C_5 \times C_6$.
+Encode the active set as a $7$-bit integer $a \in \{0, \dots, 127\}$.
+For every active $i$ and every point $z \in C_5 \cup C_6$, since $f_i$ takes the value $0$ at some anchor $B_u$ and $1$ at some anchor $B_v$ while $\norm{z - B_u} = \norm{z - B_v} = 1$, the $1$-Lipschitz bound forces $0 \le f_i(\beta(z)) \le 1$.
+Moreover, because $r < 1$, no single class $C_5$ or $C_6$ can contain points at both $f_i = 0$ and $f_i = 1$.
+Hence each active slab $i \in \{4, 5, 6\}$ has a well-defined orientation bit recording whether $C_5$ hits $1$ (and $C_6$ hits $0$) or vice versa; these three bits form an orientation mask $o \in \{0, \dots, 7\}$ supported inside the top three bits of $a$ (meaning $o \mathbin{\&} (a \gg 4) = o$).
+There are exactly $432$ such pairs $(a, o)$, of which $431$ have $a > 0$.
+
+For each class $s \in \{\mathrm{false}, \mathrm{true}\}$ (representing $C_5$ and $C_6$), let $\ell(o, s, i) \in \{0, 1\}$ be the unique endpoint level reachable by class $s$ on active slab $i$, and assign to each $z \in C_s$ its $7$-bit active-endpoint mask $m_s(z) \subseteq a$, where bit $i$ is set if and only if $i$ is active and $f_i(\beta(z)) = \ell(o, s, i)$ (otherwise $0 < f_i(\beta(z)) < 1$).
+The two resulting mask families $\mathcal{M}_{\mathrm{false}} = \{m_{\mathrm{false}}(x) : x \in C_5\}$ and $\mathcal{M}_{\mathrm{true}} = \{m_{\mathrm{true}}(y) : y \in C_6\}$ satisfy four purely combinatorial constraints:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Cross-intersection:} for every $m \in \mathcal{M}_{\mathrm{false}}$ and $n \in \mathcal{M}_{\mathrm{true}}$, $m \mathbin{\&} n \neq 0$ (every pair $(x, y)$ shares an active slab).
+  \item \emph{Empty total intersection:} for each $s$ and each $i \in \{0, \dots, 6\}$, some point of $C_s$ omits bit $i$ (since $\abs{C_s} \ge 5$, Lemma~\ref{lem:planar-eq}(a) forbids $C_s$ from lying in a single level plane $f_i = t$).
+  \item \emph{Minimum mask weight $\ge 2$:} by~(1) and~(2), every mask in either family has at least $2$ set bits.
+  \item \emph{Geometric feasibility and fiber capacities:} for every mask $m \in \mathcal{M}_s$, the linear system
+  \[
+    \sum_{k=0}^3 \beta_k = 1,\quad
+    f_i(\beta) = \ell(o, s, i)\;\; (i \in m),\quad
+    0 < f_i(\beta) < 1\;\; (i \in a \setminus m)
+  \]
+  must be feasible over $\R^4$.
+  When the active equations $\{f_i(\beta) = \ell(o, s, i) : i \in m\}$ determine a unique point in $\R^4$ (detected by a nonzero inner product between some $f_i$ for $i \in m$ and the canonical line direction $d(m) \in \Z^4$ orthogonal to the first two forms in $m$ and to $(1,1,1,1)$), the fiber $\{z \in C_s : m_s(z) = m\}$ has size at most $1$ and we set $\mathrm{cap}(\mathcal{M}_s, m) := 1$.
+  Otherwise the fiber lies on a line in direction $d(m)$, where an equilateral set of side $r$ has size at most $2$.
+  Two independent upper bounds constrain this line-carrier fiber: first, if $v(\mathcal{M}_s, m)$ denotes the number of stricter point-carrier masks $n \in \mathcal{M}_s$ ($n \supsetneq m$) lying on the same line, the remaining capacity on the line is at most $2 - v(\mathcal{M}_s, m)$; second, if another mask in $\mathcal{M}_s$ realizes an endpoint $\ell(o, s, i) \in \{0, 1\}$ of an active slab $i \notin m$ whose directional slope $\abs{f_i(d(m))}$ equals the positive-mass norm upper bound $\sum_{k=0}^3 \max(0, d(m)_k)$ on $\norm{\sum_k d(m)_k B_k}$, then the fiber has size at most $1$ (indeed, any two distinct fiber points $x, y$ satisfy $0 < f_i(\beta(x)), f_i(\beta(y)) < 1$ and $\norm{x - y} \le \abs{f_i(\beta(x)) - f_i(\beta(y))}$, whereas a witness $z \in C_s$ at the endpoint has $f_i(\beta(z)) \in \{0, 1\}$ strictly on one side of both values, forcing $\abs{f_i(\beta(x)) - f_i(\beta(y))} < \max(\abs{f_i(\beta(x)) - f_i(\beta(z))}, \abs{f_i(\beta(y)) - f_i(\beta(z))}) \le r = \norm{x - y}$, a contradiction).
+  Taking the minimum of these two bounds defines $\mathrm{cap}(\mathcal{M}_s, m) := \min(e(\mathcal{M}_s, m),\, 2 - v(\mathcal{M}_s, m))$ for line-carrier masks (where $e(\mathcal{M}_s, m) = 1$ if such an endpoint probe exists and $2$ otherwise), yielding $\sum_{m \in \mathcal{M}_s} \mathrm{cap}(\mathcal{M}_s, m) \ge \abs{C_s} \ge 5$.
+\end{enumerate}
+
+In our Lean~4 formalization, the infeasibility of linear systems in~(4) is certified by $726$ explicit integer linear combination certificates (Farkas-style contradictions summing positive integer multiples of weak and strict half-spaces to $0 \le b$ with $b < 0$ or $0 < 0$), verified in $23$ groups inside the Lean kernel and compiled into a bitset lookup table whose soundness is proved for all real coordinates $\beta \in \R^4$.
+Exhaustive kernel evaluation across all $432$ valid $(a, o)$ pairs (covering all $431$ nonempty configurations) verifies that no two viable mask families $\mathcal{M}_{\mathrm{false}}, \mathcal{M}_{\mathrm{true}}$ satisfying~(2)--(4) can satisfy~(1).
+This contradiction completes the proof of Theorem~\ref{thm:structural}(b).
+
+\section{The Five-Class Bound at Arbitrary Ratio Above Two}
+\label{sec:five-class}
+
+We now prove Theorem~\ref{thm:structural}(c): if $C_0, C_1, C_2, C_3, C_4 \subset E$ are five nonempty short-distance classes of side $r \in (0, 1/2)$ with mutual inter-class distance $1$ and $\abs{C_m} \le 6$ for every $m$, then $\sum_{m=0}^4 \abs{C_m} \le 25$.
+
+Assume for contradiction that $\sum_{m=0}^4 \abs{C_m} \ge 26$, and let $S := \bigcup_{m=0}^4 C_m$.
+Note that every pair $p, q \in S$ satisfies $\norm{p - q} \le 1$, and each point $x \in S$ belongs to a unique class $\lambda(x) \in \{0, 1, 2, 3, 4\}$.
+
+\subsection{Maximum-volume transversal and barycentric territories}
+
+First, the four classes $C_0, C_1, C_2, C_3$ must admit an affinely independent transversal: otherwise Lemma~\ref{lem:coplanar-fallback} forces $\abs{C_m} \le 3$ for $m \in \{0, 1, 2, 3\}$, giving $\sum_{m=0}^4 \abs{C_m} \le 4 \cdot 3 + 6 = 18 < 26$.
+Fixing one such affinely independent transversal $A$ as a reference affine basis of $E$, there are finitely many distinct-class $4$-tuples $p : \{0, 1, 2, 3\} \to S$ with $\lambda \circ p$ injective, so we may pick an affine basis $B = (B_0, B_1, B_2, B_3)$ of points from four distinct classes maximizing the absolute determinant $\abs{\det(A.\mathrm{toMatrix}(B))} > 0$.
+
+For any $x \in S$ lying in the omitted fifth class $C_a$ (so $\lambda(x) \neq \lambda(B_j)$ for all $j$), write $a_k(x) := B.\mathrm{coord}_k(x)$ for its barycentric coordinates with respect to $B$ ($\sum_{k=0}^3 a_k(x) = 1$).
+Replacing anchor $B_j$ by $x$ multiplies the determinant by $a_j(x)$:
+\[
+  \det\bigl(A.\mathrm{toMatrix}(B[j \mapsto x])\bigr) = a_j(x) \det\bigl(A.\mathrm{toMatrix}(B)\bigr).
+\]
+Determinant maximality therefore yields two fundamental properties:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Coordinate bound:} $\abs{a_j(x)} \le 1$ for every $x \in C_a$ and $j \in \{0, 1, 2, 3\}$.
+  \item \emph{Volume-preserving swap:} whenever $\abs{a_j(x)} = 1$, replacing $B_j$ by $x$ produces another maximum-volume four-class transversal $B'$ whose omitted class is $C_{\lambda(B_j)}$.
+\end{enumerate}
+
+Next, for any $p, q \in S$ with $\norm{p - q} = 1$, Hahn--Banach produces a unit-norm linear functional $g \in E^*$ with $g(p - q) = 1$.
+Since $\operatorname{diam}(S) \le 1$, the shifted affine functional $\varphi(z) := g(z) - g(q)$ is $1$-Lipschitz, satisfies $\varphi(S) \subseteq [0, 1]$, $\varphi(q) = 0$, and $\varphi(p) = 1$, and is represented on the chart $B$ by $\varphi(z) = \sum_{k=0}^3 a_k(z) f_k$ where $f_k := \varphi(B_k) \in [0, 1]$.
+
+\begin{definition}[Apex and Line Territories]
+For a vector $a = (a_0, a_1, a_2, a_3) \in \R^4$ with $\sum_{k=0}^3 a_k = 1$:
+\begin{itemize}[nosep]
+  \item $a$ lies in the \emph{apex region} $\Apex(i)$ (for $i \in \{0, 1, 2, 3\}$) if $\frac{1}{2} \le -a_i \le 1$ and $1 + a_i \le a_j \le -a_i$ for all $j \neq i$.
+  \item $a$ lies in the \emph{line interior} $\Line(i, j)$ (for distinct $i, j \in \{0, 1, 2, 3\}$) if $a_i < 0$, $a_j < 0$, $a_i + a_j = -1$, and $a_k = 1$ for both indices $k \notin \{i, j\}$.
+\end{itemize}
+\end{definition}
+
+\begin{lemma}[Territory Classification]
+\label{lem:territory}
+For every $x \in C_a$, the barycentric coordinate vector $a(x)$ belongs either to $\Apex(i)$ for some $i$ or to $\Line(i, j)$ for some $i \neq j$.
+\end{lemma}
+
+\begin{proof}
+Let $P = \{k : a_k > 0\}$ and $N = \{k : a_k < 0\}$, where $a_k = a_k(x)$.
+For each $j \in \{0, 1, 2, 3\}$, applying the supporting functional $\varphi$ for $\norm{x - B_j} = 1$ gives $f \in [0, 1]^4$ with $f_j = 0$ and $1 = \sum_{k=0}^3 a_k f_k \le \sum_{k \in P \setminus \{j\}} a_k f_k \le \sum_{k \in P \setminus \{j\}} a_k$.
+This immediately forces $\abs{P} \ge 2$ (otherwise $P \setminus \{j\} = \emptyset$ for $j \in P$), hence $\abs{N} \le 2$, and also $N \neq \emptyset$ (otherwise $\sum_{k \in P} a_k = 1$ would contradict $\sum_{k \in P \setminus \{j\}} a_k \ge 1$ for $j \in P$).
+
+If $\abs{N} = 1$, write $N = \{i\}$.
+Then $a_j \ge 0$ for all $j \neq i$, and $\sum_{k \in P} a_k = 1 - a_i$; combined with $\sum_{k \in P \setminus \{j\}} a_k \ge 1$, this gives $a_j \le -a_i$ for every $j \neq i$.
+Summing over the three indices $j \neq i$ gives $1 - a_i \le -3 a_i$, so $\frac{1}{2} \le -a_i \le 1$, and summing over any two indices $\{k, l\} = \{0, 1, 2, 3\} \setminus \{i, j\}$ gives $a_j = (1 - a_i) - a_k - a_l \ge 1 + a_i$.
+Hence $a \in \Apex(i)$.
+
+If $\abs{N} = 2$, write $N = \{i, j\}$ and $P = \{k, l\}$.
+For $m \in \{k, l\}$, the single-term inequality $\sum_{s \in P \setminus \{m\}} a_s \ge 1$ gives $a_{m'} \ge 1$ for the other element $m' \in P$; combined with $\abs{a_{m'}} \le 1$, we get $a_k = a_l = 1$ and therefore $a_i + a_j = 1 - 2 = -1$.
+Hence $a \in \Line(i, j)$.
+\end{proof}
+
+\subsection{Territory separation, column dominance, and the cap \texorpdfstring{$\abs{C_a} \le 4$}{|C\_a| <= 4}}
+
+The supporting functionals on $S$ tightly constrain how points of the omitted class $C_a$ can coexist across territories.
+
+\begin{lemma}[Territory Compatibility]
+\label{lem:compatibility}
+Let $x, y \in C_a$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $a(x) \in \Apex(i)$ and $a(y) \in \Apex(j)$, then $i = j$.
+  \item If $a(x) \in \Apex(m)$ and $a(y) \in \Line(i, j)$, then $m \in \{i, j\}$.
+  \item If $a(x) \in \Line(i, j)$ and $\{k, l\} = \{0, 1, 2, 3\} \setminus \{i, j\}$, then $B.\mathrm{coord}_k$ and $B.\mathrm{coord}_l$ are $1$-Lipschitz on $E$ and take values in $[0, 1]$ on $S$. In particular, any other line point $y \in C_a$ also belongs to $\Line(i, j)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), if $i \neq j$, take a supporting functional $\varphi$ for $\norm{B_j - B_i} = 1$ (so $f_i = 0$, $f_j = 1$, $f_k, f_l \in [0, 1]$).
+Bounding each term $(a_s(x) - a_s(y)) f_s$ ($s \in \{k, l\}$) below by $\min(0, a_s(x) - a_s(y))$ and using $a(x) \in \Apex(i)$, $a(y) \in \Apex(j)$ (in particular $a_j(x) + a_k(x) \ge 1 \ge 0 \ge a_j(y) + a_k(y)$ and similarly with $k, l$ swapped) shows in all four sign cases that $\varphi(x) - \varphi(y) \ge 1/2$, contradicting $\varphi(x) - \varphi(y) \le \norm{x - y} \le r < 1/2$.
+
+For~(b), if $m \notin \{i, j\}$, write $\{m, q\} = \{0, 1, 2, 3\} \setminus \{i, j\}$.
+For each $s \in \{i, j\}$ with $\{s, t\} = \{i, j\}$, the supporting functional $\varphi_s$ for $\norm{B_s - B_m} = 1$ (having $f_m = 0$, $f_s = 1$, $f_t, f_q \in [0, 1]$) satisfies $a_t(x) - a_t(y) \ge 0$ and $a_q(x) - 1 \le 0$, whence
+\[
+  r \ge \varphi_s(x) - \varphi_s(y) \ge (a_s(x) - a_s(y)) + (a_q(x) - 1) = (-a_m(x) - a_t(x)) - a_s(y) \ge -a_s(y).
+\]
+Adding over $s \in \{i, j\}$ yields $1 = -(a_i(y) + a_j(y)) \le 2r < 1$, a contradiction.
+
+For~(c), take the supporting functional $\varphi$ for $\norm{x - B_l} = 1$ (so $f_l = 0$ and $1 = a_i(x) f_i + a_j(x) f_j + f_k$).
+Since $a_i(x), a_j(x) < 0$ and $f_i, f_j, f_k \in [0, 1]$, this forces $f_i = f_j = 0$ and $f_k = 1$, so $\varphi \equiv B.\mathrm{coord}_k$.
+Thus $B.\mathrm{coord}_k$ (and symmetrically $B.\mathrm{coord}_l$) is $1$-Lipschitz and maps $S$ into $[0, 1]$.
+Hence no point $y \in C_a$ can have $a_k(y) < 0$ or $a_l(y) < 0$, so any line point $y \in C_a$ must have negative pair $\{i, j\}$.
+\end{proof}
+
+\begin{lemma}[Pure-Apex Column-Dominance Dichotomy]
+\label{lem:pure-apex}
+Suppose every point $x \in C_a$ lies in an apex region.
+Then either $\abs{C_a} \le 1$, or there is a single index $i \in \{0, 1, 2, 3\}$ such that $B.\mathrm{coord}_i(x) = -1$ for every $x \in C_a$.
+\end{lemma}
+
+\begin{proof}
+If $C_a = \emptyset$, $\abs{C_a} \le 1$.
+Otherwise, by Lemma~\ref{lem:compatibility}(a), all points of $C_a$ lie in $\Apex(i)$ for a common index $i$.
+Suppose there exists $x \in C_a$ with $t := -a_i(x) \in [1/2, 1)$ strictly less than $1$; we show that every $y \in C_a$ satisfies $y = x$.
+
+Let $I := \{0, 1, 2, 3\} \setminus \{i\}$ ($\abs{I} = 3$).
+Since $t < 1$, every $j \in I$ satisfies $a_j(x) \ge 1 - t > 0$.
+Set $T := -a_i(y) \in [1/2, 1]$, and define the normalized positive coordinate vectors $z_j := a_j(x)/t > 0$ and $w_j := a_j(y)/T$ for $j \in I$, so that $\sum_{j \in I} z_j = 1 + 1/t > 2$ and $\sum_{j \in I} w_j = 1 + 1/T$.
+For each $j \in I$, the supporting functional $\varphi^{(j)}$ for $\norm{x - B_j} = 1$ has $f^{(j)}_j = 0$, $f^{(j)}_k \in [0, 1]$ for all $k$, $\varphi^{(j)}(x) = 1$, and $\varphi^{(j)}(y) \le 1$.
+Setting $E_{jk} := 0$ for $j = k$ and $E_{jk} := 1 - f^{(j)}_k \ge 0$ for $j \neq k$, and letting $\alpha_j := f^{(j)}_i \ge 0$, these two relations rewrite after dividing by $t$ and $T$ as
+\[
+  z_j + \sum_{k \in I} E_{jk} z_k = 1 - \alpha_j \le 1, \qquad
+  1 - \alpha_j \le w_j + \sum_{k \in I} E_{jk} w_k \qquad (j \in I).
+\]
+In particular, the difference vector $d := w - z$ satisfies $d_j + \sum_{k \in I} E_{jk} d_k \ge 0$ for every $j \in I$.
+Moreover, for each column $k \in I$, each off-diagonal term obeys $E_{jk} z_k \le 1 - z_j$, so summing over $j \in I \setminus \{k\}$ gives
+\[
+  \Bigl(\sum_{j \in I} E_{jk}\Bigr) z_k \le \sum_{j \in I \setminus \{k\}} (1 - z_j) = 2 - \sum_{j \in I} z_j + z_k < z_k,
+\]
+because $\sum_{j \in I} z_j > 2$.
+Thus every column sum of $E$ is strictly less than $1$: $\sum_{j \in I} E_{jk} < 1$.
+
+Let $N_- := \{j \in I : d_j < 0\}$ and $P_+ := I \setminus N_-$.
+For every $j \in N_-$, dropping the nonpositive terms $\sum_{k \in N_-} E_{jk} d_k \le 0$ gives $-d_j \le \sum_{k \in P_+} E_{jk} d_k$.
+Summing over $j \in N_-$ and exchanging sums yields
+\[
+  -\sum_{j \in N_-} d_j \le \sum_{k \in P_+} \Bigl(\sum_{j \in N_-} E_{jk}\Bigr) d_k \le \sum_{k \in P_+} d_k,
+\]
+so $\sum_{j \in I} d_j \ge 0$, i.e., $1/T \ge 1/t$, hence $T \le t < 1$.
+Because $T < 1$, we also have $a_j(y) \ge 1 - T > 0$ for every $j \in I$, so reversing the roles of $x$ and $y$ gives $t \le T$, hence $T = t$ and $\sum_{j \in I} d_j = 0$.
+Finally, if $P_+^{>} := \{k \in I : d_k > 0\}$ were nonempty, the strict column dominance $\sum_{j \in I} E_{jk} < 1$ would make the second inequality above strict, contradicting $\sum_{j \in I} d_j = 0$.
+Hence $d_j \le 0$ for all $j \in I$, and $\sum_{j \in I} d_j = 0$ forces $d = 0$, i.e., $w = z$ and $y = x$.
+\end{proof}
+
+\begin{proposition}[Omitted-Class Cap]
+\label{prop:omitted-cap}
+For any maximum-volume four-class transversal $B$ with omitted class $C_a$, we have $\abs{C_a} \le 4$.
+\end{proposition}
+
+\begin{proof}
+Suppose first that $C_a$ contains no line point.
+By Lemma~\ref{lem:pure-apex}, either $\abs{C_a} \le 1$ or $C_a$ lies in the hyperplane $B.\mathrm{coord}_i = -1$, in which case $C_a$ is a planar equilateral set and Lemma~\ref{lem:planar-eq}(a) yields $\abs{C_a} \le 4$.
+
+Suppose now that $C_a$ contains a line point $p \in \Line(i, j)$, and let $\{k, l\} = \{0, 1, 2, 3\} \setminus \{i, j\}$.
+By Lemma~\ref{lem:compatibility}(c), every line point $q \in C_a$ lies in $\Line(i, j)$ and therefore has the representation
+\[
+  q = p_0 + (-a_j(q))(B_i - B_j), \qquad p_0 := B_k + B_l - B_i.
+\]
+If $C_a$ contains no apex point, then $C_a$ lies on a single line, so an equilateral set of side $r$ has at most $2$ points.
+Otherwise $C_a$ contains an apex point $x$, whose negative index must lie in $\{i, j\}$ by Lemma~\ref{lem:compatibility}(b); swapping $i$ and $j$ if necessary, assume $a(x) \in \Apex(i)$.
+By Lemma~\ref{lem:compatibility}(a), every apex point $y \in C_a$ lies in $\Apex(i)$.
+
+For any apex point $y \in C_a$, apply the supporting functional $\varphi$ for $\norm{y - B_j} = 1$ (so $f_j = 0$, $f_i, f_k, f_l \in [0, 1]$, $\varphi(y) = 1$, and $\varphi(p) \le 1$).
+Using $a(y) \in \Apex(i)$ (so $a_k(y), a_l(y) \le -a_i(y) \le 1$) and $a(p) \in \Line(i, j)$ (so $a_k(p) = a_l(p) = 1$ and $-a_i(p) - 1 = a_j(p) < 0$), we obtain
+\[
+  1 = \varphi(y) = a_i(y) f_i + a_k(y) f_k + a_l(y) f_l \le (-a_i(y))(f_k + f_l - f_i),
+\]
+while $\varphi(p) = a_i(p) f_i + f_k + f_l \le 1$ gives
+\[
+  f_k + f_l - f_i = \varphi(p) + (-a_i(p) - 1) f_i = \varphi(p) + a_j(p) f_i \le 1 + a_j(p) f_i \le 1.
+\]
+Hence every inequality above is tight: $a_i(y) = -1$, $f_i = 0$, $f_k + f_l = 1$, and $(1 - a_k(y)) f_k + (1 - a_l(y)) f_l = 0$, which forces at least one of $a_k(y) = 1$ or $a_l(y) = 1$.
+If $a_l(y) = 1$, then $a_k(y) = 1 - a_j(y)$ and $y = p_0 + a_j(y)(B_j - B_k)$, where $0 \le a_j(y) = a_k(p) - a_k(y) \le \norm{p - y} = r$ (using Lemma~\ref{lem:compatibility}(c) for $B.\mathrm{coord}_k$); symmetrically, if $a_k(y) = 1$, then $y = p_0 + a_j(y)(B_j - B_l)$ with $0 \le a_j(y) \le r$.
+
+For every line point $q \in C_a$, write $q = p_0 + s_q (B_i - B_j)$ with $s_q := -a_j(q) > 0$.
+Taking a unit-norm linear functional $h \in E^*$ supporting $B_j - B_i$ (so $h(B_j - B_i) = 1$, $h(B_i - B_j) = -1$), we have $h(B_j - B_k) = h(B_j - B_i) - h(B_k - B_i) \ge 1 - \norm{B_k - B_i} = 0$ and similarly $h(B_j - B_l) \ge 0$.
+Comparing $x = p_0 + \alpha u$ ($u \in \{B_j - B_k, B_j - B_l\}$, $\alpha \ge 0$) with $q = p_0 + s_q(B_i - B_j)$ gives
+\[
+  s_q \le \alpha h(u) + s_q = h(x - q) \le \norm{x - q} = r.
+\]
+Hence every point of $C_a$ is either the base point $p_0$ or of the form $p_0 + \tau u_m$ with $\tau \in (0, r]$ along one of the three unit vectors $u_0 = B_j - B_k$, $u_1 = B_j - B_l$, $u_2 = B_i - B_j$.
+Each half-open segment $p_0 + (0, r] u_m$ contains at most one point of $C_a$ (two distinct points would be at distance $\abs{\tau_1 - \tau_2} < r$), so $\abs{C_a} \le 1 + 3 = 4$.
+\end{proof}
+
+\subsection{Parallel unit-ball square sections and completion of the five-class bound}
+
+To push the bound from $26$ down to $25$, we rule out a coplanar four-point short square coexisting with an external five-point short class.
+
+\begin{lemma}[No Expanding Square at an Inner Height]
+\label{lem:no-expand}
+Let $u, v, w \in E$, let $x, y, X, Y \in \R$, and let $0 < r < R$ and $0 < z < Z$.
+It is impossible to have simultaneously:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\norm{(x \pm r) u + (y \pm r) v + z w} = 1$ for all four sign choices;
+  \item $\norm{(X \pm R) u + (Y \pm R) v + z w} \le 1$ for all four sign choices; and
+  \item $\norm{a u + b v + Z w} \le 1$ for some $a, b \in \R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Choose signs $\sigma, \tau \in \{\pm 1\}$ with $\sigma(X - x) \ge 0$ and $\tau(Y - y) \ge 0$, set $U := (x + \sigma r) u + (y + \tau r) v + z w$, and let $f \in E^*$ be a unit-norm supporting functional at $U$ (so $f(U) = 1$ and $f(p) \le 1$ whenever $\norm{p} \le 1$).
+Comparing $f(U) = 1$ with the adjacent corners of the $r$-square gives $\sigma f(u) \ge 0$ and $\tau f(v) \ge 0$, whence $(X - x) f(u) \ge 0$ and $(Y - y) f(v) \ge 0$.
+Evaluating $f$ on $(X + \sigma R) u + (Y + \tau R) v + z w$ (which has norm $\le 1$) gives
+\[
+  1 + (X - x) f(u) + (Y - y) f(v) + (R - r)\sigma f(u) + (R - r)\tau f(v) \le 1.
+\]
+Since every added term is nonnegative and $R - r > 0$, we obtain $f(u) = f(v) = 0$.
+Hence $z f(w) = f(U) = 1$, giving $f(w) > 0$, and therefore $f(a u + b v + Z w) = Z f(w) > z f(w) = 1$, contradicting~(iii).
+\end{proof}
+
+\begin{proposition}[Planar Short Square Excludes a Five-Point External Class]
+\label{prop:square-sections}
+Let $g : E \to \R$ be a nonzero linear functional, $r \in (0, 1/2)$, $A_1, \dots, A_4 \in E$ four points of a short class lying in a level plane $g(A_j) = c$ with $\norm{A_j - A_k} = r$ ($j \neq k$), and $Y_1, \dots, Y_5 \in E$ five points with $\norm{Y_p - Y_q} = r$ ($p \neq q$).
+Then it is impossible that $\norm{Y_p - A_j} = 1$ for all $p \in \{1, \dots, 5\}$ and $j \in \{1, \dots, 4\}$.
+\end{proposition}
+
+\begin{proof}
+Let $W := \ker g$ ($\dim W \le 2$).
+Rescaling $A_j - A_1$ by $r^{-1}$ yields a four-point unit equilateral set in $W$; by Lemma~\ref{lem:planar-eq}(b), its side vectors $u, v \in W$ satisfy $\norm{a u + b v} = \max(\abs{a}, \abs{b})$ and span $W$, and the four points $A_j$ are $o \pm \frac{r}{2} u \pm \frac{r}{2} v$ about their midpoint $o$.
+Pick $w \in E$ with $g(w) = 1$, and write $Y_p - o = x_p u + y_p v + z_p w$ for each $p \in \{1, \dots, 5\}$.
+Then for every $p$, all four corners $(x_p \pm \frac{r}{2}) u + (y_p \pm \frac{r}{2}) v + z_p w$ have unit norm.
+
+We claim that $z_p = z_q$ for all $p, q \in \{1, \dots, 5\}$.
+First, $z_p \neq 0$, since otherwise $Y_p - o \in W$ would be at unit distance from the four corners of a planar $\ell_\infty$ square of side $r < 1/2$, contradicting Lemma~\ref{lem:planar-eq}(c).
+Next, if $0 < z_p < z_q$ (or symmetrically $z_q < z_p < 0$ after replacing $w$ by $-w$), set $\theta := z_p / z_q \in (0, 1)$ and interpolate between the unit-norm base square $\pm u \pm v$ at height $0$ and the unit-norm $\frac{r}{2}$-square around $(x_q, y_q, z_q)$ at height $z_q$.
+By convexity of the unit ball, the square of half-side $R := (1 - \theta) + \theta(r/2) > r/2$ centered at $(\theta x_q, \theta y_q, z_p)$ lies in the unit ball, contradicting Lemma~\ref{lem:no-expand} with $Z = z_q$.
+Finally, if $z_p$ and $z_q$ have opposite signs, say $z_p > 0 > z_q$ with $z_p \le -z_q$ (otherwise swap $p, q$ and/or flip $w$), set $\theta := z_p / (z_p - z_q) \in (0, 1/2]$ and interpolate between the unit-norm base square $\pm u \pm v$ at height $0$ and the single vector $Y_p - Y_q = (x_p - x_q) u + (y_p - y_q) v + (z_p - z_q) w$ (which has norm $r < 1$) at height $z_p - z_q > z_p$.
+This places a square of half-side $1 - \theta \ge 1/2 > r/2$ at height $z_p$ inside the unit ball, again contradicting Lemma~\ref{lem:no-expand} with $Z = z_p - z_q$.
+
+Thus all five points $Y_1, \dots, Y_5$ share the same $g$-value, so $Y_p - Y_1 \in W$ forms a five-point equilateral set of side $r$ in the plane $W$, contradicting Lemma~\ref{lem:planar-eq}(a).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structural}(c)]
+Let $B$ be a maximum-volume four-class transversal with omitted class $C_a$.
+By Proposition~\ref{prop:omitted-cap}, $\abs{C_a} \le 4$.
+Since $\sum_{m=0}^4 \abs{C_m} \ge 26$ and each $\abs{C_m} \le 6$, at most one class among the remaining four can have size $\le 4$; hence among any two distinct anchors $B_k, B_l$, at least one belongs to a class of size at least $5$.
+
+First, $C_a$ contains no line point: if $x \in C_a$ lay in $\Line(i, j)$ with $\{k, l\} = \{0, 1, 2, 3\} \setminus \{i, j\}$, then $a_k(x) = a_l(x) = 1$.
+Picking $m \in \{k, l\}$ with $\abs{C_{\lambda(B_m)}} \ge 5$ and performing the volume-preserving swap at $B_m$ yields a maximum-volume transversal omitting $C_{\lambda(B_m)}$, contradicting Proposition~\ref{prop:omitted-cap}.
+
+Therefore every point of $C_a$ lies in an apex region.
+Choose another class $C_b$ ($b \neq a$) with $\abs{C_b} \ge 5$.
+By Lemma~\ref{lem:pure-apex}, either $\abs{C_a} \le 1$, or $C_a$ lies in a single hyperplane $B.\mathrm{coord}_i = -1$; in the latter case Proposition~\ref{prop:square-sections} forbids $\abs{C_a} = 4$ alongside $\abs{C_b} \ge 5$, so in all cases $\abs{C_a} \le 3$.
+With $\abs{C_a} \le 3$, $\sum_{m=0}^4 \abs{C_m} \ge 26$, and $\abs{C_m} \le 6$, \emph{every} other class $C_m$ ($m \neq a$) must satisfy $\abs{C_m} \ge 5$.
+Applying Lemma~\ref{lem:pure-apex} once more:
+\begin{itemize}[nosep]
+  \item if $\abs{C_a} \le 1$, then $\sum_{m=0}^4 \abs{C_m} \le 1 + 4 \cdot 6 = 25 < 26$, contradiction;
+  \item if $B.\mathrm{coord}_i(x) = -1$ for all $x \in C_a$, pick any $x \in C_a$ (as $C_a$ is nonempty) and perform the volume-preserving swap at anchor $B_i$, producing a maximum-volume transversal omitting $C_{\lambda(B_i)}$ (which has size $\ge 5$), again contradicting Proposition~\ref{prop:omitted-cap}.
+\end{itemize}
+Hence $\sum_{m=0}^4 \abs{C_m} \le 25$.
+\end{proof}
+
+\section{Assembly, Large-Ratio Strengthening, and All-Ratio Corollary}
+\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Rescale $S$ by $\ell^{-1}$ so its distinct pairwise distances belong to $\{r, 1\}$ with $r = s/\ell \in (0, 1/2)$, and partition $S$ into its $n$ nonempty short-distance equivalence classes $C_1, \dots, C_n$ by Lemma~\ref{lem:short-classes}.
+By Proposition~\ref{prop:extreme-classes}, $n \le 8$ and $\abs{C_i} \le 8$; if some $\abs{C_i} \ge 7$ then $n \le 2$ and $\abs{S} \le 16 \le 26$.
+Assuming $\abs{C_i} \le 6$ for all $i$:
+\begin{itemize}[nosep]
+  \item if $n \le 4$, then $\abs{S} \le 4 \cdot 6 = 24 \le 26$;
+  \item if $n = 5$, then $\abs{S} \le 25 \le 26$ by Theorem~\ref{thm:structural}(c);
+  \item if $n = 6$, then $\abs{S} \le 26$ by Theorem~\ref{thm:structural}(b);
+  \item if $n = 7$, then $\abs{S} \le 18 \le 26$ by Proposition~\ref{prop:extreme-classes}(c);
+  \item if $n = 8$, then $\abs{S} = 8 \le 26$ by Proposition~\ref{prop:extreme-classes}(d).
+\end{itemize}
+Thus $\abs{S} \le 26$ in every case.
+\end{proof}
+
+\begin{proof}[Summary of Theorem~\ref{thm:structural}(d) (Uniform Large-Ratio Bound of $25$)]
+For $n \neq 5, 6$ the bounds above already give $\abs{S} \le 24 < 25$ (and for $n = 5$ Theorem~\ref{thm:structural}(c) already gives $\le 25$ at all $r < 1/2$).
+In the large-ratio component of the formalization, both the five-class and six-class branches are treated asymptotically as $r \to 0^+$ across all finitely many class-size profiles $(s_1, \dots, s_n) \in \{1, \dots, 6\}^n$: normalizing each class and a finite family of oriented Hahn--Banach support witnesses onto a compact coordinate space, a subsequence along any counterexample sequence with $r_m \to 0^+$ produces a limiting realized norm retaining the class sizes and rescaled short-offset geometry, where exact geometric counts cap both the five-class and six-class limits at $25$.
+Since there are finitely many profiles, compactness yields a norm-independent (non-constructive) $\varepsilon \in (0, 1/2]$ such that $0 < r < \varepsilon$ forces $\abs{S} \le 25$; setting $R_0 := 4 + \varepsilon^{-1} > 3$ yields Theorem~\ref{thm:structural}(d).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:all-ratio}]
+Let $S \subset E$ be a finite set with at most two distinct nonzero pairwise distances.
+If $S$ has $0$ distinct nonzero distances, then $\abs{S} \le 1$.
+If $S$ has $1$ distinct nonzero distance, then $S$ is equilateral and $\abs{S} \le 8$ by Danzer--Gr\"unbaum~\cite{danzergruenbaum1962} and Petty~\cite{petty1971} (also proved here as Theorem~\ref{thm:structural}(a)).
+Suppose $S$ has exactly two distinct nonzero distances $0 < s < \ell$.
+If $\ell > 2s$, then $\abs{S} \le 26$ by Theorem~\ref{thm:main}.
+If $\ell \le 2s$, then by the explicit Brunn--Minkowski packing inequality~\eqref{eq:swanepoel-ratio} established in the proof of Swanepoel~\cite[Lemma~3]{swanepoel1999} (applying Lyusternik's Brunn--Minkowski inequality to $V = \bigcup_{x \in S} B(x, s/2)$ with $V - V \subseteq B(0, s + \ell)$), we have
+\[
+  \abs{S} \le \left(1 + \frac{\ell}{s}\right)^3 \le 3^3 = 27,
+\]
+with strict inequality $\abs{S} < 27$ (hence $\abs{S} \le 26$) whenever $\ell < 2s$.
+Finally, $\{0, 1, 2\}^3 \subset (\R^3, \norm{\cdot}_\infty)$ has $27$ points and pairwise distances $\{1, 2\}$~\cite[Theorem~1]{swanepoel1999}, showing that $27$ is sharp.
+\end{proof}
+
+\section{Machine-Checked Lean 4 Formalization}
+\label{sec:formalization}
+
+The complete proofs of Theorems~\ref{thm:main} and~\ref{thm:structural} are formalized in Lean~4 (\texttt{leanprover/lean4:v4.35.0}, Mathlib revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the public repository pinned at commit \nolinkurl{0826bb0da8aa77b16f1cbbec411e8cd89195c8b8}:
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/0826bb0da8aa77b16f1cbbec411e8cd89195c8b8/TruthMines/FewDistances}
+\end{center}
+The transitive \texttt{TruthMines} dependency closure of \texttt{TruthMines.FewDistances.SharpThree.Main} consists of $24$ Lean files totaling $17{,}567$ lines and $551$ explicit \texttt{theorem} declarations ($546$ non-private), with zero imports from any other \texttt{TruthMines} package (relying exclusively on Mathlib).
+(Seven additional root files in \texttt{TruthMines/FewDistances/} formalize an unrelated general-dimension bound and are not imported by \texttt{SharpThree.Main}.)
+
+\subsection{Trust base, static audit, and axiom check}
+
+Static inspection across all $24$ files confirms zero occurrences as standalone Lean declarations, tactics, or attributes of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_\allowbreak by}, \texttt{extern}, or \texttt{decide +kernel}.
+All finite checks---including the $23$ groups of $726$ integer linear contradiction certificates, their $23$ bitset expansion blocks, and the $16$ chunks checking all $432$ valid $(a, o)$ activity-orientation pairs ($431$ nonempty) in \texttt{FiniteRatio/\allowbreak Certificate.lean}---execute strictly inside the Lean~4 kernel via standard \texttt{decide} ($300$ standalone token occurrences across the $24$ files, including $267$ literal occurrences of \texttt{by decide}).
+No external scripts or unverified certificates enter the proof.
+
+Building \nolinkurl{TruthMines.FewDistances.SharpThree.Main}, \nolinkurl{TruthMines.FewDistances.FiniteRatio.Assembly}, and \nolinkurl{TruthMines.FewDistances.LargeRatio.Main} at commit \nolinkurl{0826bb0da8aa77b16f1cbbec411e8cd89195c8b8} builds successfully (exit status $0$, with benign warnings concerning imports, linting, and deprecations), and \texttt{\#print axioms} confirms that every declaration listed in Table~\ref{tab:axioms} depends only on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Note that the top-level declarations for Theorems~\ref{thm:main}, \ref{thm:structural}(c), and~\ref{thm:structural}(d) quantify over \texttt{\{E : Type\}} (universe $0$), whereas the six-class declarations quantify over \texttt{\{E : Type*\}}; since every three-dimensional real normed space is isometrically isomorphic to $(\R^3, \norm{\cdot})$ in universe $0$, this imposes no mathematical restriction.
+
+\begin{table}[htbp]
+\centering
+\caption{Audited standalone Lean~4 declarations at commit \nolinkurl{0826bb0da8aa77b16f1cbbec411e8cd89195c8b8}. Every declaration listed was checked with \texttt{\#print axioms} and depends strictly on \texttt{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:axioms}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.64\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
+\toprule
+Lean~4 declaration (under \texttt{TruthMines.FewDistances.}) & Paper correspondence \\
+\midrule
+\texttt{FiniteRatio.SWFive.two\_distance\_finset\_ratio\_\allowbreak above\_two\_le\_twenty\_six} & Theorem~\ref{thm:main} \\
+\texttt{FiniteRatio.SWFive.two\_distances\_ratio\_above\_\allowbreak two\_le\_twenty\_six\_normalized} & Theorem~\ref{thm:main} (normalized) \\
+\texttt{LargeRatio.SWCube8.three\_dimensional\_\allowbreak equilateral\_card\_le\_eight} & Theorem~\ref{thm:structural}(a), Prop.~\ref{prop:near-cube}(c) \\
+\texttt{LargeRatio.SWCube8.eight\_long\_classes\_are\_singletons} & Theorem~\ref{thm:structural}(a), Prop.~\ref{prop:extreme-classes}(d) \\
+\texttt{FiniteRatio.SWSixFiniteFM.six\_classes\_of\_a\_two\_\allowbreak distance\_set\_le\_twenty\_six} & Theorem~\ref{thm:structural}(b) (indexed) \\
+\texttt{FiniteRatio.SWSixFiniteFM.six\_class\_finset\_le\_twenty\_six} & Theorem~\ref{thm:structural}(b) (unnormalized Finset partition) \\
+\texttt{FiniteRatio.SWFive.five\_short\_classes\_le\_twenty\_five} & Theorem~\ref{thm:structural}(c) \\
+\texttt{LargeRatio.SWLargeFinal.three\_dimensional\_two\_\allowbreak distances\_large\_ratio\_25\_finset} & Theorem~\ref{thm:structural}(d) \\
+\texttt{LargeRatio.SWSeven.seven\_equilateral\_near\_cube} & Prop.~\ref{prop:near-cube}(a) (normal form) \\
+\texttt{LargeRatio.SWChart.near\_cube\_form\_has\_affine\_\allowbreak linear\_chart} & Prop.~\ref{prop:near-cube}(a) (linear chart) \\
+\texttt{LargeRatio.SWNearCubeNorm.seven\_near\_cube\_\allowbreak axes\_and\_box} & Prop.~\ref{prop:near-cube}(a) (box bounds) \\
+\texttt{LargeRatio.SWCube8.eight\_equilateral\_cube\_\allowbreak and\_sup\_norm} & Prop.~\ref{prop:near-cube}(b) \\
+\texttt{LargeRatio.SWShortSeven.seven\_short\_class\_\allowbreak from\_near\_cube} & Prop.~\ref{prop:extreme-classes}(b) (chart form) \\
+\texttt{LargeRatio.SWAssembly.seven\_sample\_blocks\_\allowbreak third\_class} & Prop.~\ref{prop:extreme-classes}(b) (class-count step) \\
+\texttt{LargeRatio.SWLongSeven.seven\_actual\_classes\_\allowbreak from\_near\_cube} & Prop.~\ref{prop:extreme-classes}(c) (chart form) \\
+\texttt{LargeRatio.SWSixGeometry.six\_equilateral\_\allowbreak support\_or\_octa} & Section~\ref{sec:six-class} ($6$-pt dichotomy) \\
+\texttt{FiniteRatio.SWSixFiniteFM.no\_independent\_\allowbreak transversal\_caps\_each} & Lemma~\ref{lem:coplanar-fallback} \\
+\texttt{FiniteRatio.SWSixFiniteFM.reflected\_large\_\allowbreak class\_impossible} & Proposition~\ref{prop:octahedral} \\
+\texttt{FiniteRatio.SWFive.ChartFrame.pure\_apex\_single\_\allowbreak or\_in\_plane} & Lemma~\ref{lem:pure-apex} \\
+\texttt{FiniteRatio.SWFive.ChartFrame.cap\_four} & Proposition~\ref{prop:omitted-cap} \\
+\texttt{FiniteRatio.SWFive.cannot\_expand\_square\_at\_\allowbreak inner\_height} & Lemma~\ref{lem:no-expand} \\
+\texttt{FiniteRatio.SWFive.planar\_short\_square\_excludes\_\allowbreak large\_external\_class} & Proposition~\ref{prop:square-sections} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Module-by-module correspondence and trust boundary}
+
+Table~\ref{tab:modules} maps all $24$ Lean files in the transitive closure to the sections of this paper.
+In keeping with our claim hygiene under zero human verification, Table~\ref{tab:trust} separates what is machine-checked inside the Lean~4 kernel from the external published literature inputs combined outside Lean in Corollary~\ref{cor:all-ratio}.
+
+\begin{table}[htbp]
+\centering
+\caption{All $24$ Lean~4 modules ($17{,}567$ lines total) in the transitive closure of \texttt{SharpThree.Main}.}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}r>{\raggedright\arraybackslash}p{0.53\linewidth}@{}}
+\toprule
+Module (under \texttt{FewDistances/}) & Lines & Role in proof \\
+\midrule
+\texttt{SharpThree/Main.lean} & 114 & Assembly of Theorem~\ref{thm:main} ($\le 26$ for $\ell > 2s$) \\
+\texttt{SharpThree/FiveClasses.lean} & 493 & Section~\ref{sec:five-class}: ray packing, pure-apex cap, swap, bound $\le 25$ \\
+\texttt{SharpThree/Barycentric.lean} & 832 & Section~\ref{sec:five-class}: max-volume transversal, column dominance, territories \\
+\texttt{SharpThree/SquareSections.lean} & 340 & Section~\ref{sec:five-class}: parallel square sections (Proposition~\ref{prop:square-sections}) \\
+\texttt{FiniteRatio/Assembly.lean} & 371 & Section~\ref{sec:six-class}: coplanar fallback and six-class bound $\le 26$ \\
+\texttt{FiniteRatio/Octahedral.lean} & 474 & Section~\ref{sec:six-class}: reflective transversal exclusion (Proposition~\ref{prop:octahedral}) \\
+\texttt{FiniteRatio/SlabGeometry.lean} & 1{,}107 & Section~\ref{sec:six-class}: $7$-slab forms, fiber capacities, mask reduction \\
+\texttt{FiniteRatio/Certificate.lean} & 1{,}539 & Section~\ref{sec:six-class}: $726$ linear certificates, $432$ $(a, o)$ kernel checks \\
+\texttt{LargeRatio/Quotient.lean} & 55 & Section~\ref{sec:decomp}: short-distance equivalence relation (Lemma~\ref{lem:short-classes}) \\
+\texttt{LargeRatio/Assembly.lean} & 131 & Section~\ref{sec:assembly}: unified class-count assembly harness \\
+\texttt{LargeRatio/SixGeometry.lean} & 3{,}653 & Sections~\ref{sec:decomp}--\ref{sec:six-class}: planar rigidity and $6$-point classification \\
+\texttt{LargeRatio/PrismGeometry.lean} & 1{,}021 & Section~\ref{sec:decomp}: $6$-point prism/reflection geometry for $7$-point step \\
+\texttt{LargeRatio/Seven.lean} & 900 & Section~\ref{sec:decomp}: $7$-point near-cube classification (Proposition~\ref{prop:near-cube}(a)) \\
+\texttt{LargeRatio/NearCubeNorm.lean} & 442 & Section~\ref{sec:decomp}: near-cube coordinate box and axis bounds \\
+\texttt{LargeRatio/Chart.lean} & 144 & Section~\ref{sec:decomp}: affine chart relabeling onto $\mathcal{C}_7(t)$ \\
+\texttt{LargeRatio/EightChart.lean} & 361 & Section~\ref{sec:decomp}: $8$-point cube coordinate chart \\
+\texttt{LargeRatio/CubeNorm.lean} & 55 & Section~\ref{sec:decomp}: unit-ball convexity forcing $\norm{\cdot}_\infty$ \\
+\texttt{LargeRatio/CubeDist.lean} & 61 & Section~\ref{sec:decomp}: $\ell_\infty$ cube non-equidistance and singleton lock \\
+\texttt{LargeRatio/CubeEight.lean} & 272 & Section~\ref{sec:decomp}: $8$-point bound and $8$-class singletons \\
+\texttt{LargeRatio/ShortSeven.lean} & 423 & Section~\ref{sec:decomp}: $7$-point short class excludes $3$rd class \\
+\texttt{LargeRatio/LongSeven.lean} & 393 & Section~\ref{sec:decomp}: $7$-class bound $\le 18$ \\
+\texttt{LargeRatio/Five.lean} & 3{,}353 & Section~\ref{sec:assembly}: large-ratio $5$-class compactness bound $\le 25$ \\
+\texttt{LargeRatio/Six.lean} & 855 & Section~\ref{sec:assembly}: large-ratio $6$-class compactness bound $\le 25$ \\
+\texttt{LargeRatio/Main.lean} & 178 & Section~\ref{sec:assembly}: class indexing and Theorem~\ref{thm:structural}(d) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Verification and literature boundary for the results in this paper.}
+\label{tab:trust}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+Result & Verification status & Source / basis \\
+\midrule
+Theorem~\ref{thm:main} ($\ell > 2s \implies \abs{S} \le 26$) & Lean~4 kernel-verified & \texttt{SharpThree/Main.lean}, standard axioms only \\
+Theorem~\ref{thm:structural}(a)--(d) & Lean~4 kernel-verified & Standalone declarations in Table~\ref{tab:axioms}, standard axioms only \\
+Corollary~\ref{cor:all-ratio} ($\ell \le 2s \implies \abs{S} \le 27$, combined outside Lean) & Published inequality (outside Lean) & Explicit inequality in proof of Swanepoel~\cite[Lemma~3]{swanepoel1999} \\
+Corollary~\ref{cor:all-ratio} (sharpness at $27$) & Published example (outside Lean) & $\{0,1,2\}^3 \subset \ell_\infty^3$~\cite[Theorem~1]{swanepoel1999} \\
+Equality characterization ($\ell = 2s$) & Not proved or formalized here & Remark~\ref{rem:scope}; see~\cite{swanepoel1999,correia2026} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

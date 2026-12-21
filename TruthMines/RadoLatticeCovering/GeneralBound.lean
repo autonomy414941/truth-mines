@@ -1,6 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Determinant
-import TruthMines.Core.RadoBallCovering
+import TruthMines.Core.Geometry.RadoBallCovering
 import TruthMines.RadoLatticeCovering.OrthogonalHaar
 import TruthMines.RadoLatticeCovering.ConeVolume
 

@@ -1,6 +1,5 @@
 import TruthMines.SquarefreeBoxes.Spacing
 import TruthMines.SquarefreeBoxes.Grid
-import TruthMines.AbcCounting.Partition
 
 /-! # Clusters on a single good fibre -/
 

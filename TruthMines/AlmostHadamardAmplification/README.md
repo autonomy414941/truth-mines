@@ -77,11 +77,11 @@ All objects use faithful Mathlib definitions with no toy proxies:
   Hermitian preservation, the standard orthonormal Hermitian basis `hermitianBasis`, simultaneous
   real orthonormal diagonalization of commuting real symmetric matrices, and smooth unitary
   exponential curves `unitaryExpCurve` (`W * exp (t • (I • B))`) are factored into
-  `TruthMines/Core/Unitary.lean`.
+  `TruthMines/Core/LinearAlgebra/Unitary.lean`.
 
 ## Proof structure
 
-1. `TruthMines/Core/Unitary.lean`: Hilbert–Schmidt inner product and norm, Kronecker product
+1. `TruthMines/Core/LinearAlgebra/Unitary.lean`: Hilbert–Schmidt inner product and norm, Kronecker product
    identities, the orthonormal real-symmetric / purely-imaginary-skew-symmetric Hermitian basis
    `hermitianBasis` with completeness `∑ α, (E α)^2 = n • 1`, simultaneous real orthonormal
    eigenbasis of commuting real symmetric matrices, and second-order entrywise derivatives of
@@ -114,8 +114,8 @@ All objects use faithful Mathlib definitions with no toy proxies:
 From the repository root:
 
 ```bash
-lake build TruthMines.Core.Unitary TruthMines.AlmostHadamardAmplification.Questions
-python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Core/Unitary.lean TruthMines/AlmostHadamardAmplification/*.lean
+lake build TruthMines.Core.LinearAlgebra.Unitary TruthMines.AlmostHadamardAmplification.Questions
+python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Core/LinearAlgebra/Unitary.lean TruthMines/AlmostHadamardAmplification/*.lean
 ```
 
 The proofs use no `sorry` and no `native_decide`, and depend only on the standard Lean axioms

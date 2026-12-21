@@ -16,14 +16,14 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open NonpartitionableBall
+open Core.Combinatorics
 
 variable {I V : Type} [DecidableEq I] [DecidableEq V] [Fintype V]
 
-def row (t : Finset (I × V)) (i : I) := univ.filter fun v => (i, v) ∈ t
+def row (t : Finset (I × V)) (i : I) := prodRow t i
 
 @[simp] theorem mem_row {t : Finset (I × V)} {i : I} {v : V} :
-    v ∈ row t i ↔ (i, v) ∈ t := by simp [row]
+    v ∈ row t i ↔ (i, v) ∈ t := mem_prodRow
 
 def extend (i : I) (A : Set (Finset (I × V))) (B : Set (Finset V)) :=
   {t | (t.filter fun z => z.1 ≠ i) ∈ A ∧ row t i ∈ B}

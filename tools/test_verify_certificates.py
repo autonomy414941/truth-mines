@@ -304,5 +304,30 @@ class VerifyCertificatesTest(unittest.TestCase):
         self.assertIn("does not match any tracked `TruthMines/**/*.lean` module", "\n".join(report2.errors))
 
 
+class TestWorkflowHeavyCertificates(unittest.TestCase):
+    def test_ci_gates_heavy_certificate_claims(self) -> None:
+        ci = (Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        static_block = ci.split("\n  lean-verify:\n", 1)[0]
+        heavy_block = ci.split("\n  heavy-certificates:\n", 1)[1].split("\n  ci-gate:\n", 1)[0]
+        gate_block = ci.split("\n  ci-gate:\n", 1)[1].split("\n  warm-lean:\n", 1)[0]
+
+        self.assertIn("run_heavy_certificates:", static_block)
+        self.assertIn('"tools/verify_certificates.py"', static_block)
+        self.assertIn('"standard"', static_block)
+        self.assertIn('"--json"', static_block)
+        self.assertIn("deferred_heavy", static_block)
+
+        self.assertIn("needs: static-checks", heavy_block)
+        self.assertIn("if: needs.static-checks.outputs.run_heavy_certificates == 'true'", heavy_block)
+        self.assertIn("timeout-minutes: 360", heavy_block)
+        self.assertIn("libgmp-dev", heavy_block)
+        self.assertIn("tools/verifier-requirements.txt", heavy_block)
+        self.assertIn('tools/verify_certificates.py --diff "$BASE_SHA" --tier heavy', heavy_block)
+
+        self.assertIn("needs: [static-checks, lean-foundation, lean-verify, lean-join, heavy-certificates]", gate_block)
+        self.assertIn('if [ "$RUN_HEAVY_CERTS" = "true" ]; then', gate_block)
+        self.assertIn('if [ "$HEAVY_CERTS_RESULT" != "success" ]; then', gate_block)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -622,8 +622,8 @@ class VerifyLeanTests(unittest.TestCase):
                     if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
                         with pathlib.Path({str(batch_calls_log)!r}).open("a", encoding="utf-8") as fh:
                             fh.write("batch\\n")
-                        # Simulate OOM / uncaught crash with no output JSON.
-                        raise SystemExit(137)
+                        # Simulate non-OOM uncaught crash (e.g., SIGSEGV) with no output JSON.
+                        raise SystemExit(139)
                     if len(argv) >= 4 and argv[0] == "--run":
                         pathlib.Path(argv[3]).write_text(json.dumps({{
                             "imports": [],
@@ -930,6 +930,118 @@ class VerifyLeanTests(unittest.TestCase):
             self.assertTrue(any("timed out" in e for e in res_req[1].errors))
             self.assertFalse(source_calls_log.exists())
 
+    def test_compiled_batch_oom_or_signal_bisects_and_isolates_crashing_module(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            demo_dir = root / "Demo"
+            demo_dir.mkdir()
+            (root / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+            lib_dir = root / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+
+            files = []
+            for stem in ("ModA", "ModB", "ModC", "ModD"):
+                f = demo_dir / f"{stem}.lean"
+                f.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": False, "log": []}), encoding="utf-8"
+                )
+                files.append(f)
+
+            fake_lean = root / "fake_oom_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import json, os, pathlib, signal, sys
+                    argv = sys.argv[1:]
+                    if "--version" in argv:
+                        print("Lean (version 4.35.0, fake-oom)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        manifest = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+                        mode = os.environ.get("FAKE_OOM_MODE", "exit137_gt2")
+                        if mode == "exit137_gt2" and len(manifest) > 2:
+                            raise SystemExit(137)
+                        if mode == "sigkill_gt2" and len(manifest) > 2:
+                            os.kill(os.getpid(), signal.SIGKILL)
+                        if mode == "single_137" and any(item["module"] == "Demo.ModB" for item in manifest):
+                            raise SystemExit(137)
+                        results = {}
+                        for item in manifest:
+                            results[item["file"]] = {
+                                "imports": [],
+                                "broad_imports": [],
+                                "compile_ok": True,
+                                "has_sorry_warning": False,
+                                "theorems": ["ok"],
+                                "types": {"ok": "True"},
+                                "axioms": {"ok": []},
+                                "local_disallowed_axioms": {},
+                                "missing_requested": [],
+                                "messages": [],
+                                "fallback_to_source": False,
+                            }
+                        pathlib.Path(argv[4]).write_text(
+                            json.dumps({"results": results}), encoding="utf-8"
+                        )
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_oom_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import os, subprocess, sys
+                    argv = sys.argv[1:]
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        raise SystemExit(0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        os.execv(argv[1], argv[1:])
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            for mode in ("exit137_gt2", "sigkill_gt2"):
+                with mock.patch.dict(os.environ, {"FAKE_OOM_MODE": mode}):
+                    res = verifier.verify_files(
+                        files,
+                        require_compiled=True,
+                        compiled_batch_size=4,
+                        lean_bin=str(fake_lean),
+                        lake_bin=str(fake_lake),
+                    )
+                self.assertEqual([(r.passed, r.mode) for r in res], [(True, "lake-compiled")] * 4)
+
+            with mock.patch.dict(os.environ, {"FAKE_OOM_MODE": "single_137"}):
+                res_fail = verifier.verify_files(
+                    files,
+                    require_compiled=True,
+                    compiled_batch_size=4,
+                    lean_bin=str(fake_lean),
+                    lake_bin=str(fake_lake),
+                )
+            self.assertEqual(
+                [(r.passed, r.mode) for r in res_fail],
+                [
+                    (True, "lake-compiled"),
+                    (False, "lake-compiled"),
+                    (True, "lake-compiled"),
+                    (True, "lake-compiled"),
+                ],
+            )
+            self.assertTrue(any("137" in e for e in res_fail[1].errors))
+
     def test_require_compiled_fails_fast_without_source_fallback_and_keeps_standalone_working(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -1078,7 +1190,7 @@ class VerifyLeanTests(unittest.TestCase):
             ]
             self.assertEqual(source_lean_targets, [str(standalone_file.resolve())])
 
-            # Non-collision compiled batch crash under require_compiled fails fast without bisection or source fallback.
+            # Non-collision, non-OOM compiled batch crash under require_compiled fails fast without bisection or source fallback.
             crash_log = root / "req_crash_log.txt"
             crash_lean = root / "fake_req_crash_lean.py"
             crash_lean.write_text(
@@ -1093,7 +1205,7 @@ class VerifyLeanTests(unittest.TestCase):
                     if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
                         with pathlib.Path({str(crash_log)!r}).open("a", encoding="utf-8") as fh:
                             fh.write("batch\\n")
-                        raise SystemExit(137)
+                        raise SystemExit(139)
                     with pathlib.Path({str(crash_log)!r}).open("a", encoding="utf-8") as fh:
                         fh.write("source\\n")
                     raise SystemExit(0)
@@ -1112,7 +1224,7 @@ class VerifyLeanTests(unittest.TestCase):
                 [(r.passed, r.mode) for r in res_crash],
                 [(False, "lake-compiled"), (False, "lake-compiled")],
             )
-            self.assertTrue(all(any("137" in e for e in r.errors) for r in res_crash))
+            self.assertTrue(all(any("139" in e for e in r.errors) for r in res_crash))
             self.assertEqual(crash_log.read_text(encoding="utf-8").splitlines(), ["batch"])
 
             # --require-compiled cannot be combined with --standalone.
@@ -2524,6 +2636,92 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertIn("derekste", comment_hit.title)
         self.assertIn(fork_lean, comment_hit.summary)
 
+    def test_ignores_github_notification_urls_in_upstream_comments(self) -> None:
+        unsub_url = "https://github.com/notifications/unsubscribe-auth/DUMMYTOKEN123"
+        real_url = "https://github.com/other-user/proof-repo/blob/main/Main.lean"
+
+        self.assertEqual(
+            prior_art._extract_external_comment_links(
+                f"Reply footer: {unsub_url} and https://www.github.com/notifications/unsubscribe/DUMMY456.",
+                "google-deepmind/formal-conjectures",
+            ),
+            [],
+        )
+        self.assertEqual(
+            prior_art._extract_external_comment_links(
+                f"Proof at {real_url}\n--\nUnsubscribe: {unsub_url}",
+                "google-deepmind/formal-conjectures",
+            ),
+            [real_url],
+        )
+
+        comment_only_unsub = "https://github.com/google-deepmind/formal-conjectures/pull/8137#issuecomment-1001"
+        comment_mixed = "https://github.com/google-deepmind/formal-conjectures/pull/8137#issuecomment-1002"
+
+        def fixture_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "number": 8137,
+                                    "state": "open",
+                                    "title": "feat: sample conjecture",
+                                    "html_url": "https://github.com/google-deepmind/formal-conjectures/pull/8137",
+                                    "pull_request": {},
+                                    "comments": 2,
+                                    "created_at": "2026-11-21T00:00:00Z",
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "/repos/google-deepmind/formal-conjectures/issues/8137/comments" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        [
+                            {
+                                "html_url": comment_only_unsub,
+                                "user": {"login": "mailer"},
+                                "created_at": "2026-11-28T22:54:00Z",
+                                "body": f"Reply via email. Unsubscribe: {unsub_url}",
+                            },
+                            {
+                                "html_url": comment_mixed,
+                                "user": {"login": "researcher"},
+                                "created_at": "2026-11-28T23:00:00Z",
+                                "body": f"See {real_url} (unsubscribe: {unsub_url})",
+                            },
+                        ]
+                    ),
+                )
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": []}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(200, json.dumps([]))
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["sample conjecture"],
+            token="fake-token",
+            transport=fixture_transport,
+            checked_at="2026-11-30T17:50:00Z",
+        )
+        upstream = next(v for v in report.venues if v.venue == "upstream_prs_issues")
+        urls = [h.url for h in upstream.hits]
+        self.assertNotIn(comment_only_unsub, urls)
+        self.assertIn(comment_mixed, urls)
+        mixed_hit = next(h for h in upstream.hits if h.url == comment_mixed)
+        self.assertIn(real_url, mixed_hit.summary)
+        self.assertNotIn("notifications", mixed_hit.summary)
+
     def test_queries_openalex_for_published_literature_and_fails_closed(self) -> None:
         def ok_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
             if "api.openalex.org" in url:
@@ -2645,7 +2843,8 @@ class CheckPriorArtTests(unittest.TestCase):
                     ),
                 )
             if "api.openalex.org" in url:
-                self.assertIn("api_key=secret-key-123", url)
+                self.assertEqual(headers.get("Authorization"), "Bearer secret-key-123")
+                self.assertNotIn("secret-key-123", url)
                 return prior_art.HttpResponse(
                     200,
                     json.dumps(
@@ -4538,6 +4737,7 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertIn("arxiv", live_venues)
         self.assertEqual(len(by_live["arxiv"].queries_run), 1)
         self.assertIn("openalex", live_venues)
+        self.assertEqual(len(by_live["openalex"].queries_run), 1)
         self.assertIn("lefttosolve", live_venues)
         self.assertIn("erdosproblems", live_venues)
         self.assertIn("isitsolved", live_venues)
@@ -5302,6 +5502,302 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertEqual(seen_headers.get("accept-encoding"), "gzip")
         self.assertEqual(res.body, '{"ok": true}')
         self.assertEqual(res.headers.get("etag"), '"gz-1"')
+
+    def test_openalex_unquoted_sanitization_cache_normalization_timeout_and_notice(self) -> None:
+        seen_urls: list[str] = []
+        timed_out_calls = 0
+
+        def transport(_m: str, url: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+            nonlocal timed_out_calls
+            seen_urls.append(url)
+            qs = parse_qs(urlsplit(url).query)
+            if "timeout-query" in qs.get("search", [""])[0]:
+                timed_out_calls += 1
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps({"meta": {"count": 0, "timed_out": True}, "results": []}),
+                )
+            return prior_art.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "meta": {
+                            "count": 1,
+                            "notice": "AI agents can POST user email to create a key",
+                        },
+                        "results": [
+                            {
+                                "id": "https://openalex.org/W42",
+                                "doi": "https://doi.org/10.1000/lehmer",
+                                "display_name": "Small totally p-adic Lehmer",
+                                "publication_date": "2024-05-01",
+                                "authorships": [{"author": {"display_name": "A. Author"}}],
+                                "primary_location": {},
+                            }
+                        ],
+                    }
+                ),
+            )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            first = prior_art._check_openalex(
+                ['Small "totally" p-adic OR Lehmer* (test)'],
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(first.status, "ok")
+            self.assertEqual(len(first.hits), 1)
+            self.assertEqual(len(seen_urls), 1)
+            qs = parse_qs(urlsplit(seen_urls[0]).query)
+            self.assertEqual(qs["search"], ["Small totally p-adic or Lehmer test"])
+            self.assertEqual(qs["per-page"], [str(prior_art.OPENALEX_FETCH_PER_PAGE)])
+
+            # Case-insensitive & limit-independent cache hit (same underlying per-page=25 entry).
+            second = prior_art._check_openalex(
+                ["small totally p-adic or lehmer test"],
+                limit=10,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(second.status, "ok")
+            self.assertEqual(len(seen_urls), 1)
+
+            # meta.notice must be stripped from persisted cache files.
+            cached_files = list((cache_dir / "openalex").glob("*.json"))
+            self.assertEqual(len(cached_files), 1)
+            self.assertNotIn("POST user email", cached_files[0].read_text(encoding="utf-8"))
+
+            # meta.timed_out=True must fail closed and never be cached.
+            to1 = prior_art._check_openalex(
+                ["timeout-query"],
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            to2 = prior_art._check_openalex(
+                ["timeout-query"],
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(to1.status, "error")
+            self.assertEqual(to2.status, "error")
+            self.assertEqual(timed_out_calls, 2)
+
+    def test_openalex_doi_free_lookup_citing_works_and_non_openalex_filtering(self) -> None:
+        urls: list[str] = []
+
+        def transport(_m: str, url: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+            urls.append(url)
+            if "/works/https://doi.org/10.1002/jgt.1006" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "id": "https://openalex.org/W2000123",
+                            "doi": "https://doi.org/10.1002/jgt.1006",
+                            "display_name": "Original Graph Paper",
+                            "publication_date": "2001-01-01",
+                            "authorships": [{"author": {"display_name": "G. Author"}}],
+                            "primary_location": {},
+                        }
+                    ),
+                )
+            if "filter=cites:W2000123" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "meta": {"count": 1},
+                            "results": [
+                                {
+                                    "id": "https://openalex.org/W2000999",
+                                    "doi": "https://doi.org/10.1000/citing-2026",
+                                    "display_name": "Recent Citing Solution",
+                                    "publication_date": "2026-06-01",
+                                    "authorships": [{"author": {"display_name": "C. Author"}}],
+                                    "primary_location": {},
+                                }
+                            ],
+                        }
+                    ),
+                )
+            if "/works/https://doi.org/10.9999/missing" in url:
+                return prior_art.HttpResponse(404, "")
+            return prior_art.HttpResponse(200, json.dumps({"results": []}))
+
+        res = prior_art._check_openalex(
+            ["10.1002/jgt.1006", "10.9999/missing", "2501.12345", "123456", "QEC-42", "ARR-2026-3TSPHGNZ1V8Y7T9E"],
+            limit=5,
+            timeout=10,
+            transport=transport,
+            cache_dir=None,
+        )
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(len(urls), 3)
+        self.assertFalse(any("?search=" in u for u in urls))
+        self.assertEqual(
+            [h.url for h in res.hits],
+            ["https://doi.org/10.1002/jgt.1006", "https://doi.org/10.1000/citing-2026"],
+        )
+
+        # Only non-OpenAlex terms -> not_applicable with 0 HTTP calls.
+        urls.clear()
+        na = prior_art._check_openalex(
+            ["2501.12345", "35336848261", "QEC-7", "ARR-2026-3TSPHGNZ1V8Y7T9E"],
+            limit=5,
+            timeout=10,
+            transport=transport,
+            cache_dir=None,
+        )
+        self.assertEqual(na.status, "not_applicable")
+        self.assertEqual(urls, [])
+
+    def test_openalex_429_daily_budget_backoff_no_cache_persistence_and_telemetry(self) -> None:
+        import email.message
+        from urllib.error import HTTPError
+
+        urlopen_calls = 0
+
+        def fake_urlopen(request, timeout=20):
+            nonlocal urlopen_calls
+            urlopen_calls += 1
+            hdrs = email.message.Message()
+            hdrs["X-RateLimit-Limit-USD"] = "1"
+            hdrs["X-RateLimit-Remaining-USD"] = "0.0004"
+            hdrs["X-RateLimit-Cost-Required-USD"] = "0.001"
+            hdrs["X-RateLimit-Reset"] = "54000"
+            body = io.BytesIO(b'{"error":"Budget exceeded","reason":"daily_budget","ip":"203.0.113.55"}')
+            raise HTTPError(request.full_url, 429, "Too Many Requests", hdrs, body)
+
+        prior_art._reset_process_backoffs()
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                backoff_dir = pathlib.Path(tmpdir)
+                test_oa_key = "fake-oa-key"
+                with mock.patch.object(prior_art, "urlopen", side_effect=fake_urlopen):
+                    # Two terms: must break immediately after first 429, never leak raw body IP.
+                    first = prior_art._check_openalex(
+                        ["budget-term-one", "budget-term-two"],
+                        limit=5,
+                        timeout=5,
+                        transport=prior_art.default_transport,
+                        api_key=test_oa_key,
+                        cache_dir=None,
+                        backoff_dir=backoff_dir,
+                    )
+                    self.assertEqual(urlopen_calls, 1)
+                    self.assertEqual(first.status, "error")
+                    self.assertNotIn("203.0.113.55", first.error or "")
+
+                    # Verify disk backoff > 3600s (~54000s) persisted despite cache_dir=None (--no-cache).
+                    backed_off, until_epoch, reason = prior_art._get_process_backoff_info(
+                        "openalex:keyed", backoff_dir
+                    )
+                    self.assertTrue(backed_off)
+                    self.assertEqual(reason, "daily_budget")
+                    assert until_epoch is not None
+                    self.assertGreater(until_epoch - time.time(), 50000.0)
+
+                    # Fresh process with cache_dir=None (--no-cache) still respects persisted backoff.
+                    prior_art._reset_process_backoffs()
+                    second = prior_art._check_openalex(
+                        ["budget-term-three"],
+                        limit=5,
+                        timeout=5,
+                        transport=prior_art.default_transport,
+                        api_key=test_oa_key,
+                        cache_dir=None,
+                        backoff_dir=backoff_dir,
+                    )
+                    self.assertEqual(urlopen_calls, 1)
+                    self.assertEqual(second.status, "error")
+                    self.assertIn("backoff", second.error or "")
+                    self.assertIn("daily_budget", second.error or "")
+
+                telemetry_path = backoff_dir / "openalex-usage.jsonl"
+                self.assertTrue(telemetry_path.exists())
+                raw_telemetry = telemetry_path.read_text(encoding="utf-8")
+                self.assertNotIn(test_oa_key, raw_telemetry)
+                lines = [json.loads(line) for line in raw_telemetry.splitlines() if line.strip()]
+                self.assertEqual(len(lines), 2)
+                self.assertEqual(lines[0]["remaining_usd"], "0.0004")
+                self.assertEqual(lines[0]["reset_seconds"], "54000")
+                self.assertEqual(lines[0]["reason"], "daily_budget")
+                self.assertTrue(lines[0]["rate_limited"])
+        finally:
+            prior_art._reset_process_backoffs()
+
+    def test_openalex_per_key_flock_coalesces_concurrent_stampede(self) -> None:
+        import threading
+
+        calls = 0
+        calls_lock = threading.Lock()
+        barrier = threading.Barrier(2)
+
+        def slow_transport(_m: str, _u: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+            nonlocal calls
+            with calls_lock:
+                calls += 1
+            time.sleep(0.15)
+            return prior_art.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "meta": {"count": 1},
+                        "results": [
+                            {
+                                "id": "https://openalex.org/W777",
+                                "doi": "https://doi.org/10.1000/stampede",
+                                "display_name": "Stampede Work",
+                                "publication_date": "2025-01-01",
+                                "authorships": [],
+                                "primary_location": {},
+                            }
+                        ],
+                    }
+                ),
+            )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            results: list[prior_art.VenueResult] = []
+
+            def worker() -> None:
+                barrier.wait()
+                results.append(
+                    prior_art._check_openalex(
+                        ["Concurrent Stampede Term"],
+                        limit=5,
+                        timeout=10,
+                        transport=slow_transport,
+                        cache_dir=cache_dir,
+                    )
+                )
+
+            t1 = threading.Thread(target=worker)
+            t2 = threading.Thread(target=worker)
+            t1.start()
+            t2.start()
+            t1.join()
+            t2.join()
+
+            self.assertEqual(calls, 1)
+            self.assertEqual(len(results), 2)
+            self.assertTrue(all(r.status == "ok" and len(r.hits) == 1 for r in results))
+
+    def test_arxiv_formats_multiword_queries_as_token_and(self) -> None:
+        self.assertEqual(prior_art._format_arxiv_query("bi-Krull"), 'all:"bi-Krull"')
+        self.assertEqual(
+            prior_art._format_arxiv_query("totally p-adic Lehmer"),
+            'all:"totally" AND all:"p-adic" AND all:"Lehmer"',
+        )
 
 
 if __name__ == "__main__":

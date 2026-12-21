@@ -8,7 +8,7 @@ O(m) closed cells of any m by m square grid. The same constant works
 after arbitrary uniform dilation of the mesh.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

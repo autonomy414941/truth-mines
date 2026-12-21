@@ -1,4 +1,5 @@
 import TruthMines.ExceptionalAbc.Words
+import TruthMines.Core.NumberTheory.AbcCounting.PrimeWordCollisions
 
 /-!
 # Congruent words with equal total exponents
@@ -8,31 +9,12 @@ residue of the product of prime powers. The second color, the total
 exponent, makes the one-sided distances in the two directions identical.
 -/
 
-open Finset Real Filter
+open Finset Real TruthMines.Core.NumberTheory.AbcCounting.PrimeWords
 noncomputable section
 
 namespace ExceptionalAbc
 
 variable {ι : Type*} [Fintype ι] {d : ℕ} {s ε X : ℝ}
-
-lemma choose_power {u : ℝ} (hu : 0 ≤ u) :
-    ∃ m : ℕ, 1 ≤ m ∧ u + log 2 ≤ m * log 2 ∧ ((2 : ℝ)^m) ≤ 4 * exp u := by
-  have hp : 0 < log 2 := log_pos (by norm_num)
-  refine ⟨⌈u / log 2⌉₊ + 1, Nat.succ_pos _, ?_, ?_⟩
-  · push_cast
-    linarith [(div_le_iff₀ hp).mp (Nat.le_ceil (u / log 2))]
-  · have h := (lt_div_iff₀ hp).mp (show (⌈u / log 2⌉₊ : ℝ) - 1 < u / log 2 by
-      linarith [Nat.ceil_lt_add_one (div_nonneg hu hp.le)])
-    calc
-      _ = exp (((⌈u / log 2⌉₊ + 1 : ℕ) : ℝ) * log 2) := by
-        rw [exp_nat_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
-      _ ≤ exp (log 2 + log 2 + u) := by
-        rw [exp_le_exp]
-        push_cast
-        linarith
-      _ = _ := by
-        rw [exp_add, exp_add, exp_log (by norm_num : (0 : ℝ) < 2)]
-        ring
 
 private lemma total_le {w : Fin d → ℕ} (hw : ∑ j, (w j : ℝ) ≤ s ^ 2)
     (x : ι → Letter w) : ∑ i, code w (x i) ≤ ⌊Fintype.card ι * s^2⌋₊ := by
@@ -74,7 +56,7 @@ theorem congruent_words (f : (ι → ℕ) → ℕ) (hε : 0 < ε) (hX : 1 ≤ X)
     ∃ (m : ℕ) (K : ℝ) (x y : ι → ℕ), 1 ≤ m ∧ ε * Fintype.card ι ≤ K ∧
       Fintype.card ι * log X + K + log 2 ≤ m * log 2 ∧
       x ≠ y ∧ f x ≡ f y [MOD 2^m] ∧
-      dist x y ≤ (1 + ε) * (s * K) ∧ dist y x ≤ (1 + ε) * (s * K) := by
+      wordDist x y ≤ (1 + ε) * (s * K) ∧ wordDist y x ≤ (1 + ε) * (s * K) := by
   classical
   obtain ⟨d, w, t, hw, ht, hwidth, hZ⟩ := hblocks
   rw [hscale] at hZ
@@ -106,8 +88,8 @@ theorem congruent_words (f : (ι → ℕ) → ℕ) (hε : 0 < ε) (hX : 1 ≤ X)
       exact (hcost x (mem_filter.mp hx).1).le.trans (add_le_add_right hn _))
   have e : color x = color y := (mem_filter.mp hx).2.trans (mem_filter.mp hy).2.symm
   have eq : ∑ i, code w (x i) = ∑ i, code w (y i) := congrArg Prod.fst e
-  have eq' : dist (code w ∘ x) (code w ∘ y) = dist (code w ∘ y) (code w ∘ x) :=
-    dist_comm_of_sum_eq eq
+  have eq' : wordDist (code w ∘ x) (code w ∘ y) = wordDist (code w ∘ y) (code w ∘ x) :=
+    wordDist_comm_of_sum_eq eq
   exact ⟨m, K, code w ∘ x, code w ∘ y, hm, le_add_of_nonneg_left (Nat.cast_nonneg k), hlo,
     (code_injective w).comp_left.ne hxy, congrArg Prod.snd e, hd, eq'.symm.trans_le hd⟩
 

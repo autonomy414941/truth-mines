@@ -1,5 +1,5 @@
-import TruthMines.Core.RadoBallCovering
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.RadoBallCovering
+import TruthMines.Core.Geometry.QuaternionRotation
 
 /-!
 # General-Dimension Definitions and Basic Bounds for Radó's Covering Problem on Unit Balls

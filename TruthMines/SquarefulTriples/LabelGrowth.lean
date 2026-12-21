@@ -26,7 +26,7 @@ lemma label_series (hε : 0 < ε) :
     simp only [Prod.mk.injEq] at he
     exact Form.ext he.1 he.2.1 he.2.2
   refine (hh.comp_injective hi).congr fun f => ?_
-  simp only [Function.comp_apply,Form.weight,g,Nat.cast_mul]
+  simp only [Function.comp_apply, TruthMines.Core.NumberTheory.Campana.Form.weight, g, Nat.cast_mul]
   rw [mul_rpow (by positivity) (by positivity),mul_rpow (by positivity) (by positivity)]
   simp [mul_comm,mul_assoc]
 

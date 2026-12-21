@@ -1,19 +1,54 @@
-import TruthMines.ShannonCapacityComputability.FockSpaceCounterexample
+import TruthMines.ShannonCapacityComputability.FifoCommutingValue
 import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
+import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
+import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
+import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
+import TruthMines.ShannonCapacityComputability.FourChromaticAuxiliaryFactor
+import TruthMines.ShannonCapacityComputability.GrotzschAuxiliaryFactor
 
 /-!
-# Finite-Dimensional vs. Infinite-Dimensional Separation for Meiburg's Unmixed Graph-Capacity NPO
+# Meiburg's Reversible-Automaton Capacity Equality, Unmixed Quantum NPO Separations, and Auxiliary-Factor Multiplicativity
 
-Main entry point for `TruthMines.ShannonCapacityComputability`, establishing an unbounded
-multiplicative separation between the **finite-dimensional bipartite tensor-product supremum** and
-the **infinite-dimensional spatial-tensor / commuting-operator supremum** of the noncommutative
-polynomial optimization (NPO) formulation introduced by Alexander Meiburg,
+Main entry point for `TruthMines.ShannonCapacityComputability`, establishing four machine-checked
+results on the quantum and finite-automaton graph-capacity formulations of Alexander Meiburg,
 *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
-`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`, Sections 6.2–6.5 and Appendices B–C), under
-the paper's **unmixed §6.4.1 / Appendix-B partial-isometry / contraction transition constraints**.
+`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`), and on auxiliary-factor Shannon capacity
+multiplicativity `Λ(G) = α_f(G)` across `χ = 3` and `χ = 4` triangle-free graph families:
 
-### External Claims Refuted Under the Unmixed §6.4.1 / Appendix-B Formulation
+### 1. Exact Equality `Θ_REV(G) = Θ(G)` on Every Nonempty Finite Simple Graph (`GeneralReversibleCapacity.lean`, `PermutationConfig.lean`, `ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
+
+In Section 5 and Appendix A of `arXiv:2403.10985v1`, Meiburg introduces the reversible-automaton
+zero-error capacity `Θ_REV(G)` (the supremum of language growth rates `limsup_{n → ∞} |L(n)|^{1/n}`
+over finite reversible partial DFAs — `0`–`1` subpermutation transition matrices, Definition 5.1 —
+recognizing distinguishable zero-error languages on `G`), proves the general lower bound
+`Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` (Section 5.1, Theorem 10) together with
+`Θ_REV(C_5) = √5` (Appendix A, Theorem 14) and `Θ_REV(C_7) ≥ √10` (Appendix A, Theorem 15), and
+poses the question *"whether reversible regular languages achieve the full Shannon capacity"*:
+
+* **`sccReversibleCapacity_eq_shannonCapacity`**, **`reversibleCapacity_eq_shannonCapacity`**, and
+  **`meiburg_reversibleCapacity_eq_shannonCapacity`** (`GeneralReversibleCapacity.lean`):
+  For **every** nonempty finite simple graph `G` (without assuming vertex-transitivity),
+  `sccReversibleCapacity G = reversibleCapacity G = shannonCapacity G`, under **both** the
+  unrestricted Section 2 / Section 5 operational definition (`reversibleCapacity G`) **and**
+  Meiburg's Section 3 normal form (`sccReversibleCapacity G`, strongly connected reversible partial
+  DFAs per Section 3.1 Theorem 4 with single accepting state `accept = {init}` per Section 3.2
+  Theorem 6 satisfying the declarative backwards-reachability condition of Section 3.3 Algorithm 1).
+  This upgrades Meiburg's Section 5.1 Theorem 10 lower bound to exact equality `Θ_REV(G) = Θ(G)`
+  across all nonempty finite simple graphs via symmetric-group `S_{m r}` coordinate-interleaving
+  continuation configurations (`PermutationConfig.lean`, whose closed-form integer multiplicities
+  collapse `r`-fold block congestion from exponential to polynomial in `r = 2 ^ s`) paired with an
+  `O(s)`-step binary-tree reset funnel and minimal sink-SCC trimming.
+* **`reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**,
+  **`sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**, and
+  **`meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive`** (`ReversibleCapacity.lean`,
+  `StronglyConnectedReversible.lean`):
+  On vertex-transitive graphs (`IsVertexTransitive G`), for each `m`-step independent set `S`,
+  rate `|S|^{1/m}` is achieved directly at fixed period `m` without coordinate-interleaving or
+  funnel steps via `m - 1` coset-stabilizer automorphism-carry slots (whose supremum over `m`
+  equals `Θ(G)`).
+
+### 2. Finite-Dimensional vs. Infinite-Dimensional Separation Under the Unmixed §6.4.1 / Appendix-B NPO Formulation (`FiniteTensorSoundness.lean`, `FockSpaceCounterexample.lean`, `LiteralMixedCondition.lean`)
 
 In Section 6.5 of `arXiv:2403.10985v1`, Meiburg proposes computing the zero-error Shannon capacity
 `Θ(G)` by pairing finite-dimensional tensor-product search from below with sum-of-squares (SOS)
@@ -53,28 +88,95 @@ soundness argument implicitly relies on finite dimensionality):
    it violates `IsLiteralMixedCoreValid` and **every** `k`-state §6.4.1 reversible-DFA embedding
    satisfying the literal §6.2 mixed condition is capped at `≤ 2 < √5`.
 
+### 3. Refutation of Meiburg's Conjecture 1 Under the Unmixed §6.4.1 / Appendix-B NPO Model and Exact Commuting-Operator Value `= |V|` (`SpatialTensorBound.lean`, `FifoCommutingValue.lean`)
+
+In Section 6.5 of `arXiv:2403.10985v1`, Meiburg poses **Conjecture 1**: *"The tensor-product and
+commuting operator values of the problem defined in Sections 6.2 and 6.3 are equal."* Under the
+unmixed Section 6.4.1 / Appendix B partial-isometry transition constraints (`IsMeiburgForwardNPO`),
+we refute Conjecture 1 — even when unrestricted (infinite-dimensional) spatial tensor-product
+Hilbert spaces `ℓ²(α × β) ≅ ℓ²(α) ⊗̂ ℓ²(β)` (`α, β : Type*`) are permitted — and determine the
+exact commuting-operator value on **every** nonempty finite simple graph `G`:
+
+* **`meiburgForwardSpatialTensorValue_top_eq_sqrt_card`** (`SpatialTensorBound.lean`):
+  Via slice-by-slice propagation of forward orthogonality `(A_g ⊗ B_h) ψ = 0` (`g ≠ h`) to
+  co-kernel orthogonal support projections `E_g = 1 - (ker A_g).starProjection` and
+  `Q_h = 1 - (ker B_h).starProjection` on `ℓ²(α × β)`, every contraction-valid forward-closed
+  spatial tensor-product model on `(⊤ : SimpleGraph V)` across arbitrary (finite, countably
+  infinite, or uncountable) basis types `α, β : Type*` satisfies `lam ≤ √|V|`, matching
+  `attainedFockNPO` and proving `meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) = √|V|`.
+* **`meiburgForwardCommutingValue_eq_card`**, **`meiburgBackwardCommutingValue_eq_card`**, and
+  **`meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted`** (`FifoCommutingValue.lean`):
+  For `2 ≤ |V|`, the non-tensor two-sided FIFO matching-queue partial-isometry model
+  `attainedFifoNPO V g₀ P` on `ℓ²(FifoState V)` (`F = 1`, showing that the `|V|` value does not
+  depend on a nontrivial final-subspace projection) attains exact maximum real right eigenvalue
+  `|V|^{P / (P + 1)} → |V|`; combined with the `1`-dimensional finite-dimensional witness
+  `one_mem_finiteTensorScoreSets` for `|V| = 1`, this proves `meiburgForwardCommutingValue G = |V|`
+  and `meiburgBackwardCommutingValue G = |V|` for **every** nonempty finite simple graph `G`
+  (independent of the edge set of `G`). In particular, on every complete graph
+  `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
+  `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
+
+### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split and Odd-Rank Polynomial-Shift Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`, `GrotzschAuxiliaryFactor.lean`)
+
+* **`MonoCrossSplitCert.orderedFit_lexProd`**,
+  **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fractionalPerfectMatching`**,
+  and **`..._adjEquiv`** (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`):
+  Eliminating the maximum-degree-`≤ 2` restriction from `SlopeOrder` via degree-`(c₀ + 1)`
+  coefficient evaluation in `ℚ[X]_{≤ m}^2` and generalizing partial-matching cross-edges to
+  arbitrary monochromatic cross-neighborhoods (`MonoCrossSplitCert`) yields rational `OrderedFit`
+  certificates of dimension `2(m + 1)` on `lexProd H m` (`m ≥ 1`), certifying `Λ(G) ≥ |V(G)| / 2`
+  for any pullback along `G →g H`; paired with a symmetric fractional perfect matching
+  (`IsFractionalPerfectMatching`) or fixed-point-free adjacency bijection on `G`, this proves
+  `Λ(G) = |V(G)| / 2 = α_f(G)` beyond both the `χ_c < 3` pullback reach of Chen et al.'s
+  dimension-`2` `G_far` certificate (`arXiv:2612.24294v1`, Theorem 26.1) and the `χ(H) ≤ 3` method
+  ceiling of degree-`≤ 2` partial-matching `MatchingSplitCert` targets.
+* **`petersen_auxiliaryFactor_summary`** (`PetersenAuxiliaryFactor.lean`),
+  **`chvatalGraph_auxiliaryFactor_summary`**,
+  **`mycielskian_odd_cycleGraph_auxiliaryFactor_summary`**, and
+  **`schrijverGraph_auxiliaryFactor_summary`** (`FourChromaticAuxiliaryFactor.lean`):
+  Establishes unconditional exact equalities `Λ(G) = α_f(G)` for the Petersen graph `KG(5, 2)`
+  (`Λ = 5`, plus uniform triangle-free generalized Petersen graphs `GP(n, s)`), Chvátal's
+  `12`-vertex `4`-regular triangle-free `4`-chromatic graph (`Λ = 6`), all cycle Mycielskians
+  `μ(C_m)` for `m ≥ 6` (`Λ = (2m + 1) / 2`, covering every `4`-chromatic odd-cycle Mycielskian
+  `μ(C_{2k + 1})` for `2k + 1 ≥ 7`), and all triangle-free Schrijver graphs `SG(2k + 2, k)` for
+  `k ≥ 3` (`Λ = (k + 1)^2 / 2`, with machine-checked `Colorable 4` for all `k ≥ 1` and
+  `¬ (SG(8, 3)).Colorable 3`; general `χ(SG(2k + 2, k)) = 4` is classical by Schrijver 1978).
+* **`grotzsch_auxiliaryFactor_summary`** and
+  **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_grotzsch_fractionalPerfectMatching`**
+  (`GrotzschAuxiliaryFactor.lean`):
+  Constructs an explicit odd-rank (`2m + 1`) `8`-block polynomial-shift `OrderedFit` in
+  `ℚ^m ⊕ ℚ^{m+1}` on `μ(C_5) ∘ K_m` (`grotzsch_lexProd_orderedFit`, ordering `Y_0`, `z`, `Y_4`,
+  alternating `(Y_1, X_0)`, alternating `(Y_3, X_4)`, alternating `(X_2, X_3)`, `X_1`, `Y_2` with
+  reversed scores), proving `Λ(μ(C_5)) = 11 / 2 = α_f(μ(C_5))` on the `11`-vertex Grötzsch graph
+  `μ(C_5)` (Mycielski 1955; the smallest triangle-free `4`-chromatic graph, which lay outside the
+  `m ≥ 6` `MonoCrossSplitCert` construction), together with the general pullback corollary
+  `Λ(H) = |V(H)| / 2 = α_f(H)` for any finite triangle-free graph `H` admitting a homomorphism
+  `H →g μ(C_5)` and a symmetric fractional perfect matching.
+
 ### Explicit Open Scope Boundaries
 
-* **Conjecture 1 under the unrestricted spatial tensor-product reading remains open:** Because
-  `attainedFockNPO V g₀ P` is itself an infinite-dimensional spatial tensor-product model on
-  `ℓ²(List V × List V) ≅ ℓ²(V*) ⊗̂ ℓ²(V*)`, both the unrestricted spatial tensor-product value and
-  the commuting-operator value on `K_V` are at least `√|V|`; whether unrestricted spatial
-  tensor-product values equal general non-tensor commuting-operator values is open.
-* **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO V g₀ P` does
-  not satisfy `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
+* **General auxiliary-factor multiplicativity `Λ(G) = α_f(G)` remains open:** While exact equality
+  holds across the `χ = 3` and `χ = 4` families above (including the Grötzsch graph `μ(C_5)` and
+  every finite triangle-free fractional-perfect-matching graph mapping homomorphically to `μ(C_5)`),
+  whether `Λ(G) = α_f(G)` holds for all nonempty finite simple graphs (including non-circular
+  prime-order circulants and higher-chromatic graphs) remains open.
+* **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
+  `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
+  rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
   equality under the literal §6.2 mixed inequality remain open.
-* **Shannon capacity computability remains open:** As corollaries of the `√|V|` lower bound under
-  the unmixed formulation, `meiburg_commuting_values_exceed_shannonCapacity` and
-  `meiburg_theorem11_join_amplification_diverges` show that the unmixed commuting-operator value
-  diverges at rate `≥ √(|V| + m)` along `G + K_m`; whether `shannonCapacity G` is Turing-computable
-  for general finite graphs remains open.
+* **Shannon capacity computability remains open:** Under the unmixed formulation,
+  `meiburg_commuting_values_exceed_shannonCapacity` and
+  `meiburg_theorem11_join_amplification_diverges` show that the commuting-operator relaxation
+  diverges along `G + K_m`; even though `reversibleCapacity G = shannonCapacity G` holds for every
+  nonempty finite simple graph `G`, whether `shannonCapacity G` is Turing-computable for general
+  finite graphs remains open.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacityComputability
 
-open SimpleGraph TruthMines.ShannonCapacitySevenCycle
+open SimpleGraph TruthMines.Core.Combinatorics
 
 /-- **Separation Between Finite-Dimensional Tensor and Infinite-Dimensional Commuting/Tensor Values
 of Meiburg's Unmixed §6.2 Forward-Closed NPO**:
@@ -327,5 +429,105 @@ theorem meiburg_section62_literal_mixed_dichotomy :
     sqrt_five_le_meiburgBackwardFiniteTensorValue_cycleGraph5, meiburgC5NPO_not_literalMixed⟩,
    fun {_} M op hUL hUR hD hvalid {_} hlam =>
      c5_dfaTensor_literalMixed_lt_shannonCapacity M op hUL hUR hD hvalid hlam⟩
+
+/-- **Exact Reversible-Automaton Capacity Equality on All Finite Vertex-Transitive Graphs**
+(Meiburg, *IEEE Trans. Inform. Theory* **71**(5), 3305–3316, May 2025, Section 5 & Appendix A):
+For every nonempty finite simple vertex-transitive graph `G`, both its Section 3 strongly connected
+normal-form reversible capacity `sccReversibleCapacity G` and its unrestricted Section 5 reversible
+capacity `reversibleCapacity G` equal its Shannon capacity `shannonCapacity G`. -/
+theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
+    {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {G : SimpleGraph V}
+    (hvt : IsVertexTransitive G) :
+    sccReversibleCapacity G = shannonCapacity G ∧
+      reversibleCapacity G = shannonCapacity G :=
+  ⟨sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt,
+   reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt⟩
+
+/-- **Auxiliary-Factor Multiplicativity on the Petersen Graph `KG(5, 2)` (`χ_c = 3`)**:
+Resolves the Petersen graph instance (beyond the `χ_c < 3` homomorphism-pullback reach of
+dimension-`2` circular-graph certificates) of the auxiliary-channel multiplicative factor
+question (`Λ(G) = α_f(G)`): proves `Λ(KG(5, 2)) = 5` and
+`Λ(KG(5, 2)) = α_f(KG(5, 2))`. -/
+theorem petersen_auxiliaryFactor_summary :
+    auxiliaryFactor petersenGraph = 5 ∧
+      auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph :=
+  ⟨petersen_auxiliaryFactor_eq_five,
+   petersen_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
+
+/-- **Auxiliary-Factor Multiplicativity on Chvátal's `12`-Vertex `4`-Regular Triangle-Free
+`4`-Chromatic Graph (`χ = 4`)**:
+Proves that `chvatalGraph` is triangle-free, `4`-regular, and `4`-chromatic (`Colorable 4` and
+`¬ Colorable 3`), with exact auxiliary-factor Shannon capacity `Λ(chvatalGraph) = 6 = α_f(chvatalGraph)`. -/
+theorem chvatalGraph_auxiliaryFactor_summary :
+    chvatalGraph.CliqueFree 3 ∧
+      (∀ v : Fin 12, (chvatalGraph.neighborFinset v).card = 4) ∧
+      chvatalGraph.Colorable 4 ∧
+      ¬ chvatalGraph.Colorable 3 ∧
+      auxiliaryFactor chvatalGraph = 6 ∧
+      auxiliaryFactor chvatalGraph = fractionalIndependenceNumber chvatalGraph :=
+  ⟨chvatalGraph_cliqueFree_three,
+   chvatalGraph_degree_four,
+   chvatalGraph_colorable_four,
+   chvatalGraph_not_colorable_three,
+   chvatalGraph_auxiliaryFactor_eq_six,
+   chvatalGraph_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
+
+/-- **Auxiliary-Factor Multiplicativity on All `4`-Chromatic Odd-Cycle Mycielskians `μ(C_{2k + 1})`
+for `2k + 1 ≥ 7` (`k ≥ 3`, `χ = 4`)**:
+Proves that for every `k ≥ 3`, `μ(C_{2k + 1})` is triangle-free and `4`-chromatic (`Colorable 4` and
+`¬ Colorable 3`), with exact auxiliary-factor Shannon capacity
+`Λ(μ(C_{2k + 1})) = (2 * (2k + 1) + 1) / 2 = α_f(μ(C_{2k + 1}))` (a special case of
+`mycielskian_cycleGraph_auxiliaryFactor_eq` for all `m ≥ 6`). -/
+theorem mycielskian_odd_cycleGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤ k) :
+    (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).CliqueFree 3 ∧
+      (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).Colorable 4 ∧
+      ¬ (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).Colorable 3 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))) =
+        (2 * ((2 * k + 1 : ℕ) : ℝ) + 1) / 2 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))) =
+        fractionalIndependenceNumber (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))) := by
+  obtain ⟨hc4, hnc3⟩ := mycielskian_odd_cycleGraph_fourChromatic k (by omega)
+  exact ⟨mycielskian_cycleGraph_cliqueFree_three (2 * k + 1) (by omega),
+    hc4, hnc3,
+    mycielskian_cycleGraph_auxiliaryFactor_eq (2 * k + 1) (by omega),
+    mycielskian_cycleGraph_auxiliaryFactor_eq_fractionalIndependenceNumber (2 * k + 1) (by omega)⟩
+
+/-- **Auxiliary-Factor Multiplicativity on All Triangle-Free Schrijver Graphs `SG(2k + 2, k)`
+(`k ≥ 3`)**:
+Proves that for every `k ≥ 3`, `SG(2k + 2, k)` has `(k + 1)^2` vertices, is triangle-free and
+`4`-colorable (with `¬ (SG(8, 3)).Colorable 3` machine-checking `χ = 4` at `k = 3`; general
+`χ(SG(2k + 2, k)) = 4` is classical by Schrijver 1978), and has exact auxiliary-factor Shannon
+capacity `Λ(SG(2k + 2, k)) = (k + 1)^2 / 2 = α_f(SG(2k + 2, k))`. -/
+theorem schrijverGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤ k) :
+    Fintype.card (SchrijverVert (2 * k + 2) k) = (k + 1) ^ 2 ∧
+      (schrijverGraph (2 * k + 2) k).CliqueFree 3 ∧
+      (schrijverGraph (2 * k + 2) k).Colorable 4 ∧
+      ¬ (schrijverGraph 8 3).Colorable 3 ∧
+      auxiliaryFactor (schrijverGraph (2 * k + 2) k) = ((k + 1 : ℝ) ^ 2) / 2 ∧
+      auxiliaryFactor (schrijverGraph (2 * k + 2) k) =
+        fractionalIndependenceNumber (schrijverGraph (2 * k + 2) k) :=
+  ⟨card_schrijverVert_two_mul_add_two k,
+   schrijverGraph_cliqueFree_three k hk,
+   schrijverGraph_colorable_four k (by omega),
+   schrijverGraph_8_3_not_colorable_three,
+   schrijverGraph_auxiliaryFactor_eq k hk,
+   schrijverGraph_auxiliaryFactor_eq_fractionalIndependenceNumber k hk⟩
+
+/-- **Auxiliary-Factor Multiplicativity on the Grötzsch Graph `μ(C_5)` (`11` Vertices, `χ = 4`)**:
+Proves that the Grötzsch graph `μ(C_5)` (Mycielski 1955; the smallest triangle-free `4`-chromatic
+graph) is triangle-free and `4`-chromatic (`Colorable 4` and `¬ Colorable 3`), with exact
+auxiliary-factor Shannon capacity `Λ(μ(C_5)) = 11 / 2 = α_f(μ(C_5))`. -/
+theorem grotzsch_auxiliaryFactor_summary :
+    (mycielskian (SimpleGraph.cycleGraph 5)).CliqueFree 3 ∧
+      (mycielskian (SimpleGraph.cycleGraph 5)).Colorable 4 ∧
+      ¬ (mycielskian (SimpleGraph.cycleGraph 5)).Colorable 3 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph 5)) = 11 / 2 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph 5)) =
+        fractionalIndependenceNumber (mycielskian (SimpleGraph.cycleGraph 5)) := by
+  obtain ⟨hc4, hnc3⟩ := mycielskian_odd_cycleGraph_fourChromatic 2 (by omega)
+  exact ⟨grotzsch_cliqueFree_three,
+    hc4, hnc3,
+    grotzsch_auxiliaryFactor_eq,
+    grotzsch_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
 
 end TruthMines.ShannonCapacityComputability

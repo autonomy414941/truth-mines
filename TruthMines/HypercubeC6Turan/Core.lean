@@ -1,5 +1,5 @@
 import TruthMines.KroneckerSDP.Core
-import TruthMines.Core.IntervalChainEngine
+import TruthMines.Core.Verification.IntervalChainEngine
 
 /-!
 # Zero-Import Pure-Kernel Core for the Clean-`Q₄` Hypercube `C₆` Turán Bound (`≤ 179/500`)

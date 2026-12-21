@@ -1,6 +1,6 @@
 import TruthMines.BorsukLowDimension.EquilateralCylinderCoverCertificate
 import TruthMines.BorsukLowDimension.SimplePolytopeCert
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.QuaternionRotation
 
 /-!
 # Five-Part Borsuk Cover of the Equilateral 3-Contact Cylinder `H₃(1/3) ∩ {|v| ≤ 43/100}`

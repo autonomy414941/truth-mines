@@ -1,4 +1,5 @@
 import TruthMines.SquarefulTriples.Quadrant
+import TruthMines.Core.NumberTheory.Campana.Powerful
 
 /-!
 # Squareful integers and their canonical squarefree parts
@@ -10,8 +11,8 @@ noncomputable section
 
 namespace SquarefulTriples
 
-/-- Every prime divisor occurs with multiplicity at least two. -/
-def Squareful (n : ℕ) : Prop := ∀ p : ℕ, Nat.Prime p → p ∣ n → p^2 ∣ n
+/-- Every prime divisor occurs with multiplicity at least two (`Campana.Full 2`). -/
+abbrev Squareful (n : ℕ) : Prop := TruthMines.Core.NumberTheory.Campana.Full 2 n
 
 def root (n : ℕ) := (exists_sq_mul_squarefree n).choose
 

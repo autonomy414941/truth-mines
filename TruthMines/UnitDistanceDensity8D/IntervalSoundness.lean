@@ -1,4 +1,4 @@
-import TruthMines.Core.BesselIntervalSoundness
+import TruthMines.Core.Verification.BesselIntervalSoundness
 import TruthMines.UnitDistanceDensity8D.SpectralDual
 import TruthMines.UnitDistanceDensity8D.BesselHornerSoundness
 

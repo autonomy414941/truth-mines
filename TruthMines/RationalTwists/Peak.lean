@@ -8,14 +8,14 @@ All estimates use the same height on the full projective line, including
 the part of the affine chart where the ratio is very large.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting
+open TruthMines.Core.NumberTheory.AbcCounting
 
 variable {F : ℤ[X]} (f : Pullback F) {p : Point}
 

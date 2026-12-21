@@ -1,7 +1,7 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import TruthMines.Core.RadoBallCovering
+import TruthMines.Core.Geometry.RadoBallCovering
 import TruthMines.RadoBallCovering.Defs
 import TruthMines.RadoBallCovering.QuaternionRotation
 

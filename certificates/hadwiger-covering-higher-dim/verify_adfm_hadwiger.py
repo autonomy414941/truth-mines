@@ -126,8 +126,8 @@ class Body:
 
 
 def polygon_area(P):
-    return sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1]
-               for i in range(len(P))) / 2
+    return sum((P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1]
+                for i in range(len(P))), Fr(0)) / 2
 
 
 def polygon_centroid(P):
@@ -419,12 +419,14 @@ def section3_identity(K, rng):
     diff = hull2([sub(v, scale(r, u)) for v in K.verts for u in K.verts])
     print(f"    vol(K - rK)/vol((1+r)K) = {polygon_area(diff) / area_big} (> 1: the naive support is larger)")
     check(polygon_area(diff) > area_big, "K - rK larger than (1+r)K")
+    check(type(polygon_area([])) is Fr and polygon_area([]) == Fr(0), "empty polygon area exact zero")
     for z in (5, 9, 12):
         P = list(K.verts) + [K.random_point(rng) for _ in range(z - len(K.verts))]
-        I_minus = sum(polygon_area(clip([add(p, v) for v in mT], [add(q, v) for v in mT]) or [(0, 0)] * 3)
-                      for p in P for q in P)   # int f_T^2,  f_T = sum 1[w in p - T]
-        I_plus = sum(polygon_area(clip([add(p, v) for v in T], [add(q, v) for v in T]) or [(0, 0)] * 3)
-                     for p in P for q in P)    # int f_{-T}^2
+        I_minus = sum((polygon_area(clip([add(p, v) for v in mT], [add(q, v) for v in mT]))
+                       for p in P for q in P), Fr(0))   # int f_T^2,  f_T = sum 1[w in p - T]
+        I_plus = sum((polygon_area(clip([add(p, v) for v in T], [add(q, v) for v in T]))
+                      for p in P for q in P), Fr(0))    # int f_{-T}^2
+        check(type(I_minus) is Fr and type(I_plus) is Fr, "reflection integrals exact rational")
         check(I_minus == I_plus, "reflection identity")
         L1 = z * areaT
         cs = L1 * L1 / area_big

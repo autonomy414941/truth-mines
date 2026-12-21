@@ -1,4 +1,4 @@
-import TruthMines.Core.GroupRingFrobenius
+import TruthMines.Core.Algebra.GroupRingFrobenius
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.Data.Nat.Choose.Lucas
 import TruthMines.MixedAbelianGroupDeterminants.MixedQuotientFourierReduction

@@ -10,7 +10,7 @@ denominator choices. Below it we spend the volume of the parameters
 to sum the fixed-denominator estimate.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

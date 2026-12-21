@@ -13,13 +13,15 @@ https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f
 divisibility `M ∣ (d + 1)`, decoupled post-dimension `ε` bounds, and boundary power-persistence
 estimates for `S ^ (2 * q)` and `S ^ (3 * q)`.
 -/
-import TruthMines.Core.OperatorTheory.CoupledBlocks.Multipliers
-import TruthMines.Core.OperatorTheory.CoupledBlocks.Slots
-import Mathlib.Analysis.Normed.Algebra.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Tactic.ComputeDegree
+module
+
+public import TruthMines.Core.OperatorTheory.CoupledBlocks.Multipliers
+public import TruthMines.Core.OperatorTheory.CoupledBlocks.Slots
+public import Mathlib.Analysis.Normed.Algebra.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Tactic.ComputeDegree
 
 /-!
 # Coupled-Block Inductive Steps (2-Root and 3-Root DFT Splitting in `I₁^{(3)}`)
@@ -36,6 +38,8 @@ either:
   constant `40 * LconstK 3 t * τ`, and cubic boundary persistence
   `‖(ε⁻³ • S ^ (3 * q)) (Vmap v) - Vmap (t ^ 3 v)‖ ≤ 14 * τ * ‖v‖`.
 -/
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

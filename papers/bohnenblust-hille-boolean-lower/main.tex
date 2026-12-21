@@ -1,0 +1,489 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,microtype}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do_\do0\do1\do2\do3\do4\do5\do6\do7\do8\do9\do a\do b\do c\do d\do e\do f}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={The real Boolean Bohnenblust--Hille constant exceeds two},
+  pdfauthor={Toru Tanaka}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\BH}{\mathrm{BH}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{The real Boolean Bohnenblust--Hille constant exceeds two}
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, Anthropic Claude, and xAI Grok 4.7) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository). The explicit witness bounds in Theorems~\ref{thm:deg64} and~\ref{thm:asymptotic} and all supporting estimates in Sections~\ref{sec:reduction}--\ref{sec:correction} are machine-checked in Lean~4 (\texttt{v4.35.0}) using only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) in \href{https://github.com/tomato414941/truth-mines/commit/98aa85c0759c7f89072c35fd6f9c2158e1a970d7}{\texttt{tomato414941/truth-mines}} at pinned commit \texttt{98aa85c0759c7f89072c35fd6f9c2158e1a970d7}; see Section~\ref{sec:lean} for the exact formal statements.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each integer $d \ge 1$, let $\BH_{\{\pm 1\}}^{\le d}$ denote the optimal constant in the real Boolean Bohnenblust--Hille inequality
+\[
+\Biggl(\sum_{S \subseteq [n]} |\widehat{f}(S)|^{p_d}\Biggr)^{1/p_d} \;\le\; \BH_{\{\pm 1\}}^{\le d}\,\|f\|_\infty, \qquad p_d = \frac{2d}{d+1},
+\]
+taken over all $n \ge d$ and all real-valued functions $f : \{\pm 1\}^n \to \R$ of Walsh degree at most $d$. Previously, all known lower bounds approached~$2$ from below (via the address function, giving $2^{(d-1)/d}$, and Koshta's ternary cycle family, giving $2(1 - 2^{-d})^{(d+1)/(2d)}$), leaving~$2$ as the best known lower bound for $C_{26\mathrm{a}} := \sup_{d \ge 1} \BH_{\{\pm 1\}}^{\le d}$. We prove that $\BH_{\{\pm 1\}}^{\le 64} > 2.123$ (so $C_{26\mathrm{a}} > 2.123$) and that $\BH_{\{\pm 1\}}^{\le d} > 2.07$ for every $d \ge 7{,}074{,}560{,}000$ (so $\liminf_{d \to \infty} \BH_{\{\pm 1\}}^{\le d} \ge 2.07$). Our witnesses use between $d$ and $24d$ variables. The construction starts from a ternary cycle polynomial of Koshta, iterates a four-copy bilinear selector three times to push the Fourier amplitude a factor of $128$ below the ternary lattice spacing $2^{-d}$, and repairs the resulting mean-square loss at large degrees by taking truncated products with a pointwise sign completion. The explicit witness bounds in Theorems~\ref{thm:deg64} and~\ref{thm:asymptotic} and all supporting estimates in Sections~\ref{sec:reduction}--\ref{sec:correction} are machine-checked in Lean~4.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 42C10; Secondary 06E30, 46G25, 68V20.
+
+\section{Introduction}
+
+Every function $f : \{\pm 1\}^n \to \R$ admits a unique Fourier--Walsh expansion
+\[
+f(x) \;=\; \sum_{S \subseteq [n]} \widehat{f}(S)\,\chi_S(x), \qquad \chi_S(x) := \prod_{i \in S} x_i, \qquad \widehat{f}(S) := \E_{x \in \{\pm 1\}^n}\bigl[f(x)\,\chi_S(x)\bigr],
+\]
+where $[n] = \{1, \dots, n\}$ and $\E$ denotes expectation under the uniform probability measure on $\{\pm 1\}^n$. The polynomial $f$ has \emph{degree at most $d$} if $\widehat{f}(S) = 0$ whenever $|S| > d$. Write $\|f\|_\infty := \max_{x \in \{\pm 1\}^n} |f(x)|$.
+
+Motivated by the classical Bohnenblust--Hille inequality for polynomials on the polytorus~\cite{BH1931}, Defant, Masty{\l}o, and P\'erez~\cite{DMP2019} established the Boolean cube analogue: for every $d \ge 1$ there exists a finite constant $C_d$ independent of the dimension $n$ such that every $f : \{\pm 1\}^n \to \R$ of degree at most $d$ satisfies
+\begin{equation}\label{eq:bh}
+\Biggl(\sum_{S \subseteq [n]} |\widehat{f}(S)|^{p_d}\Biggr)^{1/p_d} \;\le\; C_d\,\|f\|_\infty, \qquad p_d := \frac{2d}{d+1}.
+\end{equation}
+Let $\BH_{\{\pm 1\}}^{\le d}$ be the infimum of all admissible constants $C_d$ in~\eqref{eq:bh}, and define the uniform constant
+\[
+C_{26\mathrm{a}} \;:=\; \sup_{d \ge 1} \BH_{\{\pm 1\}}^{\le d},
+\]
+following the numbering of Tao's optimization problems catalogue~\cite{Tao26a}. Quantitative bounds on $\BH_{\{\pm 1\}}^{\le d}$ have direct consequences in computational learning theory, where they control the sample complexity of learning bounded low-degree functions from random queries~\cite{EI2022,ADGP2025}.
+
+The best known upper bound on $\BH_{\{\pm 1\}}^{\le d}$ is subexponential, $\BH_{\{\pm 1\}}^{\le d} \le C^{\sqrt{d \log d}}$ for an absolute constant $C > 1$~\cite{DMP2019}, and it remains open whether $C_{26\mathrm{a}}$ is finite. On the lower-bound side, however, every previously known construction stayed strictly below~$2$ at every fixed degree:
+\begin{itemize}
+\item The degree-$d$ address function yields $\BH_{\{\pm 1\}}^{\le d} \ge 2^{(d-1)/d}$~\cite{ADGP2025}, which approaches~$2$ as $d \to \infty$.
+\item Koshta~\cite{Kos2026} constructed for every $d \ge 1$ an explicit ternary function $f_d : \{\pm 1\}^{3d} \to \{-1, 0, 1\}$ of degree $d$ with $(2^d - 1)2^d$ nonzero Fourier coefficients, all equal to $\pm 2^{-d}$, giving $\BH_{\{\pm 1\}}^{\le d} \ge 2(1 - 2^{-d})^{(d+1)/(2d)}$. While this strictly improves upon $2^{(d-1)/d}$ for every $d \ge 2$, it remains strictly below~$2$ for all $d$: every integer-valued function of degree at most~$d$ has Fourier coefficients in $2^{-d}\Z$, and together with Parseval's identity this forces every nonzero $\{-1, 0, 1\}$-valued function of degree at most~$d$ to have ratio at most~$2$~\cite{Kos2026,Tao26a}.
+\end{itemize}
+Accordingly, Tao's catalogue~\cite{Tao26a} lists~$2$ as the known lower bound for $C_{26\mathrm{a}}$, and Slote~\cite{Slote2026} remarked that no lower bound on $\BH_{\{\pm 1\}}^{\le d}$ asymptotically greater than~$2$ was known.
+
+\subsection{Main results}
+
+We break the barrier of~$2$ both at an explicit fixed degree and uniformly for all sufficiently large degrees.
+
+\begin{theorem}\label{thm:deg64}
+There exist an integer $n$ with $64 \le n \le 1536$ and a real-valued function $f : \{\pm 1\}^n \to [-1, 1]$ of degree at most $64$ such that
+\[
+\Biggl(\sum_{S \subseteq [n]} |\widehat{f}(S)|^{p_{64}}\Biggr)^{1/p_{64}} \;>\; 2.123.
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:asymptotic}
+For every integer $d \ge 7{,}074{,}560{,}000$, there exist an integer $n$ with $d \le n \le 24d$ and a real-valued function $g : \{\pm 1\}^n \to [-1, 1]$ of degree at most $d$ such that
+\[
+\Biggl(\sum_{S \subseteq [n]} |\widehat{g}(S)|^{p_d}\Biggr)^{1/p_d} \;>\; 2.07.
+\]
+\end{theorem}
+
+Directly from the definitions of $\BH_{\{\pm 1\}}^{\le d}$ and $C_{26\mathrm{a}}$, Theorem~\ref{thm:deg64} implies $\BH_{\{\pm 1\}}^{\le 64} > 2.123$ and $C_{26\mathrm{a}} > 2.123$, while Theorem~\ref{thm:asymptotic} implies $\BH_{\{\pm 1\}}^{\le d} > 2.07$ for every $d \ge 7{,}074{,}560{,}000$ and hence $\liminf_{d \to \infty} \BH_{\{\pm 1\}}^{\le d} \ge 2.07$.
+
+\subsection{Overview of the method}
+
+Every lower bound is obtained from a single elementary conversion from Fourier flatness and mean square to the $\ell_{p_d}$ norm (Lemma~\ref{lem:flat-to-norm}): if $\|f\|_\infty \le 1$ has degree at most $d$ and satisfies $|\widehat{f}(S)| \le A$ for all $S$, then
+\begin{equation}\label{eq:flat-criterion}
+A^2\, C^{2d} \;<\; \bigl(\E[f^2]\bigr)^{d+1} \quad\Longrightarrow\quad \Biggl(\sum_S |\widehat{f}(S)|^{p_d}\Biggr)^{1/p_d} \;>\; C.
+\end{equation}
+For a $\{-1, 0, 1\}$-valued function of degree~$d$, every nonzero Fourier coefficient has modulus at least $2^{-d}$, so Parseval's identity only permits $C < 2 (\E[f^2])^{(d+1)/(2d)} \le 2$. To exceed~$2$, we must leave the $2^{-d}\Z$ lattice while keeping $\E[f^2]$ close to~$1$.
+
+\begin{enumerate}
+\item \emph{Ternary cycle seed (Section~\ref{sec:cycle}).} For any $r \ge 1$, we construct Koshta's centered ternary polynomial $f_r$ on $3r$ variables of degree at most $r$, with $|f_r| \le 1$, $\widehat{f}_r(\emptyset) = 0$, $|\widehat{f}_r(S)| \le 2^{-r}$, and $\E[f_r^2] = 1 - 2^{-r}$.
+\item \emph{Bilinear four-copy selector (Section~\ref{sec:selector}).} Given four independent copies $a, b, u, v$ of a centered function $f$ on disjoint variable blocks, the selector
+\[
+h \;=\; \frac{a(u+v) + b(u-v)}{2}
+\]
+preserves $\|h\|_\infty \le 1$, doubles the degree, squares the mean square, and cuts the Fourier amplitude bound from $A$ to $A^2/2$---gaining an extra factor of~$2$ beyond mere squaring because zero mean ensures that at most one of $a, b$ (and at most one of $u, v$) contributes at any frequency. Iterating this step three times produces a function on $192r$ variables of degree at most $8r$, amplitude at most $2^{-8r-7}$ (a factor of $128$ below $2^{-8r}$), and mean square $(1 - 2^{-r})^8$. Setting $r = 8$ immediately yields Theorem~\ref{thm:deg64}.
+\item \emph{Truncated sign-completed products (Section~\ref{sec:correction}).} Taking independent products of a fixed selector seed would cause the mean square to decay exponentially with the number of factors. To prevent this, we start from the $r = 16$ selector seed $f$ (on $3072$ variables, degree $\le 128$, amplitude $\le 2^{-135}$, mean square loss $1 - \E[f^2] \le 1/8192$) and define its pointwise sign completion $q(x) = \operatorname{sgn}_+(f(x)) - f(x)$, which satisfies $|f + q| = 1$ and $|q| = 1 - |f|$. Expanding $\prod_{i=1}^N (f(x_i) + q(x_i))$ over $N = 5504m$ independent blocks and keeping only terms with at most $m$ factors of $q$ yields a polynomial $g$ with $\|g\|_\infty \le 1$ and degree at most $707456m$. Exponential weighting controls both the $L^2$ truncation error and the Fourier amplitude, yielding Theorem~\ref{thm:asymptotic} via~\eqref{eq:flat-criterion}.
+\end{enumerate}
+
+\section{Flatness-to-norm reduction}\label{sec:reduction}
+
+We record the elementary criterion linking Fourier flatness and mean square to lower bounds on $\BH_{\{\pm 1\}}^{\le d}$. Recall that by orthogonality of the Walsh characters $\chi_S$, Parseval's identity states that $\sum_S |\widehat{f}(S)|^2 = \E[f^2]$.
+
+\begin{lemma}\label{lem:flat-to-norm}
+Let $d \ge 1$ be an integer, and let $f : \{\pm 1\}^n \to \R$ satisfy $|\widehat{f}(S)| \le A$ for all $S \subseteq [n]$, where $A \ge 0$. If $C \ge 0$ satisfies
+\[
+A^2\, C^{2d} \;<\; \bigl(\E[f^2]\bigr)^{d+1},
+\]
+then
+\[
+\Biggl(\sum_{S \subseteq [n]} |\widehat{f}(S)|^{p_d}\Biggr)^{1/p_d} \;>\; C.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $0 < p_d = \frac{2d}{d+1} < 2$, Parseval's identity and the bound $|\widehat{f}(S)| \le A$ give
+\[
+\E[f^2] \;=\; \sum_{S \subseteq [n]} |\widehat{f}(S)|^{2 - p_d}\,|\widehat{f}(S)|^{p_d} \;\le\; A^{2 - p_d} \sum_{S \subseteq [n]} |\widehat{f}(S)|^{p_d}.
+\]
+Suppose for contradiction that $\bigl(\sum_S |\widehat{f}(S)|^{p_d}\bigr)^{1/p_d} \le C$. Raising to the power $p_d$ gives $\sum_S |\widehat{f}(S)|^{p_d} \le C^{p_d}$, so
+\[
+\E[f^2] \;\le\; A^{2 - p_d}\, C^{p_d}.
+\]
+Raising both sides to the $(d+1)$-st power and using $(2 - p_d)(d+1) = 2$ and $p_d(d+1) = 2d$ gives
+\[
+\bigl(\E[f^2]\bigr)^{d+1} \;\le\; A^2\, C^{2d},
+\]
+contradicting the hypothesis.
+\end{proof}
+
+\section{The ternary cycle seed}\label{sec:cycle}
+
+In this section we give a self-contained proof of Koshta's ternary cycle construction~\cite{Kos2026}. Fix an integer $r \ge 1$, and identify the $r$ sites with $\Z/r\Z = \{0, 1, \dots, r-1\}$ with cyclic successor $i + 1$ and predecessor $i - 1$ modulo $r$. Consider the $3r$-element coordinate set
+\[
+\Omega_r \;=\; \Z/r\Z \times \{\mathrm{vtx}, 0, 1\},
+\]
+so a point $x \in \{\pm 1\}^{\Omega_r}$ consists of $r$ cycle-vertex signs $z_i := x(i, \mathrm{vtx}) \in \{\pm 1\}$ together with a private pair of signs $(y_{i,0}, y_{i,1}) := (x(i, 0), x(i, 1)) \in \{\pm 1\}^2$ at each site $i \in \Z/r\Z$.
+
+For each subset $J \subseteq \Z/r\Z$, each site $i \in \Z/r\Z$, and each bit $t \in \{0, 1\}$, define the \emph{tip} variable
+\[
+\theta_J(x, i, t) \;=\;
+\begin{cases}
+z_i & \text{if } i \in J \text{ and } t = 0, \\
+z_{i-1} & \text{if } i \in J \text{ and } t = 1, \\
+y_{i, t} & \text{if } i \notin J.
+\end{cases}
+\]
+Define the cyclic twist $\tau_i = -1$ if $i = 0$ and $\tau_i = +1$ if $i \neq 0$, and set the polarity
+\[
+\pi_J(i) \;=\; \tau_i \cdot (-1)^{\mathbf{1}_{i+1 \notin J}} \;\in\; \{\pm 1\}.
+\]
+At each site $i$ form the edge factor and block product
+\[
+e_J(x, i) \;=\; \frac{\theta_J(x, i, 0) + \pi_J(i)\,\theta_J(x, i, 1)}{2}, \qquad B_J(x) \;=\; \prod_{i \in \Z/r\Z} e_J(x, i).
+\]
+Finally, summing over all \emph{proper} subsets $J \subsetneq \Z/r\Z$, define
+\[
+f_r(x) \;=\; \sum_{J \subsetneq \Z/r\Z} B_J(x).
+\]
+
+\begin{lemma}[Disjoint live sets and unit bound]\label{lem:cycle-bounded}
+For every $x \in \{\pm 1\}^{\Omega_r}$ and any $J, K \subseteq \Z/r\Z$, if $B_J(x) \neq 0$ and $B_K(x) \neq 0$, then $J = K$. Consequently, $|f_r(x)| \le 1$ for all $x \in \{\pm 1\}^{\Omega_r}$.
+\end{lemma}
+
+\begin{proof}
+Note first that for any $a, b, p \in \{\pm 1\}$, we have $|(a + pb)/2| \le 1$, and $(a + pb)/2 \neq 0$ implies $ab = p$ (since $(a + pb)(ab - p) = b(a^2 - p^2) + ap(b^2 - 1) = 0$). Hence $|B_J(x)| \le 1$ for every $J$, and $B_J(x) \neq 0$ implies
+\begin{equation}\label{eq:tip-align}
+\theta_J(x, i, 0)\,\theta_J(x, i, 1) \;=\; \pi_J(i) \qquad \text{for all } i \in \Z/r\Z.
+\end{equation}
+
+Suppose now that $B_J(x) \neq 0$ and $B_K(x) \neq 0$, and assume for contradiction that $J \neq K$. If $J$ and $K$ agree at some site $i$ (meaning $i \in J \iff i \in K$), then $\theta_J(x, i, t) = \theta_K(x, i, t)$ for both $t \in \{0, 1\}$, so~\eqref{eq:tip-align} gives $\pi_J(i) = \pi_K(i)$; dividing by $\tau_i$ yields $i + 1 \in J \iff i + 1 \in K$. Repeating this step around the cycle forces $J = K$, a contradiction.
+
+Thus $J$ and $K$ must be complementary: for every $i \in \Z/r\Z$, exactly one of $J, K$ contains $i$. Write $\sigma_J(i) = (-1)^{\mathbf{1}_{i \in J}} \in \{\pm 1\}$, so $(-1)^{\mathbf{1}_{i+1 \notin J}} = -\sigma_J(i+1)$. For each site $i \in \Z/r\Z$:
+\begin{itemize}
+\item If $i \in J$, then $\sigma_J(i) = -1$ and~\eqref{eq:tip-align} for $J$ gives $z_i z_{i-1} = \pi_J(i) = -\tau_i \sigma_J(i+1) = \tau_i \sigma_J(i)\sigma_J(i+1)$.
+\item If $i \notin J$, then $i \in K$ and $\sigma_J(i) = +1$, while $i+1 \notin K \iff i+1 \in J$, so~\eqref{eq:tip-align} for $K$ gives $z_i z_{i-1} = \pi_K(i) = \tau_i \sigma_J(i+1) = \tau_i \sigma_J(i)\sigma_J(i+1)$.
+\end{itemize}
+Multiplying $z_i z_{i-1} = \tau_i \sigma_J(i)\sigma_J(i+1)$ over all $i \in \Z/r\Z$ yields
+\[
+\Biggl(\prod_{i \in \Z/r\Z} z_i\Biggr)^2 \;=\; \Biggl(\prod_{i \in \Z/r\Z} \tau_i\Biggr) \Biggl(\prod_{i \in \Z/r\Z} \sigma_J(i)\Biggr)^2.
+\]
+The left-hand side equals~$1$, whereas $\prod_i \tau_i = -1$ makes the right-hand side equal to~$-1$, a contradiction. Therefore at most one term in $f_r(x) = \sum_{J \subsetneq \Z/r\Z} B_J(x)$ is nonzero, and $|f_r(x)| \le 1$.
+\end{proof}
+
+We now expand each $B_J(x)$ in the Walsh basis. For $J \subseteq \Z/r\Z$ and $b \in \{0, 1\}^{\Z/r\Z}$, define the subset $M(J, b) \subseteq \Omega_r$ by specifying its indicator function:
+\begin{align*}
+(i, \mathrm{vtx}) \in M(J, b) &\;\Longleftrightarrow\; (i \in J \wedge b_i = 0) \;\oplus\; (i + 1 \in J \wedge b_{i+1} = 1), \\
+(i, t) \in M(J, b) &\;\Longleftrightarrow\; (i \notin J \wedge b_i = t) \qquad (t \in \{0, 1\}),
+\end{align*}
+where $\oplus$ denotes exclusive disjunction. Also define the sign $\phi(J, b) := \prod_{i : b_i = 1} \pi_J(i) \in \{\pm 1\}$.
+
+\begin{lemma}[Walsh expansion and mask properties]\label{lem:cycle-masks}
+For every $J \subseteq \Z/r\Z$ and $x \in \{\pm 1\}^{\Omega_r}$,
+\[
+B_J(x) \;=\; \sum_{b \in \{0, 1\}^{\Z/r\Z}} \frac{\phi(J, b)}{2^r}\,\chi_{M(J, b)}(x).
+\]
+Moreover:
+\begin{enumerate}
+\item[\textnormal{(i)}] $|M(J, b)| \le r$ for all $J \subseteq \Z/r\Z$ and $b \in \{0, 1\}^{\Z/r\Z}$.
+\item[\textnormal{(ii)}] If $J \subsetneq \Z/r\Z$, then $M(J, b) \neq \emptyset$ for every $b \in \{0, 1\}^{\Z/r\Z}$.
+\item[\textnormal{(iii)}] The map $(J, b) \mapsto M(J, b)$ is injective on $\{J : J \subsetneq \Z/r\Z\} \times \{0, 1\}^{\Z/r\Z}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Expanding the product $B_J(x) = \prod_{i \in \Z/r\Z} \frac{1}{2}(\theta_J(x, i, 0) + \pi_J(i)\theta_J(x, i, 1))$ gives
+\[
+B_J(x) \;=\; \sum_{b \in \{0, 1\}^{\Z/r\Z}} \frac{\phi(J, b)}{2^r} \prod_{i \in \Z/r\Z} \theta_J(x, i, b_i).
+\]
+In the product $\prod_i \theta_J(x, i, b_i)$, each private variable $y_{i, t}$ appears with exponent $\mathbf{1}_{i \notin J \wedge b_i = t}$, while each cycle variable $z_i$ appears once from site $i$ if $i \in J \wedge b_i = 0$ and once from site $i + 1$ if $i + 1 \in J \wedge b_{i+1} = 1$. Since $z_i^2 = 1$, the net exponent of $z_i$ modulo~$2$ is the indicator of $(i, \mathrm{vtx}) \in M(J, b)$, establishing $\prod_i \theta_J(x, i, b_i) = \chi_{M(J, b)}(x)$.
+
+For~(i), let $c_i := \mathbf{1}_{i \in J \wedge b_i = 1} \in \{0, 1\}$. At each site $i$, checking all cases of $(i \in J, i+1 \in J, b_i, b_{i+1})$ verifies that the contribution of site $i$ to $|M(J, b)|$, namely
+\[
+\mathbf{1}_{(i, \mathrm{vtx}) \in M(J, b)} + \mathbf{1}_{(i, 0) \in M(J, b)} + \mathbf{1}_{(i, 1) \in M(J, b)},
+\]
+is at most $(1 - c_i) + c_{i+1}$ (the private bits contribute $1$ when $i \notin J$ and $0$ when $i \in J$, while the vertex bit contributes at most $\mathbf{1}_{i \in J \wedge b_i = 0} + \mathbf{1}_{i+1 \in J \wedge b_{i+1} = 1}$). Summing over $i \in \Z/r\Z$ yields $|M(J, b)| \le \sum_i (1 - c_i + c_{i+1}) = r$.
+
+For~(ii), if $J \subsetneq \Z/r\Z$ there exists $i \notin J$, and then $(i, b_i) \in M(J, b)$, so $M(J, b) \neq \emptyset$.
+
+For~(iii), suppose $M(J, b) = M(K, c)$ with $J, K \subsetneq \Z/r\Z$. For every $i \in \Z/r\Z$, the pair of indicators for $(i, 0)$ and $(i, 1)$ is $(0, 0)$ if and only if $i \in J$, and when $i \notin J$ it uniquely determines $b_i$. Hence $J = K$, and $b_i = c_i$ whenever $i \notin J$. Suppose for contradiction that $b_k \neq c_k$ for some $k \in \Z/r\Z$. Then necessarily $k \in J$, so the two values $(k \in J \wedge b_k = 0)$ and $(k \in J \wedge c_k = 0)$ are distinct. Because $(k, \mathrm{vtx})$ has the same membership in $M(J, b)$ and $M(J, c)$, the exclusive-or definition forces $(k+1 \in J \wedge b_{k+1} = 1) \neq (k+1 \in J \wedge c_{k+1} = 1)$, and in particular $b_{k+1} \neq c_{k+1}$. Propagating around the cycle gives $b_j \neq c_j$ for all $j \in \Z/r\Z$, contradicting $b_j = c_j$ at any site $j \notin J$.
+\end{proof}
+
+\begin{proposition}[Ternary cycle seed]\label{prop:cycle-seed}
+For every integer $r \ge 1$, the function $f_r : \{\pm 1\}^{3r} \to \R$ satisfies:
+\begin{enumerate}
+\item[\textnormal{(i)}] $\|f_r\|_\infty \le 1$ and $\widehat{f}_r(\emptyset) = 0$;
+\item[\textnormal{(ii)}] $\deg(f_r) \le r$;
+\item[\textnormal{(iii)}] $|\widehat{f}_r(S)| \le 2^{-r}$ for every $S$;
+\item[\textnormal{(iv)}] $\E[f_r^2] = 1 - 2^{-r}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:cycle-bounded} and~\ref{lem:cycle-masks}, $f_r(x) = \sum_{J \subsetneq \Z/r\Z} \sum_{b \in \{0, 1\}^{\Z/r\Z}} (\phi(J, b)/2^r)\,\chi_{M(J, b)}(x)$ has $\|f_r\|_\infty \le 1$ and pairwise distinct nonempty masks $M(J, b)$ of size at most $r$. By uniqueness of the Walsh expansion, $\widehat{f}_r(\emptyset) = 0$, $\deg(f_r) \le r$, and $f_r$ has exactly $(2^r - 1)2^r$ nonzero Walsh coefficients, each of modulus $2^{-r}$. By Parseval's identity, $\E[f_r^2] = (2^r - 1)2^r \cdot (2^{-r})^2 = 1 - 2^{-r}$.
+\end{proof}
+
+\section{The four-copy selector and the degree-64 bound}\label{sec:selector}
+
+Say that a function $f : \{\pm 1\}^n \to \R$ is a \emph{seed with parameters $(n, d, A, B)$} if $\|f\|_\infty \le 1$, $\widehat{f}(\emptyset) = 0$, $\deg(f) \le d$, $|\widehat{f}(S)| \le A$ for all $S$, and $\E[f^2] = B$.
+
+Given $f : \{\pm 1\}^n \to \R$, define its \emph{four-copy selector} $\mathcal{S}(f) : (\{\pm 1\}^n)^4 \to \R$ by
+\[
+\mathcal{S}(f)(x_1, x_2, x_3, x_4) \;=\; \frac{f(x_1)\bigl(f(x_3) + f(x_4)\bigr) + f(x_2)\bigl(f(x_3) - f(x_4)\bigr)}{2}.
+\]
+
+\begin{proposition}[Selector step]\label{prop:selector}
+If $f$ is a seed with parameters $(n, d, A, B)$, then $\mathcal{S}(f)$ is a seed with parameters $(4n, 2d, A^2/2, B^2)$.
+\end{proposition}
+
+\begin{proof}
+Write $\operatorname{mix}(a, b, u, v) = (a(u+v) + b(u-v))/2$.
+
+\emph{Pointwise bound.} For any $a, b, u, v \in [-1, 1]$, checking the signs of $u + v$ and $u - v$ gives $|u + v| + |u - v| = 2\max(|u|, |v|) \le 2$, whence
+\[
+|\operatorname{mix}(a, b, u, v)| \;\le\; \frac{|a|\,|u + v| + |b|\,|u - v|}{2} \;\le\; \frac{|u + v| + |u - v|}{2} \;\le\; 1.
+\]
+Hence $\|\mathcal{S}(f)\|_\infty \le 1$.
+
+\emph{Mean square.} Expand the square algebraically:
+\[
+\operatorname{mix}(a, b, u, v)^2 \;=\; \frac{a^2(u + v)^2 + b^2(u - v)^2 + 2ab(u^2 - v^2)}{4}.
+\]
+Setting $a = f(x_1)$, $b = f(x_2)$, $u = f(x_3)$, $v = f(x_4)$ and taking expectation over independent uniform $(x_1, x_2)$ and $(x_3, x_4)$ gives
+\[
+\E[\mathcal{S}(f)^2] \;=\; \frac{\E[a^2]\,\E[(u+v)^2] + \E[b^2]\,\E[(u-v)^2] + 2\E[ab]\,\E[u^2 - v^2]}{4}.
+\]
+Since $\E[a^2] = \E[b^2] = \E[u^2] = \E[v^2] = B$, we have $\E[u^2 - v^2] = 0$ and $\E[(u+v)^2] + \E[(u-v)^2] = \E[2u^2 + 2v^2] = 4B$, so $\E[\mathcal{S}(f)^2] = B^2$.
+
+\emph{Fourier coefficients, degree, and flatness.} Index subsets of the $4n$ variables as quadruples $S = (S_1, S_2, S_3, S_4)$. Because $(x_1, x_2)$ and $(x_3, x_4)$ are disjoint blocks, the Walsh coefficients factor as
+\[
+\widehat{\mathcal{S}(f)}(S_1, S_2, S_3, S_4) \;=\; \operatorname{mix}\bigl(\alpha(S_1, S_2),\, \beta(S_1, S_2),\, \alpha(S_3, S_4),\, \beta(S_3, S_4)\bigr),
+\]
+where $\alpha(S_1, S_2) = \widehat{f}(S_1)\mathbf{1}_{S_2 = \emptyset}$ and $\beta(S_1, S_2) = \mathbf{1}_{S_1 = \emptyset}\widehat{f}(S_2)$.
+\begin{itemize}
+\item At $S = (\emptyset, \emptyset, \emptyset, \emptyset)$, $\alpha(\emptyset, \emptyset) = \beta(\emptyset, \emptyset) = \widehat{f}(\emptyset) = 0$, so $\widehat{\mathcal{S}(f)}(\emptyset) = 0$.
+\item If $|S| > 2d$, then either $|S_1| + |S_2| > d$ or $|S_3| + |S_4| > d$. Whenever $|S_1| + |S_2| > d$, we have $\alpha(S_1, S_2) = \beta(S_1, S_2) = 0$ (since if $S_2 = \emptyset$ then $|S_1| > d$ and $\widehat{f}(S_1) = 0$, and symmetrically if $S_1 = \emptyset$); similarly for $(S_3, S_4)$. Thus $\widehat{\mathcal{S}(f)}(S) = 0$, proving $\deg(\mathcal{S}(f)) \le 2d$.
+\item For every $(S_1, S_2)$, at most one of $\alpha(S_1, S_2)$ and $\beta(S_1, S_2)$ is nonzero (if $S_1 = S_2 = \emptyset$ both vanish because $\widehat{f}(\emptyset) = 0$). Therefore $|\alpha(S_1, S_2)| + |\beta(S_1, S_2)| \le A$, and likewise $|\alpha(S_3, S_4)| + |\beta(S_3, S_4)| \le A$. It follows that
+\[
+|\widehat{\mathcal{S}(f)}(S)| \;\le\; \frac{|\alpha(S_1, S_2)|\,A + |\beta(S_1, S_2)|\,A}{2} \;\le\; \frac{A^2}{2}. \qedhere
+\]
+\end{itemize}
+\end{proof}
+
+Iterating Proposition~\ref{prop:selector} three times on the ternary cycle seed of Proposition~\ref{prop:cycle-seed} yields the following family.
+
+\begin{corollary}\label{cor:seed8}
+For every integer $r \ge 1$, there exists a seed $h_r$ with parameters
+\[
+\bigl(192r,\; 8r,\; 2^{-(8r + 7)},\; (1 - 2^{-r})^8\bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+Starting from $(3r, r, 2^{-r}, 1 - 2^{-r})$ in Proposition~\ref{prop:cycle-seed}, three applications of Proposition~\ref{prop:selector} produce variables $4^3(3r) = 192r$, degree $2^3 r = 8r$, mean square $(1 - 2^{-r})^8$, and amplitude bound
+\[
+\frac{1}{2}\Biggl(\frac{1}{2}\Biggl(\frac{(2^{-r})^2}{2}\Biggr)^2\Biggr)^2 \;=\; 2^{-8r - 7}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:deg64}]
+Apply Corollary~\ref{cor:seed8} with $r = 8$. This gives a function $f = h_8 : \{\pm 1\}^{1536} \to [-1, 1]$ of degree at most $64$ with $|\widehat{f}(S)| \le 2^{-71}$ for all $S$ and $\E[f^2] = (1 - 2^{-8})^8 = (255/256)^8$. Direct exact rational arithmetic verifies
+\[
+(2^{-71})^2 \cdot \left(\frac{2123}{1000}\right)^{128} \;<\; \left(\frac{255}{256}\right)^{520} \;=\; \bigl(\E[f^2]\bigr)^{65}
+\]
+(numerically, the left-hand side is approximately $0.1269$ while the right-hand side is approximately $0.1307$). By Lemma~\ref{lem:flat-to-norm}, $\bigl(\sum_S |\widehat{f}(S)|^{p_{64}}\bigr)^{1/p_{64}} > 2.123$.
+\end{proof}
+
+\section{Truncated sign-completed products and the asymptotic bound}\label{sec:correction}
+
+To obtain a lower bound strictly above~$2$ for all sufficiently large degrees $d$, we take $N$ independent copies of a fixed high-$r$ selector seed and repair its small mean-square loss using a pointwise sign completion, truncating the expansion to keep the degree linear in $N$.
+
+Let $f : \{\pm 1\}^{n_0} \to [-1, 1]$ be any function. Define its \emph{sign completion} $q : \{\pm 1\}^{n_0} \to \R$ by
+\[
+q(x) \;=\;
+\begin{cases}
+1 - f(x) & \text{if } f(x) \ge 0, \\
+-1 - f(x) & \text{if } f(x) < 0.
+\end{cases}
+\]
+Immediately from the definition, for every $x \in \{\pm 1\}^{n_0}$ we have
+\begin{equation}\label{eq:completion-props}
+|f(x) + q(x)| \;=\; 1 \qquad \text{and} \qquad |q(x)| \;=\; 1 - |f(x)|.
+\end{equation}
+Since $|f(x)| \ge f(x)^2$ for $|f(x)| \le 1$, taking expectations yields
+\begin{equation}\label{eq:mean-cost}
+\E[|q|] \;=\; 1 - \E[|f|] \;\le\; 1 - \E[f^2],
+\end{equation}
+and hence $|\widehat{q}(S)| \le \E[|q|] \le 1 - \E[f^2]$ for every subset $S$.
+
+For integers $N \ge 1$ and $t \ge 0$, consider $N$ independent blocks $x = (x_1, \dots, x_N) \in (\{\pm 1\}^{n_0})^N$. For each binary mask $b \in \{0, 1\}^N$, let $\wt(b) = \sum_{i=1}^N b_i$ be its Hamming weight and define the block product
+\[
+P_b(x) \;=\; \prod_{i=1}^N p_{b_i}(x_i), \qquad \text{where } p_0 := f \text{ and } p_1 := q.
+\]
+Clearly $\sum_{b \in \{0, 1\}^N} P_b(x) = \prod_{i=1}^N (f(x_i) + q(x_i))$, which takes values in $\{\pm 1\}$ by~\eqref{eq:completion-props}. Define the \emph{truncated product}
+\[
+g_{N, t}(x) \;=\; \sum_{\substack{b \in \{0, 1\}^N \\ \wt(b) \le t}} P_b(x).
+\]
+
+\begin{proposition}[Properties of truncated sign-completed products]\label{prop:trimmed}
+Let $f : \{\pm 1\}^{n_0} \to [-1, 1]$ have $\deg(f) \le d_0 \le n_0$, $|\widehat{f}(S)| \le A$ for all $S$ (with $0 \le A \le 1$), and $1 - \E[f^2] \le e$ (with $e \ge 0$). Then for every $N \ge 1$ and $t \ge 0$, the truncated product $g = g_{N, t} : (\{\pm 1\}^{n_0})^N \to \R$ satisfies:
+\begin{enumerate}
+\item[\textnormal{(i)}] $\|g\|_\infty \le 1$;
+\item[\textnormal{(ii)}] $\deg(g) \le N d_0 + t(n_0 - d_0)$;
+\item[\textnormal{(iii)}] $2^t\bigl(1 - \E[g^2]\bigr) \le 2(1 + e)^N$;
+\item[\textnormal{(iv)}] $A^t\,|\widehat{g}(S)| \le \bigl(A(1 + e)\bigr)^N$ for every subset $S$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~\textnormal{(i)}.} By the triangle inequality and~\eqref{eq:completion-props}, for every $x$,
+\[
+|g(x)| \;\le\; \sum_{b \in \{0, 1\}^N} |P_b(x)| \;=\; \prod_{i=1}^N \bigl(|f(x_i)| + |q(x_i)|\bigr) \;=\; 1.
+\]
+
+\emph{Part~\textnormal{(ii)}.} For each $b$ with $\wt(b) \le t$, each block with $b_i = 0$ has degree at most $d_0$ and each block with $b_i = 1$ has degree at most $n_0 = d_0 + (n_0 - d_0)$. Because the blocks use disjoint variables, $\deg(P_b) \le \sum_{i=1}^N (d_0 + b_i(n_0 - d_0)) = N d_0 + \wt(b)(n_0 - d_0) \le N d_0 + t(n_0 - d_0)$.
+
+\emph{Part~\textnormal{(iii)}.} Fix $x$ and let $\mathcal{L} = \{b \in \{0, 1\}^N : \wt(b) \le t\}$. Since $|\sum_{b \in \{0, 1\}^N} P_b(x)| = \prod_{i=1}^N |f(x_i) + q(x_i)| = 1$, the triangle inequality gives
+\[
+1 - |g(x)| \;\le\; \sum_{b \notin \mathcal{L}} |P_b(x)|.
+\]
+Using $1 - u^2 = 2(1 - |u|) - (1 - |u|)^2 \le 2(1 - |u|)$ for $u = g(x)$ and noting that $2^t \le 2^{\wt(b)}$ for every $b \notin \mathcal{L}$, we obtain the pointwise bound
+\[
+2^t\bigl(1 - g(x)^2\bigr) \;\le\; 2 \sum_{b \notin \mathcal{L}} 2^{\wt(b)}\,|P_b(x)| \;\le\; 2 \sum_{b \in \{0, 1\}^N} 2^{\wt(b)}\,|P_b(x)|.
+\]
+Taking expectations over $x$ and using independence across the $N$ blocks gives
+\[
+2^t\bigl(1 - \E[g^2]\bigr) \;\le\; 2 \sum_{b \in \{0, 1\}^N} 2^{\wt(b)} \prod_{i=1}^N \E[|p_{b_i}|] \;=\; 2\bigl(\E[|f|] + 2\E[|q|]\bigr)^N.
+\]
+By~\eqref{eq:completion-props} and~\eqref{eq:mean-cost}, $\E[|f|] + 2\E[|q|] = 1 + \E[|q|] \le 1 + e$, proving~(iii).
+
+\emph{Part~\textnormal{(iv)}.} By independence across blocks, $\widehat{P_b}(S_1, \dots, S_N) = \prod_{i=1}^N \widehat{p_{b_i}}(S_i)$, where $|\widehat{f}(S_i)| \le A$ and $|\widehat{q}(S_i)| \le \E[|q|] \le e$. Since $0 \le A \le 1$ and $\wt(b) \le t$ for all $b \in \mathcal{L}$, we have $A^t \le A^{\wt(b)}$ for $b \in \mathcal{L}$, and therefore
+\[
+A^t\,|\widehat{g}(S)| \;\le\; \sum_{b \in \mathcal{L}} A^{\wt(b)} \prod_{i=1}^N \bigl(b_i e + (1 - b_i)A\bigr) \;\le\; \sum_{b \in \{0, 1\}^N} A^{\wt(b)} \prod_{i=1}^N \bigl(b_i e + (1 - b_i)A\bigr) \;=\; (A + Ae)^N. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic}]
+Let $d \ge 7{,}074{,}560{,}000$, and set $m = \lfloor d / 707456 \rfloor$, so that
+\[
+m \;\ge\; 10{,}000 \qquad \text{and} \qquad 707456\,m \;\le\; d \;<\; 707456\,(m + 1).
+\]
+Take the $r = 16$ selector seed $f = h_{16}$ from Corollary~\ref{cor:seed8}, which has $n_0 = 3072$ variables, degree $d_0 = 128$, amplitude bound $A = 2^{-135}$, and mean square $\E[f^2] = (1 - 2^{-16})^8$. By direct arithmetic (or Bernoulli's inequality),
+\[
+1 - \E[f^2] \;=\; 1 - (1 - 2^{-16})^8 \;\le\; \frac{8}{2^{16}} \;=\; \frac{1}{8192} \;=:\; e.
+\]
+Form the truncated sign-completed product $g = g_{N, m}$ of Proposition~\ref{prop:trimmed} with $N = 5504\,m$ and $t = m$. The number of variables is $n = 3072\,N = 16{,}908{,}288\,m$, which satisfies $d \le n \le 24d$ because $707456(m+1) \le 16{,}908{,}288\,m$ for $m \ge 10{,}000$ and $16{,}908{,}288 < 24 \cdot 707456 = 16{,}978{,}944$. By Proposition~\ref{prop:trimmed}(i)--(ii), $\|g\|_\infty \le 1$ and
+\[
+\deg(g) \;\le\; 128 \cdot 5504\,m + m\,(3072 - 128) \;=\; 707456\,m \;\le\; d.
+\]
+
+We next estimate $(1 + e)^N = (1 + 1/8192)^{5504m}$. Since $5504 = 128 \cdot 43$, exact rational arithmetic gives
+\[
+\left(1 + \frac{1}{8192}\right)^{128} \;\le\; \frac{5079}{5000} \qquad \text{and} \qquad \left(\frac{5079}{5000}\right)^{43} \;\le\; 2 \cdot \frac{99}{100},
+\]
+and therefore
+\begin{equation}\label{eq:group-cost}
+\left(1 + \frac{1}{8192}\right)^{5504m} \;\le\; 2^m \left(\frac{99}{100}\right)^m \;\le\; 2^m.
+\end{equation}
+
+\emph{Mean square lower bound.} Combining Proposition~\ref{prop:trimmed}(iii) with~\eqref{eq:group-cost} yields
+\[
+1 - \E[g^2] \;\le\; 2\left(\frac{99}{100}\right)^m.
+\]
+We claim that $(m + 1)(99/100)^m \le 1/3{,}000{,}000$ for all $m \ge 10{,}000$. At the base $m = 10{,}000$, $(99/100)^{100} \le 1/2$ implies $(10{,}001)(99/100)^{10{,}000} \le 10{,}001 \cdot 2^{-100} \le 1/3{,}000{,}000$; for the induction step, $(m + 2)(99/100) \le m + 1$ holds for all $m \ge 10{,}000$. Using Bernoulli's inequality and $d + 1 \le 707456(m + 1)$, we obtain
+\begin{equation}\label{eq:energy-lower}
+\bigl(\E[g^2]\bigr)^{d+1} \;\ge\; 1 - (d + 1)\bigl(1 - \E[g^2]\bigr) \;\ge\; 1 - 2 \cdot 707456\,(m + 1)\left(\frac{99}{100}\right)^m \;\ge\; 1 - \frac{1{,}414{,}912}{3{,}000{,}000} \;\ge\; \frac{1}{2}.
+\end{equation}
+
+\emph{Fourier flatness.} By Proposition~\ref{prop:trimmed}(iv) and~\eqref{eq:group-cost}, every Walsh coefficient of $g$ satisfies
+\[
+2^{-135m}\,|\widehat{g}(S)| \;\le\; 2^{-135 \cdot 5504 m} \left(1 + \frac{1}{8192}\right)^{5504m} \;\le\; 2^{-743040 m + m},
+\]
+and hence $|\widehat{g}(S)| \le 2^{-(743039 - 135)m} = 2^{-742904 m}$.
+
+\emph{Norm conversion.} Note that $(207/100)^{20} \le 2^{21}$ (exact rational arithmetic: $207^{20} \approx 2.0864 \times 10^{46} < 2^{21} \cdot 100^{20} = 2.097152 \times 10^{46}$). Setting $k = \lfloor 2d / 20 \rfloor + 1$, we have $2d \le 20k$, while $d < 707456(m + 1)$ and $m \ge 10{,}000$ imply
+\[
+21k + 2 \;\le\; 21\left(\frac{707456(m+1)}{10} + 1\right) + 2 \;\le\; 2 \cdot 742904\,m.
+\]
+(Indeed, $2 \cdot 742904 = 1{,}485{,}808$ whereas $21 \cdot 707456 / 10 = 1{,}485{,}657.6$, leaving a linear surplus of $150.4\,m$ that easily absorbs the constant term for $m \ge 10{,}000$.) Therefore
+\[
+\bigl(2^{-742904m}\bigr)^2 \left(\frac{207}{100}\right)^{2d} \;\le\; 2^{-2 \cdot 742904 m}\, 2^{21k} \;\le\; 2^{-2} \;=\; \frac{1}{4} \;<\; \frac{1}{2} \;\le\; \bigl(\E[g^2]\bigr)^{d+1},
+\]
+by~\eqref{eq:energy-lower}. Applying Lemma~\ref{lem:flat-to-norm} yields $\bigl(\sum_S |\widehat{g}(S)|^{p_d}\bigr)^{1/p_d} > 2.07$.
+\end{proof}
+
+\begin{remark}
+The numerical constants in Theorems~\ref{thm:deg64} and~\ref{thm:asymptotic} were chosen to admit short rational certificates rather than to optimize the asymptotic constant. In particular, whether the sequence $\BH_{\{\pm 1\}}^{\le d}$ is unbounded---equivalently, whether $C_{26\mathrm{a}} = \infty$---remains open.
+\end{remark}
+
+\section{Formal verification in Lean~4}\label{sec:lean}
+
+Theorems~\ref{thm:deg64} and~\ref{thm:asymptotic} (as explicit witness existence statements via \code{Beats}) and every lemma, proposition, and corollary in Sections~\ref{sec:reduction}--\ref{sec:correction} are formalized and machine-checked in Lean~4 (\nolinkurl{leanprover/lean4:v4.35.0}) in the directory \nolinkurl{TruthMines/WalshLower/} of the repository \href{https://github.com/tomato414941/truth-mines/commit/98aa85c0759c7f89072c35fd6f9c2158e1a970d7}{\nolinkurl{tomato414941/truth-mines}} at pinned commit \nolinkurl{98aa85c0759c7f89072c35fd6f9c2158e1a970d7} (12 Lean files, 74 audited theorem declarations). The background literature discussion in Section~1 and the immediate infimum, supremum, and $\liminf$ consequences for $\BH_{\{\pm 1\}}^{\le d}$ and $C_{26\mathrm{a}}$ following Theorem~\ref{thm:asymptotic} are prose exposition rather than separate Lean declarations.
+
+\subsection{Theorem-to-declaration map}
+
+Every declaration below lives in the namespace \code{TruthMines.WalshLower}. Note that \code{ternary} and \code{seed\_eight} package the explicit constructions of Sections~\ref{sec:cycle}--\ref{sec:selector} as existential \code{Attain} statements, and \code{degree\_sixty\_four} and \code{boolean\_bohnenblust\_gt\_two} package the witnesses of Theorems~\ref{thm:deg64} and~\ref{thm:asymptotic} as existential \code{Beats} statements.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Manuscript result & Lean file & Declaration \\
+\midrule
+Theorem~\ref{thm:deg64} & \code{Main.lean} & \code{degree\_sixty\_four} \\
+Theorem~\ref{thm:asymptotic} & \code{Main.lean} & \code{boolean\_bohnenblust\_gt\_two} \\
+Lemma~\ref{lem:flat-to-norm} & \code{Norm.lean} & \code{norm\_lower}, \code{beats\_of\_flat} \\
+Lemma~\ref{lem:cycle-bounded} & \code{Disjoint.lean} & \code{block\_unique}, \code{cycleSum\_bounded} \\
+Lemma~\ref{lem:cycle-masks} & \code{Cycle.lean}, \code{Expansion.lean} & \code{block\_expand}, \code{siteMask\_wt}, \\
+ & & \code{siteMask\_ne}, \code{siteMask\_inj} \\
+Proposition~\ref{prop:cycle-seed} & \code{Seed.lean} & \code{ternary} \\
+Proposition~\ref{prop:selector} & \code{Selector.lean} & \code{Seed.step}, \code{Attain.step} \\
+Corollary~\ref{cor:seed8} & \code{Selector.lean} & \code{seed\_eight} \\
+Proposition~\ref{prop:trimmed}(i) & \code{Correction.lean} & \code{trimmed\_sup} \\
+Proposition~\ref{prop:trimmed}(ii) & \code{Products.lean} & \code{trimmed\_degree} \\
+Proposition~\ref{prop:trimmed}(iii) & \code{Correction.lean} & \code{point\_loss}, \code{average\_loss} \\
+Proposition~\ref{prop:trimmed}(iv) & \code{Products.lean} & \code{trimmed\_flat} \\
+Estimate~\eqref{eq:group-cost} & \code{Budget.lean} & \code{group\_cost} \\
+Estimate~\eqref{eq:energy-lower} & \code{Budget.lean} & \code{power\_mass} \\
+Amplitude \& norm budget & \code{Budget.lean} & \code{group\_amplitude}, \code{power\_price} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Axioms and trust boundary}
+
+Continuous integration on the PR~\#689 merge commit \nolinkurl{697e6a8fe8d831de2f3291672ed7945692829923} (GitHub Actions workflow \code{CI}, run~49884486857, passing both \code{Lean 4 verification (changed modules)} and \code{CI Gate}; the directory \nolinkurl{TruthMines/WalshLower/} is byte-for-byte unchanged through pinned commit \nolinkurl{98aa85c0759c7f89072c35fd6f9c2158e1a970d7}) compiled all 12 modules in \nolinkurl{TruthMines/WalshLower/} under Lean~4 \code{v4.35.0} and checked all 74 theorem declarations via the repository's axiom auditor. Every audited declaration---including \code{degree\_sixty\_four} and \code{boolean\_bohnenblust\_gt\_two}---depends solely on the three standard Lean~4 axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}, with zero \code{sorry} placeholders, zero \code{native\_decide} calls, and zero custom axioms. No external numerical scripts or ancillary verifiers are used.
+
+The trust boundary consists of the Lean~4 kernel (\code{v4.35.0}), the three standard axioms above, and the definitions in \code{Fourier.lean} and \code{Norm.lean}:
+\begin{itemize}
+\item \code{sgn}, \code{wt}, \code{chi}, \code{coeff}, and \code{energy} in \code{Fourier.lean} encode the sign cube $\{\pm 1\}^n$ (with \code{true} $\mapsto -1$ and \code{false} $\mapsto +1$), subset cardinality, Walsh characters $\chi_S$, uniform-measure Walsh coefficients $\widehat{f}(S)$, and mean square $\E[f^2]$, together with proved orthogonality (\code{orthogonal}), Fourier inversion (\code{inverse}), and Parseval's identity (\code{parseval}).
+\item \code{exponent d} defines $p_d = 2d / (d + 1)$, and \code{Beats d C} asserts the existence of $n$ with $d \le n \le 24d$ and a real coefficient array $a : (\mathrm{Fin}\,n \to \mathrm{Bool}) \to \R$ supported on masks of weight at most $d$ such that $|\sum_s a(s)\,\chi_s(x)| \le 1$ for every $x$ and $C < (\sum_s |a(s)|^{p_d})^{1/p_d}$.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

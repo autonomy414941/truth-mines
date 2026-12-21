@@ -14,7 +14,7 @@ $$
 For every $p\ge5$ there are **infinitely many distinct points** meeting
 the stronger bound. In particular it holds for the liminf as well.
 The [Lean statement](Bound.lean) gives actual witnesses in the
-[full totally p-adic field](../TotallyPadic/Basic.lean) with the
+[full totally p-adic field](../Core/NumberTheory/TotallyPadic/Orbit.lean) with the
 [normalized Mathlib height](../Core/NumberTheory/Arith/AlgHeight/Defs.lean).
 
 [Pottmeyer, §5, Corollary 5.4](https://arxiv.org/abs/1802.05923)
@@ -59,7 +59,7 @@ $$
   forces $|x|=1$.
 * A Frobenius fixed point $x^p=x$ in the fiber would satisfy
   $x^2=e$ and then $e^{(p-1)/2}=1$. This excludes [fixed points](Fiber.lean).
-  The [relative Frobenius estimate](../TotallyPadic/Lower.lean) gives
+  The [relative Frobenius estimate](../Core/NumberTheory/TotallyPadic/Local.lean) gives
   positive height for each root, excluding torsion.
 
 At every finite place where $|x|>1$, the equation implies $|p||x|\le1$.
@@ -104,7 +104,7 @@ at most $\log(14/5)/3<(\log 2)/2$. At $3$ the
   $(\log p)/p$ for the liminf at $p\ge7$. Here the extra projective
   residue and the cyclotomic twist permit a full fiber on the complex
   unit circle.
-* The proof uses the [characteristic-p argument](../TotallyPadic/Frobenius.lean)
+* The proof uses the [characteristic-p argument](../Core/NumberTheory/TotallyPadic/Frobenius.lean)
   adapted from [Alpöge–Anonymous–Claude, project 11, M41683](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41683.lean#L12-L26)
   and the repository's [adelic estimates](../Core/NumberTheory/Arith/AlgHeight/Budget.lean).
   All steps are proved with existing dependencies.

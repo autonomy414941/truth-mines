@@ -10,7 +10,7 @@ can compare costs even when a new pair takes longer than `B` to merge,
 since it then costs exactly as much as its two singletons.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.TripleRendezvous.Pricing
 

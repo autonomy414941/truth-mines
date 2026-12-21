@@ -1,0 +1,811 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={The Second Distinct Laplace-Beltrami Eigenvalue and Low Spectrum of the Infinite Quartic (1, k) Ferus-Karcher-Munzner Minimal Hypersurface Family},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\osc}{\mathrm{osc}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\nextev}{\mathrm{next}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{The Second Distinct Laplace--Beltrami Eigenvalue\\ and Low Spectrum of the Infinite Quartic $(1, k)$\\ Ferus--Karcher--M\"unzner Minimal Hypersurface Family}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. The principal results of Theorems~\ref{thm:coarea}--\ref{thm:spectrum-gap} are formally verified inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{880a6c286b90b92e0d9745be636f3206272644f8}; see Section~\ref{sec:formalization} for the declaration map and presentation details.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We determine the exact second distinct positive Laplace--Beltrami eigenvalue and low spectrum up to $2n$ for the entire infinite quartic ($g = 4$) Ferus--Karcher--M\"unzner minimal isoparametric hypersurface family $M_{1,k}^{2k+2} \subset \mathbb{S}^{2k+3}$ of dimension $n = 2k + 2$ and principal curvature multiplicities $(m_1, m_2) = (1, k)$ for every integer $k \ge 1$. Building an unconditional $C^2$ tubular coarea Riemannian surface integral and variational Rayleigh--Ritz framework for closed connected embedded minimal hypersurfaces $\Sigma^m \subset \mathbb{S}^{m+1}$ ($m \ge 2$), we prove that the variational second distinct positive eigenvalue orthogonal to constants and ambient coordinate functions equals $\lambda_{\mathrm{next}}(M_{1,k}^{2k+2}) = 4(k + 1) = 2n$ for all $k \ge 1$, attained by the Clifford quadratic forms $Q_0(z, w) = |z|^2 - |w|^2$ and $Q_1(z, w) = 2\langle z, w\rangle$ (neither of which vanishes identically on $M_{1,k}^{2k+2}$), and that every non-zero eigenfunction represented by a global $C^2$ ambient function on $\mathbb{R}^{2k+4}$ satisfies $\lambda = 0$, $\lambda = 2k + 2$, or $\lambda \ge 4(k + 1)$. We also formalize the known first eigenvalue $\lambda_1(M_{1,k}^{2k+2}) = 2k + 2 = n$ and ambient-$C^2$ first-eigenspace characterization $\ker(\Delta_{M_{1,k}} + n) = V_X$ as supporting steps certifying that orthogonality to the coordinate span $V_X$ coincides with orthogonality to the full $\lambda_1$-eigenspace. Previously, $\lambda_{\mathrm{next}}(M_{1,k}^{2k+2}) = 2n$ was established only for $k = 1$; our uniform proof for all $k \ge 1$ resolves the second-eigenvalue question highlighted by Ge following Solomon's theorem for eigenfunctions admitting a global $C^2$ ambient extension (and hence, via classical elliptic regularity and smooth submanifold extension, for the intrinsic Laplace--Beltrami spectrum; to the best of our knowledge, new for every $k \ge 2$) and gives partial progress toward Ge's Problem~2. The proof bypasses non-normal Peter--Weyl branching by pulling back the Dirichlet energy to the Stiefel double cover $S^1 \times V_2(\mathbb{R}^{k+2})$, combining an exact Stiefel commutator integration-by-parts and Bogomolny sum-of-squares identity (for modes $m \ge 2$ and the first bound at $m = 1$) with global $C^1$ Stiefel fiber-mean calculus and an inductive $C^1$ spherical Poincar\'e hierarchy (for modes $m = 0$ and $m = 1$). All principal theorems are formally verified inside the Lean~4 kernel using no axioms outside the three standard Lean axioms.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $\Sigma^m \subset \Sph^{m+1} \subset \R^{m+2}$ be a closed connected embedded minimal hypersurface of the unit sphere. By Takahashi's theorem~\cite{Takahashi1966}, each ambient coordinate function $x_a|_{\Sigma}$ satisfies $\Delta_\Sigma x_a + m x_a = 0$ (where $\Delta_\Sigma = \divg_\Sigma \nabla_\Sigma$ is the analyst's negative-semidefinite Laplace--Beltrami operator), so the first positive eigenvalue satisfies $\lambda_1(\Sigma^m) \le m$. Yau~\cite[Problem~100]{Yau1982} conjectured that $\lambda_1(\Sigma^m) = m$ for every such hypersurface; shortly thereafter Choi and Wang~\cite{ChoiWang1983} established the general lower bound $\lambda_1(\Sigma^m) \ge m/2$.
+
+A central testing ground for both first-eigenvalue and higher-spectral problems is the class of minimal isoparametric hypersurfaces $M^n \subset \Sph^{n+1}$, whose principal curvatures are constant. M\"unzner~\cite{Munzner1980,Munzner1981} proved that the number $g$ of distinct principal curvatures satisfies $g \in \{1, 2, 3, 4, 6\}$, with at most two distinct multiplicities $(m_1, m_2)$ and defining Cartan--M\"unzner homogeneous polynomial of degree $g$. For $g = 4$, Ferus, Karcher, and M\"unzner~\cite{FKM1981} constructed an infinite family of quartic isoparametric hypersurfaces from Clifford-algebra representations, including the family $M_{1,k}^{2k+2} \subset \Sph^{2k+3}$ ($k \ge 1$, dimension $n = 2k + 2$) with multiplicities $(m_1, m_2) = (1, k)$. Earlier, Takagi~\cite{Takagi1976} showed that all $g = 4$ isoparametric hypersurfaces with multiplicities $(1, k)$ are homogeneous, realized as principal orbits of $SO(2) \times SO(k + 2)$ in $\Sph^{2k+3}$.
+
+For the first eigenvalue of minimal isoparametric hypersurfaces, Yau's conjecture $\lambda_1(M^n) = n$ is completely settled. Mut\=o, Ohnita, and Urakawa~\cite{MutoOhnitaUrakawa1984} and Kotani~\cite{Kotani1985} proved $\lambda_1(M^n) = n$ for all homogeneous minimal hypersurfaces with $g \in \{1, 2, 3, 6\}$ as well as the $g = 4$ cases $(m_1, m_2) = (2, 2)$ and $(1, k)$, noting that non-normality of the induced spherical metric obstructs direct Casimir computation. Tang and Yan~\cite{TangYan2013} (see also Tang, Xie, and Yan~\cite{TangXieYan2014}) settled Yau's conjecture for all minimal isoparametric hypersurfaces, and recently Chen~\cite{Chen2026} proved $\lambda_1(\Sigma^m) = m$ and $\ker(\Delta_\Sigma + m) = V_X$ for all smooth closed connected embedded minimal hypersurfaces with constant scalar curvature ($|A|^2$ constant), where $V_X = \operatorname{span}\{x_1, \dots, x_{m+2}\}$.
+
+By contrast, determining the higher Laplace--Beltrami spectrum for $g = 4$ minimal isoparametric hypersurfaces remains largely open. Whereas the spectrum is classical for $g = 1, 2$ and was completely computed by Solomon~\cite{Solomon1990I,Solomon1990II} for $g = 3$, for $g = 4$ Solomon~\cite{Solomon1992} proved that $2n$ is always a Laplace--Beltrami eigenvalue, attained by quadratic forms vanishing on one focal submanifold. In Problem~2 of his survey of open problems in isoparametric theory, Ge~\cite[p.~3]{Ge2019} asked to compute the spectrum of minimal isoparametric hypersurfaces in $\Sph^{n+1}$, and specifically remarked immediately following Problem~2 that Solomon's eigenvalue $2n$ could possibly be the second distinct positive eigenvalue in the $g = 4$ case (i.e., $\lambda_{\nextev}(M^n) = 2n$, meaning no eigenvalues lie in $(n, 2n)$). Generic operator-norm pinching lower bounds on $V_X^\perp$ do not yield a positive bound on $M_{1,k}^{2k+2}$ (see Remark~\ref{rem:pinching}). Moreover, although $M_{1,k}^{2k+2} \cong (SO(2) \times SO(k+2))/(\Z_2 \times SO(k))$ is homogeneous, its induced spherical metric is not normal: on the Stiefel double cover $S^1 \times V_2(\R^{k+2})$, the focal-circle derivative $\partial_\varphi$ couples to the internal $SO(2)$-frame generator $\partial_s$ through an off-diagonal cross-term of strength $2\sqrt{k(k+1)}$. Ball, Madnick, and Semmelmann~\cite{BallMadnickSemmelmann2023} carried out a non-normal Peter--Weyl branching analysis to compute the low spectrum (including $\lambda_{\nextev} = 2n$), Morse index, and nullity for two quartic homogeneous minimal hypersurfaces, namely $(m_1, m_2) = (2, 2)$ ($M^8 \subset \Sph^9$) and $(m_1, m_2) = (1, 1)$ ($M^4 \subset \Sph^5$, the $k = 1$ member of our family), and observed that their spectra contain irrational eigenvalues not expressible in radicals. Extending that representation-theoretic calculation uniformly across all $SO(k + 2)$ branching sectors remained open for every $k \ge 2$.
+
+The main contribution of this paper is an unconditional, representation-free proof that $\lambda_{\nextev}(M_{1,k}^{2k+2}) = 4(k + 1) = 2n$ for every integer $k \ge 1$, settling the second-eigenvalue question highlighted by Ge following Solomon's theorem across the entire infinite $(1, k)$ family (for eigenfunctions admitting a global $C^2$ ambient extension, and hence via classical elliptic regularity and smooth submanifold extension for the intrinsic Laplace--Beltrami spectrum; to the best of our knowledge, new for every $k \ge 2$) and establishing the exact low spectral gap $\{0, n, 2n\}$ up to $2n$ as partial progress toward Ge's Problem~2.
+
+\subsection{Geometric setup and notation}
+
+Throughout, $\N = \{0, 1, 2, \dots\}$, and $\R^d$ carries the Euclidean inner product $\langle x, y\rangle = \sum_{a=1}^{d} x_a y_a$ and squared norm $|x|^2 = \langle x, x\rangle$. Let $\Sph^{d-1} = \{x \in \R^d : |x|^2 = 1\}$ denote the unit sphere. For an open subset $U \subseteq \R^d$, we write $u \in C^1(U)$ to mean that $u : \R^d \to \R$ admits continuous partial-derivative components $\nabla u : \R^d \to \R^d$ on $U$ such that $t \mapsto u(y + t v)$ has derivative $\langle \nabla u(y), v\rangle$ at $t = 0$ for every $y \in U$ and $v \in \R^d$. A global $C^2$ ambient function $f \in C^2(\R^d)$ carries continuous gradient $\nabla f : \R^d \to \R^d$ and continuous symmetric Hessian $D^2 f : \R^d \to \R^{d \times d}$ satisfying the corresponding directional derivative identities everywhere on $\R^d$.
+
+Given $m \ge 2$ and $\Phi \in C^2(\R^{m+2})$, define the spherical gradient, regular open set, unit normal, and tangential projector by
+\begin{align}
+  \nabla^{\Sph}\Phi(x) &:= \nabla\Phi(x) - \langle \nabla\Phi(x), x\rangle x, \qquad
+  \Omega(\Phi) := \{y \in \R^{m+2} : |\nabla^{\Sph}\Phi(y)|^2 > 0\}, \label{eq:sph-grad} \\
+  \nu_\Phi(x) &:= \frac{\nabla^{\Sph}\Phi(x)}{|\nabla^{\Sph}\Phi(x)|}, \qquad
+  (P_x)_{ij} := \delta_{ij} - x_i x_j - (\nu_\Phi(x))_i (\nu_\Phi(x))_j. \label{eq:proj}
+\end{align}
+On $\Omega(\Phi) \cap \Sph^{m+1}$, $P_x$ is the orthogonal projection of $\R^{m+2}$ onto the tangent space of the level hypersurface, and the scaled mean curvature expression is
+\begin{equation}\label{eq:mean-curv}
+\begin{aligned}
+  \widetilde{H}_\Phi(x) &:= -\tr\bigl(P_x D^2\Phi(x)\bigr) + m\langle \nabla\Phi(x), x\rangle \\
+  &= -\sum_{i=1}^{m+2} \partial_{ii}\Phi(x) + \langle D^2\Phi(x)x, x\rangle + \langle D^2\Phi(x)\nu_\Phi(x), \nu_\Phi(x)\rangle + m\langle \nabla\Phi(x), x\rangle.
+\end{aligned}
+\end{equation}
+An \emph{embedded $C^2$ minimal spherical hypersurface} $\Sigma^m \subset \Sph^{m+1}$ ($m \ge 2$) is specified by $\Phi \in C^2(\R^{m+2})$ whose carrier $\Sigma = \{x \in \Sph^{m+1} : \Phi(x) = 0\}$ is nonempty and connected and satisfies $|\nabla^{\Sph}\Phi(x)|^2 > 0$ and $\widetilde{H}_\Phi(x) = 0$ for every $x \in \Sigma$. Compactness of $\Sigma$ follows immediately from continuity of $\Phi$ and compactness of $\Sph^{m+1}$. For any $f \in C^2(\R^{m+2})$ and $x \in \Sigma$, the intrinsic Laplace--Beltrami operator of the minimal hypersurface $\Sigma$ acts via
+\begin{equation}\label{eq:laplace-beltrami}
+  \Delta_\Sigma f(x) := \tr\bigl(P_x D^2 f(x)\bigr) - m\langle \nabla f(x), x\rangle,
+\end{equation}
+so that $\Delta_\Sigma f + \lambda f = 0$ corresponds to eigenvalue $\lambda \ge 0$. In particular, every coordinate function $x_a$ satisfies Takahashi's identity $\Delta_\Sigma x_a + m x_a = 0$ pointwise on $\Sigma$. For a $C^1$ function $u$ on $\Omega(\Phi)$, its tangential gradient is $\nabla_\Sigma u(x) := P_x \nabla u(x)$, and for a $C^1$ ambient vector field $W$ with Jacobian matrix $DW(x)$, its tangential divergence is $\divg_\Sigma W(x) := \tr(P_x DW(x))$.
+
+Given a positive linear surface integral functional $\int_\Sigma \cdot\,d\sigma_\Sigma$ on $C^0(\Sigma)$, we define the variational first eigenvalue $\lambda_1(\Sigma)$ and second distinct eigenvalue $\lambda_{\nextev}(\Sigma)$ over $C^1(\Omega(\Phi))$ trial functions by
+\begin{align}
+  \lambda_1(\Sigma) &:= \inf\left\{ \frac{\int_\Sigma |\nabla_\Sigma u|^2\,d\sigma_\Sigma}{\int_\Sigma u^2\,d\sigma_\Sigma} : u \in C^1(\Omega(\Phi)),\; \int_\Sigma u\,d\sigma_\Sigma = 0,\; \int_\Sigma u^2\,d\sigma_\Sigma > 0 \right\}, \label{eq:lam1-def} \\
+  \lambda_{\nextev}(\Sigma) &:= \inf\left\{ \frac{\int_\Sigma |\nabla_\Sigma u|^2\,d\sigma_\Sigma}{\int_\Sigma u^2\,d\sigma_\Sigma} :
+  \begin{aligned}
+    &u \in C^1(\Omega(\Phi)),\; \int_\Sigma u\,d\sigma_\Sigma = 0,\; \int_\Sigma u^2\,d\sigma_\Sigma > 0, \\
+    &\int_\Sigma x_a u\,d\sigma_\Sigma = 0 \;\;\text{for all } a \in \{1, \dots, m + 2\}
+  \end{aligned}
+  \right\}. \label{eq:lamnext-def}
+\end{align}
+
+Now fix an integer $k \ge 1$, set $n := 2k + 2$, and decompose $\R^{2k+4} = \R^{k+2} \oplus \R^{k+2}$ by writing $x = (z, w)$ with $z, w \in \R^{k+2}$. Define the radial squared norm and Clifford quadratic forms
+\begin{equation}\label{eq:fkm-quadratics}
+  R(z, w) := |z|^2 + |w|^2, \qquad
+  Q_0(z, w) := |z|^2 - |w|^2, \qquad
+  Q_1(z, w) := 2\langle z, w\rangle,
+\end{equation}
+and the quartic defining function
+\begin{equation}\label{eq:fkm-phi}
+  \Phi_k(z, w) := \frac{1}{k + 1} R(z, w)^2 - \bigl(Q_0(z, w)^2 + Q_1(z, w)^2\bigr).
+\end{equation}
+On $\Sph^{2k+3}$, $\Phi_k = 0$ is equivalent to $Q_0^2 + Q_1^2 = \frac{1}{k+1}$, which is the minimal leaf of the $(m_1, m_2) = (1, k)$ quartic Ferus--Karcher--M\"unzner isoparametric foliation~\cite{FKM1981}. We denote the resulting closed connected embedded $C^2$ minimal hypersurface by $M_{1,k}^{2k+2} := \{x \in \Sph^{2k+3} : \Phi_k(x) = 0\}$.
+
+\subsection{Statements of the main results}
+
+\begin{theorem}[Coarea Riemannian surface measure and variational framework]\label{thm:coarea}
+For every integer $m \ge 2$ and every embedded $C^2$ minimal spherical hypersurface $\Sigma^m \subset \Sph^{m+1}$ with defining function $\Phi \in C^2(\R^{m+2})$, the tubular coarea limit constructs a positive linear functional $g \mapsto \int_\Sigma g\,d\sigma_\Sigma$ on $C^0(\Sigma)$ satisfying:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Positive volume and faithfulness:} $\Vol(\Sigma) := \int_\Sigma 1\,d\sigma_\Sigma > 0$, and if $g \in C^0(\Sigma)$ satisfies $g \ge 0$ everywhere and $\int_\Sigma g\,d\sigma_\Sigma = 0$, then $g \equiv 0$ on $\Sigma$.
+  \item \emph{Tangential Stokes and Green's first identity:} For every open neighborhood $U \supseteq \Sigma$ and every $C^1$ vector field $W : U \to \R^{m+2}$ tangent to $\Sigma$ (meaning $\langle W(x), x\rangle = \langle W(x), \nu_\Phi(x)\rangle = 0$ on $\Sigma$), $\int_\Sigma \divg_\Sigma W\,d\sigma_\Sigma = 0$. Consequently, for all $f, g \in C^2(\R^{m+2})$,
+  \[
+    \int_\Sigma g\,\Delta_\Sigma f\,d\sigma_\Sigma = -\int_\Sigma \langle \nabla_\Sigma g, \nabla_\Sigma f\rangle\,d\sigma_\Sigma.
+  \]
+  \item \emph{Ambient orthogonal symmetry invariance:} If $O \in O(m+2)$ satisfies $\Phi(Oy) = \Phi(y)$ for all $y \in \R^{m+2}$, then $\int_\Sigma g(Ox)\,d\sigma_\Sigma(x) = \int_\Sigma g(x)\,d\sigma_\Sigma(x)$ for every $g \in C^0(\Sigma)$.
+  \item \emph{Variational first eigenvalue:} The infimum $\lambda_1(\Sigma)$ in~\eqref{eq:lam1-def} satisfies $0 \le \lambda_1(\Sigma) \le m$ and the Rayleigh--Ritz inequality $\lambda_1(\Sigma)\int_\Sigma u^2\,d\sigma_\Sigma \le \int_\Sigma |\nabla_\Sigma u|^2\,d\sigma_\Sigma$ for every mean-zero $u \in C^1(\Omega(\Phi))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Second distinct positive eigenvalue $\lambda_{\nextev} = 2n$ and supporting first eigenspace of $M_{1,k}^{2k+2}$]\label{thm:main}
+For every integer $k \ge 1$, set $n = 2k + 2$ and equip $M_{1,k}^{2k+2} \subset \Sph^{2k+3}$ with the coarea Riemannian surface integral of Theorem~\ref{thm:coarea}. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Supporting first eigenvalue and ambient-$C^2$ first eigenspace (known via~\cite{Takagi1976,MutoOhnitaUrakawa1984,TangYan2013}):} $\lambda_1(M_{1,k}^{2k+2}) = 2k + 2 = n$. Every $f \in C^2(\R^{2k+4})$ solving $\Delta_{M_{1,k}} f + (2k + 2) f = 0$ everywhere on $M_{1,k}^{2k+2}$ agrees on $M_{1,k}^{2k+2}$ with a unique linear combination $\sum_{a=1}^{2k+4} c_a x_a$ ($c \in \R^{2k+4}$); conversely, every linear function solves this equation on $M_{1,k}^{2k+2}$.
+  \item \emph{Clifford quadratic eigenfunctions:} Neither $Q_0$ nor $Q_1$ in~\eqref{eq:fkm-quadratics} vanishes identically on $M_{1,k}^{2k+2}$, and both satisfy
+  \[
+    \Delta_{M_{1,k}} Q_j + 4(k + 1) Q_j = 0 \qquad \text{everywhere on } M_{1,k}^{2k+2} \quad (j \in \{0, 1\}).
+  \]
+  \item \emph{Exact second distinct positive eigenvalue:} The variational second distinct positive eigenvalue~\eqref{eq:lamnext-def} satisfies
+  \[
+    \lambda_{\nextev}(M_{1,k}^{2k+2}) = 4(k + 1) = 2n.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Ambient-$C^2$ spectral gap trichotomy up to $2n$]\label{thm:spectrum-gap}
+For every integer $k \ge 1$, every global $C^2$ ambient function $f \in C^2(\R^{2k+4})$ that does not vanish identically on $M_{1,k}^{2k+2}$, and every $\lambda \in \R$ such that $\Delta_{M_{1,k}} f + \lambda f = 0$ everywhere on $M_{1,k}^{2k+2}$, one has
+\[
+  \lambda = 0 \qquad \text{or} \qquad \lambda = 2k + 2 \qquad \text{or} \qquad \lambda \ge 4(k + 1).
+\]
+In particular, no ambient-$C^2$ eigenfunction has eigenvalue in $(0, 2k + 2)$ or in $(2k + 2, 4k + 4)$.
+\end{theorem}
+
+\begin{remark}[Intrinsic regularity, multiplicity at $2n$, and higher spectrum]\label{rem:intrinsic}
+We record two classical facts as explanatory context. First, as a regular zero level set of the polynomial $\Phi_k$ on $\Sph^{2k+3}$, $M_{1,k}^{2k+2}$ is a compact smooth (in fact, real-analytic) embedded submanifold of $\R^{2k+4}$. By elliptic regularity of the Laplace--Beltrami operator on a compact smooth Riemannian manifold~\cite{Chavel1984}, every intrinsic eigenfunction on $M_{1,k}^{2k+2}$ is smooth; since $M_{1,k}^{2k+2}$ is closed in $\R^{2k+4}$, it extends to a global smooth function $F \in C^\infty(\R^{2k+4})$ by the smooth extension lemma~\cite[Lemma~2.26]{Lee2013}, and on a minimal hypersurface $\Sigma^m \subset \Sph^{m+1}$ (whose ambient mean curvature vector in $\R^{m+2}$ is $\vec{H} = -m x$~\cite{Takahashi1966}) the intrinsic Laplace--Beltrami operator $\Delta_\Sigma(F|_\Sigma) = \tr_{T\Sigma}(D^2 F) + \langle \vec{H}, \nabla F\rangle$ coincides with~\eqref{eq:laplace-beltrami}. Combined with Theorem~\ref{thm:spectrum-gap}, this shows that the intrinsic Laplace--Beltrami spectrum of $M_{1,k}^{2k+2}$ has no eigenvalues in $(0, n) \cup (n, 2n)$ and begins $\{0, n, 2n, \dots\}$. Second, for $k = 1$ ($n = 4$), Ball, Madnick, and Semmelmann~\cite[p.~27]{BallMadnickSemmelmann2023} showed that the eigenvalue $2n = 8$ has multiplicity $5$ (whereas $Q_0, Q_1$ span a two-dimensional subspace). For $k \ge 2$, the complete spectrum above $2n$ in Ge's Problem~2~\cite{Ge2019} remains open, as do related questions concerning the Morse index and irrational higher eigenvalues.
+\end{remark}
+
+\begin{remark}[Failure of generic curvature-pinching bounds on $M_{1,k}^{2k+2}$]\label{rem:pinching}
+As classical background, M\"unzner's principal curvature formula~\cite{Munzner1980} on $M_{1,k}^{2k+2}$ gives four distinct principal curvatures $\cot(\theta + \frac{j-1}{4}\pi)$ ($j = 1, 2, 3, 4$) with multiplicities $(1, k, 1, k)$, where minimality forces $\cot(2\theta) = \sqrt{k}$ and hence $\max_{a \in M_{1,k}} \|A_a\|_{\op}^2 = \cot^2\theta = (\sqrt{k} + \sqrt{k+1})^2 = 2k + 1 + 2\sqrt{k(k+1)}$. Consequently, the general second-eigenvalue estimate of Chen~\cite[Proposition~7.1]{Chen2026}---which, assuming $\lambda_1(\Sigma) = n$, gives $\lambda \ge 2(n + 1 - \max \|A\|_{\op}^2)$ for positive-eigenvalue eigenfunctions orthogonal to $V_X$---evaluates on $M_{1,k}^{2k+2}$ to $4(1 - \sqrt{k(k+1)}) < 0$ for every $k \ge 1$.
+\end{remark}
+
+\section{Coarea Surface Measure, Spherical Poincar\'e Hierarchy, and Stiefel--Haar Measure}\label{sec:infra}
+
+To make the spectral analysis completely self-contained and free of unproved measure-theoretic or eigenfunction-attainment assumptions, we build three analytical pillars directly from one-dimensional Riemann integration via dyadic midpoint sums $\int_a^b f(t)\,dt$ on compact intervals $[a, b]$.
+
+\subsection{Tubular coarea construction (Proof of Theorem~\ref{thm:coarea})}
+
+\paragraph{Inductive spherical integral.}
+Define the Riemannian surface integral $\int_{\Sph^{d}} g\,d\sigma_{\Sph^{d}}$ for all $d \ge 1$ inductively: for $d = 1$, integrate $g(\cos\theta, \sin\theta)$ over $\theta \in [0, 2\pi]$; for $d = n + 1 \ge 2$, suspend $\Sph^n$ via $\iota(\varphi, \omega) = (\cos\varphi, \sin\varphi\,\omega)$ for $\varphi \in [0, \pi]$, $\omega \in \Sph^n$, and set
+\begin{equation}\label{eq:sph-susp}
+  \int_{\Sph^{n+1}} g\,d\sigma_{\Sph^{n+1}} := \int_0^\pi \sin^n\varphi \left(\int_{\Sph^n} g(\cos\varphi, \sin\varphi\,\omega)\,d\sigma_{\Sph^n}(\omega)\right) d\varphi.
+\end{equation}
+This functional has positive volume, is faithful on $C^0(\Sph^d)$, obeys Fubini commutation with parametric integrals and Leibniz differentiation under the integral sign, satisfies the spherical tangential Stokes theorem $\int_{\Sph^d} \divg_{\Sph^d} W\,d\sigma_{\Sph^d} = 0$ for every tangent $C^1$ vector field $W$, and is invariant under the full orthogonal group $O(d + 1)$ (generated by Givens rotations and coordinate reflections).
+
+\paragraph{Warped-sigmoid coarea limit.}
+For an embedded $C^2$ minimal hypersurface $\Sigma^m \subset \Sph^{m+1}$ with defining function $\Phi \in C^2(\R^{m+2})$, compactness of $\Sigma$ and regularity $|\nabla^{\Sph}\Phi| > 0$ on $\Sigma$ yield a tubular collar half-width $s_0 > 0$ and a gradient floor $c_0 > 0$ such that $|\nabla^{\Sph}\Phi(x)|^2 \ge c_0$ whenever $x \in \Sph^{m+1}$ and $|\Phi(x)| \le s_0$. Define the $C^2$ warped logistic sigmoid $\widetilde{F}_\delta(s) := \bigl(1 + \exp\bigl[-s/(\delta(s_0^2 - s^2))\bigr]\bigr)^{-1}$ for $|s| < s_0$ (extended by $0$ on $(-\infty, -s_0]$ and $1$ on $[s_0, \infty)$), whose non-negative derivative $\chi_\delta(s) = \widetilde{F}'_\delta(s)$ is supported in $[-s_0, s_0]$, satisfies the global comparison $|\widetilde{F}_\delta(s) - \widetilde{F}_\varepsilon(s)| \le 2 s_0^2 \delta\,\chi_\delta(s)$ for $0 < \varepsilon \le \delta$, and obeys uniform $O(\delta^2)$ decay of $\chi_\delta(s)$ on $|s| \ge \rho > 0$. For every $F \in C^0(\R^{m+2})$ we define the tubular approximant
+\[
+  I_\delta(F) := \int_{\Sph^{m+1}} \chi_\delta(\Phi(x))\,|\nabla^{\Sph}\Phi(x)|\,F(x)\,d\sigma_{\Sph^{m+1}}(x).
+\]
+Pointwise on $\Sph^{m+1} \cap \Omega(\Phi)$, two exact coarea divergence identities hold: for any $C^1$ ambient function $u$ and vector field $W$,
+\begin{align}
+  \divg_{\Sph^{m+1}}\bigl(\psi(\Phi)\,u\,\nu_\Phi\bigr) &= \psi'(\Phi)\,|\nabla^{\Sph}\Phi|\,u + \psi(\Phi)\,\divg_{\Sph^{m+1}}(u\,\nu_\Phi), \label{eq:coarea-normal} \\
+  \divg_{\Sph^{m+1}}\bigl(\chi(\Phi)\,|\nabla^{\Sph}\Phi|\,P_\Phi W\bigr) &= \chi(\Phi)\,|\nabla^{\Sph}\Phi|\,\divg_{\Sigma_\Phi}(P_\Phi W). \label{eq:coarea-tang}
+\end{align}
+Integrating~\eqref{eq:coarea-normal} with $\psi = \widetilde{F}_\delta - \widetilde{F}_\varepsilon$ against spherical Stokes gives $|I_\delta(F) - I_\varepsilon(F)| \le C_F \delta\,I_\delta(1)$ for every $C^1$ function $F$; taking $F \equiv 1$ first yields a uniform upper bound on $I_\delta(1)$, and hence $|I_\delta(F) - I_\varepsilon(F)| = O(\delta)$ as $\delta \to 0^+$. Approximating general $F \in C^0(\R^{m+2})$ uniformly on $\Sph^{m+1}$ by $C^1$ product-cube mollifications shows that $I_\delta(F)$ is Cauchy as $\delta \to 0^+$, and its limit depends only on $F|_{\Sigma}$. Extending any $g \in C^0(\Sigma)$ to $\R^{m+2}$ via Tietze's extension theorem therefore defines a well-posed positive linear functional $\int_\Sigma g\,d\sigma_\Sigma := \lim_{\delta \to 0^+} I_\delta(F)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:coarea}]
+Positivity of $\Vol(\Sigma)$ and faithfulness follow from evaluating $I_\delta$ on localized Gaussian test functions and lower bounds on spherical metric balls. For a tangent $C^1$ vector field $W$ on an open neighborhood $U \supseteq \Sigma$, multiplying by a smooth plateau cutoff supported in $U \cap \{|\Phi| < s_0\}$ and passing $\delta \to 0^+$ in~\eqref{eq:coarea-tang} yields $\int_\Sigma \divg_\Sigma W\,d\sigma_\Sigma = 0$; applying this to $W = g\,\nabla_\Sigma f$ together with the pointwise Green divergence identity $\divg_\Sigma(g\,\nabla_\Sigma f) = g\,\Delta_\Sigma f + \langle \nabla_\Sigma g, \nabla_\Sigma f\rangle$ proves Green's first identity. Orthogonal symmetry invariance (iii) follows directly from $O(m+2)$-invariance of $\int_{\Sph^{m+1}} \cdot\,d\sigma_{\Sph^{m+1}}$ and the identity $|\nabla^{\Sph}\Phi(Oy)|^2 = |\nabla^{\Sph}\Phi(y)|^2$. Finally, for (iv), every Rayleigh quotient in~\eqref{eq:lam1-def} is non-negative, so $\lambda_1(\Sigma) \ge 0$ and the Rayleigh--Ritz inequality follows by definition of the infimum; by Takahashi's identity $\Delta_\Sigma x_a + m x_a = 0$ and Green's first identity, each coordinate function $x_a$ has mean zero and Dirichlet energy $m\int_\Sigma x_a^2\,d\sigma_\Sigma$, and since $\sum_a x_a^2 = 1$ on $\Sigma$ with $\Vol(\Sigma) > 0$, at least one $x_a$ has strictly positive $L^2$ norm, placing $m$ in the Rayleigh quotient set and yielding $\lambda_1(\Sigma) \le m$.
+\end{proof}
+
+\subsection{Inductive \texorpdfstring{$C^1$}{C1} spherical Poincar\'e hierarchy}
+
+Every spectral lower bound on $M_{1,k}^{2k+2}$ rests on three sharp $C^1$ spherical Poincar\'e inequalities on $\Sph^d$ ($d \ge 1$) proved by induction on $d$ without invoking compactness of Sobolev embeddings or eigenfunction attainment.
+
+\begin{proposition}[Inductive $C^1$ spherical Poincar\'e hierarchy]\label{prop:sph-poincare}
+Let $d \ge 1$, let $U \subseteq \R^{d+1}$ be an open neighborhood of $\Sph^d$, and let $F \in C^1(U)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{First spherical Poincar\'e:} If $\int_{\Sph^d} F\,d\sigma_{\Sph^d} = 0$, then
+  \[
+    d \int_{\Sph^d} F^2\,d\sigma_{\Sph^d} \le \int_{\Sph^d} |\nabla_{\Sph^d} F|^2\,d\sigma_{\Sph^d}.
+  \]
+  \item \emph{Second spherical Poincar\'e:} If $\int_{\Sph^d} F\,d\sigma_{\Sph^d} = 0$ and $\int_{\Sph^d} y_j F(y)\,d\sigma_{\Sph^d}(y) = 0$ for every $j \in \{1, \dots, d+1\}$, then
+  \[
+    2(d + 1) \int_{\Sph^d} F^2\,d\sigma_{\Sph^d} \le \int_{\Sph^d} |\nabla_{\Sph^d} F|^2\,d\sigma_{\Sph^d}.
+  \]
+  \item \emph{Third odd spherical Poincar\'e:} If $F(-y) = -F(y)$ for all $y \in \Sph^d$ and $\int_{\Sph^d} y_j F(y)\,d\sigma_{\Sph^d}(y) = 0$ for every $j \in \{1, \dots, d+1\}$, then
+  \[
+    3(d + 2) \int_{\Sph^d} F^2\,d\sigma_{\Sph^d} \le \int_{\Sph^d} |\nabla_{\Sph^d} F|^2\,d\sigma_{\Sph^d}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For the base case $d = 1$ ($\Sph^1$), pulling back to $[0, 2\pi]$ and applying uniform Fej\'er Ces\`aro approximation together with finite Fourier--Bessel bounds yields the sharp circle Poincar\'e inequalities with constants $1$, $4$, and $9$ under the respective orthogonality and parity hypotheses.
+
+For the inductive step from $\Sph^n$ to $\Sph^{n+1}$ ($d = n + 1 \ge 2$), we pull $F$ back along the suspension map $\iota(\varphi, \omega) = (\cos\varphi, \sin\varphi\,\omega)$ in~\eqref{eq:sph-susp}, for which
+\[
+  |\nabla_{\Sph^{n+1}} F(\iota(\varphi, \omega))|^2 = (\partial_\varphi \widetilde{F})^2 + \frac{1}{\sin^2\varphi}|\nabla_{\Sph^n} \widetilde{F}(\varphi, \cdot)|^2.
+\]
+Decomposing each equatorial slice $\omega \mapsto \widetilde{F}(\varphi, \omega)$ orthogonally into its spherical mean $u_0(\varphi)$, its linear coordinate projection $\sum_{a=1}^{n+1} u_a(\varphi)\,\omega_a$, and the orthogonal slice remainder $R(\varphi, \omega)$ decouples both $L^2(\Sph^{n+1})$ and the tangential Dirichlet energy. For any $m \ge 1$, $r \ge 1$, and $C^1$ function $u$ on $[0, \pi]$ with $u(0) = u(\pi) = 0$ and $|u'| \le M_1$, setting $q = u/\sin^r\varphi$ yields the 1D Darboux radial factorization on $[\varepsilon, \pi - \varepsilon]$:
+\begin{align*}
+  &\int_\varepsilon^{\pi-\varepsilon} \left((u')^2 + \frac{r(m + r - 1)}{\sin^2\varphi} u^2\right)\sin^m\varphi\,d\varphi \\
+  &\qquad \ge \int_\varepsilon^{\pi-\varepsilon} (q')^2 \sin^{m+2r}\varphi\,d\varphi
+  + r(m + r) \int_\varepsilon^{\pi-\varepsilon} u^2 \sin^m\varphi\,d\varphi - 8 r M_1^2 \sin\varepsilon.
+\end{align*}
+In parts (i) and (ii), the inductive hypothesis on $\Sph^n$ applies directly to $R(\varphi, \cdot)$ with constants $n$ ($r = 1$) and $2(n + 1)$ ($r = 2$), respectively, and the Darboux step with $m = n$ immediately promotes them to $n + 1$ and $2(n + 2)$. In part (iii), global antipodal oddness of $F$ implies $R(\pi - \varphi, -\omega) = -R(\varphi, \omega)$ rather than $\omega$-oddness on a fixed slice; we therefore split $R = R_{\mathrm{ev}} + R_{\mathrm{od}}$ into its $\omega$-even and $\omega$-odd parts, which decouple orthogonally on $\Sph^n$. On $R_{\mathrm{od}}$, the inductive hypothesis (iii) supplies $3(n + 2)/\sin^2\varphi$, and the Darboux step ($m = n$, $r = 3$) directly yields $3(n + 3)$. On $R_{\mathrm{ev}}$, the inductive hypothesis (ii) supplies $2(n + 1)/\sin^2\varphi$; the Darboux step ($m = n$, $r = 2$) gives $2(n + 2)$ plus the weighted quotient energy $\int_\varepsilon^{\pi-\varepsilon} (q')^2 \sin^{n+4}\varphi\,d\varphi$ for $q = R_{\mathrm{ev}}/\sin^2\varphi$, and since $R_{\mathrm{ev}}(\pi - \varphi, \omega) = -R_{\mathrm{ev}}(\varphi, \omega)$ forces $\int_0^\pi q(\varphi, \omega)\sin^{n+4}\varphi\,d\varphi = 0$, the weighted first 1D Poincar\'e inequality with weight $\sin^{n+4}\varphi$ contributes an additional $(n + 5)$ to reach $2(n + 2) + (n + 5) = 3(n + 3)$ up to $O(\sin\varepsilon)$. On the radial modes $u_0(\varphi)$ and $u_a(\varphi)$, the 1D Dual Lichnerowicz identity combined with additive Young completion of the square on $[\varepsilon, \pi - \varepsilon]$ gives the three weighted Sturm--Liouville rungs with sharp constants $n + 1$, $2(n + 2)$, and $3(n + 3)$ and $O(\sin\varepsilon)$ boundary remainders; letting $\varepsilon \to 0^+$ completes all three inductions simultaneously.
+\end{proof}
+
+\subsection{Stiefel--Haar integral on \texorpdfstring{$V_2(\R^{k+2})$}{V2(R\^{}(k+2))}}
+
+For $k \ge 1$, let $V_2(\R^{k+2}) := \{(e_1, e_2) \in \R^{k+2} \times \R^{k+2} : |e_1|^2 = |e_2|^2 = 1,\; \langle e_1, e_2\rangle = 0\}$ denote the compact Stiefel manifold of orthonormal $2$-frames in $\R^{k+2}$. Note that the fiber above each fixed $e_1 \in \Sph^{k+1}$ is the equatorial unit $k$-sphere $\{e_2 \in \Sph^{k+1} : \langle e_1, e_2\rangle = 0\} \cong \Sph^k$.
+
+\begin{proposition}[Two-chart Householder Stiefel integral and full $O(k+2) \times O(2)$ invariance]\label{prop:stiefel-haar}
+For every integer $k \ge 1$, there exists a positive linear functional $f \mapsto \int_{V_2} f\,d\mu_{V_2}$ on $C^0(V_2(\R^{k+2}))$ with positive volume $\Vol(V_2) := \int_{V_2} 1\,d\mu_{V_2} = \Vol(\Sph^{k+1})\Vol(\Sph^k) > 0$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Fiber evaluation:} For any $e_1 \in \Sph^{k+1}$ and any $Q \in O(k+2)$ sending the first standard basis vector to $e_1$, the fiber integral
+  \[
+    \mathcal{F}(f)(e_1) := \int_{\Sph^k} f\bigl(e_1,\, Q(0, \eta)\bigr)\,d\sigma_{\Sph^k}(\eta)
+  \]
+  is independent of $Q$, continuous in $e_1$, and satisfies $\int_{V_2} f\,d\mu_{V_2} = \int_{\Sph^{k+1}} \mathcal{F}(f)(e_1)\,d\sigma_{\Sph^{k+1}}(e_1)$.
+  \item \emph{Left $O(k+2)$ and right $O(2)$ invariance:} For every $Q \in O(k+2)$ and every $M \in O(2)$, $\int_{V_2} f(Q e_1, Q e_2)\,d\mu_{V_2} = \int_{V_2} f(e_1, e_2)\,d\mu_{V_2}$ and $\int_{V_2} f((e_1, e_2)M)\,d\mu_{V_2} = \int_{V_2} f(e_1, e_2)\,d\mu_{V_2}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Cover $\Sph^{k+1}$ by the two overlapping spherical caps $\{e_{1,1} > -1/2\}$ and $\{e_{1,1} < 1/2\}$ equipped with explicit continuous Householder reflection frames $H_\pm(e_1) \in O(k+2)$ and a continuous partition of unity $\chi_+ + \chi_- = 1$. By $O(k+1)$-invariance of $\int_{\Sph^k} \cdot\,d\sigma_{\Sph^k}$, the two charts agree on the overlap, giving a globally singularity-free fiber integral $\mathcal{F}(f)(e_1)$ and left $O(k+2)$-invariance of $\int_{V_2} f\,d\mu_{V_2}$. Constructing an explicit recursive Haar-averaging functional on $O(k+2)$ (via products of Householder lifts over $\Sph^d$, $d = 0, \dots, k+1$) that is both left- and right-$O(k+2)$-invariant and comparing it with $\int_{V_2} \cdot\,d\mu_{V_2}$ via Fubini and Givens-rotation transitivity on $V_2(\R^{k+2})$ establishes full right $O(2)$-invariance.
+\end{proof}
+
+In particular, Proposition~\ref{prop:stiefel-haar} gives invariance of $\int_{V_2} \cdot\,d\mu_{V_2}$ under the right $SO(2)$-rotation family and the three fundamental involutions
+\begin{align}
+  R_s(e_1, e_2) &:= (\cos s\,e_1 + \sin s\,e_2,\; -\sin s\,e_1 + \cos s\,e_2) \qquad (s \in \R), \label{eq:stiefel-rot} \\
+  \mathrm{Swap}(e_1, e_2) &:= (e_2, e_1), \qquad
+  \mathrm{Flip}_1(e_1, e_2) := (-e_1, e_2), \qquad
+  \mathrm{Flip}_2(e_1, e_2) := (e_1, -e_2). \label{eq:stiefel-invols}
+\end{align}
+Observe the group relations $R_\pi = \mathrm{Flip}_1 \circ \mathrm{Flip}_2$ and $R_{\pi/2} = \mathrm{Flip}_2 \circ \mathrm{Swap}$.
+
+\section{Stiefel Double Cover, Fourier Reduction, and Bogomolny Identity}\label{sec:bogomolny}
+
+Fix an integer $k \ge 1$ and define the geometric parameters of $M_{1,k}^{2k+2}$ by
+\begin{equation}\label{eq:fkm-params}
+  \gamma_k := \frac{1}{\sqrt{k + 1}}, \qquad
+  r_1 := \sqrt{\frac{1 + \gamma_k}{2}}, \qquad
+  r_2 := \sqrt{\frac{1 - \gamma_k}{2}}, \qquad
+  c_1 := \frac{1}{r_1^2}, \qquad
+  c_2 := \frac{1}{r_2^2}.
+\end{equation}
+These satisfy the algebraic identities
+\begin{equation}\label{eq:radii-ids}
+  r_1^2 + r_2^2 = 1, \qquad
+  r_1^2 - r_2^2 = \gamma_k = \frac{1}{\sqrt{k + 1}}, \qquad
+  2 r_1 r_2 = \sqrt{\frac{k}{k + 1}}, \qquad
+  c_1 + c_2 = c_1 c_2 = \frac{4(k + 1)}{k}.
+\end{equation}
+Define the smooth map $\Psi_k : \R \times V_2(\R^{k+2}) \to \R^{2k+4} = \R^{k+2} \oplus \R^{k+2}$ by
+\begin{equation}\label{eq:fkm-param}
+  \Psi_k(\varphi, e_1, e_2) := \bigl(\cos\varphi\,r_1 e_1 - \sin\varphi\,r_2 e_2,\;\; \sin\varphi\,r_1 e_1 + \cos\varphi\,r_2 e_2\bigr).
+\end{equation}
+A direct computation using~\eqref{eq:radii-ids} verifies that $|\Psi_k(\varphi, p)|^2 = 1$ and $\Phi_k(\Psi_k(\varphi, p)) = 0$ for all $(\varphi, p) \in \R \times V_2(\R^{k+2})$, that $\Psi_k$ is $2\pi$-periodic in $\varphi$, and that it obeys the $\Z_2$ deck-transformation identity
+\begin{equation}\label{eq:deck}
+  \Psi_k(\varphi + \pi, R_\pi p) = \Psi_k(\varphi, p) \qquad \bigl(R_\pi(e_1, e_2) = (-e_1, -e_2)\bigr).
+\end{equation}
+Conversely, every point $x = (z, w) \in M_{1,k}^{2k+2}$ lies in the image of $\Psi_k$ (by choosing $\varphi$ to diagonalize the $2 \times 2$ Gram matrix of $(z, w)$). Since $V_2(\R^{k+2})$ is path-connected for $k \ge 1$, $M_{1,k}^{2k+2}$ is connected. Moreover, direct differentiation of~\eqref{eq:fkm-phi} shows that $|\nabla^{\Sph}\Phi_k(x)|^2 = \frac{16k}{(k+1)^2} > 0$ and $\widetilde{H}_{\Phi_k}(x) = 0$ everywhere on $M_{1,k}^{2k+2}$, confirming that $M_{1,k}^{2k+2}$ is a closed connected embedded $C^2$ minimal hypersurface of $\Sph^{2k+3}$.
+
+Because the group $SO(2) \times O(k+2)$ acts transitively on $M_{1,k}^{2k+2}$ by orthogonal symmetries preserving $\Phi_k$ (with $(\theta, Q) \in SO(2) \times O(k+2)$ intertwining $\Psi_k(\varphi, e_1, e_2)$ to $\Psi_k(\varphi + \theta, Q e_1, Q e_2)$), comparing Theorem~\ref{thm:coarea}(iii) with Proposition~\ref{prop:stiefel-haar} via the recursive Haar integral on $O(k+2)$ yields exact measure proportionality: for every $g \in C^0(M_{1,k}^{2k+2})$,
+\begin{equation}\label{eq:measure-prop}
+  2\pi\,\Vol(V_2) \int_{M_{1,k}^{2k+2}} g\,d\sigma_{M_{1,k}}
+  = \Vol(M_{1,k}^{2k+2}) \int_{V_2} \left(\int_0^{2\pi} g\bigl(\Psi_k(\varphi, p)\bigr)\,d\varphi\right) d\mu_{V_2}(p).
+\end{equation}
+
+\subsection{Tangential Dirichlet decomposition and \texorpdfstring{$S^1$}{S1}-Fourier reduction}
+
+Embed $V_2(\R^{k+2}) \hookrightarrow \R^{2k+4}$ via $p = (e_1, e_2) \mapsto (e_1, e_2)$. For any $F \in C^1(U)$ on an open neighborhood $U \subseteq \R^{2k+4}$ of $V_2(\R^{k+2})$, write $\nabla_1 F, \nabla_2 F \in \R^{k+2}$ for the left and right block gradients of $F$, and denote by $\Pi_p v := v - \langle v, e_1\rangle e_1 - \langle v, e_2\rangle e_2$ the orthogonal projection of $v \in \R^{k+2}$ onto $\operatorname{span}\{e_1, e_2\}^\perp$. Define the three intrinsic Stiefel first-order differential operators
+\begin{equation}\label{eq:stiefel-ops}
+  \partial_s F(p) := \langle \nabla_1 F(p), e_2\rangle - \langle \nabla_2 F(p), e_1\rangle, \qquad
+  D_1 F(p) := \Pi_p \nabla_1 F(p), \qquad
+  D_2 F(p) := \Pi_p \nabla_2 F(p).
+\end{equation}
+Notice that $\partial_s F(p) = \left.\frac{d}{ds}\right|_{s=0} F(R_s p)$ is the infinitesimal generator of the right $SO(2)$-rotation~\eqref{eq:stiefel-rot}, while $D_1 F(p)$ and $D_2 F(p)$ are the horizontal gradients along variations of $e_1$ and $e_2$ perpendicular to $\operatorname{span}\{e_1, e_2\}$.
+
+For a trial function $u \in C^1(\Omega(\Phi_k))$, define its pullback $v(\varphi, p) := u(\Psi_k(\varphi, p))$. Applying the chain rule to~\eqref{eq:fkm-param} and projecting $\nabla u(\Psi_k(\varphi, p))$ orthogonally onto the tangent space of $M_{1,k}^{2k+2}$ (removing the radial direction $x = \Psi_k(\varphi, p)$ and the unit normal $\nu_{\Phi_k}(x)$) yields an exact pointwise identity.
+
+\begin{proposition}[Exact tangential Dirichlet decomposition on $S^1 \times V_2(\R^{k+2})$]\label{prop:dirichlet-decomp}
+For every $k \ge 1$, every $u \in C^1(\Omega(\Phi_k))$, and every $(\varphi, p) \in \R \times V_2(\R^{k+2})$, setting $v(\varphi, p) = u(\Psi_k(\varphi, p))$, one has
+\begin{equation}\label{eq:dirichlet-decomp}
+  \bigl|\nabla_{M_{1,k}} u\bigl(\Psi_k(\varphi, p)\bigr)\bigr|^2
+  = (\partial_\varphi v)^2 + \bigl(\sqrt{k + 1}\,\partial_s v + \sqrt{k}\,\partial_\varphi v\bigr)^2
+  + c_1 |D_1 v|^2 + c_2 |D_2 v|^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+At $x = \Psi_k(\varphi, p)$, write $g_z = \nabla_z u(x)$, $g_w = \nabla_w u(x)$, and form the rotated gradients $h_1 = \cos\varphi\,g_z + \sin\varphi\,g_w$ and $h_2 = -\sin\varphi\,g_z + \cos\varphi\,g_w$. Then $|\nabla u(x)|^2 = |h_1|^2 + |h_2|^2$. Decomposing each $h_j$ along the orthonormal basis $\{e_1, e_2\}$ and $\operatorname{span}\{e_1, e_2\}^\perp$ gives $|h_1|^2 + |h_2|^2 = \langle h_1, e_1\rangle^2 + \langle h_1, e_2\rangle^2 + \langle h_2, e_1\rangle^2 + \langle h_2, e_2\rangle^2 + |\Pi_p h_1|^2 + |\Pi_p h_2|^2$. By~\eqref{eq:fkm-param}, $D_1 v = r_1 \Pi_p h_1$ and $D_2 v = r_2 \Pi_p h_2$, so $|\Pi_p h_1|^2 + |\Pi_p h_2|^2 = c_1 |D_1 v|^2 + c_2 |D_2 v|^2$. For the remaining four scalar components in $\operatorname{span}\{e_1, e_2\}$, direct computation shows that $\langle x, \nabla u(x)\rangle = r_1\langle h_1, e_1\rangle + r_2\langle h_2, e_2\rangle$ and $\langle \nu_{\Phi_k}(x), \nabla u(x)\rangle = -r_2\langle h_1, e_1\rangle + r_1\langle h_2, e_2\rangle$, so by $r_1^2 + r_2^2 = 1$ the normal projection removes $\langle x, \nabla u(x)\rangle^2 + \langle \nu_{\Phi_k}(x), \nabla u(x)\rangle^2 = \langle h_1, e_1\rangle^2 + \langle h_2, e_2\rangle^2$. Meanwhile, $\partial_\varphi v = r_1\langle h_2, e_1\rangle - r_2\langle h_1, e_2\rangle$ and $\partial_s v = r_1\langle h_1, e_2\rangle - r_2\langle h_2, e_1\rangle$. Using $r_1^2 + r_2^2 = 1$ and $2 r_1 r_2 = \sqrt{k/(k+1)}$, eliminating $\langle h_1, e_2\rangle$ and $\langle h_2, e_1\rangle$ in favor of $\partial_\varphi v$ and $\partial_s v$ yields $\langle h_1, e_2\rangle^2 + \langle h_2, e_1\rangle^2 = (\partial_\varphi v)^2 + (\sqrt{k+1}\,\partial_s v + \sqrt{k}\,\partial_\varphi v)^2$, proving~\eqref{eq:dirichlet-decomp}.
+\end{proof}
+
+Now expand $v(\varphi, p)$ in $S^1$-Fourier modes in $\varphi$:
+\begin{equation}\label{eq:fourier-modes}
+\begin{aligned}
+  A_0(p) &:= \frac{1}{2\pi}\int_0^{2\pi} v(\varphi, p)\,d\varphi, \\
+  A_m(p) &:= \frac{1}{\pi}\int_0^{2\pi} v(\varphi, p)\cos(m\varphi)\,d\varphi, \qquad
+  B_m(p) := \frac{1}{\pi}\int_0^{2\pi} v(\varphi, p)\sin(m\varphi)\,d\varphi
+\end{aligned}
+\end{equation}
+for every integer $m \ge 1$. Because $\Psi_k(\varphi, \cdot)$ extends linearly to an open neighborhood $U_0 \subseteq \R^{2k+4}$ of $V_2(\R^{k+2})$ mapped into $\Omega(\Phi_k)$ uniformly for $\varphi \in [0, 2\pi]$, differentiation under the integral sign gives $A_0, A_m, B_m \in C^1(U_0)$. Moreover, the $\Z_2$ deck identity~\eqref{eq:deck} translates into exact $R_\pi$-parity:
+\begin{equation}\label{eq:mode-parity}
+  A_0(R_\pi p) = A_0(p), \qquad
+  A_m(R_\pi p) = (-1)^m A_m(p), \qquad
+  B_m(R_\pi p) = (-1)^m B_m(p) \qquad (m \ge 1).
+\end{equation}
+For $C^1$ mode functions on an open neighborhood of $V_2(\R^{k+2})$, define the integrated mode energies
+\begin{align}
+  \mathcal{E}_0(A) &:= \int_{V_2} \Bigl((k + 1)(\partial_s A)^2 + c_1 |D_1 A|^2 + c_2 |D_2 A|^2\Bigr)\,d\mu_{V_2}, \label{eq:E0} \\
+  \mathcal{E}_m(A, B) &:= \int_{V_2} \Bigl(m^2(k + 1)(A^2 + B^2) + (k + 1)\bigl((\partial_s A)^2 + (\partial_s B)^2\bigr) \notag \\
+  &\qquad\quad + 2 m \sqrt{k(k + 1)}\,(B\,\partial_s A - A\,\partial_s B) \notag \\
+  &\qquad\quad + c_1\bigl(|D_1 A|^2 + |D_1 B|^2\bigr) + c_2\bigl(|D_2 A|^2 + |D_2 B|^2\bigr)\Bigr)\,d\mu_{V_2}. \label{eq:Em}
+\end{align}
+
+\begin{proposition}[Fej\'er--Bessel reduction to mode-by-mode lower bounds]\label{prop:fourier-reduction}
+Let $k \ge 1$, $\Lambda \ge 0$, and $u \in C^1(\Omega(\Phi_k))$ with $S^1$-Fourier modes $(A_0, \{(A_m, B_m)\}_{m \ge 1})$ as in~\eqref{eq:fourier-modes}. If
+\[
+  \Lambda \int_{V_2} A_0^2\,d\mu_{V_2} \le \mathcal{E}_0(A_0)
+  \qquad\text{and}\qquad
+  \Lambda \int_{V_2} (A_m^2 + B_m^2)\,d\mu_{V_2} \le \mathcal{E}_m(A_m, B_m) \quad \forall m \ge 1,
+\]
+then $\Lambda \int_{M_{1,k}^{2k+2}} u^2\,d\sigma_{M_{1,k}} \le \int_{M_{1,k}^{2k+2}} |\nabla_{M_{1,k}} u|^2\,d\sigma_{M_{1,k}}$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Integrating $\partial_\varphi v$ by parts against $\cos(m\varphi)$ and $\sin(m\varphi)$ gives the Fourier coefficients $m B_m$ and $-m A_m$. Applying the 1D finite Fourier--Bessel inequality to each of the $2k + 6$ squared components of~\eqref{eq:dirichlet-decomp} yields for every truncation order $N \ge 1$ the pointwise lower bound
+\[
+  \frac{1}{2\pi}\int_0^{2\pi} |\nabla_{M_{1,k}} u(\Psi_k(\varphi, p))|^2\,d\varphi
+  \ge \mathcal{D}_0(A_0)(p) + \frac{1}{2}\sum_{m=1}^{N} \mathcal{D}_m(A_m, B_m)(p),
+\]
+where $\mathcal{D}_0$ and $\mathcal{D}_m$ are the integrands of~\eqref{eq:E0} and~\eqref{eq:Em}. Integrating over $V_2(\R^{k+2})$, applying the mode hypotheses, and passing $N \to \infty$ via uniform Fej\'er Ces\`aro approximation of $v$ on $[0, 2\pi] \times V_2(\R^{k+2})$ (which converts the truncated $L^2$ sum to $\frac{1}{2\pi}\int_0^{2\pi} v^2\,d\varphi$) yields the claim via~\eqref{eq:measure-prop}.
+\end{proof}
+
+\subsection{Stiefel commutator integration by parts and the Bogomolny identity}
+
+The off-diagonal cross-term $2 m \sqrt{k(k+1)}(B\,\partial_s A - A\,\partial_s B)$ in~\eqref{eq:Em} reflects the non-normality of the induced metric on $M_{1,k}^{2k+2}$. The following exact identity converts a full unit of this cross-term into a non-negative horizontal sum of squares.
+
+\begin{proposition}[Stiefel commutator IBP and Bogomolny sum-of-squares]\label{prop:bogomolny}
+Let $k \ge 1$, let $U \subseteq \R^{2k+4}$ be an open neighborhood of $V_2(\R^{k+2})$, and let $F, G \in C^1(U)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Rotation integration by parts:} $\int_{V_2} (G\,\partial_s F + F\,\partial_s G)\,d\mu_{V_2} = 0$.
+  \item \emph{Stiefel commutator integration by parts:}
+  \begin{equation}\label{eq:commutator-ibp}
+    2 \int_{V_2} \bigl(\langle D_1 F, D_2 G\rangle - \langle D_2 F, D_1 G\rangle\bigr)\,d\mu_{V_2}
+    = k \int_{V_2} (G\,\partial_s F - F\,\partial_s G)\,d\mu_{V_2}.
+  \end{equation}
+  \item \emph{Bogomolny sum-of-squares identity:} For every $m \in \R$ and $A, B \in C^1(U)$, defining
+  \begin{equation}\label{eq:bogomolny-sq}
+    \mathcal{B}(A, B) := \bigl|\sqrt{c_1}\,D_1 A + \sqrt{c_2}\,D_2 B\bigr|^2 + \bigl|\sqrt{c_1}\,D_1 B - \sqrt{c_2}\,D_2 A\bigr|^2 \ge 0,
+  \end{equation}
+  one has
+  \begin{align}
+    \mathcal{E}_m(A, B) &= \int_{V_2} \Bigl(m^2(k + 1)(A^2 + B^2) + (k + 1)\bigl((\partial_s A)^2 + (\partial_s B)^2\bigr) \notag \\
+    &\qquad\quad + 2(m - 1)\sqrt{k(k + 1)}\,(B\,\partial_s A - A\,\partial_s B) + \mathcal{B}(A, B)\Bigr)\,d\mu_{V_2}. \label{eq:bogomolny-sos}
+  \end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part (i) follows from differentiating $s \mapsto \int_{V_2} F(R_s p) G(R_s p)\,d\mu_{V_2}(p)$ at $s = 0$, which vanishes by $R_s$-invariance of $\mu_{V_2}$.
+
+For (ii), extend $F$ and $G$ via a smooth plateau cutoff around $V_2(\R^{k+2})$ to compactly supported $C^1$ functions on $\R^{2k+4}$ and approximate them uniformly in $C^1$ on $V_2(\R^{k+2})$ by smooth $C^2$ product-cube mollifications $F_r, G_r$. Fix $e_1 \in \Sph^{k+1}$ and integrate the tangent vector field $e_2 \mapsto G_r(e_1, e_2)\,\Pi_{(e_1, e_2)}\nabla_1 F_r(e_1, e_2)$ over the fiber $e_2 \in \Sph^k \subset e_1^\perp$ using spherical Stokes on $\Sph^k$:
+\[
+  \int_{\Sph^k} \langle D_1 F_r, D_2 G_r\rangle\,d\sigma_{\Sph^k}
+  = -\int_{\Sph^k} G_r\,\divg_{\Sph^k}\bigl(\Pi_{(e_1, e_2)}\nabla_1 F_r\bigr)\,d\sigma_{\Sph^k}.
+\]
+Expanding the fiber divergence on $\Sph^k$ gives $\divg_{\Sph^k}(\Pi_{(e_1, e_2)}\nabla_1 F_r) = \sum_{i,j} (\Pi_p)_{ij} \partial_{2,j}\partial_{1,i} F_r - k\langle \nabla_1 F_r, e_2\rangle$. Integrating over $e_1 \in \Sph^{k+1}$ yields
+\[
+  \int_{V_2} \langle D_1 F_r, D_2 G_r\rangle\,d\mu_{V_2}
+  = -\int_{V_2} G_r \sum_{i,j} (\Pi_p)_{ij} \partial_{2,j}\partial_{1,i} F_r\,d\mu_{V_2}
+  + k \int_{V_2} G_r \langle \nabla_1 F_r, e_2\rangle\,d\mu_{V_2}.
+\]
+Applying $\mathrm{Swap}$-invariance of $\mu_{V_2}$ (which exchanges $D_1 \leftrightarrow D_2$ and $e_1 \leftrightarrow e_2$) gives the corresponding identity for $\int_{V_2} \langle D_2 F_r, D_1 G_r\rangle\,d\mu_{V_2}$. By symmetry of mixed partials $\partial_{2,j}\partial_{1,i} F_r = \partial_{1,i}\partial_{2,j} F_r$, subtracting the two identities cancels the second-derivative term identically, leaving
+\[
+  \int_{V_2} \bigl(\langle D_1 F_r, D_2 G_r\rangle - \langle D_2 F_r, D_1 G_r\rangle\bigr)\,d\mu_{V_2}
+  = k \int_{V_2} G_r\,\partial_s F_r\,d\mu_{V_2}.
+\]
+Letting the mollification radius $r \to 0^+$ establishes this one-sided identity for $F, G \in C^1(U)$, and antisymmetrizing via (i) yields~\eqref{eq:commutator-ibp}.
+
+For (iii), expanding~\eqref{eq:bogomolny-sq} gives
+\[
+  \mathcal{B}(A, B) = c_1(|D_1 A|^2 + |D_1 B|^2) + c_2(|D_2 A|^2 + |D_2 B|^2)
+  + 2\sqrt{c_1 c_2}\bigl(\langle D_1 A, D_2 B\rangle - \langle D_2 A, D_1 B\rangle\bigr).
+\]
+By~\eqref{eq:radii-ids}, $\sqrt{c_1 c_2} = 2\sqrt{(k + 1)/k}$, so integrating over $V_2(\R^{k+2})$ and applying~\eqref{eq:commutator-ibp} with $(F, G) = (A, B)$ gives
+\[
+  2\sqrt{c_1 c_2} \int_{V_2} \bigl(\langle D_1 A, D_2 B\rangle - \langle D_2 A, D_1 B\rangle\bigr)\,d\mu_{V_2}
+  = 2\sqrt{k(k + 1)} \int_{V_2} (B\,\partial_s A - A\,\partial_s B)\,d\mu_{V_2}.
+\]
+Substituting this into~\eqref{eq:Em} shifts the cross-term coefficient from $2m$ to $2(m - 1)$ and produces~\eqref{eq:bogomolny-sos}.
+\end{proof}
+
+\begin{corollary}[Lower bounds for modes $m \ge 3$ and $m = 2$]\label{cor:high-modes}
+Let $k \ge 1$ and $A, B \in C^1(U)$ on an open neighborhood $U$ of $V_2(\R^{k+2})$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every real $m \ge 3$, $\mathcal{E}_m(A, B) \ge 4(k + 1)\int_{V_2}(A^2 + B^2)\,d\mu_{V_2}$.
+  \item If $A$ and $B$ are $R_\pi$-periodic ($A(R_\pi p) = A(p)$ and $B(R_\pi p) = B(p)$ for all $p \in V_2(\R^{k+2})$), then $\mathcal{E}_2(A, B) \ge 4(k + 1)\int_{V_2}(A^2 + B^2)\,d\mu_{V_2}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (i), drop $\mathcal{B}(A, B) \ge 0$ in~\eqref{eq:bogomolny-sos} and complete the square in $\partial_s A, \partial_s B$:
+\begin{align*}
+  &(k + 1)\bigl((\partial_s A)^2 + (\partial_s B)^2\bigr) + 2(m - 1)\sqrt{k(k + 1)}\,(B\,\partial_s A - A\,\partial_s B) \\
+  &\qquad = (k + 1)\left(\partial_s A + (m - 1)\sqrt{\tfrac{k}{k+1}}\,B\right)^2
+  + (k + 1)\left(\partial_s B - (m - 1)\sqrt{\tfrac{k}{k+1}}\,A\right)^2 \\
+  &\qquad\quad - (m - 1)^2 k (A^2 + B^2).
+\end{align*}
+Thus $\mathcal{E}_m(A, B) \ge \bigl(m^2(k + 1) - (m - 1)^2 k\bigr)\int_{V_2}(A^2 + B^2)\,d\mu_{V_2}$. Since
+\[
+  m^2(k + 1) - (m - 1)^2 k - 4(k + 1) = (m^2 - 4) + k(2m - 5) \ge 5 + k > 0
+\]
+for all $m \ge 3$ and $k \ge 1$, (i) follows.
+
+For (ii), set $m = 2$ in~\eqref{eq:bogomolny-sos} and define the $SO(2)$-orbit averages $\bar{A}(p) := \frac{1}{2\pi}\int_0^{2\pi} A(R_s p)\,ds$, $\bar{B}(p) := \frac{1}{2\pi}\int_0^{2\pi} B(R_s p)\,ds$, and oscillating remainders $A_{\osc} := A - \bar{A}$, $B_{\osc} := B - \bar{B}$. Because $\bar{A}$ and $\bar{B}$ are constant along each $R_s$-orbit, $\int_{V_2} \bar{B}\,\partial_s A\,d\mu_{V_2} = \int_{V_2} \bar{A}\,\partial_s B\,d\mu_{V_2} = 0$, so
+\[
+  \int_{V_2} (B\,\partial_s A - A\,\partial_s B)\,d\mu_{V_2}
+  = \int_{V_2} (B_{\osc}\,\partial_s A - A_{\osc}\,\partial_s B)\,d\mu_{V_2}.
+\]
+By Young's inequality, $2(B_{\osc}\,\partial_s A - A_{\osc}\,\partial_s B) \ge -\frac{1}{2}((\partial_s A)^2 + (\partial_s B)^2) - 2(A_{\osc}^2 + B_{\osc}^2)$. Because $A$ and $B$ are $\pi$-periodic along every $R_s$-orbit, the 1D $\pi$-periodic Wirtinger--Poincar\'e inequality averaged over $V_2(\R^{k+2})$ gives
+\[
+  4 \int_{V_2} (A_{\osc}^2 + B_{\osc}^2)\,d\mu_{V_2} \le \int_{V_2} \bigl((\partial_s A)^2 + (\partial_s B)^2\bigr)\,d\mu_{V_2}.
+\]
+Therefore
+\begin{align*}
+  2\sqrt{k(k + 1)} \int_{V_2} (B\,\partial_s A - A\,\partial_s B)\,d\mu_{V_2}
+  &\ge -\sqrt{k(k + 1)} \int_{V_2} \bigl((\partial_s A)^2 + (\partial_s B)^2\bigr)\,d\mu_{V_2} \\
+  &\ge -(k + 1) \int_{V_2} \bigl((\partial_s A)^2 + (\partial_s B)^2\bigr)\,d\mu_{V_2}.
+\end{align*}
+Substituting this into~\eqref{eq:bogomolny-sos} at $m = 2$ and dropping $\mathcal{B}(A, B) \ge 0$ leaves $\mathcal{E}_2(A, B) \ge 4(k + 1)\int_{V_2}(A^2 + B^2)\,d\mu_{V_2}$.
+\end{proof}
+
+\section{Fiber-Mean Calculus and Bounds for Modes \texorpdfstring{$m = 0$}{m = 0} and \texorpdfstring{$m = 1$}{m = 1}}\label{sec:low-modes}
+
+It remains to control the $m = 0$ and $m = 1$ Fourier modes. Both arguments rely on projecting $C^1$ functions on $V_2(\R^{k+2})$ onto the base sphere $\Sph^{k+1}$ via their Stiefel fiber mean and combining Proposition~\ref{prop:sph-poincare} with fiberwise Poincar\'e inequalities.
+
+\subsection{Global \texorpdfstring{$C^1$}{C1} Stiefel fiber-mean extension and fiber Poincar\'e bounds}
+
+\begin{proposition}[Stiefel fiber-mean extension and fiber Poincar\'e inequalities]\label{prop:fiber-mean}
+Let $k \ge 1$ and $F \in C^1(U)$ on an open neighborhood $U \subseteq \R^{2k+4}$ of $V_2(\R^{k+2})$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Global $C^1$ fiber-mean extension:} There exists $\nu \in C^1(\R^{k+2})$ agreeing on $\Sph^{k+1}$ with the normalized fiber mean $\nu(e_1) = \Vol(\Sph^k)^{-1} \mathcal{F}(F)(e_1)$ such that $\Vol(\Sph^k)\int_{\Sph^{k+1}} \nu\,d\sigma_{\Sph^{k+1}} = \int_{V_2} F\,d\mu_{V_2}$, $\Vol(\Sph^k)\int_{\Sph^{k+1}} e_{1,i}\,\nu(e_1)\,d\sigma_{\Sph^{k+1}} = \int_{V_2} e_{1,i} F\,d\mu_{V_2}$ for all $i \in \{1, \dots, k+2\}$, $\nu$ inherits antipodal oddness if $F \circ \mathrm{Flip}_1 = -F$, and
+  \begin{align}
+    \int_{V_2} F^2\,d\mu_{V_2} &= \Vol(\Sph^k)\int_{\Sph^{k+1}} \nu^2\,d\sigma_{\Sph^{k+1}} + \int_{V_2} \bigl(F(e_1, e_2) - \nu(e_1)\bigr)^2\,d\mu_{V_2}, \label{eq:fiber-pyth} \\
+    \Vol(\Sph^k)\int_{\Sph^{k+1}} |\nabla_{\Sph^{k+1}} \nu|^2\,d\sigma_{\Sph^{k+1}} &\le \int_{V_2} \bigl((\partial_s F)^2 + |D_1 F|^2\bigr)\,d\mu_{V_2}. \label{eq:fiber-grad}
+  \end{align}
+  \item \emph{Fiber Poincar\'e (odd in $e_2$):} If $F \circ \mathrm{Flip}_2 = -F$ on $V_2(\R^{k+2})$, then
+  \[
+    k \int_{V_2} F^2\,d\mu_{V_2} \le \int_{V_2} |D_2 F|^2\,d\mu_{V_2}.
+  \]
+  \item \emph{Fiber Poincar\'e (even in $e_2$):} If $F \circ \mathrm{Flip}_2 = F$ on $V_2(\R^{k+2})$, then with $\nu$ as in \textup{(i)},
+  \[
+    2(k + 1) \int_{V_2} \bigl(F(e_1, e_2) - \nu(e_1)\bigr)^2\,d\mu_{V_2} \le \int_{V_2} |D_2 F|^2\,d\mu_{V_2}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For (i), we extend the fiber mean globally to $\nu \in C^1(\R^{k+2})$ via radial cutoff smoothing away from the origin combined with the two-chart Householder evaluation. At any $e_1 \in \Sph^{k+1}$ and any unit tangent direction $v \in T_{e_1}\Sph^{k+1}$, rotating $(e_1, e_2)$ simultaneously by the planar rotation in $\operatorname{span}\{e_1, v\}$ differentiates $\nu$ along $v$: the velocity of $(e_1, e_2)$ is $(v, -\langle v, e_2\rangle e_1)$, so the resulting directional derivative is the fiber average of $\langle \nabla_1 F, v\rangle - \langle v, e_2\rangle \langle \nabla_2 F, e_1\rangle = \langle D_1 F, v\rangle + \langle v, e_2\rangle\,\partial_s F$. Applying Cauchy--Schwarz across the fiber $\Sph^k$ and summing over an orthonormal basis of $T_{e_1}\Sph^{k+1}$ yields $|\nabla_{\Sph^{k+1}} \nu(e_1)|^2 \le \Vol(\Sph^k)^{-1} \int_{\Sph^k} ((\partial_s F)^2 + |D_1 F|^2)\,d\sigma_{\Sph^k}$; integrating over $\Sph^{k+1}$ gives~\eqref{eq:fiber-grad}, while~\eqref{eq:fiber-pyth} is fiberwise $L^2$ orthogonality.
+
+For (ii) and (iii), fix $e_1 \in \Sph^{k+1}$ and pull $e_2 \mapsto F(e_1, e_2)$ back to $\Sph^k$ via a Householder frame $Q \in O(k+2)$ sending the first standard basis vector to $e_1$; the $\Sph^k$-gradient norm squared of the pullback equals $|D_2 F|^2$. When $F \circ \mathrm{Flip}_2 = -F$, the pullback is odd on $\Sph^k$ hence mean-zero, so Proposition~\ref{prop:sph-poincare}(i) on $\Sph^k$ gives $k\int_{\Sph^k} F^2 \le \int_{\Sph^k} |D_2 F|^2$. When $F \circ \mathrm{Flip}_2 = F$, $F(e_1, \cdot) - \nu(e_1)$ is even on $\Sph^k$ (hence orthogonal to all coordinate functions on $\Sph^k$) and mean-zero, so Proposition~\ref{prop:sph-poincare}(ii) on $\Sph^k$ gives $2(k+1)\int_{\Sph^k} (F - \nu(e_1))^2 \le \int_{\Sph^k} |D_2 F|^2$. Integrating over $e_1 \in \Sph^{k+1}$ finishes the proof.
+\end{proof}
+
+\subsection{Mode \texorpdfstring{$m = 0$}{m = 0} lower bound}
+
+\begin{proposition}[Mode $m = 0$ lower bound]\label{prop:mode-zero}
+Let $k \ge 1$ and $A \in C^1(U)$ on an open neighborhood $U$ of $V_2(\R^{k+2})$. If $A(R_\pi p) = A(p)$ for all $p \in V_2(\R^{k+2})$ and $\int_{V_2} A\,d\mu_{V_2} = 0$, then
+\[
+  4(k + 1) \int_{V_2} A^2\,d\mu_{V_2} \le \mathcal{E}_0(A).
+\]
+\end{proposition}
+
+\begin{proof}
+First decompose $A = A_{ee} + A_{oo}$ into its even and odd parts under $\mathrm{Flip}_1$:
+\[
+  A_{ee} := \tfrac{1}{2}(A + A \circ \mathrm{Flip}_1), \qquad
+  A_{oo} := \tfrac{1}{2}(A - A \circ \mathrm{Flip}_1).
+\]
+Because $R_\pi = \mathrm{Flip}_1 \circ \mathrm{Flip}_2$ fixes $A$, $A_{ee}$ is even under both $\mathrm{Flip}_1$ and $\mathrm{Flip}_2$, while $A_{oo}$ is odd under both $\mathrm{Flip}_1$ and $\mathrm{Flip}_2$. By $\mathrm{Flip}_1$-invariance of $\mu_{V_2}$ and the parallelogram identity, both $\int_{V_2} A^2\,d\mu_{V_2}$ and $\mathcal{E}_0(A)$ split additively between $A_{ee}$ and $A_{oo}$, and $\int_{V_2} A_{ee}\,d\mu_{V_2} = 0$.
+
+\emph{Part 1: Bound on $A_{oo}$.}
+Since $A_{oo}$ is $\mathrm{Flip}_2$-odd, Proposition~\ref{prop:fiber-mean}(ii) gives $k \int_{V_2} A_{oo}^2 \le \int_{V_2} |D_2 A_{oo}|^2$. Applying the same bound to $A_{oo} \circ \mathrm{Swap}$ (which is also $\mathrm{Flip}_2$-odd because $\mathrm{Swap} \circ \mathrm{Flip}_2 = \mathrm{Flip}_1 \circ \mathrm{Swap}$) and using $\mathrm{Swap}$-invariance of $\mu_{V_2}$ yields $k \int_{V_2} A_{oo}^2 \le \int_{V_2} |D_1 A_{oo}|^2$. Since $k(c_1 + c_2) = 4(k + 1)$ by~\eqref{eq:radii-ids} and $(\partial_s A_{oo})^2 \ge 0$,
+\begin{align*}
+  \mathcal{E}_0(A_{oo})
+  &\ge c_1 \int_{V_2} |D_1 A_{oo}|^2\,d\mu_{V_2} + c_2 \int_{V_2} |D_2 A_{oo}|^2\,d\mu_{V_2} \\
+  &\ge k(c_1 + c_2) \int_{V_2} A_{oo}^2\,d\mu_{V_2} = 4(k + 1) \int_{V_2} A_{oo}^2\,d\mu_{V_2}.
+\end{align*}
+
+\emph{Part 2: Bound on $A_{ee}$.}
+Further decompose $A_{ee} = A_+ + A_-$ under $\mathrm{Swap}$:
+\[
+  A_+ := \tfrac{1}{2}(A_{ee} + A_{ee} \circ \mathrm{Swap}), \qquad
+  A_- := \tfrac{1}{2}(A_{ee} - A_{ee} \circ \mathrm{Swap}).
+\]
+By $\mathrm{Swap}$-invariance, both $\int_{V_2} A_{ee}^2$ and $\int_{V_2} (\partial_s A_{ee})^2$ split additively between $A_+$ and $A_-$. For the horizontal term, recall from~\eqref{eq:radii-ids} that $c_1 + c_2 = c_1 c_2 > 0$. This implies the elementary harmonic-mean inequality
+\begin{equation}\label{eq:harmonic}
+  4 u^2 \le c_1 (u + w)^2 + c_2 (u - w)^2 \qquad \forall u, w \in \R,
+\end{equation}
+since $(c_1 + c_2)(c_1(u+w)^2 + c_2(u-w)^2 - 4u^2) = ((c_1+c_2)w + (c_1-c_2)u)^2 + 4(c_1 c_2 - c_1 - c_2)u^2 \ge 0$. Applying~\eqref{eq:harmonic} componentwise to $u = (D_1 A_+)_i$, $w = (D_1 A_-)_i$ (so $u + w = (D_1 A_{ee})_i$ and $u - w = (D_1(A_{ee} \circ \mathrm{Swap}))_i$) and using $\mathrm{Swap}$-invariance to identify $\int_{V_2} |D_1(A_{ee}\circ\mathrm{Swap})|^2 = \int_{V_2} |D_2 A_{ee}|^2$ yields
+\begin{equation}\label{eq:horiz-Aee}
+  4 \int_{V_2} |D_1 A_+|^2\,d\mu_{V_2} \le c_1 \int_{V_2} |D_1 A_{ee}|^2\,d\mu_{V_2} + c_2 \int_{V_2} |D_2 A_{ee}|^2\,d\mu_{V_2}.
+\end{equation}
+
+On $A_-$, the relation $R_{\pi/2} = \mathrm{Flip}_2 \circ \mathrm{Swap}$ together with $\mathrm{Flip}_1$- and $\mathrm{Flip}_2$-evenness of $A_{ee}$ implies $A_-(R_{\pi/2} p) = -A_-(p)$. By the 1D $(\pi/2)$-antiperiodic Poincar\'e inequality along $R_s$-orbits, $4\int_{V_2} A_-^2 \le \int_{V_2} (\partial_s A_-)^2$, whence
+\begin{equation}\label{eq:Am-bound}
+  4(k + 1) \int_{V_2} A_-^2\,d\mu_{V_2} \le (k + 1) \int_{V_2} (\partial_s A_-)^2\,d\mu_{V_2}.
+\end{equation}
+
+On $A_+$, note that $A_+$ is mean-zero, $\mathrm{Flip}_1$-even, $\mathrm{Flip}_2$-even, and $\mathrm{Swap}$-even, so $\int_{V_2} |D_2 A_+|^2 = \int_{V_2} |D_1 A_+|^2$. Let $\nu \in C^1(\R^{k+2})$ be its fiber-mean extension from Proposition~\ref{prop:fiber-mean}(i). Then $\int_{\Sph^{k+1}} \nu = 0$, and since $e_{1,i} A_+$ is $\mathrm{Flip}_1$-odd, $\int_{\Sph^{k+1}} e_{1,i} \nu = 0$ for all $i \in \{1, \dots, k+2\}$. Applying Proposition~\ref{prop:sph-poincare}(ii) to $\nu$ on $\Sph^{k+1}$ and combining with~\eqref{eq:fiber-grad} yields
+\[
+  2(k + 2)\,\Vol(\Sph^k)\int_{\Sph^{k+1}} \nu^2\,d\sigma_{\Sph^{k+1}}
+  \le \int_{V_2} (\partial_s A_+)^2\,d\mu_{V_2} + \int_{V_2} |D_1 A_+|^2\,d\mu_{V_2}.
+\]
+Meanwhile, Proposition~\ref{prop:fiber-mean}(iii) and $\int_{V_2} |D_2 A_+|^2 = \int_{V_2} |D_1 A_+|^2$ give
+\[
+  2(k + 1)\int_{V_2} (A_+ - \nu)^2\,d\mu_{V_2} \le \int_{V_2} |D_1 A_+|^2\,d\mu_{V_2}.
+\]
+Multiplying both inequalities by $2$, adding them via~\eqref{eq:fiber-pyth}, and using $2 \le k + 1$ for $k \ge 1$ gives
+\begin{align*}
+  4(k + 1)\int_{V_2} A_+^2\,d\mu_{V_2}
+  &\le 2\int_{V_2} (\partial_s A_+)^2\,d\mu_{V_2} + 4\int_{V_2} |D_1 A_+|^2\,d\mu_{V_2} \\
+  &\le (k + 1)\int_{V_2} (\partial_s A_+)^2\,d\mu_{V_2} + 4\int_{V_2} |D_1 A_+|^2\,d\mu_{V_2}.
+\end{align*}
+Adding~\eqref{eq:Am-bound} and applying~\eqref{eq:horiz-Aee} gives $4(k + 1)\int_{V_2} A_{ee}^2 \le \mathcal{E}_0(A_{ee})$. Summing the $A_{ee}$ and $A_{oo}$ bounds completes the proof.
+\end{proof}
+
+\subsection{Mode \texorpdfstring{$m = 1$}{m = 1}: unconditional first bound and \texorpdfstring{$V_X^\perp$}{VX-perp}-boosted second bound}
+
+\begin{proposition}[Mode $m = 1$ lower bounds]\label{prop:mode-one}
+Let $k \ge 1$ and $A, B \in C^1(U)$ on an open neighborhood $U$ of $V_2(\R^{k+2})$ satisfy the $R_\pi$-antiperiodicity condition $A(R_\pi p) = -A(p)$ and $B(R_\pi p) = -B(p)$ for all $p \in V_2(\R^{k+2})$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Unconditional first bound:}
+  \[
+    2(k + 1) \int_{V_2} (A^2 + B^2)\,d\mu_{V_2} \le \mathcal{E}_1(A, B).
+  \]
+  \item \emph{Boosted bound under coordinate orthogonality:} If in addition, for every $i \in \{1, \dots, k + 2\}$,
+  \begin{equation}\label{eq:mode1-orth}
+    r_1 \int_{V_2} e_{1,i} A\,d\mu_{V_2} - r_2 \int_{V_2} e_{2,i} B\,d\mu_{V_2} = 0
+    \qquad\text{and}\qquad
+    r_2 \int_{V_2} e_{2,i} A\,d\mu_{V_2} + r_1 \int_{V_2} e_{1,i} B\,d\mu_{V_2} = 0,
+  \end{equation}
+  then
+  \[
+    4(k + 1) \int_{V_2} (A^2 + B^2)\,d\mu_{V_2} \le \mathcal{E}_1(A, B).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), set $m = 1$ in~\eqref{eq:bogomolny-sos}; the cross-term coefficient $2(m - 1)$ vanishes identically, leaving
+\[
+  \mathcal{E}_1(A, B) = \int_{V_2} \Bigl((k + 1)(A^2 + B^2) + (k + 1)\bigl((\partial_s A)^2 + (\partial_s B)^2\bigr) + \mathcal{B}(A, B)\Bigr)\,d\mu_{V_2}.
+\]
+Because $A$ and $B$ are $\pi$-antiperiodic along every $R_s$-orbit, the 1D $\pi$-antiperiodic Poincar\'e inequality gives $\int_{V_2} (A^2 + B^2) \le \int_{V_2}((\partial_s A)^2 + (\partial_s B)^2)$, and dropping $\mathcal{B}(A, B) \ge 0$ immediately yields $\mathcal{E}_1(A, B) \ge 2(k + 1)\int_{V_2}(A^2 + B^2)$.
+
+For (ii), we proceed in four steps.
+
+\emph{Step 1: Decoupling into two symmetric parity sectors.}
+Set $A_1 := A \circ \mathrm{Flip}_1$, $B_1 := B \circ \mathrm{Flip}_1$, and define
+\[
+  (P_1, Q_1) := \Bigl(\tfrac{1}{2}(A - A_1),\; \tfrac{1}{2}(B + B_1)\Bigr), \qquad
+  (P_2, Q_2) := \Bigl(\tfrac{1}{2}(A + A_1),\; \tfrac{1}{2}(B - B_1)\Bigr).
+\]
+Since $R_\pi = \mathrm{Flip}_1 \circ \mathrm{Flip}_2$ negates $A$ and $B$, $P_1$ is $(\mathrm{odd},\,\mathrm{even})$ under $(\mathrm{Flip}_1, \mathrm{Flip}_2)$ while $Q_1$ is $(\mathrm{even},\,\mathrm{odd})$; conversely, $P_2$ is $(\mathrm{even},\,\mathrm{odd})$ and $Q_2$ is $(\mathrm{odd},\,\mathrm{even})$. Under $\mathrm{Flip}_1$, $\partial_s$ changes sign while $|D_1|^2, |D_2|^2$ are preserved; consequently, replacing $(A, B)$ by $(-A_1, B_1)$ leaves $\mathcal{E}_1$ invariant, so both $\int_{V_2}(A^2 + B^2)$ and $\mathcal{E}_1(A, B)$ split additively as the sum of the $(P_1, Q_1)$ and $(P_2, Q_2)$ contributions. Moreover, parity kills the cross-terms in~\eqref{eq:mode1-orth}, so $(P_1, Q_1)$ satisfies $r_1\int_{V_2} e_{1,i} P_1 - r_2\int_{V_2} e_{2,i} Q_1 = 0$, while $(-Q_2, P_2)$ has the exact same parities and orthogonality condition as $(P_1, Q_1)$ and the same $\mathcal{E}_1$ energy. It therefore suffices to prove $4(k + 1)\int_{V_2}(P^2 + Q^2) \le \mathcal{E}_1(P, Q)$ for a single Sector-1 pair $(P, Q)$ with $P$ $(\mathrm{odd},\,\mathrm{even})$, $Q$ $(\mathrm{even},\,\mathrm{odd})$, and
+\begin{equation}\label{eq:sector1-orth}
+  r_1 \int_{V_2} e_{1,i} P\,d\mu_{V_2} - r_2 \int_{V_2} e_{2,i} Q\,d\mu_{V_2} = 0 \qquad \forall i \in \{1, \dots, k + 2\}.
+\end{equation}
+
+\emph{Step 2: Orthogonal projection of the linear coordinate modes.}
+By $O(k+2)$-invariance of $\mu_{V_2}$, the coordinate functions satisfy $\int_{V_2} e_{1,i} e_{1,j} = \int_{V_2} e_{2,i} e_{2,j} = I_0 \delta_{ij}$ where $I_0 := \Vol(V_2)/(k + 2) > 0$. Define coefficients $\alpha_i := I_0^{-1}\int_{V_2} e_{1,i} P$ and $\beta_i := I_0^{-1}\int_{V_2} e_{2,i} Q$, so~\eqref{eq:sector1-orth} states $r_1 \alpha_i = r_2 \beta_i$. Set
+\[
+  P_{\lin}(e_1, e_2) := \langle \alpha, e_1\rangle, \qquad
+  Q_{\lin}(e_1, e_2) := \langle \beta, e_2\rangle, \qquad
+  P_\perp := P - P_{\lin}, \qquad
+  Q_\perp := Q - Q_{\lin}.
+\]
+Then $P_\perp, Q_\perp$ retain the Sector-1 parities and are orthogonal to all coordinates:
+\begin{equation}\label{eq:perp-orth}
+  \int_{V_2} e_{1,i} P_\perp\,d\mu_{V_2} = 0 \qquad\text{and}\qquad \int_{V_2} e_{2,i} Q_\perp\,d\mu_{V_2} = 0 \qquad \forall i \in \{1, \dots, k + 2\}.
+\end{equation}
+We claim that $(P, Q) = (P_{\lin}, Q_{\lin}) + (P_\perp, Q_\perp)$ decouples orthogonally in both $L^2$ and $\mathcal{E}_1$. Indeed, $\partial_s P_{\lin} = \langle \alpha, e_2\rangle$ and $\partial_s Q_{\lin} = -\langle \beta, e_1\rangle$, while $D_1 P_{\lin} = \Pi_p \alpha$, $D_2 P_{\lin} = 0$, $D_1 Q_{\lin} = 0$, $D_2 Q_{\lin} = \Pi_p \beta$. By fiber spherical Stokes on $\Sph^k$ (for $D_2$) and $\mathrm{Swap}$-invariance (for $D_1$), every $G \in C^1(U)$ satisfies the Stiefel divergence identities
+\begin{equation}\label{eq:stiefel-div-coord}
+  \int_{V_2} (D_1 G)_i\,d\mu_{V_2} = k \int_{V_2} e_{1,i} G\,d\mu_{V_2}, \qquad
+  \int_{V_2} (D_2 G)_i\,d\mu_{V_2} = k \int_{V_2} e_{2,i} G\,d\mu_{V_2}.
+\end{equation}
+Combining~\eqref{eq:stiefel-div-coord} with $\langle D_1 P_{\lin}, D_1 P_\perp\rangle = \langle \alpha, D_1 P_\perp\rangle$, $\langle D_2 Q_{\lin}, D_2 Q_\perp\rangle = \langle \beta, D_2 Q_\perp\rangle$, rotation IBP (Proposition~\ref{prop:bogomolny}(i)), and~\eqref{eq:perp-orth} annihilates every cross-term in $\mathcal{E}_1(P_{\lin} + P_\perp, Q_{\lin} + Q_\perp)$, yielding
+\[
+  \mathcal{E}_1(P, Q) = \mathcal{E}_1(P_{\lin}, Q_{\lin}) + \mathcal{E}_1(P_\perp, Q_\perp).
+\]
+
+\emph{Step 3: Exact energy of the linear projection $(P_{\lin}, Q_{\lin})$.}
+Direct evaluation using~\eqref{eq:stiefel-div-coord} and $I_0 = \Vol(V_2)/(k+2)$ gives
+\[
+  \mathcal{E}_1(P_{\lin}, Q_{\lin})
+  = I_0 \sum_{i=1}^{k+2} \Bigl(2(k + 1)(\alpha_i^2 + \beta_i^2) + 4\sqrt{k(k + 1)}\,\alpha_i \beta_i + k(c_1 \alpha_i^2 + c_2 \beta_i^2)\Bigr).
+\]
+Since $r_1 \alpha_i = r_2 \beta_i$ and $r_1^2 + r_2^2 = 1$, writing $t_i := r_2 \alpha_i + r_1 \beta_i$ gives $\alpha_i = r_2 t_i$, $\beta_i = r_1 t_i$, and $\alpha_i^2 + \beta_i^2 = t_i^2$. Using $4\sqrt{k(k+1)}\,r_1 r_2 = 2k$ and $k(c_1 r_2^2 + c_2 r_1^2) = k(c_1 c_2 - 2) = 4(k + 1) - 2k$ from~\eqref{eq:radii-ids}, each summand simplifies identically to
+\[
+  \bigl(2(k + 1) + 2k + 4(k + 1) - 2k\bigr)\,t_i^2 = 6(k + 1)\,(\alpha_i^2 + \beta_i^2).
+\]
+Hence $\mathcal{E}_1(P_{\lin}, Q_{\lin}) = 6(k + 1)\int_{V_2}(P_{\lin}^2 + Q_{\lin}^2) \ge 4(k + 1)\int_{V_2}(P_{\lin}^2 + Q_{\lin}^2)$.
+
+\emph{Step 4: Residual bound on $(P_\perp, Q_\perp)$.}
+To bound $\mathcal{E}_1(P_\perp, Q_\perp)$, abbreviate
+\[
+  S_P := \int_{V_2} (\partial_s P_\perp)^2, \quad D_{1,P} := \int_{V_2} |D_1 P_\perp|^2, \quad D_{2,P} := \int_{V_2} |D_2 P_\perp|^2,
+\]
+and analogously $S_Q, D_{1,Q}, D_{2,Q}$ for $Q_\perp$. Let $\nu_P \in C^1(\R^{k+2})$ be the fiber-mean extension of $P_\perp$ from Proposition~\ref{prop:fiber-mean}(i), and set $X_P := \Vol(\Sph^k)\int_{\Sph^{k+1}} \nu_P^2 \ge 0$ and $Y_P := \int_{V_2} (P_\perp - \nu_P)^2 \ge 0$, so $\int_{V_2} P_\perp^2 = X_P + Y_P$. Because $P_\perp$ is $\mathrm{Flip}_1$-odd and satisfies~\eqref{eq:perp-orth}, $\nu_P$ is antipodally odd on $\Sph^{k+1}$ and orthogonal to all coordinate functions on $\Sph^{k+1}$; Proposition~\ref{prop:sph-poincare}(iii) and~\eqref{eq:fiber-grad} therefore yield $3(k + 3) X_P \le S_P + D_{1,P}$. Meanwhile, $\pi$-antiperiodic rotation Poincar\'e gives $X_P + Y_P \le S_P$; applying Proposition~\ref{prop:fiber-mean}(ii) to $P_\perp \circ \mathrm{Swap}$ gives $k(X_P + Y_P) \le D_{1,P}$; and Proposition~\ref{prop:fiber-mean}(iii) gives $2(k + 1) Y_P \le D_{2,P}$. Applying the identical reasoning to $Q_\perp \circ \mathrm{Swap}$ (which is $(\mathrm{odd},\,\mathrm{even})$ and orthogonal to $e_{1,i}$) produces $X_Q, Y_Q \ge 0$ with $\int_{V_2} Q_\perp^2 = X_Q + Y_Q$ satisfying the symmetric system:
+\begin{alignat*}{4}
+  X_P + Y_P &\le S_P, &\qquad 3(k + 3) X_P &\le S_P + D_{1,P}, &\qquad k(X_P + Y_P) &\le D_{1,P}, &\qquad 2(k + 1) Y_P &\le D_{2,P}, \\
+  X_Q + Y_Q &\le S_Q, &\qquad 3(k + 3) X_Q &\le S_Q + D_{2,Q}, &\qquad k(X_Q + Y_Q) &\le D_{2,Q}, &\qquad 2(k + 1) Y_Q &\le D_{1,Q}.
+\end{alignat*}
+For any parameter $\tau > 0$, Young's inequality on the cross-term in~\eqref{eq:Em} at $m = 1$,
+\[
+  2\sqrt{k(k + 1)}\,(Q_\perp \partial_s P_\perp - P_\perp \partial_s Q_\perp)
+  \ge -\frac{k}{\tau}(P_\perp^2 + Q_\perp^2) - \tau(k + 1)\bigl((\partial_s P_\perp)^2 + (\partial_s Q_\perp)^2\bigr),
+\]
+yields upon multiplying by $\tau > 0$
+\begin{align}
+  \tau\,\mathcal{E}_1(P_\perp, Q_\perp) &\ge \bigl((k + 1)\tau - k\bigr)(X_P + Y_P + X_Q + Y_Q) \notag \\
+  &\quad + \tau(1 - \tau)(k + 1)(S_P + S_Q) + \tau\bigl(c_1(D_{1,P} + D_{1,Q}) + c_2(D_{2,P} + D_{2,Q})\bigr). \label{eq:tau-cs}
+\end{align}
+Observe from~\eqref{eq:fkm-params} that $c_1 = 2/(1 + (k+1)^{-1/2})$ is strictly increasing in $k$ and $c_2 = 2/(1 - (k+1)^{-1/2})$ is strictly decreasing in $k$, giving the explicit rational lower bounds
+\[
+  c_1 \ge \frac{7}{6},\;\; c_2 \ge 3 \quad (1 \le k \le 7), \qquad\text{and}\qquad
+  c_1 \ge \frac{3}{2},\;\; c_2 \ge 2 \quad (k \ge 8).
+\]
+We now substitute the eight linear inequalities into~\eqref{eq:tau-cs} in two ranges of $k$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case $1 \le k \le 7$:} Choose $\tau = \frac{3k + 1}{3k + 7} > 0$, so $(1 - \tau)(k + 1) - \frac{7}{6} = \frac{15k - 13}{6(3k + 7)} \ge 0$ and $c_1 - \frac{7}{6} \ge 0$. Combining $\frac{7}{6}(S_P + D_{1,P}) \ge \frac{7}{2}(k + 3)X_P$, $((1-\tau)(k+1) - \frac{7}{6}) S_P \ge ((1-\tau)(k+1) - \frac{7}{6})(X_P + Y_P)$, $(c_1 - \frac{7}{6}) D_{1,P} \ge (c_1 - \frac{7}{6}) k (X_P + Y_P) \ge 0$, and $c_2 D_{2,P} \ge 2(k+1) c_2 Y_P \ge 6(k+1) Y_P$ (and symmetrically for $Q_\perp$, using $(c_2 - \frac{7}{6}) D_{2,Q} \ge (c_2 - \frac{7}{6}) k (X_Q + Y_Q)$ together with $(c_2 - \frac{7}{6})k + 2(k+1)c_1 = 4(k+1) - \frac{7}{6}k + (k+2)c_1 \ge 4(k+1) + \frac{7}{3}$ via $k(c_1 + c_2) = 4(k+1)$) gives four strictly positive polynomial margins in $(3k+7)^2$ for $X_P, Y_P, X_Q, Y_Q$:
+  \begin{align*}
+    \text{coeff}(X_P) - 4(k+1)\tau &\ge \frac{\frac{9}{2}(7 - k)k^2 + \frac{27}{2}k^2 + \frac{261}{2}k + \frac{151}{3}}{(3k+7)^2} > 0, \\
+    \text{coeff}(Y_P) - 4(k+1)\tau &\ge \frac{18k^3 + \frac{129}{2}k^2 + 40k + \frac{113}{6}}{(3k+7)^2} > 0, \\
+    \text{coeff}(Y_Q) - 4(k+1)\tau &\ge \frac{\frac{39}{2}k^2 + 34k + \frac{127}{6}}{(3k+7)^2} > 0,
+  \end{align*}
+  with $\text{coeff}(X_Q) \ge \text{coeff}(X_P)$ since $c_2 \ge c_1$. Dividing by $\tau > 0$ gives $\mathcal{E}_1(P_\perp, Q_\perp) \ge 4(k + 1)(X_P + Y_P + X_Q + Y_Q)$.
+  \item \emph{Case $k \ge 8$:} Choose $\tau = \frac{2k + 1}{2k + 5} > 0$, so $(1 - \tau)(k + 1) - \frac{4}{3} = \frac{4k - 8}{3(2k + 5)} \ge 0$, $c_1 - \frac{4}{3} \ge \frac{1}{6}$, and $c_2 \ge 2$. Combining $\frac{4}{3}(S_P + D_{1,P}) \ge 4(k + 3)X_P$, $((1-\tau)(k+1) - \frac{4}{3}) S_P \ge ((1-\tau)(k+1) - \frac{4}{3})(X_P + Y_P)$, $(c_1 - \frac{4}{3}) D_{1,P} \ge \frac{1}{6} k (X_P + Y_P)$, and $c_2 D_{2,P} \ge 4(k+1) Y_P$ (and symmetrically for $Q_\perp$, using $(c_2 - \frac{4}{3}) D_{2,Q} \ge (c_2 - \frac{4}{3}) k (X_Q + Y_Q)$ together with $(c_2 - \frac{4}{3})k + 2(k+1)c_1 \ge 4(k+1) - \frac{4}{3}k + \frac{3}{2}(k+2)$) produces four strictly positive polynomial margins in $(2k+5)^2$:
+  \begin{align*}
+    \text{coeff}(X_P) - 4(k+1)\tau &\ge \frac{\frac{2}{3}k^3 + \frac{98}{3}k^2 + \frac{509}{6}k + \frac{127}{3}}{(2k+5)^2} > 0, \\
+    \text{coeff}(Y_P) - 4(k+1)\tau &\ge \frac{\frac{2}{3}(k-8)k^2 + 6(k-8)k + \frac{221}{6}k + \frac{7}{3}}{(2k+5)^2} > 0, \\
+    \text{coeff}(Y_Q) - 4(k+1)\tau &\ge \frac{\frac{2}{3}k^3 + \frac{38}{3}k^2 + \frac{149}{6}k + \frac{52}{3}}{(2k+5)^2} > 0,
+  \end{align*}
+  and $\text{coeff}(X_Q) \ge \text{coeff}(X_P)$ since $c_2 \ge c_1$. Dividing by $\tau > 0$ yields $\mathcal{E}_1(P_\perp, Q_\perp) \ge 4(k+1)(X_P + Y_P + X_Q + Y_Q)$ for all $k \ge 8$.
+\end{itemize}
+Adding Steps~3 and~4 proves the Sector-1 bound and hence completes Proposition~\ref{prop:mode-one}.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:main} and~\ref{thm:spectrum-gap}}\label{sec:main-proofs}
+
+We now combine the mode bounds of Sections~\ref{sec:bogomolny} and~\ref{sec:low-modes} with the coordinate Gram matrix and the explicit Clifford quadratic eigenfunctions to establish Theorems~\ref{thm:main} and~\ref{thm:spectrum-gap}.
+
+\begin{lemma}[Coordinate Gram matrix and mode-$1$ orthogonality translation]\label{lem:coord-gram}
+For every integer $k \ge 1$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For all $a, b \in \{1, \dots, 2k + 4\}$,
+  \[
+    \int_{M_{1,k}^{2k+2}} x_a x_b\,d\sigma_{M_{1,k}}(x) = \frac{\Vol(M_{1,k}^{2k+2})}{2k + 4}\,\delta_{ab}.
+  \]
+  \item For every $u \in C^1(\Omega(\Phi_k))$, $\int_{M_{1,k}^{2k+2}} u\,d\sigma_{M_{1,k}} = 0$ is equivalent to $\int_{V_2} A_0\,d\mu_{V_2} = 0$, and $\int_{M_{1,k}^{2k+2}} x_a u\,d\sigma_{M_{1,k}} = 0$ for all $a \in \{1, \dots, 2k + 4\}$ implies the mode-$1$ orthogonality equations~\eqref{eq:mode1-orth} for $(A_1, B_1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (i) follows directly from the measure proportionality~\eqref{eq:measure-prop}, the formula~\eqref{eq:fkm-param} for $\Psi_k(\varphi, e_1, e_2)$, orthogonality of $\cos\varphi$ and $\sin\varphi$ on $[0, 2\pi]$, $r_1^2 + r_2^2 = 1$, and the $O(k+2)$-invariant Stiefel identities $\int_{V_2} e_{1,i} e_{1,j} = \int_{V_2} e_{2,i} e_{2,j} = \frac{\Vol(V_2)}{k+2}\delta_{ij}$ and $\int_{V_2} e_{1,i} e_{2,j} = 0$.
+
+For (ii),~\eqref{eq:measure-prop} directly gives $\int_{M_{1,k}} u\,d\sigma_{M_{1,k}} = \frac{\Vol(M_{1,k})}{\Vol(V_2)} \int_{V_2} A_0\,d\mu_{V_2}$. Similarly, writing $x = (z, w) = \Psi_k(\varphi, e_1, e_2)$ and evaluating the $\varphi$-integral gives $\frac{1}{\pi}\int_0^{2\pi} z_i v\,d\varphi = r_1 e_{1,i} A_1 - r_2 e_{2,i} B_1$ and $\frac{1}{\pi}\int_0^{2\pi} w_i v\,d\varphi = r_2 e_{2,i} A_1 + r_1 e_{1,i} B_1$; integrating over $V_2(\R^{k+2})$ via~\eqref{eq:measure-prop} yields~\eqref{eq:mode1-orth}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $k \ge 1$ and $n = 2k + 2$.
+
+\emph{First eigenvalue and ambient-$C^2$ first eigenspace \textup{(i)}.}
+For any mean-zero $u \in C^1(\Omega(\Phi_k))$, its Fourier modes satisfy the $R_\pi$-parities~\eqref{eq:mode-parity} and $\int_{V_2} A_0 = 0$ by Lemma~\ref{lem:coord-gram}(ii). Applying Proposition~\ref{prop:mode-zero} ($m = 0$, giving $4(k+1) \ge 2k+2$), Proposition~\ref{prop:mode-one}(i) ($m = 1$, giving $2(k+1) = 2k+2$), and Corollary~\ref{cor:high-modes} ($m \ge 2$, giving $4(k+1) \ge 2k+2$) inside Proposition~\ref{prop:fourier-reduction} with $\Lambda = 2k + 2$ shows that every mean-zero $u \in C^1(\Omega(\Phi_k))$ satisfies $(2k + 2)\int_{M_{1,k}} u^2 \le \int_{M_{1,k}} |\nabla_{M_{1,k}} u|^2$. Combining this with Theorem~\ref{thm:coarea}(iv) ($\lambda_1(M_{1,k}^{2k+2}) \le 2k + 2$) gives $\lambda_1(M_{1,k}^{2k+2}) = 2k + 2$.
+
+Next, for any $u \in C^1(\Omega(\Phi_k))$ that is mean-zero and orthogonal to all coordinate functions $x_a$ ($1 \le a \le 2k + 4$), Lemma~\ref{lem:coord-gram}(ii) supplies both $\int_{V_2} A_0 = 0$ and~\eqref{eq:mode1-orth}. Applying Proposition~\ref{prop:mode-zero}, Proposition~\ref{prop:mode-one}(ii), and Corollary~\ref{cor:high-modes} inside Proposition~\ref{prop:fourier-reduction} with $\Lambda = 4(k + 1)$ proves the sharp second Rayleigh--Ritz inequality
+\begin{equation}\label{eq:rayleigh-next}
+  4(k + 1) \int_{M_{1,k}^{2k+2}} u^2\,d\sigma_{M_{1,k}}
+  \le \int_{M_{1,k}^{2k+2}} |\nabla_{M_{1,k}} u|^2\,d\sigma_{M_{1,k}}.
+\end{equation}
+Now let $f \in C^2(\R^{2k+4})$ solve $\Delta_{M_{1,k}} f + (2k + 2) f = 0$ on $M_{1,k}^{2k+2}$. Set $c_a := \frac{2k + 4}{\Vol(M_{1,k})}\int_{M_{1,k}} x_a f\,d\sigma_{M_{1,k}}$ and $g(x) := f(x) - \sum_{a=1}^{2k+4} c_a x_a$. By Takahashi's identity, $\Delta_{M_{1,k}} g + (2k + 2) g = 0$ on $M_{1,k}^{2k+2}$. By Green's first identity (Theorem~\ref{thm:coarea}(ii)), $(2k + 2)\int_{M_{1,k}} g = -\int_{M_{1,k}} \Delta_{M_{1,k}} g = 0$ (so $g$ is mean-zero), and $\int_{M_{1,k}} |\nabla_{M_{1,k}} g|^2 = (2k + 2)\int_{M_{1,k}} g^2$. By Lemma~\ref{lem:coord-gram}(i), $g$ is orthogonal to every coordinate function $x_a$, so~\eqref{eq:rayleigh-next} yields $4(k + 1)\int_{M_{1,k}} g^2 \le (2k + 2)\int_{M_{1,k}} g^2$, forcing $\int_{M_{1,k}} g^2 = 0$. Faithfulness (Theorem~\ref{thm:coarea}(i)) implies $g \equiv 0$ on $M_{1,k}^{2k+2}$, i.e., $f = \sum_a c_a x_a$ on $M_{1,k}^{2k+2}$; uniqueness of $c$ follows immediately from Lemma~\ref{lem:coord-gram}(i). Conversely, every linear function solves $\Delta_{M_{1,k}} f + (2k + 2) f = 0$ by Takahashi's identity.
+
+\emph{Clifford quadratic eigenfunctions \textup{(ii)}.}
+For $Q_0(z, w) = |z|^2 - |w|^2$ and $Q_1(z, w) = 2\langle z, w\rangle$, direct computation of the Euclidean Hessian shows $\tr(D^2 Q_0) = \tr(D^2 Q_1) = 0$ (both are harmonic homogeneous polynomials of degree $2$), $\langle \nabla Q_j(x), x\rangle = 2 Q_j(x)$, and $\langle D^2 Q_j(x) y, y\rangle = 2 Q_j(y)$ for all $x, y \in \R^{2k+4}$. Substituting into~\eqref{eq:laplace-beltrami} with $m = 2k + 2$ yields
+\[
+  \Delta_{M_{1,k}} Q_j(x) = -2 Q_j(x) - 2 Q_j(\nu_{\Phi_k}(x)) - 2(2k + 2) Q_j(x)
+  = -(4k + 6) Q_j(x) - 2 Q_j(\nu_{\Phi_k}(x)).
+\]
+Evaluating $\nu_{\Phi_k}(\Psi_k(\varphi, p))$ explicitly along~\eqref{eq:fkm-param} gives $Q_j(\nu_{\Phi_k}(x)) = -Q_j(x)$ everywhere on $M_{1,k}^{2k+2}$ (for example, $Q_0(\Psi_k(\varphi, p)) = (\cos^2\varphi - \sin^2\varphi)(r_1^2 - r_2^2) = \gamma_k \cos(2\varphi)$ while $Q_0(\nu_{\Phi_k}(\Psi_k(\varphi, p))) = -\gamma_k \cos(2\varphi)$, and similarly for $Q_1$ with $\sin(2\varphi)$). Therefore
+\[
+  \Delta_{M_{1,k}} Q_j(x) = -(4k + 6) Q_j(x) + 2 Q_j(x) = -4(k + 1) Q_j(x) \qquad \forall x \in M_{1,k}^{2k+2}.
+\]
+Evaluating at $\varphi = 0$ gives $Q_0(\Psi_k(0, p)) = \gamma_k > 0$, and at $\varphi = \pi/4$ gives $Q_1(\Psi_k(\pi/4, p)) = \gamma_k > 0$, so neither $Q_0$ nor $Q_1$ vanishes identically on $M_{1,k}^{2k+2}$.
+
+\emph{Exact second distinct positive eigenvalue \textup{(iii)}.}
+By (ii) and Green's first identity, $Q_0$ satisfies $4(k + 1)\int_{M_{1,k}} Q_0 = 0$ (mean zero), $(4(k+1) - (2k+2))\int_{M_{1,k}} x_a Q_0 = 0$ (orthogonal to all coordinates), $\int_{M_{1,k}} Q_0^2 > 0$ (by faithfulness), and $\int_{M_{1,k}} |\nabla_{M_{1,k}} Q_0|^2 / \int_{M_{1,k}} Q_0^2 = 4(k + 1)$. Thus $4(k + 1)$ belongs to the Rayleigh quotient set in~\eqref{eq:lamnext-def}, while~\eqref{eq:rayleigh-next} shows that $4(k + 1)$ is a lower bound for that set. Hence $\lambda_{\nextev}(M_{1,k}^{2k+2}) = 4(k + 1) = 2n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectrum-gap}]
+Let $f \in C^2(\R^{2k+4})$ not vanish identically on $M_{1,k}^{2k+2}$ and satisfy $\Delta_{M_{1,k}} f + \lambda f = 0$ on $M_{1,k}^{2k+2}$. Assume $\lambda \ne 0$ and $\lambda \ne 2k + 2$. By Green's first identity (Theorem~\ref{thm:coarea}(ii)),
+\[
+  \lambda \int_{M_{1,k}^{2k+2}} f\,d\sigma_{M_{1,k}} = -\int_{M_{1,k}^{2k+2}} \Delta_{M_{1,k}} f\,d\sigma_{M_{1,k}} = 0,
+\]
+so $\int_{M_{1,k}} f = 0$ since $\lambda \ne 0$. Likewise, for every coordinate function $x_a$, Green's first identity and Takahashi's identity yield
+\[
+  \bigl(\lambda - (2k + 2)\bigr) \int_{M_{1,k}^{2k+2}} x_a f\,d\sigma_{M_{1,k}}
+  = \int_{M_{1,k}^{2k+2}} \bigl(f\,\Delta_{M_{1,k}} x_a - x_a\,\Delta_{M_{1,k}} f\bigr)\,d\sigma_{M_{1,k}} = 0,
+\]
+so $\int_{M_{1,k}} x_a f = 0$ since $\lambda \ne 2k + 2$. Applying~\eqref{eq:rayleigh-next} together with $\int_{M_{1,k}} |\nabla_{M_{1,k}} f|^2 = \lambda \int_{M_{1,k}} f^2$ gives $4(k + 1)\int_{M_{1,k}} f^2 \le \lambda \int_{M_{1,k}} f^2$. Because $f$ does not vanish identically on $M_{1,k}^{2k+2}$, faithfulness (Theorem~\ref{thm:coarea}(i)) ensures $\int_{M_{1,k}} f^2 > 0$, whence $\lambda \ge 4(k + 1)$.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:formalization}
+
+The principal results of Theorems~\ref{thm:coarea}, \ref{thm:main}, and~\ref{thm:spectrum-gap}, together with the supporting analytical, geometric, and spectral propositions mapped in Table~\ref{tab:lean-map}, are formally verified inside the Lean~4 kernel without external certificates, without \texttt{native\_decide}, and without custom axioms.
+
+\subsection{Repository, toolchain, and audit metrics}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{880a6c286b90b92e0d9745be636f3206272644f8},
+\end{center}
+under
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/880a6c286b90b92e0d9745be636f3206272644f8/TruthMines/YauMinimalHypersurfaceEigenvalue}.
+\end{center}
+Verification was performed against the frozen environment and produced the following audited counts:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Scope:} 14 Lean modules in \nolinkurl{TruthMines/YauMinimalHypersurfaceEigenvalue/} (33,695 lines; 689 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations [664 non-private and 25 \texttt{private}] and 233 explicit \texttt{def}/\allowbreak\texttt{abbrev}/\allowbreak\texttt{structure} declarations; the compiled-environment audit reports 716 non-private compiled theorem constants across all 14 modules, of which 52 arise from \texttt{Prop}-valued instances, structure fields, and compiler-generated declarations). All 14 modules import only Mathlib and one another; no other repository modules are imported.
+  \item \emph{Kernel build and static check:} \texttt{lake build} of \nolinkurl{TruthMines.YauMinimalHypersurfaceEigenvalue.Questions} completed successfully (2,314 jobs, all 14 project modules built; 173 non-fatal warnings: 77 deprecation warnings, 58 unused \texttt{simp} argument warnings, 24 module-system import warnings, 7 unused tactic warnings, 5 \texttt{<;>} linter warnings, 1 unused variable warning, and 1 unreachable tactic warning). A comment-stripped static scan across all 14 source files finds zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{axiom}.
+  \item \emph{Axiom audit:} Automated compiled-module verification across all 14 modules (716 non-private compiled theorem constants; 0 disallowed axioms, 0 missing reports, 0 errors) confirms that no audited declaration uses any axiom outside \texttt{\{propext, Classical.choice, Quot.sound\}} (712 use all three and 4 use \texttt{\{propext, Quot.sound\}}). Direct \texttt{\#print axioms} checks on all 38 public declarations marked with~$*$ in Table~\ref{tab:lean-map} confirm that each depends solely on \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\subsection{Theorem-to-declaration map and trust boundary}
+
+Table~\ref{tab:lean-map} maps the results in Sections~\ref{sec:intro}--\ref{sec:main-proofs} to their corresponding Lean~4 declarations in \nolinkurl{TruthMines/YauMinimalHypersurfaceEigenvalue/}. All 716 non-private compiled theorem constants across all 14 modules were audited by the compiled-environment verifier (using no axioms outside \texttt{\{propext, Classical.choice, Quot.sound\}}), and the 38 main public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms} (each reporting \texttt{[propext, Classical.choice, Quot.sound]}).
+
+\begin{table}[tbp]
+\centering
+\caption{Correspondence between mathematical results in Sections~\ref{sec:intro}--\ref{sec:main-proofs} and Lean~4 declarations under \nolinkurl{TruthMines.YauMinimalHypersurfaceEigenvalue} at commit \nolinkurl{880a6c286b90b92e0d9745be636f3206272644f8}. All 716 non-private compiled theorem constants across all 14 modules were axiom-audited and use no axioms outside \texttt{\{propext, Classical.choice, Quot.sound\}}; the 38 public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms} (each reporting \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+\toprule
+Paper reference & Source file & Lean~4 declaration (\nolinkurl{TruthMines.YauMinimalHypersurfaceEigenvalue.*}) \\
+\midrule
+Thm.~\ref{thm:coarea}(i) & \nolinkurl{MinimalSurfaceCoareaAndFirstEigenvalue.lean} & \nolinkurl{minimalSurfaceRiemannianIntegral_vol_pos}$^*$, \nolinkurl{minimalSurfaceRiemannianIntegral_faithful}$^*$ \\
+Thm.~\ref{thm:coarea}(ii) & \nolinkurl{MinimalSurfaceCoareaAndFirstEigenvalue.lean} & \nolinkurl{minimalSurfaceRiemannianIntegral_stokes_open}, \nolinkurl{minimalSurfaceRiemannianIntegral_stokes}$^*$, \nolinkurl{minimalSurface_green_first_identity}$^*$ \\
+Thm.~\ref{thm:coarea}(iii) & \nolinkurl{SphericalPoincareAndStiefelHaar.lean} & \nolinkurl{minimalSurfaceRiemannianIntegral_orthogonal_inv}$^*$ \\
+Thm.~\ref{thm:coarea}(iv) & \nolinkurl{MinimalHypersurfaceCalculus.lean}, \nolinkurl{MinimalSurfaceCoareaAndFirstEigenvalue.lean} & \nolinkurl{takahashi_coordinate_eigenvalue_identity}$^*$, \nolinkurl{trueFirstEigenvalue_nonneg}$^*$, \nolinkurl{trueFirstEigenvalue_le_dim}$^*$, \nolinkurl{trueFirstEigenvalue_rayleigh_ritz}$^*$ \\
+Thm.~\ref{thm:main}(i) & \nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean} & \nolinkurl{quarticFKM1k_trueFirstEigenvalue}$^*$, \nolinkurl{quarticFKM1k_first_eigenspace_eq_coord_span}$^*$ \\
+Thm.~\ref{thm:main}(ii) & \nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean} & \nolinkurl{quarticFKM1k_clifford_quadratics_eigenfunctions}$^*$ \\
+Thm.~\ref{thm:main}(iii) & \nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean} & \nolinkurl{quarticFKM1k_secondDistinctEigenvalue}$^*$, \nolinkurl{quarticFKM1k_rayleigh_next_lower}$^*$ \\
+Thm.~\ref{thm:spectrum-gap} & \nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean} & \nolinkurl{quarticFKM1k_eigenvalue_spectrum_gap}$^*$ \\
+Thms.~\ref{thm:main}--\ref{thm:spectrum-gap} (bundled) & \nolinkurl{Questions.lean} & \nolinkurl{quarticFKMInfiniteFamilySecondEigenvalueAndLowSpectrum_proved}$^*$ \\
+Prop.~\ref{prop:sph-poincare} & \nolinkurl{InductiveSphericalPoincare.lean} & \nolinkurl{sphere_poincare_first}$^*$, \nolinkurl{sphere_poincare_second}$^*$, \nolinkurl{sphere_poincare_third_odd}$^*$ \\
+Prop.~\ref{prop:stiefel-haar} & \nolinkurl{StiefelHaarAndQuarticFKMGeometry.lean} & \nolinkurl{continuous_stiefelFiberEval}, \nolinkurl{stiefelFiberEval_eq_of_orth}, \nolinkurl{stiefelV2Integral_vol_eq}, \nolinkurl{stiefelV2Integral_vol_pos}, \nolinkurl{stiefelV2Integral_left_orth_inv}$^*$, \nolinkurl{stiefelV2Integral_right_O2_inv}$^*$ \\
+Eq.~\eqref{eq:measure-prop}, $M_{1,k}$ & \nolinkurl{StiefelHaarAndQuarticFKMGeometry.lean} & \nolinkurl{quarticFKMPhi_regular_and_minimal}$^*$, \nolinkurl{quarticFKM1k_integral_eq_stiefel}$^*$ \\
+Prop.~\ref{prop:dirichlet-decomp} & \nolinkurl{StiefelHaarAndQuarticFKMGeometry.lean} & \nolinkurl{quarticFKM1k_tangentialGradNormSq_param}$^*$ \\
+Prop.~\ref{prop:fourier-reduction} & \nolinkurl{QuarticFKMFourierAndBogomolny.lean} & \nolinkurl{quarticFKM1k_rayleigh_lower_of_modes}$^*$ \\
+Prop.~\ref{prop:bogomolny} & \nolinkurl{QuarticFKMBogomolnyAndFiberMean.lean} & \nolinkurl{stiefel_rot_ibp}, \nolinkurl{stiefel_commutator_ibp}$^*$, \nolinkurl{stiefel_bogomolny_sos}$^*$ \\
+Cor.~\ref{cor:high-modes} & \nolinkurl{QuarticFKMBogomolnyAndFiberMean.lean} & \nolinkurl{fkm_mode_ge_three_lower}$^*$, \nolinkurl{fkm_mode_two_lower}$^*$ \\
+Prop.~\ref{prop:fiber-mean} & \nolinkurl{QuarticFKMBogomolnyAndFiberMean.lean} & \nolinkurl{stiefelFiberMean_extension}$^*$, \nolinkurl{stiefel_fiber_poincare_first_of_flip2_odd}$^*$, \nolinkurl{stiefel_fiber_poincare_second_of_flip2_even}$^*$ \\
+Prop.~\ref{prop:mode-zero} & \nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean} & \nolinkurl{fkm_mode_zero_lower}$^*$ \\
+Prop.~\ref{prop:mode-one} & \nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean} & \nolinkurl{fkm_mode_one_first_lower}$^*$, \nolinkurl{fkm_mode_one_sector1_perp_lower}$^*$, \nolinkurl{fkm_mode_one_sector1_lower}$^*$, \nolinkurl{fkm_mode_one_lower}$^*$ \\
+Lem.~\ref{lem:coord-gram} & \nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean} & \nolinkurl{quarticFKM1k_coord_gram}$^*$, \nolinkurl{quarticFKM1k_mean_zero_iff_mode0}, \nolinkurl{quarticFKM1k_coord_orth_to_mode_one} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statement parity and presentation differences.}
+The mathematical results of Theorems~\ref{thm:coarea}, \ref{thm:main}, and~\ref{thm:spectrum-gap} match their Lean~4 counterparts under the analyst's negative-semidefinite Laplacian~\eqref{eq:laplace-beltrami} and defining quartic~\eqref{eq:fkm-phi}, up to the following explicit presentation differences:
+\begin{enumerate}[leftmargin=1.8em]
+  \item In Lean, coordinates on $\R^d$ are indexed by \nolinkurl{Fin d} ($0, \dots, d-1$) rather than $1, \dots, d$, and the positive Fourier mode frequency $m \ge 1$ is indexed by \nolinkurl{l : Nat} with $m = l + 1$.
+  \item In Theorems~\ref{thm:main}(i) and~\ref{thm:spectrum-gap}, the PDE eigenfunctions range over global $C^2$ ambient functions \nolinkurl{TwiceDiffAmbientFunction (2 * k + 4)}, whereas the variational Rayleigh quotient sets in~\eqref{eq:lam1-def}--\eqref{eq:lamnext-def} range over ambient $C^1$ functions satisfying both \nolinkurl{ContinuousOn u (regularOpenSet S.Phi)} and \nolinkurl{HasContPartialsOn (regularOpenSet S.Phi) u du} (on an open set the latter implies the former, as proved in \nolinkurl{MinimalSurfaceCoareaAndFirstEigenvalue.lean}). In Theorem~\ref{thm:coarea}(ii), Lean states tangency of $W$ on $\Sigma$ as $P_x W(x) = W(x)$, which is equivalent to $\langle W(x), x\rangle = \langle W(x), \nu_\Phi(x)\rangle = 0$.
+  \item \nolinkurl{Questions.lean} bundles the five components of Theorems~\ref{thm:main} and~\ref{thm:spectrum-gap} into the single proposition \nolinkurl{QuarticFKMInfiniteFamilySecondEigenvalueAndLowSpectrum}, proved by \nolinkurl{quarticFKMInfiniteFamilySecondEigenvalueAndLowSpectrum_proved}, and also states the open general Yau First Eigenvalue Conjecture as the unproved definition \nolinkurl{YauMinimalHypersurfaceFirstEigenvalueConjecture}.
+  \item Remarks~\ref{rem:intrinsic} and~\ref{rem:pinching} (the classical elliptic-regularity and smooth ambient-extension remark citing~\cite{Chavel1984,Lee2013,Takahashi1966}, the $k = 1$ multiplicity comparison with~\cite{BallMadnickSemmelmann2023}, and the M\"unzner principal-curvature evaluation of~\cite[Proposition~7.1]{Chen2026}) are unformalized classical background remarks, not separately declared Lean theorems.
+\end{enumerate}
+
+\paragraph{Trust boundary and provenance.}
+The mathematical trust boundary consists solely of the Lean~4 kernel (\nolinkurl{v4.35.0}), the three standard Lean axioms \nolinkurl{[propext, Classical.choice, Quot.sound]}, and fidelity of the model definitions (together with the auxiliary algebraic definitions they unfold to) to the geometric objects of Section~\ref{sec:intro}: namely \nolinkurl{vecNormSq}, \nolinkurl{vecDot}, \nolinkurl{SurfaceIntegralFunctional}, \nolinkurl{TwiceDiffAmbientFunction}, \nolinkurl{HasContPartialsOn}, \nolinkurl{sphereGradientVec}, \nolinkurl{sphereUnitNormalVec}, \nolinkurl{tangentialProjectorEntry}, \nolinkurl{tangentialGradVec}, \nolinkurl{scaledMeanCurvatureExpr}, \nolinkurl{minimalSurfaceLaplaceBeltrami}, \nolinkurl{EmbeddedMinimalSphereHypersurface} (with \nolinkurl{carrierSet} and \nolinkurl{carrier}), \nolinkurl{regularOpenSet}, and \nolinkurl{tangentialDivExpr} (\nolinkurl{MinimalHypersurfaceCalculus.lean}); \nolinkurl{cInt} (\nolinkurl{CauchyRiemannAndParametricIntegral.lean}); \nolinkurl{sphereRiemannianIntegral} (\nolinkurl{GeneralMinimalSurfaceRiemannianMeasure.lean}); \nolinkurl{coareaBump}, \nolinkurl{coareaDensity}, \nolinkurl{coareaApprox}, \nolinkurl{coareaAmbientLimit}, \nolinkurl{minimalSurfaceIntegralEval}, \nolinkurl{minimalSurfaceRiemannianIntegral}, \nolinkurl{rayleighQuotientSet}, and \nolinkurl{trueFirstEigenvalue} (\nolinkurl{CoareaSurfaceMeasureAndFirstEigenvalue.lean} and \nolinkurl{MinimalSurfaceCoareaAndFirstEigenvalue.lean}); \nolinkurl{IsOrthogonalMatrix}, \nolinkurl{matVecMul}, \nolinkurl{secondDistinctRayleighQuotientSet}, and \nolinkurl{secondDistinctEigenvalue} (\nolinkurl{SphericalPoincareAndStiefelHaar.lean}); \nolinkurl{fkmQ0}, \nolinkurl{fkmQ1}, \nolinkurl{quarticFKMPhi}, and \nolinkurl{quarticFKM1k} (\nolinkurl{StiefelHaarAndQuarticFKMGeometry.lean}); \nolinkurl{ambientLinearFunction} (\nolinkurl{QuarticFKMInfiniteFamilySpectrum.lean}); and \nolinkurl{QuarticFKMInfiniteFamilySecondEigenvalueAndLowSpectrum} (\nolinkurl{Questions.lean}). As disclosed on page~1, no human authorship is claimed and no human has independently verified the technical content at submission time; AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

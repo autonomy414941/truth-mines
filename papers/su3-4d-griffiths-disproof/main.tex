@@ -1,0 +1,953 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Disproof of Non-Abelian Griffiths' First and Second Inequalities in 4D SU(3) Lattice Yang-Mills Theory},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Disproof of Non-Abelian Griffiths' First and Second Inequalities\\ in 4D $\SU(3)$ Lattice Yang--Mills Theory}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. The complete proof of Theorems~\ref{thm:main} and~\ref{thm:leading} is machine-checked end to end inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{cb35aea8a2a25887671714e399bb1ad3704d13ca}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We disprove non-Abelian analogues of Griffiths' first and second correlation inequalities for pure four-dimensional $\SU(3)$ Wilson lattice Yang--Mills theory on every finite periodic torus $\Lambda_M = (\Z/M\Z)^4$ with $M \ge 63$.
+We construct an explicit $62$-link simple closed lattice loop $\gamma = C_4^{(3)} \subset B_{4,4} = [0,4] \times [0,6] \times [0,2] \times [0,2] \subset \Lambda_M$ and prove that for each $M \ge 63$ there exists $\beta_0(M) > 0$ such that for all $\beta \in (0, \beta_0(M))$, the normalized fundamental Wilson loop $u(U_\gamma) = \frac{1}{3}\RePart\Tr(U_\gamma)$ satisfies: (i) $\langle u(U_\gamma)\rangle_{3,M,\beta} < 0$ (disproving Griffiths' first inequality); (ii) $\frac{d}{d\beta}\langle u(U_\gamma)\rangle_{3,M,\beta} < 0$ (disproving coupling monotonicity); and (iii) $\Cov_{3,M,\beta}(u(U_\gamma), u(U_Q)) < 0$ for some plaquette $Q$ of $\Lambda_M$ (disproving Griffiths' second inequality).
+The threshold $\beta_0(M)$ depends on $M$; we establish a finite-volume counterexample on every $\Lambda_M$ ($M \ge 63$) and do not claim a volume-uniform or infinite-volume threshold.
+
+Prior disproofs for $\SU(2)$ and $\Sp(N)$ use embedded M\"obius bands and the quaternionic indicator $\nu_2(\mathbf{2N}) = -1$, which fails for $\SU(3)$ because $\nu_2(\mathbf{3}) = 0$ and $\Z_3$ center symmetry forbids two-sheeted non-orientable boundaries.
+We instead construct a three-sheeted geometry whose unique minimal $\Z_3$ spanning $2$-chain $\Sigma_4^{(3)}$ has area $56$ and a $16$-link triple-junction seam $w_0$.
+Combining a representation-theory-free proof of $\int_{\SU(3)} \Tr(g)\Tr(g^2)\,d\mu(g) = -1$, a certified $\Z_3$ dual packing and $\F_3$ rank-$98$ elimination lifted to $\Lambda_M$ ($M \ge 63$), and a $119$-step multi-trace sewing reduction, we prove exact vanishing of all moments $0 \le n < 56$ and evaluate $\int_{\mathcal{U}_M} u(U_\gamma) H(U)^{56}\,d\mu_M = -56!/(9 \cdot 18^{56})$.
+The finite-volume disproof (Theorem~1.1) and these exact moment identities (Theorem~1.2) are formally verified end to end inside the Lean~4 kernel using only the three standard Lean axioms; the resulting leading strong-coupling expansion (Corollary~1.3) is recorded in Section~6.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 81T25; Secondary 81T13, 82B20, 81T08, 68V20.\\
+\noindent\textbf{Keywords:} Lattice Yang--Mills theory, $\SU(3)$ lattice gauge theory, Griffiths inequalities, Wilson loop, strong-coupling expansion, $\Z_3$ minimal surfaces, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Correlation inequalities lie at the foundation of rigorous statistical mechanics and constructive Euclidean field theory.
+In ferromagnetic Ising spin systems, Griffiths' first and second inequalities~\cite{griffiths1967i,griffiths1967ii}, extended by Kelly and Sherman~\cite{kellysherman1968}, establish that spin correlations are nonnegative and monotone nondecreasing in ferromagnetic couplings.
+Ginibre~\cite{ginibre1970} formulated a general algebraic framework for Griffiths-type inequalities that applies directly to Abelian $\U(1)$ and $\Z_N$ Wilson lattice gauge theories~\cite{wilson1974}: for every closed lattice loop $\gamma$, every elementary plaquette $Q$, and every inverse coupling $\beta \ge 0$, both Griffiths' first inequality $\langle \RePart \chi(U_\gamma)\rangle_\beta \ge 0$ and Griffiths' second inequality $\Cov_\beta(\RePart \chi(U_\gamma), \RePart \chi(U_Q)) \ge 0$ hold unconditionally.
+These Abelian correlation inequalities complement the broader constructive framework for lattice gauge theories developed by Osterwalder and Seiler~\cite{osterwalderseiler1978,seiler1982}.
+In four-dimensional $\Z_2$ (Ising) lattice gauge theory, Chatterjee~\cite[Theorem~4.2]{chatterjee2020} derived Wilson loop nonnegativity via a duality identity while noting at the time the absence of a direct probabilistic explanation beyond algebraic/duality proofs (a gap recently addressed in the $\Z_2$ setting via a random-current expansion by Forsstr\"om and Viklund~\cite{forsstrom2025}), and highlighted~\cite[Section~1.2]{chatterjee2020} rigorous Wilson-loop analysis for non-Abelian $\SU(2)$ and $\SU(3)$ lattice gauge theories as a problem of central physical interest.
+
+Whether analogous ferromagnetic correlation inequalities hold for non-Abelian $\SU(N)$ Wilson lattice gauge theories has remained a natural structural question.
+Recently, Eriksson~\cite{eriksson2026} resolved this question negatively for pseudoreal gauge groups: constructing an explicit parametric family of embedded lattice M\"obius bands $\Sigma_L \subset \Z^3 \subset \Z^d$ ($L \ge 2$, $d \ge 3$, area $4L + 8$) with simple closed boundary loops $C_L$ of length $8L + 16$ (for $L = 2$, a $32$-link loop $C_2$ of minimum $\Z_2$-area $16$ bounding four minimal embedded M\"obius bands; \cite[Theorem~1.2]{eriksson2026}), Eriksson established unconditional finite-volume ($M \ge 24$) and infinite-volume disproofs of Griffiths' first and second inequalities for $\SU(2)$ in dimensions $d \in \{3, 4\}$, together with negative strong-coupling leading asymptotics for every $\Sp(N)$ ($N \ge 1$, $L \ge 2$, $d \ge 3$; \cite[Theorem~1.3]{eriksson2026}).
+The sign flip in~\cite{eriksson2026} is driven by the quaternionic Frobenius--Schur indicator $\nu_2(\mathbf{2N}) = -1$: contracting the fundamental character around a M\"obius band produces $\int_G \Tr(g^2)\,d\mu_G(g) = \nu_2(\mathbf{2N}) = -1$.
+
+That M\"obius-band mechanism breaks down completely for $\SU(N)$ with $N \ge 3$, and in particular for physical $\SU(3)$ lattice Yang--Mills theory (pure four-dimensional lattice QCD).
+The fundamental representation $\mathbf{3}$ of $\SU(3)$ is complex, so its Frobenius--Schur indicator vanishes: $\nu_2(\mathbf{3}) = \int_{\SU(3)} \Tr(g^2)\,d\mu(g) = 0$.
+Equivalently, $\Z_3$ center symmetry ($U_e \mapsto e^{2\pi \mathrm{i}/3} U_e$) forbids any two-sheeted non-orientable boundary of charge $2 \not\equiv 0 \pmod 3$; indeed, for every $L \ge 3$ and $d \ge 3$, Eriksson~\cite[Theorem~1.4 and Section~5]{eriksson2026} proves that on the M\"obius loop family $C_L$, $\SU(3)$ $\Z_3$-triality forces quadratic spanning area at least $(L - 1)^2$ rather than the linear M\"obius area $4L + 8$.
+
+In this paper, we overcome the $\nu_2(\mathbf{3}) = 0$ obstruction in four-dimensional $\SU(3)$ Wilson lattice Yang--Mills theory by exploiting a \emph{three-sheeted} ($\Z_3$-charged) twisted geometry with a triple-junction seam $w_0$, where the role of the quadratic Frobenius--Schur indicator $\int \Tr(g^2) = -1$ is replaced by the cubic $\SU(3)$ determinantal Haar invariant
+\begin{equation}
+\label{eq:cubic-sign}
+  \int_{\SU(3)} \Tr(g)\Tr(g^2)\,d\mu_{\SU(3)}(g) = -1.
+\end{equation}
+Intuitively, whereas a two-sheeted M\"obius band produces a single doubly wound holonomy $\Tr(U_{w_0}^2)$, a three-sheeted surface meeting with consistent $\Z_3$ flux $3 \equiv 0 \pmod 3$ along a closed seam $w_0$ can separate after integrating out all multiplicity-$2$ links into the product $\Tr(U_{w_0})\Tr(U_{w_0}^2)$ corresponding to the transposition permutation $(1\,2)(3) \in S_3$ of sign $-1$.
+Because $\SU(3)$ has invariant tensor $\det(g) = 1$, the cubic trace identity~\eqref{eq:cubic-sign} evaluates strictly negatively, yielding a strictly negative leading strong-coupling coefficient whenever the unique minimal $\Z_3$ $2$-chain spanning the witness loop reduces under multi-trace sewing to this $(2+1)$-cycle pairing $[w_0^2, w_0]$ along its triple-junction seam.
+
+\subsection{Statement of the main theorems}
+
+For each integer $M \ge 1$, let $\Lambda_M := (\Z/M\Z)^4$ be the four-dimensional periodic hypercubic torus of linear extent $M$, with directed links $E(\Lambda_M) := \Lambda_M \times \{0,1,2,3\}$ and positively oriented elementary plaquettes
+\[
+  \mathcal{P}(\Lambda_M) := \{(x, \mu, \nu) : x \in \Lambda_M,\; 0 \le \mu < \nu < 4\},
+  \qquad |\mathcal{P}(\Lambda_M)| = 6 M^4.
+\]
+Let $\mathcal{U}_M := \{U \colon E(\Lambda_M) \to \SU(3)\}$ be the compact configuration space equipped with the normalized product Haar probability measure $\mu_M := \bigotimes_{e \in E(\Lambda_M)} \mu_{\SU(3)}$.
+For each plaquette $p = (x,\mu,\nu) \in \mathcal{P}(\Lambda_M)$, let
+\[
+  U_p := U(x,\mu)\, U(x + e_\mu, \nu)\, U(x + e_\nu, \mu)^{-1}\, U(x, \nu)^{-1} \in \SU(3)
+\]
+denote its oriented holonomy, and write $u(g) := \frac{1}{3}\RePart\Tr(g) \in [-1, 1]$ for $g \in \SU(3)$.
+The standard four-dimensional $\SU(3)$ Wilson action at inverse coupling $\beta \in \R$ is
+\[
+  S_W(\beta, U) := \beta \sum_{p \in \mathcal{P}(\Lambda_M)} \bigl(1 - u(U_p)\bigr)
+  = \beta\bigl(|\mathcal{P}(\Lambda_M)| - H(U)\bigr),
+  \qquad H(U) := \sum_{p \in \mathcal{P}(\Lambda_M)} u(U_p).
+\]
+For any continuous real-valued observable $F \colon \mathcal{U}_M \to \R$, define the finite-volume Gibbs expectation and connected covariance by
+\begin{align*}
+  \langle F \rangle_{3,M,\beta}
+  &:= \frac{\int_{\mathcal{U}_M} F(U)\, e^{-S_W(\beta, U)}\,d\mu_M(U)}{\int_{\mathcal{U}_M} e^{-S_W(\beta, U)}\,d\mu_M(U)}, \\
+  \Cov_{3,M,\beta}(F, G)
+  &:= \bigl\langle (F - \langle F \rangle_{3,M,\beta})(G - \langle G \rangle_{3,M,\beta}) \bigr\rangle_{3,M,\beta}.
+\end{align*}
+Given an oriented closed lattice walk $\gamma$ on $\Lambda_M$, we write $U_\gamma \in \SU(3)$ for its ordered link-product holonomy and $u(U_\gamma) := \frac{1}{3}\RePart\Tr(U_\gamma)$ for its normalized fundamental Wilson loop observable.
+A closed walk $\gamma$ is \emph{simple} if it is non-empty, visits no vertex more than once, and traverses no undirected link more than once (Section~\ref{sec:model}).
+
+\begin{theorem}[Finite-volume disproof of 4D $\SU(3)$ Griffiths' first and second inequalities]
+\label{thm:main}
+Let $M \ge 63$, and let $\gamma = C_4^{(3)}$ be the explicit $62$-link oriented lattice loop embedded in the coordinate box $B_{4,4} = [0,4] \times [0,6] \times [0,2] \times [0,2] \subset \Lambda_M$ defined in Table~\ref{tab:loop}.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $\gamma$ is a non-self-intersecting simple closed lattice loop on $\Lambda_M$;
+  \item there exists an explicit finite-volume threshold $\beta_0(M) > 0$ such that for every inverse coupling $\beta \in (0, \beta_0(M))$,
+  \begin{align}
+    \langle u(U_\gamma) \rangle_{3,M,\beta} &< 0, \label{eq:gi}\\
+    \frac{d}{d\beta}\langle u(U_\gamma) \rangle_{3,M,\beta} &< 0, \label{eq:monotone}\\
+    \exists\, Q \in \mathcal{P}(\Lambda_M) \quad\text{such that}\quad \Cov_{3,M,\beta}\bigl(u(U_\gamma), u(U_Q)\bigr) &< 0. \label{eq:gii}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+Inequality~\eqref{eq:gi} refutes Griffiths' first inequality for simple fundamental $\SU(3)$ Wilson loops,~\eqref{eq:monotone} refutes coupling monotonicity, and~\eqref{eq:gii} refutes Griffiths' second inequality between simple fundamental Wilson loops and elementary plaquettes.
+Theorem~\ref{thm:main} is derived from the exact strong-coupling moment computation below.
+
+\begin{theorem}[Exact $56$th-order strong-coupling moment]
+\label{thm:leading}
+For every $M \ge 63$ and the $62$-link simple closed loop $\gamma = C_4^{(3)} \subset \Lambda_M$:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $\int_{\mathcal{U}_M} u(U_\gamma)\, H(U)^n\, d\mu_M(U) = 0$ for every integer $0 \le n < 56$;
+  \item $\int_{\mathcal{U}_M} u(U_\gamma)\, H(U)^{56}\, d\mu_M(U) = -\dfrac{56!}{9 \cdot 18^{56}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Leading strong-coupling asymptotic expansion]
+\label{cor:asymptotic}
+For every $M \ge 63$ and $\gamma = C_4^{(3)} \subset \Lambda_M$, as $\beta \to 0^+$,
+\[
+  \langle u(U_\gamma) \rangle_{3,M,\beta}
+  = -\frac{1}{9 \cdot 18^{56}}\,\beta^{56} + O_M(\beta^{57});
+\]
+in particular, $\langle u(U_\gamma) \rangle_{3,M,\beta} < 0$ for all sufficiently small $\beta > 0$.
+\end{corollary}
+
+\begin{remark}[Scope of the threshold $\beta_0(M)$ and open directions]
+\label{rem:scope}
+The explicit threshold $\beta_0(M)$ constructed in Section~\ref{sec:strong-coupling} uses an elementary finite-volume Lagrange remainder bound with $K = |\mathcal{P}(\Lambda_M)| + 1 = 6M^4 + 1$, and therefore decays rapidly with the lattice volume $M$.
+Accordingly, Theorem~\ref{thm:main} establishes an unconditional finite-volume counterexample on every periodic hypercubic torus $\Lambda_M$ with $M \ge 63$, and does \emph{not} claim a volume-uniform or infinite-volume threshold.
+Upgrading the finite-volume Taylor remainder to a volume-uniform polymer cluster expansion (as done in~\cite{eriksson2026} for $\SU(2)$) to pass to the infinite-volume Gibbs state on $\Z^4$ and locating the weak-coupling sign-reversal coupling where $\langle u(U_\gamma)\rangle_{3,M,\beta}$ crosses zero toward $+1$ as $\beta \to \infty$ are natural open directions left for future work.
+\end{remark}
+
+\subsection{Outline of the proof}
+
+Section~\ref{sec:model} sets up the four-dimensional $\SU(3)$ Wilson model, simple closed loops, and the fluctuation--dissipation identity $\frac{d}{d\beta}\langle F\rangle_{3,M,\beta} = \sum_{Q \in \mathcal{P}(\Lambda_M)} \Cov_{3,M,\beta}(F, u(U_Q))$.
+Section~\ref{sec:haar} gives completely elementary, representation-theory-free proofs of the $\SU(3)$ quadratic Haar identities, the cubic determinantal sign law~\eqref{eq:cubic-sign}, the $\Z_3$ center link-twist vanishing lemma, and the multi-trace merge, split, and seam-evaluation rules.
+Section~\ref{sec:surface} introduces the $62$-link witness loop $C_4^{(3)}$ and its $56$-plaquette $\Z_3$ spanning surface $\Sigma_4^{(3)}$ inside $B_{4,4}$, proves finite-box minimality and uniqueness via a certified $176$-cochain dual packing ($672 = 12 \times 56$) and a rank-$98$ $\F_3$ RREF elimination on the $100$ tight plaquettes, and lifts uniqueness to every periodic torus $\Lambda_M$ ($M \ge 63$) by avoiding-cut clamped unwrapping and $3$D hyperplane slice deletion.
+Section~\ref{sec:moments} combines $\Z_3$ flux vanishing, global surface uniqueness, and a $119$-step multi-trace sewing reduction to prove Theorem~\ref{thm:leading}.
+Section~\ref{sec:strong-coupling} derives the elementary exponential Taylor remainder bound and proves Theorem~\ref{thm:main} and Corollary~\ref{cor:asymptotic}.
+Section~\ref{sec:formalization} documents the machine-checked Lean~4 formalization.
+
+\section{Lattice Model, Holonomies, and Fluctuation--Dissipation}
+\label{sec:model}
+
+Let $\SU(3) := \{g \in M_3(\C) : g^* g = I_3,\; \det(g) = 1\}$ equipped with the subspace topology inherited from $M_3(\C) \cong \C^9$.
+Since $\SU(3)$ is closed and bounded (every entry of a unitary matrix has modulus at most $1$), it is a compact Hausdorff topological group and carries a unique normalized bi-invariant Haar probability measure $\mu_{\SU(3)}$.
+Setting $\omega := -\frac{1}{2} + \frac{\sqrt{3}}{2}i \in \C$, the center of $\SU(3)$ is $Z(\SU(3)) = \{\omega^k I_3 : k \in \Z_3\}$, where $\Z_3 := \Z/3\Z$, $\omega^3 = 1$, and $\omega^k = 1 \iff k = 0$ in $\Z_3$.
+
+Fix an integer $M \ge 1$ and write $\Lambda_M := (\Z/M\Z)^4$.
+For $x \in \Lambda_M$ and $\mu \in \{0,1,2,3\}$, let $x + e_\mu \in \Lambda_M$ denote the site obtained by adding $1 \pmod M$ to the $\mu$-th coordinate of $x$.
+A \emph{directed link} is a pair $e = (x, \mu) \in E(\Lambda_M) = \Lambda_M \times \{0,1,2,3\}$.
+An \emph{oriented link step} is a pair $(e, \sigma) \in E(\Lambda_M) \times \{+,-\}$, with initial and terminal sites
+\[
+  \mathrm{start}(e, +) = x, \quad \mathrm{end}(e, +) = x + e_\mu, \qquad
+  \mathrm{start}(e, -) = x + e_\mu, \quad \mathrm{end}(e, -) = x,
+\]
+and single-step holonomy $U(e, +) := U(e)$ and $U(e, -) := U(e)^{-1}$ for $U \in \mathcal{U}_M = \SU(3)^{E(\Lambda_M)}$.
+For an ordered list of oriented link steps $w = [(e_1, \sigma_1), \dots, (e_r, \sigma_r)]$, its ordered holonomy is
+\[
+  U_w := \prod_{j=1}^r U(e_j, \sigma_j) \in \SU(3),
+\]
+and its normalized real Wilson observable is $u(U_w) := \frac{1}{3}\RePart\Tr(U_w)$.
+Because $|g_{ii}| \le 1$ for every $g \in \SU(3)$ and $i \in \{0,1,2\}$, we have $|\RePart\Tr(g)| \le 3$ and hence $|u(U_w)| \le 1$ for every $U \in \mathcal{U}_M$ and every word $w$.
+
+\begin{definition}[Simple closed lattice loop]
+\label{def:simple-loop}
+A finite sequence $\gamma = [(e_1, \sigma_1), \dots, (e_r, \sigma_r)]$ of oriented link steps on $\Lambda_M$ is a \emph{closed lattice loop} if $r \ge 1$, $\mathrm{end}(e_j, \sigma_j) = \mathrm{start}(e_{j+1}, \sigma_{j+1})$ for $1 \le j < r$, and $\mathrm{end}(e_r, \sigma_r) = \mathrm{start}(e_1, \sigma_1)$.
+It is a \emph{simple closed lattice loop} if, in addition, the $r$ initial sites $\mathrm{start}(e_1, \sigma_1), \dots, \mathrm{start}(e_r, \sigma_r)$ are pairwise distinct and the $r$ underlying undirected links $e_1, \dots, e_r$ are pairwise distinct.
+\end{definition}
+
+For each elementary plaquette $p = (x, \mu, \nu) \in \mathcal{P}(\Lambda_M)$ ($0 \le \mu < \nu < 4$), its positively and negatively oriented boundary words are
+\begin{align*}
+  \partial^+ p &:= [((x,\mu), +),\; ((x+e_\mu,\nu), +),\; ((x+e_\nu,\mu), -),\; ((x,\nu), -)],\\
+  \partial^- p &:= [((x,\nu), +),\; ((x+e_\nu,\mu), +),\; ((x+e_\mu,\nu), -),\; ((x,\mu), -)],
+\end{align*}
+so that $U_{\partial^+ p} = U_p$ and $U_{\partial^- p} = U_p^{-1}$.
+Canceling the configuration-independent constant $\exp(-\beta |\mathcal{P}(\Lambda_M)|)$ from numerator and denominator of the Gibbs expectation yields the shifted representation
+\begin{equation}
+\label{eq:shifted-exp}
+  \langle F \rangle_{3,M,\beta}
+  = \frac{\int_{\mathcal{U}_M} F(U)\, e^{\beta H(U)}\,d\mu_M(U)}{\widetilde{Z}_{3,M}(\beta)},
+  \qquad
+  \widetilde{Z}_{3,M}(\beta) := \int_{\mathcal{U}_M} e^{\beta H(U)}\,d\mu_M(U) > 0,
+\end{equation}
+where $H(U) = \sum_{p \in \mathcal{P}(\Lambda_M)} u(U_p)$ satisfies $|H(U)| \le |\mathcal{P}(\Lambda_M)|$ uniformly on $\mathcal{U}_M$.
+
+\begin{proposition}[Fluctuation--dissipation identity]
+\label{prop:fluct-diss}
+For every $M \ge 1$, every continuous observable $F \colon \mathcal{U}_M \to \R$, and every $\beta \in \R$, the map $b \mapsto \langle F \rangle_{3,M,b}$ is differentiable at $\beta$ with derivative
+\[
+  \frac{d}{d\beta} \langle F \rangle_{3,M,\beta}
+  = \Cov_{3,M,\beta}(F, H)
+  = \sum_{Q \in \mathcal{P}(\Lambda_M)} \Cov_{3,M,\beta}\bigl(F, u(U_Q)\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Since $\mathcal{U}_M$ is compact and $F$ and $H$ are continuous, there is a constant $C_F \ge 0$ with $|F(U)| \le C_F$ on $\mathcal{U}_M$, and $|H(U)| \le A := |\mathcal{P}(\Lambda_M)|$.
+For every $b$ with $|b - \beta| < 1$ and every $U \in \mathcal{U}_M$,
+\[
+  \left|\frac{\partial}{\partial b}\bigl(F(U)\,e^{b H(U)}\bigr)\right|
+  = \bigl|F(U)\,H(U)\,e^{b H(U)}\bigr|
+  \le C_F A\, e^{(|\beta|+1)A},
+\]
+which is constant and hence integrable on the probability space $(\mathcal{U}_M, \mu_M)$.
+Differentiation under the integral sign therefore applies to both the numerator $I_F(b) := \int F(U)\,e^{b H(U)}\,d\mu_M$ and the denominator $\widetilde{Z}_{3,M}(b) = I_1(b)$, giving $I_F'(\beta) = \int F(U) H(U) e^{\beta H(U)}\,d\mu_M$ and $\widetilde{Z}_{3,M}'(\beta) = \int H(U) e^{\beta H(U)}\,d\mu_M$.
+Since $\widetilde{Z}_{3,M}(\beta) \ge e^{-|\beta| A} > 0$, the quotient rule on~\eqref{eq:shifted-exp} yields
+\[
+  \frac{d}{d\beta}\langle F \rangle_{3,M,\beta}
+  = \frac{I_F'(\beta)}{\widetilde{Z}_{3,M}(\beta)}
+    - \frac{I_F(\beta)}{\widetilde{Z}_{3,M}(\beta)}\,\frac{\widetilde{Z}_{3,M}'(\beta)}{\widetilde{Z}_{3,M}(\beta)}
+  = \langle F H \rangle_{3,M,\beta} - \langle F \rangle_{3,M,\beta}\langle H \rangle_{3,M,\beta}
+  = \Cov_{3,M,\beta}(F, H).
+\]
+Linearity of expectation and covariance over the finite sum $H = \sum_{Q \in \mathcal{P}(\Lambda_M)} u(U_Q)$ gives the stated expansion.
+\end{proof}
+
+\section{Elementary Representation-Theory-Free \texorpdfstring{$\SU(3)$}{SU(3)} Haar Identities}
+\label{sec:haar}
+
+Low-degree polynomial integrals over $\SU(N)$ are classically evaluated via Weingarten calculus or generating functionals~\cite{creutz1978,weingarten1978}.
+For our proof, we require only quadratic trace-sewing/splitting rules and the cubic determinantal identity~\eqref{eq:cubic-sign}.
+We give self-contained, elementary proofs using nothing beyond left/right invariance of $\mu_{\SU(3)}$ under explicit finite-order matrices in $\SU(3)$ and the $3 \times 3$ adjugate identity.
+
+\subsection{Single-link quadratic and cubic \texorpdfstring{$\SU(3)$}{SU(3)} integrals}
+
+Consider the following explicit elements of $\SU(3)$ (each unitary with determinant $1$):
+\begin{itemize}[leftmargin=1.8em]
+  \item For $i_0 \in \{0,1,2\}$, the diagonal reflection $D_{i_0} \in \SU(3)$ with $(D_{i_0})_{aa} = +1$ for $a = i_0$ and $-1$ for $a \neq i_0$.
+  \item For $i_0 \in \{0,1,2\}$, the diagonal phase matrix $E_{i_0} \in \SU(3)$ with $(E_{i_0})_{i_0,i_0} = i$, $(E_{i_0})_{i_0+1,i_0+1} = -i$, and $(E_{i_0})_{i_0+2,i_0+2} = 1$ (indices modulo $3$).
+  \item The cyclic permutation matrix $P \in \SU(3)$ with $P_{a, a+1} = 1$ (indices modulo $3$) and $0$ elsewhere.
+  \item The three signed transpositions $S_{12}, S_{02}, S_{01} \in \SU(3)$, where $S_{ab}$ swaps coordinates $a \leftrightarrow b$ and negates the remaining coordinate (e.g.\ $S_{12} = \diag(-1, 1, 1)$ composed with the $(1,2)$-swap).
+\end{itemize}
+
+\begin{lemma}[Quadratic $\SU(3)$ entry orthogonality and trace sewing/splitting]
+\label{lem:su3-quad}
+For all $i, j, k, l \in \{0,1,2\}$ and all $A, B \in M_3(\C)$,
+\begin{align}
+  \int_{\SU(3)} g_{ij}\,\overline{g_{kl}}\,d\mu_{\SU(3)}(g) &= \frac{1}{3}\,\delta_{ik}\delta_{jl}, \label{eq:entry-orth}\\
+  \int_{\SU(3)} \Tr(Ag)\Tr(g^{-1}B)\,d\mu_{\SU(3)}(g) &= \frac{1}{3}\,\Tr(AB), \label{eq:su3-merge}\\
+  \int_{\SU(3)} \Tr(AgBg^{-1})\,d\mu_{\SU(3)}(g) &= \frac{1}{3}\,\Tr(A)\Tr(B). \label{eq:su3-split}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+If $i \neq k$, left-multiplying $g$ by $D_i \in \SU(3)$ preserves $(D_i g)_{ij} = g_{ij}$ while negating $(D_i g)_{kl} = -g_{kl}$; left Haar invariance gives $I = -I$, so $I = 0$.
+Similarly, if $j \neq l$, right-multiplying $g$ by $D_j \in \SU(3)$ negates $g_{ij}\overline{g_{kl}}$, forcing $I = 0$.
+For $i = k$ and $j = l$, left-multiplying by $P \in \SU(3)$ sends $(Pg)_{aj} = g_{a+1,j}$, so $d_a := \int |g_{aj}|^2\,d\mu_{\SU(3)}(g)$ is independent of $a \in \{0,1,2\}$.
+Unitarity gives $\sum_{a=0}^2 |g_{aj}|^2 = 1$ pointwise, so $3 d_0 = \int 1\,d\mu_{\SU(3)} = 1$, proving~\eqref{eq:entry-orth}.
+
+Since $(g^{-1})_{kl} = \overline{g_{lk}}$ for $g \in \SU(3)$, expanding the matrix traces yields
+\begin{align*}
+  \Tr(Ag)\Tr(g^{-1}B) &= \sum_{i,j,k,l=0}^2 A_{ij} B_{kl}\, g_{ji}\,\overline{g_{kl}},\\
+  \Tr(AgBg^{-1}) &= \sum_{i,j,k,l=0}^2 A_{ij} B_{kl}\, g_{jk}\,\overline{g_{il}}.
+\end{align*}
+Integrating term by term and substituting~\eqref{eq:entry-orth} immediately gives~\eqref{eq:su3-merge} and~\eqref{eq:su3-split}.
+\end{proof}
+
+\begin{theorem}[Cubic $\SU(3)$ determinantal sign law]
+\label{thm:su3-cubic}
+\[
+  \int_{\SU(3)} \Tr(g)\Tr(g^2)\,d\mu_{\SU(3)}(g) = -1.
+\]
+\end{theorem}
+
+\begin{proof}
+For every $A \in M_3(\C)$, direct expansion of the $3 \times 3$ adjugate trace gives the polynomial identity
+\[
+  \Tr(A)^2 - \Tr(A^2) = 2\Tr(\adj(A)).
+\]
+For $g \in \SU(3)$, $\det(g) = 1$ implies $g\adj(g) = I_3$, hence $\adj(g) = g^{-1}$ and therefore $\Tr(g^2) = \Tr(g)^2 - 2\Tr(g^{-1})$.
+Multiplying by $\Tr(g)$ and integrating over $\SU(3)$ gives
+\[
+  \int_{\SU(3)} \Tr(g)\Tr(g^2)\,d\mu_{\SU(3)}(g)
+  = \int_{\SU(3)} \Tr(g)^3\,d\mu_{\SU(3)}(g)
+    - 2\int_{\SU(3)} \Tr(g)\Tr(g^{-1})\,d\mu_{\SU(3)}(g).
+\]
+By~\eqref{eq:su3-merge} with $A = B = I_3$, the second integral equals $\frac{1}{3}\Tr(I_3) = 1$.
+It therefore suffices to prove that $\int_{\SU(3)} \Tr(g)^3\,d\mu_{\SU(3)}(g) = 1$.
+
+Expand $\Tr(g)^3 = \sum_{a,b,c=0}^2 g_{aa} g_{bb} g_{cc}$.
+For each $a \in \{0,1,2\}$, left-multiplying $g$ by $E_a \in \SU(3)$ multiplies $g_{aa}^3$ by $\mathrm{i}^3 = -\mathrm{i}$, so left Haar invariance gives $(1 + \mathrm{i})\int g_{aa}^3\,d\mu_{\SU(3)} = 0$, hence $\int g_{aa}^3\,d\mu_{\SU(3)} = 0$.
+For $a \neq b$, left-multiplying $g$ by $D_a \in \SU(3)$ leaves $g_{aa}^2$ unchanged and negates $g_{bb}$, giving $\int g_{aa}^2 g_{bb}\,d\mu_{\SU(3)} = 0$.
+Only the $6$ terms with $\{a,b,c\} = \{0,1,2\}$ survive, and each equals $J := \int_{\SU(3)} g_{00}g_{11}g_{22}\,d\mu_{\SU(3)}(g)$, so $\int_{\SU(3)} \Tr(g)^3\,d\mu_{\SU(3)}(g) = 6J$.
+
+On the other hand, expanding $\det(g) = 1$ along its $6$ permutation monomials:
+\begin{itemize}[leftmargin=1.8em]
+  \item right-multiplying by $P$ and $P^2$ shows $\int g_{02}g_{10}g_{21} = \int g_{01}g_{12}g_{20} = J$;
+  \item right-multiplying by $S_{12}$, $S_{02}$, and $S_{01}$ shows $\int g_{00}g_{12}g_{21} = \int g_{02}g_{11}g_{20} = \int g_{01}g_{10}g_{22} = -J$.
+\end{itemize}
+Hence $1 = \int_{\SU(3)} \det(g)\,d\mu_{\SU(3)}(g) = 3J - 3(-J) = 6J$, so $\int_{\SU(3)} \Tr(g)^3\,d\mu_{\SU(3)}(g) = 6J = 1$ and consequently $\int_{\SU(3)} \Tr(g)\Tr(g^2)\,d\mu_{\SU(3)}(g) = 1 - 2(1) = -1$.
+\end{proof}
+
+\subsection{Multi-trace integrals, \texorpdfstring{$\Z_3$}{Z\_3} link-twist vanishing, and sewing rules}
+
+For a finite list of oriented link words $\mathcal{W} = [w_1, \dots, w_m]$ on $\Lambda_M$, define the multi-trace observable
+\[
+  \mathcal{T}(U; \mathcal{W}) := \prod_{j=1}^m \Tr(U_{w_j}) \in \C.
+\]
+For any link $e_0 \in E(\Lambda_M)$ and oriented word $w = [(e_1, \sigma_1), \dots, (e_r, \sigma_r)]$, define the $\Z_3$ link flux of $w$ across $e_0$ and the total $\Z_3$ flux of $\mathcal{W}$ across $e_0$ by
+\[
+  \Phi_{e_0}(w) := \sum_{\substack{1 \le j \le r \\ e_j = e_0}} \sigma_j \in \Z_3,
+  \qquad
+  \Phi_{e_0}(\mathcal{W}) := \sum_{j=1}^m \Phi_{e_0}(w_j) \in \Z_3.
+\]
+
+\begin{lemma}[$\Z_3$ center link-twist vanishing]
+\label{lem:z3-vanish}
+If there exists a link $e_0 \in E(\Lambda_M)$ such that $\Phi_{e_0}(\mathcal{W}) \neq 0$ in $\Z_3$, then
+\[
+  \int_{\mathcal{U}_M} \mathcal{T}(U; \mathcal{W})\,d\mu_M(U) = 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Define the configuration $Z \in \mathcal{U}_M$ by $Z(e_0) = \omega I_3 \in Z(\SU(3))$ and $Z(e) = I_3$ for $e \neq e_0$.
+Because $\omega I_3$ is central, replacing $U$ by $Z \cdot U$ multiplies every forward step $(e_0, +)$ by $\omega$ and every backward step $(e_0, -)$ by $\omega^{-1} = \omega^2$, leaving all other steps unchanged.
+Thus $\mathcal{T}(Z \cdot U; \mathcal{W}) = \omega^{\Phi_{e_0}(\mathcal{W})} \mathcal{T}(U; \mathcal{W})$ pointwise.
+By left invariance of the product Haar measure $\mu_M$, the integral $I := \int \mathcal{T}(U; \mathcal{W})\,d\mu_M(U)$ satisfies $(\omega^{\Phi_{e_0}(\mathcal{W})} - 1) I = 0$.
+Since $\Phi_{e_0}(\mathcal{W}) \neq 0$ in $\Z_3$, we have $\omega^{\Phi_{e_0}(\mathcal{W})} \neq 1$, whence $I = 0$.
+\end{proof}
+
+Applying Fubini's theorem to isolate a single link variable $U(e_0) \in \SU(3)$ and invoking Lemma~\ref{lem:su3-quad} and Theorem~\ref{thm:su3-cubic} immediately yields the three multi-trace integration rules below.
+
+\begin{proposition}[Multi-trace merge, split, and final seam rules]
+\label{prop:sewing-rules}
+Let $e_0 \in E(\Lambda_M)$, let $A, B$ be oriented link words, and let $\mathcal{R}$ be a list of oriented link words such that $e_0$ does not appear in $A$, in $B$, or in any word of $\mathcal{R}$.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item \textup{(Merge)}
+  \[
+    \int_{\mathcal{U}_M} \mathcal{T}\bigl(U;\, [A \cdot (e_0, +),\, (e_0, -) \cdot B] \mathbin{\Vert} \mathcal{R}\bigr)\,d\mu_M(U)
+    = \frac{1}{3} \int_{\mathcal{U}_M} \mathcal{T}\bigl(U;\, [A \cdot B] \mathbin{\Vert} \mathcal{R}\bigr)\,d\mu_M(U).
+  \]
+  \item \textup{(Split)}
+  \[
+    \int_{\mathcal{U}_M} \mathcal{T}\bigl(U;\, [A \cdot (e_0, +) \cdot B \cdot (e_0, -)] \mathbin{\Vert} \mathcal{R}\bigr)\,d\mu_M(U)
+    = \frac{1}{3} \int_{\mathcal{U}_M} \mathcal{T}\bigl(U;\, [A,\, B] \mathbin{\Vert} \mathcal{R}\bigr)\,d\mu_M(U).
+  \]
+  \item \textup{(Cubic seam evaluation)} For any oriented word $w_0 = (e_0, \sigma_0) \cdot t$ whose initial link $e_0$ does not occur in $t$,
+  \[
+    \int_{\mathcal{U}_M} \mathcal{T}\bigl(U;\, [w_0 \cdot w_0,\, w_0]\bigr)\,d\mu_M(U) = -1.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Splitting the product measure $\mu_M$ into $\mu_{\SU(3)}$ on coordinate $e_0$ and the product Haar measure on the remaining links $E(\Lambda_M) \setminus \{e_0\}$, parts~(i) and~(ii) follow directly from integrating out $g = U(e_0)$ via~\eqref{eq:su3-merge} and~\eqref{eq:su3-split} with $U_A, U_B$, and $\mathcal{T}(U; \mathcal{R})$ held fixed.
+For~(iii), with $T := U_t \in \SU(3)$ independent of $g = U(e_0)$, the inner integral over $g \in \SU(3)$ is $\int_{\SU(3)} \Tr(X)\Tr(X^2)\,d\mu_{\SU(3)}(g)$ where $X = gT$ if $\sigma_0 = +$ and $X = g^{-1}T$ if $\sigma_0 = -$.
+By right invariance (and inversion invariance $g \mapsto g^{-1}$ when $\sigma_0 = -$) of $\mu_{\SU(3)}$, this inner integral equals $\int_{\SU(3)} \Tr(X)\Tr(X^2)\,d\mu_{\SU(3)}(X) = -1$ by Theorem~\ref{thm:su3-cubic}.
+Integrating the constant $-1$ over the remaining probability space gives $-1$.
+\end{proof}
+
+\section{The Witness Loop \texorpdfstring{$C_4^{(3)}$}{C\_4\^{}(3)}, Its Spanning Surface \texorpdfstring{$\Sigma_4^{(3)}$}{Sigma\_4\^{}(3)}, and Global \texorpdfstring{$\Z_3$}{Z\_3} Minimal-Surface Uniqueness}
+\label{sec:surface}
+
+\subsection{Explicit geometry of \texorpdfstring{$C_4^{(3)}$}{C\_4\^{}(3)} and \texorpdfstring{$\Sigma_4^{(3)}$}{Sigma\_4\^{}(3)} inside \texorpdfstring{$B_{4,4}$}{B\_\{4,4\}}}
+
+Consider the finite four-dimensional coordinate box
+\[
+  B_{4,4} := \{0,1,2,3,4\} \times \{0,1,2,3,4,5,6\} \times \{0,1,2\} \times \{0,1,2\} \subset \Z^4,
+\]
+with coordinate upper bounds $(m_0, m_1, m_2, m_3) := (4, 6, 2, 2)$.
+A box link $(x, \mu)$ is valid in $B_{4,4}$ if $x \in B_{4,4}$ and $x_\mu + 1 \le m_\mu$; a box plaquette $(x, (\mu,\nu))$ ($0 \le \mu < \nu < 4$) is valid in $B_{4,4}$ if $x \in B_{4,4}$, $x_\mu + 1 \le m_\mu$, and $x_\nu + 1 \le m_\nu$.
+Direct counting gives $315$ sites, $942$ valid links, and $1{,}052$ valid plaquettes in $B_{4,4}$.
+Whenever $M \ge 8$, reduction modulo $M$ embeds the sites, valid links, and valid plaquettes of $B_{4,4}$ injectively into $\Lambda_M = (\Z/M\Z)^4$, $E(\Lambda_M)$, and $\mathcal{P}(\Lambda_M)$, respectively.
+
+Table~\ref{tab:loop} lists the $62$ consecutive oriented link steps of our witness loop $\gamma = C_4^{(3)} \subset B_{4,4}$, starting and ending at $(0,1,1,2)$.
+Table~\ref{tab:surface} lists the $56$ oriented plaquettes forming the $\Z_3$ $2$-chain $\Sigma_4^{(3)} \subset B_{4,4}$, where each entry $(x; (\mu,\nu), \pm)$ carries coefficient $\pm 1 \in \Z_3$.
+
+\begin{table}[htbp]
+\centering
+\caption{The $62$ consecutive oriented link steps of the simple closed witness loop $C_4^{(3)} \subset B_{4,4}$. Each entry $(x_0,x_1,x_2,x_3;\,\mu,+)$ traverses the link from $x$ to $x+e_\mu$, and $(x_0,x_1,x_2,x_3;\,\mu,-)$ traverses it from $x+e_\mu$ to $x$.}
+\label{tab:loop}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}rl@{\hspace{1.0em}}rl@{\hspace{1.0em}}rl@{\hspace{1.0em}}rl@{}}
+\toprule
+\# & Step & \# & Step & \# & Step & \# & Step \\
+\midrule
+1 & $(0,1,1,2;\,0,+)$ & 17 & $(0,2,2,1;\,1,-)$ & 33 & $(1,5,0,1;\,0,-)$ & 49 & $(4,3,2,1;\,1,+)$ \\
+2 & $(1,1,1,2;\,0,+)$ & 18 & $(0,1,2,1;\,1,-)$ & 34 & $(0,5,0,1;\,0,-)$ & 50 & $(4,4,2,1;\,1,+)$ \\
+3 & $(2,1,1,2;\,0,+)$ & 19 & $(0,1,2,1;\,0,+)$ & 35 & $(0,4,0,1;\,1,-)$ & 51 & $(3,5,2,1;\,0,-)$ \\
+4 & $(3,1,1,2;\,0,+)$ & 20 & $(1,0,2,1;\,1,-)$ & 36 & $(0,3,0,1;\,1,-)$ & 52 & $(3,5,2,1;\,1,+)$ \\
+5 & $(4,1,1,2;\,1,+)$ & 21 & $(1,0,1,1;\,2,-)$ & 37 & $(0,2,0,1;\,1,-)$ & 53 & $(2,6,2,1;\,0,-)$ \\
+6 & $(4,2,1,2;\,1,+)$ & 22 & $(1,0,1,1;\,0,+)$ & 38 & $(0,1,0,1;\,1,-)$ & 54 & $(2,6,2,1;\,3,+)$ \\
+7 & $(4,3,1,2;\,1,+)$ & 23 & $(2,0,1,1;\,0,+)$ & 39 & $(0,1,0,0;\,3,-)$ & 55 & $(2,6,1,2;\,2,-)$ \\
+8 & $(4,4,1,2;\,1,+)$ & 24 & $(3,0,0,1;\,2,-)$ & 40 & $(0,1,0,0;\,2,+)$ & 56 & $(1,6,1,2;\,0,-)$ \\
+9 & $(3,5,1,2;\,0,-)$ & 25 & $(3,0,0,1;\,1,+)$ & 41 & $(0,1,1,0;\,0,+)$ & 57 & $(1,5,1,2;\,1,-)$ \\
+10 & $(2,5,1,2;\,0,-)$ & 26 & $(3,1,0,1;\,0,+)$ & 42 & $(1,1,1,0;\,0,+)$ & 58 & $(0,5,1,2;\,0,-)$ \\
+11 & $(2,5,1,2;\,2,+)$ & 27 & $(4,1,0,1;\,1,+)$ & 43 & $(2,1,1,0;\,2,+)$ & 59 & $(0,4,1,2;\,1,-)$ \\
+12 & $(2,5,2,1;\,3,-)$ & 28 & $(4,2,0,1;\,1,+)$ & 44 & $(2,1,2,0;\,3,+)$ & 60 & $(0,3,1,2;\,1,-)$ \\
+13 & $(1,5,2,1;\,0,-)$ & 29 & $(4,3,0,1;\,1,+)$ & 45 & $(2,1,2,1;\,0,+)$ & 61 & $(0,2,1,2;\,1,-)$ \\
+14 & $(0,5,2,1;\,0,-)$ & 30 & $(4,4,0,1;\,1,+)$ & 46 & $(3,1,2,1;\,0,+)$ & 62 & $(0,1,1,2;\,1,-)$ \\
+15 & $(0,4,2,1;\,1,-)$ & 31 & $(3,5,0,1;\,0,-)$ & 47 & $(4,1,2,1;\,1,+)$ &  &  \\
+16 & $(0,3,2,1;\,1,-)$ & 32 & $(2,5,0,1;\,0,-)$ & 48 & $(4,2,2,1;\,1,+)$ &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{The $56$ oriented plaquettes of the unique minimal $\Z_3$ spanning $2$-chain $\Sigma_4^{(3)} \subset B_{4,4}$. Entry $(x_0,x_1,x_2,x_3;\,(\mu,\nu),+)$ carries coefficient $+1 \in \Z_3$ (holonomy $U_p$), and $(x_0,x_1,x_2,x_3;\,(\mu,\nu),-)$ carries coefficient $-1 \equiv 2 \in \Z_3$ (holonomy $U_p^{-1}$).}
+\label{tab:surface}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}rl@{\hspace{0.7em}}rl@{\hspace{0.7em}}rl@{\hspace{0.7em}}rl@{}}
+\toprule
+\# & Plaquette & \# & Plaquette & \# & Plaquette & \# & Plaquette \\
+\midrule
+1 & $(0,1,0,0;\,(2,3),-)$ & 15 & $(0,4,1,1;\,(1,2),-)$ & 29 & $(2,1,1,0;\,(2,3),-)$ & 43 & $(3,5,1,1;\,(0,2),-)$ \\
+2 & $(0,1,0,1;\,(1,2),+)$ & 16 & $(0,4,1,1;\,(1,3),-)$ & 30 & $(2,1,1,1;\,(0,2),+)$ & 44 & $(3,5,1,1;\,(0,3),-)$ \\
+3 & $(0,1,1,0;\,(0,3),-)$ & 17 & $(0,5,0,1;\,(0,2),+)$ & 31 & $(2,1,1,1;\,(0,3),+)$ & 45 & $(4,1,0,1;\,(1,2),-)$ \\
+4 & $(0,1,1,1;\,(0,2),+)$ & 18 & $(0,5,1,1;\,(0,2),-)$ & 32 & $(2,5,0,1;\,(0,2),+)$ & 46 & $(4,1,1,1;\,(1,2),+)$ \\
+5 & $(0,1,1,1;\,(0,3),+)$ & 19 & $(0,5,1,1;\,(0,3),-)$ & 33 & $(2,5,1,1;\,(0,2),-)$ & 47 & $(4,1,1,1;\,(1,3),+)$ \\
+6 & $(0,1,1,1;\,(1,2),-)$ & 20 & $(1,0,1,1;\,(0,1),-)$ & 34 & $(2,5,1,1;\,(0,3),-)$ & 48 & $(4,2,0,1;\,(1,2),-)$ \\
+7 & $(0,1,1,1;\,(1,3),-)$ & 21 & $(1,0,1,1;\,(1,2),-)$ & 35 & $(2,5,1,2;\,(1,2),+)$ & 49 & $(4,2,1,1;\,(1,2),+)$ \\
+8 & $(0,2,0,1;\,(1,2),+)$ & 22 & $(1,1,1,0;\,(0,3),-)$ & 36 & $(2,5,2,1;\,(0,1),-)$ & 50 & $(4,2,1,1;\,(1,3),+)$ \\
+9 & $(0,2,1,1;\,(1,2),-)$ & 23 & $(1,1,1,1;\,(0,3),+)$ & 37 & $(2,5,2,1;\,(1,3),-)$ & 51 & $(4,3,0,1;\,(1,2),-)$ \\
+10 & $(0,2,1,1;\,(1,3),-)$ & 24 & $(1,5,0,1;\,(0,2),+)$ & 38 & $(3,0,0,1;\,(1,2),-)$ & 52 & $(4,3,1,1;\,(1,2),+)$ \\
+11 & $(0,3,0,1;\,(1,2),+)$ & 25 & $(1,5,1,1;\,(0,2),-)$ & 39 & $(3,1,0,1;\,(0,2),-)$ & 53 & $(4,3,1,1;\,(1,3),+)$ \\
+12 & $(0,3,1,1;\,(1,2),-)$ & 26 & $(1,5,1,1;\,(0,3),-)$ & 40 & $(3,1,1,1;\,(0,2),+)$ & 54 & $(4,4,0,1;\,(1,2),-)$ \\
+13 & $(0,3,1,1;\,(1,3),-)$ & 27 & $(1,5,1,2;\,(0,1),-)$ & 41 & $(3,1,1,1;\,(0,3),+)$ & 55 & $(4,4,1,1;\,(1,2),+)$ \\
+14 & $(0,4,0,1;\,(1,2),+)$ & 28 & $(2,0,1,1;\,(0,1),-)$ & 42 & $(3,5,0,1;\,(0,2),+)$ & 56 & $(4,4,1,1;\,(1,3),+)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Simplicity of $C_4^{(3)}$ and incidence geometry of $\Sigma_4^{(3)}$]
+\label{prop:geom}
+For every $M \ge 8$, the embedded loop $\gamma = C_4^{(3)} \subset \Lambda_M$ is a simple closed lattice loop of length $62$.
+The $56$-plaquette $\Z_3$ $2$-chain $\Sigma_4^{(3)}$ satisfies $\Phi_e(\gamma) + (\partial_{\mathrm{torus}}\Sigma_4^{(3)})(e) = 0$ in $\Z_3$ for every link $e \in E(\Lambda_M)$.
+Its $56 \times 4 = 224$ plaquette-edge incidences partition exactly into:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $62$ witness-boundary links, each appearing once in $\Sigma_4^{(3)}$ with orientation opposite to $\gamma$ ($62$ incidences);
+  \item $57$ interior two-plaquette links, each appearing twice in $\Sigma_4^{(3)}$ with opposite orientations ($114$ incidences);
+  \item $16$ triple-junction seam links forming the $4 \times 4$ planar rectangle
+  \[
+    w_0 = \partial\bigl([0,4] \times [1,5] \times \{1\} \times \{1\}\bigr),
+  \]
+  each appearing three times in $\Sigma_4^{(3)}$ with identical orientation ($48$ incidences) and zero times in $\gamma$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All $62$ steps in Table~\ref{tab:loop} lie in $B_{4,4}$, chain consecutively with $\mathrm{end}(\text{step } k) = \mathrm{start}(\text{step } k+1)$ (wrapping $62 \to 1$ at $(0,1,1,2)$), and have $62$ pairwise distinct start sites and $62$ pairwise distinct undirected box links.
+Since reduction modulo $M$ is injective on $B_{4,4}$ for $M \ge 8$, the embedded walk is a simple closed loop on $\Lambda_M$.
+Direct tally of the $4$ oriented boundary links of each of the $56$ plaquettes in Table~\ref{tab:surface} confirms the exact incidence partition $62 + 114 + 48 = 224$, cancellation along every witness-boundary and interior link, and multiplicity $3 \equiv 0 \pmod 3$ along the $16$ links of $w_0$.
+In the Lean~4 formalization, both simplicity and boundary cancellation in $B_{4,4}$ are verified directly by kernel definitional reduction (Section~\ref{sec:formalization}).
+\end{proof}
+
+Along thirteen of the sixteen links of the planar $4 \times 4$ rectangle $w_0$ in the $(x_0, x_1)$-plane at $(x_2, x_3) = (1, 1)$, the three incident plaquettes of $\Sigma_4^{(3)}$ extend in the transverse directions $(-e_2, +e_2, +e_3)$; along the remaining three seam links $(0,1,1,1;\,0)$, $(1,1,1,1;\,0)$, and $(2,1,1,1;\,0)$, the incident plaquettes follow the modified local incidence patterns specified directly by Table~\ref{tab:surface}.
+Together with the $8$ plaquettes of $\Sigma_4^{(3)}$ not incident to $w_0$, this four-dimensional bridge geometry connects the outer boundary into the single simple closed $62$-link loop $C_4^{(3)}$ while routing the three sheets around $w_0$ into the $(2+1)$-cycle trace pairing $[w_0^2, w_0]$ established explicitly in Section~\ref{sec:moments}.
+
+\subsection{Finite-box \texorpdfstring{$\Z_3$}{Z\_3} minimality and uniqueness in \texorpdfstring{$B_{4,4}$}{B\_\{4,4\}}}
+
+Let $\mathcal{P}_{\mathrm{box}}$ and $E_{\mathrm{box}}$ denote the sets of $1{,}052$ valid plaquettes and $942$ valid links of $B_{4,4}$.
+For a $\Z_3$ $2$-chain $S \colon \mathcal{P}_{\mathrm{box}} \to \Z_3$, its box boundary $\partial_{\mathrm{box}} S \colon E_{\mathrm{box}} \to \Z_3$ is given by $(\partial_{\mathrm{box}} S)(e) = \sum_{p \in \mathcal{P}_{\mathrm{box}}} S(p)\,\varepsilon(p, e)$, where $\varepsilon(p, e) \in \{0, +1, -1\} \subset \Z_3$ is the oriented incidence of $\partial^+ p$ on $e$.
+Write $c_\gamma \colon E_{\mathrm{box}} \to \Z_3$ for the $\Z_3$ link flux of $C_4^{(3)}$, so that $c_\gamma + \partial_{\mathrm{box}} \Sigma_4^{(3)} = 0$.
+
+\begin{theorem}[Finite-box $\Z_3$ minimal-surface uniqueness]
+\label{thm:box-unique}
+Every $\Z_3$ $2$-chain $S \colon \mathcal{P}_{\mathrm{box}} \to \Z_3$ satisfying $c_\gamma + \partial_{\mathrm{box}} S = 0$ on $E_{\mathrm{box}}$ obeys $|\supp(S)| \ge 56$, with equality $|\supp(S)| = 56$ if and only if $S = \Sigma_4^{(3)}$.
+\end{theorem}
+
+\begin{proof}
+We combine a certified integral dual packing with an exact $\F_3$ reduced row-echelon elimination on the tight plaquette set.
+
+\emph{Step 1: Dual packing lower bound and complementary slackness.}
+For any subset $C \subseteq E_{\mathrm{box}}$ (viewed as a $\{0,1\}$-valued $\Z_3$ $1$-cochain), its $\Z_3$ coboundary $\delta C \colon \mathcal{P}_{\mathrm{box}} \to \Z_3$ is $(\delta C)(p) := \sum_{e \in C} \varepsilon(p, e)$.
+By discrete Stokes' theorem (adjointness of $\partial_{\mathrm{box}}$ and $\delta$),
+\[
+  \sum_{e \in C} (\partial_{\mathrm{box}} S)(e)
+  = \sum_{p \in \mathcal{P}_{\mathrm{box}}} (\delta C)(p)\, S(p).
+\]
+In particular, if $\sum_{e \in C} (\partial_{\mathrm{box}} \Sigma_4^{(3)})(e) \neq 0$ in $\Z_3$, then for every $S$ with $\partial_{\mathrm{box}} S = -c_\gamma = \partial_{\mathrm{box}} \Sigma_4^{(3)}$ we have $\sum_{p \in \supp(\delta C)} (\delta C)(p) S(p) \neq 0$, which forces $\supp(S) \cap \supp(\delta C) \neq \emptyset$, i.e.,
+\[
+  \sum_{p \in \mathcal{P}_{\mathrm{box}}} \mathbf{1}_{p \in \supp(\delta C)}\,\mathbf{1}_{S(p) \neq 0} \ge 1.
+\]
+
+The certificate table in the formalization exhibits $176$ sparse subsets $C_1, \dots, C_{176} \subseteq E_{\mathrm{box}}$ (each of cardinality between $1$ and $20$) together with positive integer weights $w_1, \dots, w_{176} \in \N$ satisfying three kernel-checked identities:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.2em]
+  \item $\sum_{e \in C_r} (\partial_{\mathrm{box}} \Sigma_4^{(3)})(e) \neq 0$ in $\Z_3$ for all $1 \le r \le 176$;
+  \item $\sum_{r=1}^{176} w_r = 672 = 12 \times 56$;
+  \item defining the accumulated plaquette capacity $W(p) := \sum_{r : p \in \supp(\delta C_r)} w_r$, we have $W(p) \le 12$ for all $p \in \mathcal{P}_{\mathrm{box}}$, with $W(p) = 12$ on an explicit set $\mathcal{T} \subset \mathcal{P}_{\mathrm{box}}$ of exactly $100$ \emph{tight} plaquettes (which contains all $56$ plaquettes of $\Sigma_4^{(3)}$) and $W(p) \le 11$ on the remaining $952$ plaquettes.
+\end{enumerate}
+Summing the weighted hitting inequalities over $r = 1, \dots, 176$ yields
+\begin{equation}
+\label{eq:packing-ineq}
+  672 = \sum_{r=1}^{176} w_r
+  \le \sum_{p \in \mathcal{P}_{\mathrm{box}}} W(p)\,\mathbf{1}_{S(p) \neq 0}
+  \le 12\,|\supp(S)|,
+\end{equation}
+so $|\supp(S)| \ge 672 / 12 = 56$.
+Moreover, if $|\supp(S)| = 56$, then equality must hold throughout~\eqref{eq:packing-ineq}, so no plaquette $p \notin \mathcal{T}$ (where $W(p) \le 11 < 12$) can lie in $\supp(S)$; hence $\supp(S) \subseteq \mathcal{T}$.
+
+\emph{Step 2: $\F_3$ RREF elimination on $\mathcal{T}$ and $8$-point kernel exhaustion.}
+Assume $|\supp(S)| = 56$, and set $\Delta := S - \Sigma_4^{(3)} \colon \mathcal{P}_{\mathrm{box}} \to \Z_3$.
+Then $\supp(\Delta) \subseteq \mathcal{T}$ and $\partial_{\mathrm{box}} \Delta = 0$.
+Partition $\mathcal{T}$ into two free plaquettes
+\[
+  p_{\mathrm{free},0} := (3,5,1,2;\,(1,2)), \qquad p_{\mathrm{free},1} := (3,5,2,1;\,(1,3))
+\]
+and $98$ pivot plaquettes $\mathcal{T}_{\mathrm{piv}} = \mathcal{T} \setminus \{p_{\mathrm{free},0}, p_{\mathrm{free},1}\}$.
+For each pivot $p_j \in \mathcal{T}_{\mathrm{piv}}$ ($1 \le j \le 98$), the formalization provides an explicit $\F_3$-weighted $1$-cochain $\alpha_j \colon E_{\mathrm{box}} \to \Z_3$ and coefficients $c_{j,0}, c_{j,1} \in \Z_3$ whose coboundary restricted to $\mathcal{T}$ equals
+\[
+  (\delta \alpha_j)(p) = \begin{cases}
+    1 & \text{if } p = p_j,\\
+    c_{j,0} & \text{if } p = p_{\mathrm{free},0},\\
+    c_{j,1} & \text{if } p = p_{\mathrm{free},1},\\
+    0 & \text{if } p \in \mathcal{T} \setminus \{p_j, p_{\mathrm{free},0}, p_{\mathrm{free},1}\}.
+  \end{cases}
+\]
+Pairing $\alpha_j$ with $\partial_{\mathrm{box}} \Delta = 0$ and using $\supp(\Delta) \subseteq \mathcal{T}$ gives
+\[
+  \Delta(p_j) + c_{j,0}\,\Delta(p_{\mathrm{free},0}) + c_{j,1}\,\Delta(p_{\mathrm{free},1}) = 0
+  \qquad (1 \le j \le 98).
+\]
+Thus $S = \Sigma_4^{(3)} + \Delta$ is completely determined on $\mathcal{P}_{\mathrm{box}}$ by the pair $(a_0, a_1) := (\Delta(p_{\mathrm{free},0}), \Delta(p_{\mathrm{free},1})) \in \Z_3^2$.
+Evaluating the support cardinality of the resulting candidate $S_{(a_0, a_1)}$ on $\mathcal{T}$ for all $8$ nonzero pairs $(a_0, a_1) \in \Z_3^2 \setminus \{(0,0)\}$ gives:
+\[
+  \begin{array}{cccccccc}
+    (0,1) \mapsto 60, & (0,2) \mapsto 58, & (1,0) \mapsto 60, & (1,1) \mapsto 63,\\
+    (1,2) \mapsto 60, & (2,0) \mapsto 61, & (2,1) \mapsto 63, & (2,2) \mapsto 62,
+  \end{array}
+\]
+every one of which is strictly greater than $56$.
+Therefore $(a_0, a_1) = (0, 0)$, whence $\Delta = 0$ and $S = \Sigma_4^{(3)}$.
+\end{proof}
+
+\subsection{Periodic-torus lifting and global uniqueness for all \texorpdfstring{$M \ge 63$}{M >= 63}}
+
+For $M \ge 1$ and a $\Z_3$ $2$-chain $S \colon \mathcal{P}(\Lambda_M) \to \Z_3$, define its torus boundary $(\partial_{\mathrm{torus}} S)(e) := \sum_{p \in \mathcal{P}(\Lambda_M)} S(p)\,\varepsilon_M(p, e)$, where $\varepsilon_M(p, e) := \Phi_e(\partial^+ p) \in \Z_3$.
+For $M \ge 8$, write $\Sigma_{4,M}^{(3)} \colon \mathcal{P}(\Lambda_M) \to \Z_3$ for the image of $\Sigma_4^{(3)}$ under the canonical embedding $B_{4,4} \hookrightarrow \Lambda_M$.
+
+\begin{theorem}[Global periodic-torus $\Z_3$ minimal-surface uniqueness]
+\label{thm:torus-unique}
+For every $M \ge 63$, every $\Z_3$ $2$-chain $S \colon \mathcal{P}(\Lambda_M) \to \Z_3$ satisfying
+\[
+  \Phi_e(\gamma) + (\partial_{\mathrm{torus}} S)(e) = 0 \qquad \text{for all } e \in E(\Lambda_M)
+\]
+obeys $|\supp(S)| \ge 56$.
+Moreover, $|\supp(S)| \le 56$ implies $S = \Sigma_{4,M}^{(3)}$.
+\end{theorem}
+
+\begin{proof}
+We establish the lower bound first and then global uniqueness.
+
+\emph{Step 1: Avoiding cuts and clamped unwrapping.}
+Suppose $|\supp(S)| \le 56$.
+For each coordinate axis $d \in \{0,1,2,3\}$, consider the set of forbidden residues
+\[
+  \mathrm{Bad}_d := \{0,1,2,3,4,5\} \cup \{p.\mathrm{site}_d : p \in \supp(S)\} \subset \Z/M\Z,
+\]
+where $p.\mathrm{site}_d$ denotes the $d$-th coordinate of the base vertex $x$ of $p = (x,\mu,\nu)$.
+Then $|\mathrm{Bad}_d| \le 6 + 56 = 62 < 63 \le M$, so by the pigeonhole principle there exists a branch-cut residue $h_d \in (\Z/M\Z) \setminus \mathrm{Bad}_d$.
+For each $d \in \{0,1,2,3\}$ and $z \in \Z/M\Z$, define the unwrapped integer coordinate $\mathrm{unwrap}_{h_d}(z) \in \{0,\dots,M-1\}$ as the unique representative of $z - (h_d + 1) \pmod M$ in $\{0,\dots,M-1\}$, and define the clamped coordinate
+\[
+  \kappa_d(z) := \min\bigl(m_d,\; \max\bigl(0,\, \mathrm{unwrap}_{h_d}(z) - \mathrm{unwrap}_{h_d}(0)\bigr)\bigr) \in \{0, \dots, m_d\}
+\]
+(where $\mathrm{unwrap}_{h_d}(z) - \mathrm{unwrap}_{h_d}(0)$ is truncated at $0$ below and $m_d$ above).
+Because $h_d \notin \{0,1,2,3,4,5\}$, the consecutive steps $0 \to 1 \to \dots \to m_d$ (note $m_d \le 6$) never cross the branch cut $h_d \to h_d + 1$, so $\mathrm{unwrap}_{h_d}(k) = \mathrm{unwrap}_{h_d}(0) + k$ and $\kappa_d(k) = k$ for every $0 \le k \le m_d$.
+Moreover, for every $z \neq h_d$ we have $\mathrm{unwrap}_{h_d}(z+1) = \mathrm{unwrap}_{h_d}(z) + 1$, yielding the step dichotomy:
+\begin{itemize}[leftmargin=1.8em]
+  \item either $\kappa_d(z+1) = \kappa_d(z) + 1$, which occurs if and only if $z = k \pmod M$ for some $0 \le k < m_d$ (with $\kappa_d(z) = k$),
+  \item or $\kappa_d(z+1) = \kappa_d(z)$ (the step collapses to a single box coordinate).
+\end{itemize}
+
+Define the partial clamping maps $\kappa_E \colon E(\Lambda_M) \rightharpoonup E_{\mathrm{box}}$ and $\kappa_{\mathcal{P}} \colon \mathcal{P}(\Lambda_M) \rightharpoonup \mathcal{P}_{\mathrm{box}}$ by mapping a link $(x,\mu)$ to $(\kappa(x),\mu)$ when $\kappa_\mu(x_\mu+1) = \kappa_\mu(x_\mu)+1$ (and undefined otherwise), and mapping a plaquette $p = (x,\mu,\nu)$ to $(\kappa(x), (\mu,\nu))$ when both $\kappa_\mu(x_\mu+1) = \kappa_\mu(x_\mu)+1$ and $\kappa_\nu(x_\nu+1) = \kappa_\nu(x_\nu)+1$ (and undefined otherwise).
+Define the pushed-forward box $2$-chain $B := \kappa_\#(S) \colon \mathcal{P}_{\mathrm{box}} \to \Z_3$ by
+\[
+  B(q) := \sum_{\substack{p \in \mathcal{P}(\Lambda_M) \\ \kappa_{\mathcal{P}}(p) = q}} S(p).
+\]
+Because $p.\mathrm{site}_d \neq h_d$ for every $p \in \supp(S)$ and every $d \in \{0,1,2,3\}$, the step dichotomy applies to both in-plane directions $\mu, \nu$ of every plaquette $p \in \supp(S)$:
+if $p$ is non-degenerate ($\kappa_{\mathcal{P}}(p) = q$), its four boundary links map bijectively to the four boundary links of $q$ with matching orientations; if $p$ is degenerate along $\mu$ (respectively $\nu$) alone, its two $\mu$-links (respectively $\nu$-links) are undefined under $\kappa_E$ while its two opposite $\nu$-links (respectively $\mu$-links) map to the same box link with opposite signs and cancel; if both directions collapse, all four boundary links have undefined images under $\kappa_E$ and contribute zero.
+Meanwhile, every link of $\gamma$ lies in $B_{4,4}$ and is fixed by $\kappa_E$.
+Summing $\Phi_e(\gamma) + (\partial_{\mathrm{torus}} S)(e) = 0$ over all $e \in \kappa_E^{-1}(e_{\mathrm{box}})$ therefore gives
+\[
+  c_\gamma(e_{\mathrm{box}}) + (\partial_{\mathrm{box}} B)(e_{\mathrm{box}}) = 0
+  \qquad \text{for all } e_{\mathrm{box}} \in E_{\mathrm{box}}.
+\]
+Every $q \in \supp(B)$ has at least one preimage $p \in \supp(S)$ with $\kappa_{\mathcal{P}}(p) = q$, and preimages of distinct $q$ are disjoint, so $|\supp(B)| \le |\supp(S)|$.
+By Theorem~\ref{thm:box-unique}, $56 \le |\supp(B)| \le |\supp(S)|$.
+This already proves $|\supp(S)| \ge 56$ for every spanning $2$-chain $S$ (trivially if $|\supp(S)| \ge 56$, and by contradiction if $|\supp(S)| < 56$).
+
+\emph{Step 2: Hyperplane slice deletion and global uniqueness.}
+Now assume $|\supp(S)| = 56$.
+Then $56 \le |\supp(B)| \le |\supp(S)| = 56$, so $|\supp(B)| = 56$ and Theorem~\ref{thm:box-unique} forces $B = \Sigma_4^{(3)}$.
+Moreover, $\kappa_{\mathcal{P}}$ restricts to a bijection $\supp(S) \xrightarrow{\sim} \supp(\Sigma_4^{(3)})$, with $S(p) = \Sigma_4^{(3)}(\kappa_{\mathcal{P}}(p))$ for every $p \in \supp(S)$.
+In particular, every plaquette $p = (x,\mu,\nu) \in \supp(S)$ is non-degenerate under $\kappa_{\mathcal{P}}$, so by the step dichotomy its two in-plane coordinates already lie in the interior box intervals:
+\begin{equation}
+\label{eq:in-plane}
+  x_\mu \in \{0, \dots, m_\mu - 1\} \pmod M, \qquad
+  x_\nu \in \{0, \dots, m_\nu - 1\} \pmod M.
+\end{equation}
+
+We claim that every $p_0 \in \supp(S)$ also satisfies $p_0.\mathrm{site}_\rho \in \{0,\dots,m_\rho\} \pmod M$ for every coordinate $\rho \in \{0,1,2,3\}$.
+Suppose for contradiction that some $p_0 \in \supp(S)$ and some coordinate $\rho \in \{0,1,2,3\}$ satisfy $z_\rho := p_0.\mathrm{site}_\rho \notin \{0,\dots,m_\rho\} \pmod M$.
+Define the pruned $2$-chain $S' \colon \mathcal{P}(\Lambda_M) \to \Z_3$ by deleting the entire $3$D hyperplane slice $\{q : q.\mathrm{site}_\rho = z_\rho\}$:
+\[
+  S'(q) := \begin{cases} 0 & \text{if } q.\mathrm{site}_\rho = z_\rho, \\ S(q) & \text{otherwise.} \end{cases}
+\]
+We verify that $\Phi_e(\gamma) + (\partial_{\mathrm{torus}} S')(e) = 0$ for every link $e = (y, \tau) \in E(\Lambda_M)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $y_\rho = z_\rho$, then $\Phi_e(\gamma) = 0$ because every link of $\gamma$ has $\rho$-coordinate in $\{0,\dots,m_\rho\}$.
+  Furthermore, any $q = (x,\mu,\nu) \in \supp(S')$ has $x_\rho \neq z_\rho$, and by~\eqref{eq:in-plane} whenever $\rho \in \{\mu,\nu\}$ we have $x_\rho + 1 \in \{1,\dots,m_\rho\}$, which cannot equal $z_\rho$.
+  Hence none of the four boundary links of $q$ can have base $\rho$-coordinate equal to $z_\rho$, so $(\partial_{\mathrm{torus}} S')(e) = 0$.
+  \item If $y_\rho \neq z_\rho$, then for every deleted plaquette $q = (x,\mu,\nu) \in \supp(S)$ with $x_\rho = z_\rho$, condition~\eqref{eq:in-plane} forces $\rho \notin \{\mu,\nu\}$, so all four boundary links of $q$ lie inside the hyperplane $\{x_\rho = z_\rho\}$ and cannot equal $e$.
+  Thus $(\partial_{\mathrm{torus}} S')(e) = (\partial_{\mathrm{torus}} S)(e) = -\Phi_e(\gamma)$.
+\end{itemize}
+Therefore $S'$ still cancels $\gamma$ modulo $3$, so Step~1 gives $|\supp(S')| \ge 56$.
+Yet $p_0 \in \supp(S) \setminus \supp(S')$ implies $|\supp(S')| < |\supp(S)| = 56$, a contradiction.
+
+Hence every $p \in \supp(S)$ has all four base coordinates in $\{0,\dots,m_d\} \pmod M$, where $\kappa_d$ acts as the identity.
+Consequently each $p \in \supp(S)$ equals the torus embedding of $\kappa_{\mathcal{P}}(p)$, and $S(p) = \Sigma_4^{(3)}(\kappa_{\mathcal{P}}(p))$, proving $S = \Sigma_{4,M}^{(3)}$.
+\end{proof}
+
+\section{Multi-Trace Sewing Reduction and Exact 56th-Order Moment}
+\label{sec:moments}
+
+\subsection{The 119-step sewing reduction of \texorpdfstring{$(C_4^{(3)}, \Sigma_4^{(3)})$}{(C\_4\^{}(3), Sigma\_4\^{}(3))}}
+
+Let $\mathcal{W}_{\mathrm{init}}$ be the list of $57$ oriented link words on $\Lambda_M$ consisting of the witness loop $\gamma = C_4^{(3)}$ followed by the $56$ oriented plaquette boundary words $\partial^{\sigma_j} p_j$ of $\Sigma_4^{(3)}$ from Table~\ref{tab:surface}.
+
+\begin{theorem}[Exact multi-trace integral of $(C_4^{(3)}, \Sigma_4^{(3)})$]
+\label{thm:sigma-multitrace}
+For every $M \ge 8$,
+\[
+  \int_{\mathcal{U}_M} \mathcal{T}(U; \mathcal{W}_{\mathrm{init}})\,d\mu_M(U)
+  = -\left(\frac{1}{3}\right)^{57}.
+\]
+\end{theorem}
+
+\begin{proof}
+We reduce the multi-trace integral using three integral-preserving syntactic moves on word lists $(\mathcal{W}, k)$ tracking the accumulated power $(1/3)^k$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item \emph{Adjacent inverse cancellation} (weight factor $1$): cyclically rotating a word $w \in \mathcal{W}$ (invariant under $\Tr(XY) = \Tr(YX)$) to expose an adjacent inverse pair $(e, \pm)(e, \mp)$ and deleting it using $U(e)^{\pm 1} U(e)^{\mp 1} = I_3$.
+  \item \emph{Quadratic merge} (weight factor $1/3$, incrementing $k \mapsto k+1$): cyclically rotating two distinct words $w_1, w_2 \in \mathcal{W}$ so that a link $e_0$ appears uniquely as $(e_0, +)$ at the end of $w_1$ and $(e_0, -)$ at the start of $w_2$ (and nowhere else in $\mathcal{W}$), then applying Proposition~\ref{prop:sewing-rules}(i).
+  \item \emph{Quadratic split} (weight factor $1/3$, incrementing $k \mapsto k+1$): cyclically rotating a single word $w \in \mathcal{W}$ so that a link $e_0$ appears uniquely as $(e_0, +)$ and $(e_0, -)$ inside $w$ (and nowhere else in $\mathcal{W}$), then applying Proposition~\ref{prop:sewing-rules}(ii).
+\end{enumerate}
+
+By Proposition~\ref{prop:geom}, the $135$ links touched by $\mathcal{W}_{\mathrm{init}}$ comprise $62 + 57 = 119$ opposite-orientation pairs (each link appearing once as $+$ and once as $-$) together with the $16$ seam links of $w_0$ (each appearing three times with identical orientation).
+The explicit $119$-step reduction sequence in the formalization eliminates all $119$ opposite-orientation pairs via $56$ merges, $1$ split ($k = 57$ quadratic Haar integrations in total), and $62$ adjacent inverse cancellations, terminating in a $2$-word state $[w_0 \cdot w_0, w_0]$ whose head link does not recur in the remaining steps of $w_0$.
+Directly inspecting the certificate table confirms that the $57$ quadratic steps act on $23$ witness-boundary links and $34$ two-plaquette interior links (zero seam links), the $62$ cancellations act on the remaining $39$ witness-boundary links and $23$ interior links, and $w_0$ is the $16$-link oriented boundary word of the seam rectangle $[0,4] \times [1,5] \times \{1\} \times \{1\}$.
+In the Lean~4 kernel, definitional reduction checks all $119$ step preconditions, the final exponent $k = 57$, the doubled-word form $[w_0 \cdot w_0, w_0]$, and non-recurrence of the head link of $w_0$, which suffice for soundness via Proposition~\ref{prop:sewing-rules}.
+By soundness of each step and Proposition~\ref{prop:sewing-rules}(iii),
+\[
+  \int_{\mathcal{U}_M} \mathcal{T}(U; \mathcal{W}_{\mathrm{init}})\,d\mu_M(U)
+  = \left(\frac{1}{3}\right)^{57}
+    \int_{\mathcal{U}_M} \mathcal{T}\bigl(U;\, [w_0 \cdot w_0,\, w_0]\bigr)\,d\mu_M(U)
+  = -\left(\frac{1}{3}\right)^{57}. \qedhere
+\]
+\end{proof}
+
+\subsection{Multinomial expansion and proof of \texorpdfstring{Theorem~\ref{thm:leading}}{Theorem 1.2}}
+
+For every $g \in \SU(3)$, $g^{-1} = g^*$ gives $\Tr(g^{-1}) = \overline{\Tr(g)}$ and therefore
+\[
+  u(U_p) = \frac{1}{3}\RePart\Tr(U_p)
+  = \frac{1}{6}\bigl(\Tr(U_{\partial^+ p}) + \Tr(U_{\partial^- p})\bigr).
+\]
+Summing over all $p \in \mathcal{P}(\Lambda_M)$ gives
+\[
+  H(U) = \frac{1}{6}\sum_{(p,\sigma) \in \mathcal{P}(\Lambda_M) \times \{+,-\}} \Tr(U_{\partial^\sigma p}).
+\]
+Expanding $H(U)^n$ multinomially over ordered $n$-tuples $t \colon \{1,\dots,n\} \to \mathcal{P}(\Lambda_M) \times \{+,-\}$ and taking real parts yields, for every integer $n \ge 0$,
+\begin{equation}
+\label{eq:moment-multinomial}
+  \int_{\mathcal{U}_M} u(U_\gamma)\, H(U)^n\, d\mu_M(U)
+  = \frac{1}{3}\,\RePart\!\left(
+      \left(\frac{1}{6}\right)^n
+      \sum_{t \in (\mathcal{P}(\Lambda_M)\times\{+,-\})^n}
+      \int_{\mathcal{U}_M} \mathcal{T}(U; \mathcal{W}_t)\,d\mu_M(U)
+    \right),
+\end{equation}
+where $\mathcal{W}_t := [\gamma, \partial^{\sigma_1} p_1, \dots, \partial^{\sigma_n} p_n]$ for $t(i) = (p_i, \sigma_i)$.
+
+To each $n$-tuple $t$ associate the induced $\Z_3$ $2$-chain
+\[
+  S_t(p) := \sum_{\substack{1 \le i \le n \\ p_i = p}} \sigma_i \in \Z_3 \qquad (p \in \mathcal{P}(\Lambda_M)).
+\]
+Clearly $|\supp(S_t)| \le |\{p_1, \dots, p_n\}| \le n$, and for every link $e \in E(\Lambda_M)$ the total $\Z_3$ link flux of $\mathcal{W}_t$ across $e$ is
+\begin{equation}
+\label{eq:flux-bdry}
+  \Phi_e(\mathcal{W}_t) = \Phi_e(\gamma) + (\partial_{\mathrm{torus}} S_t)(e).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:leading}]
+Let $M \ge 63$.
+
+\emph{Part~(i) ($n < 56$).}
+For any $n$-tuple $t$, we have $|\supp(S_t)| \le n < 56$.
+By Theorem~\ref{thm:torus-unique}, $S_t$ cannot satisfy $\Phi_e(\gamma) + (\partial_{\mathrm{torus}} S_t)(e) = 0$ for all $e \in E(\Lambda_M)$.
+Hence by~\eqref{eq:flux-bdry} there exists $e_0 \in E(\Lambda_M)$ with $\Phi_{e_0}(\mathcal{W}_t) \neq 0$, so Lemma~\ref{lem:z3-vanish} gives $\int_{\mathcal{U}_M} \mathcal{T}(U; \mathcal{W}_t)\,d\mu_M(U) = 0$.
+Every term in~\eqref{eq:moment-multinomial} vanishes, proving~(i).
+
+\emph{Part~(ii) ($n = 56$).}
+Let $t \in (\mathcal{P}(\Lambda_M) \times \{+,-\})^{56}$ be any $56$-tuple whose multi-trace integral is nonzero.
+By Lemma~\ref{lem:z3-vanish} and~\eqref{eq:flux-bdry}, $S_t$ must satisfy $\Phi_e(\gamma) + (\partial_{\mathrm{torus}} S_t)(e) = 0$ for all $e \in E(\Lambda_M)$.
+Since $|\supp(S_t)| \le 56$, Theorem~\ref{thm:torus-unique} forces $S_t = \Sigma_{4,M}^{(3)}$, which has $|\supp(\Sigma_{4,M}^{(3)})| = 56$.
+Because $\supp(S_t) \subseteq \{p_1, \dots, p_{56}\}$ and $|\{p_1, \dots, p_{56}\}| \le 56$, the map $i \mapsto p_i$ must be a bijection from $\{1,\dots,56\}$ onto $\supp(\Sigma_{4,M}^{(3)})$.
+For each $i$, the unique occurrence of $p_i$ in $t$ then forces $\sigma_i = S_t(p_i) = \Sigma_{4,M}^{(3)}(p_i)$.
+Thus the surviving $56$-tuples $t$ are \emph{precisely} the $56!$ permutations of the $56$ oriented plaquettes of $\Sigma_{4,M}^{(3)}$.
+
+For each of these $56!$ permutations $t$, $\mathcal{W}_t$ is a permutation of $\mathcal{W}_{\mathrm{init}}$, so $\mathcal{T}(U; \mathcal{W}_t) = \mathcal{T}(U; \mathcal{W}_{\mathrm{init}})$ pointwise, and Theorem~\ref{thm:sigma-multitrace} evaluates each integral to $-(1/3)^{57}$.
+Substituting into~\eqref{eq:moment-multinomial} yields
+\[
+  \int_{\mathcal{U}_M} u(U_\gamma)\, H(U)^{56}\, d\mu_M(U)
+  = \frac{1}{3} \cdot \left(\frac{1}{6}\right)^{56} \cdot 56! \cdot \left(-\left(\frac{1}{3}\right)^{57}\right)
+  = -\frac{56!}{9 \cdot 18^{56}}. \qedhere
+\]
+\end{proof}
+
+\section{Strong-Coupling Asymptotics and Disproof of Griffiths I and II}
+\label{sec:strong-coupling}
+
+For each integer $n \ge 0$ and $x \in \R$, denote the degree-$n$ Taylor polynomial of $\exp$ by $T_n(x) := \sum_{k=0}^n x^k / k!$.
+
+\begin{lemma}[Elementary exponential remainder bound]
+\label{lem:exp-rem}
+For every integer $n \ge 0$ and every $x \in \R$,
+\[
+  \bigl|e^x - T_n(x)\bigr| \le |x|^{n+1}\, e^{|x|}.
+\]
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $n$.
+Observe that for any continuously differentiable function $g \colon \R \to \R$ with $g(0) = 0$, the mean value theorem applied to $s \mapsto g(sx)$ on $[0,1]$ yields $|g(x)| \le |x| \sup_{|c| \le |x|} |g'(c)|$.
+For $n = 0$, $g(t) := e^t - 1$ satisfies $g(0) = 0$ and $|g'(c)| = e^c \le e^{|x|}$ for $|c| \le |x|$, giving $|e^x - 1| \le |x| e^{|x|}$.
+Assuming the bound for $n$, set $g(t) := e^t - T_{n+1}(t)$.
+Then $g(0) = 0$ and $g'(c) = e^c - T_n(c)$, so for $|c| \le |x|$ the induction hypothesis gives $|g'(c)| \le |c|^{n+1} e^{|c|} \le |x|^{n+1} e^{|x|}$.
+Hence $|e^x - T_{n+1}(x)| \le |x| \cdot |x|^{n+1} e^{|x|} = |x|^{n+2} e^{|x|}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:asymptotic}]
+Fix $M \ge 63$.
+Part~(i) of Theorem~\ref{thm:main} is given by Proposition~\ref{prop:geom}.
+Set $f(U) := u(U_\gamma)$, $H(U) := \sum_{p \in \mathcal{P}(\Lambda_M)} u(U_p)$, and
+\[
+  K := |\mathcal{P}(\Lambda_M)| + 1 = 6M^4 + 1 > 0, \qquad
+  c_0 := \frac{1}{9 \cdot 18^{56}} > 0.
+\]
+Pointwise on $\mathcal{U}_M$, we have $|f(U)| \le 1$ and $|H(U)| \le |\mathcal{P}(\Lambda_M)| < K$.
+Define the positive finite-volume constants
+\[
+  C_{\mathrm{err},1} := K^{57} e^K, \qquad
+  C_{\mathrm{err},2} := (c_0 + C_{\mathrm{err},1}) K e^K, \qquad
+  \beta_0(M) := \min\!\left(1,\; \frac{c_0}{2 C_{\mathrm{err},1}},\; \frac{14 c_0 e^{-K}}{C_{\mathrm{err},2}}\right) > 0,
+\]
+and let $\beta \in (0, \beta_0(M))$.
+Since $0 < \beta < 1$, we have $|\beta H(U)| \le \beta K \le K$ and $e^{|\beta H(U)|} \le e^K$ for all $U \in \mathcal{U}_M$.
+Introduce the shifted integrals
+\begin{align*}
+  N(\beta) &:= \int_{\mathcal{U}_M} f(U)\, e^{\beta H(U)}\,d\mu_M(U), &
+  N_1(\beta) &:= \int_{\mathcal{U}_M} f(U)\, H(U)\, e^{\beta H(U)}\,d\mu_M(U),\\
+  H_1(\beta) &:= \int_{\mathcal{U}_M} H(U)\, e^{\beta H(U)}\,d\mu_M(U), &
+  \widetilde{Z}(\beta) &:= \int_{\mathcal{U}_M} e^{\beta H(U)}\,d\mu_M(U).
+\end{align*}
+
+\emph{Step 1: Griffiths' first inequality fails ($\langle u(U_\gamma)\rangle_{3,M,\beta} < 0$).}
+By Theorem~\ref{thm:leading}(i)--(ii),
+\[
+  \int_{\mathcal{U}_M} f(U)\, T_{56}(\beta H(U))\,d\mu_M(U)
+  = \sum_{k=0}^{56} \frac{\beta^k}{k!} \int_{\mathcal{U}_M} f(U)\, H(U)^k\,d\mu_M(U)
+  = -c_0 \beta^{56}.
+\]
+Applying Lemma~\ref{lem:exp-rem} with $n = 56$ gives, for every $U \in \mathcal{U}_M$,
+\[
+  \bigl|f(U)\bigl(e^{\beta H(U)} - T_{56}(\beta H(U))\bigr)\bigr|
+  \le |\beta H(U)|^{57} e^{|\beta H(U)|}
+  \le K^{57} e^K \beta^{57}
+  = C_{\mathrm{err},1} \beta^{57},
+\]
+so integrating over the probability space $(\mathcal{U}_M, \mu_M)$ yields
+\begin{equation}
+\label{eq:N-asymp}
+  \bigl|N(\beta) + c_0 \beta^{56}\bigr| \le C_{\mathrm{err},1} \beta^{57}.
+\end{equation}
+Because $\beta < c_0 / (2 C_{\mathrm{err},1})$, we have $C_{\mathrm{err},1}\beta < c_0 / 2$ and hence
+\[
+  N(\beta) \le (-c_0 + C_{\mathrm{err},1}\beta)\beta^{56} < -\frac{c_0}{2}\beta^{56} < 0.
+\]
+Since $\widetilde{Z}(\beta) > 0$, equation~\eqref{eq:shifted-exp} yields $\langle u(U_\gamma)\rangle_{3,M,\beta} = N(\beta)/\widetilde{Z}(\beta) < 0$, establishing~\eqref{eq:gi}.
+Furthermore, $|\widetilde{Z}(\beta) - 1| \le \beta K e^K$ by Lemma~\ref{lem:exp-rem} ($n = 0$), which combined with~\eqref{eq:N-asymp} yields Corollary~\ref{cor:asymptotic}.
+For later use,~\eqref{eq:N-asymp} and $\beta \le 1$ also give $|N(\beta)| \le (c_0 + C_{\mathrm{err},1})\beta^{56}$.
+
+\emph{Step 2: Coupling monotonicity and Griffiths' second inequality fail.}
+By Theorem~\ref{thm:leading}(i)--(ii) again,
+\begin{align*}
+  \int_{\mathcal{U}_M} f(U)\, H(U)\, T_{55}(\beta H(U))\,d\mu_M(U)
+  &= \sum_{k=0}^{55} \frac{\beta^k}{k!} \int_{\mathcal{U}_M} f(U)\, H(U)^{k+1}\,d\mu_M(U) \\
+  &= \frac{\beta^{55}}{55!}\left(-\frac{56!}{9 \cdot 18^{56}}\right)
+  = -56 c_0 \beta^{55}.
+\end{align*}
+Applying Lemma~\ref{lem:exp-rem} with $n = 55$ together with $|f(U) H(U)| \le K$ gives
+\[
+  \bigl|f(U) H(U)\bigl(e^{\beta H(U)} - T_{55}(\beta H(U))\bigr)\bigr|
+  \le K \cdot (K^{56} e^K \beta^{56})
+  = C_{\mathrm{err},1} \beta^{56},
+\]
+and hence
+\[
+  N_1(\beta) \le (-56 c_0 + C_{\mathrm{err},1}\beta)\beta^{55} \le -28 c_0 \beta^{55} < 0
+\]
+since $C_{\mathrm{err},1}\beta < c_0/2 < 28 c_0$.
+Meanwhile, since $\beta H(U) \ge -K$ and $|H(U) e^{\beta H(U)}| \le K e^K$ pointwise, we have
+\[
+  \widetilde{Z}(\beta) \ge e^{-K} > 0, \qquad |H_1(\beta)| \le K e^K.
+\]
+Using $N_1(\beta) < 0$, $|N(\beta) H_1(\beta)| \le (c_0 + C_{\mathrm{err},1})\beta^{56} \cdot K e^K = C_{\mathrm{err},2}\beta^{56}$, and $\beta < 14 c_0 e^{-K} / C_{\mathrm{err},2}$, we obtain
+\begin{align*}
+  N_1(\beta)\widetilde{Z}(\beta) - N(\beta) H_1(\beta)
+  &\le N_1(\beta) e^{-K} + |N(\beta) H_1(\beta)| \\
+  &\le (-28 c_0 e^{-K} + C_{\mathrm{err},2}\beta)\beta^{55} \\
+  &< -14 c_0 e^{-K}\beta^{55} < 0.
+\end{align*}
+Therefore
+\[
+  \Cov_{3,M,\beta}(f, H)
+  = \frac{N_1(\beta)}{\widetilde{Z}(\beta)} - \frac{N(\beta)}{\widetilde{Z}(\beta)}\frac{H_1(\beta)}{\widetilde{Z}(\beta)}
+  = \frac{N_1(\beta)\widetilde{Z}(\beta) - N(\beta)H_1(\beta)}{\widetilde{Z}(\beta)^2} < 0.
+\]
+By Proposition~\ref{prop:fluct-diss}, $\frac{d}{d\beta}\langle u(U_\gamma)\rangle_{3,M,\beta} = \Cov_{3,M,\beta}(f, H) < 0$, proving~\eqref{eq:monotone}.
+Finally, since $\sum_{Q \in \mathcal{P}(\Lambda_M)} \Cov_{3,M,\beta}(u(U_\gamma), u(U_Q)) = \Cov_{3,M,\beta}(f, H) < 0$, at least one summand must be strictly negative, proving~\eqref{eq:gii}.
+\end{proof}
+
+\section{Machine-Checked Lean 4 Formalization}
+\label{sec:formalization}
+
+The complete proof of Theorems~\ref{thm:main} and~\ref{thm:leading} is formally verified inside the Lean~4 kernel in the public repository at pinned commit \nolinkurl{cb35aea8a2a25887671714e399bb1ad3704d13ca}:
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/cb35aea8a2a25887671714e399bb1ad3704d13ca/TruthMines/YangMills4DSU3Griffiths}
+\end{center}
+The development compiles on \texttt{leanprover/lean4:v4.35.0} against Mathlib \texttt{v4.35.0} (revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}) and spans $8$ modules totaling $6{,}664$ lines (plus one elementary pure-Mathlib unitary-matrix helper import, \texttt{TruthMines.\allowbreak Core.\allowbreak LinearAlgebra.\allowbreak Unitary}, used solely via \texttt{TruthMines.\allowbreak Core.\allowbreak unitary\_\allowbreak row\_\allowbreak normSq\_\allowbreak sum} in \texttt{Model.lean} to establish the uniform entry bound $|g_{ij}| \le 1$ on $\SU(3)$).
+
+\subsection{Trust base and kernel-reduced certificates}
+
+Independent compilation and automated verification confirm that:
+\begin{itemize}[leftmargin=1.8em]
+  \item all $8$ modules in \texttt{TruthMines/\allowbreak YangMills4DSU3Griffiths/} (and the unitary-matrix helper \texttt{TruthMines/\allowbreak Core/\allowbreak LinearAlgebra/\allowbreak Unitary.lean}) contain no uses in executable code or proof terms (excluding comments) of \texttt{sorry}, \texttt{admit}, \texttt{native\_\allowbreak decide}, \texttt{unsafe}, \texttt{implemented\_\allowbreak by}, \texttt{extern}, or user-declared \texttt{axiom}s;
+  \item compiled-module verification across all $8$ modules confirms that all $180$ non-private compiled theorem constants depend at most on the three standard Lean axioms \texttt{[propext, Classical.\allowbreak choice, Quot.\allowbreak sound]} (with zero \texttt{sorryAx} and zero \texttt{Lean.\allowbreak ofReduceBool}); direct \texttt{\#print axioms} checks were additionally run on $17$ principal declarations, including the main disproof \texttt{su3\_\allowbreak 4d\_\allowbreak griffiths\_\allowbreak disproof}, global uniqueness \texttt{minimal\_\allowbreak z3\_\allowbreak surface\_\allowbreak unique}, the $56$th-moment theorem \texttt{integral\_\allowbreak wilsonLoopReal\_\allowbreak mul\_\allowbreak pow\_\allowbreak fifty\_\allowbreak six}, and four selected \texttt{cert\_*} certificates;
+  \item all finite combinatorial certificates---simplicity of $C_4^{(3)}$, boundary cancellation of $\Sigma_4^{(3)}$, the $176$ dual packing $1$-cochains and their capacity bound $\le 12$ on all $1{,}052$ box plaquettes, the $98$ $\F_3$ RREF dual rows on the $100$ tight plaquettes (with a $98 \times 98$ identity pivot block and two free columns), the $8$ nonzero kernel shifts having weight $\ge 58$, and the $119$-step multi-trace reduction---are checked directly by Lean's kernel via definitional reduction (\texttt{:= rfl}) with no trust-expanding axioms (depending at most on \texttt{propext}, and none at all for \texttt{cert\_\allowbreak witnessLoopBox\_\allowbreak simple}).
+\end{itemize}
+Descriptive summary statistics stated in Sections~\ref{sec:surface}--\ref{sec:moments} beyond these kernel predicates---specifically the explicit seam coordinates of $w_0$, the cochain cardinality range $1$--$20$, the individual support sizes $60, 58, 60, 63, 60, 61, 63, 62$ of the $8$ nonzero kernel shifts, and the boundary/interior link-class counts ($23/34/39/23$) of the $119$ sewing steps---are read directly off the explicit certificate tables and are not needed by the Lean soundness proofs.
+
+The headline theorem in \texttt{TruthMines.YangMills4DSU3Griffiths.Main} has exact Lean signature:
+\begin{quote}\small\ttfamily\raggedright
+theorem su3\_4d\_griffiths\_disproof \{M : $\N$\} [NeZero M] (hM : 63 $\le$ M) :\\
+\hspace*{1em}IsSimpleClosedLoop (witnessLoop M) $\land$\\
+\hspace*{1em}($\exists$ $\beta_0$ : $\R$, 0 < $\beta_0$ $\land$\\
+\hspace*{2em}$\forall$ $\beta$ : $\R$, 0 < $\beta$ $\to$ $\beta$ < $\beta_0$ $\to$\\
+\hspace*{3em}wilsonExpectation3 M $\beta$ (wilsonLoopReal (witnessLoop M)) < 0 $\land$\\
+\hspace*{3em}deriv (fun b : $\R$ => wilsonExpectation3 M b (wilsonLoopReal (witnessLoop M))) $\beta$ < 0 $\land$\\
+\hspace*{3em}$\exists$ Q : Plaquette4D M,\\
+\hspace*{4em}wilsonCovariance3 M $\beta$ (wilsonLoopReal (witnessLoop M))\\
+\hspace*{5em}(fun U => plaquetteRealTrace U Q) < 0)
+\end{quote}
+
+\subsection{Module-by-module correspondence}
+
+Table~\ref{tab:modules} maps the mathematical results of Sections~\ref{sec:intro}--\ref{sec:strong-coupling} to all $8$ Lean~4 modules in \texttt{TruthMines/\allowbreak YangMills4DSU3Griffiths/} (comprising $222$ explicit \texttt{theorem} declarations in source, corresponding to $180$ non-private compiled theorem constants in the Lean environment, which excludes \texttt{private} declarations while including compiler-generated auxiliary theorem constants).
+Note that Theorem~\ref{thm:leading} is directly formalized as \texttt{integral\_\allowbreak wilsonLoopReal\_\allowbreak mul\_\allowbreak pow\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak lt} and \texttt{integral\_\allowbreak wilsonLoopReal\_\allowbreak mul\_\allowbreak pow\_\allowbreak fifty\_\allowbreak six} in \texttt{TraceReduction.lean}, and the numerator remainder bound~\eqref{eq:N-asymp} is proved inline inside \texttt{strong\_\allowbreak coupling\_\allowbreak griffiths\_\allowbreak disproof} in \texttt{Main.lean}; the normalized big-$O$ asymptotic in Corollary~\ref{cor:asymptotic} is an elementary two-line deduction from~\eqref{eq:N-asymp} and $|\widetilde{Z}(\beta) - 1| \le \beta K e^K$ in Section~\ref{sec:strong-coupling} and is not packaged as a separate Lean theorem.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and all $8$ Lean~4 modules in \texttt{TruthMines/\allowbreak YangMills4DSU3Griffiths/} ($6{,}664$ lines total, $222$ explicit \texttt{theorem} declarations).}
+\label{tab:modules}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+\textbf{Paper section} & \textbf{Lean module (lines)} & \textbf{Key declarations} & \textbf{Mathematical content} \\
+\midrule
+Section~\ref{sec:model} &
+\texttt{Model} (799) &
+\texttt{SU3}, \texttt{su3Haar}, \texttt{configHaar3}, \texttt{wilsonAction3}, \texttt{wilsonExpectation3}, \texttt{wilsonCovariance3}, \texttt{hasDerivAt\_\allowbreak wilsonExpectation3}, \texttt{IsSimpleClosedLoop} &
+4D periodic $\SU(3)$ Wilson model, $\Z_3$ center phases, simple closed loops, fluctuation--dissipation (Prop.~\ref{prop:fluct-diss}). \\
+Section~\ref{sec:haar} &
+\texttt{HaarSU3} (938) &
+\texttt{integral\_\allowbreak su3\_\allowbreak entry\_\allowbreak mul\_\allowbreak conj}, \texttt{integral\_\allowbreak su3\_\allowbreak trace\_\allowbreak mul\_\allowbreak trace\_\allowbreak inv}, \texttt{integral\_\allowbreak su3\_\allowbreak trace\_\allowbreak conj}, \texttt{integral\_\allowbreak su3\_\allowbreak trace\_\allowbreak mul\_\allowbreak trace\_\allowbreak sq}, \texttt{integral\_\allowbreak multiTrace\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak flux\_\allowbreak ne\_\allowbreak zero}, \texttt{integral\_\allowbreak multiTrace\_\allowbreak merge}, \texttt{integral\_\allowbreak multiTrace\_\allowbreak split}, \texttt{integral\_\allowbreak multiTrace\_\allowbreak seam\_\allowbreak sq} &
+Representation-theory-free $\SU(3)$ Haar identities, cubic sign law, $\Z_3$ flux vanishing, multi-trace merge/split/seam rules (Lemmas~\ref{lem:su3-quad},~\ref{lem:z3-vanish}, Thm.~\ref{thm:su3-cubic}, Prop.~\ref{prop:sewing-rules}). \\
+Section~\ref{sec:surface} &
+\texttt{MinimalSurfaceCert} (613) &
+\texttt{witnessLoopBoxIds}, \texttt{sigmaBoxEntries}, \texttt{packingCochains176}, \texttt{tightPlaqAddrs100}, \texttt{rrefDualRows98}, \texttt{cert\_\allowbreak boundary\_\allowbreak sigma\_\allowbreak cancels\_\allowbreak loop}, \texttt{cert\_\allowbreak packing\_\allowbreak weights\_\allowbreak le\_\allowbreak 12}, \texttt{cert\_\allowbreak eight\_\allowbreak kernel\_\allowbreak shifts\_\allowbreak ge\_\allowbreak 58} &
+Kernel-reduced (\texttt{rfl}) box coordinates for $C_4^{(3)}$ and $\Sigma_4^{(3)}$, $176$ dual packing cochains, $98$-row $\F_3$ RREF witness on the $100$ tight plaquettes, and $8$-shift kernel check. \\
+Sections~\ref{sec:surface},~\ref{sec:moments} &
+\texttt{TraceReductionCert} (229) &
+\texttt{cert\_\allowbreak witnessLoopBox\_\allowbreak simple}, \texttt{traceStepsCert}, \texttt{cert\_\allowbreak sigma\_\allowbreak multiTrace\_\allowbreak reduction} &
+Kernel-reduced (\texttt{rfl}) loop simplicity check and $119$-step multi-trace reduction certificate ($56$ merges, $1$ split, $62$ cancels). \\
+Section~\ref{sec:surface} &
+\texttt{MinimalSurfaceBox} (1,219) &
+\texttt{boxBdryZ}, \texttt{sigmaBoxZ}, \texttt{box\_\allowbreak minimal\_\allowbreak z3\_\allowbreak surface\_\allowbreak unique} &
+Exact $\Z_3$ chain-complex soundness of dual packing and $\F_3$ RREF elimination in $B_{4,4}$ (Thm.~\ref{thm:box-unique}). \\
+Section~\ref{sec:surface} &
+\texttt{MinimalSurface} (1,389) &
+\texttt{witnessLoop}, \texttt{sigmaTorus}, \texttt{isSimpleClosedLoop\_\allowbreak witnessLoop}, \texttt{torus\_\allowbreak minimal\_\allowbreak z3\_\allowbreak lower\_\allowbreak bound}, \texttt{minimal\_\allowbreak z3\_\allowbreak surface\_\allowbreak unique} &
+Torus embedding, loop simplicity, avoiding-cut clamped unwrapping, and hyperplane slice deletion for $M \ge 63$ (Prop.~\ref{prop:geom}, Thm.~\ref{thm:torus-unique}). \\
+Section~\ref{sec:moments} &
+\texttt{TraceReduction} (979) &
+\texttt{integral\_\allowbreak multiTrace\_\allowbreak sigmaSurface}, \texttt{integral\_\allowbreak wilsonLoopReal\_\allowbreak mul\_\allowbreak pow\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak lt}, \texttt{integral\_\allowbreak wilsonLoopReal\_\allowbreak mul\_\allowbreak pow\_\allowbreak fifty\_\allowbreak six} &
+Soundness of $119$-step sewing reduction, lower-moment vanishing ($n < 56$), and exact $56$th-order moment (Thm.~\ref{thm:sigma-multitrace}, Thm.~\ref{thm:leading}). \\
+Section~\ref{sec:strong-coupling} &
+\texttt{Main} (498) &
+\texttt{abs\_\allowbreak exp\_\allowbreak sub\_\allowbreak taylorExp\_\allowbreak le}, \texttt{strong\_\allowbreak coupling\_\allowbreak griffiths\_\allowbreak disproof}, \texttt{su3\_\allowbreak 4d\_\allowbreak griffiths\_\allowbreak disproof} &
+Exponential remainder bound and finite-volume 4D $\SU(3)$ Griffiths I \& II disproof for all $M \ge 63$ (Lemma~\ref{lem:exp-rem}, Thm.~\ref{thm:main}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

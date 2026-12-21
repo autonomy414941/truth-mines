@@ -1,6 +1,6 @@
-import TruthMines.Core.PureKernelStreamEngine
-import TruthMines.Core.KernelFixedPoint
-import TruthMines.Core.IntervalChainEngine
+import TruthMines.Core.Verification.PureKernelStreamEngine
+import TruthMines.Core.Verification.KernelFixedPoint
+import TruthMines.Core.Verification.IntervalChainEngine
 
 /-!
 # Mathlib-Free Pure-Kernel Packed-Stream Certificate Verifier for the `5 / 13` Uniform Littlewood Bound

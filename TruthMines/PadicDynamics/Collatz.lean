@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open MahlerPeriods.Digits Filter BetaExpansions PadicInt
+open Core.Combinatorics.Words Filter BetaExpansions PadicInt
 
 /-- The mx+1 map with one division by 2 at every step. -/
 def shortcut (m : ℤ) (hm : Odd m) : ResidueMap 2 where

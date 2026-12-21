@@ -1,5 +1,5 @@
 import TruthMines.SzpiroAndEffectiveShafarevich.WeierstrassMinimalDiscriminantAndModel
-import TruthMines.Core.MinkowskiFractionalIdealAndCovering
+import TruthMines.Core.NumberTheory.MinkowskiFractionalIdealAndCovering
 import TruthMines.HyperellipticEffectiveShafarevich.ThreeRootSplittingAndProjectiveInvariants
 
 /-!

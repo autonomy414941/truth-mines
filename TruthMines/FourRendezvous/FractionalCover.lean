@@ -1,5 +1,6 @@
 import Mathlib.Topology.Sion
 import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Tactic.FieldSimp
 import TruthMines.TripleRendezvous.Cells
 
 /-!
@@ -12,7 +13,7 @@ The cell weights certify that pulling back the cells by any common
 word collects at least the initial total cost.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.FourRendezvous.Cover
 

@@ -18,10 +18,10 @@ $$m_1(\mathbb{R}^{19}) \le \frac{349}{125000000} = 0.000002792 < \frac{1}{358166
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.EuclideanPeriodization`)**:
-   Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.EuclideanPeriodization` to $d = 19$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{19}$ into $(\mathbb{R}/\mathbb{Z})^{19}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
+1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
+   Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.Geometry.EuclideanPeriodization` to $d = 19$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{19}$ into $(\mathbb{R}/\mathbb{Z})^{19}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Nine-Rung Odd-Dimensional Radial-Derivative Ladder & Collinear Hypermetric Dual (`SpectralDual.lean`, `SphericalProfiles.lean`)**:
-   Uses `TruthMines.Core.SphericalRotationalAverage` and `TruthMines.Core.TorusSpectralDual` for the odd-dimensional ultraspherical Fourier profiles
+   Uses `TruthMines.Core.Geometry.SphericalRotationalAverage` and `TruthMines.Core.Geometry.TorusSpectralDual` for the odd-dimensional ultraspherical Fourier profiles
    $$\Omega_d(x) = \frac{1}{\int_0^\pi \sin^{d-2}\theta\,d\theta} \int_0^\pi \cos(x \cos\theta) \sin^{d-2}\theta\,d\theta \qquad (d \in \{3, 5, 7, 9, 11, 13, 15, 17, 19\}),$$
    combining eight successive scale-derivative transfers $x\,\Omega_d'(x) = (d - 2)(\Omega_{d-2}(x) - \Omega_d(x))$ across $(\Omega_{19}, \Omega_{17}, \Omega_{15}, \Omega_{13}, \Omega_{11}, \Omega_9, \Omega_7, \Omega_5, \Omega_3)$ with eight small-scale dyadic collinear $b = (1, -1, 1)$ hypermetric cuts $(i, j)/256 \in \{(1,15), (2,14), (3,14), (4,13), (5,13), (6,12), (9,10), (10,10)\}/256$ across $18$ reduced rational radii. Also proves exact trigonometric-polynomial closed forms, 30-term even/odd Horner power-series decompositions and Taylor remainders on $[0, 11]$, exact four-sign polynomial sensitivity bounds $\le 1/10$ on $[11, \infty)$, and $O(x^{-(d-1)/2})$ asymptotic decay envelopes through $\Omega_{21}$.
 3. **Zero-Mathlib Fixed-Point Interval Verifier & Analytic Soundness (`IntervalChecker.lean`, `IntervalSoundness.lean`)**:

@@ -34,8 +34,13 @@ jobs:
       head_sha: ${{ steps.resolve.outputs.head_sha }}
       checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
       run_lean: ${{ steps.classify.outputs.run_lean }}
+      run_heavy_certificates: ${{ steps.certs-standard.outputs.run_heavy_certificates == 'true' && 'true' || 'false' }}
       run_real_lean_tool_tests: ${{ steps.classify.outputs.run_real_lean_tool_tests }}
       lean_config_changed: ${{ steps.classify.outputs.lean_config_changed }}
+      dag_mode: ${{ steps.lean-targets.outputs.dag_mode || 'false' }}
+      has_foundation: ${{ steps.lean-targets.outputs.has_foundation || 'false' }}
+      lean_shards: ${{ steps.lean-targets.outputs.shards || '[0]' }}
+      lean_shard_count: ${{ steps.lean-targets.outputs.shard_count || '1' }}
     steps:
       - &checkout
         name: Checkout repository
@@ -165,12 +170,13 @@ jobs:
       # Fails early when a changed or downstream file imports a local module that has no file,
       # including modules the diff deletes or renames; the Lean job reruns this selection.
       - name: Select Lean targets (changed modules and downstream dependents)
+        id: lean-targets
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
           LEAN_CONFIG_CHANGED: ${{ steps.classify.outputs.lean_config_changed }}
         run: |
           set -euo pipefail
-          args=(--base "$BASE_SHA")
+          args=(--base "$BASE_SHA" --github-output "$GITHUB_OUTPUT")
           if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
           python3 -E -B tools/lean_targets.py "${args[@]}"
 
@@ -185,11 +191,64 @@ jobs:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
         run: python3 -E -B -O tools/check_submission.py --diff "$BASE_SHA"
 
-      - name: Verify changed certificate families
+      - name: Verify changed certificate families (standard tier)
+        id: certs-standard
         if: steps.classify.outputs.run_certificates == 'true'
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
-        run: python3 -E -B -O tools/verify_certificates.py --diff "$BASE_SHA" --tier standard
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import json, os, subprocess, sys
+
+          proc = subprocess.run(
+              [
+                  sys.executable,
+                  "-E",
+                  "-B",
+                  "-O",
+                  "tools/verify_certificates.py",
+                  "--diff",
+                  os.environ["BASE_SHA"],
+                  "--tier",
+                  "standard",
+                  "--json",
+              ],
+              stdout=subprocess.PIPE,
+              stderr=subprocess.PIPE,
+              text=True,
+              check=False,
+          )
+          if proc.stderr:
+              sys.stderr.write(proc.stderr)
+          try:
+              report = json.loads(proc.stdout)
+          except json.JSONDecodeError:
+              if proc.stdout:
+                  sys.stdout.write(proc.stdout)
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write("run_heavy_certificates=false\n")
+              sys.exit(proc.returncode or 1)
+
+          deferred = report.get("deferred_heavy", [])
+          status = "PASS" if report.get("passed") else "FAIL"
+          print(
+              f"Certificate verification (standard): {status} "
+              f"(families={len(report.get('families', []))}, claims={len(report.get('claims', []))}, "
+              f"deferred_heavy={len(deferred)}, errors={len(report.get('errors', []))})"
+          )
+          for err in report.get("errors", []):
+              print(f"  ERROR: {err}")
+          for claim in report.get("claims", []):
+              print(f"  [{claim['status']}] {claim['family']}/{claim['claim_id']} (tier={claim['tier']})")
+              for err in claim.get("errors", []):
+                  print(f"    ERROR: {err}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"run_heavy_certificates={'true' if deferred else 'false'}\n")
+          if proc.returncode != 0 or not report.get("passed"):
+              sys.exit(proc.returncode or 1)
+          PY
 
       - name: Run tools unit tests
         if: steps.classify.outputs.run_tools_tests == 'true'
@@ -210,24 +269,29 @@ jobs:
           key: ${{ steps.shared.outputs.key }}
           lookup-only: true
 
-  lean-verify:
-    name: Lean 4 verification (changed modules)
+  lean-foundation:
+    name: Lean 4 foundation (DAG stage 1)
     needs: static-checks
-    if: needs.static-checks.outputs.run_lean == 'true'
+    if: >-
+      needs.static-checks.outputs.run_lean == 'true' &&
+      needs.static-checks.outputs.dag_mode == 'true' &&
+      needs.static-checks.outputs.has_foundation == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     permissions:
       contents: read
     steps:
       - *checkout
 
-      - name: Resolve target commit
+      - &resolve_commit
+        name: Resolve target commit
         id: resolve
         env:
           EVENT_NAME: ${{ github.event_name }}
           CHECKOUT_REF: ${{ needs.static-checks.outputs.checkout_ref }}
           EXPECTED_BASE_SHA: ${{ needs.static-checks.outputs.base_sha }}
           EXPECTED_HEAD_SHA: ${{ needs.static-checks.outputs.head_sha }}
+          DAG_MODE: ${{ needs.static-checks.outputs.dag_mode }}
         run: |
           set -euo pipefail
           base_sha="$EXPECTED_BASE_SHA"
@@ -235,12 +299,27 @@ jobs:
             [[ "$CHECKOUT_REF" =~ ^refs/pull/[1-9][0-9]*/(merge|head)$ ]] || { echo "ERROR: unexpected checkout_ref."; exit 1; }
             default_base="$(git rev-parse --verify -q origin/main || git rev-parse HEAD)"
             git fetch --no-tags origin "$CHECKOUT_REF"
-            git checkout --detach FETCH_HEAD
-            if [ "$(git rev-parse HEAD)" != "$EXPECTED_HEAD_SHA" ]; then
-              base_sha="$([[ "$CHECKOUT_REF" == */merge ]] && git rev-parse --verify -q HEAD^2 >/dev/null && git rev-parse HEAD^1 || git merge-base "$default_base" HEAD)"
+            if [ "$DAG_MODE" = "true" ]; then
+              if ! git cat-file -e "${EXPECTED_HEAD_SHA}^{commit}" 2>/dev/null; then
+                git fetch --no-tags origin "$EXPECTED_HEAD_SHA" || true
+              fi
+              if ! git cat-file -e "${EXPECTED_HEAD_SHA}^{commit}" 2>/dev/null; then
+                echo "ERROR: ref $CHECKOUT_REF moved away from $EXPECTED_HEAD_SHA between DAG stages; re-run CI on the latest commit."
+                exit 1
+              fi
+              git checkout --detach "$EXPECTED_HEAD_SHA"
+            else
+              git checkout --detach FETCH_HEAD
+              if [ "$(git rev-parse HEAD)" != "$EXPECTED_HEAD_SHA" ]; then
+                base_sha="$([[ "$CHECKOUT_REF" == */merge ]] && git rev-parse --verify -q HEAD^2 >/dev/null && git rev-parse HEAD^1 || git merge-base "$default_base" HEAD)"
+              fi
             fi
           fi
           head_sha="$(git rev-parse HEAD)"
+          if [ "$DAG_MODE" = "true" ] && [ "$head_sha" != "$EXPECTED_HEAD_SHA" ]; then
+            echo "ERROR: checked-out HEAD $head_sha does not match static-checks head_sha $EXPECTED_HEAD_SHA."
+            exit 1
+          fi
           if [ "$CHECKOUT_REF" = "pull_request/merge" ] || [[ "$CHECKOUT_REF" == */merge ]]; then
             pr_head_sha="$(git rev-parse --verify -q HEAD^2 || echo "$head_sha")"
           else
@@ -249,21 +328,21 @@ jobs:
           echo "Using base_sha=$base_sha head_sha=$head_sha pr_head_sha=$pr_head_sha"
           echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
 
-      - name: Set up Python
+      - &setup_python
+        name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      # Changed Lean files plus every TruthMines module that transitively imports a changed,
-      # deleted, or renamed module; see tools/lean_targets.py.
-      - name: Select Lean targets
+      - name: Select Lean foundation targets
         id: select
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
           LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+          SHARD_COUNT: ${{ needs.static-checks.outputs.lean_shard_count }}
         run: |
           set -euo pipefail
-          args=(--base "$BASE_SHA" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
+          args=(--base "$BASE_SHA" --stage foundation --shard-count "$SHARD_COUNT" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
           if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
           python3 -E -B tools/lean_targets.py "${args[@]}"
 
@@ -338,42 +417,351 @@ jobs:
           set -euo pipefail
           python3 -E -B tools/lean_cache.py restore ${WARM_FLAG:+"$WARM_FLAG"} < "$RUNNER_TEMP/lean_targets.json"
           python3 -B - <<'PY'
-          import json, os, pathlib, subprocess, sys, time
+          import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
-          deadline = time.monotonic() + 260 * 60
-          plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
+          is_warm = bool(os.environ.get("WARM_FLAG"))
+          start_all = time.monotonic()
+          warm_deadline = start_all + 260 * 60
+          plan_path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json"
+          plan = json.loads(plan_path.read_text(encoding="utf-8"))
+          soft_deadline_minutes = int(plan.get("soft_deadline_minutes", 330))
+          verify_soft_deadline = start_all + soft_deadline_minutes * 60
           sorry_lines: list[str] = []
           groups = plan["build_groups"]
-          for idx, group in enumerate(groups, start=1):
-              if os.environ.get("WARM_FLAG") and time.monotonic() >= deadline:
-                  # Resume a cold seed on the next push under a non-exact key.
-                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                      print("partial=true", file=output)
-                  break
-              label, mods = group["label"], group["modules"]
-              print(f"=== [{idx}/{len(groups)}] Building {label} ({len(mods)} module(s)) ===", flush=True)
-              proc = subprocess.Popen(["lake", "build", *mods], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-              for line in proc.stdout or ():
-                  sys.stdout.write(line); sys.stdout.flush()
-                  if "uses 'sorry'" in line or "uses `sorry`" in line: sorry_lines.append(line.rstrip("\n"))
-              if (rc := proc.wait()) != 0:
-                  if label.startswith("downstream "):
-                      print(f"ERROR: {label} no longer builds. These modules are unchanged, but they import a module that this diff changes, deletes, or renames.", flush=True)
-                  sys.exit(rc)
+          metrics: list[dict[str, object]] = []
 
-          subprocess.run(["df", "-h", "/"], check=False)
-          if sorry_lines:
-              sys.exit("ERROR: lake build emitted a sorry warning (including unnamed examples):\n" + "\n".join(f"  {s}" for s in sorry_lines))
+          if plan.get("expected_archives"):
+              subprocess.run(
+                  [
+                      sys.executable,
+                      "-E",
+                      "-B",
+                      "tools/lean_cache.py",
+                      "import-bundle",
+                      "--plan",
+                      str(plan_path),
+                      "--in",
+                      str(pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean-artifacts"),
+                  ],
+                  check=True,
+              )
+
+          time_bin = "/usr/bin/time" if pathlib.Path("/usr/bin/time").is_file() else None
+          cwd = str(pathlib.Path.cwd().resolve())
+          oom_re = re.compile(
+              r"(?:exited with code (?:137|-9)\b|std::bad_alloc|\bKilled\b|Out of memory|Cannot allocate memory)",
+              re.IGNORECASE,
+          )
+
+          def build_env_prefix(lean_threads: int | None) -> list[str]:
+              cmd = ["env", f"PATH={os.environ.get('PATH', '')}"]
+              for key in ("HOME", "ELAN_HOME", "LAKE_NO_CACHE", "TMPDIR", "XDG_CACHE_HOME"):
+                  if key in os.environ:
+                      cmd.append(f"{key}={os.environ[key]}")
+              if lean_threads is not None:
+                  cmd.append(f"LEAN_NUM_THREADS={lean_threads}")
+              return cmd
+
+          use_cgroup_scope = False
+          scope_prefix: list[str] = []
+          if os.geteuid() != 0 and shutil.which("sudo") and shutil.which("systemd-run"):
+              candidate = [
+                  "sudo", "-n", "systemd-run", "--scope", "--quiet",
+                  f"--uid={os.getuid()}", f"--gid={os.getgid()}",
+                  f"--working-directory={cwd}",
+                  "-p", "MemoryMax=13G", "-p", "MemorySwapMax=0",
+                  "--",
+              ]
+              probe = subprocess.run(
+                  [*candidate, *build_env_prefix(None), "lake", "--version"],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+                  check=False,
+              )
+              if probe.returncode == 0:
+                  use_cgroup_scope = True
+                  scope_prefix = candidate
+          print(
+              f"Build guard: cgroup_scope={'enabled (MemoryMax=13G, MemorySwapMax=0)' if use_cgroup_scope else 'unavailable (direct execution)'}, "
+              f"rss_meter={'GNU time' if time_bin else 'unavailable'}",
+              flush=True,
+          )
+
+          def count_decide_kernel_files(mods: list[str]) -> int:
+              count = 0
+              for m in mods:
+                  p = pathlib.Path(*m.split(".")).with_suffix(".lean")
+                  if p.is_file() and b"decide +kernel" in p.read_bytes():
+                      count += 1
+              return count
+
+          def run_lake(lake_args: list[str], lean_threads: int | None, *, measure_rss: bool = True) -> tuple[int, list[str], float, float | None, bool]:
+              rss_tmp: pathlib.Path | None = None
+              if measure_rss and time_bin:
+                  with tempfile.NamedTemporaryFile(prefix="tm_rss_", suffix=".txt", delete=False) as tf:
+                      rss_tmp = pathlib.Path(tf.name)
+              inner = [*( [time_bin, "-f", "%M", "-o", str(rss_tmp)] if rss_tmp else [] ), "lake", *lake_args]
+              if use_cgroup_scope:
+                  cmd = [*scope_prefix, *build_env_prefix(lean_threads), *inner]
+                  env = None
+              else:
+                  cmd = inner
+                  env = os.environ.copy()
+                  if lean_threads is None:
+                      env.pop("LEAN_NUM_THREADS", None)
+                  else:
+                      env["LEAN_NUM_THREADS"] = str(lean_threads)
+
+              t0 = time.monotonic()
+              attempt_sorry: list[str] = []
+              saw_oom_text = False
+              try:
+                  proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                  for line in proc.stdout or ():
+                      sys.stdout.write(line)
+                      sys.stdout.flush()
+                      if "uses 'sorry'" in line or "uses `sorry`" in line:
+                          attempt_sorry.append(line.rstrip("\n"))
+                      if oom_re.search(line):
+                          saw_oom_text = True
+                  rc = proc.wait()
+              finally:
+                  elapsed = time.monotonic() - t0
+                  peak_mib: float | None = None
+                  if rss_tmp is not None:
+                      try:
+                          raw = rss_tmp.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+                          if raw:
+                              peak_mib = round(int(raw[-1].strip()) / 1024.0, 1)
+                      except (OSError, ValueError):
+                          peak_mib = None
+                      try:
+                          rss_tmp.unlink()
+                      except OSError:
+                          pass
+              oom_suspected = rc in (137, -9) or (rc != 0 and saw_oom_text)
+              return rc, attempt_sorry, elapsed, peak_mib, oom_suspected
+
+          def run_group(mods: list[str], lean_threads: int | None) -> tuple[int, list[str], float, float | None, bool]:
+              return run_lake(["build", *mods], lean_threads)
+
+          def emit_summary() -> None:
+              if not metrics:
+                  return
+              lines = [
+                  "### Lean Build Metrics",
+                  "",
+                  "| Group | Modules | `decide +kernel` files | `LEAN_NUM_THREADS` | Elapsed | Peak RSS | Status |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+              ]
+              for row in metrics:
+                  rss_str = f"{row['peak_mib']:.1f} MiB" if row["peak_mib"] is not None else "n/a"
+                  threads_str = str(row["threads"]) if row["threads"] is not None else "default"
+                  lines.append(
+                      f"| {row['label']} | {row['mods']} | {row['dk_files']} | {threads_str} | {row['elapsed']:.1f}s | {rss_str} | {row['status']} |"
+                  )
+              table = "\n".join(lines) + "\n"
+              print("\n" + table, flush=True)
+              summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary_path:
+                  with open(summary_path, "a", encoding="utf-8") as fh:
+                      fh.write("\n" + table)
+
+          try:
+              pre_cached = plan.get("pre_build_cached_modules", [])
+              if pre_cached:
+                  print(f"=== Checking {len(pre_cached)} upstream cached module(s) with lake build --no-build ===", flush=True)
+                  rc, _, _, _, _ = run_lake(["build", "--no-build", *pre_cached], None, measure_rss=False)
+                  if rc != 0:
+                      print(f"Main cache miss for upstream cached modules; building {len(pre_cached)} module(s) before DAG verification.", flush=True)
+                      dk_pre = count_decide_kernel_files(pre_cached)
+                      pre_threads: int | None = 1 if dk_pre > 0 else None
+                      rc, pre_sorry, elapsed, peak_mib, oom_suspected = run_group(pre_cached, pre_threads)
+                      if rc != 0 and oom_suspected and pre_threads != 1:
+                          metrics.append({
+                              "label": "upstream cached (fallback)", "mods": len(pre_cached), "dk_files": dk_pre,
+                              "threads": pre_threads, "elapsed": elapsed, "peak_mib": peak_mib,
+                              "status": f"oom-retry (rc={rc})",
+                          })
+                          pre_threads = 1
+                          rc, pre_sorry, elapsed, peak_mib, oom_suspected = run_group(pre_cached, pre_threads)
+                      metrics.append({
+                          "label": "upstream cached (fallback)", "mods": len(pre_cached), "dk_files": dk_pre,
+                          "threads": pre_threads, "elapsed": elapsed, "peak_mib": peak_mib,
+                          "status": "ok" if rc == 0 else f"failed (rc={rc})",
+                      })
+                      if rc != 0:
+                          sys.exit(rc)
+                      sorry_lines.extend(pre_sorry)
+
+              restored = plan.get("restore_lake_modules", [])
+              if restored:
+                  print(f"=== Verifying {len(restored)} restored DAG module(s) with lake build --no-build ===", flush=True)
+                  rc, _, elapsed, _, _ = run_lake(["build", "--no-build", *restored], None, measure_rss=False)
+                  metrics.append({
+                      "label": "restored DAG (--no-build)", "mods": len(restored), "dk_files": 0,
+                      "threads": None, "elapsed": elapsed, "peak_mib": None,
+                      "status": "ok" if rc == 0 else f"failed (rc={rc})",
+                  })
+                  if rc != 0:
+                      print(
+                          f"ERROR: restored DAG artifacts failed lake build --no-build freshness check (rc={rc}).",
+                          flush=True,
+                      )
+                      sys.exit(rc)
+
+              for idx, group in enumerate(groups, start=1):
+                  now = time.monotonic()
+                  if is_warm and now >= warm_deadline:
+                      # Resume a cold seed on the next push under a non-exact key.
+                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                          print("partial=true", file=output)
+                      break
+                  if (not is_warm) and now >= verify_soft_deadline:
+                      sys.exit(
+                          f"ERROR: lean-verify reached the {soft_deadline_minutes}-minute soft deadline before group [{idx}/{len(groups)}] "
+                          f"({group['label']}). Check the Lean Build Metrics table above for per-group elapsed times and peak RSS."
+                      )
+
+                  label, mods = group["label"], group["modules"]
+                  dk_files = max(count_decide_kernel_files(mods), int(group.get("decide_kernel_files", 0)))
+                  lean_threads: int | None = 1 if dk_files > 0 else None
+                  threads_note = f"LEAN_NUM_THREADS={lean_threads}" if lean_threads is not None else "default concurrency"
+                  print(
+                      f"=== [{idx}/{len(groups)}] Building {label} ({len(mods)} module(s), {dk_files} decide+kernel file(s), {threads_note}) ===",
+                      flush=True,
+                  )
+
+                  rc, attempt_sorry, elapsed, peak_mib, oom_suspected = run_group(mods, lean_threads)
+                  if rc != 0 and oom_suspected and lean_threads != 1:
+                      metrics.append({
+                          "label": label, "mods": len(mods), "dk_files": dk_files,
+                          "threads": lean_threads, "elapsed": elapsed, "peak_mib": peak_mib,
+                          "status": f"oom-retry (rc={rc})",
+                      })
+                      print(
+                          f"WARNING: {label} failed with suspected OOM (rc={rc}); retrying with LEAN_NUM_THREADS=1 (reusing already-built .olean artifacts).",
+                          flush=True,
+                      )
+                      lean_threads = 1
+                      rc, attempt_sorry, elapsed, peak_mib, oom_suspected = run_group(mods, lean_threads)
+
+                  status = "ok" if rc == 0 else f"failed (rc={rc})"
+                  metrics.append({
+                      "label": label, "mods": len(mods), "dk_files": dk_files,
+                      "threads": lean_threads, "elapsed": elapsed, "peak_mib": peak_mib,
+                      "status": status,
+                  })
+                  if rc != 0:
+                      if label.startswith("downstream "):
+                          print(f"ERROR: {label} no longer builds. These modules are unchanged, but they import a module that this diff changes, deletes, or renames.", flush=True)
+                      sys.exit(rc)
+                  sorry_lines.extend(attempt_sorry)
+
+              subprocess.run(["df", "-h", "/"], check=False)
+              if sorry_lines:
+                  sys.exit("ERROR: lake build emitted a sorry warning (including unnamed examples):\n" + "\n".join(f"  {s}" for s in sorry_lines))
+          finally:
+              emit_summary()
           PY
+
+      - name: Export Lean foundation artifact
+        if: steps.select.outputs.has_targets == 'true'
+        run: python3 -E -B tools/lean_cache.py export-bundle --plan "$RUNNER_TEMP/lean_targets.json" --out "$RUNNER_TEMP/lean-export/foundation.zip"
+
+      - name: Upload Lean foundation artifact
+        if: steps.select.outputs.has_targets == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-foundation
+          path: ${{ runner.temp }}/lean-export/foundation.zip
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
+
+  lean-verify:
+    name: Lean 4 verification (changed modules${{ needs.static-checks.outputs.lean_shard_count == '1' && '' || format(', shard {0}/{1}', matrix.shard, needs.static-checks.outputs.lean_shard_count) }})
+    needs: [static-checks, lean-foundation]
+    if: >-
+      always() && !cancelled() &&
+      needs.static-checks.result == 'success' &&
+      needs.static-checks.outputs.run_lean == 'true' &&
+      (
+        (needs.static-checks.outputs.dag_mode == 'true' && needs.static-checks.outputs.has_foundation == 'true' && needs.lean-foundation.result == 'success') ||
+        ((needs.static-checks.outputs.dag_mode != 'true' || needs.static-checks.outputs.has_foundation != 'true') && needs.lean-foundation.result == 'skipped')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.static-checks.outputs.lean_shards) }}
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *resolve_commit
+      - *setup_python
+
+      # Changed Lean files plus every TruthMines module that transitively imports a changed,
+      # deleted, or renamed module; see tools/lean_targets.py.
+      - name: Select Lean targets
+        id: select
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+          DAG_MODE: ${{ needs.static-checks.outputs.dag_mode }}
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.static-checks.outputs.lean_shard_count }}
+        run: |
+          set -euo pipefail
+          args=(--base "$BASE_SHA" --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
+          if [ "$DAG_MODE" = "true" ]; then args+=(--stage shard); fi
+          if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
+          python3 -E -B tools/lean_targets.py "${args[@]}"
+
+      - *reclaim
+      - *install
+      - *dependencies
+      - *cache_key
+      - *restore
+
+      - name: Download Lean foundation artifact
+        if: steps.select.outputs.has_targets == 'true' && needs.static-checks.outputs.dag_mode == 'true' && needs.static-checks.outputs.has_foundation == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lean-foundation
+          path: ${{ runner.temp }}/lean-artifacts
+
+      - *build
+
+      - name: Export Lean shard artifact
+        if: steps.select.outputs.has_targets == 'true' && needs.static-checks.outputs.dag_mode == 'true'
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: python3 -E -B tools/lean_cache.py export-bundle --plan "$RUNNER_TEMP/lean_targets.json" --out "$RUNNER_TEMP/lean-export/shard-${SHARD_INDEX}.zip"
+
+      - name: Upload Lean shard artifact
+        if: steps.select.outputs.has_targets == 'true' && needs.static-checks.outputs.dag_mode == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/lean-export/shard-${{ matrix.shard }}.zip
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
 
       # Downstream modules are audited too: a changed module's macros, elaborators, and tactics run
       # while Lean elaborates its importers and can add sorryAx or other axioms to them.
-      - name: Verify changed and downstream Lean files
-        if: steps.select.outputs.has_targets == 'true'
+      - &verify
+        name: Verify changed and downstream Lean files
+        if: steps.select.outputs.has_targets == 'true' && steps.select.outputs.run_verify == 'true'
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
-          import json, os, pathlib, subprocess, sys
+          import json, os, pathlib, shutil, subprocess, sys
 
           plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
           lean_files = plan["changed"] + plan["downstream"]
@@ -381,11 +769,44 @@ jobs:
           tm_set = set(tm_files)
           other_files = [f for f in lean_files if f not in tm_set]
 
+          cwd = str(pathlib.Path.cwd().resolve())
+
+          def verify_env_prefix() -> list[str]:
+              cmd = ["env", f"PATH={os.environ.get('PATH', '')}"]
+              for key in ("HOME", "ELAN_HOME", "LAKE_NO_CACHE", "TMPDIR", "XDG_CACHE_HOME"):
+                  if key in os.environ:
+                      cmd.append(f"{key}={os.environ[key]}")
+              return cmd
+
+          scope_prefix: list[str] = []
+          if os.geteuid() != 0 and shutil.which("sudo") and shutil.which("systemd-run"):
+              candidate = [
+                  "sudo", "-n", "systemd-run", "--scope", "--quiet",
+                  f"--uid={os.getuid()}", f"--gid={os.getgid()}",
+                  f"--working-directory={cwd}",
+                  "-p", "MemoryMax=13G", "-p", "MemorySwapMax=0",
+                  "--",
+              ]
+              probe = subprocess.run(
+                  [*candidate, *verify_env_prefix(), sys.executable, "--version"],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+                  check=False,
+              )
+              if probe.returncode == 0:
+                  scope_prefix = candidate
+          print(
+              f"Verify guard: cgroup_scope={'enabled (MemoryMax=13G, MemorySwapMax=0)' if scope_prefix else 'unavailable (direct execution)'}",
+              flush=True,
+          )
+
           results = []
           for group_files, extra_flags in ((tm_files, ["--compiled", "--require-compiled"]), (other_files, ["--compiled"])):
               if not group_files:
                   continue
-              proc = subprocess.run([sys.executable, "-E", "-B", "tools/verify_lean.py", *extra_flags, "--jobs", "2", "--timeout", "600", "--json", *group_files], stdout=subprocess.PIPE, text=True, check=False)
+              inner = [sys.executable, "-E", "-B", "tools/verify_lean.py", *extra_flags, "--jobs", "2", "--timeout", "600", "--json", *group_files]
+              cmd = [*scope_prefix, *verify_env_prefix(), *inner] if scope_prefix else inner
+              proc = subprocess.run(cmd, stdout=subprocess.PIPE, text=True, check=False)
               print(proc.stdout, flush=True)
               if proc.returncode != 0:
                   subprocess.run(["df", "-h", "/"], check=False)
@@ -400,11 +821,11 @@ jobs:
           if len(results) != len(lean_files):
               sys.exit(f"ERROR: verification result count mismatch ({len(results)}/{len(lean_files)}).")
 
-          cwd, modes, non_compiled = pathlib.Path.cwd().resolve(), {}, []
+          resolved_cwd, modes, non_compiled = pathlib.Path.cwd().resolve(), {}, []
           for item in results:
               modes[item["mode"]] = modes.get(item["mode"], 0) + 1
               p = pathlib.Path(item["file"])
-              rel = p.resolve().relative_to(cwd) if p.resolve().is_relative_to(cwd) else p
+              rel = p.resolve().relative_to(resolved_cwd) if p.resolve().is_relative_to(resolved_cwd) else p
               if len(rel.parts) >= 2 and rel.parts[0] == "TruthMines" and item["mode"] != "lake-compiled":
                   non_compiled.append((item["file"], item["mode"]))
 
@@ -415,12 +836,128 @@ jobs:
           PY
 
       - name: Run real-Lean verifier unit tests
-        if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true'
+        if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true' && matrix.shard == 0
         run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+
+  lean-join:
+    name: Lean 4 join and final verification (DAG stage 3)
+    needs: [static-checks, lean-foundation, lean-verify]
+    if: >-
+      always() && !cancelled() &&
+      needs.static-checks.result == 'success' &&
+      needs.static-checks.outputs.run_lean == 'true' &&
+      needs.static-checks.outputs.dag_mode == 'true' &&
+      needs.lean-verify.result == 'success' &&
+      (
+        (needs.static-checks.outputs.has_foundation == 'true' && needs.lean-foundation.result == 'success') ||
+        (needs.static-checks.outputs.has_foundation != 'true' && needs.lean-foundation.result == 'skipped')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *resolve_commit
+      - *setup_python
+
+      - name: Select Lean join targets
+        id: select
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+          SHARD_COUNT: ${{ needs.static-checks.outputs.lean_shard_count }}
+        run: |
+          set -euo pipefail
+          args=(--base "$BASE_SHA" --stage join --shard-count "$SHARD_COUNT" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
+          if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
+          python3 -E -B tools/lean_targets.py "${args[@]}"
+
+      - *reclaim
+      - *install
+      - *dependencies
+      - *cache_key
+      - *restore
+
+      - name: Download Lean foundation artifact
+        if: steps.select.outputs.has_targets == 'true' && needs.static-checks.outputs.has_foundation == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lean-foundation
+          path: ${{ runner.temp }}/lean-artifacts
+
+      - name: Download Lean shard artifacts
+        if: steps.select.outputs.has_targets == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lean-shard-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/lean-artifacts
+
+      - *build
+      - *verify
+
+  heavy-certificates:
+    name: Verify heavy certificate families
+    needs: static-checks
+    if: needs.static-checks.outputs.run_heavy_certificates == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+
+      - name: Resolve target commit
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CHECKOUT_REF: ${{ needs.static-checks.outputs.checkout_ref }}
+          EXPECTED_BASE_SHA: ${{ needs.static-checks.outputs.base_sha }}
+          EXPECTED_HEAD_SHA: ${{ needs.static-checks.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          base_sha="$EXPECTED_BASE_SHA"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$CHECKOUT_REF" != "dispatch/head" ]; then
+            [[ "$CHECKOUT_REF" =~ ^refs/pull/[1-9][0-9]*/(merge|head)$ ]] || { echo "ERROR: unexpected checkout_ref."; exit 1; }
+            default_base="$(git rev-parse --verify -q origin/main || git rev-parse HEAD)"
+            git fetch --no-tags origin "$CHECKOUT_REF"
+            git checkout --detach FETCH_HEAD
+            if [ "$(git rev-parse HEAD)" != "$EXPECTED_HEAD_SHA" ]; then
+              base_sha="$([[ "$CHECKOUT_REF" == */merge ]] && git rev-parse --verify -q HEAD^2 >/dev/null && git rev-parse HEAD^1 || git merge-base "$default_base" HEAD)"
+            fi
+          fi
+          head_sha="$(git rev-parse HEAD)"
+          if [ "$CHECKOUT_REF" = "pull_request/merge" ] || [[ "$CHECKOUT_REF" == */merge ]]; then
+            pr_head_sha="$(git rev-parse --verify -q HEAD^2 || echo "$head_sha")"
+          else
+            pr_head_sha="$head_sha"
+          fi
+          echo "Using base_sha=$base_sha head_sha=$head_sha pr_head_sha=$pr_head_sha"
+          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: tools/verifier-requirements.txt
+
+      - name: Install system and Python verifier dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgmp-dev
+          python3 -m pip install --no-deps --only-binary=:all: --disable-pip-version-check -r tools/verifier-requirements.txt
+
+      - name: Verify changed heavy certificate families
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+        run: python3 -E -B -O tools/verify_certificates.py --diff "$BASE_SHA" --tier heavy
 
   ci-gate:
     name: CI Gate
-    needs: [static-checks, lean-verify]
+    needs: [static-checks, lean-foundation, lean-verify, lean-join, heavy-certificates]
     if: always() && !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -430,10 +967,16 @@ jobs:
         env:
           STATIC_RESULT: ${{ needs.static-checks.result }}
           RUN_LEAN: ${{ needs.static-checks.outputs.run_lean }}
+          DAG_MODE: ${{ needs.static-checks.outputs.dag_mode }}
+          HAS_FOUNDATION: ${{ needs.static-checks.outputs.has_foundation }}
+          LEAN_FOUNDATION_RESULT: ${{ needs.lean-foundation.result }}
           LEAN_RESULT: ${{ needs.lean-verify.result }}
+          LEAN_JOIN_RESULT: ${{ needs.lean-join.result }}
+          RUN_HEAVY_CERTS: ${{ needs.static-checks.outputs.run_heavy_certificates }}
+          HEAVY_CERTS_RESULT: ${{ needs.heavy-certificates.result }}
         run: |
           set -euo pipefail
-          echo "static-checks=${STATIC_RESULT} run_lean=${RUN_LEAN} lean-verify=${LEAN_RESULT}"
+          echo "static-checks=${STATIC_RESULT} run_lean=${RUN_LEAN} dag_mode=${DAG_MODE} has_foundation=${HAS_FOUNDATION} lean-foundation=${LEAN_FOUNDATION_RESULT} lean-verify=${LEAN_RESULT} lean-join=${LEAN_JOIN_RESULT} run_heavy_certificates=${RUN_HEAVY_CERTS} heavy-certificates=${HEAVY_CERTS_RESULT}"
           if [ "$STATIC_RESULT" != "success" ]; then
             echo "ERROR: static-checks did not succeed (${STATIC_RESULT})."
             exit 1
@@ -443,24 +986,76 @@ jobs:
               echo "ERROR: lean-verify was required (run_lean=true) but ended with '${LEAN_RESULT}'."
               exit 1
             fi
+            if [ "$DAG_MODE" = "true" ]; then
+              if [ "$HAS_FOUNDATION" = "true" ]; then
+                if [ "$LEAN_FOUNDATION_RESULT" != "success" ]; then
+                  echo "ERROR: lean-foundation was required (dag_mode=true, has_foundation=true) but ended with '${LEAN_FOUNDATION_RESULT}'."
+                  exit 1
+                fi
+              elif [ "$HAS_FOUNDATION" = "false" ]; then
+                if [ "$LEAN_FOUNDATION_RESULT" != "skipped" ]; then
+                  echo "ERROR: unexpected lean-foundation result '${LEAN_FOUNDATION_RESULT}' when has_foundation=false."
+                  exit 1
+                fi
+              else
+                echo "ERROR: unexpected has_foundation output '${HAS_FOUNDATION}' (expected 'true' or 'false')."
+                exit 1
+              fi
+              if [ "$LEAN_JOIN_RESULT" != "success" ]; then
+                echo "ERROR: lean-join was required (dag_mode=true) but ended with '${LEAN_JOIN_RESULT}'."
+                exit 1
+              fi
+            elif [ "$DAG_MODE" = "false" ]; then
+              if [ "$LEAN_FOUNDATION_RESULT" != "skipped" ]; then
+                echo "ERROR: unexpected lean-foundation result '${LEAN_FOUNDATION_RESULT}' when dag_mode=false."
+                exit 1
+              fi
+              if [ "$LEAN_JOIN_RESULT" != "skipped" ]; then
+                echo "ERROR: unexpected lean-join result '${LEAN_JOIN_RESULT}' when dag_mode=false."
+                exit 1
+              fi
+            else
+              echo "ERROR: unexpected dag_mode output '${DAG_MODE}' (expected 'true' or 'false')."
+              exit 1
+            fi
           elif [ "$RUN_LEAN" = "false" ]; then
-            if [ "$LEAN_RESULT" != "skipped" ] && [ "$LEAN_RESULT" != "success" ]; then
-              echo "ERROR: unexpected lean-verify result '${LEAN_RESULT}'."
+            for job_label in "lean-foundation:${LEAN_FOUNDATION_RESULT}" "lean-verify:${LEAN_RESULT}" "lean-join:${LEAN_JOIN_RESULT}"; do
+              job_name="${job_label%%:*}"
+              job_res="${job_label#*:}"
+              if [ "$job_res" != "skipped" ] && [ "$job_res" != "success" ]; then
+                echo "ERROR: unexpected ${job_name} result '${job_res}'."
+                exit 1
+              fi
+            done
+          else
+            echo "ERROR: unexpected run_lean output '${RUN_LEAN}' (expected 'true' or 'false')."
+            exit 1
+          fi
+          if [ "$RUN_HEAVY_CERTS" = "true" ]; then
+            if [ "$HEAVY_CERTS_RESULT" != "success" ]; then
+              echo "ERROR: heavy-certificates was required (run_heavy_certificates=true) but ended with '${HEAVY_CERTS_RESULT}'."
+              exit 1
+            fi
+          elif [ "$RUN_HEAVY_CERTS" = "false" ]; then
+            if [ "$HEAVY_CERTS_RESULT" != "skipped" ] && [ "$HEAVY_CERTS_RESULT" != "success" ]; then
+              echo "ERROR: unexpected heavy-certificates result '${HEAVY_CERTS_RESULT}'."
               exit 1
             fi
           else
-            echo "ERROR: unexpected run_lean output '${RUN_LEAN}' (expected 'true' or 'false')."
+            echo "ERROR: unexpected run_heavy_certificates output '${RUN_HEAVY_CERTS}' (expected 'true' or 'false')."
             exit 1
           fi
           echo "CI Gate passed."
 
   warm-lean:
     name: Warm shared Lean dependencies
-    needs: [static-checks, lean-verify]
+    needs: [static-checks, lean-foundation, lean-verify, lean-join]
     if: >-
       always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       needs.static-checks.result == 'success' && needs.static-checks.outputs.warm_hit != 'true' &&
-      (needs.lean-verify.result == 'success' || needs.lean-verify.result == 'skipped')
+      (needs.lean-foundation.result == 'success' || needs.lean-foundation.result == 'skipped') &&
+      (needs.lean-verify.result == 'success' || needs.lean-verify.result == 'skipped') &&
+      (needs.lean-join.result == 'success' || needs.lean-join.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:

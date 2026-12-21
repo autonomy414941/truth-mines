@@ -7,7 +7,7 @@ The constant, the exceptional polynomial in the base and the minimum
 box size are fixed before the modulus, threshold and residue class.
 -/
 
-open Real Finset MvPolynomial
+open Real Finset MvPolynomial TruthMines.Core.NumberTheory.AdelicPlaceCharges
 noncomputable section
 namespace SquarefreeBoxes
 
@@ -51,7 +51,7 @@ theorem short_class_bound (p : Poly τ) {ε : ℝ} (hε : 0 < ε) :
   have hu := one_le_rpow hH hε.le
   have hR : 0 < Z / H ^ ε := by positivity
   have hh' : (#s : ℝ) ≤ (L / (Z / H ^ ε) + 1) * ((d + 1 : ℕ) : ℝ) := by
-    apply AbcCounting.bin_bound s (fun i => (i : ℝ)) hR hLp.le
+    apply bin_bound s (fun i => (i : ℝ)) hR hLp.le
       (fun i hi => ⟨Nat.cast_nonneg _, (hs i hi).2⟩)
     intro w hw hd
     by_cases hz : (b : ℝ) ≤ Z

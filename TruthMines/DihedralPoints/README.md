@@ -82,7 +82,7 @@ W R^I\le w^I w^{k+1}.
 $$
 
 In particular $W\ge T$ implies $R/w\le B^{1/k}T^{-1/I}$.
-The uniform [abc ratio count](../AbcCounting/Results.lean) therefore
+The uniform [abc ratio count](../Core/NumberTheory/AbcCounting/RatioCount.lean) therefore
 bounds the combined contribution of these labels by
 $O_\epsilon(B^{1/k+\epsilon} T^{-1/I})$.
 This bound applies at every auxiliary height too. Compare each block

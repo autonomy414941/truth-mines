@@ -14,7 +14,8 @@ value. Its logarithmic contribution cancels when comparing the two measures.
 
 namespace TruthMines.SparseGap
 
-open Polynomial Finset Real SparseLehmer SparseMahler
+open Polynomial Finset Real Core.NumberTheory.MahlerMeasure.LogKernel SparseMahler
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 
 variable {ι : Type*} [Fintype ι] {a b : ι → ℕ} {c : ι → ℤ} {N : ℕ}
 

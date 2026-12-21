@@ -59,7 +59,7 @@ input and the final factor 1447 from `VanDerWaerdenJacobi`.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
 open VanDerWaerdenJacobi (quintic_20 sextic_27 four_colours_28)
 
 theorem three_colours_22 : 298011037603378 < W 3 22 :=

@@ -12,7 +12,7 @@ the second graph. Summing the capacities works even though the word used
 to reach `y` can be different in every row.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 open scoped Classical
 
 namespace TruthMines.SetRendezvous

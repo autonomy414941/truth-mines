@@ -1,6 +1,6 @@
 schema_version = 1
 family = "domination-real-roots"
-description = "Oboudi's conjecture on real-rooted domination polynomials: C polynomial engines cross-checked against brute-force enumeration, exact PARI leafless-cluster theorems, and exhaustive nauty+PARI searches."
+description = "Bounded-range checks for Oboudi's conjecture on real-rooted domination polynomials: C polynomial engines cross-checked against brute-force enumeration, exact PARI finite residual and sanity checks for seven leafless-cluster theorems, and bounded nauty+PARI searches."
 
 [[claims]]
 id = "c-engine-cross-checks"
@@ -83,7 +83,7 @@ expect_stdout_contains = ["MISMATCH"]
 
 [[claims]]
 id = "algebraic-leafless-cluster-theorems"
-summary = "Verify the six leafless-vertex and leafless-cluster non-real-rootedness theorems using exact PARI/GP Sturm counts and Hankel determinants (requires cypari2)."
+summary = "Run exact PARI/GP Sturm counts, Hankel determinants, and random-graph divisibility checks on finite residual cases and bounded parameter ranges for the seven leafless-vertex and leafless-cluster non-real-rootedness theorems (requires cypari2)."
 tier = "heavy"
 
 [[claims.checks]]
@@ -135,7 +135,7 @@ expect_stdout_contains = ["deg=4 real_roots="]
 
 [[claims]]
 id = "exhaustive-oboudi-search"
-summary = "Exhaustive search over connected graphs of order <= 12, trees of order <= 24, and core-plus-pendant families with exact PARI Sturm checks (requires nauty and cypari2)."
+summary = "Bounded search over connected graphs of order <= 12, trees of order <= 24, and core-plus-pendant families (r <= 8, M = 4 and r = 9, M = 2) with exact PARI Sturm checks (requires nauty and cypari2)."
 tier = "heavy"
 
 [[claims.build]]

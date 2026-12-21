@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Filter MahlerPeriods MahlerPeriods.Digits Matrix
+open Filter MahlerPeriods Core.Combinatorics.Words Matrix
   Core.NumberTheory.Transcendence.CurvePeriods
 
 variable {b H : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ} {j : ℕ → ℕ}

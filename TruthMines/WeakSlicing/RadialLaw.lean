@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.TransportPlans
+public import TruthMines.Core.Analysis.TransportPlans
 public import TruthMines.EvenSlicing.Comparison
 
 /-!

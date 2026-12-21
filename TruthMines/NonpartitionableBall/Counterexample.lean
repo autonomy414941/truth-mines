@@ -67,7 +67,8 @@ theorem exists_nonpartitionable :
     exact hno ⟨_, cube_represents⟩
   obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero (positive hne hp).ne'
   refine ⟨X × Bool, inferInstance, generated univ C, d, generated_complex _ hne,
-    ?_, ?_, boundary_generated hne hp hd, fun h => hno (h.representation hc)⟩
+    ?_, ?_, boundary_generated hne hp hd,
+    fun h => hno (Partitionable.representation h hc)⟩
   · intro f hf
     obtain ⟨x, _, rfl⟩ := facet_iff.mp hf
     simpa only [card_signed, card_univ] using hd

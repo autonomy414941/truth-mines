@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Compare
 
 /-! # Only the distinct primes of the auxiliary integer cost a factor -/
 
-open Filter Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Filter Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree
@@ -19,7 +19,7 @@ lemma compare_product {d k D : ℕ} {f : ℤ[X]} {c : ℝ} (hf : Simple f)
     (hd : f.natDegree ≤ d) (hk : 2 ≤ k) (ha : Admissible f k)
     (hD : 0 < D) (ht : Thin f k D) (hc : HasProd (fun p : Nat.Primes => 1 - loss d p) c) :
     c ≤ (cost d k) ^ #(D * (cut d).factorial).primeFactors * density f k := by
-  have hh := (PolynomialPowerFree.local_density hf hk).1
+  have hh := product_limit (frequencies hf hk)
   refine le_of_tendsto_of_tendsto hc (hh.const_mul _) (Eventually.of_forall fun s => ?_)
   have hp (p : Nat.Primes) : 0 ≤ 1 - frequency f k p.val := by
     obtain ⟨n,hn⟩ := ha p

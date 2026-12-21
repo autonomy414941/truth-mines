@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Real.Pi.Bounds
-import TruthMines.Core.RadoBallCovering
+import TruthMines.Core.Geometry.RadoBallCovering
 import TruthMines.RadoBallCovering.Defs
 import TruthMines.RadoBallCovering.QuaternionRotation
 import TruthMines.RadoBallCovering.FCCLattice

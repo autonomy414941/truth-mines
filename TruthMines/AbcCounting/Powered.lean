@@ -10,7 +10,7 @@ it valid also at ±1, whose power function is defined to be infinite.
 The height cutoff in that paper is strict.
 -/
 
-open Filter Real TruthMines.Core.NumberTheory
+open Filter Real TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

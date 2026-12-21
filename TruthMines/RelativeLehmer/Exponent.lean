@@ -18,7 +18,7 @@ Schinzel-Zassenhaus conjecture on polynomials*.
 
 namespace TruthMines.RelativeLehmer
 
-open Core.NumberTheory.Arith TotallyPadic Real Finset
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Real Finset
 
 /-- An explicit estimate valid at every prime and every relative degree.
 There is no integrality or ramification assumption on x. -/

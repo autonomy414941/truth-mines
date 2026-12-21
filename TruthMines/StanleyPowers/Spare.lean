@@ -14,7 +14,7 @@ complex can then contain a word generator.
 
 namespace TruthMines.StanleyPowers
 
-open Finset StanleyIdeal NonpartitionableBall
+open Finset StanleyIdeal Core.Combinatorics
 open scoped Classical
 
 variable {V : Type} [Fintype V] [DecidableEq V]

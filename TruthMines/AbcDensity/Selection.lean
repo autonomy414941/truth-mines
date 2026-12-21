@@ -7,7 +7,7 @@ Each selection under the logarithmic cap produces a permissible
 modulus. Its cost is proportional to the radical of the selection.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory
 
 noncomputable section
 

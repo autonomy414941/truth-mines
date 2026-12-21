@@ -18,6 +18,8 @@ namespace TruthMines.BMC.Asymmetric
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 variable {A B : Type} [Fintype A] [Fintype B] {n : ℕ} {f : A → B → B} {g : A → B → A}
 
@@ -31,7 +33,7 @@ theorem cardinal_bound (talk : Talk n f g) (he : ∀ a b, f a b = b ∧ g a b = 
   obtain ⟨rule⟩ := rule_exists
   obtain ⟨L,R,hl,hr,ho⟩ := paths rule talk (fun _ ↦ ())
   have hh := sum_le_sum (s := univ) (fun a _ ↦ ho a () (fun b _ ↦ (he a b).1))
-  simp [Converse.group,nsmul_eq_mul] at hh
+  simp [group,nsmul_eq_mul] at hh
   have hc := mixed_cube (univ : Finset (A × B)) (fun p ↦ L p.1 p.2) (fun p ↦ R p.2 p.1)
     (fun p _ ↦ hl.1 _ _) (fun p _ ↦ hr.1 _ _)
   simp only [Fintype.sum_prod_type] at hc

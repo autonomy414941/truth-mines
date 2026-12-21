@@ -28,7 +28,7 @@ doubling, a real symmetric Hadamard matrix of order `4(q + 2) = 8n + 4`.
 In the December 2026 census (`arXiv:2612.12658`, Table 1, Theorem 13, and Appendix A entry `1711`,
 code `B`), Russo and Vincent's construction of a skew-Hadamard matrix of order `856 = (1709 + 3)/2`
 combined with Theorem 13 (`q = 1709`) settles symmetric Hadamard order `6844 = 4 × 1711`, while the
-five `q ≡ 5 (mod 8)` symmetric orders `{7516, 8860, 9436, 9532, 9564}`
+five prime-power `q ≡ 5 (mod 8)` symmetric orders `{7516, 8860, 9436, 9532, 9564}`
 (`q ∈ {1877, 2213, 2357, 2381, 2389}`) remain open below `10,000`. We also include a
 kernel-checked realization at `q = 5` (`order 28`).
 -/

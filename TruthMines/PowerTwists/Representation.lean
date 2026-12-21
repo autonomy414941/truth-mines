@@ -10,7 +10,7 @@ coprime. Hence the full extraction from this product takes place
 in the homogeneous value alone.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

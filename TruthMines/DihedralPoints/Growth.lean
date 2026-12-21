@@ -1,5 +1,4 @@
 import TruthMines.DihedralPoints.ChartMass
-import TruthMines.SquarefulTriples.Denominator
 
 /-!
 # Polynomial dependence on the three coefficients
@@ -7,7 +6,7 @@ import TruthMines.SquarefulTriples.Denominator
 The base for all polynomial estimates is twice their product.
 -/
 
-open SquarefulTriples Finset
+open TruthMines.Core.NumberTheory.Campana Finset
 
 namespace DihedralPoints
 

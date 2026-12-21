@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Witness
 
 /-! # Turning generic estimates into a polynomial-sized auxiliary integer -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

@@ -1,5 +1,4 @@
 import TruthMines.SphericalPoints.Light
-import TruthMines.DihedralPoints.Distribution
 
 /-!
 # Comparing counts at different heights
@@ -8,8 +7,7 @@ Apply the comparison estimate with weight zero. At T = 1 every stratum
 is empty, so the very same estimate proves convergence of the main term.
 -/
 
-open Finset SquarefulTriples Real
-open DihedralPoints (Comparison)
+open Finset TruthMines.Core.NumberTheory.Campana Real
 
 noncomputable section
 

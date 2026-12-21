@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Distribution
 # Weighted total variation at the original height
 -/
 
-open Finset SquarefulTriples Real
+open Finset TruthMines.Core.NumberTheory.Campana Real
 
 noncomputable section
 

@@ -1,0 +1,780 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Manin-Peyre Conjecture for Non-Split (1, 1, 2) Smooth Quintic Del Pezzo Surfaces over Q},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Br}{\operatorname{Br}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\prim}{\mathrm{prim}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{The Manin--Peyre Conjecture for Non-Split $(1, 1, 2)$ Smooth Quintic Del Pezzo Surfaces over $\mathbb{Q}$}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. All numbered theorems, corollaries, and propositions in Sections~\ref{sec:intro}--\ref{sec:assembly} are formally verified inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{b0fd0c21e4f732ab0854f8702d4003e27c88cebf}; see Section~\ref{sec:formalization} for the declaration map, third-party classical library attribution, and trust boundary.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For any non-square integer $d \in \Z$, let $S_d \subset \PP^2_{\Q} \times \PP^1_{\Q}$ be the smooth non-split quintic del Pezzo surface of blow-up type $(1, 1, 2)$ and Picard rank $\rho(S_d) = 4$ defined by $y_0 (x_0 x_1 - d x_2^2) + y_1 x_2 (x_0 - x_1) = 0$, obtained by blowing up $\PP^2_{\Q}$ at the two rational points $[1:0:0]$, $[0:1:0]$ and the $\Q(\sqrt{d})$-conjugate pair $[\sqrt{d}:\sqrt{d}:1]$, $[-\sqrt{d}:-\sqrt{d}:1]$. Let $U_d \subset S_d$ be the open complement of all ten geometric $(-1)$-curves, and let $N(U_d, B)$ count rational points $([x], [y]) \in U_d(\Q)$ of biprojective anticanonical height $H(x, y) = \max(|x_0|, |x_1|, |x_2|) \cdot \max(|y_0|, |y_1|) \le B$ on primitive integral representatives. We prove unconditionally that for every non-square $d \in \Z$, Peyre's constant $c(S_d) = \frac{1}{24} \tau_\infty(S_d) \lim_{N \to \infty} \prod_{p \le N} \tau_p(S_d)$ converges to a strictly positive real number and there exists a constant $C = C(d) > 0$ such that
+\[
+  \bigl|N(U_d, B) - c(S_d) B (\log B)^3\bigr| \le C B (\log B)^2 \log\log B
+  \qquad (B \ge 16).
+\]
+In particular, $N(U_d, B) \sim c(S_d) B (\log B)^3$ as $B \to \infty$, establishing the Manin--Peyre conjecture with respect to the biprojective anticanonical height for the entire infinite family of non-split $(1, 1, 2)$ smooth quintic del Pezzo surfaces over $\Q$ (the squarefree $d \neq 1$ sweep out all $\Q$-isomorphism classes of blow-up type $(1, 1, 2)$, resolving every real and imaginary quadratic splitting field other than the single Gaussian case $\Q(i)$ previously treated by de la Bret\`eche and Fouvry). The proof introduces an $S_3$-symmetric six-parameter integral gcd-descent bijection onto three Weyl chambers, establishes archimedean chamber invariance via a one-dimensional M\"obius involution, controls archimedean cusps, chamber slivers, and large M\"obius tails via seven-parameter dyadic bucketing with uniform $g_0^{-1/6}$ divisibility decay, evaluates the fiberwise lattice sieve by iterated one-dimensional geometry of numbers, and recovers both Peyre's effective-cone constant $\alpha(S_d) = \frac{1}{24}$ and the conditionally convergent ordered $p$-adic Euler product via a three-dimensional Dirichlet convolution over a shaved five-vertex polytope. Every numbered theorem, corollary, and proposition in this paper is machine-checked inside the Lean~4 kernel using only the three standard Lean axioms.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Manin's conjecture~\cite{FrankeManinTschinkel1989,BatyrevManin1990} and Peyre's refinement of the leading constant~\cite{Peyre1995} predict that for a smooth projective Fano variety $S$ over $\Q$ with rational points dense and anticanonical height $H$, after removing a thin accumulating subset $Z \subset S$, the counting function $N(S \setminus Z, H, B)$ grows asymptotically like $c(S, H) B (\log B)^{\rho(S) - 1}$ as $B \to \infty$, where $\rho(S) = \operatorname{rk}\Pic(S)$. In dimension two, where Fano varieties are del Pezzo surfaces, smooth del Pezzo surfaces of degree at least~$6$ are toric and hence settled over arbitrary number fields, whereas degree~$5$ is the first non-toric case.
+
+For smooth quintic del Pezzo surfaces over $\Q$, the classification of blow-up types of $\PP^2_{\Q}$ in four points in general position splits into five possibilities according to the degrees of the closed points in the blown-up locus: $(1, 1, 1, 1)$ (split, $\rho = 5$), $(1, 1, 2)$ ($\rho = 4$), $(1, 3)$ ($\rho = 3$), $(2, 2)$ ($\rho = 3$), and $(4)$ ($\rho = 2$). Progress to date has covered the following regimes:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Split type $(1, 1, 1, 1)$:} de la Bret\`eche~\cite{Breteche2002} proved the Manin--Peyre conjecture over $\Q$ using the universal torsor method of Salberger~\cite{Salberger1998}, and Browning~\cite{Browning2022} gave an alternative proof via conic fibrations with an improved error term. Bernert and Derenthal extended the split case to arbitrary number fields~\cite{BernertDerenthal2025Adv} and gave a short elementary proof over $\Q$~\cite{BernertDerenthal2025Q}, and Bernert, Derenthal, and Wilsch~\cite{BernertDerenthalWilsch2026} established Manin's conjecture and equidistribution for split quintic del Pezzo surfaces over number fields with respect to arbitrary anticanonical heights.
+  \item \emph{Non-split type $(1, 1, 2)$ for $\Q(i)$:} de la Bret\`eche and Fouvry~\cite{BretecheFouvry2004} proved the Manin--Peyre conjecture for the single surface obtained by blowing up $\PP^2_{\Q}$ at two rational points and two $\Q(i)$-conjugate points, using Gaussian-integer arithmetic on the universal torsor.
+  \item \emph{Conic-bundle bounds, partial asymptotics, and generic type $(4)$:} Heath-Brown and Loughran~\cite[Theorem~1.1]{HeathBrownLoughran2025} established the Manin order of magnitude $B (\log B)^{\rho(S) - 1} \ll N(U, B) \ll B (\log B)^{\rho(S) - 1}$ for every smooth conic-bundle quintic del Pezzo surface over $\Q$ (analogous to Browning and Sofos~\cite{BrowningSofos2019} in degree~$4$), together with an unconditional asymptotic for the half-range $N_1(U, B)$ cut out by $H(x) \le H(y)$~\cite[Theorem~1.3]{HeathBrownLoughran2025}. They further proved the full Manin--Peyre asymptotic and equidistribution in the generic $\rho = 2$ blow-up type $(4)$ with Galois group $A_4$ or $S_4$~\cite[Theorems~1.2, 1.4, and~1.5]{HeathBrownLoughran2025}, where the complementary half-range $N_2(U, B)$ ($H(x) > H(y)$) relies on the hypothesis that $Q_0 = Q_1 = 0$ has no $\Q$-rational points (which fails for $S_d$ because $[1:0:0]$ and $[0:1:0]$ lie in $Q_0 = Q_1 = 0$).
+\end{itemize}
+The full Manin--Peyre asymptotic for all non-split surfaces over $\Q$ of blow-up type $(1, 1, 2)$ with quadratic splitting field $\Q(\sqrt{d}) \neq \Q(i)$---including every non-square $d > 1$ and every $d < 0$ with $-d$ non-square---remained open.
+
+\subsection{The family \texorpdfstring{$S_d$}{Sd} and main theorems}
+
+Let $d \in \Z$ be any non-square integer (in particular, $d \neq 0$ and $d \neq 1$). Define two ternary quadratic forms over $\Z$ by
+\[
+  Q_0(x_0, x_1, x_2) := x_0 x_1 - d x_2^2,
+  \qquad
+  Q_1(x_0, x_1, x_2) := x_2 (x_0 - x_1),
+\]
+and let $S_d \subset \PP^2_{\Q} \times \PP^1_{\Q}$ be the smooth bidegree-$(2, 1)$ hypersurface
+\begin{equation}\label{eq:Sd-def}
+  S_d : \quad y_0 Q_0(x_0, x_1, x_2) + y_1 Q_1(x_0, x_1, x_2) = 0.
+\end{equation}
+By~\cite[Theorems~5.6 and~5.7]{FreiLoughranSofos2018} and~\cite[Lemmas~2.1--2.4]{HeathBrownLoughran2025}, the projection $\pi_2 : S_d \to \PP^2_{\Q}$ is the blow-up of the finite \'etale degree-$4$ locus $M_d = \{Q_0 = Q_1 = 0\}$, which consists of the two $\Q$-rational points $[1 : 0 : 0]$, $[0 : 1 : 0]$ and the $\Q(\sqrt{d})$-conjugate pair $[\sqrt{d} : \sqrt{d} : 1]$, $[-\sqrt{d} : -\sqrt{d} : 1]$; thus $S_d$ is a smooth quintic del Pezzo surface of blow-up type $(1, 1, 2)$ with Picard rank $\rho(S_d) = 4$. The conic-bundle projection $\pi_1 : S_d \to \PP^1_{\Q}$ has separable determinant cubic
+\[
+  C_d(y_0, y_1) := 2 y_0 (d y_0^2 - y_1^2),
+\]
+and by~\cite[Lemma~2.3(2)]{HeathBrownLoughran2025} the open complement $U_d \subset S_d$ of all ten geometric $(-1)$-curves is cut out by $(Q_0(x), Q_1(x)) \neq (0, 0)$ and $C_d(y) \neq 0$.
+
+Each point $[x] \in \PP^2(\Q)$ has a unique \emph{canonical primitive representative} $x = (x_0, x_1, x_2) \in \Z^3$ with $\gcd(|x_0|, |x_1|, |x_2|) = 1$ whose last nonzero coordinate is positive, and each point $[y] \in \PP^1(\Q)$ has a unique canonical primitive representative $y = (y_0, y_1) \in \Z^2$ with $\gcd(|y_0|, |y_1|) = 1$ whose first nonzero coordinate is positive. Since $-K_{S_d} \cong \mathcal{O}_{\PP^2 \times \PP^1}(1, 1)|_{S_d}$, the biprojective $\ell_\infty$ anticanonical height is
+\begin{equation}\label{eq:height-def}
+  H(x, y) := \max(|x_0|, |x_1|, |x_2|) \cdot \max(|y_0|, |y_1|),
+\end{equation}
+and the counting function on $U_d(\Q)$ is
+\[
+  N(U_d, B) := \#\bigl\{([x], [y]) \in U_d(\Q) : H(x, y) \le B\bigr\}.
+\]
+
+To state Peyre's constant explicitly, define the effective-cone constant $\alpha(S_d) := \frac{1}{24}$ (\cite[Table~8]{DerenthalJoyceTeitler2008}, \cite[Lemma~2.6]{HeathBrownLoughran2025}), the real Tamagawa density (\cite[Lemma~2.9]{HeathBrownLoughran2025}, written in the affine chart $[u_0 : u_1 : 1] \in \PP^2(\R)$)
+\begin{equation}\label{eq:tau-infty-def}
+  \tau_\infty(S_d) := \int_{\R^2} \frac{du \, dv}{\max(1, |u|, |v|) \cdot \max(|uv - d|, |u - v|)},
+\end{equation}
+and for each modulus $m \ge 1$ the projective mod-$m$ point count
+\begin{equation}\label{eq:fS-def}
+  f_S(m) := \frac{1}{\varphi(m)^2} \, \#\left\{
+    (x, y) \in (\Z/m\Z)^3 \times (\Z/m\Z)^2 :
+    \begin{array}{c}
+      \gcd(x, m) = \gcd(y, m) = 1,\\
+      y_0 Q_0(x) + y_1 Q_1(x) \equiv 0 \pmod{m}
+    \end{array}
+  \right\},
+\end{equation}
+where $\gcd(x, m) = 1$ denotes joint unimodularity (the coordinates of $x$ generate the unit ideal of $\Z/m\Z$). For each prime $p$, the $p$-adic Tamagawa factor with Artin convergence factor $(1 - p^{-1})^{\rho(S_d)} = (1 - p^{-1})^4$ (\cite[\S2.4]{HeathBrownLoughran2025}) is
+\begin{equation}\label{eq:tau-p-def}
+  \tau_p(S_d) := \left(1 - \frac{1}{p}\right)^4 \lim_{k \to \infty} \frac{f_S(p^k)}{p^{2k}},
+\end{equation}
+the ordered $p$-adic Euler product is
+\begin{equation}\label{eq:euler-prod-def}
+  \mathfrak{S}_{S_d} := \lim_{N \to \infty} \prod_{p \le N} \tau_p(S_d),
+\end{equation}
+and Peyre's constant (with $\#\Br(S_d)/\Br(\Q) = 1$ since $S_d$ is $\Q$-rational) is
+\begin{equation}\label{eq:peyre-const-def}
+  c(S_d) := \alpha(S_d) \, \tau_\infty(S_d) \, \mathfrak{S}_{S_d} = \frac{1}{24} \, \tau_\infty(S_d) \lim_{N \to \infty} \prod_{p \le N} \tau_p(S_d).
+\end{equation}
+
+Our main results are the following unconditional theorems.
+
+\begin{theorem}[Convergence and strict positivity of Peyre's constant]\label{thm:peyre-pos}
+For every non-square integer $d \in \Z$, the real density $\tau_\infty(S_d)$ in~\eqref{eq:tau-infty-def} is finite and strictly positive, every $p$-adic limit $\tau_p(S_d)$ in~\eqref{eq:tau-p-def} exists and is strictly positive, the ordered Euler product $\mathfrak{S}_{S_d}$ in~\eqref{eq:euler-prod-def} converges to a strictly positive real number, and hence $c(S_d) > 0$.
+\end{theorem}
+
+\begin{theorem}[Quantitative Manin--Peyre asymptotic for $S_d$]\label{thm:manin-peyre-error}
+For every non-square integer $d \in \Z$, there exists a constant $C = C(d) > 0$ such that for every real $B \ge 16$,
+\[
+  \bigl|N(U_d, B) - c(S_d) B (\log B)^3\bigr| \le C B (\log B)^2 \log\log B.
+\]
+\end{theorem}
+
+\begin{corollary}[Manin--Peyre conjecture for non-split $(1, 1, 2)$ quintic del Pezzo surfaces]\label{cor:manin-peyre}
+For every non-square integer $d \in \Z$,
+\[
+  \lim_{B \to \infty} \frac{N(U_d, B)}{B (\log B)^3} = c(S_d) > 0.
+\]
+\end{corollary}
+
+\begin{remark}[Anticanonical height metric and equidistribution]\label{rem:height-metric}
+Theorems~\ref{thm:peyre-pos} and~\ref{thm:manin-peyre-error} and Corollary~\ref{cor:manin-peyre} are proved specifically for the $\ell_\infty$ biprojective anticanonical height~\eqref{eq:height-def} (equivalently, the Segre $\ell_\infty$ height on $S_d \hookrightarrow \PP^5_{\Q}$), matching the height function used by Heath-Brown and Loughran~\cite[eq.~(1.1) and Lemma~2.1]{HeathBrownLoughran2025}. Extending the asymptotic from~\eqref{eq:height-def} to arbitrary smooth adelic anticanonical metrics on $S_d$ would require an equidistribution result analogous to~\cite[Theorem~1.5]{HeathBrownLoughran2025} or~\cite{BernertDerenthalWilsch2026}, which is not proved here.
+\end{remark}
+
+\begin{remark}[Exhaustion of $\Q$-isomorphism classes and relation to prior work]\label{rem:iso-classes}
+For any nonzero integer $c$, the projective change of coordinates $(x_0, x_1, x_2; y_0, y_1) \mapsto (x_0, x_1, c x_2; y_0, c^{-1} y_1)$ (equivalently $([x_0:x_1:c x_2], [c y_0:y_1])$) gives a $\Q$-isomorphism $S_{c^2 d} \cong_{\Q} S_d$ while rescaling the height~\eqref{eq:height-def} whenever $|c| \neq 1$. Any smooth quintic del Pezzo surface over $\Q$ of blow-up type $(1, 1, 2)$ is obtained by blowing up $\PP^2_{\Q}$ at two rational points and a conjugate pair over a unique quadratic field $K = \Q(\sqrt{d})$ (with $d \neq 1$ squarefree); moving the two rational points to $[1:0:0]$ and $[0:1:0]$ and the Galois-invariant line through the conjugate pair to $x_0 = x_1$ (with the conjugate pair at $[\sqrt{d}:\sqrt{d}:1]$ and $[-\sqrt{d}:-\sqrt{d}:1]$) yields a $\Q$-isomorphism with $S_d$. Thus the squarefree integers $d \neq 1$ sweep out all $\Q$-isomorphism classes of smooth quintic del Pezzo surfaces of blow-up type $(1, 1, 2)$ over $\Q$. When $d = -c^2$ with $c \neq 0$ ($K = \Q(i)$), the surface $S_{-c^2}$ is $\Q$-isomorphic to $S_{-1}$ via the coordinate rescaling above (with a rescaled height whenever $|c| > 1$), and $S_{-1}$ was previously treated by de la Bret\`eche and Fouvry~\cite{BretecheFouvry2004} for a standard anticanonical height; every non-square $d$ with $-d$ also non-square (every real quadratic field and every imaginary quadratic field other than $\Q(i)$) is newly settled here.
+\end{remark}
+
+\begin{remark}[Dependence of the error constant on $d$]\label{rem:error-const}
+The constant $C = C(d) > 0$ in Theorem~\ref{thm:manin-peyre-error} is existential and depends on $d$ (in particular through $L(1, \chi_d)^{-1}$ and local prime bounds at primes dividing $4|d|$). No uniformity in $d$ is claimed.
+\end{remark}
+
+\begin{remark}[Artin $L$-function normalization and independence of the auxiliary modulus]\label{rem:artin-vs-dirichlet}
+For $K_d = \Q(\sqrt{d})$ with primitive quadratic Artin character $\chi_{K_d}$, we have $\Pic(S_{d, \overline{\Q}}) \cong \Z^3 \oplus \Z[\Gal(K_d/\Q)]$, so $L(s, \Pic S_{d, \overline{\Q}}) = \zeta(s)^4 L(s, \chi_{K_d})$ and $H^1(\Q, \Pic S_{d, \overline{\Q}}) = 0$. Because $\tau_p(S_d) = 1 + \chi_{K_d}(p) p^{-1} + O_d(p^{-2})$ for $p \nmid 4|d|$, the product $\prod_{p \le N} \tau_p(S_d)$ converges conditionally as $N \to \infty$, absorbs $L(1, \chi_{K_d})$ across all primes (including $p \mid 4|d|$), and coincides with Peyre's normalized Tamagawa product
+\[
+  \lim_{s \to 1} (s - 1)^4 L(s, \Pic S_{d, \overline{\Q}}) \prod_p L_p(1, \Pic S_{d, \overline{\Q}})^{-1} \omega_p\bigl(S_d(\Q_p)\bigr).
+\]
+In Section~\ref{sec:padic-density}, convergence is established using the auxiliary modulus-$4|d|$ Dirichlet character $\chi_d(n) = \bigl(\frac{d}{n}\bigr) \mathbf{1}_{\gcd(n, 4|d|) = 1}$, which agrees with $\chi_{K_d}(p)$ for all $p \nmid 4|d|$. Because the factors $(1 - \chi_d(p) p^{-1})$ are multiplied and divided at each prime $p$, they cancel identically, and the limiting product $\mathfrak{S}_{S_d}$ in~\eqref{eq:euler-prod-def} is completely independent of the auxiliary modulus $4|d|$.
+\end{remark}
+
+\subsection{Architecture of the proof}
+
+Unlike the split universal torsor of~\cite{Breteche2002,BernertDerenthal2025Q} or the Gaussian-integer torsor of~\cite{BretecheFouvry2004}, our proof works purely over $\Z$ for arbitrary non-square $d \in \Z$ without using class numbers, units, or ideal factorization in $\Q(\sqrt{d})$. The argument proceeds in six stages:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{$S_3$-symmetric integral descent and Weyl chambers} (Section~\ref{sec:torsor}): Exact gcd-descent identifies $U_d(\Q)$ bijectively with ten-coordinate integral tuples $(u_0, w_0, w_1, w_2, m_0, m_1, m_2, s_0, s_1, s_2)$ obeying three quadratic norm equations, three linear Pl\"ucker equations, and six coprimality conditions, invariant under the $S_3$ Weyl symmetry permuting indices $\{0, 1, 2\}$. Ordering the three blow-down invariants $P_0 = w_1 w_2 |m_0|$, $P_1 = w_0 w_2 |m_1|$, $P_2 = w_0 w_1 |m_2|$ partitions $N(U_d, B)$ into three Weyl chambers.
+  \item \emph{Archimedean Cremona invariance and 3D cones} (Section~\ref{sec:real-density}): Normalizing the inner fiber $(u_0, s_1, s_2)$ by $A = (B |m_0| / (w_1^2 w_2^2))^{1/3}$ produces a finite-volume 3D chamber cone (whose truncated good region is bounded) with total signed volume $\frac{1}{3} \tau_\infty(S_d)$ in each of the three chambers, proved via an exact 1D M\"obius involution $u \mapsto (uv - d)/(u - v)$.
+  \item \emph{$p$-adic Tamagawa factors and ordered Euler product} (Section~\ref{sec:padic-density}): Exact mod-$p^k$ counting expresses $f_S(p^k) p^{-2k}$ and $\tau_p(S_d)$ uniformly in terms of the quadratic root counts $\nu_d(p^j) = \#\{r \in \Z/p^j\Z : r^2 \equiv d \pmod{p^j}\}$, proves an exact local telescoping identity matching the torsor sieve density to $\tau_p(S_d)$, and proves $L(1, \chi_d) > 0$ and conditional convergence of $\prod_{p \le N} \tau_p(S_d)$ via the Prime Number Theorem in Arithmetic Progressions.
+  \item \emph{Dyadic cusp, sliver, and boundary truncation} (Section~\ref{sec:cusp-truncation}): Seven-parameter dyadic bucketing over $(u_0, w_0, w_1, w_2, |m_0|, |m_1|, |m_2|)$ yields both a uniform $g_0^{-1/6}$ divisibility bound for tuples with $g_0 \mid |m_0|$ and an $O_d(B (\log B)^2 \log\log B)$ bound for all points in the archimedean cusps, chamber slivers, or outside the shaved five-vertex outer polytope $\mathcal{P}(B, T_3)$.
+  \item \emph{Fiberwise M\"obius lattice sieve} (Section~\ref{sec:lattice-sieve}): On every outer fiber $(w_1, w_2, m_0) \in \mathcal{P}(B, T_3)$, truncated M\"obius inversion handles $\gcd(|s_0|, w_0) = 1$, $\gcd(|s_1|, u_0) = 1$, $\gcd(|s_2|, u_0) = 1$, and $\gcd(u_0, |m_0|) = 1$ with $O_d(B)$ error, and iterated 1D geometry of numbers replaces discrete congruence counts by the trimmed 3D cone volume times a truncated local sieve factor.
+  \item \emph{Sieve completion and 3D polytope Dirichlet convolution} (Section~\ref{sec:assembly}): Completing the local sieve and pairing $\pm M_0$ reduces each chamber to $\frac{1}{3} \tau_\infty(S_d) \Delta_{\mathrm{base}}(d) B$ times a 3D harmonic sum of a multiplicative weight $\omega_d(w_1, w_2, M_0)$ over $\mathcal{P}^+(B, T_3)$. Factoring $\omega_d = (1 \otimes 1 \otimes (1 * \chi_d)) *_{3\mathrm{D}} H_d$ evaluates the $\Delta_{\mathrm{base}}(d)$-weighted polytope sum to $\frac{1}{24} \mathfrak{S}_{S_d} (\log B)^3 + O_d((\log B)^2 \log\log B)$, where $\frac{1}{24}$ emerges geometrically as the Euclidean volume of the five-vertex log-polytope $\mathcal{Q}$.
+\end{enumerate}
+
+\section{Open Complement and \texorpdfstring{$S_3$}{S3}-Symmetric Integral Descent}\label{sec:torsor}
+
+We begin by translating the geometric open-complement condition $U_d(\Q)$ into an elementary sign and inequality condition on canonical primitive representatives.
+
+\begin{proposition}[Arithmetic characterization of $U_d(\Q)$]\label{prop:off-lines}
+Let $d \in \Z$ be non-square, and let $(x, y) \in \Z^3 \times \Z^2$ be canonical primitive representatives of a rational point $([x], [y]) \in S_d(\Q)$ satisfying~\eqref{eq:Sd-def}. Then $(Q_0(x), Q_1(x)) \neq (0, 0)$ and $C_d(y) \neq 0$ if and only if
+\[
+  x_2 > 0, \qquad y_0 > 0, \qquad \text{and} \qquad x_0 \neq x_1.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $d$ is non-square, no nonzero integers $(a, b)$ satisfy $a^2 = d b^2$. If $(Q_0(x), Q_1(x)) \neq (0, 0)$ and $C_d(y) = 2 y_0 (d y_0^2 - y_1^2) \neq 0$, then $y_0 \neq 0$, so canonical sign normalization forces $y_0 > 0$. If $x_2 = 0$, then $Q_1(x) = 0$ and hence $y_0 Q_0(x) = 0$, giving $Q_0(x) = Q_1(x) = 0$, impossible; thus $x_2 \neq 0$ and canonical normalization forces $x_2 > 0$. If $x_0 = x_1$, then $Q_1(x) = 0$, so again $Q_0(x) = x_1^2 - d x_2^2 = 0$, contradicting that $d$ is non-square. Conversely, if $x_2 > 0$, $y_0 > 0$, and $x_0 \neq x_1$, then $Q_1(x) = x_2(x_0 - x_1) \neq 0$ and $d y_0^2 - y_1^2 \neq 0$ (again because $d$ is non-square), so $C_d(y) \neq 0$.
+\end{proof}
+
+We now construct the integral descent parameterization. Call a ten-tuple
+\[
+  t = (u_0, w_0, w_1, w_2, m_0, m_1, m_2, s_0, s_1, s_2) \in \Z^{10}
+\]
+a \emph{torsor tuple} for $d$ if $u_0, w_0, w_1, w_2 > 0$, $m_0, m_1, m_2 \neq 0$, and
+\begin{align}
+  s_0^2 - d u_0^2 w_0^2 &= m_1 m_2, &
+  s_1^2 - d u_0^2 w_1^2 &= m_0 m_2, &
+  s_2^2 - d u_0^2 w_2^2 &= m_0 m_1, \label{eq:torsor-quad}\\
+  w_1 s_2 + w_2 s_1 &= m_0 w_0, &
+  w_0 s_2 + w_2 s_0 &= m_1 w_1, &
+  w_0 s_1 + w_1 s_0 &= m_2 w_2, \label{eq:torsor-lin}
+\end{align}
+together with the six coprimality conditions
+\begin{equation}\label{eq:torsor-cop}
+  \gcd(w_0, w_1) = \gcd(w_0, w_2) = \gcd(w_1, w_2) = 1,
+  \qquad
+  \gcd(|s_i|, u_0 w_i) = 1 \quad (i = 0, 1, 2).
+\end{equation}
+Define seven Pl\"ucker anticanonical monomials
+\[
+  \Phi := u_0^2 w_0 w_1 w_2,
+  \quad
+  \Psi_0 := u_0 w_1 w_2 s_0,
+  \quad
+  \Psi_1 := u_0 w_0 w_2 s_1,
+  \quad
+  \Psi_2 := u_0 w_0 w_1 s_2,
+\]
+\[
+  \Theta_0 := w_0 s_1 s_2,
+  \qquad
+  \Theta_1 := w_1 s_0 s_2,
+  \qquad
+  \Theta_2 := w_2 s_0 s_1,
+\]
+and the three blow-down invariants
+\[
+  P_0 := w_1 w_2 |m_0|, \qquad P_1 := w_0 w_2 |m_1|, \qquad P_2 := w_0 w_1 |m_2|.
+\]
+For each $k \in \{0, 1, 2\}$, define the $k$-th chamber height $H_k(t) := \max\bigl(|\Phi|, |\Psi_0|, |\Psi_1|, |\Psi_2|, |\Theta_j|, |\Theta_\ell|\bigr)$ where $\{j, \ell\} = \{0, 1, 2\} \setminus \{k\}$. Denote by $\mathcal{T}_d(B)$ the finite set of torsor tuples with $H_0(t) \le B$, and for $k \in \{0, 1, 2\}$ define the Weyl chamber set $\mathcal{C}_k(d; B)$ of torsor tuples with $H_k(t) \le B$ and
+\begin{equation}\label{eq:chamber-order}
+  \begin{cases}
+    P_0 \le P_1 \text{ and } P_0 \le P_2 & (k = 0),\\
+    P_0 < P_1 \text{ and } P_0 \le P_2 & (k = 1),\\
+    P_0 < P_1 \text{ and } P_0 < P_2 & (k = 2).
+  \end{cases}
+\end{equation}
+
+\begin{proposition}[$S_3$-symmetric torsor bijection and three-chamber partition]\label{prop:torsor-bijection}
+Let $d \in \Z$ be non-square and let $B \in \R$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item Every torsor tuple $t$ for $d$ satisfies the linear Pl\"ucker syzygy $\Theta_0 + \Theta_1 + \Theta_2 = -d \Phi$.
+  \item The explicit maps
+  \[
+    \pi(t) := \bigl((w_2 s_1, -w_1 s_2, u_0 w_1 w_2),\, (u_0 w_0, -s_0)\bigr)
+  \]
+  and $\iota(x, y)$ defined by $w_2 = \gcd(|x_0|, |x_2|)$, $w_1 = \gcd(|x_1|, |x_2|)$, $u_0 = x_2/(w_1 w_2)$, $s_1 = x_0/w_2$, $s_2 = -x_1/w_1$, $w_0 = y_0/u_0$, $s_0 = -y_1$, and $m_i = (w_j s_\ell + w_\ell s_j)/w_i$ ($\{i, j, \ell\} = \{0, 1, 2\}$) are mutual bijections between $\mathcal{T}_d(B)$ and $\{([x], [y]) \in U_d(\Q) : H(x, y) \le B\}$. In particular, $N(U_d, B) = \#\mathcal{T}_d(B)$.
+  \item The Weyl involutions exchanging indices $0 \leftrightarrow 1$ (fixing $2$) and $0 \leftrightarrow 2$ (fixing $1$) preserve the torsor equations~\eqref{eq:torsor-quad}--\eqref{eq:torsor-cop} and yield the exact three-chamber partition
+  \[
+    N(U_d, B) = \#\mathcal{C}_0(d; B) + \#\mathcal{C}_1(d; B) + \#\mathcal{C}_2(d; B).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), multiplying~\eqref{eq:torsor-quad}--\eqref{eq:torsor-lin} shows that $w_0 w_1 w_2 (\Theta_0 + \Theta_1 + \Theta_2 + d\Phi)$ vanishes identically: specifically, eliminating $m_0 m_1 m_2$ from the product of~\eqref{eq:torsor-lin} and~\eqref{eq:torsor-quad} gives the cross-identity $s_1 s_2 + d u_0^2 w_1 w_2 = -m_0 s_0$, and multiplying by $w_0$ and substituting $m_0 w_0 = w_1 s_2 + w_2 s_1$ yields $w_0 s_1 s_2 + d u_0^2 w_0 w_1 w_2 = -(w_1 s_2 + w_2 s_1) s_0$. For~(ii), on canonical representatives $(x, y)$ of $U_d(\Q)$ (with $x_2 > 0$, $y_0 > 0$, $x_0 \neq x_1$ by Proposition~\ref{prop:off-lines}), primitivity $\gcd(|x_0|, |x_1|, |x_2|) = 1$ forces $\gcd(w_1, w_2) = 1$, so $w_1 w_2 \mid x_2$ and $u_0 \ge 1$ is integral; the surface equation $y_0 (x_0 x_1 - d x_2^2) + y_1 x_2(x_0 - x_1) = 0$ forces $u_0 \mid y_0$ and yields exact integrality of $m_0, m_1, m_2$, equations~\eqref{eq:torsor-quad}--\eqref{eq:torsor-cop}, and the exact height identity $H(\pi(t)) = H_0(t)$. For~(iii), partitioning $\mathcal{T}_d(B)$ according to which of $P_0, P_1, P_2$ attains the minimum (breaking ties in favor of the smallest index) and applying the involutions $0 \leftrightarrow 1$ on the second piece and $0 \leftrightarrow 2$ on the third maps the three pieces bijectively onto $\mathcal{C}_0(d; B)$, $\mathcal{C}_1(d; B)$, and $\mathcal{C}_2(d; B)$, transporting $H_0$ to $H_0, H_1, H_2$ respectively.
+\end{proof}
+
+To fiber each chamber $\mathcal{C}_k(d; B)$ over the three outer coordinates $(w_1, w_2, m_0)$, define an \emph{outer triple} $(w_1, w_2, m_0) \in \Z^3$ by $w_1 > 0$, $w_2 > 0$, $m_0 \neq 0$, $\gcd(w_1, w_2) = 1$, and $\gcd(|m_0|, w_1 w_2) = 1$. Given an outer triple $(w_1, w_2, m_0)$, call $(u_0, s_1, s_2) \in \Z^3$ a valid \emph{inner triple} if $u_0 > 0$, $m_0 \mid (w_1 s_2 + w_2 s_1)$, $(w_1 s_2 + w_2 s_1)/m_0 > 0$, $m_0 \mid (s_1^2 - d u_0^2 w_1^2)$, $\gcd(|s_1|, u_0 w_1) = \gcd(|s_2|, u_0 w_2) = 1$, and
+\[
+  \gcd\!\left(\left|\frac{-(s_1 s_2 + d u_0^2 w_1 w_2)}{m_0}\right|,\, \frac{w_1 s_2 + w_2 s_1}{m_0}\right) = 1.
+\]
+
+\begin{proposition}[Fiberwise reconstruction]\label{prop:fiber-reconstruction}
+Let $d \in \Z$ be non-square. If $(w_1, w_2, m_0)$ is an outer triple and $(u_0, s_1, s_2)$ is a valid inner triple above it, then setting
+\[
+  w_0 := \frac{w_1 s_2 + w_2 s_1}{m_0}, \quad
+  m_1 := \frac{s_2^2 - d u_0^2 w_2^2}{m_0}, \quad
+  m_2 := \frac{s_1^2 - d u_0^2 w_1^2}{m_0}, \quad
+  s_0 := \frac{-(s_1 s_2 + d u_0^2 w_1 w_2)}{m_0}
+\]
+produces an integral torsor tuple $t$ for $d$. Conversely, every torsor tuple $t$ arises uniquely in this way from its outer triple $(w_1, w_2, m_0)$ and inner triple $(u_0, s_1, s_2)$.
+\end{proposition}
+
+\begin{proof}
+Since $w_1 (s_1 s_2 + d u_0^2 w_1 w_2) = s_1(w_1 s_2 + w_2 s_1) - w_2(s_1^2 - d u_0^2 w_1^2)$ and $\gcd(|m_0|, w_1) = 1$, divisibility of $w_1 s_2 + w_2 s_1$ and $s_1^2 - d u_0^2 w_1^2$ by $m_0$ automatically implies $m_0 \mid (s_1 s_2 + d u_0^2 w_1 w_2)$ and likewise $m_0 \mid (s_2^2 - d u_0^2 w_2^2)$. Thus $w_0, m_1, m_2, s_0 \in \Z$, with $m_1, m_2 \neq 0$ since $d$ is non-square and $u_0 w_i > 0$. Direct polynomial elimination verifies all remaining equations in~\eqref{eq:torsor-quad}--\eqref{eq:torsor-lin}, and prime-divisor chasing from the outer and inner coprimality assumptions recovers all six coprimality conditions in~\eqref{eq:torsor-cop}.
+\end{proof}
+
+\section{Real Tamagawa Density, Cremona Invariance, and 3D Cone Volumes}\label{sec:real-density}
+
+For $d \in \Z \setminus \{0\}$ and $(u, v) \in \R^2$, define the projective chamber denominators
+\[
+  F_k(d; u, v) := \max\bigl(|u - v|,\, |uv - d|,\, |u - v||u|,\, |u - v||v|,\, \theta_j(u, v),\, \theta_\ell(u, v)\bigr)
+  \qquad (\{j, \ell\} = \{0, 1, 2\} \setminus \{k\}),
+\]
+where $\theta_0(u, v) := |u - v||uv|$, $\theta_1(u, v) := |v||uv - d|$, and $\theta_2(u, v) := |u||uv - d|$. For $k = 0$, expanding the product gives the identity
+\[
+  F_0(d; u, v) = \max(1, |u|, |v|) \cdot \max(|uv - d|, |u - v|),
+\]
+so $F_0(d; u, v)^{-1}$ is precisely the integrand of $\tau_\infty(S_d)$ in~\eqref{eq:tau-infty-def}.
+
+\begin{proposition}[Integrability, positivity, and Cremona chamber invariance of $\tau_\infty(S_d)$]\label{prop:tau-infty}
+Let $d \in \Z$ be nonzero.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item The function $(u, v) \mapsto F_0(d; u, v)^{-1}$ is Lebesgue integrable on $\R^2$, and $\tau_\infty(S_d) > 0$.
+  \item For every chamber $k \in \{0, 1, 2\}$,
+  \[
+    \int_{\R^2} \frac{du \, dv}{F_k(d; u, v)} = \tau_\infty(S_d).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), for almost every fixed $v \in \R$ (excluding the null set $v^2 = d$ when $d > 0$, where $uv - d = v(u - v)$ produces a non-integrable $1/|u - v|$ singularity on each of the two exceptional horizontal slices $v = \pm\sqrt{d}$, at $u = v$), integrating in $u$ splits into three ranges---near $u = v$, near $u = d/v$, and for large $|u|$---producing an integrable majorant in $v$ (bounded by $O_d(1 + |v^2 - d|^{-1/2})$ near $v^2 = d$ and $O_d(|v|^{-2} \log|v|)$ for large $|v|$). Tonelli's theorem yields global integrability on $\R^2$, and positivity follows by restricting to $[1, 2] \times [-2, -1]$, where $F_0(d; u, v)^{-1}$ has a strictly positive lower bound.
+
+For~(ii), the case $k = 0$ holds by definition. For $k = 1$, fix $v \in \R$ with $v^2 \neq d$ and apply the one-dimensional M\"obius involution
+\[
+  \psi_v(u) := \frac{u v - d}{u - v} \qquad (u \neq v),
+  \qquad \psi_v'(u) = \frac{d - v^2}{(u - v)^2}.
+\]
+A direct algebraic calculation gives $\psi_v(u) - v = (v^2 - d)/(u - v)$ and $\psi_v(u) v - d = u(v^2 - d)/(u - v)$, whence
+\[
+  F_0\bigl(d; \psi_v(u), v\bigr) = \frac{|v^2 - d|}{(u - v)^2} \, F_1(d; u, v)
+  \quad\Longrightarrow\quad
+  \frac{|\psi_v'(u)|}{F_0(d; \psi_v(u), v)} = \frac{1}{F_1(d; u, v)}.
+\]
+Integrating in $u \in \R \setminus \{v\}$ for each $v$ with $v^2 \neq d$ and then in $v \in \R$ shows $\int_{\R^2} F_1(d; u, v)^{-1}\,du\,dv = \tau_\infty(S_d)$. Finally, $F_2(d; u, v) = F_1(d; v, u)$, so swapping $(u, v)$ gives the identity for $k = 2$.
+\end{proof}
+
+Now define the homogeneous degree-$3$ cone height function $H_k^{\mathrm{cone}}(d; z_0, z_1, z_2)$ on $\R^3$ by setting $H_k^{\mathrm{cone}}(d; z_0, z_0 u, z_0 v) = z_0^3 F_k(d; u, v)$ for $z_0 \ge 0$, explicitly taking the maximum of $z_0^2 |z_1 - z_2|$, $z_0 |z_1 z_2 - d z_0^2|$, $z_0 |z_1 - z_2| |z_1|$, $z_0 |z_1 - z_2| |z_2|$, and the two terms among $|z_1 - z_2| |z_1 z_2|$, $|z_2| |z_1 z_2 - d z_0^2|$, $|z_1| |z_1 z_2 - d z_0^2|$ omitting index $k$. For $\sigma \in \{+, -\}$, define the signed normalized 3D chamber cone
+\[
+  \mathcal{K}_k^{\sigma}(d) := \bigl\{(z_0, z_1, z_2) \in \R^3 : z_0 > 0,\; \sigma(z_1 - z_2) > 0,\; H_k^{\mathrm{cone}}(d; z_0, z_1, z_2) \le 1\bigr\},
+\]
+and for parameters $W, T_2 \ge 1$ define its cusp-and-sliver subset $\mathcal{K}_k^{\sigma, \mathrm{bad}}(d; W, T_2)$ of points $(z_0, z_1, z_2) \in \mathcal{K}_k^{\sigma}(d)$ satisfying at least one of
+\begin{equation}\label{eq:cone-bad}
+  z_0 < W^{-1}, \quad
+  z_0 > W, \quad
+  |z_1 - z_2| < W^{-1}, \quad
+  |z_1 - z_2| \cdot |z_2^2 - d z_0^2| \le T_2^{-1}, \quad
+  |z_1 - z_2| \cdot |z_1^2 - d z_0^2| \le T_2^{-1}.
+\end{equation}
+Set $\mathcal{K}_k^{\sigma, \mathrm{good}}(d; W, T_2) := \mathcal{K}_k^{\sigma}(d) \setminus \mathcal{K}_k^{\sigma, \mathrm{bad}}(d; W, T_2)$. Every point in $\mathcal{K}_k^{\sigma, \mathrm{good}}(d; W, T_2)$ lies inside the compact box $[W^{-1}, W] \times [-W^2, W^2]^2$.
+
+\begin{proposition}[Normalized 3D chamber cone volume and cusp-sliver measure]\label{prop:cone-volume}
+Let $d \in \Z$ be nonzero.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $k \in \{0, 1, 2\}$, both signed cones $\mathcal{K}_k^{+}(d)$ and $\mathcal{K}_k^{-}(d)$ have finite Lebesgue volume, and
+  \[
+    \vol\bigl(\mathcal{K}_k^{+}(d)\bigr) + \vol\bigl(\mathcal{K}_k^{-}(d)\bigr) = \frac{1}{3} \tau_\infty(S_d).
+  \]
+  \item There exists a constant $C = C(d) > 0$ such that for all $k \in \{0, 1, 2\}$, $\sigma \in \{+, -\}$, and $W, T_2 \ge 1$,
+  \[
+    \vol\bigl(\mathcal{K}_k^{\sigma, \mathrm{bad}}(d; W, T_2)\bigr) \le C \bigl(W^{-1/8} + T_2^{-1/8}\bigr).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), substituting $(z_0, z_1, z_2) = (z_0, z_0 u, z_0 v)$ (Jacobian $z_0^2$) maps $\mathcal{K}_k^{+}(d) \cup \mathcal{K}_k^{-}(d)$ onto $\{(z_0, u, v) : u \neq v,\; 0 < z_0 \le F_k(d; u, v)^{-1/3}\}$. Integrating $z_0^2 \, dz_0$ over $(0, F_k(d; u, v)^{-1/3}]$ gives $\frac{1}{3} F_k(d; u, v)^{-1}$, and Proposition~\ref{prop:tau-infty}(ii) yields $\frac{1}{3}\tau_\infty(S_d)$. For~(ii), on each of the five bad conditions in~\eqref{eq:cone-bad} we project onto $(z_0, u, v)$ and bound the restricted integrals via H\"older/Markov tail estimates on $F_k(d; u, v)^{-1}$ (and direct 1D sublevel-set bounds for the quadratic slivers $|u - v| |v^2 - d|$ and $|u - v| |u^2 - d|$), obtaining power decay with exponent $1/8$ in both $W$ and $T_2$.
+\end{proof}
+
+\section{\texorpdfstring{$p$}{p}-adic Tamagawa Densities and Ordered Euler Product Convergence}\label{sec:padic-density}
+
+For $m \ge 1$, let $\nu_d(m) := \#\{r \in \Z/m\Z : r^2 \equiv d \pmod m\}$ denote the quadratic root count modulo $m$. By the Chinese Remainder Theorem, $\nu_d$ is multiplicative; for every prime $p$, $\nu_d(p) \le 2$, and for every $d \neq 0$, prime $p$, and $k \ge 0$, Hensel lifting gives the uniform prime-power bound $\nu_d(p^k) \le 4|d|$.
+
+Recall the local projective point count $f_S(m)$ from~\eqref{eq:fS-def} and the $p$-adic Tamagawa factor $\tau_p(S_d)$ from~\eqref{eq:tau-p-def}. Define for every prime $p$ and integer $c \ge 1$ the local torsor sieve densities
+\[
+  \delta_{000}(p) := \left(1 - \frac{1}{p}\right)\left(1 + \frac{1}{p} - \frac{1}{p^2}\right),
+  \qquad
+  \delta_{100}(p) := \left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{p^2}\right),
+\]
+\[
+  \delta_{00, c}(d, p) := \left(1 - \frac{1}{p}\right) \frac{\nu_d(p^c)}{p^{2c}}.
+\]
+
+\begin{proposition}[Exact mod-$p^k$ point counts and local torsor Euler-factor identity]\label{prop:padic-local}
+Let $d \in \Z$ be nonzero and let $p$ be any prime (including $p = 2$ and $p \mid d$).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every integer $k \ge 1$,
+  \[
+    \frac{f_S(p^k)}{p^{2k}}
+    = 1 + \frac{3}{p} + \frac{1}{p^2}
+      + \left(1 - \frac{1}{p}\right) \sum_{j=1}^{k-1} \frac{\nu_d(p^j)}{p^j}
+      + \frac{\nu_d(p^k)}{p^k}.
+  \]
+  \item As $k \to \infty$, $(1 - p^{-1})^4 f_S(p^k) p^{-2k}$ converges to
+  \[
+    \tau_p(S_d)
+    = \left(1 - \frac{1}{p}\right)^4 \left(1 + \frac{3}{p} + \frac{1}{p^2} + \left(1 - \frac{1}{p}\right) \sum_{j=1}^{\infty} \frac{\nu_d(p^j)}{p^j}\right) > 0.
+  \]
+  \item The local torsor series $\sum_{c=1}^{\infty} p^c \bigl(\delta_{00, c}(d, p) - \delta_{00, c+1}(d, p)\bigr)$ converges absolutely, and
+  \[
+    \left(1 - \frac{1}{p}\right)^3
+    \left(\bigl(\delta_{000}(p) - \delta_{00, 1}(d, p)\bigr)
+      + \frac{2}{p - 1} \delta_{100}(p)
+      + \sum_{c=1}^{\infty} p^c \bigl(\delta_{00, c}(d, p) - \delta_{00, c+1}(d, p)\bigr)\right)
+    = \tau_p(S_d).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), stratify jointly unimodular triples $x \in (\Z/p^k\Z)^3$ by $\gcd(Q_0(x), Q_1(x), p^k) = p^j$ ($0 \le j \le k$), following~\cite[Lemmas~2.11--2.12]{HeathBrownLoughran2025}. For the specific forms $Q_0(x) = x_0 x_1 - d x_2^2$ and $Q_1(x) = x_2(x_0 - x_1)$, a direct lift count shows that the projective solution count of $Q_0(x) \equiv Q_1(x) \equiv 0 \pmod{p^j}$ is exactly $2 + \nu_d(p^j)$ for every prime $p$ and every $j \ge 1$: the two points $[1:0:0]$ and $[0:1:0]$ contribute $2$ (with $p \mid x_2$), while points with $p \nmid x_2$ satisfy $x_0 \equiv x_1 \pmod{p^j}$ and $(x_0 x_2^{-1})^2 \equiv d \pmod{p^j}$, contributing $\nu_d(p^j)$. Substituting $f_M(p^j) = 2 + \nu_d(p^j)$ into the stratification telescopes the constant $2$ into $2/p$ and yields~(i). Part~(ii) follows immediately from $\nu_d(p^k) \le 4|d|$ since $\nu_d(p^k)/p^k \to 0$. For~(iii), partial summation of the first $K$ terms gives
+\[
+  \left(1 - \frac{1}{p}\right)^4 \left(1 + \frac{3}{p} + \frac{1}{p^2} + \left(1 - \frac{1}{p}\right) \sum_{c=1}^{K} \frac{\nu_d(p^c)}{p^c}\right)
+  - \left(1 - \frac{1}{p}\right)^3 p^K \delta_{00, K+1}(d, p),
+\]
+and the boundary term $p^K \delta_{00, K+1}(d, p) = O_d(p^{-K-2})$ vanishes as $K \to \infty$.
+\end{proof}
+
+Next, for non-square $d \in \Z$, let $\chi_d$ denote the real Dirichlet character modulo $4|d|$ defined by $\chi_d(n) := \bigl(\frac{d}{n}\bigr)$ (the Jacobi symbol) if $\gcd(n, 4|d|) = 1$, and $\chi_d(n) := 0$ otherwise. For every prime $p \nmid 4|d|$, the definition of the Legendre symbol together with Hensel's lemma gives $\nu_d(p^j) = 1 + \chi_d(p)$ for all $j \ge 1$, so Proposition~\ref{prop:padic-local}(ii) simplifies to
+\begin{equation}\label{eq:tau-p-good}
+  \tau_p(S_d)
+  = \left(1 - \frac{1}{p}\right)^4 \left(1 + \frac{4 + \chi_d(p)}{p} + \frac{1}{p^2}\right)
+  = 1 + \frac{\chi_d(p)}{p} + O\!\left(\frac{1}{p^2}\right)
+  \qquad (p \nmid 4|d|).
+\end{equation}
+
+\begin{theorem}[Positivity of $L(1, \chi_d)$, ordered Euler product convergence, and $c(S_d) > 0$]\label{thm:euler-product}
+Let $d \in \Z$ be non-square.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item The Dirichlet character $\chi_d \pmod{4|d|}$ is non-principal, and its Dirichlet $L$-value at $s = 1$ satisfies $L(1, \chi_d) > 0$.
+  \item The ordered Euler product $\mathfrak{S}_{S_d} = \lim_{N \to \infty} \prod_{p \le N} \tau_p(S_d)$ converges to a strictly positive real limit $\mathfrak{S}_{S_d} > 0$.
+  \item Peyre's constant satisfies $c(S_d) = \frac{1}{24} \tau_\infty(S_d) \mathfrak{S}_{S_d} > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), because $d$ is non-square, factoring $d$ into odd primes and a sign/power of $2$ produces a residue class $a \in (\Z/4|d|\Z)^\times$ with $\bigl(\frac{d}{a}\bigr) = -1$ (using quadratic reciprocity and CRT), so $\chi_d$ is non-principal. By Dirichlet's non-vanishing theorem, $L(1, \chi_d) \neq 0$; for every real $x > 1$, the Euler product $\prod_p (1 - \chi_d(p) p^{-x})^{-1}$ is real and strictly positive, and continuity of $x \mapsto L(x, \chi_d)$ on $[1, \infty)$ forces $L(1, \chi_d) > 0$.
+
+For~(ii), write for each prime $p$ the regularized factor $r_d(p) := \tau_p(S_d) \bigl(1 - \chi_d(p) p^{-1}\bigr)$. By~\eqref{eq:tau-p-good}, $r_d(p) = 1 + O_d(p^{-2})$ for all $p \nmid 4|d|$, and $r_d(p) > 0$ for every prime $p$ by Proposition~\ref{prop:padic-local}(ii), so $\prod_p r_d(p)$ converges absolutely to a strictly positive limit $R_d > 0$. On the other hand, applying the unconditional Prime Number Theorem in Arithmetic Progressions for the fixed modulus $q = 4|d|$, namely $\psi(x; q, a) / x \to 1/\varphi(q)$ for every $a \in (\Z/q\Z)^\times$, together with character orthogonality $\sum_{a \in (\Z/q\Z)^\times} \chi_d(a) = 0$ (as $\chi_d$ is non-principal) yields the twisted Chebyshev cancellation $\psi_{\chi_d}(x) := \sum_{n \le x} \chi_d(n)\Lambda(n) = o(x)$. Inserting the Mertens convolution identity $\sum_{n \le N} \chi_d(n)(\log n)/n = L(1, \chi_d) \sum_{a \le N} \chi_d(a)\Lambda(a)/a + E_N$ (where $\psi_{\chi_d}(x) = o(x)$ and partial summation yield $E_N \to 0$, while $L(1, \chi_d) > 0$) establishes convergence of $\sum_{a \le N} \chi_d(a)\Lambda(a)/a$; removing prime powers $p^k$ ($k \ge 2$) and applying partial summation proves convergence of $\sum_{p \le N} \chi_d(p)/p$, whence taking $\sigma \to 1^+$ via the uniform $O(p^{-2})$ logarithm remainder $-\log(1 - \chi_d(p) p^{-\sigma}) - \chi_d(p) p^{-\sigma}$ yields convergence of the ordered Euler product $\prod_{p \le N} (1 - \chi_d(p) p^{-1})^{-1}$ to $L(1, \chi_d)$ as $N \to \infty$. Multiplying the two convergent ordered products cancels the auxiliary factors $(1 - \chi_d(p) p^{-1})$ at every prime $p$ and gives
+\[
+  \lim_{N \to \infty} \prod_{p \le N} \tau_p(S_d) = R_d \, L(1, \chi_d) > 0.
+\]
+Part~(iii) combines~(ii) with Proposition~\ref{prop:tau-infty}(i) and $\alpha(S_d) = \frac{1}{24} > 0$.
+\end{proof}
+
+\section{Dyadic Cusp, Chamber-Sliver, and Polytope-Boundary Truncation}\label{sec:cusp-truncation}
+
+Fix a non-square integer $d \in \Z$. For real $B \ge 16$, set the logarithmic cutoff schedules
+\[
+  W(B) := (\log B)^{400}, \qquad
+  T_2(B) := (\log B)^{400}, \qquad
+  T_3(B) := (\log B)^{60000}.
+\]
+For an outer triple $(w_1, w_2, m_0)$, define the fiberwise normalization scale
+\[
+  A(B; w_1, w_2, m_0) := \left(\frac{B |m_0|}{w_1^2 w_2^2}\right)^{1/3}
+\]
+and the normalized 3D cone coordinates of an inner triple $(u_0, s_1, s_2)$ by
+\[
+  \mathbf{z}(B; w_1, w_2, m_0; u_0, s_1, s_2)
+  := \left(\frac{u_0}{A},\, \frac{s_1}{A w_1},\, \frac{-s_2}{A w_2}\right) \in \R^3.
+\]
+Notice that under this scaling, the condition $H_k(t) \le B$ becomes exactly $H_k^{\mathrm{cone}}(d; \mathbf{z}) \le 1$, and $w_0 = (w_1 s_2 + w_2 s_1)/m_0 > 0$ becomes $\operatorname{sgn}(m_0)(z_1 - z_2) > 0$.
+
+Define the \emph{shaved outer polytope} $\mathcal{P}(B, T_3)$ to be the finite set of outer triples $(w_1, w_2, m_0) \in \Z^3$ satisfying
+\begin{equation}\label{eq:outer-polytope}
+  T_3 w_1^2 w_2^2 \le B |m_0|, \qquad
+  T_3 w_1^2 m_0^2 \le B w_2, \qquad
+  T_3 w_2^2 m_0^2 \le B w_1.
+\end{equation}
+Inside each Weyl chamber $\mathcal{C}_k(d; B)$ ($k \in \{0, 1, 2\}$), define the \emph{good chamber points} $\mathcal{C}_k^{\mathrm{good}}(d; B)$ to be those torsor tuples $t \in \mathcal{C}_k(d; B)$ whose outer triple $(w_1, w_2, m_0)$ lies in $\mathcal{P}(B, T_3(B))$ and whose normalized inner coordinates $\mathbf{z}(B; t)$ lie in $\mathcal{K}_k^{\operatorname{sgn}(m_0), \mathrm{good}}(d; W(B), T_2(B))$.
+
+The truncation bounds rest on two estimates proved by seven-parameter dyadic bucketing over the positive size parameters $(u_0, w_0, w_1, w_2, |m_0|, |m_1|, |m_2|)$ of a torsor tuple, using eleven linear inequalities in the dyadic $\log_2$-exponents derived from the torsor equations~\eqref{eq:torsor-quad}--\eqref{eq:torsor-lin} and height bounds together with fixed-$d$ submultiplicativity of $\nu_d$, quadratic arithmetic-progression bounds in one and two intervals, and $S_3$ Weyl symmetry.
+
+\begin{proposition}[Uniform $g_0^{-1/6}$ divisibility decay]\label{prop:div-decay}
+Let $d \in \Z$ be non-square. There exists a constant $C_{\mathrm{div}} = C_{\mathrm{div}}(d) > 0$ such that for every $k \in \{0, 1, 2\}$, every $X \ge 1$, every integer $g_0 \ge 1$, and every finite set $S$ of torsor tuples $t$ for $d$ satisfying $H_k(t) \le X$ and $g_0 \mid |m_0|$,
+\[
+  \#S \le C_{\mathrm{div}} \, \frac{\nu_d(g_0)}{g_0^{1/6}} \, X (\log X + 2)^7.
+\]
+\end{proposition}
+
+\begin{proof}
+Cover $S$ by dyadic boxes $2^{e_i} \le \xi_i < 2^{e_i + 1}$ for $\xi = (u_0, w_0, w_1, w_2, |m_0|, |m_1|, |m_2|)$, where the height bound $H_k(t) \le X$ and the Pl\"ucker syzygy $\Theta_0 + \Theta_1 + \Theta_2 = -d\Phi$ restrict every exponent to $0 \le e_i \le \bigl\lfloor \log_2 \bigl\lfloor 8(|d| + 2)^4 X^2 \bigr\rfloor \bigr\rfloor + 1$, giving $O_d((\log X + 2)^7)$ dyadic shells. On each dyadic shell, the chamber height bound $H_k(t) \le X$ together with~\eqref{eq:torsor-quad}--\eqref{eq:torsor-lin} implies eleven linear upper bounds in $(e_0, \dots, e_6)$ controlling $U_0^2 W_0 W_1 W_2$ and the quadratic-norm products $M_1 M_2, M_0 M_2, M_0 M_1$ relative to $X$. Fixing $(u_0, w_1, w_2, m_0)$ with $g_0 \mid |m_0|$ constrains $s_1$ and $s_2$ to arithmetic progressions modulo $|m_0|$ (with at most $\nu_d(|m_0|)$ residue classes for $s_1 / (u_0 w_1)$ modulo $|m_0|$ and $s_2$ determined modulo $|m_0|$ by $w_1 s_2 + w_2 s_1 \equiv 0 \pmod{m_0}$); alternatively, permuting indices via $S_3$ Weyl symmetry or solving for $(u_0, s_1)$ via the quadratic equation $s_1^2 - d u_0^2 w_1^2 = m_0 m_2$ yields complementary bounds in the extreme dyadic regimes. Taking the geometric mean of the competing dyadic bounds produces a uniform saving of $g_0^{-1/6}$ times $\nu_d(g_0)$ (using fixed-$d$ submultiplicativity of $\nu_d$), and summing over the $O_d((\log X + 2)^7)$ dyadic shells yields the stated bound.
+\end{proof}
+
+\begin{proposition}[Cusp, chamber-sliver, and boundary truncation]\label{prop:cusp-trunc}
+Let $d \in \Z$ be non-square. There exists a constant $C_{\mathrm{trunc}} = C_{\mathrm{trunc}}(d) > 0$ such that for every $k \in \{0, 1, 2\}$ and every real $B \ge 16$,
+\[
+  \#\bigl(\mathcal{C}_k(d; B) \setminus \mathcal{C}_k^{\mathrm{good}}(d; B)\bigr)
+  \le C_{\mathrm{trunc}} B (\log B)^2 \log\log B.
+\]
+\end{proposition}
+
+\begin{proof}
+Every tuple $t \in \mathcal{C}_k(d; B) \setminus \mathcal{C}_k^{\mathrm{good}}(d; B)$ violates at least one of the three polytope shaving inequalities~\eqref{eq:outer-polytope} or falls into one of the five archimedean cusp/sliver conditions in~\eqref{eq:cone-bad} at cutoffs $W = T_2 = (\log B)^{400}$ and $T_3 = (\log B)^{60000}$. Notice that the first polytope inequality $T_3 w_1^2 w_2^2 \le B |m_0|$ is equivalent to $A \ge T_3^{1/3}$, while the two quadratic slivers satisfy the exact identities
+\[
+  |z_1 - z_2| \cdot |z_2^2 - d z_0^2| = \frac{P_1}{P_0} \cdot \frac{w_1^2 m_0^2}{B w_2},
+  \qquad
+  |z_1 - z_2| \cdot |z_1^2 - d z_0^2| = \frac{P_2}{P_0} \cdot \frac{w_2^2 m_0^2}{B w_1}
+\]
+(so on $\mathcal{P}(B, T_3(B))$ the complementary bounds $> T_2(B)^{-1}$ with $T_2(B) < T_3(B)$ automatically force $P_1 > P_0$ and $P_2 > P_0$). In each of the eight excluded regimes, seven-parameter dyadic bucketing isolates at least one dyadic parameter to a logarithmic window of length $O(\log\log B)$ (coming from $\log W$, $\log T_2$, or $\log T_3$) or, setting $b := \log_2 B$ and the four linear deviation coordinates $D_1 := 3e_0 + 2e_2 + 2e_3 - e_4 - b$, $D_2 := 3e_1 + 2e_4 - e_2 - e_3 - b$, $D_3 := 3e_5 + 4e_2 - 2e_3 + e_4 - 2b$, and $D_4 := 3e_6 + 4e_3 - 2e_2 + e_4 - 2b$, forces exponential spatial decay $2^{-(|D_1| + |D_2| + |D_3| + |D_4|)/144} \le 2 (\log B)^{-7}$ on the deep cusp (combined with geometric-series summation over $D_1, \dots, D_4$ and boundary logarithmic-width estimates). Summing over the remaining dyadic parameters bounds the total exceptional count by $O_d(B (\log B)^2 \log\log B)$.
+\end{proof}
+
+\section{Fiberwise M\"obius Lattice Sieve and 3D Cone Approximation}\label{sec:lattice-sieve}
+
+On each outer triple $o = (w_1, w_2, m_0) \in \mathcal{P}(B, T_3(B))$, define the nested finite inner-triple sets (all contained in the explicit box $[1, \lfloor A W \rfloor] \times [-\lfloor A w_1 W^2 \rfloor, \lfloor A w_1 W^2 \rfloor] \times [-\lfloor A w_2 W^2 \rfloor, \lfloor A w_2 W^2 \rfloor]$):
+\begin{itemize}[leftmargin=1.8em]
+  \item $\mathcal{F}_{\mathrm{base}}(o)$: triples $(u_0, s_1, s_2)$ with $\mathbf{z}(B; o; u_0, s_1, s_2) \in \mathcal{K}_k^{\operatorname{sgn}(m_0), \mathrm{good}}(d; W(B), T_2(B))$, $m_0 \mid (w_1 s_2 + w_2 s_1)$, $m_0 \mid (s_1^2 - d u_0^2 w_1^2)$, and $\gcd(u_0, |m_0|) = 1$;
+  \item $\mathcal{F}_{\mathrm{semi}}(o) := \{(u_0, s_1, s_2) \in \mathcal{F}_{\mathrm{base}}(o) : \gcd(|s_1|, u_0) = \gcd(|s_2|, u_0) = 1\}$;
+  \item $\mathcal{F}_{\mathrm{good}}(o) := \{(u_0, s_1, s_2) \in \mathcal{F}_{\mathrm{semi}}(o) : \gcd(|s_0|, w_0) = 1\}$, where $s_0, w_0$ are given by Proposition~\ref{prop:fiber-reconstruction}.
+\end{itemize}
+For positive integers $k_0, a_1, a_2$, let $\mathcal{F}_{\mathrm{semi}}(o; k_0)$ be the subset of $\mathcal{F}_{\mathrm{semi}}(o)$ with $k_0 \mid \gcd(|s_0|, w_0)$, and let $\mathcal{F}_{\mathrm{base}}(o; k_0, a_1, a_2)$ be the subset of $\mathcal{F}_{\mathrm{base}}(o)$ with $k_0 \mid \gcd(|s_0|, w_0)$, $a_1 \mid \gcd(|s_1|, u_0)$, and $a_2 \mid \gcd(|s_2|, u_0)$.
+
+Set the M\"obius truncation cutoffs
+\[
+  T_0(B) := \bigl\lfloor (\log B)^{400} \bigr\rfloor, \qquad
+  T_1(B) := \bigl\lfloor (\log B)^{2000} \bigr\rfloor,
+\]
+\[
+  T_{1a}(B) := T_1(B) T_0(B)^2, \qquad
+  T_{1b}(B) := T_1(B)^2 T_0(B)^4, \qquad
+  T_{1c}(B) := T_1(B)^4 T_0(B).
+\]
+For positive integers $w_1, w_2, M_0 \ge 1$ with $\gcd(w_1, w_2) = \gcd(M_0, w_1 w_2) = 1$, and squarefree positive integers $k_0, a_1, a_2, e \ge 1$ with $\gcd(a_1, M_0) = \gcd(a_2, M_0) = 1$ and $e \mid M_0$, the pairwise coprimality of $w_1, w_2, M_0$ ensures that $k_{01} := \gcd(k_0, w_1)$, $k_{02} := \gcd(k_0, w_2)$, and $g_k := \gcd(k_0, M_0)$ are pairwise coprime divisors of $k_0$, so
+\[
+  K_0 := \frac{k_0}{k_{01} k_{02} g_k}
+\]
+is a squarefree positive integer coprime to $w_1 w_2 M_0$. Setting $L_u := \operatorname{lcm}(a_1, a_2)$, $L_1 := \operatorname{lcm}(a_1, k_{01})$, $L_2 := \operatorname{lcm}(a_2, k_{02})$, and
+\[
+  Q := \operatorname{lcm}(K_0, L_u, L_1, L_2),
+\]
+the modulus $Q$ is squarefree and coprime to $M_0$. For such admissible parameters, let $\rho_d(w_1, w_2, M_0; k_0, a_1, a_2)$ denote the number of residue triples $(u_0, s_1, s_2) \in (\Z/Q\Z)^3$ satisfying the five congruences
+\begin{equation}\label{eq:modQ-congr}
+  L_u \mid u_0, \quad
+  L_1 \mid s_1, \quad
+  L_2 \mid s_2, \quad
+  w_1 s_2 + w_2 s_1 \equiv 0 \pmod{K_0}, \quad
+  s_1^2 - d u_0^2 w_1^2 \equiv 0 \pmod{K_0};
+\end{equation}
+by the Chinese Remainder Theorem, $\rho_d$ factors over primes $p \mid Q$ as a product of explicit local mod-$p$ counts independent of the signs of $(w_1, w_2, m_0)$. Define the local congruence density term $\Sigma_d(w_1, w_2, M_0; k_0, a_1, a_2, e)$ to equal
+\[
+  \mu(k_0) \mu(a_1) \mu(a_2) \mu(e) \cdot \frac{\nu_d(M_0 g_k)}{g_k^2} \cdot \frac{\rho_d(w_1, w_2, M_0; k_0, a_1, a_2)}{e Q^3}
+\]
+for these admissible tuples, and set $\Sigma_d(w_1, w_2, M_0; k_0, a_1, a_2, e) := 0$ for all other tuples $(k_0, a_1, a_2, e)$ (in particular whenever any of $k_0, a_1, a_2, e$ is not squarefree, $\gcd(a_1 a_2, M_0) > 1$, or $e \nmid M_0$).
+
+\begin{proposition}[Fiberwise M\"obius sieve and 3D cone volume approximation]\label{prop:fiber-sieve}
+Let $d \in \Z$ be non-square.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Exact fiberwise decomposition:} For every $k \in \{0, 1, 2\}$ and every $B \ge 16$,
+  \[
+    \#\mathcal{C}_k^{\mathrm{good}}(d; B) = \sum_{o \in \mathcal{P}(B, T_3(B))} \#\mathcal{F}_{\mathrm{good}}(o).
+  \]
+  \item \emph{Primary M\"obius truncation ($k_0 \le T_0$):} There exists $C_{k_0} = C_{k_0}(d) > 0$ such that for all $k \in \{0, 1, 2\}$ and $B \ge 16$,
+  \[
+    \left|\sum_{o \in \mathcal{P}(B, T_3(B))} \left(\#\mathcal{F}_{\mathrm{good}}(o) - \sum_{k_0 = 1}^{T_0(B)} \mu(k_0) \#\mathcal{F}_{\mathrm{semi}}(o; k_0)\right)\right| \le C_{k_0} B.
+  \]
+  \item \emph{Secondary M\"obius truncation ($a_1 \le T_{1a}$, $a_2 \le T_{1b}$):} There exists $C_{a_{12}} = C_{a_{12}}(d) > 0$ such that for all $k \in \{0, 1, 2\}$ and $B \ge 16$,
+  \begin{align*}
+    \Bigg|\sum_{o \in \mathcal{P}(B, T_3(B))} \sum_{k_0 = 1}^{T_0(B)} \mu(k_0) \Bigg(&\#\mathcal{F}_{\mathrm{semi}}(o; k_0)\\
+      &- \sum_{a_1 = 1}^{T_{1a}(B)} \sum_{a_2 = 1}^{T_{1b}(B)} \mu(a_1) \mu(a_2) \#\mathcal{F}_{\mathrm{base}}(o; k_0, a_1, a_2)\Bigg)\Bigg|
+    \le C_{a_{12}} B.
+  \end{align*}
+  \item \emph{Lattice-to-cone volume approximation:} There exists $C_{\mathrm{sieve}} = C_{\mathrm{sieve}}(d) > 0$ such that for all $k \in \{0, 1, 2\}$ and $B \ge 16$, writing $M_0 = |m_0|$ and $V_k(o) := \vol\bigl(\mathcal{K}_k^{\operatorname{sgn}(m_0), \mathrm{good}}(d; W(B), T_2(B))\bigr)$,
+  \begin{align*}
+    \Bigg|\sum_{o \in \mathcal{P}(B, T_3(B))} \Bigg(&
+      \sum_{k_0 = 1}^{T_0(B)} \sum_{a_1 = 1}^{T_{1a}(B)} \sum_{a_2 = 1}^{T_{1b}(B)}
+        \mu(k_0)\mu(a_1)\mu(a_2) \#\mathcal{F}_{\mathrm{base}}(o; k_0, a_1, a_2)\\
+      &- \frac{B}{w_1 w_2 M_0} V_k(o)
+        \sum_{k_0 = 1}^{T_0(B)} \sum_{a_1 = 1}^{T_{1a}(B)} \sum_{a_2 = 1}^{T_{1b}(B)}
+        \sum_{\substack{e \mid M_0 \\ e \le T_{1c}(B)}} \Sigma_d(w_1, w_2, M_0; k_0, a_1, a_2, e)
+    \Bigg)\Bigg|\\
+    &\le C_{\mathrm{sieve}} B.
+  \end{align*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), on a point in $\mathcal{F}_{\mathrm{good}}(o)$, the coprimality conditions $\gcd(|s_1|, w_1) = 1$ and $\gcd(|s_2|, w_2) = 1$ follow automatically from $\gcd(|s_0|, w_0) = 1$, $\gcd(w_1, w_2) = 1$, and $\gcd(|m_0|, w_1 w_2) = 1$ via the linear equation $w_1 s_2 + w_2 s_1 = m_0 w_0$ and the cross-equation $s_1 s_2 + d u_0^2 w_1 w_2 = -m_0 s_0$. Conversely, on any tuple in $\mathcal{C}_k^{\mathrm{good}}(d; B)$, $\gcd(u_0, |m_0|) = 1$ follows automatically from $\gcd(|s_1|, u_0) = 1$ and $m_0 \mid (s_1^2 - d u_0^2 w_1^2)$, and the chamber order inequalities~\eqref{eq:chamber-order} are implied by the strict inequalities $T_2(B) < T_3(B)$ on $\mathcal{P}(B, T_3(B))$ and $\mathcal{K}_k^{\pm,\mathrm{good}}$. Thus Proposition~\ref{prop:fiber-reconstruction} restricts to an exact bijection.
+
+For~(ii), the tail $k_0 > T_0(B)$ of M\"obius inversion on $\gcd(|s_0|, w_0) = 1$ is bounded by setting $g_0 = \gcd(|s_0|, w_0)$, $d_1 = \gcd(g_0, w_1)$, $d_2 = \gcd(g_0, w_2)$, and $g_0' = g_0 / (d_1 d_2)$; dividing $(w_1, w_2, s_1, s_2, w_0, s_0)$ by $(d_1, d_2, d_1, d_2, g_0, g_0)$ and replacing $m_0$ by $m_0' = g_0' m_0$ yields a torsor tuple of height at most $B / (d_1^2 d_2^2 g_0')$ with $g_0' \mid |m_0'|$, where Proposition~\ref{prop:div-decay} supplies a convergent tail bounded by $O_d(B T_0(B)^{-1/12} (\log B)^{O(1)}) = O_d(B)$.
+
+For~(iii), the tails $a_1 > T_{1a}(B)$ and $a_2 > T_{1b}(B)$ of M\"obius inversion on $\gcd(|s_1|, u_0) = 1$ and $\gcd(|s_2|, u_0) = 1$ are bounded directly in the inner search box: enforcing $L_u = \operatorname{lcm}(a_1, a_2) \mid u_0$ alongside $a_1 \mid s_1$ and $a_2 \mid s_2$ shrinks the main-term 3D lattice density by a factor $(\operatorname{lcm}(a_1, a_2) a_1 a_2)^{-1}$, and choosing $T_{1a} = T_1 T_0^2$ and $T_{1b} = T_1^2 T_0^4$ beats the polynomial powers of $T_0, W$ from the outer sum, giving total error $O_d(B)$.
+
+For~(iv), write $L := \log B$, $V := B / (w_1 w_2 M_0)$, and $D := k_0 a_1 a_2$. Every $o = (w_1, w_2, m_0) \in \mathcal{P}(B, T_3(B))$ satisfies $\gcd(w_1, w_2) = \gcd(M_0, w_1 w_2) = 1$, and any term with non-squarefree $(k_0, a_1, a_2)$ or $\gcd(a_1 a_2, M_0) > 1$ vanishes on both sides (since $\mu = 0$ or $a_i \mid u_0$ conflicts with $\gcd(u_0, M_0) = 1$ on $\mathcal{F}_{\mathrm{base}}$); hence it suffices to consider admissible tuples in Stage~A and Stage~B below. The polytope shaving inequalities~\eqref{eq:outer-polytope} enforce the three simultaneous scale bounds
+\[
+  A \ge L^{20000}, \qquad
+  \frac{A w_1}{M_0} \ge L^{20000}, \qquad
+  \frac{A w_2}{M_0} \ge L^{20000}.
+\]
+Because the boundary of $\mathcal{K}_k^{\pm, \mathrm{good}}$ is cut out by a fixed finite number of algebraic inequalities of degree at most $4$ in each coordinate, every 1D horizontal and vertical slice is a union of a uniformly bounded number of intervals (order-connected sets). The lattice-to-volume replacement proceeds in two stages so that the coprimality condition $\gcd(u_0, M_0) = 1$ is preserved during the 2D $(s_1, s_2)$ count:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Stage~A (2D slice replacement with $\gcd(u_0, M_0) = 1$ retained):} For each fixed integer $u_0 \in [1, \lfloor A W \rfloor]$ satisfying $\gcd(u_0, M_0) = 1$, the congruence conditions on $(s_1, s_2)$ split by CRT into the modulus $M_0' = M_0 g_k$ (which has exactly $\nu_d(M_0 g_k)$ residue pairs $(s_1, s_2) \bmod M_0'$ because $\gcd(u_0 w_1, M_0 g_k) = 1$) and the coprime modulus $Q$ (which contributes the fiber count $\rho_d^{\mathrm{fib}}(u_0 \bmod Q)$ of pairs $(s_1, s_2) \bmod Q$ extending $u_0 \bmod Q$ in~\eqref{eq:modQ-congr}, vanishing unless $L_u \mid u_0$). Iterating 1D interval-counting comparisons over $s_2$ and $s_1$ replaces the 2D fiber count by
+  \[
+    \frac{A^2 w_1 w_2}{(M_0 g_k)^2 Q^2} \, \nu_d(M_0 g_k) \, \rho_d^{\mathrm{fib}}(u_0 \bmod Q)
+    \cdot \vol_2\bigl\{p \in \R^2 : (u_0 / A, p) \in \mathcal{K}_k^{\operatorname{sgn}(m_0), \mathrm{good}}\bigr\},
+  \]
+  and summing over $u_0$ with $\gcd(u_0, M_0) = 1$ incurs Stage~A error $O_d\bigl(V \nu_d(M_0) \bigl(W^3 D L^{-20000} + W D^2 L^{-40000}\bigr)\bigr)$ using the three-direction shaving bounds above.
+  \item \emph{Stage~B (M\"obius inversion on $u_0$ and 1D integration):} Next, expand $\mathbf{1}_{\gcd(u_0, M_0) = 1} = \sum_{e \mid \gcd(u_0, M_0)} \mu(e)$ in the remaining 1D sum over $u_0$ and truncate to $e \le T_{1c}(B)$. For each $e \mid M_0$ with $e \le T_{1c}(B)$, $\gcd(e, Q) = 1$, so summing over $u_0 \equiv 0 \pmod{e}$ in each residue class mod $Q$ replaces the 1D sum by $A / (e Q)$ times the integral of the 2D slice area over $z_0 = u_0 / A$ (summing $\rho_d^{\mathrm{fib}}$ over $u_0 \bmod Q$ to recover $\rho_d$), up to error $O_d\bigl(V \nu_d(M_0) T_{1c} W^4 L^{-20000}\bigr)$. Since $A^3 w_1 w_2 / M_0^2 = B / (w_1 w_2 M_0) = V$, the main term equals $V \cdot V_k(o) \cdot \Sigma_d(w_1, w_2, M_0; k_0, a_1, a_2, e)$. The $e > T_{1c}(B)$ tail is bounded by $O_d\bigl(W^5 V \nu_d(M_0) L_u^{-1} \sum_{e \mid M_0,\, e > T_{1c}} e^{-1}\bigr)$.
+\end{itemize}
+Because $D \le T_0 T_{1a} T_{1b} \le L^{8800}$, $W = L^{400}$, and $T_{1c} \le L^{8400}$, every bracketed term $W^3 D L^{-20000}$, $W D^2 L^{-40000}$, and $T_{1c} W^4 L^{-20000}$ is $O(L^{-10000})$, which beats both the $O(L^{8800})$ inner $(k_0, a_1, a_2)$ tuples and the outer harmonic sum $\sum_{o \in \mathcal{P}(B, T_3)} V \nu_d(M_0) = O_d(B L^3)$; combining this with the $e$-tail bound (which uses the shared factor $L_u^{-1} = \operatorname{lcm}(a_1, a_2)^{-1}$ and divisor-tail decay) yields total error $O_d(B)$.
+\end{proof}
+
+\section{Sieve Completion, 3D Polytope Harmonic Sum, and Proof of Main Results}\label{sec:assembly}
+
+For each prime $p$, define the local base sieve factor
+\[
+  \delta_{\mathrm{base}}(d, p) := \left(1 - \frac{1}{p}\right)\left(1 + \frac{1}{p} - \frac{1 + \nu_d(p)}{p^2}\right)
+  = \delta_{000}(p) - \delta_{00, 1}(d, p),
+\]
+which satisfies $\frac{3}{8} \le \delta_{\mathrm{base}}(d, p) \le 1$ and $1 - \delta_{\mathrm{base}}(d, p) \le 4 p^{-2}$ for all primes $p$. Hence the Euler product
+\[
+  \Delta_{\mathrm{base}}(d) := \exp\!\left(\sum_{p \text{ prime}} \log \delta_{\mathrm{base}}(d, p)\right)
+  = \prod_{p} \delta_{\mathrm{base}}(d, p)
+\]
+converges absolutely to a strictly positive real number. For positive integers $w_1, w_2, M_0 \ge 1$, define the normalized multiplicative local sieve weight $\omega_d(w_1, w_2, M_0)$ to be $0$ unless $\gcd(w_1, w_2) = 1$ and $\gcd(M_0, w_1 w_2) = 1$, in which case
+\begin{equation}\label{eq:omega-def}
+  \omega_d(w_1, w_2, M_0) := \prod_{p \mid w_1 w_2 M_0}
+  \frac{L_p(d; w_1, w_2, M_0)}{\delta_{\mathrm{base}}(d, p)},
+\end{equation}
+where
+\[
+  L_p(d; w_1, w_2, M_0) :=
+  \begin{cases}
+    \bigl(1 - p^{-1}\bigr)\bigl(\nu_d(p^{v_p(M_0)}) - \nu_d(p^{v_p(M_0)+1}) p^{-2}\bigr), & p \mid M_0,\\
+    \bigl(1 - p^{-1}\bigr)\bigl(1 - p^{-2}\bigr), & p \mid w_1 w_2.
+  \end{cases}
+\]
+Let $\mathcal{P}^+(B, T_3)$ denote the positive shaved outer polytope of triples $(w_1, w_2, M_0) \in \N_{\ge 1}^3$ satisfying $T_3 w_1^2 w_2^2 \le B M_0$, $T_3 w_1^2 M_0^2 \le B w_2$, and $T_3 w_2^2 M_0^2 \le B w_1$.
+
+\begin{proposition}[Sieve completion, cone restoration, and sign pairing]\label{prop:chamber-sieve-main}
+Let $d \in \Z$ be non-square.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $\Delta_{\mathrm{base}}(d) > 0$.
+  \item There exists a constant $C_{\mathrm{ch}} = C_{\mathrm{ch}}(d) > 0$ such that for every $k \in \{0, 1, 2\}$ and every real $B \ge 16$,
+  \begin{align*}
+    \Bigg|\#\mathcal{C}_k(d; B)
+      &- \frac{1}{3} \tau_\infty(S_d) \, \Delta_{\mathrm{base}}(d) \, B
+        \sum_{(w_1, w_2, M_0) \in \mathcal{P}^+(B, T_3(B))}
+        \frac{\omega_d(w_1, w_2, M_0)}{w_1 w_2 M_0}\Bigg|\\
+    &\le C_{\mathrm{ch}} B (\log B)^2 \log\log B.
+  \end{align*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) is immediate from the definition of $\Delta_{\mathrm{base}}(d)$ as the exponential of a convergent real series. For~(ii), fix $k \in \{0, 1, 2\}$ and $B \ge 16$. Starting from Proposition~\ref{prop:cusp-trunc} and Proposition~\ref{prop:fiber-sieve}(i)--(iv), we complete the truncated quadruple sum over $(k_0, a_1, a_2, e)$ to all squarefree tuples: by CRT multiplicativity of $\Sigma_d$, the completed sum over $(k_0, a_1, a_2, e)$ factors prime-by-prime into $\Delta_{\mathrm{base}}(d) \, \omega_d(w_1, w_2, M_0)$, while the tail with $\max(k_0/T_0, a_1/T_{1a}, a_2/T_{1b}, e/T_{1c}) > 1$ saves $T_0^{-1/8} \le 2 (\log B)^{-50}$ (via the $1/8$-power excess in the absolutely convergent local sieve series, combined with outer arithmetic factors), contributing $O_d(B)$. Next, Proposition~\ref{prop:cone-volume}(ii) replaces $V_k(o) = \vol(\mathcal{K}_k^{\operatorname{sgn}(m_0), \mathrm{good}}(d; W(B), T_2(B)))$ by $\vol(\mathcal{K}_k^{\operatorname{sgn}(m_0)}(d))$ with error $O_d(B (W^{-1/8} + T_2^{-1/8}) (\log B)^3) = O_d(B)$. Finally, pairing the two signs $m_0 = +M_0$ and $m_0 = -M_0$ on each $(w_1, w_2, M_0) \in \mathcal{P}^+(B, T_3(B))$ sums $\vol(\mathcal{K}_k^{+}(d)) + \vol(\mathcal{K}_k^{-}(d)) = \frac{1}{3}\tau_\infty(S_d)$ by Proposition~\ref{prop:cone-volume}(i), yielding~(ii).
+\end{proof}
+
+It remains to evaluate the 3D harmonic polytope sum in Proposition~\ref{prop:chamber-sieve-main}(ii).
+
+\begin{theorem}[3D Dirichlet convolution and shaved-polytope harmonic asymptotic]\label{thm:polytope-sum}
+Let $d \in \Z$ be non-square. There exists a constant $C_{\mathrm{poly}} = C_{\mathrm{poly}}(d) > 0$ such that for every real $B \ge 16$,
+\[
+  \left|\Delta_{\mathrm{base}}(d)
+    \sum_{(w_1, w_2, M_0) \in \mathcal{P}^+(B, T_3(B))}
+    \frac{\omega_d(w_1, w_2, M_0)}{w_1 w_2 M_0}
+    - \frac{1}{24} \, \mathfrak{S}_{S_d} \, (\log B)^3\right|
+  \le C_{\mathrm{poly}} (\log B)^2 \log\log B.
+\]
+\end{theorem}
+
+\begin{proof}
+Factor the three-variable multiplicative function $\omega_d(w_1, w_2, M_0)$ as the 3D Dirichlet convolution
+\[
+  \omega_d(w_1, w_2, M_0)
+  = \sum_{u_1 \mid w_1} \sum_{u_2 \mid w_2} \sum_{u_3 \mid M_0}
+    H_d(u_1, u_2, u_3) \, (1 * \chi_d)\!\left(\frac{M_0}{u_3}\right),
+\]
+where $(1 * \chi_d)(n) := \sum_{r \mid n} \chi_d(r)$ and $H_d$ is the three-variable multiplicative function whose local prime coefficients at $(p^a, p^b, p^c)$ are obtained by inverting $1$ in the first two coordinates and $1 * \chi_d$ in the third. At every prime $p$, the local Euler series $\sum_{a, b, c \ge 0} H_d(p^a, p^b, p^c) p^{-(a+b+c)}$ evaluates to
+\[
+  \left(1 - \frac{1}{p}\right)^3 \left(1 - \frac{\chi_d(p)}{p}\right)
+  \left(1 + \frac{2}{p - 1} \frac{\delta_{100}(p)}{\delta_{\mathrm{base}}(d, p)}
+    + \frac{1}{\delta_{\mathrm{base}}(d, p)} \sum_{c=1}^{\infty} p^c \bigl(\delta_{00, c}(d, p) - \delta_{00, c+1}(d, p)\bigr)\right),
+\]
+which by Proposition~\ref{prop:padic-local}(iii) equals $\delta_{\mathrm{base}}(d, p)^{-1} \tau_p(S_d) (1 - \chi_d(p) p^{-1}) = \delta_{\mathrm{base}}(d, p)^{-1} r_d(p)$. For every unramified prime $p \nmid 4|d|$, the weight-$1$ coefficients satisfy
+\[
+  H_d(p, 1, 1) = H_d(1, p, 1)
+  = \frac{\delta_{100}(p)}{\delta_{\mathrm{base}}(d, p)} - 1,
+  \qquad
+  H_d(1, 1, p)
+  = \bigl(1 + \chi_d(p)\bigr)\!\left(\frac{\delta_{100}(p)}{\delta_{\mathrm{base}}(d, p)} - 1\right),
+\]
+so $|H_d(p^a, p^b, p^c)| \le 16 p^{-1}$ whenever $a + b + c = 1$ (contributing $O(p^{-7/4})$ when weighted by $p^{-3/4}$). For higher degrees at $p \nmid 4|d|$, $H_d(p^a, p^b, p^c) = 0$ whenever $a \ge 2$, $b \ge 2$, or $c \ge 3$, while the finitely many remaining tuples with $a + b + c \ge 2$ satisfy $|H_d(p^a, p^b, p^c)| \le 128$ (contributing $O(p^{-3/2})$ when weighted by $p^{-(3/4)(a+b+c)}$). Thus the local weighted absolute sum is $1 + O(p^{-3/2})$ at every $p \nmid 4|d|$ and bounded at the finitely many primes $p \mid 4|d|$, so the triple series $\sum_{u_1, u_2, u_3 \ge 1} |H_d(u_1, u_2, u_3)| (u_1 u_2 u_3)^{-3/4}$ converges absolutely, and
+\begin{equation}\label{eq:Hd-sum-value}
+  \Delta_{\mathrm{base}}(d) \, L(1, \chi_d)
+  \sum_{u_1, u_2, u_3 \ge 1} \frac{H_d(u_1, u_2, u_3)}{u_1 u_2 u_3}
+  = \left(\prod_p r_d(p)\right) L(1, \chi_d)
+  = \mathfrak{S}_{S_d}
+\end{equation}
+by the proof of Theorem~\ref{thm:euler-product}(ii).
+
+Substituting the convolution and writing $(w_1, w_2, M_0) = (u_1 v_1, u_2 v_2, u_3 v_3)$ transforms the polytope sum into
+\[
+  \sum_{u_1, u_2, u_3 \ge 1} \frac{H_d(u_1, u_2, u_3)}{u_1 u_2 u_3}
+  \sum_{\substack{v_1, v_2, v_3 \ge 1 \\ (u_1 v_1, u_2 v_2, u_3 v_3) \in \mathcal{P}^+(B, T_3(B))}}
+  \frac{(1 * \chi_d)(v_3)}{v_1 v_2 v_3}.
+\]
+For fixed $(u_1, u_2, u_3, v_1, v_2)$, the inner variable $v_3 \ge 1$ ranges over an explicit interval $[r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ cut out by the three inequalities~\eqref{eq:outer-polytope}. Applying Dirichlet's hyperbola estimate in the uniform interval form
+\[
+  \sum_{\substack{n \ge 1 \\ a \le n \le b}} \frac{(1 * \chi_d)(n)}{n}
+  = L(1, \chi_d) \max\bigl\{\log b - \log\max(1, a),\, 0\bigr\} + O_d(1)
+\]
+reduces the inner sum to $L(1, \chi_d) (\log B) \, \ell\bigl(\frac{\log v_1}{\log B}, \frac{\log v_2}{\log B}\bigr) + O_d\bigl(\log(u_1 u_2 u_3 T_3(B)) + 1\bigr)$, where $\ell(t_1, t_2)$ is the continuous vertical $t_3$-slice length of the normalized log-polytope
+\[
+  \mathcal{Q} := \bigl\{(t_1, t_2, t_3) \in [0, 1]^3 : 2 t_1 + 2 t_2 - t_3 \le 1,\; 2 t_1 + 2 t_3 - t_2 \le 1,\; 2 t_2 + 2 t_3 - t_1 \le 1\bigr\}.
+\]
+Comparing the 2D harmonic sum over $(v_1, v_2)$ against the 2D Riemann integral $\int_{[0, 1]^2} \ell(t_1, t_2)\,dt_1\,dt_2$, which equals $\vol(\mathcal{Q})$ (using that $\ell$ is piecewise linear and Lipschitz on $[0, 1]^2$, picking up a factor $(\log B)^2$ from the 2D harmonic measure), yields
+\[
+  \vol(\mathcal{Q}) \cdot L(1, \chi_d) (\log B)^3 + O_d\bigl((\log B)^2 (\log(u_1 u_2 u_3) + \log\log B)\bigr).
+\]
+The polytope $\mathcal{Q}$ is the convex hull of the five vertices $(0, 0, 0)$, $(\frac{1}{2}, 0, 0)$, $(0, \frac{1}{2}, 0)$, $(0, 0, \frac{1}{2})$, and $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$---the union of two tetrahedra sharing the face through $(\frac{1}{2}, 0, 0)$, $(0, \frac{1}{2}, 0)$, $(0, 0, \frac{1}{2})$, each of volume $\frac{1}{48}$---so $\vol(\mathcal{Q}) = \frac{1}{24} = \alpha(S_d)$. Summing over $(u_1, u_2, u_3)$ via absolute convergence of $\sum |H_d(u_1, u_2, u_3)| (u_1 u_2 u_3)^{-3/4}$ and substituting~\eqref{eq:Hd-sum-value} completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:peyre-pos} and~\ref{thm:manin-peyre-error} and Corollary~\ref{cor:manin-peyre}]
+Theorem~\ref{thm:peyre-pos} is the combination of Proposition~\ref{prop:tau-infty}(i), Proposition~\ref{prop:padic-local}(ii), and Theorem~\ref{thm:euler-product}. For Theorem~\ref{thm:manin-peyre-error}, let $B \ge 16$ and write $S_{\mathrm{poly}}(B) := \sum_{(w_1, w_2, M_0) \in \mathcal{P}^+(B, T_3(B))} \omega_d(w_1, w_2, M_0) / (w_1 w_2 M_0)$. Combining the exact three-chamber partition of Proposition~\ref{prop:torsor-bijection}(iii) with Proposition~\ref{prop:chamber-sieve-main}(ii) across $k = 0, 1, 2$ gives
+\[
+  \bigl|N(U_d, B) - \tau_\infty(S_d) \Delta_{\mathrm{base}}(d) B \, S_{\mathrm{poly}}(B)\bigr|
+  \le 3 C_{\mathrm{ch}} B (\log B)^2 \log\log B.
+\]
+Multiplying the estimate of Theorem~\ref{thm:polytope-sum} by $\tau_\infty(S_d) B > 0$ gives
+\[
+  \bigl|\tau_\infty(S_d) \Delta_{\mathrm{base}}(d) B \, S_{\mathrm{poly}}(B) - c(S_d) B (\log B)^3\bigr|
+  \le \tau_\infty(S_d) C_{\mathrm{poly}} B (\log B)^2 \log\log B,
+\]
+since $c(S_d) = \frac{1}{24} \tau_\infty(S_d) \mathfrak{S}_{S_d}$. The triangle inequality yields Theorem~\ref{thm:manin-peyre-error} with $C := 3 C_{\mathrm{ch}} + \tau_\infty(S_d) C_{\mathrm{poly}} > 0$. Finally, dividing by $B (\log B)^3$ and noting that $(\log\log B)/\log B \to 0$ as $B \to \infty$ gives Corollary~\ref{cor:manin-peyre}.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:formalization}
+
+Theorems~\ref{thm:peyre-pos} and~\ref{thm:manin-peyre-error}, Corollary~\ref{cor:manin-peyre}, and every numbered theorem and proposition in Sections~\ref{sec:torsor}--\ref{sec:assembly} (mapped in Table~\ref{tab:lean-map}) are formally verified inside the Lean~4 kernel without external proof certificates, without \texttt{native\_decide}, and without custom axioms; the proofs in Sections~\ref{sec:torsor}--\ref{sec:assembly} provide mathematical expositions of the formal proofs.
+
+\subsection{Repository, toolchain, and audit metrics}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{b0fd0c21e4f732ab0854f8702d4003e27c88cebf},
+\end{center}
+under
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/b0fd0c21e4f732ab0854f8702d4003e27c88cebf/TruthMines/QuinticDelPezzoManin}.
+\end{center}
+Independent verification against the frozen commit produced the following audited counts:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Scope:} 9 Lean modules under \nolinkurl{TruthMines/QuinticDelPezzoManin/} (entry module \nolinkurl{Asymptotic.lean}), totaling 29,852 lines and 410 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations (139 non-private and 271 \texttt{private}).
+  \item \emph{Classical library dependencies:} Across the repository, the package transitively imports only 2 shared modules under \nolinkurl{TruthMines/Core/}: \nolinkurl{Arith.Prime.PrimeCounting} (unconditional Prime Number Theorem and Prime Number Theorem in Arithmetic Progressions) and \nolinkurl{Arith.Prime.Tauberian} (Fourier-testing Wiener--Ikehara Tauberian criterion), both adapted under the Apache-2.0 license from \nolinkurl{openai/math} commit \nolinkurl{0a7d702b} as documented in \nolinkurl{TruthMines/Core/NOTICE}. No $abc$-conjecture, Vojta-conjecture, or extended Riemann hypothesis modules are imported or assumed.
+  \item \emph{Kernel build and static check:} \texttt{lake build TruthMines.QuinticDelPezzoManin.Asymptotic} completed successfully with 0 errors across 3,826 build jobs (with 475 non-blocking compiler/linter warnings, such as deprecation and module-system notices, and 0 \texttt{sorry} warnings). A comment-stripped static scan across all 9 source files finds zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{axiom}.
+  \item \emph{Axiom audit:} Automated compiled-module verification (\nolinkurl{tools/verify_lean.py} with \texttt{--require-compiled}) across all 9 modules audited 144 compiled environment propositional reports (distinct from the 410 syntactic \texttt{theorem}/\allowbreak\texttt{lemma} declarations because the checker audits compiled propositional constants, including compiler-generated lemmas, while private helpers are checked transitively inside their enclosing theorems), with 0 disallowed axioms and 0 errors, confirming that every audited declaration depends only on a subset of \texttt{\{propext, Classical.choice, Quot.sound\}}. Direct \texttt{\#print axioms} checks on all 30 public declarations marked with~$*$ in Table~\ref{tab:lean-map} confirm that each depends only on a subset of \texttt{\{propext, Classical.choice, Quot.sound\}}.
+\end{itemize}
+
+\subsection{Theorem-to-declaration map and trust boundary}
+
+Table~\ref{tab:lean-map} maps every numbered mathematical result in Sections~\ref{sec:intro}--\ref{sec:assembly} to its Lean~4 declarations under namespace \nolinkurl{QuinticDelPezzoManin}.
+
+\begin{table}[tbp]
+\centering
+\caption{Correspondence between mathematical results in Sections~\ref{sec:intro}--\ref{sec:assembly} and Lean~4 declarations under namespace \nolinkurl{QuinticDelPezzoManin} at commit \nolinkurl{b0fd0c21e4f732ab0854f8702d4003e27c88cebf}. All 144 compiled propositional reports across all 9 modules were axiom-audited and use no axioms outside \texttt{\{propext, Classical.choice, Quot.sound\}}; all 30 public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms}.}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}@{}}
+\toprule
+Paper reference & Source file & Lean~4 declaration (\nolinkurl{QuinticDelPezzoManin.*}) \\
+\midrule
+Thm.~\ref{thm:peyre-pos} & \nolinkurl{Asymptotic.lean}, \nolinkurl{RealDensity.lean}, \nolinkurl{PadicDensity.lean} & \nolinkurl{peyreConstant_pos}$^*$, \nolinkurl{integrable_tauIntegrand}$^*$, \nolinkurl{tauInfty_pos}$^*$, \nolinkurl{tendsto_tauAdic}$^*$, \nolinkurl{tauAdic_pos}$^*$, \nolinkurl{tendsto_eulerProductAdic}$^*$, \nolinkurl{eulerProductAdic_pos}$^*$ \\
+Thm.~\ref{thm:manin-peyre-error} & \nolinkurl{Asymptotic.lean} & \nolinkurl{manin_peyre_error}$^*$ \\
+Cor.~\ref{cor:manin-peyre} & \nolinkurl{Asymptotic.lean} & \nolinkurl{manin_peyre_nonsplit_quintic_del_pezzo}$^*$, \nolinkurl{peyreConstant_pos}$^*$ \\
+Prop.~\ref{prop:off-lines} & \nolinkurl{Model.lean} & \nolinkurl{offLines_iff_pos_coords}$^*$ \\
+Prop.~\ref{prop:torsor-bijection}(i)--(iii) & \nolinkurl{Torsor.lean} & \nolinkurl{IsTorsorTuple.plucker_sum}$^*$, \nolinkurl{toSurface_mem_openPoints}, \nolinkurl{ofSurface_spec}, \nolinkurl{ofSurface_toSurface}, \nolinkurl{card_openPoints_eq_card_torsorPoints}$^*$, \nolinkurl{IsTorsorTuple.swap01}, \nolinkurl{IsTorsorTuple.swap02}, \nolinkurl{card_openPoints_eq_sum_chambers}$^*$ \\
+Prop.~\ref{prop:fiber-reconstruction} & \nolinkurl{Torsor.lean} & \nolinkurl{isTorsorTuple_extendInner}$^*$, \nolinkurl{IsTorsorTuple.outer_and_inner} \\
+Prop.~\ref{prop:tau-infty}(i)--(ii) & \nolinkurl{RealDensity.lean} & \nolinkurl{integrable_tauIntegrand}$^*$, \nolinkurl{tauInfty_pos}$^*$, \nolinkurl{integral_chamberIntegrand_eq_tauInfty}$^*$ \\
+Prop.~\ref{prop:cone-volume}(i)--(ii) & \nolinkurl{RealDensity.lean} & \nolinkurl{volume_cone3D_sum_signs}$^*$, \nolinkurl{volume_cone3DBad_le}$^*$ \\
+Prop.~\ref{prop:padic-local}(i)--(iii) & \nolinkurl{PadicDensity.lean} & \nolinkurl{fS_prime_pow_div_eq}$^*$, \nolinkurl{tendsto_tauAdic}$^*$, \nolinkurl{tauAdic_eq_series}, \nolinkurl{tauAdic_pos}$^*$, \nolinkurl{torsorEulerFactor_eq_tauAdic}$^*$ \\
+Thm.~\ref{thm:euler-product}(i)--(iii) & \nolinkurl{PadicDensity.lean} & \nolinkurl{chiDirichlet_ne_one}, \nolinkurl{LOneChi_pos}$^*$, \nolinkurl{tendsto_eulerProductAdic}$^*$, \nolinkurl{eulerProductAdic_pos}$^*$, \nolinkurl{peyreConstant_pos_of_not_isSquare}$^*$ \\
+Prop.~\ref{prop:div-decay} & \nolinkurl{CuspTruncation.lean} & \nolinkurl{card_torsor_div_le}$^*$ \\
+Prop.~\ref{prop:cusp-trunc} & \nolinkurl{CuspTruncation.lean} & \nolinkurl{card_chamberPoints_sub_goodChamberPoints_le}$^*$ \\
+Prop.~\ref{prop:fiber-sieve}(i)--(iv) & \nolinkurl{LatticeSieve.lean} & \nolinkurl{card_goodChamberPoints_eq_sum_goodFiber}$^*$, \nolinkurl{abs_goodFiber_sub_k0_sieve_le}$^*$, \nolinkurl{abs_k0_sieve_sub_k0_a1_a2_sieve_le}$^*$, \nolinkurl{abs_k0_a1_a2_sieve_sub_trunc_cone_le}$^*$ \\
+Prop.~\ref{prop:chamber-sieve-main}(i)--(ii) & \nolinkurl{SieveCompletion.lean} & \nolinkurl{baseSieveConst_pos}$^*$, \nolinkurl{chamberPoints_sieve_main}$^*$ \\
+Thm.~\ref{thm:polytope-sum} & \nolinkurl{PolytopeSum.lean} & \nolinkurl{sum_outerNatPolytope_normSieveWeight_approx}$^*$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statement parity and trust boundary.}
+The formal statements of \nolinkurl{peyreConstant_pos}, \nolinkurl{manin_peyre_error}, and \nolinkurl{manin_peyre_nonsplit_quintic_del_pezzo} in \nolinkurl{Asymptotic.lean} match Theorems~\ref{thm:peyre-pos} and~\ref{thm:manin-peyre-error} and Corollary~\ref{cor:manin-peyre} directly: \nolinkurl{openPoints d B} enumerates canonical primitive pairs $(x, y) \in \Z^3 \times \Z^2$ satisfying \nolinkurl{OnSurface d x y}, \nolinkurl{OffExceptional d x y}, and \nolinkurl{biprojHeight (x, y) <= B}, while \nolinkurl{peyreConstant d} is defined explicitly as \nolinkurl{alphaPeyre * tauInfty d * eulerProductAdic d} in \nolinkurl{Model.lean}. As noted in Remark~\ref{rem:height-metric}, the formalization establishes the asymptotic for the specific $\ell_\infty$ biprojective anticanonical height~\eqref{eq:height-def} rather than arbitrary adelic metrics. The mathematical trust boundary consists of (i)~the Lean~4 kernel (\nolinkurl{v4.35.0}) and the three standard Lean axioms \texttt{\{propext, Classical.choice, Quot.sound\}}, (ii)~fidelity of the explicit arithmetic definitions in \nolinkurl{Model.lean} (\nolinkurl{Q0}, \nolinkurl{Q1}, \nolinkurl{detCubic}, \nolinkurl{IsCanon3}, \nolinkurl{IsCanon2}, \nolinkurl{biprojHeight}, \nolinkurl{OffExceptional}, \nolinkurl{openPoints}, \nolinkurl{alphaPeyre}, \nolinkurl{tauInfty}, \nolinkurl{fS}, \nolinkurl{tauAdic}, \nolinkurl{eulerProductAdic}, and \nolinkurl{peyreConstant}), and (iii)~the literature-based geometric identifications linking those arithmetic definitions to algebraic geometry~\cite{DerenthalJoyceTeitler2008,FreiLoughranSofos2018,HeathBrownLoughran2025}, namely that~\eqref{eq:Sd-def} defines a smooth quintic del Pezzo surface of blow-up type $(1, 1, 2)$ and Picard rank~$4$, that the excluded locus $Q_0 = Q_1 = 0$ or $C_d(y) = 0$ coincides with the union of the ten geometric $(-1)$-curves, that Peyre's effective-cone constant is $\alpha(S_d) = \frac{1}{24}$, that $\tau_\infty(S_d)$ and $\prod_p \tau_p(S_d)$ agree with Peyre's geometric Tamagawa densities for the height~\eqref{eq:height-def}, and that squarefree non-square integers $d$ exhaust all $\Q$-isomorphism classes of $(1, 1, 2)$ smooth quintic del Pezzo surfaces over~$\Q$. As disclosed on page~1, no human authorship is claimed and no human has independently verified the technical content at submission time; AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

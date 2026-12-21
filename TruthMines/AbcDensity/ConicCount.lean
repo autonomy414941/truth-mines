@@ -1,5 +1,6 @@
 import TruthMines.AbcDensity.ConicArc
 import TruthMines.AbcDensity.SmallRadicals
+import TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 /-!
 # Counting primitive points with fixed coefficients
@@ -9,7 +10,8 @@ three coefficients and T ≤ X. We retain the divisor counts for
 averaging over coefficients instead of using a pointwise estimate.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 noncomputable section
 

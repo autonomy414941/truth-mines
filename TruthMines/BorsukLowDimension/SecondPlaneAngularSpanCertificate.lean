@@ -4,8 +4,10 @@ import TruthMines.BorsukLowDimension.AngularSpanBox
 # Interval-polytope certificates for second-plane side-cell and antipodal angular bounds
 
 Exact `SimplePolytopeCert` interval-box certificates (`firstSideAntipodal` for
-`cid = 0` at `cos η ≤ -4999/5000`, and eleven `secondSide*` boxes covering
-`cid = 2` over `0 ≤ cos η ≤ √(7/8)`) consumed by `ThreeContactAngularSpan`.
+`cid = 0` over half-angle `0 ≤ cos η ≤ 1/100`, proving `cos(θ₂ - θ₁) > -4999/5000`,
+and eleven `secondSide*` boxes covering `cid = 2` over half-angle
+`0 ≤ cos η ≤ 1937/2000`, proving `cos(θ₂ - θ₁) > 7/8`) consumed by
+`ThreeContactAngularSpan`.
 -/
 
 set_option autoImplicit false

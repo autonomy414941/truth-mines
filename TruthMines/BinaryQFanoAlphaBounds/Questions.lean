@@ -33,7 +33,7 @@ binary `q`-analogues of the Fano plane (`2-(7, 3, 1)_2` subspace designs):
      exist a hyperplane section in `PG(5, 2)` with strictly more than `15` `β`-flats (equivalently,
      between `16` and `19` `β`-flats, or fewer than `48` non-focal points)?
   3. `BinaryQFanoZeroAlphaPointsConjecture`: does every `2-(7, 3, 1)_2` subspace design have zero
-     `α`-points (as already known when `|Aut(𝒟)| ≥ 2` by Kiermaier–Kurz–Wassermann 2018)?
+     `α`-points?
 -/
 
 set_option autoImplicit false
@@ -122,8 +122,7 @@ def HyperplaneSection16BetaFlatsExistenceQuestion : Prop :=
   ∃ 𝒦 : HyperplaneSection (Fin 6 → ZMod 2), 16 ≤ (betaFlats 𝒦).card
 
 /-- **No-`α`-Point Conjecture for Binary `q`-Fano Designs**:
-does every `2-(7, 3, 1)_2` subspace design have zero `α`-points (`alphaPoints 𝒟 = ∅`), matching
-the automorphism-nontrivial case proved by Kiermaier, Kurz, and Wassermann (2018)? -/
+does every `2-(7, 3, 1)_2` subspace design have zero `α`-points (`alphaPoints 𝒟 = ∅`)? -/
 def BinaryQFanoZeroAlphaPointsConjecture : Prop :=
   ∀ 𝒟 : BinaryQFanoDesign (Fin 7 → ZMod 2), (alphaPoints 𝒟).card = 0
 

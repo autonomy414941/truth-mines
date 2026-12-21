@@ -8,7 +8,7 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Tactic.Ring
 public import TruthMines.TotalColoringIndependentBlowups.Defs
-public import TruthMines.Core.BipartiteListColoring
+public import TruthMines.Core.Combinatorics.BipartiteListColoring
 
 /-!
 # Slot-Balanced Bipartite Transfer, Balanced Detachment, and Even-Multiplicity Total Colorings

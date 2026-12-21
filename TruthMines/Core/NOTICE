@@ -20,10 +20,7 @@ height-budget library (`Adelic/Defs.lean` and
 `TruthMines/NumberFieldLucasNonWieferich/`:
 
 * All module imports and Lean namespaces were consolidated under
-  `TruthMines.Core.NumberTheory.Arith` with per-file SPDX headers, while thin
-  re-export shims remain at the legacy paths
-  `TruthMines/Core/NumberTheory/Transcendence/Arith/` and
-  `TruthMines/NumberFieldNonWieferich/Arith/`.
+  `TruthMines.Core.NumberTheory.Arith` with per-file SPDX headers.
 * `Place/Defs.lean` drops two obsolete local instances in proofs of positivity
   of the ramification index and inertia degree for Lean and Mathlib v4.35.0.
 
@@ -230,8 +227,6 @@ Audit command (pinned Lean 4.35.0 and Mathlib):
 ```sh
 lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonWieferich.Main \
   TruthMines.NumberFieldLucasNonWieferich.Main \
-  TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs \
-  TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs \
   TruthMines.DeligneEulerSums.Results TruthMines.GaussianPeriods.Classical \
   TruthMines.GaussianPeriods.Presentation
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
@@ -342,20 +337,20 @@ namespace and header convention as the abc modules.
   from `JacobianInequalities`.
 * `Transcendence/Exponential/Probe/Primes.lean` includes `Windows` from
   `Probe.Numeric`, avoiding the unrelated circuit development.
-* Outside Core, the Apache-2.0 headers in
-  `TruthMines/AbcCounting/Mean.lean` and
-  `TruthMines/AbcCounting/Sampling.lean` identify adaptations of the
-  endpoint height calculation and the affine chart argument from
-  `Vojta.Unbounded.LinearForms.JointRadicalBound`.
+* `TruthMines/Core/NumberTheory/AbcCounting/LinearFormsCluster.lean`
+  adapts the endpoint height calculation and the affine-chart argument from
+  `Vojta.Unbounded.LinearForms.JointRadicalBound` to rational clusters of
+  `abc` fractions.
 
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results \
+lake build TruthMines.Core.NumberTheory.AbcCounting.SignedTriples \
+  TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results \
   TruthMines.Core.NumberTheory.Vojta.Unbounded.RelativeJacobian
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/NumberTheory/Vojta TruthMines/AbcCounting TruthMines/SquarefreeBoxes \
-    -name '*.lean' | sort)
+  $(find TruthMines/Core/NumberTheory/Vojta TruthMines/Core/NumberTheory/AbcCounting \
+    TruthMines/AbcCounting TruthMines/SquarefreeBoxes -name '*.lean' | sort)
 ```
 
 ## `TruthMines/Core/NumberTheory/Vojta/Unbounded/BelyiPolynomial.lean` (Apache-2.0)
@@ -418,7 +413,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/PowerTransitiveOperators -name '*.lean' | sort)
 ```
 
-## `TruthMines/Core/ProbabilisticPolynomials.lean` (MIT)
+## `TruthMines/Core/Probability/ProbabilisticPolynomials.lean` (MIT)
 
 Adapted from [Yuki Obuchi, *demorgan-probabilistic-degree*, commit a461720da1](https://github.com/ObuchiYuki/demorgan-probabilistic-degree/tree/a461720da1c8ad415c49ec25ed9221accd56c3a1/lean/DMF)
 (Copyright (c) 2026 Yuki Obuchi; Zenodo DOI `https://doi.org/10.5281/zenodo.24648575`)
@@ -440,7 +435,7 @@ Audit command (pinned Lean 4.35.0 and Mathlib):
 ```sh
 lake build TruthMines.FullBasisFormulaDegree
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  TruthMines/Core/ProbabilisticPolynomials.lean \
+  TruthMines/Core/Probability/ProbabilisticPolynomials.lean \
   TruthMines/FullBasisFormulaDegree.lean \
   $(find TruthMines/FullBasisFormulaDegree -name '*.lean' | sort)
 ```

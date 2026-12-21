@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import TruthMines.Core.Automata.Compression
 import TruthMines.TripleRendezvous.Balance
 
 /-!
@@ -12,7 +13,7 @@ We pass to the sink strongly connected component. If its size is one or two,
 it suffices to bring three states into it, which costs only linear time.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset
 
 namespace TruthMines.TripleRendezvous

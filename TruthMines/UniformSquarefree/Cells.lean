@@ -1,9 +1,9 @@
 import TruthMines.UniformSquarefree.Interpolation
-import TruthMines.PolynomialPowerFree.ChineseRemainder
+import TruthMines.Core.NumberTheory.PowerFree.PeriodicCRT
 
 /-! # The maximal residue classes in a polynomial congruence -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

@@ -2,8 +2,8 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import TruthMines.Core.RadoBallCovering
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.RadoBallCovering
+import TruthMines.Core.Geometry.QuaternionRotation
 import TruthMines.RadoLatticeCovering.ConeVolume
 import TruthMines.RadoLatticeCovering.GeneralBound
 

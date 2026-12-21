@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Jung
+public import TruthMines.Core.Geometry.Jung
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 
 /-!

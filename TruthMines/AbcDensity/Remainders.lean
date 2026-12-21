@@ -10,7 +10,7 @@ three radicals gives a useful constraint even when the product
 of the u exceeds X.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory ABC.Effective
 
 noncomputable section
 

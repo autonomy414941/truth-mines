@@ -10,7 +10,7 @@ dimensions, then summing over the remaining deficiency levels, gives the quadrat
 estimate of Gonze and Jungers with an arbitrary starting time.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset Module
 
 namespace TruthMines.TripleRendezvous
@@ -70,71 +70,7 @@ private lemma paired_dimension (p : Q → ℚ) (hc : ∀ x, p x ≤ 2)
       ← add_sum_erase _ _ (mem_erase.mpr ⟨hxy.symm, hyS⟩ : y ∈ S.erase x)]
     linarith
 
-variable (A : Automaton Q α)
-
-/-- The variations along the orbit of a mass distribution. -/
-private noncomputable def variations (p : Q → ℚ) (k : ℕ) : Submodule ℚ (Q → ℚ) :=
-  Submodule.span ℚ {z | ∃ w : List α, w.length ≤ k ∧ z = A.pushMap w p - p}
-
-private lemma variation_mem (p : Q → ℚ) {k : ℕ} (u : List α) (h : u.length ≤ k) :
-    A.pushMap u p - p ∈ variations A p k :=
-  Submodule.subset_span ⟨u, h, rfl⟩
-
-private lemma variations_mono (p : Q → ℚ) : Monotone (variations A p) := by
-  intro i j hij
-  apply Submodule.span_mono
-  rintro z ⟨w, hw, rfl⟩
-  exact ⟨w, hw.trans hij, rfl⟩
-
-/-- If the short variations fail to span the full orbit of differences,
-their dimension must have increased at every step. -/
-private lemma orbit_growth (p : Q → ℚ) (k : ℕ) (u : List α)
-    (hu : A.pushMap u p - p ∉ variations A p k) :
-    k ≤ finrank ℚ (variations A p k) := by
-  induction k with
-  | zero => omega
-  | succ k ih =>
-    have hm := variations_mono A p (Nat.le_succ k)
-    have hne : variations A p k ≠ variations A p (k + 1) := by
-      intro he
-      apply hu
-      rw [← he]
-      have hstep (a : α) (z : Q → ℚ) (hz : z ∈ variations A p k) :
-          A.pushMap [a] z ∈ variations A p (k + 1) := by
-        induction hz using Submodule.span_induction with
-        | mem z hz =>
-          obtain ⟨w, hw, rfl⟩ := hz
-          rw [map_sub, ← A.pushMap_append, ← sub_sub_sub_cancel_right _ _ p]
-          exact sub_mem (variation_mem A p (w ++ [a]) (by simpa using hw))
-            (variation_mem A p [a] (by simp))
-        | zero => simp
-        | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
-        | smul a z _ hz => rw [map_smul]; exact Submodule.smul_mem _ _ hz
-      clear ih hu
-      induction u using List.reverseRecOn with
-      | nil => simp
-      | append_singleton w a hw =>
-        rw [he, A.pushMap_append]
-        have h := add_mem (hstep a _ hw) (variation_mem A p [a] (by simp))
-        rwa [map_sub, sub_add_sub_cancel] at h
-    exact (ih (fun h => hu (hm h))).trans_lt
-      (Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hm hne))
-
-/-- The first `n` steps span all differences along an orbit of rational rows. -/
-lemma mem_short_variations (p : Q → ℚ) (u : List α) :
-    A.pushMap u p - p ∈ Submodule.span ℚ
-      {z | ∃ w : List α, w.length ≤ Fintype.card Q ∧ z = A.pushMap w p - p} := by
-  change A.pushMap u p - p ∈ variations A p (Fintype.card Q)
-  by_contra hu
-  have he : variations A p (Fintype.card Q) = ⊤ := by
-    apply Submodule.eq_top_of_finrank_eq
-    refine (Submodule.finrank_le _).antisymm ?_
-    rw [finrank_pi]
-    exact orbit_growth A p _ u hu
-  rw [he] at hu
-  exact hu trivial
-
-variable {A}
+variable {A : Automaton Q α}
 
 private lemma deficiency_drop (hsync : A.IsSynchronizing) (hn : 3 ≤ Fintype.card Q)
     {t r : ℕ} (h : NoTriple A (t + r)) (hs : deficiency A (t+r) = deficiency A t) :
@@ -144,10 +80,10 @@ private lemma deficiency_drop (hsync : A.IsSynchronizing) (hn : 3 ≤ Fintype.ca
   obtain ⟨f, hf, hm⟩ := exists_matching A t
   have hshort (w : List α) (hw : w.length ≤ r) (x : Q) :
       A.pushMap w p x + Sum.elim (A.pushMap w p) (fun _ => 0) (f x) = 2 :=
-    tight_matching A f hf hm (hp.push h (by omega)) ((push_sum A w p).trans htot) x
+    tight_matching A f hf hm (hp.push h (by omega)) ((A.sum_univ_pushMap w p).trans htot) x
   have hbase (x : Q) : p x + Sum.elim p (fun _ => 0) (f x) = 2 := by
     simpa using hshort [] (Nat.zero_le r) x
-  let V := variations A p r
+  let V := A.variations p r
   have heq (x : Q) (z : Q → ℚ) (hz : z ∈ V) :
       z x + Sum.elim z (fun _ => 0) (f x) = 0 := by
     induction hz using Submodule.span_induction with
@@ -185,11 +121,11 @@ private lemma deficiency_drop (hsync : A.IsSynchronizing) (hn : 3 ≤ Fintype.ca
     cases hfy : f y with
     | inl x =>
       simp [hfy] at he hb
-      linarith [push_nonneg hp.nonneg A w x, Nat.cast_nonneg (α := ℚ) (deficiency A t)]
+      linarith [A.pushMap_nonneg hp.nonneg w x, Nat.cast_nonneg (α := ℚ) (deficiency A t)]
     | inr j =>
       simp [hfy] at he hb
       linarith [Nat.cast_nonneg (α := ℚ) (deficiency A t)]
-  have hlow : (r : ℚ) ≤ finrank ℚ V := by exact_mod_cast orbit_growth A p r w hout
+  have hlow : (r : ℚ) ≤ finrank ℚ V := by exact_mod_cast A.orbit_growth p r w hout
   rw [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, htot] at hdim
   have : 2 * (r : ℚ) + deficiency A t ≤ Fintype.card Q := by linarith
   exact_mod_cast this

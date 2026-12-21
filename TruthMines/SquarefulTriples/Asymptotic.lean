@@ -37,19 +37,12 @@ theorem power_saving (hδ : 0 < δ) (hd : δ < 1/288) :
   simpa only [Real.norm_eq_abs] using (h B hB).2
 
 lemma limit_of_saving {N : ℝ → ℝ} {c K : ℝ} (hδ : 0 < δ)
-    (h : ∀ B : ℝ, 1 ≤ B → |N B - c * √B| ≤ K * B^(1/2-δ)) :
+    (h : ∀ B : ℝ, 1 ≤ B → |N B - c * √B| ≤ K * B ^ (1 / 2 - δ)) :
     Tendsto (fun B => N B / √B) atTop (𝓝 c) := by
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hl := (tendsto_rpow_neg_atTop hδ).const_mul K
-  rw [mul_zero] at hl
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hl
-  · exact Eventually.of_forall fun _ => norm_nonneg _
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with B hB
-  have hb := zero_lt_one.trans_le hB
-  have hs := Real.sqrt_pos_of_pos hb
-  rw [Real.norm_eq_abs,div_sub' hs.ne',mul_comm (√B) c,abs_div,abs_of_pos hs,div_le_iff₀ hs]
-  refine (h B hB).trans_eq ?_
-  rw [Real.sqrt_eq_rpow,mul_assoc,← Real.rpow_add hb,sub_eq_add_neg,add_comm (1/2 : ℝ)]
+  have he := TruthMines.Core.NumberTheory.Campana.limit_of_saving
+    (N := N) (c := c) (K := K) (e := 1 / 2) hδ
+    (fun B hB => by simpa only [← Real.sqrt_eq_rpow] using h B hB)
+  simpa only [← Real.sqrt_eq_rpow] using he
 
 theorem label_limit (f : Form) :
     Tendsto (fun B : ℝ => (#(f.fiber B) : ℝ) / √B) atTop (𝓝 f.coefficient) := by

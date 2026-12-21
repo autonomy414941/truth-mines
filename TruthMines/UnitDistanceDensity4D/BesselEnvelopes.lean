@@ -1,11 +1,11 @@
-import TruthMines.Core.BesselEnvelopes
+import TruthMines.Core.Analysis.BesselEnvelopes
 import TruthMines.UnitDistanceDensity4D.BesselKernels
 
 /-!
 # Backwards-Compatible Re-Exports of Bessel Series, Pohlke Energy, and Hankel WKB Envelopes
 
 The shared Taylor remainder, Wallis alternating Bessel series, Pohlke `[4, ∞)` ODE energy, and
-`M = 3` Hankel WKB `[16, ∞)` bounds live in `TruthMines.Core.BesselEnvelopes` and are re-exported
+`M = 3` Hankel WKB `[16, ∞)` bounds live in `TruthMines.Core.Analysis.BesselEnvelopes` and are re-exported
 here in `TruthMines.UnitDistanceDensity4D` so existing packages and concurrent branches resolve
 unchanged.
 -/

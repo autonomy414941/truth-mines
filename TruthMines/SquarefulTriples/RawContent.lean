@@ -9,7 +9,7 @@ In particular, its primitive reduction remembers the original squarefree labels,
 even when the solution fails the coprimality conditions at bad primes.
 -/
 
-open TruthMines.Core.NumberTheory ABC.Effective AbcCounting
+open TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

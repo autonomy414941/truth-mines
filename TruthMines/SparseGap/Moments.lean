@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.SparseGap.Compression
-public import TruthMines.SparseLehmer.Modes
+public import TruthMines.Core.NumberTheory.MahlerMeasure.AngularBessel
 
 /-!
 # Exact moment matching
@@ -14,7 +14,7 @@ short additive relations. We keep the coefficients fixed throughout.
 
 namespace TruthMines.SparseGap
 
-open Finset Real MeasureTheory SparseLehmer
+open Finset Real MeasureTheory Core.NumberTheory.MahlerMeasure.LogKernel
 open scoped ComplexConjugate
 
 variable {ι : Type*}

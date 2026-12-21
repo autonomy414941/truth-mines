@@ -8,14 +8,14 @@ radical and height. This gives a linear saving in any common lower
 bound for the square extraction.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting
+open TruthMines.Core.NumberTheory.AbcCounting
 
 variable {F : ℤ[X]} (f : Pullback F)
 

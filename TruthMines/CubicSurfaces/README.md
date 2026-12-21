@@ -63,59 +63,62 @@ could put all remaining points on a curve.
 
 1. [`curve_bound`](CurveBound.lean) bounds the number on any irreducible
    plane curve of bounded degree by $X^{K+3}$ for large $X$, uniformly
-   in its coefficients. Linear elimination supplies a bounded-height
-   auxiliary equation and [plane intersection](Bezout.lean) bounds the
-   exceptions. At a good prime $X^{K+1}<q\le X^{K+2}$ there are
+   in its coefficients. Linear elimination
+   ([`ProjectiveTangent.lean`](../Core/NumberTheory/SurfaceSieve/ProjectiveTangent.lean))
+   supplies a bounded-height auxiliary equation and
+   [plane intersection](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean)
+   bounds the exceptions. At a good prime $X^{K+1}<q\le X^{K+2}$ there are
    $O_d(q)$ residue classes. In one class the two tangent equations
    force each three-row minor of the integral points to be divisible
    by $q^3$. Its size is at most $6B^3$. Thus the points are collinear
    and there are at most three. A bounded list of primes suffices to
    cover the points since the relevant nonzero integers have size
    $X^{O(1)}$.
-2. [`select_class`](Selection.lean) controls concentration **during**
+2. [`select_class`](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean) controls concentration **during**
    the sieve. With $N$ remaining points, suppose no irreducible curve
    of degree at most $d$ contains more than $N/k$. We seek a residue
    class of size at least $N/L$ in which each such curve contains at
    most a fraction $1/A$. A witness to failure must contain at least
    $N/(LA)$ points before restriction. Distinct such traces intersect
    in $O_d(1)$ points, so their total size is at most $2N$ when
-   $N\gg_d (LA)^2$ ([`rich_mass`](Rich.lean)). Their total squared
+   $N\gg_d (LA)^2$ ([`rich_mass`](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean)). Their total squared
    size is then at most $2N^2/k$. Each pair of distinct points agrees
    at only boundedly many candidate primes by the height of its
    nonzero difference. This bounds the sum of squared intersection
    sizes across curves and residue classes. On the other hand
-   [Cauchy–Schwarz](Classes.lean) gives a large sum of squared class
+   [Cauchy–Schwarz](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean) gives a large sum of squared class
    sizes. Comparing them forces a class with no such witness.
-3. [`iterate_sieve`](Iteration.lean) uses $n$ distinct primes between
+3. [`iterate_sieve`](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean) uses $n$ distinct primes between
    $X^\ell$ and $X^{\ell+1}$, with $L=X^{\ell+2}$. The allowed
    concentration changes from $k=X^{2u+4}$ to $A=X^u$ in a round.
    Take $b_0=1$, $b_{i+1}=2b_i+4$. Starting with
    $X^{(n+4)(\ell+2)}$ pairs allows all rounds and leaves a set
    avoiding any fixed finite list of proper algebraic conditions as
-   $X$ grows. [`few_of_limits`](Generic.lean) turns failure of the
+   $X$ grows. [`few_of_batch_limits`](../Core/NumberTheory/SurfaceSieve/ShearedJacobian.lean) turns failure of the
    bound into a sequence indexed by height and finite polynomial tests.
    At its ultrafilter limit, $T$ and the $m$ pairs $(a_i,b_i)$ are
    algebraically independent. The $c_i$ are algebraic over them.
-4. [`Link.estimate`](Estimate.lean) applies the
+4. [`supply_batch`](../Core/NumberTheory/SurfaceSieve/ShearedJacobian.lean) applies the
    [relative Jacobian theorem](../Core/NumberTheory/Vojta/Unbounded/RelativeJacobian.lean)
    from [OpenAI's formalization](../Core/NOTICE) to this field.
-   The [differential calculation](Determinant.lean) and transfer give
+   The [differential calculation](../Core/NumberTheory/SurfaceSieve/ShearedJacobian.lean) and transfer give
    an upper bound $\log X$ for the sum of local logarithmic Jacobians
    after the local penalties, with a choice of coordinates at each place.
    At ordinary places we can omit a coordinate with large partial
-   derivative. Smoothness and the Nullstellensatz bound the resulting
+   derivative. Smoothness and the Nullstellensatz
+   ([`AdelicPlaceCharges.lean`](../Core/NumberTheory/AdelicPlaceCharges.lean)) bound the resulting
    losses by a summable function of the place. At each selected prime,
    keep $a_0$ and all $b_i$ and replace $a_i$ for $i>0$ by
    $(a_i+Tb_i)-(a_0+Tb_0)$. Each difference earns at least $\log p$,
    and the prime penalty costs at most $\log p$ **once**.
 5. For $M$ the product of the selected primes, the product formula
-   in [`Clean.balance_bound`](Balance.lean) now forces
+   in [`balance_bound_batch`](../Core/NumberTheory/SurfaceSieve/ShearedJacobian.lean) now forces
 
    $$
    (m-2)\log M - \log T - m(K\log X+C_F)\le\log X.
    $$
 
-   [`scales`](Excess.lean) takes $n=r+1$, $\ell=b_n+r+8$, $K=r\ell$
+   [`scales`](ChartBound.lean) takes $n=r+1$, $\ell=b_n+r+8$, $K=r\ell$
    and $m=6(r+1)$. Since $\log M\ge n\ell\log X$, this is impossible
    for large $X$. Finally $(n+4)(\ell+2)/K$ tends to one.
    [`chart_bound`](ChartBound.lean) passes to general heights, and

@@ -1,4 +1,7 @@
 import TruthMines.DihedralPoints.Quadratic
+import Mathlib.RingTheory.Finiteness.Basic
+import Mathlib.RingTheory.Int.Basic
+import Mathlib.RingTheory.Polynomial.RationalRoot
 
 /-!
 # Clearing the denominators of every lift
@@ -8,7 +11,7 @@ then `N(F) θ` is integral. Traces give a uniform denominator for the
 coordinates in the possibly nonmaximal order.
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 noncomputable section
 

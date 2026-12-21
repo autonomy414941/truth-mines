@@ -8,7 +8,7 @@ The main terms sum to a product of three tilted radical sums.
 The additive errors cost one per possible vector of repetitions.
 -/
 
-open Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

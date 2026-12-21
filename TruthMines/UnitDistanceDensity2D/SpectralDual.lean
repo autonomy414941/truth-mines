@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Fourier.AddCircleMulti
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import TruthMines.Core.Geometry.TorusSpectralDual
 import TruthMines.UnitDistanceDensity2D.PlanarIsometry
 
 /-!
@@ -31,14 +32,8 @@ namespace TruthMines.UnitDistanceDensity2D
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal
+open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
-
-local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
-local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
-local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
 /-- First standard basis vector `e₀ = (1, 0)` in `ℝ²`. -/
 def e0 : Space2 := mk2 1 0
@@ -51,62 +46,19 @@ theorem norm_e0 : ‖e0‖ = 1 := by
 
 /-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * (n₀, n₁) ∈ ℝ²` associated to the 2-torus
 Fourier mode `n : Fin 2 → ℤ` at period `L + 2`. -/
-def freqVec (L : ℝ) (n : Fin 2 → ℤ) : Space2 :=
-  WithLp.toLp 2 (fun i : Fin 2 => (2 * Real.pi / (L + 2)) * (n i : ℝ))
+abbrev freqVec (L : ℝ) (n : Fin 2 → ℤ) : Space2 :=
+  TruthMines.Core.TorusSpectralDual.freqVec L n
 
 theorem re_mFourier_torusProj_scaled (L : ℝ) (n : Fin 2 → ℤ) (h : Space2) :
     (UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h))).re =
-      Real.cos (inner ℝ (freqVec L n) h) := by
-  have hm :
-      UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h)) =
-        Complex.exp (↑(inner ℝ (freqVec L n) h) * Complex.I) := by
-    simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusProj_apply,
-      PiLp.smul_apply, smul_eq_mul, fourier_coe_apply, Complex.ofReal_one, div_one,
-      Fin.prod_univ_two, ← Complex.exp_add]
-    rw [inner_eq_two]
-    dsimp only [freqVec]
-    congr 1
-    push_cast
-    ring
-  rw [hm, Complex.exp_mul_I]
-  simp [Complex.cos_ofReal_re, Complex.sin_ofReal_im]
+      Real.cos (inner ℝ (freqVec L n) h) :=
+  TruthMines.Core.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
 
 theorem mFourierCoeff_translate (f : UnitAddTorus (Fin 2) → ℂ)
     (w : UnitAddTorus (Fin 2)) (n : Fin 2 → ℤ) :
     UnitAddTorus.mFourierCoeff (fun u => f (u + w)) n =
-      UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff f n := by
-  unfold UnitAddTorus.mFourierCoeff
-  have hmp := measurePreserving_torus_add_right w
-  have hemb : MeasurableEmbedding (fun u : UnitAddTorus (Fin 2) => u + w) :=
-    (Homeomorph.addRight w).measurableEmbedding
-  have hcomp := hmp.integral_comp hemb (fun v : UnitAddTorus (Fin 2) =>
-    UnitAddTorus.mFourier (-n) (v - w) • f v)
-  simp only [add_sub_cancel_right] at hcomp
-  rw [hcomp]
-  have hchar : ∀ v : UnitAddTorus (Fin 2),
-      UnitAddTorus.mFourier (-n) (v - w) • f v =
-        UnitAddTorus.mFourier n w * (UnitAddTorus.mFourier (-n) v • f v) := by
-    intro v
-    have h1 : v = (v - w) + w := (sub_add_cancel v w).symm
-    have h2 : UnitAddTorus.mFourier (-n) v =
-        UnitAddTorus.mFourier (-n) (v - w) * UnitAddTorus.mFourier (-n) w := by
-      conv_lhs => rw [h1]
-      simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, Pi.add_apply]
-      rw [← Finset.prod_mul_distrib]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      simp_rw [fourier_apply, zsmul_add, AddCircle.toCircle_add, Circle.coe_mul]
-    have h3 : UnitAddTorus.mFourier n w * UnitAddTorus.mFourier (-n) w = 1 := by
-      rw [← UnitAddTorus.mFourier_add, add_neg_cancel, UnitAddTorus.mFourier_zero]
-      rfl
-    simp only [smul_eq_mul]
-    calc UnitAddTorus.mFourier (-n) (v - w) * f v
-      _ = UnitAddTorus.mFourier (-n) (v - w) *
-            (UnitAddTorus.mFourier (-n) w * UnitAddTorus.mFourier n w) * f v := by
-          rw [mul_comm (UnitAddTorus.mFourier (-n) w), h3, mul_one]
-      _ = UnitAddTorus.mFourier n w * (UnitAddTorus.mFourier (-n) v * f v) := by
-          rw [h2]; ring
-  simp_rw [hchar]
-  exact MeasureTheory.integral_const_mul (UnitAddTorus.mFourier n w) _
+      UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff f n :=
+  TruthMines.Core.TorusSpectralDual.mFourierCoeff_translate f w n
 
 /-- **2-Torus Parseval Autocorrelation Formula**:
 For any measurable set `S ⊆ UnitAddTorus (Fin 2)` and vector `h ∈ ℝ²`,
@@ -119,100 +71,15 @@ theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 2))}
           Real.cos (inner ℝ (freqVec L n) h))
       (∫ u : UnitAddTorus (Fin 2),
         S.indicator (fun _ => (1 : ℝ)) u *
-          S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) := by
-  let w : UnitAddTorus (Fin 2) := torusProj ((L + 2)⁻¹ • h)
-  let fC : UnitAddTorus (Fin 2) → ℂ := S.indicator (fun _ => (1 : ℂ))
-  let gC : UnitAddTorus (Fin 2) → ℂ := fun u => fC (u + w)
-  have hf_mem : MemLp fC 2 (volume : Measure (UnitAddTorus (Fin 2))) :=
-    memLp_indicator_const 2 hS.nullMeasurableSet (1 : ℂ) (Or.inr (measure_ne_top volume S))
-  have hg_mem : MemLp gC 2 (volume : Measure (UnitAddTorus (Fin 2))) := by
-    have hSw : MeasurableSet ((fun u => u + w) ⁻¹' S) :=
-      hS.preimage (continuous_id.add continuous_const).measurable
-    have hEq : gC = ((fun u => u + w) ⁻¹' S).indicator (fun _ => (1 : ℂ)) := rfl
-    rw [hEq]
-    exact memLp_indicator_const 2 hSw.nullMeasurableSet (1 : ℂ)
-      (Or.inr (measure_ne_top volume _))
-  let fL2 := hf_mem.toLp fC
-  let gL2 := hg_mem.toLp gC
-  have hcf : ∀ n, UnitAddTorus.mFourierCoeff (⇑fL2) n = UnitAddTorus.mFourierCoeff fC n := by
-    intro n
-    unfold UnitAddTorus.mFourierCoeff
-    refine integral_congr_ae ?_
-    filter_upwards [hf_mem.coeFn_toLp] with u hu
-    rw [hu]
-  have hcg : ∀ n, UnitAddTorus.mFourierCoeff (⇑gL2) n = UnitAddTorus.mFourierCoeff gC n := by
-    intro n
-    unfold UnitAddTorus.mFourierCoeff
-    refine integral_congr_ae ?_
-    filter_upwards [hg_mem.coeFn_toLp] with u hu
-    rw [hu]
-  have hparseval := RCLike.hasSum_re ℂ (UnitAddTorus.hasSum_prod_mFourierCoeff fL2 gL2)
-  have hint_int : Integrable (fun u : UnitAddTorus (Fin 2) => conj (fL2 u) * gL2 u) volume := by
-    simpa only [RCLike.inner_apply, mul_comm] using
-      (L2.integrable_inner fL2 gL2 : Integrable (fun u => inner ℂ (fL2 u) (gL2 u)) volume)
-  rw [← integral_re hint_int] at hparseval
-  have hterm : ∀ n : Fin 2 → ℤ,
-      RCLike.re (conj (UnitAddTorus.mFourierCoeff (⇑fL2) n) *
-          UnitAddTorus.mFourierCoeff (⇑gL2) n) =
-        ‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 * Real.cos (inner ℝ (freqVec L n) h) := by
-    intro n
-    rw [hcf n, hcg n, mFourierCoeff_translate fC w n]
-    have hmul :
-        conj (UnitAddTorus.mFourierCoeff fC n) *
-          (UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff fC n) =
-        (↑(‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2) : ℂ) * UnitAddTorus.mFourier n w := by
-      calc conj (UnitAddTorus.mFourierCoeff fC n) *
-              (UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff fC n)
-        _ = (UnitAddTorus.mFourierCoeff fC n * conj (UnitAddTorus.mFourierCoeff fC n)) *
-              UnitAddTorus.mFourier n w := by ring
-        _ = (↑(‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2) : ℂ) * UnitAddTorus.mFourier n w := by
-              rw [Complex.mul_conj']; push_cast; rfl
-    rw [hmul]
-    change ((↑(‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2) : ℂ) * UnitAddTorus.mFourier n w).re = _
-    rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-    rw [re_mFourier_torusProj_scaled L n h]
-  have hint_eq :
-      (∫ u : UnitAddTorus (Fin 2), RCLike.re (conj (fL2 u) * gL2 u)) =
-        ∫ u : UnitAddTorus (Fin 2),
-          S.indicator (fun _ => (1 : ℝ)) u *
-            S.indicator (fun _ => (1 : ℝ)) (u + w) := by
-    refine integral_congr_ae ?_
-    filter_upwards [hf_mem.coeFn_toLp, hg_mem.coeFn_toLp] with u hfu hgu
-    rw [hfu, hgu]
-    change ((conj (fC u) * gC u).re) = _
-    dsimp only [fC, gC]
-    by_cases hu1 : u ∈ S <;> by_cases hu2 : u + w ∈ S <;>
-      simp [Set.indicator_of_mem, Set.indicator_of_notMem, hu1, hu2]
-  rw [hint_eq] at hparseval
-  exact hparseval.congr_fun fun n => (hterm n).symm
+          S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) :=
+  TruthMines.Core.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
 
 theorem hasSum_sq_mFourierCoeff_indicator {S : Set (UnitAddTorus (Fin 2))} (hS : MeasurableSet S) :
     HasSum
       (fun n : Fin 2 → ℤ =>
         ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2)
-      (∫ u : UnitAddTorus (Fin 2), S.indicator (fun _ => (1 : ℝ)) u) := by
-  let fC : UnitAddTorus (Fin 2) → ℂ := S.indicator (fun _ => (1 : ℂ))
-  have hf_mem : MemLp fC 2 (volume : Measure (UnitAddTorus (Fin 2))) :=
-    memLp_indicator_const 2 hS.nullMeasurableSet (1 : ℂ) (Or.inr (measure_ne_top volume S))
-  let fL2 := hf_mem.toLp fC
-  have hparseval := UnitAddTorus.hasSum_sq_mFourierCoeff fL2
-  have hcf : ∀ n, ‖UnitAddTorus.mFourierCoeff (⇑fL2) n‖ ^ 2 =
-      ‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 := by
-    intro n
-    congr 2
-    unfold UnitAddTorus.mFourierCoeff
-    refine integral_congr_ae ?_
-    filter_upwards [hf_mem.coeFn_toLp] with u hu
-    rw [hu]
-  have hint : (∫ u : UnitAddTorus (Fin 2), ‖fL2 u‖ ^ 2) =
-      ∫ u : UnitAddTorus (Fin 2), S.indicator (fun _ => (1 : ℝ)) u := by
-    refine integral_congr_ae ?_
-    filter_upwards [hf_mem.coeFn_toLp] with u hu
-    rw [hu]
-    dsimp only [fC]
-    by_cases hm : u ∈ S <;> simp [hm]
-  rw [hint] at hparseval
-  exact hparseval.congr_fun fun n => (hcf n).symm
+      (∫ u : UnitAddTorus (Fin 2), S.indicator (fun _ => (1 : ℝ)) u) :=
+  TruthMines.Core.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
 
 theorem continuous_orthoMap_angle (σ : Bool) (h : Space2) :
     Continuous (fun θ : ℝ => orthoMap σ θ h) := by

@@ -1,0 +1,1172 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Almost-Everywhere Global Classical Motion for Five Newtonian Bodies},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bL}{\mathbf{L}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Almost-Everywhere Global Classical Motion\\ for Five Newtonian Bodies}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). The complete proof of Theorem~\ref{thm:main} (together with forward-interval symplectic Euler convergence and canonical-path agreement) is machine-checked inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) with no external verifiers and only the three standard Lean axioms in the public repository pinned at commit \nolinkurl{9f9652c82d9f9f5f19ca53dad8251969f47bb5d0}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove that for any fixed choice of five positive masses $m_1, \dots, m_5 > 0$, Lebesgue almost every initial configuration of positions and velocities in $(\R^3)^5 \times (\R^3)^5$ admits a global, collision-free classical solution of the Newtonian five-body equations for all $t \in \R$.
+This resolves unconditionally the five-body case---to our knowledge the smallest open particle number---of Barry Simon's Problem~1A (and Xue's Conjecture~1.1 / Problem~131 of the MColbrook/AIM Open Applied Problems collection) on the improbability of finite-time singularities in Newtonian gravitation, encompassing both collision and noncollision singularities without any hypothesis on mass randomness, final cluster decomposition, or future scattering behavior.
+The proof combines a measure-preserving symplectic Euler occupation inequality in full $30$-dimensional phase space with a scale-dependent stopping rule (either a triple of diameter $O(v^{-2})$ or a binary of binding energy $-v^2$).
+Binary stops are charged through a tidal energy correction that yields an integrated work lower bound $\int v^{-6}\sum_k d_k^{-4}|\dot y_k|\,dt \gtrsim 1$ without requiring any single large impulse.
+After directly discharging degenerate and non-isolated shells by phase-space volume, the remaining visits of a triple into an isolated unit ball are charged back to two incoming boundary slabs using a two-outer-vector angular-momentum volume estimate specific to five bodies, a backward history trace producing either small exterior angular momentum or a transverse aiming constraint, and countable additivity over disjoint visits.
+The complete proof of the main theorem is formally verified inside the Lean~4 kernel ($181$ modules, $14{,}642$ lines) using only Lean~4 core and Mathlib primitives in the top-level theorem statement and strictly the three standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 70F10; Secondary 37N05, 70F16, 34A12, 68V20.\\
+\noindent\textbf{Keywords:} Newtonian five-body problem, noncollision singularities, Painlev{\'e} conjecture, Simon's Problem~1A, global existence, phase-space occupation, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Consider $N$ point masses $m_1, \dots, m_N > 0$ moving in $\R^3$ under mutual Newtonian gravitational attraction (in units where the gravitational constant is $G = 1$):
+\begin{equation}
+\label{eq:newton}
+\dot q_i(t) = u_i(t), \qquad
+\dot u_i(t) = \sum_{j \ne i} \frac{m_j\bigl(q_j(t) - q_i(t)\bigr)}{\|q_j(t) - q_i(t)\|^3},
+\qquad i \in \{1, \dots, N\}.
+\end{equation}
+Whenever the initial positions $q_1(0), \dots, q_N(0) \in \R^3$ are pairwise distinct, local Lipschitz continuity of the Newtonian vector field guarantees a unique maximal classical collision-free solution $(q, u)$ on an open interval $(T_-, T_+)$ containing $0$.
+A central question in celestial mechanics asks whether solutions can fail to exist globally in time ($T_+ < \infty$ or $T_- > -\infty$), what kinds of singularities can occur (a classification initiated in Painlev{\'e}'s 1895 Stockholm lectures~\cite{painleve1897}), and how large the set of singular initial data can be in the measure-theoretic sense.
+
+Painlev{\'e}~\cite{painleve1897} showed that for $N = 3$ every finite-time singularity is a collision (the positions converge to a limit with at least two coinciding), and conjectured that for $N \ge 4$ \emph{noncollision singularities} exist.
+Von Zeipel~\cite{vonzeipel1908} proved that any noncollision singularity must be unbounded, with the maximum interparticle separation diverging as $t \to T_+^-$.
+Mather and McGehee~\cite{mather_mcgehee1975} gave a regularized collinear four-body construction becoming unbounded in finite time; Gerver~\cite{gerver1991} constructed planar pseudocollisions for sufficiently large $3n$-body systems; independently, Xia~\cite{xia1992} established Painlev{\'e}'s conjecture by constructing noncollision singularities for $N = 5$ in $\R^3$; and Xue~\cite{xue2020acta} later constructed noncollision singularities in a planar four-body problem.
+
+From the measure-theoretic standpoint, however, singularities are expected to be negligible.
+Saari~\cite{saari1971,saari1973} proved that for every $N \ge 2$, the set of initial data leading to a collision has Lebesgue measure zero in $(\R^3)^N \times (\R^3)^N$, and subsequently proved almost-everywhere global existence for $N = 4$~\cite{saari1977} (ruling out noncollision singularities on a set of positive measure when $N = 4$).
+Barry Simon~\cite{simon1984} placed the general question---whether the set of initial conditions leading to finite-time singularities in the Newtonian $N$-body problem has Lebesgue measure zero---as Problem~1A on his celebrated list of fifteen problems in mathematical physics; see also Xue~\cite[Conjecture~1.1]{xue2020cdm} and Problem~131 of the MColbrook/AIM Open Applied Problems collection~\cite{aim131}.
+Quaschner~\cite{quaschner2025} established measure-zero results for certain noncollision orbits, including five-body orbits of Xia type under a mass restriction.
+In recent preprints, Duignan and Quaschner~\cite[Corollary~5.5]{duignan_quaschner2026} give a blow-up proof of the improbability of collision singularities, and Quaschner~\cite{quaschner2026} proves the improbability of singular orbits decomposing into final clusters that undergo total collision or form four-particle noncollision subsystems with pairwise nonparallel asymptotic directions ($AD_{U_i} \ne \pm AD_{U_j}$ across diverging four-body subsystems), while explicitly observing that the general case $N \ge 5$ remained open.
+
+In this paper we resolve the full, unconditional five-body case $N = 5$---to our knowledge the smallest open particle count and the exact dimension of Xia's construction~\cite{xia1992}---for every fixed choice of five positive masses.
+
+\begin{theorem}[Almost-everywhere global motion for five Newtonian bodies]
+\label{thm:main}
+Fix any five positive real numbers $m_1, \dots, m_5 > 0$.
+For Lebesgue almost every initial state $(q_0, u_0) \in (\R^3)^5 \times (\R^3)^5$, there exist trajectories $q, u : \R \to (\R^3)^5$ with $(q(0), u(0)) = (q_0, u_0)$ such that for every $t \in \R$, the positions $q_1(t), \dots, q_5(t)$ are pairwise distinct and satisfy the Newtonian equations~\eqref{eq:newton} for $N = 5$.
+\end{theorem}
+
+For any fixed gravitational constant $G > 0$, if $(q_1, u_1)$ solves~\eqref{eq:newton} with $G = 1$, then $q_G(t) := G^{1/3} q_1(t)$ and $u_G(t) := G^{1/3} u_1(t)$ solve the corresponding equations with gravitational constant $G$; because this invertible linear rescaling of initial data preserves Lebesgue null sets, Theorem~\ref{thm:main} immediately yields the same conclusion for every $G > 0$.
+Note that the mass vector $(m_1, \dots, m_5)$ is fixed \emph{before} the almost-everywhere quantifier: no randomness or genericity is assumed for the masses, and no assumption is made about final cluster decompositions, asymptotic directions, or future scattering maps.
+Both collision singularities and finite-time noncollision singularities lie inside the exceptional null set.
+
+Although Theorem~\ref{thm:main} is stated as an existence result (matching our top-level formal statement in Section~\ref{sec:formalization}), classical uniqueness on collision-free intervals follows directly from convergence of the symplectic Euler approximation established in Section~\ref{sec:occupation}.
+Specifically, forward-time agreement on $[0, T]$ with the canonical symplectic Euler limit is formally verified in Lean~4 (\nolinkurl{Regular.on_path}), while the extension to arbitrary intervals containing $0$ and the maximal-solution corollary in Proposition~\ref{prop:unique} follow by the elementary unformalized time-reversal argument in Section~\ref{sec:occupation}.
+
+\begin{proposition}[Uniqueness of collision-free trajectories]
+\label{prop:unique}
+Let $m_1, \dots, m_N > 0$ and let $I \subset \R$ be an interval containing $0$.
+If $(q, u)$ and $(\tilde q, \tilde u)$ are two collision-free classical solutions of~\eqref{eq:newton} on $I$ with $(q(0), u(0)) = (\tilde q(0), \tilde u(0))$, then $(q(t), u(t)) = (\tilde q(t), \tilde u(t))$ for all $t \in I$.
+Combined with Theorem~\ref{thm:main}, for Lebesgue almost every initial state in $(\R^3)^5 \times (\R^3)^5$, the unique maximal classical solution of~\eqref{eq:newton} is defined on all of $\R$.
+\end{proposition}
+
+\subsection{Proof overview and conventions}
+\label{sec:overview}
+
+At a large speed scale $v > 0$, we track any collision-free trajectory starting in a fixed compact phase-space box on a fixed time horizon $[0, T_0]$ until the first time it hits a \emph{stop}: either a triple of particles attains diameter $A v^{-2}$, or a pair attains internal two-body energy $e_{ij} = -v^2$.
+Because trajectories that approach arbitrarily close without ever hitting a stop at fixed $v$ form a null set (Section~\ref{sec:occupation}), countable exhaustion over compact boxes and horizons together with time-reversal symmetry reduces Theorem~\ref{thm:main} to showing that the Lebesgue measure of initial data reaching a stop tends to zero as $v \to \infty$.
+
+To measure stopped trajectories without any measurability hypothesis on stopping-time selections, we prove a self-contained occupation inequality in full $30$-dimensional phase space via symplectic Euler approximations (Section~\ref{sec:occupation}): if a nonnegative measurable phase function $G$ integrates to at least $1$ along each stopped segment, then the volume of stopped initial data is at most $T_0 \int G\,d\Gamma_{\mathrm{full}}$.
+We charge each stop in two ways (Section~\ref{sec:stopping}):
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item A triple stop is preceded by an interval of length $\delta v^{-3}$ on which three particles remain within diameter $O_A(v^{-2})$, paying via a time integrand of size $v^3$.
+\item A binary stop is preceded by a terminal interval $[a, T]$ from the last time $e_{12} = -v^2/2$ to $e_{12} = -v^2$. Adding a tidal correction $B_k(x, y_k)$ to $e_{12}$ cancels the leading-order force and forces the integrated work bound
+\[
+1 \lesssim \sum_{k=3}^5 \int_a^T v^{-6} d_k^{-4} |\dot y_k|\,dt,
+\]
+which pays for arbitrarily many weak distant kicks without requiring any single large impulse.
+\end{enumerate}
+
+The heart of the proof bounds these costs by a single sequence of measurable phase functions whose full phase-space integrals tend to zero as $v \to \infty$:
+\begin{itemize}
+\item Section~\ref{sec:volumes} develops three elementary phase-volume estimates: a \emph{two-outer-vector} angular-momentum integration (where $N = 5$ enters crucially), an \emph{inner-binary} shell and spin-projection estimate, and a Lagrange--Jacobi diameter bound $R \lesssim W$ for configurations around a unit-scale triple.
+\item Section~\ref{sec:direct} directly discharges states with two tight pairs (including tight pairs straddling a designated triple) and non-isolated or large-separation triple configurations ($Q \le 4q$, $D \ge v^{-1+\eta}$, and $D \gtrsim v^{-3/2}$ with $w \lesssim v^{3/4}$, where $q = v^{2/5}$ and $\eta = 1/1000$).
+\item Section~\ref{sec:slabs} shifts the accounting for all remaining well-isolated close triple events back to the entry of each visit into the region $\{S \le 2,\, Q \ge q\}$. On the outer boundary ($q \le Q \le 2q$) the cost $C W / q$ suffices directly. On the inner boundary ($1 \le S \le 2$, $\dot S < 0$) we introduce the time cost $w(1 + w L)^{-3}$ and trace backwards in time: either the two exterior singles approach within $V^{-\epsilon}$ (or reach $t = 0$), forcing their relative angular momentum at the slab to be $O(V^{1-\epsilon})$, or one exterior single comes within $V^{\epsilon}$ of the third particle or inner binary center, forcing the third particle's momentum $p$ at the slab into a narrow tube around an aiming line fixed by the exterior variables. Both alternatives yield power-law phase-volume savings.
+\item Section~\ref{sec:charging} divides visits into \emph{fast passes} (where $w \ge v^{3/4}$ and $w L \ge K_*$) and \emph{non-fast visits}. On a fast pass, a continuity bootstrap using explicit $\arctan$ integrals bounds $\int D^{-4}\,dt \lesssim w_*^2 / L_*^3$, matching the binary work against the inner slab cost $(1 + w_* L_*)^{-3}$ on the same visit. On a non-fast visit, a single entry through $S = 2$ or $Q = q$ already pays a fixed positive constant.
+\item Section~\ref{sec:assembly} sums over the disjoint, at most countable family of visits per triple by countable additivity---requiring no uniform bound on the number of passages---and explains precisely why the two-outer-vector estimate closes at $N = 5$ and fails at $N = 6$.
+\end{itemize}
+
+\paragraph{Notation and conventions.}
+Throughout Sections~\ref{sec:occupation}--\ref{sec:assembly}, we fix the five positive masses $m_1, \dots, m_5 > 0$, an initial compact box bound $E \ge 1$ (controlling initial norms, total energy, total angular momentum, and moment of inertia), and a time horizon $T_0 > 0$.
+We write $X \lesssim Y$ to mean $X \le C Y$ and $X = O(Y)$ to mean $|X| \le C Y$ for a constant $C > 0$ depending only on the masses, $E$, $T_0$, and fixed numerical thresholds chosen independently of the large speed scale $v$; $X \asymp Y$ means $X \lesssim Y$ and $Y \lesssim X$.
+A dyadic shell of scale $D$ means an interval $[D, 2D)$ (or $[D/2, D]$) up to fixed factors; unless stated otherwise, dyadic sums involve at most $O(\log v)$ scales, so any negative power of $v$ absorbs logarithmic losses.
+We use Euclidean norms $|\cdot| = \|\cdot\|$ on $\R^3$ and write $r_{ij} := |q_j - q_i|$.
+Sections~\ref{sec:occupation}--\ref{sec:assembly} present a self-contained expository proof using a single small parameter $\eta = 1/1000$, $q = v^{2/5}$, and $\epsilon = 1/20$ for readability; the machine-checked Lean~4 formalization uses the dyadic scale powers ($k = 2^n$, $v = k^{2000}$, $q = k^{800}$, etc.) recorded in Section~\ref{sec:formalization}.
+
+\section{Symplectic Euler Occupation Inequality and Reduction}
+\label{sec:occupation}
+
+\subsection{Jacobi coordinates and conserved quantities}
+\label{sec:jacobi}
+
+Let $\Gamma_{\mathrm{full}}$ denote Lebesgue measure on $(\R^3)^5 \times (\R^3)^5$.
+For any binary tree decomposition of the five particle labels $\{1, \dots, 5\}$, we obtain center-of-mass coordinates $(q_{\mathrm{cm}}, p_{\mathrm{cm}})$ together with four relative Jacobi position-momentum pairs $(x_a, p_a) \in \R^3 \times \R^3$ ($a = 1, \dots, 4$): whenever two disjoint clusters $A, B$ of total masses $M_A, M_B$ and centers of mass $q_A, q_B$ are combined, their relative Jacobi variables are $x = q_B - q_A$ and $p = \mu (\dot q_B - \dot q_A)$ with reduced mass $\mu = M_A M_B / (M_A + M_B)$.
+This linear transformation on $(\R^3)^5 \times (\R^3)^5$ is invertible with constant Jacobian depending only on the masses.
+By recursive expansion of the two-cluster center-of-mass identities, the total kinetic energy, potential energy, and total angular momentum decompose as
+\[
+K = \frac{|p_{\mathrm{cm}}|^2}{2 M_{\mathrm{tot}}} + \sum_{a=1}^4 \frac{|p_a|^2}{2 \mu_a},
+\qquad
+U = -\sum_{1 \le i < j \le 5} \frac{m_i m_j}{r_{ij}},
+\qquad
+\bL_{\mathrm{tot}} = q_{\mathrm{cm}} \times p_{\mathrm{cm}} + \sum_{a=1}^4 x_a \times p_a,
+\]
+where $M_{\mathrm{tot}} = \sum_{i=1}^5 m_i$.
+Along any collision-free classical solution of~\eqref{eq:newton}, the center-of-mass momentum $p_{\mathrm{cm}}$, the total energy $K + U$, and the total angular momentum $\bL_{\mathrm{tot}}$ are constant, while $q_{\mathrm{cm}}(t) = q_{\mathrm{cm}}(0) + (t / M_{\mathrm{tot}}) p_{\mathrm{cm}}$.
+Thus, for trajectories starting in a fixed compact box of size $E$ and running on $[0, T_0]$, the free center-of-mass state $(q_{\mathrm{cm}}(t), p_{\mathrm{cm}}(t))$ stays in a fixed bounded set $Z_E \subset \R^3 \times \R^3$, the total energy stays in $[-E, E]$, and the reduced angular momentum $\bL_{\mathrm{red}} := \sum_{a=1}^4 x_a \times p_a$ stays bounded by a fixed constant $C_E$ depending only on the masses, $E$, and $T_0$.
+Accordingly, we define the fixed Borel conserved-quantity window
+\begin{equation}
+\label{eq:conserved-window}
+\mathcal{B}_E := \Bigl\{(q, u) \in (\R^3)^5 \times (\R^3)^5 : |q_{\mathrm{cm}}| + |p_{\mathrm{cm}}| \le C_E,\; |K + U| \le E,\; |\bL_{\mathrm{red}}| \le C_E\Bigr\},
+\end{equation}
+which contains $(q(t), u(t))$ for all $t \in [0, T_0]$ along every collision-free trajectory starting in the box of size $E$.
+On sets supported inside $\mathcal{B}_E$ (where $(q_{\mathrm{cm}}, p_{\mathrm{cm}})$ is restricted to a bounded set of finite volume), passing between full phase-space integrals ($\Gamma_{\mathrm{full}}$) and reduced Jacobi phase-space integrals ($\Gamma$ on $(\R^3)^4 \times (\R^3)^4$) incurs only a fixed multiplicative constant depending on the masses, $E$, and $T_0$.
+
+\subsection{Symplectic Euler convergence and full-space occupation}
+\label{sec:euler}
+
+Let $F : (\R^3)^N \to (\R^3)^N$ denote the Newtonian acceleration vector field from~\eqref{eq:newton}, extended measurably across collision diagonals by setting $0 / 0^3 := 0$ in each summand.
+For $h \in \R$, define the one-step symplectic Euler map $\Phi_h : (\R^3)^N \times (\R^3)^N \to (\R^3)^N \times (\R^3)^N$ by
+\[
+\Phi_h(q, u) := \bigl(q + h u,\; u + h F(q + h u)\bigr),
+\]
+and for $t \in \R$ and $n \in \N_{>0}$ set $\Psi_n(z, t) := \Phi_{t/n}^{\,n}(z)$.
+Each $\Phi_h$ is a composition of two measurable shears---$(q, u) \mapsto (q + h u, u)$ followed by $(q', u) \mapsto (q', u + h F(q'))$---each of which preserves Lebesgue measure on $(\R^3)^N \times (\R^3)^N$ by Fubini's theorem and translation invariance.
+Hence $\Psi_n(\cdot, t)$ is measure-preserving for every $n \ge 1$ and $t \in \R$.
+
+\begin{proposition}[Symplectic Euler convergence along compact regular segments]
+\label{prop:euler-conv}
+Let $(q, u)$ be a collision-free classical solution of~\eqref{eq:newton} on $[0, T]$ ($T \ge 0$) with initial state $z = (q(0), u(0))$.
+Then there exists a constant $A \ge 1$ such that for every $t \in [0, T]$ and all sufficiently large $n$,
+\[
+\bigl\|\Psi_n(z, t) - (q(t), u(t))\bigr\|_\infty \le A \frac{t}{n} \exp(2 A T).
+\]
+In particular, $\lim_{n \to \infty} \Psi_n(z, t) = (q(t), u(t))$ for every $t \in [0, T]$.
+\end{proposition}
+
+\begin{proof}
+Because $q$ is continuous and pairwise distinct on the compact interval $[0, T]$, there is a uniform minimum separation $d > 0$ such that $|q_j(s) - q_i(s)| \ge d$ for all $i \ne j$ and $s \in [0, T]$.
+Set $r := d/4$. On the $r$-neighborhood of $q([0, T])$ in the maximum norm $\|\cdot\|_\infty$ on $(\R^3)^N$, every pair separation is at least $d/2$, so $F$ is uniformly bounded and Lipschitz with a constant depending only on $\sum m_i$ and $d$.
+Choose $A \ge 1$ bounding $\|u(s)\|_\infty$, $\|F(q(s))\|_\infty$, and the local Lipschitz constant of $F$ on this $r$-neighborhood across all $s \in [0, T]$.
+
+Fix $t \in [0, T]$ and $h = t/n \ge 0$, write $(q^{(k)}, u^{(k)}) := \Phi_h^k(z)$, and set $e_k := \max(\|q^{(k)} - q(k h)\|_\infty, \|u^{(k)} - u(k h)\|_\infty)$ for $0 \le k \le n$.
+Choose $n$ sufficiently large that $A h \le \min(1, r/4)$ and $A h \exp(2 A T) \le r/4$.
+Whenever $e_k \le r/4$, Taylor's theorem (mean value bound on derivatives) gives
+\[
+\bigl\|q(k h) + h u(k h) - q((k+1) h)\bigr\|_\infty \le A h^2
+\]
+and hence
+\[
+\bigl\|q^{(k+1)} - q((k+1) h)\bigr\|_\infty \le (1 + h) e_k + A h^2 \le (1 + 2 A h) e_k + 2 A^2 h^2.
+\]
+Moreover, since $h \le A h \le 1$, we have $(1 + h) e_k + A h^2 \le 2 e_k + A h \le r/2 + r/4 < r$, so $q^{(k+1)}$ lies inside the $r$-neighborhood of $q((k+1)h)$ and the Lipschitz bound on $F$ gives
+\begin{align*}
+\bigl\|u^{(k+1)} - u((k+1) h)\bigr\|_\infty
+&\le e_k + h \bigl\|F(q^{(k+1)}) - F(q((k+1) h))\bigr\|_\infty + A^2 h^2 \\
+&\le e_k + A h \bigl((1 + h) e_k + A h^2\bigr) + A^2 h^2
+\le (1 + 2 A h) e_k + 2 A^2 h^2.
+\end{align*}
+By induction from $e_0 = 0$, for all $0 \le k \le n$,
+\[
+e_k \le A h \bigl((1 + 2 A h)^k - 1\bigr) \le A h \exp(2 A k h) \le A h \exp(2 A T) \le \frac{r}{4},
+\]
+which maintains the inductive hypothesis $e_k \le r/4$ at every step.
+Setting $k = n$ yields the desired bound.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:unique}]
+For any $T \ge 0$ with $[0, T] \subseteq I$, Proposition~\ref{prop:euler-conv} implies that both $(q(t), u(t))$ and $(\tilde q(t), \tilde u(t))$ equal $\lim_{n \to \infty} \Psi_n((q(0), u(0)), t)$ for every $t \in [0, T]$.
+For $T \ge 0$ with $[-T, 0] \subseteq I$, applying the forward statement to the time-reversed solutions $(q(-t), -u(-t))$ and $(\tilde q(-t), -\tilde u(-t))$ on $[0, T]$ gives equality on $[-T, 0]$.
+\end{proof}
+
+Proposition~\ref{prop:euler-conv} also yields a clean occupation inequality that requires no measurability assumption on how stopping segments are selected as a function of initial data.
+
+\begin{theorem}[Phase-space occupation inequality]
+\label{thm:occupation}
+Fix $m_1, \dots, m_N > 0$ and $T_0 \ge 0$.
+Let $G : (\R^3)^N \times (\R^3)^N \to [0, \infty]$ be Borel measurable, let $c \in [0, \infty]$, and let $S \subseteq (\R^3)^N \times (\R^3)^N$ be any subset such that every $z \in S$ admits $\tau \in [0, T_0]$ and a collision-free classical solution $(q, u)$ of~\eqref{eq:newton} on $[0, \tau]$ with $(q(0), u(0)) = z$ and
+\[
+\int_0^\tau G\bigl(q(t), u(t)\bigr)\,dt \ge c.
+\]
+Then, with respect to outer Lebesgue measure $\vol$ on $(\R^3)^N \times (\R^3)^N$,
+\[
+c \cdot \vol(S) \le T_0 \int_{(\R^3)^N \times (\R^3)^N} G(y)\,d\Gamma_{\mathrm{full}}(y).
+\]
+\end{theorem}
+
+\begin{proof}
+Define the convergence set
+\[
+\mathcal{C} := \bigl\{(z, t) \in ((\R^3)^N \times (\R^3)^N) \times [0, T_0] : \lim_{n \to \infty} \Psi_n(z, t) \text{ exists}\bigr\},
+\]
+and set $\Psi(z, t) := \lim_{n \to \infty} \Psi_n(z, t)$ for $(z, t) \in \mathcal{C}$ and $0$ otherwise.
+Since each $\Psi_n$ is measurable, $\mathcal{C}$ is a Borel set (by the Cauchy criterion) and $\Psi$ is measurable.
+Define the nonnegative measurable function $\widetilde{G}(z, t) := G(\Psi(z, t))$ on $\mathcal{C}$ and $\widetilde{G}(z, t) := 0$ outside $\mathcal{C}$.
+
+Fix $t \in [0, T_0]$.
+For any open set $U \subseteq (\R^3)^N \times (\R^3)^N$, if $(z, t) \in \mathcal{C}$ and $\Psi(z, t) \in U$, then $\Psi_n(z, t) \in U$ for all sufficiently large $n$, so
+\[
+\bigl\{z : (z, t) \in \mathcal{C},\; \Psi(z, t) \in U\bigr\} \subseteq \bigcup_{m=1}^\infty \bigcap_{n=m}^\infty \Psi_n(\cdot, t)^{-1}(U).
+\]
+Because each $\Psi_n(\cdot, t)$ preserves $\Gamma_{\mathrm{full}}$, every tail intersection has measure at most $\vol(U)$, and continuity of measure from below gives $\vol(\{z : (z, t) \in \mathcal{C},\; \Psi(z, t) \in U\}) \le \vol(U)$.
+By outer regularity of Lebesgue measure, the same domination holds for every Borel set $B$, so the pushforward of $\Gamma_{\mathrm{full}}|_{\{z : (z, t) \in \mathcal{C}\}}$ by $\Psi(\cdot, t)$ is dominated by $\Gamma_{\mathrm{full}}$.
+Approximating $G$ from below by simple measurable functions yields $\int \widetilde{G}(z, t)\,d\Gamma_{\mathrm{full}}(z) \le \int G(y)\,d\Gamma_{\mathrm{full}}(y)$ for every $t \in [0, T_0]$.
+
+Integrating over $t \in [0, T_0]$ and applying Tonelli's theorem gives
+\[
+\int_{(\R^3)^N \times (\R^3)^N} \left(\int_0^{T_0} \widetilde{G}(z, t)\,dt\right) d\Gamma_{\mathrm{full}}(z)
+\le T_0 \int_{(\R^3)^N \times (\R^3)^N} G(y)\,d\Gamma_{\mathrm{full}}(y).
+\]
+Now, for every $z \in S$, the assumed regular segment $(q, u)$ on $[0, \tau] \subseteq [0, T_0]$ satisfies $(z, t) \in \mathcal{C}$ and $\Psi(z, t) = (q(t), u(t))$ for all $t \in [0, \tau]$ by Proposition~\ref{prop:euler-conv}.
+Hence $\int_0^{T_0} \widetilde{G}(z, t)\,dt \ge \int_0^\tau G(q(t), u(t))\,dt \ge c$ for every $z \in S$.
+Applying Markov's inequality to the measurable function $z \mapsto \int_0^{T_0} \widetilde{G}(z, t)\,dt$ yields $c \cdot \vol(S) \le T_0 \int G\,d\Gamma_{\mathrm{full}}$.
+\end{proof}
+
+\subsection{Reduction to stopped segments and two-sided splicing}
+\label{sec:reduction}
+
+We now reduce Theorem~\ref{thm:main} to proving decay of the measure of initial states that hit a stopping threshold at scale $v \to \infty$.
+
+\begin{proposition}[Approaches without stopping]
+\label{prop:approaches}
+Fix $m_1, \dots, m_5 > 0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $z = (q_0, u_0)$ has pairwise distinct positions and admits no forward global collision-free classical solution on $[0, \infty)$, then there exists $T_0 \in \N$ such that for every $\varepsilon > 0$ there exist $\tau \in [0, T_0]$ and a collision-free classical solution $(q, u)$ on $[0, \tau]$ starting at $z$ with $\min_{i \ne j} |q_j(\tau) - q_i(\tau)| \le \varepsilon$.
+\item Fix parameters $d > 0$, $B \ge 0$, $D > 0$, $T_0 > 0$, and a speed constant $U \ge 0$ satisfying $2(2 + 5^2) B \le m_i U^2$ for every $i \in \{1, \dots, 5\}$.
+Call a state $(q, u) \in (\R^3)^5 \times (\R^3)^5$ \emph{$(d, B)$-guarded} if the positions $q_1, \dots, q_5$ are pairwise distinct, $m_i m_j \le B d$ for all $i, j$, the total energy satisfies $K + U_{\mathrm{pot}} \le B$, every pair $i \ne j$ has internal two-body energy $e_{ij} \ge -B$ (defined in~\eqref{eq:pair-energy} below), and every triple of distinct particles satisfies $\operatorname{diam}\{q_i, q_j, q_k\} \ge 100 d$.
+Then the set of initial states $z$ such that for every $\varepsilon > 0$ there exist $\tau \in [0, T_0]$ and a collision-free classical solution $(q, u)$ on $[0, \tau]$ starting at $z$ that remains $(d, B)$-guarded with $\|q(t)\|_\infty \le D$ for all $t \in [0, \tau]$ while reaching $\min_{i \ne j} |q_j(\tau) - q_i(\tau)| \le \varepsilon$ has Lebesgue measure zero.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), suppose for contradiction that for every $T \ge 0$ there is a uniform separation lower bound $d_T > 0$ valid across all collision-free classical segments on $[0, \tau] \subseteq [0, T]$ starting at $z$.
+On any such segment, the accelerations are bounded by $M_{\mathrm{tot}} / d_T^2$, hence velocities and positions are uniformly bounded, and the Newtonian vector field is uniformly bounded and Lipschitz on balls of radius $d_T / 16$ around every reached state.
+By Picard--Lindel{\"o}f, any regular segment on $[0, \tau]$ with $\tau < T$ extends by a uniform positive time step; iterating reaches $[0, T]$ for every $T \ge 0$.
+Since any two regular segments starting at $z$ agree on their overlap by Proposition~\ref{prop:unique}, their common limit $\lim_{n \to \infty} \Psi_n(z, t)$ defines a forward global collision-free classical solution on $[0, \infty)$, contradicting the hypothesis.
+
+For~(ii), first observe the matching energy partition valid at any $(d, B)$-guarded state $(q, u)$ and any grouping threshold $r_{\mathrm{grp}} \in (0, 42 d]$.
+Because every triple has diameter $\ge 100 d$, no particle can lie within distance $r_{\mathrm{grp}}$ of two distinct partners (otherwise the triangle inequality would give a triple of diameter $\le 84 d < 100 d$).
+Hence the pairs with $r_{ij} < r_{\mathrm{grp}}$ form a matching.
+Assign to each matched pair $\{i, j\}$ the kinetic energies of both endpoints plus their mutual potential, $\frac{1}{2} M_{ij} |u_{ij}|^2 + e_{ij} \ge -B$, and to each unmatched pair only its mutual potential $-m_i m_j / r_{ij} \ge -m_i m_j / r_{\mathrm{grp}}$ (which is $\ge -B$ whenever $r_{\mathrm{grp}} = d$, and in general bounded below by $-(d / r_{\mathrm{grp}}) B$).
+Since the sum of all shares plus the nonnegative kinetic energies of unmatched particles equals $K + U_{\mathrm{pot}} \le B$, at $r_{\mathrm{grp}} = d$ every unmatched particle satisfies $\frac{1}{2} m_i |u_i|^2 \le (2 + 5^2) B$ (hence $|u_i| \le U$), and every matched pair satisfies $\frac{1}{2} M_{ij} |u_{ij}|^2 \le (2 + 5^2) B$ (hence $|u_{ij}| \le U$) and $|e_{ij}| \le (2 + 5^2) B$.
+The same energy partition at $r_{\mathrm{grp}} = 42 d$ gives $|u_{ij}| \le U$ for any pair with $r_{ij} < 42 d$ as well.
+
+Now let $S_{\mathrm{conf}}$ denote the set of confined initial states in~(ii), and set $r_n := 1/(n + 1)$ and $s_n := r_n^2$ for $n \in \N$.
+For each $n$, let $A_n$ be the set of initial states $z$ admitting a regular segment on $[0, \tau] \subseteq [0, T_0]$ remaining $(d, B)$-guarded with $\|q(t)\|_\infty \le D$ such that some pair $\{i, j\}$ satisfies $r_{ij}(0) \ge 2 s_n$ and $r_{ij}(\tau) \le s_n$.
+For every $z \in S_{\mathrm{conf}}$, the positions at $t = 0$ are pairwise distinct (take $\varepsilon = 1$ to witness a regular segment at $0$), so $2 s_n \le \min(d, \min_{i \ne j} r_{ij}(0))$ for all sufficiently large $n \ge n_0(z)$, whence $z \in A_n$ for all $n \ge n_0(z)$; that is, $S_{\mathrm{conf}} \subseteq \bigcup_{N=1}^\infty \bigcap_{n=N}^\infty A_n$.
+
+Fix $n$ with $2 s_n \le d$.
+Along any segment witnessing $z \in A_n$, follow the last crossing of the approaching pair $\{i, j\}$ from $r_{ij} = 2 s_n$ to $r_{ij} = s_n$.
+Throughout the shell $r_{ij} \in [s_n, 2 s_n]$, the energy bound $|e_{ij}| \le (2 + 5^2) B$ forces $|p_{ij}| \le C_1 s_n^{-1/2}$ (where $C_1, C_2, \dots$ depend only on $d, B, U, D, T_0$ and the masses), so the crossing duration is at least $c_1 s_n^{3/2} = c_1 r_n^3$.
+At every state in this shell, group $\{i, j\}$ as the first pair, take a second pair (using a second pair at distance $< d$ if one exists, and any two of the remaining three particles otherwise), and leave one single particle.
+By the $(d, B)$-guard energy partition above and $\|q(t)\|_\infty \le D$, all three center positions and velocities are uniformly bounded by constants depending on $d, B, U, D$, both pair internal energies are bounded in absolute value by constants depending on $d, B$, and the first pair satisfies $|x_1| \le 2 s_n$ with $|x_1|\,|p_{x_1}| \le C_2$.
+Integrating the first pair over $|x_1| \le 2 s_n$ with $|p_{x_1}|^2$ restricted to a bounded energy interval yields phase volume $O(s_n^2)$ (by the shell integration of Lemma~\ref{lem:inner-binary}(i)), while the second pair and three centers occupy finite volume.
+Summing over the finitely many label orderings yields a Borel measurable indicator phase cost $G_n$ scaled by $c_1^{-1} r_n^{-3}$ whose time integral along every segment witnessing $z \in A_n$ is at least $1$ and whose full phase-space integral satisfies $\int G_n\,d\Gamma_{\mathrm{full}} \le C_3 r_n^{-3} s_n^2 = C_3 r_n \to 0$.
+By Theorem~\ref{thm:occupation}, $\vol(A_n) \le T_0 \int G_n\,d\Gamma_{\mathrm{full}} \le T_0 C_3 r_n \to 0$.
+Since $S_{\mathrm{conf}} \subseteq \bigcup_{N=1}^\infty \bigcap_{n=N}^\infty A_n$, countable subadditivity and monotonicity of outer measure yield
+\[
+\vol(S_{\mathrm{conf}}) \le \sum_{N=1}^\infty \vol\Bigl(\bigcap_{n=N}^\infty A_n\Bigr) = 0. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Reduction to vanishing stopped-trajectory costs]
+\label{cor:reduction}
+Suppose that for every compact box bound $E \in \N_{>0}$ there exist sequences $v_n \to \infty$ and nonnegative Borel measurable functions $G_n : (\R^3)^5 \times (\R^3)^5 \to [0, \infty]$ with $\int G_n\,d\Gamma_{\mathrm{full}} \to 0$ as $n \to \infty$ such that, for all sufficiently large $n$, every stopped trajectory (Section~\ref{sec:stopping}) at scale $v_n$ on $[0, T] \subseteq [0, E]$ starting in the compact box of size $E$ (bounding $\|z\|_\infty$, total energy, total angular momentum, and moment of inertia by $E$) satisfies $\int_0^T G_n(q(t), u(t))\,dt \ge 1$.
+Then Theorem~\ref{thm:main} holds.
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{prop:approaches}(i), the set of collision-free initial states without a forward global solution is contained in the countable union over $E \in \N_{>0}$ of the set $\mathrm{Fail}(E)$ of initial states in the compact box of size $E$ admitting arbitrarily close approaches within time $E$.
+Fix $E \in \N_{>0}$ and let $A > 0$ be the fixed triple-stop parameter of Section~\ref{sec:stopping} (satisfying $A \ge 100 c$).
+For each $n$ large enough that $v_n \ge 1$, let $\mathrm{Stopped}_n(E)$ be the set of initial states in the box of size $E$ that hit a stopping event at scale $v_n$ on $[0, E]$, and let $\mathrm{Confined}_n(E)$ be the set of initial states in the box of size $E$ admitting arbitrarily close approaches on $[0, E]$ while remaining $(d_n, B_n)$-guarded with $\|q(t)\|_\infty \le D_E(v_n)$, where $d_n := c v_n^{-2}$, $B_n := B_0 v_n^2$ (with $B_0$ chosen large enough that $E \le B_0$, $m_i m_j \le B_0 c$ for all $i, j$, and $B_0 \ge 1$), and $D_E(v_n) := E + C_E v_n$ is the uniform pre-stop position bound of Lemma~\ref{lem:prestop}(iii).
+
+For any fixed $z \in \mathrm{Fail}(E)$, since $z$ is collision-free, for all sufficiently large $n \ge n_0(z)$ the initial state $z$ is strictly prepared inside the safe region at scale $v_n$ (every pair has $e_{ij}(0) > -v_n^2 / 2$ and every triple has diameter $> (A + 20 c) v_n^{-2}$).
+At every such $n$, either some regular segment starting at $z$ within $[0, E]$ hits the stopping threshold at scale $v_n$ (putting $z \in \mathrm{Stopped}_n(E)$), or every regular segment starting at $z$ within $[0, E]$ avoids stopping and therefore satisfies the $(d_n, B_n)$-guard and $\|q(t)\|_\infty \le D_E(v_n)$ (putting $z \in \mathrm{Confined}_n(E)$).
+Hence
+\[
+\mathrm{Fail}(E) \subseteq \bigcup_{N=1}^\infty \bigcap_{n=N}^\infty \bigl(\mathrm{Stopped}_n(E) \cup \mathrm{Confined}_n(E)\bigr).
+\]
+For every sufficiently large $n$, $\vol(\mathrm{Confined}_n(E)) = 0$ by Proposition~\ref{prop:approaches}(ii) and $\vol(\mathrm{Stopped}_n(E)) \le E \int G_n\,d\Gamma_{\mathrm{full}} \to 0$ by Theorem~\ref{thm:occupation}.
+Thus for every $N \ge 1$, $\vol\bigl(\bigcap_{n=N}^\infty (\mathrm{Stopped}_n(E) \cup \mathrm{Confined}_n(E))\bigr) \le \inf_{n \ge N} \vol(\mathrm{Stopped}_n(E)) = 0$, so $\vol(\mathrm{Fail}(E)) = 0$.
+Taking the countable union over $E \in \N_{>0}$ shows that the forward failure set has measure zero.
+
+Initial coincidences $\{z : q_{0,i} = q_{0,j}\}$ ($i \ne j$) are proper linear subspaces of $(\R^3)^5 \times (\R^3)^5$ and therefore null.
+Since velocity negation $(q_0, u_0) \mapsto (q_0, -u_0)$ preserves Lebesgue measure, almost every initial state admits forward global collision-free solutions both for $(q_0, u_0)$ and for $(q_0, -u_0)$.
+Reversing time via $(\tilde q(t), \tilde u(t)) := (q_-(-t), -u_-(-t))$ on $(-\infty, 0]$ and splicing at $t = 0$ produces a global collision-free classical solution on $\R$.
+\end{proof}
+
+\section{Stopping Rule, Short-Time Tracking, and Payment Mechanisms}
+\label{sec:stopping}
+
+For each unordered pair $\{i, j\}$, let $M_{ij} := m_i + m_j$, reduced mass $\mu_{ij} := m_i m_j / M_{ij}$, relative displacement $x_{ij} := q_j - q_i$, relative momentum $p_{ij} := \mu_{ij}(u_j - u_i)$, and internal two-body energy
+\begin{equation}
+\label{eq:pair-energy}
+e_{ij} := \frac{|p_{ij}|^2}{2 \mu_{ij}} - \frac{m_i m_j}{|x_{ij}|}.
+\end{equation}
+Fix a tight-pair matching scale $c > 0$ (for example $c = 1$) and a large mass-dependent triple threshold $A \ge 100 c$ satisfying the tidal smallness condition of Proposition~\ref{prop:binary-pay}, together with a large speed scale $v > 0$.
+We call a collision-free initial state $z = (q_0, u_0)$ \emph{prepared} at scale $v$ if every pair satisfies $e_{ij}(0) > -v^2 / 2$ and every triple satisfies $\operatorname{diam}\{q_{0,i}, q_{0,j}, q_{0,k}\} > (A + 20 c) v^{-2}$ (which holds for all sufficiently large $v$ depending on $z$).
+Starting from a prepared initial state in the compact box of size $E$, we stop a regular trajectory on $[0, T_0]$ at the first time $T \in (0, T_0]$ where either:
+\begin{itemize}
+\item some triple $\{i, j, k\}$ has diameter $\max(r_{ij}, r_{ik}, r_{jk}) \le A v^{-2}$ (\emph{triple stop}), or
+\item some pair $\{i, j\}$ has $e_{ij} \le -v^2$ (\emph{binary stop}).
+\end{itemize}
+Before and at the stopping time $T$, every triple has diameter at least $A v^{-2} \ge 100 c v^{-2}$ and every pair has $e_{ij} \ge -v^2$.
+
+\begin{lemma}[Pre-stop grouping, velocity bounds, and short-time tracking]
+\label{lem:prestop}
+With $c > 0$ and $A \ge 100 c$ fixed as above, along any pre-stop segment on $[0, T] \subseteq [0, T_0]$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item At any time $t \in [0, T]$, the pairs with $r_{ij}(t) < c v^{-2}$ (and more generally with $r_{ij}(t) \le 42 c v^{-2}$) are pairwise disjoint. All pair potentials for unmatched pairs are $O(v^2)$, the velocities of all grouped pair centers and unpaired particles are $O(v)$, every grouped pair has internal energy $O(v^2)$ and internal momentum $O(r_{ij}^{-1/2})$, and every particle satisfies $|u_i(t)| \le C\bigl(v + \sum_{j \ne i} r_{ij}(t)^{-1/2}\bigr)$.
+\item There exists $\delta > 0$ (independent of $v$) such that over any subinterval $[t_1, t_2] \subseteq [0, T]$ of length at most $\delta v^{-3}$, every particle moves by at most $10 c v^{-2}$.
+\item Consequently, $\|q(t)\|_\infty \le \|q(0)\|_\infty + O(v)$ for all $t \in [0, T]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), if two distinct pairs at distance $\le 42 c v^{-2}$ shared a vertex, the resulting triple would have diameter $\le 84 c v^{-2} < 100 c v^{-2} \le A v^{-2}$, violating the pre-stop condition.
+Assign to each matched edge both of its endpoints' kinetic energies together with its pair potential, and to each unmatched pair only its potential (which is $\ge -C_m v^2$).
+For a matched edge $\{i, j\}$, decomposing kinetic energy into center-of-mass and relative parts yields $\frac{1}{2} M_{ij} |u_{ij}|^2 + e_{ij} \ge -v^2$.
+Since total energy is conserved and bounded by $E$, each term in the energy sum is bounded above by $O(v^2)$ as well, giving center and single speeds $O(v)$, internal energies $O(v^2)$, and internal momenta $O(r_{ij}^{-1/2})$.
+
+For~(ii), stop tracking on $[t_1, t_1 + \delta v^{-3}]$ at the first time any particle is displaced by $10 c v^{-2}$ from its position at $t_1$.
+If some body $i$ came within $c v^{-2}$ of two distinct partners $j, k$ during the tracked interval, then at time $t_1$ both $r_{ij}(t_1)$ and $r_{ik}(t_1)$ would be at most $21 c v^{-2}$, making the triple $\{i, j, k\}$ have diameter $\le 42 c v^{-2} < A v^{-2}$, impossible.
+Thus each body $i$ comes within $c v^{-2}$ of at most one partner $j$ on the tracked interval.
+If $i$ has no such partner, its speed is $O_c(v)$ throughout by~(i), so its displacement is $O_c(\delta v^{-2}) < 10 c v^{-2}$ for small $\delta$.
+If $i$ has a unique partner $j$, then between the first and last times $s_1 \le s_2$ where $r_{ij} \le c v^{-2}$, both particles remain within $41 c v^{-2}$ of each other and far from all other bodies, so applying~(i) at grouping radius $42 c v^{-2}$ gives center velocity $O_c(v)$ on $[s_1, s_2]$.
+Hence the displacement of $i$ on $[s_1, s_2]$ is at most $2 c v^{-2} + O_c(\delta v^{-2})$, while on $[t_1, s_1]$ and $[s_2, t_2]$ its individual speed is $O_c(v)$, yielding total displacement $\le 2 c v^{-2} + O_c(\delta v^{-2}) < 10 c v^{-2}$ for small $\delta$.
+This rules out the tracking stop.
+Part~(iii) follows by partitioning $[0, t]$ into $\lceil t / (\delta v^{-3}) \rceil$ intervals of length $\le \delta v^{-3}$.
+\end{proof}
+
+\begin{proposition}[Triple-stop payment]
+\label{prop:triple-pay}
+If a prepared trajectory hits a triple stop for $\{i, j, k\}$ at time $T \in (0, T_0]$, then $T \ge \delta v^{-3}$ and every $t \in [T - \delta v^{-3}, T]$ satisfies $\max(r_{ij}(t), r_{ik}(t), r_{jk}(t)) \le (A + 20 c) v^{-2}$.
+In particular, $\int_{T - \delta v^{-3}}^T (\delta^{-1} v^3)\,dt = 1$.
+\end{proposition}
+
+\begin{proof}
+By preparedness, the initial diameter of $\{i, j, k\}$ exceeds $(A + 20 c) v^{-2}$, so Lemma~\ref{lem:prestop}(ii) forces $T \ge \delta v^{-3}$ and keeps all three pairwise distances within $(A + 20 c) v^{-2}$ throughout $[T - \delta v^{-3}, T]$.
+\end{proof}
+
+\begin{proposition}[Binary-stop payment via tidal energy correction]
+\label{prop:binary-pay}
+Let $\{1, 2\}$ be a pair hitting a binary stop $e_{12}(T) = -v^2$ along a prepared trajectory, with $M := m_1 + m_2$ and $c_0 := 2 m_1 m_2$.
+Choose the pre-stop triple diameter parameter $A \ge 100 c$ large enough that $A_* := A / 2$ satisfies
+\[
+c_0 \le \frac{A_*}{2}
+\qquad\text{and}\qquad
+\frac{3 M (m_3 + m_4 + m_5) c_0^2}{A_*^3} \le \frac{1}{8}.
+\]
+Then the last time $a \in (0, T)$ at which $e_{12}(a) = -v^2 / 2$ exists, every external body $k \in \{3, 4, 5\}$ satisfies $d_k := |q_k - b| \ge A_* v^{-2}$ throughout $[a, T]$ (where $b := (m_1 q_1 + m_2 q_2)/M$ is the binary center), and setting $y_k := q_k - b$ we have
+\begin{equation}
+\label{eq:binary-work}
+v^6 \le 152 M c_0^2 \int_a^T \sum_{k=3}^5 \frac{m_k |\dot y_k(t)|}{d_k(t)^4}\,dt.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $x := q_2 - q_1$ and $p_x := \mu_{12}(\dot q_2 - \dot q_1)$.
+Because $e_{12}(0) > -v^2/2$ by preparedness and $e_{12}(T) = -v^2$, continuity of $e_{12}$ on $[0, T]$ guarantees the existence of the last time $a \in (0, T)$ with $e_{12}(a) = -v^2 / 2$, and $e_{12}(t) \le -v^2 / 2$ throughout $[a, T]$.
+Dropping the nonnegative kinetic energy gives $-m_1 m_2 / |x| \le -v^2 / 2$, so $|x| \le c_0 v^{-2}$.
+For each $k \in \{3, 4, 5\}$, the pre-stop triple condition $\operatorname{diam}\{q_1, q_2, q_k\} \ge A v^{-2}$ and $|x| \le c_0 v^{-2} \le A v^{-2} / 4$ imply $\max(r_{1k}, r_{2k}) \ge A v^{-2}$, and hence $d_k = |q_k - b| \ge \max(r_{1k}, r_{2k}) - |x| \ge (A - A/4) v^{-2} \ge A_* v^{-2}$ and $|x| \le c_0 v^{-2} \le d_k / 2$.
+Observe that $q_k - q_1 = y_k + (m_2/M) x$ and $q_k - q_2 = y_k - (m_1/M) x$.
+For each $k \in \{3, 4, 5\}$, define the tidal potential correction
+\[
+B_k(x, y_k) := -\frac{m_1 m_k}{|y_k + (m_2/M) x|} - \frac{m_2 m_k}{|y_k - (m_1/M) x|} + \frac{M m_k}{|y_k|}.
+\]
+Let $\phi(s) := |y_k + s x|^{-1}$ for $s \in [-m_1/M, m_2/M]$.
+Since $|s x| \le |x| \le d_k / 2$, we have $|y_k + s x| \ge d_k / 2$ throughout.
+Expanding $\phi$ to second order around $s = 0$, the linear terms satisfy $m_1 (m_2/M) + m_2 (-m_1/M) = 0$ and cancel identically.
+Evaluating the second derivative $|\phi''(s)| \le 3 |x|^2 / |y_k + s x|^3 \le 24 |x|^2 / d_k^3$ and averaging with weights $m_1 (m_2/M)^2 + m_2 (m_1/M)^2 = m_1 m_2 / M \le M / 4$ yields
+\[
+|B_k(x, y_k)| \le \frac{3 M m_k |x|^2}{d_k^3}.
+\]
+Similarly, differentiating $B_k$ with respect to $y_k$ at fixed $x$, the linear term in $x$ again cancels and the remainder satisfies
+\[
+|\nabla_{y_k} B_k(x, y_k)| \le \frac{38 M m_k |x|^2}{d_k^4}.
+\]
+Indeed, setting $z(s) := y_k + s x$ and $g(s) := z(s) / |z(s)|^3$, direct differentiation gives
+\[
+g'(s) = \frac{x}{|z|^3} - 3 \frac{z \cdot x}{|z|^5} z,
+\qquad
+g''(s) = -6 \frac{z \cdot x}{|z|^5} x - 3 \frac{|x|^2}{|z|^5} z + 15 \frac{(z \cdot x)^2}{|z|^7} z.
+\]
+Using $|z \cdot x| \le |z|\,|x|$ and cancelling the sign of the parallel components gives $|g''(s)| \le (6 + 3 + 15)|x|^2 / |z|^4$ crudely (and grouping the two radial terms $-3 |x|^2 z / |z|^5 + 15 (z \cdot x)^2 z / |z|^7$ shows they have opposite signs with combined norm at most $12 |x|^2 / |z|^4$, giving $|g''(s)| \le 18 |x|^2 / |z|^4$; even more sharply, decomposing $x$ into components parallel and perpendicular to $z$ gives $|g''(s)| \le 12 |x|^2 / |z|^4 \le 15 |x|^2 / |z|^4$).
+With $|z(s)| \ge d_k / 2$, $|g''(s)| \le 15 |x|^2 / (d_k/2)^4 = 240 |x|^2 / d_k^4$; multiplying by the Taylor factor $\frac{1}{2}$ and the mass factor $m_1 m_2 / M \le M / 4$ gives $30 M m_k |x|^2 / d_k^4 \le 38 M m_k |x|^2 / d_k^4$.
+
+Now compare the Newtonian equations for $q_1, q_2$ with $\nabla_x B_k$:
+\[
+\dot p_x = -\nabla_x \left(-\frac{m_1 m_2}{|x|} + \sum_{k=3}^5 B_k(x, y_k)\right).
+\]
+Consequently, differentiating the corrected binding energy $F(t) := e_{12}(t) + \sum_{k=3}^5 B_k(x(t), y_k(t))$ cancels all $\dot x$ and $\dot p_x$ terms and leaves
+\[
+\frac{d}{dt}\left(e_{12} + \sum_{k=3}^5 B_k\right) = \sum_{k=3}^5 \nabla_{y_k} B_k(x, y_k) \cdot \dot y_k.
+\]
+By our choice of $A_*$ and $|x| \le c_0 v^{-2}$, $d_k \ge A_* v^{-2}$, we have at both endpoints $t \in \{a, T\}$:
+\[
+\left|\sum_{k=3}^5 B_k\bigl(x(t), y_k(t)\bigr)\right|
+\le \sum_{k=3}^5 \frac{3 M m_k c_0^2 v^{-4}}{A_*^3 v^{-6}}
+= \frac{3 M (m_3 + m_4 + m_5) c_0^2}{A_*^3}\,v^2
+\le \frac{v^2}{8}.
+\]
+Since $e_{12}(a) = -v^2/2$ and $e_{12}(T) = -v^2$, it follows that $|F(T) - F(a)| \ge v^2/4$.
+Integrating $|\dot F(t)| \le 38 M c_0^2 v^{-4} \sum_{k=3}^5 m_k |\dot y_k| / d_k^4$ over $[a, T]$ and multiplying by $4 v^4$ gives~\eqref{eq:binary-work}.
+\end{proof}
+
+\section{Core Phase-Space Volume Estimates}
+\label{sec:volumes}
+
+We establish three elementary phase-space integration bounds in reduced Jacobi coordinates.
+Position shell factors are included in every estimate unless explicitly stated otherwise.
+
+\begin{lemma}[Two outer Jacobi vectors]
+\label{lem:two-outer}
+Let $(X, P), (Y, Z) \in (\R^3 \times \R^3)^2$ be two relative Jacobi pairs for three centers, restricted to $|P|, |Z| \le C_0 V$ and
+\begin{equation}
+\label{eq:outer-ang}
+|X \times P + Y \times Z - a| \le H
+\end{equation}
+for an arbitrary shift $a \in \R^3$ independent of $(X, P, Y, Z)$.
+Write $s = |X|$, $r = |Y|$, and let $\theta \in (0, \pi)$ be the angle between $X$ and $Y$.
+If additionally $|X \times P| \le B$, then for fixed non-collinear $(X, Y)$ the $(P, Z)$-momentum volume is at most
+\begin{equation}
+\label{eq:outer-mom}
+C V^2 H^3 \frac{\min(V s, B)}{s^2 r^2 \sin\theta}.
+\end{equation}
+Integrating over $(X, Y)$ yields the following twelve-dimensional phase volume bounds:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $C V^3 H^3 R Q^2$ if the diameter of the three centers is at most $R$ and one of the three pairwise distances is at most $Q$ (taking that pair as $X$);
+\item $C V^4 H^3 B$ if $|X|, |Y| \le C_1 V$ and $|X \times P| \le B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix non-collinear $X, Y \in \R^3$ (collinear pairs form a null set).
+Decomposing $P = P_\parallel + P_\perp$ along and orthogonal to $X$, the parallel component has length $\le 2 C_0 V$, while $P_\perp \mapsto X \times P$ maps the perpendicular plane onto $X^\perp$ with Jacobian determinant $s^2$.
+Hence the pushforward of the momentum measure $dP$ on $\{|P| \le C_0 V,\, |X \times P| \le B\}$ by $P \mapsto \xi := X \times P$ is supported on the disk $D_X \subset X^\perp$ of radius $\min(C_0 V s, B)$ with density at most $2 C_0 V / s^2$.
+Similarly, the pushforward of $dZ$ on $\{|Z| \le C_0 V\}$ by $Z \mapsto \eta := Y \times Z$ is supported on $Y^\perp$ with density at most $2 C_0 V / r^2$.
+
+Let $n := (X \times Y) / (s r \sin\theta)$ be a unit vector orthogonal to both $X$ and $Y$, and write $e_X := (X / s) \times n \in X^\perp$, $e_Y := (Y / r) \times n \in Y^\perp$.
+Then $e_X$ and $e_Y$ are unit vectors in the plane $\operatorname{span}(X, Y)$ forming angle $\theta$ (or $\pi - \theta$), and any $\xi \in X^\perp$ and $\eta \in Y^\perp$ decompose orthogonally as $\xi = \xi_n n + \xi_1 e_X$ and $\eta = \eta_n n + \eta_1 e_Y$.
+In the plane $\operatorname{span}(X, Y)$, the component of $\xi + \eta - a$ perpendicular to $e_Y$ equals $\pm \xi_1 \sin\theta$ minus a constant depending only on $a$ and $(X, Y)$.
+Therefore~\eqref{eq:outer-ang} forces $|\xi_1 - \xi_{1,0}| \le H / \sin\theta$, restricting $\xi \in D_X$ to a strip of width $2 H / \sin\theta$ and length at most $2 \min(C_0 V s, B)$, whose $2$-dimensional area is at most $4 H \min(C_0 V s, B) / \sin\theta$.
+For each such $\xi$,~\eqref{eq:outer-ang} forces $\eta \in Y^\perp$ into a disk of radius $H$ around the orthogonal projection of $a - \xi$ onto $Y^\perp$, which has area at most $\pi H^2$.
+Multiplying by the two pushforward densities $(2 C_0 V / s^2)(2 C_0 V / r^2)$ gives~\eqref{eq:outer-mom}.
+
+Finally, in spherical coordinates for $X$ and $Y$, the spatial volume element is $s^2 r^2 \sin\theta\,ds\,dr\,d\theta\,d\Omega$, where the compact angular factor $d\Omega$ integrates to $8\pi^2$.
+The denominator $s^2 r^2 \sin\theta$ cancels identically.
+In case~(i), choosing $X$ to be the pair of distance $\le Q$ gives $s \in [0, Q]$, $r \in [0, C_2 R]$, and $\min(V s, B) \le V s$, so $\int_0^Q \int_0^{C_2 R} V s\,dr\,ds \lesssim V R Q^2$, yielding $C V^3 H^3 R Q^2$.
+In case~(ii), $\min(V s, B) \le B$ and $s, r \in [0, C_1 V]$ give $\int_0^{C_1 V} \int_0^{C_1 V} B\,dr\,ds \lesssim V^2 B$, yielding $C V^4 H^3 B$.
+\end{proof}
+
+\begin{lemma}[Inner binary shell and spin-projection volume]
+\label{lem:inner-binary}
+Let $(x, p_x) \in \R^3 \times \R^3$ be the Jacobi variables of a binary with mass factor $\mu_x$, restricted to $|x| \le C_0 W^{-2}$ and $|x|\,|p_x| \le C_1 W^{-1}$ (in particular, implied by $|p_x| \lesssim |x|^{-1/2}$ on $|x| \le C_0 W^{-2}$).
+Suppose that, with all remaining phase variables held fixed, conservation of total energy confines $|p_x|^2$ to an interval $[E_0, E_0 + \Delta]$ of fixed bounded width $\Delta = O(1)$ depending on $x$ and the remaining variables.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The $(x, p_x)$-phase volume is $O(W^{-5})$.
+\item If in addition $|e \cdot (x \times p_x)| \le l$ for a unit vector $e \in \R^3$ independent of $(x, p_x)$, then the $(x, p_x)$-phase volume is also $O(l W^{-4})$.
+\item In any outer angular-momentum constraint, discarding the binary spin $x \times p_x$ requires enlarging the angular tolerance by at most $O(W^{-1})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix $x$ with $r = |x| \le C_0 W^{-2}$ (the origin $x = 0$ has measure zero).
+For~(i), $|p_x|$ lies in an interval $[a, b]$ with $b^2 - a^2 \le \Delta$ and $b \le C_1 / (W r)$, so the $3$-dimensional momentum shell volume is
+\[
+\int_a^b 4\pi \rho^2\,d\rho \le 4\pi b \int_a^b \rho\,d\rho = 2\pi b (b^2 - a^2) \le \frac{2\pi C_1 \Delta}{W r}.
+\]
+Integrating against $4\pi r^2\,dr$ over $r \in [0, C_0 W^{-2}]$ gives
+\[
+\int_0^{C_0 W^{-2}} \frac{8\pi^2 C_1 \Delta}{W}\,r\,dr = \frac{4\pi^2 C_1 C_0^2 \Delta}{W^5} = O(W^{-5}).
+\]
+
+For~(ii), fix $x$ making angle $\phi \in (0, \pi)$ with $e$ and fix $\rho = |p_x| \in [a, b]$.
+The vector $e \times x$ has norm $r \sin\phi$, and $|e \cdot (x \times p_x)| = |(e \times x) \cdot p_x| \le l$ restricts the direction $p_x / \rho \in S^2$ to a spherical band of half-width at most $l / (\rho r \sin\phi)$, whose surface area is at most $4\pi \cdot \min\bigl(1, l / (\rho r \sin\phi)\bigr) \le 4\pi l / (\rho r \sin\phi)$.
+Multiplying by $\rho^2\,d\rho$ and integrating over $\rho \in [a, b]$ yields
+\[
+\int_a^b \frac{4\pi l}{r \sin\phi}\,\rho\,d\rho = \frac{2\pi l (b^2 - a^2)}{r \sin\phi} \lesssim \frac{l \Delta}{r \sin\phi}.
+\]
+Integrating against the spherical spatial volume element $2\pi r^2 \sin\phi\,dr\,d\phi$ cancels $\sin\phi$ identically and leaves $\int_0^{C_0 W^{-2}} l r\,dr \lesssim l W^{-4}$.
+Part~(iii) is immediate from $|x \times p_x| \le |x|\,|p_x| \le C_1 W^{-1}$.
+\end{proof}
+
+\begin{lemma}[Triple geometry and Lagrange--Jacobi radius bound]
+\label{lem:triple-scale}
+Given a triple $C$ of three bodies, choose a closest pair inside $C$ with Jacobi variables $(x, p_x)$ and let $(y, p)$ be the Jacobi variables of the third body relative to the pair center.
+Set $D := |y|$, $w := 1 + |p|$, and define the triple hyperradius $S \ge 0$ and internal angular momentum $\bL \in \R^3$ by
+\[
+S^2 := \mu_x |x|^2 + \mu_y |y|^2,
+\qquad
+\bL := x \times p_x + y \times p,
+\qquad
+L := |\bL|.
+\]
+Let $a, b'$ be the remaining two bodies, let $Q$ be the least of the three distances between $a$, $b'$, and the center of $C$, and let $R$ be the diameter of those three centers.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $S$ and $\bL$ are independent of which pair in $C$ is chosen. Because $(x, p_x)$ is a closest pair, $|x| \lesssim D$ and the other two interparticle distances in $C$ are $\asymp D$.
+\item Let $Q_0(m) := 4 \sup_{S \le 2} \max_{i \in C} |q_i - q_C| > 0$ (a fixed mass-dependent constant, finite because $S^2 = \sum_{i \in C} m_i |q_i - q_C|^2 \le 4$).
+Suppose the state lies in the conserved-quantity window $\mathcal{B}_E$ of~\eqref{eq:conserved-window}, $S \le 2$, and $Q \ge Q_0(m)$, and define the effective speed scale
+\[
+W := \max\bigl(1,\; |p|,\; D^{-1/2},\; |\text{outer Jacobi momenta}|\bigr).
+\]
+Then every exterior interparticle separation satisfies $r_{i a} \ge Q/2$ ($i \in C$, $a \notin C$) and $r_{a b'} \ge Q$, the closest binary satisfies $|x| \lesssim W^{-2}$ and $|x|\,|p_x| \lesssim W^{-1}$ (so Lemma~\ref{lem:inner-binary} applies), $|\dot S| \lesssim W$ everywhere on $S \le 2$, and $|\dot S| \lesssim w$ whenever $1 \le S \le 2$.
+\item Along any collision-free trajectory on $[0, T_0]$ starting in the fixed compact box of size $E$, whenever $S \le 2$ and $Q \ge Q_0(m)$,
+\begin{equation}
+\label{eq:lagrange-radius}
+R \lesssim W.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) is standard: $S^2 = \sum_{i \in C} m_i |q_i - q_C|^2$ and $\bL = \sum_{i \in C} m_i (q_i - q_C) \times (\dot q_i - \dot q_C)$ are intrinsic to $C$; by the parallel-axis identity, minimizing $|x|$ inside $C$ forces $|x| \lesssim D$ and makes the remaining two distances comparable to $D$, with $S \asymp D$.
+
+For~(ii), because $S \le 2$ and $Q \ge Q_0(m)$, every particle $i \in C$ satisfies $|q_i - q_C| \le Q_0(m)/4 \le Q/4$, whereas each exterior body $a \notin C$ satisfies $|q_a - q_C| \ge Q$; by the triangle inequality, $r_{i a} \ge 3Q/4 \ge Q/2 \gtrsim 1$ for every $i \in C$ and $a \notin C$, and $r_{a b'} \ge Q \gtrsim 1$.
+Thus all seven pair potentials outside the three pairs of $C$ are $O(Q^{-1}) = O(1)$, while the other two pair potentials inside $C$ are $O(D^{-1})$ by~(i).
+Since $|K + U| \le E$ and $K_{\mathrm{red}} \le K$, we obtain
+\[
+K_{\mathrm{red}} \le E + |U| \lesssim 1 + D^{-1} + |x|^{-1} \lesssim |x|^{-1}
+\]
+(using $|x| \lesssim D \lesssim S \le 2$).
+Because $W^2 \lesssim 1 + D^{-1} + K_{\mathrm{red}}$, it follows immediately that $W^2 \lesssim |x|^{-1}$, i.e., $|x| \lesssim W^{-2}$.
+Likewise, $|p_x|^2 \lesssim K_{\mathrm{red}} \lesssim |x|^{-1}$ gives $|p_x| \lesssim |x|^{-1/2}$ and hence $|x|\,|p_x| \lesssim |x|^{1/2} \lesssim W^{-1}$.
+Differentiating $S^2$ yields $S \dot S = x \cdot p_x + y \cdot p$.
+Using $|x \cdot p_x| \lesssim |x|^{1/2} \lesssim D^{1/2}$ and $S \asymp D$, dividing by $S$ gives
+\[
+|\dot S| \le \frac{|x|\,|p_x| + D |p|}{S} \lesssim \frac{D^{1/2}}{D} + |p| = D^{-1/2} + |p| \lesssim W
+\]
+on all of $S \le 2$; in particular, on $1 \le S \le 2$ we have $D \asymp 1$ and hence $|\dot S| \lesssim 1 + |p| = w$.
+
+For~(iii), let $I(t) := \sum_{i=1}^5 m_i |q_i(t) - q_{\mathrm{cm}}(t)|^2$ be the reduced moment of inertia.
+By homogeneity of the Newtonian potential of degree $-1$, the Lagrange--Jacobi identity gives $I''(t) = 2 K_{\mathrm{red}}(t) + 2 E_{\mathrm{red}} \ge -C$ for a constant $C$ depending only on the initial box.
+Taylor's formula around $t$ evaluated at $0 \in [0, T_0]$ yields
+\[
+I(0) \ge I(t) - t I'(t) - \frac{C}{2} t^2,
+\qquad\text{hence}\qquad
+I(t) \le I(0) + \frac{C}{2} T_0^2 + T_0 |I'(t)|.
+\]
+Writing $I'(t) = 2(x \cdot p_x + y \cdot p + X \cdot P + Y \cdot Z)$, the binary term $|x \cdot p_x|$ is bounded, $|y \cdot p| \lesssim W$, and the outer terms satisfy $|X \cdot P + Y \cdot Z| \lesssim (R + 1) W$, while $R^2 \lesssim I(t) + 1$.
+Thus $R^2 \lesssim 1 + (R + 1) W$, which implies $R \lesssim W$.
+\end{proof}
+
+\section{Directly Negligible Costs}
+\label{sec:direct}
+
+Set $\eta := 1/1000$, $q := v^{2/5}$, and $C_A := A + 20 c$ (note that $c < c_0 \le A/4 < C_A$ whenever $c_0 = 2 m_i m_j > c$, and in all cases $\max(c, c_0, A + 20c) \le C_A$ because $A \ge 100c$ and $c_0 \le A/4$ by Proposition~\ref{prop:binary-pay}).
+For a binary-stop payment~\eqref{eq:binary-work}, fix the stopping hard binary $\{1, 2\}$ (which satisfies $|x_1| \le c_0 v^{-2} \le C_A v^{-2}$, where $c_0 = 2 m_1 m_2$ is distinct from the tight-pair matching threshold $c$) and one external particle $k \in \{3, 4, 5\}$; for a triple-stop payment (Proposition~\ref{prop:triple-pay}), fix the stopping triple $C$ (diameter $\le C_A v^{-2}$) and take a closest pair $\{1, 2\}$ of $C$ together with the remaining particle of $C$.
+In both cases, $|x_1| \le C_A v^{-2}$ and $D = |y| \gtrsim v^{-2}$ (in the binary case $D \ge A_* v^{-2}$; in the triple case $D \asymp \operatorname{diam}(C) \in [c_1 v^{-2}, C_A v^{-2}]$ since pre-stop forces $\operatorname{diam}(C) \ge A v^{-2}$).
+We now show that all states outside a clean isolated single-binary regime can be paid directly by phase-space volume inside the Borel conserved-quantity window $\mathcal{B}_E$ of~\eqref{eq:conserved-window}, with total integral tending to zero as $v \to \infty$.
+
+\begin{proposition}[Two close pairs and straddling-pair reduction]
+\label{prop:two-pairs}
+Along a pre-stop trajectory in $\mathcal{B}_E$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item At any triple-stop test state for a designated triple $C$ (with $\operatorname{diam}(C) \le C_A v^{-2}$), group all tight pairs (separation $< c v^{-2}$) first. Since tight pairs form a matching on five particles, there are at most two tight pairs, yielding four exhaustive cases:
+\begin{itemize}
+\item If two disjoint tight pairs $\{a_1, b_1\}$ and $\{a_2, b_2\}$ exist among the five bodies (whether one lies inside $C$ and the other is $C^c$, one straddles $C$ and the other lies in $C$, or both straddle $C$, as in $\{1, 4\}$ and $\{2, 5\}$), then at least two of the three resulting centers (the centers of the two tight pairs together with the remaining fifth particle) each contain or equal a member of $C$ and therefore lie within $O_A(v^{-2})$ of each other; thus part~\textup{(ii)} applies directly on the shell $D = C_A v^{-2}$.
+\item If there is a unique tight pair and it equals the exterior pair $C^c = \{4, 5\}$, then taking $\{1, 2\}$ to be a closest pair inside $C$ gives $|x_1| \le C_A v^{-2}$, $|x_1|\,|p_1| \lesssim_A v^{-1}$ (since all three members of $C$ are unpaired at scale $c v^{-2}$ and have speeds $O(v)$ by Lemma~\ref{lem:prestop}(i)), and the disjoint tight pair $\{4, 5\}$ with $|x_2| < c v^{-2}$ while particle~$3$ lies within $O_A(v^{-2})$ of the center of $\{1, 2\}$; again part~\textup{(ii)} applies on the shell $D = C_A v^{-2}$.
+\item If there is a unique tight pair $\{a, b\}$ and it straddles $C$ (with $a \in C$, $b \in C^c$), replacing the selected pair by $\{a, b\}$ and the designated triple by $C' := \{a, b, b_1\}$ (for $b_1 \in C \setminus \{a\}$) puts the remaining member $b_2 \in C \setminus \{a, b_1\}$ within $O_A(v^{-2})$ of $q_{C'}$ (hence $Q(C') = O_A(v^{-2}) \le 4q$ for large $v$) while every velocity outside $\{a, b\}$ is $O(v)$ (so Proposition~\ref{prop:direct-excl}(i) applies).
+\item Otherwise, there is at most one tight pair and any tight pair lies inside $C$ (so a closest pair $\{1, 2\}$ of $C$ is either the unique tight pair or else no tight pair exists), and every velocity outside $\{1, 2\}$---including its center velocity---is $O(v)$ with $|x_1| \le C_A v^{-2}$ and $|x_1|\,|p_1| \lesssim_A v^{-1}$.
+\end{itemize}
+Likewise, at any binary-stop test state for a hard binary $\{1, 2\}$, neither $1$ nor $2$ can belong to a tight pair with any external body $k \in \{3, 4, 5\}$ (since $|x_1| \le c_0 v^{-2} \le A v^{-2}/4$ would give $\operatorname{diam}\{1, 2, k\} < A v^{-2}$). Hence $|x_1| \le C_A v^{-2}$ and $|x_1|\,|p_1| \lesssim_A v^{-1}$, and either some pair inside $\{3, 4, 5\}$ is a disjoint tight pair, or else every velocity outside $\{1, 2\}$ is $O(v)$.
+\item Fix constants $C_1, C_2, C_V, C_R, C_D > 0$ depending only on the masses, $E$, $T_0$, $c$, and $A$.
+On the Borel subset of $\mathcal{B}_E$ where a first pair $\{1, 2\}$ satisfies $|x_1| \le C_A v^{-2}$ and $|x_1|\,|p_1| \le C_1 v^{-1}$, a disjoint second pair $\{4, 5\}$ satisfies $|x_2| < c v^{-2}$ and $|p_2| \le C_2 |x_2|^{-1/2}$, and the three remaining centers (the centers of $\{1, 2\}$ and $\{4, 5\}$ together with particle~$3$) have speeds $\le C_V v$, mutual diameter $\le C_R v$, and least center-to-center distance $\le C_D D$ (on a dyadic shell $D \in [c_1 v^{-2}, C_R v]$, taking the single shell $D = C_A v^{-2}$ in the triple-stop cases since Lemma~\ref{lem:two-outer}(i) requires only the upper bound $Q \le C_D D$), the full phase-space integral of the weight $v^{-5} D^{-4} (1 + |p_2|/v)$ (which dominates both the binary work integrand $v^{-6} D^{-4} |\dot y_k|$ and, on $D = C_A v^{-2}$, the triple-stop rate $\delta^{-1} v^3$ up to a fixed constant) is $O(v^{-5})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) follows directly from the triangle inequality and Lemma~\ref{lem:prestop}(i).
+In the first case (two disjoint tight pairs $\{a_1, b_1\}$ and $\{a_2, b_2\}$), the three particles of $C$ lie in three disjoint sets $\{a_1, b_1\}$, $\{a_2, b_2\}$, and the singleton fifth particle, so at least two of these three centers contain or equal a member of $C$; because the center of any tight pair lies within $c v^{-2}$ of each of its members and $\operatorname{diam}(C) \le C_A v^{-2}$, those two centers lie within $(C_A + 2c) v^{-2} = O_A(v^{-2})$ of each other (in particular, for two straddling tight pairs $\{1, 4\}$ and $\{2, 5\}$, both pair centers lie within $c v^{-2}$ of $1$ and $2$ respectively and hence within $(C_A + 2c) v^{-2}$ of each other).
+In the unique straddling tight-pair case $\{a, b\}$, the center of $\{a, b\}$ and both $b_1, b_2 \in C \setminus \{a\}$ all lie within $O_A(v^{-2})$ of $a$, so taking $C' = \{a, b, b_1\}$ places $b_2$ within $O_A(v^{-2})$ of $q_{C'}$.
+In every case where $\{1, 2\}$ is not tight and neither endpoint belongs to another tight pair, Lemma~\ref{lem:prestop}(i) gives $|u_1|, |u_2| = O(v)$, hence $|p_1| = O(v)$ and $|x_1|\,|p_1| \lesssim C_A v^{-2} \cdot v = O_A(v^{-1})$.
+In the binary-stop case with a disjoint tight pair $\{4, 5\}$ among $\{3, 4, 5\}$, for any external particle $k \in \{3, 4, 5\}$ at distance $D = |q_k - b_{12}| \ge A_* v^{-2}$ from the center of $\{1, 2\}$, either $k = 3$ or $k \in \{4, 5\}$ (whose center lies within $c v^{-2} \le D/50$ of $q_k$), so in both cases two of the three centers lie within $O(D)$ of each other, and $|\dot y_k| \lesssim v + |p_2| = v(1 + |p_2|/v)$.
+
+For~(ii), pass from $\mathcal{B}_E$ to reduced Jacobi coordinates $(x_1, p_1, x_2, p_2, X, P, Y, Z)$ where $(X, P)$ and $(Y, Z)$ are the two outer Jacobi vectors of the three centers (incurring only a fixed factor from the bounded free center-of-mass volume in $\mathcal{B}_E$).
+Since $|\bL_{\mathrm{red}}| \le C_E$ on $\mathcal{B}_E$, $|x_1 \times p_1| \le C_1 v^{-1}$, and $|x_2 \times p_2| \le C_2 |x_2|^{1/2} \lesssim v^{-1}$, the outer Jacobi vectors satisfy $|X \times P + Y \times Z| \le H := C_E + C' v^{-1} = O(1)$ with zero shift, independently of $(x_1, p_1, x_2, p_2)$.
+Integrating by Fubini's theorem:
+\begin{itemize}
+\item First pair $(x_1, p_1)$ at fixed $(x_2, p_2, X, P, Y, Z)$ under $|x_1| \le C_A v^{-2}$, $|x_1|\,|p_1| \le C_1 v^{-1}$, and $|K + U| \le E$: volume $O(v^{-5})$ by Lemma~\ref{lem:inner-binary}(i) (with $W = v$).
+\item Second tight pair $(x_2, p_2)$ over $|x_2| < c v^{-2}$ and $|p_2| \le C_2 |x_2|^{-1/2}$ with weight $1 + |p_2|/v$: integrating $(1 + r_2^{-1/2}/v) r_2^{-3/2} r_2^2\,dr_2 = (r_2^{1/2} + v^{-1})\,dr_2$ over $0 < r_2 < c v^{-2}$ gives $O(v^{-3})$.
+\item Three remaining centers $(X, P, Y, Z)$: Lemma~\ref{lem:two-outer}(i) with $a = 0$, $V \asymp v$, $H = O(1)$, $R \le C_R v$, and $Q \le C_D D$ gives volume $O(v^4 D^2)$.
+\end{itemize}
+Multiplying by the weight $v^{-5} D^{-4}$ gives $C v^{-5} \cdot v^{-3} \cdot v^4 D^2 \cdot v^{-5} D^{-4} = C v^{-9} D^{-2} \lesssim v^{-5}$ per dyadic shell since $D \ge c_1 v^{-2}$.
+\end{proof}
+
+\begin{proposition}[Isolated single-binary direct exclusions]
+\label{prop:direct-excl}
+Fix constants $C_1, C_V, C_R, C_D > 0$ depending only on the masses, $E$, $T_0$, $c$, and $A$.
+On a Borel dyadic shell inside $\mathcal{B}_E$ where the selected pair $(x, p_x)$ satisfies $|x| \le C_A v^{-2}$ and $|x|\,|p_x| \le C_1 v^{-1}$, the third body satisfies $|y| \asymp D$ with $D \in [c_1 v^{-2}, C_D v]$ (the upper bound holds along pre-stop trajectories by Lemma~\ref{lem:prestop}(iii)) and $w \le U \le C_V v$, and the two exterior bodies and triple center have outer Jacobi momenta $\le C_V v$, mutual diameter $R \le C_R v$, and least separation $Q \le Q_* \le C_R v$, the full phase-space integral of the payment rate $v^{-5} D^{-4}$ (which dominates both $v^{-6} D^{-4} |\dot y_k|$ when all velocities outside the binary are $O(v)$ and, for $D \asymp v^{-2}$, the triple-stop rate $\delta^{-1} v^3$ up to a fixed constant) is at most
+\begin{equation}
+\label{eq:direct-master}
+C v^{-6} \frac{U^3 Q_*^2}{D}.
+\end{equation}
+In particular, summing over the $O(\log v)$ dyadic shells in $D \in [c_1 v^{-2}, C_D v]$, the total phase integral vanishes as $v \to \infty$ in each of the following three regimes:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $Q \le 4 q = 4 v^{2/5}$: cost $O(v^{-1/5})$ per shell;
+\item $D \ge v^{-1+\eta}$: cost $O(v^{-\eta})$ per shell;
+\item $D \gtrsim v^{-3/2}$ and $w \lesssim v^{3/4}$: cost $O(v^{-1/4})$ per shell.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Pass from $\mathcal{B}_E$ to reduced Jacobi coordinates $(x, p_x, y, p, X, P, Y, Z)$.
+Fix $(y, p)$ on the shell $|y| \asymp D$, $|p| \le C U$, which has volume $O(D^3 U^3)$.
+Holding $(y, p)$ fixed, since $|\bL_{\mathrm{red}}| \le C_E$ on $\mathcal{B}_E$ and $|x \times p_x| \le C_1 v^{-1}$, the outer angular-momentum constraint takes the form $|X \times P + Y \times Z - a| \le H$ with shift $a := -y \times p$ (strictly independent of the exterior variables $(X, P, Y, Z)$) and tolerance $H := C_E + C_1 v^{-1} = O(1)$.
+Applying Lemma~\ref{lem:two-outer}(i) with $V \asymp v$, $R \le C_R v$, and $Q_*$ gives outer volume $O(v^4 Q_*^2)$.
+Finally, integrating the inner binary $(x, p_x)$ with energy conservation $|K + U| \le E$ at fixed $(y, p, X, P, Y, Z)$ gives volume $O(v^{-5})$ by Lemma~\ref{lem:inner-binary}(i).
+Multiplying by the payment rate $v^{-5} D^{-4}$ yields
+\[
+C v^{-5} \cdot D^3 U^3 \cdot v^4 Q_*^2 \cdot v^{-5} D^{-4} = C v^{-6} \frac{U^3 Q_*^2}{D},
+\]
+proving~\eqref{eq:direct-master}.
+Substituting the three parameter regimes (using $D \gtrsim v^{-2}$, $U \lesssim v$, $Q_* \lesssim v$ where not further restricted) immediately gives:
+\begin{itemize}
+\item For $Q_* = 4 v^{2/5}$: $v^{-6} v^3 v^{4/5} v^2 = v^{-1/5}$.
+\item For $D \ge v^{-1+\eta}$: $v^{-6} v^3 v^2 v^{1-\eta} = v^{-\eta}$.
+\item For $D \gtrsim v^{-3/2}$ and $U \lesssim v^{3/4}$: $v^{-6} v^{9/4} v^2 v^{3/2} = v^{-1/4}$. \qedhere
+\end{itemize}
+\end{proof}
+
+Note that by Proposition~\ref{prop:two-pairs}(i), every pre-stop binary-stop or triple-stop state is covered either by the two-close-pairs regime of Proposition~\ref{prop:two-pairs}(ii) or by the isolated single-binary velocity bounds of Proposition~\ref{prop:direct-excl}.
+In particular, every triple-stop state whose designated triple (after any straddling-pair replacement) is not well isolated ($Q \le 4q$) is already paid directly by Propositions~\ref{prop:two-pairs}--\ref{prop:direct-excl}.
+If an entire triple-stop interval $[T - \delta v^{-3}, T]$ consists of such states, it is paid directly; otherwise the interval contains at least one well-isolated state ($Q > 4q$) whose triple has no exterior or straddling tight pair, which enters the visit analysis below.
+
+\section{Incoming Slabs and Backward History}
+\label{sec:slabs}
+
+Fix a triple $C$ of three particle labels.
+Along a stopped trajectory on $[0, T]$, define a \emph{visit} of $C$ to be a connected component of the closed set $\{t \in [0, T] : S(t) \le 2 \text{ and } Q(t) \ge q\}$ that contains at least one \emph{important time} (a surviving binary-work or triple-stop test time with $Q > 4q$ and $S < 1/2$).
+Since initial positions are bounded by $E$ while $q = v^{2/5} \to \infty$, we have $Q(0) < q$ for large $v$, so time $0$ cannot lie in any visit.
+By continuity, every important time has a left neighborhood inside the visit, so every relevant visit is a compact interval $[t_-, t_+]$ of positive length; being pairwise disjoint, there are at most countably many such visits (each contains a rational time).
+By maximality, the left endpoint $t_-$ satisfies either $S(t_-) = 2$ or $Q(t_-) = q$.
+
+\begin{lemma}[Visit invariants]
+\label{lem:visit-inv}
+For $v$ sufficiently large that $q = v^{2/5} \ge Q_0(m)$ (where $Q_0(m)$ is the isolation constant of Lemma~\ref{lem:triple-scale}(ii)), throughout every visit $[t_-, t_+]$ of a triple $C$ along a stopped trajectory, in closest-pair coordinates for $C$,
+\begin{equation}
+\label{eq:visit-inv}
+W \lesssim v, \qquad W \gtrsim Q, \qquad
+|\bL(t) - \bL(t')| \lesssim q^{-3} = v^{-6/5} \qquad \forall\, t, t' \in [t_-, t_+].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $D \gtrsim v^{-2}$ and all pre-stop velocities outside the closest pair are $O(v)$ (Lemma~\ref{lem:prestop}(i)), we have $W \lesssim v$.
+Since $Q \ge q \ge Q_0(m)$ and $Q \le R$, Lemma~\ref{lem:triple-scale}(ii)--(iii) applies and gives $Q \lesssim W$, $|x| \lesssim W^{-2}$, and $|x|\,|p_x| \lesssim W^{-1}$.
+For the angular-momentum drift, internal gravitational forces inside $C$ exert zero net torque on $\bL$.
+Subtracting the common acceleration of the triple center $q_C$ induced by the two exterior bodies $a, b'$ (each at distance $\ge Q/2 \ge q/2$ from every body in $C$ by Lemma~\ref{lem:triple-scale}(ii), with $S \le 2$), the residual tidal acceleration on each particle $i \in C$ has norm $O(S Q^{-3}) = O(q^{-3})$.
+Since the duration of the visit is at most $T_0$, integrating $|\dot \bL| = O(q^{-3})$ yields $|\bL(t) - \bL(t')| \lesssim q^{-3} = v^{-6/5}$.
+\end{proof}
+
+We now define two incoming slab costs---one on the outer boundary $Q \in [q, 2q]$ and one on the inner boundary $S \in [1, 2]$---and prove that both have vanishing full phase-space integrals as $v \to \infty$.
+
+\begin{proposition}[Outer boundary slab]
+\label{prop:outer-slab}
+Fix constants $C_0, c_W, C_W, C_R, C_x, c_D > 0$ depending only on the masses, $E$, $T_0$, $c$, and $A$.
+On the Borel region inside $\mathcal{B}_E$ defined by
+\[
+S \le 2, \qquad q \le Q \le 2q, \qquad L \le C_0 v^{-3/4},
+\]
+together with $c_W q \le W \le C_W v$, $R \le C_R W$, $D \ge c_D v^{-2}$, $|x| \le C_x W^{-2}$, and $|x|\,|p_x| \le C_x W^{-1}$, impose the Borel measurable time cost $C_1 W / q$ (which dominates $|\dot d_*| / q$ for each smooth exterior distance $d_*$ among $\{a, b', q_C\}$).
+Summing over dyadic shells of $W$ and $D$, the total full phase-space integral of this cost is $O\bigl(v^{-1/10} (\log v)^2\bigr) \to 0$.
+\end{proposition}
+
+\begin{proof}
+Pass from $\mathcal{B}_E$ to reduced Jacobi coordinates and set $l := C_0 v^{-3/4}$.
+Fix dyadic shells for $W \in [c_W q, C_W v]$ and $D \in [c_D v^{-2}, C]$.
+Because $|x \times p_x| \le C_x W^{-1}$, the constraint $|x \times p_x + y \times p| = L \le l$ gives two consequences:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For fixed $y$, $|y \times p| \le l + C_x/W$, so the component of $p$ perpendicular to $y$ has norm at most $(l + C_x/W)/D$, restricting $(y, p)$ to volume $O\bigl(D^3 W \cdot ((l + 1/W)/D)^2\bigr) = O\bigl(D W (l + 1/W)^2\bigr)$.
+\item Taking the dot product of $x \times p_x + y \times p$ with the unit vector $e = y / |y|$ annihilates $y \times p$, leaving $|e \cdot (x \times p_x)| \le l$.
+\end{enumerate}
+Applying both parts of Lemma~\ref{lem:inner-binary} to the inner binary (with $|K + U| \le E$ from $\mathcal{B}_E$) gives binary volume $O\bigl(W^{-4} \min(W^{-1}, l)\bigr) = O\bigl(W^{-5} \min(1, l W)\bigr)$.
+For the two outer Jacobi vectors, since $|\bL_{\mathrm{red}}| \le C_E$ on $\mathcal{B}_E$ and $L \le l = o(1)$, we have $|X \times P + Y \times Z| \le C_E + l = O(1)$; Lemma~\ref{lem:two-outer}(i) with $a = 0$, $V \asymp W$, $H = C_E + l = O(1)$, $R \le C_R W$, and $Q \le 2q$ gives outer volume $O(W^4 q^2)$.
+Multiplying the three volumes by the time cost $C_1 W / q$ yields per-shell integral
+\[
+C \cdot D W (l + 1/W)^2 \cdot W^{-5} \min(1, l W) \cdot W^4 q^2 \cdot \frac{W}{q}
+= C D W q (l + 1/W)^2 \min(1, l W).
+\]
+Using $D \lesssim 1$, when $l W \le 1$ we have $W(l + 1/W)^2 (l W) \lesssim l$, and when $l W \ge 1$ we have $W(l + 1/W)^2 \cdot 1 \lesssim W l^2$.
+Hence each shell contributes at most
+\[
+C q (W l^2 + l) \lesssim v^{2/5} \bigl(v \cdot v^{-3/2} + v^{-3/4}\bigr) \lesssim v^{-1/10}.
+\]
+Summing over $O((\log v)^2)$ dyadic shells in $(W, D)$ proves the claim.
+\end{proof}
+
+We now turn to the inner boundary slab inside $\mathcal{B}_E$:
+\begin{equation}
+\label{eq:inner-slab}
+1 \le S \le 2, \qquad \dot S < 0, \qquad Q \ge q,
+\end{equation}
+restricted to the bounded shell domain $c_V q \le V \le C_V v$, $R \le C_R V$, $|x| \le C_x V^{-2}$, $|x|\,|p_x| \le C_x V^{-1}$ (all automatic along visits for $v$ large enough that $q \ge Q_0(m)$ by Lemmas~\ref{lem:triple-scale} and~\ref{lem:visit-inv}) and the angular-momentum and speed regime
+\begin{equation}
+\label{eq:inner-regime}
+L \lesssim v^\eta, \qquad \text{and either}\quad w \gtrsim v^{3/4} \quad\text{or}\quad L \lesssim v^{-3/4},
+\end{equation}
+with time cost
+\begin{equation}
+\label{eq:inner-cost}
+\Phi_{\mathrm{in}} := w (1 + w L)^{-3}.
+\end{equation}
+On $1 \le S \le 2$, since $D \asymp 1$, the effective speed scale $V := \max(1, |p|, |\text{outer momenta}|)$ satisfies $V \asymp W$ and $q \lesssim V \lesssim v$.
+
+\begin{proposition}[Inner boundary slab and backward history]
+\label{prop:inner-slab}
+Every stopped trajectory state on the inner slab~\eqref{eq:inner-slab}--\eqref{eq:inner-regime} satisfies one of three Borel measurable instantaneous phase tests inside $\mathcal{B}_E$ (bounded-$w$, small exterior angular momentum, or transverse aiming), and the total full phase-space integral of $\Phi_{\mathrm{in}}$ restricted to the union of these tests vanishes as a negative power of $v$ (up to logarithmic factors) as $v \to \infty$.
+\end{proposition}
+
+\begin{proof}
+Pass from $\mathcal{B}_E$ to reduced Jacobi coordinates and fix dyadic shells for $w$, $V \in [c_V q, C_V v]$, and $h := \max(L, V^{-1})$ (so $h \gtrsim V^{-1}$ and $w \lesssim V$).
+Because $w \lesssim V$, we have $1 + w L \asymp 1 + w h$.
+We first bound the triple $(x, p_x, y, p)$ volume weighted by $\Phi_{\mathrm{in}}$:
+\begin{itemize}
+\item For fixed $p$ with $w$ large, $|y| \asymp 1$ and $|y \times p| \le L + O(V^{-1}) \lesssim h$ restrict $y$ to a cylinder of radius $O(h/w)$ and length $O(1)$, giving $y$-volume $O((h/w)^2)$ and joint $(y, p)$-volume $O(w^3 (h/w)^2) = O(w h^2)$. For bounded $w$, integrating $p$ first at fixed $y$ under the transverse momentum constraint $|p_\perp| \lesssim h$ gives the same joint bound $O(w h^2)$.
+\item The inner binary $(x, p_x)$ contributes $O(V^{-5})$ by Lemma~\ref{lem:inner-binary}(i).
+\end{itemize}
+Multiplying by $\Phi_{\mathrm{in}} \asymp w (1 + w h)^{-3}$ gives the inner contribution per shell:
+\begin{equation}
+\label{eq:inner-factor}
+C V^{-5} f, \qquad f := \frac{(w h)^2}{(1 + w h)^3} \le 1.
+\end{equation}
+In the outer angular-momentum constraint, since $|\bL_{\mathrm{red}}| \le C_E$ on $\mathcal{B}_E$ and $L \lesssim v^\eta$, we have $|X \times P + Y \times Z| \le C_E + C_0 v^\eta \le H := C_0' v^\eta$ with zero shift.
+
+\paragraph{Case 1: Bounded $w$ (or small messenger speed).}
+When $w$ is bounded (more generally $w \le C_1$ for a fixed threshold depending on the masses and $T_0$),~\eqref{eq:inner-regime} forces $L \lesssim v^{-3/4}$, hence $h \lesssim v^{-3/4} + V^{-1}$.
+Using the unrestricted outer volume bound $O(V^6 H^3)$ from Lemma~\ref{lem:two-outer}(i) (with $R, Q \lesssim V$) together with~\eqref{eq:inner-factor} and $f \le (w h)^2 \lesssim h^2$ yields shell integral
+\[
+C V^{-5} h^2 \cdot V^6 H^3 = C V H^3 h^2 \lesssim V v^{3\eta} (v^{-3/2} + V^{-2}) \lesssim v^{3\eta - 1/2} + v^{3\eta - 2/5},
+\]
+since $v^{2/5} \lesssim V \lesssim v$ and $\eta = 1/1000$.
+This decays by a power of $v$.
+
+\paragraph{Case 2: Large $w$ and backward trace.}
+Now assume $w$ exceeds a sufficiently large fixed threshold $W_0$ depending on the masses and $T_0$.
+Set $\epsilon := 1/20$.
+At the slab time $t$, we have $|x| \lesssim V^{-2}$ and $D \asymp 1$.
+Because the non-binary potentials are $O(1)$ while the total kinetic energy outside the binary is $\asymp V^2$ and total energy is $O(1)$, the hard binary has binding energy $e_{\mathrm{bin}}(t) \le -c_{\mathrm{bin}} V^2$ for a mass-dependent constant $c_{\mathrm{bin}} > 0$.
+Moreover, $S \dot S = x \cdot p_x + y \cdot p < 0$ with $|x \cdot p_x| = O(V^{-1})$ and $|y \times p| / (|y|\,|p|) \lesssim h / w = o(1)$ by~\eqref{eq:inner-regime}; hence $y \cdot p < 0$ and $-y \cdot p \asymp |y|\,|p| \asymp w$.
+
+Trace the trajectory backwards in time from $t$ until time $0$ or the first backward time $t - \tau$ ($\tau \in (0, t]$) where either:
+\begin{enumerate}[label=\textup{(E\arabic*)}]
+\item the two exterior singles $a, b'$ approach within distance $V^{-\epsilon}$ of each other, or
+\item one of $a, b'$ comes within distance $V^{\epsilon}$ of either the third particle (messenger) or the binary center.
+\end{enumerate}
+
+We verify that throughout this backward trace, the binary remains tight ($e_{\mathrm{bin}} \le -c_{\mathrm{bin}} V^2 / 2$) and the messenger stays separated from the binary center by at least a fixed positive constant $d_0 > 0$.
+Indeed, as long as $D \ge d_0$ and $e_{\mathrm{bin}} \le -c_{\mathrm{bin}} V^2 / 2$, every body outside the binary lies at distance at least $d_0$ from the binary center, so the tidal gradient is $O(1)$ and $|\dot e_{\mathrm{bin}}| \lesssim |x|\,|p_x| \lesssim V^{-1}$.
+Integrating over time $\le T_0$ changes $e_{\mathrm{bin}}$ by at most $O(V^{-1}) \ll c_{\mathrm{bin}} V^2 / 2$.
+Meanwhile, the accelerations of the messenger and binary center are bounded by $O(1)$, whereas initially (at backward elapsed time $0$) the backward relative velocity along the unit direction $e_0 := y(t)/|y(t)|$ is at least $c_1 w$ (since $-y(t) \cdot p(t) \asymp w$).
+For $w \ge W_0$ sufficiently large relative to $T_0$, this directional backward velocity remains strictly positive throughout $[0, \tau]$, so $y$ moves monotonically away from the binary center along $e_0$ and $D$ never drops below $d_0$.
+By continuity, both assertions persist over the entire trace $[t - \tau, t]$.
+Because all four effective centers (binary center, messenger, $a$, $b'$) stay separated by at least $\min(d_0, V^{-\epsilon}) = V^{-\epsilon}$ during the trace, the accelerations of the two exterior singles are $O(V^{2\epsilon})$, so on $[t - \tau, t]$ all four effective centers keep speeds $O(V)$ and positions $O(V)$ (as $T_0 V^{2\epsilon} \ll V$).
+
+\paragraph{Subcase 2a: Event~(E1) or reaching $t = 0$.}
+Consider the relative angular momentum $\bL_{\mathrm{ext}} := (q_{b'} - q_a) \times p_{a b'}$ of the two exterior singles.
+At time $t - \tau$, if~(E1) occurs then $|q_{b'} - q_a| = V^{-\epsilon}$ and $|p_{a b'}| \lesssim V$, so $|\bL_{\mathrm{ext}}(t - \tau)| \lesssim V^{1-\epsilon}$; if $t - \tau = 0$ then $|\bL_{\mathrm{ext}}(0)| \lesssim 1 \le V^{1-\epsilon}$ by initial compactness.
+Along the trace $[t - \tau, t]$, the mutual gravitational force between $a$ and $b'$ exerts zero torque on $\bL_{\mathrm{ext}}$, while the accelerations of $a$ and $b'$ due to the binary center and messenger are $O(V^{-2\epsilon})$ (since those distances are at least $V^\epsilon$).
+Because $|q_{b'} - q_a| \lesssim V$, we have $|\dot \bL_{\mathrm{ext}}| \lesssim V \cdot V^{-2\epsilon} = V^{1-2\epsilon}$, and integrating over $\tau \le T_0$ yields
+\[
+|\bL_{\mathrm{ext}}(t)| \lesssim V^{1-\epsilon} + T_0 V^{1-2\epsilon} \lesssim V^{1-\epsilon}.
+\]
+Applying Lemma~\ref{lem:two-outer}(ii) with $B = C V^{1-\epsilon}$ and $H = C_0 v^\eta$ gives outer volume $O(V^4 H^3 V^{1-\epsilon}) = O(V^{5-\epsilon} H^3)$.
+Multiplying by~\eqref{eq:inner-factor} gives shell integral
+\[
+C V^{-5} f \cdot V^{5-\epsilon} H^3 \le C H^3 V^{-\epsilon} \lesssim v^{3\eta - 2\epsilon/5} = v^{3/1000 - 1/50},
+\]
+a strict negative power of $v$.
+
+\paragraph{Subcase 2b: Event~(E2) (aiming alternative).}
+Suppose instead that at backward time $t - \tau$ ($\tau \in (0, T_0]$), an exterior single (say $a$) comes within distance $V^\epsilon$ of a targeted part of $C$ (either the messenger or the binary center).
+Let $X$ and $u$ denote the relative position and relative velocity of $a$ with respect to the triple center $q_C$ at the slab time $t$.
+Both $X$ and $u$ are fixed linear combinations of the two exterior Jacobi positions and velocities (whichever outer pair is chosen first), hence are determined solely by the exterior variables.
+With $y = q_{\mathrm{third}} - q_{\mathrm{pair}}$, the messenger and the binary center have velocities relative to $q_C$ equal to $p / m_{\mathrm{third}}$ and $-p / m_{\mathrm{pair}}$ respectively, so at time $t$ the relative velocity of $a$ with respect to the targeted part is $u + \lambda p$ with $\lambda \in \{-1/m_{\mathrm{third}},\, 1/m_{\mathrm{pair}}\}$, and its relative position is $X + O(1)$.
+During $[t - \tau, t]$, the accelerations of $a$ and of the targeted part are $O(V^{2\epsilon})$ (for $a$) and $O(1)$ (for the targeted part), so integrating twice over $[t - \tau, t]$ gives
+\[
+\bigl|X - \tau (u + \lambda p)\bigr| \lesssim 1 + V^\epsilon + T_0^2 V^{2\epsilon} \lesssim V^{2\epsilon}.
+\]
+Since $|X| \ge Q \ge q = v^{2/5} \gg V^{2\epsilon}$ (as $V \lesssim v$ and $2\epsilon = 1/10 < 2/5$) and $|u + \lambda p| \lesssim V$, we have $\tau \gtrsim Q / V$.
+Projecting orthogonal to $X / |X|$ removes $\tau$ and shows that, for fixed exterior variables, $p$ lies within distance
+\[
+\left|\frac{X}{|X|} \times \left(p + \frac{u}{\lambda}\right)\right| \lesssim \frac{V^{2\epsilon}}{\tau} \lesssim \frac{V^{1+2\epsilon}}{Q}
+\]
+of the fixed line $-u / \lambda + \R X$.
+This is a measurable condition solely on the instantaneous state at time $t$.
+
+At fixed exterior variables, intersecting the momentum ball $|p| \lesssim w$ with this tube of radius $J := C V^{1+2\epsilon} / Q$ around a fixed line reduces the $p$-volume from $O(w^3)$ to $O\bigl(w \min(w, J)^2\bigr)$, saving a factor $O\bigl(\min(1, (J/w)^2)\bigr) \le O\bigl((J/w)^2\bigr) = O\bigl((V^{1+2\epsilon}/(Q w))^2\bigr)$.
+(The $y$-volume bound $O((h/w)^2)$ at fixed $p$ used in~\eqref{eq:inner-factor} remains unchanged, and the outer angular-momentum test $|\bL_{\mathrm{outer}}| \le H$ is already independent of $p$.)
+At dyadic scale $Q \ge q$, Lemma~\ref{lem:two-outer}(i) with $R \le C_R V$ gives exterior volume $O(V^4 Q^2 H^3)$.
+Combining with~\eqref{eq:inner-factor} and the aiming saving yields shell integral
+\[
+C V^{-5} f \cdot V^4 Q^2 H^3 \cdot \left(\frac{V^{1+2\epsilon}}{Q w}\right)^2
+= C H^3 V^{1+4\epsilon} \frac{f}{w^2}.
+\]
+Notice that $Q^2$ cancels completely.
+We check both branches of~\eqref{eq:inner-regime}:
+\begin{itemize}
+\item If $w \gtrsim v^{3/4}$, use $f \le 1$ and $V \lesssim v$ to get $C H^3 V^{1+4\epsilon} w^{-2} \lesssim v^{3\eta + 1 + 1/5 - 3/2} = v^{3/1000 - 3/10}$.
+\item If $L \lesssim v^{-3/4}$, use $f / w^2 \le h^2 \lesssim v^{-3/2} + V^{-2}$ to get
+\[
+C H^3 V^{1+4\epsilon} (v^{-3/2} + V^{-2})
+\lesssim v^{3\eta} \bigl(v^{6/5 - 3/2} + V^{4\epsilon - 1}\bigr)
+\lesssim v^{3\eta - 3/10} + v^{3\eta - 8/25},
+\]
+since $V \gtrsim q = v^{2/5}$ and $1 - 4\epsilon = 4/5$.
+\end{itemize}
+Both branches yield strict power savings.
+Summing over all $O((\log v)^4)$ dyadic shells in $(V, Q, w, h)$ and finitely many labelings and target choices completes the proof.
+\end{proof}
+
+\section{Charging the Visits}
+\label{sec:charging}
+
+We now connect the incoming slab costs of Section~\ref{sec:slabs} and the direct costs of Section~\ref{sec:direct} back to every stopped trajectory.
+Recall that an \emph{important time} in a visit of a triple $C$ is either a triple-stop test time with $Q > 4q$ or a binary-work time surviving the direct exclusions of Section~\ref{sec:direct} (so $Q > 4q$, $D < v^{-1+\eta}$, and either $D \lesssim v^{-3/2}$ or $w \gtrsim v^{3/4}$).
+At every important time, $S < 1/2$ for large $v$, and in the binary-work case the hard binary is the unique closest pair of $C$ by choice of $A$.
+
+Moreover, in any visit containing an important time $t_0$, we have $L(t) \lesssim v^\eta$ throughout the entire visit: at $t_0$, the binary spin is $O(v^{-1})$, $D(t_0) \lesssim v^{-1+\eta}$, and $|p(t_0)| \lesssim v$, so $L(t_0) \lesssim v^\eta$, and Lemma~\ref{lem:visit-inv} bounds the drift $|\bL(t) - \bL(t_0)| \lesssim v^{-6/5}$.
+
+\subsection{Fast passes}
+\label{sec:fast}
+
+Fix a sufficiently large constant $K_* > 0$ depending only on the masses, $E$, and $T_0$.
+Call a visit $[t_-, t_+]$ of a triple $C$ \emph{fast} if there exists a reference time $t_* \in [t_-, t_+]$ at which, in closest-pair coordinates for $C$,
+\[
+w_* := w(t_*) \ge v^{3/4} \qquad\text{and}\qquad w_* L_* \ge K_*,
+\]
+where $L_* := L(t_*)$.
+Fix the closest pair $\{1, 2\}$ of $C$ at time $t_*$ for the entire visit.
+
+\begin{lemma}[Fast-pass bootstrap]
+\label{lem:fast-bootstrap}
+Along any fast visit $[t_-, t_+]$ of $C$, for sufficiently large $K_*$ and $v$, the pair $\{1, 2\}$ remains the unique closest pair of $C$ throughout $[t_-, t_+]$, and every $t \in [t_-, t_+]$ satisfies
+\begin{equation}
+\label{eq:fast-bounds}
+|p(t)| \asymp w_*, \qquad |x(t)| \lesssim w_*^{-2}, \qquad D(t) \gtrsim \frac{L_*}{w_*},
+\end{equation}
+with visit duration $t_+ - t_- \lesssim w_*^{-1}$ and time integrals
+\begin{equation}
+\label{eq:fast-integrals}
+\int_{t_-}^{t_+} \frac{dt}{D(t)^2} \lesssim \frac{1}{L_*},
+\qquad
+\int_{t_-}^{t_+} \frac{dt}{D(t)^4} \lesssim \frac{w_*^2}{L_*^3}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $e_* := p(t_*) / |p(t_*)|$ be the unit direction of the reference momentum $p_* := p(t_*)$ (note $|p_*| \asymp w_*$).
+Consider the maximal subinterval $I \subseteq [t_-, t_+]$ containing $t_*$ on which $\{1, 2\}$ remains a closest pair of $C$ and $|p(t) - p_*| \le |p_*| / 2$.
+On $I$, $|p(t)| \in [\frac{1}{2}|p_*|, \frac{3}{2}|p_*|]$, so energy conservation gives $|x(t)| \lesssim w_*^{-2}$ and binary spin $|x(t) \times p_x(t)| \lesssim w_*^{-1}$.
+Because $w_* \lesssim v$ and $w_* L_* \ge K_*$, Lemma~\ref{lem:visit-inv} gives $|\bL(t) - \bL(t_*)| \lesssim v^{-6/5} \ll L_*$ for large $v$, so $L(t) \asymp L_*$ on $I$.
+Since $|x \times p_x| \lesssim w_*^{-1} \ll L_*$ for large $K_*$, we get $|y(t) \times p(t)| \ge L_* / 2$, whence
+\[
+D(t) = |y(t)| \ge \frac{|y(t) \times p(t)|}{|p(t)|} \ge B_* := \frac{c_1 L_*}{w_*}.
+\]
+In particular, $|x(t)| / D(t) \lesssim (w_*^{-2}) / (L_* / w_*) = (w_* L_*)^{-1} \le K_*^{-1}$, which for large $K_*$ keeps $\{1, 2\}$ strictly the unique closest pair of $C$ throughout $I$.
+
+Next let $s(t) := e_* \cdot y(t)$.
+On $I$, $|s(t)| \le D(t)$ and
+\[
+\dot s(t) = \frac{1}{\mu_y} e_* \cdot p(t) \ge W_* := \frac{|p_*|}{2 \mu_y} \asymp w_*.
+\]
+Since $D(t)^2 \ge \frac{1}{2}(B_*^2 + s(t)^2)$, differentiating $\arctan(s(t) / B_*)$ yields
+\[
+\frac{d}{dt}\arctan\!\left(\frac{s(t)}{B_*}\right) = \frac{B_* \dot s(t)}{B_*^2 + s(t)^2} \ge \frac{B_* W_*}{2 D(t)^2}.
+\]
+Integrating across $I$ (using $\arctan \in (-\pi/2, \pi/2)$) gives immediately
+\[
+\int_I \frac{dt}{D(t)^2} \le \frac{2\pi}{B_* W_*} \lesssim \frac{1}{L_*},
+\qquad\text{and hence}\qquad
+\int_I \frac{dt}{D(t)^4} \le \frac{1}{B_*^2} \int_I \frac{dt}{D(t)^2} \le \frac{2\pi}{B_*^3 W_*} \lesssim \frac{w_*^2}{L_*^3}.
+\]
+Now bound $|\dot p(t)|$ on $I$: the mutual gravitational force inside $\{1, 2\}$ cancels in the Jacobi equation for $y$, the attraction between $\{1, 2\}$ and the third body has norm $O(D(t)^{-2})$ (since $|x| \ll D$), and the tidal forces from the exterior bodies at distance $\ge Q \ge q$ are $O(q^{-3}) = O(v^{-6/5})$.
+Integrating $|\dot p(t)| \lesssim D(t)^{-2} + q^{-3}$ over $I$ (whose length is at most $C / W_* \lesssim w_*^{-1}$ because $|s(t)| \le D(t) \lesssim S(t) \le 2$ and $\dot s \ge W_*$) yields
+\[
+|p(t) - p_*| \lesssim \frac{1}{L_*} + \frac{q^{-3}}{w_*} \ll w_*
+\]
+for sufficiently large $K_*$ (since $L_*^{-1} \le w_* / K_*$) and large $v$.
+By continuity, neither the closest-pair condition nor $|p(t) - p_*| \le |p_*| / 2$ can first fail inside $[t_-, t_+]$, so $I = [t_-, t_+]$ and all claimed bounds hold on the entire visit.
+\end{proof}
+
+\begin{proposition}[Fast visits pay their work via the inner slab]
+\label{prop:fast-charge}
+Let $J = [t_-, t_+]$ be a fast visit of a triple $C$ containing an important time.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $Q(t) > 2q$ throughout $J$, and the visit enters through $S(t_-) = 2$;
+\item no triple-stop test time for the same triple $C$ can occur in $J$;
+\item the inner-slab cost on $J$ satisfies
+\begin{equation}
+\label{eq:fast-slab-lower}
+\int_{J \cap \{1 \le S \le 2,\, \dot S < 0,\, \eqref{eq:inner-regime}\}} w(1 + w L)^{-3}\,dt \gtrsim (1 + w_* L_*)^{-3};
+\end{equation}
+\item the total binary-work contribution of this triple over $J$ satisfies
+\begin{equation}
+\label{eq:fast-work-charge}
+\int_{J \cap \{\text{work times for } C\}} v^{-6} D^{-4} |\dot y|\,dt
+\lesssim \int_{J \cap \{1 \le S \le 2,\, \dot S < 0,\, \eqref{eq:inner-regime}\}} w(1 + w L)^{-3}\,dt.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:fast-bootstrap}, the visit lasts time $O(w_*^{-1}) \lesssim v^{-3/4}$.
+Because exterior velocities are $O(v)$, each exterior distance changes by at most $O(v \cdot v^{-3/4}) = O(v^{1/4}) \ll q = v^{2/5}$ during $J$.
+Since $J$ contains an important time with $Q > 4q$, we have $Q(t) > 2q$ throughout $J$, so the left endpoint cannot have $Q(t_-) = q$ and must satisfy $S(t_-) = 2$.
+
+If $J$ contained a triple-stop test time for $C$, then at that time $D \lesssim_A v^{-2}$ and $|p| \lesssim v$, giving $L \lesssim_A v^{-1}$; by Lemma~\ref{lem:visit-inv} and $w_* \lesssim v$, this would force $w_* L_* \lesssim_A 1$, contradicting $w_* L_* \ge K_*$ once $K_*$ is chosen larger than this constant.
+
+Between $t_-$ (where $S(t_-) = 2$) and the important time $t_0 \in J$ (where $S(t_0) < 1/2$), the total negative variation of $S$ inside $[1, 2]$ satisfies
+\[
+\int_{J \cap \{1 \le S \le 2,\, \dot S < 0\}} (-\dot S)\,dt \ge 1.
+\]
+On this slab, Lemma~\ref{lem:triple-scale}(ii) gives $|\dot S| \lesssim w$, while Lemma~\ref{lem:fast-bootstrap} and Lemma~\ref{lem:visit-inv} give $w \asymp w_* \gtrsim v^{3/4}$ and $L \asymp L_* \lesssim v^\eta$, so~\eqref{eq:inner-regime} holds everywhere on the slab and $w(1 + w L)^{-3} \asymp (-\dot S) \cdot (|\dot S|/w)^{-1} (1 + w_* L_*)^{-3} \gtrsim (-\dot S)(1 + w_* L_*)^{-3}$.
+Integrating gives~\eqref{eq:fast-slab-lower}.
+
+Finally, using $|\dot y| \asymp |p| \asymp w_*$, $w_* \lesssim v$, $w_* L_* \ge K_* \ge 1$, and~\eqref{eq:fast-integrals}, the binary-work integral over any subset of $J$ (even if the stopping time cuts off the pass, or over multiple disjoint subintervals) satisfies
+\[
+\int_{J \cap \{\text{work times for } C\}} v^{-6} D^{-4} |\dot y|\,dt
+\lesssim v^{-6} w_* \cdot \frac{w_*^2}{L_*^3}
+= \left(\frac{w_*}{v}\right)^6 \frac{1}{(w_* L_*)^3}
+\lesssim (1 + w_* L_*)^{-3},
+\]
+which combines with~\eqref{eq:fast-slab-lower} to yield~\eqref{eq:fast-work-charge}.
+\end{proof}
+
+\subsection{Non-fast visits}
+\label{sec:slow}
+
+\begin{proposition}[Non-fast visits pay a fixed positive constant]
+\label{prop:slow-charge}
+Let $J = [t_-, t_+]$ be a non-fast visit of $C$ containing an important time $t_0$.
+Then $L(t) \lesssim v^{-3/4}$ and $w(t) L(t) \lesssim 1$ throughout $J$, and the sum of the inner-slab and outer-slab cost integrals over $J$ is bounded below by a fixed positive constant $c_{\mathrm{slow}} > 0$ independent of $v$.
+\end{proposition}
+
+\begin{proof}
+We first check $L(t_0) \lesssim v^{-3/4}$ at the important time $t_0$:
+\begin{itemize}
+\item At a triple-stop state, $D(t_0) \lesssim_A v^{-2}$ and $|p(t_0)| \lesssim v$, so $L(t_0) \lesssim_A v^{-1} \ll v^{-3/4}$.
+\item At a binary-work state with $w(t_0) \ge v^{3/4}$, the failure of the fast condition gives $w(t_0) L(t_0) < K_*$, hence $L(t_0) \le K_* v^{-3/4}$.
+\item At a binary-work state with $w(t_0) < v^{3/4}$, the direct exclusion Proposition~\ref{prop:direct-excl}(iii) forces $D(t_0) \lesssim v^{-3/2}$, so $L(t_0) \lesssim v^{-1} + D(t_0) w(t_0) \lesssim v^{-3/4}$.
+\end{itemize}
+By Lemma~\ref{lem:visit-inv}, $|\bL(t) - \bL(t_0)| \lesssim v^{-6/5}$, so $L(t) \lesssim v^{-3/4}$ throughout $J$.
+Moreover, for every $t \in J$, if $w(t) \ge v^{3/4}$ then failure of the fast test gives $w(t) L(t) < K_*$, while if $w(t) < v^{3/4}$ then $w(t) L(t) \lesssim v^{3/4} \cdot v^{-3/4} = 1$; thus $w(t) L(t) = O(1)$ on all of $J$.
+
+By maximality of the visit, either $S(t_-) = 2$ or $Q(t_-) = q$.
+\begin{itemize}
+\item If $S(t_-) = 2$, then on the crossing from $S = 2$ to $S(t_0) < 1/2$,~\eqref{eq:inner-regime} holds (via $L \lesssim v^{-3/4}$) and $1 + w L = O(1)$, so
+\[
+\int_{J \cap \{1 \le S \le 2,\, \dot S < 0,\, \eqref{eq:inner-regime}\}} w(1 + w L)^{-3}\,dt
+\gtrsim \int_{J \cap \{1 \le S \le 2,\, \dot S < 0\}} (-\dot S)\,dt \ge 1.
+\]
+\item If $Q(t_-) = q$, choose one of the three smooth exterior distances $d_*(t)$ between $\{a, b', q_C\}$ that attains the minimum $Q(t_-) = q$ at entry, and follow it until the first time $t_1 \in (t_-, t_0)$ where $d_*(t_1) = 2q$ (which exists because $Q(t_0) > 4q$).
+On $[t_-, t_1]$, we have $q \le Q(t) \le d_*(t) \le 2q$, $S(t) \le 2$, $L(t) \lesssim v^{-3/4}$, and the outer-slab cost $C_1 W / q$ dominates $|\dot d_*(t)| / q$.
+Hence
+\[
+\int_{t_-}^{t_1} \frac{C_1 W(t)}{q}\,dt \ge \int_{t_-}^{t_1} \frac{\dot d_*(t)}{q}\,dt = \frac{2q - q}{q} = 1. \qedhere
+\]
+\end{itemize}
+\end{proof}
+
+\section{Assembly of the Proof and Obstruction to Six Bodies}
+\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the compact initial box bound $E \ge 1$ and time horizon $T_0 = E$, and fix all implicit constants ($C_E, C_1, C_2, C_V, C_R, C_D, C_0, c_W, C_W, C_x, c_D, c_V, C_{\mathrm{ext}}, C_{\mathrm{aim}}, K_*$) in terms of the masses, $E$, $T_0$, $c$, and $A$ large enough (or small enough for lower cutoffs) that every pre-stop trajectory starting in the box of size $E$ satisfies the corresponding bounds in Sections~\ref{sec:stopping}--\ref{sec:charging} for all sufficiently large $v$.
+Define a single nonnegative Borel measurable phase function $G_v : (\R^3)^5 \times (\R^3)^5 \to [0, \infty)$ supported strictly inside the conserved-quantity window $\mathcal{B}_E$ of~\eqref{eq:conserved-window} by summing, over all finitely many particle labelings (choices of designated triple, pair, exterior target, and dyadic shell indices within the explicit bounded domains of Propositions~\ref{prop:two-pairs}, \ref{prop:direct-excl}, \ref{prop:outer-slab}, and~\ref{prop:inner-slab}), fixed constant multiples of the corresponding Borel indicator-weighted costs:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item the directly negligible costs from Propositions~\ref{prop:two-pairs}(ii) and~\ref{prop:direct-excl} (normalized by a fixed constant $C_{\mathrm{dir}} \ge 1$ so that on the directly excluded regimes of Propositions~\ref{prop:two-pairs} and~\ref{prop:direct-excl}, $G_v(z)$ pointwise dominates both the binary work integrand $v^{-6} D^{-4} |\dot y_k|$ and, on triple-stop states with $D \asymp v^{-2}$, the rate $\delta^{-1} v^3$);
+\item the outer-boundary incoming slab cost $C_1 W / q$ on the Borel domain of Proposition~\ref{prop:outer-slab};
+\item the inner-boundary incoming slab cost $\Phi_{\mathrm{in}} = w(1 + w L)^{-3}$ restricted to the union of the three Borel instantaneous tests of Proposition~\ref{prop:inner-slab}.
+\end{enumerate}
+Each summand is Borel measurable, and its full phase-space integral over $(\R^3)^5 \times (\R^3)^5$ is finite and controlled by the shell integral bounds of Propositions~\ref{prop:two-pairs}, \ref{prop:direct-excl}, \ref{prop:outer-slab}, and~\ref{prop:inner-slab} (using energy conservation in $\mathcal{B}_E$ via Lemma~\ref{lem:inner-binary} near inner-binary collisions).
+By Propositions~\ref{prop:two-pairs}, \ref{prop:direct-excl}, \ref{prop:outer-slab}, and~\ref{prop:inner-slab},
+\[
+\lim_{v \to \infty} \int_{(\R^3)^5 \times (\R^3)^5} G_v(z)\,d\Gamma_{\mathrm{full}}(z) = 0.
+\]
+
+Now let $(q, u)$ be any stopped trajectory on $[0, T] \subseteq [0, E]$ starting from a prepared initial state in the compact box of size $E$ (with $v$ sufficiently large that $q = v^{2/5} \ge Q_0(m)$ and all large-$v$ inequalities of Sections~\ref{sec:direct}--\ref{sec:charging} hold).
+Then $(q(t), u(t)) \in \mathcal{B}_E$ for every $t \in [0, T]$, and by Section~\ref{sec:stopping}, either a triple stop or a binary stop occurs.
+\begin{itemize}
+\item \emph{Case A (Triple stop):} By Proposition~\ref{prop:triple-pay}, there is an interval $[T - \delta v^{-3}, T]$ of length $\delta v^{-3}$ on which the stopping triple has diameter $\le C_A v^{-2}$. If every time in this interval is covered by the direct exclusions of Propositions~\ref{prop:two-pairs}--\ref{prop:direct-excl} (including the two-close-pairs case and the straddling-pair replacement of Proposition~\ref{prop:two-pairs}(i)), then by the direct normalization in~(1) we have $\int_{T - \delta v^{-3}}^T G_v(q(t), u(t))\,dt \ge \int_{T - \delta v^{-3}}^T (\delta^{-1} v^3)\,dt = 1$. Otherwise, the interval contains an important time $t_0$ lying in some visit $J$ of that triple; by Proposition~\ref{prop:fast-charge}(ii), $J$ cannot be fast, so Proposition~\ref{prop:slow-charge} yields $\int_J G_v(q(t), u(t))\,dt \ge c_{\mathrm{slow}}$.
+\item \emph{Case B (Binary stop):} By Proposition~\ref{prop:binary-pay}, there exist a pair $\{i, j\}$, a third particle $k$, and a terminal interval $[a, T]$ such that the binary-work integral over $[a, T]$ for the triple $C = \{i, j, k\}$ is at least a fixed positive constant $c_1 > 0$.
+If any important time in $[a, T]$ lies in a non-fast visit $J$ of $C$, then Proposition~\ref{prop:slow-charge} already gives $\int_J G_v \ge c_{\mathrm{slow}}$.
+Otherwise, every time $t \in [a, T]$ is either covered directly by Propositions~\ref{prop:two-pairs}--\ref{prop:direct-excl}, or lies in one of the disjoint, at most countable family $\{J_m\}_{m \in \mathcal{M}}$ of fast visits of $C$.
+By Proposition~\ref{prop:fast-charge}(iv), the direct normalization in~(1), and countable additivity of the Lebesgue integral over the disjoint sets $\{J_m\}$,
+\begin{align*}
+c_1 &\le \int_a^T v^{-6} D^{-4} |\dot y|\,dt \\
+&\le \int_{[a, T] \setminus \bigcup_m J_m} G_v(q(t), u(t))\,dt + C_2 \sum_{m \in \mathcal{M}} \int_{J_m} G_v(q(t), u(t))\,dt \\
+&\le (1 + C_2) \int_0^T G_v(q(t), u(t))\,dt.
+\end{align*}
+\end{itemize}
+Thus in every case $\int_0^T G_v(q(t), u(t))\,dt \ge \min\bigl(1,\, c_{\mathrm{slow}},\, c_1 / (1 + C_2)\bigr) > 0$.
+Rescaling $G_v$ by the fixed constant $\max\bigl(1,\, c_{\mathrm{slow}}^{-1},\, (1 + C_2)/c_1\bigr)$ yields a Borel measurable phase cost sequence whose full phase-space integrals tend to $0$ while integrating to at least $1$ along every stopped trajectory from a prepared initial state in the box of size $E$.
+Applying Corollary~\ref{cor:reduction} completes the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{remark}[Why five bodies, and the obstruction at $N = 6$]
+\label{rem:six-bodies}
+A central structural use of the particle count $N = 5$ is the two-outer-vector angular-momentum volume estimate of Lemma~\ref{lem:two-outer} (alongside related five-body combinatorics: leaving exactly two exterior bodies outside an active triple, leaving a single particle after two tight pairs, and enabling the two-event backward-trace dichotomy~(E1)--(E2)).
+For $N = 5$, removing the active triple $C$ (which contributes one effective center) leaves two exterior bodies, forming three centers and therefore \emph{two} outer Jacobi vectors $(X, P)$ and $(Y, Z)$.
+Total angular-momentum conservation imposes a three-dimensional constraint $|X \times P + Y \times Z - a| \le H$, which removes three degrees of freedom across two vectors and produces the upper bounds $C V^3 H^3 R Q^2$ and $C V^4 H^3 B$ that cancel the growth of $V$ against the inner binary factor $V^{-5}$ in Propositions~\ref{prop:direct-excl}, \ref{prop:outer-slab}, and~\ref{prop:inner-slab}.
+
+For $N = 6$, three exterior bodies together with the triple center form four centers and \emph{three} outer Jacobi vectors, adding six phase-space dimensions with no additional conserved angular-momentum constraint.
+Consequently, the direct extension of the present volume estimates to $N = 6$ incurs an additional factor of order $V^6$ and does not yield a vanishing bound; extending almost-everywhere global existence to $N \ge 6$ requires controlling additional exterior degrees of freedom beyond the present method.
+\end{remark}
+
+\section{Lean~4 Formalization, Parameter Correspondence, Axiom Audit, and Trust Boundary}
+\label{sec:formalization}
+
+The complete proof of Theorem~\ref{thm:main}---together with symplectic Euler convergence (Proposition~\ref{prop:euler-conv}) and forward-interval canonical-path agreement (\texttt{Regular.on\us path})---is formally verified inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) over Mathlib in the public repository pinned at commit \nolinkurl{9f9652c82d9f9f5f19ca53dad8251969f47bb5d0}:
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines/tree/9f9652c82d9f9f5f19ca53dad8251969f47bb5d0/TruthMines/FiveBody}
+\end{center}
+The formalization consists of $181$ Lean~4 modules totaling $14{,}642$ lines under \nolinkurl{TruthMines/FiveBody/}, uses zero external verifiers or numerical certificates, and has no direct external Lean dependency beyond Mathlib (while the enclosing repository's Lake manifest also resolves unrelated packages for other modules in the repository).
+
+\subsection{Parameter correspondence between exposition and Lean~4}
+\label{sec:param-table}
+
+Sections~\ref{sec:occupation}--\ref{sec:assembly} present a self-contained expository proof using a single small exponent $\eta = 1/1000$, $q = v^{2/5}$, and $\epsilon = 1/20$, whereas the machine-checked Lean~4 development parameterizes all scales as integer powers of $k := 2^n$ (\texttt{scale n} in \texttt{ShellGrid.lean}), reserving separate margins for direct exclusions, incoming angular momentum, and the backward trace, together with minor threshold adjustments ($|p| \ge H/4$ or $L \le 2 K / H$ on the inner slab, $S \le 1$ for interior hits, and strict $K < w L$ for rapid visits).
+Table~\ref{tab:params} records the correspondence of principal scales.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence of principal scales between the exposition (Sections~\ref{sec:stopping}--\ref{sec:charging}) and the Lean~4 formalization in \texttt{TruthMines/FiveBody/} (with $k = 2^n$, $v = k^{2000}$).}
+\label{tab:params}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} @{}}
+\toprule
+Role & Exposition & Lean~4 value & Lean~4 source \\
+\midrule
+Base dyadic scale & $v \to \infty$ & $k = 2^n$, $v = k^{2000}$ & \texttt{ShellGrid.lean}, \texttt{ForwardNull.lean} \\
+Outer clearance threshold & $q = v^{2/5}$ & $Q = k^{800} = v^{2/5}$ & \texttt{VisitScale.lean}, \texttt{ForwardNull.lean} \\
+Fast momentum threshold & $v^{3/4}$ & $H = k^{1500} = v^{3/4}$ (slab uses $H/4$) & \texttt{VisitScale.lean}, \texttt{SlabScale.lean} \\
+Direct exclusion $D$ cutoff & $D \ge v^{-1+\eta}$ & $D \ge k^{-1996} = v^{-1 + 1/500}$ & \texttt{DirectScale.lean} \\
+Direct slow-$w$ cutoff & $D \gtrsim v^{-3/2},\, w \lesssim v^{3/4}$ & $D \ge k^{-3000},\, W \le F k^{1500}$ & \texttt{DirectScale.lean} \\
+Incoming slab angular cap & $L \lesssim v^\eta$ & $L \le k^{7} = v^{7/2000}$ & \texttt{SlabScale.lean}, \texttt{VisitScale.lean} \\
+Slow incoming angular cap & $L \lesssim v^{-3/4}$ & $L \le F k^{-1500} = F v^{-3/4}$ & \texttt{SlabScale.lean}, \texttt{EdgeScale.lean} \\
+Volume-only messenger speed & bounded $w$ & $\le k^{2}$ (backward trace for $> k^{2}$) & \texttt{EntryHistory.lean} \\
+Effective speed \& $\epsilon$-scale & $V$, $\epsilon = 1/20$, $B = C V^{1-\epsilon}$ & $V = r^{20}$ ($\max(1, |u_{\mathrm{bin}}|, |u_{\mathrm{third}}|, |u_a|, |u_{b'}|)$, comparable on $1 \le S \le 2$), outer spin $\le F r^{19}$ & \texttt{EffectiveSpeed.lean}, \texttt{SampleSlabs.lean}, \texttt{SlabCost.lean}, \texttt{TraceScale.lean} \\
+Triple-stop diameter & $A v^{-2}$ (enlarged $(A + 20c) v^{-2}$) & $2 A v^{-2}$ (enlarged $(2A + 6) v^{-2}$, $c = 1$) & \texttt{Parameters.lean}, \texttt{TripleCoverage.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Module architecture and axiom audit}
+\label{sec:lean-arch}
+
+Table~\ref{tab:lean-map} summarizes the correspondence between the sections of this paper and the machine-checked modules and declarations in namespace \nolinkurl{TruthMines.FiveBody}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper sections, Lean~4 modules, and declarations at pinned commit \nolinkurl{9f9652c82d9f9f5f19ca53dad8251969f47bb5d0} (all under namespace \texttt{TruthMines.FiveBody}).}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.36\textwidth} @{}}
+\toprule
+Lean~4 module(s) & Declaration(s) & Verified mathematical content \\
+\midrule
+\texttt{Global.lean}, \texttt{TwoSided.lean}, \texttt{BothDirections.lean} & \texttt{almost\us everywhere\us global}, \texttt{two\us sided}, \texttt{both\us ae}, \texttt{initial\us injective}, \texttt{Regular.reverse}, \texttt{Regular.join\us zero} & Theorem~\ref{thm:main}, initial-diagonal nullity, velocity-negation symmetry, and two-sided splicing at $t = 0$. \\
+\texttt{Convergence.lean}, \texttt{NewtonOccupation.lean}, \texttt{Lifetime.lean} & \texttt{Splitting.Segment.iterate\us bound}, \texttt{Splitting.Segment.converges}, \texttt{newton\us occupation}, \texttt{Regular.on\us path}, \texttt{forward\us of\us reaches}, \texttt{approaches\us of\us failure} & Section~\ref{sec:occupation}: symplectic Euler convergence (Proposition~\ref{prop:euler-conv}), forward-interval canonical-path agreement on $[0, T]$, occupation bound (Theorem~\ref{thm:occupation}), Proposition~\ref{prop:approaches}(i). \\
+\texttt{CollisionNull.lean}, \texttt{Reduction.lean} & \texttt{confined\us null}, \texttt{global\us of\us costs} & Proposition~\ref{prop:approaches}(ii) and forward-time reduction (Corollary~\ref{cor:reduction}; two-sided extension in row~1). \\
+\texttt{Payment.lean}, \texttt{PairDynamics.lean}, \texttt{Coverage.lean} & \texttt{Regular.payment}, \texttt{PairMass.particle\us crossing}, \texttt{Payment.charge} & Section~\ref{sec:stopping}: stopping alternatives, tidal-corrected binary work~\eqref{eq:binary-work}, and visit charging (Section~\ref{sec:charging}). \\
+\texttt{PhysicalVolumes.lean}, \texttt{PhysicalAimed.lean}, \texttt{PhysicalDirect.lean}, \texttt{PhysicalDouble.lean} & \texttt{PhaseChange.physical\us incoming}, \texttt{PhaseChange.physical\us aimed}, \texttt{PhaseChange.physical\us direct}, \texttt{PhaseChange.physical\us double} & Sections~\ref{sec:volumes}--\ref{sec:slabs}: physical-coordinate phase-space volume estimates for incoming, aiming, direct, and double-binary regimes. \\
+\texttt{HardCoverage.lean}, \texttt{TripleCoverage.lean} & \texttt{Sample.hard\us covered}, \texttt{Sample.triple\us covered} & Section~\ref{sec:direct}: direct exclusions, straddling-pair handling, and reduction to visits. \\
+\texttt{EntryHistory.lean}, \texttt{SampleSlabs.lean}, \texttt{VisitScale.lean} & \texttt{EntryConstants.history}, \texttt{Sample.slabs}, \texttt{visit\us scale} & Sections~\ref{sec:slabs}--\ref{sec:charging}: backward trace alternatives, inner/outer slab coverage, and large-scale visit parameter verification. \\
+\texttt{PhaseCost.lean}, \texttt{CostPays.lean}, \texttt{Pointwise.lean}, \texttt{ForwardNull.lean} & \texttt{PhaseChange.cost}, \texttt{PhaseChange.meas\us cost}, \texttt{PhaseChange.cost\us decay}, \texttt{PhaseChange.cost\us pays}, \texttt{global\us of\us pointwise}, \texttt{coverage\us eventually}, \texttt{five\us body\us forward} & Section~\ref{sec:assembly}: single measurable phase cost family, dyadic rounding, vanishing phase integral, and forward almost-everywhere global existence. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Building the entry point \texttt{lake build TruthMines.FiveBody.Global} at the pinned commit \nolinkurl{9f9652c82d9f9f5f19ca53dad8251969f47bb5d0} succeeds with zero errors and zero \texttt{sorry}, and static/compiled audit confirms zero banned constructs (\texttt{sorry}, custom \texttt{axiom}, \texttt{native\us decide}, \texttt{unsafe}, \texttt{implemented\us by}, or \texttt{admit}).
+Direct \texttt{\#print axioms} verification in Lean~4 reports strictly the three standard axioms:
+\begin{verbatim}
+'TruthMines.FiveBody.almost_everywhere_global' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'TruthMines.FiveBody.two_sided' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'TruthMines.FiveBody.five_body_forward' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'TruthMines.FiveBody.newton_occupation' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'TruthMines.FiveBody.Regular.on_path' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+
+\subsection{Explicit trust boundary and provenance}
+\label{sec:trust-boundary}
+
+A distinguishing feature of the formalization is that the top-level theorem statement \texttt{TruthMines.\allowbreak FiveBody.\allowbreak almost\us everywhere\us global} in \texttt{Global.lean} contains \emph{zero custom specification definitions}.
+An ASCII transcription of its Lean~4 statement is:
+\begin{verbatim}
+theorem almost_everywhere_global (m : Fin 5 -> R) (hm : forall i, 0 < m i) :
+  forall^m z : (Fin 5 -> EuclideanSpace R (Fin 3)) x
+               (Fin 5 -> EuclideanSpace R (Fin 3)),
+    exists q u : R -> Fin 5 -> EuclideanSpace R (Fin 3), (q 0, u 0) = z /\
+      forall t : R, Function.Injective (q t) /\ forall i,
+        HasDerivAt (fun s => q s i) (u t i) t /\
+        HasDerivAt (fun s => u s i)
+          (sum j in Finset.univ.erase i,
+            (m j / ||q t j - q t i|| ^ 3) smul (q t j - q t i)) t
+\end{verbatim}
+(rendered in ASCII above for typography; the verbatim Unicode source lives at lines~21--27 of \texttt{TruthMines/FiveBody/Global.lean}).
+Every symbol in this statement---\texttt{Fin 5}, \texttt{EuclideanSpace}, \texttt{MeasureTheory.ae} (\texttt{forall\^{}m} with respect to standard Lebesgue \texttt{volume} on the $30$-dimensional product space), \texttt{Function.Injective}, \texttt{HasDerivAt}, \texttt{Finset.univ.erase}, and Euclidean norm---comes directly from Lean~4 core or Mathlib.
+Hence the mathematical trust boundary for Theorem~\ref{thm:main} consists solely of the Lean~4 kernel and Mathlib's real-analysis and measure-theory libraries.
+
+Regarding scope: the top-level theorem \texttt{almost\us everywhere\us global} states existence of a global collision-free classical solution $(q, u)$ on $\R$ for almost every initial state.
+Forward-interval agreement of every regular segment on $[0, T]$ with the canonical symplectic Euler limit is formally verified by \texttt{Regular.on\us path} (and half-line time reversal from $[0, \infty)$ to $(-\infty, 0]$ by \texttt{Regular.reverse}); the general arbitrary-interval uniqueness and maximal-solution statement in Proposition~\ref{prop:unique} follows from \texttt{Regular.on\us path} together with the elementary unformalized time-reversal argument in Section~\ref{sec:occupation}.
+Likewise, the six-body discussion in Remark~\ref{rem:six-bodies} is expository and not formalized.
+The theorem does not address $N \ge 6$ (see Remark~\ref{rem:six-bodies}), nor does it quantify the Hausdorff dimension of the exceptional singular set.
+
+Finally, regarding attribution: Toru Tanaka acts solely as the human sponsor, project administrator, and submitter of this work.
+No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human prior to submission.
+AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

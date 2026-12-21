@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RelativeLehmer.Orbit
+public import TruthMines.Core.NumberTheory.TotallyPadic.Orbit
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset
 open scoped Classical
 attribute [local instance] primes_fact
 

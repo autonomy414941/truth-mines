@@ -1,5 +1,5 @@
 import TruthMines.SquarefulTriples.Radical
-import TruthMines.AbcCounting.Results
+import TruthMines.Core.NumberTheory.AbcCounting.RatioCount
 
 /-!
 # Large squarefree parts from the uniform radical count
@@ -8,7 +8,7 @@ The count is divided by `X²` when the height is `X⁴`. The estimate
 holds for any finite collection of labels above the threshold.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting Real
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

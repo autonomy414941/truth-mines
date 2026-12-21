@@ -1,6 +1,6 @@
 # Difference Triangle Sets, Cyclic Difference Families, and Higher-Order Staircase Code Memory Limits
 
-Pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`) of new extremal records, infinite recursive constructions, structural obstructions, and Higher-Order Staircase Code (HOSC) encoding memory limits for Difference Triangle Sets (DTSs), built on top of the reusable core engine `TruthMines/Core/DifferencePacking.lean`.
+Pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`) of new extremal records, infinite recursive constructions, structural obstructions, and Higher-Order Staircase Code (HOSC) encoding memory limits for Difference Triangle Sets (DTSs), built on top of the reusable core engine `TruthMines/Core/Combinatorics/DifferencePacking.lean`.
 
 ## Background and External Literature
 
@@ -17,7 +17,7 @@ Two concrete problems left open in Shehadeh et al. (2025) are advanced directly 
 
 ## Main Results
 
-### 1. Reusable Core Engine (`TruthMines/Core/DifferencePacking.lean`)
+### 1. Reusable Core Engine (`TruthMines/Core/Combinatorics/DifferencePacking.lean`)
 
 - **Mirror-Shift Bit-Packed Pure-Kernel Verifier (`checkNormalizedDTS`, `checkNormalizedDTSWithSum`, `checkPerfectDTS`, `checkPerfectDTSWithSum`)**: Initializes `curPos := 0, revMask := 1` at the zero mark of each ruler and processes each subsequent mark `m > curPos` with gap `g := m - curPos` via `stepDiffs := revMask <<< g`, testing `(usedMask &&& stepDiffs) == 0` before advancing `revMask' := stepDiffs ||| 1` and `usedMask' := usedMask ||| stepDiffs`. This performs $O(n k)$ multiprecision `Nat` shift and bitwise operations across an $(n, k)$-DTS, avoiding quadratic pair enumeration and `Finset` term trees in Lean's kernel without `native_decide`.
 - **First-Principles Soundness (`exists_dts_of_checkNormalizedDTS`, `exists_dts_with_sum_of_checkNormalizedDTSWithSum`, `exists_perfectDTS_of_checkPerfectDTS`, `exists_perfectDTS_with_sum_of_checkPerfectDTSWithSum`)**: Bit-level equivalence connecting `Nat.testBit` of shifted masks to pairwise difference disjointness across all previously verified rulers and marks.
@@ -50,7 +50,7 @@ Two concrete problems left open in Shehadeh et al. (2025) are advanced directly 
 
 | File | Role |
 | --- | --- |
-| `TruthMines/Core/DifferencePacking.lean` | Reusable $O(n k)$ mirror-shift `Nat` bitmask DTS verifier, soundness theorems, OOC and cyclic-DF bridges |
+| `TruthMines/Core/Combinatorics/DifferencePacking.lean` | Reusable $O(n k)$ mirror-shift `Nat` bitmask DTS verifier, soundness theorems, OOC and cyclic-DF bridges |
 | `TruthMines/DifferenceTriangleSets/Defs.lean` | `dtsMaxScope`, `IsOptimalScopeDTS`, `IsSimultaneousOptimalDTS`, layer sums, `hoscEncodingMemoryRatio` |
 | `TruthMines/DifferenceTriangleSets/LayerDualityAndLowerBounds.lean` | Symmetric layer duality, Laufer–Kløve `k ≥ 5` nonexistence, odd-`n` `k = 4` parity bound, `k = 3, 4, 5` sum-of-lengths lower bounds |
 | `TruthMines/DifferenceTriangleSets/WildKotzigCompositionAndHoscMemory.lean` | `SharplyTwoTransitiveFamily` (`AGL(1, 𝔽₄)`, `AGL(1, 𝔽₅)`), Wild–Kotzig–Turgeon Theorem 5 & Proposition 6, iterated HOSC memory ratios |

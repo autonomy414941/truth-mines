@@ -10,7 +10,7 @@ of controlled radical and height. The label is exactly the squarefree
 part of the triple, so the passage to triples is injective on labels.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting Real
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

@@ -1,0 +1,1114 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Superlinear Length of Laws for Symmetric Groups},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Pin}{\mathrm{Pin}}
+\newcommand{\pts}{\mathrm{pts}}
+\newcommand{\Endset}{\mathrm{endset}}
+\newcommand{\bulk}{\mathrm{bulk}}
+\newcommand{\core}{\mathrm{core}}
+\newcommand{\runs}{\mathrm{runs}}
+\newcommand{\per}{\mathrm{per}}
+\newcommand{\rest}{\mathrm{rest}}
+\newcommand{\loss}{\mathrm{loss}}
+\newcommand{\shadow}{\mathrm{shadow}}
+\newcommand{\haze}{\mathrm{haze}}
+\newcommand{\front}{\mathrm{front}}
+\newcommand{\trim}{\mathrm{trim}}
+\newcommand{\scarce}{\mathrm{scarce}}
+\newcommand{\outerset}{\mathrm{outer}}
+\newcommand{\key}{\mathrm{key}}
+\newcommand{\types}{\mathrm{types}}
+\newcommand{\block}{\mathrm{block}}
+\newcommand{\joint}{\mathrm{joint}}
+\newcommand{\need}{\mathrm{need}}
+\newcommand{\trials}{\mathrm{trials}}
+\newcommand{\cutoff}{\mathrm{cutoff}}
+\newcommand{\budget}{\mathrm{budget}}
+\newcommand{\horizon}{\mathrm{horizon}}
+\newcommand{\roof}{\mathrm{roof}}
+\newcommand{\thresh}{\mathrm{threshold}}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Superlinear Length of Laws for Symmetric Groups}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). The complete proof of Theorem~\ref{thm:main} is machine-checked inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) with no external verifiers and strictly the three standard Lean axioms in the public repository pinned at commit \nolinkurl{dbf5a216551b165097c3e316bec64f35270c0bde}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\alpha(N)$ denote the length of the shortest nontrivial freely reduced word $w \in F_2$ that is a law (group identity) for the symmetric group $S_N$.
+Previously, the best known lower bounds on $\alpha(N)$ were linear in $N$: $\alpha(N) \ge 2N - O(1)$ from Buskin's economical separability in free groups and $\alpha(N) \ge \frac{5}{2}N - O(1)$ due to Beker, Mili{\'c}evi{\'c}, and Mrazovi{\'c}, who highlighted the superlinearity of $\alpha(N)$ as an open problem.
+We prove unconditionally that $\alpha(N)$ grows superlinearly: for every integer $C \ge 0$, there exists an explicit threshold $N_0(C)$ such that every nontrivial two-variable law $w \in F_2$ for $S_N$ with $N \ge N_0(C)$ has reduced length $|w| > C N$.
+
+To refute a candidate law of length $n$ on $N$ points, it suffices to construct a deterministic edge-consistent labeling of the path $\{0,1,\dots,n\}$ using at most $N$ labels whose endpoints receive distinct labels.
+We first fold all sufficiently long $P$-periodic maximal runs into short wheels with bounded-depth junction trees that isolate all nonperiodic vertices.
+We then formulate an optimal packing problem balancing uncovered vertices against reusable subword supplies, whose optimality yields a global charging bound on maximal subword copies with differing flanking letters.
+Testing the optimal packing across a geometrically separated ladder of scale ranges via window pigeonhole and endpoint shadows forces every sufficiently short law to gain a fixed positive fraction $1/(7K)$ (where $K = 4(C+1)$) of periodic mass at a larger period; iterating this mass increment $7K + 1$ times reaches an impossibility.
+The resulting threshold $N_0(C)$ is finite and explicit, leaving the quantitative growth rate below Kozma and Thom's quasipolynomial upper bound $\exp(O((\log N)^4 \log\log N))$ open.
+The proof of the main superlinearity theorem is formally verified inside the Lean~4 kernel ($26$ modules, $2{,}754$ lines) using only standard Mathlib types in the main theorem statement and strictly the three standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 20B30; Secondary 20E05, 20F05, 68R15, 68V20.\\
+\noindent\textbf{Keywords:} Symmetric groups, group laws, subgroup separation, Stallings-type folding, periodic runs, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+Let $F_2$ be the free group on two generators.
+A nontrivial element $w \in F_2 \setminus \{1\}$ is called a \emph{two-variable law} (or \emph{identity}) for a group $G$ if $\varphi(w) = 1$ for every homomorphism $\varphi : F_2 \to G$.
+Writing $|w|$ for the length of the unique freely reduced word representing $w$, let $\alpha(N)$ denote the minimal length $|w|$ of a nontrivial two-variable law $w \in F_2$ for the symmetric group $S_N$ (for $N \ge 1$).
+Because a nonempty freely reduced word of length $n$ defines a nonclosed walk on the $n + 1$ vertices $\{0,1,\dots,n\}$ that can be completed to a pair of permutations whenever $n + 1 \le N$, the trivial lower bound $\alpha(N) \ge N$ holds for every $N \ge 1$.
+
+Understanding the asymptotic growth of $\alpha(N)$ is closely connected to quantitative residual finiteness of free groups and to the length of laws for finite groups more generally~\cite{thom2017,bradford_thom2019,bradford_thom2026}.
+On the upper-bound side, Kozma and Thom~\cite{kozma_thom2016}, building on the quasipolynomial diameter bound of Helfgott and Seress~\cite{helfgott_seress2014}, constructed nontrivial laws for $S_N$ showing that
+\[
+  \alpha(N) \le \exp\bigl(O((\log N)^4 \log\log N)\bigr).
+\]
+On the lower-bound side, however, every previously known bound was linear in $N$.
+Buskin's theorem on economical separability in free groups~\cite{buskin2009} yields $\alpha(N) \ge 2N - O(1)$.
+Recently, Beker, Mili{\'c}evi{\'c}, and Mrazovi{\'c}~\cite{beker2026} improved the multiplicative constant to $\alpha(N) \ge \frac{5}{2}N - O(1)$ and noted explicitly in Section~1 of~\cite{beker2026} that even the superlinearity of $\alpha(N)$ remained open.
+
+The main result of this paper resolves that question unconditionally.
+
+\begin{theorem}[Superlinear length of laws for $S_N$]
+\label{thm:main}
+For every $C \in \N$, there exists $N_0 \in \N$ such that for every $N \ge N_0$ and every nontrivial element $w \in F_2$ ($w \ne 1$) satisfying $\varphi(w) = 1$ for all homomorphisms $\varphi : F_2 \to S_N$, the freely reduced length $|w|$ satisfies
+\[
+  |w| > C N.
+\]
+\end{theorem}
+
+\begin{remark}[Quantitative subgroup separation in $F_2$]
+\label{rem:residual-finiteness}
+For $w \in F_2 \setminus \{1\}$, let $D_{F_2}(w)$ denote the minimal index $[F_2 : H]$ over all finite-index subgroups $H \le F_2$ (not required to be normal) with $w \notin H$; note that this differs from normal-subgroup (finite-quotient) residual finiteness growth considered in~\cite{bradford_thom2019}.
+As recalled in~\cite[(1.1)]{beker2026}, the coset action of $F_2$ on $F_2/H$ and the stabilizer of a point moved by a permutation action show that for every $n \ge 1$, $w$ is a law for $S_n$ if and only if $D_{F_2}(w) > n$, equivalently
+\[
+  D_{F_2}(w) = \min \{ N \ge 1 : w \text{ is not a law for } S_N \}.
+\]
+From this identity, Theorem~\ref{thm:main} is equivalent to $D_{F_2}(w) = o(|w|)$ as $|w| \to \infty$ (improving upon the linear bounds $D_{F_2}(w) \le \frac{1}{2}|w| + 2$ of~\cite{buskin2009} and $D_{F_2}(w) \le \frac{2}{5}|w| + O(1)$ of~\cite{beker2026}):
+\begin{itemize}[leftmargin=1.5em]
+\item Given $C \ge 1$ and $N_0 = N_0(C)$ from Theorem~\ref{thm:main}, any $w \in F_2 \setminus \{1\}$ either satisfies $D_{F_2}(w) \le N_0$ (so $D_{F_2}(w)/|w| \le N_0/|w|$) or else $M := D_{F_2}(w) - 1 \ge N_0$, in which case $D_{F_2}(w) > M$ implies that $w$ is a law for $S_M$ (using also $S_m \hookrightarrow S_M$ for $m \le M$) and Theorem~\ref{thm:main} gives $|w| > CM = C(D_{F_2}(w) - 1)$, hence $D_{F_2}(w)/|w| < 1/C + 1/|w|$.
+Taking $\limsup_{|w|\to\infty}$ yields $\limsup_{|w|\to\infty} D_{F_2}(w)/|w| \le 1/C$ for every $C \ge 1$, so $D_{F_2}(w) = o(|w|)$.
+\item Conversely, if $D_{F_2}(w) = o(|w|)$ and $w \in F_2 \setminus \{1\}$ is a law for $S_N$, then $D_{F_2}(w) > N$ while the linear baseline $|w| \ge N$ (Corollary~\ref{cor:short-path} via Lemma~\ref{lem:reading}) ensures $|w| \to \infty$ as $N \to \infty$; thus $N/|w| < D_{F_2}(w)/|w| \to 0$, giving $\alpha(N)/N \to \infty$.
+\end{itemize}
+Our Lean~4 formalization directly establishes Theorem~\ref{thm:main}; the reformulation in terms of $D_{F_2}(w)$ above is an unformalized consequence of the standard coset-action identity.
+\end{remark}
+
+\begin{remark}[Quantitative rate and open gap]
+\label{rem:rate}
+Our proof yields an explicit finite threshold $N_0(C)$ defined by a finite recursive ladder of height $D + 1 = 7K + 1$ with $K = 4(C+1)$ (Definition~\ref{def:ladder}).
+Each recursive level $t \mapsto t + 1$ iterates $\roof$ through exponential window counts $\types(m) = 4^{2m+1}$ and factorials $(\block(D,m))!$, while the recursion depth $D + 1$ grows linearly with $C$.
+Indeed, for $D \ge 1$, writing $r_s = \roof(D, P, F, s)$, we have $r_{s+1} \ge 4\,\block(D, 2r_s + 1) \ge 2^{r_s}$; since $r_0 = 1$ and $\trials(D, 2D, K)$ grows without bound with $C$, the threshold $N_0(C)$ dominates exponential towers of unbounded height and therefore grows non-elementarily in $C$, giving a very slow superlinear lower bound on $\alpha(N)$.
+Closing the wide gap between superlinear growth and Kozma--Thom's quasipolynomial upper bound $\exp(O((\log N)^4 \log\log N))$ remains open.
+\end{remark}
+
+\subsection{Overview of the proof}
+\label{sec:overview}
+
+Fix a target constant $C \in \N$, set $K = 4(C+1)$ and $D = 7K$, and suppose for contradiction that a freely reduced word $w$ of length $n > 0$ is a law for $S_N$ with $n \le CN$ and $N$ sufficiently large.
+Since $n \le CN$ and $N \ge 1$, we have $4(n+1) \le 4(CN + N) = KN$.
+To contradict the law hypothesis, we seek a deterministic labeling of the path $\{0,1,\dots,n\}$ using at most $N$ distinct labels such that $0$ and $n$ receive different labels; achieving cost at most $\frac{4}{K}(n+1) \le N$ suffices.
+The proof executes five stages:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textbf{Deterministic folding paths (Section~\ref{sec:paths}).}
+Any labeling $v : \N \to X$ of the vertices $\{0,\dots,n\}$ that is deterministic for both forward and reverse steps along $w$, uses at most $N$ labels on $\{0,\dots,n\}$, and satisfies $v(0) \ne v(n)$ can be completed to a pair of permutations in $S_N$ witnessing that $w$ is not a law (Lemma~\ref{lem:refute}).
+
+\item \textbf{Wheel folding of long periodic runs (Section~\ref{sec:wheels}).}
+For any period $P \ge 1$ and length cutoff $Q \ge (4K+2)KP$, every maximal $P$-periodic run $I$ of length at least $Q$ can be folded onto a cycle of length $q$ divisible by $P$ with $Kq \le |I|$ and with its entry and exit phases separated by more than $3P$.
+Attaching bounded-depth junction trees of depth $P$ at run endpoints preserves determinism even where two runs meet or overlap on fewer than $P$ letters, yielding a global valid labeling with $v(0) \ne v(n)$ that uses a reserve set $\mathcal{C}$ of size $K|\mathcal{C}| \le 2(n+1)$ on the periodic bulk $R = \per(w,n,P,Q)$ and leaves every vertex outside $R$ isolated (Proposition~\ref{prop:prepare}).
+
+\item \textbf{Reusable supplies, optimal packings, and the endpoint market (Section~\ref{sec:packing}).}
+A \emph{packing} $(A, c)$ assigns to pairwise disjoint subintervals $I \in A$ in $(0,n) \setminus R$ a locally deterministic labeling on $c$ labels whose exits never create cross-interval collisions.
+Combining $(A, c)$ with the wheel reserve $(v, \mathcal{C})$ refutes the law whenever $|\mathcal{C}| + |\rest(n,R,A)| + c \le N$ (Proposition~\ref{prop:combine}).
+Choosing $(A,c)$ to minimize $|\rest(n,R,A)| + Kc$ ensures $|\rest| + Kc \le n+1$ and bounds the total size of any competing packing of intervals that capture density $1/a$ of $\rest$ while dominating every intersected interval of $A$ by a factor $4a$ (Lemma~\ref{lem:budget}).
+Crucially, maximal subword copies (identical subwords whose flanking letters differ on both sides) have \emph{free ports}: exiting a copy leads to an endpoint with no matching transition in the reference copy, so copies mapping onto endpoint-disjoint targets inside a reference block of length $r$ form a valid supply of cost $r$ (Lemma~\ref{lem:supply-copies}).
+Greedy selection on endpoints produces an \emph{endpoint market} $B$ of total size $\sum_{J \in B} |J_\pts| \le 8aK(n+1)$ that meets an endpoint of every sufficiently available short span with an interval at least as long (Proposition~\ref{prop:market}).
+
+\item \textbf{Density extraction, separated scales, and window capture (Section~\ref{sec:capture}).}
+Passing to a multiplicity-$2$ subcover removes a small set $V$ so that every remaining uncovered vertex is $(n, 2D)$-thick (Lemma~\ref{lem:cover-sparse}).
+Across a collection $T$ of geometrically separated length scales ($2I_{\mathrm{hi}} < J_{\mathrm{lo}}$), the endpoint shadows of $A$ and $B$ sum to at most $12$ times the total scaled interval weight, so when $|T| = \trials(D, 2D, K)$ some scale $S \in T$ has small total haze (Lemma~\ref{lem:clear-scale}).
+If too many uncovered vertices survive outside $V$, boundary margins, run fronts, shadows, scarce windows, and the higher-period set $\outerset(S) = \per(w, n, P \cdot \block(D, S_{\mathrm{lo}})!, \lfloor S_{\mathrm{hi}}/4 \rfloor)$, then pigeonhole finds two nearby matching windows of radius $S_{\mathrm{lo}}$ at distance $d \le \block(D, S_{\mathrm{lo}})$.
+Because $d \mid P \cdot \block(D, S_{\mathrm{lo}})!$ and the left vertex avoids $\outerset(S)$, the matching lengths on both sides are strictly less than $\lfloor S_{\mathrm{hi}}/4 \rfloor$, creating a maximal copy of size in $[S_{\mathrm{lo}}, S_{\mathrm{hi}}]$ that can be transferred to a location avoiding any prescribed set of at most $(2M)^2$ vertices and therefore must be caught by the market $B$ inside $\haze(1, B, S)$---a contradiction (Lemma~\ref{lem:capture}).
+Hence, for a clear scale $S$ satisfying the test and budget conditions of Section~\ref{sec:descent}, if $D|\outerset(S) \setminus R| \le n + 1$, then $|\rest(n,R,A)| \le \frac{7}{D}(n+1) = \frac{1}{K}(n+1)$ (Proposition~\ref{prop:one-scale}).
+
+\item \textbf{Periodic mass obstruction and descending induction (Section~\ref{sec:descent}).}
+Whenever every scale $S \in T$ has $D|\outerset(S) \setminus R| \le n+1$, Proposition~\ref{prop:one-scale} gives $K|\rest| \le n+1$; together with $K|\mathcal{C}| \le 2(n+1)$ and $Kc \le n+1$, this forces $|\mathcal{C}| + |\rest| + c \le \frac{4}{K}(n+1) \le N$, refuting the law (Theorem~\ref{thm:no-law}).
+Conversely, any law must gain periodic mass by more than $\frac{1}{D}(n+1)$ at some larger period $\joint(P, D, S_{\mathrm{lo}})$.
+Choosing the scale thresholds backwards via a finite recursion of depth $D + 1$ yields a descending induction proving $D|\per(w, n, P, \thresh(D, K, t, P))| < (D + 1 - t)(n+1)$ for all $t \le D + 1$ and $P > 0$ satisfying $\thresh(D, K, t, P) \le n + 1$ (Theorem~\ref{thm:descent}).
+At $t = D + 1$ the right-hand side is $0$, an immediate contradiction.
+\end{enumerate}
+
+\section{Reduced Words, Deterministic Labelings, and Path Refutation}
+\label{sec:paths}
+
+We represent oriented letters of $F_2$ by the four-element alphabet $\mathcal{A} = \{0,1\} \times \{+,-\}$, equipped with the fixed-point-free involution $\overline{(c, +)} = (c, -)$, $\overline{(c, -)} = (c, +)$.
+A \emph{tape} is a function $w : \N \to \mathcal{A}$; we read its prefix of length $n \in \N$.
+We say that $w$ is \emph{reduced} on $[0, n)$ if $w(i+1) \ne \overline{w(i)}$ for every $i \in \N$ with $i + 1 < n$.
+
+Given permutations $\sigma_0, \sigma_1 \in S_N$ (acting on $\mathrm{Fin}\,N = \{0, \dots, N-1\}$), a sequence $x : \N \to \mathrm{Fin}\,N$ is a \emph{$(\sigma, w)$-walk} of length $n$ if for every $i < n$,
+\[
+  x(i+1) = \begin{cases}
+    \sigma_c(x(i)) & \text{if } w(i) = (c, +),\\
+    \sigma_c^{-1}(x(i)) & \text{if } w(i) = (c, -).
+  \end{cases}
+\]
+We say that $(w, n)$ is a \emph{law for $S_N$}, written $\mathrm{IsLaw}(w, n, N)$, if every $(\sigma, w)$-walk of length $n$ satisfies $x(0) = x(n)$.
+
+\begin{lemma}[Connection to $F_2$]
+\label{lem:reading}
+Let $L = [a_0, \dots, a_{n-1}]$ be a freely reduced word in $\mathcal{A}$, let $w : \N \to \mathcal{A}$ agree with $L$ on $\{0,\dots,n-1\}$, and let $x : \N \to \mathrm{Fin}\,N$ be a $(\sigma, w)$-walk of length $n$ for $\sigma = (\sigma_0, \sigma_1) \in S_N^2$.
+Define the homomorphism $\psi_\sigma : F_2 \to S_N$ sending generator $c \in \{0,1\}$ to $\sigma_c^{-1}$.
+Then
+\[
+  x(0) = \psi_\sigma(L)\bigl(x(n)\bigr).
+\]
+In particular, if $\varphi(L) = 1$ for every homomorphism $\varphi : F_2 \to S_N$, then $\mathrm{IsLaw}(w, n, N)$ holds.
+\end{lemma}
+
+\begin{proof}
+We induct on $n$.
+The case $n = 0$ is immediate.
+For $L = a_0 L'$, the induction hypothesis applied to $x'(i) = x(i+1)$ gives $x(1) = \psi_\sigma(L')(x(n))$.
+If $a_0 = (c, +)$, then $x(1) = \sigma_c(x(0))$, so $\psi_\sigma(a_0)(x(1)) = \sigma_c^{-1}(\sigma_c(x(0))) = x(0)$; if $a_0 = (c, -)$, then $x(1) = \sigma_c^{-1}(x(0))$, so $\psi_\sigma(a_0)(x(1)) = \sigma_c(\sigma_c^{-1}(x(0))) = x(0)$.
+Hence $\psi_\sigma(a_0 L')(x(n)) = \psi_\sigma(a_0)(\psi_\sigma(L')(x(n))) = x(0)$.
+\end{proof}
+
+We encode both forward and reverse transitions along the path $\{0,\dots,n\}$ via the step relation $\mathrm{Step}_{w,n}(i, a, j)$, which holds in precisely two cases:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{forward step:} $i < n$, $a = w(i)$, and $j = i + 1$;
+\item \emph{reverse step:} $j < n$, $a = \overline{w(j)}$, and $i = j + 1$.
+\end{itemize}
+Observe that $\mathrm{Step}_{w,n}(i, a, j)$ implies $\mathrm{Step}_{w,n}(j, \overline{a}, i)$, and $i, j \le n$ with $|i - j| = 1$.
+If $w$ is reduced on $[0, n)$, then steps from a given vertex with a given letter are unique: $\mathrm{Step}_{w,n}(i, a, j)$ and $\mathrm{Step}_{w,n}(i, a, l)$ imply $j = l$ (otherwise one is forward and one is reverse at $i = j+1$ or $i = l+1$, giving $w(i) = \overline{w(i-1)}$, contradicting reducedness).
+
+\begin{definition}[Valid labeling]
+\label{def:valid}
+A function $v : \N \to X$ into a set $X$ is \emph{valid} for $(w, n)$ if whenever $\mathrm{Step}_{w,n}(i, a, j)$, $\mathrm{Step}_{w,n}(k, a, l)$, and $v(i) = v(k)$, we also have $v(j) = v(l)$.
+\end{definition}
+
+\begin{lemma}[Refutation by valid labelings]
+\label{lem:refute}
+Suppose $v : \N \to X$ is valid for $(w, n)$ and satisfies $v(0) \ne v(n)$.
+If there exists a finite set $S \subseteq X$ with $|S| \le N$ such that $v(i) \in S$ for all $i \le n$, then $\mathrm{IsLaw}(w, n, N)$ is false.
+\end{lemma}
+
+\begin{proof}
+Since $|S| \le N$, choose an injection $e : S \hookrightarrow \mathrm{Fin}\,N$ and define $x(i) = e(v(\min(i, n)))$ for all $i \in \N$.
+Then for $i, j \le n$, we have $x(i) = x(j) \iff v(i) = v(j)$, and $x(0) \ne x(n)$.
+For each generator $c \in \{0, 1\}$, define a binary relation $r_c$ on $\mathrm{Fin}\,N$ by declaring $r_c(z, t)$ whenever there exist $i, j$ with $\mathrm{Step}_{w,n}(i, (c, +), j)$, $x(i) = z$, and $x(j) = t$.
+By validity of $v$, $r_c$ is functional: if $r_c(z, t_1)$ and $r_c(z, t_2)$, then $t_1 = t_2$.
+Applying validity to the reversed steps $\mathrm{Step}_{w,n}(j, (c, -), i)$, $r_c$ is also injective: if $r_c(z_1, t)$ and $r_c(z_2, t)$, then $z_1 = z_2$.
+Hence $r_c$ is the graph of a bijection between two finite subsets of $\mathrm{Fin}\,N$ of the same cardinality, which extends to a permutation $\sigma_c \in S_N$.
+By construction, for every $i < n$:
+if $w(i) = (c, +)$, then $\mathrm{Step}_{w,n}(i, (c,+), i+1)$ gives $\sigma_c(x(i)) = x(i+1)$;
+if $w(i) = (c, -)$, then $\mathrm{Step}_{w,n}(i+1, (c,+), i)$ gives $\sigma_c(x(i+1)) = x(i)$, i.e., $x(i+1) = \sigma_c^{-1}(x(i))$.
+Thus $x$ is a $(\sigma, w)$-walk with $x(0) \ne x(n)$, refuting $\mathrm{IsLaw}(w, n, N)$.
+\end{proof}
+
+\begin{corollary}[Linear baseline]
+\label{cor:short-path}
+If $w$ is reduced on $[0, n)$ with $n > 0$ and $n + 1 \le N$, then $\mathrm{IsLaw}(w, n, N)$ is false.
+In particular, every nontrivial law $(w, n)$ for $S_N$ satisfies $N \le n$.
+\end{corollary}
+
+\begin{proof}
+Take $v(i) = i$ and $S = \{0, 1, \dots, n\}$ in Lemma~\ref{lem:refute}.
+Step uniqueness for reduced words gives validity of $v$, while $0 \ne n$ and $|S| = n + 1 \le N$.
+\end{proof}
+
+\section{Periodic Runs and Wheel Folding}
+\label{sec:wheels}
+
+Throughout the remainder of the paper, subtraction on natural-number indices is truncated at zero ($\max(a - b, 0)$), whereas $|x - y|$ denotes the ordinary symmetric distance on $\N$.
+A \emph{span} is a pair of natural numbers $I = [I_{\mathrm{lo}}, I_{\mathrm{hi}}]$ representing the discrete interval $I_\pts = \{i \in \N : I_{\mathrm{lo}} \le i \le I_{\mathrm{hi}}\}$.
+We write $|I| = I_{\mathrm{hi}} - I_{\mathrm{lo}}$ for its edge length, $|I_\pts| = |I| + 1$ (when $I_{\mathrm{lo}} \le I_{\mathrm{hi}}$) for its vertex count, $\Endset(I) = \{I_{\mathrm{lo}}, I_{\mathrm{hi}}\}$, and $\bulk(A) = \bigcup_{I \in A} I_\pts$ for any finite set $A$ of spans.
+
+\begin{definition}[$P$-runs and periodic bulk]
+\label{def:runs}
+Let $w$ be a tape, $n \in \N$, and $P \ge 1$.
+A span $I$ is \emph{$P$-flat} if $w(i) = w(i + P)$ for every $i \in \N$ with $I_{\mathrm{lo}} \le i$ and $i + P < I_{\mathrm{hi}}$.
+A \emph{maximal $P$-run} in $[0, n]$ is a $P$-flat span $I$ with $I_{\mathrm{hi}} \le n$ and $I_{\mathrm{lo}} + P < I_{\mathrm{hi}}$ that is maximal with respect to inclusion:
+\begin{itemize}[leftmargin=1.5em]
+\item either $I_{\mathrm{lo}} = 0$ or $w(I_{\mathrm{lo}} - 1) \ne w(I_{\mathrm{lo}} - 1 + P)$;
+\item either $I_{\mathrm{hi}} = n$ or $w(I_{\mathrm{hi}} - P) \ne w(I_{\mathrm{hi}})$.
+\end{itemize}
+For any threshold $Q \in \N$, let $\runs(w, n, P, Q)$ denote the set of all maximal $P$-runs $I$ in $[0, n]$ with $|I| \ge Q$, and define the \emph{periodic bulk}
+\[
+  \per(w, n, P, Q) := \bulk\bigl(\runs(w, n, P, Q)\bigr).
+\]
+\end{definition}
+
+Observe that if $I$ is $P$-flat and $x, y \in [I_{\mathrm{lo}}, I_{\mathrm{hi}})$ satisfy $x \equiv y \pmod P$, then $w(x) = w(y)$.
+Every $P$-flat span $I$ with $I_{\mathrm{hi}} \le n$ and $I_{\mathrm{lo}} + P < I_{\mathrm{hi}}$ extends to a maximal $P$-run $J \supseteq I$ in $[0, n]$ by greedily shifting $I_{\mathrm{lo}}$ left and $I_{\mathrm{hi}}$ right.
+
+\begin{lemma}[Run overlap and core disjointness]
+\label{lem:run-total}
+Let $I$ and $J$ be maximal $P$-runs in $[0, n]$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $I_{\mathrm{lo}} + P \le J_{\mathrm{hi}}$ and $J_{\mathrm{lo}} + P \le I_{\mathrm{hi}}$, then $I = J$.
+\item Defining the \emph{core} $\core_P(I) := [I_{\mathrm{lo}}, I_{\mathrm{hi}} - P]$, the cores of distinct maximal $P$-runs are pairwise disjoint.
+Consequently, for any finite set $A$ of maximal $P$-runs in $[0, n]$,
+\[
+  \sum_{I \in A} |\core_P(I)| \le n + 1.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), suppose $I_{\mathrm{lo}} + P \le J_{\mathrm{hi}}$ and $J_{\mathrm{lo}} + P \le I_{\mathrm{hi}}$, and assume without loss of generality that $I_{\mathrm{lo}} < J_{\mathrm{lo}}$.
+Then $J_{\mathrm{lo}} > 0$, $I_{\mathrm{lo}} \le J_{\mathrm{lo}} - 1$, and $(J_{\mathrm{lo}} - 1) + P < I_{\mathrm{hi}}$, so $P$-flatness of $I$ implies $w(J_{\mathrm{lo}} - 1) = w(J_{\mathrm{lo}} - 1 + P)$, contradicting the left maximality of $J$.
+Thus $I_{\mathrm{lo}} = J_{\mathrm{lo}}$, and symmetrically $I_{\mathrm{hi}} = J_{\mathrm{hi}}$.
+
+For~(ii), if $t \in \core_P(I) \cap \core_P(J)$, then $I_{\mathrm{lo}} \le t \le J_{\mathrm{hi}} - P$ and $J_{\mathrm{lo}} \le t \le I_{\mathrm{hi}} - P$, so~(i) yields $I = J$.
+Since every core lies in $\{0, \dots, n\}$, summing their cardinalities gives at most $n + 1$.
+\end{proof}
+
+To fold a long $P$-run $I$ onto a short wheel without conflating its entry and exit zones, we select a wheel period $q$ that is a multiple of $P$ and keeps the remainder $|I| \bmod q$ strictly bounded away from $0$ and $q$ by more than $3P$.
+
+\begin{definition}[Wheel fitting and cutoff]
+\label{def:fits}
+For $P, K \in \N$, define
+\[
+  \cutoff(P, K) := (4K + 2)(KP).
+\]
+We say that a positive integer $q > 0$ \emph{fits} $(P, I)$ if $P > 0$, $P \mid q$, and
+\[
+  3P < |I| \bmod q < q - 3P.
+\]
+\end{definition}
+
+\begin{lemma}[Wheel period selection]
+\label{lem:choose-wheel}
+If $P > 0$, $K \ge 4$, and $|I| \ge \cutoff(P, K)$, then there exists $q \in \N$ fitting $(P, I)$ such that $Kq \le |I|$.
+\end{lemma}
+
+\begin{proof}
+Set $b = \lfloor |I| / (KP) \rfloor$, $r = |I| \bmod (KP) < KP$, and $q = (b - 1)P$.
+Since $|I| \ge (4K + 2)KP$, we have $b \ge 4K + 2$, so $q \ge (4K + 1)P$.
+Moreover,
+\[
+  |I| = r + KP \cdot b = (r + KP) + Kq.
+\]
+Since $K \ge 4$ and $r < KP$, we have $3P < KP \le r + KP < 2KP$ and
+\[
+  (r + KP) + 3P < (2K + 3)P \le (4K + 1)P \le q.
+\]
+Hence $|I| \bmod q = r + KP$ satisfies $3P < |I| \bmod q < q - 3P$, while $P \mid q$ and $Kq \le |I|$.
+\end{proof}
+
+\subsection{The pin-and-ray wheel labeling}
+\label{sec:pin-wheel}
+
+Let $A \subseteq \runs(w, n, P, Q)$ be a finite set of maximal $P$-runs, each equipped with a wheel period $q_I$ fitting $(P, I)$.
+Note that $3P < |I| \bmod q_I \le |I|$, so $|I| > 3P$ for every $I \in A$.
+By Lemma~\ref{lem:run-total}(i), distinct runs $I, J \in A$ overlap in fewer than $P$ letters: if $i \in I_\pts \cap J_\pts$, then $i$ lies within distance $< P$ of one endpoint of $I$ and the opposite endpoint of $J$.
+
+To define a globally deterministic labeling that folds each run $I \in A$ onto at most $q_I$ labels while keeping every vertex outside $\bulk(A)$ isolated, we work in the label space
+\[
+  \Pin := \bigl(\N \times \mathcal{A}^*\bigr) \;\sqcup\; \bigl(\mathrm{Span} \times \N\bigr),
+\]
+writing $\mathrm{tree}(x, s)$ for elements of the first summand (with $\mathrm{root}(x) := \mathrm{tree}(x, \varepsilon)$ for the empty word $\varepsilon$) and $\mathrm{mid}(I, z)$ for elements of the second summand.
+For any position $x \in \N$ and depth $t < P$, define the west and east $P$-letter lookup sequences around $x$:
+\[
+  \mathrm{west}_{w,P}(x, t) := \overline{w(x + P - 1 - t)}, \qquad
+  \mathrm{east}_{w,P}(x, t) := w(x - P + t).
+\]
+For any sequence $f : \N \to \mathcal{A}$ and $k \in \N$, define the list $\mathrm{ray}(f, k) \in \mathcal{A}^k$ recursively by $\mathrm{ray}(f, 0) = \varepsilon$ and $\mathrm{ray}(f, k+1) = f(k) \cdot \mathrm{ray}(f, k)$ (so the head of $\mathrm{ray}(f, k+1)$ is $f(k)$).
+
+For a run $I \in A$ with wheel period $q = q_I$ and remainder $d = |I| \bmod q$, define the phase $\mathrm{ph}_I(i) := (i - I_{\mathrm{lo}}) \bmod q \in \{0, \dots, q-1\}$ and the paint map $\mathrm{paint}_I : \{0, \dots, q-1\} \to \Pin$ by
+\[
+  \mathrm{paint}_I(z) := \begin{cases}
+    \mathrm{root}(I_{\mathrm{lo}} + z) & \text{if } z \le P,\\
+    \mathrm{root}(I_{\mathrm{hi}} - (d - z)) & \text{if } d - P \le z \le d,\\
+    \mathrm{tree}\bigl(I_{\mathrm{lo}},\,\mathrm{ray}(\mathrm{west}_{w,P}(I_{\mathrm{lo}}),\,q - z)\bigr) & \text{if } q - P \le z < q,\\
+    \mathrm{tree}\bigl(I_{\mathrm{hi}},\,\mathrm{ray}(\mathrm{east}_{w,P}(I_{\mathrm{hi}}),\,z - d)\bigr) & \text{if } d < z \le d + P,\\
+    \mathrm{mid}(I, z) & \text{otherwise.}
+  \end{cases}
+\]
+Because $3P < d < q - 3P$, the five phase bands $[0, P]$, $[d - P, d]$, $[q - P, q - 1]$, $(d, d + P]$, and the remaining interior phases are pairwise disjoint.
+Notice the geometric meaning of the four boundary bands around the two roots $I_{\mathrm{lo}}$ and $I_{\mathrm{hi}}$:
+\begin{itemize}[leftmargin=1.5em]
+\item As $i$ enters $I$ from $I_{\mathrm{lo}}$ (phases $0, 1, \dots, P$), $\mathrm{paint}_I$ uses the literal roots $\mathrm{root}(I_{\mathrm{lo}} + z)$.
+As $i$ approaches the wrap-around from below (phases $q - P, \dots, q - 1$), $\mathrm{paint}_I$ climbs the west ray $\mathrm{tree}(I_{\mathrm{lo}}, \mathrm{ray}(\mathrm{west}_{w,P}(I_{\mathrm{lo}}), q - z))$ of length $q - z \in \{1, \dots, P\}$ down to $\mathrm{root}(I_{\mathrm{lo}})$ at phase $0$.
+Since $I$ is $P$-periodic, the letters read backwards from $I_{\mathrm{lo}} + P$ to $I_{\mathrm{lo}}$ coincide with the letters read backwards from phase $q$ to $q - P$, so each step along the west ray pushes or pops the exact edge symbol.
+\item Symmetrically, phases $d - P, \dots, d$ use the literal roots $\mathrm{root}(I_{\mathrm{hi}} - (d - z))$ ending at $\mathrm{root}(I_{\mathrm{hi}})$, while phases $d + 1, \dots, d + P$ traverse the east ray $\mathrm{tree}(I_{\mathrm{hi}}, \mathrm{ray}(\mathrm{east}_{w,P}(I_{\mathrm{hi}}), z - d))$ of length $z - d \in \{1, \dots, P\}$.
+\end{itemize}
+Whenever two distinct runs $I, J \in A$ both contain a vertex $i \in I_\pts \cap J_\pts$, Lemma~\ref{lem:run-total}(i) implies that $i$ must lie within $< P$ of an endpoint of both runs (for instance, $I_{\mathrm{lo}} \le i < I_{\mathrm{lo}} + P$ and $J_{\mathrm{hi}} - P < i \le J_{\mathrm{hi}}$), so both $\mathrm{paint}_I(\mathrm{ph}_I(i))$ and $\mathrm{paint}_J(\mathrm{ph}_J(i))$ evaluate to the exact same literal root $\mathrm{root}(i)$.
+Thus the global labeling
+\[
+  v(i) := \begin{cases}
+    \mathrm{paint}_I(\mathrm{ph}_I(i)) & \text{if } i \in I_\pts \text{ for some } I \in A,\\
+    \mathrm{root}(i) & \text{if } i \notin \bulk(A)
+  \end{cases}
+\]
+is well-defined and agrees with $\mathrm{paint}_I(\mathrm{ph}_I(i))$ on every $I \in A$.
+
+\begin{proposition}[Wheel reserve labeling]
+\label{prop:prepare}
+Suppose $w$ is reduced on $[0, n)$ with $n > 0$, $P > 0$, $K \ge 4$, and $Q \ge \cutoff(P, K)$.
+Let $R = \per(w, n, P, Q)$.
+Then there exist a labeling $v : \N \to \Pin$ and a finite set $\mathcal{C} \subseteq \Pin$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $v$ is valid for $(w, n)$ and satisfies $v(0) \ne v(n)$;
+\item $K |\mathcal{C}| \le 2(n + 1)$;
+\item $v(i) \in \mathcal{C}$ for every $i \in R$;
+\item for every $i \notin R$ and every $j \in \N$, if $v(j) = v(i)$ then $j = i$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $A = \runs(w, n, P, Q)$.
+By Lemma~\ref{lem:choose-wheel}, every $I \in A$ admits a wheel period $q_I$ fitting $(P, I)$ with $K q_I \le |I|$.
+Construct $v : \N \to \Pin$ as above, and set
+\[
+  \mathcal{C} := \bigcup_{I \in A} \bigl\{ \mathrm{paint}_I(z) : 0 \le z < q_I \bigr\}.
+\]
+Property~(iii) holds immediately because $v(i) = \mathrm{paint}_I(\mathrm{ph}_I(i)) \in \mathcal{C}$ whenever $i \in I_\pts$.
+
+For~(ii), since each $I \in A$ has $|I| > 3P$, we have $|I| \le 2(|I| - P + 1) = 2 |\core_P(I)|$.
+Therefore, by Lemma~\ref{lem:run-total}(ii),
+\[
+  K |\mathcal{C}| \le \sum_{I \in A} K q_I \le \sum_{I \in A} |I| \le 2 \sum_{I \in A} |\core_P(I)| \le 2(n + 1).
+\]
+
+For~(iv), suppose $i \notin R = \bulk(A)$, so $v(i) = \mathrm{root}(i)$.
+If $v(j) = \mathrm{root}(i)$, either $j \notin R$ (giving $j = i$) or $j \in I_\pts$ for some $I \in A$ with $\mathrm{paint}_I(\mathrm{ph}_I(j)) = \mathrm{root}(i)$.
+By definition of $\mathrm{paint}_I$, the latter occurs only if $i = I_{\mathrm{lo}} + z \in I_\pts$ (for $z \le P$) or $i = I_{\mathrm{hi}} - (d - z) \in I_\pts$ (for $d - P \le z \le d$), both contradicting $i \notin \bulk(A)$.
+Hence $j = i$.
+The same inspection shows $v(0) \ne v(n)$: any $I \in A$ containing $0$ must satisfy $I_{\mathrm{lo}} = 0$, so $\mathrm{ph}_I(0) = 0$ and $v(0) = \mathrm{root}(0)$, while any $I \in A$ containing $n$ must satisfy $I_{\mathrm{hi}} = n$ (as $I_{\mathrm{hi}} \le n$), so $\mathrm{ph}_I(n) = d_I$ and $v(n) = \mathrm{root}(n)$; since $n > 0$, $\mathrm{root}(0) \ne \mathrm{root}(n)$.
+
+It remains to verify~(i): validity of $v$.
+Suppose $\mathrm{Step}_{w,n}(i, a, j)$, $\mathrm{Step}_{w,n}(k, a, l)$, and $v(i) = v(k)$.
+We distinguish three cases according to the common pin $v(i)$:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Case 1: $v(i) = \mathrm{mid}(I, z)$.}
+Then both $i, k \in I_\pts$ share the same interior phase $z \notin \{0, d_I\}$, so neither $i$ nor $k$ is an endpoint of $I$.
+Hence both $i$ and $k$ have their outgoing forward letter equal to $w(i) = w(k)$ (by $P$-flatness and $P \mid q_I$) and their reverse letter equal to $\overline{w(i-1)} = \overline{w(k-1)}$.
+By reducedness of $w$, the forward and reverse letters at $i$ cannot coincide, so both steps must be forward (giving $\mathrm{ph}_I(j) = (z+1)\bmod q_I = \mathrm{ph}_I(l)$) or both must be reverse (giving $\mathrm{ph}_I(j) = (z-1)\bmod q_I = \mathrm{ph}_I(l)$), whence $v(j) = v(l)$.
+
+\item \emph{Case 2: $v(i) = \mathrm{root}(x)$.}
+A vertex $i$ receives $\mathrm{root}(x)$ either because $i = x$, or because $i \in I_\pts$ wraps to phase $0 \le z \le P$ with $x = I_{\mathrm{lo}} + z$, or to phase $d_I - P \le z \le d_I$ with $x = I_{\mathrm{hi}} - (d_I - z)$.
+In all cases, any step $\mathrm{Step}_{w,n}(i, a, j)$ obeys a canonical exit rule determined purely by $(x, a)$:
+either there is a step $\mathrm{Step}_{w,n}(x, a, t)$ in the word (unique by reducedness) and $v(j) = v(t)$,
+or else no step with label $a$ leaves $x$ in the word and $v(j) = \mathrm{tree}(x, [a])$.
+Indeed, this is immediate if $i = x$; if $i \ne x$ then $i$ is an interior vertex of some $I \in A$ with $x \in I_\pts$ and $\mathrm{ph}_I(i) = \mathrm{ph}_I(x)$.
+For a forward step ($j = i + 1$, $a = w(i)$): if $x < I_{\mathrm{hi}}$ then $w(i) = w(x)$ by $P$-flatness and $\mathrm{ph}_I(i+1) = \mathrm{ph}_I(x+1)$, giving $\mathrm{Step}_{w,n}(x, a, x+1)$ and $v(j) = v(x+1)$; if $x = I_{\mathrm{hi}}$ then $a = w(I_{\mathrm{hi}} - P)$ and $v(j) = \mathrm{tree}(x, [a])$ on the east ray, while no step with label $a$ can leave $x = I_{\mathrm{hi}}$ because a forward step would require $w(I_{\mathrm{hi}}) = w(I_{\mathrm{hi}} - P)$ (contradicting right-maximality of $I$) and a reverse step would require $w(I_{\mathrm{hi}} - P) = \overline{w(I_{\mathrm{hi}} - 1)} = \overline{w(I_{\mathrm{hi}} - P - 1)}$ by $P$-flatness (contradicting reducedness of $w$).
+Symmetrically, for a reverse step ($i = j + 1$, $a = \overline{w(j)}$): if $x > I_{\mathrm{lo}}$ then $a = \overline{w(x - 1)}$ and $v(j) = v(x - 1)$; if $x = I_{\mathrm{lo}}$ then $a = \overline{w(I_{\mathrm{lo}} + P - 1)}$ and $v(j) = \mathrm{tree}(x, [a])$ on the west ray, while no step with label $a$ can leave $x = I_{\mathrm{lo}}$ by left-maximality of $I$ (for a reverse step) and $P$-flatness plus reducedness (for a forward step).
+Since the two alternatives are mutually exclusive and each uniquely fixes $v(j)$ from $(x, a)$, we conclude $v(j) = v(l)$.
+
+\item \emph{Case 3: $v(i) = \mathrm{tree}(x, b \cdot s)$ (nontrivial twig).}
+Every vertex on a west ray of $I$ (at $x = I_{\mathrm{lo}}$) or an east ray of $J$ (at $x = J_{\mathrm{hi}}$) has list length $t = |s| + 1 \in \{1, \dots, P\}$ equal to its distance from the root phase $0$ or $d$.
+If $t < P$, stepping back toward the root pops the head symbol $b$ (when $a = \overline{b}$) and yields $\mathrm{tree}(x, s)$, while stepping deeper pushes the next symbol $a$ and yields $\mathrm{tree}(x, a \cdot b \cdot s)$---again determined solely by $(x, b \cdot s, a)$, so $v(j) = v(l)$.
+If $t = P$, both $i$ and $k$ lie at depth $P$ on either a west ray of some run $I$ with $I_{\mathrm{lo}} = x$ or an east ray of some run $J$ with $J_{\mathrm{hi}} = x$.
+Crucially, a west ray and an east ray at the same root $x$ \emph{cannot coincide at depth $P$}: a west ray at $x = I_{\mathrm{lo}}$ requires $x < I_{\mathrm{hi}} \le n$, while an east ray at $x = J_{\mathrm{hi}}$ requires $0 \le J_{\mathrm{lo}} < x$, so $0 < x < n$.
+The head symbol at depth $P$ (index $t - 1 = P - 1$) of the west ray is $\mathrm{west}_{w,P}(x, P-1) = \overline{w(x)}$, whereas the head symbol at depth $P$ of the east ray is $\mathrm{east}_{w,P}(x, P-1) = w(x - 1)$.
+Since $0 < x < n$ and $w$ is reduced, $w(x) \ne \overline{w(x - 1)}$, hence $\overline{w(x)} \ne w(x - 1)$.
+Therefore $i$ and $k$ both lie on west rays at $x = I_{\mathrm{lo}} = J_{\mathrm{lo}}$ (forcing $I = J$ by Lemma~\ref{lem:run-total}(i), since $|I|, |J| > 3P$) or both lie on east rays at $x = I_{\mathrm{hi}} = J_{\mathrm{hi}}$ (again forcing $I = J$).
+In both subcases, $i$ and $k$ belong to the same run $I$ at the same interior phase ($q_I - P$ or $d_I + P$), and Case~1 gives $v(j) = v(l)$.
+\end{itemize}
+This completes the proof.
+\end{proof}
+
+\section{Reusable Supplies, Optimal Packings, and the Endpoint Market}
+\label{sec:packing}
+
+Having folded the long $P$-periodic runs into $\mathcal{C}$, we next cover parts of the remaining path using reusable local labelings whose cost is charged only once even when shared by many occurrences of the same subword.
+The guiding idea---paying once for the interior of a shared reference path while keeping entries and exits separated across walks---is inspired by the wire-reuse and amortized simulation strategy of OpenAI's preprint on Euclidean tensor geometry~\cite[\S\S13--15]{openai2026}; below we construct an exact, self-contained combinatorial implementation for labeled paths with no logical dependency on~\cite{openai2026}.
+
+\begin{definition}[Supplies and packings]
+\label{def:packing}
+Let $A$ be a finite set of spans and $c \in \N$.
+A \emph{supply} of cost $c$ on $A$, written $\mathrm{Supply}(w, n, A, c)$, is a function $u : \mathrm{Span} \times \N \to \N$ satisfying $u(I, i) < c$ whenever $I \in A$ and $i \in I_\pts$, such that for all $I, J \in A$, all $i \in I_\pts$, $k \in J_\pts$ with $u(I, i) = u(J, k)$, and all steps $\mathrm{Step}_{w,n}(i, a, j)$ and $\mathrm{Step}_{w,n}(k, a, l)$, either
+\[
+  j = l \qquad\text{or}\qquad \bigl(j \in I_\pts,\; l \in J_\pts,\text{ and } u(I, j) = u(J, l)\bigr).
+\]
+Given a reserved vertex set $R \subseteq \N$, a \emph{packing} $(A, c)$ for $(w, n, R)$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $0 < I_{\mathrm{lo}} \le I_{\mathrm{hi}} < n$ for every $I \in A$;
+\item the intervals $\{I_\pts : I \in A\}$ are pairwise disjoint;
+\item $I_\pts \cap R = \emptyset$ for every $I \in A$;
+\item $\mathrm{Supply}(w, n, A, c)$ holds.
+\end{enumerate}
+The \emph{uncovered set} of $(A, c)$ is
+\[
+  \rest(n, R, A) := \{0, 1, \dots, n\} \setminus \bigl(R \cup \bulk(A)\bigr).
+\]
+\end{definition}
+
+Note two elementary closure properties of supplies: restriction to a subset $B \subseteq A$ preserves cost $c$, and taking the union $A \cup B$ of supplies of costs $c$ and $b$ yields a supply of cost $c + b$ (by shifting the labels of $B \setminus A$ by $c$).
+In particular, $\mathrm{Supply}(w, n, \emptyset, 0)$ holds vacuously via the constant zero function $u \equiv 0$.
+
+\begin{proposition}[Combining a packing with the wheel reserve]
+\label{prop:combine}
+Let $(A, c)$ be a packing for $(w, n, R)$, and let $(v, \mathcal{C})$ satisfy conditions~\textup{(i)}, \textup{(iii)}, and~\textup{(iv)} of Proposition~\ref{prop:prepare} for $R$.
+If
+\[
+  |\mathcal{C}| + |\rest(n, R, A)| + c \le N,
+\]
+then $\mathrm{IsLaw}(w, n, N)$ is false.
+\end{proposition}
+
+\begin{proof}
+Let $u : \mathrm{Span} \times \N \to \N$ witness $\mathrm{Supply}(w, n, A, c)$.
+Define $y : \N \to \Pin \sqcup \N$ by setting $y(i) = \mathrm{inr}(u(I, i))$ if $i \in I_\pts$ for the unique $I \in A$ containing $i$, and $y(i) = \mathrm{inl}(v(i))$ if $i \notin \bulk(A)$.
+Because $v$ is isolated outside $R$ and $\bulk(A) \cap R = \emptyset$, any equality $v(j) = v(l)$ with either $j$ or $l$ in $\bulk(A)$ forces $j = l$, so $v(j) = v(l)$ always implies $y(j) = y(l)$.
+To check validity of $y$, let $\mathrm{Step}_{w,n}(i, a, j)$, $\mathrm{Step}_{w,n}(k, a, l)$, and $y(i) = y(k)$:
+\begin{itemize}[leftmargin=1.5em]
+\item If $i, k \in \bulk(A)$, say $i \in I_\pts$ and $k \in J_\pts$, then $u(I, i) = u(J, k)$.
+The supply property yields either $j = l$ (hence $y(j) = y(l)$) or $j \in I_\pts$, $l \in J_\pts$, $u(I, j) = u(J, l)$ (hence $y(j) = y(l)$).
+\item If $i, k \notin \bulk(A)$, then $v(i) = v(k)$, so validity of $v$ gives $v(j) = v(l)$, whence $y(j) = y(l)$.
+\end{itemize}
+Since every $I \in A$ lies strictly inside $(0, n)$, we have $0, n \notin \bulk(A)$, so $y(0) = \mathrm{inl}(v(0)) \ne \mathrm{inl}(v(n)) = y(n)$.
+Finally, every $i \in \{0, \dots, n\}$ maps into $\mathrm{inl}(\mathcal{C} \cup v(\rest(n,R,A))) \cup \mathrm{inr}(\{m \in \N : m < c\})$, a finite set of cardinality at most $|\mathcal{C}| + |\rest(n, R, A)| + c \le N$.
+Lemma~\ref{lem:refute} refutes $\mathrm{IsLaw}(w, n, N)$.
+\end{proof}
+
+\subsection{Optimal packings and the replacement budget}
+\label{sec:optimal-packing}
+
+For any integer weight $K \ge 1$, the empty packing $(\emptyset, 0)$ (witnessed by $u \equiv 0$) satisfies $|\rest(n, R, \emptyset)| + K \cdot 0 \le n + 1$.
+Hence we may choose a \emph{$K$-optimal packing} $(A, c)$ for $(w, n, R)$ minimizing the objective $|\rest(n, R, A)| + Kc$ over all packings; it automatically satisfies
+\begin{equation}
+\label{eq:best-bound}
+  |\rest(n, R, A)| + Kc \le n + 1.
+\end{equation}
+
+\begin{definition}[Gainful intervals and halo loss]
+\label{def:gain}
+For a finite set of spans $A$, a set of vertices $E \subseteq \N$, and $a \ge 1$, a span $J$ has \emph{$(A, E, a)$-gain} if:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $|J_\pts| \le a \, |J_\pts \cap E|$; and
+\item for every $I \in A$ with $I_\pts \cap J_\pts \ne \emptyset$, we have $4a |I_\pts| \le |J_\pts|$.
+\end{enumerate}
+For any span $J$ and $r \in \N$, let $J.\mathrm{grow}(r) := [J_{\mathrm{lo}} - r, J_{\mathrm{hi}} + r]$ (with truncated subtraction in $\N$), and define the \emph{halo loss}
+\[
+  \loss(a, J) := J.\mathrm{grow}\bigl(\lfloor |J_\pts| / (4a) \rfloor\bigr) \setminus J_\pts.
+\]
+\end{definition}
+
+When $J_{\mathrm{lo}} \le J_{\mathrm{hi}}$, adding $r = \lfloor |J_\pts|/(4a) \rfloor$ on each side increases the interval size by at most $2r$, so
+\begin{equation}
+\label{eq:lose-le}
+  4a \, |\loss(a, J)| \le 4a \cdot 2r = 2 \cdot (4a r) \le 2 |J_\pts|.
+\end{equation}
+
+\begin{lemma}[Replacement budget]
+\label{lem:budget}
+Let $(A, c)$ be a $K$-optimal packing for $(w, n, R)$, let $a \ge 1$, and let $(B, b)$ be any packing for $(w, n, R)$ such that every $J \in B$ has $(A, \rest(n, R, A), a)$-gain.
+Then
+\[
+  \sum_{J \in B} |J_\pts| \le 2 a K b.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $E = \rest(n, R, A)$, and let $A' = \{I \in A : I_\pts \cap \bulk(B) = \emptyset\}$.
+Then $(A' \cup B, c + b)$ is a valid packing for $(w, n, R)$.
+Every vertex $i \in \rest(n, R, A' \cup B)$ either lies in $E \setminus \bulk(B)$, or belonged to $I_\pts$ for some dropped interval $I \in A \setminus A'$ meeting some $J \in B$.
+In the latter case, the gain condition gives $4a |I_\pts| \le |J_\pts|$, so $|I| < |I_\pts| \le \lfloor |J_\pts|/(4a) \rfloor$; since $I_\pts$ meets $J_\pts$ and $i \notin J_\pts$, it follows that $i \in \loss(a, J)$.
+Thus
+\[
+  \rest(n, R, A' \cup B) \subseteq (E \setminus \bulk(B)) \cup \bigcup_{J \in B} \loss(a, J).
+\]
+By $K$-optimality of $(A, c)$,
+\[
+  |E| + Kc \le |\rest(n, R, A' \cup B)| + K(c + b) \le |E \setminus \bulk(B)| + \Bigl|\bigcup_{J \in B} \loss(a, J)\Bigr| + Kc + Kb.
+\]
+Using $|E| = |E \setminus \bulk(B)| + |\bulk(B) \cap E|$ and canceling $|E \setminus \bulk(B)| + Kc$, we obtain
+\[
+  |\bulk(B) \cap E| \le \Bigl|\bigcup_{J \in B} \loss(a, J)\Bigr| + Kb.
+\]
+Multiply by $2a$.
+Since the intervals of $B$ are pairwise disjoint and each satisfies $|J_\pts| \le a |J_\pts \cap E|$, we have $\sum_{J \in B} |J_\pts| \le a |\bulk(B) \cap E|$.
+Meanwhile, summing~\eqref{eq:lose-le} over $J \in B$ yields $4a |\bigcup_{J \in B} \loss(a, J)| \le 2 \sum_{J \in B} |J_\pts|$, i.e., $2a |\bigcup_{J \in B} \loss(a, J)| \le \sum_{J \in B} |J_\pts|$.
+Combining these inequalities gives
+\[
+  2 \sum_{J \in B} |J_\pts| \le 2a |\bulk(B) \cap E| \le \sum_{J \in B} |J_\pts| + 2aKb,
+\]
+and subtracting $\sum_{J \in B} |J_\pts|$ proves the lemma.
+\end{proof}
+
+\subsection{Maximal copies, free ports, and the endpoint market}
+\label{sec:market}
+
+To construct supplies of small cost, we exploit repeated subwords whose flanking letters differ on both sides.
+
+\begin{definition}[Maximal subword copy]
+\label{def:copy}
+Given spans $I, J$, write $\mathrm{shift}_{I, J}(i) := J_{\mathrm{lo}} + (i - I_{\mathrm{lo}})$.
+We say that $I$ is a \emph{copy} of $J$, written $\mathrm{Copy}(w, n, I, J)$, if:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $0 < I_{\mathrm{lo}} < I_{\mathrm{hi}} < n$, $0 < J_{\mathrm{lo}} < J_{\mathrm{hi}} < n$, and $|I| = |J|$;
+\item $w(x) = w(\mathrm{shift}_{I, J}(x))$ for all $x$ with $I_{\mathrm{lo}} \le x < I_{\mathrm{hi}}$;
+\item $w(I_{\mathrm{lo}} - 1) \ne w(J_{\mathrm{lo}} - 1)$ and $w(I_{\mathrm{hi}}) \ne w(J_{\mathrm{hi}})$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Free-port supply from maximal copies]
+\label{lem:supply-copies}
+Suppose $w$ is reduced on $[0, n)$, let $B$ be a finite set of spans, and let $u : B \to \mathrm{Span}$ be a map into targets inside $[d, d + r)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\mathrm{Copy}(w, n, I, u(I))$ holds for every $I \in B$;
+\item $d \le u(I)_{\mathrm{lo}}$ and $u(I)_{\mathrm{hi}} < d + r$ for every $I \in B$;
+\item the endpoint sets $\{\Endset(u(I)) : I \in B\}$ are pairwise disjoint (if $x \in \Endset(u(I)) \cap \Endset(u(J))$, then $I = J$).
+\end{enumerate}
+Then $\mathrm{Supply}(w, n, B, r)$ holds.
+\end{lemma}
+
+\begin{proof}
+Define $\tilde{u} : \mathrm{Span} \times \N \to \N$ by $\tilde{u}(I, i) := \mathrm{shift}_{I, u(I)}(i) - d$ for $I \in B$ and $i \in I_\pts$ (so $\tilde{u}(I, i) < r$ by~(ii)), and $\tilde{u}(I, i) := 0$ otherwise.
+The key observation is the \emph{exit property}: if $\mathrm{Copy}(w, n, I, J)$, $i \in I_\pts$, $j \notin I_\pts$, and $\mathrm{Step}_{w,n}(i, a, j)$, then $p := \mathrm{shift}_{I, J}(i) \in \Endset(J)$ and \emph{there is no $x$ with $\mathrm{Step}_{w,n}(p, a, x)$}.
+Indeed, if the step is forward, then $i = I_{\mathrm{hi}}$, $a = w(I_{\mathrm{hi}})$, and $p = J_{\mathrm{hi}}$: a forward step from $J_{\mathrm{hi}}$ with label $a$ would require $w(J_{\mathrm{hi}}) = w(I_{\mathrm{hi}})$ (violating Definition~\ref{def:copy}(iii)), while a reverse step from $J_{\mathrm{hi}}$ with label $a$ would require $\overline{w(J_{\mathrm{hi}} - 1)} = w(I_{\mathrm{hi}})$, which since $w(J_{\mathrm{hi}} - 1) = w(I_{\mathrm{hi}} - 1)$ contradicts reducedness at $I_{\mathrm{hi}} - 1$.
+The reverse exit at $i = I_{\mathrm{lo}}$ is completely symmetric.
+
+Now suppose $I, J \in B$, $i \in I_\pts$, $k \in J_\pts$ satisfy $\tilde{u}(I, i) = \tilde{u}(J, k)$---meaning $p := \mathrm{shift}_{I, u(I)}(i) = \mathrm{shift}_{J, u(J)}(k)$---and let $\mathrm{Step}_{w,n}(i, a, j)$ and $\mathrm{Step}_{w,n}(k, a, l)$:
+\begin{itemize}[leftmargin=1.5em]
+\item If $j \in I_\pts$ and $l \in J_\pts$, then the letter-matching condition transfers both steps to $\mathrm{Step}_{w,n}(p, a, \mathrm{shift}_{I,u(I)}(j))$ and $\mathrm{Step}_{w,n}(p, a, \mathrm{shift}_{J,u(J)}(l))$.
+By step uniqueness for reduced words, $\mathrm{shift}_{I,u(I)}(j) = \mathrm{shift}_{J,u(J)}(l)$, so $\tilde{u}(I, j) = \tilde{u}(J, l)$.
+\item It is impossible for exactly one of $j \in I_\pts$ and $l \in J_\pts$ to hold, since the interior step transfers to an $a$-step out of $p$ while the exiting step forbids any $a$-step out of $p$.
+\item If $j \notin I_\pts$ and $l \notin J_\pts$, then the exit property places $p \in \Endset(u(I)) \cap \Endset(u(J))$.
+By~(iii), $I = J$; since $\mathrm{shift}_{I, u(I)}$ is injective on $I_\pts$, we get $i = k$, and step uniqueness yields $j = l$.
+\end{itemize}
+Thus $\tilde{u}$ witnesses $\mathrm{Supply}(w, n, B, r)$.
+\end{proof}
+
+We now connect Lemma~\ref{lem:supply-copies} to the replacement budget of Lemma~\ref{lem:budget}.
+Given a $K$-optimal packing $(A, c)$ for $(w, n, R)$ and $a \ge 1$, call a span $I$ \emph{useful} for a target span $J$ if $\mathrm{Copy}(w, n, I, J)$ holds, $I_\pts \cap R = \emptyset$, and $I$ has $(A, \rest(n,R,A), a)$-gain.
+Call $J$ \emph{$r$-available} (with respect to $w, n, a, R, A$) if for every finite set $U \subseteq \N$ with $|U| \le r^2$, there exists a useful span $I$ for $J$ with $I_\pts \cap U = \emptyset$.
+Call a set of spans $B$ \emph{endpoint-disjoint} if the sets $\{\Endset(J) : J \in B\}$ are pairwise disjoint.
+
+\begin{lemma}[Local and global size bounds for available targets]
+\label{lem:global-bound}
+Let $(A, c)$ be a $K$-optimal packing for $(w, n, R)$, let $w$ be reduced on $[0, n)$, and let $a \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Local bound)} If $B$ is an endpoint-disjoint set of spans inside $[d, d + r)$ such that every $J \in B$ is $r$-available, then
+\[
+  \sum_{J \in B} |J_\pts| \le 2 a K r.
+\]
+\item \textup{(Global bound)} If $0 < M \le n + 1$ and $B$ is an endpoint-disjoint set of spans inside $[0, n]$ such that every $J \in B$ satisfies $|J_\pts| \le M$ and is $(2M)$-available, then
+\[
+  \sum_{J \in B} |J_\pts| \le 8 a K (n + 1).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), because $B$ is endpoint-disjoint inside $[d, d + r)$, the left endpoints $J_{\mathrm{lo}} \in [d, d + r)$ are distinct, so $|B| \le r$, and every $J \in B$ has $|J_\pts| \le r$.
+Enumerating $B$ sequentially, when choosing a useful copy $f(J)$ for the next $J \in B$, the union $U$ of all previously chosen copies has cardinality at most $(|B| - 1) r \le r^2$.
+Since $J$ is $r$-available, we can choose $f(J)$ useful for $J$ and disjoint from $U$.
+This produces an injection $f : B \to \mathrm{Span}$ whose image $f(B)$ consists of pairwise disjoint spans in $(0, n) \setminus R$ with $(A, \rest(n,R,A), a)$-gain.
+Applying Lemma~\ref{lem:supply-copies} to $f(B)$ with inverse target map $u(f(J)) = J$ shows that $(f(B), r)$ is a packing for $(w, n, R)$.
+By Lemma~\ref{lem:budget} and $|f(J)_\pts| = |J_\pts|$,
+\[
+  \sum_{J \in B} |J_\pts| = \sum_{I \in f(B)} |I_\pts| \le 2 a K r.
+\]
+
+For~(ii), partition $B$ into fibers $B_q := \{J \in B : \lfloor J_{\mathrm{lo}} / M \rfloor = q\}$ for $q \in \{0, \dots, \lfloor n/M \rfloor\}$.
+Every $J \in B_q$ satisfies $qM \le J_{\mathrm{lo}} \le J_{\mathrm{hi}} \le J_{\mathrm{lo}} + (M - 1) < qM + 2M$, so $B_q$ lies inside $[qM, qM + 2M)$.
+Applying~(i) with $r = 2M$ to each $B_q$ and summing over the $\lfloor n/M \rfloor + 1$ fibers yields
+\[
+  \sum_{J \in B} |J_\pts| \le \Bigl(\lfloor n/M \rfloor + 1\Bigr) \cdot 2 a K (2M) = 4 a K \Bigl(\lfloor n/M \rfloor M + M\Bigr) \le 4 a K \cdot 2(n + 1) = 8 a K (n + 1),
+\]
+using $M \le n + 1$.
+\end{proof}
+
+\begin{proposition}[Endpoint market]
+\label{prop:market}
+Let $(A, c)$ be a $K$-optimal packing for $(w, n, R)$, let $w$ be reduced on $[0, n)$, and let $a \ge 1$ and $0 < M \le n + 1$.
+Then there exists a finite set $B$ of spans such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\sum_{J \in B} |J_\pts| \le 8 a K (n + 1)$; and
+\item for every span $J$ inside $[0, n]$ with $|J_\pts| \le M$ that is $(2M)$-available, there exists $L \in B$ with $|J_\pts| \le |L_\pts|$ and $\Endset(J) \cap \Endset(L) \ne \emptyset$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal{V}_0$ be the finite set of all spans $J$ inside $[0, n]$ with $|J_\pts| \le M$ that are $(2M)$-available, and initialize a working set $\mathcal{V} := \mathcal{V}_0$ and $B := \emptyset$.
+Repeatedly pick an element $I \in \mathcal{V}$ maximizing $|I_\pts|$, add $I$ to $B$, and delete from $\mathcal{V}$ every span $J$ with $\Endset(J) \cap \Endset(I) \ne \emptyset$.
+The resulting set $B \subseteq \mathcal{V}_0$ is endpoint-disjoint and satisfies~(ii) by greedy maximality, while Lemma~\ref{lem:global-bound}(ii) gives~(i).
+\end{proof}
+
+\section{Density, Separated Scales, and Window Capture}
+\label{sec:capture}
+
+We now combine the optimal packing $(A, c)$ and its endpoint market $B$ with a multi-scale charging argument.
+For $r, x \in \N$, write $\mathrm{ball}_r(x) := \{y \in \N : |x - y| \le r\}$ (so $|\mathrm{ball}_r(x)| \le 2r + 1$).
+
+\begin{lemma}[Minimal-cover density extraction]
+\label{lem:cover-sparse}
+Let $n \in \N$, $a \ge 1$, and $E \subseteq \{0, \dots, n\}$.
+Call $x \in \N$ \emph{$(n, a)$-thick} in $E$ if every nonempty span $I$ with $I_{\mathrm{lo}} \le I_{\mathrm{hi}} \le n$ and $x \in I_\pts$ satisfies $|I_\pts| \le a \, |I_\pts \cap E|$.
+Then there exists a finite set $V \subseteq \N$ such that
+\[
+  a |V| \le 2(n + 1)
+\]
+and every $x \in E \setminus V$ is $(n, a)$-thick in $E$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal{B}$ be the set of all nonempty spans $I$ with $I_{\mathrm{lo}} \le I_{\mathrm{hi}} \le n$ such that $a |I_\pts \cap E| < |I_\pts|$.
+Choose a subset $\mathcal{S} \subseteq \mathcal{B}$ of minimum cardinality satisfying $\bulk(\mathcal{S}) = \bulk(\mathcal{B})$.
+We claim that every $x \in \N$ belongs to at most two intervals of $\mathcal{S}$: indeed, if $\mathcal{T} = \{I \in \mathcal{S} : x \in I_\pts\}$ is nonempty, pick $I \in \mathcal{T}$ minimizing $I_{\mathrm{lo}}$ and $J \in \mathcal{T}$ maximizing $J_{\mathrm{hi}}$; any $L \in \mathcal{T} \setminus \{I, J\}$ satisfies $L_\pts \subseteq I_\pts \cup J_\pts$, contradicting the minimality of $|\mathcal{S}|$.
+Setting $V := \bulk(\mathcal{S}) \cap E$, every $x \in E \setminus V$ avoids $\bulk(\mathcal{B})$ and is therefore $(n, a)$-thick in $E$.
+Moreover,
+\[
+  a |V| \le \sum_{I \in \mathcal{S}} a |I_\pts \cap E| \le \sum_{I \in \mathcal{S}} |I_\pts| = \sum_{x=0}^{n} \bigl|\{I \in \mathcal{S} : x \in I_\pts\}\bigr| \le 2(n + 1). \qedhere
+\]
+\end{proof}
+
+\subsection{Separated scales and endpoint shadows}
+\label{sec:scales}
+
+A finite set $T$ of spans is called \emph{separated} if $0 < S_{\mathrm{lo}} \le S_{\mathrm{hi}}$ for all $S \in T$, and for all distinct $I, J \in T$, either $2 I_{\mathrm{hi}} < J_{\mathrm{lo}}$ or $2 J_{\mathrm{hi}} < I_{\mathrm{lo}}$.
+By induction on $|T|$ (removing the span with largest right endpoint, after which every remaining span has right endpoint $\le \lfloor b/2 \rfloor$), any separated family $T$ with $S_{\mathrm{hi}} \le b$ for all $S \in T$ satisfies
+\begin{equation}
+\label{eq:sep-total}
+  \sum_{S \in T} S_{\mathrm{hi}} \le 2b.
+\end{equation}
+
+For any multiplier $b \in \N$, span $I$, and scale span $S$, define the \emph{shadow} of $I$ at scale $S$ by
+\[
+  \shadow(b, I, S) := \begin{cases}
+    \displaystyle\bigcup_{t \in \Endset(I)} \mathrm{ball}_{\min(S_{\mathrm{hi}},\, b|I_\pts|)}(t) & \text{if } S_{\mathrm{lo}} \le b|I_\pts|,\\
+    \emptyset & \text{otherwise,}
+  \end{cases}
+\]
+and for a finite set $A$ of spans define $\haze(b, A, S) := \bigcup_{I \in A} \shadow(b, I, S)$.
+Note that whenever a span $J$ satisfies $S_{\mathrm{lo}} \le |J_\pts| \le S_{\mathrm{hi}}$, $|J_\pts| \le b|I_\pts|$, and $\Endset(I) \cap J_\pts \ne \emptyset$, every vertex $i \in J_\pts$ lies within distance $|J_\pts| \le \min(S_{\mathrm{hi}}, b|I_\pts|)$ of that endpoint of $I$, and hence $i \in \shadow(b, I, S)$.
+
+\begin{lemma}[Shadow charging and clear scale]
+\label{lem:clear-scale}
+Let $T$ be a separated set of scale spans.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every span $I$ and $b \in \N$,
+\[
+  \sum_{S \in T} |\shadow(b, I, S)| \le 12 b |I_\pts|.
+\]
+Hence $\sum_{S \in T} |\haze(b, A, S)| \le 12 b \sum_{I \in A} |I_\pts|$ for every finite set $A$ of spans.
+\item Define $\trials(D, a, K) := D\bigl(12 \cdot 4a + 12 \cdot 8 a K\bigr) + 1$.
+If $(A, c)$ is a $K$-optimal packing for $(w, n, R)$, $B$ is an endpoint market as in Proposition~\ref{prop:market}, and $|T| = \trials(D, a, K)$, then there exists $S \in T$ such that
+\[
+  D\Bigl(|\haze(4a, A, S)| + |\haze(1, B, S)|\Bigr) \le n + 1.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), put $c_0 = b|I_\pts|$ and $T' = \{S \in T : S_{\mathrm{lo}} \le c_0\}$.
+Every $S \in T'$ has $r_S := \min(S_{\mathrm{hi}}, c_0) \ge 1$ (since $S_{\mathrm{lo}} \ge 1$), so $|\mathrm{ball}_{r_S}(t)| \le 2r_S + 1 \le 3 r_S$ and $|\shadow(b, I, S)| \le 2 \cdot 3 r_S = 6 r_S$.
+If $T' = \emptyset$, the sum is $0$.
+Otherwise let $S^* \in T'$ maximize $S_{\mathrm{hi}}$.
+For every $J \in T' \setminus \{S^*\}$, separation gives $2 J_{\mathrm{hi}} < S^*_{\mathrm{lo}} \le c_0$, so $J_{\mathrm{hi}} \le \lfloor c_0 / 2 \rfloor$.
+Applying~\eqref{eq:sep-total} to $T' \setminus \{S^*\}$ gives
+\[
+  \sum_{S \in T'} |\shadow(b, I, S)| \le 6 c_0 + 6 \sum_{J \in T' \setminus \{S^*\}} J_{\mathrm{hi}} \le 6 c_0 + 6 \cdot 2 \lfloor c_0 / 2 \rfloor \le 12 c_0.
+\]
+Summing over $I \in A$ yields the haze bound.
+
+For~(ii), since the spans of $A$ are pairwise disjoint in $[0, n]$, $\sum_{I \in A} |I_\pts| \le n + 1$, while Proposition~\ref{prop:market}(i) gives $\sum_{J \in B} |J_\pts| \le 8aK(n + 1)$.
+By~(i),
+\[
+  \sum_{S \in T} D\Bigl(|\haze(4a, A, S)| + |\haze(1, B, S)|\Bigr) \le D\bigl(12 \cdot 4a + 12 \cdot 8aK\bigr)(n + 1) < |T|(n + 1),
+\]
+so at least one $S \in T$ satisfies the claimed bound.
+\end{proof}
+
+\subsection{Boundary margins, window pigeonhole, and capture}
+\label{sec:capture-sub}
+
+For $M \in \N$, define the boundary margin $\trim(n, M) := \mathrm{ball}_M(0) \cup \mathrm{ball}_M(n)$ (which has cardinality at most $2(2M + 1)$) and the run front
+\[
+  \front(\mathcal{R}, M) := \bigcup_{I \in \mathcal{R}} \bigcup_{t \in \Endset(I)} \mathrm{ball}_M(t).
+\]
+If $P + 2D(2M + 1) \le Q$, then every $I \in \runs(w, n, P, Q)$ has $|\core_P(I)| = |I| - P + 1 \ge 2D(2M + 1)$, so Lemma~\ref{lem:run-total}(ii) yields
+\begin{equation}
+\label{eq:front-card}
+  D \cdot \bigl|\front(\runs(w, n, P, Q), M)\bigr| \le \sum_{I \in \runs(w, n, P, Q)} 2D(2M + 1) \le n + 1.
+\end{equation}
+
+We say that a position $x \in \N$ is \emph{ready} (for $n, a, M, R, A, S$) if:
+$M < x$ and $x + M < n$; $\mathrm{ball}_M(x) \cap R = \emptyset$; $x \notin \bulk(A)$; $x$ is $(n, a)$-thick in $\rest(n, R, A)$; and $x \notin \haze(4a, A, S)$.
+Suppose $R = \per(w, n, P, Q)$, and let $V$ be given by Lemma~\ref{lem:cover-sparse} applied to $E = \rest(n, R, A)$ with parameter $a$.
+Then every vertex $x \in \rest(n, R, A)$ avoiding $\trim(n, M)$, $\front(\runs(w, n, P, Q), M)$, $V$, and $\haze(4a, A, S)$ is ready (if some $j \in \mathrm{ball}_M(x)$ lay in $I_\pts$ for $I \in \runs(w, n, P, Q)$, then since $x \notin I_\pts$ an endpoint of $I$ would lie between $x$ and $j$, placing $x \in \front$).
+Moreover, if $x$ is ready and $I$ is a span containing $x$ with $\mathrm{Copy}(w, n, I, J)$ and $S_{\mathrm{lo}} \le |I_\pts| \le S_{\mathrm{hi}} \le M$, then $I$ is \emph{useful} for $J$:
+every vertex of $I$ lies in $\mathrm{ball}_M(x)$ and thus avoids $R$, thickness gives $|I_\pts| \le a |I_\pts \cap \rest(n, R, A)|$, and if any $I' \in A$ met $I$ with $|I_\pts| < 4a |I'_\pts|$, then since $x \notin I'_\pts$ an endpoint of $I'$ would lie in $I_\pts$, placing $x \in \shadow(4a, I', S) \subseteq \haze(4a, A, S)$, a contradiction.
+
+Next, for any radius $M \in \N$, define the centered window map $\key(w, M, x) : \{0, \dots, 2M\} \to \mathcal{A}$ by $\key(w, M, x)(i) := w(x - M + i)$, and set
+\begin{align*}
+  \types(M) &:= |\mathcal{A}|^{2M+1} = 4^{2M+1}, &
+  \block(D, m) &:= 2 D \, \types(m) + 1, \\
+  \joint(P, D, m) &:= P \cdot (\block(D, m))!, &
+  \need(M) &:= (2M)^2 (2M + 1),
+\end{align*}
+and
+\[
+  \scarce(w, M, E) := \bigl\{x \in E : |\{y \in E : \key(w, M, y) = \key(w, M, x)\}| \le \need(M)\bigr\}.
+\]
+Clearly $|\scarce(w, M, E)| \le \types(M) \, \need(M)$.
+
+\begin{lemma}[Near match and fresh window copies]
+\label{lem:patterns}
+Let $E \subseteq \{0, \dots, n\}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Near match)} If $n + 1 < D |E|$ and $\block(D, m) \le n + 1$, then there exist $x, y \in E$ with $x < y$, $y - x \le \block(D, m)$, and $\key(w, m, x) = \key(w, m, y)$.
+\item \textup{(Fresh copy)} If $y \in E \setminus \scarce(w, M, E)$ and $U \subseteq \N$ satisfies $|U| \le (2M)^2$, then there exists $z \in E$ with $\key(w, M, z) = \key(w, M, y)$ and $\mathrm{ball}_M(z) \cap U = \emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), let $L = \block(D, m) \le n + 1$, and consider the map $x \mapsto (\lfloor x/L \rfloor, \key(w, m, x))$ from $E$ into $\{0, \dots, \lfloor n/L \rfloor\} \times \mathcal{A}^{2m+1}$, a codomain of size $M_0 := (\lfloor n/L \rfloor + 1) \, \types(m)$.
+Since $(\lfloor n/L \rfloor + 1) L \le n + L \le 2(n + 1) < 2 D |E|$, if $|E| \le M_0$ then
+\[
+  2 D |E| \le (\lfloor n/L \rfloor + 1) \cdot 2 D \, \types(m) < (\lfloor n/L \rfloor + 1) L \le 2(n + 1),
+\]
+a contradiction.
+Hence $M_0 < |E|$, so by pigeonhole two distinct $x, y \in E$ share both $\lfloor x/L \rfloor = \lfloor y/L \rfloor$ (giving $|y - x| < L \le \block(D, m)$) and $\key(w, m, x) = \key(w, m, y)$.
+
+For~(ii), the union $\bigcup_{u \in U} \mathrm{ball}_M(u)$ has cardinality at most $|U|(2M + 1) \le (2M)^2(2M + 1) = \need(M)$, whereas $y \notin \scarce(w, M, E)$ implies $|\{z \in E : \key(w, M, z) = \key(w, M, y)\}| > \need(M)$.
+Any $z$ in the difference satisfies $\mathrm{ball}_M(z) \cap U = \emptyset$.
+\end{proof}
+
+A scale span $S$ has \emph{sufficient width} for $(D, P)$, written $\mathrm{Width}(D, P, S)$, if
+\[
+  0 < S_{\mathrm{lo}} < \lfloor S_{\mathrm{hi}} / 4 \rfloor \qquad\text{and}\qquad \joint(P, D, S_{\mathrm{lo}}) < \lfloor S_{\mathrm{hi}} / 4 \rfloor.
+\]
+For such a scale $S$, define the higher-period set
+\[
+  \outerset(w, n, D, P, S) := \per\bigl(w, n, \joint(P, D, S_{\mathrm{lo}}), \lfloor S_{\mathrm{hi}} / 4 \rfloor\bigr).
+\]
+
+\begin{lemma}[Window capture]
+\label{lem:capture}
+Let $B$ be an endpoint market as in Proposition~\ref{prop:market} for $(w, n, a, K, M, R, A)$, let $S$ satisfy $\mathrm{Width}(D, P, S)$ and $S_{\mathrm{hi}} \le M$, and let $E \subseteq \{0, \dots, n\}$ satisfy:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $n + 1 < D \, |E \setminus \scarce(w, M, E)|$ and $\block(D, S_{\mathrm{lo}}) \le n + 1$;
+\item every $i \in E$ is ready for $(n, a, M, R, A, S)$ and satisfies $i \notin \outerset(w, n, D, P, S)$.
+\end{enumerate}
+Then there exists $x \in E$ such that $x \in \haze(1, B, S)$.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:patterns}(i) to $E \setminus \scarce(w, M, E)$ with $m = S_{\mathrm{lo}}$ to obtain $x, y \in E \setminus \scarce(w, M, E)$ with $x < y$, $d := y - x \le \block(D, S_{\mathrm{lo}})$, and $\key(w, S_{\mathrm{lo}}, x) = \key(w, S_{\mathrm{lo}}, y)$.
+Then $1 \le d \le \block(D, S_{\mathrm{lo}})$, so $d \mid \joint(P, D, S_{\mathrm{lo}}) = P \cdot (\block(D, S_{\mathrm{lo}}))!$.
+
+Set $\ell = \lfloor S_{\mathrm{hi}}/4 \rfloor$ and $q = \joint(P, D, S_{\mathrm{lo}}) < \ell$.
+Since $x, y$ are ready, $\ell \le M < x$ and $y + \ell \le y + M < n$.
+We claim there exist minimal $b, f < \ell$ such that $w(x - b - 1) \ne w(y - b - 1)$ and $w(x + f) \ne w(y + f)$.
+Indeed, if $w(x - i - 1) = w(y - i - 1)$ for all $i < \ell$, then the span $[x - \ell, y]$ of length $y - x + \ell \ge \ell$ is $d$-flat (hence $q$-flat) inside $[0, n]$ and contains $x$; extending it to a maximal $q$-run places $x \in \per(w, n, q, \ell) = \outerset(w, n, D, P, S)$, contradicting~(ii).
+Symmetrically, if $w(x + i) = w(y + i)$ for all $i < \ell$, the span $[x, y + \ell]$ places $x \in \outerset(w, n, D, P, S)$, contradiction.
+Moreover, because $\key(w, S_{\mathrm{lo}}, x) = \key(w, S_{\mathrm{lo}}, y)$, we have $w(x + i) = w(y + i)$ for all $i \le S_{\mathrm{lo}}$, so $S_{\mathrm{lo}} \le f$.
+
+Consider the span $J := [x - b, x + f]$, which contains $x$ and lies inside $(0, n)$.
+Its vertex count satisfies
+\[
+  S_{\mathrm{lo}} \le b + f + 1 = |J_\pts| \le (\ell - 1) + (\ell - 1) + 1 < 2\ell \le S_{\mathrm{hi}} \le M.
+\]
+We claim that $J$ is $(2M)$-available.
+Let $U \subseteq \N$ satisfy $|U| \le (2M)^2$.
+Since $y \in E \setminus \scarce(w, M, E)$, Lemma~\ref{lem:patterns}(ii) gives $z \in E$ with $\key(w, M, z) = \key(w, M, y)$ and $\mathrm{ball}_M(z) \cap U = \emptyset$.
+Because $b + 1 \le \ell \le M$ and $f < \ell \le M$, the exact match and both flanking mismatches transfer verbatim from $y$ to $z$: setting $I := [z - b, z + f]$, we have $\mathrm{Copy}(w, n, I, J)$ (noting $f \ge S_{\mathrm{lo}} > 0$, so $z - b < z + f$).
+Since $z \in E$ is ready and $z \in I_\pts$ with $|I_\pts| = |J_\pts| \in [S_{\mathrm{lo}}, S_{\mathrm{hi}}]$, $I$ is useful for $J$.
+Moreover, every point of $I_\pts$ lies within distance $|I_\pts| \le M$ of $z$, so $I_\pts \subseteq \mathrm{ball}_M(z)$ is disjoint from $U$.
+Hence $J$ is $(2M)$-available.
+
+By Proposition~\ref{prop:market}(ii), there exists $L_0 \in B$ with $|J_\pts| \le |(L_0)_\pts|$ sharing an endpoint with $J$.
+Since $x \in J_\pts$ and $S_{\mathrm{lo}} \le |J_\pts| \le S_{\mathrm{hi}}$, this places $x \in \shadow(1, L_0, S) \subseteq \haze(1, B, S)$.
+\end{proof}
+
+\begin{proposition}[Single-scale density bound]
+\label{prop:one-scale}
+Let $R = \per(w, n, P, Q)$, let $(A, c)$ be a $K$-optimal packing for $(w, n, R)$, let $B$ be an endpoint market as in Proposition~\ref{prop:market} for $(w, n, 2D, K, M, R, A)$, let $S$ satisfy $\mathrm{Width}(D, P, S)$ and $S_{\mathrm{hi}} \le M$, and assume:
+\begin{align*}
+  \block(D, S_{\mathrm{lo}}) &\le n + 1, &
+  P + 2D(2M + 1) &\le Q,\\
+  2D(2M + 1) &\le n + 1, &
+  D \cdot \types(M)\,\need(M) &\le n + 1,\\
+  D\bigl(|\haze(8D, A, S)| + |\haze(1, B, S)|\bigr) &\le n + 1, &
+  D \, |\outerset(w, n, D, P, S) \setminus R| &\le n + 1.
+\end{align*}
+Then
+\[
+  D \, |\rest(n, R, A)| \le 7(n + 1).
+\]
+\end{proposition}
+
+\begin{proof}
+Put $G = \rest(n, R, A)$ and let $V \subseteq \N$ be given by Lemma~\ref{lem:cover-sparse} with $a = 2D$, so $2D |V| \le 2(n + 1)$ and hence $D |V| \le n + 1$.
+Define the excluded set
+\begin{align*}
+  X := {} &V \cup \trim(n, M) \cup \front(\runs(w, n, P, Q), M) \\
+          &\cup \bigl(\outerset(w, n, D, P, S) \setminus R\bigr) \cup \haze(8D, A, S) \cup \haze(1, B, S)
+\end{align*}
+and set $E := G \setminus X$.
+Every $i \in E$ lies in $G$ (hence outside $R$ and $\bulk(A)$) and avoids $X$; in particular, every $i \in E$ is ready for $(n, 2D, M, R, A, S)$, avoids $\outerset(w, n, D, P, S)$, and avoids $\haze(1, B, S)$.
+Therefore Lemma~\ref{lem:capture} forces
+\[
+  D \, |E \setminus \scarce(w, M, E)| \le n + 1.
+\]
+Since $|\scarce(w, M, E)| \le \types(M)\,\need(M)$, we obtain $D |E| \le 2(n + 1)$.
+On the other hand, summing the bounds on the six pieces of $X$---namely $D|V| \le n+1$, $D|\trim(n,M)| \le 2D(2M+1) \le n+1$, $D|\front(\runs(w,n,P,Q),M)| \le n+1$ by~\eqref{eq:front-card}, $D|\outerset \setminus R| \le n+1$, and $D(|\haze(8D,A,S)| + |\haze(1,B,S)|) \le n+1$---gives $D|X| \le 5(n+1)$.
+Since $G \subseteq E \cup X$, we conclude that $D|G| \le D|E| + D|X| \le 7(n + 1)$.
+\end{proof}
+
+\section{Periodic Mass Obstruction, Scale Ladder, and Descending Induction}
+\label{sec:descent}
+
+We now package the scale hypotheses and execute the descending induction that proves Theorem~\ref{thm:main}.
+
+\begin{definition}[Scale test and budget]
+\label{def:test}
+A finite set $T$ of scale spans is a \emph{$(D, K, P, M)$-test} if:
+$|T| = \trials(D, 2D, K)$, $T$ is separated, $M > 0$, and every $S \in T$ satisfies $\mathrm{Width}(D, P, S)$, $S_{\mathrm{hi}} \le M$, and $\block(D, S_{\mathrm{lo}}) \le M$.
+Define the \emph{budget}
+\[
+  \budget(M, D, K, P) := M + \cutoff(P, K) + P + 2D(2M + 1) + D \cdot \types(M)\,\need(M).
+\]
+\end{definition}
+
+\begin{theorem}[Periodic mass obstruction]
+\label{thm:no-law}
+Suppose $w$ is reduced on $[0, n)$ with $n > 0$, $P > 0$, $K \ge 4$, $D = 7K$, $T$ is a $(D, K, P, M)$-test, $\budget(M, D, K, P) \le Q \le n + 1$, and $4(n + 1) \le KN$.
+Let $R = \per(w, n, P, Q)$.
+If
+\[
+  D \, |\outerset(w, n, D, P, S) \setminus R| \le n + 1 \qquad \text{for every } S \in T,
+\]
+then $\mathrm{IsLaw}(w, n, N)$ is false.
+\end{theorem}
+
+\begin{proof}
+Let $(A, c)$ be a $K$-optimal packing for $(w, n, R)$ (satisfying~\eqref{eq:best-bound}).
+Since $0 < M \le \budget(M, D, K, P) \le Q \le n + 1$, Proposition~\ref{prop:market} produces an endpoint market $B$ with $a = 2D$, and Lemma~\ref{lem:clear-scale}(ii) selects $S \in T$ with $D(|\haze(8D, A, S)| + |\haze(1, B, S)|) \le n + 1$.
+The test conditions on $T$ (giving $\mathrm{Width}(D, P, S)$, $S_{\mathrm{hi}} \le M$, and $\block(D, S_{\mathrm{lo}}) \le M$), the haze bound from Lemma~\ref{lem:clear-scale}(ii), the assumed periodic mass gap $D|\outerset(w, n, D, P, S) \setminus R| \le n + 1$, and the budget inequality $\budget(M, D, K, P) \le Q \le n + 1$ together verify all hypotheses of Proposition~\ref{prop:one-scale}, yielding
+\[
+  7K \, |\rest(n, R, A)| = D \, |\rest(n, R, A)| \le 7(n + 1),
+\]
+whence $K |\rest(n, R, A)| \le n + 1$.
+Meanwhile, since $\cutoff(P, K) \le Q$, Proposition~\ref{prop:prepare} gives a wheel labeling $(v, \mathcal{C})$ for $R$ with $K |\mathcal{C}| \le 2(n + 1)$, and~\eqref{eq:best-bound} gives $Kc \le n + 1$.
+Adding these three inequalities yields
+\[
+  K\bigl(|\mathcal{C}| + |\rest(n, R, A)| + c\bigr) \le 4(n + 1) \le KN,
+\]
+so $|\mathcal{C}| + |\rest(n, R, A)| + c \le N$, and Proposition~\ref{prop:combine} refutes $\mathrm{IsLaw}(w, n, N)$.
+\end{proof}
+
+\begin{lemma}[Periodic monotonicity and density gap]
+\label{lem:gap}
+Let $w$ be a tape and $n \in \N$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $P \mid q < H \le Q$, then $\per(w, n, P, Q) \subseteq \per(w, n, q, H)$.
+\item Let $S$ satisfy $\mathrm{Width}(D, P, S)$ and $S_{\mathrm{hi}} \le Q$.
+If $D \, |\outerset(w, n, D, P, S)| < (j + 1)(n + 1)$ and $j(n + 1) \le D \, |\per(w, n, P, Q)|$, then
+\[
+  D \, |\outerset(w, n, D, P, S) \setminus \per(w, n, P, Q)| \le n + 1.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), every maximal $P$-run $I$ of length $\ge Q$ is $q$-flat (as $P \mid q$) of length $\ge H > q$, so it extends to a maximal $q$-run of length $\ge H$ containing $I_\pts$.
+For~(ii), since $P \mid \joint(P, D, S_{\mathrm{lo}}) < \lfloor S_{\mathrm{hi}}/4 \rfloor \le Q$, part~(i) gives $\per(w, n, P, Q) \subseteq \outerset(w, n, D, P, S)$.
+Thus $|\outerset \setminus \per| + |\per| = |\outerset|$; multiplying by $D$ and subtracting gives $D |\outerset \setminus \per| < n + 1$, hence $\le n + 1$.
+\end{proof}
+
+\begin{definition}[Recursive scale ladder and thresholds]
+\label{def:ladder}
+For $D, P \in \N$ and any function $F : \N \to \N$, define
+\[
+  \horizon(D, P, F, m) := 1 + m + \block(D, m) + \joint(P, D, m) + F\bigl(\joint(P, D, m)\bigr),
+\]
+and recursively define $\roof(D, P, F, t)$ for $t \in \N$ by
+\[
+  \roof(D, P, F, 0) := 1, \qquad \roof(D, P, F, t + 1) := 4 \, \horizon\bigl(D, P, F,\, 2 \, \roof(D, P, F, t) + 1\bigr).
+\]
+For $D, K \in \N$, define $\thresh(D, K, t, P)$ by recursion on $t \in \N$:
+\begin{align*}
+  \thresh(D, K, 0, P) &:= 0, \\
+  \thresh(D, K, t + 1, P) &:= \budget\Bigl(\roof\bigl(D, P, \thresh(D, K, t, \cdot), \trials(D, 2D, K)\bigr), D, K, P\Bigr).
+\end{align*}
+\end{definition}
+
+\begin{lemma}[Existence of recursive scale tests]
+\label{lem:tests}
+For all $D, K, P, t \in \N$, there exist a scale set $T$ and $M > 0$ such that $T$ is a $(D, K, P, M)$-test, $\budget(M, D, K, P) = \thresh(D, K, t + 1, P)$, and
+\[
+  \thresh\bigl(D, K, t, \joint(P, D, S_{\mathrm{lo}})\bigr) \le \lfloor S_{\mathrm{hi}} / 4 \rfloor \qquad \text{for every } S \in T.
+\]
+\end{lemma}
+
+\begin{proof}
+For any function $F : \N \to \N$ and $s \in \N$, induction on $s$ constructs a separated set $T_s$ of size $s$ with $\roof(D, P, F, s) > 0$ such that every $S \in T_s$ satisfies $\mathrm{Width}(D, P, S)$, $S_{\mathrm{hi}} \le \roof(D, P, F, s)$, $\block(D, S_{\mathrm{lo}}) \le \roof(D, P, F, s)$, and $F(\joint(P, D, S_{\mathrm{lo}})) \le \lfloor S_{\mathrm{hi}}/4 \rfloor$.
+At step $s \to s + 1$, let $m = 2 \, \roof(D, P, F, s) + 1$ and adjoin the new scale $S = [m, \roof(D, P, F, s + 1)]$:
+then $2 I_{\mathrm{hi}} \le 2 \, \roof(D, P, F, s) < m = S_{\mathrm{lo}}$ for all $I \in T_s$ (preserving separation and ensuring $S \notin T_s$), while $\lfloor S_{\mathrm{hi}}/4 \rfloor = \horizon(D, P, F, m)$ strictly exceeds $m$, $\block(D, m)$, and $\joint(P, D, m)$ and is at least $F(\joint(P, D, m))$.
+Taking $F = \thresh(D, K, t, \cdot)$, $s = \trials(D, 2D, K)$, and $M = \roof(D, P, F, s)$ proves the lemma.
+\end{proof}
+
+\begin{theorem}[Descending induction on periodic mass]
+\label{thm:descent}
+Suppose $w$ is reduced on $[0, n)$ with $n > 0$, $K \ge 4$, $D = 7K$, $4(n + 1) \le KN$, and $\mathrm{IsLaw}(w, n, N)$ holds.
+Then for all $t, j \in \N$ with $t + j = D + 1$, every $P > 0$ satisfying $\thresh(D, K, t, P) \le n + 1$ obeys
+\[
+  D \cdot \bigl|\per\bigl(w, n, P, \thresh(D, K, t, P)\bigr)\bigr| < j (n + 1).
+\]
+\end{theorem}
+
+\begin{proof}
+We induct on $t$ (generalizing over $P$ and $j$).
+When $t = 0$, we have $j = D + 1$, and because $\per(w, n, P, 0) \subseteq \{0, \dots, n\}$ has cardinality at most $n + 1$,
+\[
+  D \, |\per(w, n, P, 0)| \le D(n + 1) < (D + 1)(n + 1) = j(n + 1).
+\]
+Now assume the claim holds for $t$, and suppose for contradiction that for some $P > 0$ with $Q := \thresh(D, K, t + 1, P) \le n + 1$ and $t + 1 + j = D + 1$, we have
+\[
+  j(n + 1) \le D \, |\per(w, n, P, Q)|.
+\]
+By Lemma~\ref{lem:tests}, there exist a $(D, K, P, M)$-test $T$ with $\budget(M, D, K, P) = Q$ and
+\[
+  \thresh\bigl(D, K, t, \joint(P, D, S_{\mathrm{lo}})\bigr) \le \lfloor S_{\mathrm{hi}} / 4 \rfloor \le S_{\mathrm{hi}} \le M \le Q \le n + 1
+\]
+for every $S \in T$.
+Fix $S \in T$, and set $P' = \joint(P, D, S_{\mathrm{lo}}) > 0$ and $H = \lfloor S_{\mathrm{hi}} / 4 \rfloor$.
+Since $\thresh(D, K, t, P') \le H$, every maximal $P'$-run of length $\ge H$ also has length $\ge \thresh(D, K, t, P')$, so
+\[
+  \outerset(w, n, D, P, S) = \per(w, n, P', H) \subseteq \per\bigl(w, n, P', \thresh(D, K, t, P')\bigr).
+\]
+By the induction hypothesis at level $(t, j + 1, P')$,
+\[
+  D \, |\outerset(w, n, D, P, S)| \le D \, |\per(w, n, P', \thresh(D, K, t, P'))| < (j + 1)(n + 1).
+\]
+Since $S_{\mathrm{hi}} \le Q$, Lemma~\ref{lem:gap}(ii) yields $D \, |\outerset(w, n, D, P, S) \setminus \per(w, n, P, Q)| \le n + 1$ for every $S \in T$.
+Theorem~\ref{thm:no-law} then refutes $\mathrm{IsLaw}(w, n, N)$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Given $C \in \N$, set $K = 4(C + 1) \ge 4$, $D = 7K$, and
+\[
+  N_0(C) := \thresh(D, K, D + 1, 1).
+\]
+Let $N \ge N_0(C)$ and let $w \in F_2 \setminus \{1\}$ satisfy $\varphi(w) = 1$ for all homomorphisms $\varphi : F_2 \to S_N$.
+Let $w_{\mathrm{tape}}$ be the tape representation of the freely reduced word representing $w$, of length $n = |w| > 0$; then $w_{\mathrm{tape}}$ is reduced on $[0, n)$ and Lemma~\ref{lem:reading} gives $\mathrm{IsLaw}(w_{\mathrm{tape}}, n, N)$.
+By Corollary~\ref{cor:short-path}, $N \le n$.
+Suppose for contradiction that $n \le CN$.
+Since $n > 0$, we must have $N > 0$, and therefore
+\[
+  4(n + 1) \le 4(CN + 1) \le 4(CN + N) = 4(C + 1) N = KN.
+\]
+Moreover, $\thresh(D, K, D + 1, 1) = N_0(C) \le N \le n < n + 1$.
+Applying Theorem~\ref{thm:descent} with $t = D + 1$, $j = 0$, and $P = 1$ yields
+\[
+  D \cdot \bigl|\per\bigl(w_{\mathrm{tape}}, n, 1, N_0(C)\bigr)\bigr| < 0 \cdot (n + 1) = 0,
+\]
+which is impossible.
+Hence $|w| = n > CN$.
+\end{proof}
+
+\section{Lean~4 Formalization, Module Architecture, Axiom Audit, and Trust Boundary}
+\label{sec:formalization}
+
+The complete proof of Theorem~\ref{thm:main} is formally verified inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) over Mathlib in the public repository pinned at commit \nolinkurl{dbf5a216551b165097c3e316bec64f35270c0bde}:
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines/tree/dbf5a216551b165097c3e316bec64f35270c0bde/TruthMines/ShortLaw}
+\end{center}
+The formalization consists of $26$ Lean~4 modules totaling $2{,}754$ lines under \nolinkurl{TruthMines/ShortLaw/}, uses zero external verifiers or unverified certificates, and has no direct external Lean dependency beyond Mathlib (while the enclosing repository's Lake manifest also resolves unrelated packages for other modules in the repository).
+
+\subsection{Module architecture and axiom audit}
+\label{sec:lean-arch}
+
+Table~\ref{tab:lean-map} records the correspondence between the sections of this paper and all $26$ Lean~4 modules under namespace \nolinkurl{TruthMines.ShortLaw}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper sections, all $26$ Lean~4 modules, and principal declarations at pinned commit \nolinkurl{dbf5a216551b165097c3e316bec64f35270c0bde} (namespace \texttt{TruthMines.ShortLaw}).}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.33\textwidth} @{}}
+\toprule
+Lean~4 module(s) & Principal declaration(s) & Verified mathematical content \\
+\midrule
+\texttt{Paths.lean}, \texttt{Spans.lean} & \texttt{Reduced}, \texttt{IsLaw}, \texttt{Step}, \texttt{Valid}, \texttt{refute}, \texttt{Span}, \texttt{Apart} & Section~\ref{sec:paths}: reduced tapes, deterministic labelings, partial-bijection completion (Lemma~\ref{lem:refute}), span primitives. \\
+\texttt{Runs.lean}, \texttt{Wheel.lean}, \texttt{Pins.lean}, \texttt{System.lean}, \texttt{Germs.lean}, \texttt{Ordinary.lean}, \texttt{Bough.lean}, \texttt{Cycles.lean}, \texttt{Reserve.lean} & \texttt{Run}, \texttt{Run.overlap}, \texttt{cutoff}, \texttt{Fits}, \texttt{choose\us wheel}, \texttt{Pin}, \texttt{paint}, \texttt{Wheels.valid}, \texttt{run\us total}, \texttt{prepare} & Section~\ref{sec:wheels}: maximal $P$-runs and core disjointness (Lemma~\ref{lem:run-total}), wheel period selection (Lemma~\ref{lem:choose-wheel}), pin-and-ray wheel folding and reserve labeling (Prop.~\ref{prop:prepare}). \\
+\texttt{Supply.lean}, \texttt{Trade.lean}, \texttt{Copy.lean}, \texttt{Orders.lean}, \texttt{Packing.lean} & \texttt{Supply}, \texttt{Packing}, \texttt{combine}, \texttt{Best}, \texttt{Best.budget}, \texttt{Copy}, \texttt{supply\us of\us copies}, \texttt{Best.local\us bound}, \texttt{Best.global\us bound}, \texttt{market} & Section~\ref{sec:packing}: reusable supplies, reserve combination (Prop.~\ref{prop:combine}), optimal packing budget (Lemma~\ref{lem:budget}), free-port copies (Lemma~\ref{lem:supply-copies}), local/global bounds (Lemma~\ref{lem:global-bound}), endpoint market (Prop.~\ref{prop:market}). \\
+\texttt{Density.lean}, \texttt{Scales.lean}, \texttt{Margin.lean}, \texttt{Patterns.lean}, \texttt{Mismatch.lean}, \texttt{Capture.lean} & \texttt{small\us cover}, \texttt{cover\us sparse}, \texttt{Separated}, \texttt{shadow\us bound}, \texttt{clear\us scale}, \texttt{Ready}, \texttt{near\us match}, \texttt{fresh\us key}, \texttt{mismatch}, \texttt{capture}, \texttt{one\us scale} & Section~\ref{sec:capture}: density extraction (Lemma~\ref{lem:cover-sparse}), separated scales and shadows (Lemma~\ref{lem:clear-scale}), near matches and fresh copies (Lemma~\ref{lem:patterns}), capture (Lemma~\ref{lem:capture}), single-scale bound (Prop.~\ref{prop:one-scale}). \\
+\texttt{Obstruction.lean}, \texttt{Ladder.lean}, \texttt{Descent.lean}, \texttt{Laws.lean} & \texttt{Test}, \texttt{budget}, \texttt{no\us law}, \texttt{gap}, \texttt{roof}, \texttt{threshold}, \texttt{tests}, \texttt{descent}, \texttt{short\us path}, \texttt{cutoffLaw}, \texttt{superlinear}, \texttt{symmetric\us group\us laws} & Section~\ref{sec:descent} and Lemma~\ref{lem:reading} / Cor.~\ref{cor:short-path}: mass obstruction (Thm.~\ref{thm:no-law}), recursive ladder (Lemma~\ref{lem:tests}), descending induction (Thm.~\ref{thm:descent}), and Theorem~\ref{thm:main}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Building the entry point \texttt{lake build TruthMines.ShortLaw.Laws} at commit \nolinkurl{dbf5a216551b165097c3e316bec64f35270c0bde} succeeds with zero errors and zero \texttt{sorry}, and static source inspection confirms zero occurrences of banned constructs (\texttt{sorry}, custom \texttt{axiom}, \texttt{native\us decide}, \texttt{unsafe}, \texttt{implemented\us by}, \texttt{extern}, or \texttt{admit}) across all $26$ modules.
+Direct \texttt{\#print axioms} verification in Lean~4 reports strictly the three standard axioms:
+\begin{verbatim}
+'TruthMines.ShortLaw.symmetric_group_laws'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+'TruthMines.ShortLaw.superlinear'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+'TruthMines.ShortLaw.descent'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+'TruthMines.ShortLaw.no_law'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+'TruthMines.ShortLaw.prepare'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+'TruthMines.ShortLaw.refute'
+  depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+(formatted onto two lines per declaration above for page width).
+
+\subsection{Explicit trust boundary and provenance}
+\label{sec:trust-boundary}
+
+The top-level theorem statement \texttt{TruthMines.\allowbreak ShortLaw.\allowbreak symmetric\us group\us laws} (lines~116--119 of \nolinkurl{TruthMines/ShortLaw/Laws.lean}) contains \emph{zero custom specification definitions}.
+An ASCII transcription of its Lean~4 type signature is:
+\begin{verbatim}
+theorem symmetric_group_laws (C : Nat) :
+    exists N0 : Nat, forall N >= N0, forall w : FreeGroup Bool, w /= 1 ->
+      (forall sigma : Bool -> Equiv.Perm (Fin N), FreeGroup.lift sigma w = 1) ->
+      C * N < w.toWord.length
+\end{verbatim}
+(the verbatim Unicode statement appears at lines~116--119 of \nolinkurl{TruthMines/ShortLaw/Laws.lean}, followed by its proof at lines~120--128).
+Every symbol in this statement---\texttt{Nat}, \texttt{FreeGroup}, \texttt{Bool}, \texttt{Equiv.Perm}, \texttt{Fin}, \texttt{FreeGroup.lift}, \texttt{FreeGroup.toWord}, and \texttt{List.length}---comes directly from Lean~4 core or Mathlib.
+Note that \texttt{w.toWord} in Mathlib is the unique freely reduced word representing $w \in F_2$, so \texttt{w.toWord.length} is the standard reduced word length $|w|$, and \texttt{Bool -> Equiv.Perm (Fin N)} parametrizes all homomorphisms $F_2 \to S_N$ via \texttt{FreeGroup.lift} without restricting the generated subgroup.
+The proof terms are checked by the Lean~4 kernel and depend only on the three standard axioms listed above; the theorem statement uses standard Lean and Mathlib definitions, with no custom specification predicates, \texttt{native\us decide}, or external computational certificates.
+
+Regarding scope: as noted in Remarks~\ref{rem:residual-finiteness} and~\ref{rem:rate}, the formalization establishes Theorem~\ref{thm:main} with the explicit threshold \texttt{cutoffLaw C}; the non-elementary growth estimate for \texttt{cutoffLaw C} and the subgroup-index reformulation $D_{F_2}(w) = o(|w|)$ are mathematical consequences discussed here without formal verification.
+
+Finally, regarding attribution: Toru Tanaka acts solely as the human sponsor, project administrator, and submitter of this work.
+No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human prior to submission.
+AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
