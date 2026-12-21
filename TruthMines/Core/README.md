@@ -117,6 +117,8 @@
 | [Geometry/TorusSpectralDual.lean](Geometry/TorusSpectralDual.lean) | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
 | [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
 | [Geometry/SphericalBesselProfiles.lean](Geometry/SphericalBesselProfiles.lean) | MIT | Bochner positive semidefiniteness (`sphericalOmega_matrix_posSemidef`), dimension-generic quadratic-quartic and second-order Taylor remainder envelopes (`abs_taylor1_of_deriv2_le`, `abs_sphericalOmega_taylor1_sub_le`), ultraspherical integrals, odd-dimensional closed forms and tail bounds ($d \in \{3, 5, 7, 9, 11\}$), and alternating trigonometric Taylor envelopes through degree 12 |
+| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, and analytic Poincaré complete reducibility |
+| [Geometry/Lorentzian/](Geometry/Lorentzian/) | MIT | Smooth pseudo-Riemannian and Lorentzian metrics on Mathlib manifolds (`PseudoRiemannianMetric`, `LorentzianMetric`), Bel–Robinson observer superenergy, and dominant-energy inequalities |
 
 ### Information Theory
 
@@ -157,7 +159,7 @@
 | --- | --- | --- |
 | [MeasureTheory/WeakLimit.lean](MeasureTheory/WeakLimit.lean) | Apache-2.0 | Ultralimits of probability laws on varying spaces |
 | [MeasureTheory/OrthogonalHaar.lean](MeasureTheory/OrthogonalHaar.lean) | MIT | Haar probability measure and the orthogonal group action on Euclidean space |
-| [MeasureTheory/GaugeTheory/](MeasureTheory/GaugeTheory/README.md) | MIT | The compact special unitary groups and their bi-invariant Haar probability measures |
+| [MeasureTheory/GaugeTheory/](MeasureTheory/GaugeTheory/README.md) | MIT | Compact special unitary groups `SU(N)` with bi-invariant Haar probability measures, 4D finite-volume Wilson lattice geometry and Gibbs measures, infinite-volume lattice coordinates, and bounded-future gauge-invariant observables |
 | [Probability/ProbabilityMixtures.lean](Probability/ProbabilityMixtures.lean) | MIT | Equal mixtures of probability measures |
 | [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
@@ -173,6 +175,7 @@
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
 | [OperatorTheory/CoupledBlocks/Step.lean](OperatorTheory/CoupledBlocks/Step.lean) | Apache-2.0 | Coupled-block inductive steps (2-root and 3-root DFT splitting in $I_1^{(3)}$) |
 | [OperatorTheory/CoupledBlocks/Tower.lean](OperatorTheory/CoupledBlocks/Tower.lean) | Apache-2.0 | Coupled-block towers, Hilbert embeddings into $\ell^2$, SOT limit operators, and $(T^2, T^3)$-transitivity (`Tower.no_invariant_subspace_of_sq_and_cube`) |
+| [OperatorTheory/OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) | MIT | Osterwalder–Schrader Hilbert completion, bounded-orbit contractivity, reflection-positive transfer quantization and semigroups, Koopman `L²(μ)` pullback, cyclic spectral reconstruction, and vacuum spectral gap / exponential temporal clustering equivalence |
 
 ### Verification and Pure-Kernel Certificate Engines
 
@@ -235,6 +238,7 @@
 | [NumberTheory/TotallyPadic/Hensel.lean](NumberTheory/TotallyPadic/Hensel.lean) | Hensel residue lifting for the Petsche–Stacy fiber polynomial $X^p - X - pb$ (`fiberPoly`, `fiber_degree`, `fiber_ne`, `norm_lt_one_iff_residue_zero`, `norm_one_of_residue`, `lift_residue`, `includeInt`, `norm_includeInt`, `split_fiber`) |
 | [NumberTheory/TotallyPadic/Local.lean](NumberTheory/TotallyPadic/Local.lean) | Single-point local Weil height (`localHeight`, `mean_local`, `local_high`, `local_low`, `local_eq`), non-archimedean Frobenius gain and relative height lower bound (`coeff_le`, `scale_powers`, `local_gain_iterate`, `relative_lower`), and $p$-adic chordal metric with power amplification (`chord`, `chord_nonneg`, `chord_le`, `normalize`, `max_power`, `truncate`, `amplify`) |
 | [NumberTheory/Automorphic/](NumberTheory/Automorphic/README.md) | Local and adelic matrix groups, Iwasawa decomposition over valuation rings (`iwasawaDecomposition`, `finitePlace_iwasawa`), spherical fixed vectors, Satake parameter data, and rank-one compatibility with Core Hecke Euler factors. |
+| [NumberTheory/EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) | Continuous `H¹` inflation–restriction and Galois descent on elliptic Weierstrass points, canonical Kummer exact sequence, invariant rational local Euler factors, `Γ₀(N)` cusp orbits and widths, and weight-2 Manin symbols, integral cuspidal boundary, and unramified Hecke operators and relations |
 
 #### Public Entry-Point Map for Large Apache-2.0 Number Theory Libraries (~2,180 files)
 

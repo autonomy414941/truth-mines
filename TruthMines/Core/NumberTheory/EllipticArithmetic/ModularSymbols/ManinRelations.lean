@@ -640,10 +640,6 @@ theorem maninCusp_inversion : (maninCuspAt projectiveModularS).val = ((0 : ℝ) 
   rw [psl_smul, smul_infty_eq_ite]
   simp [coe_S]
 
-#print axioms modularFreeProductEquiv
-#print axioms maninRelations_iff
-#print axioms maninRelations_subgroup_iff
-
 end
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic

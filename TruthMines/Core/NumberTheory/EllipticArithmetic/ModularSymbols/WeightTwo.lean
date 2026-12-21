@@ -356,8 +356,6 @@ theorem weightTwoGamma0ManinEquiv_edge (N : ℕ) (g : P) :
   simpa only [weightTwoGamma0ManinEquiv, weightTwoCuspEdge_eq_mk] using
     weightTwoManinEquiv_edge (Gamma0Projective N) g
 
-#print axioms weightTwoManinEquiv
-
 end
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic

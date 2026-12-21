@@ -609,10 +609,6 @@ theorem cuspOrbitHecke_closed (N n : ℕ) [NeZero N] (hn : 0 < n)
   intro r _
   simp only [rot, dite_eq_left (Nat.mem_divisors.mp r.property).1]
 
-#print axioms weightTwoCuspBoundary_shortExact
-#print axioms weightTwoCuspBoundary_hecke
-#print axioms cuspOrbitHecke_closed
-
 end
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic

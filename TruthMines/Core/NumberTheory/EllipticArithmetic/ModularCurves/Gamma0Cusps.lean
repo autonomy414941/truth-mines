@@ -707,12 +707,4 @@ theorem gamma0Cusp_widthInfty_eq_orbitWidth (N : ℕ) [NeZero N] (g : SL(2, ℤ)
   rw [gamma0Cusp_widthInfty]
   exact_mod_cast (gamma0OrbitWidth_matrix N g).symm
 
-#print axioms gamma0CuspOrbitOfPoint_smul
-#print axioms gamma0Cusp_widthInfty_eq_orbitWidth
-#print axioms gamma0CuspClassification
-#print axioms gamma0CuspEquiv_label
-#print axioms gamma0Cusp_card
-#print axioms gamma0Cusp_widthInfty
-#print axioms gamma0Cusp_widthInfty_eq_of_cusp_eq
-
 end TruthMines.Core.NumberTheory.EllipticArithmetic
