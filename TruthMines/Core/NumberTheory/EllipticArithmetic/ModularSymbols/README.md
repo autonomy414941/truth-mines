@@ -155,3 +155,30 @@ change the term in the coinvariants. Thus each determinant-$mn$
 representative contributes once on the actual integral module.
 
 See [Stein, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
+
+### Full unramified multiplication
+
+[UnramifiedHeckeAlgebra.lean](UnramifiedHeckeAlgebra.lean) proves
+the product law on the integral weight-two symbols for all positive
+indices prime to the level:
+$$
+T_mT_n=\sum_{d\mid \gcd(m,n)}d\,T_{mn/d^2}.
+$$
+In particular, these endomorphisms commute, without inverting any
+integer or removing torsion. The same-prime calculation is an induction
+using the established prime-power recurrence. The general calculation
+decomposes $mn$ into coprime prime-power blocks and factors the divisor
+sum across those blocks using the established coprime product law.
+
+The modular-form version is [Voight, *Quaternion Algebras*,
+Proposition 40.5.10](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_40);
+the relevant modular-symbol operators and local relations are in
+[Stein, §§2.4.1–2.4.2](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
+Stein states those relations on a torsion-free quotient. The established
+Core matrix proofs hold before removing torsion, which is why the full
+relation here holds on the integral coinvariants themselves.
+This does not assert ramified relations, a newform theorem, or modularity.
+
+For example, at any level coprime to $6$ the common divisors of $12$ and
+$18$ are $1,2,3,6$, and the formula gives
+$T_{12}T_{18}=T_{216}+2T_{54}+3T_{24}+6T_6$.
