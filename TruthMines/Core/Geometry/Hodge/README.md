@@ -120,3 +120,34 @@ or sheaf or algebraic comparison is assumed or proved.
 Reference: Mumford, *Abelian Varieties*, Ch. I, §1(E), pp. 4–8 (the
 Fourier proof credited there to C. P. Ramanujam); see also
 [Schnell, *Lecture 3*, Lemma 3.2](https://www.math.stonybrook.edu/~cschnell/mat615/lectures/lecture3.pdf#page=2).
+
+## Hard Lefschetz for flat Hermitian metrics
+
+[ComplexTori/Lefschetz.lean](ComplexTori/Lefschetz.lean) proves Hard Lefschetz on the same smooth complex
+de Rham cohomology for every compact complex torus with a flat Hermitian
+metric, in all degrees. For k ≤ n, the (n-k)-fold exterior multiplication
+by the Kähler form gives a complex-linear equivalence from degree k to
+degree 2n-k. The form is the imaginary part of the Hermitian inner product,
+written in any orthonormal frame, and the action does not depend on the
+choice of that frame.
+
+For different flat metrics on one fixed torus, choose a complex frame
+for each metric and use the basis-parametrized theorem
+TorusLefschetz.torusHardLefschetz. Each frame determines the metric for
+which it is orthonormal; the ambient norm, lattice, and cohomology type
+stay fixed. Orthonormal-frame independence compares frames for the
+same metric, not arbitrary Kähler classes.
+
+The proof descends smooth wedge multiplication to the closed-modulo-exact
+quotient, then uses the unique translation-invariant representatives and
+Mathlib's basis of exterior powers. The product on smooth forms is the
+ordinary two-form shuffle product. No comparison to singular or algebraic
+cohomology, polarization of the torus, or extension to non-flat metrics is
+assumed or asserted. The primitive decomposition is not proved here.
+
+Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
+Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=49),
+its complementary-degree isomorphism for compact complex tori with flat metrics. Related formal
+linear algebra appears in [the Markman/Weil-classes development](https://github.com/vltanh/lean4-markman25-hodge-abelian-fourfolds/blob/main/WeilClasses/AbelianVariety/Lemmas.lean);
+that work treats wedge powers in an exterior algebra model rather than the
+smooth de Rham quotient used here.
