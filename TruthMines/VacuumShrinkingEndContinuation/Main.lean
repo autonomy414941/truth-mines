@@ -4,6 +4,7 @@ public import TruthMines.VacuumShrinkingEndContinuation.Defs
 public import TruthMines.VacuumShrinkingEndContinuation.BianchiStress
 public import TruthMines.VacuumShrinkingEndContinuation.RankedBianchi
 public import TruthMines.VacuumShrinkingEndContinuation.RankedCurvCurrent
+public import TruthMines.VacuumShrinkingEndContinuation.ChartPullback
 
 /-!
 # Scale-Invariant Continuation at a Shrinking Four-Dimensional Vacuum End
