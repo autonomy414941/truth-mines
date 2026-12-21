@@ -1,6 +1,6 @@
 # Four-Dimensional `SU(N)` Lattice Yang–Mills Theory: Active Two-Scale `(J)_{d_{\mathrm{blk}}} + (U)_\delta` Constructive Architecture (Draft)
 
-This package develops a machine-checked Lean 4 formalization (`23` modules + `Main.lean`, `0 sorry`,
+This package develops a machine-checked Lean 4 formalization (`21` modules + `Main.lean`, `0 sorry`,
 `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) toward the Clay
 Mathematics Institute Millennium Problem on **four-dimensional quantum Yang–Mills existence and mass
 gap** ([Jaffe and Witten, *Quantum Yang–Mills Theory*](https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf))
@@ -19,11 +19,12 @@ S_W(\beta, U) \;=\; \beta \sum_{p \in \mathrm{Plaquette4D}(L)}
 $$
 
 > **Draft Status & Audit Scope:** This pull request is an **exploratory Draft** stripped strictly to
-> the minimal active two-scale `(J)_{d_{\mathrm{blk}}} + (U)_\delta` route (all abandoned 1D-wire RG,
-> strong-coupling Dobrushin, and superseded conditional-wrapper modules have been removed from the
-> PR diff). Sections 1–2 below list what is **unconditionally machine-checked** in Lean 4; Section 3
-> states plainly and quantitatively the **exact remaining unproved gaps** that still separate the
-> conditional continuum master bridges from an unconditional solution of the Millennium Problem.
+> the minimal surviving Direct `(J)_{d_{\mathrm{blk}}} + (U)_\delta` route (all abandoned 1D-wire RG,
+> strong-coupling Dobrushin, and obstructed one-sweep Kaczmarz / flat-bisection linear-gap wrapper
+> modules have been removed from the PR diff). Sections 1–2 below list what is **unconditionally
+> machine-checked** in Lean 4; Section 3 states plainly and quantitatively the **exact remaining
+> unproved gaps** and specification boundaries that still separate the conditional continuum master
+> bridges from an unconditional solution of the Millennium Problem.
 
 ---
 
@@ -31,15 +32,14 @@ $$
 
 - **[SUNHaar.lean](SUNHaar.lean)** & **[SUNCasimir.lean](SUNCasimir.lean)**: Compactness and
   bi-invariant Borel Haar probability measure `sunHaar N` on `SUN N`, cyclic center embedding
-  `centerPhase N k` with character orthogonality `sum_centerScalar_eq_zero` ($N \ge 2$), and an
-  explicit $N^2$-element Hermitian traceless generator family `suGenerator N α` satisfying
-  `sunExp B hB htr t ∈ SUN N` and the exact quadratic Casimir identity `sum_suGenerator_sq`:
-  $$\sum_{\alpha \in \mathrm{Fin}\,N \times \mathrm{Fin}\,N} (T_\alpha)^2 \;=\; \left(N - \frac{1}{N}\right) I_N.$$
+  `centerPhase N k`, and an explicit $N^2$-element Hermitian traceless generator family
+  `suGenerator N α` satisfying `sunExp B hB htr t ∈ SUN N` *(note: standalone auxiliary identities
+  `sum_suGenerator_sq` in `SUNCasimir.lean` and `wilsonExpectationC_polyakovLoop_eq_zero` in
+  `Lattice4DWilson.lean` are flagged for pruning when carving out a minimal Ready theorem)*.
 - **[Lattice4DWilson.lean](Lattice4DWilson.lean)** & **[PlaquetteIncidence.lean](PlaquetteIncidence.lean)**:
   4D periodic lattice sites `Site4D L`, links `Link4D L`, plaquettes `Plaquette4D L`, partition
-  function positivity `partitionFunction_pos`, local $SU(N)^{\Lambda_L}$ gauge invariance, unbroken
-  temporal $\mathbb{Z}_N$ center symmetry (`wilsonExpectationC_polyakovLoop_eq_zero` for all
-  $N \ge 2$, $\beta \in \mathbb{R}$), and 4D plaquette-link incidence geometry (`rootedIncidentHolonomy`).
+  function positivity `partitionFunction_pos`, local $SU(N)^{\Lambda_L}$ gauge invariance, and 4D
+  plaquette-link incidence geometry (`rootedIncidentHolonomy`).
 - **[TimeReflectionAction.lean](TimeReflectionAction.lean)**,
   **[OSReflectionPositivity.lean](OSReflectionPositivity.lean)**,
   **[TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean)**,
@@ -49,7 +49,8 @@ $$
   across **both** site hyperplanes (`wilsonExpectationC_siteReflect_pos` across $x_0 = 0, M$) and
   mid-plane link hyperplanes (`wilsonExpectationC_linkReflect_pos` across $x_0 = 1/2, M + 1/2$) on
   even-time tori $L_0 = 2M$, yielding all-order unshifted and shifted Hankel matrix
-  positive-semidefiniteness for connected gauge-invariant correlators at all couplings $\beta \ge 0$.
+  positive-semidefiniteness for connected gauge-invariant correlators at all couplings $\beta \ge 0$,
+  together with zero-slice spatial observables (`IsZeroSliceSpatialObservable`).
 - **[FoldedSliceDecomposition.lean](FoldedSliceDecomposition.lean)** &
   **[CenterNeutralClusterGap.lean](CenterNeutralClusterGap.lean)**:
   Folded-slice conditional Gibbs transfer operators `foldedTransfer` and `blockFoldedTransfer`,
@@ -59,159 +60,162 @@ $$
   `HasCenteredGaugeInvariantSlabCovarianceDecay` and pure 3D spatial-collar covariance decay.
 - **[ContinuumMassGapBridge.lean](ContinuumMassGapBridge.lean)** &
   **[MultiTimeOSHilbert.lean](MultiTimeOSHilbert.lean)**:
-  Two-loop pure $SU(N)$ asymptotic-freedom spacing `twoLoopLatticeSpacing`, all-order Stieltjes
-  double-Hankel positivity (`IsStieltjesHankelPositiveCorrelator`), multi-time positive-window
-  gauge-invariant observables (`IsMultiTimePosWindowObservable`, `osCorrelator`), construction of the
-  complexified null-space quotient pre-Hilbert space `OSQuotientSpace hΓ` with self-adjoint
-  time-shift semigroup `osQuotientShift`, and the renormalization-free ($Z \equiv 1$)
+  Two-loop pure $SU(N)$ asymptotic-freedom spacing `twoLoopLatticeSpacing`
+  ($a(\beta) = C_N \beta^{51/121} \exp\!\left(-12\pi^2 \beta / (11 N^2)\right)$ at fixed $\Lambda_L$),
+  all-order Stieltjes double-Hankel positivity (`IsStieltjesHankelPositiveCorrelator`), multi-time
+  positive-window gauge-invariant observables (`IsMultiTimePosWindowObservable`, `osCorrelator`),
+  construction of the complexified null-space quotient pre-Hilbert space `OSQuotientSpace hΓ` with
+  self-adjoint time-shift semigroup `osQuotientShift`, and the renormalization-free ($Z \equiv 1$)
   OS-norm-bounded common-subsequence continuum semigroup contraction theorem
   `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction_of_osNormBound`.
 
 ---
 
-## 2. Active Two-Scale `(J)_{d_{\mathrm{blk}}} + (U)_\delta` Reduction (`10` Modules)
+## 2. Active Two-Scale `(J)_{d_{\mathrm{blk}}} + (U)_\delta` Reduction (`8` Modules)
 
 The active constructive architecture decouples the continuum mass-gap sandwich on the unmodified 4D
 Wilson measure into two physical-scale mechanisms:
-1. **Macroscopic Overlapping-Block Contraction `(J)_{d_{\mathrm{blk}}}`** at physical block scale
-   $d_{\mathrm{blk}} > 0$ ($b(\beta) = \lceil d_{\mathrm{blk}} / (2 a(\beta))\rceil$), forcing an
-   exponential **upper** bound on all centered gauge-invariant OS correlators at rate
-   $m_{\mathrm{phys}} = (-\ln q_J) / d_{\mathrm{blk}} > 0$; and
-2. **Smoothed Open-Box Marginal-Rank Non-Collapse `(U)_\delta`** at physical UV smoothing scale
-   $\delta > 0$ ($m(\beta) \sim \delta / a(\beta)$), providing a bounded ($|F_\varepsilon| \le \sqrt{3}$),
-   mean-zero, reflection-antisymmetric gauge-invariant witness with $Z_k \equiv 1$ that prevents
-   continuum Hilbert-space collapse (`osChannelClass hΓ none ≠ 0`).
+1. **Direct Overlapping-Block Joint Patch-Shell Coercivity `(J)_{d_{\mathrm{blk}}}`** at physical
+   block scale $d_{\mathrm{blk}} > 0$ (with lattice half-block step
+   $b(\beta) = \lfloor \lceil d_{\mathrm{blk}} / a(\beta) \rceil / 2 \rfloor$, noting that this
+   integer rounding is not monotone in $d_{\mathrm{blk}} / a$), forcing an exponential **upper**
+   bound on all centered gauge-invariant OS correlators at rate
+   $m_{\mathrm{phys}} = (-\ln q_J) / d_{\mathrm{blk}} > 0$ with
+   $-\ln q_J \approx 9.85346 \times 10^{-7}$; and
+2. **Unit-Variance Zero-Slice / Two-Sample Smoothed Marginal-Rank Non-Collapse `(U)_\delta`** at
+   physical time step $\delta > 0$ ($m(\beta) \sim \delta / a(\beta)$), providing a bounded
+   ($|F_\varepsilon| \le \sqrt{3}$), centered positive-window gauge-invariant witness (using either
+   a unit-variance zero-slice spatial observable or a two-sample scalar rank kernel antisymmetric
+   under exchange of its two scalar samples—not $F \circ \Theta = -F$, which would force $C(0) = 0$
+   under reflection positivity) with $Z_k \equiv 1$ that prevents continuum Hilbert-space collapse
+   (`osChannelClass hΓ none ≠ 0`).
 
-### Unconditionally Proved Components of `(J)_{d_{\mathrm{blk}}}`
+### Unconditionally Proved Components of Direct `(J)_{d_{\mathrm{blk}}}`
 - **[JointPatchShellDetectabilityAndBoxFlowContinuumBridge.lean](JointPatchShellDetectabilityAndBoxFlowContinuumBridge.lean)** &
   **[OverlappingBlockJointPatchShellAndContinuumBridge.lean](OverlappingBlockJointPatchShellAndContinuumBridge.lean)**:
   Arbitrary-order overlapping-projector detectability lemma (`WilsonOverlappingProjectorFamily`),
+  unit-variance continuum bridge
+  `exists_continuum_osQuotient_twoSidedMassGap_of_overlappingDetectability_and_unitVarWitness`,
   4D periodic range-metric $9/10$ overlapping link blocks `overlapBlockLinks` ($\Delta = 30$ nearest
   neighbors, plaquette-disjoint commutation `regionGibbsProject_comm_of_plaquetteDisjoint` for
-  `gridRangeDist ≥ 2`), kernel-verified `996`-tuple radius-6 positive-square operator identity
-  (`rad6WeightW`, `rad6WeightY`, $d_0 = 44455583 / 788232500$), and proof that
-  `HasJointPatchShellCoercivity` at $\theta = 57/1000$ implies 4D bulk slab contraction
+  `gridRangeDist ≥ 2` when $20 k_\mu \le L_\mu$), kernel-verified `996`-tuple radius-6
+  positive-square operator identity (`rad6WeightW`, `rad6WeightY`,
+  $d_0 = 44455583 / 788232500 \approx 0.05639907$), and proof that `HasJointPatchShellCoercivity` at
+  $\theta = 57/1000$ implies 4D bulk slab contraction
   (`hasCenteredGaugeInvariantSlabCovarianceDecay_of_jointPatchShell`) with certified factor
   $q_J = \sqrt{480713295600 / 480714242939} < 1$.
 - **[PositiveCouplingPatchShellPerturbationAndUnifiedBridge.lean](PositiveCouplingPatchShellPerturbationAndUnifiedBridge.lean)** &
   **[PositiveLyapunovAndArbitraryDensityPatchShellBridge.lean](PositiveLyapunovAndArbitraryDensityPatchShellBridge.lean)**:
   4D-volume-independent `9,031`-block patch+shell plaquette count ($\le 280{,}900{,}224\,b^4$),
   Holley–Stroock two-coupling transfer (`hasJointPatchShellCoercivity_target_of_abs_beta_le`,
-  proving `(J)` **unconditionally** across all 4D tori for $|\beta| \le \beta_J(b)$),
-  Doob–Lyapunov positive ground-state shell-healing drift (`hasJointPatchShellCoercivity_of_positive_lyapunov`),
-  sweep-free weighted-density variational enclosure (`weightedRegionProject`), and positive shifted-plaquette
-  Taylor polynomials (`truncExpPoly`).
+  proving `(J)` **unconditionally** across all 4D tori for $|\beta| \le \beta_J(b)$ in the regime
+  $b \ge 24, L_\nu \ge 40 b$), unified continuum bridge
+  `exists_continuum_osQuotient_massGap_of_jointPatchShell_and_openBoxSmoothedRank`, Doob–Lyapunov
+  shell-healing criterion (`hasJointPatchShellCoercivity_of_positive_lyapunov`), weighted-density
+  variational enclosure (`weightedRegionProject`), and positive shifted-plaquette Taylor polynomials
+  (`truncExpPoly`).
 - **[BoundaryInterfaceReductionAndFiniteTensorEnclosure.lean](BoundaryInterfaceReductionAndFiniteTensorEnclosure.lean)**:
   Exact non-perturbative **4D-to-3D block-boundary interface equivalence**
   (`hasJointPatchShellCoercivity_iff_boundaryReduced`), single-vertex star Haar gauge absorption,
   strict $O(b^3)$ 3D surface-area bound on retained interface links
   (`card_patchRetainedBoundaryLinks_canonical_le_cubic`), and compact `SU(N)` finite-anchor
-  partition-of-unity Taylor enclosure.
-- **[HybridShellHealingLinearGapAndQuadrantDependenceBridge.lean](HybridShellHealingLinearGapAndQuadrantDependenceBridge.lean)** &
-  **[KaczmarzBlockSweepContractionAndPatchPoincareBridge.lean](KaczmarzBlockSweepContractionAndPatchPoincareBridge.lean)**:
-  Globally bounded smooth-hinge sigmoid Lyapunov family `boundedHingeLyapunov ∈ [1, M]` (eliminating
-  clean-exterior exponential Jensen drag while healing vortex-obstructed shell seams), first-order
-  completing-the-square linear-gap relaxation (`hasJointPatchShellCoercivity_of_boundaryReduced_hybrid_linearGap_and_lyapunov`,
-  removing all $4{,}651^2$ off-diagonal residual cross-terms), and the **exact constant-1 Kaczmarz
-  alternating-projection Pythagorean inequality** `regionGibbsProject_sq_sub_foldBlockSweep_le_sum_residual_sq`
-  (zero block-count or color-count factor loss at any $\beta \in \mathbb{R}$), proving that any
-  one-sweep centered $L^2(P_{A_z})$ contraction $\rho_z(U) \le 43/100$ on 3D-boundary-reduced
-  observables over good shells (with $\rho_z(U) = 1$ permitted on vortex shells healed by
-  `boundedHingeLyapunov`) implies `(J)` at $\theta = 57/1000$
-  (`hasJointPatchShellCoercivity_of_boundaryReduced_oneSweep_contraction_and_lyapunov`).
+  partition-of-unity Taylor enclosure *(note: because `weightedRegionProject` divides by a
+  configuration-dependent normalizer, a finite polynomial basis for the density alone still
+  quantifies over the infinite-dimensional space of continuous gauge-invariant retained/exterior
+  tests and does not reduce `(J)` to a finite matrix check)*.
 
 ### Unconditionally Proved Components of `(U)_\delta`
 - **[OpenBoxSmoothedFlowAndRankWitnessContinuumBridge.lean](OpenBoxSmoothedFlowAndRankWitnessContinuumBridge.lean)**:
   Exact $\mathfrak{su}(N)$ traceless Hermitian force projection `suForceProj`, multi-step open-box
   Lie-exponential 4D Wilson flow `openBoxLieFlow` (strictly preserving positive-time half-torus
   support and 1-step OS reflection positivity on the unmodified Wilson measure), and the bounded
-  ($|F_\varepsilon| \le \sqrt{3}$) reflection-antisymmetric smoothed marginal-rank witness
-  `smoothedMarginalRankWitness`.
+  ($|F_\varepsilon| \le \sqrt{3}$) centered two-sample smoothed marginal-rank witness
+  `smoothedMarginalRankWitness` *(standalone single-link derivative helper
+  `hasDerivAt_boxWilsonAction_singleLink_flow_zero` flagged for pruning upon Ready carve-out)*.
 - **[RescaledTwoBoxRankStabilityAndSweepFreeBoundaryBridge.lean](RescaledTwoBoxRankStabilityAndSweepFreeBoundaryBridge.lean)**:
-  Scale/shift invariance of `smoothedMarginalRankWitness` under affine rescalings $Y \mapsto s Y + c$,
-  quantitative $L^1$-coupling / Kantorovich stability
-  `osCorrelator_smoothedMarginalRankWitness_ge_of_rescaled_coupling`, sharp latent-factor positive
-  regression lower bound `twoBoxSmoothedRankFunctional_latentFactor_ge_regression_sq`, and
-  sweep-free 3D finite-anchor interface reduction.
+  Width-rescaling relation of `smoothedMarginalRankWitness` under positive affine transformations
+  $Y \mapsto s Y + c$ (which rescales the smoothing width rather than leaving fixed-width ranks
+  invariant), quantitative $L^1$-coupling stability
+  `osCorrelator_smoothedMarginalRankWitness_ge_of_rescaled_coupling`, and sharp latent-factor
+  positive regression lower bound `twoBoxSmoothedRankFunctional_latentFactor_ge_regression_sq`.
 - **[ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization.lean](ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization.lean)**:
-  **Unconditional positivity of the concrete correlated $\chi^2_D$ Gaussian two-box smoothed-rank
-  functional** (`twoBoxSmoothedRankFunctional_chiSqCorrelated_ge`) on `MeasureTheory.gaussianReal 0 1`
-  for every $D \ge 1$, correlation $\rho \in (0, 1)$, and smoothing width $\varepsilon > 0$:
-  $$\mathcal{R}_\varepsilon\!\left(\tfrac{1}{2D}\sum_{a=1}^D U_a^2,\; \tfrac{1}{2D}\sum_{a=1}^D V_a^2\right)
-    \;\ge\; 3\,\frac{\min(1, \varepsilon)^2}{(2 + \varepsilon)^4}
-      \left(\frac{D}{8(D + 2)}\,\rho^2\right)^2 \;>\; 0,$$
-  together with the non-asymptotic fourth-order $\mathfrak{su}(N)$ Lie-exponential plaquette-defect
-  quadratic approximation `abs_unitaryExp_plaquetteDefect_sub_quadratic_le`.
+  **Unconditional positivity of the concrete unscaled correlated $\chi^2_D$ Gaussian two-box
+  smoothed-rank functional** (`twoBoxSmoothedRankFunctional_chiSqCorrelated_ge`) for every $D \ge 1$,
+  correlation $|\rho| \le 1$, and smoothing width
+  $0 < \varepsilon_0 \le \frac{8 D}{\sqrt{3(D + 2)}}$ on unscaled squared Euclidean norms
+  $\|G_\pm\|_2^2 = \sum_{a=1}^D G_{\pm, a}^2$:
+  $$C_{\varepsilon_0}\!\left(\|G_-\|_2^2,\; \|G_+\|_2^2;\; \|G_-\|_2^2\right)
+    \;\ge\; \frac{3\,\rho^2}{8 D}
+      \left(\frac{2 D}{\sqrt{3(D + 2)}} - \frac{\varepsilon_0}{4}\right)^2$$
+  (which vanishes at the upper width endpoint and achieves the strictly positive margin
+  `canonicalChiSqRankLowerBound D ρ = (D / (8 (D + 2))) * ρ² > 0` for $\rho \ne 0$ on the canonical
+  smaller width), together with the non-asymptotic fourth-order $\mathfrak{su}(N)$ Lie-exponential
+  plaquette-defect quadratic approximation `abs_unitaryExp_plaquetteDefect_sub_quadratic_le`.
 
 ---
 
 ## 3. Explicit Specification of Remaining Unproved Gaps
 
-The two active conditional master theorems at the top of the dependency DAG—
-`exists_continuum_osQuotient_massGap_of_oneSweepContraction_and_rescaledCoupling` (in
-[KaczmarzBlockSweepContractionAndPatchPoincareBridge.lean](KaczmarzBlockSweepContractionAndPatchPoincareBridge.lean))
+The active conditional continuum master theorems—
+`exists_continuum_osQuotient_twoSidedMassGap_of_overlappingDetectability_and_unitVarWitness` (in
+[JointPatchShellDetectabilityAndBoxFlowContinuumBridge.lean](JointPatchShellDetectabilityAndBoxFlowContinuumBridge.lean)),
+`exists_continuum_osQuotient_massGap_of_jointPatchShell_and_openBoxSmoothedRank` (in
+[PositiveCouplingPatchShellPerturbationAndUnifiedBridge.lean](PositiveCouplingPatchShellPerturbationAndUnifiedBridge.lean)),
 and `exists_continuum_osQuotient_massGap_of_sweepFreeAnchorInterface_and_chiSqGaussianCoupling` (in
 [ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization.lean](ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization.lean))—do
 **not** yet resolve the unconditional 4D Yang–Mills Millennium Problem. Specifically, three
 substantive mathematical gaps remain open:
 
-### Unproved Gap 1 — Non-Perturbative UV-to-IR Crossover Closure of `(J)_{d_{\mathrm{blk}}}` as $\beta \to \infty$
-In the continuum master theorems, uniform macroscopic slab contraction along a weak-coupling sequence
-$\beta_k \to \infty$ requires `(J)_{d_{\mathrm{blk}}}` (for instance, via the one-sweep 3D-boundary
-contraction bound `h_sweep_heal` with $\rho_z(U) \le 43/100$ on clean shells plus positive
-`boundedHingeLyapunov` drift on obstructed shells, or via the 3D finite-anchor Taylor interface
-inequality `hJ_anchor`) at lattice block size $b(\beta_k) = \lceil d_{\mathrm{blk}} / (2 a(\beta_k))\rceil \to \infty$.
+### Unproved Gap 1 — Physical-Scale All-Exterior, All-Direction Closure of Direct `(J)_{d_{\mathrm{blk}}}` as $\beta \to \infty$
+In conditional $L^2(P_{R_z})$ on a fixed frozen exterior outside the `9,031`-block radius-6 patch
+$R_z$, let $X = \sum_{r_i \le 5} w_i Q_i$, $Y = \sum_{r_i \le 4} y_i Q_i$,
+$H = \sum_{r_j = 6} Q_j$, $\eta = 10^{-3}$, $\alpha_s = 5922871 / 8682000$, and
+$\mathcal{A} = X^2 + \eta X$ (with $[Y, H] = 0$ by plaquette disjointness and $\ker Y = \operatorname{Ran} P_C$
+where $C = \bigcup_{r_i \le 4} B_i$). Direct `(J)` at $\theta = 0.057$ is **equivalent** to the
+variational $Y$-null Schur-complement / shell-spectrum split
+$$Y (\theta - \alpha_s H)_+ \;\preceq\; \mathcal{A} + Y (\alpha_s H - \theta)_+$$
+(and **implied** by the smooth heat-semigroup bound
+$\theta \|e^{-\tau H} Y^{1/2} f\|^2 \le \langle f, \mathcal{A} f\rangle$ at
+$\tau = \alpha_s / (2\theta) \approx 5.984221$) uniformly over **all** frozen exteriors $U$ and
+**all** continuous gauge-invariant observables $f$ at physical block scale
+$b(\beta_k) = \lfloor \lceil d_{\mathrm{blk}} / a(\beta_k) \rceil / 2 \rfloor \to \infty$.
 
-- **Why perturbative small-field or fixed-$b$ arguments cannot close `(J)_{d_{\mathrm{blk}}}`**:
-  Because `(J)_{d_{\mathrm{blk}}}` rigorously implies a physical mass gap
-  $m_{\mathrm{gap}} \ge (-\ln q_J) / d_{\mathrm{blk}} > 0$, `(J)_{d_{\mathrm{blk}}}` is **strictly
-  false** whenever the physical block size $d_{\mathrm{blk}}$ is much smaller than the physical
-  correlation length $\xi_{\mathrm{phys}}$ (in the free massless limit $\kappa = 0$, the exact
-  4D grid Rayleigh infimum is $c_z(0) \approx 0.03666 < 0.057$; in 4D $SU(2)$ Monte Carlo checks at
-  fixed small block size $b = 4$, the two-slab spatial-Polyakov Friedrichs cosine reaches
-  $\kappa_{\mathrm{1D}} = 0.6718$ at $\beta = 2.30$ and $\kappa_{\mathrm{1D}} = 0.5049$ at
-  $\beta = 14.00$, violating the $\kappa_{\mathrm{1D}} \le 0.2647$ threshold).
-- **What actually holds numerically vs. what remains unproved**:
-  Once $d_{\mathrm{blk}}$ reaches the physical IR confinement scale ($d_{\mathrm{blk}} \gtrsim 2.6\,\xi_{\mathrm{phys}}$),
-  4D $SU(2)$ simulations on $13\times 6^3$ and $12\times 6^3$ confirm strong clean-shell two-slab
-  contraction ($\kappa_{\mathrm{1D}} = 0.0554, 0.0392, 0.0119 \ll 0.2647$ at $\beta = 2.50, 2.77378, 4.00$)
-  and outer-collar `boundedHingeLyapunov` vortex healing even against adversarial random-Haar or
-  antipodal inner boundaries (`w_shell * D_heal ≈ +0.50 >> +0.057`). Proving this **unconditionally**
-  as $\beta \to \infty$ requires non-perturbative analytical control of the UV-to-IR crossover from
-  bare scale $a(\beta)$ across $b(\beta) \sim d_{\mathrm{blk}} / a(\beta) \to \infty$ into the
-  strong effective coupling regime $g_{\mathrm{eff}}^2(d_{\mathrm{blk}}) = O(1)$ (whereas finite
-  3D-interface anchor nets scale super-exponentially in $b(\beta)^3$ and are non-constructive as
-  $b(\beta) \to \infty$).
+- **What is obstructed vs. what remains to prove**:
+  Single-pass one-sweep Kaczmarz contraction (`0.30590 < 21/65`, continuum corner limit $1/7$) and
+  flat 16-color / bisection active-gap relaxations (`w_5 / 4 = 0.01625 < 0.019`) fail even at
+  physical scale and have been retired. Furthermore, Direct `(J)` fails in 4D Free Maxwell along any
+  perturbative sequence $b^8 \log \beta / \sqrt{\beta} \to 0$ (where long-wavelength
+  Bloch-homogenized modes of span $> 10 b$ reach `0.037329 < 0.057` and nonlocal two-photon
+  bilinears $|u_*\rangle\langle u_*| \in \mathcal{H}_2^{\mathrm{nonloc}}$ reach `0.031452 < 0.057`,
+  whereas local color-singlet plaquette energies $\mathcal{H}_2^{\mathrm{loc}}$ satisfy
+  $\ge 0.251000 \gg 0.057$). Closing Direct `(J)` requires a non-perturbative all-exterior proof of
+  $\ge 5.7056\%$ inter-block non-Abelian holonomy decoherence (or an equivalent heat-response bound
+  on $\int_0^\infty \frac{1 - e^{-\eta t}}{\eta}\langle u, e^{-t X} u\rangle\,dt \le \theta^{-1}\|v\|^2$
+  for $u = Y^{1/2} e^{-\tau H} v$) at physical block scale $d_{\mathrm{blk}}$.
 
-### Unproved Gap 2 — Multi-Scale UV Renormalization & Running-Coupling Control of `(U)_\delta` as $\beta \to \infty$
-While `twoBoxSmoothedRankFunctional_chiSqCorrelated_ge` proves unconditional positivity of the
-correlated $\chi^2_D$ Gaussian two-box rank functional, transferring that positivity to the 4D
-$SU(N)$ Wilson measure in `exists_continuum_osQuotient_massGap_of_sweepFreeAnchorInterface_and_chiSqGaussianCoupling`
-requires the quantitative $L^1$-coupling hypothesis `hcoup`:
-$$\mathbb{E}_{\mathrm{joint}}\!\left[|s_k Y_-(U) - G_-(\omega)| + |s_k Y_+(U) - G_+(\omega)|\right] \;\le\; \eta$$
-with $\eta$ smaller than the correlated-$\chi^2_D$ margin along $m(\beta_k) \sim \delta / a(\beta_k) \to \infty$.
+### Unproved Gap 2 — Simultaneous Physical-Scale Positive Lower Bound on `(U)_\delta` as $\beta \to \infty$
+Preventing continuum Hilbert-space collapse simultaneously with Direct `(J)` requires a uniform
+positive correlation lower bound at physical time separation $\delta > 0$ ($m(\beta_k) \sim \delta / a(\beta_k) \to \infty$)
+along the **same** lattice spacing sequence $a(\beta_k) \to 0$ (either $C_{F_{\beta_k}}(m(\beta_k)) \ge c_0 > 0$
+for a unit-variance zero-slice 3D-spatially-flowed witness via the chord bound $C(m) \ge C(1)^m$ /
+transfer-matrix upper mass ratio $-\ln(\lambda_1 / \lambda_0) \le C a(\beta_k)$, or an independent-marginal
+pair-law coupling for `smoothedMarginalRankWitness`; note that the symmetric separated-window
+three-cost coupling requires $|\rho| \ge 0.99896$ at $D = 3$). Unconditional tile-entropy Gaussian
+coupling currently controls polynomial growing windows ($m = \lfloor \beta^{1/72}\rfloor$ for the
+zero-slice 3D-flow chord and $m = \lfloor \beta^{1/60}\rfloor$ for direct two-box rank), where
+comparable block sizes $b$ remain too small for Direct `(J)`; extending `(U)_\delta` to the common
+physical scale $m \sim \delta / a(\beta)$ remains open.
 
-- **Why single-step $U \equiv I$ linearization does not close `hcoup` in the continuum limit**:
-  Single-step perturbative expansion (`abs_unitaryExp_plaquetteDefect_sub_quadratic_le`) converges to
-  the bare tree-level Gaussian $\chi^2_D$ model at **fixed** lattice box size $m$ as $\beta \to \infty$.
-  Along the physical continuum trajectory $m(\beta) \sim \delta / a(\beta) \to \infty$ at fixed
-  physical flow scale $\delta > 0$, however, (a) Lüscher gradient-flow running-coupling
-  renormalization drives $m(\beta)^4 \langle Y_{m(\beta)}\rangle_\beta \to C_{\mathrm{L\ddot{u}scher}}\,g_{\mathrm{ren}}^2(\delta) = \Theta(1)$
-  rather than bare $O(1/\beta)$ (already `3.92x–4.39x` above bare tree level at $m = 2, 3$,
-  $\beta = 2.51, 2.64$ in 4D $SU(2)$), and (b) the open box $|B_\pm| \sim m(\beta)^4$ contains
-  exponentially many UV large-field fluctuations over $S \sim m(\beta)^2$ flow steps. Discharging
-  `hcoup` (or an equivalent positive-time lower bound on `osCorrelator ... (smoothedMarginalRankWitness ...)`)
-  as $\beta \to \infty$ requires multi-scale UV renormalization across $\log_2 m(\beta)$ scales.
-
-### Unproved Gap 3 — Full Continuum $\mathbb{R}^4$ Osterwalder–Schrader / Wightman Reconstruction
-Even assuming Gaps 1 and 2, the formal continuum conclusion constructs a subsequential discrete-mesh
-($t = n\delta$) self-adjoint contraction semigroup on the multi-channel null-space quotient
-pre-Hilbert space `OSQuotientSpace hΓ` under two-loop asymptotic-freedom lattice spacing
-`twoLoopLatticeSpacing`. Completing the full Clay Millennium specification additionally requires
-subsequence uniqueness / continuum $\delta \to 0$ Schwinger distribution construction on $\mathbb{R}^4$,
-recovery of full $SO(4)$ Euclidean rotational invariance (decoupling higher spins subduced into
-lattice hypercubic channels), and full Osterwalder–Schrader reconstruction of a Poincaré-invariant
-Wightman quantum field theory on $\mathbb{R}^{1,3}$.
+### Unproved Gap 3 — Zero-Atom Exclusion (`ker T = {0}`) & Full Continuum $\mathbb{R}^4$ OS / Wightman Reconstruction
+Even assuming Gaps 1 and 2 at a fixed discrete time mesh $t = n\delta$, a Stieltjes-Hankel-positive
+moment sequence such as $C(n) = \frac{1}{2}(1/2)^n + \frac{1}{2}\mathbf{1}_{n=0}$ satisfies all
+discrete-mesh sandwich bounds while carrying a nontrivial zero atom ($v - 2 T v \in \ker T \ne \{0\}$),
+so $T$ is not $e^{-\delta H}$ for a self-adjoint Hamiltonian on the whole cyclic space unless
+continuous-time sub-mesh consistency $\lim_{t \to 0^+} C_{\mathrm{cont}}(t) = 1$ excludes the zero
+atom ($w_0 \le 1 - C(\Delta t) \to 0$). Completing the full Clay Millennium specification
+additionally requires continuum $\mathbb{R}^4$ Schwinger distribution construction, Euclidean $SO(4)$
+rotational invariance, locality, Osterwalder–Schrader / Wightman reconstruction on $\mathbb{R}^{1,3}$,
+and coverage of every compact simple gauge group beyond $SU(N)$.
 
 ---
 
