@@ -78,8 +78,9 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
 
 - [Core/MeasureTheory/GaugeTheory/SUNHaar.lean](../Core/MeasureTheory/GaugeTheory/SUNHaar.lean),
   [Core/MeasureTheory/GaugeTheory/Lattice4DWilson.lean](../Core/MeasureTheory/GaugeTheory/Lattice4DWilson.lean),
-  [TimeReflectionAction.lean](TimeReflectionAction.lean),
-  [OSReflectionPositivity.lean](OSReflectionPositivity.lean),
+  [TimeReflectionAction.lean](../Core/MeasureTheory/GaugeTheory/TimeReflectionAction.lean),
+  [OSReflectionPositivity.lean](../Core/MeasureTheory/GaugeTheory/OSReflectionPositivity.lean),
+  [TimeShift.lean](../Core/MeasureTheory/GaugeTheory/TimeShift.lean),
   [TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean),
   [SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean),
   [LinkReflectionPositivity.lean](LinkReflectionPositivity.lean):

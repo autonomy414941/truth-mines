@@ -19,11 +19,9 @@ and `x_0 = M` on 4D periodic tori with even temporal extent `L 0 = 2 * M` (`1 �
 
 set_option autoImplicit false
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
-
-open MeasureTheory Set Finset Matrix
+open _root_.MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
 /-! ## Section 1: Euclidean Time Reflection on `ZMod (2 * M)` and Measure Invariance -/
@@ -31,32 +29,20 @@ open scoped BigOperators Matrix
 /-- Exact `ZMod n` valuation formula `(-t - 1).val = n - 1 - t.val` for every `t : ZMod n`. -/
 theorem zmod_val_neg_sub_one {n : ℕ} [NeZero n] (t : ZMod n) :
     (-t - 1).val = n - 1 - t.val := by
-  have hlt : t.val < n := ZMod.val_lt t
-  have ht_eq : (t.val : ZMod n) = t := ZMod.natCast_zmod_val t
-  have hsum : ((n - 1 - t.val : ℕ) : ZMod n) + (t + 1) = 0 := by
-    rw [← ht_eq]
-    have hnat : ((n - 1 - t.val + (t.val + 1) : ℕ) : ZMod n) = (n : ZMod n) :=
-      congrArg Nat.cast (by omega)
-    simpa [Nat.cast_add, Nat.cast_one, ZMod.natCast_self] using hnat
-  have heq : ((n - 1 - t.val : ℕ) : ZMod n) = -t - 1 := by
-    have hneg : ((n - 1 - t.val : ℕ) : ZMod n) = -(t + 1) :=
-      eq_neg_of_add_eq_zero_left hsum
+  have hneg : (-1 : ZMod n).val = n - 1 := by
+    cases n with
+    | zero => exact (NeZero.ne (0 : ℕ) rfl).elim
+    | succ _ => simp
+  have hle : t.val ≤ (-1 : ZMod n).val := by
     rw [hneg]
-    ring
-  rw [← heq, ZMod.val_natCast_of_lt (by omega)]
+    have hlt := ZMod.val_lt t
+    omega
+  rw [show -t - 1 = (-1 : ZMod n) - t by abel, ZMod.val_sub hle, hneg]
 
 /-- Exact `ZMod n` valuation formula `(-t).val = n - t.val` whenever `1 ≤ t.val`. -/
 theorem zmod_val_neg_of_pos {n : ℕ} [NeZero n] {t : ZMod n} (ht : 1 ≤ t.val) :
     (-t).val = n - t.val := by
-  have hlt : t.val < n := ZMod.val_lt t
-  have ht_eq : (t.val : ZMod n) = t := ZMod.natCast_zmod_val t
-  have hsum : ((n - t.val : ℕ) : ZMod n) + t = 0 := by
-    rw [← ht_eq]
-    have hnat : ((n - t.val + t.val : ℕ) : ZMod n) = (n : ZMod n) :=
-      congrArg Nat.cast (by omega)
-    simpa [Nat.cast_add, ZMod.natCast_self] using hnat
-  have heq : ((n - t.val : ℕ) : ZMod n) = -t := eq_neg_of_add_eq_zero_left hsum
-  rw [← heq, ZMod.val_natCast_of_lt (by omega)]
+  exact ZMod.val_neg_of_ne_zero t (na := ⟨ZMod.val_pos.mp (by omega)⟩)
 
 theorem zmod_neg_eq_self_of_val_zero_or_half {n M : ℕ} [NeZero n]
     (hn : n = 2 * M) {t : ZMod n} (ht : t.val = 0 ∨ t.val = M) :
@@ -207,19 +193,6 @@ theorem reflectPlaquette_involutive {L : Fin 4 → ℕ} (p : Plaquette4D L) :
     simp [reflectPlaquette, siteReflectShift_involutive]
   · simp [reflectPlaquette, h, siteReflect_involutive]
 
-theorem coe_inv_sun {N : ℕ} (W : SUN N) : (W⁻¹).1 = W.1ᴴ := by
-  have hU : W.1 ∈ Matrix.unitaryGroup (Fin N) ℂ :=
-    (Matrix.mem_specialUnitaryGroup_iff.mp W.2).1
-  have hWWh : W.1 * W.1ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hU
-  have hinvW : (W⁻¹).1 * W.1 = 1 := by
-    change (W⁻¹ * W).1 = 1
-    rw [inv_mul_cancel]
-    rfl
-  calc
-    (W⁻¹).1 = (W⁻¹).1 * (W.1 * W.1ᴴ) := by rw [hWWh, Matrix.mul_one]
-    _ = ((W⁻¹).1 * W.1) * W.1ᴴ := by rw [Matrix.mul_assoc]
-    _ = W.1ᴴ := by rw [hinvW, Matrix.one_mul]
-
 private theorem re_trace_conj_inv_eq {N : ℕ} (g W : SUN N) :
     (((g⁻¹ * W⁻¹ * g).1).trace).re = (W.1.trace).re := by
   have htr : ((g⁻¹ * W⁻¹ * g).1).trace = (W⁻¹).1.trace := by
@@ -230,7 +203,8 @@ private theorem re_trace_conj_inv_eq {N : ℕ} (g W : SUN N) :
       rw [mul_inv_cancel]
       rfl
     rw [h1, Matrix.one_mul]
-  rw [htr, coe_inv_sun, Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
+  have hstar : (W⁻¹).1 = W.1ᴴ := rfl
+  rw [htr, hstar, Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
 
 theorem plaquetteHolonomy_siteReflectConfig_re_trace {N : ℕ} {L : Fin 4 → ℕ}
     (U : GaugeConfig N L) (p : Plaquette4D L) :
@@ -573,4 +547,4 @@ theorem wilsonAction_siteReflect_decomposition {N : ℕ} {L : Fin 4 → ℕ} [�
   ring
 
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength
+end TruthMines.Core.MeasureTheory.GaugeTheory

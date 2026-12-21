@@ -23,3 +23,14 @@ integral comparisons, using the same Bochner argument. The SU(3) Griffiths model
 specialization. The periodic infinite-volume lift stays with the original
 plaquette package. Neither consolidation claims a new mass-gap or
 continuum result.
+
+[`TimeReflectionAction.lean`](TimeReflectionAction.lean) gives the existing
+site-plane time reflection, Wilson action invariance, and even-time half-torus
+split. [`TimeShift.lean`](TimeShift.lean) contains the finite periodic Euclidean
+time translations and their measure and action invariance. The existing
+site-reflection positivity and semidefinite pairing are in
+[`OSReflectionPositivity.lean`](OSReflectionPositivity.lean), and are used by
+the plaquette package's physical Hilbert space and periodic Wilson limit.
+The site statement applies to closed positive-half observables; its Wilson
+coupling need not be nonnegative. The correlator-specific zero-slice and
+infinite-volume arguments remain in their original package.

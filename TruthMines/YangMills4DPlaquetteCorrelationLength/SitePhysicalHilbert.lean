@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.OSReflectionPositivity
+public import TruthMines.Core.MeasureTheory.GaugeTheory.OSReflectionPositivity
 
 /-!
 # The completed physical Hilbert space of the periodic Wilson site reflection
