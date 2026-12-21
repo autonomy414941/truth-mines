@@ -6,15 +6,17 @@ public import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
-# Full-Rational-`2`-Torsion Non-CM Strong BSD at `2`, All-Places Decomposition, Split-Conductor Halving Obstruction, and the `X₀(24)` Quadratic Twist Family (`Pillar A`)
+# Full-Rational-`2`-Torsion Semistable Strong BSD at `2`, All-Places Decomposition, Split-Conductor Halving Obstruction, and the `X₀(21)` (`21a1`) Quadratic Twist Family
 
-Establishes the local-at-`p` Strong Birch–Swinnerton-Dyer decomposition (`BSD(W) ↔ BSD(W/ℚ, ∞) ∧ ∀ p, BSD(W/ℚ, p)`),
-explains the universal split-conductor `2`-torsion halving obstruction underlying the missing full
-rational `2`-torsion case (`E(ℚ)[2] ≅ ℤ/2ℤ × ℤ/2ℤ`) of Banwait & Huang (`arXiv:2601.16044v3`,
-Theorem 2.14 & Remark 2.15), and builds the archimedean / analytic / finite-field `2`-Sylow engine
-for the modular curve `X₀(24)` (`x024Curve : y² = (x + 2)(x - 1)(x - 2)`) and its infinite non-CM
-full-rational-`2`-torsion quadratic twist family `x024Twist q` (`y² = (x + 2q)(x - q)(x - 2q)`,
-every prime `q ≡ 5 (mod 24)`) (`0 sorry`):
+Establishes the local-at-`p` Strong Birch–Swinnerton-Dyer decomposition
+(`BSD(W) ↔ BSD(W/ℚ, ∞) ∧ ∀ p, BSD(W/ℚ, p)`), proves the universal split-conductor `2`-torsion
+halving obstruction explaining why split-conductor `2`-part twist criteria fail in the full rational
+`2`-torsion setting (`E(ℚ)[2] ≅ ℤ/2ℤ × ℤ/2ℤ`, Banwait & Huang, *Res. Number Theory* 2026,
+`arXiv:2601.16044v3`, Theorem 2.14, Remark 2.15, and §2.7), and builds the archimedean, minimal-model
+isomorphism, and finite-field `2`-Sylow engine for the semistable modular curve `X₀(21)`
+(`Cremona 21a1 : y² + x y = x³ - 4 x - 1`, conductor `N = 21 < 46`) and its infinite non-CM
+semistable full-rational-`2`-torsion quadratic twist family `x021TwistMin q`
+(`y² + x y = x³ + ((q - 1) / 4) x² - 4 q² x - q³`, every prime `q ≡ 5, 17, 41 (mod 84)`) (`0 sorry`):
 
 * **Section 1 (`primaryTorsionSubgroup`, `shaPrimary`, `StrongBsdAtPrime`, & Theorem A)**:
   Proves primary Bezout decomposition of arbitrary torsion abelian groups
@@ -22,19 +24,18 @@ every prime `q ≡ 5 (mod 24)`) (`0 sorry`):
   Strong BSD equivalence (`strongBsdFor_iff_analyticBsdData_and_forall_strongBsdAtPrime`,
   formalizing Proposition 2.4 of `arXiv:2601.16044v3` without pre-assuming
   `Finite (ellipticTateShafarevich W)`).
-* **Section 2 (`splitCubicCurve`, `exists_two_nsmul_eq_rootPoint_iff`, & Theorem B)**:
+* **Section 2 (`splitCubicCurve`, `exists_two_nsmul_eq_splitCubicRootPt₁_iff`, & Theorem B)**:
   Proves the exact characteristic-`≠ 2` `2`-torsion halving criterion on `y² = (x - e₁)(x - e₂)(x - e₃)`
   and the universal split-conductor halving theorem
-  (`eight_dvd_card_splitCubicCurve_of_split_odd_primes`): for any coprime-difference integers
-  `e₁, e₂, e₃` and any prime `q ≡ 1 (mod 4)` splitting every odd prime divisor of
-  `(e₂ - e₁)(e₃ - e₂)(e₃ - e₁)`, the unique root at odd distance from both other roots halves in
-  `E(𝔽_q)`, forcing `8 ∣ #E(𝔽_q)`.
-* **Section 3 (`x024Curve`, `x024Twist`, Non-CM `j = 35152 / 9`, `infinite_primes_mod_24_eq_5`,
-  `padicValNat_two_card_x024Curve_zmod_eq_three`, & `realPeriod_x024Twist_eq`)**:
-  Proves non-integrality of `j(x024Twist q) = 35152 / 9 ∉ ℤ` (certifying non-CM across all `q ≥ 1`),
-  infinitude of primes `q ≡ 5 (mod 24)`, exact `2`-Sylow order `padicValNat 2 #X₀(24)(𝔽_q) = 3`
-  whenever `q ≡ 5 (mod 24)` (via four explicit difference-of-squares halving obstructions), and
-  exact archimedean period scaling `realPeriod (x024Twist q) = realPeriod x024Curve / √q`.
+  (`eight_dvd_card_splitCubicCurve_of_split_odd_primes`).
+* **Section 3 (`x021MinCurve`, `x021TwistMin`, `x021TwistCubic`, Non-CM `j = 7189057 / 3969`,
+  `infinite_primes_x021_admissible`, `padicValNat_two_card_x021MinCurve_zmod_eq_three`, &
+  `realPeriod_x021TwistMin_eq`)**:
+  Establishes the isomorphism `x021CubicToMinChange • x021TwistCubic q = x021TwistMin q`,
+  non-integrality of `j(x021TwistMin q) = 7189057 / 3969 ∉ ℤ` (certifying non-CM across all `q ≥ 1`),
+  infinitude of primes `q ≡ 5, 17, 41 (mod 84)`, exact `2`-Sylow order
+  `padicValNat 2 #(21a1)(𝔽_q) = 3` whenever `q ≡ 5, 17, 41 (mod 84)`, and exact archimedean period
+  scaling `realPeriod (x021TwistMin q) = realPeriod x021MinCurve / √q`.
 -/
 
 @[expose] public section
@@ -1253,491 +1254,10 @@ theorem eight_dvd_card_splitCubicCurve_of_split_odd_primes
 
 end SplitCubicHalvingObstruction
 
-/-! ## Section 3: `X₀(24)`, the Infinite Non-CM Full-`2`-Torsion Twist Family `x024Twist q` (`q ≡ 5 mod 24`), Exact `2`-Sylow `padicValNat 2 #X₀(24)(𝔽_q) = 3`, and Real-Period Scaling -/
 
-section X024TwistFamilyInvariants
+/-! ## Section 3: Semistable `X₀(21)` (`Cremona 21a1`), the Infinite Full-`2`-Torsion Twist Family `x021TwistMin q` (`q ≡ 5, 17, 41 mod 84`), Exact `2`-Sylow `padicValNat 2 #(21a1)(𝔽_q) = 3`, and Real-Period Scaling -/
 
-/-- The modular curve `X₀(24)` (`Cremona 24a1 : y² = (x + 2)(x - 1)(x - 2) = x³ - x² - 4 x + 4`),
-a non-CM elliptic curve over `ℚ` with full rational `2`-torsion and `#X₀(24)(ℚ)_tors = 8`. -/
-def x024Curve : WeierstrassCurve ℚ :=
-  splitCubicCurve (-2 : ℚ) 1 2
-
-/-- Quadratic twist `X₀(24)^{(q)} : y² = (x + 2q)(x - q)(x - 2q) = x³ - q x² - 4 q² x + 4 q³` of
-`X₀(24)` by `q : ℕ` (already globally minimal over `ℤ` whenever `q` is an odd prime `≥ 5`). -/
-def x024Twist (q : ℕ) : WeierstrassCurve ℚ :=
-  splitCubicCurve (-2 * (q : ℚ)) (q : ℚ) (2 * (q : ℚ))
-
-@[simp]
-theorem x024Twist_one : x024Twist 1 = x024Curve := by
-  ext <;> simp [x024Twist, x024Curve, splitCubicCurve]
-
-theorem x024Curve_Δ : x024Curve.Δ = 2304 := by
-  dsimp [x024Curve]
-  rw [splitCubicCurve_Δ]
-  norm_num
-
-theorem x024Curve_c₄ : x024Curve.c₄ = 208 := by
-  dsimp [x024Curve]
-  rw [splitCubicCurve_c₄]
-  norm_num
-
-instance instIsEllipticX024Curve : x024Curve.IsElliptic :=
-  splitCubicCurve_isElliptic (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-
-theorem x024Twist_Δ (q : ℕ) : (x024Twist q).Δ = 2304 * (q : ℚ) ^ 6 := by
-  dsimp [x024Twist]
-  rw [splitCubicCurve_Δ]
-  ring
-
-theorem x024Twist_c₄ (q : ℕ) : (x024Twist q).c₄ = 208 * (q : ℚ) ^ 2 := by
-  dsimp [x024Twist]
-  rw [splitCubicCurve_c₄]
-  ring
-
-theorem x024Twist_isElliptic {q : ℕ} (hq : q ≠ 0) : (x024Twist q).IsElliptic := by
-  have hqQ : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq
-  refine splitCubicCurve_isElliptic (by norm_num) ?_ ?_ ?_
-  · intro h; apply hqQ; linarith
-  · intro h; apply hqQ; linarith
-  · intro h; apply hqQ; linarith
-
-/-- **Exact Non-Integral `j`-Invariant (`j = 35152 / 9 ∉ ℤ`) Across All `x024Twist q` (`q ≠ 0`)**:
-Every elliptic curve with Complex Multiplication over `ℚ` has an integral `j`-invariant (`j ∈ ℤ`),
-so `j(x024Twist q) = 35152 / 9 ∉ ℤ` certifies unconditionally that `x024Curve` and every twist
-`x024Twist q` (`q ≠ 0`) are **non-CM** elliptic curves over `ℚ`. -/
-theorem x024Twist_j_eq_and_not_int {q : ℕ} (hq : q ≠ 0) :
-    have : (x024Twist q).IsElliptic := x024Twist_isElliptic hq
-    (x024Twist q).j = (35152 : ℚ) / 9 ∧ ¬ ∃ n : ℤ, (n : ℚ) = (x024Twist q).j := by
-  have : (x024Twist q).IsElliptic := x024Twist_isElliptic hq
-  have hqQ : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq
-  have hj : (x024Twist q).j = (35152 : ℚ) / 9 := by
-    rw [WeierstrassCurve.j, Units.val_inv_eq_inv_val, WeierstrassCurve.coe_Δ',
-      x024Twist_c₄, x024Twist_Δ]
-    have hq6 : (q : ℚ) ^ 6 ≠ 0 := pow_ne_zero 6 hqQ
-    field_simp [hq6]
-    norm_num
-  refine ⟨hj, ?_⟩
-  rintro ⟨n, hn⟩
-  rw [hj] at hn
-  have h9 : (9 : ℤ) * n = 35152 := by
-    have hq9 : ((9 * n : ℤ) : ℚ) = (35152 : ℚ) := by push_cast; linarith
-    exact Int.cast_injective hq9
-  omega
-
-/-- **Infinitude of the Admissible Non-CM Twist Primes `q ≡ 5 (mod 24)`**:
-By Dirichlet's theorem on primes in arithmetic progressions (`Nat.infinite_setOfPred_prime_and_modEq`),
-there are infinitely many rational primes `q` with `q % 24 = 5`. -/
-theorem infinite_primes_mod_24_eq_5 :
-    Set.Infinite {q : ℕ | q.Prime ∧ q % 24 = 5} := by
-  have hinf := Nat.infinite_setOfPred_prime_and_modEq (q := 24) (a := 5)
-    (by decide) (by decide)
-  convert hinf using 1
-  ext q
-  simp [Nat.ModEq]
-
-/-- Quadratic non-residue conditions in `ZMod q` for any prime `q` with `q % 24 = 5`:
-`¬ IsSquare (2 : ZMod q)`, `¬ IsSquare (3 : ZMod q)`, and `¬ IsSquare (-3 : ZMod q)`. -/
-theorem not_isSquare_two_three_negThree_of_mod_24_eq_5 {q : ℕ} [hq : Fact q.Prime]
-    (hq24 : q % 24 = 5) :
-    ¬ IsSquare (2 : ZMod q) ∧ ¬ IsSquare (3 : ZMod q) ∧ ¬ IsSquare (-3 : ZMod q) := by
-  have hq_ge5 : 5 ≤ q := by omega
-  have hq_ne2 : q ≠ 2 := by omega
-  have hq8 : q % 8 = 5 := by omega
-  have hq4 : q % 4 = 1 := by omega
-  have hq3 : q % 3 = 2 := by omega
-  have hnot2 : ¬ IsSquare (2 : ZMod q) := by
-    rw [ZMod.exists_sq_eq_two_iff hq_ne2]
-    omega
-  let _ : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have hnot3 : ¬ IsSquare (3 : ZMod q) := by
-    change ¬ IsSquare ((3 : ℕ) : ZMod q)
-    rw [ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p := q) (q := 3) hq4 (by decide)]
-    have hq_mod3 : (q : ZMod 3) = (2 : ZMod 3) := by
-      have hdiv := (Nat.div_add_mod q 3).symm
-      rw [hq3] at hdiv
-      have hc := congrArg (Nat.cast : ℕ → ZMod 3) hdiv
-      have h30 : (3 : ZMod 3) = 0 := rfl
-      push_cast at hc
-      simpa [h30] using hc
-    rw [hq_mod3]
-    rintro ⟨u, hu⟩
-    fin_cases u <;> revert hu <;> decide
-  have hneg1_sq : IsSquare (-1 : ZMod q) :=
-    (ZMod.exists_sq_eq_neg_one_iff (p := q)).mpr (by omega)
-  have hnot_neg3 : ¬ IsSquare (-3 : ZMod q) := by
-    intro hneg3
-    apply hnot3
-    have hprod : IsSquare ((-1 : ZMod q) * (-3 : ZMod q)) := hneg1_sq.mul hneg3
-    simpa using hprod
-  exact ⟨hnot2, hnot3, hnot_neg3⟩
-
-/-- Integral minimal Weierstrass model `y² = (x + 2)(x - 1)(x - 2)` of `X₀(24)` over `ℤ`
-(whose base change to `ℚ` is `x024Curve` and whose base change to `ZMod q` is the special fiber over `𝔽_q`). -/
-def x024CurveInt : WeierstrassCurve ℤ :=
-  splitCubicCurve (-2 : ℤ) 1 2
-
-@[simp]
-theorem x024CurveInt_baseChange_rat : x024CurveInt.baseChange ℚ = x024Curve := by
-  dsimp [x024CurveInt, x024Curve]
-  rw [splitCubicCurve_baseChange]
-  simp
-
-/-- **Exact `2`-Sylow Valuation `padicValNat 2 #X₀(24)(𝔽_q) = 3` for Every Prime `q ≡ 5 (mod 24)`**:
-Unlike split-conductor primes (`q ≡ 1 mod 24`) where `(0, 2)` and `(1, 0)` halve further, at every
-prime `q` with `q % 24 = 5` the `2`-primary subgroup of `(x024CurveInt.baseChange (ZMod q)).toAffine.Point`
-has exact order `8` (`ℤ/4ℤ × ℤ/2ℤ` generated by `(0, 2)` and `(-2, 0)`), so
-`padicValNat 2 (Nat.card (x024CurveInt.baseChange (ZMod q)).toAffine.Point) = 3`. -/
-theorem padicValNat_two_card_x024Curve_zmod_eq_three {q : ℕ} [hq : Fact q.Prime]
-    (hq24 : q % 24 = 5) :
-    padicValNat 2 (Nat.card (x024CurveInt.baseChange (ZMod q)).toAffine.Point) = 3 := by
-  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hnot_sq2, hnot_sq3, hnot_sq_neg3⟩ :=
-    not_isSquare_two_three_negThree_of_mod_24_eq_5 hq24
-  have hq_ge5 : 5 ≤ q := by omega
-  have hnot_dvd : ∀ n : ℕ, 0 < n → n < 5 → (n : ZMod q) ≠ 0 := by
-    intro n hn_pos hn_lt h0
-    have hdvd : q ∣ n := (ZMod.natCast_eq_zero_iff n q).mp h0
-    exact absurd (Nat.le_of_dvd hn_pos hdvd) (by omega)
-  have h2_ne : (2 : ZMod q) ≠ 0 := hnot_dvd 2 (by decide) (by decide)
-  have h3_ne : (3 : ZMod q) ≠ 0 := hnot_dvd 3 (by decide) (by decide)
-  have h4_ne : (4 : ZMod q) ≠ 0 := hnot_dvd 4 (by decide) (by decide)
-  have hbase_eq :
-      x024CurveInt.baseChange (ZMod q) = splitCubicCurve (-2 : ZMod q) 1 2 := by
-    dsimp [x024CurveInt]
-    rw [splitCubicCurve_baseChange]
-    simp
-  rw [hbase_eq]
-  let W_q := splitCubicCurve (-2 : ZMod q) 1 2
-  let G := W_q.toAffine.Point
-  have : Finite G := by
-    let f_inj : G → Option (ZMod q × ZMod q)
-      | 0 => none
-      | Point.some x y _ => some (x, y)
-    refine Finite.of_injective f_inj ?_
-    rintro (_ | ⟨x₁, y₁, _⟩) (_ | ⟨x₂, y₂, _⟩) h
-    · rfl
-    · simp [f_inj] at h
-    · simp [f_inj] at h
-    · simp [f_inj] at h; obtain ⟨rfl, rfl⟩ := h; rfl
-  have h12 : (-2 : ZMod q) ≠ 1 := by
-    intro h
-    exact h3_ne (by simpa [show (3 : ZMod q) = 1 - (-2 : ZMod q) by norm_num] using sub_eq_zero.mpr h.symm)
-  have h23 : (1 : ZMod q) ≠ 2 := by
-    intro h
-    exact one_ne_zero (α := ZMod q) (by linear_combination -h)
-  have h31 : (2 : ZMod q) ≠ -2 := by
-    intro h
-    exact h4_ne (by simpa [show (4 : ZMod q) = 2 - (-2 : ZMod q) by norm_num] using sub_eq_zero.mpr h)
-  -- Root `(2, 0)` halves in `G`, so `8 ∣ Nat.card G` (`3 ≤ padicValNat 2 (Nat.card G)`).
-  have h8_dvd : 8 ∣ Nat.card G := by
-    dsimp [G, W_q]
-    rw [← splitCubicCurve_rotate (-2 : ZMod q) 1 2]
-    refine eight_dvd_card_splitCubicCurve_of_halved_root₁ h2_ne h31 h12 h23 ⟨?_, ?_⟩
-    · exact ⟨2, by norm_num⟩
-    · exact ⟨1, by norm_num⟩
-  have hcard_pos : 0 < Nat.card G := Nat.card_pos
-  have hge3 : 3 ≤ padicValNat 2 (Nat.card G) :=
-    (padicValNat_dvd_iff_le hcard_pos.ne').mp (show 2 ^ 3 ∣ Nat.card G from h8_dvd)
-  -- Show no point of `G` has `2 • Q` with `x`-coordinate `-2`, `1`, `0`, or `4`, and the only
-  -- solutions of `2 • Q = (2, 0)` have `x ∈ {0, 4}` (`Q ∈ {(0, ±2), (4, ±6)}`).
-  have hdouble_x_iff :
-      ∀ {u v : ZMod q} (hns : W_q.toAffine.Nonsingular u v) (hv : v ≠ 0),
-        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) =
-          (u ^ 4 + 8 * u ^ 2 - 32 * u + 32) / (4 * v ^ 2) := by
-    intro u v hns hv
-    have h1 := splitCubicCurve_double_addX h2_ne h12 h23 h31 hns hv
-    change W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) = _ at h1
-    have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
-    have h4v2_ne : 4 * v ^ 2 ≠ 0 := mul_ne_zero h4_ne (pow_ne_zero 2 hv)
-    rw [h1, div_eq_div_iff h4v2_ne h4v2_ne]
-    calc ((3 * u ^ 2 - 2 * (-2 + 1 + 2) * u + (-2 * 1 + 1 * 2 + 2 * -2)) ^ 2 +
-            4 * v ^ 2 * (-2 + 1 + 2 - 2 * u)) * (4 * v ^ 2)
-        = ((3 * u ^ 2 - 2 * u - 4) ^ 2 + 4 * ((u - -2) * (u - 1) * (u - 2)) * (1 - 2 * u)) *
-            (4 * v ^ 2) := by
-            congr 1
-            rw [heq]; ring
-      _ = (u ^ 4 + 8 * u ^ 2 - 32 * u + 32) * (4 * v ^ 2) := by ring
-  -- Helper ruling out solutions in `ZMod q` to the four halving equations:
-  have hno_double_x :
-      ∀ {u v : ZMod q} (hns : W_q.toAffine.Nonsingular u v) (hv : v ≠ 0),
-        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ -2 ∧
-        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ 1 ∧
-        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ 0 ∧
-        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ 4 ∧
-        (W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) = 2 → u = 0 ∨ u = 4) := by
-    intro u v hns hv
-    set x2 := W_q.toAffine.addX u u (W_q.toAffine.slope u u v v)
-    have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
-    have h4v2_ne : 4 * v ^ 2 ≠ 0 := mul_ne_zero h4_ne (pow_ne_zero 2 hv)
-    have hx2_eq : x2 * (4 * v ^ 2) = u ^ 4 + 8 * u ^ 2 - 32 * u + 32 := by
-      change W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) * (4 * v ^ 2) = _
-      rw [hdouble_x_iff hns hv, div_mul_cancel₀ _ h4v2_ne]
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · -- `x2 ≠ -2`: `((u + 2)² - 12)² = 0 ⟹ ((u + 2)/2)² = 3`.
-      intro hx
-      have h0 : ((u + 2) ^ 2 - 12) ^ 2 = 0 := by
-        calc ((u + 2) ^ 2 - 12) ^ 2
-            = (u ^ 4 + 8 * u ^ 2 - 32 * u + 32) - (-2) * (4 * ((u - -2) * (u - 1) * (u - 2))) := by
-              ring
-          _ = x2 * (4 * v ^ 2) - (-2) * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
-          _ = 0 := by rw [hx]; ring
-      have h12_eq : (u + 2) ^ 2 = 12 := sub_eq_zero.mp (sq_eq_zero_iff.mp h0)
-      refine hnot_sq3 ⟨(u + 2) / 2, ?_⟩
-      rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 h2_ne)]
-      linear_combination -h12_eq
-    · -- `x2 ≠ 1`: `((u - 1)² + 3)² = 0 ⟹ (u - 1)² = -3`.
-      intro hx
-      have h0 : ((u - 1) ^ 2 + 3) ^ 2 = 0 := by
-        calc ((u - 1) ^ 2 + 3) ^ 2
-            = (u ^ 4 + 8 * u ^ 2 - 32 * u + 32) - 1 * (4 * ((u - -2) * (u - 1) * (u - 2))) := by
-              ring
-          _ = x2 * (4 * v ^ 2) - 1 * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
-          _ = 0 := by rw [hx]; ring
-      have h3_eq : (u - 1) ^ 2 = -3 := eq_neg_of_add_eq_zero_left (sq_eq_zero_iff.mp h0)
-      exact hnot_sq_neg3 ⟨u - 1, by rw [← sq]; linear_combination -h3_eq⟩
-    · -- `x2 ≠ 0`: `(u² + 8)² - 2 (2 u + 4)² = 0 ⟹ IsSquare 2`.
-      intro hx
-      have h0 : (u ^ 2 + 8) ^ 2 - 2 * (2 * u + 4) ^ 2 = 0 := by
-        calc (u ^ 2 + 8) ^ 2 - 2 * (2 * u + 4) ^ 2
-            = u ^ 4 + 8 * u ^ 2 - 32 * u + 32 := by ring
-          _ = 0 := by rw [← hx2_eq, hx, zero_mul]
-      have hden_ne : 2 * u + 4 ≠ 0 := by
-        intro hd0
-        have hu_eq : u = -2 := by
-          apply mul_left_cancel₀ h2_ne
-          linear_combination hd0
-        rw [hu_eq, sub_self, zero_mul, zero_mul] at heq
-        exact hv (sq_eq_zero_iff.mp heq)
-      refine hnot_sq2 ⟨(u ^ 2 + 8) / (2 * u + 4), ?_⟩
-      rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 hden_ne)]
-      linear_combination -h0
-    · -- `x2 ≠ 4`: `((u - 4)²)² - 2 (6 (u - 2))² = 0 ⟹ IsSquare 2`.
-      intro hx
-      have h0 : ((u - 4) ^ 2) ^ 2 - 2 * (6 * (u - 2)) ^ 2 = 0 := by
-        calc ((u - 4) ^ 2) ^ 2 - 2 * (6 * (u - 2)) ^ 2
-            = (u ^ 4 + 8 * u ^ 2 - 32 * u + 32) - 4 * (4 * ((u - -2) * (u - 1) * (u - 2))) := by
-              ring
-          _ = x2 * (4 * v ^ 2) - 4 * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
-          _ = 0 := by rw [hx]; ring
-      have h6_ne : (6 : ZMod q) ≠ 0 := by
-        rw [show (6 : ZMod q) = 2 * 3 by norm_num]
-        exact mul_ne_zero h2_ne h3_ne
-      have hden_ne : 6 * (u - 2) ≠ 0 := by
-        refine mul_ne_zero h6_ne fun hu2 ↦ ?_
-        rw [sub_eq_zero.mp hu2, sub_self, mul_zero] at heq
-        exact hv (sq_eq_zero_iff.mp heq)
-      refine hnot_sq2 ⟨(u - 4) ^ 2 / (6 * (u - 2)), ?_⟩
-      rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 hden_ne)]
-      linear_combination -h0
-    · -- `x2 = 2 ⟹ u² (u - 4)² = 0 ⟹ u = 0 ∨ u = 4`.
-      intro hx
-      have h0 : u ^ 2 * (u - 4) ^ 2 = 0 := by
-        calc u ^ 2 * (u - 4) ^ 2
-            = (u ^ 4 + 8 * u ^ 2 - 32 * u + 32) - 2 * (4 * ((u - -2) * (u - 1) * (u - 2))) := by
-              ring
-          _ = x2 * (4 * v ^ 2) - 2 * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
-          _ = 0 := by rw [hx]; ring
-      rcases mul_eq_zero.mp h0 with hu0 | hu4
-      · exact Or.inl (sq_eq_zero_iff.mp hu0)
-      · exact Or.inr (sub_eq_zero.mp (sq_eq_zero_iff.mp hu4))
-  -- Therefore EVERY element `Q ∈ primaryTorsionSubgroup G 2` satisfies `Q = 0` or has
-  -- `x`-coordinate in `{-2, 1, 2, 0, 4}`, bounding `#(primaryTorsionSubgroup G 2) ≤ 8`!
-  have hx_mem_five :
-      ∀ (k : ℕ) (Q : G), (2 ^ k) • Q = 0 →
-        match Q with
-        | 0 => True
-        | Point.some u _ _ => u = -2 ∨ u = 1 ∨ u = 2 ∨ u = 0 ∨ u = 4 := by
-    intro k
-    induction k with
-    | zero =>
-      intro Q hQ
-      rw [pow_zero, one_nsmul] at hQ
-      subst hQ; trivial
-    | succ k ih =>
-      intro Q hQ
-      have h2Q : (2 ^ k) • ((2 : ℕ) • Q) = 0 := by
-        rw [← mul_smul, ← pow_succ]
-        exact hQ
-      have hih := ih ((2 : ℕ) • Q) h2Q
-      rcases Q with _ | ⟨u, v, hns⟩
-      · trivial
-      · by_cases hv0 : v = 0
-        · have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
-          rw [hv0, zero_pow two_ne_zero] at heq
-          rcases mul_eq_zero.mp heq.symm with h12_0 | h3_0
-          · rcases mul_eq_zero.mp h12_0 with h1_0 | h2_0
-            · exact Or.inl (sub_eq_zero.mp h1_0)
-            · exact Or.inr (Or.inl (sub_eq_zero.mp h2_0))
-          · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.mp h3_0)))
-        · have hnegY : v ≠ W_q.toAffine.negY u v := by
-            simp only [WeierstrassCurve.Affine.negY, W_q, splitCubicCurve, zero_mul, sub_zero]
-            intro h
-            exact hv0 ((mul_eq_zero.mp (show (2 : ZMod q) * v = 0 by linear_combination h)).resolve_left
-              h2_ne)
-          have h2Q_eq : (2 : ℕ) • (Point.some u v hns : G) =
-              Point.some _ _ (W_q.toAffine.nonsingular_add hns hns fun hxy ↦ hnegY hxy.2) := by
-            rw [two_nsmul]; exact Point.add_self_of_Y_ne hnegY
-          rw [h2Q_eq] at hih
-          dsimp only at hih
-          obtain ⟨hn_m2, hn_1, hn_0, hn_4, himp_2⟩ := hno_double_x hns hv0
-          rcases hih with hm2 | h1 | h2 | h0 | h4
-          · exact (hn_m2 hm2).elim
-          · exact (hn_1 h1).elim
-          · rcases himp_2 h2 with rfl | rfl
-            · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
-            · exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
-          · exact (hn_0 h0).elim
-          · exact (hn_4 h4).elim
-  -- Count the `≤ 8` points of `primaryTorsionSubgroup G 2`:
-  -- `0` (1 point), `u ∈ {-2, 1, 2}` with `v = 0` (3 points), `u = 0` with `v ∈ {2, -2}` (2 points),
-  -- and `u = 4` with `v ∈ {6, -6}` (2 points) -> injection into `Fin 8`!
-  have hcard_prim_le8 : Nat.card (primaryTorsionSubgroup G 2) ≤ 8 := by
-    let encode : primaryTorsionSubgroup G 2 → Fin 8 := fun ⟨Q, hQ⟩ ↦
-      match Q with
-      | 0 => 0
-      | Point.some u v _ =>
-          if u = -2 then 1
-          else if u = 1 then 2
-          else if u = 2 then 3
-          else if u = 0 then (if v = 2 then 4 else 5)
-          else (if v = 6 then 6 else 7)
-    have henc_inj : Function.Injective encode := by
-      rintro ⟨Q₁, k₁, hQ₁⟩ ⟨Q₂, k₂, hQ₂⟩ henc
-      apply Subtype.ext
-      have hm₁ := hx_mem_five k₁ Q₁ hQ₁
-      have hm₂ := hx_mem_five k₂ Q₂ hQ₂
-      have hv_of_root : ∀ {u v : ZMod q}, W_q.toAffine.Nonsingular u v →
-          (u = -2 ∨ u = 1 ∨ u = 2) → v = 0 := by
-        intro u v hns hroot
-        have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
-        rcases hroot with rfl | rfl | rfl
-        · rw [sub_self, zero_mul, zero_mul] at heq; exact sq_eq_zero_iff.mp heq
-        · rw [sub_self, mul_zero, zero_mul] at heq; exact sq_eq_zero_iff.mp heq
-        · rw [sub_self, mul_zero] at heq; exact sq_eq_zero_iff.mp heq
-      have hv_of_0 : ∀ {v : ZMod q}, W_q.toAffine.Nonsingular 0 v → v = 2 ∨ v = -2 := by
-        intro v hns
-        have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 0 v).mp hns
-        have hv2 : v ^ 2 = 2 ^ 2 := by linear_combination heq
-        exact sq_eq_sq_iff_eq_or_eq_neg.mp hv2
-      have hv_of_4 : ∀ {v : ZMod q}, W_q.toAffine.Nonsingular 4 v → v = 6 ∨ v = -6 := by
-        intro v hns
-        have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 4 v).mp hns
-        have hv2 : v ^ 2 = 6 ^ 2 := by linear_combination heq
-        exact sq_eq_sq_iff_eq_or_eq_neg.mp hv2
-      have h0_ne : (0 : ZMod q) ≠ -2 ∧ (0 : ZMod q) ≠ 1 ∧ (0 : ZMod q) ≠ 2 ∧
-          (4 : ZMod q) ≠ -2 ∧ (4 : ZMod q) ≠ 1 ∧ (4 : ZMod q) ≠ 2 ∧ (4 : ZMod q) ≠ 0 := by
-        refine ⟨?_, ?_, ?_, ?_, ?_, ?_, h4_ne⟩
-        · intro h; exact h2_ne (neg_eq_zero.mp h.symm)
-        · exact zero_ne_one
-        · exact h2_ne.symm
-        · intro h
-          have h6 : (6 : ZMod q) = 0 := by linear_combination h
-          exact mul_ne_zero h2_ne h3_ne (by simpa [show (6 : ZMod q) = 2 * 3 by norm_num] using h6)
-        · intro h; exact h3_ne (by linear_combination h)
-        · intro h; exact h2_ne (by linear_combination h)
-      rcases Q₁ with _ | ⟨u₁, v₁, hns₁⟩ <;> rcases Q₂ with _ | ⟨u₂, v₂, hns₂⟩
-      · rfl
-      · exfalso
-        dsimp [encode] at henc
-        split_ifs at henc <;> revert henc <;> decide
-      · exfalso
-        dsimp [encode] at henc
-        split_ifs at henc <;> revert henc <;> decide
-      · have hpt_ext :
-            ∀ {x₁ y₁ x₂ y₂ : ZMod q} {h₁ : W_q.toAffine.Nonsingular x₁ y₁}
-              {h₂ : W_q.toAffine.Nonsingular x₂ y₂},
-              x₁ = x₂ → y₁ = y₂ →
-                (Point.some x₁ y₁ h₁ : G) = Point.some x₂ y₂ h₂ := by
-          rintro x₁ y₁ x₂ y₂ h₁ h₂ rfl rfl
-          rfl
-        have henc_val :
-            ∀ {u v : ZMod q} (_ : W_q.toAffine.Nonsingular u v)
-              (h5 : u = -2 ∨ u = 1 ∨ u = 2 ∨ u = 0 ∨ u = 4)
-              (hk : ∃ k : ℕ, (2 ^ k) • (Point.some u v ‹_› : G) = 0),
-              (u = -2 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 1) ∨
-              (u = 1 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 2) ∨
-              (u = 2 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 3) ∨
-              (u = 0 ∧ ((v = 2 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 4) ∨
-                        (v = -2 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 5))) ∨
-              (u = 4 ∧ ((v = 6 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 6) ∨
-                        (v = -6 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 7))) := by
-          intro u v hns h5 hk
-          rcases h5 with rfl | rfl | rfl | rfl | rfl
-          · exact Or.inl ⟨rfl, by simp [encode]⟩
-          · exact Or.inr (Or.inl ⟨rfl, by simp [encode, h12.symm]⟩)
-          · exact Or.inr (Or.inr (Or.inl ⟨rfl, by simp [encode, h31, h23.symm]⟩))
-          · refine Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, ?_⟩)))
-            rcases hv_of_0 hns with rfl | rfl
-            · exact Or.inl ⟨rfl, by simp [encode, h0_ne.1, h0_ne.2.1, h0_ne.2.2.1]⟩
-            · exact Or.inr ⟨rfl, by simp [encode, h0_ne.1, h0_ne.2.1, h0_ne.2.2.1, h31.symm]⟩
-          · refine Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, ?_⟩)))
-            have hneg6_ne6 : (-6 : ZMod q) ≠ 6 := by
-              intro h
-              have h12_0 : (12 : ZMod q) = 0 := by linear_combination -h
-              exact mul_ne_zero h4_ne h3_ne
-                (by simpa [show (12 : ZMod q) = 4 * 3 by norm_num] using h12_0)
-            rcases hv_of_4 hns with rfl | rfl
-            · exact Or.inl ⟨rfl, by simp [encode, h0_ne.2.2.2.1, h0_ne.2.2.2.2.1,
-                h0_ne.2.2.2.2.2.1, h0_ne.2.2.2.2.2.2]⟩
-            · exact Or.inr ⟨rfl, by simp [encode, h0_ne.2.2.2.1, h0_ne.2.2.2.2.1,
-                h0_ne.2.2.2.2.2.1, h0_ne.2.2.2.2.2.2, hneg6_ne6]⟩
-        have hc₁ := henc_val hns₁ hm₁ ⟨k₁, hQ₁⟩
-        have hc₂ := henc_val hns₂ hm₂ ⟨k₂, hQ₂⟩
-        rcases hc₁ with ⟨hu₁, he₁⟩ | ⟨hu₁, he₁⟩ | ⟨hu₁, he₁⟩ |
-            ⟨hu₁, ⟨hv₁, he₁⟩ | ⟨hv₁, he₁⟩⟩ | ⟨hu₁, ⟨hv₁, he₁⟩ | ⟨hv₁, he₁⟩⟩ <;>
-          rcases hc₂ with ⟨hu₂, he₂⟩ | ⟨hu₂, he₂⟩ | ⟨hu₂, he₂⟩ |
-            ⟨hu₂, ⟨hv₂, he₂⟩ | ⟨hv₂, he₂⟩⟩ | ⟨hu₂, ⟨hv₂, he₂⟩ | ⟨hv₂, he₂⟩⟩
-        all_goals
-          try (exfalso; exact absurd (he₁.symm.trans (henc.trans he₂)) (by decide))
-        · exact hpt_ext (hu₁.trans hu₂.symm)
-            ((hv_of_root hns₁ (Or.inl hu₁)).trans (hv_of_root hns₂ (Or.inl hu₂)).symm)
-        · exact hpt_ext (hu₁.trans hu₂.symm)
-            ((hv_of_root hns₁ (Or.inr (Or.inl hu₁))).trans
-              (hv_of_root hns₂ (Or.inr (Or.inl hu₂))).symm)
-        · exact hpt_ext (hu₁.trans hu₂.symm)
-            ((hv_of_root hns₁ (Or.inr (Or.inr hu₁))).trans
-              (hv_of_root hns₂ (Or.inr (Or.inr hu₂))).symm)
-        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
-        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
-        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
-        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
-    let _ : Fintype (primaryTorsionSubgroup G 2) := Fintype.ofFinite _
-    calc Nat.card (primaryTorsionSubgroup G 2)
-        = Fintype.card (primaryTorsionSubgroup G 2) := Nat.card_eq_fintype_card
-      _ ≤ Fintype.card (Fin 8) := Fintype.card_le_of_injective encode henc_inj
-      _ = 8 := Fintype.card_fin 8
-  -- Connect `padicValNat 2 (Nat.card G)` to `padicValNat 2 (Nat.card (primaryTorsionSubgroup G 2))`!
-  have hG_tors : ∀ a : G, IsOfFinAddOrder a := fun a ↦ isOfFinAddOrder_of_finite a
-  have hG_fin : ∀ p : ℕ, p.Prime → Finite (primaryTorsionSubgroup G p) := fun _ _ ↦ inferInstance
-  have hG_supp :
-      {p : Nat.Primes | @padicValNat p.1 (Nat.card (primaryTorsionSubgroup G p.1)) ≠ 0}.Finite := by
-    refine Set.Finite.subset (s := {p : Nat.Primes | p.1 ∈ (Nat.card G).primeFactors}) ?_ ?_
-    · have hpf : ((Nat.card G).primeFactors : Set ℕ).Finite := Finset.finite_toSet _
-      exact hpf.preimage (fun a _ b _ h ↦ Subtype.ext h)
-    · intro p hp_ne
-      change p.1 ∈ (Nat.card G).primeFactors
-      rw [Nat.mem_primeFactors]
-      refine ⟨p.2, ?_, hcard_pos.ne'⟩
-      let _ : Fact p.1.Prime := ⟨p.2⟩
-      have hpow := card_primaryTorsionSubgroup_eq_pow_padicValNat G p.1
-      have hp_dvd : p.1 ∣ Nat.card (primaryTorsionSubgroup G p.1) := by
-        rw [hpow]; exact dvd_pow_self p.1 hp_ne
-      exact dvd_trans hp_dvd (AddSubgroup.card_addSubgroup_dvd_card _)
-  obtain ⟨_, _, hpadic_G⟩ :=
-    finite_and_card_eq_finprod_primary_of_forall_isOfFinAddOrder G hG_tors hG_fin hG_supp
-  have hv_eq := hpadic_G 2
-  have hpow2 := card_primaryTorsionSubgroup_eq_pow_padicValNat G 2
-  have hpow_le8 : 2 ^ padicValNat 2 (Nat.card G) ≤ 8 := by
-    rw [hv_eq]
-    exact hpow2 ▸ hcard_prim_le8
-  have hle3 : padicValNat 2 (Nat.card G) ≤ 3 := by
-    by_contra hgt
-    have hge4 : 4 ≤ padicValNat 2 (Nat.card G) := by omega
-    have h16 : 16 ≤ 2 ^ padicValNat 2 (Nat.card G) :=
-      calc 16 = 2 ^ 4 := by norm_num
-        _ ≤ 2 ^ padicValNat 2 (Nat.card G) := Nat.pow_le_pow_right two_pos hge4
-    omega
-  exact le_antisymm hle3 hge3
+section X021TwistFamilyInvariants
 
 /-- **Exact Real-Period Scaling Across Positive Quadratic Twists of Split Cubic Curves**:
 For any `e₁, e₂, e₃ : ℚ` and positive rational `d > 0`,
@@ -1799,18 +1319,673 @@ theorem realPeriod_splitCubicCurve_pos_twist (e₁ e₂ e₃ : ℚ) {d : ℚ} (h
   dsimp [W]
   field_simp [hdr_pos.ne', hsq_pos.ne', hrt_ne]
 
-/-- **Exact Archimedean Real-Period Formula for `x024Twist q` (`q > 0`)**:
-`realPeriod (x024Twist q) = realPeriod x024Curve / √q`. -/
-theorem realPeriod_x024Twist_eq {q : ℕ} (hq : 0 < q) :
-    realPeriod (x024Twist q) = realPeriod x024Curve / Real.sqrt (q : ℝ) := by
-  have hqQ : (0 : ℚ) < (q : ℚ) := Nat.cast_pos.mpr hq
-  have heq : x024Twist q = splitCubicCurve ((q : ℚ) * (-2)) ((q : ℚ) * 1) ((q : ℚ) * 2) := by
-    dsimp [x024Twist]
-    congr 1 <;> ring
-  rw [heq, realPeriod_splitCubicCurve_pos_twist (-2) 1 2 hqQ]
-  rfl
+/-- Global minimal Weierstrass model `y² + x y = x³ - 4 x - 1` of the semistable modular curve
+`X₀(21)` (`Cremona 21a1`, minimal discriminant `Δ = 3969 = 3^4 · 7^2`, conductor `N = 21 = 3 · 7`,
+`#(21a1)(ℚ)_tors = 8`). -/
+def x021MinCurve : WeierstrassCurve ℚ where
+  a₁ := 1
+  a₂ := 0
+  a₃ := 0
+  a₄ := -4
+  a₆ := -1
 
-end X024TwistFamilyInvariants
+/-- Global minimal Weierstrass model `y² + x y = x³ + ((q - 1) / 4) x² - 4 q² x - q³` of the
+quadratic twist `(21a1)^{(q)}` (integral and globally minimal over `ℤ` whenever `q` is a prime with
+`q % 4 = 1`, having minimal discriminant `Δ = 3969 · q^6`, odd and hence good reduction at `2`). -/
+def x021TwistMin (q : ℕ) : WeierstrassCurve ℚ where
+  a₁ := 1
+  a₂ := ((q : ℚ) - 1) / 4
+  a₃ := 0
+  a₄ := -4 * (q : ℚ) ^ 2
+  a₆ := -(q : ℚ) ^ 3
+
+/-- Split-cubic full-`2`-torsion model `Y² = (X + 8)(X + 1)(X - 8)` of `X₀(21)` (`21a1`). -/
+def x021CubicCurve : WeierstrassCurve ℚ :=
+  splitCubicCurve (-8 : ℚ) (-1) 8
+
+/-- Split-cubic full-`2`-torsion model `Y² = (X + 8 q)(X + q)(X - 8 q)` of `(21a1)^{(q)}`. -/
+def x021TwistCubic (q : ℕ) : WeierstrassCurve ℚ :=
+  splitCubicCurve (-8 * (q : ℚ)) (-(q : ℚ)) (8 * (q : ℚ))
+
+/-- Explicit rational Weierstrass isomorphism `(u, r, s, t) = (2, 0, 1, 0)` (`X = 4 x, Y = 8 y + 4 x`)
+transforming `x021TwistCubic q` onto the global minimal model `x021TwistMin q`. -/
+def x021CubicToMinChange : VariableChange ℚ where
+  u := Units.mk0 2 (by norm_num)
+  r := 0
+  s := 1
+  t := 0
+
+@[simp]
+theorem x021TwistMin_one : x021TwistMin 1 = x021MinCurve := by
+  ext <;> simp [x021TwistMin, x021MinCurve]
+
+@[simp]
+theorem x021TwistCubic_one : x021TwistCubic 1 = x021CubicCurve := by
+  ext <;> simp [x021TwistCubic, x021CubicCurve, splitCubicCurve]
+
+theorem x021CubicToMinChange_smul (q : ℕ) :
+    x021CubicToMinChange • x021TwistCubic q = x021TwistMin q := by
+  ext <;>
+    simp [x021CubicToMinChange, x021TwistCubic, x021TwistMin, splitCubicCurve,
+      WeierstrassCurve.variableChange_a₁, WeierstrassCurve.variableChange_a₂,
+      WeierstrassCurve.variableChange_a₃, WeierstrassCurve.variableChange_a₄,
+      WeierstrassCurve.variableChange_a₆, Units.val_inv_eq_inv_val] <;>
+    ring
+
+theorem x021CubicToMinChange_smul_base :
+    x021CubicToMinChange • x021CubicCurve = x021MinCurve := by
+  simpa using x021CubicToMinChange_smul 1
+
+theorem x021MinCurve_Δ : x021MinCurve.Δ = 3969 := by
+  simp [x021MinCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+    WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  norm_num
+
+theorem x021MinCurve_c₄ : x021MinCurve.c₄ = 193 := by
+  simp [x021MinCurve, WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
+  norm_num
+
+theorem x021TwistMin_Δ (q : ℕ) : (x021TwistMin q).Δ = 3969 * (q : ℚ) ^ 6 := by
+  rw [← x021CubicToMinChange_smul q, WeierstrassCurve.variableChange_Δ]
+  dsimp [x021CubicToMinChange, x021TwistCubic]
+  rw [splitCubicCurve_Δ]
+  norm_num
+  ring
+
+theorem x021TwistMin_c₄ (q : ℕ) : (x021TwistMin q).c₄ = 193 * (q : ℚ) ^ 2 := by
+  rw [← x021CubicToMinChange_smul q, WeierstrassCurve.variableChange_c₄]
+  dsimp [x021CubicToMinChange, x021TwistCubic]
+  rw [splitCubicCurve_c₄]
+  norm_num
+  ring
+
+theorem x021TwistCubic_isElliptic {q : ℕ} (hq : q ≠ 0) : (x021TwistCubic q).IsElliptic := by
+  have hqQ : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq
+  refine splitCubicCurve_isElliptic (by norm_num) ?_ ?_ ?_
+  · intro h; apply hqQ; linarith
+  · intro h; apply hqQ; linarith
+  · intro h; apply hqQ; linarith
+
+theorem x021TwistMin_isElliptic {q : ℕ} (hq : q ≠ 0) : (x021TwistMin q).IsElliptic := by
+  let _ : (x021TwistCubic q).IsElliptic := x021TwistCubic_isElliptic hq
+  rw [← x021CubicToMinChange_smul q]
+  infer_instance
+
+instance instIsEllipticX021MinCurve : x021MinCurve.IsElliptic := by
+  simpa using x021TwistMin_isElliptic (q := 1) one_ne_zero
+
+instance instIsEllipticX021CubicCurve : x021CubicCurve.IsElliptic := by
+  simpa using x021TwistCubic_isElliptic (q := 1) one_ne_zero
+
+/-- **Exact Non-Integral `j`-Invariant (`j = 7189057 / 3969 ∉ ℤ`) Across All `x021TwistMin q` (`q ≠ 0`)**:
+Every elliptic curve over `ℚ` with Complex Multiplication has an integral `j`-invariant (`j ∈ ℤ`),
+so `j(x021TwistMin q) = 193³ / 3969 = 7189057 / 3969 ∉ ℤ` certifies unconditionally that
+`x021MinCurve` (`21a1`) and every quadratic twist `x021TwistMin q` (`q ≠ 0`) are **non-CM**
+elliptic curves over `ℚ`. -/
+theorem x021TwistMin_j_eq_and_not_int {q : ℕ} (hq : q ≠ 0) :
+    have : (x021TwistMin q).IsElliptic := x021TwistMin_isElliptic hq
+    (x021TwistMin q).j = (7189057 : ℚ) / 3969 ∧ ¬ ∃ n : ℤ, (n : ℚ) = (x021TwistMin q).j := by
+  have : (x021TwistMin q).IsElliptic := x021TwistMin_isElliptic hq
+  have hqQ : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq
+  have hj : (x021TwistMin q).j = (7189057 : ℚ) / 3969 := by
+    rw [WeierstrassCurve.j, Units.val_inv_eq_inv_val, WeierstrassCurve.coe_Δ',
+      x021TwistMin_c₄, x021TwistMin_Δ]
+    have hq6 : (q : ℚ) ^ 6 ≠ 0 := pow_ne_zero 6 hqQ
+    field_simp [hq6]
+    norm_num
+  refine ⟨hj, ?_⟩
+  rintro ⟨n, hn⟩
+  rw [hj] at hn
+  have h3969 : (3969 : ℤ) * n = 7189057 := by
+    have hq_eq : ((3969 * n : ℤ) : ℚ) = (7189057 : ℚ) := by push_cast; linarith
+    exact Int.cast_injective hq_eq
+  omega
+
+/-- Admissible inert-conductor twist primes for `X₀(21)` (`21a1`): primes `q` satisfying
+`q ≡ 1 (mod 4)`, `(q / 3) = -1` (`q % 3 = 2`), and `(q / 7) = -1` (`q % 7 ∈ {3, 5, 6}`),
+which are precisely the primes `q ≡ 5, 17, 41 (mod 84)`. -/
+def IsX021AdmissiblePrime (q : ℕ) : Prop :=
+  q.Prime ∧ (q % 84 = 5 ∨ q % 84 = 17 ∨ q % 84 = 41)
+
+theorem isX021AdmissiblePrime_iff_mod {q : ℕ} :
+    IsX021AdmissiblePrime q ↔
+      q.Prime ∧ q % 4 = 1 ∧ q % 3 = 2 ∧ (q % 7 = 3 ∨ q % 7 = 5 ∨ q % 7 = 6) := by
+  unfold IsX021AdmissiblePrime
+  constructor
+  · rintro ⟨hp, h84⟩
+    refine ⟨hp, ?_, ?_, ?_⟩ <;> omega
+  · rintro ⟨hp, h4, h3, h7⟩
+    refine ⟨hp, ?_⟩
+    omega
+
+/-- **Infinitude of the Admissible Semistable Twist Primes `q ≡ 5, 17, 41 (mod 84)`**:
+Each of the three coprime residue classes `5, 17, 41 (mod 84)` contains infinitely many primes by
+Dirichlet's theorem (`Nat.infinite_setOfPred_prime_and_modEq`). -/
+theorem infinite_primes_x021_admissible :
+    Set.Infinite {q : ℕ | IsX021AdmissiblePrime q} := by
+  have h5 : Set.Infinite {q : ℕ | q.Prime ∧ q % 84 = 5} := by
+    have hinf := Nat.infinite_setOfPred_prime_and_modEq (q := 84) (a := 5)
+      (by decide) (by decide)
+    convert hinf using 1
+    ext q
+    simp [Nat.ModEq]
+  refine h5.mono ?_
+  intro q hq
+  exact ⟨hq.1, Or.inl hq.2⟩
+
+/-- Quadratic non-residue conditions in `ZMod q` for any admissible prime `IsX021AdmissiblePrime q`:
+`3`, `-3`, `7`, and `-7` are all non-squares in `ZMod q` (while `-1` is a square since `q % 4 = 1`). -/
+theorem not_isSquare_three_negThree_seven_negSeven_of_x021Admissible {q : ℕ}
+    (hadm : IsX021AdmissiblePrime q) :
+    ¬ IsSquare (3 : ZMod q) ∧ ¬ IsSquare (-3 : ZMod q) ∧
+    ¬ IsSquare (7 : ZMod q) ∧ ¬ IsSquare (-7 : ZMod q) := by
+  obtain ⟨hq_prime, hq4, hq3, hq7⟩ := isX021AdmissiblePrime_iff_mod.mp hadm
+  let _ : Fact q.Prime := ⟨hq_prime⟩
+  let _ : Fact (Nat.Prime 3) := ⟨by decide⟩
+  let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+  have hneg1_sq : IsSquare (-1 : ZMod q) :=
+    (ZMod.exists_sq_eq_neg_one_iff (p := q)).mpr (by omega)
+  have hnot3 : ¬ IsSquare (3 : ZMod q) := by
+    change ¬ IsSquare ((3 : ℕ) : ZMod q)
+    rw [ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p := q) (q := 3) hq4 (by decide)]
+    have hq_mod3 : (q : ZMod 3) = (2 : ZMod 3) := by
+      have hdiv := (Nat.div_add_mod q 3).symm
+      rw [hq3] at hdiv
+      have hc := congrArg (Nat.cast : ℕ → ZMod 3) hdiv
+      have h30 : (3 : ZMod 3) = 0 := rfl
+      push_cast at hc
+      simpa [h30] using hc
+    rw [hq_mod3]
+    rintro ⟨u, hu⟩
+    fin_cases u <;> revert hu <;> decide
+  have hnot_neg3 : ¬ IsSquare (-3 : ZMod q) := by
+    intro hneg3
+    apply hnot3
+    have hprod : IsSquare ((-1 : ZMod q) * (-3 : ZMod q)) := hneg1_sq.mul hneg3
+    simpa using hprod
+  have hnot7 : ¬ IsSquare (7 : ZMod q) := by
+    change ¬ IsSquare ((7 : ℕ) : ZMod q)
+    rw [ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p := q) (q := 7) hq4 (by decide)]
+    have hdiv := (Nat.div_add_mod q 7).symm
+    rcases hq7 with h7_3 | h7_5 | h7_6
+    · rw [h7_3] at hdiv
+      have hc := congrArg (Nat.cast : ℕ → ZMod 7) hdiv
+      have h70 : (7 : ZMod 7) = 0 := rfl
+      push_cast at hc
+      have hqm : (q : ZMod 7) = 3 := by simpa [h70] using hc
+      rw [hqm]
+      rintro ⟨u, hu⟩
+      fin_cases u <;> revert hu <;> decide
+    · rw [h7_5] at hdiv
+      have hc := congrArg (Nat.cast : ℕ → ZMod 7) hdiv
+      have h70 : (7 : ZMod 7) = 0 := rfl
+      push_cast at hc
+      have hqm : (q : ZMod 7) = 5 := by simpa [h70] using hc
+      rw [hqm]
+      rintro ⟨u, hu⟩
+      fin_cases u <;> revert hu <;> decide
+    · rw [h7_6] at hdiv
+      have hc := congrArg (Nat.cast : ℕ → ZMod 7) hdiv
+      have h70 : (7 : ZMod 7) = 0 := rfl
+      push_cast at hc
+      have hqm : (q : ZMod 7) = 6 := by simpa [h70] using hc
+      rw [hqm]
+      rintro ⟨u, hu⟩
+      fin_cases u <;> revert hu <;> decide
+  have hnot_neg7 : ¬ IsSquare (-7 : ZMod q) := by
+    intro hneg7
+    apply hnot7
+    have hprod : IsSquare ((-1 : ZMod q) * (-7 : ZMod q)) := hneg1_sq.mul hneg7
+    simpa using hprod
+  exact ⟨hnot3, hnot_neg3, hnot7, hnot_neg7⟩
+
+/-- Integral minimal Weierstrass model `y² + x y = x³ - 4 x - 1` of `X₀(21)` (`21a1`) over `ℤ`. -/
+def x021MinCurveInt : WeierstrassCurve ℤ where
+  a₁ := 1
+  a₂ := 0
+  a₃ := 0
+  a₄ := -4
+  a₆ := -1
+
+@[simp]
+theorem x021MinCurveInt_baseChange_rat : x021MinCurveInt.baseChange ℚ = x021MinCurve := by
+  ext <;> simp [x021MinCurveInt, x021MinCurve]
+
+/-- **Exact `2`-Sylow Valuation `padicValNat 2 #(21a1)(𝔽_q) = 3` for Every Prime `q ≡ 5, 17, 41 (mod 84)`**:
+Unlike split-conductor primes (`q % 3 = 1` and `(q / 7) = 1`) where additional `2`-power torsion
+splits over `𝔽_q`, at every prime `q` with `IsX021AdmissiblePrime q` the `2`-primary subgroup of
+`(x021MinCurveInt.baseChange (ZMod q)).toAffine.Point` has exact order `8` (`ℤ/4ℤ × ℤ/2ℤ`), so
+`padicValNat 2 (Nat.card (x021MinCurveInt.baseChange (ZMod q)).toAffine.Point) = 3`. -/
+theorem padicValNat_two_card_x021MinCurve_zmod_eq_three {q : ℕ}
+    (hadm : IsX021AdmissiblePrime q) :
+    padicValNat 2 (Nat.card (x021MinCurveInt.baseChange (ZMod q)).toAffine.Point) = 3 := by
+  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hq_prime, hq4, hq3, hq7⟩ := isX021AdmissiblePrime_iff_mod.mp hadm
+  let _ : Fact q.Prime := ⟨hq_prime⟩
+  obtain ⟨hnot_sq3, hnot_sq_neg3, hnot_sq7, hnot_sq_neg7⟩ :=
+    not_isSquare_three_negThree_seven_negSeven_of_x021Admissible hadm
+  have h2_ne : (2 : ZMod q) ≠ 0 := by
+    intro h0
+    have hdvd : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp h0
+    have hle := Nat.le_of_dvd (by decide) hdvd
+    omega
+  have h3_ne : (3 : ZMod q) ≠ 0 := by
+    intro h0
+    have hdvd : q ∣ 3 := (ZMod.natCast_eq_zero_iff 3 q).mp h0
+    rcases (Nat.Prime.eq_one_or_self_of_dvd (by decide) q hdvd) with rfl | rfl <;> omega
+  have h7_ne : (7 : ZMod q) ≠ 0 := by
+    intro h0
+    have hdvd : q ∣ 7 := (ZMod.natCast_eq_zero_iff 7 q).mp h0
+    rcases (Nat.Prime.eq_one_or_self_of_dvd (by decide) q hdvd) with rfl | rfl <;> omega
+  have h4_ne : (4 : ZMod q) ≠ 0 := by
+    rw [show (4 : ZMod q) = 2 * 2 by norm_num]; exact mul_ne_zero h2_ne h2_ne
+  -- Transport `x021MinCurveInt.baseChange (ZMod q)` across `C_q = ⟨2, 0, 1, 0⟩` to `splitCubicCurve (-8) (-1) 8`:
+  let W_q := splitCubicCurve (-8 : ZMod q) (-1) 8
+  let C_q : VariableChange (ZMod q) := ⟨Units.mk0 (2 : ZMod q) h2_ne, 0, 1, 0⟩
+  have hCq_smul : C_q • W_q = x021MinCurveInt.baseChange (ZMod q) := by
+    have h16 : (16 : ZMod q) ≠ 0 := by
+      rw [show (16 : ZMod q) = 4 * 4 by norm_num]; exact mul_ne_zero h4_ne h4_ne
+    have h64 : (64 : ZMod q) ≠ 0 := by
+      rw [show (64 : ZMod q) = 4 * 16 by norm_num]; exact mul_ne_zero h4_ne h16
+    ext
+    · simp only [WeierstrassCurve.variableChange_a₁, Units.val_inv_eq_inv_val, Units.val_mk0,
+        C_q, W_q, splitCubicCurve, x021MinCurveInt, WeierstrassCurve.baseChange,
+        WeierstrassCurve.map, map_one]
+      simpa using inv_mul_cancel₀ h2_ne
+    · simp only [WeierstrassCurve.variableChange_a₂, Units.val_inv_eq_inv_val, Units.val_mk0,
+        C_q, W_q, splitCubicCurve, x021MinCurveInt, WeierstrassCurve.baseChange,
+        WeierstrassCurve.map, map_zero]
+      ring
+    · simp only [WeierstrassCurve.variableChange_a₃, Units.val_inv_eq_inv_val, Units.val_mk0,
+        C_q, W_q, splitCubicCurve, x021MinCurveInt, WeierstrassCurve.baseChange,
+        WeierstrassCurve.map, map_zero]
+      ring
+    · simp only [WeierstrassCurve.variableChange_a₄, Units.val_inv_eq_inv_val, Units.val_mk0,
+        C_q, W_q, splitCubicCurve, x021MinCurveInt, WeierstrassCurve.baseChange,
+        WeierstrassCurve.map, map_neg, map_ofNat]
+      rw [inv_pow, show (2 : ZMod q) ^ 4 = 16 by norm_num]
+      apply mul_left_cancel₀ h16
+      linear_combination -64 * mul_inv_cancel₀ h16
+    · simp only [WeierstrassCurve.variableChange_a₆, Units.val_inv_eq_inv_val, Units.val_mk0,
+        C_q, W_q, splitCubicCurve, x021MinCurveInt, WeierstrassCurve.baseChange,
+        WeierstrassCurve.map, map_neg, map_one]
+      rw [inv_pow, show (2 : ZMod q) ^ 6 = 64 by norm_num]
+      apply mul_left_cancel₀ h64
+      linear_combination -64 * mul_inv_cancel₀ h64
+  have hcard_eq :
+      Nat.card (x021MinCurveInt.baseChange (ZMod q)).toAffine.Point =
+        Nat.card W_q.toAffine.Point := by
+    rw [← hCq_smul]
+    exact Nat.card_congr (variableChangePointEquiv C_q W_q).toEquiv
+  rw [hcard_eq]
+  let G := W_q.toAffine.Point
+  have : Finite G := by
+    let f_inj : G → Option (ZMod q × ZMod q)
+      | 0 => none
+      | Point.some x y _ => some (x, y)
+    refine Finite.of_injective f_inj ?_
+    rintro (_ | ⟨x₁, y₁, _⟩) (_ | ⟨x₂, y₂, _⟩) h
+    · rfl
+    · simp [f_inj] at h
+    · simp [f_inj] at h
+    · simp [f_inj] at h; obtain ⟨rfl, rfl⟩ := h; rfl
+  have h237_ne : ∀ (a b c : ℕ), ((2 : ZMod q) ^ a * (3 : ZMod q) ^ b * (7 : ZMod q) ^ c) ≠ 0 :=
+    fun a b c ↦ mul_ne_zero (mul_ne_zero (pow_ne_zero a h2_ne) (pow_ne_zero b h3_ne))
+      (pow_ne_zero c h7_ne)
+  have h12 : (-8 : ZMod q) ≠ -1 := by
+    intro h
+    exact h7_ne (by simpa [show (7 : ZMod q) = (-1 : ZMod q) - (-8 : ZMod q) by norm_num] using sub_eq_zero.mpr h.symm)
+  have h23 : (-1 : ZMod q) ≠ 8 := by
+    intro h
+    have h9 : (9 : ZMod q) = 0 := by linear_combination -h
+    exact h237_ne 0 2 0 (by simpa [show (3 : ZMod q) ^ 2 = 9 by norm_num] using h9)
+  have h31 : (8 : ZMod q) ≠ -8 := by
+    intro h
+    have h16 : (16 : ZMod q) = 0 := by linear_combination h
+    exact h237_ne 4 0 0 (by simpa [show (2 : ZMod q) ^ 4 = 16 by norm_num] using h16)
+  -- Root `(8, 0)` halves in `G` (`8 - (-8) = 4²` and `8 - (-1) = 3²`), so `8 ∣ Nat.card G`.
+  have h8_dvd : 8 ∣ Nat.card G := by
+    dsimp [G, W_q]
+    rw [← splitCubicCurve_rotate (-8 : ZMod q) (-1) 8]
+    refine eight_dvd_card_splitCubicCurve_of_halved_root₁ h2_ne h31 h12 h23 ⟨?_, ?_⟩
+    · exact ⟨4, by norm_num⟩
+    · exact ⟨3, by norm_num⟩
+  have hcard_pos : 0 < Nat.card G := Nat.card_pos
+  have hge3 : 3 ≤ padicValNat 2 (Nat.card G) :=
+    (padicValNat_dvd_iff_le hcard_pos.ne').mp (show 2 ^ 3 ∣ Nat.card G from h8_dvd)
+  have hdouble_x_iff :
+      ∀ {u v : ZMod q} (hns : W_q.toAffine.Nonsingular u v) (hv : v ≠ 0),
+        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) =
+          (u ^ 4 + 128 * u ^ 2 + 512 * u + 4352) / (4 * v ^ 2) := by
+    intro u v hns hv
+    have h1 := splitCubicCurve_double_addX h2_ne h12 h23 h31 hns hv
+    change W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) = _ at h1
+    have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
+    have h4v2_ne : 4 * v ^ 2 ≠ 0 := mul_ne_zero h4_ne (pow_ne_zero 2 hv)
+    rw [h1, div_eq_div_iff h4v2_ne h4v2_ne]
+    calc ((3 * u ^ 2 - 2 * (-8 + -1 + 8) * u + (-8 * -1 + -1 * 8 + 8 * -8)) ^ 2 +
+            4 * v ^ 2 * (-8 + -1 + 8 - 2 * u)) * (4 * v ^ 2)
+        = ((3 * u ^ 2 + 2 * u - 64) ^ 2 + 4 * ((u - -8) * (u - -1) * (u - 8)) * (-1 - 2 * u)) *
+            (4 * v ^ 2) := by
+            congr 1
+            rw [heq]; ring
+      _ = (u ^ 4 + 128 * u ^ 2 + 512 * u + 4352) * (4 * v ^ 2) := by ring
+  have hno_double_x :
+      ∀ {u v : ZMod q} (hns : W_q.toAffine.Nonsingular u v) (hv : v ≠ 0),
+        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ -8 ∧
+        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ -1 ∧
+        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ -4 ∧
+        W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) ≠ 20 ∧
+        (W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) = 8 → u = -4 ∨ u = 20) := by
+    intro u v hns hv
+    set x2 := W_q.toAffine.addX u u (W_q.toAffine.slope u u v v)
+    have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
+    have h4v2_ne : 4 * v ^ 2 ≠ 0 := mul_ne_zero h4_ne (pow_ne_zero 2 hv)
+    have hx2_eq : x2 * (4 * v ^ 2) = u ^ 4 + 128 * u ^ 2 + 512 * u + 4352 := by
+      change W_q.toAffine.addX u u (W_q.toAffine.slope u u v v) * (4 * v ^ 2) = _
+      rw [hdouble_x_iff hns hv, div_mul_cancel₀ _ h4v2_ne]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · -- `x2 ≠ -8`: `((u + 8)² - 112)² = 0 ⟹ ((u + 8)/4)² = 7`.
+      intro hx
+      have h0 : ((u + 8) ^ 2 - 112) ^ 2 = 0 := by
+        calc ((u + 8) ^ 2 - 112) ^ 2
+            = (u ^ 4 + 128 * u ^ 2 + 512 * u + 4352) - (-8) * (4 * ((u - -8) * (u - -1) * (u - 8))) := by
+              ring
+          _ = x2 * (4 * v ^ 2) - (-8) * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
+          _ = 0 := by rw [hx]; ring
+      have h112 : (u + 8) ^ 2 = 112 := sub_eq_zero.mp (sq_eq_zero_iff.mp h0)
+      refine hnot_sq7 ⟨(u + 8) / 4, ?_⟩
+      rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 h4_ne)]
+      linear_combination -h112
+    · -- `x2 ≠ -1`: `((u + 1)² + 63)² = 0 ⟹ ((u + 1)/3)² = -7`.
+      intro hx
+      have h0 : ((u + 1) ^ 2 + 63) ^ 2 = 0 := by
+        calc ((u + 1) ^ 2 + 63) ^ 2
+            = (u ^ 4 + 128 * u ^ 2 + 512 * u + 4352) - (-1) * (4 * ((u - -8) * (u - -1) * (u - 8))) := by
+              ring
+          _ = x2 * (4 * v ^ 2) - (-1) * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
+          _ = 0 := by rw [hx]; ring
+      have h63 : (u + 1) ^ 2 + 63 = 0 := sq_eq_zero_iff.mp h0
+      refine hnot_sq_neg7 ⟨(u + 1) / 3, ?_⟩
+      rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 h3_ne)]
+      linear_combination -h63
+    · -- `x2 ≠ -4`: `((u - 2)² + 12)((u + 10)² + 108) = 0 ⟹ IsSquare (-3)`.
+      intro hx
+      have h0 : ((u - 2) ^ 2 + 12) * ((u + 10) ^ 2 + 108) = 0 := by
+        calc ((u - 2) ^ 2 + 12) * ((u + 10) ^ 2 + 108)
+            = (u ^ 4 + 128 * u ^ 2 + 512 * u + 4352) - (-4) * (4 * ((u - -8) * (u - -1) * (u - 8))) := by
+              ring
+          _ = x2 * (4 * v ^ 2) - (-4) * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
+          _ = 0 := by rw [hx]; ring
+      rcases mul_eq_zero.mp h0 with h12_0 | h108_0
+      · refine hnot_sq_neg3 ⟨(u - 2) / 2, ?_⟩
+        rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 h2_ne)]
+        linear_combination -h12_0
+      · have h6_ne : (6 : ZMod q) ≠ 0 := by
+          rw [show (6 : ZMod q) = 2 ^ 1 * 3 ^ 1 * 7 ^ 0 by norm_num]
+          exact h237_ne 1 1 0
+        refine hnot_sq_neg3 ⟨(u + 10) / 6, ?_⟩
+        rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 h6_ne)]
+        linear_combination -h108_0
+    · -- `x2 ≠ 20`: `((u - 20)²)² - 3 (28 (u - 8))² = 0 ⟹ IsSquare 3`.
+      intro hx
+      have h0 : ((u - 20) ^ 2) ^ 2 - 3 * (28 * (u - 8)) ^ 2 = 0 := by
+        calc ((u - 20) ^ 2) ^ 2 - 3 * (28 * (u - 8)) ^ 2
+            = (u ^ 4 + 128 * u ^ 2 + 512 * u + 4352) - 20 * (4 * ((u - -8) * (u - -1) * (u - 8))) := by
+              ring
+          _ = x2 * (4 * v ^ 2) - 20 * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
+          _ = 0 := by rw [hx]; ring
+      have h28_ne : (28 : ZMod q) ≠ 0 := by
+        rw [show (28 : ZMod q) = 2 ^ 2 * 3 ^ 0 * 7 ^ 1 by norm_num]
+        exact h237_ne 2 0 1
+      have hden_ne : 28 * (u - 8) ≠ 0 := by
+        refine mul_ne_zero h28_ne fun hu8 ↦ ?_
+        rw [sub_eq_zero.mp hu8, sub_self, mul_zero] at heq
+        exact hv (sq_eq_zero_iff.mp heq)
+      refine hnot_sq3 ⟨(u - 20) ^ 2 / (28 * (u - 8)), ?_⟩
+      rw [← sq, div_pow, eq_div_iff (pow_ne_zero 2 hden_ne)]
+      linear_combination -h0
+    · -- `x2 = 8 ⟹ (u + 4)² (u - 20)² = 0 ⟹ u = -4 ∨ u = 20`.
+      intro hx
+      have h0 : (u + 4) ^ 2 * (u - 20) ^ 2 = 0 := by
+        calc (u + 4) ^ 2 * (u - 20) ^ 2
+            = (u ^ 4 + 128 * u ^ 2 + 512 * u + 4352) - 8 * (4 * ((u - -8) * (u - -1) * (u - 8))) := by
+              ring
+          _ = x2 * (4 * v ^ 2) - 8 * (4 * v ^ 2) := by rw [← hx2_eq, ← heq]
+          _ = 0 := by rw [hx]; ring
+      rcases mul_eq_zero.mp h0 with hm4 | h20
+      · exact Or.inl (eq_neg_of_add_eq_zero_left (sq_eq_zero_iff.mp hm4))
+      · exact Or.inr (sub_eq_zero.mp (sq_eq_zero_iff.mp h20))
+  have hx_mem_five :
+      ∀ (k : ℕ) (Q : G), (2 ^ k) • Q = 0 →
+        match Q with
+        | 0 => True
+        | Point.some u _ _ => u = -8 ∨ u = -1 ∨ u = 8 ∨ u = -4 ∨ u = 20 := by
+    intro k
+    induction k with
+    | zero =>
+      intro Q hQ
+      rw [pow_zero, one_nsmul] at hQ
+      subst hQ; trivial
+    | succ k ih =>
+      intro Q hQ
+      have h2Q : (2 ^ k) • ((2 : ℕ) • Q) = 0 := by
+        rw [← mul_smul, ← pow_succ]
+        exact hQ
+      have hih := ih ((2 : ℕ) • Q) h2Q
+      rcases Q with _ | ⟨u, v, hns⟩
+      · trivial
+      · by_cases hv0 : v = 0
+        · have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
+          rw [hv0, zero_pow two_ne_zero] at heq
+          rcases mul_eq_zero.mp heq.symm with h12_0 | h3_0
+          · rcases mul_eq_zero.mp h12_0 with h1_0 | h2_0
+            · exact Or.inl (sub_eq_zero.mp h1_0)
+            · exact Or.inr (Or.inl (sub_eq_zero.mp h2_0))
+          · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.mp h3_0)))
+        · have hnegY : v ≠ W_q.toAffine.negY u v := by
+            simp only [WeierstrassCurve.Affine.negY, W_q, splitCubicCurve, zero_mul, sub_zero]
+            intro h
+            exact hv0 ((mul_eq_zero.mp (show (2 : ZMod q) * v = 0 by linear_combination h)).resolve_left
+              h2_ne)
+          have h2Q_eq : (2 : ℕ) • (Point.some u v hns : G) =
+              Point.some _ _ (W_q.toAffine.nonsingular_add hns hns fun hxy ↦ hnegY hxy.2) := by
+            rw [two_nsmul]; exact Point.add_self_of_Y_ne hnegY
+          rw [h2Q_eq] at hih
+          dsimp only at hih
+          obtain ⟨hn_m8, hn_m1, hn_m4, hn_20, himp_8⟩ := hno_double_x hns hv0
+          rcases hih with hm8 | hm1 | h8 | hm4 | h20
+          · exact (hn_m8 hm8).elim
+          · exact (hn_m1 hm1).elim
+          · rcases himp_8 h8 with rfl | rfl
+            · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+            · exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+          · exact (hn_m4 hm4).elim
+          · exact (hn_20 h20).elim
+  have hcard_prim_le8 : Nat.card (primaryTorsionSubgroup G 2) ≤ 8 := by
+    let encode : primaryTorsionSubgroup G 2 → Fin 8 := fun ⟨Q, hQ⟩ ↦
+      match Q with
+      | 0 => 0
+      | Point.some u v _ =>
+          if u = -8 then 1
+          else if u = -1 then 2
+          else if u = 8 then 3
+          else if u = -4 then (if v = 12 then 4 else 5)
+          else (if v = 84 then 6 else 7)
+    have henc_inj : Function.Injective encode := by
+      rintro ⟨Q₁, k₁, hQ₁⟩ ⟨Q₂, k₂, hQ₂⟩ henc
+      apply Subtype.ext
+      have hm₁ := hx_mem_five k₁ Q₁ hQ₁
+      have hm₂ := hx_mem_five k₂ Q₂ hQ₂
+      have hv_of_root : ∀ {u v : ZMod q}, W_q.toAffine.Nonsingular u v →
+          (u = -8 ∨ u = -1 ∨ u = 8) → v = 0 := by
+        intro u v hns hroot
+        have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 u v).mp hns
+        rcases hroot with rfl | rfl | rfl
+        · rw [sub_self, zero_mul, zero_mul] at heq; exact sq_eq_zero_iff.mp heq
+        · rw [sub_self, mul_zero, zero_mul] at heq; exact sq_eq_zero_iff.mp heq
+        · rw [sub_self, mul_zero] at heq; exact sq_eq_zero_iff.mp heq
+      have hv_of_m4 : ∀ {v : ZMod q}, W_q.toAffine.Nonsingular (-4) v → v = 12 ∨ v = -12 := by
+        intro v hns
+        have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 (-4) v).mp hns
+        have hv2 : v ^ 2 = 12 ^ 2 := by linear_combination heq
+        exact sq_eq_sq_iff_eq_or_eq_neg.mp hv2
+      have hv_of_20 : ∀ {v : ZMod q}, W_q.toAffine.Nonsingular 20 v → v = 84 ∨ v = -84 := by
+        intro v hns
+        have heq := (splitCubicCurve_nonsingular_iff h2_ne h12 h23 h31 20 v).mp hns
+        have hv2 : v ^ 2 = 84 ^ 2 := by linear_combination heq
+        exact sq_eq_sq_iff_eq_or_eq_neg.mp hv2
+      have hdist :
+          (-4 : ZMod q) ≠ -8 ∧ (-4 : ZMod q) ≠ -1 ∧ (-4 : ZMod q) ≠ 8 ∧
+          (20 : ZMod q) ≠ -8 ∧ (20 : ZMod q) ≠ -1 ∧ (20 : ZMod q) ≠ 8 ∧ (20 : ZMod q) ≠ -4 := by
+        refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        · intro h; exact h4_ne (by linear_combination h)
+        · intro h; exact h3_ne (by linear_combination -h)
+        · intro h
+          refine h237_ne 2 1 0 ?_
+          rw [show (2 : ZMod q) ^ 2 * 3 ^ 1 * 7 ^ 0 = 12 by norm_num]
+          linear_combination -h
+        · intro h
+          refine h237_ne 2 0 1 ?_
+          rw [show (2 : ZMod q) ^ 2 * 3 ^ 0 * 7 ^ 1 = 28 by norm_num]
+          linear_combination h
+        · intro h
+          refine h237_ne 0 1 1 ?_
+          rw [show (2 : ZMod q) ^ 0 * 3 ^ 1 * 7 ^ 1 = 21 by norm_num]
+          linear_combination h
+        · intro h
+          refine h237_ne 2 1 0 ?_
+          rw [show (2 : ZMod q) ^ 2 * 3 ^ 1 * 7 ^ 0 = 12 by norm_num]
+          linear_combination h
+        · intro h
+          refine h237_ne 3 1 0 ?_
+          rw [show (2 : ZMod q) ^ 3 * 3 ^ 1 * 7 ^ 0 = 24 by norm_num]
+          linear_combination h
+      rcases Q₁ with _ | ⟨u₁, v₁, hns₁⟩ <;> rcases Q₂ with _ | ⟨u₂, v₂, hns₂⟩
+      · rfl
+      · exfalso
+        dsimp [encode] at henc
+        split_ifs at henc <;> revert henc <;> decide
+      · exfalso
+        dsimp [encode] at henc
+        split_ifs at henc <;> revert henc <;> decide
+      · have hpt_ext :
+            ∀ {x₁ y₁ x₂ y₂ : ZMod q} {h₁ : W_q.toAffine.Nonsingular x₁ y₁}
+              {h₂ : W_q.toAffine.Nonsingular x₂ y₂},
+              x₁ = x₂ → y₁ = y₂ →
+                (Point.some x₁ y₁ h₁ : G) = Point.some x₂ y₂ h₂ := by
+          rintro x₁ y₁ x₂ y₂ h₁ h₂ rfl rfl
+          rfl
+        have henc_val :
+            ∀ {u v : ZMod q} (_ : W_q.toAffine.Nonsingular u v)
+              (h5 : u = -8 ∨ u = -1 ∨ u = 8 ∨ u = -4 ∨ u = 20)
+              (hk : ∃ k : ℕ, (2 ^ k) • (Point.some u v ‹_› : G) = 0),
+              (u = -8 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 1) ∨
+              (u = -1 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 2) ∨
+              (u = 8 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 3) ∨
+              (u = -4 ∧ ((v = 12 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 4) ∨
+                         (v = -12 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 5))) ∨
+              (u = 20 ∧ ((v = 84 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 6) ∨
+                         (v = -84 ∧ encode ⟨Point.some u v ‹_›, hk⟩ = 7))) := by
+          intro u v hns h5 hk
+          rcases h5 with rfl | rfl | rfl | rfl | rfl
+          · exact Or.inl ⟨rfl, by simp [encode]⟩
+          · exact Or.inr (Or.inl ⟨rfl, by simp [encode, h12.symm]⟩)
+          · exact Or.inr (Or.inr (Or.inl ⟨rfl, by simp [encode, h31, h23.symm]⟩))
+          · refine Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, ?_⟩)))
+            have hneg12_ne12 : (-12 : ZMod q) ≠ 12 := by
+              intro h
+              refine h237_ne 3 1 0 ?_
+              rw [show (2 : ZMod q) ^ 3 * 3 ^ 1 * 7 ^ 0 = 24 by norm_num]
+              linear_combination -h
+            rcases hv_of_m4 hns with rfl | rfl
+            · exact Or.inl ⟨rfl, by simp [encode, hdist.1, hdist.2.1, hdist.2.2.1]⟩
+            · exact Or.inr ⟨rfl, by simp [encode, hdist.1, hdist.2.1, hdist.2.2.1, hneg12_ne12]⟩
+          · refine Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, ?_⟩)))
+            have hneg84_ne84 : (-84 : ZMod q) ≠ 84 := by
+              intro h
+              refine h237_ne 3 1 1 ?_
+              rw [show (2 : ZMod q) ^ 3 * 3 ^ 1 * 7 ^ 1 = 168 by norm_num]
+              linear_combination -h
+            rcases hv_of_20 hns with rfl | rfl
+            · exact Or.inl ⟨rfl, by simp [encode, hdist.2.2.2.1, hdist.2.2.2.2.1,
+                hdist.2.2.2.2.2.1, hdist.2.2.2.2.2.2]⟩
+            · exact Or.inr ⟨rfl, by simp [encode, hdist.2.2.2.1, hdist.2.2.2.2.1,
+                hdist.2.2.2.2.2.1, hdist.2.2.2.2.2.2, hneg84_ne84]⟩
+        have hc₁ := henc_val hns₁ hm₁ ⟨k₁, hQ₁⟩
+        have hc₂ := henc_val hns₂ hm₂ ⟨k₂, hQ₂⟩
+        rcases hc₁ with ⟨hu₁, he₁⟩ | ⟨hu₁, he₁⟩ | ⟨hu₁, he₁⟩ |
+            ⟨hu₁, ⟨hv₁, he₁⟩ | ⟨hv₁, he₁⟩⟩ | ⟨hu₁, ⟨hv₁, he₁⟩ | ⟨hv₁, he₁⟩⟩ <;>
+          rcases hc₂ with ⟨hu₂, he₂⟩ | ⟨hu₂, he₂⟩ | ⟨hu₂, he₂⟩ |
+            ⟨hu₂, ⟨hv₂, he₂⟩ | ⟨hv₂, he₂⟩⟩ | ⟨hu₂, ⟨hv₂, he₂⟩ | ⟨hv₂, he₂⟩⟩
+        all_goals
+          try (exfalso; exact absurd (he₁.symm.trans (henc.trans he₂)) (by decide))
+        · exact hpt_ext (hu₁.trans hu₂.symm)
+            ((hv_of_root hns₁ (Or.inl hu₁)).trans (hv_of_root hns₂ (Or.inl hu₂)).symm)
+        · exact hpt_ext (hu₁.trans hu₂.symm)
+            ((hv_of_root hns₁ (Or.inr (Or.inl hu₁))).trans
+              (hv_of_root hns₂ (Or.inr (Or.inl hu₂))).symm)
+        · exact hpt_ext (hu₁.trans hu₂.symm)
+            ((hv_of_root hns₁ (Or.inr (Or.inr hu₁))).trans
+              (hv_of_root hns₂ (Or.inr (Or.inr hu₂))).symm)
+        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
+        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
+        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
+        · exact hpt_ext (hu₁.trans hu₂.symm) (hv₁.trans hv₂.symm)
+    let _ : Fintype (primaryTorsionSubgroup G 2) := Fintype.ofFinite _
+    calc Nat.card (primaryTorsionSubgroup G 2)
+        = Fintype.card (primaryTorsionSubgroup G 2) := Nat.card_eq_fintype_card
+      _ ≤ Fintype.card (Fin 8) := Fintype.card_le_of_injective encode henc_inj
+      _ = 8 := Fintype.card_fin 8
+  have hG_tors : ∀ a : G, IsOfFinAddOrder a := fun a ↦ isOfFinAddOrder_of_finite a
+  have hG_fin : ∀ p : ℕ, p.Prime → Finite (primaryTorsionSubgroup G p) := fun _ _ ↦ inferInstance
+  have hG_supp :
+      {p : Nat.Primes | @padicValNat p.1 (Nat.card (primaryTorsionSubgroup G p.1)) ≠ 0}.Finite := by
+    refine Set.Finite.subset (s := {p : Nat.Primes | p.1 ∈ (Nat.card G).primeFactors}) ?_ ?_
+    · have hpf : ((Nat.card G).primeFactors : Set ℕ).Finite := Finset.finite_toSet _
+      exact hpf.preimage (fun a _ b _ h ↦ Subtype.ext h)
+    · intro p hp_ne
+      change p.1 ∈ (Nat.card G).primeFactors
+      rw [Nat.mem_primeFactors]
+      refine ⟨p.2, ?_, hcard_pos.ne'⟩
+      let _ : Fact p.1.Prime := ⟨p.2⟩
+      have hpow := card_primaryTorsionSubgroup_eq_pow_padicValNat G p.1
+      have hp_dvd : p.1 ∣ Nat.card (primaryTorsionSubgroup G p.1) := by
+        rw [hpow]; exact dvd_pow_self p.1 hp_ne
+      exact dvd_trans hp_dvd (AddSubgroup.card_addSubgroup_dvd_card _)
+  obtain ⟨_, _, hpadic_G⟩ :=
+    finite_and_card_eq_finprod_primary_of_forall_isOfFinAddOrder G hG_tors hG_fin hG_supp
+  have hv_eq := hpadic_G 2
+  have hpow2 := card_primaryTorsionSubgroup_eq_pow_padicValNat G 2
+  have hpow_le8 : 2 ^ padicValNat 2 (Nat.card G) ≤ 8 := by
+    rw [hv_eq]
+    exact hpow2 ▸ hcard_prim_le8
+  have hle3 : padicValNat 2 (Nat.card G) ≤ 3 := by
+    by_contra hgt
+    have hge4 : 4 ≤ padicValNat 2 (Nat.card G) := by omega
+    have h16 : 16 ≤ 2 ^ padicValNat 2 (Nat.card G) :=
+      calc 16 = 2 ^ 4 := by norm_num
+        _ ≤ 2 ^ padicValNat 2 (Nat.card G) := Nat.pow_le_pow_right two_pos hge4
+    omega
+  exact le_antisymm hle3 hge3
+
+/-- **Exact Archimedean Real-Period Scaling for the Global Minimal Twist `x021TwistMin q` (`q > 0`)**:
+`realPeriod (x021TwistMin q) = realPeriod x021MinCurve / √q`. -/
+theorem realPeriod_x021TwistMin_eq {q : ℕ} (hq : 0 < q) :
+    realPeriod (x021TwistMin q) = realPeriod x021MinCurve / Real.sqrt (q : ℝ) := by
+  have hqQ : (0 : ℚ) < (q : ℚ) := Nat.cast_pos.mpr hq
+  rw [← x021CubicToMinChange_smul q, ← x021CubicToMinChange_smul_base,
+    realPeriod_variableChange, realPeriod_variableChange]
+  have heq : x021TwistCubic q =
+      splitCubicCurve ((q : ℚ) * (-8)) ((q : ℚ) * (-1)) ((q : ℚ) * 8) := by
+    dsimp [x021TwistCubic]
+    congr 1 <;> ring
+  rw [heq, realPeriod_splitCubicCurve_pos_twist (-8) (-1) 8 hqQ]
+  dsimp [x021CubicCurve]
+  push_cast
+  ring
+
+end X021TwistFamilyInvariants
 
 end TruthMines.StrongBsdAndTamagawa
 

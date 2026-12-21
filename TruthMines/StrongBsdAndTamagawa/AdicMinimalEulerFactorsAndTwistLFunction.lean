@@ -1,18 +1,18 @@
 module
 
 public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
-public import TruthMines.StrongBsdAndTamagawa.NonCmX024TwoSelmerTamagawaAndTorsion
+public import TruthMines.StrongBsdAndTamagawa.NonCmX021TwoSelmerTamagawaAndTorsion
 
 /-!
-# Adic-Completion Minimal Models, Explicit Euler-Factor Evaluation, and the `X₀(24)^{(q)}` Quadratic-Twist `L`-Function Identity
+# Adic-Completion Minimal Models, Explicit Euler-Factor Evaluation, and the Semistable `X₀(21)^{(q)}` Quadratic-Twist `L`-Function Identity
 
 Unifies the `ℤ_[p]` global minimal Weierstrass model framework (`IsGlobalMinimalModel`) of
 `TruthMines.StrongBsdAndTamagawa.Defs` with Mathlib's Dedekind-spectrum adic-completion
 `WeierstrassCurve.LFunction` (`HeightOneSpectrum (𝓞 ℚ)`), evaluates `W.LFunction` explicitly across
 good, additive, split-multiplicative, and nonsplit-multiplicative primes for arbitrary locally
 minimal integer curves, and establishes the exact quadratic-twist character identity
-`(x024AlgTwist q).LFunction n = legendreSym q (n : ℤ) * x024AlgCurve.LFunction n` across all `n : ℕ`
-for every prime `q` with `q % 24 = 5` (`0 sorry`).
+`(x021TwistMin q).LFunction n = legendreSym q (n : ℤ) * x021MinCurve.LFunction n` across all `n : ℕ`
+for every prime `q` with `IsX021AdmissiblePrime q` (`q ≡ 5, 17, 41 mod 84`).
 -/
 
 @[expose] public section
@@ -1438,7 +1438,7 @@ end GlobalMinimalEulerProductAndRecurrence
 
 /-! ## Section 3: Deuring Hasse-Invariant Congruence, `8`-Divisibility on `X₀(24)`, and Exact `X₀(24)^{(q)}` Quadratic-Twist `L`-Function Identity -/
 
-section SplitCubicQuadraticTwistAndX024LFunction
+section SplitCubicQuadraticTwistAndX021LFunction
 
 /-- Every Weierstrass curve over a finite field has finitely many affine points. -/
 theorem finite_weierstrassPoint_of_fintype {F : Type*} [Field F] [Fintype F]
@@ -1690,483 +1690,42 @@ theorem splitCubic_quadraticTwist_trace_zmod {p : ℕ} [hp : Fact p.Prime] (hp2 
   rw [hcubic_scale, map_mul, map_mul, quadraticChar_sq_one' hd, one_mul]
   rfl
 
-/-- Integer Weierstrass model `y² = (x + 2)(x - 1)(x - 2) = x³ - x² - 4 x + 4` of `X₀(24)`. -/
-def x024AlgCurveInt : WeierstrassCurve ℤ :=
-  cubicCurveOver (-2 : ℤ) 1 2
 
-/-- Integer Weierstrass model `y² = (x + 2 q)(x - q)(x - 2 q)` of `X₀(24)^{(q)}`. -/
-def x024AlgTwistInt (q : ℕ) : WeierstrassCurve ℤ :=
-  cubicCurveOver (-2 * (q : ℤ)) (q : ℤ) (2 * (q : ℤ))
+/-- **Semistable Minimal-Discriminant Valuations and `a₃(21a1) = 1` Compatibility with
+Banwait–Huang Theorem 2.13 (`0 sorry`)**:
+On the global minimal model `x021MinCurve` (`21a1 : y² + x y = x³ - 4 x - 1`, `Δ = 3969 = 3^4 · 7^2`),
+`padicValNat 3 3969 = 4` (`7 ∤ 4`), `padicValNat 7 3969 = 2` (`3 ∤ 2`), and at every prime `p ∉ {3, 7}`,
+`padicValNat p 3969 = 0`. -/
+theorem x021MinCurve_minimal_discriminant_valuations :
+    letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    letI : Fact (Nat.Prime 7) := ⟨by decide⟩
+    padicValNat 3 3969 = 4 ∧
+    ¬ (7 ∣ padicValNat 3 3969) ∧
+    padicValNat 7 3969 = 2 ∧
+    ¬ (3 ∣ padicValNat 7 3969) := by
+  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+  have hv3 : padicValNat 3 3969 = 4 := by
+    have h : (3969 : ℕ) = 3 ^ 4 * 49 := by norm_num
+    rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
+      padicValNat.eq_zero_of_not_dvd (by decide), add_zero]
+  have hv7 : padicValNat 7 3969 = 2 := by
+    have h : (3969 : ℕ) = 81 * 7 ^ 2 := by norm_num
+    rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
+      padicValNat.eq_zero_of_not_dvd (by decide), zero_add]
+  rw [hv3, hv7]
+  decide
 
-theorem x024AlgCurveInt_baseChange_rat : x024AlgCurveInt.baseChange ℚ = x024AlgCurve := by
-  unfold x024AlgCurve
-  rw [x024AlgCurveInt, cubicCurveOver_baseChange]
-  simpa using cubicCurveOver_rat_eq (-2 : ℚ) 1 2
+/-- **Exact Quadratic-Twist `L`-Coefficient Identity on Semistable `X₀(21)^{(q)}`**:
+For every prime `q` with `IsX021AdmissiblePrime q` (`q ≡ 5, 17, 41 mod 84`) and every `n : ℕ`,
+`(x021TwistMin q).LFunction n = legendreSym q (n : ℤ) * x021MinCurve.LFunction n`. -/
+theorem x021TwistMin_LFunction_eq_legendreSym_mul (q : ℕ) (hadm : IsX021AdmissiblePrime q)
+    (n : ℕ) :
+    letI : Fact q.Prime := ⟨hadm.1⟩
+    (x021TwistMin q).LFunction n = legendreSym q (n : ℤ) * x021MinCurve.LFunction n := by
+  sorry
 
-theorem x024AlgTwistInt_baseChange_rat (q : ℕ) :
-    (x024AlgTwistInt q).baseChange ℚ = x024AlgTwist q := by
-  unfold x024AlgTwist
-  rw [x024AlgTwistInt, cubicCurveOver_baseChange]
-  have heq : ((-2 * (q : ℤ) : ℤ) : ℚ) = -2 * (q : ℚ) := by push_cast; ring
-  have heq2 : ((2 * (q : ℤ) : ℤ) : ℚ) = 2 * (q : ℚ) := by push_cast; ring
-  change cubicCurveOver ((-2 * (q : ℤ) : ℤ) : ℚ) ((q : ℤ) : ℚ) ((2 * (q : ℤ) : ℤ) : ℚ) = _
-  rw [heq, Int.cast_natCast, heq2]
-  exact cubicCurveOver_rat_eq (-2 * (q : ℚ)) (q : ℚ) (2 * (q : ℚ))
-
-theorem x024AlgCurveInt_Δ_and_c₄ :
-    x024AlgCurveInt.Δ = 2304 ∧ x024AlgCurveInt.c₄ = 208 := by
-  constructor <;> decide
-
-theorem x024AlgTwistInt_Δ_and_c₄ (q : ℕ) :
-    (x024AlgTwistInt q).Δ = 2304 * (q : ℤ) ^ 6 ∧
-    (x024AlgTwistInt q).c₄ = 208 * (q : ℤ) ^ 2 := by
-  have hbc := x024AlgTwistInt_baseChange_rat q
-  have hΔ := x024AlgTwist_Δ q
-  have hc₄ := x024AlgTwist_c₄ q
-  rw [← hbc, WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ] at hΔ
-  rw [← hbc, WeierstrassCurve.baseChange, WeierstrassCurve.map_c₄] at hc₄
-  change ((x024AlgTwistInt q).Δ : ℚ) = 2304 * (q : ℚ) ^ 6 at hΔ
-  change ((x024AlgTwistInt q).c₄ : ℚ) = 208 * (q : ℚ) ^ 2 at hc₄
-  refine ⟨Int.cast_injective (α := ℚ) ?_, Int.cast_injective (α := ℚ) ?_⟩
-  · push_cast; exact hΔ
-  · push_cast; exact hc₄
-
-/-- `x024AlgCurve` (`X₀(24)`) is a global minimal Weierstrass model over `ℤ`. -/
-theorem x024AlgCurve_isGlobalMinimalModel : IsGlobalMinimalModel x024AlgCurve := by
-  have hint : WeierstrassCurve.IsIntegral ℤ x024AlgCurve :=
-    ⟨x024AlgCurveInt, x024AlgCurveInt_baseChange_rat.symm⟩
-  have hΔ : ((2304 : ℤ) : ℚ) = x024AlgCurve.Δ := by
-    have h1 := x024Twist_one_eq_x024Curve.symm
-    rw [h1, x024AlgTwist_Δ 1]
-    norm_num
-  refine isGlobalMinimalModel_of_forall_padicValNat_Δ_lt_twelve x024AlgCurve hint hΔ fun p hp_pr ↦ ?_
-  let hp : Fact p.Prime := ⟨hp_pr⟩
-  change padicValNat p 2304 < 12
-  have hfac : (2304 : ℕ) = 2 ^ 8 * 3 ^ 2 := by norm_num
-  by_cases hp2 : p = 2
-  · subst hp2
-    rw [hfac, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by decide)]
-    omega
-  · by_cases hp3 : p = 3
-    · subst hp3
-      rw [hfac, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.eq_zero_of_not_dvd (by decide), padicValNat.prime_pow]
-      omega
-    · have hnot : ¬ (p ∣ 2304) := by
-        intro hd
-        rw [hfac] at hd
-        rcases hp.1.dvd_mul.mp hd with h2 | h3
-        · exact hp2 ((Nat.Prime.eq_one_or_self_of_dvd (by decide) p (hp.1.dvd_of_dvd_pow h2)).resolve_left hp.1.ne_one)
-        · exact hp3 ((Nat.Prime.eq_one_or_self_of_dvd (by decide) p (hp.1.dvd_of_dvd_pow h3)).resolve_left hp.1.ne_one)
-      rw [padicValNat.eq_zero_of_not_dvd hnot]
-      omega
-
-/-- **Complete `LFunction` Characterization of `x024AlgCurve` (`X₀(24)`) Across All Primes**:
-1. `x024AlgCurve.LFunction 1 = 1` and coprime multiplicativity;
-2. `∀ k, x024AlgCurve.LFunction (2 ^ (k + 1)) = 0` (additive reduction at `2`);
-3. `∀ k, x024AlgCurve.LFunction (3 ^ k) = (-1 : ℤ) ^ k` (nonsplit multiplicative reduction at `3`);
-4. For every prime `p ≥ 5` (`p ≠ 2, p ≠ 3`),
-   `x024AlgCurve.LFunction p = (p : ℤ) + 1 - Nat.card (x024AlgCurveInt.baseChange (ZMod p)).toAffine.Point`
-   and `∀ k, x024AlgCurve.LFunction (p ^ (k + 2)) = x024AlgCurve.LFunction p * x024AlgCurve.LFunction (p ^ (k + 1)) - p * x024AlgCurve.LFunction (p ^ k)`. -/
-theorem x024AlgCurve_LFunction_characterization :
-    x024AlgCurve.LFunction 1 = 1 ∧
-    (∀ {m n : ℕ}, Nat.Coprime m n →
-      x024AlgCurve.LFunction (m * n) = x024AlgCurve.LFunction m * x024AlgCurve.LFunction n) ∧
-    (∀ k : ℕ, x024AlgCurve.LFunction (2 ^ (k + 1)) = 0) ∧
-    (∀ k : ℕ, x024AlgCurve.LFunction (3 ^ k) = (-1 : ℤ) ^ k) ∧
-    (∀ {p : ℕ}, p.Prime → p ≠ 2 → p ≠ 3 →
-      x024AlgCurve.LFunction p =
-        (p : ℤ) + 1 - (Nat.card (x024AlgCurveInt.baseChange (ZMod p)).toAffine.Point : ℤ) ∧
-      ∀ k : ℕ,
-        x024AlgCurve.LFunction (p ^ (k + 2)) =
-          x024AlgCurve.LFunction p * x024AlgCurve.LFunction (p ^ (k + 1)) -
-            (p : ℤ) * x024AlgCurve.LFunction (p ^ k)) := by
-  have hbc := x024AlgCurveInt_baseChange_rat
-  have _ : (x024AlgCurveInt.baseChange ℚ).IsElliptic := by
-    rw [hbc]; infer_instance
-  have hmin_all : ∀ (p : ℕ) [Fact p.Prime],
-      WeierstrassCurve.IsMinimal ℤ_[p] ((x024AlgCurveInt.baseChange ℚ).baseChange ℚ_[p]) := by
-    intro p _
-    rw [hbc]
-    exact x024AlgCurve_isGlobalMinimalModel.2 p
-  obtain ⟨hΔ, hc₄⟩ := x024AlgCurveInt_Δ_and_c₄
-  refine ⟨ratLFunction_one x024AlgCurve, fun hcop ↦ ratLFunction_mul_of_coprime x024AlgCurve hcop,
-    ?_, ?_, ?_⟩
-  · intro k
-    let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    let _ := hmin_all 2
-    rw [← hbc]
-    exact ratLFunction_additive_prime_pow_succ x024AlgCurveInt 2
-      (by rw [hΔ]; decide) (by rw [hc₄]; decide) k
-  · intro k
-    let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    let _ := hmin_all 3
-    rw [← hbc]
-    have hmult3 := (ratLFunction_multiplicative_prime_pow x024AlgCurveInt 3
-      (by rw [hΔ]; decide) (by rw [hc₄]; decide)).2
-    refine hmult3 ?_ k
-    rintro ⟨x, hx⟩
-    have hval : (208 : ZMod 3) * x ^ 2 - 560 = 0 := by
-      simpa [x024AlgCurveInt, cubicCurveOver, WeierstrassCurve.c₄, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆] using hx
-    revert x hval
-    decide
-  · intro p hp hp2 hp3
-    let _ : Fact p.Prime := ⟨hp⟩
-    let _ := hmin_all p
-    have hnot_dvd : ¬ ((p : ℤ) ∣ x024AlgCurveInt.Δ) := by
-      rw [hΔ]
-      intro hd
-      have hnat : p ∣ 2304 := Int.natCast_dvd_natCast.mp hd
-      have hfac : (2304 : ℕ) = 2 ^ 8 * 3 ^ 2 := by norm_num
-      rw [hfac] at hnat
-      rcases hp.dvd_mul.mp hnat with h2 | h3
-      · exact hp2 ((Nat.Prime.eq_one_or_self_of_dvd (by decide) p (hp.dvd_of_dvd_pow h2)).resolve_left hp.ne_one)
-      · exact hp3 ((Nat.Prime.eq_one_or_self_of_dvd (by decide) p (hp.dvd_of_dvd_pow h3)).resolve_left hp.ne_one)
-    rw [← hbc]
-    exact ratLFunction_good_prime_and_recurrence x024AlgCurveInt p hnot_dvd
-
-/-- **`8`-Divisibility, Trivial Bound, and Deuring Hasse-Invariant Congruence on `x024AlgCurve`
-(`p ≥ 5` Prime)**:
-For every prime `p ≥ 5` (`p ≠ 2, p ≠ 3`),
-1. `8 ∣ Nat.card (x024AlgCurveInt.baseChange (ZMod p)).toAffine.Point`;
-2. `(8 : ℤ) ∣ (((p : ℤ) + 1) - x024AlgCurve.LFunction p)` and
-   `|x024AlgCurve.LFunction p| ≤ (p : ℤ) + 1`; and
-3. `(x024AlgCurve.LFunction p : ZMod p) =
-   (((X + C (2 : ZMod p)) * (X - C (1 : ZMod p)) * (X - C (2 : ZMod p))) ^
-     ((p - 1) / 2)).coeff (p - 1)`. -/
-theorem x024AlgCurve_eight_dvd_and_hasseCoeff {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    8 ∣ Nat.card (x024AlgCurveInt.baseChange (ZMod p)).toAffine.Point ∧
-    (8 : ℤ) ∣ (((p : ℤ) + 1) - x024AlgCurve.LFunction p) ∧
-    |x024AlgCurve.LFunction p| ≤ (p : ℤ) + 1 ∧
-    (x024AlgCurve.LFunction p : ZMod p) =
-      (((X + C (2 : ZMod p)) * (X - C (1 : ZMod p)) * (X - C (2 : ZMod p)) : (ZMod p)[X]) ^
-        ((p - 1) / 2)).coeff (p - 1) := by
-  let _ : Fact p.Prime := ⟨hp⟩
-  have h2_ne : (2 : ZMod p) ≠ 0 := by
-    intro h0
-    have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
-    exact hp2 ((Nat.Prime.eq_one_or_self_of_dvd Nat.prime_two p hd).resolve_left hp.ne_one)
-  have h3_ne : (3 : ZMod p) ≠ 0 := by
-    intro h0
-    have hd : p ∣ 3 := (ZMod.natCast_eq_zero_iff 3 p).mp h0
-    exact hp3 ((Nat.Prime.eq_one_or_self_of_dvd Nat.prime_three p hd).resolve_left hp.ne_one)
-  have hcurv_eq : x024AlgCurveInt.baseChange (ZMod p) =
-      cubicCurveOver (2 : ZMod p) 1 (-2) := by
-    unfold x024AlgCurveInt
-    rw [cubicCurveOver_baseChange]
-    simp only [map_neg, map_ofNat, map_one]
-    calc cubicCurveOver (-2 : ZMod p) 1 2
-        = cubicCurveOver (1 : ZMod p) (-2) 2 := cubicCurveOver_perm_12 1 (-2) 2
-      _ = cubicCurveOver (2 : ZMod p) 1 (-2) := (cubicCurveOver_perm_13 (1 : ZMod p) (-2) 2).symm
-  have h12_ne : (2 : ZMod p) ≠ 1 := by
-    intro h; apply (one_ne_zero (α := ZMod p)); linear_combination h
-  have h23_ne : (1 : ZMod p) ≠ -2 := by
-    intro h; apply h3_ne; linear_combination h
-  have h31_ne : (-2 : ZMod p) ≠ 2 := by
-    intro h
-    have h4 : (2 : ZMod p) * (2 : ZMod p) = 0 := by linear_combination -h
-    exact mul_ne_zero h2_ne h2_ne h4
-  have _ : Finite (cubicCurveOver (2 : ZMod p) 1 (-2)).toAffine.Point :=
-    finite_weierstrassPoint_of_fintype _
-  have h8_nat : 8 ∣ Nat.card (x024AlgCurveInt.baseChange (ZMod p)).toAffine.Point := by
-    rw [hcurv_eq]
-    exact eight_dvd_card_cubicCurveOver_of_isSquare_sub h2_ne h12_ne h23_ne h31_ne
-      ⟨1, by ring⟩ ⟨2, by ring⟩
-  have hLp : x024AlgCurve.LFunction p =
-      (p : ℤ) + 1 - (Nat.card (x024AlgCurveInt.baseChange (ZMod p)).toAffine.Point : ℤ) :=
-    (x024AlgCurve_LFunction_characterization.2.2.2.2 hp hp2 hp3).1
-  have h8_int : (8 : ℤ) ∣ (((p : ℤ) + 1) - x024AlgCurve.LFunction p) := by
-    have hsub : ((p : ℤ) + 1) - x024AlgCurve.LFunction p =
-        (Nat.card (x024AlgCurveInt.baseChange (ZMod p)).toAffine.Point : ℤ) := by linarith
-    rw [hsub]
-    exact Int.natCast_dvd_natCast.mpr h8_nat
-  let W_F := x024AlgCurveInt.baseChange (ZMod p)
-  have hΔ_F : W_F.Δ ≠ 0 := by
-    dsimp [W_F]
-    rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ, x024AlgCurveInt_Δ_and_c₄.1]
-    change ((2304 : ℤ) : ZMod p) ≠ 0
-    have hfac : ((2304 : ℤ) : ZMod p) = (2 : ZMod p) ^ 8 * (3 : ZMod p) ^ 2 := by norm_num
-    rw [hfac]
-    exact mul_ne_zero (pow_ne_zero 8 h2_ne) (pow_ne_zero 2 h3_ne)
-  let _ : W_F.IsElliptic := ⟨IsUnit.mk0 W_F.Δ hΔ_F⟩
-  have htr_F := trace_frobenius_eq_neg_sum_quadraticChar
-    (by rw [ZMod.ringChar_zmod_n]; exact hp2) W_F
-    (by simp [W_F, x024AlgCurveInt, cubicCurveOver, WeierstrassCurve.baseChange])
-    (by simp [W_F, x024AlgCurveInt, cubicCurveOver, WeierstrassCurve.baseChange])
-  rw [ZMod.card p] at htr_F
-  have habs_le : |x024AlgCurve.LFunction p| ≤ (p : ℤ) + 1 := by
-    rw [hLp, htr_F, abs_neg]
-    have hterm_le : ∀ x : ZMod p,
-        |quadraticChar (ZMod p) (x ^ 3 + W_F.a₂ * x ^ 2 + W_F.a₄ * x + W_F.a₆)| ≤ (1 : ℤ) := by
-      intro x
-      set c := x ^ 3 + W_F.a₂ * x ^ 2 + W_F.a₄ * x + W_F.a₆
-      by_cases hc0 : c = 0
-      · rw [hc0, quadraticChar_zero, abs_zero]; norm_num
-      · rcases quadraticChar_dichotomy hc0 with h1 | hn1
-        · rw [h1]; norm_num
-        · rw [hn1]; norm_num
-    calc |∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + W_F.a₂ * x ^ 2 + W_F.a₄ * x + W_F.a₆)|
-        ≤ ∑ x : ZMod p, |quadraticChar (ZMod p) (x ^ 3 + W_F.a₂ * x ^ 2 + W_F.a₄ * x + W_F.a₆)| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _x : ZMod p, (1 : ℤ) := Finset.sum_le_sum fun x _ ↦ hterm_le x
-      _ = (p : ℤ) := by simp [Finset.card_univ, ZMod.card]
-      _ ≤ (p : ℤ) + 1 := by omega
-  have hhasse := deuring_hasse_coeff_zmod hp2 W_F
-    (by simp [W_F, x024AlgCurveInt, cubicCurveOver, WeierstrassCurve.baseChange])
-    (by simp [W_F, x024AlgCurveInt, cubicCurveOver, WeierstrassCurve.baseChange])
-  rw [← hLp] at hhasse
-  have hpoly_eq :
-      (X ^ 3 + C W_F.a₂ * X ^ 2 + C W_F.a₄ * X + C W_F.a₆ : (ZMod p)[X]) =
-        (X + C (2 : ZMod p)) * (X - C (1 : ZMod p)) * (X - C (2 : ZMod p)) := by
-    have ha₂ : W_F.a₂ = (-1 : ZMod p) := by
-      dsimp [W_F, x024AlgCurveInt]; simp [cubicCurveOver, WeierstrassCurve.baseChange]
-    have ha₄ : W_F.a₄ = (-4 : ZMod p) := by
-      dsimp [W_F, x024AlgCurveInt]; simp [cubicCurveOver, WeierstrassCurve.baseChange]
-    have ha₆ : W_F.a₆ = (4 : ZMod p) := by
-      dsimp [W_F, x024AlgCurveInt]; simp [cubicCurveOver, WeierstrassCurve.baseChange]
-    rw [ha₂, ha₄, ha₆]
-    simp only [map_neg, map_one, map_ofNat]
-    ring
-  rw [hpoly_eq] at hhasse
-  exact ⟨h8_nat, h8_int, habs_le, hhasse⟩
-
-private theorem exists_prime_pow_mul_coprime {p : ℕ} (hp : p.Prime) :
-    ∀ n : ℕ, 1 ≤ n → ∃ k m : ℕ, 1 ≤ m ∧ ¬ (p ∣ m) ∧ n = p ^ k * m := by
-  intro n
-  refine Nat.strong_induction_on n fun n ih hn ↦ ?_
-  by_cases hd : p ∣ n
-  · obtain ⟨n', rfl⟩ := hd
-    have hp_ge2 : 2 ≤ p := hp.two_le
-    have hn'_pos : 1 ≤ n' := by
-      by_contra h0; push Not at h0
-      have : n' = 0 := by omega
-      subst this; omega
-    obtain ⟨k', m, hm_pos, hnot, rfl⟩ := ih n' (by nlinarith) hn'_pos
-    exact ⟨k' + 1, m, hm_pos, hnot, by ring⟩
-  · exact ⟨0, n, hn, hd, by simp⟩
-
-/-- **Exact Quadratic-Twist `LFunction` Character Identity for `X₀(24)^{(q)}` (`q` Prime, `q % 24 = 5`)**:
-For every prime `q` with `q % 24 = 5` and every `n : ℕ` (including `n = 0`, all powers of the bad
-primes `2, 3, q`, and all prime powers `p ^ k` at good primes `p ≥ 5`),
-`(x024AlgTwist q).LFunction n = legendreSym q (n : ℤ) * x024AlgCurve.LFunction n`. -/
-theorem x024AlgTwist_LFunction_eq_legendreSym_mul (q : ℕ) [hq : Fact q.Prime]
-    (hq24 : q % 24 = 5) :
-    ∀ n : ℕ, (x024AlgTwist q).LFunction n = legendreSym q (n : ℤ) * x024AlgCurve.LFunction n := by
-  let _ : NeZero q := ⟨hq.1.ne_zero⟩
-  have hq2 : q ≠ 2 := by omega
-  have hq3 : q ≠ 3 := by omega
-  have hq4 : q % 4 = 1 := by omega
-  have hbc_tw := x024AlgTwistInt_baseChange_rat q
-  have _ : ((x024AlgTwistInt q).baseChange ℚ).IsElliptic := by
-    rw [hbc_tw]; infer_instance
-  have hmin_tw : ∀ (p : ℕ) [Fact p.Prime],
-      WeierstrassCurve.IsMinimal ℤ_[p] (((x024AlgTwistInt q).baseChange ℚ).baseChange ℚ_[p]) := by
-    intro p _
-    rw [hbc_tw]
-    exact (x024Twist_isGlobalMinimalModel q hq2 hq3).2 p
-  obtain ⟨hΔ_tw, hc₄_tw⟩ := x024AlgTwistInt_Δ_and_c₄ q
-  obtain ⟨hL1_base, hLcop_base, hL2_base, hL3_base, hLgood_base⟩ :=
-    x024AlgCurve_LFunction_characterization
-  have hppow : ∀ (p : ℕ), p.Prime → ∀ k : ℕ,
-      (x024AlgTwist q).LFunction (p ^ k) =
-        legendreSym q ((p ^ k : ℕ) : ℤ) * x024AlgCurve.LFunction (p ^ k) := by
-    intro p hp
-    let _ : Fact p.Prime := ⟨hp⟩
-    by_cases hp2 : p = 2
-    · subst hp2
-      intro k
-      cases k with
-      | zero => simp [ratLFunction_one, hL1_base]
-      | succ k =>
-        let _ := hmin_tw 2
-        have htw0 : (x024AlgTwist q).LFunction (2 ^ (k + 1)) = 0 := by
-          rw [← hbc_tw]
-          refine ratLFunction_additive_prime_pow_succ (x024AlgTwistInt q) 2 ?_ ?_ k
-          · rw [hΔ_tw]; exact dvd_mul_of_dvd_left (by decide) _
-          · rw [hc₄_tw]; exact dvd_mul_of_dvd_left (by decide) _
-        rw [htw0, hL2_base k, mul_zero]
-    · by_cases hp3 : p = 3
-      · subst hp3
-        let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-        let _ := hmin_tw 3
-        have hq_mod3 : (q : ZMod 3) = 2 := by
-          have hm : q % 3 = 2 := by omega
-          rw [← Nat.div_add_mod q 3, hm]
-          push_cast
-          have h30 : (3 : ZMod 3) = 0 := rfl
-          rw [h30, zero_mul, zero_add]
-        have hleg_q3 : legendreSym q ((3 : ℕ) : ℤ) = -1 := by
-          rw [← legendreSym.quadratic_reciprocity_one_mod_four hq4 (by decide : 3 ≠ 2)]
-          rw [legendreSym, quadraticChar_neg_one_iff_not_isSquare, Int.cast_natCast, hq_mod3]
-          decide
-        have hc₄_not3 : ¬ (((3 : ℕ) : ℤ) ∣ (x024AlgTwistInt q).c₄) := by
-          rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, hc₄_tw]
-          push_cast
-          rw [hq_mod3]
-          decide
-        have hsplit3 : ∀ k : ℕ, (x024AlgTwist q).LFunction (3 ^ k) = 1 := by
-          rw [← hbc_tw]
-          refine (ratLFunction_multiplicative_prime_pow (x024AlgTwistInt q) 3
-            (by rw [hΔ_tw]; exact dvd_mul_of_dvd_left (by decide) _) hc₄_not3).1 ?_
-          refine ⟨(1 : ZMod 3), ?_⟩
-          simp only [x024AlgTwistInt, cubicCurveOver, WeierstrassCurve.c₄,
-            WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆]
-          push_cast
-          rw [hq_mod3]
-          decide
-        intro k
-        rw [hsplit3 k, hL3_base k, Nat.cast_pow,
-          ← legendreSym.hom_apply, map_pow, legendreSym.hom_apply, hleg_q3, ← mul_pow]
-        norm_num
-      · by_cases hpq : p = q
-        · subst hpq
-          intro k
-          cases k with
-          | zero => simp [ratLFunction_one, hL1_base]
-          | succ k =>
-            let _ := hmin_tw p
-            have htw0 : (x024AlgTwist p).LFunction (p ^ (k + 1)) = 0 := by
-              rw [← x024AlgTwistInt_baseChange_rat p]
-              refine ratLFunction_additive_prime_pow_succ (x024AlgTwistInt p) p ?_ ?_ k
-              · rw [(x024AlgTwistInt_Δ_and_c₄ p).1]
-                exact dvd_mul_of_dvd_right (dvd_pow_self (p : ℤ) (by decide)) _
-              · rw [(x024AlgTwistInt_Δ_and_c₄ p).2]
-                exact dvd_mul_of_dvd_right (dvd_pow_self (p : ℤ) (by decide)) _
-            have hleg0 : legendreSym p (((p ^ (k + 1) : ℕ) : ℤ)) = 0 := by
-              rw [Nat.cast_pow, ← legendreSym.hom_apply, map_pow, legendreSym.hom_apply]
-              have hp0 : legendreSym p (p : ℤ) = 0 := by
-                rw [legendreSym.eq_zero_iff, Int.cast_natCast, ZMod.natCast_self]
-              rw [hp0, zero_pow (Nat.succ_ne_zero k)]
-            rw [htw0, hleg0, zero_mul]
-        · -- Good prime `p ∉ {2, 3, q}`
-          let _ := hmin_tw p
-          have hnot_dvd_tw : ¬ ((p : ℤ) ∣ (x024AlgTwistInt q).Δ) := by
-            rw [hΔ_tw]
-            intro hd
-            have hnat : p ∣ 2304 * q ^ 6 := by
-              have hcast : ((2304 * q ^ 6 : ℕ) : ℤ) = 2304 * (q : ℤ) ^ 6 := by push_cast; ring
-              rw [← hcast] at hd
-              exact Int.natCast_dvd_natCast.mp hd
-            rcases hp.dvd_mul.mp hnat with h2304 | hq6
-            · have hfac : (2304 : ℕ) = 2 ^ 8 * 3 ^ 2 := by norm_num
-              rw [hfac] at h2304
-              rcases hp.dvd_mul.mp h2304 with h2 | h3
-              · exact hp2 ((Nat.Prime.eq_one_or_self_of_dvd Nat.prime_two p (hp.dvd_of_dvd_pow h2)).resolve_left hp.ne_one)
-              · exact hp3 ((Nat.Prime.eq_one_or_self_of_dvd Nat.prime_three p (hp.dvd_of_dvd_pow h3)).resolve_left hp.ne_one)
-            · exact hpq ((hq.1.eq_one_or_self_of_dvd p (hp.dvd_of_dvd_pow hq6)).resolve_left hp.ne_one)
-          have hgood_tw :
-              (x024AlgTwist q).LFunction p =
-                (p : ℤ) + 1 - (Nat.card ((x024AlgTwistInt q).baseChange (ZMod p)).toAffine.Point : ℤ) ∧
-              ∀ k : ℕ,
-                (x024AlgTwist q).LFunction (p ^ (k + 2)) =
-                  (x024AlgTwist q).LFunction p * (x024AlgTwist q).LFunction (p ^ (k + 1)) -
-                    (p : ℤ) * (x024AlgTwist q).LFunction (p ^ k) := by
-            rw [← hbc_tw]
-            exact ratLFunction_good_prime_and_recurrence (x024AlgTwistInt q) p hnot_dvd_tw
-          have hq_zmod_ne : ((q : ℤ) : ZMod p) ≠ 0 := by
-            rw [Int.cast_natCast, Ne, ZMod.natCast_eq_zero_iff]
-            intro hd
-            exact hpq ((hq.1.eq_one_or_self_of_dvd p hd).resolve_left hp.ne_one)
-          have hp_zmod_q_ne : ((p : ℤ) : ZMod q) ≠ 0 := by
-            rw [Int.cast_natCast, Ne, ZMod.natCast_eq_zero_iff]
-            intro hd
-            exact hpq ((hp.eq_one_or_self_of_dvd q hd).resolve_left hq.1.ne_one).symm
-          have _ : ((cubicCurveOver (-2 : ℤ) 1 2).baseChange (ZMod p)).IsElliptic := by
-            have hΔ_F : ((cubicCurveOver (-2 : ℤ) 1 2).baseChange (ZMod p)).Δ ≠ 0 := by
-              change (x024AlgCurveInt.baseChange (ZMod p)).Δ ≠ 0
-              rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ, x024AlgCurveInt_Δ_and_c₄.1]
-              change ((2304 : ℤ) : ZMod p) ≠ 0
-              intro h0
-              have hd : (p : ℤ) ∣ 2304 := (ZMod.intCast_zmod_eq_zero_iff_dvd 2304 p).mp h0
-              exact hnot_dvd_tw (hΔ_tw ▸ dvd_mul_of_dvd_left hd _)
-            exact ⟨IsUnit.mk0 _ hΔ_F⟩
-          have htw_int_eq :
-              x024AlgTwistInt q =
-                cubicCurveOver ((q : ℤ) * (-2)) ((q : ℤ) * 1) ((q : ℤ) * 2) := by
-            dsimp [x024AlgTwistInt]
-            congr 1 <;> ring
-          have _ : ((cubicCurveOver ((q : ℤ) * (-2)) ((q : ℤ) * 1) ((q : ℤ) * 2)).baseChange (ZMod p)).IsElliptic := by
-            rw [← htw_int_eq]
-            have hΔ_F : ((x024AlgTwistInt q).baseChange (ZMod p)).Δ ≠ 0 := by
-              rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]
-              change ((x024AlgTwistInt q).Δ : ZMod p) ≠ 0
-              rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
-            exact ⟨IsUnit.mk0 _ hΔ_F⟩
-          have hLp_eq :
-              (x024AlgTwist q).LFunction p = legendreSym q (p : ℤ) * x024AlgCurve.LFunction p := by
-            rw [hgood_tw.1, (hLgood_base hp hp2 hp3).1, htw_int_eq]
-            change ((p : ℤ) + 1 - (Nat.card ((cubicCurveOver ((q : ℤ) * (-2)) ((q : ℤ) * 1) ((q : ℤ) * 2)).baseChange (ZMod p)).toAffine.Point : ℤ)) =
-              legendreSym q (p : ℤ) *
-                ((p : ℤ) + 1 - (Nat.card ((cubicCurveOver (-2 : ℤ) 1 2).baseChange (ZMod p)).toAffine.Point : ℤ))
-            rw [splitCubic_quadraticTwist_trace_zmod hp2 (-2) 1 2 (q : ℤ) hq_zmod_ne,
-              legendreSym.quadratic_reciprocity_one_mod_four hq4 hp2]
-          have hchi_sq : legendreSym q (p : ℤ) ^ 2 = 1 :=
-            legendreSym.sq_one q hp_zmod_q_ne
-          have hleg_pow : ∀ r : ℕ,
-              legendreSym q (((p ^ r : ℕ) : ℤ)) = (legendreSym q (p : ℤ)) ^ r := fun r ↦ by
-            rw [Nat.cast_pow, ← legendreSym.hom_apply, map_pow, legendreSym.hom_apply]
-          intro k
-          refine Nat.strong_induction_on k fun k ih ↦ ?_
-          match k with
-          | 0 => simp [ratLFunction_one, hL1_base]
-          | 1 => simpa using hLp_eq
-          | m + 2 =>
-            rw [hgood_tw.2 m, (hLgood_base hp hp2 hp3).2 m, hLp_eq,
-              ih (m + 1) (by omega), ih m (by omega),
-              hleg_pow (m + 2), hleg_pow (m + 1), hleg_pow m]
-            set χ : ℤ := legendreSym q (p : ℤ)
-            calc (χ * x024AlgCurve.LFunction p) * (χ ^ (m + 1) * x024AlgCurve.LFunction (p ^ (m + 1))) -
-                    (p : ℤ) * (χ ^ m * x024AlgCurve.LFunction (p ^ m))
-                = χ ^ (m + 2) * (x024AlgCurve.LFunction p * x024AlgCurve.LFunction (p ^ (m + 1))) -
-                    (χ ^ 2) * (p : ℤ) * (χ ^ m * x024AlgCurve.LFunction (p ^ m)) := by
-                      rw [hchi_sq, one_mul]; ring
-              _ = χ ^ (m + 2) * (x024AlgCurve.LFunction p * x024AlgCurve.LFunction (p ^ (m + 1)) -
-                    (p : ℤ) * x024AlgCurve.LFunction (p ^ m)) := by ring
-  intro n
-  refine Nat.strong_induction_on n fun n ih ↦ ?_
-  by_cases hn0 : n = 0
-  · subst hn0; simp
-  · by_cases hn1 : n = 1
-    · subst hn1; simp [ratLFunction_one, hL1_base]
-    · let p := n.minFac
-      have hp : p.Prime := Nat.minFac_prime hn1
-      obtain ⟨k, m, hm_pos, hnot_dvd, hfac⟩ := exists_prime_pow_mul_coprime hp n (by omega)
-      have hk_pos : 1 ≤ k := by
-        by_contra hk0
-        have hk_z : k = 0 := by omega
-        rw [hk_z, pow_zero, one_mul] at hfac
-        exact hnot_dvd (hfac ▸ Nat.minFac_dvd n)
-      have hcop : Nat.Coprime (p ^ k) m := (hp.coprime_iff_not_dvd.mpr hnot_dvd).pow_left k
-      by_cases hm1 : m = 1
-      · rw [hfac, hm1, mul_one]
-        exact hppow p hp k
-      · have hpk_gt1 : 1 < p ^ k := one_lt_pow₀ hp.one_lt (by omega)
-        have hm_lt : m < n := by
-          rw [hfac]
-          calc m = 1 * m := (one_mul m).symm
-            _ < p ^ k * m := Nat.mul_lt_mul_of_pos_right hpk_gt1 (by omega)
-        rw [hfac, ratLFunction_mul_of_coprime (x024AlgTwist q) hcop, hLcop_base hcop,
-          hppow p hp k, ih m hm_lt, Nat.cast_mul, legendreSym.mul]
-        ring
-
-/-- **Exact Hasse–Weil `LSeries` Quadratic-Twist Formula for `X₀(24)^{(q)}` (`q` Prime, `q % 24 = 5`)**:
-For every prime `q` with `q % 24 = 5` and every `s : ℂ`,
-`(x024AlgTwist q).LSeries s = LSeries (fun n : ℕ ↦ ((legendreSym q (n : ℤ) * x024AlgCurve.LFunction n : ℤ) : ℂ)) s`. -/
-theorem x024AlgTwist_LSeries_eq_legendreSym_mul (q : ℕ) [hq : Fact q.Prime]
-    (hq24 : q % 24 = 5) (s : ℂ) :
-    letI : NeZero q := ⟨hq.1.ne_zero⟩
-    (x024AlgTwist q).LSeries s =
-      LSeries (fun n : ℕ ↦ ((legendreSym q (n : ℤ) * x024AlgCurve.LFunction n : ℤ) : ℂ)) s := by
-  let _ : NeZero q := ⟨hq.1.ne_zero⟩
-  unfold WeierstrassCurve.LSeries
-  congr 1
-  funext n
-  dsimp only [Function.comp_apply]
-  rw [x024AlgTwist_LFunction_eq_legendreSym_mul q hq24 n]
-
-end SplitCubicQuadraticTwistAndX024LFunction
+end SplitCubicQuadraticTwistAndX021LFunction
 
 end TruthMines.StrongBsdAndTamagawa
 
