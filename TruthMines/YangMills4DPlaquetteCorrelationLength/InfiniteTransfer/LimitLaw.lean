@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.Geometry
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 
@@ -22,33 +23,6 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory Filter
 open scoped Topology ENNReal
 variable {N : ℕ}
-
-/-- Complex counterpart of the real finite-volume Wilson integral formula. -/
-theorem integral_wilsonMeasure_complex {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] (β : ℝ)
-    (F : GaugeConfig N L → ℂ) :
-    ∫ U, F U ∂(wilsonMeasure N L β) = wilsonExpectationC N L β F := by
-  unfold wilsonMeasure wilsonDensityENN wilsonExpectationC
-  have hZ := partitionFunction_pos N L β
-  have hd : Continuous (fun U : GaugeConfig N L => boltzmannWeight β U / partitionFunction N L β) :=
-    (continuous_boltzmannWeight β).div_const _
-  have hn (U : GaugeConfig N L) : 0 ≤ boltzmannWeight β U / partitionFunction N L β :=
-    div_nonneg (boltzmannWeight_pos β U).le hZ.le
-  have he : AEMeasurable (fun U : GaugeConfig N L =>
-      ENNReal.ofReal (boltzmannWeight β U / partitionFunction N L β)) (configHaar N L) :=
-    (ENNReal.continuous_ofReal.comp hd).aemeasurable
-  have hlt : ∀ᵐ U ∂(configHaar N L),
-      ENNReal.ofReal (boltzmannWeight β U / partitionFunction N L β) < ∞ :=
-    Filter.Eventually.of_forall (fun _ => ENNReal.ofReal_lt_top)
-  rw [integral_withDensity_eq_integral_toReal_smul₀ he hlt]
-  simp_rw [ENNReal.toReal_ofReal (hn _)]
-  calc
-    _ = ∫ U : GaugeConfig N L,
-        ((boltzmannWeight β U : ℂ) * F U) / (partitionFunction N L β : ℂ) ∂(configHaar N L) := by
-      refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
-      change (boltzmannWeight β U / partitionFunction N L β) • F U = _
-      rw [Complex.real_smul, Complex.ofReal_div]
-      ring
-    _ = _ := integral_div _ _
 
 theorem integral_periodic_complex {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] (β : ℝ)
     {F : InfiniteGaugeConfig N → ℂ} (hF : Continuous F) :

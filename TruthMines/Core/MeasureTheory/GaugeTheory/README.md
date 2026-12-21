@@ -13,5 +13,13 @@ invariances without repeating their pushforward proofs.
 Both the periodic 4D plaquette-correlation and the `SU(3)` Griffiths
 packages use this same implementation. The latter takes
 `sunHaar 3`; the previous specialized construction was definitionally
-equal to that specialization. This consolidation neither changes the
-Wilson theory nor claims a new mass-gap or continuum result.
+equal to that specialization.
+
+[`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
+periodic geometry, Wilson action, and real and complex expectations.
+[`FiniteVolumeWilsonMeasure.lean`](FiniteVolumeWilsonMeasure.lean) contains
+the existing normalized density, probability measure, and real and complex
+integral comparisons, using the same Bochner argument. The SU(3) Griffiths model uses the constant-side-length
+specialization. The periodic infinite-volume lift stays with the original
+plaquette package. Neither consolidation claims a new mass-gap or
+continuum result.

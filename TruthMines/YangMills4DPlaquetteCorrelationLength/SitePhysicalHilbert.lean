@@ -19,6 +19,7 @@ noncomputable section
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
+open TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory
 
 variable (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (M : ℕ)

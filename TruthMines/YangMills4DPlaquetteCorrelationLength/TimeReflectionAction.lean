@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.Lattice4DWilson
+public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
 
 /-!
 # Euclidean Time Reflection on `ZMod (2 * M)` and Exact Half-Torus 4D Wilson Action Split

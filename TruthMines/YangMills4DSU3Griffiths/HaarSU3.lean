@@ -704,7 +704,7 @@ theorem integral_configHaar3_eq_integral_update (M : ℕ) [NeZero M] (e₀ : Lin
   let eSplit : GaugeConfig3 M ≃ᵐ ((SingleSub → SU3) × (RestSub → SU3)) :=
     MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Link4D M => SU3) (· = e₀)
   have hmp : MeasurePreserving eSplit (configHaar3 M) (μS.prod μR) := by
-    dsimp only [configHaar3, eSplit, μS, μR]
+    dsimp only [configHaar3, configHaar, eSplit, μS, μR]
     convert measurePreserving_piEquivPiSubtypeProd (fun _ : Link4D M => (sunHaar 3)) (· = e₀)
   have hmp_uniq : MeasurePreserving (MeasurableEquiv.piUnique (fun _ : SingleSub => SU3))
       μS (sunHaar 3) :=

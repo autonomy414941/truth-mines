@@ -10,6 +10,7 @@ public import Mathlib.Topology.Metrizable.Urysohn
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Topology.Order.MonotoneConvergence
 public import Mathlib.Topology.Sequences
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.LinkReflectionPositivity
 
 /-!
@@ -141,64 +142,6 @@ theorem infinitePlaquetteDefect_periodicLiftConfig_timeAxis {N : ℕ} {L : Fin 4
   rw [infinitePlaquetteHolonomy_periodicLiftConfig_timeAxis]
 
 /-! ## Section 2: Finite-Torus Wilson Probability Measure and Periodic Infinite-Volume Limits -/
-
-/-- Normalized Boltzmann density `exp(-S_W(β, U)) / Z_{N, L}(β)` in `ℝ≥0∞`. -/
-noncomputable def wilsonDensityENN (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (β : ℝ) (U : GaugeConfig N L) : ℝ≥0∞ :=
-  ENNReal.ofReal (boltzmannWeight β U / partitionFunction N L β)
-
-/-- Normalized finite-torus 4D `SU(N)` Wilson Gibbs probability measure on `GaugeConfig N L`. -/
-noncomputable def wilsonMeasure (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (β : ℝ) : Measure (GaugeConfig N L) :=
-  (configHaar N L).withDensity (wilsonDensityENN N L β)
-
-theorem integral_wilsonMeasure {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (F : GaugeConfig N L → ℝ) :
-    ∫ U, F U ∂(wilsonMeasure N L β) = wilsonExpectation N L β F := by
-  unfold wilsonMeasure wilsonDensityENN wilsonExpectation
-  have hZ : 0 < partitionFunction N L β := partitionFunction_pos N L β
-  have hdens_cont : Continuous (fun U : GaugeConfig N L =>
-      boltzmannWeight β U / partitionFunction N L β) :=
-    (continuous_boltzmannWeight β).div_const _
-  have hdens_nn : ∀ U : GaugeConfig N L, 0 ≤ boltzmannWeight β U / partitionFunction N L β :=
-    fun U => div_nonneg (le_of_lt (boltzmannWeight_pos β U)) (le_of_lt hZ)
-  have hmeas : AEMeasurable (fun U =>
-      ENNReal.ofReal (boltzmannWeight β U / partitionFunction N L β)) (configHaar N L) :=
-    (ENNReal.continuous_ofReal.comp hdens_cont).aemeasurable
-  have hlt : ∀ᵐ U ∂(configHaar N L),
-      ENNReal.ofReal (boltzmannWeight β U / partitionFunction N L β) < ∞ :=
-    Eventually.of_forall (fun _ => ENNReal.ofReal_lt_top)
-  rw [integral_withDensity_eq_integral_toReal_smul₀ hmeas hlt]
-  simp_rw [ENNReal.toReal_ofReal (hdens_nn _), smul_eq_mul]
-  calc
-    ∫ U, (boltzmannWeight β U / partitionFunction N L β) * F U ∂(configHaar N L)
-        = ∫ U, (F U * boltzmannWeight β U) / partitionFunction N L β ∂(configHaar N L) := by
-          refine integral_congr_ae (Eventually.of_forall fun U => ?_)
-          ring
-    _ = (∫ U, F U * boltzmannWeight β U ∂(configHaar N L)) / partitionFunction N L β :=
-          integral_div (partitionFunction N L β) _
-
-instance instIsProbabilityMeasureWilsonMeasure (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (β : ℝ) : IsProbabilityMeasure (wilsonMeasure N L β) := by
-  constructor
-  have h1 := integral_wilsonMeasure (N := N) (L := L) β (fun _ => (1 : ℝ))
-  simp only [integral_const, Measure.real, smul_eq_mul, mul_one, wilsonExpectation, one_mul] at h1
-  have hZ : partitionFunction N L β ≠ 0 := ne_of_gt (partitionFunction_pos N L β)
-  rw [show (∫ U : GaugeConfig N L, boltzmannWeight β U ∂configHaar N L) =
-      partitionFunction N L β from rfl, div_self hZ] at h1
-  have hfin : (wilsonMeasure N L β) Set.univ ≠ ∞ := by
-    unfold wilsonMeasure wilsonDensityENN
-    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-    have hcont : Continuous (fun U : GaugeConfig N L =>
-        boltzmannWeight β U / partitionFunction N L β) :=
-      (continuous_boltzmannWeight β).div_const _
-    obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hcont.continuousOn
-    refine ne_of_lt (lt_of_le_of_lt
-      (b := ∫⁻ _U : GaugeConfig N L, ENNReal.ofReal C ∂(configHaar N L))
-      (lintegral_mono fun U => ENNReal.ofReal_le_ofReal
-        ((Real.le_norm_self _).trans (hC U (Set.mem_univ U))))
-      (by simp))
-  exact (ENNReal.toReal_eq_one_iff ((wilsonMeasure N L β) Set.univ)).mp h1
 
 /-- Periodic finite-torus 4D `SU(N)` Wilson Gibbs law pushed forward to
 `ProbabilityMeasure (InfiniteGaugeConfig N)`. -/

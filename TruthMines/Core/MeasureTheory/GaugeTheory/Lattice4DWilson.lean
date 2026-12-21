@@ -24,11 +24,9 @@ Exact four-dimensional `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory on period
 
 set_option autoImplicit false
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
-
-open MeasureTheory Set Finset Matrix
+open _root_.MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
 /-! ## Section 1: 4D Periodic Hypercubic Torus and Product `SU(N)` Haar Measure -/
@@ -284,4 +282,4 @@ theorem wilsonAction_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZer
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [trace_plaquetteHolonomy_gaugeTransform]
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength
+end TruthMines.Core.MeasureTheory.GaugeTheory

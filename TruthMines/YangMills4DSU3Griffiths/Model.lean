@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
+public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
 
 /-!
 # 4D `SU(3)` Wilson Lattice Yang–Mills Model, Bi-Invariant Haar Measure, and Simple Closed Loops
@@ -36,7 +36,7 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DSU3Griffiths
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.MeasureTheory.GaugeTheory (SUN)
 
 open MeasureTheory Set Finset Matrix Filter Topology
 open scoped BigOperators Matrix
@@ -140,59 +140,37 @@ theorem centerPhase3_inv (k : ZMod 3) : (centerPhase3 k)⁻¹ = centerPhase3 (-k
 /-! ## Section 3: 4D Periodic Hypercubic `SU(3)` Wilson Lattice Gauge Theory -/
 
 /-- Sites of the 4D periodic hypercubic torus `(ℤ / M ℤ)⁴`. -/
-abbrev Site4D (M : ℕ) := Fin 4 → ZMod M
+abbrev Site4D (M : ℕ) := TruthMines.Core.MeasureTheory.GaugeTheory.Site4D (fun _ => M)
 
 /-- Unit forward shift `x + e_μ` along spacetime axis `μ ∈ Fin 4`. -/
-def shiftSite {M : ℕ} (x : Site4D M) (μ : Fin 4) : Site4D M :=
-  Function.update x μ (x μ + 1)
+abbrev shiftSite {M : ℕ} (x : Site4D M) (μ : Fin 4) : Site4D M :=
+  TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite (L := fun _ => M) x μ
 
 /-- Directed lattice links `(x, μ)` of the 4D periodic torus. -/
-abbrev Link4D (M : ℕ) := Site4D M × Fin 4
+abbrev Link4D (M : ℕ) := TruthMines.Core.MeasureTheory.GaugeTheory.Link4D (fun _ => M)
 
 /-- Positively oriented elementary plaquettes `(x, μ, ν)` with `0 ≤ μ < ν < 4`. -/
-abbrev Plaquette4D (M : ℕ) :=
-  { p : Site4D M × Fin 4 × Fin 4 // p.2.1 < p.2.2 }
+abbrev Plaquette4D (M : ℕ) := TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D (fun _ => M)
 
 /-- 4D `SU(3)` lattice gauge field configurations. -/
-abbrev GaugeConfig3 (M : ℕ) := Link4D M → SU3
+abbrev GaugeConfig3 (M : ℕ) := TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 3 (fun _ => M)
 
 /-- Product Haar probability measure on 4D `SU(3)` gauge field configurations. -/
-noncomputable def configHaar3 (M : ℕ) [NeZero M] : Measure (GaugeConfig3 M) :=
-  Measure.pi (fun _ : Link4D M => (sunHaar 3))
-
-instance instIsProbabilityMeasureConfigHaar3 (M : ℕ) [NeZero M] :
-    IsProbabilityMeasure (configHaar3 M) := by
-  unfold configHaar3; infer_instance
-
-instance instIsMulLeftInvariantConfigHaar3 (M : ℕ) [NeZero M] :
-    Measure.IsMulLeftInvariant (configHaar3 M) := by
-  unfold configHaar3; infer_instance
+noncomputable abbrev configHaar3 (M : ℕ) [NeZero M] : Measure (GaugeConfig3 M) :=
+  @TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 3 (fun _ => M) (fun _ => ‹NeZero M›)
 
 /-- Oriented elementary plaquette holonomy
 `U_p = U(x, μ) * U(x + e_μ, ν) * U(x + e_ν, μ)⁻¹ * U(x, ν)⁻¹ ∈ SU(3)`. -/
-def plaquetteHolonomy {M : ℕ} (U : GaugeConfig3 M) (p : Plaquette4D M) : SU3 :=
-  U (p.1.1, p.1.2.1) * U (shiftSite p.1.1 p.1.2.1, p.1.2.2) *
-    (U (shiftSite p.1.1 p.1.2.2, p.1.2.1))⁻¹ * (U (p.1.1, p.1.2.2))⁻¹
+abbrev plaquetteHolonomy {M : ℕ} (U : GaugeConfig3 M) (p : Plaquette4D M) : SU3 :=
+  TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy (N := 3) (L := fun _ => M) U p
 
 theorem continuous_plaquetteHolonomy {M : ℕ} (p : Plaquette4D M) :
-    Continuous (fun U : GaugeConfig3 M => plaquetteHolonomy U p) := by
-  unfold plaquetteHolonomy
-  exact (((continuous_apply (p.1.1, p.1.2.1)).mul
-    (continuous_apply (shiftSite p.1.1 p.1.2.1, p.1.2.2))).mul
-    (continuous_apply (shiftSite p.1.1 p.1.2.2, p.1.2.1)).inv).mul
-    (continuous_apply (p.1.1, p.1.2.2)).inv
+    Continuous (fun U : GaugeConfig3 M => plaquetteHolonomy U p) :=
+  TruthMines.Core.MeasureTheory.GaugeTheory.continuous_plaquetteHolonomy (N := 3) (L := fun _ => M) p
 
 theorem abs_re_trace_le_three_of_su3 (g : SU3) : |g.1.trace.re| ≤ 3 := by
-  have hU : g.1 ∈ Matrix.unitaryGroup (Fin 3) ℂ :=
-    (Matrix.mem_specialUnitaryGroup_iff.mp g.2).1
-  have hnorm : ‖g.1.trace‖ ≤ 3 := by
-    unfold Matrix.trace Matrix.diag
-    calc
-      ‖∑ i : Fin 3, g.1 i i‖ ≤ ∑ i : Fin 3, ‖g.1 i i‖ := norm_sum_le _ _
-      _ ≤ ∑ _i : Fin 3, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ => entry_norm_bound_of_unitary hU i i
-      _ = 3 := by norm_num
-  exact (Complex.abs_re_le_norm g.1.trace).trans hnorm
+  simpa using TruthMines.Core.MeasureTheory.GaugeTheory.abs_re_trace_le_dim_of_mem_unitaryGroup
+    ((Matrix.mem_specialUnitaryGroup_iff.mp g.2).1)
 
 /-- Normalized fundamental real plaquette trace `u(U_p) = (1 / 3) Re Tr(U_p) ∈ [-1, 1]`. -/
 noncomputable def plaquetteRealTrace {M : ℕ} (U : GaugeConfig3 M) (p : Plaquette4D M) : ℝ :=
@@ -215,8 +193,8 @@ noncomputable def unitWilsonAction3 {M : ℕ} [NeZero M] (U : GaugeConfig3 M) : 
   ∑ p : Plaquette4D M, (1 - plaquetteRealTrace U p)
 
 /-- Standard 4D `SU(3)` Wilson lattice action `S_W(β, U) = β ∑_p (1 - (1 / 3) Re Tr(U_p))`. -/
-noncomputable def wilsonAction3 {M : ℕ} [NeZero M] (β : ℝ) (U : GaugeConfig3 M) : ℝ :=
-  β * unitWilsonAction3 U
+noncomputable abbrev wilsonAction3 {M : ℕ} [NeZero M] (β : ℝ) (U : GaugeConfig3 M) : ℝ :=
+  @TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction 3 (fun _ => M) (fun _ => ‹NeZero M›) β U
 
 /-- Sum of all normalized real plaquette traces `H(U) = ∑_p (1 / 3) Re Tr(U_p)`. -/
 noncomputable def totalPlaquetteRealTrace {M : ℕ} [NeZero M] (U : GaugeConfig3 M) : ℝ :=
@@ -226,11 +204,6 @@ theorem unitWilsonAction3_eq_card_sub {M : ℕ} [NeZero M] (U : GaugeConfig3 M) 
     unitWilsonAction3 U = (Fintype.card (Plaquette4D M) : ℝ) - totalPlaquetteRealTrace U := by
   unfold unitWilsonAction3 totalPlaquetteRealTrace
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
-
-theorem continuous_unitWilsonAction3 {M : ℕ} [NeZero M] :
-    Continuous (unitWilsonAction3 (M := M)) := by
-  unfold unitWilsonAction3
-  exact continuous_finsetSum _ fun p _ => continuous_const.sub (continuous_plaquetteRealTrace p)
 
 theorem continuous_totalPlaquetteRealTrace {M : ℕ} [NeZero M] :
     Continuous (totalPlaquetteRealTrace (M := M)) := by
@@ -247,56 +220,26 @@ theorem abs_totalPlaquetteRealTrace_le_card {M : ℕ} [NeZero M] (U : GaugeConfi
         Finset.sum_le_sum fun p _ => abs_plaquetteRealTrace_le_one U p
     _ = (Fintype.card (Plaquette4D M) : ℝ) := by simp
 
-theorem abs_unitWilsonAction3_le_two_card {M : ℕ} [NeZero M] (U : GaugeConfig3 M) :
-    |unitWilsonAction3 U| ≤ 2 * (Fintype.card (Plaquette4D M) : ℝ) := by
-  rw [unitWilsonAction3_eq_card_sub]
-  have h1 := abs_sub ((Fintype.card (Plaquette4D M) : ℝ)) (totalPlaquetteRealTrace U)
-  have h2 := abs_totalPlaquetteRealTrace_le_card U
-  have h3 : |(Fintype.card (Plaquette4D M) : ℝ)| = (Fintype.card (Plaquette4D M) : ℝ) :=
-    abs_of_nonneg (Nat.cast_nonneg _)
-  linarith
-
 /-- Unnormalized Wilson Boltzmann factor `exp(-S_W(β, U))`. -/
-noncomputable def boltzmannWeight3 {M : ℕ} [NeZero M] (β : ℝ) (U : GaugeConfig3 M) : ℝ :=
-  Real.exp (-wilsonAction3 β U)
+noncomputable abbrev boltzmannWeight3 {M : ℕ} [NeZero M] (β : ℝ) (U : GaugeConfig3 M) : ℝ :=
+  @TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight 3 (fun _ => M) (fun _ => ‹NeZero M›) β U
 
 theorem continuous_boltzmannWeight3 {M : ℕ} [NeZero M] (β : ℝ) :
-    Continuous (fun U : GaugeConfig3 M => boltzmannWeight3 β U) := by
-  unfold boltzmannWeight3 wilsonAction3
-  exact Real.continuous_exp.comp (continuous_const.mul continuous_unitWilsonAction3).neg
+    Continuous (fun U : GaugeConfig3 M => boltzmannWeight3 β U) :=
+  @TruthMines.Core.MeasureTheory.GaugeTheory.continuous_boltzmannWeight 3 (fun _ => M) (fun _ => ‹NeZero M›) β
 
 /-- Partition function `Z_{3, M}(β) = ∫ exp(-S_W(β, U)) dμ_M(U)`. -/
-noncomputable def partitionFunction3 (M : ℕ) [NeZero M] (β : ℝ) : ℝ :=
-  ∫ U : GaugeConfig3 M, boltzmannWeight3 β U ∂(configHaar3 M)
+noncomputable abbrev partitionFunction3 (M : ℕ) [NeZero M] (β : ℝ) : ℝ :=
+  @TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 3 (fun _ => M) (fun _ => ‹NeZero M›) β
 
 theorem partitionFunction3_pos (M : ℕ) [NeZero M] (β : ℝ) :
-    0 < partitionFunction3 M β := by
-  have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
-  set c : ℝ := Real.exp (-(|β| * (2 * (Fintype.card (Plaquette4D M) : ℝ))))
-  have hc_pos : 0 < c := Real.exp_pos _
-  have hint : Integrable (fun U : GaugeConfig3 M => boltzmannWeight3 β U) (configHaar3 M) :=
-    (continuous_boltzmannWeight3 β).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hle : c ≤ partitionFunction3 M β := by
-    have hc_int : ∫ _U : GaugeConfig3 M, c ∂(configHaar3 M) = c := by
-      simp [Measure.real, measure_univ]
-    rw [← hc_int]
-    refine integral_mono (integrable_const c) hint fun U => ?_
-    unfold boltzmannWeight3 wilsonAction3
-    apply Real.exp_le_exp.mpr
-    rw [neg_le_neg_iff]
-    calc
-      β * unitWilsonAction3 U ≤ |β * unitWilsonAction3 U| := le_abs_self _
-      _ = |β| * |unitWilsonAction3 U| := abs_mul _ _
-      _ ≤ |β| * (2 * (Fintype.card (Plaquette4D M) : ℝ)) :=
-          mul_le_mul_of_nonneg_left (abs_unitWilsonAction3_le_two_card U) (abs_nonneg β)
-  exact lt_of_lt_of_le hc_pos hle
+    0 < partitionFunction3 M β :=
+  @TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction_pos 3 (fun _ => M) (fun _ => ‹NeZero M›) β
 
 /-- Normalized 4D `SU(3)` Wilson Gibbs expectation `⟨F⟩_{3, M, β}`. -/
-noncomputable def wilsonExpectation3 (M : ℕ) [NeZero M] (β : ℝ)
+noncomputable abbrev wilsonExpectation3 (M : ℕ) [NeZero M] (β : ℝ)
     (F : GaugeConfig3 M → ℝ) : ℝ :=
-  (∫ U : GaugeConfig3 M, F U * boltzmannWeight3 β U ∂(configHaar3 M)) /
-    partitionFunction3 M β
+  @TruthMines.Core.MeasureTheory.GaugeTheory.wilsonExpectation 3 (fun _ => M) (fun _ => ‹NeZero M›) β F
 
 /-- Connected 4D `SU(3)` Wilson covariance `Cov_{3, M, β}(F, G) = ⟨(F - ⟨F⟩)(G - ⟨G⟩)⟩_{3, M, β}`. -/
 noncomputable def wilsonCovariance3 (M : ℕ) [NeZero M] (β : ℝ)
@@ -306,7 +249,7 @@ noncomputable def wilsonCovariance3 (M : ℕ) [NeZero M] (β : ℝ)
 
 theorem wilsonExpectation3_const (M : ℕ) [NeZero M] (β c : ℝ) :
     wilsonExpectation3 M β (fun _ => c) = c := by
-  unfold wilsonExpectation3
+  unfold wilsonExpectation3 TruthMines.Core.MeasureTheory.GaugeTheory.wilsonExpectation
   have hZ : (∫ U : GaugeConfig3 M, boltzmannWeight3 β U ∂(configHaar3 M)) =
       partitionFunction3 M β := rfl
   rw [integral_const_mul, hZ, mul_div_assoc, div_self (ne_of_gt (partitionFunction3_pos M β)),
@@ -315,7 +258,7 @@ theorem wilsonExpectation3_const (M : ℕ) [NeZero M] (β c : ℝ) :
 theorem wilsonExpectation3_const_mul (M : ℕ) [NeZero M] (β c : ℝ)
     (F : GaugeConfig3 M → ℝ) :
     wilsonExpectation3 M β (fun U => c * F U) = c * wilsonExpectation3 M β F := by
-  unfold wilsonExpectation3
+  unfold wilsonExpectation3 TruthMines.Core.MeasureTheory.GaugeTheory.wilsonExpectation
   have hpt : (fun U : GaugeConfig3 M => (c * F U) * boltzmannWeight3 β U) =
       fun U => c * (F U * boltzmannWeight3 β U) := by funext U; ring
   rw [hpt, integral_const_mul, mul_div_assoc]
@@ -325,7 +268,7 @@ theorem wilsonExpectation3_add (M : ℕ) [NeZero M] (β : ℝ)
     wilsonExpectation3 M β (fun U => F U + G U) =
       wilsonExpectation3 M β F + wilsonExpectation3 M β G := by
   have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
-  unfold wilsonExpectation3
+  unfold wilsonExpectation3 TruthMines.Core.MeasureTheory.GaugeTheory.wilsonExpectation
   have hpt : (fun U : GaugeConfig3 M => (F U + G U) * boltzmannWeight3 β U) =
       fun U => F U * boltzmannWeight3 β U + G U * boltzmannWeight3 β U := by
     funext U; ring
@@ -404,13 +347,13 @@ theorem wilsonExpectation3_eq_shifted (M : ℕ) [NeZero M] (β : ℝ)
           F U * Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M)) /
         (∫ U : GaugeConfig3 M,
           Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M)) := by
-  unfold wilsonExpectation3 partitionFunction3
+  unfold wilsonExpectation3 TruthMines.Core.MeasureTheory.GaugeTheory.wilsonExpectation TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction
   set C : ℝ := Real.exp (-(β * (Fintype.card (Plaquette4D M) : ℝ)))
   have hC : C ≠ 0 := ne_of_gt (Real.exp_pos _)
   have hbw : ∀ U : GaugeConfig3 M,
       boltzmannWeight3 β U = C * Real.exp (β * totalPlaquetteRealTrace U) := by
     intro U
-    unfold boltzmannWeight3 wilsonAction3
+    change Real.exp (-(β * unitWilsonAction3 U)) = _
     rw [unitWilsonAction3_eq_card_sub]
     dsimp only [C]
     rw [← Real.exp_add]
