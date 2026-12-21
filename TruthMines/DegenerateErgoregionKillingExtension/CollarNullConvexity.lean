@@ -57,7 +57,7 @@ structure DegenerateCollarConvexityPackage4 (S : RotatingDegenerateVacuumExterio
   V_ann_sub_Q : V_ann ⊆ S.Q
   annulus_sub_V :
     (frontier C_plus ∩ {q ∈ S.Q | 0 ≤ killingNorm4 stationaryVec4 S.g (spacetimePoint4 0 q)}) ⊆ V_ann
-  σ_smooth : ContDiffOn ℝ ⊤ σ (stationaryCylinder4 V_ann)
+  σ_smooth : ContDiffOn ℝ (⊤ : ℕ∞) σ (stationaryCylinder4 V_ann)
   σ_stationary : ∀ x ∈ stationaryCylinder4 V_ann, dirDeriv4 σ x (stationaryVec4 x) = 0
   σ_sublevel_in_C_plus :
     ∀ x ∈ stationaryCylinder4 V_ann, σ x < δ_plus → spatialProj4 x ∈ C_plus

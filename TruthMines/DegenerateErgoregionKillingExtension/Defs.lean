@@ -120,7 +120,7 @@ structure IsLorentzianMatrix4 (M : Matrix (Fin 4) (Fin 4) ℝ) : Prop where
 /-- Smooth (`C^∞`) Lorentzian metric on an open spacetime domain `Ω ⊆ ℝ⁴`. -/
 structure IsSmoothLorentzianMetric4 (g : Sym2Field4) (Ω : Set Vec4) : Prop where
   open_domain : IsOpen Ω
-  smooth : ∀ μ ν : Fin 4, ContDiffOn ℝ ⊤ (fun x => g x μ ν) Ω
+  smooth : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω
   lorentzian : ∀ x ∈ Ω, IsLorentzianMatrix4 (g x)
 
 /-- Levi-Civita Christoffel symbols `Γ^σ_{μν}(x)` of a 4D metric `g`:
@@ -173,7 +173,7 @@ def lieDerivMetric4 (X : VecField4) (g : Sym2Field4) (x : Vec4) (μ ν : Fin 4) 
 
 /-- Smooth (`C^∞`) Killing vector field (`ℒ_X g = 0`) on `Ω ⊆ ℝ⁴`. -/
 structure IsKillingField4 (X : VecField4) (g : Sym2Field4) (Ω : Set Vec4) : Prop where
-  smooth : ∀ μ : Fin 4, ContDiffOn ℝ ⊤ (fun x => X x μ) Ω
+  smooth : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => X x μ) Ω
   killing : ∀ x ∈ Ω, ∀ μ ν : Fin 4, lieDerivMetric4 X g x μ ν = 0
 
 /-- Scalar Killing norm `g_x(X, X)`. -/
@@ -243,7 +243,7 @@ structure IsEffectivePeriodicKillingFlow4
     (Z : VecField4) (Φ : ℝ → Vec4 → Vec4) (g : Sym2Field4) (U : Set Vec4) : Prop where
   killing : IsKillingField4 Z g U
   commutes_stationary : ∀ x ∈ U, lieBracket4 stationaryVec4 Z x = 0
-  flow_smooth : ∀ μ : Fin 4, ContDiffOn ℝ ⊤ (fun p : ℝ × Vec4 => Φ p.1 p.2 μ) (Set.univ ×ˢ U)
+  flow_smooth : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec4 => Φ p.1 p.2 μ) (Set.univ ×ˢ U)
   flow_maps : ∀ θ : ℝ, ∀ x ∈ U, Φ θ x ∈ U
   flow_zero : ∀ x ∈ U, Φ 0 x = x
   flow_add : ∀ θ₁ θ₂ : ℝ, ∀ x ∈ U, Φ (θ₁ + θ₂) x = Φ θ₁ (Φ θ₂ x)
@@ -314,8 +314,8 @@ structure RotatingDegenerateVacuumExterior4 where
   Q : Set Vec3
   Ψ₃ : Vec3 → Vec3
   Ψ₃_inv : Vec3 → Vec3
-  Ψ₃_smooth : ∀ i : Fin 3, ContDiffOn ℝ ⊤ (fun u => Ψ₃ u i) (exteriorBall3 r_in)
-  Ψ₃_inv_smooth : ∀ i : Fin 3, ContDiffOn ℝ ⊤ (fun q => Ψ₃_inv q i) Ω₃
+  Ψ₃_smooth : ∀ i : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => Ψ₃ u i) (exteriorBall3 r_in)
+  Ψ₃_inv_smooth : ∀ i : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun q => Ψ₃_inv q i) Ω₃
   Ψ₃_maps_ambient : Set.MapsTo Ψ₃ (exteriorBall3 r_in) Ω₃
   Ψ₃_inv_maps_ambient : Set.MapsTo Ψ₃_inv Ω₃ (exteriorBall3 r_in)
   Ψ₃_left_inv : ∀ u ∈ exteriorBall3 r_in, Ψ₃_inv (Ψ₃ u) = u
@@ -325,12 +325,13 @@ structure RotatingDegenerateVacuumExterior4 where
   vacuum : SatisfiesEinsteinVacuum4 g (stationaryCylinder4 Ω₃)
   stationary_killing : IsKillingField4 stationaryVec4 g (stationaryCylinder4 Ω₃)
   asymptotically_timelike :
-    ∃ R_ergo > 0, ∀ x ∈ stationaryCylinder4 Q,
-      R_ergo < euclidNorm3 (spatialProj4 x) →
+    ∃ R_ergo > 1, ∀ x ∈ stationaryCylinder4 Q,
+      R_ergo < euclidNorm3 (Ψ₃_inv (spatialProj4 x)) →
       killingNorm4 stationaryVec4 g x < 0
   orthogonal_nontrapping : SatisfiesOrthogonalNontrapping4 g Q
   W_col : Set Vec3
   W_col_open : IsOpen W_col
+  W_col_connected : IsConnected W_col
   W_col_sub : W_col ⊆ Ω₃
   horizon_sub_collar : Ψ₃ '' unitSphere3 ⊆ W_col
   Z_col : VecField4

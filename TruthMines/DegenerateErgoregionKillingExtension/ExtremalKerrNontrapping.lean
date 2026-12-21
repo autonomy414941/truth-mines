@@ -83,4 +83,18 @@ def extremalKerrRotatingDegenerateExterior4
     RotatingDegenerateVacuumExterior4 :=
   sorry
 
+/-- Explicit field identifications certifying that `extremalKerrRotatingDegenerateExterior4 M a hM ha`
+instantiates the global Kerr–Schild extremal Kerr metric, exterior domain, axial Killing field, and
+horizon angular velocity `Ω_rot = a / (2 M²)`. -/
+theorem extremalKerrRotatingDegenerateExterior4_fields
+    (M a : ℝ) (hM : 0 < M) (ha : |a| = M) :
+    let S := extremalKerrRotatingDegenerateExterior4 M a hM ha
+    S.g = kerrSchildKerrMetric4 M a ∧
+    S.Ω₃ = extremalKerrAmbient3 M ∧
+    S.Q = extremalKerrExterior3 M ∧
+    S.Z_col = axialVec4 ∧
+    S.Φ_col = axialFlow4 ∧
+    S.Ω_rot = a / (2 * M ^ 2) := by
+  sorry
+
 end TruthMines.DegenerateErgoregionKillingExtension
