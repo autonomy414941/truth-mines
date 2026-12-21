@@ -55,6 +55,13 @@ public def torusPureForms (L : Submodule ℤ E) [DiscreteTopology L] (p : ℕ) :
     change K ((c • a).lift x) = weight k p • (c • a).lift x
     rw [TorusSmoothForm.lift_smul, Pi.smul_apply, map_smul, ha x, smul_comm c (weight k p)]
 
+/-- Criterion for membership in the pure submodule in terms of the actual smooth lift. -/
+public theorem mem_torusPureForms_iff (L : Submodule ℤ E) [DiscreteTopology L] (p : ℕ)
+    (a : TorusSmoothForm L k) :
+    a ∈ torusPureForms L p ↔ ∀ x, K (a.lift x) = weight k p • a.lift x := by
+  unfold torusPureForms
+  rfl
+
 /-- On an actual smooth form, type `(p,k-p)` is equivalently the usual
 `i(2p-k)` scalar-rotation character on the real tangent cover. -/
 public theorem torusPureForm_iff_rotationCharacter (L : Submodule ℤ E) [DiscreteTopology L]

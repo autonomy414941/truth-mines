@@ -43,7 +43,10 @@ public def J (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace
     [IsScalarTower ℝ ℂ E] : E →L[ℝ] E :=
   (Complex.I • ContinuousLinearMap.id ℂ E).restrictScalars ℝ
 
-@[simp] theorem J_apply (x : E) : J E x = Complex.I • x := rfl
+/-- Evaluation of the standard complex structure on a real tangent vector. -/
+@[simp] public theorem J_apply (x : E) : J E x = Complex.I • x := by
+  unfold J
+  rfl
 
 theorem J_sq (x : E) : J E (J E x) = -x := by
   simp only [J_apply, smul_smul, Complex.I_mul_I, neg_one_smul]
@@ -585,6 +588,61 @@ public theorem hodgeWeight_iff_rotationCharacter (a : Alt k E) (p : ℕ) :
     K a = weight k p • a ↔ ∀ (v : Fin k → E) (t : ℝ),
       a (rotateSlots v t) = Complex.exp (t • weight k p) * a v :=
   eigen_iff_rotationCharacter a (weight k p)
+
+end
+end TruthMines.Core.Geometry.Hodge.TorusHodge
+
+namespace TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+
+noncomputable section
+variable {M : Type*} [NormedAddCommGroup M] [NormedSpace ℂ M]
+
+private theorem isolateFactor_continuous (T : M →ₗ[ℂ] M) (hT : Continuous T) (n p r : ℕ) :
+    Continuous (isolateFactor T n p r) := by
+  let S : M →L[ℂ] M := ⟨T, hT⟩
+  let Q := (weight n p - weight n r)⁻¹ •
+    (S - weight n r • ContinuousLinearMap.id ℂ M)
+  have he : (⇑(isolateFactor T n p r) : M → M) = Q := by
+    funext x
+    simp only [isolateFactor, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply,
+      Q, smul_apply, sub_apply, ContinuousLinearMap.id_apply]
+    rfl
+  rw [he]
+  exact Q.continuous
+
+private theorem isolateList_continuous (T : M →ₗ[ℂ] M) (hT : Continuous T) (n p : ℕ)
+    (rs : List ℕ) : Continuous (isolateList T n p rs) := by
+  induction rs with
+  | nil => exact continuous_id
+  | cons r rs ih =>
+    change Continuous ((isolateFactor T n p r) ∘ (isolateList T n p rs))
+    exact (isolateFactor_continuous T hT n p r).comp ih
+
+private def boundedIsolateWeight (T : M →L[ℂ] M) (n p : ℕ) : M →L[ℂ] M where
+  toLinearMap := isolateWeight T.toLinearMap n p
+  cont := isolateList_continuous T.toLinearMap T.continuous n p _
+
+end
+end TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+
+namespace TruthMines.Core.Geometry.Hodge.TorusHodge
+
+open Spectral
+
+noncomputable section
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
+    [IsScalarTower ℝ ℂ E] {k : ℕ}
+
+/-- Continuous projection onto the holomorphic-degree `p` weight. -/
+public def boundedWeight (p : ℕ) : Alt k E →L[ℂ] Alt k E :=
+  boundedIsolateWeight KCLM k p
+
+/-- The continuous projection is the existing algebraic spectral projection. -/
+public theorem boundedWeight_eq (p : ℕ) (a : Alt k E) :
+    boundedWeight p a = isolateWeight K k p a := by
+  unfold boundedWeight boundedIsolateWeight KCLM
+  rfl
 
 end
 end TruthMines.Core.Geometry.Hodge.TorusHodge

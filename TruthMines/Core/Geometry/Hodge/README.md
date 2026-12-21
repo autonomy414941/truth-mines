@@ -97,3 +97,26 @@ having to choose a metric or identify a different cohomology theory.
 
 References: [Kaloghiros, *Hodge Theory Lecture Notes*, Theorem 0.1 and §4.2](https://people.brunel.ac.uk/~mastaak/Hodge_lectures.pdf)
 and [Birkenhake–Lange, *Complex Abelian Varieties*, §1.4](https://doi.org/10.1007/978-3-662-06307-1_3).
+
+## Smooth Dolbeault cohomology on compact tori
+
+`ComplexTori/DolbeaultDifferential.lean` projects the actual exterior
+derivative to its antiholomorphic component on the existing smooth pure
+forms. It proves the bidegree split and the square-zero identity.
+`ComplexTori/Dolbeault.lean` computes the genuine quotient of smooth
+closed forms by smooth boundaries: `torusDolbeaultEquiv` maps a constant
+pure alternating covector to its class, and every class has exactly
+one representative of this form.
+
+The proof uses Mathlib's Fourier system on a product of real circles.
+`FourierAnalysis.lean` and `FourierSynthesis.lean` justify the Fourier
+analysis, rapid coefficient decay, and smooth synthesis on the actual
+quotient. `DolbeaultSymbols.lean` and `DolbeaultHomotopy.lean` assemble
+the bounded contraction of the nonzero modes, including the bottom
+antiholomorphic degree. The invariant representative is independent of
+the auxiliary lattice basis. No polarization, singular cohomology,
+or sheaf or algebraic comparison is assumed or proved.
+
+Reference: Mumford, *Abelian Varieties*, Ch. I, §1(E), pp. 4–8 (the
+Fourier proof credited there to C. P. Ramanujam); see also
+[Schnell, *Lecture 3*, Lemma 3.2](https://www.math.stonybrook.edu/~cschnell/mat615/lectures/lecture3.pdf#page=2).
