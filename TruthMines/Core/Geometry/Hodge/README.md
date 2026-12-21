@@ -51,3 +51,27 @@ or comparison with scheme or sheaf cohomology.
 
 Reference: Ribet and Stein, *Lectures on Modular Forms and Hecke
 Operators*, Chapter 13, Theorem 13.3.8.
+
+## The smooth de Rham complex of a compact torus
+
+`ComplexTori/DeRhamForms.lean` uses the real tangent spaces of the same
+quotient atlas. Smooth complex-valued forms pull back to the cover;
+periodic smooth forms descend, and the pullback is faithful.
+
+`ComplexTori/DeRham.lean` gives the ordinary exterior derivative in
+these covering coordinates and its closed-modulo-exact cohomology.
+The theorem `torusDeRhamEquiv` says that, in every degree, each class
+on a compact torus has a unique translation-invariant representative.
+The theorem `torusDeRham_unique_translationInvariant` states this using
+the actual manifold pullback by every quotient translation; those
+translations have identity derivative in the covering atlas.
+`mem_torusExactForms_succ_iff` identifies exactness with existence of
+a smooth primitive. The complex-linear map sends the constant alternating covector to
+the class of the corresponding descended form. The proof averages
+along an integral period basis and explicitly constructs a smooth
+primitive for the difference. No polarization is needed.
+
+Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://www.math.utoronto.ca/mein/teaching/LectureNotes/action.pdf#page=41)
+for the compact-group result. This formalization computes the smooth
+complex-valued de Rham groups; it does not prove a graded-ring or
+singular, algebraic, Dolbeault, or sheaf cohomology comparison.
