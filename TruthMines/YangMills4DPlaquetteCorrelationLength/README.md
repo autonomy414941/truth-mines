@@ -76,7 +76,7 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
 
 ## Proof Architecture
 
-- [SUNHaar.lean](SUNHaar.lean), [Lattice4DWilson.lean](Lattice4DWilson.lean),
+- [Core/MeasureTheory/GaugeTheory/SUNHaar.lean](../Core/MeasureTheory/GaugeTheory/SUNHaar.lean), [Lattice4DWilson.lean](Lattice4DWilson.lean),
   [TimeReflectionAction.lean](TimeReflectionAction.lean),
   [OSReflectionPositivity.lean](OSReflectionPositivity.lean),
   [TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean),

@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.PlaquetteLinearization
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaar
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
 # Flat-Vector-Space `𝔰𝔲(N)` Exponential Chart and Quadratic `SU(N)` Haar Jacobian
@@ -30,6 +30,8 @@ local bounds `1 / 2 ≤ j_haar(x) ≤ 3 / 2`, evenness `j_haar(-x) = j_haar(x)`,
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal

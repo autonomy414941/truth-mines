@@ -3,7 +3,7 @@ module
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaar
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
 # 4D Non-Abelian `SU(N)` Wilson Lattice Gauge Theory and Local Gauge Invariance
@@ -25,6 +25,8 @@ Exact four-dimensional `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory on period
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
@@ -55,20 +57,6 @@ abbrev Plaquette4D (L : Fin 4 → ℕ) :=
 
 /-- `SU(N)` lattice gauge configurations assigning an element of `SU(N)` to every 4D link. -/
 abbrev GaugeConfig (N : ℕ) (L : Fin 4 → ℕ) := Link4D L → SUN N
-
-instance instSecondCountableMatrixComplex (N : ℕ) :
-    SecondCountableTopology (Matrix (Fin N) (Fin N) ℂ) := by
-  change SecondCountableTopology (Fin N → Fin N → ℂ)
-  infer_instance
-
-instance instSecondCountableSUN (N : ℕ) : SecondCountableTopology (SUN N) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
-
-instance instMeasurableMul₂SUN (N : ℕ) : MeasurableMul₂ (SUN N) :=
-  ⟨continuous_mul.measurable⟩
-
-instance instMeasurableInvSUN (N : ℕ) : MeasurableInv (SUN N) :=
-  ⟨continuous_inv.measurable⟩
 
 /-- Product Haar probability measure on 4D `SU(N)` gauge field configurations. -/
 noncomputable def configHaar (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
@@ -127,7 +115,7 @@ theorem re_trace_le_dim_of_mem_unitaryGroup {N : ℕ}
   have h1 : (N : ℝ) = ∑ _i : Fin N, (1 : ℝ) := by simp
   rw [h1]
   refine Finset.sum_le_sum fun i _ => ?_
-  exact (Complex.re_le_norm (W i i)).trans (entry_norm_le_one_of_mem_unitaryGroup hW i i)
+  exact (Complex.re_le_norm (W i i)).trans (entry_norm_bound_of_unitary hW i i)
 
 theorem abs_re_trace_le_dim_of_mem_unitaryGroup {N : ℕ}
     {W : Matrix (Fin N) (Fin N) ℂ} (hW : W ∈ Matrix.unitaryGroup (Fin N) ℂ) :
@@ -137,7 +125,7 @@ theorem abs_re_trace_le_dim_of_mem_unitaryGroup {N : ℕ}
     calc
       ‖∑ i : Fin N, W i i‖ ≤ ∑ i : Fin N, ‖W i i‖ := norm_sum_le _ _
       _ ≤ ∑ _i : Fin N, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ => entry_norm_le_one_of_mem_unitaryGroup hW i i
+          Finset.sum_le_sum fun i _ => entry_norm_bound_of_unitary hW i i
       _ = (N : ℝ) := by simp
   exact (Complex.abs_re_le_norm W.trace).trans hnorm
 

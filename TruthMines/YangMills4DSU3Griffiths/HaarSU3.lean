@@ -28,6 +28,8 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DSU3Griffiths
 
+open TruthMines.Core.MeasureTheory.GaugeTheory
+
 open MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
@@ -62,9 +64,9 @@ private theorem continuous_su3_entry (i j : Fin 3) :
   exact hentry.comp continuous_subtype_val
 
 theorem integral_su3_entry_mul_conj_of_row_ne {i k : Fin 3} (hik : i ≠ k) (j l : Fin 3) :
-    (∫ g : SU3, g.1 i j * star (g.1 k l) ∂su3Haar) = 0 := by
-  set I : ℂ := ∫ g : SU3, g.1 i j * star (g.1 k l) ∂su3Haar
-  have hshift : (∫ g : SU3, ((diagSign3 i * g).1 i j) * star ((diagSign3 i * g).1 k l) ∂su3Haar) =
+    (∫ g : SU3, g.1 i j * star (g.1 k l) ∂(sunHaar 3)) = 0 := by
+  set I : ℂ := ∫ g : SU3, g.1 i j * star (g.1 k l) ∂(sunHaar 3)
+  have hshift : (∫ g : SU3, ((diagSign3 i * g).1 i j) * star ((diagSign3 i * g).1 k l) ∂(sunHaar 3)) =
       I :=
     integral_mul_left_eq_self (fun g : SU3 => g.1 i j * star (g.1 k l)) (diagSign3 i)
   have hpt : ∀ g : SU3,
@@ -91,9 +93,9 @@ theorem integral_su3_entry_mul_conj_of_row_ne {i k : Fin 3} (hik : i ≠ k) (j l
   exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
 
 theorem integral_su3_entry_mul_conj_of_col_ne (i k : Fin 3) {j l : Fin 3} (hjl : j ≠ l) :
-    (∫ g : SU3, g.1 i j * star (g.1 k l) ∂su3Haar) = 0 := by
-  set I : ℂ := ∫ g : SU3, g.1 i j * star (g.1 k l) ∂su3Haar
-  have hshift : (∫ g : SU3, ((g * diagSign3 j).1 i j) * star ((g * diagSign3 j).1 k l) ∂su3Haar) =
+    (∫ g : SU3, g.1 i j * star (g.1 k l) ∂(sunHaar 3)) = 0 := by
+  set I : ℂ := ∫ g : SU3, g.1 i j * star (g.1 k l) ∂(sunHaar 3)
+  have hshift : (∫ g : SU3, ((g * diagSign3 j).1 i j) * star ((g * diagSign3 j).1 k l) ∂(sunHaar 3)) =
       I :=
     integral_mul_right_eq_self (fun g : SU3 => g.1 i j * star (g.1 k l)) (diagSign3 j)
   have hpt : ∀ g : SU3,
@@ -120,12 +122,12 @@ theorem integral_su3_entry_mul_conj_of_col_ne (i k : Fin 3) {j l : Fin 3} (hjl :
   exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
 
 theorem integral_su3_entry_mul_conj_diag (i j : Fin 3) :
-    (∫ g : SU3, g.1 i j * star (g.1 i j) ∂su3Haar) = (1 / 3 : ℂ) := by
-  let D : Fin 3 → ℂ := fun a => ∫ g : SU3, g.1 a j * star (g.1 a j) ∂su3Haar
+    (∫ g : SU3, g.1 i j * star (g.1 i j) ∂(sunHaar 3)) = (1 / 3 : ℂ) := by
+  let D : Fin 3 → ℂ := fun a => ∫ g : SU3, g.1 a j * star (g.1 a j) ∂(sunHaar 3)
   have hcyc : ∀ a : Fin 3, D (a + 1) = D a := by
     intro a
     dsimp only [D]
-    have hshift := integral_mul_left_eq_self (μ := su3Haar)
+    have hshift := integral_mul_left_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 a j * star (g.1 a j)) cycle3Mat
     have hrow : ∀ g : SU3, (cycle3Mat * g).1 a j = g.1 (a + 1) j := by
       intro g
@@ -136,11 +138,11 @@ theorem integral_su3_entry_mul_conj_diag (i j : Fin 3) :
   have h10 : D 1 = D 0 := by simpa using hcyc 0
   have h21 : D 2 = D 1 := by simpa using hcyc 1
   have hsum : D 0 + D 1 + D 2 = 1 := by
-    have hint : ∀ a : Fin 3, Integrable (fun g : SU3 => g.1 a j * star (g.1 a j)) su3Haar :=
+    have hint : ∀ a : Fin 3, Integrable (fun g : SU3 => g.1 a j * star (g.1 a j)) (sunHaar 3) :=
       fun a => ((continuous_su3_entry a j).mul (continuous_su3_entry a j).star).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
     have htot : ∑ a : Fin 3, D a =
-        ∫ g : SU3, (∑ a : Fin 3, g.1 a j * star (g.1 a j)) ∂su3Haar := by
+        ∫ g : SU3, (∑ a : Fin 3, g.1 a j * star (g.1 a j)) ∂(sunHaar 3) := by
       dsimp only [D]
       exact (integral_finsetSum Finset.univ fun a _ => hint a).symm
     have hcol : ∀ g : SU3, ∑ a : Fin 3, g.1 a j * star (g.1 a j) = 1 := by
@@ -151,7 +153,7 @@ theorem integral_su3_entry_mul_conj_diag (i j : Fin 3) :
         Matrix.one_apply_eq] at h1
       simpa only [mul_comm] using h1
     simp_rw [hcol] at htot
-    have h1 : (∫ _g : SU3, (1 : ℂ) ∂su3Haar) = 1 := by
+    have h1 : (∫ _g : SU3, (1 : ℂ) ∂(sunHaar 3)) = 1 := by
       simp [Measure.real, measure_univ]
     rw [h1, Fin.sum_univ_three] at htot
     exact htot
@@ -166,7 +168,7 @@ theorem integral_su3_entry_mul_conj_diag (i j : Fin 3) :
 /-- Exact fundamental `SU(3)` Haar covariance:
 `∫_{SU(3)} g_{i j} * star(g_{k l}) dμ = (1 / 3) δ_{i k} δ_{j l}`. -/
 theorem integral_su3_entry_mul_conj (i j k l : Fin 3) :
-    (∫ g : SU3, g.1 i j * star (g.1 k l) ∂su3Haar) =
+    (∫ g : SU3, g.1 i j * star (g.1 k l) ∂(sunHaar 3)) =
       if i = k ∧ j = l then (1 / 3 : ℂ) else 0 := by
   split_ifs with h
   · rcases h with ⟨rfl, rfl⟩
@@ -187,7 +189,7 @@ private theorem su3_inv_apply (g : SU3) (k l : Fin 3) :
 /-- Trace-sewing identity on `SU(3)`:
 `∫ g : SU3, Tr(A g) * Tr(g⁻¹ B) dμ = (1 / 3) Tr(A B)`. -/
 theorem integral_su3_trace_mul_trace_inv (A B : Matrix (Fin 3) (Fin 3) ℂ) :
-    (∫ g : SU3, (A * g.1).trace * ((g⁻¹).1 * B).trace ∂su3Haar) =
+    (∫ g : SU3, (A * g.1).trace * ((g⁻¹).1 * B).trace ∂(sunHaar 3)) =
       (1 / 3 : ℂ) * (A * B).trace := by
   have hexp : ∀ g : SU3,
       (A * g.1).trace * ((g⁻¹).1 * B).trace =
@@ -199,7 +201,7 @@ theorem integral_su3_trace_mul_trace_inv (A B : Matrix (Fin 3) (Fin 3) ℂ) :
     ring
   simp_rw [hexp]
   have hint : ∀ i j k l : Fin 3,
-      Integrable (fun g : SU3 => (A i j * B k l) * (g.1 j i * star (g.1 k l))) su3Haar :=
+      Integrable (fun g : SU3 => (A i j * B k l) * (g.1 j i * star (g.1 k l))) (sunHaar 3) :=
     fun i j k l =>
       (continuous_const.mul ((continuous_su3_entry j i).mul
         (continuous_su3_entry k l).star)).integrable_of_hasCompactSupport
@@ -210,9 +212,9 @@ theorem integral_su3_trace_mul_trace_inv (A B : Matrix (Fin 3) (Fin 3) ℂ) :
         integrable_finsetSum Finset.univ fun l _ => hint i j k l]
   calc
     (∑ i : Fin 3, ∫ g : SU3, (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3,
-        (A i j * B k l) * (g.1 j i * star (g.1 k l))) ∂su3Haar)
+        (A i j * B k l) * (g.1 j i * star (g.1 k l))) ∂(sunHaar 3))
       = ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3,
-          (A i j * B k l) * (∫ g : SU3, g.1 j i * star (g.1 k l) ∂su3Haar) := by
+          (A i j * B k l) * (∫ g : SU3, g.1 j i * star (g.1 k l) ∂(sunHaar 3)) := by
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [integral_finsetSum Finset.univ fun j _ =>
           integrable_finsetSum Finset.univ fun k _ =>
@@ -233,7 +235,7 @@ theorem integral_su3_trace_mul_trace_inv (A B : Matrix (Fin 3) (Fin 3) ℂ) :
 /-- Trace-splitting identity on `SU(3)`:
 `∫ g : SU3, Tr(A g B g⁻¹) dμ = (1 / 3) Tr(A) * Tr(B)`. -/
 theorem integral_su3_trace_conj (A B : Matrix (Fin 3) (Fin 3) ℂ) :
-    (∫ g : SU3, (A * g.1 * B * (g⁻¹).1).trace ∂su3Haar) =
+    (∫ g : SU3, (A * g.1 * B * (g⁻¹).1).trace ∂(sunHaar 3)) =
       (1 / 3 : ℂ) * A.trace * B.trace := by
   have hexp : ∀ g : SU3,
       (A * g.1 * B * (g⁻¹).1).trace =
@@ -245,7 +247,7 @@ theorem integral_su3_trace_conj (A B : Matrix (Fin 3) (Fin 3) ℂ) :
     ring
   simp_rw [hexp]
   have hint : ∀ i j k l : Fin 3,
-      Integrable (fun g : SU3 => (A i j * B k l) * (g.1 j k * star (g.1 i l))) su3Haar :=
+      Integrable (fun g : SU3 => (A i j * B k l) * (g.1 j k * star (g.1 i l))) (sunHaar 3) :=
     fun i j k l =>
       (continuous_const.mul ((continuous_su3_entry j k).mul
         (continuous_su3_entry i l).star)).integrable_of_hasCompactSupport
@@ -256,9 +258,9 @@ theorem integral_su3_trace_conj (A B : Matrix (Fin 3) (Fin 3) ℂ) :
         integrable_finsetSum Finset.univ fun l _ => hint i j k l]
   calc
     (∑ i : Fin 3, ∫ g : SU3, (∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3,
-        (A i j * B k l) * (g.1 j k * star (g.1 i l))) ∂su3Haar)
+        (A i j * B k l) * (g.1 j k * star (g.1 i l))) ∂(sunHaar 3))
       = ∑ i : Fin 3, ∑ j : Fin 3, ∑ k : Fin 3, ∑ l : Fin 3,
-          (A i j * B k l) * (∫ g : SU3, g.1 j k * star (g.1 i l) ∂su3Haar) := by
+          (A i j * B k l) * (∫ g : SU3, g.1 j k * star (g.1 i l) ∂(sunHaar 3)) := by
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [integral_finsetSum Finset.univ fun j _ =>
           integrable_finsetSum Finset.univ fun k _ =>
@@ -344,9 +346,9 @@ private theorem su3_trace_sq_identity (g : SU3) :
   linear_combination -(hpoly g.1)
 
 private theorem integral_su3_diag_cubed_eq_zero (i : Fin 3) :
-    (∫ g : SU3, g.1 i i ^ 3 ∂su3Haar) = 0 := by
-  set I : ℂ := ∫ g : SU3, g.1 i i ^ 3 ∂su3Haar
-  have hshift : (∫ g : SU3, ((diagI3 i * g).1 i i) ^ 3 ∂su3Haar) = I :=
+    (∫ g : SU3, g.1 i i ^ 3 ∂(sunHaar 3)) = 0 := by
+  set I : ℂ := ∫ g : SU3, g.1 i i ^ 3 ∂(sunHaar 3)
+  have hshift : (∫ g : SU3, ((diagI3 i * g).1 i i) ^ 3 ∂(sunHaar 3)) = I :=
     integral_mul_left_eq_self (fun g : SU3 => g.1 i i ^ 3) (diagI3 i)
   have hpt : ∀ g : SU3, ((diagI3 i * g).1 i i) ^ 3 = (-Complex.I) * (g.1 i i ^ 3) := by
     intro g
@@ -372,9 +374,9 @@ private theorem integral_su3_diag_cubed_eq_zero (i : Fin 3) :
   exact (mul_eq_zero.mp hmul).resolve_left hne
 
 private theorem integral_su3_diag_sq_mul_eq_zero {i j : Fin 3} (hij : i ≠ j) :
-    (∫ g : SU3, g.1 i i ^ 2 * g.1 j j ∂su3Haar) = 0 := by
-  set I : ℂ := ∫ g : SU3, g.1 i i ^ 2 * g.1 j j ∂su3Haar
-  have hshift : (∫ g : SU3, ((diagSign3 i * g).1 i i) ^ 2 * ((diagSign3 i * g).1 j j) ∂su3Haar) =
+    (∫ g : SU3, g.1 i i ^ 2 * g.1 j j ∂(sunHaar 3)) = 0 := by
+  set I : ℂ := ∫ g : SU3, g.1 i i ^ 2 * g.1 j j ∂(sunHaar 3)
+  have hshift : (∫ g : SU3, ((diagSign3 i * g).1 i i) ^ 2 * ((diagSign3 i * g).1 j j) ∂(sunHaar 3)) =
       I :=
     integral_mul_left_eq_self (fun g : SU3 => g.1 i i ^ 2 * g.1 j j) (diagSign3 i)
   have hpt : ∀ g : SU3,
@@ -394,11 +396,11 @@ private theorem integral_su3_diag_sq_mul_eq_zero {i j : Fin 3} (hij : i ≠ j) :
   exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
 
 private theorem integral_su3_trace_cubed :
-    (∫ g : SU3, g.1.trace ^ 3 ∂su3Haar) = 1 := by
-  set J : ℂ := ∫ g : SU3, g.1 0 0 * g.1 1 1 * g.1 2 2 ∂su3Haar
+    (∫ g : SU3, g.1.trace ^ 3 ∂(sunHaar 3)) = 1 := by
+  set J : ℂ := ∫ g : SU3, g.1 0 0 * g.1 1 1 * g.1 2 2 ∂(sunHaar 3)
   have hc3 := continuous_su3_entry
-  have hJ_cyc1 : (∫ g : SU3, g.1 0 2 * g.1 1 0 * g.1 2 1 ∂su3Haar) = J := by
-    have hs := integral_mul_right_eq_self (μ := su3Haar)
+  have hJ_cyc1 : (∫ g : SU3, g.1 0 2 * g.1 1 0 * g.1 2 1 ∂(sunHaar 3)) = J := by
+    have hs := integral_mul_right_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 0 0 * g.1 1 1 * g.1 2 2) cycle3Mat
     have hp : ∀ g : SU3,
         (g * cycle3Mat).1 0 0 * (g * cycle3Mat).1 1 1 * (g * cycle3Mat).1 2 2 =
@@ -407,8 +409,8 @@ private theorem integral_su3_trace_cubed :
       change (g.1 * cycle3Mat.1) 0 0 * (g.1 * cycle3Mat.1) 1 1 * (g.1 * cycle3Mat.1) 2 2 = _
       simp [cycle3Mat, Matrix.mul_apply, Fin.sum_univ_three]
     simp_rw [hp] at hs; exact hs
-  have hJ_cyc2 : (∫ g : SU3, g.1 0 1 * g.1 1 2 * g.1 2 0 ∂su3Haar) = J := by
-    have hs := integral_mul_right_eq_self (μ := su3Haar)
+  have hJ_cyc2 : (∫ g : SU3, g.1 0 1 * g.1 1 2 * g.1 2 0 ∂(sunHaar 3)) = J := by
+    have hs := integral_mul_right_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 0 2 * g.1 1 0 * g.1 2 1) cycle3Mat
     have hp : ∀ g : SU3,
         (g * cycle3Mat).1 0 2 * (g * cycle3Mat).1 1 0 * (g * cycle3Mat).1 2 1 =
@@ -417,8 +419,8 @@ private theorem integral_su3_trace_cubed :
       change (g.1 * cycle3Mat.1) 0 2 * (g.1 * cycle3Mat.1) 1 0 * (g.1 * cycle3Mat.1) 2 1 = _
       simp [cycle3Mat, Matrix.mul_apply, Fin.sum_univ_three]
     simp_rw [hp] at hs; exact hs.trans hJ_cyc1
-  have hJ_sw12 : (∫ g : SU3, g.1 0 0 * g.1 1 2 * g.1 2 1 ∂su3Haar) = -J := by
-    have hs := integral_mul_right_eq_self (μ := su3Haar)
+  have hJ_sw12 : (∫ g : SU3, g.1 0 0 * g.1 1 2 * g.1 2 1 ∂(sunHaar 3)) = -J := by
+    have hs := integral_mul_right_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 0 0 * g.1 1 1 * g.1 2 2) signedSwap12Mat
     have hp : ∀ g : SU3,
         (g * signedSwap12Mat).1 0 0 * (g * signedSwap12Mat).1 1 1 * (g * signedSwap12Mat).1 2 2 =
@@ -429,8 +431,8 @@ private theorem integral_su3_trace_cubed :
       simp [signedSwap12Mat, Matrix.mul_apply, Fin.sum_univ_three]
     simp_rw [hp] at hs; rw [integral_neg] at hs
     linear_combination -hs
-  have hJ_sw02 : (∫ g : SU3, g.1 0 2 * g.1 1 1 * g.1 2 0 ∂su3Haar) = -J := by
-    have hs := integral_mul_right_eq_self (μ := su3Haar)
+  have hJ_sw02 : (∫ g : SU3, g.1 0 2 * g.1 1 1 * g.1 2 0 ∂(sunHaar 3)) = -J := by
+    have hs := integral_mul_right_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 0 0 * g.1 1 1 * g.1 2 2) signedSwap02Mat
     have hp : ∀ g : SU3,
         (g * signedSwap02Mat).1 0 0 * (g * signedSwap02Mat).1 1 1 * (g * signedSwap02Mat).1 2 2 =
@@ -441,8 +443,8 @@ private theorem integral_su3_trace_cubed :
       simp [signedSwap02Mat, Matrix.mul_apply, Fin.sum_univ_three]
     simp_rw [hp] at hs; rw [integral_neg] at hs
     linear_combination -hs
-  have hJ_sw01 : (∫ g : SU3, g.1 0 1 * g.1 1 0 * g.1 2 2 ∂su3Haar) = -J := by
-    have hs := integral_mul_right_eq_self (μ := su3Haar)
+  have hJ_sw01 : (∫ g : SU3, g.1 0 1 * g.1 1 0 * g.1 2 2 ∂(sunHaar 3)) = -J := by
+    have hs := integral_mul_right_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 0 0 * g.1 1 1 * g.1 2 2) signedSwap01Mat
     have hp : ∀ g : SU3,
         (g * signedSwap01Mat).1 0 0 * (g * signedSwap01Mat).1 1 1 * (g * signedSwap01Mat).1 2 2 =
@@ -461,7 +463,7 @@ private theorem integral_su3_trace_cubed :
       | 3, g => -(g.1 0 0 * g.1 1 2 * g.1 2 1)
       | 4, g => -(g.1 0 1 * g.1 1 0 * g.1 2 2)
       | 5, g => -(g.1 0 2 * g.1 1 1 * g.1 2 0)
-    have hdet_int : ∀ k : Fin 6, Integrable (detTerm k) su3Haar := by
+    have hdet_int : ∀ k : Fin 6, Integrable (detTerm k) (sunHaar 3) := by
       intro k
       have hcont : Continuous (detTerm k) := by
         fin_cases k <;> dsimp [detTerm]
@@ -472,7 +474,7 @@ private theorem integral_su3_trace_cubed :
         · exact (((hc3 0 1).mul (hc3 1 0)).mul (hc3 2 2)).neg
         · exact (((hc3 0 2).mul (hc3 1 1)).mul (hc3 2 0)).neg
       exact hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-    have hdet1 : (∫ g : SU3, g.1.det ∂su3Haar) = 1 := by
+    have hdet1 : (∫ g : SU3, g.1.det ∂(sunHaar 3)) = 1 := by
       have hd : ∀ g : SU3, g.1.det = 1 := fun g => (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
       simp_rw [hd]
       simp [Measure.real, measure_univ]
@@ -494,29 +496,29 @@ private theorem integral_su3_trace_cubed :
     simp only [Fintype.sum_prod_type, Fin.sum_univ_three, Matrix.trace, Matrix.diag_apply]
     ring
   have htr_int : ∀ p : Fin 3 × Fin 3 × Fin 3,
-      Integrable (fun g : SU3 => g.1 p.1 p.1 * g.1 p.2.1 p.2.1 * g.1 p.2.2 p.2.2) su3Haar :=
+      Integrable (fun g : SU3 => g.1 p.1 p.1 * g.1 p.2.1 p.2.1 * g.1 p.2.2 p.2.2) (sunHaar 3) :=
     fun p => (((hc3 p.1 p.1).mul (hc3 p.2.1 p.2.1)).mul
       (hc3 p.2.2 p.2.2)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   simp_rw [htr_sum]
   rw [integral_finsetSum Finset.univ fun p _ => htr_int p,
     Fintype.sum_prod_type, Fin.sum_univ_three]
   simp only [Fintype.sum_prod_type, Fin.sum_univ_three]
-  have hc0 : ∀ i : Fin 3, (∫ g : SU3, g.1 i i * g.1 i i * g.1 i i ∂su3Haar) = 0 := by
+  have hc0 : ∀ i : Fin 3, (∫ g : SU3, g.1 i i * g.1 i i * g.1 i i ∂(sunHaar 3)) = 0 := by
     intro i
     have heq : (fun g : SU3 => g.1 i i * g.1 i i * g.1 i i) = fun g => g.1 i i ^ 3 := by
       funext g; ring
     rw [heq]; exact integral_su3_diag_cubed_eq_zero i
-  have hs1 : ∀ {i j : Fin 3}, i ≠ j → (∫ g : SU3, g.1 i i * g.1 i i * g.1 j j ∂su3Haar) = 0 := by
+  have hs1 : ∀ {i j : Fin 3}, i ≠ j → (∫ g : SU3, g.1 i i * g.1 i i * g.1 j j ∂(sunHaar 3)) = 0 := by
     intro i j hij
     have heq : (fun g : SU3 => g.1 i i * g.1 i i * g.1 j j) = fun g => g.1 i i ^ 2 * g.1 j j := by
       funext g; ring
     rw [heq]; exact integral_su3_diag_sq_mul_eq_zero hij
-  have hs2 : ∀ {i j : Fin 3}, i ≠ j → (∫ g : SU3, g.1 i i * g.1 j j * g.1 i i ∂su3Haar) = 0 := by
+  have hs2 : ∀ {i j : Fin 3}, i ≠ j → (∫ g : SU3, g.1 i i * g.1 j j * g.1 i i ∂(sunHaar 3)) = 0 := by
     intro i j hij
     have heq : (fun g : SU3 => g.1 i i * g.1 j j * g.1 i i) = fun g => g.1 i i ^ 2 * g.1 j j := by
       funext g; ring
     rw [heq]; exact integral_su3_diag_sq_mul_eq_zero hij
-  have hs3 : ∀ {i j : Fin 3}, i ≠ j → (∫ g : SU3, g.1 j j * g.1 i i * g.1 i i ∂su3Haar) = 0 := by
+  have hs3 : ∀ {i j : Fin 3}, i ≠ j → (∫ g : SU3, g.1 j j * g.1 i i * g.1 i i ∂(sunHaar 3)) = 0 := by
     intro i j hij
     have heq : (fun g : SU3 => g.1 j j * g.1 i i * g.1 i i) = fun g => g.1 i i ^ 2 * g.1 j j := by
       funext g; ring
@@ -524,17 +526,17 @@ private theorem integral_su3_trace_cubed :
   have hp_perm : ∀ a b c : Fin 3,
       ((fun g : SU3 => g.1 a a * g.1 b b * g.1 c c) =
         (fun g : SU3 => g.1 0 0 * g.1 1 1 * g.1 2 2)) →
-      (∫ g : SU3, g.1 a a * g.1 b b * g.1 c c ∂su3Haar) = J := by
+      (∫ g : SU3, g.1 a a * g.1 b b * g.1 c c ∂(sunHaar 3)) = J := by
     intro a b c h; rw [h]
-  have h021 : (∫ g : SU3, g.1 0 0 * g.1 2 2 * g.1 1 1 ∂su3Haar) = J :=
+  have h021 : (∫ g : SU3, g.1 0 0 * g.1 2 2 * g.1 1 1 ∂(sunHaar 3)) = J :=
     hp_perm 0 2 1 (by funext g; ring)
-  have h102 : (∫ g : SU3, g.1 1 1 * g.1 0 0 * g.1 2 2 ∂su3Haar) = J :=
+  have h102 : (∫ g : SU3, g.1 1 1 * g.1 0 0 * g.1 2 2 ∂(sunHaar 3)) = J :=
     hp_perm 1 0 2 (by funext g; ring)
-  have h120 : (∫ g : SU3, g.1 1 1 * g.1 2 2 * g.1 0 0 ∂su3Haar) = J :=
+  have h120 : (∫ g : SU3, g.1 1 1 * g.1 2 2 * g.1 0 0 ∂(sunHaar 3)) = J :=
     hp_perm 1 2 0 (by funext g; ring)
-  have h201 : (∫ g : SU3, g.1 2 2 * g.1 0 0 * g.1 1 1 ∂su3Haar) = J :=
+  have h201 : (∫ g : SU3, g.1 2 2 * g.1 0 0 * g.1 1 1 ∂(sunHaar 3)) = J :=
     hp_perm 2 0 1 (by funext g; ring)
-  have h210 : (∫ g : SU3, g.1 2 2 * g.1 1 1 * g.1 0 0 ∂su3Haar) = J :=
+  have h210 : (∫ g : SU3, g.1 2 2 * g.1 1 1 * g.1 0 0 ∂(sunHaar 3)) = J :=
     hp_perm 2 1 0 (by funext g; ring)
   rw [hc0 0, hc0 1, hc0 2,
     hs1 (by decide : (0 : Fin 3) ≠ 1), hs1 (by decide : (0 : Fin 3) ≠ 2),
@@ -552,7 +554,7 @@ private theorem integral_su3_trace_cubed :
 /-- Exact `SU(3)` determinant-transposition sign law (`π = (1 2)(3) ∈ S₃`, `sgn(π) = -1`):
 `∫_{SU(3)} Tr(g) * Tr(g²) dμ = -1`. -/
 theorem integral_su3_trace_mul_trace_sq :
-    (∫ g : SU3, g.1.trace * (g.1 * g.1).trace ∂su3Haar) = (-1 : ℂ) := by
+    (∫ g : SU3, g.1.trace * (g.1 * g.1).trace ∂(sunHaar 3)) = (-1 : ℂ) := by
   have hpt : ∀ g : SU3,
       g.1.trace * (g.1 * g.1).trace =
         g.1.trace ^ 3 - (2 : ℂ) * (g.1.trace * (g⁻¹).1.trace) := by
@@ -564,13 +566,13 @@ theorem integral_su3_trace_mul_trace_sq :
     continuous_subtype_val.matrix_trace
   have hcont_inv_tr : Continuous (fun g : SU3 => (g⁻¹).1.trace) :=
     (continuous_subtype_val.comp continuous_inv).matrix_trace
-  have hi1 : Integrable (fun g : SU3 => g.1.trace ^ 3) su3Haar :=
+  have hi1 : Integrable (fun g : SU3 => g.1.trace ^ 3) (sunHaar 3) :=
     (hcont_tr.pow 3).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hi2 : Integrable (fun g : SU3 => (2 : ℂ) * (g.1.trace * (g⁻¹).1.trace)) su3Haar :=
+  have hi2 : Integrable (fun g : SU3 => (2 : ℂ) * (g.1.trace * (g⁻¹).1.trace)) (sunHaar 3) :=
     ((hcont_tr.mul hcont_inv_tr).const_mul 2).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   rw [integral_sub hi1 hi2, integral_const_mul, integral_su3_trace_cubed]
-  have hnorm2 : (∫ g : SU3, g.1.trace * (g⁻¹).1.trace ∂su3Haar) = 1 := by
+  have hnorm2 : (∫ g : SU3, g.1.trace * (g⁻¹).1.trace ∂(sunHaar 3)) = 1 := by
     have h1 := integral_su3_trace_mul_trace_inv 1 1
     simp only [Matrix.one_mul, Matrix.mul_one, Matrix.trace_one, Fintype.card_fin] at h1
     norm_num at h1
@@ -688,25 +690,25 @@ theorem integral_configHaar3_eq_integral_update (M : ℕ) [NeZero M] (e₀ : Lin
     {F : GaugeConfig3 M → ℂ} (hF : Continuous F) :
     (∫ U : GaugeConfig3 M, F U ∂(configHaar3 M)) =
       ∫ U : GaugeConfig3 M,
-        (∫ g : SU3, F (Function.update U e₀ g) ∂su3Haar) ∂(configHaar3 M) := by
+        (∫ g : SU3, F (Function.update U e₀ g) ∂(sunHaar 3)) ∂(configHaar3 M) := by
   have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
   let SingleSub := { e : Link4D M // e = e₀ }
   let RestSub := { e : Link4D M // ¬(e = e₀) }
   let _ : Unique SingleSub :=
     { default := ⟨e₀, rfl⟩
       uniq := fun ⟨_, h⟩ => Subtype.ext h }
-  let μS : Measure (SingleSub → SU3) := Measure.pi fun _ => su3Haar
-  let μR : Measure (RestSub → SU3) := Measure.pi fun _ => su3Haar
+  let μS : Measure (SingleSub → SU3) := Measure.pi fun _ => (sunHaar 3)
+  let μR : Measure (RestSub → SU3) := Measure.pi fun _ => (sunHaar 3)
   have : IsProbabilityMeasure μS := by dsimp only [μS]; infer_instance
   have : IsProbabilityMeasure μR := by dsimp only [μR]; infer_instance
   let eSplit : GaugeConfig3 M ≃ᵐ ((SingleSub → SU3) × (RestSub → SU3)) :=
     MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Link4D M => SU3) (· = e₀)
   have hmp : MeasurePreserving eSplit (configHaar3 M) (μS.prod μR) := by
     dsimp only [configHaar3, eSplit, μS, μR]
-    convert measurePreserving_piEquivPiSubtypeProd (fun _ : Link4D M => su3Haar) (· = e₀)
+    convert measurePreserving_piEquivPiSubtypeProd (fun _ : Link4D M => (sunHaar 3)) (· = e₀)
   have hmp_uniq : MeasurePreserving (MeasurableEquiv.piUnique (fun _ : SingleSub => SU3))
-      μS su3Haar :=
-    measurePreserving_piUnique (fun _ : SingleSub => su3Haar)
+      μS (sunHaar 3) :=
+    measurePreserving_piUnique (fun _ : SingleSub => (sunHaar 3))
   have hsymm_eq : ∀ (uS : SingleSub → SU3) (uR : RestSub → SU3),
       eSplit.symm (uS, uR) =
         Function.update (eSplit.symm (fun _ => 1, uR)) e₀ (uS ⟨e₀, rfl⟩) := by
@@ -750,10 +752,10 @@ theorem integral_configHaar3_eq_integral_update (M : ℕ) [NeZero M] (e₀ : Lin
           fun p => p.1 e := by
         funext p; simp [he]
       rw [hfn]; exact (continuous_apply e).comp continuous_fst
-  let G : GaugeConfig3 M → ℂ := fun U => ∫ g : SU3, F (Function.update U e₀ g) ∂su3Haar
+  let G : GaugeConfig3 M → ℂ := fun U => ∫ g : SU3, F (Function.update U e₀ g) ∂(sunHaar 3)
   have hG_cont : Continuous G := by
     have hc := continuous_parametric_integral_of_continuous
-      (μ := su3Haar)
+      (μ := (sunHaar 3))
       (f := fun (U : GaugeConfig3 M) (g : SU3) => F (Function.update U e₀ g))
       (hF.comp hupd_pair_cont) (s := Set.univ) isCompact_univ
     simpa only [Measure.restrict_univ] using hc
@@ -903,7 +905,7 @@ theorem integral_multiTrace_seam_sq {M : ℕ} [NeZero M]
   have hinner : ∀ U : GaugeConfig3 M,
       (∫ g : SU3,
         multiTrace (Function.update U e₀ g)
-          [((e₀, b₀) :: tail), (((e₀, b₀) :: tail) ++ ((e₀, b₀) :: tail))] ∂su3Haar) =
+          [((e₀, b₀) :: tail), (((e₀, b₀) :: tail) ++ ((e₀, b₀) :: tail))] ∂(sunHaar 3)) =
         (-1 : ℂ) := by
     intro U
     set T : SU3 := loopHolonomy U tail
@@ -925,11 +927,11 @@ theorem integral_multiTrace_seam_sq {M : ℕ} [NeZero M]
     simp_rw [hpt]
     let f0 : SU3 → ℂ := fun X => X.1.trace * (X.1 * X.1).trace
     cases b₀
-    · change (∫ g : SU3, f0 (g⁻¹ * T) ∂su3Haar) = -1
-      have hinv := MeasureTheory.integral_inv_eq_self (fun g : SU3 => f0 (g * T)) su3Haar
+    · change (∫ g : SU3, f0 (g⁻¹ * T) ∂(sunHaar 3)) = -1
+      have hinv := MeasureTheory.integral_inv_eq_self (fun g : SU3 => f0 (g * T)) (sunHaar 3)
       rw [hinv, integral_mul_right_eq_self f0 T]
       exact integral_su3_trace_mul_trace_sq
-    · change (∫ g : SU3, f0 (g * T) ∂su3Haar) = -1
+    · change (∫ g : SU3, f0 (g * T) ∂(sunHaar 3)) = -1
       rw [integral_mul_right_eq_self f0 T]
       exact integral_su3_trace_mul_trace_sq
   simp_rw [hinner]

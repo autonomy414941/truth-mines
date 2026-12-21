@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SliceCorrelatorHankel
+import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # 4D `SU(N)` Link-Hyperplane (Mid-Plane) Osterwalder–Seiler Reflection Positivity, Shifted-Hankel Positivity, Unit-Step Log-Convexity, and Monotonicity
@@ -38,6 +39,8 @@ Complements site-hyperplane reflection (`siteReflectConfig` across `x_0 = 0` and
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Set Finset Matrix Filter
 open scoped BigOperators Matrix Topology
@@ -1009,7 +1012,7 @@ theorem abs_crossEntryFn_le_one {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L
     |crossEntryFn heven hM2 α uP| ≤ 1 := by
   unfold crossEntryFn
   exact le_trans (abs_cPart_le_norm _ _)
-    (entry_norm_le_one_of_mem_unitaryGroup
+    (entry_norm_bound_of_unitary
       ((Matrix.mem_specialUnitaryGroup_iff.mp (uP (crossPosLink heven hM2 α.1)).2).1) _ _)
 
 private theorem plaquetteHolonomy_pairLinkCfg_pos_eq {N : ℕ}

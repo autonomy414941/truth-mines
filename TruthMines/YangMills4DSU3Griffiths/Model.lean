@@ -8,10 +8,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
-public import Mathlib.MeasureTheory.Measure.Haar.Unique
-public import TruthMines.Core.LinearAlgebra.Unitary
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
 # 4D `SU(3)` Wilson Lattice Yang–Mills Model, Bi-Invariant Haar Measure, and Simple Closed Loops
@@ -19,7 +16,7 @@ public import TruthMines.Core.LinearAlgebra.Unitary
 Standard homogeneous isotropic four-dimensional `SU(3)` Wilson lattice gauge theory on periodic
 4D hypercubic tori `(ℤ / M ℤ)⁴`:
 - The compact Lie group `SU3 := Matrix.specialUnitaryGroup (Fin 3) ℂ` equipped with its unique
-  normalized bi-invariant Borel probability Haar measure `su3Haar` and exact `ℤ₃` center phase
+  normalized bi-invariant Borel probability Haar measure `sunHaar 3` and exact `ℤ₃` center phase
   subgroup `centerPhase3`;
 - 4D periodic hypercubic lattice sites `Site4D M`, directed links `Link4D M`, oriented elementary
   plaquettes `Plaquette4D M`, gauge configurations `GaugeConfig3 M := Link4D M → SU3`, and product
@@ -39,168 +36,13 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DSU3Griffiths
 
+open TruthMines.Core.MeasureTheory.GaugeTheory
+
 open MeasureTheory Set Finset Matrix Filter Topology
 open scoped BigOperators Matrix
 
 /-- The special unitary gauge group `SU(3)` of `3 × 3` complex unitary matrices of determinant `1`. -/
-abbrev SU3 := Matrix.specialUnitaryGroup (Fin 3) ℂ
-
-/-! ## Section 1: Compactness and Bi-Invariant Probability Haar Measure on `SU(3)` -/
-
-private theorem continuous_matrix_mul_su3 :
-    Continuous (fun p : Matrix (Fin 3) (Fin 3) ℂ × Matrix (Fin 3) (Fin 3) ℂ => p.1 * p.2) :=
-  continuous_fst.matrix_mul continuous_snd
-
-private theorem continuous_matrix_conjTranspose_su3 :
-    Continuous (fun A : Matrix (Fin 3) (Fin 3) ℂ => Aᴴ) :=
-  continuous_id.matrix_conjTranspose
-
-private theorem continuous_matrix_det_su3 :
-    Continuous (fun A : Matrix (Fin 3) (Fin 3) ℂ => A.det) :=
-  continuous_id.matrix_det
-
-theorem entry_norm_le_one_of_mem_unitaryGroup3
-    {U : Matrix (Fin 3) (Fin 3) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin 3) ℂ) (i j : Fin 3) :
-    ‖U i j‖ ≤ 1 := by
-  have hrow := TruthMines.Core.unitary_row_normSq_sum hU i
-  have hle : ‖U i j‖ ^ 2 ≤ 1 := by
-    rw [← hrow]
-    exact Finset.single_le_sum (fun k _ => sq_nonneg ‖U i k‖) (Finset.mem_univ j)
-  nlinarith [norm_nonneg (U i j)]
-
-instance instCompactSpaceSU3 : CompactSpace SU3 := by
-  have hclosed : IsClosed (Matrix.specialUnitaryGroup (Fin 3) ℂ :
-      Set (Matrix (Fin 3) (Fin 3) ℂ)) := by
-    have heq : (Matrix.specialUnitaryGroup (Fin 3) ℂ : Set (Matrix (Fin 3) (Fin 3) ℂ)) =
-        ((fun A : Matrix (Fin 3) (Fin 3) ℂ => Aᴴ * A) ⁻¹' {1}) ∩
-        ((fun A : Matrix (Fin 3) (Fin 3) ℂ => A.det) ⁻¹' {1}) := by
-      ext A
-      simp [SetLike.mem_coe, Matrix.mem_specialUnitaryGroup_iff,
-        Matrix.mem_unitaryGroup_iff', star_eq_conjTranspose]
-    rw [heq]
-    have hc1 : Continuous (fun A : Matrix (Fin 3) (Fin 3) ℂ => Aᴴ * A) :=
-      continuous_matrix_mul_su3.comp
-        (continuous_matrix_conjTranspose_su3.prodMk continuous_id)
-    exact (isClosed_singleton.preimage hc1).inter
-      (isClosed_singleton.preimage continuous_matrix_det_su3)
-  let box : Set (Matrix (Fin 3) (Fin 3) ℂ) :=
-    Set.univ.pi fun _ => Set.univ.pi fun _ => Metric.closedBall (0 : ℂ) 1
-  have hbox : IsCompact box :=
-    isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_closedBall (0 : ℂ) 1
-  have hsub : (Matrix.specialUnitaryGroup (Fin 3) ℂ : Set (Matrix (Fin 3) (Fin 3) ℂ)) ⊆ box := by
-    intro A hA i _ j _
-    rw [Metric.mem_closedBall, dist_zero_right]
-    exact entry_norm_le_one_of_mem_unitaryGroup3
-      ((Matrix.mem_specialUnitaryGroup_iff.mp hA).1) i j
-  exact isCompact_iff_compactSpace.mp (hbox.of_isClosed_subset hclosed hsub)
-
-instance instIsTopologicalGroupSU3 : IsTopologicalGroup SU3 where
-  continuous_mul := by
-    refine Continuous.subtype_mk ?_ _
-    exact continuous_matrix_mul_su3.comp
-      ((continuous_subtype_val.comp continuous_fst).prodMk
-        (continuous_subtype_val.comp continuous_snd))
-  continuous_inv := by
-    refine Continuous.subtype_mk ?_ _
-    change Continuous (fun g : SU3 => star (g.1 : Matrix (Fin 3) (Fin 3) ℂ))
-    have hinv : (fun g : SU3 => star (g.1 : Matrix (Fin 3) (Fin 3) ℂ)) =
-        fun g : SU3 => g.1ᴴ := by
-      funext g
-      simp [Matrix.star_eq_conjTranspose]
-    rw [hinv]
-    exact continuous_matrix_conjTranspose_su3.comp continuous_subtype_val
-
-noncomputable instance instMeasurableSpaceSU3 : MeasurableSpace SU3 := borel SU3
-
-instance instBorelSpaceSU3 : BorelSpace SU3 := ⟨rfl⟩
-
-instance instSecondCountableMatrix3Complex :
-    SecondCountableTopology (Matrix (Fin 3) (Fin 3) ℂ) := by
-  change SecondCountableTopology (Fin 3 → Fin 3 → ℂ)
-  infer_instance
-
-instance instSecondCountableSU3 : SecondCountableTopology SU3 :=
-  TopologicalSpace.Subtype.secondCountableTopology _
-
-instance instMeasurableInvSU3 : MeasurableInv SU3 :=
-  ⟨continuous_inv.measurable⟩
-
-/-- Full compact group `SU(3)` as a `PositiveCompacts` normalization carrier. -/
-noncomputable def su3Univ : TopologicalSpace.PositiveCompacts SU3 where
-  carrier := Set.univ
-  isCompact' := isCompact_univ
-  interior_nonempty' := by simp
-
-/-- Unique normalized bi-invariant Borel probability Haar measure on `SU(3)`. -/
-noncomputable def su3Haar : Measure SU3 :=
-  Measure.haarMeasure su3Univ
-
-theorem su3Haar_univ : su3Haar Set.univ = 1 :=
-  Measure.haarMeasure_self
-
-instance instIsProbabilityMeasureSU3Haar : IsProbabilityMeasure su3Haar :=
-  ⟨su3Haar_univ⟩
-
-instance instIsHaarMeasureSU3Haar : Measure.IsHaarMeasure su3Haar :=
-  Measure.isHaarMeasure_haarMeasure su3Univ
-
-instance instIsMulLeftInvariantSU3Haar : Measure.IsMulLeftInvariant su3Haar :=
-  Measure.isMulLeftInvariant_haarMeasure su3Univ
-
-/-- Conjugation `x ↦ g⁻¹ * x * g` as a continuous multiplicative automorphism of `SU(3)`. -/
-noncomputable def su3ConjEquiv (g : SU3) : SU3 ≃ₜ* SU3 where
-  toFun x := g⁻¹ * x * g
-  invFun x := g * x * g⁻¹
-  left_inv x := by group
-  right_inv x := by group
-  map_mul' x y := by group
-  continuous_toFun := (continuous_const.mul continuous_id).mul continuous_const
-  continuous_invFun := (continuous_const.mul continuous_id).mul continuous_const
-
-instance instIsMulRightInvariantSU3Haar : Measure.IsMulRightInvariant su3Haar where
-  map_mul_right_eq_self g := by
-    let φ := su3ConjEquiv g
-    have hconj : su3Haar.map φ = su3Haar := by
-      have h1 := MeasureTheory.mulEquivHaarChar_smul_map su3Haar φ
-      rw [MeasureTheory.mulEquivHaarChar_eq_one_of_compactSpace φ, one_smul] at h1
-      exact h1
-    have hcomp : (fun x : SU3 => x * g) = (fun y : SU3 => g * y) ∘ ⇑φ := by
-      funext x
-      change x * g = g * (g⁻¹ * x * g)
-      group
-    have hφ_meas : Measurable (⇑φ) := (map_continuous φ).measurable
-    rw [hcomp, ← Measure.map_map (measurable_const_mul g) hφ_meas,
-      hconj, instIsMulLeftInvariantSU3Haar.map_mul_left_eq_self g]
-
-instance instIsInvInvariantSU3Haar : Measure.IsInvInvariant su3Haar where
-  inv_eq_self := by
-    let ν : Measure SU3 := Measure.map Inv.inv su3Haar
-    have hν_left : Measure.IsMulLeftInvariant ν := ⟨by
-      intro g
-      have hcomp : (fun y : SU3 => g * y) ∘ (Inv.inv : SU3 → SU3) =
-          (Inv.inv : SU3 → SU3) ∘ (fun x : SU3 => x * g⁻¹) := by
-        funext x
-        change g * x⁻¹ = (x * g⁻¹)⁻¹
-        group
-      dsimp only [ν]
-      rw [Measure.map_map (measurable_const_mul g) measurable_inv, hcomp,
-        ← Measure.map_map measurable_inv (measurable_mul_const g⁻¹),
-        instIsMulRightInvariantSU3Haar.map_mul_right_eq_self g⁻¹]⟩
-    have hν_reg : Measure.Regular ν :=
-      Measure.Regular.map (Homeomorph.inv SU3)
-    have hν_smul : ν = Measure.haarScalarFactor ν su3Haar • su3Haar :=
-      Measure.isMulLeftInvariant_eq_smul_of_regular ν su3Haar
-    have hν_univ : ν Set.univ = 1 := by
-      dsimp only [ν]
-      rw [Measure.map_apply measurable_inv MeasurableSet.univ, Set.preimage_univ, su3Haar_univ]
-    have hfactor : (Measure.haarScalarFactor ν su3Haar : ENNReal) = 1 := by
-      have hu := congrArg (fun m : Measure SU3 => m Set.univ) hν_smul
-      rw [hν_univ, Measure.smul_apply, su3Haar_univ, ENNReal.smul_def, smul_eq_mul, mul_one] at hu
-      exact hu.symm
-    change ν = su3Haar
-    rw [hν_smul]
-    have hnn : Measure.haarScalarFactor ν su3Haar = 1 := by exact_mod_cast hfactor
-    rw [hnn, one_smul]
+abbrev SU3 := SUN 3
 
 /-! ## Section 2: Algebraic `ℤ₃` Center Subgroup `Z(SU(3))` -/
 
@@ -316,7 +158,7 @@ abbrev GaugeConfig3 (M : ℕ) := Link4D M → SU3
 
 /-- Product Haar probability measure on 4D `SU(3)` gauge field configurations. -/
 noncomputable def configHaar3 (M : ℕ) [NeZero M] : Measure (GaugeConfig3 M) :=
-  Measure.pi (fun _ : Link4D M => su3Haar)
+  Measure.pi (fun _ : Link4D M => (sunHaar 3))
 
 instance instIsProbabilityMeasureConfigHaar3 (M : ℕ) [NeZero M] :
     IsProbabilityMeasure (configHaar3 M) := by
@@ -348,7 +190,7 @@ theorem abs_re_trace_le_three_of_su3 (g : SU3) : |g.1.trace.re| ≤ 3 := by
     calc
       ‖∑ i : Fin 3, g.1 i i‖ ≤ ∑ i : Fin 3, ‖g.1 i i‖ := norm_sum_le _ _
       _ ≤ ∑ _i : Fin 3, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ => entry_norm_le_one_of_mem_unitaryGroup3 hU i i
+          Finset.sum_le_sum fun i _ => entry_norm_bound_of_unitary hU i i
       _ = 3 := by norm_num
   exact (Complex.abs_re_le_norm g.1.trace).trans hnorm
 

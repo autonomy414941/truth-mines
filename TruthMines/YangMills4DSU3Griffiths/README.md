@@ -107,8 +107,8 @@ $$
 Every declaration in this package lies in the transitive dependency closure of
 `su3_4d_griffiths_disproof`:
 
-- [`Model.lean`](Model.lean) — $SU(3)$ topological group and normalized bi-invariant Haar measure
-  `su3Haar`, $\mathbb{Z}_3$ center phases, 4D periodic torus $(\mathbb{Z}/M\mathbb{Z})^4$, Wilson
+- [`Model.lean`](Model.lean) — uses [shared $SU(N)$ Haar](../Core/MeasureTheory/GaugeTheory/SUNHaar.lean)
+  specialized to `sunHaar 3`; provides $\mathbb{Z}_3$ center phases, 4D periodic torus $(\mathbb{Z}/M\mathbb{Z})^4$, Wilson
   action `wilsonAction3`, Gibbs expectation `wilsonExpectation3`, fluctuation–dissipation identity
   `hasDerivAt_wilsonExpectation3`, and simple closed loops `IsSimpleClosedLoop`.
 - [`HaarSU3.lean`](HaarSU3.lean) — Elementary representation-theory-free proofs of the $SU(3)$ Haar

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.FreeMaxwellPlaquetteCovariance
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.PeriodicInfiniteVolumeLimit
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileTreeGaugeAndEntropy
@@ -43,7 +44,8 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
-open TruthMines.Core.MeasureTheory.GaugeTheory (timeAxisSiteZ4)
+open TruthMines.Core.MeasureTheory.GaugeTheory
+
 open MeasureTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal NNReal
 
