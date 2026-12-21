@@ -39,6 +39,18 @@ Unconditional machine-checked theorems advancing the single-torus partition-func
      unconditional two-sector bound separating `a_N(2m; β)` into the finite-center vortex defect
      `< 3 log N` (contrasting with deconfined `U(1)` / Georgi–Glashow `(3 / 4) log(2π β_eff) → ∞`)
      plus the zero-electric-flux glueball mutual information `I_KL(p^{(0)})`.
+5. **Exact 4D Periodic-Torus Cohomological Boltzmann Representation, 4D Hyperplane-Shift Invariance,
+   and Measure-Preserving Thick-Vortex Variational Gibbs–Bogoliubov–Jensen Bounds**:
+   - `twistedKChordTwoPartitionFunction_eq_integral_twistedBoltzmannWeight` &
+     `twistedKChordTwoPartitionFunction_div_eq_siteAvg_wilsonExpectation`: proves that
+     `Z_N^{twist = z}(2m, (2b)³; β)` equals the 4D periodic-torus Haar integral of
+     `exp(-S^{twist}_{z, a}(β, U))` independently of the 4D hyperplane anchor `a`;
+   - `twistedKChordTwoPartitionFunction_div_eq_wilsonExpectation_comp` &
+     `log_div_twistedKChordTwoPartitionFunction_le_wilsonExpectation_comp`: exact measure-preserving
+     thick-vortex dressing representation and variational Gibbs–Bogoliubov–Jensen upper bound
+     `log(Z_N / Z_N^{twist = z}) ≤ ⟨S^{twist}_{z, a}(β, Φ(U)) - S(β, U)⟩` for any continuous
+     Haar-measure-preserving transformation `Φ` (including triangular gauge-covariant thick-vortex
+     dressings and background Cartan link shifts `V * U`).
 -/
 
 @[expose] public section
@@ -3547,5 +3559,570 @@ theorem singleTorusPartitionDefect_even_lt_one_hundredth_of_centerTwist_and_zero
   unfold singleTorusPartitionDefect
   change Real.log Z₂ - (1 / 2 : ℝ) * Real.log (partitionFunction N (isoDoubleTorusDim (2 * m)) β) < 1 / 100
   linarith
+
+
+/-! ## Section 5: Exact 4D Periodic-Torus Cohomological Boltzmann Representation, 4D Hyperplane-Shift Invariance, and Variational Thick-Vortex Gibbs–Bogoliubov–Jensen Bounds -/
+
+private lemma ite_true_branch {α : Type*} {P : Prop} [Decidable P]
+    (h : P) (a b : α) : (if P then a else b) = a := by
+  split_ifs; rfl
+
+private lemma ite_false_branch {α : Type*} {P : Prop} [Decidable P]
+    (h : ¬ P) (a b : α) : (if P then a else b) = b := by
+  split_ifs; rfl
+
+instance instNeZeroKChordTorusDim (k m b : ℕ) [NeZero k] [NeZero m] [NeZero b] :
+    ∀ μ : Fin 4, NeZero (kChordTorusDim k m b μ) := fun μ => by
+  fin_cases μ
+  · change NeZero (k * m)
+    exact ⟨Nat.mul_ne_zero (NeZero.ne k) (NeZero.ne m)⟩
+  · change NeZero (2 * b); exact inferInstance
+  · change NeZero (2 * b); exact inferInstance
+  · change NeZero (2 * b); exact inferInstance
+
+/-- 't Hooft `ℤ_N³` center-twisted 4D plaquette holonomy anchored at 4D hyperplane origin `a : Site4D L`:
+multiplies electric plaquettes `(X, 0 < ν)` crossing `(X 0 = a 0, X ν = a ν)` by `centerPhase N (-z i)`
+(`i = ν.pred`), leaving all other electric and magnetic plaquettes untwisted. -/
+noncomputable def twistedPlaquetteHolonomy
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ}
+    (z : Fin 3 → ZMod N) (a : Site4D L)
+    (U : GaugeConfig N L) (p : Plaquette4D L) : SUN N :=
+  have hν : p.1.2.2 ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le p.1.2.1) p.2)
+  if p.1.2.1 = 0 ∧ p.1.1 0 = a 0 ∧ p.1.1 p.1.2.2 = a p.1.2.2 then
+    centerPhase N (-z (p.1.2.2.pred hν)) * plaquetteHolonomy U p
+  else
+    plaquetteHolonomy U p
+
+theorem continuous_twistedPlaquetteHolonomy
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ}
+    (z : Fin 3 → ZMod N) (a : Site4D L) (p : Plaquette4D L) :
+    Continuous (fun U : GaugeConfig N L => twistedPlaquetteHolonomy z a U p) := by
+  unfold twistedPlaquetteHolonomy
+  dsimp only
+  split_ifs
+  · exact continuous_const.mul (continuous_plaquetteHolonomy p)
+  · exact continuous_plaquetteHolonomy p
+
+/-- 4D periodic-torus Wilson action with 't Hooft `ℤ_N³` temporal-spatial center twist anchored at `a`. -/
+noncomputable def twistedWilsonAction
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (z : Fin 3 → ZMod N) (a : Site4D L) (β : ℝ) (U : GaugeConfig N L) : ℝ :=
+  β * ∑ p : Plaquette4D L,
+    (1 - ((twistedPlaquetteHolonomy z a U p).1.trace.re) / (N : ℝ))
+
+theorem continuous_twistedWilsonAction
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (z : Fin 3 → ZMod N) (a : Site4D L) (β : ℝ) :
+    Continuous (fun U : GaugeConfig N L => twistedWilsonAction z a β U) := by
+  unfold twistedWilsonAction
+  refine continuous_const.mul (continuous_finsetSum Finset.univ fun p _ => ?_)
+  have hM : Continuous (fun U : GaugeConfig N L => (twistedPlaquetteHolonomy z a U p).1) :=
+    continuous_subtype_val.comp (continuous_twistedPlaquetteHolonomy z a p)
+  have htr : Continuous (fun U : GaugeConfig N L =>
+      (twistedPlaquetteHolonomy z a U p).1.trace) := by
+    simp only [Matrix.trace, Matrix.diag_apply]
+    refine continuous_finsetSum Finset.univ fun i _ => ?_
+    exact (continuous_apply i).comp ((continuous_apply i).comp hM)
+  exact continuous_const.sub ((Complex.continuous_re.comp htr).div_const _)
+
+/-- 4D periodic-torus Boltzmann weight `exp(-S^{twist}_{z, a}(β, U))`. -/
+noncomputable def twistedBoltzmannWeight
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (z : Fin 3 → ZMod N) (a : Site4D L) (β : ℝ) (U : GaugeConfig N L) : ℝ :=
+  Real.exp (-twistedWilsonAction z a β U)
+
+theorem continuous_twistedBoltzmannWeight
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (z : Fin 3 → ZMod N) (a : Site4D L) (β : ℝ) :
+    Continuous (twistedBoltzmannWeight (N := N) (L := L) z a β) :=
+  Real.continuous_exp.comp (continuous_twistedWilsonAction z a β).neg
+
+lemma twistedPlaquetteHolonomy_pullSiteTranslate
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ}
+    (z : Fin 3 → ZMod N) (a d : Site4D L) (U : GaugeConfig N L) (p : Plaquette4D L) :
+    twistedPlaquetteHolonomy z a (pullSiteTranslate N d U) p =
+      twistedPlaquetteHolonomy z (a + d) U (siteTranslatePlaquetteEquiv d p) := by
+  have hμ_eq : (siteTranslatePlaquetteEquiv d p).1.2.1 = p.1.2.1 := rfl
+  have hν_eq : (siteTranslatePlaquetteEquiv d p).1.2.2 = p.1.2.2 := rfl
+  have hx_eq : ∀ μ : Fin 4, (siteTranslatePlaquetteEquiv d p).1.1 μ = p.1.1 μ + d μ :=
+    fun _ => rfl
+  have hcond : (p.1.2.1 = 0 ∧ p.1.1 0 = a 0 ∧ p.1.1 p.1.2.2 = a p.1.2.2) ↔
+      ((siteTranslatePlaquetteEquiv d p).1.2.1 = 0 ∧
+        (siteTranslatePlaquetteEquiv d p).1.1 0 = (a + d) 0 ∧
+        (siteTranslatePlaquetteEquiv d p).1.1 (siteTranslatePlaquetteEquiv d p).1.2.2 =
+          (a + d) (siteTranslatePlaquetteEquiv d p).1.2.2) := by
+    rw [hμ_eq, hν_eq, hx_eq 0, hx_eq p.1.2.2]
+    simp only [Pi.add_apply, add_left_inj]
+  unfold twistedPlaquetteHolonomy
+  dsimp only
+  rw [plaquetteHolonomy_pullSiteTranslate d U p]
+  by_cases hc : p.1.2.1 = 0 ∧ p.1.1 0 = a 0 ∧ p.1.1 p.1.2.2 = a p.1.2.2
+  · rw [ite_true_branch hc, ite_true_branch (hcond.mp hc)]
+    rfl
+  · rw [ite_false_branch hc, ite_false_branch (fun h' => hc (hcond.mpr h'))]
+
+theorem twistedWilsonAction_pullSiteTranslate
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (z : Fin 3 → ZMod N) (a d : Site4D L) (β : ℝ) (U : GaugeConfig N L) :
+    twistedWilsonAction z a β (pullSiteTranslate N d U) =
+      twistedWilsonAction z (a + d) β U := by
+  unfold twistedWilsonAction
+  apply congrArg (β * ·)
+  simp_rw [twistedPlaquetteHolonomy_pullSiteTranslate]
+  exact Fintype.sum_equiv (siteTranslatePlaquetteEquiv d)
+    (fun p => 1 - ((twistedPlaquetteHolonomy z (a + d) U
+      (siteTranslatePlaquetteEquiv d p)).1.trace.re) / (N : ℝ))
+    (fun q => 1 - ((twistedPlaquetteHolonomy z (a + d) U q).1.trace.re) / (N : ℝ))
+    (fun _ => rfl)
+
+/-- **Cohomological 4D Hyperplane-Shift Invariance of the Twisted Partition Function**:
+The integral of `twistedBoltzmannWeight z a β` over `configHaar N L` is completely independent of
+the 4D hyperplane anchor site `a : Site4D L`. -/
+theorem integral_twistedBoltzmannWeight_eq_of_sites
+    {N : ℕ} [NeZero N] {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (z : Fin 3 → ZMod N) (a₁ a₂ : Site4D L) (β : ℝ) :
+    (∫ U : GaugeConfig N L, twistedBoltzmannWeight z a₁ β U ∂(configHaar N L)) =
+      ∫ U : GaugeConfig N L, twistedBoltzmannWeight z a₂ β U ∂(configHaar N L) := by
+  have hmp : MeasurePreserving (pullSiteTranslate N (a₂ - a₁)) (configHaar N L) (configHaar N L) :=
+    measurePreserving_piCongrLeft (fun _ : Link4D L => sunHaar N)
+      (siteTranslateLinkEquiv (a₂ - a₁)).symm
+  rw [← hmp.integral_comp']
+  refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+  dsimp only [Function.comp, twistedBoltzmannWeight]
+  rw [twistedWilsonAction_pullSiteTranslate, add_sub_cancel]
+
+private lemma chordPlaqHolonomy_spatialCenterTwist_bot_only
+    {N b m : ℕ} [NeZero N] [NeZero m]
+    (z : Fin 3 → ZMod N)
+    (u_bot u_top : SpatialSlice3DConfig N b) (w : ChordInteriorConfig N b m)
+    (p : ChordPlaquette b m) :
+    have hν : p.1.2.1.2 ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le _) p.1.2.2)
+    chordPlaqHolonomy (spatialCenterTwist z u_bot) w u_top p =
+      if p.1.2.1.1 = 0 ∧ p.1.1.1.val = 0 ∧ p.1.1.2 (p.1.2.1.2.pred hν) = 0 then
+        centerPhase N (-z (p.1.2.1.2.pred hν)) * chordPlaqHolonomy u_bot w u_top p
+      else
+        chordPlaqHolonomy u_bot w u_top p := by
+  rcases p with ⟨⟨⟨r, x⟩, ⟨⟨μ, ν⟩, hlt⟩⟩, hp⟩
+  dsimp only
+  have hν : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) hlt)
+  have heval_ne : ∀ (r' : ℕ) (hr' : r' ≤ m) (x' : Spatial3D b) (μ' : Fin 4)
+      (hμ'_lt : μ' = 0 → r' < m),
+      ¬(μ' ≠ 0 ∧ r' = 0) →
+        evalChordLink (spatialCenterTwist z u_bot) w u_top r' hr' x' μ' hμ'_lt =
+          evalChordLink u_bot w u_top r' hr' x' μ' hμ'_lt := by
+    intro r' hr' x' μ' hμ'_lt hnot
+    unfold evalChordLink
+    by_cases h0 : μ' = 0
+    · rw [dite_true_branch h0, dite_true_branch h0]
+    · rw [dite_false_branch h0, dite_false_branch h0]
+      have hr'0 : r' ≠ 0 := fun h => hnot ⟨h0, h⟩
+      rw [dite_false_branch hr'0, dite_false_branch hr'0]
+  by_cases hμ : μ = 0
+  · unfold chordPlaqHolonomy
+    dsimp only
+    rw [dite_true_branch hμ, dite_true_branch hμ]
+    rw [heval_ne r.val (le_of_lt r.isLt) x μ (fun _ => r.isLt) (fun h => h.1 hμ),
+      heval_ne (r.val + 1) (by omega) x ν (fun h => absurd h hν) (fun h => by omega),
+      heval_ne r.val (le_of_lt r.isLt) (shiftSpatial3D x (ν.pred hν)) μ (fun _ => r.isLt)
+        (fun h => h.1 hμ)]
+    by_cases hr0 : r.val = 0
+    · have hl3 : evalChordLink (spatialCenterTwist z u_bot) w u_top r.val (le_of_lt r.isLt) x ν
+          (fun h => absurd h hν) = spatialCenterTwist z u_bot (x, ν.pred hν) := by
+        unfold evalChordLink
+        rw [dite_false_branch hν, dite_true_branch hr0]
+      have hl3' : evalChordLink u_bot w u_top r.val (le_of_lt r.isLt) x ν
+          (fun h => absurd h hν) = u_bot (x, ν.pred hν) := by
+        unfold evalChordLink
+        rw [dite_false_branch hν, dite_true_branch hr0]
+      rw [hl3, hl3']
+      unfold spatialCenterTwist
+      dsimp only
+      by_cases hxi : x (ν.pred hν) = 0
+      · rw [ite_true_branch hxi, ite_true_branch ⟨hμ, hr0, hxi⟩]
+        set A := evalChordLink u_bot w u_top r.val (le_of_lt r.isLt) x μ (fun _ => r.isLt) *
+          evalChordLink u_bot w u_top (r.val + 1) (by omega) x ν (fun h => absurd h hν) *
+          (evalChordLink u_bot w u_top r.val (le_of_lt r.isLt)
+            (shiftSpatial3D x (ν.pred hν)) μ (fun _ => r.isLt))⁻¹
+        set B := u_bot (x, ν.pred hν)
+        rw [_root_.mul_inv_rev (centerPhase N (z (ν.pred hν))) B,
+          centerPhase_inv_eq_neg N (z (ν.pred hν)),
+          ← mul_assoc A (B⁻¹) (centerPhase N (-z (ν.pred hν))),
+          ← centerPhase_comm (-z (ν.pred hν)) (A * B⁻¹)]
+      · rw [ite_false_branch hxi, ite_false_branch (fun h => hxi h.2.2)]
+    · rw [ite_false_branch (fun h : μ = 0 ∧ r.val = 0 ∧ x (ν.pred hν) = 0 => hr0 h.2.1),
+        heval_ne r.val (le_of_lt r.isLt) x ν (fun h => absurd h hν) (fun h => hr0 h.2)]
+  · rw [ite_false_branch (fun h : μ = 0 ∧ r.val = 0 ∧ x (ν.pred hν) = 0 => hμ h.1)]
+    have hr0 : r.val ≠ 0 := fun h => hp ⟨h, hμ⟩
+    unfold chordPlaqHolonomy
+    dsimp only
+    rw [dite_false_branch hμ, dite_false_branch hμ,
+      heval_ne r.val (le_of_lt r.isLt) x μ (fun _ => r.isLt) (fun h => hr0 h.2),
+      heval_ne r.val (le_of_lt r.isLt) (shiftSpatial3D x (μ.pred hμ)) ν (fun h => absurd h hν)
+        (fun h => hr0 h.2),
+      heval_ne r.val (le_of_lt r.isLt) (shiftSpatial3D x (ν.pred hν)) μ (fun _ => r.isLt)
+        (fun h => hr0 h.2),
+      heval_ne r.val (le_of_lt r.isLt) x ν (fun h => absurd h hν) (fun h => hr0 h.2)]
+
+/-- Canonical 4D twist anchor site `(t = m, x = 0)` on `kChordTorusDim 2 m b`. -/
+def halfCutOriginSite (m b : ℕ) [NeZero m] : Site4D (kChordTorusDim 2 m b) :=
+  mkKChordSite 2 m (finMulEquivZMod 2 m (1, ⟨0, NeZero.pos m⟩)) 0
+
+theorem twistedBoltzmannWeight_assembleKChord_two
+    {N b m : ℕ} [NeZero N] [NeZero b] [NeZero m]
+    (z : Fin 3 → ZMod N) (β : ℝ)
+    (u : Fin 2 → SpatialSlice3DConfig N b)
+    (w : Fin 2 → ChordInteriorConfig N b m) :
+    twistedBoltzmannWeight z (halfCutOriginSite m b) β
+        (assembleKChordMeasurableEquiv N 2 m b (u, w)) =
+      chordIntegrand β (u 0) (w 0) (u 1) *
+        chordIntegrand β (spatialCenterTwist z (u 1)) (w 1) (u 0) := by
+  let U := assembleKChordMeasurableEquiv N 2 m b (u, w)
+  let a₀ := halfCutOriginSite m b
+  have ha₀_t : a₀ 0 = finMulEquivZMod 2 m (1, ⟨0, NeZero.pos m⟩) := rfl
+  have ha₀_x : ∀ i : Fin 3, a₀ i.succ = 0 := by intro i; fin_cases i <;> rfl
+  have hact : twistedWilsonAction z a₀ β U =
+      slice3DMagneticAction β (u 0) + slice3DMagneticAction β (spatialCenterTwist z (u 1)) +
+        chordAction β (u 0) (w 0) (u 1) +
+        chordAction β (spatialCenterTwist z (u 1)) (w 1) (u 0) := by
+    rw [slice3DMagneticAction_spatialCenterTwist β z (u 1)]
+    unfold twistedWilsonAction slice3DMagneticAction chordAction
+    rw [← Fintype.sum_equiv (kChordPlaqEquiv 2 m b)
+      (fun q => 1 - ((twistedPlaquetteHolonomy z a₀ U
+        (kChordPlaqEquiv 2 m b q)).1.trace.re) / (N : ℝ))
+      (fun p => 1 - ((twistedPlaquetteHolonomy z a₀ U p).1.trace.re) / (N : ℝ))
+      (fun _ => rfl)]
+    rw [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type,
+      Fin.sum_univ_two, Fin.sum_univ_two]
+    have hinl : ∀ (s : Fin 2) (P : MagPlaq3D b),
+        twistedPlaquetteHolonomy z a₀ U (kChordPlaqEquiv 2 m b (Sum.inl (s, P))) =
+          slice3DPlaqHolonomy (u s) P := by
+      intro s P
+      unfold twistedPlaquetteHolonomy
+      dsimp only
+      have hμ : (kChordPlaqEquiv 2 m b (Sum.inl (s, P))).1.2.1 ≠ 0 := by
+        rw [kChordPlaqEquiv_apply_inl]; exact Fin.succ_ne_zero _
+      rw [ite_false_branch (fun h => hμ h.1)]
+      exact plaquetteHolonomy_assembleKChord_inl u w s P
+    have hinr0 : ∀ p : ChordPlaquette b m,
+        twistedPlaquetteHolonomy z a₀ U (kChordPlaqEquiv 2 m b (Sum.inr (0, p))) =
+          chordPlaqHolonomy (u 0) (w 0) (u 1) p := by
+      intro p
+      have hc0 : finCyclicSucc (0 : Fin 2) = 1 := rfl
+      have hhol := plaquetteHolonomy_assembleKChord_inr u w 0 p
+      rw [hc0] at hhol
+      unfold twistedPlaquetteHolonomy
+      dsimp only
+      have hne_t : (kChordPlaqEquiv 2 m b (Sum.inr (0, p))).1.1 0 ≠ a₀ 0 := by
+        rw [kChordPlaqEquiv_apply_inr, ha₀_t]
+        change finMulEquivZMod 2 m (0, p.1.1.1) ≠ finMulEquivZMod 2 m (1, ⟨0, NeZero.pos m⟩)
+        intro heq
+        have hinj := (finMulEquivZMod 2 m).injective heq
+        have h01 : (0 : Fin 2) = 1 := congrArg Prod.fst hinj
+        exact absurd h01 (by decide)
+      rw [ite_false_branch (fun h => hne_t h.2.1), hhol]
+    have hinr1 : ∀ p : ChordPlaquette b m,
+        twistedPlaquetteHolonomy z a₀ U (kChordPlaqEquiv 2 m b (Sum.inr (1, p))) =
+          chordPlaqHolonomy (spatialCenterTwist z (u 1)) (w 1) (u 0) p := by
+      intro p
+      have hc1 : finCyclicSucc (1 : Fin 2) = 0 := rfl
+      have hhol := plaquetteHolonomy_assembleKChord_inr u w 1 p
+      rw [hc1] at hhol
+      rw [chordPlaqHolonomy_spatialCenterTwist_bot_only z (u 1) (u 0) (w 1) p]
+      have hμ_eq : (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.2.1 = p.1.2.1.1 := rfl
+      have hν : p.1.2.1.2 ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le _) p.1.2.2)
+      have ht_iff : (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.1 0 = a₀ 0 ↔
+          p.1.1.1.val = 0 := by
+        rw [kChordPlaqEquiv_apply_inr, ha₀_t]
+        change finMulEquivZMod 2 m (1, p.1.1.1) = finMulEquivZMod 2 m (1, ⟨0, NeZero.pos m⟩) ↔ _
+        rw [(finMulEquivZMod 2 m).apply_eq_iff_eq, Prod.mk.injEq]
+        exact ⟨fun h => congrArg Fin.val h.2, fun h => ⟨rfl, Fin.ext h⟩⟩
+      have hx_iff : (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.1
+          (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.2.2 =
+          a₀ (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.2.2 ↔
+          p.1.1.2 (p.1.2.1.2.pred hν) = 0 := by
+        have hLHS : ∀ i₀ : Fin 3,
+            ((kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.1 i₀.succ = a₀ i₀.succ) ↔
+              p.1.1.2 i₀ = 0 := by
+          intro i₀
+          rw [ha₀_x, kChordPlaqEquiv_apply_inr]
+          fin_cases i₀ <;> rfl
+        have h1 := hLHS (p.1.2.1.2.pred hν)
+        rw [Fin.succ_pred p.1.2.1.2 hν] at h1
+        exact h1
+      have hcond : ((kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.2.1 = 0 ∧
+          (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.1 0 = a₀ 0 ∧
+          (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.1
+            (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.2.2 =
+            a₀ (kChordPlaqEquiv 2 m b (Sum.inr (1, p))).1.2.2) ↔
+          (p.1.2.1.1 = 0 ∧ p.1.1.1.val = 0 ∧ p.1.1.2 (p.1.2.1.2.pred hν) = 0) := by
+        rw [hμ_eq, ht_iff, hx_iff]
+      unfold twistedPlaquetteHolonomy
+      dsimp only
+      rw [hhol]
+      by_cases hc : p.1.2.1.1 = 0 ∧ p.1.1.1.val = 0 ∧ p.1.1.2 (p.1.2.1.2.pred hν) = 0
+      · rw [ite_true_branch (hcond.mpr hc), ite_true_branch hc]
+        rfl
+      · rw [ite_false_branch (fun h' => hc (hcond.mp h')), ite_false_branch hc]
+    simp_rw [hinl, hinr0, hinr1]
+    ring
+  unfold twistedBoltzmannWeight chordIntegrand
+  change Real.exp (-twistedWilsonAction z a₀ β U) = _
+  rw [hact, slice3DMagneticAction_spatialCenterTwist β z (u 1), ← Real.exp_add]
+  congr 1; ring
+
+/-- **Exact 4D Periodic-Torus Cohomological Identity & Hyperplane-Shift Invariance of
+`twistedKChordTwoPartitionFunction`**:
+For **every** 4D anchor site `a : Site4D (kChordTorusDim 2 m b)` on `(2m, (2b)³)`,
+`twistedKChordTwoPartitionFunction N b m β z` equals the 4D periodic-torus Haar integral of
+`twistedBoltzmannWeight z a β`. -/
+theorem twistedKChordTwoPartitionFunction_eq_integral_twistedBoltzmannWeight
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m]
+    (z : Fin 3 → ZMod N) (a : Site4D (kChordTorusDim 2 m b)) (β : ℝ) :
+    twistedKChordTwoPartitionFunction N b m β z =
+      ∫ U : GaugeConfig N (kChordTorusDim 2 m b),
+        twistedBoltzmannWeight z a β U
+        ∂(configHaar N (kChordTorusDim 2 m b)) := by
+  rw [integral_twistedBoltzmannWeight_eq_of_sites z a (halfCutOriginSite m b) β]
+  rw [← (measurePreserving_assembleKChordMeasurableEquiv N 2 m b).integral_comp']
+  let μS : Measure (Fin 2 → SpatialSlice3DConfig N b) := Measure.pi fun _ => slice3DHaar N b
+  let μW : Measure (Fin 2 → ChordInteriorConfig N b m) := Measure.pi fun _ => chordHaar N b m
+  let G : (Fin 2 → SpatialSlice3DConfig N b) × (Fin 2 → ChordInteriorConfig N b m) → ℝ :=
+    fun q => chordIntegrand β (q.1 0) (q.2 0) (q.1 1) *
+      chordIntegrand β (spatialCenterTwist z (q.1 1)) (q.2 1) (q.1 0)
+  have hG_eq : (fun q : (Fin 2 → SpatialSlice3DConfig N b) ×
+      (Fin 2 → ChordInteriorConfig N b m) =>
+      twistedBoltzmannWeight z (halfCutOriginSite m b) β
+        (assembleKChordMeasurableEquiv N 2 m b q)) = G := by
+    funext ⟨u, w⟩
+    exact twistedBoltzmannWeight_assembleKChord_two z β u w
+  have hc0 : Continuous (fun q : (Fin 2 → SpatialSlice3DConfig N b) ×
+      (Fin 2 → ChordInteriorConfig N b m) =>
+      chordIntegrand β (q.1 0) (q.2 0) (q.1 1)) := by
+    have hmap : Continuous (fun q : (Fin 2 → SpatialSlice3DConfig N b) ×
+        (Fin 2 → ChordInteriorConfig N b m) =>
+        (((q.1 0), (q.1 1)), (q.2 0))) :=
+      (((continuous_apply (0 : Fin 2)).comp continuous_fst).prodMk
+        ((continuous_apply (1 : Fin 2)).comp continuous_fst)).prodMk
+        ((continuous_apply (0 : Fin 2)).comp continuous_snd)
+    exact ((continuous_chordIntegrand_uncurry (N := N) (b := b) (m := m) β).comp hmap).congr
+      fun _ => rfl
+  have hc1 : Continuous (fun q : (Fin 2 → SpatialSlice3DConfig N b) ×
+      (Fin 2 → ChordInteriorConfig N b m) =>
+      chordIntegrand β (spatialCenterTwist z (q.1 1)) (q.2 1) (q.1 0)) := by
+    have hmap : Continuous (fun q : (Fin 2 → SpatialSlice3DConfig N b) ×
+        (Fin 2 → ChordInteriorConfig N b m) =>
+        ((spatialCenterTwist z (q.1 1), (q.1 0)), (q.2 1))) :=
+      (((continuous_spatialCenterTwist z).comp
+        ((continuous_apply (1 : Fin 2)).comp continuous_fst)).prodMk
+        ((continuous_apply (0 : Fin 2)).comp continuous_fst)).prodMk
+        ((continuous_apply (1 : Fin 2)).comp continuous_snd)
+    exact ((continuous_chordIntegrand_uncurry (N := N) (b := b) (m := m) β).comp hmap).congr
+      fun _ => rfl
+  change _ = ∫ q, twistedBoltzmannWeight z (halfCutOriginSite m b) β
+      (assembleKChordMeasurableEquiv N 2 m b q) ∂(μS.prod μW)
+  rw [hG_eq, MeasureTheory.integral_prod (μ := μS) (ν := μW) G
+    ((hc0.mul hc1).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
+  have hinner : ∀ u : Fin 2 → SpatialSlice3DConfig N b,
+      (∫ w : Fin 2 → ChordInteriorConfig N b m, G (u, w) ∂μW) =
+        halfTorusSliceKernel N b m β (u 0) (u 1) *
+          halfTorusSliceKernel N b m β (u 0) (spatialCenterTwist z (u 1)) := by
+    intro u
+    let H : ChordInteriorConfig N b m × ChordInteriorConfig N b m → ℝ :=
+      fun p => chordIntegrand β (u 0) p.1 (u 1) *
+        chordIntegrand β (spatialCenterTwist z (u 1)) p.2 (u 0)
+    have hfinW := (measurePreserving_finTwoArrow (chordHaar N b m)).integral_comp' H
+    have heqW : (∫ w : Fin 2 → ChordInteriorConfig N b m, G (u, w) ∂μW) =
+        ∫ w : Fin 2 → ChordInteriorConfig N b m,
+          H (MeasurableEquiv.finTwoArrow w) ∂μW := rfl
+    rw [heqW, hfinW]
+    dsimp only [H]
+    rw [MeasureTheory.integral_prod_mul (μ := chordHaar N b m) (ν := chordHaar N b m)
+      (fun w₀ => chordIntegrand β (u 0) w₀ (u 1))
+      (fun w₁ => chordIntegrand β (spatialCenterTwist z (u 1)) w₁ (u 0))]
+    change halfTorusSliceKernel N b m β (u 0) (u 1) *
+      halfTorusSliceKernel N b m β (spatialCenterTwist z (u 1)) (u 0) = _
+    rw [halfTorusSliceKernel_symm N b m β (spatialCenterTwist z (u 1)) (u 0)]
+  simp_rw [hinner]
+  let F₂ : SpatialSlice3DConfig N b × SpatialSlice3DConfig N b → ℝ :=
+    fun p => halfTorusSliceKernel N b m β p.1 p.2 *
+      halfTorusSliceKernel N b m β p.1 (spatialCenterTwist z p.2)
+  have hF₂_c : Continuous F₂ :=
+    (((continuous_halfTorusSliceKernel N b m β).congr fun ⟨_, _⟩ => rfl).mul
+      (continuous_kernel_twist_right (continuous_halfTorusSliceKernel N b m β) z)).congr
+      fun _ => rfl
+  have hfinS := (measurePreserving_finTwoArrow (slice3DHaar N b)).integral_comp' F₂
+  have heqS : (∫ u : Fin 2 → SpatialSlice3DConfig N b,
+      halfTorusSliceKernel N b m β (u 0) (u 1) *
+        halfTorusSliceKernel N b m β (u 0) (spatialCenterTwist z (u 1)) ∂μS) =
+      ∫ u : Fin 2 → SpatialSlice3DConfig N b,
+        F₂ (MeasurableEquiv.finTwoArrow u) ∂μS := rfl
+  rw [heqS, hfinS, MeasureTheory.integral_prod (μ := slice3DHaar N b) (ν := slice3DHaar N b) F₂
+    (hF₂_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
+  rfl
+
+/-- **Exact Measure-Preserving Thick-Vortex Dressing Formula for `Z_N^{twist = z} / Z_N`**:
+For any 4D anchor site `a` and any Haar-measure-preserving transformation `Φ` on 4D gauge fields
+(including triangular gauge-covariant thick-vortex dressings and background Cartan link shifts
+`V * U`), `Z_N^{twist = z} / Z_N = ⟨exp(-(S^{twist}_{z, a}(β, Φ(U)) - S(β, U)))⟩`. -/
+theorem twistedKChordTwoPartitionFunction_div_eq_wilsonExpectation_comp
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m]
+    (z : Fin 3 → ZMod N) (a : Site4D (kChordTorusDim 2 m b)) (β : ℝ)
+    {Φ : GaugeConfig N (kChordTorusDim 2 m b) → GaugeConfig N (kChordTorusDim 2 m b)}
+    (hΦ : MeasurePreserving Φ (configHaar N (kChordTorusDim 2 m b))
+      (configHaar N (kChordTorusDim 2 m b))) :
+    twistedKChordTwoPartitionFunction N b m β z /
+        partitionFunction N (kChordTorusDim 2 m b) β =
+      wilsonExpectation N (kChordTorusDim 2 m b) β
+        (fun U => Real.exp (-(twistedWilsonAction z a β (Φ U) - wilsonAction β U))) := by
+  have hmap : (∫ U : GaugeConfig N (kChordTorusDim 2 m b),
+      twistedBoltzmannWeight z a β U ∂(configHaar N (kChordTorusDim 2 m b))) =
+      ∫ U : GaugeConfig N (kChordTorusDim 2 m b),
+        twistedBoltzmannWeight z a β (Φ U) ∂(configHaar N (kChordTorusDim 2 m b)) := by
+    conv_lhs => rw [← hΦ.map_eq]
+    exact integral_map hΦ.measurable.aemeasurable
+      (continuous_twistedBoltzmannWeight z a β).aestronglyMeasurable
+  rw [twistedKChordTwoPartitionFunction_eq_integral_twistedBoltzmannWeight N b m z a β, hmap]
+  unfold wilsonExpectation
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+  dsimp only [Function.comp, twistedBoltzmannWeight, boltzmannWeight]
+  rw [← Real.exp_add]
+  congr 1; ring
+
+/-- **Exact 4D Wilson Gibbs Expectation Formula for `Z_N^{twist = z} / Z_N` at Any Anchor `a`**. -/
+theorem twistedKChordTwoPartitionFunction_div_eq_wilsonExpectation
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m]
+    (z : Fin 3 → ZMod N) (a : Site4D (kChordTorusDim 2 m b)) (β : ℝ) :
+    twistedKChordTwoPartitionFunction N b m β z /
+        partitionFunction N (kChordTorusDim 2 m b) β =
+      wilsonExpectation N (kChordTorusDim 2 m b) β
+        (fun U => Real.exp (-(twistedWilsonAction z a β U - wilsonAction β U))) :=
+  twistedKChordTwoPartitionFunction_div_eq_wilsonExpectation_comp N b m z a β
+    (MeasurePreserving.id (configHaar N (kChordTorusDim 2 m b)))
+
+/-- **Exact 4D Spacetime Site-Averaged Wilson Gibbs Expectation Formula for `Z_N^{twist = z} / Z_N`**. -/
+theorem twistedKChordTwoPartitionFunction_div_eq_siteAvg_wilsonExpectation
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m]
+    (z : Fin 3 → ZMod N) (β : ℝ) :
+    twistedKChordTwoPartitionFunction N b m β z /
+        partitionFunction N (kChordTorusDim 2 m b) β =
+      (Fintype.card (Site4D (kChordTorusDim 2 m b)) : ℝ)⁻¹ *
+        ∑ a : Site4D (kChordTorusDim 2 m b),
+          wilsonExpectation N (kChordTorusDim 2 m b) β
+            (fun U => Real.exp (-(twistedWilsonAction z a β U - wilsonAction β U))) := by
+  simp_rw [← twistedKChordTwoPartitionFunction_div_eq_wilsonExpectation N b m z _ β,
+    Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have hcard : (Fintype.card (Site4D (kChordTorusDim 2 m b)) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  rw [inv_mul_cancel_left₀ hcard]
+
+/-- **General 4D Wilson Gibbs–Bogoliubov–Jensen Inequality**:
+`exp(-⟨Δ⟩_{N, L, β}) ≤ ⟨exp(-Δ)⟩_{N, L, β}` for every continuous real observable `Δ`. -/
+theorem exp_neg_wilsonExpectation_le_wilsonExpectation_exp_neg
+    (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ)
+    {Δ : GaugeConfig N L → ℝ} (hΔ : Continuous Δ) :
+    Real.exp (-wilsonExpectation N L β Δ) ≤
+      wilsonExpectation N L β (fun U => Real.exp (-Δ U)) := by
+  set μΔ : ℝ := wilsonExpectation N L β Δ
+  set Z : ℝ := partitionFunction N L β
+  have hZ_pos : 0 < Z := partitionFunction_pos N L β
+  have hbw_c : Continuous (fun U : GaugeConfig N L => boltzmannWeight β U) :=
+    continuous_boltzmannWeight β
+  have hint_bw : Integrable (fun U : GaugeConfig N L => boltzmannWeight β U) (configHaar N L) :=
+    hbw_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hint_Δ : Integrable (fun U : GaugeConfig N L => Δ U * boltzmannWeight β U)
+      (configHaar N L) :=
+    (hΔ.mul hbw_c).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hint_exp : Integrable (fun U : GaugeConfig N L => Real.exp (-Δ U) * boltzmannWeight β U)
+      (configHaar N L) :=
+    ((Real.continuous_exp.comp hΔ.neg).mul hbw_c).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hpt : ∀ U : GaugeConfig N L,
+      Real.exp (-μΔ) * (1 + μΔ) * boltzmannWeight β U -
+          Real.exp (-μΔ) * (Δ U * boltzmannWeight β U) ≤
+        Real.exp (-Δ U) * boltzmannWeight β U := by
+    intro U
+    have htan : 1 + (μΔ - Δ U) ≤ Real.exp (μΔ - Δ U) := by
+      have h1 := Real.add_one_le_exp (μΔ - Δ U)
+      linarith
+    have hexp : Real.exp (-μΔ) * (1 + (μΔ - Δ U)) ≤ Real.exp (-Δ U) := by
+      calc
+        Real.exp (-μΔ) * (1 + (μΔ - Δ U))
+            ≤ Real.exp (-μΔ) * Real.exp (μΔ - Δ U) :=
+              mul_le_mul_of_nonneg_left htan (Real.exp_nonneg _)
+        _ = Real.exp (-μΔ + (μΔ - Δ U)) := (Real.exp_add _ _).symm
+        _ = Real.exp (-Δ U) := by congr 1; ring
+    have hmul := mul_le_mul_of_nonneg_right hexp (le_of_lt (boltzmannWeight_pos β U))
+    linarith
+  have hint_le :
+      (∫ U : GaugeConfig N L,
+        (Real.exp (-μΔ) * (1 + μΔ) * boltzmannWeight β U -
+          Real.exp (-μΔ) * (Δ U * boltzmannWeight β U)) ∂(configHaar N L)) ≤
+      ∫ U : GaugeConfig N L, Real.exp (-Δ U) * boltzmannWeight β U ∂(configHaar N L) :=
+    integral_mono ((hint_bw.const_mul _).sub (hint_Δ.const_mul _)) hint_exp hpt
+  rw [integral_sub (hint_bw.const_mul _) (hint_Δ.const_mul _),
+    integral_const_mul, integral_const_mul] at hint_le
+  have hdiv : (Real.exp (-μΔ) * (1 + μΔ) * Z -
+      Real.exp (-μΔ) * ∫ U : GaugeConfig N L, Δ U * boltzmannWeight β U ∂(configHaar N L)) / Z ≤
+      wilsonExpectation N L β (fun U => Real.exp (-Δ U)) :=
+    div_le_div_of_nonneg_right hint_le (le_of_lt hZ_pos)
+  have hlhs : (Real.exp (-μΔ) * (1 + μΔ) * Z -
+      Real.exp (-μΔ) * ∫ U : GaugeConfig N L, Δ U * boltzmannWeight β U ∂(configHaar N L)) / Z =
+      Real.exp (-μΔ) := by
+    rw [sub_div, mul_div_cancel_right₀ _ (ne_of_gt hZ_pos), mul_div_assoc]
+    change Real.exp (-μΔ) * (1 + μΔ) - Real.exp (-μΔ) * μΔ = Real.exp (-μΔ)
+    ring
+  rw [hlhs] at hdiv
+  exact hdiv
+
+/-- **Variational Thick-Vortex Gibbs–Bogoliubov–Jensen Upper Bound on Center-Vortex Free Energy**:
+For any 4D anchor site `a` and any continuous Haar-measure-preserving dressing `Φ` on 4D gauge
+configurations, `log(Z_N / Z_N^{twist = z}) ≤ ⟨S^{twist}_{z, a}(β, Φ(U)) - S(β, U)⟩`. -/
+theorem log_div_twistedKChordTwoPartitionFunction_le_wilsonExpectation_comp
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m]
+    (z : Fin 3 → ZMod N) (a : Site4D (kChordTorusDim 2 m b)) (β : ℝ)
+    {Φ : GaugeConfig N (kChordTorusDim 2 m b) → GaugeConfig N (kChordTorusDim 2 m b)}
+    (hΦ_mp : MeasurePreserving Φ (configHaar N (kChordTorusDim 2 m b))
+      (configHaar N (kChordTorusDim 2 m b)))
+    (hΦ_c : Continuous Φ) :
+    Real.log (partitionFunction N (kChordTorusDim 2 m b) β /
+        twistedKChordTwoPartitionFunction N b m β z) ≤
+      wilsonExpectation N (kChordTorusDim 2 m b) β
+        (fun U => twistedWilsonAction z a β (Φ U) - wilsonAction β U) := by
+  have hZ_pos : 0 < partitionFunction N (kChordTorusDim 2 m b) β :=
+    partitionFunction_pos N (kChordTorusDim 2 m b) β
+  have hZt_pos : 0 < twistedKChordTwoPartitionFunction N b m β z :=
+    twistedKChordTwoPartitionFunction_pos N b m β z
+  have hΔ_c : Continuous (fun U : GaugeConfig N (kChordTorusDim 2 m b) =>
+      twistedWilsonAction z a β (Φ U) - wilsonAction β U) :=
+    ((continuous_twistedWilsonAction z a β).comp hΦ_c).sub (continuous_wilsonAction β)
+  have hjensen := exp_neg_wilsonExpectation_le_wilsonExpectation_exp_neg
+    N (kChordTorusDim 2 m b) β hΔ_c
+  rw [← twistedKChordTwoPartitionFunction_div_eq_wilsonExpectation_comp N b m z a β hΦ_mp]
+    at hjensen
+  have hlog := Real.log_le_log (Real.exp_pos _) hjensen
+  rw [Real.log_exp, Real.log_div (ne_of_gt hZt_pos) (ne_of_gt hZ_pos)] at hlog
+  rw [Real.log_div (ne_of_gt hZ_pos) (ne_of_gt hZt_pos)]
+  linarith
+
+/-- **Background Link-Multiplication Thick-Vortex Variational Upper Bound**:
+Specializes `log_div_twistedKChordTwoPartitionFunction_le_wilsonExpectation_comp` to left
+multiplication `U ↦ V * U` by any smooth background 4D link field `V` (such as a spread Cartan
+vortex flux across the `2m × 2b` cross-section). -/
+theorem log_div_twistedKChordTwoPartitionFunction_le_wilsonExpectation_leftMul
+    (N b m : ℕ) [NeZero N] [NeZero b] [NeZero m]
+    (z : Fin 3 → ZMod N) (a : Site4D (kChordTorusDim 2 m b)) (β : ℝ)
+    (V : GaugeConfig N (kChordTorusDim 2 m b)) :
+    Real.log (partitionFunction N (kChordTorusDim 2 m b) β /
+        twistedKChordTwoPartitionFunction N b m β z) ≤
+      wilsonExpectation N (kChordTorusDim 2 m b) β
+        (fun U => twistedWilsonAction z a β (V * U) - wilsonAction β U) := by
+  have hmp : MeasurePreserving (fun U : GaugeConfig N (kChordTorusDim 2 m b) => V * U)
+      (configHaar N (kChordTorusDim 2 m b)) (configHaar N (kChordTorusDim 2 m b)) :=
+    measurePreserving_mul_left (configHaar N (kChordTorusDim 2 m b)) V
+  have hc : Continuous (fun U : GaugeConfig N (kChordTorusDim 2 m b) => V * U) :=
+    continuous_pi fun l => continuous_const.mul (continuous_apply l)
+  exact log_div_twistedKChordTwoPartitionFunction_le_wilsonExpectation_comp
+    N b m z a β hmp hc
 
 end TruthMines.YangMills4DMassGap
