@@ -45,6 +45,9 @@ cover infinite-dimensional site spaces.
   embeddings in [SpinSupport.lean](SpinSupport.lean) use the existing physical
   Kitaev tensor lift, agreeing definitionally in the qubit case. Matrix norms,
   Hermiticity, and unitary groups are from Mathlib.
+- [ImaginaryTime.lean](ImaginaryTime.lean) specializes this physical bound to
+  prove [finite-volume exponential clustering](ImaginaryTime/README.md) over
+  the full nonnegative imaginary-time window for a gapped Hamiltonian.
 
 The [CslibFrontier bound](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Quantum/LiebRobinson.html)
 and [QICLean graph bound](https://github.com/LionSR/QICLean/blob/9589affe9143f826d118469c772c744adbbfd29e/QICLean/ManyBody/Dynamics/GraphPropagation.lean)
