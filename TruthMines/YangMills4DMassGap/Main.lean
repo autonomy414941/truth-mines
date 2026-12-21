@@ -45,6 +45,7 @@ public import TruthMines.YangMills4DMassGap.PositiveLyapunovAndArbitraryDensityP
 public import TruthMines.YangMills4DMassGap.JointPatchShellMatrixCriteriaAndTwoBoxRankComparisonBridge
 public import TruthMines.YangMills4DMassGap.BoundaryInterfaceReductionAndFiniteTensorEnclosure
 public import TruthMines.YangMills4DMassGap.HybridShellHealingLinearGapAndQuadrantDependenceBridge
+public import TruthMines.YangMills4DMassGap.RescaledTwoBoxRankStabilityAndSweepFreeBoundaryBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1178,4 +1179,20 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      weak-correlation `PQD` lower bound `osCorrelator_smoothedMarginalRankWitness_ge_of_approx_pqd`,
      and unified master bridge
      `exists_continuum_osQuotient_massGap_of_boundaryReducedHybrid_and_approxPQD`.
+   - Rescaled two-box smoothed-rank weak-convergence stability, sharp latent-factor Gaussian
+     positivity for `(U)`, and additive-loss-free sweep-free 3D-interface enclosure for `(J)`
+     (`RescaledTwoBoxRankStabilityAndSweepFreeBoundaryBridge`):
+     exact affine scale/shift covariance `smoothedMarginalRankWitness_affine_rescale`, normalized
+     Wilson Gibbs measure `wilsonProbMeasure` (`integral_wilsonProbMeasure_eq_wilsonExpectation`),
+     three-replica functional `twoBoxSmoothedRankFunctional`
+     (`osCorrelator_smoothedMarginalRankWitness_eq_rescaledFunctional`), quantitative `L¹`-coupling
+     stability `osCorrelator_smoothedMarginalRankWitness_ge_of_rescaled_coupling`, sharp finite-`ε`
+     latent-factor / correlated `χ²_{D_c}` positivity
+     `twoBoxSmoothedRankFunctional_latentFactor_ge_regression_sq` (`smoothedRankScore_cov_self_ge_giniDiff`),
+     automatic plaquette-product block commutation
+     `weightedRegionProject_posTaylorAnchorInterfaceWeight_comm`, additive-loss-free 3D-interface
+     multiplicative enclosure `hasJointPatchShellCoercivity_of_sweepFreeBoundaryReducedEnclosure`
+     (`hasJointPatchShellCoercivity_of_sweepFreeCanonicalAnchorInterface_oneMicro`), and unified
+     continuum OS mass-gap master bridge
+     `exists_continuum_osQuotient_massGap_of_sweepFreeAnchorInterface_and_rescaledCoupling`.
 -/
