@@ -91,6 +91,10 @@ structure EquivariantBoostedCollar4
       -- Dunajski–Lucietti boost profile Γ_DL and pure-vacuum boosted radial normalization b|_{r=0} ≡ 1
       (∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2) ∧
       (∀ x ∈ U, r_fn x = r_aff x / Γ_DL x) ∧
+      (∀ s : ℝ, ∀ x ∈ U, r_aff (ΦT s x) = r_aff x) ∧
+      (∀ θ : ℝ, ∀ x ∈ U, r_aff (ΦZ θ x) = r_aff x) ∧
+      (∀ s : ℝ, ∀ x ∈ U, Γ_DL (ΦT s x) = Γ_DL x) ∧
+      (∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x) ∧
       (∀ x ∈ U, ∑ μ : Fin 4, T x μ * pderiv4 μ Γ_DL x = 0) ∧
       (∀ x ∈ U, ∑ μ : Fin 4, Z x μ * pderiv4 μ Γ_DL x = 0) ∧
       (∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ Γ_DL x = 0) ∧
@@ -472,6 +476,356 @@ theorem all_order_axial_jet_vanishing_induction
         · exact ih k hle v φ
         · exact hstep v φ
   exact fun m v φ => hall m m (le_refl m) v φ
+
+/-! ### 1D. Raychaudhuri Zero-Shear Upgrade, Pointwise Resliced Surface-Gravity Elimination, and Flow-Invariant Boosted Radius (`0 sorry`) -/
+
+/-- **`(ΦT, ΦZ)`-invariance of the boosted radial defining function `r_fn = r_aff / Γ_DL`
+(`0 sorry`)**:
+Whenever `r_aff` and `Γ_DL` are invariant under `(ΦT, ΦZ)` on a `(ΦT, ΦZ)`-invariant collar `U`,
+`r_fn = r_aff / Γ_DL` is likewise invariant under both `ΦT s` and `ΦZ θ` on `U`. -/
+theorem r_fn_flow_invariant_of_boosted_collar
+    {U : Set Vec4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {r_aff r_fn Γ_DL : Vec4 → ℝ}
+    (hΦT_U : ∀ s : ℝ, MapsTo (ΦT s) U U)
+    (hΦZ_U : ∀ θ : ℝ, MapsTo (ΦZ θ) U U)
+    (hrf_def : ∀ x ∈ U, r_fn x = r_aff x / Γ_DL x)
+    (hra_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_aff (ΦT s x) = r_aff x)
+    (hra_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_aff (ΦZ θ x) = r_aff x)
+    (hΓ_ΦT : ∀ s : ℝ, ∀ x ∈ U, Γ_DL (ΦT s x) = Γ_DL x)
+    (hΓ_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x) :
+    (∀ s : ℝ, ∀ x ∈ U, r_fn (ΦT s x) = r_fn x) ∧
+    (∀ θ : ℝ, ∀ x ∈ U, r_fn (ΦZ θ x) = r_fn x) := by
+  refine ⟨fun s x hx => ?_, fun θ x hx => ?_⟩
+  · rw [hrf_def (ΦT s x) (hΦT_U s hx), hra_ΦT s x hx, hΓ_ΦT s x hx, ← hrf_def x hx]
+  · rw [hrf_def (ΦZ θ x) (hΦZ_U θ hx), hra_ΦZ θ x hx, hΓ_ΦZ θ x hx, ← hrf_def x hx]
+
+/-- **Trace–shear orthogonal decomposition of a symmetric `2 × 2` null second fundamental form
+(`0 sorry`)**:
+In any `γ`-orthonormal frame `(E₁, E₂)` of `T_p Σ₀`, decomposing a symmetric `2 × 2` matrix
+`B = [[B₁₁, B₁₂], [B₁₂, B₂₂]]` into its null expansion `θ = B₁₁ + B₂₂` and trace-free null shear
+`σ₁₁ = B₁₁ - θ / 2`, `σ₁₂ = B₁₂`, `σ₂₂ = B₂₂ - θ / 2` yields
+`|B|² = θ² / 2 + |σ̂|²`, and vanishing expansion plus vanishing shear forces `B = 0`. -/
+theorem null_second_fundamental_form_trace_shear_decomp (B₁₁ B₁₂ B₂₂ : ℝ) :
+    let θ := B₁₁ + B₂₂
+    let σ₁₁ := B₁₁ - θ / 2
+    let σ₁₂ := B₁₂
+    let σ₂₂ := B₂₂ - θ / 2
+    σ₁₁ + σ₂₂ = 0 ∧
+    B₁₁ ^ 2 + 2 * B₁₂ ^ 2 + B₂₂ ^ 2 = θ ^ 2 / 2 + (σ₁₁ ^ 2 + 2 * σ₁₂ ^ 2 + σ₂₂ ^ 2) ∧
+    (θ = 0 → σ₁₁ ^ 2 + 2 * σ₁₂ ^ 2 + σ₂₂ ^ 2 = 0 → B₁₁ = 0 ∧ B₁₂ = 0 ∧ B₂₂ = 0) := by
+  dsimp only
+  refine ⟨by ring, by ring, ?_⟩
+  intro hθ hσ
+  have hB2 : B₁₁ ^ 2 + 2 * B₁₂ ^ 2 + B₂₂ ^ 2 = 0 := by nlinarith
+  refine ⟨by nlinarith [sq_nonneg B₁₁, sq_nonneg B₁₂, sq_nonneg B₂₂],
+    by nlinarith [sq_nonneg B₁₁, sq_nonneg B₁₂, sq_nonneg B₂₂],
+    by nlinarith [sq_nonneg B₁₁, sq_nonneg B₁₂, sq_nonneg B₂₂]⟩
+
+/-- **4D Pure-Vacuum Raychaudhuri Zero-Shear Upgrade (`0 sorry`)**:
+Along any null horizon generator `v ∈ ℝ` with identically vanishing null expansion `θ(v) = 0`
+satisfying the 4D pure-vacuum (`Ric(ℓ, ℓ) = 0`) Raychaudhuri equation
+`θ'(v) = -κ(v) θ(v) - θ(v)² / 2 - |σ̂(v)|²`, both the null shear norm `|σ̂(v)|²` and the entire
+symmetric null second fundamental form `(B₁₁(v), B₁₂(v), B₂₂(v))` vanish identically. -/
+theorem raychaudhuri_zero_shear_of_non_expanding
+    {θ κ B₁₁ B₁₂ B₂₂ : ℝ → ℝ}
+    (hθ_zero : ∀ v : ℝ, θ v = 0)
+    (hθ_tr : ∀ v : ℝ, θ v = B₁₁ v + B₂₂ v)
+    (hRay : ∀ v : ℝ,
+      let σ₁₁ := B₁₁ v - θ v / 2
+      let σ₁₂ := B₁₂ v
+      let σ₂₂ := B₂₂ v - θ v / 2
+      HasDerivAt θ (-κ v * θ v - (θ v) ^ 2 / 2 - (σ₁₁ ^ 2 + 2 * σ₁₂ ^ 2 + σ₂₂ ^ 2)) v) :
+    ∀ v : ℝ, B₁₁ v = 0 ∧ B₁₂ v = 0 ∧ B₂₂ v = 0 := by
+  intro v
+  have hθ_fn : θ = fun _ : ℝ => (0 : ℝ) := funext hθ_zero
+  have hd0 : HasDerivAt θ 0 v := by
+    rw [hθ_fn]
+    exact hasDerivAt_const v 0
+  have hdR := hRay v
+  dsimp only at hdR
+  have heq : 0 = -κ v * θ v - (θ v) ^ 2 / 2 -
+      ((B₁₁ v - θ v / 2) ^ 2 + 2 * (B₁₂ v) ^ 2 + (B₂₂ v - θ v / 2) ^ 2) :=
+    hd0.unique hdR
+  rw [hθ_zero v] at heq
+  have hσ0 : (B₁₁ v - (B₁₁ v + B₂₂ v) / 2) ^ 2 + 2 * (B₁₂ v) ^ 2 +
+      (B₂₂ v - (B₁₁ v + B₂₂ v) / 2) ^ 2 = 0 := by
+    have hsum0 : B₁₁ v + B₂₂ v = 0 := by linarith [hθ_tr v, hθ_zero v]
+    rw [hsum0]
+    linarith
+  exact (null_second_fundamental_form_trace_shear_decomp (B₁₁ v) (B₁₂ v) (B₂₂ v)).2.2
+    (by linarith [hθ_tr v, hθ_zero v]) hσ0
+
+/-- **Pointwise Zero-Surface-Gravity Elimination Under Hollands–Ishibashi Reslicing (`0 sorry`)**
+(`arXiv:0809.2659`, §2, Lemma 1 eqs. (29)–(32); `arXiv:2305.07329`, §3, eq. (3.11)):
+For any solutions `(F_cal, u_tilde)` of the periodic reslicing ODE system
+`F_cal'(φ) = α(φ) / Ω_rot`, `u_tilde'(φ) = (1 - e^{-F_cal(φ)}) / Ω_rot` (`Ω_rot ≠ 0`),
+the conformal reslicing factor `Ψ(φ) := e^{F_cal(φ)} (1 - Ω_rot u_tilde'(φ))` satisfies `Ψ(φ) = 1`
+identically and the transformed surface gravity `α̃(φ) := Ψ(φ) (α(φ) - Ω_rot F_cal'(φ))` vanishes
+identically (`α̃(φ) = 0` for all `φ ∈ ℝ`). -/
+theorem hollands_ishibashi_resliced_surface_gravity_zero
+    {α F_cal u_tilde : ℝ → ℝ} {Ω_rot : ℝ}
+    (hΩ : Ω_rot ≠ 0)
+    (hF_deriv : ∀ φ : ℝ, HasDerivAt F_cal (α φ / Ω_rot) φ)
+    (hu_deriv : ∀ φ : ℝ, HasDerivAt u_tilde ((1 - Real.exp (-F_cal φ)) / Ω_rot) φ) :
+    ∀ φ : ℝ,
+      Real.exp (F_cal φ) * (1 - Ω_rot * deriv u_tilde φ) = 1 ∧
+      Real.exp (F_cal φ) * (1 - Ω_rot * deriv u_tilde φ) *
+        (α φ - Ω_rot * deriv F_cal φ) = 0 := by
+  intro φ
+  rw [(hu_deriv φ).deriv, (hF_deriv φ).deriv]
+  have h1 : Ω_rot * ((1 - Real.exp (-F_cal φ)) / Ω_rot) = 1 - Real.exp (-F_cal φ) :=
+    mul_div_cancel₀ _ hΩ
+  have h2 : Ω_rot * (α φ / Ω_rot) = α φ := mul_div_cancel₀ _ hΩ
+  rw [h1, h2]
+  refine ⟨?_, ?_⟩
+  · have hsub : 1 - (1 - Real.exp (-F_cal φ)) = Real.exp (-F_cal φ) := by ring
+    rw [hsub, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  · ring
+
+/-! ### 1E. All-Order Transverse Taylor Flatness Along Calibrated Null Geodesics (`0 sorry`) -/
+
+/-- `C^∞` smoothness of coordinate partial derivatives `pderiv4 μ f` on an open set `U` (`0 sorry`). -/
+theorem contDiffOn_pderiv4_of_isOpen {U : Set Vec4} (hOpen : IsOpen U) {f : Vec4 → ℝ}
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (μ : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ f) U :=
+  (hf.fderiv_of_isOpen hOpen (by simp)).clm_apply contDiffOn_const
+
+/-- `C^∞` smoothness of iterated directional derivatives `iterLieScalar4 m L f` on an open set `U`
+(`0 sorry`). -/
+theorem contDiffOn_iterLieScalar4 {U : Set Vec4} (hOpen : IsOpen U)
+    {L : VecField4} {f : Vec4 → ℝ}
+    (hL : ContDiffOn ℝ (⊤ : ℕ∞) L U)
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (m : ℕ) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (iterLieScalar4 m L f) U := by
+  induction m with
+  | zero => exact hf
+  | succ m ih =>
+      have hcoord : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x : Vec4 => L x μ) U := fun μ =>
+        (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply hL
+      exact ContDiffOn.sum fun μ _ => (hcoord μ).mul (contDiffOn_pderiv4_of_isOpen hOpen ih μ)
+
+/-- Coordinate expansion `v = ∑ μ, v μ • basisVec4 μ` in `Vec4` (`0 sorry`). -/
+lemma vec4_eq_sum_basis (v : Vec4) :
+    v = ∑ μ : Fin 4, (v μ) • basisVec4 μ := by
+  ext ν
+  fin_cases ν <;> simp [Fin.sum_univ_four, basisVec4, EuclideanSpace.single]
+
+/-- Directional chain rule `(d/dt) g(γ(t))|_{t=s} = ∑ μ, w μ * ∂_μ g(γ(s))` along a differentiable
+curve `γ : ℝ → Vec4` (`0 sorry`). -/
+lemma hasDerivAt_comp_vec4_scalar {g : Vec4 → ℝ} {γ : ℝ → Vec4} {w : Vec4} {s : ℝ}
+    (hg : DifferentiableAt ℝ g (γ s)) (hγ : HasDerivAt γ w s) :
+    HasDerivAt (fun t => g (γ t)) (∑ μ : Fin 4, w μ * pderiv4 μ g (γ s)) s := by
+  have hcomp : HasDerivAt (fun t => g (γ t)) (fderiv ℝ g (γ s) w) s :=
+    hg.hasFDerivAt.comp_hasDerivAt s hγ
+  have hlin : fderiv ℝ g (γ s) w = ∑ μ : Fin 4, w μ * pderiv4 μ g (γ s) := by
+    conv_lhs => rw [vec4_eq_sum_basis w]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    rw [map_smul, smul_eq_mul]
+    rfl
+  rwa [hlin] at hcomp
+
+/-- **Iterated Lie-derivative ODE hierarchy along integral curves of `L` (`0 sorry`)**:
+Along any curve `γ : ℝ → Vec4` in an open set `U` satisfying `γ'(s) = L(γ(s))`, the `m`-th
+iterated directional derivative `t ↦ iterLieScalar4 m L f (γ t)` has derivative
+`iterLieScalar4 (m + 1) L f (γ s)` for every `m ∈ ℕ`. -/
+theorem iterLieScalar4_along_curve_hasDerivAt
+    {U : Set Vec4} (hOpen : IsOpen U)
+    {L : VecField4} {f : Vec4 → ℝ} {γ : ℝ → Vec4} {s : ℝ}
+    (hL : ContDiffOn ℝ (⊤ : ℕ∞) L U)
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U)
+    (hγ_mem : γ s ∈ U)
+    (hγ_deriv : HasDerivAt γ (L (γ s)) s) (m : ℕ) :
+    HasDerivAt (fun t => iterLieScalar4 m L f (γ t))
+      (iterLieScalar4 (m + 1) L f (γ s)) s := by
+  have hsm := contDiffOn_iterLieScalar4 hOpen hL hf m
+  have hdiff : DifferentiableAt ℝ (iterLieScalar4 m L f) (γ s) :=
+    (hsm.contDiffAt (hOpen.mem_nhds hγ_mem)).differentiableAt (by simp)
+  exact hasDerivAt_comp_vec4_scalar hdiff hγ_deriv
+
+/-- Two-sided signed-interval integral power bound (`0 sorry`): if `|g(s)| ≤ C |s|^k` on
+`[-r_max, r_max]` (`C ≥ 0`), then `|∫_0^r g(s) ds| ≤ C |r|^{k + 1}` for both `r ≥ 0` and `r ≤ 0`. -/
+lemma abs_integral_zero_to_le_pow {g : ℝ → ℝ} {r_max C : ℝ} {k : ℕ}
+    (hr_max : 0 ≤ r_max) (hC : 0 ≤ C)
+    (hbdd : ∀ s ∈ Icc (-r_max) r_max, |g s| ≤ C * |s| ^ k)
+    {r : ℝ} (hr : r ∈ Icc (-r_max) r_max) :
+    |∫ s in (0 : ℝ)..r, g s| ≤ C * |r| ^ (k + 1) := by
+  have h0_mem : (0 : ℝ) ∈ Icc (-r_max) r_max := ⟨by linarith, hr_max⟩
+  have hu_sub : uIcc (0 : ℝ) r ⊆ Icc (-r_max) r_max :=
+    uIcc_subset_Icc h0_mem hr
+  have hpt : ∀ s ∈ uIoc (0 : ℝ) r, ‖g s‖ ≤ C * |r| ^ k := by
+    intro s hs
+    have hs_cc : s ∈ uIcc (0 : ℝ) r := uIoc_subset_uIcc hs
+    have hs_abs : |s| ≤ |r| := by
+      rcases le_total (0 : ℝ) r with h0r | hr0
+      · rw [uIcc_of_le h0r] at hs_cc
+        rw [abs_of_nonneg hs_cc.1, abs_of_nonneg h0r]
+        exact hs_cc.2
+      · rw [uIcc_of_ge hr0] at hs_cc
+        rw [abs_of_nonpos hs_cc.2, abs_of_nonpos hr0]
+        linarith [hs_cc.1]
+    rw [Real.norm_eq_abs]
+    calc |g s| ≤ C * |s| ^ k := hbdd s (hu_sub hs_cc)
+      _ ≤ C * |r| ^ k :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg s) hs_abs k) hC
+  have hint := intervalIntegral.norm_integral_le_of_norm_le_const hpt
+  rw [Real.norm_eq_abs, sub_zero] at hint
+  rw [pow_succ]
+  linarith
+
+/-- **Two-Sided All-Order Taylor Flatness Theorem (`0 sorry`)**:
+If a hierarchy `F : ℕ → ℝ → ℝ` on `[-r_max, r_max]` (`r_max ≥ 0`) satisfies `(F m)' = F (m + 1)` and
+vanishes to all orders at the origin (`∀ m : ℕ, F m 0 = 0`), then for every `N ∈ ℕ` there exists
+`M_N ≥ 0` such that `|F 0 r| ≤ M_N |r|^N` on **both** sides `r ≥ 0` and `r ≤ 0` of `[-r_max, r_max]`. -/
+theorem all_order_flat_taylor_power_bound
+    {F : ℕ → ℝ → ℝ} {r_max : ℝ} (hr_max : 0 ≤ r_max)
+    (hcont : ∀ m : ℕ, ContinuousOn (F m) (Icc (-r_max) r_max))
+    (hderiv : ∀ m : ℕ, ∀ s ∈ Icc (-r_max) r_max, HasDerivAt (F m) (F (m + 1) s) s)
+    (hzero : ∀ m : ℕ, F m 0 = 0) :
+    ∀ N : ℕ, ∃ M_N : ℝ, 0 ≤ M_N ∧
+      ∀ r ∈ Icc (-r_max) r_max, |F 0 r| ≤ M_N * |r| ^ N := by
+  have h0_mem : (0 : ℝ) ∈ Icc (-r_max) r_max := ⟨by linarith, hr_max⟩
+  have hdown : ∀ (j m : ℕ) (M : ℝ), 0 ≤ M →
+      (∀ s ∈ Icc (-r_max) r_max, |F (m + j) s| ≤ M) →
+      ∀ r ∈ Icc (-r_max) r_max, |F m r| ≤ M * |r| ^ j := by
+    intro j
+    induction j with
+    | zero =>
+        intro m M _ hM r hr
+        simpa using hM r hr
+    | succ j ih =>
+        intro m M hM0 htop r hr
+        have hstep : ∀ s ∈ Icc (-r_max) r_max, |F (m + 1) s| ≤ M * |s| ^ j := by
+          refine ih (m + 1) M hM0 ?_
+          intro s hs
+          simpa [Nat.add_right_comm, Nat.add_assoc] using htop s hs
+        have hu_sub : uIcc (0 : ℝ) r ⊆ Icc (-r_max) r_max :=
+          uIcc_subset_Icc h0_mem hr
+        have hftc : (∫ s in (0 : ℝ)..r, F (m + 1) s) = F m r - F m 0 :=
+          integral_eq_sub_of_hasDerivAt
+            (fun s hs => hderiv m s (hu_sub hs))
+            (((hcont (m + 1)).mono hu_sub).intervalIntegrable)
+        rw [hzero m, sub_zero] at hftc
+        rw [← hftc]
+        exact abs_integral_zero_to_le_pow hr_max hM0 hstep hr
+  intro N
+  have habs_cont : ContinuousOn (fun s => |F N s|) (Icc (-r_max) r_max) :=
+    continuous_abs.comp_continuousOn (hcont N)
+  rcases isCompact_Icc.exists_isMaxOn ⟨0, h0_mem⟩ habs_cont with ⟨s_max, _, hmax⟩
+  let M_N : ℝ := |F N s_max|
+  have hM_nn : 0 ≤ M_N := abs_nonneg _
+  refine ⟨M_N, hM_nn, ?_⟩
+  exact hdown N 0 M_N hM_nn (fun s hs => by simpa [M_N] using hmax hs)
+
+/-- **Boosted-Collar Transverse Geodesic Calibration & Carleman `e^{2 N a}` Flatness Bridge
+(`0 sorry`)**:
+Along any calibrated transverse null geodesic `γ : [-s_max, s_max] → U` (`γ'(s) = L₀(γ(s))`,
+`γ(0) ∈ H`, `r_aff(γ(0)) = 0`) in a Dunajski–Lucietti boosted collar (`dr_aff(L₀) = 1`,
+`dΓ_DL(L₀) = 0`, `a₀² ≤ Γ_DL ≤ 2 a₀²`, `r_fn = r_aff / Γ_DL`):
+1. `r_aff(γ(s)) = s` identically for all `s ∈ [-s_max, s_max]`,
+2. `Γ_DL(γ(s)) = Γ_DL(γ(0))` is constant along `γ`,
+3. `r_fn(γ(s)) = s / Γ_DL(γ(0))`, and
+4. for any `f ∈ C^∞(U)` satisfying `(D_{L₀})^m f|_H = 0` for all `m ∈ ℕ` (in particular
+   `f = (ℒ_Z g)_{μν}`), for every `N ∈ ℕ` there exists `C_N ≥ 0` such that
+   `|f(γ(s))| ≤ C_N |r_fn(γ(s))|^N` and, at logarithmic boosted slice `|r_fn(γ(s))| = e^a`,
+   `(f(γ(s)))² ≤ C_N² e^{2 N a}` — supplying the exact inner-cutoff decay hypothesis of
+   `carleman_unique_continuation_from_all_order_flatness`. -/
+theorem boosted_collar_jet_flatness_along_geodesic
+    {U H : Set Vec4} (hOpen : IsOpen U)
+    {L₀ : VecField4} {r_aff r_fn Γ_DL f : Vec4 → ℝ}
+    {a₀ s_max : ℝ} (ha₀ : 0 < a₀) (hs_max : 0 ≤ s_max)
+    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hra_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_aff U)
+    (hΓ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Γ_DL U)
+    (hf_sm : ContDiffOn ℝ (⊤ : ℕ∞) f U)
+    (hL₀_cal : ∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ r_aff x = 1)
+    (hL₀_Γ : ∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ Γ_DL x = 0)
+    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
+    (hrf_def : ∀ x ∈ U, r_fn x = r_aff x / Γ_DL x)
+    (hjets : ∀ m : ℕ, ∀ x ∈ H, iterLieScalar4 m L₀ f x = 0)
+    {γ : ℝ → Vec4}
+    (hγ0_H : γ 0 ∈ H)
+    (hra0 : r_aff (γ 0) = 0)
+    (hγ_U : ∀ s ∈ Icc (-s_max) s_max, γ s ∈ U)
+    (hγ_deriv : ∀ s ∈ Icc (-s_max) s_max, HasDerivAt γ (L₀ (γ s)) s) :
+    (∀ s ∈ Icc (-s_max) s_max, r_aff (γ s) = s) ∧
+    (∀ s ∈ Icc (-s_max) s_max, Γ_DL (γ s) = Γ_DL (γ 0)) ∧
+    (∀ s ∈ Icc (-s_max) s_max, r_fn (γ s) = s / Γ_DL (γ 0)) ∧
+    (∀ N : ℕ, ∃ C_N : ℝ, 0 ≤ C_N ∧
+      (∀ s ∈ Icc (-s_max) s_max, |f (γ s)| ≤ C_N * |r_fn (γ s)| ^ N) ∧
+      (∀ s ∈ Icc (-s_max) s_max, ∀ a : ℝ, |r_fn (γ s)| = Real.exp a →
+        (f (γ s)) ^ 2 ≤ C_N ^ 2 * (Real.exp a) ^ (2 * N))) := by
+  have h0_mem : (0 : ℝ) ∈ Icc (-s_max) s_max := ⟨by linarith, hs_max⟩
+  have hγ_cont : ContinuousOn γ (Icc (-s_max) s_max) :=
+    fun s hs => (hγ_deriv s hs).continuousAt.continuousWithinAt
+  have hra_eq : ∀ s ∈ Icc (-s_max) s_max, r_aff (γ s) = s := by
+    intro s hs
+    have hu_sub : uIcc (0 : ℝ) s ⊆ Icc (-s_max) s_max := uIcc_subset_Icc h0_mem hs
+    have hd : ∀ t ∈ uIcc (0 : ℝ) s, HasDerivAt (fun τ => r_aff (γ τ)) 1 t := by
+      intro t ht
+      have ht_I := hu_sub ht
+      have hdiff : DifferentiableAt ℝ r_aff (γ t) :=
+        (hra_sm.contDiffAt (hOpen.mem_nhds (hγ_U t ht_I))).differentiableAt (by simp)
+      have hc := hasDerivAt_comp_vec4_scalar hdiff (hγ_deriv t ht_I)
+      rwa [hL₀_cal (γ t) (hγ_U t ht_I)] at hc
+    have hftc := integral_eq_sub_of_hasDerivAt hd intervalIntegrable_const
+    rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_one, hra0, sub_zero] at hftc
+    exact hftc.symm
+  have hΓ_eq : ∀ s ∈ Icc (-s_max) s_max, Γ_DL (γ s) = Γ_DL (γ 0) := by
+    intro s hs
+    have hu_sub : uIcc (0 : ℝ) s ⊆ Icc (-s_max) s_max := uIcc_subset_Icc h0_mem hs
+    have hd : ∀ t ∈ uIcc (0 : ℝ) s, HasDerivAt (fun τ => Γ_DL (γ τ)) 0 t := by
+      intro t ht
+      have ht_I := hu_sub ht
+      have hdiff : DifferentiableAt ℝ Γ_DL (γ t) :=
+        (hΓ_sm.contDiffAt (hOpen.mem_nhds (hγ_U t ht_I))).differentiableAt (by simp)
+      have hc := hasDerivAt_comp_vec4_scalar hdiff (hγ_deriv t ht_I)
+      rwa [hL₀_Γ (γ t) (hγ_U t ht_I)] at hc
+    have hftc := integral_eq_sub_of_hasDerivAt hd intervalIntegrable_const
+    rw [intervalIntegral.integral_const, smul_eq_mul, mul_zero] at hftc
+    linarith
+  have hrf_eq : ∀ s ∈ Icc (-s_max) s_max, r_fn (γ s) = s / Γ_DL (γ 0) := by
+    intro s hs
+    rw [hrf_def (γ s) (hγ_U s hs), hra_eq s hs, hΓ_eq s hs]
+  refine ⟨hra_eq, hΓ_eq, hrf_eq, ?_⟩
+  let F : ℕ → ℝ → ℝ := fun m s => iterLieScalar4 m L₀ f (γ s)
+  have hF_cont : ∀ m : ℕ, ContinuousOn (F m) (Icc (-s_max) s_max) := by
+    intro m
+    exact (contDiffOn_iterLieScalar4 hOpen hL₀_sm hf_sm m).continuousOn.comp hγ_cont hγ_U
+  have hF_deriv : ∀ m : ℕ, ∀ s ∈ Icc (-s_max) s_max, HasDerivAt (F m) (F (m + 1) s) s :=
+    fun m s hs =>
+      iterLieScalar4_along_curve_hasDerivAt hOpen hL₀_sm hf_sm (hγ_U s hs) (hγ_deriv s hs) m
+  have hF_zero : ∀ m : ℕ, F m 0 = 0 := fun m => hjets m (γ 0) hγ0_H
+  intro N
+  rcases all_order_flat_taylor_power_bound hs_max hF_cont hF_deriv hF_zero N with
+    ⟨M_N, hM_nn, hM_bdd⟩
+  have hΓ0_bds := hΓ_bds (γ 0) (hγ_U 0 h0_mem)
+  have hΓ0_pos : 0 < Γ_DL (γ 0) := lt_of_lt_of_le (pow_pos ha₀ 2) hΓ0_bds.1
+  let C_N : ℝ := M_N * (2 * a₀ ^ 2) ^ N
+  have hC_nn : 0 ≤ C_N := by dsimp [C_N]; positivity
+  have hpt_rf : ∀ s ∈ Icc (-s_max) s_max, |f (γ s)| ≤ C_N * |r_fn (γ s)| ^ N := by
+    intro s hs
+    have hs_eq : s = Γ_DL (γ 0) * r_fn (γ s) := by
+      rw [hrf_eq s hs]
+      field_simp [hΓ0_pos.ne']
+    have hs_abs : |s| ≤ (2 * a₀ ^ 2) * |r_fn (γ s)| := by
+      have h1 : |s| = Γ_DL (γ 0) * |r_fn (γ s)| := by
+        conv_lhs => rw [hs_eq]
+        rw [abs_mul, abs_of_pos hΓ0_pos]
+      rw [h1]
+      exact mul_le_mul_of_nonneg_right hΓ0_bds.2 (abs_nonneg _)
+    calc |f (γ s)| = |F 0 s| := rfl
+      _ ≤ M_N * |s| ^ N := hM_bdd s hs
+      _ ≤ M_N * ((2 * a₀ ^ 2) * |r_fn (γ s)|) ^ N :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg s) hs_abs N) hM_nn
+      _ = C_N * |r_fn (γ s)| ^ N := by dsimp [C_N]; rw [mul_pow]; ring
+  refine ⟨C_N, hC_nn, hpt_rf, ?_⟩
+  intro s hs a ha_eq
+  have hb := hpt_rf s hs
+  rw [ha_eq] at hb
+  have hsq : |f (γ s)| ^ 2 ≤ (C_N * (Real.exp a) ^ N) ^ 2 :=
+    pow_le_pow_left₀ (abs_nonneg _) hb 2
+  rw [sq_abs, mul_pow, ← pow_mul, Nat.mul_comm N 2] at hsq
+  exact hsq
 
 /-- **Step 1 Theorem (`C^∞` Equivariant Boosted Gaussian Null Collar & Formal `∞`-Jet Axisymmetry)**:
 Every smooth 4D stationary pure-vacuum rotating mean-degenerate `S²` horizon component admits a
