@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import TruthMines.EuclideanNumberFields.HarperCriterion
 public import TruthMines.EuclideanNumberFields.ImaginaryQuadratic
 public import TruthMines.EuclideanNumberFields.MotzkinFiltration
 
@@ -110,7 +111,27 @@ theorem weinberger_euclidean_conjecture (K : Type*) [Field K] [NumberField K]
   constructor
   · exact isPrincipalIdealRing_of_exists_euclideanDomain
   · intro hPID
-    sorry
+    have _ : IsPrincipalIdealRing (𝓞 K) := hPID
+    obtain ⟨c, X₀, hc_pos, hX₀_ge2, hbound⟩ := numberField_artin_primitive_root_density K
+    let X₁ : ℝ := max X₀ (Real.exp 1)
+    have hX₁_ge2 : 2 ≤ X₁ := hX₀_ge2.trans (le_max_left _ _)
+    have hEucl : IsEuclideanDomain (𝓞 K) := by
+      refine harper_murty_criterion K ⟨c, X₁, hc_pos, hX₁_ge2, ?_⟩
+      intro x hx
+      have hx_ge_X₀ : X₀ ≤ x := (le_max_left _ _).trans hx
+      have hx_ge_e : Real.exp 1 ≤ x := (le_max_right _ _).trans hx
+      obtain ⟨hfin, hcard⟩ := hbound x hx_ge_X₀
+      refine ⟨hfin, ?_⟩
+      have hlog_ge1 : 1 ≤ Real.log x := by
+        have h := Real.log_le_log (Real.exp_pos 1) hx_ge_e
+        rwa [Real.log_exp] at h
+      have hx_nn : 0 ≤ x := by linarith
+      have hdiv_le : c * x / (Real.log x) ^ 2 ≤ c * x / Real.log x := by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        have hlog_sq : Real.log x ≤ (Real.log x) ^ 2 := by nlinarith
+        nlinarith [mul_nonneg hc_pos.le hx_nn]
+      exact hdiv_le.trans hcard
+    exact (isEuclideanDomain_ringOfIntegers_iff_exists_euclideanDomain K).mp hEucl
 
 /-- Textbook `IsEuclideanDomain` form of **Weinberger's Conjecture (1973)**. -/
 theorem weinberger_isEuclideanDomain_iff (K : Type*) [Field K] [NumberField K]
