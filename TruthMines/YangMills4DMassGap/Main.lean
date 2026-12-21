@@ -47,6 +47,7 @@ public import TruthMines.YangMills4DMassGap.BoundaryInterfaceReductionAndFiniteT
 public import TruthMines.YangMills4DMassGap.HybridShellHealingLinearGapAndQuadrantDependenceBridge
 public import TruthMines.YangMills4DMassGap.RescaledTwoBoxRankStabilityAndSweepFreeBoundaryBridge
 public import TruthMines.YangMills4DMassGap.KaczmarzBlockSweepContractionAndPatchPoincareBridge
+public import TruthMines.YangMills4DMassGap.ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -1209,4 +1210,23 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`hasCenteredGaugeInvariantSlabCovarianceDecay_of_boundaryReduced_oneSweep_contraction_and_lyapunov`),
      and unified master bridge
      `exists_continuum_osQuotient_massGap_of_oneSweepContraction_and_rescaledCoupling`.
+   - Concrete multivariate Gaussian / correlated `χ²_{D_c}` smoothed-rank positivity, fourth-order
+     `SU(N)` plaquette-defect expansion, and unified continuum OS mass-gap bridge
+     (`ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization`):
+     exact raw moments `integral_stdNormal_pow_two`..`integral_stdNormal_pow_eight` and centered
+     `χ²_1` cumulants of `gaussianReal 0 1`, `D`-dimensional orthogonal reflection invariance
+     `measurePreserving_orthoReflectVec` (`measurePreserving_orthoReflect2D`), concrete correlated
+     `D`-component Gaussian / `χ²_D` pairs `chiSqCorrelatedMinus` / `chiSqCorrelatedPlus`
+     (`integral_correlatedGaussianMinus_mul_Plus_eq`,
+     `twoBoxSmoothedRankFunctional_chiSqCorrelated_eq_latent`), closed-form Gini lower bound
+     `chiSqLatentPhi_giniDiff_ge`, exact conditional Gaussian regression identity
+     `chiSqLatentPhi_conditional_regression_eq`, unconditional `χ²_D` smoothed-rank positivity
+     `twoBoxSmoothedRankFunctional_chiSqCorrelated_ge`
+     (`canonicalChiSqRankLowerBound`,
+     `osCorrelator_smoothedMarginalRankWitness_ge_of_chiSqGaussian_coupling`), trivial-vacuum
+     stationarity and `i 𝔰𝔲(N)` linearization `suForceProj_I_smul_eq_self` /
+     `openBoxLieFlow_one_eq_one`, non-asymptotic fourth-order Lie-exponential defect bound
+     `abs_unitaryExp_plaquetteDefect_sub_quadratic_le`
+     (`abs_two_mul_beta_sunExp_defect_sub_frobSq_le`), and unified two-scale master bridge
+     `exists_continuum_osQuotient_massGap_of_sweepFreeAnchorInterface_and_chiSqGaussianCoupling`.
 -/
