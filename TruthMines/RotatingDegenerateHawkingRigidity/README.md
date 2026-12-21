@@ -119,8 +119,12 @@ is a central open problem in mathematical general relativity:
 - `KillingWaveTransport.lean` — Step 4: exact 4D tensorial Yano–Palatini Christoffel and Riemann
   curvature Lie-derivative identities (`lieDerivChristoffel4_eq_palatini` and
   `lieDerivRiemann4_eq_covDeriv_lieDerivChristoffel4`, `0 sorry`), exact 4D differential second
-  Bianchi identity (`riemann4_second_bianchi`, `0 sorry`), exact 4D linearized pure-vacuum Einstein
-  / Lichnerowicz equation (`linearized_einstein_vacuum_of_ricci_zero`, `0 sorry`), exact 4D
+  Bianchi identity and algebraic pair-symmetry hierarchy (`riemann4_second_bianchi` and
+  `riemann4_algebraic_symmetries`, `0 sorry`), exact 4D pure-vacuum curvature divergence vanishing
+  and Penrose–Eddington geometric curvature wave equation `□_g Riem = Riem * Riem`
+  (`riemann4_divergence_eq_zero_of_einsteinVacuum`, `covDeriv2_13_ricci_comm`, and
+  `penrose_einstein_vacuum_riemann_wave_equation`, `0 sorry`), exact 4D linearized pure-vacuum
+  Einstein / Lichnerowicz equation (`linearized_einstein_vacuum_of_ricci_zero`, `0 sorry`), exact 4D
   transverse null-geodesic transport ODE system for `π = ℒ_Z g` and `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`
   (`transverse_geodesic_transport_lieDerivMetric4` and
   `transverse_geodesic_transport_lieDerivChristoffel4`, `0 sorry`), all-order transverse-to-full
