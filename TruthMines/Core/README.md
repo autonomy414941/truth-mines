@@ -231,6 +231,7 @@
 | [NumberTheory/TotallyPadic/Frobenius.lean](NumberTheory/TotallyPadic/Frobenius.lean) | Prime norm (`norm_prime`) and iterated Frobenius vanishing congruences for $\mathbb{Q}_p$-linear relations inside `PadicAlgCl p` (`linear_iterate`, `linear_frobenius`) |
 | [NumberTheory/TotallyPadic/Hensel.lean](NumberTheory/TotallyPadic/Hensel.lean) | Hensel residue lifting for the Petsche–Stacy fiber polynomial $X^p - X - pb$ (`fiberPoly`, `fiber_degree`, `fiber_ne`, `norm_lt_one_iff_residue_zero`, `norm_one_of_residue`, `lift_residue`, `includeInt`, `norm_includeInt`, `split_fiber`) |
 | [NumberTheory/TotallyPadic/Local.lean](NumberTheory/TotallyPadic/Local.lean) | Single-point local Weil height (`localHeight`, `mean_local`, `local_high`, `local_low`, `local_eq`), non-archimedean Frobenius gain and relative height lower bound (`coeff_le`, `scale_powers`, `local_gain_iterate`, `relative_lower`), and $p$-adic chordal metric with power amplification (`chord`, `chord_nonneg`, `chord_le`, `normalize`, `max_power`, `truncate`, `amplify`) |
+| [NumberTheory/Automorphic/](NumberTheory/Automorphic/README.md) | Local and adelic matrix groups, Iwasawa decomposition over valuation rings (`iwasawaDecomposition`, `finitePlace_iwasawa`), spherical fixed vectors, Satake parameter data, and rank-one compatibility with Core Hecke Euler factors. |
 
 #### Public Entry-Point Map for Large Apache-2.0 Number Theory Libraries (~2,180 files)
 
