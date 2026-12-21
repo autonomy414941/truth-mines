@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.DegenerateErgoregionKillingExtension.Defs
+public import TruthMines.DegenerateErgoregionKillingExtension.GeodesicCompleteness4
+public import TruthMines.DegenerateErgoregionKillingExtension.KerrSchildVacuum4
 
 /-!
 # Unconditional Orthogonal Nontrapping (`NT`) on 4D Extremal Kerr Exteriors (`|a| = M > 0`)
@@ -31,22 +32,6 @@ open Finset Matrix Set
 open scoped ContDiff Topology
 
 namespace TruthMines.DegenerateErgoregionKillingExtension
-
-/-- Kerr–Schild scalar `Σ(a, x) = r² + a² x₃² / r² = (r⁴ + a² x₃²) / r²`. -/
-def kerrSchildSigma4 (a : ℝ) (x : Vec4) : ℝ :=
-  let r := kerrSchildRadius4 a x
-  (r ^ 4 + a ^ 2 * (x 3) ^ 2) / r ^ 2
-
-/-- Contravariant Kerr–Schild null vector `ℓ^μ = η^{μν} ℓ_ν = (-1, ℓ₁, ℓ₂, ℓ₃)`. -/
-def kerrSchildNullVec4 (a : ℝ) (x : Vec4) : Vec4 :=
-  let l := kerrSchildNullCov4 a x
-  mkVec4 (-l 0) (l 1) (l 2) (l 3)
-
-/-- Explicit inverse Kerr–Schild matrix `(g⁻¹)^{μν}(M, a, x) = η^{μν} - H(M, a, x) ℓ^μ ℓ^ν`. -/
-def kerrSchildInvMat4 (M a : ℝ) (x : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
-  let H := kerrSchildProfile4 M a x
-  let lup := kerrSchildNullVec4 a x
-  Matrix.of fun μ ν => minkowskiMat4 μ ν - H * lup μ * lup ν
 
 /-- Axial angular momentum `L_z(x, p) = x₁ p₂ - x₂ p₁` of a spatial covector `(p₁, p₂, p₃)`. -/
 def kerrSchildAxialMom4 (x p : Vec4) : ℝ :=

@@ -4,7 +4,7 @@ public import TruthMines.DegenerateErgoregionKillingExtension.ExtremalKerrNontra
 public import TruthMines.DegenerateErgoregionKillingExtension.ErgoregionContinuation
 
 /-!
-# Global Smooth (`C^∞`) Ergoregion Rotational Killing Extension from Rotating Degenerate (`κ = 0`) 4D Vacuum Horizons and Extremal Kerr Orthogonal Nontrapping
+# Global Smooth (`C^∞`) Ergoregion Rotational Killing Extension from Rotating Degenerate (`κ = 0`) 4D Vacuum Horizons
 
 Main entry point for `TruthMines.DegenerateErgoregionKillingExtension`, advancing the smooth
 (`C^∞`, non-analytic) four-dimensional stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) black hole
@@ -12,23 +12,21 @@ uniqueness frontier into the degenerate/extremal (`κ = 0`) rotating regime left
 Radu (`arXiv:2609.23872v3`, Dec 2026, Theorem 1.2, Proposition 5.2, and Lemma 2.3) and
 Huang–Li–Li–Zhu (`arXiv:2611.16853v1`, Nov 2026, §1.3, p. 5):
 
-1. **Unconditional Orthogonal Nontrapping (`NT`) on All 4D Extremal Kerr Exteriors**
-   (`extremal_kerr_orthogonal_nontrapping`, `ExtremalKerrNontrapping.lean`):
-   For every mass `M > 0` and spin `a ∈ ℝ` with `|a| = M`, the 4D Kerr–Schild extremal Kerr
-   exterior `(E_EK(M), g_EK(M, a), T)` satisfies Radu's orthogonal nontrapping condition (`NT`),
-   extending `arXiv:2609.23872v3` Lemma 2.3 from sub-extremal (`|a| < M`) to extremal (`|a| = M`)
-   Kerr exteriors and furnishing a concrete non-vacuity witness
-   (`extremalKerrRotatingDegenerateExterior4`).
-2. **Global Smooth (`C^∞`) Ergoregion & Ergosurface Rotational Killing Extension from Any
-   Rotating Degenerate (`κ = 0`) 4D Vacuum Horizon Collar under `NT`**
-   (`degenerate_collar_ergoregion_killing_extension`):
-   In any smooth (`C^∞`, non-analytic) 4D stationary pure-vacuum exterior spacetime
-   `S : RotatingDegenerateVacuumExterior4` satisfying orthogonal nontrapping (`NT`) and adjoined
-   to a rotating degenerate (`κ = 0`) `S²` Killing horizon collar `(U_col, Z_col, Ω_rot ≠ 0)`,
-   `Z_col` extends to a smooth effective `2π`-periodic Killing vector field `Z` across a connected
-   stationary open neighborhood of the entire closed ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`,
-   satisfying Papapetrou–Carter circularity, `W[T, Z] > 0` and `Z ≠ 0` across `{g(T, T) > 0}`, and
-   providing a smooth locally timelike Killing vector field around every point of `E`.
+* **Main Theorem (`degenerate_collar_ergoregion_killing_extension`)**:
+  In any smooth (`C^∞`, non-analytic) 4D stationary pure-vacuum exterior spacetime
+  `S : RotatingDegenerateVacuumExterior4` satisfying orthogonal nontrapping (`NT`) and adjoined
+  to a rotating degenerate (`κ = 0`) `S²` Killing horizon collar `(U_col, Z_col, Ω_rot ≠ 0)`,
+  `Z_col` extends to a smooth effective `2π`-periodic Killing vector field `Z` across a connected
+  stationary open neighborhood of the entire closed ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`,
+  satisfying Papapetrou–Carter circularity, `W[T, Z] > 0` and `Z ≠ 0` across `{g(T, T) > 0}`, and
+  providing a smooth locally timelike Killing vector field around every point of `E`.
+* **Verified Non-Vacuity Witness on All 4D Extremal Kerr Exteriors**
+  (`extremalKerrRotatingDegenerateExterior4` and `extremalKerrRotatingDegenerateExterior4_fields`,
+  backed by `extremal_kerr_orthogonal_nontrapping` in `ExtremalKerrNontrapping.lean`):
+  Every 4D Kerr–Schild extremal Kerr exterior (`M > 0`, `|a| = M`) satisfies all smooth Einstein
+  vacuum, orthogonal nontrapping (`NT`, extending `arXiv:2609.23872v3` Lemma 2.3 from `|a| < M`
+  to `|a| = M`), and rotating degenerate (`κ = 0`, `Ω_rot = a / (2 M²)`) Killing horizon collar
+  hypotheses of `RotatingDegenerateVacuumExterior4`.
 -/
 
 @[expose] public section
