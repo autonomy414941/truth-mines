@@ -151,7 +151,7 @@ explicit `C¹` functions `F_cal, u_tilde : ℝ → ℝ` satisfying:
    (i.e. `Ω_rot u_tilde'(φ) + e^{-F_cal(φ)} = 1`, eliminating `α` to `α̃ ≡ 0` pointwise). -/
 theorem hollands_ishibashi_periodic_reslicing_ode
     {α : ℝ → ℝ} {Ω_rot : ℝ}
-    (hΩ : Ω_rot ≠ 0)
+    (_hΩ : Ω_rot ≠ 0)
     (hα_cont : Continuous α)
     (hα_mean : (∫ φ in (0 : ℝ)..(2 * Real.pi), α φ) = 0) :
     ∃ F_cal u_tilde : ℝ → ℝ,
