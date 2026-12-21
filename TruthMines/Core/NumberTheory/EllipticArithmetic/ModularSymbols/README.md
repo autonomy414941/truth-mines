@@ -103,3 +103,40 @@ For the classical matrix action, see Stein,
 and [“General Definition of Hecke Operators”](https://www.wstein.org/books/modform/modform/modular_symbols.html#general-definition-of-hecke-operators).
 No higher-weight action, ramified relation, or pairing with cusp forms
 is asserted here.
+
+## All unramified determinants and the prime-power recurrence
+
+[HeckeCuspMatrix.lean](HeckeCuspMatrix.lean) supplies the shared matrix
+action on actual cusps and degree-zero cusp divisors, including the
+identities for matrix multiplication, integral level matrices, and
+nonzero scalar multiples. No new cusp, divisor, or modular-symbol
+type is introduced by the refactoring.
+
+[UnramifiedHeckePowers.lean](UnramifiedHeckePowers.lean) constructs
+$T_n$ for $n>0$ with $\gcd(n,N)=1$. It uses exactly the normalized
+left representatives $\left(\begin{smallmatrix}n/d&b\\0&d\end{smallmatrix}\right)$,
+where $d\mid n$ and $0\le b<d$. The exported Hermite normal-form
+theorem identifies a unique label for every determinant-$n$ integral
+matrix with lower-left entry divisible by $N$. Right multiplication
+by $\Gamma_0(N)$ permutes these labels. The edge formula acts on both
+actual cusp endpoints and preserves the same integral coinvariants.
+
+At a prime $p\nmid N$, write the determinant-$p^{r+1}$ representatives
+with diagonal $(p^{r+1-j},p^j)$. The upper representatives of $T_p$
+increase $j$ by one and combine the two upper entries as base-$p$
+digits. The diagonal representative fills the missing $j=0$ term.
+On every other layer the diagonal product instead equals $p$ times a
+lower-determinant representative preceded by an integral translation.
+The scalar and translation act trivially after projection, and each
+lower-determinant representative occurs $p$ times. This gives
+$T_pT_{p^{r+1}}=T_{p^{r+2}}+pT_{p^r}$ for every $r\ge0$.
+
+The determinant-one action is the identity. The determinant-prime and
+determinant-prime-square actions agree with the existing operators on
+the same integral module. See [Stein, Lemma 1.28](https://www.wstein.org/books/modform/modform/modular_symbols.html#general-definition-of-hecke-operators)
+for the representatives and [Stein, *Explicit Approaches to Modular
+Abelian Varieties*, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34)
+for the classical recurrence. The latter reference formulates its
+module using a torsion-free quotient; the matrix proof here establishes
+the identity before taking such a quotient. This section does not
+assert ramified relations or the coprime-product relation.

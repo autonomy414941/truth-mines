@@ -1,5 +1,5 @@
 module
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.WeightTwo
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.HeckeCuspMatrix
 public import Mathlib.Algebra.Field.ZMod
 
 /-!
@@ -22,120 +22,15 @@ open scoped MatrixGroups
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
+open HeckeMatrix
+
 noncomputable section
 local notation "P" => PSL(2, ℤ)
-private abbrev Gq := GL (Fin 2) ℚ
-private abbrev Gr := GL (Fin 2) ℝ
-private abbrev Mat2 := Matrix (Fin 2) (Fin 2) ℤ
-private def realOfRat : Gq →* Gr :=
-  Matrix.GeneralLinearGroup.map (Rat.castHom ℝ)
-
-private def rationalCuspTranslate (g : Gq) (x : ManinCusps) : ManinCusps :=
-  ⟨realOfRat g • x.val, by
-    obtain ⟨y, hy⟩ := isCusp_SL2Z_iff.mp x.property
-    apply isCusp_SL2Z_iff.mpr
-    refine ⟨g • y, ?_⟩
-    simpa only [realOfRat, Rat.coe_castHom, hy] using OnePoint.map_smul (Rat.castHom ℝ) g y⟩
-
-private theorem rationalCuspTranslate_mul (g h : Gq) (x : ManinCusps) :
-    rationalCuspTranslate (g*h) x = rationalCuspTranslate g (rationalCuspTranslate h x) := by
-  apply Subtype.ext
-  change realOfRat (g*h) • x.val = realOfRat g • (realOfRat h • x.val)
-  rw [map_mul, mul_smul]
-
-private theorem rationalCuspTranslate_one (x : ManinCusps) :
-    rationalCuspTranslate 1 x = x := by
-  apply Subtype.ext
-  change realOfRat 1 • x.val = x.val
-  rw [map_one, one_smul]
-
-private theorem realOfRat_integral (g : SL(2, ℤ)) :
-    realOfRat (mapGL ℚ g) = mapGL ℝ g := by
-  apply Units.ext
-  ext i j
-  change (((g i j : ℤ) : ℚ) : ℝ) = (g i j : ℝ)
-  norm_cast
-
-private theorem rationalCuspTranslate_integral (g : SL(2, ℤ)) (x : ManinCusps) :
-    rationalCuspTranslate (mapGL ℚ g) x = maninCuspTranslate (projectiveModularQuotient g) x := by
-  apply Subtype.ext
-  change realOfRat (mapGL ℚ g) • x.val = _
-  rw [realOfRat_integral, maninCuspTranslate_integral_val]
-
-private def rationalDivisorAction (g : Gq) : CuspDivisors →ₗ[ℤ] CuspDivisors :=
-  Finsupp.lmapDomain ℤ ℤ (rationalCuspTranslate g)
-
-private theorem rationalDivisorAction_degree (g : Gq) (x : CuspDivisors) :
-    cuspDegree (rationalDivisorAction g x) = cuspDegree x := by
-  have h : cuspDegree.comp (rationalDivisorAction g) = cuspDegree := by
-    apply Finsupp.lhom_ext
-    intro c n
-    simp [rationalDivisorAction, cuspDegree, Finsupp.linearCombination_single]
-  exact LinearMap.congr_fun h x
-
-private def rationalDegreeZeroRep : Representation ℤ Gq CuspDegreeZero where
-  toFun g := (rationalDivisorAction g).restrict (fun x hx => by
-    change cuspDegree (rationalDivisorAction g x) = 0
-    rw [rationalDivisorAction_degree]
-    exact hx)
-  map_one' := by
-    have he : rationalDivisorAction 1 = LinearMap.id := by
-      apply Finsupp.lhom_ext
-      intro y n
-      simp [rationalDivisorAction, rationalCuspTranslate_one]
-    apply LinearMap.ext
-    intro x
-    apply Subtype.ext
-    change rationalDivisorAction 1 x.val = x.val
-    rw [he]
-    rfl
-  map_mul' a b := by
-    have he : rationalDivisorAction (a*b) = (rationalDivisorAction a).comp (rationalDivisorAction b) := by
-      apply Finsupp.lhom_ext
-      intro y n
-      simp [rationalDivisorAction, rationalCuspTranslate_mul]
-    apply LinearMap.ext
-    intro x
-    apply Subtype.ext
-    exact LinearMap.congr_fun he x.val
-
-private theorem rationalDegreeZeroRep_integral (Γ : Subgroup P) (a : Γ)
-    (z : SL(2, ℤ)) (hz : projectiveModularQuotient z = a.val) :
-    rationalDegreeZeroRep (mapGL ℚ z) = cuspDegreeZeroRep Γ a := by
-  apply LinearMap.ext
-  intro x
-  apply Subtype.ext
-  change rationalDivisorAction (mapGL ℚ z) x.val = _
-  rw [cuspDegreeZeroRep_val]
-  have he : rationalCuspTranslate (mapGL ℚ z) = maninCuspTranslate a.val :=
-    funext fun c => by rw [rationalCuspTranslate_integral, hz]
-  rw [rationalDivisorAction, he]
-
-private abbrev ratMat (A : Mat2) : Matrix (Fin 2) (Fin 2) ℚ :=
-  (Int.castRingHom ℚ).mapMatrix A
-
-private def ratGL (A : Mat2) (hA : A.det ≠ 0) : Gq :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero (ratMat A) (by
-    rw [← RingHom.map_det]
-    change ((A.det : ℤ) : ℚ) ≠ 0
-    exact_mod_cast hA)
-
-private theorem ratGL_mul (A B : Mat2) (ha : A.det ≠ 0) (hb : B.det ≠ 0) :
-    ratGL (A*B) (by rw [det_mul]; exact mul_ne_zero ha hb) = ratGL A ha * ratGL B hb := by
-  apply Units.ext
-  change ratMat (A*B) = ratMat A * ratMat B
-  exact map_mul _ _ _
-
-private theorem ratGL_integral (g : SL(2, ℤ)) :
-    ratGL (g : Mat2) (by rw [det_coe]; norm_num) = mapGL ℚ g := by
-  apply Units.ext
-  rfl
-
-private def heckeD (p : ℤ) : Mat2 := !![p, 0; 0, 1]
-private def heckeU (p b : ℤ) : Mat2 := !![1, b; 0, p]
+/-- The distinguished diagonal representative at an unramified prime. -/
+def heckeD (p : ℤ) : Mat2 := !![p, 0; 0, 1]
+/-- A normalized upper-triangular representative at an unramified prime. -/
+def heckeU (p b : ℤ) : Mat2 := !![1, b; 0, p]
 private def heckeM (p b : ℤ) : Mat2 := !![p, b; 0, p]
-private def trans (b : ℤ) : Mat2 := !![1, b; 0, 1]
-
 private theorem heckeD_mul_D (p : ℤ) : heckeD p * heckeD p = heckeD (p^2) := by
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [heckeD, Matrix.mul_fin_two, pow_two]
@@ -146,10 +41,10 @@ private theorem heckeU_mul_U (p b c : ℤ) :
   fin_cases i <;> fin_cases j <;>
     norm_num [heckeU, Matrix.mul_fin_two, pow_two, mul_comm]
 
-private theorem heckeD_mul_U (p b : ℤ) : heckeD p * heckeU p b = p • trans b := by
+private theorem heckeD_mul_U (p b : ℤ) : heckeD p * heckeU p b = p • translationMatrix b := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [heckeD, heckeU, trans, Matrix.mul_fin_two, smul_eq_mul]
+    norm_num [heckeD, heckeU, translationMatrix, Matrix.mul_fin_two, smul_eq_mul]
 
 private theorem heckeU_mul_D (p b : ℤ) : heckeU p b * heckeD p = heckeM p b := by
   ext i j
@@ -397,28 +292,6 @@ private noncomputable def heckeIndexPerm (N p : ℕ) [Fact p.Prime]
 
 open scoped BigOperators
 
-private def matrixAct (A : Mat2) (hA : A.det ≠ 0) : Module.End ℤ CuspDegreeZero :=
-  rationalDegreeZeroRep (ratGL A hA)
-
-private theorem matrixAct_mul (A B : Mat2) (ha : A.det ≠ 0) (hb : B.det ≠ 0) :
-    matrixAct (A*B) (by rw [det_mul]; exact mul_ne_zero ha hb) =
-      matrixAct A ha * matrixAct B hb := by
-  simp only [matrixAct, ratGL_mul A B ha hb, map_mul]
-
-private theorem matrixAct_eq {A B : Mat2} (ha : A.det ≠ 0) (hb : B.det ≠ 0) (h : A = B) :
-    matrixAct A ha = matrixAct B hb := by
-  subst B
-  rfl
-
-private theorem matrixAct_integral (Γ : Subgroup P) (a : Γ)
-    (z : SL(2, ℤ)) (hz : projectiveModularQuotient z = a.val) :
-    matrixAct (z : Mat2) (by rw [det_coe]; norm_num) = cuspDegreeZeroRep Γ a := by
-  rw [matrixAct, ratGL_integral]
-  exact rationalDegreeZeroRep_integral Γ a z hz
-
-private def cuspQ (N : ℕ) : CuspDegreeZero →ₗ[ℤ] WeightTwoSymbols (Gamma0Projective N) :=
-  Representation.Coinvariants.mk (cuspDegreeZeroRep (Gamma0Projective N))
-
 private theorem heckeAt_det_ne_zero (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) :
     (heckeAt p i).det ≠ 0 := by
   rw [heckeAt_det]
@@ -427,7 +300,8 @@ private theorem heckeAt_det_ne_zero (p : ℕ) [Fact p.Prime] (i : Option (ZMod p
 private def primeMatAct (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) :
     Module.End ℤ CuspDegreeZero := matrixAct (heckeAt p i) (heckeAt_det_ne_zero p i)
 
-private def primeTrace (p : ℕ) [Fact p.Prime] : Module.End ℤ CuspDegreeZero :=
+/-- The full prime representative sum before passing to coinvariants. -/
+@[no_expose] def primeTrace (p : ℕ) [Fact p.Prime] : Module.End ℤ CuspDegreeZero :=
   ∑ i, primeMatAct p i
 
 private theorem primeTrace_comp_integral (N p : ℕ) [Fact p.Prime]
@@ -467,86 +341,27 @@ private theorem primeTrace_comp_integral (N p : ℕ) [Fact p.Prime]
   Representation.Coinvariants.lift (cuspDegreeZeroRep (Gamma0Projective N))
     (cuspQ N ∘ₗ primeTrace p) (primeTrace_comp_integral N p hcop)
 
-private theorem weightTwoHeckePrime_mk (N p : ℕ) [Fact p.Prime]
+/-- The prime Hecke action on the class of a degree-zero cusp divisor. -/
+theorem weightTwoHeckePrime_mk (N p : ℕ) [Fact p.Prime]
     (hcop : Int.gcd (N : ℤ) (p : ℤ) = 1) (x : CuspDegreeZero) :
-    weightTwoHeckePrime N p hcop (cuspQ N x) = cuspQ N (primeTrace p x) := rfl
+    weightTwoHeckePrime N p hcop (cuspQ N x) = cuspQ N (primeTrace p x) := by
+  unfold weightTwoHeckePrime
+  rfl
 
-private theorem det_smul_nonzero (a : ℤ) (A : Mat2) (ha : a ≠ 0) (hA : A.det ≠ 0) :
-    (a • A).det ≠ 0 := by
-  rw [det_smul]
-  exact mul_ne_zero (pow_ne_zero _ ha) hA
-
-private theorem scalar_real_entry (b : ℤ) (h : (b • (1 : Mat2)).det ≠ 0) (i j : Fin 2) :
-    (realOfRat (ratGL (b • (1 : Mat2)) h)) i j = (b : ℝ) * (if i = j then 1 else 0) := by
-  change ((((b • (1 : Mat2)) i j : ℤ) : ℚ) : ℝ) = _
-  by_cases hij : i = j <;> simp [Matrix.smul_apply, hij]
-
-private theorem matrixAct_scalar (b : ℤ) (hb : b ≠ 0) :
-    matrixAct (b • (1 : Mat2)) (det_smul_nonzero b 1 hb (by simp)) = 1 := by
-  let hdet := det_smul_nonzero b (1 : Mat2) hb (by simp)
-  have hfix (x : ManinCusps) :
-      rationalCuspTranslate (ratGL (b • (1 : Mat2)) hdet) x = x := by
-    apply Subtype.ext
-    change realOfRat (ratGL (b • (1 : Mat2)) hdet) • x.val = x.val
-    generalize x.val = y
-    cases y with
-    | infty =>
-      apply OnePoint.smul_infty_eq_self_iff.mpr
-      rw [scalar_real_entry b hdet]
-      norm_num
-    | coe y =>
-      rw [OnePoint.smul_some_eq_ite]
-      have hr : (b : ℝ) ≠ 0 := by exact_mod_cast hb
-      simp only [scalar_real_entry b hdet]
-      norm_num [hr, mul_div_cancel_left₀]
-  apply LinearMap.ext
-  intro x
-  apply Subtype.ext
-  change Finsupp.lmapDomain ℤ ℤ (rationalCuspTranslate (ratGL (b • (1 : Mat2)) hdet)) x.val = x.val
-  have hfun : rationalCuspTranslate (ratGL (b • (1 : Mat2)) hdet) = id := funext hfix
-  rw [hfun]
-  simp
-
-private theorem matrixAct_scale (b : ℤ) (A : Mat2) (hb : b ≠ 0) (hA : A.det ≠ 0) :
-    matrixAct (b • A) (det_smul_nonzero b A hb hA) = matrixAct A hA := by
-  calc
-    _ = matrixAct ((b • (1 : Mat2))*A)
-      (by rw [det_mul]; exact mul_ne_zero (det_smul_nonzero b 1 hb (by simp)) hA) :=
-        matrixAct_eq _ _ (by rw [Matrix.smul_mul, one_mul])
-    _ = _ := by
-      rw [matrixAct_mul _ A (det_smul_nonzero b 1 hb (by simp)) hA, matrixAct_scalar b hb, one_mul]
-
-private def translSL (b : ℤ) : SL(2, ℤ) := ⟨trans b, by simp [trans, det_fin_two]⟩
-
-private theorem translSL_mem (N : ℕ) (b : ℤ) : translSL b ∈ Gamma0 N := by
-  apply Gamma0_mem.mpr
-  change ((trans b) 1 0 : ZMod N) = 0
-  simp [trans]
-
-private def translAct (b : ℤ) : Module.End ℤ CuspDegreeZero :=
-  matrixAct (trans b) (by simp [trans, det_fin_two])
-
-private theorem cuspQ_translAct (N : ℕ) (b : ℤ) (x : CuspDegreeZero) :
-    cuspQ N (translAct b x) = cuspQ N x := by
-  let a : Gamma0Projective N :=
-    ⟨projectiveModularQuotient (translSL b), ⟨translSL b, translSL_mem N b, rfl⟩⟩
-  have he : translAct b = cuspDegreeZeroRep (Gamma0Projective N) a :=
-    matrixAct_integral _ a (translSL b) rfl
-  rw [he]
-  exact Representation.Coinvariants.mk_self_apply _ _ _
-
-private theorem heckeD_det (p : ℤ) : (heckeD p).det = p := by simp [heckeD, det_fin_two]
-private theorem heckeU_det (p b : ℤ) : (heckeU p b).det = p := by simp [heckeU, det_fin_two]
+theorem heckeD_det (p : ℤ) : (heckeD p).det = p := by simp [heckeD, det_fin_two]
+theorem heckeU_det (p b : ℤ) : (heckeU p b).det = p := by simp [heckeU, det_fin_two]
 private theorem heckeM_det (p b : ℤ) : (heckeM p b).det = p^2 := by
   simp [heckeM, det_fin_two, pow_two]
 
-private theorem prime_cast_ne_zero (p : ℕ) [Fact p.Prime] : (p : ℤ) ≠ 0 := by
+theorem prime_cast_ne_zero (p : ℕ) [Fact p.Prime] : (p : ℤ) ≠ 0 := by
   exact_mod_cast (Fact.out : Nat.Prime p).ne_zero
 
-private def diagAct (p : ℕ) [Fact p.Prime] : Module.End ℤ CuspDegreeZero :=
+/-- Action of the diagonal prime representative on degree-zero cusp divisors. -/
+def diagAct (p : ℕ) [Fact p.Prime] : Module.End ℤ CuspDegreeZero :=
   matrixAct (heckeD p) (by rw [heckeD_det]; exact prime_cast_ne_zero p)
 
-private def upperAct (p : ℕ) [Fact p.Prime] (b : ZMod p) : Module.End ℤ CuspDegreeZero :=
+/-- Action of an upper-triangular prime representative on degree-zero cusp divisors. -/
+def upperAct (p : ℕ) [Fact p.Prime] (b : ZMod p) : Module.End ℤ CuspDegreeZero :=
   matrixAct (heckeU p b.val) (by rw [heckeU_det]; exact prime_cast_ne_zero p)
 
 private def squareDiagAct (p : ℕ) [Fact p.Prime] : Module.End ℤ CuspDegreeZero :=
@@ -573,7 +388,8 @@ private theorem digitEquiv_val (p : ℕ) [NeZero p] (b c : ZMod p) :
   | zero => exact (NeZero.ne (0 : ℕ) rfl).elim
   | succ p => rfl
 
-private theorem primeTrace_split (p : ℕ) [Fact p.Prime] :
+/-- Separate the diagonal and the upper-triangular prime representatives. -/
+theorem primeTrace_split (p : ℕ) [Fact p.Prime] :
     primeTrace p = diagAct p + ∑ b, upperAct p b := by
   rw [primeTrace, Fintype.sum_option]
   rfl
@@ -592,8 +408,8 @@ private theorem diagAct_mul_upperAct (p : ℕ) [Fact p.Prime] (b : ZMod p) :
     diagAct p * upperAct p b = translAct b.val := by
   rw [diagAct, upperAct, ← matrixAct_mul]
   calc
-    _ = matrixAct ((p : ℤ) • trans b.val) (det_smul_nonzero p _
-          (prime_cast_ne_zero p) (by simp [trans, det_fin_two])) :=
+    _ = matrixAct ((p : ℤ) • translationMatrix b.val) (det_smul_nonzero p _
+          (prime_cast_ne_zero p) (by simp [translationMatrix, det_fin_two])) :=
         matrixAct_eq _ _ (heckeD_mul_U p b.val)
     _ = _ := matrixAct_scale p _ (prime_cast_ne_zero p) _
 
@@ -669,19 +485,6 @@ theorem weightTwoHeckePrime_sq (N p : ℕ) [Fact p.Prime]
     weightTwoHeckePrimeSquare N p hcop (cuspQ N x) + (p : ℤ) • cuspQ N x
   rw [weightTwoHeckePrimeSquare_mk, cuspQ_primeSquareTrace N p hcop, sub_add_cancel]
 
-private theorem rationalDegreeZeroRep_edge (g : Gq) (x y : ManinCusps) :
-    rationalDegreeZeroRep g (cuspDivisorFromInfty y - cuspDivisorFromInfty x) =
-      cuspDivisorFromInfty (rationalCuspTranslate g y) -
-        cuspDivisorFromInfty (rationalCuspTranslate g x) := by
-  apply Subtype.ext
-  change rationalDivisorAction g ((cuspDivisorFromInfty y).val - (cuspDivisorFromInfty x).val) =
-    (cuspDivisorFromInfty (rationalCuspTranslate g y)).val -
-      (cuspDivisorFromInfty (rationalCuspTranslate g x)).val
-  simp only [cuspDivisorFromInfty_val]
-  rw [map_sub, map_sub, map_sub]
-  simp only [rationalDivisorAction, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
-  abel
-
 /-- The cusp action of the standard prime Hecke representatives: the matrix
 diag(p,1) at none, and with rows (1,b),(0,p) at some b. -/
 @[no_expose] def primeHeckeCusp (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) (x : ManinCusps) :
@@ -746,21 +549,6 @@ theorem weightTwoHeckePrimeSquare_edge (N p : ℕ) [Fact p.Prime]
     rw [rationalDegreeZeroRep_edge]
     rfl
   simp only [hd, hm, hu, add_assoc]
-
-private theorem realOfRat_ratGL_entry (A : Mat2) (hA : A.det ≠ 0) (i j : Fin 2) :
-    realOfRat (ratGL A hA) i j = (A i j : ℝ) := by
-  change (((A i j : ℤ) : ℚ) : ℝ) = (A i j : ℝ)
-  norm_cast
-
-private theorem upperCusp_val (a b d : ℤ) (hd : d ≠ 0)
-    (hA : (!![a, b; 0, d] : Mat2).det ≠ 0) (x : ManinCusps) :
-    (rationalCuspTranslate (ratGL !![a, b; 0, d] hA) x).val =
-      OnePoint.map (fun z : ℝ => ((a : ℝ) * z + b) / d) x.val := by
-  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd
-  change realOfRat (ratGL _ hA) • x.val = _
-  cases x.val with
-  | infty => simp [OnePoint.smul_infty_eq_self_iff, realOfRat_ratGL_entry]
-  | coe z => simp [OnePoint.smul_some_eq_ite, realOfRat_ratGL_entry, hdR]
 
 /-- The prime representatives act by affine maps on the finite cusp values
 and fix infinity. -/
