@@ -827,6 +827,63 @@ theorem boosted_collar_jet_flatness_along_geodesic
   rw [sq_abs, mul_pow, ← pow_mul, Nat.mul_comm N 2] at hsq
   exact hsq
 
+/-! ### 1F. Zero Orbit-Mean Surface Gravity from `totalSurfaceGravityIntegral4 = 0` (`0 sorry`) -/
+
+/-- **Orbit-Mean Surface-Gravity Vanishing from Zero Total Mean Surface Gravity (`0 sorry`)**
+(Chruściel `arXiv:2305.07329`, §3, Proposition 3.1, eqs. (3.10)–(3.11)):
+On `S²` with `S¹`-invariant positive area density `ρ_area(y)` (`0 < ∫_{-1}^1 ρ_area(y) dy`), once
+the compact elliptic divergence equation `Δ_γ F = -(1/2) div_γ β` reduces `α(y, φ) - Ω_rot ∂_φ F(y, φ)`
+to a constant `c₀ ∈ ℝ` across `S²` (with `2π`-periodic `F(y, ·)`), vanishing of the total surface
+gravity integral `∫_{-1}^1 ∫_0^{2π} α(y, φ) ρ_area(y) dφ dy = 0` forces `c₀ = 0` and
+`∫_0^{2π} α(y, φ) dφ = 0` along **every** latitude `y ∈ [-1, 1]`, supplying the exact orbit-mean
+hypothesis of `hollands_ishibashi_periodic_reslicing_ode`. -/
+theorem zero_orbit_mean_of_total_surface_gravity_zero
+    {α F F_φ : ℝ → ℝ → ℝ} {ρ_area : ℝ → ℝ} {Ω_rot c₀ : ℝ}
+    (harea_pos : 0 < ∫ y in (-1 : ℝ)..1, ρ_area y)
+    (hF_per : ∀ y ∈ Icc (-1 : ℝ) 1, F y (2 * Real.pi) = F y 0)
+    (hF_deriv : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ : ℝ, HasDerivAt (F y) (F_φ y φ) φ)
+    (hFφ_cont : ∀ y ∈ Icc (-1 : ℝ) 1, Continuous (F_φ y))
+    (hα_decomp : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ : ℝ, α y φ = c₀ + Ω_rot * F_φ y φ)
+    (htotal_zero :
+      (∫ y in (-1 : ℝ)..1,
+        ∫ φ in (0 : ℝ)..(2 * Real.pi), α y φ * ρ_area y) = 0) :
+    c₀ = 0 ∧ ∀ y ∈ Icc (-1 : ℝ) 1, (∫ φ in (0 : ℝ)..(2 * Real.pi), α y φ) = 0 := by
+  have horb : ∀ y ∈ Icc (-1 : ℝ) 1,
+      (∫ φ in (0 : ℝ)..(2 * Real.pi), α y φ) = 2 * Real.pi * c₀ := by
+    intro y hy
+    have hftc : (∫ φ in (0 : ℝ)..(2 * Real.pi), F_φ y φ) = 0 := by
+      have h1 := integral_eq_sub_of_hasDerivAt
+        (fun φ _ => hF_deriv y hy φ)
+        ((hFφ_cont y hy).intervalIntegrable 0 (2 * Real.pi))
+      rw [hF_per y hy, sub_self] at h1
+      exact h1
+    have hfn : (fun φ => α y φ) = fun φ => c₀ + Ω_rot * F_φ y φ := by
+      ext φ; exact hα_decomp y hy φ
+    rw [hfn, intervalIntegral.integral_add intervalIntegrable_const
+          (((hFφ_cont y hy).intervalIntegrable 0 (2 * Real.pi)).const_mul Ω_rot),
+        intervalIntegral.integral_const, smul_eq_mul, sub_zero,
+        intervalIntegral.integral_const_mul, hftc, mul_zero, add_zero]
+  have hinner : ∀ y ∈ uIoc (-1 : ℝ) 1,
+      (∫ φ in (0 : ℝ)..(2 * Real.pi), α y φ * ρ_area y) = (2 * Real.pi * c₀) * ρ_area y := by
+    intro y hy
+    have hy_cc : y ∈ Icc (-1 : ℝ) 1 := by
+      have h1 : y ∈ Set.uIcc (-1 : ℝ) 1 := uIoc_subset_uIcc hy
+      rwa [Set.uIcc_of_le (by norm_num)] at h1
+    rw [intervalIntegral.integral_mul_const, horb y hy_cc]
+  have hint_eq :
+      (∫ y in (-1 : ℝ)..1, ∫ φ in (0 : ℝ)..(2 * Real.pi), α y φ * ρ_area y) =
+        (2 * Real.pi * c₀) * ∫ y in (-1 : ℝ)..1, ρ_area y := by
+    rw [intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun y hy => hinner y hy),
+        intervalIntegral.integral_const_mul]
+  rw [htotal_zero] at hint_eq
+  have h2pi_ne : (2 * Real.pi : ℝ) ≠ 0 := by positivity
+  have hc0 : c₀ = 0 := by
+    have h1 : 2 * Real.pi * c₀ = 0 :=
+      (mul_eq_zero.mp hint_eq.symm).resolve_right harea_pos.ne'
+    exact (mul_eq_zero.mp h1).resolve_left h2pi_ne
+  refine ⟨hc0, fun y hy => ?_⟩
+  rw [horb y hy, hc0, mul_zero]
+
 /-- **Step 1 Theorem (`C^∞` Equivariant Boosted Gaussian Null Collar & Formal `∞`-Jet Axisymmetry)**:
 Every smooth 4D stationary pure-vacuum rotating mean-degenerate `S²` horizon component admits a
 calibrated two-sided equivariant boosted Gaussian null collar

@@ -97,8 +97,10 @@ is a central open problem in mathematical general relativity:
   `sectionGeneratorVec4`, global continuity of `sphereChart2`, and exact equivalence with the
   `(y, φ)` spherical-chart area determinant and generator on `(-1, 1) × ℝ`.
 - `GaussianNullJets.lean` — Step 1: Raychaudhuri zero-shear upgrade
-  (`raychaudhuri_zero_shear_of_non_expanding`, `0 sorry`), Hollands–Ishibashi periodic reslicing ODE
-  and pointwise `α̃ ≡ 0` elimination (`hollands_ishibashi_periodic_reslicing_ode` and
+  (`raychaudhuri_zero_shear_of_non_expanding`, `0 sorry`), zero orbit-mean surface gravity from
+  `totalSurfaceGravityIntegral4 = 0` (`zero_orbit_mean_of_total_surface_gravity_zero`, `0 sorry`),
+  Hollands–Ishibashi periodic reslicing ODE and pointwise `α̃ ≡ 0` elimination
+  (`hollands_ishibashi_periodic_reslicing_ode` and
   `hollands_ishibashi_resliced_surface_gravity_zero`, `0 sorry`), exact `4 × 4` boosted Gaussian
   null matrix inverse and pure-vacuum (`Λ = 0`) Dunajski–Lucietti spacelike `dr_fn` identity
   (`boostedGncMat4_inv_eq` and `boostedGncMat4_dunajski_lucietti_spacelike_r`, `0 sorry`),
@@ -114,8 +116,13 @@ is a central open problem in mathematical general relativity:
   inequality, two-sided weighted singular wave Carleman inequality
   (`weighted_two_sided_singular_wave_carleman_3d`), and weighted radial transport ODE Carleman
   inequality.
-- `KillingWaveTransport.lean` — Step 4: exact `S¹`-average Lie-derivative cancellation
-  `Π(ℒ_Z Riem) = 0 ⟹ Π W = -Π(B₀ ⊙ Riem)` (`circle_average_deriv_periodic_eq_zero` and
+- `KillingWaveTransport.lean` — Step 4: exact 4D tensorial Yano–Palatini Christoffel and Riemann
+  curvature Lie-derivative identities (`lieDerivChristoffel4_eq_palatini` and
+  `lieDerivRiemann4_eq_covDeriv_lieDerivChristoffel4`, `0 sorry`), exact 4D linearized pure-vacuum
+  Einstein / Lichnerowicz equation (`linearized_einstein_vacuum_of_ricci_zero`, `0 sorry`), 4D
+  `S¹`-orbit curvature-deformation cancellation (`circle_average_deriv_periodic_eq_zero`,
+  `orbit_integral_directional_deriv_periodic_flow_eq_zero`,
+  `adapted_orbit_integral_covDeriv_lieDerivChristoffel4_eq_zero`, and
   `circle_invariant_weyl_mode_l2_bound`, `0 sorry`), variable-coefficient `S¹`-projection commutator
   bound (`circle_projection_variable_coeff_commutator_l2`, `0 sorry`), coupled 3D singular
   wave-transport Carleman absorption and inner-cutoff unique continuation from all-order flatness
