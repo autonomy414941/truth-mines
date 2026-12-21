@@ -1,9 +1,7 @@
-/-
-Copyright (c) 2026 Truth Mines Contributors. All rights reserved.
-Released under MIT license as described in the file LICENSE.
--/
-import TruthMines.StrongBsdAndTamagawa.MordellWeilDescentAndTamagawa
-import TruthMines.StrongBsdAndTamagawa.KummerTwoSelmerAndCongruentRankZero
+module
+
+public import TruthMines.StrongBsdAndTamagawa.MordellWeilDescentAndTamagawa
+public import TruthMines.StrongBsdAndTamagawa.LocalCompletionKummerAndShaFidelity
 
 /-!
 # `p`-Primary Strong BSD Equivalence, Split-Conductor Halving Obstruction, and Unconditional `2`-Part Strong BSD Algebra on Non-CM `X₀(24)^{(q)}` Twists
@@ -33,14 +31,14 @@ non-CM `2`-part Strong BSD problem:
 
 3. **Unconditional `2`-Selmer, Rank-`0`, Torsion, and Local/Global Tamagawa Engine on the Infinite
    Non-CM Full-Rational-`2`-Torsion Twist Family `X₀(24)^{(q)}` (`q` prime, `q % 24 = 5`)**:
-   - Defines `x024Curve := cubicTwoTorsionCurve (-2) 1 2` and
-     `x024Twist q := cubicTwoTorsionCurve (-2*q) q (2*q)` (`j = 35152 / 9 ∉ ℤ`).
+   - Defines `x024AlgCurve := cubicTwoTorsionCurve (-2) 1 2` and
+     `x024AlgTwist q := cubicTwoTorsionCurve (-2*q) q (2*q)` (`j = 35152 / 9 ∉ ℤ`).
    - Proves for every prime `q` with `q % 24 = 5`:
-     `IsGlobalMinimalModel (x024Twist q)`, `#Sel₂(x024Twist q) = 4`,
-     `ellipticShaPPrimary (x024Twist q) 2 = ⊥`, `torsionCard (x024Twist q) = 4`,
-     `localTamagawaNumber (x024Twist q) 2 = 2`, `localTamagawaNumber (x024Twist q) 3 = 2`,
-     `localTamagawaNumber (x024Twist q) q = 4`, `globalTamagawaProduct (x024Twist q) = 16`,
-     and `StrongBsdAtPrimeFor (x024Twist q) q_an 2 ↔ padicValRat 2 q_an = 0`.
+     `IsGlobalMinimalModel (x024AlgTwist q)`, `#Sel₂(x024AlgTwist q) = 4`,
+     `ellipticShaPPrimary (x024AlgTwist q) 2 = ⊥`, `torsionCard (x024AlgTwist q) = 4`,
+     `localTamagawaNumber (x024AlgTwist q) 2 = 2`, `localTamagawaNumber (x024AlgTwist q) 3 = 2`,
+     `localTamagawaNumber (x024AlgTwist q) q = 4`, `globalTamagawaProduct (x024AlgTwist q) = 16`,
+     and `StrongBsdAtPrimeFor (x024AlgTwist q) q_an 2 ↔ padicValRat 2 q_an = 0`.
 -/
 
 @[expose] public section
@@ -826,16 +824,16 @@ section NonCmX024TwistTwoSelmerTamagawaAndTorsion
 /-- The modular curve `X₀(24)` (`Cremona 24a1`):
 `y² = (x + 2)(x - 1)(x - 2) = x³ - x² - 4 x + 4`, a non-CM elliptic curve over `ℚ` with full
 rational `2`-torsion and non-integral `j`-invariant `35152 / 9`. -/
-abbrev x024Curve : WeierstrassCurve ℚ :=
+abbrev x024AlgCurve : WeierstrassCurve ℚ :=
   cubicTwoTorsionCurve (-2) 1 2
 
 /-- The quadratic twist family `X₀(24)^{(q)}` of `X₀(24)`:
 `y² = (x + 2 q)(x - q)(x - 2 q) = x³ - q x² - 4 q² x + 4 q³`. -/
-abbrev x024Twist (q : ℕ) : WeierstrassCurve ℚ :=
+abbrev x024AlgTwist (q : ℕ) : WeierstrassCurve ℚ :=
   cubicTwoTorsionCurve (-2 * (q : ℚ)) (q : ℚ) (2 * (q : ℚ))
 
-theorem x024Twist_one_eq_x024Curve : x024Twist 1 = x024Curve := by
-  ext <;> simp [x024Twist, x024Curve, cubicTwoTorsionCurve]
+theorem x024Twist_one_eq_x024Curve : x024AlgTwist 1 = x024AlgCurve := by
+  ext <;> simp [x024AlgTwist, x024AlgCurve, cubicTwoTorsionCurve]
 
 theorem x024Twist_h12 {q : ℕ} (hq : 0 < q) : (-2 * (q : ℚ)) ≠ (q : ℚ) := by
   have hq_pos : (0 : ℚ) < (q : ℚ) := Nat.cast_pos.mpr hq
@@ -849,40 +847,40 @@ theorem x024Twist_h31 {q : ℕ} (hq : 0 < q) : (2 * (q : ℚ)) ≠ (-2 * (q : �
   have hq_pos : (0 : ℚ) < (q : ℚ) := Nat.cast_pos.mpr hq
   linarith
 
-theorem x024Twist_Δ (q : ℕ) : (x024Twist q).Δ = 2304 * (q : ℚ) ^ 6 := by
-  rw [x024Twist, cubicTwoTorsionCurve_Δ]
+theorem x024AlgTwist_Δ (q : ℕ) : (x024AlgTwist q).Δ = 2304 * (q : ℚ) ^ 6 := by
+  rw [x024AlgTwist, cubicTwoTorsionCurve_Δ]
   ring
 
-theorem x024Twist_c₄ (q : ℕ) : (x024Twist q).c₄ = 208 * (q : ℚ) ^ 2 := by
-  simp [x024Twist, cubicTwoTorsionCurve, WeierstrassCurve.c₄, WeierstrassCurve.b₂,
+theorem x024AlgTwist_c₄ (q : ℕ) : (x024AlgTwist q).c₄ = 208 * (q : ℚ) ^ 2 := by
+  simp [x024AlgTwist, cubicTwoTorsionCurve, WeierstrassCurve.c₄, WeierstrassCurve.b₂,
     WeierstrassCurve.b₄]
   ring
 
-instance instIsEllipticX024Twist (q : ℕ) [hq : NeZero q] : (x024Twist q).IsElliptic :=
+instance instIsEllipticX024Twist (q : ℕ) [hq : NeZero q] : (x024AlgTwist q).IsElliptic :=
   cubicTwoTorsionCurve_isElliptic
     (x024Twist_h12 (Nat.pos_of_ne_zero hq.1))
     (x024Twist_h23 (Nat.pos_of_ne_zero hq.1))
     (x024Twist_h31 (Nat.pos_of_ne_zero hq.1))
 
-instance instIsEllipticX024Curve : x024Curve.IsElliptic := by
+instance instIsEllipticX024AlgCurve : x024AlgCurve.IsElliptic := by
   rw [← x024Twist_one_eq_x024Curve]
   infer_instance
 
-/-- Every curve `x024Twist q` (`q > 0`) has `j`-invariant `35152 / 9 ∉ ℤ` (hence has no complex
+/-- Every curve `x024AlgTwist q` (`q > 0`) has `j`-invariant `35152 / 9 ∉ ℤ` (hence has no complex
 multiplication, since every CM elliptic curve over `ℚ` has integral `j`-invariant). -/
 theorem x024Twist_j {q : ℕ} (hq : 0 < q) :
     letI : NeZero q := ⟨hq.ne'⟩
-    (x024Twist q).j = 35152 / 9 := by
+    (x024AlgTwist q).j = 35152 / 9 := by
   let _ : NeZero q := ⟨hq.ne'⟩
   have hq_ne : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne'
   unfold WeierstrassCurve.j
-  rw [Units.val_inv_eq_inv_val, WeierstrassCurve.coe_Δ', x024Twist_c₄, x024Twist_Δ]
+  rw [Units.val_inv_eq_inv_val, WeierstrassCurve.coe_Δ', x024AlgTwist_c₄, x024AlgTwist_Δ]
   field_simp [hq_ne]
   norm_num
 
 theorem x024Twist_j_not_int {q : ℕ} (hq : 0 < q) :
     letI : NeZero q := ⟨hq.ne'⟩
-    ¬ ∃ n : ℤ, (n : ℚ) = (x024Twist q).j := by
+    ¬ ∃ n : ℤ, (n : ℚ) = (x024AlgTwist q).j := by
   let _ : NeZero q := ⟨hq.ne'⟩
   rintro ⟨n, hn⟩
   rw [x024Twist_j hq] at hn
@@ -891,22 +889,22 @@ theorem x024Twist_j_not_int {q : ℕ} (hq : 0 < q) :
   have h9 : 9 * n = 35152 := Int.cast_injective h9q
   omega
 
-/-- Explicit `ℤ`-integral model witness for `x024Twist q`. -/
-theorem x024Twist_isIntegral (q : ℕ) : WeierstrassCurve.IsIntegral ℤ (x024Twist q) := by
+/-- Explicit `ℤ`-integral model witness for `x024AlgTwist q`. -/
+theorem x024Twist_isIntegral (q : ℕ) : WeierstrassCurve.IsIntegral ℤ (x024AlgTwist q) := by
   refine ⟨⟨0, -(q : ℤ), 0, -4 * (q : ℤ) ^ 2, 4 * (q : ℤ) ^ 3⟩, ?_⟩
-  ext <;> simp [x024Twist, cubicTwoTorsionCurve, WeierstrassCurve.baseChange,
+  ext <;> simp [x024AlgTwist, cubicTwoTorsionCurve, WeierstrassCurve.baseChange,
     WeierstrassCurve.map] <;> ring
 
-/-- **Global Minimality of `x024Twist q`**:
-For every prime `q` with `q ≠ 2` and `q ≠ 3` (`Δ = 2^8 · 3^2 · q^6`), `x024Twist q` is already a
-global minimal Weierstrass model over `ℤ` (`IsGlobalMinimalModel (x024Twist q)`). -/
+/-- **Global Minimality of `x024AlgTwist q`**:
+For every prime `q` with `q ≠ 2` and `q ≠ 3` (`Δ = 2^8 · 3^2 · q^6`), `x024AlgTwist q` is already a
+global minimal Weierstrass model over `ℤ` (`IsGlobalMinimalModel (x024AlgTwist q)`). -/
 theorem x024Twist_isGlobalMinimalModel (q : ℕ) [hq : Fact q.Prime]
     (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
-    IsGlobalMinimalModel (x024Twist q) := by
+    IsGlobalMinimalModel (x024AlgTwist q) := by
   have _ : NeZero q := ⟨hq.1.ne_zero⟩
-  refine isGlobalMinimalModel_of_forall_padicValNat_Δ_lt_twelve (x024Twist q)
+  refine isGlobalMinimalModel_of_forall_padicValNat_Δ_lt_twelve (x024AlgTwist q)
     (x024Twist_isIntegral q) (Δ₀ := 2304 * (q : ℤ) ^ 6)
-    (by rw [x024Twist_Δ]; push_cast; rfl) ?_
+    (by rw [x024AlgTwist_Δ]; push_cast; rfl) ?_
   intro p hp
   let _ : Fact p.Prime := ⟨hp⟩
   have hnatAbs : ((2304 * (q : ℤ) ^ 6 : ℤ)).natAbs = 2304 * q ^ 6 := by
@@ -941,13 +939,13 @@ theorem x024Twist_isGlobalMinimalModel (q : ℕ) [hq : Fact q.Prime]
     omega
 
 /-- Kummer images in `(FieldSquareClass ℚ)²` of the four rational `2`-torsion points
-`{0, (-2q, 0), (q, 0), (2q, 0)}` on `x024Twist q`. -/
+`{0, (-2q, 0), (q, 0), (2q, 0)}` on `x024AlgTwist q`. -/
 theorem x024Twist_torsion_kummer_images {q : ℕ} (hq : 0 < q) :
     let _ : NeZero q := ⟨hq.ne'⟩
     let h12 := x024Twist_h12 hq
     let h23 := x024Twist_h23 hq
     let h31 := x024Twist_h31 hq
-    let W := x024Twist q
+    let W := x024AlgTwist q
     let eG := cubicGlobalCohomologyEquiv h12 h23 h31
     have h3 : (3 : ℚ) ≠ 0 := by norm_num
     have hneg3 : (-3 : ℚ) ≠ 0 := by norm_num
@@ -968,12 +966,12 @@ theorem x024Twist_torsion_kummer_images {q : ℕ} (hq : 0 < q) :
   let h12 := x024Twist_h12 hq
   let h23 := x024Twist_h23 hq
   let h31 := x024Twist_h31 hq
-  let W := x024Twist q
+  let W := x024AlgTwist q
   let eG := cubicGlobalCohomologyEquiv h12 h23 h31
   have hq_ne : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne'
   refine ⟨by rw [map_zero, map_zero]; rfl, ?_, ?_, ?_⟩
   · rw [cubicGlobalCohomologyEquiv_globalKummerHom h12 h23 h31]
-    dsimp [x024Twist]
+    dsimp [x024AlgTwist]
     rw [AddEquiv.apply_symm_apply]
     dsimp [cubicClassicalKummer, cubicTorsionPt₁]
     split_ifs with hx1
@@ -984,7 +982,7 @@ theorem x024Twist_torsion_kummer_images {q : ℕ} (hq : 0 < q) :
         exact ⟨1, one_ne_zero, by ring⟩
     · exact (hx1 rfl).elim
   · rw [cubicGlobalCohomologyEquiv_globalKummerHom h12 h23 h31]
-    dsimp [x024Twist]
+    dsimp [x024AlgTwist]
     rw [AddEquiv.apply_symm_apply]
     dsimp [cubicClassicalKummer, cubicTorsionPt₂]
     split_ifs with hx1 hx2
@@ -996,7 +994,7 @@ theorem x024Twist_torsion_kummer_images {q : ℕ} (hq : 0 < q) :
         exact ⟨(q : ℚ), hq_ne, by ring⟩
     · exact (hx2 rfl).elim
   · rw [cubicGlobalCohomologyEquiv_globalKummerHom h12 h23 h31]
-    dsimp [x024Twist]
+    dsimp [x024AlgTwist]
     rw [AddEquiv.apply_symm_apply]
     dsimp [cubicClassicalKummer, cubicTorsionPt₃]
     split_ifs with hx1 hx2
@@ -1008,11 +1006,11 @@ theorem x024Twist_torsion_kummer_images {q : ℕ} (hq : 0 < q) :
       · rw [fieldSquareClassOf_eq_iff]
         exact ⟨1, one_ne_zero, by simp; ring⟩
 
-/-- **Real-Place Sign Constraint on `x024Twist q` (`v = ∞`)**:
-For every real point `P ∈ (x024Twist q)(ℝ)` (`q > 0`), the first Kummer coordinate is strictly
+/-- **Real-Place Sign Constraint on `x024AlgTwist q` (`v = ∞`)**:
+For every real point `P ∈ (x024AlgTwist q)(ℝ)` (`q > 0`), the first Kummer coordinate is strictly
 positive in `ℝ`, so any rational representative `a` satisfies `0 < a`. -/
 theorem x024Twist_real_first_coord_pos {q : ℕ} (hq : 0 < q)
-    (P : ((x024Twist q).toAffine.baseChange ℝ).Point)
+    (P : ((x024AlgTwist q).toAffine.baseChange ℝ).Point)
     {a : ℤ} (ha : (a : ℚ) ≠ 0)
     (hmatch : (cubicClassicalKummer (x024Twist_h12 hq) (x024Twist_h23 hq) (x024Twist_h31 hq) ℝ P).1 =
       mapFieldSquareClassHom (algebraMap ℚ ℝ) (fieldSquareClassOf ℚ ha)) :
@@ -1082,11 +1080,11 @@ theorem hasEvenPadicNorm_of_mul_left {p : ℕ} [hp : Fact p.Prime] {x y : ℚ_[p
   congr 1; ring
 
 /-- **Good-Reduction Local Elimination (`ℓ ∉ {2, 3, q}`)**:
-At every prime `ℓ ∉ {2, 3, q}`, both Kummer coordinates of every `P ∈ (x024Twist q)(ℚ_[ℓ])` have
+At every prime `ℓ ∉ {2, 3, q}`, both Kummer coordinates of every `P ∈ (x024AlgTwist q)(ℚ_[ℓ])` have
 even `ℓ`-adic valuation, so `¬ (ℓ ∣ a.natAbs)` and `¬ (ℓ ∣ b.natAbs)` for squarefree `a, b`. -/
 theorem x024Twist_good_prime_not_dvd {q ℓ : ℕ} (hq : 0 < q) [hℓ : Fact ℓ.Prime]
     (hℓ2 : ℓ ≠ 2) (hℓ3 : ℓ ≠ 3) (hℓ_ndq : ¬ (ℓ ∣ q))
-    (P : ((x024Twist q).toAffine.baseChange ℚ_[ℓ]).Point)
+    (P : ((x024AlgTwist q).toAffine.baseChange ℚ_[ℓ]).Point)
     {a b : ℤ} (ha : (a : ℚ) ≠ 0) (hb : (b : ℚ) ≠ 0)
     (ha_sqf : ¬ (ℓ ^ 2 ∣ a.natAbs)) (hb_sqf : ¬ (ℓ ^ 2 ∣ b.natAbs))
     (hmatch : cubicClassicalKummer (x024Twist_h12 hq) (x024Twist_h23 hq) (x024Twist_h31 hq) ℚ_[ℓ] P =
@@ -1298,12 +1296,12 @@ theorem padicInt_two_unit_sq_eq_one_add_eight_mul :
     rw [hu_t]
     linear_combination 4 * hs
 
-/-- **No `4`-Divisible `x`-Coordinate on `(x024Twist q)(ℚ_[2])` when `q % 8 = 5`**:
-For every `2`-adic affine point `Point.some x y h` on `x024Twist q` (`q % 8 = 5`),
+/-- **No `4`-Divisible `x`-Coordinate on `(x024AlgTwist q)(ℚ_[2])` when `q % 8 = 5`**:
+For every `2`-adic affine point `Point.some x y h` on `x024AlgTwist q` (`q % 8 = 5`),
 `(4 : ℝ)⁻¹ < ‖x‖`. -/
 theorem x024Twist_padic_two_norm_gt_quarter {q : ℕ} (hq8 : q % 8 = 5) :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    ∀ {x y : ℚ_[2]}, ((x024Twist q).toAffine.baseChange ℚ_[2]).Nonsingular x y →
+    ∀ {x y : ℚ_[2]}, ((x024AlgTwist q).toAffine.baseChange ℚ_[2]).Nonsingular x y →
       (4 : ℝ)⁻¹ < ‖x‖ := by
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnorm2 : ‖(2 : ℚ_[2])‖ = (2 : ℝ)⁻¹ := Padic.norm_p (p := 2)
@@ -1395,12 +1393,12 @@ theorem x024Twist_padic_two_norm_gt_quarter {q : ℕ} (hq8 : q % 8 = 5) :
   rw [hnorm4] at hn4
   norm_num at hn4
 
-/-- **`2`-Adic Local Constraints on `x024Twist q` (`v = 2`, `q % 8 = 5`)**:
-For every `2`-adic point `P ∈ (x024Twist q)(ℚ_[2])` (`q % 8 = 5`), both squarefree integer
+/-- **`2`-Adic Local Constraints on `x024AlgTwist q` (`v = 2`, `q % 8 = 5`)**:
+For every `2`-adic point `P ∈ (x024AlgTwist q)(ℚ_[2])` (`q % 8 = 5`), both squarefree integer
 representatives `a, b` are odd (`¬ (2 ∣ a.natAbs)` and `¬ (2 ∣ b.natAbs)`), and `b ≠ -(q : ℤ)`. -/
 theorem x024Twist_padic_two_constraints {q : ℕ} (hq8 : q % 8 = 5) :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    ∀ (P : ((x024Twist q).toAffine.baseChange ℚ_[2]).Point)
+    ∀ (P : ((x024AlgTwist q).toAffine.baseChange ℚ_[2]).Point)
       {a b : ℤ} (ha : (a : ℚ) ≠ 0) (hb : (b : ℚ) ≠ 0)
       (ha_sqf : ¬ (2 ^ 2 ∣ a.natAbs)) (hb_sqf : ¬ (2 ^ 2 ∣ b.natAbs)),
       cubicClassicalKummer
@@ -1720,13 +1718,13 @@ theorem x024Twist_padic_two_constraints {q : ℕ} (hq8 : q % 8 = 5) :
             field_simp [hf2_ne']
             linear_combination -heq - (x - (q : ℚ_[2])) * hsx_q
 
-/-- **`3`-Adic Local Elimination on `x024Twist q` (`v = 3`, `q % 3 = 2`, when `a' = 1`)**:
+/-- **`3`-Adic Local Elimination on `x024AlgTwist q` (`v = 3`, `q % 3 = 2`, when `a' = 1`)**:
 Whenever `b.natAbs ∈ {1, 3, q, 3 * q}`, `b ≠ -(q : ℤ)`, and `(1, [b])` is the `3`-adic
-`cubicClassicalKummer` image of a point `P ∈ (x024Twist q)(ℚ_[3])` (`q` prime, `q % 3 = 2`),
+`cubicClassicalKummer` image of a point `P ∈ (x024AlgTwist q)(ℚ_[3])` (`q` prime, `q % 3 = 2`),
 we must have `b = 1`. -/
 theorem x024Twist_padic_three_elim {q : ℕ} [hq : Fact q.Prime] (hq3 : q % 3 = 2) :
     letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    ∀ (P : ((x024Twist q).toAffine.baseChange ℚ_[3]).Point)
+    ∀ (P : ((x024AlgTwist q).toAffine.baseChange ℚ_[3]).Point)
       {b : ℤ} (hb : (b : ℚ) ≠ 0),
       (b.natAbs = 1 ∨ b.natAbs = 3 ∨ b.natAbs = q ∨ b.natAbs = 3 * q) →
       b ≠ -(q : ℤ) →
@@ -2016,26 +2014,26 @@ theorem eq_one_or_three_or_q_or_three_mul_q_of_odd_sqf {n q : ℕ}
 /-- **Unconditional `2`-Selmer, `Ш[2^∞] = 0`, and Rank-`0` Theorem Across the Infinite Non-CM
 Full-Rational-`2`-Torsion Twist Family `X₀(24)^{(q)}` (`q` prime, `q % 24 = 5`)**:
 For every prime `q` with `q % 24 = 5`:
-1. `Finite (ellipticSelmer (x024Twist q) two_pos)` and
-   `Nat.card (ellipticSelmer (x024Twist q) two_pos) = 4`;
-2. `nsmulTorsionSubgroup (ellipticTateShafarevich (x024Twist q)) 2 = ⊥` and
-   `ellipticShaPPrimary (x024Twist q) 2 = ⊥` (`Finite (ellipticShaPPrimary (x024Twist q) 2)` and
-   `Nat.card (ellipticShaPPrimary (x024Twist q) 2) = 1` unconditionally without assuming
-   `Finite (ellipticTateShafarevich (x024Twist q))`);
-3. `IsMordellWeilBasisModTorsion (x024Twist q) ![]` and `bsdRegulator (x024Twist q) ![] = 1`; and
-4. `∀ Q : (x024Twist q).toAffine.Point, IsOfFinAddOrder Q`. -/
+1. `Finite (ellipticSelmer (x024AlgTwist q) two_pos)` and
+   `Nat.card (ellipticSelmer (x024AlgTwist q) two_pos) = 4`;
+2. `nsmulTorsionSubgroup (ellipticTateShafarevich (x024AlgTwist q)) 2 = ⊥` and
+   `ellipticShaPPrimary (x024AlgTwist q) 2 = ⊥` (`Finite (ellipticShaPPrimary (x024AlgTwist q) 2)` and
+   `Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1` unconditionally without assuming
+   `Finite (ellipticTateShafarevich (x024AlgTwist q))`);
+3. `IsMordellWeilBasisModTorsion (x024AlgTwist q) ![]` and `bsdRegulator (x024AlgTwist q) ![] = 1`; and
+4. `∀ Q : (x024AlgTwist q).toAffine.Point, IsOfFinAddOrder Q`. -/
 theorem x024Twist_twoSelmer_shaTwo_rankZero (q : ℕ) [hq : Fact q.Prime]
     (hq24 : q % 24 = 5) :
     letI : NeZero q := ⟨hq.1.ne_zero⟩
-    Finite (ellipticSelmer (x024Twist q) two_pos) ∧
-    Nat.card (ellipticSelmer (x024Twist q) two_pos) = 4 ∧
-    nsmulTorsionSubgroup (ellipticTateShafarevich (x024Twist q)) 2 = ⊥ ∧
-    ellipticShaPPrimary (x024Twist q) 2 = ⊥ ∧
-    Finite (ellipticShaPPrimary (x024Twist q) 2) ∧
-    Nat.card (ellipticShaPPrimary (x024Twist q) 2) = 1 ∧
-    IsMordellWeilBasisModTorsion (x024Twist q) ![] ∧
-    bsdRegulator (x024Twist q) ![] = 1 ∧
-    (∀ Q : (x024Twist q).toAffine.Point, IsOfFinAddOrder Q) := by
+    Finite (ellipticSelmer (x024AlgTwist q) two_pos) ∧
+    Nat.card (ellipticSelmer (x024AlgTwist q) two_pos) = 4 ∧
+    nsmulTorsionSubgroup (ellipticTateShafarevich (x024AlgTwist q)) 2 = ⊥ ∧
+    ellipticShaPPrimary (x024AlgTwist q) 2 = ⊥ ∧
+    Finite (ellipticShaPPrimary (x024AlgTwist q) 2) ∧
+    Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1 ∧
+    IsMordellWeilBasisModTorsion (x024AlgTwist q) ![] ∧
+    bsdRegulator (x024AlgTwist q) ![] = 1 ∧
+    (∀ Q : (x024AlgTwist q).toAffine.Point, IsOfFinAddOrder Q) := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   have hq_pos : 0 < q := hq.1.pos
   have hq8 : q % 8 = 5 := by omega
@@ -2044,14 +2042,14 @@ theorem x024Twist_twoSelmer_shaTwo_rankZero (q : ℕ) [hq : Fact q.Prime]
   let h23 := x024Twist_h23 hq_pos
   let h31 := x024Twist_h31 hq_pos
   have hmain :
-      Finite (ellipticSelmer (x024Twist q) two_pos) ∧
-      Nat.card (ellipticSelmer (x024Twist q) two_pos) = 4 ∧
-      nsmulTorsionSubgroup (ellipticTateShafarevich (x024Twist q)) 2 = ⊥ ∧
-      IsMordellWeilBasisModTorsion (x024Twist q) ![] ∧
-      bsdRegulator (x024Twist q) ![] = 1 ∧
-      (∀ Q : (x024Twist q).toAffine.Point, IsOfFinAddOrder Q) := by
+      Finite (ellipticSelmer (x024AlgTwist q) two_pos) ∧
+      Nat.card (ellipticSelmer (x024AlgTwist q) two_pos) = 4 ∧
+      nsmulTorsionSubgroup (ellipticTateShafarevich (x024AlgTwist q)) 2 = ⊥ ∧
+      IsMordellWeilBasisModTorsion (x024AlgTwist q) ![] ∧
+      bsdRegulator (x024AlgTwist q) ![] = 1 ∧
+      (∀ Q : (x024AlgTwist q).toAffine.Point, IsOfFinAddOrder Q) := by
     refine rank_zero_and_two_selmer_card_four_of_torsion_surj h12 h23 h31 ?_
-    let W := x024Twist q
+    let W := x024AlgTwist q
     let eG := cubicGlobalCohomologyEquiv h12 h23 h31
     obtain ⟨hT0, hT1, hT2, hT3⟩ := x024Twist_torsion_kummer_images hq_pos
     intro s
@@ -2167,43 +2165,43 @@ theorem x024Twist_twoSelmer_shaTwo_rankZero (q : ℕ) [hq : Fact q.Prime]
     exact (sub_eq_zero.mp hsub0).symm
   obtain ⟨hfin, hcard4, hsha2_bot, hbasis, hreg, hall_tors⟩ := hmain
   obtain ⟨hp_bot, hp_fin, hp_card1⟩ :=
-    ellipticShaPPrimary_eq_bot_and_card_one_of_nsmulTorsion_eq_bot (x024Twist q) 2 hsha2_bot
+    ellipticShaPPrimary_eq_bot_and_card_one_of_nsmulTorsion_eq_bot (x024AlgTwist q) 2 hsha2_bot
   exact ⟨hfin, hcard4, hsha2_bot, hp_bot, hp_fin, hp_card1, hbasis, hreg, hall_tors⟩
 
 
-/-- **`2`-Adic Duplication Norm Growth on `x024Twist q` (`q % 8 = 5`)**:
-1. Every affine rational point `P = (x, y)` on `x024Twist q` with `y ≠ 0` has `[2]P = (x₂, y₂)`
+/-- **`2`-Adic Duplication Norm Growth on `x024AlgTwist q` (`q % 8 = 5`)**:
+1. Every affine rational point `P = (x, y)` on `x024AlgTwist q` with `y ≠ 0` has `[2]P = (x₂, y₂)`
    affine with `1 < ‖(x₂ : ℚ_[2])‖` and `y₂ ≠ 0`;
 2. Whenever `1 < ‖(x : ℚ_[2])‖`, `[2]P = (x₂, y₂)` satisfies `‖(x₂ : ℚ_[2])‖ = 4 * ‖(x : ℚ_[2])‖`. -/
 theorem x024Twist_duplication_two_adic_growth {q : ℕ} (hq8 : q % 8 = 5) {x y : ℚ}
-    (h : (x024Twist q).toAffine.Nonsingular x y) (hy : y ≠ 0) :
+    (h : (x024AlgTwist q).toAffine.Nonsingular x y) (hy : y ≠ 0) :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    ∃ (x₂ y₂ : ℚ) (h₂ : (x024Twist q).toAffine.Nonsingular x₂ y₂),
+    ∃ (x₂ y₂ : ℚ) (h₂ : (x024AlgTwist q).toAffine.Nonsingular x₂ y₂),
       (2 : ℕ) • Point.some x y h = Point.some x₂ y₂ h₂ ∧
       y₂ ≠ 0 ∧
       1 < ‖(x₂ : ℚ_[2])‖ ∧
       (1 < ‖(x : ℚ_[2])‖ → ‖(x₂ : ℚ_[2])‖ = 4 * ‖(x : ℚ_[2])‖) := by
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnegY : (x024Twist q).toAffine.negY x y = -y := by
+  have hnegY : (x024AlgTwist q).toAffine.negY x y = -y := by
     unfold WeierstrassCurve.Affine.negY
-    simp [x024Twist, cubicTwoTorsionCurve]
-  have hy_ne_negY : y ≠ (x024Twist q).toAffine.negY x y := by
+    simp [x024AlgTwist, cubicTwoTorsionCurve]
+  have hy_ne_negY : y ≠ (x024AlgTwist q).toAffine.negY x y := by
     rw [hnegY]; intro heq; apply hy; linarith
   have heq_fac : y ^ 2 = (x + 2 * (q : ℚ)) * (x - (q : ℚ)) * (x - 2 * (q : ℚ)) := by
-    have h1 := ((x024Twist q).toAffine.equation_iff x y).mp h.1
-    simp only [x024Twist, cubicTwoTorsionCurve] at h1
+    have h1 := ((x024AlgTwist q).toAffine.equation_iff x y).mp h.1
+    simp only [x024AlgTwist, cubicTwoTorsionCurve] at h1
     linear_combination h1
-  set L : ℚ := (x024Twist q).toAffine.slope x x y y
-  set x₂ : ℚ := (x024Twist q).toAffine.addX x x L
-  set y₂ : ℚ := (x024Twist q).toAffine.addY x x y L
-  have h₂ : (x024Twist q).toAffine.Nonsingular x₂ y₂ :=
-    (x024Twist q).toAffine.nonsingular_add h h (fun hneg ↦ hy_ne_negY hneg.2)
+  set L : ℚ := (x024AlgTwist q).toAffine.slope x x y y
+  set x₂ : ℚ := (x024AlgTwist q).toAffine.addX x x L
+  set y₂ : ℚ := (x024AlgTwist q).toAffine.addY x x y L
+  have h₂ : (x024AlgTwist q).toAffine.Nonsingular x₂ y₂ :=
+    (x024AlgTwist q).toAffine.nonsingular_add h h (fun hneg ↦ hy_ne_negY hneg.2)
   have h2P : (2 : ℕ) • Point.some x y h = Point.some x₂ y₂ h₂ := by
     rw [two_nsmul, Point.add_of_Y_ne (hy := hy_ne_negY)]
   have hL_eq : L = (3 * x ^ 2 - 2 * (q : ℚ) * x - 4 * (q : ℚ) ^ 2) / (2 * y) := by
     dsimp [L]
     rw [WeierstrassCurve.Affine.slope_of_Y_ne rfl hy_ne_negY, hnegY]
-    simp only [x024Twist, cubicTwoTorsionCurve]
+    simp only [x024AlgTwist, cubicTwoTorsionCurve]
     ring
   have h2y_ne : 2 * y ≠ 0 := mul_ne_zero (by norm_num) hy
   have hx₂_formula :
@@ -2211,7 +2209,7 @@ theorem x024Twist_duplication_two_adic_growth {q : ℕ} (hq8 : q % 8 = 5) {x y :
         (4 * y ^ 2) := by
     dsimp [x₂, WeierstrassCurve.Affine.addX]
     rw [hL_eq]
-    simp only [x024Twist, cubicTwoTorsionCurve]
+    simp only [x024AlgTwist, cubicTwoTorsionCurve]
     have hstep :
         ((3 * x ^ 2 - 2 * (q : ℚ) * x - 4 * (q : ℚ) ^ 2) / (2 * y)) ^ 2 +
             0 * ((3 * x ^ 2 - 2 * (q : ℚ) * x - 4 * (q : ℚ) ^ 2) / (2 * y)) -
@@ -2244,12 +2242,12 @@ theorem x024Twist_duplication_two_adic_growth {q : ℕ} (hq8 : q % 8 = 5) {x y :
   have heq_p : yp ^ 2 = (xp + 2 * (q : ℚ_[2])) * (xp - (q : ℚ_[2])) * (xp - 2 * (q : ℚ_[2])) := by
     have hc := congrArg (algebraMap ℚ ℚ_[2]) heq_fac
     simpa [xp, yp] using hc
-  have hns_p : ((x024Twist q).toAffine.baseChange ℚ_[2]).Nonsingular xp yp := by
+  have hns_p : ((x024AlgTwist q).toAffine.baseChange ℚ_[2]).Nonsingular xp yp := by
     have _ : NeZero q := ⟨by omega⟩
-    have _ : ((x024Twist q).baseChange ℚ_[2]).IsElliptic :=
+    have _ : ((x024AlgTwist q).baseChange ℚ_[2]).IsElliptic :=
       cubicTwoTorsionCurve_baseChange_isElliptic
         (x024Twist_h12 (by omega)) (x024Twist_h23 (by omega)) (x024Twist_h31 (by omega))
-    refine (((x024Twist q).toAffine.baseChange ℚ_[2]).equation_iff_nonsingular).mp ?_
+    refine (((x024AlgTwist q).toAffine.baseChange ℚ_[2]).equation_iff_nonsingular).mp ?_
     rw [cubicTwoTorsionCurve_equation_iff]
     simpa using heq_p
   have hxp_gt_q : (4 : ℝ)⁻¹ < ‖xp‖ := x024Twist_padic_two_norm_gt_quarter hq8 hns_p
@@ -2447,8 +2445,8 @@ theorem x024Twist_duplication_two_adic_growth {q : ℕ} (hq8 : q % 8 = 5) {x y :
   have hy₂_ne : y₂ ≠ 0 := by
     intro hy₂0
     have heq₂ : y₂ ^ 2 = (x₂ + 2 * (q : ℚ)) * (x₂ - (q : ℚ)) * (x₂ - 2 * (q : ℚ)) := by
-      have h1 := ((x024Twist q).toAffine.equation_iff x₂ y₂).mp h₂.1
-      simp only [x024Twist, cubicTwoTorsionCurve] at h1
+      have h1 := ((x024AlgTwist q).toAffine.equation_iff x₂ y₂).mp h₂.1
+      simp only [x024AlgTwist, cubicTwoTorsionCurve] at h1
       linear_combination h1
     rw [hy₂0, zero_pow two_ne_zero] at heq₂
     rcases mul_eq_zero.mp heq₂.symm with h12_0 | h3_0
@@ -2468,19 +2466,19 @@ theorem x024Twist_duplication_two_adic_growth {q : ℕ} (hq8 : q % 8 = 5) {x y :
       norm_num at hx₂_gt1
   exact ⟨x₂, y₂, h₂, h2P, hy₂_ne, hx₂_gt1, hgt_if_gt1⟩
 
-/-- **Exact Rational Torsion Cardinality of `x024Twist q` (`#E(ℚ)_tors = 4`)**:
-For every positive integer `q` with `q % 8 = 5`, `torsionCard (x024Twist q) = 4`. -/
+/-- **Exact Rational Torsion Cardinality of `x024AlgTwist q` (`#E(ℚ)_tors = 4`)**:
+For every positive integer `q` with `q % 8 = 5`, `torsionCard (x024AlgTwist q) = 4`. -/
 theorem x024Twist_torsionCard {q : ℕ} (hq8 : q % 8 = 5) :
-    torsionCard (x024Twist q) = 4 := by
+    torsionCard (x024AlgTwist q) = 4 := by
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq_pos : 0 < q := by omega
   let _ : NeZero q := ⟨hq_pos.ne'⟩
-  have hnot_tors_of_y_ne : ∀ {x y : ℚ} (h : (x024Twist q).toAffine.Nonsingular x y),
+  have hnot_tors_of_y_ne : ∀ {x y : ℚ} (h : (x024AlgTwist q).toAffine.Nonsingular x y),
       y ≠ 0 → ¬ IsOfFinAddOrder (Point.some x y h) := by
     intro x y h hy hfin
     obtain ⟨x₁, y₁, h₁, h2P₁, hy₁_ne, hx₁_gt1, _⟩ :=
       x024Twist_duplication_two_adic_growth hq8 h hy
-    have hind : ∀ k : ℕ, ∃ (xk yk : ℚ) (hk : (x024Twist q).toAffine.Nonsingular xk yk),
+    have hind : ∀ k : ℕ, ∃ (xk yk : ℚ) (hk : (x024AlgTwist q).toAffine.Nonsingular xk yk),
         (2 ^ (k + 1)) • Point.some x y h = Point.some xk yk hk ∧
         yk ≠ 0 ∧
         ‖(xk : ℚ_[2])‖ = (4 : ℝ) ^ k * ‖(x₁ : ℚ_[2])‖ := by
@@ -2530,10 +2528,10 @@ theorem x024Twist_torsionCard {q : ℕ} (hq8 : q % 8 = 5) :
     · exact hij_ne (Fin.ext heq)
     · have : (4 : ℝ) ^ j.1 < (4 : ℝ) ^ i.1 := pow_lt_pow_right₀ (by norm_num) hgt
       linarith
-  -- Every torsion point on `x024Twist q` is therefore `2`-torsion (`card = 4`):
+  -- Every torsion point on `x024AlgTwist q` is therefore `2`-torsion (`card = 4`):
   have heq_two_tors :
-      ∀ Q : (x024Twist q).toAffine.Point,
-        IsOfFinAddOrder Q ↔ Q ∈ nsmulTorsionSubgroup (x024Twist q).toAffine.Point 2 := by
+      ∀ Q : (x024AlgTwist q).toAffine.Point,
+        IsOfFinAddOrder Q ↔ Q ∈ nsmulTorsionSubgroup (x024AlgTwist q).toAffine.Point 2 := by
     intro Q
     constructor
     · intro hfin
@@ -2546,11 +2544,11 @@ theorem x024Twist_torsionCard {q : ℕ} (hq8 : q % 8 = 5) :
         change (2 : ℕ) • Point.some x 0 h = 0
         rw [two_nsmul, Point.add_self_of_Y_eq]
         unfold WeierstrassCurve.Affine.negY
-        simp [x024Twist, cubicTwoTorsionCurve]
+        simp [x024AlgTwist, cubicTwoTorsionCurve]
     · intro h2Q
       exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨2, two_pos, h2Q⟩
-  let e_tors : {Q : (x024Twist q).toAffine.Point // IsOfFinAddOrder Q} ≃
-      nsmulTorsionSubgroup (x024Twist q).toAffine.Point 2 :=
+  let e_tors : {Q : (x024AlgTwist q).toAffine.Point // IsOfFinAddOrder Q} ≃
+      nsmulTorsionSubgroup (x024AlgTwist q).toAffine.Point 2 :=
     { toFun := fun ⟨Q, hQ⟩ ↦ ⟨Q, (heq_two_tors Q).mp hQ⟩
       invFun := fun ⟨Q, hQ⟩ ↦ ⟨Q, (heq_two_tors Q).mpr hQ⟩
       left_inv := fun ⟨_, _⟩ ↦ rfl
@@ -2560,13 +2558,13 @@ theorem x024Twist_torsionCard {q : ℕ} (hq8 : q % 8 = 5) :
   exact card_rational_two_torsion_cubic
     (x024Twist_h12 hq_pos) (x024Twist_h23 hq_pos) (x024Twist_h31 hq_pos)
 
-/-- For every prime `q` with `q % 24 = 5`, `(x024Twist q)(ℚ)` consists strictly of its four
-rational `2`-torsion points: `Nat.card (x024Twist q).toAffine.Point = 4`. -/
+/-- For every prime `q` with `q % 24 = 5`, `(x024AlgTwist q)(ℚ)` consists strictly of its four
+rational `2`-torsion points: `Nat.card (x024AlgTwist q).toAffine.Point = 4`. -/
 theorem x024Twist_card_rational_points (q : ℕ) [hq : Fact q.Prime] (hq24 : q % 24 = 5) :
-    Nat.card (x024Twist q).toAffine.Point = 4 := by
+    Nat.card (x024AlgTwist q).toAffine.Point = 4 := by
   have hall_tors := (x024Twist_twoSelmer_shaTwo_rankZero q hq24).2.2.2.2.2.2.2.2
-  let e_all : (x024Twist q).toAffine.Point ≃
-      {Q : (x024Twist q).toAffine.Point // IsOfFinAddOrder Q} :=
+  let e_all : (x024AlgTwist q).toAffine.Point ≃
+      {Q : (x024AlgTwist q).toAffine.Point // IsOfFinAddOrder Q} :=
     { toFun := fun Q ↦ ⟨Q, hall_tors Q⟩
       invFun := Subtype.val
       left_inv := fun _ ↦ rfl
@@ -2576,11 +2574,11 @@ theorem x024Twist_card_rational_points (q : ℕ) [hq : Fact q.Prime] (hq24 : q %
 
 
 /-- Reusable `p`-adic coefficient and residue-model reduction lemma for
-`W_p = (x024Twist q).baseChange ℚ_[p]`. -/
+`W_p = (x024AlgTwist q).baseChange ℚ_[p]`. -/
 theorem x024Twist_padic_coeffs_and_reduction (q p : ℕ) [hq : Fact q.Prime] [Fact p.Prime]
     (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
     letI : NeZero q := ⟨hq.1.ne_zero⟩
-    let W_p : WeierstrassCurve ℚ_[p] := (x024Twist q).baseChange ℚ_[p]
+    let W_p : WeierstrassCurve ℚ_[p] := (x024AlgTwist q).baseChange ℚ_[p]
     letI : WeierstrassCurve.IsMinimal ℤ_[p] W_p :=
       (x024Twist_isGlobalMinimalModel q hq2 hq3).2 p
     (W_p.a₁ = 0 ∧ W_p.a₂ = -(q : ℚ_[p]) ∧ W_p.a₃ = 0 ∧
@@ -2591,14 +2589,14 @@ theorem x024Twist_padic_coeffs_and_reduction (q p : ℕ) [hq : Fact q.Prime] [Fa
       (W_p.reduction ℤ_[p]).a₄ = -4 * (IsLocalRing.residue ℤ_[p] (q : ℤ_[p])) ^ 2 ∧
       (W_p.reduction ℤ_[p]).a₆ = 4 * (IsLocalRing.residue ℤ_[p] (q : ℤ_[p])) ^ 3) := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
-  let W_p : WeierstrassCurve ℚ_[p] := (x024Twist q).baseChange ℚ_[p]
+  let W_p : WeierstrassCurve ℚ_[p] := (x024AlgTwist q).baseChange ℚ_[p]
   let _ : WeierstrassCurve.IsMinimal ℤ_[p] W_p :=
     (x024Twist_isGlobalMinimalModel q hq2 hq3).2 p
   have _ : WeierstrassCurve.IsIntegral ℤ_[p] W_p := inferInstance
   have hc : W_p.a₁ = 0 ∧ W_p.a₂ = -(q : ℚ_[p]) ∧ W_p.a₃ = 0 ∧
       W_p.a₄ = -4 * (q : ℚ_[p]) ^ 2 ∧ W_p.a₆ = 4 * (q : ℚ_[p]) ^ 3 := by
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp [W_p, x024Twist, cubicTwoTorsionCurve, WeierstrassCurve.baseChange,
+      simp [W_p, x024AlgTwist, cubicTwoTorsionCurve, WeierstrassCurve.baseChange,
         WeierstrassCurve.map] <;> ring
   have h1 : (W_p.integralModel ℤ_[p]).a₁ = 0 :=
     Subtype.val_injective (by simpa [hc.1] using WeierstrassCurve.integralModel_a₁_eq ℤ_[p] W_p)
@@ -2620,23 +2618,23 @@ theorem x024Twist_padic_coeffs_and_reduction (q p : ℕ) [hq : Fact q.Prime] [Fa
     rw [h6, map_mul, map_ofNat, map_pow]
 
 /-- Sufficient `X`-partial criterion for membership in `nonsingularReductionSubgroup ℤ_[p] W_p` on
-`W_p = (x024Twist q).baseChange ℚ_[p]`: an integral point `(x, y)` (`‖x‖ ≤ 1`) lies in `H_p`
+`W_p = (x024AlgTwist q).baseChange ℚ_[p]`: an integral point `(x, y)` (`‖x‖ ≤ 1`) lies in `H_p`
 whenever `3 * x_bar ^ 2 - 2 * q_bar * x_bar - 4 * q_bar ^ 2 ≠ 0` in `IsLocalRing.ResidueField ℤ_[p]`. -/
 theorem x024Twist_mem_nonsingularReduction_of_residue_dx {q p : ℕ}
     [hq : Fact q.Prime] [Fact p.Prime] (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
     letI : NeZero q := ⟨hq.1.ne_zero⟩
-    letI : WeierstrassCurve.IsMinimal ℤ_[p] ((x024Twist q).baseChange ℚ_[p]) :=
+    letI : WeierstrassCurve.IsMinimal ℤ_[p] ((x024AlgTwist q).baseChange ℚ_[p]) :=
       (x024Twist_isGlobalMinimalModel q hq2 hq3).2 p
-    ∀ {x y : ℚ_[p]} (h : ((x024Twist q).baseChange ℚ_[p]).toAffine.Nonsingular x y)
+    ∀ {x y : ℚ_[p]} (h : ((x024AlgTwist q).baseChange ℚ_[p]).toAffine.Nonsingular x y)
       (hx_le : ‖x‖ ≤ 1),
       3 * (IsLocalRing.residue ℤ_[p] (⟨x, hx_le⟩ : ℤ_[p])) ^ 2 -
         2 * IsLocalRing.residue ℤ_[p] (q : ℤ_[p]) *
           IsLocalRing.residue ℤ_[p] (⟨x, hx_le⟩ : ℤ_[p]) -
         4 * (IsLocalRing.residue ℤ_[p] (q : ℤ_[p])) ^ 2 ≠ 0 →
       Point.some x y h ∈
-        nonsingularReductionSubgroup ℤ_[p] ((x024Twist q).baseChange ℚ_[p]) := by
+        nonsingularReductionSubgroup ℤ_[p] ((x024AlgTwist q).baseChange ℚ_[p]) := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
-  let W_p : WeierstrassCurve ℚ_[p] := (x024Twist q).baseChange ℚ_[p]
+  let W_p : WeierstrassCurve ℚ_[p] := (x024AlgTwist q).baseChange ℚ_[p]
   let _ : WeierstrassCurve.IsMinimal ℤ_[p] W_p :=
     (x024Twist_isGlobalMinimalModel q hq2 hq3).2 p
   have _ : WeierstrassCurve.IsIntegral ℤ_[p] W_p := inferInstance
@@ -2673,16 +2671,16 @@ theorem x024Twist_mem_nonsingularReduction_of_residue_dx {q p : ℕ}
 theorem x024Twist_torsion_not_mem_nonsingularReduction {q p : ℕ}
     [hq : Fact q.Prime] [Fact p.Prime] (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
     letI : NeZero q := ⟨hq.1.ne_zero⟩
-    letI : WeierstrassCurve.IsMinimal ℤ_[p] ((x024Twist q).baseChange ℚ_[p]) :=
+    letI : WeierstrassCurve.IsMinimal ℤ_[p] ((x024AlgTwist q).baseChange ℚ_[p]) :=
       (x024Twist_isGlobalMinimalModel q hq2 hq3).2 p
-    ∀ (e₀ : ℤ_[p]) (h : ((x024Twist q).baseChange ℚ_[p]).toAffine.Nonsingular (e₀ : ℚ_[p]) 0),
+    ∀ (e₀ : ℤ_[p]) (h : ((x024AlgTwist q).baseChange ℚ_[p]).toAffine.Nonsingular (e₀ : ℚ_[p]) 0),
       3 * (IsLocalRing.residue ℤ_[p] e₀) ^ 2 -
         2 * IsLocalRing.residue ℤ_[p] (q : ℤ_[p]) * IsLocalRing.residue ℤ_[p] e₀ -
         4 * (IsLocalRing.residue ℤ_[p] (q : ℤ_[p])) ^ 2 = 0 →
       Point.some (e₀ : ℚ_[p]) 0 h ∉
-        nonsingularReductionSubgroup ℤ_[p] ((x024Twist q).baseChange ℚ_[p]) := by
+        nonsingularReductionSubgroup ℤ_[p] ((x024AlgTwist q).baseChange ℚ_[p]) := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
-  let W_p : WeierstrassCurve ℚ_[p] := (x024Twist q).baseChange ℚ_[p]
+  let W_p : WeierstrassCurve ℚ_[p] := (x024AlgTwist q).baseChange ℚ_[p]
   let _ : WeierstrassCurve.IsMinimal ℤ_[p] W_p :=
     (x024Twist_isGlobalMinimalModel q hq2 hq3).2 p
   obtain ⟨_, hbar⟩ := x024Twist_padic_coeffs_and_reduction q p hq2 hq3
@@ -2708,15 +2706,15 @@ theorem x024Twist_torsion_not_mem_nonsingularReduction {q p : ℕ}
       rw [hbar.1, hbar.2.2.1, map_zero]
       ring
 
-/-- At every prime `p ∉ {2, 3, q}`, `x024Twist q` has good reduction and
-`localTamagawaNumber (x024Twist q) p = 1`. -/
+/-- At every prime `p ∉ {2, 3, q}`, `x024AlgTwist q` has good reduction and
+`localTamagawaNumber (x024AlgTwist q) p = 1`. -/
 theorem x024Twist_localTamagawaNumber_of_not_bad {q : ℕ} [hq : Fact q.Prime]
     (hq2 : q ≠ 2) (hq3 : q ≠ 3)
     (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hpq : p ≠ q) :
-    localTamagawaNumber (x024Twist q) p = 1 := by
+    localTamagawaNumber (x024AlgTwist q) p = 1 := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   refine localTamagawaNumber_eq_one_of_not_dvd_Δ (x024Twist_isGlobalMinimalModel q hq2 hq3) p
-    (Δ₀ := 2304 * (q : ℤ) ^ 6) (by rw [x024Twist_Δ]; push_cast; rfl) ?_
+    (Δ₀ := 2304 * (q : ℤ) ^ 6) (by rw [x024AlgTwist_Δ]; push_cast; rfl) ?_
   intro hdvd
   have hnat : p ∣ ((2304 * (q : ℤ) ^ 6 : ℤ)).natAbs := Int.natCast_dvd.mp hdvd
   have hnatAbs : ((2304 * (q : ℤ) ^ 6 : ℤ)).natAbs = 2 ^ 8 * 3 ^ 2 * q ^ 6 := by
@@ -2735,17 +2733,17 @@ theorem x024Twist_localTamagawaNumber_of_not_bad {q : ℕ} [hq : Fact q.Prime]
   · exact hpq ((hq.1.eq_one_or_self_of_dvd p
       (hp.1.dvd_of_dvd_pow hdq)).resolve_left hp.1.ne_one)
 
-/-- **Exact `2`-Adic Local Tamagawa Number `c_2(x024Twist q) = 2` (`q` prime, `q % 8 = 5`)**. -/
+/-- **Exact `2`-Adic Local Tamagawa Number `c_2(x024AlgTwist q) = 2` (`q` prime, `q % 8 = 5`)**. -/
 theorem x024Twist_localTamagawaNumber_two {q : ℕ} [hq : Fact q.Prime] (hq24 : q % 24 = 5) :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    localTamagawaNumber (x024Twist q) 2 = 2 := by
+    localTamagawaNumber (x024AlgTwist q) 2 = 2 := by
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq2 : q ≠ 2 := by omega
   have hq3 : q ≠ 3 := by omega
   have hq8 : q % 8 = 5 := by omega
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   have hmin := x024Twist_isGlobalMinimalModel q hq2 hq3
-  let W₂ : WeierstrassCurve ℚ_[2] := (x024Twist q).baseChange ℚ_[2]
+  let W₂ : WeierstrassCurve ℚ_[2] := (x024AlgTwist q).baseChange ℚ_[2]
   let _ : WeierstrassCurve.IsMinimal ℤ_[2] W₂ := hmin.2 2
   have _ : W₂.IsElliptic :=
     cubicTwoTorsionCurve_baseChange_isElliptic
@@ -2910,15 +2908,15 @@ theorem x024Twist_localTamagawaNumber_two {q : ℕ} [hq : Fact q.Prime] (hq24 : 
   rw [← Nat.card_congr (Equiv.ofBijective f_bool hf_bij)]
   simp
 
-/-- **Exact `3`-Adic Local Tamagawa Number `c_3(x024Twist q) = 2` (`q` prime, `q ≠ 2, 3`)**. -/
+/-- **Exact `3`-Adic Local Tamagawa Number `c_3(x024AlgTwist q) = 2` (`q` prime, `q ≠ 2, 3`)**. -/
 theorem x024Twist_localTamagawaNumber_three {q : ℕ} [hq : Fact q.Prime]
     (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
     letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    localTamagawaNumber (x024Twist q) 3 = 2 := by
+    localTamagawaNumber (x024AlgTwist q) 3 = 2 := by
   let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   have hmin := x024Twist_isGlobalMinimalModel q hq2 hq3
-  let W₃ : WeierstrassCurve ℚ_[3] := (x024Twist q).baseChange ℚ_[3]
+  let W₃ : WeierstrassCurve ℚ_[3] := (x024AlgTwist q).baseChange ℚ_[3]
   let _ : WeierstrassCurve.IsMinimal ℤ_[3] W₃ := hmin.2 3
   have _ : W₃.IsElliptic :=
     cubicTwoTorsionCurve_baseChange_isElliptic
@@ -3065,14 +3063,14 @@ theorem x024Twist_localTamagawaNumber_three {q : ℕ} [hq : Fact q.Prime]
   rw [← Nat.card_congr (Equiv.ofBijective f_bool hf_bij)]
   simp
 
-/-- **Exact `q`-Adic Local Tamagawa Number `c_q(x024Twist q) = 4` (`q` prime, `q ≠ 2, 3`,
+/-- **Exact `q`-Adic Local Tamagawa Number `c_q(x024AlgTwist q) = 4` (`q` prime, `q ≠ 2, 3`,
 Kodaira Type `I_0^*` split)**. -/
 theorem x024Twist_localTamagawaNumber_self {q : ℕ} [hq : Fact q.Prime]
     (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
-    localTamagawaNumber (x024Twist q) q = 4 := by
+    localTamagawaNumber (x024AlgTwist q) q = 4 := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   have hmin := x024Twist_isGlobalMinimalModel q hq2 hq3
-  let W_q : WeierstrassCurve ℚ_[q] := (x024Twist q).baseChange ℚ_[q]
+  let W_q : WeierstrassCurve ℚ_[q] := (x024AlgTwist q).baseChange ℚ_[q]
   let _ : WeierstrassCurve.IsMinimal ℤ_[q] W_q := hmin.2 q
   have _ : W_q.IsElliptic :=
     cubicTwoTorsionCurve_baseChange_isElliptic
@@ -3478,9 +3476,9 @@ theorem x024Twist_localTamagawaNumber_self {q : ℕ} [hq : Fact q.Prime]
   rw [← Nat.card_congr (Equiv.ofBijective f4 hf4_bij)]
   simp
 
-/-- **Exact Global Tamagawa Product of `x024Twist q` (`∏_p c_p = 16` for `q` prime, `q % 24 = 5`)**. -/
+/-- **Exact Global Tamagawa Product of `x024AlgTwist q` (`∏_p c_p = 16` for `q` prime, `q % 24 = 5`)**. -/
 theorem x024Twist_globalTamagawaProduct {q : ℕ} [hq : Fact q.Prime] (hq24 : q % 24 = 5) :
-    globalTamagawaProduct (x024Twist q) = 16 := by
+    globalTamagawaProduct (x024AlgTwist q) = 16 := by
   classical
   have hq2 : q ≠ 2 := by omega
   have hq3 : q ≠ 3 := by omega
@@ -3492,7 +3490,7 @@ theorem x024Twist_globalTamagawaProduct {q : ℕ} [hq : Fact q.Prime] (hq24 : q 
   have h3_ne_q : p₃ ≠ p_q := fun h ↦ hq3.symm (congrArg Subtype.val h)
   have hsupp :
       (Function.mulSupport fun p : Nat.Primes ↦
-        @localTamagawaNumber (x024Twist q) p.1 ⟨p.2⟩) ⊆ ({p₂, p₃, p_q} : Finset Nat.Primes) := by
+        @localTamagawaNumber (x024AlgTwist q) p.1 ⟨p.2⟩) ⊆ ({p₂, p₃, p_q} : Finset Nat.Primes) := by
     intro p hp
     rw [Function.mem_mulSupport] at hp
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
@@ -3504,7 +3502,7 @@ theorem x024Twist_globalTamagawaProduct {q : ℕ} [hq : Fact q.Prime] (hq24 : q 
       (fun h2 ↦ hnot.1 (Subtype.ext h2))
       (fun h3 ↦ hnot.2.1 (Subtype.ext h3))
       (fun hq' ↦ hnot.2.2 (Subtype.ext hq')))
-  rw [globalTamagawaProduct_eq_finset_prod (x024Twist q) hsupp,
+  rw [globalTamagawaProduct_eq_finset_prod (x024AlgTwist q) hsupp,
     Finset.prod_insert (by simp [h2_ne_3, h2_ne_q]),
     Finset.prod_insert (by simp [h3_ne_q]),
     Finset.prod_singleton,
@@ -3513,11 +3511,11 @@ theorem x024Twist_globalTamagawaProduct {q : ℕ} [hq : Fact q.Prime] (hq24 : q 
     x024Twist_localTamagawaNumber_self hq2 hq3]
   norm_num
 
-/-- **Exact BSD Arithmetic Factor of `x024Twist q` (`q` prime, `q % 24 = 5`)**:
-Because `globalTamagawaProduct (x024Twist q) = 16` and `(torsionCard (x024Twist q))² = 4² = 16`
-cancel identically, `bsdArithmeticFactor (x024Twist q) = shaCard (x024Twist q)`. -/
+/-- **Exact BSD Arithmetic Factor of `x024AlgTwist q` (`q` prime, `q % 24 = 5`)**:
+Because `globalTamagawaProduct (x024AlgTwist q) = 16` and `(torsionCard (x024AlgTwist q))² = 4² = 16`
+cancel identically, `bsdArithmeticFactor (x024AlgTwist q) = shaCard (x024AlgTwist q)`. -/
 theorem x024Twist_bsdArithmeticFactor {q : ℕ} [hq : Fact q.Prime] (hq24 : q % 24 = 5) :
-    bsdArithmeticFactor (x024Twist q) = (shaCard (x024Twist q) : ℚ) := by
+    bsdArithmeticFactor (x024AlgTwist q) = (shaCard (x024AlgTwist q) : ℚ) := by
   unfold bsdArithmeticFactor
   rw [x024Twist_globalTamagawaProduct hq24, x024Twist_torsionCard (by omega)]
   push_cast
@@ -3526,27 +3524,27 @@ theorem x024Twist_bsdArithmeticFactor {q : ℕ} [hq : Fact q.Prime] (hq24 : q % 
 /-- **Unconditional `2`-Part Strong BSD Reduction on the Infinite Non-CM Full-Rational-`2`-Torsion
 Twist Family `X₀(24)^{(q)}` (`q` prime, `q % 24 = 5`)**:
 For every prime `q` with `q % 24 = 5`:
-1. `Finite (ellipticShaPPrimary (x024Twist q) 2)` and
-   `Nat.card (ellipticShaPPrimary (x024Twist q) 2) = 1` hold unconditionally (with zero global
+1. `Finite (ellipticShaPPrimary (x024AlgTwist q) 2)` and
+   `Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1` hold unconditionally (with zero global
    finiteness assumption on `Ш`);
 2. the `2`-adic arithmetic BSD exponent
    `v₂(#Ш[2^∞]) + v₂(∏_ℓ c_ℓ) - 2 · v₂(#E(ℚ)_tors) = 0 + 4 - 2 · 2 = 0` vanishes identically; and
 3. for any analytic leading-coefficient ratio `q_an ∈ ℚ`,
-   `StrongBsdAtPrimeFor (x024Twist q) q_an 2 ↔ padicValRat 2 q_an = 0`. -/
+   `StrongBsdAtPrimeFor (x024AlgTwist q) q_an 2 ↔ padicValRat 2 q_an = 0`. -/
 theorem x024Twist_strongBsdAtPrimeFor_two_iff (q : ℕ) [hq : Fact q.Prime]
     (hq24 : q % 24 = 5) (q_an : ℚ) :
     letI : NeZero q := ⟨hq.1.ne_zero⟩
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    (Finite (ellipticShaPPrimary (x024Twist q) 2) ∧
-      Nat.card (ellipticShaPPrimary (x024Twist q) 2) = 1) ∧
-    (StrongBsdAtPrimeFor (x024Twist q) q_an 2 ↔ padicValRat 2 q_an = 0) := by
+    (Finite (ellipticShaPPrimary (x024AlgTwist q) 2) ∧
+      Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1) ∧
+    (StrongBsdAtPrimeFor (x024AlgTwist q) q_an 2 ↔ padicValRat 2 q_an = 0) := by
   let _ : NeZero q := ⟨hq.1.ne_zero⟩
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdesc := x024Twist_twoSelmer_shaTwo_rankZero q hq24
-  have hsha_fin : Finite (ellipticShaPPrimary (x024Twist q) 2) := hdesc.2.2.2.2.1
-  have hsha_card1 : Nat.card (ellipticShaPPrimary (x024Twist q) 2) = 1 := hdesc.2.2.2.2.2.1
-  have htam : globalTamagawaProduct (x024Twist q) = 16 := x024Twist_globalTamagawaProduct hq24
-  have htors : torsionCard (x024Twist q) = 4 := x024Twist_torsionCard (by omega)
+  have hsha_fin : Finite (ellipticShaPPrimary (x024AlgTwist q) 2) := hdesc.2.2.2.2.1
+  have hsha_card1 : Nat.card (ellipticShaPPrimary (x024AlgTwist q) 2) = 1 := hdesc.2.2.2.2.2.1
+  have htam : globalTamagawaProduct (x024AlgTwist q) = 16 := x024Twist_globalTamagawaProduct hq24
+  have htors : torsionCard (x024AlgTwist q) = 4 := x024Twist_torsionCard (by omega)
   have hv_tam : padicValNat 2 (16 : ℕ) = 4 := by
     have : (16 : ℕ) = 2 ^ 4 := by norm_num
     rw [this, padicValNat.prime_pow]
@@ -3561,6 +3559,81 @@ theorem x024Twist_strongBsdAtPrimeFor_two_iff (q : ℕ) [hq : Fact q.Prime]
   constructor
   · rintro ⟨_, hval⟩; push_cast at hval; linarith
   · intro hval; refine ⟨hsha_fin, ?_⟩; push_cast; linarith
+
+
+/-- Canonical additive isomorphism `ellipticSelmer W hm ≃+ classicalCompletionSelmer W hm` induced by
+`ellipticSelmer_eq_classicalCompletionSelmer`. -/
+def ellipticSelmerCompletionEquiv (W : WeierstrassCurve ℚ) [W.IsElliptic]
+    {m : ℕ} (hm : 0 < m) :
+    ellipticSelmer W hm ≃+ classicalCompletionSelmer W hm where
+  toFun s := ⟨s.1, (ellipticSelmer_eq_classicalCompletionSelmer W hm) ▸ s.2⟩
+  invFun s := ⟨s.1, (ellipticSelmer_eq_classicalCompletionSelmer W hm).symm ▸ s.2⟩
+  left_inv s := by ext; rfl
+  right_inv s := by ext; rfl
+  map_add' s₁ s₂ := by ext; rfl
+
+/-- Canonical additive isomorphism between `ellipticShaPPrimary W p` (`Ш(W/ℚ)[p^∞]`) and the
+`p`-primary subgroup of the classical completion-closure Tate–Shafarevich group
+`classicalCompletionTateShafarevich W` across `ℝ` and all `ℚ_[ℓ]`. -/
+def ellipticShaPPrimaryCompletionEquiv (W : WeierstrassCurve ℚ) [W.IsElliptic] (p : ℕ) :
+    ellipticShaPPrimary W p ≃+ pPrimarySubgroup (classicalCompletionTateShafarevich W) p where
+  toFun x :=
+    ⟨⟨x.1.1, (ellipticTateShafarevich_eq_classicalCompletionTateShafarevich W) ▸ x.1.2⟩,
+      let ⟨k, hk⟩ := x.2
+      ⟨k, Subtype.ext (show (p ^ k) • x.1.1 = 0 from congrArg Subtype.val hk)⟩⟩
+  invFun y :=
+    ⟨⟨y.1.1, (ellipticTateShafarevich_eq_classicalCompletionTateShafarevich W).symm ▸ y.1.2⟩,
+      let ⟨k, hk⟩ := y.2
+      ⟨k, Subtype.ext (show (p ^ k) • y.1.1 = 0 from congrArg Subtype.val hk)⟩⟩
+  left_inv x := by ext; rfl
+  right_inv y := by ext; rfl
+  map_add' x y := by ext; rfl
+
+/-- **Unconditional Classical Completion-Closure `2`-Selmer & `Ш^{\mathrm{comp}}[2^∞] = 0` Fidelity
+on the Non-CM Full-Rational-`2`-Torsion Twist Family `X₀(24)^{(q)}` (`q` prime, `q % 24 = 5`)**:
+Both `classicalCompletionSelmer (x024AlgTwist q) two_pos` (defined via `W(AlgebraicClosure ℝ)` and
+`W(AlgebraicClosure ℚ_[ℓ])` across all completions) and
+`pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2` have exact orders `4`
+and `1` unconditionally. -/
+theorem x024Twist_classicalCompletionSelmer_and_shaTwo (q : ℕ) [hq : Fact q.Prime]
+    (hq24 : q % 24 = 5) :
+    letI : NeZero q := ⟨hq.1.ne_zero⟩
+    Finite (classicalCompletionSelmer (x024AlgTwist q) two_pos) ∧
+    Nat.card (classicalCompletionSelmer (x024AlgTwist q) two_pos) = 4 ∧
+    pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2 = ⊥ ∧
+    Finite (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) ∧
+    Nat.card (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 1 := by
+  let _ : NeZero q := ⟨hq.1.ne_zero⟩
+  have hdesc := x024Twist_twoSelmer_shaTwo_rankZero q hq24
+  let eSel := ellipticSelmerCompletionEquiv (x024AlgTwist q) two_pos
+  let eSha := ellipticShaPPrimaryCompletionEquiv (x024AlgTwist q) 2
+  have _ : Finite (ellipticSelmer (x024AlgTwist q) two_pos) := hdesc.1
+  have _ : Finite (ellipticShaPPrimary (x024AlgTwist q) 2) := hdesc.2.2.2.2.1
+  have hsel_fin : Finite (classicalCompletionSelmer (x024AlgTwist q) two_pos) :=
+    Finite.of_equiv _ eSel.toEquiv
+  have hsel_card : Nat.card (classicalCompletionSelmer (x024AlgTwist q) two_pos) = 4 := by
+    rw [← Nat.card_congr eSel.toEquiv, hdesc.2.1]
+  have hsha_fin : Finite (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) :=
+    Finite.of_equiv _ eSha.toEquiv
+  have hsha_card :
+      Nat.card (pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 1 := by
+    rw [← Nat.card_congr eSha.toEquiv, hdesc.2.2.2.2.2.1]
+  have hsha_bot :
+      pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2 = ⊥ := by
+    rw [eq_bot_iff]
+    intro x hx
+    let y : ellipticShaPPrimary (x024AlgTwist q) 2 := eSha.symm ⟨x, hx⟩
+    have hy : y = 0 := by
+      rcases y with ⟨y_val, hy_mem⟩
+      rw [hdesc.2.2.2.1, AddSubgroup.mem_bot] at hy_mem
+      exact Subtype.ext hy_mem
+    have hx0 : (⟨x, hx⟩ : pPrimarySubgroup (classicalCompletionTateShafarevich (x024AlgTwist q)) 2) = 0 := by
+      have happ := eSha.apply_symm_apply ⟨x, hx⟩
+      change eSha y = ⟨x, hx⟩ at happ
+      rw [hy, map_zero] at happ
+      exact happ.symm
+    exact AddSubgroup.mem_bot.mpr (congrArg Subtype.val hx0)
+  exact ⟨hsel_fin, hsel_card, hsha_bot, hsha_fin, hsha_card⟩
 
 end NonCmX024TwistTwoSelmerTamagawaAndTorsion
 
