@@ -87,6 +87,7 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
+| [Complexity/ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) | MIT | Shared division-free arithmetic gate DAGs; Brent's scalar-free expression evaluator with at most 2(n−1) gates and 4 log₂ n + 2(n−1)/p ticks on p positive processors |
 | [Complexity/FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) | MIT | Existing finite-stack machine simulation, polynomial-time composition, symbol mapping and encoding transport on Mathlib's `Turing.FinTM2` and `Turing.TM2ComputableInPolyTime` |
 
 ### Distributed Computing

@@ -13,6 +13,40 @@ Over a commutative ring `K`, evaluate a shared single-output circuit `c` at supp
 
 This module does not define the [different notion of a circuit in an algebraic matroid](../../Algebra/Polynomial/Circuit.lean).
 
+## Brent's finite-processor theorem
+
+[Brent.lean](Brent.lean) proves the division-free theorem in
+[R. P. Brent, J. ACM 21 (1974), §5, Theorem 2](https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf).
+For any addition/multiplication expression with `n` atom occurrences over a
+commutative ring, one shared circuit with at most **2(n−1) gates** can be
+evaluated on every **p ≥ 1 processors** in at most **4 log₂ n + 2(n−1)/p ticks**.
+The input values and processor count do not change the circuit.
+
+* `Brent.finiteProcessorEvaluation` proves [the exact specification](BrentEvaluation.lean):
+  the circuit computes the same formal polynomial and can use only the names occurring
+  **syntactically** in the source, even when ring cancellation erases an input.
+  [Atom reindexing](BrentEvaluation.lean) preserves all gate indices, wires and timings.
+* `Brent.evaluate_supplied` connects the same circuit and schedules to the original
+  standard Lean `Expr.denote` on every supplied context. The cost is arithmetic
+  evaluation, not parsing, compilation, communication or bit complexity.
+* [Processor schedules](ProcessorSchedule.lean) check both actual predecessor wires
+  and distinct processor slots. [Layer batching](LayerScheduling.lean) proves
+  `u p ≤ m + (p−1)t` for `m` gates in `t` unrestricted layers.
+* The construction follows [Brent 1973, Theorems 2.1 and 4.1](https://maths-people.anu.edu.au/~brent/pd/rpb018i.pdf):
+  [value and marked-path cuts](BrentDecomposition.lean), [integer timing margins](BrentTimeBudget.lean),
+  [clock-preserving gate extensions](BrentProgram.lean), [tagged affine coefficients and shared composition](BrentCoefficients.lean), and
+  [the base cases and bounded induction steps](BrentBalancedSteps.lean). The outer multiplier
+  times the side value is one gate wire used by both outputs; zero and one coefficients
+  are tags, not free external scalar inputs.
+
+```lean
+import TruthMines.Core.Complexity.ArithmeticCircuit.Brent
+
+open TruthMines.Core.Complexity.DivisionFree.Brent
+#check finiteProcessorEvaluation
+#check evaluate_supplied
+```
+
 ## Migration from the tensor application
 
 Formerly the declarations were under `TruthMines.TetrahedronCircuitExponent` after importing
