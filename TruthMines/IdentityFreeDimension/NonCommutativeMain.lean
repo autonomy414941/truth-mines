@@ -23,8 +23,9 @@ Write `d = k + 2`.  The statements proved here are:
 * `noncommutative_dimension`: the same statements for multilinear identities over an arbitrary
   field.
 
-The hypothesis `m * choose m d < catalan (d - 1)` holds for `m ≤ d - 1`, and more generally as
-soon as `2 * d ^ 2 * 2 ^ m < 4 ^ (d - 1)` (`exists_multilinear_identity_of_two_pow_lt`).  So an
+The hypothesis `m * choose m d < catalan (d - 1)` holds for `m ≤ d - 1`
+(`mul_choose_lt_catalan_of_le`), and more generally as soon as
+`2 * d ^ 2 * 2 ^ m < 4 ^ (d - 1)` (`exists_multilinear_identity_of_two_pow_lt`).  So an
 algebra over a field without identities of degree `≤ d`, unital or not, has dimension at least
 L(d), the least `m` with `m * choose m d ≥ catalan (d - 1)`, and L(d) `≥ 2 d - 2 log₂ d - 3`.
 The values of L(d) are `1, 2, 3, 5, 6, 7, 9, 10, 12, 14` for `d = 1, …, 10`; the closed form
@@ -61,8 +62,8 @@ has dimension `3 (k + 1) = 3 (d - 1)`, its unital hull has dimension `3 (k + 1) 
 commutativity) whose monomials have degree at most `k + 2` and which vanishes identically on one
 of them is zero.  On the other hand, every `K`-algebra of dimension `m`, unital or not, with
 `m * choose m d < catalan (d - 1)` satisfies a non-zero multilinear identity of degree
-`d = k + 2`; this covers `m ≤ d - 1` and every `m` with `2 * d ^ 2 * 2 ^ m < 4 ^ (d - 1)`
-(`mul_choose_lt_catalan`). -/
+`d = k + 2`; this covers `m ≤ d - 1` (`mul_choose_lt_catalan_of_le`) and every `m` with
+`2 * d ^ 2 * 2 ^ m < 4 ^ (d - 1)` (`mul_choose_lt_catalan`). -/
 theorem noncommutative_dimension_of_infinite (K : Type u) [Field K] [Infinite K] (k : ℕ) :
     Module.finrank K (T (k + 1) K) = 3 * (k + 1) ∧
     (∀ (X : Type x) (f : FreeNonUnitalNonAssocAlgebra K X),

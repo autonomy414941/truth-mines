@@ -22,7 +22,8 @@ linearly independent, and each of them induces on an algebra `A` of dimension `m
 So an algebra over a field without identities of degree `≤ d` has dimension at least the least
 `m` with `m * choose m d ≥ catalan (d - 1)`, which is `1, 2, 3, 5, 6, 7, 9, 10, 12, 14` for
 `d = 1, …, 10`, and at least `2 d - 2 log₂ d - 3`.  The closed form is weaker: it exceeds `d`
-only from `d = 10` on.  For `m ≤ d - 1` the binomial coefficient vanishes.
+only from `d = 10` on.  For `m ≤ d - 1` the binomial coefficient vanishes
+(`mul_choose_lt_catalan_of_le`).
 
 Here `d = n + 1`, and shapes are the trees of `BinaryTree.treesOfNumNodesEq n`.
 -/
@@ -336,19 +337,28 @@ theorem choose_mul_two_pow_le (n : ℕ) : ∀ t m : ℕ, m + t = 2 * n →
       _ ≤ (m + 1).choose (n + 1) * 2 ^ t := Nat.mul_le_mul_right _ h1
       _ ≤ (2 * n).choose (n + 1) := h2
 
+theorem catalan_pos (n : ℕ) : 0 < catalan n := by
+  have hcat : (n + 1) * catalan n = n.centralBinom := succ_mul_catalan_eq_centralBinom n
+  rcases Nat.eq_zero_or_pos (catalan n) with h0 | h0
+  · rw [h0, mul_zero] at hcat
+    exact absurd hcat.symm (Nat.centralBinom_ne_zero n)
+  · exact h0
+
+/-- The inequality `m * choose m (n + 1) < catalan n` holds for `m ≤ n`: the binomial coefficient
+vanishes. -/
+theorem mul_choose_lt_catalan_of_le {m n : ℕ} (h : m ≤ n) :
+    m * m.choose (n + 1) < catalan n := by
+  rw [Nat.choose_eq_zero_of_lt (Nat.lt_succ_of_le h), mul_zero]
+  exact catalan_pos n
+
 /-- The inequality `m * choose m (n + 1) < catalan n` holds as soon as
 `2 * (n + 1) ^ 2 * 2 ^ m < 4 ^ n`. -/
 theorem mul_choose_lt_catalan {m n : ℕ} (h : 2 * (n + 1) ^ 2 * 2 ^ m < 4 ^ n) :
     m * m.choose (n + 1) < catalan n := by
   have hcat : (n + 1) * catalan n = n.centralBinom := succ_mul_catalan_eq_centralBinom n
-  have hpos : 0 < catalan n := by
-    rcases Nat.eq_zero_or_pos (catalan n) with h0 | h0
-    · rw [h0, mul_zero] at hcat
-      exact absurd hcat.symm (Nat.centralBinom_ne_zero n)
-    · exact h0
+  have hpos : 0 < catalan n := catalan_pos n
   rcases Nat.lt_or_ge m (n + 1) with hm | hm
-  · rw [Nat.choose_eq_zero_of_lt hm, mul_zero]
-    exact hpos
+  · exact mul_choose_lt_catalan_of_le (Nat.lt_succ_iff.mp hm)
   · have h4 : (4 : ℕ) ^ n = 2 ^ (2 * n) := by
       rw [pow_mul]
       norm_num

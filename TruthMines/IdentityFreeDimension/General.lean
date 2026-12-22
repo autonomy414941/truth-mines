@@ -119,16 +119,18 @@ theorem sum_sc_lab_eq_zero [Infinite K] (hk : 0 < k) {f : FreeNonUnitalNonAssocA
   refine Finset.sum_congr rfl fun t _ => ?_
   ring
 
-/-- The canonical annotation of a tree with at most `k` internal nodes is a labelling by
-`range k`. -/
+/-- For `k ≥ 1`, the canonical annotation of a tree with at most `k` internal nodes is a
+labelling by `range k`. -/
 theorem ann_mem_lab (hk : 0 < k) {T : FreeMagma X} (hT : ni T ≤ k) :
     ann T 0 0 ∈ lab (range k) T := by
   refine mem_lab.mpr ⟨tmap_fst_ann T 0 0, fun p hp => ?_⟩
   rw [Finset.mem_range]
   rcases ann_snd_mem T 0 0 p hp with h | h <;> omega
 
-/-- The coefficients of every commutativity class sum to zero, as soon as for every class met by
-`f` the number of labellings equivalent to the canonical annotation is non-zero in `K`. -/
+/-- Let `K` be an infinite field, `k ≥ 1`, and `f` an identity of `W k K` all of whose monomials
+have at most `k` internal nodes.  If for every commutativity class met by `f` the number of
+labellings equivalent to the canonical annotation is non-zero in `K`, then the coefficients of
+`f` on every commutativity class of trees with at most `k` internal nodes sum to zero. -/
 theorem classSum_eq_zero_of_card_ne_zero [Infinite K] [DecidableRel (CommRel (α := X))]
     [DecidableRel (CommRel (α := X × ℕ))]
     (hk : 0 < k) {f : FreeNonUnitalNonAssocAlgebra K X}
@@ -249,8 +251,9 @@ theorem classSum_eq_zero_of_card_ne_zero [Infinite K] [DecidableRel (CommRel (α
       rw [Finset.mem_filter] at hw
       exact absurd ⟨rep w, Finset.mem_image_of_mem _ hw.1, (rep_rel w).trans hw.2⟩ hex
 
-/-- The coefficients of every commutativity class sum to zero: the multiplicity is a power of two
-(`exists_card_commRel_lab`), hence invertible when `2 ≠ 0`. -/
+/-- Under the same hypotheses on `K`, `k` and `f`, and if `2 ≠ 0` in `K`, the coefficients of
+`f` on every commutativity class of trees with at most `k` internal nodes sum to zero: the
+multiplicity is a power of two (`exists_card_commRel_lab`), hence invertible. -/
 theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := X))]
     [DecidableRel (CommRel (α := X × ℕ))] (h2 : (2 : K) ≠ 0)
     (hk : 0 < k) {f : FreeNonUnitalNonAssocAlgebra K X}
