@@ -25,6 +25,13 @@ So an algebra over a field without identities of degree `≤ d` has dimension at
 only from `d = 10` on.  For `m ≤ d - 1` the binomial coefficient vanishes
 (`mul_choose_lt_catalan_of_le`).
 
+A count of the same kind over all multilinear polynomials is due to Malev and Pines
+(arXiv:2006.04517, Section 5): the `d ! * catalan (d - 1)` coefficients of a multilinear
+polynomial of degree `d` against `m ^ (d + 1)` linear equations, which gives a lower bound
+growing like `4 d / e`.  Restricting to alternating polynomials and alternating maps, as is done
+here, gives a bound growing like `2 d`.  The comparison is spelled out in
+`TruthMines.IdentityFreeDimension.NonCommutativeMain`.
+
 Here `d = n + 1`, and shapes are the trees of `BinaryTree.treesOfNumNodesEq n`.
 -/
 

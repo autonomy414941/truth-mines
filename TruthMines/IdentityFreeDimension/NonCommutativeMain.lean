@@ -36,14 +36,33 @@ without identities of degree `≤ d`, lies between L(d) and `3 d - 2` over every
 if no identity element is required, the upper bound is `3 (d - 1)`.  Over finite fields the
 upper bounds are proved for multilinear identities only.
 
-Before this, the lower bound `d - 1` was available: every algebra of dimension `≤ d - 2`
-satisfies the alternating caterpillar of degree `d`
-(`exists_multilinear_identity_of_finrank_le` in `TruthMines.IdentityFreeDimension.Main`, where
-its source is quoted), which is non-zero in the free non-associative algebra.
-
 The lower bound compares the `catalan (d - 1)` alternating polynomials of degree `d`, one for
 every planar tree shape, with the space of alternating `d`-linear maps `A ^ d → A`, of dimension
 `m * choose m d` (`TruthMines.IdentityFreeDimension.CatalanBound`).
+
+## Earlier lower bounds
+
+A linear lower bound was known.  The closest earlier one is the coefficient count of Malev and
+Pines (*The images of multilinear non-associative polynomials evaluated on a
+rock-paper-scissors algebra with unit over an arbitrary field*, arXiv:2006.04517, Section 5,
+"PI algebras"): a multilinear polynomial of degree `d` has `d ! * catalan (d - 1)`
+coefficients, and its vanishing on an algebra of dimension `m` is a system of `m ^ (d + 1)`
+linear equations in them, so every algebra of dimension `m` with
+`m ^ (d + 1) < d ! * catalan (d - 1)` satisfies a non-zero multilinear identity of degree `d`.
+The resulting lower bound, the least `m` with `m ^ (d + 1) ≥ d ! * catalan (d - 1)`, is
+`1, 2, 2, 3, 4, 5, 6, 7, 8, 9` for `d = 1, …, 10`, `21` for `d = 20` and `48` for `d = 40`; it
+grows like `4 d / e ≈ 1.47 d` and exceeds `d` only from `d = 18` on.  The bound L(d) proved
+here is `31` for `d = 20` and `69` for `d = 40` and grows like `2 d`.  So what is new in the
+lower bound is the constant `2` in place of `4 / e`, obtained by restricting the same kind of
+count to the polynomials that alternate in all variables, whose values are alternating maps.
+The count of Malev and Pines is quoted here, not formalised.
+
+Two elementary bounds are in `TruthMines.IdentityFreeDimension.Main`: every algebra of dimension
+`≤ d - 2` satisfies the alternating caterpillar of degree `d`
+(`exists_multilinear_identity_of_finrank_le`, where its source is quoted), which gives the lower
+bound `d - 1`; and for odd `d` every unital algebra of dimension `≤ d - 1` satisfies it as well
+(`exists_multilinear_identity_of_unital`), which gives the lower bound `d` for unital algebras
+and odd `d`.  Neither of them assumes commutativity.
 -/
 
 namespace TruthMines.IdentityFreeDimension
