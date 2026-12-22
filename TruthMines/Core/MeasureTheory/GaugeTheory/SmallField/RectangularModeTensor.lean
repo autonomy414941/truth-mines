@@ -126,27 +126,4 @@ noncomputable def rectangleModeEquiv {ι R : Type*} [Fintype ι] [DecidableEq ι
   · rw [← Matrix.mulVecLin_mul, rectangleTensor_mul]
     simp_rw [hQP, rectangleTensor_one, Matrix.mulVecLin_one]
 
-/-- Product of bases of functions in the separate coordinates. -/
-noncomputable def rectangleModeBasis {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
-    {s : ι → Type*} [∀ i, Fintype (s i)] [∀ i, DecidableEq (s i)] [DecidableEq (∀ i, s i)]
-    (B : ∀ i, Module.Basis (s i) R (s i → R)) : Module.Basis (∀ i, s i) R ((∀ i, s i) → R) :=
-  (Pi.basisFun R _).map (rectangleModeEquiv B)
-
-theorem rectangleModeBasis_apply {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
-    {s : ι → Type*} [∀ i, Fintype (s i)] [∀ i, DecidableEq (s i)] [DecidableEq (∀ i, s i)]
-    (B : ∀ i, Module.Basis (s i) R (s i → R)) (k x : ∀ i, s i) :
-    rectangleModeBasis B k x = ∏ i, B i (k i) (x i) := by
-  simp only [rectangleModeBasis, Module.Basis.map_apply, Pi.basisFun_apply,
-    rectangleModeEquiv, LinearEquiv.coe_ofLinearMap, Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
-  change (∏ i, LinearMap.toMatrix' (B i).equivFun.symm.toLinearMap (x i) (k i)) = _
-  apply Finset.prod_congr rfl
-  intro i _
-  rw [LinearMap.toMatrix'_apply]
-  have hb : (B i).equivFun.symm (Pi.single (k i) 1) = B i (k i) := by
-    apply (B i).equivFun.injective
-    rw [LinearEquiv.apply_symm_apply]
-    funext j
-    simp [Pi.single_apply, eq_comm]
-  exact congrFun hb (x i)
-
 end TruthMines.Core.MeasureTheory.GaugeTheory

@@ -17,13 +17,6 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 open Matrix
 open scoped Matrix BigOperators
 
-theorem boxCellModeTotal_nonneg (m : Fin 4 → ℕ) (hm : ∀ i, 0 < m i)
-    (s : Finset (Fin 4)) (k : BoxSite (boxCellSide m s)) : 0 ≤ boxCellModeTotal m hm s k := by
-  apply Finset.sum_nonneg
-  intro i _
-  rw [boxCoordinateModeValue_formula]
-  positivity
-
 /-- Only the scalar origin can have zero dispersion. -/
 theorem boxCellModeTotal_pos_of_direction (m : Fin 4 → ℕ) (hm : ∀ i, 0 < m i)
     (s : Finset (Fin 4)) (k : BoxSite (boxCellSide m s)) (a : Fin 4)
