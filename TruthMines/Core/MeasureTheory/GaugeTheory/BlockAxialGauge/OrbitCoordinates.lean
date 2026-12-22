@@ -66,19 +66,6 @@ theorem map_gaugeOrientation_invariant {G X Y : Type*}
       rw [← Measure.map_map hprod.measurable hT₂.measurable, hT₂.map_eq]
     _ = ν.prod (μ.map b) := hprod.map_eq
 
-/-- The ambient-field form of the orbit product law. Use
-`measurePreserving_gaugeOrbitHomeomorph` for the actual identity subtype. -/
-theorem map_gaugeCoordinate_and_section {G X : Type*}
-    [Group G] [MeasurableSpace G] [MeasurableMul₂ G] [MeasurableInv G]
-    [MeasurableSpace X] [MulAction G X] (hact : Measurable (fun p : G × X => p.1 • p.2))
-    (ν : Measure G) [IsProbabilityMeasure ν] [Measure.IsMulLeftInvariant ν] [Measure.IsInvInvariant ν]
-    (μ : Measure X) [IsFiniteMeasure μ] (a : X → G) (ha : Measurable a)
-    (heq : ∀ g x, a (g • x) = a x * g⁻¹)
-    (hm : ∀ g : G, MeasurePreserving (fun x : X => g • x) μ μ) :
-    μ.map (fun x => (a x, a x • x)) = ν.prod (μ.map (fun x => a x • x)) :=
-  map_gaugeOrientation_invariant hact ν μ a ha heq hm
-    (fun x => a x • x) (hact.comp (ha.prodMk measurable_id)) (normalization_smul_invariant a heq)
-
 section Topology
 
 variable {G X : Type*} [Group G] [MulAction G X]

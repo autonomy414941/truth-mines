@@ -389,16 +389,22 @@ site-dependent weights, including the uniform weights on exactly the active
 axes. `BlockContourData.ofCenters` uses the actual shortest signed periodic
 displacements (with the native tie choice) and `maximalCombContourData`
 provides the existing maximal axial comb as a concrete rooted instance.
-This is the real contour family of [Bałaban, CMP 109 (1987), pp. 252–255,
-(0.10)–(0.16)](https://projecteuclid.org/euclid.cmp/1104116842), not the complex
-analytic continuation or his regularized gauge-fixing kernel.
+These convenience constructors use the global half-period bound. For fixed
+blocks, `BlockContourData.rectangle_area` allows a volume-independent
+threshold using the actual within-block run lengths.
+This is the real contour family and its mean in [Bałaban, CMP 109 (1987),
+pp. 252–254, (0.10)–(0.11)](https://projecteuclid.org/euclid.cmp/1104116842),
+not the complex analytic continuation or the regularized gauge-fixing
+kernel of (0.14)–(0.16).
 
 `permutationAxialGaugeHomeomorph` gives exact coordinates on the actual
 restricted Wilson space, with inverse `(g,v) ↦ g⁻¹ • v`.
 `forestSlice_law_eq_map_chordWilsonLaw` identifies the ordinary pinned-forest
 law as the pushforward of the normalized Wilson Boltzmann density on chord
 Haar, restricted to the same curvature condition, via the existing
-`forestChordEmbed`. The forest and averaged slices are homeomorphic and
+`forestChordEmbed`. The theorem `basedForestCoordinate_eq_one_iff` identifies
+the forest identity slice with literal unit holonomies on every forest edge.
+The forest and averaged slices are homeomorphic and
 their induced Wilson laws are transported exactly.
 `measurePreserving_permutationAxialGaugeHomeomorph` gives independent Haar on
 the non-root site factors times the explicit averaged image of that chord law.
