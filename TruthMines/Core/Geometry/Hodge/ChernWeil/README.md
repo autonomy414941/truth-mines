@@ -140,6 +140,25 @@ isomorphism, or a statement about algebraic cycles. A separate Hodge
 comparison would need to connect the classes of holomorphic bundles to
 type `(k,k)` representatives.
 
+## Holomorphic first Chern type (comparison target)
+
+[HolomorphicBundleCharts.lean](HolomorphicBundleCharts.lean) restricts
+the native complex atlas and holomorphic bundle to the same underlying
+real geometry. [ChernConnectionLocal.lean](ChernConnectionLocal.lean)
+checks the local Chern curvature identity and affine gauge law, and
+[ChernGramMetric.lean](ChernGramMetric.lean) supplies the smooth
+invertible Hermitian Gram matrices of split frames.
+[HodgeCircleType.lean](HodgeCircleType.lean) states circle weights on
+genuine forms and identifies the two-form complex-structure test with
+circle weight zero.
+
+[HolomorphicFirstChernType.lean](HolomorphicFirstChernType.lean) states
+the still unproved global comparison: the existing first character
+component of a native holomorphic bundle has a closed representative
+of type (1,1). The comparison must glue local Chern forms and prove
+equality in the accepted de Rham quotient. It does not assert rational
+comparison or algebraic-cycle surjectivity.
+
 ## Related mechanization
 
 The [XuGo projection Chern–Weil family](https://github.com/euc-ai/xugo/tree/1f568911d77e/library/proofs/manifold/chern_weil)
