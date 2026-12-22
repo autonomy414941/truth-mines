@@ -593,3 +593,8 @@ time-zero field algebra with genuine Schwartz tests. They give an exact
 reflected integral and finite positive-time-window approximation; the
 [Wilson comparison](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
 uses the original thermodynamic Wilson law.
+
+[`WilsonBlockSpin/`](WilsonBlockSpin/README.md) gives the ordered lattice
+non-Abelian Stokes theorem and multi-scale action nonincrease for actual
+four-axis straight-link Wilson pushforwards, without assuming the
+effective law stays of Wilson form.
