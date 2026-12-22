@@ -78,6 +78,10 @@ theorem norm_le_of_sparse {N : ℕ} {R : Γ → Γ → Prop} (hR : Sparse N R) {
   rwa [op_ext hb] at hbn
 
 open Classical in
+/-- `d` is the diagonal operator with entries `f`. -/
+abbrev IsDiag (d : Op Γ) (f : Γ → ℂ) : Prop := ∀ x y, coef d x y = if x = y then f x else 0
+
+open Classical in
 theorem exists_diag (f : Γ → ℂ) {M : ℝ} (hM : 0 ≤ M) (hf : ∀ x, ‖f x‖ ≤ M) :
     ∃ b : Op Γ, (∀ x y, coef b x y = if x = y then f x else 0) ∧ ‖b‖ ≤ M := by
   have hs : Sparse 1 (fun x y : Γ => x = y) :=

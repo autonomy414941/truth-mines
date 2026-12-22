@@ -58,6 +58,15 @@ theorem Small.mul_right (hF : Small l F) (hG : Bdd G) : Small l fun i z => F i z
     _ < δ / (M + 1) * (M + 1) := by gcongr; exact hi z
     _ = δ := by field_simp
 
+theorem Small.mul_left (hF : Small l F) (hG : Bdd G) : Small l fun i z => G i z * F i z := by
+  obtain ⟨M, hM, h⟩ := hG
+  intro δ hδ
+  filter_upwards [hF (δ / (M + 1)) (by positivity)] with i hi z
+  calc ‖G i z * F i z‖ ≤ ‖G i z‖ * ‖F i z‖ := norm_mul_le _ _
+    _ ≤ (M + 1) * ‖F i z‖ := by gcongr; exact (h i z).trans (by linarith)
+    _ < (M + 1) * (δ / (M + 1)) := by gcongr; exact hi z
+    _ = δ := by field_simp
+
 theorem AsIn.of_sub_small (hF : AsIn l S F) (h : Small l fun i z => G i z - F i z) :
     AsIn l S G := by
   intro δ hδ
@@ -180,11 +189,14 @@ theorem small_comm {h : 𝓘 → A} {M : ℝ} (hM : 0 ≤ M) (hh : ∀ i, ‖h i
   · filter_upwards [hc a δ hδ] with i hi
     exact ⟨0, zero_mem _, by simpa using hi⟩
 
+omit [CompactSpace Z] in
 theorem Abs.asIn (hF : Abs l S F) : AsIn l S F := by simpa using hF.2 1
 
+omit [CompactSpace Z] in
 theorem Abs.add (hF : Abs l S F) (hG : Abs l S G) : Abs l S fun i z => F i z + G i z :=
   ⟨hF.1.add hG.1, fun x => by simpa only [mul_add] using (hF.2 x).add (hG.2 x)⟩
 
+omit [CompactSpace Z] in
 theorem Abs.neg (hF : Abs l S F) : Abs l S fun i z => -F i z :=
   ⟨hF.1.neg, fun x => by simpa only [mul_neg] using (hF.2 x).neg⟩
 
@@ -192,8 +204,14 @@ theorem Abs.const_mul (y : C(Z, A)) (hF : Abs l S F) : Abs l S fun i z => y z * 
   ⟨(Bdd.const y).mul hF.1, fun x => by
     simpa only [ContinuousMap.mul_apply, mul_assoc] using hF.2 (x * y)⟩
 
+theorem Abs.of_sub_small (hF : Abs l S F) (hG : Bdd G) (h : Small l fun i z => G i z - F i z) :
+    Abs l S G :=
+  ⟨hG, fun x => (hF.2 x).of_sub_small
+    (by simpa only [mul_sub] using h.mul_left (Bdd.const (𝓘 := 𝓘) x))⟩
+
 variable {Z : Type} [TopologicalSpace Z] [CompactSpace Z] {F G : 𝓘 → Z → A} {h g : 𝓘 → A}
 
+omit [TopologicalSpace Z] [CompactSpace Z] in
 theorem Asym.bdd_h (H : Asym l h S g) : Bdd (Z := Z) fun i _ => h i :=
   ⟨1, zero_le_one, fun i _ => H.norm_le i⟩
 
@@ -229,6 +247,7 @@ theorem Asym.one_add_mul (H : Asym l h S g) (y : C(Z, A)) (hF : Abs l S F) :
     Abs l S fun i z => (1 + h i * y z) * F i z := by
   simpa only [_root_.one_add_mul, mul_assoc] using hF.add (H.h_mul (hF.const_mul y))
 
+omit [CompactSpace Z] in
 theorem norm_h_mul_le (H : Asym l h S g) {y : C(Z, A)} (hy : ∀ z, ‖y z‖ ≤ 1 / 2) (i : 𝓘) (z : Z) :
     ‖h i * y z‖ ≤ 1 / 2 :=
   (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _) (H.norm_le i)).trans (hy z))
