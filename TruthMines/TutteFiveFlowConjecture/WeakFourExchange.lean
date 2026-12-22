@@ -7,12 +7,12 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourShores
 Let `Z` mark the odd components of an even factor `F` of a loopless cubic graph as in
 `FactorMarks`.
 
-* `FactorMarks.exchange`: two isolated vertices of `F` joined by two paths of length three
-  whose middle edges are different edges of `F`, and whose end edges differ at both
-  isolated vertices, give an even factor with fewer isolated vertices and at most `Z.card`
-  odd components.
-* `FactorMarks.hasOddnessLe_of_two_edges`: if the four marks are matched by two edges
-  outside `F`, the graph has a 2-factor with at most four odd components.
+* `FactorMarks.exchange`: two different isolated vertices of `F` joined by two paths of
+  length three whose middle edges are different edges of `F`, and whose end edges differ
+  at both isolated vertices, give an even factor with fewer isolated vertices and at most
+  `Z.card` odd components.
+* `FactorMarks.hasOddnessLe_of_two_edges`: if `Z` consists of four marks that two edges
+  outside `F` match in pairs, the graph has a 2-factor with at most four odd components.
 -/
 
 set_option autoImplicit false
@@ -87,7 +87,7 @@ lemma eq_of_mem_compOf_of_isolated {v w : V}
     rw [Finset.card_eq_zero.mp h0] at hmem
     exact Finset.notMem_empty e hmem
 
-/-- A vertex meeting no edge of the factor is a mark. -/
+/-- With marks as in `FactorMarks`, a vertex meeting no edge of the factor is a mark. -/
 lemma FactorMarks.mem_of_isolated (fm : FactorMarks G F Z) {v : V}
     (h0 : (incidentEdges G v ∩ F).card = 0) : v ∈ Z := by
   have hK : compOf G F v = {v} := by
@@ -149,10 +149,11 @@ private lemma degree_exchange (hloop : ∀ e : E, G.src e ≠ G.dst e)
       j₁'.indicator hloop v, j₂.indicator hloop v, j₂'.indicator hloop v]
   omega
 
-/-- **Exchange.** Two isolated vertices of the factor joined by two paths of length three
-whose middle edges are different edges of the factor and whose end edges differ at both
-isolated vertices: replacing the two middle edges by the four end edges gives an even
-factor with fewer isolated vertices and no more odd components than marks. -/
+/-- **Exchange.** In a loopless cubic graph with marks as in `FactorMarks`, let two
+different isolated vertices of the factor be joined by two paths of length three whose
+middle edges are different edges of the factor and whose end edges differ at both isolated
+vertices. Replacing the two middle edges by the four end edges gives an even factor with
+fewer isolated vertices and no more odd components than marks. -/
 theorem FactorMarks.exchange (fm : FactorMarks G F Z) (hc : IsLooplessCubic G)
     {x y u₁ v₁ u₂ v₂ : V} {e₁ e₁' e₂ e₂' t₁ t₂ : E}
     (hx : (incidentEdges G x ∩ F).card = 0) (hy : (incidentEdges G y ∩ F).card = 0)
@@ -259,9 +260,11 @@ theorem FactorMarks.exchange (fm : FactorMarks G F Z) (hc : IsLooplessCubic G)
       rw [hdeg x] at h
       simp at h
 
-/-- **Two matched pairs of marks.** If two edges outside the factor match the four marks,
-the complement of the partial matching together with these two edges is a 2-factor in
-which every odd component contains a mark. -/
+/-- **Two matched pairs of marks.** In a loopless cubic graph with four marks as in
+`FactorMarks`, suppose two edges outside the factor match the marks in pairs. Then the
+graph has a 2-factor with at most four odd components. The partial matching together with
+the two edges is a perfect matching, and every odd component of its complement contains a
+mark. -/
 theorem FactorMarks.hasOddnessLe_of_two_edges (fm : FactorMarks G F Z)
     (hc : IsLooplessCubic G) {x₁ w₁ x₂ w₂ : V} {d₁ d₂ : E} (hs : Split Z x₁ w₁ x₂ w₂)
     (j₁ : Joins G d₁ x₁ w₁) (j₂ : Joins G d₂ x₂ w₂) (h₁ : d₁ ∉ F) (h₂ : d₂ ∉ F) :

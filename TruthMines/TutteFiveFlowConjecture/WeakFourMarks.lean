@@ -10,11 +10,14 @@ of `N` and an odd number of edges of `M`. An orientation of `M ∪ N` whose dive
 `±1` on the marks and zero elsewhere becomes, after reversing `N`, a marked signed
 assignment in the sense of `MarkedAssignment`.
 
+Both theorems below are for a loopless graph with `MarkData`.
 `MarkData.exists_assignment` realises a given split of the four marks into two pairs
 together with one requirement on each pair, when the marks are linked in `M ∪ N`, each
 requirement is `Valid`, so that a single demanded incidence does not fail alone, and the
 two requirements are not both single demanded incidences. Without the last condition the
-statement is false. `MarkData.exists_separated` treats marks that are not linked.
+statement is false. `MarkData.exists_separated` treats four marks that are not all
+linked: it gives a marked signed assignment and a vertex set, containing exactly one
+mark of each sign, whose boundary edges all carry zero.
 -/
 
 set_option autoImplicit false
@@ -26,7 +29,9 @@ open TruthMines.TutteFiveFlowUnitVectors
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
   {G : OrientedGraph V E} {M N : Finset E} {Z : Finset V} {a a' b b' : V}
 
-/-- Local shape of the marked subgraph `M ∪ N`. -/
+/-- Local shape of the marked subgraph `M ∪ N`: the edge sets `M` and `N` are disjoint, a
+mark meets no edge of `N` and an odd number of edges of `M`, and every other vertex meets
+exactly one edge of `M` and exactly one edge of `N`. -/
 structure MarkData (G : OrientedGraph V E) (M N : Finset E) (Z : Finset V) : Prop where
   disjoint : Disjoint M N
   mark : ∀ v ∈ Z, incidentEdges G v ∩ N = ∅ ∧ Odd (incidentEdges G v ∩ M).card
@@ -139,7 +144,9 @@ lemma Split.card_inter (hs : Split Z a a' b b') (W : Finset V) :
     Finset.sum_ite_eq W b' (fun _ => (1 : ℤ))]
 
 omit [Fintype V] in
-/-- The marks are the vertices of odd degree in `M ∪ N`. -/
+/-- In a loopless graph with `MarkData`, the marks are the vertices of odd degree in
+`M ∪ N`: the number of edges of `M ∪ N` leaving a vertex set has the parity of the number
+of marks inside. -/
 lemma MarkData.parity (md : MarkData G M N Z) (hloop : ∀ e : E, G.src e ≠ G.dst e)
     (W : Finset V) : Even ((cutEdges G W ∩ (M ∪ N)).card + (W ∩ Z).card) := by
   have hdeg := subgraph_degree_sum_eq_two_mul_internal_add_cut hloop (M ∪ N) W
@@ -213,7 +220,11 @@ lemma divergence_eq_sum_incident (hloop : ∀ e : E, G.src e ≠ G.dst e) (o : E
     have hs : G.src e ≠ v := fun h => hloop e (h.trans hd.symm)
     simp [valueAt, hs]
 
-/-- Reverse the matching part of an orientation of `M ∪ N`. -/
+/-- In a loopless graph with `MarkData` whose four marks are split into `a, a'` and
+`b, b'`, let `o` be a signed unit function supported on `M ∪ N` whose divergence is one at
+`a` and `a'`, minus one at `b` and `b'`, and zero elsewhere. Reversing `o` on `N` gives a
+marked signed assignment supported exactly on `M ∪ N` in which `a, a'` are positive and
+`b, b'` negative. -/
 theorem MarkData.exists_assignment_of_orientation (md : MarkData G M N Z)
     (hloop : ∀ e : E, G.src e ≠ G.dst e) (hs : Split Z a a' b b') {o : E → ℤ}
     (hu : ∀ e ∈ M ∪ N, o e = 1 ∨ o e = -1) (hz : ∀ e, e ∉ M ∪ N → o e = 0)
@@ -366,8 +377,9 @@ def Requirement.IsOne : Requirement V E → Prop
   | .one _ _ _ => True
   | _ => False
 
-/-- Side conditions for a requirement on the pair `a, a'` with opposite pair `b, b'`. A
-single demanded incidence must not fail alone. -/
+/-- Side conditions for a requirement on the pair `a, a'` with opposite pair `b, b'`.
+Every named edge lies in `H` and joins its mark to an unmarked vertex. A single demanded
+incidence is at `a` or at `a'` and does not fail alone in the sense of `Fail1`. -/
 def Requirement.Valid (G : OrientedGraph V E) (H : Finset E) (Z : Finset V) (a a' b b' : V) :
     Requirement V E → Prop
   | .none => True
@@ -406,7 +418,8 @@ private lemma agrees_neg {B : Finset V} {f o : E → ℤ} {m : V} {e : E} (hm : 
   simp only [hm, ↓reduceIte]
   rw [← hv, valueAt, valueAt, hf]
 
-/-- Requirements on the positive pair only. -/
+/-- The case of `MarkData.exists_assignment` with a requirement on the positive pair
+only. -/
 private theorem MarkData.exists_assignment_left (md : MarkData G M N Z)
     (hloop : ∀ e : E, G.src e ≠ G.dst e) (hs : Split Z a a' b b')
     (hconn : ∀ u ∈ Z, ∀ v ∈ Z, Linked G (M ∪ N) u v) (ρ : Requirement V E)
@@ -458,8 +471,8 @@ private theorem MarkData.exists_assignment_left (md : MarkData G M N Z)
     · exact Or.inl (agrees_pos h₁ (hfo e (md.notMem_of_joins hA hj)) hv)
     · exact Or.inr (agrees_pos h₂ (hfo e' (md.notMem_of_joins hA' hj')) hv)
 
-/-- A requirement on the positive pair together with two incidences on the negative
-pair. -/
+/-- The case of `MarkData.exists_assignment` with a requirement other than `none` on the
+positive pair and a requirement on two incidences on the negative pair. -/
 private theorem MarkData.exists_assignment_both (md : MarkData G M N Z)
     (hloop : ∀ e : E, G.src e ≠ G.dst e) (hs : Split Z a a' b b')
     (hconn : ∀ u ∈ Z, ∀ v ∈ Z, Linked G (M ∪ N) u v) (ρ : Requirement V E)
@@ -531,10 +544,10 @@ private theorem MarkData.exists_assignment_both (md : MarkData G M N Z)
       · exact Or.inl (agrees_neg h₃ (hfo f₁ (md.notMem_of_joins hB hjf₁)) hv')
       · exact Or.inr (agrees_neg h₄ (hfo f₂ (md.notMem_of_joins hB' hjf₂)) hv')
 
-/-- **Realising a split with requirements.** If the four marks are linked in `M ∪ N`,
-any split into two pairs is the sign pattern of a marked signed assignment supported
-exactly on `M ∪ N` which satisfies one valid requirement on each pair, provided the two
-requirements are not both single demanded incidences. -/
+/-- **Realising a split with requirements.** In a loopless graph with `MarkData`, if the
+four marks are linked in `M ∪ N`, any split into two pairs is the sign pattern of a marked
+signed assignment supported exactly on `M ∪ N` which satisfies one valid requirement on
+each pair, provided the two requirements are not both single demanded incidences. -/
 theorem MarkData.exists_assignment (md : MarkData G M N Z)
     (hloop : ∀ e : E, G.src e ≠ G.dst e) (hs : Split Z a a' b b')
     (hconn : ∀ u ∈ Z, ∀ v ∈ Z, Linked G (M ∪ N) u v) (ρ₁ ρ₂ : Requirement V E)
@@ -592,9 +605,10 @@ lemma Closed.inter {H : Finset E} {W W' : Finset V} (h : Closed G H W) (h' : Clo
   simp only [Finset.mem_inter]
   tauto
 
-/-- **Marks that are not linked.** If some closed set of `M ∪ N` separates two marks,
-there is a marked signed assignment and a vertex set containing one mark of each sign
-whose boundary carries only zeros. -/
+/-- **Marks that are not linked.** In a loopless graph with `MarkData` and exactly four
+marks, if some closed set of `M ∪ N` separates two marks, there is a marked signed
+assignment and a vertex set containing exactly one mark of each sign whose boundary
+carries only zeros. -/
 theorem MarkData.exists_separated (md : MarkData G M N Z)
     (hloop : ∀ e : E, G.src e ≠ G.dst e) (hZ : Z.card = 4)
     (hnot : ¬ ∀ u ∈ Z, ∀ v ∈ Z, Linked G (M ∪ N) u v) :

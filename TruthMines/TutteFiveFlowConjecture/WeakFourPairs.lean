@@ -5,8 +5,10 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourCycle
 /-!
 # Requirements for pairs of marks of a minimal even factor
 
-Fix an even factor with four odd components and the fewest isolated vertices, and one mark
-on each odd component.
+The statements about a `Setting G F N Z` fix a loopless cubic graph whose sets of at most
+five vertices span forests, an even factor `F` with no more isolated vertices than any
+even factor having at most four odd components, four marks, one on each odd component of
+`F`, and a partial matching `N` as in `FactorMarks.exists_matching`.
 
 * `Setting.exists_requirement` produces a requirement that is valid and covers a pair of
   marks, under two hypotheses on the pair: no edge joins the two marks when one of them is
@@ -36,8 +38,9 @@ variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 def isolatedCount (G : OrientedGraph V E) (F : Finset E) : ℕ :=
   (Finset.univ.filter (fun v => (incidentEdges G v ∩ F).card = 0)).card
 
-/-- An even factor with the fewest isolated vertices among those with at most four odd
-components, in a cubic graph whose small vertex sets span forests. -/
+/-- An even factor of a loopless cubic graph whose sets of at most five vertices span
+forests, with no more isolated vertices than any even factor having at most four odd
+components. -/
 structure Base (G : OrientedGraph V E) (F : Finset E) : Prop where
   cubic : IsLooplessCubic G
   forests : SmallForests G
@@ -45,7 +48,9 @@ structure Base (G : OrientedGraph V E) (F : Finset E) : Prop where
   minimal : ∀ F', IsEvenFactor G F' → oddComponentCount G F' ≤ 4 →
     isolatedCount G F ≤ isolatedCount G F'
 
-/-- A minimal even factor with four marks and its partial matching. -/
+/-- A minimal even factor as in `Base` with four marks as in `FactorMarks` and a partial
+matching `N`: the complement of the factor and `N` have the local shape of `MarkData`,
+and no edge of the factor outside `N` joins two marks. -/
 structure Setting (G : OrientedGraph V E) (F N : Finset E) (Z : Finset V) : Prop where
   base : Base G F
   marks : FactorMarks G F Z
@@ -85,8 +90,11 @@ lemma SmallForests.attach_unique (hg : SmallForests G) {x z w w₂ : V} {e e₂ 
     exact hg.no_digon j₂ j
   · exact (hg.no_square ⟨e, j⟩ ⟨t, jt.symm⟩ ⟨t₂, jt₂⟩ ⟨e₂, j₂.symm⟩ hxz (Ne.symm hw)).elim
 
-/-- **Uniqueness of the path between two isolated marks.** Two different paths would
-allow an exchange lowering the number of isolated vertices. -/
+/-- **Uniqueness of the path between two isolated marks.** In a `Setting`, let two
+different isolated vertices of the factor be joined by two paths of length three whose
+middle edges lie in the factor outside the partial matching, the inner vertices of the
+first path being unmarked. Then the two paths have the same end edges. Otherwise an
+exchange would lower the number of isolated vertices. -/
 theorem Setting.path_unique (S : Setting G F N Z) {x y u v u₂ v₂ : V}
     {e e' t e₂ e₂' t₂ : E} (hx : (incidentEdges G x ∩ F).card = 0)
     (hy : (incidentEdges G y ∩ F).card = 0) (hxy : x ≠ y) (hu : u ∉ Z) (hv : v ∉ Z)
@@ -137,8 +145,13 @@ theorem Setting.path_unique (S : Setting G F N Z) {x y u v u₂ v₂ : V}
   unfold isolatedCount at hmin
   omega
 
-/-- **A requirement for a pair of marks.** The pair must not be joined by an edge at an
-isolated vertex, and its attachments must not fail alone. -/
+/-- **A requirement for a pair of marks.** In a `Setting`, let `a ≠ a'` be marks such
+that no edge joins them when one of them is isolated in the factor, and such that the
+single demand at every attachment of the pair does not fail alone. Here an attachment is
+an edge at an isolated mark of the pair leading to a vertex that an edge of the factor
+joins to the other mark, which lies on a circuit. Then some requirement is valid for the
+pair and covers it, and if it is a single demanded incidence the pair has an
+attachment. -/
 theorem Setting.exists_requirement (S : Setting G F N Z) {a a' b b' : V} (ha : a ∈ Z)
     (ha' : a' ∈ Z) (hne : a ≠ a')
     (hadj : ∀ e, Joins G e a a' →
@@ -250,7 +263,10 @@ theorem Setting.exists_requirement (S : Setting G F N Z) {a a' b b' : V} (ha : a
       · have := hM x
         omega
 
-/-- A pair of marks with no adjacency at an isolated vertex and no attachment. -/
+/-- A pair of marks with no adjacency at an isolated vertex and no attachment: if both
+are isolated in the factor they are not adjacent, and if one is isolated and the other
+meets two edges of the factor, the isolated one is adjacent neither to the other mark nor
+to a neighbour of the other mark along the factor. -/
 structure Apart (G : OrientedGraph V E) (F : Finset E) (a a' : V) : Prop where
   iso : (incidentEdges G a ∩ F).card = 0 → (incidentEdges G a' ∩ F).card = 0 → ¬ Adj G a a'
   left : (incidentEdges G a ∩ F).card = 0 → (incidentEdges G a' ∩ F).card = 2 →
@@ -263,7 +279,8 @@ lemma Apart.symm {a a' : V} (h : Apart G F a a') : Apart G F a' a :=
   ⟨fun h0 h0' hadj => h.iso h0' h0 hadj.symm, fun h0 h2 => h.right h2 h0,
     fun h2 h0 => h.left h0 h2⟩
 
-/-- A pair of marks that is apart needs at most a requirement on two incidences. -/
+/-- In a `Setting`, a pair of different marks that is `Apart` has a valid requirement
+that covers it and is not a single demanded incidence. -/
 theorem Setting.exists_requirement_good (S : Setting G F N Z) {a a' b b' : V} (ha : a ∈ Z)
     (ha' : a' ∈ Z) (hne : a ≠ a') (hap : Apart G F a a') :
     ∃ ρ : Requirement V E, ρ.Valid G ((Finset.univ \ F) ∪ N) Z a a' b b' ∧
@@ -289,7 +306,8 @@ theorem Setting.exists_requirement_good (S : Setting G F N Z) {a a' b b' : V} (h
   obtain ⟨x, z, w, e, t, hxz, hx0, hz2, hj, ht, hjt⟩ := hone h
   exact hbad x z w e t hxz hx0 hz2 hj ht hjt
 
-/-- **Two splits.** If the pairs of two splits are apart, the mark choices exist. -/
+/-- **Two splits.** In a `Setting`, if the pairs `a, a'` and `b, b'` of one split and the
+pairs `a, b` and `a', b'` of another are all apart, the mark choices exist. -/
 theorem Setting.hasMarkChoices_of_apart (S : Setting G F N Z) {a a' b b' : V}
     (hs : Split Z a a' b b') (h₁ : Apart G F a a') (h₂ : Apart G F b b') (h₃ : Apart G F a b)
     (h₄ : Apart G F a' b') : HasMarkChoices G := by
@@ -301,7 +319,9 @@ theorem Setting.hasMarkChoices_of_apart (S : Setting G F N Z) {a a' b b' : V}
   exact S.data.hasMarkChoices_of_two_splits S.base.cubic S.noTT hs v₁ v₂ (fun h => n₂ h.2) c₁ c₂
     k₁ k₂ (fun h => m₂ h.2) d₁ d₂
 
-/-- **One split with two spokes.** -/
+/-- **One split with two spokes.** In a `Setting`, if the pairs `a, a'` and `b, b'` of a
+split are apart and the mark `a` is adjacent to both `b` and `b'`, the mark choices
+exist. -/
 theorem Setting.hasMarkChoices_of_cherry (S : Setting G F N Z) {a a' b b' : V}
     (hs : Split Z a a' b b') (h₁ : Apart G F a a') (h₂ : Apart G F b b') (hab : Adj G a b)
     (hab' : Adj G a b') : HasMarkChoices G := by
@@ -380,9 +400,10 @@ omit [Fintype V] [Fintype E] [DecidableEq E] in
 lemma Split.swap_right {a a' b b' : V} (hs : Split Z a a' b b') : Split Z a a' b' b :=
   hs.swap.swap_left.swap
 
-/-- **All attachments at one circuit.** If no isolated mark is adjacent to the component
-of a mark other than `z`, at most one mark is blocked for `z`, and the two splits pairing
-`z` with the other marks give the mark choices. -/
+/-- **All attachments at one circuit.** In a `Setting`, let the mark `z` meet two edges of
+the factor, and suppose no isolated mark is adjacent to a vertex of the component of a
+mark other than `z`. Then the mark choices exist. At most one mark is blocked for `z`,
+and the two splits pairing `z` with two marks that are not blocked are used. -/
 theorem Setting.hasMarkChoices_of_single_circuit (S : Setting G F N Z) {z a b c : V}
     (hs : Split Z z a b c) (hz : (incidentEdges G z ∩ F).card = 2)
     (hfar : ∀ m ∈ Z, m ≠ z → ∀ x ∈ Z, (incidentEdges G x ∩ F).card = 0 →
@@ -428,7 +449,8 @@ theorem Setting.hasMarkChoices_of_single_circuit (S : Setting G F N Z) {z a b c 
 
 /-! ### Moving the marks -/
 
-/-- Marks may be replaced by other vertices of their components. -/
+/-- Four marks as in `FactorMarks` may be replaced by other vertices of their
+components. -/
 theorem FactorMarks.remark (fm : FactorMarks G F Z) {a a' b b' v₁ v₂ v₃ v₄ : V}
     (hs : Split Z a a' b b') (h₁ : v₁ ∈ compOf G F a) (h₂ : v₂ ∈ compOf G F a')
     (h₃ : v₃ ∈ compOf G F b) (h₄ : v₄ ∈ compOf G F b') :
@@ -484,8 +506,9 @@ theorem FactorMarks.remark (fm : FactorMarks G F Z) {a a' b b' v₁ v₂ v₃ v�
     · exact ⟨v₃, by simp, hcomp ▸ h₃⟩
     · exact ⟨v₄, by simp, hcomp ▸ h₄⟩
 
-/-- Two edges outside the factor joining the four odd components in pairs contradict
-ordinary oddness above four. -/
+/-- In a loopless cubic graph with four marks as in `FactorMarks`, two edges outside the
+factor that join the four marked components in pairs give a 2-factor with at most four
+odd components. -/
 theorem FactorMarks.hasOddnessLe_of_two_joins (fm : FactorMarks G F Z)
     (hc : IsLooplessCubic G) {a a' b b' v₁ v₂ v₃ v₄ : V} {d₁ d₂ : E} (hs : Split Z a a' b b')
     (h₁ : v₁ ∈ compOf G F a) (h₂ : v₂ ∈ compOf G F a') (h₃ : v₃ ∈ compOf G F b)
@@ -494,7 +517,8 @@ theorem FactorMarks.hasOddnessLe_of_two_joins (fm : FactorMarks G F Z)
   obtain ⟨fm', hs'⟩ := fm.remark hs h₁ h₂ h₃ h₄
   exact fm'.hasOddnessLe_of_two_edges hc hs' j₁ j₂ hd₁ hd₂
 
-/-- One mark on each of the four odd components. -/
+/-- An even factor with exactly four odd components has four marks as in `FactorMarks`,
+one on each odd component. -/
 theorem exists_factorMarks (hF : IsEvenFactor G F) (h4 : oddComponentCount G F = 4) :
     ∃ Z, FactorMarks G F Z ∧ Z.card = 4 := by
   classical

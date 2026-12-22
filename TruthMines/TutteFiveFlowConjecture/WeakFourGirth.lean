@@ -20,7 +20,8 @@ open TruthMines.TutteFiveFlowUnitVectors
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
   {G : OrientedGraph V E}
 
-/-- Petersen's theorem bounds the order from below when oddness exceeds four. -/
+/-- A cyclically 6-edge-connected loopless cubic graph without a 2-factor having at most
+four odd components has at least fifteen vertices, by Petersen's theorem. -/
 theorem fifteen_le_card (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (hno : ¬ HasOddnessLe G 4) : 15 ≤ Fintype.card V := by
   have hbr := isBridgeless_of_isLooplessCubic_of_cyclicallySixConnected hc hcy

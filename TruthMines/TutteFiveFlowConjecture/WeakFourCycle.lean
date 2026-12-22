@@ -8,10 +8,11 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourExchange
   parallel edges, triangles, squares and pentagons.
 * `exists_successor` turns a circulation on an even factor of a loopless graph into a
   successor map along its circuits.
-* Under `SmallForests`, `Successor.exists_avoids` and `Successor.exists_avoids_pair`
-  choose, on a circuit of the factor, a vertex such that neither it nor its two neighbours
-  on the circuit is adjacent to a given isolated vertex, respectively to either of two
-  adjacent isolated vertices. The second statement needs the circuit to be odd.
+* Under `SmallForests`, for an even factor with a successor map,
+  `Successor.exists_avoids` and `Successor.exists_avoids_pair` choose, on a circuit of the
+  factor, a vertex such that neither it nor its two neighbours on the circuit is adjacent
+  to a given isolated vertex of the factor, respectively to either of two adjacent
+  isolated vertices. The second statement needs the circuit to be odd.
 -/
 
 set_option autoImplicit false
@@ -77,7 +78,7 @@ lemma Adj.ne (hg : SmallForests G) {u v : V} (h : Adj G u v) : u ≠ v := by
   rcases he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> exact hg.loopless e (h₁.trans h₂.symm)
 
 omit [Fintype V] in
-/-- No two parallel edges. -/
+/-- Under `SmallForests` there are no two parallel edges. -/
 lemma SmallForests.no_digon (hg : SmallForests G) {e e' : E} {a b : V} (h : Joins G e a b)
     (h' : Joins G e' a b) : e = e' := by
   by_contra hne
@@ -99,7 +100,7 @@ local macro "pair_ne" : tactic =>
     | exact Or.inr (Ne.symm (by assumption)))
 
 omit [Fintype V] in
-/-- No triangle. -/
+/-- Under `SmallForests` there is no triangle. -/
 lemma SmallForests.no_triangle (hg : SmallForests G) {a b c : V} (hab : Adj G a b)
     (hbc : Adj G b c) (hca : Adj G c a) : False := by
   have nab := hab.ne hg
@@ -123,7 +124,7 @@ lemma SmallForests.no_triangle (hg : SmallForests G) {a b c : V} (hab : Adj G a 
     exact Finset.card_le_three
 
 omit [Fintype V] in
-/-- No cycle of length four. -/
+/-- Under `SmallForests` there is no cycle of length four. -/
 lemma SmallForests.no_square (hg : SmallForests G) {a b c d : V} (hab : Adj G a b)
     (hbc : Adj G b c) (hcd : Adj G c d) (hda : Adj G d a) (hac : a ≠ c) (hbd : b ≠ d) :
     False := by
@@ -157,7 +158,7 @@ lemma SmallForests.no_square (hg : SmallForests G) {a b c d : V} (hab : Adj G a 
     exact Finset.card_le_four
 
 omit [Fintype V] in
-/-- No cycle of length five. -/
+/-- Under `SmallForests` there is no cycle of length five. -/
 lemma SmallForests.no_pentagon (hg : SmallForests G) {a b c d f : V} (hab : Adj G a b)
     (hbc : Adj G b c) (hcd : Adj G c d) (hdf : Adj G d f) (hfa : Adj G f a) (hac : a ≠ c)
     (had : a ≠ d) (hbd : b ≠ d) (hbf : b ≠ f) (hcf : c ≠ f) : False := by
@@ -242,7 +243,8 @@ structure Successor (G : OrientedGraph V E) (F : Finset E) (σ : V → V) : Prop
 private def Succ (G : OrientedGraph V E) (F : Finset E) (o : E → ℤ) (v w : V) : Prop :=
   ∃ e ∈ F, Joins G e v w ∧ valueAt G o v e = 1
 
-/-- An even factor has a successor map, read off from a circulation on its edges. -/
+/-- An even factor of a loopless graph has a successor map, read off from a circulation on
+its edges. -/
 theorem exists_successor (hloop : ∀ e : E, G.src e ≠ G.dst e) (hF : IsEvenFactor G F) :
     ∃ σ : V → V, Successor G F σ := by
   classical
@@ -472,7 +474,10 @@ lemma Successor.avoids_of_adj (hs : Successor G F σ) (hF : IsEvenFactor G F)
     rw [hwa]
     exact hs.not_adj_one hg ha hxa
 
-/-- **A mark away from one isolated vertex.** -/
+/-- **A mark away from one isolated vertex.** Under `SmallForests`, for an even factor
+with a successor map and a vertex `x` isolated in the factor, every circuit of the factor
+has a vertex `z` such that neither `z` nor a neighbour of `z` along the factor is adjacent
+to `x`. -/
 theorem Successor.exists_avoids (hs : Successor G F σ) (hF : IsEvenFactor G F)
     (hg : SmallForests G) {x c : V} (hx : (incidentEdges G x ∩ F).card = 0)
     (hc2 : (incidentEdges G c ∩ F).card = 2) : ∃ z ∈ compOf G F c, Avoids G F x z := by
@@ -570,9 +575,11 @@ private lemma near_disjoint (hs : Successor G F σ) (hF : IsEvenFactor G F)
     rw [← hww] at hyw
     exact not_adj_both hg hxy hxw hyw
 
-/-- **A mark away from two adjacent isolated vertices.** On an odd circuit of the factor
-some vertex has no attachment of either vertex at distance at most one. Otherwise the
-attachments of the two vertices alternate at distance three around the circuit. -/
+/-- **A mark away from two adjacent isolated vertices.** Under `SmallForests`, for an
+even factor with a successor map and two adjacent vertices `x`, `y` isolated in the
+factor, every odd circuit of the factor has a vertex `z` such that neither `z` nor a
+neighbour of `z` along the factor is adjacent to `x` or to `y`. Otherwise the attachments
+of the two vertices would alternate at distance three around the circuit. -/
 theorem Successor.exists_avoids_pair (hs : Successor G F σ) (hF : IsEvenFactor G F)
     (hg : SmallForests G) {x y c : V} (hx : (incidentEdges G x ∩ F).card = 0)
     (hy : (incidentEdges G y ∩ F).card = 0) (hxy : Adj G x y)

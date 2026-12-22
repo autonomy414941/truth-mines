@@ -23,13 +23,20 @@ these are the four-vertex sets of one sign inducing exactly three edges. -/
 def AvoidsFour (G : OrientedGraph V E) (B : Finset V) : Prop :=
   ∀ Q : Finset V, Q.card = 4 → (cutEdges G Q).card = 6 → |balance B Q| ≠ 4
 
-/-- Two edges between opposite marks have a common marked endpoint. -/
+/-- Some mark meets at least two edges that join a positive mark to a negative mark. -/
 def TwoSpokes (G : OrientedGraph V E) (B Z : Finset V) : Prop :=
   ∃ v ∈ Z, 2 ≤ (incidentEdges G v ∩ (internalEdges G Z ∩ cutEdges G (Z ∩ B))).card
 
-/-- Three possible outcomes for the mark construction. The first is a
-separation in the support. Otherwise exclude monochromatic four-vertex
-shores and either use two edges between opposite marks or change the split. -/
+/-- The three outcomes of the mark construction. Some marked signed assignment `f` with
+positive class `B` on marks `Z` satisfies one of the following.
+
+* A vertex set contains exactly one positive and exactly one negative mark, and all its
+  boundary edges carry zero.
+* No four vertices of the same sign have exactly six boundary edges, and some mark meets
+  two edges joining marks of opposite sign.
+* No four vertices of the same sign have exactly six boundary edges, and the same holds
+  for a second marked signed assignment `g` on the same marks that vanishes wherever `f`
+  does and whose positive pair shares exactly one mark with the positive pair of `f`. -/
 def HasMarkChoices (G : OrientedGraph V E) : Prop :=
   ∃ (B Z : Finset V) (f : E → ℤ), MarkedAssignment G B Z f ∧
     ((∃ U : Finset V, (Z ∩ B ∩ U).card = 1 ∧ ((Z \ B) ∩ U).card = 1 ∧
@@ -73,7 +80,8 @@ private lemma no_spokes (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnect
     rw [cutEdges_compl_eq_hub] at hnot
     omega
 
-/-- The cut arguments solve all three outcomes of the mark construction. -/
+/-- A loopless cubic cyclically 6-edge-connected graph with the mark choices of
+`HasMarkChoices` has a nowhere-zero integer 5-flow. -/
 theorem fiveFlow_of_mark_choices (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (choices : HasMarkChoices G) : HasNowhereZeroIntFlow G 5 := by
   obtain ⟨B,Z,f,h,⟨U,hp,hm,hzero⟩ | ⟨ha,hrest⟩⟩ := choices

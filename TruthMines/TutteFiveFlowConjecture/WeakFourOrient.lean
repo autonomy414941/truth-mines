@@ -101,8 +101,9 @@ private lemma cross_indicator (p q r : Prop) [Decidable p] [Decidable q] [Decida
       (if q then (1 : ℤ) else 0)) % 2 = 0 := by
   by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq, h]
 
-/-- If shifting the target along the removed edge breaks the cut bound at `W`, then `W`
-or its complement is a tight set entered by that edge. -/
+/-- Assume the parity condition and the cut bound for `H` with a new edge `e` joining `a`
+and `b`. If shifting the target along `e` breaks the cut bound for `H` at `W`, then `W`
+or its complement is a tight set containing `a` and not `b`. -/
 private lemma exists_tight (G : OrientedGraph V E) {H : Finset E} {e : E} (he : e ∉ H)
     {t : V → ℤ} {a b : V}
     (hab : ∀ W : Finset V, (G.src e ∈ W ↔ G.dst e ∈ W) ↔ (a ∈ W ↔ b ∈ W))
@@ -143,7 +144,10 @@ private lemma exists_tight (G : OrientedGraph V E) {H : Finset E} {e : E} (he : 
     simp only [ha, hb, ↓reduceIte] at hx hy hm hfail
     omega
 
-/-- **Hakimi's orientation theorem on an edge subset.** -/
+/-- **Hakimi's orientation theorem on an edge subset.** Suppose that on every vertex set
+the sum of the target `t` has the parity of the number of edges of `H` leaving the set
+and is bounded in absolute value by that number. Then some function with values `±1` on
+`H` and zero outside `H` has divergence `t`. -/
 theorem exists_orientation (G : OrientedGraph V E) (H : Finset E) :
     ∀ t : V → ℤ,
       (∀ W : Finset V, Even ((∑ v ∈ W, t v) + ((cutEdges G W ∩ H).card : ℤ))) →

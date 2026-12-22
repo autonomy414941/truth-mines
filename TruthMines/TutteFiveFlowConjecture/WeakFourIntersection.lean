@@ -3,9 +3,24 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourAssignment
 /-!
 # Two cuts on different partitions of the four marks
 
-When one signed assignment has support contained in the other, a quadrant with one mark
-has odd boundary. Cut submodularity then forces a four-vertex shore and a
-singleton quadrant.
+Let `G` be a loopless cubic cyclically 6-edge-connected graph with two marked signed
+assignments `f`, `g` on the same four marks, such that `g` vanishes wherever `f` does and
+the two positive pairs share exactly one mark. Let `X` be a `BadShore` of `f` and `Y` a
+`BadShore` of `g`, that is, vertex sets of imbalance four with exactly six boundary edges,
+all of value one outwards, whose marks are exactly the positive marks. By
+`MarkedAssignment.exists_saturated_six_cut` such shores exist when `G` has no nowhere-zero
+5-flow.
+
+Under these hypotheses the quadrant `X ∩ Y` contains exactly one mark and has an odd
+number of boundary edges. `crossing` then derives from cut submodularity that one of the
+four shores `X`, `Y` and their complements has exactly four vertices, and that one of the
+four quadrants is a single vertex. No conclusion is drawn for arbitrary six-edge cuts or
+from nested supports alone.
+
+`fiveFlow_of_common_blocked` excludes the singleton quadrant when every vertex has an
+incident edge that is blocked for both assignments, and `fiveFlow_of_separated_marks`
+applies this to an assignment and its reversal on a vertex set whose boundary carries
+only zeros.
 -/
 
 set_option autoImplicit false
@@ -81,8 +96,12 @@ private lemma opposite_card_le {S W : Finset V} (hs : S ⊆ W) (hw : 4 ≤ (Fins
     4 ≤ (Finset.univ \ S).card :=
   hw.trans (Finset.card_le_card (Finset.sdiff_subset_sdiff (Finset.Subset.refl _) hs))
 
-/-- The two mark splits disagree. One of the four shores has size four
-and one of the four intersections is a singleton. -/
+/-- **Two bad shores for different splits.** In a loopless cubic cyclically
+6-edge-connected graph, let `f` and `g` be marked signed assignments on the same marks such
+that `g` vanishes wherever `f` does and the two positive pairs share exactly one mark, and
+let `X` be a `BadShore` of `f` and `Y` a `BadShore` of `g`. Then one of the four shores
+`X`, `Y` and their complements has exactly four vertices, and one of the four quadrants
+is a single vertex. -/
 theorem crossing (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (h : MarkedAssignment G B Z f) (h' : MarkedAssignment G B' Z g)
     (hX : BadShore G B Z f X) (hY : BadShore G B' Z g Y)
@@ -125,12 +144,15 @@ theorem crossing (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (by rw [Nat.odd_iff]; omega) (by rw [Nat.odd_iff]; omega) hdif
   omega
 
-/-- A zero edge, or an edge pointing against the prescribed sign at a mark,
-must stay on that vertex's side of any bad cut. -/
+/-- The edge `e` is blocked at the vertex `v`: it carries zero, or `v` is a mark and the
+value of `e` counted outwards from `v` differs from the sign of `v`. A blocked edge
+incident with `v` crosses no `BadShore` (`BadShore.stays`). -/
 def BlockedAt (G : OrientedGraph V E) (B Z : Finset V) (f : E → ℤ) (v : V) (e : E) : Prop :=
   f e = 0 ∨ (v ∈ Z ∧ (if G.src e = v then f e else -f e) ≠ if v ∈ B then 1 else -1)
 
 omit [Fintype V] in
+/-- An edge incident with `v` and blocked at `v` has both ends on the same side of a
+`BadShore`. -/
 lemma BadShore.stays (hX : BadShore G B Z f X) {v : V} {e : E}
     (hi : e ∈ incidentEdges G v) (hb : BlockedAt G B Z f v e) :
     G.src e ∈ X ↔ G.dst e ∈ X := by
@@ -176,9 +198,10 @@ private lemma not_singleton (hc : IsLooplessCubic G) (hX : BadShore G B Z f X)
   · exact (hiff.mpr h).trans h.symm
   · exact h.trans (hiff.mp h).symm
 
-/-- Two different mark splits with a common blocked incidence at every vertex
-suffice for a nowhere-zero integer 5-flow. Reversing an entire connected
-component of the partial orientation preserves such incidences. -/
+/-- In a loopless cubic cyclically 6-edge-connected graph, let `f` and `g` be marked
+signed assignments on the same marks such that `g` vanishes wherever `f` does and the two
+positive pairs share exactly one mark. If every vertex has an incident edge that is
+blocked for both assignments, the graph has a nowhere-zero integer 5-flow. -/
 theorem fiveFlow_of_common_blocked (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (h : MarkedAssignment G B Z f) (h' : MarkedAssignment G B' Z g)
     (hs : ∀ e, f e = 0 → g e = 0) (hdiff : (Z ∩ B ∩ B').card = 1)
@@ -196,6 +219,8 @@ theorem fiveFlow_of_common_blocked (hc : IsLooplessCubic G) (hcy : IsCyclicallyK
       (by intro a b hu hv; simp [hu,hv]) h₄
 
 omit [Fintype V] in
+/-- In a loopless cubic graph every vertex has an incident edge that is blocked for a
+given marked signed assignment. -/
 lemma MarkedAssignment.exists_blocked (h : MarkedAssignment G B Z f) (hc : IsLooplessCubic G)
     (v : V) : ∃ e ∈ incidentEdges G v, BlockedAt G B Z f v e := by
   by_contra! hnone
@@ -230,8 +255,11 @@ lemma MarkedAssignment.exists_blocked (h : MarkedAssignment G B Z f) (hc : IsLoo
     rw [Int.even_iff, nsmul_eq_mul] at hp
     omega
 
-/-- If the support separates one positive and one negative mark from the
-other two marks, reversing the assignment on one side gives a 5-flow. -/
+/-- In a loopless cubic cyclically 6-edge-connected graph, let `f` be a marked signed
+assignment and `U` a vertex set that contains exactly one positive and exactly one
+negative mark and whose boundary edges all carry zero. Then the graph has a nowhere-zero
+integer 5-flow. The proof reverses the assignment on `U`, which keeps a blocked incidence
+at every vertex blocked, and applies `fiveFlow_of_common_blocked`. -/
 theorem fiveFlow_of_separated_marks (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (h : MarkedAssignment G B Z f) (U : Finset V)
     (hp : (Z ∩ B ∩ U).card = 1) (hm : ((Z \ B) ∩ U).card = 1)

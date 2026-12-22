@@ -4,16 +4,29 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourShores
 /-!
 # Mark choices from requirements that cover all four-vertex shores
 
+The three theorems of this module share one setting: `G` is a loopless cubic graph, the
+edge sets `M`, `N` and the four marks `Z` have the local shape of `MarkData`, and no edge
+outside `M ∪ N` joins two marks. The last condition is the hypothesis `hTT`. The
+classification of four-vertex shores (`classify`), on which all three theorems rest,
+assumes it.
+
 A requirement on a pair of marks `Covers` the pair when no edge joins the two marks if
 one of them meets three edges of `M`, and every path or attachment position of the
 classification of four-vertex shores on that pair is the one named by the requirement.
-`MarkData.exists_avoiding` realises a split of linked marks whose two requirements are
-valid, cover their pairs and are not both single demanded incidences, by a marked signed
-assignment without monochromatic four-vertex shores.
 
-Two such splits, or one such split together with a mark joined to both marks of the
-opposite pair, give `HasMarkChoices`. Marks that are not linked in `M ∪ N` give it
-directly.
+* `MarkData.exists_avoiding`: in the setting above, let the four marks be linked in
+  `M ∪ N`. A split of the marks whose two requirements are valid, cover their pairs and
+  are not both single demanded incidences is realised by a marked signed assignment,
+  supported exactly on `M ∪ N`, in which no four vertices of the same sign have exactly
+  six boundary edges.
+* `MarkData.hasMarkChoices_of_two_splits`: in the setting above, two different splits,
+  each with two such requirements, give `HasMarkChoices`.
+* `MarkData.hasMarkChoices_of_spokes`: in the setting above, one split with two such
+  requirements, in which one mark is joined by an edge to each of the two marks of the
+  opposite pair, gives `HasMarkChoices`.
+
+The last two statements do not assume that the marks are linked. Marks that are not
+linked in `M ∪ N` give the first outcome of `HasMarkChoices` directly.
 -/
 
 set_option autoImplicit false
@@ -26,9 +39,15 @@ variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
   {G : OrientedGraph V E} {M N : Finset E} {B Z : Finset V} {f : E → ℤ} {a a' b b' : V}
   {ρ : Requirement V E}
 
-/-- The requirement names every possible four-vertex shore on the pair `a, a'`: the two
-marks are not joined by an edge when one of them meets three edges of `M`, a path of
-length three between them is the one of the requirement, and so is an attachment. -/
+/-- The requirement names every possible four-vertex shore on the pair `a, a'`.
+
+* No edge joins the two marks when one of them meets three edges of `M`.
+* If both marks meet three edges of `M` and a path of length three through two unmarked
+  vertices, with middle edge outside `M ∪ N`, joins them, the requirement is the `two`
+  naming the two end edges of that path.
+* If one mark meets three edges of `M`, the other meets one, and an edge at the first
+  leads to an unmarked vertex that an edge outside `M ∪ N` joins to the second, the
+  requirement is the `one` naming that edge at the first mark. -/
 def Requirement.Covers (G : OrientedGraph V E) (M N : Finset E) (Z : Finset V) (a a' : V)
     (ρ : Requirement V E) : Prop :=
   (∀ e, Joins G e a a' →
@@ -105,10 +124,12 @@ lemma Split.cross (hs : Split Z a a' b b') : Split Z a b a' b' where
   a'b' := hs.bb'
   bb' := hs.a'b'
 
-/-- **A split without four-vertex shores.** A split of linked marks whose two requirements
-are valid, cover their pairs and are not both single demanded incidences is the sign
-pattern of a marked signed assignment, supported exactly on `M ∪ N`, in which no four
-vertices of the same sign have six boundary edges. -/
+/-- **A split without four-vertex shores.** Let `G` be loopless cubic, let `M`, `N`, `Z`
+have the local shape of `MarkData`, let no edge outside `M ∪ N` join two marks, and let
+the four marks be linked in `M ∪ N`. A split of the marks whose two requirements are
+valid, cover their pairs and are not both single demanded incidences is the sign pattern
+of a marked signed assignment, supported exactly on `M ∪ N`, in which no four vertices of
+the same sign have exactly six boundary edges. -/
 theorem MarkData.exists_avoiding (md : MarkData G M N Z) (hc : IsLooplessCubic G)
     (hTT : ∀ e, e ∉ M ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z)) (hs : Split Z a a' b b')
     (hconn : ∀ u ∈ Z, ∀ v ∈ Z, Linked G (M ∪ N) u v) (ρ₁ ρ₂ : Requirement V E)
@@ -193,9 +214,11 @@ private lemma card_common (hs : Split Z a a' b b') {B C : Finset V} (p₁ : a �
       at hcard
     omega
 
-/-- **Two splits.** Two different splits of the marks, each with valid requirements
-covering its pairs that are not both single demanded incidences, give the mark choices of
-the cut reduction. -/
+/-- **Two splits.** Let `G` be loopless cubic, let `M`, `N`, `Z` have the local shape of
+`MarkData`, and let no edge outside `M ∪ N` join two marks. If the split into the pairs
+`a, a'` and `b, b'` and the split into the pairs `a, b` and `a', b'` each carry two
+requirements that are valid, cover their pairs and are not both single demanded
+incidences, the mark choices of the cut reduction exist. The marks need not be linked. -/
 theorem MarkData.hasMarkChoices_of_two_splits (md : MarkData G M N Z)
     (hc : IsLooplessCubic G) (hTT : ∀ e, e ∉ M ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z))
     (hs : Split Z a a' b b') {ρ₁ ρ₂ σ₁ σ₂ : Requirement V E}
@@ -216,9 +239,12 @@ theorem MarkData.hasMarkChoices_of_two_splits (md : MarkData G M N Z)
   · obtain ⟨B, f, hm, U, hp, hn, hzero⟩ := md.exists_separated hc.1 hs.card hconn
     exact ⟨B, Z, f, hm, Or.inl ⟨U, hp, hn, hzero⟩⟩
 
-/-- **One split and two spokes.** A split with valid requirements covering its pairs that
-are not both single demanded incidences, in which one mark is joined by two edges to the
-marks of the opposite pair, gives the mark choices of the cut reduction. -/
+/-- **One split and two spokes.** Let `G` be loopless cubic, let `M`, `N`, `Z` have the
+local shape of `MarkData`, and let no edge outside `M ∪ N` join two marks. If the split
+into the pairs `a, a'` and `b, b'` carries two requirements that are valid, cover their
+pairs and are not both single demanded incidences, and the mark `a` is joined by an edge
+to each of `b` and `b'`, the mark choices of the cut reduction exist. The marks need not
+be linked. -/
 theorem MarkData.hasMarkChoices_of_spokes (md : MarkData G M N Z)
     (hc : IsLooplessCubic G) (hTT : ∀ e, e ∉ M ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z))
     (hs : Split Z a a' b b') {ρ₁ ρ₂ : Requirement V E}

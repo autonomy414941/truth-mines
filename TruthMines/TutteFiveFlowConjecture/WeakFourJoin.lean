@@ -79,8 +79,9 @@ private lemma parity_cross {e : E} {t : V → ℕ}
     omega
 
 omit [Fintype V] in
-/-- **Parity subgraphs on an edge subset.** If the sum of `t` is even on every vertex set
-closed under `A`, some subset of `A` has degree parity `t` at every vertex. -/
+/-- **Parity subgraphs on an edge subset.** In a loopless graph, if the sum of `t` is even
+on every vertex set closed under `A`, some subset of `A` has degree parity `t` at every
+vertex. -/
 theorem exists_join (hloop : ∀ e : E, G.src e ≠ G.dst e) (A : Finset E) :
     ∀ t : V → ℕ, (∀ W : Finset V, Closed G A W → Even (∑ v ∈ W, t v)) →
       ∃ J, J ⊆ A ∧ ∀ v, Even ((incidentEdges G v ∩ J).card + t v) := by
@@ -258,7 +259,8 @@ private lemma even_closed_aux (hodd : ∀ z ∈ Z, Odd (compOf G F z).card)
       rw [hsplit, Finset.card_union_of_disjoint hdisj]
       exact h1.add h2
 
-/-- A set closed under the factor has an even number of unmarked vertices. -/
+/-- With marks as in `FactorMarks`, a set closed under the factor has an even number of
+unmarked vertices. -/
 theorem FactorMarks.even_closed (fm : FactorMarks G F Z) {W : Finset V} (hW : Closed G F W) :
     Even (W \ Z).card :=
   even_closed_aux fm.odd fm.inj fm.hit W.card W rfl hW

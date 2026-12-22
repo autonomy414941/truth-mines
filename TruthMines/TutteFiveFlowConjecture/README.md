@@ -115,14 +115,18 @@ component.
    [a signed unit function](WeakFourMarks.lean) with divergence a sign at
    the marks and twice a sign elsewhere.
 2. By the [balanced valuation criterion](HakimiSignBalance.lean), without a
-   5-flow [a cut of six edges](WeakFourAssignment.lean) is saturated in one
-   direction, and one shore contains the two positive marks and has four or
-   at least eight vertices. For two assignments with nested supports and
-   different splits of the marks into pairs,
-   [cut submodularity](WeakFourIntersection.lean) forces a four-vertex shore.
-   It therefore [suffices](WeakFourCut.lean) to find two such assignments
-   without four-vertex shores of one sign, or one such assignment together
-   with a mark joined to both marks of the opposite sign.
+   5-flow every such function has
+   [a cut of six edges](WeakFourAssignment.lean) saturated in one direction.
+   Its positive shore has four more positive than negative vertices,
+   contains the two positive marks and no negative mark, and has four or at
+   least eight vertices. Take two such functions with nested supports and
+   different splits of the marks into pairs.
+   [Cut submodularity](WeakFourIntersection.lean), applied to their two
+   saturated cuts, forces one of the four shores to have exactly four
+   vertices. It therefore [suffices](WeakFourCut.lean) to find such
+   functions in which no four vertices of one sign have six boundary edges:
+   either two of them with nested supports and different splits, or one in
+   which a mark meets two edges to marks of the opposite sign.
 3. Call a mark isolated if it is an isolated vertex of $F$. For an
    assignment as in step 1, four vertices of one sign with six boundary
    edges contain the two marks of that sign in
@@ -169,14 +173,17 @@ component.
    * An isolated mark adjacent to the three others, all isolated, is
      [treated separately](WeakFourStar.lean) with an assignment supported on
      $F$ and the three edges.
-   * Otherwise, two edges at one isolated mark give one split into pairs
-     that are apart, and that mark is joined to both marks of the opposite
-     sign.
-   * One edge, or two disjoint edges: the two splits separating the ends of
-     each edge consist of pairs that are apart, after
-     [moving the marks](WeakFourCycle.lean) on the odd circuits away from
-     the isolated marks. An odd circuit near two adjacent isolated marks
-     needs a parity argument.
+   * Otherwise, if an isolated mark $c$ is adjacent to two isolated marks,
+     the fourth mark is [moved along its circuit](WeakFourCycle.lean), when
+     it lies on one, away from $c$. The split pairing $c$ with the fourth
+     mark then consists of pairs that are apart, and $c$ is joined to both
+     marks of the opposite pair.
+   * Otherwise, if two isolated marks $x$, $y$ are adjacent, neither is
+     adjacent to another isolated mark. The other two marks are moved along
+     their circuits, when they lie on circuits, away from both $x$ and $y$.
+     An odd circuit near two adjacent isolated marks needs a parity
+     argument. The two splits separating $x$ from $y$ then consist of pairs
+     that are apart.
    * No edge, and two isolated marks adjacent to the odd circuits of two
      different marks: there is a 2-factor with at most four odd circuits.
    * No edge, and two isolated marks adjacent to the odd circuit of the same

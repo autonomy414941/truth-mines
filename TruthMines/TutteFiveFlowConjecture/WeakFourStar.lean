@@ -3,11 +3,17 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourPairs
 /-!
 # An isolated vertex adjacent to the three other isolated marks
 
-When the four odd components of the even factor are isolated vertices and one of them is
-adjacent to the other three, the assignment is supported on the factor together with the
-three star edges. The centre and one leaf are positive. A second assignment, reversed on
-the factor, makes a further neighbour of that leaf negative. No four vertices of equal sign
-then have six boundary edges, and the centre has two spokes to marks of the opposite sign.
+`Base.hasMarkChoices_of_star`: let `F` be an even factor as in `Base`, in a loopless cubic
+graph whose sets of at most five vertices span forests, with four marks as in
+`FactorMarks` that are all isolated vertices of `F`, one of them adjacent to the other
+three. Then the mark choices of `HasMarkChoices` exist.
+
+The assignment is supported on the factor together with the three star edges. The centre
+and one leaf have the same sign and the other two leaves the opposite sign. Take a further
+neighbour of the first leaf. If it has the sign of that leaf, the assignment is replaced
+by the one reversed on the factor, in which every unmarked vertex changes sign. Then no
+four vertices of equal sign have exactly six boundary edges, and the centre has two
+spokes to marks of the opposite sign.
 -/
 
 set_option autoImplicit false
@@ -19,7 +25,9 @@ open TruthMines.TutteFiveFlowUnitVectors
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
   {G : OrientedGraph V E} {F N M : Finset E} {Z B Q : Finset V} {f : E → ℤ}
 
-/-- Reverse the assignment on `F` and the signs outside the marks. -/
+/-- If no mark meets an edge of `F` and every edge outside `F` at an unmarked vertex
+carries zero, reversing the assignment on `F` and the signs of the unmarked vertices gives
+a marked signed assignment. -/
 private lemma MarkedAssignment.flip_factor (h : MarkedAssignment G B Z f)
     (hiso : ∀ v ∈ Z, ∀ e ∈ incidentEdges G v, e ∉ F)
     (hzero : ∀ v, v ∉ Z → ∀ e ∈ incidentEdges G v, e ∉ F → f e = 0) :
@@ -94,7 +102,8 @@ private lemma card_inter_triple {A : Finset E} {s₁ s₂ s₃ : E} (h12 : s₁ 
     Finset.sum_singleton, add_assoc]
 
 omit [Fintype V] in
-/-- The local shape of the factor without the matching, together with the star. -/
+/-- In the star case the factor without the matching together with the three star edges,
+and the matching, have the local shape of `MarkData`. -/
 private lemma star_markData (hc : IsLooplessCubic G) (hN : N ⊆ F)
     (md₀ : MarkData G (Finset.univ \ F) N Z) {x y₁ y₂ y₃ : V} {s₁ s₂ s₃ : E}
     (hs : Split Z x y₁ y₂ y₃) (hiso : ∀ v ∈ Z, (incidentEdges G v ∩ F).card = 0)
@@ -266,7 +275,9 @@ private lemma star_no_shore (hc : IsLooplessCubic G) (hg : SmallForests G)
     have h3 := three_mul_card_eq_two_mul_internalEdges_add_cutEdges hc Q
     omega
 
-/-- **The star case.** -/
+/-- **The star case.** For an even factor as in `Base` with four marks as in `FactorMarks`
+that are all isolated vertices of the factor, one of them adjacent to the other three,
+the mark choices exist. -/
 theorem Base.hasMarkChoices_of_star (hb : Base G F) (fm : FactorMarks G F Z)
     {x y₁ y₂ y₃ : V} (hs : Split Z x y₁ y₂ y₃)
     (hiso : ∀ v ∈ Z, (incidentEdges G v ∩ F).card = 0) (a₁ : Adj G x y₁) (a₂ : Adj G x y₂)

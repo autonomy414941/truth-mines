@@ -7,10 +7,14 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourStar
 loopless cyclically 6-edge-connected cubic multigraph having an even factor with at most
 four odd components, isolated vertices included, has a nowhere-zero integer 5-flow.
 
-The proof takes an even factor with at most four odd components and the fewest isolated
-vertices, and distinguishes how the isolated vertices among its four odd components are
-adjacent to each other and to the odd circuits. Each case yields the mark choices of
-`HasMarkChoices`, or an ordinary 2-factor with at most four odd circuits.
+A graph with a 2-factor having at most four odd components is covered by an earlier
+theorem. Otherwise the proof takes an even factor with the fewest isolated vertices among
+the even factors with at most four odd components. If it has at most two odd components,
+another earlier theorem applies. Otherwise it has exactly four, and the proof
+distinguishes how the isolated vertices among its four odd components are adjacent to
+each other and to the odd circuits. Each case yields the mark choices of
+`HasMarkChoices`, or an ordinary 2-factor with at most four odd circuits, which is
+excluded.
 -/
 
 set_option autoImplicit false
@@ -78,7 +82,11 @@ private lemma apart_of_isolated (hF : IsEvenFactor G F) {x r r' : V}
     exact hno ⟨hr0, hadj⟩
   · exact hav (card_two_of_mem_compOf hF hr2 (mem_compOf_symm hr'))
 
-/-- **A centre with two isolated neighbours among the marks.** -/
+/-- **A centre with two isolated neighbours among the marks.** For an even factor as in
+`Base` with a successor map and four marks as in `FactorMarks`, if an isolated mark is
+adjacent to two other isolated marks, the mark choices exist. If the fourth mark is
+isolated and adjacent to the centre, this is the star case. Otherwise the fourth mark is
+moved along its circuit, when it lies on one, away from the centre. -/
 private theorem Base.multi (hb : Base G F) (hσ : Successor G F σ) (fm : FactorMarks G F Z)
     {c r l₁ l₂ : V} (hs : Split Z c r l₁ l₂) (hc0 : (incidentEdges G c ∩ F).card = 0)
     (h1 : (incidentEdges G l₁ ∩ F).card = 0) (h2 : (incidentEdges G l₂ ∩ F).card = 0)
@@ -108,7 +116,11 @@ private theorem Base.multi (hb : Base G F) (hσ : Successor G F σ) (fm : Factor
     exact ⟨fun _ _ hadj => hg.no_triangle a1 hadj a2.symm, fun _ h => (by omega : False).elim,
       fun h _ => (by omega : False).elim⟩
 
-/-- **Exactly one edge between isolated marks at its two ends.** -/
+/-- **Exactly one edge between isolated marks at its two ends.** For an even factor as in
+`Base` with a successor map and four marks as in `FactorMarks`, let two isolated marks
+`x`, `y` be adjacent and let neither be adjacent to another isolated mark. Then the mark
+choices exist. The two other marks are moved along their circuits, when they lie on
+circuits, away from both `x` and `y`. -/
 private theorem Base.single (hb : Base G F) (hσ : Successor G F σ) (fm : FactorMarks G F Z)
     {x y p q : V} (hs : Split Z x p q y) (hx0 : (incidentEdges G x ∩ F).card = 0)
     (hy0 : (incidentEdges G y ∩ F).card = 0) (hxy : Adj G x y)
@@ -135,7 +147,9 @@ private theorem Base.single (hb : Base G F) (hσ : Successor G F σ) (fm : Facto
     (apart_of_isolated hb.even hx0 hq'C hxq fun h => (hq' h).1)
     (apart_of_isolated hb.even hy0 hp'C hyp fun h => (hp' h).2).symm
 
-/-- **The mark choices of a minimal even factor.** -/
+/-- **The mark choices of a minimal even factor.** Let `F` be an even factor as in `Base`
+with exactly four marks as in `FactorMarks`, in a graph without a 2-factor having at most
+four odd components. Then the mark choices of `HasMarkChoices` exist. -/
 theorem Base.hasMarkChoices (hb : Base G F) (hno : ¬ HasOddnessLe G 4)
     (fm : FactorMarks G F Z) (hZ : Z.card = 4) : HasMarkChoices G := by
   have hc := hb.cubic

@@ -8,11 +8,13 @@ Let a marked signed assignment be supported exactly on `M ∪ N` with the local 
 `classify` shows that four vertices of the same sign with six boundary edges contain two
 marks in one of three positions:
 
-* two marks joined by an edge, one of them meeting three edges of `M`;
-* two marks with three edges of `M` each, joined by a path of length three whose middle
-  edge lies outside `M ∪ N`, and whose end incidences both disagree with the signs;
-* a mark with three edges of `M` whose disagreeing incidence leads to a neighbour, along an
-  edge outside `M ∪ N`, of a mark with one edge of `M`.
+* two marks of the same sign joined by an edge, one of them meeting three edges of `M`;
+* two marks of the same sign with three edges of `M` each, joined by a path of length
+  three through two unmarked vertices whose middle edge lies outside `M ∪ N`, and whose
+  end incidences both disagree with the signs;
+* a mark with three edges of `M` one of whose incidences disagrees with its sign and leads
+  to an unmarked vertex, which an edge outside `M ∪ N` joins to a mark of the same sign
+  with one edge of `M`.
 -/
 
 set_option autoImplicit false
@@ -105,7 +107,8 @@ lemma MarkData.card_unmarked (md : MarkData G M N Z) (hc : IsLooplessCubic G) {v
   omega
 
 omit [Fintype V] in
-/-- A mark meets one edge of `M` and two edges outside `M ∪ N`, or three edges of `M`. -/
+/-- In a loopless cubic graph with `MarkData`, a mark meets one edge of `M` and two edges
+outside `M ∪ N`, or three edges of `M`. -/
 lemma MarkData.card_mark (md : MarkData G M N Z) (hc : IsLooplessCubic G) {v : V}
     (hv : v ∈ Z) :
     ((incidentEdges G v ∩ M).card = 1 ∧ (incidentEdges G v \ (M ∪ N)).card = 2) ∨
@@ -140,7 +143,8 @@ lemma MarkData.matching_unique (md : MarkData G M N Z) {v : V} (hv : v ∉ Z) {s
 /-! ### Saturated shores -/
 
 omit [Fintype V] in
-/-- A shore of imbalance four with six boundary edges is saturated. -/
+/-- For a marked signed assignment, a vertex set of imbalance four with exactly six
+boundary edges is a `BadShore`. -/
 lemma MarkedAssignment.badShore (h : MarkedAssignment G B Z f) (hbal : balance B Q = 4)
     (hQ6 : (cutEdges G Q).card = 6) : BadShore G B Z f Q := by
   have hs := h.cut_le Q
@@ -162,7 +166,8 @@ lemma MarkedAssignment.badShore (h : MarkedAssignment G B Z f) (hbal : balance B
   omega
 
 omit [Fintype V] in
-/-- An edge at a vertex of a saturated shore whose value there is not `1` stays inside. -/
+/-- An edge at a vertex of a `BadShore` whose value counted outwards from that vertex is
+not `1` has its other end in the shore. -/
 lemma BadShore.mem_of_value (hb : BadShore G B Z f Q) {e : E} {p q : V} (hj : Joins G e p q)
     (hp : p ∈ Q) (hval : valueAt G f p e ≠ 1) : q ∈ Q := by
   by_contra hq
@@ -176,7 +181,8 @@ lemma valueAt_ne_one_of_zero {e : E} (p : V) (h0 : f e = 0) : valueAt G f p e �
   split_ifs <;> omega
 
 omit [Fintype V] in
-/-- A positive mark meeting three edges of `M` has an incidence of value `-1`. -/
+/-- In a loopless cubic graph, for a marked signed assignment supported exactly on
+`M ∪ N`, a positive mark meeting three edges of `M` has an incidence of value `-1`. -/
 lemma MarkedAssignment.exists_minority (h : MarkedAssignment G B Z f) (hc : IsLooplessCubic G)
     (hsupp : ∀ e, f e = 0 ↔ e ∉ M ∪ N) {v : V} (hvZ : v ∈ Z) (hvB : v ∈ B)
     (h3 : (incidentEdges G v ∩ M).card = 3) :
@@ -212,8 +218,9 @@ def ShorePath (G : OrientedGraph V E) (M N : Finset E) (B Z : Finset V) (f : E �
     u ∉ Z ∧ v ∉ Z ∧ Joins G e x u ∧ Joins G e' y v ∧ t ∉ M ∪ N ∧ Joins G t u v ∧
     ¬ Agrees G B f x e ∧ ¬ Agrees G B f y e'
 
-/-- A mark with three edges of `M` whose disagreeing incidence leads to an unmarked
-vertex joined, outside `M ∪ N`, to a mark of the same sign with one edge of `M`. -/
+/-- A mark with three edges of `M` one of whose incidences disagrees with its sign and
+leads to an unmarked vertex joined, by an edge outside `M ∪ N`, to a mark of the same
+sign with one edge of `M`. -/
 def ShoreAttach (G : OrientedGraph V E) (M N : Finset E) (B Z : Finset V) (f : E → ℤ) : Prop :=
   ∃ (x z w : V) (e t : E), x ∈ Z ∧ z ∈ Z ∧ (x ∈ B ↔ z ∈ B) ∧
     (incidentEdges G x ∩ M).card = 3 ∧ (incidentEdges G z ∩ M).card = 1 ∧ w ∉ Z ∧
@@ -432,7 +439,11 @@ lemma agrees_flip (B : Finset V) (f : E → ℤ) (m : V) (e : E) :
   by_cases hs : G.src e = m <;> by_cases hm : m ∈ B <;> simp [hs, hm] <;> constructor <;>
     intro h <;> linarith
 
-/-- **Classification of four-vertex shores.** -/
+/-- **Classification of four-vertex shores.** In a loopless cubic graph with `MarkData`
+in which no edge outside `M ∪ N` joins two marks, let a marked signed assignment be
+supported exactly on `M ∪ N`. If four vertices have imbalance four in absolute value and
+exactly six boundary edges, two marks of the same sign are in the adjacent, the path or
+the attachment position. -/
 theorem classify (hc : IsLooplessCubic G) (md : MarkData G M N Z)
     (hTT : ∀ e, e ∉ M ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z))
     (h : MarkedAssignment G B Z f) (hsupp : ∀ e, f e = 0 ↔ e ∉ M ∪ N)

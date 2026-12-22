@@ -1,12 +1,13 @@
 import TruthMines.TutteFiveFlowConjecture.WeakFourExchange
 
 /-!
-# A single demand fails for at most one mark
+# A single demand fails for at most one partner of a given mark
 
-In the marked subgraph `M ∪ N`, suppose the mark `z` together with the far end `w` of an
-edge `e` at another mark `x` lies in a set closed under `M ∪ N` without `e` that contains
-no other mark. `MarkData.blocked_unique` shows that this cannot happen for two different
-marks `x` with the same `z`. Such a set is exactly a failure certificate `Fail1` for the
+Let `G` be loopless and let `M`, `N`, `Z` have the local shape of `MarkData`. Suppose the
+mark `z` together with the far end `w` of an edge `e` of `M ∪ N` at another mark `x` lies
+in a set closed under `M ∪ N` without `e` that contains no mark other than `z`.
+`MarkData.blocked_unique` shows that this cannot happen for two different marks `x` with
+the same `z`. For four marks, such a set is exactly a failure certificate `Fail1` for the
 demand of `e` at `x` when `x` and `z` form a pair.
 -/
 
@@ -40,9 +41,10 @@ lemma card_cut_two {e₁ e₂ : E} (h₁ : e₁ ∈ H) (h₂ : e₂ ∈ H) (hne 
   omega
 
 omit [Fintype V] in
-/-- **At most one blocked mark.** Two different marks `x₁, x₂` cannot both have an edge
-whose far end lies, together with `z`, in a set closed away from that edge and containing
-no mark other than `z`. -/
+/-- **At most one blocked mark.** In a loopless graph with `MarkData`, let `z` be a mark.
+Two different marks `x₁, x₂` other than `z` cannot both have an edge of `M ∪ N` whose far
+end lies, together with `z`, in a set closed under `M ∪ N` without that edge and
+containing no mark other than `z`. -/
 theorem MarkData.blocked_unique (md : MarkData G M N Z) (hloop : ∀ e : E, G.src e ≠ G.dst e)
     {z x₁ x₂ w₁ w₂ : V} {e₁ e₂ : E} (hz : z ∈ Z) (hx₁ : x₁ ∈ Z) (hx₂ : x₂ ∈ Z) (hx : x₁ ≠ x₂)
     (hxz₁ : x₁ ≠ z) (hxz₂ : x₂ ≠ z) (he₁ : e₁ ∈ M ∪ N) (he₂ : e₂ ∈ M ∪ N)

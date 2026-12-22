@@ -14,6 +14,10 @@ mark, amounts to deleting that edge and moving the mark to its other end. The
 obstructions are then closed vertex sets of the smaller edge set, and they are compared
 by taking unions, differences and complements.
 
+An incidence at a mark is an edge of `H` joining the mark to a different vertex. In the
+statements with incidences at marks of both signs, an incidence at a positive mark and an
+incidence at a negative mark are assumed to be different edges.
+
 The main statements are `exists_orientation_pair`, `exists_orientation_demand_pair` and
 `exists_orientation_pairs`. Under the parity condition, when the marks are linked in `H`,
 a requirement "one of two incidences agrees" can be met on one pair of equal sign, or on
@@ -151,7 +155,11 @@ theorem exists_target_orientation (G : OrientedGraph V E) (H : Finset E) (a b c 
   · split_ifs at hp ⊢ <;> omega
 
 omit [Fintype V] in
-/-- Put a deleted edge back with a chosen direction at its end `m`. -/
+/-- Put a deleted edge back with a chosen direction at its end `m`. Let `e ∈ H` join the
+different vertices `m` and `w`, and let `o'` be a signed unit function supported on `H`
+without `e`. Then `o'` extends to a signed unit function supported on `H` whose value on
+`e`, counted outwards from `m`, is a prescribed sign `σ`. The divergence changes by `σ`
+at `m` and by `-σ` at `w`. -/
 lemma surgery {e : E} {m w : V} (he : e ∈ H) (hj : Joins G e m w) (hmw : m ≠ w) (σ : ℤ)
     (hσ : σ = 1 ∨ σ = -1) {o' : E → ℤ} (hunit : ∀ g ∈ H.erase e, o' g = 1 ∨ o' g = -1)
     (hzero : ∀ g, g ∉ H.erase e → o' g = 0) :
@@ -319,7 +327,8 @@ lemma Cross2.symm {e f : E} {m w m' n x n' : V} (h : Cross2 G H e f m w m' n x n
   exact hW.compl
 
 omit [Fintype V] [Fintype E] in
-/-- The two incidences of a pair cannot both fail alone. -/
+/-- The two incidences of a pair cannot both fail alone when the first mark of the pair
+is linked in `H` to a mark of the other pair. -/
 lemma fail1_fail1 {e e' : E} {w w' m m' n n' : V} (hj : Joins G e m w)
     (hj' : Joins G e' m' w') (hl : Linked G H m n) :
     Fail1 G H e w m m' n n' → Fail1 G H e' w' m' m n n' → False := by
@@ -369,7 +378,8 @@ lemma cross2_cross2 {e f f' : E} {m w m' n x n' x' : V} (hjf : Joins G f n x)
 
 omit [Fintype V] [Fintype E] in
 /-- A failure of one incidence and a crossing failure of its partner's incidence make
-the incidence of the other pair fail alone. -/
+the incidence of the other pair fail alone, when the edge of that incidence lies in `H`
+and differs from the edge of the first. -/
 lemma fail1_cross2 {e e' f : E} {m w m' w' n x n' : V} (hje : Joins G e m w)
     (hje' : Joins G e' m' w') (hjf : Joins G f n x) (hf : f ∈ H) (hfe : f ≠ e) :
     Fail1 G H e w m m' n n' → Cross2 G H e' f m' w' m n x n' →

@@ -3,10 +3,21 @@ import TruthMines.TutteFiveFlowConjecture.HubClawBipartiteCut
 /-!
 # Signed cut reduction for weak oddness four
 
-Orient the complement of an even factor together with a partial matching in the
-factor. Reverse just the matching. At the four marks the new divergence is a sign,
-and elsewhere it is twice a sign. This module works directly with those local
-conditions, allowing degree three at an isolate of the even factor.
+A `MarkedAssignment` is an integer edge function with values in `{-1, 0, 1}` together
+with a sign on every vertex and four marks, two of each sign, whose divergence is the
+sign at a mark and twice the sign at every other vertex. Such assignments arise as
+follows. Orient the complement of an even factor together with a partial matching in the
+factor, with divergence a sign at the four marks and zero elsewhere, and reverse just
+the matching. This module works directly with the local conditions, allowing degree
+three at an isolate of the even factor.
+
+* `MarkedAssignment.exists_saturated_six_cut`: in a loopless cubic cyclically
+  6-edge-connected graph without a nowhere-zero 5-flow, every marked signed assignment
+  has a `BadShore`, that is a vertex set of imbalance four with exactly six boundary
+  edges, all of value one outwards, whose marks are exactly the two positive marks.
+* `MarkedAssignment.shore_size`: in a loopless cubic cyclically 6-edge-connected graph
+  with a marked signed assignment, a vertex set of imbalance four in absolute value with
+  exactly six boundary edges has exactly four or at least eight vertices.
 -/
 
 set_option autoImplicit false
@@ -30,7 +41,11 @@ lemma balance_eq (B X : Finset V) :
 def outward (G : OrientedGraph V E) (f : E → ℤ) (X : Finset V) (e : E) : ℤ :=
   if G.src e ∈ X then f e else -f e
 
-/-- The signed unit assignment after reversing the partial matching. -/
+/-- A marked signed assignment: `f` has values in `{-1, 0, 1}`, exactly two of the marks
+`Z` lie in the positive class `B` and exactly two outside, and the divergence of `f` is
+the sign of the vertex at a mark and twice the sign of the vertex elsewhere. It arises
+from an orientation of the complement of an even factor together with a partial matching
+by reversing the matching. -/
 structure MarkedAssignment (G : OrientedGraph V E) (B Z : Finset V) (f : E → ℤ) : Prop where
   positive : (Z ∩ B).card = 2
   negative : (Z \ B).card = 2
@@ -90,7 +105,9 @@ lemma balance_le (B X : Finset V) : |balance B X| ≤ (X.card : ℤ) := by
   have hs := Finset.card_inter_add_card_sdiff X B
   constructor <;> omega
 
-/-- A positive violating shore can always be chosen by taking a complement. -/
+/-- In a loopless cubic graph without a nowhere-zero 5-flow, a marked signed assignment
+has a vertex set violating the balanced valuation inequality. Taking a complement makes
+its imbalance positive. -/
 private theorem MarkedAssignment.violator (h : MarkedAssignment G B Z f)
     (hc : IsLooplessCubic G) (hno : ¬ HasNowhereZeroIntFlow G 5) :
     ∃ X, 3 * ((cutEdges G X).card : ℤ) < 5 * balance B X := by
@@ -106,16 +123,18 @@ private theorem MarkedAssignment.violator (h : MarkedAssignment G B Z f)
   · rw [abs_of_nonneg hpos]; exact hp
   · rw [abs_of_nonpos hneg]; exact hm
 
-/-- The positive shore of a violating cut. -/
+/-- The positive shore of a violating cut: a vertex set of imbalance four with exactly six
+boundary edges, all of value one outwards, whose marks are exactly the positive marks. -/
 structure BadShore (G : OrientedGraph V E) (B Z : Finset V) (f : E → ℤ) (X : Finset V) : Prop where
   imbalance : balance B X = 4
   six : (cutEdges G X).card = 6
   marks : X ∩ Z = Z ∩ B
   saturated : ∀ e ∈ cutEdges G X, outward G f X e = 1
 
-/-- If there is no 5-flow, there is a violating shore of imbalance four, with all
-six crossing edges saturated outwards. The marks on it are exactly the two
-positive marks. -/
+/-- In a loopless cubic cyclically 6-edge-connected graph without a nowhere-zero 5-flow,
+every marked signed assignment has a violating shore of imbalance four with exactly six
+boundary edges, all saturated outwards. The marks on it are exactly the two positive
+marks. -/
 theorem MarkedAssignment.exists_saturated_six_cut (h : MarkedAssignment G B Z f)
     (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (hno : ¬ HasNowhereZeroIntFlow G 5) :
@@ -203,8 +222,9 @@ private lemma erase_cut_bound (hc : IsLooplessCubic G) {X : Finset V} {v : V} (h
   rw [Finset.inter_comm, card_incidentEdges_of_isLooplessCubic hc] at h₂
   omega
 
-/-- If at least five vertices lie on a shore of a six-cut, and the other
-shore has at least four, no vertex on the first shore meets two cut edges. -/
+/-- In a loopless cubic cyclically 6-edge-connected graph, if a vertex set with exactly
+six boundary edges has at least five vertices and its complement has at least four, no
+vertex of the set meets two boundary edges. -/
 theorem incident_bound (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     {X : Finset V} (hd : (cutEdges G X).card = 6)
     (hX : 4 < X.card) (hY : 4 ≤ (Finset.univ \ X).card)
@@ -238,8 +258,9 @@ private lemma exists_minority (B X : Finset V) (hk : |balance B X| = 4) (hx : 4 
     rw [ite_eq_left hvB] at this
     exact ⟨v,hvX,by rw [show balance B (X.erase v) = -5 by omega]; decide⟩
 
-/-- A shore of imbalance four and boundary six is a four-vertex shore or
-has at least eight vertices. This uses cyclic connectivity directly. -/
+/-- In a loopless cubic cyclically 6-edge-connected graph with a marked signed assignment,
+a vertex set of imbalance four in absolute value with exactly six boundary edges has
+exactly four or at least eight vertices. -/
 theorem MarkedAssignment.shore_size (h : MarkedAssignment G B Z f)
     (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     {X : Finset V} (hk : |balance B X| = 4) (hd : (cutEdges G X).card = 6) :
