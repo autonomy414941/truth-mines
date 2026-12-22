@@ -336,19 +336,25 @@ def localTateSeriesTerm (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (P : W.toAffine.Point) (n : ℕ) : ℝ :=
   (1 / 4 : ℝ) ^ (n + 1) * logDuplicationRatio v W ((2 ^ n) • P)
 
+/-- The geometric correction has a summable majorant uniform in the point. -/
+theorem exists_summable_bound_localTateSeriesTerm (v : AbsoluteValue K ℝ)
+    (W : WeierstrassCurve K) [W.IsElliptic] :
+    ∃ b : ℕ → ℝ, Summable b ∧ ∀ n P, ‖localTateSeriesTerm v W P n‖ ≤ b n := by
+  obtain ⟨C, _, hC'⟩ := logDuplicationRatio_bounded v W
+  refine ⟨fun n ↦ (1 / 4 : ℝ) ^ (n + 1) * C, ?_, fun n P ↦ ?_⟩
+  · simpa only [pow_succ, mul_assoc] using
+      (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
+        (by norm_num : (1 / 4:ℝ) < 1)).mul_right ((1 / 4:ℝ) * C)
+  · rw [localTateSeriesTerm, norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+      Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_left (hC' _) (by positivity)
+
 /-- The bounded local distortion makes Tate's correction series summable. -/
 theorem summable_localTateSeriesTerm (v : AbsoluteValue K ℝ)
     (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point) :
     Summable (localTateSeriesTerm v W P) := by
-  obtain ⟨C, hC, hC'⟩ := logDuplicationRatio_bounded v W
-  have hs : Summable (fun n : ℕ ↦ (1 / 4 : ℝ) ^ (n + 1) * C) := by
-    simpa only [pow_succ, mul_assoc] using
-      (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
-        (by norm_num : (1 / 4:ℝ) < 1)).mul_right ((1 / 4:ℝ) * C)
-  refine Summable.of_norm_bounded hs (fun n ↦ ?_)
-  rw [localTateSeriesTerm, norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
-    Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_left (hC' _) (by positivity)
+  obtain ⟨b, hb, hBound⟩ := exists_summable_bound_localTateSeriesTerm v W
+  exact Summable.of_norm_bounded hb (fun n ↦ hBound n P)
 
 private def localCorrection (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (P : W.toAffine.Point) : ℝ :=

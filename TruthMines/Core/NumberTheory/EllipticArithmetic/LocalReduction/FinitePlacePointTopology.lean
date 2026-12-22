@@ -195,6 +195,13 @@ private theorem finitePlaceIdentityChart_range (W : WeierstrassCurve K)
     exact ⟨(nativeSmoothFiberAtlas W 0).symm Q,
       congrArg Subtype.val ((nativeSmoothFiberAtlas W 0).apply_symm_apply Q)⟩
 
+private theorem finitePlaceIdentityChart_parameter (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (t : {t : O // t ∈ nativeSmoothFiberChartSet W 0}) :
+    nativeZ W (finitePlaceIdentityChart v W t) = (t.val : K) := by
+  have h := nativeSmoothFiberParameter_atlas_inv W 0 (nativeSmoothFiberAtlas W 0 t)
+  rw [Equiv.symm_apply_apply] at h
+  exact h.symm
+
 private theorem finitePlaceIdentityChart_isometry (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] :
     letI : MetricSpace W.toAffine.Point := finitePlacePointMetric v W
@@ -204,10 +211,7 @@ private theorem finitePlaceIdentityChart_isometry (W : WeierstrassCurve K)
   let chart := finitePlaceIdentityChart v W
   have hchart := finitePlaceIdentityChart_mem v W
   have hpara (t : {t : O // t ∈ nativeSmoothFiberChartSet W 0}) :
-      nativeZ W (chart t) = (t.val : K) := by
-    have h := nativeSmoothFiberParameter_atlas_inv W 0 (nativeSmoothFiberAtlas W 0 t)
-    rw [Equiv.symm_apply_apply] at h
-    exact h.symm
+      nativeZ W (chart t) = (t.val : K) := finitePlaceIdentityChart_parameter v W t
   apply Isometry.of_dist_eq
   intro s t
   change finitePlacePointDist v W (chart s) (chart t) = dist s.val t.val
@@ -219,6 +223,26 @@ private theorem finitePlaceIdentityChart_isometry (W : WeierstrassCurve K)
   rw [show -chart t + chart s = chart s - chart t by
     rw [sub_eq_add_neg, add_comm], neg_add_cancel, hz, sub_zero, hpara, hpara] at h
   exact h.trans (dist_eq_norm s.val t.val).symm
+
+/-- The usual formal parameter is an isometry on the actual identity disc. -/
+theorem finitePlaceFormalDisc_nativeZ_isometry (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    letI : MetricSpace W.toAffine.Point := finitePlacePointMetric v W
+    Isometry (fun P : placeNativeFormalDisc v W ↦ nativeZ W P.val) := by
+  let : MetricSpace W.toAffine.Point := finitePlacePointMetric v W
+  apply Isometry.of_dist_eq
+  intro P Q
+  have hp : P.val ∈ Set.range (finitePlaceIdentityChart v W) := by
+    rw [finitePlaceIdentityChart_range v W]
+    exact P.property
+  have hq : Q.val ∈ Set.range (finitePlaceIdentityChart v W) := by
+    rw [finitePlaceIdentityChart_range v W]
+    exact Q.property
+  obtain ⟨s, hs⟩ := hp
+  obtain ⟨t, ht⟩ := hq
+  change dist (nativeZ W P.val) (nativeZ W Q.val) = dist P.val Q.val
+  rw [← hs, ← ht, finitePlaceIdentityChart_parameter v W s, finitePlaceIdentityChart_parameter v W t]
+  exact ((finitePlaceIdentityChart_isometry v W).dist_eq s t).symm
 
 private theorem finitePlaceIdentityChart_compactSpace (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] :
