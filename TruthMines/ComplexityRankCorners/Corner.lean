@@ -52,26 +52,14 @@ theorem val_mul_right (x : Corner hp) : x.val * p = x.val := (mem_iff.1 ⟨x, rf
 def mk (a : A) (h : p * a = a ∧ a * p = a) : Corner hp :=
   ⟨a, (Subsemigroup.mem_corner_iff hp.isIdempotentElem).2 h⟩
 
-@[simp] theorem val_mk (a : A) (h : p * a = a ∧ a * p = a) : (mk a h : Corner hp).val = a := rfl
-
 /-- The inclusion as an additive homomorphism. -/
 def valHom : Corner hp →+ A where
   toFun := val hp
   map_zero' := rfl
   map_add' _ _ := rfl
 
-@[simp] theorem val_zero : (0 : Corner hp).val = 0 := rfl
-@[simp] theorem val_one : (1 : Corner hp).val = p := rfl
-@[simp] theorem val_mul (x y : Corner hp) : (x * y).val = x.val * y.val := rfl
-@[simp] theorem val_add (x y : Corner hp) : (x + y).val = x.val + y.val := rfl
-@[simp] theorem val_neg (x : Corner hp) : (-x).val = -x.val := rfl
-@[simp] theorem val_sub (x y : Corner hp) : (x - y).val = x.val - y.val := by
-  rw [sub_eq_add_neg, val_add, val_neg, sub_eq_add_neg]
-
 instance : NormedAddCommGroup (Corner hp) :=
   NormedAddCommGroup.induced (Corner hp) A valHom val_injective
-
-theorem norm_def (x : Corner hp) : ‖x‖ = ‖x.val‖ := rfl
 
 instance : NormedRing (Corner hp) :=
   { (inferInstance : NormedAddCommGroup (Corner hp)), (inferInstance : Ring (Corner hp)) with
@@ -83,8 +71,6 @@ instance : Star (Corner hp) := ⟨fun x => mk (star x.val) (by
   rw [star_mul, hp.isSelfAdjoint.star_eq] at h1 h2
   exact ⟨h2, h1⟩)⟩
 
-@[simp] theorem val_star (x : Corner hp) : (star x).val = star x.val := rfl
-
 instance : StarRing (Corner hp) where
   star_involutive x := val_injective (star_star x.val)
   star_mul x y := val_injective (star_mul x.val y.val)
@@ -92,8 +78,6 @@ instance : StarRing (Corner hp) where
 
 instance : SMul ℂ (Corner hp) := ⟨fun c x => mk (c • x.val)
   ⟨by rw [mul_smul_comm, x.val_mul_left], by rw [smul_mul_assoc, x.val_mul_right]⟩⟩
-
-@[simp] theorem val_smul (c : ℂ) (x : Corner hp) : (c • x).val = c • x.val := rfl
 
 instance : Module ℂ (Corner hp) :=
   Function.Injective.module ℂ valHom val_injective fun _ _ => rfl
@@ -132,8 +116,6 @@ def incl : Corner hp →⋆ₙₐ[ℂ] A where
   map_star' _ := rfl
 
 theorem incl_injective : Function.Injective (incl hp) := val_injective
-
-theorem incl_one : incl hp 1 = p := rfl
 
 theorem mem_range_incl (a : A) : incl hp 1 * a * incl hp 1 ∈ Set.range (incl hp) := by
   change p * a * p ∈ Set.range (val hp)

@@ -278,4 +278,14 @@ theorem DecomposesOverFD.complexityRankLEOne (hA : DecomposesOverFD A) :
 theorem complexityRankLEOne_iff : ComplexityRankLEOne A ↔ DecomposesOverFD A :=
   ⟨ComplexityRankLEOne.decomposesOverFD, DecomposesOverFD.complexityRankLEOne⟩
 
+/-- Finite-dimensional C⋆-algebras have complexity rank at most one. -/
+example [hA : FiniteDimensional ℂ A] : ComplexityRankLEOne A := by
+  have ht : FiniteDimensional ℂ (⊤ : StarSubalgebra ℂ A) :=
+    FiniteDimensional.finiteDimensional_submodule (⊤ : Submodule ℂ A)
+  have h1 : ‖(1 : A)‖ ≤ 1 := (IsStarProjection.one A).norm_le
+  refine complexityRankLEOne_iff.2 fun X ε hε => ⟨⊤, ⊤, ⊤, 1, ht, ht, ht, trivial, ⟨1, by simp⟩, h1,
+    fun x _ => ⟨by simpa using hε, ⟨1 * x, trivial, by simpa using hε⟩,
+      ⟨(1 - 1) * x, trivial, by simpa using hε⟩, 1 * (1 - 1) * x, trivial, by simpa using hε⟩,
+    fun e _ _ => ⟨⟨e, trivial, by simpa using hε⟩, e, trivial, by simpa using hε⟩⟩
+
 end TruthMines.ComplexityRankCorners

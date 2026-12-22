@@ -175,9 +175,6 @@ theorem comp_hom (a : SA A) (f : C(ℝ, ℝ)) (hf : ∀ t, |f t| ≤ 1) (g : C(�
     (a.comp f hf).hom g = a.hom (g.comp f) :=
   congrArg cls (Subtype.ext (funext fun n => (cfc_comp g f (a.val n) (a.sa n)).symm))
 
-theorem cls_comp_seq (a : SA A) (f : C(ℝ, ℝ)) (hf : ∀ t, |f t| ≤ 1) :
-    cls (a.comp f hf).seq = a.hom f := rfl
-
 end SA
 
 end TruthMines.ComplexityRankCorners

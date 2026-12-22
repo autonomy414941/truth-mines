@@ -40,12 +40,8 @@ abbrev BSeq (A : Type*) [CStarAlgebra A] := boundedSeq A
 /-- A bounded sequence. -/
 def BSeq.of (a : ℕ → A) (r : ℝ) (h : ∀ n, ‖a n‖ ≤ r) : BSeq A := ⟨a, r, h⟩
 
-@[simp] theorem BSeq.of_apply (a : ℕ → A) (r : ℝ) (h : ∀ n, ‖a n‖ ≤ r) (n : ℕ) :
-    (BSeq.of a r h).1 n = a n := rfl
-
 @[simp] theorem BSeq.mul_apply (a b : BSeq A) (n : ℕ) : (a * b).1 n = a.1 n * b.1 n := rfl
 @[simp] theorem BSeq.add_apply (a b : BSeq A) (n : ℕ) : (a + b).1 n = a.1 n + b.1 n := rfl
-@[simp] theorem BSeq.sub_apply (a b : BSeq A) (n : ℕ) : (a - b).1 n = a.1 n - b.1 n := rfl
 @[simp] theorem BSeq.smul_apply (c : ℂ) (a : BSeq A) (n : ℕ) : (c • a).1 n = c • a.1 n := rfl
 @[simp] theorem BSeq.one_apply (n : ℕ) : (1 : BSeq A).1 n = 1 := rfl
 
