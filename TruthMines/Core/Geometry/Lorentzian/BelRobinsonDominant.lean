@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonObserver
+public import TruthMines.Core.Geometry.Lorentzian.CausalCone
 import TruthMines.Core.Geometry.Lorentzian.BelRobinsonDominantAlgebra
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Tactic.Linarith
@@ -22,37 +23,6 @@ namespace TruthMines.Core.Geometry.Lorentzian
 
 @[expose] public section
 
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-variable [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-variable [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-variable {x : M}
-local notation "V" => TangentSpace I x
-
-namespace LorentzianMetric
-
-/-- The closed causal cone selected by a timelike reference vector on the same tangent fibre.
-The zero vector is included. -/
-def FutureCausalAt (g : LorentzianMetric I M) (t v : V) : Prop :=
-  g.form x v v ≤ 0 ∧ g.form x t v ≤ 0
-
-/-- Move a closed-cone vector into the timelike interior along its unit reference observer. -/
-theorem FutureCausalAt.timelike_perturbation (g : LorentzianMetric I M) {t v : V}
-    (ht : g.form x t t = -1) (hv : g.FutureCausalAt t v)
-    {ε : ℝ} (hε : 0 < ε) :
-    g.form x (v + ε • t) (v + ε • t) < 0 ∧
-      g.FutureCausalAt t (v + ε • t) := by
-  have htime : g.form x (v + ε • t) (v + ε • t) =
-      g.form x v v + 2 * ε * g.form x t v - ε ^ 2 := by
-    simp [ht, smul_eq_mul, g.symmetric x v t]
-    ring
-  have hcross := mul_nonpos_of_nonneg_of_nonpos (by positivity : 0 ≤ 2 * ε) hv.2
-  have hsq : 0 < ε ^ 2 := sq_pos_of_pos hε
-  have hgood : g.form x (v + ε • t) (v + ε • t) < 0 := by rw [htime]; linarith [hv.1]
-  refine ⟨hgood, hgood.le, ?_⟩
-  simp [ht, smul_eq_mul]
-  linarith [hv.2]
-
-end LorentzianMetric
 
 end
 
@@ -67,40 +37,6 @@ variable [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners �
 variable [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 variable {x : M}
 local notation "V" => TangentSpace I x
-
-omit [FiniteDimensional ℝ E] in
-private theorem future_pair_nonpos (g : LorentzianMetric I M) {t u v : V}
-    (hspatial : ∀ y : V, g.form x t y = 0 → y ≠ 0 → 0 < g.form x y y)
-    (hu : g.FutureCausalAt t u) (hv : g.FutureCausalAt t v) :
-    g.form x u v ≤ 0 := by
-  by_cases hu0 : u = 0
-  · simp [hu0]
-  by_cases hv0 : v = 0
-  · simp [hv0]
-  let a := -g.form x t u
-  let b := -g.form x t v
-  have ha : 0 < a := neg_pos.mpr (lt_of_le_of_ne hu.2
-    fun hl ↦ (not_lt_of_ge hu.1) (hspatial u hl hu0))
-  have hb : 0 < b := neg_pos.mpr (lt_of_le_of_ne hv.2
-    fun hl ↦ (not_lt_of_ge hv.1) (hspatial v hl hv0))
-  let y := b • u - a • v
-  have hy : g.form x t y = 0 := by
-    simp [y, a, b, smul_eq_mul]
-    ring
-  have hz : 0 ≤ g.form x y y := by
-    by_cases h0 : y = 0
-    · simp [h0]
-    · exact (hspatial y hy h0).le
-  have hformula : g.form x y y =
-      b ^ 2 * g.form x u u + a ^ 2 * g.form x v v - (2 * a * b) * g.form x u v := by
-    simp [y, smul_eq_mul, g.symmetric x v u]
-    ring
-  rw [hformula] at hz
-  have hleft := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg b) hu.1
-  have hright := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg a) hv.1
-  by_contra! hpos
-  have hmix : 0 < (2 * a * b) * g.form x u v := mul_pos (by positivity) hpos
-  linarith only [hz, hleft, hright, hmix]
 
 omit [FiniteDimensional ℝ E] in
 private theorem form_in_signed_basis (g : LorentzianMetric I M) (b : Module.Basis (Fin 4) ℝ V)
@@ -533,7 +469,7 @@ private theorem maxwell_timelike_nonneg (g : LorentzianMetric I M)
         ring
       _ = -(a⁻¹ * a) ^ 2 := by rw [hm]; ring
       _ = -1 := by simp [hapos.ne']
-  have huv := future_pair_nonpos g (t := t)
+  have huv := g.future_pair_nonpos (t := t)
     (fun y ho hn ↦ ObserverFrame.positive_perpendicular g (by linarith) hn ho) hu hv
   have hv₀ : g.FutureCausalAt u₀ v := by
     refine ⟨hv.1, ?_⟩
