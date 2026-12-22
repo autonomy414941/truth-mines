@@ -1595,6 +1595,35 @@ def corotGam0 (p pp bu bφ c22 c23 c33 : ℝ) (σ μ ν : Fin 4) : ℝ :=
      corotDhMat4 p pp bu bφ c22 c23 c33 ν μ ρ -
      corotDhMat4 p pp bu bφ c22 c23 c33 ρ μ ν)
 
+def corotGam0Mat4 (p pp bu bφ c22 c23 c33 : ℝ) : Fin 4 → Matrix (Fin 4) (Fin 4) ℝ
+  | 0 => !![0, 0, -bu / 2, -bφ / 2;
+            0, 0, 0, 0;
+            -bu / 2, 0, -c22 / 2, -c23 / 2;
+            -bφ / 2, 0, -c23 / 2, -c33 / 2]
+  | 1 => !![0, 0, 0, 0;
+            0, 0, bu / 2, bφ / 2;
+            0, bu / 2, 0, 0;
+            0, bφ / 2, 0, 0]
+  | 2 => !![0, bu * p / 2, 0, 0;
+            bu * p / 2, 0, c22 * p / 2, c23 * p / 2;
+            0, c22 * p / 2, -p * (pp / p ^ 2) / 2, 0;
+            0, c23 * p / 2, 0, -p * pp / 2]
+  | 3 => !![0, p⁻¹ * bφ / 2, 0, 0;
+            p⁻¹ * bφ / 2, 0, p⁻¹ * c23 / 2, p⁻¹ * c33 / 2;
+            0, p⁻¹ * c23 / 2, 0, p⁻¹ * pp / 2;
+            0, p⁻¹ * c33 / 2, p⁻¹ * pp / 2, 0]
+
+lemma corotGam0_eq_mat (p pp bu bφ c22 c23 c33 : ℝ) (σ μ ν : Fin 4) :
+    corotGam0 p pp bu bφ c22 c23 c33 σ μ ν =
+      corotGam0Mat4 p pp bu bφ c22 c23 c33 σ μ ν := by
+  fin_cases σ <;> fin_cases μ <;> fin_cases ν <;>
+    simp only [corotGam0, corotGam0Mat4, corotHorizonInvMat4, corotDhMat4,
+      corotDh1Mat4, corotDh2Mat4, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.zero_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons] <;>
+    ring
+
 lemma pderiv4_two_eq_deriv {f : Vec4 → ℝ} {u : ℝ}
     (hf : DifferentiableAt ℝ f ![0, 0, u, 0]) :
     pderiv4 2 f ![0, 0, u, 0] = deriv (fun s : ℝ => f ![0, 0, s, 0]) u := by
@@ -1615,6 +1644,444 @@ lemma pderiv4_shift_vec4 {f : Vec4 → ℝ} (v x : Vec4) (m : Fin 4)
   have hcomp := hf.hasFDerivAt.comp x htr
   change HasFDerivAt (fun y => f (y + v)) _ x at hcomp
   rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply]
+
+/-- Evaluation of the four horizon Ricci components `Ric_{uφ}`, `Ric_{uu}`, `Ric_{φφ}`, `Ric_{vR}`
+at `R = 0` for any smooth symmetric `(v, φ)`-invariant 4D metric `h` on a `(v, φ)`-cylinder `U`
+in corotating orthogonal `(v, R, u, φ)` coordinates. -/
+lemma ricci4_corot_horizon_jet {U : Set Vec4} (hU : IsOpen U)
+    (hU_cyl : ∀ x : Vec4, x ∈ U ↔ (![0, x 1, x 2, 0] : Vec4) ∈ U)
+    {I_u : Set ℝ} (hI_u : IsOpen I_u)
+    {h : Sym2Field4} {P B_u B_φ A : ℝ → ℝ}
+    (hh_cd : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => h x μ ν) U)
+    (hh_symm : ∀ x ∈ U, (h x).IsSymm)
+    (hh_indep : ∀ x ∈ U, h x = h ![0, x 1, x 2, 0])
+    (hP_cd : ContDiffOn ℝ (⊤ : ℕ∞) P I_u)
+    (hBu_cd : ContDiffOn ℝ (⊤ : ℕ∞) B_u I_u)
+    (hBφ_cd : ContDiffOn ℝ (⊤ : ℕ∞) B_φ I_u)
+    (hP_pos : ∀ u ∈ I_u, 0 < P u)
+    (hq_mem : ∀ u ∈ I_u, (![0, 0, u, 0] : Vec4) ∈ U)
+    (hh_0 : ∀ u ∈ I_u, h ![0, 0, u, 0] = corotHorizonMat4 (P u))
+    (hdR_00 : ∀ u ∈ I_u, pderiv4 1 (fun y => h y 0 0) ![0, 0, u, 0] = 0)
+    (hdR_1 : ∀ u ∈ I_u, ∀ μ : Fin 4, pderiv4 1 (fun y => h y 1 μ) ![0, 0, u, 0] = 0)
+    (hdR_02 : ∀ u ∈ I_u, pderiv4 1 (fun y => h y 0 2) ![0, 0, u, 0] = B_u u)
+    (hdR_03 : ∀ u ∈ I_u, pderiv4 1 (fun y => h y 0 3) ![0, 0, u, 0] = B_φ u)
+    (hdRR_00 : ∀ u ∈ I_u, pderiv4 1 (pderiv4 1 (fun y => h y 0 0)) ![0, 0, u, 0] = -2 * A u)
+    {u : ℝ} (hu : u ∈ I_u) :
+    let q_u : Vec4 := ![0, 0, u, 0]
+    ricci4 h q_u 2 3 =
+      -(B_φ u * B_u u * P u + B_φ u * deriv P u - deriv B_φ u * P u) / (2 * P u) ∧
+    ricci4 h q_u 2 2 =
+      -(B_u u ^ 2 * P u - B_u u * deriv P u - 2 * deriv B_u u * P u +
+        deriv (deriv P) u) / (2 * P u) ∧
+    ricci4 h q_u 3 3 =
+      -(B_φ u ^ 2 - B_u u * P u * deriv P u + P u * deriv (deriv P) u) / 2 ∧
+    ricci4 h q_u 0 1 =
+      -(2 * A u * P u + B_φ u ^ 2 + B_u u ^ 2 * P u ^ 2 - B_u u * P u * deriv P u -
+        deriv B_u u * P u ^ 2) / (2 * P u) := by
+  intro q_u
+  have hqu_U : q_u ∈ U := hq_mem u hu
+  have hP_ne : P u ≠ 0 := ne_of_gt (hP_pos u hu)
+  have hh_diff : ∀ {x : Vec4}, x ∈ U → ∀ μ ν : Fin 4,
+      DifferentiableAt ℝ (fun y => h y μ ν) x := fun hx μ ν =>
+    (((hh_cd μ ν).contDiffAt (hU.mem_nhds hx)).of_le (by simp)).differentiableAt one_ne_zero
+  have hh_cd2 : ∀ {x : Vec4}, x ∈ U → ∀ μ ν : Fin 4,
+      ContDiffAt ℝ 2 (fun y => h y μ ν) x := fun hx μ ν =>
+    ((hh_cd μ ν).contDiffAt (hU.mem_nhds hx)).of_le (by simp)
+  -- Shift invariance along `k = 0` (`v`) and `k = 3` (`φ`)
+  have hshift_U : ∀ {x : Vec4}, x ∈ U → ∀ (t : ℝ) {k : Fin 4}, (k = 0 ∨ k = 3) →
+      x + t • basisVec4 k ∈ U := by
+    intro x hx t k hk
+    have h1 : (x + t • basisVec4 k) 1 = x 1 := by
+      rcases hk with rfl | rfl <;> simp [basisVec4]
+    have h2 : (x + t • basisVec4 k) 2 = x 2 := by
+      rcases hk with rfl | rfl <;> simp [basisVec4]
+    rw [hU_cyl, h1, h2, ← hU_cyl]
+    exact hx
+  have hshift_h : ∀ {x : Vec4}, x ∈ U → ∀ (t : ℝ) {k : Fin 4}, (k = 0 ∨ k = 3) →
+      h (x + t • basisVec4 k) = h x := by
+    intro x hx t k hk
+    have h1 : (x + t • basisVec4 k) 1 = x 1 := by
+      rcases hk with rfl | rfl <;> simp [basisVec4]
+    have h2 : (x + t • basisVec4 k) 2 = x 2 := by
+      rcases hk with rfl | rfl <;> simp [basisVec4]
+    rw [hh_indep _ (hshift_U hx t hk), h1, h2, ← hh_indep x hx]
+  have hp03_h : ∀ {x : Vec4}, x ∈ U → ∀ {k : Fin 4}, (k = 0 ∨ k = 3) →
+      ∀ μ ν : Fin 4, pderiv4 k (fun y => h y μ ν) x = 0 := by
+    intro x hx k hk μ ν
+    have hconst : (fun t : ℝ => h (x + t • basisVec4 k) μ ν) = fun _ => h x μ ν := by
+      ext t; rw [hshift_h hx t hk]
+    have hd_curve : HasDerivAt (fun t : ℝ => h (x + t • basisVec4 k) μ ν)
+        (pderiv4 k (fun y => h y μ ν) x) 0 := by
+      have hat : HasFDerivAt (fun y => h y μ ν) (fderiv ℝ (fun y => h y μ ν) x)
+          (x + (0 : ℝ) • basisVec4 k) := by
+        simpa using (hh_diff hx μ ν).hasFDerivAt
+      exact hat.comp_hasDerivAt 0 (hasDerivAt_shift_basisVec4 x k 0)
+    rw [hconst] at hd_curve
+    exact hd_curve.unique (hasDerivAt_const 0 (h x μ ν))
+  have hp03_gam : ∀ {k : Fin 4}, (k = 0 ∨ k = 3) →
+      ∀ σ μ ν : Fin 4, pderiv4 k (fun y => christoffel4 h y σ μ ν) q_u = 0 := by
+    intro k hk σ μ ν
+    have hG_qu : IsUnit (h q_u).det := by
+      rw [hh_0 u hu]; exact corotHorizonMat4_isUnit_det hP_ne
+    have hgam_diff : DifferentiableAt ℝ (fun y => christoffel4 h y σ μ ν) q_u :=
+      differentiableAt_christoffel4_on hU
+        (fun a b => (hh_cd a b).of_le (by simp)) hqu_U hG_qu σ μ ν
+    have hconst : (fun t : ℝ => christoffel4 h (q_u + t • basisVec4 k) σ μ ν) =
+        fun _ => christoffel4 h q_u σ μ ν := by
+      ext t
+      unfold christoffel4
+      rw [hshift_h hqu_U t hk]
+      congr 1
+      refine Finset.sum_congr rfl fun ρ _ => ?_
+      have hp_eq : ∀ m a b : Fin 4,
+          pderiv4 m (fun y => h y a b) (q_u + t • basisVec4 k) =
+            pderiv4 m (fun y => h y a b) q_u := by
+        intro m a b
+        rw [← pderiv4_shift_vec4 (t • basisVec4 k) q_u m
+          (hh_diff (hshift_U hqu_U t hk) a b)]
+        refine pderiv4_eq_of_eventuallyEq ?_ m
+        filter_upwards [hU.mem_nhds hqu_U] with z hz
+        rw [hshift_h hz t hk]
+      rw [hp_eq μ ν ρ, hp_eq ν μ ρ, hp_eq ρ μ ν]
+    have hd_curve : HasDerivAt (fun t : ℝ => christoffel4 h (q_u + t • basisVec4 k) σ μ ν)
+        (pderiv4 k (fun y => christoffel4 h y σ μ ν) q_u) 0 := by
+      have hat : HasFDerivAt (fun y => christoffel4 h y σ μ ν)
+          (fderiv ℝ (fun y => christoffel4 h y σ μ ν) q_u)
+          (q_u + (0 : ℝ) • basisVec4 k) := by
+        simpa using hgam_diff.hasFDerivAt
+      exact hat.comp_hasDerivAt 0 (hasDerivAt_shift_basisVec4 q_u k 0)
+    rw [hconst] at hd_curve
+    exact hd_curve.unique (hasDerivAt_const 0 (christoffel4 h q_u σ μ ν))
+  -- Table of `pderiv4 m h` and `christoffel4 h` along `q_s = ![0, 0, s, 0]` for all `s ∈ I_u`
+  let C22 : ℝ → ℝ := fun s => pderiv4 1 (fun y => h y 2 2) ![0, 0, s, 0]
+  let C23 : ℝ → ℝ := fun s => pderiv4 1 (fun y => h y 2 3) ![0, 0, s, 0]
+  let C33 : ℝ → ℝ := fun s => pderiv4 1 (fun y => h y 3 3) ![0, 0, s, 0]
+  have hp_symm : ∀ {x : Vec4}, x ∈ U → ∀ m a b : Fin 4,
+      pderiv4 m (fun y => h y a b) x = pderiv4 m (fun y => h y b a) x := by
+    intro x hx m a b
+    refine pderiv4_eq_of_eventuallyEq ?_ m
+    filter_upwards [hU.mem_nhds hx] with z hz
+    have hs := congr_fun (congr_fun (hh_symm z hz) b) a
+    simpa [Matrix.transpose_apply] using hs
+  have hdh_table : ∀ {s : ℝ}, s ∈ I_u → ∀ m a b : Fin 4,
+      pderiv4 m (fun y => h y a b) ![0, 0, s, 0] =
+        corotDhMat4 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) m a b := by
+    intro s hs m a b
+    have hqs_U : (![0, 0, s, 0] : Vec4) ∈ U := hq_mem s hs
+    have hPs_ne : P s ≠ 0 := ne_of_gt (hP_pos s hs)
+    have hPs_d : HasDerivAt P (deriv P s) s := hasDerivAt_deriv_on_open hI_u hP_cd hs
+    fin_cases m
+    · exact hp03_h hqs_U (Or.inl rfl) a b
+    · dsimp only [corotDhMat4]
+      fin_cases a <;> fin_cases b <;>
+        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, corotDh1Mat4,
+          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
+          Matrix.tail_cons] <;>
+        try rfl
+      · exact hdR_00 s hs
+      · rw [hp_symm hqs_U 1 0 1]; exact hdR_1 s hs 0
+      · exact hdR_02 s hs
+      · exact hdR_03 s hs
+      · exact hdR_1 s hs 0
+      · exact hdR_1 s hs 1
+      · exact hdR_1 s hs 2
+      · exact hdR_1 s hs 3
+      · rw [hp_symm hqs_U 1 2 0]; exact hdR_02 s hs
+      · rw [hp_symm hqs_U 1 2 1]; exact hdR_1 s hs 2
+      · rw [hp_symm hqs_U 1 3 0]; exact hdR_03 s hs
+      · rw [hp_symm hqs_U 1 3 1]; exact hdR_1 s hs 3
+      · rw [hp_symm hqs_U 1 3 2]
+    · change pderiv4 2 (fun y => h y a b) ![0, 0, s, 0] = corotDh2Mat4 (P s) (deriv P s) a b
+      rw [pderiv4_two_eq_deriv (hh_diff hqs_U a b)]
+      have hev_mat : (fun t : ℝ => h ![0, 0, t, 0] a b) =ᶠ[nhds s]
+          fun t : ℝ => corotHorizonMat4 (P t) a b := by
+        filter_upwards [hI_u.mem_nhds hs] with t ht
+        rw [hh_0 t ht]
+      rw [hev_mat.deriv_eq]
+      fin_cases a <;> fin_cases b <;>
+        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, corotHorizonMat4, corotDh2Mat4,
+          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
+          Matrix.tail_cons, deriv_const]
+      exact (hPs_d.fun_inv hPs_ne).deriv
+    · exact hp03_h hqs_U (Or.inr rfl) a b
+  have hgam_table : ∀ {s : ℝ}, s ∈ I_u → ∀ σ μ ν : Fin 4,
+      christoffel4 h ![0, 0, s, 0] σ μ ν =
+        corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) σ μ ν := by
+    intro s hs σ μ ν
+    have hPs_ne : P s ≠ 0 := ne_of_gt (hP_pos s hs)
+    unfold christoffel4 corotGam0
+    rw [hh_0 s hs, corotHorizonMat4_inv hPs_ne]
+    congr 1
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    rw [hdh_table hs μ ν ρ, hdh_table hs ν μ ρ, hdh_table hs ρ μ ν]
+  -- Derivatives `pderiv4 2 (christoffel4 h)` at `q_u` via `pderiv4_two_eq_deriv` + `hgam_table`
+  have hG_qu : IsUnit (h q_u).det := by
+    rw [hh_0 u hu]; exact corotHorizonMat4_isUnit_det hP_ne
+  have hp2_gam : ∀ σ μ ν : Fin 4,
+      pderiv4 2 (fun y => christoffel4 h y σ μ ν) q_u =
+        deriv (fun s : ℝ =>
+          corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) σ μ ν) u := by
+    intro σ μ ν
+    have hd_g : DifferentiableAt ℝ (fun y => christoffel4 h y σ μ ν) q_u :=
+      differentiableAt_christoffel4_on hU
+        (fun a b => (hh_cd a b).of_le (by simp)) hqu_U hG_qu σ μ ν
+    rw [pderiv4_two_eq_deriv hd_g]
+    have hev : (fun s : ℝ => christoffel4 h ![0, 0, s, 0] σ μ ν) =ᶠ[nhds u]
+        fun s : ℝ => corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) σ μ ν := by
+      filter_upwards [hI_u.mem_nhds hu] with s hs
+      exact hgam_table hs σ μ ν
+    exact hev.deriv_eq
+  have hP'_cd : ContDiffOn ℝ (⊤ : ℕ∞) (deriv P) I_u := contDiffOn_deriv_of_isOpen hI_u hP_cd
+  have hP_d : HasDerivAt P (deriv P u) u := hasDerivAt_deriv_on_open hI_u hP_cd hu
+  have hP'_d : HasDerivAt (deriv P) (deriv (deriv P) u) u :=
+    hasDerivAt_deriv_on_open hI_u hP'_cd hu
+  have hBu_d : HasDerivAt B_u (deriv B_u u) u := hasDerivAt_deriv_on_open hI_u hBu_cd hu
+  have hBφ_d : HasDerivAt B_φ (deriv B_φ u) u := hasDerivAt_deriv_on_open hI_u hBφ_cd hu
+  have hp2_232 : pderiv4 2 (fun y => christoffel4 h y 2 3 2) q_u = 0 := by
+    rw [hp2_gam 2 3 2]
+    have heq : (fun s : ℝ =>
+        corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) 2 3 2) =
+        fun _ => (0 : ℝ) := by
+      ext s; rw [corotGam0_eq_mat]; simp [corotGam0Mat4]
+    rw [heq, deriv_const]
+  have hp2_002 : pderiv4 2 (fun y => christoffel4 h y 0 0 2) q_u = -deriv B_u u / 2 := by
+    rw [hp2_gam 0 0 2]
+    have heq : (fun s : ℝ =>
+        corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) 0 0 2) =
+        fun s => -(1 / 2 : ℝ) * B_u s := by
+      ext s; rw [corotGam0_eq_mat]; simp [corotGam0Mat4]; ring
+    rw [heq, (hBu_d.const_mul (-(1 / 2 : ℝ))).deriv]; ring
+  have hp2_112 : pderiv4 2 (fun y => christoffel4 h y 1 1 2) q_u = deriv B_u u / 2 := by
+    rw [hp2_gam 1 1 2]
+    have heq : (fun s : ℝ =>
+        corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) 1 1 2) =
+        fun s => (1 / 2 : ℝ) * B_u s := by
+      ext s; rw [corotGam0_eq_mat]; simp [corotGam0Mat4]; ring
+    rw [heq, (hBu_d.const_mul (1 / 2 : ℝ)).deriv]; ring
+  have hp2_332 : pderiv4 2 (fun y => christoffel4 h y 3 3 2) q_u =
+      (deriv (deriv P) u * P u - deriv P u ^ 2) / (2 * P u ^ 2) := by
+    rw [hp2_gam 3 3 2]
+    have heq : (fun s : ℝ =>
+        corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) 3 3 2) =
+        fun s => (1 / 2 : ℝ) * (deriv P s / P s) := by
+      ext s; rw [corotGam0_eq_mat]; simp [corotGam0Mat4]; ring
+    rw [heq, ((hP'_d.fun_div hP_d hP_ne).const_mul (1 / 2 : ℝ)).deriv]
+    field_simp [hP_ne]
+  have hp2_233 : pderiv4 2 (fun y => christoffel4 h y 2 3 3) q_u =
+      -(deriv P u ^ 2 + P u * deriv (deriv P) u) / 2 := by
+    rw [hp2_gam 2 3 3]
+    have heq : (fun s : ℝ =>
+        corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) 2 3 3) =
+        fun s => -(1 / 2 : ℝ) * (P s * deriv P s) := by
+      ext s; rw [corotGam0_eq_mat]; simp [corotGam0Mat4]; ring
+    rw [heq, ((hP_d.fun_mul hP'_d).const_mul (-(1 / 2 : ℝ))).deriv]; ring
+  have hp2_210 : pderiv4 2 (fun y => christoffel4 h y 2 1 0) q_u =
+      (deriv B_u u * P u + B_u u * deriv P u) / 2 := by
+    rw [hp2_gam 2 1 0]
+    have heq : (fun s : ℝ =>
+        corotGam0 (P s) (deriv P s) (B_u s) (B_φ s) (C22 s) (C23 s) (C33 s) 2 1 0) =
+        fun s => (1 / 2 : ℝ) * (B_u s * P s) := by
+      ext s; rw [corotGam0_eq_mat]; simp [corotGam0Mat4]; ring
+    rw [heq, ((hBu_d.fun_mul hP_d).const_mul (1 / 2 : ℝ)).deriv]; ring
+  -- General expansion of `pderiv4 1 (christoffel4 h)` at `q_u`
+  have hp1_gam : ∀ σ μ ν : Fin 4,
+      pderiv4 1 (fun y => christoffel4 h y σ μ ν) q_u =
+        (1 / 2 : ℝ) * ∑ ρ : Fin 4,
+          ((- ∑ p : Fin 4, ∑ q : Fin 4,
+              corotHorizonInvMat4 (P u) σ p *
+                corotDhMat4 (P u) (deriv P u) (B_u u) (B_φ u) (C22 u) (C23 u) (C33 u) 1 p q *
+                corotHorizonInvMat4 (P u) q ρ) *
+            (corotDhMat4 (P u) (deriv P u) (B_u u) (B_φ u) (C22 u) (C23 u) (C33 u) μ ν ρ +
+             corotDhMat4 (P u) (deriv P u) (B_u u) (B_φ u) (C22 u) (C23 u) (C33 u) ν μ ρ -
+             corotDhMat4 (P u) (deriv P u) (B_u u) (B_φ u) (C22 u) (C23 u) (C33 u) ρ μ ν) +
+          corotHorizonInvMat4 (P u) σ ρ *
+            (pderiv4 1 (pderiv4 μ (fun y => h y ν ρ)) q_u +
+             pderiv4 1 (pderiv4 ν (fun y => h y μ ρ)) q_u -
+             pderiv4 1 (pderiv4 ρ (fun y => h y μ ν)) q_u)) := by
+    intro σ μ ν
+    unfold christoffel4
+    have hdp_diff : ∀ m a b : Fin 4,
+        DifferentiableAt ℝ (pderiv4 m (fun y => h y a b)) q_u := fun m a b =>
+      (contDiffAt_pderiv4 m (hh_cd2 hqu_U a b) (n := 1) (by norm_num)).differentiableAt one_ne_zero
+    have hbr_diff : ∀ ρ : Fin 4,
+        DifferentiableAt ℝ (fun y =>
+          pderiv4 μ (fun z => h z ν ρ) y + pderiv4 ν (fun z => h z μ ρ) y -
+            pderiv4 ρ (fun z => h z μ ν) y) q_u := fun ρ =>
+      ((hdp_diff μ ν ρ).fun_add (hdp_diff ν μ ρ)).fun_sub (hdp_diff ρ μ ν)
+    have hinv_diff : ∀ ρ : Fin 4,
+        DifferentiableAt ℝ (fun y => (h y)⁻¹ σ ρ) q_u := fun ρ =>
+      differentiableAt_matrix_inv_entry4 (fun a b => hh_diff hqu_U a b) hG_qu σ ρ
+    have hsum_diff : DifferentiableAt ℝ (fun y => ∑ ρ : Fin 4, (h y)⁻¹ σ ρ *
+        (pderiv4 μ (fun z => h z ν ρ) y + pderiv4 ν (fun z => h z μ ρ) y -
+          pderiv4 ρ (fun z => h z μ ν) y)) q_u :=
+      DifferentiableAt.fun_sum fun ρ _ => (hinv_diff ρ).fun_mul (hbr_diff ρ)
+    have hcmul := pderiv4_mul (differentiableAt_const (1 / 2 : ℝ)) hsum_diff 1
+    change pderiv4 1 (fun y => (1 / 2 : ℝ) * _) q_u = _ at hcmul ⊢
+    rw [hcmul, pderiv4_const, zero_mul, zero_add]
+    congr 1
+    have hpsum := pderiv4_sum Finset.univ
+      (f := fun (ρ : Fin 4) (y : Vec4) => (h y)⁻¹ σ ρ *
+        (pderiv4 μ (fun z => h z ν ρ) y + pderiv4 ν (fun z => h z μ ρ) y -
+          pderiv4 ρ (fun z => h z μ ν) y))
+      (fun ρ _ => (hinv_diff ρ).fun_mul (hbr_diff ρ)) 1
+    rw [hpsum]
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    rw [pderiv4_mul (hinv_diff ρ) (hbr_diff ρ) 1,
+        pderiv4_matrix_inv_entry4 hG_qu (fun a b => hh_diff hqu_U a b) 1 σ ρ,
+        pderiv4_sub ((hdp_diff μ ν ρ).fun_add (hdp_diff ν μ ρ)) (hdp_diff ρ μ ν) 1,
+        pderiv4_add (hdp_diff μ ν ρ) (hdp_diff ν μ ρ) 1,
+        hh_0 u hu, corotHorizonMat4_inv hP_ne,
+        hdh_table hu μ ν ρ, hdh_table hu ν μ ρ, hdh_table hu ρ μ ν]
+    congr 2
+    congr 1
+    refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+    rw [hdh_table hu 1 p q]
+  -- Helpers for mixed second derivatives `pderiv4 1 (pderiv4 0/2/3 h)` at `q_u`
+  have hp1_p03 : ∀ {k : Fin 4}, (k = 0 ∨ k = 3) → ∀ a b : Fin 4,
+      pderiv4 1 (pderiv4 k (fun y => h y a b)) q_u = 0 := by
+    intro k hk a b
+    have hev0 : pderiv4 k (fun y => h y a b) =ᶠ[nhds q_u] fun _ => (0 : ℝ) := by
+      filter_upwards [hU.mem_nhds hqu_U] with z hz
+      exact hp03_h hz hk a b
+    rw [pderiv4_eq_of_eventuallyEq hev0 1, pderiv4_const]
+  have hp1_p2_30 : pderiv4 1 (pderiv4 2 (fun y => h y 3 0)) q_u = deriv B_φ u := by
+    rw [pderiv4_comm 1 2 (hh_cd2 hqu_U 3 0)]
+    have hdp_d : DifferentiableAt ℝ (pderiv4 1 (fun y => h y 3 0)) q_u :=
+      (contDiffAt_pderiv4 1 (hh_cd2 hqu_U 3 0) (n := 1) (by norm_num)).differentiableAt one_ne_zero
+    rw [pderiv4_two_eq_deriv hdp_d]
+    have hev : (fun s : ℝ => pderiv4 1 (fun y => h y 3 0) ![0, 0, s, 0]) =ᶠ[nhds u] B_φ := by
+      filter_upwards [hI_u.mem_nhds hu] with s hs
+      rw [hp_symm (hq_mem s hs) 1 3 0, hdR_03 s hs]
+    exact hev.deriv_eq
+  have hp1_p2_20 : pderiv4 1 (pderiv4 2 (fun y => h y 2 0)) q_u = deriv B_u u := by
+    rw [pderiv4_comm 1 2 (hh_cd2 hqu_U 2 0)]
+    have hdp_d : DifferentiableAt ℝ (pderiv4 1 (fun y => h y 2 0)) q_u :=
+      (contDiffAt_pderiv4 1 (hh_cd2 hqu_U 2 0) (n := 1) (by norm_num)).differentiableAt one_ne_zero
+    rw [pderiv4_two_eq_deriv hdp_d]
+    have hev : (fun s : ℝ => pderiv4 1 (fun y => h y 2 0) ![0, 0, s, 0]) =ᶠ[nhds u] B_u := by
+      filter_upwards [hI_u.mem_nhds hu] with s hs
+      rw [hp_symm (hq_mem s hs) 1 2 0, hdR_02 s hs]
+    exact hev.deriv_eq
+  have hp1_symm2 : ∀ m a b : Fin 4,
+      pderiv4 1 (pderiv4 m (fun y => h y a b)) q_u =
+        pderiv4 1 (pderiv4 m (fun y => h y b a)) q_u := by
+    intro m a b
+    refine pderiv4_eq_of_eventuallyEq ?_ 1
+    filter_upwards [hU.mem_nhds hqu_U] with z hz
+    exact hp_symm hz m a b
+  -- Evaluate the 6 required `pderiv4 1 (christoffel4 h)` components at `q_u`
+  have hp1_132 : pderiv4 1 (fun y => christoffel4 h y 1 3 2) q_u =
+      (-B_φ u * deriv P u + deriv B_φ u * P u) / (2 * P u) := by
+    rw [hp1_gam 1 3 2]
+    simp only [corotHorizonInvMat4, corotDhMat4, corotDh1Mat4, corotDh2Mat4,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.zero_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons]
+    rw [hp1_p03 (Or.inr rfl) 2 0, hp1_p03 (Or.inl rfl) 3 2, hp1_p2_30]
+    field_simp [hP_ne]; ring
+  have hp1_122 : pderiv4 1 (fun y => christoffel4 h y 1 2 2) q_u =
+      (B_u u * deriv P u + 2 * deriv B_u u * P u) / (2 * P u) := by
+    rw [hp1_gam 1 2 2]
+    simp only [corotHorizonInvMat4, corotDhMat4, corotDh1Mat4, corotDh2Mat4,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.zero_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons]
+    rw [hp1_p03 (Or.inl rfl) 2 2, hp1_p2_20]
+    field_simp [hP_ne]; ring
+  have hp1_133 : pderiv4 1 (fun y => christoffel4 h y 1 3 3) q_u =
+      B_u u * P u * deriv P u / 2 := by
+    rw [hp1_gam 1 3 3]
+    simp only [corotHorizonInvMat4, corotDhMat4, corotDh1Mat4, corotDh2Mat4,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.zero_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons]
+    rw [hp1_p03 (Or.inr rfl) 3 0, hp1_p03 (Or.inl rfl) 3 3]
+    field_simp [hP_ne]; ring
+  have hp1_000 : pderiv4 1 (fun y => christoffel4 h y 0 0 0) q_u = A u := by
+    rw [hp1_gam 0 0 0]
+    simp only [corotHorizonInvMat4, corotDhMat4, corotDh1Mat4, corotDh2Mat4,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.zero_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons]
+    rw [hp1_p03 (Or.inl rfl) 0 1, hdRR_00 u hu]
+    ring
+  have hp1_220 : pderiv4 1 (fun y => christoffel4 h y 2 2 0) q_u =
+      B_u u ^ 2 * P u / 2 := by
+    rw [hp1_gam 2 2 0]
+    simp only [corotHorizonInvMat4, corotDhMat4, corotDh1Mat4, corotDh2Mat4,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.zero_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons]
+    rw [hp1_p03 (Or.inl rfl) 2 2, hp1_symm2 2 0 2]
+    ring
+  have hp1_330 : pderiv4 1 (fun y => christoffel4 h y 3 3 0) q_u =
+      B_φ u ^ 2 / (2 * P u) := by
+    rw [hp1_gam 3 3 0]
+    simp only [corotHorizonInvMat4, corotDhMat4, corotDh1Mat4, corotDh2Mat4,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.zero_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons]
+    rw [hp1_p03 (Or.inl rfl) 3 3, hp1_symm2 3 0 3]
+    field_simp [hP_ne]; ring
+  -- Finally assemble the 4 Ricci components `ricci4 h q_u μ ν`!
+  have hgam_qu : ∀ σ μ ν : Fin 4,
+      christoffel4 h q_u σ μ ν =
+        corotGam0Mat4 (P u) (deriv P u) (B_u u) (B_φ u) (C22 u) (C23 u) (C33 u) σ μ ν := by
+    intro σ μ ν
+    rw [hgam_table hu σ μ ν, corotGam0_eq_mat]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- `ricci4 h q_u 2 3`
+    unfold ricci4 riemann4
+    simp only [Fin.sum_univ_four]
+    rw [hp03_gam (Or.inl rfl) 0 3 2, hp03_gam (Or.inr rfl) 0 0 2,
+        hp1_132, hp03_gam (Or.inr rfl) 1 1 2,
+        hp2_232, hp03_gam (Or.inr rfl) 2 2 2,
+        hp03_gam (Or.inr rfl) 3 3 2]
+    simp only [hgam_qu, corotGam0Mat4,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+    field_simp [hP_ne]; ring
+  · -- `ricci4 h q_u 2 2`
+    unfold ricci4 riemann4
+    simp only [Fin.sum_univ_four]
+    have hcancel222 :
+        pderiv4 2 (fun y => christoffel4 h y 2 2 2) q_u -
+          pderiv4 2 (fun y => christoffel4 h y 2 2 2) q_u = 0 := sub_self _
+    rw [hp03_gam (Or.inl rfl) 0 2 2, hp2_002,
+        hp1_122, hp2_112,
+        hcancel222,
+        hp03_gam (Or.inr rfl) 3 2 2, hp2_332]
+    simp only [hgam_qu, corotGam0Mat4,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+    field_simp [hP_ne]; ring
+  · -- `ricci4 h q_u 3 3`
+    unfold ricci4 riemann4
+    simp only [Fin.sum_univ_four]
+    rw [hp03_gam (Or.inl rfl) 0 3 3, hp03_gam (Or.inr rfl) 0 0 3,
+        hp1_133, hp03_gam (Or.inr rfl) 1 1 3,
+        hp2_233, hp03_gam (Or.inr rfl) 2 2 3,
+        hp03_gam (Or.inr rfl) 3 3 3]
+    simp only [hgam_qu, corotGam0Mat4,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+    field_simp [hP_ne]; ring
+  · -- `ricci4 h q_u 0 1`
+    unfold ricci4 riemann4
+    simp only [Fin.sum_univ_four]
+    have hcancel110 :
+        pderiv4 1 (fun y => christoffel4 h y 1 1 0) q_u -
+          pderiv4 1 (fun y => christoffel4 h y 1 1 0) q_u = 0 := sub_self _
+    rw [hp03_gam (Or.inl rfl) 0 1 0, hp1_000,
+        hcancel110,
+        hp2_210, hp1_220,
+        hp03_gam (Or.inr rfl) 3 1 0, hp1_330]
+    simp only [hgam_qu, corotGam0Mat4,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+    field_simp [hP_ne]; ring
 
 end TruthMines.DegenerateErgoregionKillingExtension
 
