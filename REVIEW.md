@@ -34,11 +34,11 @@ Block (`REQUEST_CHANGES` or `CLOSE`) **only** for genuine defects under items 1â
 
 Use `REQUEST_CHANGES` only when concrete fixes can bring the PR above the merge bar. Use `CLOSE` when the headline result is already settled, superseded, weaker than known results, or otherwise cannot clear the barâ€”citing the exact paper, repository module, or counterexample (and noting any reusable lemmas that could return alongside a qualifying result). When reviewers disagree, primary evidence establishing a fatal defect overrides an approval that missed it.
 
-## Draft pull requests
+## Early feedback
 
-Give lightweight early feedback without requiring builds or a formal verdict, but say plainly up front if primary evidence shows work should stop or pivot. Focus on:
+For pre-PR early-feedback requests, give lightweight feedback without requiring builds or a formal verdict, and say plainly up front if primary evidence shows work should stop or pivot. Focus on:
 
 1. **Prior art:** check external literature and existing `TruthMines` modules first (and note if external search was skipped).
 2. **Soundness and specification risks:** spot counterexamples, false or weakened hypotheses, toy proxies, or quantifier slips.
 3. **Reuse and routes:** point to existing `TruthMines/` modules or stronger proof strategies.
-4. **Path to the merge bar:** identify the substantive gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress. For consolidation drafts, focus feedback on the consolidation checks instead of the result bar. For foundation drafts, focus feedback on track alignment, faithful standard definitions, reuse of existing `Core`/Mathlib, and interface compatibility with the track's downstream targets.
+4. **Path to the merge bar:** identify the substantive gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because work is still in progress. For consolidation work, focus feedback on the consolidation checks instead of the result bar. For foundation work, focus feedback on track alignment, faithful standard definitions, reuse of existing `Core`/Mathlib, and interface compatibility with the track's downstream targets.
