@@ -30,10 +30,6 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
 local notation "ResidueAt" => (fun v : FinPlace K => Local.res (Place.Completion (Place.fin v)))
 
-private theorem matrix_toLin_mul {k : Type*} [Field k] (A B : Matrix (Fin n) (Fin n) k) :
-    (A*B).toLin' = A.toLin'.comp B.toLin' :=
-  map_mul Matrix.toLinAlgEquiv' A B
-
 theorem residueLinear_surjective (v : FinPlace K) (k : finitePlaceIntegralSubgroup n v) :
     Function.Surjective (residueLinear v k) := by
   intro y
@@ -69,7 +65,7 @@ theorem reducedMinusculeCoset_eq_range (v : FinPlace K) (I : Finset (Fin n))
         (hasIntegralEntries_minusculeDiagonal v I),
       reduceIntegerMatrix_integralGroup,reduceIntegerMatrix_integralGroup,
       reduceIntegerMatrix_minusculeDiagonal,coordinateResidueDiagonal]
-  rw [hr,Matrix.mul_assoc,matrix_toLin_mul,matrix_toLin_mul,LinearMap.range_comp,LinearMap.range_comp]
+  rw [hr,Matrix.mul_assoc,Matrix.toLin'_mul,Matrix.toLin'_mul,LinearMap.range_comp,LinearMap.range_comp]
   change _ = (((residueLinear v l').range.map (coordinateResidueDiagonal (ResidueAt v) I).toLin').map
     (residueLinear v k'))
   rw [LinearMap.range_eq_top_of_surjective _ (residueLinear_surjective v l'),
@@ -158,7 +154,7 @@ theorem reducedMinusculeCoset_schubertClass (v : FinPlace K) (I : Finset (Fin n)
       (hasIntegralEntries_minusculeDiagonal v J),
       reduceIntegerMatrix_liftedUnipotent,reduceIntegerMatrix_minusculeDiagonal]
     rfl
-  rw [hR, matrix_toLin_mul,LinearMap.range_comp,range_coordinateResidueDiagonal]
+  rw [hR, Matrix.toLin'_mul,LinearMap.range_comp,range_coordinateResidueDiagonal]
   exact map_coordinateResidueSubspace_freeUnipotent J t.2
 
 theorem minusculeSchubertClass_bijective (v : FinPlace K) (I : Finset (Fin n)) :

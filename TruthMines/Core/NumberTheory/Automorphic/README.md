@@ -63,8 +63,9 @@ The minuscule eigenvalue for `r = |I|` is
 `(√q)^(r(n-r)) e_r(α)`, where `e_r(α)` is the signed coefficient of
 the existing `SatakeParameter.eulerPolynomial`. See
 [Macdonald, Chapter V, §§2–4](https://math.berkeley.edu/~corteel/MATH249/macdonald.pdf#page=311)
-and [Li–Zhang, §3.4](https://doi.org/10.1007/s00229-024-01572-0) for the
-usual Satake transform normalization. In particular, at rank two the
+and [Li–Rapoport–Zhang, §3.4](https://doi.org/10.1007/s00229-024-01572-0) for the
+usual Satake transform normalization. Their `q_F` is the residue
+cardinality of the group field, denoted by `q` here. At rank two the
 one-uniformizer double coset gives `√q (α₀ + α₁)`, not the individual
 normalized vector value `α₀ / √q` at the diagonal.
 

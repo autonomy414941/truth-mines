@@ -164,6 +164,7 @@ connect ordered Schwartz tests to the existing Wilson boundary and future observ
 | [LinearAlgebra/GeneralLinear/Basic.lean](LinearAlgebra/GeneralLinear/Basic.lean) | Apache-2.0 | Diagonal, permutation, and inverse-transpose matrices in $\mathrm{GL}_n$ |
 | [LinearAlgebra/GeneralLinear/Bruhat.lean](LinearAlgebra/GeneralLinear/Bruhat.lean) | Apache-2.0 | Gaussian elimination and Bruhat decomposition |
 | [LinearAlgebra/GeneralLinear/Unitriangular.lean](LinearAlgebra/GeneralLinear/Unitriangular.lean) | Apache-2.0 | Unipotent subgroups from root patterns (strict partial orders) |
+| [LinearAlgebra/CoordinateEchelon.lean](LinearAlgebra/CoordinateEchelon.lean) | Apache-2.0 | Echelon pivot coordinates of a finite-dimensional coordinate subspace over a field |
 | [LinearAlgebra/GreedyBasis.lean](LinearAlgebra/GreedyBasis.lean) | Apache-2.0 | Single basis adapted to all weight thresholds |
 | [LinearAlgebra/Matrix/TraceTwo.lean](LinearAlgebra/Matrix/TraceTwo.lean) | Apache-2.0 | Two-dimensional trace relation (Cayley–Hamilton) |
 | [LinearAlgebra/Unitriangular/Basic.lean](LinearAlgebra/Unitriangular/Basic.lean) | Apache-2.0 | Unitriangular matrix primitives |

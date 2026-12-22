@@ -136,11 +136,6 @@ theorem schubertChart_bijective (k : Type*) [Field k] (n : ℕ) :
   · intro W
     exact ⟨⟨(pivotIndices W)ᶜ,normalizedFreeEntries W⟩, chartSubspace_normalizedFreeEntries W⟩
 
-/-- The actual Schubert cells as a single equivalence. -/
-def schubertChartsEquiv (k : Type*) [Field k] (n : ℕ) :
-    (Σ I : Finset (Fin n), minusculeFreePositions I → k) ≃ Submodule k (Fin n → k) :=
-  Equiv.ofBijective _ (schubertChart_bijective k n)
-
 end
 
 end TruthMines.Core.NumberTheory.Automorphic.Minuscule
