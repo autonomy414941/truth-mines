@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.BlockAxialGauge.ChartTopology
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.LogMean.Topology
+public import TruthMines.Core.MeasureTheory.GaugeTheory.GaugeTransform
 public import TruthMines.Core.MeasureTheory.GaugeTheory.TreeGaugeFixing
 import Mathlib.Tactic.Group
 
@@ -114,6 +115,16 @@ noncomputable def basedForestCoordinate {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, N
     (T : Finset (Link4D L)) (rank : Site4D L → ℕ) (U : GaugeConfig N L) :
     BasedSite T → SUN N := fun x => forestGauge T rank (fun e => U e.1) x.1
 
+/-- Extending the independent orientation recovers the original forest gauge at
+every site, not just at a non-root site. -/
+theorem extendBased_basedForestCoordinate {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
+    (T : Finset (Link4D L)) (rank : Site4D L → ℕ) (U : GaugeConfig N L) :
+    extendBased (basedForestCoordinate T rank U) = forestGauge T rank (fun e => U e.1) := by
+  funext x
+  by_cases hx : (incomingForestLinks T x).Nonempty
+  · exact extendBased_apply (basedForestCoordinate T rank U) ⟨x, hx⟩
+  · rw [extendBased_root _ x hx, forestGauge_at_root T rank _ x hx]
+
 theorem basedForestCoordinate_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {T : Finset (Link4D L)} {rank : Site4D L → ℕ} (hT : IsRankedForest T rank)
     (g : BasedSite T → SUN N) (U : GaugeConfig N L) :
@@ -149,13 +160,6 @@ theorem smallFieldSet_gaugeTransform_iff {ε : ℝ} (g : Site4D L → SUN N) (U 
   · intro h p
     exact sunLogWithin_plaquette_gaugeTransform g U p (h p)
 
-omit [∀ i : Fin 4, NeZero (L i)] in
-private theorem gaugeTransform_mul_local (g h : Site4D L → SUN N) (U : GaugeConfig N L) :
-    gaugeTransform (g*h) U = gaugeTransform g (gaugeTransform h U) := by
-  funext e
-  simp only [gaugeTransform, Pi.mul_apply]
-  group
-
 noncomputable def basedAction {T : Finset (Link4D L)} {ε : ℝ}
     (g : BasedGauge N T) (U : SmallField N L ε) : SmallField N L ε :=
   ⟨gaugeTransform (extendBased g) U.1, (smallFieldSet_gaugeTransform_iff (extendBased g) U.1).2 U.2⟩
@@ -178,19 +182,7 @@ noncomputable instance instBasedMulActionSmallField (T : Finset (Link4D L)) (ε 
     apply Subtype.ext
     change gaugeTransform (extendBased (g*h)) U.1 =
       gaugeTransform (extendBased g) (gaugeTransform (extendBased h) U.1)
-    rw [extendBased_mul, gaugeTransform_mul_local]
-
-omit [∀ i : Fin 4, NeZero (L i)] in
-theorem continuous_gaugeTransform_joint :
-    Continuous (fun p : (Site4D L → SUN N) × GaugeConfig N L => gaugeTransform p.1 p.2) := by
-  refine continuous_pi fun e => ?_
-  exact (((continuous_apply e.1).comp continuous_fst).mul
-    ((continuous_apply e).comp continuous_snd)).mul
-    (((continuous_apply (shiftSite e.1 e.2)).comp continuous_fst).inv)
-
-@[simp] private theorem basedAction_val {T : Finset (Link4D L)} {ε : ℝ}
-    (g : BasedGauge N T) (U : SmallField N L ε) :
-    (basedAction g U).val = gaugeTransform (extendBased g) U.1 := rfl
+    rw [extendBased_mul, gaugeTransform_mul]
 
 theorem continuous_basedAction (T : Finset (Link4D L)) (ε : ℝ) :
     Continuous (fun p : BasedGauge N T × SmallField N L ε => basedAction p.1 p.2) := by
@@ -273,5 +265,45 @@ instance instInvInvariantBasedGaugeHaar (N : ℕ) (T : Finset (Link4D L)) :
     Measure.IsInvInvariant (basedGaugeHaar N T) := by
   unfold basedGaugeHaar
   infer_instance
+
+theorem basedForestCoordinate_smallField_action {T : Finset (Link4D L)}
+    {rank : Site4D L → ℕ} (hT : IsRankedForest T rank) {ε : ℝ}
+    (g : BasedGauge N T) (U : SmallField N L ε) :
+    basedForestCoordinate T rank (g • U).1 = basedForestCoordinate T rank U.1 * g⁻¹ :=
+  basedForestCoordinate_gaugeTransform hT g U.1
+
+/-- The forest normal form is literally the pre-existing forest gauge transform. -/
+theorem forestNormalForm_val {T : Finset (Link4D L)} (rank : Site4D L → ℕ)
+    {ε : ℝ} (U : SmallField N L ε) :
+    ((basedForestCoordinate T rank (Subtype.val U)) • U).1 =
+      gaugeTransform (forestGauge T rank (fun e => U.1 e.1)) U.1 := by
+  change gaugeTransform (extendBased (basedForestCoordinate T rank (Subtype.val U))) U.1 = _
+  rw [extendBased_basedForestCoordinate]
+
+/-- The identity level set of the forest coordinate is precisely the
+usual gauge with every forest link pinned to the identity. -/
+theorem basedForestCoordinate_eq_one_iff {T : Finset (Link4D L)} {rank : Site4D L → ℕ}
+    (hT : IsRankedForest T rank) (U : GaugeConfig N L) :
+    basedForestCoordinate T rank U = 1 ↔ ∀ e : ForestLinkSub T, U e.1 = 1 := by
+  constructor
+  · intro h e
+    have hfull : forestGauge T rank (fun b => U b.1) = 1 := by
+      rw [← extendBased_basedForestCoordinate T rank U, h]
+      funext x
+      by_cases hx : (incomingForestLinks T x).Nonempty <;> simp [extendBased, hx]
+    have hstep := forestGauge_target_eq hT (fun b => U b.1) e
+    rw [hfull] at hstep
+    simpa only [Pi.one_apply, one_mul] using hstep.symm
+  · intro h
+    have haux (n : ℕ) (x : Site4D L) : forestGaugeAux T (fun e => U e.1) n x = 1 := by
+      induction n generalizing x with
+      | zero => rfl
+      | succ n ih =>
+        by_cases hx : (incomingForestLinks T x).Nonempty
+        · simp only [forestGaugeAux, hx, ↓reduceDIte]
+          rw [ih, h, mul_one]
+        · simp only [forestGaugeAux, hx, ↓reduceDIte]
+    funext x
+    exact haux (forestMaxDepth rank) x.1
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.BlockAxialGauge
