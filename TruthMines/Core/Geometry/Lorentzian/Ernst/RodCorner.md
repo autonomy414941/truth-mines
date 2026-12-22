@@ -1,60 +1,69 @@
 # Nondegenerate horizon–axis junctions
 
-This package formalizes the local Ernst corner estimates used by
+This package formalizes the local Ernst estimates of
 [Chruściel–Costa, §6.5.1, (6.37)–(6.42)](https://homepage.univie.ac.at/piotr.chrusciel/papers/bourguignon/ChruscielCostaIII.pdf#page=47)
-on a regular adapted local slice. It proves the estimates from the local
-geometric normal form and the defining Weyl and twist differential equations.
-It does not construct that slice or Weyl chart.
+from a supplied regular adapted local slice. It uses the ordinary metric,
+Killing Gram determinant, Weyl Hodge conjugacy, and metric-dual exterior
+derivative. It does not construct regular adapted coordinates from a general
+horizon or prove the relation between every such coordinate presentation and
+the isothermal charts used in the reference.
 
 ## Main geometric statement
 
-`IntrinsicRodCorner.intrinsic_ernst_corner_estimates` uses the native smooth
-metric and compatible torsion-free connection, two commuting intrinsic
-Killing fields, an oriented tangent frame, and the actual induced horizontal
-metric. The axial and corotating Killing fields are respectively (u A) and
-(v B) in the regular quadrant. The meridional metric has a mixed component
-(uv,q_{AH}), with continuous regular coefficients. The hypotheses include
-the Weyl area-radius/height Hodge conjugacy and the genuine twist differential.
+`IntrinsicRodCorner.intrinsic_ernst_corner_estimates` applies to the native
+smooth metric and compatible torsion-free connection, two commuting intrinsic
+Killing fields, and a horizontal slice with its metric induced from spacetime.
+The axial and corotating generators have the regular factors $u A$ and $v B$.
+The mixed meridional metric coefficient has the reflected form $uvq_{uv}$.
+The fields' factorizations and the Hodge and twist equations supply the
+inequalities; the connection and Killing conditions describe the geometry of
+the input rather than additional hypotheses about the inequalities.
 
-If (ho) is the square root of the negative Killing Gram determinant and
-(z) the centered, oriented Weyl height, let
-(s=sqrt{ho^2+z^2}-z). There are positive constants (l,L) and a
-nonnegative (C) such that throughout the small quadrant,
-(lsle g(eta,eta)le Ls) and (|U-U_{m axis}|le Cs).
-The axis value is constant, and the estimates are uniform even for approaches
-which lie arbitrarily close to one edge.
+Given the Weyl radius $\rho=\sqrt{-\det G}$ for the Killing Gram matrix $G$
+and the centered, oriented Weyl height $z$, let
+$S=\sqrt{\rho^2+z^2}-z$. There exist $l,L>0$ and $C\geq0$ such that
+throughout a sufficiently small open quadrant,
+$lS\leq g(\eta,\eta)\leq LS$ and $|U-U_{\mathrm{axis}}|\leq CS$.
+The axis value is constant. The estimates are uniform even for approaches
+arbitrarily close to one edge.
 
-The Gram determinant gives (ho=uvkappa). The two Hodge equations imply
-positive upper and lower bounds on (-z_u/u) and (z_v/v), including their
-regular limits. Integrating them gives quadratic sector bounds for (z).
-For (r_{mathrm W}=sqrt{ho^2+z^2}), we use
-[
-(t-(r_{mathrm W}-z))(t+r_{mathrm W}+z)=t^2+2zt-ho^2
-]
-with (t) a constant multiple of (u^2); this gives a uniform comparison
-of (s) with (u^2). The norm has its squared axial factor from the actual
-metric. The twist is computed using the metric volume in the oriented frame
-and the raised exterior derivative of the metric dual of (eta).
-Its contraction is linear in the axial vector, giving a quadratic error by
-one-variable integration.
+The Gram determinant gives $\rho=uv\kappa$. The two Hodge equations for the
+actual derivatives of this radius give positive upper and lower bounds on
+$-z_u/u$ and $z_v/v$, including their regular limits. Integrating gives
+quadratic sector bounds for $z$. For $r_{\mathrm W}=\sqrt{\rho^2+z^2}$, the
+identity
+$$
+(t-(r_{\mathrm W}-z))(t+r_{\mathrm W}+z)=t^2+2zt-\rho^2
+$$
+with $t$ a constant multiple of $u^2$ gives a uniform comparison of $S$ with
+$u^2$. The norm has its squared axial factor from the actual metric. The
+twist uses the metric volume and the raised exterior derivative of
+$\eta^\flat$, reusing the existing `ChartMetricGram.gram`. The contraction
+is linear in the axial vector, which gives the quadratic error by integration.
 
-## Downstream use
+The in-tree Minkowski example realizes the entire corner input at the
+intersection of the rotation axis and a boost horizon. It uses the existing
+constant Lorentzian metric, the actual flat connection, the rotation and
+boost fields, and their time-zero horizontal slice. Its Weyl functions are
+$\rho=uv$, $z=(v^2-u^2)/2$, and its genuine twist is zero. This is a
+satisfiability check, not a substitute for the general local estimate.
 
-1. `IntrinsicRodCorner.exists_prolate_endpoint_bounds` transports the
-   geometric theorem to the prolate description with the same area radius
-   and centered Weyl height.
-2. `matchedRod_localScale_on_endpoint` combines two such geometric estimates
-   with a common normalized axis twist. This supplies the endpoint part of
-   the exact `MatchedRodData.localScale` input of
-   `vacuum_weyl_prolate_boundary_unique`.
-   For a positive half-length (c), the two endpoint scales are
-   ((r+c)(1-y)) and ((r+c)(1+y)), hence comparable to (1-y^2) in
-   their respective half-strips below a finite radial cutoff.
+## Downstream use and limits
 
-The statement is local and nondegenerate. Global Weyl coordinates, matching
-axis values and rod positions, infinity estimates, the remaining axis and
-horizon cover, and the degenerate puncture are not established here.
-The related integrability and moduli-space construction of
-[Lucietti–Tomlinson](https://arxiv.org/abs/2008.12761) is a different classical
-route, not claimed here. This is not a proof of global Kerr uniqueness or a
-claim of priority for the mathematical estimates.
+1. `IntrinsicRodCorner.exists_prolate_endpoint_bounds` converts the estimates
+   to the prolate coordinates with the same radius and centered height.
+2. `matchedRod_localScale_on_endpoint` combines a pair of corner estimates
+   with a common normalized twist constant, supplying an endpoint bound
+   of the shape needed by `MatchedRodData.localScale`. At positive rod
+   half-length $c$, the two endpoint scales are $(r+c)(1-y)$ and
+   $(r+c)(1+y)$. Each is comparable to $1-y^2$ in its corresponding
+   half-strip below a finite radial cutoff.
+
+These are endpoint contributions, not a complete invocation of
+`vacuum_weyl_prolate_boundary_unique`. A caller still needs to identify its
+chart twist with the intrinsic twist, assemble the remaining axis and horizon
+cover, match rod and axis data, and handle infinity. The degenerate puncture
+and the global Weyl chart are outside the theorem. The related integrability
+and moduli-space construction of [Lucietti–Tomlinson](https://arxiv.org/abs/2008.12761)
+is a different classical route. This is not a proof of global Kerr uniqueness
+or a claim of priority for the mathematical estimates.

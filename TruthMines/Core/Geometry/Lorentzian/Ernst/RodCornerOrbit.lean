@@ -140,6 +140,10 @@ theorem RegularAtCorner.rates_continuous_positive (h : D.RegularAtCorner) :
 
 end RegularCornerCoefficients
 
+/-- The two actual coordinate derivatives of the product radius. -/
+def radiusCoordinateDerivatives (D : RegularCornerCoefficients) (p : ℝ × ℝ) : Fin 2 → ℝ :=
+  ![deriv (fun u => D.areaRadius (u,p.2)) p.1, deriv (fun v => D.areaRadius (p.1,v)) p.2]
+
 /-- The geometric conjugacy statement `dz = *dρ` in the regular
 coordinate patch, written as both genuine directional derivatives. -/
 structure WeylConjugacyOn (D : RegularCornerCoefficients) (z : ℝ × ℝ → ℝ)
@@ -147,9 +151,24 @@ structure WeylConjugacyOn (D : RegularCornerCoefficients) (z : ℝ × ℝ → �
   radius_axis : ∀ p ∈ s, HasDerivAt (fun u => D.areaRadius (u,p.2)) (D.areaDifferential p 0) p.1
   radius_horizon : ∀ p ∈ s, HasDerivAt (fun v => D.areaRadius (p.1,v)) (D.areaDifferential p 1) p.2
   height_axis : ∀ p ∈ s,
-    HasDerivAt (fun u => z (u,p.2)) (meridionalHodge (D.metric p) (D.areaDifferential p) 0) p.1
+    HasDerivAt (fun u => z (u,p.2)) (meridionalHodge (D.metric p) (radiusCoordinateDerivatives D p) 0) p.1
   height_horizon : ∀ p ∈ s,
-    HasDerivAt (fun v => z (p.1,v)) (meridionalHodge (D.metric p) (D.areaDifferential p) 1) p.2
+    HasDerivAt (fun v => z (p.1,v)) (meridionalHodge (D.metric p) (radiusCoordinateDerivatives D p) 1) p.2
+
+private theorem radiusCoordinateDerivatives_eq {D : RegularCornerCoefficients} {p : ℝ × ℝ}
+    (ha : HasDerivAt (fun u => D.areaRadius (u,p.2)) (D.areaDifferential p 0) p.1)
+    (hh : HasDerivAt (fun v => D.areaRadius (p.1,v)) (D.areaDifferential p 1) p.2) :
+    radiusCoordinateDerivatives D p = D.areaDifferential p := by
+  funext i
+  fin_cases i
+  · exact ha.deriv
+  · exact hh.deriv
+
+/-- Evaluate the genuine Weyl radius differential from its regular factorization. -/
+theorem WeylConjugacyOn.radiusDifferential_eq {D : RegularCornerCoefficients}
+    {z : ℝ × ℝ → ℝ} {s : Set (ℝ × ℝ)} (h : WeylConjugacyOn D z s) {p : ℝ × ℝ} (hp : p ∈ s) :
+    radiusCoordinateDerivatives D p = D.areaDifferential p :=
+  radiusCoordinateDerivatives_eq (h.radius_axis p hp) (h.radius_horizon p hp)
 
 /-- Build the conjugacy interface using the regular radius factor and
 its actual coordinate derivatives. -/
@@ -161,9 +180,16 @@ theorem WeylConjugacyOn.of_factorDerivatives
       HasDerivAt (fun u => z (u,p.2)) (meridionalHodge (D.metric p) (D.areaDifferential p) 0) p.1)
     (hzH : ∀ p ∈ s,
       HasDerivAt (fun v => z (p.1,v)) (meridionalHodge (D.metric p) (D.areaDifferential p) 1) p.2) :
-    WeylConjugacyOn D z s :=
-  ⟨fun p hp => D.areaDifferential_axis p (hkA p hp),
-    fun p hp => D.areaDifferential_horizon p (hkH p hp),hzA,hzH⟩
+    WeylConjugacyOn D z s := by
+  have ha p hp := D.areaDifferential_axis p (hkA p hp)
+  have hh p hp := D.areaDifferential_horizon p (hkH p hp)
+  refine ⟨ha,hh,?_,?_⟩
+  · intro p hp
+    rw [radiusCoordinateDerivatives_eq (ha p hp) (hh p hp)]
+    exact hzA p hp
+  · intro p hp
+    rw [radiusCoordinateDerivatives_eq (ha p hp) (hh p hp)]
+    exact hzH p hp
 
 end
 

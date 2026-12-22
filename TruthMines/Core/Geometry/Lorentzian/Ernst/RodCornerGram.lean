@@ -73,12 +73,6 @@ theorem killingAreaRadius_of_regular_frames (g : PseudoRiemannianMetric I M) (p 
   simpa only [pow_two] using areaRadius_of_regular_killing_frame hu hv
     (g.form p A A) (g.form p A B) (g.form p B B)
 
-theorem killingGramFactor_pos (g : PseudoRiemannianMetric I M) (p : M)
-    (A B : TangentSpace I p) (hA : 0 < g.form p A A) (hB : g.form p B B < 0) :
-    0 < √((g.form p A B)^2-g.form p A A*g.form p B B) := by
-  apply Real.sqrt_pos.mpr
-  linarith only [sq_nonneg (g.form p A B),mul_neg_of_pos_of_neg hA hB]
-
 end
 
 end TruthMines.Core.Geometry.Lorentzian.Ernst

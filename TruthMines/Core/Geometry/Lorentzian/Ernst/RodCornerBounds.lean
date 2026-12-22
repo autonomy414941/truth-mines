@@ -89,12 +89,14 @@ theorem RegularCornerCoefficients.RegularAtCorner.exists_endpoint_scale
     hbox (show (u,v) ∈ closedCornerQuadrant r from ⟨hu,hv⟩)
   have axis (u v : ℝ) (hu : u ∈ Icc 0 r) (hv : v ∈ Icc 0 r) :
       HasDerivAt (fun s => z (s,v)) (-u*D.axisRate (u,v)) u := by
-    have H := hW.height_axis (u,v) ⟨⟨hu.1,hu.2.trans hrR⟩,⟨hv.1,hv.2.trans hrR⟩⟩
-    rwa [D.hodge_axis] at H
+    have hp : (u,v) ∈ closedCornerQuadrant R := ⟨⟨hu.1,hu.2.trans hrR⟩,⟨hv.1,hv.2.trans hrR⟩⟩
+    have H := hW.height_axis (u,v) hp
+    rwa [hW.radiusDifferential_eq hp,D.hodge_axis] at H
   have horizon (u v : ℝ) (hu : u ∈ Icc 0 r) (hv : v ∈ Icc 0 r) :
       HasDerivAt (fun s => z (u,s)) (v*D.horizonRate (u,v)) v := by
-    have H := hW.height_horizon (u,v) ⟨⟨hu.1,hu.2.trans hrR⟩,⟨hv.1,hv.2.trans hrR⟩⟩
-    rwa [D.hodge_horizon] at H
+    have hp : (u,v) ∈ closedCornerQuadrant R := ⟨⟨hu.1,hu.2.trans hrR⟩,⟨hv.1,hv.2.trans hrR⟩⟩
+    have H := hW.height_horizon (u,v) hp
+    rwa [hW.radiusDifferential_eq hp,D.hodge_horizon] at H
   refine ⟨r,2*b,2*B,hr,hrR,by positivity,by positivity,?_⟩
   intro u hu v hv
   have hu_pos : 0 < u := hu.1

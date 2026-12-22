@@ -10,7 +10,7 @@ import Mathlib.Tactic.Positivity
 
 On a regular adapted spacetime slice, the rotation and corotating
 generators have separate linear vanishing factors. The Weyl radius is
-the actual negative Killing Gram determinant, and the twist differential
+the square root of the negative Killing Gram determinant, and the twist differential
 uses the real metric and connection. The local Ernst corner estimates
 do not require the construction of a global Weyl chart.
 -/
