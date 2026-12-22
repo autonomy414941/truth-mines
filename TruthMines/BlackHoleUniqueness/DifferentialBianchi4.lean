@@ -25,13 +25,14 @@ abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℝ
 def connectionMatrix (h : Sym2Field4) (i : Fin 4) (x : Vec4) : Mat4 := fun a b => christoffel4 h x a i b
 def curvatureMatrix (h : Sym2Field4) (i j : Fin 4) (x : Vec4) : Mat4 := fun a b => riemann4 h x a b i j
 
-private theorem smooth_matrix {F : Vec4 → Mat4} {x : Vec4} (hi : ∀ a b, ContDiffAt ℝ 2 (fun z => F z a b) x) :
-    ContDiffAt ℝ 2 F x := by
-  have eqF : F = fun z => ∑ a : Fin 4, ∑ b : Fin 4, (F z a b) • (Matrix.single a b (1:ℝ) : Mat4) := by
-    funext z
-    simpa only [Matrix.smul_single,smul_eq_mul,mul_one] using Matrix.matrix_eq_sum_single (F z)
-  rw [eqF]
-  exact ContDiffAt.sum fun a _ => ContDiffAt.sum fun b _ => (hi a b).smul contDiffAt_const
+/-- A finite real matrix field is as smooth as its coordinate entries. The
+result uses the normed matrix type rather than assuming a product norm. -/
+theorem smooth_matrix {E:Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {d:ℕ} {r:ℕ∞ω} {F:E→Matrix (Fin d) (Fin d) ℝ} {x:E}
+    (s:∀a b,ContDiffAt ℝ r (fun y=>F y a b) x) : ContDiffAt ℝ r F x := by
+  let L : (Fin d→Fin d→ℝ) →L[ℝ] Matrix (Fin d) (Fin d) ℝ :=
+    (Matrix.ofLinearEquiv ℝ : (Fin d→Fin d→ℝ) ≃ₗ[ℝ] Matrix (Fin d) (Fin d) ℝ).toLinearMap.toContinuousLinearMap
+  exact L.contDiff.contDiffAt.comp x (contDiffAt_pi.mpr fun i=>contDiffAt_pi.mpr (s i))
 
 private theorem entry_dir (F : Vec4 → Mat4) {x : Vec4} (hF : DifferentiableAt ℝ F x) (i a b : Fin 4):
     (dir (basisVec4 i) F x) a b = pderiv4 i (fun z => F z a b) x := by
@@ -89,12 +90,6 @@ theorem coordinateExteriorBianchi {h : Sym2Field4} {U : Set Vec4} (ho : IsOpen U
   have eq := congrArg (fun A : Mat4 => A a b) (exterior_bianchi basisVec4 G (gamma_smooth ho hm hd hx) i j k)
   simpa only [Matrix.add_apply,Matrix.zero_apply,equal] using eq
 
-private theorem native_skew (h : Sym2Field4) (x : Vec4) (a b i j : Fin 4) :
-    riemann4 h x a b i j = -riemann4 h x a b j i := by
-  unfold riemann4
-  simp_rw [Finset.sum_sub_distrib]
-  ring
-
 /-- Actual Levi–Civita covariant derivative of the original four-dimensional
 `(1,3)` coordinate Riemann tensor, including the two alternating slots. -/
 def curvatureDerivative (h : Sym2Field4) (x : Vec4) (a b i j k : Fin 4) : ℝ :=
@@ -116,8 +111,8 @@ theorem fullBianchi {h : Sym2Field4} {U : Set Vec4} (ho : IsOpen U)
   have eq (s : Fin 4) : t i j k s + t j k i s + t k i j s = 0 := by
     unfold t G R
     rw [christoffel4_symm_on ho hsy hx s j i,christoffel4_symm_on ho hsy hx s k i,
-      christoffel4_symm_on ho hsy hx s k j,native_skew h x a b j s,native_skew h x a b k s,
-      native_skew h x a b i s]
+      christoffel4_symm_on ho hsy hx s k j,riemann4_skew_directions h x a b j s,riemann4_skew_directions h x a b k s,
+      riemann4_skew_directions h x a b i s]
     ring
   have trace : (∑ s, t i j k s) + (∑ s, t j k i s) + (∑ s, t k i j s) = 0 := by
     rw [←Finset.sum_add_distrib,←Finset.sum_add_distrib]
@@ -173,7 +168,7 @@ private theorem derivative_skew (h : Sym2Field4) (x : Vec4) (a b i j k : Fin 4) 
     curvatureDerivative h x a b i j k = -curvatureDerivative h x a b i k j := by
   let R (a b j k : Fin 4) := riemann4 h x a b j k
   let G (a j : Fin 4) := christoffel4 h x a i j
-  have sw (a b j k : Fin 4) : R a b j k = -R a b k j := native_skew h x a b j k
+  have sw (a b j k : Fin 4) : R a b j k = -R a b k j := riemann4_skew_directions h x a b j k
   have ex : (∑ s : Fin 4, (G a s * R s b j k - R a s j k * G s b)) =
       -(∑ s : Fin 4, (G a s * R s b k j - R a s k j * G s b)) := by
     rw [←Finset.sum_neg_distrib]
@@ -189,7 +184,7 @@ private theorem derivative_skew (h : Sym2Field4) (x : Vec4) (a b i j k : Fin 4) 
     rw [sw a b j s,sw a b k s]
     ring
   have fc : (fun z => riemann4 h z a b j k) = fun z => -riemann4 h z a b k j :=
-    funext fun z => native_skew h z a b j k
+    funext fun z => riemann4_skew_directions h z a b j k
   unfold curvatureDerivative exteriorComponent
   rw [fc,pderiv4_neg]
   change -pderiv4 i (fun z => riemann4 h z a b k j) x + (∑ s, (G a s * R s b j k - R a s j k * G s b)) -

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.BlackHoleUniqueness.ManifoldCurvature
-import TruthMines.BlackHoleUniqueness.WeylErnstPullback
+import TruthMines.BlackHoleUniqueness.Calculus4
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 
 /-!
