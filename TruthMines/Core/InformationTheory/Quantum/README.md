@@ -98,6 +98,10 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   pairs and positive infinity otherwise (`matrixUmegakiRelativeEntropy`). Lindblad's
   data processing holds under any native CPTP channel
   (`QuantumChannel.matrixUmegakiRelativeEntropy_le`).
+- **`Holevo.lean`**: finite ensembles and finite-outcome POVMs, their native CPTP
+  measurement channels and Born-probability laws, and the **Holevo information bound**
+  (`holevo_bound`): label–outcome mutual information is at most the mean-state
+  entropy minus the average entropy of the ensemble members.
 
 ## Mathematical References
 
@@ -109,6 +113,9 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   **1** (1969), 231–252, <https://doi.org/10.1007/BF01007479>.
 - Alexander S. Holevo, *"Statistical decision theory for quantum systems"*, Journal of
   Multivariate Analysis **3** (1973), 337–394, <https://doi.org/10.1016/0047-259X(73)90028-6>.
+- Alexander S. Holevo, *"Bounds for the Quantity of Information Transmitted by a Quantum
+  Communication Channel"*, Problems of Information Transmission **9** (1973), 177–183,
+  <https://www.mathnet.ru/eng/ppi/v9/i3/p3>.
 - Mary Beth Ruskai, *"Beyond strong subadditivity? Improved bounds on the contraction of
   generalized relative entropy"*, Reviews in Mathematical Physics **6** (1994), 1147–1161,
   <https://doi.org/10.1142/S0129055X94000407>.

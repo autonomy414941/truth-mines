@@ -164,7 +164,9 @@ private theorem reindex_affineUniform [DecidableEq ι] [DecidableEq κ] [Nonempt
       affineState (ρ.reindex e) (DensityMatrix.uniform κ) t h0 h1 := by
   rw [reindex_affine, uniform_reindex]
 
-private theorem entropy_diagonal_form [DecidableEq ι] (ρ : DensityMatrix ι) (v : ι → ℝ)
+/-- The entropy of a density matrix diagonal in its index basis is the scalar entropy sum. -/
+theorem DensityMatrix.vonNeumannEntropy_of_diagonal [DecidableEq ι]
+    (ρ : DensityMatrix ι) (v : ι → ℝ)
     (h : ρ.mat = Matrix.diagonal (fun i => (v i : ℂ))) :
     ρ.vonNeumannEntropy = ∑ i, Real.negMulLog (v i) := by
   rw [DensityMatrix.vonNeumannEntropy_eq_roots_sum, h, Matrix.charpoly_diagonal]
@@ -217,7 +219,7 @@ private theorem entropy_affineUniform_spectrum [DecidableEq ι] [Nonempty ι]
       simp [D, DensityMatrix.uniform, v, Matrix.smul_apply, Complex.real_smul, smul_eq_mul]
     · simp [D, DensityMatrix.uniform, Matrix.smul_apply, hij]
   exact (DensityMatrix.vonNeumannEntropy_conjUnitary σ Uᴴ hU').symm.trans
-    (entropy_diagonal_form _ v hD)
+    (DensityMatrix.vonNeumannEntropy_of_diagonal _ v hD)
 
 open scoped Topology in
 private theorem entropy_affineUniform_limit [DecidableEq ι] [Nonempty ι]
