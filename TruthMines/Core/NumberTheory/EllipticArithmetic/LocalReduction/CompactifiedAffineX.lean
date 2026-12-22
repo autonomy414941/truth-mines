@@ -159,6 +159,25 @@ theorem nativePointAffineCompactification_isInducing :
   let : TopologicalSpace G := nativePointAffineCompactificationTopology W
   exact ⟨rfl⟩
 
+/-- The actual point type with its coordinate topology is homeomorphic to
+the one-point compactification of its ordinary affine equation locus. -/
+def nativePointAffineCompactificationHomeomorph :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
+    G ≃ₜ OnePoint (NativeAffineLocus W) := by
+  letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
+  exact (nativePointAffineCompactificationEquiv W).toHomeomorphOfIsInducing
+    (nativePointAffineCompactification_isInducing W)
+
+/-- The ordinary point topology is compact. -/
+theorem nativePointAffineCompactification_compactSpace :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
+    CompactSpace G := by
+  let : TopologicalSpace G := nativePointAffineCompactificationTopology W
+  let e := nativePointAffineCompactificationHomeomorph W
+  refine ⟨?_⟩
+  rw [← e.symm.surjective.range_eq]
+  exact isCompact_range e.symm.continuous
+
 /-- Ordinary affine coordinates are continuous at every point of the affine chart. -/
 theorem nativeAffineCoordinates_continuousAt (P : G) (hP : P ≠ 0) :
     letI : TopologicalSpace G := nativePointAffineCompactificationTopology W

@@ -125,9 +125,6 @@ private theorem iSup_eval_le_of_nonarch {ι ι' : Type*} [Finite ι] [Finite ι'
   exact (hv.eval_mvPolynomial_le (hp j) x).trans
     (mul_le_of_le_one_left (pow_nonneg (radius_nonneg _ _) _) (ciSup_le fun s ↦ hunit j s))
 
-private def addSubEval (W : WeierstrassCurve K) (x : Fin 3 → K) : Fin 3 → K :=
-  fun i ↦ (W.addSubMap i).eval x
-
 private def inversePolynomials (W : WeierstrassCurve K) [W.IsElliptic] :
     Fin 3 × Fin 3 → MvPolynomial (Fin 3) K :=
   fun ij ↦ C (↑W.Δ'⁻¹ : K) * W.addSubMapCoeff ij
@@ -152,7 +149,8 @@ private theorem lower_of_reconstruction {r s C : ℝ} (hr : 0 < r) (hC : 0 < C)
     _ ≤ C * r ^ 2 * s := h
     _ = s * C * r ^ 2 := by ring
 
-private theorem radius_addSubEval_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+/-- Uniform two-sided radius distortion of the addition–subtraction map, using its homogeneous inverse certificate. -/
+theorem radius_addSubEval_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     [W.IsElliptic] :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ x : Fin 3 → K, x ≠ 0 →
       radius v x ^ 2 / C ≤ radius v (addSubEval W x) ∧
