@@ -461,14 +461,17 @@ private theorem gridWeight_summable (d : ℕ) :
     simp_rw [hh]
     exact intWeight_summable.mul_right _
 
-/-- Euclidean samples of a Schwartz Fourier transform are summable on the
-complete integer lattice with any polynomial frequency weight. -/
-theorem fourier_sample_weight_summable {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) :
-    Summable (fun n : KVec d => ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m) := by
+/-- The fixed derivatives of the Fourier transform controlling every
+quantized mode on a compact physical cut. -/
+def weightedTorusCost {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) : ℝ :=
+  (2:ℝ)^(m+2*d) * (SchwartzMap.seminorm ℂ 0 0 (𝓕 f) + SchwartzMap.seminorm ℂ (m+2*d) 0 (𝓕 f))
+
+private theorem fourier_sample_weight_pointwise {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ)
+    (n : KVec d) :
+    ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m ≤
+      weightedTorusCost f m * ∏ i, intWeight (n i) := by
   let L := m+2*d
-  let C := (2:ℝ)^L * (SchwartzMap.seminorm ℂ 0 0 (𝓕 f) + SchwartzMap.seminorm ℂ L 0 (𝓕 f))
-  have hc : 0 ≤ C := by dsimp [C]; positivity
-  refine ((gridWeight_summable d).mul_left C).of_nonneg_of_le (fun _ => by positivity) fun n => ?_
+  let C := weightedTorusCost f m
   let v := latticePoint n
   let a := 1+‖v‖
   have ha : 0 < a := by dsimp[a]; positivity
@@ -489,7 +492,7 @@ theorem fourier_sample_weight_summable {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ
     have he := pow_mul_le_of_le_of_pow_mul_le (k := 0) (l := L) (norm_nonneg v)
       (norm_nonneg ((𝓕 f) v)) (SchwartzMap.norm_le_seminorm ℂ (𝓕 f) v)
       (by simpa only [zero_add] using hu L)
-    simpa only [pow_zero, one_mul, Real.rpow_neg ha.le, Real.rpow_natCast, C, a] using he
+    simpa only [pow_zero, one_mul, Real.rpow_neg ha.le, Real.rpow_natCast, C, weightedTorusCost, a] using he
   change ‖(𝓕 f) v‖ * a^m ≤ C * ∏ i : Fin d, intWeight (n i)
   rw [show (∏ i : Fin d, intWeight (n i)) = D⁻¹ by simp [intWeight,D,Finset.prod_inv_distrib],
     ← div_eq_mul_inv]
@@ -501,11 +504,12 @@ theorem fourier_sample_weight_summable {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ
     _ ≤ (C * (a^L)⁻¹) * a^L := mul_le_mul_of_nonneg_right hh (by positivity)
     _ = C := by rw [mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ ha.ne'), mul_one]
 
-
-
-
-
-
+/-- Euclidean samples of a Schwartz Fourier transform are summable on the
+complete integer lattice with any polynomial frequency weight. -/
+theorem fourier_sample_weight_summable {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) :
+    Summable (fun n : KVec d => ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m) :=
+  ((gridWeight_summable d).mul_left (weightedTorusCost f m)).of_nonneg_of_le
+    (fun _ => by positivity) (fourier_sample_weight_pointwise f m)
 
 private theorem char_of_phase {d : ℕ} (n : KVec d) (x : RVec d) :
     UnitAddTorus.mFourier n (torusProjection x) = phase (latticePoint n) (realPoint x) := by
@@ -561,11 +565,6 @@ theorem hasSum_masked_fourier {d : ℕ} (f a : 𝓢(Eucl d,ℂ))
 
 
 
-/-- The fixed derivatives of the Fourier transform controlling every
-quantized mode on a compact physical cut. -/
-def weightedTorusCost {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) : ℝ :=
-  (2:ℝ)^(m+2*d) * (SchwartzMap.seminorm ℂ 0 0 (𝓕 f) + SchwartzMap.seminorm ℂ (m+2*d) 0 (𝓕 f))
-
 /-- This quantitative version is the fixed finite Schwartz-topology
 estimate needed by the Cauchy step on each real cut chart. -/
 theorem fourier_sample_tsum_weight_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) :
@@ -573,41 +572,7 @@ theorem fourier_sample_tsum_weight_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : �
       weightedTorusCost f m * (∑' n : KVec d, ∏ i, intWeight (n i)) := by
   have hQ := (gridWeight_summable d).mul_left (weightedTorusCost f m)
   rw [← tsum_mul_left]
-  refine (fourier_sample_weight_summable f m).tsum_le_tsum (fun n => ?_) hQ
-  let L := m+2*d
-  let C := weightedTorusCost f m
-  let v := latticePoint n
-  let a := 1+‖v‖
-  have ha : 0 < a := by dsimp [a]; positivity
-  let D := ∏ i : Fin d, (1+|(n i:ℝ)|)^2
-  have hD : 0 < D := by dsimp [D]; positivity
-  have hDle : D ≤ a^(2*d) := by
-    have hprod : D ≤ ∏ _i : Fin d, a^2 := by
-      apply Finset.prod_le_prod₀ (fun _ _ => by positivity)
-      intro i _
-      apply pow_le_pow_left₀ (by positivity)
-      have hi : |(n i : ℝ)| ≤ ‖v‖ := PiLp.norm_apply_le v i
-      dsimp [a]
-      linarith
-    simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul] using hprod
-  have hu (k : ℕ) : ‖v‖^k * ‖(𝓕 f) v‖ ≤ SchwartzMap.seminorm ℂ k 0 (𝓕 f) := by
-    simpa only [norm_iteratedFDeriv_zero] using SchwartzMap.le_seminorm ℂ k 0 (𝓕 f) v
-  have hh : ‖(𝓕 f) v‖ ≤ C * (a^L)⁻¹ := by
-    have he := pow_mul_le_of_le_of_pow_mul_le (k := 0) (l := L) (norm_nonneg v)
-      (norm_nonneg ((𝓕 f) v)) (SchwartzMap.norm_le_seminorm ℂ (𝓕 f) v)
-      (by simpa only [zero_add] using hu L)
-    simpa only [pow_zero, one_mul, Real.rpow_neg ha.le, Real.rpow_natCast, C, weightedTorusCost, a] using he
-  change ‖(𝓕 f) v‖ * a^m ≤ C * ∏ i : Fin d, intWeight (n i)
-  rw [show (∏ i : Fin d, intWeight (n i)) = D⁻¹ by simp [intWeight,D,Finset.prod_inv_distrib],
-    ← div_eq_mul_inv]
-  apply (le_div_iff₀ hD).2
-  calc
-    _ ≤ (‖(𝓕 f) v‖ * a^m) * a^(2*d) :=
-      mul_le_mul_of_nonneg_left hDle (by positivity)
-    _ = ‖(𝓕 f) v‖ * a^L := by dsimp only [L]; rw [pow_add]; ring
-    _ ≤ (C * (a^L)⁻¹) * a^L := mul_le_mul_of_nonneg_right hh (by positivity)
-    _ = C := by rw [mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ ha.ne'), mul_one]
-
+  refine (fourier_sample_weight_summable f m).tsum_le_tsum (fourier_sample_weight_pointwise f m) hQ
 
 
 variable {E G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

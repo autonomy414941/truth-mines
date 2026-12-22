@@ -123,37 +123,37 @@ private theorem hol_matches_real_semigroup (S : ℝ≥0 → Op) (h0 : S 0 = 1)
 
 variable {L : Type*} {F : Family L}
 
-abbrev Hilb (h : ScalarOSTimeData F) := FormDomain.PhysicalHilbert (schwingerForm F h.reflected)
+abbrev Hilb (h : ReflectedOSTimeData F) := FormDomain.PhysicalHilbert (schwingerForm F h.reflected)
 
 /-- The actual intrinsic Schwinger Hilbert semigroup, holomorphically
 continued on the whole right half-plane via the existing Wick calculus. -/
-def intrinsicHol (h : ScalarOSTimeData F) (z : ℂ) : Hilb h →L[ℂ] Hilb h :=
+def intrinsicHol (h : ReflectedOSTimeData F) (z : ℂ) : Hilb h →L[ℂ] Hilb h :=
   evolution (intrinsicT h 1) (intrinsicT_isPositive h 1) (intrinsicT_norm h 1) z
 
-theorem intrinsicHol_real (h : ScalarOSTimeData F) (t : ℝ≥0) :
+theorem intrinsicHol_real (h : ReflectedOSTimeData F) (t : ℝ≥0) :
     intrinsicHol h (realComplex t) = intrinsicT h t :=
   hol_matches_real_semigroup (intrinsicT h) (intrinsicT_zero h) (intrinsicT_add h)
     (intrinsicT_isPositive h) (intrinsicT_norm h) (intrinsicT_continuous h) t
 
-theorem intrinsicHol_semigroup (h : ScalarOSTimeData F) :
+theorem intrinsicHol_semigroup (h : ReflectedOSTimeData F) :
     IsSupportedHolomorphicSemigroup (intrinsicHol h) :=
   global_supported_evolution (intrinsicT h 1) (intrinsicT_isPositive h 1) (intrinsicT_norm h 1)
 
-def actualGapCoeff (h : ScalarOSTimeData F) (p q : TestPolynomial L) (z : ℂ) : ℂ :=
+def actualGapCoeff (h : ReflectedOSTimeData F) (p q : TestPolynomial L) (z : ℂ) : ℂ :=
   let Q := FormDomain.quantize (schwingerForm F h.reflected)
   inner ℂ (Q p) (intrinsicHol h z (Q q))
 
-theorem actualGapCoeff_real (h : ScalarOSTimeData F) (p q : TestPolynomial L) (t : ℝ≥0) :
+theorem actualGapCoeff_real (h : ReflectedOSTimeData F) (p q : TestPolynomial L) (t : ℝ≥0) :
     actualGapCoeff h p q (realComplex t) = schwingerPair F p (advancePolynomial t q) := by
   rw [actualGapCoeff, intrinsicHol_real, intrinsicT_q, FormDomain.inner_quantize]
   rfl
 
-theorem actualGapCoeff_hol (h : ScalarOSTimeData F) (p q : TestPolynomial L) :
+theorem actualGapCoeff_hol (h : ReflectedOSTimeData F) (p q : TestPolynomial L) :
     DifferentiableOn ℂ (actualGapCoeff h p q) openHalf := by
   exact (innerSL ℂ _).differentiable.comp_differentiableOn
     (evolution_orbit_hol (intrinsicT h 1) (intrinsicT_isPositive h 1) (intrinsicT_norm h 1) _)
 
-theorem actualGapCoeff_bound (h : ScalarOSTimeData F) (p q : TestPolynomial L)
+theorem actualGapCoeff_bound (h : ReflectedOSTimeData F) (p q : TestPolynomial L)
     {z : ℂ} (hz : z ∈ closedHalf) :
     let Q := FormDomain.quantize (schwingerForm F h.reflected)
     ‖actualGapCoeff h p q z‖ ≤ ‖Q p‖ * ‖Q q‖ := by
@@ -166,13 +166,13 @@ theorem actualGapCoeff_bound (h : ScalarOSTimeData F) (p q : TestPolynomial L)
 
 def wordPolynomial (x : PositiveWord L) : TestPolynomial L := Finsupp.single x 1
 
-def boundedGapSeries {ι : Type*} (h : ScalarOSTimeData F) (p q : ι → TestPolynomial L)
+def boundedGapSeries {ι : Type*} (h : ReflectedOSTimeData F) (p q : ι → TestPolynomial L)
     (c : ι → ℂ) (z : ℂ) : ℂ := ∑' i, c i * actualGapCoeff h (p i) (q i) z
 
 /-- The actual OS analytic Gram accepts absolutely summable two-block
 Schwartz expansions, with a bound measured in the actual reflected norms.
 This does not assume that every joint test has such an expansion. -/
-theorem boundedGapSeries_hol {ι : Type*} (h : ScalarOSTimeData F)
+theorem boundedGapSeries_hol {ι : Type*} (h : ReflectedOSTimeData F)
     (p q : ι → TestPolynomial L) (c : ι → ℂ)
     (hc : let Q := FormDomain.quantize (schwingerForm F h.reflected)
       Summable (fun i => ‖c i‖ * (‖Q (p i)‖ * ‖Q (q i)‖))) :
@@ -185,7 +185,24 @@ theorem boundedGapSeries_hol {ι : Type*} (h : ScalarOSTimeData F)
     exact mul_le_mul_of_nonneg_left (actualGapCoeff_bound h (p i) (q i)
       (show z ∈ closedHalf from le_of_lt (show 0 < z.re from hz))) (norm_nonneg _)
 
-theorem boundedGapSeries_real {ι : Type*} (h : ScalarOSTimeData F)
+/-- Absolute reflected-norm summability also gives the true continuous
+boundary values of the same central-gap extension. -/
+theorem boundedGapSeries_continuousOn {ι : Type*} (h : ReflectedOSTimeData F)
+    (p q : ι → TestPolynomial L) (c : ι → ℂ)
+    (hc : let Q := FormDomain.quantize (schwingerForm F h.reflected)
+      Summable (fun i => ‖c i‖ * (‖Q (p i)‖ * ‖Q (q i)‖))) :
+    ContinuousOn (boundedGapSeries h p q c) closedHalf := by
+  let Q := FormDomain.quantize (schwingerForm F h.reflected)
+  refine continuousOn_tsum (u := fun i => ‖c i‖ * (‖Q (p i)‖ * ‖Q (q i)‖)) ?_ hc ?_
+  · intro i
+    apply ContinuousOn.const_mul _ (c i)
+    exact (innerSL ℂ (Q (p i))).continuous.comp_continuousOn
+      ((intrinsicHol_semigroup h).2.2.2.2.1 (Q (q i)))
+  · intro i z hz
+    rw [norm_mul]
+    exact mul_le_mul_of_nonneg_left (actualGapCoeff_bound h (p i) (q i) hz) (norm_nonneg _)
+
+theorem boundedGapSeries_real {ι : Type*} (h : ReflectedOSTimeData F)
     (p q : ι → TestPolynomial L) (c : ι → ℂ) (t : ℝ≥0) :
     boundedGapSeries h p q c (realComplex t) =
       ∑' i, c i * schwingerPair F (p i) (advancePolynomial t (q i)) := by
@@ -199,15 +216,7 @@ section JointKernel
 open scoped SchwartzMap
 
 def jointAdvance (m n : ℕ) (t : ℝ≥0) : Test (m+n) →L[ℂ] Test (m+n) :=
-  SchwartzMap.compSubConstCLM ℂ (Fin.append (fun _ : Fin m => 0) (fun _ : Fin n => timeVector t))
-
-private theorem jointAdvance_pair {m n : ℕ} (p : Test m) (q : Test n) (t : ℝ≥0) :
-    jointAdvance m n t (reflectedTestPair timeFlip p q) =
-      reflectedTestPair timeFlip p (translationTest n (-timeVector t) q) := by
-  ext x
-  simp only [jointAdvance, SchwartzMap.compSubConstCLM_apply, reflectedTestPair_apply,
-    Pi.sub_apply, Fin.append_left, Fin.append_right, sub_zero, translationTest_apply]
-  simp only [sub_eq_add_neg]
+  SchwartzMap.compSubConstCLM ℂ (shiftSecondBlock m n t)
 
 def makeWord {n : ℕ} (f : Test n) (hf : PositiveOrdered f) : PositiveWord PUnit :=
   ⟨n, fun _ => PUnit.unit, f, hf⟩
@@ -217,7 +226,7 @@ theorem jointAdvance_word {F : Family PUnit} {m n : ℕ}
     F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t (reflectedTestPair timeFlip p q)) =
     schwingerPair F (wordPolynomial (makeWord p hp))
       (advancePolynomial t (wordPolynomial (makeWord q hq))) := by
-  rw [jointAdvance_pair]
+  rw [jointAdvance, ← reflectedTestPair_advance_second]
   simp only [wordPolynomial, advancePolynomial, realizePolynomial_single, one_smul,
     schwingerPair, star_star, schwingerKernel]
   rfl
@@ -226,7 +235,7 @@ end JointKernel
 
 
 /-- Uniform right-half-plane control for the actual reflected Gram series. -/
-theorem boundedGapSeries_norm_le {ι : Type*} {F : Family PUnit} (h : ScalarOSTimeData F)
+theorem boundedGapSeries_norm_le {ι : Type*} {F : Family PUnit} (h : ReflectedOSTimeData F)
     (p q : ι → TestPolynomial PUnit) (c : ι → ℂ)
     (hB : let J := FormDomain.quantize (schwingerForm F h.reflected)
       Summable (fun i => ‖c i‖ * (‖J (p i)‖ * ‖J (q i)‖)))

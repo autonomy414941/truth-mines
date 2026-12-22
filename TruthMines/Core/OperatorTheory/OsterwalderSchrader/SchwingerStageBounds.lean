@@ -12,6 +12,8 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Linarith
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.AngularArithmetic
@@ -176,7 +178,6 @@ theorem angular_growth_factor (k B : ℕ) {D : ℝ} (hD : 1 ≤ D) :
 
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.AngularArithmetic
-@[expose] public section
 
 /-! Quantitative iteration across reflected scalar Schwinger cuts: degree-weighted
 normalization, absorption of geometric mean constants, and (4.6) exponent control. -/

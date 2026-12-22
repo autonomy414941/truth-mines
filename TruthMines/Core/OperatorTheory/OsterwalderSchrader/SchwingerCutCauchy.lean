@@ -53,6 +53,21 @@ theorem eqOn_openHalf_of_eq_positive {F G : ℂ → ℂ}
 
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
 
+private theorem openHalf_subset_closedHalf : openHalf ⊆ closedHalf := by
+  intro z hz
+  change 0 ≤ z.re
+  exact (show 0 < z.re from hz).le
+
+private theorem eqOn_closedHalf_of_eq_positive {F G : ℂ → ℂ}
+    (hF : DifferentiableOn ℂ F openHalf) (hG : DifferentiableOn ℂ G openHalf)
+    (hFc : ContinuousOn F closedHalf) (hGc : ContinuousOn G closedHalf)
+    (h : ∀ t : ℝ, 0 < t → F (t : ℂ) = G (t : ℂ)) :
+    EqOn F G closedHalf :=
+  (eqOn_openHalf_of_eq_positive hF hG h).of_subset_closure hFc hGc
+    openHalf_subset_closedHalf
+    (show closedHalf ⊆ closure openHalf by rw [show closure openHalf = closedHalf from
+      Complex.closure_setOfPred_lt_re 0])
+
 theorem cauchy_derivative_real_cut_center {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H openHalf)
     {r t M : ℝ} (hr : 0 < r) (hrt : r < t) (hM : ∀ z ∈ closedHalf, ‖H z‖ ≤ M)
     (p : ℕ) :
@@ -109,31 +124,37 @@ theorem cutCost_zero {d : ℕ} (p : ℕ) : weightedTorusCost (0 : 𝓢(Eucl d,�
 physical cut, with the exact original real representative. Linearity is
 not assumed of arbitrary choices of scalar holomorphic continuations;
 it follows by uniqueness and the real cut identity. -/
-theorem continuous_linear_analytic_cut {F : Family PUnit} (h : ScalarOSTimeData F)
+theorem continuous_linear_analytic_cut {F : Family PUnit} (h : ReflectedOSTimeData F)
     {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsCompact K)
     (hKU : ∀ x ∈ K, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
-    ∃ A : (z : ℂ) → (cutTests (m := m) (n := n) K hK.isClosed →L[ℂ] ℂ),
-      (∀ φ, DifferentiableOn ℂ (fun z => A z φ) openHalf) ∧
-      (∀ (t : ℝ≥0), 0 < t → ∀ φ,
-        A (realComplex t) φ = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ.val)) := by
+    ∃ (p : ℕ) (C : ℝ), 0 ≤ C ∧
+      ∃ A : Test (m+n) →L[ℂ] 𝓢(Eucl ((m+n)*4),ℂ),
+      ∃ B : (z : ℂ) → (cutTests (m := m) (n := n) K hK.isClosed →L[ℂ] ℂ),
+        (∀ φ, DifferentiableOn ℂ (fun z => B z φ) openHalf) ∧
+        (∀ φ, ContinuousOn (fun z => B z φ) closedHalf) ∧
+        (∀ (t : ℝ≥0) φ,
+          B (realComplex t) φ = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ.val)) ∧
+        (∀ z ∈ closedHalf, ∀ φ, ‖B z φ‖ ≤ C * weightedTorusCost (A φ.val) p) := by
   classical
   obtain ⟨p,C,hC,A,hA⟩ := compact_physical_gap_uniform h K hK hKU
   let U : Submodule ℂ (Test (m+n)) := cutTests (m := m) (n := n) K hK.isClosed
-  choose H hHol hReal hBound using fun φ : U => hA φ.val (show tsupport (φ.val : Tuples (m+n) → ℂ) ⊆ K from φ.property)
+  choose H hHol hCont hReal hBound using fun φ : U => hA φ.val (show tsupport (φ.val : Tuples (m+n) → ℂ) ⊆ K from φ.property)
   let T (t : ℝ≥0) : Test (m+n) →L[ℂ] ℂ :=
     (F (m+n) (fun _ => PUnit.unit)).comp (jointAdvance m n t)
-  have h_add (φ ψ : U) (z : ℂ) (hz : z ∈ openHalf) :
+  have h_add (φ ψ : U) (z : ℂ) (hz : z ∈ closedHalf) :
       H (φ+ψ) z = H φ z + H ψ z := by
-    apply eqOn_openHalf_of_eq_positive (hHol (φ+ψ)) ((hHol φ).add (hHol ψ)) _ hz
+    apply eqOn_closedHalf_of_eq_positive (hHol (φ+ψ)) ((hHol φ).add (hHol ψ))
+      (hCont (φ+ψ)) ((hCont φ).add (hCont ψ)) _ hz
     intro t ht
     let s : ℝ≥0 := ⟨t,ht.le⟩
     change H (φ+ψ) (realComplex s) = H φ (realComplex s)+H ψ (realComplex s)
     rw [hReal,hReal,hReal]
     change T s (φ.val+ψ.val) = T s φ.val+T s ψ.val
     exact map_add (T s) _ _
-  have h_smul (c : ℂ) (φ : U) (z : ℂ) (hz : z ∈ openHalf) :
+  have h_smul (c : ℂ) (φ : U) (z : ℂ) (hz : z ∈ closedHalf) :
       H (c • φ) z = c • H φ z := by
-    apply eqOn_openHalf_of_eq_positive (hHol (c • φ)) ((hHol φ).const_smul c) _ hz
+    apply eqOn_closedHalf_of_eq_positive (hHol (c • φ)) ((hHol φ).const_smul c)
+      (hCont (c • φ)) ((hCont φ).const_smul c) _ hz
     intro t ht
     let s : ℝ≥0 := ⟨t,ht.le⟩
     change H (c • φ) (realComplex s) = c • H φ (realComplex s)
@@ -141,16 +162,16 @@ theorem continuous_linear_analytic_cut {F : Family PUnit} (h : ScalarOSTimeData 
     change T s (c • φ.val) = c • T s φ.val
     exact map_smul (T s) _ _
   let L (z : ℂ) : U →ₗ[ℂ] ℂ :=
-    if hz : z ∈ openHalf then
+    if hz : z ∈ closedHalf then
       { toFun := fun φ => H φ z
         map_add' := fun φ ψ => h_add φ ψ z hz
         map_smul' := fun c φ => h_smul c φ z hz }
     else 0
-  have L_eq (z : ℂ) (hz : z ∈ openHalf) (φ : U) : L z φ = H φ z := by
+  have L_eq (z : ℂ) (hz : z ∈ closedHalf) (φ : U) : L z φ = H φ z := by
     simp [L,hz]
   let Lc (z : ℂ) : U →L[ℂ] ℂ :=
     ⟨L z, by
-      by_cases hz : z ∈ openHalf
+      by_cases hz : z ∈ closedHalf
       · apply continuous_of_tendsto_nhds_zero (L z).toAddMonoidHom
         apply Metric.tendsto_nhds.2
         intro ε hε
@@ -161,24 +182,28 @@ theorem continuous_linear_analytic_cut {F : Family PUnit} (h : ScalarOSTimeData 
         filter_upwards [ht.eventually (Iio_mem_nhds hε)] with φ hφ
         change dist (L z φ) 0 < ε
         rw [dist_zero_right,L_eq z hz]
-        exact (hBound φ z (show 0 ≤ z.re from (show 0 < z.re from hz).le)).trans_lt hφ
+        exact (hBound φ z hz).trans_lt hφ
       · change Continuous (L z)
         rw [show L z = 0 by simp [L,hz]]
         exact continuous_const⟩
-  refine ⟨Lc,?_ ,?_⟩
+  refine ⟨p,C,hC,A,Lc,?_,?_,?_,?_⟩
   · intro φ
-    exact (hHol φ).congr (fun z hz => L_eq z hz φ)
-  · intro t ht φ
-    have hz : realComplex t ∈ openHalf := by
-      change 0 < (t:ℝ)
-      exact_mod_cast ht
+    exact (hHol φ).congr (fun z hz => L_eq z (openHalf_subset_closedHalf hz) φ)
+  · intro φ
+    exact (hCont φ).congr (fun z hz => L_eq z hz φ)
+  · intro t φ
+    have hz : realComplex t ∈ closedHalf := t.property
     change L (realComplex t) φ = _
     rw [L_eq _ hz, hReal]
+  · intro z hz φ
+    change ‖L z φ‖ ≤ _
+    rw [L_eq z hz]
+    exact hBound φ z hz
 
 
 /-- Fixed positive real centers of the analytic central gap have the
 derivative bounds needed for the genuine distribution-valued analytic seed. -/
-theorem compact_physical_gap_cauchy {F : Family PUnit} (h : ScalarOSTimeData F)
+theorem compact_physical_gap_cauchy {F : Family PUnit} (h : ReflectedOSTimeData F)
     {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsCompact K)
     (hKU : ∀ x ∈ K, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
     ∃ p : ℕ, ∃ C : ℝ, 0 ≤ C ∧
@@ -189,9 +214,11 @@ theorem compact_physical_gap_cauchy {F : Family PUnit} (h : ScalarOSTimeData F)
         (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
         (∀ (t r : ℝ), 0 < r → r < t → ∀ j : ℕ,
           ‖iteratedDeriv j H (t:ℂ)‖ ≤ j.factorial * (C * weightedTorusCost (A φ) p) / r^j) := by
-  obtain ⟨p,C,hC,A,hA⟩ := compact_physical_gap_uniform h K hK hKU
+  obtain ⟨p,C,hC,A,B,hHol,_,hReal,hBound⟩ := continuous_linear_analytic_cut h K hK hKU
   refine ⟨p,C,hC,A,fun φ hφ => ?_⟩
-  obtain ⟨H,hH,hr,hb⟩ := hA φ hφ
-  exact ⟨H,hH,hr,fun _ _ hp hlt j => cauchy_derivative_real_cut_center hH hp hlt hb j⟩
+  let ψ : cutTests (m := m) (n := n) K hK.isClosed := ⟨φ,hφ⟩
+  exact ⟨fun z => B z ψ,hHol ψ,fun t => hReal t ψ,
+    fun _ _ hp hlt j => cauchy_derivative_real_cut_center (hHol ψ) hp hlt
+      (fun z hz => hBound z hz ψ) j⟩
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
