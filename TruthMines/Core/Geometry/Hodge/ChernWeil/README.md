@@ -41,7 +41,7 @@ sign, hence the two scalar normalizations differ by `(-1)^n` in degree
   vector space or on an algebra of invariant torus forms.
 - [DeRhamCup.lean](DeRhamCup.lean) supplies the associativity, graded
   commutativity and constant unit laws of this cup product, for the
-  track's subsequent graded-ring interface.
+  even graded-ring interface described below.
 
 Forms use Mathlib tangent spaces, manifold derivatives, and continuous
 alternating maps. The new modules use the same covector product as the
@@ -49,8 +49,8 @@ existing Hodge development; in particular
 [ComplexTori/ExteriorShuffle.lean](../ComplexTori/ExteriorShuffle.lean)
 now imports the shared shuffle construction in
 [CovectorShuffle.lean](../CovectorShuffle.lean). The forms have complex
-values, but this PR builds their closed and exact submodules and
-quotient over the underlying real scalars. Sharing the covector algebra
+values, but their closed and exact submodules and quotient use the
+underlying real scalars. Sharing the covector algebra
 does not yet compare this quotient to the complex-linear torus
 cohomology interface.
 
@@ -91,10 +91,54 @@ does not depend on the presentation of the tensor bundle.
 The classical formula is
 [Melrose, Lecture 20, Eq. (L20.30)](https://math.mit.edu/~rbm/18.157-F05-Chapter20.pdf#page=5).
 
-The native bundle formula does not construct a Grothendieck ring or a
-comparison with rational/singular cohomology or algebraic cycle classes.
-Its compactness assumption is used to obtain a finite projector
-presentation, not as a hypothesis about a Chern class.
+Compactness in these bundle results is used to obtain a finite projector
+presentation. The ring construction on finite projective modules does
+not require a compact base.
+
+## The even de Rham ring and the Grothendieck Chern character
+
+[EvenDeRhamRing.lean](EvenDeRhamRing.lean) assembles the actual even
+de Rham quotients using their graded cup multiplication. Vanishing
+above the model dimension guarantees finite support.
+[SmoothProjectorKZero.lean](SmoothProjectorKZero.lean) constructs the
+unital ring homomorphism
+`grothendieckChernCharacter` into that ring, using the defining
+isomorphism, direct-sum and tensor relations.
+
+This is a presentation of the Grothendieck ring of actual finite
+projective modules over the Mathlib ring of smooth complex functions.
+[SmoothProjectiveImage.lean](SmoothProjectiveImage.lean) proves that
+every such module has a smooth projector presentation and that
+rectangular equivalence is exactly isomorphism of the images. The ring
+presentation has its universal property for ring maps.
+[ProjectiveModuleKZero.lean](ProjectiveModuleKZero.lean) proves that
+the positive class respects actual module isomorphisms, direct sums
+and tensor products, and that its degreewise Chern character is the
+geometric curvature-trace class of every presentation. Moreover
+`exists_projectiveModule_difference` expresses every virtual class as a
+difference of two classes of actual finite projective modules. We do not
+compare this presentation with a separately constructed additive-group
+completion.
+
+[BundleSectionSplitting.lean](BundleSectionSplitting.lean) proves finite
+projectivity for the actual smooth sections of native compact bundles
+with fixed finite coordinate model fibre.
+[BundleChernOperations.lean](BundleChernOperations.lean) identifies
+their positive classes with the native bundle classes, and proves
+additivity for Mathlib's actual smooth bundle direct sum by identifying
+its smooth sections with the pair of component sections. The theorems
+`bundleGrothendieckClass_tensor_of_smoothIso` and
+`bundleTotalChernCharacter_tensor_of_smoothIso` establish tensor
+multiplicativity for any native tensor-bundle model with a smoothly
+invertible identification, using the same smoothness interface as the
+degreewise result above. Their conclusions do not depend on the charts.
+This is the smooth projector route to
+[Melrose, Proposition 45 and (L20.32)](https://math.mit.edu/~rbm/18.157-F05-Chapter20.pdf#page=4)
+with the complex normalization stated above. It does not claim a
+comparison to rational or singular cohomology, an Atiyah–Hirzebruch
+isomorphism, or a statement about algebraic cycles. A separate Hodge
+comparison would need to connect the classes of holomorphic bundles to
+type `(k,k)` representatives.
 
 ## Related mechanization
 
@@ -110,7 +154,11 @@ proves the multiplicative Chern character on geometric topological
 K-theory with rational singular target. The development here instead
 produces classes of genuine complex-valued smooth differential forms
 for native Mathlib bundles. It does not identify these two targets or
-reuse the external implementation. The related
+reuse the external implementation.
+[Masa's Hodge reduction](https://github.com/Masa202611/hodge_conjecture_lean/blob/main/HodgeConjectureLean/Algebraic/ConjectureAndReductions.lean)
+takes the algebraic Chern equivalence as an input to its structural
+reduction. It does not construct a smooth-function module or de Rham
+ring Chern character. The related
 [Tau Ceti characteristic-classes status](https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/TauCetiRoadmap/CharacteristicClasses/STATUS.md)
 describes its Chern-character layer at `065d36b` as formal polynomials,
 not yet classes of actual bundles; the project also has a separate

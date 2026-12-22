@@ -370,6 +370,13 @@ public theorem constantZeroForm_exteriorDerivative (z : ℂ) :
 public def deRhamConstant (z : ℂ) : SmoothDeRhamCohomology (E := E) (M := M) 0 :=
   deRhamClass (closedConstantZeroForm z)
 
+omit [FiniteDimensional ℝ E] in
+/-- Constants are the classes of the corresponding closed zero-forms. -/
+public theorem deRhamConstant_eq_class (z : ℂ) :
+    deRhamConstant (E := E) (M := M) z = deRhamClass (closedConstantZeroForm z) := by
+  unfold deRhamConstant
+  rfl
+
 omit [IsManifold 𝓘(ℝ, E) ∞ M] in
 /-- The constant function one as a smooth zero-form is the left wedge unit. -/
 public theorem constantZeroForm_wedge_one_left {k : ℕ} (a : SmoothForm E M k) :
