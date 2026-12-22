@@ -50,6 +50,11 @@ def liftBarOrder : Additive (relativeResidueLiftStage p F R)ˣ →+ ℤ :=
   letI := liftStageDVR p F R
   (normalizedOrderHom (liftUniformizer p F R π) (liftUniformizer_irreducible p F R π hπ)).toAdditive
 
+theorem liftBarOrder_spec (x : Additive (relativeResidueLiftStage p F R)ˣ) :
+    ‖(x.toMul.val : Qpbar p)‖ = ‖((π : F) : Qpbar p)‖ ^ liftBarOrder p F R π hπ x := by
+  let : IsDiscreteValuationRing (integers (relativeResidueLiftStage p F R)) := liftStageDVR p F R
+  exact normalizedOrder_spec (liftUniformizer p F R π) (liftUniformizer_irreducible p F R π hπ) x.toMul
+
 theorem liftBarOrder_invariant (s : Gal(relativeResidueLiftStage p F R/F))
     (x : Rep.ofAlgebraAutOnUnits F (relativeResidueLiftStage p F R)) :
     liftBarOrder p F R π hπ ((Rep.ofAlgebraAutOnUnits F (relativeResidueLiftStage p F R)).ρ s x) =
