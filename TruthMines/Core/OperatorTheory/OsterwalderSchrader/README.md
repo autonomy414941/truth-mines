@@ -179,3 +179,7 @@ supplies the actual finite-volume transfer, vacuum and integrals.
 ### Poisson inversion of measured real-time values
 
 [WickPoissonTransfer](WickPoissonTransfer.lean) recovers the actual supported complex-time action on every vector by integrating the real-time boundary against Mathlib’s Cauchy probability; [WickPoissonWords](WickPoissonWords.lean) proves the joint formula for ordered noncommuting fields and uniform contraction of the inverse averaging step. The [Wilson application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/PoissonReconstruction.md) recovers the original lattice measurements and their observable unitary equivalence from all real-time correlations.
+
+### Observation on only part of real time
+
+[WickTwoConstants](WickTwoConstants.lean) proves the two-constants estimate with the actual product Cauchy harmonic measure: if the real-time error is bounded by ε on a measurable patch of mass p and by M off it, the error inside the tube is at most εᵖM¹⁻ᵖ. The [Wilson application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/PartialTimeReconstruction.md) identifies all original positive-gap measurements and the unique observable-sector unitary from almost-everywhere agreement on any set of positive Lebesgue measure for each ordered field word.
