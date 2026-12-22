@@ -105,6 +105,18 @@ uses it to compute the normalized local height on E₀ over any finite
 completion, including the unweighted local term of a global model after a
 specified change to a minimal local equation. In the global sum this
 local value is multiplied by the existing place weight.
+[Heights/LocalNeronMultiplicativeHeight.lean](Heights/LocalNeronMultiplicativeHeight.lean)
+proves [Silverman's explicit coordinate formula](https://cr.yp.to/bib/1997/silverman.pdf#page=3)
+at every finite number-field completion of multiplicative reduction,
+including split and nonsplit reduction in residue characteristics 2
+and 3. On the singular branch let $M=-\log|\Delta|$ and
+$n=-\log\max(|2y+a_1x+a_3|,\sqrt{|\Delta|})$. The existing normalized
+height is $M/12-n(M-n)/(2M)$ there, and the existing smooth-reduction
+formula still applies on $E_0$. The proof lifts the residual node to
+a critical point by a unit-scale integral translation, compares the
+genuine Kummer quartics, and telescopes the resulting bounded potential
+in the local Tate series. No Tate uniformization or numbering of
+components is assumed.
 
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
@@ -159,7 +171,7 @@ point its constant second difference vanishes by compact boundedness.
 The result applies over every finite and infinite number-field completion,
 without a model restriction. The equivalence lets the existing weighted
 all-place height formula use the same functions through either characterization.
-The explicit local formulas of Theorem 18.3 are separate.
+The archimedean explicit formula of Theorem 18.3(a) is separate.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
