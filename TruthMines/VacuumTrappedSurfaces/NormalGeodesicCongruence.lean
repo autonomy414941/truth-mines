@@ -13,11 +13,11 @@ used to compare local developments in one fixed product gauge. -/
 noncomputable section
 open Set Filter
 open scoped Topology ContDiff
+local notation "Spatial" => EuclideanSpace ℝ (Fin 3)
+local notation "ST" => ℝ × Spatial
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
 set_option autoImplicit false
-local notation "Spatial" => EuclideanSpace ℝ (Fin 3)
-local notation "ST" => ℝ × Spatial
 
 /-- Jointly smooth three-parameter families of local solutions of smooth finite
 dimensional ODEs (the zero spatial flux specialization of the native local
@@ -117,8 +117,6 @@ end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
 open TruthMines.VacuumTrappedSurfaces.IsometryGerm
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
-local notation "Spatial" => EuclideanSpace ℝ (Fin 3)
-local notation "ST" => ℝ × Spatial
 variable {M N : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ,Vec4) ∞ M]
   [TopologicalSpace N] [ChartedSpace Vec4 N] [IsManifold 𝓘(ℝ,Vec4) ∞ N]
 
@@ -166,8 +164,6 @@ end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
 
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
 namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
-local notation "Spatial" => EuclideanSpace ℝ (Fin 3)
-local notation "ST" => ℝ × Spatial
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ,Vec4) ∞ M]
 
 private theorem normalized_slice_jet {f : ST → Vec4} {p : Spatial}
@@ -245,8 +241,6 @@ theorem normal_exponential_chart (G : LorentzianMetric 𝓘(ℝ,Vec4) M)
 end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
 
 namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
-local notation "Spatial" => EuclideanSpace ℝ (Fin 3)
-local notation "ST" => ℝ × Spatial
 variable {M N : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ,Vec4) ∞ M]
   [TopologicalSpace N] [ChartedSpace Vec4 N] [IsManifold 𝓘(ℝ,Vec4) ∞ N]
 
