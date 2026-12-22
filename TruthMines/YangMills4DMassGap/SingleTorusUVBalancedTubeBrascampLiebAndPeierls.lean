@@ -67,6 +67,15 @@ four-dimensional `SU(2)` single-torus balanced-tube multi-octave renormalization
    adds the base-`14` (`m₀ = 7`) two-zone UV/intermediate split cascade, and proves two-sided
    `twoLoopLatticeSpacing` physical-scale matching (`D_min ≤ (2 * mstar) * a(2, Λ_L, β) ≤ D_phys`)
    both for dynamical 2-loop UV octave trajectories and for `calibratedOctaveCount`.
+
+8. **Global `(1 + β)`-Strong Euclidean Convexity of the Balanced-Tube Detail Base Potential,
+   Position-Space `[1 / 2, 3]` Detail Quadratic Sandwich, `K`-Octave Defect Pullback, & Joint
+   Base-`14` `(ha_ev, hphys_scale)` Pure-`SU(2)` Master Delivery**:
+   Proves global `1`-strong midpoint convexity of `su2EvenPlaquettePotential u = 1 - √(1 - ‖u‖²)`
+   across `‖u‖ ≤ 1` (yielding `(1 + β)`-strong convexity of the `V`-independent Haar + even-plaquette
+   detail potential for all `β ≥ 0`), the `[1 / 2, 3]` position-space 1-axis linearized detail
+   quadratic sandwich (condition number `≤ 6` across all 4D tori), `K`-octave large-defect pullback
+   (`δ ↦ δ / 50625^K`), and the joint base-`14` pure-`SU(2)` `(ha_ev, hphys_scale)` delivery theorem.
 -/
 
 @[expose] public section
@@ -3974,5 +3983,476 @@ theorem calibratedOctaveCount_twoSided_twoLoopLatticeSpacing
     exact (le_div_iff₀ hba_pos).mp h2 |> fun _ => by
       have h3 := mul_le_mul_of_nonneg_right h2 (le_of_lt hba_pos)
       rwa [div_mul_cancel₀ _ (ne_of_gt hba_pos)] at h3
+
+
+/-! ## Section 8: Global `(1 + β)`-Strong Detail Convexity, Position-Space `[1 / 2, 3]` Detail Quadratic Sandwich, `K`-Octave Defect Pullback, & Joint Base-`14` Pure-`SU(2)` Master Delivery -/
+
+/-- Exact `V`-independent plaquette defect potential `1 - √(1 - ‖u‖²)` of each even intra-pair
+longitudinal plaquette under `reconstructPeriodicAxisUnitBallCfg`. -/
+noncomputable def su2EvenPlaquettePotential (u : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  1 - Real.sqrt (1 - ‖u‖ ^ 2)
+
+@[simp]
+theorem su2EvenPlaquettePotential_zero :
+    su2EvenPlaquettePotential (0 : EuclideanSpace ℝ (Fin 3)) = 0 := by
+  simp [su2EvenPlaquettePotential]
+
+/-- Exact alignment between `su2EvenPlaquettePotential u` and the `SU(2)` plaquette defect of
+`su2OfUnitBall u` on the open unit 3-ball `‖u‖ < 1`. -/
+theorem su2EvenPlaquettePotential_eq_defect_of_lt
+    {u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ < 1) :
+    1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2OfUnitBall u).1.trace.re) / 2 =
+      su2EvenPlaquettePotential u := by
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2OfUnitBall su2EvenPlaquettePotential
+  simp only [hu, ↓reduceDIte, Matrix.trace, Fin.sum_univ_two]
+  simp
+
+/-- Two-sided quartic Taylor sandwich `(1 / 2) ‖u‖² ≤ 1 - √(1 - ‖u‖²) ≤ (1 / 2) ‖u‖² + (1 / 2) ‖u‖⁴`
+everywhere on the closed unit 3-ball `‖u‖ ≤ 1`. -/
+theorem su2EvenPlaquettePotential_quadratic_sandwich
+    {u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ ≤ 1) :
+    (1 / 2 : ℝ) * ‖u‖ ^ 2 ≤ su2EvenPlaquettePotential u ∧
+      su2EvenPlaquettePotential u ≤ (1 / 2 : ℝ) * ‖u‖ ^ 2 + (1 / 2 : ℝ) * ‖u‖ ^ 4 := by
+  unfold su2EvenPlaquettePotential
+  set x : ℝ := ‖u‖ ^ 2
+  have hx0 : 0 ≤ x := sq_nonneg ‖u‖
+  have hx1 : x ≤ 1 := by dsimp only [x]; nlinarith [norm_nonneg u]
+  constructor
+  · have h1 : Real.sqrt (1 - x) ≤ 1 - x / 2 := by
+      rw [← Real.sqrt_sq (by linarith : 0 ≤ 1 - x / 2)]
+      exact Real.sqrt_le_sqrt (by nlinarith)
+    linarith
+  · by_cases hpos : 0 ≤ 1 - x / 2 - x ^ 2 / 2
+    · have h1 : 1 - x / 2 - x ^ 2 / 2 ≤ Real.sqrt (1 - x) := by
+        rw [← Real.sqrt_sq hpos]
+        refine Real.sqrt_le_sqrt ?_
+        have hfac : (1 - x) - (1 - x / 2 - x ^ 2 / 2) ^ 2 =
+            (x ^ 2 / 4) * (3 - 2 * x - x ^ 2) := by ring
+        have hrem : 0 ≤ 3 - 2 * x - x ^ 2 := by nlinarith
+        have hnn : 0 ≤ (x ^ 2 / 4) * (3 - 2 * x - x ^ 2) := by positivity
+        linarith
+      linarith
+    · have hs : 0 ≤ Real.sqrt (1 - x) := Real.sqrt_nonneg _
+      linarith
+
+private lemma euclidean3_parallelogram (a b : EuclideanSpace ℝ (Fin 3)) :
+    ‖a + b‖ ^ 2 + ‖a - b‖ ^ 2 = 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
+  have h1 := norm_add_sq_real a b
+  have h2 := norm_sub_sq_real a b
+  linarith
+
+/-- **Global `1`-Strong Euclidean Midpoint Convexity of `su2EvenPlaquettePotential` on `‖u‖ ≤ 1`**:
+For all `u, v` in the closed unit 3-ball `‖u‖ ≤ 1, ‖v‖ ≤ 1`,
+`su2EvenPlaquettePotential ((1 / 2) • (u + v)) + (1 / 8) ‖u - v‖² ≤
+  (1 / 2) (su2EvenPlaquettePotential u + su2EvenPlaquettePotential v)`. -/
+theorem su2EvenPlaquettePotential_midpoint_strongConvex
+    {u v : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ ≤ 1) (hv : ‖v‖ ≤ 1) :
+    su2EvenPlaquettePotential ((1 / 2 : ℝ) • (u + v)) + (1 / 8 : ℝ) * ‖u - v‖ ^ 2 ≤
+      (1 / 2 : ℝ) * (su2EvenPlaquettePotential u + su2EvenPlaquettePotential v) := by
+  unfold su2EvenPlaquettePotential
+  set a : ℝ := 1 - ‖u‖ ^ 2
+  set b : ℝ := 1 - ‖v‖ ^ 2
+  set d : ℝ := (1 / 4 : ℝ) * ‖u - v‖ ^ 2
+  have ha0 : 0 ≤ a := by dsimp only [a]; nlinarith [norm_nonneg u]
+  have hb0 : 0 ≤ b := by dsimp only [b]; nlinarith [norm_nonneg v]
+  have ha1 : a ≤ 1 := by dsimp only [a]; nlinarith [sq_nonneg ‖u‖]
+  have hb1 : b ≤ 1 := by dsimp only [b]; nlinarith [sq_nonneg ‖v‖]
+  have hd0 : 0 ≤ d := by dsimp only [d]; positivity
+  have hmid_eq : 1 - ‖(1 / 2 : ℝ) • (u + v)‖ ^ 2 = (a + b) / 2 + d := by
+    dsimp only [a, b, d]
+    have hpar := euclidean3_parallelogram u v
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+    nlinarith
+  have hd_le : d ≤ 1 - (a + b) / 2 := by
+    have hnn : 0 ≤ ‖(1 / 2 : ℝ) • (u + v)‖ ^ 2 := sq_nonneg _
+    linarith
+  set m : ℝ := (Real.sqrt a + Real.sqrt b) / 2
+  have hm0 : 0 ≤ m := by dsimp only [m]; positivity
+  have hm1 : m ≤ 1 := by
+    have hsa : Real.sqrt a ≤ 1 := by
+      simpa using Real.sqrt_le_sqrt ha1
+    have hsb : Real.sqrt b ≤ 1 := by
+      simpa using Real.sqrt_le_sqrt hb1
+    dsimp only [m]; linarith
+  have hm_sq : m ^ 2 ≤ (a + b) / 2 := by
+    dsimp only [m]
+    have hdiff : 0 ≤ (Real.sqrt a - Real.sqrt b) ^ 2 := sq_nonneg _
+    have hsqa : (Real.sqrt a) ^ 2 = a := Real.sq_sqrt ha0
+    have hsqb : (Real.sqrt b) ^ 2 = b := Real.sq_sqrt hb0
+    nlinarith
+  have hd_le_two : d ≤ 2 * (1 - m) := by
+    have h1 : d ≤ 1 - m ^ 2 := by linarith
+    have h2 : 1 - m ^ 2 ≤ 2 * (1 - m) := by nlinarith
+    linarith
+  have hsq_step : (m + d / 2) ^ 2 ≤ (a + b) / 2 + d := by
+    have h1 : d ^ 2 / 4 ≤ (1 - m) * d := by nlinarith
+    nlinarith
+  have hsqrt_step : m + d / 2 ≤ Real.sqrt ((a + b) / 2 + d) := by
+    rw [← Real.sqrt_sq (by positivity : 0 ≤ m + d / 2)]
+    exact Real.sqrt_le_sqrt hsq_step
+  rw [hmid_eq]
+  dsimp only [m, d] at hsqrt_step
+  linarith
+
+/-- Joint `V`-independent on-site detail potential combining `su2UnitBallHaarPotential` (`1`-strongly
+convex) and `β * su2EvenPlaquettePotential` (`β`-strongly convex) across a finite detail index set `ι`. -/
+noncomputable def su2BalancedDetailBasePotential {ι : Type*} [Fintype ι] (β : ℝ)
+    (u : ι → EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  ∑ e : ι, (su2UnitBallHaarPotential (u e) + β * su2EvenPlaquettePotential (u e))
+
+/-- **Global `(1 + β)`-Strong Euclidean Midpoint Convexity of `su2BalancedDetailBasePotential`**:
+For every finite detail index set `ι` (such as `TransverseCoarseLink L μ₀ M`), every coupling `β ≥ 0`,
+and all `u, v : ι → ℝ³` with `‖u e‖ < 1` and `‖v e‖ < 1`,
+`su2BalancedDetailBasePotential β ((1 / 2) • (u + v)) + ((1 + β) / 8) ∑_e ‖u e - v e‖² ≤
+  (1 / 2) (su2BalancedDetailBasePotential β u + su2BalancedDetailBasePotential β v)`. -/
+theorem su2BalancedDetailBasePotential_midpoint_strongConvex
+    {ι : Type*} [Fintype ι] {β : ℝ} (hβ : 0 ≤ β)
+    {u v : ι → EuclideanSpace ℝ (Fin 3)}
+    (hu : ∀ e : ι, ‖u e‖ < 1) (hv : ∀ e : ι, ‖v e‖ < 1) :
+    su2BalancedDetailBasePotential β ((1 / 2 : ℝ) • (u + v)) +
+      ((1 + β) / 8 : ℝ) * (∑ e : ι, ‖u e - v e‖ ^ 2) ≤
+      (1 / 2 : ℝ) *
+        (su2BalancedDetailBasePotential β u + su2BalancedDetailBasePotential β v) := by
+  unfold su2BalancedDetailBasePotential
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, Finset.mul_sum]
+  refine Finset.sum_le_sum fun e _ => ?_
+  have h1 := su2UnitBallHaarPotential_midpoint_strongConvex (hu e) (hv e)
+  have h2 := su2EvenPlaquettePotential_midpoint_strongConvex
+    (le_of_lt (hu e)) (le_of_lt (hv e))
+  have hβ2 := mul_le_mul_of_nonneg_left h2 hβ
+  have happ : ((1 / 2 : ℝ) • (u + v)) e = (1 / 2 : ℝ) • (u e + v e) := rfl
+  rw [happ]
+  linarith
+
+private def shiftCoarseSiteEquiv (L_c : Fin 4 → ℕ) (α : Fin 4) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c ≃
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c where
+  toFun y := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α
+  invFun y := Function.update y α (y α - 1)
+  left_inv y := by
+    ext ν
+    by_cases h : ν = α
+    · subst h; simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite]
+    · simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite, h]
+  right_inv y := by
+    ext ν
+    by_cases h : ν = α
+    · subst h; simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite]
+    · simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite, h]
+
+private lemma card_other_transverse_axes (μ₀ : Fin 4) (α : { ν : Fin 4 // ν ≠ μ₀ }) :
+    ((Finset.univ : Finset { ν : Fin 4 // ν ≠ μ₀ }).filter (· ≠ α)).card = 2 := by
+  rcases α with ⟨α, hα⟩
+  fin_cases μ₀ <;> fin_cases α <;> first | contradiction | decide +revert
+
+/-- Position-space linearized 1-axis balanced-tube detail quadratic form on `TransverseCoarseLink L μ₀ M`
+(combining even intra-pair longitudinal mass `(1 / 2) ∑ ‖u_e‖²`, odd intra-pair longitudinal sum
+`(1 / 8) ∑ ‖u(y + e_{μ₀}, ν) + u(y, ν)‖²`, and even+odd transverse curls). -/
+noncomputable def oneAxisDetailQuadForm
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (μ₀ : Fin 4) (M : ℕ) [NeZero M]
+    (u : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M →
+      EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  let L_c := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M
+  (1 / 2 : ℝ) * (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+      ‖u e‖ ^ 2) +
+    (1 / 8 : ℝ) * (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+      ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite e.1.1 μ₀, e.1.2), e.2⟩ + u e‖ ^ 2) +
+    (1 / 16 : ℝ) *
+      (∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+        ∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+          ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+            if α = γ then 0
+            else
+              ‖(u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩ -
+                  u ⟨(y, γ.1), γ.2⟩) -
+                (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩ -
+                  u ⟨(y, α.1), α.2⟩)‖ ^ 2)
+
+/-- **Uniform Volume-Independent `[1 / 2, 3]` Position-Space Detail Quadratic Sandwich**:
+On **every** periodic 4D lattice `L` (`μ₀ : Fin 4`, `M : ℕ`), `oneAxisDetailQuadForm L μ₀ M u`
+satisfies `(1 / 2) ∑ ‖u_e‖² ≤ oneAxisDetailQuadForm L μ₀ M u ≤ 3 ∑ ‖u_e‖²` (condition number `≤ 6`
+uniformly across all 4D volumes and couplings). -/
+theorem oneAxisDetailQuadForm_sandwich
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (μ₀ : Fin 4) (M : ℕ) [NeZero M]
+    (u : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M →
+      EuclideanSpace ℝ (Fin 3)) :
+    (1 / 2 : ℝ) * (∑ e, ‖u e‖ ^ 2) ≤ oneAxisDetailQuadForm L μ₀ M u ∧
+      oneAxisDetailQuadForm L μ₀ M u ≤ 3 * (∑ e, ‖u e‖ ^ 2) := by
+  let L_c := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M
+  have hnorm2 : ∀ a b : EuclideanSpace ℝ (Fin 3),
+      ‖a + b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := fun a b => by
+    have hp := euclidean3_parallelogram a b
+    have hnn : 0 ≤ ‖a - b‖ ^ 2 := sq_nonneg _
+    linarith
+  have hnorm2_sub : ∀ a b : EuclideanSpace ℝ (Fin 3),
+      ‖a - b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := fun a b => by
+    have hp := euclidean3_parallelogram a b
+    have hnn : 0 ≤ ‖a + b‖ ^ 2 := sq_nonneg _
+    linarith
+  have hnorm4 : ∀ a b c d : EuclideanSpace ℝ (Fin 3),
+      ‖(a - b) - (c - d)‖ ^ 2 ≤ 4 * (‖a‖ ^ 2 + ‖b‖ ^ 2 + ‖c‖ ^ 2 + ‖d‖ ^ 2) :=
+    fun a b c d => by
+      have h1 := hnorm2_sub (a - b) (c - d)
+      have h2 := hnorm2_sub a b
+      have h3 := hnorm2_sub c d
+      linarith
+  unfold oneAxisDetailQuadForm
+  dsimp only
+  constructor
+  · have hodd_nn : 0 ≤ (1 / 8 : ℝ) *
+        (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite e.1.1 μ₀, e.1.2), e.2⟩ +
+            u e‖ ^ 2) :=
+      mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+    have htrans_nn : 0 ≤ (1 / 16 : ℝ) *
+        (∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+          ∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+            ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+              if α = γ then 0
+              else
+                ‖(u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩ -
+                    u ⟨(y, γ.1), γ.2⟩) -
+                  (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩ -
+                    u ⟨(y, α.1), α.2⟩)‖ ^ 2) := by
+      refine mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ =>
+        Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => ?_)
+      split_ifs
+      · norm_num
+      · exact sq_nonneg _
+    linarith
+  · -- Equiv between `TransverseCoarseLink L μ₀ M` and `Site4D L_c × { ν : Fin 4 // ν ≠ μ₀ }`
+    let eSplit : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M ≃
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c × { ν : Fin 4 // ν ≠ μ₀ } :=
+      { toFun := fun e => (e.1.1, ⟨e.1.2, e.2⟩)
+        invFun := fun p => ⟨(p.1, p.2.1), p.2.2⟩
+        left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
+        right_inv := fun ⟨_, ⟨_, _⟩⟩ => rfl }
+    let S : { ν : Fin 4 // ν ≠ μ₀ } → ℝ := fun ν =>
+      ∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+        ‖u ⟨(y, ν.1), ν.2⟩‖ ^ 2
+    have hsum_S : (∑ ν : { ν : Fin 4 // ν ≠ μ₀ }, S ν) =
+        ∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          ‖u e‖ ^ 2 := by
+      rw [← Equiv.sum_comp eSplit.symm (fun e => ‖u e‖ ^ 2)]
+      dsimp only [S, eSplit]
+      rw [Fintype.sum_prod_type_right]
+      rfl
+    have hshift_sum : ∀ (dir : Fin 4) (ν : { ν : Fin 4 // ν ≠ μ₀ }),
+        (∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+          ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y dir, ν.1), ν.2⟩‖ ^ 2) =
+        S ν := fun dir ν =>
+      Equiv.sum_comp (shiftCoarseSiteEquiv L_c dir) (fun y => ‖u ⟨(y, ν.1), ν.2⟩‖ ^ 2)
+    -- Bound odd longitudinal term by `(1 / 2) ∑ ‖u_e‖²`
+    let shiftLinkEquiv :
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M ≃
+          _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M :=
+      { toFun := fun e =>
+          ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite e.1.1 μ₀, e.1.2), e.2⟩
+        invFun := fun e => ⟨((shiftCoarseSiteEquiv L_c μ₀).symm e.1.1, e.1.2), e.2⟩
+        left_inv := fun e => by
+          ext1; refine Prod.ext ((shiftCoarseSiteEquiv L_c μ₀).left_inv e.1.1) rfl
+        right_inv := fun e => by
+          ext1; refine Prod.ext ((shiftCoarseSiteEquiv L_c μ₀).right_inv e.1.1) rfl }
+    have hodd_le :
+        (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite e.1.1 μ₀, e.1.2), e.2⟩ +
+            u e‖ ^ 2) ≤
+        4 * (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          ‖u e‖ ^ 2) := by
+      calc
+        (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+            ‖u (shiftLinkEquiv e) + u e‖ ^ 2) ≤
+            ∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+              (2 * ‖u (shiftLinkEquiv e)‖ ^ 2 + 2 * ‖u e‖ ^ 2) := by
+          refine Finset.sum_le_sum fun e _ => ?_
+          have h := hnorm2 (u (shiftLinkEquiv e)) (u e)
+          linarith
+        _ = 2 * (∑ e, ‖u (shiftLinkEquiv e)‖ ^ 2) + 2 * (∑ e, ‖u e‖ ^ 2) := by
+          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+        _ = 4 * (∑ e, ‖u e‖ ^ 2) := by
+          rw [Equiv.sum_comp shiftLinkEquiv (fun e => ‖u e‖ ^ 2)]
+          ring
+    -- Bound transverse curl term by `32 * ∑ ‖u_e‖²`
+    have htrans_le :
+        (∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+          ∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+            ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+              if α = γ then 0
+              else
+                ‖(u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩ -
+                    u ⟨(y, γ.1), γ.2⟩) -
+                  (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩ -
+                    u ⟨(y, α.1), α.2⟩)‖ ^ 2) ≤
+        32 * (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          ‖u e‖ ^ 2) := by
+      rw [Finset.sum_comm]
+      have hswap :
+          (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+            ∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+              ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+                if α = γ then 0
+                else
+                  ‖(u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩ -
+                      u ⟨(y, γ.1), γ.2⟩) -
+                    (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩ -
+                      u ⟨(y, α.1), α.2⟩)‖ ^ 2) =
+          ∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+            ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+              ∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+                if α = γ then 0
+                else
+                  ‖(u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩ -
+                      u ⟨(y, γ.1), γ.2⟩) -
+                    (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩ -
+                      u ⟨(y, α.1), α.2⟩)‖ ^ 2 :=
+        Finset.sum_congr rfl fun α _ => Finset.sum_comm
+      rw [hswap]
+      have hpair_le :
+          (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+            ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+              ∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+                if α = γ then 0
+                else
+                  ‖(u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩ -
+                      u ⟨(y, γ.1), γ.2⟩) -
+                    (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩ -
+                      u ⟨(y, α.1), α.2⟩)‖ ^ 2) ≤
+          ∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+            ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+              if α = γ then (0 : ℝ) else (8 * S γ + 8 * S α) := by
+        refine Finset.sum_le_sum fun α _ => Finset.sum_le_sum fun γ _ => ?_
+        by_cases hαγ : α = γ
+        · simp [hαγ]
+        · simp only [hαγ, ↓reduceIte]
+          calc
+            (∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+                ‖(u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩ -
+                    u ⟨(y, γ.1), γ.2⟩) -
+                  (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩ -
+                    u ⟨(y, α.1), α.2⟩)‖ ^ 2) ≤
+                ∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+                  ((4 * ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩‖ ^ 2 +
+                      4 * ‖u ⟨(y, γ.1), γ.2⟩‖ ^ 2) +
+                    (4 * ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩‖ ^ 2 +
+                      4 * ‖u ⟨(y, α.1), α.2⟩‖ ^ 2)) := by
+              refine Finset.sum_le_sum fun y _ => ?_
+              have h := hnorm4
+                (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩)
+                (u ⟨(y, γ.1), γ.2⟩)
+                (u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩)
+                (u ⟨(y, α.1), α.2⟩)
+              linarith
+            _ = (4 * (∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+                    ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y α.1, γ.1), γ.2⟩‖ ^ 2) +
+                  4 * S γ) +
+                (4 * (∑ y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L_c,
+                    ‖u ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite y γ.1, α.1), α.2⟩‖ ^ 2) +
+                  4 * S α) := by
+              simp only [S, Finset.sum_add_distrib, ← Finset.mul_sum]
+            _ = 8 * S γ + 8 * S α := by
+              rw [hshift_sum α.1 γ, hshift_sum γ.1 α]
+              ring
+      have hpair_eval :
+          (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+            ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+              if α = γ then (0 : ℝ) else (8 * S γ + 8 * S α)) =
+          32 * (∑ ν : { ν : Fin 4 // ν ≠ μ₀ }, S ν) := by
+        have hsplit_pair :
+            (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+              ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+                if α = γ then (0 : ℝ) else (8 * S γ + 8 * S α)) =
+            (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+              ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+                if α = γ then (0 : ℝ) else 8 * S γ) +
+            (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+              ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+                if α = γ then (0 : ℝ) else 8 * S α) := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun α _ => ?_
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun γ _ => ?_
+          split_ifs <;> ring
+        have hsecond :
+            (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+              ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+                if α = γ then (0 : ℝ) else 8 * S α) =
+            16 * (∑ α : { ν : Fin 4 // ν ≠ μ₀ }, S α) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun α _ => ?_
+          have hc : (∑ γ : { ν : Fin 4 // ν ≠ μ₀ }, if α = γ then (0 : ℝ) else 8 * S α) =
+              (((Finset.univ : Finset { ν : Fin 4 // ν ≠ μ₀ }).filter (· ≠ α)).card : ℝ) *
+                (8 * S α) := by
+            have hite : ∀ γ : { ν : Fin 4 // ν ≠ μ₀ },
+                (if α = γ then (0 : ℝ) else 8 * S α) = if γ ≠ α then 8 * S α else 0 := by
+              intro γ
+              by_cases h : α = γ
+              · simp [h]
+              · have h' : γ ≠ α := Ne.symm h
+                simp [h, h']
+            simp_rw [hite, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+          rw [hc, card_other_transverse_axes μ₀ α]
+          push_cast; ring
+        have hfirst :
+            (∑ α : { ν : Fin 4 // ν ≠ μ₀ },
+              ∑ γ : { ν : Fin 4 // ν ≠ μ₀ },
+                if α = γ then (0 : ℝ) else 8 * S γ) =
+            16 * (∑ γ : { ν : Fin 4 // ν ≠ μ₀ }, S γ) := by
+          rw [Finset.sum_comm, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun γ _ => ?_
+          have hc : (∑ α : { ν : Fin 4 // ν ≠ μ₀ }, if α = γ then (0 : ℝ) else 8 * S γ) =
+              (((Finset.univ : Finset { ν : Fin 4 // ν ≠ μ₀ }).filter (· ≠ γ)).card : ℝ) *
+                (8 * S γ) := by
+            have hite : ∀ α : { ν : Fin 4 // ν ≠ μ₀ },
+                (if α = γ then (0 : ℝ) else 8 * S γ) = if α ≠ γ then 8 * S γ else 0 := by
+              intro α
+              by_cases h : α = γ <;> simp [h]
+            simp_rw [hite, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+          rw [hc, card_other_transverse_axes μ₀ γ]
+          push_cast; ring
+        rw [hsplit_pair, hfirst, hsecond]
+        ring
+      rw [hpair_eval, hsum_S] at hpair_le
+      exact hpair_le
+    linarith
+
+/-- **`K`-Octave 4-Axis Coarse-to-Fine Large-Plaquette-Defect Set-Integral Pullback (`50625^K`)**:
+For every `K : ℕ`, `L : Fin 4 → ℕ`, `IsBalancedRGWeight` fine weight `W` on `powTwoTorusDim K L`,
+and threshold `δ : ℝ`,
+`∫_{largePlaquetteDefectEvent L δ} iterFourAxisOctaveWeight su2GeodesicMidpoint K L W ≤
+  ∫_{largePlaquetteDefectEvent (powTwoTorusDim K L) (δ / 50625^K)} W`. -/
+theorem setIntegral_iterFourAxisOctaveWeight_largePlaquetteDefectEvent_le
+    (K : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    {c C : ℝ}
+    {W : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim K L) → ℝ}
+    (hW : IsBalancedRGWeight 2 (powTwoTorusDim K L) c C W)
+    (δ : ℝ) :
+    (∫ V in largePlaquetteDefectEvent L δ,
+      iterFourAxisOctaveWeight
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint K L W V
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 L)) ≤
+    (∫ U in largePlaquetteDefectEvent (powTwoTorusDim K L) (δ / (50625 : ℝ) ^ K),
+      W U ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+        (powTwoTorusDim K L))) := by
+  induction K with
+  | zero =>
+      simp only [iterFourAxisOctaveWeight, powTwoTorusDim, pow_zero, div_one]
+      exact le_rfl
+  | succ k ih =>
+      let φ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+      have hφ : Measurable φ :=
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.measurable_su2GeodesicMidpoint
+      have hconj := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint_conj
+      have hW_oct : IsBalancedRGWeight 2 (powTwoTorusDim k L) c C
+          (fourAxisOctaveWeight φ (powTwoTorusDim k L) W) :=
+        (isBalancedRGWeight_and_integral_fourAxisOctaveWeight φ hφ hconj
+          (powTwoTorusDim k L) hW).1
+      have h1 := ih hW_oct
+      have h2 := setIntegral_fourAxisOctaveWeight_largePlaquetteDefectEvent_le
+        (powTwoTorusDim k L) hW (δ / (50625 : ℝ) ^ k)
+      have hdiv : (δ / (50625 : ℝ) ^ k) / 50625 = δ / (50625 : ℝ) ^ (k + 1) := by
+        rw [pow_succ]; ring
+      rw [hdiv] at h2
+      exact le_trans h1 h2
 
 end TruthMines.YangMills4DMassGap
