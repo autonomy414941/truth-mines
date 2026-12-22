@@ -1,332 +1,22 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerScaleLimit
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTimeSemigroup
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.SpectralGap
 
 /-!
-# Continuum OS and physical gap from scaled infinite-volume Wilson laws
+# Intrinsic scalar OS and physical-scale Wilson gap
 
-Actual lattice reflected Wilson moments determine the same Schwinger
-polynomial realization used to take matrix coefficients, centered norms
-and the physical gap. Every hypothesis is about data or numerical
-approximations of observables, not the desired spectral interval.
+The positive-time Hilbert space and time semigroup are constructed from
+the limiting Schwinger data. Actual reflected Wilson moments and two
+shifted-moment limits give the estimates on this same intrinsic space.
+No limiting classical measure, positive subspace of it, or measured
+time action is an input.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
-
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
-
-open Filter MeasureTheory
-open scoped Topology
-open TruthMines.Core.MeasureTheory.GaugeTheory
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-variable {I L X : Type*} [MeasurableSpace X] {l : Filter I} [l.NeBot] {N : ℕ}
-variable {S : I → Family L} {F : Family L} {μc : Measure X}
-
-theorem schwinger_kernel_of_wilson_and_limit_measure
-    (hlim : PointwiseScaleConvergence S l F)
-    (D : ReflectionPositiveMeasure μc) (state : PositiveWord L → D.space.positive)
-    (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
-    (s : I → PositiveWord L → futureObservables (SUN N))
-    (hSample : ∀ x y, Tendsto (fun i => schwingerKernel (S i) x y -
-      MeasureTheory.integral (μ i : Measure _) (fun conf =>
-        star ((s i x).val (reflection conf)) * (s i y).val conf)) l (𝓝 0))
-    (hGram : ∀ x y, Tendsto (fun i => MeasureTheory.integral (μ i : Measure _)
-      (fun conf => star ((s i x).val (reflection conf)) * (s i y).val conf)) l
-        (𝓝 (MeasureTheory.integral μc (fun conf =>
-          star ((state x).val (D.reflection conf)) * (state y).val conf)))) :
-    ∀ x y, schwingerKernel F x y = inner ℂ (D.space.q (state x)) (D.space.q (state y)) := by
-  intro x y
-  have hc := (hSample x y).add (hGram x y)
-  have h' : Tendsto (fun i => schwingerKernel (S i) x y) l
-      (𝓝 (MeasureTheory.integral μc (fun conf =>
-        star ((state x).val (D.reflection conf)) * (state y).val conf))) := by
-    simpa only [sub_add_cancel, zero_add] using hc
-  exact (tendsto_nhds_unique (schwingerKernel_tendsto hlim x y) h').trans
-    (D.inner_q (show D.positive from state x) (show D.positive from state y)).symm
-
-/-- Reflection positivity passes from actual finite-window Wilson
-observables to all ordered Schwinger tests. It suffices that for each
-reflected pair the finite-window approximation error tends to zero; no
-noncompact Schwartz test is silently treated as a cylinder observable. -/
-theorem wilson_reflection_positive_schwinger_limit
-    (hlim : PointwiseScaleConvergence S l F)
-    (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
-    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
-    (s : I → PositiveWord L → futureObservables (SUN N))
-    (hSample : ∀ x y, Tendsto (fun i => schwingerKernel (S i) x y -
-      MeasureTheory.integral (μ i : Measure _) (fun conf =>
-        star ((s i x).val (reflection conf)) * (s i y).val conf)) l (𝓝 0)) :
-    ReflectionPositiveSchwinger F := by
-  let q (i : I) (f : TestPolynomial L) := realizePolynomial (fun x => localQ (law i) (s i x)) f
-  have hK (x y : PositiveWord L) :
-      Tendsto (fun i => inner ℂ (localQ (law i) (s i x)) (localQ (law i) (s i y)))
-        l (𝓝 (schwingerKernel F x y)) := by
-    simp only [localQ_inner]
-    simpa only [sub_sub_cancel, sub_zero] using
-      ((schwingerKernel_tendsto hlim x y).sub (hSample x y))
-  have hP (p r : TestPolynomial L) :
-      Tendsto (fun i => inner ℂ (q i p) (q i r)) l (𝓝 (schwingerPair F p r)) := by
-    simp only [q, realizePolynomial_inner_sum, schwingerPair_eq_sum, Finsupp.sum]
-    exact tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ => tendsto_const_nhds.mul (hK x y)
-  refine ⟨?_, ?_⟩
-  · intro p r
-    have hC := (continuous_star.tendsto (schwingerPair F r p)).comp (hP r p)
-    change Tendsto (fun i => star (inner ℂ (q i r) (q i p))) l
-      (𝓝 (star (schwingerPair F r p))) at hC
-    have hE : (fun i => star (inner ℂ (q i r) (q i p))) =ᶠ[l]
-        (fun i => inner ℂ (q i p) (q i r)) :=
-      Eventually.of_forall fun i => inner_conj_symm (q i p) (q i r)
-    exact tendsto_nhds_unique (hC.congr' hE) (hP p r)
-  · intro p
-    exact le_of_tendsto_of_tendsto tendsto_const_nhds
-      ((Complex.continuous_re.tendsto _).comp (hP p p))
-      (Eventually.of_forall fun i => inner_self_nonneg (𝕜 := ℂ) (x := q i p))
-
-end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
-
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
-
-open Filter MeasureTheory
-open scoped Topology NNReal
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-open TruthMines.Core.MeasureTheory.GaugeTheory
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader
-
-/-- Joint comparison of the same vacuum-centered test states. The cutoff
-vectors live in their own measured OS Hilbert spaces: convergence means
-matrix-coefficient and norm convergence, not vector subtraction between
-different Hilbert spaces. -/
-structure WilsonPhysicalComparison {I L X : Type*} [MeasurableSpace X] (l : Filter I)
-    {μc : Measure X} (D : ReflectionPositiveMeasure μc) (A : D.TimeAction)
-    (v : PositiveWord L → D.space.positive) {N : ℕ} (β : I → ℝ)
-    (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
-    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
-    (a : I → ℝ) (s : I → PositiveWord L → futureObservables (SUN N)) : Prop where
-  mixed_coefficients : ∀ (f g : TestPolynomial L) (t : ℝ≥0),
-    let qf := D.space.q (realizePolynomial v f)
-    let qg := D.space.q (realizePolynomial v g)
-    let vac := D.space.q (v (vacuumWord L))
-    Tendsto (fun i => connectedCorrelation (μ i) ⌊(t : ℝ) / a i⌋₊
-      (realizePolynomial (s i) f) (realizePolynomial (s i) g)) l
-      (𝓝 (inner ℂ qf (A.flow.timeTransfer t qg) - star (inner ℂ vac qf) * inner ℂ vac qg))
-  centered_norms : ∀ (f : TestPolynomial L),
-    let q := D.space.q (realizePolynomial v f)
-    let vac := D.space.q (v (vacuumWord L))
-    Tendsto (fun i =>
-      let x := localQ (law i) (realizePolynomial (s i) f)
-      let Ω := localQ (law i) (vacuumObservable (SUN N))
-      ‖x - inner ℂ Ω x • Ω‖) l (𝓝 ‖q - inner ℂ vac q • vac‖)
-
-set_option maxHeartbeats 1000000 in
-/-- Gram convergence and small rounded-time transport defect suffice for
-observable-independent mixed connected convergence and centered OS norms. -/
-theorem wilson_physical_comparison
-    {I L X : Type*} [MeasurableSpace X] {l : Filter I} [l.NeBot] {μc : Measure X}
-    (D : ReflectionPositiveMeasure μc) (A : D.TimeAction) (v : PositiveWord L → D.space.positive)
-    (hMove : ∀ t x, v (advanceWord t x) = (A.flow.forward t).restrictPos (v x))
-    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
-    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
-    (a : I → ℝ) (s : I → PositiveWord L → futureObservables (SUN N))
-    (hVac : ∀ i, s i (vacuumWord L) = vacuumObservable (SUN N))
-    (hGram : ∀ x y, Tendsto (fun i => MeasureTheory.integral (μ i : Measure _)
-      (fun conf => star ((s i x).val (reflection conf)) * (s i y).val conf)) l
-        (𝓝 (MeasureTheory.integral μc (fun conf =>
-          star ((v x).val (D.reflection conf)) * (v y).val conf))))
-    (hShift : ∀ (f : TestPolynomial L) (t : ℝ≥0), Tendsto (fun i =>
-      ‖((measureStep (law i)).forward.transfer ^ ⌊(t : ℝ) / a i⌋₊)
-        (localQ (law i) (realizePolynomial (s i) f)) -
-          localQ (law i) (realizePolynomial (s i) (advancePolynomial t f))‖) l (𝓝 0)) :
-    WilsonPhysicalComparison l D A v β μ law a s := by
-  let p (i : I) (f : TestPolynomial L) := localQ (law i) (realizePolynomial (s i) f)
-  let q (f : TestPolynomial L) := D.space.q (realizePolynomial v f)
-  let Ω : TestPolynomial L := Finsupp.single (vacuumWord L) 1
-  have hQvac : q Ω = D.space.q (v (vacuumWord L)) := by
-    simp [q, Ω, realizePolynomial_single]
-  have hPvac (i : I) : p i Ω = localQ (law i) (vacuumObservable (SUN N)) := by
-    simp [p, Ω, realizePolynomial_single, hVac]
-  have hGramPoly (x y : TestPolynomial L) :
-      Tendsto (fun i => inner ℂ (p i x) (p i y)) l (𝓝 (inner ℂ (q x) (q y))) := by
-    simp only [p, q, realizePolynomial_map]
-    refine realized_Gram_limit (fun i x => localQ (law i) (s i x))
-      (fun x => D.space.q (v x)) (fun x y => ?_) x y
-    have hQ : inner ℂ (D.space.q (v x)) (D.space.q (v y)) = _ :=
-      D.inner_q (show D.positive from v x) (show D.positive from v y)
-    simpa only [localQ_inner, hQ] using hGram x y
-  refine ⟨?_, ?_⟩
-  · intro f g t
-    let z (i : I) := ((measureStep (law i)).forward.transfer ^ ⌊(t : ℝ) / a i⌋₊) (p i g)
-    have hQtime : q (advancePolynomial t g) = A.flow.timeTransfer t (q g) := by
-      dsimp only [q]
-      rw [realizePolynomial_advance]
-      refine Eq.trans ?_ ((A.flow.forward t).transfer_q (realizePolynomial v g)).symm
-      apply congrArg D.space.q
-      rw [realizePolynomial_map]
-      exact congrArg (fun w => realizePolynomial w g) (funext (hMove t))
-    have hc := PhysicalScaleLimit.centered_shifted_gram_limit p q hGramPoly
-      (Ω := Ω) (v := f) (w := g) (y := advancePolynomial t g) (z := z) (hShift g t)
-    have hLeft : (fun i => inner ℂ (p i f) (z i) -
-        star (inner ℂ (p i Ω) (p i f)) * inner ℂ (p i Ω) (p i g)) =
-        (fun i => connectedCorrelation (μ i) ⌊(t : ℝ) / a i⌋₊
-          (realizePolynomial (s i) f) (realizePolynomial (s i) g)) := by
-      funext i
-      rw [hPvac i]
-      exact localQ_connectedCoefficient (law i) (realizePolynomial (s i) f)
-        (realizePolynomial (s i) g) ⌊(t : ℝ) / a i⌋₊
-    rw [hLeft, hQtime, hQvac] at hc
-    exact hc
-  · intro f
-    have h := PhysicalScaleLimit.centered_gram_norm_limit p q hGramPoly Ω f
-    simpa only [hPvac, hQvac, p, q] using h
-
-/-- The exact same physical rate holds on the full tested vacuum complement. -/
-theorem schwinger_continuum_gap_same_physical_rate
-    {I L X : Type*} [MeasurableSpace X] {l : Filter I} [l.NeBot] {μc : Measure X}
-    (D : ReflectionPositiveMeasure μc) (A : D.TimeAction) (v : PositiveWord L → D.space.positive)
-    (hDense : DenseRange (fun f : TestPolynomial L => D.space.q (realizePolynomial v f)))
-    (hMove : ∀ t x, v (advanceWord t x) = (A.flow.forward t).restrictPos (v x))
-    (hUnit : ‖D.space.q (v (vacuumWord L))‖ = 1)
-    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
-    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
-    (a : I → ℝ) (ha : ∀ i, 0 < a i) (ha0 : Tendsto a l (𝓝 0))
-    (s : I → PositiveWord L → futureObservables (SUN N))
-    (hCompare : WilsonPhysicalComparison l D A v β μ law a s)
-    (m : ℝ) (hDecay : ∀ f : TestPolynomial L, ∃ C : ℝ, ∀ᶠ i in l, ∀ n,
-      ‖connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f)‖ ≤
-        C * Real.exp (-m * (a i * n)))
-    (u : ℝ≥0) :
-    spectrum ℝ (vacuumRestriction (A.flow.timeTransfer u) (D.space.q (v (vacuumWord L)))) ⊆
-      Set.Icc 0 (Real.exp (-m * (u : ℝ))) := by
-  let q (f : TestPolynomial L) := D.space.q (realizePolynomial v f)
-  let Ω := D.space.q (v (vacuumWord L))
-  have hΩ (t : ℝ≥0) : A.flow.timeTransfer t Ω = Ω :=
-    ((A.flow.forward t).transfer_q (v (vacuumWord L))).trans
-      (congrArg D.space.q ((hMove t (vacuumWord L)).symm.trans
-        (congrArg v (advanceWord_vacuum t))))
-  exact PhysicalScaleLimit.physical_gap_of_uniform_samples A.flow Ω hUnit hΩ q hDense a ha ha0
-    (fun i f n => connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f))
-    m (fun f t => hCompare.mixed_coefficients f f t) hDecay u
-
-end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
-
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
-
-open Filter MeasureTheory
-open scoped Topology NNReal
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-open TruthMines.Core.MeasureTheory.GaugeTheory
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader
-
-/-- All conclusions use the same actual continuum state realization.
-The Schwinger Hilbert space is the completed radical quotient of the actual
-reflected test form. The gap is a physical lower bound, not equality with
-the bottom of the nonvacuum spectrum. -/
-structure WilsonContinuumOSResult {L X : Type*} [MeasurableSpace X] {μc : Measure X}
-    (F : Family L) (D : ReflectionPositiveMeasure μc) (A : D.TimeAction)
-    (v : PositiveWord L → D.space.positive) (m : ℝ) : Prop where
-  axioms : ScalarOsterwalderSchrader F
-  kernel : ∀ x y, schwingerKernel F x y = inner ℂ (D.space.q (v x)) (D.space.q (v y))
-  completion : ∃ e : FormDomain.PhysicalHilbert
-      (schwingerForm F axioms.reflected) ≃ₗᵢ[ℂ] D.space.PhysicalHilbert,
-    ∀ p, e (FormDomain.quantize (schwingerForm F axioms.reflected) p) =
-      D.space.q (realizePolynomial v p)
-  vacuum_norm : ‖D.space.q (v (vacuumWord L))‖ = 1
-  vacuum_fixed : ∀ t, A.flow.timeTransfer t (D.space.q (v (vacuumWord L))) = D.space.q (v (vacuumWord L))
-  physical_rate_positive : 0 < m
-  physical_gap : ∀ t : ℝ≥0,
-    spectrum ℝ (vacuumRestriction (A.flow.timeTransfer t) (D.space.q (v (vacuumWord L)))) ⊆
-      Set.Icc 0 (Real.exp (-m * (t : ℝ)))
-  no_zero_eigenvalue : ∀ t, Function.Injective (A.flow.timeTransfer t)
-
-set_option maxHeartbeats 1000000 in
-/-- Conditional continuum bridge on the **actual** Wilson laws. It requires
-genuine all-order pointwise tempered convergence, recovery of full scalar
-Euclidean symmetries, regularity and clustering bounds, exact separate
-reflection sampling, and compatibility with an actual geometric L² time
-action. No simulation of fractional lattice time, existence of a continuum
-limit, or deduction of rotational symmetry from the lattice group is made. -/
-theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
-    {I L X : Type*} [MeasurableSpace X] {l : Filter I} [l.NeBot] {μc : Measure X}
-    {S : I → Family L} {F : Family L} (hlim : PointwiseScaleConvergence S l F)
-    (hSchwinger : ScalarSchwingerScaleEstimates l S)
-    (D : ReflectionPositiveMeasure μc) (A : D.TimeAction)
-    (v : PositiveWord L → D.space.positive)
-    (hDense : DenseRange (fun f : TestPolynomial L => D.space.q (realizePolynomial v f)))
-    (hMove : ∀ t x, v (advanceWord t x) = (A.flow.forward t).restrictPos (v x))
-    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
-    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
-    (a : I → ℝ) (ha : ∀ i, 0 < a i) (ha0 : Tendsto a l (𝓝 0))
-    (s : I → PositiveWord L → futureObservables (SUN N))
-    (hVac : ∀ i, s i (vacuumWord L) = vacuumObservable (SUN N))
-    (hSample : ∀ x y, Tendsto (fun i => schwingerKernel (S i) x y -
-      MeasureTheory.integral (μ i : Measure _) (fun conf =>
-        star ((s i x).val (reflection conf)) * (s i y).val conf)) l (𝓝 0))
-    (hGram : ∀ x y, Tendsto (fun i => MeasureTheory.integral (μ i : Measure _)
-      (fun conf => star ((s i x).val (reflection conf)) * (s i y).val conf)) l
-        (𝓝 (MeasureTheory.integral μc (fun conf =>
-          star ((v x).val (D.reflection conf)) * (v y).val conf))))
-    (hShift : ∀ (f : TestPolynomial L) (t : ℝ≥0), Tendsto (fun i =>
-      ‖((measureStep (law i)).forward.transfer ^ ⌊(t : ℝ) / a i⌋₊)
-        (localQ (law i) (realizePolynomial (s i) f)) -
-          localQ (law i) (realizePolynomial (s i) (advancePolynomial t f))‖) l (𝓝 0))
-    (m : ℝ) (hm : 0 < m)
-    (hDecay : ∀ f : TestPolynomial L, ∃ C : ℝ, ∀ᶠ i in l, ∀ n,
-      ‖connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f)‖ ≤
-        C * Real.exp (-m * (a i * n))) :
-    WilsonContinuumOSResult F D A v m ∧ WilsonPhysicalComparison l D A v β μ law a s := by
-  have hK : ∀ x y, schwingerKernel F x y = inner ℂ (D.space.q (v x)) (D.space.q (v y)) :=
-    schwinger_kernel_of_wilson_and_limit_measure hlim D v μ s hSample hGram
-  have hOS := scalar_OS_of_scale_estimates hlim hSchwinger
-    (wilson_reflection_positive_schwinger_limit hlim β μ law s hSample)
-  have hv := hK (vacuumWord L) (vacuumWord L)
-  rw [vacuumKernel_of_normalization F hOS.normalized] at hv
-  have hVsq := inner_self_eq_norm_sq (𝕜 := ℂ) (D.space.q (v (vacuumWord L)))
-  have hUnit : ‖D.space.q (v (vacuumWord L))‖ = 1 := by
-    change (inner ℂ (D.space.q (v (vacuumWord L))) (D.space.q (v (vacuumWord L)))).re = _ at hVsq
-    rw [← hv] at hVsq
-    simp only [Complex.one_re] at hVsq
-    nlinarith [norm_nonneg (D.space.q (v (vacuumWord L)))]
-  let q := fun x : PositiveWord L => D.space.q (v x)
-  have hq (p : TestPolynomial L) :
-      realizePolynomial q p = D.space.q (realizePolynomial v p) :=
-    (realizePolynomial_map D.space.q v p).symm
-  have hDense' : DenseRange (realizePolynomial q) := by
-    convert hDense using 1
-    exact funext hq
-  have hCompare := wilson_physical_comparison D A v hMove β μ law a s hVac hGram hShift
-  have hFixed (t : ℝ≥0) : A.flow.timeTransfer t (D.space.q (v (vacuumWord L))) =
-      D.space.q (v (vacuumWord L)) :=
-    ((A.flow.forward t).transfer_q (v (vacuumWord L))).trans
-      (congrArg D.space.q ((hMove t (vacuumWord L)).symm.trans
-        (congrArg v (advanceWord_vacuum t))))
-  refine ⟨⟨hOS, hK, ?_, hUnit, hFixed, hm, ?_, fun t => PhysicalScaleLimit.timeTransfer_injective A.flow t⟩,
-    hCompare⟩
-  · exact ⟨schwingerCompletionEquiv hOS.reflected q hK hDense', fun p =>
-      (schwingerCompletionEquiv_q hOS.reflected q hK hDense' p).trans (hq p)⟩
-  · exact schwinger_continuum_gap_same_physical_rate D A v hDense hMove hUnit β μ law a ha ha0
-      s hCompare m hDecay
-
-/-- The same lower bound in generator form, on the actual vacuum complement.
-The right derivative is in the full physical Hilbert norm. -/
-theorem WilsonContinuumOSResult.energy_form_lower_bound
-    {L X : Type*} [MeasurableSpace X] {μc : Measure X}
-    {F : Family L} {D : ReflectionPositiveMeasure μc} {A : D.TimeAction}
-    {v : PositiveWord L → D.space.positive} {m : ℝ}
-    (h : WilsonContinuumOSResult F D A v m)
-    (x : vacuumOrthogonal (D.space.q (v (vacuumWord L)))) (y : D.space.PhysicalHilbert)
-    (hd : Tendsto (fun t : ℝ =>
-      ((t⁻¹ : ℝ) : ℂ) • ((x : D.space.PhysicalHilbert) - A.flow.timeTransfer t.toNNReal x))
-      (𝓝[>] 0) (𝓝 y)) :
-    m * ‖(x : D.space.PhysicalHilbert)‖ ^ 2 ≤ (inner ℂ (x : D.space.PhysicalHilbert) y).re :=
-  PhysicalScaleLimit.energy_form_bound_of_all_time_spectrum A.flow.timeTransfer A.flow.timeTransfer_isPositive
-    (D.space.q (v (vacuumWord L))) h.vacuum_fixed m h.physical_gap x y hd
-
-end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 
@@ -342,7 +32,6 @@ private theorem selfInner_pow_of_symmetric {H : Type*} [NormedAddCommGroup H]
   rw [pow_add]
   exact hs x ((T ^ n) x)
 
-set_option maxHeartbeats 800000 in
 /-- A sufficient check for the physical norm transport input using three
 actual reflected lattice integrals. The two shifted integrals use exactly
 the given integer lag and its double, not separately rounded real times. -/
@@ -372,5 +61,248 @@ theorem wilson_norm_transport_of_reflected_triple {I : Type*} {l : Filter I} {N 
   · simpa only [w, localQ_inner] using hUnshifted
   · simpa only [w, z, localQ_temporal_inner] using hMixed
 
+
+end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
+
+namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
+
+open Filter MeasureTheory
+open scoped Topology NNReal
+open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
+
+/-- Actual Wilson reflected approximation defects of the Schwinger test kernel. -/
+def WilsonReflectedApproximation {I L : Type*} (l : Filter I) {N : ℕ}
+    (S : I → Family L) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (s : I → PositiveWord L → futureObservables (SUN N)) : Prop :=
+  ∀ x y, Tendsto (fun i => schwingerKernel (S i) x y -
+    MeasureTheory.integral (μ i : Measure _) (fun conf =>
+      star ((s i x).val (reflection conf)) * (s i y).val conf)) l (𝓝 0)
+
+private theorem sampled_schwinger_pair_tendsto
+    {I L : Type*} {l : Filter I} {S : I → Family L} {F : Family L}
+    (hlim : PointwiseScaleConvergence S l F)
+    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
+    (s : I → PositiveWord L → futureObservables (SUN N))
+    (hSample : WilsonReflectedApproximation l S μ s)
+    (p q : TestPolynomial L) :
+    Tendsto (fun i => inner ℂ (localQ (law i) (realizePolynomial (s i) p))
+      (localQ (law i) (realizePolynomial (s i) q))) l (𝓝 (schwingerPair F p q)) := by
+  have hK (x y : PositiveWord L) :
+      Tendsto (fun i => inner ℂ (localQ (law i) (s i x)) (localQ (law i) (s i y)))
+        l (𝓝 (schwingerKernel F x y)) := by
+    simp only [localQ_inner]
+    simpa only [sub_sub_cancel, sub_zero] using
+      ((schwingerKernel_tendsto hlim x y).sub (hSample x y))
+  simp only [realizePolynomial_map, realizePolynomial_inner_sum, schwingerPair_eq_sum, Finsupp.sum]
+  exact tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ =>
+    tendsto_const_nhds.mul (hK x y)
+
+/-- Hermitian reflection positivity follows for every polynomial made of
+classical flat-boundary ordered tests. The cutoff samples are actual
+finite-time-window gauge-invariant observables; a noncompact test is
+not silently identified with a lattice cylinder. -/
+theorem wilson_reflection_positive_schwinger_limit
+    {I L : Type*} {l : Filter I} [l.NeBot] {S : I → Family L} {F : Family L}
+    (hlim : PointwiseScaleConvergence S l F)
+    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
+    (s : I → PositiveWord L → futureObservables (SUN N))
+    (hSample : WilsonReflectedApproximation l S μ s) :
+    ReflectionPositiveSchwinger F := by
+  let q (i : I) (f : TestPolynomial L) := localQ (law i) (realizePolynomial (s i) f)
+  have hP (p r : TestPolynomial L) :
+      Tendsto (fun i => inner ℂ (q i p) (q i r)) l (𝓝 (schwingerPair F p r)) :=
+    sampled_schwinger_pair_tendsto hlim β μ law s hSample p r
+  refine ⟨?_, ?_⟩
+  · intro p r
+    have hC := (continuous_star.tendsto (schwingerPair F r p)).comp (hP r p)
+    change Tendsto (fun i => star (inner ℂ (q i r) (q i p))) l
+      (𝓝 (star (schwingerPair F r p))) at hC
+    have hE : (fun i => star (inner ℂ (q i r) (q i p))) =ᶠ[l]
+        (fun i => inner ℂ (q i p) (q i r)) :=
+      Eventually.of_forall fun i => inner_conj_symm (q i p) (q i r)
+    exact tendsto_nhds_unique (hC.congr' hE) (hP p r)
+  · intro p
+    exact le_of_tendsto_of_tendsto tendsto_const_nhds
+      ((Complex.continuous_re.tendsto _).comp (hP p p))
+      (Eventually.of_forall fun i => inner_self_nonneg (𝕜 := ℂ) (x := q i p))
+
+/-- The two moving Wilson moments required at a physical delay. The
+unshifted norm moment of the advanced test is supplied by the reflected
+Gram limit. The doubled lag here is twice the same integer, not a
+separately rounded physical time. -/
+structure WilsonAdvancingMomentLimits {I L : Type*} (l : Filter I) (F : Family L)
+    {N : ℕ} (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N)) (a : I → ℝ)
+    (s : I → PositiveWord L → futureObservables (SUN N)) : Prop where
+  mixed : ∀ (p : TestPolynomial L) (t : ℝ≥0),
+    let w := advancePolynomial t p
+    Tendsto (fun i => ∫ conf, star ((realizePolynomial (s i) w).val (reflection conf)) *
+      (realizePolynomial (s i) p).val (translate ⌊(t : ℝ) / a i⌋₊ conf) ∂(μ i : Measure _))
+      l (𝓝 (schwingerPair F w w))
+  doubled : ∀ (p : TestPolynomial L) (t : ℝ≥0),
+    let w := advancePolynomial t p
+    Tendsto (fun i =>
+      let n := ⌊(t : ℝ) / a i⌋₊
+      ∫ conf, star ((realizePolynomial (s i) p).val (reflection conf)) *
+        (realizePolynomial (s i) p).val (translate (n + n : ℕ) conf) ∂(μ i : Measure _))
+      l (𝓝 (schwingerPair F w w))
+
+/-- Measured Wilson comparison on the intrinsic OS state space; the
+vectors are compared by scalar coefficients and norms, not subtracted
+between distinct Hilbert spaces. -/
+structure WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
+    (h : ScalarOsterwalderSchrader F) {N : ℕ} (β : I → ℝ)
+    (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i)) (a : I → ℝ)
+    (s : I → PositiveWord L → futureObservables (SUN N)) : Prop where
+  coefficients : ∀ (p r : TestPolynomial L) (t : ℝ≥0),
+    let q := FormDomain.quantize (schwingerForm F h.reflected)
+    let Ω := intrinsicVacuum h
+    Tendsto (fun i => connectedCorrelation (μ i) ⌊(t : ℝ) / a i⌋₊
+      (realizePolynomial (s i) p) (realizePolynomial (s i) r)) l
+      (𝓝 (inner ℂ (q p) (intrinsicT h t (q r)) - star (inner ℂ Ω (q p)) * inner ℂ Ω (q r)))
+  centered_norms : ∀ (p : TestPolynomial L),
+    let q := FormDomain.quantize (schwingerForm F h.reflected) p
+    let vac := intrinsicVacuum h
+    Tendsto (fun i =>
+      let x := localQ (law i) (realizePolynomial (s i) p)
+      let Ω := localQ (law i) (vacuumObservable (SUN N))
+      ‖x - inner ℂ Ω x • Ω‖) l (𝓝 ‖q - inner ℂ vac q • vac‖)
+
+private theorem wilson_intrinsic_comparison
+    {I L : Type*} {l : Filter I} {S : I → Family L} {F : Family L}
+    (h : ScalarOsterwalderSchrader F) (hlim : PointwiseScaleConvergence S l F)
+    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i)) (a : I → ℝ)
+    (s : I → PositiveWord L → futureObservables (SUN N))
+    (hVac : ∀ i, s i (vacuumWord L) = vacuumObservable (SUN N))
+    (hSample : WilsonReflectedApproximation l S μ s)
+    (hMoment : WilsonAdvancingMomentLimits l F μ a s) :
+    WilsonIntrinsicComparison l h β μ law a s := by
+  let Q (i : I) (f : TestPolynomial L) := localQ (law i) (realizePolynomial (s i) f)
+  let q := FormDomain.quantize (schwingerForm F h.reflected)
+  let Ω : TestPolynomial L := Finsupp.single (vacuumWord L) 1
+  have hP (p r : TestPolynomial L) :
+      Tendsto (fun i => inner ℂ (Q i p) (Q i r)) l (𝓝 (schwingerPair F p r)) :=
+    sampled_schwinger_pair_tendsto hlim β μ law s hSample p r
+  have hG (p r : TestPolynomial L) :
+      Tendsto (fun i => inner ℂ (Q i p) (Q i r)) l (𝓝 (inner ℂ (q p) (q r))) := by
+    have hInner : inner ℂ (q p) (q r) = schwingerPair F p r := by
+      dsimp only [q]
+      rw [FormDomain.inner_quantize]
+      rfl
+    rw [hInner]
+    exact hP p r
+  have hVac' (i : I) : Q i Ω = localQ (law i) (vacuumObservable (SUN N)) := by
+    simp [Q, Ω, realizePolynomial_single, hVac]
+  have hTransport (f : TestPolynomial L) (t : ℝ≥0) :
+      Tendsto (fun i =>
+        ‖((measureStep (law i)).forward.transfer ^ ⌊(t : ℝ) / a i⌋₊) (Q i f) -
+          Q i (advancePolynomial t f)‖) l (𝓝 0) := by
+    let w := advancePolynomial t f
+    let c := (schwingerPair F w w).re
+    have hr : (c : ℂ) = schwingerPair F w w := by
+      apply Complex.ext
+      · exact Complex.ofReal_re _
+      · rw [Complex.ofReal_im, h.reflected.real_diagonal w]
+    apply wilson_norm_transport_of_reflected_triple β μ law (fun i => ⌊(t : ℝ) / a i⌋₊)
+      (fun i => realizePolynomial (s i) f) (fun i => realizePolynomial (s i) w) c
+    · simpa only [hr, w] using hMoment.doubled f t
+    · simpa only [hr, Q, localQ_inner] using hP w w
+    · simpa only [hr, w] using hMoment.mixed f t
+  refine ⟨?_, ?_⟩
+  · intro f g t
+    let z (i : I) := ((measureStep (law i)).forward.transfer ^ ⌊(t : ℝ) / a i⌋₊) (Q i g)
+    have hc := PhysicalScaleLimit.centered_shifted_gram_limit Q q hG
+      (Ω := Ω) (v := f) (w := g) (y := advancePolynomial t g) (z := z) (hTransport g t)
+    have hLeft : (fun i => inner ℂ (Q i f) (z i) -
+        star (inner ℂ (Q i Ω) (Q i f)) * inner ℂ (Q i Ω) (Q i g)) =
+        (fun i => connectedCorrelation (μ i) ⌊(t : ℝ) / a i⌋₊
+          (realizePolynomial (s i) f) (realizePolynomial (s i) g)) := by
+      funext i
+      rw [hVac' i]
+      exact localQ_connectedCoefficient (law i) (realizePolynomial (s i) f)
+        (realizePolynomial (s i) g) ⌊(t : ℝ) / a i⌋₊
+    have hTime : q (advancePolynomial t g) = intrinsicT h t (q g) := (intrinsicT_q h t g).symm
+    rw [hLeft, hTime] at hc
+    exact hc
+  · intro f
+    have hc := PhysicalScaleLimit.centered_gram_norm_limit Q q hG Ω f
+    simpa only [hVac', Ω, q, Q, intrinsicVacuum] using hc
+
+/-- The intrinsic limit has the same physical rate, with the genuine
+strongly continuous quantum time semigroup built from the Schwinger data. -/
+structure WilsonIntrinsicOSResult {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+    (m : ℝ) : Prop where
+  strongly_continuous : ∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h t x)
+  physical_gap : ∀ t : ℝ≥0,
+    spectrum ℝ (vacuumRestriction (intrinsicT h t) (intrinsicVacuum h)) ⊆
+      Set.Icc 0 (Real.exp (-m * (t : ℝ)))
+  strict_transfer_bound : ∀ t : ℝ≥0, 0 < t →
+    ‖vacuumRestriction (intrinsicT h t) (intrinsicVacuum h)‖ < 1
+  no_zero_eigenvalue : ∀ t, Function.Injective (intrinsicT h t)
+
+/-- Scalar OS and the same positive physical gap under genuine all-order
+tempered convergence, actual reflected approximations, the two moving
+Wilson moment limits, and the stated scaled decay. No limiting measured
+realization or geometric Koopman time action is assumed. The separate
+continuum symmetry, growth, clustering and nontriviality questions are
+not inferred from the temporal decay estimate. -/
+theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
+    {I L : Type*} {l : Filter I} [l.NeBot]
+    {S : I → Family L} {F : Family L} (hlim : PointwiseScaleConvergence S l F)
+    (hSchwinger : ScalarSchwingerScaleEstimates l S)
+    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
+    (a : I → ℝ) (ha : ∀ i, 0 < a i) (ha0 : Tendsto a l (𝓝 0))
+    (s : I → PositiveWord L → futureObservables (SUN N))
+    (hVac : ∀ i, s i (vacuumWord L) = vacuumObservable (SUN N))
+    (hSample : WilsonReflectedApproximation l S μ s)
+    (hMoment : WilsonAdvancingMomentLimits l F μ a s)
+    (m : ℝ) (hm : 0 < m)
+    (hDecay : ∀ f : TestPolynomial L, ∃ C : ℝ, ∀ᶠ i in l, ∀ n,
+      ‖connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f)‖ ≤
+        C * Real.exp (-m * (a i * n))) :
+    ∃ h : ScalarOsterwalderSchrader F,
+      WilsonIntrinsicOSResult h m ∧ WilsonIntrinsicComparison l h β μ law a s := by
+  let h : ScalarOsterwalderSchrader F := scalar_OS_of_scale_estimates hlim hSchwinger
+    (wilson_reflection_positive_schwinger_limit hlim β μ law s hSample)
+  have hCompare := wilson_intrinsic_comparison h hlim β μ law a s hVac hSample hMoment
+  obtain ⟨h₀, hAdd, hPos, hCont⟩ := intrinsic_time_semigroup_quantization h
+  have hGap (t : ℝ≥0) :
+      spectrum ℝ (vacuumRestriction (intrinsicT h t) (intrinsicVacuum h)) ⊆
+        Set.Icc 0 (Real.exp (-m * (t : ℝ))) :=
+    PhysicalScaleLimit.physical_gap_of_uniform_samples (intrinsicT h) h₀ hAdd
+      (fun t => (hPos t).1) (intrinsicVacuum h) (intrinsicVacuum_norm h) (intrinsicT_vacuum h)
+      (FormDomain.quantize (schwingerForm F h.reflected))
+      (FormDomain.denseRange_quantize (schwingerForm F h.reflected)) a ha ha0
+      (fun i f n => connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f))
+      m (fun f t => hCompare.coefficients f f t) hDecay t
+  refine ⟨h, ⟨hCont, hGap, ?_, PhysicalScaleLimit.positive_time_semigroup_injective
+    (intrinsicT h) h₀ hAdd (fun t => (hPos t).1) hCont⟩, hCompare⟩
+  intro t ht
+  let Ω := intrinsicVacuum h
+  have hb := (real_spectrum_subset_iff_norm_le (vacuumRestriction (intrinsicT h t) Ω)
+    ((hPos t).1.orthogonalProjectionOnto_comp (vacuumOrthogonal Ω))
+    (Real.exp_pos _).le).mp (hGap t)
+  have hneg : -m * (t : ℝ) < 0 := mul_neg_of_neg_of_pos (neg_neg_of_pos hm) ht
+  exact hb.trans_lt (Real.exp_lt_one_iff.mpr hneg)
+
+/-- Generator form of the inherited lower bound on the intrinsic vacuum
+complement, with the derivative in the full physical Hilbert norm. -/
+theorem WilsonIntrinsicOSResult.energy_form_lower_bound
+    {L : Type*} {F : Family L} {h : ScalarOsterwalderSchrader F} {m : ℝ}
+    (hGap : WilsonIntrinsicOSResult h m)
+    (x : vacuumOrthogonal (intrinsicVacuum h)) (y : FormDomain.PhysicalHilbert (schwingerForm F h.reflected))
+    (hd : Tendsto (fun t : ℝ =>
+      ((t⁻¹ : ℝ) : ℂ) • ((x : FormDomain.PhysicalHilbert (schwingerForm F h.reflected)) -
+        intrinsicT h t.toNNReal x)) (𝓝[>] 0) (𝓝 y)) :
+    m * ‖(x : FormDomain.PhysicalHilbert (schwingerForm F h.reflected))‖ ^ 2 ≤
+      (inner ℂ (x : FormDomain.PhysicalHilbert (schwingerForm F h.reflected)) y).re :=
+  PhysicalScaleLimit.energy_form_bound_of_all_time_spectrum (intrinsicT h) (intrinsicT_isPositive h)
+    (intrinsicVacuum h) (intrinsicT_vacuum h) m hGap.physical_gap x y hd
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer

@@ -151,6 +151,8 @@ private theorem osGrowthValues_bdd {n : ℕ} (k : ℕ) (f : Test n) :
     exact (SchwartzMap.le_seminorm ℂ k j f x).trans
       (le_add_of_nonneg_left (apply_nonneg _ _))
 
+/-- A check on the supremum in the definition: every weighted coordinate
+derivative is bounded by this finite norm. -/
 theorem osGrowthNorm_ge_weightedDerivative {n j k : ℕ} (f : Test n)
     (hj : j ≤ k) (x : Fin n → Euclidean4) (w : Fin j → Fin n × Fin 4) :
     osWeight k x * ‖iteratedFDeriv ℝ j (f : (Fin n → Euclidean4) → ℂ) x
@@ -233,17 +235,6 @@ theorem schwingerKernel_tendsto {I L : Type*} {l : Filter I}
     Tendsto (fun i => schwingerKernel (S i) x y) l (𝓝 (schwingerKernel F x y)) :=
   eval_limit h _ _ _
 
-theorem schwingerPair_tendsto {I L : Type*} {l : Filter I}
-    {S : I → Family L} {F : Family L} (h : PointwiseScaleConvergence S l F)
-    (p q : TestPolynomial L) :
-    Tendsto (fun i => schwingerPair (S i) p q) l (𝓝 (schwingerPair F p q)) := by
-  simp only [schwingerPair_eq_sum, Finsupp.sum]
-  apply tendsto_finsetSum
-  intro x hx
-  apply tendsto_finsetSum
-  intro y hy
-  exact tendsto_const_nhds.mul (schwingerKernel_tendsto h x y)
-
 /-- Evaluation of a polynomial pairing on a Hilbert realization. -/
 theorem realizePolynomial_inner_sum {L H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (v : PositiveWord L → H) (p q : TestPolynomial L) :
@@ -259,15 +250,6 @@ theorem realizePolynomial_inner_sum {L H : Type*} [NormedAddCommGroup H] [InnerP
   intro y hy
   change q y * (star (p x) * inner ℂ (v x) (v y)) = star (p x) * q y * inner ℂ (v x) (v y)
   ring
-
-/-- Agreement on all single Schwartz words extends to the complete
-finite-sum form, not just to diagonals of selected single channels. -/
-theorem schwingerPair_eq_inner {L H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    {F : Family L} (v : PositiveWord L → H)
-    (h : ∀ x y, schwingerKernel F x y = inner ℂ (v x) (v y))
-    (p q : TestPolynomial L) :
-    schwingerPair F p q = inner ℂ (realizePolynomial v p) (realizePolynomial v q) := by
-  simp only [schwingerPair_eq_sum, realizePolynomial_inner_sum, h]
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -285,27 +267,35 @@ noncomputable def timeVector (t : ℝ) : Euclidean4 := EuclideanSpace.single 0 t
 
 theorem translationTest_future {n : ℕ} (t : ℝ≥0) {f : Test n} (hf : PositiveOrdered f) :
     PositiveOrdered (translationTest n (-timeVector t) f) := by
-  let σ : (Fin n → Euclidean4) ≃ₜ (Fin n → Euclidean4) :=
-    Homeomorph.addRight (fun _ : Fin n => -timeVector t)
-  have he : (translationTest n (-timeVector t) f : (Fin n → Euclidean4) → ℂ) =
-      (f : (Fin n → Euclidean4) → ℂ) ∘ σ := by
-    funext x
-    exact translationTest_apply n (-timeVector t) f x
   intro x hx
-  rw [he, tsupport_comp_eq_preimage] at hx
-  have hc := hf (σ x) hx
-  have ht (j : Fin n) : (σ x j) 0 = (x j) 0 - (t : ℝ) := by
-    change (x j + -timeVector t) 0 = _
-    simp [sub_eq_add_neg]
-  refine ⟨fun j => ?_, fun j k hjk => ?_⟩
-  · have hh := hc.1 j
-    rw [ht j] at hh
-    exact lt_of_le_of_lt t.property (sub_pos.mp hh)
-  · have hh := hc.2 hjk
-    change (σ x j) 0 < (σ x k) 0 at hh
-    rw [ht j, ht k] at hh
-    change (x j) 0 < (x k) 0
-    linarith
+  let e : Fin n → Euclidean4 := fun _ => timeVector t
+  have he : (translationTest n (-timeVector t) f : (Fin n → Euclidean4) → ℂ) =
+      fun y => f (y - e) := by
+    funext y
+    rw [translationTest_apply]
+    apply congrArg f
+    funext j
+    change y j + -timeVector t = y j - timeVector t
+    rw [sub_eq_add_neg]
+  have ht (j : Fin n) : ((x - e) j) 0 = (x j) 0 - (t : ℝ) := by
+    change (x j - timeVector t) 0 = _
+    simp
+  have hb : ¬ PositiveTimeChamber (x - e) := by
+    intro hc
+    apply hx
+    refine ⟨fun j => ?_, fun j k hjk => ?_⟩
+    · have hh := hc.1 j
+      rw [ht j] at hh
+      exact lt_of_le_of_lt t.property (sub_pos.mp hh)
+    · have hh := hc.2 hjk
+      change ((x - e) j) 0 < ((x - e) k) 0 at hh
+      rw [ht j, ht k] at hh
+      change (x j) 0 < (x k) 0
+      linarith
+  refine ⟨?_, fun k => ?_⟩
+  · exact (congrFun he x).trans (hf (x - e) hb).1
+  · rw [he, iteratedFDeriv_comp_sub]
+    exact (hf (x - e) hb).2 k
 
 noncomputable def advanceWord {L : Type*} (t : ℝ≥0) (f : PositiveWord L) : PositiveWord L where
   degree := f.degree
@@ -329,7 +319,7 @@ noncomputable def vacuumWord (L : Type*) : PositiveWord L where
   degree := 0
   labels := Fin.elim0
   test := vacuumTest
-  future := fun _ _ => ⟨fun j => Fin.elim0 j, fun {j} => Fin.elim0 j⟩
+  future := fun _ h => (h ⟨fun j => Fin.elim0 j, fun {j} => Fin.elim0 j⟩).elim
 
 theorem vacuumKernel_of_normalization {L : Type*} (F : Family L)
     (h : ∀ (w : Fin 0 → L) (f : Test 0), F 0 w f = f 0) :
@@ -383,25 +373,6 @@ Use `FormDomain.PhysicalHilbert` for the completed radical quotient. -/
     change star (realizePolynomial (fun x => star (realizePolynomial (schwingerKernel F x) q)) p) *
       star c = star c * _
     ring
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-theorem realized_Gram_limit {I L H : Type*} {l : Filter I}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    {G : I → Type*} [∀ i, NormedAddCommGroup (G i)] [∀ i, InnerProductSpace ℂ (G i)]
-    (p : ∀ i, PositiveWord L → G i) (q : PositiveWord L → H)
-    (hc : ∀ x y, Tendsto (fun i => inner ℂ (p i x) (p i y)) l (𝓝 (inner ℂ (q x) (q y))))
-    (x y : TestPolynomial L) :
-    Tendsto (fun i => inner ℂ (realizePolynomial (p i) x) (realizePolynomial (p i) y)) l
-      (𝓝 (inner ℂ (realizePolynomial q x) (realizePolynomial q y))) := by
-  simp_rw [realizePolynomial_inner_sum, Finsupp.sum]
-  apply tendsto_finsetSum
-  intro x hx
-  apply tendsto_finsetSum
-  intro y hy
-  exact tendsto_const_nhds.mul (hc x y)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -465,58 +436,5 @@ theorem scalar_OS_of_scale_estimates {I L : Type*} {l : Filter I} [l.NeBot]
     intro n k v w f g
     obtain ⟨bound, h₀, hbd⟩ := h.clustering v w f g
     exact clustering_passes hlim v w f g bound h₀ hbd
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader
-
-variable {L H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable {F : Family L} (hp : ReflectionPositiveSchwinger F) (v : PositiveWord L → H)
-variable (h : ∀ x y, schwingerKernel F x y = inner ℂ (v x) (v y))
-
-/-- Isometric realization of the genuine Schwinger semidefinite form. -/
-noncomputable def schwingerDomainIsometry : FormDomain (schwingerForm F hp) →ₗᵢ[ℂ] H where
-  toLinearMap := realizePolynomial v
-  norm_map' x := by
-    let p : TestPolynomial L := x
-    have hx := inner_self_eq_norm_sq (𝕜 := ℂ) x
-    change (schwingerPair F p p).re = ‖x‖ ^ 2 at hx
-    rw [schwingerPair_eq_inner v h] at hx
-    have hq := inner_self_eq_norm_sq (𝕜 := ℂ) (realizePolynomial v p)
-    change (inner ℂ (realizePolynomial v p) (realizePolynomial v p)).re = _ at hq
-    change ‖realizePolynomial v p‖ = ‖x‖
-    nlinarith [norm_nonneg x, norm_nonneg (realizePolynomial v p)]
-
-variable [CompleteSpace H]
-
-noncomputable def schwingerEmbedding :
-    FormDomain.PhysicalHilbert (schwingerForm F hp) →ₗᵢ[ℂ] H :=
-  (schwingerDomainIsometry hp v h).fromCompletion
-
-theorem schwingerEmbedding_q (p : TestPolynomial L) :
-    schwingerEmbedding hp v h (FormDomain.quantize (schwingerForm F hp) p) =
-      realizePolynomial v p :=
-  LinearIsometry.fromCompletion_apply_coe _ (show FormDomain (schwingerForm F hp) from p)
-
-/-- If the sampled Schwinger polynomials are dense, their OS completion
-is the entire measured physical Hilbert space, not a selected cyclic subspace. -/
-noncomputable def schwingerCompletionEquiv (hDense : DenseRange (realizePolynomial v)) :
-    FormDomain.PhysicalHilbert (schwingerForm F hp) ≃ₗᵢ[ℂ] H :=
-  LinearIsometryEquiv.ofSurjective (schwingerEmbedding hp v h) (by
-    have hClosed := (schwingerEmbedding hp v h).isometry.isClosedEmbedding.isClosed_range
-    have hs : Set.range (realizePolynomial v) ⊆ Set.range (schwingerEmbedding hp v h) := by
-      rintro x ⟨p, rfl⟩
-      exact ⟨FormDomain.quantize (schwingerForm F hp) p, schwingerEmbedding_q hp v h p⟩
-    have hd := Dense.mono hs hDense
-    intro x
-    have hx := hd x
-    rwa [hClosed.closure_eq] at hx)
-
-theorem schwingerCompletionEquiv_q (hDense : DenseRange (realizePolynomial v)) (p : TestPolynomial L) :
-    schwingerCompletionEquiv hp v h hDense (FormDomain.quantize (schwingerForm F hp) p) =
-      realizePolynomial v p :=
-  schwingerEmbedding_q hp v h p
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger

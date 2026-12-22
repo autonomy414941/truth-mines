@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.EuclideanMeasure
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.VacuumSpectrum
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -10,10 +9,10 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Physical-scale limits of Osterwalder–Schrader data
 
-Pass reflected Gram matrices and a uniform exponential bound to a genuine
-OS Hilbert space and strongly continuous flow. The measured compatibility
-and continuum action are explicit hypotheses. These results do not construct
-a limiting quantum field theory or prove a model-dependent decay estimate.
+Pass reflected Gram matrices and a uniform exponential bound to the
+physical Hilbert space of an actual semigroup. These lemmas do not
+construct a limiting quantum field theory or prove a model-dependent
+decay estimate.
 -/
 
 @[expose] public section
@@ -67,57 +66,55 @@ theorem uniform_decay_passes {I H : Type*} [NormedAddCommGroup H]
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
+
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ReflectionPositiveSpace
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-variable {S : ReflectionPositiveSpace E}
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-theorem flow_timeTransfer_nsmul (P : S.ReflectionPositiveFlow) (t : ℝ≥0) (n : ℕ) :
-    P.timeTransfer (n • t) = (P.timeTransfer t)^n := by
+private theorem time_semigroup_nsmul (T : ℝ≥0 → H →L[ℂ] H) (h₀ : T 0 = 1)
+    (hAdd : ∀ s t, T (s + t) = T s * T t) (t : ℝ≥0) (n : ℕ) :
+    T (n • t) = (T t) ^ n := by
   induction n with
-  | zero =>
-    ext x
-    simp
-  | succ n ih =>
-    ext x
-    rw [succ_nsmul', P.timeTransfer_add, ih, pow_succ']
-    rfl
+  | zero => simpa using h₀
+  | succ n ih => rw [succ_nsmul', hAdd, ih, pow_succ']
 
-noncomputable def connected (P : S.ReflectionPositiveFlow)
-    (Ω x : S.PhysicalHilbert) (t : ℝ≥0) : ℂ :=
-  inner ℂ x (P.timeTransfer t x) - star (inner ℂ Ω x) * inner ℂ Ω x
+/-- The centered time coefficient of the actual physical states. -/
+noncomputable def connected (T : ℝ≥0 → H →L[ℂ] H)
+    (Ω x : H) (t : ℝ≥0) : ℂ :=
+  inner ℂ x (T t x) - star (inner ℂ Ω x) * inner ℂ Ω x
 
-/-- No degradation of the energy rate: at every continuum Euclidean time u,
-the real spectrum on the true vacuum complement has top at most exp(-m*u).
-The hypotheses are convergence of the observed, centered correlations in
-physical time and a bound uniform in the mesh for each member of a dense
-family, not a postulated spectral gap in the limit. -/
+variable [CompleteSpace H]
+
+/-- No degradation of the energy rate: at each continuum Euclidean time,
+the spectrum on the vacuum complement lies below `exp(-m*t)`. The dense
+family and the correlation/transport limits are hypotheses, not a
+postulated spectral interval for the continuum. -/
 theorem physical_gap_of_uniform_samples
-    (P : S.ReflectionPositiveFlow) (Ω : S.PhysicalHilbert)
-    (hΩunit : ‖Ω‖ = 1) (hΩ : ∀ t, P.timeTransfer t Ω = Ω)
-    {I J : Type*} {l : Filter I} [l.NeBot] (q : J → S.PhysicalHilbert)
+    (T : ℝ≥0 → H →L[ℂ] H) (h₀ : T 0 = 1)
+    (hAdd : ∀ s t, T (s + t) = T s * T t)
+    (hPos : ∀ t, (T t).IsPositive) (Ω : H)
+    (hΩunit : ‖Ω‖ = 1) (hΩ : ∀ t, T t Ω = Ω)
+    {I J : Type*} {l : Filter I} [l.NeBot] (q : J → H)
     (hq : DenseRange q) (a : I → ℝ) (ha : ∀ i, 0 < a i)
     (ha0 : Tendsto a l (𝓝 0))
     (measured : I → J → ℕ → ℂ) (m : ℝ)
     (hconv : ∀ j (t : ℝ≥0), Tendsto (fun i => measured i j ⌊(t : ℝ) / a i⌋₊)
-      l (𝓝 (connected P Ω (q j) t)))
+      l (𝓝 (connected T Ω (q j) t)))
     (hdecay : ∀ j, ∃ C : ℝ, ∀ᶠ i in l, ∀ n,
       ‖measured i j n‖ ≤ C * Real.exp (-m * (a i * n)))
     (u : ℝ≥0) :
-    spectrum ℝ (vacuumRestriction (P.timeTransfer u) Ω) ⊆
-      Set.Icc 0 (Real.exp (-m * (u : ℝ))) := by
-  apply (vacuum_spectrum_iff_connected_decay (P.timeTransfer u)
-    (P.timeTransfer_isPositive u) Ω (hΩ u) hΩunit q hq (Real.exp_pos _)).mpr
+    spectrum ℝ (vacuumRestriction (T u) Ω) ⊆ Set.Icc 0 (Real.exp (-m * (u : ℝ))) := by
+  apply (vacuum_spectrum_iff_connected_decay (T u)
+    (hPos u) Ω (hΩ u) hΩunit q hq (Real.exp_pos _)).mpr
   intro j
   obtain ⟨C, hC⟩ := hdecay j
   refine ⟨C, fun n => ?_⟩
   let s : ℝ≥0 := n • u
   have h := uniform_decay_passes ha s.property ha0 (hconv j s)
     (hC.mono (fun _ hi => hi _))
-  rw [connected, flow_timeTransfer_nsmul P u n] at h
+  rw [connected, time_semigroup_nsmul T h₀ hAdd u n] at h
   have h_exponent : -m * (s : ℝ) = (n : ℝ) * (-m * (u : ℝ)) := by
     dsimp [s]
     simp [nsmul_eq_mul, mul_left_comm]
@@ -126,63 +123,6 @@ theorem physical_gap_of_uniform_samples
     _ = _ := by rw [h_exponent, Real.exp_nat_mul]
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-
-open Filter MeasureTheory
-open scoped Topology
-
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader
-
-variable {X Y I : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-variable {μ : Measure X} {l : Filter I} [l.NeBot]
-
-/-- On the actual limiting measure, convergence of the reflected integrals
-provides the same OS measure type used by the already available construction. -/
-noncomputable def measured_limit_OS
-    (θ : X ≃ᵐ X) (hpres : MeasurePreserving θ μ μ)
-    (hθ : Function.Involutive θ)
-    (V : Submodule ℂ (Lp ℂ 2 μ))
-    {μa : I → Measure Y} (D : ∀ i, ReflectionPositiveMeasure (μa i))
-    (sample : ∀ i, V → (D i).positive)
-    (hc : ∀ v w : V, Tendsto (fun i =>
-      ∫ x, star ((sample i v).val ((D i).reflection x)) * (sample i w).val x ∂(μa i))
-      l (𝓝 (∫ x, star (v.val (θ x)) * w.val x ∂μ))) :
-    ReflectionPositiveMeasure μ where
-  reflection := θ
-  measure_reflection := hpres
-  involutive := hθ
-  positive := V
-  nonnegative v := by
-    have ht := (Complex.continuous_re.tendsto _).comp (hc v v)
-    exact le_of_tendsto_of_tendsto tendsto_const_nhds ht
-      (Eventually.of_forall (fun i => (D i).nonnegative (sample i v)))
-
-theorem measured_limit_OS_gram
-    (θ : X ≃ᵐ X) (hpres : MeasurePreserving θ μ μ)
-    (hθ : Function.Involutive θ)
-    (V : Submodule ℂ (Lp ℂ 2 μ))
-    {μa : I → Measure Y} (D : ∀ i, ReflectionPositiveMeasure (μa i))
-    (sample : ∀ i, V → (D i).positive)
-    (hc : ∀ v w : V, Tendsto (fun i =>
-      ∫ x, star ((sample i v).val ((D i).reflection x)) * (sample i w).val x ∂(μa i))
-      l (𝓝 (∫ x, star (v.val (θ x)) * w.val x ∂μ)))
-    (v w : V) :
-    let E := measured_limit_OS θ hpres hθ V D sample hc
-    Tendsto (fun i =>
-      inner ℂ ((D i).space.q (sample i v)) ((D i).space.q (sample i w)))
-      l (𝓝 (inner ℂ (E.space.q v) (E.space.q w))) := by
-  let E := measured_limit_OS θ hpres hθ V D sample hc
-  change Tendsto _ l (𝓝 (inner ℂ (E.space.q v) (E.space.q w)))
-  have hEq : inner ℂ (E.space.q v) (E.space.q w) =
-      (∫ x, star (v.val (θ x)) * w.val x ∂μ) :=
-    E.inner_q (show E.positive from v) (show E.positive from w)
-  rw [hEq]
-  simpa only [ReflectionPositiveMeasure.inner_q] using hc v w
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-
-open Filter
-open scoped Topology
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
@@ -239,73 +179,6 @@ theorem centered_shifted_gram_limit (p : ∀ i, J → G i) (q : J → H)
   exact (shifted_gram_limit p q hGram hshift).sub
     (((continuous_star.tendsto _).comp (hGram Ω v)).mul (hGram Ω w))
 
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-
-open Filter
-open scoped Topology NNReal
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader
-open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ReflectionPositiveSpace
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-variable {S : ReflectionPositiveSpace E}
-variable (P : S.ReflectionPositiveFlow)
-
-private theorem half_zero (s : ℝ≥0) (x : S.PhysicalHilbert)
-    (h : P.timeTransfer (s + s) x = 0) : P.timeTransfer s x = 0 := by
-  have hsym :=
-    (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp (P.forward s).isSelfAdjoint_transfer)
-  have hx := hsym x (P.timeTransfer s x)
-  have hy : P.timeTransfer s (P.timeTransfer s x) = 0 :=
-    (P.timeTransfer_add s s x).symm.trans h
-  change inner ℂ (P.timeTransfer s x) (P.timeTransfer s x) =
-    inner ℂ x (P.timeTransfer s (P.timeTransfer s x)) at hx
-  rw [hy, inner_zero_right] at hx
-  exact inner_self_eq_zero.mp hx
-
-/-- There can be no endpoint zero spectral atom in any positive time
-transfer of the genuine strongly continuous OS semigroup. -/
-theorem zero_of_fullTimeTransfer_zero (t : ℝ≥0) (x : S.PhysicalHilbert)
-    (h : P.timeTransfer t x = 0) : x = 0 := by
-  let z : ℕ → ℝ≥0 := fun n => ((1 / 2 : ℝ≥0) ^ n) * t
-  have hz_add (n : ℕ) : z (n + 1) + z (n + 1) = z n := by
-    apply NNReal.eq
-    simp only [z, NNReal.coe_add, NNReal.coe_mul, NNReal.coe_pow,
-      NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
-    rw [pow_succ]
-    ring
-  have hz_zero : ∀ n, P.timeTransfer (z n) x = 0 := by
-    intro n
-    induction n with
-    | zero => simpa [z] using h
-    | succ n ih => exact half_zero P _ _ (by rwa [hz_add n])
-  have hz_lim : Tendsto z atTop (𝓝 0) := by
-    have hseq := tendsto_pow_atTop_nhds_zero_of_lt_one
-      (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
-    have hh := hseq.mul_const (t : ℝ)
-    apply NNReal.tendsto_coe.mp
-    simpa [z, NNReal.coe_div, NNReal.coe_ofNat] using hh
-  have ht := ((P.continuous_timeTransfer x).tendsto 0).comp hz_lim
-  have hzero : Tendsto (fun n => P.timeTransfer (z n) x) atTop (𝓝 0) := by
-    simp only [hz_zero]
-    exact tendsto_const_nhds
-  simpa using tendsto_nhds_unique ht hzero
-
-theorem timeTransfer_injective (t : ℝ≥0) :
-    Function.Injective (P.timeTransfer t) := by
-  intro x y h
-  apply sub_eq_zero.mp
-  apply zero_of_fullTimeTransfer_zero P t
-  rw [map_sub, h, sub_self]
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-
-open Filter
-open scoped Topology
-
 private theorem centered_inner_expansion {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] (u v : V) :
     inner ℂ (v - inner ℂ u v • u) (v - inner ℂ u v • u) =
@@ -315,10 +188,6 @@ private theorem centered_inner_expansion {V : Type*} [NormedAddCommGroup V]
   change inner ℂ v v - star (inner ℂ u v) * inner ℂ u v -
       inner ℂ u v * (inner ℂ v u - star (inner ℂ u v) * inner ℂ u u) = _
   ring
-
-variable {I J : Type*} {l : Filter I}
-variable {G : I → Type*} [∀ i, NormedAddCommGroup (G i)] [∀ i, InnerProductSpace ℂ (G i)]
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The vacuum-centered physical norm converges under the very same Gram
 limit. No subtraction of Euclidean vectors living on different measure
@@ -352,6 +221,65 @@ end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
 open Filter
 open scoped Topology NNReal
+
+
+namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+private theorem half_zero
+    (T : ℝ≥0 → H →L[ℂ] H) (hAdd : ∀ s t, T (s+t) = T s * T t)
+    (hPos : ∀ t, (T t).IsPositive) (s : ℝ≥0) (x : H)
+    (h : T (s + s) x = 0) : T s x = 0 := by
+  have hs : inner ℂ (T s x) (T s x) = inner ℂ x (T s (T s x)) :=
+    (hPos s).isSelfAdjoint.isSymmetric x (T s x)
+  have hy : T s (T s x) = 0 :=
+    ((congrArg (fun A => A x) (hAdd s s)).symm.trans h)
+  rw [hy, inner_zero_right] at hs
+  exact inner_self_eq_zero.mp hs
+
+/-- A strongly continuous positive semigroup has trivial kernel at each
+positive time. This excludes a zero spectral **atom**, not zero from the
+spectrum. -/
+theorem positive_time_semigroup_injective
+    (T : ℝ≥0 → H →L[ℂ] H) (h₀ : T 0 = 1)
+    (hAdd : ∀ s t, T (s+t) = T s * T t) (hPos : ∀ t, (T t).IsPositive)
+    (hCont : ∀ x, Continuous (fun t => T t x)) (t : ℝ≥0) :
+    Function.Injective (T t) := by
+  intro x y hEq
+  let w := x-y
+  have hw : T t w = 0 := by rw [show w = x-y from rfl, map_sub, hEq, sub_self]
+  let z : ℕ → ℝ≥0 := fun n => ((1 / 2 : ℝ≥0) ^ n) * t
+  have hz_add (n : ℕ) : z (n + 1) + z (n + 1) = z n := by
+    apply NNReal.eq
+    simp only [z, NNReal.coe_add, NNReal.coe_mul, NNReal.coe_pow,
+      NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
+    rw [pow_succ]
+    ring
+  have hz_zero : ∀ n, T (z n) w = 0 := by
+    intro n
+    induction n with
+    | zero => simpa [z] using hw
+    | succ n ih => exact half_zero T hAdd hPos _ _ (by rwa [hz_add n])
+  have hz_lim : Tendsto z atTop (𝓝 0) := by
+    have hseq := tendsto_pow_atTop_nhds_zero_of_lt_one
+      (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
+    have hh := hseq.mul_const (t : ℝ)
+    apply NNReal.tendsto_coe.mp
+    simpa only [z, NNReal.coe_div, NNReal.coe_pow, NNReal.coe_mul, NNReal.coe_one, NNReal.coe_ofNat,
+      NNReal.coe_zero, zero_mul, Function.comp_apply] using hh
+  have ht := ((hCont w).tendsto 0).comp hz_lim
+  have hzero : Tendsto (fun n => T (z n) w) atTop (𝓝 0) := by
+    simp only [hz_zero]
+    exact tendsto_const_nhds
+  have hW : T 0 w = 0 := tendsto_nhds_unique ht hzero
+  apply sub_eq_zero.mp
+  simpa only [h₀, one_apply_eq_self, w] using hW
+
+end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
 private theorem tendsto_exponential_secant (m : ℝ) :

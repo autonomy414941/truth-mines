@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Topology.Algebra.Module.Equiv.Pi
 public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Normed.Operator.Prod
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Ring
@@ -108,19 +109,15 @@ theorem manifestPermutation_passes (h : PointwiseScaleConvergence cut l limit)
 
 /-- Actual simultaneous translation of every Euclidean field argument. -/
 noncomputable def translationTest (n : ℕ) (a : Euclidean4) : Test n →L[ℂ] Test n :=
-  SchwartzMap.compCLMOfAntilipschitz ℂ
-    ((Function.HasTemperateGrowth.id :
-      Function.HasTemperateGrowth (id : (Fin n → Euclidean4) → (Fin n → Euclidean4))).add
-      (Function.HasTemperateGrowth.const (fun _ : Fin n => a)))
-    (isometry_add_right (fun _ : Fin n => a)).antilipschitzWith
+  SchwartzMap.compSubConstCLM ℂ (fun _ : Fin n => -a)
 
 @[simp] theorem translationTest_apply (n : ℕ) (a : Euclidean4)
     (f : Test n) (x : Fin n → Euclidean4) :
     translationTest n a f x = f (fun j => x j + a) := by
-  simp only [translationTest, SchwartzMap.compCLMOfAntilipschitz_apply]
+  simp only [translationTest, SchwartzMap.compSubConstCLM_apply]
   apply congrArg f
   funext j
-  rfl
+  simp [sub_eq_add_neg]
 
 theorem translation_recovery (h : PointwiseScaleConvergence cut l limit)
     (htr : ∀ n (w : Fin n → Label) (f : Test n) (a : Euclidean4), Tendsto
@@ -250,11 +247,18 @@ theorem reflectedTestPair_apply {m n : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Eucl
       star (f (fun i => θ (x (Fin.castAdd n i)))) * g (fun j => x (Fin.natAdd m j)) := by
   simp [reflectedTestPair, combineTests_apply, SchwartzMap.postcompCLM_apply]
 
-/-- Test functions with support in the strictly positive ordered time
-chamber, including the degree-zero scalar term. -/
+/-- The strict forward time chamber for a list of spacetime points. -/
+def PositiveTimeChamber {n : ℕ} (x : Fin n → Euclidean4) : Prop :=
+  (∀ k, 0 < (x k) 0) ∧ StrictMono (fun k => (x k) 0)
+
+/-- The classical ordered positive-time Schwartz space (OS I, §2): the
+test and all coordinate derivatives vanish outside the open chamber.
+No condition `tsupport f ⊆ chamber` is imposed. Thus a flat test
+whose closed support touches the time-zero boundary is allowed. Iterated
+Fréchet derivatives express the full coordinate jet. -/
 def PositiveOrdered {n : ℕ} (f : Test n) : Prop :=
-  ∀ x ∈ tsupport (f : (Fin n → Euclidean4) → ℂ),
-    (∀ k, 0 < (x k) 0) ∧ StrictMono (fun k => (x k) 0)
+  ∀ x : Fin n → Euclidean4, ¬ PositiveTimeChamber x →
+    f x = 0 ∧ ∀ k, iteratedFDeriv ℝ k (f : (Fin n → Euclidean4) → ℂ) x = 0
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -271,10 +275,121 @@ noncomputable def timeFlip : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4 :=
   simp only [timeFlip, LinearIsometryEquiv.piLpCongrRight_apply]
   split <;> simp
 
-theorem timeFlip_involutive : Function.Involutive timeFlip := by
+end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
+
+open Filter
+open scoped Topology ContDiff SchwartzMap
+namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+private theorem weighted_translation_derivative (f : 𝓢(E, ℂ)) (k j : ℕ)
+    (x a : E) (ha : ‖a‖ ≤ 1) :
+    ‖x‖ ^ k * ‖iteratedFDeriv ℝ j (f : E → ℂ) (x - a) - iteratedFDeriv ℝ j (f : E → ℂ) x‖ ≤
+      2 ^ k * (SchwartzMap.seminorm ℂ 0 (j + 1) f + SchwartzMap.seminorm ℂ k (j + 1) f) * ‖a‖ := by
+  let B : ℝ := 2 ^ k * (SchwartzMap.seminorm ℂ 0 (j + 1) f + SchwartzMap.seminorm ℂ k (j + 1) f)
+  have hB : 0 ≤ B := by positivity
+  by_cases h0 : ‖x‖ ^ k = 0
+  · rw [h0, zero_mul]
+    exact mul_nonneg hB (norm_nonneg _)
+  have hpos : 0 < ‖x‖ ^ k := lt_of_le_of_ne (pow_nonneg (norm_nonneg _) _) (Ne.symm h0)
+  let u := iteratedFDeriv ℝ j (f : E → ℂ)
+  have hFinite : ContDiff ℝ (↑(j + 1) : ℕ∞ω) (f : E → ℂ) := f.smooth'.of_le (by simp)
+  have hSmooth : Differentiable ℝ u :=
+    hFinite.differentiable_iteratedFDeriv (m := j) (by exact_mod_cast Nat.lt_succ_self j)
+  have hBound (y : E) (hy : y ∈ Metric.closedBall x 1) : ‖fderiv ℝ u y‖ ≤ B / ‖x‖ ^ k := by
+    apply (le_div_iff₀ hpos).2
+    have hy' : ‖x - y‖ ≤ 1 := by
+      simpa only [← dist_eq_norm, dist_comm x y] using (Metric.mem_closedBall.mp hy)
+    have hxy : ‖x‖ ≤ ‖y‖ + 1 := by
+      calc
+        ‖x‖ = ‖x - y + y‖ := by rw [sub_add_cancel]
+        _ ≤ ‖x-y‖ + ‖y‖ := norm_add_le _ _
+        _ ≤ ‖y‖ + 1 := by linarith
+    rw [show ‖fderiv ℝ u y‖ = ‖iteratedFDeriv ℝ (j + 1) (f : E → ℂ) y‖ from norm_fderiv_iteratedFDeriv]
+    let D := ‖iteratedFDeriv ℝ (j + 1) (f : E → ℂ) y‖
+    change D * ‖x‖ ^ k ≤ B
+    by_cases hb : ‖y‖ ≤ 1
+    · have hx : ‖x‖ ≤ 2 := by linarith
+      calc
+        _ ≤ D * 2 ^ k := mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (norm_nonneg _) hx _) (norm_nonneg _)
+        _ = 2 ^ k * D := mul_comm _ _
+        _ ≤ B := by
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          exact (SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ f (j+1) y).trans
+            (le_add_of_nonneg_right (apply_nonneg _ _))
+    · have hx : ‖x‖ ≤ 2 * ‖y‖ := by linarith [le_of_not_ge hb]
+      calc
+        _ ≤ D * (2 * ‖y‖) ^ k :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hx _) (norm_nonneg _)
+        _ = 2 ^ k * (‖y‖ ^ k * D) := by rw [mul_pow]; ring
+        _ ≤ B := by
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          exact (SchwartzMap.le_seminorm ℂ k (j+1) f y).trans
+            (le_add_of_nonneg_left (apply_nonneg _ _))
+  have hx0 : x ∈ Metric.closedBall x 1 := Metric.mem_closedBall_self zero_le_one
+  have hxa : x - a ∈ Metric.closedBall x 1 := by
+    apply Metric.mem_closedBall.mpr
+    rwa [dist_eq_norm, sub_sub_cancel_left, norm_neg]
+  have hm := (convex_closedBall x 1).norm_image_sub_le_of_norm_fderiv_le
+    (𝕜 := ℝ) (f := u) (fun y _ => hSmooth y) hBound hx0 hxa
+  rw [sub_sub_cancel_left, norm_neg] at hm
+  calc
+    _ ≤ ‖x‖ ^ k * (B / ‖x‖ ^ k * ‖a‖) :=
+      mul_le_mul_of_nonneg_left hm hpos.le
+    _ = (B / ‖x‖ ^ k * ‖x‖ ^ k) * ‖a‖ := by ring
+    _ = _ := by rw [div_mul_cancel₀ _ hpos.ne']
+
+
+theorem translation_seminorm_at_zero (f : 𝓢(E, ℂ)) (k j : ℕ) (a : E) (ha : ‖a‖ ≤ 1) :
+    SchwartzMap.seminorm ℂ k j (f.compSubConstCLM ℂ a - f) ≤
+      2 ^ k * (SchwartzMap.seminorm ℂ 0 (j + 1) f + SchwartzMap.seminorm ℂ k (j + 1) f) * ‖a‖ := by
+  apply SchwartzMap.seminorm_le_bound _ _ _ _ (by positivity)
   intro x
-  ext j
-  simp only [timeFlip_apply]
-  by_cases h : j = 0 <;> simp [h]
+  have hF : ((f.compSubConstCLM ℂ a - f : 𝓢(E, ℂ)) : E → ℂ) =
+      (fun y => f (y - a)) - (f : E → ℂ) := by
+    funext y
+    rfl
+  have hf : ContDiff ℝ j (f : E → ℂ) := f.smooth'.of_le (by simp)
+  have hShift : ContDiff ℝ j (fun y => f (y - a)) := hf.comp (contDiff_id.sub contDiff_const)
+  rw [hF, iteratedFDeriv_sub hShift hf]
+  change ‖x‖ ^ k * ‖iteratedFDeriv ℝ j (fun y => f (y - a)) x -
+    iteratedFDeriv ℝ j (f : E → ℂ) x‖ ≤ _
+  rw [iteratedFDeriv_comp_sub]
+  exact weighted_translation_derivative f k j x a ha
+
+theorem translation_parameter_at_zero (f : 𝓢(E, ℂ)) :
+    Tendsto (fun a : E => f.compSubConstCLM ℂ a) (𝓝 0) (𝓝 f) := by
+  apply ((schwartz_withSeminorms ℂ E ℂ).tendsto_nhds _ f).2
+  rintro ⟨k,j⟩ ε hε
+  let B : ℝ := 2 ^ k * (SchwartzMap.seminorm ℂ 0 (j + 1) f + SchwartzMap.seminorm ℂ k (j + 1) f)
+  have ht : Tendsto (fun a : E => B * ‖a‖) (𝓝 0) (𝓝 0) := by
+    simpa using tendsto_const_nhds.mul (continuous_norm.tendsto (0 : E))
+  have hBall : ∀ᶠ a : E in 𝓝 0, ‖a‖ ≤ 1 := by
+    have hh := (continuous_norm.tendsto (0 : E)).eventually
+      (Iio_mem_nhds (show ‖(0 : E)‖ < 1 by simp))
+    exact hh.mono (fun _ hx => le_of_lt hx)
+  filter_upwards [hBall, ht.eventually (Iio_mem_nhds hε)] with a ha hB
+  change SchwartzMap.seminorm ℂ k j (f.compSubConstCLM ℂ a - f) < ε
+  exact (translation_seminorm_at_zero f k j a ha).trans_lt hB
+
+theorem translation_parameter_continuous (f : 𝓢(E, ℂ)) :
+    Continuous (fun a : E => f.compSubConstCLM ℂ a) := by
+  rw [continuous_iff_continuousAt]
+  intro s
+  have hE : (fun a : E => f.compSubConstCLM ℂ a) =
+      fun a => (f.compSubConstCLM ℂ (a - s)).compSubConstCLM ℂ s := by
+    funext a
+    rw [SchwartzMap.compSubConstCLM_comp, sub_add_cancel]
+  have hS : Tendsto (fun a : E => a - s) (𝓝 s) (𝓝 0) := by
+    have hc : Continuous (fun a : E => a - s) := continuous_id.sub continuous_const
+    simpa only [sub_self] using hc.tendsto s
+  exact (((SchwartzMap.compSubConstCLM ℂ s).continuous.tendsto f).comp
+    ((translation_parameter_at_zero f).comp hS)).congr' (Eventually.of_forall fun a =>
+      (congrFun hE a).symm)
+
+
+
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger

@@ -1,99 +1,64 @@
-# Physical-scale continuum limit of Wilson OS data
+# Intrinsic scalar OS and the physical gap from Wilson scaling data
 
-The entry point is `wilson_lattice_scaling_to_OS_and_same_physical_gap` in
-[ContinuumSchwingerBridge.lean](ContinuumSchwingerBridge.lean). It checks a
-conditional comparison of reflected data of actual even-periodic
-infinite-volume Wilson laws with a given all-order scalar Schwinger scaling
-limit. It does not construct a continuum field or prove nontriviality.
+The classical entry point is `Schwinger.intrinsic_time_semigroup_quantization`
+in `SchwingerTimeSemigroup.lean`. From scalar Schwinger axioms it constructs
+the standard OS Hilbert space and its strongly continuous, positive,
+self-adjoint contraction semigroup, with normalized fixed vacuum
+`Schwinger.intrinsicVacuum`. Euclidean covariance makes advance symmetric,
+clustering bounds each forward orbit, and the existing `BoundedOrbit` lemma
+gives contraction in the physical seminorm. Actual Schwartz translation is
+continuous by the weighted derivative estimate, so the resulting
+operators are strongly continuous on the whole completion.
 
-Each cutoff sample belongs to the actual `futureObservables (SUN N)`:
-continuous gauge-invariant link observables depending on a bounded positive
-**time** window, not necessarily a bounded spatial window. Scalar labels
-do not transform under proper rotation of the spacetime slots. This is
-not construction of the full Yang–Mills field, a non-scalar multiplet, or
-a gauge-variant gauge potential.
+The positive ordered test space is the classical flat-boundary one:
+a test and **all** its derivatives vanish outside the open ordered
+positive-time chamber. Its closed support may meet the chamber boundary;
+there is no compact-support or uniform positive margin assumption.
+The family is represented on the full Schwartz spaces. This is a
+stronger **extension requirement** than requiring distributions only
+on the off-coincidence test subspace, and does not establish such an
+extension for a singular Wilson field.
 
-## Inputs that a scaling construction must verify
+## Fixed-cutoff inputs and scaling obligations
 
-- A nontrivial filter of cutoffs, strictly positive mesh spacings tending to
-  zero, and genuine pointwise convergence in the tempered dual of every
-  labelled Schwartz space on `(ℝ⁴)ⁿ`. Weak convergence of a few projected
-  correlations is insufficient.
-- Degree-zero normalization, labelled permutation symmetry, the explicit
-  asymptotic translation and **all proper continuum rotation** defects,
-  and a joint linear-order/factorial-growth estimate in the weighted
-  coordinate derivative norm of OS II, equations (2.1) and (4.1). Rotation
-  by every proper orthogonal matrix is an input to be established, not a
-  consequence of the hypercubic group. Use scalar gauge-invariant labels;
-  tensor or spin labels with nontrivial rotation representations are not
-  covered.
-- For every pair of smeared blocks, a common vanishing envelope of the
-  separated connected moments. This implies the stated cluster axiom,
-  including its spatial specialization. An exponential envelope is not
-  required for arbitrary Schwartz tails. The constants and comparison
-  envelopes are fixed in the limit statements, but the eventual cutoff
-  can depend on each fixed test or separation; no moving-test interchange
-  follows from those eventual fixed-test estimates.
-- Actual future Wilson observables approximating every reflected Schwartz
-  product with a defect tending to zero. A Schwartz test need not have
-  compact support; the defect allows genuine finite-time-window approximants.
-  Strictly ordered reflected tests avoid coincidence diagonals, so
-  matching just these products does not identify contact terms or all
-  arbitrary cutoff moments with Wilson moments.
-- A limiting measured realization with its actual geometric reflection
-  and measure-preserving time action on L², and convergence of those same
-  reflected Wilson Gram entries to the limiting measured Gram entries.
-  The measured reflection-positive data can itself be assembled by
-  `PhysicalScaleLimit.measured_limit_OS` from convergence of the reflected
-  measure forms. The positive-time test shifts agree with the action. Their polynomial
-  realizations must be dense in the measured physical space.
-- A physical OS-norm transport defect tending to zero when comparing
-  `floor(t / a)` Wilson steps with the sample of the same Schwinger
-  polynomial shifted by physical time `t`. Fixed-test distributional
-  convergence does not by itself control moving tests or this norm
-  defect. As a sufficient check, `wilson_norm_transport_of_reflected_triple`
-  uses three actual Wilson integrals: the shifted-test sample's unshifted
-  norm square, its mixed moment at the rounded lag, and the original
-  sample's moment at **twice that same integer lag**. If these three
-  limits are the same norm square, the norm defect follows without
-  a moving-test interchange. Each polynomial's connected lattice autocorrelation is bounded
-  by `C_f exp(-m a n)`, with one positive rate `m` and `C_f`
-  independent of the cutoff eventually.
+| Input | What already exists | What a model caller still verifies |
+| --- | --- | --- |
+| Even-periodic Wilson limits | `exists_evenTimePeriodicLimit` supplies genuine infinite-volume limits at fixed coupling; `futureObservables`, `forwardObservable`, `vacuumObservable` are the actual gauge-invariant time-window algebra. | Coupling/mesh trajectory and gauge-invariant scalar sampler, including its degree-zero normalization. |
+| Whole scale-limit family | Mathlib Schwartz tests and pointwise tempered dual, exact proper Euclidean test actions. | Every labelled cutoff order and its tempered limit; pointwise translation and **all proper rotation** defects; labelled permutation, the weighted linear-order/factorial bound, and a clustering envelope for each pair. A hypercubic symmetry group cannot replace the proper rotation hypothesis. |
+| Reflected compatibility | `localQ_inner` gives the unshifted reflected integral in the actual cutoff OS space. | `WilsonReflectedApproximation`: the same scalar samples have vanishing defects at every reflected ordered product of the declared tests. This does not determine contact terms or connect all nonreflected cutoff moments to Wilson fields. |
+| Moving moments | `localQ_temporal_inner` and `transfer_pow_localQ` are the actual mixed coefficient and integer translation. | `WilsonAdvancingMomentLimits`: the mixed original/advanced integral at the rounded lag and the original-pair integral at **twice the same integer lag** tend to the limiting advanced test's reflected norm square. The unshifted advanced norm comes from reflected compatibility. The checked three-integral criterion then supplies the OS-norm transport; it need not be postulated. |
+| Decay | `connectedCorrelation` and the fixed-cutoff spectral criterion are already actual Wilson definitions/theorems. | A single cutoff-uniform positive rate `m` in the units `exp(-m a n)`, with an eventual cutoff-independent prefactor for each fixed test polynomial. |
 
-## Output
+Eventual cutoff quantifiers can depend on each fixed test or separation.
+Fixed-test convergence itself does not justify interchanging moving
+tests or limits. The sampled observables may use arbitrarily many
+spatial links: their time window is the finiteness restriction.
 
-The limit satisfies the all-order scalar Schwinger axioms, including
-Hermiticity and nonnegativity of the entire reflected polynomial form
-(not merely nonnegativity of an arbitrary complex form's real part).
-`Schwinger.schwingerForm` constructs the pre-inner product without
-requiring a measured realization. Its completed radical quotient uses
-the same pre-existing OS `FormDomain`; the measured comparison isometry
-is **onto** the chosen measured sector under the explicit density assumption. The result includes
-both mixed connected matrix-element convergence at every real nonnegative
-physical time and centered physical norm convergence. The zero-degree
-Schwinger test is the normalized invariant vacuum.
+## Intrinsic Wilson comparison
 
-For every `t ≥ 0`, the vacuum-orthogonal transfer has real spectrum in
-`[0, exp(-m t)]`. In physical units the corresponding lower bound is
-`gap ≥ m`, with no assertion that `m` is the spectral edge.
-`WilsonContinuumOSResult.energy_form_lower_bound` also verifies the lower
-bound `m ‖x‖² ≤ Re ⟨x,Hx⟩` whenever the strong right-derivative
-characterizing `Hx` exists. The
-strongly continuous continuum transfer is injective; this removes the
-zero eigenvalue (not necessarily zero from its spectrum), unlike a transfer
-only specified on a fixed grid.
+`wilson_lattice_scaling_to_OS_and_same_physical_gap` needs no limiting
+classical probability measure, geometric Koopman action, measured
+state map, or assumed dense realization. It constructs the scalar
+Schwinger Hilbert space and time semigroup first, then gives convergence
+of the actual mixed connected coefficients and centered physical norms
+of the same test polynomials. The vacuum-complement transfer spectrum
+at every physical time `t ≥ 0` is contained in `[0, exp(-m t)]`;
+the lower bound is `gap ≥ m`, not an assertion of equality. On the strong
+right-derivative domain, the energy form is bounded below by
+`m ‖x‖²`. The strongly continuous transfer has no zero eigenvalue;
+its spectrum may still accumulate at zero.
 
-[OS I, §§3–4](https://doi.org/10.1007/BF01645738) gives the scalar
-Schwinger axioms and the test-form Hilbert construction.
-[OS II, §§II and IV.1](https://doi.org/10.1007/BF01608978) corrects the
-original reconstruction theorem and gives the added growth condition.
-The existing measured OS construction implements the Hilbert/time-flow
-part of [Neeb–Ólafsson, §2](https://arxiv.org/abs/1312.6161).
-There is no construction of analytic continuation, local Wightman fields
-or the joint relativistic energy-momentum spectral condition here. A
-scalar limit could still be vacuum-only; identification and nontriviality
-of the continuum Yang–Mills model and its full spacetime reconstruction
-are separate obligations. The fixed-grid Stieltjes/Hankel package in
-[#504](https://github.com/tomato414941/truth-mines/pull/504) has a different
-scope: it does not itself supply the true Schwartz/distribution-level limit
-or the continuous time, full rotation, and time-transport hypotheses here.
+The result is for a chosen gauge-invariant **scalar** family whose labels
+do not transform under proper rotation of the spacetime arguments.
+It is not a complete continuum construction of the gauge field,
+a non-scalar multiplet, a gauge potential, or every physical sector.
+Tightness, restoration of the full symmetries, renormalized all-order
+model identification, nontriviality and the full spacetime Wightman
+reconstruction remain model/application work.
+
+[OS I, §§2–4](https://doi.org/10.1007/BF01645738) identifies the flat test
+space, physical form and Euclidean time semigroup, and
+[OS II, §§II and IV.1](https://doi.org/10.1007/BF01608978) specifies the
+weighted coordinate derivative norm and linear growth condition used here.
+The fixed-grid Stieltjes/Hankel data in #504 and the fixed-mesh
+coefficients in #1091/#1093 do not supply the model-dependent UV inputs.
