@@ -51,6 +51,9 @@ cover infinite-dimensional site spaces.
 - [CorrelationLightCone.lean](CorrelationLightCone.lean) proves the
   [generation bound for connected correlations](CorrelationLightCone/README.md),
   with a volume-uniform nearest-neighbor specialization.
+- [OverlapDecomposition.lean](OverlapDecomposition.lean) proves the
+  [overlap decomposition of local evolution](OverlapDecomposition/README.md)
+  with an explicit boundary-only error for time-dependent interactions.
 
 The [CslibFrontier bound](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Quantum/LiebRobinson.html)
 and [QICLean graph bound](https://github.com/LionSR/QICLean/blob/9589affe9143f826d118469c772c744adbbfd29e/QICLean/ManyBody/Dynamics/GraphPropagation.lean)

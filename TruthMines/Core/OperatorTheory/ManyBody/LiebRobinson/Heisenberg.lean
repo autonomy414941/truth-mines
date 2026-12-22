@@ -60,7 +60,8 @@ theorem norm_reverse_unitary_conjugate {V : SpinOp d}
   change ‖(W : SpinOp d) * A * ((star W : unitary (SpinOp d)) : SpinOp d)‖ = ‖A‖
   rw [CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul]
 
-private theorem star_propagator_derivative (hU : IsMatrixPropagator H a b U)
+/-- The adjoint of a propagator differentiates by right multiplication. -/
+theorem star_propagator_derivative (hU : IsMatrixPropagator H a b U)
     {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hH : (H t).IsHermitian) :
     HasDerivWithinAt (fun r => star (U r s))
       (Complex.I • (star (U t s) * H t)) (Icc a b) t := by
