@@ -2,6 +2,15 @@
 
 Maintainer-approved Core foundation track: `hodge-abelian-geometry`.
 
+## Smooth Chern–Weil character
+
+[ChernWeil/](ChernWeil/README.md) develops genuine complex-valued de Rham
+forms and cohomology on finite-dimensional real manifolds. It proves the
+degreewise Chern-character formula for smooth idempotents, including
+invariance under algebraic equivalence, block additivity, and tensor
+multiplicativity. It uses the same shuffle product as the complex-torus
+modules below; the statements are not restricted to tori.
+
 ## Complex tori
 
 `ComplexTori/Periods.lean` proves the forward Riemann period relations for
