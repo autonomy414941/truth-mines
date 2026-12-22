@@ -98,6 +98,7 @@ theorem uniform_limit_on (z : GlobalL2 X) (h : ℕ → ℝ) (ht : Tendsto h atTo
     ((continuous_eval_const x).tendsto U).comp (ut.comp mono.tendsto_atTop)
   exact tendsto_nhds_unique v₁ v₂
 
+omit [InnerProductSpace ℝ X] [CompleteSpace X] in
 /-- A positive-width overlap identifies *all* time values. Merely touching at one
 time would not identify that time from equality of Lebesgue classes. -/
 private theorem glue_paths (z : GlobalL2 X) {s l r t : ℝ}

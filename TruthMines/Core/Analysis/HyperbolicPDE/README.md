@@ -285,33 +285,47 @@ whole Euclidean space; none of the cited sources is asserted to state this exact
 combination verbatim. This is a concrete linear principal-part theorem, not a
 new analytic result or a quasilinear or nonlinear Einstein theorem.
 
-## Mixed spacetime coefficients (early draft)
+## Mixed spacetime coefficients
 
-[EuclideanShiftedWave](EuclideanShiftedWave.lean) specifies Cauchy evolution for
-`∂ₜ(ρ uₜ + σ·∇u) − div(A∇u − σ uₜ) = f`. Its test formulation uses the
-actual momentum `ρ uₜ + σ·∇u`; the integrated physical work includes
-`−Re⟨σ′·∇u,uₜ⟩`. Like the unshifted result, the proposed theorem has
-bounded-measurable coefficients in space and a uniformly positive spatial
-energy block. For ADM data this is a timelike-coordinate condition; it does
-not assert a positive coordinate energy for an arbitrary coordinate shift.
+[The mixed Cauchy theorem](EuclideanShiftedCauchy.lean),
+`Shifted.shiftedEuclideanWaveCauchy_holds`, solves
+`∂ₜ(ρ uₜ + σ·∇u) − div(A∇u − σ uₜ) = f` on each finite time slab in any
+finite-dimensional Euclidean space. It constructs a bounded linear map on
+**all** native Bessel H¹ × spatial L² initial data and Bochner time-L² loads.
+Both components have strong closed-slab traces; the true L² velocity is the
+one-sided derivative of the pivot displacement at either endpoint. Every
+[original weak solution](EuclideanShiftedWave.lean), tested against all
+terminal-zero C¹ energy-space fields, agrees almost everywhere with this trajectory.
 
-[Material rotation](ShiftedWaveMaterial.lean) and [weak material
-existence](ShiftedWaveExistence.lean) prove the terminal observation and a weak
-first-order solution for a continuously varying coercive material operator, on
-the actual time L² space. The Riesz representation theorem is applied to the
-test image rather than postulating that an evolution operator exists.
-[Picard, Trostorff, Waurick and Wehowski, Theorem 2.13](https://arxiv.org/abs/1302.1304)
-is a related whole-line material-law theorem. The [finite-slab material
-Cauchy evolution](ShiftedWaveMaterialCauchy.lean) gives a bounded map on all
-incoming data and time-L² forces, uniqueness among the original primitive
-solutions, true endpoint momentum, and [signed work](ShiftedWaveEndpointWork.lean)
-between any two times. The proof first controls the [operator commutator of
-actual Bochner time means](ShiftedWaveSteklov.lean), then derives a [uniform
-difference estimate](ShiftedWaveDifferenceEnergy.lean) and glues the [two
-closed-slab limits](ShiftedWaveStrongTrace.lean). No bounded inverse of the
-skew generator is assumed.
+The coefficients are L∞ in space and C¹ as coefficient paths in time.
+Density has a uniform positive lower bound and the symmetric spatial energy
+block is uniformly elliptic. No spatial derivative or smallness of the shift
+is used. The bounded spatial shifts may vary with both time and space.
+For ADM data, positivity of this spatial block is a **timelike-coordinate**
+condition; it does not give positive coordinate energy for every ADM shift.
+The nonvacuity witness `Medium.unit_blocks_realize_shift` constructs a genuine
+medium with identity spatial blocks and any prescribed slab-local C¹ shift.
 
-The spatial `shiftedEuclideanWaveCauchy` is still a **target, not a proved
-theorem**: it remains to identify all physical weak solutions, their actual
-velocity, and the coefficient-derivative work with this material evolution.
-Quasilinear and Einstein local existence are not consequences at this stage.
+The energy is ½∫(ρ|uₜ|²+A(∇u,∇u)). Between any two times, in either order,
+its change is the integral of forcing work plus ½∫(A′(∇u,∇u)−ρ′|uₜ|²)
+and the additional **negative** mixed work −∫Re⟨σ′·∇u,uₜ⟩.
+The [triangular phase law](ShiftedWavePhysicalMaterial.lean) keeps the original
+momentum ρuₜ+σ·∇u and the original divergence flux. The artificial pivot
+square used for coercivity is removed in the [physical work proof](ShiftedWavePhysicalWork.lean).
+[Moving tests](ShiftedWavePhysicalWeak.lean) are equivalent to two genuine
+Bochner primitives; [phase transport](ShiftedWavePhaseTransport.lean) and the
+[decoded solver](ShiftedWavePhysicalCauchy.lean) identify all weak solutions,
+not just those assumed in advance to be continuous.
+
+The underlying [material evolution](ShiftedWaveMaterialCauchy.lean) uses Hilbert
+transposition, the [L² commutator of actual time means](ShiftedWaveSteklov.lean),
+[uniform difference control](ShiftedWaveDifferenceEnergy.lean), and
+[closed-slab endpoint gluing](ShiftedWaveStrongTrace.lean).
+[Picard et al., Theorem 2.13](https://arxiv.org/abs/1302.1304) is the
+weighted whole-line material-law comparison.
+[Sanchez Sanchez and Vickers, Theorem 2](https://doi.org/10.1063/1.4975216)
+proves finite-energy mixed wave well-posedness for Lipschitz spacetime metrics.
+The theorem here uses Euclidean divergence-form coefficients with no spatial
+smoothness and norm-C¹ time dependence; it is not a formalization of their
+general metric theorem. This is a **frozen linear** solver, not quasilinear
+local existence, propagation of the Einstein constraints, or maximal development.

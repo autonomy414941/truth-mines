@@ -36,6 +36,7 @@ private theorem mean_at_trace (z : GlobalL2 X) (W : C(ℝ,X)) {s t : ℝ}
     simpa only [intervalIntegral.integral_same,sub_zero] using d.tendsto_slope_zero
   simpa only [funext E,Function.comp_def] using w.comp jt
 
+omit [CompleteSpace X] in
 private theorem integrable_op_pair (D : ℝ → X →L[ℝ] X) (K : ℝ≥0)
     (md : AEStronglyMeasurable D) (bd : ∀ᵐ r : ℝ, ‖D r‖ ≤ (K:ℝ)) (x y : GlobalL2 X) :
     Integrable (fun r : ℝ => inner ℝ (D r (x r)) (y r)) := by
@@ -47,6 +48,7 @@ private theorem integrable_op_pair (D : ℝ → X →L[ℝ] X) (K : ℝ≥0)
   refine (L2.integrable_inner (𝕜:=ℝ) (mx.toLp _) y).congr ?_
   filter_upwards [eq] with r hr; rw [hr]
 
+omit [CompleteSpace X] in
 private theorem signed_split (D : ℝ → X →L[ℝ] X) (K : ℝ≥0)
     (md : AEStronglyMeasurable D) (bd : ∀ᵐ r : ℝ, ‖D r‖ ≤ (K:ℝ))
     (x y : GlobalL2 X) (a b : ℝ) :

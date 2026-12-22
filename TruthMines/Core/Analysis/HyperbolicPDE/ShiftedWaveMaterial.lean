@@ -43,17 +43,6 @@ theorem skew (J : V →L[ℝ] H) (x y : Phase V H) :
   rw [inner_neg_left, inner_neg_right, J.adjoint_inner_left, J.adjoint_inner_right]
   ring
 
-/-- The weak polar relation is exactly the inverse graph, without a range assumption. -/
-theorem inverseGraph (J : V →L[ℝ] H) (v k : Phase V H) :
-    rotation J k = v ↔ ∀ l : Phase V H, inner ℝ k (rotation J l) + inner ℝ v l = 0 := by
-  constructor
-  · rintro rfl l
-    linarith [skew J k l]
-  · intro h
-    apply ext_inner_right ℝ
-    intro l
-    linarith [skew J k l, h l]
-
 /-- The true dense energy-to-pivot embedding makes the rotation injective. -/
 theorem injective (J : V →L[ℝ] H) (iJ : Function.Injective J) (dJ : DenseRange J) :
     Function.Injective (rotation J) := by

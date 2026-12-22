@@ -83,7 +83,7 @@ def fluxPair (M : Medium E n s t) (e : Fin n → E) (r : ℝ)
 def workRate (M : Medium E n s t) (e : Fin n → E) (r : ℝ)
     (u : energyDomain e) (w f : Pivot E) : ℝ :=
   physicalPower M.toMedium e r u w f -
-    inner ℝ (cross e (fun i => deriv (fun z => M.sigma z i) r) u) w
+    ∑ i, ∫ x, deriv (fun z => M.sigma z i) r x * inner ℝ ((gradient e u i) x) (w x)
 
 /-- An L² variational solution, before assuming any energy-space continuity. The
 first clause states the weak kinematic equation and incoming displacement by its
@@ -101,8 +101,8 @@ def IsWeak (M : Medium E n s t) (e : Fin n → E) (u₀ : energyDomain e) (w₀ 
         (∫ r, l r ∂slab s t) + inner ℝ (momentum M e s u₀ w₀) (value e (φ s))
 
 set_option maxHeartbeats 600000 in
-/-- Target: the full finite-energy Cauchy evolution and signed physical work
-between arbitrary slab times, without a smallness assumption on σ. -/
+/-- The finite-energy Cauchy evolution and signed physical work between any slab
+times; proved by shiftedEuclideanWaveCauchy_holds without a small-shift hypothesis. -/
 def shiftedEuclideanWaveCauchy (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] : Prop :=
   ∀ {n : ℕ} {s t : ℝ} (b : OrthonormalBasis (Fin n) ℝ E) (st : s < t) (M : Medium E n s t),

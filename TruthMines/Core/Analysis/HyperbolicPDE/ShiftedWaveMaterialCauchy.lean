@@ -33,7 +33,7 @@ private theorem paired_integral {s t : ℝ} (x : TimeL2 X s t) (v : C(ℝ,X)) :
   rw [hr]
 
 omit [CompleteSpace X] in
-private theorem integrable_test {s t : ℝ} {x v : ℝ → X} (hx : Integrable x (slab s t))
+theorem integrable_inner_slab_test {s t : ℝ} {x v : ℝ → X} (hx : Integrable x (slab s t))
     (hv : Continuous v) : Integrable (fun r => inner ℝ (x r) (v r)) (slab s t) := by
   have h := integrable_slab_eval (fun r => innerSL ℝ (v r)) ((innerSL ℝ).continuous.comp hv) hx
   apply h.congr
@@ -66,9 +66,9 @@ theorem transpose_to_primitive (R : X →L[ℝ] X) (B Q : ℝ → X →L[ℝ] X)
   have eq := h φ
   change inner ℝ u (timeLpLinear X s t A) = inner ℝ f (timeLpLinear X s t j) + inner ℝ y (R (v s)) at eq
   rw [paired_integral,paired_integral] at eq
-  have ie := integrable_test id cv.continuous
-  have iw := integrable_test ip (contDiff_one_iff_deriv.mp cv).2
-  have iff' := integrable_test ifc (R.continuous.comp cv.continuous)
+  have ie := integrable_inner_slab_test id cv.continuous
+  have iw := integrable_inner_slab_test ip (contDiff_one_iff_deriv.mp cv).2
+  have iff' := integrable_inner_slab_test ifc (R.continuous.comp cv.continuous)
   have iEW : Integrable (fun r => inner ℝ (d r) (v r) + inner ℝ (p r) (deriv v r)) (slab s t) := ie.add iw
   have iF : Integrable (fun r => inner ℝ (f r) (R (v r))) (slab s t) := iff'
   have tr : (∫ r, inner ℝ (u r) (A r) ∂slab s t) =
@@ -107,7 +107,7 @@ private theorem zeroLift_on {s t : ℝ} (u : TimeL2 X s t) : ⇑(zeroLift u) =�
   filter_upwards [ae_restrict_of_ae eq,ae_restrict_mem (μ:=volume) measurableSet_Ioc] with r hr mem
   exact hr.trans (indicator_of_mem mem _)
 
-private theorem integral_congr_slab {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+theorem integral_congr_slab {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {s t a b : ℝ} (ha : a∈Icc s t) (hb : b∈Icc s t) {x y : ℝ→Y}
     (xy : x=ᵐ[slab s t] y) : (∫ r in a..b, x r) = ∫ r in a..b, y r := by
   rcases le_total a b with h | h
@@ -170,11 +170,11 @@ theorem trace_work_of_primitive (R : X →L[ℝ] X) (B : ℝ → X →L[ℝ] X)
     filter_upwards [gf,dval] with r hr hd
     rw [show g r=f r from hr,show D r=deriv B r from hd]
 
-omit [CompleteSpace X] in
 /-- A continuous-in-time bounded operator on a compact physical slab preserves
 strong time-L² even for nonseparable target Hilbert spaces. -/
-private theorem memLp_apply_slab (Q : ℝ → X →L[ℝ] X) (hc : Continuous Q)
-    {s t : ℝ} (u : TimeL2 X s t) : MemLp (fun r => Q r (u r)) 2 (slab s t) := by
+theorem memLp_apply_slab {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (Q : ℝ → E →L[ℝ] F) (hc : Continuous Q)
+    {s t : ℝ} (u : TimeL2 E s t) : MemLp (fun r => Q r (u r)) 2 (slab s t) := by
   obtain ⟨K,bd⟩ : ∃ K : ℝ, ∀ r ∈ Icc s t, ‖Q r‖ ≤ K :=
     isCompact_Icc.exists_bound_of_continuousOn hc.continuousOn
   refine MemLp.of_le_mul (c:=K) (Lp.memLp u)

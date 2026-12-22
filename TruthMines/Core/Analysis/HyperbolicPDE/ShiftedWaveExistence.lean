@@ -39,8 +39,9 @@ theorem exp_comparison {s t k : ℝ} (hst : s ≤ t) (hk : 0 ≤ k) {F : ℝ →
     intro r hr
     exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hr.2 hk)) (nF r hr)
 
-def pathAction (K : ℝ → X →L[ℝ] X) (cK : Continuous K) :
-    C(ℝ,X) →ₗ[ℝ] C(ℝ,X) where
+def pathAction {D Y Z : Type*} [TopologicalSpace D] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    [NormedAddCommGroup Z] [NormedSpace ℝ Z] (K : D → Y →L[ℝ] Z) (cK : Continuous K) :
+    C(D,Y) →ₗ[ℝ] C(D,Z) where
   toFun g := ⟨fun r => K r (g r),cK.clm_apply g.continuous⟩
   map_add' a b := by ext r; exact (K r).map_add _ _
   map_smul' k a := by ext r; exact (K r).map_smul _ _
