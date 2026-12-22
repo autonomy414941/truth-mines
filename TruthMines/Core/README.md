@@ -71,8 +71,8 @@ connect ordered Schwartz tests to the existing Wilson boundary and future observ
 | [Combinatorics/AhlswedeKatona.lean](Combinatorics/AhlswedeKatona.lean) | MIT | Ahlswede–Katona cherry and degree-square envelope theorem |
 | [Combinatorics/AntipodalShattering.lean](Combinatorics/AntipodalShattering.lean) | MIT | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |
 | [Combinatorics/BinomialMode.lean](Combinatorics/BinomialMode.lean) | MIT | Largest term of an integer binomial expansion |
-| [Combinatorics/CentralBinomialBound.lean](Combinatorics/CentralBinomialBound.lean) | MIT | Middle binomial coefficient upper bound $\binom{n}{\lfloor n/2 \rfloor}^2 (n + 1) \le 4^n$ |
 | [Combinatorics/BipartiteListColoring.lean](Combinatorics/BipartiteListColoring.lean) | MIT | König's edge-coloring theorem, Gale–Shapley stable matching on parallel-edge contracts, and Galvin's bipartite multigraph list-chromatic index theorem |
+| [Combinatorics/CentralBinomialBound.lean](Combinatorics/CentralBinomialBound.lean) | MIT | Middle binomial coefficient upper bound $\binom{n}{\lfloor n/2 \rfloor}^2 (n + 1) \le 4^n$ |
 | [Combinatorics/ChvatalHanson.lean](Combinatorics/ChvatalHanson.lean) | MIT | Chvátal–Hanson maximum edge bound under bounded maximum degree and matching number |
 | [Combinatorics/DifferencePacking.lean](Combinatorics/DifferencePacking.lean) | MIT | Bit-packed $O(n k)$ mirror-shift `Nat` bitmask verifier and soundness for Difference Triangle Sets, OOCs, and cyclic difference families |
 | [Combinatorics/GraphDegeneracy.lean](Combinatorics/GraphDegeneracy.lean) | MIT | Strict time-ordered predecessor layers (`OrderData`), `SimpleGraph` $d$-degeneracy (`Degenerate`), edge-strict bounded-backward-degree vertex rankings, and greedy coloring constructions |

@@ -10,7 +10,7 @@ public import TruthMines.Core.Complexity.ACC.Circuit
 Every Boolean function on `n` inputs is computed by a circuit of depth at most two in the model of
 `TruthMines.Core.Complexity.ACC.Circuit`: `n` free negations, one `AND` gate per accepted input
 and a final `OR` gate.  Lower bounds for constant-depth circuits in this model therefore concern
-size only.
+the number of gates, not computability.
 
 * `dnf`: the disjunctive normal form listing a given list of accepted inputs;
 * `Circuit.exists_eval_eq`: every Boolean function has a circuit of depth at most two.

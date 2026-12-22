@@ -17,10 +17,14 @@ gate with input polynomials `y_j` becomes `1 - ∏_t (1 - (∑_{j ∈ S_t} y_j) 
 gate is treated through De Morgan's law, and a `MOD_p^A` gate is the exact polynomial
 `∑_{a ∈ A} (1 - (∑_j y_j - a) ^ (p - 1))`.
 
-* `Circuit.approx`: the probabilistic polynomial of a circuit;
-* `Circuit.approx_degree_le`: its degree is at most `((p - 1) ℓ) ^ depth`;
-* `Circuit.approx_computes`: on every input it errs for at most an `andOrCount / 2 ^ ℓ` fraction
-  of the seeds, where `andOrCount` is the number of `AND` and `OR` gates.
+* `Circuit.approx`: the probabilistic polynomial of a circuit with `ℓ` tests per gate;
+* `Circuit.approx_degree_le`: for `ℓ ≥ 1` its degree is at most `((p - 1) ℓ) ^ depth`;
+* `Circuit.approx_computes`: for every `ℓ`, on every input it errs for at most an
+  `andOrCount / 2 ^ ℓ` fraction of the seeds, where `andOrCount` is the number of `AND` and `OR`
+  gates.
+
+The degree bound needs `ℓ ≥ 1`: with `ℓ = 0` a `MOD_p^A` gate can still have degree `p - 1`, while
+`((p - 1) ℓ) ^ depth` is `0` at positive depth.
 
 ## References
 
@@ -414,8 +418,8 @@ noncomputable def Circuit.approx (C : Circuit p n) (ℓ : ℕ) : ProbPoly (ZMod 
   Ω := Seed ℓ C.dag.fanIn
   poly ω := Sum.elim X (C.dag.alg MvPolynomial.C ω X) C.out
 
-/-- Razborov's probabilistic polynomial of a depth-`d` circuit has degree at most
-`((p - 1) ℓ) ^ d`. -/
+/-- For `ℓ ≥ 1`, Razborov's probabilistic polynomial of a depth-`d` circuit with `ℓ` tests per
+gate has degree at most `((p - 1) ℓ) ^ d`. -/
 theorem Circuit.approx_degree_le [Fact p.Prime] (C : Circuit p n) (hℓ : 1 ≤ ℓ) :
     (C.approx ℓ).degree ≤ ((p - 1) * ℓ) ^ C.depth := by
   refine Finset.sup_le fun ω _ => ?_
@@ -443,9 +447,9 @@ lemma Circuit.eval_poly_eq_of_not_bad [Fact p.Prime] (C : Circuit p n) (ω : See
     simp only [eval_X]
     exact C.dag.alg_eq_of_not_bad ω x h i
 
-/-- **Razborov's approximation theorem.**  On every input, Razborov's probabilistic polynomial
-of a circuit with `s` gates of type `AND` or `OR` errs for at most an `s / 2 ^ ℓ` fraction of the
-seeds. -/
+/-- **Razborov's approximation theorem.**  For every `ℓ` and on every input, Razborov's
+probabilistic polynomial with `ℓ` tests per gate of a circuit with `s` gates of type `AND` or `OR`
+errs for at most an `s / 2 ^ ℓ` fraction of the seeds. -/
 theorem Circuit.approx_computes [Fact p.Prime] (C : Circuit p n) (ℓ : ℕ) :
     (C.approx ℓ).Computes C.eval (C.andOrCount / 2 ^ ℓ) := by
   intro x

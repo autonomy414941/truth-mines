@@ -8,9 +8,10 @@ import Mathlib.Tactic.Ring
 # An upper bound for the middle binomial coefficient
 
 The middle binomial coefficient satisfies `C(n, ⌊n / 2⌋) ≤ 2 ^ n / √(n + 1)`, stated without
-square roots as `C(n, ⌊n / 2⌋) ^ 2 * (n + 1) ≤ 4 ^ n`.  Mathlib provides the matching lower bound
-`Nat.four_pow_le_two_mul_add_one_mul_centralBinom` and the cruder upper bound
-`Nat.centralBinom_le_four_pow`.
+square roots as `C(n, ⌊n / 2⌋) ^ 2 * (n + 1) ≤ 4 ^ n`.  Mathlib provides the cruder upper bound
+`Nat.centralBinom_le_four_pow` and the lower bound
+`Nat.four_pow_le_two_mul_add_one_mul_centralBinom`, `4 ^ m ≤ (2 * m + 1) * C(2m, m)`, which is
+weaker than the upper bound here by a factor `√(2m + 1)`.
 
 * `centralBinom_sq_mul_le`: `C(2m, m) ^ 2 * (2m + 1) ≤ 16 ^ m`;
 * `choose_half_sq_mul_le`: `C(n, ⌊n / 2⌋) ^ 2 * (n + 1) ≤ 4 ^ n`.

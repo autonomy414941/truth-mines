@@ -11,9 +11,9 @@ public import TruthMines.Core.Complexity.ACC.NormalForm
 /-!
 # The Razborov–Smolensky lower bound: majority is not in `AC⁰[p]`
 
-For a prime `p`, constant-depth circuits over `NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A`
-gates computing majority on `n` inputs need `2 ^ Ω(n ^ (1 / (2 d)))` gates of type `AND` or `OR`
-at depth `d`, however many `NOT` and `MOD_p^A` gates they use.
+For a prime `p`, circuits of fixed depth `d ≥ 1` over `NOT`, unbounded fan-in `AND`/`OR` and
+`MOD_p^A` gates computing majority on `n` inputs need `2 ^ Ω(n ^ (1 / (2 d)))` gates of type `AND`
+or `OR`, however many `NOT` and `MOD_p^A` gates they use.
 
 The proof combines Razborov's approximation (`Circuit.approx`) with Smolensky's counting argument:
 every function `{0, 1}ⁿ → ZMod p` agrees with a polynomial of degree at most `n / 2` on the inputs
@@ -28,18 +28,23 @@ a set `S` therefore turns every function on `S` into a multilinear polynomial of
 * `Circuit.majority_andOrCount_lower_bound`, `Circuit.majority_exponential_andOrCount`: the
   lower bound on the number of `AND` and `OR` gates;
 * `Circuit.majority_exponential_size`: the resulting lower bound on the number of gates;
-* `majority_depth_two_circuits`: depth-two circuits for majority exist for every `n`
-  (`Circuit.exists_eval_eq`), and each of them obeys the bound.
+* `majority_depth_two_circuits`: in the range of the bound at depth two, circuits of depth at
+  most two computing majority exist and each of them obeys the bound.
 
-The quantitative statements carry a parameter `ℓ ≥ 1` and conclude `2 ^ ℓ ≤ 4 * andOrCount` once
-`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)`.  Such an `ℓ` exists exactly when `n ≥ 64 * (p - 1) ^ (2 * d)`;
-below that threshold the theorems say nothing, although circuits computing majority exist for
-every `n`.
+The quantitative statements carry a parameter `ℓ ≥ 1`.  `Circuit.majority_exponential_andOrCount`
+concludes `2 ^ ℓ ≤ 4 * andOrCount` for circuits of depth at most `d` once
+`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)`.  Such an `ℓ` exists exactly when
+`n ≥ 64 * (p - 1) ^ (2 * d)`, and for smaller `n` that theorem says nothing.
+`Circuit.majority_andOrCount_lower_bound` has the slightly weaker hypothesis
+`16 * (((p - 1) * ℓ) ^ depth + 1) ^ 2 ≤ n + 1`, which likewise fails for every `ℓ ≥ 1` when `n` is
+small.  Circuits computing majority exist for every `n` (`Circuit.exists_eval_eq`); the bounds
+apply to them only in the stated range.
 
 Here `majority` is the strict threshold (more than half of the inputs are true).  The non-strict
 threshold (at least half) is `x ↦ !majority (!x)`, so the two differ by negating every input and
 the output.  `NOT` gates do not contribute to `Circuit.depth` or `Circuit.andOrCount`, so the
-bounds transfer to the non-strict threshold; that transfer is not formalized here.
+bound on the number of `AND` and `OR` gates transfers to the non-strict threshold; that transfer
+is not formalized here.
 
 ## References
 
@@ -179,8 +184,8 @@ theorem card_le_of_eval_eq_majority [Fact p.Prime] (P : MvPolynomial (Fin n) (ZM
 lemma lowSets_mono (n : ℕ) {m m' : ℕ} (h : m ≤ m') : lowSets n m ⊆ lowSets n m' :=
   fun _ hT => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hT).2.trans h⟩
 
-/-- At most half of the subsets have size below `n / 2`, and each further size contributes at
-most a central binomial coefficient. -/
+/-- At most half of the subsets have size below `n / 2`, and each of the `D + 1` sizes from
+`⌊n / 2⌋` to `⌊n / 2⌋ + D` contributes at most the middle binomial coefficient. -/
 lemma two_mul_card_lowSets_le (n D : ℕ) :
     2 * (lowSets n (n / 2 + D)).card ≤ 2 ^ n + 2 * ((D + 1) * n.choose (n / 2)) := by
   set A := univ.filter fun T : Finset (Fin n) => 2 * T.card < n with hA
@@ -261,8 +266,10 @@ lemma exists_agreeing_set {R : Type} [CommRing R] (P : ProbPoly R n)
 
 /-- **Smolensky's degree bound for majority.**  A probabilistic polynomial over `ZMod p` that
 computes majority on `n` inputs with worst-case error `ε` satisfies
-`(1 / 2 - ε) * 2 ^ n ≤ (degree + 1) * C(n, n / 2)`; in particular its degree is `Ω(√n)` for
-every fixed `ε < 1 / 2`. -/
+`(1 / 2 - ε) * 2 ^ n ≤ (degree + 1) * C(n, ⌊n / 2⌋)`.  Combined with
+`CentralBinomialBound.choose_half_sq_mul_le` this gives `degree + 1 ≥ (1 / 2 - ε) * √(n + 1)`,
+so the degree is `Ω(√n)` for every fixed `ε < 1 / 2`; that consequence is used below in squared
+form and is not stated separately. -/
 theorem probPoly_majority_bound [Fact p.Prime] (P : ProbPoly (ZMod p) n) (ε : ℝ)
     (hP : P.Computes majority ε) :
     (1 / 2 - ε) * 2 ^ n ≤ (P.degree + 1) * n.choose (n / 2) := by
@@ -313,10 +320,11 @@ theorem Circuit.majority_andOrCount_lower_bound [Fact p.Prime] (C : Circuit p n)
       _ = (2 ^ n) ^ 2 := h4
   omega
 
-/-- **`MAJORITY ∉ AC⁰[p]` (Razborov–Smolensky).**  For a prime `p`, every depth-`d` circuit over
-`NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A` gates computing majority on
-`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)` inputs has at least `2 ^ ℓ / 4` gates of type `AND` or `OR`;
-that is, it has `2 ^ Ω(n ^ (1 / (2 * d)))` such gates. -/
+/-- **`MAJORITY ∉ AC⁰[p]` (Razborov–Smolensky).**  For a prime `p` and `ℓ ≥ 1`, every circuit of
+depth at most `d` over `NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A` gates computing majority
+on `n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)` inputs has at least `2 ^ ℓ / 4` gates of type `AND` or
+`OR`.  With the largest admissible `ℓ` this is `2 ^ Ω(n ^ (1 / (2 * d)))` such gates for fixed
+`p` and `d ≥ 1`. -/
 theorem Circuit.majority_exponential_andOrCount [Fact p.Prime] (C : Circuit p n)
     (hC : ∀ x, C.eval x = majority x) (d ℓ : ℕ) (hd : C.depth ≤ d) (hℓ : 1 ≤ ℓ)
     (hn : 64 * ((p - 1) * ℓ) ^ (2 * d) ≤ n) : 2 ^ ℓ ≤ 4 * C.andOrCount := by
@@ -332,20 +340,21 @@ theorem Circuit.majority_exponential_andOrCount [Fact p.Prime] (C : Circuit p n)
     _ = 64 * ((p - 1) * ℓ) ^ (2 * d) := by ring
     _ ≤ n + 1 := hn.trans (Nat.le_succ n)
 
-/-- The size form of the Razborov–Smolensky bound: for a prime `p`, every depth-`d` circuit over
-`NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A` gates computing majority on
-`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)` inputs has at least `2 ^ ℓ / 4` gates; that is, its size is
-`2 ^ Ω(n ^ (1 / (2 * d)))`. -/
+/-- The size form of the Razborov–Smolensky bound: for a prime `p` and `ℓ ≥ 1`, every circuit of
+depth at most `d` over `NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A` gates computing majority
+on `n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)` inputs has at least `2 ^ ℓ / 4` gates.  With the largest
+admissible `ℓ` its size is `2 ^ Ω(n ^ (1 / (2 * d)))` for fixed `p` and `d ≥ 1`. -/
 theorem Circuit.majority_exponential_size [Fact p.Prime] (C : Circuit p n)
     (hC : ∀ x, C.eval x = majority x) (d ℓ : ℕ) (hd : C.depth ≤ d) (hℓ : 1 ≤ ℓ)
     (hn : 64 * ((p - 1) * ℓ) ^ (2 * d) ≤ n) : 2 ^ ℓ ≤ 4 * C.size :=
   (C.majority_exponential_andOrCount hC d ℓ hd hℓ hn).trans
     (Nat.mul_le_mul_left 4 C.andOrCount_le_size)
 
-/-- The lower bound is not vacuous at depth two: for every `n` majority is computed by a circuit
-of depth at most two (its disjunctive normal form), and once `n ≥ 64 * ((p - 1) * ℓ) ^ 4` every
+/-- The lower bound is not vacuous at depth two.  For `ℓ ≥ 1` and `n ≥ 64 * ((p - 1) * ℓ) ^ 4`,
+some circuit of depth at most two computes majority (its disjunctive normal form), and every
 circuit of depth at most two computing majority has at least `2 ^ ℓ / 4` gates of type `AND` or
-`OR`. -/
+`OR`.  The existence half holds for every `n` by `Circuit.exists_eval_eq`; the bound holds only
+under the stated hypotheses. -/
 theorem majority_depth_two_circuits [Fact p.Prime] (n ℓ : ℕ) (hℓ : 1 ≤ ℓ)
     (hn : 64 * ((p - 1) * ℓ) ^ 4 ≤ n) :
     (∃ C : Circuit p n, C.depth ≤ 2 ∧ ∀ x, C.eval x = majority x) ∧

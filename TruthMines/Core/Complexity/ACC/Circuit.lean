@@ -20,8 +20,7 @@ wire may enter a gate several times.
 * `Gate`, `Dag`, `Circuit`: gates, gate DAGs and single-output circuits;
 * `Circuit.eval`: the Boolean function computed by a circuit;
 * `Circuit.size`: the number of gates;
-* `Circuit.andOrCount`: the number of `AND` and `OR` gates, the size measure of Smolensky's
-  theorem;
+* `Circuit.andOrCount`: the number of `AND` and `OR` gates;
 * `Circuit.depth`: the largest number of `AND`/`OR`/`MOD` gates on a path from an input to the
   output (negations are free);
 * `Dag.fanIn`: the largest fan-in of a gate.
