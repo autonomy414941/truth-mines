@@ -20,6 +20,9 @@ Write `d = k + 2`.  The statements proved here are:
   `3 d - 2` for unital algebras: it grows linearly in `d`.
 * `noncommutative_dimension`: the same statements for multilinear identities over an arbitrary
   field.
+* `exists_multilinear_identity_of_unital_nc`: a unital algebra of even dimension `d` satisfies a
+  non-zero multilinear identity of degree `d`, so for even `d` the unital hull needs dimension
+  at least `d + 1`.
 
 The lower bound is the alternating left-normed product
 `altLeftNormed K k = ∑ σ, sign σ • ((⋯((x_{σ 0} * x_{σ 1}) * x_{σ 2}) ⋯) * x_{σ k})` of degree
@@ -175,6 +178,33 @@ theorem altLeftNormed_eq_zero (K : Type*) [Field K] (k : ℕ) (A : Type*)
   rw [Fintype.card_fin] at h2
   omega
 
+/-- With a left identity as its first factor, a left-normed product is the left-normed product
+of the remaining factors. -/
+theorem lprod_of_left_identity {M : Type*} [Mul M] (one : M) (hone : ∀ a : M, one * a = a) :
+    ∀ (n : ℕ) (v : Fin (n + 1) → M), lprod one (n + 1) v = lprod (v 0) n (fun i => v i.succ)
+  | 0, v => by
+    rw [lprod_succ, lprod_zero, lprod_zero, hone]
+    rfl
+  | n + 1, v => by
+    rw [lprod_succ, lprod_of_left_identity one hone n, lprod_succ]
+    rfl
+
+/-- **Unital algebras of even dimension.**  Let `k` be odd.  In a unital algebra of dimension at
+most `k + 1` the alternating left-normed product of degree `k + 1` vanishes: it is the value of
+the alternating caterpillar of degree `k + 2` at `x = 1`. -/
+theorem altLeftNormed_eq_zero_of_unital (K : Type*) [Field K] (k : ℕ) (hk : Odd k) (A : Type*)
+    [NonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
+    [FiniteDimensional K A] (hA : Module.finrank K A ≤ k + 1) (x : Fin (k + 1) → A) :
+    FreeNonUnitalNonAssocAlgebra.lift K x (altLeftNormed K k) = 0 := by
+  have h := altCaterpillar_eq_zero_of_unital K k hk A 1 mul_one hA
+    (Fin.cons (α := fun _ => A) 1 x)
+  rw [lift_altCaterpillar] at h
+  rw [lift_altLeftNormed]
+  refine Eq.trans (Finset.sum_congr rfl fun σ _ => ?_) h
+  rw [Fin.cons_zero]
+  simp only [Fin.cons_succ]
+  rw [lprod_of_left_identity (1 : A) one_mul]
+
 /-! ### Main statements -/
 
 /-- **Lower bound.**  Every algebra of dimension at most `k` over a field (no commutativity or
@@ -187,6 +217,18 @@ theorem exists_multilinear_identity_of_finrank_le_nc (K : Type*) [Field K] (k : 
       ∀ x : Fin (k + 1) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0 :=
   ⟨altLeftNormed K k, isMultilinear_altLeftNormed K k, altLeftNormed_ne_zero K k,
     altLeftNormed_eq_zero K k A hA⟩
+
+/-- **Lower bound for unital algebras of even dimension.**  Let `k` be odd.  Every unital
+`K`-algebra of dimension at most `k + 1` (no commutativity or associativity is assumed) satisfies
+a non-zero multilinear identity of degree `k + 1` of the free non-associative algebra.  So for
+even `d` a unital algebra without identities of degree `≤ d` has dimension at least `d + 1`. -/
+theorem exists_multilinear_identity_of_unital_nc (K : Type*) [Field K] (k : ℕ) (hk : Odd k)
+    (A : Type*) [NonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
+    [FiniteDimensional K A] (hA : Module.finrank K A ≤ k + 1) :
+    ∃ f : FreeNonUnitalNonAssocAlgebra K (Fin (k + 1)), IsMultilinear f ∧ f ≠ 0 ∧
+      ∀ x : Fin (k + 1) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0 :=
+  ⟨altLeftNormed K k, isMultilinear_altLeftNormed K k, altLeftNormed_ne_zero K k,
+    altLeftNormed_eq_zero_of_unital K k hk A hA⟩
 
 /-- **Non-commutative identities: the minimal dimension is between `d` and `3 (d - 1)`**, where
 `d = k + 2`.
