@@ -280,15 +280,8 @@ theorem lorentzian_isometries_agree_of_first_jet (G:LorentzianMetric I₄ M) (H:
   rwa [c.left_inv qc] at qq
 
 
-/-- Equality of germs applies to the genuine tangent map, including its base point. -/
-theorem tangentMap_congr_germ {f g:M→N} {p:M} (ag:f=ᶠ[𝓝 p] g) (w:TangentSpace I₄ p) :
-    tangentMap I₄ I₄ f ⟨p,w⟩=tangentMap I₄ I₄ g ⟨p,w⟩ :=by
-  have atp:f p=g p:=ag.self_of_nhds
-  refine TotalSpace.ext atp ?_
-  rw [tangentMap,atp,tangentMap,ag.mfderiv_eq (I:=I₄) (I':=I₄)]
-  rfl
-
-private theorem eq_of_push_in_chart (d:OpenPartialHomeomorph N Vec4)
+/-- One chart detects equality in the tangent bundle when the base points coincide. -/
+theorem eq_of_push_in_chart (d:OpenPartialHomeomorph N Vec4)
     (hd:d∈IsManifold.maximalAtlas I₄ ∞ N) {X Y:TangentBundle I₄ N}
     (base:X.1=Y.1) (hx:X.1∈d.source)
     (coord:mvfderiv I₄ d X.1 X.2=mvfderiv I₄ d Y.1 Y.2):X=Y:=by
@@ -362,7 +355,7 @@ theorem lorentzian_isometries_agree_on_connected [T2Space N]
       (smooth_push_coords c d hc hd K xc kd smk w)).1 he
     obtain ⟨q,ha,ne⟩:=(freq.and_eventually ev).exists
     exact ne (congrArg (fun X:TangentBundle I₄ N=>mvfderiv I₄ d X.1 X.2)
-      (tangentMap_congr_germ ha (AtlasChart.field c w q)))
+      (LorentzianMetric.tangentMap_congr_germ (I:=I₄) (J:=I₄) ha (AtlasChart.field c w q)))
   have all:=sc.subset_of_closure_inter_subset op ⟨p,ip,seed⟩ lim
   intro x xs
   have h:(F:M→N)=ᶠ[𝓝 x] (K:M→N):=all xs

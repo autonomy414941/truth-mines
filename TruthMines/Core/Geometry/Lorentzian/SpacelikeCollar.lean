@@ -114,25 +114,5 @@ theorem transverse_embedding_collar [FiniteDimensional ℝ E] [FiniteDimensional
     rw [eq]
     exact ⟨by simp [collar],(tangent_on_slice ((si.contDiffAt (oD.mem_nhds hy)).differentiableAt (by simp))
       ((sn.contDiffAt (oD.mem_nhds hy)).differentiableAt (by simp))).fderiv⟩
-/-- In a Lorentzian tangent model the unit, orthogonality and positivity
-conditions on a spacelike parametrization supply transversality, not an
-assumed coordinate change. -/
-theorem parametrized_spacelike_collar [FiniteDimensional ℝ E] [FiniteDimensional ℝ V]
-    (dim:Module.finrank ℝ (ℝ×E)=Module.finrank ℝ V)
-    {ι n:E→V} {D:Set E} (oD:IsOpen D) {p:E} (hp:p∈D)
-    (si:ContDiffOn ℝ ∞ ι D) (sn:ContDiffOn ℝ ∞ n D)
-    (B:V→L[ℝ]V→L[ℝ]ℝ) (unit:B (n p) (n p)= -1)
-    (orth:∀v:E,B (n p) (fderiv ℝ ι p v)=0)
-    (spacelike:∀v:E,v≠0→0<B (fderiv ℝ ι p v) (fderiv ℝ ι p v))
-    {U:Set V} (oU:IsOpen U) (ip:ι p∈U):
-    ∃e:OpenPartialHomeomorph (ℝ×E) V,(e:ℝ×E→V)=collar ι n ∧ (0,p)∈e.source ∧
-      e.target⊆U ∧ (∀q∈e.source,q.2∈D) ∧ ContDiffOn ℝ ∞ (e:ℝ×E→V) e.source ∧
-      ContDiffOn ℝ ∞ (e.symm:V→ℝ×E) e.target ∧
-      ∀y∈D, e (0,y)=ι y ∧ fderiv ℝ e (0,y)=collarTangent (fderiv ℝ ι y) (n y) :=by
-  apply transverse_embedding_collar dim oD hp si sn (B (n p)) (by rw [unit];norm_num) orth _ oU ip
-  intro v w eq
-  by_contra ne
-  have pos:=spacelike (v-w) (sub_ne_zero.2 ne)
-  rw [map_sub,eq,sub_self,map_zero] at pos
-  simp at pos
+
 end TruthMines.Core.Geometry.Lorentzian.SpacelikeCollar
