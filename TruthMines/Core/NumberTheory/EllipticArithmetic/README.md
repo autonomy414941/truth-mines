@@ -127,8 +127,8 @@ a finite logarithmic remainder there, and duplication at points with
 nonzero double uniquely characterize the existing normalized height. The
 remainder for this normalization is $-\log |\Delta|/12$. The existing
 weighted all-place height sum can be evaluated using any family of local
-functions satisfying these clauses. The quasi-parallelogram alternative
-(iii′) and the explicit local formulas of Theorem 18.3 are not asserted here.
+functions satisfying these clauses. This proof uses duplication, rather
+than the alternate quasi-parallelogram condition.
 [LocalReduction/CompactifiedAffineX.lean](LocalReduction/CompactifiedAffineX.lean)
 controls the reciprocal x-coordinate through properness of the affine projection;
 [LocalReduction/LocalPointArcs.lean](LocalReduction/LocalPointArcs.lean)
@@ -143,6 +143,21 @@ and [Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness
 use the proven metric comparison. Independently, the finite-place formal
 parameter is an isometry onto the open unit ball, as recorded by the chart
 modules above; those are geometric interfaces rather than height estimates.
+
+[Heights/LocalNeronQuasiParallelogram.lean](Heights/LocalNeronQuasiParallelogram.lean)
+proves the exact local quasi-parallelogram law (Silverman C.18.1(iii′)).
+The genuine addition–subtraction lift, applied twice to a symmetric pair,
+is homogeneous doubling in both factors. Comparing its even and odd orbits
+gives the correction $-\log|x(P)-x(Q)|+\log|\Delta|/6$ for actual points
+with $P,Q,P+Q,P-Q\ne O$.
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean)
+proves that the same analytic regularity plus this law is equivalent to
+the duplication characterization. The difference of candidates extends
+continuously over the identity; along suitable translates or multiples of a
+point its constant second difference vanishes by compact boundedness.
+The result applies over every finite and infinite number-field completion,
+without a model restriction, and preserves the existing weighted global sum.
+The explicit local formulas of Theorem 18.3 are separate.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
