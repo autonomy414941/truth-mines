@@ -17,6 +17,13 @@
 * [CurvatureBianchi.lean](CurvatureBianchi.lean) proves the algebraic first Bianchi identity on smooth germs. [CurvatureTensor.lean](CurvatureTensor.lean) obtains a continuous trilinear curvature tensor in each tangent fibre, proves its cyclic identity, and contracts it to a bilinear Ricci tensor. With the application's convention, `Ric(z,y) = tr (x ↦ R(x,y)z)`.
 * [The four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldCurvature.lean) recovers the original `riemann4` and `ricci4` components in every maximal-atlas chart of the intrinsic metric. [The Weyl–Papapetrou application](../../../BlackHoleUniqueness/IntrinsicWeylErnstRicci.lean) concludes that the whole bilinear Ricci tensor vanishes, not just a formal coordinate array.
 
+## Stationary axisymmetric reduction
+
+[Ernst/](Ernst/README.md) proves the weighted nonnegative Robinson–Mazur
+divergence identity for the axial norm and twist. It connects to the
+actual Weyl–Papapetrou Ricci equations and does not assume or establish
+the global black-hole boundary conditions.
+
 ## Differential Bianchi and curvature divergence
 
 * [ConnectionFormBianchi.lean](ConnectionFormBianchi.lean) computes the covariant exterior derivative of the true curvature of a smooth local connection form. The [native four-dimensional application](../../../BlackHoleUniqueness/DifferentialBianchi4.lean) proves both the non-vacuum once-contracted identity and the source-free vacuum equation.
