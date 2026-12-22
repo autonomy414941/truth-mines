@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.EuclideanMeasure
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.VacuumSpectrum
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -21,7 +22,6 @@ set_option autoImplicit false
 
 open Filter
 open scoped Topology NNReal
-
 
 open Filter
 open scoped Topology
@@ -64,8 +64,6 @@ theorem uniform_decay_passes {I H : Type*} [NormedAddCommGroup H]
     (tendsto_const_nhds.mul ((Real.continuous_exp.tendsto _).comp
       (tendsto_const_nhds.mul htime)))
   exact le_of_tendsto_of_tendsto ((continuous_norm.tendsto _).comp h) hR hdecay
-
-
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
@@ -127,7 +125,6 @@ theorem physical_gap_of_uniform_samples
     _ ≤ C * Real.exp (-m * (s : ℝ)) := h
     _ = _ := by rw [h_exponent, Real.exp_nat_mul]
 
-
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
@@ -181,7 +178,6 @@ theorem measured_limit_OS_gram
     E.inner_q (show E.positive from v) (show E.positive from w)
   rw [hEq]
   simpa only [ReflectionPositiveMeasure.inner_q] using hc v w
-
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
@@ -243,13 +239,7 @@ theorem centered_shifted_gram_limit (p : ∀ i, J → G i) (q : J → H)
   exact (shifted_gram_limit p q hGram hshift).sub
     (((continuous_star.tendsto _).comp (hGram Ω v)).mul (hGram Ω w))
 
-
-
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
-
-
-
-
 
 open Filter
 open scoped Topology NNReal
@@ -309,6 +299,123 @@ theorem timeTransfer_injective (t : ℝ≥0) :
   apply zero_of_fullTimeTransfer_zero P t
   rw [map_sub, h, sub_self]
 
+end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
+namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
+open Filter
+open scoped Topology
+
+private theorem centered_inner_expansion {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] (u v : V) :
+    inner ℂ (v - inner ℂ u v • u) (v - inner ℂ u v • u) =
+      (inner ℂ v v - inner ℂ u v * inner ℂ v u) -
+        star (inner ℂ u v) * (inner ℂ u v - inner ℂ u v * inner ℂ u u) := by
+  simp only [inner_sub_left, inner_smul_left, inner_sub_right, inner_smul_right]
+  change inner ℂ v v - star (inner ℂ u v) * inner ℂ u v -
+      inner ℂ u v * (inner ℂ v u - star (inner ℂ u v) * inner ℂ u u) = _
+  ring
+
+variable {I J : Type*} {l : Filter I}
+variable {G : I → Type*} [∀ i, NormedAddCommGroup (G i)] [∀ i, InnerProductSpace ℂ (G i)]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+/-- The vacuum-centered physical norm converges under the very same Gram
+limit. No subtraction of Euclidean vectors living on different measure
+spaces or of vectors after separately constructed quotients is used. -/
+theorem centered_gram_norm_limit (p : ∀ i, J → G i) (q : J → H)
+    (hGram : ∀ v w : J, Tendsto (fun i => inner ℂ (p i v) (p i w)) l
+      (𝓝 (inner ℂ (q v) (q w))))
+    (Ω x : J) :
+    Tendsto (fun i => ‖p i x - (inner ℂ (p i Ω) (p i x)) • p i Ω‖) l
+      (𝓝 ‖q x - (inner ℂ (q Ω) (q x)) • q Ω‖) := by
+  let v (i : I) := p i x - (inner ℂ (p i Ω) (p i x)) • p i Ω
+  let w := q x - (inner ℂ (q Ω) (q x)) • q Ω
+  have hconj := (continuous_star.tendsto _).comp (hGram Ω x)
+  have hC := ((hGram x x).sub ((hGram Ω x).mul (hGram x Ω))).sub
+    (hconj.mul ((hGram Ω x).sub ((hGram Ω x).mul (hGram Ω Ω))))
+  have hinner : Tendsto (fun i => inner ℂ (v i) (v i)) l (𝓝 (inner ℂ w w)) := by
+    have hF : (fun i => inner ℂ (v i) (v i)) = _ :=
+      funext fun i => centered_inner_expansion (p i Ω) (p i x)
+    rw [hF, show inner ℂ w w = _ from centered_inner_expansion (q Ω) (q x)]
+    exact hC
+  have h := (Real.continuous_sqrt.tendsto (inner ℂ w w).re).comp
+    ((Complex.continuous_re.tendsto (inner ℂ w w)).comp hinner)
+  change Tendsto (fun i => Real.sqrt (inner ℂ (v i) (v i)).re) l
+    (𝓝 (Real.sqrt (inner ℂ w w).re)) at h
+  have hF : (fun i => Real.sqrt (inner ℂ (v i) (v i)).re) = fun i => ‖v i‖ :=
+    funext fun i => sqrt_inner_re (v i)
+  rw [hF, sqrt_inner_re w] at h
+  exact h
+
+end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
+open Filter
+open scoped Topology NNReal
+namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
+private theorem tendsto_exponential_secant (m : ℝ) :
+    Tendsto (fun t : ℝ => (1 - Real.exp (-m * t)) / t) (𝓝[>] 0) (𝓝 m) := by
+  have ht : HasDerivAt (fun t : ℝ => -m * t) (-m) 0 := by
+    simpa using (hasDerivAt_id (0 : ℝ)).const_mul (-m)
+  have he : HasDerivAt (fun t : ℝ => Real.exp (-m * t)) (-m) 0 := by
+    simpa using ht.exp
+  have h : HasDerivAt (fun t : ℝ => 1 - Real.exp (-m * t)) m 0 := by
+    change HasDerivAt ((fun _ : ℝ => (1 : ℝ)) - fun t : ℝ => Real.exp (-m * t)) m 0
+    simpa only [zero_sub, neg_neg] using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub he
+  simpa [div_eq_inv_mul] using h.tendsto_slope_zero_right
+
+/-- Infinitesimal form of the same physical lower bound. The domain test
+is the strong right derivative of the true transfer flow; neither an
+eigenbasis nor a bounded Hamiltonian is assumed. -/
+theorem energy_form_bound_of_all_time_spectrum
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (T : ℝ≥0 → H →L[ℂ] H) (positive : ∀ t, (T t).IsPositive)
+    (Ω : H) (hΩ : ∀ t, T t Ω = Ω) (m : ℝ)
+    (hspec : ∀ t : ℝ≥0,
+      spectrum ℝ (vacuumRestriction (T t) Ω) ⊆ Set.Icc 0 (Real.exp (-m * (t : ℝ))))
+    (x : vacuumOrthogonal Ω) (y : H)
+    (hd : Tendsto (fun t : ℝ => ((t⁻¹ : ℝ) : ℂ) • ((x : H) - T t.toNNReal (x : H)))
+      (𝓝[>] 0) (𝓝 y)) :
+    m * ‖(x : H)‖ ^ 2 ≤ (inner ℂ (x : H) y).re := by
+  let x₀ := (x : H)
+  let F : Filter ℝ := 𝓝[>] 0
+  have hL : Tendsto (fun t : ℝ => (1 - Real.exp (-m * t)) / t * ‖x₀‖ ^ 2) F
+      (𝓝 (m * ‖x₀‖ ^ 2)) :=
+    (tendsto_exponential_secant m).mul_const _
+  have hc : Continuous (fun z : H => (inner ℂ x₀ z).re) :=
+    Complex.continuous_re.comp (continuous_const.inner continuous_id)
+  have hR := (hc.tendsto y).comp hd
+  apply le_of_tendsto_of_tendsto hL hR
+  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with t ht
+  have ht : 0 < t := ht
+  let s := t.toNNReal
+  have hs : (s : ℝ) = t := Real.coe_toNNReal _ ht.le
+  let U := vacuumRestriction (T s) Ω
+  have hU : ‖U‖ ≤ Real.exp (-m * t) := by
+    have hpos := (positive s).orthogonalProjectionOnto_comp (vacuumOrthogonal Ω)
+    have h := (real_spectrum_subset_iff_norm_le U hpos (Real.exp_pos (-m * (s : ℝ))).le).mp (hspec s)
+    simpa only [hs] using h
+  have hTV : ‖T s x₀‖ ≤ Real.exp (-m * t) * ‖x₀‖ := by
+    have he : (U x : H) = T s x₀ :=
+      vacuumRestriction_apply_coe (T s) (positive s).isSelfAdjoint Ω (hΩ s) x
+    rw [← he]
+    exact (U.le_opNorm x).trans (mul_le_mul_of_nonneg_right hU (norm_nonneg x))
+  have hCorr : (inner ℂ x₀ (T s x₀)).re ≤ Real.exp (-m * t) * ‖x₀‖ ^ 2 := by
+    calc
+      _ ≤ ‖inner ℂ x₀ (T s x₀)‖ := Complex.re_le_norm _
+      _ ≤ ‖x₀‖ * ‖T s x₀‖ := norm_inner_le_norm _ _
+      _ ≤ ‖x₀‖ * (Real.exp (-m * t) * ‖x₀‖) := mul_le_mul_of_nonneg_left hTV (norm_nonneg _)
+      _ = _ := by ring
+  change (1 - Real.exp (-m * t)) / t * ‖x₀‖ ^ 2 ≤
+    (inner ℂ x₀ (((t⁻¹ : ℝ) : ℂ) • (x₀ - T s x₀))).re
+  have hx := inner_self_eq_norm_sq (𝕜 := ℂ) x₀
+  change (inner ℂ x₀ x₀).re = ‖x₀‖ ^ 2 at hx
+  rw [inner_smul_right, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+    inner_sub_right, Complex.sub_re, hx]
+  rw [div_eq_inv_mul, mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr ht.le)
+  nlinarith only [hCorr]
 
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
