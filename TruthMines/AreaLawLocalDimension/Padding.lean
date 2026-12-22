@@ -35,8 +35,9 @@ def wordSplit : SpinWord (fun _ : Fin m => D) ≃ SpinWord d × Aux d D where
   left_inv y := by funext t; simp
   right_inv p := by simp
 
-theorem wordSplit_eq_iff {y y' : SpinWord (fun _ : Fin m => D)} {t : Fin m} : y t = y' t ↔
-    (wordSplit hD y).1 t = (wordSplit hD y').1 t ∧ (wordSplit hD y).2 t = (wordSplit hD y').2 t := by
+theorem wordSplit_eq_iff {y y' : SpinWord (fun _ : Fin m => D)} {t : Fin m} :
+    y t = y' t ↔ (wordSplit hD y).1 t = (wordSplit hD y').1 t ∧
+      (wordSplit hD y).2 t = (wordSplit hD y').2 t := by
   rw [← (siteSplit hD t).injective.eq_iff, Prod.ext_iff]
   rfl
 
@@ -122,8 +123,8 @@ theorem supportedOn_padTerm {X : Finset (Fin m)} {A : SpinOp d} (hA : SupportedO
     split_ifs with h h'
     · exact supportedOn_apply_congr hA (fun i hi => (h1 i hi).1) (fun i hi => (h2 i hi).1)
         (fun i hi => (h3 i hi).1) fun i hi => (h4 i hi).1
-    · exact supportedOn_apply_congr (supportedOn_one X) (fun i hi => (h1 i hi).1) (fun i hi => (h2 i hi).1)
-        (fun i hi => (h3 i hi).1) fun i hi => (h4 i hi).1
+    · exact supportedOn_apply_congr (supportedOn_one X) (fun i hi => (h1 i hi).1)
+        (fun i hi => (h2 i hi).1) (fun i hi => (h3 i hi).1) fun i hi => (h4 i hi).1
     · rfl
 
 /-- The padded vector: the original vector with all auxiliary registers in their first state. -/

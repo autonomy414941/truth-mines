@@ -97,8 +97,8 @@ theorem isFlow_Lm (a : Fin n) (t : Fin (2 * n)) (h : a.val ≤ t.val) :
 
 theorem isFlow_Rm (t : Fin (2 * n)) (b : Fin n) (h : t.val ≤ n + b.val) :
     IsFlow (q := q) (Rm (q := q) t b h) (fun w c => c.1.rres t b w) :=
-  ⟨fun c => Subtype.ext (Arr.rmv_zero t b c.1), fun w w' c => Subtype.ext (Arr.rmv_add t b w w' c.1),
-    fun w w' c => Arr.rres_add t b w w' c.1⟩
+  ⟨fun c => Subtype.ext (Arr.rmv_zero t b c.1),
+    fun w w' c => Subtype.ext (Arr.rmv_add t b w w' c.1), fun w w' c => Arr.rres_add t b w w' c.1⟩
 
 theorem isFlow_Sm (t t' : Fin (2 * n)) (h : t < t') :
     IsFlow (q := q) (Sm (q := q) t t' h) (fun _ _ => 0) :=

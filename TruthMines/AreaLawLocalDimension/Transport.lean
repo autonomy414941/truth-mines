@@ -25,7 +25,8 @@ theorem pull_injective : Function.Injective (pull e) := by
   have := congrArg (fun f : EuclideanSpace ℂ C => f (e.symm x)) h
   simpa [pull_apply] using this
 
-theorem inner_pull [Fintype C] [Fintype W] (v w : W → ℂ) : ⟪pull e v, pull e w⟫_ℂ = star v ⬝ᵥ w := by
+theorem inner_pull [Fintype C] [Fintype W] (v w : W → ℂ) :
+    ⟪pull e v, pull e w⟫_ℂ = star v ⬝ᵥ w := by
   rw [PiLp.inner_apply, dotProduct, ← Equiv.sum_comp e]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [RCLike.inner_apply, mul_comm]
@@ -36,7 +37,8 @@ theorem norm_sq_pull [Fintype C] [Fintype W] (v : W → ℂ) : ‖pull e v‖ ^ 
   rfl
 
 /-- The operator of a matrix in relabelled coordinates. -/
-noncomputable def matOp [Fintype W] (A : Matrix W W ℂ) : EuclideanSpace ℂ C →ₗ[ℂ] EuclideanSpace ℂ C where
+noncomputable def matOp [Fintype W] (A : Matrix W W ℂ) :
+    EuclideanSpace ℂ C →ₗ[ℂ] EuclideanSpace ℂ C where
   toFun f := pull e (A *ᵥ fun x => f (e.symm x))
   map_add' f g := by
     rw [← map_add, ← Matrix.mulVec_add]
@@ -45,14 +47,15 @@ noncomputable def matOp [Fintype W] (A : Matrix W W ℂ) : EuclideanSpace ℂ C 
     rw [RingHom.id_apply, ← map_smul, ← Matrix.mulVec_smul]
     rfl
 
-theorem matOp_pull [Fintype W] (A : Matrix W W ℂ) (v : W → ℂ) : matOp e A (pull e v) = pull e (A *ᵥ v) := by
+theorem matOp_pull [Fintype W] (A : Matrix W W ℂ) (v : W → ℂ) :
+    matOp e A (pull e v) = pull e (A *ᵥ v) := by
   change pull e (A *ᵥ fun x => pull e v (e.symm x)) = pull e (A *ᵥ v)
   congr 2
   funext x
   simp [pull_apply]
 
-theorem isProj_matOp [Fintype C] [Fintype W] {A : Matrix W W ℂ} (hA : A.IsHermitian) (hA' : A * A = A) :
-    IsProj (matOp e A) where
+theorem isProj_matOp [Fintype C] [Fintype W] {A : Matrix W W ℂ} (hA : A.IsHermitian)
+    (hA' : A * A = A) : IsProj (matOp e A) where
   symm f g := by
     rw [← pull_symm e f, ← pull_symm e g, matOp_pull, matOp_pull, inner_pull, inner_pull,
       Matrix.star_mulVec, hA.eq, Matrix.dotProduct_mulVec]
@@ -76,7 +79,8 @@ theorem isHermitian_opMat [Fintype C] (hT : IsProj T) : (opMat e T).IsHermitian 
     map_one, one_mul, one_mul] at h
   exact h
 
-theorem opMat_mul_self [Fintype C] [Fintype W] [DecidableEq W] (hT : IsProj T) : opMat e T * opMat e T = opMat e T := by
+theorem opMat_mul_self [Fintype C] [Fintype W] [DecidableEq W] (hT : IsProj T) :
+    opMat e T * opMat e T = opMat e T := by
   refine Matrix.ext_of_mulVec_single fun x => ?_
   apply pull_injective e
   rw [← Matrix.mulVec_mulVec, pull_opMat, pull_opMat, hT.idem]

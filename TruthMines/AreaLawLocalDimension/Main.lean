@@ -10,6 +10,18 @@ import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # The one-dimensional area law is at least quadratic in the logarithm of the local dimension
+
+Arad, Landau and Vazirani (arXiv:1111.2970) name a possible route to higher dimensions: improve
+the entropy bound for gapped frustration-free chains to a bound linear in `log d`, or of order
+`(log d) ^ (2 - δ)`, where `d` is the dimension of a site.  The first would imply an area law in
+all dimensions, the second a subvolume law in low dimensions.  Both are impossible.
+
+* `exists_chain`: chains of `2 n` sites of dimension `q ^ (4 n)` with a gap that depends only on
+  `q` and entropy `n ^ 2 log q` at the middle cut.
+* `exists_entropy_eq_sq`: the case `q = 257`, with gap at least `1 / 4` and entropy
+  `(log d) ^ 2 / (16 log 257)`.
+* `no_subquadratic_area_law`: no bound of order `(log d) ^ (2 - δ)` holds for chains with gap at
+  least `1 / 4`.
 -/
 
 @[expose] public section

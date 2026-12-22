@@ -67,7 +67,8 @@ theorem psum_last (f : Fin m → R) {t : Fin m} (h : ∀ x, t < x → f x = 0) :
 def cub (u v y : Fin m → R) (i : R) : R := ∑ t, v t * y t * (i - psum (fun x => u x * y x) t)
 
 theorem cub_shear (u v y : Fin m → R) (i s : R) {t t' : Fin m} (h : t.val + 1 = t'.val) :
-    cub (fun x => u x - if t' = x then u t * s else 0) (fun x => v x - if t' = x then v t * s else 0)
+    cub (fun x => u x - if t' = x then u t * s else 0)
+        (fun x => v x - if t' = x then v t * s else 0)
         (fun x => y x + if t = x then s * y t' else 0) i - cub u v y i
       = s * v t * y t' * (u t' * y t' - u t * y t - s * u t * y t') := by
   have hne : t ≠ t' := fun h' => by rw [h'] at h; omega
@@ -159,8 +160,8 @@ def gauge (r : Arr q n) : ZMod q :=
 
 /-- The phase of a shear is computed from its two sites. -/
 theorem gauge_smv (r : Arr q n) (s : ZMod q) {t t' : Fin (2 * n)} (h : t.val + 1 = t'.val) :
-    (smv t t' s r).gauge - r.gauge = ∑ a, ∑ b,
-      s * r.V a t * r.Y t' b * (r.U a t' * r.Y t' b - r.U a t * r.Y t b - s * r.U a t * r.Y t' b) := by
+    (smv t t' s r).gauge - r.gauge = ∑ a, ∑ b, s * r.V a t * r.Y t' b *
+      (r.U a t' * r.Y t' b - r.U a t * r.Y t b - s * r.U a t * r.Y t' b) := by
   simp only [gauge, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
   rw [← cub_shear (r.U a) (r.V a) (fun t => r.Y t b) (r.I a b) s h]

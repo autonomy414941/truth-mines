@@ -117,11 +117,6 @@ theorem wordFun_eq_iff {c c' : Conf q n} {t : Fin (2 * n)} :
     wordFun c t = wordFun c' t ↔ siteData t c.1 = siteData t c'.1 := by
   exact (Fintype.equivFin (Site q n t)).injective.eq_iff.trans Subtype.mk_eq_mk
 
-theorem fin_cases_half (t : Fin (2 * n)) : (∃ a : Fin n, t = lft a) ∨ ∃ b : Fin n, t = rgt b := by
-  by_cases h : t.val < n
-  · exact Or.inl ⟨⟨t, h⟩, rfl⟩
-  · exact Or.inr ⟨⟨t - n, by omega⟩, Fin.ext (by simp only [rgt]; omega)⟩
-
 theorem wordFun_bijective : Function.Bijective (wordFun (q := q) (n := n)) := by
   constructor
   · intro c c' h

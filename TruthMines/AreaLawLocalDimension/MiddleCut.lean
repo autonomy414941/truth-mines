@@ -86,8 +86,9 @@ def rightPhase (r : Arr q n) : ZMod q := ∑ a, ∑ b, ∑ t : Fin (2 * n), if t
 
 theorem defect_eq (r : Arr q n) : r.defect = r.leftPart - r.rightPart := by
   ext a b
-  have h : ∑ t, r.U a t * r.Y t b = (∑ t : Fin (2 * n), if t.val < n then r.U a t * r.Y t b else 0) +
-      ∑ t : Fin (2 * n), if t.val < n then 0 else r.U a t * r.Y t b := by
+  have h : ∑ t, r.U a t * r.Y t b =
+      (∑ t : Fin (2 * n), if t.val < n then r.U a t * r.Y t b else 0) +
+        ∑ t : Fin (2 * n), if t.val < n then 0 else r.U a t * r.Y t b := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun t _ => by split_ifs <;> simp
   rw [defect, Matrix.sub_apply, Matrix.sub_apply, Matrix.sub_apply, Matrix.mul_apply, leftPart,
@@ -112,7 +113,8 @@ theorem gauge_eq {r : Arr q n} (h : r.defect = 0) : r.gauge = r.leftPhase + r.ri
   · rw [zero_add, h1, h2]
     ring
 
-theorem left_congr {r r' : Arr q n} (h : ∀ t : Fin (2 * n), t.val < n → siteData t r = siteData t r') :
+theorem left_congr {r r' : Arr q n}
+    (h : ∀ t : Fin (2 * n), t.val < n → siteData t r = siteData t r') :
     r.leftPart = r'.leftPart ∧ r.leftPhase = r'.leftPhase := by
   have h' := fun t ht => siteData_eq_iff.mp (h t ht)
   have hI : ∀ a b, r.I a b = r'.I a b := fun a b => (h' (lft a) a.2).2.2.2.1 a rfl b

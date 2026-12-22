@@ -141,7 +141,7 @@ theorem angle_bound_aux {p r : E →ₗ[ℂ] E} (hp : IsProj p) (hr : IsProj r) 
   rw [this] at key
   linarith
 
-/-- Two projections with a common center `z` on which they commute, and with a fixed angle off it. -/
+/-- Two projections with a common center `z` on which they commute, and a fixed angle off it. -/
 theorem angle_bound {p r z : E →ₗ[ℂ] E} (hp : IsProj p) (hr : IsProj r) (hz : IsProj z)
     (hzp : ∀ x, z (p x) = p (z x)) (hzr : ∀ x, z (r x) = r (z x))
     (hcomm : ∀ x, z x = x → p (r x) = r (p x)) {ε : ℝ} (hε : 0 ≤ ε)
