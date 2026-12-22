@@ -80,6 +80,32 @@ private theorem projected_velocity_derivative (F : M → Vec4) (p : M)
   rw [L.fderiv]
   rfl
 
+/-- For an arbitrary differentiable tangent field, the genuine covariant
+derivative in a coordinate direction has the ordinary component derivative
+plus the physical Christoffel action. This single rule is used for both the
+curvature and its covariant derivative. -/
+theorem covariant_action_chart_component (g : PseudoRiemannianMetric I₄ M)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
+    (hg : g.Compatible D) (ht : D.torsion = 0)
+    (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
+    {p : M} (hp : p ∈ c.source) (Y : PseudoRiemannianMetric.TangentField I₄ M)
+    (hY : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (Y q)) p)
+    (i k : Fin 4) :
+    (mvfderiv I₄ c p (D Y p (AtlasChart.field c (basisVec4 i) p))) k =
+      mvfderiv I₄ (fun q => AtlasConnection.coordinateVelocity c Y q k) p
+        (AtlasChart.field c (basisVec4 i) p) +
+      ∑ j : Fin 4, christoffel4 (metricInChart4 g c) (c p) k i j *
+        AtlasConnection.coordinateVelocity c Y p j := by
+  let F := AtlasConnection.coordinateVelocity c Y
+  let L : Vec4 →L[ℝ] ℝ := EuclideanSpace.proj k
+  have hF := AtlasConnection.coordinateVelocity_mdifferentiable c hc hp Y hY
+  have h := congrArg L (push_covariant_action g D hg ht c hc hp Y hY (basisVec4 i))
+  rw [map_add] at h
+  calc
+    _ = (mvfderiv I₄ F p (AtlasChart.field c (basisVec4 i) p)) k +
+        (symbolMap4 g c p (F p) (basisVec4 i)) k := h
+    _ = _ := by rw [projected_velocity_derivative F p hF _ k,symbolMap4_direction_basis]
+
 private theorem chart_derivative_connection_component (g : PseudoRiemannianMetric I₄ M)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hg : g.Compatible D) (ht : D.torsion = 0)
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M) {p : M} (hp : p ∈ c.source)
@@ -112,22 +138,18 @@ private theorem iterated_frame_connection_component (g : PseudoRiemannianMetric 
   have hW : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (W q)) p :=
     ((along_smooth_on_open g D hg ht c.open_source (s ν) (s ρ) (hs ν) (hs ρ) p hp).contMDiffAt
       (c.open_source.mem_nhds hp)).mdifferentiableAt (by simp)
-  let proj : Vec4 →L[ℝ] ℝ := EuclideanSpace.proj σ
-  let F := AtlasConnection.coordinateVelocity c W
-  have hF : MDifferentiableAt I₄ I₄ F p := AtlasConnection.coordinateVelocity_mdifferentiable c hc hp W hW
-  have hproj := congrArg proj (push_covariant_action g D hg ht c hc hp W hW (basisVec4 μ))
-  rw [map_add] at hproj
-  calc
-    _ = (mvfderiv I₄ F p (s μ p)) σ + (symbolMap4 g c p (F p) (basisVec4 μ)) σ := hproj
-    _ = _ := by
-      rw [projected_velocity_derivative F p hF (s μ p) σ,symbolMap4_direction_basis]
-      change mvfderiv I₄ (fun q => connectionComponent4 D c q σ ν ρ) p (AtlasChart.field c (basisVec4 μ) p) + _ = _
-      rw [chart_derivative_connection_component g D hg ht c hc hp μ ν ρ σ]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro a _
-      change _ * connectionComponent4 D c p a ν ρ = _
-      rw [connectionComponent4_eq_christoffel4 g D hg ht c hc hp]
+  rw [show (mvfderiv I₄ c p (along D (s μ) W p)) σ =
+      mvfderiv I₄ (fun q => AtlasConnection.coordinateVelocity c W q σ) p (s μ p) +
+      ∑ a : Fin 4, christoffel4 (metricInChart4 g c) (c p) σ μ a *
+        AtlasConnection.coordinateVelocity c W p a from
+    covariant_action_chart_component g D hg ht c hc hp W hW μ σ]
+  change mvfderiv I₄ (fun q => connectionComponent4 D c q σ ν ρ) p (AtlasChart.field c (basisVec4 μ) p) + _ = _
+  rw [chart_derivative_connection_component g D hg ht c hc hp μ ν ρ σ]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro a _
+  change _ * connectionComponent4 D c p a ν ρ = _
+  rw [connectionComponent4_eq_christoffel4 g D hg ht c hc hp]
 
 /-- Real chart components of the intrinsic curvature operator, with the exact
 application convention R^σ_{ρμν}, not its negative. -/

@@ -17,6 +17,11 @@
 * [CurvatureBianchi.lean](CurvatureBianchi.lean) proves the algebraic first Bianchi identity on smooth germs. [CurvatureTensor.lean](CurvatureTensor.lean) obtains a continuous trilinear curvature tensor in each tangent fibre, proves its cyclic identity, and contracts it to a bilinear Ricci tensor. With the application's convention, `Ric(z,y) = tr (x ↦ R(x,y)z)`.
 * [The four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldCurvature.lean) recovers the original `riemann4` and `ricci4` components in every maximal-atlas chart of the intrinsic metric. [The Weyl–Papapetrou application](../../../BlackHoleUniqueness/IntrinsicWeylErnstRicci.lean) concludes that the whole bilinear Ricci tensor vanishes, not just a formal coordinate array.
 
+## Differential Bianchi and curvature divergence
+
+* [ConnectionFormBianchi.lean](ConnectionFormBianchi.lean) computes the covariant exterior derivative of the true curvature of a smooth local connection form. The [native four-dimensional application](../../../BlackHoleUniqueness/DifferentialBianchi4.lean) proves both the non-vacuum once-contracted identity and the source-free vacuum equation.
+* [CurvatureDivergence.lean](CurvatureDivergence.lean) takes the basis-independent trace of the genuine differentiated Riemann tensor. The [component comparison](../../../BlackHoleUniqueness/ManifoldCurvatureDerivative.lean) uses the same Levi–Civita connection in all four index corrections; [tensoriality](CurvatureDerivativeTensorial.lean) extends the conclusion to arbitrary smooth field germs. The [vacuum theorem](../../../BlackHoleUniqueness/ManifoldVacuumBianchi.lean) is a curvature-divergence equation, not yet the conservation of the quadratic Bel–Robinson tensor.
+
 ## Signed Lorentzian vacuum realization
 
 * [TimelikeFrame.lean](TimelikeFrame.lean) derives the positive orthogonal complement from a coordinate frame, without assuming an existing Lorentzian metric. The converse reuses the prescribed unit observer basis in [BelRobinsonObserver.lean](BelRobinsonObserver.lean). [The dimension-four signature comparison](../../../BlackHoleUniqueness/IntrinsicSignature.lean) constructs the actual intrinsic index-one witness from a coordinate certificate and recovers the complete matrix criterion in every basis.
