@@ -306,12 +306,26 @@ entire free coordinate residue disk and preserves distances in either
 unit-Jacobian direction. The proof factors the secant poles through a
 denominator with unit norm, so it works in residue characteristics 2 and 3.
 
+[LocalReduction/FormalDiscSubgroup.lean](LocalReduction/FormalDiscSubgroup.lean)
+constructs the actual identity reduction subgroup, with translation isometric
+in the native parameter for every prime. The auxiliary affine point is taken
+in the completed algebraic closure, so the proof also covers curves with no
+smooth affine point over the original residue field.
+[LocalReduction/SmoothReductionGroup.lean](LocalReduction/SmoothReductionGroup.lean)
+proves additivity of the native specialization relation and constructs the
+actual smooth reduction subgroup.
+[LocalReduction/FormalDiscFiniteIndex.lean](LocalReduction/FormalDiscFiniteIndex.lean)
+proves finiteness of the quotient by the identity residue subgroup using the
+compact integral affine locus, including lifts of singular special points.
+
 [LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) specifies
 the remaining local comparison over all `ℚ_[p]`. The ambient Borel structure
 comes from the native affine chart and the Borel singleton at infinity, not
 from the integral residue atlas. The target asks for a finite invariant
 measure whose restriction is the existing atlas gauge, and for the total
 mass to be the actual smooth-reduction subgroup index times the local Euler
-value. `PadicTamagawaHaarNormalization` is an **unproved target proposition**,
+value. Measurability of all translations and the measurable embedding of
+the full smooth residue atlas into the ambient point space are proved.
+`PadicTamagawaHaarNormalization` is an **unproved target proposition**,
 not a theorem. This does not claim the Tamagawa index algorithm or the BSD
 leading-coefficient formula.

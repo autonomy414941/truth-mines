@@ -160,7 +160,6 @@ private theorem affine_add_coordinates_of_infinity_unit (W : WeierstrassCurve K)
   linear_combination hD
 
 
-
 end Algebra
 
 section Metric
@@ -418,7 +417,6 @@ private theorem formalDiscW_eq_t_cube_mul_formalDiscUnit (W : WeierstrassCurve K
   exact (formalW_existsUnique W hW ht).unique (formalDiscW_spec W hW ht) ⟨hn, hf⟩
 
 
-
 omit [CompleteSpace K] in
 private theorem secantDen_norm_one {x t u : K}
     (hx : ‖x‖ ≤ 1) (ht : t ∈ SmallDisc) (hu : ‖u‖ ≤ 1) :
@@ -498,7 +496,6 @@ private theorem translatedAffineSteps_isometries (W : WeierstrassCurve K) (hW : 
     rw [show 3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y = -affineGradientX W x y by
       unfold affineGradientX; ring, norm_neg]
     exact h
-
 
 
 /-- The unit-coordinate formulas evaluate Mathlib's actual translation by an
@@ -584,7 +581,6 @@ private theorem native_add_formal_unit_coordinates (W : WeierstrassCurve K) [W.I
     rw [Affine.Point.add_some hne']
     simp only [Affine.Point.some.injEq]
     exact ⟨hX, hY⟩
-
 
 
 /-- A scalar unit step plus an integral Lipschitz error is onto the open
@@ -673,7 +669,6 @@ private theorem translatedAffineSteps_surjective (W : WeierstrassCurve K) (hW : 
     exact ⟨t, ht, by rw [he]; abel⟩
 
 
-
 open TruthMines.Core.NumberTheory.Arith.Local (integers mem_integers residue_eq_zero_iff_norm)
 
 /-- Translation of the identity residue disk by an integral affine point is
@@ -685,6 +680,7 @@ theorem exists_nativeAffineTranslateFormalDisc (W : WeierstrassCurve K) [W.IsEll
     (hP : W.toAffine.Nonsingular x y) :
     ∃ X Y : K → K,
       X 0 = x ∧ Y 0 = y ∧
+      (∀ t : K, ‖t‖ < 1 → ‖X t - x‖ ≤ ‖t‖ ∧ ‖Y t - y‖ ≤ ‖t‖) ∧
       (∀ Q : W.toAffine.Point, nativeProjectiveSpecializesInfinity W Q →
         ∃ hR : W.toAffine.Nonsingular (X (nativeZ W Q)) (Y (nativeZ W Q)),
           Affine.Point.some x y hP + Q =
@@ -708,7 +704,17 @@ theorem exists_nativeAffineTranslateFormalDisc (W : WeierstrassCurve K) [W.IsEll
     exact (nativeSpecializationKernel_parameter W T hT).exists
   obtain ⟨hX₁, hY₁⟩ := translatedAffineSteps_isometries W hW hx hy
   obtain ⟨hX₂, hY₂⟩ := translatedAffineSteps_surjective W hW hx hy
-  refine ⟨X, Y, by simp [X], by simp [Y], native_add_formal_unit_coordinates W hW hx hP, ?_, ?_⟩
+  obtain ⟨hDX, hDY⟩ := secantSteps_integralLip W hW hx hy (formalDiscUnit_integralLip W hW)
+  refine ⟨X, Y, by simp [X], by simp [Y], ?_,
+    native_add_formal_unit_coordinates W hW hx hP, ?_, ?_⟩
+  · intro t ht
+    constructor
+    · rw [show X t - x = t * translatedXStep W x y t (formalDiscUnit W hW t) by
+        dsimp only [X]; abel, norm_mul]
+      exact mul_le_of_le_one_right (norm_nonneg _) (hDX.norm_le t ht)
+    · rw [show Y t - y = t * translatedYStep W x y t (formalDiscUnit W hW t) by
+        dsimp only [Y]; abel, norm_mul]
+      exact mul_le_of_le_one_right (norm_nonneg _) (hDY.norm_le t ht)
   · intro h
     refine ⟨fun t s ht hs => hX₁ h t ht s hs, fun v hv => ?_⟩
     obtain ⟨t, ht, he⟩ := hX₂ h v hv
