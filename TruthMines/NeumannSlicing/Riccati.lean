@@ -99,6 +99,7 @@ private lemma diagOp_inner {n : ℕ} (u : OrthonormalBasis (Fin n) ℂ E) (l : F
     simp [hj.symm]
   · simp
 
+omit [FiniteDimensional ℂ E] in
 private lemma diagOp_symm {n : ℕ} (u : OrthonormalBasis (Fin n) ℂ E) (l : Fin n → ℝ) :
     (diagOp u l).IsSymmetric := by
   intro x y
@@ -108,6 +109,7 @@ private lemma diagOp_symm {n : ℕ} (u : OrthonormalBasis (Fin n) ℂ E) (l : Fi
     Complex.conj_ofReal]
   ring
 
+omit [FiniteDimensional ℂ E] in
 private lemma diagOp_form {n : ℕ} (u : OrthonormalBasis (Fin n) ℂ E) (l : Fin n → ℝ) (x : E) :
     (⟪x, diagOp u l x⟫_ℂ).re = ∑ i, l i * ‖⟪u i, x⟫_ℂ‖^2 := by
   rw [← u.sum_inner_mul_inner, Complex.re_sum]

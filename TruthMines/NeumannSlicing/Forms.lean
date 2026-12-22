@@ -25,21 +25,28 @@ def lpMap (T : V →ₗ[ℂ] X → ℂ) (hT : ∀ v, MemLp (T v) 2 μ) : V →�
 
 /-- Hermitian form of a family of functions. -/
 def gram (T : V →ₗ[ℂ] X → ℂ) (hT : ∀ v, MemLp (T v) 2 μ) : V →ₗ⋆[ℂ] V →ₗ[ℂ] ℂ :=
-  (innerₛₗ ℂ).compl₁₂ (lpMap T hT) (lpMap T hT)
+  LinearMap.mk₂'ₛₗ (starRingEnd ℂ) (RingHom.id ℂ)
+    (fun v w => ⟪lpMap T hT v, lpMap T hT w⟫_ℂ)
+    (fun v w x => by rw [map_add, inner_add_left])
+    (fun c v w => by rw [map_smul, inner_smul_left, smul_eq_mul])
+    (fun v w x => by rw [map_add, inner_add_right])
+    (fun c v w => by rw [map_smul, inner_smul_right, RingHom.id_apply, smul_eq_mul])
 
 theorem gram_apply (T : V →ₗ[ℂ] X → ℂ) (hT : ∀ v, MemLp (T v) 2 μ) (v w : V) :
     gram T hT v w = ⟪lpMap T hT v, lpMap T hT w⟫_ℂ := rfl
 
 theorem gram_conj (T : V →ₗ[ℂ] X → ℂ) (hT : ∀ v, MemLp (T v) 2 μ) (v w : V) :
-    conj (gram T hT v w) = gram T hT w v := inner_conj_symm _ _
+    conj (gram T hT v w) = gram T hT w v := by
+  rw [gram_apply, gram_apply]
+  exact inner_conj_symm _ _
 
 theorem gram_self (T : V →ₗ[ℂ] X → ℂ) (hT : ∀ v, MemLp (T v) 2 μ) (v : V) :
     (gram T hT v v).re = ∫ x, ‖T v x‖^2 ∂μ := by
   rw [gram_apply, L2.inner_def, ← RCLike.re_eq_complex_re, ← integral_re (L2.integrable_inner _ _)]
   refine integral_congr_ae ?_
   filter_upwards [(hT v).coeFn_toLp] with x hx
-  change RCLike.re ⟪(hT v).toLp x, (hT v).toLp x⟫_ℂ = _
-  rw [hx, inner_self_eq_norm_sq]
+  have hx' : lpMap T hT v x = T v x := hx
+  rw [hx', inner_self_eq_norm_sq]
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
 
@@ -51,7 +58,7 @@ def gramOp (T : E →ₗ[ℂ] X → ℂ) (hT : ∀ v, MemLp (T v) 2 μ) : E →�
 
 theorem gramOp_inner (T : E →ₗ[ℂ] X → ℂ) (hT : ∀ v, MemLp (T v) 2 μ) (v w : E) :
     ⟪v, gramOp T hT w⟫_ℂ = gram T hT v w := by
-  haveI := FiniteDimensional.complete ℂ E
+  have := FiniteDimensional.complete ℂ E
   exact ContinuousLinearMap.adjoint_inner_right
     (LinearMap.toContinuousLinearMap (lpMap T hT)) v (lpMap T hT w)
 
@@ -80,7 +87,7 @@ theorem norm_le_of_form {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric) {c : ℝ}
   refine Finset.sum_le_sum fun i _ => ?_
   have : ⟪u i, T v⟫_ℂ = (hT.eigenvalues rfl i : ℂ) * ⟪u i, v⟫_ℂ := by
     rw [← hT, hT.apply_eigenvectorBasis, inner_smul_left]
-    simp
+    simp [u]
   rw [this, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hl i) 2) (sq_nonneg _)
 

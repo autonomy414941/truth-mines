@@ -1,5 +1,5 @@
-import TruthMines.NeumannSlicing.Forms
 import TruthMines.NeumannCount.Fourier
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -116,8 +116,8 @@ private lemma mode_pair (p q : Fin n → ℝ) (x : Space (n+1)) :
       ∏ i : Fin n, Complex.exp (((q i - p i) * x i.succ : ℝ) * Complex.I) := by
   rw [mode, mode, ← Complex.exp_conj, ← Complex.exp_add, ← Complex.exp_sum]
   congr 1
-  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, sub_mul, Complex.ofReal_sub,
-    sum_sub_distrib, Complex.ofReal_sum]
+  rw [map_mul, Complex.conj_ofReal, Complex.conj_I, ← sum_mul, ← Complex.ofReal_sum]
+  simp only [sub_mul, sum_sub_distrib, Complex.ofReal_sub]
   ring
 
 /-- Frequencies are distinct points of the lattice `N⁻¹ ℤⁿ`. -/
@@ -194,7 +194,7 @@ theorem box_integrable (N s t : ℝ) {f : Space (n+1) → ℂ} (hf : Continuous 
       refine Fin.cases ?_ (fun i => ?_) i
       · exact Metric.isBounded_Ioc _ _
       · exact Metric.isBounded_Ioc _ _
-    have h' := e.symm.lipschitz.isBounded_image h
+    have h' := (e.symm : (Fin (n+1) → ℝ) →L[ℝ] Space (n+1)).lipschitzWith.isBounded_image h
     refine h'.subset fun x hx => ⟨e x, hx, e.symm_apply_apply x⟩
   exact (hf.continuousOn.integrableOn_compact hb.isCompact_closure).mono_set subset_closure
 
@@ -223,7 +223,7 @@ theorem box_parseval {N : ℝ} (hN : 0 < N) {q : ι → Fin n → ℝ} (hq : OnL
     rw [integral_finsetSum _ fun c _ => integrable_finsetSum _ fun d _ => hi c d]
     simp_rw [fun c => integral_finsetSum (μ := volume.restrict (box n N s t)) univ
       fun d (_ : d ∈ univ) => hi c d, integral_const_mul, pair_integral hN hq]
-    simp only [mul_ite, mul_zero, sum_ite_eq, mem_univ, if_true]
+    simp only [mul_ite, mul_zero, sum_ite_eq, mem_univ, ite_true]
     rw [← sum_mul, EuclideanSpace.norm_sq_eq]
     push_cast
     simp_rw [Complex.conj_mul']
