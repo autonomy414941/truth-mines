@@ -18,6 +18,12 @@ and adele ring.
   [Satake, §8.2](https://www.numdam.org/item/PMIHES_1963__18__5_0.pdf)
   for the local-field case, using a valuation-maximal pivot instead of a
   chosen uniformizer.
+- `Cartan.lean` proves the Cartan decomposition for all matrix ranks over an
+  arbitrary valuation subring, with the diagonal representative in dominant
+  order (`d j / d i` integral for `i ≤ j`), and specializes it to each Core
+  finite place. It instantiates the shared elimination framework of
+  `Core.LinearAlgebra.GeneralLinear.Bruhat` with the valuation as pivot
+  weight. Uniqueness of the dominant diagonal is not asserted.
 - `RankOne.lean` identifies the inverse Euler factor of the resulting
   rank-one parameter convention with the existing unramified
   `CFT.Hecke.eulerDen` from Core's Tate thesis modules.
