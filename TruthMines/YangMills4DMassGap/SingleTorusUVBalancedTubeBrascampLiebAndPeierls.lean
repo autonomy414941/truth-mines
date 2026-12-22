@@ -4602,4 +4602,75 @@ theorem summable_uvWrappingDecay :
   have h1 : m ≤ 2 ^ m := le_trans (Nat.le_succ m) (succ_le_two_pow m)
   nlinarith
 
+
+/-! ## Section 12: Bundled `UVAllKInductiveInvariant` & Explicit Wrapping-Tail Budget -/
+
+/-- Explicit rational upper bound on the infinite sum of method-of-images wrapping factors
+across all octaves `m : ℕ` (`b_m = 2^m * 14`, decay base `q = 27 / 100`):
+`∑' m : ℕ, (27 / 100) ^ (2^m * 14) ≤ 1 / 1000000`. -/
+theorem tsum_uvWrappingDecay_le :
+    (∑' m : ℕ, ((27 : ℝ) / 100) ^ (2 ^ m * 14)) ≤ (1 : ℝ) / 1000000 := by
+  set r : ℝ := ((27 : ℝ) / 100) ^ 14
+  have hr_nn : 0 ≤ r := by positivity
+  have hr_lt_bound : r ≤ (1 : ℝ) / 2000000 := by
+    dsimp only [r]; norm_num
+  have hr_lt1 : r < 1 := lt_of_le_of_lt hr_lt_bound (by norm_num)
+  have hdom_sum : HasSum (fun m : ℕ => r * r ^ m) (r * (1 - r)⁻¹) :=
+    (hasSum_geometric_of_lt_one hr_nn hr_lt1).mul_left r
+  have hle : (∑' m : ℕ, ((27 : ℝ) / 100) ^ (2 ^ m * 14)) ≤ r * (1 - r)⁻¹ := by
+    calc (∑' m : ℕ, ((27 : ℝ) / 100) ^ (2 ^ m * 14))
+        ≤ ∑' m : ℕ, r * r ^ m := by
+          refine summable_uvWrappingDecay.tsum_le_tsum (fun m => ?_) hdom_sum.summable
+          have hpow_eq : r * r ^ m = ((27 : ℝ) / 100) ^ (14 * (m + 1)) := by
+            dsimp only [r]
+            rw [← pow_succ', ← pow_mul]
+          rw [hpow_eq]
+          refine pow_le_pow_of_le_one (by norm_num) (by norm_num) ?_
+          have hm := succ_le_two_pow m
+          nlinarith
+      _ = r * (1 - r)⁻¹ := hdom_sum.tsum_eq
+  refine le_trans hle ?_
+  have h1mr_pos : 0 < 1 - r := by linarith
+  have h1mr_ge : (1 : ℝ) / 2 ≤ 1 - r := by linarith
+  calc r * (1 - r)⁻¹
+      ≤ ((1 : ℝ) / 2000000) * ((1 : ℝ) / 2)⁻¹ := by
+        refine mul_le_mul hr_lt_bound ?_ (inv_nonneg.mpr (le_of_lt h1mr_pos)) (by norm_num)
+        exact inv_anti₀ (by norm_num) h1mr_ge
+    _ = (1 : ℝ) / 1000000 := by norm_num
+
+/-- Bundled all-`K` UV multi-stage inductive invariant on the Goldstone-free small-field domain
+`q_P ≤ uvSmallFieldQc = 7/20 < 0.3668` (`w-a717`). -/
+structure UVAllKInductiveInvariant where
+  /-- Stage effective coupling `β_m`. -/
+  β : ℕ → ℝ
+  /-- Carried subtracted 1-loop `C²` remainder norm. -/
+  x1 : ℕ → ℝ
+  /-- Carried 2-loop+ & re-exponentiated small-field polymer `C²` remainder norm. -/
+  x2 : ℕ → ℝ
+  /-- Torus-independent bulk free energy per lattice site. -/
+  F_bulk : ℕ → ℝ
+  /-- Weak-coupling UV floor `β_m ≥ 7.65` for all stages `m : ℕ`. -/
+  hβ : ∀ m : ℕ, (765 : ℝ) / 100 ≤ β m
+  /-- Initial 1-loop remainder bound. -/
+  hx1_0 : x1 0 ≤ (45 : ℝ) / 1000
+  /-- Dimension-6 `1/4` per-octave contraction for carried 1-loop remainder. -/
+  hx1_step : ∀ m : ℕ, x1 (m + 1) ≤ (1 / 4 : ℝ) * x1 m + (45 : ℝ) / 1000 * (3 / 4)
+  /-- Initial 2-loop+ remainder bound. -/
+  hx2_0 : x2 0 ≤ (30 : ℝ) / 1000
+  /-- Dimension-6 `1/4` per-octave contraction for carried 2-loop+ remainder. -/
+  hx2_step : ∀ m : ℕ, x2 (m + 1) ≤ (1 / 4 : ℝ) * x2 m + (30 : ℝ) / 1000 * (3 / 4)
+
+/-- Uniform all-`K` strict positivity of the perturbed detail Hessian floor for any
+`UVAllKInductiveInvariant`. -/
+theorem UVAllKInductiveInvariant.saddleFloor_ge (inv : UVAllKInductiveInvariant) (m : ℕ) :
+    (231 : ℝ) / 1000 ≤ uvStaggeredWaveFloor * inv.β m - inv.x1 m - inv.x2 m :=
+  uvPerturbedSaddleFloor_pos_allK (inv.hβ m) inv.hx1_0 inv.hx1_step inv.hx2_0 inv.hx2_step m
+
+/-- Exact bulk free-energy cancellation between `halfTorus` and `isoDoubleTorus` at every stage
+`m : ℕ` (`b_m = 2^m * 14`). -/
+theorem UVAllKInductiveInvariant.bulk_cancel (inv : UVAllKInductiveInvariant) (m : ℕ) :
+    8 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * inv.F_bulk m -
+      (1 / 2 : ℝ) * (16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * inv.F_bulk m) = 0 :=
+  nonWrapping_bulkLogPartition_cancel ((2 ^ m * 14 : ℕ) : ℝ) (inv.F_bulk m)
+
 end TruthMines.YangMills4DMassGap

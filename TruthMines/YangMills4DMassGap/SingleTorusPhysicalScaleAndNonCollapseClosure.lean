@@ -276,4 +276,65 @@ theorem posTimeNonCollapse_pos {κ_star E : ℝ} (hκ_pos : 0 < κ_star) :
     0 < κ_star ^ E :=
   Real.rpow_pos_of_pos hκ_pos E
 
+
+/-! ## Section 5: Direct Wiring to `calibratedOctaveCount_twoSided_twoLoopLatticeSpacing` -/
+
+/-- Two-sided two-loop radius bounds directly from `calibratedOctaveCount_twoSided_twoLoopLatticeSpacing`
+for 4D pure `SU(2)` (`N = 2`). -/
+theorem twoLoopCalibratedRadius_twoSided {Λ_L D_phys β : ℝ} (b₀ : ℕ) [NeZero b₀]
+    (hΛ : 0 < Λ_L) (hD_phys : 0 < D_phys) (hβ : 0 < β)
+    (hle : (b₀ : ℝ) * twoLoopLatticeSpacing 2 Λ_L β ≤ D_phys) :
+    let K : ℕ := calibratedOctaveCount 2 Λ_L D_phys b₀ β
+    let R_k : ℝ := ((2 ^ K * b₀ : ℕ) : ℝ)
+    (D_phys / 2) / twoLoopLatticeSpacing 2 Λ_L β ≤ R_k ∧
+    R_k ≤ D_phys / twoLoopLatticeSpacing 2 Λ_L β := by
+  have ha_pos : 0 < twoLoopLatticeSpacing 2 Λ_L β :=
+    twoLoopLatticeSpacing_pos (by decide : 1 ≤ 2) hΛ hβ
+  have h := calibratedOctaveCount_twoSided_twoLoopLatticeSpacing
+    (N := 2) (by decide) b₀ hΛ hD_phys hβ hle
+  constructor
+  · exact (div_le_iff₀ ha_pos).mpr h.1
+  · exact (le_div_iff₀ ha_pos).mpr h.2
+
+/-- **End-to-End Task-③ Master Theorem at the Calibrated Two-Loop Octave Count (`N = 2`)**:
+At `K = calibratedOctaveCount 2 Λ_L D_phys b₀ β` (`R_k = 2^K * b₀`), a uniform 3D-flowed
+zero-slice correlation floor `κ_star ∈ (0, 1]` simultaneously yields:
+1. the two-loop lattice mass-gap upper bound
+   `m_lat ≤ (Real.log (1 / κ_star) / D_phys) * twoLoopLatticeSpacing 2 Λ_L β`; and
+2. `hdef`-free positive-time non-collapse `0 < κ_star ^ E ∧ κ_star ^ E ≤ C m_k` for every
+   physical time step `δ > 0` (`E = 2 * δ / D_phys + 1`, `m_k ≤ E * R_k`). -/
+theorem twoLoop_massGap_and_nonCollapse_at_calibratedOctave
+    {Λ_L D_phys β m_lat κ_star δ : ℝ} (b₀ : ℕ) [NeZero b₀]
+    (hΛ : 0 < Λ_L) (hD_phys : 0 < D_phys) (hβ : 0 < β) (hδ : 0 < δ)
+    (hle : (b₀ : ℝ) * twoLoopLatticeSpacing 2 Λ_L β ≤ D_phys)
+    (hκ_pos : 0 < κ_star) (hκ_le : κ_star ≤ 1)
+    (hcorr_exp : κ_star ≤ Real.exp (-(2 * m_lat *
+      ((2 ^ calibratedOctaveCount 2 Λ_L D_phys b₀ β * b₀ : ℕ) : ℝ))))
+    {C : ℕ → ℝ} (hpos : ∀ k : ℕ, 0 < C k) (h0 : C 0 = 1) (hmono : Antitone C)
+    (hlc : ∀ k : ℕ, (C (k + 1)) ^ 2 ≤ C k * C (k + 2))
+    (hcorr_C : κ_star ≤ C (2 ^ calibratedOctaveCount 2 Λ_L D_phys b₀ β * b₀))
+    {m_k : ℕ}
+    (hm_le : (m_k : ℝ) ≤ (2 * δ / D_phys + 1) *
+      ((2 ^ calibratedOctaveCount 2 Λ_L D_phys b₀ β * b₀ : ℕ) : ℝ)) :
+    m_lat ≤ (Real.log (1 / κ_star) / D_phys) * twoLoopLatticeSpacing 2 Λ_L β ∧
+    0 < κ_star ^ (2 * δ / D_phys + 1) ∧
+    κ_star ^ (2 * δ / D_phys + 1) ≤ C m_k := by
+  have ha_pos : 0 < twoLoopLatticeSpacing 2 Λ_L β :=
+    twoLoopLatticeSpacing_pos (by decide : 1 ≤ 2) hΛ hβ
+  have hR := twoLoopCalibratedRadius_twoSided b₀ hΛ hD_phys hβ hle
+  have hgap := massGap_le_twoLoop_upper_of_le_one
+    (c_min := D_phys / 2) hκ_pos hκ_le (by linarith) ha_pos hR.1 hcorr_exp
+  have hgap' : m_lat ≤ (Real.log (1 / κ_star) / D_phys) * twoLoopLatticeSpacing 2 Λ_L β := by
+    have heq : Real.log (1 / κ_star) / (2 * (D_phys / 2)) = Real.log (1 / κ_star) / D_phys := by
+      congr 1; ring
+    rwa [heq] at hgap
+  have hR_pos : 1 ≤ 2 ^ calibratedOctaveCount 2 Λ_L D_phys b₀ β * b₀ :=
+    Nat.mul_pos (Nat.two_pow_pos _) (NeZero.pos b₀)
+  have hE : (1 : ℝ) ≤ 2 * δ / D_phys + 1 := by
+    have : 0 ≤ 2 * δ / D_phys := by positivity
+    linarith
+  have hnc := posTimeNonCollapse_ge_rpow_of_logConvex hκ_pos hκ_le hE hpos h0 hmono hlc
+    hR_pos hcorr_C hm_le
+  exact ⟨hgap', posTimeNonCollapse_pos hκ_pos, hnc⟩
+
 end TruthMines.YangMills4DMassGap
