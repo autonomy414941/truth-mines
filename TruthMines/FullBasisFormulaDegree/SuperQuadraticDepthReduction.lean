@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Data.Nat.Log
 public import TruthMines.FullBasisFormulaDegree.ProbabilisticDegree
-public import TruthMines.FullBasisFormulaDegree.UniformDegreeError
 
 /-!
 # Unconditional Super-Quadratic `B₂`-Formula Depth-3 (`SUM ∘ MOD₂ ∘ AND`) Reduction and Correlation Bounds
@@ -15,31 +14,29 @@ lower-bound barrier (Nechiporuk 1966; Seto–Tamaki 2013 for `s ≤ n^(2-ε)`) a
 `O(√s)` `ℝ`-polynomial top-formula reduction used for conditional super-cubic De Morgan depth
 reduction in Golovnev–Kulikov–Williams (*ITCS 2021*, Theorem 3.4).
 
-As a direct application of our upgraded sublinear `𝔽₂`-probabilistic degree bound
-`D^{𝔽₂}_{1/8}(G) ≤ 2 · |G|^(14/15)` (`B2Formula.probDegree_one_eighth_le_pow_14_15`, improving
-`D^{𝔽₂}_{1/8}(G) ≤ 2^(1/8) |G|^(79/80)`), combining heavy-cut decomposition (`cutB2_functions`),
-odd-majority amplification (`amplify`), Boolean Walsh–Fourier character expansion on `{0, 1}^K`,
-and finite-product Hoeffding derandomization (`hoeffding_count`), we establish:
+As a direct application of our sublinear `𝔽₂`-probabilistic degree bound
+`D^{𝔽₂}_{1/8}(G) ≤ 2^(1/8) |G|^(79/80)` (`B2Formula.probDegree_one_eighth_le`), combining heavy-cut
+decomposition (`cutB2_functions`), odd-majority amplification (`amplify`), Boolean Walsh–Fourier
+character expansion on `{0, 1}^K`, and finite-product Hoeffding derandomization (`hoeffding_count`),
+we establish:
 
-1. **Non-asymptotic depth-3 `SUM ∘ MOD₂ ∘ AND` reduction
-   (`B2Formula.exists_paritySumApprox_of_cut_pow_14_15`)**:
+1. **Non-asymptotic depth-3 `SUM ∘ MOD₂ ∘ AND` reduction (`B2Formula.exists_paritySumApprox_of_cut`)**:
    for every `B₂`-formula `F` on `n` variables, every cut threshold `t > 1/2`, and every majority
    parameter `u` satisfying `12 K ≤ 2^(u+2)` (where `1 ≤ K ≤ max 1 (6 |F| / t)`), `F` admits a
    deterministic uniform `±1/3` `{±1}`-approximation (hence `±1/6` `{0, 1}`-approximation) by
    `50 (n + 1) 2^K` parity-of-AND characters `(-1)^{q_k(x)}` of `𝔽₂`-degree at most
-   `(2u + 1) · 2 · (2t)^(14/15)` and total `ℓ₁`-weight at most `2^(K/2)`.
+   `(2u + 1) · 2^(1/8) (2t)^(79/80)` and total `ℓ₁`-weight at most `2^(K/2)`.
 2. **Non-asymptotic low-degree `𝔽₂`-polynomial Walsh correlation bound
-   (`B2Formula.exists_f2PolyCorrelation_of_cut_pow_14_15`)**: under the same hypotheses, there exists
-   an `𝔽₂`-polynomial `q` of total degree at most `(2u + 1) · 2 · (2t)^(14/15)` with
+   (`B2Formula.exists_f2PolyCorrelation_of_cut`)**: under the same hypotheses, there exists an
+   `𝔽₂`-polynomial `q` of total degree at most `(2u + 1) · 2^(1/8) (2t)^(79/80)` with
    `f2PolyCorrelation F.eval q ≥ (2 / 3) / 2^(K/2)`.
 3. **Unconditional super-quadratic `B₂`-formula depth-3 reduction and correlation lower-bound
-   criterion (`B2Formula.superquadratic_paritySumApprox_pow_14_15`,
-   `B2Formula.superquadratic_f2PolyCorrelation_pow_14_15`,
-   `B2Formula.superquadratic_size_gt_of_low_f2PolyCorrelation_pow_14_15`)**: for **every** exponent
-   `0 ≤ α < 1 / 14` (expanding the `0 ≤ α < 1 / 79` super-quadratic regime by a factor of
-   `79 / 14 > 5.64×`, e.g. up to `s ≤ n^(2.071)`), with explicit sublinear saving
-   `γ = (1 / 14 - α) / 60 > 0`, every `n ≥ superquadThreshold14 α` and every `B₂`-formula `F` on
-   `n` variables of size `|F| ≤ n^(2 + α)` has:
+   criterion (`B2Formula.superquadratic_paritySumApprox`,
+   `B2Formula.superquadratic_f2PolyCorrelation`,
+   `B2Formula.superquadratic_size_gt_of_low_f2PolyCorrelation`)**: for **every** exponent
+   `0 ≤ α < 1 / 79` (including the super-quadratic regime `0 < α < 1 / 79`, e.g. `s ≤ n^(2.01)`),
+   with explicit sublinear saving `γ = (1 / 79 - α) / 200 > 0`, every `n ≥ superquadThreshold α`
+   and every `B₂`-formula `F` on `n` variables of size `|F| ≤ n^(2 + α)` has:
    - a uniform `±1/3` depth-3 `SUM ∘ MOD₂ ∘ AND` representation with at most `2^(n^(1-γ))` terms,
      `ℓ₁`-weight at most `2^(n^(1-γ))`, and `𝔽₂`-degree at most `n^(1-γ)`, and
    - Walsh correlation at least `2^(-n^(1-γ))` with some `𝔽₂`-polynomial of degree `≤ n^(1-γ)`
@@ -254,18 +251,15 @@ theorem cutB2_any {n : ℕ} (t : ℝ) (ht : 1 / 2 < t) (F : B2Formula n) :
       subst hG
       linarith
 
-private lemma base_probPoly_F2_of_bound {n : ℕ} {c θ : ℝ} (hc : 0 ≤ c) (hθ : 0 ≤ θ)
-    (hB : ∀ G : B2Formula n, ∃ P : ProbPoly (ZMod 2) n,
-      P.Computes G.eval (1 / 8) ∧ (P.degree : ℝ) ≤ c * (G.size : ℝ) ^ θ)
-    (t : ℝ) (ht : 0 < t)
+private lemma base_probPoly_F2 {n : ℕ} (t : ℝ) (ht : 0 < t)
     (s : B2Formula n ⊕ Bool) (hs : ∀ G, s = .inl G → (G.size : ℝ) < 2 * t) :
     ∃ P : ProbPoly (ZMod 2) n, P.Computes (evalS s) (1 / 8) ∧
-      (P.degree : ℝ) ≤ c * (2 * t) ^ θ := by
+      (P.degree : ℝ) ≤ 2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ) := by
   rcases s with G | b
-  · obtain ⟨P, hP, hd⟩ := hB G
+  · obtain ⟨P, hP, hd⟩ := B2Formula.probDegree_one_eighth_le (ZMod 2) G
     refine ⟨P, hP, hd.trans ?_⟩
     have hle : (G.size : ℝ) ≤ 2 * t := (hs G rfl).le
-    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hle hθ) hc
+    gcongr
   · refine ⟨ProbPoly.ofPoly (MvPolynomial.C (bit (ZMod 2) b)),
       ProbPoly.ofPoly_computes _ _ (fun x => by simp [evalS]) (by norm_num), ?_⟩
     rw [ProbPoly.ofPoly_degree, totalDegree_C]
@@ -273,28 +267,34 @@ private lemma base_probPoly_F2_of_bound {n : ℕ} {c θ : ℝ} (hc : 0 ≤ c) (h
     positivity
 
 set_option maxHeartbeats 2000000 in
-private theorem exists_paritySumApprox_of_cut_of_bound {n : ℕ} {c θ : ℝ}
-    (hc : 0 ≤ c) (hθ : 0 ≤ θ)
-    (hB : ∀ G : B2Formula n, ∃ P : ProbPoly (ZMod 2) n,
-      P.Computes G.eval (1 / 8) ∧ (P.degree : ℝ) ≤ c * (G.size : ℝ) ^ θ)
-    (F : B2Formula n) (t : ℝ) (ht : 1 / 2 < t) :
+/-- **Non-Asymptotic Depth-3 `SUM ∘ MOD₂ ∘ AND` Reduction for `B₂`-Formulas**:
+for every `B₂`-formula `F` on `n` variables and every cut threshold `t > 1/2`, there exists a
+top fan-in `1 ≤ K ≤ max 1 (6 |F| / t)` such that for every majority parameter `u : ℕ` satisfying
+`12 * K ≤ 2 ^ (u + 2)`, `F` admits a deterministic depth-3 representation `A : ParitySumApprox n`
+with:
+* uniform `{±1}`-error `≤ 1 / 3` across all `x ∈ {0, 1}^n` (hence `{0, 1}`-error `≤ 1 / 6`),
+* `A.m = 50 * (n + 1) * 2 ^ K` parity-of-AND terms,
+* bottom `𝔽₂`-degree `(A.maxDegree : ℝ) ≤ (2 * u + 1 : ℝ) * 2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ)`,
+* total `ℓ₁`-weight `A.l1Weight ≤ 2 ^ (K / 2)`. -/
+theorem B2Formula.exists_paritySumApprox_of_cut {n : ℕ} (F : B2Formula n)
+    (t : ℝ) (ht : 1 / 2 < t) :
     ∃ K : ℕ, 0 < K ∧ (K : ℝ) ≤ max 1 (6 * (F.size : ℝ) / t) ∧
       ∀ u : ℕ, 12 * K ≤ 2 ^ (u + 2) →
         ∃ A : ParitySumApprox n,
           A.Approximates F.eval (1 / 3) ∧
           A.m = 50 * (n + 1) * 2 ^ K ∧
           (A.maxDegree : ℝ) ≤
-            ((2 * u + 1 : ℕ) : ℝ) * c * (2 * t) ^ θ ∧
+            ((2 * u + 1 : ℕ) : ℝ) * 2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ) ∧
           A.l1Weight ≤ (2 : ℝ) ^ ((K : ℝ) / 2) := by
   have ht0 : 0 < t := by linarith
   obtain ⟨K, sub, H, hKpos, hKbound, hsubSz, hFeval⟩ := cutB2_any t ht F
   refine ⟨K, hKpos, hKbound, ?_⟩
   intro u hu
-  set Dmax : ℝ := ((2 * u + 1 : ℕ) : ℝ) * c * (2 * t) ^ θ
+  set Dmax : ℝ := ((2 * u + 1 : ℕ) : ℝ) * 2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ)
   have hQ : ∀ r : Fin K, ∃ Q : ProbPoly (ZMod 2) n,
       Q.Computes (evalS (sub r)) (1 / (12 * (K : ℝ))) ∧ (Q.degree : ℝ) ≤ Dmax := by
     intro r
-    obtain ⟨P0, hP0c, hP0d⟩ := base_probPoly_F2_of_bound hc hθ hB t ht0 (sub r) (hsubSz r)
+    obtain ⟨P0, hP0c, hP0d⟩ := base_probPoly_F2 t ht0 (sub r) (hsubSz r)
     obtain ⟨Q, hQc, hQd⟩ := amplify P0 (evalS (sub r)) (1 / 8) (by norm_num) hP0c u
     refine ⟨Q, hQc.mono ?_, ?_⟩
     · have hpow : (2 : ℝ) ^ (2 * u + 1) * (1 / 8 : ℝ) ^ (u + 1) = 1 / (2 : ℝ) ^ (u + 2) := by
@@ -309,7 +309,7 @@ private theorem exists_paritySumApprox_of_cut_of_bound {n : ℕ} {c θ : ℝ}
       exact one_div_le_one_div_of_le hK0R huR
     · calc (Q.degree : ℝ) ≤ ((2 * u + 1) * P0.degree : ℕ) := by exact_mod_cast hQd
         _ = ((2 * u + 1 : ℕ) : ℝ) * P0.degree := by push_cast; ring
-        _ ≤ ((2 * u + 1 : ℕ) : ℝ) * (c * (2 * t) ^ θ) := by gcongr
+        _ ≤ ((2 * u + 1 : ℕ) : ℝ) * (2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ)) := by gcongr
         _ = Dmax := by dsimp [Dmax]; ring
   choose Q hQ using hQ
   -- Joint sample space over the K amplified polynomials
@@ -553,18 +553,20 @@ private theorem exists_paritySumApprox_of_cut_of_bound {n : ℕ} {c θ : ℝ}
       mul_div_cancel₀ _ hM0R_pos.ne']
     exact walsh_l1_le H
 
-private theorem exists_f2PolyCorrelation_of_cut_of_bound {n : ℕ} {c θ : ℝ}
-    (hc : 0 ≤ c) (hθ : 0 ≤ θ)
-    (hB : ∀ G : B2Formula n, ∃ P : ProbPoly (ZMod 2) n,
-      P.Computes G.eval (1 / 8) ∧ (P.degree : ℝ) ≤ c * (G.size : ℝ) ^ θ)
-    (F : B2Formula n) (t : ℝ) (ht : 1 / 2 < t) :
+/-- **Non-Asymptotic Low-Degree `𝔽₂`-Polynomial Walsh Correlation Bound for `B₂`-Formulas**:
+for every `B₂`-formula `F` on `n` variables and cut threshold `t > 1/2`, there exists
+`1 ≤ K ≤ max 1 (6 |F| / t)` such that for every `u : ℕ` with `12 * K ≤ 2 ^ (u + 2)`, some
+`𝔽₂`-polynomial `q` of total degree at most `(2u + 1) · 2^(1/8) (2t)^(79/80)` achieves Walsh
+correlation `f2PolyCorrelation F.eval q ≥ (2 / 3) / 2^(K/2)`. -/
+theorem B2Formula.exists_f2PolyCorrelation_of_cut {n : ℕ} (F : B2Formula n)
+    (t : ℝ) (ht : 1 / 2 < t) :
     ∃ K : ℕ, 0 < K ∧ (K : ℝ) ≤ max 1 (6 * (F.size : ℝ) / t) ∧
       ∀ u : ℕ, 12 * K ≤ 2 ^ (u + 2) →
         ∃ q : MvPolynomial (Fin n) (ZMod 2),
           (q.totalDegree : ℝ) ≤
-            ((2 * u + 1 : ℕ) : ℝ) * c * (2 * t) ^ θ ∧
+            ((2 * u + 1 : ℕ) : ℝ) * 2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ) ∧
           (2 / 3 : ℝ) / (2 : ℝ) ^ ((K : ℝ) / 2) ≤ f2PolyCorrelation F.eval q := by
-  obtain ⟨K, hKpos, hKbound, hApprox⟩ := exists_paritySumApprox_of_cut_of_bound hc hθ hB F t ht
+  obtain ⟨K, hKpos, hKbound, hApprox⟩ := F.exists_paritySumApprox_of_cut t ht
   refine ⟨K, hKpos, hKbound, ?_⟩
   intro u hu
   obtain ⟨A, hAapprox, hAm, hAdeg, hAl1⟩ := hApprox u hu
@@ -643,75 +645,6 @@ private theorem exists_f2PolyCorrelation_of_cut_of_bound {n : ℕ} {c θ : ℝ}
       havg.trans (hswap.trans (mul_le_mul_of_nonneg_right hAl1 hcorr_nonneg))
     rw [div_le_iff₀ (by positivity)]
     linarith [hchain]
-
-/-- **Non-Asymptotic Depth-3 `SUM ∘ MOD₂ ∘ AND` Reduction for `B₂`-Formulas (`79 / 80` Baseline)**:
-for every `B₂`-formula `F` on `n` variables and every cut threshold `t > 1/2`, there exists a
-top fan-in `1 ≤ K ≤ max 1 (6 |F| / t)` such that for every majority parameter `u : ℕ` satisfying
-`12 * K ≤ 2 ^ (u + 2)`, `F` admits a deterministic depth-3 representation `A : ParitySumApprox n`
-with uniform `{±1}`-error `≤ 1 / 3`, `A.m = 50 * (n + 1) * 2 ^ K`, bottom `𝔽₂`-degree
-`≤ (2 * u + 1) * 2^(1/8) * (2 * t)^(79/80)`, and total `ℓ₁`-weight `≤ 2^(K / 2)`. -/
-theorem B2Formula.exists_paritySumApprox_of_cut {n : ℕ} (F : B2Formula n)
-    (t : ℝ) (ht : 1 / 2 < t) :
-    ∃ K : ℕ, 0 < K ∧ (K : ℝ) ≤ max 1 (6 * (F.size : ℝ) / t) ∧
-      ∀ u : ℕ, 12 * K ≤ 2 ^ (u + 2) →
-        ∃ A : ParitySumApprox n,
-          A.Approximates F.eval (1 / 3) ∧
-          A.m = 50 * (n + 1) * 2 ^ K ∧
-          (A.maxDegree : ℝ) ≤
-            ((2 * u + 1 : ℕ) : ℝ) * 2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ) ∧
-          A.l1Weight ≤ (2 : ℝ) ^ ((K : ℝ) / 2) :=
-  exists_paritySumApprox_of_cut_of_bound (by positivity) (by norm_num)
-    (fun G => B2Formula.probDegree_one_eighth_le (ZMod 2) G) F t ht
-
-/-- **Non-Asymptotic Low-Degree `𝔽₂`-Polynomial Walsh Correlation Bound (`79 / 80` Baseline)**. -/
-theorem B2Formula.exists_f2PolyCorrelation_of_cut {n : ℕ} (F : B2Formula n)
-    (t : ℝ) (ht : 1 / 2 < t) :
-    ∃ K : ℕ, 0 < K ∧ (K : ℝ) ≤ max 1 (6 * (F.size : ℝ) / t) ∧
-      ∀ u : ℕ, 12 * K ≤ 2 ^ (u + 2) →
-        ∃ q : MvPolynomial (Fin n) (ZMod 2),
-          (q.totalDegree : ℝ) ≤
-            ((2 * u + 1 : ℕ) : ℝ) * 2 ^ (1 / 8 : ℝ) * (2 * t) ^ (79 / 80 : ℝ) ∧
-          (2 / 3 : ℝ) / (2 : ℝ) ^ ((K : ℝ) / 2) ≤ f2PolyCorrelation F.eval q :=
-  exists_f2PolyCorrelation_of_cut_of_bound (by positivity) (by norm_num)
-    (fun G => B2Formula.probDegree_one_eighth_le (ZMod 2) G) F t ht
-
-/-- **Non-Asymptotic Depth-3 `SUM ∘ MOD₂ ∘ AND` Reduction for `B₂`-Formulas (`14 / 15` Exponent)**:
-for every `B₂`-formula `F` on `n` variables and every cut threshold `t > 1/2`, there exists a
-top fan-in `1 ≤ K ≤ max 1 (6 |F| / t)` such that for every majority parameter `u : ℕ` satisfying
-`12 * K ≤ 2 ^ (u + 2)`, `F` admits a deterministic depth-3 representation `A : ParitySumApprox n`
-with:
-* uniform `{±1}`-error `≤ 1 / 3` across all `x ∈ {0, 1}^n` (hence `{0, 1}`-error `≤ 1 / 6`),
-* `A.m = 50 * (n + 1) * 2 ^ K` parity-of-AND terms,
-* bottom `𝔽₂`-degree `(A.maxDegree : ℝ) ≤ (2 * u + 1 : ℝ) * 2 * (2 * t) ^ (14 / 15 : ℝ)`,
-* total `ℓ₁`-weight `A.l1Weight ≤ 2 ^ (K / 2)`. -/
-theorem B2Formula.exists_paritySumApprox_of_cut_pow_14_15 {n : ℕ} (F : B2Formula n)
-    (t : ℝ) (ht : 1 / 2 < t) :
-    ∃ K : ℕ, 0 < K ∧ (K : ℝ) ≤ max 1 (6 * (F.size : ℝ) / t) ∧
-      ∀ u : ℕ, 12 * K ≤ 2 ^ (u + 2) →
-        ∃ A : ParitySumApprox n,
-          A.Approximates F.eval (1 / 3) ∧
-          A.m = 50 * (n + 1) * 2 ^ K ∧
-          (A.maxDegree : ℝ) ≤
-            ((2 * u + 1 : ℕ) : ℝ) * 2 * (2 * t) ^ (14 / 15 : ℝ) ∧
-          A.l1Weight ≤ (2 : ℝ) ^ ((K : ℝ) / 2) :=
-  exists_paritySumApprox_of_cut_of_bound (by norm_num) (by norm_num)
-    (fun G => B2Formula.probDegree_one_eighth_le_pow_14_15 (ZMod 2) G) F t ht
-
-/-- **Non-Asymptotic Low-Degree `𝔽₂`-Polynomial Walsh Correlation Bound (`14 / 15` Exponent)**:
-for every `B₂`-formula `F` on `n` variables and cut threshold `t > 1/2`, there exists
-`1 ≤ K ≤ max 1 (6 |F| / t)` such that for every `u : ℕ` with `12 * K ≤ 2 ^ (u + 2)`, some
-`𝔽₂`-polynomial `q` of total degree at most `(2u + 1) · 2 · (2t)^(14/15)` achieves Walsh
-correlation `f2PolyCorrelation F.eval q ≥ (2 / 3) / 2^(K/2)`. -/
-theorem B2Formula.exists_f2PolyCorrelation_of_cut_pow_14_15 {n : ℕ} (F : B2Formula n)
-    (t : ℝ) (ht : 1 / 2 < t) :
-    ∃ K : ℕ, 0 < K ∧ (K : ℝ) ≤ max 1 (6 * (F.size : ℝ) / t) ∧
-      ∀ u : ℕ, 12 * K ≤ 2 ^ (u + 2) →
-        ∃ q : MvPolynomial (Fin n) (ZMod 2),
-          (q.totalDegree : ℝ) ≤
-            ((2 * u + 1 : ℕ) : ℝ) * 2 * (2 * t) ^ (14 / 15 : ℝ) ∧
-          (2 / 3 : ℝ) / (2 : ℝ) ^ ((K : ℝ) / 2) ≤ f2PolyCorrelation F.eval q :=
-  exists_f2PolyCorrelation_of_cut_of_bound (by norm_num) (by norm_num)
-    (fun G => B2Formula.probDegree_one_eighth_le_pow_14_15 (ZMod 2) G) F t ht
 
 /-! ### Explicit super-quadratic regime (`|F| ≤ n^(2 + α)` for `0 ≤ α < 1 / 79`) -/
 
@@ -1026,323 +959,6 @@ theorem B2Formula.superquadratic_size_gt_of_low_f2PolyCorrelation
   by_contra hle
   have hFle : (F.size : ℝ) ≤ (n : ℝ) ^ (2 + α) := le_of_not_gt hle
   obtain ⟨q, hqdeg, hqcorr⟩ := F.superquadratic_f2PolyCorrelation hα0 hα hn hFle
-  rw [hf] at hqcorr
-  exact not_lt_of_ge hqcorr (hlow q hqdeg)
-
-/-! ### Upgraded super-quadratic regime (`|F| ≤ n^(2 + α)` for `0 ≤ α < 1 / 14`) -/
-
-/-- Explicit sublinear saving exponent `γ₁₄(α) = (1 / 14 - α) / 60 > 0` for `0 ≤ α < 1 / 14`. -/
-noncomputable def superquadSaving14 (α : ℝ) : ℝ :=
-  (1 / 14 - α) / 60
-
-/-- Explicit variable threshold `N₀(α)` for the `0 ≤ α < 1 / 14` super-quadratic regime. -/
-noncomputable def superquadThreshold14 (α : ℝ) : ℕ :=
-  let γ := superquadSaving14 α
-  10 ^ 6 + ⌈(10000 / γ) ^ (1 / (20 * γ))⌉₊
-
-lemma superquadSaving14_pos {α : ℝ} (hα : α < 1 / 14) : 0 < superquadSaving14 α := by
-  unfold superquadSaving14; linarith
-
-lemma superquadSaving14_lt_one {α : ℝ} (hα0 : 0 ≤ α) : superquadSaving14 α < 1 := by
-  unfold superquadSaving14; linarith
-
-set_option maxHeartbeats 800000 in
-private lemma superquad_numeric_bounds_14_15 {α : ℝ} (hα0 : 0 ≤ α) (hα : α < 1 / 14)
-    {n : ℕ} (hn : superquadThreshold14 α ≤ n)
-    {s K : ℕ} (hKpos : 0 < K) (hs : (s : ℝ) ≤ (n : ℝ) ^ (2 + α))
-    (hK : (K : ℝ) ≤ max 1 (6 * (s : ℝ) / (n : ℝ) ^ (1 + (α + 1 / 14) / 2))) :
-    let γ := superquadSaving14 α
-    let u := Nat.log 2 (12 * K)
-    1 / 2 < (n : ℝ) ^ (1 + (α + 1 / 14) / 2) ∧
-    12 * K ≤ 2 ^ (u + 2) ∧
-    ((50 * (n + 1) * 2 ^ K : ℕ) : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) ^ (1 - γ)) ∧
-    ((2 * u + 1 : ℕ) : ℝ) * 2 *
-        (2 * (n : ℝ) ^ (1 + (α + 1 / 14) / 2)) ^ (14 / 15 : ℝ) ≤ (n : ℝ) ^ (1 - γ) ∧
-    (2 : ℝ) ^ ((K : ℝ) / 2) ≤ (2 : ℝ) ^ ((n : ℝ) ^ (1 - γ)) ∧
-    (2 : ℝ) ^ (-((n : ℝ) ^ (1 - γ))) ≤ (2 / 3 : ℝ) / (2 : ℝ) ^ ((K : ℝ) / 2) := by
-  set γ : ℝ := superquadSaving14 α with hγ_def
-  set β : ℝ := (α + 1 / 14) / 2 with hβ_def
-  set t : ℝ := (n : ℝ) ^ (1 + β) with ht_def
-  set u : ℕ := Nat.log 2 (12 * K) with hu_def
-  have hγ_pos : 0 < γ := superquadSaving14_pos hα
-  have hγ_ub : γ ≤ 1 / 840 := by unfold superquadSaving14 at hγ_def; linarith
-  have h1γ_half : (1 / 2 : ℝ) ≤ 1 - γ := by linarith
-  have h12γ_half : (1 / 2 : ℝ) ≤ 1 - 2 * γ := by linarith
-  have hn_unfold : 10 ^ 6 + ⌈(10000 / γ) ^ (1 / (20 * γ))⌉₊ ≤ n := hn
-  have hn_ge_M1 : 10 ^ 6 ≤ n := le_trans (Nat.le_add_right _ _) hn_unfold
-  have hn_ge_M2 : ⌈(10000 / γ) ^ (1 / (20 * γ))⌉₊ ≤ n := le_trans (Nat.le_add_left _ _) hn_unfold
-  have hnR_1M : (1000000 : ℝ) ≤ n := by
-    have hcast : ((10 ^ 6 : ℕ) : ℝ) ≤ n := by exact_mod_cast hn_ge_M1
-    norm_num at hcast
-    exact_mod_cast hcast
-  have hnR_pos : (0 : ℝ) < n := by linarith
-  have hnR_ge1 : (1 : ℝ) ≤ n := by linarith
-  have hn_20γ : 10000 / γ ≤ (n : ℝ) ^ (20 * γ) := by
-    have hbase : (10000 / γ) ^ (1 / (20 * γ)) ≤ (n : ℝ) :=
-      le_trans (Nat.le_ceil _) (by exact_mod_cast hn_ge_M2)
-    have hpow := Real.rpow_le_rpow (by positivity) hbase (show (0 : ℝ) ≤ 20 * γ by positivity)
-    rw [← Real.rpow_mul (by positivity), one_div_mul_cancel (by positivity), Real.rpow_one] at hpow
-    exact hpow
-  have h10k_20γ : (10000 : ℝ) ≤ (n : ℝ) ^ (20 * γ) := by
-    have : (10000 : ℝ) ≤ 10000 / γ := by
-      rw [le_div_iff₀ hγ_pos]; linarith
-    linarith
-  have hn_29γ : (10000 : ℝ) ≤ (n : ℝ) ^ (29 * γ) :=
-    h10k_20γ.trans (Real.rpow_le_rpow_of_exponent_le hnR_ge1 (by linarith))
-  -- X = n^(1 - γ) ≥ 1000
-  set X : ℝ := (n : ℝ) ^ (1 - γ) with hX_def
-  have hX_ge_1000 : (1000 : ℝ) ≤ X := by
-    have h1000 : (1000 : ℝ) = (1000000 : ℝ) ^ (1 / 2 : ℝ) := by
-      have : (1000000 : ℝ) = (1000 : ℝ) ^ (2 : ℕ) := by norm_num
-      rw [this, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
-    calc (1000 : ℝ) = (1000000 : ℝ) ^ (1 / 2 : ℝ) := h1000
-      _ ≤ (n : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_le_rpow (by norm_num) hnR_1M (by norm_num)
-      _ ≤ (n : ℝ) ^ (1 - γ) := Real.rpow_le_rpow_of_exponent_le hnR_ge1 h1γ_half
-  -- 1. 1 / 2 < t
-  have ht_gt : 1 / 2 < t := by
-    have h1β : (1 : ℝ) ≤ 1 + β := by dsimp [β]; linarith
-    have ht1 : (1 : ℝ) ≤ t := Real.one_le_rpow hnR_ge1 (by linarith)
-    linarith
-  -- 2. 12 * K ≤ 2^(u + 2)
-  have hu_pow : 12 * K ≤ 2 ^ (u + 2) := by
-    have hlt : 12 * K < 2 ^ (u + 1) := Nat.lt_pow_succ_log_self (by norm_num) (12 * K)
-    have hle : 2 ^ (u + 1) ≤ 2 ^ (u + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  -- Bound on K: K ≤ X / 4
-  have hK_le_X4 : (K : ℝ) ≤ X / 4 := by
-    have hdiv : 6 * (s : ℝ) / t ≤ X / 4 := by
-      have hexp_eq : 2 + α - (1 + β) = (1 - γ) - 29 * γ := by
-        dsimp [β, γ]; unfold superquadSaving14; ring
-      have hst : 6 * (s : ℝ) / t ≤ 6 * ((n : ℝ) ^ (2 + α) / (n : ℝ) ^ (1 + β)) := by
-        rw [mul_div_assoc]; gcongr
-      rw [← Real.rpow_sub hnR_pos, hexp_eq, Real.rpow_sub hnR_pos, ← hX_def] at hst
-      have h29_pos : 0 < (n : ℝ) ^ (29 * γ) := Real.rpow_pos_of_pos hnR_pos _
-      have hrat : 6 * (X / (n : ℝ) ^ (29 * γ)) ≤ X / 4 := by
-        rw [mul_div_assoc', div_le_div_iff₀ h29_pos (by norm_num)]
-        have hX0 : 0 ≤ X := by linarith
-        nlinarith
-      exact hst.trans hrat
-    exact hK.trans (max_le (by linarith) hdiv)
-  -- 3. 50 * (n + 1) * 2^K ≤ 2^X
-  have hm_le : ((50 * (n + 1) * 2 ^ K : ℕ) : ℝ) ≤ (2 : ℝ) ^ X := by
-    have hlog2 : (0.69 : ℝ) < Real.log 2 := by
-      have := Real.log_two_gt_d9; linarith
-    set y : ℝ := (3 / 4 * X) * Real.log 2
-    have hy0 : 0 ≤ y / 2 := by positivity
-    have hexp_half : y / 2 ≤ Real.exp (y / 2) :=
-      (by linarith : y / 2 ≤ y / 2 + 1).trans (Real.add_one_le_exp (y / 2))
-    have hsq_exp : (y / 2) ^ 2 ≤ Real.exp y := by
-      calc (y / 2) ^ 2 = (y / 2) * (y / 2) := sq _
-        _ ≤ Real.exp (y / 2) * Real.exp (y / 2) :=
-          mul_le_mul hexp_half hexp_half hy0 (Real.exp_nonneg _)
-        _ = Real.exp (y / 2 + y / 2) := (Real.exp_add _ _).symm
-        _ = Real.exp y := by congr 1; ring
-    have hexp_eq : Real.exp y = (2 : ℝ) ^ (3 / 4 * X) := by
-      rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]
-      congr 1; ring
-    have hX2 : (1000 : ℝ) * (n : ℝ) ≤ X ^ 2 := by
-      have hsqX : X ^ 2 = (n : ℝ) * (n : ℝ) ^ (1 - 2 * γ) := by
-        dsimp [X]
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hnR_pos.le]
-        rw [show (1 - γ) * ((2 : ℕ) : ℝ) = 1 + (1 - 2 * γ) by push_cast; ring]
-        rw [Real.rpow_add hnR_pos, Real.rpow_one]
-      have hn12 : (1000 : ℝ) ≤ (n : ℝ) ^ (1 - 2 * γ) := by
-        have h1000 : (1000 : ℝ) = (1000000 : ℝ) ^ (1 / 2 : ℝ) := by
-          have : (1000000 : ℝ) = (1000 : ℝ) ^ (2 : ℕ) := by norm_num
-          rw [this, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
-        calc (1000 : ℝ) = (1000000 : ℝ) ^ (1 / 2 : ℝ) := h1000
-          _ ≤ (n : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_le_rpow (by norm_num) hnR_1M (by norm_num)
-          _ ≤ (n : ℝ) ^ (1 - 2 * γ) := Real.rpow_le_rpow_of_exponent_le hnR_ge1 h12γ_half
-      rw [hsqX]
-      nlinarith
-    have hy_ge : 50 * ((n : ℝ) + 1) ≤ (y / 2) ^ 2 := by
-      have hc : (3 / 8 * (0.69 : ℝ)) ^ 2 * X ^ 2 ≤ (y / 2) ^ 2 := by
-        dsimp [y]
-        have h1 : 3 / 8 * (0.69 : ℝ) * X ≤ 3 / 4 * X * Real.log 2 / 2 := by
-          have hX0 : 0 ≤ X := by linarith
-          nlinarith
-        have h0l : 0 ≤ 3 / 8 * (0.69 : ℝ) * X := by linarith
-        have hsq := mul_le_mul h1 h1 h0l (by positivity)
-        linarith [show (3 / 8 * (0.69 : ℝ)) ^ 2 * X ^ 2 =
-            (3 / 8 * 0.69 * X) * (3 / 8 * 0.69 * X) by ring,
-          show (3 / 4 * X * Real.log 2 / 2) ^ 2 =
-            (3 / 4 * X * Real.log 2 / 2) * (3 / 4 * X * Real.log 2 / 2) by ring]
-      nlinarith
-    have h50_pow : 50 * ((n : ℝ) + 1) ≤ (2 : ℝ) ^ (3 / 4 * X) := by
-      rw [← hexp_eq]; exact hy_ge.trans hsq_exp
-    have h2K_pow : ((2 ^ K : ℕ) : ℝ) ≤ (2 : ℝ) ^ (1 / 4 * X) := by
-      rw [Nat.cast_pow, Nat.cast_ofNat, ← Real.rpow_natCast]
-      exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-    push_cast
-    calc 50 * ((n : ℝ) + 1) * (2 : ℝ) ^ K
-        = 50 * ((n : ℝ) + 1) * ((2 ^ K : ℕ) : ℝ) := by push_cast; rfl
-      _ ≤ (2 : ℝ) ^ (3 / 4 * X) * (2 : ℝ) ^ (1 / 4 * X) := by gcongr
-      _ = (2 : ℝ) ^ (3 / 4 * X + 1 / 4 * X) := (Real.rpow_add (by norm_num) _ _).symm
-      _ = (2 : ℝ) ^ X := by congr 1; ring
-  -- 4. Degree bound ≤ X
-  have hdeg_le : ((2 * u + 1 : ℕ) : ℝ) * 2 * (2 * t) ^ (14 / 15 : ℝ) ≤ X := by
-    have h12K_ne : 12 * K ≠ 0 := by omega
-    have h2u_le : 2 ^ u ≤ 12 * K := Nat.pow_log_le_self 2 h12K_ne
-    have hX_le_n : X ≤ (n : ℝ) := by
-      calc X = (n : ℝ) ^ (1 - γ) := rfl
-        _ ≤ (n : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hnR_ge1 (by linarith)
-        _ = (n : ℝ) := Real.rpow_one _
-    have h2uR : (2 : ℝ) ^ u ≤ (n : ℝ) ^ (2 : ℕ) := by
-      have h1 : (2 : ℝ) ^ u ≤ 12 * (K : ℝ) := by exact_mod_cast h2u_le
-      have h2 : 12 * (K : ℝ) ≤ 3 * (n : ℝ) := by linarith
-      nlinarith
-    have hlog_u : (u : ℝ) * Real.log 2 ≤ 2 * Real.log (n : ℝ) := by
-      have hlog := Real.log_le_log (by positivity : (0 : ℝ) < (2 : ℝ) ^ u) h2uR
-      rwa [Real.log_pow, Real.log_pow, Nat.cast_ofNat] at hlog
-    have hlog2_gt : (0.69 : ℝ) < Real.log 2 := by have := Real.log_two_gt_d9; linarith
-    have hlogn_ge1 : 1 ≤ Real.log (n : ℝ) := by
-      have he : Real.exp 1 ≤ (n : ℝ) := by
-        have := Real.exp_one_lt_d9
-        linarith
-      calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
-        _ ≤ Real.log (n : ℝ) := Real.log_le_log (Real.exp_pos 1) he
-    have h2u1_log : ((2 * u + 1 : ℕ) : ℝ) ≤ 7 * Real.log (n : ℝ) := by
-      push_cast
-      have hu_pos : (0 : ℝ) ≤ u := Nat.cast_nonneg _
-      nlinarith
-    have hlog_rpow : (7 * γ) * Real.log (n : ℝ) ≤ (n : ℝ) ^ (7 * γ) := by
-      rw [Real.rpow_def_of_pos hnR_pos]
-      have h1 : (7 * γ) * Real.log (n : ℝ) ≤ Real.log (n : ℝ) * (7 * γ) + 1 := by linarith
-      exact h1.trans (Real.add_one_le_exp _)
-    have h2u1_rpow : ((2 * u + 1 : ℕ) : ℝ) ≤ (1 / γ) * (n : ℝ) ^ (7 * γ) := by
-      have hdiv : Real.log (n : ℝ) ≤ (n : ℝ) ^ (7 * γ) / (7 * γ) := by
-        rw [le_div_iff₀ (by positivity)]; linarith
-      calc ((2 * u + 1 : ℕ) : ℝ) ≤ 7 * Real.log (n : ℝ) := h2u1_log
-        _ ≤ 7 * ((n : ℝ) ^ (7 * γ) / (7 * γ)) := by gcongr
-        _ = (1 / γ) * (n : ℝ) ^ (7 * γ) := by field_simp
-    have h2const : (2 : ℝ) * (2 : ℝ) ^ (14 / 15 : ℝ) ≤ 4 := by
-      have h2 : (2 : ℝ) ^ (14 / 15 : ℝ) ≤ (2 : ℝ) ^ (1 : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
-      rw [Real.rpow_one] at h2
-      linarith
-    have ht_pow : (2 * t) ^ (14 / 15 : ℝ) =
-        (2 : ℝ) ^ (14 / 15 : ℝ) * (n : ℝ) ^ ((1 - γ) - 27 * γ) := by
-      rw [Real.mul_rpow (by norm_num) (by positivity), ht_def, ← Real.rpow_mul hnR_pos.le]
-      congr 2
-      dsimp [β, γ]; unfold superquadSaving14; ring
-    have hn_20 : 4 / γ ≤ (n : ℝ) ^ (20 * γ) := by
-      have hle1 : 4 / γ ≤ 10000 / γ := by
-        rw [div_le_div_iff₀ hγ_pos hγ_pos]; linarith
-      exact hle1.trans hn_20γ
-    rw [ht_pow]
-    calc ((2 * u + 1 : ℕ) : ℝ) * 2 *
-          ((2 : ℝ) ^ (14 / 15 : ℝ) * (n : ℝ) ^ ((1 - γ) - 27 * γ))
-        = ((2 * u + 1 : ℕ) : ℝ) * ((2 : ℝ) * (2 : ℝ) ^ (14 / 15 : ℝ)) *
-          (n : ℝ) ^ ((1 - γ) - 27 * γ) := by ring
-      _ ≤ ((1 / γ) * (n : ℝ) ^ (7 * γ)) * 4 *
-          (n : ℝ) ^ ((1 - γ) - 27 * γ) := by gcongr
-      _ = (4 / γ) * ((n : ℝ) ^ (7 * γ) * (n : ℝ) ^ ((1 - γ) - 27 * γ)) := by ring
-      _ = (4 / γ) * (n : ℝ) ^ (7 * γ + ((1 - γ) - 27 * γ)) := by
-          rw [← Real.rpow_add hnR_pos]
-      _ = (4 / γ) * (n : ℝ) ^ ((1 - γ) - 20 * γ) := by
-          congr 2; ring
-      _ = ((4 / γ) / (n : ℝ) ^ (20 * γ)) * X := by
-          rw [Real.rpow_sub hnR_pos, ← hX_def]; ring
-      _ ≤ 1 * X := by
-          gcongr
-          rw [div_le_one (Real.rpow_pos_of_pos hnR_pos _)]
-          exact hn_20
-      _ = X := one_mul X
-  -- 5. 2^(K / 2) ≤ 2^X
-  have hl1_le : (2 : ℝ) ^ ((K : ℝ) / 2) ≤ (2 : ℝ) ^ X :=
-    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-  -- 6. 2^(-X) ≤ (2 / 3) / 2^(K / 2)
-  have hcorr_ge : (2 : ℝ) ^ (-X) ≤ (2 / 3 : ℝ) / (2 : ℝ) ^ ((K : ℝ) / 2) := by
-    have h23 : (2 : ℝ) ^ (-1 : ℝ) ≤ 2 / 3 := by
-      rw [Real.rpow_neg_one]; norm_num
-    have hexp_le : (2 : ℝ) ^ (-X) ≤ (2 : ℝ) ^ (-1 - (K : ℝ) / 2) :=
-      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-    calc (2 : ℝ) ^ (-X) ≤ (2 : ℝ) ^ (-1 - (K : ℝ) / 2) := hexp_le
-      _ = (2 : ℝ) ^ (-1 : ℝ) / (2 : ℝ) ^ ((K : ℝ) / 2) := by
-          rw [Real.rpow_sub (by norm_num)]
-      _ ≤ (2 / 3 : ℝ) / (2 : ℝ) ^ ((K : ℝ) / 2) := by gcongr
-  exact ⟨ht_gt, hu_pow, hm_le, hdeg_le, hl1_le, hcorr_ge⟩
-
-/-- **Unconditional Super-Quadratic `B₂`-Formula Depth-3 (`SUM ∘ MOD₂ ∘ AND`) Reduction
-(`0 ≤ α < 1 / 14`)**:
-for every exponent `0 ≤ α < 1 / 14` (expanding the super-quadratic regime from `1 / 79` to
-`1 / 14`), let `γ = superquadSaving14 α = (1 / 14 - α) / 60 > 0`. For every
-`n ≥ superquadThreshold14 α` and every full-binary-basis Boolean formula `F : B2Formula n` of size
-`(F.size : ℝ) ≤ n^(2 + α)`, there exists a deterministic depth-3 `SUM ∘ MOD₂ ∘ AND` representation
-`A : ParitySumApprox n` such that:
-* `A.Approximates F.eval (1 / 3)` (uniform `{±1}`-error `≤ 1/3`, hence `{0, 1}`-error `≤ 1/6`),
-* `(A.m : ℝ) ≤ 2^(n^(1 - γ))` parity-of-AND terms,
-* `(A.maxDegree : ℝ) ≤ n^(1 - γ)` bottom `𝔽₂`-polynomial degree, and
-* `A.l1Weight ≤ 2^(n^(1 - γ))` top `ℓ₁`-weight. -/
-theorem B2Formula.superquadratic_paritySumApprox_pow_14_15 {α : ℝ}
-    (hα0 : 0 ≤ α) (hα : α < 1 / 14)
-    {n : ℕ} (hn : superquadThreshold14 α ≤ n)
-    (F : B2Formula n) (hF : (F.size : ℝ) ≤ (n : ℝ) ^ (2 + α)) :
-    let γ := superquadSaving14 α
-    ∃ A : ParitySumApprox n,
-      A.Approximates F.eval (1 / 3) ∧
-      (A.m : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) ^ (1 - γ)) ∧
-      (A.maxDegree : ℝ) ≤ (n : ℝ) ^ (1 - γ) ∧
-      A.l1Weight ≤ (2 : ℝ) ^ ((n : ℝ) ^ (1 - γ)) := by
-  set t : ℝ := (n : ℝ) ^ (1 + (α + 1 / 14) / 2)
-  have ht_gt : 1 / 2 < t := by
-    have hn1 : (1 : ℝ) ≤ n := by
-      have hge : 10 ^ 6 ≤ n := le_trans (Nat.le_add_right _ _) hn
-      exact_mod_cast le_trans (by norm_num : 1 ≤ 10 ^ 6) hge
-    have ht1 : (1 : ℝ) ≤ t := Real.one_le_rpow hn1 (by linarith)
-    linarith
-  obtain ⟨K, hKpos, hKbound, hApprox⟩ := F.exists_paritySumApprox_of_cut_pow_14_15 t ht_gt
-  obtain ⟨_, hu_pow, hm_le, hdeg_le, hl1_le, _⟩ :=
-    superquad_numeric_bounds_14_15 hα0 hα hn hKpos hF hKbound
-  obtain ⟨A, hAapp, hAm, hAdeg, hAl1⟩ := hApprox (Nat.log 2 (12 * K)) hu_pow
-  refine ⟨A, hAapp, ?_, hAdeg.trans hdeg_le, hAl1.trans hl1_le⟩
-  rw [hAm]
-  exact hm_le
-
-/-- **Unconditional Super-Quadratic `B₂`-Formula Low-Degree `𝔽₂`-Polynomial Walsh Correlation
-(`0 ≤ α < 1 / 14`)**:
-for every `0 ≤ α < 1 / 14` (`γ = superquadSaving14 α > 0`), every `n ≥ superquadThreshold14 α`, and
-every `B₂`-formula `F : B2Formula n` of leaf size `(F.size : ℝ) ≤ n^(2 + α)`, there exists an
-`𝔽₂`-polynomial `q` of total degree at most `n^(1 - γ)` achieving Walsh correlation
-`f2PolyCorrelation F.eval q ≥ 2^(-n^(1 - γ))`. -/
-theorem B2Formula.superquadratic_f2PolyCorrelation_pow_14_15 {α : ℝ}
-    (hα0 : 0 ≤ α) (hα : α < 1 / 14)
-    {n : ℕ} (hn : superquadThreshold14 α ≤ n)
-    (F : B2Formula n) (hF : (F.size : ℝ) ≤ (n : ℝ) ^ (2 + α)) :
-    let γ := superquadSaving14 α
-    ∃ q : MvPolynomial (Fin n) (ZMod 2),
-      (q.totalDegree : ℝ) ≤ (n : ℝ) ^ (1 - γ) ∧
-      (2 : ℝ) ^ (-((n : ℝ) ^ (1 - γ))) ≤ f2PolyCorrelation F.eval q := by
-  set t : ℝ := (n : ℝ) ^ (1 + (α + 1 / 14) / 2)
-  have ht_gt : 1 / 2 < t := by
-    have hn1 : (1 : ℝ) ≤ n := by
-      have hge : 10 ^ 6 ≤ n := le_trans (Nat.le_add_right _ _) hn
-      exact_mod_cast le_trans (by norm_num : 1 ≤ 10 ^ 6) hge
-    have ht1 : (1 : ℝ) ≤ t := Real.one_le_rpow hn1 (by linarith)
-    linarith
-  obtain ⟨K, hKpos, hKbound, hCorr⟩ := F.exists_f2PolyCorrelation_of_cut_pow_14_15 t ht_gt
-  obtain ⟨_, hu_pow, _, hdeg_le, _, hcorr_ge⟩ :=
-    superquad_numeric_bounds_14_15 hα0 hα hn hKpos hF hKbound
-  obtain ⟨q, hqdeg, hqcorr⟩ := hCorr (Nat.log 2 (12 * K)) hu_pow
-  exact ⟨q, hqdeg.trans hdeg_le, hcorr_ge.trans hqcorr⟩
-
-/-- **Super-Quadratic `B₂`-Formula Size Lower-Bound Criterion (`0 ≤ α < 1 / 14`)**:
-for every `0 ≤ α < 1 / 14` (`γ = superquadSaving14 α > 0`) and `n ≥ superquadThreshold14 α`, if a
-Boolean function `f : (Fin n → Bool) → Bool` has Walsh correlation strictly below `2^(-n^(1 - γ))`
-with every `𝔽₂`-polynomial `q` of total degree at most `n^(1 - γ)`, then **every** full-binary-basis
-(`B₂`) formula `F` computing `f` has super-quadratic leaf size `(F.size : ℝ) > n^(2 + α)`. -/
-theorem B2Formula.superquadratic_size_gt_of_low_f2PolyCorrelation_pow_14_15
-    {α : ℝ} (hα0 : 0 ≤ α) (hα : α < 1 / 14)
-    {n : ℕ} (hn : superquadThreshold14 α ≤ n)
-    (f : (Fin n → Bool) → Bool)
-    (hlow : ∀ q : MvPolynomial (Fin n) (ZMod 2),
-      (q.totalDegree : ℝ) ≤ (n : ℝ) ^ (1 - superquadSaving14 α) →
-      f2PolyCorrelation f q < (2 : ℝ) ^ (-((n : ℝ) ^ (1 - superquadSaving14 α))))
-    (F : B2Formula n) (hf : F.eval = f) :
-    (n : ℝ) ^ (2 + α) < (F.size : ℝ) := by
-  by_contra hle
-  have hFle : (F.size : ℝ) ≤ (n : ℝ) ^ (2 + α) := le_of_not_gt hle
-  obtain ⟨q, hqdeg, hqcorr⟩ := F.superquadratic_f2PolyCorrelation_pow_14_15 hα0 hα hn hFle
   rw [hf] at hqcorr
   exact not_lt_of_ge hqcorr (hlow q hqdeg)
 
