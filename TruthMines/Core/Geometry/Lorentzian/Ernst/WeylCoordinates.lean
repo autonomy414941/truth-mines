@@ -571,10 +571,12 @@ theorem native_killing_area_eq {X : Type*} [TopologicalSpace X] [ChartedSpace V 
     fin_cases i <;> fin_cases j <;> exact (he _ _).symm
   exact congrArg (fun A : BMat => √(-A.det)) hGram
 
-def sample (t φ : ℝ) (y : Plane) : V :=
-  WithLp.toLp 2 (Sum.elim (![y.1,y.2] : S → ℝ) (![t,φ] : S → ℝ))
+/-- Fix the two cyclic coordinates and vary only the orbit-plane coordinates. -/
+def sample (a b : ℝ) (y : Plane) : V := chartProduct.symm (y,(a,b))
 
-private theorem proj_sample (t φ : ℝ) (y : Plane) : proj (sample t φ y) = y := rfl
+private theorem proj_sample (a b : ℝ) (y : Plane) : proj (sample a b y) = y := by
+  change (chartProduct (chartProduct.symm (y,(a,b)))).1 = y
+  rw [chartProduct.apply_symm_apply]
 
 
 /-- In a supplied circular vacuum chart, a convex regular orbit patch has

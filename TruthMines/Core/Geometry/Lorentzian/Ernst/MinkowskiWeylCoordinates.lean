@@ -26,13 +26,13 @@ namespace TruthMines.Core.Geometry.Lorentzian.Ernst.CircularWitness
 
 noncomputable section
 
-open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative (S F V)
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative (S F V chartIndex chartDirection)
 private abbrev P := (ℝ × ℝ) × (ℝ × ℝ)
 local notation "J" => 𝓘(ℝ,V)
 
 private def pack : V ≃L[ℝ] P :=
-  ((WithLp.linearEquiv 2 ℝ (F → ℝ)).trans
-    ((LinearEquiv.funCongrLeft ℝ ℝ (Equiv.swap (Sum.inl (1 : S)) (Sum.inr (0 : S)))).trans
+  ((WithLp.linearEquiv 2 ℝ (Fin 4 → ℝ)).trans
+    ((LinearEquiv.funCongrLeft ℝ ℝ ((Equiv.swap (Sum.inl (1 : S)) (Sum.inr (0 : S))).trans chartIndex)).trans
       ((LinearEquiv.sumArrowLequivProdArrow S S ℝ ℝ).trans
         ((LinearEquiv.finTwoArrow ℝ ℝ).prodCongr (LinearEquiv.finTwoArrow ℝ ℝ))))).toContinuousLinearEquiv
 
@@ -87,13 +87,13 @@ private theorem cylindrical_atlas : cylindricalChart ∈ IsManifold.maximalAtlas
 
 private abbrev Mink := ℝ × (Fin 3 → ℝ)
 private def splitMink : V ≃L[ℝ] Mink :=
-  ((WithLp.linearEquiv 2 ℝ (F → ℝ)).trans
-    ((LinearEquiv.funCongrLeft ℝ ℝ ((Equiv.swap (0 : Fin 4) 3).trans (finSumFinEquiv (m := 2) (n := 2)).symm)).trans
+  ((WithLp.linearEquiv 2 ℝ (Fin 4 → ℝ)).trans
+    ((LinearEquiv.funCongrLeft ℝ ℝ ((Equiv.swap (2 : Fin 4) 3).trans (Equiv.swap 1 2))).trans
       (Fin.consLinearEquiv ℝ (fun _ : Fin 4 => ℝ)).symm)).toContinuousLinearEquiv
 
-private theorem splitMink_time (x : V) : (splitMink x).1 = x (.inr 1) := rfl
+private theorem splitMink_time (x : V) : (splitMink x).1 = x (chartIndex (.inr 1)) := rfl
 private theorem splitMink_space (x : V) :
-    (splitMink x).2 = ![x (.inl 1),x (.inr 0),x (.inl 0)] := by
+    (splitMink x).2 = ![x (chartIndex (.inl 1)),x (chartIndex (.inr 0)),x (chartIndex (.inl 0))] := by
   funext i
   fin_cases i <;> rfl
 
@@ -141,8 +141,8 @@ private def flatNativeMetric (g : LorentzianMetric 𝓘(ℝ,Mink) Mink) : Lorent
 
 private theorem actualFlatModel :
     ∃ g : LorentzianMetric J V, ∀ p u v : V,
-      g.form p u v = u (.inl 0)*v (.inl 0) + u (.inl 1)*v (.inl 1) +
-        u (.inr 0)*v (.inr 0) - u (.inr 1)*v (.inr 1) := by
+      g.form p u v = u (chartIndex (.inl 0))*v (chartIndex (.inl 0)) + u (chartIndex (.inl 1))*v (chartIndex (.inl 1)) +
+        u (chartIndex (.inr 0))*v (chartIndex (.inr 0)) - u (chartIndex (.inr 1))*v (chartIndex (.inr 1)) := by
   obtain ⟨g,hg,_⟩ := MinkowskiWitness.flat_slice_pairing 3
   refine ⟨flatNativeMetric g,?_⟩
   intro p u v
@@ -173,11 +173,11 @@ private theorem cylindrical_inv_hasFDerivAt (y : V) :
 
 private theorem cylindrical_inv_components (y u : V) :
     let w := cylindricalInvDerivative y u
-    let r := y (.inl 0)
-    let θ := y (.inr 0)
-    w (.inl 0) = Real.cos θ*u (.inl 0) - r*Real.sin θ*u (.inr 0) ∧
-    w (.inr 0) = Real.sin θ*u (.inl 0) + r*Real.cos θ*u (.inr 0) ∧
-    w (.inl 1) = u (.inl 1) ∧ w (.inr 1) = u (.inr 1) := by
+    let r := y (chartIndex (.inl 0))
+    let θ := y (chartIndex (.inr 0))
+    w (chartIndex (.inl 0)) = Real.cos θ*u (chartIndex (.inl 0)) - r*Real.sin θ*u (chartIndex (.inr 0)) ∧
+    w (chartIndex (.inr 0)) = Real.sin θ*u (chartIndex (.inl 0)) + r*Real.cos θ*u (chartIndex (.inr 0)) ∧
+    w (chartIndex (.inl 1)) = u (chartIndex (.inl 1)) ∧ w (chartIndex (.inr 1)) = u (chartIndex (.inr 1)) := by
   have hp : pack (cylindricalInvDerivative y u) =
       (fderivPolarCoordSymm (pack y).1 (pack u).1, (pack u).2) := by
     change pack (pack.symm _) = _
@@ -191,8 +191,8 @@ private theorem cylindrical_inv_components (y u : V) :
   have h2 := congrArg (fun z : P => z.1.2) hp
   have h3 := congrArg (fun z : P => z.2.1) hp
   have h4 := congrArg (fun z : P => z.2.2) hp
-  change (cylindricalInvDerivative y u) (.inl 0) =
-    Real.cos (y (.inr 0))*u (.inl 0) + (-y (.inl 0)*Real.sin (y (.inr 0)))*u (.inr 0) at h1
+  change (cylindricalInvDerivative y u) (chartIndex (.inl 0)) =
+    Real.cos (y (chartIndex (.inr 0)))*u (chartIndex (.inl 0)) + (-y (chartIndex (.inl 0))*Real.sin (y (chartIndex (.inr 0))))*u (chartIndex (.inr 0)) at h1
   refine ⟨?_,h2,h3,h4⟩
   linear_combination h1
 
@@ -224,16 +224,16 @@ private theorem cylindrical_actual_frame {y : V} (hy : y ∈ cylindricalChart.ta
 
 
 private theorem cylindrical_metric_pair (g : LorentzianMetric J V)
-    (hg : ∀ p u v : V, g.form p u v = u (.inl 0)*v (.inl 0) + u (.inl 1)*v (.inl 1) +
-      u (.inr 0)*v (.inr 0) - u (.inr 1)*v (.inr 1)) (x y u v : V) :
+    (hg : ∀ p u v : V, g.form p u v = u (chartIndex (.inl 0))*v (chartIndex (.inl 0)) + u (chartIndex (.inl 1))*v (chartIndex (.inl 1)) +
+      u (chartIndex (.inr 0))*v (chartIndex (.inr 0)) - u (chartIndex (.inr 1))*v (chartIndex (.inr 1))) (x y u v : V) :
     g.form x (cylindricalInvDerivative y u) (cylindricalInvDerivative y v) =
-      u (.inl 0)*v (.inl 0) + u (.inl 1)*v (.inl 1) +
-      (y (.inl 0))^2 * u (.inr 0)*v (.inr 0) - u (.inr 1)*v (.inr 1) := by
+      u (chartIndex (.inl 0))*v (chartIndex (.inl 0)) + u (chartIndex (.inl 1))*v (chartIndex (.inl 1)) +
+      (y (chartIndex (.inl 0)))^2 * u (chartIndex (.inr 0))*v (chartIndex (.inr 0)) - u (chartIndex (.inr 1))*v (chartIndex (.inr 1)) := by
   obtain ⟨hu₀,hu₁,hu₂,hu₃⟩ := cylindrical_inv_components y u
   obtain ⟨hv₀,hv₁,hv₂,hv₃⟩ := cylindrical_inv_components y v
   rw [hg,hu₀,hu₁,hu₂,hu₃,hv₀,hv₁,hv₂,hv₃]
-  linear_combination (u (.inl 0)*v (.inl 0) + (y (.inl 0))^2*u (.inr 0)*v (.inr 0)) *
-    (Real.sin_sq_add_cos_sq (y (.inr 0)))
+  linear_combination (u (chartIndex (.inl 0))*v (chartIndex (.inl 0)) + (y (chartIndex (.inl 0)))^2*u (chartIndex (.inr 0))*v (chartIndex (.inr 0))) *
+    (Real.sin_sq_add_cos_sq (y (chartIndex (.inr 0))))
 
 
 
@@ -246,18 +246,18 @@ private def cylinderOrbit (_ : Plane) : BMat := 1
 private def cylinderGram (y : Plane) : BMat := !![y.1^2,0;0,-1]
 
 private theorem cylindrical_chart_gram (g : LorentzianMetric J V)
-    (hg : ∀ p u v : V, g.form p u v = u (.inl 0)*v (.inl 0) + u (.inl 1)*v (.inl 1) +
-      u (.inr 0)*v (.inr 0) - u (.inr 1)*v (.inr 1)) {y : V} (hy : y ∈ cylindricalChart.target) :
+    (hg : ∀ p u v : V, g.form p u v = u (chartIndex (.inl 0))*v (chartIndex (.inl 0)) + u (chartIndex (.inl 1))*v (chartIndex (.inl 1)) +
+      u (chartIndex (.inr 0))*v (chartIndex (.inr 0)) - u (chartIndex (.inr 1))*v (chartIndex (.inr 1))) {y : V} (hy : y ∈ cylindricalChart.target) :
     blockMetric g.toPseudoRiemannianMetric cylindricalChart y =
       blockRepresentative cylinderOrbit cylinderGram y := by
   ext i j
   change g.form (cylindricalChart.symm y)
-      (AtlasChart.field cylindricalChart (EuclideanSpace.single i (1:ℝ)) (cylindricalChart.symm y))
-      (AtlasChart.field cylindricalChart (EuclideanSpace.single j (1:ℝ)) (cylindricalChart.symm y)) =
+      (AtlasChart.field cylindricalChart (chartDirection i) (cylindricalChart.symm y))
+      (AtlasChart.field cylindricalChart (chartDirection j) (cylindricalChart.symm y)) =
     Matrix.fromBlocks (cylinderOrbit (CircularNative.proj y)) 0 0 (cylinderGram (CircularNative.proj y)) i j
   rw [cylindrical_actual_frame hy,cylindrical_actual_frame hy,cylindrical_metric_pair g hg]
   cases i <;> cases j <;> rename_i i j <;> fin_cases i <;> fin_cases j <;>
-    simp [cylinderOrbit,cylinderGram,CircularNative.proj]
+    simp [cylinderOrbit,cylinderGram,CircularNative.proj,chartDirection,chartIndex]
 
 /-- A noncritical instance of the full intrinsic theorem on Minkowski
 spacetime: the cylindrical radius is positive and the genuine rotational

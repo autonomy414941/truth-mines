@@ -38,13 +38,33 @@ set_option backward.isDefEq.respectTransparency false
 
 abbrev S := Fin 2
 abbrev F := S ⊕ S
-abbrev V := EuclideanSpace ℝ F
+/-- The standard four-dimensional model used by the spacetime chart API. -/
+abbrev V := EuclideanSpace ℝ (Fin 4)
+
+/-- Circular slots in the standard order (stationary, orbit₀, orbit₁, axial).
+The sum index is just an indexing of block matrices, not a manifold model. -/
+def chartIndex : F ≃ Fin 4 :=
+  finSumFinEquiv.trans ((Equiv.swap 0 1).trans ((Equiv.swap 0 2).trans (Equiv.swap 0 3)))
 local notation "I₀" => 𝓘(ℝ,V)
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace V X] [IsManifold I₀ ∞ X]
 
+/-- The four standard basis vectors in circular block order. -/
+def chartDirection (i : F) : V := EuclideanSpace.single (chartIndex i) (1 : ℝ)
+
+private abbrev modelBasis : Module.Basis F ℝ V :=
+  (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis.reindex chartIndex.symm
+
+private theorem modelBasis_apply (a : F) : modelBasis a = chartDirection a := by
+  rw [Module.Basis.reindex_apply]
+  exact EuclideanSpace.basisFun_apply (Fin 4) ℝ (chartIndex a)
+
+private theorem modelBasis_repr (v : V) (a : F) : modelBasis.repr v a = v (chartIndex a) := by
+  rw [Module.Basis.repr_reindex_apply,OrthonormalBasis.coe_toBasis_repr_apply,EuclideanSpace.basisFun_repr]
+  rfl
+
 abbrev coordinateField (c : OpenPartialHomeomorph X V) (i : F) :=
-  AtlasChart.field c (EuclideanSpace.single i (1:ℝ))
+  AtlasChart.field c (chartDirection i)
 
 private def blockSymbol (Q G : Matrix S S ℝ) (dQ dG : S → Matrix S S ℝ) : F → F → F → ℝ
   | .inl a, .inl b, .inl c =>
@@ -68,24 +88,23 @@ private theorem native_chart_basis (c : OpenPartialHomeomorph X V)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X) {p : X} (hp : p ∈ c.source) :
     ∃ b : Module.Basis F ℝ (TangentSpace I₀ p),
       (∀ a, b a = coordinateField c a p) ∧
-      ∀ v a, b.equivFun v a = (mvfderiv I₀ c p v) a := by
+      ∀ v a, b.equivFun v a = (mvfderiv I₀ c p v) (chartIndex a) := by
   obtain ⟨e,he⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hp
-  let b := (EuclideanSpace.basisFun F ℝ).toBasis.map e.symm.toLinearEquiv
+  let b := modelBasis.map e.symm.toLinearEquiv
   have hb (a : F) : b a = coordinateField c a p := by
     apply e.injective
-    have right : e (coordinateField c a p) = EuclideanSpace.single a (1:ℝ) := by
+    have right : e (coordinateField c a p) = chartDirection a := by
       change e.toContinuousLinearMap (coordinateField c a p) = _
       rw [he]
       exact AtlasChart.push_field c hc _ hp
     rw [right]
-    change e (e.symm ((EuclideanSpace.basisFun F ℝ).toBasis a)) = _
-    rw [e.apply_symm_apply]
-    exact EuclideanSpace.basisFun_apply F ℝ a
-  have hrepr (v : TangentSpace I₀ p) (a : F) : b.equivFun v a = (mvfderiv I₀ c p v) a := by
+    change e (e.symm (modelBasis a)) = _
+    rw [e.apply_symm_apply, modelBasis_apply]
+  have hrepr (v : TangentSpace I₀ p) (a : F) : b.equivFun v a = (mvfderiv I₀ c p v) (chartIndex a) := by
     rw [Module.Basis.equivFun_apply]
-    change (EuclideanSpace.basisFun F ℝ).toBasis.repr (e v) a = _
-    rw [OrthonormalBasis.coe_toBasis_repr_apply,EuclideanSpace.basisFun_repr]
-    exact congrArg (fun E : V => E a) (DFunLike.congr_fun he v)
+    change modelBasis.repr (e v) a = _
+    rw [modelBasis_repr]
+    exact congrArg (fun E : V => E (chartIndex a)) (DFunLike.congr_fun he v)
   exact ⟨b,hb,hrepr⟩
 
 /-- In an actual atlas chart, the first jets of a circular block metric
@@ -103,7 +122,7 @@ private theorem coordinate_block_action (c : OpenPartialHomeomorph X V)
     (hfirst : ∀ a i j, g.metricRate (coordinateField c a) (coordinateField c i) (coordinateField c j) p =
       blockFirst dQ dG a i j)
     (σ μ ν : F) :
-    (mvfderiv I₀ c p (D (coordinateField c ν) p (coordinateField c μ p))) σ =
+    (mvfderiv I₀ c p (D (coordinateField c ν) p (coordinateField c μ p))) (chartIndex σ) =
       blockSymbol Q G dQ dG σ μ ν := by
   obtain ⟨b,hb,hrepr⟩ := native_chart_basis c hc hp
   have hA : ChartMetricGram.gram g p b = Matrix.fromBlocks Q 0 0 G := by
@@ -113,8 +132,8 @@ private theorem coordinate_block_action (c : OpenPartialHomeomorph X V)
   let v := D (coordinateField c ν) p (coordinateField c μ p)
   have heq (a : F) : g.form p v (b a) =
       (1/2:ℝ)*(blockFirst dQ dG μ ν a + blockFirst dQ dG ν μ a - blockFirst dQ dG a μ ν) := by
-    have h := AtlasChart.koszul c hc g D hgm ht hp (EuclideanSpace.single μ (1:ℝ))
-      (EuclideanSpace.single ν (1:ℝ)) (EuclideanSpace.single a (1:ℝ))
+    have h := AtlasChart.koszul c hc g D hgm ht hp (chartDirection μ)
+      (chartDirection ν) (chartDirection a)
     change 2*g.form p v (coordinateField c a p) =
       g.metricRate (coordinateField c μ) (coordinateField c ν) (coordinateField c a) p +
       g.metricRate (coordinateField c ν) (coordinateField c a) (coordinateField c μ) p -
@@ -128,7 +147,7 @@ private theorem coordinate_block_action (c : OpenPartialHomeomorph X V)
     rw [hsRate,hfirst,hfirst,hfirst] at h
     rw [hb a]
     linarith only [h]
-  change (mvfderiv I₀ c p v) σ = _
+  change (mvfderiv I₀ c p v) (chartIndex σ) = _
   rw [← hrepr]
   have raise := congrFun (ChartMetricGram.raise_components g p b v) σ
   rw [← raise,hA,inverse_blocks Q G hQ hG]
@@ -142,23 +161,32 @@ open scoped Topology
 
 abbrev Plane := ℝ × ℝ
 
-def proj : V →L[ℝ] Plane := (EuclideanSpace.proj (Sum.inl (0:S))).prod (EuclideanSpace.proj (Sum.inl (1:S)))
+/-- Split the standard four coordinates into the orbit and cyclic pairs. -/
+def chartProduct : V ≃L[ℝ] Plane × Plane :=
+  ((WithLp.linearEquiv 2 ℝ (Fin 4 → ℝ)).trans
+    ((LinearEquiv.funCongrLeft ℝ ℝ chartIndex).trans
+      ((LinearEquiv.sumArrowLequivProdArrow S S ℝ ℝ).trans
+        ((LinearEquiv.finTwoArrow ℝ ℝ).prodCongr (LinearEquiv.finTwoArrow ℝ ℝ))))).toContinuousLinearEquiv
+
+
+
+def proj : V →L[ℝ] Plane := (EuclideanSpace.proj (chartIndex (Sum.inl (0:S)))).prod (EuclideanSpace.proj (chartIndex (Sum.inl (1:S))))
 
 def planarBasis (a : S) : Plane := ![(1,0),(0,1)] a
 
 private theorem proj_single_base (a : S) :
-    proj (EuclideanSpace.single (Sum.inl a) (1:ℝ)) = planarBasis a := by
-  fin_cases a <;> apply Prod.ext <;> simp [proj,planarBasis]
+    proj (chartDirection (Sum.inl a)) = planarBasis a := by
+  fin_cases a <;> apply Prod.ext <;> simp [proj,planarBasis,chartDirection,chartIndex]
 
 private theorem proj_single_cyclic (a : S) :
-    proj (EuclideanSpace.single (Sum.inr a) (1:ℝ)) = 0 := by
-  apply Prod.ext <;> simp [proj]
+    proj (chartDirection (Sum.inr a)) = 0 := by
+  apply Prod.ext <;> simp [proj,chartDirection,chartIndex]
 
 def firstBlock (K : Plane → Matrix S S ℝ) (x : Plane) (a : S) : Matrix S S ℝ :=
   Matrix.of (fun i j => fderiv ℝ (fun y => K y i j) x (planarBasis a))
 
 private theorem lift_derivative (f : Plane → ℝ) (x : V) (hf : DifferentiableAt ℝ f (proj x)) (a : F) :
-    (fderiv ℝ (fun y => f (proj y)) x) (EuclideanSpace.single a (1:ℝ)) =
+    (fderiv ℝ (fun y => f (proj y)) x) (chartDirection a) =
       match a with
       | .inl b => (fderiv ℝ f (proj x)) (planarBasis b)
       | .inr _ => 0 := by
@@ -171,7 +199,7 @@ private theorem block_rep_derivative (Q G : Plane → Matrix S S ℝ) (x : V)
     (hQ : ∀ i j, DifferentiableAt ℝ (fun y => Q y i j) (proj x))
     (hG : ∀ i j, DifferentiableAt ℝ (fun y => G y i j) (proj x)) (a i j : F) :
     (fderiv ℝ (fun y => Matrix.fromBlocks (Q (proj y)) 0 0 (G (proj y)) i j) x)
-      (EuclideanSpace.single a (1:ℝ)) = blockFirst (firstBlock Q (proj x)) (firstBlock G (proj x)) a i j := by
+      (chartDirection a) = blockFirst (firstBlock Q (proj x)) (firstBlock G (proj x)) a i j := by
   cases i <;> cases j <;>
     first
     | rw [show (fun y => Matrix.fromBlocks (Q (proj y)) 0 0 (G (proj y)) _ _) =
@@ -193,7 +221,7 @@ private theorem coordinate_block_action_from_germ (c : OpenPartialHomeomorph X V
     (hrep : (fun y => Matrix.of (fun i j => g.form (c.symm y) (coordinateField c i (c.symm y))
         (coordinateField c j (c.symm y)))) =ᶠ[𝓝 (c p)]
       fun y => Matrix.fromBlocks (Q (proj y)) 0 0 (G (proj y))) (σ μ ν : F) :
-    (mvfderiv I₀ c p (D (coordinateField c ν) p (coordinateField c μ p))) σ =
+    (mvfderiv I₀ c p (D (coordinateField c ν) p (coordinateField c μ p))) (chartIndex σ) =
       blockSymbol (Q (proj (c p))) (G (proj (c p))) (firstBlock Q (proj (c p)))
         (firstBlock G (proj (c p))) σ μ ν := by
   refine coordinate_block_action c hc hp g D hgm ht _ _ hQ hG _ _ ?_ ?_ σ μ ν
@@ -208,12 +236,12 @@ private theorem coordinate_block_action_from_germ (c : OpenPartialHomeomorph X V
       exact congrArg (fun A : Matrix F F ℝ => A i j) hy
     unfold PseudoRiemannianMetric.metricRate PseudoRiemannianMetric.pairField
     rw [AtlasChart.rate c hc hp]
-    change (fderiv ℝ _ (c p)) (EuclideanSpace.single a (1:ℝ)) = _
+    change (fderiv ℝ _ (c p)) (chartDirection a) = _
     rw [he.fderiv_eq]
     exact block_rep_derivative Q G (c p) hQd hGd a i j
 
 
-private abbrev modelBasis : Module.Basis F ℝ V := (EuclideanSpace.basisFun F ℝ).toBasis
+
 
 /-- The existing linear basis constructor assembles the projected actual
 connection action. This is not a second definition of a connection. -/
@@ -224,10 +252,9 @@ private def nativeSymbol (c : OpenPartialHomeomorph X V)
 
 private theorem nativeSymbol_frame (c : OpenPartialHomeomorph X V)
     (D : CovariantDerivative I₀ V (TangentSpace I₀ : X → Type _)) (p : X) (i j : F) :
-    nativeSymbol c D p (EuclideanSpace.single j (1:ℝ)) (EuclideanSpace.single i (1:ℝ)) =
+    nativeSymbol c D p (chartDirection j) (chartDirection i) =
       mvfderiv I₀ c p (D (coordinateField c j) p (coordinateField c i p)) := by
-  have hb (k : F) : modelBasis k = EuclideanSpace.single k (1:ℝ) :=
-    EuclideanSpace.basisFun_apply F ℝ k
+  have hb (k : F) : modelBasis k = chartDirection k := modelBasis_apply k
   rw [← hb j,← hb i]
   let coeff (j : F) : V →L[ℝ] V :=
     (modelBasis.constr ℝ (fun i =>
@@ -262,12 +289,12 @@ private theorem projected_covariant_action (c : OpenPartialHomeomorph X V)
     (Y : PseudoRiemannianMetric.TangentField I₀ X) (hy : MDifferentiableAt I₀ (𝓘(ℝ,V)).tangent (fun q => TotalSpace.mk' V q (Y q)) p) (i : F) :
     mvfderiv I₀ c p (D Y p (coordinateField c i p)) =
       mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p) +
-        nativeSymbol c D p (AtlasConnection.coordinateVelocity c Y p) (EuclideanSpace.single i (1:ℝ)) := by
+        nativeSymbol c D p (AtlasConnection.coordinateVelocity c Y p) (chartDirection i) := by
   rw [native_connection_eq c hc D hp Y hy]
   unfold AtlasConnection.connectionFromCoefficients
   simp only [ContinuousLinearMap.comp_apply, _root_.add_apply]
   rw [(AtlasConnection.mvfderiv_chart_isInvertible c hc hp).self_apply_inverse]
-  rw [show mvfderiv I₀ c p (coordinateField c i p) = EuclideanSpace.single i (1:ℝ)
+  rw [show mvfderiv I₀ c p (coordinateField c i p) = chartDirection i
       from AtlasChart.push_field c hc _ hp]
 
 
@@ -277,10 +304,10 @@ private theorem coordinate_rate_component (c : OpenPartialHomeomorph X V)
     {p : X} (hp : p ∈ c.source) (Y : PseudoRiemannianMetric.TangentField I₀ X)
     (hy : MDifferentiableAt I₀ (𝓘(ℝ,V)).tangent
       (fun q => TotalSpace.mk' V q (Y q)) p) (i σ : F) :
-    (mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p)) σ =
-      fderiv ℝ (fun y => AtlasConnection.coordinateVelocity c Y (c.symm y) σ) (c p)
-        (EuclideanSpace.single i (1:ℝ)) := by
-  let pr : V →L[ℝ] ℝ := EuclideanSpace.proj σ
+    (mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p)) (chartIndex σ) =
+      fderiv ℝ (fun y => AtlasConnection.coordinateVelocity c Y (c.symm y) (chartIndex σ)) (c p)
+        (chartDirection i) := by
+  let pr : V →L[ℝ] ℝ := EuclideanSpace.proj (chartIndex σ)
   let H := AtlasConnection.coordinateVelocity c Y
   have hdH : MDifferentiableAt I₀ I₀ H p :=
     AtlasConnection.coordinateVelocity_mdifferentiable c hc hp Y hy
@@ -297,22 +324,20 @@ private theorem coordinate_rate_component (c : OpenPartialHomeomorph X V)
 
 private theorem nativeSymbol_component (c : OpenPartialHomeomorph X V)
     (D : CovariantDerivative I₀ V (TangentSpace I₀ : X → Type _)) (p : X) (v : V) (i σ : F) :
-    nativeSymbol c D p v (EuclideanSpace.single i (1:ℝ)) σ =
-      ∑ k : F, v k * (mvfderiv I₀ c p (D (coordinateField c k) p (coordinateField c i p))) σ := by
-  have hf : v = ∑ k : F, v k • EuclideanSpace.single k (1:ℝ) := by
+    nativeSymbol c D p v (chartDirection i) (chartIndex σ) =
+      ∑ k : F, v (chartIndex k) * (mvfderiv I₀ c p (D (coordinateField c k) p (coordinateField c i p))) (chartIndex σ) := by
+  have hf : v = ∑ k : F, v (chartIndex k) • chartDirection k := by
     calc
       v = ∑ k : F, modelBasis.repr v k • modelBasis k := (modelBasis.sum_repr v).symm
       _ = _ := by
         apply Finset.sum_congr rfl
         intro k _
-        change (EuclideanSpace.basisFun F ℝ).toBasis.repr v k •
-          (EuclideanSpace.basisFun F ℝ) k = _
-        rw [OrthonormalBasis.coe_toBasis_repr_apply,EuclideanSpace.basisFun_repr,EuclideanSpace.basisFun_apply]
+        rw [modelBasis_repr,modelBasis_apply]
   calc
-    nativeSymbol c D p v (EuclideanSpace.single i (1:ℝ)) σ =
-        nativeSymbol c D p (∑ k : F, v k • EuclideanSpace.single k (1:ℝ))
-          (EuclideanSpace.single i (1:ℝ)) σ := by
-      exact congrArg (fun x => nativeSymbol c D p x (EuclideanSpace.single i (1:ℝ)) σ) hf
+    nativeSymbol c D p v (chartDirection i) (chartIndex σ) =
+        nativeSymbol c D p (∑ k : F, v (chartIndex k) • chartDirection k)
+          (chartDirection i) (chartIndex σ) := by
+      exact congrArg (fun x => nativeSymbol c D p x (chartDirection i) (chartIndex σ)) hf
     _ = _ := by
       simp [map_smul,nativeSymbol_frame]
 
@@ -320,7 +345,7 @@ private def actualCoefficient (c : OpenPartialHomeomorph X V)
     (D : CovariantDerivative I₀ V (TangentSpace I₀ : X → Type _))
     (p : X) (σ i j : F) : ℝ :=
   AtlasConnection.coordinateVelocity c (CurvatureOperator.along D (coordinateField c i)
-    (coordinateField c j)) p σ
+    (coordinateField c j)) p (chartIndex σ)
 
 /-- A second native covariant derivative in the coordinate frame; the
 derivative term is the ordinary chart derivative of a genuine connection
@@ -331,9 +356,9 @@ private theorem projected_double_covariant_action (c : OpenPartialHomeomorph X V
     (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U)
     {p : X} (hp : p ∈ c.source) (σ i j k : F) :
     (mvfderiv I₀ c p (CurvatureOperator.along D (coordinateField c i)
-      (CurvatureOperator.along D (coordinateField c j) (coordinateField c k)) p)) σ =
+      (CurvatureOperator.along D (coordinateField c j) (coordinateField c k)) p)) (chartIndex σ) =
     fderiv ℝ (fun y => actualCoefficient c D (c.symm y) σ j k) (c p)
-        (EuclideanSpace.single i (1:ℝ)) +
+        (chartDirection i) +
       ∑ m : F, actualCoefficient c D p m j k * actualCoefficient c D p σ i m := by
   let Y := CurvatureOperator.along D (coordinateField c j) (coordinateField c k)
   have hk : ContMDiffOn I₀ (𝓘(ℝ,V)).tangent ∞
@@ -343,11 +368,11 @@ private theorem projected_double_covariant_action (c : OpenPartialHomeomorph X V
       (fun q => TotalSpace.mk' V q (Y q)) p :=
     (CurvatureOperator.covAction_mdifferentiable D c.open_source
       (hreg c.source c.open_source) hp _ hk).clm_bundle_apply (AtlasChart.field_mdifferentiable c hc _ hp)
-  have h := congrArg (fun v : V => v σ) (projected_covariant_action c hc D hp Y hdY i)
-  change (mvfderiv I₀ c p (D Y p (coordinateField c i p))) σ =
-    (mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p)) σ +
+  have h := congrArg (fun v : V => v (chartIndex σ)) (projected_covariant_action c hc D hp Y hdY i)
+  change (mvfderiv I₀ c p (D Y p (coordinateField c i p))) (chartIndex σ) =
+    (mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p)) (chartIndex σ) +
       nativeSymbol c D p (AtlasConnection.coordinateVelocity c Y p)
-        (EuclideanSpace.single i (1:ℝ)) σ at h
+        (chartDirection i) (chartIndex σ) at h
   rw [coordinate_rate_component c hc hp Y hdY i σ,nativeSymbol_component] at h
   exact h
 
@@ -357,7 +382,7 @@ private def actualCoefficientRate (c : OpenPartialHomeomorph X V)
     (D : CovariantDerivative I₀ V (TangentSpace I₀ : X → Type _))
     (p : X) (a σ i j : F) : ℝ :=
   fderiv ℝ (fun y => actualCoefficient c D (c.symm y) σ i j) (c p)
-    (EuclideanSpace.single a (1:ℝ))
+    (chartDirection a)
 
 private theorem native_ricci_frame (c : OpenPartialHomeomorph X V)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
@@ -379,7 +404,7 @@ private theorem native_ricci_frame (c : OpenPartialHomeomorph X V)
   intro a _
   rw [LinearMap.toMatrix_apply,← Module.Basis.equivFun_apply,hrepr,hb a]
   change (mvfderiv I₀ c p
-    (R (coordinateField c a p) (coordinateField c i p) (coordinateField c j p))) a = _
+    (R (coordinateField c a p) (coordinateField c i p) (coordinateField c j p))) (chartIndex a) = _
   have hsm (t : F) : ContMDiffOn I₀ (𝓘(ℝ,V)).tangent ∞
       (fun q => TotalSpace.mk' V q (coordinateField c t q)) c.source :=
     fun q hq => (AtlasChart.field_smooth c hc _ hq).contMDiffWithinAt
@@ -392,9 +417,9 @@ private theorem native_ricci_frame (c : OpenPartialHomeomorph X V)
     rw [AtlasChart.field_bracket c hc _ _ hp,map_zero]
   simp only [CurvatureOperator.curvature,Pi.sub_apply,hzero,sub_zero,map_sub]
   change (mvfderiv I₀ c p (CurvatureOperator.along D (coordinateField c a)
-        (CurvatureOperator.along D (coordinateField c i) (coordinateField c j)) p)) a -
+        (CurvatureOperator.along D (coordinateField c i) (coordinateField c j)) p)) (chartIndex a) -
     (mvfderiv I₀ c p (CurvatureOperator.along D (coordinateField c i)
-        (CurvatureOperator.along D (coordinateField c a) (coordinateField c j)) p)) a = _
+        (CurvatureOperator.along D (coordinateField c a) (coordinateField c j)) p)) (chartIndex a) = _
   rw [projected_double_covariant_action c hc D hreg hp a a i j,
     projected_double_covariant_action c hc D hreg hp a i a j,Finset.sum_sub_distrib]
   unfold actualCoefficientRate
@@ -517,7 +542,7 @@ private theorem derivative_cyclic_coefficient (Q G : Plane → BMat) {x : V}
     (a b i j : S) :
     fderiv ℝ (fun y => blockSymbol (Q (proj y)) (G (proj y))
       (firstBlock Q (proj y)) (firstBlock G (proj y)) (.inl b) (.inr i) (.inr j)) x
-      (EuclideanSpace.single (.inl a : F) (1:ℝ)) =
+      (chartDirection (.inl a : F)) =
       cyclicCoefficientRate (Q (proj x))⁻¹ (firstBlock Q (proj x)) (firstBlock G (proj x))
         (secondBlock G (proj x)) i j (.inl a) (.inl b) := by
   let y := proj x
@@ -532,7 +557,7 @@ private theorem derivative_cyclic_coefficient (Q G : Plane → BMat) {x : V}
     (HasFDerivAt.fun_sum fun m _ => (hP m).hasFDerivAt).differentiableAt
   let C : Plane → ℝ := fun v => -(1/2:ℝ) * S₀ v
   have hC : DifferentiableAt ℝ C y := hS.const_mul _
-  change fderiv ℝ (fun z => C (proj z)) x (EuclideanSpace.single (Sum.inl a) (1:ℝ)) = _
+  change fderiv ℝ (fun z => C (proj z)) x (chartDirection (Sum.inl a)) = _
   rw [lift_derivative C x hC (Sum.inl a)]
   change (fderiv ℝ (fun v => -(1/2:ℝ) * S₀ v) y) (planarBasis a) = _
   rw [(hS.hasFDerivAt.const_mul (-(1/2:ℝ))).fderiv]
