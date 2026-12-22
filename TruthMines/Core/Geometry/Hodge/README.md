@@ -408,11 +408,31 @@ No ground-module projectivity or characteristic restriction is imposed.
 For the field case with diagonal coefficients and its Koszul proof, see
 [D. Kaledin, Theorem 1.2](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf#page=6)
 and the Ext statement of [Hochschild–Kostant–Rosenberg (1962),
-Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf#page=14).
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf#page=13).
 For the general-base regularity of the smooth diagonal underlying the
 argument, see [Stacks, Lemma 31.23.8](https://stacks.math.columbia.edu/tag/067R).
 The comparison uses the chosen smooth diagonal data from the previous
 section. The standard comparison with bar cochain cohomology under
 ground-module projectivity is not asserted here for the general smooth
-case. Nor are choice independence, Yoneda product compatibility,
-global HKR, or a contraction action asserted.
+case. Choice independence, global HKR, and the contraction action on
+homology are not asserted.
+
+### Multiplicative smooth affine cohomological HKR
+
+[HKR/SmoothAffineYoneda.lean](HKR/SmoothAffineYoneda.lean) takes diagonal
+coefficients and removes the final tensor factor with the tensor unitor.
+The inverse identification from polyvectors to actual diagonal Ext is
+`Hochschild.smoothAffineHKRClass`. Its inverse sends the native derived
+Yoneda product to exterior multiplication in all degrees
+(`Hochschild.smoothAffineHKR_yoneda`), and sends the identity extension to
+the exterior unit (`Hochschild.smoothAffineHKR_yoneda_unit`). The order is
+Mathlib's `x.comp y`: first `x`, then the shift of `y`, corresponding to
+the wedge of their images in that order. The normalization is the same
+determinant pairing as above; no factorial or additional sign appears.
+
+This is the derived Yoneda-composition version of multiplicative HKR.
+The cited classical results use cup multiplication; a separate comparison
+of cup multiplication with this native composition is not included.
+The proof computes Yoneda action using genuine contraction on the localized
+Koszul resolution and transports it through the exact scalar adjunction.
+It uses the same chosen smooth diagonal data as the additive comparison.

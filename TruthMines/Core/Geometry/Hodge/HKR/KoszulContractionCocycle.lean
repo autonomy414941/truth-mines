@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.HKR.KoszulFunctoriality
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
-import Mathlib.LinearAlgebra.ExteriorPower.Pairing
+public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 
 /-!
 # Contraction as a degree-one Koszul endomorphism
@@ -30,6 +30,7 @@ universe u
 
 variable {A V : Type u} [CommRing A] [AddCommGroup V] [Module A V]
 
+/-- The Koszul chain complex, placed in nonpositive cochain degrees. -/
 abbrev intKoszul (f : V →ₗ[A] A) : CochainComplex (ModuleCat.{u} A) ℤ :=
   (covectorComplex f).extend ComplexShape.embeddingDownNat
 
@@ -115,10 +116,6 @@ theorem contractionCocycle_neg (f g : V →ₗ[A] A) (n : ℕ) :
           ComplexShape.embeddingDownNat (show -(n : ℤ) = -(n : ℤ) from rfl)).inv :=
   contractCochain_neg f g n
 
-section Pairing
-
-variable {A V : Type u} [CommRing A] [AddCommGroup V] [Module A V]
-
 /-- A decomposable exterior power is left wedge by its first entry. -/
 theorem wedge_head (n : ℕ) (v : Fin (n + 1) → V) :
     exteriorPower.ιMulti A (n + 1) v =
@@ -183,6 +180,5 @@ theorem pairingDual_wedge_contract (f : Module.Dual A V) (n : ℕ)
     simp [Matrix.submatrix]
   exact DFunLike.congr_fun (DFunLike.congr_fun h z) w
 
-end Pairing
 
 end TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul

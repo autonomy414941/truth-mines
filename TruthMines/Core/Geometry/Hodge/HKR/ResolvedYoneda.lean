@@ -253,6 +253,9 @@ private def adjForward (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
   (Ext.mk₀ e.inv).comp
     (adj.extEquiv.symm (x.comp (Ext.mk₀ u.hom) (add_zero n))) (zero_add n)
 
+/-- Transport a self-Ext class back through the adjunction using the object
+isomorphisms `e` and `u`. The mate condition for multiplicativity is
+stated separately in `adjBack_comp`. -/
 @[expose] def adjBack (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
     {n : ℕ} (z : Ext Z Z n) : Ext X X n :=
   (adj.extEquiv ((Ext.mk₀ e.hom).comp z (zero_add n))).comp (Ext.mk₀ u.inv) (add_zero n)
@@ -274,6 +277,8 @@ private theorem adjForward_eq_map (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅
   rw [adj.extEquiv_symm_naturality_left x (Ext.mk₀ u.hom) (add_zero n),
     adj.extEquiv_symm_mk₀, ← hu, Equiv.symm_apply_apply]
 
+/-- If the two isomorphisms are adjoint mates (`hu`), the exact adjunction
+comparison preserves the native Yoneda product. -/
 theorem adjBack_comp (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
     (hu : adj.homEquiv X Z e.hom = u.hom) {a b c : ℕ}
     (x : Ext Z Z a) (y : Ext Z Z b) (h : a + b = c) :

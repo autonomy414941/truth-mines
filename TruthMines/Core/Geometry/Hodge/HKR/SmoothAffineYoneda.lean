@@ -11,9 +11,11 @@ import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 On diagonal coefficients the smooth affine cohomological HKR equivalence
 takes the native derived Yoneda product on the enveloping algebra to the
 ordinary exterior product of Kähler duals, with its ordinary unit.
-This is the multiplicative identification of Hochschild, Kostant and
-Rosenberg, *Differential forms on regular affine algebras*, Theorem 5.2,
-here for derived diagonal Ext over an arbitrary commutative base.
+This is the derived Yoneda-composition version of multiplicative
+cohomological HKR over an arbitrary commutative base. Theorem 5.2 of
+Hochschild, Kostant and Rosenberg's *Differential forms on regular affine
+algebras* and Witherspoon's Theorem 3.3.6 use the cup product. The signed
+comparison of that product with native Yoneda composition is separate.
 
 Choose a lift of a Kähler covector to the finite projective module of
 local Koszul generators. Contraction is a genuine closed shifted
@@ -21,8 +23,9 @@ endomorphism of the local resolution, so its Yoneda action is computed
 on ordinary cochains. This becomes left wedge under the determinant
 pairing and descends through the exact localization adjunction.
 Associativity and decomposable generators give multiplication in all
-degrees. No comparison with the uncorrected bar complex or cap product
-is used or claimed.
+degrees. The HKR equivalence uses the existing choice of smooth
+diagonal data. No choice-independence, comparison with the bar cup
+product, or cap product is asserted.
 -/
 
 public section
@@ -474,7 +477,11 @@ private theorem gradeClass_comp_decomposable (a b : ℕ)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The native derived Yoneda product is the exterior product under smooth
-affine cohomological HKR, over an arbitrary commutative base. -/
+affine cohomological HKR, over an arbitrary commutative base.
+In Mathlib's diagrammatic order, `x.comp y` means first `x`, then the
+shift of `y`, and maps to the exterior product of their images in
+that order. The determinant convention is `det (f_j (w_i))`, with
+no factorial or degree-dependent sign. -/
 theorem smoothAffineHKR_yoneda {a b c : ℕ}
     (x : relativeCohomology R A (ModuleCat.of A A) a)
     (y : relativeCohomology R A (ModuleCat.of A A) b) (h : a + b = c) :
