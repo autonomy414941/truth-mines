@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import TruthMines.FanoThreefold43Manin.Torsor
+import TruthMines.FanoThreefold43Manin.PeyreConstant
 
 /-!
 # Thin-Set Manin–Peyre Asymptotic and Zariski-Open Peyre Excess for Smooth Fano Threefold No. 4-3
@@ -43,8 +44,7 @@ namespace TruthMines.FanoThreefold43Manin
 
 /-- **Strict Positivity of Peyre's Constant for Smooth Fano Threefold No. 4-3**:
 `c_Peyre(X) = (5 / 144) · ω_∞(X(ℝ)) · ∏_p τ_p(X) > 0`. -/
-theorem peyreConstant_pos : 0 < peyreConstant := by
-  sorry
+theorem peyreConstant_pos : 0 < peyreConstant := peyreConstant_pos_impl
 
 /-- **Quantitative Thin-Set Manin–Peyre Formula for Smooth Fano Threefold No. 4-3**:
 Counting rational points `P ∈ X(ℚ) \ Z_LST(X)` of anticanonical height `H_{-K_X}(P) ≤ B` outside the
