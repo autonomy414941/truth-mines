@@ -1,9 +1,7 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.CurvatureTensor
-public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
+public import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
 public import TruthMines.Core.Geometry.Lorentzian.KillingEquation
-public import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
 public import TruthMines.Core.Geometry.Lorentzian.ChartIndex
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -12,7 +10,6 @@ import Mathlib.Data.Matrix.Basis
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -87,23 +84,8 @@ theorem native_chart_basis (c : OpenPartialHomeomorph X SpacetimeModel)
     ∃ b : Module.Basis CircularSlot ℝ (TangentSpace I₀ p),
       (∀ a, b a = coordinateField c a p) ∧
       ∀ v a, b.equivFun v a = (mvfderiv I₀ c p v) (chartIndex a) := by
-  obtain ⟨e,he⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hp
-  let b := chartModelBasis.map e.symm.toLinearEquiv
-  have hb (a : CircularSlot) : b a = coordinateField c a p := by
-    apply e.injective
-    have right : e (coordinateField c a p) = chartDirection a := by
-      change e.toContinuousLinearMap (coordinateField c a p) = _
-      rw [he]
-      exact AtlasChart.push_field c hc _ hp
-    rw [right]
-    change e (e.symm (chartModelBasis a)) = _
-    rw [e.apply_symm_apply, chartModelBasis_apply]
-  have hrepr (v : TangentSpace I₀ p) (a : CircularSlot) : b.equivFun v a = (mvfderiv I₀ c p v) (chartIndex a) := by
-    rw [Module.Basis.equivFun_apply]
-    change chartModelBasis.repr (e v) a = _
-    rw [chartModelBasis_repr]
-    exact congrArg (fun E : SpacetimeModel => E (chartIndex a)) (DFunLike.congr_fun he v)
-  exact ⟨b,hb,hrepr⟩
+  simpa only [chartModelBasis_apply,chartModelBasis_repr] using
+    AtlasChart.tangentBasis_of_chart chartModelBasis c hc hp
 
 /-- In an actual atlas chart, the first jets of a circular block metric
 determine the covariant action on its coordinate frame. The construction
@@ -153,7 +135,6 @@ private theorem coordinate_block_action (c : OpenPartialHomeomorph X SpacetimeMo
   cases σ <;> cases μ <;> cases ν <;>
     simp [Fintype.sum_sum_type,blockFirst,blockSymbol] <;> ring
 
-
 open Filter
 open scoped Topology
 
@@ -165,8 +146,6 @@ def chartProduct : SpacetimeModel ≃L[ℝ] OrbitPlane × OrbitPlane :=
     ((LinearEquiv.funCongrLeft ℝ ℝ chartIndex).trans
       ((LinearEquiv.sumArrowLequivProdArrow OrbitSlot OrbitSlot ℝ ℝ).trans
         ((LinearEquiv.finTwoArrow ℝ ℝ).prodCongr (LinearEquiv.finTwoArrow ℝ ℝ))))).toContinuousLinearEquiv
-
-
 
 /-- Fix the two cyclic coordinates and vary only the orbit-plane coordinates. -/
 def sample (a b : ℝ) (y : OrbitPlane) : SpacetimeModel := chartProduct.symm (y,(a,b))
@@ -241,192 +220,11 @@ private theorem coordinate_block_action_from_germ (c : OpenPartialHomeomorph X S
     rw [he.fderiv_eq]
     exact block_rep_derivative Q G (c p) hQd hGd a i j
 
+private abbrev actualCoefficient :=
+  AtlasChart.connectionCoefficient (X := X) chartModelBasis
 
-
-
-/-- The existing linear basis constructor assembles the projected actual
-connection action. This is not a second definition of a connection. -/
-private def nativeSymbol (c : OpenPartialHomeomorph X SpacetimeModel)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _)) (p : X) : SpacetimeModel →L[ℝ] SpacetimeModel →L[ℝ] SpacetimeModel :=
-  (chartModelBasis.constr ℝ (fun j => (chartModelBasis.constr ℝ (fun i =>
-    mvfderiv I₀ c p (D (coordinateField c j) p (coordinateField c i p)))).toContinuousLinearMap)).toContinuousLinearMap
-
-private theorem nativeSymbol_frame (c : OpenPartialHomeomorph X SpacetimeModel)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _)) (p : X) (i j : CircularSlot) :
-    nativeSymbol c D p (chartDirection j) (chartDirection i) =
-      mvfderiv I₀ c p (D (coordinateField c j) p (coordinateField c i p)) := by
-  have hb (k : CircularSlot) : chartModelBasis k = chartDirection k := chartModelBasis_apply k
-  rw [← hb j,← hb i]
-  let coeff (j : CircularSlot) : SpacetimeModel →L[ℝ] SpacetimeModel :=
-    (chartModelBasis.constr ℝ (fun i =>
-      mvfderiv I₀ c p (D (coordinateField c j) p (coordinateField c i p)))).toContinuousLinearMap
-  change (chartModelBasis.constr ℝ coeff) (chartModelBasis j) (chartModelBasis i) = _
-  rw [Module.Basis.constr_basis]
-  change (chartModelBasis.constr ℝ (fun k =>
-    mvfderiv I₀ c p (D (coordinateField c j) p (coordinateField c k p)))) (chartModelBasis i) = _
-  rw [Module.Basis.constr_basis]
-
-private theorem native_connection_eq (c : OpenPartialHomeomorph X SpacetimeModel)
-    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
-    {p : X} (hp : p ∈ c.source)
-    (Y : PseudoRiemannianMetric.TangentField I₀ X) (hy : MDifferentiableAt I₀ (𝓘(ℝ,SpacetimeModel)).tangent (fun q => TotalSpace.mk' SpacetimeModel q (Y q)) p) :
-    D Y p = AtlasConnection.connectionFromCoefficients c (nativeSymbol c D) Y p := by
-  obtain ⟨b,hb,_⟩ := native_chart_basis c hc hp
-  refine AtlasConnection.operation_eq_of_frame hp D _ D.isCovariantDerivativeOn
-    (AtlasConnection.connectionFromCoefficients_isCovariant c _ hc) b (coordinateField c) hb
-    (fun i => AtlasChart.field_mdifferentiable c hc _ hp) ?_ Y hy
-  intro i j
-  obtain ⟨e,he⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hp
-  apply e.injective
-  change e.toContinuousLinearMap _ = e.toContinuousLinearMap _
-  rw [he,AtlasConnection.chartAction_frame c hc _ p hp]
-  exact (nativeSymbol_frame c D p i j).symm
-
-private theorem projected_covariant_action (c : OpenPartialHomeomorph X SpacetimeModel)
-    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
-    {p : X} (hp : p ∈ c.source)
-    (Y : PseudoRiemannianMetric.TangentField I₀ X) (hy : MDifferentiableAt I₀ (𝓘(ℝ,SpacetimeModel)).tangent (fun q => TotalSpace.mk' SpacetimeModel q (Y q)) p) (i : CircularSlot) :
-    mvfderiv I₀ c p (D Y p (coordinateField c i p)) =
-      mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p) +
-        nativeSymbol c D p (AtlasConnection.coordinateVelocity c Y p) (chartDirection i) := by
-  rw [native_connection_eq c hc D hp Y hy]
-  unfold AtlasConnection.connectionFromCoefficients
-  simp only [ContinuousLinearMap.comp_apply, _root_.add_apply]
-  rw [(AtlasConnection.mvfderiv_chart_isInvertible c hc hp).self_apply_inverse]
-  rw [show mvfderiv I₀ c p (coordinateField c i p) = chartDirection i
-      from AtlasChart.push_field c hc _ hp]
-
-
-
-private theorem coordinate_rate_component (c : OpenPartialHomeomorph X SpacetimeModel)
-    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
-    {p : X} (hp : p ∈ c.source) (Y : PseudoRiemannianMetric.TangentField I₀ X)
-    (hy : MDifferentiableAt I₀ (𝓘(ℝ,SpacetimeModel)).tangent
-      (fun q => TotalSpace.mk' SpacetimeModel q (Y q)) p) (i σ : CircularSlot) :
-    (mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p)) (chartIndex σ) =
-      fderiv ℝ (fun y => AtlasConnection.coordinateVelocity c Y (c.symm y) (chartIndex σ)) (c p)
-        (chartDirection i) := by
-  let pr : SpacetimeModel →L[ℝ] ℝ := EuclideanSpace.proj (chartIndex σ)
-  let H := AtlasConnection.coordinateVelocity c Y
-  have hdH : MDifferentiableAt I₀ I₀ H p :=
-    AtlasConnection.coordinateVelocity_mdifferentiable c hc hp Y hy
-  have hpr : MDifferentiableAt I₀ 𝓘(ℝ,ℝ) pr (H p) := pr.differentiableAt.mdifferentiableAt
-  have h := congrArg (fun L : TangentSpace I₀ p →L[ℝ] ℝ => L (coordinateField c i p))
-    (mvfderiv_comp p hpr hdH)
-  change (mvfderiv I₀ (pr ∘ H) p (coordinateField c i p)) =
-    (mvfderiv I₀ pr (H p)).comp (mvfderiv I₀ H p) (coordinateField c i p) at h
-  have he : mvfderiv I₀ pr (H p) = pr := by
-    rw [mvfderiv_eq_fderiv,pr.fderiv]
-    rfl
-  rw [ContinuousLinearMap.comp_apply,he] at h
-  exact h.symm.trans (AtlasChart.rate c hc hp (pr ∘ H) _)
-
-private theorem nativeSymbol_component (c : OpenPartialHomeomorph X SpacetimeModel)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _)) (p : X) (v : SpacetimeModel) (i σ : CircularSlot) :
-    nativeSymbol c D p v (chartDirection i) (chartIndex σ) =
-      ∑ k : CircularSlot, v (chartIndex k) * (mvfderiv I₀ c p (D (coordinateField c k) p (coordinateField c i p))) (chartIndex σ) := by
-  have hf : v = ∑ k : CircularSlot, v (chartIndex k) • chartDirection k := by
-    calc
-      v = ∑ k : CircularSlot, chartModelBasis.repr v k • chartModelBasis k := (chartModelBasis.sum_repr v).symm
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro k _
-        rw [chartModelBasis_repr,chartModelBasis_apply]
-  calc
-    nativeSymbol c D p v (chartDirection i) (chartIndex σ) =
-        nativeSymbol c D p (∑ k : CircularSlot, v (chartIndex k) • chartDirection k)
-          (chartDirection i) (chartIndex σ) := by
-      exact congrArg (fun x => nativeSymbol c D p x (chartDirection i) (chartIndex σ)) hf
-    _ = _ := by
-      simp [map_smul,nativeSymbol_frame]
-
-private def actualCoefficient (c : OpenPartialHomeomorph X SpacetimeModel)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
-    (p : X) (σ i j : CircularSlot) : ℝ :=
-  AtlasConnection.coordinateVelocity c (CurvatureOperator.along D (coordinateField c i)
-    (coordinateField c j)) p (chartIndex σ)
-
-/-- A second native covariant derivative in the coordinate frame; the
-derivative term is the ordinary chart derivative of a genuine connection
-coefficient, not an independently specified jet. -/
-private theorem projected_double_covariant_action (c : OpenPartialHomeomorph X SpacetimeModel)
-    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
-    (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn SpacetimeModel ∞ D.toFun U)
-    {p : X} (hp : p ∈ c.source) (σ i j k : CircularSlot) :
-    (mvfderiv I₀ c p (CurvatureOperator.along D (coordinateField c i)
-      (CurvatureOperator.along D (coordinateField c j) (coordinateField c k)) p)) (chartIndex σ) =
-    fderiv ℝ (fun y => actualCoefficient c D (c.symm y) σ j k) (c p)
-        (chartDirection i) +
-      ∑ m : CircularSlot, actualCoefficient c D p m j k * actualCoefficient c D p σ i m := by
-  let Y := CurvatureOperator.along D (coordinateField c j) (coordinateField c k)
-  have hk : ContMDiffOn I₀ (𝓘(ℝ,SpacetimeModel)).tangent ∞
-      (fun q => TotalSpace.mk' SpacetimeModel q (coordinateField c k q)) c.source :=
-    fun q hq => (AtlasChart.field_smooth c hc _ hq).contMDiffWithinAt
-  have hdY : MDifferentiableAt I₀ (𝓘(ℝ,SpacetimeModel)).tangent
-      (fun q => TotalSpace.mk' SpacetimeModel q (Y q)) p :=
-    (CurvatureOperator.covAction_mdifferentiable D c.open_source
-      (hreg c.source c.open_source) hp _ hk).clm_bundle_apply (AtlasChart.field_mdifferentiable c hc _ hp)
-  have h := congrArg (fun v : SpacetimeModel => v (chartIndex σ)) (projected_covariant_action c hc D hp Y hdY i)
-  change (mvfderiv I₀ c p (D Y p (coordinateField c i p))) (chartIndex σ) =
-    (mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (coordinateField c i p)) (chartIndex σ) +
-      nativeSymbol c D p (AtlasConnection.coordinateVelocity c Y p)
-        (chartDirection i) (chartIndex σ) at h
-  rw [coordinate_rate_component c hc hp Y hdY i σ,nativeSymbol_component] at h
-  exact h
-
-
-
-private def actualCoefficientRate (c : OpenPartialHomeomorph X SpacetimeModel)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
-    (p : X) (a σ i j : CircularSlot) : ℝ :=
-  fderiv ℝ (fun y => actualCoefficient c D (c.symm y) σ i j) (c p)
-    (chartDirection a)
-
-private theorem native_ricci_frame (c : OpenPartialHomeomorph X SpacetimeModel)
-    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
-    (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn SpacetimeModel ∞ D.toFun U)
-    (ht : D.torsion = 0) {p : X} (hp : p ∈ c.source) (i j : CircularSlot) :
-    CurvatureOperator.ricciTensor D hreg ht p (coordinateField c j p) (coordinateField c i p) =
-      ∑ a : CircularSlot, (actualCoefficientRate c D p a a i j - actualCoefficientRate c D p i a a j +
-        ∑ b : CircularSlot, (actualCoefficient c D p b i j * actualCoefficient c D p a a b -
-          actualCoefficient c D p b a j * actualCoefficient c D p a i b)) := by
-  classical
-  obtain ⟨b,hb,hrepr⟩ := native_chart_basis c hc hp
-  let R := CurvatureOperator.curvatureTensor D hreg ht p
-  let op := ((R.flip (coordinateField c i p)).flip (coordinateField c j p)).toLinearMap
-  change LinearMap.trace ℝ (TangentSpace I₀ p) op = _
-  rw [LinearMap.trace_eq_matrix_trace ℝ b]
-  change (∑ a : CircularSlot, LinearMap.toMatrix b b op a a) = _
-  apply Finset.sum_congr rfl
-  intro a _
-  rw [LinearMap.toMatrix_apply,← Module.Basis.equivFun_apply,hrepr,hb a]
-  change (mvfderiv I₀ c p
-    (R (coordinateField c a p) (coordinateField c i p) (coordinateField c j p))) (chartIndex a) = _
-  have hsm (t : CircularSlot) : ContMDiffOn I₀ (𝓘(ℝ,SpacetimeModel)).tangent ∞
-      (fun q => TotalSpace.mk' SpacetimeModel q (coordinateField c t q)) c.source :=
-    fun q hq => (AtlasChart.field_smooth c hc _ hq).contMDiffWithinAt
-  rw [CurvatureOperator.curvatureTensor_apply D hreg ht c.open_source hp
-    (coordinateField c a) (coordinateField c i) (coordinateField c j) (hsm a) (hsm i) (hsm j)]
-  have hzero : CurvatureOperator.along D
-      (VectorField.mlieBracket I₀ (coordinateField c a) (coordinateField c i))
-      (coordinateField c j) p = 0 := by
-    unfold CurvatureOperator.along
-    rw [AtlasChart.field_bracket c hc _ _ hp,map_zero]
-  simp only [CurvatureOperator.curvature,Pi.sub_apply,hzero,sub_zero,map_sub]
-  change (mvfderiv I₀ c p (CurvatureOperator.along D (coordinateField c a)
-        (CurvatureOperator.along D (coordinateField c i) (coordinateField c j)) p)) (chartIndex a) -
-    (mvfderiv I₀ c p (CurvatureOperator.along D (coordinateField c i)
-        (CurvatureOperator.along D (coordinateField c a) (coordinateField c j)) p)) (chartIndex a) = _
-  rw [projected_double_covariant_action c hc D hreg hp a a i j,
-    projected_double_covariant_action c hc D hreg hp a i a j,Finset.sum_sub_distrib]
-  unfold actualCoefficientRate
-  ring
-
-
+private abbrev actualCoefficientRate :=
+  AtlasChart.connectionCoefficientRate (X := X) chartModelBasis
 
 def blockMetric (g : PseudoRiemannianMetric I₀ X) (c : OpenPartialHomeomorph X SpacetimeModel) (y : SpacetimeModel) :
     Matrix CircularSlot CircularSlot ℝ :=
@@ -456,9 +254,11 @@ private theorem actualCoefficient_eq_symbol (g : PseudoRiemannianMetric I₀ X)
     (hrep : blockMetric g c =ᶠ[𝓝 (c p)] blockRepresentative Q G) (σ i j : CircularSlot) :
     actualCoefficient c D p σ i j =
       blockSymbol (Q (proj (c p)))⁻¹ (G (proj (c p)))⁻¹
-        (firstBlock Q (proj (c p))) (firstBlock G (proj (c p))) σ i j :=
-  coordinate_block_action_from_germ c hc hp g D hgm ht Q G (reg.q_inv _ hy) (reg.g_inv _ hy)
-    (reg.q_diff _ hy) (reg.g_diff _ hy) hrep σ i j
+        (firstBlock Q (proj (c p))) (firstBlock G (proj (c p))) σ i j := by
+  simpa only [actualCoefficient,AtlasChart.connectionCoefficient,chartModelBasis_apply,
+    chartModelBasis_repr,AtlasConnection.coordinateVelocity,CurvatureOperator.along] using
+    coordinate_block_action_from_germ c hc hp g D hgm ht Q G (reg.q_inv _ hy) (reg.g_inv _ hy)
+      (reg.q_diff _ hy) (reg.g_diff _ hy) hrep σ i j
 
 private theorem actualCoefficient_eq_symbol_germ (g : PseudoRiemannianMetric I₀ X)
     (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
@@ -526,8 +326,6 @@ private theorem inverse_entry_derivative (q : OrbitPlane → OrbitMatrix) {p : O
 
 end Inversion
 
-
-
 def secondBlock (G : OrbitPlane → OrbitMatrix) (p : OrbitPlane) (a b : OrbitSlot) : OrbitMatrix :=
   Matrix.of (fun i j => fderiv ℝ (fun y => firstBlock G y b i j) p (planarBasis a))
 
@@ -591,7 +389,8 @@ private theorem actualCyclicRate (g : PseudoRiemannianMetric I₀ X)
     actualCoefficientRate c D p a a (.inr i) (.inr j) =
       cyclicCoefficientRate (Q (proj (c p)))⁻¹ (firstBlock Q (proj (c p))) (firstBlock G (proj (c p)))
         (secondBlock G (proj (c p))) i j a a := by
-  unfold actualCoefficientRate
+  unfold actualCoefficientRate AtlasChart.connectionCoefficientRate
+  rw [chartModelBasis_apply]
   rw [(actualCoefficient_eq_symbol_germ g D hgm ht c hc reg hp hy hrep a (.inr i) (.inr j)).fderiv_eq]
   cases a with
   | inl a => exact derivative_cyclic_coefficient Q G (reg.q_inv _ hy) (reg.q_diff _ hy) hGfirst a a i j
@@ -606,10 +405,10 @@ private theorem zeroCyclicRate (g : PseudoRiemannianMetric I₀ X)
     (hrep : blockMetric g c =ᶠ[𝓝 (c p)] blockRepresentative Q G)
     (a : CircularSlot) (i j : OrbitSlot) :
     actualCoefficientRate c D p (.inr j) a a (.inr i) = 0 := by
-  unfold actualCoefficientRate
+  unfold actualCoefficientRate AtlasChart.connectionCoefficientRate
+  rw [chartModelBasis_apply]
   rw [(actualCoefficient_eq_symbol_germ g D hgm ht c hc reg hp hy hrep a a (.inr i)).fderiv_eq]
   cases a <;> simp [blockSymbol]
-
 
 open Matrix
 def sym2 (a b c : ℝ) : OrbitMatrix := !![a,b;b,c]
@@ -642,7 +441,6 @@ private theorem cyclic_reduction_sym (q₀ q₁ q₂ g₀ g₁ g₂ : ℝ)
   fin_cases i <;> fin_cases j <;>
     simp [ricCyclic,cyclicCoefficientRate,blockSymbol,baseΓ,reducedRicci,covHess,
       Fintype.sum_sum_type,Fin.sum_univ_two,Matrix.mul_apply,Matrix.trace,sym2] <;> ring
-
 
 def traceFormula (iq ig : OrbitMatrix) (dq dG : OrbitSlot → OrbitMatrix) (ddG : OrbitSlot → OrbitSlot → OrbitMatrix) : ℝ :=
   ∑ a, ∑ b, iq a b * (-(ig * covHess iq dq dG ddG a b).trace/2 -
@@ -729,19 +527,22 @@ theorem native_ricci_cyclic (g : PseudoRiemannianMetric I₀ X)
   have hRate (a : CircularSlot) : actualCoefficientRate c D p a a (.inr j) (.inr i) =
       cyclicCoefficientRate iq dq dG ddG i j a a :=
     (actualCyclicRate g D hgm ht c hc reg hp hy hrep hGfirst a j i).trans (hdot a)
-  rw [native_ricci_frame c hc D hreg ht hp]
+  have hFrame := AtlasChart.ricciTensor_basis chartModelBasis c hc D hreg ht hp (.inr j) (.inr i)
+  simp only [chartModelBasis_apply] at hFrame
+  rw [hFrame]
   unfold ricCyclic
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro a _
-  rw [hRate a,zeroCyclicRate g D hgm ht c hc reg hp hy hrep a i j,sub_zero]
+  have hzRate := zeroCyclicRate g D hgm ht c hc reg hp hy hrep a i j
+  simp only [actualCoefficientRate] at hRate hzRate
+  simp only [actualCoefficient] at hC
+  rw [hRate a,hzRate,sub_zero]
   congr 1
   apply Finset.sum_congr rfl
   intro b _
   rw [hC b (.inr j) (.inr i),hC a a b,hC b a (.inr i),hC a (.inr j) b,hΓ b]
   ring
-
-
 
 /-- Circular block invariance gives actual Killing fields on the chart,
 not just independence of formal coefficient functions. -/

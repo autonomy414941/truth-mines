@@ -16,10 +16,12 @@ indexing of the displayed block matrices.
 * [CircularRicci.lean](CircularRicci.lean) computes the cyclic entries of
   the actual Ricci tensor. The coordinate frame is obtained from the
   Mathlib atlas, and the connection is identified by Core's Koszul
-  formula and linear index raising. The curvature is Core's commutator
-  curvature and Ricci is its actual trace; no problem-specific coordinate
-  Ricci expression is imported or taken as a hypothesis. The two cyclic
-  coordinate fields satisfy the genuine intrinsic Killing equation.
+  formula and linear index raising. The generic
+  [ChartCurvature.lean](../ChartCurvature.lean) takes the native
+  curvature trace in an arbitrary finite model basis; the circular
+  computation specializes this common result and reduces its coefficients.
+  No problem-specific coordinate Ricci expression is a hypothesis.
+  The two cyclic fields satisfy the genuine intrinsic Killing equation.
 * [WeylArea.lean](WeylArea.lean) contracts that identity by the inverse
   cyclic Gram. In vacuum, the real function $\rho=\sqrt{-\det G}$ has
   zero Laplace–Beltrami operator for the orbit metric. The same
