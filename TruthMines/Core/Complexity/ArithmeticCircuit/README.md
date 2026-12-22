@@ -90,3 +90,11 @@ The shared integer arithmetic DAG uses linear work and width-independent
 physical depth to add two supplied one-hot digit words. It outputs bounded
 integer digits whose radix value equals the full, untruncated sum. The scalar
 value is an interpretation of the digit outputs, not an extra circuit wire.
+
+## Carry-save binary multiplication
+
+[Wallace's multiplier](WallaceProduct/README.md) builds a shared scalar-free
+XOR/AND circuit for the given unsigned product. It outputs the 2n product bits,
+whose weighted interpretation is the exact integer product. The actual array
+uses at most 12n²+28n+1 gates and has depth at most 8⌈log₂(2n)⌉+3, using the
+existing parallel binary adder as its final stage.
