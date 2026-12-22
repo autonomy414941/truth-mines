@@ -5851,5 +5851,2260 @@ theorem patch_frameConn_and_curvScalar_system {M : Type*} [TopologicalSpace M]
           rw [genFrameTransform4_cons]
   exact ⟨hω_cd, hF_cd, hcov_decomp, htidal_eq, hω_s, hF_s, hF_y⟩
 
+
+/-! ### 4B.3. Triangular All-Order `(F, J, K, ω)` Spatial Induction and Mixed Time-Space Metric Bounds -/
+
+/-- Mid-radius open-top synchronous subgraph
+`patchSubgraphMid = {(s, y) | y ∈ closedBall 0 ρ_mid ∧ 0 ≤ s ∧ s < L(y)}`. -/
+def patchSubgraphMid (R : ℝ) (𝒟_open : Set (ℝ × Vec3)) (Z : ℝ × Vec3 → State20)
+    (ρ_mid : ℝ) : Set (ℝ × Vec3) :=
+  {p : ℝ × Vec3 | p.2 ∈ Metric.closedBall (0 : Vec3) ρ_mid ∧
+    0 ≤ p.1 ∧ p.1 < patchStopTime R 𝒟_open Z p.2}
+
+/-- Mid-radius closed-top synchronous subgraph
+`patchClosedSubgraphMid = {(s, y) | y ∈ closedBall 0 ρ_mid ∧ 0 ≤ s ∧ s ≤ L(y)}`. -/
+def patchClosedSubgraphMid (R : ℝ) (𝒟_open : Set (ℝ × Vec3)) (Z : ℝ × Vec3 → State20)
+    (ρ_mid : ℝ) : Set (ℝ × Vec3) :=
+  {p : ℝ × Vec3 | p.2 ∈ Metric.closedBall (0 : Vec3) ρ_mid ∧
+    0 ≤ p.1 ∧ p.1 ≤ patchStopTime R 𝒟_open Z p.2}
+
+lemma exists_uniform_bound_on_list {α : Type*} (L : List α) {P : α → ℝ → Prop}
+    (hmono : ∀ x ∈ L, ∀ {b₁ b₂ : ℝ}, b₁ ≤ b₂ → P x b₁ → P x b₂)
+    (hex : ∀ x ∈ L, ∃ b : ℝ, 0 ≤ b ∧ P x b) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ x ∈ L, P x B := by
+  induction L with
+  | nil => exact ⟨0, le_rfl, fun _ hx => by cases hx⟩
+  | cons a L ih =>
+      obtain ⟨ba, hba_nn, hPa⟩ := hex a List.mem_cons_self
+      obtain ⟨bL, hbL_nn, hPL⟩ := ih
+        (fun x hx => hmono x (List.mem_cons_of_mem a hx))
+        (fun x hx => hex x (List.mem_cons_of_mem a hx))
+      refine ⟨max ba bL, le_max_of_le_left hba_nn, fun x hx => ?_⟩
+      rcases List.mem_cons.mp hx with hx_eq | hxL
+      · rw [hx_eq]; exact hmono a List.mem_cons_self (le_max_left _ _) hPa
+      · exact hmono x (List.mem_cons_of_mem a hxL) (le_max_right _ _) (hPL x hxL)
+
+lemma exists_uniform_bound_on_finset {ι : Type*} (s : Finset ι) {P : ι → ℝ → Prop}
+    (hmono : ∀ x ∈ s, ∀ {b₁ b₂ : ℝ}, b₁ ≤ b₂ → P x b₁ → P x b₂)
+    (hex : ∀ x ∈ s, ∃ b : ℝ, 0 ≤ b ∧ P x b) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ x ∈ s, P x B := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact ⟨0, le_rfl, fun _ hx => by simp at hx⟩
+  | @insert a s ha ih =>
+      obtain ⟨ba, hba_nn, hPa⟩ := hex a (Finset.mem_insert_self a s)
+      obtain ⟨bs, hbs_nn, hPs⟩ := ih
+        (fun x hx => hmono x (Finset.mem_insert_of_mem hx))
+        (fun x hx => hex x (Finset.mem_insert_of_mem hx))
+      refine ⟨max ba bs, le_max_of_le_left hba_nn, fun x hx => ?_⟩
+      rcases Finset.mem_insert.mp hx with hx_eq | hxs
+      · rw [hx_eq]; exact hmono a (Finset.mem_insert_self a s) (le_max_left _ _) hPa
+      · exact hmono x (Finset.mem_insert_of_mem hxs) (le_max_right _ _) (hPs x hxs)
+
+lemma continuousOn_finset_sum_real {X ι : Type*} [TopologicalSpace X]
+    (s : Finset ι) {S : Set X} {f : ι → X → ℝ}
+    (hf : ∀ i ∈ s, ContinuousOn (f i) S) :
+    ContinuousOn (fun x => ∑ i ∈ s, f i x) S := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using (continuousOn_const : ContinuousOn (fun _ : X => (0 : ℝ)) S)
+  | @insert a s ha ih =>
+      have heq : (fun x => ∑ i ∈ insert a s, f i x) =
+          fun x => f a x + ∑ i ∈ s, f i x := by
+        ext x; exact Finset.sum_insert ha
+      rw [heq]
+      exact (hf a (Finset.mem_insert_self a s)).add
+        (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
+lemma abs_list_map_sum_le {α : Type*} (L : List α) (f : α → ℝ) {B : ℝ} (_hB : 0 ≤ B)
+    (hf : ∀ x ∈ L, |f x| ≤ B) :
+    |(L.map f).sum| ≤ (L.length : ℝ) * B := by
+  induction L with
+  | nil => simp
+  | cons a L ih =>
+      simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
+      have ha := hf a List.mem_cons_self
+      have hL := ih (fun x hx => hf x (List.mem_cons_of_mem a hx))
+      calc |f a + (L.map f).sum|
+          ≤ |f a| + |(L.map f).sum| := abs_add_le _ _
+        _ ≤ B + (L.length : ℝ) * B := add_le_add ha hL
+        _ = ((L.length : ℝ) + 1) * B := by ring
+
+lemma abs_finset_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℝ) {B : ℝ} (_hB : 0 ≤ B)
+    (hf : ∀ x ∈ s, |f x| ≤ B) :
+    |∑ x ∈ s, f x| ≤ (s.card : ℝ) * B := by
+  calc |∑ x ∈ s, f x|
+      ≤ ∑ x ∈ s, |f x| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _x ∈ s, B := Finset.sum_le_sum fun x hx => hf x hx
+    _ = (s.card : ℝ) * B := by simp
+
+/-- 1D inhomogeneous linear `3 × 3` Jacobi ODE Grönwall bound on `[0, S]` (`0 ≤ S ≤ S_max`) using
+the strictly positive Lyapunov energy `1 + ∑_{A, j} (U_{A j}² + V_{A j}²)`. -/
+lemma jacobi_inhomog_ray_bound {S S_max B₀ M_R M_src : ℝ}
+    (hS_nn : 0 ≤ S) (hS_le : S ≤ S_max)
+    (hB₀_nn : 0 ≤ B₀) (hMR_nn : 0 ≤ M_R) (hMsrc_nn : 0 ≤ M_src)
+    {U_mat V_mat R_mat Src : ℝ → Fin 3 → Fin 3 → ℝ}
+    (hU_cont : ∀ A j : Fin 3, ContinuousOn (fun τ => U_mat τ A j) (Icc 0 S))
+    (hV_cont : ∀ A j : Fin 3, ContinuousOn (fun τ => V_mat τ A j) (Icc 0 S))
+    (hU_d : ∀ τ ∈ Ioo 0 S, ∀ A j : Fin 3,
+      HasDerivAt (fun r => U_mat r A j) (V_mat τ A j) τ)
+    (hV_d : ∀ τ ∈ Ioo 0 S, ∀ A j : Fin 3,
+      HasDerivAt (fun r => V_mat r A j)
+        ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j) τ)
+    (h0_bd : ∀ A j : Fin 3, |U_mat 0 A j| ≤ B₀ ∧ |V_mat 0 A j| ≤ B₀)
+    (hR_bd : ∀ τ ∈ Ioo 0 S, ∀ A B : Fin 3, |R_mat τ A B| ≤ M_R)
+    (hSrc_bd : ∀ τ ∈ Ioo 0 S, ∀ A j : Fin 3, |Src τ A j| ≤ M_src) :
+    let C_out := Real.sqrt (Real.exp ((2 + 3 * M_R + 9 * M_src ^ 2) * S_max) *
+      (1 + 18 * B₀ ^ 2))
+    ∀ A j : Fin 3, |U_mat S A j| ≤ C_out ∧ |V_mat S A j| ≤ C_out := by
+  intro C_out
+  let K_gr : ℝ := 2 + 3 * M_R + 9 * M_src ^ 2
+  have hK_nn : 0 ≤ K_gr := by dsimp only [K_gr]; positivity
+  let E : ℝ → ℝ := fun τ =>
+    1 + ∑ A : Fin 3, ∑ j : Fin 3, ((U_mat τ A j) ^ 2 + (V_mat τ A j) ^ 2)
+  let Ψ : ℝ → ℝ := fun τ => Real.exp (-(K_gr * τ)) * E τ
+  have hE_cont : ContinuousOn E (Icc 0 S) :=
+    continuousOn_const.add (continuousOn_finset_sum_real Finset.univ fun A _ =>
+      continuousOn_finset_sum_real Finset.univ fun j _ =>
+        ((hU_cont A j).pow 2).add ((hV_cont A j).pow 2))
+  have hΨ_cont : ContinuousOn Ψ (Icc 0 S) :=
+    (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).continuousOn.mul hE_cont
+  have hΨ_anti : AntitoneOn Ψ (Icc 0 S) := by
+    refine antitoneOn_of_hasDerivWithinAt_nonpos
+      (f' := fun τ =>
+        Real.exp (-(K_gr * τ)) *
+          ((∑ A : Fin 3, ∑ j : Fin 3,
+              (2 * U_mat τ A j * V_mat τ A j +
+                2 * V_mat τ A j *
+                  ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j))) -
+            K_gr * E τ))
+      (convex_Icc 0 S) hΨ_cont ?_ ?_
+    · rw [interior_Icc]
+      intro τ hτ
+      have hdE : HasDerivAt E
+          (∑ A : Fin 3, ∑ j : Fin 3,
+            (2 * U_mat τ A j * V_mat τ A j +
+              2 * V_mat τ A j *
+                ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j))) τ := by
+        have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun A _ =>
+          HasDerivAt.fun_sum (u := Finset.univ) fun j _ => by
+            have hu := (hU_d τ hτ A j).pow 2
+            have hv := (hV_d τ hτ A j).pow 2
+            exact hu.add hv
+        have hconst := (hasDerivAt_const τ (1 : ℝ)).add hsum
+        refine hconst.congr_deriv ?_
+        rw [zero_add]
+        refine Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun j _ => ?_
+        push_cast; ring
+      have hdexp : HasDerivAt (fun r => Real.exp (-(K_gr * r)))
+          (Real.exp (-(K_gr * τ)) * (-K_gr)) τ := by
+        have hlin : HasDerivAt (fun r => -(K_gr * r)) (-(K_gr * 1)) τ :=
+          ((hasDerivAt_id τ).const_mul K_gr).neg
+        rw [mul_one] at hlin
+        exact hlin.exp
+      have hdmul : HasDerivAt Ψ
+          (Real.exp (-(K_gr * τ)) *
+            ((∑ A : Fin 3, ∑ j : Fin 3,
+                (2 * U_mat τ A j * V_mat τ A j +
+                  2 * V_mat τ A j *
+                    ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j))) -
+              K_gr * E τ)) τ := by
+        convert hdexp.mul hdE using 1
+        ring
+      exact hdmul.hasDerivWithinAt
+    · rw [interior_Icc]
+      intro τ hτ
+      -- Pointwise Cauchy-Schwarz bounds on `E'(τ) ≤ K_gr * E(τ)`.
+      have h1_pt : ∀ A j : Fin 3,
+          2 * U_mat τ A j * V_mat τ A j ≤ (U_mat τ A j) ^ 2 + (V_mat τ A j) ^ 2 := by
+        intro A j
+        have hd : ((U_mat τ A j) ^ 2 + (V_mat τ A j) ^ 2) - 2 * U_mat τ A j * V_mat τ A j =
+            (U_mat τ A j - V_mat τ A j) ^ 2 := by ring
+        exact sub_nonneg.mp (by rw [hd]; exact sq_nonneg _)
+      have h2_pt : ∀ A j B : Fin 3,
+          2 * V_mat τ A j * (R_mat τ A B * U_mat τ B j) ≤
+            M_R * ((V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2) := by
+        intro A j B
+        have habs : 2 * V_mat τ A j * (R_mat τ A B * U_mat τ B j) ≤
+            |R_mat τ A B| * (2 * |V_mat τ A j| * |U_mat τ B j|) := by
+          calc 2 * V_mat τ A j * (R_mat τ A B * U_mat τ B j)
+              ≤ |2 * V_mat τ A j * (R_mat τ A B * U_mat τ B j)| := le_abs_self _
+            _ = |R_mat τ A B| * (2 * |V_mat τ A j| * |U_mat τ B j|) := by
+                rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+                ring
+        have hsq_ab : 2 * |V_mat τ A j| * |U_mat τ B j| ≤
+            (V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2 := by
+          have hd : ((V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2) -
+              2 * |V_mat τ A j| * |U_mat τ B j| =
+              (|V_mat τ A j| - |U_mat τ B j|) ^ 2 := by
+            rw [← sq_abs (V_mat τ A j), ← sq_abs (U_mat τ B j)]; ring
+          exact sub_nonneg.mp (by rw [hd]; exact sq_nonneg _)
+        calc 2 * V_mat τ A j * (R_mat τ A B * U_mat τ B j)
+            ≤ |R_mat τ A B| * (2 * |V_mat τ A j| * |U_mat τ B j|) := habs
+          _ ≤ M_R * ((V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2) :=
+              mul_le_mul (hR_bd τ hτ A B) hsq_ab (by positivity) hMR_nn
+      have h3_pt : ∀ A j : Fin 3,
+          2 * V_mat τ A j * Src τ A j ≤ (V_mat τ A j) ^ 2 + M_src ^ 2 := by
+        intro A j
+        have hd : ((V_mat τ A j) ^ 2 + (Src τ A j) ^ 2) - 2 * V_mat τ A j * Src τ A j =
+            (V_mat τ A j - Src τ A j) ^ 2 := by ring
+        have hsq_s : (Src τ A j) ^ 2 ≤ M_src ^ 2 :=
+          sq_le_sq.mpr (by rw [abs_of_nonneg hMsrc_nn]; exact hSrc_bd τ hτ A j)
+        linarith only [sub_nonneg.mp (by rw [hd]; exact sq_nonneg _), hsq_s]
+      have hE'_le :
+          (∑ A : Fin 3, ∑ j : Fin 3,
+            (2 * U_mat τ A j * V_mat τ A j +
+              2 * V_mat τ A j *
+                ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j))) ≤
+          K_gr * E τ := by
+        have hsum_le :
+            (∑ A : Fin 3, ∑ j : Fin 3,
+              (2 * U_mat τ A j * V_mat τ A j +
+                2 * V_mat τ A j *
+                  ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j))) ≤
+            ∑ A : Fin 3, ∑ j : Fin 3,
+              (((U_mat τ A j) ^ 2 + (V_mat τ A j) ^ 2) +
+                (∑ B : Fin 3, M_R * ((V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2)) +
+                ((V_mat τ A j) ^ 2 + M_src ^ 2)) := by
+          refine Finset.sum_le_sum fun A _ => Finset.sum_le_sum fun j _ => ?_
+          have hdist : 2 * V_mat τ A j *
+              ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j) =
+              (∑ B : Fin 3, 2 * V_mat τ A j * (R_mat τ A B * U_mat τ B j)) +
+                2 * V_mat τ A j * Src τ A j := by
+            rw [mul_add, Finset.mul_sum]
+          rw [hdist]
+          have hB_sum : (∑ B : Fin 3, 2 * V_mat τ A j * (R_mat τ A B * U_mat τ B j)) ≤
+              ∑ B : Fin 3, M_R * ((V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2) :=
+            Finset.sum_le_sum fun B _ => h2_pt A j B
+          linarith only [h1_pt A j, hB_sum, h3_pt A j]
+        let S_uv : ℝ := ∑ A : Fin 3, ∑ j : Fin 3, ((U_mat τ A j) ^ 2 + (V_mat τ A j) ^ 2)
+        have hS_nn : 0 ≤ S_uv :=
+          Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+            add_nonneg (sq_nonneg _) (sq_nonneg _)
+        have hrhs_alg :
+            (∑ A : Fin 3, ∑ j : Fin 3,
+              (((U_mat τ A j) ^ 2 + (V_mat τ A j) ^ 2) +
+                (∑ B : Fin 3, M_R * ((V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2)) +
+                ((V_mat τ A j) ^ 2 + M_src ^ 2))) ≤
+            K_gr * E τ := by
+          have hdiff : K_gr * E τ -
+              (∑ A : Fin 3, ∑ j : Fin 3,
+                (((U_mat τ A j) ^ 2 + (V_mat τ A j) ^ 2) +
+                  (∑ B : Fin 3, M_R * ((V_mat τ A j) ^ 2 + (U_mat τ B j) ^ 2)) +
+                  ((V_mat τ A j) ^ 2 + M_src ^ 2))) =
+              2 + 3 * M_R + (∑ A : Fin 3, ∑ j : Fin 3, (U_mat τ A j) ^ 2) +
+                9 * M_src ^ 2 * S_uv := by
+            dsimp only [K_gr, E, S_uv]
+            simp only [Fin.sum_univ_three]
+            ring
+          have hU_sq_nn : 0 ≤ ∑ A : Fin 3, ∑ j : Fin 3, (U_mat τ A j) ^ 2 :=
+            Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+          exact sub_nonneg.mp (by rw [hdiff]; positivity)
+        exact le_trans hsum_le hrhs_alg
+      have hsub_np : (∑ A : Fin 3, ∑ j : Fin 3,
+            (2 * U_mat τ A j * V_mat τ A j +
+              2 * V_mat τ A j *
+                ((∑ B : Fin 3, R_mat τ A B * U_mat τ B j) + Src τ A j))) -
+          K_gr * E τ ≤ 0 := sub_nonpos.mpr hE'_le
+      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hsub_np
+  have hcomp_0S : Ψ S ≤ Ψ 0 :=
+    hΨ_anti ⟨le_rfl, hS_nn⟩ ⟨hS_nn, le_rfl⟩ hS_nn
+  dsimp only [Ψ] at hcomp_0S
+  rw [mul_zero, neg_zero, Real.exp_zero, one_mul] at hcomp_0S
+  have hE0_le : E 0 ≤ 1 + 18 * B₀ ^ 2 := by
+    dsimp only [E]
+    have hsum0 : (∑ A : Fin 3, ∑ j : Fin 3, ((U_mat 0 A j) ^ 2 + (V_mat 0 A j) ^ 2)) ≤
+        ∑ _A : Fin 3, ∑ _j : Fin 3, (B₀ ^ 2 + B₀ ^ 2) := by
+      refine Finset.sum_le_sum fun A _ => Finset.sum_le_sum fun j _ => ?_
+      have hu : (U_mat 0 A j) ^ 2 ≤ B₀ ^ 2 :=
+        sq_le_sq.mpr (by rw [abs_of_nonneg hB₀_nn]; exact (h0_bd A j).1)
+      have hv : (V_mat 0 A j) ^ 2 ≤ B₀ ^ 2 :=
+        sq_le_sq.mpr (by rw [abs_of_nonneg hB₀_nn]; exact (h0_bd A j).2)
+      exact add_le_add hu hv
+    have h18 : (∑ _A : Fin 3, ∑ _j : Fin 3, (B₀ ^ 2 + B₀ ^ 2)) = 18 * B₀ ^ 2 := by
+      simp only [Fin.sum_univ_three]; ring
+    linarith only [hsum0, h18]
+  have hES_le : E S ≤ C_out ^ 2 := by
+    have hm := mul_le_mul_of_nonneg_left (le_trans hcomp_0S hE0_le) (Real.exp_pos (K_gr * S)).le
+    have hcancel : Real.exp (K_gr * S) * (Real.exp (-(K_gr * S)) * E S) = E S := by
+      rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+    rw [hcancel] at hm
+    have hexp_le : Real.exp (K_gr * S) ≤ Real.exp (K_gr * S_max) :=
+      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hS_le hK_nn)
+    have hrhs_le := mul_le_mul_of_nonneg_right hexp_le (by positivity : 0 ≤ 1 + 18 * B₀ ^ 2)
+    have hCout_sq : C_out ^ 2 = Real.exp (K_gr * S_max) * (1 + 18 * B₀ ^ 2) :=
+      Real.sq_sqrt (mul_nonneg (Real.exp_pos _).le (by positivity))
+    rw [hCout_sq]
+    exact le_trans hm hrhs_le
+  intro A j
+  have hC_nn : 0 ≤ C_out := Real.sqrt_nonneg _
+  have hpair_le : (U_mat S A j) ^ 2 + (V_mat S A j) ^ 2 ≤ E S := by
+    dsimp only [E]
+    have hrow : (U_mat S A j) ^ 2 + (V_mat S A j) ^ 2 ≤
+        ∑ j' : Fin 3, ((U_mat S A j') ^ 2 + (V_mat S A j') ^ 2) :=
+      Finset.single_le_sum (fun _ _ => add_nonneg (sq_nonneg _) (sq_nonneg _))
+        (Finset.mem_univ j)
+    have hall : (∑ j' : Fin 3, ((U_mat S A j') ^ 2 + (V_mat S A j') ^ 2)) ≤
+        ∑ A' : Fin 3, ∑ j' : Fin 3, ((U_mat S A' j') ^ 2 + (V_mat S A' j') ^ 2) :=
+      Finset.single_le_sum
+        (fun _ _ => Finset.sum_nonneg fun _ _ => add_nonneg (sq_nonneg _) (sq_nonneg _))
+        (Finset.mem_univ A)
+    linarith only [hrow, hall]
+  have hU_sq : (U_mat S A j) ^ 2 ≤ C_out ^ 2 :=
+    le_trans (by linarith only [hpair_le, sq_nonneg (V_mat S A j)]) hES_le
+  have hV_sq : (V_mat S A j) ^ 2 ≤ C_out ^ 2 :=
+    le_trans (by linarith only [hpair_le, sq_nonneg (U_mat S A j)]) hES_le
+  exact ⟨abs_le_of_sq_le_sq hU_sq hC_nn, abs_le_of_sq_le_sq hV_sq hC_nn⟩
+
+/-- 1D proper-time ray integration bound from `s = 0` to `s = S ≤ S_max`. -/
+lemma ray_bound_of_pderivS_le {O : Set (ℝ × Vec3)} (hO : IsOpen O)
+    {f : ℝ × Vec3 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f O)
+    {y : Vec3} {S S_max B₀ M_d : ℝ} (hS_nn : 0 ≤ S) (hS_le : S ≤ S_max) (hMd_nn : 0 ≤ M_d)
+    (hseg : ∀ τ ∈ Icc 0 S, (τ, y) ∈ O)
+    (h0_bd : |f (0, y)| ≤ B₀)
+    (hd_bd : ∀ τ ∈ Ioo 0 S, |pderivS f (τ, y)| ≤ M_d) :
+    |f (S, y)| ≤ B₀ + M_d * S_max := by
+  have hf_τ_cont : ContinuousOn (fun τ => f (τ, y)) (Icc 0 S) :=
+    hf.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn hseg
+  have hupper : f (S, y) - M_d * S ≤ f (0, y) - M_d * 0 := by
+    refine antitoneOn_of_hasDerivWithinAt_nonpos
+      (f' := fun τ => pderivS f (τ, y) - M_d)
+      (convex_Icc 0 S) (hf_τ_cont.sub (continuousOn_const.mul continuousOn_id)) ?_ ?_
+      ⟨le_rfl, hS_nn⟩ ⟨hS_nn, le_rfl⟩ hS_nn
+    · rw [interior_Icc]
+      intro τ hτ
+      have hd1 := (contDiffOn_pderivS_top hO hf).1 (τ, y) (hseg τ ⟨hτ.1.le, hτ.2.le⟩)
+      have hd2 : HasDerivAt (fun r => M_d * r) M_d τ := by
+        have h := (hasDerivAt_id τ).const_mul M_d
+        rwa [mul_one] at h
+      exact (hd1.sub hd2).hasDerivWithinAt
+    · rw [interior_Icc]
+      intro τ hτ
+      linarith only [(abs_le.mp (hd_bd τ hτ)).2]
+  have hlower : f (0, y) + M_d * 0 ≤ f (S, y) + M_d * S := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg
+      (f' := fun τ => pderivS f (τ, y) + M_d)
+      (convex_Icc 0 S) (hf_τ_cont.add (continuousOn_const.mul continuousOn_id)) ?_ ?_
+      ⟨le_rfl, hS_nn⟩ ⟨hS_nn, le_rfl⟩ hS_nn
+    · rw [interior_Icc]
+      intro τ hτ
+      have hd1 := (contDiffOn_pderivS_top hO hf).1 (τ, y) (hseg τ ⟨hτ.1.le, hτ.2.le⟩)
+      have hd2 : HasDerivAt (fun r => M_d * r) M_d τ := by
+        have h := (hasDerivAt_id τ).const_mul M_d
+        rwa [mul_one] at h
+      exact (hd1.add hd2).hasDerivWithinAt
+    · rw [interior_Icc]
+      intro τ hτ
+      linarith only [(abs_le.mp (hd_bd τ hτ)).1]
+  have hMS : M_d * S ≤ M_d * S_max := mul_le_mul_of_nonneg_left hS_le hMd_nn
+  obtain ⟨h0_l, h0_u⟩ := abs_le.mp h0_bd
+  exact abs_le.mpr ⟨by linarith only [hlower, h0_l, hMS], by linarith only [hupper, h0_u, hMS]⟩
+
+set_option maxHeartbeats 400000 in
+/-- **All-Order `(F, J, K, ω)` Spatial and Mixed Time-Space Synchronous Metric Bounds on
+`patchSubgraphMid`**:
+For `ρ_mid := (‖y_tip‖ + A.a) / 2` (`y_tip ∈ ball 0 A.a`), every spatial multi-index `α` and every
+proper-time order `m : ℕ` satisfy uniform bounds on
+`iterTimeDeriv m (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 A.Z q i j))` across
+`patchSubgraphMid R A.𝒟_open A.Z ρ_mid`. -/
+theorem all_order_syncMetric_mixed_bounds_mid {M : Type*} [TopologicalSpace M]
+    (dev : VacuumDevelopment4 M) {R Λ : ℝ} (hR : 0 < R) (hΛ : (2 : ℝ) ≤ Λ)
+    {Φ : SpacetimePt4 → M} (W : StrictlyOutflowingWindow4 dev R Λ Φ)
+    (A : NormalGeodesicAnchorData4 dev R Λ Φ W.toShrinkingVacuumEndWindow4)
+    {y_tip : Vec3} (hy_tip : y_tip ∈ Metric.ball (0 : Vec3) A.a)
+    (htip_tend0 : Filter.Tendsto (fun s => patchPos4 A.Z (s, y_tip))
+      (nhdsWithin (patchStopTime R A.𝒟_open A.Z y_tip)
+        (Iio (patchStopTime R A.𝒟_open A.Z y_tip)))
+      (nhds (0 : SpacetimePt4)))
+    (hoff_tip_lat : ∀ y ∈ Metric.ball (0 : Vec3) A.a, y ≠ y_tip →
+      (patchStopTime R A.𝒟_open A.Z y, y) ∈ A.𝒟_open ∧
+      patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y) ∈ shrinkingCone4 R ∧
+      ‖spatialPart4 (patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y))‖ =
+        -(patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y)) 0) :
+    let g4 := dev.pullbackMetric Φ
+    let ρ_mid : ℝ := (‖y_tip‖ + A.a) / 2
+    let 𝒟_sub := patchSubgraphMid R A.𝒟_open A.Z ρ_mid
+    (‖y_tip‖ < ρ_mid ∧ ρ_mid < A.a) ∧
+    (∀ p ∈ 𝒟_sub, p ∈ A.𝒟_open ∧ ∀ τ ∈ Icc 0 p.1, (τ, p.2) ∈ 𝒟_sub ∧ (τ, p.2) ∈ A.𝒟_open) ∧
+    (∀ (i j : Fin 3) (m : ℕ) (α : List (Fin 3)),
+      ContDiffOn ℝ (⊤ : ℕ∞)
+        (iterTimeDeriv m (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 A.Z q i j)))
+        A.𝒟_open ∧
+      ∃ B : ℝ, 0 ≤ B ∧
+        ∀ p ∈ 𝒟_sub,
+          |iterTimeDeriv m (iterSpatialDeriv3 α
+            (fun q => patchSyncMetric3 g4 A.Z q i j)) p| ≤ B) := by
+  intro g4 ρ_mid 𝒟_sub
+  have hΛ_pos : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
+  have hy_tip_lt : ‖y_tip‖ < A.a := by simpa [Metric.mem_ball, dist_zero_right] using hy_tip
+  have hρ_bounds : ‖y_tip‖ < ρ_mid ∧ ρ_mid < A.a := by
+    dsimp only [ρ_mid]; constructor <;> linarith only [hy_tip_lt]
+  have hρ_nn : 0 ≤ ρ_mid := le_trans (norm_nonneg _) hρ_bounds.1.le
+  have hZ_adm : ∀ p ∈ A.𝒟_open,
+      state20Pos (A.Z p) ∈ windowAdmOpen4 W.toShrinkingVacuumEndWindow4 :=
+    fun p hp => (A.hZ_star p hp).2.1
+  obtain ⟨_, _, _, _, hJ_cd, hK_cd, _, hsync_cd, _⟩ :=
+    patch_smoothness_and_initial dev W.toShrinkingVacuumEndWindow4 A.a
+      A.h𝒟_open A.hZ_cd A.hZ_zero hZ_adm
+  obtain ⟨_, _, _, _, hsync_eq, hJ_s_hd, hK_s_hd⟩ :=
+    patch_gauss_and_jacobi_ode dev W.toShrinkingVacuumEndWindow4 A.a
+      A.h𝒟_open A.hZ_cd A.hZ_zero A.hZ_star A.hZ_ode A.hZ_orth
+  obtain ⟨hbasic, _, hint_ball, _, _, _⟩ :=
+    patchStopTime_props_and_open_domain dev hΛ W A
+  obtain ⟨hsemi_sub_D, _, _, _, _, _, _, _, _, _⟩ :=
+    patchSemiInv4_and_normalVec_props dev hR hΛ W A htip_tend0 hoff_tip_lat
+  obtain ⟨hω_cd, hF_cd, _, htidal_eq, hω_s, hF_s, hF_y⟩ :=
+    patch_frameConn_and_curvScalar_system dev W A
+  -- Geometry of `𝒟_sub`: every `y ∈ closedBall 0 ρ_mid` lies in `ball 0 A.a`, `(0, y) ∈ A.𝒟_open`,
+  -- and `𝒟_sub ⊆ A.𝒟_open` is downward closed in `s`.
+  have hy_sub_ball : ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid,
+      y ∈ Metric.ball (0 : Vec3) A.a := fun y hy => by
+    rw [Metric.mem_ball, dist_zero_right]
+    exact lt_of_le_of_lt (by simpa [Metric.mem_closedBall, dist_zero_right] using hy) hρ_bounds.2
+  have h0_mem_D : ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid, ((0 : ℝ), y) ∈ A.𝒟_open :=
+    fun y hy => (A.hZ_zero y (A.hball_Y y (Metric.ball_subset_closedBall (hy_sub_ball y hy)))).1
+  have hsub_in_D : ∀ p ∈ 𝒟_sub, p ∈ A.𝒟_open := by
+    intro p hp
+    rcases eq_or_lt_of_le hp.2.1 with hs0 | hs_pos
+    · have hp_eq : p = (0, p.2) := Prod.ext hs0.symm rfl
+      rw [hp_eq]; exact h0_mem_D p.2 hp.1
+    · exact hsemi_sub_D ⟨hs_pos, hy_sub_ball p.2 hp.1, Or.inl hp.2.2⟩
+  have hsub_props : ∀ p ∈ 𝒟_sub,
+      p ∈ A.𝒟_open ∧ ∀ τ ∈ Icc 0 p.1, (τ, p.2) ∈ 𝒟_sub ∧ (τ, p.2) ∈ A.𝒟_open := by
+    intro p hp
+    refine ⟨hsub_in_D p hp, fun τ hτ => ?_⟩
+    have hτ_sub : (τ, p.2) ∈ 𝒟_sub := ⟨hp.1, hτ.1, lt_of_le_of_lt hτ.2 hp.2.2⟩
+    exact ⟨hτ_sub, hsub_in_D (τ, p.2) hτ_sub⟩
+  have hL_le_Λa : ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid,
+      patchStopTime R A.𝒟_open A.Z y ≤ Λ * A.a := fun y hy =>
+    (hbasic y (Metric.ball_subset_closedBall (hy_sub_ball y hy))).2.2.2.2
+  -- Compact initial slice bound helper on `{0} ×ˢ closedBall 0 ρ_mid`.
+  have hinit_bd : ∀ {f : ℝ × Vec3 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) f A.𝒟_open →
+      ∃ B₀ : ℝ, 0 ≤ B₀ ∧ ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid, |f (0, y)| ≤ B₀ := by
+    intro f hf
+    let K₀ : Set (ℝ × Vec3) := ({0} : Set ℝ) ×ˢ Metric.closedBall (0 : Vec3) ρ_mid
+    have hK₀_cpt : IsCompact K₀ := isCompact_singleton.prod (isCompact_closedBall 0 ρ_mid)
+    have hK₀_ne : K₀.Nonempty := ⟨(0, 0), Set.mem_singleton 0, Metric.mem_closedBall_self hρ_nn⟩
+    have hK₀_sub : K₀ ⊆ A.𝒟_open := by
+      rintro ⟨s, y⟩ ⟨hs, hy⟩
+      change s ∈ ({0} : Set ℝ) at hs
+      change y ∈ Metric.closedBall (0 : Vec3) ρ_mid at hy
+      rw [Set.mem_singleton_iff.mp hs]
+      exact h0_mem_D y hy
+    have habs_cont : ContinuousOn (fun p => |f p|) K₀ :=
+      continuous_abs.comp_continuousOn (hf.continuousOn.mono hK₀_sub)
+    obtain ⟨p_max, hp_max, hmax⟩ := hK₀_cpt.exists_isMaxOn hK₀_ne habs_cont
+    refine ⟨|f p_max|, abs_nonneg _, fun y hy => ?_⟩
+    exact hmax ⟨Set.mem_singleton 0, hy⟩
+  -- Pointwise `s`-derivatives of `J` and `K` on `A.𝒟_open`.
+  have hJ_pderivS : ∀ p ∈ A.𝒟_open, ∀ A_idx j : Fin 3,
+      pderivS (fun q => patchJacobiJ3 g4 A.Z q A_idx j) p =
+        patchJacobiK3 g4 A.Z p A_idx j :=
+    fun p hp A_idx j => (hJ_s_hd p hp A_idx j).deriv
+  have hK_pderivS : ∀ p ∈ A.𝒟_open, ∀ A_idx j : Fin 3,
+      pderivS (fun q => patchJacobiK3 g4 A.Z q A_idx j) p =
+        ∑ B : Fin 3,
+          patchCurvFrameScalar4 g4 A.Z 0 ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B] p *
+            patchJacobiJ3 g4 A.Z p B j := by
+    intro p hp A_idx j
+    have hd : pderivS (fun q => patchJacobiK3 g4 A.Z q A_idx j) p =
+        (patchTidalR3 g4 A.Z p * patchJacobiJ3 g4 A.Z p) A_idx j :=
+      (hK_s_hd p hp A_idx j).deriv
+    rw [hd, Matrix.mul_apply]
+    exact Finset.sum_congr rfl fun B _ => by rw [htidal_eq p hp A_idx B]
+  -- Base `n = 0` bound on `F_{k, K}` across `𝒟_sub`.
+  have hF_base0 : ∀ k : ℕ, ∃ M_k : ℝ, 0 ≤ M_k ∧
+      ∀ p ∈ 𝒟_sub, ∀ K : Fin ((k + 2) + 2) → Fin 4,
+        |patchCurvFrameScalar4 g4 A.Z k K p| ≤ M_k := by
+    intro k
+    obtain ⟨M_semi, hMs_nn, _, hsemi_bd⟩ :=
+      all_order_curvUNorm4_bounded dev hR hΛ W A htip_tend0 hoff_tip_lat k
+    obtain ⟨B₀_all, hB₀_nn, hB₀_K⟩ :=
+      exists_uniform_bound_on_finset (Finset.univ : Finset (Fin ((k + 2) + 2) → Fin 4))
+        (P := fun K b => ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid,
+          |patchCurvFrameScalar4 g4 A.Z k K (0, y)| ≤ b)
+        (fun _ _ _ _ hle hP y hy => le_trans (hP y hy) hle)
+        (fun K _ => hinit_bd (hF_cd k K))
+    refine ⟨max M_semi B₀_all, le_max_of_le_left hMs_nn, fun p hp K => ?_⟩
+    rcases eq_or_lt_of_le hp.2.1 with hs0 | hs_pos
+    · have hp_eq : p = (0, p.2) := Prod.ext hs0.symm rfl
+      rw [hp_eq]
+      exact le_trans (hB₀_K K (Finset.mem_univ K) p.2 hp.1) (le_max_right _ _)
+    · exact le_trans
+        (hsemi_bd p ⟨hs_pos, hy_sub_ball p.2 hp.1, Or.inl hp.2.2⟩ K)
+        (le_max_left _ _)
+  -- Reusable `(J, K)` step at any fixed `α_full` once `F_0` is bounded through `|α_full|` and
+  -- `J` is bounded strictly below `|α_full|`.
+  have hJK_step_at : ∀ (α_full : List (Fin 3)),
+      (∀ β : List (Fin 3), β.length ≤ α_full.length →
+        ∃ B_F0 : ℝ, 0 ≤ B_F0 ∧
+          ∀ p ∈ 𝒟_sub, ∀ K : Fin ((0 + 2) + 2) → Fin 4,
+            |iterSpatialDeriv3 β (patchCurvFrameScalar4 g4 A.Z 0 K) p| ≤ B_F0) →
+      (∀ γ : List (Fin 3), γ.length < α_full.length →
+        ∃ B_J : ℝ, 0 ≤ B_J ∧
+          ∀ p ∈ 𝒟_sub, ∀ A_idx j : Fin 3,
+            |iterSpatialDeriv3 γ (fun q => patchJacobiJ3 g4 A.Z q A_idx j) p| ≤ B_J) →
+      ∃ B_JK : ℝ, 0 ≤ B_JK ∧
+        ∀ p ∈ 𝒟_sub, ∀ A_idx j : Fin 3,
+          |iterSpatialDeriv3 α_full (fun q => patchJacobiJ3 g4 A.Z q A_idx j) p| ≤ B_JK ∧
+          |iterSpatialDeriv3 α_full (fun q => patchJacobiK3 g4 A.Z q A_idx j) p| ≤ B_JK := by
+    intro α_full hF0_upto hJ_lt
+    obtain ⟨M_R, hMR_nn, hR0_bd⟩ := hF0_upto [] (Nat.zero_le _)
+    -- Uniform initial slice bound `B₀` across all `A_idx, j : Fin 3`.
+    obtain ⟨B₀, hB₀_nn, hB₀_all⟩ :=
+      exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3 × Fin 3))
+        (P := fun x b => ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid,
+          |iterSpatialDeriv3 α_full (fun q => patchJacobiJ3 g4 A.Z q x.1 x.2) (0, y)| ≤ b ∧
+          |iterSpatialDeriv3 α_full (fun q => patchJacobiK3 g4 A.Z q x.1 x.2) (0, y)| ≤ b)
+        (fun _ _ _ _ hle hP y hy => ⟨le_trans (hP y hy).1 hle, le_trans (hP y hy).2 hle⟩)
+        (fun x _ => by
+          obtain ⟨b1, hb1_nn, h1⟩ :=
+            hinit_bd (contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α_full (hJ_cd x.1 x.2))
+          obtain ⟨b2, _, h2⟩ :=
+            hinit_bd (contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α_full (hK_cd x.1 x.2))
+          exact ⟨max b1 b2, le_max_of_le_left hb1_nn, fun y hy =>
+            ⟨le_trans (h1 y hy) (le_max_left _ _), le_trans (h2 y hy) (le_max_right _ _)⟩⟩)
+    -- Uniform bound on all lower-order split products `(β, γ) ∈ restSplits α_full`.
+    obtain ⟨B_sp, hBsp_nn, hBsp_all⟩ :=
+      exists_uniform_bound_on_list (restSplits α_full)
+        (P := fun sp b => ∀ p ∈ 𝒟_sub, ∀ A_idx B_idx j : Fin 3,
+          |iterSpatialDeriv3 sp.1
+              (patchCurvFrameScalar4 g4 A.Z 0 ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) p *
+            iterSpatialDeriv3 sp.2 (fun q => patchJacobiJ3 g4 A.Z q B_idx j) p| ≤ b)
+        (fun _ _ _ _ hle hP p hp A_idx B_idx j => le_trans (hP p hp A_idx B_idx j) hle)
+        (fun sp hsp => by
+          obtain ⟨hlen1, hlen2⟩ := restSplits_lengths α_full sp hsp
+          obtain ⟨bF, hbF_nn, hF_sp⟩ := hF0_upto sp.1 hlen1
+          obtain ⟨bJ, hbJ_nn, hJ_sp⟩ := hJ_lt sp.2 hlen2
+          refine ⟨bF * bJ, mul_nonneg hbF_nn hbJ_nn, fun p hp A_idx B_idx j => ?_⟩
+          rw [abs_mul]
+          exact mul_le_mul (hF_sp p hp _) (hJ_sp p hp B_idx j) (abs_nonneg _) hbF_nn)
+    let M_src : ℝ := 3 * (((restSplits α_full).length : ℝ) * B_sp)
+    have hMsrc_nn : 0 ≤ M_src := by dsimp only [M_src]; positivity
+    let S_max : ℝ := Λ * A.a
+    let C_out : ℝ := Real.sqrt (Real.exp ((2 + 3 * M_R + 9 * M_src ^ 2) * S_max) *
+      (1 + 18 * B₀ ^ 2))
+    refine ⟨C_out, Real.sqrt_nonneg _, fun p hp A_idx j => ?_⟩
+    have hseg_p := (hsub_props p hp).2
+    have hS_le : p.1 ≤ S_max := le_trans hp.2.2.le (hL_le_Λa p.2 hp.1)
+    let U_mat : ℝ → Fin 3 → Fin 3 → ℝ := fun τ A' j' =>
+      iterSpatialDeriv3 α_full (fun q => patchJacobiJ3 g4 A.Z q A' j') (τ, p.2)
+    let V_mat : ℝ → Fin 3 → Fin 3 → ℝ := fun τ A' j' =>
+      iterSpatialDeriv3 α_full (fun q => patchJacobiK3 g4 A.Z q A' j') (τ, p.2)
+    let R_mat : ℝ → Fin 3 → Fin 3 → ℝ := fun τ A' B' =>
+      patchCurvFrameScalar4 g4 A.Z 0 ![spatialIdx4 A', 0, 0, spatialIdx4 B'] (τ, p.2)
+    let Src : ℝ → Fin 3 → Fin 3 → ℝ := fun τ A' j' =>
+      ∑ B' : Fin 3,
+        (((restSplits α_full).map fun sp =>
+          iterSpatialDeriv3 sp.1
+            (patchCurvFrameScalar4 g4 A.Z 0 ![spatialIdx4 A', 0, 0, spatialIdx4 B']) (τ, p.2) *
+          iterSpatialDeriv3 sp.2 (fun q => patchJacobiJ3 g4 A.Z q B' j') (τ, p.2)).sum)
+    have hray := jacobi_inhomog_ray_bound hp.2.1 hS_le hB₀_nn hMR_nn hMsrc_nn
+      (U_mat := U_mat) (V_mat := V_mat) (R_mat := R_mat) (Src := Src)
+      (fun A' j' => (contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α_full
+        (hJ_cd A' j')).continuousOn.comp
+          (continuous_id.prodMk continuous_const).continuousOn fun τ hτ => (hseg_p τ hτ).2)
+      (fun A' j' => (contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α_full
+        (hK_cd A' j')).continuousOn.comp
+          (continuous_id.prodMk continuous_const).continuousOn fun τ hτ => (hseg_p τ hτ).2)
+      (fun τ hτ A' j' => by
+        have hτD := (hseg_p τ ⟨hτ.1.le, hτ.2.le⟩).2
+        have hd := (pderivS_iterSpatialDeriv3_comm A.h𝒟_open α_full
+          (hJ_cd A' j')).1 (τ, p.2) hτD
+        have heq := iterSpatialDeriv3_congr_open A.h𝒟_open α_full
+          (fun q hq => hJ_pderivS q hq A' j') (τ, p.2) hτD
+        rwa [heq] at hd)
+      (fun τ hτ A' j' => by
+        have hτD := (hseg_p τ ⟨hτ.1.le, hτ.2.le⟩).2
+        have hd := (pderivS_iterSpatialDeriv3_comm A.h𝒟_open α_full
+          (hK_cd A' j')).1 (τ, p.2) hτD
+        have heq1 := iterSpatialDeriv3_congr_open A.h𝒟_open α_full
+          (fun q hq => hK_pderivS q hq A' j') (τ, p.2) hτD
+        have heq2 := iterSpatialDeriv3_finset_sum_open Finset.univ A.h𝒟_open α_full
+          (fun B' _ => (hF_cd 0 ![spatialIdx4 A', 0, 0, spatialIdx4 B']).mul (hJ_cd B' j'))
+          (τ, p.2) hτD
+        refine hd.congr_deriv ?_
+        rw [heq1, heq2]
+        dsimp only [R_mat, U_mat, Src]
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun B' _ => ?_
+        exact iterSpatialDeriv3_mul_restSplits_open A.h𝒟_open α_full
+          (hF_cd 0 ![spatialIdx4 A', 0, 0, spatialIdx4 B']) (hJ_cd B' j') (τ, p.2) hτD)
+      (fun A' j' => hB₀_all (A', j') (Finset.mem_univ _) p.2 hp.1)
+      (fun τ hτ A' B' => by
+        have hτ_sub := (hseg_p τ ⟨hτ.1.le, hτ.2.le⟩).1
+        simpa only [iterSpatialDeriv3] using hR0_bd (τ, p.2) hτ_sub _)
+      (fun τ hτ A' j' => by
+        have hτ_sub := (hseg_p τ ⟨hτ.1.le, hτ.2.le⟩).1
+        dsimp only [Src, M_src]
+        have h1 := abs_finset_sum_le (Finset.univ : Finset (Fin 3))
+          (fun B' => ((restSplits α_full).map fun sp =>
+            iterSpatialDeriv3 sp.1
+              (patchCurvFrameScalar4 g4 A.Z 0 ![spatialIdx4 A', 0, 0, spatialIdx4 B']) (τ, p.2) *
+            iterSpatialDeriv3 sp.2 (fun q => patchJacobiJ3 g4 A.Z q B' j') (τ, p.2)).sum)
+          (B := ((restSplits α_full).length : ℝ) * B_sp)
+          (by positivity)
+          (fun B' _ => abs_list_map_sum_le (restSplits α_full) _ hBsp_nn
+            fun sp hsp => hBsp_all sp hsp (τ, p.2) hτ_sub A' B' j')
+        simpa using h1)
+      A_idx j
+    simpa only [U_mat, V_mat, Prod.mk.eta, C_out] using hray
+  -- Reusable `ω` step at any fixed `α_full` once `F_0` and `J` are bounded through `|α_full|`.
+  have hω_step_at : ∀ (α_full : List (Fin 3)),
+      (∀ β : List (Fin 3), β.length ≤ α_full.length →
+        ∃ B_F0 : ℝ, 0 ≤ B_F0 ∧
+          ∀ p ∈ 𝒟_sub, ∀ K : Fin ((0 + 2) + 2) → Fin 4,
+            |iterSpatialDeriv3 β (patchCurvFrameScalar4 g4 A.Z 0 K) p| ≤ B_F0) →
+      (∀ β : List (Fin 3), β.length ≤ α_full.length →
+        ∃ B_JK : ℝ, 0 ≤ B_JK ∧
+          ∀ p ∈ 𝒟_sub, ∀ A_idx j : Fin 3,
+            |iterSpatialDeriv3 β (fun q => patchJacobiJ3 g4 A.Z q A_idx j) p| ≤ B_JK ∧
+            |iterSpatialDeriv3 β (fun q => patchJacobiK3 g4 A.Z q A_idx j) p| ≤ B_JK) →
+      ∃ B_ω : ℝ, 0 ≤ B_ω ∧
+        ∀ p ∈ 𝒟_sub, ∀ j : Fin 3, ∀ a b : Fin 4,
+          |iterSpatialDeriv3 α_full (patchFrameConn3 g4 A.Z j a b) p| ≤ B_ω := by
+    intro α_full hF0_upto hJK_upto
+    obtain ⟨B₀, hB₀_nn, hB₀_all⟩ :=
+      exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3 × Fin 4 × Fin 4))
+        (P := fun x b_val => ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid,
+          |iterSpatialDeriv3 α_full (patchFrameConn3 g4 A.Z x.1 x.2.1 x.2.2) (0, y)| ≤ b_val)
+        (fun _ _ _ _ hle hP y hy => le_trans (hP y hy) hle)
+        (fun x _ => hinit_bd (contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α_full
+          (hω_cd x.1 x.2.1 x.2.2)))
+    obtain ⟨B_sp, hBsp_nn, hBsp_all⟩ :=
+      exists_uniform_bound_on_list (allSplits α_full)
+        (P := fun sp b_val => ∀ p ∈ 𝒟_sub, ∀ D j : Fin 3, ∀ a b : Fin 4,
+          |iterSpatialDeriv3 sp.1 (fun q => patchJacobiJ3 g4 A.Z q D j) p *
+            iterSpatialDeriv3 sp.2
+              (patchCurvFrameScalar4 g4 A.Z 0 ![b, a, 0, spatialIdx4 D]) p| ≤ b_val)
+        (fun _ _ _ _ hle hP p hp D j a b => le_trans (hP p hp D j a b) hle)
+        (fun sp hsp => by
+          obtain ⟨hlen1, hlen2⟩ := allSplits_lengths α_full sp hsp
+          obtain ⟨bJK, hbJK_nn, hJ_sp⟩ := hJK_upto sp.1 hlen1
+          obtain ⟨bF, hbF_nn, hF_sp⟩ := hF0_upto sp.2 hlen2
+          refine ⟨bJK * bF, mul_nonneg hbJK_nn hbF_nn, fun p hp D j a b => ?_⟩
+          rw [abs_mul]
+          exact mul_le_mul (hJ_sp p hp D j).1 (hF_sp p hp _) (abs_nonneg _) hbJK_nn)
+    let M_d : ℝ := 3 * (((allSplits α_full).length : ℝ) * B_sp)
+    have hMd_nn : 0 ≤ M_d := by dsimp only [M_d]; positivity
+    let S_max : ℝ := Λ * A.a
+    have hSmax_nn : 0 ≤ S_max := mul_nonneg hΛ_pos.le A.ha_pos.le
+    refine ⟨B₀ + M_d * S_max, add_nonneg hB₀_nn (mul_nonneg hMd_nn hSmax_nn),
+      fun p hp j a b => ?_⟩
+    have hseg_p := (hsub_props p hp).2
+    have hS_le : p.1 ≤ S_max := le_trans hp.2.2.le (hL_le_Λa p.2 hp.1)
+    have hray := ray_bound_of_pderivS_le A.h𝒟_open
+      (contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α_full (hω_cd j a b))
+      hp.2.1 hS_le hMd_nn
+      (fun τ hτ => (hseg_p τ hτ).2)
+      (hB₀_all (j, a, b) (Finset.mem_univ _) p.2 hp.1)
+      (fun τ hτ => by
+        have hτ_sub := (hseg_p τ ⟨hτ.1.le, hτ.2.le⟩).1
+        have hτD := (hseg_p τ ⟨hτ.1.le, hτ.2.le⟩).2
+        let η_b : ℝ := if b = 0 then (-1 : ℝ) else 1
+        have hη_abs : |η_b| = 1 := by
+          dsimp only [η_b]; split_ifs <;> norm_num
+        have hω_eq : ∀ q ∈ A.𝒟_open,
+            pderivS (patchFrameConn3 g4 A.Z j a b) q =
+              η_b * ∑ D : Fin 3, patchJacobiJ3 g4 A.Z q D j *
+                patchCurvFrameScalar4 g4 A.Z 0 ![b, a, 0, spatialIdx4 D] q := by
+          intro q hq
+          rw [hω_s q hq j a b]
+          have h1 : minkowskiMetric4 (patchPos4 A.Z q) b b = η_b := by
+            simp [minkowskiMetric4, η_b]
+          rw [h1]
+        rw [(pderivS_iterSpatialDeriv3_comm A.h𝒟_open α_full (hω_cd j a b)).2 (τ, p.2) hτD,
+          iterSpatialDeriv3_congr_open A.h𝒟_open α_full hω_eq (τ, p.2) hτD,
+          iterSpatialDeriv3_const_mul_open A.h𝒟_open α_full η_b
+            (ContDiffOn.sum fun D _ => (hJ_cd D j).mul
+              (hF_cd 0 ![b, a, 0, spatialIdx4 D])) (τ, p.2) hτD,
+          iterSpatialDeriv3_finset_sum_open Finset.univ A.h𝒟_open α_full
+            (fun D _ => (hJ_cd D j).mul (hF_cd 0 ![b, a, 0, spatialIdx4 D])) (τ, p.2) hτD,
+          abs_mul, hη_abs, one_mul]
+        have hsum_bd := abs_finset_sum_le (Finset.univ : Finset (Fin 3))
+          (fun D => iterSpatialDeriv3 α_full
+            (fun q => patchJacobiJ3 g4 A.Z q D j *
+              patchCurvFrameScalar4 g4 A.Z 0 ![b, a, 0, spatialIdx4 D] q) (τ, p.2))
+          (B := ((allSplits α_full).length : ℝ) * B_sp)
+          (by positivity)
+          (fun D _ => by
+            rw [iterSpatialDeriv3_mul_allSplits_open A.h𝒟_open α_full
+              (hJ_cd D j) (hF_cd 0 ![b, a, 0, spatialIdx4 D]) (τ, p.2) hτD]
+            exact abs_list_map_sum_le (allSplits α_full) _ hBsp_nn
+              fun sp hsp => hBsp_all sp hsp (τ, p.2) hτ_sub D j a b)
+        simpa [M_d] using hsum_bd)
+    simpa only [Prod.mk.eta] using hray
+  -- Master triangular induction on `n : ℕ` (`α.length ≤ n`) for `(F, J, K, ω)`.
+  have hspatial_all : ∀ n : ℕ,
+      (∀ α : List (Fin 3), α.length ≤ n → ∀ k : ℕ,
+        ∃ B_F : ℝ, 0 ≤ B_F ∧
+          ∀ p ∈ 𝒟_sub, ∀ K : Fin ((k + 2) + 2) → Fin 4,
+            |iterSpatialDeriv3 α (patchCurvFrameScalar4 g4 A.Z k K) p| ≤ B_F) ∧
+      (∀ α : List (Fin 3), α.length ≤ n →
+        ∃ B_JK : ℝ, 0 ≤ B_JK ∧
+          ∀ p ∈ 𝒟_sub, ∀ A_idx j : Fin 3,
+            |iterSpatialDeriv3 α (fun q => patchJacobiJ3 g4 A.Z q A_idx j) p| ≤ B_JK ∧
+            |iterSpatialDeriv3 α (fun q => patchJacobiK3 g4 A.Z q A_idx j) p| ≤ B_JK) ∧
+      (∀ α : List (Fin 3), α.length ≤ n →
+        ∃ B_ω : ℝ, 0 ≤ B_ω ∧
+          ∀ p ∈ 𝒟_sub, ∀ j : Fin 3, ∀ a b : Fin 4,
+            |iterSpatialDeriv3 α (patchFrameConn3 g4 A.Z j a b) p| ≤ B_ω) := by
+    intro n
+    induction n with
+    | zero =>
+        have hF0 : ∀ α : List (Fin 3), α.length ≤ 0 → ∀ k : ℕ,
+            ∃ B_F : ℝ, 0 ≤ B_F ∧
+              ∀ p ∈ 𝒟_sub, ∀ K : Fin ((k + 2) + 2) → Fin 4,
+                |iterSpatialDeriv3 α (patchCurvFrameScalar4 g4 A.Z k K) p| ≤ B_F := by
+          intro α hα k
+          have hnil : α = [] := List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero hα)
+          subst hnil
+          simpa only [iterSpatialDeriv3] using hF_base0 k
+        have hJK0 : ∀ α : List (Fin 3), α.length ≤ 0 →
+            ∃ B_JK : ℝ, 0 ≤ B_JK ∧
+              ∀ p ∈ 𝒟_sub, ∀ A_idx j : Fin 3,
+                |iterSpatialDeriv3 α (fun q => patchJacobiJ3 g4 A.Z q A_idx j) p| ≤ B_JK ∧
+                |iterSpatialDeriv3 α (fun q => patchJacobiK3 g4 A.Z q A_idx j) p| ≤ B_JK := by
+          intro α hα
+          have hnil : α = [] := List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero hα)
+          subst hnil
+          exact hJK_step_at [] (fun β hβ => hF0 β hβ 0)
+            (fun γ hγ => (Nat.not_lt_zero _ hγ).elim)
+        have hω0 : ∀ α : List (Fin 3), α.length ≤ 0 →
+            ∃ B_ω : ℝ, 0 ≤ B_ω ∧
+              ∀ p ∈ 𝒟_sub, ∀ j : Fin 3, ∀ a b : Fin 4,
+                |iterSpatialDeriv3 α (patchFrameConn3 g4 A.Z j a b) p| ≤ B_ω := by
+          intro α hα
+          have hnil : α = [] := List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero hα)
+          subst hnil
+          exact hω_step_at [] (fun β hβ => hF0 β hβ 0) hJK0
+        exact ⟨hF0, hJK0, hω0⟩
+    | succ n ih =>
+        obtain ⟨ih_F, ih_JK, ih_ω⟩ := ih
+        -- Step A: `F` at order `≤ n + 1` depends only on `(J, ω, F)` at order `≤ n`!
+        have hF_next : ∀ α_full : List (Fin 3), α_full.length ≤ n + 1 → ∀ k : ℕ,
+            ∃ B_F : ℝ, 0 ≤ B_F ∧
+              ∀ p ∈ 𝒟_sub, ∀ K : Fin ((k + 2) + 2) → Fin 4,
+                |iterSpatialDeriv3 α_full (patchCurvFrameScalar4 g4 A.Z k K) p| ≤ B_F := by
+          intro α_full hlen k
+          rcases α_full with _ | ⟨i₀, α⟩
+          · exact ih_F [] (Nat.zero_le _) k
+          · have hα_le : α.length ≤ n := by simpa using hlen
+            obtain ⟨B_sp1, hBsp1_nn, hsp1_bd⟩ :=
+              exists_uniform_bound_on_list (allSplits α)
+                (P := fun sp b_val => ∀ p ∈ 𝒟_sub, ∀ D : Fin 3,
+                  ∀ K1 : Fin (((k + 1) + 2) + 2) → Fin 4,
+                    |iterSpatialDeriv3 sp.1 (fun q => patchJacobiJ3 g4 A.Z q D i₀) p *
+                      iterSpatialDeriv3 sp.2 (patchCurvFrameScalar4 g4 A.Z (k + 1) K1) p| ≤ b_val)
+                (fun _ _ _ _ hle hP p hp D K1 => le_trans (hP p hp D K1) hle)
+                (fun sp hsp => by
+                  obtain ⟨hl1, hl2⟩ := allSplits_lengths α sp hsp
+                  obtain ⟨bJK, hbJK_nn, hJ_sp⟩ := ih_JK sp.1 (le_trans hl1 hα_le)
+                  obtain ⟨bF1, hbF1_nn, hF1_sp⟩ := ih_F sp.2 (le_trans hl2 hα_le) (k + 1)
+                  refine ⟨bJK * bF1, mul_nonneg hbJK_nn hbF1_nn, fun p hp D K1 => ?_⟩
+                  rw [abs_mul]
+                  exact mul_le_mul (hJ_sp p hp D i₀).1 (hF1_sp p hp K1) (abs_nonneg _) hbJK_nn)
+            obtain ⟨B_sp2, hBsp2_nn, hsp2_bd⟩ :=
+              exists_uniform_bound_on_list (allSplits α)
+                (P := fun sp b_val => ∀ p ∈ 𝒟_sub, ∀ a b : Fin 4,
+                  ∀ K0 : Fin ((k + 2) + 2) → Fin 4,
+                    |iterSpatialDeriv3 sp.1 (patchFrameConn3 g4 A.Z i₀ a b) p *
+                      iterSpatialDeriv3 sp.2 (patchCurvFrameScalar4 g4 A.Z k K0) p| ≤ b_val)
+                (fun _ _ _ _ hle hP p hp a b K0 => le_trans (hP p hp a b K0) hle)
+                (fun sp hsp => by
+                  obtain ⟨hl1, hl2⟩ := allSplits_lengths α sp hsp
+                  obtain ⟨bω, hbω_nn, hω_sp⟩ := ih_ω sp.1 (le_trans hl1 hα_le)
+                  obtain ⟨bF0, hbF0_nn, hF0_sp⟩ := ih_F sp.2 (le_trans hl2 hα_le) k
+                  refine ⟨bω * bF0, mul_nonneg hbω_nn hbF0_nn, fun p hp a b K0 => ?_⟩
+                  rw [abs_mul]
+                  exact mul_le_mul (hω_sp p hp i₀ a b) (hF0_sp p hp K0) (abs_nonneg _) hbω_nn)
+            let B_tot : ℝ :=
+              3 * (((allSplits α).length : ℝ) * B_sp1) +
+              (((k + 2) + 2 : ℕ) : ℝ) * (4 * (((allSplits α).length : ℝ) * B_sp2))
+            refine ⟨B_tot, by dsimp only [B_tot]; positivity, fun p hp K => ?_⟩
+            have hpD := hsub_in_D p hp
+            rw [iterSpatialDeriv3,
+              iterSpatialDeriv3_congr_open A.h𝒟_open α
+                (fun q hq => hF_y q hq i₀ k K) p hpD,
+              iterSpatialDeriv3_add_open A.h𝒟_open α
+                (ContDiffOn.sum fun D _ => (hJ_cd D i₀).mul
+                  (hF_cd (k + 1) (Fin.cons (spatialIdx4 D) K)))
+                (ContDiffOn.sum fun m _ => ContDiffOn.sum fun b _ =>
+                  (hω_cd i₀ (K m) b).mul (hF_cd k (Function.update K m b))) p hpD,
+              iterSpatialDeriv3_finset_sum_open Finset.univ A.h𝒟_open α
+                (fun D _ => (hJ_cd D i₀).mul
+                  (hF_cd (k + 1) (Fin.cons (spatialIdx4 D) K))) p hpD,
+              iterSpatialDeriv3_finset_sum_open Finset.univ A.h𝒟_open α
+                (fun m _ => ContDiffOn.sum fun b _ =>
+                  (hω_cd i₀ (K m) b).mul (hF_cd k (Function.update K m b))) p hpD]
+            have hpart1 :
+                |∑ D : Fin 3, iterSpatialDeriv3 α
+                    (fun q => patchJacobiJ3 g4 A.Z q D i₀ *
+                      patchCurvFrameScalar4 g4 A.Z (k + 1) (Fin.cons (spatialIdx4 D) K) q) p| ≤
+                  3 * (((allSplits α).length : ℝ) * B_sp1) := by
+              have h1 := abs_finset_sum_le (Finset.univ : Finset (Fin 3))
+                (fun D => iterSpatialDeriv3 α
+                  (fun q => patchJacobiJ3 g4 A.Z q D i₀ *
+                    patchCurvFrameScalar4 g4 A.Z (k + 1) (Fin.cons (spatialIdx4 D) K) q) p)
+                (B := ((allSplits α).length : ℝ) * B_sp1)
+                (by positivity)
+                (fun D _ => by
+                  rw [iterSpatialDeriv3_mul_allSplits_open A.h𝒟_open α
+                    (hJ_cd D i₀) (hF_cd (k + 1) (Fin.cons (spatialIdx4 D) K)) p hpD]
+                  exact abs_list_map_sum_le (allSplits α) _ hBsp1_nn
+                    fun sp hsp => hsp1_bd sp hsp p hp D _)
+              simpa using h1
+            have hpart2 :
+                |∑ m : Fin ((k + 2) + 2), iterSpatialDeriv3 α
+                    (fun q => ∑ b : Fin 4,
+                      patchFrameConn3 g4 A.Z i₀ (K m) b q *
+                        patchCurvFrameScalar4 g4 A.Z k (Function.update K m b) q) p| ≤
+                  (((k + 2) + 2 : ℕ) : ℝ) * (4 * (((allSplits α).length : ℝ) * B_sp2)) := by
+              have h1 := abs_finset_sum_le (Finset.univ : Finset (Fin ((k + 2) + 2)))
+                (fun m => iterSpatialDeriv3 α
+                  (fun q => ∑ b : Fin 4,
+                    patchFrameConn3 g4 A.Z i₀ (K m) b q *
+                      patchCurvFrameScalar4 g4 A.Z k (Function.update K m b) q) p)
+                (B := 4 * (((allSplits α).length : ℝ) * B_sp2))
+                (by positivity)
+                (fun m _ => by
+                  rw [iterSpatialDeriv3_finset_sum_open Finset.univ A.h𝒟_open α
+                    (fun b _ => (hω_cd i₀ (K m) b).mul (hF_cd k (Function.update K m b))) p hpD]
+                  have hb := abs_finset_sum_le (Finset.univ : Finset (Fin 4))
+                    (fun b => iterSpatialDeriv3 α
+                      (fun q => patchFrameConn3 g4 A.Z i₀ (K m) b q *
+                        patchCurvFrameScalar4 g4 A.Z k (Function.update K m b) q) p)
+                    (B := ((allSplits α).length : ℝ) * B_sp2)
+                    (by positivity)
+                    (fun b _ => by
+                      rw [iterSpatialDeriv3_mul_allSplits_open A.h𝒟_open α
+                        (hω_cd i₀ (K m) b) (hF_cd k (Function.update K m b)) p hpD]
+                      exact abs_list_map_sum_le (allSplits α) _ hBsp2_nn
+                        fun sp hsp => hsp2_bd sp hsp p hp (K m) b _)
+                  simpa using hb)
+              simpa using h1
+            exact le_trans (abs_add_le _ _) (add_le_add hpart1 hpart2)
+        -- Step B: `(J, K)` at order `≤ n + 1`.
+        have hJK_next : ∀ α_full : List (Fin 3), α_full.length ≤ n + 1 →
+            ∃ B_JK : ℝ, 0 ≤ B_JK ∧
+              ∀ p ∈ 𝒟_sub, ∀ A_idx j : Fin 3,
+                |iterSpatialDeriv3 α_full (fun q => patchJacobiJ3 g4 A.Z q A_idx j) p| ≤ B_JK ∧
+                |iterSpatialDeriv3 α_full (fun q => patchJacobiK3 g4 A.Z q A_idx j) p| ≤ B_JK := by
+          intro α_full hlen
+          rcases Nat.of_le_succ hlen with hle | heq
+          · exact ih_JK α_full hle
+          · exact hJK_step_at α_full
+              (fun β hβ => hF_next β (by omega) 0)
+              (fun γ hγ => by
+                obtain ⟨bJK, hbJK_nn, hJK⟩ := ih_JK γ (by omega)
+                exact ⟨bJK, hbJK_nn, fun p hp A_idx j => (hJK p hp A_idx j).1⟩)
+        -- Step C: `ω` at order `≤ n + 1`.
+        have hω_next : ∀ α_full : List (Fin 3), α_full.length ≤ n + 1 →
+            ∃ B_ω : ℝ, 0 ≤ B_ω ∧
+              ∀ p ∈ 𝒟_sub, ∀ j : Fin 3, ∀ a b : Fin 4,
+                |iterSpatialDeriv3 α_full (patchFrameConn3 g4 A.Z j a b) p| ≤ B_ω := by
+          intro α_full hlen
+          rcases Nat.of_le_succ hlen with hle | heq
+          · exact ih_ω α_full hle
+          · exact hω_step_at α_full
+              (fun β hβ => hF_next β (by omega) 0)
+              (fun β hβ => hJK_next β (by omega))
+        exact ⟨hF_next, hJK_next, hω_next⟩
+  -- Iterated proper-time derivatives of `F_{k, K}` simply raise curvature rank on `A.𝒟_open`.
+  have hF_iterTime : ∀ (r k : ℕ) (K : Fin ((k + 2) + 2) → Fin 4),
+      ∃ (k' : ℕ) (K' : Fin ((k' + 2) + 2) → Fin 4),
+        ∀ p ∈ A.𝒟_open,
+          iterTimeDeriv r (patchCurvFrameScalar4 g4 A.Z k K) p =
+            patchCurvFrameScalar4 g4 A.Z k' K' p := by
+    intro r
+    induction r with
+    | zero => intro k K; exact ⟨k, K, fun _ _ => rfl⟩
+    | succ r ihr =>
+        intro k K
+        obtain ⟨k', K', hk'⟩ := ihr (k + 1) (Fin.cons 0 K)
+        refine ⟨k', K', fun p hp => ?_⟩
+        rw [iterTimeDeriv,
+          iterTimeDeriv_congr_open A.h𝒟_open r (fun q hq => hF_s q hq k K) p hp]
+        exact hk' p hp
+  -- Strong induction on `m : ℕ` for `iterTimeDeriv m (iterSpatialDeriv3 α J_{A_idx j})`.
+  have hJ_mixed_all : ∀ (m : ℕ) (α : List (Fin 3)) (A_idx j : Fin 3),
+      ∃ B_J : ℝ, 0 ≤ B_J ∧
+        ∀ p ∈ 𝒟_sub,
+          |iterTimeDeriv m (iterSpatialDeriv3 α
+            (fun q => patchJacobiJ3 g4 A.Z q A_idx j)) p| ≤ B_J := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | h m ihm =>
+        intro α A_idx j
+        match m with
+        | 0 =>
+            obtain ⟨B_JK, hB_nn, hJK⟩ := (hspatial_all α.length).2.1 α le_rfl
+            exact ⟨B_JK, hB_nn, fun p hp => (hJK p hp A_idx j).1⟩
+        | 1 =>
+            obtain ⟨B_JK, hB_nn, hJK⟩ := (hspatial_all α.length).2.1 α le_rfl
+            refine ⟨B_JK, hB_nn, fun p hp => ?_⟩
+            have hpD := hsub_in_D p hp
+            change |pderivS (iterSpatialDeriv3 α
+              (fun q => patchJacobiJ3 g4 A.Z q A_idx j)) p| ≤ B_JK
+            rw [(pderivS_iterSpatialDeriv3_comm A.h𝒟_open α (hJ_cd A_idx j)).2 p hpD,
+              iterSpatialDeriv3_congr_open A.h𝒟_open α
+                (fun q hq => hJ_pderivS q hq A_idx j) p hpD]
+            exact (hJK p hp A_idx j).2
+        | m₀ + 2 =>
+            obtain ⟨B_ts, hBts_nn, hts_bd⟩ :=
+              exists_uniform_bound_on_list (timeSplits m₀)
+                (P := fun ts b_val => ∀ p ∈ 𝒟_sub, ∀ B_idx : Fin 3,
+                  |iterSpatialDeriv3 α
+                    (fun q => iterTimeDeriv ts.1
+                        (patchCurvFrameScalar4 g4 A.Z 0
+                          ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) q *
+                      iterTimeDeriv ts.2
+                        (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j) q) p| ≤ b_val)
+                (fun _ _ _ _ hle hP p hp B_idx => le_trans (hP p hp B_idx) hle)
+                (fun ts hts => by
+                  have hts_sum := timeSplits_sum_eq m₀ ts hts
+                  have hts2_lt : ts.2 < m₀ + 2 := by omega
+                  obtain ⟨B_sp, hBsp_nn, hsp_bd⟩ :=
+                    exists_uniform_bound_on_list (allSplits α)
+                      (P := fun sp b_val => ∀ p ∈ 𝒟_sub, ∀ B_idx : Fin 3,
+                        |iterSpatialDeriv3 sp.1
+                            (iterTimeDeriv ts.1 (patchCurvFrameScalar4 g4 A.Z 0
+                              ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx])) p *
+                          iterSpatialDeriv3 sp.2
+                            (iterTimeDeriv ts.2
+                              (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j)) p| ≤ b_val)
+                      (fun _ _ _ _ hle hP p hp B_idx => le_trans (hP p hp B_idx) hle)
+                      (fun sp hsp => by
+                        obtain ⟨bF, hbF_nn, hF_allB⟩ :=
+                          exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3))
+                            (P := fun B_idx b1 => ∀ p ∈ 𝒟_sub,
+                              |iterSpatialDeriv3 sp.1
+                                (iterTimeDeriv ts.1 (patchCurvFrameScalar4 g4 A.Z 0
+                                  ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx])) p| ≤ b1)
+                            (fun _ _ _ _ hle hP p hp => le_trans (hP p hp) hle)
+                            (fun B_idx _ => by
+                              obtain ⟨k', K', hk'⟩ := hF_iterTime ts.1 0
+                                ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]
+                              obtain ⟨bF0, hbF0_nn, hF0⟩ :=
+                                (hspatial_all sp.1.length).1 sp.1 le_rfl k'
+                              refine ⟨bF0, hbF0_nn, fun p hp => ?_⟩
+                              rw [iterSpatialDeriv3_congr_open A.h𝒟_open sp.1 hk' p
+                                (hsub_in_D p hp)]
+                              exact hF0 p hp K')
+                        obtain ⟨bJ, hbJ_nn, hJ_allB⟩ :=
+                          exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3))
+                            (P := fun B_idx b2 => ∀ p ∈ 𝒟_sub,
+                              |iterSpatialDeriv3 sp.2
+                                (iterTimeDeriv ts.2
+                                  (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j)) p| ≤ b2)
+                            (fun _ _ _ _ hle hP p hp => le_trans (hP p hp) hle)
+                            (fun B_idx _ => by
+                              obtain ⟨bJ0, hbJ0_nn, hJ0⟩ := ihm ts.2 hts2_lt sp.2 B_idx j
+                              refine ⟨bJ0, hbJ0_nn, fun p hp => ?_⟩
+                              rw [← iterTimeDeriv_iterSpatialDeriv3_comm A.h𝒟_open ts.2 sp.2
+                                (hJ_cd B_idx j) p (hsub_in_D p hp)]
+                              exact hJ0 p hp)
+                        refine ⟨bF * bJ, mul_nonneg hbF_nn hbJ_nn, fun p hp B_idx => ?_⟩
+                        rw [abs_mul]
+                        exact mul_le_mul (hF_allB B_idx (Finset.mem_univ _) p hp)
+                          (hJ_allB B_idx (Finset.mem_univ _) p hp) (abs_nonneg _) hbF_nn)
+                  refine ⟨((allSplits α).length : ℝ) * B_sp, by positivity, fun p hp B_idx => ?_⟩
+                  have hpD := hsub_in_D p hp
+                  rw [iterSpatialDeriv3_mul_allSplits_open A.h𝒟_open α
+                    (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.1
+                      (hF_cd 0 ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]))
+                    (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.2 (hJ_cd B_idx j)) p hpD]
+                  exact abs_list_map_sum_le (allSplits α) _ hBsp_nn
+                    fun sp hsp => hsp_bd sp hsp p hp B_idx)
+            refine ⟨3 * (((timeSplits m₀).length : ℝ) * B_ts), by positivity, fun p hp => ?_⟩
+            have hpD := hsub_in_D p hp
+            rw [iterTimeDeriv_iterSpatialDeriv3_comm A.h𝒟_open (m₀ + 2) α (hJ_cd A_idx j) p hpD]
+            have hJ2_eq : ∀ q ∈ A.𝒟_open,
+                iterTimeDeriv (m₀ + 2) (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j) q =
+                  ∑ B_idx : Fin 3,
+                    ((timeSplits m₀).map fun ts =>
+                      iterTimeDeriv ts.1
+                        (patchCurvFrameScalar4 g4 A.Z 0
+                          ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) q *
+                      iterTimeDeriv ts.2
+                        (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j) q).sum := by
+              intro q hq
+              change iterTimeDeriv m₀
+                (pderivS (pderivS (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j))) q = _
+              have hstep1 : ∀ r ∈ A.𝒟_open,
+                  pderivS (pderivS (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j)) r =
+                    ∑ B_idx : Fin 3,
+                      patchCurvFrameScalar4 g4 A.Z 0
+                        ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx] r *
+                      patchJacobiJ3 g4 A.Z r B_idx j := by
+                intro r hr
+                rw [pderivS_congr_open A.h𝒟_open (fun s hs => hJ_pderivS s hs A_idx j) r hr]
+                exact hK_pderivS r hr A_idx j
+              rw [iterTimeDeriv_congr_open A.h𝒟_open m₀ hstep1 q hq,
+                iterTimeDeriv_finset_sum_open Finset.univ A.h𝒟_open m₀
+                  (fun B_idx _ => (hF_cd 0 ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]).mul
+                    (hJ_cd B_idx j)) q hq]
+              exact Finset.sum_congr rfl fun B_idx _ =>
+                iterTimeDeriv_mul_timeSplits_open A.h𝒟_open m₀
+                  (hF_cd 0 ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) (hJ_cd B_idx j) q hq
+            have hlist_sum_cd : ∀ (B_idx : Fin 3) (L : List (ℕ × ℕ)),
+                ContDiffOn ℝ (⊤ : ℕ∞)
+                  (fun q => (L.map fun ts =>
+                    iterTimeDeriv ts.1
+                      (patchCurvFrameScalar4 g4 A.Z 0
+                        ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) q *
+                    iterTimeDeriv ts.2
+                      (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j) q).sum) A.𝒟_open := by
+              intro B_idx L
+              induction L with
+              | nil => simpa using (contDiffOn_const (c := (0 : ℝ)))
+              | cons ts L ihL =>
+                  simp only [List.map_cons, List.sum_cons]
+                  exact ((contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.1
+                    (hF_cd 0 ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx])).mul
+                    (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.2 (hJ_cd B_idx j))).add ihL
+            have hlist_sum_deriv : ∀ (B_idx : Fin 3) (L : List (ℕ × ℕ)) (q : ℝ × Vec3),
+                q ∈ A.𝒟_open →
+                iterSpatialDeriv3 α
+                  (fun r => (L.map fun ts =>
+                    iterTimeDeriv ts.1
+                      (patchCurvFrameScalar4 g4 A.Z 0
+                        ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) r *
+                    iterTimeDeriv ts.2
+                      (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j) r).sum) q =
+                (L.map fun ts => iterSpatialDeriv3 α
+                  (fun r => iterTimeDeriv ts.1
+                      (patchCurvFrameScalar4 g4 A.Z 0
+                        ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) r *
+                    iterTimeDeriv ts.2
+                      (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j) r) q).sum := by
+              intro B_idx L q hq
+              induction L with
+              | nil =>
+                  simp only [List.map_nil, List.sum_nil]
+                  have h0 : ∀ β : List (Fin 3), ∀ r : ℝ × Vec3,
+                      iterSpatialDeriv3 β (fun _ => (0 : ℝ)) r = 0 := by
+                    intro β; induction β with
+                    | nil => intro _; rfl
+                    | cons j₀ β ihβ =>
+                        intro r
+                        have hp0 : pderivY3 j₀ (fun _ => (0 : ℝ)) = fun _ => 0 := by
+                          ext s; simp [pderivY3]
+                        rw [iterSpatialDeriv3, hp0]; exact ihβ r
+                  exact h0 α q
+              | cons ts L ihL =>
+                  simp only [List.map_cons, List.sum_cons]
+                  rw [iterSpatialDeriv3_add_open A.h𝒟_open α
+                    ((contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.1
+                      (hF_cd 0 ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx])).mul
+                      (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.2 (hJ_cd B_idx j)))
+                    (hlist_sum_cd B_idx L) q hq, ihL]
+            rw [iterSpatialDeriv3_congr_open A.h𝒟_open α hJ2_eq p hpD,
+              iterSpatialDeriv3_finset_sum_open Finset.univ A.h𝒟_open α
+                (fun B_idx _ => hlist_sum_cd B_idx (timeSplits m₀)) p hpD]
+            have h1 := abs_finset_sum_le (Finset.univ : Finset (Fin 3))
+              (fun B_idx => iterSpatialDeriv3 α
+                (fun q => ((timeSplits m₀).map fun ts =>
+                  iterTimeDeriv ts.1
+                    (patchCurvFrameScalar4 g4 A.Z 0
+                      ![spatialIdx4 A_idx, 0, 0, spatialIdx4 B_idx]) q *
+                  iterTimeDeriv ts.2
+                    (fun q' => patchJacobiJ3 g4 A.Z q' B_idx j) q).sum) p)
+              (B := ((timeSplits m₀).length : ℝ) * B_ts)
+              (by positivity)
+              (fun B_idx _ => by
+                rw [hlist_sum_deriv B_idx (timeSplits m₀) p hpD]
+                exact abs_list_map_sum_le (timeSplits m₀) _ hBts_nn
+                  fun ts hts => hts_bd ts hts p hp B_idx)
+            simpa using h1
+  -- Assemble all-order bounds for `patchSyncMetric3 g4 A.Z q i j = ∑_A J_{A i} * J_{A j}`.
+  refine ⟨hρ_bounds, hsub_props, fun i j m α => ?_⟩
+  refine ⟨contDiffOn_iterTimeDeriv_top A.h𝒟_open m
+    (contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α (hsync_cd i j)), ?_⟩
+  obtain ⟨B_ts, hBts_nn, hts_bd⟩ :=
+    exists_uniform_bound_on_list (timeSplits m)
+      (P := fun ts b_val => ∀ p ∈ 𝒟_sub, ∀ A_idx : Fin 3,
+        |iterSpatialDeriv3 α
+          (fun q => iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i) q *
+            iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j) q) p| ≤ b_val)
+      (fun _ _ _ _ hle hP p hp A_idx => le_trans (hP p hp A_idx) hle)
+      (fun ts _ => by
+        obtain ⟨B_sp, hBsp_nn, hsp_bd⟩ :=
+          exists_uniform_bound_on_list (allSplits α)
+            (P := fun sp b_val => ∀ p ∈ 𝒟_sub, ∀ A_idx : Fin 3,
+              |iterSpatialDeriv3 sp.1
+                  (iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i)) p *
+                iterSpatialDeriv3 sp.2
+                  (iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j)) p| ≤ b_val)
+            (fun _ _ _ _ hle hP p hp A_idx => le_trans (hP p hp A_idx) hle)
+            (fun sp _ => by
+              obtain ⟨b1, hb1_nn, h1⟩ :=
+                exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3))
+                  (P := fun A_idx b_a => ∀ p ∈ 𝒟_sub,
+                    |iterSpatialDeriv3 sp.1
+                      (iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i)) p| ≤ b_a)
+                  (fun _ _ _ _ hle hP p hp => le_trans (hP p hp) hle)
+                  (fun A_idx _ => by
+                    obtain ⟨b0, hb0_nn, h0⟩ := hJ_mixed_all ts.1 sp.1 A_idx i
+                    refine ⟨b0, hb0_nn, fun p hp => ?_⟩
+                    rw [← iterTimeDeriv_iterSpatialDeriv3_comm A.h𝒟_open ts.1 sp.1
+                      (hJ_cd A_idx i) p (hsub_in_D p hp)]
+                    exact h0 p hp)
+              obtain ⟨b2, hb2_nn, h2⟩ :=
+                exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3))
+                  (P := fun A_idx b_a => ∀ p ∈ 𝒟_sub,
+                    |iterSpatialDeriv3 sp.2
+                      (iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j)) p| ≤ b_a)
+                  (fun _ _ _ _ hle hP p hp => le_trans (hP p hp) hle)
+                  (fun A_idx _ => by
+                    obtain ⟨b0, hb0_nn, h0⟩ := hJ_mixed_all ts.2 sp.2 A_idx j
+                    refine ⟨b0, hb0_nn, fun p hp => ?_⟩
+                    rw [← iterTimeDeriv_iterSpatialDeriv3_comm A.h𝒟_open ts.2 sp.2
+                      (hJ_cd A_idx j) p (hsub_in_D p hp)]
+                    exact h0 p hp)
+              refine ⟨b1 * b2, mul_nonneg hb1_nn hb2_nn, fun p hp A_idx => ?_⟩
+              rw [abs_mul]
+              exact mul_le_mul (h1 A_idx (Finset.mem_univ _) p hp)
+                (h2 A_idx (Finset.mem_univ _) p hp) (abs_nonneg _) hb1_nn)
+        refine ⟨((allSplits α).length : ℝ) * B_sp, by positivity, fun p hp A_idx => ?_⟩
+        have hpD := hsub_in_D p hp
+        rw [iterSpatialDeriv3_mul_allSplits_open A.h𝒟_open α
+          (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.1 (hJ_cd A_idx i))
+          (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.2 (hJ_cd A_idx j)) p hpD]
+        exact abs_list_map_sum_le (allSplits α) _ hBsp_nn
+          fun sp hsp => hsp_bd sp hsp p hp A_idx)
+  refine ⟨3 * (((timeSplits m).length : ℝ) * B_ts), by positivity, fun p hp => ?_⟩
+  have hpD := hsub_in_D p hp
+  have hsync_entry : ∀ q ∈ A.𝒟_open,
+      patchSyncMetric3 g4 A.Z q i j =
+        ∑ A_idx : Fin 3, patchJacobiJ3 g4 A.Z q A_idx i * patchJacobiJ3 g4 A.Z q A_idx j := by
+    intro q hq
+    rw [hsync_eq q hq, Matrix.mul_apply]
+    rfl
+  have hsync_time : ∀ q ∈ A.𝒟_open,
+      iterTimeDeriv m (fun q' => patchSyncMetric3 g4 A.Z q' i j) q =
+        ∑ A_idx : Fin 3,
+          ((timeSplits m).map fun ts =>
+            iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i) q *
+            iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j) q).sum := by
+    intro q hq
+    rw [iterTimeDeriv_congr_open A.h𝒟_open m hsync_entry q hq,
+      iterTimeDeriv_finset_sum_open Finset.univ A.h𝒟_open m
+        (fun A_idx _ => (hJ_cd A_idx i).mul (hJ_cd A_idx j)) q hq]
+    exact Finset.sum_congr rfl fun A_idx _ =>
+      iterTimeDeriv_mul_timeSplits_open A.h𝒟_open m (hJ_cd A_idx i) (hJ_cd A_idx j) q hq
+  have hlist_cd : ∀ (A_idx : Fin 3) (L : List (ℕ × ℕ)),
+      ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun q => (L.map fun ts =>
+          iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i) q *
+          iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j) q).sum) A.𝒟_open := by
+    intro A_idx L
+    induction L with
+    | nil => simpa using (contDiffOn_const (c := (0 : ℝ)))
+    | cons ts L ihL =>
+        simp only [List.map_cons, List.sum_cons]
+        exact ((contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.1 (hJ_cd A_idx i)).mul
+          (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.2 (hJ_cd A_idx j))).add ihL
+  have hlist_deriv : ∀ (A_idx : Fin 3) (L : List (ℕ × ℕ)),
+      iterSpatialDeriv3 α
+        (fun q => (L.map fun ts =>
+          iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i) q *
+          iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j) q).sum) p =
+      (L.map fun ts => iterSpatialDeriv3 α
+        (fun q => iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i) q *
+          iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j) q) p).sum := by
+    intro A_idx L
+    induction L with
+    | nil =>
+        simp only [List.map_nil, List.sum_nil]
+        have h0 : ∀ β : List (Fin 3), ∀ r : ℝ × Vec3,
+            iterSpatialDeriv3 β (fun _ => (0 : ℝ)) r = 0 := by
+          intro β; induction β with
+          | nil => intro _; rfl
+          | cons j₀ β ihβ =>
+              intro r
+              have hp0 : pderivY3 j₀ (fun _ => (0 : ℝ)) = fun _ => 0 := by
+                ext s; simp [pderivY3]
+              rw [iterSpatialDeriv3, hp0]; exact ihβ r
+        exact h0 α p
+    | cons ts L ihL =>
+        simp only [List.map_cons, List.sum_cons]
+        rw [iterSpatialDeriv3_add_open A.h𝒟_open α
+          ((contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.1 (hJ_cd A_idx i)).mul
+            (contDiffOn_iterTimeDeriv_top A.h𝒟_open ts.2 (hJ_cd A_idx j)))
+          (hlist_cd A_idx L) p hpD, ihL]
+  rw [iterTimeDeriv_iterSpatialDeriv3_comm A.h𝒟_open m α (hsync_cd i j) p hpD,
+    iterSpatialDeriv3_congr_open A.h𝒟_open α hsync_time p hpD,
+    iterSpatialDeriv3_finset_sum_open Finset.univ A.h𝒟_open α
+      (fun A_idx _ => hlist_cd A_idx (timeSplits m)) p hpD]
+  have h1 := abs_finset_sum_le (Finset.univ : Finset (Fin 3))
+    (fun A_idx => iterSpatialDeriv3 α
+      (fun q => ((timeSplits m).map fun ts =>
+        iterTimeDeriv ts.1 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx i) q *
+        iterTimeDeriv ts.2 (fun q' => patchJacobiJ3 g4 A.Z q' A_idx j) q).sum) p)
+    (B := ((timeSplits m).length : ℝ) * B_ts)
+    (by positivity)
+    (fun A_idx _ => by
+      rw [hlist_deriv A_idx (timeSplits m)]
+      exact abs_list_map_sum_le (timeSplits m) _ hBts_nn
+        fun ts hts => hts_bd ts hts p hp A_idx)
+  simpa using h1
+
+/-! ### 4B.4. Three-Segment Lowered-Height Lipschitz Estimate and Continuous Jet Extension at the Tip -/
+
+/-- Closed-form continuous jet extension `patchSyncJetExt` of `∂_s^m ∂_y^α h'_{i j}` up to and
+including the stopping graph `s = L(y)` and the interior tip `(L y_tip, y_tip)`. -/
+def patchSyncJetExt (g4 : Sym2Field4) (Z : ℝ × Vec3 → State20)
+    (i j : Fin 3) (m : ℕ) (α : List (Fin 3)) (p : ℝ × Vec3) : ℝ :=
+  iterTimeDeriv m (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 Z q i j)) (0, p.2) +
+    ∫ τ in (0 : ℝ)..p.1,
+      iterTimeDeriv (m + 1) (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 Z q i j))
+        (τ, p.2)
+
+/-- **3-Segment Lowered-Height Lipschitz Estimate on `patchSubgraphMid`**:
+Joining `(s₁, y₁)` and `(s₂, y₂)` in `patchSubgraphMid R A.𝒟_open A.Z ρ_mid` (`ρ_mid < A.a`) via
+the common lowered height `s_low := max 0 (min s₁ s₂ - 2 * √Λ * ‖y₁ - y₂‖)` keeps all three
+segments inside `patchSubgraphMid ⊆ A.𝒟_open` and bounds `|g p₁ - g p₂|` linearly in
+`|p₁.1 - p₂.1| + ‖p₁.2 - p₂.2‖`. -/
+lemma subgraphMid_three_segment_lipschitz {M : Type*} [TopologicalSpace M]
+    (dev : VacuumDevelopment4 M) {R Λ : ℝ} (hΛ : (2 : ℝ) ≤ Λ)
+    {Φ : SpacetimePt4 → M} (W : StrictlyOutflowingWindow4 dev R Λ Φ)
+    (A : NormalGeodesicAnchorData4 dev R Λ Φ W.toShrinkingVacuumEndWindow4)
+    {ρ_mid : ℝ} (hρ_lt : ρ_mid < A.a)
+    (hsub_in_D : ∀ p ∈ patchSubgraphMid R A.𝒟_open A.Z ρ_mid, p ∈ A.𝒟_open)
+    {g : ℝ × Vec3 → ℝ} (hg : ContDiffOn ℝ (⊤ : ℕ∞) g A.𝒟_open)
+    {M_s M_y : ℝ} (hMs_nn : 0 ≤ M_s) (hMy_nn : 0 ≤ M_y)
+    (hds_bd : ∀ p ∈ patchSubgraphMid R A.𝒟_open A.Z ρ_mid, |pderivS g p| ≤ M_s)
+    (hdy_bd : ∀ p ∈ patchSubgraphMid R A.𝒟_open A.Z ρ_mid, ∀ k : Fin 3,
+      |pderivY3 k g p| ≤ M_y) :
+    ∀ p₁ ∈ patchSubgraphMid R A.𝒟_open A.Z ρ_mid,
+    ∀ p₂ ∈ patchSubgraphMid R A.𝒟_open A.Z ρ_mid,
+      |g p₁ - g p₂| ≤
+        M_s * |p₁.1 - p₂.1| + (4 * Real.sqrt Λ * M_s + 3 * M_y) * ‖p₁.2 - p₂.2‖ := by
+  intro p₁ hp₁ p₂ hp₂
+  have hΛ_pos : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
+  obtain ⟨_, _, hint_ball, _, _, _⟩ := patchStopTime_props_and_open_domain dev hΛ W A
+  obtain ⟨hL_lip, _⟩ := patchStopTime_lipschitzOn dev hΛ W A
+  let L := patchStopTime R A.𝒟_open A.Z
+  let 𝒟_sub := patchSubgraphMid R A.𝒟_open A.Z ρ_mid
+  let s₁ := p₁.1
+  let y₁ := p₁.2
+  let s₂ := p₂.1
+  let y₂ := p₂.2
+  let s_low : ℝ := max 0 (min s₁ s₂ - 2 * Real.sqrt Λ * ‖y₁ - y₂‖)
+  have hslow_nn : 0 ≤ s_low := le_max_left _ _
+  have h2rt_nn : 0 ≤ 2 * Real.sqrt Λ * ‖y₁ - y₂‖ := by positivity
+  have hslow_le1 : s_low ≤ s₁ :=
+    max_le hp₁.2.1 (le_trans (sub_le_self _ h2rt_nn) (min_le_left _ _))
+  have hslow_le2 : s_low ≤ s₂ :=
+    max_le hp₂.2.1 (le_trans (sub_le_self _ h2rt_nn) (min_le_right _ _))
+  -- Vertical increment helper along `[s_a, s_b]` at fixed `y ∈ closedBall 0 ρ_mid`.
+  have hvert_inc : ∀ {y : Vec3} (_hy : y ∈ Metric.closedBall (0 : Vec3) ρ_mid)
+      {s_a s_b : ℝ} (_ha : 0 ≤ s_a) (_hab : s_a ≤ s_b) (_hb : s_b < L y),
+      |g (s_b, y) - g (s_a, y)| ≤ M_s * (s_b - s_a) := by
+    intro y hy s_a s_b ha hab hb
+    have hseg : ∀ τ ∈ Icc s_a s_b, (τ, y) ∈ 𝒟_sub := fun τ hτ =>
+      ⟨hy, le_trans ha hτ.1, lt_of_le_of_lt hτ.2 hb⟩
+    have hg_τ : ContinuousOn (fun τ => g (τ, y)) (Icc s_a s_b) :=
+      hg.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn
+        fun τ hτ => hsub_in_D _ (hseg τ hτ)
+    have hup : g (s_b, y) - M_s * s_b ≤ g (s_a, y) - M_s * s_a := by
+      refine antitoneOn_of_hasDerivWithinAt_nonpos
+        (f' := fun τ => pderivS g (τ, y) - M_s)
+        (convex_Icc s_a s_b) (hg_τ.sub (continuousOn_const.mul continuousOn_id)) ?_ ?_
+        ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
+      · rw [interior_Icc]
+        intro τ hτ
+        have hd1 := (contDiffOn_pderivS_top A.h𝒟_open hg).1 (τ, y)
+          (hsub_in_D _ (hseg τ ⟨hτ.1.le, hτ.2.le⟩))
+        have hd2 : HasDerivAt (fun r => M_s * r) M_s τ := by
+          have h := (hasDerivAt_id τ).const_mul M_s
+          rwa [mul_one] at h
+        exact (hd1.sub hd2).hasDerivWithinAt
+      · rw [interior_Icc]
+        intro τ hτ
+        linarith only [(abs_le.mp (hds_bd (τ, y) (hseg τ ⟨hτ.1.le, hτ.2.le⟩))).2]
+    have hlo : g (s_a, y) + M_s * s_a ≤ g (s_b, y) + M_s * s_b := by
+      refine monotoneOn_of_hasDerivWithinAt_nonneg
+        (f' := fun τ => pderivS g (τ, y) + M_s)
+        (convex_Icc s_a s_b) (hg_τ.add (continuousOn_const.mul continuousOn_id)) ?_ ?_
+        ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
+      · rw [interior_Icc]
+        intro τ hτ
+        have hd1 := (contDiffOn_pderivS_top A.h𝒟_open hg).1 (τ, y)
+          (hsub_in_D _ (hseg τ ⟨hτ.1.le, hτ.2.le⟩))
+        have hd2 : HasDerivAt (fun r => M_s * r) M_s τ := by
+          have h := (hasDerivAt_id τ).const_mul M_s
+          rwa [mul_one] at h
+        exact (hd1.add hd2).hasDerivWithinAt
+      · rw [interior_Icc]
+        intro τ hτ
+        linarith only [(abs_le.mp (hds_bd (τ, y) (hseg τ ⟨hτ.1.le, hτ.2.le⟩))).1]
+    exact abs_le.mpr ⟨by linarith only [hlo], by linarith only [hup]⟩
+  -- Horizontal segment `θ ↦ (s_low, (1 - θ) • y₁ + θ • y₂)` stays strictly inside `𝒟_sub`.
+  let y_seg : ℝ → Vec3 := fun θ => (1 - θ) • y₁ + θ • y₂
+  have hy_seg_mem : ∀ θ ∈ Icc (0 : ℝ) 1, (s_low, y_seg θ) ∈ 𝒟_sub := by
+    intro θ hθ
+    have hyθ_mid : y_seg θ ∈ Metric.closedBall (0 : Vec3) ρ_mid :=
+      convex_closedBall (0 : Vec3) ρ_mid hp₁.1 hp₂.1 (sub_nonneg.mpr hθ.2) hθ.1 (by ring)
+    have hyθ_ball : y_seg θ ∈ Metric.ball (0 : Vec3) A.a := by
+      rw [Metric.mem_ball, dist_zero_right]
+      exact lt_of_le_of_lt
+        (by simpa [Metric.mem_closedBall, dist_zero_right] using hyθ_mid) hρ_lt
+    refine ⟨hyθ_mid, hslow_nn, ?_⟩
+    rcases le_or_gt (min s₁ s₂ - 2 * Real.sqrt Λ * ‖y₁ - y₂‖) 0 with hle0 | hgt0
+    · have hs0 : s_low = 0 := max_eq_left hle0
+      rw [hs0]; exact (hint_ball (y_seg θ) hyθ_ball).1
+    · have hs_eq : s_low = min s₁ s₂ - 2 * Real.sqrt Λ * ‖y₁ - y₂‖ := max_eq_right hgt0.le
+      have hy1_cb : y₁ ∈ Metric.closedBall (0 : Vec3) A.a :=
+        Metric.ball_subset_closedBall (by
+          rw [Metric.mem_ball, dist_zero_right]
+          exact lt_of_le_of_lt
+            (by simpa [Metric.mem_closedBall, dist_zero_right] using hp₁.1) hρ_lt)
+      have hyθ_cb : y_seg θ ∈ Metric.closedBall (0 : Vec3) A.a :=
+        Metric.ball_subset_closedBall hyθ_ball
+      have hlip := (abs_le.mp (hL_lip y₁ hy1_cb (y_seg θ) hyθ_cb)).2
+      have hdiff_y : y₁ - y_seg θ = θ • (y₁ - y₂) := by
+        dsimp only [y_seg]; ext k; simp; ring
+      have hnorm_le : ‖y₁ - y_seg θ‖ ≤ ‖y₁ - y₂‖ := by
+        rw [hdiff_y, norm_smul, Real.norm_of_nonneg hθ.1]
+        exact mul_le_of_le_one_left (norm_nonneg _) hθ.2
+      have hm := mul_le_mul_of_nonneg_left hnorm_le (by positivity : 0 ≤ 2 * Real.sqrt Λ)
+      have hmin_lt : min s₁ s₂ < L y₁ := lt_of_le_of_lt (min_le_left _ _) hp₁.2.2
+      linarith only [hs_eq, hlip, hm, hmin_lt]
+  -- Bound horizontal increment `|g (s_low, y₁) - g (s_low, y₂)| ≤ 3 * M_y * ‖y₁ - y₂‖`.
+  have hhoriz_inc : |g (s_low, y₁) - g (s_low, y₂)| ≤ 3 * M_y * ‖y₁ - y₂‖ := by
+    let K_h : ℝ := 3 * M_y * ‖y₁ - y₂‖
+    have hy_seg_cont : Continuous y_seg :=
+      ((continuous_const.sub continuous_id).smul continuous_const).add
+        (continuous_id.smul continuous_const)
+    have hg_θ_cont : ContinuousOn (fun θ => g (s_low, y_seg θ)) (Icc (0 : ℝ) 1) :=
+      hg.continuousOn.comp (continuous_const.prodMk hy_seg_cont).continuousOn
+        fun θ hθ => hsub_in_D _ (hy_seg_mem θ hθ)
+    have hθ_deriv : ∀ θ ∈ Ioo (0 : ℝ) 1,
+        HasDerivAt (fun r => g (s_low, y_seg r))
+          (∑ k : Fin 3, (y₂ k - y₁ k) * pderivY3 k g (s_low, y_seg θ)) θ := by
+      intro θ hθ
+      have hpθ_D := hsub_in_D _ (hy_seg_mem θ ⟨hθ.1.le, hθ.2.le⟩)
+      have hdiff_g : DifferentiableAt ℝ g (s_low, y_seg θ) :=
+        (hg.contDiffAt (A.h𝒟_open.mem_nhds hpθ_D)).differentiableAt (by simp)
+      have hseg_eq : y_seg = fun r => ∑ k : Fin 3, ((1 - r) * y₁ k + r * y₂ k) • basisVec3 k := by
+        ext r m
+        rw [piLp_sum_apply, Finset.sum_eq_single m]
+        · simp [y_seg]
+        · intro k _ hne; simp [Ne.symm hne]
+        · intro h; exact (h (Finset.mem_univ m)).elim
+      have hy_d : HasDerivAt y_seg (∑ k : Fin 3, (y₂ k - y₁ k) • basisVec3 k) θ := by
+        rw [hseg_eq]
+        refine HasDerivAt.fun_sum fun k _ => ?_
+        have h1a : HasDerivAt (fun r : ℝ => (1 - r) * y₁ k) ((0 - 1) * y₁ k) θ :=
+          ((hasDerivAt_const θ (1 : ℝ)).sub (hasDerivAt_id' θ)).mul_const (y₁ k)
+        have h1b : HasDerivAt (fun r : ℝ => r * y₂ k) (1 * y₂ k) θ :=
+          (hasDerivAt_id' θ).mul_const (y₂ k)
+        exact ((h1a.add h1b).congr_deriv (by ring)).smul_const (basisVec3 k)
+      have hfd_z : HasFDerivAt (fun z : Vec3 => g (s_low, z))
+          ((fderiv ℝ g (s_low, y_seg θ)).comp (ContinuousLinearMap.inr ℝ ℝ Vec3)) (y_seg θ) :=
+        show HasFDerivAt (g ∘ Prod.mk s_low) _ (y_seg θ) from
+          HasFDerivAt.comp (y_seg θ) hdiff_g.hasFDerivAt
+            (hasFDerivAt_prodMk_right s_low (y_seg θ))
+      have hcomp : HasDerivAt (fun r => g (s_low, y_seg r))
+          (((fderiv ℝ g (s_low, y_seg θ)).comp (ContinuousLinearMap.inr ℝ ℝ Vec3))
+            (∑ k : Fin 3, (y₂ k - y₁ k) • basisVec3 k)) θ :=
+        hfd_z.comp_hasDerivAt θ hy_d
+      refine hcomp.congr_deriv ?_
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [map_smul, smul_eq_mul]
+      change (y₂ k - y₁ k) * fderiv ℝ g (s_low, y_seg θ) ((0 : ℝ), basisVec3 k) = _
+      rw [← (contDiffOn_pderivY3_top A.h𝒟_open hg k).2.1 (s_low, y_seg θ) hpθ_D]
+    have hθ_bd : ∀ θ ∈ Ioo (0 : ℝ) 1,
+        |∑ k : Fin 3, (y₂ k - y₁ k) * pderivY3 k g (s_low, y_seg θ)| ≤ K_h := by
+      intro θ hθ
+      have hpθ_sub := hy_seg_mem θ ⟨hθ.1.le, hθ.2.le⟩
+      have h1 := abs_finset_sum_le (Finset.univ : Finset (Fin 3))
+        (fun k => (y₂ k - y₁ k) * pderivY3 k g (s_low, y_seg θ))
+        (B := ‖y₁ - y₂‖ * M_y)
+        (mul_nonneg (norm_nonneg _) hMy_nn)
+        (fun k _ => by
+          rw [abs_mul]
+          have hk_le : |y₂ k - y₁ k| ≤ ‖y₁ - y₂‖ := by
+            have heq : |y₂ k - y₁ k| = ‖(y₁ - y₂) k‖ := by
+              rw [PiLp.sub_apply, Real.norm_eq_abs, abs_sub_comm]
+            rw [heq]; exact PiLp.norm_apply_le (y₁ - y₂) k
+          exact mul_le_mul hk_le (hdy_bd _ hpθ_sub k) (abs_nonneg _) (norm_nonneg _))
+      dsimp only [K_h]
+      have hrew : ((Finset.univ : Finset (Fin 3)).card : ℝ) * (‖y₁ - y₂‖ * M_y) =
+          3 * M_y * ‖y₁ - y₂‖ := by simp; ring
+      rwa [hrew] at h1
+    have hup : g (s_low, y_seg 1) - K_h * 1 ≤ g (s_low, y_seg 0) - K_h * 0 := by
+      refine antitoneOn_of_hasDerivWithinAt_nonpos
+        (f' := fun θ =>
+          (∑ k : Fin 3, (y₂ k - y₁ k) * pderivY3 k g (s_low, y_seg θ)) - K_h)
+        (convex_Icc 0 1) (hg_θ_cont.sub (continuousOn_const.mul continuousOn_id)) ?_ ?_
+        ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_le_one
+      · rw [interior_Icc]
+        intro θ hθ
+        have hd2 : HasDerivAt (fun r => K_h * r) K_h θ := by
+          have h := (hasDerivAt_id θ).const_mul K_h
+          rwa [mul_one] at h
+        exact ((hθ_deriv θ hθ).sub hd2).hasDerivWithinAt
+      · rw [interior_Icc]; intro θ hθ; linarith only [(abs_le.mp (hθ_bd θ hθ)).2]
+    have hlo : g (s_low, y_seg 0) + K_h * 0 ≤ g (s_low, y_seg 1) + K_h * 1 := by
+      refine monotoneOn_of_hasDerivWithinAt_nonneg
+        (f' := fun θ =>
+          (∑ k : Fin 3, (y₂ k - y₁ k) * pderivY3 k g (s_low, y_seg θ)) + K_h)
+        (convex_Icc 0 1) (hg_θ_cont.add (continuousOn_const.mul continuousOn_id)) ?_ ?_
+        ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_le_one
+      · rw [interior_Icc]
+        intro θ hθ
+        have hd2 : HasDerivAt (fun r => K_h * r) K_h θ := by
+          have h := (hasDerivAt_id θ).const_mul K_h
+          rwa [mul_one] at h
+        exact ((hθ_deriv θ hθ).add hd2).hasDerivWithinAt
+      · rw [interior_Icc]; intro θ hθ; linarith only [(abs_le.mp (hθ_bd θ hθ)).1]
+    have hy0 : y_seg 0 = y₁ := by dsimp only [y_seg]; simp
+    have hy1 : y_seg 1 = y₂ := by dsimp only [y_seg]; simp
+    rw [hy0, hy1] at hup hlo
+    exact abs_le.mpr ⟨by linarith only [hup], by linarith only [hlo]⟩
+  -- Combine the 3 segments.
+  have hv1 := hvert_inc hp₁.1 hslow_nn hslow_le1 hp₁.2.2
+  have hv2 := hvert_inc hp₂.1 hslow_nn hslow_le2 hp₂.2.2
+  have hsum_s : (s₁ - s_low) + (s₂ - s_low) ≤ |s₁ - s₂| + 4 * Real.sqrt Λ * ‖y₁ - y₂‖ := by
+    have hge : min s₁ s₂ - 2 * Real.sqrt Λ * ‖y₁ - y₂‖ ≤ s_low := le_max_right _ _
+    have hmin_abs : (s₁ - min s₁ s₂) + (s₂ - min s₁ s₂) = |s₁ - s₂| := by
+      rcases le_total s₁ s₂ with h12 | h21
+      · rw [min_eq_left h12, abs_of_nonpos (sub_nonpos.mpr h12)]; ring
+      · rw [min_eq_right h21, abs_of_nonneg (sub_nonneg.mpr h21)]; ring
+    linarith only [hge, hmin_abs]
+  have hm_s := mul_le_mul_of_nonneg_left hsum_s hMs_nn
+  have htri : |g p₁ - g p₂| ≤
+      |g (s₁, y₁) - g (s_low, y₁)| + |g (s_low, y₁) - g (s_low, y₂)| +
+        |g (s₂, y₂) - g (s_low, y₂)| := by
+    have hp1_eq : p₁ = (s₁, y₁) := Prod.mk.eta.symm
+    have hp2_eq : p₂ = (s₂, y₂) := Prod.mk.eta.symm
+    rw [hp1_eq, hp2_eq]
+    calc |g (s₁, y₁) - g (s₂, y₂)|
+        = |(g (s₁, y₁) - g (s_low, y₁)) + (g (s_low, y₁) - g (s_low, y₂)) +
+            (g (s_low, y₂) - g (s₂, y₂))| := by ring_nf
+      _ ≤ |g (s₁, y₁) - g (s_low, y₁)| + |g (s_low, y₁) - g (s_low, y₂)| +
+            |g (s_low, y₂) - g (s₂, y₂)| :=
+          le_trans (abs_add_le _ _) (add_le_add (abs_add_le _ _) le_rfl)
+      _ = |g (s₁, y₁) - g (s_low, y₁)| + |g (s_low, y₁) - g (s_low, y₂)| +
+            |g (s₂, y₂) - g (s_low, y₂)| := by rw [abs_sub_comm (g (s_low, y₂))]
+  linarith [htri, hv1, hv2, hhoriz_inc, hm_s]
+
+set_option maxHeartbeats 400000 in
+/-- **All-Order Continuous and Globally Lipschitz Jet Extension of the Synchronous Metric Up to
+`s = L(y)` Including the Tip `(L y_tip, y_tip)` (`exists_syncMetric_all_order_continuous_jet_at_tip`)**:
+Let `ρ_mid := (‖y_tip‖ + A.a) / 2` and `𝒟_closed := patchClosedSubgraphMid R A.𝒟_open A.Z ρ_mid`.
+Then:
+1. `‖y_tip‖ < ρ_mid < A.a` and `(L y_tip, y_tip) ∈ 𝒟_closed`;
+2. Every jet component `patchSyncJetExt g4 A.Z i j m α` agrees with
+   `iterTimeDeriv m (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 A.Z q i j))` at all points of
+   `𝒟_closed ∩ A.𝒟_open` (covering all `0 ≤ s < L(y)` and all off-tip boundary points `(L y, y)`),
+   is symmetric in `(i, j)`, uniformly bounded, globally Lipschitz, and continuous on `𝒟_closed`,
+   and satisfies exact vertical and horizontal Fundamental Theorem of Calculus identities across
+   `𝒟_closed` up to `(L y_tip, y_tip)`;
+3. The limiting `3 × 3` spatial metric `H_tip` at `(L y_tip, y_tip)` is symmetric, positive
+   definite, and satisfies `(4 Λ)⁻¹ I ≤ H_tip ≤ 4 Λ I`. -/
+theorem exists_syncMetric_all_order_continuous_jet_at_tip {M : Type*} [TopologicalSpace M]
+    (dev : VacuumDevelopment4 M) {R Λ : ℝ} (hR : 0 < R) (hΛ : (2 : ℝ) ≤ Λ)
+    {Φ : SpacetimePt4 → M} (W : StrictlyOutflowingWindow4 dev R Λ Φ)
+    (A : NormalGeodesicAnchorData4 dev R Λ Φ W.toShrinkingVacuumEndWindow4)
+    {y_tip : Vec3} (hy_tip : y_tip ∈ Metric.ball (0 : Vec3) A.a)
+    (htip_tend0 : Filter.Tendsto (fun s => patchPos4 A.Z (s, y_tip))
+      (nhdsWithin (patchStopTime R A.𝒟_open A.Z y_tip)
+        (Iio (patchStopTime R A.𝒟_open A.Z y_tip)))
+      (nhds (0 : SpacetimePt4)))
+    (hoff_tip_lat : ∀ y ∈ Metric.ball (0 : Vec3) A.a, y ≠ y_tip →
+      (patchStopTime R A.𝒟_open A.Z y, y) ∈ A.𝒟_open ∧
+      patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y) ∈ shrinkingCone4 R ∧
+      ‖spatialPart4 (patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y))‖ =
+        -(patchPos4 A.Z (patchStopTime R A.𝒟_open A.Z y, y)) 0) :
+    let g4 := dev.pullbackMetric Φ
+    let L := patchStopTime R A.𝒟_open A.Z
+    let ρ_mid : ℝ := (‖y_tip‖ + A.a) / 2
+    let 𝒟_closed := patchClosedSubgraphMid R A.𝒟_open A.Z ρ_mid
+    let H_tip : Matrix (Fin 3) (Fin 3) ℝ :=
+      Matrix.of fun i j => patchSyncJetExt g4 A.Z i j 0 [] (L y_tip, y_tip)
+    (‖y_tip‖ < ρ_mid ∧ ρ_mid < A.a ∧ (L y_tip, y_tip) ∈ 𝒟_closed) ∧
+    (∀ (i j : Fin 3) (m : ℕ) (α : List (Fin 3)),
+      (∀ p ∈ 𝒟_closed, p ∈ A.𝒟_open →
+        patchSyncJetExt g4 A.Z i j m α p =
+          iterTimeDeriv m (iterSpatialDeriv3 α
+            (fun q => patchSyncMetric3 g4 A.Z q i j)) p) ∧
+      (∀ p ∈ 𝒟_closed,
+        patchSyncJetExt g4 A.Z i j m α p = patchSyncJetExt g4 A.Z j i m α p) ∧
+      (∃ B_jet L_jet : ℝ, 0 ≤ B_jet ∧ 0 ≤ L_jet ∧
+        (∀ p ∈ 𝒟_closed, |patchSyncJetExt g4 A.Z i j m α p| ≤ B_jet) ∧
+        (∀ p₁ ∈ 𝒟_closed, ∀ p₂ ∈ 𝒟_closed,
+          |patchSyncJetExt g4 A.Z i j m α p₁ - patchSyncJetExt g4 A.Z i j m α p₂| ≤
+            L_jet * (|p₁.1 - p₂.1| + ‖p₁.2 - p₂.2‖)) ∧
+        ContinuousOn (patchSyncJetExt g4 A.Z i j m α) 𝒟_closed) ∧
+      (∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid, ∀ s₁ s₂ : ℝ,
+        0 ≤ s₁ → s₁ ≤ s₂ → s₂ ≤ L y →
+          IntervalIntegrable
+            (fun τ => patchSyncJetExt g4 A.Z i j (m + 1) α (τ, y)) volume s₁ s₂ ∧
+          patchSyncJetExt g4 A.Z i j m α (s₂, y) -
+              patchSyncJetExt g4 A.Z i j m α (s₁, y) =
+            ∫ τ in s₁..s₂, patchSyncJetExt g4 A.Z i j (m + 1) α (τ, y)) ∧
+      (∀ (s : ℝ) (y₁ y₂ : Vec3),
+        0 ≤ s →
+        y₁ ∈ Metric.closedBall (0 : Vec3) ρ_mid →
+        y₂ ∈ Metric.closedBall (0 : Vec3) ρ_mid →
+        (∀ θ ∈ Icc (0 : ℝ) 1, s ≤ L ((1 - θ) • y₁ + θ • y₂)) →
+          patchSyncJetExt g4 A.Z i j m α (s, y₂) -
+              patchSyncJetExt g4 A.Z i j m α (s, y₁) =
+            ∫ θ in (0 : ℝ)..1,
+              ∑ k : Fin 3, (y₂ k - y₁ k) *
+                patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s, (1 - θ) • y₁ + θ • y₂))) ∧
+    (H_tip.IsSymm ∧ H_tip.PosDef ∧
+      ∀ w : Fin 3 → ℝ,
+        (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤ dotProduct w (H_tip.mulVec w) ∧
+        dotProduct w (H_tip.mulVec w) ≤ 4 * Λ * (∑ i : Fin 3, (w i) ^ 2)) := by
+  intro g4 L ρ_mid 𝒟_closed H_tip
+  have hΛ_pos : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
+  obtain ⟨hρ_bounds, hsub_props, hmixed_all⟩ :=
+    all_order_syncMetric_mixed_bounds_mid dev hR hΛ W A hy_tip htip_tend0 hoff_tip_lat
+  obtain ⟨hbasic, _, hint_ball, _, _, _⟩ :=
+    patchStopTime_props_and_open_domain dev hΛ W A
+  let 𝒟_sub := patchSubgraphMid R A.𝒟_open A.Z ρ_mid
+  have hsub_in_D : ∀ p ∈ 𝒟_sub, p ∈ A.𝒟_open := fun p hp => (hsub_props p hp).1
+  have hy_sub_ball : ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid,
+      y ∈ Metric.ball (0 : Vec3) A.a := fun y hy => by
+    rw [Metric.mem_ball, dist_zero_right]
+    exact lt_of_le_of_lt
+      (by simpa [Metric.mem_closedBall, dist_zero_right] using hy) hρ_bounds.2
+  have hy_tip_mid : y_tip ∈ Metric.closedBall (0 : Vec3) ρ_mid := by
+    rw [Metric.mem_closedBall, dist_zero_right]; exact hρ_bounds.1.le
+  have hL_tip_pos : 0 < L y_tip := (hint_ball y_tip hy_tip).1
+  have htip_mem_closed : (L y_tip, y_tip) ∈ 𝒟_closed :=
+    ⟨hy_tip_mid, hL_tip_pos.le, le_rfl⟩
+  -- Symmetry of `patchSyncMetric3` on `A.𝒟_open`.
+  have hZ_adm : ∀ p ∈ A.𝒟_open,
+      state20Pos (A.Z p) ∈ windowAdmOpen4 W.toShrinkingVacuumEndWindow4 :=
+    fun p hp => (A.hZ_star p hp).2.1
+  obtain ⟨_, _, _, _, hsync_eq, _, _⟩ :=
+    patch_gauss_and_jacobi_ode dev W.toShrinkingVacuumEndWindow4 A.a
+      A.h𝒟_open A.hZ_cd A.hZ_zero A.hZ_star A.hZ_ode A.hZ_orth
+  have hsync_symm_D : ∀ (i j : Fin 3), ∀ q ∈ A.𝒟_open,
+      patchSyncMetric3 g4 A.Z q i j = patchSyncMetric3 g4 A.Z q j i := by
+    intro i j q hq
+    rw [hsync_eq q hq, Matrix.mul_apply, Matrix.mul_apply]
+    exact Finset.sum_congr rfl fun A_idx _ => by
+      dsimp only [Matrix.transpose_apply]; ring
+  -- Core properties of `patchSyncJetExt` for arbitrary `(i, j, m, α)`.
+  have hjet_core : ∀ (i j : Fin 3) (m : ℕ) (α : List (Fin 3)),
+      (∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid, ∀ s₁ s₂ : ℝ,
+        0 ≤ s₁ → s₁ ≤ s₂ → s₂ ≤ L y →
+          IntervalIntegrable
+            (fun τ => iterTimeDeriv (m + 1) (iterSpatialDeriv3 α
+              (fun q => patchSyncMetric3 g4 A.Z q i j)) (τ, y)) volume s₁ s₂) ∧
+      (∀ p ∈ 𝒟_closed, p ∈ A.𝒟_open →
+        patchSyncJetExt g4 A.Z i j m α p =
+          iterTimeDeriv m (iterSpatialDeriv3 α
+            (fun q => patchSyncMetric3 g4 A.Z q i j)) p) ∧
+      (∀ p ∈ 𝒟_closed,
+        patchSyncJetExt g4 A.Z i j m α p = patchSyncJetExt g4 A.Z j i m α p) ∧
+      (∃ B_jet L_jet : ℝ, 0 ≤ B_jet ∧ 0 ≤ L_jet ∧
+        (∀ p ∈ 𝒟_closed, |patchSyncJetExt g4 A.Z i j m α p| ≤ B_jet) ∧
+        (∀ p₁ ∈ 𝒟_closed, ∀ p₂ ∈ 𝒟_closed,
+          |patchSyncJetExt g4 A.Z i j m α p₁ - patchSyncJetExt g4 A.Z i j m α p₂| ≤
+            L_jet * (|p₁.1 - p₂.1| + ‖p₁.2 - p₂.2‖)) ∧
+        ContinuousOn (patchSyncJetExt g4 A.Z i j m α) 𝒟_closed) := by
+    intro i j m α
+    let g_fn := iterTimeDeriv m (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 A.Z q i j))
+    let dg_fn := iterTimeDeriv (m + 1) (iterSpatialDeriv3 α
+      (fun q => patchSyncMetric3 g4 A.Z q i j))
+    have hdg_eq : dg_fn = pderivS g_fn := iterTimeDeriv_succ_right m _
+    obtain ⟨hg_cd, ⟨B_g, hBg_nn, hg_bd⟩⟩ := hmixed_all i j m α
+    obtain ⟨hdg_cd, ⟨B_dg, hBdg_nn, hdg_bd⟩⟩ := hmixed_all i j (m + 1) α
+    obtain ⟨M_y, hMy_nn, hdy_bd⟩ :=
+      exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3))
+        (P := fun k b_val => ∀ p ∈ 𝒟_sub, |pderivY3 k g_fn p| ≤ b_val)
+        (fun _ _ _ _ hle hP p hp => le_trans (hP p hp) hle)
+        (fun k _ => by
+          obtain ⟨_, ⟨Bk, hBk_nn, hk_bd⟩⟩ := hmixed_all i j m (α ++ [k])
+          have hsync_cd_k : ContDiffOn ℝ (⊤ : ℕ∞)
+              (fun q => patchSyncMetric3 g4 A.Z q i j) A.𝒟_open :=
+            (hmixed_all i j 0 []).1
+          refine ⟨Bk, hBk_nn, fun p hp => ?_⟩
+          have hpD := hsub_in_D p hp
+          have hcomm : pderivY3 k g_fn p =
+              iterTimeDeriv m (iterSpatialDeriv3 (α ++ [k])
+                (fun q => patchSyncMetric3 g4 A.Z q i j)) p := by
+            rw [iterTimeDeriv_congr_open A.h𝒟_open m
+              (fun q _ => congrFun (iterSpatialDeriv3_append_singleton α k _) q) p hpD]
+            have hbase_cd : ContDiffOn ℝ (⊤ : ℕ∞)
+                (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 A.Z q i j)) A.𝒟_open :=
+              contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α hsync_cd_k
+            have hm_comm : ∀ r : ℕ, ∀ f : ℝ × Vec3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) f A.𝒟_open →
+                ∀ q ∈ A.𝒟_open, pderivY3 k (iterTimeDeriv r f) q =
+                  iterTimeDeriv r (pderivY3 k f) q := by
+              intro r; induction r with
+              | zero => intro _ _ _ _; rfl
+              | succ r ihr =>
+                  intro f hf q hq
+                  rw [iterTimeDeriv, ihr (pderivS f) (contDiffOn_pderivS_top A.h𝒟_open hf).2.2 q hq,
+                    iterTimeDeriv]
+                  exact (iterTimeDeriv_congr_open A.h𝒟_open r
+                    (fun s hs => ((pderivS_pderivY3_comm A.h𝒟_open hf k).2 s hs).symm) q hq)
+            exact hm_comm m _ hbase_cd p hpD
+          rw [hcomm]
+          exact hk_bd p hp)
+    -- 1. IntervalIntegrable of `dg_fn (·, y)` on `s₁..s₂` (`0 ≤ s₁ ≤ s₂ ≤ L y`).
+    have hint_dg : ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid, ∀ s₁ s₂ : ℝ,
+        0 ≤ s₁ → s₁ ≤ s₂ → s₂ ≤ L y →
+          IntervalIntegrable (fun τ => dg_fn (τ, y)) volume s₁ s₂ := by
+      intro y hy s₁ s₂ hs₁ hs12 hs₂
+      rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hs12]
+      have hsub_oo : ∀ τ ∈ Ioo s₁ s₂, (τ, y) ∈ 𝒟_sub := fun τ hτ =>
+        ⟨hy, le_trans hs₁ hτ.1.le, lt_of_lt_of_le hτ.2 hs₂⟩
+      have hcont_oo : ContinuousOn (fun τ => dg_fn (τ, y)) (Ioo s₁ s₂) :=
+        hdg_cd.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn
+          fun τ hτ => hsub_in_D _ (hsub_oo τ hτ)
+      have hint_oo : IntegrableOn (fun τ => dg_fn (τ, y)) (Ioo s₁ s₂) volume :=
+        (integrableOn_const (C := B_dg) (hs := measure_Ioo_lt_top.ne)).mono'
+          (hcont_oo.aestronglyMeasurable measurableSet_Ioo)
+          (ae_restrict_of_forall_mem measurableSet_Ioo fun τ hτ => by
+            rw [Real.norm_eq_abs]; exact hdg_bd (τ, y) (hsub_oo τ hτ))
+      dsimp only [IntegrableOn] at hint_oo ⊢
+      rwa [← MeasureTheory.Measure.restrict_congr_set MeasureTheory.Ioo_ae_eq_Ioc]
+    -- 2. Exact agreement on `𝒟_closed ∩ A.𝒟_open` (including all of `𝒟_sub` and off-tip `L y`).
+    have hagree : ∀ p ∈ 𝒟_closed, p ∈ A.𝒟_open →
+        patchSyncJetExt g4 A.Z i j m α p = g_fn p := by
+      intro p hp hpD
+      have hseg_D : ∀ τ ∈ Set.uIcc (0 : ℝ) p.1, (τ, p.2) ∈ A.𝒟_open := by
+        rw [Set.uIcc_of_le hp.2.1]
+        intro τ hτ
+        rcases eq_or_lt_of_le hp.2.1 with hs0 | hs_pos
+        · have hτ0 : τ = 0 := le_antisymm (le_trans hτ.2 hs0.symm.le) hτ.1
+          subst hτ0
+          exact (hsub_props (0, p.2) ⟨hp.1, le_rfl, (hint_ball p.2 (hy_sub_ball p.2 hp.1)).1⟩).1
+        · have hθ : τ / p.1 ∈ Icc (0 : ℝ) 1 :=
+            ⟨div_nonneg hτ.1 hs_pos.le, (div_le_one hs_pos).mpr hτ.2⟩
+          have hst := (A.hZ_star p hpD).2.2 (τ / p.1) hθ
+          simpa only [div_mul_cancel₀ τ hs_pos.ne'] using hst
+      have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+        (f := fun τ => g_fn (τ, p.2))
+        (f' := fun τ => dg_fn (τ, p.2))
+        (fun τ hτ => by
+          rw [hdg_eq]
+          exact (contDiffOn_pderivS_top A.h𝒟_open hg_cd).1 (τ, p.2) (hseg_D τ hτ))
+        (hint_dg p.2 hp.1 0 p.1 le_rfl hp.2.1 hp.2.2)
+      dsimp only [patchSyncJetExt]
+      change g_fn (0, p.2) + ∫ τ in (0 : ℝ)..p.1, dg_fn (τ, p.2) = g_fn p
+      rw [hftc, add_sub_cancel, Prod.mk.eta]
+    -- 3. Symmetry in `(i, j)` on `𝒟_closed`.
+    have hsymm_ij : ∀ p ∈ 𝒟_closed,
+        patchSyncJetExt g4 A.Z i j m α p = patchSyncJetExt g4 A.Z j i m α p := by
+      intro p hp
+      have h0_D : ((0 : ℝ), p.2) ∈ A.𝒟_open :=
+        (hsub_props (0, p.2) ⟨hp.1, le_rfl, (hint_ball p.2 (hy_sub_ball p.2 hp.1)).1⟩).1
+      have hbase_eq : ∀ (r : ℕ), ∀ q ∈ A.𝒟_open,
+          iterTimeDeriv r (iterSpatialDeriv3 α
+            (fun q' => patchSyncMetric3 g4 A.Z q' i j)) q =
+          iterTimeDeriv r (iterSpatialDeriv3 α
+            (fun q' => patchSyncMetric3 g4 A.Z q' j i)) q :=
+        fun r => iterTimeDeriv_congr_open A.h𝒟_open r
+          (iterSpatialDeriv3_congr_open A.h𝒟_open α (hsync_symm_D i j))
+      dsimp only [patchSyncJetExt]
+      refine congrArg₂ (· + ·) (hbase_eq m (0, p.2) h0_D) ?_
+      rw [intervalIntegral.integral_of_le hp.2.1, intervalIntegral.integral_of_le hp.2.1,
+        ← MeasureTheory.Measure.restrict_congr_set MeasureTheory.Ioo_ae_eq_Ioc]
+      exact MeasureTheory.setIntegral_congr_fun measurableSet_Ioo fun τ hτ =>
+        hbase_eq (m + 1) (τ, p.2)
+          (hsub_in_D _ ⟨hp.1, hτ.1.le, lt_of_lt_of_le hτ.2 hp.2.2⟩)
+    -- 4. Vertical increment bound on `𝒟_closed`: `|J_jet (s₂, y) - J_jet (s₁, y)| ≤ B_dg * (s₂ - s₁)`.
+    have hvert_closed : ∀ y ∈ Metric.closedBall (0 : Vec3) ρ_mid, ∀ s₁ s₂ : ℝ,
+        0 ≤ s₁ → s₁ ≤ s₂ → s₂ ≤ L y →
+          |patchSyncJetExt g4 A.Z i j m α (s₂, y) -
+            patchSyncJetExt g4 A.Z i j m α (s₁, y)| ≤ B_dg * (s₂ - s₁) := by
+      intro y hy s₁ s₂ hs₁ hs12 hs₂
+      have hdiff_int : patchSyncJetExt g4 A.Z i j m α (s₂, y) -
+          patchSyncJetExt g4 A.Z i j m α (s₁, y) =
+          ∫ τ in s₁..s₂, dg_fn (τ, y) := by
+        dsimp only [patchSyncJetExt]
+        have hadj := intervalIntegral.integral_add_adjacent_intervals
+          (hint_dg y hy 0 s₁ le_rfl hs₁ (le_trans hs12 hs₂))
+          (hint_dg y hy s₁ s₂ hs₁ hs12 hs₂)
+        change (g_fn (0, y) + ∫ τ in (0 : ℝ)..s₂, dg_fn (τ, y)) -
+          (g_fn (0, y) + ∫ τ in (0 : ℝ)..s₁, dg_fn (τ, y)) = _
+        linarith only [hadj]
+      rw [hdiff_int, intervalIntegral.integral_of_le hs12,
+        ← MeasureTheory.Measure.restrict_congr_set MeasureTheory.Ioo_ae_eq_Ioc,
+        ← Real.norm_eq_abs]
+      calc ‖∫ τ in Ioo s₁ s₂, dg_fn (τ, y)‖
+          ≤ B_dg * (volume : Measure ℝ).real (Ioo s₁ s₂) :=
+            MeasureTheory.norm_setIntegral_le_of_norm_le_const measure_Ioo_lt_top fun τ hτ => by
+              rw [Real.norm_eq_abs]
+              exact hdg_bd (τ, y) ⟨hy, le_trans hs₁ hτ.1.le, lt_of_lt_of_le hτ.2 hs₂⟩
+        _ = B_dg * (s₂ - s₁) := by
+            simp [Measure.real, Real.volume_Ioo, ENNReal.toReal_ofReal (sub_nonneg.mpr hs12)]
+    -- 5. Global Lipschitzness, uniform bound, and continuity on `𝒟_closed`.
+    have hsub_lip := subgraphMid_three_segment_lipschitz dev hΛ W A hρ_bounds.2 hsub_in_D
+      hg_cd hBdg_nn hMy_nn
+      (fun p hp => by rw [← hdg_eq]; exact hdg_bd p hp)
+      (fun p hp k => hdy_bd k (Finset.mem_univ k) p hp)
+    let L_jet : ℝ := max B_dg (4 * Real.sqrt Λ * B_dg + 3 * M_y)
+    have hLjet_nn : 0 ≤ L_jet := le_max_of_le_left hBdg_nn
+    have hclosed_lip : ∀ p₁ ∈ 𝒟_closed, ∀ p₂ ∈ 𝒟_closed,
+        |patchSyncJetExt g4 A.Z i j m α p₁ - patchSyncJetExt g4 A.Z i j m α p₂| ≤
+          L_jet * (|p₁.1 - p₂.1| + ‖p₁.2 - p₂.2‖) := by
+      intro p₁ hp₁ p₂ hp₂
+      refine le_of_forall_pos_le_add fun ε hε => ?_
+      let δ : ℝ := ε / (2 * (L_jet + B_dg + 1))
+      have hδ_pos : 0 < δ := div_pos hε (by positivity)
+      let s₁' : ℝ := max 0 (p₁.1 - δ)
+      let s₂' : ℝ := max 0 (p₂.1 - δ)
+      have hs₁'_sub : (s₁', p₁.2) ∈ 𝒟_sub := by
+        refine ⟨hp₁.1, le_max_left _ _, ?_⟩
+        change max 0 (p₁.1 - δ) < L p₁.2
+        rcases le_or_gt (p₁.1 - δ) 0 with hle0 | hgt0
+        · rw [max_eq_left hle0]; exact (hint_ball p₁.2 (hy_sub_ball p₁.2 hp₁.1)).1
+        · rw [max_eq_right hgt0.le]; linarith only [hp₁.2.2, hδ_pos]
+      have hs₂'_sub : (s₂', p₂.2) ∈ 𝒟_sub := by
+        refine ⟨hp₂.1, le_max_left _ _, ?_⟩
+        change max 0 (p₂.1 - δ) < L p₂.2
+        rcases le_or_gt (p₂.1 - δ) 0 with hle0 | hgt0
+        · rw [max_eq_left hle0]; exact (hint_ball p₂.2 (hy_sub_ball p₂.2 hp₂.1)).1
+        · rw [max_eq_right hgt0.le]; linarith only [hp₂.2.2, hδ_pos]
+      have hs₁'_le : s₁' ≤ p₁.1 := max_le hp₁.2.1 (by linarith only [hδ_pos])
+      have hs₂'_le : s₂' ≤ p₂.1 := max_le hp₂.2.1 (by linarith only [hδ_pos])
+      have hgap1 : p₁.1 - s₁' ≤ δ := by
+        have h : p₁.1 - δ ≤ s₁' := le_max_right _ _
+        linarith only [h]
+      have hgap2 : p₂.1 - s₂' ≤ δ := by
+        have h : p₂.1 - δ ≤ s₂' := le_max_right _ _
+        linarith only [h]
+      have hv1 := le_trans (hvert_closed p₁.2 hp₁.1 s₁' p₁.1 (le_max_left _ _) hs₁'_le hp₁.2.2)
+        (mul_le_mul_of_nonneg_left hgap1 hBdg_nn)
+      have hv2 := le_trans (hvert_closed p₂.2 hp₂.1 s₂' p₂.1 (le_max_left _ _) hs₂'_le hp₂.2.2)
+        (mul_le_mul_of_nonneg_left hgap2 hBdg_nn)
+      have hmid : |g_fn (s₁', p₁.2) - g_fn (s₂', p₂.2)| ≤
+          B_dg * |s₁' - s₂'| + (4 * Real.sqrt Λ * B_dg + 3 * M_y) * ‖p₁.2 - p₂.2‖ :=
+        hsub_lip (s₁', p₁.2) hs₁'_sub (s₂', p₂.2) hs₂'_sub
+      rw [← hagree (s₁', p₁.2) ⟨hp₁.1, hs₁'_sub.2.1, hs₁'_sub.2.2.le⟩ (hsub_in_D _ hs₁'_sub),
+        ← hagree (s₂', p₂.2) ⟨hp₂.1, hs₂'_sub.2.1, hs₂'_sub.2.2.le⟩ (hsub_in_D _ hs₂'_sub)] at hmid
+      have hmid_L : |patchSyncJetExt g4 A.Z i j m α (s₁', p₁.2) -
+          patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2)| ≤
+          L_jet * (|s₁' - s₂'| + ‖p₁.2 - p₂.2‖) := by
+        have hm1 : B_dg * |s₁' - s₂'| ≤ L_jet * |s₁' - s₂'| :=
+          mul_le_mul_of_nonneg_right (le_max_left B_dg (4 * Real.sqrt Λ * B_dg + 3 * M_y))
+            (abs_nonneg (s₁' - s₂'))
+        have hm2 : (4 * Real.sqrt Λ * B_dg + 3 * M_y) * ‖p₁.2 - p₂.2‖ ≤ L_jet * ‖p₁.2 - p₂.2‖ :=
+          mul_le_mul_of_nonneg_right (le_max_right B_dg (4 * Real.sqrt Λ * B_dg + 3 * M_y))
+            (norm_nonneg (p₁.2 - p₂.2))
+        linarith only [hmid, hm1, hm2]
+      have habs_s' : |s₁' - s₂'| ≤ |p₁.1 - p₂.1| + 2 * δ := by
+        have h1 : (s₁' - s₂') = (p₁.1 - p₂.1) - (p₁.1 - s₁') + (p₂.1 - s₂') := by ring
+        rw [h1]
+        have ha : |(p₁.1 - p₂.1) - (p₁.1 - s₁') + (p₂.1 - s₂')| ≤
+            |p₁.1 - p₂.1| + |p₁.1 - s₁'| + |p₂.1 - s₂'| :=
+          le_trans (abs_add_le _ _) (add_le_add (abs_sub _ _) le_rfl)
+        rw [abs_of_nonneg (sub_nonneg.mpr hs₁'_le),
+          abs_of_nonneg (sub_nonneg.mpr hs₂'_le)] at ha
+        linarith only [ha, hgap1, hgap2]
+      have hm_abs := mul_le_mul_of_nonneg_left
+        (add_le_add habs_s' (le_rfl : ‖p₁.2 - p₂.2‖ ≤ ‖p₁.2 - p₂.2‖)) hLjet_nn
+      have hp1_eta : p₁ = (p₁.1, p₁.2) := Prod.mk.eta.symm
+      have hp2_eta : p₂ = (p₂.1, p₂.2) := Prod.mk.eta.symm
+      have htri : |patchSyncJetExt g4 A.Z i j m α p₁ - patchSyncJetExt g4 A.Z i j m α p₂| ≤
+          |patchSyncJetExt g4 A.Z i j m α (p₁.1, p₁.2) -
+              patchSyncJetExt g4 A.Z i j m α (s₁', p₁.2)| +
+            |patchSyncJetExt g4 A.Z i j m α (s₁', p₁.2) -
+              patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2)| +
+            |patchSyncJetExt g4 A.Z i j m α (p₂.1, p₂.2) -
+              patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2)| := by
+        nth_rw 1 [hp1_eta, hp2_eta]
+        calc |patchSyncJetExt g4 A.Z i j m α (p₁.1, p₁.2) -
+                patchSyncJetExt g4 A.Z i j m α (p₂.1, p₂.2)|
+            = |(patchSyncJetExt g4 A.Z i j m α (p₁.1, p₁.2) -
+                  patchSyncJetExt g4 A.Z i j m α (s₁', p₁.2)) +
+                (patchSyncJetExt g4 A.Z i j m α (s₁', p₁.2) -
+                  patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2)) +
+                (patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2) -
+                  patchSyncJetExt g4 A.Z i j m α (p₂.1, p₂.2))| := by ring_nf
+          _ ≤ |patchSyncJetExt g4 A.Z i j m α (p₁.1, p₁.2) -
+                  patchSyncJetExt g4 A.Z i j m α (s₁', p₁.2)| +
+                |patchSyncJetExt g4 A.Z i j m α (s₁', p₁.2) -
+                  patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2)| +
+                |patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2) -
+                  patchSyncJetExt g4 A.Z i j m α (p₂.1, p₂.2)| :=
+              le_trans (abs_add_le _ _) (add_le_add (abs_add_le _ _) le_rfl)
+          _ = _ := by rw [abs_sub_comm (patchSyncJetExt g4 A.Z i j m α (s₂', p₂.2))]
+      have hδ_err : 2 * B_dg * δ + 2 * L_jet * δ ≤ ε := by
+        have hpos_d : 0 < L_jet + B_dg + 1 := by positivity
+        have heq_d : 2 * (L_jet + B_dg) * δ = (L_jet + B_dg) / (L_jet + B_dg + 1) * ε := by
+          dsimp only [δ]; field_simp [hpos_d.ne']
+        have hdiv_le1 : (L_jet + B_dg) / (L_jet + B_dg + 1) ≤ 1 :=
+          (div_le_one hpos_d).mpr (by linarith)
+        have hm_e := mul_le_of_le_one_left hε.le hdiv_le1
+        linarith [heq_d, hm_e]
+      linarith [htri, hv1, hv2, hmid_L, hm_abs, hδ_err]
+    have hclosed_cont : ContinuousOn (patchSyncJetExt g4 A.Z i j m α) 𝒟_closed := by
+      rw [Metric.continuousOn_iff]
+      intro p₁ hp₁ ε hε
+      refine ⟨ε / (2 * (L_jet + 1)), div_pos hε (by linarith only [hLjet_nn]),
+        fun p₂ hp₂ hdist => ?_⟩
+      rw [Real.dist_eq]
+      have hd1 : |p₂.1 - p₁.1| ≤ dist p₂ p₁ := by
+        rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_left _ _
+      have hd2 : ‖p₂.2 - p₁.2‖ ≤ dist p₂ p₁ := by
+        rw [Prod.dist_eq, ← dist_eq_norm]; exact le_max_right _ _
+      have hlip12 := hclosed_lip p₂ hp₂ p₁ hp₁
+      have hm := mul_le_mul_of_nonneg_left (add_le_add hd1 hd2) hLjet_nn
+      have hlt : L_jet * (dist p₂ p₁ + dist p₂ p₁) < ε := by
+        have hpos_d : 0 < L_jet + 1 := by linarith only [hLjet_nn]
+        have hm2 := mul_lt_mul_of_pos_left hdist
+          (by linarith only [hLjet_nn] : (0 : ℝ) < 2 * (L_jet + 1))
+        have hrhs : 2 * (L_jet + 1) * (ε / (2 * (L_jet + 1))) = ε := by
+          field_simp [hpos_d.ne']
+        rw [hrhs] at hm2
+        have hle_d : L_jet * (dist p₂ p₁ + dist p₂ p₁) ≤ 2 * (L_jet + 1) * dist p₂ p₁ := by
+          have hd_nn : 0 ≤ dist p₂ p₁ := dist_nonneg
+          linarith [hd_nn]
+        exact lt_of_le_of_lt hle_d hm2
+      exact lt_of_le_of_lt (le_trans hlip12 hm) hlt
+    have hclosed_bd : ∃ B_jet : ℝ, 0 ≤ B_jet ∧
+        ∀ p ∈ 𝒟_closed, |patchSyncJetExt g4 A.Z i j m α p| ≤ B_jet := by
+      refine ⟨B_g + B_dg * (Λ * A.a),
+        add_nonneg hBg_nn (mul_nonneg hBdg_nn (mul_nonneg hΛ_pos.le A.ha_pos.le)),
+        fun p hp => ?_⟩
+      have h0_sub : ((0 : ℝ), p.2) ∈ 𝒟_sub :=
+        ⟨hp.1, le_rfl, (hint_ball p.2 (hy_sub_ball p.2 hp.1)).1⟩
+      have h0_val : |patchSyncJetExt g4 A.Z i j m α (0, p.2)| ≤ B_g := by
+        rw [hagree (0, p.2) ⟨hp.1, le_rfl, h0_sub.2.2.le⟩ (hsub_in_D _ h0_sub)]
+        exact hg_bd (0, p.2) h0_sub
+      have hv := hvert_closed p.2 hp.1 0 p.1 le_rfl hp.2.1 hp.2.2
+      rw [sub_zero] at hv
+      have hs_le : p.1 ≤ Λ * A.a :=
+        le_trans hp.2.2 (hbasic p.2 (Metric.ball_subset_closedBall (hy_sub_ball p.2 hp.1))).2.2.2.2
+      have hm_s := mul_le_mul_of_nonneg_left hs_le hBdg_nn
+      have hp_eta : p = (p.1, p.2) := Prod.mk.eta.symm
+      rw [hp_eta]
+      have htri : |patchSyncJetExt g4 A.Z i j m α (p.1, p.2)| ≤
+          |patchSyncJetExt g4 A.Z i j m α (0, p.2)| +
+            |patchSyncJetExt g4 A.Z i j m α (p.1, p.2) -
+              patchSyncJetExt g4 A.Z i j m α (0, p.2)| := by
+        calc |patchSyncJetExt g4 A.Z i j m α (p.1, p.2)|
+            = |patchSyncJetExt g4 A.Z i j m α (0, p.2) +
+                (patchSyncJetExt g4 A.Z i j m α (p.1, p.2) -
+                  patchSyncJetExt g4 A.Z i j m α (0, p.2))| := by ring_nf
+          _ ≤ _ := abs_add_le _ _
+      linarith only [htri, h0_val, hv, hm_s]
+    obtain ⟨B_jet, hBjet_nn, hBjet_bd⟩ := hclosed_bd
+    exact ⟨hint_dg, hagree, hsymm_ij,
+      ⟨B_jet, L_jet, hBjet_nn, hLjet_nn, hBjet_bd, hclosed_lip, hclosed_cont⟩⟩
+  -- Assemble all 5 jet properties + tip PosDef.
+  refine ⟨⟨hρ_bounds.1, hρ_bounds.2, htip_mem_closed⟩, fun i j m α => ?_, ?_⟩
+  · obtain ⟨hint_dg, hagree, hsymm_ij, hlip_pack⟩ := hjet_core i j m α
+    obtain ⟨_, hagree_next, _, _, _, _, _, _, _, hcont_next⟩ := hjet_core i j (m + 1) α
+    refine ⟨hagree, hsymm_ij, hlip_pack, ?_, ?_⟩
+    · -- Vertical FTC on `[s₁, s₂] ⊆ [0, L y]`.
+      intro y hy s₁ s₂ hs₁ hs12 hs₂
+      have hseg_cl : ∀ τ ∈ Set.uIcc s₁ s₂, (τ, y) ∈ 𝒟_closed := by
+        rw [Set.uIcc_of_le hs12]
+        exact fun τ hτ => ⟨hy, le_trans hs₁ hτ.1, le_trans hτ.2 hs₂⟩
+      have hint_ext : IntervalIntegrable
+          (fun τ => patchSyncJetExt g4 A.Z i j (m + 1) α (τ, y)) volume s₁ s₂ :=
+        (hcont_next.comp (continuous_id.prodMk continuous_const).continuousOn
+          hseg_cl).intervalIntegrable
+      refine ⟨hint_ext, ?_⟩
+      have hadj := intervalIntegral.integral_add_adjacent_intervals
+        (hint_dg y hy 0 s₁ le_rfl hs₁ (le_trans hs12 hs₂))
+        (hint_dg y hy s₁ s₂ hs₁ hs12 hs₂)
+      have hsub_eq : patchSyncJetExt g4 A.Z i j m α (s₂, y) -
+          patchSyncJetExt g4 A.Z i j m α (s₁, y) =
+          ∫ τ in s₁..s₂,
+            iterTimeDeriv (m + 1) (iterSpatialDeriv3 α
+              (fun q => patchSyncMetric3 g4 A.Z q i j)) (τ, y) := by
+        dsimp only [patchSyncJetExt]
+        linarith only [hadj]
+      rw [hsub_eq, intervalIntegral.integral_of_le hs12, intervalIntegral.integral_of_le hs12,
+        ← MeasureTheory.Measure.restrict_congr_set MeasureTheory.Ioo_ae_eq_Ioc]
+      exact MeasureTheory.setIntegral_congr_fun measurableSet_Ioo fun τ hτ => by
+        have hτ_sub : (τ, y) ∈ 𝒟_sub :=
+          ⟨hy, le_trans hs₁ hτ.1.le, lt_of_lt_of_le hτ.2 hs₂⟩
+        exact (hagree_next (τ, y) ⟨hy, hτ_sub.2.1, hτ_sub.2.2.le⟩ (hsub_in_D _ hτ_sub)).symm
+    · -- Horizontal FTC across any spatial segment in `𝒟_closed` via `s' = max 0 (s - ε)`.
+      intro s y₁ y₂ hs hy₁ hy₂ hseg_L
+      obtain ⟨_, L_0, _, hL0_nn, _, hlip_0, _⟩ := hlip_pack
+      obtain ⟨L_k_max, hLk_nn, hLk_all⟩ :=
+        exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3))
+          (P := fun k b_val =>
+            (∀ p₁ ∈ 𝒟_closed, ∀ p₂ ∈ 𝒟_closed,
+              |patchSyncJetExt g4 A.Z i j m (α ++ [k]) p₁ -
+                patchSyncJetExt g4 A.Z i j m (α ++ [k]) p₂| ≤
+                b_val * (|p₁.1 - p₂.1| + ‖p₁.2 - p₂.2‖)) ∧
+            ContinuousOn (patchSyncJetExt g4 A.Z i j m (α ++ [k])) 𝒟_closed ∧
+            (∀ p ∈ 𝒟_closed, p ∈ A.𝒟_open →
+              patchSyncJetExt g4 A.Z i j m (α ++ [k]) p =
+                iterTimeDeriv m (iterSpatialDeriv3 (α ++ [k])
+                  (fun q => patchSyncMetric3 g4 A.Z q i j)) p))
+          (fun k _ _ _ hle hP =>
+            ⟨fun p₁ hp₁ p₂ hp₂ => le_trans (hP.1 p₁ hp₁ p₂ hp₂)
+              (mul_le_mul_of_nonneg_right hle (by positivity)), hP.2⟩)
+          (fun k _ => by
+            obtain ⟨_, hag_k, _, _, Lk, _, hLk_nn, _, hlip_k, hcont_k⟩ :=
+              hjet_core i j m (α ++ [k])
+            exact ⟨Lk, hLk_nn, hlip_k, hcont_k, hag_k⟩)
+      let y_seg : ℝ → Vec3 := fun θ => (1 - θ) • y₁ + θ • y₂
+      have hy_seg_cont : Continuous y_seg :=
+        ((continuous_const.sub continuous_id).smul continuous_const).add
+          (continuous_id.smul continuous_const)
+      have hy_seg_mid : ∀ θ ∈ Icc (0 : ℝ) 1, y_seg θ ∈ Metric.closedBall (0 : Vec3) ρ_mid :=
+        fun θ hθ => convex_closedBall 0 ρ_mid hy₁ hy₂ (sub_nonneg.mpr hθ.2) hθ.1 (by ring)
+      let LHS := patchSyncJetExt g4 A.Z i j m α (s, y₂) -
+        patchSyncJetExt g4 A.Z i j m α (s, y₁)
+      let RHS := ∫ θ in (0 : ℝ)..1,
+        ∑ k : Fin 3, (y₂ k - y₁ k) *
+          patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s, y_seg θ)
+      suffices hzero : |LHS - RHS| ≤ 0 by
+        exact sub_eq_zero.mp (abs_nonpos_iff.mp hzero)
+      refine le_of_forall_pos_le_add fun ε hε => ?_
+      rw [zero_add]
+      let K_err : ℝ := 2 * L_0 + 3 * ‖y₂ - y₁‖ * L_k_max + 1
+      have hKerr_pos : 0 < K_err := by dsimp only [K_err]; positivity
+      let δ : ℝ := ε / K_err
+      have hδ_pos : 0 < δ := div_pos hε hKerr_pos
+      let s' : ℝ := max 0 (s - δ)
+      have hs'_nn : 0 ≤ s' := le_max_left _ _
+      have hs'_le_s : s' ≤ s := max_le hs (by linarith only [hδ_pos])
+      have hs_gap : |s - s'| ≤ δ := by
+        rw [abs_of_nonneg (sub_nonneg.mpr hs'_le_s)]
+        have h1 : s - δ ≤ s' := le_max_right _ _
+        linarith only [h1]
+      have hseg_s'_sub : ∀ θ ∈ Icc (0 : ℝ) 1, (s', y_seg θ) ∈ 𝒟_sub := by
+        intro θ hθ
+        refine ⟨hy_seg_mid θ hθ, hs'_nn, ?_⟩
+        change max 0 (s - δ) < L (y_seg θ)
+        rcases le_or_gt (s - δ) 0 with hle0 | hgt0
+        · rw [max_eq_left hle0]
+          exact (hint_ball (y_seg θ) (hy_sub_ball _ (hy_seg_mid θ hθ))).1
+        · rw [max_eq_right hgt0.le]
+          linarith only [hseg_L θ hθ, hδ_pos]
+      -- Ordinary 1D FTC at height `s'` inside `A.𝒟_open`.
+      let g_fn := iterTimeDeriv m (iterSpatialDeriv3 α (fun q => patchSyncMetric3 g4 A.Z q i j))
+      have hg_cd := (hmixed_all i j m α).1
+      have hsync_cd_base : ContDiffOn ℝ (⊤ : ℕ∞)
+          (fun q => patchSyncMetric3 g4 A.Z q i j) A.𝒟_open := (hmixed_all i j 0 []).1
+      have hm_comm_k : ∀ k : Fin 3, ∀ q ∈ A.𝒟_open,
+          pderivY3 k g_fn q =
+            iterTimeDeriv m (iterSpatialDeriv3 (α ++ [k])
+              (fun q' => patchSyncMetric3 g4 A.Z q' i j)) q := by
+        intro k q hq
+        rw [iterTimeDeriv_congr_open A.h𝒟_open m
+          (fun r _ => congrFun (iterSpatialDeriv3_append_singleton α k _) r) q hq]
+        have hbase_cd : ContDiffOn ℝ (⊤ : ℕ∞)
+            (iterSpatialDeriv3 α (fun q' => patchSyncMetric3 g4 A.Z q' i j)) A.𝒟_open :=
+          contDiffOn_iterSpatialDeriv3_top A.h𝒟_open α hsync_cd_base
+        have hm_c : ∀ r : ℕ, ∀ f : ℝ × Vec3 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) f A.𝒟_open →
+            ∀ x ∈ A.𝒟_open, pderivY3 k (iterTimeDeriv r f) x =
+              iterTimeDeriv r (pderivY3 k f) x := by
+          intro r; induction r with
+          | zero => intro _ _ _ _; rfl
+          | succ r ihr =>
+              intro f hf x hx
+              rw [iterTimeDeriv, ihr (pderivS f) (contDiffOn_pderivS_top A.h𝒟_open hf).2.2 x hx,
+                iterTimeDeriv]
+              exact iterTimeDeriv_congr_open A.h𝒟_open r
+                (fun z hz => ((pderivS_pderivY3_comm A.h𝒟_open hf k).2 z hz).symm) x hx
+        exact hm_c m _ hbase_cd q hq
+      have hθ_hd : ∀ θ ∈ Set.uIcc (0 : ℝ) 1,
+          HasDerivAt (fun r => g_fn (s', y_seg r))
+            (∑ k : Fin 3, (y₂ k - y₁ k) *
+              patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s', y_seg θ)) θ := by
+        rw [Set.uIcc_of_le zero_le_one]
+        intro θ hθ
+        have hpθ_sub := hseg_s'_sub θ hθ
+        have hpθ_D := hsub_in_D _ hpθ_sub
+        have hdiff_g : DifferentiableAt ℝ g_fn (s', y_seg θ) :=
+          (hg_cd.contDiffAt (A.h𝒟_open.mem_nhds hpθ_D)).differentiableAt (by simp)
+        have hseg_eq : y_seg = fun r => ∑ k : Fin 3, ((1 - r) * y₁ k + r * y₂ k) • basisVec3 k := by
+          ext r m₀
+          rw [piLp_sum_apply, Finset.sum_eq_single m₀]
+          · simp [y_seg]
+          · intro k _ hne; simp [Ne.symm hne]
+          · intro h; exact (h (Finset.mem_univ m₀)).elim
+        have hy_d : HasDerivAt y_seg (∑ k : Fin 3, (y₂ k - y₁ k) • basisVec3 k) θ := by
+          rw [hseg_eq]
+          refine HasDerivAt.fun_sum fun k _ => ?_
+          have h1a : HasDerivAt (fun r : ℝ => (1 - r) * y₁ k) ((0 - 1) * y₁ k) θ :=
+            ((hasDerivAt_const θ (1 : ℝ)).sub (hasDerivAt_id' θ)).mul_const (y₁ k)
+          have h1b : HasDerivAt (fun r : ℝ => r * y₂ k) (1 * y₂ k) θ :=
+            (hasDerivAt_id' θ).mul_const (y₂ k)
+          exact ((h1a.add h1b).congr_deriv (by ring)).smul_const (basisVec3 k)
+        have hfd_z : HasFDerivAt (fun z : Vec3 => g_fn (s', z))
+            ((fderiv ℝ g_fn (s', y_seg θ)).comp (ContinuousLinearMap.inr ℝ ℝ Vec3)) (y_seg θ) :=
+          show HasFDerivAt (g_fn ∘ Prod.mk s') _ (y_seg θ) from
+            HasFDerivAt.comp (y_seg θ) hdiff_g.hasFDerivAt
+              (hasFDerivAt_prodMk_right s' (y_seg θ))
+        have hcomp : HasDerivAt (fun r => g_fn (s', y_seg r))
+            (((fderiv ℝ g_fn (s', y_seg θ)).comp (ContinuousLinearMap.inr ℝ ℝ Vec3))
+              (∑ k : Fin 3, (y₂ k - y₁ k) • basisVec3 k)) θ :=
+          hfd_z.comp_hasDerivAt θ hy_d
+        refine hcomp.congr_deriv ?_
+        rw [map_sum]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [map_smul, smul_eq_mul]
+        change (y₂ k - y₁ k) * fderiv ℝ g_fn (s', y_seg θ) ((0 : ℝ), basisVec3 k) = _
+        rw [← (contDiffOn_pderivY3_top A.h𝒟_open hg_cd k).2.1 (s', y_seg θ) hpθ_D,
+          hm_comm_k k (s', y_seg θ) hpθ_D,
+          ← (hLk_all k (Finset.mem_univ k)).2.2 (s', y_seg θ)
+            ⟨hpθ_sub.1, hpθ_sub.2.1, hpθ_sub.2.2.le⟩ hpθ_D]
+      have hint_s' : IntervalIntegrable
+          (fun θ => ∑ k : Fin 3, (y₂ k - y₁ k) *
+            patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s', y_seg θ)) volume 0 1 :=
+        (continuousOn_finset_sum_real Finset.univ fun k _ =>
+          continuousOn_const.mul ((hLk_all k (Finset.mem_univ k)).2.1.comp
+            (continuous_const.prodMk hy_seg_cont).continuousOn
+            (by rw [Set.uIcc_of_le zero_le_one]
+                exact fun θ hθ => ⟨hy_seg_mid θ hθ, hs'_nn, (hseg_s'_sub θ hθ).2.2.le⟩))).intervalIntegrable
+      have hint_s : IntervalIntegrable
+          (fun θ => ∑ k : Fin 3, (y₂ k - y₁ k) *
+            patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s, y_seg θ)) volume 0 1 :=
+        (continuousOn_finset_sum_real Finset.univ fun k _ =>
+          continuousOn_const.mul ((hLk_all k (Finset.mem_univ k)).2.1.comp
+            (continuous_const.prodMk hy_seg_cont).continuousOn
+            (by rw [Set.uIcc_of_le zero_le_one]
+                exact fun θ hθ => ⟨hy_seg_mid θ hθ, hs, hseg_L θ hθ⟩))).intervalIntegrable
+      have hftc_s' := intervalIntegral.integral_eq_sub_of_hasDerivAt hθ_hd hint_s'
+      have hy0_eq : y_seg 0 = y₁ := by dsimp only [y_seg]; simp
+      have hy1_eq : y_seg 1 = y₂ := by dsimp only [y_seg]; simp
+      dsimp only [g_fn] at hftc_s'
+      rw [hy0_eq, hy1_eq,
+        ← hagree (s', y₂) ⟨hy₂, hs'_nn, (hy1_eq ▸ (hseg_s'_sub 1 ⟨zero_le_one, le_rfl⟩).2.2).le⟩
+          (hsub_in_D _ (hy1_eq ▸ hseg_s'_sub 1 ⟨zero_le_one, le_rfl⟩)),
+        ← hagree (s', y₁) ⟨hy₁, hs'_nn, (hy0_eq ▸ (hseg_s'_sub 0 ⟨le_rfl, zero_le_one⟩).2.2).le⟩
+          (hsub_in_D _ (hy0_eq ▸ hseg_s'_sub 0 ⟨le_rfl, zero_le_one⟩))] at hftc_s'
+      -- Bound LHS error and RHS integral error between `s` and `s'`.
+      have herr_y2 : |patchSyncJetExt g4 A.Z i j m α (s, y₂) -
+          patchSyncJetExt g4 A.Z i j m α (s', y₂)| ≤ L_0 * δ := by
+        have h1 := hlip_0 (s, y₂) ⟨hy₂, hs, hy1_eq ▸ hseg_L 1 ⟨zero_le_one, le_rfl⟩⟩
+          (s', y₂) ⟨hy₂, hs'_nn, (hy1_eq ▸ (hseg_s'_sub 1 ⟨zero_le_one, le_rfl⟩).2.2).le⟩
+        simp only [sub_self, norm_zero, add_zero] at h1
+        exact le_trans h1 (mul_le_mul_of_nonneg_left hs_gap hL0_nn)
+      have herr_y1 : |patchSyncJetExt g4 A.Z i j m α (s, y₁) -
+          patchSyncJetExt g4 A.Z i j m α (s', y₁)| ≤ L_0 * δ := by
+        have h1 := hlip_0 (s, y₁) ⟨hy₁, hs, hy0_eq ▸ hseg_L 0 ⟨le_rfl, zero_le_one⟩⟩
+          (s', y₁) ⟨hy₁, hs'_nn, (hy0_eq ▸ (hseg_s'_sub 0 ⟨le_rfl, zero_le_one⟩).2.2).le⟩
+        simp only [sub_self, norm_zero, add_zero] at h1
+        exact le_trans h1 (mul_le_mul_of_nonneg_left hs_gap hL0_nn)
+      have herr_int :
+          |RHS - ∫ θ in (0 : ℝ)..1,
+            ∑ k : Fin 3, (y₂ k - y₁ k) *
+              patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s', y_seg θ)| ≤
+            (3 * ‖y₂ - y₁‖ * L_k_max) * δ := by
+        dsimp only [RHS]
+        rw [← intervalIntegral.integral_sub hint_s hint_s',
+          intervalIntegral.integral_of_le zero_le_one, ← Real.norm_eq_abs]
+        calc ‖∫ θ in Ioc (0 : ℝ) 1,
+              ((∑ k : Fin 3, (y₂ k - y₁ k) *
+                  patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s, y_seg θ)) -
+               (∑ k : Fin 3, (y₂ k - y₁ k) *
+                  patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s', y_seg θ)))‖
+            ≤ ((3 * ‖y₂ - y₁‖ * L_k_max) * δ) *
+                (volume : Measure ℝ).real (Ioc (0 : ℝ) 1) :=
+              MeasureTheory.norm_setIntegral_le_of_norm_le_const measure_Ioc_lt_top fun θ hθ => by
+                have hθ_cc : θ ∈ Icc (0 : ℝ) 1 := ⟨hθ.1.le, hθ.2⟩
+                rw [Real.norm_eq_abs, ← Finset.sum_sub_distrib]
+                have hsum_k := abs_finset_sum_le (Finset.univ : Finset (Fin 3))
+                  (fun k => (y₂ k - y₁ k) * patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s, y_seg θ) -
+                    (y₂ k - y₁ k) * patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s', y_seg θ))
+                  (B := ‖y₂ - y₁‖ * (L_k_max * δ))
+                  (by positivity)
+                  (fun k _ => by
+                    rw [← mul_sub, abs_mul]
+                    have hk_le : |y₂ k - y₁ k| ≤ ‖y₂ - y₁‖ := by
+                      have heq : |y₂ k - y₁ k| = ‖(y₂ - y₁) k‖ := by
+                        rw [PiLp.sub_apply, Real.norm_eq_abs]
+                      rw [heq]; exact PiLp.norm_apply_le (y₂ - y₁) k
+                    have hlk := (hLk_all k (Finset.mem_univ k)).1
+                      (s, y_seg θ) ⟨hy_seg_mid θ hθ_cc, hs, hseg_L θ hθ_cc⟩
+                      (s', y_seg θ) ⟨hy_seg_mid θ hθ_cc, hs'_nn, (hseg_s'_sub θ hθ_cc).2.2.le⟩
+                    simp only [sub_self, norm_zero, add_zero] at hlk
+                    have hlk' := le_trans hlk (mul_le_mul_of_nonneg_left hs_gap hLk_nn)
+                    exact mul_le_mul hk_le hlk' (abs_nonneg _) (norm_nonneg _))
+                have hrew : ((Finset.univ : Finset (Fin 3)).card : ℝ) *
+                    (‖y₂ - y₁‖ * (L_k_max * δ)) = (3 * ‖y₂ - y₁‖ * L_k_max) * δ := by
+                  simp; ring
+                rwa [hrew] at hsum_k
+          _ = (3 * ‖y₂ - y₁‖ * L_k_max) * δ := by
+              simp [Measure.real, Real.volume_Ioc]
+      have htri : |LHS - RHS| ≤
+          |patchSyncJetExt g4 A.Z i j m α (s, y₂) - patchSyncJetExt g4 A.Z i j m α (s', y₂)| +
+            |patchSyncJetExt g4 A.Z i j m α (s, y₁) - patchSyncJetExt g4 A.Z i j m α (s', y₁)| +
+            |RHS - ∫ θ in (0 : ℝ)..1,
+              ∑ k : Fin 3, (y₂ k - y₁ k) *
+                patchSyncJetExt g4 A.Z i j m (α ++ [k]) (s', y_seg θ)| := by
+        dsimp only [LHS]
+        rw [hftc_s']
+        calc |(patchSyncJetExt g4 A.Z i j m α (s, y₂) -
+                patchSyncJetExt g4 A.Z i j m α (s, y₁)) - RHS|
+            = |(patchSyncJetExt g4 A.Z i j m α (s, y₂) -
+                  patchSyncJetExt g4 A.Z i j m α (s', y₂)) +
+                ((patchSyncJetExt g4 A.Z i j m α (s', y₁) -
+                    patchSyncJetExt g4 A.Z i j m α (s, y₁)) +
+                  ((patchSyncJetExt g4 A.Z i j m α (s', y₂) -
+                      patchSyncJetExt g4 A.Z i j m α (s', y₁)) - RHS))| := by ring_nf
+          _ ≤ |patchSyncJetExt g4 A.Z i j m α (s, y₂) -
+                  patchSyncJetExt g4 A.Z i j m α (s', y₂)| +
+                (|patchSyncJetExt g4 A.Z i j m α (s', y₁) -
+                    patchSyncJetExt g4 A.Z i j m α (s, y₁)| +
+                  |(patchSyncJetExt g4 A.Z i j m α (s', y₂) -
+                      patchSyncJetExt g4 A.Z i j m α (s', y₁)) - RHS|) :=
+              le_trans (abs_add_le _ _) (add_le_add le_rfl (abs_add_le _ _))
+          _ = _ := by
+              rw [abs_sub_comm (patchSyncJetExt g4 A.Z i j m α (s', y₁)),
+                abs_sub_comm _ RHS, ← hftc_s', add_assoc]
+      have htot_δ : 2 * L_0 * δ + (3 * ‖y₂ - y₁‖ * L_k_max) * δ ≤ ε := by
+        have heq_d : (2 * L_0 + 3 * ‖y₂ - y₁‖ * L_k_max) * δ =
+            ((2 * L_0 + 3 * ‖y₂ - y₁‖ * L_k_max) / K_err) * ε := by
+          dsimp only [δ]; field_simp [hKerr_pos.ne']
+        have hdiv1 : (2 * L_0 + 3 * ‖y₂ - y₁‖ * L_k_max) / K_err ≤ 1 :=
+          (div_le_one hKerr_pos).mpr (by dsimp only [K_err]; linarith)
+        have hm := mul_le_of_le_one_left hε.le hdiv1
+        linarith [heq_d, hm]
+      linarith [htri, herr_y2, herr_y1, herr_int, htot_δ]
+  · -- Tip spatial metric `H_tip`: symmetry, `(4 Λ)⁻¹ ≤ H_tip ≤ 4 Λ`, and `PosDef`.
+    have hH_symm : H_tip.IsSymm := by
+      ext i j
+      dsimp only [H_tip, Matrix.transpose_apply, Matrix.of_apply]
+      exact (hjet_core j i 0 []).2.2.1 (L y_tip, y_tip) htip_mem_closed
+    obtain ⟨L_max0, hLmax0_nn, hLmax0_all⟩ :=
+      exists_uniform_bound_on_finset (Finset.univ : Finset (Fin 3 × Fin 3))
+        (P := fun x b_val =>
+          (∀ p ∈ 𝒟_closed, p ∈ A.𝒟_open →
+            patchSyncJetExt g4 A.Z x.1 x.2 0 [] p = patchSyncMetric3 g4 A.Z p x.1 x.2) ∧
+          (∀ p₁ ∈ 𝒟_closed, ∀ p₂ ∈ 𝒟_closed,
+            |patchSyncJetExt g4 A.Z x.1 x.2 0 [] p₁ -
+              patchSyncJetExt g4 A.Z x.1 x.2 0 [] p₂| ≤
+              b_val * (|p₁.1 - p₂.1| + ‖p₁.2 - p₂.2‖)))
+        (fun _ _ _ _ hle hP =>
+          ⟨hP.1, fun p₁ hp₁ p₂ hp₂ => le_trans (hP.2 p₁ hp₁ p₂ hp₂)
+            (mul_le_mul_of_nonneg_right hle (by positivity))⟩)
+        (fun x _ => by
+          obtain ⟨_, hag, _, _, Lx, _, hLx_nn, _, hlip_x, _⟩ := hjet_core x.1 x.2 0 []
+          exact ⟨Lx, hLx_nn, hag, hlip_x⟩)
+    have hH_spec : ∀ w : Fin 3 → ℝ,
+        (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤ dotProduct w (H_tip.mulVec w) ∧
+        dotProduct w (H_tip.mulVec w) ≤ 4 * Λ * (∑ i : Fin 3, (w i) ^ 2) := by
+      intro w
+      let W_sum : ℝ := ∑ i : Fin 3, ∑ j : Fin 3, |w i| * |w j|
+      have hW_nn : 0 ≤ W_sum :=
+        Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+          mul_nonneg (abs_nonneg _) (abs_nonneg _)
+      have happrox : ∀ ε : ℝ, 0 < ε →
+          |(dotProduct w (H_tip.mulVec w)) -
+            dotProduct w
+              ((patchSyncMetric3 g4 A.Z (max 0 (L y_tip - ε), y_tip)).mulVec w)| ≤
+            (L_max0 * W_sum) * ε ∧
+          ((4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤
+            dotProduct w
+              ((patchSyncMetric3 g4 A.Z (max 0 (L y_tip - ε), y_tip)).mulVec w) ∧
+           dotProduct w
+              ((patchSyncMetric3 g4 A.Z (max 0 (L y_tip - ε), y_tip)).mulVec w) ≤
+            4 * Λ * (∑ i : Fin 3, (w i) ^ 2)) := by
+        intro ε hε
+        let s' := max 0 (L y_tip - ε)
+        have hs'_nn : 0 ≤ s' := le_max_left _ _
+        have hs'_lt : s' < L y_tip :=
+          max_lt hL_tip_pos (by linarith only [hε])
+        have hp'_sub : (s', y_tip) ∈ 𝒟_sub := ⟨hy_tip_mid, hs'_nn, hs'_lt⟩
+        have hp'_D : (s', y_tip) ∈ A.𝒟_open := hsub_in_D _ hp'_sub
+        have hs_gap : |L y_tip - s'| ≤ ε := by
+          rw [abs_of_nonneg (sub_nonneg.mpr hs'_lt.le)]
+          have h1 : L y_tip - ε ≤ s' := le_max_right _ _
+          linarith only [h1]
+        have hray_adm : ∀ τ ∈ Icc 0 s',
+            (τ, y_tip) ∈ A.𝒟_open ∧ patchPos4 A.Z (τ, y_tip) ∈ shrinkingCone4 R :=
+          fun τ hτ =>
+            ((hint_ball y_tip hy_tip).2.1 s' ⟨hs'_nn, hs'_lt⟩).2 τ hτ
+        have hspec_s' := (A.hray_bounds (Metric.ball_subset_closedBall hy_tip) hs'_nn
+          hray_adm).2.2.2.2.2.1 w
+        refine ⟨?_, hspec_s'⟩
+        have hquad_diff :
+            dotProduct w (H_tip.mulVec w) -
+              dotProduct w ((patchSyncMetric3 g4 A.Z (s', y_tip)).mulVec w) =
+            ∑ i : Fin 3, ∑ j : Fin 3,
+              w i * w j *
+                (patchSyncJetExt g4 A.Z i j 0 [] (L y_tip, y_tip) -
+                  patchSyncJetExt g4 A.Z i j 0 [] (s', y_tip)) := by
+          simp only [dotProduct, Matrix.mulVec, H_tip, Matrix.of_apply, Finset.mul_sum,
+            ← Finset.sum_sub_distrib]
+          refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+          rw [← (hLmax0_all (i, j) (Finset.mem_univ _)).1 (s', y_tip)
+            ⟨hy_tip_mid, hs'_nn, hs'_lt.le⟩ hp'_D]
+          ring
+        rw [hquad_diff]
+        calc |∑ i : Fin 3, ∑ j : Fin 3,
+                w i * w j *
+                  (patchSyncJetExt g4 A.Z i j 0 [] (L y_tip, y_tip) -
+                    patchSyncJetExt g4 A.Z i j 0 [] (s', y_tip))|
+            ≤ ∑ i : Fin 3, ∑ j : Fin 3,
+                |w i * w j *
+                  (patchSyncJetExt g4 A.Z i j 0 [] (L y_tip, y_tip) -
+                    patchSyncJetExt g4 A.Z i j 0 [] (s', y_tip))| :=
+              le_trans (Finset.abs_sum_le_sum_abs _ _)
+                (Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _)
+          _ ≤ ∑ i : Fin 3, ∑ j : Fin 3, (|w i| * |w j|) * (L_max0 * ε) := by
+              refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+              rw [abs_mul, abs_mul]
+              have hlip_ij := (hLmax0_all (i, j) (Finset.mem_univ _)).2
+                (L y_tip, y_tip) htip_mem_closed (s', y_tip) ⟨hy_tip_mid, hs'_nn, hs'_lt.le⟩
+              simp only [sub_self, norm_zero, add_zero] at hlip_ij
+              exact mul_le_mul_of_nonneg_left
+                (le_trans hlip_ij (mul_le_mul_of_nonneg_left hs_gap hLmax0_nn))
+                (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+          _ = (L_max0 * W_sum) * ε := by
+              dsimp only [W_sum]
+              simp only [← Finset.sum_mul]
+              ring
+      constructor
+      · refine le_of_forall_pos_le_add fun δ hδ => ?_
+        let ε := δ / (L_max0 * W_sum + 1)
+        have hε : 0 < ε := div_pos hδ (by positivity)
+        obtain ⟨herr, hlow, _⟩ := happrox ε hε
+        have herr_le : (L_max0 * W_sum) * ε ≤ δ := by
+          have hd : 0 < L_max0 * W_sum + 1 := by positivity
+          have heq : (L_max0 * W_sum) * ε = ((L_max0 * W_sum) / (L_max0 * W_sum + 1)) * δ := by
+            dsimp only [ε]; field_simp [hd.ne']
+          have hdiv1 : (L_max0 * W_sum) / (L_max0 * W_sum + 1) ≤ 1 :=
+            (div_le_one hd).mpr (by linarith)
+          linarith [heq, mul_le_of_le_one_left hδ.le hdiv1]
+        linarith [(abs_le.mp herr).1, hlow, herr_le]
+      · refine le_of_forall_pos_le_add fun δ hδ => ?_
+        let ε := δ / (L_max0 * W_sum + 1)
+        have hε : 0 < ε := div_pos hδ (by positivity)
+        obtain ⟨herr, _, hup⟩ := happrox ε hε
+        have herr_le : (L_max0 * W_sum) * ε ≤ δ := by
+          have hd : 0 < L_max0 * W_sum + 1 := by positivity
+          have heq : (L_max0 * W_sum) * ε = ((L_max0 * W_sum) / (L_max0 * W_sum + 1)) * δ := by
+            dsimp only [ε]; field_simp [hd.ne']
+          have hdiv1 : (L_max0 * W_sum) / (L_max0 * W_sum + 1) ≤ 1 :=
+            (div_le_one hd).mpr (by linarith)
+          linarith [heq, mul_le_of_le_one_left hδ.le hdiv1]
+        linarith [(abs_le.mp herr).2, hup, herr_le]
+    have hH_posDef : H_tip.PosDef := by
+      rw [Matrix.posDef_iff_dotProduct_mulVec]
+      have hH_herm : H_tip.IsHermitian := by
+        rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+        exact hH_symm
+      refine ⟨hH_herm, fun w hw => ?_⟩
+      have hsum_pos : 0 < ∑ i : Fin 3, (w i) ^ 2 := by
+        by_contra hnot
+        have h0 : ∑ i : Fin 3, (w i) ^ 2 = 0 :=
+          le_antisymm (le_of_not_gt hnot) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+        apply hw; ext i
+        have hi0 : (w i) ^ 2 = 0 :=
+          le_antisymm
+            (by rw [← h0]; exact Finset.single_le_sum (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
+            (sq_nonneg _)
+        exact sq_eq_zero_iff.mp hi0
+      rw [star_trivial]
+      exact lt_of_lt_of_le (by positivity) (hH_spec w).1
+    exact ⟨hH_symm, hH_posDef, hH_spec⟩
+
 end TruthMines.VacuumShrinkingEndContinuation
 end
