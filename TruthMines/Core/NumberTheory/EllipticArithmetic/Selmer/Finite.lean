@@ -4,6 +4,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Defs
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisPoints
 public import Mathlib.FieldTheory.AbsoluteGaloisGroup
 public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.Module.Torsion.Field
 public import TruthMines.Core.NumberTheory.Arith.Local.Coverage
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer
 
@@ -158,19 +159,7 @@ variable (F : IntermediateField ℚ ℂ) [NumberField F]
 
 attribute [local instance] qbAlg
 
-local instance qbarTorsionFree : Module.IsTorsionFree F qbar := by
-  refine ⟨fun a ha => ?_⟩
-  intro x y h
-  have ha₀ : a ≠ 0 := by
-    intro h₀
-    subst a
-    exact zero_ne_one (ha.left (show (0 : F) * 0 = 0 * 1 by simp))
-  have hn : algebraMap F qbar a ≠ 0 := fun h₀ =>
-    ha₀ ((algebraMap F qbar).injective (by simpa using h₀))
-  exact mul_left_cancel₀ hn (by simpa only [Algebra.smul_def] using h)
-
-local instance qbarAlgebraic : Algebra.IsAlgebraic F qbar :=
-  (placeCoverage.globalGalois F).1.isAlgebraic
+attribute [local instance] qbAlg_alg
 
 def coreKrullEquiv : GK F ≃ₜ* (qbar ≃ₐ[F] qbar) :=
   Classical.choose (placeCoverage.globalGalois F).2
