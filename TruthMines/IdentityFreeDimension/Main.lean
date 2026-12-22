@@ -18,14 +18,14 @@ polynomial is an element `f` of the free non-associative algebra on a type `X` o
 its monomials `w ∈ f.coeff.support` are binary trees whose degree is the number of leaves
 `Multiset.card (leaves w)`.  Write `d = k + 2`.
 
-* `minimal_dimension_charZero`: over a field of characteristic zero the smallest dimension of a
-  commutative non-associative algebra without non-trivial identities of degree `≤ d` is exactly
+* `minimal_dimension_of_char_ne_two`: over an infinite field of characteristic different from
+  two the smallest dimension of a commutative non-associative algebra without non-trivial identities of degree `≤ d` is exactly
   `d - 1`.  It is attained by the suffix-sum algebra `W (d - 1) K` (`identity_of_W`), and every
   algebra of dimension `≤ d - 2`, commutative or not, satisfies a multilinear identity of degree
   `d` that fails in `W (d - 1) K` (`exists_multilinear_identity_of_finrank_le`: the alternating
   caterpillar, an instance of the classical fact that a multilinear polynomial which is
   alternating in more variables than the dimension vanishes).
-* `unital_dimension_charZero`: the unital hull `Unitization K (W (d - 1) K)` has dimension `d`
+* `unital_dimension_of_char_ne_two`: the unital hull `Unitization K (W (d - 1) K)` has dimension `d`
   and the same property, so for unital algebras the answer is `d - 1` or `d`.
 * `unital_minimal_dimension_odd`: for odd `d` the answer for unital algebras is exactly `d`,
   because a unital algebra of even dimension `d - 1` satisfies the alternating caterpillar of
@@ -35,9 +35,10 @@ its monomials `w ∈ f.coeff.support` are binary trees whose degree is the numbe
   an arbitrary field (the upper bounds `multilinear_identity_of_W` and
   `multilinear_identity_of_unitization` hold over every commutative ring).
 
-In positive characteristic only the multilinear statements are proved here.  The argument for
-arbitrary identities divides by the number of labellings of a tree that are equivalent to its
-canonical labelling, a power of two, so it does not apply in characteristic two.
+In characteristic two, and over finite fields, only the multilinear statements are proved here.
+The argument for arbitrary identities extracts coefficients of polynomial functions (which needs
+an infinite field) and divides by the number of labellings of a tree that are equivalent to its
+canonical labelling, a power of two.
 -/
 
 namespace TruthMines.IdentityFreeDimension
@@ -74,14 +75,15 @@ theorem exists_multilinear_identity_of_finrank_le (K : Type*) [Field K] (k : ℕ
   ⟨altCaterpillar K k, isMultilinear_altCaterpillar K k, altCaterpillar_eq_zero K k A hA,
     altCaterpillar_ne_zero K k⟩
 
-/-- **The minimal dimension is exactly `d - 1` in characteristic zero**, where `d = k + 2`.
+/-- **The minimal dimension is exactly `d - 1`**, where `d = k + 2`.
 
-Let `K` be a field of characteristic zero.  The commutative non-associative algebra `W (k + 1) K`
+Let `K` be an infinite field of characteristic different from two.  The commutative non-associative algebra `W (k + 1) K`
 has dimension `k + 1`, and every polynomial identity of `W (k + 1) K` whose monomials have degree
 at most `k + 2` holds in all commutative non-associative `K`-algebras.  On the other hand, every
 `K`-algebra of dimension at most `k` satisfies a multilinear identity of degree `k + 2` that
 fails in the commutative algebra `W (k + 1) K`. -/
-theorem minimal_dimension_charZero (K : Type u) [Field K] [CharZero K] (k : ℕ) :
+theorem minimal_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite K] (h2 : (2 : K) ≠ 0)
+    (k : ℕ) :
     Module.finrank K (W (k + 1) K) = k + 1 ∧
     (∀ (X : Type x) (f : FreeNonUnitalNonAssocAlgebra K X),
       (∀ t ∈ f.coeff.support, Multiset.card (leaves t) ≤ k + 2) →
@@ -94,16 +96,17 @@ theorem minimal_dimension_charZero (K : Type u) [Field K] [CharZero K] (k : ℕ)
         (∀ t ∈ f.coeff.support, Multiset.card (leaves t) = k + 2) ∧
         (∀ x : Fin (k + 2) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) ∧
         ∃ x : Fin (k + 2) → W (k + 1) K, FreeNonUnitalNonAssocAlgebra.lift K x f ≠ 0) :=
-  ⟨W.finrank_eq, fun _ _ hdeg hW _ _ _ _ _ x => identity_of_W (Nat.succ_pos k) hdeg hW x,
+  ⟨W.finrank_eq, fun _ _ hdeg hW _ _ _ _ _ x => identity_of_W h2 (Nat.succ_pos k) hdeg hW x,
     fun A _ _ _ _ _ hA => by
       obtain ⟨f, hf, h0, h1⟩ := exists_multilinear_identity_of_finrank_le K k A hA
       exact ⟨f, hf, fun t ht => hf.card_leaves ht, h0, h1⟩⟩
 
-/-- **Unital version of the upper bound in characteristic zero.**  The unital commutative
-non-associative algebra `Unitization K (W (k + 1) K)` has dimension `k + 2`, and each of its
+/-- **Unital version of the upper bound.**  Let `K` be an infinite field of characteristic
+different from two.  The unital commutative non-associative algebra `Unitization K (W (k + 1) K)` has dimension `k + 2`, and each of its
 polynomial identities whose monomials have degree at most `k + 2` holds in all commutative
 non-associative `K`-algebras. -/
-theorem unital_dimension_charZero (K : Type u) [Field K] [CharZero K] (k : ℕ) :
+theorem unital_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite K] (h2 : (2 : K) ≠ 0)
+    (k : ℕ) :
     Module.finrank K (Unitization K (W (k + 1) K)) = k + 2 ∧
     (∀ a b : Unitization K (W (k + 1) K), a * b = b * a) ∧
     (∀ (X : Type x) (f : FreeNonUnitalNonAssocAlgebra K X),
@@ -113,7 +116,7 @@ theorem unital_dimension_charZero (K : Type u) [Field K] [CharZero K] (k : ℕ) 
       ∀ (A : Type v) [NonUnitalNonAssocCommRing A] [Module K A] [IsScalarTower K A A]
         [SMulCommClass K A A] (x : X → A), FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :=
   ⟨finrank_unitization, unitization_mul_comm, fun _ _ hdeg hU _ _ _ _ _ x =>
-    identity_of_unitization (Nat.succ_pos k) hdeg hU x⟩
+    identity_of_unitization h2 (Nat.succ_pos k) hdeg hU x⟩
 
 /-- **Lower bound for unital algebras of even dimension.**  Let `k` be odd.  Every unital
 `K`-algebra of dimension at most `k + 1` (no commutativity or associativity is assumed)
@@ -128,14 +131,15 @@ theorem exists_multilinear_identity_of_unital (K : Type*) [Field K] (k : ℕ) (h
   ⟨altCaterpillar K k, isMultilinear_altCaterpillar K k,
     altCaterpillar_eq_zero_of_unital K k hk A 1 mul_one hA, altCaterpillar_ne_zero K k⟩
 
-/-- **Unital algebras, odd `d`.**  Let `K` be a field of characteristic zero and let `d = k + 2`
-be odd.  The unital commutative non-associative algebra `Unitization K (W (k + 1) K)` of
+/-- **Unital algebras, odd `d`.**  Let `K` be an infinite field of characteristic different from
+two and let `d = k + 2` be odd.  The unital commutative non-associative algebra `Unitization K (W (k + 1) K)` of
 dimension `d` satisfies no identity of degree at most `d` beyond the consequences of
 commutativity, and every unital `K`-algebra of dimension at most `d - 1` satisfies a multilinear
 identity of degree `d` that fails in the commutative algebra `W (k + 1) K`.  So the smallest
 dimension of a unital commutative non-associative algebra without non-trivial identities of
 degree at most `d` is exactly `d`. -/
-theorem unital_minimal_dimension_odd (K : Type u) [Field K] [CharZero K] (k : ℕ) (hk : Odd k) :
+theorem unital_minimal_dimension_odd (K : Type u) [Field K] [Infinite K] (h2 : (2 : K) ≠ 0)
+    (k : ℕ) (hk : Odd k) :
     Module.finrank K (Unitization K (W (k + 1) K)) = k + 2 ∧
     (∀ a b : Unitization K (W (k + 1) K), a * b = b * a) ∧
     (∀ (X : Type x) (f : FreeNonUnitalNonAssocAlgebra K X),
@@ -151,7 +155,7 @@ theorem unital_minimal_dimension_odd (K : Type u) [Field K] [CharZero K] (k : �
         (∀ x : Fin (k + 2) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) ∧
         ∃ x : Fin (k + 2) → W (k + 1) K, FreeNonUnitalNonAssocAlgebra.lift K x f ≠ 0) :=
   ⟨finrank_unitization, unitization_mul_comm, fun _ _ hdeg hU _ _ _ _ _ x =>
-      identity_of_unitization (Nat.succ_pos k) hdeg hU x,
+      identity_of_unitization h2 (Nat.succ_pos k) hdeg hU x,
     fun A _ _ _ _ _ hA => by
       obtain ⟨f, hf, h0, h1⟩ := exists_multilinear_identity_of_unital K k hk A hA
       exact ⟨f, hf, fun t ht => hf.card_leaves ht, h0, h1⟩⟩

@@ -2,19 +2,20 @@ import TruthMines.IdentityFreeDimension.UpperBound
 import TruthMines.IdentityFreeDimension.Unital
 import TruthMines.IdentityFreeDimension.Expansion
 import TruthMines.IdentityFreeDimension.Relabel
-import Mathlib.Algebra.CharZero.Infinite
+import TruthMines.IdentityFreeDimension.Orbit
 
 /-!
-# Arbitrary identities in characteristic zero
+# Arbitrary identities over infinite fields of characteristic different from two
 
-`identity_of_W`: over a field `K` of characteristic zero, every polynomial identity of degree
+`identity_of_W`: over an infinite field `K` in which `2 ≠ 0`, every polynomial identity of degree
 `≤ k + 1` of the suffix-sum algebra `W k K` (multilinear or not, in any set of variables) is a
 consequence of commutativity.
 
 The proof evaluates at a generic point.  The coefficient of the monomial attached to the canonical
 annotation of a tree `T` is the class sum of `T` times the number of labellings of `T` that are
 equivalent to the canonical one, plus contributions of classes of larger potential
-(`ann_unique`).  The multiplicity is a positive integer, hence invertible in characteristic zero.
+(`ann_unique`).  The multiplicity is a power of two (`exists_card_commRel_lab`), hence invertible
+when `2 ≠ 0`.
 -/
 
 namespace TruthMines.IdentityFreeDimension
@@ -118,7 +119,8 @@ theorem sum_sc_lab_eq_zero [Infinite K] (hk : 0 < k) {f : FreeNonUnitalNonAssocA
   ring
 
 /-- The coefficients of every commutativity class sum to zero. -/
-theorem classSum_eq_zero_of_identity [CharZero K] [DecidableRel (CommRel (α := X))]
+theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := X))]
+    [DecidableRel (CommRel (α := X × ℕ))] (h2 : (2 : K) ≠ 0)
     (hk : 0 < k) {f : FreeNonUnitalNonAssocAlgebra K X}
     (hdeg : ∀ w ∈ f.coeff.support, ni w ≤ k)
     (hW : ∀ x : X → W k K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :
@@ -149,7 +151,7 @@ theorem classSum_eq_zero_of_identity [CharZero K] [DecidableRel (CommRel (α := 
     rw [hsum] at hsum'
     have hsc1 : sc (tmap Prod.snd (ann T 0 0)) Ks 0 = 1 :=
       sc_ann T 0 0 0 (fun _ => rfl) (fun _ => le_rfl)
-    -- the multiplicity of the class of `T` is a positive integer
+    -- the multiplicity of the class of `T` is a power of two
     have hNT : N T ≠ 0 := by
       have h01 : ∀ t ∈ (lab (range k) T).filter (fun t => leaves t = m),
           ((sc (tmap Prod.snd t) Ks 0 : ℤ) : K)
@@ -172,7 +174,26 @@ theorem classSum_eq_zero_of_identity [CharZero K] [DecidableRel (CommRel (α := 
         rcases ann_snd_mem T 0 0 p hp with h | h <;> omega
       show ∑ t ∈ lab (range k) T with leaves t = m, ((sc (tmap Prod.snd t) Ks 0 : ℤ) : K) ≠ 0
       rw [Finset.sum_congr rfl h01, Finset.sum_boole]
-      exact Nat.cast_ne_zero.mpr (Finset.card_ne_zero.mpr ⟨_, hmem⟩)
+      have hfilt : ((lab (range k) T).filter (fun t => leaves t = m)).filter
+          (fun t => sc (tmap Prod.snd t) Ks 0 ≠ 0)
+            = (lab (range k) T).filter (fun t => CommRel t (ann T 0 0)) := by
+        ext t
+        simp only [Finset.mem_filter]
+        constructor
+        · rintro ⟨⟨htl, hl⟩, hs⟩
+          have hfst : tmap Prod.fst t = T := (mem_lab.mp htl).1
+          rcases ann_unique (k + 2) T 0 0 0 (by omega) t hl hs with h | h
+          · rw [psi_ann, ← psi_tmap (k + 2) Prod.fst t, hfst] at h
+            exact absurd h (lt_irrefl _)
+          · exact ⟨htl, h⟩
+        · rintro ⟨htl, h⟩
+          exact ⟨⟨htl, h.leaves_eq⟩, by rw [sc_commRel (h.tmap Prod.snd), hsc1]; exact one_ne_zero⟩
+      rw [hfilt] at hmem ⊢
+      obtain ⟨e, he⟩ := exists_card_commRel_lab (range k) (ann T 0 0)
+      rcases he T with h0 | hpow
+      · exact absurd h0 (Finset.card_ne_zero.mpr ⟨_, hmem⟩)
+      · rw [hpow, Nat.cast_pow, Nat.cast_ofNat]
+        exact pow_ne_zero e h2
     -- classes other than the class of `T` do not contribute
     have hzero : ∀ r ∈ f.coeff.support.image rep, ¬ CommRel r T →
         (∑ w ∈ f.coeff.support with CommRel w r, f.coeff w) * N r = 0 := by
@@ -223,12 +244,13 @@ theorem classSum_eq_zero_of_identity [CharZero K] [DecidableRel (CommRel (α := 
       exact absurd ⟨rep w, Finset.mem_image_of_mem _ hw.1, (rep_rel w).trans hw.2⟩ hex
 
 omit [DecidableEq X] in
-/-- **Arbitrary identities in characteristic zero.**  Let `K` be a field of characteristic zero
+/-- **Arbitrary identities.**  Let `K` be an infinite field of characteristic different from two
 and `k ≥ 1`.  A non-associative polynomial (in any set of variables, not necessarily multilinear)
 all of whose monomials have degree at most `k + 1` and which vanishes identically on the
 suffix-sum algebra `W k K` of dimension `k` vanishes identically on every commutative
 non-associative `K`-algebra. -/
-theorem identity_of_W [CharZero K] (hk : 0 < k) {f : FreeNonUnitalNonAssocAlgebra K X}
+theorem identity_of_W [Infinite K] (h2 : (2 : K) ≠ 0) (hk : 0 < k)
+    {f : FreeNonUnitalNonAssocAlgebra K X}
     (hdeg : ∀ w ∈ f.coeff.support, Multiset.card (leaves w) ≤ k + 1)
     (hW : ∀ x : X → W k K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0)
     {A : Type*} [NonUnitalNonAssocCommRing A] [Module K A] [IsScalarTower K A A]
@@ -243,18 +265,18 @@ theorem identity_of_W [CharZero K] (hk : 0 < k) {f : FreeNonUnitalNonAssocAlgebr
     (fun w => FreeMagma.lift x w) (fun w w' h => h.lift_eq x)]
   refine Finset.sum_eq_zero fun r hr => ?_
   obtain ⟨w0, hw0, rfl⟩ := Finset.mem_image.mp hr
-  rw [classSum_eq_zero_of_identity hk hdeg' hW (rep w0)
+  rw [classSum_eq_zero_of_identity h2 hk hdeg' hW (rep w0)
     (by rw [(rep_rel w0).ni_eq]; exact hdeg' w0 hw0), zero_smul]
 
 omit [DecidableEq X] in
 /-- The same statement for the unital hull `Unitization K (W k K)`, of dimension `k + 1`. -/
-theorem identity_of_unitization [CharZero K] (hk : 0 < k)
+theorem identity_of_unitization [Infinite K] (h2 : (2 : K) ≠ 0) (hk : 0 < k)
     {f : FreeNonUnitalNonAssocAlgebra K X}
     (hdeg : ∀ w ∈ f.coeff.support, Multiset.card (leaves w) ≤ k + 1)
     (hU : ∀ x : X → Unitization K (W k K), FreeNonUnitalNonAssocAlgebra.lift K x f = 0)
     {A : Type*} [NonUnitalNonAssocCommRing A] [Module K A] [IsScalarTower K A A]
     [SMulCommClass K A A] (x : X → A) :
     FreeNonUnitalNonAssocAlgebra.lift K x f = 0 :=
-  identity_of_W hk hdeg (lift_eq_zero_of_unitization hU) x
+  identity_of_W h2 hk hdeg (lift_eq_zero_of_unitization hU) x
 
 end TruthMines.IdentityFreeDimension
