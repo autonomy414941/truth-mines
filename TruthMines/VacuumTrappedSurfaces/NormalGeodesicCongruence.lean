@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.LocalTransportGerm
+public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.LocalODEFamily
 public import TruthMines.VacuumTrappedSurfaces.IsometryGermRigidity
+public import TruthMines.VacuumTrappedSurfaces.SpacelikeEmbedding
 
 /-! Smooth geodesic congruences over a three-dimensional initial hypersurface.
 The three parameters label the initial points. No complete geodesic flow or
@@ -16,69 +17,6 @@ open scoped Topology ContDiff
 local notation "Spatial" => EuclideanSpace ℝ (Fin 3)
 local notation "ST" => ℝ × Spatial
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
-namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
-set_option autoImplicit false
-
-/-- Jointly smooth three-parameter families of local solutions of smooth finite
-dimensional ODEs (the zero spatial flux specialization of the native local
-symmetric Cauchy theorem). Uniqueness holds as a joint germ for all smooth
-competing families solving the original equation. -/
-private theorem local_family_ode {ι : Type*} [Fintype ι]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : EuclideanSpace ℝ ι ≃L[ℝ] E) {U : Set E} (oU : IsOpen U)
-    (F : E → E) (sF : ContDiffOn ℝ ∞ F U) {Ω : Set Spatial} (oΩ : IsOpen Ω)
-    {a : Spatial} (aΩ : a ∈ Ω) (initial : Spatial → E) (si : ContDiffOn ℝ ∞ initial Ω)
-    (aU : initial a ∈ U) :
-    ∃ (N : Set ST) (u : ST → E), IsOpen N ∧ ((0:ℝ),a) ∈ N ∧ ContDiffOn ℝ ∞ u N ∧
-      (∀ q ∈ N, u q ∈ U ∧ HasDerivAt (fun t => u (t,q.2)) (F (u q)) q.1) ∧
-      (∀ y, ((0:ℝ),y) ∈ N → y ∈ Ω ∧ u (0,y) = initial y) ∧
-      ∀ (O : Set ST) (v : ST → E), IsOpen O → ((0:ℝ),a) ∈ O → ContDiffOn ℝ ∞ v O →
-        (∀ᶠ y in 𝓝 a, v (0,y) = initial y) →
-        (∀ q ∈ O, HasDerivAt (fun t => v (t,q.2)) (F (v q)) q.1) → u =ᶠ[𝓝 ((0:ℝ),a)] v := by
-  classical
-  let V := EuclideanSpace ℝ ι
-  let W : Set (ST × V) := (fun q => L q.2) ⁻¹' U
-  let g : ST × V → V := fun q => L.symm (F (L q.2))
-  let A : Fin 3 → (ST × V) → V →L[ℝ] V := fun _ _ => 0
-  let b := EuclideanSpace.basisFun (Fin 3) ℝ
-  have ow : IsOpen W := oU.preimage (L.continuous.comp continuous_snd)
-  have sg : ContDiffOn ℝ ∞ g W := L.symm.contDiff.comp_contDiffOn
-    (sF.comp ((L.contDiff.comp contDiff_snd).contDiffOn) (fun _ h => h))
-  have hi : (((0:ℝ),a), L.symm (initial a)) ∈ W := by
-    change L (L.symm (initial a)) ∈ U
-    simpa using aU
-  obtain ⟨N,u,onN,an,su,eqn,init,unique⟩ := LocalCone.smooth_local_symmetric_cauchy b A g W ow
-    (fun _ => contDiffOn_const) sg (fun _ _ _ => by simp [A,LinearMap.IsSymmetric])
-    a Ω oΩ aΩ (fun y => L.symm (initial y)) (L.symm.contDiff.comp_contDiffOn si) hi
-  refine ⟨N,L ∘ u,onN,an,L.contDiff.comp_contDiffOn su,?_,?_,?_⟩
-  · intro q hq
-    obtain ⟨inside,h⟩ := eqn q hq
-    have ev : HasDerivAt (fun t => u (t,q.2)) (L.symm (F (L (u q)))) q.1 := by
-      simpa [physicalTransport,coefficientPhase,A,g] using h
-    have h' := L.hasFDerivAt.comp_hasDerivAt q.1 ev
-    change HasDerivAt (fun t : ℝ => L (u (t,q.2))) (L (L.symm (F (L (u q))))) q.1 at h'
-    rw [L.apply_symm_apply] at h'
-    exact ⟨inside,h'⟩
-  · intro y hy
-    obtain ⟨yy,mark⟩ := init y hy
-    exact ⟨yy,by simp [Function.comp_apply,mark]⟩
-  · intro O v oO ao sv starting flow
-    have data : ∀ᶠ y in 𝓝 a, L.symm (v (0,y)) = L.symm (initial y) :=
-      starting.mono fun _ h => congrArg L.symm h
-    have sol (q : ST) (hq : q ∈ O) :
-        HasDerivAt (fun t => L.symm (v (t,q.2)))
-          (physicalTransport b A g q.1 (fun y => L.symm (v (q.1,y))) q.2) q.1 := by
-      have rhs : physicalTransport b A g q.1 (fun y => L.symm (v (q.1,y))) q.2 = L.symm (F (v q)) := by
-        simp [physicalTransport,coefficientPhase,A,g]
-      rw [rhs]
-      exact L.symm.hasFDerivAt.comp_hasDerivAt q.1 (flow q hq)
-    have eq := unique O (L.symm ∘ v) oO ao (L.symm.contDiff.comp_contDiffOn sv) data sol
-    filter_upwards [eq] with q h
-    change L (u q) = v q
-    exact (congrArg L h).trans (L.apply_symm_apply _)
-
-end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
-
 open TruthMines.BlackHoleUniqueness TruthMines.Core.Geometry.Lorentzian
 open scoped Manifold
 namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
@@ -89,7 +27,7 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘
 def chartSpray (G : PseudoRiemannianMetric 𝓘(ℝ,Vec4) M) (c : OpenPartialHomeomorph M Vec4)
     (z : Vec4 × Vec4) : Vec4 × Vec4 := (z.2,-symbol G c z.1 z.2 z.2)
 
-/-- Local normal lines are actual affinely parametrized geodesics and depend
+/-- Local lines are actual affinely parametrized geodesics and depend
 jointly smoothly on all three initial spatial parameters. This applies to any
 prescribed local smooth position and velocity field in the native chart. -/
 theorem exists_chart_geodesic_family (G : PseudoRiemannianMetric 𝓘(ℝ,Vec4) M)
@@ -109,7 +47,7 @@ theorem exists_chart_geodesic_family (G : PseudoRiemannianMetric 𝓘(ℝ,Vec4) 
     intro z hz
     have sym := (symbol_smooth G c hc (show z.1 ∈ c.target from hz)).comp z contDiffAt_fst
     exact (contDiffAt_snd.prodMk ((sym.clm_apply contDiffAt_snd).clm_apply contDiffAt_snd).neg).contDiffWithinAt
-  exact local_family_ode (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := Fin 4) (κ := Fin 4))
+  exact smooth_parameterized_ode_family (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := Fin 4) (κ := Fin 4))
     (c.open_target.preimage continuous_fst) (chartSpray G c) smooth oΩ hp
     (fun y => (initial y,velocity y)) (si.prodMk sv) src
 end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
@@ -191,20 +129,30 @@ private theorem normalized_slice_jet {f : ST → Vec4} {p : Spatial}
       _ = _ := congrArg splitChart.symm decomp
   exact all ▸ hD
 
-/-- In a spacetime chart aligned with the marking's normal and initial
-three coordinates, start the true connection geodesic at each marked point
-in that direction. The resulting normal exponential is a smooth local
-diffeomorphism; its parameter need not be a pre-existing geodesic coordinate. -/
-theorem normal_exponential_chart (G : LorentzianMetric 𝓘(ℝ,Vec4) M)
+/-- Local exponential chart launched in the coordinate time direction, with
+its true geodesic velocity. Its directions are normal only in a chart
+adapted to a specified marked hypersurface, as in `normal_exponential_chart`. -/
+structure CoordinateGeodesicChart (G : LorentzianMetric 𝓘(ℝ,Vec4) M)
+    (c : OpenPartialHomeomorph M Vec4) (p : Spatial) where
+  chart : OpenPartialHomeomorph ST Vec4
+  velocity : ST → Vec4
+  center : ((0:ℝ),p) ∈ chart.source
+  target_subset : chart.target ⊆ c.target
+  smooth : ContDiffOn ℝ ∞ (chart : ST → Vec4) chart.source
+  smooth_inverse : ContDiffOn ℝ ∞ (chart.symm : Vec4 → ST) chart.target
+  smooth_velocity : ContDiffOn ℝ ∞ velocity chart.source
+  initial : ∀ y, ((0:ℝ),y) ∈ chart.source →
+    chart (0,y) = initialSlice y ∧ velocity (0,y) = basisVec4 0
+  geodesic : ∀ q ∈ chart.source, HasDerivAt (fun t => (chart (t,q.2),velocity (t,q.2)))
+    (chartSpray G.toPseudoRiemannianMetric c (chart q,velocity q)) q.1
+
+/-- The geodesics starting at the initial coordinate plane with coordinate
+time velocity give a local diffeomorphism. An arbitrary chart in this
+theorem need not have a timelike coordinate axis. -/
+theorem coordinate_time_exponential_chart (G : LorentzianMetric 𝓘(ℝ,Vec4) M)
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,Vec4) ∞ M)
     {p : Spatial} (hp : initialSlice p ∈ c.target) :
-    ∃ (e : OpenPartialHomeomorph ST Vec4) (v : ST → Vec4),
-      ((0:ℝ),p) ∈ e.source ∧ e.target ⊆ c.target ∧
-      ContDiffOn ℝ ∞ (e : ST → Vec4) e.source ∧ ContDiffOn ℝ ∞ (e.symm : Vec4 → ST) e.target ∧
-      ContDiffOn ℝ ∞ v e.source ∧
-      (∀ y, ((0:ℝ),y) ∈ e.source → e (0,y) = initialSlice y ∧ v (0,y) = basisVec4 0) ∧
-      ∀ q ∈ e.source, HasDerivAt (fun t => (e (t,q.2),v (t,q.2)))
-        (chartSpray G.toPseudoRiemannianMetric c (e q,v q)) q.1 := by
+    Nonempty (CoordinateGeodesicChart G c p) := by
   obtain ⟨N,u,onN,pN,su,flow,init,_⟩ := exists_chart_geodesic_family G.toPseudoRiemannianMetric c hc
     (Ω := univ) isOpen_univ (mem_univ p) initialSlice (fun _ => basisVec4 0)
     initialSlice_smooth.contDiffOn contDiffOn_const hp
@@ -227,7 +175,7 @@ theorem normal_exponential_chart (G : LorentzianMetric 𝓘(ℝ,Vec4) M)
     rw [(initial y hy).1,←split_initial y,splitChart.symm_apply_apply]
   have jet := normalized_slice_jet ((sf.contDiffAt (onN.mem_nhds pN)).differentiableAt (by simp)) dt space
   obtain ⟨e,ef,pe,sub,se,si⟩ := SpacelikeCollar.smoothInverseOn onN sf pN splitChart.symm jet
-  refine ⟨e,v,pe,?_,se,si,sv.mono sub,?_,?_⟩
+  refine ⟨⟨e,v,pe,?_,se,si,sv.mono sub,?_,?_⟩⟩
   · intro y hy
     have atp := (flow _ (sub (e.map_target hy))).1
     change f (e.symm y) ∈ c.target at atp
@@ -285,4 +233,141 @@ theorem geodesic_families_intertwine (G : LorentzianMetric 𝓘(ℝ,Vec4) M)
   refine (unique C (tangentLift φ ∘ u) oc cp st agreement (fun q hq => ?_)).symm.trans
     (unique Q v oQ pQ sv (.of_forall fun _ => rfl) fv)
   exact transported_geodesic G H c d hd uc vd iso hq.2 (fu q hq.1)
+end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
+
+namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
+variable {M N : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ,Vec4) ∞ M]
+  [TopologicalSpace N] [ChartedSpace Vec4 N] [IsManifold 𝓘(ℝ,Vec4) ∞ N]
+  {G : LorentzianMetric 𝓘(ℝ,Vec4) M} {H : LorentzianMetric 𝓘(ℝ,Vec4) N}
+  {c : OpenPartialHomeomorph M Vec4} {d : OpenPartialHomeomorph N Vec4} {p : Spatial}
+
+/-- The change between product charts induced by a change of spatial labels.
+The scalar normal geodesic parameter is intrinsic and is not reparametrized. -/
+def spatialChange (κ : Spatial → Spatial) (q : ST) : ST := (q.1,κ q.2)
+
+/-- The native chart metric pulled back by a local normal geodesic exponential,
+evaluated on arbitrary tangent vectors of product coordinates. -/
+def CoordinateGeodesicChart.pairing (A : CoordinateGeodesicChart G c p) (q a b : ST) : ℝ :=
+  bilinForm4 (metricInChart4 G.toPseudoRiemannianMetric c (A.chart q))
+    (fderiv ℝ (A.chart : ST → Vec4) q a) (fderiv ℝ (A.chart : ST → Vec4) q b)
+
+/-- Two normalized developments related by a genuine spacetime comparison
+have exactly the spatial change of labels, with unchanged time, as their
+transition. This is an identity of germs on spacetime, with all velocities. -/
+theorem CoordinateGeodesicChart.intertwines (A : CoordinateGeodesicChart G c p)
+    (κ : OpenPartialHomeomorph Spatial Spatial) (pk : p ∈ κ.source)
+    (sk : ContDiffOn ℝ ∞ (κ : Spatial → Spatial) κ.source)
+    (B : CoordinateGeodesicChart H d (κ p)) (hd : d ∈ IsManifold.maximalAtlas 𝓘(ℝ,Vec4) ∞ N)
+    {φ : Vec4 → Vec4} {U V : Set Vec4} (uc : U ⊆ c.target) (vd : V ⊆ d.target)
+    (iso : IsLocalIsometry4 ⊤ (metricInChart4 G.toPseudoRiemannianMetric c)
+      (metricInChart4 H.toPseudoRiemannianMetric d) U V φ)
+    (pU : initialSlice p ∈ U) (mark : ∀ᶠ y in 𝓝 p,
+      φ (initialSlice y) = initialSlice (κ y) ∧ fderiv ℝ φ (initialSlice y) (basisVec4 0) = basisVec4 0) :
+    (fun q : ST => tangentLift φ (A.chart q,A.velocity q)) =ᶠ[𝓝 ((0:ℝ),p)]
+      fun q => (B.chart (spatialChange κ q),B.velocity (spatialChange κ q)) := by
+  let D : Set ST := Prod.snd ⁻¹' κ.source
+  let K := spatialChange (κ : Spatial → Spatial)
+  have oD : IsOpen D := κ.open_source.preimage continuous_snd
+  have sK : ContDiffOn ℝ ∞ K D := contDiff_fst.contDiffOn.prodMk
+    (sk.comp contDiff_snd.contDiffOn fun _ h => h)
+  let Q := D ∩ K ⁻¹' B.chart.source
+  have oQ : IsOpen Q := sK.continuousOn.isOpen_inter_preimage oD B.chart.open_source
+  have pq : ((0:ℝ),p) ∈ Q := ⟨pk,B.center⟩
+  have aq : A.chart (0,p) ∈ U := (A.initial p A.center).1 ▸ pU
+  have sb := ((B.smooth.prodMk B.smooth_velocity).comp (sK.mono inter_subset_left)
+    (show MapsTo K Q B.chart.source from fun _ h => h.2))
+  apply geodesic_families_intertwine G H c d hd uc vd iso A.chart.open_source oQ
+    A.center pq (fun q => (A.chart q,A.velocity q)) (fun q => (B.chart (K q),B.velocity (K q)))
+    (A.smooth.prodMk A.smooth_velocity) sb aq A.geodesic
+  · intro q hq
+    exact B.geodesic (K q) hq.2
+  · have az : ∀ᶠ y : Spatial in 𝓝 p, ((0:ℝ),y) ∈ A.chart.source :=
+      (continuous_const.prodMk continuous_id).continuousAt.tendsto (A.chart.open_source.mem_nhds A.center)
+    have bz : ∀ᶠ y : Spatial in 𝓝 p, ((0:ℝ),y) ∈ Q :=
+      (continuous_const.prodMk continuous_id).continuousAt.tendsto (oQ.mem_nhds pq)
+    filter_upwards [mark,az,bz] with y hm ha hb
+    obtain ⟨ai,av⟩ := A.initial y ha
+    obtain ⟨bi,bv⟩ := B.initial (κ y) hb.2
+    change (φ (A.chart (0,y)),fderiv ℝ φ (A.chart (0,y)) (A.velocity (0,y))) =
+      (B.chart (0,κ y),B.velocity (0,κ y))
+    rw [ai,av,bi,bv,hm.1,hm.2]
+
+/-- The resulting product-gauge metrics agree as tensor germs under the
+ordinary spatial transition. Both the differential of the transition and
+the original metric pullback are proved on arbitrary tangent vectors. -/
+theorem CoordinateGeodesicChart.pairing_overlap (A : CoordinateGeodesicChart G c p)
+    (κ : OpenPartialHomeomorph Spatial Spatial) (pk : p ∈ κ.source)
+    (sk : ContDiffOn ℝ ∞ (κ : Spatial → Spatial) κ.source)
+    (B : CoordinateGeodesicChart H d (κ p)) (hd : d ∈ IsManifold.maximalAtlas 𝓘(ℝ,Vec4) ∞ N)
+    {φ : Vec4 → Vec4} {U V : Set Vec4} (uc : U ⊆ c.target) (vd : V ⊆ d.target)
+    (iso : IsLocalIsometry4 ⊤ (metricInChart4 G.toPseudoRiemannianMetric c)
+      (metricInChart4 H.toPseudoRiemannianMetric d) U V φ)
+    (pU : initialSlice p ∈ U) (mark : ∀ᶠ y in 𝓝 p,
+      φ (initialSlice y) = initialSlice (κ y) ∧ fderiv ℝ φ (initialSlice y) (basisVec4 0) = basisVec4 0) :
+    ∀ᶠ q in 𝓝 ((0:ℝ),p), ∀ a b : ST,
+      B.pairing (spatialChange κ q) (fderiv ℝ (spatialChange κ) q a) (fderiv ℝ (spatialChange κ) q b)
+        = A.pairing q a b := by
+  let K := spatialChange (κ : Spatial → Spatial)
+  let D : Set ST := Prod.snd ⁻¹' κ.source
+  have oD : IsOpen D := κ.open_source.preimage continuous_snd
+  have sK : ContDiffOn ℝ ∞ K D := contDiff_fst.contDiffOn.prodMk
+    (sk.comp contDiff_snd.contDiffOn fun _ h => h)
+  have kp : ContDiffAt ℝ ∞ K (0,p) := sK.contDiffAt (oD.mem_nhds pk)
+  have germ : φ ∘ (A.chart : ST → Vec4) =ᶠ[𝓝 ((0:ℝ),p)] (B.chart : ST → Vec4) ∘ K := by
+    filter_upwards [A.intertwines κ pk sk B hd uc vd iso pU mark] with q eq
+    exact congrArg Prod.fst eq
+  have ap : A.chart (0,p) ∈ U := (A.initial p A.center).1 ▸ pU
+  have inU := (A.smooth.contDiffAt (A.chart.open_source.mem_nhds A.center)).continuousAt.tendsto
+    (iso.isOpen_src.mem_nhds ap)
+  have inB := kp.continuousAt.tendsto (B.chart.open_source.mem_nhds B.center)
+  filter_upwards [germ.eventually_nhds, A.chart.open_source.mem_nhds A.center, oD.mem_nhds pk, inU, inB]
+    with q eq ha hk hu hb
+  intro a b
+  have dA := (A.smooth.contDiffAt (A.chart.open_source.mem_nhds ha)).differentiableAt (by simp)
+  have dB := (B.smooth.contDiffAt (B.chart.open_source.mem_nhds hb)).differentiableAt (by simp)
+  have dK := (sK.contDiffAt (oD.mem_nhds hk)).differentiableAt (by simp)
+  have dφ := (iso.contDiff.contDiffAt (iso.isOpen_src.mem_nhds hu)).differentiableAt (by simp)
+  have atq : φ ∘ (A.chart : ST → Vec4) =ᶠ[𝓝 q] (B.chart : ST → Vec4) ∘ K := eq
+  have deriv := atq.fderiv_eq (𝕜 := ℝ)
+  rw [fderiv_comp q dφ dA, fderiv_comp q dB dK] at deriv
+  have jet (r : ST) : fderiv ℝ φ (A.chart q) (fderiv ℝ (A.chart : ST → Vec4) q r) =
+      fderiv ℝ (B.chart : ST → Vec4) (K q) (fderiv ℝ K q r) :=
+    congrArg (fun D : ST →L[ℝ] Vec4 => D r) deriv
+  obtain hp : φ (A.chart q) = B.chart (K q) := atq.self_of_nhds
+  change bilinForm4 (metricInChart4 H.toPseudoRiemannianMetric d (B.chart (K q)))
+      (fderiv ℝ (B.chart : ST → Vec4) (K q) (fderiv ℝ K q a))
+      (fderiv ℝ (B.chart : ST → Vec4) (K q) (fderiv ℝ K q b)) = _
+  rw [←hp,←jet a,←jet b]
+  exact pullbackSym2_4_to_bilinForm4 dφ (iso.pullback_metric _ hu) _ _
+
+end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
+
+namespace TruthMines.VacuumTrappedSurfaces.NormalDevelopment
+variable {S M : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ,Vec3) ∞ S]
+  [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ,Vec4) ∞ M]
+  {G : LorentzianMetric 𝓘(ℝ,Vec4) M}
+
+/-- Along a genuine spacelike marking in an adapted chart, the previously
+constructed geodesics start at that marking with its actual future-choice
+unit normal. The open spacetime neighborhood is restricted to the spatial
+domain on which adaptation holds; no statement outside that patch is made. -/
+theorem normal_exponential_chart (m : EmbeddedDevelopment.SpacelikeMarking G S)
+    {u : OpenPartialHomeomorph S Vec3} {c : OpenPartialHomeomorph M Vec4} {D : Set Vec3}
+    (adapted : EmbeddedDevelopment.SpacelikeMarking.Adapted m u c D) {p : Vec3} (pD : p ∈ D) :
+    ∃ (A : CoordinateGeodesicChart G c p) (O : Set ST), IsOpen O ∧ ((0:ℝ),p) ∈ O ∧
+      O ⊆ A.chart.source ∧ (∀ q ∈ O, q.2 ∈ D) ∧
+      ∀ y, ((0:ℝ),y) ∈ O → let s := u.symm y
+        c (m.map s) = A.chart (0,y) ∧
+          mvfderiv 𝓘(ℝ,Vec4) c (m.map s) (m.normal s) = A.velocity (0,y) := by
+  have init := adapted.ident p pD
+  have inside : initialSlice p ∈ c.target := init.2.2.1 ▸ c.map_source init.2.1
+  obtain ⟨A⟩ := coordinate_time_exponential_chart G c adapted.atlas inside
+  let O : Set ST := A.chart.source ∩ Prod.snd ⁻¹' D
+  refine ⟨A,O,A.chart.open_source.inter (adapted.spatial.preimage continuous_snd),
+    ⟨A.center,pD⟩,inter_subset_left,fun _ h => h.2,?_⟩
+  intro y hy
+  obtain ⟨_,_,place,normal⟩ := adapted.ident y hy.2
+  obtain ⟨pos,vel⟩ := A.initial y hy.1
+  exact ⟨place.trans pos.symm,normal.trans vel.symm⟩
+
 end TruthMines.VacuumTrappedSurfaces.NormalDevelopment
