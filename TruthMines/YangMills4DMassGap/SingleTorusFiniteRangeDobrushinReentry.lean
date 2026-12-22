@@ -46,6 +46,17 @@ Yang–Mills theory:
      trivial-Haar spectral collapse whenever `d_T > 0` at a sub-physical scale;
    - `exists_su2_uniqueVacuum_and_osCorrelator_decay_of_stepwiseBalancedTube_base14` &
      `exists_su2_continuum_osQuotient_twoSidedMassGap_of_stepwiseBalancedTube_base14`.
+4. **Hole A-1 Graded All-Layer Boundary-Mismatch Axial-Gauge Föllmer–Dobrushin Re-Entry,
+   Deep-Tail Perturbation, Certified Rational Remainder Budgets (`Cert-1`..`Cert-4S`), and
+   `f_bulk`-Preserving End-to-End `SU(2)` Re-Entry with Non-Zero Multi-Plaquette Remainder**:
+   - `abs_powTwoWeightDefect_zero_add_tail_sub_le` &
+     `abs_expExpectation_generalAxialSlabGibbsUpdate_sub_le`;
+   - `powTwoWeightDefect_zero_le_of_gradedBoundaryMismatchLinkOscillation` &
+     `powTwoWeightDefect_zero_base14_le_masterGradedBase14Bound`: updates all `1 ≤ t₀ ≤ 12`
+     spatial slab links at `b₀ = 14` (`R = 6`) while keeping `E₀ = E₁ = 0` on spatial (`k = 0`) and
+     span-1 (`k = 1`) clusters and suppressing span-`k ≥ 2` slab-boundary exit by `1 / r^(7 - k)`;
+   - Machine-checked exact-rational remainder certificates `Cert-1`..`Cert-4S` and end-to-end
+     `SU(2)` closure `exists_su2_uniqueVacuum_and_osCorrelator_decay_of_stepwiseBalancedTube_withRemainder_base14`.
 -/
 
 @[expose] public section
@@ -2702,5 +2713,1595 @@ theorem exists_su2_continuum_osQuotient_twoSidedMassGap_of_stepwiseBalancedTube_
     (by decide : 1 ≤ 2) hΛ hδ_mesh hD_min hD_le hv₀_pos hv₀_le1 hB_nn
     βseq hβ_top (fun k => su2ReentryHalfSide (Kseq k)) nseq hn_top
     ha_chain hphys_scale mseq hmesh εseq hε_pos dtseq Sseq Pseq hPseq hvar_lb hdef
+
+/-! ## Section 4: Multi-Range `cosh`-Lyapunov Ratio Bounds, Graded All-Layer Boundary-Mismatch
+    Föllmer–Dobrushin Re-Entry, Certified Rational Remainder Budgets (`Cert-1`..`Cert-4S`), and
+    `f_bulk`-Preserving End-to-End `SU(2)` Closure with Multi-Plaquette Remainders -/
+
+/-- **Universal Multi-Range `coshTimeWeight` Shift Bound**:
+For every slab center `R : ℕ`, temporal range `K_range : ℕ`, decay rate `1 ≤ r`, and integer layers
+`t, t' : ℤ` satisfying `|t' - t| ≤ (K_range : ℤ)`,
+`coshTimeWeight R r t' ≤ r ^ K_range * coshTimeWeight R r t`. -/
+theorem coshTimeWeight_le_pow_mul_of_abs_sub_le
+    (R K_range : ℕ) {r : ℝ} (hr : 1 ≤ r) {t t' : ℤ}
+    (hdist : |t' - t| ≤ (K_range : ℤ)) :
+    coshTimeWeight R r t' ≤ r ^ K_range * coshTimeWeight R r t := by
+  have hr_pos : 0 < r := lt_of_lt_of_le zero_lt_one hr
+  have hr_ne : r ≠ 0 := ne_of_gt hr_pos
+  rcases abs_le.mp hdist with ⟨hlo, hhi⟩
+  unfold coshTimeWeight
+  have h1 : r ^ (t' - (R : ℤ)) ≤ r ^ K_range * r ^ (t - (R : ℤ)) := by
+    calc
+      r ^ (t' - (R : ℤ))
+          ≤ r ^ ((K_range : ℤ) + (t - (R : ℤ))) :=
+            zpow_le_zpow_right₀ hr (by omega)
+      _ = r ^ (K_range : ℤ) * r ^ (t - (R : ℤ)) := zpow_add₀ hr_ne _ _
+      _ = r ^ K_range * r ^ (t - (R : ℤ)) := by rw [zpow_natCast]
+  have h2 : r ^ ((R : ℤ) - t') ≤ r ^ K_range * r ^ ((R : ℤ) - t) := by
+    calc
+      r ^ ((R : ℤ) - t')
+          ≤ r ^ ((K_range : ℤ) + ((R : ℤ) - t)) :=
+            zpow_le_zpow_right₀ hr (by omega)
+      _ = r ^ (K_range : ℤ) * r ^ ((R : ℤ) - t) := zpow_add₀ hr_ne _ _
+      _ = r ^ K_range * r ^ ((R : ℤ) - t) := by rw [zpow_natCast]
+  linarith
+
+/-- **Multi-Range `coshLayerWeight` Ratio Bound on `SlabLink b R`**:
+Whenever two slab links `e, e' : SlabLink b R` lie within temporal distance `≤ K_range` and `1 ≤ r`,
+`coshLayerWeight R r e' ≤ r ^ K_range * coshLayerWeight R r e`. -/
+theorem coshLayerWeight_le_pow_mul_of_abs_sub_le
+    {b : ℕ} (R K_range : ℕ) {r : ℝ} (hr : 1 ≤ r) {e e' : SlabLink b R}
+    (hdist : |(e'.1.1.1.val : ℤ) - (e.1.1.1.val : ℤ)| ≤ (K_range : ℤ)) :
+    coshLayerWeight R r e' ≤ r ^ K_range * coshLayerWeight R r e :=
+  coshTimeWeight_le_pow_mul_of_abs_sub_le R K_range hr hdist
+
+/-- **All-Octave Range-1 Conditional-Detail Wrapping Majorant (`32 ≤ r ⟹ ≤ (1 / 4)^(2^m * 14)`)**:
+At every octave `m : ℕ` (`b_m = 2^m * 14`, slab half-width `R_m = 2^m * 7 - 1`), any range-1
+conditional-detail slab contraction with rate `32 ≤ r` and oscillation `0 ≤ C₀ ≤ 2` satisfies
+`2 * C₀ / r ^ (2 ^ m * 7 - 1) ≤ (1 / 4) ^ (2 ^ m * 14)`. -/
+theorem two_mul_div_pow_two_pow_mul_seven_sub_one_le_quarter_pow
+    {r C₀ : ℝ} (hr : 32 ≤ r) (_hC₀0 : 0 ≤ C₀) (hC₀2 : C₀ ≤ 2) (m : ℕ) :
+    2 * C₀ / r ^ (2 ^ m * 7 - 1) ≤ (1 / 4 : ℝ) ^ (2 ^ m * 14) := by
+  set k : ℕ := 2 ^ m * 7
+  have hk7 : 7 ≤ k := by
+    have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+    dsimp only [k]; omega
+  have hr_pow : (32 : ℝ) ^ (k - 1) ≤ r ^ (k - 1) :=
+    pow_le_pow_left₀ (by norm_num) hr (k - 1)
+  have h2_ge : (64 : ℝ) ≤ (2 : ℝ) ^ (k - 1) := by
+    calc
+      (64 : ℝ) = (2 : ℝ) ^ 6 := by norm_num
+      _ ≤ (2 : ℝ) ^ (k - 1) := pow_le_pow_right₀ (by norm_num) (by omega)
+  have h32_eq : (32 : ℝ) ^ (k - 1) = (2 : ℝ) ^ (k - 1) * (16 : ℝ) ^ (k - 1) := by
+    rw [← mul_pow]; norm_num
+  have h16_succ : (16 : ℝ) * (16 : ℝ) ^ (k - 1) = (4 : ℝ) ^ (2 ^ m * 14) := by
+    have hk_add : 1 + (k - 1) = k := by omega
+    calc
+      (16 : ℝ) * (16 : ℝ) ^ (k - 1) = (16 : ℝ) ^ (1 + (k - 1)) := by rw [pow_add, pow_one]
+      _ = ((4 : ℝ) ^ 2) ^ k := by rw [hk_add]; norm_num
+      _ = (4 : ℝ) ^ (2 ^ m * 14) := by
+            rw [← pow_mul]; congr 1; dsimp only [k]; ring
+  have hden_ge : 4 * (4 : ℝ) ^ (2 ^ m * 14) ≤ r ^ (k - 1) := by
+    have h16_nn : 0 ≤ (16 : ℝ) ^ (k - 1) := by positivity
+    nlinarith
+  have h4_pos : 0 < (4 : ℝ) ^ (2 ^ m * 14) := by positivity
+  have hr_pos : 0 < r ^ (k - 1) := lt_of_lt_of_le (by positivity) hden_ge
+  rw [one_div, inv_pow, div_le_iff₀ hr_pos]
+  calc
+    2 * C₀ ≤ 4 := by linarith
+    _ = ((4 : ℝ) ^ (2 ^ m * 14))⁻¹ * (4 * (4 : ℝ) ^ (2 ^ m * 14)) := by
+          field_simp [ne_of_gt h4_pos]
+    _ ≤ ((4 : ℝ) ^ (2 ^ m * 14))⁻¹ * r ^ (k - 1) :=
+          mul_le_mul_of_nonneg_left hden_ge (by positivity)
+
+/-- **All-Octave Range-2 Conditional-Detail Wrapping Majorant (`32 ≤ r ⟹ ≤ (1 / 4)^(2^m * 14)`)**:
+At every octave `m : ℕ` (`b_m = 2^m * 14`, slab half-width `R_m = 2^m * 7 - 1`), any range-2
+conditional-detail slab contraction with rate `32 ≤ r` and oscillation `0 ≤ C₀ ≤ 1 / 16` satisfies
+`2 * C₀ / r ^ (2 ^ m * 7 - 2) ≤ (1 / 4) ^ (2 ^ m * 14)`. -/
+theorem two_mul_div_pow_two_pow_mul_seven_sub_two_le_quarter_pow
+    {r C₀ : ℝ} (hr : 32 ≤ r) (_hC₀0 : 0 ≤ C₀) (hC₀16 : C₀ ≤ 1 / 16) (m : ℕ) :
+    2 * C₀ / r ^ (2 ^ m * 7 - 2) ≤ (1 / 4 : ℝ) ^ (2 ^ m * 14) := by
+  set k : ℕ := 2 ^ m * 7
+  have hk7 : 7 ≤ k := by
+    have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+    dsimp only [k]; omega
+  have hr_pow : (32 : ℝ) ^ (k - 2) ≤ r ^ (k - 2) :=
+    pow_le_pow_left₀ (by norm_num) hr (k - 2)
+  have h2_ge : (32 : ℝ) ≤ (2 : ℝ) ^ (k - 2) := by
+    calc
+      (32 : ℝ) = (2 : ℝ) ^ 5 := by norm_num
+      _ ≤ (2 : ℝ) ^ (k - 2) := pow_le_pow_right₀ (by norm_num) (by omega)
+  have h32_eq : (32 : ℝ) ^ (k - 2) = (2 : ℝ) ^ (k - 2) * (16 : ℝ) ^ (k - 2) := by
+    rw [← mul_pow]; norm_num
+  have h16_succ : (256 : ℝ) * (16 : ℝ) ^ (k - 2) = (4 : ℝ) ^ (2 ^ m * 14) := by
+    have hk_add : 2 + (k - 2) = k := by omega
+    calc
+      (256 : ℝ) * (16 : ℝ) ^ (k - 2) = (16 : ℝ) ^ (2 + (k - 2)) := by
+            rw [pow_add]; norm_num
+      _ = ((4 : ℝ) ^ 2) ^ k := by rw [hk_add]; norm_num
+      _ = (4 : ℝ) ^ (2 ^ m * 14) := by
+            rw [← pow_mul]; congr 1; dsimp only [k]; ring
+  have hden_ge : (1 / 8 : ℝ) * (4 : ℝ) ^ (2 ^ m * 14) ≤ r ^ (k - 2) := by
+    have h16_nn : 0 ≤ (16 : ℝ) ^ (k - 2) := by positivity
+    nlinarith
+  have h4_pos : 0 < (4 : ℝ) ^ (2 ^ m * 14) := by positivity
+  have hr_pos : 0 < r ^ (k - 2) := lt_of_lt_of_le (by positivity) hden_ge
+  rw [one_div, inv_pow, div_le_iff₀ hr_pos]
+  calc
+    2 * C₀ ≤ 1 / 8 := by linarith
+    _ = ((4 : ℝ) ^ (2 ^ m * 14))⁻¹ * ((1 / 8 : ℝ) * (4 : ℝ) ^ (2 ^ m * 14)) := by
+          field_simp [ne_of_gt h4_pos]
+    _ ≤ ((4 : ℝ) ^ (2 ^ m * 14))⁻¹ * r ^ (k - 2) :=
+          mul_le_mul_of_nonneg_left hden_ge (by positivity)
+
+
+/-- Every continuous gauge-invariant effective log-action `Γ` on compact `GaugeConfig N L` defines
+an `IsBalancedRGWeight` `U ↦ exp(Γ U)`. -/
+theorem exists_isBalancedRGWeight_exp_of_continuous_gaugeInvariant
+    (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    {Γ : GaugeConfig N L → ℝ} (hΓ_cont : Continuous Γ)
+    (hΓ_gauge : ∀ (g : Site4D L → SUN N) U, Γ (gaugeTransform g U) = Γ U) :
+    ∃ c C : ℝ, IsBalancedRGWeight N L c C (fun U => Real.exp (Γ U)) := by
+  have hne : (Set.univ : Set (GaugeConfig N L)).Nonempty := ⟨fun _ => 1, Set.mem_univ _⟩
+  obtain ⟨u_min, _, hmin⟩ := isCompact_univ.exists_isMinOn hne hΓ_cont.continuousOn
+  obtain ⟨u_max, _, hmax⟩ := isCompact_univ.exists_isMaxOn hne hΓ_cont.continuousOn
+  refine ⟨Real.exp (Γ u_min), Real.exp (Γ u_max), ?_⟩
+  exact
+    { hc_pos := Real.exp_pos _
+      hmeas := (Real.continuous_exp.comp hΓ_cont).measurable
+      hlo := fun U => Real.exp_le_exp.mpr (hmin (Set.mem_univ U))
+      hhi := fun U => Real.exp_le_exp.mpr (hmax (Set.mem_univ U))
+      hgauge := fun g U => congrArg Real.exp (hΓ_gauge g U) }
+
+/-- Uniform perturbation bound `|log Z(Γ + R_tail) - log Z(Γ)| ≤ B` whenever `|R_tail U| ≤ B`. -/
+theorem abs_log_expPartition_add_sub_le
+    (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    {Γ R_tail : GaugeConfig N L → ℝ} (hΓ : Continuous Γ) (hR : Continuous R_tail)
+    {B : ℝ} (hB : 0 ≤ B) (hR_bd : ∀ U, |R_tail U| ≤ B) :
+    |Real.log (expPartition N L (fun U => Γ U + R_tail U)) -
+      Real.log (expPartition N L Γ)| ≤ B := by
+  have _ := hB
+  have hZ_pos : 0 < expPartition N L Γ := expPartition_pos N L hΓ
+  have hZR_pos : 0 < expPartition N L (fun U => Γ U + R_tail U) :=
+    expPartition_pos N L (hΓ.add hR)
+  have hw_int : Integrable (fun U => Real.exp (Γ U)) (configHaar N L) :=
+    (Real.continuous_exp.comp hΓ).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hwR_int : Integrable (fun U => Real.exp (Γ U + R_tail U)) (configHaar N L) :=
+    (Real.continuous_exp.comp (hΓ.add hR)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hlo : Real.exp (-B) * expPartition N L Γ ≤
+      expPartition N L (fun U => Γ U + R_tail U) := by
+    unfold expPartition
+    rw [← integral_const_mul]
+    refine integral_mono (hw_int.const_mul _) hwR_int fun U => ?_
+    rw [← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp (hR_bd U)).1])
+  have hhi : expPartition N L (fun U => Γ U + R_tail U) ≤
+      Real.exp B * expPartition N L Γ := by
+    unfold expPartition
+    rw [← integral_const_mul]
+    refine integral_mono hwR_int (hw_int.const_mul _) fun U => ?_
+    rw [← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp (hR_bd U)).2])
+  have hlog_lo := Real.log_le_log (mul_pos (Real.exp_pos _) hZ_pos) hlo
+  have hlog_hi := Real.log_le_log hZR_pos hhi
+  rw [Real.log_mul (ne_of_gt (Real.exp_pos _)) (ne_of_gt hZ_pos), Real.log_exp] at hlog_lo hlog_hi
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- **Deep-Tail Perturbation Bound for `powTwoWeightDefect` (`R_{0, ≥ 7}^•`)**:
+If `|R_half U| ≤ 8 * b⁴ * ε_tail` on `halfTorusDim b` and `|R_iso U| ≤ 16 * b⁴ * ε_tail` on
+`isoDoubleTorusDim b` (`0 ≤ ε_tail`), then adding `(R_half, R_iso)` shifts
+`powTwoWeightDefect N b 0` by at most `16 * b⁴ * ε_tail`. -/
+theorem abs_powTwoWeightDefect_zero_add_tail_sub_le
+    (N b : ℕ) [NeZero b]
+    {Γ_half R_half : GaugeConfig N (halfTorusDim b) → ℝ}
+    {Γ_iso R_iso : GaugeConfig N (isoDoubleTorusDim b) → ℝ}
+    (hΓh : Continuous Γ_half) (hRh : Continuous R_half)
+    (hΓi : Continuous Γ_iso) (hRi : Continuous R_iso)
+    {ε_tail : ℝ} (hε : 0 ≤ ε_tail)
+    (hRh_bd : ∀ U, |R_half U| ≤ 8 * (b : ℝ) ^ 4 * ε_tail)
+    (hRi_bd : ∀ U, |R_iso U| ≤ 16 * (b : ℝ) ^ 4 * ε_tail) :
+    |powTwoWeightDefect N b 0
+        (fun U => Real.exp (Γ_half U + R_half U))
+        (fun U => Real.exp (Γ_iso U + R_iso U)) -
+      powTwoWeightDefect N b 0
+        (fun U => Real.exp (Γ_half U))
+        (fun U => Real.exp (Γ_iso U))| ≤
+      16 * (b : ℝ) ^ 4 * ε_tail := by
+  have h1 := abs_log_expPartition_add_sub_le N (halfTorusDim b) hΓh hRh
+    (by positivity : 0 ≤ 8 * (b : ℝ) ^ 4 * ε_tail) hRh_bd
+  have h2 := abs_log_expPartition_add_sub_le N (isoDoubleTorusDim b) hΓi hRi
+    (by positivity : 0 ≤ 16 * (b : ℝ) ^ 4 * ε_tail) hRi_bd
+  have hp1 : powTwoWeightDefect N b 0
+      (fun U => Real.exp (Γ_half U + R_half U))
+      (fun U => Real.exp (Γ_iso U + R_iso U)) =
+      Real.log (expPartition N (halfTorusDim b) (fun U => Γ_half U + R_half U)) -
+        (1 / 2 : ℝ) * Real.log (expPartition N (isoDoubleTorusDim b) (fun U => Γ_iso U + R_iso U)) := rfl
+  have hp2 : powTwoWeightDefect N b 0
+      (fun U => Real.exp (Γ_half U))
+      (fun U => Real.exp (Γ_iso U)) =
+      Real.log (expPartition N (halfTorusDim b) Γ_half) -
+        (1 / 2 : ℝ) * Real.log (expPartition N (isoDoubleTorusDim b) Γ_iso) := rfl
+  rw [hp1, hp2]
+  set Lh1 := Real.log (expPartition N (halfTorusDim b) (fun U => Γ_half U + R_half U))
+  set Lh0 := Real.log (expPartition N (halfTorusDim b) Γ_half)
+  set Li1 := Real.log (expPartition N (isoDoubleTorusDim b) (fun U => Γ_iso U + R_iso U))
+  set Li0 := Real.log (expPartition N (isoDoubleTorusDim b) Γ_iso)
+  have hrew : (Lh1 - (1 / 2 : ℝ) * Li1) - (Lh0 - (1 / 2 : ℝ) * Li0) =
+      (Lh1 - Lh0) - (1 / 2 : ℝ) * (Li1 - Li0) := by ring
+  rw [hrew]
+  refine le_trans (abs_sub _ _) ?_
+  rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+  linarith
+
+section GradedBoundaryMismatchDobrushin
+open Classical
+
+private theorem continuous_configUpdate_uncurry_local {N : ℕ} {L : Fin 4 → ℕ} (eL : Link4D L) :
+    Continuous (fun q : GaugeConfig N L × SUN N => Function.update q.1 eL q.2) := by
+  refine continuous_pi fun e => ?_
+  by_cases he : e = eL
+  · subst he; simp only [Function.update_self]; exact continuous_snd
+  · simp only [Function.update_of_ne he]; exact (continuous_apply e).comp continuous_fst
+
+/-- **Approximate Torus Stationarity Under Slab-Boundary Exit Half-Oscillation `η`**:
+On `L = vec4Dim L0 (2b) (2b) (2b)` (`2R + 2 ≤ L0`), if `Γ` is continuous and gauge-invariant, `e₀`
+is a spatial slab link (`e₀.1.2 ≠ 0`), `0 ≤ s ≤ 1`, and the slab-exiting remainder `Γ - Φloc`
+along `e₀` on axial-gauge-fixed configurations has oscillation `≤ 2 * η` (`0 ≤ η`), then
+`generalAxialSlabGibbsUpdate N (s • Φloc) e₀` shifts `expExpectation N L (s • Γ)` by at most
+`Real.tanh (η / 2) * coordOsc (F ∘ axialExtend) e₀`. -/
+theorem abs_expExpectation_generalAxialSlabGibbsUpdate_sub_le
+    (N : ℕ) {b R L0 : ℕ} [NeZero b] [NeZero L0]
+    (hL0 : 2 * R + 2 ≤ L0) {s η : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (hη : 0 ≤ η)
+    {Γ : GaugeConfig N (vec4Dim L0 (2 * b) (2 * b) (2 * b)) → ℝ}
+    (hΓ_cont : Continuous Γ)
+    (hΓ_gauge : ∀ (g : Site4D (vec4Dim L0 (2 * b) (2 * b) (2 * b)) → SUN N) U,
+      Γ (gaugeTransform g U) = Γ U)
+    {e₀ : SlabLink b R} (hsp : e₀.1.2 ≠ 0)
+    {Φloc : SlabConfig N b R → ℝ} (hΦ : Continuous Φloc)
+    (hloc_osc : ∀ (V : GaugeConfig N (vec4Dim L0 (2 * b) (2 * b) (2 * b))),
+      axialExtend (restrictToSlab (R := R) L0 V) = restrictToSlab (R := R) L0 V →
+      ∀ h₁ h₂ : SUN N,
+        |(Γ (Function.update V (embedSlabLink L0 e₀) h₁) -
+            Φloc (Function.update (restrictToSlab (R := R) L0 V) e₀ h₁)) -
+          (Γ (Function.update V (embedSlabLink L0 e₀) h₂) -
+            Φloc (Function.update (restrictToSlab (R := R) L0 V) e₀ h₂))| ≤ 2 * η)
+    {F : SlabConfig N b R → ℝ} (hF : Continuous F) :
+    let L := vec4Dim L0 (2 * b) (2 * b) (2 * b)
+    |expExpectation N L (fun U => s * Γ U)
+        (fun U => generalAxialSlabGibbsUpdate N (fun u => s * Φloc u) e₀ F
+          (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U))) -
+      expExpectation N L (fun U => s * Γ U)
+        (fun U => (F ∘ axialExtend) (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U)))| ≤
+      Real.tanh (η / 2) * coordOsc (F ∘ axialExtend) e₀ := by
+  intro L
+  let Φs : SlabConfig N b R → ℝ := fun u => s * Φloc u
+  have hΦs : Continuous Φs := continuous_const.mul hΦ
+  let G : SlabConfig N b R → ℝ := F ∘ axialExtend
+  have hG : Continuous G := hF.comp continuous_axialExtend
+  let eL : Link4D L := embedSlabLink L0 e₀
+  have heL_sp : eL.2 ≠ 0 := hsp
+  have hrestrict_upd : ∀ (V : GaugeConfig N L) (h : SUN N),
+      restrictToSlab (R := R) L0 (Function.update V eL h) =
+        Function.update (restrictToSlab (R := R) L0 V) e₀ h := by
+    intro V h
+    funext e
+    unfold restrictToSlab
+    by_cases he : e = e₀
+    · subst he; simp [eL, Function.update_self]
+    · have hne : embedSlabLink L0 e ≠ eL := fun hh => he (embedSlabLink_injective hL0 hh)
+      simp [Function.update_of_ne he, Function.update_of_ne hne]
+  have hhaar_bi : ∀ (φ : SUN N → ℝ) (a b_inv : SUN N),
+      (∫ h : SUN N, φ (a * h * b_inv) ∂(sunHaar N)) = ∫ h : SUN N, φ h ∂(sunHaar N) := by
+    intro φ a b_inv
+    have h1 : (fun h : SUN N => φ (a * h * b_inv)) =
+        fun h => (fun x => φ (a * x)) (h * b_inv) := by
+      funext h; dsimp only; rw [mul_assoc]
+    rw [h1, integral_mul_right_eq_self (μ := sunHaar N) (fun x => φ (a * x)) b_inv,
+      integral_mul_left_eq_self (μ := sunHaar N) φ a]
+  have hupd_self : ∀ (v : SlabConfig N b R) (h : SUN N),
+      generalSlabGibbsUpdate N Φs e₀ G (Function.update v e₀ h) =
+        generalSlabGibbsUpdate N Φs e₀ G v := by
+    intro v h
+    unfold generalSlabGibbsUpdate generalSlabLocalWeight
+    have h1 : ∀ g : SUN N,
+        Function.update (Function.update v e₀ h) e₀ g = Function.update v e₀ g :=
+      fun g => by funext e; by_cases he : e = e₀ <;> simp [he]
+    simp_rw [h1]
+  have hW_cont : Continuous (fun U : GaugeConfig N L => Real.exp (s * Γ U)) :=
+    Real.continuous_exp.comp (continuous_const.mul hΓ_cont)
+  have hLHS_c : Continuous (fun U : GaugeConfig N L =>
+      generalAxialSlabGibbsUpdate N Φs e₀ F
+        (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U))) :=
+    (continuous_generalAxialSlabGibbsUpdate N hΦs e₀ hF).comp
+      ((continuous_restrictToSlab L0).comp (continuous_axialGaugeFixed L0))
+  have hRHS_c : Continuous (fun U : GaugeConfig N L =>
+      G (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U))) :=
+    hG.comp ((continuous_restrictToSlab L0).comp (continuous_axialGaugeFixed L0))
+  set Z : ℝ := expPartition N L (fun U => s * Γ U)
+  have hZ_pos : 0 < Z := expPartition_pos N L (continuous_const.mul hΓ_cont)
+  let innerLHS : GaugeConfig N L → ℝ := fun U =>
+    ∫ h : SUN N,
+      generalAxialSlabGibbsUpdate N Φs e₀ F
+        (restrictToSlab (R := R) L0 (axialGaugeFixed L0 (Function.update U eL h))) *
+        Real.exp (s * Γ (Function.update U eL h)) ∂(sunHaar N)
+  let innerRHS : GaugeConfig N L → ℝ := fun U =>
+    ∫ h : SUN N,
+      G (restrictToSlab (R := R) L0 (axialGaugeFixed L0 (Function.update U eL h))) *
+        Real.exp (s * Γ (Function.update U eL h)) ∂(sunHaar N)
+  let innerZ : GaugeConfig N L → ℝ := fun U =>
+    ∫ h : SUN N, Real.exp (s * Γ (Function.update U eL h)) ∂(sunHaar N)
+  have hinnerLHS_c : Continuous innerLHS := by
+    have hc := continuous_parametric_integral_of_continuous (μ := sunHaar N)
+      (f := fun U h =>
+        generalAxialSlabGibbsUpdate N Φs e₀ F
+          (restrictToSlab (R := R) L0 (axialGaugeFixed L0 (Function.update U eL h))) *
+          Real.exp (s * Γ (Function.update U eL h)))
+      ((hLHS_c.mul hW_cont).comp (continuous_configUpdate_uncurry_local eL))
+      (s := Set.univ) isCompact_univ
+    simpa only [Measure.restrict_univ] using hc
+  have hinnerRHS_c : Continuous innerRHS := by
+    have hc := continuous_parametric_integral_of_continuous (μ := sunHaar N)
+      (f := fun U h =>
+        G (restrictToSlab (R := R) L0 (axialGaugeFixed L0 (Function.update U eL h))) *
+          Real.exp (s * Γ (Function.update U eL h)))
+      ((hRHS_c.mul hW_cont).comp (continuous_configUpdate_uncurry_local eL))
+      (s := Set.univ) isCompact_univ
+    simpa only [Measure.restrict_univ] using hc
+  have hinnerZ_c : Continuous innerZ := by
+    have hc := continuous_parametric_integral_of_continuous (μ := sunHaar N)
+      (f := fun U h => Real.exp (s * Γ (Function.update U eL h)))
+      (hW_cont.comp (continuous_configUpdate_uncurry_local eL))
+      (s := Set.univ) isCompact_univ
+    simpa only [Measure.restrict_univ] using hc
+  have hZ_eq : (∫ U : GaugeConfig N L, innerZ U ∂(configHaar N L)) = Z := by
+    dsimp only [Z, expPartition, innerZ]
+    exact (integral_configHaar_eq_integral_update eL
+      (Φ := fun U => Real.exp (s * Γ U)) hW_cont).symm
+  have hpt_bound : ∀ U : GaugeConfig N L,
+      |innerLHS U - innerRHS U| ≤
+        (Real.tanh (η / 2) * coordOsc G e₀) * innerZ U := by
+    intro U
+    set V : GaugeConfig N L := axialGaugeFixed L0 U
+    set v : SlabConfig N b R := restrictToSlab (R := R) L0 V
+    have hv_ax : axialExtend v = v := axialExtend_restrictToSlab_axialGaugeFixed hL0 U
+    let a : SUN N := axialGaugeMap L0 U eL.1
+    let b_inv : SUN N := (axialGaugeMap L0 U (shiftSite eL.1 eL.2))⁻¹
+    have hbw_U : ∀ h : SUN N,
+        Real.exp (s * Γ (Function.update U eL h)) =
+          Real.exp (s * Γ (Function.update V eL (a * h * b_inv))) := by
+      intro h
+      have hgi : Γ (Function.update U eL h) = Γ (axialGaugeFixed L0 (Function.update U eL h)) := by
+        unfold axialGaugeFixed
+        exact (hΓ_gauge _ _).symm
+      rw [hgi, axialGaugeFixed_update_of_ne_zero U heL_sp h]
+    have hlhs_bi : innerLHS U =
+        ∫ h' : SUN N,
+          generalSlabGibbsUpdate N Φs e₀ G (Function.update v e₀ h') *
+            Real.exp (s * Γ (Function.update V eL h')) ∂(sunHaar N) := by
+      dsimp only [innerLHS]
+      have hpt : (fun h : SUN N =>
+          generalAxialSlabGibbsUpdate N Φs e₀ F
+            (restrictToSlab (R := R) L0 (axialGaugeFixed L0 (Function.update U eL h))) *
+            Real.exp (s * Γ (Function.update U eL h))) =
+          fun h => (fun h' : SUN N =>
+            generalSlabGibbsUpdate N Φs e₀ G (Function.update v e₀ h') *
+              Real.exp (s * Γ (Function.update V eL h'))) (a * h * b_inv) := by
+        funext h
+        unfold generalAxialSlabGibbsUpdate
+        rw [axialExtend_restrictToSlab_axialGaugeFixed hL0 (Function.update U eL h),
+          axialGaugeFixed_update_of_ne_zero U heL_sp h, hrestrict_upd, hbw_U]
+      rw [hpt]
+      exact hhaar_bi (fun h' : SUN N =>
+        generalSlabGibbsUpdate N Φs e₀ G (Function.update v e₀ h') *
+          Real.exp (s * Γ (Function.update V eL h'))) a b_inv
+    have hrhs_bi : innerRHS U =
+        ∫ h' : SUN N,
+          G (Function.update v e₀ h') *
+            Real.exp (s * Γ (Function.update V eL h')) ∂(sunHaar N) := by
+      dsimp only [innerRHS]
+      have hpt : (fun h : SUN N =>
+          G (restrictToSlab (R := R) L0 (axialGaugeFixed L0 (Function.update U eL h))) *
+            Real.exp (s * Γ (Function.update U eL h))) =
+          fun h => (fun h' : SUN N =>
+            G (Function.update v e₀ h') *
+              Real.exp (s * Γ (Function.update V eL h'))) (a * h * b_inv) := by
+        funext h
+        rw [axialGaugeFixed_update_of_ne_zero U heL_sp h, hrestrict_upd, hbw_U]
+      rw [hpt]
+      exact hhaar_bi (fun h' : SUN N =>
+        G (Function.update v e₀ h') * Real.exp (s * Γ (Function.update V eL h'))) a b_inv
+    have hz_bi : innerZ U =
+        ∫ h' : SUN N, Real.exp (s * Γ (Function.update V eL h')) ∂(sunHaar N) := by
+      dsimp only [innerZ]
+      have hpt : (fun h : SUN N => Real.exp (s * Γ (Function.update U eL h))) =
+          fun h => (fun h' : SUN N => Real.exp (s * Γ (Function.update V eL h'))) (a * h * b_inv) :=
+        funext hbw_U
+      rw [hpt]
+      exact hhaar_bi (fun h' : SUN N => Real.exp (s * Γ (Function.update V eL h'))) a b_inv
+    rw [hlhs_bi, hrhs_bi, hz_bi]
+    let w_full : SUN N → ℝ := fun h' => Real.exp (s * Γ (Function.update V eL h'))
+    let w_slab : SUN N → ℝ := fun h' => generalSlabLocalWeight Φs e₀ v h'
+    let fG : SUN N → ℝ := fun h' => G (Function.update v e₀ h')
+    have hV_upd_c : Continuous (fun h' : SUN N => Function.update V eL h') := by
+      refine continuous_pi fun e => ?_
+      by_cases he : e = eL
+      · subst he; simp only [Function.update_self]; exact continuous_id
+      · simp only [Function.update_of_ne he]; exact continuous_const
+    have hΓV_c : Continuous (fun h' : SUN N => Γ (Function.update V eL h')) :=
+      hΓ_cont.comp hV_upd_c
+    have hw_full_c : Continuous w_full :=
+      Real.continuous_exp.comp (continuous_const.mul hΓV_c)
+    have hw_slab_c : Continuous w_slab := continuous_generalSlabLocalWeight_right hΦs e₀ v
+    have hfG_c : Continuous fG := continuous_comp_slabUpdate_right hG e₀ v
+    have hne_U : (Set.univ : Set (SUN N)).Nonempty := ⟨1, Set.mem_univ 1⟩
+    obtain ⟨hm, _, hhm⟩ := isCompact_univ.exists_isMinOn hne_U hw_full_c.continuousOn
+    have hZf_pos : 0 < ∫ h' : SUN N, w_full h' ∂(sunHaar N) := by
+      have hle : (∫ _h' : SUN N, w_full hm ∂(sunHaar N)) ≤
+          ∫ h' : SUN N, w_full h' ∂(sunHaar N) :=
+        integral_mono (integrable_const _)
+          (hw_full_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+          (fun h' => hhm (Set.mem_univ h'))
+      have hc : (∫ _h' : SUN N, w_full hm ∂(sunHaar N)) = w_full hm := by
+        simp [Measure.real, measure_univ]
+      exact lt_of_lt_of_le (Real.exp_pos _) (hc ▸ hle)
+    have hlhs_const :
+        (∫ h' : SUN N, generalSlabGibbsUpdate N Φs e₀ G (Function.update v e₀ h') *
+            w_full h' ∂(sunHaar N)) =
+          generalSlabGibbsUpdate N Φs e₀ G v * (∫ h' : SUN N, w_full h' ∂(sunHaar N)) := by
+      have h1 : (fun h' : SUN N =>
+          generalSlabGibbsUpdate N Φs e₀ G (Function.update v e₀ h') * w_full h') =
+          fun h' => generalSlabGibbsUpdate N Φs e₀ G v * w_full h' := by
+        funext h'; rw [hupd_self]
+      rw [h1, integral_const_mul]
+    have hrhs_div :
+        (∫ h' : SUN N, fG h' * w_full h' ∂(sunHaar N)) =
+          ((∫ h' : SUN N, fG h' * w_full h' ∂(sunHaar N)) /
+            (∫ h' : SUN N, w_full h' ∂(sunHaar N))) *
+          (∫ h' : SUN N, w_full h' ∂(sunHaar N)) :=
+      (div_mul_cancel₀ _ (ne_of_gt hZf_pos)).symm
+    change |(∫ h' : SUN N, generalSlabGibbsUpdate N Φs e₀ G (Function.update v e₀ h') *
+          w_full h' ∂(sunHaar N)) -
+        (∫ h' : SUN N, fG h' * w_full h' ∂(sunHaar N))| ≤
+      (Real.tanh (η / 2) * coordOsc G e₀) * (∫ h' : SUN N, w_full h' ∂(sunHaar N))
+    rw [hlhs_const, hrhs_div, ← sub_mul, abs_mul, abs_of_pos hZf_pos]
+    refine mul_le_mul_of_nonneg_right ?_ (le_of_lt hZf_pos)
+    let Δ : SUN N → ℝ := fun h' =>
+      s * (Γ (Function.update V eL h') - Φloc (Function.update v e₀ h'))
+    have hΔ_c : Continuous Δ :=
+      continuous_const.mul (hΓV_c.sub (continuous_comp_slabUpdate_right hΦ e₀ v))
+    obtain ⟨h_max, _, hh_max⟩ := isCompact_univ.exists_isMaxOn hne_U hΔ_c.continuousOn
+    obtain ⟨h_min, _, hh_min⟩ := isCompact_univ.exists_isMinOn hne_U hΔ_c.continuousOn
+    have hΔ_span : Δ h_max - Δ h_min ≤ 2 * η := by
+      have hfac : Δ h_max - Δ h_min =
+          s * ((Γ (Function.update V eL h_max) - Φloc (Function.update v e₀ h_max)) -
+            (Γ (Function.update V eL h_min) - Φloc (Function.update v e₀ h_min))) := by
+        dsimp only [Δ]; ring
+      refine le_trans (le_abs_self _) ?_
+      rw [hfac, abs_mul, abs_of_nonneg hs0]
+      calc
+        s * |_ - _| ≤ 1 * (2 * η) :=
+          mul_le_mul hs1 (hloc_osc V hv_ax h_max h_min) (abs_nonneg _) zero_le_one
+        _ = 2 * η := one_mul _
+    set c_mid : ℝ := (Δ h_max + Δ h_min) / 2
+    let w_full' : SUN N → ℝ := fun h' => Real.exp (-c_mid) * w_full h'
+    have hw_full'_c : Continuous w_full' := continuous_const.mul hw_full_c
+    have havg_eq :
+        (∫ h' : SUN N, fG h' * w_full' h' ∂(sunHaar N)) /
+          (∫ h' : SUN N, w_full' h' ∂(sunHaar N)) =
+        (∫ h' : SUN N, fG h' * w_full h' ∂(sunHaar N)) /
+          (∫ h' : SUN N, w_full h' ∂(sunHaar N)) := by
+      have hnum_eq : (fun h' : SUN N => fG h' * w_full' h') =
+          fun h' => Real.exp (-c_mid) * (fG h' * w_full h') := by
+        funext h'; dsimp only [w_full']; ring
+      rw [hnum_eq, integral_const_mul, show (∫ h' : SUN N, w_full' h' ∂(sunHaar N)) =
+        Real.exp (-c_mid) * (∫ h' : SUN N, w_full h' ∂(sunHaar N)) from integral_const_mul _ _,
+        mul_div_mul_left _ _ (ne_of_gt (Real.exp_pos (-c_mid)))]
+    have hw_ratio : ∀ h' : SUN N,
+        Real.exp (-2 * (η / 2)) * w_slab h' ≤ w_full' h' ∧
+          w_full' h' ≤ Real.exp (2 * (η / 2)) * w_slab h' := by
+      intro h'
+      have hlo_h : Δ h_min ≤ Δ h' := hh_min (Set.mem_univ h')
+      have hhi_h : Δ h' ≤ Δ h_max := hh_max (Set.mem_univ h')
+      have hId : w_full' h' = Real.exp (Δ h' - c_mid) * w_slab h' := by
+        dsimp only [w_full', w_full, w_slab, generalSlabLocalWeight, Φs, Δ]
+        rw [← Real.exp_add, ← Real.exp_add]
+        congr 1; ring
+      rw [hId]
+      have hw_nn : 0 ≤ w_slab h' := le_of_lt (generalSlabLocalWeight_pos Φs e₀ v h')
+      exact ⟨mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by dsimp only [c_mid]; linarith)) hw_nn,
+        mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by dsimp only [c_mid]; linarith)) hw_nn⟩
+    obtain ⟨g_min, _, hg_min⟩ := isCompact_univ.exists_isMinOn hne_U hfG_c.continuousOn
+    set m_f : ℝ := fG g_min
+    set M_f : ℝ := m_f + coordOsc G e₀
+    have hfG_lo : ∀ h' : SUN N, m_f ≤ fG h' := fun h' => hg_min (Set.mem_univ h')
+    have hfG_hi : ∀ h' : SUN N, fG h' ≤ M_f := by
+      intro h'
+      dsimp only [M_f, m_f, fG]
+      have hidem : Function.update (Function.update v e₀ g_min) e₀ h' = Function.update v e₀ h' := by
+        funext e; by_cases he : e = e₀ <;> simp [he]
+      have hosc := abs_sub_update_le_coordOsc hG (Function.update v e₀ g_min) e₀ h'
+      rw [hidem] at hosc
+      linarith [le_abs_self (G (Function.update v e₀ h') - G (Function.update v e₀ g_min))]
+    rw [← havg_eq, abs_sub_comm]
+    unfold generalSlabGibbsUpdate
+    have hbw := abs_boltzmannWeightedAvg_sub_le_tanh (sunHaar N)
+      hfG_c hw_full'_c hw_slab_c (by linarith : 0 ≤ η / 2) hfG_lo hfG_hi
+      (fun h' => generalSlabLocalWeight_pos Φs e₀ v h')
+      (fun h' => (hw_ratio h').1) (fun h' => (hw_ratio h').2)
+    have hdiff_Mm : M_f - m_f = coordOsc G e₀ := by dsimp only [M_f]; ring
+    rwa [hdiff_Mm] at hbw
+  have hexp_diff :
+      expExpectation N L (fun U => s * Γ U)
+        (fun U => generalAxialSlabGibbsUpdate N Φs e₀ F
+          (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U))) -
+      expExpectation N L (fun U => s * Γ U)
+        (fun U => G (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U))) =
+      (∫ U : GaugeConfig N L, (innerLHS U - innerRHS U) ∂(configHaar N L)) / Z := by
+    unfold expExpectation
+    change (_ / Z) - (_ / Z) = _
+    rw [← sub_div]
+    congr 1
+    rw [integral_configHaar_eq_integral_update eL
+        (Φ := fun U => generalAxialSlabGibbsUpdate N Φs e₀ F
+          (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U)) * Real.exp (s * Γ U))
+        (hLHS_c.mul hW_cont),
+      integral_configHaar_eq_integral_update eL
+        (Φ := fun U => G (restrictToSlab (R := R) L0 (axialGaugeFixed L0 U)) *
+          Real.exp (s * Γ U))
+        (hRHS_c.mul hW_cont)]
+    exact (integral_sub
+      (hinnerLHS_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+      (hinnerRHS_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))).symm
+  rw [hexp_diff, abs_div, abs_of_pos hZ_pos, div_le_iff₀ hZ_pos]
+  calc
+    |∫ U : GaugeConfig N L, (innerLHS U - innerRHS U) ∂(configHaar N L)|
+        ≤ ∫ U : GaugeConfig N L, |innerLHS U - innerRHS U| ∂(configHaar N L) := by
+          simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm
+            (fun U : GaugeConfig N L => innerLHS U - innerRHS U)
+    _ ≤ ∫ U : GaugeConfig N L,
+          (Real.tanh (η / 2) * coordOsc G e₀) * innerZ U ∂(configHaar N L) := by
+          refine integral_mono
+            (((hinnerLHS_c.sub hinnerRHS_c).abs).integrable_of_hasCompactSupport
+              (HasCompactSupport.of_compactSpace _))
+            ((continuous_const.mul hinnerZ_c).integrable_of_hasCompactSupport
+              (HasCompactSupport.of_compactSpace _))
+            hpt_bound
+    _ = (Real.tanh (η / 2) * coordOsc G e₀) * Z := by
+          rw [integral_const_mul, hZ_eq]
+
+/-- **All-Layer (`1 ≤ t₀ ≤ 2R`) Slab Expectation Comparison Under Graded Boundary-Exit Mismatch**:
+Updating all interior spatial slab links `isRangeInteriorSlabLink R 1 e₀ = true` under `cosh`
+contraction `ρ < 1` with boundary-exit half-oscillation `η_exit e₀` satisfying
+`Real.tanh (η_exit e₀ / 2) ≤ M_exit * coshLayerWeight R r e₀` yields
+`|\langle Φ₀ 
+angle_{half, s Γ_half} - \langle Φ₀ 
+angle_{iso, s Γ_iso}| ≤
+  2 * C₀ / r^R + 2 * (C₀ / (1 - ρ)) * M_exit`. -/
+theorem abs_expExpectation_slabDiff_le_of_boundaryMismatchLinkOscillation
+    (N b R : ℕ) [NeZero b] (hR1 : 1 ≤ R) (h2R : 2 * R + 2 ≤ b)
+    {r ρ C₀ M_exit s : ℝ} (hr : 1 ≤ r) (hρ : ρ < 1)
+    (hC₀_nn : 0 ≤ C₀) (hM_exit_nn : 0 ≤ M_exit)
+    (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
+    {Γ_half : GaugeConfig N (halfTorusDim b) → ℝ}
+    {Γ_iso : GaugeConfig N (isoDoubleTorusDim b) → ℝ}
+    (hΓh_cont : Continuous Γ_half) (hΓi_cont : Continuous Γ_iso)
+    (hΓh_gauge : ∀ (g : Site4D (halfTorusDim b) → SUN N) U,
+      Γ_half (gaugeTransform g U) = Γ_half U)
+    (hΓi_gauge : ∀ (g : Site4D (isoDoubleTorusDim b) → SUN N) U,
+      Γ_iso (gaugeTransform g U) = Γ_iso U)
+    (locAct : SlabLink b R → SlabConfig N b R → ℝ)
+    (hloc_cont : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true → Continuous (locAct e₀))
+    (η_exit : SlabLink b R → ℝ)
+    (hη_nn : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true → 0 ≤ η_exit e₀)
+    (hη_ratio : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      Real.tanh (η_exit e₀ / 2) ≤ M_exit * coshLayerWeight R r e₀)
+    (hloc_half : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      ∀ (V : GaugeConfig N (halfTorusDim b)),
+        axialExtend (restrictToSlab (R := R) b V) =
+          restrictToSlab (R := R) b V → ∀ h₁ h₂ : SUN N,
+        |(Γ_half (Function.update V (embedSlabLink b e₀) h₁) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) b V) e₀ h₁)) -
+          (Γ_half (Function.update V (embedSlabLink b e₀) h₂) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) b V) e₀ h₂))| ≤ 2 * η_exit e₀)
+    (hloc_iso : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      ∀ (V : GaugeConfig N (isoDoubleTorusDim b)),
+        axialExtend (restrictToSlab (R := R) (2 * b) V) =
+          restrictToSlab (R := R) (2 * b) V → ∀ h₁ h₂ : SUN N,
+        |(Γ_iso (Function.update V (embedSlabLink (2 * b) e₀) h₁) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) (2 * b) V) e₀ h₁)) -
+          (Γ_iso (Function.update V (embedSlabLink (2 * b) e₀) h₂) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) (2 * b) V) e₀ h₂))| ≤ 2 * η_exit e₀)
+    (κ : SlabLink b R → SlabLink b R → ℝ)
+    (hκ_nn : ∀ e₀ e', 0 ≤ κ e₀ e')
+    (hcross : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      ∀ e' : SlabLink b R, e' ≠ e₀ → e'.1.2 ≠ 0 →
+        ∀ (u : SlabConfig N b R), axialExtend u = u → ∀ (h₁ h₂ g' : SUN N),
+          |(locAct e₀ (Function.update u e₀ h₁) - locAct e₀ (Function.update u e₀ h₂)) -
+            (locAct e₀ (Function.update (Function.update u e' g') e₀ h₁) -
+              locAct e₀ (Function.update (Function.update u e' g') e₀ h₂))| ≤ 4 * κ e₀ e')
+    (hdob : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      (∑ e' ∈ (Finset.univ.erase e₀).filter (fun e' => e'.1.2 ≠ 0),
+        coshLayerWeight R r e' * Real.tanh (κ e₀ e')) ≤
+      ρ * coshLayerWeight R r e₀)
+    {Φ₀ : SlabConfig N b R → ℝ} (hΦ₀_cont : Continuous Φ₀)
+    (hΦ₀_init : weightedAxialCoshOsc r (Φ₀ ∘ axialExtend) ≤ C₀) :
+    |expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+        (fun U => (Φ₀ ∘ axialExtend) (restrictToSlab (R := R) b (axialGaugeFixed b U))) -
+      expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+        (fun U => (Φ₀ ∘ axialExtend)
+          (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U)))| ≤
+      2 * C₀ / r ^ R + 2 * (C₀ / (1 - ρ)) * M_exit := by
+  have hr_pos : 0 < r := lt_of_lt_of_le zero_lt_one hr
+  have h2R_2b : 2 * R + 2 ≤ 2 * b := by omega
+  let G0 : SlabConfig N b R → ℝ := Φ₀ ∘ axialExtend
+  have hG0_cont : Continuous G0 := hΦ₀_cont.comp continuous_axialExtend
+  have hG0_ax : G0 ∘ axialExtend = G0 := by
+    funext u; dsimp only [G0, Function.comp_apply]; rw [axialExtend_idem]
+  have hexp_diff_le_osc : ∀ {G : SlabConfig N b R → ℝ}, Continuous G →
+      |expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+          (fun U => G (restrictToSlab (R := R) b (axialGaugeFixed b U))) -
+        expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+          (fun U => G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U)))| ≤
+        ∑ e : SlabLink b R, coordOsc G e := by
+    intro G hG
+    set B_osc : ℝ := ∑ e : SlabLink b R, coordOsc G e
+    let μ1 := configHaar N (halfTorusDim b)
+    let μ2 := configHaar N (isoDoubleTorusDim b)
+    let w1 : GaugeConfig N (halfTorusDim b) → ℝ := fun U => Real.exp (s * Γ_half U)
+    let w2 : GaugeConfig N (isoDoubleTorusDim b) → ℝ := fun U => Real.exp (s * Γ_iso U)
+    have hw1_c : Continuous w1 := Real.continuous_exp.comp (continuous_const.mul hΓh_cont)
+    have hw2_c : Continuous w2 := Real.continuous_exp.comp (continuous_const.mul hΓi_cont)
+    set Z1 : ℝ := expPartition N (halfTorusDim b) (fun U => s * Γ_half U)
+    set Z2 : ℝ := expPartition N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+    have hZ1_pos : 0 < Z1 := expPartition_pos N (halfTorusDim b) (continuous_const.mul hΓh_cont)
+    have hZ2_pos : 0 < Z2 := expPartition_pos N (isoDoubleTorusDim b) (continuous_const.mul hΓi_cont)
+    have hG1_c : Continuous (fun U : GaugeConfig N (halfTorusDim b) =>
+        G (restrictToSlab (R := R) b (axialGaugeFixed b U))) :=
+      hG.comp ((continuous_restrictToSlab b).comp (continuous_axialGaugeFixed b))
+    have hG2_c : Continuous (fun U : GaugeConfig N (isoDoubleTorusDim b) =>
+        G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U))) :=
+      hG.comp ((continuous_restrictToSlab (2 * b)).comp (continuous_axialGaugeFixed (2 * b)))
+    have h1 : ∀ U2 : GaugeConfig N (isoDoubleTorusDim b),
+        |expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+            (fun U1 => G (restrictToSlab (R := R) b (axialGaugeFixed b U1))) -
+          G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))| ≤ B_osc := by
+      intro U2
+      set c2 : ℝ := G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))
+      have hrew : expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+          (fun U1 => G (restrictToSlab (R := R) b (axialGaugeFixed b U1))) - c2 =
+          (∫ U1, (G (restrictToSlab (R := R) b (axialGaugeFixed b U1)) - c2) * w1 U1 ∂μ1) / Z1 := by
+        apply (eq_div_iff (ne_of_gt hZ1_pos)).mpr
+        have hintG : Integrable (fun U1 =>
+            G (restrictToSlab (R := R) b (axialGaugeFixed b U1)) * w1 U1) μ1 :=
+          (hG1_c.mul hw1_c).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+        have hintC : Integrable (fun U1 => c2 * w1 U1) μ1 :=
+          (continuous_const.mul hw1_c).integrable_of_hasCompactSupport
+            (HasCompactSupport.of_compactSpace _)
+        have h1' : expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+            (fun U1 => G (restrictToSlab (R := R) b (axialGaugeFixed b U1))) * Z1 =
+            ∫ U1, G (restrictToSlab (R := R) b (axialGaugeFixed b U1)) * w1 U1 ∂μ1 :=
+          div_mul_cancel₀ _ (ne_of_gt hZ1_pos)
+        have h2' : c2 * Z1 = ∫ U1, c2 * w1 U1 ∂μ1 := (integral_const_mul c2 _).symm
+        rw [sub_mul, h1', h2', ← integral_sub hintG hintC]
+        exact integral_congr_ae (Filter.Eventually.of_forall fun U1 => by ring)
+      rw [hrew, abs_div, abs_of_pos hZ1_pos, div_le_iff₀ hZ1_pos]
+      calc
+        |∫ U1, (G (restrictToSlab (R := R) b (axialGaugeFixed b U1)) - c2) * w1 U1 ∂μ1|
+            ≤ ∫ U1, |(G (restrictToSlab (R := R) b (axialGaugeFixed b U1)) - c2) * w1 U1| ∂μ1 := by
+              simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm
+                (fun U1 => (G (restrictToSlab (R := R) b (axialGaugeFixed b U1)) - c2) * w1 U1)
+        _ ≤ ∫ U1, B_osc * w1 U1 ∂μ1 := by
+              refine integral_mono
+                ((((hG1_c.sub continuous_const).mul hw1_c).abs).integrable_of_hasCompactSupport
+                  (HasCompactSupport.of_compactSpace _))
+                ((continuous_const.mul hw1_c).integrable_of_hasCompactSupport
+                  (HasCompactSupport.of_compactSpace _))
+                fun U1 => ?_
+              rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+              exact mul_le_mul_of_nonneg_right
+                (abs_sub_le_sum_coordOsc hG
+                  (restrictToSlab (R := R) b (axialGaugeFixed b U1))
+                  (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2)))
+                (le_of_lt (Real.exp_pos _))
+        _ = B_osc * Z1 := integral_const_mul _ _
+    set E1 : ℝ := expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+      (fun U1 => G (restrictToSlab (R := R) b (axialGaugeFixed b U1)))
+    have hrew2 : E1 - expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+        (fun U2 => G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))) =
+        (∫ U2, (E1 - G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))) *
+          w2 U2 ∂μ2) / Z2 := by
+      apply (eq_div_iff (ne_of_gt hZ2_pos)).mpr
+      have hintE : Integrable (fun U2 => E1 * w2 U2) μ2 :=
+        (continuous_const.mul hw2_c).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)
+      have hintG : Integrable (fun U2 =>
+          G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2)) * w2 U2) μ2 :=
+        (hG2_c.mul hw2_c).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+      have h1' : E1 * Z2 = ∫ U2, E1 * w2 U2 ∂μ2 := (integral_const_mul E1 _).symm
+      have h2' : expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+          (fun U2 => G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))) * Z2 =
+          ∫ U2, G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2)) * w2 U2 ∂μ2 :=
+        div_mul_cancel₀ _ (ne_of_gt hZ2_pos)
+      rw [sub_mul, h1', h2', ← integral_sub hintE hintG]
+      exact integral_congr_ae (Filter.Eventually.of_forall fun U2 => by ring)
+    rw [hrew2, abs_div, abs_of_pos hZ2_pos, div_le_iff₀ hZ2_pos]
+    calc
+      |∫ U2, (E1 - G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))) *
+          w2 U2 ∂μ2|
+          ≤ ∫ U2, |(E1 - G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))) *
+              w2 U2| ∂μ2 := by
+            simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm
+              (fun U2 => (E1 - G (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U2))) *
+                w2 U2)
+      _ ≤ ∫ U2, B_osc * w2 U2 ∂μ2 := by
+            refine integral_mono
+              ((((continuous_const.sub hG2_c).mul hw2_c).abs).integrable_of_hasCompactSupport
+                (HasCompactSupport.of_compactSpace _))
+              ((continuous_const.mul hw2_c).integrable_of_hasCompactSupport
+                (HasCompactSupport.of_compactSpace _))
+              fun U2 => ?_
+            rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+            exact mul_le_mul_of_nonneg_right (h1 U2) (le_of_lt (Real.exp_pos _))
+      _ = B_osc * Z2 := integral_const_mul _ _
+  set gap : ℝ := 1 - ρ
+  have hgap_pos : 0 < gap := sub_pos.mpr hρ
+  let rangeIntSet : Finset (SlabLink b R) :=
+    Finset.univ.filter (fun e : SlabLink b R => isRangeInteriorSlabLink R 1 e = true)
+  let bdrySpatialSet : Finset (SlabLink b R) :=
+    Finset.univ.filter (fun e : SlabLink b R =>
+      e.1.2 ≠ 0 ∧ ¬(isRangeInteriorSlabLink R 1 e = true))
+  have hint_ne : rangeIntSet.Nonempty := by
+    let sCenter : SlabSite b R := (⟨R, by omega⟩, 0)
+    let eWit : SlabLink b R := ⟨(sCenter, 1), by simp [isSlabLink]⟩
+    refine ⟨eWit, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
+    unfold isRangeInteriorSlabLink
+    dsimp only [eWit, sCenter]
+    have hsp1 : (1 : Fin 4) ≠ 0 := one_ne_zero
+    simp only [hsp1, ↓reduceIte, decide_eq_true_eq]
+    omega
+  have hsp_of_mem : ∀ {e : SlabLink b R}, e ∈ rangeIntSet → e.1.2 ≠ 0 := by
+    intro e he
+    have hr_mem := (Finset.mem_filter.mp he).2
+    unfold isRangeInteriorSlabLink at hr_mem
+    intro h0
+    simp [h0] at hr_mem
+  let greedyLink : (SlabConfig N b R → ℝ) → SlabLink b R := fun G =>
+    Classical.choose (rangeIntSet.exists_max_image
+      (fun e => coshLayerWeight R r e * coordOsc G e) hint_ne)
+  have hgreedy_mem : ∀ G, greedyLink G ∈ rangeIntSet := fun G =>
+    (Classical.choose_spec (rangeIntSet.exists_max_image
+      (fun e => coshLayerWeight R r e * coordOsc G e) hint_ne)).1
+  have hgreedy_max : ∀ G, ∀ e ∈ rangeIntSet,
+      coshLayerWeight R r e * coordOsc G e ≤
+        coshLayerWeight R r (greedyLink G) * coordOsc G (greedyLink G) := fun G =>
+    (Classical.choose_spec (rangeIntSet.exists_max_image
+      (fun e => coshLayerWeight R r e * coordOsc G e) hint_ne)).2
+  let iterG : ℕ → SlabConfig N b R → ℝ := fun t =>
+    Nat.recOn t G0 (fun _ G =>
+      generalAxialSlabGibbsUpdate N (fun u => s * locAct (greedyLink G) u) (greedyLink G) G)
+  have hs_loc_cont : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      Continuous (fun u => s * locAct e₀ u) :=
+    fun e₀ hm => continuous_const.mul (hloc_cont e₀ hm)
+  have hiter_cont : ∀ t : ℕ, Continuous (iterG t) := by
+    intro t
+    induction t with
+    | zero => exact hG0_cont
+    | succ k ih =>
+        have hm := (Finset.mem_filter.mp (hgreedy_mem (iterG k))).2
+        exact continuous_generalAxialSlabGibbsUpdate N (hs_loc_cont _ hm)
+          (greedyLink (iterG k)) ih
+  have hiter_ax : ∀ t : ℕ, (iterG t) ∘ axialExtend = iterG t := by
+    intro t
+    induction t with
+    | zero => exact hG0_ax
+    | succ k _ =>
+        exact generalAxialSlabGibbsUpdate_comp_axialExtend N _ (greedyLink (iterG k)) (iterG k)
+  let M : ℕ → ℝ := fun t =>
+    coshLayerWeight R r (greedyLink (iterG t)) * coordOsc (iterG t) (greedyLink (iterG t))
+  have hM_nn : ∀ t, 0 ≤ M t := fun t =>
+    mul_nonneg (le_trans zero_le_one (coshLayerWeight_ge_one R hr_pos _))
+      (coordOsc_nonneg (hiter_cont t) _)
+  let D : ℕ → ℝ := fun t =>
+    expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+        (fun U => iterG t (restrictToSlab (R := R) b (axialGaugeFixed b U))) -
+      expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+        (fun U => iterG t (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U)))
+  have hD_step : ∀ k : ℕ, |D (k + 1) - D k| ≤ 2 * M_exit * M k := by
+    intro k
+    have hm_set := hgreedy_mem (iterG k)
+    have hm := (Finset.mem_filter.mp hm_set).2
+    have hsp := hsp_of_mem hm_set
+    have hsh := abs_expExpectation_generalAxialSlabGibbsUpdate_sub_le N h2R hs0 hs1
+      (hη_nn _ hm) hΓh_cont hΓh_gauge hsp (hloc_cont _ hm) (hloc_half _ hm) (hiter_cont k)
+    have hsi := abs_expExpectation_generalAxialSlabGibbsUpdate_sub_le N h2R_2b hs0 hs1
+      (hη_nn _ hm) hΓi_cont hΓi_gauge hsp (hloc_cont _ hm) (hloc_iso _ hm) (hiter_cont k)
+    dsimp only at hsh hsi
+    rw [hiter_ax k] at hsh hsi
+    have hrew : D (k + 1) - D k =
+        (expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+            (fun U => iterG (k + 1) (restrictToSlab (R := R) b (axialGaugeFixed b U))) -
+          expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+            (fun U => iterG k (restrictToSlab (R := R) b (axialGaugeFixed b U)))) -
+        (expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+            (fun U => iterG (k + 1) (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U))) -
+          expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+            (fun U => iterG k (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U)))) := by
+      dsimp only [D]; ring
+    rw [hrew]
+    have hosc_nn : 0 ≤ coordOsc (iterG k) (greedyLink (iterG k)) :=
+      coordOsc_nonneg (hiter_cont k) _
+    have hrat_k := mul_le_mul_of_nonneg_right (hη_ratio _ hm) hosc_nn
+    have hM_eq : (M_exit * coshLayerWeight R r (greedyLink (iterG k))) *
+        coordOsc (iterG k) (greedyLink (iterG k)) = M_exit * M k := by
+      dsimp only [M]; ring
+    rw [hM_eq] at hrat_k
+    exact le_trans (abs_sub _ _) (by linarith)
+  have hD_tele : ∀ t : ℕ, |D 0 - D t| ≤ 2 * M_exit * (∑ k ∈ Finset.range t, M k) := by
+    intro t
+    induction t with
+    | zero => simp
+    | succ k ih =>
+        rw [Finset.sum_range_succ, mul_add]
+        have htri : |D 0 - D (k + 1)| ≤ |D 0 - D k| + |D (k + 1) - D k| := by
+          have h1 := abs_add_le (D 0 - D k) (D k - D (k + 1))
+          have heq : (D 0 - D k) + (D k - D (k + 1)) = D 0 - D (k + 1) := by ring
+          rw [heq, abs_sub_comm (D k) (D (k + 1))] at h1
+          exact h1
+        linarith [hD_step k]
+  have hdrop : ∀ t, weightedAxialCoshOsc r (iterG (t + 1)) ≤
+      weightedAxialCoshOsc r (iterG t) - gap * M t := by
+    intro t
+    have hm_set := hgreedy_mem (iterG t)
+    have hm := (Finset.mem_filter.mp hm_set).2
+    have hsp := hsp_of_mem hm_set
+    refine weightedAxialCoshOsc_generalAxialSlabGibbsUpdate_le N hr hsp
+      (hs_loc_cont _ hm)
+      (κ (greedyLink (iterG t)))
+      (fun e' => hκ_nn _ e')
+      (fun e' hne he'_sp u hu_ax h₁ h₂ g' => ?_)
+      (hdob _ hm) (hiter_cont t) (hiter_ax t)
+    have hfactor :
+        ((s * locAct (greedyLink (iterG t)) (Function.update u (greedyLink (iterG t)) h₁) -
+            s * locAct (greedyLink (iterG t)) (Function.update u (greedyLink (iterG t)) h₂)) -
+          (s * locAct (greedyLink (iterG t))
+              (Function.update (Function.update u e' g') (greedyLink (iterG t)) h₁) -
+            s * locAct (greedyLink (iterG t))
+              (Function.update (Function.update u e' g') (greedyLink (iterG t)) h₂))) =
+        s * ((locAct (greedyLink (iterG t)) (Function.update u (greedyLink (iterG t)) h₁) -
+            locAct (greedyLink (iterG t)) (Function.update u (greedyLink (iterG t)) h₂)) -
+          (locAct (greedyLink (iterG t))
+              (Function.update (Function.update u e' g') (greedyLink (iterG t)) h₁) -
+            locAct (greedyLink (iterG t))
+              (Function.update (Function.update u e' g') (greedyLink (iterG t)) h₂))) := by
+      ring
+    rw [hfactor, abs_mul, abs_of_nonneg hs0]
+    calc
+      s * |_ - _| ≤ 1 * (4 * κ (greedyLink (iterG t)) e') :=
+        mul_le_mul hs1 (hcross _ hm e' hne he'_sp u hu_ax h₁ h₂ g') (abs_nonneg _) zero_le_one
+      _ = 4 * κ (greedyLink (iterG t)) e' := one_mul _
+  have hmono_W : ∀ t, weightedAxialCoshOsc r (iterG t) ≤ C₀ := by
+    intro t
+    induction t with
+    | zero => exact hΦ₀_init
+    | succ k ih =>
+        have hd := hdrop k
+        have hnn : 0 ≤ gap * M k := mul_nonneg (le_of_lt hgap_pos) (hM_nn k)
+        linarith
+  have htele : ∀ T : ℕ, gap * (∑ t ∈ Finset.range T, M t) ≤ C₀ := by
+    intro T
+    suffices h1 : gap * (∑ t ∈ Finset.range T, M t) +
+        weightedAxialCoshOsc r (iterG T) ≤ weightedAxialCoshOsc r G0 by
+      have hW_nn : 0 ≤ weightedAxialCoshOsc r (iterG T) :=
+        Finset.sum_nonneg fun e _ =>
+          mul_nonneg (le_trans zero_le_one (coshLayerWeight_ge_one R hr_pos e))
+            (coordOsc_nonneg (hiter_cont T) e)
+      linarith [hΦ₀_init]
+    induction T with
+    | zero => simp; rfl
+    | succ k ih =>
+        rw [Finset.sum_range_succ, mul_add]
+        linarith [hdrop k]
+  change |D 0| ≤ 2 * C₀ / r ^ R + 2 * (C₀ / gap) * M_exit
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  set C_num : ℝ := (rangeIntSet.card : ℝ) * C₀ / gap
+  have hC_nn : 0 ≤ C_num := div_nonneg (mul_nonneg (Nat.cast_nonneg _) hC₀_nn) (le_of_lt hgap_pos)
+  obtain ⟨T, hT_gt⟩ := exists_nat_gt (C_num / ε)
+  have hT_pos_nat : 1 ≤ T := by
+    by_contra hT0
+    have h0 : T = 0 := by omega
+    subst h0
+    simp at hT_gt
+    have : 0 ≤ C_num / ε := div_nonneg hC_nn (le_of_lt hε)
+    linarith
+  have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr (by omega)
+  obtain ⟨t, _, ht_le⟩ : ∃ t ∈ Finset.range T, M t ≤ C₀ / (gap * (T : ℝ)) := by
+    by_contra hall
+    have hgt : ∀ t ∈ Finset.range T, C₀ / (gap * (T : ℝ)) < M t := by
+      intro t ht
+      by_contra hnot_lt
+      exact hall ⟨t, ht, not_lt.mp hnot_lt⟩
+    have hsum_gt : ∑ _t ∈ Finset.range T, (C₀ / (gap * (T : ℝ))) <
+        ∑ t ∈ Finset.range T, M t :=
+      Finset.sum_lt_sum_of_nonempty (Finset.nonempty_range_iff.mpr (by omega)) hgt
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum_gt
+    have hmul_gt := mul_lt_mul_of_pos_left hsum_gt hgap_pos
+    have hsimp : gap * ((T : ℝ) * (C₀ / (gap * (T : ℝ)))) = C₀ := by
+      rw [← mul_assoc, mul_div_cancel₀ C₀ (mul_ne_zero (ne_of_gt hgap_pos) (ne_of_gt hT_pos))]
+    rw [hsimp] at hmul_gt
+    linarith [htele T]
+  have hDt_le : |D t| ≤ ∑ e : SlabLink b R, coordOsc (iterG t) e :=
+    hexp_diff_le_osc (hiter_cont t)
+  have hpart_le : (∑ e : SlabLink b R, coordOsc (iterG t) e) ≤
+      (rangeIntSet.card : ℝ) * M t + (∑ e ∈ bdrySpatialSet, coordOsc (iterG t) e) := by
+    have hpt_e : ∀ e : SlabLink b R,
+        coordOsc (iterG t) e ≤
+          (if isRangeInteriorSlabLink R 1 e = true then M t else 0) +
+            (if e.1.2 ≠ 0 ∧ ¬(isRangeInteriorSlabLink R 1 e = true) then
+              coordOsc (iterG t) e else 0) := by
+      intro e
+      by_cases hsp_e : e.1.2 = 0
+      · have hz : coordOsc (iterG t) e = 0 := by
+          rw [← hiter_ax t]
+          exact coordOsc_comp_axialExtend_temporal (hiter_cont t) hsp_e
+        have hnot_r : ¬(isRangeInteriorSlabLink R 1 e = true) := by
+          unfold isRangeInteriorSlabLink; simp [hsp_e]
+        simp [hsp_e, hnot_r, hz]
+      · by_cases hint_e : isRangeInteriorSlabLink R 1 e = true
+        · simp only [hint_e, ↓reduceIte, not_true_eq_false, and_false, add_zero]
+          have hmem_e : e ∈ rangeIntSet := Finset.mem_filter.mpr ⟨Finset.mem_univ e, hint_e⟩
+          have h1 : 1 ≤ coshLayerWeight R r e := coshLayerWeight_ge_one R hr_pos e
+          have h2 : coordOsc (iterG t) e ≤ coshLayerWeight R r e * coordOsc (iterG t) e := by
+            nlinarith [coordOsc_nonneg (hiter_cont t) e]
+          exact h2.trans (hgreedy_max (iterG t) e hmem_e)
+        · simp [hsp_e, hint_e]
+    calc
+      (∑ e : SlabLink b R, coordOsc (iterG t) e)
+          ≤ ∑ e : SlabLink b R,
+              ((if isRangeInteriorSlabLink R 1 e = true then M t else 0) +
+                (if e.1.2 ≠ 0 ∧ ¬(isRangeInteriorSlabLink R 1 e = true) then
+                  coordOsc (iterG t) e else 0)) :=
+            Finset.sum_le_sum fun e _ => hpt_e e
+      _ = (rangeIntSet.card : ℝ) * M t + (∑ e ∈ bdrySpatialSet, coordOsc (iterG t) e) := by
+            rw [Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.sum_filter,
+              Finset.sum_const, nsmul_eq_mul]
+  have hbdry_sum : (∑ e ∈ bdrySpatialSet, coordOsc (iterG t) e) ≤ 2 * C₀ / r ^ R := by
+    have hr_pow_pos : 0 < r ^ R := pow_pos hr_pos R
+    have hsub1 : R + 1 - 1 = R := Nat.add_sub_cancel R 1
+    have h1 : ((r ^ R) / 2) * (∑ e ∈ bdrySpatialSet, coordOsc (iterG t) e) ≤ C₀ := by
+      rw [Finset.mul_sum]
+      calc
+        (∑ e ∈ bdrySpatialSet, ((r ^ R) / 2) * coordOsc (iterG t) e)
+            ≤ ∑ e ∈ bdrySpatialSet, coshLayerWeight R r e * coordOsc (iterG t) e := by
+              refine Finset.sum_le_sum fun e he => ?_
+              have hm := (Finset.mem_filter.mp he).2
+              have hw := coshLayerWeight_ge_half_pow_of_not_rangeInterior (K_range := 1)
+                (by omega) hr hm.1 hm.2
+              rw [hsub1] at hw
+              exact mul_le_mul_of_nonneg_right hw (coordOsc_nonneg (hiter_cont t) e)
+        _ ≤ ∑ e : SlabLink b R, coshLayerWeight R r e * coordOsc (iterG t) e :=
+              Finset.sum_le_univ_sum_of_nonneg fun e =>
+                mul_nonneg (le_trans zero_le_one (coshLayerWeight_ge_one R hr_pos e))
+                  (coordOsc_nonneg (hiter_cont t) e)
+        _ = weightedAxialCoshOsc r (iterG t) := rfl
+        _ ≤ C₀ := hmono_W t
+    rw [le_div_iff₀ hr_pow_pos]
+    linarith
+  have hint_eps : (rangeIntSet.card : ℝ) * M t ≤ ε := by
+    calc
+      (rangeIntSet.card : ℝ) * M t
+          ≤ (rangeIntSet.card : ℝ) * (C₀ / (gap * (T : ℝ))) :=
+            mul_le_mul_of_nonneg_left ht_le (Nat.cast_nonneg _)
+      _ = C_num / (T : ℝ) := by
+            dsimp only [C_num]
+            rw [mul_div_assoc', div_div]
+      _ ≤ ε := by
+            rw [div_le_iff₀ hT_pos]
+            have hgt' := (div_lt_iff₀ hε).mp hT_gt
+            linarith
+  have hsum_M_le : (∑ k ∈ Finset.range t, M k) ≤ C₀ / gap :=
+    (le_div_iff₀ hgap_pos).mpr (by rw [mul_comm]; exact htele t)
+  have hD_err : |D 0 - D t| ≤ 2 * (C₀ / gap) * M_exit := by
+    calc
+      |D 0 - D t| ≤ 2 * M_exit * (∑ k ∈ Finset.range t, M k) := hD_tele t
+      _ ≤ 2 * M_exit * (C₀ / gap) :=
+            mul_le_mul_of_nonneg_left hsum_M_le (by positivity)
+      _ = 2 * (C₀ / gap) * M_exit := by ring
+  have htri0 : |D 0| ≤ |D 0 - D t| + |D t| := by
+    have h1 := abs_add_le (D 0 - D t) (D t)
+    have heq : (D 0 - D t) + D t = D 0 := by ring
+    rwa [heq] at h1
+  have _ := hR1
+  linarith [htri0, hD_err, hDt_le, hpart_le, hbdry_sum, hint_eps]
+
+/-- **Graded Span-`k` (`2 ≤ k ≤ R`) Slab-Boundary Exit Ratio Bound**:
+Whenever a spatial link `e₀ : SlabLink b R` (`e₀.1.2 ≠ 0`) has boundary-exit half-oscillation
+`0 ≤ η_exit e₀ ≤ ∑_{k ∈ [2, R]} (if t₀ < k ∨ 2R + 1 < t₀ + k then E k else 0)` (`E k ≥ 0`),
+`Real.tanh (η_exit e₀ / 2) ≤ (∑_{k ∈ [2, R]} E k / r ^ (R + 1 - k)) * coshLayerWeight R r e₀`. -/
+theorem gradedExitRatio_le_sum
+    {b R : ℕ} {r : ℝ} (hr : 1 ≤ r)
+    {E : ℕ → ℝ} (hE_nn : ∀ k ∈ Finset.Icc 2 R, 0 ≤ E k)
+    {e₀ : SlabLink b R} (hsp : e₀.1.2 ≠ 0)
+    {η : ℝ} (hη0 : 0 ≤ η)
+    (hη_le : η ≤ ∑ k ∈ Finset.Icc 2 R,
+      if e₀.1.1.1.val < k ∨ 2 * R + 1 < e₀.1.1.1.val + k then E k else 0) :
+    Real.tanh (η / 2) ≤
+      (∑ k ∈ Finset.Icc 2 R, E k / r ^ (R + 1 - k)) * coshLayerWeight R r e₀ := by
+  have hr_pos : 0 < r := lt_of_lt_of_le zero_lt_one hr
+  have htanh : Real.tanh (η / 2) ≤ η / 2 := tanh_le_self_of_nonneg (by linarith)
+  refine le_trans htanh ?_
+  calc
+    η / 2 ≤ (∑ k ∈ Finset.Icc 2 R,
+        if e₀.1.1.1.val < k ∨ 2 * R + 1 < e₀.1.1.1.val + k then E k else 0) / 2 := by
+      linarith
+    _ = ∑ k ∈ Finset.Icc 2 R,
+          (if e₀.1.1.1.val < k ∨ 2 * R + 1 < e₀.1.1.1.val + k then E k / 2 else 0) := by
+      rw [Finset.sum_div]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      split_ifs <;> ring
+    _ ≤ ∑ k ∈ Finset.Icc 2 R,
+          (E k / r ^ (R + 1 - k)) * coshLayerWeight R r e₀ := by
+      refine Finset.sum_le_sum fun k hk => ?_
+      have hEk : 0 ≤ E k := hE_nn k hk
+      have hkR : k ≤ R + 1 := by
+        have := (Finset.mem_Icc.mp hk).2
+        omega
+      split_ifs with hexit
+      · have hnot : ¬(isRangeInteriorSlabLink R k e₀ = true) := by
+          unfold isRangeInteriorSlabLink
+          simp only [hsp, ↓reduceIte, decide_eq_true_eq]
+          omega
+        have hw := coshLayerWeight_ge_half_pow_of_not_rangeInterior hkR hr hsp hnot
+        have hr_pow_pos : 0 < r ^ (R + 1 - k) := pow_pos hr_pos _
+        have hmul := mul_le_mul_of_nonneg_left hw (div_nonneg hEk (le_of_lt hr_pow_pos))
+        have hsimp : (E k / r ^ (R + 1 - k)) * (r ^ (R + 1 - k) / 2) = E k / 2 := by
+          field_simp [ne_of_gt hr_pow_pos]
+        rwa [hsimp] at hmul
+      · exact mul_nonneg (div_nonneg hEk (le_of_lt (pow_pos hr_pos _)))
+          (le_trans zero_le_one (coshLayerWeight_ge_one R hr_pos e₀))
+    _ = (∑ k ∈ Finset.Icc 2 R, E k / r ^ (R + 1 - k)) * coshLayerWeight R r e₀ := by
+      rw [Finset.sum_mul]
+
+/-- **Master Hole A-1 Graded All-Layer Boundary-Mismatch Axial-Gauge Föllmer–Dobrushin Theorem**:
+Combines all-layer (`1 ≤ t₀ ≤ 2R`) slab-interior Gibbs updates, graded span-`k ∈ [2, R]`
+slab-boundary exit suppression (`E k / r^(R + 1 - k)`, with `E₀ = E₁ = 0`), and deep-tail
+perturbation (`|R_half| ≤ 8 b⁴ ε_tail`, `|R_iso| ≤ 16 b⁴ ε_tail`) into
+`|powTwoWeightDefect N b 0 (exp ∘ (Γ_half + R_half)) (exp ∘ (Γ_iso + R_iso))| ≤
+  16 * b⁴ * (C₀ / r^R + (C₀ / (1 - ρ)) * ∑_{k ∈ [2, R]} (E k / r^(R + 1 - k)) + ε_tail)`. -/
+theorem powTwoWeightDefect_zero_le_of_gradedBoundaryMismatchLinkOscillation
+    (N b R : ℕ) [NeZero b] (hR1 : 1 ≤ R) (h2R : 2 * R + 2 ≤ b)
+    {r ρ C₀ ε_tail : ℝ} (hr : 1 ≤ r) (hρ : ρ < 1)
+    (hC₀_nn : 0 ≤ C₀) (hε_nn : 0 ≤ ε_tail)
+    {Γ_half R_half : GaugeConfig N (halfTorusDim b) → ℝ}
+    {Γ_iso R_iso : GaugeConfig N (isoDoubleTorusDim b) → ℝ}
+    (hΓh_cont : Continuous Γ_half) (hRh_cont : Continuous R_half)
+    (hΓi_cont : Continuous Γ_iso) (hRi_cont : Continuous R_iso)
+    (hΓh_gauge : ∀ (g : Site4D (halfTorusDim b) → SUN N) U,
+      Γ_half (gaugeTransform g U) = Γ_half U)
+    (hΓi_gauge : ∀ (g : Site4D (isoDoubleTorusDim b) → SUN N) U,
+      Γ_iso (gaugeTransform g U) = Γ_iso U)
+    (hRh_bd : ∀ U, |R_half U| ≤ 8 * (b : ℝ) ^ 4 * ε_tail)
+    (hRi_bd : ∀ U, |R_iso U| ≤ 16 * (b : ℝ) ^ 4 * ε_tail)
+    (locAct : SlabLink b R → SlabConfig N b R → ℝ)
+    (hloc_cont : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true → Continuous (locAct e₀))
+    (E : ℕ → ℝ) (hE_nn : ∀ k ∈ Finset.Icc 2 R, 0 ≤ E k)
+    (η_exit : SlabLink b R → ℝ)
+    (hη_nn : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true → 0 ≤ η_exit e₀)
+    (hη_graded : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      η_exit e₀ ≤ ∑ k ∈ Finset.Icc 2 R,
+        if e₀.1.1.1.val < k ∨ 2 * R + 1 < e₀.1.1.1.val + k then E k else 0)
+    (hloc_half : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      ∀ (V : GaugeConfig N (halfTorusDim b)),
+        axialExtend (restrictToSlab (R := R) b V) =
+          restrictToSlab (R := R) b V → ∀ h₁ h₂ : SUN N,
+        |(Γ_half (Function.update V (embedSlabLink b e₀) h₁) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) b V) e₀ h₁)) -
+          (Γ_half (Function.update V (embedSlabLink b e₀) h₂) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) b V) e₀ h₂))| ≤ 2 * η_exit e₀)
+    (hloc_iso : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      ∀ (V : GaugeConfig N (isoDoubleTorusDim b)),
+        axialExtend (restrictToSlab (R := R) (2 * b) V) =
+          restrictToSlab (R := R) (2 * b) V → ∀ h₁ h₂ : SUN N,
+        |(Γ_iso (Function.update V (embedSlabLink (2 * b) e₀) h₁) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) (2 * b) V) e₀ h₁)) -
+          (Γ_iso (Function.update V (embedSlabLink (2 * b) e₀) h₂) -
+            locAct e₀ (Function.update (restrictToSlab (R := R) (2 * b) V) e₀ h₂))| ≤ 2 * η_exit e₀)
+    (κ : SlabLink b R → SlabLink b R → ℝ)
+    (hκ_nn : ∀ e₀ e', 0 ≤ κ e₀ e')
+    (hcross : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      ∀ e' : SlabLink b R, e' ≠ e₀ → e'.1.2 ≠ 0 →
+        ∀ (u : SlabConfig N b R), axialExtend u = u → ∀ (h₁ h₂ g' : SUN N),
+          |(locAct e₀ (Function.update u e₀ h₁) - locAct e₀ (Function.update u e₀ h₂)) -
+            (locAct e₀ (Function.update (Function.update u e' g') e₀ h₁) -
+              locAct e₀ (Function.update (Function.update u e' g') e₀ h₂))| ≤ 4 * κ e₀ e')
+    (hdob : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      (∑ e' ∈ (Finset.univ.erase e₀).filter (fun e' => e'.1.2 ≠ 0),
+        coshLayerWeight R r e' * Real.tanh (κ e₀ e')) ≤
+      ρ * coshLayerWeight R r e₀)
+    {Φ₀ : SlabConfig N b R → ℝ} (hΦ₀_cont : Continuous Φ₀)
+    (hΦ₀_init : weightedAxialCoshOsc r (Φ₀ ∘ axialExtend) ≤ C₀)
+    (hcenter_half : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      expExpectation N (halfTorusDim b) (fun U => s * Γ_half U) Γ_half =
+        8 * (b : ℝ) ^ 4 * expExpectation N (halfTorusDim b) (fun U => s * Γ_half U)
+          (fun U => (Φ₀ ∘ axialExtend)
+            (restrictToSlab (R := R) b (axialGaugeFixed b U))))
+    (hcenter_iso : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U) Γ_iso =
+        16 * (b : ℝ) ^ 4 * expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U)
+          (fun U => (Φ₀ ∘ axialExtend)
+            (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U)))) :
+    |powTwoWeightDefect N b 0
+        (fun U => Real.exp (Γ_half U + R_half U))
+        (fun U => Real.exp (Γ_iso U + R_iso U))| ≤
+      16 * (b : ℝ) ^ 4 *
+        (C₀ / r ^ R +
+          (C₀ / (1 - ρ)) * (∑ k ∈ Finset.Icc 2 R, E k / r ^ (R + 1 - k)) +
+          ε_tail) := by
+  have hr_pos : 0 < r := lt_of_lt_of_le zero_lt_one hr
+  set M_exit : ℝ := ∑ k ∈ Finset.Icc 2 R, E k / r ^ (R + 1 - k)
+  have hM_exit_nn : 0 ≤ M_exit :=
+    Finset.sum_nonneg fun k hk => div_nonneg (hE_nn k hk) (le_of_lt (pow_pos hr_pos _))
+  have hη_ratio : ∀ e₀, isRangeInteriorSlabLink R 1 e₀ = true →
+      Real.tanh (η_exit e₀ / 2) ≤ M_exit * coshLayerWeight R r e₀ := by
+    intro e₀ hm
+    have hsp : e₀.1.2 ≠ 0 := by
+      unfold isRangeInteriorSlabLink at hm
+      intro h0; simp [h0] at hm
+    exact gradedExitRatio_le_sum hr hE_nn hsp (hη_nn e₀ hm) (hη_graded e₀ hm)
+  let f : ℝ → ℝ := fun s =>
+    Real.log (expPartition N (halfTorusDim b) (fun U => s * Γ_half U)) -
+      (1 / 2 : ℝ) * Real.log (expPartition N (isoDoubleTorusDim b) (fun U => s * Γ_iso U))
+  let f' : ℝ → ℝ := fun s =>
+    expExpectation N (halfTorusDim b) (fun U => s * Γ_half U) Γ_half -
+      (1 / 2 : ℝ) * expExpectation N (isoDoubleTorusDim b) (fun U => s * Γ_iso U) Γ_iso
+  have hf_deriv : ∀ s : ℝ, HasDerivAt f (f' s) s := fun s =>
+    (hasDerivAt_log_expPartition N (halfTorusDim b) hΓh_cont s).sub
+      ((hasDerivAt_log_expPartition N (isoDoubleTorusDim b) hΓi_cont s).const_mul (1 / 2 : ℝ))
+  have hf_diff : Differentiable ℝ f := fun s => (hf_deriv s).differentiableAt
+  obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope f f' zero_lt_one
+    hf_diff.continuous.continuousOn (fun x _ => hf_deriv x)
+  rw [Set.mem_Ioo] at hc_mem
+  have hc_Icc : c ∈ Set.Icc (0 : ℝ) 1 := ⟨le_of_lt hc_mem.1, le_of_lt hc_mem.2⟩
+  have hf0 : f 0 = 0 := by
+    dsimp only [f]
+    have h1 : (fun U : GaugeConfig N (halfTorusDim b) => (0 : ℝ) * Γ_half U) = fun _ => 0 := by
+      funext _; ring
+    have h2 : (fun U : GaugeConfig N (isoDoubleTorusDim b) => (0 : ℝ) * Γ_iso U) = fun _ => 0 := by
+      funext _; ring
+    rw [h1, h2, expPartition_zero, expPartition_zero, Real.log_one]
+    ring
+  have hf1 : f 1 = powTwoWeightDefect N b 0
+      (fun U => Real.exp (Γ_half U)) (fun U => Real.exp (Γ_iso U)) := by
+    dsimp only [f, powTwoWeightDefect, expPartition]
+    simp only [one_mul]
+    rfl
+  rw [hf1, hf0, sub_zero, sub_zero, div_one] at hc_eq
+  have hmain_trunc :
+      |powTwoWeightDefect N b 0
+          (fun U => Real.exp (Γ_half U)) (fun U => Real.exp (Γ_iso U))| ≤
+        16 * (b : ℝ) ^ 4 * (C₀ / r ^ R + (C₀ / (1 - ρ)) * M_exit) := by
+    rw [← hc_eq]
+    dsimp only [f']
+    rw [hcenter_half c hc_Icc, hcenter_iso c hc_Icc]
+    have hrew :
+        8 * (b : ℝ) ^ 4 * expExpectation N (halfTorusDim b) (fun U => c * Γ_half U)
+            (fun U => (Φ₀ ∘ axialExtend)
+              (restrictToSlab (R := R) b (axialGaugeFixed b U))) -
+          (1 / 2 : ℝ) * (16 * (b : ℝ) ^ 4 *
+            expExpectation N (isoDoubleTorusDim b) (fun U => c * Γ_iso U)
+              (fun U => (Φ₀ ∘ axialExtend)
+                (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U)))) =
+        8 * (b : ℝ) ^ 4 *
+          (expExpectation N (halfTorusDim b) (fun U => c * Γ_half U)
+              (fun U => (Φ₀ ∘ axialExtend)
+                (restrictToSlab (R := R) b (axialGaugeFixed b U))) -
+            expExpectation N (isoDoubleTorusDim b) (fun U => c * Γ_iso U)
+              (fun U => (Φ₀ ∘ axialExtend)
+                (restrictToSlab (R := R) (2 * b) (axialGaugeFixed (2 * b) U)))) := by
+      ring
+    rw [hrew, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 8 * (b : ℝ) ^ 4)]
+    have hdiff := abs_expExpectation_slabDiff_le_of_boundaryMismatchLinkOscillation
+      N b R hR1 h2R hr hρ hC₀_nn hM_exit_nn hc_Icc.1 hc_Icc.2
+      hΓh_cont hΓi_cont hΓh_gauge hΓi_gauge locAct hloc_cont η_exit hη_nn hη_ratio
+      hloc_half hloc_iso κ hκ_nn hcross hdob hΦ₀_cont hΦ₀_init
+    calc
+      8 * (b : ℝ) ^ 4 * |_ - _|
+          ≤ 8 * (b : ℝ) ^ 4 * (2 * C₀ / r ^ R + 2 * (C₀ / (1 - ρ)) * M_exit) :=
+            mul_le_mul_of_nonneg_left hdiff (by positivity)
+      _ = 16 * (b : ℝ) ^ 4 * (C₀ / r ^ R + (C₀ / (1 - ρ)) * M_exit) := by ring
+  have htail := abs_powTwoWeightDefect_zero_add_tail_sub_le N b
+    hΓh_cont hRh_cont hΓi_cont hRi_cont hε_nn hRh_bd hRi_bd
+  set D_full := powTwoWeightDefect N b 0
+    (fun U => Real.exp (Γ_half U + R_half U)) (fun U => Real.exp (Γ_iso U + R_iso U))
+  set D_trunc := powTwoWeightDefect N b 0
+    (fun U => Real.exp (Γ_half U)) (fun U => Real.exp (Γ_iso U))
+  have htri : |D_full| ≤ |D_full - D_trunc| + |D_trunc| := by
+    have h1 := abs_add_le (D_full - D_trunc) D_trunc
+    have heq : (D_full - D_trunc) + D_trunc = D_full := by ring
+    rwa [heq] at h1
+  linarith
+
+end GradedBoundaryMismatchDobrushin
+
+/-- Master `base 14` (`R = 6`) graded Dobrushin contraction factor
+`ρ(r) = (12 + r + r⁻¹) * δ₁ + ∑_{k=0}^6 r^k * A_k`. -/
+noncomputable def masterGradedBase14Rho (r δ₁ : ℝ) (A : ℕ → ℝ) : ℝ :=
+  (12 + r + r⁻¹) * δ₁ +
+    (A 0 + r * A 1 + r ^ 2 * A 2 + r ^ 3 * A 3 + r ^ 4 * A 4 + r ^ 5 * A 5 + r ^ 6 * A 6)
+
+/-- Master `base 14` (`R = 6`) sharp central observable `cosh`-oscillation majorant
+`C₀(r) = 3 * (10 + r + r⁻¹) * κ₁ + 2 * B₀ + ∑_{k=1}^6 (r^⌈k/2⌉ + r^(-⌈k/2⌉)) * B_k`. -/
+noncomputable def masterGradedBase14C0 (r κ₁ : ℝ) (B : ℕ → ℝ) : ℝ :=
+  3 * (10 + r + r⁻¹) * κ₁ + 2 * B 0 +
+    ((r + r⁻¹) * B 1 + (r + r⁻¹) * B 2 +
+      (r ^ 2 + (r ^ 2)⁻¹) * B 3 + (r ^ 2 + (r ^ 2)⁻¹) * B 4 +
+      (r ^ 3 + (r ^ 3)⁻¹) * B 5 + (r ^ 3 + (r ^ 3)⁻¹) * B 6)
+
+/-- Conservative `base 14` (`R = 6`) central observable `cosh`-oscillation majorant
+`C₀_cons(r) = 6 * (2 + r + r⁻¹) * κ₁ + 2 * B₀ + ∑_{k=1}^6 (r^⌈k/2⌉ + r^(-⌈k/2⌉)) * B_k`. -/
+noncomputable def masterGradedBase14C0Cons (r κ₁ : ℝ) (B : ℕ → ℝ) : ℝ :=
+  6 * (2 + r + r⁻¹) * κ₁ + 2 * B 0 +
+    ((r + r⁻¹) * B 1 + (r + r⁻¹) * B 2 +
+      (r ^ 2 + (r ^ 2)⁻¹) * B 3 + (r ^ 2 + (r ^ 2)⁻¹) * B 4 +
+      (r ^ 3 + (r ^ 3)⁻¹) * B 5 + (r ^ 3 + (r ^ 3)⁻¹) * B 6)
+
+/-- Master `base 14` (`R = 6`) graded boundary-exit sum `∑_{k=2}^6 E_k / r^(7 - k)` (`E₀ = E₁ = 0`). -/
+noncomputable def masterGradedBase14Exit (r : ℝ) (E : ℕ → ℝ) : ℝ :=
+  E 2 / r ^ 5 + E 3 / r ^ 4 + E 4 / r ^ 3 + E 5 / r ^ 2 + E 6 / r
+
+/-- Master Hole A-1 `base 14` (`16 * 14⁴ = 614656`) defect bound with sharp `C₀(r)`. -/
+noncomputable def masterGradedBase14Bound
+    (r δ₁ κ₁ : ℝ) (A B E : ℕ → ℝ) (ε_tail : ℝ) : ℝ :=
+  614656 *
+    (masterGradedBase14C0 r κ₁ B / r ^ 6 +
+      (masterGradedBase14C0 r κ₁ B / (1 - masterGradedBase14Rho r δ₁ A)) *
+        masterGradedBase14Exit r E +
+      ε_tail)
+
+/-- Conservative Hole A-1 `base 14` (`16 * 14⁴ = 614656`) defect bound with `C₀_cons(r)`. -/
+noncomputable def masterGradedBase14BoundCons
+    (r δ₁ κ₁ : ℝ) (A B E : ℕ → ℝ) (ε_tail : ℝ) : ℝ :=
+  614656 *
+    (masterGradedBase14C0Cons r κ₁ B / r ^ 6 +
+      (masterGradedBase14C0Cons r κ₁ B / (1 - masterGradedBase14Rho r δ₁ A)) *
+        masterGradedBase14Exit r E +
+      ε_tail)
+
+theorem sum_Icc_two_six_exit_eq (r : ℝ) (E : ℕ → ℝ) :
+    (∑ k ∈ Finset.Icc (2 : ℕ) 6, E k / r ^ (6 + 1 - k)) = masterGradedBase14Exit r E := by
+  have hset : (Finset.Icc (2 : ℕ) 6) = {2, 3, 4, 5, 6} := by decide
+  rw [hset]
+  simp only [Finset.sum_insert (by decide : (2 : ℕ) ∉ ({3, 4, 5, 6} : Finset ℕ)),
+    Finset.sum_insert (by decide : (3 : ℕ) ∉ ({4, 5, 6} : Finset ℕ)),
+    Finset.sum_insert (by decide : (4 : ℕ) ∉ ({5, 6} : Finset ℕ)),
+    Finset.sum_insert (by decide : (5 : ℕ) ∉ ({6} : Finset ℕ)),
+    Finset.sum_singleton]
+  unfold masterGradedBase14Exit
+  norm_num
+  ring
+
+theorem masterGradedBase14C0_le_cons {r κ₁ : ℝ} (hr : 6 ≤ r) (hκ : 0 ≤ κ₁) (B : ℕ → ℝ) :
+    masterGradedBase14C0 r κ₁ B ≤ masterGradedBase14C0Cons r κ₁ B := by
+  unfold masterGradedBase14C0 masterGradedBase14C0Cons
+  have hr_inv : 0 ≤ r⁻¹ := inv_nonneg.mpr (by linarith)
+  nlinarith
+
+theorem masterGradedBase14Bound_le_cons
+    {r δ₁ κ₁ : ℝ} {A B E : ℕ → ℝ} {ε_tail : ℝ}
+    (hr : 6 ≤ r) (hκ : 0 ≤ κ₁)
+    (hρ : masterGradedBase14Rho r δ₁ A < 1)
+    (hE : ∀ k ∈ Finset.Icc (2 : ℕ) 6, 0 ≤ E k) :
+    masterGradedBase14Bound r δ₁ κ₁ A B E ε_tail ≤
+      masterGradedBase14BoundCons r δ₁ κ₁ A B E ε_tail := by
+  have hr_pos : 0 < r := by linarith
+  have hC_le : masterGradedBase14C0 r κ₁ B ≤ masterGradedBase14C0Cons r κ₁ B :=
+    masterGradedBase14C0_le_cons hr hκ B
+  have hexit_nn : 0 ≤ masterGradedBase14Exit r E := by
+    rw [← sum_Icc_two_six_exit_eq]
+    exact Finset.sum_nonneg fun k hk => div_nonneg (hE k hk) (le_of_lt (pow_pos hr_pos _))
+  have hgap_pos : 0 < 1 - masterGradedBase14Rho r δ₁ A := sub_pos.mpr hρ
+  unfold masterGradedBase14Bound masterGradedBase14BoundCons
+  have h1 : masterGradedBase14C0 r κ₁ B / r ^ 6 ≤
+      masterGradedBase14C0Cons r κ₁ B / r ^ 6 :=
+    div_le_div_of_nonneg_right hC_le (le_of_lt (pow_pos hr_pos 6))
+  have h2 : (masterGradedBase14C0 r κ₁ B / (1 - masterGradedBase14Rho r δ₁ A)) *
+        masterGradedBase14Exit r E ≤
+      (masterGradedBase14C0Cons r κ₁ B / (1 - masterGradedBase14Rho r δ₁ A)) *
+        masterGradedBase14Exit r E :=
+    mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hC_le (le_of_lt hgap_pos)) hexit_nn
+  linarith
+
+/-- Specialization of `powTwoWeightDefect_zero_le_of_gradedBoundaryMismatchLinkOscillation` at
+`b₀ = 14, R = 6` (`16 * 14⁴ = 614656`) directly into `masterGradedBase14Bound`. -/
+theorem powTwoWeightDefect_zero_base14_le_masterGradedBase14Bound
+    (N : ℕ) {r δ₁ κ₁ ε_tail : ℝ} {A B E : ℕ → ℝ}
+    (hr : 1 ≤ r) (hρ : masterGradedBase14Rho r δ₁ A < 1)
+    (hC₀_nn : 0 ≤ masterGradedBase14C0 r κ₁ B) (hε_nn : 0 ≤ ε_tail)
+    {Γ_half R_half : GaugeConfig N (halfTorusDim 14) → ℝ}
+    {Γ_iso R_iso : GaugeConfig N (isoDoubleTorusDim 14) → ℝ}
+    (hΓh_cont : Continuous Γ_half) (hRh_cont : Continuous R_half)
+    (hΓi_cont : Continuous Γ_iso) (hRi_cont : Continuous R_iso)
+    (hΓh_gauge : ∀ (g : Site4D (halfTorusDim 14) → SUN N) U,
+      Γ_half (gaugeTransform g U) = Γ_half U)
+    (hΓi_gauge : ∀ (g : Site4D (isoDoubleTorusDim 14) → SUN N) U,
+      Γ_iso (gaugeTransform g U) = Γ_iso U)
+    (hRh_bd : ∀ U, |R_half U| ≤ 8 * (14 : ℝ) ^ 4 * ε_tail)
+    (hRi_bd : ∀ U, |R_iso U| ≤ 16 * (14 : ℝ) ^ 4 * ε_tail)
+    (locAct : SlabLink 14 6 → SlabConfig N 14 6 → ℝ)
+    (hloc_cont : ∀ e₀, isRangeInteriorSlabLink 6 1 e₀ = true → Continuous (locAct e₀))
+    (hE_nn : ∀ k ∈ Finset.Icc 2 6, 0 ≤ E k)
+    (η_exit : SlabLink 14 6 → ℝ)
+    (hη_nn : ∀ e₀, isRangeInteriorSlabLink 6 1 e₀ = true → 0 ≤ η_exit e₀)
+    (hη_graded : ∀ e₀, isRangeInteriorSlabLink 6 1 e₀ = true →
+      η_exit e₀ ≤ ∑ k ∈ Finset.Icc 2 6,
+        if e₀.1.1.1.val < k ∨ 2 * 6 + 1 < e₀.1.1.1.val + k then E k else 0)
+    (hloc_half : ∀ e₀, isRangeInteriorSlabLink 6 1 e₀ = true →
+      ∀ (V : GaugeConfig N (halfTorusDim 14)),
+        axialExtend (restrictToSlab (R := 6) 14 V) =
+          restrictToSlab (R := 6) 14 V → ∀ h₁ h₂ : SUN N,
+        |(Γ_half (Function.update V (embedSlabLink 14 e₀) h₁) -
+            locAct e₀ (Function.update (restrictToSlab (R := 6) 14 V) e₀ h₁)) -
+          (Γ_half (Function.update V (embedSlabLink 14 e₀) h₂) -
+            locAct e₀ (Function.update (restrictToSlab (R := 6) 14 V) e₀ h₂))| ≤ 2 * η_exit e₀)
+    (hloc_iso : ∀ e₀, isRangeInteriorSlabLink 6 1 e₀ = true →
+      ∀ (V : GaugeConfig N (isoDoubleTorusDim 14)),
+        axialExtend (restrictToSlab (R := 6) (2 * 14) V) =
+          restrictToSlab (R := 6) (2 * 14) V → ∀ h₁ h₂ : SUN N,
+        |(Γ_iso (Function.update V (embedSlabLink (2 * 14) e₀) h₁) -
+            locAct e₀ (Function.update (restrictToSlab (R := 6) (2 * 14) V) e₀ h₁)) -
+          (Γ_iso (Function.update V (embedSlabLink (2 * 14) e₀) h₂) -
+            locAct e₀ (Function.update (restrictToSlab (R := 6) (2 * 14) V) e₀ h₂))| ≤ 2 * η_exit e₀)
+    (κ : SlabLink 14 6 → SlabLink 14 6 → ℝ)
+    (hκ_nn : ∀ e₀ e', 0 ≤ κ e₀ e')
+    (hcross : ∀ e₀, isRangeInteriorSlabLink 6 1 e₀ = true →
+      ∀ e' : SlabLink 14 6, e' ≠ e₀ → e'.1.2 ≠ 0 →
+        ∀ (u : SlabConfig N 14 6), axialExtend u = u → ∀ (h₁ h₂ g' : SUN N),
+          |(locAct e₀ (Function.update u e₀ h₁) - locAct e₀ (Function.update u e₀ h₂)) -
+            (locAct e₀ (Function.update (Function.update u e' g') e₀ h₁) -
+              locAct e₀ (Function.update (Function.update u e' g') e₀ h₂))| ≤ 4 * κ e₀ e')
+    (hdob : ∀ e₀, isRangeInteriorSlabLink 6 1 e₀ = true →
+      (∑ e' ∈ (Finset.univ.erase e₀).filter (fun e' => e'.1.2 ≠ 0),
+        coshLayerWeight 6 r e' * Real.tanh (κ e₀ e')) ≤
+      masterGradedBase14Rho r δ₁ A * coshLayerWeight 6 r e₀)
+    {Φ₀ : SlabConfig N 14 6 → ℝ} (hΦ₀_cont : Continuous Φ₀)
+    (hΦ₀_init : weightedAxialCoshOsc r (Φ₀ ∘ axialExtend) ≤ masterGradedBase14C0 r κ₁ B)
+    (hcenter_half : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      expExpectation N (halfTorusDim 14) (fun U => s * Γ_half U) Γ_half =
+        8 * (14 : ℝ) ^ 4 * expExpectation N (halfTorusDim 14) (fun U => s * Γ_half U)
+          (fun U => (Φ₀ ∘ axialExtend)
+            (restrictToSlab (R := 6) 14 (axialGaugeFixed 14 U))))
+    (hcenter_iso : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      expExpectation N (isoDoubleTorusDim 14) (fun U => s * Γ_iso U) Γ_iso =
+        16 * (14 : ℝ) ^ 4 * expExpectation N (isoDoubleTorusDim 14) (fun U => s * Γ_iso U)
+          (fun U => (Φ₀ ∘ axialExtend)
+            (restrictToSlab (R := 6) (2 * 14) (axialGaugeFixed (2 * 14) U)))) :
+    |powTwoWeightDefect N 14 0
+        (fun U => Real.exp (Γ_half U + R_half U))
+        (fun U => Real.exp (Γ_iso U + R_iso U))| ≤
+      masterGradedBase14Bound r δ₁ κ₁ A B E ε_tail := by
+  have h1 := powTwoWeightDefect_zero_le_of_gradedBoundaryMismatchLinkOscillation
+    N 14 6 (by decide) (by decide) hr hρ hC₀_nn hε_nn
+    hΓh_cont hRh_cont hΓi_cont hRi_cont hΓh_gauge hΓi_gauge hRh_bd hRi_bd
+    locAct hloc_cont E hE_nn η_exit hη_nn hη_graded hloc_half hloc_iso
+    κ hκ_nn hcross hdob hΦ₀_cont hΦ₀_init hcenter_half hcenter_iso
+  rw [sum_Icc_two_six_exit_eq] at h1
+  have hvol : (16 : ℝ) * (14 : ℝ) ^ 4 = 614656 := by norm_num
+  unfold masterGradedBase14Bound
+  linarith
+
+/-- **`Cert-1` (0-Octave `w-a717` Thresholds `δ₁ = 19/1000, κ₁ = 1/50`, `r = 36`, Strict `≤ 14/10000`)**:
+Machine-checked exact-rational verification of Hole A-1 `Cert-1` under both sharp `C₀` and
+conservative `C₀_cons`. -/
+theorem cert1_gradedBase14_le_fourteen_tenThousandths :
+    let A : ℕ → ℝ
+      | 0 => 1 / 100
+      | 1 => 1 / 2000
+      | 2 => 1 / 100000
+      | 3 => 1 / 5000000
+      | 4 => 1 / 250000000
+      | _ => 0
+    let B : ℕ → ℝ
+      | 0 => 1 / 200
+      | 1 => 1 / 2000
+      | 2 => 1 / 100000
+      | 3 => 1 / 5000000
+      | 4 => 1 / 250000000
+      | _ => 0
+    let E : ℕ → ℝ
+      | 2 => 1 / 100000
+      | 3 => 1 / 5000000
+      | 4 => 1 / 250000000
+      | _ => 0
+    masterGradedBase14Rho 36 (19 / 1000) A = 545364811 / 562500000 ∧
+    masterGradedBase14Rho 36 (19 / 1000) A < 1 ∧
+    masterGradedBase14Bound 36 (19 / 1000) (1 / 50) A B E (1 / 10 ^ 10) ≤ 14 / 10000 ∧
+    masterGradedBase14BoundCons 36 (19 / 1000) (1 / 50) A B E (1 / 10 ^ 10) ≤ 14 / 10000 := by
+  dsimp only [masterGradedBase14Bound, masterGradedBase14BoundCons,
+    masterGradedBase14Rho, masterGradedBase14C0, masterGradedBase14C0Cons, masterGradedBase14Exit]
+  norm_num
+
+/-- **`Cert-2` (0-Octave Exponential Polymer Cone `δ₁ = 1/50, κ₁ = 1/49, r = 32, q_rem = 1/64, ε₀ = 1/50`,
+`≤ 42/10000`)**: Machine-checked exact-rational verification of Hole A-1 `Cert-2`. -/
+theorem cert2_gradedBase14_le_fortyTwo_tenThousandths :
+    let w : ℕ → ℝ := fun k => (1 / 50 : ℝ) * (1 / 64 : ℝ) ^ k
+    let E : ℕ → ℝ := fun k => if k < 2 then 0 else w k
+    let ε_tail : ℝ := (1 / 50 : ℝ) * (1 / 64 : ℝ) ^ 7 / (1 - 1 / 64)
+    masterGradedBase14Rho 32 (1 / 50) w = 589 / 640 ∧
+    masterGradedBase14Rho 32 (1 / 50) w < 1 ∧
+    masterGradedBase14Bound 32 (1 / 50) (1 / 49) w w E ε_tail ≤ 42 / 10000 ∧
+    masterGradedBase14BoundCons 32 (1 / 50) (1 / 49) w w E ε_tail ≤ 42 / 10000 := by
+  dsimp only [masterGradedBase14Bound, masterGradedBase14BoundCons,
+    masterGradedBase14Rho, masterGradedBase14C0, masterGradedBase14C0Cons, masterGradedBase14Exit]
+  norm_num
+
+/-- **`Cert-3` (1 Strong-Coupling Octave Deeper `δ₁ = 1/400, κ₁ = 1/399, r = 24, q_rem = 1/32, ε₀ = 1/10`,
+`≤ 42/10000`)**: Machine-checked exact-rational verification of Hole A-1 `Cert-3`. -/
+theorem cert3_gradedBase14_le_fortyTwo_tenThousandths :
+    let w : ℕ → ℝ := fun k => (1 / 10 : ℝ) * (1 / 32 : ℝ) ^ k
+    let E : ℕ → ℝ := fun k => if k < 2 then 0 else w k
+    let ε_tail : ℝ := (1 / 10 : ℝ) * (1 / 32 : ℝ) ^ 7 / (1 - 1 / 32)
+    masterGradedBase14Rho 24 (1 / 400) w = 53663 / 122880 ∧
+    masterGradedBase14Rho 24 (1 / 400) w < 1 ∧
+    masterGradedBase14Bound 24 (1 / 400) (1 / 399) w w E ε_tail ≤ 42 / 10000 ∧
+    masterGradedBase14BoundCons 24 (1 / 400) (1 / 399) w w E ε_tail ≤ 42 / 10000 := by
+  dsimp only [masterGradedBase14Bound, masterGradedBase14BoundCons,
+    masterGradedBase14Rho, masterGradedBase14C0, masterGradedBase14C0Cons, masterGradedBase14Exit]
+  norm_num
+
+/-- **`Cert-3S` (1 Strong-Coupling Octave Deeper, Strict `≤ 14/10000`:
+`δ₁ = 1/400, κ₁ = 1/399, r = 28, q_rem = 1/32, ε₀ = 1/25`)**. -/
+theorem cert3S_gradedBase14_le_fourteen_tenThousandths :
+    let w : ℕ → ℝ := fun k => (1 / 25 : ℝ) * (1 / 32 : ℝ) ^ k
+    let E : ℕ → ℝ := fun k => if k < 2 then 0 else w k
+    let ε_tail : ℝ := (1 / 25 : ℝ) * (1 / 32 : ℝ) ^ 7 / (1 - 1 / 32)
+    masterGradedBase14Rho 28 (1 / 400) w = 13506879 / 45875200 ∧
+    masterGradedBase14Rho 28 (1 / 400) w < 1 ∧
+    masterGradedBase14Bound 28 (1 / 400) (1 / 399) w w E ε_tail ≤ 14 / 10000 ∧
+    masterGradedBase14BoundCons 28 (1 / 400) (1 / 399) w w E ε_tail ≤ 14 / 10000 := by
+  dsimp only [masterGradedBase14Bound, masterGradedBase14BoundCons,
+    masterGradedBase14Rho, masterGradedBase14C0, masterGradedBase14C0Cons, masterGradedBase14Exit]
+  norm_num
+
+/-- **`Cert-4` (Slow-Decay `#198B` Fixed-Point Kernel `q_rem = 1/8` with `r = 16`, `r * q_rem = 2 > 1`,
+`δ₁ = 1/2000, κ₁ = 1/1999, ε₀ = 1/5000`, `≤ 42/10000`)**. -/
+theorem cert4_gradedBase14_le_fortyTwo_tenThousandths :
+    let w : ℕ → ℝ := fun k => (1 / 5000 : ℝ) * (1 / 8 : ℝ) ^ k
+    let E : ℕ → ℝ := fun k => if k < 2 then 0 else w k
+    let ε_tail : ℝ := (1 / 5000 : ℝ) * (1 / 8 : ℝ) ^ 7 / (1 - 1 / 8)
+    masterGradedBase14Rho 16 (1 / 2000) w = 6309 / 160000 ∧
+    masterGradedBase14Rho 16 (1 / 2000) w < 1 ∧
+    masterGradedBase14Bound 16 (1 / 2000) (1 / 1999) w w E ε_tail ≤ 42 / 10000 ∧
+    masterGradedBase14BoundCons 16 (1 / 2000) (1 / 1999) w w E ε_tail ≤ 42 / 10000 := by
+  dsimp only [masterGradedBase14Bound, masterGradedBase14BoundCons,
+    masterGradedBase14Rho, masterGradedBase14C0, masterGradedBase14C0Cons, masterGradedBase14Exit]
+  norm_num
+
+/-- **`Cert-4S` (Slow-Decay `#198B` Fixed-Point Kernel `q_rem = 1/8`, Strict `≤ 14/10000`:
+`r = 16, δ₁ = 1/3000, κ₁ = 1/2999, ε₀ = 1/10000`)**. -/
+theorem cert4S_gradedBase14_le_fourteen_tenThousandths :
+    let w : ℕ → ℝ := fun k => (1 / 10000 : ℝ) * (1 / 8 : ℝ) ^ k
+    let E : ℕ → ℝ := fun k => if k < 2 then 0 else w k
+    let ε_tail : ℝ := (1 / 10000 : ℝ) * (1 / 8 : ℝ) ^ 7 / (1 - 1 / 8)
+    masterGradedBase14Rho 16 (1 / 3000) w = 5293 / 240000 ∧
+    masterGradedBase14Rho 16 (1 / 3000) w < 1 ∧
+    masterGradedBase14Bound 16 (1 / 3000) (1 / 2999) w w E ε_tail ≤ 14 / 10000 ∧
+    masterGradedBase14BoundCons 16 (1 / 3000) (1 / 2999) w w E ε_tail ≤ 14 / 10000 := by
+  dsimp only [masterGradedBase14Bound, masterGradedBase14BoundCons,
+    masterGradedBase14Rho, masterGradedBase14C0, masterGradedBase14C0Cons, masterGradedBase14Exit]
+  norm_num
+
+/-- **Hole A-1 End-to-End 4D Pure `SU(2)` Stepwise Balanced-Tube (`b₀ = 14`) Re-Entry with
+Multi-Plaquette / Finite-Range Coarse Remainders `(W_half 0, W_iso 0)` → `ha_chain` (`≤ 1 / 100`)**:
+Replaces the remainder-free `plaquetteProductWeight` hypothesis of
+`exists_su2_uniqueVacuum_and_osCorrelator_decay_of_stepwiseBalancedTube_base14` with arbitrary
+coarse effective weights `(W_half 0, W_iso 0)` carrying accumulated non-wrapping multi-plaquette
+remainders `R₀^•` while preserving exact `f_bulk m` cancellation across `m < K`, wrapping decay
+`ε_wrap m ≤ (1 / 4)^(2^m * 14)` (`≤ 23 / 10000`), and joint IR + Peierls budget
+`powTwoWeightDefect 2 14 0 (W_half 0) (W_iso 0) + Peierls_sum ≤ 77 / 10000` (covering both
+`|a_2^(0)(14)| ≤ 42 / 10000` + Peierls `≤ 35 / 10000` across `Cert-2`..`Cert-4` and
+`|a_2^(0)(14)| ≤ 14 / 10000` + Peierls `≤ 63 / 10000` across `Cert-1`, `Cert-3S`, `Cert-4S`). -/
+theorem exists_su2_uniqueVacuum_and_osCorrelator_decay_of_stepwiseBalancedTube_withRemainder_base14
+    (K : ℕ) {β : ℝ} (hβ : 0 ≤ β)
+    (c_h C_h c_i C_i : ℕ → ℝ)
+    (W_half : ∀ m : ℕ, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (halfTorusDim 14)) → ℝ)
+    (W_iso : ∀ m : ℕ, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (isoDoubleTorusDim 14)) → ℝ)
+    (hWh : ∀ m ≤ K, IsBalancedRGWeight 2 (powTwoTorusDim m (halfTorusDim 14)) (c_h m) (C_h m) (W_half m))
+    (hWi : ∀ m ≤ K, IsBalancedRGWeight 2 (powTwoTorusDim m (isoDoubleTorusDim 14)) (c_i m) (C_i m) (W_iso m))
+    (htop_half : W_half K = _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+    (htop_iso : W_iso K = _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+    (G_half : ∀ m : ℕ, Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (halfTorusDim 14))))
+    (G_iso : ∀ m : ℕ, Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (isoDoubleTorusDim 14))))
+    (hG_half : ∀ m < K, MeasurableSet (G_half m))
+    (hG_iso : ∀ m < K, MeasurableSet (G_iso m))
+    (f_bulk ε_wrap η_half η_iso : ℕ → ℝ)
+    (hη_half_lt : ∀ m < K, η_half m < 1)
+    (hη_iso_lt : ∀ m < K, η_iso m < 1)
+    (hε_wrap : ∀ m < K, ε_wrap m ≤ (1 / 4 : ℝ) ^ (2 ^ m * 14))
+    (hIR_and_peierls_budget :
+      powTwoWeightDefect 2 14 0 (W_half 0) (W_iso 0) +
+        (∑ m ∈ Finset.range K,
+          (-Real.log (1 - η_half m) - (1 / 2 : ℝ) * Real.log (1 - η_iso m))) ≤ 77 / 10000)
+    (hwrap_half : ∀ m < K, ∀ V ∈ G_half m,
+      fourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+        (powTwoTorusDim m (halfTorusDim 14)) (W_half (m + 1)) V ≤
+        Real.exp ((8 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4) * (f_bulk m + ε_wrap m)) * W_half m V)
+    (hwrap_iso : ∀ m < K, ∀ V ∈ G_iso m,
+      Real.exp ((16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4) * (f_bulk m - ε_wrap m)) * W_iso m V ≤
+        fourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+          (powTwoTorusDim m (isoDoubleTorusDim 14)) (W_iso (m + 1)) V)
+    (hbad_half : ∀ m < K,
+      (∫ V in (G_half m)ᶜ,
+        fourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+          (powTwoTorusDim m (halfTorusDim 14)) (W_half (m + 1)) V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim m (halfTorusDim 14)))) ≤
+      η_half m * ∫ U, W_half (m + 1) U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim (m + 1) (halfTorusDim 14))))
+    (hbad_iso : ∀ m < K,
+      (∫ V in (G_iso m)ᶜ, W_iso m V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim m (isoDoubleTorusDim 14)))) ≤
+      η_iso m * ∫ V, W_iso m V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim m (isoDoubleTorusDim 14)))) :
+    let mstar := su2ReentryHalfSide K
+    singleTorusPartitionDefect 2 (2 * mstar) β ≤ 1 / 100 ∧
+    (∀ (n : ℕ)
+      {F : GaugeConfig 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) → ℝ},
+      IsZeroSliceSpatialObservable F →
+      Continuous F →
+      (∀ (g : Site4D (isoDoubleTorusDim (2 ^ n * (2 * mstar))) → SUN 2) U,
+        F (gaugeTransform g U) = F U) →
+      ∀ {B : ℝ}, 0 ≤ B → (∀ U, |F U| ≤ B) →
+      ∀ {τ : ℕ}, 1 ≤ τ → τ ≤ 2 ^ n * (2 * mstar) →
+      0 ≤ osCorrelator 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) β F τ ∧
+      osCorrelator 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) β F τ ≤
+        ((22 / 25 : ℝ) ^ (1 / ((2 * mstar : ℕ) : ℝ))) ^ τ *
+          wilsonVariance 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) β F +
+        8 * (Real.exp ((1 / 44 : ℝ) * (22 / 25 : ℝ) ^ (2 ^ n)) - 1) * B ^ 2) := by
+  intro mstar
+  have _h14 : NeZero (2 ^ K * 14) :=
+    ⟨Nat.mul_ne_zero (pow_ne_zero K (by decide)) (by decide)⟩
+  set a_IR : ℝ := powTwoWeightDefect 2 14 0 (W_half 0) (W_iso 0)
+  have htel := singleTorusPartitionDefect_iterOctave_le_of_stepwiseTelescopingChain
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.measurable_su2GeodesicMidpoint
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint_conj
+    K 14 β c_h C_h c_i C_i W_half W_iso hWh hWi htop_half htop_iso
+    G_half G_iso hG_half hG_iso f_bulk ε_wrap η_half η_iso hη_half_lt hη_iso_lt
+    hwrap_half hwrap_iso hbad_half hbad_iso (le_refl a_IR)
+  have hwrap_sum :
+      (∑ m ∈ Finset.range K, 16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ε_wrap m) ≤ 23 / 10000 := by
+    calc
+      (∑ m ∈ Finset.range K, 16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ε_wrap m)
+          ≤ ∑ m ∈ Finset.range K,
+              16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ m * 14)) := by
+            refine Finset.sum_le_sum fun m hm =>
+              mul_le_mul_of_nonneg_left (hε_wrap m (Finset.mem_range.mp hm)) (by positivity)
+      _ ≤ 23 / 10000 := sum_stepwiseWrapping_base14_quarter_le K
+  have hsum_split :
+      (∑ m ∈ Finset.range K,
+        (16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ε_wrap m -
+          Real.log (1 - η_half m) - (1 / 2 : ℝ) * Real.log (1 - η_iso m))) =
+      (∑ m ∈ Finset.range K, 16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ε_wrap m) +
+        (∑ m ∈ Finset.range K,
+          (-Real.log (1 - η_half m) - (1 / 2 : ℝ) * Real.log (1 - η_iso m))) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun m _ => by ring
+  have ha14 : singleTorusPartitionDefect 2 (2 ^ K * 14) β ≤ 1 / 100 := by
+    rw [hsum_split] at htel
+    linarith
+  have ha_mstar : singleTorusPartitionDefect 2 (2 * mstar) β ≤ 1 / 100 := by
+    rwa [singleTorusPartitionDefect_congr_side 2 (two_mul_su2ReentryHalfSide_eq K) β]
+  refine ⟨ha_mstar, fun n F hFz hFc hFg B hB hFbd τ hτ1 hτ2 =>
+    osCorrelator_isoDoubleTorus_le_of_singleTorusPartitionDefect_le
+      2 mstar hβ ha_mstar n hFz hFc hFg hB hFbd hτ1 hτ2⟩
 
 end TruthMines.YangMills4DMassGap
