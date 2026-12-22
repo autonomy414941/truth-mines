@@ -168,7 +168,7 @@
 | --- | --- | --- |
 | [MeasureTheory/WeakLimit.lean](MeasureTheory/WeakLimit.lean) | Apache-2.0 | Ultralimits of probability laws on varying spaces |
 | [MeasureTheory/OrthogonalHaar.lean](MeasureTheory/OrthogonalHaar.lean) | MIT | Haar probability measure and the orthogonal group action on Euclidean space |
-| [MeasureTheory/GaugeTheory/](MeasureTheory/GaugeTheory/README.md) | MIT | Compact special unitary groups `SU(N)` with bi-invariant Haar probability measures, [compact matrix-group Fourier and c₀ convolution algebras](MeasureTheory/GaugeTheory/CompactGroupConvolutionCompleteness.lean), 4D finite-volume Wilson lattice geometry and Gibbs measures, infinite-volume lattice coordinates, and bounded-future gauge-invariant observables |
+| [MeasureTheory/GaugeTheory/](MeasureTheory/GaugeTheory/README.md) | MIT | Compact special unitary groups `SU(N)` with bi-invariant Haar probability measures, [compact matrix-group Fourier and c₀ convolution algebras](MeasureTheory/GaugeTheory/CompactGroupConvolutionCompleteness.lean), fundamental `SU(N)` Schur–Weingarten Haar moments, 4D finite-volume Wilson lattice geometry, Gibbs measures, and physical transfer eigenvalue series, infinite-volume lattice coordinates, and bounded-future gauge-invariant observables |
 | [Probability/ProbabilityMixtures.lean](Probability/ProbabilityMixtures.lean) | MIT | Equal mixtures of probability measures |
 | [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
@@ -192,7 +192,7 @@
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
 | [OperatorTheory/CoupledBlocks/Step.lean](OperatorTheory/CoupledBlocks/Step.lean) | Apache-2.0 | Coupled-block inductive steps (2-root and 3-root DFT splitting in $I_1^{(3)}$) |
 | [OperatorTheory/CoupledBlocks/Tower.lean](OperatorTheory/CoupledBlocks/Tower.lean) | Apache-2.0 | Coupled-block towers, Hilbert embeddings into $\ell^2$, SOT limit operators, and $(T^2, T^3)$-transitivity (`Tower.no_invariant_subspace_of_sq_and_cube`) |
-| [OperatorTheory/OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) | MIT | Osterwalder–Schrader Hilbert completion, bounded-orbit contractivity, reflection-positive transfer quantization and semigroups, Koopman `L²(μ)` pullback, cyclic spectral reconstruction, and vacuum spectral gap / exponential temporal clustering equivalence |
+| [OperatorTheory/OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) | MIT | Osterwalder–Schrader Hilbert completion, bounded-orbit contractivity, reflection-positive transfer quantization and semigroups, Koopman `L²(μ)` pullback, compact positive operator eigenbases, cyclic spectral reconstruction, and vacuum spectral gap / exponential temporal clustering equivalence |
 
 ### Verification and Pure-Kernel Certificate Engines
 

@@ -285,8 +285,11 @@ infinite-volume arguments remain in their original package.
 [`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) contains the
 existing link-plane reflection, crossing links, paired configurations,
 and Haar changes of variables. [`LinkReflectionAction.lean`](LinkReflectionAction.lean)
-splits the Wilson action and expresses the time-like crossing contribution
-in matrix entries. [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
+splits the Wilson action, expresses the time-like crossing contribution
+in matrix entries, and provides the shared four-dimensional `S₄`
+coordinate-permutation transport (`spacetimePermDim`, `pullSpacetimePerm`,
+`partitionFunction_spacetimePerm`, `wilsonExpectation_pullSpacetimePerm`).
+[`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
 gives the original finite link-reflection positivity at even time extent
 `2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
 observables supported on the link-positive half. The finite shifted-Hankel
@@ -399,7 +402,8 @@ infinite-volume cluster bounds.
 
 [`FourAxisPlaquetteChessboard.lean`](FourAxisPlaquetteChessboard.lean) iterates
 those one-axis site-hyperplane and link-hyperplane chessboard bounds across all
-four Euclidean axes via internal `S₄` coordinate permutations (using
+four Euclidean axes via the shared `S₄` coordinate-permutation transport in
+[`LinkReflectionAction.lean`](LinkReflectionAction.lean) (using
 `re_trace_sun_inv` on reversed plaquettes). For `1 ≤ N`, `0 ≤ β`, and a fixed
 plaquette plane `(μ, ν)` (`μ < ν`) on a periodic torus `L` whose side lengths are
 all even (`∀ α, Even (L α)`) with length at least `4` on the two axes
@@ -452,3 +456,41 @@ nonnegative lower bound on `partitionFunction 2 L β` for `0 ≤ β` and
 Peierls tail bound of [`WilsonChessboard.lean`](WilsonChessboard.lean). These
 are finite-volume `SU(2)` measure, partition-function, and large-field estimates
 rather than multiscale renormalization or continuum-limit bounds.
+
+## Fundamental `SU(N)` Schur–Weingarten moments and periodic transfer spectrum
+
+[`SUNSchurWeingarten.lean`](SUNSchurWeingarten.lean) consolidates the
+determinant-one `𝔰𝔲(N)` exponential map `sunExp` from the four-dimensional
+plaquette-correlation package, connects the canonical `SU(N)` fundamental
+representation `CompactGraph.sunUnitaryInclusion N` (shared in
+[`SUNHaar.lean`](SUNHaar.lean) with [`WilsonSpinNetworks.lean`](WilsonSpinNetworks.lean)
+and [`WilsonIrreducibleSpinBasis.lean`](WilsonIrreducibleSpinBasis.lean)) to
+[`CompactGraphFourier.lean`](CompactGraphFourier.lean) via algebraic
+irreducibility (`instIsIrreducibleSUNFundamental`) and the bundled
+`sunFundamentalIrrepModel : CompactGraph.IrrepModel (SUN N)`, and generalizes
+the `SU(3)` cyclic center embedding (`ZMod.stdAddChar k • 1`) and fundamental
+Haar moment identities of the `SU(3)` Griffiths package to arbitrary `N`. From
+`CompactGraph.averagedMatrix_eq_trace_smul` and `CompactGraph.schurCoefficients_self`
+it derives traceless adjoint Haar annihilation and entrywise fundamental
+orthogonality `∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz,
+*J. Math. Phys.* 19, 1978, Eqs. (22)–(23), p. 2045), together with complex
+linear trace and entry vanishing for `N ≥ 2` via `ZMod.stdAddChar`, single-link
+trace pairing, sewing, and splitting derived by trace contraction from
+Eqs. (22)–(23), and unit `L²` norm of right translates of the fundamental
+character.
+
+[`WilsonPeriodicTransferSpectrum.lean`](WilsonPeriodicTransferSpectrum.lean)
+combines [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) and the
+`S₄` axis-permutation transport `partitionFunction_spacetimePerm` in
+[`LinkReflectionAction.lean`](LinkReflectionAction.lean) with the compact
+positive operator eigenbasis theorem in
+[`CompactPositiveEigenbasis.lean`](../../OperatorTheory/OsterwalderSchrader/CompactPositiveEigenbasis.lean)
+to expand `Z_N(Fin.cons T S; β)` (`T ≥ 1`, `β ≥ 0`) as a convergent series
+`∑' j, (λ j) ^ T` of real nonnegative eigenvalues of
+`spatialPhysicalWilsonTransfer β` on `gaugeFixed` (Lüscher, Les Houches 1988,
+Section 2.1, p. 459, Eq. (2.13)). From this nonnegative spectral series it
+derives periodic axis-doubling submultiplicativity
+`Z_N(L[μ := 2 b]; β) ≤ Z_N(L[μ := b]; β)^2` and finite-volume pressure
+monotonicity under doubling any periodic axis via `∑ c_j² ≤ (∑ c_j)²`
+(`Finset.sum_sq_le_sq_sum_of_nonneg`). No volume-uniform or continuum
+spectral-gap statement is claimed.
