@@ -622,3 +622,14 @@ flow, and the weighted site-reflecting half flow on the even torus. The
 same Wilson expectation supplies reflection positivity of the resulting
 positive-half observables. The volume-independent weighted plaquette
 energy bound gives a Gaussian buffered transport estimate for this flow.
+
+### Straight Wilson blocking and projective gauge laws
+
+[`WilsonBlockSpin/`](WilsonBlockSpin/README.md) gives the explicit lattice
+Stokes formula, exact Haar transport, and the
+Ashtekar–Lewandowski projective probability theorem for the straight
+holonomy maps. Actual periodic Wilson laws at any sequence of couplings
+have gauge-invariant cluster laws on compatible lattice holonomies.
+The full Borel rectangular chessboard/contour inequality is preserved
+under straight blocking at every depth by exact aligned reflection and
+closed fine-block support.
