@@ -65,7 +65,7 @@ lemma norm_sq_ne_zero_of_mem_nonzeroSphereShell3 {O_reg : Set Vec3} {q : Vec3}
   have hpos : (0 : ℝ) < (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 := lt_trans (by norm_num) hq.2
   exact hpos.ne'
 
-private lemma pderiv4_sum_cl {ι : Type*} (s : Finset ι) {f : ι → Vec4 → ℝ} {z : Vec4}
+lemma pderiv4_sum_cl {ι : Type*} (s : Finset ι) {f : ι → Vec4 → ℝ} {z : Vec4}
     (hd : ∀ i ∈ s, DifferentiableAt ℝ (f i) z) (a : Fin 4) :
     pderiv4 a (fun w => ∑ i ∈ s, f i w) z = ∑ i ∈ s, pderiv4 a (f i) z := by
   unfold pderiv4
@@ -73,7 +73,7 @@ private lemma pderiv4_sum_cl {ι : Type*} (s : Finset ι) {f : ι → Vec4 → �
     HasFDerivAt.fun_sum fun i hi => (hd i hi).hasFDerivAt
   rw [h1.fderiv, _root_.sum_apply]
 
-private lemma pderiv4_mul_cl {f₁ f₂ : Vec4 → ℝ} {z : Vec4}
+lemma pderiv4_mul_cl {f₁ f₂ : Vec4 → ℝ} {z : Vec4}
     (h₁ : DifferentiableAt ℝ f₁ z) (h₂ : DifferentiableAt ℝ f₂ z) (a : Fin 4) :
     pderiv4 a (fun w => f₁ w * f₂ w) z = pderiv4 a f₁ z * f₂ z + f₁ z * pderiv4 a f₂ z := by
   unfold pderiv4
@@ -3296,7 +3296,7 @@ lemma contDiff_scaledBoostInvMat4 (a b : Fin 4) :
     | exact contDiff_const.add (((contDiff_const.sub cr).mul (cpad _)).mul (cpad _))
     | exact cr.add (((contDiff_const.sub cr).mul (cpad _)).mul (cpad _))
 
-private lemma contDiffOn_sum_fin4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma contDiffOn_sum_fin4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : Fin 4 → E → ℝ} {s : Set E} {n : WithTop ℕ∞}
     (hf : ∀ a : Fin 4, ContDiffOn ℝ n (f a) s) :
     ContDiffOn ℝ n (fun x => ∑ a : Fin 4, f a x) s :=
@@ -6357,7 +6357,7 @@ lemma tensorFrame13_one_eq (R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A 
     tensorFrame13 (1 : Matrix (Fin 4) (Fin 4) ℝ) 1 R A B C D = R A B C D := by
   simp [tensorFrame13, Matrix.one_apply]
 
-private lemma abs_tensorFrame11_le_sum
+lemma abs_tensorFrame11_le_sum
     {E Ei : Matrix (Fin 4) (Fin 4) ℝ} {K : ℝ} (hK : 0 ≤ K)
     (hE : ∀ a b, |E a b| ≤ K) (hEi : ∀ a b, |Ei a b| ≤ K)
     (M : Fin 4 → Fin 4 → ℝ) (A B : Fin 4) :
@@ -6375,7 +6375,7 @@ private lemma abs_tensorFrame11_le_sum
           (abs_nonneg _)
     _ = K ^ 2 * |M σ ν| := by ring
 
-private lemma abs_tensorFrame12_le_sum
+lemma abs_tensorFrame12_le_sum
     {E Ei : Matrix (Fin 4) (Fin 4) ℝ} {K : ℝ} (hK : 0 ≤ K)
     (hE : ∀ a b, |E a b| ≤ K) (hEi : ∀ a b, |Ei a b| ≤ K)
     (T : Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) :
@@ -6394,7 +6394,7 @@ private lemma abs_tensorFrame12_le_sum
     _ ≤ (K * K * K) * |T σ ρ ν| := mul_le_mul_of_nonneg_right p2 (abs_nonneg _)
     _ = K ^ 3 * |T σ ρ ν| := by ring
 
-private lemma abs_tensorFrame13_le_sum
+lemma abs_tensorFrame13_le_sum
     {E Ei : Matrix (Fin 4) (Fin 4) ℝ} {K : ℝ} (hK : 0 ≤ K)
     (hE : ∀ a b, |E a b| ≤ K) (hEi : ∀ a b, |Ei a b| ≤ K)
     (R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C D : Fin 4) :
@@ -6415,7 +6415,7 @@ private lemma abs_tensorFrame13_le_sum
     _ ≤ (K * K * K * K) * |R σ ρ μ ν| := mul_le_mul_of_nonneg_right p3 (abs_nonneg _)
     _ = K ^ 4 * |R σ ρ μ ν| := by ring
 
-private lemma exp_mem_half_three_halves_of_abs_lt_quarter
+lemma exp_mem_half_three_halves_of_abs_lt_quarter
     {s : ℝ} (hs : s ∈ Ioo (-1 / 4 : ℝ) (1 / 4)) :
     Real.exp s ∈ Ioo (1 / 2 : ℝ) (3 / 2) := by
   have h1 : (3 / 4 : ℝ) < Real.exp s := by
@@ -6430,7 +6430,7 @@ private lemma exp_mem_half_three_halves_of_abs_lt_quarter
     linarith
   exact ⟨by linarith, h2⟩
 
-private lemma fderiv_et_eq_pderiv4_one_of_exp_curve
+lemma fderiv_et_eq_pderiv4_one_of_exp_curve
     {b_ext : ℝ} {G : DomVec3Phase → ℝ} {H : Vec4 → ℝ}
     (hG : ContDiffOn ℝ 1 G (Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))))
     (hH : ContDiffOn ℝ 1 H dilationBox4)
@@ -6590,7 +6590,7 @@ lemma boostDilation_z0_zero_frame_eq
       _ = 1 := by rw [hD_mul, Matrix.mul_one, hmulE.1]
   exact ⟨hΞ_eq, hJ_eq, hJ_inv⟩
 
-private lemma jacobian_col1_eq_gamma_r_L0
+lemma jacobian_col1_eq_gamma_r_L0
     {Ξ : Vec4 → Vec4} {L₀ : VecField4} {z : Vec4} {r_star Γ₀ : ℝ}
     (hΓ₀ : Γ₀ ≠ 0) (hJ_det : (jacobianMat4 Ξ z).det ≠ 0)
     (hLpb : pullbackVec4 Ξ (fun y => r_star • L₀ y) z = mkVec4 0 (Γ₀⁻¹) 0 0) :
@@ -6624,38 +6624,38 @@ private lemma jacobian_col1_eq_gamma_r_L0
   calc jacobianMat4 Ξ z α 1 = Γ₀ * (jacobianMat4 Ξ z α 1 * Γ₀⁻¹) := by field_simp [hΓ₀]
     _ = Γ₀ * (r_star * L₀ (Ξ z) α) := by rw [hsum]
 
-private noncomputable def pullbackTensor11
+noncomputable def pullbackTensor11
     (Ξ : Vec4 → Vec4) (M : Vec4 → Fin 4 → Fin 4 → ℝ) (w : Vec4) (e b : Fin 4) : ℝ :=
   tensorFrame11 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (M (Ξ w)) e b
 
-private noncomputable def pullbackTensor12
+noncomputable def pullbackTensor12
     (Ξ : Vec4 → Vec4) (S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (w : Vec4) (e a b : Fin 4) : ℝ :=
   tensorFrame12 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (S (Ξ w)) e a b
 
-private noncomputable def pullbackTensor13
+noncomputable def pullbackTensor13
     (Ξ : Vec4 → Vec4) (R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
     (w : Vec4) (e a b d : Fin 4) : ℝ :=
   tensorFrame13 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (R (Ξ w)) e a b d
 
-private noncomputable def adapterPullback11
+noncomputable def adapterPullback11
     (a₀ : ℝ) (k : Fin 3) (σ_s : Bool) (Ξ : Vec4 → Vec4)
     (M : Vec4 → Fin 4 → Fin 4 → ℝ) (A B : Fin 4) (w : Vec4) : ℝ :=
   tensorFrame11 (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ (sphereGraphAdapterMat4 a₀ k σ_s w)
     (pullbackTensor11 Ξ M w) A B
 
-private noncomputable def adapterPullback12
+noncomputable def adapterPullback12
     (a₀ : ℝ) (k : Fin 3) (σ_s : Bool) (Ξ : Vec4 → Vec4)
     (S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) (w : Vec4) : ℝ :=
   tensorFrame12 (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ (sphereGraphAdapterMat4 a₀ k σ_s w)
     (pullbackTensor12 Ξ S w) A B C
 
-private noncomputable def adapterPullback13
+noncomputable def adapterPullback13
     (a₀ : ℝ) (k : Fin 3) (σ_s : Bool) (Ξ : Vec4 → Vec4)
     (R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C F : Fin 4) (w : Vec4) : ℝ :=
   tensorFrame13 (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ (sphereGraphAdapterMat4 a₀ k σ_s w)
     (pullbackTensor13 Ξ R w) A B C F
 
-private lemma contDiffOn_pullbackTensor11
+lemma contDiffOn_pullbackTensor11
     {U : Set Vec4} {Ξ : Vec4 → Vec4}
     (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4) (hΞ_maps : MapsTo Ξ dilationBox4 U)
     (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
@@ -6669,7 +6669,7 @@ private lemma contDiffOn_pullbackTensor11
   refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun ν => ?_
   exact ((hJi_sm e σ).mul (((hM σ ν).comp hΞ_sm hΞ_maps).congr fun _ _ => rfl)).mul (hJ_sm ν b)
 
-private lemma contDiffOn_pullbackTensor12
+lemma contDiffOn_pullbackTensor12
     {U : Set Vec4} {Ξ : Vec4 → Vec4}
     (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4) (hΞ_maps : MapsTo Ξ dilationBox4 U)
     (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
@@ -6684,7 +6684,7 @@ private lemma contDiffOn_pullbackTensor12
   exact (((hJi_sm e σ).mul (((hS σ ρ ν).comp hΞ_sm hΞ_maps).congr fun _ _ => rfl)).mul
     (hJ_sm ρ a)).mul (hJ_sm ν b)
 
-private lemma contDiffOn_pullbackTensor13
+lemma contDiffOn_pullbackTensor13
     {U : Set Vec4} {Ξ : Vec4 → Vec4}
     (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4) (hΞ_maps : MapsTo Ξ dilationBox4 U)
     (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
@@ -6701,7 +6701,7 @@ private lemma contDiffOn_pullbackTensor13
   exact ((((hJi_sm e σ).mul (((hR σ ρ μ ν).comp hΞ_sm hΞ_maps).congr fun _ _ => rfl)).mul
     (hJ_sm ρ a)).mul (hJ_sm μ b)).mul (hJ_sm ν d)
 
-private lemma contDiffOn_adapterPullback11
+lemma contDiffOn_adapterPullback11
     {U : Set Vec4} {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
     {Ξ : Vec4 → Vec4} (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
     (hΞ_maps : MapsTo Ξ dilationBox4 U)
@@ -6715,7 +6715,7 @@ private lemma contDiffOn_adapterPullback11
   exact contDiffOn_sum_fin4 fun e => contDiffOn_sum_fin4 fun b =>
     ((hD A e).mul (hpb e b)).mul (hDi b B)
 
-private lemma contDiffOn_adapterPullback12
+lemma contDiffOn_adapterPullback12
     {U : Set Vec4} {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
     {Ξ : Vec4 → Vec4} (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
     (hΞ_maps : MapsTo Ξ dilationBox4 U)
@@ -6729,7 +6729,7 @@ private lemma contDiffOn_adapterPullback12
   exact contDiffOn_sum_fin4 fun e => contDiffOn_sum_fin4 fun a => contDiffOn_sum_fin4 fun b =>
     (((hD A e).mul (hpb e a b)).mul (hDi a B)).mul (hDi b C)
 
-private lemma contDiffOn_adapterPullback13
+lemma contDiffOn_adapterPullback13
     {U : Set Vec4} {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
     {Ξ : Vec4 → Vec4} (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
     (hΞ_maps : MapsTo Ξ dilationBox4 U)
@@ -6744,7 +6744,7 @@ private lemma contDiffOn_adapterPullback13
     contDiffOn_sum_fin4 fun b => contDiffOn_sum_fin4 fun d =>
       ((((hD A e).mul (hpb e a b d)).mul (hDi a B)).mul (hDi b C)).mul (hDi d F)
 
-private lemma adapterPullback_eq_phaseFrame_of_fact
+lemma adapterPullback_eq_phaseFrame_of_fact
     {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
     {Ξ : Vec4 → Vec4} {w : Vec4} (hw : w ∈ dilationBox4)
     {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
@@ -6783,7 +6783,7 @@ private lemma adapterPullback_eq_phaseFrame_of_fact
       ext e a b d; rw [hJi, hJ, tensorFrame13_mul_eq]
     rw [h1, ← tensorFrame13_mul_eq, hDDi, tensorFrame13_one_eq]
 
-private lemma pderiv4_one_adapterPullback11_le
+lemma pderiv4_one_adapterPullback11_le
     {U : Set Vec4} (hOpenU : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
     (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
     (hSymm : ∀ z ∈ U, (g z).IsSymm) (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
@@ -6999,7 +6999,7 @@ private lemma pderiv4_one_adapterPullback11_le
           positivity
         linarith
 
-private lemma pderiv4_one_adapterPullback12_le
+lemma pderiv4_one_adapterPullback12_le
     {U : Set Vec4} (hOpenU : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
     (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
     (hSymm : ∀ z ∈ U, (g z).IsSymm) (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
@@ -7261,7 +7261,7 @@ private lemma pderiv4_one_adapterPullback12_le
           positivity
         linarith
 
-private lemma pderiv4_one_adapterPullback13_le
+lemma pderiv4_one_adapterPullback13_le
     {U : Set Vec4} (hOpenU : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
     (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
     (hSymm : ∀ z ∈ U, (g z).IsSymm) (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
@@ -7573,7 +7573,7 @@ private lemma pderiv4_one_adapterPullback13_le
           positivity
         linarith
 
-private lemma pderiv4_one_w1_mul_eq
+lemma pderiv4_one_w1_mul_eq
     {H : Vec4 → ℝ} {z_base : Vec4} (hzb : z_base ∈ dilationBaseSlice4)
     (hHd : DifferentiableAt ℝ H z_base) :
     pderiv4 1 (fun w : Vec4 => w 1 * H w) z_base = H z_base + pderiv4 1 H z_base := by
@@ -7821,11 +7821,11 @@ private lemma waveProfile_wt_sq_le_jet
           positivity
         linarith
 
-private noncomputable def dilationWaveCurve4
+noncomputable def dilationWaveCurve4
     (t ψ Ω_rot r_star : ℝ) (k : Fin 3) (σ_s : Bool) (w : Vec4) : DomVec3Phase :=
   (t + Real.log (w 1), sphereGraphChart k σ_s (w 2) (w 3), ψ - Ω_rot * r_star⁻¹ * w 0)
 
-private lemma contDiffOn_dilationWaveCurve4_and_maps
+lemma contDiffOn_dilationWaveCurve4_and_maps
     {b b_ext t : ℝ} (ht : t ≤ b) (hb_ext : b + 1 / 2 < b_ext)
     (ψ Ω_rot r_star : ℝ) (k : Fin 3) (σ_s : Bool) :
     ContDiffOn ℝ (⊤ : ℕ∞) (dilationWaveCurve4 t ψ Ω_rot r_star k σ_s) dilationBox4 ∧
@@ -7852,7 +7852,7 @@ private lemma contDiffOn_dilationWaveCurve4_and_maps
   change t + Real.log (w 1) < b_ext
   linarith
 
-private lemma pderiv4_waveProfile_on_dilationBaseSlice_sq_le
+lemma pderiv4_waveProfile_on_dilationBaseSlice_sq_le
     {b b_ext : ℝ} (hb0 : b ≤ 0) (hb_ext : b + 1 / 2 < b_ext)
     (C : VarCoeffSphereWaveCoeffs b) (hΩ : C.Ω_rot ≠ 0)
     (F : ℝ → Vec3 → ℝ → ℝ) {q_diff : ℝ → ℝ → ℝ}
@@ -8099,7 +8099,7 @@ private lemma pderiv4_waveProfile_on_dilationBaseSlice_sq_le
     have hws_nn : 0 ≤ C.Ω_rot ^ 2 * Real.exp (-2 * t) * (W_i.ws t y φ ψ) ^ 2 := by positivity
     linarith [sq_nonneg (W_i.w t y φ ψ), sq_nonneg (uncutoffVarWaveDt4D W_i t y φ ψ)]
 
-private lemma pderiv4_sub_cl {f₁ f₂ : Vec4 → ℝ} {z : Vec4}
+lemma pderiv4_sub_cl {f₁ f₂ : Vec4 → ℝ} {z : Vec4}
     (hf₁ : DifferentiableAt ℝ f₁ z) (hf₂ : DifferentiableAt ℝ f₂ z) (c : Fin 4) :
     pderiv4 c (fun w => f₁ w - f₂ w) z = pderiv4 c f₁ z - pderiv4 c f₂ z := by
   unfold pderiv4
@@ -8581,7 +8581,7 @@ private lemma pderiv4_adapterPullback13_endomorphAct_le
           positivity
         linarith
 
-private lemma sq_sum_univ_le_card_mul_sum_sq {ι : Type*} [Fintype ι] (f : ι → ℝ) :
+lemma sq_sum_univ_le_card_mul_sum_sq {ι : Type*} [Fintype ι] (f : ι → ℝ) :
     (∑ i : ι, f i) ^ 2 ≤ (Fintype.card ι : ℝ) * ∑ i : ι, (f i) ^ 2 := by
   have h0 : 0 ≤ ∑ i : ι, ∑ j : ι, (f i - f j) ^ 2 :=
     Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -8819,7 +8819,7 @@ private lemma covWeylPhase4_le_pullback_sum
   have p5 := mul_le_mul p4 (hD_bd d D_i).2 (abs_nonneg _) (by positivity)
   rwa [heq5] at p5
 
-private noncomputable def collarBRDom4
+noncomputable def collarBRDom4
     (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
     (Ω_rot σ_side : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4)
     (idx : WaveIdx4) (p : DomVec3Phase) : ℝ :=
@@ -8831,7 +8831,7 @@ private noncomputable def collarBRDom4
     (endomorphAct13_4 (ikDeformB4 g Z A_aux) (riemann4 g) (Ψ₀ r (rotZ3 p.2.2 q)))
     idx.1 idx.2.1 idx.2.2.1 idx.2.2.2
 
-private lemma contDiffOn_collarBRDom4
+lemma contDiffOn_collarBRDom4
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4}
     {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 O_reg : Set Vec3}
@@ -8881,7 +8881,7 @@ private lemma contDiffOn_collarBRDom4
     (hE_sm ρ idx.2.1)).mul (hE_sm μ idx.2.2.1)).mul (hE_sm ν idx.2.2.2)).congr fun _ _ => by
     simp only [Function.comp_apply]
 
-private noncomputable def collarAvgBRBox4
+noncomputable def collarAvgBRBox4
     (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
     (Ω_rot σ_side t : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4)
     (k : Fin 3) (σ_s : Bool) (idx : WaveIdx4) (w : Vec4) : ℝ :=
@@ -8889,7 +8889,7 @@ private noncomputable def collarAvgBRBox4
     collarBRDom4 g T Z L₀ A_aux Ω_rot σ_side Ψ₀ idx
       (t + Real.log (w 1), sphereGraphChart k σ_s (w 2) (w 3), θ)
 
-private lemma pderiv4_avgBR_on_dilationBaseSlice_le
+lemma pderiv4_avgBR_on_dilationBaseSlice_le
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
     {Γ_DL : Vec4 → ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 O_reg : Set Vec3}
@@ -9196,7 +9196,7 @@ private lemma pderiv4_avgBR_on_dilationBaseSlice_le
         mul_le_mul_of_nonneg_left hint_le (by positivity)
     _ = (131072 * C_chart ^ 8) * circleAvg S_B := by unfold circleAvg; ring
 
-private noncomputable def collarWeylBox4
+noncomputable def collarWeylBox4
     (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
     (Ω_rot r_star ψ : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4)
     (k : Fin 3) (σ_s : Bool) (idx : WaveIdx4) (w : Vec4) : ℝ :=
@@ -9204,10 +9204,10 @@ private noncomputable def collarWeylBox4
     (r_star * w 1) (sphereGraphChart k σ_s (w 2) (w 3))
     (ψ - Ω_rot * r_star⁻¹ * w 0)
 
-private lemma sq_add2_le_cl (a b : ℝ) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
+lemma sq_add2_le_cl (a b : ℝ) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
   nlinarith [sq_nonneg (a - b)]
 
-private lemma sq_add3_le_cl (a b c : ℝ) :
+lemma sq_add3_le_cl (a b c : ℝ) :
     (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2) := by
   nlinarith [sq_nonneg (a - b), sq_nonneg (a - c), sq_nonneg (b - c)]
 
