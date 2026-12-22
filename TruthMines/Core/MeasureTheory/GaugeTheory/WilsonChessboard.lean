@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.OSReflectionPositivity
 public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionPositivity
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSlabGeometry
 
 /-!
 # Periodic Dihedral Chessboard Inequalities and Multi-Slab Large-Field Bounds on 4D Wilson Lattices
@@ -515,141 +516,42 @@ noncomputable def slabReflectObs {N : ℕ} {L : Fin 4 → ℕ}
     (f : GaugeConfig N L → ℝ) (U : GaugeConfig N L) : ℝ :=
   f (timeShiftConfig (-1 : ZMod (L 0)) (siteReflectConfig U))
 
-private theorem slabReflectObs_involutive {N : ℕ} {L : Fin 4 → ℕ} (f : GaugeConfig N L → ℝ) :
-    slabReflectObs (slabReflectObs f) = f := by
-  funext U
-  unfold slabReflectObs
-  rw [siteReflectConfig_timeShiftConfig, neg_neg, timeShiftConfig_add,
-    show (1 : ZMod (L 0)) + (-1) = 0 by ring, timeShiftConfig_zero,
-    siteReflectConfig_involutive]
+/-- Reflection-and-translation dissemination into a width-k slab. -/
+noncomputable def wilsonSiteSlabPlace {N : ℕ} {L : Fin 4 → ℕ} {M k : ℕ}
+    (hL : L 0 = 2 * (M * k)) (s : ZMod (2 * M))
+    (f : GaugeConfig N L → ℝ) (U : GaugeConfig N L) : ℝ :=
+  (if s.val % 2 = 0 then f else wilsonBlockSlabReflect k f)
+    (timeShiftConfig (wilsonBlockShift hL s) U)
 
-private theorem continuous_slabReflectObs {N : ℕ} {L : Fin 4 → ℕ}
-    {f : GaugeConfig N L → ℝ} (hf : Continuous f) :
-    Continuous (slabReflectObs f) :=
-  hf.comp ((continuous_timeShiftConfig (-1)).comp continuous_siteReflectConfig)
-
-private theorem isTemporalSlabZeroLink_reflectPartner_shift_neg_one
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} [NeZero M] (heven : L 0 = 2 * M)
-    {e : Link4D L} (he : IsTemporalSlabZeroLink e) :
-    IsTemporalSlabZeroLink (reflectPartnerLink (timeShiftSite (-1 : ZMod (L 0)) e.1, e.2)) := by
-  have hM_pos : 0 < M := NeZero.pos M
-  rcases e with ⟨x, μ⟩
-  by_cases hμ : μ = 0
-  · subst hμ
-    simp only [IsTemporalSlabZeroLink, ↓reduceIte] at he
-    have hx0 : x 0 = 0 := by rw [← ZMod.natCast_zmod_val (x 0), he, Nat.cast_zero]
-    simp only [reflectPartnerLink, ↓reduceIte, IsTemporalSlabZeroLink]
-    have ht : (siteReflectShift (timeShiftSite (-1 : ZMod (L 0)) x)) 0 = 0 := by
-      simp only [siteReflectShift, timeShiftSite, Function.update_self, hx0]
-      ring
-    rw [ht, ZMod.val_zero]
-  · simp only [IsTemporalSlabZeroLink, hμ, ↓reduceIte] at he
-    simp only [reflectPartnerLink, hμ, ↓reduceIte, IsTemporalSlabZeroLink]
-    rcases he with h0 | h1
-    · right
-      have hx0 : x 0 = 0 := by rw [← ZMod.natCast_zmod_val (x 0), h0, Nat.cast_zero]
-      have ht : (siteReflect (timeShiftSite (-1 : ZMod (L 0)) x)) 0 =
-          ((1 : ℕ) : ZMod (L 0)) := by
-        simp only [siteReflect, timeShiftSite, Function.update_self, hx0, Nat.cast_one]
-        ring
-      rw [ht, ZMod.val_natCast_of_lt (by omega)]
-    · left
-      have hx1 : x 0 = 1 := by rw [← ZMod.natCast_zmod_val (x 0), h1, Nat.cast_one]
-      have ht : (siteReflect (timeShiftSite (-1 : ZMod (L 0)) x)) 0 = 0 := by
-        simp only [siteReflect, timeShiftSite, Function.update_self, hx1]
-        ring
-      rw [ht, ZMod.val_zero]
-
-private theorem slabReflectObs_supp {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {M : ℕ} [NeZero M] (heven : L 0 = 2 * M)
-    {f : GaugeConfig N L → ℝ}
-    (hf_supp : ∀ U₁ U₂ : GaugeConfig N L,
-      (∀ e : Link4D L, IsTemporalSlabZeroLink e → U₁ e = U₂ e) → f U₁ = f U₂) :
-    ∀ U₁ U₂ : GaugeConfig N L,
-      (∀ e : Link4D L, IsTemporalSlabZeroLink e → U₁ e = U₂ e) →
-        slabReflectObs f U₁ = slabReflectObs f U₂ := by
-  intro U₁ U₂ hEq
-  refine hf_supp _ _ fun e he => ?_
-  have hpart := isTemporalSlabZeroLink_reflectPartner_shift_neg_one heven he
-  rcases e with ⟨x, μ⟩
-  dsimp only at hpart
-  rw [timeShiftConfig_apply, timeShiftConfig_apply]
-  unfold siteReflectConfig
-  by_cases hμ : μ = 0
-  · subst hμ
-    simp [hEq _ hpart]
-  · simp [hμ, hEq _ hpart]
-
-private theorem slabReflectObs_timeShift_siteReflect {N : ℕ} {L : Fin 4 → ℕ}
-    {M : ℕ} (heven : L 0 = 2 * M)
-    (f : GaugeConfig N L → ℝ) (s : ZMod (2 * M)) (U : GaugeConfig N L) :
-    slabReflectObs f (timeShiftConfig (ZMod.ringEquivCongr heven.symm s) (siteReflectConfig U)) =
-      f (timeShiftConfig (ZMod.ringEquivCongr heven.symm (-s - 1)) U) := by
-  let ecfg := ZMod.ringEquivCongr heven.symm
-  unfold slabReflectObs
-  rw [siteReflectConfig_timeShiftConfig, siteReflectConfig_involutive, timeShiftConfig_add]
-  have hidx : -ecfg s + (-1 : ZMod (L 0)) = ecfg (-s - 1) := by
-    rw [show -s - 1 = -s + (-1) by ring, map_add, map_neg, map_neg, map_one]
-  rw [hidx]
-
-private theorem isClosedPosHalfLink_timeShift_of_slabZero
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} [NeZero M] (heven : L 0 = 2 * M)
-    {s : ZMod (2 * M)} (hs : s.val < M) {e : Link4D L} (he : IsTemporalSlabZeroLink e) :
-    IsClosedPosHalfLink M (timeShiftSite (ZMod.ringEquivCongr heven.symm s) e.1, e.2) := by
-  let τ := ZMod.ringEquivCongr heven.symm s
-  have hτ_val : τ.val = s.val := ZMod.ringEquivCongr_val heven.symm s
-  rcases e with ⟨x, μ⟩
-  by_cases hμ : μ = 0
-  · subst hμ
-    simp only [IsTemporalSlabZeroLink, ↓reduceIte] at he
-    have hx0 : x 0 = 0 := by rw [← ZMod.natCast_zmod_val (x 0), he, Nat.cast_zero]
-    simp only [IsClosedPosHalfLink, ↓reduceIte, timeShiftSite, Function.update_self, hx0, zero_add]
-    change τ.val < M
-    rw [hτ_val]
-    exact hs
-  · simp only [IsTemporalSlabZeroLink, hμ, ↓reduceIte] at he
-    simp only [IsClosedPosHalfLink, hμ, ↓reduceIte, timeShiftSite, Function.update_self]
-    rcases he with h0 | h1
-    · have hx0 : x 0 = 0 := by rw [← ZMod.natCast_zmod_val (x 0), h0, Nat.cast_zero]
-      rw [hx0, zero_add]
-      change τ.val ≤ M
-      omega
-    · have hx1 : x 0 = 1 := by rw [← ZMod.natCast_zmod_val (x 0), h1, Nat.cast_one]
-      have hcast : (1 : ZMod (L 0)) + τ = (((1 + s.val : ℕ) : ZMod (L 0))) := by
-        rw [← ZMod.natCast_zmod_val τ, hτ_val]
-        push_cast; rfl
-      rw [hx1, hcast, ZMod.val_natCast_of_lt (by omega)]
-      omega
-
-/-- **Site-Hyperplane Periodic Temporal-Slab Chessboard Inequality on `Lattice4DWilson`**
-(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 4, Theorem 4.1, Eq. (4.3);
-Osterwalder–Seiler, *Ann. Phys.* **110** (1978), §III):
-On any 4D periodic `SU(N)` torus `L` with `L 0 = 2 * M` (`1 ≤ M`) and any real coupling `β ∈ ℝ`,
-every family of continuous temporal-slab-`0` observables `f : ZMod (L 0) → GaugeConfig N L → ℝ`
-satisfies
-`|⟨∏ t, f_t (timeShiftConfig t U)⟩| ^ (2 * M) ≤
-  ∏ t, ⟨∏ s, (if s.val % 2 = 0 then f_t else slabReflectObs f_t) (timeShiftConfig s U)⟩`. -/
-theorem abs_wilsonExpectation_slabChessboard_pow_le
-    (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    {M : ℕ} [NeZero M] (heven : L 0 = 2 * M) (β : ℝ)
-    (f : ZMod (L 0) → GaugeConfig N L → ℝ)
+/-- One-axis chessboard estimate for actual closed Wilson slabs of arbitrary width. -/
+theorem wilson_siteBlockSlab_chessboard (N : ℕ) (L : Fin 4 → ℕ) [∀ i, NeZero (L i)]
+    {M k : ℕ} [NeZero M] (hL : L 0 = 2 * (M * k)) (hk : 0 < k) (β : ℝ)
+    (f : ZMod (2 * M) → GaugeConfig N L → ℝ)
     (hf_cont : ∀ t, Continuous (f t))
     (hf_supp : ∀ t U₁ U₂,
-      (∀ e : Link4D L, IsTemporalSlabZeroLink e → U₁ e = U₂ e) → f t U₁ = f t U₂) :
-    |wilsonExpectation N L β
-        (fun U => ∏ t : ZMod (L 0), f t (timeShiftConfig t U))| ^ (2 * M) ≤
-      ∏ t : ZMod (L 0),
-        wilsonExpectation N L β
-          (fun U => ∏ s : ZMod (L 0),
-            (if s.val % 2 = 0 then f t else slabReflectObs (f t)) (timeShiftConfig s U)) := by
-  let ecfg := ZMod.ringEquivCongr heven.symm
+      (∀ e : Link4D L, IsClosedPosHalfLink k e → U₁ e = U₂ e) → f t U₁ = f t U₂) :
+    (|wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+        f s (timeShiftConfig (wilsonBlockShift hL s) U))| ^ (2 * M) ≤
+      ∏ t : ZMod (2 * M), wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+        wilsonSiteSlabPlace hL s (f t) U)) ∧
+    |wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+      wilsonSiteSlabPlace hL s (f s) U)| ^ (2 * M) ≤
+      (∏ t : ZMod (2 * M), wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+        wilsonSiteSlabPlace hL s (f t) U)) ∧
+    ∀ t : ZMod (2 * M), 0 ≤ wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+      wilsonSiteSlabPlace hL s (f t) U) := by
+  let ecfg := wilsonBlockShift hL
+  have hp : k ≤ M * k := (one_mul k).symm.le.trans (Nat.mul_le_mul_right k (NeZero.pos M))
+  have hkL : k < L 0 := by omega
   let SlabSub := { g : GaugeConfig N L → ℝ //
     Continuous g ∧ ∀ U₁ U₂ : GaugeConfig N L,
-      (∀ e : Link4D L, IsTemporalSlabZeroLink e → U₁ e = U₂ e) → g U₁ = g U₂ }
+      (∀ e : Link4D L, IsClosedPosHalfLink k e → U₁ e = U₂ e) → g U₁ = g U₂ }
   let conjS : SlabSub → SlabSub := fun g =>
-    ⟨slabReflectObs g.1, continuous_slabReflectObs g.2.1, slabReflectObs_supp heven g.2.2⟩
+    ⟨wilsonBlockSlabReflect k g.1,
+      g.2.1.comp ((continuous_timeShiftConfig (-(k : ZMod (L 0)))).comp continuous_siteReflectConfig),
+      wilsonBlockSlabReflect_supp hkL g.2.2⟩
   have hconjS : ∀ g : SlabSub, conjS (conjS g) = g := fun g => by
-    ext1; exact slabReflectObs_involutive g.1
+    ext1; exact wilsonBlockSlabReflect_involutive k g.1
   let Z : (ZMod (2 * M) → SlabSub) → ℝ := fun u =>
     wilsonExpectation N L β (fun U => ∏ t : ZMod (2 * M), (u t).1 (timeShiftConfig (ecfg t) U))
   let P : Finset (ZMod (2 * M)) := Finset.univ.filter fun s => s.val < M
@@ -659,7 +561,7 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
   have hpos_cont : ∀ u : ZMod (2 * M) → SlabSub, Continuous (posProd u) := fun u =>
     continuous_finsetProd P fun s _ => (u s).2.1.comp (continuous_timeShiftConfig (ecfg s))
   have hpos_supp : ∀ (u : ZMod (2 * M) → SlabSub) (U₁ U₂ : GaugeConfig N L),
-      (∀ e : Link4D L, IsClosedPosHalfLink M e → U₁ e = U₂ e) →
+      (∀ e : Link4D L, IsClosedPosHalfLink (M * k) e → U₁ e = U₂ e) →
         posProd u U₁ = posProd u U₂ := by
     intro u U₁ U₂ hEq
     refine Finset.prod_congr rfl fun s hs => ?_
@@ -667,7 +569,7 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
     refine (u s).2.2 _ _ fun e he => ?_
     rcases e with ⟨x, μ⟩
     rw [timeShiftConfig_apply, timeShiftConfig_apply]
-    exact hEq _ (isClosedPosHalfLink_timeShift_of_slabZero heven hs he)
+    exact hEq _ (isClosedPosHalfLink_wilsonBlockShift hL hk hs he)
   have hfactor : ∀ (u : ZMod (2 * M) → SlabSub) (U : GaugeConfig N L),
       (∏ t : ZMod (2 * M), (u t).1 (timeShiftConfig (ecfg t) U)) =
         posProd (fun s => conjS (u (-s - 1))) (siteReflectConfig U) * posProd u U := by
@@ -679,7 +581,7 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
         posProd (fun s => conjS (u (-s - 1))) (siteReflectConfig U) := by
       rw [← prod_filter_lt_neg_sub_one (fun t => (u t).1 (timeShiftConfig (ecfg t) U))]
       refine Finset.prod_congr rfl fun s _ => ?_
-      exact (slabReflectObs_timeShift_siteReflect heven (u (-s - 1)).1 s U).symm
+      exact (wilsonBlockSlabReflect_timeShift hL (u (-s - 1)).1 s U).symm
     dsimp only [posProd, P, Q] at hQ ⊢
     rw [hQ, mul_comm]
   have hPos_prod : ∀ u : ZMod (2 * M) → SlabSub,
@@ -723,9 +625,9 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
     intro u
     let F : GaugeConfig N L → ℂ := fun U => (posProd u U : ℂ)
     have hF_cont : Continuous F := Complex.continuous_ofReal.comp (hpos_cont u)
-    have hF_supp : ∀ U₁ U₂, (∀ e, IsClosedPosHalfLink M e → U₁ e = U₂ e) → F U₁ = F U₂ :=
+    have hF_supp : ∀ U₁ U₂, (∀ e, IsClosedPosHalfLink (M * k) e → U₁ e = U₂ e) → F U₁ = F U₂ :=
       fun U₁ U₂ hEq => congrArg Complex.ofReal (hpos_supp u U₁ U₂ hEq)
-    have hposC := (wilsonExpectationC_siteReflect_pos heven β hF_cont hF_supp).2
+    have hposC := (wilsonExpectationC_siteReflect_pos hL β hF_cont hF_supp).2
     have hC_eq : wilsonExpectationC N L β (fun U => star (F (siteReflectConfig U)) * F U) =
         (Z (reflectPosWord conjS u) : ℂ) := by
       dsimp only [Z, F]
@@ -740,7 +642,7 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
     let uNeg : ZMod (2 * M) → SlabSub := fun s => conjS (u (-s - 1))
     let F : Unit → GaugeConfig N L → ℂ := fun _ U => (posProd uNeg U : ℂ)
     let G : Unit → GaugeConfig N L → ℂ := fun _ U => (posProd u U : ℂ)
-    have hcs := wilsonExpectationC_siteReflect_cauchy_schwarz heven β F G
+    have hcs := wilsonExpectationC_siteReflect_cauchy_schwarz hL β F G
       (fun _ => Complex.continuous_ofReal.comp (hpos_cont uNeg))
       (fun _ => Complex.continuous_ofReal.comp (hpos_cont u))
       (fun _ U₁ U₂ hEq => congrArg Complex.ofReal (hpos_supp uNeg U₁ U₂ hEq))
@@ -787,39 +689,90 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
     rw [hFG, hFF, hGG, Complex.norm_real, Real.norm_eq_abs, sq_abs,
       Complex.ofReal_re, Complex.ofReal_re, mul_comm (Z (reflectNegWord conjS u))] at hcs
     exact hcs
-  let u₀ : ZMod (2 * M) → SlabSub := fun t =>
-    ⟨f (ecfg t), hf_cont (ecfg t), hf_supp (ecfg t)⟩
-  have hmain := abs_chessboard_zmod_two_mul_pow_le conjS hconjS Z hrot hrefl_nn hrefl_cs u₀
-  have hLHS : (fun U : GaugeConfig N L =>
-      ∏ t : ZMod (2 * M), (u₀ t).1 (timeShiftConfig (ecfg t) U)) =
-      fun U => ∏ τ : ZMod (L 0), f τ (timeShiftConfig τ U) := by
-    funext U
-    exact Fintype.prod_equiv ecfg.toEquiv _ _ (fun _ => rfl)
-  have hRHS_inner : ∀ (t : ZMod (2 * M)) (U : GaugeConfig N L),
-      (∏ s : ZMod (2 * M), (homAltWord conjS (u₀ t) s).1 (timeShiftConfig (ecfg s) U)) =
-        ∏ σ : ZMod (L 0),
-          (if σ.val % 2 = 0 then f (ecfg t) else slabReflectObs (f (ecfg t)))
-            (timeShiftConfig σ U) := by
-    intro t U
+  let g (t : ZMod (2 * M)) : SlabSub := ⟨f t, hf_cont t, hf_supp t⟩
+  let u (t : ZMod (2 * M)) : SlabSub := homAltWord conjS (g t) t
+  have hPlace (t s : ZMod (2 * M)) (U : GaugeConfig N L) :
+      (homAltWord conjS (g t) s).1 (timeShiftConfig (ecfg s) U) =
+        wilsonSiteSlabPlace hL s (f t) U := by
+    unfold homAltWord wilsonSiteSlabPlace
+    split_ifs <;> rfl
+  have hLeft : Z u = wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+      wilsonSiteSlabPlace hL s (f s) U) := by
+    dsimp only [Z, u]
+    simp_rw [hPlace]
+  have hRight (t : ZMod (2 * M)) :
+      Z (homAltWord conjS (g t)) = wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+        wilsonSiteSlabPlace hL s (f t) U) := by
+    dsimp only [Z]
+    simp_rw [hPlace]
+  have hAlt (t : ZMod (2 * M)) : Z (homAltWord conjS (u t)) = Z (homAltWord conjS (g t)) := by
+    change Z (homAltWord conjS (if t.val % 2 = 0 then g t else conjS (g t))) = _
+    split_ifs
+    · rfl
+    · rw [← homAltWord_shift_one hconjS, hrot]
+  have hRaw : Z g = wilsonExpectation N L β (fun U => ∏ s : ZMod (2 * M),
+      f s (timeShiftConfig (wilsonBlockShift hL s) U)) := rfl
+  refine ⟨?_, ?_, fun t => ?_⟩
+  · have hh := abs_chessboard_zmod_two_mul_pow_le conjS hconjS Z hrot hrefl_nn hrefl_cs g
+    simpa only [hRaw, hRight] using hh
+  · have hh := abs_chessboard_zmod_two_mul_pow_le conjS hconjS Z hrot hrefl_nn hrefl_cs u
+    simpa only [hLeft, hAlt, hRight] using hh
+  · rw [← hRight, ← reflectPosWord_homAltWord hconjS (g t)]
+    exact hrefl_nn _
+
+/-- **Site-Hyperplane Periodic Temporal-Slab Chessboard Inequality on `Lattice4DWilson`**
+(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 4, Theorem 4.1, Eq. (4.3);
+Osterwalder–Seiler, *Ann. Phys.* **110** (1978), §III):
+On any 4D periodic `SU(N)` torus `L` with `L 0 = 2 * M` (`1 ≤ M`) and any real coupling `β ∈ ℝ`,
+every family of continuous temporal-slab-`0` observables `f : ZMod (L 0) → GaugeConfig N L → ℝ`
+satisfies
+`|⟨∏ t, f_t (timeShiftConfig t U)⟩| ^ (2 * M) ≤
+  ∏ t, ⟨∏ s, (if s.val % 2 = 0 then f_t else slabReflectObs f_t) (timeShiftConfig s U)⟩`. -/
+theorem abs_wilsonExpectation_slabChessboard_pow_le
+    (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    {M : ℕ} [NeZero M] (heven : L 0 = 2 * M) (β : ℝ)
+    (f : ZMod (L 0) → GaugeConfig N L → ℝ)
+    (hf_cont : ∀ t, Continuous (f t))
+    (hf_supp : ∀ t U₁ U₂,
+      (∀ e : Link4D L, IsTemporalSlabZeroLink e → U₁ e = U₂ e) → f t U₁ = f t U₂) :
+    |wilsonExpectation N L β
+        (fun U => ∏ t : ZMod (L 0), f t (timeShiftConfig t U))| ^ (2 * M) ≤
+      ∏ t : ZMod (L 0),
+        wilsonExpectation N L β
+          (fun U => ∏ s : ZMod (L 0),
+            (if s.val % 2 = 0 then f t else slabReflectObs (f t)) (timeShiftConfig s U)) := by
+  let ecfg := ZMod.ringEquivCongr heven.symm
+  let hL : L 0 = 2 * (M * 1) := by simpa only [mul_one] using heven
+  have hS (t : ZMod (2 * M)) :
+      wilsonBlockShift hL t = ecfg t := by
+    rw [← ZMod.natCast_zmod_val t, wilsonBlockShift_natCast, map_natCast, mul_one]
+  have hs (t : ZMod (2 * M)) (U₁ U₂ : GaugeConfig N L)
+      (hU : ∀ e : Link4D L, IsClosedPosHalfLink 1 e → U₁ e = U₂ e) :
+      f (ecfg t) U₁ = f (ecfg t) U₂ := by
+    refine hf_supp (ecfg t) U₁ U₂ fun e he => hU e ?_
+    simp only [IsTemporalSlabZeroLink] at he
+    simp only [IsClosedPosHalfLink]
+    split_ifs at he ⊢ <;> omega
+  have h := (wilson_siteBlockSlab_chessboard N L hL Nat.one_pos β
+    (fun t => f (ecfg t)) (fun t => hf_cont (ecfg t)) hs).1
+  have hLeft (U : GaugeConfig N L) :
+      (∏ t : ZMod (2 * M), f (ecfg t) (timeShiftConfig (ecfg t) U)) =
+        ∏ t : ZMod (L 0), f t (timeShiftConfig t U) :=
+    Fintype.prod_equiv ecfg.toEquiv _ _ (fun _ => rfl)
+  have hRight (t : ZMod (2 * M)) (U : GaugeConfig N L) :
+      (∏ s : ZMod (2 * M), wilsonSiteSlabPlace hL s (f (ecfg t)) U) =
+      ∏ r : ZMod (L 0),
+        (if r.val % 2 = 0 then f (ecfg t) else slabReflectObs (f (ecfg t)))
+          (timeShiftConfig r U) := by
     refine Fintype.prod_equiv ecfg.toEquiv _ _ fun s => ?_
     have hv : (ecfg.toEquiv s).val = s.val := ZMod.ringEquivCongr_val heven.symm s
-    unfold homAltWord
-    rw [hv]
-    split_ifs <;> rfl
-  simp only [Z] at hmain
-  simp_rw [hLHS, hRHS_inner] at hmain
-  have hRHS_outer : (∏ t : ZMod (2 * M),
-      wilsonExpectation N L β
-        (fun U => ∏ σ : ZMod (L 0),
-          (if σ.val % 2 = 0 then f (ecfg t) else slabReflectObs (f (ecfg t)))
-            (timeShiftConfig σ U))) =
-      ∏ τ : ZMod (L 0),
-        wilsonExpectation N L β
-          (fun U => ∏ σ : ZMod (L 0),
-            (if σ.val % 2 = 0 then f τ else slabReflectObs (f τ))
-              (timeShiftConfig σ U)) :=
-    Fintype.prod_equiv ecfg.toEquiv _ _ (fun _ => rfl)
-  rwa [hRHS_outer] at hmain
+    simp only [wilsonSiteSlabPlace, hS, hv]
+    split_ifs
+    · rfl
+    · simp only [wilsonBlockSlabReflect, slabReflectObs, Nat.cast_one]
+      rfl
+  simp_rw [hS, hLeft, hRight] at h
+  exact h.trans (le_of_eq (Fintype.prod_equiv ecfg.toEquiv _ _ (fun _ => rfl)))
 
 /-- Homogeneous corollary of `abs_wilsonExpectation_slabChessboard_pow_le` for slab-reflection-symmetric
 observables (`slabReflectObs (f t) = f t`). -/
