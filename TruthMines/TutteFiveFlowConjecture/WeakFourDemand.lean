@@ -121,8 +121,8 @@ lemma target_swap_neg (a b c d : V) : target a b c d = target a b d c := by
   unfold target
   ring
 
-/-- The basic existence statement: no closed set contains both positive marks and
-neither negative mark. -/
+/-- The basic existence statement. Under the parity hypothesis the orientation exists when
+no closed set contains both positive marks and neither negative mark. -/
 theorem exists_target_orientation (G : OrientedGraph V E) (H : Finset E) (a b c d : V)
     (hpar : ∀ W : Finset V,
       Even ((∑ v ∈ W, target a b c d v) + ((cutEdges G W ∩ H).card : ℤ)))
@@ -235,7 +235,9 @@ private lemma target_shift_neg (a b c d x v : V) :
   unfold target
   ring
 
-/-- One demanded incidence at the positive mark `a`. -/
+/-- One demanded incidence at the positive mark `a`. Under the parity hypothesis it can be
+met when no set closed under `H` without the edge contains its far end and `b` but neither
+negative mark. -/
 theorem exists_orientation_one (a b c d : V) {e : E} {w : V} (he : e ∈ H)
     (hj : Joins G e a w) (haw : a ≠ w)
     (hpar : ∀ W : Finset V,
@@ -254,7 +256,9 @@ theorem exists_orientation_one (a b c d : V) {e : E} {w : V} (he : e ∈ H)
   rw [hd' v, hd v, ← target_shift_pos a b c d w v]
   ring
 
-/-- Demanded incidences at the positive mark `a` and at the negative mark `c`. -/
+/-- Demanded incidences at the positive mark `a` and at the negative mark `c`. Under the
+parity hypothesis both can be met when no set closed under `H` without the two edges
+contains `w` and `b` but neither `x` nor `d`. -/
 theorem exists_orientation_two (a b c d : V) {e f : E} {w x : V} (he : e ∈ H) (hf : f ∈ H)
     (hef : e ≠ f) (hje : Joins G e a w) (hjf : Joins G f c x) (haw : a ≠ w) (hcx : c ≠ x)
     (hpar : ∀ W : Finset V,
@@ -287,13 +291,14 @@ theorem exists_orientation_two (a b c d : V) {e f : E} {w x : V} (he : e ∈ H) 
     rw [hsame f (fun h => hef h.symm)]
     exact hv₁
 
-/-- A demanded incidence at `m` fails by itself: its edge is a bridge of `H` cutting off
-the partner `m'` together with the far end `w`. -/
+/-- A demanded incidence at `m` fails by itself: a set closed under `H` without its edge
+contains the far end `w` and the partner `m'` and none of the three other marks. -/
 def Fail1 (G : OrientedGraph V E) (H : Finset E) (e : E) (w m m' n n' : V) : Prop :=
   ∃ W : Finset V, Closed G (H.erase e) W ∧ w ∈ W ∧ m' ∈ W ∧ m ∉ W ∧ n ∉ W ∧ n' ∉ W
 
-/-- Two demanded incidences at marks of different pairs fail together although neither
-fails alone: their edges form a two-edge cut of `H` with `m` and `n'` on one side. -/
+/-- Certificate that two demanded incidences at marks `m`, `n` of different pairs fail
+together: a set closed under `H` without the two edges contains `m`, `n'` and the far end
+`x` of the second edge, and none of `m'`, `n` and the far end `w` of the first edge. -/
 def Cross2 (G : OrientedGraph V E) (H : Finset E) (e f : E) (m w m' n x n' : V) : Prop :=
   ∃ W : Finset V, Closed G ((H.erase e).erase f) W ∧ m ∈ W ∧ w ∉ W ∧ m' ∉ W ∧ n ∉ W ∧
     x ∈ W ∧ n' ∈ W
@@ -391,7 +396,8 @@ lemma fail1_cross2 {e e' f : E} {m w m' w' n x n' : V} (hje : Joins G e m w)
   simp only [Finset.mem_sdiff]
   tauto
 
-/-- One demanded incidence at the positive mark `a` that does not fail alone. -/
+/-- One demanded incidence at the positive mark `a` that does not fail alone can be met,
+under the parity hypothesis, when `a` is linked to the negative mark `b`. -/
 theorem exists_orientation_demand (a a' b b' : V) {e : E} {w : V} (he : e ∈ H)
     (hj : Joins G e a w) (haw : a ≠ w)
     (hpar : ∀ W : Finset V,
@@ -407,7 +413,9 @@ theorem exists_orientation_demand (a a' b b' : V) {e : E} {w : V} (he : e ∈ H)
     exact hcon.1 ((hl W hcl).mp ha)
   · exact hfail ⟨W, hW, hw, ha', ha, hcon.1, hcon.2⟩
 
-/-- Two demanded incidences, at the positive mark `a` and the negative mark `b`. -/
+/-- Two demanded incidences, at the positive mark `a` and the negative mark `b`. Under the
+parity hypothesis, for linked `a` and `b`, both can be met when neither fails alone and
+they do not fail together. -/
 theorem exists_orientation_demands (a a' b b' : V) {e f : E} {w x : V} (he : e ∈ H)
     (hf : f ∈ H) (hef : e ≠ f) (hje : Joins G e a w) (hjf : Joins G f b x) (haw : a ≠ w)
     (hbx : b ≠ x)
@@ -443,8 +451,9 @@ theorem exists_orientation_demands (a a' b b' : V) {e f : E} {w x : V} (he : e �
       hW.of_erase ((hjf.cross_iff W).mpr ⟨fun h => absurd h hb, fun h => absurd h hx⟩)
     exact ⟨W, hW', hw, ha', ha, hb, hb'⟩
 
-/-- A pair of positive marks with one incidence each: one of the two can be made to
-leave its mark. -/
+/-- A pair of positive marks with one incidence each. Under the parity hypothesis, when
+both are linked to the negative mark `b`, one of the two incidences can be made to leave
+its mark. -/
 theorem exists_orientation_pair (a a' b b' : V) {e e' : E} {w w' : V} (he : e ∈ H)
     (he' : e' ∈ H) (hj : Joins G e a w) (hj' : Joins G e' a' w') (haw : a ≠ w)
     (haw' : a' ≠ w')
@@ -467,7 +476,9 @@ theorem exists_orientation_pair (a a' b b' : V) {e e' : E} {w w' : V} (he : e �
     exact ⟨o, hu, hz, hd, Or.inl hv⟩
 
 /-- A demanded incidence at the positive mark `a` that does not fail alone, together
-with a pair of negative marks with one incidence each. -/
+with a pair of negative marks with one incidence each. Under the parity hypothesis, when
+`a` is linked to both negative marks, the demand is met and one of the two incidences
+enters its mark. -/
 theorem exists_orientation_demand_pair (a a' b b' : V) {e f f' : E} {w x x' : V}
     (he : e ∈ H) (hf : f ∈ H) (hf' : f' ∈ H) (hje : Joins G e a w) (hjf : Joins G f b x)
     (hjf' : Joins G f' b' x') (haw : a ≠ w) (hbx : b ≠ x) (hbx' : b' ≠ x') (hef : e ≠ f)
@@ -505,8 +516,9 @@ theorem exists_orientation_demand_pair (a a' b b' : V) {e f f' : E} {w x x' : V}
     · exact hfail (fail1_cross2 hjf' hjf hje he hef' hFf' hC.symm).swap
     · exact hfail (cross2_cross2 hjf hjf' hC hC')
 
-/-- Both pairs carry one incidence at each mark: an orientation can be chosen so that
-one incidence leaves a positive mark and one incidence enters a negative mark. -/
+/-- Both pairs carry one incidence at each mark. Under the parity hypothesis, when each
+positive mark is linked to each negative mark, an orientation can be chosen so that one
+incidence leaves a positive mark and one incidence enters a negative mark. -/
 theorem exists_orientation_pairs (a a' b b' : V) {e e' f f' : E} {w w' x x' : V}
     (he : e ∈ H) (he' : e' ∈ H) (hf : f ∈ H) (hf' : f' ∈ H) (hje : Joins G e a w)
     (hje' : Joins G e' a' w') (hjf : Joins G f b x) (hjf' : Joins G f' b' x') (haw : a ≠ w)

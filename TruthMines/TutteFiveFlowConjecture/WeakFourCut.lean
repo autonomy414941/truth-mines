@@ -18,7 +18,8 @@ open TruthMines.TutteFiveFlowUnitVectors
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
   {G : OrientedGraph V E} {B Z X : Finset V} {f : E → ℤ}
 
-/-- No four vertices of the same sign induce exactly three edges. -/
+/-- No four vertices of the same sign have exactly six boundary edges. In a cubic graph
+these are the four-vertex sets of one sign inducing exactly three edges. -/
 def AvoidsFour (G : OrientedGraph V E) (B : Finset V) : Prop :=
   ∀ Q : Finset V, Q.card = 4 → (cutEdges G Q).card = 6 → |balance B Q| ≠ 4
 

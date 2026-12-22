@@ -533,7 +533,7 @@ private theorem MarkData.exists_assignment_both (md : MarkData G M N Z)
 
 /-- **Realising a split with requirements.** If the four marks are linked in `M ∪ N`,
 any split into two pairs is the sign pattern of a marked signed assignment supported
-exactly on `M ∪ N` which satisfies one requirement on each pair, provided the two
+exactly on `M ∪ N` which satisfies one valid requirement on each pair, provided the two
 requirements are not both single demanded incidences. -/
 theorem MarkData.exists_assignment (md : MarkData G M N Z)
     (hloop : ∀ e : E, G.src e ≠ G.dst e) (hs : Split Z a a' b b')

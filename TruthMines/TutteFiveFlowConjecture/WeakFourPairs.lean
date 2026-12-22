@@ -75,7 +75,8 @@ lemma mem_of_notMem_union {t : E} (ht : t ∉ (Finset.univ \ F) ∪ N) : t ∈ F
   exact ht (Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨Finset.mem_univ t, hn⟩))
 
 omit [Fintype V] in
-/-- An isolated vertex has at most one edge to the two neighbours of a vertex. -/
+/-- When small vertex sets span forests, a vertex has at most one edge to the neighbours
+of another vertex. -/
 lemma SmallForests.attach_unique (hg : SmallForests G) {x z w w₂ : V} {e e₂ t t₂ : E}
     (hxz : x ≠ z) (j : Joins G e x w) (jt : Joins G t z w) (j₂ : Joins G e₂ x w₂)
     (jt₂ : Joins G t₂ z w₂) : e₂ = e := by

@@ -275,9 +275,9 @@ lemma card_compl_add (hc : IsLooplessCubic G) (F : Finset E) (v : V) :
   rw [heq]
   omega
 
-/-- **The partial matching.** With marks as in `FactorMarks`, some `N ⊆ F` meets every
-unmarked vertex once and no mark. The complement of `F` and `N` have the local shape of
-`MarkData`, and no edge of `F` outside `N` joins two marks. -/
+/-- **The partial matching.** In a loopless cubic graph with marks as in `FactorMarks`,
+some `N ⊆ F` meets every unmarked vertex once and no mark. The complement of `F` and `N`
+have the local shape of `MarkData`, and no edge of `F` outside `N` joins two marks. -/
 theorem FactorMarks.exists_matching (fm : FactorMarks G F Z) (hc : IsLooplessCubic G) :
     ∃ N, N ⊆ F ∧ MarkData G (Finset.univ \ F) N Z ∧
       ∀ e, e ∉ (Finset.univ \ F) ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z) := by
