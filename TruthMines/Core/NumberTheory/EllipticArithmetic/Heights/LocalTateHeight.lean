@@ -1,0 +1,712 @@
+module
+
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalHeight
+import Mathlib.Algebra.FiniteSupport.Basic
+
+/-!
+# Local decomposition of the number-field Néron–Tate height
+
+We formalize Tate's local series in the Weierstrass normalization of
+Müller–Stoll, *Computing canonical heights on elliptic curves in quasi-linear
+time*, §3 (arXiv:1509.08748). Our height is relative to the number field and
+uses one half of the canonical x-height. The output is the canonical height
+and polarization already used in the BSD height matrix, not a parallel model.
+
+The quartic duplication lift is the diagonal of Mathlib's `addSubMap`.
+Its existing homogeneous reconstruction identity bounds the local logarithmic
+distortion uniformly and gives exact equality away from finitely many finite
+places. Telescope using the product formula and pass to the limit only over
+the resulting finite set and the archimedean places.
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+open WeierstrassCurve.Affine MvPolynomial
+open scoped BigOperators
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic
+
+noncomputable section
+
+variable {K : Type*} [Field K]
+
+private def radius {ι : Type*} (v : AbsoluteValue K ℝ) (x : ι → K) : ℝ :=
+  ⨆ i, v (x i)
+
+private theorem radius_nonneg {ι : Type*} (v : AbsoluteValue K ℝ) (x : ι → K) :
+    0 ≤ radius v x :=
+  Real.iSup_nonneg_of_nonnegHomClass v x
+
+private theorem radius_pos {ι : Type*} [Finite ι] (v : AbsoluteValue K ℝ)
+    {x : ι → K} (hx : x ≠ 0) : 0 < radius v x := by
+  have h : ∃ i, x i ≠ 0 := by
+    by_contra! ha
+    exact hx (funext ha)
+  obtain ⟨i, hi⟩ := h
+  exact (v.pos_iff.mpr hi).trans_le (Finite.le_ciSup (v ∘ x) i)
+
+private theorem radius_le {ι : Type*} [Finite ι] [Nonempty ι]
+    (v : AbsoluteValue K ℝ) (x : ι → K) {b : ℝ} (h : ∀ i, v (x i) ≤ b) :
+    radius v x ≤ b :=
+  ciSup_le h
+
+private theorem radius_eq_value {ι : Type*} [Fintype ι] [Nonempty ι]
+    (v : AbsoluteValue K ℝ) (x : ι → K) :
+    ∃ i, radius v x = v (x i) := by
+  classical
+  obtain ⟨i, -, hi⟩ := Finset.exists_max_image Finset.univ (fun j ↦ v (x j))
+    Finset.univ_nonempty
+  exact ⟨i, (radius_le v x (fun j ↦ hi j (Finset.mem_univ _))).antisymm
+    (Finite.le_ciSup (v ∘ x) i)⟩
+
+private theorem radius_append_zero (v : AbsoluteValue K ℝ) (x : Fin 2 → K) :
+    radius v ![x 0, x 1, 0] = radius v x := by
+  have hr : 0 ≤ radius v x := radius_nonneg _ _
+  have h (i : Fin 2) : v (x i) ≤ radius v x := Finite.le_ciSup (v ∘ x) i
+  apply le_antisymm
+  · apply radius_le
+    intro i
+    fin_cases i
+    · simpa using h 0
+    · simpa using h 1
+    · simpa using hr
+  · apply radius_le
+    intro i
+    fin_cases i
+    · simpa [radius] using Finite.le_ciSup (v ∘ ![x 0, x 1, 0]) (0 : Fin 3)
+    · simpa [radius] using Finite.le_ciSup (v ∘ ![x 0, x 1, 0]) (1 : Fin 3)
+
+private theorem radius_sym2x_zero (v : AbsoluteValue K ℝ)
+    {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    radius v (P.sym2x 0) = radius v P.xRep := by
+  simpa [Point.sym2x_eq] using radius_append_zero v P.xRep
+
+private theorem radius_sq_le_sym2x_self (v : AbsoluteValue K ℝ)
+    {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    radius v P.xRep ^ 2 ≤ radius v (P.sym2x P) := by
+  obtain ⟨i, hi⟩ := radius_eq_value v P.xRep
+  rw [hi]
+  fin_cases i
+  · simpa [radius, Function.comp_def, Point.sym2x_eq, v.map_mul, pow_two] using
+      Finite.le_ciSup (v ∘ P.sym2x P) (0 : Fin 3)
+  · simpa [radius, Function.comp_def, Point.sym2x_eq, v.map_mul, pow_two] using
+      Finite.le_ciSup (v ∘ P.sym2x P) (2 : Fin 3)
+
+private theorem radius_sym2x_self_le (v : AbsoluteValue K ℝ)
+    {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    radius v (P.sym2x P) ≤ 2 * radius v P.xRep ^ 2 := by
+  have h (i j : Fin 2) : v (P.xRep i * P.xRep j) ≤ radius v P.xRep ^ 2 := by
+    rw [v.map_mul, pow_two]
+    exact mul_le_mul (Finite.le_ciSup (v ∘ P.xRep) i) (Finite.le_ciSup (v ∘ P.xRep) j)
+      (v.nonneg _) (radius_nonneg _ _)
+  have hh (i j : Fin 2) := (h i j).trans
+    (by linarith [sq_nonneg (radius v P.xRep)] : radius v P.xRep ^ 2 ≤ 2 * radius v P.xRep ^ 2)
+  apply radius_le
+  intro i
+  fin_cases i
+  · simpa [Point.sym2x_eq] using hh 0 0
+  · simp only [Point.sym2x_eq]
+    exact (v.add_le _ _).trans (by linarith [h 0 1, h 1 0])
+  · simpa [Point.sym2x_eq] using hh 1 1
+
+private theorem radius_sym2x_self_eq_of_nonarch (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v)
+    {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    radius v (P.sym2x P) = radius v P.xRep ^ 2 := by
+  refine le_antisymm ?_ (radius_sq_le_sym2x_self v P)
+  have h (i j : Fin 2) : v (P.xRep i * P.xRep j) ≤ radius v P.xRep ^ 2 := by
+    rw [v.map_mul, pow_two]
+    exact mul_le_mul (Finite.le_ciSup (v ∘ P.xRep) i) (Finite.le_ciSup (v ∘ P.xRep) j)
+      (v.nonneg _) (radius_nonneg _ _)
+  apply radius_le
+  intro i
+  fin_cases i
+  · simpa [Point.sym2x_eq] using h 0 0
+  · simp only [Point.sym2x_eq]
+    exact (hv _ _).trans (max_le (h 0 1) (h 1 0))
+  · simpa [Point.sym2x_eq] using h 1 1
+
+private theorem radius_pow {ι : Type*} [Fintype ι] [Nonempty ι]
+    (v : AbsoluteValue K ℝ) (x : ι → K) (n : ℕ) :
+    radius v (fun i ↦ x i ^ n) = radius v x ^ n := by
+  apply le_antisymm
+  · apply radius_le
+    intro i
+    rw [v.map_pow]
+    exact pow_le_pow_left₀ (v.nonneg _) (Finite.le_ciSup (v ∘ x) i) n
+  · obtain ⟨i, hi⟩ := radius_eq_value v x
+    rw [hi, ← v.map_pow]
+    exact Finite.le_ciSup (fun i ↦ v (x i ^ n)) i
+
+private theorem iSup_eval_bound {ι ι' : Type*} [Finite ι] [Finite ι'] [Nonempty ι']
+    (v : AbsoluteValue K ℝ) {p : ι' → MvPolynomial ι K} {d : ℕ}
+    (hp : ∀ j, (p j).IsHomogeneous d) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ x : ι → K,
+      radius v (fun j ↦ (p j).eval x) ≤ C * radius v x ^ d := by
+  let S : ι' → ℝ := fun j ↦ (AddMonoidAlgebra.coeff (p j)).sum (fun _ c ↦ v c)
+  refine ⟨max 1 (⨆ j, S j), le_max_left _ _, ?_⟩
+  intro x
+  apply radius_le
+  intro j
+  exact (v.eval_mvPolynomial_le (hp j) x).trans
+    (mul_le_mul_of_nonneg_right ((Finite.le_ciSup S j).trans (le_max_right _ _))
+      (pow_nonneg (radius_nonneg _ _) _))
+
+private theorem iSup_eval_le_of_nonarch {ι ι' : Type*} [Finite ι] [Finite ι'] [Nonempty ι']
+    {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v) {p : ι' → MvPolynomial ι K} {d : ℕ}
+    (hp : ∀ j, (p j).IsHomogeneous d)
+    (hunit : ∀ j s, v ((p j).coeff s) ≤ 1)
+    (x : ι → K) :
+    radius v (fun j ↦ (p j).eval x) ≤ radius v x ^ d := by
+  apply radius_le
+  intro j
+  by_cases hj : p j = 0
+  · simpa only [hj, eval_zero, map_zero] using pow_nonneg (radius_nonneg v x) d
+  let _ : Nonempty ↥(p j).support :=
+    (Finset.nonempty_coe_sort).2 (MvPolynomial.support_nonempty.mpr hj)
+  exact (hv.eval_mvPolynomial_le (hp j) x).trans
+    (mul_le_of_le_one_left (pow_nonneg (radius_nonneg _ _) _) (ciSup_le fun s ↦ hunit j s))
+
+private def addSubEval (W : WeierstrassCurve K) (x : Fin 3 → K) : Fin 3 → K :=
+  fun i ↦ (W.addSubMap i).eval x
+
+private def inversePolynomials (W : WeierstrassCurve K) [W.IsElliptic] :
+    Fin 3 × Fin 3 → MvPolynomial (Fin 3) K :=
+  fun ij ↦ C (↑W.Δ'⁻¹ : K) * W.addSubMapCoeff ij
+
+private theorem isHomogeneous_inversePolynomials (W : WeierstrassCurve K) [W.IsElliptic]
+    (ij : Fin 3 × Fin 3) : (inversePolynomials W ij).IsHomogeneous 2 :=
+  (W.isHomogeneous_addSubMapCoeff ij).C_mul _
+
+-- Apply the existing homogeneous inverse certificate before taking any place-dependent limits.
+private theorem radius_reconstruction (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] (x : Fin 3 → K) :
+    radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j)
+      = radius v x ^ 4 := by
+  exact (congrArg (radius v) (funext (W.addSubMapCoeff_condition x))).trans (radius_pow v x 4)
+
+private theorem lower_of_reconstruction {r s C : ℝ} (hr : 0 < r) (hC : 0 < C)
+    (h : r ^ 4 ≤ C * r ^ 2 * s) : r ^ 2 / C ≤ s := by
+  apply (div_le_iff₀ hC).2
+  apply (mul_le_mul_iff_left₀ (by positivity : 0 < r ^ 2)).mp
+  calc
+    r ^ 2 * r ^ 2 = r ^ 4 := by ring
+    _ ≤ C * r ^ 2 * s := h
+    _ = s * C * r ^ 2 := by ring
+
+private theorem radius_addSubEval_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ x : Fin 3 → K, x ≠ 0 →
+      radius v x ^ 2 / C ≤ radius v (addSubEval W x) ∧
+      radius v (addSubEval W x) ≤ C * radius v x ^ 2 := by
+  obtain ⟨A, hA, hA'⟩ := iSup_eval_bound v (W.isHomogeneous_addSubMap)
+  obtain ⟨B, hB, hB'⟩ := iSup_eval_bound v (isHomogeneous_inversePolynomials W)
+  refine ⟨max A (3 * B), hA.trans (le_max_left _ _), ?_⟩
+  intro x hx
+  have hBX := hB' x
+  have hlinear := v.iSup_abv_linearMap_apply_le
+    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
+  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
+    (Nat.card (Fin 3) : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
+      radius v (addSubEval W x) at hlinear
+  rw [radius_reconstruction, Nat.card_fin] at hlinear
+  have hlower : radius v x ^ 2 / (3 * B) ≤ radius v (addSubEval W x) := by
+    apply lower_of_reconstruction (radius_pos v hx) (by linarith)
+    calc
+      radius v x ^ 4 ≤ (3 : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
+          radius v (addSubEval W x) := hlinear
+      _ ≤ 3 * (B * radius v x ^ 2) * radius v (addSubEval W x) := by
+        gcongr
+        exact radius_nonneg _ _
+      _ = 3 * B * radius v x ^ 2 * radius v (addSubEval W x) := by ring
+  exact ⟨(div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (le_max_right _ _)).trans hlower,
+    (hA' x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))⟩
+
+private theorem radius_addSubEval_eq_of_unit_coeffs {v : AbsoluteValue K ℝ}
+    (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]
+    (hA : ∀ j s, v ((W.addSubMap j).coeff s) ≤ 1)
+    (hB : ∀ i s, v ((inversePolynomials W i).coeff s) ≤ 1)
+    (x : Fin 3 → K) (hx : x ≠ 0) :
+    radius v (addSubEval W x) = radius v x ^ 2 := by
+  refine le_antisymm (iSup_eval_le_of_nonarch hv (W.isHomogeneous_addSubMap) hA x) ?_
+  have hb := iSup_eval_le_of_nonarch hv (isHomogeneous_inversePolynomials W) hB x
+  have hlinear := hv.iSup_abv_linearMap_apply_le
+    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
+  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
+    radius v (fun ij ↦ (inversePolynomials W ij).eval x) * radius v (addSubEval W x) at hlinear
+  rw [radius_reconstruction] at hlinear
+  have hh := hlinear.trans (mul_le_mul_of_nonneg_right hb (radius_nonneg _ _))
+  have hl := lower_of_reconstruction (radius_pos v hx) (by norm_num : (0 : ℝ) < 1)
+    (by simpa only [one_mul] using hh)
+  simpa only [div_one] using hl
+
+
+/-- Logarithm of the ratio between the actual quartic duplication vector's radius
+and the fourth power of the input radius.  Both radii are positive. -/
+def logDuplicationRatio (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    (P : W.toAffine.Point) : ℝ :=
+  Real.log (⨆ i, v ((W.addSubMap i).eval (P.sym2x P))) - 4 * Real.log (⨆ j, v (P.xRep j))
+
+private theorem logDuplicationRatio_eq (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    (P : W.toAffine.Point) :
+    logDuplicationRatio v W P =
+      Real.log (radius v (addSubEval W (P.sym2x P))) - 4 * Real.log (radius v P.xRep) := rfl
+
+/-- A single finite bound controls the local logarithmic duplication ratio
+on the entire point group, including the identity and two-torsion. -/
+theorem logDuplicationRatio_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ P : W.toAffine.Point, |logDuplicationRatio v W P| ≤ C := by
+  obtain ⟨C, hC, hC'⟩ := radius_addSubEval_bounded v W
+  have hCpos : 0 < C := by positivity
+  have hC4 : 1 ≤ 4 * C := by linarith
+  refine ⟨Real.log (4 * C), Real.log_nonneg hC4, fun P ↦ ?_⟩
+  let r := radius v P.xRep
+  let s := radius v (P.sym2x P)
+  let t := radius v (addSubEval W (P.sym2x P))
+  have hr : 0 < r := radius_pos _ P.xRep_ne_zero
+  have hs : 0 ≤ s := radius_nonneg ..
+  have hp := hC' (P.sym2x P) (P.sym2x_ne_zero P)
+  have hlow : r ^ 4 / C ≤ t := calc
+    r ^ 4 / C = (r ^ 2) ^ 2 / C := by ring
+    _ ≤ s ^ 2 / C :=
+      div_le_div_of_nonneg_right (pow_le_pow_left₀ (sq_nonneg _) (radius_sq_le_sym2x_self v P) 2)
+        hCpos.le
+    _ ≤ t := hp.1
+  have hupp : t ≤ (4 * C) * r ^ 4 := calc
+    t ≤ C * s ^ 2 := hp.2
+    _ ≤ C * (2 * r ^ 2)^2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs (radius_sym2x_self_le v P) 2) hCpos.le
+    _ = (4 * C) * r ^ 4 := by ring
+  have ht : 0 < t := (by positivity : 0 < r ^ 4 / C).trans_le hlow
+  have hll := Real.log_le_log (by positivity : 0 < r ^ 4 / C) hlow
+  have hlu := Real.log_le_log ht hupp
+  have hlg := Real.log_le_log hCpos (show C ≤ 4 * C by linarith)
+  rw [Real.log_div (by positivity : r ^ 4 ≠ 0) hCpos.ne', Real.log_pow] at hll
+  rw [Real.log_mul (by positivity : 4 * C ≠ 0) (by positivity : r ^ 4 ≠ 0), Real.log_pow] at hlu
+  change |Real.log t - 4 * Real.log r| ≤ Real.log (4 * C)
+  apply abs_le.mpr
+  norm_num at hll hlu
+  constructor <;> linarith only [hll, hlu, hlg]
+
+private theorem logDuplicationRatio_eq_zero_of_unit_coeffs
+    {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]
+    (hA : ∀ j s, v ((W.addSubMap j).coeff s) ≤ 1)
+    (hB : ∀ i s, v ((inversePolynomials W i).coeff s) ≤ 1)
+    (P : W.toAffine.Point) : logDuplicationRatio v W P = 0 := by
+  rw [logDuplicationRatio_eq,
+    radius_addSubEval_eq_of_unit_coeffs hv W hA hB _ (P.sym2x_ne_zero P),
+    radius_sym2x_self_eq_of_nonarch v hv, Real.log_pow, Real.log_pow]
+  ring
+
+private theorem logDuplicationRatio_zero (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) :
+    logDuplicationRatio v W 0 = 0 := by
+  have h : addSubEval W (![1,0,0] : Fin 3 → K) = ![1,0,0] := by
+    ext i : 1
+    fin_cases i <;> simp [addSubEval, WeierstrassCurve.addSubMap]
+  have hr {n : ℕ} : radius v (Matrix.vecCons 1 (0 : Fin n → K)) = 1 := by
+    apply le_antisymm
+    · apply radius_le
+      intro i
+      refine Fin.cases ?_ (fun i ↦ ?_) i <;> simp
+    · simpa [radius] using Finite.le_ciSup (fun i ↦ v ((Matrix.vecCons 1 (0 : Fin n → K)) i))
+        (0 : Fin (n + 1))
+  rw [logDuplicationRatio_eq, Point.sym2x_zero_zero, h, Point.xRep_zero]
+  have h3 : (![1,0,0] : Fin 3 → K) = Matrix.vecCons 1 (0 : Fin 2 → K) := by
+    ext i : 1
+    fin_cases i <;> simp
+  have h2 : (![1,0] : Fin 2 → K) = Matrix.vecCons 1 (0 : Fin 1 → K) := by
+    ext i : 1
+    fin_cases i <;> simp
+  rw [h3, h2, hr, hr, Real.log_one]
+  ring
+
+
+section FinitePlaces
+
+variable [NumberField K]
+
+open NumberField
+
+private theorem coefficientBoundsOutsideFinitePlaces {ι : Type*} [Fintype ι]
+    (p : ι → MvPolynomial (Fin 3) K) :
+    ∃ S : Finset (FinitePlace K), ∀ v ∉ S, ∀ i e, v ((p i).coeff e) ≤ 1 := by
+  classical
+  let B : Finset K := Finset.univ.biUnion fun i ↦ (p i).support.image ((p i).coeff)
+  let places : K → Finset (FinitePlace K) :=
+    fun a ↦ if ha : a = 0 then ∅ else (FinitePlace.hasFiniteMulSupport ha).toFinset
+  refine ⟨B.biUnion places, fun v hv i e ↦ ?_⟩
+  by_cases ha : (p i).coeff e = 0
+  · simp [ha]
+  have hcoeff : (p i).coeff e ∈ B := Finset.mem_biUnion.mpr
+    ⟨i, Finset.mem_univ _, Finset.mem_image.mpr ⟨e, MvPolynomial.mem_support_iff.mpr ha, rfl⟩⟩
+  have hplaces : v ∉ places ((p i).coeff e) := fun h ↦ hv (Finset.mem_biUnion.mpr ⟨_, hcoeff, h⟩)
+  have h1 : v ((p i).coeff e) = 1 := by
+    simpa [places, ha, Function.mulSupport] using hplaces
+  exact h1.le
+
+/-- The exceptional finite places for the logarithmic duplication ratio
+can be chosen from the curve alone, independently of the point. -/
+theorem logDuplicationRatio_finiteException (W : WeierstrassCurve K) [W.IsElliptic] :
+    ∃ S : Finset (FinitePlace K),
+      ∀ v ∉ S, ∀ P : W.toAffine.Point, logDuplicationRatio v.val W P = 0 := by
+  classical
+  obtain ⟨A, hA⟩ := coefficientBoundsOutsideFinitePlaces W.addSubMap
+  obtain ⟨B, hB⟩ := coefficientBoundsOutsideFinitePlaces (inversePolynomials W)
+  refine ⟨A ∪ B, fun v hv P ↦ ?_⟩
+  have hno : v ∉ A ∧ v ∉ B := by simpa only [Finset.mem_union, not_or] using hv
+  exact logDuplicationRatio_eq_zero_of_unit_coeffs v.add_le W (hA v hno.1) (hB v hno.2) P
+
+end FinitePlaces
+
+section Iteration
+
+variable [DecidableEq K]
+
+private def doublingOrbitTerm (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    (P : W.toAffine.Point) (n : ℕ) : ℝ :=
+  (1 / 4 : ℝ) ^ (n + 1) * logDuplicationRatio v W ((2 ^ n) • P)
+
+private theorem summable_doublingOrbitTerm (v : AbsoluteValue K ℝ)
+    (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point) :
+    Summable (doublingOrbitTerm v W P) := by
+  obtain ⟨C, hC, hC'⟩ := logDuplicationRatio_bounded v W
+  have hs : Summable (fun n : ℕ ↦ (1 / 4 : ℝ) ^ (n + 1) * C) := by
+    simpa only [pow_succ, mul_assoc] using
+      (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
+        (by norm_num : (1 / 4:ℝ) < 1)).mul_right ((1 / 4:ℝ) * C)
+  refine Summable.of_norm_bounded hs (fun n ↦ ?_)
+  rw [doublingOrbitTerm, norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+    Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (hC' _) (by positivity)
+
+private def localCorrection (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    (P : W.toAffine.Point) : ℝ :=
+  ∑' n, doublingOrbitTerm v W P n
+
+private theorem localCorrection_zero (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) :
+    localCorrection v W 0 = 0 := by
+  simp [localCorrection, doublingOrbitTerm, logDuplicationRatio_zero]
+
+private theorem localCorrection_eq_zero_of_logDuplicationRatio_eq_zero
+    {v : AbsoluteValue K ℝ} {W : WeierstrassCurve K} (P : W.toAffine.Point)
+    (h : ∀ Q : W.toAffine.Point, logDuplicationRatio v W Q = 0) :
+    localCorrection v W P = 0 := by
+  simp [localCorrection, doublingOrbitTerm, h]
+
+/-- The model-dependent local summand of the relative Néron–Tate height, with
+the quadratic height halved as in `numberFieldNeronTateHeight`.  The value at
+the identity is set to zero by the Kummer coordinates; it is not a continuity
+statement at the pole of the Néron function. -/
+def localNumberFieldNeronTateHeight (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    (P : W.toAffine.Point) : ℝ :=
+  (1 / 2 : ℝ) * (Real.log (⨆ j, v (P.xRep j)) +
+    ∑' n : ℕ, (1 / 4 : ℝ) ^ (n + 1) * logDuplicationRatio v W ((2 ^ n) • P))
+
+private theorem localNumberFieldNeronTateHeight_eq (v : AbsoluteValue K ℝ)
+    (W : WeierstrassCurve K) (P : W.toAffine.Point) :
+    localNumberFieldNeronTateHeight v W P =
+      (1 / 2 : ℝ) * (Real.log (radius v P.xRep) + localCorrection v W P) := rfl
+
+end Iteration
+
+private theorem radius_fin_two (v : AbsoluteValue K ℝ) (x : Fin 2 → K) :
+    radius v x = max (v (x 0)) (v (x 1)) := by
+  apply le_antisymm
+  · apply radius_le
+    intro i
+    fin_cases i
+    · exact le_max_left _ _
+    · exact le_max_right _ _
+  · exact max_le (Finite.le_ciSup (v ∘ x) (0 : Fin 2)) (Finite.le_ciSup (v ∘ x) (1 : Fin 2))
+
+private theorem log_radius_xRep (v : AbsoluteValue K ℝ) {W : WeierstrassCurve K}
+    (P : W.toAffine.Point) :
+    Real.log (radius v P.xRep) = Real.posLog (v (P.xRep 0)) := by
+  rw [radius_fin_two, Real.posLog_eq_log_max_one (v.nonneg _)]
+  match P with
+  | 0 => simp
+  | .some .. => simp [max_comm]
+
+/-- The extension at the identity is zero; no continuity at the pole is asserted. -/
+@[simp]
+theorem localNumberFieldNeronTateHeight_zero (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [DecidableEq K] : localNumberFieldNeronTateHeight v W 0 = 0 := by
+  rw [localNumberFieldNeronTateHeight_eq, localCorrection_zero, log_radius_xRep]
+  simp
+
+/-- The actual diagonal map gives the dehomogenized Kummer quartics
+used by Müller–Stoll in §2, with no scaling or normalization change. -/
+theorem logDuplicationRatio_some (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    {x y : K} (h : W.toAffine.Nonsingular x y) :
+    logDuplicationRatio v W (Point.some x y h) =
+      Real.log (max (v (x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈))
+        (v (4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆))) -
+        4 * Real.log (max (v x) 1) := by
+  let g := x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈
+  let f := 4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆
+  let P : W.toAffine.Point := Point.some x y h
+  have hdelta : addSubEval W (P.sym2x P) = ![g, f, 0] :=
+    Point.addSubMap_sym2x_some_self h
+  have hr : radius v ![g, f, 0] = radius v ![g, f] := by
+    simpa using radius_append_zero v ![g, f]
+  change logDuplicationRatio v W P = Real.log (max (v g) (v f)) - 4 * Real.log (max (v x) 1)
+  rw [logDuplicationRatio_eq, hdelta, hr, radius_fin_two, radius_fin_two]
+  simp [P]
+
+private theorem radius_smul {ι : Type*} [Fintype ι] [Nonempty ι]
+    (v : AbsoluteValue K ℝ) (a : K) (x : ι → K) :
+    radius v (a • x) = v a * radius v x := by
+  apply le_antisymm
+  · apply radius_le
+    intro i
+    rw [Pi.smul_apply, smul_eq_mul, v.map_mul]
+    exact mul_le_mul_of_nonneg_left (Finite.le_ciSup (v ∘ x) i) (v.nonneg _)
+  · obtain ⟨i, hi⟩ := radius_eq_value v x
+    rw [hi, ← v.map_mul]
+    exact Finite.le_ciSup (v ∘ (a • x)) i
+
+private theorem logDuplicationRatio_eq_double_sub {W : WeierstrassCurve K} [DecidableEq K]
+    (P : W.toAffine.Point) :
+    ∃ t : K, t ≠ 0 ∧ ∀ v : AbsoluteValue K ℝ,
+      logDuplicationRatio v W P = Real.log (v t) +
+        Real.log (radius v ((2 : ℕ) • P).xRep) - 4 * Real.log (radius v P.xRep) := by
+  obtain ⟨t, ht, h⟩ := P.sym2x_add_sub_eq_addSubMap_sym2x P
+  change t • (P + P).sym2x (P - P) = addSubEval W (P.sym2x P) at h
+  rw [sub_self, ← two_nsmul] at h
+  refine ⟨t, ht, fun v ↦ ?_⟩
+  have hv : v t ≠ 0 := v.ne_zero_iff.mpr ht
+  have hr := radius_pos v (((2 : ℕ) • P).xRep_ne_zero)
+  rw [logDuplicationRatio_eq, ← h, radius_smul, radius_sym2x_zero, Real.log_mul hv hr.ne']
+
+
+
+section NumberField
+
+variable [NumberField K]
+
+open NumberField Filter Topology
+
+private def placeSum (f : AbsoluteValue K ℝ → ℝ) : ℝ :=
+  (∑ v : InfinitePlace K, (v.mult : ℝ) * f v.val) +
+    ∑ᶠ v : FinitePlace K, f v.val
+
+private theorem placeSum_add (f g : AbsoluteValue K ℝ → ℝ)
+    (hf : Function.HasFiniteSupport (fun v : FinitePlace K ↦ f v.val))
+    (hg : Function.HasFiniteSupport (fun v : FinitePlace K ↦ g v.val)) :
+    placeSum (fun v ↦ f v + g v) = placeSum f + placeSum g := by
+  unfold placeSum
+  rw [finsum_add_distrib hf hg]
+  simp only [mul_add, Finset.sum_add_distrib]
+  ring
+
+private theorem placeSum_sub (f g : AbsoluteValue K ℝ → ℝ)
+    (hf : Function.HasFiniteSupport (fun v : FinitePlace K ↦ f v.val))
+    (hg : Function.HasFiniteSupport (fun v : FinitePlace K ↦ g v.val)) :
+    placeSum (fun v ↦ f v - g v) = placeSum f - placeSum g := by
+  unfold placeSum
+  rw [finsum_sub_distrib hf hg]
+  simp only [mul_sub, Finset.sum_sub_distrib]
+  ring
+
+private theorem placeSum_mul (a : ℝ) (f : AbsoluteValue K ℝ → ℝ) :
+    placeSum (fun v ↦ a * f v) = a * placeSum f := by
+  unfold placeSum
+  rw [mul_add, Finset.mul_sum, mul_finsum]
+  exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun v _ ↦ by ring) rfl
+
+private theorem finiteSupport_mul_left (a : ℝ) {f : FinitePlace K → ℝ}
+    (hf : f.HasFiniteSupport) : (fun v ↦ a * f v).HasFiniteSupport :=
+  hf.subset (fun v h ↦ fun hf0 ↦ h (by simp [hf0]))
+
+private theorem finiteSupport_logAbs {a : K} (ha : a ≠ 0) :
+    (fun v : FinitePlace K ↦ Real.log (v a)).HasFiniteSupport :=
+  (FinitePlace.hasFiniteMulSupport ha).subset (fun v h ↦ fun hv ↦ h (by simp [hv]))
+
+private theorem placeSum_logAbs {a : K} (ha : a ≠ 0) :
+    placeSum (fun v : AbsoluteValue K ℝ ↦ Real.log (v a)) = 0 := by
+  have hInf (v : InfinitePlace K) : 0 < v a ^ v.mult :=
+    pow_pos (v.val.pos_iff.mpr ha) _
+  have h₀ (v : FinitePlace K) : 0 < v a := v.val.pos_iff.mpr ha
+  have heq := NumberField.prod_abs_eq_one ha
+  have hf : (∏ᶠ v : FinitePlace K, v a) ≠ 0 := by
+    intro h
+    rw [h, mul_zero] at heq
+    exact zero_ne_one heq
+  have hlog := congrArg Real.log heq
+  rw [Real.log_mul (Finset.prod_pos (fun v _ ↦ hInf v)).ne' hf,
+    Real.log_prod (fun v _ ↦ (hInf v).ne'), Real.log_finprod h₀, Real.log_one] at hlog
+  simpa only [placeSum, Real.log_pow, InfinitePlace.coe_apply, FinitePlace.coe_apply] using hlog
+
+private theorem finiteSupport_logRadius_xRep {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    (fun v : FinitePlace K ↦ Real.log (radius v.val P.xRep)).HasFiniteSupport := by
+  simp_rw [log_radius_xRep]
+  by_cases h0 : P.xRep 0 = 0
+  · simp [h0, Function.HasFiniteSupport]
+  · apply (FinitePlace.hasFiniteMulSupport h0).subset
+    intro v h hv
+    apply h
+    change v.val (P.xRep 0) = 1 at hv
+    change Real.posLog (v.val (P.xRep 0)) = 0
+    rw [hv, Real.posLog_one]
+
+private theorem placeSum_logRadius_xRep {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    placeSum (fun v ↦ Real.log (radius v P.xRep)) = P.naiveHeight := by
+  simp only [placeSum, log_radius_xRep, Point.naiveHeight_eq_logHeight₁, NumberField.logHeight₁_eq,
+    InfinitePlace.coe_apply, FinitePlace.coe_apply]
+
+variable [DecidableEq K]
+
+private theorem placeSum_logDuplicationRatio {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    placeSum (fun v ↦ logDuplicationRatio v W P) =
+      ((2 : ℕ) • P).naiveHeight - 4 * P.naiveHeight := by
+  obtain ⟨t, ht, h⟩ := logDuplicationRatio_eq_double_sub P
+  simp_rw [h]
+  rw [placeSum_sub _ _ (Function.HasFiniteSupport.add (finiteSupport_logAbs ht)
+      (finiteSupport_logRadius_xRep ((2 : ℕ) • P)))
+      (finiteSupport_mul_left _ (finiteSupport_logRadius_xRep P)),
+    placeSum_add _ _ (finiteSupport_logAbs ht) (finiteSupport_logRadius_xRep ((2 : ℕ) • P)),
+    placeSum_mul, placeSum_logAbs ht, zero_add, placeSum_logRadius_xRep, placeSum_logRadius_xRep]
+
+private theorem localCorrection_support {W : WeierstrassCurve K} [W.IsElliptic]
+    (P : W.toAffine.Point) :
+    (fun v : FinitePlace K ↦ localCorrection v.val W P).HasFiniteSupport := by
+  obtain ⟨S, hS⟩ := logDuplicationRatio_finiteException W
+  exact S.finite_toSet.subset (fun v hv ↦ by
+    by_contra h
+    exact hv (localCorrection_eq_zero_of_logDuplicationRatio_eq_zero P (hS v h)))
+
+/-- Each local height has finite support among the finite places. -/
+theorem hasFiniteSupport_localNumberFieldNeronTateHeight {W : WeierstrassCurve K} [W.IsElliptic]
+    (P : W.toAffine.Point) :
+    (fun v : FinitePlace K ↦ localNumberFieldNeronTateHeight v.val W P).HasFiniteSupport :=
+  finiteSupport_mul_left _ (Function.HasFiniteSupport.add (finiteSupport_logRadius_xRep P) (localCorrection_support P))
+
+omit [DecidableEq K] in
+private theorem placeSum_eq_of_zero_outside (f : AbsoluteValue K ℝ → ℝ)
+    {S : Finset (FinitePlace K)} (h : ∀ v ∉ S, f v.val = 0) :
+    placeSum f = (∑ v : InfinitePlace K, (v.mult : ℝ) * f v.val) + ∑ v ∈ S, f v.val := by
+  unfold placeSum
+  rw [finsum_eq_sum_of_support_subset]
+  intro v hv
+  by_contra hn
+  exact hv (h v hn)
+
+end NumberField
+
+
+
+section GlobalTateSeries
+
+variable [NumberField K] [DecidableEq K]
+
+open NumberField Filter Topology
+
+private def scaledNaive {W : WeierstrassCurve K} (P : W.toAffine.Point) (n : ℕ) : ℝ :=
+  (1 / 4 : ℝ) ^ n * ((2 ^ n) • P).naiveHeight
+
+private theorem placeSum_doublingOrbitTerm {W : WeierstrassCurve K}
+    (P : W.toAffine.Point) (n : ℕ) :
+    placeSum (fun v ↦ doublingOrbitTerm v W P n) = scaledNaive P (n + 1) - scaledNaive P n := by
+  simp only [doublingOrbitTerm, scaledNaive]
+  rw [placeSum_mul, placeSum_logDuplicationRatio]
+  have h : (2 ^ (n + 1) : ℕ) • P = (2 : ℕ) • ((2 ^ n) • P) := by
+    rw [pow_succ, mul_nsmul]
+  rw [h]
+  simp only [pow_succ]
+  ring
+
+private theorem sum_placeSum_doublingOrbitTerm {W : WeierstrassCurve K}
+    (P : W.toAffine.Point) (n : ℕ) :
+    (∑ j ∈ Finset.range n, placeSum (fun v ↦ doublingOrbitTerm v W P j)) =
+      scaledNaive P n - P.naiveHeight := by
+  induction n with
+  | zero => simp [scaledNaive]
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih, placeSum_doublingOrbitTerm]
+    ring
+
+-- Only the fixed finite exceptional set participates in the finite/infinite sum exchange.
+private theorem placeSum_comm_partial_sum {W : WeierstrassCurve K}
+    (P : W.toAffine.Point) (n : ℕ) {S : Finset (FinitePlace K)}
+    (hS : ∀ v ∉ S, ∀ P : W.toAffine.Point, logDuplicationRatio v.val W P = 0) :
+    placeSum (fun v ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j) =
+      ∑ j ∈ Finset.range n, placeSum (fun v ↦ doublingOrbitTerm v W P j) := by
+  have hzero (v : FinitePlace K) (hv : v ∉ S) (j : ℕ) :
+      doublingOrbitTerm v.val W P j = 0 := by simp [doublingOrbitTerm, hS v hv]
+  rw [placeSum_eq_of_zero_outside _ (S := S) (fun v hv ↦ by simp [hzero v hv])]
+  have hterm (j : ℕ) := placeSum_eq_of_zero_outside (fun v ↦ doublingOrbitTerm v W P j)
+    (S := S) (fun v hv ↦ hzero v hv j)
+  simp only [hterm, Finset.sum_add_distrib, Finset.mul_sum]
+  exact congrArg₂ (· + ·) Finset.sum_comm Finset.sum_comm
+
+private theorem tendsto_placeSum_partial_sum {W : WeierstrassCurve K} [W.IsElliptic]
+    (P : W.toAffine.Point) {S : Finset (FinitePlace K)}
+    (hS : ∀ v ∉ S, ∀ P : W.toAffine.Point, logDuplicationRatio v.val W P = 0) :
+    Tendsto (fun n ↦ placeSum (fun v ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j))
+      atTop (𝓝 (placeSum (fun v ↦ localCorrection v W P))) := by
+  have hterm (v : AbsoluteValue K ℝ) :
+      Tendsto (fun n ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j)
+        atTop (𝓝 (localCorrection v W P)) :=
+    (summable_doublingOrbitTerm v W P).hasSum.tendsto_sum_nat
+  have hcorr := placeSum_eq_of_zero_outside (fun v ↦ localCorrection v W P) (S := S)
+    (fun v hv ↦ localCorrection_eq_zero_of_logDuplicationRatio_eq_zero P (hS v hv))
+  have hpart (n : ℕ) :=
+    placeSum_eq_of_zero_outside (fun v ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j)
+      (S := S) (fun v hv ↦ by simp [doublingOrbitTerm, hS v hv])
+  rw [hcorr]
+  simp_rw [hpart]
+  exact (tendsto_finsetSum _ (fun v _ ↦ (hterm v.val).const_mul (v.mult : ℝ))).add
+    (tendsto_finsetSum _ (fun v _ ↦ hterm v.val))
+
+private theorem numberFieldNeronTateHeight_eq_placeSum (W : WeierstrassCurve K)
+    [W.IsElliptic] (P : W.toAffine.Point) :
+    numberFieldNeronTateHeight W P = placeSum (fun v ↦ localNumberFieldNeronTateHeight v W P) := by
+  obtain ⟨S, hS⟩ := logDuplicationRatio_finiteException W
+  have hC := tendsto_placeSum_partial_sum P hS
+  simp_rw [placeSum_comm_partial_sum P _ hS, sum_placeSum_doublingOrbitTerm P] at hC
+  have hlim : Tendsto (scaledNaive P) atTop (𝓝 (2 * numberFieldNeronTateHeight W P)) := by
+    change Tendsto (fun n : ℕ ↦ (1 / 4 : ℝ)^n * ((2 ^ n) • P).naiveHeight)
+      atTop (𝓝 (2 * numberFieldNeronTateHeight W P))
+    simpa only [← mul_assoc, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul]
+      using (tendsto_numberFieldNeronTateHeight W P).const_mul (2 : ℝ)
+  have heq := tendsto_nhds_unique (hlim.sub_const P.naiveHeight) hC
+  simp only [localNumberFieldNeronTateHeight_eq]
+  rw [placeSum_mul, placeSum_add _ _ (finiteSupport_logRadius_xRep P) (localCorrection_support P),
+    placeSum_logRadius_xRep]
+  linarith
+
+/-- Tate's local decomposition of the relative canonical height for the divisor `(O)`.
+Complex places occur with multiplicity two; the finite-place absolute values
+are those of Mathlib's product formula, so no extra local-degree factor is needed. -/
+theorem numberFieldNeronTateHeight_eq_sum_local (W : WeierstrassCurve K) [W.IsElliptic]
+    (P : W.toAffine.Point) :
+    numberFieldNeronTateHeight W P =
+      (∑ v : InfinitePlace K, (v.mult : ℝ) * localNumberFieldNeronTateHeight v.val W P) +
+        ∑ᶠ v : FinitePlace K, localNumberFieldNeronTateHeight v.val W P :=
+  numberFieldNeronTateHeight_eq_placeSum W P
+
+/-- The polarization actually consumed by the number-field BSD height matrix. -/
+theorem numberFieldNeronTatePairing_eq_sum_local (W : WeierstrassCurve K) [W.IsElliptic]
+    (P Q : W.toAffine.Point) :
+    let l := fun v : AbsoluteValue K ℝ ↦ localNumberFieldNeronTateHeight v W
+    numberFieldNeronTatePairing W P Q =
+      (∑ v : InfinitePlace K, (v.mult : ℝ) * (l v.val (P + Q) - l v.val P - l v.val Q)) +
+        ∑ᶠ v : FinitePlace K, (l v.val (P + Q) - l v.val P - l v.val Q) := by
+  change numberFieldNeronTatePairing W P Q = placeSum (fun v ↦
+    localNumberFieldNeronTateHeight v W (P + Q) - localNumberFieldNeronTateHeight v W P -
+      localNumberFieldNeronTateHeight v W Q)
+  rw [numberFieldNeronTatePairing, numberFieldNeronTateHeight_eq_placeSum,
+    numberFieldNeronTateHeight_eq_placeSum, numberFieldNeronTateHeight_eq_placeSum,
+    placeSum_sub _ _ (Function.HasFiniteSupport.sub (hasFiniteSupport_localNumberFieldNeronTateHeight (P + Q))
+      (hasFiniteSupport_localNumberFieldNeronTateHeight P))
+      (hasFiniteSupport_localNumberFieldNeronTateHeight Q),
+    placeSum_sub _ _ (hasFiniteSupport_localNumberFieldNeronTateHeight (P + Q)) (hasFiniteSupport_localNumberFieldNeronTateHeight P)]
+
+end GlobalTateSeries
+
+
+end
+
+end TruthMines.Core.NumberTheory.EllipticArithmetic
