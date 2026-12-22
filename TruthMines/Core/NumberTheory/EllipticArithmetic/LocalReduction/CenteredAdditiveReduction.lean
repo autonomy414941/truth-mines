@@ -2,9 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SingularWeierstrass
 public import TruthMines.Core.NumberTheory.Arith.Local.Adic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # Centered coordinates at additive Weierstrass reduction
@@ -25,33 +23,6 @@ open TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 
 noncomputable section
-
-private theorem cusp_shear_over_finite {k : Type*} [Field k] [Finite k] (A B : k)
-    (hb : A ^ 2 + 4 * B = 0) :
-    ∃ s : k, A + 2 * s = 0 ∧ B - s * A - s ^ 2 = 0 := by
-  by_cases h₂ : (2:k) = 0
-  · have h₄ : (4:k) = 0 := by rw [show (4:k) = 2 * 2 by ring,h₂,zero_mul]
-    have hA : A = 0 := by
-      by_contra hA
-      exact (pow_ne_zero 2 hA) (by simpa [h₄] using hb)
-    let sq : k → k := fun v ↦ v ^ 2
-    have inj : Function.Injective sq := by
-      intro x y hh
-      have hsq : (x-y)^2 = 0 := by
-        change x ^ 2 = y ^ 2 at hh
-        linear_combination hh - h₂ * y * (x-y)
-      apply sub_eq_zero.mp
-      by_contra hne
-      exact (pow_ne_zero 2 hne) hsq
-    obtain ⟨s,hs⟩ := Finite.surjective_of_injective inj B
-    refine ⟨s, by simp [hA,h₂], ?_⟩
-    change s ^ 2 = B at hs
-    simp [hA,hs]
-  · refine ⟨-A/2, ?_, ?_⟩
-    · field_simp
-      ring
-    · field_simp
-      linear_combination hb
 
 /-- An integral translation and shear placing a given singular specialization
 of an additive Weierstrass equation at the standard residue cusp. No
@@ -87,7 +58,9 @@ theorem exists_centering_additive_specialization {R : Type*} [CommRing R] [IsLoc
     simpa [WeierstrassCurve.c₄,hUb4] using hUc'
   have hb : (ρ U.a₁)^2 + 4 * ρ U.a₂ = 0 := by
     simpa [WeierstrassCurve.b₂,map_ofNat] using hUb2
-  obtain ⟨t,ht1,ht2⟩ := cusp_shear_over_finite (ρ U.a₁) (ρ U.a₂) hb
+  obtain ⟨t, hroot, hdouble⟩ := exists_repeated_tangent_root hb
+  have ht1 : ρ U.a₁ + 2 * t = 0 := by linear_combination -hdouble
+  have ht2 : ρ U.a₂ - t * ρ U.a₁ - t ^ 2 = 0 := by linear_combination -hroot
   obtain ⟨s,hs⟩ := IsLocalRing.residue_surjective (R := R) t
   let T : VariableChange R := ⟨1,X,s,Y⟩
   let S : VariableChange R := ⟨1,0,s,0⟩

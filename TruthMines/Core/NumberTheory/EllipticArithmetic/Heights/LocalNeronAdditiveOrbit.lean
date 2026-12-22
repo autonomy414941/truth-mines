@@ -5,6 +5,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.Cen
 import Mathlib.Analysis.Normed.Ring.Ultra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -298,6 +299,319 @@ private theorem cusp_tangent_double_closed (W : WeierstrassCurve K)
   · change W.a₂ ^ 2 - W.a₂ ^ 2 / d * d = 0
     field_simp [hd₀]
     simp
+
+
+private abbrev cuspSeries (W : WeierstrassCurve K) (P : W.toAffine.Point) : ℝ :=
+  ∑' n, localTateSeriesTerm (NormedField.toAbsoluteValue K) W P n
+
+omit [IsUltrametricDist K] in
+private theorem cusp_logRatio_neg (W : WeierstrassCurve K) (P : W.toAffine.Point) :
+    logDuplicationRatio (NormedField.toAbsoluteValue K) W (-P) =
+      logDuplicationRatio (NormedField.toAbsoluteValue K) W P := by
+  rw [logDuplicationRatio_eq_log_radius_duplicationLift,logDuplicationRatio_eq_log_radius_duplicationLift,
+    Affine.Point.xRep_neg]
+
+omit [IsUltrametricDist K] in
+private theorem cusp_series_neg (W : WeierstrassCurve K) (P : W.toAffine.Point) :
+    cuspSeries W (-P) = cuspSeries W P := by
+  apply tsum_congr
+  intro n
+  simp only [localTateSeriesTerm,smul_neg,cusp_logRatio_neg]
+
+private theorem cusp_series_unitScale (W : WeierstrassCurve K)
+    (C : VariableChange K) (hU : (C.u : K) = 1) (hr : ‖C.r‖ ≤ 1) (P : (C • W).toAffine.Point) :
+    cuspSeries W (variableChangePointEquiv C W P) = cuspSeries (C • W) P := by
+  apply tsum_congr
+  intro n
+  rw [localTateSeriesTerm, localTateSeriesTerm, ← map_nsmul,
+    logDuplicationRatio_eq_of_unitScaleTranslation C W hU hr]
+
+omit [IsUltrametricDist K] in
+private theorem cusp_series_step (W : WeierstrassCurve K) [W.IsElliptic]
+    (P : W.toAffine.Point) :
+    cuspSeries W ((2:ℕ) • P) =
+      4 * cuspSeries W P - logDuplicationRatio (NormedField.toAbsoluteValue K) W P :=
+  localTateSeries_sum_double (NormedField.toAbsoluteValue K) W P
+
+private theorem cusp_series_of_a3_le_a4 (W : WeierstrassCurve K) [W.IsElliptic]
+    (ha₁ : ‖W.a₁‖ < 1) (ha₂ : ‖W.a₂‖ < 1) (ha₃ : ‖W.a₃‖ < 1) (ha₄ : ‖W.a₄‖ < 1)
+    (ha₆ : W.a₆ = 0) (hle : ‖W.a₃‖ ≤ ‖W.a₄‖) (h : W.toAffine.Nonsingular 0 0) :
+    cuspSeries W (Affine.Point.some 0 0 h) = Real.log ‖W.b₈‖ / 4 := by
+  let P := Affine.Point.some 0 0 h
+  have ha₄' : W.a₄ ≠ 0 := by
+    intro hz
+    have hz₃ : W.a₃ = 0 := norm_le_zero_iff.mp (by simpa only [hz,norm_zero] using hle)
+    simp [Affine.nonsingular_zero,ha₆,hz₃,hz] at h
+  have hb := cusp_b8_norm_of_a3_le_a4 W ha₁ ha₂ ha₆ hle ha₄'
+  have hdom : ‖W.a₃‖^2 ≤ ‖W.b₈‖ := by
+    rw [hb]
+    exact pow_le_pow_left₀ (norm_nonneg _) hle _
+  have ha := one_le_norm_doubleX_of_first_dominates W P (by
+    rw [cusp_origin_lift W ha₆ h]
+    change ‖W.a₃^2‖ ≤ ‖-W.b₈‖
+    simpa only [norm_pow,norm_neg] using hdom)
+  obtain ⟨hb₂,hb₄,hb₆,hb₈⟩ := cusp_small_invariants W ha₁ ha₂ ha₃ ha₄ ha₆
+  have htail : cuspSeries W ((2:ℕ) • P) = 0 :=
+    cusp_wide_correction_eq_zero W hb₂ hb₄ hb₆ hb₈ _ ha
+  have hstep := cusp_series_step W P
+  rw [htail,cusp_origin_logRatio W ha₆ h,max_eq_left hdom] at hstep
+  linarith only [hstep]
+
+omit [IsUltrametricDist K] in
+private theorem cusp_b8_tangent (W : WeierstrassCurve K) (h₄ : W.a₄ = 0) (h₆ : W.a₆ = 0) :
+    W.b₈ = W.a₂*W.a₃^2 := by
+  simp [WeierstrassCurve.b₈,h₄,h₆]
+
+omit [IsUltrametricDist K] in
+private theorem cusp_origin_tangent_logRatio (W : WeierstrassCurve K)
+    (ha₂ : ‖W.a₂‖ ≤ 1) (ha₄ : W.a₄ = 0) (ha₆ : W.a₆ = 0) (h : W.toAffine.Nonsingular 0 0) :
+    logDuplicationRatio (NormedField.toAbsoluteValue K) W (Affine.Point.some 0 0 h) =
+      2 * Real.log ‖W.a₃‖ := by
+  have hb : ‖W.b₈‖ ≤ ‖W.a₃‖^2 := by
+    rw [cusp_b8_tangent W ha₄ ha₆,norm_mul,norm_pow]
+    exact mul_le_of_le_one_left (sq_nonneg _) ha₂
+  rw [cusp_origin_logRatio W ha₆ h,max_eq_right hb,Real.log_pow]
+  norm_num
+
+omit [IsUltrametricDist K] in
+private theorem cusp_origin_in_next_coordinates (W : WeierstrassCurve K)
+    (s : K) (h₃ : W.a₃ ≠ 0) (h₄ : W.a₄ = 0) (h : W.toAffine.Nonsingular 0 0) :
+    let C : VariableChange K := ⟨1,-W.a₂,s,0⟩
+    let V := C • W
+    ∃ hV : V.toAffine.Nonsingular 0 0,
+      variableChangePointEquiv C W (Affine.Point.some 0 0 hV) =
+        -((2:ℕ) • Affine.Point.some 0 0 h) := by
+  let C : VariableChange K := ⟨1,-W.a₂,s,0⟩
+  let V := C • W
+  obtain ⟨h',he⟩ := cusp_origin_negDouble W h₃ h₄ (h:=h)
+  have hX : variableChangeX C 0 = -W.a₂ := by simp [C,variableChangeX]
+  have hY : variableChangeY C 0 0 = 0 := by simp [C,variableChangeY]
+  have hV : V.toAffine.Nonsingular 0 0 := (variableChange_nonsingular_iff C W 0 0).mpr
+    (by rwa [hX,hY])
+  refine ⟨hV, ?_⟩
+  change variableChangePointFun C W (Affine.Point.some 0 0 hV) =
+     -((2:ℕ) • Affine.Point.some 0 0 h)
+  rw [he]
+  simp only [variableChangePointFun,hX,hY]
+
+private theorem cusp_tangent_logRatio_iterate (n : ℕ) (W : WeierstrassCurve K)
+    (h₁ : ‖W.a₁‖ < 1) (h₂ : ‖W.a₂‖ ≤ ‖W.a₃‖)
+    (h₃ : W.a₃ ≠ 0) (h₃u : ‖W.a₃‖ < 1) (h₄ : W.a₄ = 0) (h₆ : W.a₆ = 0)
+    (h : W.toAffine.Nonsingular 0 0) :
+    logDuplicationRatio (NormedField.toAbsoluteValue K) W ((2^n:ℕ) • Affine.Point.some 0 0 h) =
+      2 * Real.log ‖W.a₃‖ := by
+  induction n generalizing W with
+  | zero =>
+    simpa only [pow_zero,one_nsmul] using
+      (cusp_origin_tangent_logRatio W (h₂.trans h₃u.le) h₄ h₆ h)
+  | succ n ih =>
+    obtain ⟨s,hn⟩ := cusp_tangent_double_closed W h₁ h₂ h₃ h₃u h₄ h₆
+    let C : VariableChange K := ⟨1,-W.a₂,s,0⟩
+    let V := C • W
+    change ‖V.a₁‖ < 1 ∧ ‖V.a₂‖ ≤ ‖W.a₃‖ ∧ ‖V.a₃‖ = ‖W.a₃‖ ∧ V.a₄ = 0 ∧ V.a₆ = 0 at hn
+    obtain ⟨ha,hb,hc,hd,he⟩ := hn
+    obtain ⟨hV,hMove⟩ := cusp_origin_in_next_coordinates W s h₃ h₄ h
+    change variableChangePointEquiv C W (Affine.Point.some 0 0 hV) =
+      -((2:ℕ) • Affine.Point.some 0 0 h) at hMove
+    have hR : ‖C.r‖ ≤ 1 := by
+      change ‖-W.a₂‖ ≤ 1
+      simpa only [norm_neg] using h₂.trans h₃u.le
+    have hT := logDuplicationRatio_eq_of_unitScaleTranslation C W rfl hR
+      ((2^n:ℕ) • Affine.Point.some 0 0 hV)
+    rw [map_nsmul,hMove,smul_neg,cusp_logRatio_neg] at hT
+    rw [pow_succ',mul_nsmul]
+    refine hT.trans ?_
+    rw [ih V ha (hb.trans_eq hc.symm) (norm_ne_zero_iff.mp (hc.trans_ne (norm_ne_zero_iff.mpr h₃)))
+      (hc.trans_lt h₃u) hd he hV, hc]
+
+private theorem cusp_tangent_series_of_a2_le_a3 (W : WeierstrassCurve K)
+    (h₁ : ‖W.a₁‖ < 1) (h₂ : ‖W.a₂‖ ≤ ‖W.a₃‖)
+    (h₃ : W.a₃ ≠ 0) (h₃u : ‖W.a₃‖ < 1) (h₄ : W.a₄ = 0) (h₆ : W.a₆ = 0)
+    (h : W.toAffine.Nonsingular 0 0) :
+    cuspSeries W (Affine.Point.some 0 0 h) = 2 * Real.log ‖W.a₃‖ / 3 := by
+  let L := 2 * Real.log ‖W.a₃‖
+  have hn (n : ℕ) :
+      localTateSeriesTerm (NormedField.toAbsoluteValue K) W (Affine.Point.some 0 0 h) n =
+        (1/4 : ℝ)^n * ((1/4) * L) := by
+    rw [localTateSeriesTerm,cusp_tangent_logRatio_iterate n W h₁ h₂ h₃ h₃u h₄ h₆ h,pow_succ]
+    simp only [L,mul_assoc]
+  change (∑' n, localTateSeriesTerm (NormedField.toAbsoluteValue K) W (Affine.Point.some 0 0 h) n) = _
+  simp_rw [hn]
+  rw [tsum_mul_right, (hasSum_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 1/4)
+    (by norm_num : (1/4:ℝ) < 1)).tsum_eq]
+  dsimp only [L]
+  ring
+
+private theorem cusp_tangent_series_of_a3_lt_a2 [IsDiscreteValuationRing (integers K)]
+    (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal (integers K)]
+    (h₁ : ‖W.a₁‖ < 1) (h₂ : ‖W.a₂‖ < 1)
+    (h₃ : W.a₃ ≠ 0) (hlt : ‖W.a₃‖ < ‖W.a₂‖)
+    (h₄ : W.a₄ = 0) (h₆ : W.a₆ = 0) (h : W.toAffine.Nonsingular 0 0) :
+    cuspSeries W (Affine.Point.some 0 0 h) = Real.log ‖W.b₈‖ / 4 := by
+  let P := Affine.Point.some 0 0 h
+  let C : VariableChange K := ⟨1,-W.a₂,0,0⟩
+  let V := C • W
+  obtain ⟨h12,h32⟩ := cusp_smaller_depth_is_uniformizer W h₁ h₂ h₃ hlt h₄ h₆
+  have ha₂₀ : 0 < ‖W.a₂‖ := (norm_nonneg _).trans_lt hlt
+  have ha₂ne : W.a₂ ≠ 0 := norm_ne_zero_iff.mp ha₂₀.ne'
+  obtain ⟨c₁,c₂,c₃,c₄,c₆⟩ := double_center_coefficients W h₄ h₆ 0
+  have hv₁ : ‖V.a₁‖ < 1 := by
+    change ‖(C • W).a₁‖ < 1
+    simpa [C,c₁] using h₁
+  have hv₂ : ‖V.a₂‖ < 1 := by
+    have htwo : ‖(2:K)‖ ≤ 1 := by simpa using IsUltrametricDist.norm_natCast_le_one K 2
+    have hnorm : ‖-(2*W.a₂)‖ < 1 := by
+      rw [norm_neg,norm_mul]
+      exact (mul_le_of_le_one_left (norm_nonneg _) htwo).trans_lt h₂
+    change ‖(C • W).a₂‖ < 1
+    simpa [C,c₂] using hnorm
+  have hv₄ : V.a₄ = W.a₂^2 := by
+    change (C • W).a₄ = _
+    simp [C,c₄]
+  have hv₄n : ‖V.a₄‖ = ‖W.a₂‖^2 := by rw [hv₄,norm_pow]
+  have hv₄lt : ‖V.a₄‖ < 1 := by
+    rw [hv₄n]
+    exact pow_lt_one₀ (norm_nonneg _) h₂ (by decide)
+  have hv₃₄ : ‖V.a₃‖ ≤ ‖V.a₄‖ := by
+    have hc : V.a₃ = W.a₃ - W.a₁*W.a₂ := c₃
+    rw [hc,hv₄n,sub_eq_add_neg]
+    apply (norm_add_le_max _ _).trans (max_le h32 ?_)
+    rw [norm_neg,norm_mul,pow_two]
+    exact mul_le_mul_of_nonneg_right h12 (norm_nonneg _)
+  have hv₆ : V.a₆ = 0 := c₆
+  obtain ⟨hV,hMove⟩ := cusp_origin_in_next_coordinates W 0 h₃ h₄ h
+  let Q := Affine.Point.some 0 0 hV
+  have hr : ‖C.r‖ ≤ 1 := by change ‖-W.a₂‖ ≤ 1; simpa only [norm_neg] using h₂.le
+  have hvb8 : ‖V.b₈‖ = ‖V.a₄‖^2 :=
+    cusp_b8_norm_of_a3_le_a4 V hv₁ hv₂ hv₆ hv₃₄ (by rw [hv₄]; exact pow_ne_zero _ ha₂ne)
+  have htail : cuspSeries W ((2:ℕ) • P) = Real.log ‖W.a₂‖ := calc
+    _ = cuspSeries W (-((2:ℕ) • P)) := (cusp_series_neg W _).symm
+    _ = cuspSeries V Q := by
+      rw [← hMove]
+      exact cusp_series_unitScale W C rfl hr Q
+    _ = Real.log ‖V.b₈‖ / 4 :=
+      cusp_series_of_a3_le_a4 V hv₁ hv₂ (hv₃₄.trans_lt hv₄lt) hv₄lt hv₆ hv₃₄ hV
+    _ = _ := by rw [hvb8,hv₄n,Real.log_pow,Real.log_pow]; norm_num; ring
+  have hs := cusp_series_step W P
+  rw [htail, cusp_origin_tangent_logRatio W h₂.le h₄ h₆ h] at hs
+  rw [cusp_b8_tangent W h₄ h₆,norm_mul,norm_pow,
+    Real.log_mul ha₂₀.ne' (pow_ne_zero _ (norm_ne_zero_iff.mpr h₃)), Real.log_pow]
+  norm_num
+  linarith only [hs]
+
+private theorem cusp_tangent_series [IsDiscreteValuationRing (integers K)]
+    (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal (integers K)]
+    (h₁ : ‖W.a₁‖ < 1) (h₂ : ‖W.a₂‖ < 1)
+    (h₃ : W.a₃ ≠ 0) (h₃u : ‖W.a₃‖ < 1) (h₄ : W.a₄ = 0) (h₆ : W.a₆ = 0)
+    (h : W.toAffine.Nonsingular 0 0) :
+    cuspSeries W (Affine.Point.some 0 0 h) =
+      if ‖W.b₈‖ ≤ ‖W.a₃‖^3 then 2 * Real.log ‖W.a₃‖ / 3 else Real.log ‖W.b₈‖ / 4 := by
+  have hb8 : ‖W.b₈‖ = ‖W.a₂‖*‖W.a₃‖^2 := by
+    rw [cusp_b8_tangent W h₄ h₆,norm_mul,norm_pow]
+  have hb : ‖W.b₈‖ ≤ ‖W.a₃‖^3 ↔ ‖W.a₂‖ ≤ ‖W.a₃‖ := by
+    rw [hb8,show ‖W.a₃‖^3 = ‖W.a₃‖ * ‖W.a₃‖^2 by ring,
+      mul_le_mul_iff_left₀ (pow_pos (norm_pos_iff.mpr h₃) _)]
+  by_cases hle : ‖W.a₂‖ ≤ ‖W.a₃‖
+  · rw [ite_eq_left (hb.mpr hle)]
+    exact cusp_tangent_series_of_a2_le_a3 W h₁ hle h₃ h₃u h₄ h₆ h
+  · rw [ite_eq_right (hb.not.mpr hle)]
+    exact cusp_tangent_series_of_a3_lt_a2 W h₁ h₂ h₃ (lt_of_not_ge hle) h₄ h₆ h
+
+private theorem cusp_centered_series [IsDiscreteValuationRing (integers K)]
+    (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal (integers K)]
+    (ha₁ : ‖W.a₁‖ < 1) (ha₂ : ‖W.a₂‖ < 1) (ha₃ : ‖W.a₃‖ < 1) (ha₄ : ‖W.a₄‖ < 1)
+    (ha₆ : W.a₆ = 0) (h : W.toAffine.Nonsingular 0 0) :
+    cuspSeries W (Affine.Point.some 0 0 h) =
+      if ‖W.b₈‖ ≤ ‖W.a₃‖^3 then 2 * Real.log ‖W.a₃‖ / 3 else Real.log ‖W.b₈‖ / 4 := by
+  by_cases hle : ‖W.a₃‖ ≤ ‖W.a₄‖
+  · have ha₄' : W.a₄ ≠ 0 := by
+      intro hz
+      have hz₃ : W.a₃ = 0 := norm_le_zero_iff.mp (by simpa only [hz,norm_zero] using hle)
+      simp [Affine.nonsingular_zero,ha₆,hz₃,hz] at h
+    have h8 : ‖W.a₃‖^3 < ‖W.b₈‖ := by
+      rw [cusp_b8_norm_of_a3_le_a4 W ha₁ ha₂ ha₆ hle ha₄']
+      calc
+        ‖W.a₃‖^3 = ‖W.a₃‖ * ‖W.a₃‖^2 := by ring
+        _ ≤ ‖W.a₃‖ * ‖W.a₄‖^2 := mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (norm_nonneg _) hle _) (norm_nonneg _)
+        _ < _ := mul_lt_of_lt_one_left (pow_pos (norm_pos_iff.mpr ha₄') _) ha₃
+    rw [ite_eq_right h8.not_ge]
+    exact cusp_series_of_a3_le_a4 W ha₁ ha₂ ha₃ ha₄ ha₆ hle h
+  · have hlt : ‖W.a₄‖ < ‖W.a₃‖ := lt_of_not_ge hle
+    have hn : 0 < ‖W.a₃‖ := (norm_nonneg _).trans_lt hlt
+    have ha₃' : W.a₃ ≠ 0 := norm_ne_zero_iff.mp hn.ne'
+    let s := W.a₄/W.a₃
+    let C : VariableChange K := ⟨1,0,s,0⟩
+    let V := C • W
+    have hs : ‖s‖ < 1 := by
+      dsimp [s]
+      rwa [norm_div,div_lt_one hn]
+    have hV₃ : V.a₃ = W.a₃ := by simp [V,C,variableChange_a₃]
+    have hV₄ : V.a₄ = 0 := by
+      have he : V.a₄ = W.a₄-s*W.a₃ := by simp [V,C,variableChange_a₄]
+      rw [he]
+      dsimp only [s]
+      rw [div_mul_cancel₀ _ ha₃',sub_self]
+    have hV₆ : V.a₆ = 0 := by simp [V,C,variableChange_a₆,ha₆]
+    have hV₈ : V.b₈ = W.b₈ := by simp [V,C,variableChange_b₈]
+    have hV₁ : ‖V.a₁‖ < 1 := by
+      have he : V.a₁ = W.a₁+2*s := by simp [V,C,variableChange_a₁]
+      have htwo : ‖(2:K)‖ ≤ 1 := by simpa using IsUltrametricDist.norm_natCast_le_one K 2
+      have hsmall : ‖2*s‖ < 1 := by
+        rw [norm_mul]
+        exact (mul_le_of_le_one_left (norm_nonneg _) htwo).trans_lt hs
+      rw [he]
+      exact (norm_add_le_max _ _).trans_lt (max_lt ha₁ hsmall)
+    have hV₂ : ‖V.a₂‖ < 1 := by
+      have he : V.a₂ = W.a₂-s*W.a₁-s^2 := by simp [V,C,variableChange_a₂]
+      have hmul : ‖s*W.a₁‖ < 1 := by
+        rw [norm_mul]
+        exact (mul_le_of_le_one_right (norm_nonneg _) ha₁.le).trans_lt hs
+      have hp : ‖s^2‖ < 1 := by
+        rw [norm_pow]
+        exact pow_lt_one₀ (norm_nonneg _) hs (by decide)
+      rw [he,sub_eq_add_neg,sub_eq_add_neg]
+      refine (norm_add_le_max _ _).trans_lt (max_lt ?_ (by simpa only [norm_neg] using hp))
+      exact (norm_add_le_max _ _).trans_lt (max_lt ha₂ (by simpa only [norm_neg] using hmul))
+    let O := integers K
+    have hlift (a : K) (ha : ‖a‖ ≤ 1) : ∃ u : O, algebraMap O K u = a :=
+      ⟨⟨a, mem_integers.mpr ha⟩, rfl⟩
+    have hVint : V.IsIntegral O := isIntegral_of_exists_lift O
+      (hlift _ hV₁.le) (hlift _ hV₂.le) (hlift _ (hV₃.symm ▸ ha₃.le))
+      (by rw [hV₄]; exact ⟨0,map_zero _⟩) (by rw [hV₆]; exact ⟨0,map_zero _⟩)
+    have hVmin : V.IsMinimal O := isMinimal_of_unitScale_integralChange W C rfl
+    have hX : variableChangeX C 0 = 0 := by simp [C,variableChangeX]
+    have hY : variableChangeY C 0 0 = 0 := by simp [C,variableChangeY]
+    have hV : V.toAffine.Nonsingular 0 0 := (variableChange_nonsingular_iff C W 0 0).mpr
+      (by rwa [hX,hY])
+    let Q := Affine.Point.some 0 0 hV
+    have hP : variableChangePointEquiv C W Q = Affine.Point.some 0 0 h := by
+      change variableChangePointFun C W (Affine.Point.some 0 0 hV) = _
+      simp only [variableChangePointFun,hX,hY]
+    rw [← hP, cusp_series_unitScale W C rfl (by simp [C]) Q]
+    have hS := cusp_tangent_series V hV₁ hV₂ (hV₃.symm ▸ ha₃') (hV₃.symm ▸ ha₃) hV₄ hV₆ hV
+    simpa only [hV₃,hV₈] using hS
+
+/-- The normalized local height at the true affine origin of a centered
+additive minimal model. The weak norm comparison is Silverman's branch
+condition, including the two possible division-polynomial zeros. -/
+theorem localNeronHeight_eq_of_centeredAdditive [IsDiscreteValuationRing (integers K)]
+    (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal (integers K)]
+    (ha₁ : ‖W.a₁‖ < 1) (ha₂ : ‖W.a₂‖ < 1) (ha₃ : ‖W.a₃‖ < 1) (ha₄ : ‖W.a₄‖ < 1)
+    (ha₆ : W.a₆ = 0) (h : W.toAffine.Nonsingular 0 0) :
+    localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some 0 0 h, by simp⟩ =
+      -Real.log ‖W.Δ‖ / 12 +
+        if ‖W.b₈‖ ≤ ‖W.a₃‖^3 then Real.log ‖W.a₃‖ / 3 else Real.log ‖W.b₈‖ / 8 := by
+  let P := Affine.Point.some 0 0 h
+  have hx : P.xRep = ![0,1] := rfl
+  change (1/2 : ℝ) * (Real.log (radius (NormedField.toAbsoluteValue K) P.xRep) +
+    cuspSeries W P) - Real.log ‖W.Δ‖ / 12 = _
+  rw [hx,radius_fin_two,cusp_centered_series W ha₁ ha₂ ha₃ ha₄ ha₆ h]
+  change (1/2 : ℝ) * (Real.log (max ‖(0:K)‖ ‖(1:K)‖) +
+    (if ‖W.b₈‖ ≤ ‖W.a₃‖^3 then 2*Real.log ‖W.a₃‖/3 else Real.log ‖W.b₈‖/4)) -
+      Real.log ‖W.Δ‖ / 12 = _
+  simp only [norm_zero,norm_one,max_eq_right (by norm_num : (0:ℝ) ≤ 1),Real.log_one,zero_add]
+  split_ifs <;> ring
 
 end
 

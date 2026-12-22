@@ -2,6 +2,10 @@ module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
+import Mathlib.FieldTheory.Perfect
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-!
 # Singular coordinates and the special-fiber unit test
@@ -33,6 +37,38 @@ theorem singularTranslation_coefficients {R : Type*} [CommRing R]
   have h34 : (T • W).a₃ = 0 ∧ (T • W).a₄ = 0 := by
     simpa only [Affine.nonsingular_zero, hz, true_and, not_or, not_ne_iff] using hns
   exact ⟨h34.1, h34.2, hz⟩
+
+/-- The prime-power map on a finite field is surjective when the prime
+vanishes in that field. This applies to the square and cube steps in
+the singular special fiber. -/
+theorem surjective_pow_of_prime_cast_zero {F : Type*} [Field F] [Finite F] {p : ℕ}
+    (hp : p.Prime) (hzero : (p : F) = 0) :
+    Function.Surjective (fun x : F ↦ x ^ p) := by
+  have : CharP F p := (CharP.charP_iff_prime_eq_zero (R := F) hp).mpr hzero
+  have : Fact p.Prime := ⟨hp⟩
+  exact surjective_frobenius F p
+
+/-- The tangent quadratic at a centered singular point has a repeated root
+over a finite field when its discriminant vanishes, including in characteristic
+two. The other root, obtained by the sum-of-roots formula, is the same root. -/
+theorem exists_repeated_tangent_root {F : Type*} [Field F] [Finite F] {a b : F}
+    (hd : a ^ 2 + 4 * b = 0) : ∃ t, t ^ 2 + a * t - b = 0 ∧ -a - t = t := by
+  by_cases h2 : (2 : F) = 0
+  · have ha2 : a ^ 2 = 0 := by linear_combination hd - 2 * b * h2
+    have ha : a = 0 := by
+      by_contra h
+      exact pow_ne_zero 2 h ha2
+    obtain ⟨t, ht⟩ := surjective_pow_of_prime_cast_zero Nat.prime_two h2 b
+    refine ⟨t, ?_, ?_⟩
+    · change t ^ 2 = b at ht
+      simp [ha, ht]
+    · rw [ha]
+      linear_combination -t * h2
+  · refine ⟨-a / 2, ?_, ?_⟩
+    · field_simp
+      linear_combination -hd
+    · field_simp
+      ring
 
 /-- The integral special fiber has nonzero $c_4$ exactly when the
 discrete valuation of the fraction-field $c_4$ is one. -/

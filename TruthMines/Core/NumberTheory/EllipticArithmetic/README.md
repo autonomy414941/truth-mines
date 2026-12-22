@@ -118,6 +118,25 @@ genuine Kummer quartics, and telescopes the resulting bounded potential
 in the local Tate series. No Tate uniformization or numbering of
 components is assumed.
 
+[Heights/LocalNeronFiniteFormula.lean](Heights/LocalNeronFiniteFormula.lean)
+also computes both additive-reduction branches of the same coordinate
+formula. At a singular specialization let $b=|2y+a_1x+a_3|$ and
+$c=|\Psi_3(x)|$, where $\Psi_3$ is Mathlib's usual third division polynomial.
+The normalized answer is $-\log|\Delta|/12+\log b/3$ if $c\le b^3$, and
+$-\log|\Delta|/12+\log c/8$ otherwise. The weak norm comparison handles
+the zero values at torsion without evaluating a logarithm of zero in
+the selected branch. For minimal equations, the proof uses an integral
+cusp-centered change of coordinates, the exact Kummer orbit, and
+minimality to force uniformizer depth in the shallow tangent branch.
+It includes residue characteristics 2 and 3. The formula is Silverman's
+finite-place coordinate formula as restated in
+[*Computing Canonical Heights with Little (or No) Factorization*, p. 789](https://cr.yp.to/bib/1997/silverman.pdf#page=3),
+with the discriminant term for the normalization used here. The module
+combines the additive formula with the smooth and multiplicative ones,
+and evaluates the actual local term of a global elliptic point after any
+admissible minimalizing change. Such a change exists by Mathlib's
+`WeierstrassCurve.exists_isMinimal` over the completion's DVR.
+
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
 adjoined as the point at infinity.
@@ -171,9 +190,9 @@ point its constant second difference vanishes by compact boundedness.
 The result applies over every finite and infinite number-field completion,
 without a model restriction. The equivalence lets the existing weighted
 all-place height formula use the same functions through either characterization.
-Silverman's archimedean formula (C.18.3(a)), the component-index description
-(C.18.3(c)), and the additive-reduction formulas are separate. The explicit
-multiplicative result above uses coordinates rather than a component index.
+The archimedean formula (C.18.3(a)) and the component-index description
+(C.18.3(c)) are separate. The finite-place formulas above use coordinates
+rather than assigning a component number.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
