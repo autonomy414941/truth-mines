@@ -115,21 +115,21 @@ proves that the formal parameter is an isometry on the identity disc.
 identifies its range with the open unit ball of the completion and
 compares the full metric topology with the affine-coordinate
 compactification, including at points with singular reduction.
-[Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
-uses the continuous duplication error and a summable uniform majorant to
-prove continuity of the actual local Néron function. Its logarithmic
-remainder tends to the discriminant normalization constant.
-[Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
-proves the finite-place minimal-model form of
-[Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465).
-Continuity away from the identity, existence of a finite logarithmic
-remainder at the identity, and the duplication relation wherever the double is
-nonzero together characterize the local function uniquely. A difference
-of two such functions extends continuously across the identity, then
-compact boundedness and doubling force it to vanish. The identifying
-equivalence gives equality with the same local summand used in the global
-height formula. The result covers all local points of a minimal model, not
-only global points; it does not cover the archimedean case.
+[LocalReduction/ProjectivePointChart.lean](LocalReduction/ProjectivePointChart.lean)
+identifies the infinity neighborhood filter with the usual projective
+coordinates $z=-x/y$, $w=-1/y$, on the chart containing the identity.
+[Heights/LocalNeronFunction.lean](Heights/LocalNeronFunction.lean) proves the
+duplication characterization of
+[Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465)
+over every completion of a number field, for every elliptic Weierstrass
+equation, with no minimality assumption. Continuity away from the identity,
+a finite logarithmic remainder there, and duplication at points with
+nonzero double uniquely characterize the existing normalized height. The
+remainder for this normalization is $-\log |\Delta|/12$. The existing
+weighted all-place height sum can be evaluated using any family of local
+functions satisfying these clauses. The previous finite-place analytic and
+uniqueness interfaces specialize these results through the proven metric
+comparison.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
