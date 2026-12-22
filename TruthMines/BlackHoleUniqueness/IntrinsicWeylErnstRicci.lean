@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.ManifoldCurvature
+public import TruthMines.BlackHoleUniqueness.ChartVacuumCriterion
 public import TruthMines.BlackHoleUniqueness.WeylErnstRicci
-import TruthMines.BlackHoleUniqueness.WeylErnstPullback
 
 /-!
 # Vanishing of the intrinsic Ricci tensor in a Weyl–Papapetrou vacuum chart
@@ -40,16 +39,8 @@ theorem ricciTensor4_weylPapapetrou_zero (g : PseudoRiemannianMetric I₄ M)
     (hf : wpErnstF f w (c p) = 0) (hw : wpErnstW f w (c p) = 0)
     (h12 : wpQuad12 f w m (c p) = 0) (hd : wpQuadDiff f w m (c p) = 0)
     (hs : wpQuadSum f w m (c p) = 0) : ricciTensor D (leviCivita_contMDiffOn g D hg ht) ht p = 0 := by
-  let T := TangentSpace I₄ p
-  let R := ricciTensor D (leviCivita_contMDiffOn g D hg ht) ht p
-  obtain ⟨b, hb, _⟩ := exists_chartBasis4 c hc hp
-  have onBasis (i j : Fin 4) : R (b i) (b j) = 0 := by
-    rw [hb i,hb j]
-    exact ((ricciTensor4_chart g D hg ht c hc hp i j).trans (ricci4_congr_open hU hrep hpc i j)).trans
-      (ricci4_weylPapapetrou_eq_zero hT hpV hf hw h12 hd hs i j)
-  have row (i : Fin 4) : (R (b i)).toLinearMap = 0 := b.ext (onBasis i)
-  have eq : R.toLinearMap = 0 :=
-    b.ext fun i => ContinuousLinearMap.ext fun y => DFunLike.congr_fun (row i) y
-  exact ContinuousLinearMap.ext fun x => DFunLike.congr_fun eq x
+  apply (ricci_zero_iff_coordinate_germ g D hg ht c hc hp
+    (Filter.mem_of_superset (hU.mem_nhds hpc) hrep)).2
+  exact ricci4_weylPapapetrou_eq_zero hT hpV hf hw h12 hd hs
 
 end TruthMines.BlackHoleUniqueness.ManifoldCurvature

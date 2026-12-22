@@ -61,3 +61,23 @@ open TruthMines.Core.Complexity.DivisionFree
 ```
 
 The existing [Kronecker vector circuit](../../../TetrahedronCircuitExponent/KroneckerVectorCircuit.lean) uses this smaller interface directly; importing its program and formal evaluation proof no longer imports any tensor-rank or tensor-exponent theorem. It uses Mathlib's `Fin.consEquiv` directly rather than maintaining a second copy. The existing [rectangular matrix multiplication module](../../../TetrahedronCircuitExponent/RectangularMatMul.lean) imports the shared circuit layer for weighted forms and composition; it no longer depends on the application file that also defines the asymptotic circuit exponent.
+
+## Field expressions with division
+
+[Brent's 1974 §4, Corollary 1](FieldExpression/README.md) gives the companion
+bound **4 log₂ n + 10(n−1)/p** for evaluating +/×/÷ expressions on their
+original defined inputs. Two polynomial outputs share a single gate array;
+for a non-atomic term the last division is charged, and one atom costs zero.
+See [the proved finite-processor and supplied-input statements](FieldExpression/Theorem.lean).
+
+## Ordered parallel prefix products
+
+The [Ladner–Fischer ordered prefix evaluator](Prefix/README.md) uses one existing
+product DAG to produce all prefixes of a supplied semigroup sequence, in strictly
+fewer than 4n gates and depth exactly ⌈log₂ n⌉, with no scalar padding.
+
+## Parallel binary addition
+
+The [Ladner–Fischer adder](BinaryAddition/README.md) realizes the native sum
+of two supplied binary words and the final carry, on one scalar-free graph
+with ≤14n real XOR/AND gates and physical depth ≤2⌈log₂ n⌉+2.

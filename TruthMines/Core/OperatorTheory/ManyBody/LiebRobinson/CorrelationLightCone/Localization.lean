@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.FiniteRate
 public import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
-public import TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.CorrelationLightCone.Twirl
+public import TruthMines.Core.InformationTheory.Quantum.ComplementTwirl
 
 @[expose] public section
 
@@ -89,7 +89,8 @@ private theorem retainedExpectation_average (hd : ∀ i, 0 < d i)
   let e := splitSpinSites d X
   let M := Matrix.reindex e e A
   let R := Matrix.reindexRingEquiv ℂ e.symm
-  obtain ⟨W, hW, hAvg⟩ := exists_complement_twirl M
+  obtain ⟨W, hW, hAvgAll⟩ := exists_complement_twirl (m := WordOn d X) (n := WordOff d X)
+  have hAvg := hAvgAll M
   let U := fun l => complLift X (W l)
   refine ⟨U, fun l => ⟨complLift_supported _ _, complLift_unitary _ _ (hW l)⟩, ?_⟩
   have hRA : R M = A := by

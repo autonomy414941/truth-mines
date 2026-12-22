@@ -85,6 +85,16 @@ private theorem save_four {j n : ℕ} (hn : 8 ≤ n)
   have hpow := Nat.pow_le_pow_left h 4
   simpa [mul_pow, Nat.mul_comm] using hpow
 
+/-- A half-size piece has a four-tick reserve even in the first nontrivial
+ordered-expression recursions (five through seven atoms). -/
+theorem budget_half_reserve {n j : ℕ} (hn : 5 ≤ n) (h : 2*(j-1) ≤ n-1) :
+    budget j + 4 ≤ budget n := by
+  by_cases h8 : 8 ≤ n
+  · exact save_four h8 h
+  · have h7 : n ≤ 7 := by omega
+    have h4 : j ≤ 4 := by omega
+    interval_cases n <;> interval_cases j <;> first | omega | decide
+
 theorem budget_le_large {j n : ℕ} (hn : 8 ≤ n) (h : j ≤ n) : budget j ≤ budget n := by
   have hx : (j - 1) ^ 4 * 2 ^ 0 ≤ (n - 1) ^ 4 := by
     simpa only [pow_zero, mul_one] using Nat.pow_le_pow_left (Nat.sub_le_sub_right h 1) 4

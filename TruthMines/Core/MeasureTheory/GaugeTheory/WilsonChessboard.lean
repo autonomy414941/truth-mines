@@ -12,7 +12,7 @@ Commun. Math. Phys. **60** (1978), 233–267, Section II.B, Theorem 2.2(1); J. F
 E. H. Lieb, and B. Simon, *Phase transitions and reflection positivity. I. General theory and long
 range lattice models*, Commun. Math. Phys. **62** (1978), 1–34, Section 4, Theorem 4.1, Eq. (4.3);
 see also M. Biskup, *Reflection positivity and phase transitions in lattice spin models*, Lecture
-Notes in Mathematics **1988**, Springer, 2009 / `arXiv:math-ph/0610025`, Section 5.2, Theorem 5.8)
+Notes in Mathematics **1970**, Springer, 2009 / `arXiv:math-ph/0610025`, Section 5.3, Theorem 5.8)
 and applies it to both site-hyperplane and link-hyperplane reflection positivity on 4D periodic
 `SU(N)` Wilson lattices (K. Osterwalder and E. Seiler, *Gauge field theories on the lattice*, Ann.
 Phys. **110** (1978), 440–471, Section III; E. Seiler, *Gauge Theories as a Problem of Constructive
@@ -445,7 +445,7 @@ private theorem chessboard_fintype_pow_le {α : Type*} [Fintype α] [Nonempty α
 /-- **Abstract Periodic Dihedral Chessboard Theorem on `ZMod (2 * M)`**
 (Fröhlich–Lieb, *Commun. Math. Phys.* **60** (1978), Section II.B, Theorem 2.2(1);
 Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 4, Theorem 4.1, Eq. (4.3);
-Biskup, *Lecture Notes in Mathematics* **1988** (2009) / `arXiv:math-ph/0610025`, Section 5.2,
+Biskup, *Lecture Notes in Mathematics* **1970** (2009) / `arXiv:math-ph/0610025`, Section 5.3,
 Theorem 5.8):
 For every `M ≥ 1` (arbitrary even circumference `2 * M`), any involution `conj : α → α`, and any
 real functional `Z : (ZMod (2 * M) → α) → ℝ` invariant under unit cyclic shift `t ↦ t + 1` and

@@ -161,7 +161,9 @@ theorem measurePreserving_indexedBalancedTubeEquiv {N : ℕ}
 
 /-! ## Section 2: Algebraic `SU(2)` Matrix Square Root -/
 
-private theorem su2_entries_conj (A : SUN 2) :
+/-- Entrywise quaternion conjugation relations for `A ∈ SU(2)`:
+`A₁₁ = star A₀₀` and `A₁₀ = -star A₀₁`. -/
+theorem su2_entries_conj (A : SUN 2) :
     A.1 1 1 = star (A.1 0 0) ∧ A.1 1 0 = -star (A.1 0 1) := by
   rcases Matrix.mem_specialUnitaryGroup_iff.mp A.2 with ⟨hU, hdet⟩
   have hstar_mul : A.1ᴴ * A.1 = 1 := (Matrix.mem_unitaryGroup_iff'.mp hU)
@@ -917,6 +919,28 @@ theorem partitionFunction_eq_coarseAxisIntegral
   simpa only [Function.comp_def, reconstructAxisChordEquiv_apply, reconstructPeriodicAxisCfg,
     periodicAxisCoarseWeight] using integral_prod _ hprod_int
 
+theorem measurable_reconstructPeriodicAxisCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (φ : SUN N → SUN N) (hφ : Measurable φ) (μ₀ : Fin 4) (M : ℕ) [NeZero M]
+    (V : GaugeConfig N (halveAxisDim L μ₀ M)) :
+    Measurable (fun Ξ : TransverseCoarseLink L μ₀ M → SUN N =>
+      reconstructPeriodicAxisCfg φ μ₀ M V Ξ) := by
+  refine measurable_pi_iff.mpr fun e => ?_
+  by_cases h : e ∈ evenIntraPairForest L μ₀
+  · simp only [reconstructPeriodicAxisCfg, forestChordEmbed_mem _ _ h]
+    exact measurable_const
+  · simp only [reconstructPeriodicAxisCfg, forestChordEmbed_notMem _ _ h,
+      reconstructAxisChordCfg]
+    by_cases hμ : e.2 = μ₀
+    · simp only [hμ, ↓reduceDIte]; exact measurable_const
+    · simp only [hμ, ↓reduceDIte]
+      let et : TransverseCoarseLink L μ₀ M := ⟨(projectCoarseSite μ₀ M e.1, e.2), hμ⟩
+      by_cases hp : (e.1 μ₀).val % 2 = 0
+      · simp only [hp, ↓reduceIte]
+        exact ((hφ.comp (measurable_pi_apply et)).inv).mul measurable_const
+      · simp only [hp, ↓reduceIte]
+        exact (measurable_pi_apply et).mul
+          (((hφ.comp (measurable_pi_apply et)).inv).mul measurable_const)
+
 theorem periodicAxisCoarseWeight_pos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {μ₀ : Fin 4} {M : ℕ} [NeZero M]
     (φ : SUN N → SUN N) (hφ : Measurable φ) (β : ℝ)
@@ -924,24 +948,7 @@ theorem periodicAxisCoarseWeight_pos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZe
     0 < periodicAxisCoarseWeight φ μ₀ M β V := by
   set c : ℝ := Real.exp (- (|β| * (2 * (Fintype.card (Plaquette4D L) : ℝ))))
   have hc_pos : 0 < c := Real.exp_pos _
-  have hrec_meas : Measurable (fun Ξ : TransverseCoarseLink L μ₀ M → SUN N =>
-      reconstructPeriodicAxisCfg φ μ₀ M V Ξ) := by
-    refine measurable_pi_iff.mpr fun e => ?_
-    by_cases h : e ∈ evenIntraPairForest L μ₀
-    · simp only [reconstructPeriodicAxisCfg, forestChordEmbed_mem _ _ h]
-      exact measurable_const
-    · simp only [reconstructPeriodicAxisCfg, forestChordEmbed_notMem _ _ h,
-        reconstructAxisChordCfg]
-      by_cases hμ : e.2 = μ₀
-      · simp only [hμ, ↓reduceDIte]; exact measurable_const
-      · simp only [hμ, ↓reduceDIte]
-        let et : TransverseCoarseLink L μ₀ M := ⟨(projectCoarseSite μ₀ M e.1, e.2), hμ⟩
-        by_cases hp : (e.1 μ₀).val % 2 = 0
-        · simp only [hp, ↓reduceIte]
-          exact ((hφ.comp (measurable_pi_apply et)).inv).mul measurable_const
-        · simp only [hp, ↓reduceIte]
-          exact (measurable_pi_apply et).mul
-            (((hφ.comp (measurable_pi_apply et)).inv).mul measurable_const)
+  have hrec_meas := measurable_reconstructPeriodicAxisCfg φ hφ μ₀ M V
   have hint : Integrable (fun Ξ : TransverseCoarseLink L μ₀ M → SUN N =>
       boltzmannWeight β (reconstructPeriodicAxisCfg φ μ₀ M V Ξ))
       (transverseDetailHaar N L μ₀ M) :=
