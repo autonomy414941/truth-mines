@@ -3,7 +3,6 @@ module
 public import TruthMines.Core.Geometry.Hodge.HKR.RelativeHochschild
 public import Mathlib.RingTheory.Localization.Away.Basic
 import Mathlib.RingTheory.Unramified.Finite
-import Mathlib.RingTheory.Ideal.IdempotentFG
 
 /-!
 # The diagonal localization for an étale algebra
@@ -25,33 +24,46 @@ universe u
 
 section Idempotent
 
-variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] [Algebra.Etale A B]
+variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
+  [Algebra.FormallyUnramified A B] [Algebra.EssFiniteType A B]
 
-/-- The actual multiplication map of the relative enveloping algebra makes
-the diagonal algebra a localization at an idempotent. -/
+/-- The diagonal component of a formally unramified, essentially finite-type
+algebra is localization at the existing unramified diagonal element. This is
+the ring version of the open diagonal, used below for étale algebras. -/
 theorem exists_etaleDiagonalLocalization :
     letI : Algebra (Envelope A B) B := (multiplication A B).toAlgebra
     ∃ e : Envelope A B, IsIdempotentElem e ∧ IsLocalization.Away e B := by
   let _ : Algebra (Envelope A B) B := (multiplication A B).toAlgebra
   let I := KaehlerDifferential.ideal A B
-  have hcot : Subsingleton I.Cotangent :=
-    inferInstanceAs (Subsingleton (KaehlerDifferential A B))
-  have hI : IsIdempotentElem I := (Ideal.cotangent_subsingleton_iff I).mp hcot
-  obtain ⟨f, hf, hspan⟩ :=
-    (Ideal.isIdempotentElem_iff_of_fg I (KaehlerDifferential.ideal_fg A B)).mp hI
-  have he : IsIdempotentElem (1 - f) := by
-    change (1 - f) * (1 - f) = 1 - f
-    calc
-      (1 - f) * (1 - f) = 1 - f + (f * f - f) := by ring
-      _ = 1 - f := by rw [hf.eq, sub_self, add_zero]
-  refine ⟨1 - f, he, IsLocalization.away_of_isIdempotentElem he ?_ ?_⟩
-  · change I = Ideal.span {1 - (1 - f)}
-    rw [sub_sub_cancel]
-    exact hspan
-  · intro b
-    use b ⊗ₜ[A] (1 : B)
-    change Algebra.TensorProduct.lmul' A (b ⊗ₜ[A] (1 : B)) = b
-    rw [Algebra.TensorProduct.lmul'_apply_tmul, mul_one]
+  let e := Algebra.FormallyUnramified.elem A B
+  have hμ : multiplication A B e = 1 := Algebra.FormallyUnramified.lmul_elem (R := A) (S := B)
+  have he0 (z : Envelope A B) (hz : z ∈ I) : z * e = 0 := by
+    change z ∈ KaehlerDifferential.ideal A B at hz
+    rw [← KaehlerDifferential.span_range_eq_ideal] at hz
+    refine Submodule.span_induction (p := fun x _ => x * e = 0) ?_ (zero_mul e) ?_ ?_ hz
+    · rintro _ ⟨b, rfl⟩
+      exact Algebra.FormallyUnramified.one_tmul_sub_tmul_one_mul_elem (R := A) b
+    · intro x y _ _ hx hy
+      rw [add_mul, hx, hy, zero_add]
+    · intro r x _ hx
+      change (r * x) * e = 0
+      rw [mul_assoc, hx, mul_zero]
+  have h1 : 1 - e ∈ I := by
+    change multiplication A B (1 - e) = 0
+    rw [map_sub, map_one, hμ, sub_self]
+  have he : IsIdempotentElem e := by
+    have h := he0 (1 - e) h1
+    rw [sub_mul, one_mul, sub_eq_zero] at h
+    exact h.symm
+  have hI : I = Ideal.span {1 - e} := by
+    apply le_antisymm
+    · intro z hz
+      have h : z * (1 - e) = z := by rw [mul_sub, mul_one, he0 z hz, sub_zero]
+      rw [← h]
+      exact Ideal.mul_mem_left _ _ (Ideal.subset_span (Set.mem_singleton _))
+    · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr h1)
+  refine ⟨e, he, IsLocalization.away_of_isIdempotentElem he hI ?_⟩
+  exact multiplication_surjective A B
 
 end Idempotent
 
