@@ -269,3 +269,31 @@ Theorem 13.1.3, p. 128](https://www.math.purdue.edu/~arapura/preprints/partII.pd
 specialized to flat compact complex tori. No projectivity or integral
 polarization hypothesis, sheaf comparison, or extension to general
 compact Kähler manifolds is claimed.
+
+## Polynomial Hochschild–Kostant–Rosenberg
+
+Import `TruthMines.Core.Geometry.Hodge.HKR.PolynomialComparison`.
+For any commutative base ring `R` and finite variable count `m`, put
+`A = MvPolynomial (Fin m) R` and equip `A` with its multiplication action
+over `A ⊗[R] A`. In every degree `n`, `PolynomialHKR.polynomialHKR` computes
+the standard relative `Tor_n^{A ⊗[R] A}(A,A)` model of Hochschild homology
+as `⋀[A]^n (KaehlerDifferential R A)` with the same restricted action.
+`PolynomialHKR.polynomialHKR_on_basis` sends the class of the ordered
+wedge of diagonal difference generators to the matching wedge of the
+universal differentials `dXᵢ`.
+
+The underlying construction is the projective resolution
+`PolynomialHKR.diagonalResolution`. The finite-coordinate contraction
+in centered coordinates is linear over the coefficient algebra of the
+chart, not over the enveloping algebra. Its function-level exactness
+implies exactness of the genuine enveloping modules. Tensoring along
+multiplication kills all diagonal differences. The construction never
+inverts an integer and includes positive characteristic and the zero
+ring. It uses the actual exterior power and the actual Kähler differential
+module. There is no additional comparison to the bar complex, to
+Hochschild contraction on Hodge cohomology, or to the smooth or global
+geometric HKR theorem.
+
+Reference: J.-L. Loday, [*Cyclic Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf),
+2nd ed., §§3.2.2, 3.4.4–3.4.6. For the diagonal method in the regular affine
+setting, see [Hochschild, Kostant and Rosenberg (1962)](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf), §3.
