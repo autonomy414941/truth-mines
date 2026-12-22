@@ -43,9 +43,9 @@ theorem schwingerKernel_advance_symmetric {L : Type*} (F : Family L)
     ext x
     simp only [reflectedTestPair_apply, translationTest_apply]
     simp [timeFlip_add_timeVector, sub_eq_add_neg, add_assoc]
-  change F (p.degree + q.degree) (Fin.append p.labels q.labels)
+  change F (p.degree + q.degree) (reflectedLabels p q)
         (reflectedTestPair timeFlip (translationTest p.degree (-timeVector t) p.test) q.test) =
-      F (p.degree + q.degree) (Fin.append p.labels q.labels)
+      F (p.degree + q.degree) (reflectedLabels p q)
         (reflectedTestPair timeFlip p.test (translationTest q.degree (-timeVector t) q.test))
   rw [hTest]
   exact (h.translations _ _ _ _).symm
@@ -103,7 +103,7 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
       ∀ n : ℕ, ‖schwingerKernel F p (advanceWord (n • t) q)‖ ≤ C * (1 + (n : ℝ)) ^ k := by
   let d := p.degree + q.degree
   let f := reflectedTestPair timeFlip p.test q.test
-  obtain ⟨k, C, hC, hB⟩ := h.order_bound d (Fin.append p.labels q.labels)
+  obtain ⟨k, C, hC, hB⟩ := h.order_bound d (reflectedLabels p q)
   refine ⟨C * ((1 + (d : ℝ)) ^ k * (1 + (t : ℝ)) ^ k) * osGrowthNorm k f,
     k, ?_, fun n => ?_⟩
   · exact mul_nonneg (mul_nonneg hC (by positivity)) (osGrowthNorm_nonneg _ _)
@@ -114,16 +114,16 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
       f.compSubConstCLM ℂ a := by
     ext z
     rw [reflectedTestPair_apply]
-    change star (p.test (fun i => timeFlip (z (Fin.castAdd q.degree i)))) *
+    change star (p.test (fun i => timeFlip (z (Fin.castAdd q.degree (Fin.rev i))))) *
       translationTest q.degree (-u) q.test (fun j => z (Fin.natAdd p.degree j)) = f (z - a)
     rw [translationTest_apply]
     dsimp only [f]
     rw [reflectedTestPair_apply]
-    have e₁ : (fun i => timeFlip ((z - a) (Fin.castAdd q.degree i))) =
-        (fun i => timeFlip (z (Fin.castAdd q.degree i))) := by
+    have e₁ : (fun i => timeFlip ((z - a) (Fin.castAdd q.degree (Fin.rev i)))) =
+        (fun i => timeFlip (z (Fin.castAdd q.degree (Fin.rev i)))) := by
       funext i
       apply congrArg timeFlip
-      change z (Fin.castAdd q.degree i) - a (Fin.castAdd q.degree i) = _
+      change z (Fin.castAdd q.degree (Fin.rev i)) - a (Fin.castAdd q.degree (Fin.rev i)) = _
       simp [a, Fin.append_left]
     have e₂ : (fun j => (z-a) (Fin.natAdd p.degree j)) =
         (fun j => z (Fin.natAdd p.degree j) + -u) := by
@@ -147,10 +147,10 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
     apply pow_le_pow_left₀ (by positivity) _ _
     nlinarith [ha, NNReal.coe_nonneg t, (Nat.cast_nonneg n : 0 ≤ (n : ℝ))]
   calc
-    _ = ‖F d (Fin.append p.labels q.labels) (f.compSubConstCLM ℂ a)‖ := by
-      change ‖F d (Fin.append p.labels q.labels)
+    _ = ‖F d (reflectedLabels p q) (f.compSubConstCLM ℂ a)‖ := by
+      change ‖F d (reflectedLabels p q)
         (reflectedTestPair timeFlip p.test (translationTest q.degree (-u) q.test))‖ = _
-      exact congrArg (fun g : Test d => ‖F d (Fin.append p.labels q.labels) g‖) ht
+      exact congrArg (fun g : Test d => ‖F d (reflectedLabels p q) g‖) ht
     _ ≤ C * osGrowthNorm k (f.compSubConstCLM ℂ a) := hB _
     _ ≤ C * (((1 + (d : ℝ)) ^ k * (1 + ‖a‖) ^ k) * osGrowthNorm k f) :=
       mul_le_mul_of_nonneg_left (osGrowthNorm_translate_le k f a) hC
@@ -462,7 +462,7 @@ private theorem reflectedTestPair_advance_second {n k : ℕ} (f : Test n) (g : T
 theorem schwingerKernel_continuous_advance {L : Type*} (F : Family L) (p q : PositiveWord L) :
     Continuous (fun t : ℝ≥0 => schwingerKernel F p (advanceWord t q)) := by
   let Λ : Test (p.degree + q.degree) →L[ℂ] ℂ :=
-    F (p.degree + q.degree) (Fin.append p.labels q.labels)
+    F (p.degree + q.degree) (reflectedLabels p q)
   have hT : Continuous (fun t : ℝ≥0 =>
       (reflectedTestPair timeFlip p.test q.test).compSubConstCLM ℂ
         (shiftSecondBlock p.degree q.degree t)) :=

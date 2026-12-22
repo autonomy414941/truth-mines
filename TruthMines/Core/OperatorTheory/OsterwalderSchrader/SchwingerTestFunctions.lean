@@ -8,6 +8,7 @@ public import Mathlib.Topology.Algebra.Module.Equiv.Pi
 public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Data.Fin.Rev
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Ring
 
@@ -96,9 +97,14 @@ noncomputable def permutationTest (n : ℕ) (p : Equiv.Perm (Fin n)) : Test n �
   funext j
   simp [ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft]
 
+/-- The cutoff distributions agree under simultaneous permutation of scalar
+labels and spacetime slots, eventually for each fixed labelled test. -/
+def ScalePermutationInvariant {I L : Type*} (l : Filter I) (cut : I → Family L) : Prop :=
+  ∀ n (w : Fin n → L) (f : Test n) (p : Equiv.Perm (Fin n)),
+    ∀ᶠ i in l, cut i n w f = cut i n (w ∘ p) (permutationTest n p f)
+
 theorem manifestPermutation_passes (h : PointwiseScaleConvergence cut l limit)
-    (hperm : ∀ n (w : Fin n → Label) (f : Test n) (p : Equiv.Perm (Fin n)),
-      ∀ᶠ i in l, cut i n w f = cut i n (w ∘ p) (permutationTest n p f)) :
+    (hperm : ScalePermutationInvariant l cut) :
     ∀ n (w : Fin n → Label) (f : Test n) (p : Equiv.Perm (Fin n)),
       limit n w f = limit n (w ∘ p) (permutationTest n p f) := by
   intro n w f p
@@ -236,17 +242,59 @@ theorem combineTests_apply {m n : ℕ} (f : Test m) (g : Test n)
       LinearEquiv.sumPiEquivProdPi, Equiv.sumPiEquivProdPi]
   rw [h₁, h₂]
 
-/-- Reflect the first block of time arguments and apply its complex adjoint,
-then take the actual Schwartz tensor product with the second block. -/
+/-- The OS I §2 involution `Θf*`: conjugate, time-reflect and reverse the
+order of the arguments. Reversal is not inferred from bosonic symmetry. -/
+noncomputable def reflectedAdjoint {m : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
+    (f : Test m) : Test m :=
+  (rotateTest m θ (permutationTest m Fin.revPerm f)).postcompCLM
+    Complex.conjCLE.toContinuousLinearMap
+
+theorem reflectedAdjoint_apply {m : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
+    (f : Test m) (x : Fin m → Euclidean4) :
+    reflectedAdjoint θ f x = star (f (fun i => θ (x (Fin.rev i)))) := by
+  simp [reflectedAdjoint, SchwartzMap.postcompCLM_apply, Fin.revPerm_symm]
+
+/-- The genuine Schwartz tensor product of the OS adjoint with the
+positive-time second block. -/
 noncomputable def reflectedTestPair {m n : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
     (f : Test m) (g : Test n) : Test (m + n) :=
-  combineTests ((rotateTest m θ f).postcompCLM Complex.conjCLE.toContinuousLinearMap) g
+  combineTests (reflectedAdjoint θ f) g
 
 theorem reflectedTestPair_apply {m n : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
     (f : Test m) (g : Test n) (x : Fin (m + n) → Euclidean4) :
     reflectedTestPair θ f g x =
-      star (f (fun i => θ (x (Fin.castAdd n i)))) * g (fun j => x (Fin.natAdd m j)) := by
-  simp [reflectedTestPair, combineTests_apply, SchwartzMap.postcompCLM_apply]
+      star (f (fun i => θ (x (Fin.castAdd n (Fin.rev i))))) *
+        g (fun j => x (Fin.natAdd m j)) := by
+  simp [reflectedTestPair, combineTests_apply, reflectedAdjoint_apply]
+
+/-- Reverse the slots of only the first block. -/
+def reverseFirstBlock (m n : ℕ) : Equiv.Perm (Fin (m + n)) :=
+  finSumFinEquiv.symm.trans ((Equiv.sumCongr Fin.revPerm (Equiv.refl (Fin n))).trans finSumFinEquiv)
+
+theorem reverseFirstBlock_symm (m n : ℕ) :
+    (reverseFirstBlock m n).symm = reverseFirstBlock m n := by
+  ext i
+  simp [reverseFirstBlock, Fin.revPerm_symm]
+
+@[simp] theorem reverseFirstBlock_left {m n : ℕ} (i : Fin m) :
+    reverseFirstBlock m n (Fin.castAdd n i) = Fin.castAdd n (Fin.rev i) := by
+  rw [← finSumFinEquiv_apply_left, ← finSumFinEquiv_apply_left]
+  simp [reverseFirstBlock]
+
+@[simp] theorem reverseFirstBlock_right {m n : ℕ} (j : Fin n) :
+    reverseFirstBlock m n (Fin.natAdd m j) = Fin.natAdd m j := by
+  conv_lhs => rw [← finSumFinEquiv_apply_right]
+  simp [reverseFirstBlock]
+
+/-- For comparison with commuting samples, the classical reflected test is
+the direct reflected product with just its first block permuted. -/
+theorem reflectedTestPair_eq_permutation {m n : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
+    (f : Test m) (g : Test n) :
+    reflectedTestPair θ f g = permutationTest (m + n) (reverseFirstBlock m n)
+      (combineTests ((rotateTest m θ f).postcompCLM Complex.conjCLE.toContinuousLinearMap) g) := by
+  ext x
+  simp [reflectedTestPair_apply, combineTests_apply, SchwartzMap.postcompCLM_apply,
+    reverseFirstBlock_symm]
 
 /-- The strict forward time chamber for a list of spacetime points. -/
 def PositiveTimeChamber {n : ℕ} (x : Fin n → Euclidean4) : Prop :=

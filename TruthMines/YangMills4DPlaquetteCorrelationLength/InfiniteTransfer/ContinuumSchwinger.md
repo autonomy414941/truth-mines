@@ -10,7 +10,10 @@ geometrically damped orbit is bounded, so the existing `BoundedOrbit` lemma
 gives contraction, letting the damping tend to one. This is the growth
 argument of OS I §4.1, (4.7)–(4.9), and does not require any clustering.
 Actual Schwartz translation is continuous by the weighted derivative
-estimate, giving strong continuity on the full completion.
+estimate, giving strong continuity on the full completion. The OS I
+adjoint conjugates and time-reflects the first test block and reverses
+both its spacetime slots and its labels. This reversal is built into E2
+and the physical kernel, even for inputs without permutation symmetry.
 
 The positive ordered test space is the classical flat-boundary one:
 a test and **all** its derivatives vanish outside the open ordered
@@ -30,8 +33,8 @@ require a temporal cluster estimate or a joint limit over all directions.
 | --- | --- | --- |
 | Even-periodic Wilson limits | `exists_evenTimePeriodicLimit` supplies genuine infinite-volume limits at fixed coupling; `futureObservables`, `forwardObservable`, `vacuumObservable` are the actual gauge-invariant time-window algebra. | Coupling/mesh trajectory and gauge-invariant scalar sampler, including its degree-zero normalization. |
 | Whole scale-limit family | Mathlib Schwartz tests and pointwise tempered dual, exact proper Euclidean test actions. | Every labelled cutoff order and its tempered limit; pointwise translation and **all proper rotation** defects; labelled permutation, the weighted linear-order/factorial bound, and a spatial E4 envelope for each reflected positive test pair and fixed spatial ray. A hypercubic symmetry group cannot replace the proper rotation hypothesis. |
-| Reflected compatibility | `localQ_inner` gives the unshifted reflected integral in the actual cutoff OS space. | `WilsonReflectedApproximation`: the same scalar samples have vanishing defects at every reflected ordered product of the declared tests. This does not determine contact terms or connect all nonreflected cutoff moments to Wilson fields. |
-| Moving moments | `localQ_temporal_inner` and `transfer_pow_localQ` are the actual mixed coefficient and integer translation. | `WilsonAdvancingMomentLimits`: the mixed original/advanced integral at the rounded lag and the original-pair integral at **twice the same integer lag** tend to the limiting advanced test's reflected norm square. The unshifted advanced norm comes from reflected compatibility. The checked three-integral criterion then supplies the OS-norm transport; it need not be postulated. |
+| Reflected compatibility | `localQ_inner` gives the unshifted reflected integral in the actual cutoff OS space. | `WilsonReflectedApproximation`: vanishing defects for the same scalar samples in their original order. The proved first-block permutation identifies this order with the classical adjoint using the cutoff's labelled permutation symmetry. This does not determine contact terms or connect all nonreflected cutoff moments to Wilson fields. |
+| Moving moments | `localQ_temporal_inner` and `transfer_pow_localQ` are the actual mixed coefficient and integer translation. | `WilsonAdvancingMomentLimits`: the mixed original/advanced integral at the rounded lag and the original-pair integral at **twice the same integer lag** tend to the limiting advanced test's reflected norm square. The unshifted advanced norm comes from reflected compatibility. These three actual reflected integrals express and imply the OS-norm transport. |
 | Decay | `connectedCorrelation` and the fixed-cutoff spectral criterion are already actual Wilson definitions/theorems. | A single cutoff-uniform positive rate `m` in the units `exp(-m a n)`, with an eventual cutoff-independent prefactor for each fixed test polynomial. |
 
 Eventual cutoff quantifiers can depend on each fixed test or separation.
@@ -62,7 +65,8 @@ model identification, nontriviality and the full spacetime Wightman
 reconstruction remain model/application work.
 
 [OS I, §§2–4](https://doi.org/10.1007/BF01645738) identifies the flat test
-space, physical form and Euclidean time semigroup, and
+space (p. 86), reversed adjoint (p. 87), positivity (p. 88), physical form
+(p. 91) and Euclidean time semigroup (pp. 91–92), and
 [OS II, §§II and IV.1](https://doi.org/10.1007/BF01608978) specifies the
 weighted coordinate derivative norm and linear growth condition used here.
 The fixed-grid Stieltjes/Hankel data in #504 and the fixed-mesh

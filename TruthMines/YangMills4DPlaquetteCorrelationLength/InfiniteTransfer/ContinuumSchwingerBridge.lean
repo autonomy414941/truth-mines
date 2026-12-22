@@ -72,17 +72,22 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
-/-- Actual Wilson reflected approximation defects of the Schwinger test kernel. -/
+/-- Reflected approximation computed in the original ordering of the
+commuting Wilson samples. Simultaneous cutoff permutation symmetry is used
+below to identify this with the classical reversed OS adjoint. -/
 def WilsonReflectedApproximation {I L : Type*} (l : Filter I) {N : ℕ}
     (S : I → Family L) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
     (s : I → PositiveWord L → futureObservables (SUN N)) : Prop :=
-  ∀ x y, Tendsto (fun i => schwingerKernel (S i) x y -
+  ∀ x y, Tendsto (fun i =>
+    S i (x.degree + y.degree) (Fin.append x.labels y.labels)
+      (combineTests ((rotateTest x.degree timeFlip x.test).postcompCLM
+        Complex.conjCLE.toContinuousLinearMap) y.test) -
     MeasureTheory.integral (μ i : Measure _) (fun conf =>
       star ((s i x).val (reflection conf)) * (s i y).val conf)) l (𝓝 0)
 
 private theorem sampled_schwinger_pair_tendsto
     {I L : Type*} {l : Filter I} {S : I → Family L} {F : Family L}
-    (hlim : PointwiseScaleConvergence S l F)
+    (hlim : PointwiseScaleConvergence S l F) (hPerm : ScalePermutationInvariant l S)
     {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
     (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
     (s : I → PositiveWord L → futureObservables (SUN N))
@@ -93,9 +98,16 @@ private theorem sampled_schwinger_pair_tendsto
   have hK (x y : PositiveWord L) :
       Tendsto (fun i => inner ℂ (localQ (law i) (s i x)) (localQ (law i) (s i y)))
         l (𝓝 (schwingerKernel F x y)) := by
+    let f := combineTests ((rotateTest x.degree timeFlip x.test).postcompCLM
+      Complex.conjCLE.toContinuousLinearMap) y.test
+    have hK : Tendsto (fun i => S i (x.degree + y.degree) (Fin.append x.labels y.labels) f)
+        l (𝓝 (schwingerKernel F x y)) := by
+      apply (schwingerKernel_tendsto hlim x y).congr'
+      filter_upwards [hPerm _ (Fin.append x.labels y.labels) f (reverseFirstBlock _ _)] with i hi
+      rw [schwingerKernel, reflectedLabels_eq_comp, reflectedTestPair_eq_permutation]
+      exact hi.symm
     simp only [localQ_inner]
-    simpa only [sub_sub_cancel, sub_zero] using
-      ((schwingerKernel_tendsto hlim x y).sub (hSample x y))
+    simpa only [sub_sub_cancel, sub_zero, f] using (hK.sub (hSample x y))
   simp only [realizePolynomial_map, realizePolynomial_inner_sum, schwingerPair_eq_sum, Finsupp.sum]
   exact tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ =>
     tendsto_const_nhds.mul (hK x y)
@@ -106,7 +118,7 @@ finite-time-window gauge-invariant observables; a noncompact test is
 not silently identified with a lattice cylinder. -/
 theorem wilson_reflection_positive_schwinger_limit
     {I L : Type*} {l : Filter I} [l.NeBot] {S : I → Family L} {F : Family L}
-    (hlim : PointwiseScaleConvergence S l F)
+    (hlim : PointwiseScaleConvergence S l F) (hPerm : ScalePermutationInvariant l S)
     {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
     (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
     (s : I → PositiveWord L → futureObservables (SUN N))
@@ -115,7 +127,7 @@ theorem wilson_reflection_positive_schwinger_limit
   let q (i : I) (f : TestPolynomial L) := localQ (law i) (realizePolynomial (s i) f)
   have hP (p r : TestPolynomial L) :
       Tendsto (fun i => inner ℂ (q i p) (q i r)) l (𝓝 (schwingerPair F p r)) :=
-    sampled_schwinger_pair_tendsto hlim β μ law s hSample p r
+    sampled_schwinger_pair_tendsto hlim hPerm β μ law s hSample p r
   refine ⟨?_, ?_⟩
   · intro p r
     have hC := (continuous_star.tendsto (schwingerPair F r p)).comp (hP r p)
@@ -175,6 +187,7 @@ structure WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
 private theorem wilson_intrinsic_comparison
     {I L : Type*} {l : Filter I} {S : I → Family L} {F : Family L}
     (h : ScalarOsterwalderSchrader F) (hlim : PointwiseScaleConvergence S l F)
+    (hPerm : ScalePermutationInvariant l S)
     {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
     (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i)) (a : I → ℝ)
     (s : I → PositiveWord L → futureObservables (SUN N))
@@ -187,7 +200,7 @@ private theorem wilson_intrinsic_comparison
   let Ω : TestPolynomial L := Finsupp.single (vacuumWord L) 1
   have hP (p r : TestPolynomial L) :
       Tendsto (fun i => inner ℂ (Q i p) (Q i r)) l (𝓝 (schwingerPair F p r)) :=
-    sampled_schwinger_pair_tendsto hlim β μ law s hSample p r
+    sampled_schwinger_pair_tendsto hlim hPerm β μ law s hSample p r
   have hG (p r : TestPolynomial L) :
       Tendsto (fun i => inner ℂ (Q i p) (Q i r)) l (𝓝 (inner ℂ (q p) (q r))) := by
     have hInner : inner ℂ (q p) (q r) = schwingerPair F p r := by
@@ -269,8 +282,8 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
     ∃ h : ScalarOsterwalderSchrader F,
       WilsonIntrinsicOSResult h m ∧ WilsonIntrinsicComparison l h β μ law a s := by
   let h : ScalarOsterwalderSchrader F := scalar_OS_of_scale_estimates hlim hSchwinger
-    (wilson_reflection_positive_schwinger_limit hlim β μ law s hSample)
-  have hCompare := wilson_intrinsic_comparison h hlim β μ law a s hVac hSample hMoment
+    (wilson_reflection_positive_schwinger_limit hlim hSchwinger.permutations β μ law s hSample)
+  have hCompare := wilson_intrinsic_comparison h hlim hSchwinger.permutations β μ law a s hVac hSample hMoment
   obtain ⟨h₀, hAdd, hPos, hCont, hΩunit, hΩ⟩ := intrinsic_time_semigroup_quantization h.timeData
   have hGap (t : ℝ≥0) :
       spectrum ℝ (vacuumRestriction (intrinsicT h.timeData t) (intrinsicVacuum h.timeData)) ⊆

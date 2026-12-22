@@ -226,14 +226,28 @@ structure PositiveWord (L : Type*) where
   test : Test degree
   future : PositiveOrdered test
 
+/-- In the first (adjoint) factor, reverse labels along with the slots of
+the test. The positive second factor is left unchanged. -/
+def reflectedLabels {L : Type*} (x y : PositiveWord L) : Fin (x.degree + y.degree) → L :=
+  Fin.append (x.labels ∘ Fin.revPerm) y.labels
+
+theorem reflectedLabels_eq_comp {L : Type*} (x y : PositiveWord L) :
+    reflectedLabels x y = Fin.append x.labels y.labels ∘ reverseFirstBlock x.degree y.degree := by
+  funext j
+  refine Fin.addCases ?_ ?_ j
+  · intro i
+    simp [reflectedLabels, Function.comp_def]
+  · intro i
+    simp [reflectedLabels, Function.comp_def]
+
 /-- The connected reflected Schwinger pair in E4 of OS I, evaluated at
 a whole-block displacement. The axiom takes a fixed nonzero spatial ray. -/
 noncomputable def reflectedSpatialClusterMoment {L : Type*} (F : Family L)
     (x y : PositiveWord L) (a : Euclidean4) : ℂ :=
-  F (x.degree + y.degree) (Fin.append x.labels y.labels)
+  F (x.degree + y.degree) (reflectedLabels x y)
       (reflectedTestPair timeFlip x.test (translationTest y.degree a y.test)) -
-    F x.degree x.labels ((rotateTest x.degree timeFlip x.test).postcompCLM
-      Complex.conjCLE.toContinuousLinearMap) * F y.degree y.labels y.test
+    F x.degree (x.labels ∘ Fin.revPerm) (reflectedAdjoint timeFlip x.test) *
+      F y.degree y.labels y.test
 
 /-- Spatial E4 passes on each nonzero ray under the corresponding common
 vanishing envelope for the pair of reflected cutoff tests. -/
@@ -246,10 +260,10 @@ theorem spatial_clustering_passes {I L : Type*} {l : Filter I} [l.NeBot]
   have hFinal (r : ℝ) : ‖reflectedSpatialClusterMoment F x y (r • a)‖ ≤ bound r := by
     have hh : Tendsto (fun i => reflectedSpatialClusterMoment (S i) x y (r • a)) l
         (𝓝 (reflectedSpatialClusterMoment F x y (r • a))) :=
-      (eval_limit h (x.degree + y.degree) (Fin.append x.labels y.labels)
+      (eval_limit h (x.degree + y.degree) (reflectedLabels x y)
         (reflectedTestPair timeFlip x.test (translationTest y.degree (r • a) y.test))).sub
-        ((eval_limit h x.degree x.labels ((rotateTest x.degree timeFlip x.test).postcompCLM
-          Complex.conjCLE.toContinuousLinearMap)).mul (eval_limit h y.degree y.labels y.test))
+        ((eval_limit h x.degree (x.labels ∘ Fin.revPerm)
+          (reflectedAdjoint timeFlip x.test)).mul (eval_limit h y.degree y.labels y.test))
     exact le_of_tendsto_of_tendsto ((continuous_norm.tendsto _).comp hh) tendsto_const_nhds (hbd r)
   rw [Metric.tendsto_nhds]
   intro ε heps
@@ -273,7 +287,7 @@ theorem realizePolynomial_single {L V : Type*} [AddCommMonoid V] [Module ℂ V]
 
 noncomputable def schwingerKernel {L : Type*} (F : Family L)
     (x y : PositiveWord L) : ℂ :=
-  F (x.degree + y.degree) (Fin.append x.labels y.labels) (reflectedTestPair timeFlip x.test y.test)
+  F (x.degree + y.degree) (reflectedLabels x y) (reflectedTestPair timeFlip x.test y.test)
 
 /-- The Schwinger form is conjugate linear in its first test polynomial and
 linear in the second. Its entries are actual reflected Schwartz products. -/
@@ -293,6 +307,8 @@ theorem schwingerPair_eq_sum {L : Type*} (F : Family L) (p q : TestPolynomial L)
   ring
 
 /-- OS reflection positivity on the full positive-time test algebra.
+The first block is conjugated, reflected and reversed exactly as in OS I
+E2, with simultaneous label reversal. No permutation symmetry is needed.
 Hermiticity is explicit: nonnegativity of real parts alone would not
 exclude a nonreal diagonal, such as 1+i. -/
 structure ReflectionPositiveSchwinger {L : Type*} (F : Family L) : Prop where
@@ -474,9 +490,10 @@ structure ScalarOsterwalderSchrader {L : Type*} (F : Family L) : Prop where
     Tendsto (fun r : ℝ => reflectedSpatialClusterMoment F x y (r • a)) atTop (𝓝 0)
 
 /-- The data needed for the classical OS time construction: normalization,
-one finite-order Schwartz bound for each tempered Schwinger distribution,
-translation covariance and reflection positivity. Neither the cluster
-axiom E4 nor a measured realization is part of this interface. -/
+one finite-order bound for each distribution on the full Schwartz space,
+translation covariance and positivity for the classical reversed adjoint.
+Neither permutation symmetry, the cluster axiom E4 nor a measured
+realization is used by the time construction. -/
 structure ScalarOSTimeData {L : Type*} (F : Family L) : Prop where
   normalized : ∀ (w : Fin 0 → L) (f : Test 0), F 0 w f = f 0
   order_bound : ∀ n (w : Fin n → L), ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧
@@ -512,8 +529,7 @@ structure ScalarSchwingerScaleEstimates {I L : Type*} (l : Filter I)
   rotations : ∀ n (w : Fin n → L) (f : Test n) (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4),
     LinearMap.det R.toLinearEquiv.toLinearMap = 1 →
       Tendsto (fun i => S i n w f - S i n w (rotateTest n R f)) l (𝓝 0)
-  permutations : ∀ n (w : Fin n → L) (f : Test n) (p : Equiv.Perm (Fin n)),
-    ∀ᶠ i in l, S i n w f = S i n (w ∘ p) (permutationTest n p f)
+  permutations : ScalePermutationInvariant l S
   clustering : ∀ (x y : PositiveWord L) (a : Euclidean4), a 0 = 0 → a ≠ 0 →
     ∃ bound : ℝ → ℝ, Tendsto bound atTop (𝓝 0) ∧
       ∀ r : ℝ, ∀ᶠ i in l, ‖reflectedSpatialClusterMoment (S i) x y (r • a)‖ ≤ bound r
