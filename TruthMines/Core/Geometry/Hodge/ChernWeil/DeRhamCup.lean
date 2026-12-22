@@ -202,7 +202,7 @@ public theorem deRhamCup_swap {k l : ℕ}
     ((-1 : ℝ) ^ (k * l)) (closedWedge x y)
 
 /-- A degree-zero covector multiplies a covector by its scalar value. -/
-private theorem wedgeCovector_degreeZero_eval {F : Type*} [TopologicalSpace F]
+public theorem wedgeCovector_degreeZero_eval {F : Type*} [TopologicalSpace F]
     [AddCommGroup F] [Module ℝ F] {k : ℕ}
     (a : F [⋀^Fin 0]→L[ℝ] ℂ) (b : F [⋀^Fin k]→L[ℝ] ℂ) (v : Fin k → F) :
     wedgeCovector a b (v ∘ finCongr (Nat.zero_add k)) = a Fin.elim0 * b v := by
