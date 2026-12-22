@@ -71,33 +71,53 @@ theorem starts_lt_horizon (d : CircuitDag K V n) (i : Fin n) : starts d i < hori
 /-- A usable wire, with no free scalar (primary atom or actual previous gate). -/
 abbrev LiveWire (_d : CircuitDag K V n) := { w : WireRef K V n // atomOrGate w }
 
-/-- An extension of the existing gate DAG preserving earliest times of old wires.
-The permitted source wires and arithmetic instructions remain unchanged. -/
-structure Builder [CommRing K] (d : CircuitDag K V n) extends DagExt d where
+/-- Timing and instruction-set preservation are independent of the choice of
+permitted constant wires. The scalar-free evaluator and the evaluator with
+the two fixed homogeneous-coordinate literals share this exact extension. -/
+structure ClockExt [CommRing K] (d : CircuitDag K V n) extends DagExt d where
   liftTime : ∀ w, arrival dag (lift w) = arrival d w
-  liftAtomic : ∀ w, atomOrGate w → atomOrGate (lift w)
   permitted : d.AddMulOnly → dag.AddMulOnly
+
+/-- A scalar-free specialization, preserving both the arithmetic instruction set
+and the restriction that every operand is an actual atom or a gate. -/
+structure Builder [CommRing K] (d : CircuitDag K V n) extends ClockExt d where
+  liftAtomic : ∀ w, atomOrGate w → atomOrGate (lift w)
   atoms : atomicGates d → atomicGates dag
 
 variable [CommRing K] {d : CircuitDag K V n}
 
-/-- No new gate. -/
-def Builder.ident (d : CircuitDag K V n) : Builder d where
+/-- The identity clocked extension. -/
+def ClockExt.ident (d : CircuitDag K V n) : ClockExt d where
   toDagExt := DagExt.refl d
   liftTime _ := rfl
-  liftAtomic _ h := h
   permitted := id
-  atoms := id
 
-/-- Compose two real extensions. Reusing an earlier wire does not copy its gate. -/
-def Builder.follow (E : Builder d) (F : Builder E.dag) : Builder d where
+/-- Compose real extensions, preserving both the denotation and clock of old wires. -/
+def ClockExt.follow (E : ClockExt d) (F : ClockExt E.dag) : ClockExt d where
   size := F.size
   dag := F.dag
   lift := fun w => F.lift (E.lift w)
   lift_eval w := (F.lift_eval (E.lift w)).trans (E.lift_eval w)
   liftTime w := (F.liftTime (E.lift w)).trans (E.liftTime w)
-  liftAtomic w h := F.liftAtomic _ (E.liftAtomic w h)
   permitted h := F.permitted (E.permitted h)
+
+/-- The same physical binary arithmetic gate for every permitted choice of operand wires. -/
+def ClockExt.append (d : CircuitDag K V n) (op : GateOp) (hop : op ≠ .sub)
+    (l r : WireRef K V n) : ClockExt d where
+  toDagExt := (DagExt.refl d).snocGate op l r
+  liftTime _ := arrival_weaken _ _ _ _ _
+  permitted h := ⟨h, hop⟩
+
+/-- No new gate. -/
+def Builder.ident (d : CircuitDag K V n) : Builder d where
+  toClockExt := ClockExt.ident d
+  liftAtomic _ h := h
+  atoms := id
+
+/-- Compose two real extensions. Reusing an earlier wire does not copy its gate. -/
+def Builder.follow (E : Builder d) (F : Builder E.dag) : Builder d where
+  toClockExt := E.toClockExt.follow F.toClockExt
+  liftAtomic w h := F.liftAtomic _ (E.liftAtomic w h)
   atoms h := F.atoms (E.atoms h)
 
 /-- Embed an existing primary atom or gate into an extension. -/
@@ -113,10 +133,8 @@ def Builder.keep (E : Builder d) (w : LiveWire d) : LiveWire E.dag :=
 /-- Append one arithmetic instruction to the same gate array. -/
 def Builder.append (d : CircuitDag K V n) (op : GateOp) (hop : op ≠ .sub)
     (l r : LiveWire d) : Builder d where
-  toDagExt := (DagExt.refl d).snocGate op l.val r.val
-  liftTime _ := arrival_weaken _ _ _ _ _
+  toClockExt := ClockExt.append d op hop l.val r.val
   liftAtomic w hw := by rcases w with v | (k | i) <;> exact hw
-  permitted h := ⟨h, hop⟩
   atoms h := ⟨h, l.property, r.property⟩
 
 /-- A checked budget on an extension of an arbitrary existing gate array.
