@@ -1,5 +1,6 @@
 import TruthMines.IdentityFreeDimension.General
 import TruthMines.IdentityFreeDimension.LowerBound
+import TruthMines.IdentityFreeDimension.UnitalLowerBound
 
 /-!
 # The smallest dimension of a commutative non-associative algebra without low-degree identities
@@ -26,6 +27,10 @@ its monomials `w ∈ f.coeff.support` are binary trees whose degree is the numbe
   alternating in more variables than the dimension vanishes).
 * `unital_dimension_charZero`: the unital hull `Unitization K (W (d - 1) K)` has dimension `d`
   and the same property, so for unital algebras the answer is `d - 1` or `d`.
+* `unital_minimal_dimension_odd`: for odd `d` the answer for unital algebras is exactly `d`,
+  because a unital algebra of even dimension `d - 1` satisfies the alternating caterpillar of
+  degree `d` (`exists_multilinear_identity_of_unital`).  For even `d ≥ 4` the unital case
+  remains open between `d - 1` and `d`.
 * `minimal_dimension`, `unital_dimension`: the same statements for *multilinear* identities over
   an arbitrary field (the upper bounds `multilinear_identity_of_W` and
   `multilinear_identity_of_unitization` hold over every commutative ring).
@@ -109,6 +114,47 @@ theorem unital_dimension_charZero (K : Type u) [Field K] [CharZero K] (k : ℕ) 
         [SMulCommClass K A A] (x : X → A), FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :=
   ⟨finrank_unitization, unitization_mul_comm, fun _ _ hdeg hU _ _ _ _ _ x =>
     identity_of_unitization (Nat.succ_pos k) hdeg hU x⟩
+
+/-- **Lower bound for unital algebras of even dimension.**  Let `k` be odd.  Every unital
+`K`-algebra of dimension at most `k + 1` (no commutativity or associativity is assumed)
+satisfies a multilinear identity of degree `k + 2` that fails in the commutative algebra
+`W (k + 1) K`. -/
+theorem exists_multilinear_identity_of_unital (K : Type*) [Field K] (k : ℕ) (hk : Odd k)
+    (A : Type*) [NonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
+    [FiniteDimensional K A] (hA : Module.finrank K A ≤ k + 1) :
+    ∃ f : FreeNonUnitalNonAssocAlgebra K (Fin (k + 2)), IsMultilinear f ∧
+      (∀ x : Fin (k + 2) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) ∧
+      ∃ x : Fin (k + 2) → W (k + 1) K, FreeNonUnitalNonAssocAlgebra.lift K x f ≠ 0 :=
+  ⟨altCaterpillar K k, isMultilinear_altCaterpillar K k,
+    altCaterpillar_eq_zero_of_unital K k hk A 1 mul_one hA, altCaterpillar_ne_zero K k⟩
+
+/-- **Unital algebras, odd `d`.**  Let `K` be a field of characteristic zero and let `d = k + 2`
+be odd.  The unital commutative non-associative algebra `Unitization K (W (k + 1) K)` of
+dimension `d` satisfies no identity of degree at most `d` beyond the consequences of
+commutativity, and every unital `K`-algebra of dimension at most `d - 1` satisfies a multilinear
+identity of degree `d` that fails in the commutative algebra `W (k + 1) K`.  So the smallest
+dimension of a unital commutative non-associative algebra without non-trivial identities of
+degree at most `d` is exactly `d`. -/
+theorem unital_minimal_dimension_odd (K : Type u) [Field K] [CharZero K] (k : ℕ) (hk : Odd k) :
+    Module.finrank K (Unitization K (W (k + 1) K)) = k + 2 ∧
+    (∀ a b : Unitization K (W (k + 1) K), a * b = b * a) ∧
+    (∀ (X : Type x) (f : FreeNonUnitalNonAssocAlgebra K X),
+      (∀ t ∈ f.coeff.support, Multiset.card (leaves t) ≤ k + 2) →
+      (∀ x : X → Unitization K (W (k + 1) K),
+        FreeNonUnitalNonAssocAlgebra.lift K x f = 0) →
+      ∀ (A : Type v) [NonUnitalNonAssocCommRing A] [Module K A] [IsScalarTower K A A]
+        [SMulCommClass K A A] (x : X → A), FreeNonUnitalNonAssocAlgebra.lift K x f = 0) ∧
+    (∀ (A : Type w) [NonAssocRing A] [Module K A] [IsScalarTower K A A]
+        [SMulCommClass K A A] [FiniteDimensional K A], Module.finrank K A ≤ k + 1 →
+      ∃ f : FreeNonUnitalNonAssocAlgebra K (Fin (k + 2)), IsMultilinear f ∧
+        (∀ t ∈ f.coeff.support, Multiset.card (leaves t) = k + 2) ∧
+        (∀ x : Fin (k + 2) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) ∧
+        ∃ x : Fin (k + 2) → W (k + 1) K, FreeNonUnitalNonAssocAlgebra.lift K x f ≠ 0) :=
+  ⟨finrank_unitization, unitization_mul_comm, fun _ _ hdeg hU _ _ _ _ _ x =>
+      identity_of_unitization (Nat.succ_pos k) hdeg hU x,
+    fun A _ _ _ _ _ hA => by
+      obtain ⟨f, hf, h0, h1⟩ := exists_multilinear_identity_of_unital K k hk A hA
+      exact ⟨f, hf, fun t ht => hf.card_leaves ht, h0, h1⟩⟩
 
 /-- **Multilinear identities over an arbitrary field.**  With `d = k + 2`: the commutative
 non-associative algebra `W (k + 1) K` has dimension `k + 1`, and every multilinear identity of
