@@ -7,8 +7,8 @@ import TruthMines.NeumannSlicing.Copies
 For a path `a₀, a₁, …` in a finite dimensional complex space consider
 `∑ (h⁻¹ ‖a_{j+1} - a_j‖² - ⟨a_j, P_j a_j⟩)` over `m` steps with free endpoints.
 Let `r` be the dimension of the space and `0 < h ≤ 1`. If every `P_j` is symmetric, satisfies
-`⟨v, P_j v⟩ ≤ h ‖v‖²` and has norm at most `2 h`, then the index is at least
-`π⁻¹ (∑ tr P_j - 15 h² r m) - r` (`path_index`). The norm bound is a separate hypothesis for
+`⟨v, P_j v⟩ ≤ h ‖v‖²` and has norm at most `B h`, then the index is at least
+`π⁻¹ (∑ tr P_j - (11 + B²) h² r m) - r` (`path_index`). The norm bound is a separate hypothesis for
 indefinite operators and controls the second order error. The operators need not commute.
 The proof eliminates the last node. This is a Riccati step for the boundary
 operator, whose angle controls the number of negative directions gained.
@@ -142,14 +142,14 @@ private lemma avoid {n : ℕ} (h : ℝ) (l : Fin n → ℝ) (hh : 0 < h) :
   field_simp
   linarith
 
-variable {h : ℝ} {P : ℕ → E →ₗ[ℂ] E}
+variable {h B : ℝ} {P : ℕ → E →ₗ[ℂ] E}
 
 private lemma riccati (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric)
-    (hu : ∀ j v, (⟪v, P j v⟫_ℂ).re ≤ h * ‖v‖^2) (hn : ∀ j v, ‖P j v‖ ≤ 2 * h * ‖v‖) (m : ℕ) :
+    (hu : ∀ j v, (⟪v, P j v⟫_ℂ).re ≤ h * ‖v‖^2) (hn : ∀ j v, ‖P j v‖ ≤ B * h * ‖v‖) (m : ℕ) :
     ∀ (R : E →ₗ[ℂ] E) (hR : R.IsSymmetric), ∃ S : Submodule ℂ (ℕ → E),
       Negative (fun a => pathEnergy h P m a + (⟪a m, R (a m)⟫_ℂ).re) S ∧
       ∑ j ∈ range m, reTrace (P j) ≤ π * finrank ℂ S + angle hR +
-        finrank ℂ E * (π / 2) + 15 * h^2 * finrank ℂ E * m := by
+        finrank ℂ E * (π / 2) + (11 + B^2) * h^2 * finrank ℂ E * m := by
   classical
   induction m with
   | zero =>
@@ -270,8 +270,8 @@ private lemma riccati (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric
         simp [R', diagOp_basis]
       have hstep : ∑ i, (Real.arctan (α i) - (⟪u i, P m (u i)⟫_ℂ).re / (1 + α i^2) +
           ‖P m (u i)‖^2) + reTrace (P m) ≤
-          π * (∑ i, if d i < 0 then (1:ℝ) else 0) + angle hR + 15 * h^2 * finrank ℂ E := by
-        have hc : 15 * h^2 * (finrank ℂ E : ℝ) = ∑ _i : Fin (finrank ℂ E), 15 * h^2 := by
+          π * (∑ i, if d i < 0 then (1:ℝ) else 0) + angle hR + (11 + B^2) * h^2 * finrank ℂ E := by
+        have hc : (11 + B^2) * h^2 * (finrank ℂ E : ℝ) = ∑ _i : Fin (finrank ℂ E), (11 + B^2) * h^2 := by
           simp [mul_comm]
         rw [reTrace_eq (P m) u, hc, angle, mul_sum, ← sum_add_distrib, ← sum_add_distrib,
           ← sum_add_distrib]
@@ -281,7 +281,7 @@ private lemma riccati (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric
         have hp := hu m (u i)
         have hq := hn m (u i)
         rw [u.norm_eq_one] at hp hq
-        have hq2 : ‖P m (u i)‖^2 ≤ 4 * h^2 := by nlinarith [norm_nonneg (P m (u i))]
+        have hq2 : ‖P m (u i)‖^2 ≤ B^2 * h^2 := by nlinarith [norm_nonneg (P m (u i))]
         have hh2 : h^2 ≤ 1 := by nlinarith
         have ht2 : (l i + e - l i) / (1 + l i^2) + (l i + e - l i)^2 ≤ 2 * h^2 := by
           have : (l i + e - l i) / (1 + l i^2) ≤ e := by
@@ -309,10 +309,10 @@ private lemma riccati (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric
 
 /-- **Index of the discrete path energy.** -/
 theorem path_index (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric)
-    (hu : ∀ j v, (⟪v, P j v⟫_ℂ).re ≤ h * ‖v‖^2) (hn : ∀ j v, ‖P j v‖ ≤ 2 * h * ‖v‖) (m : ℕ) :
+    (hu : ∀ j v, (⟪v, P j v⟫_ℂ).re ≤ h * ‖v‖^2) (hn : ∀ j v, ‖P j v‖ ≤ B * h * ‖v‖) (m : ℕ) :
     ∃ S : Submodule ℂ (ℕ → E), Negative (pathEnergy h P m) S ∧
       ∑ j ∈ range m, reTrace (P j) ≤ π * (finrank ℂ S + finrank ℂ E) +
-        15 * h^2 * finrank ℂ E * m := by
+        (11 + B^2) * h^2 * finrank ℂ E * m := by
   obtain ⟨S, hS, hb⟩ := riccati hh h1 hs hu hn m 0 LinearMap.IsSymmetric.zero
   refine ⟨S, ⟨hS.1, fun v hv h0 => by simpa using hS.2 v hv h0⟩, hb.trans ?_⟩
   have := angle_le (LinearMap.IsSymmetric.zero (𝕜 := ℂ) (E := E))
