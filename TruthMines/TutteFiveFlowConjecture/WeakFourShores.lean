@@ -74,6 +74,14 @@ lemma Joins.mem_cut {e : E} {p q : V} (h : Joins G e p q) (hp : p ∈ Q) (hq : q
   · exact Or.inl ⟨hp, hq⟩
   · exact Or.inr ⟨hq, hp⟩
 
+omit [Fintype V] [DecidableEq E] in
+lemma Joins.mem_internalEdges {S : Finset V} {e : E} {p q : V} (h : Joins G e p q)
+    (hp : p ∈ S) (hq : q ∈ S) : e ∈ internalEdges G S := by
+  rw [internalEdges, Finset.mem_filter]
+  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact ⟨Finset.mem_univ e, hp, hq⟩
+  · exact ⟨Finset.mem_univ e, hq, hp⟩
+
 /-! ### Local degrees -/
 
 omit [Fintype V] in

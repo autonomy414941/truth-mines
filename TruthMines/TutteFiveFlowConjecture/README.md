@@ -35,10 +35,13 @@ Its hypothesis implies $\omega'\le4$. Pass to a Klein-four circulation and
 take the edges whose value has nonzero first coordinate. Away from $h$ and
 its neighbours this subgraph has degree two and its two edges at a vertex
 have different values, so a circuit avoiding the neighbours of $h$ is even.
-Every odd component is therefore $h$ or contains a neighbour of $h$. The hub
-theorem is thus the case of the main theorem in which the odd components are
-an isolated vertex and the components of its neighbours. This implication is
-a remark and is not formalized. The two Lean proofs are independent.
+Every odd component is therefore $\{h\}$ or contains a neighbour of $h$, and
+there are at most four. There can be fewer, and $h$ need not be isolated. So
+the main theorem contains the hub theorem. When this even factor has four
+odd components, they are the isolated vertex $h$ and the components of its
+three neighbours. The main theorem puts no condition on the position of the
+odd components. This implication is a remark and is not formalized. The two
+Lean proofs are independent.
 
 ## Where the hypotheses reach
 
@@ -118,38 +121,68 @@ component.
    It therefore [suffices](WeakFourCut.lean) to find two such assignments
    without four-vertex shores of one sign, or one such assignment together
    with a mark joined to both marks of the opposite sign.
-3. Four vertices of one sign with six boundary edges contain two marks in
-   [one of three positions](WeakFourShores.lean): adjacent isolated vertices,
-   two isolated vertices joined by a path of length three, or an isolated
-   vertex adjacent to a neighbour of a mark on a circuit. Each position is
-   excluded by demanding that one of two incidences at the pair agrees with
-   the signs. [Such demands](WeakFourDemand.lean) can be met on both pairs of
-   a split when the marks are linked in $M\cup N$, and
-   [marks that are not linked](WeakFourChoices.lean) give a 5-flow directly.
-4. Minimality of the isolated vertices makes the path of length three between
-   two isolated vertices unique, by [an exchange](WeakFourExchange.lean) of
-   two such paths. Petersen's theorem gives at least fifteen vertices, so
-   [five or fewer vertices span a forest](WeakFourGirth.lean) and the
-   attachment in the third position is unique. Hence
-   [one demand](WeakFourPairs.lean) excludes every four-vertex shore on a
-   pair of marks, provided the two marks are not adjacent isolated vertices
-   and an isolated one is not adjacent to the other mark or to its two
-   neighbours on a circuit.
+3. Call a mark isolated if it is an isolated vertex of $F$. For an
+   assignment as in step 1, four vertices of one sign with six boundary
+   edges contain the two marks of that sign in
+   [one of three positions](WeakFourShores.lean).
+   * *Adjacent.* The two marks are joined by an edge and at least one of
+     them is isolated.
+   * *Path.* Both marks are isolated. A path of length three through two
+     unmarked vertices joins them, its middle edge lies in $F\setminus N$,
+     and both end incidences disagree with the signs.
+   * *Attachment.* One mark is isolated and the other lies on a circuit. An
+     incidence at the first that disagrees with the sign leads to an
+     unmarked vertex, which an edge of $F\setminus N$ joins to the second.
+
+   No orientation removes the adjacent position. It is avoided by never
+   pairing two such marks. The path position is excluded by
+   [demanding](WeakFourDemand.lean) that one of its two end incidences
+   agrees with the signs, and the attachment position by demanding that its
+   single incidence agrees. A demand at a mark amounts to deleting that edge
+   and moving the mark to its other end. A single demand can therefore fail,
+   and a failure is certified by a vertex set closed under the remaining
+   edges. When the marks are linked in $M\cup N$, a split is
+   [realised](WeakFourMarks.lean) with one such requirement on each pair,
+   provided no single demand fails alone and the two requirements are not
+   both single demands. [Marks that are not linked](WeakFourChoices.lean)
+   give a 5-flow directly.
+4. One requirement excludes every four-vertex shore on a pair once the path,
+   or the attachment, of the pair is unique. Take two paths of length three
+   as in the path position between the same two isolated marks. If they
+   share an edge they coincide, because an unmarked vertex meets one edge of
+   $M$, one of $N$ and one of $F\setminus N$. Otherwise their middle edges
+   are different edges of $F$, and [an exchange](WeakFourExchange.lean)
+   gives an even factor with fewer isolated vertices and at most four odd
+   components, against the choice of $F$. Petersen's theorem gives at least
+   fifteen vertices, so
+   [five or fewer vertices span a forest](WeakFourGirth.lean), which makes
+   the attachment unique. Call a [pair](WeakFourPairs.lean) of marks apart
+   if the two are not adjacent isolated marks and an isolated one is not
+   adjacent to the other mark or to its two neighbours on a circuit. A pair
+   that is apart has no adjacent and no attachment position, and needs at
+   most a demand on two incidences.
 5. The [case analysis](WeakOddnessFourFiveFlow.lean) follows the edges
-   between isolated vertices among the odd components. An isolated vertex
-   adjacent to the three others is [treated separately](WeakFourStar.lean)
-   with an assignment supported on $F$ and the three edges. Otherwise two
-   edges at one isolated vertex give one split and a mark joined to both
-   marks of the opposite sign. With one edge, or two disjoint edges, two
-   splits are found after [moving the marks](WeakFourCycle.lean) on the odd
-   circuits away from the isolated vertices, where an odd circuit near two
-   adjacent isolated vertices needs a parity argument. Suppose there is no
-   such edge. Two isolated vertices adjacent to the odd circuits of two
-   different marks give a 2-factor with at most four odd circuits. If they
-   are adjacent to the same odd circuit,
-   [a single demand fails](WeakFourBlocked.lean) for at most one isolated
-   vertex paired with the mark of that circuit, which leaves two splits. In
-   the remaining case the marks can again be moved away.
+   between isolated marks.
+   * An isolated mark adjacent to the three others, all isolated, is
+     [treated separately](WeakFourStar.lean) with an assignment supported on
+     $F$ and the three edges.
+   * Otherwise, two edges at one isolated mark give one split into pairs
+     that are apart, and that mark is joined to both marks of the opposite
+     sign.
+   * One edge, or two disjoint edges: the two splits separating the ends of
+     each edge consist of pairs that are apart, after
+     [moving the marks](WeakFourCycle.lean) on the odd circuits away from
+     the isolated marks. An odd circuit near two adjacent isolated marks
+     needs a parity argument.
+   * No edge, and two isolated marks adjacent to the odd circuits of two
+     different marks: there is a 2-factor with at most four odd circuits.
+   * No edge, and two isolated marks adjacent to the odd circuit of the same
+     mark $z$: pair $z$ with another mark. Such a pair may be adjacent or
+     need a single demand. Either obstruction arises for
+     [at most one](WeakFourBlocked.lean) of the three partners, and the
+     opposite pair is apart, which leaves two splits.
+   * In the remaining case the marks on circuits are moved away from the
+     isolated marks, and all pairs are apart.
 
 ## Proof of the hub theorem
 

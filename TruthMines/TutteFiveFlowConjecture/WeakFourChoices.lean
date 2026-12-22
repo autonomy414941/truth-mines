@@ -213,14 +213,6 @@ theorem MarkData.hasMarkChoices_of_two_splits (md : MarkData G M N Z)
   · obtain ⟨B, f, hm, U, hp, hn, hzero⟩ := md.exists_separated hc.1 hs.card hconn
     exact ⟨B, Z, f, hm, Or.inl ⟨U, hp, hn, hzero⟩⟩
 
-omit [Fintype V] [DecidableEq E] in
-private lemma Joins.mem_internal {S : Finset V} {e : E} {p q : V} (h : Joins G e p q)
-    (hp : p ∈ S) (hq : q ∈ S) : e ∈ internalEdges G S := by
-  rw [internalEdges, Finset.mem_filter]
-  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact ⟨Finset.mem_univ e, hp, hq⟩
-  · exact ⟨Finset.mem_univ e, hq, hp⟩
-
 /-- **One split and two spokes.** A split with valid requirements covering its pairs, in
 which one mark is joined by two edges to the marks of the opposite pair, gives the mark
 choices of the cut reduction. -/
@@ -240,7 +232,7 @@ theorem MarkData.hasMarkChoices_of_spokes (md : MarkData G M N Z)
         e ∈ incidentEdges G a ∩ (internalEdges G Z ∩ cutEdges G (Z ∩ B)) := by
       intro e y hj hy hsign
       refine Finset.mem_inter.mpr ⟨hj.mem_incident,
-        Finset.mem_inter.mpr ⟨hj.mem_internal hA hy, ?_⟩⟩
+        Finset.mem_inter.mpr ⟨hj.mem_internalEdges hA hy, ?_⟩⟩
       by_cases haB : a ∈ B
       · exact hj.mem_cut (Finset.mem_inter.mpr ⟨hA, haB⟩)
           (fun h => hsign.mp haB (Finset.mem_inter.mp h).2)

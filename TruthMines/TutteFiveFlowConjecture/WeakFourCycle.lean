@@ -39,14 +39,6 @@ theorem smallForests (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected 
     (hn : 10 ≤ Fintype.card V) : SmallForests G :=
   fun _ hne hS => card_internalEdges_lt hc hcy hn hne hS
 
-omit [Fintype V] [DecidableEq E] in
-lemma Joins.mem_internalEdges {S : Finset V} {e : E} {p q : V} (h : Joins G e p q)
-    (hp : p ∈ S) (hq : q ∈ S) : e ∈ internalEdges G S := by
-  rw [internalEdges, Finset.mem_filter]
-  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact ⟨Finset.mem_univ e, hp, hq⟩
-  · exact ⟨Finset.mem_univ e, hq, hp⟩
-
 omit [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E] in
 lemma Joins.ne_edge {e e' : E} {p q r s : V} (h : Joins G e p q) (h' : Joins G e' r s)
     (h₁ : p ≠ r ∨ q ≠ s) (h₂ : p ≠ s ∨ q ≠ r) : e ≠ e' := by
