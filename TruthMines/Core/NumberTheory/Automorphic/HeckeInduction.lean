@@ -5,7 +5,8 @@ public import TruthMines.Core.NumberTheory.Arith.Artin.EulerInduction
 public import TruthMines.Core.NumberTheory.Arith.CFT.HeckeNorm
 public import TruthMines.Core.NumberTheory.Automorphic.RankOne
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import TruthMines.Core.NumberTheory.Arith.Adele.Global
+import TruthMines.Core.NumberTheory.Arith.Artin.Line
+import TruthMines.Core.NumberTheory.Arith.Artin.Pairing
 import TruthMines.Core.NumberTheory.Arith.CFT.FrobMatch
 import TruthMines.Core.NumberTheory.Arith.Local.Frob
 import TruthMines.Core.NumberTheory.Arith.Place.Unramified
@@ -35,9 +36,9 @@ induction and descent fibers), this module connects `Automorphic.SatakeParameter
    prime-degree cyclic extensions `[L : F] = p`), `induceUnramifiedHecke` is invariant under
    `ψ ↦ ψ.baseChange σ.toRingHom` for every `σ : Gal(L/F)`. Conversely, combining global Artin
    reciprocity (`CFT.Full`), topological Chebotarev density at degree-one places
-   (`Local.FrobeniusDensity`), and finite-group character orthogonality on the common open kernel
-   quotient of `GK L`, equality of induced Satake parameters above all but finitely many rational
-   primes (`∀ᶠ p : Nat.Primes in cofinite`) holds if and only if
+   (`Local.FrobeniusDensity`), and compact-group Artin character pairing (`Artin.pairing`,
+   `CFT.Char.pair_toArtin`), equality of induced Satake parameters above all but finitely many
+   rational primes (`∀ᶠ p : Nat.Primes in cofinite`) holds if and only if
    `∃ σ : Gal(L/F), ψ₂ = ψ₁.baseChange σ.toRingHom` (`induceUnramifiedHecke_eventually_eq_iff`).
 
 **Scope boundary.** Automorphic induction and its Galois descent fiber are formalized here at the
@@ -55,6 +56,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic
 
 open Filter Topology NumberField Polynomial
+open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Transcendence
 open scoped Classical Local
@@ -63,54 +65,38 @@ open scoped Classical Local
 
 namespace SatakeParameter
 
-/-- Auxiliary monic polynomial `X ^ f - c` over `ℂ` cutting out the `f`-th roots of `c : ℂˣ`. -/
-def nthRootPoly (c : ℂˣ) (f : ℕ) : Polynomial ℂ :=
-  X ^ f - C (c : ℂ)
-
-theorem nthRootPoly_monic (c : ℂˣ) {f : ℕ} (hf : 0 < f) :
-    (nthRootPoly c f).Monic :=
-  monic_X_pow_sub_C (c : ℂ) hf.ne'
-
-theorem nthRootPoly_natDegree (c : ℂˣ) {f : ℕ} (hf : 0 < f) :
-    (nthRootPoly c f).natDegree = f := by
-  have _ := hf
-  exact natDegree_X_pow_sub_C
-
-theorem nthRootPoly_root_ne_zero (c : ℂˣ) {f : ℕ} (hf : 0 < f)
-    {r : ℂ} (hr : r ∈ (nthRootPoly c f).roots) : r ≠ 0 := by
-  rintro rfl
-  have hev : (nthRootPoly c f).eval 0 = 0 := (mem_roots ((nthRootPoly_monic c hf).ne_zero)).mp hr
-  simp only [nthRootPoly, eval_sub, eval_pow, eval_X, eval_C, zero_pow hf.ne', zero_sub,
-    neg_eq_zero] at hev
-  exact c.ne_zero hev
-
-/-- Canonical multiset of the `f` nonzero complex `f`-th roots of `c : ℂˣ`. -/
+/-- Canonical multiset of the `f` nonzero complex `f`-th roots of `c : ℂˣ`, constructed from
+Mathlib's `Polynomial.nthRoots f (c : ℂ)`. -/
 def nthRootMultiset (c : ℂˣ) (f : ℕ) (hf : 0 < f) : Multiset ℂˣ :=
-  (nthRootPoly c f).roots.pmap Units.mk0 fun _ hr => nthRootPoly_root_ne_zero c hf hr
+  (Polynomial.nthRoots f (c : ℂ)).pmap Units.mk0 fun _ hr => by
+    rintro rfl
+    exact c.ne_zero (by simpa [zero_pow hf.ne'] using ((Polynomial.mem_nthRoots hf).mp hr).symm)
 
 @[simp] theorem card_nthRootMultiset (c : ℂˣ) (f : ℕ) (hf : 0 < f) :
     (nthRootMultiset c f hf).card = f := by
-  unfold nthRootMultiset
-  rw [Multiset.card_pmap, ← (IsAlgClosed.splits (nthRootPoly c f)).natDegree_eq_card_roots,
-    nthRootPoly_natDegree c hf]
+  unfold nthRootMultiset Polynomial.nthRoots
+  rw [Multiset.card_pmap, ← (IsAlgClosed.splits (X ^ f - C (c : ℂ))).natDegree_eq_card_roots,
+    natDegree_X_pow_sub_C]
 
 theorem prod_one_sub_nthRootMultiset (c : ℂˣ) (f : ℕ) (hf : 0 < f) :
     ((nthRootMultiset c f hf).map fun α : ℂˣ => 1 - C (α : ℂ) * X).prod =
       1 - C (c : ℂ) * X ^ f := by
-  have hcards : (nthRootPoly c f).roots.card = (nthRootPoly c f).natDegree :=
-    (IsAlgClosed.splits (nthRootPoly c f)).natDegree_eq_card_roots.symm
-  have hfac : ((nthRootPoly c f).roots.map fun r : ℂ => X - C r).prod = nthRootPoly c f :=
-    prod_multiset_X_sub_C_of_monic_of_roots_card_eq (nthRootPoly_monic c hf) hcards
+  have hmonic : (X ^ f - C (c : ℂ)).Monic := monic_X_pow_sub_C (c : ℂ) hf.ne'
+  have hcards : (Polynomial.nthRoots f (c : ℂ)).card = (X ^ f - C (c : ℂ)).natDegree :=
+    (IsAlgClosed.splits (X ^ f - C (c : ℂ))).natDegree_eq_card_roots.symm
+  have hfac : ((Polynomial.nthRoots f (c : ℂ)).map fun r : ℂ => X - C r).prod =
+      X ^ f - C (c : ℂ) :=
+    prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic hcards
   have hmap :
       (nthRootMultiset c f hf).map (fun α : ℂˣ => 1 - C (α : ℂ) * X) =
-        (nthRootPoly c f).roots.map (fun r : ℂ => 1 - C r * X) := by
+        (Polynomial.nthRoots f (c : ℂ)).map (fun r : ℂ => 1 - C r * X) := by
     have haux : ∀ (s : Multiset ℂ) (hs : ∀ r ∈ s, r ≠ 0),
         (s.pmap Units.mk0 hs).map (fun α : ℂˣ => (1 - C (α : ℂ) * X : Polynomial ℂ)) =
           s.map (fun r : ℂ => (1 - C r * X : Polynomial ℂ)) := by
       intro s
       refine Multiset.induction_on s (fun _ => rfl) fun a t ih hs => ?_
       simp [ih]
-    exact haux _ fun _ hr => nthRootPoly_root_ne_zero c hf hr
+    exact haux _ _
   rw [hmap]
   apply Polynomial.funext
   intro z
@@ -120,19 +106,19 @@ theorem prod_one_sub_nthRootMultiset (c : ℂˣ) (f : ℕ) (hf : 0 < f) :
     simp [zero_pow hf.ne']
   · rw [eval_multiset_prod, Multiset.map_map]
     have hstep :
-        ((nthRootPoly c f).roots.map ((eval z) ∘ fun r : ℂ => 1 - C r * X)) =
-          (nthRootPoly c f).roots.map (fun r : ℂ => z * eval z⁻¹ (X - C r)) := by
+        ((Polynomial.nthRoots f (c : ℂ)).map ((eval z) ∘ fun r : ℂ => 1 - C r * X)) =
+          (Polynomial.nthRoots f (c : ℂ)).map (fun r : ℂ => z * eval z⁻¹ (X - C r)) := by
       refine Multiset.map_congr rfl fun r _ => ?_
       simp only [Function.comp_apply, eval_sub, eval_one, eval_mul, eval_C, eval_X]
       rw [mul_sub, mul_inv_cancel₀ hz, mul_comm z r]
     have hev_prod :
-        ((nthRootPoly c f).roots.map (fun r : ℂ => eval z⁻¹ (X - C r))).prod =
-          eval z⁻¹ (nthRootPoly c f) := by
+        ((Polynomial.nthRoots f (c : ℂ)).map (fun r : ℂ => eval z⁻¹ (X - C r))).prod =
+          eval z⁻¹ (X ^ f - C (c : ℂ)) := by
       conv_rhs => rw [← hfac, eval_multiset_prod, Multiset.map_map]
       rfl
     rw [hstep, Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate,
-      hcards, nthRootPoly_natDegree c hf, hev_prod]
-    simp only [nthRootPoly, eval_sub, eval_pow, eval_X, eval_C, inv_pow]
+      hcards, natDegree_X_pow_sub_C, hev_prod]
+    simp only [eval_sub, eval_pow, eval_X, eval_C, inv_pow]
     rw [mul_sub, mul_inv_cancel₀ (pow_ne_zero f hz), mul_comm (z ^ f) (c : ℂ)]
     simp
 
@@ -300,11 +286,11 @@ private theorem roots_eulerProd (m : Multiset ℂˣ) :
       mul_ne_zero hne1 (eulerProd_ne_zero s)
     rw [roots_mul hprod_ne, roots_one_sub_C_mul_X a, ih, Multiset.singleton_add]
 
-/-- Two rank-`n` Satake parameters are equal if and only if they have the same inverse local Euler
-polynomial. -/
-theorem ext_eulerPolynomial {n : ℕ} {a b : SatakeParameter n} :
-    a = b ↔ a.eulerPolynomial = b.eulerPolynomial := by
-  refine ⟨fun h => h ▸ rfl, fun h => Subtype.ext ?_⟩
+/-- Two rank-`n` Satake parameters have the same inverse local Euler polynomial if and only if they
+are equal. -/
+theorem eulerPolynomial_inj {n : ℕ} {a b : SatakeParameter n} :
+    a.eulerPolynomial = b.eulerPolynomial ↔ a = b := by
+  refine ⟨fun h => Subtype.ext ?_, fun h => h ▸ rfl⟩
   have hr : a.eulerPolynomial.roots = b.eulerPolynomial.roots := congrArg Polynomial.roots h
   unfold eulerPolynomial eigenvalues at hr
   rw [roots_eulerProd, roots_eulerProd] at hr
@@ -315,54 +301,15 @@ end SatakeParameter
 
 section GaloisInvariance
 
-private theorem relF_ringEquiv {L M : Type*} [Field L] [NumberField L] [Field M] [NumberField M]
-    (σ : L ≃+* M) (w : FinPlace M) :
-    w.relF σ.toRingHom = 1 := by
-  have h1 := FinPlace.f_eq (i := σ.toRingHom) (w := w) rfl
-  have h2 := FinPlace.f_eq (i := σ.symm.toRingHom) (w := w.comap σ.toRingHom) rfl
-  have hcomp : (w.comap σ.toRingHom).comap σ.symm.toRingHom = w := by
-    rw [← FinPlace.comap_comp]
-    have hid : σ.toRingHom.comp σ.symm.toRingHom = RingHom.id M :=
-      RingHom.ext σ.apply_symm_apply
-    rw [hid, FinPlace.comap_id]
-  rw [hcomp] at h2
-  have hpos : 0 < w.f := w.f_pos
-  have hmul : w.f * 1 = w.f * ((w.comap σ.toRingHom).relF σ.symm.toRingHom * w.relF σ.toRingHom) := by
-    calc
-      w.f * 1 = w.f := mul_one _
-      _ = (w.comap σ.toRingHom).f * w.relF σ.toRingHom := h1
-      _ = (w.f * (w.comap σ.toRingHom).relF σ.symm.toRingHom) * w.relF σ.toRingHom := by rw [h2]
-      _ = w.f * ((w.comap σ.toRingHom).relF σ.symm.toRingHom * w.relF σ.toRingHom) := mul_assoc ..
-  exact Nat.eq_one_of_mul_eq_one_left (Nat.eq_of_mul_eq_mul_left hpos hmul).symm
-
 private theorem mem_above_smul {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (e : F ≤ L) (v : FinPlace F)
     (σ : letI := incAlg e; Gal(L/F)) (w : FinPlace L) :
     letI := incAlg e
     σ • w ∈ Artin.above e v ↔ w ∈ Artin.above e v := by
   let := incAlg e
-  rw [Artin.mem_above, Artin.mem_above, FinPlace.smul_def, ← FinPlace.comap_comp]
-  have hcomm : (σ.symm : L →+* L).comp (inc e) = inc e := RingHom.ext σ.symm.commutes
-  rw [hcomm]
-
-private theorem relF_smul_eq {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
-    (e : F ≤ L)
-    (σ : letI := incAlg e; Gal(L/F)) (w : FinPlace L) :
-    letI := incAlg e
-    (σ • w).relF (inc e) = w.relF (inc e) := by
-  let := incAlg e
-  have hcomm : (σ.symm : L →+* L).comp (inc e) = inc e := RingHom.ext σ.symm.commutes
-  have hcomap : (σ • w).comap (inc e) = w.comap (inc e) := by
-    rw [FinPlace.smul_def, ← FinPlace.comap_comp, hcomm]
-  have hf_smul : (σ • w).f = w.f := by
-    have h1 := FinPlace.f_eq (i := σ.symm.toRingEquiv.toRingHom) (w := w) rfl
-    rw [relF_ringEquiv σ.symm.toRingEquiv w, mul_one] at h1
-    exact h1.symm
-  have hL := FinPlace.f_eq (i := inc e) (w := σ • w) hcomap
-  have hR := FinPlace.f_eq (i := inc e) (w := w) rfl
-  have hv_pos : 0 < (w.comap (inc e)).f := (w.comap (inc e)).f_pos
-  apply Nat.eq_of_mul_eq_mul_left hv_pos
-  rw [← hL, ← hR, hf_smul]
+  rw [Artin.mem_above, Artin.mem_above]
+  change (σ • w).comap (algebraMap F L) = v ↔ w.comap (algebraMap F L) = v
+  rw [FinPlace.comap_smul]
 
 /-- Galois invariance of unramified Hecke automorphic induction: for every `σ : Gal(L/F)`,
 `ψ` and `ψ.baseChange σ.toRingHom` have identical induced Satake parameters at every unramified
@@ -377,14 +324,13 @@ theorem SatakeParameter.induceUnramifiedHecke_baseChange_gal
     SatakeParameter.induceUnramifiedHecke e (ψ.baseChange σ.toRingHom) v hdeg
         (fun w hw =>
           have hmem : w.comap σ.toRingHom ∈ Artin.above e v := by
-            have hsw : σ.symm • w = w.comap σ.toRingHom := by
-              rw [FinPlace.smul_def]; rfl
+            have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
             rw [← hsw]
             exact (mem_above_smul e v σ.symm w).mpr hw
           (hψ _ hmem).baseChange rfl) =
       SatakeParameter.induceUnramifiedHecke e ψ v hdeg hψ := by
   let := incAlg e
-  rw [SatakeParameter.ext_eulerPolynomial,
+  rw [← SatakeParameter.eulerPolynomial_inj,
     SatakeParameter.eulerPolynomial_induceUnramifiedHecke,
     SatakeParameter.eulerPolynomial_induceUnramifiedHecke]
   refine Finset.prod_bij (fun w _ => w.comap σ.toRingHom) ?_ ?_ ?_ ?_
@@ -415,9 +361,10 @@ theorem SatakeParameter.induceUnramifiedHecke_baseChange_gal
     have hmem : w.comap σ.toRingHom ∈ Artin.above e v := by
       rw [← hsw]; exact (mem_above_smul e v σ.symm w).mpr hw
     have heul : (ψ.baseChange σ.toRingHom).euler w = ψ.euler (w.comap σ.toRingHom) := by
-      rw [(hψ _ hmem).euler_baseChange rfl, relF_ringEquiv σ.toRingEquiv w, pow_one]
+      rw [(hψ _ hmem).euler_baseChange rfl, FinPlace.relF_equiv σ.toRingEquiv w, pow_one]
     have hrelF : w.relF (inc e) = (w.comap σ.toRingHom).relF (inc e) := by
-      rw [← hsw, relF_smul_eq e σ.symm w]
+      rw [← hsw]
+      exact (FinPlace.relF_smul σ.symm w).symm
     rw [heul, hrelF]
 
 end GaloisInvariance
@@ -454,127 +401,37 @@ private theorem coeff_one_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
       coeff_zero_prod_one_sub_C_mul_X, mul_one, ih]
     ring
 
-private theorem sum_monoidHom_units_eq
-    {Q : Type*} [Group Q] [Fintype Q] (θ : Q →* (↥qbar)ˣ) :
-    (∑ q : Q, ((θ q : (↥qbar)ˣ) : qbar)) =
-      if θ = 1 then (Fintype.card Q : qbar) else 0 := by
-  split_ifs with h1
-  · subst h1
-    simp
-  · have hne : ∃ q₀ : Q, θ q₀ ≠ 1 := by
-      by_contra hall
-      simp only [not_exists, Decidable.not_not] at hall
-      exact h1 (MonoidHom.ext hall)
-    obtain ⟨q₀, hq₀⟩ := hne
-    have hmul :
-        (((θ q₀ : (↥qbar)ˣ) : qbar) - 1) *
-          (∑ q : Q, ((θ q : (↥qbar)ˣ) : qbar)) = 0 := by
-      rw [sub_mul, one_mul, Finset.mul_sum]
-      have hshift :
-          (∑ q : Q, ((θ q₀ : (↥qbar)ˣ) : qbar) * ((θ q : (↥qbar)ˣ) : qbar)) =
-            ∑ q : Q, ((θ q : (↥qbar)ˣ) : qbar) := by
-        have hstep : ∀ q : Q,
-            ((θ q₀ : (↥qbar)ˣ) : qbar) * ((θ q : (↥qbar)ˣ) : qbar) =
-              ((θ (q₀ * q) : (↥qbar)ˣ) : qbar) := fun q => by
-          rw [map_mul, Units.val_mul]
-        simp_rw [hstep]
-        exact Fintype.sum_equiv (Equiv.mulLeft q₀) _ _ fun _ => rfl
-      rw [hshift, sub_self]
-    have hc_ne : ((θ q₀ : (↥qbar)ˣ) : qbar) - 1 ≠ 0 := by
-      intro hsub
-      have hval : ((θ q₀ : (↥qbar)ˣ) : qbar) = 1 := sub_eq_zero.mp hsub
-      exact hq₀ (Units.ext hval)
-    exact (mul_eq_zero.mp hmul).resolve_left hc_ne
-
 private theorem exists_char_eq_of_pointwise_sum_eq
-    {G I : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+    {G I : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     [Fintype I] (α : I → CFT.Char G) (β : I → CFT.Char G) (i₀ : I)
     (hsum : ∀ g : G, ∑ i : I, (α i g : qbar) = ∑ i : I, (β i g : qbar)) :
     ∃ i : I, α i = β i₀ := by
-  let N : Subgroup G := (⨅ i : I, (α i).ker) ⊓ (⨅ i : I, (β i).ker)
-  have hN_norm : N.Normal := by
-    have h₁ : (⨅ i : I, (α i).ker).Normal := Subgroup.normal_iInf_normal fun _ => inferInstance
-    have h₂ : (⨅ i : I, (β i).ker).Normal := Subgroup.normal_iInf_normal fun _ => inferInstance
-    infer_instance
-  have hN_open : IsOpen (N : Set G) := by
-    have hset : (N : Set G) =
-        (⋂ i : I, ((α i).ker : Set G)) ∩ (⋂ i : I, ((β i).ker : Set G)) := by
-      ext g; simp [N]
-    rw [hset]
-    exact (isOpen_iInter_of_finite fun i => (α i).isOpen_ker).inter
-      (isOpen_iInter_of_finite fun i => (β i).isOpen_ker)
-  have _ : DiscreteTopology (G ⧸ N) := QuotientGroup.discreteTopology_iff.mpr hN_open
-  have _ : Finite (G ⧸ N) := finite_of_compact_of_discrete
-  let _ : Fintype (G ⧸ N) := Fintype.ofFinite (G ⧸ N)
-  let φ₁ : I → (G ⧸ N) →* (↥qbar)ˣ := fun i =>
-    QuotientGroup.lift N (α i).toUnits fun g hg => by
-      have hmem : g ∈ (α i).ker := (Subgroup.mem_iInf.mp hg.1) i
-      exact (CFT.Char.ker_toUnits (α i)) ▸ hmem
-  let φ₂ : I → (G ⧸ N) →* (↥qbar)ˣ := fun i =>
-    QuotientGroup.lift N (β i).toUnits fun g hg => by
-      have hmem : g ∈ (β i).ker := (Subgroup.mem_iInf.mp hg.2) i
-      exact (CFT.Char.ker_toUnits (β i)) ▸ hmem
-  have hQ_sum : ∀ q : G ⧸ N,
-      (∑ i : I, ((φ₁ i q : (↥qbar)ˣ) : qbar)) =
-        ∑ i : I, ((φ₂ i q : (↥qbar)ˣ) : qbar) := by
-    intro q
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N q
-    exact hsum g
-  let pairHom (θ η : (G ⧸ N) →* (↥qbar)ˣ) : (G ⧸ N) →* (↥qbar)ˣ :=
-    MonoidHom.mk' (fun q => θ q * (η q)⁻¹) fun a b => by
-      rw [map_mul, map_mul, mul_comm (η a) (η b), mul_inv_rev]
-      exact mul_mul_mul_comm (θ a) (θ b) (η a)⁻¹ (η b)⁻¹
-  have hinner :
-      (∑ i : I, ∑ q : G ⧸ N, ((pairHom (φ₁ i) (φ₂ i₀) q : (↥qbar)ˣ) : qbar)) =
-        ∑ i : I, ∑ q : G ⧸ N, ((pairHom (φ₂ i) (φ₂ i₀) q : (↥qbar)ˣ) : qbar) := by
-    rw [Finset.sum_comm]
-    conv_rhs => rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    simp only [pairHom, MonoidHom.mk'_apply, Units.val_mul]
-    rw [← Finset.sum_mul, ← Finset.sum_mul, hQ_sum q]
-  simp_rw [sum_monoidHom_units_eq] at hinner
-  have hrhs_nat :
-      (∑ i : I, if pairHom (φ₂ i) (φ₂ i₀) = 1 then (Fintype.card (G ⧸ N) : qbar) else 0) =
-        ((∑ i : I, if pairHom (φ₂ i) (φ₂ i₀) = 1 then Fintype.card (G ⧸ N) else 0 : ℕ) : qbar) := by
-    rw [Nat.cast_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    split_ifs <;> simp
-  have hi₀_eq : pairHom (φ₂ i₀) (φ₂ i₀) = 1 := by
-    ext q
-    simp [pairHom]
-  have hQ_pos : 0 < Fintype.card (G ⧸ N) := Fintype.card_pos_iff.mpr ⟨1⟩
-  have hnat_pos :
-      0 < (∑ i : I, if pairHom (φ₂ i) (φ₂ i₀) = 1 then Fintype.card (G ⧸ N) else 0 : ℕ) := by
-    let fNat : I → ℕ := fun i =>
-      if pairHom (φ₂ i) (φ₂ i₀) = 1 then Fintype.card (G ⧸ N) else 0
-    have hle : fNat i₀ ≤ ∑ i : I, fNat i :=
-      Finset.single_le_sum (f := fNat) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i₀)
-    dsimp only [fNat] at hle
-    simp only [hi₀_eq, ↓reduceIte] at hle
-    exact lt_of_lt_of_le hQ_pos hle
-  have hrhs_ne :
-      (∑ i : I, if pairHom (φ₂ i) (φ₂ i₀) = 1 then (Fintype.card (G ⧸ N) : qbar) else 0) ≠ 0 := by
-    rw [hrhs_nat]
-    exact Nat.cast_ne_zero.mpr hnat_pos.ne'
-  rw [← hinner] at hrhs_ne
-  have hex : ∃ i : I, pairHom (φ₁ i) (φ₂ i₀) = 1 := by
-    by_contra hnone
-    simp only [not_exists] at hnone
-    have hzero :
-        (∑ i : I, if pairHom (φ₁ i) (φ₂ i₀) = 1 then (Fintype.card (G ⧸ N) : qbar) else 0) = 0 :=
-      Finset.sum_eq_zero fun i _ => by simp [hnone i]
-    exact hrhs_ne hzero
-  obtain ⟨i, hi⟩ := hex
-  refine ⟨i, ?_⟩
-  ext g
-  have hq : pairHom (φ₁ i) (φ₂ i₀) (QuotientGroup.mk' N g) = 1 := by
-    rw [hi]; rfl
-  have hmul_one : φ₁ i (QuotientGroup.mk' N g) * (φ₂ i₀ (QuotientGroup.mk' N g))⁻¹ = 1 := hq
-  have hu_eq : φ₁ i (QuotientGroup.mk' N g) = φ₂ i₀ (QuotientGroup.mk' N g) :=
-    mul_inv_eq_one.mp hmul_one
-  have h₁_app : ((φ₁ i (QuotientGroup.mk' N g) : (↥qbar)ˣ) : qbar) = α i g := rfl
-  have h₂_app : ((φ₂ i₀ (QuotientGroup.mk' N g) : (↥qbar)ˣ) : qbar) = β i₀ g := rfl
-  exact congrArg Subtype.val (h₁_app.symm.trans ((congrArg Units.val hu_eq).trans h₂_app))
+  have hfun : (∑ i : I, (α i).toArtin.character) = ∑ i : I, (β i).toArtin.character := by
+    ext g
+    rw [Finset.sum_apply, Finset.sum_apply]
+    simp only [CFT.Char.toArtin_character]
+    exact_mod_cast hsum g
+  have hpair_qbar := congrArg ((β i₀).toArtin.pairing) hfun
+  simp only [map_sum, Artin.pairing_character] at hpair_qbar
+  rw [← Nat.cast_sum, ← Nat.cast_sum] at hpair_qbar
+  have hpair :
+      ∑ i : I, (β i₀).toArtin.pair (α i).toArtin =
+        ∑ i : I, (β i₀).toArtin.pair (β i).toArtin :=
+    Nat.cast_injective hpair_qbar
+  have hrhs_pos : 0 < ∑ i : I, (β i₀).toArtin.pair (β i).toArtin := by
+    have hle : (β i₀).toArtin.pair (β i₀).toArtin ≤
+        ∑ i : I, (β i₀).toArtin.pair (β i).toArtin :=
+      Finset.single_le_sum (f := fun i : I => (β i₀).toArtin.pair (β i).toArtin)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ i₀)
+    have h1 : (β i₀).toArtin.pair (β i₀).toArtin = 1 := by simp [CFT.Char.pair_toArtin]
+    rw [h1] at hle
+    exact Nat.lt_of_lt_of_le Nat.zero_lt_one hle
+  rw [← hpair] at hrhs_pos
+  obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hrhs_pos.ne'
+  rw [CFT.Char.pair_toArtin] at hi
+  split_ifs at hi with heq
+  · exact ⟨i, heq.symm⟩
+  · exact (hi rfl).elim
 
 private theorem above_unramified_relF_sum
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
@@ -649,7 +506,8 @@ private theorem sum_gal_euler_eq_of_degree_one
     exact (mem_above_smul e v σ.symm w).mpr hw_mem
   have hΦ_relF : ∀ σ : Gal(L/F), (Φ σ).relF (inc e) = 1 := fun σ => by
     have hsw : σ.symm • w = Φ σ := rfl
-    rw [← hsw, relF_smul_eq e σ.symm w, hw_relF1]
+    rw [← hsw]
+    exact (FinPlace.relF_smul σ.symm w).trans hw_relF1
   have hΦ_surj : ∀ u ∈ Artin.above e v, ∃ g : Gal(L/F), Φ g = u := by
     intro u hu_mem
     have hu_comap : (Place.fin u).comap (algebraMap F L) = (Place.fin w).comap (algebraMap F L) := by
@@ -692,7 +550,7 @@ private theorem sum_gal_euler_eq_of_degree_one
     refine Finset.prod_congr rfl fun σ _ => ?_
     rw [hΦ_relF σ, pow_one]
     have heul : (ψ.baseChange σ.toRingHom).euler w = ψ.euler (Φ σ) := by
-      rw [(hψ (Φ σ) (hΦ_mem σ)).euler_baseChange rfl, relF_ringEquiv σ.toRingEquiv w, pow_one]
+      rw [(hψ (Φ σ) (hΦ_mem σ)).euler_baseChange rfl, FinPlace.relF_equiv σ.toRingEquiv w, pow_one]
     rw [heul]
   rw [hrewrite ψ₁ hψ₁, hrewrite ψ₂ hψ₂] at hpoly
   have hcoeff := congrArg (fun p : Polynomial ℂ => - p.coeff 1) hpoly
@@ -701,7 +559,8 @@ private theorem sum_gal_euler_eq_of_degree_one
   rw [map_sum, map_sum]
   exact hcoeff
 
-/-- **Unconditional Arthur–Clozel / Labesse–Langlands Automorphic-Induction Descent-Fiber Theorem**:
+/-- **Unconditional Galois Automorphic-Induction Descent-Fiber Theorem**
+(Hecke-character case, at the level of unramified Satake parameters):
 for any finite Galois extension `e : F ≤ L` and any finite-order Hecke characters
 `ψ₁, ψ₂ : CFT.Hecke L`, if `ψ₁` and `ψ₂` induce the same unramified Satake parameters above all but
 finitely many rational primes (`∀ᶠ p : Nat.Primes in cofinite`), then
@@ -727,7 +586,6 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
   have : Local.FrobeniusDensity := Local.FrobeniusDensity.assemblyStep
   let α : Gal(L/F) → CFT.GalChar L := fun σ => (ψ₁.baseChange σ.toRingHom).galois
   let β : Gal(L/F) → CFT.GalChar L := fun σ => (ψ₂.baseChange σ.toRingHom).galois
-  let β₀ : CFT.GalChar L := ψ₂.galois
   have hunram₁ : ∀ᶠ p : Nat.Primes in cofinite,
       ∀ ι : qbar →+* Local.Qpbar p, ψ₁.Unramified (Local.finPlace L ι) :=
     CFT.eventually_finPlace.mp ψ₁.eventually_unramified
@@ -764,9 +622,6 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
         CFT.FrobMatch (β σ) (ψ₂.baseChange σ.toRingHom) ι :=
     Filter.eventually_all.mpr fun σ =>
       CFT.match_iff_frobMatch.mp (CFT.Hecke.match_galois (ψ₂.baseChange σ.toRingHom))
-  have hmatch₀ : ∀ᶠ p : Nat.Primes in cofinite,
-      ∀ ι : qbar →+* Local.Qpbar p, CFT.FrobMatch β₀ ψ₂ ι :=
-    CFT.match_iff_frobMatch.mp (CFT.Hecke.match_galois ψ₂)
   let P : Nat.Primes → Prop := fun p =>
     (∀ w : FinPlace L, w.resPrime = p → w.e = 1) ∧
     (∀ w : FinPlace L, w.resPrime = p → ψ₁.Unramified w) ∧
@@ -775,7 +630,6 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
       CFT.FrobMatch (α σ) (ψ₁.baseChange σ.toRingHom) ι) ∧
     (∀ (σ : Gal(L/F)) (ι : qbar →+* Local.Qpbar p),
       CFT.FrobMatch (β σ) (ψ₂.baseChange σ.toRingHom) ι) ∧
-    (∀ ι : qbar →+* Local.Qpbar p, CFT.FrobMatch β₀ ψ₂ ι) ∧
     (∀ (v : FinPlace F), v.resPrime = p →
       ∀ (hdeg : ∑ w ∈ Artin.above e v, w.relF (inc e) = Module.finrank F L)
         (h₁ : ∀ w ∈ Artin.above e v, ψ₁.Unramified w)
@@ -783,23 +637,21 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
         SatakeParameter.induceUnramifiedHecke e ψ₁ v hdeg h₁ =
           SatakeParameter.induceUnramifiedHecke e ψ₂ v hdeg h₂)
   have hP : ∀ᶠ p : Nat.Primes in cofinite, P p := by
-    filter_upwards [hinert_L, hunram₁_p, hunram₂_p, hmatch₁, hmatch₂, hmatch₀, heq] with
-      p h1 h2 h3 h4 h5 h6 h7
-    exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
+    filter_upwards [hinert_L, hunram₁_p, hunram₂_p, hmatch₁, hmatch₂, heq] with
+      p h1 h2 h3 h4 h5 h6
+    exact ⟨h1, h2, h3, h4, h5, h6⟩
   have hpointwise : ∀ τ : GK L,
-      (∑ σ : Gal(L/F), (α σ τ : qbar) = ∑ σ : Gal(L/F), (β σ τ : qbar)) ∧
-        (β 1 τ : qbar) = (β₀ τ : qbar) := by
+      ∑ σ : Gal(L/F), (α σ τ : qbar) = ∑ σ : Gal(L/F), (β σ τ : qbar) := by
     intro τ
-    let U : Subgroup (GK L) :=
-      ((⨅ σ : Gal(L/F), (α σ).ker) ⊓ (⨅ σ : Gal(L/F), (β σ).ker)) ⊓ β₀.ker
+    let U : Subgroup (GK L) := (⨅ σ : Gal(L/F), (α σ).ker) ⊓ (⨅ σ : Gal(L/F), (β σ).ker)
     have hU_open : IsOpen (U : Set (GK L)) := by
       have hset : (U : Set (GK L)) =
-          ((⋂ σ : Gal(L/F), ((α σ).ker : Set (GK L))) ∩
-            (⋂ σ : Gal(L/F), ((β σ).ker : Set (GK L)))) ∩ (β₀.ker : Set (GK L)) := by
+          (⋂ σ : Gal(L/F), ((α σ).ker : Set (GK L))) ∩
+            (⋂ σ : Gal(L/F), ((β σ).ker : Set (GK L))) := by
         ext g; simp [U]
       rw [hset]
-      exact ((isOpen_iInter_of_finite fun σ => (α σ).isOpen_ker).inter
-        (isOpen_iInter_of_finite fun σ => (β σ).isOpen_ker)).inter β₀.isOpen_ker
+      exact (isOpen_iInter_of_finite fun σ => (α σ).isOpen_ker).inter
+        (isOpen_iInter_of_finite fun σ => (β σ).isOpen_ker)
     let W : Set (GK L) := {g : GK L | g * τ ∈ U}
     have hW_open : IsOpen W := by
       change IsOpen ((fun g : GK L => g * τ) ⁻¹' (U : Set (GK L)))
@@ -832,7 +684,7 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
       apply hpP.2.2.1 u
       apply Subtype.ext
       rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu, hv_p]
-    have hSatEq := hpP.2.2.2.2.2.2 v hv_p (above_unramified_relF_sum e v hunram_v) h₁_v h₂_v
+    have hSatEq := hpP.2.2.2.2.2 v hv_p (above_unramified_relF_sum e v hunram_v) h₁_v h₂_v
     have hsum_eul :=
       sum_gal_euler_eq_of_degree_one e ψ₁ ψ₂ hw_deg hunram_v h₁_v h₂_v hSatEq
     obtain ⟨s, hs, hgs⟩ := (Local.isGeoFrobK_iff L ι).mp hgFrob
@@ -856,32 +708,22 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
         have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
         rw [← hsw]; exact (mem_above_smul e v σ.symm w).mpr hw_mem
       exact heval_char (α σ) (ψ₁.baseChange σ.toRingHom) ((h₁_v _ hm).baseChange rfl)
-        (hpP.2.2.2.1 σ ι) ((Subgroup.mem_iInf.mp hgW.1.1) σ)
+        (hpP.2.2.2.1 σ ι) ((Subgroup.mem_iInf.mp hgW.1) σ)
     have hβ_val : ∀ σ : Gal(L/F), (β σ τ : qbar) = (ψ₂.baseChange σ.toRingHom).euler w := by
       intro σ
       have hm : w.comap σ.toRingHom ∈ Artin.above e v := by
         have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
         rw [← hsw]; exact (mem_above_smul e v σ.symm w).mpr hw_mem
       exact heval_char (β σ) (ψ₂.baseChange σ.toRingHom) ((h₂_v _ hm).baseChange rfl)
-        (hpP.2.2.2.2.1 σ ι) ((Subgroup.mem_iInf.mp hgW.1.2) σ)
-    have hβ₀_val : (β₀ τ : qbar) = ψ₂.euler w :=
-      heval_char β₀ ψ₂ (h₂_v w hw_mem) (hpP.2.2.2.2.2.1 ι) hgW.2
-    refine ⟨?_, ?_⟩
-    · simp_rw [hα_val, hβ_val]
-      exact hsum_eul
-    · rw [hβ_val 1, hβ₀_val]
-      have hid : (1 : Gal(L/F)).toRingHom = RingHom.id L := by ext x; rfl
-      have hcomap_id : w.comap (1 : Gal(L/F)).toRingHom = w := by
-        rw [hid, FinPlace.comap_id]
-      have hm1 : w.comap (1 : Gal(L/F)).toRingHom ∈ Artin.above e v := by
-        rw [hcomap_id]; exact hw_mem
-      rw [(h₂_v _ hm1).euler_baseChange rfl, relF_ringEquiv (1 : Gal(L/F)).toRingEquiv w,
-        pow_one, hcomap_id]
+        (hpP.2.2.2.2.1 σ ι) ((Subgroup.mem_iInf.mp hgW.2) σ)
+    simp_rw [hα_val, hβ_val]
+    exact hsum_eul
   obtain ⟨σ, hσ_eq⟩ :=
-    exists_char_eq_of_pointwise_sum_eq α β (1 : Gal(L/F)) (fun τ => (hpointwise τ).1)
-  have hβ1 : β 1 = β₀ := by
-    ext τ
-    simpa using (hpointwise τ).2
+    exists_char_eq_of_pointwise_sum_eq α β (1 : Gal(L/F)) hpointwise
+  have hβ1 : β 1 = ψ₂.galois := by
+    dsimp only [β]
+    have hid : (1 : Gal(L/F)).toRingHom = RingHom.id L := RingHom.ext fun _ => rfl
+    rw [hid, CFT.Hecke.baseChange_id]
   rw [hβ1] at hσ_eq
   exact ⟨σ, (CFT.heckeEquiv.symm.injective hσ_eq).symm⟩
 
