@@ -283,7 +283,6 @@ theorem six_class_finset_le_twenty_six
 
 end SWSixFiniteFM
 
-#print axioms SWSixFiniteFM.six_class_finset_le_twenty_six
 
 
 
@@ -365,7 +364,6 @@ theorem two_distance_finset_ratio_above_two_le_thirty
   · right
     rw [h,inv_mul_cancel₀ lpos.ne']
 
-#print axioms two_distance_finset_ratio_above_two_le_thirty
 end SWSixFiniteFM
 
 end TruthMines.FewDistances.FiniteRatio

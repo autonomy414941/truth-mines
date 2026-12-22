@@ -81,7 +81,6 @@ theorem cube_chart_exact_sup_norm
     rwa [←div_eq_inv_mul,div_le_one mp] at G
   · exact max_le (outer p).1 (max_le (outer p).2.1 (outer p).2.2)
 
-#print axioms cube_chart_exact_sup_norm
 
 theorem eight_equilateral_cube_and_sup_norm
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -175,8 +174,6 @@ theorem three_dimensional_equilateral_card_le_eight
   rw [map_sub,X]
   convert K using 2 <;> abel
 
-#print axioms eight_equilateral_cube_and_sup_norm
-#print axioms three_dimensional_equilateral_card_le_eight
 
 def flatTuple (p : Point3) : Fin 3 → ℝ := ![p.1,p.2.1,p.2.2]
 theorem flatTuple_injective : Function.Injective flatTuple := by
@@ -266,7 +263,6 @@ theorem eight_long_classes_are_singletons
     exact (Fintype.card_congr iso).trans (by decide)
   simp [one]
 
-#print axioms eight_long_classes_are_singletons
 
 end SWCube8
 end TruthMines.FewDistances.LargeRatio

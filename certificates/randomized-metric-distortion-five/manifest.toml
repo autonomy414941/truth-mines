@@ -1,0 +1,77 @@
+schema_version = 1
+family = "randomized-metric-distortion-five"
+description = "Sharp randomized metric distortion for five candidates with full rankings."
+
+[[claims]]
+id = "five-mixed"
+summary = "Certify the mixed systems of Five.Certificate by exhaustive ranking and ray enumeration and exact bisection proofs at 1329/2500."
+tier = "heavy"
+lean_reduction = ["TruthMines.MetricVoting.Five.Sharp"]
+
+[[claims.inputs]]
+path = "catalogue.hpp"
+sha256 = "6dc32b7fc7ff029c21a96060ef3c883d573e8a8183ab488f6f315f9d9d2962ce"
+
+[[claims.inputs]]
+path = "search.cpp"
+sha256 = "2f770a9f894b7b18bff130c1531e41f170c23fd6bafb18e82c89cc33ef674a5a"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "4e6d5c261402571d006c71d74b0f12eac9233f27d23c793614a0dd178648ef01"
+
+[[claims.inputs]]
+path = "run.py"
+sha256 = "093fc61840e3d0531126d57192790ec8677ab9df3059381c82aa0a7541f48801"
+
+[[claims.build]]
+name = "compile-search"
+argv = ["g++", "-std=c++20", "-O3", "-ffp-contract=off", "-D_GLIBCXX_ASSERTIONS", "{family_dir}/search.cpp", "-o", "{build_dir}/search"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "compile-verifier"
+argv = ["g++", "-std=c++20", "-O3", "-fsanitize=undefined", "-fno-sanitize-recover=all", "-D_GLIBCXX_ASSERTIONS", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "reject-wrong-winner"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/run.py", "{build_dir}/search", "{build_dir}/verify", "wrong-winner"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["positive diagonal"]
+
+[[claims.checks]]
+name = "reject-premature-leaf"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/run.py", "{build_dir}/search", "{build_dir}/verify", "premature-leaf"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["cross term failed"]
+
+[[claims.checks]]
+name = "reject-inconsistent-index"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/run.py", "{build_dir}/search", "{build_dir}/verify", "reused-id"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["inconsistent vertex reference"]
+
+[[claims.checks]]
+name = "reject-missing-child"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/run.py", "{build_dir}/search", "{build_dir}/verify", "missing-child"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["truncated certificate"]
+
+[[claims.checks]]
+name = "all-five-candidate-systems"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/run.py", "{build_dir}/search", "{build_dir}/verify", "full"]
+timeout_seconds = 21600
+expect_stdout_contains = [
+  "980508 supports, 28038973 tests",
+  "Verified five-candidate mixed systems at 1329/2500",
+]

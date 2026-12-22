@@ -13,11 +13,64 @@ set_option autoImplicit false
 
 namespace TruthMines.RadoBoundedness.Lower14.Window
 
-set_option Elab.async false in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
+-- The empty clause is record 51,282. Each command checks at most
+-- 1,000 records under the default budget. Finish requires the empty clause.
+replay_five_window_init "five-window.rup"
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+replay_five_window_step 1000
+
 private theorem noModel : Model → False :=
-  replay_five_window "five-window.rup"
+  replay_five_window_finish
 
 /-- Every red set avoiding the equation leaves a five-term progression blue. -/
 theorem exists_five_avoiding_red (red : ℕ → Prop)

@@ -1,4 +1,5 @@
 import TruthMines.FanSubfieldObstruction.GlynnSplit.Checks
+import TruthMines.FanSubfieldObstruction.GlynnPackedPencil
 import TruthMines.FanSubfieldObstruction.NrcTangentChart
 import TruthMines.FanSubfieldObstruction.NrcTangentRankCertificate
 
@@ -14,29 +15,73 @@ parameter in every field extension.
 
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
-open Finset Matrix GlynnPacked GlynnBoundary GlynnSplitInputs TruthMines.ArcMatrixKernelRigidity
+open Finset Matrix GlynnPacked GlynnBoundary GlynnSplitInputs
+  TruthMines.ArcMatrixKernelRigidity
 open TangentRankCertificate (raw)
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+private def m77 : Nat := (1 <<< 77) - 1
+
+private def unpackNat (w : Nat) : NatRow :=
+  (w, w >>> 77, w >>> 154, w >>> 231)
+
+private def basisRowNat (d : Nat) : NatRow :=
+  (GlynnPackedBasisData.rowOne d, GlynnPackedBasisData.rowTwo d, 0, 0)
+
+private def checkRawRow (b : Bool) (s : Nat) : Bool :=
+  let p := GlynnMinorData.pivot s % 10
+  let lhs := unpackNat (GlynnSplitWords.compact
+    (if b then TangentRankData.linearRows else TangentRankData.constantRows) s)
+  let rhs := productWRange m77
+    (fun j => TangentData.slopes (20 * (GlynnIncidenceData.extensions (6 * s + j) % 252) + 2 * p + b.toNat) % 9)
+    (fun j => basisRowNat (GlynnIncidenceData.extensions (6 * s + j) % 252)) 0 6
+  eqRowW m77 lhs rhs
+
+private theorem check_raw_false : allRange 0 210 (checkRawRow false) = true := rfl
+private theorem check_raw_true : allRange 0 210 (checkRawRow true) = true := rfl
 
 private theorem raw_packed : ∀ b (s : Fin 210),
     TangentRankCertificate.packed b s.castSucc =
       product (fun j : Fin 6 => tangentSlope (extn s j) (pivotLabel s) b)
         (fun j => packedBasis (extn s j)) := by
-  intro b
-  cases b <;> check_rows
-
-private theorem basis_read : ∀ d k, read (packedBasis d) k = basisEntry d k := by
-  check_rows
+  intro b s
+  have hchk : checkRawRow b s.val = true := by
+    cases b
+    · simpa only [Nat.zero_add] using allRange_sound check_raw_false s.val s.isLt
+    · simpa only [Nat.zero_add] using allRange_sound check_raw_true s.val s.isLt
+  have heq := ofNatRow_eq_of_eqRowW _ _ hchk
+  have hprod : ofNatRow 77 (productWRange m77
+      (fun j => TangentData.slopes (20 * (GlynnIncidenceData.extensions (6 * s.val + j) % 252) +
+        2 * (GlynnMinorData.pivot s.val % 10) + b.toNat) % 9)
+      (fun j => basisRowNat (GlynnIncidenceData.extensions (6 * s.val + j) % 252)) 0 6) =
+      product (fun j : Fin 6 => tangentSlope (extn s j) (pivotLabel s) b)
+        (fun j => packedBasis (extn s j)) := by
+    refine ofNatRow_productWRange (by omega) _ _ (fun j => ?_) _ _ (fun _ => rfl)
+    simp only [tangentSlope, extn, pivotLabel, fin9ToF9_eq_f9OfNat]
+    rfl
+  exact heq.trans hprod
 
 private theorem raw_eq (b : Bool) (s : Fin 210) (k : Fin 77) :
     raw b s.castSucc k = ∑ j : Fin 6, tangentSlope (extn s j) (pivotLabel s) b *
       basisEntry (extn s j) k := by
-  simp only [raw, raw_packed, read_product, basis_read]
+  simp only [raw, raw_packed, read_product, read_basis]
 
 private theorem last_row : ∀ b k,
-    raw b (Fin.last 210) k = if b then 0 else basisEntry 177 k := by decide +kernel
+    raw b (Fin.last 210) k = if b then 0 else basisEntry 177 k := by
+  intro b k
+  rw [raw, ← read_basis]
+  cases b
+  · have heq : eqRowW m77
+        (unpackNat (GlynnSplitWords.compact TangentRankData.constantRows 210))
+        (basisRowNat 177) = true := rfl
+    exact congrArg (fun r => read r k) (ofNatRow_eq_of_eqRowW _ _ heq)
+  · have heq : eqRowW m77
+        (unpackNat (GlynnSplitWords.compact TangentRankData.linearRows 210))
+        (0, 0, 0, 0) = true := rfl
+    have h0 : read (ofNatRow 77 (0, 0, 0, 0)) k = 0 := by
+      unfold GlynnPacked.read trit ofNatRow
+      simp only [BitVec.getLsbD_ofNat, Nat.zero_testBit, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+      rfl
+    exact (congrArg (fun r => read r k) (ofNatRow_eq_of_eqRowW _ _ heq)).trans h0
 
 variable {K : Type*} [Field K]
 

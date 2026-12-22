@@ -200,189 +200,96 @@ end SWSixFiniteFM
 
 open scoped BigOperators
 namespace SWSixFiniteFM
-set_option maxHeartbeats 1800000 in
+
+private theorem direction_cramer (i j : Fin 7) (x : Fin 4 → ℝ)
+    (h0 : ∑ k, x k = 0)
+    (ha : ∑ k, (coeff i k : ℝ) * x k = 0)
+    (hb : ∑ k, (coeff j k : ℝ) * x k = 0) (p k : Fin 4) :
+    (direction i j p : ℝ) * x k = (direction i j k : ℝ) * x p := by
+  rw [Fin.sum_univ_four] at h0 ha hb
+  have d0 : (direction i j 0 : ℝ) =
+      ((coeff i 2 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 2 : ℝ)) -
+      ((coeff i 1 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 1 : ℝ)) +
+      ((coeff i 1 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 1 : ℝ)) := by
+    simp [direction, minorRow, cross3]
+  have d1 : (direction i j 1 : ℝ) =
+      -((coeff i 2 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 2 : ℝ)) +
+      ((coeff i 0 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 0 : ℝ)) -
+      ((coeff i 0 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 0 : ℝ)) := by
+    simp [direction, minorRow, cross3]; ring
+  have d2 : (direction i j 2 : ℝ) =
+      ((coeff i 1 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 1 : ℝ)) -
+      ((coeff i 0 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 0 : ℝ)) +
+      ((coeff i 0 : ℝ) * (coeff j 1 : ℝ) - (coeff i 1 : ℝ) * (coeff j 0 : ℝ)) := by
+    simp [direction, minorRow, cross3]
+  have d3 : (direction i j 3 : ℝ) =
+      -((coeff i 1 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 1 : ℝ)) +
+      ((coeff i 0 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 0 : ℝ)) -
+      ((coeff i 0 : ℝ) * (coeff j 1 : ℝ) - (coeff i 1 : ℝ) * (coeff j 0 : ℝ)) := by
+    simp [direction, minorRow, cross3]; ring
+  fin_cases p <;> fin_cases k <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  · rw [d0, d1]
+    linear_combination
+      ((coeff i 2 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 2 : ℝ)) * h0 +
+      ((coeff j 2 : ℝ) - (coeff j 3 : ℝ)) * ha + ((coeff i 3 : ℝ) - (coeff i 2 : ℝ)) * hb
+  · rw [d0, d2]
+    linear_combination
+      -((coeff i 1 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 1 : ℝ)) * h0 -
+      ((coeff j 1 : ℝ) - (coeff j 3 : ℝ)) * ha - ((coeff i 3 : ℝ) - (coeff i 1 : ℝ)) * hb
+  · rw [d0, d3]
+    linear_combination
+      ((coeff i 1 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 1 : ℝ)) * h0 +
+      ((coeff j 1 : ℝ) - (coeff j 2 : ℝ)) * ha + ((coeff i 2 : ℝ) - (coeff i 1 : ℝ)) * hb
+  · rw [d1, d0]
+    linear_combination
+      -((coeff i 2 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 2 : ℝ)) * h0 -
+      ((coeff j 2 : ℝ) - (coeff j 3 : ℝ)) * ha - ((coeff i 3 : ℝ) - (coeff i 2 : ℝ)) * hb
+  · rw [d1, d2]
+    linear_combination
+      ((coeff i 0 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 0 : ℝ)) * h0 +
+      ((coeff j 0 : ℝ) - (coeff j 3 : ℝ)) * ha + ((coeff i 3 : ℝ) - (coeff i 0 : ℝ)) * hb
+  · rw [d1, d3]
+    linear_combination
+      -((coeff i 0 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 0 : ℝ)) * h0 -
+      ((coeff j 0 : ℝ) - (coeff j 2 : ℝ)) * ha - ((coeff i 2 : ℝ) - (coeff i 0 : ℝ)) * hb
+  · rw [d2, d0]
+    linear_combination
+      ((coeff i 1 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 1 : ℝ)) * h0 +
+      ((coeff j 1 : ℝ) - (coeff j 3 : ℝ)) * ha + ((coeff i 3 : ℝ) - (coeff i 1 : ℝ)) * hb
+  · rw [d2, d1]
+    linear_combination
+      -((coeff i 0 : ℝ) * (coeff j 3 : ℝ) - (coeff i 3 : ℝ) * (coeff j 0 : ℝ)) * h0 -
+      ((coeff j 0 : ℝ) - (coeff j 3 : ℝ)) * ha - ((coeff i 3 : ℝ) - (coeff i 0 : ℝ)) * hb
+  · rw [d2, d3]
+    linear_combination
+      ((coeff i 0 : ℝ) * (coeff j 1 : ℝ) - (coeff i 1 : ℝ) * (coeff j 0 : ℝ)) * h0 +
+      ((coeff j 0 : ℝ) - (coeff j 1 : ℝ)) * ha + ((coeff i 1 : ℝ) - (coeff i 0 : ℝ)) * hb
+  · rw [d3, d0]
+    linear_combination
+      -((coeff i 1 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 1 : ℝ)) * h0 -
+      ((coeff j 1 : ℝ) - (coeff j 2 : ℝ)) * ha - ((coeff i 2 : ℝ) - (coeff i 1 : ℝ)) * hb
+  · rw [d3, d1]
+    linear_combination
+      ((coeff i 0 : ℝ) * (coeff j 2 : ℝ) - (coeff i 2 : ℝ) * (coeff j 0 : ℝ)) * h0 +
+      ((coeff j 0 : ℝ) - (coeff j 2 : ℝ)) * ha + ((coeff i 2 : ℝ) - (coeff i 0 : ℝ)) * hb
+  · rw [d3, d2]
+    linear_combination
+      -((coeff i 0 : ℝ) * (coeff j 1 : ℝ) - (coeff i 1 : ℝ) * (coeff j 0 : ℝ)) * h0 -
+      ((coeff j 0 : ℝ) - (coeff j 1 : ℝ)) * ha - ((coeff i 1 : ℝ) - (coeff i 0 : ℝ)) * hb
+
+private theorem direction_exists_nonzero :
+    ∀ i j : Fin 7, i ≠ j → ∃ p : Fin 4, direction i j p ≠ 0 := by decide
 
 theorem direction_param (i j : Fin 7) (ij : i ≠ j) (x : Fin 4 → ℝ)
     (h0 : ∑ k, x k = 0)
     (ha : ∑ k, (coeff i k : ℝ) * x k = 0)
     (hb : ∑ k, (coeff j k : ℝ) * x k = 0) :
     ∃ t : ℝ, ∀ k, x k = t * (direction i j k : ℝ) := by
-  fin_cases i <;> fin_cases j
-  · exact (ij rfl).elim
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 2, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 2, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 2, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · exact (ij rfl).elim
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 2, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · exact (ij rfl).elim
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · exact (ij rfl).elim
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 2, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 2, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · exact (ij rfl).elim
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · exact (ij rfl).elim
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 1, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · norm_num [coeff, Fin.sum_univ_four] at h0 ha hb
-    refine ⟨-x 0, ?_⟩
-    intro k
-    fin_cases k <;> norm_num [direction, minorRow, cross3, coeff] <;> linarith
-  · exact (ij rfl).elim
+  obtain ⟨p, hp⟩ := direction_exists_nonzero i j ij
+  have hpR : (direction i j p : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hp
+  refine ⟨x p / (direction i j p : ℝ), fun k => ?_⟩
+  have hpk := direction_cramer i j x h0 ha hb p k
+  rw [div_mul_eq_mul_div, mul_comm (x p), ← hpk, mul_div_cancel_left₀ _ hpR]
 end SWSixFiniteFM
 namespace SWSixFiniteFM
 

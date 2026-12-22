@@ -1,0 +1,17 @@
+# Positive transfer for actual infinite-volume Wilson laws
+
+For every existing `IsEvenTimePeriodicLimit N β μ` at **β ≥ 0**, the OS Hilbert completion of the continuous gauge-invariant observables of all bounded positive time windows carries a **positive, self-adjoint contraction** T representing one integer lattice shift. All spatial dependencies and all finite temporal windows are allowed. For all such F,G and all n ≥ 0,
+
+`⟨qF, Tⁿ qG⟩ = ∫ conjugate(F(θω)) G(τₙω) dμ(ω).`
+
+The local image is dense, and the constant state is fixed and has physical norm one. Every rank and nonnegative coupling admits at least one such actual Wilson limit. This gives neither a strict positive lower spectral bound nor a vacuum spectral gap, uniqueness of the Gibbs limit, strict positivity for all couplings, or a continuum Yang–Mills theory.
+
+## What lives where
+
+* The [Core gauge geometry](../../Core/MeasureTheory/GaugeTheory/InfiniteLattice.lean) owns the original site/link types, forward coordinate step, and time-axis embedding from the existing Wilson formalization. `PeriodicInfiniteVolumeLimit` imports these directly. Its original SU(N) configuration type specializes the single general link field to this group; integer time, reflection (temporal links reverse and invert), and gauge transformations are group-independent. [Core future observables](../../Core/MeasureTheory/GaugeTheory/FutureObservables.lean) defines their actual forward-invariant gauge-invariant submodule.
+* [Core discrete transfer](../../Core/OperatorTheory/OsterwalderSchrader/DiscreteMeasure.lean) reuses the [completed OS and L² Koopman constructions](https://github.com/tomato414941/truth-mines/pull/1028). A genuine measure-preserving single step gives a positive operator when its **one-step reflected integral** is nonnegative. No continuous time or half-lattice shift is postulated.
+* `Geometry` and `Observables` prove compatibility with the existing finite periodic Wilson model. A positive window of width b has genuine site support once b < M; moving it forward once gives the stricter lower time boundary 1, and it then has link support once b + 1 < M.
+* `LimitLaw` proves complex Wilson integral normalization and reflection/translation invariance of any weak periodic limit, using only its defining weak convergence and finite-volume symmetries. `Positivity` transfers the site and **shifted link** inequalities. `Physical` realizes the observables as actual L² classes and applies the common Core discrete theorem. `Theorem` establishes `wilson_limit_transfer` and `exists_wilson_limit_transfer` with all correlation identities and the unit vacuum.
+* The finite SU(N) Haar, Gibbs law, and reflection-positivity statements come from [#978](https://github.com/tomato414941/truth-mines/pull/978); [#1026](https://github.com/tomato414941/truth-mines/pull/1026) owns common finite Haar/Wilson migration. The β, parity, gauge and weak-limit hypotheses stay explicit downstream rather than becoming general Core axioms.
+
+Classical sources: [Osterwalder and Seiler, *Gauge field theories on a lattice*, Ann. Phys. 110 (1978), 440–471](https://doi.org/10.1016/0003-4916(78)90039-8); [Lüscher, *Construction of a selfadjoint, strictly positive transfer matrix for Euclidean lattice gauge theories*](https://bib-pubdb1.desy.de/record/396349); [Neeb–Ólafsson, Lemma 2.2 and Example 2.3](https://arxiv.org/pdf/1312.6161). We assert positivity, not the stronger strict-positivity properties of other particular transfer-kernel constructions.

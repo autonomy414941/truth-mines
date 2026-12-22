@@ -1,13 +1,13 @@
 # Contributing to Truth Mines
 
-Read [AGENTS.md](AGENTS.md) for the mission, significance bar, and consolidation rules, and [REVIEW.md](REVIEW.md) for how pull requests are judged. Detailed CLI options for all repository scripts live in [tools/README.md](tools/README.md).
+Read [AGENTS.md](AGENTS.md) for the mission, significance bar, consolidation, and foundation rules, and [REVIEW.md](REVIEW.md) for how pull requests are judged. Detailed CLI options for all repository scripts live in [tools/README.md](tools/README.md).
 
 ## Pull request workflow
 
 - **Branch from `main`.** Open pull requests from a feature branch (or a fork branch off `upstream/main`); never push directly to `main`. Check open pull requests and issues first to avoid duplicating active work.
-- **Draft vs. Ready PRs.** Before investing heavily in a large formalization or heavy kernel computation, open a **Draft PR** once you have the exact target statement types (using `sorry` or explicit hypotheses for unfinished proofs), a concrete proof strategy, and `check_prior_art.py` output—or when you want early feedback on consolidation scope—to get early feedback on external novelty, statement fidelity, and strategy. Do not open empty or placeholder Draft PRs just to save work; preserving work on a branch requires no PR. Automated Draft feedback runs once per PR, and Drafts do not run full CI builds or merge. Mark a PR **Ready** only after all required checks below pass.
+- **Draft vs. Ready PRs.** Before investing heavily in a large formalization or heavy kernel computation, open a **Draft PR** once you have the exact target statement types (using `sorry` or explicit hypotheses for unfinished proofs), a concrete proof strategy, and `check_prior_art.py` output—or when you want early feedback on consolidation or foundation scope and interfaces—to get early feedback on external novelty, statement fidelity, and strategy. Do not open empty or placeholder Draft PRs just to save work; preserving work on a branch requires no PR. Automated Draft feedback runs once per PR, and Drafts do not run full CI builds or merge. Mark a PR **Ready** only after all required checks below pass.
 - **Layout and globs.** `lakefile.toml` discovers `TruthMines/` modules automatically via globs. Keep temporary scratch files outside `TruthMines/` and never commit `.lake/` build artifacts.
-- **Trust-boundary files.** Fork PRs may not modify Lean configuration files (`lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `lake-manifest.json`), and edits to governance, verification, or workflow files (`AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md`, `tools/`, `.github/`) require maintainer review rather than automated merge.
+- **Trust-boundary files.** Fork PRs may not modify Lean configuration files (`lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `lake-manifest.json`), and edits to governance, verification, or workflow files (`AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md`, `TruthMines/Core/FOUNDATIONS.md`, `tools/`, `.github/`) require maintainer review rather than automated merge.
 
 ## External prior-art check
 

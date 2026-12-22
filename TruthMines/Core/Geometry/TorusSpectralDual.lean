@@ -974,6 +974,352 @@ theorem PlanarRotationFrame.planarHypermetricCutList_spectral_nonneg {d : ℕ} {
       exact mul_nonneg C.weight_nonneg (F.planarHypermetricCut_spectral_nonneg L hS C)
     exact add_nonneg hC0 ih
 
+/-! ## Isotropic Full-Space Rotation Frames and Quadratic Spectral Cuts -/
+
+/-- A measure-theoretic full-space rotation frame `(domain, rotMap, kernel)` in `ℝ^d`:
+a positive-finite-measure parameter domain `domain ⊆ Ω`, a measurable family of linear-isometric
+rotations `rotMap q : ℝ^d → ℝ^d`, and the resulting radial cosine-averaging kernel
+`kernel : ℝ → ℝ` (`|kernel| ≤ 1`). -/
+structure IsotropicRotationFrame (d : ℕ) (Ω : Type*) [MeasureSpace Ω] where
+  domain : Set Ω
+  rotMap : Ω → Space d → Space d
+  kernel : ℝ → ℝ
+  measurableSet_domain : MeasurableSet domain
+  volume_domain_lt_top : volume domain < ⊤
+  volume_domain_toReal_pos : 0 < (volume domain).toReal
+  measurable_rotMap : ∀ v : Space d, Measurable (fun q : Ω => rotMap q v)
+  rotMap_sub : ∀ {q : Ω}, q ∈ domain → ∀ x y : Space d, rotMap q (x - y) = rotMap q x - rotMap q y
+  norm_rotMap : ∀ {q : Ω}, q ∈ domain → ∀ v : Space d, ‖rotMap q v‖ = ‖v‖
+  setIntegral_cos_inner : ∀ (ξ v : Space d),
+    (∫ q in domain, Real.cos (inner ℝ ξ (rotMap q v))) =
+      kernel (‖ξ‖ * ‖v‖) * (volume domain).toReal
+  abs_kernel_le_one : ∀ t : ℝ, |kernel t| ≤ 1
+
+/-- **Isotropic Rotation-Frame Torus Correlation Formula**:
+Integrating the torus autocorrelation over `q ∈ F.domain` yields
+`(volume F.domain).toReal * ∑' n, ‖f̂(n)‖² * F.kernel (‖freqVec L n‖ * ‖h‖)`. -/
+theorem IsotropicRotationFrame.isotropic_correlation_eq_tsum {d : ℕ} {Ω : Type*} [MeasureSpace Ω]
+    (F : IsotropicRotationFrame d Ω) (L : ℝ) {S : Set (UnitAddTorus (Fin d))}
+    (hS : MeasurableSet S) (h : Space d) :
+    (∫ q in F.domain,
+      ∫ u : UnitAddTorus (Fin d),
+        S.indicator (fun _ => (1 : ℝ)) u *
+          S.indicator (fun _ => (1 : ℝ))
+            (u + torusProj ((L + 2)⁻¹ • F.rotMap q h))) =
+      (volume F.domain).toReal *
+        ∑' n : Fin d → ℤ,
+          ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2 *
+            F.kernel (‖freqVec L n‖ * ‖h‖) := by
+  let fC : UnitAddTorus (Fin d) → ℂ := S.indicator (fun _ => (1 : ℂ))
+  let w_n : (Fin d → ℤ) → ℝ := fun n => ‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2
+  have hw_sum : Summable w_n := (hasSum_sq_mFourierCoeff_indicator hS).summable
+  let G : (Fin d → ℤ) → Ω → ℝ := fun n q =>
+    w_n n * Real.cos (inner ℝ (freqVec L n) (F.rotMap q h))
+  let g : Ω → ℝ := fun q =>
+    ∫ u : UnitAddTorus (Fin d),
+      S.indicator (fun _ => (1 : ℝ)) u *
+        S.indicator (fun _ => (1 : ℝ))
+          (u + torusProj ((L + 2)⁻¹ • F.rotMap q h))
+  let μR : Measure Ω := volume.restrict F.domain
+  have hμR_fin : IsFiniteMeasure μR := ⟨by simp [μR, F.volume_domain_lt_top]⟩
+  have hG_meas : ∀ n : Fin d → ℤ, AEStronglyMeasurable (G n) μR := by
+    intro n
+    have hm : Measurable (G n) :=
+      measurable_const.mul
+        (Real.continuous_cos.measurable.comp
+          ((continuous_const.inner continuous_id).measurable.comp (F.measurable_rotMap h)))
+    exact hm.aestronglyMeasurable
+  have h_bound : ∀ n : Fin d → ℤ, ∀ᵐ q ∂μR, ‖G n q‖ ≤ w_n n := by
+    intro n
+    refine Filter.Eventually.of_forall fun q => ?_
+    dsimp only [G]
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg _)]
+    exact mul_le_of_le_one_right (sq_nonneg _) (Real.abs_cos_le_one _)
+  have bound_summable : ∀ᵐ _ ∂μR, Summable w_n := Filter.Eventually.of_forall fun _ => hw_sum
+  have bound_integrable : Integrable (fun _ : Ω => ∑' n, w_n n) μR :=
+    integrable_const _
+  have h_lim : ∀ᵐ q ∂μR, HasSum (fun n => G n q) (g q) :=
+    Filter.Eventually.of_forall fun q => torus_autocorrelation_hasSum L hS (F.rotMap q h)
+  have hhasSum :=
+    MeasureTheory.hasSum_integral_of_dominated_convergence
+      (fun n _ => w_n n) hG_meas h_bound bound_summable bound_integrable h_lim
+  have hterm_int : ∀ n : Fin d → ℤ,
+      (∫ q, G n q ∂μR) =
+        (volume F.domain).toReal * (w_n n * F.kernel (‖freqVec L n‖ * ‖h‖)) := by
+    intro n
+    dsimp only [G, μR]
+    rw [MeasureTheory.integral_const_mul, F.setIntegral_cos_inner (freqVec L n) h]
+    ring
+  simp_rw [hterm_int] at hhasSum
+  rw [← hhasSum.tsum_eq, tsum_mul_left]
+
+/-- **Thickened-Band Vanishing for `IsotropicRotationFrame`**:
+If `K ⊆ centeredCube d L` is compact and avoids distances in `(1 - η, 1 + η)` (`0 < L`, `η < 1 / 2`),
+and `e : Space d` has unit norm, then `∑' n, ‖f̂(n)‖² * F.kernel (ρ * ‖freqVec L n‖) = 0` for every
+`ρ ∈ (1 - η, 1 + η)`. -/
+theorem IsotropicRotationFrame.kernel_band_eq_zero {d : ℕ} {Ω : Type*} [MeasureSpace Ω]
+    (F : IsotropicRotationFrame d Ω) {e : Space d} (he : ‖e‖ = 1)
+    {L η : ℝ} (hL : 0 < L) (hη_lt : η < 1 / 2)
+    {K : Set (Space d)} (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube d L)
+    (hK_gap : ∀ ⦃x : Space d⦄, x ∈ K → ∀ ⦃y : Space d⦄, y ∈ K →
+      dist x y ∉ Set.Ioo (1 - η) (1 + η))
+    {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (1 - η) (1 + η)) :
+    (∑' n : Fin d → ℤ,
+      ‖UnitAddTorus.mFourierCoeff
+        ((scaledTorusSet L K).indicator (fun _ => (1 : ℂ))) n‖ ^ 2 *
+        F.kernel (ρ * ‖freqVec L n‖)) = 0 := by
+  let S : Set (UnitAddTorus (Fin d)) := scaledTorusSet L K
+  have hS_meas : MeasurableSet S := measurableSet_scaledTorusSet L hK_comp
+  let fR : UnitAddTorus (Fin d) → ℝ := S.indicator (fun _ => (1 : ℝ))
+  have hρ_pos : 0 < ρ := by linarith [hρ.1, hη_lt]
+  let hvec : Space d := ρ • e
+  have hh_norm : ‖hvec‖ = ρ := by
+    dsimp only [hvec]
+    rw [norm_smul, he, mul_one, Real.norm_eq_abs, abs_of_pos hρ_pos]
+  have hiso := F.isotropic_correlation_eq_tsum L hS_meas hvec
+  rw [hh_norm] at hiso
+  have h_lhs_zero :
+      (∫ q in F.domain,
+        ∫ u : UnitAddTorus (Fin d),
+          fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q hvec))) = 0 := by
+    have h0 : ∀ q ∈ F.domain,
+        (∫ u : UnitAddTorus (Fin d),
+          fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q hvec))) = 0 := by
+      intro q hq
+      have hq_norm : ‖F.rotMap q hvec‖ ∈ Set.Ioo (1 - η) (1 + η) := by
+        rw [F.norm_rotMap hq hvec, hh_norm]; exact hρ
+      have hpt0 : ∀ u : UnitAddTorus (Fin d),
+          fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q hvec)) = 0 := by
+        intro u; dsimp only [fR]
+        by_cases hu : u ∈ S
+        · have hnot : u + torusProj ((L + 2)⁻¹ • F.rotMap q hvec) ∉ S :=
+            scaledTorusSet_disjoint_shift hL hη_lt hK_cube hK_gap hq_norm hu
+          simp [hu, hnot]
+        · simp [hu]
+      simp [hpt0]
+    rw [MeasureTheory.setIntegral_congr_fun F.measurableSet_domain h0]; simp
+  rw [h_lhs_zero] at hiso
+  have hzero := (mul_eq_zero.mp hiso.symm).resolve_left F.volume_domain_toReal_pos.ne'
+  convert hzero using 1
+  refine tsum_congr fun n => ?_
+  rw [mul_comm ρ]
+
+/-- **Spectral Nonnegativity of Pointwise-Nonnegative Quadratic Cuts under `IsotropicRotationFrame`**:
+Whenever a finite configuration `pts : Fin m → Space d` with quadratic weights `coeff` satisfies
+pointwise nonnegativity on every rotated-translated copy in `S`, its radial spectral sum is
+nonnegative. -/
+theorem IsotropicRotationFrame.quadric_spectral_nonneg {d : ℕ} {Ω : Type*} [MeasureSpace Ω]
+    (F : IsotropicRotationFrame d Ω) (L : ℝ) {S : Set (UnitAddTorus (Fin d))}
+    (hS : MeasurableSet S) {m : ℕ} (pts : Fin m → Space d) (coeff : Fin m → Fin m → ℝ)
+    (hpt : ∀ q ∈ F.domain, ∀ u : UnitAddTorus (Fin d),
+      0 ≤ ∑ i : Fin m, ∑ j : Fin m,
+        coeff i j *
+          (S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))) *
+            S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j))))) :
+    0 ≤ ∑' n : Fin d → ℤ,
+      ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2 *
+        (∑ i : Fin m, ∑ j : Fin m, coeff i j * F.kernel (‖freqVec L n‖ * dist (pts i) (pts j))) := by
+  let fR : UnitAddTorus (Fin d) → ℝ := S.indicator (fun _ => (1 : ℝ))
+  let fC : UnitAddTorus (Fin d) → ℂ := S.indicator (fun _ => (1 : ℂ))
+  have hfR_meas : Measurable fR := measurable_const.indicator hS
+  have htorus_nonneg : ∀ q ∈ F.domain,
+      0 ≤ ∑ i : Fin m, ∑ j : Fin m,
+        coeff i j *
+          ∫ u : UnitAddTorus (Fin d),
+            fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i))) := by
+    intro q hq
+    have hint_pair : ∀ i j : Fin m,
+        Integrable (fun u : UnitAddTorus (Fin d) =>
+          coeff i j *
+            (fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))) *
+              fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j))))) volume := by
+      intro i j
+      have hm1 : Measurable (fun u => fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i)))) :=
+        hfR_meas.comp (continuous_id.add continuous_const).measurable
+      have hm2 : Measurable (fun u => fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j)))) :=
+        hfR_meas.comp (continuous_id.add continuous_const).measurable
+      refine Integrable.of_bound (measurable_const.mul (hm1.mul hm2)).aestronglyMeasurable
+        |coeff i j| (Filter.Eventually.of_forall fun u => ?_)
+      rw [Real.norm_eq_abs, abs_mul]
+      have hb1 : |fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i)))| ≤ 1 := by
+        dsimp only [fR]
+        by_cases h1 : u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i)) ∈ S <;> simp [h1]
+      have hb2 : |fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j)))| ≤ 1 := by
+        dsimp only [fR]
+        by_cases h2 : u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j)) ∈ S <;> simp [h2]
+      have hb12 : |fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))) *
+          fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j)))| ≤ 1 := by
+        rw [abs_mul]; nlinarith [abs_nonneg (fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))))]
+      exact mul_le_of_le_one_right (abs_nonneg _) hb12
+    have hint_outer : ∀ i : Fin m,
+        Integrable (fun u : UnitAddTorus (Fin d) =>
+          ∑ j : Fin m, coeff i j *
+            (fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))) *
+              fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j))))) volume :=
+      fun i => integrable_finsetSum _ fun j _ => hint_pair i j
+    have h0 : (0 : ℝ) ≤ ∫ u : UnitAddTorus (Fin d),
+        ∑ i : Fin m, ∑ j : Fin m, coeff i j *
+          (fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))) *
+            fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j)))) :=
+      MeasureTheory.integral_nonneg (fun u => hpt q hq u)
+    rw [integral_finsetSum _ fun i _ => hint_outer i] at h0
+    have hshift : ∀ i j : Fin m,
+        (∫ u : UnitAddTorus (Fin d),
+          coeff i j *
+            (fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))) *
+              fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j))))) =
+        coeff i j *
+          ∫ v : UnitAddTorus (Fin d),
+            fR v * fR (v + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i))) := by
+      intro i j
+      rw [MeasureTheory.integral_const_mul]
+      congr 1
+      let wi : UnitAddTorus (Fin d) := torusProj ((L + 2)⁻¹ • F.rotMap q (pts i))
+      have hmp := measurePreserving_torus_add_right wi
+      have hemb : MeasurableEmbedding (fun u : UnitAddTorus (Fin d) => u + wi) :=
+        (Homeomorph.addRight wi).measurableEmbedding
+      have hdiff : ∀ v : UnitAddTorus (Fin d),
+          (v - wi) + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j)) =
+            v + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i)) := by
+        intro v
+        rw [F.rotMap_sub hq (pts j) (pts i), smul_sub, torusProj_sub]
+        dsimp only [wi]; abel
+      have hcomp := hmp.integral_comp hemb (fun v : UnitAddTorus (Fin d) =>
+        fR v * fR ((v - wi) + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j))))
+      have hcomp' :
+          (∫ x : UnitAddTorus (Fin d),
+            fR (x + wi) * fR (x + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j)))) =
+          ∫ y : UnitAddTorus (Fin d),
+            fR y * fR ((y - wi) + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j))) := by
+        convert hcomp using 2; ext x; rw [add_sub_cancel_right]
+      dsimp only [wi] at hcomp' hdiff
+      rw [hcomp']; simp_rw [hdiff]
+    refine h0.trans_eq ?_
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_finsetSum _ fun j _ => hint_pair i j]
+    exact Finset.sum_congr rfl fun j _ => hshift i j
+  have hint_q_pair : ∀ i j : Fin m,
+      IntegrableOn (fun q : Ω =>
+        coeff i j *
+          ∫ u : UnitAddTorus (Fin d),
+            fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i))))
+        F.domain volume := by
+    intro i j
+    let μR : Measure Ω := volume.restrict F.domain
+    have hμR_fin : IsFiniteMeasure μR := ⟨by simp [μR, F.volume_domain_lt_top]⟩
+    let Φ : Ω × UnitAddTorus (Fin d) → ℝ := fun qu =>
+      fR qu.2 * fR (qu.2 + torusProj ((L + 2)⁻¹ • F.rotMap qu.1 (pts j - pts i)))
+    have hΦ_meas : Measurable Φ := by
+      have hm_shift : Measurable (fun qu : Ω × UnitAddTorus (Fin d) =>
+          qu.2 + torusProj ((L + 2)⁻¹ • F.rotMap qu.1 (pts j - pts i))) :=
+        measurable_snd.add
+          ((continuous_torusProj d).measurable.comp
+            ((continuous_const_smul ((L + 2)⁻¹)).measurable.comp
+              ((F.measurable_rotMap (pts j - pts i)).comp measurable_fst)))
+      exact (hfR_meas.comp measurable_snd).mul (hfR_meas.comp hm_shift)
+    have hΦ_int : Integrable Φ (μR.prod volume) := by
+      refine Integrable.of_bound hΦ_meas.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun qu => ?_)
+      dsimp only [Φ, fR]
+      by_cases h1 : qu.2 ∈ S <;>
+        by_cases h2 : qu.2 + torusProj ((L + 2)⁻¹ • F.rotMap qu.1 (pts j - pts i)) ∈ S <;>
+        simp [h1, h2]
+    exact (hΦ_int.integral_prod_left).const_mul (coeff i j)
+  have hint_q_outer : ∀ i : Fin m,
+      IntegrableOn (fun q : Ω =>
+        ∑ j : Fin m, coeff i j *
+          ∫ u : UnitAddTorus (Fin d),
+            fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i))))
+        F.domain volume :=
+    fun i => integrable_finsetSum _ fun j _ => hint_q_pair i j
+  have hQ0 := setIntegral_nonneg (μ := volume) F.measurableSet_domain htorus_nonneg
+  rw [integral_finsetSum _ fun i _ => hint_q_outer i] at hQ0
+  have hQ_eval :
+      (∑ i : Fin m,
+        ∫ q in F.domain,
+          ∑ j : Fin m, coeff i j *
+            ∫ u : UnitAddTorus (Fin d),
+              fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i)))) =
+      (volume F.domain).toReal *
+        ∑' n : Fin d → ℤ,
+          ‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 *
+            (∑ i : Fin m, ∑ j : Fin m, coeff i j * F.kernel (‖freqVec L n‖ * dist (pts i) (pts j))) := by
+    have hw_sum : Summable (fun n : Fin d → ℤ => ‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2) :=
+      (hasSum_sq_mFourierCoeff_indicator hS).summable
+    have hpair_sum : ∀ i j : Fin m,
+        Summable (fun n : Fin d → ℤ =>
+          coeff i j * (‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 *
+            F.kernel (‖freqVec L n‖ * dist (pts i) (pts j)))) := by
+      intro i j
+      refine Summable.mul_left (coeff i j) ?_
+      refine Summable.of_norm_bounded hw_sum fun n => ?_
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sq_nonneg _)]
+      exact mul_le_of_le_one_right (sq_nonneg _) (F.abs_kernel_le_one _)
+    calc (∑ i : Fin m,
+          ∫ q in F.domain,
+            ∑ j : Fin m, coeff i j *
+              ∫ u : UnitAddTorus (Fin d),
+                fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i))))
+      _ = ∑ i : Fin m, ∑ j : Fin m,
+            coeff i j *
+              ∫ q in F.domain, ∫ u : UnitAddTorus (Fin d),
+                fR u * fR (u + torusProj ((L + 2)⁻¹ • F.rotMap q (pts j - pts i))) := by
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [integral_finsetSum _ fun j _ => hint_q_pair i j]
+          exact Finset.sum_congr rfl fun j _ => integral_const_mul (coeff i j) _
+      _ = (volume F.domain).toReal *
+            ∑ i : Fin m, ∑ j : Fin m,
+              ∑' n : Fin d → ℤ,
+                coeff i j * (‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 *
+                  F.kernel (‖freqVec L n‖ * dist (pts i) (pts j))) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          dsimp only [fR, fC]
+          rw [F.isotropic_correlation_eq_tsum L hS (pts j - pts i)]
+          have hdist_eq : ‖pts j - pts i‖ = dist (pts i) (pts j) := by
+            rw [← dist_eq_norm, dist_comm]
+          rw [hdist_eq]
+          have hmul_eq :
+              coeff i j *
+                ((volume F.domain).toReal *
+                  ∑' (n : Fin d → ℤ),
+                    ‖UnitAddTorus.mFourierCoeff (S.indicator fun _ => (1 : ℂ)) n‖ ^ 2 *
+                      F.kernel (‖freqVec L n‖ * dist (pts i) (pts j))) =
+              (volume F.domain).toReal *
+                (coeff i j *
+                  ∑' (n : Fin d → ℤ),
+                    ‖UnitAddTorus.mFourierCoeff (S.indicator fun _ => (1 : ℂ)) n‖ ^ 2 *
+                      F.kernel (‖freqVec L n‖ * dist (pts i) (pts j))) := by
+            ring
+          rw [hmul_eq]; congr 1; rw [← tsum_mul_left]
+      _ = (volume F.domain).toReal *
+            ∑' n : Fin d → ℤ,
+              ‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 *
+                (∑ i : Fin m, ∑ j : Fin m,
+                  coeff i j * F.kernel (‖freqVec L n‖ * dist (pts i) (pts j))) := by
+          congr 1
+          have hinner_tsum : ∀ i : Fin m,
+              (∑ j : Fin m,
+                ∑' n : Fin d → ℤ,
+                  coeff i j * (‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 *
+                    F.kernel (‖freqVec L n‖ * dist (pts i) (pts j)))) =
+              ∑' n : Fin d → ℤ,
+                ∑ j : Fin m,
+                  coeff i j * (‖UnitAddTorus.mFourierCoeff fC n‖ ^ 2 *
+                    F.kernel (‖freqVec L n‖ * dist (pts i) (pts j))) :=
+            fun i => (Summable.tsum_finsetSum fun j _ => hpair_sum i j).symm
+          simp_rw [hinner_tsum]
+          rw [← Summable.tsum_finsetSum fun i _ => summable_sum fun j _ => hpair_sum i j]
+          refine tsum_congr fun n => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          dsimp only [fC]; ring
+  rw [hQ_eval] at hQ0
+  exact nonneg_of_mul_nonneg_right hQ0 F.volume_domain_toReal_pos
+
 /-! ## General Spectral Dual and Radial Dual Density Bounds in `ℝ^d` -/
 
 /-- **General Spectral Dual Compact Volume Bound in `ℝ^d`**:

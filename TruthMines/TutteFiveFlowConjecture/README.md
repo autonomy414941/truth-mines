@@ -1,29 +1,55 @@
-# A 5-flow from a 4-flow whose zeros all meet one vertex
+# 5-flows for cyclically 6-edge-connected cubic graphs of weak oddness at most four
 
 Let $G$ be a finite loopless cubic multigraph in which every cut separating
-two cycles has size at least six. Suppose $G$ has an integer circulation
-$f$ with $|f(e)|<4$ on every edge, and every zero of $f$ is incident to one
-vertex $h$. Then **$G$ has a nowhere-zero integer 5-flow**.
+two cycles has size at least six. Suppose $G$ has a spanning subgraph with
+all degrees zero or two and at most four components of odd order, where an
+isolated vertex is an odd component. Then **$G$ has a nowhere-zero integer
+5-flow**.
 
-The [main theorem](UnconditionalHubClawFiveFlow.lean) is
+The [main theorem](WeakOddnessFourFiveFlow.lean) is
+`WeakFour.hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hasWeakOddnessLe_four`.
+Its hypothesis is weak oddness $\omega'\le4$ in the notation below. This is
+a partial result on
+[Tutte's 5-flow conjecture](https://arxiv.org/pdf/1412.5398#page=1).
+Kochol's reduction places a smallest counterexample among cyclically
+6-edge-connected cubic graphs, so such a counterexample has weak oddness at
+least six.
+[Mazzuoccolo and Steffen, Theorem 1.2](https://arxiv.org/pdf/1412.5398#page=2)
+prove the statement for ordinary oddness $\omega\le4$, where the subgraph is
+a 2-factor. Always $\omega'\le\omega$, and
+[Lukoťka and Mazák](https://doi.org/10.1016/j.dam.2018.02.021) study the
+difference. The theorem leaves open graphs of weak oddness at least six.
+
+## A 4-flow whose zeros all meet one vertex
+
+Suppose instead that $G$ has an integer circulation $f$ with $|f(e)|<4$ on
+every edge, and every zero of $f$ is incident to one vertex $h$. Then again
+$G$ has a nowhere-zero integer 5-flow. This
+[earlier theorem](UnconditionalHubClawFiveFlow.lean) is
 `hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow`.
 It allows either orientation on each edge. In particular, if deleting $h$
 leaves a graph with a nowhere-zero 4-flow, extend that flow by zero on the
-three deleted edges. This is a partial result on
-[Tutte's 5-flow conjecture](https://arxiv.org/pdf/1412.5398#page=1).
-Kochol's reduction places a smallest counterexample among cyclically
-6-edge-connected cubic graphs. The theorem leaves open graphs with no
-such vertex and flow.
+three deleted edges.
 
-## Where the hypothesis reaches
+Its hypothesis implies $\omega'\le4$. Pass to a Klein-four circulation and
+take the edges whose value has nonzero first coordinate. Away from $h$ and
+its neighbours this subgraph has degree two and its two edges at a vertex
+have different values, so a circuit avoiding the neighbours of $h$ is even.
+Every odd component is therefore $h$ or contains a neighbour of $h$. The hub
+theorem is thus the case of the main theorem in which the odd components are
+an isolated vertex and the components of its neighbours. This implication is
+a remark and is not formalized. The two Lean proofs are independent.
+
+## Where the hypotheses reach
 
 Write $r_f$ for the minimum number of zeros of a 4-flow, $\omega$ for the
 minimum number of odd components in a 2-factor, and $\omega'$ for the
 corresponding minimum over spanning even subgraphs, counting isolated
 vertices. See [the definitions](Defs.lean) and [the cut condition](SnarkStrictDefs.lean).
 
-For every $m\ge5$, `cycSixFlowSnark (2 * m)` satisfies the hypothesis with
-all three edges at the hub zero, and
+For every $m\ge5$, `cycSixFlowSnark (2 * m)` satisfies the hub hypothesis
+with all three edges at the hub zero, hence also the hypothesis of the main
+theorem, and
 
 $$
 r_f=3,\qquad \omega'=4,\qquad \omega\ge m.
@@ -32,7 +58,10 @@ $$
 The [existence theorem](CycSixSnarkOddness.lean)
 `exists_cyclicallySixConnected_hubClaw_flowResistance_three_oddness_ge`
 takes $m=\max(B,6)$ to give oddness at least six and at least any requested
-bound $B$. Its conclusion includes the 5-flow obtained from the main theorem.
+bound $B$. Its conclusion includes the 5-flow obtained from the hub theorem.
+So the main theorem reaches cyclically 6-edge-connected graphs outside
+$\omega\le4$. These witnesses satisfy the hub hypothesis too. No graph with
+$\omega'\le4<\omega$ outside the hub hypothesis is exhibited here.
 
 * [Mazzuoccolo and Steffen, Theorem 1.2](https://arxiv.org/pdf/1412.5398#page=2)
   covers $\omega\le4$. The examples also exceed $\omega'\le2$.
@@ -64,7 +93,65 @@ a 3-edge-coloring, since any two color classes would give an even-cycle
 2-factor. These literature comparisons explain the scope of the Lean
 statements, which use flows and factors directly.
 
-## Proof
+## Proof for weak oddness four
+
+Assume there is no 2-factor with at most four odd circuits and no even
+factor with at most two odd components. The
+[oddness-four proof](OddnessFourFiveFlow.lean) and the existing result for
+$\omega'\le2$ cover those cases. Take an even factor $F$ with four odd
+components and the fewest isolated vertices, and mark one vertex in each odd
+component.
+
+1. A [parity subgraph argument](WeakFourJoin.lean) gives a matching
+   $N\subseteq F$ along the circuits that misses exactly the marks. Let $M$ be
+   the complement of $F$. [Hakimi's orientation theorem](WeakFourOrient.lean)
+   orients $M\cup N$ with divergence $\pm1$ at the marks, two of each sign,
+   and zero elsewhere. Reversing $N$ gives
+   [a signed unit function](WeakFourMarks.lean) with divergence a sign at
+   the marks and twice a sign elsewhere.
+2. By the [balanced valuation criterion](HakimiSignBalance.lean), without a
+   5-flow [a cut of six edges](WeakFourAssignment.lean) is saturated in one
+   direction, and one shore contains the two positive marks and has four or
+   at least eight vertices. For two assignments with nested supports and
+   different splits of the marks into pairs,
+   [cut submodularity](WeakFourIntersection.lean) forces a four-vertex shore.
+   It therefore [suffices](WeakFourCut.lean) to find two such assignments
+   without four-vertex shores of one sign, or one such assignment together
+   with a mark joined to both marks of the opposite sign.
+3. Four vertices of one sign with six boundary edges contain two marks in
+   [one of three positions](WeakFourShores.lean): adjacent isolated vertices,
+   two isolated vertices joined by a path of length three, or an isolated
+   vertex adjacent to a neighbour of a mark on a circuit. Each position is
+   excluded by demanding that one of two incidences at the pair agrees with
+   the signs. [Such demands](WeakFourDemand.lean) can be met on both pairs of
+   a split when the marks are linked in $M\cup N$, and
+   [marks that are not linked](WeakFourChoices.lean) give a 5-flow directly.
+4. Minimality of the isolated vertices makes the path of length three between
+   two isolated vertices unique, by [an exchange](WeakFourExchange.lean) of
+   two such paths. Petersen's theorem gives at least fifteen vertices, so
+   [five or fewer vertices span a forest](WeakFourGirth.lean) and the
+   attachment in the third position is unique. Hence
+   [one demand](WeakFourPairs.lean) excludes every four-vertex shore on a
+   pair of marks, provided the two marks are not adjacent isolated vertices
+   and an isolated one is not adjacent to the other mark or to its two
+   neighbours on a circuit.
+5. The [case analysis](WeakOddnessFourFiveFlow.lean) follows the edges
+   between isolated vertices among the odd components. An isolated vertex
+   adjacent to the three others is [treated separately](WeakFourStar.lean)
+   with an assignment supported on $F$ and the three edges. Otherwise two
+   edges at one isolated vertex give one split and a mark joined to both
+   marks of the opposite sign. With one edge, or two disjoint edges, two
+   splits are found after [moving the marks](WeakFourCycle.lean) on the odd
+   circuits away from the isolated vertices, where an odd circuit near two
+   adjacent isolated vertices needs a parity argument. Suppose there is no
+   such edge. Two isolated vertices adjacent to the odd circuits of two
+   different marks give a 2-factor with at most four odd circuits. If they
+   are adjacent to the same odd circuit,
+   [a single demand fails](WeakFourBlocked.lean) for at most one isolated
+   vertex paired with the mark of that circuit, which leaves two splits. In
+   the remaining case the marks can again be moved away.
+
+## Proof of the hub theorem
 
 1. [Two or fewer zeros](FlowResistanceTwoBound.lean) give a 2-factor
    with at most four odd components. The [oddness-four proof](OddnessFourFiveFlow.lean)

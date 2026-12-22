@@ -43,7 +43,16 @@ private def pubTwoTriangles4_5Sqs : Quad (List SqNat) := ⟨[⟨238, ⟨⟨⟨fa
 
 private def pubTwoTriangles4_5Cols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨1, 0, 2, 3⟩]
 
-private def pubTwoTriangles4_5Reps : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 0, 2, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 2⟩, ⟨0, 0, 1, 3, 1, 3⟩, ⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 0, 3⟩, ⟨0, 0, 2, 3, 1, 1⟩, ⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩, ⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩, ⟨0, 0, 3, 2, 1, 1⟩, ⟨0, 0, 3, 2, 1, 2⟩, ⟨0, 0, 3, 2, 1, 3⟩, ⟨0, 0, 3, 2, 2, 2⟩, ⟨0, 0, 3, 2, 2, 3⟩, ⟨0, 0, 3, 2, 3, 3⟩, ⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 2⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩, ⟨0, 0, 3, 3, 2, 2⟩, ⟨0, 0, 3, 3, 2, 3⟩, ⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩, ⟨0, 1, 2, 3, 1, 3⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 2, 2⟩, ⟨0, 1, 3, 2, 2, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩, ⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 2⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩, ⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩, ⟨0, 2, 2, 3, 3, 3⟩, ⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 2, 3, 3⟩, ⟨0, 2, 3, 3, 2, 0⟩, ⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨0, 2, 3, 3, 2, 3⟩, ⟨0, 2, 3, 3, 3, 0⟩, ⟨0, 2, 3, 3, 3, 1⟩, ⟨0, 2, 3, 3, 3, 2⟩, ⟨0, 2, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩, ⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 2⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩, ⟨2, 2, 3, 2, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩, ⟨2, 2, 3, 3, 3, 3⟩, ⟨2, 3, 3, 3, 3, 2⟩, ⟨2, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+private def pubTwoTriangles4_5RepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 0, 2, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 2⟩, ⟨0, 0, 1, 3, 1, 3⟩, ⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩]
+
+private def pubTwoTriangles4_5RepsPart2 : List RawPat := [⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 0, 3⟩, ⟨0, 0, 2, 3, 1, 1⟩, ⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩, ⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩, ⟨0, 0, 3, 2, 1, 1⟩, ⟨0, 0, 3, 2, 1, 2⟩, ⟨0, 0, 3, 2, 1, 3⟩, ⟨0, 0, 3, 2, 2, 2⟩, ⟨0, 0, 3, 2, 2, 3⟩, ⟨0, 0, 3, 2, 3, 3⟩, ⟨0, 0, 3, 3, 0, 0⟩]
+
+private def pubTwoTriangles4_5RepsPart3 : List RawPat := [⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 2⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩, ⟨0, 0, 3, 3, 2, 2⟩, ⟨0, 0, 3, 3, 2, 3⟩, ⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩, ⟨0, 1, 2, 3, 1, 3⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 2, 2⟩, ⟨0, 1, 3, 2, 2, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩, ⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 2⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩]
+
+private def pubTwoTriangles4_5RepsPart4 : List RawPat := [⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩, ⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩, ⟨0, 2, 2, 3, 3, 3⟩, ⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 2, 3, 3⟩, ⟨0, 2, 3, 3, 2, 0⟩, ⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨0, 2, 3, 3, 2, 3⟩, ⟨0, 2, 3, 3, 3, 0⟩, ⟨0, 2, 3, 3, 3, 1⟩, ⟨0, 2, 3, 3, 3, 2⟩, ⟨0, 2, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩, ⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 2⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩, ⟨2, 2, 3, 2, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩, ⟨2, 2, 3, 3, 3, 3⟩, ⟨2, 3, 3, 3, 3, 2⟩, ⟨2, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+
+private def pubTwoTriangles4_5Reps : List RawPat :=
+  pubTwoTriangles4_5RepsPart1 ++ (pubTwoTriangles4_5RepsPart2 ++ (pubTwoTriangles4_5RepsPart3 ++ pubTwoTriangles4_5RepsPart4))
 
 private def pubTwoTriangles4_5RepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨2, 2, 3, 3, 2, 3⟩)) (.leaf ⟨0, 0, 3, 2, 2, 3⟩)) (.node (.leaf ⟨0, 0, 1, 3, 2, 3⟩) (.leaf ⟨0, 1, 3, 3, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 3⟩) (.leaf ⟨0, 1, 2, 2, 2, 3⟩)) (.node (.leaf ⟨0, 0, 2, 3, 0, 1⟩) (.leaf ⟨0, 2, 3, 3, 2, 1⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 0, 3, 3, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 3⟩) (.leaf ⟨0, 2, 2, 2, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 2, 3⟩) (.leaf ⟨0, 1, 3, 2, 2, 2⟩)) (.node (.leaf ⟨0, 0, 2, 3, 3, 3⟩) (.leaf ⟨0, 3, 3, 3, 3, 1⟩))))) (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 3, 3⟩) (.leaf ⟨3, 3, 3, 3, 3, 3⟩)) (.leaf ⟨0, 0, 3, 3, 0, 2⟩)) (.node (.leaf ⟨0, 0, 2, 1, 3, 3⟩) (.leaf ⟨0, 2, 2, 2, 2, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 3⟩) (.leaf ⟨0, 1, 2, 3, 1, 3⟩)) (.node (.leaf ⟨0, 0, 2, 3, 1, 2⟩) (.leaf ⟨0, 2, 3, 3, 3, 1⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 3⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩)) (.node (.leaf ⟨0, 0, 2, 2, 2, 2⟩) (.leaf ⟨0, 2, 2, 3, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 3, 0, 3⟩) (.leaf ⟨0, 1, 3, 3, 1, 2⟩)) (.node (.leaf ⟨0, 0, 3, 2, 1, 1⟩) (.leaf ⟨2, 2, 2, 2, 3, 3⟩)))))) (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 2, 2⟩) (.leaf ⟨2, 3, 3, 3, 3, 2⟩)) (.leaf ⟨0, 0, 3, 3, 0, 0⟩)) (.node (.leaf ⟨0, 0, 2, 1, 2, 2⟩) (.leaf ⟨0, 2, 2, 2, 2, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 0⟩) (.leaf ⟨0, 1, 2, 3, 1, 0⟩)) (.node (.leaf ⟨0, 0, 2, 3, 0, 3⟩) (.leaf ⟨0, 2, 3, 3, 2, 3⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨0, 0, 3, 3, 2, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 1, 2⟩) (.leaf ⟨0, 2, 2, 3, 3, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 3, 0, 0⟩) (.leaf ⟨0, 1, 3, 2, 3, 3⟩)) (.node (.leaf ⟨0, 0, 3, 1, 2, 3⟩) (.leaf ⟨0, 3, 3, 3, 3, 3⟩))))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 2, 2, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 1⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 1⟩) (.leaf ⟨0, 2, 2, 2, 3, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 1, 3⟩) (.leaf ⟨0, 1, 2, 3, 2, 3⟩)) (.node (.leaf ⟨0, 0, 2, 3, 2, 2⟩) (.leaf ⟨0, 2, 3, 3, 3, 3⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 3⟩) (.leaf ⟨0, 1, 2, 2, 1, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 3, 3⟩) (.leaf ⟨0, 2, 3, 2, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 3, 1, 3⟩) (.leaf ⟨0, 1, 3, 3, 2, 2⟩)) (.node (.leaf ⟨0, 0, 3, 2, 1, 3⟩) (.leaf ⟨2, 2, 3, 2, 3, 3⟩))))))) (.node (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 3⟩) (.leaf ⟨2, 2, 3, 3, 3, 3⟩)) (.leaf ⟨0, 0, 3, 2, 3, 3⟩)) (.node (.leaf ⟨0, 0, 1, 3, 3, 3⟩) (.leaf ⟨0, 2, 2, 2, 2, 0⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 3, 3⟩) (.leaf ⟨0, 1, 2, 2, 3, 3⟩)) (.node (.leaf ⟨0, 0, 2, 3, 0, 2⟩) (.leaf ⟨0, 2, 3, 3, 2, 2⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨0, 0, 3, 3, 2, 2⟩)) (.node (.leaf ⟨0, 0, 2, 2, 1, 1⟩) (.leaf ⟨0, 2, 2, 3, 3, 0⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 3, 3⟩) (.leaf ⟨0, 1, 3, 2, 2, 3⟩)) (.node (.leaf ⟨0, 0, 3, 1, 2, 2⟩) (.leaf ⟨0, 3, 3, 3, 3, 2⟩))))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 2, 2, 2⟩) (.leaf ⟨0, 0, 3, 3, 0, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 0⟩) (.leaf ⟨0, 2, 2, 2, 3, 0⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 1, 2⟩) (.leaf ⟨0, 1, 2, 3, 2, 2⟩)) (.node (.leaf ⟨0, 0, 2, 3, 1, 3⟩) (.leaf ⟨0, 2, 3, 3, 3, 2⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 2⟩)) (.node (.leaf ⟨0, 0, 2, 2, 2, 3⟩) (.leaf ⟨0, 2, 3, 2, 3, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 3, 1, 2⟩) (.leaf ⟨0, 1, 3, 3, 1, 3⟩)) (.node (.leaf ⟨0, 0, 3, 2, 1, 2⟩) (.leaf ⟨2, 2, 2, 3, 3, 3⟩)))))) (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 2, 3⟩) (.leaf ⟨2, 3, 3, 3, 3, 3⟩)) (.leaf ⟨0, 0, 3, 3, 0, 1⟩)) (.node (.leaf ⟨0, 0, 2, 1, 2, 3⟩) (.leaf ⟨0, 2, 2, 2, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 2⟩) (.leaf ⟨0, 1, 2, 3, 1, 2⟩)) (.node (.leaf ⟨0, 0, 2, 3, 1, 1⟩) (.leaf ⟨0, 2, 3, 3, 3, 0⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨0, 0, 3, 3, 3, 3⟩)) (.node (.leaf ⟨0, 0, 2, 2, 1, 3⟩) (.leaf ⟨0, 2, 2, 3, 3, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 3, 0, 2⟩) (.leaf ⟨0, 1, 3, 3, 1, 0⟩)) (.node (.leaf ⟨0, 0, 3, 1, 3, 3⟩) (.leaf ⟨2, 2, 2, 2, 2, 3⟩))))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 2, 3, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 2⟩)) (.node (.leaf ⟨0, 0, 2, 2, 0, 2⟩) (.leaf ⟨0, 2, 2, 2, 3, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 2, 2, 2⟩) (.leaf ⟨0, 1, 2, 3, 3, 3⟩)) (.node (.leaf ⟨0, 0, 2, 3, 2, 3⟩) (.leaf ⟨0, 3, 3, 3, 3, 0⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 1, 2, 2, 2, 2⟩)) (.node (.leaf ⟨0, 0, 2, 3, 0, 0⟩) (.leaf ⟨0, 2, 3, 3, 2, 0⟩))) (.node (.node (.leaf ⟨0, 0, 1, 3, 2, 2⟩) (.leaf ⟨0, 1, 3, 3, 2, 3⟩)) (.node (.leaf ⟨0, 0, 3, 2, 2, 2⟩) (.leaf ⟨2, 2, 3, 3, 2, 2⟩))))))))
 
@@ -62,12 +71,18 @@ private def pubTwoTriangles4_5Cert : FourVertexCertData :=
     colsTree := pubTwoTriangles4_5ColsTree
     witGrid := pubTwoTriangles4_5WitGrid }
 
-set_option maxRecDepth 4096 in
 private theorem pubTwoTriangles4_5MetaOk :
     checkCertMeta 1053 pubTwoTriangles4_5Target pubTwoTriangles4_5DegCap pubTwoTriangles4_5SubBounds pubTwoTriangles4_5Cert = true := by
-  decide
+  refine checkCertMeta_of_checkTreeRange 1053 pubTwoTriangles4_5Target pubTwoTriangles4_5DegCap
+    pubTwoTriangles4_5SubBounds pubTwoTriangles4_5Cert (by decide) (by decide) ?_ ?_ (by decide) (by decide)
+  · change (pubTwoTriangles4_5RepsPart1 ++ (pubTwoTriangles4_5RepsPart2 ++ (pubTwoTriangles4_5RepsPart3 ++ pubTwoTriangles4_5RepsPart4))).all (checkRawPatValid 4) = true
+    simp only [List.all_append, Bool.and_eq_true]
+    exact ⟨by decide, by decide, by decide, by decide⟩
+  · change checkTreeRange pubTwoTriangles4_5RepsTree 0
+      (pubTwoTriangles4_5RepsPart1 ++ (pubTwoTriangles4_5RepsPart2 ++ (pubTwoTriangles4_5RepsPart3 ++ pubTwoTriangles4_5RepsPart4))) = true
+    exact checkTreeRange_append _ 0 pubTwoTriangles4_5RepsPart1 _ (by decide)
+      (checkTreeRange_append _ _ pubTwoTriangles4_5RepsPart2 _ (by decide) (checkTreeRange_append _ _ pubTwoTriangles4_5RepsPart3 pubTwoTriangles4_5RepsPart4 (by decide) (by decide)))
 
-set_option maxRecDepth 4096 in
 private theorem pubTwoTriangles4_5ProfilesOk :
     checkProfilesQuad pubTwoTriangles4_5Cert.sPos pubTwoTriangles4_5Cert.sNeg 156 156 317 428
       (156 + 156 + 317 + 428 - (1053 - 1)) = true := by
@@ -75,105 +90,76 @@ private theorem pubTwoTriangles4_5ProfilesOk :
     (156 + 156 + 317 + 428 - (1053 - 1)) = true
   decide
 
-private def pubTwoTriangles4_5RepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 0, 2, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩]
-
-private def pubTwoTriangles4_5RepsPart2 : List RawPat := [⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩]
-
-private def pubTwoTriangles4_5RepsPart3 : List RawPat := [⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 2⟩, ⟨0, 0, 1, 3, 1, 3⟩, ⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩]
-
-private def pubTwoTriangles4_5RepsPart4 : List RawPat := [⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 0, 3⟩, ⟨0, 0, 2, 3, 1, 1⟩, ⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩]
-
-private def pubTwoTriangles4_5RepsPart5 : List RawPat := [⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩, ⟨0, 0, 3, 2, 1, 1⟩, ⟨0, 0, 3, 2, 1, 2⟩, ⟨0, 0, 3, 2, 1, 3⟩, ⟨0, 0, 3, 2, 2, 2⟩, ⟨0, 0, 3, 2, 2, 3⟩, ⟨0, 0, 3, 2, 3, 3⟩, ⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 2⟩, ⟨0, 0, 3, 3, 0, 3⟩]
-
-private def pubTwoTriangles4_5RepsPart6 : List RawPat := [⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩, ⟨0, 0, 3, 3, 2, 2⟩, ⟨0, 0, 3, 3, 2, 3⟩, ⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩]
-
-private def pubTwoTriangles4_5RepsPart7 : List RawPat := [⟨0, 1, 2, 3, 1, 3⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 2, 2⟩, ⟨0, 1, 3, 2, 2, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩, ⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 2⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩]
-
-private def pubTwoTriangles4_5RepsPart8 : List RawPat := [⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩, ⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩, ⟨0, 2, 2, 3, 3, 3⟩, ⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 2, 3, 3⟩, ⟨0, 2, 3, 3, 2, 0⟩]
-
-private def pubTwoTriangles4_5RepsPart9 : List RawPat := [⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨0, 2, 3, 3, 2, 3⟩, ⟨0, 2, 3, 3, 3, 0⟩, ⟨0, 2, 3, 3, 3, 1⟩, ⟨0, 2, 3, 3, 3, 2⟩, ⟨0, 2, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩, ⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 2⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩]
-
-private def pubTwoTriangles4_5RepsPart10 : List RawPat := [⟨2, 2, 3, 2, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩, ⟨2, 2, 3, 3, 3, 3⟩, ⟨2, 3, 3, 3, 3, 2⟩, ⟨2, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem pubTwoTriangles4_5OrbitsPart1Ok :
     checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart1 = true := by
-  decide
+      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pubTwoTriangles4_5OrbitsPart2Ok :
     checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart2 = true := by
-  decide
+      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pubTwoTriangles4_5OrbitsPart3Ok :
     checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart3 = true := by
-  decide
+      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart3 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pubTwoTriangles4_5OrbitsPart4Ok :
     checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart4 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTwoTriangles4_5OrbitsPart5Ok :
-    checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart5 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTwoTriangles4_5OrbitsPart6Ok :
-    checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart6 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTwoTriangles4_5OrbitsPart7Ok :
-    checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart7 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTwoTriangles4_5OrbitsPart8Ok :
-    checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart8 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTwoTriangles4_5OrbitsPart9Ok :
-    checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart9 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pubTwoTriangles4_5OrbitsPart10Ok :
-    checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart10 = true := by
-  decide
+      pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5RepsPart4 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem pubTwoTriangles4_5OrbitsOk :
     checkOrbitsFast (1053 - 3) pubTwoTriangles4_5Cert.sPos pubTwoTriangles4_5Cert.sNeg pubTwoTriangles4_5Cert.caps pubTwoTriangles4_5Cert.sqs
-      pubTwoTriangles4_5Cert.cols allRawVps pubTwoTriangles4_5Cert.reps = true := by
-  change checkOrbitsFast (1053 - 3) pubTwoTriangles4_5SPos pubTwoTriangles4_5SNeg pubTwoTriangles4_5Caps pubTwoTriangles4_5Sqs
-    pubTwoTriangles4_5Cols allRawVps pubTwoTriangles4_5Reps = true
-  have hSplit : pubTwoTriangles4_5Reps = (((((((((pubTwoTriangles4_5RepsPart1 ++ pubTwoTriangles4_5RepsPart2) ++ pubTwoTriangles4_5RepsPart3) ++ pubTwoTriangles4_5RepsPart4) ++ pubTwoTriangles4_5RepsPart5) ++ pubTwoTriangles4_5RepsPart6) ++ pubTwoTriangles4_5RepsPart7) ++ pubTwoTriangles4_5RepsPart8) ++ pubTwoTriangles4_5RepsPart9) ++ pubTwoTriangles4_5RepsPart10) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append pubTwoTriangles4_5OrbitsPart1Ok pubTwoTriangles4_5OrbitsPart2Ok) pubTwoTriangles4_5OrbitsPart3Ok) pubTwoTriangles4_5OrbitsPart4Ok) pubTwoTriangles4_5OrbitsPart5Ok) pubTwoTriangles4_5OrbitsPart6Ok) pubTwoTriangles4_5OrbitsPart7Ok) pubTwoTriangles4_5OrbitsPart8Ok) pubTwoTriangles4_5OrbitsPart9Ok) pubTwoTriangles4_5OrbitsPart10Ok)
+      pubTwoTriangles4_5Cert.cols allRawVps pubTwoTriangles4_5Cert.reps = true :=
+  checkOrbitsFast_append pubTwoTriangles4_5OrbitsPart1Ok (checkOrbitsFast_append pubTwoTriangles4_5OrbitsPart2Ok (checkOrbitsFast_append pubTwoTriangles4_5OrbitsPart3Ok (pubTwoTriangles4_5OrbitsPart4Ok)))
 
-set_option maxHeartbeats 1200000 in
+private theorem pubTwoTriangles4_5Witness0aOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 0 0 1
+      pubTwoTriangles4_5WitGrid.b0.b0 pubTwoTriangles4_5WitGrid.b0.b1 = true := by decide
+
+private theorem pubTwoTriangles4_5Witness0bOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 0 2 3
+      pubTwoTriangles4_5WitGrid.b0.b2 pubTwoTriangles4_5WitGrid.b0.b3 = true := by decide
+
+private theorem pubTwoTriangles4_5Witness1aOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 1 0 1
+      pubTwoTriangles4_5WitGrid.b1.b0 pubTwoTriangles4_5WitGrid.b1.b1 = true := by decide
+
+private theorem pubTwoTriangles4_5Witness1bOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 1 2 3
+      pubTwoTriangles4_5WitGrid.b1.b2 pubTwoTriangles4_5WitGrid.b1.b3 = true := by decide
+
+private theorem pubTwoTriangles4_5Witness2aOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 2 0 1
+      pubTwoTriangles4_5WitGrid.b2.b0 pubTwoTriangles4_5WitGrid.b2.b1 = true := by decide
+
+private theorem pubTwoTriangles4_5Witness2bOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 2 2 3
+      pubTwoTriangles4_5WitGrid.b2.b2 pubTwoTriangles4_5WitGrid.b2.b3 = true := by decide
+
+private theorem pubTwoTriangles4_5Witness3aOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 3 0 1
+      pubTwoTriangles4_5WitGrid.b3.b0 pubTwoTriangles4_5WitGrid.b3.b1 = true := by decide
+
+private theorem pubTwoTriangles4_5Witness3bOk :
+    checkWitnessHalfSlice4 3 3 4 5 133 2 pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree 3 2 3
+      pubTwoTriangles4_5WitGrid.b3.b2 pubTwoTriangles4_5WitGrid.b3.b3 = true := by decide
+
 private theorem pubTwoTriangles4_5WitnessOk :
     checkAllPatsQuad pubTwoTriangles4_5Target pubTwoTriangles4_5Cert.reps.length pubTwoTriangles4_5Cert.cols.length
       pubTwoTriangles4_5Cert.repsTree pubTwoTriangles4_5Cert.colsTree allRawVpsTree pubTwoTriangles4_5Cert.witGrid = true := by
-  have hlenR : pubTwoTriangles4_5Cert.reps.length = 133 := rfl
-  have hlenC : pubTwoTriangles4_5Cert.cols.length = 2 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad pubTwoTriangles4_5Target 133 2
-    pubTwoTriangles4_5RepsTree pubTwoTriangles4_5ColsTree allRawVpsTree pubTwoTriangles4_5WitGrid = true
-  decide
+  have hlenR : pubTwoTriangles4_5Cert.reps.length = 133 := by
+    change (pubTwoTriangles4_5RepsPart1 ++ (pubTwoTriangles4_5RepsPart2 ++ (pubTwoTriangles4_5RepsPart3 ++ pubTwoTriangles4_5RepsPart4))).length = 133
+    simp only [List.length_append]
+    decide
+  rw [hlenR]
+  exact checkAllPatsQuad_four_of_halfSlices
+    pubTwoTriangles4_5Witness0aOk pubTwoTriangles4_5Witness0bOk
+    pubTwoTriangles4_5Witness1aOk pubTwoTriangles4_5Witness1bOk
+    pubTwoTriangles4_5Witness2aOk pubTwoTriangles4_5Witness2bOk
+    pubTwoTriangles4_5Witness3aOk pubTwoTriangles4_5Witness3bOk
 
 /-- `R(3, 3, 4, 5) ≤ 1053` under the survey hypotheses. -/
 theorem ramsey_two_triangles_four_clique_five_clique_survey (hSurvey : SurveyRamseyHypotheses) :

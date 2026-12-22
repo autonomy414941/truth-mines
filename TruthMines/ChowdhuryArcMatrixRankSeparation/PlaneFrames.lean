@@ -50,28 +50,6 @@ structure IsFramedPlaneArc (s : Finset K9Point) : Prop where
     mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
       mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2)
 
-private def planeCheck (k : List K9Point) : Bool :=
-  decide (k.toFinset.card = 5 ∧ (1,1) ∈ k) &&
-    k.all fun p => decide (p.1 ≠ 0 ∧ p.2 ≠ 0) && k.all fun q =>
-      decide (p ≠ q → p.1 ≠ q.1 ∧ p.2 ≠ q.2 ∧ mulCode9 p.1 q.2 ≠ mulCode9 q.1 p.2) &&
-      k.all fun r => decide (p ≠ q → p ≠ r → q ≠ r →
-        mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
-        mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2))
-
-private theorem planeCheck_sound (k : List K9Point) (h : planeCheck k) :
-    IsFramedPlaneArc k.toFinset := by
-  simp only [planeCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
-  refine ⟨h.1.1, List.mem_toFinset.mpr h.1.2, ?_, ?_, ?_, ?_⟩
-  · simpa only [List.mem_toFinset] using fun p hp => (h.2 p hp).1
-  · simp only [List.mem_toFinset]
-    intro p hp q hq hne
-    have H := ((h.2 p hp).2 q hq).1 hne
-    exact ⟨H.1,H.2.1⟩
-  · simp only [List.mem_toFinset]
-    exact fun p hp q hq hne => (((h.2 p hp).2 q hq).1 hne).2.2
-  · simp only [List.mem_toFinset]
-    exact fun p hp q hq => ((h.2 p hp).2 q hq).2
-
 private theorem codeMul_decode : ∀ p q : Fin 9,
     decodeK9 (mulCode9 p q).val = decodeK9 p.val * decodeK9 q.val := by decide
 private theorem codeSub_decode : ∀ p q : Fin 9,
@@ -216,59 +194,192 @@ theorem framedPlaneArc_mem {s : Finset K9Point} (h : IsFramedPlaneArc s) :
 def planeOrbitSets (r : Fin 2) : Finset (Finset K9Point) :=
   ((orbits9.filter (fun d => d.representative == r)).map (fun d => d.key.toFinset)).toFinset
 
-private def planeKeys := orbits9.map K9Orbit.key
-private def keySlice (offset size : ℕ) := (planeKeys.drop offset).take size
+private theorem area_swap23 {p q r : K9Point}
+    (h : mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
+      mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2)) :
+    mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2) ≠
+      mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) := h.symm
 
-set_option maxRecDepth 200000
-set_option maxHeartbeats 0
+private theorem area_swap12 {p q r : K9Point}
+    (h : mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
+      mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2)) :
+    mulCode9 (subCode9 p.1 q.1) (subCode9 r.2 q.2) ≠
+      mulCode9 (subCode9 r.1 q.1) (subCode9 p.2 q.2) := by
+  rw [← three_affine_iff, affine_plane_det] at h ⊢
+  intro hz
+  apply h
+  have : (decodeK9 q.1.val - decodeK9 p.1.val) * (decodeK9 r.2.val - decodeK9 p.2.val) -
+      (decodeK9 r.1.val - decodeK9 p.1.val) * (decodeK9 q.2.val - decodeK9 p.2.val) =
+      -((decodeK9 p.1.val - decodeK9 q.1.val) * (decodeK9 r.2.val - decodeK9 q.2.val) -
+      (decodeK9 r.1.val - decodeK9 q.1.val) * (decodeK9 p.2.val - decodeK9 q.2.val)) := by ring
+  rw [this, hz, neg_zero]
 
-private theorem checked_0 : (keySlice 0 15).all planeCheck := by decide +kernel
-private theorem checked_15 : (keySlice 15 15).all planeCheck := by decide +kernel
-private theorem checked_30 : (keySlice 30 15).all planeCheck := by decide +kernel
-private theorem checked_45 : (keySlice 45 15).all planeCheck := by decide +kernel
-private theorem checked_60 : (keySlice 60 15).all planeCheck := by decide +kernel
-private theorem checked_75 : (keySlice 75 15).all planeCheck := by decide +kernel
-private theorem checked_90 : (keySlice 90 15).all planeCheck := by decide +kernel
-private theorem checked_105 : (keySlice 105 15).all planeCheck := by decide +kernel
-private theorem checked_120 : (keySlice 120 15).all planeCheck := by decide +kernel
-private theorem checked_135 : (keySlice 135 15).all planeCheck := by decide +kernel
-private theorem checked_150 : (keySlice 150 15).all planeCheck := by decide +kernel
-private theorem checked_165 : (keySlice 165 15).all planeCheck := by decide +kernel
-private theorem checked_180 : (keySlice 180 15).all planeCheck := by decide +kernel
-private theorem checked_195 : (keySlice 195 15).all planeCheck := by decide +kernel
-private theorem checked_210 : (keySlice 210 15).all planeCheck := by decide +kernel
-private theorem checked_225 : (keySlice 225 15).all planeCheck := by decide +kernel
-private theorem checked_240 : (keySlice 240 15).all planeCheck := by decide +kernel
-private theorem checked_255 : (keySlice 255 15).all planeCheck := by decide +kernel
-private theorem checked_270 : (keySlice 270 15).all planeCheck := by decide +kernel
-private theorem checked_285 : (keySlice 285 15).all planeCheck := by decide +kernel
-private theorem checked_300 : (keySlice 300 15).all planeCheck := by decide +kernel
+private structure GoodPrefix (n : ℕ) (L : List K9Point) : Prop where
+  len : L.length = n + 1
+  sorted : L.Pairwise (fun p q => p.1 < q.1)
+  fixed : (1, 1) ∈ L
+  nonzero : ∀ p ∈ L, p.1 ≠ 0 ∧ p.2 ≠ 0
+  distinct : ∀ p ∈ L, ∀ q ∈ L, p ≠ q → p.1 ≠ q.1 ∧ p.2 ≠ q.2
+  ratio : ∀ p ∈ L, ∀ q ∈ L, p ≠ q → mulCode9 p.1 q.2 ≠ mulCode9 q.1 p.2
+  area : ∀ p ∈ L, ∀ q ∈ L, ∀ r ∈ L, p ≠ q → p ≠ r → q ≠ r →
+    mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
+      mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2)
 
-private theorem allChecked : planeKeys.all planeCheck := by
-  have he : planeKeys =
-    keySlice 0 15 ++
-    keySlice 15 15 ++
-    keySlice 30 15 ++
-    keySlice 45 15 ++
-    keySlice 60 15 ++
-    keySlice 75 15 ++
-    keySlice 90 15 ++
-    keySlice 105 15 ++
-    keySlice 120 15 ++
-    keySlice 135 15 ++
-    keySlice 150 15 ++
-    keySlice 165 15 ++
-    keySlice 180 15 ++
-    keySlice 195 15 ++
-    keySlice 210 15 ++
-    keySlice 225 15 ++
-    keySlice 240 15 ++
-    keySlice 255 15 ++
-    keySlice 270 15 ++
-    keySlice 285 15 ++
-    keySlice 300 15 := by decide +kernel
-  rw [he]
-  simp only [List.all_append, checked_0, checked_15, checked_30, checked_45, checked_60, checked_75, checked_90, checked_105, checked_120, checked_135, checked_150, checked_165, checked_180, checked_195, checked_210, checked_225, checked_240, checked_255, checked_270, checked_285, checked_300, Bool.and_self]
+private theorem goodPrefix_extend {n : ℕ} {L : List K9Point} (hL : GoodPrefix n L)
+    {x : K9Point} (hx : accepts L x = true) : GoodPrefix (n + 1) (L ++ [x]) := by
+  simp only [accepts, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hx
+  obtain ⟨hx2, hpair⟩ := hx
+  have hpx (p : K9Point) (hp : p ∈ L) :
+      p.1 < x.1 ∧ p.2 ≠ x.2 ∧ mulCode9 p.1 x.2 ≠ mulCode9 x.1 p.2 := by
+    have := (hpair p hp).1
+    simpa only [pairGood, decide_eq_true_eq] using this
+  have htr (p q : K9Point) (hp : p ∈ L) (hq : q ∈ L) (hpq : p.1 < q.1) :
+      mulCode9 (subCode9 q.1 p.1) (subCode9 x.2 p.2) ≠
+        mulCode9 (subCode9 x.1 p.1) (subCode9 q.2 p.2) := by
+    have := (hpair p hp).2 q hq
+    simpa only [tripleGood, hpq, ↓reduceIte, decide_eq_true_eq] using this
+  have hx1 : x.1 ≠ 0 := by
+    have h1 := (hpx (1, 1) hL.fixed).1
+    intro hz
+    rw [hz] at h1
+    exact absurd h1 (by decide)
+  have harea_x (p q : K9Point) (hp : p ∈ L) (hq : q ∈ L) (hpq : p ≠ q) :
+      mulCode9 (subCode9 q.1 p.1) (subCode9 x.2 p.2) ≠
+        mulCode9 (subCode9 x.1 p.1) (subCode9 q.2 p.2) := by
+    rcases lt_or_gt_of_ne (hL.distinct p hp q hq hpq).1 with hlt | hgt
+    · exact htr p q hp hq hlt
+    · exact area_swap12 (htr q p hq hp hgt)
+  refine ⟨by simp [hL.len], ?_, List.mem_append_left _ hL.fixed, ?_, ?_, ?_, ?_⟩
+  · rw [List.pairwise_append]
+    exact ⟨hL.sorted, List.pairwise_singleton _ _, fun p hp q hq => by
+      rw [List.mem_singleton.mp hq]; exact (hpx p hp).1⟩
+  · intro p hp
+    rcases List.mem_append.mp hp with hp | hp
+    · exact hL.nonzero p hp
+    · rw [List.mem_singleton.mp hp]; exact ⟨hx1, hx2⟩
+  · intro p hp q hq hpq
+    rcases List.mem_append.mp hp with hp | hp <;> rcases List.mem_append.mp hq with hq | hq
+    · exact hL.distinct p hp q hq hpq
+    · rw [List.mem_singleton.mp hq]; exact ⟨(hpx p hp).1.ne, (hpx p hp).2.1⟩
+    · rw [List.mem_singleton.mp hp]; exact ⟨(hpx q hq).1.ne', (hpx q hq).2.1.symm⟩
+    · exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hq ▸ rfl) hpq
+  · intro p hp q hq hpq
+    rcases List.mem_append.mp hp with hp | hp <;> rcases List.mem_append.mp hq with hq | hq
+    · exact hL.ratio p hp q hq hpq
+    · rw [List.mem_singleton.mp hq]; exact (hpx p hp).2.2
+    · rw [List.mem_singleton.mp hp]; exact (hpx q hq).2.2.symm
+    · exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hq ▸ rfl) hpq
+  · intro p hp q hq r hr hpq hpr hqr
+    rcases List.mem_append.mp hp with hp | hp <;>
+    rcases List.mem_append.mp hq with hq | hq <;>
+    rcases List.mem_append.mp hr with hr | hr
+    · exact hL.area p hp q hq r hr hpq hpr hqr
+    · rw [List.mem_singleton.mp hr]; exact harea_x p q hp hq hpq
+    · rw [List.mem_singleton.mp hq]; exact area_swap23 (harea_x p r hp hr hpr)
+    · exact absurd (List.mem_singleton.mp hq ▸ List.mem_singleton.mp hr ▸ rfl) hqr
+    · rw [List.mem_singleton.mp hp]; exact area_swap12 (area_swap23 (harea_x q r hq hr hqr))
+    · exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hr ▸ rfl) hpr
+    · exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hq ▸ rfl) hpq
+    · exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hq ▸ rfl) hpq
+
+private theorem prefixes_good : ∀ n, ∀ L ∈ prefixes n, GoodPrefix n L
+  | 0, L, hL => by
+    rw [prefixes, List.mem_singleton] at hL
+    subst hL
+    refine ⟨rfl, List.pairwise_singleton _ _, List.mem_singleton_self _, ?_, ?_, ?_, ?_⟩
+    · intro p hp; rw [List.mem_singleton.mp hp]; decide
+    · intro p hp q hq hpq; exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hq ▸ rfl) hpq
+    · intro p hp q hq hpq; exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hq ▸ rfl) hpq
+    · intro p hp q hq _ _ hpq _ _; exact absurd (List.mem_singleton.mp hp ▸ List.mem_singleton.mp hq ▸ rfl) hpq
+  | n + 1, L, hL => by
+    rw [prefixes, List.mem_flatMap] at hL
+    obtain ⟨M, hM, hLM⟩ := hL
+    simp only [extend, List.mem_flatMap, List.mem_filterMap, List.mem_finRange, true_and] at hLM
+    obtain ⟨i, j, hj⟩ := hLM
+    split at hj
+    next hacc =>
+      cases hj
+      exact goodPrefix_extend (prefixes_good n M hM) hacc
+    next => cases hj
+
+private theorem census9_isFramedPlaneArc {k : List K9Point} (hk : k ∈ census9) :
+    IsFramedPlaneArc k.toFinset := by
+  have hg := prefixes_good 4 k hk
+  have hnd : k.Nodup := hg.sorted.imp fun h heq => h.ne (congrArg Prod.fst heq)
+  refine ⟨by rw [List.toFinset_card_of_nodup hnd, hg.len], List.mem_toFinset.mpr hg.fixed,
+    fun p hp => hg.nonzero p (List.mem_toFinset.mp hp),
+    fun p hp q hq => hg.distinct p (List.mem_toFinset.mp hp) q (List.mem_toFinset.mp hq),
+    fun p hp q hq => hg.ratio p (List.mem_toFinset.mp hp) q (List.mem_toFinset.mp hq),
+    fun p hp q hq r hr => hg.area p (List.mem_toFinset.mp hp) q (List.mem_toFinset.mp hq)
+      r (List.mem_toFinset.mp hr)⟩
+
+private theorem extend_nodup (L : List K9Point) : (extend L).Nodup := by
+  unfold extend
+  rw [List.nodup_flatMap]
+  refine ⟨fun i _ => ?_, ?_⟩
+  · refine (List.nodup_finRange 9).filterMap fun j₁ j₂ y hy₁ hy₂ => ?_
+    rw [Option.mem_def] at hy₁ hy₂
+    split at hy₁ <;> split at hy₂ <;> simp only [Option.some.injEq, reduceCtorEq] at hy₁ hy₂
+    have h := List.append_cancel_left (hy₁.trans hy₂.symm)
+    simpa using h
+  · refine (List.nodup_finRange 9).pairwise_of_forall_ne fun i₁ _ i₂ _ hne => ?_
+    intro x hx₁ hx₂
+    simp only [List.mem_filterMap, List.mem_finRange, true_and] at hx₁ hx₂
+    obtain ⟨j₁, h₁⟩ := hx₁
+    obtain ⟨j₂, h₂⟩ := hx₂
+    split at h₁ <;> split at h₂ <;> simp only [Option.some.injEq, reduceCtorEq] at h₁ h₂
+    have h := List.append_cancel_left (h₁.trans h₂.symm)
+    simp only [List.cons.injEq, Prod.mk.injEq, and_true] at h
+    exact hne h.1
+
+private theorem prefixes_nodup : ∀ n, (prefixes n).Nodup
+  | 0 => List.nodup_singleton _
+  | n + 1 => by
+    rw [prefixes, List.nodup_flatMap]
+    refine ⟨fun L _ => extend_nodup L, ?_⟩
+    refine (prefixes_nodup n).pairwise_of_forall_ne fun L₁ _ L₂ _ hne => ?_
+    intro x hx₁ hx₂
+    simp only [extend, List.mem_flatMap, List.mem_filterMap, List.mem_finRange, true_and] at hx₁ hx₂
+    obtain ⟨i₁, j₁, h₁⟩ := hx₁
+    obtain ⟨i₂, j₂, h₂⟩ := hx₂
+    split at h₁ <;> split at h₂ <;> simp only [Option.some.injEq, reduceCtorEq] at h₁ h₂
+    exact hne (List.append_inj_left' (h₁.trans h₂.symm) rfl)
+
+private theorem eq_of_pairwise_lt_of_toFinset_eq :
+    ∀ {l₁ l₂ : List K9Point},
+      l₁.Pairwise (fun p q => p.1 < q.1) →
+      l₂.Pairwise (fun p q => p.1 < q.1) →
+      l₁.toFinset = l₂.toFinset → l₁ = l₂
+  | [], [], _, _, _ => rfl
+  | [], b :: bs, _, _, h => by
+    have : b ∈ ([] : List K9Point).toFinset := h ▸ List.mem_toFinset.mpr (List.mem_cons_self ..)
+    simp at this
+  | a :: as, [], _, _, h => by
+    have : a ∈ ([] : List K9Point).toFinset := h.symm ▸ List.mem_toFinset.mpr (List.mem_cons_self ..)
+    simp at this
+  | a :: as, b :: bs, h₁, h₂, h => by
+    rw [List.pairwise_cons] at h₁ h₂
+    have ha : a ∈ b :: bs := List.mem_toFinset.mp (h ▸ List.mem_toFinset.mpr (List.mem_cons_self ..))
+    have hb : b ∈ a :: as := List.mem_toFinset.mp (h.symm ▸ List.mem_toFinset.mpr (List.mem_cons_self ..))
+    have hab : a = b := by
+      rcases List.mem_cons.mp ha with rfl | ha'
+      · rfl
+      · rcases List.mem_cons.mp hb with rfl | hb'
+        · rfl
+        · exact absurd ((h₂.1 a ha').trans (h₁.1 b hb')) (lt_irrefl _)
+    subst hab
+    congr 1
+    apply eq_of_pairwise_lt_of_toFinset_eq h₁.2 h₂.2
+    ext x
+    have hx := Finset.ext_iff.mp h x
+    simp only [List.mem_toFinset, List.mem_cons] at hx ⊢
+    constructor
+    · intro hxa
+      have hne : x ≠ a := fun e => (lt_irrefl a.1) (e ▸ h₁.1 x hxa)
+      exact (hx.mp (Or.inr hxa)).resolve_left hne
+    · intro hxb
+      have hne : x ≠ a := fun e => (lt_irrefl a.1) (e ▸ h₂.1 x hxb)
+      exact (hx.mpr (Or.inr hxb)).resolve_left hne
 
 /-- The two explicitly counted finite sets exhaust all unordered framed plane arcs. -/
 theorem framedPlaneArc_iff (s : Finset K9Point) :
@@ -282,14 +393,58 @@ theorem framedPlaneArc_iff (s : Finset K9Point) :
       ⟨d,List.mem_filter.mpr ⟨hd, by simp⟩,rfl⟩)⟩
   · rintro ⟨r,hr⟩
     obtain ⟨d,hd,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hr)
-    exact planeCheck_sound _ (List.all_eq_true.mp allChecked d.key
-      (List.mem_map.mpr ⟨d,(List.mem_filter.mp hd).1,rfl⟩))
+    have hk : d.key ∈ census9 := by
+      rw [census9_eq_orbitKeys]
+      exact List.mem_map.mpr ⟨d, (List.mem_filter.mp hd).1, rfl⟩
+    exact census9_isFramedPlaneArc hk
 
 /-- Counting unordered plane sets gives 210 in the first orbit, 105 in the
 second, and 315 distinct framed arcs in total. -/
 theorem framedPlaneArc_counts :
     (planeOrbitSets 0).card = 210 ∧ (planeOrbitSets 1).card = 105 ∧
-    (planeOrbitSets 0 ∪ planeOrbitSets 1).card = 315 := by decide +kernel
+    (planeOrbitSets 0 ∪ planeOrbitSets 1).card = 315 := by
+  have hkeys_nodup : (orbits9.map K9Orbit.key).Nodup := by
+    rw [← census9_eq_orbitKeys]; exact prefixes_nodup 4
+  have hsets_nodup : (orbits9.map (fun d => d.key.toFinset)).Nodup := by
+    have : orbits9.map (fun d => d.key.toFinset) = (orbits9.map K9Orbit.key).map List.toFinset := by
+      rw [List.map_map]; rfl
+    rw [this, List.nodup_map_iff_inj_on hkeys_nodup]
+    intro k₁ hk₁ k₂ hk₂ heq
+    rw [← census9_eq_orbitKeys] at hk₁ hk₂
+    exact eq_of_pairwise_lt_of_toFinset_eq (prefixes_good 4 k₁ hk₁).sorted
+      (prefixes_good 4 k₂ hk₂).sorted heq
+  have hcard (r : Fin 2) :
+      (planeOrbitSets r).card = (orbits9.filter (fun d => d.representative == r)).length := by
+    unfold planeOrbitSets
+    have hnd : ((orbits9.filter (fun d => d.representative == r)).map
+        (fun d => d.key.toFinset)).Nodup :=
+      hsets_nodup.sublist ((List.filter_sublist).map _)
+    rw [List.toFinset_card_of_nodup hnd, List.length_map]
+  have hc0 : (planeOrbitSets 0).card = 210 := (hcard 0).trans orbitSizes9.1
+  have hc1 : (planeOrbitSets 1).card = 105 := (hcard 1).trans orbitSizes9.2
+  have hdisj : Disjoint (planeOrbitSets 0) (planeOrbitSets 1) := by
+    rw [Finset.disjoint_left]
+    intro s hs0 hs1
+    obtain ⟨d₀, hd₀, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hs0)
+    obtain ⟨d₁, hd₁, heq⟩ := List.mem_map.mp (List.mem_toFinset.mp hs1)
+    obtain ⟨hm0, hr0⟩ := List.mem_filter.mp hd₀
+    obtain ⟨hm1, hr1⟩ := List.mem_filter.mp hd₁
+    have hidx : ∀ {i j : ℕ} (hi : i < orbits9.length) (hj : j < orbits9.length),
+        (orbits9[i]).key.toFinset = (orbits9[j]).key.toFinset → i = j := by
+      intro i j hi hj h
+      have hnd := List.pairwise_iff_getElem.mp hsets_nodup
+      by_contra hne
+      rcases lt_or_gt_of_ne hne with hij | hji
+      · exact hnd i j (by simpa using hi) (by simpa using hj) hij (by simpa using h)
+      · exact hnd j i (by simpa using hj) (by simpa using hi) hji (by simpa using h.symm)
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hm0
+    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hm1
+    have hij := hidx hi hj heq.symm
+    subst hij
+    simp only [beq_iff_eq] at hr0 hr1
+    rw [hr0] at hr1
+    exact absurd hr1 (by decide)
+  exact ⟨hc0, hc1, by rw [Finset.card_union_of_disjoint hdisj, hc0, hc1]⟩
 
 /-- There are 315 unordered framed plane arcs when noncollinearity is tested
 by the determinants of their actual homogeneous coordinate representatives. -/

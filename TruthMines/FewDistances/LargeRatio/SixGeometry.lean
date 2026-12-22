@@ -2846,10 +2846,96 @@ def GaleCertOK (e z : Fin 6 → Bool) : GaleCert → Prop
 instance (e z : Fin 6 → Bool) (C : GaleCert) : Decidable (GaleCertOK e z C) := by
   cases C <;> unfold GaleCertOK <;> infer_instance
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
+private def mkFun6 (b0 b1 b2 b3 b4 b5 : Bool) : Fin 6 → Bool
+  | ⟨0, _⟩ => b0
+  | ⟨1, _⟩ => b1
+  | ⟨2, _⟩ => b2
+  | ⟨3, _⟩ => b3
+  | ⟨4, _⟩ => b4
+  | _ => b5
+
+private theorem mkFun6_eta (f : Fin 6 → Bool) :
+    mkFun6 (f 0) (f 1) (f 2) (f 3) (f 4) (f 5) = f := by
+  funext i
+  fin_cases i <;> rfl
+
+private def galeRowSideFast (e z : Fin 6 → Bool) (i : Fin 6) (s : Bool) : ℕ :=
+  (if !galeZero z i 0 && (galePlus e i 0 == s) then 1 else 0) +
+  (if !galeZero z i 1 && (galePlus e i 1 == s) then 1 else 0) +
+  (if !galeZero z i 2 && (galePlus e i 2 == s) then 1 else 0) +
+  (if !galeZero z i 3 && (galePlus e i 3 == s) then 1 else 0) +
+  (if !galeZero z i 4 && (galePlus e i 4 == s) then 1 else 0) +
+  (if !galeZero z i 5 && (galePlus e i 5 == s) then 1 else 0)
+
+private theorem galeRowSide_eq_fast (e z : Fin 6 → Bool) (i : Fin 6) (s : Bool) :
+    galeRowSide e z i s = galeRowSideFast e z i s := by
+  unfold galeRowSide galeRowSideFast
+  rw [Finset.card_filter, Fin.sum_univ_six]
+  simp only [Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq]
+
+private def galeAllRowsFast (e z : Fin 6 → Bool) : Bool :=
+  (List.finRange 6).all fun i =>
+    decide (2 ≤ galeRowSideFast e z i true) && decide (2 ≤ galeRowSideFast e z i false)
+
+private theorem galeAllRows_iff_fast (e z : Fin 6 → Bool) :
+    GaleAllRows e z ↔ galeAllRowsFast e z = true := by
+  simp only [GaleAllRows, galeAllRowsFast, List.all_eq_true, List.mem_finRange, true_implies,
+    Bool.and_eq_true, decide_eq_true_eq, galeRowSide_eq_fast]
+
+private def galeDomFast (e z : Fin 6 → Bool) (i j k : Fin 6) : Bool :=
+  !galeZero z i j && !galeZero z i k &&
+    ((galeRowSideFast e z i true == 2 && galeRowSideFast e z i false == 2) ||
+     ((galePlus e i j != galePlus e i k) && (galeRowSideFast e z i (galePlus e i j) == 2)))
+
+private theorem galeDom_iff_fast (e z : Fin 6 → Bool) (i j k : Fin 6) :
+    GaleAllDominates e z i j k ↔ galeDomFast e z i j k = true := by
+  simp only [GaleAllDominates, galeDomFast, Bool.and_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', beq_iff_eq, bne_iff_ne, galeRowSide_eq_fast, and_assoc]
+
+private def galeCertOKFast (e z : Fin 6 → Bool) : GaleCert → Bool
+  | .quad i j k l =>
+    decide (i < j) && decide (j < k) && decide (k < l) &&
+      ((!galeZero z i l && !galeZero z j k &&
+         ((galeDomFast e z i j k && galeDomFast e z l k j) ||
+          (galeDomFast e z j i l && galeDomFast e z k l i))) ||
+       (!galeZero z i j && !galeZero z k l &&
+         ((galeDomFast e z i l k && galeDomFast e z j k l) ||
+          (galeDomFast e z l i j && galeDomFast e z k j i))))
+  | .tri i j k =>
+    decide (i < j) && decide (j < k) && (galePlus e i j == galePlus e j k) &&
+      (galePlus e i j != galePlus e i k) &&
+      ((galeDomFast e z i j k && galeDomFast e z j k i && galeDomFast e z k i j) ||
+       (galeDomFast e z i k j && galeDomFast e z j i k && galeDomFast e z k j i))
+  | .bad => false
+
+private theorem galeCertOK_iff_fast (e z : Fin 6 → Bool) (C : GaleCert) :
+    GaleCertOK e z C ↔ galeCertOKFast e z C = true := by
+  cases C with
+  | quad i j k l =>
+    simp only [GaleCertOK, GaleAllQuadruple, galeCertOKFast, Bool.and_eq_true, Bool.or_eq_true,
+      Bool.not_eq_true', decide_eq_true_eq, galeDom_iff_fast, and_assoc]
+  | tri i j k =>
+    simp only [GaleCertOK, GaleAllTriangle, galeCertOKFast, Bool.and_eq_true, Bool.or_eq_true,
+      decide_eq_true_eq, beq_iff_eq, bne_iff_ne, galeDom_iff_fast, and_assoc]
+  | bad =>
+    simp [GaleCertOK, galeCertOKFast]
+
+private theorem gale_cert_table_fast_checked :
+    ∀ b0 b1 b2 b3 b4 b5 z0 z1 z2 z3 z4 z5 : Bool,
+      (!galeAllRowsFast (mkFun6 b0 b1 b2 b3 b4 b5) (mkFun6 z0 z1 z2 z3 z4 z5) ||
+        galeCertOKFast (mkFun6 b0 b1 b2 b3 b4 b5) (mkFun6 z0 z1 z2 z3 z4 z5)
+          (galeLookup (mkFun6 b0 b1 b2 b3 b4 b5) (mkFun6 z0 z1 z2 z3 z4 z5))) = true := by
+  decide
+
 theorem gale_cert_table_checked :
-    ∀ e z : Fin 6 → Bool, GaleAllRows e z → GaleCertOK e z (galeLookup e z) := by decide
+    ∀ e z : Fin 6 → Bool, GaleAllRows e z → GaleCertOK e z (galeLookup e z) := by
+  intro e z hrows
+  have hchk := gale_cert_table_fast_checked
+    (e 0) (e 1) (e 2) (e 3) (e 4) (e 5) (z 0) (z 1) (z 2) (z 3) (z 4) (z 5)
+  rw [mkFun6_eta e, mkFun6_eta z] at hchk
+  have hrf : galeAllRowsFast e z = true := (galeAllRows_iff_fast e z).mp hrows
+  simp only [hrf, Bool.not_true, Bool.false_or] at hchk
+  exact (galeCertOK_iff_fast e z (galeLookup e z)).mpr hchk
 
 theorem gale_all_six_finite_pattern_dichotomy
     (e z : Fin 6 → Bool) (rows : GaleAllRows e z) :

@@ -1,12 +1,21 @@
-"""Classify the triangle-free neighbourly k-codes with R words up to equivalence.
+"""Classify triangle-free neighbourly k-codes with R words up to equivalence.
 
-With --triangles it classifies all neighbourly k-codes with R words instead; side_max must
-then bound the sides by M_(k-1), the largest neighbourly (k-1)-code, not by T_(k-1).
+With --triangles, triangles are allowed.  For exhaustive coverage up to splitting
+pure shared columns, side_max must be at least M_(k-1) with --triangles or
+T_(k-1) without it.
 
-Equivalence: permuting words, permuting positions, and swapping 0 and 1 at a
-position.  Every cube (a, b) of largest_column_cubes.py is enumerated with
-blocking clauses, each solution is padded with private positions, and the
-classes are told apart by an exact canonical labeling of the coloured word/position graph.
+Equivalence allows permuting words, permuting positions, and swapping 0 and 1
+at a position.  Each cube (a, b) of largest_column_cubes.py is enumerated with
+blocking clauses, each solution is padded with private positions, and classes
+are distinguished by exact canonical labeling of the coloured word/position graph.
+A cube with more than C solutions (default 10^6) is an error, not a truncated result.
+
+The encoding need not represent every arrangement of pure shared columns.
+Splitting them into private positions (split_pure) preserves all conflicts and
+distinctness of supports and cannot create a triangle.  The remaining shared
+columns are mixed, so the largest-column bounds and the bound N apply to all
+of them.  Thus every code is covered up to split_pure, although the output may
+distinguish classes that coincide after splitting.
 
     python classify_largest.py k R side_max [--cap C] [--triangles]
 """
@@ -161,8 +170,17 @@ def profile(words, k):
 
 
 def check(words, k, triangles=False):
+    """Raise RuntimeError unless words, padded with private positions to weight k, form a
+    neighbourly k-code (triangle-free unless triangles is set).
+
+    Padding makes the supports of words with fewer than k bits unique, so supports are distinct
+    after padding iff the words with exactly k bits have pairwise distinct supports."""
     if not all(sum(ch != "*" for ch in w) <= k for w in words):
         raise RuntimeError(f"word weight exceeds k={k}")
+    full = [frozenset(c for c, ch in enumerate(w) if ch != "*") for w in words
+            if sum(ch != "*" for ch in w) == k]
+    if len(set(full)) != len(full):
+        raise RuntimeError("duplicate supports")
     for u, v in itertools.combinations(words, 2):
         if sum({a, b} == {"0", "1"} for a, b in zip(u, v)) != 1:
             raise RuntimeError("pair does not conflict in exactly one column")
@@ -171,31 +189,27 @@ def check(words, k, triangles=False):
             raise RuntimeError("triangle detected in triangle-free code")
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    for name in ("k", "R", "side_max"):
-        ap.add_argument(name, type=int)
-    ap.add_argument("--cap", type=int, default=10 ** 6)
-    ap.add_argument("--triangles", action="store_true", help="allow triangles")
-    args = ap.parse_args()
-    k, R = args.k, args.R
+def classify(k, R, side_max, triangles=False, cap=10 ** 6, log=None):
+    """Return {certificate: (words, cube)}, one representative per class, over every cube.
+
+    Enumeration is exhaustive: a cube with more than cap solutions raises RuntimeError
+    (cap=None means no cap).  log, if given, receives one progress line per cube."""
     classes = {}
-    tree = render(tree_code(k)) if len(tree_code(k)) == R else None
-    tree_cert = certificate(tree, k) if tree else None
-    for a, b, N, reason in cubes(k, R, args.side_max):
+    for a, b, N, reason in cubes(k, R, side_max):
         if N is None:
-            print(f"cube {a} {b} excluded by {reason}", flush=True)
+            if log:
+                log(f"cube {a} {b} excluded by {reason}")
             continue
         t0 = time.time()
-        cnf, pool = build(k, R, N, a, b, not args.triangles, args.side_max)
+        cnf, pool = build(k, R, N, a, b, not triangles, side_max)
         zo = [(pool.id(("z", r, c)), pool.id(("o", r, c))) for r in range(R) for c in range(N)]
         raw, new = 0, 0
         with Solver(name="cadical195", bootstrap_with=cnf.clauses) as s:
-            while raw < args.cap and s.solve():
+            while (cap is None or raw < cap) and s.solve():
                 true = {lit for lit in s.get_model() if lit > 0}
                 words = ["".join("0" if pool.id(("z", r, c)) in true else "1" if pool.id(("o", r, c)) in true
                                  else "*" for c in range(N)) for r in range(R)]
-                check(words, k, args.triangles)
+                check(words, k, triangles)
                 raw += 1
                 cert = certificate(words, k)
                 if cert not in classes:
@@ -203,8 +217,28 @@ def main():
                     new += 1
                 s.add_clause([-z if z in true else -o if o in true else z for z, o in zo]
                              + [o for z, o in zo if z not in true and o not in true])
-        print(f"cube {a} {b} N={N}: {raw} solutions, {new} new classes, {time.time() - t0:.1f}s"
-              + (" CAPPED" if raw >= args.cap else ""), flush=True)
+            capped = cap is not None and raw >= cap and s.solve()
+            if capped:
+                raise RuntimeError(f"cube {a} {b} N={N}: solution cap {cap} exceeded")
+        if log:
+            log(f"cube {a} {b} N={N}: {raw} solutions, {new} new classes, {time.time() - t0:.1f}s")
+    return classes
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    for name in ("k", "R", "side_max"):
+        ap.add_argument(name, type=int)
+    ap.add_argument("--cap", type=int, default=10 ** 6, help="fail if a cube has more solutions")
+    ap.add_argument("--triangles", action="store_true", help="allow triangles")
+    args = ap.parse_args()
+    k, R = args.k, args.R
+    tree = render(tree_code(k)) if len(tree_code(k)) == R else None
+    tree_cert = certificate(tree, k) if tree else None
+    try:
+        classes = classify(k, R, args.side_max, args.triangles, args.cap, log=lambda line: print(line, flush=True))
+    except RuntimeError as exc:
+        raise SystemExit(str(exc))
     kind = "neighbourly" if args.triangles else "triangle-free neighbourly"
     print(f"{len(classes)} classes of {kind} {k}-codes with {R} words")
     for cert, (words, cube) in classes.items():

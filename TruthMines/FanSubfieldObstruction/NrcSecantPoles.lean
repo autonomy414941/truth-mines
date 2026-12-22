@@ -27,7 +27,6 @@ theorem outside_of_pole (φ : F9 →+* K) {t : K} (hp : t^2 = φ delta) (x : F9)
   rw [e, ← map_pow] at hp
   exact (show ∀ y : F9, y^2 ≠ delta by decide) x (φ.injective hp)
 
-set_option maxRecDepth 100000 in
 /-- Over GF(81) the pole quadratic cuts the secant in two distinct admissible points. -/
 theorem gf81_poles (φ : F9 →+* GaloisField 3 4) :
     ∃ t : GaloisField 3 4, t ≠ -t ∧ ∀ u, u^2 = φ delta ↔ u = t ∨ u = -t := by
@@ -43,7 +42,8 @@ theorem gf81_poles (φ : F9 →+* GaloisField 3 4) :
     apply (FiniteField.isSquare_iff hchar hd).mpr
     rw [hcard]
     change φ delta ^ 40 = 1
-    rw [← map_pow, show delta ^ 40 = 1 by decide, map_one]
+    have h8 : delta ^ 8 = 1 := by decide
+    rw [← map_pow, show delta ^ 40 = (delta ^ 8) ^ 5 by ring, h8, one_pow, map_one]
   obtain ⟨t,ht⟩ := hs
   have hp : t^2 = φ delta := by rw [pow_two,← ht]
   refine ⟨t,?_,fun u => ?_⟩

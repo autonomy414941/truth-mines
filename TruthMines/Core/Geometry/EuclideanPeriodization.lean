@@ -203,10 +203,101 @@ theorem bddAbove_unitDistanceDensitySet (d : ℕ) : BddAbove (unitDistanceDensit
   rintro r ⟨A, _, _, rfl⟩
   exact upperCubeDensity_le_one A
 
+theorem unitDistanceSupremeDensity_nonneg (d : ℕ) : 0 ≤ unitDistanceSupremeDensity d :=
+  le_csSup_of_le (bddAbove_unitDistanceDensitySet d)
+    ⟨∅, nullMeasurableSet_empty, isUnitDistanceAvoiding_empty d, (upperCubeDensity_empty d).symm⟩
+    le_rfl
+
 theorem upperCubeDensity_le_unitDistanceSupremeDensity {d : ℕ} {A : Set (Space d)}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ unitDistanceSupremeDensity d :=
   le_csSup (bddAbove_unitDistanceDensitySet d) ⟨A, hA_meas, hA_avoid, rfl⟩
+
+/-- **Finite-Additivity Measurable Cover Obstruction**:
+If `ℝ^d` is covered by `k` Lebesgue-measurable unit-distance-avoiding sets `C₀, …, C_{k-1}`, then
+`1 ≤ (k : ℝ) * unitDistanceSupremeDensity d`. -/
+theorem one_le_card_mul_unitDistanceSupremeDensity_of_cover {d k : ℕ} (C : Fin k → Set (Space d))
+    (hC_meas : ∀ i : Fin k, NullMeasurableSet (C i) volume)
+    (hC_avoid : ∀ i : Fin k, IsUnitDistanceAvoiding (C i))
+    (hC_cover : (⋃ i : Fin k, C i) = Set.univ) :
+    (1 : ℝ) ≤ (k : ℝ) * unitDistanceSupremeDensity d := by
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  by_cases hk : k = 0
+  · subst hk
+    have hempty : (⋃ i : Fin 0, C i) = ∅ := by simp
+    rw [hempty] at hC_cover
+    exact False.elim (Set.notMem_empty (0 : Space d) (hC_cover ▸ Set.mem_univ 0))
+  · have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hk)
+    let δ : ℝ := ε / (k : ℝ)
+    have hδ : 0 < δ := div_pos hε hk_pos
+    have h_ev_i : ∀ i : Fin k, ∀ᶠ L : ℝ in Filter.atTop,
+        cubeDensityAt (C i) L < unitDistanceSupremeDensity d + δ := by
+      intro i
+      have hi_le : upperCubeDensity (C i) ≤ unitDistanceSupremeDensity d :=
+        upperCubeDensity_le_unitDistanceSupremeDensity (hC_meas i) (hC_avoid i)
+      have hlt : upperCubeDensity (C i) < unitDistanceSupremeDensity d + δ := by linarith
+      exact Filter.eventually_lt_of_limsup_lt hlt (isBoundedUnder_cubeDensityAt _)
+    have h_ev_all : ∀ᶠ L : ℝ in Filter.atTop,
+        ∀ i : Fin k, cubeDensityAt (C i) L < unitDistanceSupremeDensity d + δ := by
+      rw [Filter.eventually_all]
+      exact h_ev_i
+    rcases (h_ev_all.and (eventually_gt_atTop (0 : ℝ))).exists with ⟨L, hL_ub, hL_pos⟩
+    have hLd : 0 < L ^ d := pow_pos hL_pos d
+    have hcov : centeredCube d L ⊆ ⋃ i ∈ (Finset.univ : Finset (Fin k)),
+        (C i ∩ centeredCube d L) := by
+      intro x hx
+      have hxu : x ∈ ⋃ i : Fin k, C i := hC_cover.symm ▸ Set.mem_univ x
+      rcases Set.mem_iUnion.mp hxu with ⟨i, hi⟩
+      exact mem_iUnion₂.mpr ⟨i, Finset.mem_univ _, hi, hx⟩
+    have hmeas_le : volume (centeredCube d L) ≤
+        ∑ i : Fin k, volume (C i ∩ centeredCube d L) :=
+      (measure_mono hcov).trans (measure_biUnion_finset_le Finset.univ _)
+    have hfin_i : ∀ i : Fin k, volume (C i ∩ centeredCube d L) ≠ ⊤ := fun i =>
+      ((measure_mono inter_subset_right).trans_lt (volume_centeredCube_lt_top d L)).ne
+    have hsum_ne_top : (∑ i : Fin k, volume (C i ∩ centeredCube d L)) ≠ ⊤ :=
+      ENNReal.sum_ne_top.mpr fun i _ => hfin_i i
+    have htoReal : (volume (centeredCube d L)).toReal ≤
+        (∑ i : Fin k, volume (C i ∩ centeredCube d L)).toReal :=
+      ENNReal.toReal_mono hsum_ne_top hmeas_le
+    rw [volume_centeredCube d hL_pos.le, ENNReal.toReal_ofReal hLd.le,
+      ENNReal.toReal_sum (fun i _ => hfin_i i)] at htoReal
+    have hdiv : (1 : ℝ) ≤ ∑ i : Fin k, cubeDensityAt (C i) L := by
+      have h1 : L ^ d / L ^ d ≤ (∑ i : Fin k, (volume (C i ∩ centeredCube d L)).toReal) / L ^ d :=
+        div_le_div_of_nonneg_right htoReal hLd.le
+      rw [div_self hLd.ne', Finset.sum_div] at h1
+      exact h1
+    have hsum_le : (∑ i : Fin k, cubeDensityAt (C i) L) ≤
+        (k : ℝ) * (unitDistanceSupremeDensity d + δ) := by
+      calc ∑ i : Fin k, cubeDensityAt (C i) L
+        _ ≤ ∑ _i : Fin k, (unitDistanceSupremeDensity d + δ) :=
+            Finset.sum_le_sum fun i _ => (hL_ub i).le
+        _ = (k : ℝ) * (unitDistanceSupremeDensity d + δ) := by simp; ring
+    have hcalc : (k : ℝ) * (unitDistanceSupremeDensity d + δ) =
+        (k : ℝ) * unitDistanceSupremeDensity d + ε := by
+      dsimp only [δ]
+      rw [mul_add, mul_div_cancel₀ ε hk_pos.ne']
+    linarith
+
+/-- If `unitDistanceSupremeDensity d < 1 / (m : ℝ)`, every measurable unit-distance-avoiding cover
+of `ℝ^d` requires at least `m + 1` sets. -/
+theorem measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv {d m k : ℕ} (hm : 0 < m)
+    (hbound : unitDistanceSupremeDensity d < 1 / (m : ℝ))
+    (C : Fin k → Set (Space d))
+    (hC_meas : ∀ i : Fin k, NullMeasurableSet (C i) volume)
+    (hC_avoid : ∀ i : Fin k, IsUnitDistanceAvoiding (C i))
+    (hC_cover : (⋃ i : Fin k, C i) = Set.univ) :
+    m + 1 ≤ k := by
+  have h1 := one_le_card_mul_unitDistanceSupremeDensity_of_cover C hC_meas hC_avoid hC_cover
+  by_contra hlt
+  push Not at hlt
+  have hk_le : (k : ℝ) ≤ (m : ℝ) := by exact_mod_cast Nat.le_of_lt_succ hlt
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
+  have hkm : (k : ℝ) * unitDistanceSupremeDensity d ≤ (m : ℝ) * unitDistanceSupremeDensity d :=
+    mul_le_mul_of_nonneg_right hk_le (unitDistanceSupremeDensity_nonneg d)
+  have hlt1 : (m : ℝ) * unitDistanceSupremeDensity d < 1 := by
+    have := mul_lt_mul_of_pos_left hbound hm_pos
+    rwa [mul_one_div_cancel hm_pos.ne'] at this
+  linarith
 
 /-- **Finite-Additivity Measurable Coloring Obstruction**:
 If `unitDistanceSupremeDensity d ≤ B` and `c : ℝ^d → Fin k` is a proper Lebesgue-measurable
@@ -215,56 +306,13 @@ theorem one_le_card_mul_of_measurable_coloring {d k : ℕ} {c : Space d → Fin 
     (hc : IsMeasurableUnitDistanceColoring k c) {B : ℝ}
     (hB : unitDistanceSupremeDensity d ≤ B) :
     (1 : ℝ) ≤ (k : ℝ) * B := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  by_cases hk : k = 0
-  · subst hk
-    exact Fin.elim0 (c 0)
-  · have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hk)
-    let δ : ℝ := ε / (k : ℝ)
-    have hδ : 0 < δ := div_pos hε hk_pos
-    have h_ev_i : ∀ i : Fin k, ∀ᶠ L : ℝ in Filter.atTop,
-        cubeDensityAt (c ⁻¹' {i}) L < B + δ := by
-      intro i
-      have hi_le : upperCubeDensity (c ⁻¹' {i}) ≤ B :=
-        (upperCubeDensity_le_unitDistanceSupremeDensity (hc.1 i) (hc.fiber_avoiding i)).trans hB
-      have hlt : upperCubeDensity (c ⁻¹' {i}) < B + δ := by linarith
-      exact Filter.eventually_lt_of_limsup_lt hlt (isBoundedUnder_cubeDensityAt _)
-    have h_ev_all : ∀ᶠ L : ℝ in Filter.atTop,
-        ∀ i : Fin k, cubeDensityAt (c ⁻¹' {i}) L < B + δ := by
-      rw [Filter.eventually_all]
-      exact h_ev_i
-    rcases (h_ev_all.and (eventually_gt_atTop (0 : ℝ))).exists with ⟨L, hL_ub, hL_pos⟩
-    have hLd : 0 < L ^ d := pow_pos hL_pos d
-    have hcov : centeredCube d L ⊆ ⋃ i ∈ (Finset.univ : Finset (Fin k)),
-        (c ⁻¹' {i} ∩ centeredCube d L) := by
-      intro x hx
-      refine mem_iUnion₂.mpr ⟨c x, Finset.mem_univ _, ?_⟩
-      exact ⟨rfl, hx⟩
-    have hmeas_le : volume (centeredCube d L) ≤
-        ∑ i : Fin k, volume (c ⁻¹' {i} ∩ centeredCube d L) :=
-      (measure_mono hcov).trans (measure_biUnion_finset_le Finset.univ _)
-    have hfin_i : ∀ i : Fin k, volume (c ⁻¹' {i} ∩ centeredCube d L) ≠ ⊤ := fun i =>
-      ((measure_mono inter_subset_right).trans_lt (volume_centeredCube_lt_top d L)).ne
-    have hsum_ne_top : (∑ i : Fin k, volume (c ⁻¹' {i} ∩ centeredCube d L)) ≠ ⊤ :=
-      ENNReal.sum_ne_top.mpr fun i _ => hfin_i i
-    have htoReal : (volume (centeredCube d L)).toReal ≤
-        (∑ i : Fin k, volume (c ⁻¹' {i} ∩ centeredCube d L)).toReal :=
-      ENNReal.toReal_mono hsum_ne_top hmeas_le
-    rw [volume_centeredCube d hL_pos.le, ENNReal.toReal_ofReal hLd.le,
-      ENNReal.toReal_sum (fun i _ => hfin_i i)] at htoReal
-    have hdiv : (1 : ℝ) ≤ ∑ i : Fin k, cubeDensityAt (c ⁻¹' {i}) L := by
-      have h1 : L ^ d / L ^ d ≤ (∑ i : Fin k, (volume (c ⁻¹' {i} ∩ centeredCube d L)).toReal) / L ^ d :=
-        div_le_div_of_nonneg_right htoReal hLd.le
-      rw [div_self hLd.ne', Finset.sum_div] at h1
-      exact h1
-    have hsum_le : (∑ i : Fin k, cubeDensityAt (c ⁻¹' {i}) L) ≤ (k : ℝ) * (B + δ) := by
-      calc ∑ i : Fin k, cubeDensityAt (c ⁻¹' {i}) L
-        _ ≤ ∑ _i : Fin k, (B + δ) := Finset.sum_le_sum fun i _ => (hL_ub i).le
-        _ = (k : ℝ) * (B + δ) := by simp; ring
-    have hcalc : (k : ℝ) * (B + δ) = (k : ℝ) * B + ε := by
-      dsimp only [δ]
-      rw [mul_add, mul_div_cancel₀ ε hk_pos.ne']
-    linarith
+  have hcov : (⋃ i : Fin k, c ⁻¹' {i}) = Set.univ := by
+    ext x
+    simp only [Set.mem_iUnion, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_univ, iff_true]
+    exact ⟨c x, rfl⟩
+  have h1 := one_le_card_mul_unitDistanceSupremeDensity_of_cover (fun i => c ⁻¹' {i})
+    hc.1 hc.fiber_avoiding hcov
+  exact h1.trans (mul_le_mul_of_nonneg_left hB (Nat.cast_nonneg k))
 
 /-- No proper Lebesgue-measurable `k`-coloring of `ℝ^d` exists whenever `(k : ℝ) * B < 1` and
 `unitDistanceSupremeDensity d ≤ B`. -/
@@ -318,37 +366,46 @@ theorem exists_measurable_subset_avoiding_eq_density {d : ℕ} {A : Set (Space d
   exact ⟨B, hB_sub, hB_meas, hA_avoid.mono hB_sub,
     volume_inter_centeredCube_congr_ae hBA_ae, upperCubeDensity_congr_ae hBA_ae⟩
 
+/-- A compact-set volume bound extends to intersections of any Lebesgue-measurable
+unit-distance-avoiding set with each centered cube `[-L/2, L/2]^d`. -/
+theorem volume_inter_centeredCube_le_of_compact_volume_bound {d : ℕ} {B : ℝ}
+    (hK_bound : ∀ {L : ℝ}, 0 < L → ∀ {K : Set (Space d)},
+      IsCompact K → K ⊆ centeredCube d L → IsUnitDistanceAvoiding K →
+        (volume K).toReal ≤ B * (L + 2) ^ d)
+    {A : Set (Space d)} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A)
+    {L : ℝ} (hL : 0 < L) :
+    (volume (A ∩ centeredCube d L)).toReal ≤ B * (L + 2) ^ d := by
+  obtain ⟨A₀, hA₀_sub, hA₀_meas, hA₀_ae⟩ := hA_meas.exists_measurable_subset_ae_eq
+  rw [← volume_inter_centeredCube_congr_ae hA₀_ae L]
+  let AL : Set (Space d) := A₀ ∩ centeredCube d L
+  have hAL_meas : MeasurableSet AL := hA₀_meas.inter (measurableSet_centeredCube d L)
+  have hAL_lt_top : volume AL < ⊤ :=
+    (measure_mono inter_subset_right).trans_lt (volume_centeredCube_lt_top d L)
+  refine le_of_forall_pos_le_add fun δ hδ => ?_
+  have hδ_ne : ENNReal.ofReal δ ≠ 0 := by
+    simp [ENNReal.ofReal_eq_zero, not_le.mpr hδ]
+  obtain ⟨K, hK_sub, hK_comp, hK_lt⟩ :=
+    hAL_meas.exists_isCompact_lt_add hAL_lt_top.ne hδ_ne
+  have hK_lt_top : volume K < ⊤ := (measure_mono hK_sub).trans_lt hAL_lt_top
+  have hK_avoid : IsUnitDistanceAvoiding K :=
+    hA_avoid.mono ((hK_sub.trans inter_subset_left).trans hA₀_sub)
+  have hK_cube : K ⊆ centeredCube d L := hK_sub.trans inter_subset_right
+  have hK_vol : (volume K).toReal ≤ B * (L + 2) ^ d :=
+    hK_bound hL hK_comp hK_cube hK_avoid
+  have hsum_ne_top : volume K + ENNReal.ofReal δ ≠ ⊤ :=
+    ENNReal.add_ne_top.mpr ⟨hK_lt_top.ne, ENNReal.ofReal_ne_top⟩
+  have hAL_le : (volume AL).toReal ≤ (volume K + ENNReal.ofReal δ).toReal :=
+    ENNReal.toReal_mono hsum_ne_top hK_lt.le
+  rw [ENNReal.toReal_add hK_lt_top.ne ENNReal.ofReal_ne_top,
+    ENNReal.toReal_ofReal hδ.le] at hAL_le
+  linarith
+
 theorem upperCubeDensity_le_of_compact_volume_bound_of_measurableSet {d : ℕ} {B : ℝ}
     (hK_bound : ∀ {L : ℝ}, 0 < L → ∀ {K : Set (Space d)},
       IsCompact K → K ⊆ centeredCube d L → IsUnitDistanceAvoiding K →
         (volume K).toReal ≤ B * (L + 2) ^ d)
     {A : Set (Space d)} (hA_meas : MeasurableSet A) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ B := by
-  have hvol_bound : ∀ {L : ℝ}, 0 < L →
-      (volume (A ∩ centeredCube d L)).toReal ≤ B * (L + 2) ^ d := by
-    intro L hL
-    let AL : Set (Space d) := A ∩ centeredCube d L
-    have hAL_meas : MeasurableSet AL := hA_meas.inter (measurableSet_centeredCube d L)
-    have hAL_lt_top : volume AL < ⊤ :=
-      (measure_mono inter_subset_right).trans_lt (volume_centeredCube_lt_top d L)
-    refine le_of_forall_pos_le_add fun δ hδ => ?_
-    have hδ_ne : ENNReal.ofReal δ ≠ 0 := by
-      simp [ENNReal.ofReal_eq_zero, not_le.mpr hδ]
-    obtain ⟨K, hK_sub, hK_comp, hK_lt⟩ :=
-      hAL_meas.exists_isCompact_lt_add hAL_lt_top.ne hδ_ne
-    have hK_lt_top : volume K < ⊤ := (measure_mono hK_sub).trans_lt hAL_lt_top
-    have hK_avoid : IsUnitDistanceAvoiding K :=
-      hA_avoid.mono (hK_sub.trans inter_subset_left)
-    have hK_cube : K ⊆ centeredCube d L := hK_sub.trans inter_subset_right
-    have hK_vol : (volume K).toReal ≤ B * (L + 2) ^ d :=
-      hK_bound hL hK_comp hK_cube hK_avoid
-    have hsum_ne_top : volume K + ENNReal.ofReal δ ≠ ⊤ :=
-      ENNReal.add_ne_top.mpr ⟨hK_lt_top.ne, ENNReal.ofReal_ne_top⟩
-    have hAL_le : (volume AL).toReal ≤ (volume K + ENNReal.ofReal δ).toReal :=
-      ENNReal.toReal_mono hsum_ne_top hK_lt.le
-    rw [ENNReal.toReal_add hK_lt_top.ne ENNReal.ofReal_ne_top,
-      ENNReal.toReal_ofReal hδ.le] at hAL_le
-    linarith
   have htend : Tendsto (fun L : ℝ => B * (1 + 2 / L) ^ d) Filter.atTop (nhds B) := by
     have hdiv : Tendsto (fun L : ℝ => (2 : ℝ) / L) Filter.atTop (nhds 0) :=
       tendsto_const_nhds.div_atTop tendsto_id
@@ -368,7 +425,9 @@ theorem upperCubeDensity_le_of_compact_volume_bound_of_measurableSet {d : ℕ} {
     have hLd : 0 < L ^ d := pow_pos hL_pos d
     have hdens : cubeDensityAt A L ≤ B * (L + 2) ^ d / L ^ d := by
       unfold cubeDensityAt
-      exact div_le_div_of_nonneg_right (hvol_bound hL_pos) hLd.le
+      exact div_le_div_of_nonneg_right
+        (volume_inter_centeredCube_le_of_compact_volume_bound hK_bound
+          hA_meas.nullMeasurableSet hA_avoid hL_pos) hLd.le
     have hrat : B * (L + 2) ^ d / L ^ d = B * (1 + 2 / L) ^ d := by
       rw [mul_div_assoc, ← div_pow, add_div, div_self hL_pos.ne']
     linarith

@@ -114,18 +114,22 @@ private theorem outside_minor_ne_zero (v : Matrix (Fin 8) (Fin 5) F) (hv : IsArc
   rintro ⟨i, rfl⟩
   exact hu (T.val.orderEmbOfFin_mem T.property i)
 
-set_option maxRecDepth 4096 in
+private theorem rank_eq_card_of_basis_mem {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J]
+    (M : Matrix I J F) (h : ∀ T : I, Pi.single T (1 : F) ∈ LinearMap.range M.mulVecLin) :
+    M.rank = Fintype.card I := by
+  apply (Matrix.mulVec_surjective_iff_rank_eq_card (M := M)).mp
+  change Function.Surjective M.mulVecLin
+  rw [← LinearMap.range_eq_top, Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun F I)]
+  simpa [Pi.basisFun_apply] using h
+
 /-- The raw determinants of any eight-point arc give full rank when 12 is invertible. -/
 theorem arc8_full_row_rank (v : Matrix (Fin 8) (Fin 5) F) (hv : IsArc v)
     (h12 : (12 : F) ≠ 0) :
     (chowdhury (b := 4) v 1).rank = Fintype.card (Row 8 4) := by
-  classical
   let M := chowdhury (b := 4) v 1
-  apply (Matrix.mulVec_surjective_iff_rank_eq_card (M := M)).mp
-  apply (LinearMap.range_eq_top (f := M.mulVecLin)).mp
-  apply (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun F (Row 8 4))).mpr
+  apply rank_eq_card_of_basis_mem M
+  classical
   intro T
-  rw [Pi.basisFun_apply]
   obtain ⟨u, hu⟩ : T.valᶜ.Nonempty := card_pos.mp (by simp [card_compl, T.property])
   have huT : u ∉ T.val := mem_compl.mp hu
   let D := (univ.erase u).powersetCard 3

@@ -13,6 +13,7 @@ height has projective syndrome on the rational normal quartic.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
@@ -24,13 +25,101 @@ private def leftBlock : Matrix (Fin 5) (Fin 10) F9 := fun j u =>
 private def rightBlock : Matrix (Fin 10) (Fin 5) F9 := fun u j =>
   if 5 ≤ u.val then inverseBlock 251 j ⟨u.val-5,by omega⟩ else 0
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+private def f9PowHS (a : Nat) : Nat → Nat
+  | 0 => 1
+  | n + 1 => f9Mul (f9PowHS a n) a
+
+private theorem f9OfNat_powHS (a n : Nat) : f9OfNat a ^ n = f9OfNat (f9PowHS a n) := by
+  induction n with
+  | zero => exact f9OfNat_one.symm
+  | succ n ih => rw [pow_succ, ih, f9OfNat_mul]; rfl
+
+private def gCode (u j : Nat) : Nat :=
+  if u < 9 then f9PowHS u j else if j == 4 then 1 else 0
+
+private def leftBlockCode (j u : Nat) : Nat :=
+  if u < 5 then Data.inverse (5 * j + u) % 9 else 0
+
+private def rightBlockCode (u j : Nat) : Nat :=
+  if 5 ≤ u then Data.inverse (25 * 251 + 5 * j + (u - 5)) % 9 else 0
+
+private theorem base_eq_gCode (u : Fin 10) (j : Fin 5) :
+    base u j = f9OfNat (gCode u.val j.val) := by
+  by_cases hu : u.val < 9
+  · have h1 : base u j = node ⟨u.val, hu⟩ ^ j.val := by
+      simp only [base, hu, ↓reduceDIte]
+      fin_cases j <;> simp [pow_zero, pow_one, sq]
+    rw [h1]
+    simp only [gCode, hu, ↓reduceIte, node, fin9ToF9_eq_f9OfNat, f9OfNat_powHS]
+  · simp only [base, gCode, hu, ↓reduceDIte, ↓reduceIte]
+    fin_cases j <;> rfl
+
+private theorem leftBlock_eq_code (j : Fin 5) (u : Fin 10) :
+    leftBlock j u = f9OfNat (leftBlockCode j.val u.val) := by
+  by_cases hu : u.val < 5
+  · simp only [leftBlock, leftBlockCode, inverseBlock, hu, ↓reduceDIte, ↓reduceIte,
+      node, fin9ToF9_eq_f9OfNat, Fin.val_ofNat, Fin.val_zero, Nat.mul_zero, Nat.zero_add]
+  · simp only [leftBlock, leftBlockCode, hu, ↓reduceDIte, ↓reduceIte, f9OfNat_zero]
+
+private theorem rightBlock_eq_code (u : Fin 10) (j : Fin 5) :
+    rightBlock u j = f9OfNat (rightBlockCode u.val j.val) := by
+  by_cases hu : 5 ≤ u.val
+  · simp only [rightBlock, rightBlockCode, inverseBlock, hu, ↓reduceIte,
+      node, fin9ToF9_eq_f9OfNat, Fin.val_ofNat]
+    rfl
+  · simp only [rightBlock, rightBlockCode, hu, ↓reduceIte, f9OfNat_zero]
+
+private def checkSelfDual : Bool :=
+  allBelow (fun i => allBelow (fun j =>
+    f9SumAux (fun u => f9Mul (gCode u i) (gCode u j)) 10 == 0) 5) 5
+
+private theorem checkSelfDual_ok : checkSelfDual = true := rfl
 
 private theorem self_dual : Gᵀ * G = 0 := by
-  decide +kernel
+  apply Matrix.ext
+  intro i j
+  rw [Matrix.mul_apply]
+  have hsum : (∑ u : Fin 10, Gᵀ i u * G u j) =
+      f9OfNat (f9SumAux (fun u => f9Mul (gCode u i.val) (gCode u j.val)) 10) := by
+    refine f9OfNat_sum_fin _ _ fun u => ?_
+    rw [Matrix.transpose_apply]
+    simp only [G, base_eq_gCode, f9OfNat_mul]
+  have hSelfDualI := allBelow_spec checkSelfDual_ok i.isLt
+  have hcB := allBelow_spec hSelfDualI j.isLt
+  have hc := beq_iff_eq.mp hcB
+  rw [hsum, hc, f9OfNat_zero]; rfl
+
+private def checkBlockId : Bool :=
+  allBelow (fun i => allBelow (fun j =>
+    f9Add
+      (f9SumAux (fun k => f9Mul (gCode i k) (leftBlockCode k j)) 5)
+      (f9SumAux (fun k => f9Mul (rightBlockCode i k) (gCode j k)) 5) ==
+    (if i == j then 1 else 0)) 10) 10
+
+private theorem checkBlockId_ok : checkBlockId = true := rfl
+
 private theorem block_identity : G * leftBlock + rightBlock * Gᵀ = 1 := by
-  decide +kernel
+  apply Matrix.ext
+  intro i j
+  rw [Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply, Matrix.one_apply]
+  have h1 : (∑ k : Fin 5, G i k * leftBlock k j) =
+      f9OfNat (f9SumAux (fun k => f9Mul (gCode i.val k) (leftBlockCode k j.val)) 5) := by
+    refine f9OfNat_sum_fin _ _ fun k => ?_
+    simp only [G, base_eq_gCode, leftBlock_eq_code, f9OfNat_mul]
+  have h2 : (∑ k : Fin 5, rightBlock i k * Gᵀ k j) =
+      f9OfNat (f9SumAux (fun k => f9Mul (rightBlockCode i.val k) (gCode j.val k)) 5) := by
+    refine f9OfNat_sum_fin _ _ fun k => ?_
+    rw [Matrix.transpose_apply]
+    simp only [G, rightBlock_eq_code, base_eq_gCode, f9OfNat_mul]
+  have hBlockIdI := allBelow_spec checkBlockId_ok i.isLt
+  have hcB := allBelow_spec hBlockIdI j.isLt
+  have hc := beq_iff_eq.mp hcB
+  rw [h1, h2, f9OfNat_add, hc]
+  by_cases hij : i = j
+  · have hb : (i.val == j.val) = true := beq_iff_eq.mpr (congrArg Fin.val hij)
+    rw [ite_eq_left hij, ite_eq_left hb, f9OfNat_one]
+  · have hb : (i.val == j.val) = false := beq_false_of_ne (fun h => hij (Fin.ext h))
+    rw [ite_eq_right hij, hb, ite_eq_right (by simp), f9OfNat_zero]
 
 private def generator (φ : F9 →+* K) := G.map φ
 
@@ -93,8 +182,27 @@ private theorem proportional (φ : F9 →+* K) (h g : Fin 10 → K) (a : K) :
 
 private def powerSum (n : ℕ) : F9 := ∑ i : Fin 9, node i ^ n
 
+private def checkPowerSumBase : Bool :=
+  allBelow (fun j =>
+    f9SumAux (fun i => f9PowHS i j) 9 == if j == 8 then f9Neg 1 else 0) 9
+
+private theorem checkPowerSumBase_ok : checkPowerSumBase = true := rfl
+
 private theorem powerSum_base : ∀ j : Fin 9,
-    powerSum j.val = if j.val = 8 then -1 else 0 := by decide +kernel
+    powerSum j.val = if j.val = 8 then -1 else 0 := by
+  intro j
+  have hsum : powerSum j.val = f9OfNat (f9SumAux (fun i => f9PowHS i j.val) 9) := by
+    unfold powerSum
+    refine f9OfNat_sum_fin _ _ fun i => ?_
+    simp only [node, fin9ToF9_eq_f9OfNat, f9OfNat_powHS]
+  have hcB := allBelow_spec checkPowerSumBase_ok j.isLt
+  have hc := beq_iff_eq.mp hcB
+  rw [hsum, hc]
+  by_cases hj : j.val = 8
+  · have hb : (j.val == 8) = true := beq_iff_eq.mpr hj
+    rw [ite_eq_left hj, ite_eq_left hb, ← f9OfNat_neg, f9OfNat_one]
+  · have hb : (j.val == 8) = false := beq_false_of_ne hj
+    rw [ite_eq_right hj, hb, ite_eq_right (by simp), f9OfNat_zero]
 
 private def raw (φ : F9 →+* K) (s : K) (j : ℕ) : K :=
   ∑ i : Fin 9, φ (node i) ^ j * (φ (node i) - s)⁻¹
@@ -131,7 +239,9 @@ private theorem raw_nonzero (φ : F9 →+* K) {s : K} (hs : ∀ x, s ≠ φ x) :
   simp [hz] at he
 
 private theorem base_affine : ∀ (i : Fin 9) (j : Fin 5), base i.castSucc j = node i ^ j.val := by
-  decide +kernel
+  intro i j
+  simp only [base, Fin.val_castSucc, i.isLt, ↓reduceDIte]
+  fin_cases j <;> simp [pow_zero, pow_one, sq]
 
 private theorem pole_syndrome (φ : F9 →+* K) {s : K} (hs : ∀ x, s ≠ φ x) (j : Fin 5) :
     syndrome φ (pole φ s) j = raw φ s 0 * s ^ j.val := by
@@ -251,7 +361,8 @@ theorem reciprocalClass_of_syndrome_minors (φ : F9 →+* K) (h : Fin 10 → K)
     · exact hs4
   refine ⟨s,?_,z 0,h0,hv⟩
   intro x hx
-  obtain ⟨u,hu⟩ := (show ∀ x : F9, ∃ u : Fin 9, node u = x by decide +kernel) x
+  obtain ⟨u,hu⟩ : ∃ u : Fin 9, node u = x :=
+    ⟨⟨f9ToNat x, f9ToNat_lt x⟩, by rw [node, fin9ToF9_eq_f9OfNat, f9OfNat_toNat]⟩
   apply rational_syndrome_excluded φ h ha u.castSucc (z 0)
   funext j
   rw [base_affine,hu,map_pow,← hx]

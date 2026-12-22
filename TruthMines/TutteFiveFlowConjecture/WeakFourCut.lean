@@ -3,9 +3,9 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourIntersection
 /-!
 # Reduction of the weak oddness four case to local sign choices
 
-The remaining construction from an even factor is an explicit hypothesis
-of `fiveFlow_of_weakFour_construction`. Its target `HasMarkChoices` only
-mentions signed unit assignments, the four marks and local obstructions.
+`fiveFlow_of_mark_choices` derives a nowhere-zero 5-flow from `HasMarkChoices`, which
+only mentions signed unit assignments, the four marks and local obstructions. The
+construction of these choices from an even factor is in `WeakOddnessFourFiveFlow`.
 -/
 
 set_option autoImplicit false
@@ -85,24 +85,5 @@ theorem fiveFlow_of_mark_choices (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEd
   have hr := large_sides h' hY hb
   have := (crossing hc hcy h h' hX hY hs hdiff).1
   omega
-
-/-- Conditional reduction. The construction hypothesis is still open in Lean.
-It concerns the gap between four odd components of an even factor and
-four odd circuits of a 2-factor. -/
-theorem fiveFlow_of_weakFour_construction (hc : IsLooplessCubic G)
-    (hcy : IsCyclicallyKEdgeConnected G 6)
-    (construct : ∀ F, IsEvenFactor G F → oddComponentCount G F = 4 →
-      ¬HasOddnessLe G 4 → HasMarkChoices G)
-    (hw : HasWeakOddnessLe G 4) : HasNowhereZeroIntFlow G 5 := by
-  have hbr := isBridgeless_of_isLooplessCubic_of_cyclicallySixConnected hc hcy
-  by_cases ho : HasOddnessLe G 4
-  · exact hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four
-      hbr hc hcy (oddness_le_of_hasOddnessLe ho)
-  obtain ⟨F,hF,hcount⟩ := hw
-  by_cases htwo : oddComponentCount G F ≤ 2
-  · exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
-      hbr hc ⟨F,hF,htwo⟩
-  obtain ⟨n,hn⟩ := even_oddComponentCount_of_isLooplessCubic hc F
-  exact fiveFlow_of_mark_choices hc hcy (construct F hF (by omega) ho)
 
 end TruthMines.TutteFiveFlowConjecture.WeakFour

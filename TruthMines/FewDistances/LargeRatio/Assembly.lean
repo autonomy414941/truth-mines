@@ -126,6 +126,5 @@ theorem large_ratio_normalized_class_assembly
   normalized_short_class_assembly_bound r rp rs 25 (by decide)
     eq8 short7 long7 long8 long5 long6 n I X inh H
 
-#print axioms large_ratio_normalized_class_assembly
 end SWAssembly
 end TruthMines.FewDistances.LargeRatio

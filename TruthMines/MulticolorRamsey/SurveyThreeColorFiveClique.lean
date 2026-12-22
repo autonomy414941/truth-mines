@@ -33,7 +33,12 @@ private def pub3_5_5Sqs : Quad (List SqNat) := ⟨[⟨186428409, ⟨⟨⟨false,
 
 private def pub3_5_5Cols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨0, 2, 1, 3⟩]
 
-private def pub3_5_5Reps : List RawPat := [⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
+private def pub3_5_5RepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩, ⟨0, 1, 1, 1, 1, 1⟩]
+
+private def pub3_5_5RepsPart2 : List RawPat := [⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩, ⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
+
+private def pub3_5_5Reps : List RawPat :=
+  pub3_5_5RepsPart1 ++ pub3_5_5RepsPart2
 
 private def pub3_5_5RepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 1⟩) (.leaf ⟨0, 1, 1, 1, 2, 0⟩)) (.node (.leaf ⟨0, 0, 1, 2, 0, 0⟩) (.leaf ⟨1, 1, 1, 1, 1, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨0, 1, 1, 2, 2, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 2, 2⟩) (.leaf ⟨1, 1, 2, 2, 1, 1⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨0, 1, 1, 1, 2, 2⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 1⟩) (.leaf ⟨1, 1, 1, 1, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩)) (.leaf ⟨0, 1, 1, 1, 1, 1⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨0, 1, 1, 1, 2, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 0, 1⟩) (.leaf ⟨1, 1, 1, 1, 1, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 1⟩) (.leaf ⟨0, 1, 2, 1, 2, 1⟩)) (.node (.leaf ⟨0, 1, 1, 1, 1, 0⟩) (.leaf ⟨1, 1, 2, 2, 1, 2⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨0, 1, 1, 2, 2, 0⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 2⟩) (.leaf ⟨1, 1, 1, 2, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 1⟩)) (.leaf ⟨0, 1, 1, 1, 1, 2⟩)))))
 
@@ -63,49 +68,37 @@ private theorem pub3_5_5ProfilesOk :
     (45 + 156 + 156 + 0 - (331 - 1)) = true
   decide
 
-private def pub3_5_5RepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 1⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 1⟩, ⟨0, 0, 1, 2, 1, 1⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 1, 1, 1, 1, 0⟩]
-
-private def pub3_5_5RepsPart2 : List RawPat := [⟨0, 1, 1, 1, 1, 1⟩, ⟨0, 1, 1, 1, 1, 2⟩, ⟨0, 1, 1, 1, 2, 0⟩, ⟨0, 1, 1, 1, 2, 1⟩, ⟨0, 1, 1, 1, 2, 2⟩, ⟨0, 1, 1, 2, 2, 0⟩, ⟨0, 1, 1, 2, 2, 1⟩, ⟨0, 1, 2, 1, 2, 1⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 1⟩, ⟨1, 1, 1, 1, 1, 1⟩, ⟨1, 1, 1, 1, 1, 2⟩, ⟨1, 1, 1, 1, 2, 2⟩, ⟨1, 1, 1, 2, 2, 2⟩]
-
-private def pub3_5_5RepsPart3 : List RawPat := [⟨1, 1, 2, 2, 1, 1⟩, ⟨1, 1, 2, 2, 1, 2⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem pub3_5_5OrbitsPart1Ok :
     checkOrbitsFast (331 - 3) pub3_5_5SPos pub3_5_5SNeg pub3_5_5Caps pub3_5_5Sqs
-      pub3_5_5Cols allRawVps pub3_5_5RepsPart1 = true := by
-  decide
+      pub3_5_5Cols allRawVps pub3_5_5RepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pub3_5_5OrbitsPart2Ok :
     checkOrbitsFast (331 - 3) pub3_5_5SPos pub3_5_5SNeg pub3_5_5Caps pub3_5_5Sqs
-      pub3_5_5Cols allRawVps pub3_5_5RepsPart2 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pub3_5_5OrbitsPart3Ok :
-    checkOrbitsFast (331 - 3) pub3_5_5SPos pub3_5_5SNeg pub3_5_5Caps pub3_5_5Sqs
-      pub3_5_5Cols allRawVps pub3_5_5RepsPart3 = true := by
-  decide
+      pub3_5_5Cols allRawVps pub3_5_5RepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem pub3_5_5OrbitsOk :
     checkOrbitsFast (331 - 3) pub3_5_5Cert.sPos pub3_5_5Cert.sNeg pub3_5_5Cert.caps pub3_5_5Cert.sqs
-      pub3_5_5Cert.cols allRawVps pub3_5_5Cert.reps = true := by
-  change checkOrbitsFast (331 - 3) pub3_5_5SPos pub3_5_5SNeg pub3_5_5Caps pub3_5_5Sqs
-    pub3_5_5Cols allRawVps pub3_5_5Reps = true
-  have hSplit : pub3_5_5Reps = ((pub3_5_5RepsPart1 ++ pub3_5_5RepsPart2) ++ pub3_5_5RepsPart3) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append pub3_5_5OrbitsPart1Ok pub3_5_5OrbitsPart2Ok) pub3_5_5OrbitsPart3Ok)
+      pub3_5_5Cert.cols allRawVps pub3_5_5Cert.reps = true :=
+  checkOrbitsFast_append pub3_5_5OrbitsPart1Ok (pub3_5_5OrbitsPart2Ok)
 
-set_option maxHeartbeats 400000 in
+private theorem pub3_5_5Witness0Ok :
+    checkWitnessSlice3 3 5 5 30 2 pub3_5_5RepsTree pub3_5_5ColsTree 0
+      pub3_5_5WitGrid.b0 = true := by decide
+
+private theorem pub3_5_5Witness1Ok :
+    checkWitnessSlice3 3 5 5 30 2 pub3_5_5RepsTree pub3_5_5ColsTree 1
+      pub3_5_5WitGrid.b1 = true := by decide
+
+private theorem pub3_5_5Witness2Ok :
+    checkWitnessSlice3 3 5 5 30 2 pub3_5_5RepsTree pub3_5_5ColsTree 2
+      pub3_5_5WitGrid.b2 = true := by decide
+
 private theorem pub3_5_5WitnessOk :
     checkAllPatsQuad pub3_5_5Target pub3_5_5Cert.reps.length pub3_5_5Cert.cols.length
-      pub3_5_5Cert.repsTree pub3_5_5Cert.colsTree allRawVpsTree pub3_5_5Cert.witGrid = true := by
-  have hlenR : pub3_5_5Cert.reps.length = 30 := rfl
-  have hlenC : pub3_5_5Cert.cols.length = 2 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad pub3_5_5Target 30 2
-    pub3_5_5RepsTree pub3_5_5ColsTree allRawVpsTree pub3_5_5WitGrid = true
-  decide
+      pub3_5_5Cert.repsTree pub3_5_5Cert.colsTree allRawVpsTree pub3_5_5Cert.witGrid = true :=
+  checkAllPatsQuad_three_of_slices pub3_5_5Witness0Ok pub3_5_5Witness1Ok pub3_5_5Witness2Ok
 
 /-- `R(3, 5, 5) ≤ 331` under the survey hypotheses. -/
 theorem ramsey_triangle_two_five_cliques_survey (hSurvey : SurveyRamseyHypotheses) :
@@ -150,7 +143,12 @@ private def pub4_4_5Sqs : Quad (List SqNat) := ⟨[⟨152794, ⟨⟨⟨false, 0�
 
 private def pub4_4_5Cols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨1, 0, 2, 3⟩]
 
-private def pub4_4_5Reps : List RawPat := [⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 0, 2⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 0, 2, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 0, 2, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 2, 0, 2, 2⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨2, 2, 2, 2, 2, 2⟩]
+private def pub4_4_5RepsPart1 : List RawPat := [⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 0, 2⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 0, 2, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 0, 2, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩]
+
+private def pub4_4_5RepsPart2 : List RawPat := [⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 2, 0, 2, 2⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨2, 2, 2, 2, 2, 2⟩]
+
+private def pub4_4_5Reps : List RawPat :=
+  pub4_4_5RepsPart1 ++ pub4_4_5RepsPart2
 
 private def pub4_4_5RepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 0, 0, 1⟩) (.leaf ⟨0, 2, 2, 2, 2, 1⟩)) (.leaf ⟨0, 0, 1, 2, 0, 0⟩)) (.node (.leaf ⟨0, 0, 0, 2, 2, 2⟩) (.leaf ⟨0, 0, 2, 2, 0, 2⟩))) (.node (.node (.leaf ⟨0, 0, 0, 0, 2, 2⟩) (.leaf ⟨0, 0, 2, 0, 2, 2⟩)) (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 0, 1, 1⟩) (.leaf ⟨2, 2, 2, 2, 2, 2⟩)) (.leaf ⟨0, 0, 1, 2, 1, 2⟩)) (.node (.leaf ⟨0, 0, 1, 0, 2, 2⟩) (.leaf ⟨0, 0, 2, 2, 1, 2⟩))) (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨0, 0, 2, 2, 0, 0⟩)) (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 1, 2, 2, 2, 2⟩))))) (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 0, 0, 2⟩) (.leaf ⟨0, 2, 2, 2, 2, 2⟩)) (.leaf ⟨0, 0, 1, 2, 0, 2⟩)) (.node (.leaf ⟨0, 0, 1, 0, 1, 2⟩) (.leaf ⟨0, 0, 2, 2, 1, 1⟩))) (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 1⟩) (.leaf ⟨0, 0, 2, 1, 2, 2⟩)) (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨0, 1, 2, 2, 1, 2⟩)))) (.node (.node (.node (.leaf ⟨0, 0, 0, 0, 1, 2⟩) (.leaf ⟨0, 0, 1, 2, 2, 2⟩)) (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨0, 0, 2, 2, 2, 2⟩))) (.node (.node (.leaf ⟨0, 0, 0, 1, 2, 2⟩) (.leaf ⟨0, 0, 2, 2, 0, 1⟩)) (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 2, 2, 2, 2, 0⟩))))))
 
@@ -180,49 +178,37 @@ private theorem pub4_4_5ProfilesOk :
     (156 + 156 + 228 + 0 - (496 - 1)) = true
   decide
 
-private def pub4_4_5RepsPart1 : List RawPat := [⟨0, 0, 0, 0, 0, 1⟩, ⟨0, 0, 0, 0, 0, 2⟩, ⟨0, 0, 0, 0, 1, 1⟩, ⟨0, 0, 0, 0, 1, 2⟩, ⟨0, 0, 0, 0, 2, 2⟩, ⟨0, 0, 0, 1, 1, 1⟩, ⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 1, 0, 1, 2⟩, ⟨0, 0, 1, 0, 2, 2⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩]
-
-private def pub4_4_5RepsPart2 : List RawPat := [⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 2, 0, 2, 2⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 1, 1⟩, ⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 2, 2⟩]
-
-private def pub4_4_5RepsPart3 : List RawPat := [⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩, ⟨0, 2, 2, 2, 2, 2⟩, ⟨2, 2, 2, 2, 2, 2⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem pub4_4_5OrbitsPart1Ok :
     checkOrbitsFast (496 - 3) pub4_4_5SPos pub4_4_5SNeg pub4_4_5Caps pub4_4_5Sqs
-      pub4_4_5Cols allRawVps pub4_4_5RepsPart1 = true := by
-  decide
+      pub4_4_5Cols allRawVps pub4_4_5RepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem pub4_4_5OrbitsPart2Ok :
     checkOrbitsFast (496 - 3) pub4_4_5SPos pub4_4_5SNeg pub4_4_5Caps pub4_4_5Sqs
-      pub4_4_5Cols allRawVps pub4_4_5RepsPart2 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem pub4_4_5OrbitsPart3Ok :
-    checkOrbitsFast (496 - 3) pub4_4_5SPos pub4_4_5SNeg pub4_4_5Caps pub4_4_5Sqs
-      pub4_4_5Cols allRawVps pub4_4_5RepsPart3 = true := by
-  decide
+      pub4_4_5Cols allRawVps pub4_4_5RepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem pub4_4_5OrbitsOk :
     checkOrbitsFast (496 - 3) pub4_4_5Cert.sPos pub4_4_5Cert.sNeg pub4_4_5Cert.caps pub4_4_5Cert.sqs
-      pub4_4_5Cert.cols allRawVps pub4_4_5Cert.reps = true := by
-  change checkOrbitsFast (496 - 3) pub4_4_5SPos pub4_4_5SNeg pub4_4_5Caps pub4_4_5Sqs
-    pub4_4_5Cols allRawVps pub4_4_5Reps = true
-  have hSplit : pub4_4_5Reps = ((pub4_4_5RepsPart1 ++ pub4_4_5RepsPart2) ++ pub4_4_5RepsPart3) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append pub4_4_5OrbitsPart1Ok pub4_4_5OrbitsPart2Ok) pub4_4_5OrbitsPart3Ok)
+      pub4_4_5Cert.cols allRawVps pub4_4_5Cert.reps = true :=
+  checkOrbitsFast_append pub4_4_5OrbitsPart1Ok (pub4_4_5OrbitsPart2Ok)
 
-set_option maxHeartbeats 400000 in
+private theorem pub4_4_5Witness0Ok :
+    checkWitnessSlice3 4 4 5 35 2 pub4_4_5RepsTree pub4_4_5ColsTree 0
+      pub4_4_5WitGrid.b0 = true := by decide
+
+private theorem pub4_4_5Witness1Ok :
+    checkWitnessSlice3 4 4 5 35 2 pub4_4_5RepsTree pub4_4_5ColsTree 1
+      pub4_4_5WitGrid.b1 = true := by decide
+
+private theorem pub4_4_5Witness2Ok :
+    checkWitnessSlice3 4 4 5 35 2 pub4_4_5RepsTree pub4_4_5ColsTree 2
+      pub4_4_5WitGrid.b2 = true := by decide
+
 private theorem pub4_4_5WitnessOk :
     checkAllPatsQuad pub4_4_5Target pub4_4_5Cert.reps.length pub4_4_5Cert.cols.length
-      pub4_4_5Cert.repsTree pub4_4_5Cert.colsTree allRawVpsTree pub4_4_5Cert.witGrid = true := by
-  have hlenR : pub4_4_5Cert.reps.length = 35 := rfl
-  have hlenC : pub4_4_5Cert.cols.length = 2 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad pub4_4_5Target 35 2
-    pub4_4_5RepsTree pub4_4_5ColsTree allRawVpsTree pub4_4_5WitGrid = true
-  decide
+      pub4_4_5Cert.repsTree pub4_4_5Cert.colsTree allRawVpsTree pub4_4_5Cert.witGrid = true :=
+  checkAllPatsQuad_three_of_slices pub4_4_5Witness0Ok pub4_4_5Witness1Ok pub4_4_5Witness2Ok
 
 /-- `R(4, 4, 5) ≤ 496` under the survey hypotheses. -/
 theorem ramsey_two_four_cliques_five_clique_survey (hSurvey : SurveyRamseyHypotheses) :

@@ -2,6 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import TruthMines.Core.Analysis.BesselKernels
 import TruthMines.UnitDistanceDensity2D.Defs
 
 /-!
@@ -27,31 +28,19 @@ noncomputable section
 open MeasureTheory Set Filter Topology
 
 /-- Integer-order Bessel function of the first kind `J_n(x)` defined by Bessel's integral. -/
-def besselJ (n : ℕ) (x : ℝ) : ℝ :=
-  (1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ - (n : ℝ) * θ)
+abbrev besselJ (n : ℕ) (x : ℝ) : ℝ :=
+  TruthMines.Core.BesselKernels.besselJ n x
 
 theorem besselJ_zero_eq (x : ℝ) :
     besselJ 0 x = (1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) := by
-  unfold besselJ
+  unfold besselJ TruthMines.Core.BesselKernels.besselJ
   simp
 
-theorem besselJ_zero_at_zero : besselJ 0 0 = 1 := by
-  rw [besselJ_zero_eq]
-  simp [Real.pi_ne_zero]
+theorem besselJ_zero_at_zero : besselJ 0 0 = 1 :=
+  TruthMines.Core.BesselKernels.besselJ_zero_at_zero
 
-theorem abs_besselJ_le_one (n : ℕ) (x : ℝ) : |besselJ n x| ≤ 1 := by
-  unfold besselJ
-  have hpi : 0 < Real.pi := Real.pi_pos
-  rw [abs_mul, abs_of_pos (one_div_pos.mpr hpi), ← Real.norm_eq_abs]
-  have hint : ‖∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ - (n : ℝ) * θ)‖ ≤
-      1 * |Real.pi - 0| := by
-    refine intervalIntegral.norm_integral_le_of_norm_le_const fun θ _ => ?_
-    rw [Real.norm_eq_abs]
-    exact Real.abs_cos_le_one _
-  rw [sub_zero, abs_of_pos hpi, one_mul] at hint
-  calc (1 / Real.pi) * ‖∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ - (n : ℝ) * θ)‖
-    _ ≤ (1 / Real.pi) * Real.pi := mul_le_mul_of_nonneg_left hint (one_div_nonneg.mpr hpi.le)
-    _ = 1 := one_div_mul_cancel hpi.ne'
+theorem abs_besselJ_le_one (n : ℕ) (x : ℝ) : |besselJ n x| ≤ 1 :=
+  TruthMines.Core.BesselKernels.abs_besselJ_le_one n x
 
 /-- Sign `(-1)^σ ∈ {1, -1}` associated with a reflection flag `σ : Bool`. -/
 def signOfBool (σ : Bool) : ℝ :=

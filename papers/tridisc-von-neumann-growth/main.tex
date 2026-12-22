@@ -1,0 +1,767 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={A Power-of-Logarithm Lower Bound for the Tridisc von Neumann Inequality},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\SA}{\mathrm{SA}}
+\newcommand{\code}[1]{{\footnotesize\texttt{\detokenize{#1}}}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Power-of-Logarithm Lower Bound for the Tridisc von Neumann Inequality}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This manuscript is released under the CC BY 4.0 license (\url{https://creativecommons.org/licenses/by/4.0/}); the $13$ Lean~4 modules in the public repository pinned at \url{https://github.com/tomato414941/truth-mines/tree/385799c6d440021cc9acf85768fd72adf11db05e/TruthMines/TridiscGrowth} (commit \nolinkurl{385799c6d440021cc9acf85768fd72adf11db05e}) are MIT-licensed. Theorems~\ref{thm:main-degree} and~\ref{thm:main-param} are formally verified verbatim inside the Lean~4 kernel from the three standard Lean axioms, and every numbered proposition and lemma in Sections~\ref{sec:orders}--\ref{sec:model} corresponds directly to the kernel-checked declarations recorded in Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove an explicit quantitative lower bound for the scalar von Neumann inequality for three commuting contractions. For every integer $n \ge 16$, there exist a scalar polynomial $p \in \C[z_0,z_1,z_2]$ of total degree at most $n$ satisfying $\sup_{z \in \overline{\D}^3} |p(z)| \le 1$ and a triple $T = (T_0,T_1,T_2)$ of pairwise commuting nilpotent contractions on a finite-dimensional complex Hilbert space $E$ with $\dim_{\C} E \le n^3$ such that
+\[
+  \|p(T)\| \ge \frac{\lfloor \log_4 n \rfloor^{1/6}}{64}.
+\]
+More precisely, for every integer $t \ge 1$, total degree at most $4^{t^6+1}$ and Hilbert-space dimension at most $(4^{t^6+1})^3$ already suffice to achieve $\|p(T)\| \ge t/32$. Together with Hartz's $O(\log(n+1))$ upper bound, this places the degree-$n$ tridisc von Neumann constant $K_3(n)$ between $\Omega((\log n)^{1/6})$ and $O(\log n)$, quantifying Paulsen's question on uniform polynomial bounds for three commuting contractions. Building on the three-order tree and two-coordinate activation framework introduced in Kaiwen Jin's recent manuscript claiming a qualitative counterexample, we construct the bounded polynomial directly via a three-level ordered product of $2 \times 2$ matrices on a $t^2$-ary tree, obtaining a selected coefficient sum $t^3/8$ at explicit total degree at most $4^{t^6+1}$, and we extract that sum using complementary midpoint thresholds and a Hilbert-space energy model with reciprocal switching weights whose initial cost is at most $3t^2 + 1$. Both main theorems and their supporting lemmas are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $\D := \{w \in \C : |w| < 1\}$ be the open unit disc, $\overline{\D} := \{w \in \C : |w| \le 1\}$ the closed unit disc, and $\T := \{w \in \C : |w| = 1\}$ the unit circle. For a complex polynomial $p \in \C[z_0,z_1,z_2]$ and a triple $T = (T_0,T_1,T_2)$ of pairwise commuting bounded linear operators on a complex Hilbert space $E$, write
+\[
+  \|p\|_{\infty,\overline{\D}^3} := \sup_{z \in \overline{\D}^3} |p(z)|
+  \qquad\text{and}\qquad
+  p(T) := \sum_{d \in \N^3} \widehat{p}(d)\, T_0^{d_0} T_1^{d_1} T_2^{d_2},
+\]
+where $\widehat{p}(d) \in \C$ denotes the coefficient of $z^d = z_0^{d_0} z_1^{d_1} z_2^{d_2}$ in $p$. The \emph{Schur--Agler norm} of $p$ is
+\[
+  \|p\|_{\SA} := \sup\bigl\{\|p(T)\| : T = (T_0,T_1,T_2) \text{ commuting contractions on a Hilbert space } E\bigr\},
+\]
+and for each integer $n \ge 1$ the degree-$n$ tridisc von Neumann constant is
+\[
+  K_3(n) := \sup\bigl\{\|p\|_{\SA} : p \in \C[z_0,z_1,z_2],\ \deg(p) \le n,\ \|p\|_{\infty,\overline{\D}^3} \le 1\bigr\}.
+\]
+
+Our main result establishes an explicit power-of-logarithm lower bound on $K_3(n)$, realized by commuting nilpotent contractions in dimension at most $n^3$.
+
+\begin{theorem}[Quantitative tridisc lower bound at every degree cutoff]\label{thm:main-degree}
+For every integer $n \ge 16$, there exist a scalar polynomial $p \in \C[z_0,z_1,z_2]$ of total degree at most $n$ satisfying
+\[
+  |p(z_0,z_1,z_2)| \le 1 \qquad\text{for all } (z_0,z_1,z_2) \in \overline{\D}^3,
+\]
+and a finite-dimensional complex Hilbert space $E$ with $\dim_{\C} E \le n^3$ carrying pairwise commuting nilpotent contractions $T_0, T_1, T_2 \in B(E)$, such that
+\begin{equation}\label{eq:main-degree}
+  \lfloor \log_4 n \rfloor \le \bigl(64\,\|p(T_0,T_1,T_2)\|\bigr)^6,
+  \qquad\text{i.e.,}\qquad
+  \|p(T_0,T_1,T_2)\| \ge \frac{\lfloor \log_4 n \rfloor^{1/6}}{64}.
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:main-degree} is deduced from the following parameterized construction at degrees of the form $4^{t^6+1}$.
+
+\begin{theorem}[Parameterized tridisc lower bound]\label{thm:main-param}
+For every integer $t \ge 1$, there exist a scalar polynomial $p \in \C[z_0,z_1,z_2]$ of total degree at most $4^{t^6+1}$ with $\|p\|_{\infty,\overline{\D}^3} \le 1$, and a finite-dimensional complex Hilbert space $E$ with $\dim_{\C} E \le (4^{t^6+1})^3$ carrying pairwise commuting nilpotent contractions $T_0, T_1, T_2 \in B(E)$, such that
+\begin{equation}\label{eq:main-param}
+  \|p(T_0,T_1,T_2)\| \ge \frac{t}{32}.
+\end{equation}
+\end{theorem}
+
+\subsection{Context and relation to prior work}\label{subsec:context}
+
+Classical von Neumann's inequality~\cite{vonNeumann1950} states that $\|p(T)\| \le \|p\|_{\infty,\overline{\D}}$ for every single contraction $T$ and every $p \in \C[z]$. And{\^o}'s theorem~\cite{Ando1963} extends this with constant~$1$ to every pair of commuting contractions on $\overline{\D}^2$. In three or more variables, however, the constant~$1$ fails: Varopoulos~\cite{Varopoulos1974} (together with the appendix by Kaijser and Varopoulos) and Crabb and Davie~\cite{CrabbDavie1975} constructed finite-dimensional triples of commuting contractions violating $\|p(T)\| \le \|p\|_{\infty,\overline{\D}^3}$, and Dixon~\cite{Dixon1976} studied further higher-degree phenomena.
+
+A longstanding question formulated by Paulsen~\cite[Chapter~5, p.~64]{Paulsen2003} (and recorded as Problem~045 in the AIM collection~\cite{AIM045}) asks whether, for a fixed number of variables---beginning with the first unresolved case of three commuting contractions---there exists a finite universal constant $K_3 < \infty$ such that $\|p(T)\| \le K_3 \|p\|_{\infty,\overline{\D}^3}$ for all scalar polynomials $p \in \C[z_0,z_1,z_2]$, i.e., whether the Schur--Agler norm and supremum norm are equivalent on $\C[z_0,z_1,z_2]$.
+
+Two recent papers by Hartz~\cite{Hartz2025} and by Hartz and Wang~\cite{HartzWang2026} frame the quantitative landscape:
+\begin{itemize}[leftmargin=1.8em]
+  \item Writing $C(3,n)$ for the smallest constant satisfying $\|p\|_{\SA} \le C(3,n)\|p\|_{\infty,\overline{\D}^3}$ for all \emph{homogeneous} polynomials $p \in \C[z_0,z_1,z_2]$ of degree $n$, Hartz~\cite[Theorem~1.1]{Hartz2025} proved that $\sup_n C(3,n) < \infty$. For arbitrary polynomials $p \in \C[z_0,z_1,z_2]$ of degree $n \ge 1$, Hartz~\cite[Proposition~3.1 and Theorem~3.4]{Hartz2025} established the logarithmic upper bound
+  \[
+    \|p\|_{\SA} \lesssim \log(n+1)\,\|p\|_{\infty,\overline{\D}^3},
+  \]
+  and more generally $\|p\|_{\SA} \lesssim (\log((n+1)/(m+1)) + 1)\|p\|_{\infty,\overline{\D}^3}$ when all monomials of $p$ have total degree between $m$ and $n$.
+  \item Hartz and Wang~\cite{HartzWang2026} formulated the Schur--Agler norm via convex optimization, giving unified proofs that it can be tested on finite-dimensional jointly nilpotent commuting tuples while noting that finiteness of $\sup_n K_3(n)$ remained open.
+\end{itemize}
+Combined with~\cite[Proposition~3.1]{Hartz2025}, Theorem~\ref{thm:main-degree} brackets the asymptotic growth of the tridisc von Neumann constant for all $n \ge 16$:
+\[
+  \frac{\lfloor \log_4 n \rfloor^{1/6}}{64} \le K_3(n) \lesssim \log(n+1).
+\]
+Determining the true growth rate between $(\log n)^{1/6}$ and $\log n$ remains open.
+
+\medskip
+\noindent\textbf{Comparison with Kaiwen Jin's manuscript.}
+A recent manuscript by Kaiwen Jin~\cite{Jin2026} already claims the negative qualitative answer to Paulsen's question ($\sup_n K_3(n) = \infty$). We adopt two structural ideas from~\cite{Jin2026}: indexing $N$ lacunary frequencies by three lexicographic orders on a tree, and activating a lattice site for leaf $j$ once at least two of its three coordinates exceed per-leaf thresholds. Here we replace Jin's group-dependent thresholds ($\tau_{j,a} \le n_{j,a}/B$) by complementary midpoint thresholds $h_{j,a} = (n_{j,a}+1)/2$, which causes the reflection $v \mapsto n_j - v$ to exchange active and inactive sites (Lemma~\ref{lem:cross-properties}(i)). The quantitative differences arise on both sides of the construction:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Scalar polynomial and degree control.} In~\cite{Jin2026}, with parameters $q = 2^s$, $d = 21s$, and $N = 2^d = q^{21}$, a binary-tree construction using a truncated Taylor expansion of an exponential cutoff yields $\sum_j \widehat{p}(n_j) \ge c_0\sqrt{N/d}$ on frequencies $n_{j,a} = B^{1+r_a(j)}$, where $B \ge 8$ is chosen after the Taylor cutoff to dominate twice the maximum $\ell^1$-norm of all Fourier modes; no explicit upper bound on $B$ or on $\deg(p)$ is stated. Here we construct the bounded polynomial directly by iterating an ordered $2 \times 2$ matrix product across three levels of a $t^2$-ary tree, eliminating analytic approximation entirely and fixing base $4$ in $n_{j,a} = 2\cdot 4^{r_a(j)} - 1$. This achieves the full square-root sum $\sum_j \widehat{p}(n_j) = t^3/8 = \sqrt{N}/8$ (with $N = t^6$) at explicit total degree at most $4^{N+1}$.
+  \item \emph{Operator extraction cost.} In~\cite{Jin2026}, the Gram extraction bound has cost $\|x\| \le \sqrt{18 q^{19}} = \sqrt{18}\,N^{19/42}$, yielding the lower bound $\frac{c_0}{\sqrt{18}}\,N^{1/21}/\sqrt{\log_2 N}$ in terms of $N$. Here, equipping the coefficient lattice and its reflected truncated Hankel image with reciprocal weights $U_m(v)$ and $U_m(\rho)^{-1}$ reduces the extraction cost to $U_{t^2}(0) \le 3t^2 + 1 \le 4 N^{1/3}$. Dividing $\sqrt{N}/8$ by $4 N^{1/3}$ produces $N^{1/6}/32 = t/32$, which translates via $\deg(p) \le 4^{N+1}$ to $\lfloor \log_4 n \rfloor^{1/6}/64$.
+\end{enumerate}
+This comparison concerns only the stated estimates in~\cite{Jin2026}, without asserting a limitation on other uses of that method.
+
+\subsection{Overview of the proof}\label{subsec:overview}
+
+The argument splits cleanly into two parts linked by a common set of $N = m^3$ lacunary exponents $n_j \in \N^3$ ($m = t^2$, $j \in \{0,\dots,m-1\}^3$):
+\begin{enumerate}[label=\textup{\arabic*.},leftmargin=2.0em]
+  \item \emph{Orders, lacunary coding, and the matrix-product polynomial (Sections~\ref{sec:orders} and~\ref{sec:polynomial}).} For each axis $a \in \{0,1,2\}$, we define a lexicographic rank $r_a(j) \in \{0,\dots,m^3-1\}$ by reversing only digit $a$. Fixing one coordinate $b$ makes the remaining two orders $a,c$ opposite (Lemma~\ref{lem:opposite-orders}). Setting $h_{j,a} = 4^{r_a(j)}$ and $n_{j,a} = 2h_{j,a}-1$, signed combinations $\sum_j x_j n_j$ with $x_j \in \{-1,0,1\}$ are uniquely decoded by their highest-rank nonzero term in each axis (Proposition~\ref{prop:lacunary}). At each node of the three-level $m$-ary tree, an ordered product of $m$ matrices $\begin{psmallmatrix} 1 & F_i/t \\ -\overline{F_i}/t & 1 \end{psmallmatrix}$ keeps the first row's squared norm bounded by $(1+t^{-2})^{t^2} \le e < 4$ on $\T^3$, maintains positive leading signs in all three orders for the upper-right entry, and adds singleton terms linearly without creating spurious singletons. Halving at each level produces a polynomial $p$ of degree $\le 4^{t^6+1}$ with $\|p\|_{\infty,\overline{\D}^3} \le 1$ and $\sum_j \widehat{p}(n_j) = t^3/8$.
+  \item \emph{Reflected Hankel energy and contractive shifts (Sections~\ref{sec:energy} and~\ref{sec:model}).} On the finite box $B_m = \{0,\dots,2\cdot 4^{m^3}\}^3$, a site $v$ is \emph{active} for $j$ if $v_a \ge h_{j,a}$ for at least two axes $a$. For $0 \le v \le n_j$, reflection $v \mapsto n_j - v$ exchanges active and inactive sites because $n_{j,a} = 2h_{j,a}-1$. Define $U_m(v)$ as $1$ plus the number of pairs $(b,k) \in \{0,1,2\} \times \{0,\dots,m-1\}$ witnessed by an inactive leaf $j$ with $j_b = k$ and $v \le n_j$. Whenever a forward unit step $v \to v + e_a \le n_j$ crosses from inactive to active for some $j$, that leaf $j$ is uniquely determined by $v_a + 1 = h_{j,a}$, and the opposite-orders property forces the pair $(b,j_b)$ (for the third axis $b$) to disappear from the count, so $U_m(v+e_a) \le U_m(v) - 1$ (Proposition~\ref{prop:weight-drop}). For the quadratic energy
+  \[
+    \calE_m(f) = \sum_{v \in B_m} U_m(v)|f(v)|^2 + \sum_{\rho \in B_m} \frac{|(H_m f)(\rho)|^2}{U_m(\rho)},
+  \]
+  where $(H_m f)(\rho) = \sum_{j : \rho \le n_j,\, n_j-\rho\text{ active}} f(n_j-\rho)$, each crossing edge adds at most one term $f(n_j-\rho-e_a)$ to $H_m(M_{e_a} f)(\rho)$; the elementary inequality $|x+y|^2/w \le |x|^2/u + |y|^2$ for $w \ge u+1 > 1$ pays for it using the exact energy drop at the reflected crossing edge (Theorem~\ref{thm:energy-contractive}). Passing to the range of the energy embedding yields commuting nilpotent contractions $S_{m,0}, S_{m,1}, S_{m,2}$ on a Hilbert space of dimension $\le (4^{m^3+1})^3$ that extract $\sum_j \widehat{p}(n_j)$ with cost $U_m(0) \le 3m+1$.
+\end{enumerate}
+
+\section{Three Lexicographic Orders and Lacunary Frequencies}\label{sec:orders}
+
+Throughout the paper, set $A := \{0,1,2\}$ for the set of coordinate axes. Fix a positive integer $m$, and let $L_m := \{0,\dots,m-1\}^3$ be the set of $N := m^3$ leaves, written as triples $j = (j_0,j_1,j_2)$ with $j_a \in \{0,\dots,m-1\}$. For $a, b \in A$ and $j \in L_m$, define the $a$-oriented digit
+\[
+  d_a(j,b) :=
+  \begin{cases}
+    m - 1 - j_b & \text{if } b = a,\\
+    j_b         & \text{if } b \ne a,
+  \end{cases}
+\]
+and the $a$-rank
+\[
+  r_a(j) := \bigl(d_a(j,0)\,m + d_a(j,1)\bigr)m + d_a(j,2) \in \{0,1,\dots,m^3-1\}.
+\]
+In other words, $r_a$ orders $L_m$ lexicographically from coordinate $0$ to coordinate $2$, with the single coordinate $a$ reversed.
+
+\begin{lemma}[Lexicographic comparison and injectivity]\label{lem:first-diff-order}
+Let $a,b \in A$ and $i,j \in L_m$. Suppose $i_c = j_c$ for all $c < b$. If $b = a$ and $j_b < i_b$, or if $b \ne a$ and $i_b < j_b$, then $r_a(i) < r_a(j)$. In particular, for each $a \in A$, the map $r_a : L_m \to \{0,\dots,m^3-1\}$ is injective.
+\end{lemma}
+
+\begin{proof}
+Since $i_c = j_c$ for all $c < b$, we have $d_a(i,c) = d_a(j,c)$ for $c < b$. In either case of the hypothesis, $d_a(i,b) < d_a(j,b)$. Because $0 \le d_a(\cdot,c) \le m-1$ for every $c \in A$, standard base-$m$ comparison yields $r_a(i) < r_a(j)$ by checking $b \in \{0,1,2\}$. If $i \ne j$, letting $b \in A$ be the smallest coordinate where $i_b \ne j_b$ gives either $r_a(i) < r_a(j)$ or $r_a(j) < r_a(i)$, so $r_a$ is injective.
+\end{proof}
+
+\begin{lemma}[Opposite orders on slices]\label{lem:opposite-orders}
+Let $a,b,c \in A$ be pairwise distinct, and let $i,j \in L_m$. If $i_b = j_b$, $r_a(i) \le r_a(j)$, and $r_c(i) \le r_c(j)$, then $i = j$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $i \ne j$, and let $d \in A$ be the smallest coordinate with $i_d \ne j_d$. Since $i_b = j_b$, we have $d \ne b$, so $d \in \{a,c\}$. Assume first that $d = a$ (hence $d \ne c$). If $i_d < j_d$, then reversing coordinate $a$ gives $j_d > i_d$, so Lemma~\ref{lem:first-diff-order} applied to $(j,i)$ in order $a$ yields $r_a(j) < r_a(i)$, contradicting $r_a(i) \le r_a(j)$. If instead $j_d < i_d$, then since $d \ne c$, Lemma~\ref{lem:first-diff-order} applied to $(j,i)$ in order $c$ yields $r_c(j) < r_c(i)$, contradicting $r_c(i) \le r_c(j)$. The case $d = c$ is identical with the roles of $a$ and $c$ interchanged.
+\end{proof}
+
+For each leaf $j \in L_m$ and axis $a \in A$, define the \emph{midpoint} and \emph{endpoint} (or \emph{tip}) coordinates
+\begin{equation}\label{eq:mid-tip}
+  h_{j,a} := 4^{r_a(j)},
+  \qquad
+  n_{j,a} := 2 h_{j,a} - 1 = 2\cdot 4^{r_a(j)} - 1,
+\end{equation}
+and write $n_j := (n_{j,0}, n_{j,1}, n_{j,2}) \in \N^3$. Notice that $h_{j,a} \ge 1$ and $h_{j,a} \le n_{j,a}$.
+
+\begin{lemma}[Rank monotonicity from midpoint bounds]\label{lem:mid-le-tip-rank}
+For all $i,j \in L_m$ and $a \in A$, if $h_{i,a} \le n_{j,a}$, then $r_a(i) \le r_a(j)$. Consequently, for each $a \in A$ the map $j \mapsto h_{j,a}$ is injective, and the map $j \mapsto n_j$ is injective.
+\end{lemma}
+
+\begin{proof}
+If $r_a(j) < r_a(i)$, then $r_a(j) + 1 \le r_a(i)$, so
+\[
+  n_{j,a} = 2\cdot 4^{r_a(j)} - 1 < 4\cdot 4^{r_a(j)} = 4^{r_a(j)+1} \le 4^{r_a(i)} = h_{i,a},
+\]
+a contradiction. If $h_{i,a} = h_{j,a}$, then $h_{i,a} \le n_{j,a}$ and $h_{j,a} \le n_{i,a}$ give $r_a(i) = r_a(j)$, hence $i = j$ by Lemma~\ref{lem:first-diff-order}. Finally, $n_i = n_j$ implies $2h_{i,0}-1 = 2h_{j,0}-1$, so $h_{i,0} = h_{j,0}$ and $i = j$.
+\end{proof}
+
+We now encode integer linear combinations of the endpoints $n_j$. A \emph{code} is a function $x : L_m \to \Z$. For each $j \in L_m$, let $\delta_j : L_m \to \Z$ denote the indicator code with $\delta_j(j) = 1$ and $\delta_j(i) = 0$ for $i \ne j$ (an \emph{atom}). Define the \emph{frequency} $\Phi(x) = (\Phi_0(x),\Phi_1(x),\Phi_2(x)) \in \Z^3$ by
+\[
+  \Phi_a(x) := \sum_{j \in L_m} x_j\, n_{j,a} \qquad (a \in A).
+\]
+Clearly $\Phi$ is additive in $x$, $\Phi(-x) = -\Phi(x)$, and $\Phi(\delta_j) = n_j$.
+
+\begin{lemma}[Tail estimate for lacunary digits]\label{lem:digits-bound}
+Let $a \in A$, $k \in \N$, and $s \subseteq L_m$. Suppose a code $x : L_m \to \Z$ satisfies $|x_j| \le 2$ for all $j \in L_m$, and $r_a(j) < k$ for all $j \in s$. Then
+\[
+  3 \left|\sum_{j \in s} x_j\, n_{j,a}\right| \le 4(4^k - 1).
+\]
+\end{lemma}
+
+\begin{proof}
+For every $j \in s$, we have $|x_j\, n_{j,a}| \le 2(2\cdot 4^{r_a(j)} - 1) \le 4\cdot 4^{r_a(j)}$. Since $r_a$ maps $s$ injectively into $\{0,1,\dots,k-1\}$ by Lemma~\ref{lem:first-diff-order}, the triangle inequality gives
+\[
+  \left|\sum_{j \in s} x_j\, n_{j,a}\right|
+  \le \sum_{j \in s} 4\cdot 4^{r_a(j)}
+  \le 4 \sum_{r=0}^{k-1} 4^r
+  = \frac{4(4^k - 1)}{3}.
+\]
+Multiplying by~$3$ completes the proof.
+\end{proof}
+
+\begin{proposition}[Positivity, degree bound, and unique decoding]\label{prop:lacunary}
+Let $a \in A$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If a code $x : L_m \to \Z$ satisfies $|x_i| \le 2$ for all $i \in L_m$, and if there exists $j \in L_m$ with $x_j > 0$ such that $r_a(i) \le r_a(j)$ whenever $x_i \ne 0$, then $\Phi_a(x) > 0$.
+  \item If a code $x : L_m \to \Z$ satisfies $|x_i| \le 1$ for all $i \in L_m$, and for every $c \in A$ there exists $j \in L_m$ with $x_j = 1$ maximizing $r_c$ on the support of $x$, then $\Phi_a(x) > 0$ and $3\Phi_a(x) \le 4^{m^3+1}$.
+  \item If $x, y : L_m \to \Z$ satisfy $|x_i| \le 1$ and $|y_i| \le 1$ for all $i \in L_m$, and $\Phi_a(x) = \Phi_a(y)$, then $x = y$. In particular, for any code $x$ as in~\textup{(ii)} and any $j \in L_m$, we have $\Phi(x) = n_j$ if and only if $x = \delta_j$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), let $s := \{i \in L_m : x_i \ne 0\}$. Then $j \in s$, and for every $i \in s \setminus \{j\}$ we have $r_a(i) < r_a(j)$ by the maximality of $r_a(j)$ and the injectivity of $r_a$. Applying Lemma~\ref{lem:digits-bound} to $s \setminus \{j\}$ with $k = r_a(j)$ and using $x_j \ge 1$ gives
+\[
+  3\Phi_a(x)
+  = 3 x_j (2\cdot 4^{r_a(j)} - 1) + 3 \sum_{i \in s \setminus \{j\}} x_i\, n_{i,a}
+  \ge 6\cdot 4^{r_a(j)} - 3 - 4(4^{r_a(j)} - 1)
+  = 2\cdot 4^{r_a(j)} + 1 > 0.
+\]
+For~(ii), part~(i) immediately yields $\Phi_a(x) > 0$. Since every $j \in L_m$ satisfies $r_a(j) < m^3$, Lemma~\ref{lem:digits-bound} with $s = L_m$ and $k = m^3$ gives $3\Phi_a(x) = 3|\Phi_a(x)| \le 4(4^{m^3} - 1) \le 4^{m^3+1}$.
+
+For~(iii), suppose $x \ne y$ and choose $j \in L_m$ maximizing $r_a(j)$ among all $i$ with $x_i \ne y_i$. Replacing $(x,y)$ by $(y,x)$ if necessary, assume $x_j < y_j$. Then $z := y - x$ satisfies $|z_i| \le 2$ for all $i$, $z_j > 0$, and $r_a(i) \le r_a(j)$ whenever $z_i \ne 0$. Part~(i) gives $\Phi_a(y) - \Phi_a(x) = \Phi_a(z) > 0$, contradicting $\Phi_a(x) = \Phi_a(y)$. The final equivalence follows by taking $y = \delta_j$ and $a = 0$, using $\Phi(\delta_j) = n_j$.
+\end{proof}
+
+\section{The Matrix-Product Polynomial Construction}\label{sec:polynomial}
+
+To build a bounded polynomial on $\overline{\D}^3$ with a large sum of coefficients at $\{n_j : j \in L_m\}$ and explicit degree control, we track the leading sign of every trigonometric monomial in each of the three orders.
+
+\begin{definition}[Signed support and ordered splits]\label{def:fits-split}
+Let $S \subseteq L_m$ and $\sigma : A \to \{-1,1\}$. A code $x : L_m \to \Z$ \emph{fits} $(S,\sigma)$ if:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item $x_j \in \{-1,0,1\}$ for all $j \in L_m$;
+  \item $x_j \ne 0 \implies j \in S$;
+  \item for each $a \in A$, there exists $j \in L_m$ with $x_j = \sigma(a)$ such that $r_a(i) \le r_a(j)$ whenever $x_i \ne 0$.
+\end{enumerate}
+Write $\sigma_+(a) := 1$ for all $a \in A$, and for $b \in A$ write $\sigma^{(b)}(b) := 1$ and $\sigma^{(b)}(a) := -1$ for $a \ne b$.
+
+Given $b \in A$ and subsets $S, T, U \subseteq L_m$, we say $(S,T,U)$ is a \emph{$b$-split} if $S \subseteq U$, $T \subseteq U$, and for all $i \in S$, $j \in T$, and $a \in A$,
+\[
+  r_a(j) < r_a(i) \quad\text{if } a = b,
+  \qquad\text{and}\qquad
+  r_a(i) < r_a(j) \quad\text{if } a \ne b.
+\]
+\end{definition}
+
+Clearly each atom $\delta_j$ with $j \in S$ fits $(S,\sigma_+)$; if $x$ fits $(S,\sigma)$ and $S \subseteq U$, then $x$ fits $(U,\sigma)$; and if $x$ fits $(S,\sigma)$, then $-x$ fits $(S,-\sigma)$.
+
+\begin{lemma}[Merging codes across a split]\label{lem:split-merge}
+Let $(S,T,U)$ be a $b$-split. Then $S \cap T = \emptyset$. Moreover, if $x$ fits $(S,\sigma)$ and $y$ fits $(T,\tau)$, then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $x + y$ fits $(U, \omega)$, where $\omega(b) = \sigma(b)$ and $\omega(a) = \tau(a)$ for $a \ne b$;
+  \item $x + y$ is not an atom.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $i \in S \cap T$, the $b$-split condition at $a = b$ gives $r_b(i) < r_b(i)$, impossible. Thus $S$ and $T$ are disjoint, so $x$ and $y$ have disjoint supports. Hence $x + y$ takes values in $\{-1,0,1\}$ and is supported in $S \cup T \subseteq U$.
+
+For~(i), fix $a \in A$. If $a = b$, let $j \in S$ witness condition~(c) for $x$ in order $b$; then $(x+y)_j = x_j = \sigma(b)$, every $i \in S$ with $x_i \ne 0$ has $r_b(i) \le r_b(j)$, and every $i \in T$ with $y_i \ne 0$ has $r_b(i) < r_b(j)$ by the $b$-split property. If $a \ne b$, let $j \in T$ witness condition~(c) for $y$ in order $a$; then $(x+y)_j = y_j = \tau(a)$, every $i \in T$ with $y_i \ne 0$ has $r_a(i) \le r_a(j)$, and every $i \in S$ with $x_i \ne 0$ has $r_a(i) < r_a(j)$.
+
+For~(ii), pick $i \in S$ with $x_i \ne 0$ and $j \in T$ with $y_j \ne 0$ (both exist by condition~(c)). Disjointness of $S$ and $T$ yields $i \ne j$ with $(x+y)_i = x_i \ne 0$ and $(x+y)_j = y_j \ne 0$, so $x+y$ cannot be a single atom.
+\end{proof}
+
+A \emph{wave} is a finite list $F = [(x^{(1)}, c_1), \dots, (x^{(L)}, c_L)]$ of pairs in $\Z^{L_m} \times \C$. Its evaluation at $z \in \T^3$ and its \emph{atomic mass} are
+\[
+  \operatorname{val}(F)(z) := \sum_{\ell=1}^{L} c_\ell \prod_{a \in A} z_a^{\Phi_a(x^{(\ell)})},
+  \qquad
+  \operatorname{mass}(F) := \sum_{\substack{1 \le \ell \le L \\ x^{(\ell)} \text{ is an atom}}} c_\ell.
+\]
+We say $F$ is \emph{supported on $(S,\sigma)$} if every $x^{(\ell)}$ appearing in $F$ fits $(S,\sigma)$. Operations of scalar multiplication $\lambda F$, formal conjugation $F^*$ (replacing $(x,c)$ by $(-x,\overline{c})$), list concatenation $F \mathbin{\Vert} G$, and formal product $F \otimes G$ (all pairs $(x+y, cd)$ with $(x,c) \in F$ and $(y,d) \in G$) correspond on $\T^3$ to $\lambda \operatorname{val}(F)(z)$, $\overline{\operatorname{val}(F)(z)}$, $\operatorname{val}(F)(z)+\operatorname{val}(G)(z)$, and $\operatorname{val}(F)(z)\operatorname{val}(G)(z)$, respectively (using $|z_a| = 1$ for $z_a^{-\Phi_a(x)} = \overline{z_a^{\Phi_a(x)}}$). By Lemma~\ref{lem:split-merge}, if $(S,T,U)$ is a $b$-split, $F$ is supported on $(S,\sigma)$, and $G$ is supported on $(T,\tau)$, then $F \otimes G$ is supported on $(U,\omega)$ and has $\operatorname{mass}(F \otimes G) = 0$.
+
+\begin{lemma}[Single matrix-product step]\label{lem:row-identity}
+For all $u,v,w \in \C$,
+\begin{equation}\label{eq:row-identity}
+  |u - v\overline{w}|^2 + |v + uw|^2 = (|u|^2 + |v|^2)(1 + |w|^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding the left-hand side gives $|u|^2 + |v|^2|w|^2 - 2\operatorname{Re}(u\overline{v}w) + |v|^2 + |u|^2|w|^2 + 2\operatorname{Re}(v\overline{u}\overline{w}) = (|u|^2 + |v|^2)(1 + |w|^2)$, since $\operatorname{Re}(v\overline{u}\overline{w}) = \operatorname{Re}(\overline{v\overline{u}\overline{w}}) = \operatorname{Re}(u\overline{v}w)$.
+\end{proof}
+
+Call a pair $(S,c)$ with $S \subseteq L_m$ and $c \in \C$ \emph{good} if there exists a wave $F$ supported on $(S,\sigma_+)$ with $\operatorname{mass}(F) = c$ and $|\operatorname{val}(F)(z)| \le 1$ for all $z \in \T^3$. For example, if $j \in S$, the single-term wave $[(\delta_j, 1)]$ shows that $(S, 1)$ is good.
+
+\begin{lemma}[Tree-node aggregation]\label{lem:partial-row}
+Fix an integer $t \ge 1$ and set $m := t^2$. Let $b \in A$, $S \subseteq L_m$, and $c \in \C$. Suppose all leaves in $S$ agree in every coordinate $a < b$, and for every $i \in \{0,\dots,m-1\}$ the child subset $S_i := \{j \in S : j_b = i\}$ satisfies that $(S_i, c)$ is good. Then $(S, \frac{t}{2} c)$ is good.
+\end{lemma}
+
+\begin{proof}
+For $0 \le k \le m$, put $P_k := \{j \in S : j_b < k\}$, so $P_0 = \emptyset$ and $P_m = S$. For each $0 \le k < m$, we claim that $(P_k, S_k, P_{k+1})$ is a $b$-split. Indeed, $P_k, S_k \subseteq P_{k+1}$, and for $j \in P_k$ and $j' \in S_k$ we have $j_a = j'_a$ for all $a < b$ (by hypothesis on $S$) and $j_b < k = j'_b$. Lemma~\ref{lem:first-diff-order} therefore gives $r_b(j') < r_b(j)$ and $r_a(j) < r_a(j')$ for $a \ne b$.
+
+We prove by induction on $k \in \{0,\dots,m\}$ that there exist waves $A_k, B_k$ such that:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $A_k$ is supported on $(P_k, \sigma^{(b)})$ and $B_k$ is supported on $(P_k, \sigma_+)$;
+  \item $\operatorname{mass}(B_k) = k t^{-1} c$;
+  \item $|1 + \operatorname{val}(A_k)(z)|^2 + |\operatorname{val}(B_k)(z)|^2 \le (1 + t^{-2})^k$ for all $z \in \T^3$.
+\end{enumerate}
+For $k = 0$, take $A_0 = B_0 = []$ (the empty waves), where $\operatorname{val} = 0$ and $\operatorname{mass} = 0$.
+
+For the step from $k$ to $k+1$, choose a wave $F_k$ witnessing that $(S_k, c)$ is good, and set $G_k := t^{-1} F_k$, which is supported on $(S_k, \sigma_+)$ with $\operatorname{mass}(G_k) = t^{-1} c$ and $|\operatorname{val}(G_k)(z)| \le t^{-1}$ on $\T^3$. Define
+\[
+  A_{k+1} := A_k \mathbin{\Vert} (-1)(B_k \otimes G_k^*),
+  \qquad
+  B_{k+1} := B_k \mathbin{\Vert} G_k \mathbin{\Vert} (A_k \otimes G_k).
+\]
+Since $G_k^*$ is supported on $(S_k, -\sigma_+)$, Lemma~\ref{lem:split-merge}(i) on the $b$-split $(P_k, S_k, P_{k+1})$ shows that $B_k \otimes G_k^*$ is supported on $(P_{k+1}, \sigma^{(b)})$ (using $\sigma_+(b) = 1$ and $-\sigma_+(a) = -1$ for $a \ne b$) and that $A_k \otimes G_k$ is supported on $(P_{k+1}, \sigma_+)$ (using $\sigma^{(b)}(b) = 1$ and $\sigma_+(a) = 1$ for $a \ne b$). Hence~(1) holds at $k+1$. By Lemma~\ref{lem:split-merge}(ii), $\operatorname{mass}(A_k \otimes G_k) = 0$, so
+\[
+  \operatorname{mass}(B_{k+1}) = \operatorname{mass}(B_k) + \operatorname{mass}(G_k) + 0 = (k+1)t^{-1} c,
+\]
+giving~(2). For~(3), note that on $\T^3$,
+\begin{align*}
+  1 + \operatorname{val}(A_{k+1})(z) &= \bigl(1 + \operatorname{val}(A_k)(z)\bigr) - \operatorname{val}(B_k)(z)\,\overline{\operatorname{val}(G_k)(z)},\\
+  \operatorname{val}(B_{k+1})(z)     &= \operatorname{val}(B_k)(z) + \bigl(1 + \operatorname{val}(A_k)(z)\bigr)\operatorname{val}(G_k)(z).
+\end{align*}
+Lemma~\ref{lem:row-identity} with $u = 1 + \operatorname{val}(A_k)(z)$, $v = \operatorname{val}(B_k)(z)$, and $w = \operatorname{val}(G_k)(z)$ therefore gives
+\[
+  |1 + \operatorname{val}(A_{k+1})(z)|^2 + |\operatorname{val}(B_{k+1})(z)|^2
+  \le (1 + t^{-2})^k \bigl(1 + |\operatorname{val}(G_k)(z)|^2\bigr)
+  \le (1 + t^{-2})^{k+1}.
+\]
+This completes the induction.
+
+At $k = m = t^2$, using $1 + x \le e^x$ for $x = t^{-2}$ and $e < 3 < 4$, we obtain
+\[
+  |\operatorname{val}(B_{t^2})(z)|^2 \le (1 + t^{-2})^{t^2} \le e^1 < 4,
+\]
+so $|\operatorname{val}(B_{t^2})(z)| \le 2$ on $\T^3$. Setting $F := \frac{1}{2} B_{t^2}$ gives a wave supported on $(S, \sigma_+)$ with $|\operatorname{val}(F)(z)| \le 1$ on $\T^3$ and $\operatorname{mass}(F) = \frac{1}{2} t^2 \cdot t^{-1} c = \frac{t}{2} c$.
+\end{proof}
+
+\begin{proposition}[Three-level scalar polynomial]\label{prop:scalar-poly}
+For every integer $t \ge 1$, set $m := t^2$. There exists a polynomial $p \in \C[z_0,z_1,z_2]$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $\deg(p) \le 4^{t^6 + 1}$;
+  \item $|p(z)| \le 1$ for all $z \in \overline{\D}^3$;
+  \item $\sum_{j \in L_{t^2}} \widehat{p}(n_j) = t^3 / 8$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Applying Lemma~\ref{lem:partial-row} successively at levels $b = 2$ (where coordinates $0$ and $1$ are fixed, and each child is a singleton leaf $j$ with $( \{j\}, 1 )$ good), $b = 1$ (where coordinate $0$ is fixed), and $b = 0$ (on $L_m$ itself, where the condition $a < 0$ is vacuous) yields a wave $F = [(x^{(1)},c_1),\dots,(x^{(L)},c_L)]$ supported on $(L_m, \sigma_+)$ such that $|\operatorname{val}(F)(z)| \le 1$ for all $z \in \T^3$ and $\operatorname{mass}(F) = (t/2)^3 = t^3/8$.
+
+For each $\ell \in \{1,\dots,L\}$, the code $x^{(\ell)}$ fits $(L_m, \sigma_+)$, so Proposition~\ref{prop:lacunary}(i) and~(ii) imply that $\Phi_a(x^{(\ell)}) \in \N_{>0}$ and $3\Phi_a(x^{(\ell)}) \le 4^{m^3+1}$ for each $a \in A$. Define the analytic polynomial
+\[
+  p(z) := \sum_{\ell=1}^{L} c_\ell\, z^{\Phi(x^{(\ell)})} \in \C[z_0,z_1,z_2].
+\]
+Each monomial $z^{\Phi(x^{(\ell)})}$ has total degree
+\[
+  \Phi_0(x^{(\ell)}) + \Phi_1(x^{(\ell)}) + \Phi_2(x^{(\ell)})
+  \le \frac{4^{m^3+1}}{3} + \frac{4^{m^3+1}}{3} + \frac{4^{m^3+1}}{3}
+  = 4^{m^3+1} = 4^{t^6+1},
+\]
+proving~(i). By linearity, $p(z) = \operatorname{val}(F)(z)$ for all $z \in \T^3$, so $|p(z)| \le 1$ on $\T^3$. To extend this bound to $\overline{\D}^3$, we induct on the number of coordinates $a \in A$ allowed to satisfy $|z_a| \le 1$ rather than $|z_a| = 1$: fixing the other two coordinates, the one-variable polynomial $w \mapsto p(\dots,w,\dots)$ is entire, hence bounded by $1$ on $\overline{\D}$ by the maximum modulus principle once it is bounded by $1$ on $\partial \D = \T$. Three steps yield~(ii).
+
+Finally, for each monomial $c_\ell z^{\Phi(x^{(\ell)})}$, Proposition~\ref{prop:lacunary}(iii) shows that $\Phi(x^{(\ell)}) = n_j$ holds if and only if $x^{(\ell)} = \delta_j$. Since the endpoints $n_j$ are distinct (Lemma~\ref{lem:mid-le-tip-rank}), the contribution of $c_\ell z^{\Phi(x^{(\ell)})}$ to $\sum_{j \in L_m} \widehat{p}(n_j)$ is $c_\ell$ if $x^{(\ell)}$ is an atom and $0$ otherwise. Summing over $\ell$ gives
+\[
+  \sum_{j \in L_m} \widehat{p}(n_j) = \operatorname{mass}(F) = \frac{t^3}{8},
+\]
+proving~(iii).
+\end{proof}
+
+\section{The Reflected Lattice, Switching Weight, and Contractive Energy}\label{sec:energy}
+
+Fix an integer $m \ge 1$ and keep the notation $L_m = \{0,\dots,m-1\}^3$, $h_{j,a} = 4^{r_a(j)}$, and $n_{j,a} = 2h_{j,a} - 1$. Order $\N^3$ coordinatewise: $v \le w$ means $v_a \le w_a$ for all $a \in A$. Let $e_a \in \N^3$ be the $a$-th standard basis vector. Set
+\[
+  M_m := 2\cdot 4^{m^3},
+  \qquad
+  B_m := \{v \in \N^3 : v_a \le M_m \text{ for all } a \in A\}.
+\]
+Since $r_a(j) < m^3$, we have $n_{j,a} = 2\cdot 4^{r_a(j)} - 1 \le 2\cdot 4^{m^3} = M_m$; hence every $v \le n_j$ belongs to $B_m$.
+
+\begin{definition}[Active sites and crossing edges]\label{def:active-cross}
+Let $j \in L_m$ and $v \in \N^3$. We call $v$ \emph{active for $j$} if there exist distinct axes $a,c \in A$ such that $h_{j,a} \le v_a$ and $h_{j,c} \le v_c$. For $a \in A$, we say that $(v, v+e_a)$ \emph{crosses for $j$ in direction $a$}, written $\mathrm{Cross}_a(j,v)$, if
+\[
+  v + e_a \le n_j,
+  \qquad
+  v \text{ is inactive for } j,
+  \qquad\text{and}\qquad
+  v + e_a \text{ is active for } j.
+\]
+\end{definition}
+
+Note that activity is monotone: if $v$ is active for $j$ and $v \le w$, then $w$ is active for $j$. Furthermore, $0$ is inactive for every $j$ (as $h_{j,a} \ge 1$), while $n_j$ is active for $j$ (as $h_{j,a} \le n_{j,a}$ for all $a \in A$).
+
+\begin{lemma}[Reflection duality and crossing uniqueness]\label{lem:cross-properties}
+Let $j \in L_m$, $a \in A$, and $v, \rho \in \N^3$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $v + \rho = n_j$, then $v$ is active for $j$ if and only if $\rho$ is inactive for $j$.
+  \item If $\mathrm{Cross}_a(j,v)$ holds, then $v_a + 1 = h_{j,a}$ and there exists $c \in A \setminus \{a\}$ with $h_{j,c} \le v_c$.
+  \item For fixed $a \in A$ and $v \in \N^3$, there is at most one leaf $j \in L_m$ satisfying $\mathrm{Cross}_a(j,v)$.
+  \item If $\mathrm{Cross}_a(j,v)$ holds, then $v \in B_m$, the reflected site $\mu_{a,j}(v) := n_j - (v + e_a) \in \N^3$ satisfies $\mathrm{Cross}_a(j, \mu_{a,j}(v))$, and $\mu_{a,j}(\mu_{a,j}(v)) = v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), since $v_c + \rho_c = n_{j,c} = 2h_{j,c} - 1$ for every $c \in A$, we have $h_{j,c} \le v_c \iff \rho_c < h_{j,c}$. Among three boolean predicates $P_0, P_1, P_2$, at least two are true if and only if it is not the case that at least two of $\neg P_0, \neg P_1, \neg P_2$ are true. This gives~(i).
+
+For~(ii), since $v + e_a$ is active for $j$, there exist distinct $b,c \in A$ with $h_{j,b} \le (v+e_a)_b$ and $h_{j,c} \le (v+e_a)_c$. Because $v$ is inactive for $j$, one of $b,c$ must equal $a$ (otherwise both inequalities already hold at $v$). Relabeling if needed, $b = a$ and $c \ne a$, so $h_{j,c} \le v_c$, $h_{j,a} \le v_a + 1$, and $v_a < h_{j,a}$ (otherwise $v$ would already be active via $a,c$). Hence $v_a + 1 = h_{j,a}$.
+
+For~(iii), if $\mathrm{Cross}_a(i,v)$ and $\mathrm{Cross}_a(j,v)$ both hold, then~(ii) gives $h_{i,a} = v_a + 1 = h_{j,a}$, so $i = j$ by Lemma~\ref{lem:mid-le-tip-rank}.
+
+For~(iv), $v \le v + e_a \le n_j$ implies $v \in B_m$. Put $\rho := n_j - (v + e_a)$. Then $\rho + e_a = n_j - v \le n_j$, so $(v+e_a) + \rho = n_j$ and $v + (\rho + e_a) = n_j$. Applying~(i) to both identities shows that $\rho$ is inactive for $j$ (as $v+e_a$ is active) and $\rho + e_a$ is active for $j$ (as $v$ is inactive); thus $\mathrm{Cross}_a(j,\rho)$. Finally, $\mu_{a,j}(\rho) = n_j - (\rho + e_a) = v$.
+\end{proof}
+
+We now define the combinatorial weight that decreases by at least~$1$ along every crossing edge. For $v \in \N^3$, define the token set
+\[
+  \mathcal{T}_m(v) := \bigl\{(b,k) \in A \times \{0,\dots,m-1\} : \exists j \in L_m,\ j_b = k,\ v \le n_j,\ \text{and } v \text{ is inactive for } j\bigr\},
+\]
+and the real weight
+\begin{equation}\label{eq:weight-def}
+  U_m(v) := 1 + |\mathcal{T}_m(v)|.
+\end{equation}
+Directly from~\eqref{eq:weight-def}, $U_m(v) \ge 1 > 0$.
+
+\begin{proposition}[Properties of the switching weight]\label{prop:weight-drop}
+For all $v,w \in \N^3$, $a \in A$, and $j \in L_m$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $0 < U_m(v) \le 3m + 1$;
+  \item if $v \le w$, then $U_m(w) \le U_m(v)$;
+  \item if $\mathrm{Cross}_a(j,v)$ holds, then $U_m(v + e_a) + 1 \le U_m(v)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) is immediate since $|A \times \{0,\dots,m-1\}| = 3m$. For~(ii), if $v \le w$ and $j$ witnesses $(b,k) \in \mathcal{T}_m(w)$, then $v \le w \le n_j$ and $v$ is inactive for $j$ (by monotonicity of activity), so $\mathcal{T}_m(w) \subseteq \mathcal{T}_m(v)$ and hence $U_m(w) \le U_m(v)$.
+
+For~(iii), assume $\mathrm{Cross}_a(j,v)$. By Lemma~\ref{lem:cross-properties}(ii), $v_a + 1 = h_{j,a}$ and there exists $c \in A \setminus \{a\}$ with $h_{j,c} \le v_c$. Let $b \in A$ be the unique remaining axis distinct from both $a$ and $c$. Because $v \le v + e_a \le n_j$ and $v$ is inactive for $j$, the pair $(b, j_b)$ belongs to $\mathcal{T}_m(v)$. We claim $(b, j_b) \notin \mathcal{T}_m(v + e_a)$. Indeed, suppose some $k \in L_m$ satisfies $k_b = j_b$, $v + e_a \le n_k$, and $v + e_a$ is inactive for $k$. Then
+\[
+  h_{j,a} = (v + e_a)_a \le n_{k,a}
+  \qquad\text{and}\qquad
+  h_{j,c} \le v_c = (v + e_a)_c \le n_{k,c}.
+\]
+Lemma~\ref{lem:mid-le-tip-rank} gives $r_a(j) \le r_a(k)$ and $r_c(j) \le r_c(k)$. Since $j_b = k_b$, Lemma~\ref{lem:opposite-orders} forces $j = k$. This contradicts the fact that $v + e_a$ is active for $j$ yet inactive for $k$. Therefore $\mathcal{T}_m(v + e_a)$ is a proper subset of $\mathcal{T}_m(v)$, so $|\mathcal{T}_m(v + e_a)| + 1 \le |\mathcal{T}_m(v)|$, proving~(iii).
+\end{proof}
+
+Consider the complex vector space $\C^{\N^3}$ of arrays $f : \N^3 \to \C$. For $d \in \N^3$, define the forward translation operator $M_d : \C^{\N^3} \to \C^{\N^3}$ by
+\[
+  (M_d f)(v) :=
+  \begin{cases}
+    f(v - d) & \text{if } d \le v,\\
+    0        & \text{otherwise}.
+  \end{cases}
+\]
+Clearly $M_0 = \mathrm{id}$, $M_d \circ M_e = M_{d+e}$, and $(M_d f)(v + d) = f(v)$. Define the \emph{truncated reflected Hankel operator} $H_m : \C^{\N^3} \to \C^{\N^3}$ by
+\[
+  (H_m f)(\rho) := \sum_{j \in L_m} R_j(f,\rho),
+  \qquad
+  R_j(f,\rho) :=
+  \begin{cases}
+    f(n_j - \rho) & \text{if } \rho \le n_j \text{ and } n_j - \rho \text{ is active for } j,\\
+    0             & \text{otherwise}.
+  \end{cases}
+\]
+Observe that $(H_m f)(0) = \sum_{j \in L_m} f(n_j)$ (since $0 \le n_j$ and $n_j$ is active for $j$), and $(H_m f)(\rho) = 0$ whenever $\rho \notin B_m$ (since $\rho \le n_j$ implies $\rho \in B_m$).
+
+\begin{lemma}[Shift identity for the truncated Hankel map]\label{lem:hankel-move}
+For every $a \in A$, $f \in \C^{\N^3}$, and $\rho \in \N^3$,
+\begin{equation}\label{eq:hankel-move}
+  H_m(M_{e_a} f)(\rho)
+  = (H_m f)(\rho + e_a)
+  + \sum_{j \in L_m,\, \mathrm{Cross}_a(j,\rho)} f\bigl(\mu_{a,j}(\rho)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+It suffices to check the identity summand by summand for each $j \in L_m$:
+\[
+  R_j(M_{e_a} f, \rho) = R_j(f, \rho + e_a) +
+  \begin{cases}
+    f(n_j - (\rho + e_a)) & \text{if } \mathrm{Cross}_a(j,\rho),\\
+    0                     & \text{otherwise}.
+  \end{cases}
+\]
+Suppose first that $\rho + e_a \le n_j$. Then $\rho \le n_j$ and $e_a \le n_j - \rho$, so $(M_{e_a} f)(n_j - \rho) = f(n_j - \rho - e_a)$. By Lemma~\ref{lem:cross-properties}(i), $n_j - \rho$ is active for $j$ if and only if $\rho$ is inactive for $j$, and $n_j - (\rho + e_a)$ is active for $j$ if and only if $\rho + e_a$ is inactive for $j$. Since activity is monotone ($\rho$ active $\implies \rho + e_a$ active), there are three cases:
+\begin{itemize}[leftmargin=1.8em]
+  \item $\rho$ active (hence $\rho + e_a$ active): both $R_j(M_{e_a} f,\rho)$ and $R_j(f,\rho+e_a)$ are $0$, and $\mathrm{Cross}_a(j,\rho)$ is false.
+  \item $\rho$ inactive and $\rho + e_a$ inactive: both $R_j(M_{e_a} f,\rho)$ and $R_j(f,\rho+e_a)$ equal $f(n_j - (\rho + e_a))$, and $\mathrm{Cross}_a(j,\rho)$ is false.
+  \item $\rho$ inactive and $\rho + e_a$ active: $\mathrm{Cross}_a(j,\rho)$ holds, $R_j(M_{e_a} f,\rho) = f(n_j - (\rho + e_a))$, and $R_j(f,\rho+e_a) = 0$.
+\end{itemize}
+Suppose instead that $\rho + e_a \not\le n_j$. Then $R_j(f,\rho+e_a) = 0$ and $\mathrm{Cross}_a(j,\rho)$ is false. Moreover, if $\rho \le n_j$ then $e_a \not\le n_j - \rho$, so $(M_{e_a} f)(n_j - \rho) = 0$ and hence $R_j(M_{e_a} f,\rho) = 0$ as well. Summing over $j \in L_m$ gives~\eqref{eq:hankel-move}.
+\end{proof}
+
+Now define the quadratic \emph{energy} of an array $f \in \C^{\N^3}$ by
+\begin{equation}\label{eq:energy-def}
+  \calE_m(f) := \sum_{v \in B_m} U_m(v)\,|f(v)|^2 + \sum_{\rho \in B_m} \frac{|(H_m f)(\rho)|^2}{U_m(\rho)}.
+\end{equation}
+
+\begin{lemma}[Reciprocal-weight payment inequality]\label{lem:payment}
+For all real numbers $u > 0$ and $w \ge u + 1$, and all $x,y \in \C$,
+\[
+  \frac{|x + y|^2}{w} \le \frac{|x|^2}{u} + |y|^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Using $|x+y| \le |x| + |y|$ and $w \ge u + 1 > 0$, we have
+\[
+  \frac{|x+y|^2}{w}
+  \le \frac{(|x|+|y|)^2}{u+1}
+  = \frac{|x|^2}{u} + |y|^2 - \frac{(|x| - u|y|)^2}{u(u+1)}
+  \le \frac{|x|^2}{u} + |y|^2.\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Contractivity of the energy under forward shifts]\label{thm:energy-contractive}
+For every $m \ge 1$, every axis $a \in A$, and every array $f \in \C^{\N^3}$,
+\[
+  \calE_m(M_{e_a} f) \le \calE_m(f).
+\]
+\end{theorem}
+
+\begin{proof}
+Write $I(f,v) := U_m(v)|f(v)|^2$ and $O(f,\rho) := |(H_m f)(\rho)|^2 / U_m(\rho)$, so that
+\[
+  \calE_m(f) = \sum_{v \in B_m} I(f,v) + \sum_{\rho \in B_m} O(f,\rho).
+\]
+
+First, re-index the two shifted sums over $B_m$. Let $B_m + e_a := \{v + e_a : v \in B_m\}$. If $v \in B_m \setminus (B_m + e_a)$, then $e_a \not\le v$ (for otherwise $v - e_a \in B_m$), so $(M_{e_a} f)(v) = 0$ and $I(M_{e_a} f, v) = 0$. Since $I \ge 0$, we obtain
+\begin{equation}\label{eq:input-shift}
+  \sum_{v \in B_m} I(M_{e_a} f, v)
+  \le \sum_{v \in B_m \cup (B_m + e_a)} I(M_{e_a} f, v)
+  = \sum_{v \in B_m + e_a} I(M_{e_a} f, v)
+  = \sum_{v \in B_m} U_m(v + e_a)\,|f(v)|^2.
+\end{equation}
+Similarly, $O(f,\rho) = 0$ for $\rho \notin B_m$ (because $(H_m f)(\rho) = 0$ outside $B_m$), and $O \ge 0$, so
+\begin{equation}\label{eq:output-shift}
+  \sum_{\rho \in B_m} O(f, \rho + e_a)
+  = \sum_{\rho \in B_m + e_a} O(f, \rho)
+  \le \sum_{\rho \in B_m \cup (B_m + e_a)} O(f, \rho)
+  = \sum_{\rho \in B_m} O(f, \rho).
+\end{equation}
+
+Next, define the local charge and receipt for $j \in L_m$ and $v,\rho \in \N^3$ by
+\[
+  C_a(f,v,j) :=
+  \begin{cases}
+    |f(v)|^2 & \text{if } \mathrm{Cross}_a(j,v),\\
+    0        & \text{otherwise},
+  \end{cases}
+  \qquad
+  D_a(f,\rho,j) :=
+  \begin{cases}
+    |f(\mu_{a,j}(\rho))|^2 & \text{if } \mathrm{Cross}_a(j,\rho),\\
+    0                      & \text{otherwise}.
+  \end{cases}
+\]
+We claim that for every $v \in \N^3$ and every $\rho \in \N^3$,
+\begin{align}
+  U_m(v + e_a)\,|f(v)|^2 + \sum_{j \in L_m} C_a(f,v,j) &\le I(f,v), \label{eq:pay-input}\\
+  O(M_{e_a} f, \rho) &\le O(f, \rho + e_a) + \sum_{j \in L_m} D_a(f,\rho,j). \label{eq:pay-output}
+\end{align}
+To prove~\eqref{eq:pay-input}, note that by Lemma~\ref{lem:cross-properties}(iii) at most one leaf $j \in L_m$ satisfies $\mathrm{Cross}_a(j,v)$. If such a $j$ exists, Proposition~\ref{prop:weight-drop}(iii) gives $U_m(v+e_a) + 1 \le U_m(v)$, and multiplying by $|f(v)|^2$ yields~\eqref{eq:pay-input}. If no such $j$ exists, the sum vanishes and Proposition~\ref{prop:weight-drop}(ii) gives $U_m(v+e_a) \le U_m(v)$.
+
+To prove~\eqref{eq:pay-output}, expand $H_m(M_{e_a} f)(\rho)$ via Lemma~\ref{lem:hankel-move}. Again by Lemma~\ref{lem:cross-properties}(iii), at most one $j \in L_m$ satisfies $\mathrm{Cross}_a(j,\rho)$. If such a $j$ exists, then
+\[
+  O(M_{e_a} f, \rho)
+  = \frac{\bigl|(H_m f)(\rho + e_a) + f(\mu_{a,j}(\rho))\bigr|^2}{U_m(\rho)}
+  \le \frac{|(H_m f)(\rho + e_a)|^2}{U_m(\rho + e_a)} + |f(\mu_{a,j}(\rho))|^2
+\]
+by Lemma~\ref{lem:payment} applied with $u = U_m(\rho + e_a) > 0$ and $w = U_m(\rho) \ge u + 1$ (Proposition~\ref{prop:weight-drop}(iii)). If no such $j$ exists, $H_m(M_{e_a} f)(\rho) = (H_m f)(\rho + e_a)$ and $U_m(\rho + e_a) \le U_m(\rho)$ gives $O(M_{e_a} f, \rho) \le O(f, \rho + e_a)$.
+
+Finally, by Lemma~\ref{lem:cross-properties}(iv), for each fixed $j \in L_m$ the reflection $\mu_{a,j}$ restricts to an involution of the finite set $\{\rho \in B_m : \mathrm{Cross}_a(j,\rho)\}$. Interchanging the finite sums and re-indexing by $v = \mu_{a,j}(\rho)$ yields the exact balance
+\begin{equation}\label{eq:balance}
+  \sum_{\rho \in B_m} \sum_{j \in L_m} D_a(f,\rho,j)
+  = \sum_{j \in L_m} \sum_{\substack{\rho \in B_m \\ \mathrm{Cross}_a(j,\rho)}} |f(\mu_{a,j}(\rho))|^2
+  = \sum_{j \in L_m} \sum_{\substack{v \in B_m \\ \mathrm{Cross}_a(j,v)}} |f(v)|^2
+  = \sum_{v \in B_m} \sum_{j \in L_m} C_a(f,v,j).
+\end{equation}
+Summing~\eqref{eq:pay-input} over $v \in B_m$ and~\eqref{eq:pay-output} over $\rho \in B_m$, and combining with~\eqref{eq:input-shift}, \eqref{eq:output-shift}, and~\eqref{eq:balance}, we conclude that
+\begin{align*}
+  \calE_m(M_{e_a} f)
+  &\le \sum_{v \in B_m} U_m(v+e_a)|f(v)|^2 + \sum_{\rho \in B_m} O(f,\rho+e_a)
+     + \sum_{\rho \in B_m}\sum_{j \in L_m} D_a(f,\rho,j)\\
+  &\le \sum_{v \in B_m} U_m(v+e_a)|f(v)|^2 + \sum_{v \in B_m}\sum_{j \in L_m} C_a(f,v,j)
+     + \sum_{\rho \in B_m} O(f,\rho)\\
+  &\le \sum_{v \in B_m} I(f,v) + \sum_{\rho \in B_m} O(f,\rho)
+   = \calE_m(f).\qedhere
+\end{align*}
+\end{proof}
+
+\section{The Commuting Operator Model and Proofs of the Main Theorems}\label{sec:model}
+
+We now realize the energy $\calE_m$ as the squared norm on a finite-dimensional complex Hilbert space and descend the lattice shifts $M_{e_a}$ to commuting nilpotent contractions.
+
+For each integer $m \ge 1$, let $\mathcal{A}_m := \ell^2(B_m \sqcup B_m)$ be the finite-dimensional complex Hilbert space of complex-valued functions on the disjoint union of two copies of $B_m$, with standard Euclidean norm. Define the $\C$-linear map $\iota_m : \C^{\N^3} \to \mathcal{A}_m$ by
+\[
+  \iota_m(f) := \Bigl(\bigl(\sqrt{U_m(v)}\, f(v)\bigr)_{v \in B_m},\ \Bigl(\frac{(H_m f)(\rho)}{\sqrt{U_m(\rho)}}\Bigr)_{\rho \in B_m}\Bigr),
+\]
+and let $E_m := \operatorname{im}(\iota_m) \subseteq \mathcal{A}_m$, endowed with the subspace inner product. Write $\pi_m : \C^{\N^3} \to E_m$ for the surjective linear map $\iota_m$ viewed with codomain $E_m$. Directly from the definition,
+\begin{equation}\label{eq:pack-norm}
+  \|\pi_m(f)\|^2 = \|\iota_m(f)\|^2 = \calE_m(f)
+  \qquad\text{for all } f \in \C^{\N^3}.
+\end{equation}
+
+\begin{proposition}[Commuting nilpotent contraction model]\label{prop:model}
+For every integer $m \ge 1$, the complex Hilbert space $E_m$ satisfies $\dim_{\C} E_m \le (4^{m^3+1})^3$, and there exist linear operators $S_{m,0}, S_{m,1}, S_{m,2} \in B(E_m)$ (uniquely determined by surjectivity of $\pi_m$) such that
+\[
+  S_{m,a}(\pi_m(f)) = \pi_m(M_{e_a} f)
+  \qquad\text{for all } a \in A,\ f \in \C^{\N^3}.
+\]
+Moreover:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item each $S_{m,a}$ is a contraction ($\|S_{m,a}\| \le 1$);
+  \item $S_{m,a} S_{m,b} = S_{m,b} S_{m,a}$ for all $a,b \in A$;
+  \item each $S_{m,a}$ is nilpotent (witnessed in the proof by $S_{m,a}^{M_m+1} = 0$);
+  \item for every polynomial $p \in \C[z_0,z_1,z_2]$, writing $\delta_0 \in \C^{\N^3}$ for the unit point mass at $0$ and $\widehat{p} \in \C^{\N^3}$ for the coefficient array $v \mapsto \widehat{p}(v)$, one has
+  \[
+    p(S_{m,0}, S_{m,1}, S_{m,2})\bigl(\pi_m(\delta_0)\bigr) = \pi_m(\widehat{p}).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Put $Q := 4^{m^3} \ge 1$, so $M_m = 2Q$ and $|B_m| = (2Q+1)^3 \le (3Q)^3$. Therefore
+\[
+  \dim_{\C} E_m \le \dim_{\C} \mathcal{A}_m = 2|B_m| \le 2(3Q)^3 = 54 Q^3 \le 64 Q^3 = (4Q)^3 = (4^{m^3+1})^3.
+\]
+By~\eqref{eq:pack-norm} and Theorem~\ref{thm:energy-contractive}, $\|\pi_m(M_{e_a} f)\| \le \|\pi_m(f)\|$ for all $f \in \C^{\N^3}$. In particular, $\ker(\pi_m) \subseteq \ker(\pi_m \circ M_{e_a})$, so $M_{e_a}$ descends uniquely along the surjection $\pi_m$ to a linear operator $S_{m,a} : E_m \to E_m$ satisfying $S_{m,a}(\pi_m(f)) = \pi_m(M_{e_a} f)$ and $\|S_{m,a}(\pi_m(f))\| \le \|\pi_m(f)\|$. This proves~(i).
+
+For~(ii), for any $x = \pi_m(f) \in E_m$,
+\[
+  S_{m,a} S_{m,b}(x) = \pi_m(M_{e_a} M_{e_b} f) = \pi_m(M_{e_a+e_b} f) = \pi_m(M_{e_b} M_{e_a} f) = S_{m,b} S_{m,a}(x).
+\]
+For~(iii), induction on $k \ge 0$ gives $S_{m,a}^k(\pi_m(f)) = \pi_m(M_{k e_a} f)$. At $k = M_m + 1$, every $v \in B_m$ satisfies $v_a \le M_m < M_m + 1$, so $(M_{(M_m+1)e_a} f)(v) = 0$ for all $v \in B_m$. Since $H_m(g)(\rho)$ depends only on $g$ at points $n_j - \rho \in B_m$, any array $g$ vanishing on $B_m$ satisfies $\iota_m(g) = 0$, hence $\pi_m(g) = 0$. Thus $S_{m,a}^{M_m+1} = 0$.
+
+For~(iv), combining $S_{m,a}^{d_a}(\pi_m(f)) = \pi_m(M_{d_a e_a} f)$ across $a \in \{0,1,2\}$ yields
+\[
+  (S_{m,0}^{d_0} S_{m,1}^{d_1} S_{m,2}^{d_2})(\pi_m(f)) = \pi_m(M_d f)
+  \qquad\text{for all } d = (d_0,d_1,d_2) \in \N^3.
+\]
+Since $(M_d \delta_0)(v)$ equals $1$ if $v = d$ and $0$ otherwise, we have $\widehat{p} = \sum_{d \in \operatorname{supp}(p)} \widehat{p}(d)\, M_d \delta_0$ in $\C^{\N^3}$. Applying the linear map $\pi_m$ gives
+\[
+  p(S_m)(\pi_m(\delta_0))
+  = \sum_{d \in \operatorname{supp}(p)} \widehat{p}(d)\, \pi_m(M_d \delta_0)
+  = \pi_m(\widehat{p}).\qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Coefficient-sum extraction bound]\label{prop:extraction}
+For every integer $m \ge 1$ and every polynomial $p \in \C[z_0,z_1,z_2]$,
+\[
+  \left|\sum_{j \in L_m} \widehat{p}(n_j)\right| \le \|p(S_m)\|\, U_m(0).
+\]
+\end{proposition}
+
+\begin{proof}
+First we compute $\|\pi_m(\delta_0)\|^2 = \calE_m(\delta_0)$. For every $\rho \in \N^3$ and every $j \in L_m$, if $\rho \le n_j$ and $n_j - \rho$ is active for $j$, then $n_j - \rho \ne 0$ (because $0$ is inactive for $j$), so $\delta_0(n_j - \rho) = 0$. Thus $H_m(\delta_0) \equiv 0$, and the only nonzero term in $\calE_m(\delta_0)$ is the input term at $v = 0$, giving
+\[
+  \|\pi_m(\delta_0)\|^2 = \calE_m(\delta_0) = U_m(0).
+\]
+On the other hand, retaining only the single output term at $\rho = 0 \in B_m$ in $\calE_m(\widehat{p})$ and recalling $(H_m \widehat{p})(0) = \sum_{j \in L_m} \widehat{p}(n_j)$, we have
+\begin{align*}
+  \frac{\bigl|\sum_{j \in L_m} \widehat{p}(n_j)\bigr|^2}{U_m(0)}
+  &\le \calE_m(\widehat{p})
+   = \|\pi_m(\widehat{p})\|^2
+   = \bigl\|p(S_m)(\pi_m(\delta_0))\bigr\|^2 \\
+  &\le \|p(S_m)\|^2\, \|\pi_m(\delta_0)\|^2
+   = \|p(S_m)\|^2\, U_m(0),
+\end{align*}
+using Proposition~\ref{prop:model}(iv) and~\eqref{eq:pack-norm}. Multiplying by $U_m(0) > 0$ and taking square roots completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-param}]
+Fix $t \ge 1$ and set $m := t^2$. Proposition~\ref{prop:scalar-poly} furnishes a polynomial $p \in \C[z_0,z_1,z_2]$ with $\deg(p) \le 4^{t^6+1}$, $\|p\|_{\infty,\overline{\D}^3} \le 1$, and $\sum_{j \in L_{t^2}} \widehat{p}(n_j) = t^3/8$. Proposition~\ref{prop:model} supplies the complex Hilbert space $E = E_{t^2}$ of dimension $\dim_{\C} E \le (4^{t^6+1})^3$ and the pairwise commuting nilpotent contractions $T = S_{t^2} = (S_{t^2,0}, S_{t^2,1}, S_{t^2,2}) \in B(E)^3$. By Proposition~\ref{prop:weight-drop}(i) and $t \ge 1$,
+\[
+  U_{t^2}(0) \le 3t^2 + 1 \le 4t^2.
+\]
+Proposition~\ref{prop:extraction} therefore yields
+\[
+  \frac{t^3}{8}
+  = \left|\sum_{j \in L_{t^2}} \widehat{p}(n_j)\right|
+  \le \|p(T)\|\, U_{t^2}(0)
+  \le 4t^2\,\|p(T)\|.
+\]
+Dividing by $4t^2 > 0$ gives $\|p(T)\| \ge t/32$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-degree}]
+Let $n \ge 16$, and put $k := \lfloor \log_4 n \rfloor$ and $t := \lfloor (k - 1)^{1/6} \rfloor$. Since $4^2 = 16 \le n$, we have $k \ge 2$, hence $k - 1 \ge 1$ and $t \ge 1$. By definition of the integer sixth root,
+\[
+  t^6 \le k - 1 < (t + 1)^6.
+\]
+Thus $t^6 + 1 \le k \le \log_4 n$, so $4^{t^6+1} \le 4^k \le n$. Applying Theorem~\ref{thm:main-param} at parameter $t$ gives a polynomial $p$ of total degree at most $4^{t^6+1} \le n$ with $\|p\|_{\infty,\overline{\D}^3} \le 1$ and a commuting triple $T$ of nilpotent contractions on a Hilbert space $E$ of dimension at most $(4^{t^6+1})^3 \le n^3$ satisfying $t/32 \le \|p(T)\|$. Finally, since $k \le (t+1)^6$ and $t \ge 1$, we have $t + 1 \le 2t \le 64\|p(T)\|$, whence
+\[
+  \lfloor \log_4 n \rfloor = k \le (t + 1)^6 \le \bigl(64\,\|p(T)\|\bigr)^6.\qedhere
+\]
+\end{proof}
+
+\section{Formal Verification in Lean~4}\label{sec:formalization}
+
+The mathematical proof in Sections~\ref{sec:intro}--\ref{sec:model} (excluding the external literature remarks in Section~\ref{subsec:context}) is formally verified in Lean~4 (\code{leanprover/lean4:v4.35.0}) in the public repository pinned at \url{https://github.com/tomato414941/truth-mines/tree/385799c6d440021cc9acf85768fd72adf11db05e/TruthMines/TridiscGrowth} (commit \nolinkurl{385799c6d440021cc9acf85768fd72adf11db05e}, Git tree SHA \nolinkurl{0f24876621f35c8d4c44c670b1e22ddabf0bb680}, $13$ Lean~4 modules totaling $1{,}688$ lines, MIT-licensed).
+
+\subsection{Theorem-to-declaration map}\label{subsec:decl-map}
+
+Table~\ref{tab:decl-map} maps Theorems~\ref{thm:main-degree} and~\ref{thm:main-param} and every numbered definition, proposition, and lemma in this paper to the corresponding Lean~4 declarations under the namespace \code{TruthMines.TridiscGrowth} (including one \code{private} helper lemma \code{dimension_bound} in \code{Main.lean}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Paper statements and Lean~4 declarations in \code{TruthMines/TridiscGrowth/}.}
+\label{tab:decl-map}
+\footnotesize
+\begin{tabular}{@{}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}
+\toprule
+Paper statement & Module(s) & Lean~4 declaration(s) \\
+\midrule
+Theorem~\ref{thm:main-degree} & \code{Main.lean} & \code{tridisc_growth_at_degree} \\
+Theorem~\ref{thm:main-param} & \code{Main.lean} & \code{tridisc_growth} \\
+Lemma~\ref{lem:first-diff-order} & \code{Orders.lean} & \code{rank_lt_of_first}, \code{rank_injective} \\
+Lemma~\ref{lem:opposite-orders} & \code{Orders.lean} & \code{opposite} \\
+Lemma~\ref{lem:mid-le-tip-rank} & \code{Orders.lean} & \code{rank_le_of_mid_le_tip}, \code{mid_inj}, \code{tip_injective} \\
+Lemma~\ref{lem:digits-bound} & \code{Frequencies.lean} & \code{digits_bound} \\
+Proposition~\ref{prop:lacunary} & \code{Frequencies.lean} & \code{freq_pos_of_lead}, \code{Fits.freq_pos}, \code{Fits.expo_bound}, \code{freq_determines}, \code{freq_atom}, \code{expo_atom}, \code{Fits.expo_eq_tip} \\
+Definition~\ref{def:fits-split} & \code{Signs.lean} & \code{Fits}, \code{plus}, \code{mixed}, \code{Split} \\
+Lemma~\ref{lem:split-merge} & \code{Signs.lean} & \code{Split.disjoint}, \code{Split.merge}, \code{Split.no_atom} \\
+Lemma~\ref{lem:row-identity} & \code{Product.lean} & \code{row_identity} \\
+Lemma~\ref{lem:partial-row} & \code{Product.lean}, \code{Tree.lean} & \code{partialRow.extend}, \code{partialRow.finish}, \code{good_node} \\
+Proposition~\ref{prop:scalar-poly} & \code{Tree.lean}, \code{Polynomial.lean} & \code{scalar_wave}, \code{to_polynomial}, \code{closed_bound} \\
+Definition~\ref{def:active-cross} & \code{Switch.lean} & \code{step}, \code{Active}, \code{Cross} \\
+Lemma~\ref{lem:cross-properties} & \code{Switch.lean}, \code{Lattice.lean} & \code{reflected}, \code{Cross.coords}, \code{Cross.unique}, \code{Cross.mem_box}, \code{Cross.mirror_cross}, \code{Cross.mirror_twice} \\
+Proposition~\ref{prop:weight-drop} & \code{Switch.lean} & \code{weight}, \code{weight_pos}, \code{weight_le}, \code{weight_anti}, \code{Cross.weight_drop} \\
+Lemma~\ref{lem:hankel-move} & \code{Lattice.lean} & \code{read_move}, \code{hankel_move} \\
+Lemma~\ref{lem:payment} & \code{Energy.lean} & \code{add_payment} \\
+Theorem~\ref{thm:energy-contractive} & \code{Energy.lean} & \code{energy_move} \\
+Proposition~\ref{prop:model} & \code{Main.lean}, \code{Model.lean}, \code{Extraction.lean} & \code{dimension_bound} (\code{private}), \code{pack_surj}, \code{triple}, \code{triple_pack}, \code{triple_contract}, \code{triple_commute}, \code{triple_pow}, \code{triple_nilpotent}, \code{eval_pack} \\
+Proposition~\ref{prop:extraction} & \code{Extraction.lean} & \code{pulse_norm}, \code{selected_le} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\subsection{Statement-parity notes and trust boundary}\label{subsec:trust}
+
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Formal statement conventions.} In \code{Main.lean}, polynomials are represented as Mathlib's \code{MvPolynomial (Fin 3)} over $\C$ with total degree \code{p.totalDegree}, evaluated on points $z : \mathrm{Fin}\,3 \to \C$ via \code{MvPolynomial.eval z p}, and evaluated on operator triples $T : \mathrm{Fin}\,3 \to (E \to_L[\C] E)$ via \code{opEval T p} (\code{Extraction.lean}), defined as $\sum_{d \in p.\mathrm{support}} p.\mathrm{coeff}(d) \cdot (T_0^{d_0} T_1^{d_1} T_2^{d_2})$; because the operators $T_0, T_1, T_2$ pairwise commute (\code{Commute (T i) (T j)} for all $i,j$), factor ordering is immaterial. The finite-dimensional complex Hilbert space $E$ carries Mathlib's \code{NormedAddCommGroup}, \code{InnerProductSpace}, and \code{FiniteDimensional} instances over $\C$, with dimension \code{Module.finrank} over $\C$. In \code{tridisc_growth_at_degree}, the lower bound is stated in integer-exponent form $(\operatorname{Nat.log}\,4\,n : \R) \le (64\,\|\operatorname{opEval}\,T\,p\|)^6$, where \code{Nat.log 4 n} equals $\lfloor \log_4 n \rfloor$; since $\|\operatorname{opEval}\,T\,p\| \ge 0$, this is equivalent to~\eqref{eq:main-degree}. In Proposition~\ref{prop:model}, \code{dimension_bound} is a \code{private} helper lemma in \code{Main.lean} used in the proof of \code{tridisc_growth}, from which \code{tridisc_growth_at_degree} is derived; uniqueness of \code{triple m a} follows immediately from \code{pack_surj} and \code{triple_pack}; and \code{triple_nilpotent} proves \code{IsNilpotent (triple m a)} using the explicit witness \code{size m + 1} ($= M_m + 1$) inside its proof term.
+  \item \textbf{Axioms and verification.} At the pinned commit, running
+  \begin{quote}\footnotesize\ttfamily\raggedright
+    lake build TruthMines.TridiscGrowth.Main\\
+    python3 -E -B tools/verify\_lean.py -{}-compiled -{}-require-compiled \textbackslash\\
+    \hspace*{1.5em}TruthMines/TridiscGrowth/Main.lean\\
+    \#print axioms TruthMines.TridiscGrowth.tridisc\_growth\\
+    \#print axioms TruthMines.TridiscGrowth.tridisc\_growth\_at\_degree
+  \end{quote}
+  confirms that both main theorems depend solely on the three standard Lean~4 axioms: \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. No \code{sorry}, custom axiom, \code{native_decide}, or external proof certificate is used.
+  \item \textbf{Trust boundary.} The mathematical guarantees rest solely on the Lean~4 kernel, Mathlib's standard definitions of multivariate polynomials, complex norms, continuous linear maps, inner product spaces, and finite dimension, and the statement parity recorded above. Literature comparisons in Section~\ref{subsec:context} are external contextual remarks and are not formalized in Lean.
+\end{itemize}
+
+\bibliographystyle{plain}
+{\raggedright
+\bibliography{references}
+}
+
+\end{document}

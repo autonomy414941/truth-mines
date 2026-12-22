@@ -1,0 +1,806 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Asymptotically Optimal Covering Codes and Exact-Distance Partitions for Every Prime-Power Alphabet at All Lengths},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\thin}{\operatorname{thin}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\markset}{\operatorname{mark}}
+\newcommand{\code}{\operatorname{code}}
+\newcommand{\head}{\operatorname{head}}
+\newcommand{\slope}{\operatorname{slope}}
+\newcommand{\ray}{\operatorname{ray}}
+\newcommand{\Bank}{\operatorname{Bank}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Asymptotically Optimal Covering Codes and Exact-Distance Partitions for Every Prime-Power Alphabet at All Lengths}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. Theorems~\ref{thm:main-partitions}, \ref{thm:templates}, and~\ref{thm:lift}, Corollary~\ref{cor:main-coverings}, and Propositions~\ref{prop:almost-exact}, \ref{prop:flexible-block}, \ref{prop:fit-symbols}, \ref{prop:binary-lift}, and~\ref{prop:binary-fit} (together with the standalone binary main theorems) are formally verified inside the Lean~4 kernel from the three standard Lean axioms in the public repository pinned at commit \nolinkurl{f14020b6e432cccf7d1db5f3f2d8338a9955eb09}, adapting Apache-2.0 finite-template machinery from~\cite{BaudLeftToSolve2026} and prime-counting asymptotics from~\cite{OpenAIMath2026}; Sections~\ref{sec:templates}--\ref{sec:binary} present the complete mathematical proofs corresponding to the formalization (see Section~\ref{sec:formalization} for the declaration map, statement-parity notes, and trust boundary).}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $q$ be a fixed prime power, let $A$ be a finite alphabet of cardinality $q$, and let $r \ge 1$ be a fixed integer. Write $V_q(n, r) = \sum_{k=0}^{r} \binom{n}{k}(q-1)^k$ for the cardinality of a closed Hamming ball of radius $r$ in $A^n$, and let $K_q(n, r)$ be the minimum cardinality of a (not necessarily linear) covering code $C \subseteq A^n$ of covering radius at most $r$. We prove that for every $\varepsilon > 0$ and every sufficiently large integer $n$, there exist a positive integer $M \ge V_q(n, r)/(1+\varepsilon)$ and a partition $c : A^n \to \{1, \dots, M\}$ such that every sphere of \emph{exact} Hamming radius $r$ in $A^n$ meets every color class. Selecting the smallest color class immediately yields a covering code of density at most $1 + \varepsilon$, establishing
+\[
+  \lim_{n \to \infty} \frac{K_q(n, r) V_q(n, r)}{q^n} = 1
+\]
+along \emph{all} block lengths $n$. In particular, this resolves the binary covering-density conjecture of Cohen, Honkala, Litsyn, and Lobstein (restated as Conjecture~1.1 of Krivelevich, Sudakov, and Vu, 2003) for every fixed radius $r \ge 1$, extends {\"O}sterg{\aa}rd's radius-one binary domatic partition asymptotic~(1997) to all fixed radii and prime-power alphabets even at exact distance $r$, and at $r = 1$ directly provides the asymptotic lower bound matching the coupon-coloring half of Conjecture~1.3 of Chen, Kim, Tait, and Verstraete~(2015) for every prime power $q > 2$. The proof combines two main constructions: (i)~an additive multi-direction finite template over a large binary vector alphabet $B$, obtained via dual-space encoding, simultaneous head-plane rank preservation under compatible additive extensions, and characteristic-$2$ Vandermonde reserve repair; and (ii)~projective-line flexible blocks over $\F_q$ coupled with prime-field Vandermonde lifts and prime-number-theorem scaling via Chebyshev's function $\theta(x) = \sum_{p \le x} \log p$ across all lengths. For the binary case $q = 2$, a companion parity-toggle construction bypasses the intermediate vector alphabet and zero-column overhead, reducing the block-fitting loss from six factors of $(m+1)/m$ to four (yielding an internal accuracy exponent of $5r$ rather than $7r$ inside the binary proof). The main theorems, corollary, and supporting constructions are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $q$ be a prime power and let $A$ be a finite alphabet of cardinality $q$. Since Hamming distance, covering codes, and exact-sphere partitions depend only on $|A| = q$, we identify $A$ with the finite field $\F_q$ of order $q$, and for each integer $n \ge 1$ endow the $q$-ary Hamming space $A^n$ with the Hamming metric
+\[
+  d_H(x, y) := \bigl|\{i \in \{1, \dots, n\} : x_i \ne y_i\}\bigr| \qquad (x, y \in A^n).
+\]
+For $x \in A^n$ and an integer $r \ge 0$, write $S_r(x) := \{y \in A^n : d_H(x, y) = r\}$ for the sphere of exact Hamming radius $r$ and $B_r(x) := \{y \in A^n : d_H(x, y) \le r\}$ for the closed Hamming ball of radius $r$. Every closed ball has volume
+\[
+  V_q(n, r) := |B_r(x)| = \sum_{k=0}^{r} \binom{n}{k} (q-1)^k.
+\]
+A subset $C \subseteq A^n$ (not required to be linear) is a \emph{covering code of radius $r$} if $\bigcup_{y \in C} B_r(y) = A^n$, i.e., every $x \in A^n$ lies at Hamming distance at most $r$ from some $y \in C$. Let
+\[
+  K_q(n, r) := \min\bigl\{|C| : C \subseteq A^n \text{ covers } A^n \text{ with radius } r\bigr\}
+\]
+be the minimum size of a radius-$r$ covering code of length $n$, and define the \emph{minimum covering density}
+\[
+  \mu_q(n, r) := \frac{K_q(n, r) V_q(n, r)}{q^n} = \inf\left\{\frac{|C| V_q(n, r)}{q^n} : C \subseteq A^n \text{ covers } A^n \text{ with radius } r\right\}.
+\]
+By the sphere-covering bound $|C| V_q(n, r) \ge q^n$, one always has $\mu_q(n, r) \ge 1$. A fundamental problem in asymptotic coding theory and combinatorics asks whether this trivial counting lower bound is asymptotically tight as $n \to \infty$ through \emph{all} lengths for fixed $r$ and $q$, i.e., whether the asymptotic least density
+\[
+  \mu_q^*(r) := \limsup_{n \to \infty} \mu_q(n, r)
+\]
+equals $1$~\cite{CohenHonkalaLitsynLobstein1997,KrivelevichSudakovVu2003}.
+
+Our main theorem establishes a strictly stronger partition property at every fixed prime power $q$ and fixed radius $r \ge 1$: for all sufficiently large lengths $n$, the entire space $A^n$ can be partitioned into asymptotically $V_q(n, r)$ color classes so that every sphere of \emph{exact} radius $r$ intersects every color class.
+
+\begin{theorem}[Exact-distance optimal partitions at all lengths]\label{thm:main-partitions}
+Let $q$ be a prime power, let $A$ be a finite field of order $q$, let $r \ge 1$ be an integer, and let $\varepsilon > 0$. Then for all sufficiently large integers $n$, there exist a positive integer $M$ and a coloring $c : A^n \to \{1, \dots, M\}$ such that
+\begin{equation}\label{eq:main-color-bound}
+  V_q(n, r) \le (1 + \varepsilon) M
+\end{equation}
+and every sphere of exact Hamming radius $r$ sees every color:
+\begin{equation}\label{eq:main-exact-sphere}
+  \forall x \in A^n,\ \forall z \in \{1, \dots, M\},\ \exists y \in A^n \text{ such that } d_H(x, y) = r \text{ and } c(y) = z.
+\end{equation}
+\end{theorem}
+
+Choosing a color class of minimum cardinality immediately gives an asymptotically optimal covering code and pins down the exact limiting covering density along all natural numbers.
+
+\begin{corollary}[Asymptotically optimal covering codes and exact limit]\label{cor:main-coverings}
+Let $q$ be a prime power, let $A$ be a finite field of order $q$, and let $r \ge 1$ be an integer.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $\varepsilon > 0$ and all sufficiently large $n$, there exists a covering code $C \subseteq A^n$ of covering radius at most $r$ satisfying $|C| V_q(n, r) \le (1 + \varepsilon) q^n$.
+  \item As $n \to \infty$ through all natural numbers,
+  \[
+    \lim_{n \to \infty} \mu_q(n, r) = 1.
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Direct binary specialization]\label{rem:binary-overview}
+In the binary case $q = 2$, a companion construction using single-bit parity toggles avoids both the intermediate binary vector alphabet and the zero-column overhead of the $q$-ary projective block, reducing the six multiplicative block-fitting loss factors of Proposition~\ref{prop:fit-symbols} to four (Propositions~\ref{prop:binary-lift} and~\ref{prop:binary-fit}) and yielding a standalone binary proof of Theorem~\ref{thm:main-partitions} and Corollary~\ref{cor:main-coverings} with an internal accuracy exponent of $5r$ rather than $7r$; see Section~\ref{sec:binary}.
+\end{remark}
+
+\subsection*{Historical context and related work}
+
+For unit radius $r = 1$, Kabatyanskii and Panchenko~\cite{KabatyanskiiPanchenko1988} used Hamming codes and prime-distribution bounds to prove $\lim_{n \to \infty} \mu_2(n, 1) = 1$, and {\"O}sterg{\aa}rd~\cite{Ostergard1997} studied the $r$-domatic number of Hamming spaces (the maximum number of colors appearing in every closed radius-$r$ ball), establishing the radius-one asymptotic for the binary hypercube. Since $S_r(x) \subseteq B_r(x)$ for every $x \in A^n$, any coloring satisfying~\eqref{eq:main-exact-sphere} places all $M$ colors inside every closed radius-$r$ ball, so Theorem~\ref{thm:main-partitions} directly gives an $r$-domatic number at least $V_q(n, r)/(1 + \varepsilon)$ alongside the trivial ball-size upper bound $V_q(n, r)$. For general fixed radii $r \ge 2$, however, the sphere-covering limit remained open for decades~\cite{CohenHonkalaLitsynLobstein1997}. The conjecture that $\mu_2^*(r) = 1$ for every fixed $r \ge 1$ was posed in Cohen, Honkala, Litsyn, and Lobstein~\cite[Chapter~12]{CohenHonkalaLitsynLobstein1997} and restated as Conjecture~1.1 of Krivelevich, Sudakov, and Vu~\cite{KrivelevichSudakovVu2003}, who improved earlier exponential-in-$r$ upper bounds to an $O(r \log r)$ upper bound on $\mu_2^*(r)$. Very recently, Shapiro~\cite{Shapiro2026} obtained a constant-factor refinement to the Krivelevich--Sudakov--Vu upper bound on $\mu_q^*(r)$ for general alphabets and $r \ge 6$. Corollary~\ref{cor:main-coverings} settles this conjecture in full and determines $\mu_q^*(r) = 1$ for every fixed radius $r \ge 1$ and every prime power $q$.
+
+At $r = 1$, a coloring $c : A^n \to \{1, \dots, M\}$ satisfying~\eqref{eq:main-exact-sphere} is precisely a \emph{coupon coloring} of the Hamming graph $H_{n, q}$ (the $n$-fold Cartesian product $K_q^{\square n}$), whose open neighborhood at every vertex is the exact radius-$1$ sphere of size $(q-1)n$. Writing $\chi_c(H_{n,q})$ for the coupon coloring number, Chen, Kim, Tait, and Verstraete~\cite[Conjecture~1.3]{ChenKimTaitVerstraete2015} conjectured that for all $q > 2$, both the injective chromatic number $\chi_i(H_{n,q})$ and the coupon coloring number $\chi_c(H_{n,q})$ satisfy $\chi_i(H_{n,q}) \sim \chi_c(H_{n,q}) \sim (q-1)n$ as $n \to \infty$. Since $V_q(n, 1) = 1 + (q-1)n$ and trivially $\chi_c(H_{n,q}) \le (q-1)n$, reading Theorem~\ref{thm:main-partitions} at $r = 1$ directly yields $\chi_c(H_{n,q}) \ge (1 - o(1))(q-1)n$ and hence $\chi_c(H_{n,q}) \sim (q-1)n$ for every prime power $q > 2$. (The injective coloring direction of Conjecture~1.3 is a separate packing-type question not addressed here; see Section~\ref{sec:formalization} for the exact formalization boundary of this graph-theoretic reading.)
+
+In the linear setting over $\F_2$, Ben Green's Problem~40~\cite{GreenOpenProblems} defines $f(r)$ to be the infimum of achievable asymptotic covering densities of binary \emph{linear} codes along an infinite sequence of block lengths $n$ and asks whether $f(r) \to \infty$ as $r \to \infty$, distinguishing the linear subsequence question from arbitrary centers and from prescribed lengths. Recently, Guillaume Baud and the Left to Solve contributors~\cite{BaudLeftToSolve2026} settled Green's question negatively by formally proving $f(r) = 1$ for every fixed $r \ge 1$ via finite exact-weight binary parity-check templates of density arbitrarily close to $1$, and a separate unattributed preprint~\cite{JzZzz123Green40} also established $f(r) = 1$ while noting that for binary linear codes at prescribed lengths the optimal density oscillates asymptotically across $[1, 2]$ (as incrementing redundancy by $1$ doubles the syndrome space) and asking in its concluding section whether the minimum density for arbitrary centers converges to $1$ along \emph{all} lengths $n \to \infty$. Theorem~\ref{thm:main-partitions} and Corollary~\ref{cor:main-coverings} answer this question affirmatively not only for $q = 2$ but for every prime power $q$. As emphasized above, our covering codes are arbitrary subsets of $A^n$; no linearity is claimed (indeed, binary linear codes cannot achieve limiting density $1$ along all lengths: any binary linear code of codimension $k$ covering $\F_2^n$ with radius $r$ satisfies $2^k \le V_2(n, r)$, hence density at least $V_2(n, r)/2^{\lfloor \log_2 V_2(n, r) \rfloor}$, which exceeds $3/2$ for infinitely many $n$ since $V_2(n + 1, r)/V_2(n, r) \to 1$ and $V_2(n, r) \to \infty$).
+
+\subsection*{Key obstruction for $q > 2$ and overview of the proof}
+
+In the binary construction of Section~\ref{sec:binary}, every single bit flip in a block changes the block's parity by $1 \in \F_2$ unconditionally. Consequently, a single binary exact-weight template $v_1, \dots, v_d \in \F_2^s$ suffices: choosing $r$ blocks toggles the $r$ template columns simultaneously while the choice of \emph{which} bit to flip inside each block freely prescribes a label in an unrelated prime field $\F_t$, driving an $r \times r$ Vandermonde moment system.
+
+When $q > 2$, this parity-toggle mechanism breaks down fundamentally: no $\F_2$-valued function on a block over $\F_q$ can toggle on every pair of distinct symbols (indeed, for $q = 3$ any non-constant function to $\F_2$ takes the same value on two distinct symbols). Restricting each block to a single active nonzero direction loses a constant fraction of the available changes and prevents the density from approaching $1$.
+
+We overcome this obstruction by passing through a large intermediate binary vector space $B = \F_2^{m+1}$ (with $|B| > m$) and exploiting \emph{all} $|B| - 1$ nonzero directions of $B$. In Section~\ref{sec:templates}, we construct finite \emph{exact additive templates}: a finite index set $J$ of size $d := |J|$, a finite abelian group $G$, and additive homomorphisms $w_j : B \to G$ ($j \in J$) such that every $g \in G$ is a sum $\sum_{\nu=1}^{r} w_{j_\nu}(a_\nu)$ over $r$ distinct positions $j_\nu \in J$ with nonzero directions $a_\nu \in B \setminus \{0\}$, at counting cost $(d(|B|-1))^r \le (1 + 5/m)^r r!\, |G|$. The heart of this construction is enforcing additivity in the direction argument $b \in B$ without degrading the simultaneous plane-rank estimate of~\cite{BaudLeftToSolve2026}. We achieve this in two steps:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{Dual-space encoding (Subsection~\ref{subsec:heads}):} encode a direction $a \in B \setminus \{0\}$ at position $i$ by the set of pairs $(i, f)$ with $f \in B^*$ satisfying $f(a) = 1$. Any two nonzero vectors in $B$ share a common linear functional equal to $1$ on both, so disjointness of encoded supports forces disjointness of \emph{physical positions}, while random binary labels on the dual encoding induce genuinely additive head maps $h_i : B \to Y$.
+  \item \emph{Compatible additive extension and double-count marginal invariance (Subsection~\ref{subsec:compatible}):} because at each head and physical position at most one direction appears in any selected representation, any prescribed linear map at one nonzero direction $a$ extends to a full additive family $b \mapsto f(i, b)$ respecting all plane cuts by multiplying coordinatewise by separating functionals $L_y \in B^*$ ($L_y(a) = 1$, $L_y(b) = 0$ on the unique constrained direction $b \ne a$ at head $y$). A finite-group double count transfers the unconstrained rank-failure bound unchanged to the additive subgroup.
+\end{enumerate}
+A characteristic-$2$ Vandermonde replication over a sufficiently large finite field $F$ of characteristic $2$ admitting an $\F_2$-linear embedding $B \hookrightarrow F$ (Subsection~\ref{subsec:repair}) then repairs the $o(1)$ fraction of missed targets using a reserve bank activated by a single fixed direction in $B \setminus \{0\}$.
+
+In Section~\ref{sec:blocks-lift}, we build one-change \emph{flexible blocks} over $A = \F_q$: taking one column per point of $\PP^{k-1}(\F_q)$ together with one zero column yields a microblock on $(q^k + q - 2)/(q-1)$ symbols whose syndrome in $\F_q^k$ can be changed to \emph{any} value---including its current value, via the zero column---by changing strictly one symbol. Combining $p + 1$ copies indexed by the $p + 1$ lines through the origin in $\F_p^2$ produces a flexible block realizing any nonempty label set of size at most $p^2 \ell$ (with $p \ell \le q^k$), and in particular $B \times \F_t$. Packing $|J|$ disjoint blocks with distinct addresses in $\F_t$ and solving the template plus Vandermonde system gives exact-distance-$r$ reachability for $|G| t^r$ colors. Finally, Section~\ref{sec:scaling} uses the prime number theorem in the form $\lim_{x \to \infty} \theta(x)/x = 1$ for Chebyshev's function $\theta(x) = \sum_{p \le x} \log p$ to fit $p$, $k$, $\ell$, and $t$ to every sufficiently large length $n$ with controlled rounding losses, completing the proofs of Theorem~\ref{thm:main-partitions} and Corollary~\ref{cor:main-coverings}. Section~\ref{sec:binary} presents the companion direct binary construction (Propositions~\ref{prop:binary-lift} and~\ref{prop:binary-fit}), and Section~\ref{sec:formalization} documents the formal verification, declaration map, and trust boundary.
+
+\section{Exact Additive Templates over Binary Vector Alphabets}\label{sec:templates}
+
+Let $B$ be a finite abelian group and let $r \ge 1$ be a fixed integer. Given a finite index set $J$, a finite abelian group $G$, and a family of additive homomorphisms $w = (w_j)_{j \in J}$ with $w_j : B \to G$, define its \emph{exact radius-$r$ reachable set} by
+\[
+  \calR_r(w) := \left\{\sum_{\nu=1}^{r} w_{j_\nu}(a_\nu) : j_1, \dots, j_r \in J \text{ pairwise distinct},\ a_1, \dots, a_r \in B \setminus \{0\}\right\} \subseteq G.
+\]
+We say that $w$ is an \emph{exact additive template} of radius $r$ over $B$ if $\calR_r(w) = G$. For the construction in the remainder of this section, we take $B$ to be a nontrivial finite $\F_2$-vector space (so $|B| = 2^\beta \ge 2$). The main result of this section constructs exact additive templates whose combinatorial volume $(|J|(|B|-1))^r / r!$ matches $|G|$ up to an arbitrarily small multiplicative factor.
+
+\begin{theorem}[Finite exact additive templates]\label{thm:templates}
+Let $B$ be a nontrivial finite $\F_2$-vector space, and let $r \ge 1$ and $m \ge 1$ be integers. Then there exist a finite index set $J$, a finite abelian group $G$, and additive homomorphisms $w_j : B \to G$ ($j \in J$) such that $\calR_r(w) = G$ and
+\begin{equation}\label{eq:template-cost}
+  \bigl(m |J|(|B| - 1)\bigr)^r \le (m + 5)^r r!\, |G|.
+\end{equation}
+\end{theorem}
+
+The proof adapts the finite binary plane-rank, parameter-sizing, and tail-repair architecture of~\cite{BaudLeftToSolve2026} (see also~\cite{JzZzz123Green40} for the related binary hyperplane-lifting framework), coupled with three new ingredients needed for multi-direction alphabets: dual-space encoding for additive heads, compatible additive extensions preserving the rank bound, and direction-rescaled Vandermonde replication. For completeness, we give a self-contained exposition incorporating the adapted binary lemmas from~\cite{BaudLeftToSolve2026} alongside these new steps.
+
+\subsection{Dual-space encoding and balanced random additive heads}\label{subsec:heads}
+
+Let $B^* := \operatorname{Hom}_{\F_2}(B, \F_2)$ be the dual space of $B$.
+
+\begin{lemma}[Common functional]\label{lem:common-dual}
+For any two nonzero vectors $a, b \in B \setminus \{0\}$, there exists $f \in B^*$ such that $f(a) = 1$ and $f(b) = 1$.
+\end{lemma}
+
+\begin{proof}
+Since $a \ne 0$ and $b \ne 0$ in the $\F_2$-vector space $B$, choose $f, g \in B^*$ with $f(a) = 1$ and $g(b) = 1$. If $f(b) = 1$, then $f$ works. If $g(a) = 1$, then $g$ works. Otherwise $f(b) = 0$ and $g(a) = 0$, in which case $(f + g)(a) = 1 + 0 = 1$ and $(f + g)(b) = 0 + 1 = 1$.
+\end{proof}
+
+Fix an integer $d \ge r$. Write $[d] := \{1, \dots, d\}$, and let $\calX := \binom{[d]}{r} \times (B \setminus \{0\})^r$. For each $S \in \binom{[d]}{r}$, fix a bijection $\nu \mapsto p_\nu(S)$ from $\{1, \dots, r\}$ onto $S$. Given $x = (S, a) \in \calX$ with $a = (a_1, \dots, a_r) \in (B \setminus \{0\})^r$, define its \emph{encoded support}
+\[
+  \code(x) := \bigl\{(p_\nu(S), f) \in [d] \times B^* : 1 \le \nu \le r,\ f \in B^*,\ f(a_\nu) = 1\bigr\} \subseteq [d] \times B^*.
+\]
+Let $\calT := \{\code(x) : x \in \calX\}$ be the resulting family of subsets of $[d] \times B^*$.
+
+\begin{lemma}[Properties of the dual-space encoding]\label{lem:dual-encoding}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $x = (S, a) \in \calX$, the projection of $\code(x)$ onto the first coordinate $[d]$ equals $S$.
+  \item If $x = (S, a)$ and $y = (S', a')$ in $\calX$ share a physical position ($S \cap S' \ne \emptyset$), then $\code(x) \cap \code(y) \ne \emptyset$. In particular, disjointness of $\code(x)$ and $\code(y)$ implies $S \cap S' = \emptyset$.
+  \item The map $\code : \calX \to \calT$ is injective, so $|\calT| = \binom{d}{r}(|B| - 1)^r$.
+  \item For any finite $\F_2$-vector space $Y$ and any assignment $u : [d] \times B^* \to Y$, defining $h_i(b) := \sum_{f \in B^*} f(b)\, u(i, f)$ yields additive homomorphisms $h_i : B \to Y$ ($i \in [d]$) satisfying
+  \[
+    \sum_{e \in \code(S, a)} u(e) = \sum_{\nu=1}^{r} h_{p_\nu(S)}(a_\nu) \qquad \forall (S, a) \in \calX.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Every element of $\code(S, a)$ has first coordinate in $S$. Conversely, for each $\nu \in \{1, \dots, r\}$, since $a_\nu \ne 0$, there exists $f \in B^*$ with $f(a_\nu) = 1$, so $(p_\nu(S), f) \in \code(S, a)$.
+
+(ii) If $p_\nu(S) = p_\mu(S') =: i$, Lemma~\ref{lem:common-dual} supplies $f \in B^*$ with $f(a_\nu) = f(a'_\mu) = 1$, so $(i, f) \in \code(x) \cap \code(y)$.
+
+(iii) Suppose $\code(S, a) = \code(S', a')$. By (i), $S = S'$. If $a_\nu \ne a'_\nu$ for some $\nu$, then $a_\nu - a'_\nu \ne 0$, so there exists $f \in B^*$ with $f(a_\nu - a'_\nu) = 1$, hence $f(a_\nu) \ne f(a'_\nu)$. Because $p_1(S), \dots, p_r(S)$ are distinct, $(p_\nu(S), f) \in \code(S, a) \iff f(a_\nu) = 1$, contradicting $\code(S, a) = \code(S, a')$. Thus $a = a'$.
+
+(iv) Additivity of $h_i$ follows immediately from linearity of each $f \in B^*$ and $Y$ being an $\F_2$-vector space. Since the $r$ positions $p_1(S), \dots, p_r(S)$ are distinct, $\code(S, a)$ is the disjoint union over $\nu = 1, \dots, r$ of $\{(p_\nu(S), f) : f(a_\nu) = 1\}$, and summing $u$ over each piece gives $\sum_{f : f(a_\nu)=1} u(p_\nu(S), f) = \sum_{f \in B^*} f(a_\nu)\, u(p_\nu(S), f) = h_{p_\nu(S)}(a_\nu)$.
+\end{proof}
+
+Next, we record the second-moment thinning bound for arbitrary subset families~\cite{BaudLeftToSolve2026}. For any finite family $\mathcal{F}$ of subsets of a finite ground set $V$, define the \emph{clashing pairs} and the \emph{thinned subfamily}
+\begin{align*}
+  \calC(\mathcal{F}) &:= \bigl\{(A, A') \in \mathcal{F}^2 : A \ne A',\ A \cap A' \ne \emptyset\bigr\}, \\
+  \thin(\mathcal{F}) &:= \bigl\{A \in \mathcal{F} : \neg\,\exists A' \in \mathcal{F},\ (A, A') \in \calC(\mathcal{F})\bigr\}.
+\end{align*}
+Every deleted element $A \in \mathcal{F} \setminus \thin(\mathcal{F})$ appears as the first coordinate of at least one pair in $\calC(\mathcal{F})$, so $|\mathcal{F}| \le |\thin(\mathcal{F})| + |\calC(\mathcal{F})|$, and the sets in $\thin(\mathcal{F})$ are pairwise disjoint.
+
+\begin{lemma}[Balanced random heads; adapted from~\cite{BaudLeftToSolve2026}]\label{lem:balanced-heads}
+Let $V$ be a finite set, let $Y$ be a finite abelian group of order $Q := |Y|$, and let $\mathcal{F}$ be a finite family of subsets of $V$. Suppose $q_K, g \in \N$ satisfy $q_K Q + g = |\mathcal{F}|$. Then there exist a map $u : V \to Y$, an exceptional set $B_{\mathrm{bad}} \subseteq Y$, and a collection of subsets $P(y) \subseteq \mathcal{F}$ ($y \in Y$) such that
+\begin{equation}\label{eq:balanced-bound}
+  g^2 |B_{\mathrm{bad}}| \le Q^2 |\mathcal{F}| + 2 g |\calC(\mathcal{F})|,
+\end{equation}
+and for every $y \in Y \setminus B_{\mathrm{bad}}$, the family $P(y)$ consists of $q_K$ pairwise disjoint sets in $\mathcal{F}$ each having sum $y$ under $u$.
+\end{lemma}
+
+\begin{proof}
+For each $u : V \to Y$ and $y \in Y$, let $\mathcal{F}_y(u) := \{A \in \mathcal{F} : \sum_{e \in A} u(e) = y\}$, and let $B_{\mathrm{bad}}(u) := \{y \in Y : |\thin(\mathcal{F}_y(u))| < q_K\}$. We claim that for every $y \in Y$,
+\begin{equation}\label{eq:local-cost}
+  g^2 \mathbf{1}_{y \in B_{\mathrm{bad}}(u)} + 2 Q (q_K Q + g) |\mathcal{F}_y(u)|
+  \le Q^2 |\mathcal{F}_y(u)|^2 + (q_K Q + g)^2 + 2 Q g |\calC(\mathcal{F}_y(u))|.
+\end{equation}
+Indeed, if $y \notin B_{\mathrm{bad}}(u)$, then~\eqref{eq:local-cost} follows immediately from $2 Q (q_K Q + g) |\mathcal{F}_y(u)| \le Q^2 |\mathcal{F}_y(u)|^2 + (q_K Q + g)^2$. If $y \in B_{\mathrm{bad}}(u)$, then $|\thin(\mathcal{F}_y(u))| \le q_K$, so $|\mathcal{F}_y(u)| \le q_K + |\calC(\mathcal{F}_y(u))|$; adding the two inequalities
+\[
+  2 Q^2 q_K |\mathcal{F}_y(u)| \le Q^2 |\mathcal{F}_y(u)|^2 + (q_K Q)^2
+  \qquad\text{and}\qquad
+  2 Q g |\mathcal{F}_y(u)| \le 2 Q g q_K + 2 Q g |\calC(\mathcal{F}_y(u))|
+\]
+and using $(q_K Q)^2 + 2 Q g q_K + g^2 = (q_K Q + g)^2$ gives~\eqref{eq:local-cost}.
+
+Now sum~\eqref{eq:local-cost} over all $y \in Y$. Since $\sum_y |\mathcal{F}_y(u)| = |\mathcal{F}| = q_K Q + g$, the term $2 Q (q_K Q + g)|\mathcal{F}| - Q(q_K Q + g)^2$ equals $Q|\mathcal{F}|^2$. Writing $\mathrm{ties}(\mathcal{D}, u) := |\{(A, A') \in \mathcal{D} : \sum_A u = \sum_{A'} u\}|$, we have $\sum_y |\mathcal{F}_y(u)|^2 = |\mathcal{F}| + \mathrm{ties}(\mathcal{F}_{\ne}^2, u)$ (where $\mathcal{F}_{\ne}^2 = \{(A, A') \in \mathcal{F}^2 : A \ne A'\}$) and $\sum_y |\calC(\mathcal{F}_y(u))| = \mathrm{ties}(\calC(\mathcal{F}), u)$. Thus, for every $u : V \to Y$,
+\begin{equation}\label{eq:global-cost}
+  g^2 |B_{\mathrm{bad}}(u)| + Q |\mathcal{F}|^2
+  \le Q^2 |\mathcal{F}| + Q^2 \mathrm{ties}(\mathcal{F}_{\ne}^2, u) + 2 Q g \mathrm{ties}(\calC(\mathcal{F}), u).
+\end{equation}
+For any two distinct subsets $A \ne A'$ of $V$, pick $e_0 \in A \triangle A'$; conditioning on $u|_{V \setminus \{e_0\}}$, the equation $\sum_{e \in A} u(e) = \sum_{e \in A'} u(e)$ uniquely determines $u(e_0) \in Y$, so exactly $Q^{|V|-1}$ maps $u : V \to Y$ satisfy it. Summing over pairs, the average of $Q^2 \mathrm{ties}(\mathcal{F}_{\ne}^2, u) + 2 Q g \mathrm{ties}(\calC(\mathcal{F}), u)$ over all $u \in Y^V$ equals
+\[
+  Q |\mathcal{F}|(|\mathcal{F}| - 1) + 2 g |\calC(\mathcal{F})| \le Q |\mathcal{F}|^2 + 2 g |\calC(\mathcal{F})|.
+\]
+Therefore there exists $u \in Y^V$ attaining at most this average; substituting into~\eqref{eq:global-cost} and cancelling $Q |\mathcal{F}|^2$ yields~\eqref{eq:balanced-bound} with $B_{\mathrm{bad}} := B_{\mathrm{bad}}(u)$. For each $y \notin B_{\mathrm{bad}}$, we have $|\thin(\mathcal{F}_y(u))| \ge q_K$, so choosing any $q_K$-element subset $P(y) \subseteq \thin(\mathcal{F}_y(u))$, and setting $P(y) := \emptyset$ for $y \in B_{\mathrm{bad}}$, completes the proof.
+\end{proof}
+
+For the encoded family $\calT$ on $V = [d] \times B^*$, the clashing pairs satisfy
+\begin{equation}\label{eq:intersections}
+  |\calC(\calT)| \le R \cdot r \cdot \binom{d-1}{r-1}(|B| - 1)^r,
+  \qquad R := |\calT| = \binom{d}{r}(|B| - 1)^r.
+\end{equation}
+Indeed, if $(X, X') \in \calC(\calT)$, then $X$ and $X'$ share an element $(i, f) \in [d] \times B^*$, so $i$ lies in the first-coordinate projection of both $X$ and $X'$. There are $R$ choices for $X = \code(S, a)$, $r$ choices for $i \in S$, and at most $\binom{d-1}{r-1}(|B| - 1)^r$ choices for $X' = \code(S', a') \in \calT$ with $i \in S'$ (erasing $i$ from $S'$ leaves an $(r-1)$-subset of $[d] \setminus \{i\}$, together with $r$ nonzero directions in $B$).
+
+\begin{lemma}[Few exceptional heads; adapted from~\cite{BaudLeftToSolve2026}]\label{lem:few-heads}
+Let $d, r, n_0, q_K, Q \ge 1$ be integers, set $R := \binom{d}{r}(|B|-1)^r$ and $g := R - q_K Q$, and assume
+\[
+  q_K \ge 2 n_0^3 3^r, \quad
+  d \ge 4 n_0^2 (3^r)^2 r^2 q_K, \quad
+  (n_0 + 1) q_K Q \le n_0 R, \quad
+  R \le 3^r q_K Q.
+\]
+Then $q_K Q \le R$, and the exceptional set $B_{\mathrm{bad}}$ from Lemma~\ref{lem:balanced-heads} applied to $\calT$ satisfies $n_0 |B_{\mathrm{bad}}| \le Q$.
+\end{lemma}
+
+\begin{proof}
+From $(n_0 + 1) q_K Q \le n_0 R$ we immediately obtain $q_K Q \le R$ and $q_K Q \le n_0 (R - q_K Q) = n_0 g$, so $g > 0$. Write $W := \binom{d-1}{r-1}(|B|-1)^r$, so $d W = r R$. First,
+\[
+  n_0^2 (2 n_0 Q R) \le 2 n_0^3 Q \cdot 3^r q_K Q = (2 n_0^3 3^r) q_K Q^2 \le q_K^2 Q^2 \le (n_0 g)^2,
+\]
+so $2 n_0 Q R \le g^2$. Second,
+\[
+  n_0 d (4 n_0 R r W) = 4 n_0^2 r^2 R^2 \le 4 n_0^2 r^2 (3^r q_K Q)^2 = \bigl(4 n_0^2 (3^r)^2 r^2 q_K\bigr) Q (q_K Q) \le d Q (n_0 g),
+\]
+so $4 n_0 R r W \le Q g$. Combining~\eqref{eq:balanced-bound} and~\eqref{eq:intersections} gives $g^2 |B_{\mathrm{bad}}| \le Q^2 R + 2 g R r W$, whence
+\[
+  2 n_0 g^2 |B_{\mathrm{bad}}| \le Q (2 n_0 Q R) + g (4 n_0 R r W) \le Q g^2 + g (Q g) = 2 g^2 Q,
+\]
+and dividing by $2 g^2 > 0$ yields $n_0 |B_{\mathrm{bad}}| \le Q$.
+\end{proof}
+
+\subsection{Head planes, compatible additive extension, and rank transfer}\label{subsec:compatible}
+
+Let $K$ be a finite field of characteristic $2$ with order $q_K := |K|$, and let $Y$ be a finite $\F_2$-vector space of order $Q := |Y|$. Put $t := 2Q$ and define the ambient $K$-vector space
+\[
+  \calA := (Y \to K^2) \times K^{(r-1)t + 1},
+\]
+so that $\dim_K \calA = 2Q + (r-1)t + 1 = rt + 1$ and $|\calA| = q_K^{rt + 1}$. For each head $y \in Y$ and slope $\lambda \in K$, define the hyperplane and marked subset
+\begin{align*}
+  \cut(y, \lambda) &:= \bigl\{z = (z_1, z_2) \in \calA : (z_1(y))_2 = \lambda (z_1(y))_1\bigr\}, \\
+  \markset(y, \lambda) &:= \bigl\{z \in \cut(y, \lambda) : (z_1(y))_1 \ne 0\bigr\}.
+\end{align*}
+Since the linear functional $z \mapsto (z_1(y))_2 - \lambda (z_1(y))_1$ is surjective onto $K$, we have $|\cut(y, \lambda)| = q_K^{rt}$. Deleting the codimension-$2$ kernel $\{z \in \calA : z_1(y) = (0,0)\}$ (of size $q_K^{rt - 1}$) from $\cut(y, \lambda)$ gives
+\[
+  |\markset(y, \lambda)| = (q_K - 1) q_K^{rt - 1},
+\]
+and for fixed $y \in Y$, the sets $\markset(y, \lambda)$ ($\lambda \in K$) are pairwise disjoint (if $(z_1(y))_1 \ne 0$, then $\lambda = (z_1(y))_2 / (z_1(y))_1$ is uniquely determined).
+
+Now suppose we have a finite index set $I$, a finite set of designated representations $E$, maps $\head : E \to Y$, $\slope : E \to K$, and injections $s : E \to (\{1, \dots, r\} \hookrightarrow I \times B)$ such that:
+\begin{enumerate}[label=\textup{(H\arabic*)},leftmargin=2.8em]
+  \item \emph{Position separation at each head:} if $\head(e) = \head(e')$ and $(s(e)_\nu)_1 = (s(e')_\mu)_1$, then $e = e'$ and $\nu = \mu$.
+  \item \emph{Nonzero directions:} $(s(e)_\nu)_2 \ne 0$ for all $e \in E$ and $\nu \in \{1, \dots, r\}$.
+  \item \emph{Distinct slopes per head:} if $\head(e) = \head(e')$ and $\slope(e) = \slope(e')$, then $e = e'$.
+  \item \emph{Unique supports:} if the image of $s(e)$ is contained in the image of $s(e')$, then $e = e'$.
+\end{enumerate}
+For each pair $(i, b) \in I \times B$, define the allowed $K$-subspace
+\[
+  U(i, b) := \bigcap_{\substack{e \in E,\ \nu \in \{1,\dots,r\} \\ s(e)_\nu = (i, b)}} \cut\bigl(\head(e), \slope(e)\bigr) \le \calA.
+\]
+Because the padding factor $\{0\} \times K^{(r-1)t + 1}$ lies in every $\cut(y, \lambda)$, we automatically have
+\begin{equation}\label{eq:card-U}
+  |U(i, b)| \ge q_K^{(r-1)t + 1} \qquad \forall (i, b) \in I \times B.
+\end{equation}
+
+\begin{lemma}[Span of allowed subspaces on a designated support; adapted from~\cite{BaudLeftToSolve2026}]\label{lem:span-U}
+Under \textup{(H1)}, \textup{(H3)}, and \textup{(H4)}, for every $e \in E$,
+\[
+  \sum_{\nu=1}^{r} U(s(e)_\nu) = \cut\bigl(\head(e), \slope(e)\bigr).
+\]
+In particular, $\bigl|\sum_{\nu=1}^{r} U(s(e)_\nu)\bigr| = q_K^{rt}$.
+\end{lemma}
+
+\begin{proof}
+The inclusion $\subseteq$ holds because $U(s(e)_\nu) \le \cut(\head(e), \slope(e))$ by definition. For the reverse inclusion, decompose any $z = (z_1, z_2) \in \cut(\head(e), \slope(e))$ as $(0, z_2) + \sum_{y \in Y} \delta_y(z_1(y))$, where $\delta_y(v) \in \calA$ has $z_1$-component $v$ at $y$ and $0$ everywhere else. The padding term $(0, z_2)$ belongs to $U(s(e)_1)$. Fix $y \in Y$. If $y = \head(e)$, then $z_1(y)$ lies on the line of slope $\slope(e)$, and by (H1) no other edge $e' \ne e$ with head $y$ shares the position $(s(e)_1)_1$, so $\delta_y(z_1(y)) \in U(s(e)_1)$. Suppose $y \ne \head(e)$. If some coordinate $\nu \in \{1, \dots, r\}$ has no $e' \in E$ with $\head(e') = y$ and $s(e')_\mu = s(e)_\nu$, then $\delta_y(z_1(y)) \in U(s(e)_\nu)$ unconditionally. Otherwise, every coordinate $\nu$ appears in some edge $e_\nu$ with $\head(e_\nu) = y$. By (H4) and $\head(e_1) = y \ne \head(e)$, there exists a coordinate $\mu$ such that $s(e)_\mu$ does not occur in $s(e_1)$, so $e_\mu \ne e_1$. Since $\head(e_1) = \head(e_\mu) = y$, (H3) gives $\slope(e_1) \ne \slope(e_\mu)$. The two distinct lines of slopes $\slope(e_1)$ and $\slope(e_\mu)$ span $K^2$, so $z_1(y) = v + w$ with $v$ on the first line and $w$ on the second; by (H1), $\delta_y(v) \in U(s(e)_1)$ and $\delta_y(w) \in U(s(e)_\mu)$, so $\delta_y(z_1(y)) \in U(s(e)_1) + U(s(e)_\mu)$.
+\end{proof}
+
+Consider the finite abelian group of unconstrained linear-map trials and its additive-in-$B$ subgroup:
+\begin{align*}
+  \calG &:= \prod_{(i, b) \in I \times B} \operatorname{Hom}_K\bigl(K^t, U(i, b)\bigr), \\
+  \calH &:= \bigl\{f \in \calG : \forall i \in I,\ \forall b, c \in B,\ \forall x \in K^t,\ f(i, b+c)(x) = f(i, b)(x) + f(i, c)(x)\bigr\}.
+\end{align*}
+Notice that $\calH$ is an additive subgroup of $\calG$. The next lemma is the key compatibility step for multi-direction alphabets: restricting $\calH$ to any single designated representation $e \in E$ has the exact same image as $\calG$.
+
+\begin{lemma}[Compatible additive extension]\label{lem:compatible-extend}
+Assume \textup{(H1)} and \textup{(H2)}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For any $a \in B \setminus \{0\}$ and any $b \in B$ with $b \ne a$, there exists $L \in B^*$ with $L(a) = 1$ and $L(b) = 0$.
+  \item For any $i \in I$, $a \in B \setminus \{0\}$, and $g \in \operatorname{Hom}_K(K^t, U(i, a))$, there exists a family $(f_b)_{b \in B}$ with $f_b \in \operatorname{Hom}_K(K^t, U(i, b))$ such that $f_a = g$ and $f_{b+c}(x) = f_b(x) + f_c(x)$ for all $b, c \in B$ and $x \in K^t$.
+  \item For every $e \in E$ and every $g \in \calG$, there exists $f \in \calH$ such that $f(s(e)_\nu) = g(s(e)_\nu)$ for all $\nu \in \{1, \dots, r\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Pick $f_1 \in B^*$ with $f_1(a) = 1$. If $f_1(b) = 0$, take $L = f_1$. Otherwise $f_1(b) = 1$; since $a - b \ne 0$, pick $f_2 \in B^*$ with $f_2(a - b) = 1$ and set $L := f_2 - f_2(b) f_1$. Then $L(b) = f_2(b) - f_2(b) = 0$ and $L(a) = f_2(a) - f_2(b) = f_2(a - b) = 1$.
+
+(ii) Fix $y \in Y$. By (H1), across all $e \in E$ with $\head(e) = y$, at most one pair $(e, \mu)$ can satisfy $(s(e)_\mu)_1 = i$. If such a pair exists and its direction $b_0 := (s(e)_\mu)_2$ differs from $a$, choose $L_y \in B^*$ via (i) with $L_y(a) = 1$ and $L_y(b_0) = 0$; otherwise choose any $L_y \in B^*$ with $L_y(a) = 1$. Also fix $L_0 \in B^*$ with $L_0(a) = 1$. Writing $\iota : \F_2 \hookrightarrow K$ for the canonical ring homomorphism (as $\operatorname{char} K = 2$), define for each $b \in B$ the $K$-linear map $f_b : K^t \to \calA$ by
+\[
+  f_b(x) := \Bigl(\bigl(y \mapsto \iota(L_y(b)) \cdot (g(x))_1(y)\bigr),\ \iota(L_0(b)) \cdot (g(x))_2\Bigr).
+\]
+Since $L_y(a) = L_0(a) = 1$ for all $y \in Y$, we have $f_a = g$. Because every $L_y$ and $L_0$ is $\F_2$-linear and $\iota$ is additive, $f_{b+c}(x) = f_b(x) + f_c(x)$. It remains to check $f_b(x) \in U(i, b)$ for every $b \in B$. For $b = a$ this holds since $g(x) \in U(i, a)$. For $b \ne a$, whenever $s(e)_\mu = (i, b)$ for some $e \in E$ with $y := \head(e)$, our choice of $L_y$ forces $L_y(b) = 0$, hence $(f_b(x))_1(y) = (0, 0)$, so the linear condition $((f_b(x))_1(y))_2 = \slope(e)\,((f_b(x))_1(y))_1$ holds trivially and $f_b(x) \in \cut(y, \slope(e))$. Thus $f_b(x) \in U(i, b)$.
+
+(iii) Fix $e \in E$ and $g \in \calG$. By (H1), the $r$ positions $(s(e)_1)_1, \dots, (s(e)_r)_1$ are pairwise distinct. For each $i \in I$, if $i = (s(e)_\nu)_1$ for the unique such $\nu$, apply (ii) with $a = (s(e)_\nu)_2 \ne 0$ (by (H2)) to $g(s(e)_\nu)$ to obtain $(f(i, b))_{b \in B}$; for all $i$ not occurring in $e$, set $f(i, b) := 0$. Then $f \in \calH$ and $f(s(e)_\nu) = g(s(e)_\nu)$ for all $\nu$.
+\end{proof}
+
+For each $e \in E$ and $f \in \calG$, define the $K$-linear mixing map
+\[
+  \Phi_e(f) : (K^t)^r \longrightarrow \cut\bigl(\head(e), \slope(e)\bigr),
+  \qquad
+  \Phi_e(f)(x_1, \dots, x_r) := \sum_{\nu=1}^{r} f(s(e)_\nu)(x_\nu).
+\]
+
+\begin{lemma}[Double-count marginal invariance and additive rank bound]\label{lem:rank-transfer}
+Assume \textup{(H1)}--\textup{(H4)} and $r \le q_K$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $e \in E$,
+  \[
+    (q_K - 1)\,\bigl|\{f \in \calH : \Phi_e(f) \text{ is not injective}\}\bigr| \le 2 |\calH|.
+  \]
+  \item There exists an additive family $f \in \calH$ whose count of non-injective edges $F := \bigl|\{e \in E : \Phi_e(f) \text{ is not injective}\}\bigr|$ satisfies $(q_K - 1) F \le 2 |E|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Following the stratified rank-counting argument of~\cite{BaudLeftToSolve2026}, first consider the unconstrained group $\calG$ and a fixed $e \in E$. For each nonzero $x = (x_1, \dots, x_r) \in (K^t)^r \setminus \{0\}$, the evaluation map $\mathrm{ev}_x : \calG \to \calA$, $f \mapsto \Phi_e(f)(x)$, is a $K$-linear map whose image equals $\sum_{\nu : x_\nu \ne 0} U(s(e)_\nu)$ (indeed, for each $\nu$ with $x_\nu \ne 0$, one can pick a linear functional on $K^t$ sending $x_\nu$ to $1$ and hence map $x_\nu$ to any desired vector in $U(s(e)_\nu)$ while varying $f(s(e)_\nu)$ independently across $\nu$). By rank-nullity,
+\[
+  |\ker \mathrm{ev}_x| \cdot \left|\sum_{\nu : x_\nu \ne 0} U(s(e)_\nu)\right| = |\calG|.
+\]
+Partition $(K^t)^r \setminus \{0\}$ into two strata:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Partial stratum $D_1$:} nonzero $x$ with at least one coordinate $x_\nu = 0$. Since each coordinate condition $x_\nu = 0$ leaves $q_K^{(r-1)t}$ choices and $r \le q_K$, we have $|D_1| \le r q_K^{(r-1)t} \le q_K^{(r-1)t + 1}$. Every $x \in D_1$ has at least one nonzero coordinate $x_\mu \ne 0$, so by~\eqref{eq:card-U} its image has size at least $|U(s(e)_\mu)| \ge q_K^{(r-1)t + 1}$, whence $\sum_{x \in D_1} |\ker \mathrm{ev}_x| \le |\calG|$.
+  \item \emph{Full stratum $D_2$:} $x$ with all $x_\nu \ne 0$. Here $|D_2| \le q_K^{rt}$, and by Lemma~\ref{lem:span-U} every $x \in D_2$ has image $\cut(\head(e), \slope(e))$ of size $q_K^{rt}$, whence $\sum_{x \in D_2} |\ker \mathrm{ev}_x| \le |\calG|$.
+\end{itemize}
+Whenever $\Phi_e(f)$ is not injective, $\ker \Phi_e(f)$ is a nonzero $K$-subspace of $(K^t)^r$ and therefore contains at least $q_K - 1$ nonzero vectors $x \in D_1 \cup D_2$. Swapping the order of summation gives
+\begin{equation}\label{eq:unconstrained-rank}
+  (q_K - 1)\,\bigl|\{f \in \calG : \Phi_e(f) \text{ is not injective}\}\bigr|
+  \le \sum_{x \in D_1 \cup D_2} |\ker \mathrm{ev}_x|
+  \le 2 |\calG|.
+\end{equation}
+
+To transfer~\eqref{eq:unconstrained-rank} to the subgroup $\calH \le \calG$, let $P(f)$ be the predicate ``$\Phi_e(f)$ is not injective.'' For any $g \in \calG$, Lemma~\ref{lem:compatible-extend}(iii) gives $f_0 \in \calH$ agreeing with $g$ on $\{s(e)_\nu : 1 \le \nu \le r\}$, so $\Phi_e(z + g) = \Phi_e(z + f_0)$ and hence $P(z + g) \iff P(z + f_0)$ for all $z \in \calG$. Double-counting pairs $(g, h) \in \calG \times \calH$ with $P(h + g)$:
+\begin{align*}
+  |\calG| \cdot |\{h \in \calH : P(h)\}|
+  &= \sum_{g \in \calG} \sum_{h \in \calH} \mathbf{1}_P(h + f_0(g))
+   = \sum_{g \in \calG} \sum_{h \in \calH} \mathbf{1}_P(h + g) \\
+  &= \sum_{h \in \calH} \sum_{g \in \calG} \mathbf{1}_P(h + g)
+   = |\calH| \cdot |\{g \in \calG : P(g)\}|,
+\end{align*}
+where the first equality shifts $h \mapsto h + f_0(g)$ inside $\calH$ and the last shifts $g \mapsto h + g$ inside $\calG$. Multiplying~\eqref{eq:unconstrained-rank} by $|\calH|$ and dividing by $|\calG| > 0$ yields (i). Summing (i) over all $e \in E$ and swapping the sums over $e \in E$ and $f \in \calH$ shows that some $f \in \calH$ satisfies (ii).
+\end{proof}
+
+\begin{proposition}[Almost-exact additive templates]\label{prop:almost-exact}
+Let $B$ be a nontrivial finite $\F_2$-vector space and let $r, n \ge 1$ be integers. Then there exist a finite index set $I$, a finite $\F_2$-vector space $H$, and additive homomorphisms $w_i : B \to H$ ($i \in I$) such that the missed set $T := H \setminus \calR_r(w)$ satisfies
+\begin{equation}\label{eq:almost-exact}
+  n |T| \le |H|, \qquad
+  |H| \le \bigl(|I|(|B| - 1)\bigr)^r, \qquad
+  \bigl(n |I|(|B| - 1)\bigr)^r \le (n + 2)^r r!\, |H|.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Following the field- and length-sizing scheme of~\cite{BaudLeftToSolve2026}, set $b_0 := |B| - 1 \ge 1$ and $n_0 := 2n$. Choose $a := 2 n_0^3 3^r + 3 n_0 + r + 1 \ge 1$ and let $K := \F_{2^a}$, so $q_K = 2^a > a$ satisfies $r \le q_K$, $3 n_0 + 1 \le q_K$, and $2 n_0^3 3^r \le q_K$. Put $L := 4 n_0^2 (3^r)^2 r^2 q_K$.
+
+We first choose integers $h, d \ge 1$ with $d \ge L$. Put $L' := (L + 2nr) b_0$, $\ell_0 := L' + 2n(r + 3) + 2$, $h := \ell_0^r$, and $A_0 := r!\, q_K 2^h$. Since $A_0 \ge 2^h > h = \ell_0^r$, the least positive integer $m_0$ with $m_0^r \ge A_0$ satisfies $m_0 > \ell_0$ and $(m_0 - 1)^r \le A_0$. Set $D := m_0 + \lfloor m_0 / (2n) \rfloor + r + 1$ and $d := \lfloor D / b_0 \rfloor + r$. Then $D > m_0 > L' = (L + 2nr) b_0$, so $d \ge L + 2nr \ge L$. Moreover:
+\begin{itemize}[leftmargin=1.8em]
+  \item $2n(D + 1 - r) = 2n(m_0 + \lfloor m_0/(2n)\rfloor + 2) \ge (2n + 1) m_0$, so
+  \[
+    (2n + 1) (2n)^{r-1} A_0 \le (2n + 1)^r m_0^r \le (2n)^r (D + 1 - r)^r \le (2n)^r r! \binom{D}{r},
+  \]
+  giving $(2n + 1) q_K 2^h \le 2n \binom{D}{r}$. Since $D \le (\lfloor D / b_0 \rfloor + 1) b_0 = (d + 1 - r) b_0$, we have $r! \binom{D}{r} \le D^r \le (d + 1 - r)^r b_0^r \le r! \binom{d}{r} b_0^r$, and thus $(2n + 1) q_K 2^h \le 2n \binom{d}{r} b_0^r$.
+  \item Using $m_0 \ge \ell_0 \ge 2nr + 6n + 2$ gives $2n D \le (2n + 2)(m_0 - 1)$, whence $(2n D)^r \le (2n + 2)^r A_0$. Also $2n(d b_0) \le 2n D + 2n r b_0 \le (2n + 1) D$ since $D \ge 2nr b_0$, and $(2n + 1)(2n + 2) \le 4n(n + 2)$ for all $n \ge 1$, so
+  \[
+    (4n)^r (n d b_0)^r = (2n)^r (2n d b_0)^r \le (2n + 1)^r (2n D)^r \le (2n + 1)^r (2n + 2)^r A_0 \le (4n)^r (n + 2)^r A_0,
+  \]
+  giving $(n d b_0)^r \le (n + 2)^r r!\, q_K 2^h$.
+  \item In particular, $n^r r! \binom{d}{r} b_0^r \le (n d b_0)^r \le (3n)^r r!\, q_K 2^h$, so $\binom{d}{r} b_0^r \le 3^r q_K 2^h$.
+\end{itemize}
+
+Let $Y := \F_2^h$ ($Q = 2^h$). The hypotheses of Lemma~\ref{lem:few-heads} hold with $n_0 = 2n$, yielding $u : [d] \times B^* \to Y$, additive head maps $h_i : B \to Y$ ($i \in [d]$) via Lemma~\ref{lem:dual-encoding}(iv), an exceptional set $B_{\mathrm{bad}} \subseteq Y$ with $2n |B_{\mathrm{bad}}| \le Q$, and for every $y \notin B_{\mathrm{bad}}$ a set $P(y)$ of $q_K$ pairwise disjoint encoded supports in $\calT$ summing to $y$.
+
+Set $E := (Y \setminus B_{\mathrm{bad}}) \times K$ (so $|E| = (Q - |B_{\mathrm{bad}}|) q_K$) with projections $\head(y, \lambda) = y$ and $\slope(y, \lambda) = \lambda$. For each $y \notin B_{\mathrm{bad}}$, fix a bijection $\lambda \mapsto X_{y,\lambda}$ from $K$ onto $P(y)$, and write $X_{y,\lambda} = \code(S_{y,\lambda}, a_{y,\lambda})$ via Lemma~\ref{lem:dual-encoding}(iii), setting $s(y, \lambda)_\nu := (p_\nu(S_{y,\lambda}), (a_{y,\lambda})_\nu) \in [d] \times B$. By Lemma~\ref{lem:dual-encoding}(ii)--(iv), hypotheses (H1)--(H4) hold and $\sum_{\nu=1}^{r} h_{(s(e)_\nu)_1}((s(e)_\nu)_2) = \head(e)$ for every $e \in E$.
+
+Apply Lemma~\ref{lem:rank-transfer}(ii) to obtain an additive family $f \in \calH$ whose set of good edges $S_{\mathrm{good}} := \{e \in E : \Phi_e(f) \text{ is injective}\}$ has complement of size $F = |E| - |S_{\mathrm{good}}|$ satisfying $(q_K - 1) F \le 2 |E|$. Put $I := [d] \times K^t$ ($t = 2Q$) and $H := Y \times \calA$, and define the additive homomorphisms $w_{(i, x)} : B \to H$ by
+\[
+  w_{(i, x)}(b) := \bigl(h_i(b),\ f(i, b)(x)\bigr) \qquad \bigl((i, x) \in [d] \times K^t,\ b \in B\bigr).
+\]
+For every good edge $e \in S_{\mathrm{good}}$, the injective $K$-linear map $\Phi_e(f) : (K^t)^r \to \cut(\head(e), \slope(e))$ is bijective because both spaces have cardinality $q_K^{rt}$. Hence every $z \in \markset(\head(e), \slope(e))$ equals $\Phi_e(f)(x_1, \dots, x_r)$ for some $(x_1, \dots, x_r) \in (K^t)^r$; the $r$ indices $((s(e)_\nu)_1, x_\nu) \in [d] \times K^t$ are distinct by (H1), and their weighted sum with nonzero directions $(s(e)_\nu)_2$ equals $(\head(e), z) \in \calR_r(w)$. Because the sets $\{\head(e)\} \times \markset(\head(e), \slope(e))$ ($e \in S_{\mathrm{good}}$) are pairwise disjoint (by (H3) and disjointness of marks at a fixed head) and each has size $(q_K - 1) q_K^{rt - 1}$, the missed set $T = H \setminus \calR_r(w)$ satisfies
+\[
+  |T| + |S_{\mathrm{good}}| (q_K - 1) q_K^{rt - 1} \le Q q_K^{rt + 1} = |H|.
+\]
+Using the identity $|S_{\mathrm{good}}|(q_K - 1) + (|E| + (q_K - 1) F) + |B_{\mathrm{bad}}| q_K^2 = Q q_K^2$ (since $|S_{\mathrm{good}}| + F = |E|$ and $|E| + |B_{\mathrm{bad}}| q_K = Q q_K$), we obtain
+\[
+  |T| \le \bigl(|E| + (q_K - 1) F + |B_{\mathrm{bad}}| q_K^2\bigr) q_K^{rt - 1}.
+\]
+Now $(q_K - 1) F \le 2 |E|$ and $3 n_0 \le q_K$ give $n_0 (|E| + (q_K - 1) F) \le 3 n_0 |E| \le q_K (Q q_K) = Q q_K^2$, while $n_0 |B_{\mathrm{bad}}| \le Q$ gives $n_0 |B_{\mathrm{bad}}| q_K^2 \le Q q_K^2$. Hence $n_0 |T| \le 2 Q q_K^{rt + 1} = 2 |H|$; since $n_0 = 2n$, dividing by $2$ yields $n |T| \le |H|$.
+
+Finally, observe that $|I| = d q_K^t$ and $|H| = Q \cdot q_K^{rt + 1} = (q_K Q) \cdot (q_K^t)^r$. Multiplying $q_K Q \le \binom{d}{r} b_0^r \le (d b_0)^r$ and $(n d b_0)^r \le (n + 2)^r r!\, q_K Q$ by $(q_K^t)^r$ yields $|H| \le (|I| b_0)^r$ and $(n |I| b_0)^r \le (n + 2)^r r!\, |H|$, completing the proof.
+\end{proof}
+
+\subsection{Vandermonde replication and reserve repair}\label{subsec:repair}
+
+We now repair the $1/n$ fraction of missed targets in Proposition~\ref{prop:almost-exact} at vanishing relative cost to prove Theorem~\ref{thm:templates}.
+
+\begin{lemma}[Vandermonde interpolation]\label{lem:vandermonde}
+Let $F$ be a field, let $r \ge 1$, and let $u_1, \dots, u_r \in F$ be pairwise distinct. Then for every $z = (z_0, \dots, z_{r-1}) \in F^r$, there exist $v_1, \dots, v_r \in F$ such that
+\[
+  \sum_{\nu=1}^{r} v_\nu u_\nu^\ell = z_\ell \qquad (0 \le \ell < r).
+\]
+\end{lemma}
+
+\begin{proof}
+The $r \times r$ Vandermonde matrix $M = (u_\nu^\ell)_{1 \le \nu \le r,\ 0 \le \ell < r}$ has determinant $\prod_{1 \le \nu < \mu \le r} (u_\mu - u_\nu) \ne 0$, so $v := z M^{-1}$ satisfies $v M = z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:templates}]
+Adapting the dyadic reserve-bank sizing and price cancellation of~\cite{BaudLeftToSolve2026} to the multi-direction setting, set $b_0 := |B| - 1 \ge 1$ and $n := m + (4 m^2 r)^r b_0^r \ge m$. Apply Proposition~\ref{prop:almost-exact} with accuracy parameter $n$ to obtain a finite index set $I$, a finite $\F_2$-vector space $H$, and additive homomorphisms $w_i : B \to H$ ($i \in I$) whose missed set $T := H \setminus \calR_r(w)$ satisfies~\eqref{eq:almost-exact}. Combining $(4 m^2 r)^r b_0^r \le n$ with $n |T| \le |H| \le (|I| b_0)^r$ and cancelling $b_0^r > 0$ yields
+\begin{equation}\label{eq:repair-room}
+  (4 m^2 r)^r |T| \le |I|^r.
+\end{equation}
+
+We construct an exact additive template $(J, G, v)$ over $B$ satisfying
+\begin{equation}\label{eq:repair-cost}
+  (m |J|)^r |H| \le ((m + 1) |I|)^r |G|.
+\end{equation}
+If $T = \emptyset$, then $(I, H, w)$ is already exact and satisfies~\eqref{eq:repair-cost} trivially. Assume now that $|T| \ge 1$, and let $a \ge 0$ be the smallest integer with $|T| \le 2^{ra}$. We claim that $2 m^2 r 2^a \le |I|$. Indeed, if $a = 0$, then $(2 m^2 r)^r \le (4 m^2 r)^r |T| \le |I|^r$; if $a = k + 1 \ge 1$, minimality gives $2^{rk} < |T|$, so $(2 m^2 r 2^{k+1})^r = (4 m^2 r)^r 2^{rk} < (4 m^2 r)^r |T| \le |I|^r$, and taking $r$-th roots proves $2 m^2 r 2^a \le |I|$. In particular, since $m \le 2 m^2$, we have $m r 2^a \le |I|$.
+
+Set $t' := |I| + |B| + (r - 1)a + 1$ and let $F := \F_{2^{t'}}$, so $|F| = 2^{t'} > t'$. Because $|I| < |F|$ and $|B| < |F|$ (so $\dim_{\F_2} B < \dim_{\F_2} F$), we may choose an injection $u : I \hookrightarrow F$ and an $\F_2$-linear injection $e : B \hookrightarrow F$. Set $G := H \times F^r$, so $|G| = |H| |F|^r$.
+
+\smallskip
+\noindent\emph{Replicated bank.}
+Index the first part of $J$ by $I \times F$, with additive homomorphisms $v^{\mathrm{rep}}_{(i, s)} : B \to H \times F^r$ given by
+\[
+  v^{\mathrm{rep}}_{(i, s)}(b) := \bigl(w_i(b),\ (e(b)\, s \cdot u(i)^\ell)_{0 \le \ell < r}\bigr).
+\]
+For any $y \in \calR_r(w)$ and any $z \in F^r$, write $y = \sum_{\nu=1}^{r} w_{i_\nu}(b_\nu)$ with distinct $i_1, \dots, i_r \in I$ and $b_\nu \in B \setminus \{0\}$. Since $u(i_1), \dots, u(i_r) \in F$ are distinct, Lemma~\ref{lem:vandermonde} supplies $c_1, \dots, c_r \in F$ with $\sum_{\nu=1}^{r} c_\nu u(i_\nu)^\ell = z_\ell$ ($0 \le \ell < r$). Because $e$ is an injective homomorphism and $b_\nu \ne 0$, we have $e(b_\nu) \ne 0$, so setting $s_\nu := c_\nu / e(b_\nu) \in F$ gives $r$ distinct positions $(i_\nu, s_\nu) \in I \times F$ with $\sum_{\nu=1}^{r} v^{\mathrm{rep}}_{(i_\nu, s_\nu)}(b_\nu) = (y, z)$. Thus every $(y, z) \in \calR_r(w) \times F^r$ is reachable.
+
+\smallskip
+\noindent\emph{Reserve bank.}
+Write $b' := t' - (r - 1)a \ge 0$ and $a' := t' + a$. Then $b' + (r - 1)a' = r t'$, so the $\F_2$-vector spaces $F^r$ and $\F_2^{b'} \times (\F_2^{a'})^{r-1}$ have equal cardinality $2^{r t'}$ and are therefore isomorphic via an $\F_2$-linear isomorphism $\psi : \F_2^{b'} \times (\F_2^{a'})^{r-1} \xrightarrow{\sim} F^r$. Define the reserve index set
+\[
+  \Bank := \bigl(T \times \F_2^{b'}\bigr) \sqcup \bigl(\{1, \dots, r - 1\} \times \F_2^{a'}\bigr),
+\]
+and assign binary vectors $g : \Bank \to H \times F^r$ by setting $g(y, x_0) := (y, \psi(x_0, 0))$ on $T \times \F_2^{b'}$ and $g(\nu, x_\nu) := (0, \psi(0, \iota_\nu(x_\nu)))$ on $\{1, \dots, r - 1\} \times \F_2^{a'}$, where $\iota_\nu(x_\nu)$ places $x_\nu$ in the $\nu$-th block of $(\F_2^{a'})^{r-1}$ and $0$ elsewhere. Every $(y, z) \in T \times F^r$ is the sum of $g$ over $r$ distinct indices in $\Bank$: writing $\psi^{-1}(z) = (x_0, x_1, \dots, x_{r-1})$, take $(y, x_0)$ from the first summand and $(\nu, x_\nu)$ ($\nu = 1, \dots, r-1$) from the second. Now fix one nonzero element $\beta_0 \in B \setminus \{0\}$ and a functional $f_0 \in B^*$ with $f_0(\beta_0) = 1$, and define additive homomorphisms $v^{\mathrm{res}}_\xi : B \to H \times F^r$ ($\xi \in \Bank$) by $v^{\mathrm{res}}_\xi(b) := f_0(b)\, g(\xi)$ (using the $\F_2$-module structure on $H \times F^r$). Evaluating every chosen reserve index at $\beta_0 \ne 0$ recovers $g(\xi)$, so every $(y, z) \in T \times F^r$ lies in $\calR_r(v^{\mathrm{res}})$.
+
+Taking $J := (I \times F) \sqcup \Bank$ with $v := v^{\mathrm{rep}} \sqcup v^{\mathrm{res}}$ gives $\calR_r(v) = H \times F^r = G$. Moreover, since $|T| \le 2^{ra}$ and $ra + b' = t' + a = a'$,
+\[
+  |\Bank| = |T| 2^{b'} + (r - 1) 2^{t' + a} \le 2^{ra + b'} + (r - 1) 2^{t' + a} = r 2^a \cdot 2^{t'} = r 2^a |F|.
+\]
+Hence $|J| \le (|I| + r 2^a) |F|$, and combining with $m r 2^a \le |I|$ yields $m |J| \le (m + 1) |I| |F|$. Raising to the $r$-th power and multiplying by $|H|$ proves~\eqref{eq:repair-cost} since $|G| = |H| |F|^r$.
+
+Finally, multiply~\eqref{eq:repair-cost} by $b_0^r$ and combine with $(n |I| b_0)^r \le (n + 2)^r r!\, |H|$ from~\eqref{eq:almost-exact}: since $1 \le m \le n$ implies $(m + 1)(n + 2) \le n(m + 5)$ (as $mn + 2m + n + 2 \le mn + 5n \iff 2m + 2 \le 4n$), we obtain
+\begin{align*}
+  (m |J| b_0)^r |H| n^r
+  &\le ((m + 1) |I| b_0)^r |G| n^r
+   = (m + 1)^r |G| (n |I| b_0)^r \\
+  &\le ((m + 1)(n + 2))^r r!\, |G| |H|
+   \le (n(m + 5))^r r!\, |G| |H|.
+\end{align*}
+Cancelling $|H| n^r > 0$ establishes~\eqref{eq:template-cost}.
+\end{proof}
+
+\section{Projective-Line Flexible Blocks and Vandermonde Lifts}\label{sec:blocks-lift}
+
+We now connect the finite exact additive template over $B$ to the original finite-field alphabet $A = \F_q$.
+
+\begin{definition}[One-change flexible block]\label{def:flexible}
+Let $A$, $I$, and $L$ be finite sets. We say that $I$ is \emph{one-change flexible for $L$ over $A$} if there exists a labeling function $g : A^I \to L$ such that for every word $x \in A^I$ and every target label $\ell \in L$, there exist a coordinate $i \in I$ and a symbol $a \in A$ with $a \ne x_i$ such that changing only coordinate $i$ of $x$ to $a$ produces label $\ell$.
+\end{definition}
+
+Note that Definition~\ref{def:flexible} requires a \emph{strict} symbol change ($a \ne x_i$) even when $\ell = g(x)$; this is essential so that performing one change in each of $r$ disjoint blocks moves to \emph{exact} Hamming distance $r$. Note also that if $I$ is one-change flexible for $L$ over $A$ and $L'$ is any nonempty finite set with $|L'| \le |L|$, then choosing any injection $\iota : L' \hookrightarrow L$ and a left inverse $\pi : L \to L'$ shows that $I$ is immediately one-change flexible for $L'$ over $A$ via $\pi \circ g$.
+
+\begin{proposition}[Projective-line flexible blocks over $\F_q$]\label{prop:flexible-block}
+Let $A$ be a finite field of order $q$, let $p$ be a prime, let $k \ge 0$ and $\ell \ge 1$ be integers with $p \ell \le q^k$, and let $L$ be a nonempty finite set with $|L| \le p^2 \ell$. Then there exists a finite coordinate set $I$ with
+\[
+  |I|(q - 1) = (p + 1)(q^k + q - 2)
+\]
+that is one-change flexible for $L$ over $A$.
+\end{proposition}
+
+\begin{proof}
+First construct a microblock $I_0$ flexible for $A^k$ over $A$. Let $\PP(A^k)$ be the projective space of $1$-dimensional subspaces of $A^k$, and choose one nonzero representative vector $u_\pi \in A^k$ for each $\pi \in \PP(A^k)$. Set $I_0 := \{\infty\} \sqcup \PP(A^k)$ with $u_\infty := 0 \in A^k$. Since $|\PP(A^k)| = (q^k - 1)/(q - 1)$, we have
+\[
+  |I_0|(q - 1) = (q^k - 1) + (q - 1) = q^k + q - 2.
+\]
+Define the linear syndrome map $g_0 : A^{I_0} \to A^k$ by $g_0(x) := \sum_{i \in I_0} x_i u_i$. Given $x \in A^{I_0}$ and $c \in A^k$, put $v := c - g_0(x)$. If $v = 0$, take $i = \infty$ and $\delta = 1 \ne 0$; changing $x_\infty$ to $x_\infty + 1 \ne x_\infty$ leaves $g_0(x)$ unchanged since $u_\infty = 0$. If $v \ne 0$, let $\pi \in \PP(A^k)$ be the line spanned by $v$, so $v = \delta u_\pi$ for some $\delta \in A \setminus \{0\}$; changing $x_\pi$ to $x_\pi + \delta \ne x_\pi$ changes $g_0(x)$ by $\delta u_\pi = v$, hitting $c$. Thus $I_0$ is one-change flexible for $A^k$ over $A$.
+
+Since $p \ell \le q^k = |A^k|$, reducing $g_0$ gives a one-change flexible map $g_1 : A^{I_0} \to \F_p \times (\Z/\ell\Z)$. Now take $p + 1$ copies of $I_0$ indexed by $P_1 := \{\infty\} \sqcup \F_p$, corresponding to the $p + 1$ lines through the origin in $\F_p^2$ via
+\[
+  \ray(\infty, s) := (0, s), \qquad \ray(\alpha, s) := (s, \alpha s) \qquad (\alpha, s \in \F_p).
+\]
+Every vector $(u_1, u_2) \in \F_p^2$ lies on at least one ray: if $u_1 = 0$, take $\ray(\infty, u_2)$; if $u_1 \ne 0$, take $\ray(u_2 / u_1, u_1)$. Moreover, $\ray(\gamma, \cdot)$ is additive for each $\gamma \in P_1$. Set $I := P_1 \times I_0$, so $|I|(q - 1) = (p + 1)(q^k + q - 2)$, and define $g_2 : A^I \to \F_p^2 \times (\Z/\ell\Z)$ by
+\[
+  g_2(x) := \sum_{\gamma \in P_1} \bigl(\ray\bigl(\gamma, (g_1(x_\gamma))_1\bigr),\ (g_1(x_\gamma))_2\bigr),
+\]
+where $x_\gamma \in A^{I_0}$ is the $\gamma$-th subblock of $x$. Given $x \in A^I$ and target $z \in \F_p^2 \times (\Z/\ell\Z)$, write $z - g_2(x) = (\Delta_1, \Delta_2) \in \F_p^2 \times (\Z/\ell\Z)$, pick $\gamma \in P_1$ and $s \in \F_p$ with $\ray(\gamma, s) = \Delta_1$, and apply the one-change flexibility of $g_1$ inside block $\gamma$ to shift $g_1(x_\gamma)$ by $(s, \Delta_2)$. Changing that single coordinate shifts $g_2(x)$ by $(\ray(\gamma, s), \Delta_2) = z - g_2(x)$, reaching $z$. Finally, since $|L| \le p^2 \ell = |\F_p^2 \times (\Z/\ell\Z)|$, reducing $g_2$ yields one-change flexibility for $L$ over $A$.
+\end{proof}
+
+\begin{theorem}[Exact-distance Vandermonde lift across alphabets]\label{thm:lift}
+Let $A$ be a finite field of order $q$, let $B$ be a finite abelian group, let $r \ge 1$ and $n \ge 1$ be integers, and let $(J, G, w)$ be an exact additive template of radius $r$ over $B$ with $d := |J|$. Suppose $p$ and $t$ are primes and $k \ge 0$, $\ell \ge 1$ are integers satisfying
+\[
+  p \ell \le q^k, \qquad d \le t, \qquad |B| t \le p^2 \ell, \qquad d(p + 1)(q^k + q - 2) \le n(q - 1).
+\]
+Then there exists a coloring $c : A^n \to \{1, \dots, |G| t^r\}$ such that every sphere of exact Hamming radius $r$ in $A^n$ meets every color class.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:flexible-block} applied to $L := B \times \F_t$ (which has $|L| = |B| t \le p^2 \ell$), there exist a coordinate set $I$ with $|I|(q-1) = (p+1)(q^k + q - 2)$ and a one-change flexible map $g : A^I \to B \times \F_t$. Because $|J \times I|(q-1) = d(p+1)(q^k + q - 2) \le n(q-1)$ and $q - 1 \ge 1$, we have $|J \times I| \le n$, so we may embed $J \times I \hookrightarrow \{1, \dots, n\}$ as $d$ pairwise disjoint blocks (ignoring any leftover coordinates). Since $d \le t = |\F_t|$, choose $d$ pairwise distinct addresses $\alpha_j \in \F_t$ ($j \in J$).
+
+For $x \in A^n$, denote by $x^{(j)} \in A^I$ the restriction of $x$ to block $j$, write $g(x^{(j)}) = (b_j(x), v_j(x)) \in B \times \F_t$, and define $c_0 : A^n \to G \times \F_t^r$ by
+\[
+  c_0(x) := \left(\sum_{j \in J} w_j(b_j(x)),\ \left(\sum_{j \in J} v_j(x)\, \alpha_j^s\right)_{0 \le s < r}\right).
+\]
+Let $x \in A^n$ and let $z = (z_1, z_2) \in G \times \F_t^r$ be any target color. Put $(\Delta_1, \Delta_2) := z - c_0(x)$. Because $(J, G, w)$ is an exact additive template of radius $r$, there exist $r$ pairwise distinct blocks $j_1, \dots, j_r \in J$ and nonzero directions $\beta_1, \dots, \beta_r \in B \setminus \{0\}$ such that $\sum_{\nu=1}^{r} w_{j_\nu}(\beta_\nu) = \Delta_1$. Because the addresses $\alpha_{j_1}, \dots, \alpha_{j_r} \in \F_t$ are distinct, Lemma~\ref{lem:vandermonde} gives scalars $\tau_1, \dots, \tau_r \in \F_t$ with $\sum_{\nu=1}^{r} \tau_\nu \alpha_{j_\nu}^s = (\Delta_2)_s$ for all $0 \le s < r$.
+
+Starting from $y^{(0)} := x$, for $\nu = 1, \dots, r$ successively apply the one-change flexibility of $g$ in block $j_\nu$ to modify strictly one coordinate of $y^{(\nu-1)}$ inside block $j_\nu$ so that $g((y^{(\nu)})^{(j_\nu)}) = g((y^{(\nu-1)})^{(j_\nu)}) + (\beta_\nu, \tau_\nu)$. Because the blocks $j_1, \dots, j_r$ are pairwise disjoint, each step modifies a fresh coordinate not previously touched and changes no other block; hence $d_H(x, y^{(\nu)}) = \nu$ by induction on $\nu$, and by additivity of $w_{j_\nu}$ and linearity in $v_{j_\nu}$,
+\[
+  c_0(y^{(\nu)}) = c_0(y^{(\nu-1)}) + \bigl(w_{j_\nu}(\beta_\nu),\ (\tau_\nu \alpha_{j_\nu}^s)_{0 \le s < r}\bigr).
+\]
+Setting $y := y^{(r)}$ gives $d_H(x, y) = r$ and $c_0(y) = c_0(x) + (\Delta_1, \Delta_2) = z$. Identifying $G \times \F_t^r$ with $\{1, \dots, |G| t^r\}$ completes the proof.
+\end{proof}
+
+\section{Prime-Number-Theorem Scaling and Proof of the Main Theorems}\label{sec:scaling}
+
+To cover \emph{every} sufficiently large length $n$ with arbitrarily small rounding loss, we keep the plane order $p$ large but bounded as $n \to \infty$ while letting the projective scale $H = q^k$ grow unboundedly, using the prime number theorem to choose both $p$ and the interpolation prime $t$.
+
+\begin{lemma}[Close primes from the prime number theorem]\label{lem:prime-supply}
+Let $\theta(x) := \sum_{p \le x} \log p$ be Chebyshev's first function. Since $\lim_{x \to \infty} \theta(x)/x = 1$ by the prime number theorem, for every pair of integers $m \ge 1$ and $d \ge 0$ there exists an integer $B_0$ such that for every integer $N \ge B_0$ there is a prime $p$ satisfying
+\[
+  d \le p \le N \qquad \text{and} \qquad m(N + 2) \le (m + 1) p.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix an integer $a \ge 1$ and put $\gamma := a / (a + 1) \in (0, 1)$. As $N \to \infty$, $\theta(\gamma N)/N \to \gamma < 1$ while $\theta(N)/N \to 1$, so for all sufficiently large $N$ we have $\theta(\gamma N) < \theta(N)$. This forces the existence of a prime $p$ with $\gamma N < p \le N$, i.e., $a N < (a + 1) p$.
+
+Apply this with $a := 2m$ to obtain $N_1$ such that every $N \ge N_1$ admits a prime $p \le N$ with $2m N \le (2m + 1) p$. Set $B_0 := N_1 + (2m + 1)(d + 4m)$. For any $N \ge B_0$, such a prime $p \le N$ satisfies
+\[
+  2m (2m + 1)(d + 4m) \le 2m N \le (2m + 1) p \implies p \ge 2m(d + 4m) \ge d + 4m,
+\]
+so $p \ge d$ and $p \ge 4m$. Finally, multiplying $m(N + 2) = m N + 2m$ by $2$ gives $2m N + 4m \le (2m + 1) p + p = 2(m + 1) p$, so $m(N + 2) \le (m + 1) p$.
+\end{proof}
+
+\begin{proposition}[Fitting flexible blocks to every sufficiently large length]\label{prop:fit-symbols}
+Let $d, m, b, q, r$ be integers with $d \ge 1$, $m \ge 1$, $b > m$, $q \ge 2$, and $r \ge 0$. Then for all sufficiently large $n$, there exist primes $p, t$ and integers $k \ge 0$, $\ell \ge 1$ satisfying
+\begin{gather*}
+  p \ell \le q^k, \qquad d \le t, \qquad b t \le p^2 \ell, \qquad
+  d(p + 1)(q^k + q - 2) \le n(q - 1), \\
+  m^6 (n + r)(q - 1) \le (m + 1)^6 d (b - 1) t.
+\end{gather*}
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{lem:prime-supply} to $(m, d)$ to obtain a cutoff $B_0$. Set $L := B_0 + 1 \ge 1$ and $A_1 := (m + B_0)(2 q L b) + m(q - 2)$. We first observe that for every integer $X \ge q(A_1 + q)(2L)$, taking $k := \lfloor \log_q \lfloor X / (2L) \rfloor \rfloor$ yields $H := q^k$ satisfying
+\[
+  A_1 \le H, \qquad L \le \left\lfloor \frac{X}{H + q - 2} \right\rfloor < 2 q L.
+\]
+Indeed, $q(A_1 + q) \le \lfloor X/(2L) \rfloor < q H$ gives $A_1 + q \le H$ (hence $A_1 \le H$ and $q - 2 \le H$). Next, $H \le \lfloor X/(2L) \rfloor$ implies $L(H + q - 2) \le L(2H) \le X$, while $\lfloor X/(2L) \rfloor < q H$ implies $X < 2L \cdot q H \le 2 q L (H + q - 2)$.
+
+Now let $N_0 := q(A_1 + q)(2L)$, and assume $n \ge (N_0 + m(d + r(q - 1))) d$. Put $X := \lfloor n(q - 1)/d \rfloor$; since $q - 1 \ge 1$, we have $X \ge N_0 + m(d + r(q - 1)) \ge N_0$. Choose $k$ as above, and set $H := q^k$, $W := H + q - 2$, and $Y := \lfloor X / W \rfloor$, so $B_0 + 1 = L \le Y < 2 q L$. Applying Lemma~\ref{lem:prime-supply} to $Y - 1 \ge B_0$ furnishes a prime $p$ with $p \le Y - 1$ (hence $p + 1 \le Y$ and $p \le 2 q L$) and $m(Y + 1) \le (m + 1) p$.
+
+Next put $u := \lfloor H / (p b) \rfloor$ and $\ell := b u$. Because $H \ge A_1 \ge (m + B_0)(2 q L b) \ge (m + B_0) p b$, we have $u \ge m + B_0 \ge 1$ (so $\ell \ge 1$) and $p \ell = p b u \le H = q^k$. Furthermore, $p^2 u \ge u \ge B_0$, so applying Lemma~\ref{lem:prime-supply} a second time gives a prime $t$ with $d \le t \le p^2 u$ and $m(p^2 u + 2) \le (m + 1) t$. Multiplying $t \le p^2 u$ by $b$ yields $b t \le p^2 \ell$, and $p + 1 \le Y = \lfloor X / W \rfloor$ yields $d(p + 1) W \le d X \le n(q - 1)$.
+
+It remains to verify the six multiplicative loss factors of $(m + 1)/m$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item Since $n(q - 1) < d(X + 1)$ and $m(d + r(q - 1)) \le X \le d X$, we have $(n + r)(q - 1) \le d X + d + r(q - 1)$ and hence $m (n + r)(q - 1) \le (m + 1) d X$.
+  \item Since $X \le (Y + 1) W$ and $m(Y + 1) \le (m + 1) p$, we have $m X \le (m + 1) p W$.
+  \item Since $m(q - 2) \le A_1 \le H$, we have $m W = m H + m(q - 2) \le (m + 1) H$.
+  \item Since $H \le p b(u + 1)$ and $m \le u$ gives $m(u + 1) \le (m + 1) u$, we have $m(p H) \le p^2 b \cdot m(u + 1) \le (m + 1) b (p^2 u)$.
+  \item From $m(p^2 u + 2) \le (m + 1) t$ we get $m (p^2 u) \le (m + 1) t$.
+  \item Since $b > m$, we have $b - 1 \ge m$, so $m b = m(b - 1) + m \le (m + 1)(b - 1)$, giving $m (b t) \le (m + 1)(b - 1) t$.
+\end{enumerate}
+Chaining inequalities (1)--(6) (scaling each by the appropriate positive integers $d$, $p$, $b$) produces
+\[
+  m^6 (n + r)(q - 1) \le (m + 1)^6 d (b - 1) t. \qedhere
+\]
+\end{proof}
+
+We now assemble the proof of Theorem~\ref{thm:main-partitions} and Corollary~\ref{cor:main-coverings}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-partitions}]
+Since $\lim_{m \to \infty} (1 + 5/m)^{7r} = 1$, fix an integer $m \ge 1$ such that $(m + 5)^{7r} \le (1 + \varepsilon) m^{7r}$. Let $B := \F_2^{m+1}$, so $b := |B| = 2^{m+1} > m + 1 > m$. Apply Theorem~\ref{thm:templates} to $(B, r, m)$ to obtain a finite exact additive template $(J, G, w)$ over $B$ with $d := |J| \ge r \ge 1$ (since $0 \in \calR_r(w)$ requires $r$ distinct positions in $J$) and
+\begin{equation}\label{eq:seed-bound}
+  \bigl(m d (b - 1)\bigr)^r \le (m + 5)^r r!\, |G|.
+\end{equation}
+For all sufficiently large $n$, Proposition~\ref{prop:fit-symbols} furnishes primes $p, t$ and integers $k \ge 0$, $\ell \ge 1$ satisfying the hypotheses of Theorem~\ref{thm:lift} together with
+\[
+  m^6 (n + r)(q - 1) \le (m + 1)^6 d(b - 1) t \le (m + 5)^6 d(b - 1) t.
+\]
+By Theorem~\ref{thm:lift}, there exists a coloring $c : A^n \to \{1, \dots, M\}$ with $M := |G| t^r$ meeting~\eqref{eq:main-exact-sphere}.
+
+To bound $V_q(n, r)$ in terms of $M$, note that by Chu--Vandermonde's identity $\binom{n + r}{r} = \sum_{k=0}^{r} \binom{n}{k}\binom{r}{r-k} \ge \sum_{k=0}^{r} \binom{n}{k}$ and $(q - 1)^k \le (q - 1)^r$ (as $q - 1 \ge 1$), we have
+\begin{equation}\label{eq:volume-bound}
+  r!\, V_q(n, r) \le r! \binom{n + r}{r} (q - 1)^r \le (n + r)^r (q - 1)^r = \bigl((n + r)(q - 1)\bigr)^r.
+\end{equation}
+Combining~\eqref{eq:volume-bound}, the scaling bound, and~\eqref{eq:seed-bound} yields
+\begin{align*}
+  r!\, m^{7r} V_q(n, r)
+  &\le m^r \bigl(m^6 (n + r)(q - 1)\bigr)^r \\
+  &\le m^r \bigl((m + 5)^6 d(b - 1) t\bigr)^r \\
+  &= (m + 5)^{6r} t^r \bigl(m d (b - 1)\bigr)^r \\
+  &\le (m + 5)^{6r} t^r (m + 5)^r r!\, |G| = r!\, (m + 5)^{7r} M.
+\end{align*}
+Dividing by $r! > 0$ gives $m^{7r} V_q(n, r) \le (m + 5)^{7r} M \le (1 + \varepsilon) m^{7r} M$, and dividing by $m^{7r} > 0$ establishes~\eqref{eq:main-color-bound}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main-coverings}]
+(i) Given $\varepsilon > 0$ and sufficiently large $n$, let $M \ge 1$ and $c : A^n \to \{1, \dots, M\}$ be given by Theorem~\ref{thm:main-partitions}. By the pigeonhole principle, there exists a color $z_0 \in \{1, \dots, M\}$ whose fiber $C := c^{-1}(z_0)$ has cardinality $|C| \le q^n / M$. For every $x \in A^n$,~\eqref{eq:main-exact-sphere} provides $y \in C$ with $d_H(x, y) = r \le r$, so $C$ covers $A^n$ with radius $r$, and $|C| V_q(n, r) \le (q^n / M) \cdot (1 + \varepsilon) M = (1 + \varepsilon) q^n$.
+
+(ii) For every $n \ge 0$ and every radius-$r$ covering code $C \subseteq A^n$, consider the finite set of displacements
+\[
+  \mathcal{E} := \bigsqcup_{k=0}^{r} \bigl\{(S, \delta) : S \in \tbinom{[n]}{k},\ \delta : S \to A \setminus \{0\}\bigr\},
+\]
+which has cardinality $|\mathcal{E}| = \sum_{k=0}^{r} \binom{n}{k}(q - 1)^k = V_q(n, r)$. The map $(y, (S, \delta)) \mapsto y + \delta$ (adding $\delta(i)$ at each $i \in S$ and $0$ outside $S$) surjects $C \times \mathcal{E}$ onto $A^n$, because every $x \in A^n$ lies within distance $r$ of some $y \in C$ and is recovered by setting $S = \{i : x_i \ne y_i\}$ and $\delta(i) = x_i - y_i \ne 0$. Hence $q^n \le |C| V_q(n, r)$, giving $\mu_q(n, r) \ge 1$ for all $n$. On the other hand, for every $b > 1$, applying (i) with $\varepsilon = (b - 1)/2$ yields $\mu_q(n, r) \le 1 + (b - 1)/2 < b$ for all sufficiently large $n$. Thus $\lim_{n \to \infty} \mu_q(n, r) = 1$.
+\end{proof}
+
+\section{The Direct Binary Construction}\label{sec:binary}
+
+When $q = 2$ ($A = \F_2$), single-bit parity toggles eliminate both the intermediate vector alphabet $B$ and the zero-column overhead ($q - 2 = 0$), yielding a simpler companion pipeline whose block-fitting step incurs only four multiplicative factors of $(m + 1)/m$ instead of six.
+
+\begin{proposition}[Exact-size binary flexible blocks and parity--Vandermonde lift]\label{prop:binary-lift}
+Let $r \ge 1$, $d \ge 1$, $s \ge 0$, and $n \ge 1$ be integers, and let $v_1, \dots, v_d \in \F_2^s$ be an exact-weight binary template of radius $r$ (meaning every $g \in \F_2^s$ equals $\sum_{\nu=1}^{r} v_{j_\nu}$ for some pairwise distinct $j_1, \dots, j_r \in \{1, \dots, d\}$). Suppose $p$ and $t$ are primes and $k \ge 0$, $\ell \ge 1$ are integers satisfying
+\[
+  p \ell \le 2^k, \qquad d \le t \le p^2 \ell, \qquad d(p + 1) 2^k \le n.
+\]
+Then there exists a coloring $c : \F_2^n \to \{1, \dots, 2^s t^r\}$ such that every sphere of exact Hamming radius $r$ in $\F_2^n$ meets every color class.
+\end{proposition}
+
+\begin{proof}
+First construct an exact-size binary microblock on $I_0 := \F_2^k$ of cardinality $2^k$ (the coordinate $0 \in \F_2^k$ serves directly as the zero column): defining $g_0 : \F_2^{I_0} \to \F_2^k$ by $g_0(x) := \sum_{u \in \F_2^k} x_u u \in \F_2^k$, flipping bit $a - g_0(x) \in \F_2^k$ moves $g_0(x)$ to any prescribed target $a \in \F_2^k$ (including $a = g_0(x)$ by flipping bit $0$). Applying the projective-line construction of Proposition~\ref{prop:flexible-block} with $p + 1$ copies indexed by $P_1 = \{\infty\} \sqcup \F_p$ and reducing from $\F_p^2 \times (\Z / \ell \Z)$ to $\F_t$ (since $t \le p^2 \ell$) yields a coordinate set $I := P_1 \times I_0$ of exact cardinality $(p + 1) 2^k$ admitting a one-flip flexible map $g : \F_2^I \to \F_t$.
+
+Since $d(p + 1) 2^k \le n$ and $d \le t$, embed $d$ pairwise disjoint copies of $I$ into $\{1, \dots, n\}$ and choose $d$ pairwise distinct addresses $\alpha_1, \dots, \alpha_d \in \F_t$. For $x \in \F_2^n$, let $x^{(j)} \in \F_2^I$ be its restriction to block $j$, write $\operatorname{parity}(x^{(j)}) := \sum_{i \in I} x^{(j)}_i \in \F_2$, and define $c_0 : \F_2^n \to \F_2^s \times \F_t^r$ by
+\[
+  c_0(x) := \left(\sum_{j=1}^{d} \operatorname{parity}(x^{(j)})\, v_j,\ \left(\sum_{j=1}^{d} g(x^{(j)})\, \alpha_j^u\right)_{0 \le u < r}\right).
+\]
+Flipping \emph{any} single bit inside block $j$ toggles $\operatorname{parity}(x^{(j)})$ unconditionally, adding $v_j$ to the first component regardless of which bit is flipped, while the choice of bit inside block $j$ shifts $g(x^{(j)})$ by any desired increment in $\F_t$. Given $x \in \F_2^n$ and any target $z = (z_1, z_2) \in \F_2^s \times \F_t^r$, pick $r$ distinct blocks $j_1, \dots, j_r$ with $\sum_{\nu=1}^{r} v_{j_\nu} = z_1 - (c_0(x))_1$, apply Lemma~\ref{lem:vandermonde} over $\F_t$ to find increments $\tau_1, \dots, \tau_r \in \F_t$ satisfying $\sum_{\nu=1}^{r} \tau_\nu \alpha_{j_\nu}^u = (z_2 - (c_0(x))_2)_u$ ($0 \le u < r$), and flip one bit inside each block $j_\nu$ to shift $g(x^{(j_\nu)})$ by $\tau_\nu$. Because the blocks are pairwise disjoint, the resulting word $y$ satisfies $d_H(x, y) = r$ and $c_0(y) = z$. Identifying $\F_2^s \times \F_t^r$ with $\{1, \dots, 2^s t^r\}$ completes the proof.
+\end{proof}
+
+\begin{proposition}[Four-factor dyadic scaling]\label{prop:binary-fit}
+Let $d \ge 1$, $m \ge 1$, and $r \ge 0$ be integers. Then for all sufficiently large $n$, there exist primes $p, t$ and integers $k \ge 0$, $\ell \ge 1$ satisfying
+\[
+  p \ell \le 2^k, \qquad d \le t \le p^2 \ell, \qquad d(p + 1) 2^k \le n, \qquad
+  m^4 (n + r) \le (m + 1)^4 d t.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $B_0$ be given by Lemma~\ref{lem:prime-supply} for $(m, d)$, put $L := B_0 + 1 \ge 1$, and set $N_0 := (2(m + B_0)(2L) + 1) L$. Assume $n \ge (N_0 + m(d + r)) d$, and put $X := \lfloor n / d \rfloor$, so $X \ge N_0 + m(d + r) \ge N_0$. Setting $k := \lfloor \log_2 \lfloor X / L \rfloor \rfloor$ and $H := 2^k$, we have $2(m + B_0)(2L) + 1 \le \lfloor X / L \rfloor < 2 H$, whence $H \ge (m + B_0)(2L)$. Moreover, $H \le \lfloor X / L \rfloor$ implies $L H \le X$, while $\lfloor X / L \rfloor < 2 H$ implies $X < 2 L H$; hence $Y := \lfloor X / H \rfloor$ satisfies $B_0 + 1 = L \le Y < 2L$.
+
+Apply Lemma~\ref{lem:prime-supply} to $Y - 1 \ge B_0$ to obtain a prime $p \le Y - 1$ (so $p + 1 \le Y$ and $p \le 2L$) with $m(Y + 1) \le (m + 1) p$. Put $\ell := \lfloor H / p \rfloor$; since $H \ge (m + B_0)(2L) \ge (m + B_0) p$, we have $\ell \ge m + B_0 \ge 1$ and $p \ell \le H = 2^k$. Because $p^2 \ell \ge \ell \ge B_0$, a second application of Lemma~\ref{lem:prime-supply} produces a prime $t$ with $d \le t \le p^2 \ell$ and $m(p^2 \ell + 2) \le (m + 1) t$. In addition, $p + 1 \le Y = \lfloor X / H \rfloor$ gives $d(p + 1) 2^k \le d X \le n$.
+
+Finally, verify the four $(m + 1)/m$ loss factors:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item Since $n < d(X + 1)$ and $m(d + r) \le X \le d X$, we have $n + r \le d X + (d + r)$ and therefore $m(n + r) \le (m + 1) d X$.
+  \item Since $X \le (Y + 1) H$ and $m(Y + 1) \le (m + 1) p$, we have $m X \le (m + 1) p H$.
+  \item Since $H \le p(\ell + 1)$ and $m \le \ell$ gives $m(\ell + 1) \le (m + 1) \ell$, we have $m(p H) \le (m + 1) p^2 \ell$.
+  \item From $m(p^2 \ell + 2) \le (m + 1) t$ we get $m(p^2 \ell) \le (m + 1) t$.
+\end{enumerate}
+Chaining (1)--(4) yields $m^4 (n + r) \le (m + 1)^4 d t$.
+\end{proof}
+
+\begin{remark}[Standalone binary proof and $5r$ versus $7r$ accuracy exponent]\label{rem:binary-exponent}
+For any fixed $r \ge 1$ and $m \ge 1$, the binary exact-weight template theorem of~\cite{BaudLeftToSolve2026} furnishes integers $d \ge 1$ and $s \ge 0$ together with columns $v_1, \dots, v_d \in \F_2^s$ forming an exact-weight template of radius $r$ with $(m d)^r \le (m + 5)^r r!\, 2^s$. (In fact, at $B = \F_2$ the group $G = \calR_r(w)$ produced by Theorem~\ref{thm:templates} is generated by the elements $w_j(1)$ satisfying $2 w_j(1) = w_j(0) = 0$, hence $G \cong \F_2^s$ is an elementary abelian $2$-group with $(m d)^r \le (m + 5)^r r!\, 2^s$; the companion binary formalization invokes the binary template theorem of~\cite{BaudLeftToSolve2026} directly.) Combining this template with Propositions~\ref{prop:binary-lift} and~\ref{prop:binary-fit} and $r!\, V_2(n, r) \le (n + r)^r$ (from~\eqref{eq:volume-bound} at $q = 2$) gives, for all sufficiently large $n$, an exact-distance-$r$ coloring of $\F_2^n$ with $M = 2^s t^r$ colors satisfying
+\[
+  m^{5r} V_2(n, r) \le (m + 5)^{5r} \cdot 2^s t^r
+\]
+(compared with $m^{7r} V_q(n, r) \le (m + 5)^{7r} |G| t^r$ in the general prime-power proof of Section~\ref{sec:scaling}). Choosing $m$ with $(m + 5)^{5r} \le (1 + \varepsilon) m^{5r}$ yields a standalone binary proof of Theorem~\ref{thm:main-partitions} and Corollary~\ref{cor:main-coverings} at $q = 2$.
+\end{remark}
+
+\section{Formal Verification in Lean 4 and Trust Boundary}\label{sec:formalization}
+
+Theorems~\ref{thm:main-partitions}, \ref{thm:templates}, and~\ref{thm:lift}, Corollary~\ref{cor:main-coverings}, and Propositions~\ref{prop:almost-exact}, \ref{prop:flexible-block}, \ref{prop:fit-symbols}, \ref{prop:binary-lift}, and~\ref{prop:binary-fit} (together with the standalone binary main theorems and all supporting lemmas in Sections~\ref{sec:templates}--\ref{sec:binary}) are formally verified inside the Lean~4 kernel, with no external proof certificates, no \texttt{native\_decide}, and no axioms beyond the three standard Lean axioms \texttt{\{propext, Classical.choice, Quot.sound\}}.
+
+\subsection{Repository, toolchain, and audited counts}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{f14020b6e432cccf7d1db5f3f2d8338a9955eb09},
+\end{center}
+across the two companion packages
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/f14020b6e432cccf7d1db5f3f2d8338a9955eb09/TruthMines/QaryPartitions}
+\end{center}
+and
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/f14020b6e432cccf7d1db5f3f2d8338a9955eb09/TruthMines/HypercubePartitions}.
+\end{center}
+Independent verification against the frozen commit established the following audited metrics:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Package scope:} 13 Lean modules totaling 3,771 lines and 154 explicit \texttt{theorem} declarations (45 \texttt{def}, 9 \texttt{abbrev}): 8 modules under \nolinkurl{TruthMines/QaryPartitions/} (1,460 lines: \nolinkurl{AllLengths.lean}, \nolinkurl{Almost.lean}, \nolinkurl{Blocks.lean}, \nolinkurl{CompatibleRanks.lean}, \nolinkurl{Heads.lean}, \nolinkurl{Lift.lean}, \nolinkurl{Repair.lean}, \nolinkurl{Scales.lean}) and 5 modules under \nolinkurl{TruthMines/HypercubePartitions/} (2,311 lines: \nolinkurl{AllLengths.lean}, \nolinkurl{Blocks.lean}, \nolinkurl{Lift.lean}, \nolinkurl{Scales.lean}, \nolinkurl{Templates.lean}).
+  \item \emph{Kernel build and static scan:} Building \nolinkurl{TruthMines.QaryPartitions.AllLengths} and \nolinkurl{TruthMines.HypercubePartitions.AllLengths} with \texttt{lake build} completed cleanly across 3,829 jobs with exit status~0. A comment-stripped static scan across all 13 package files and the entire transitive \nolinkurl{TruthMines.Core} closure (2 additional files, 1,146 lines) found zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{Lean.ofReduceBool}, \texttt{Lean.trustCompiler}, \texttt{implemented\_by}, \texttt{extern}, \texttt{unsafe}, or \texttt{partial}.
+  \item \emph{Axiom audit:} Compiled-module kernel auditing via \nolinkurl{tools/verify_lean.py --compiled --require-compiled} passed on 13/13 package files, auditing 112 compiled public theorem reports (including every public package declaration listed in Table~\ref{tab:lean-map}) with 0 disallowed axioms and 0 errors. Direct \texttt{\#print axioms} checks additionally audited 19 key declarations (18 across both packages plus \nolinkurl{TruthMines.Core.NumberTheory.Arith.Prime.theta_ratio}), confirming that every audited declaration depends solely on \texttt{\{propext, Classical.choice, Quot.sound\}}.
+\end{itemize}
+
+\subsection{Declaration map and statement parity}
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical results in this paper and Lean~4 declarations pinned at commit \nolinkurl{f14020b6e432cccf7d1db5f3f2d8338a9955eb09}. Every public package declaration below appears in the 112 compiled \texttt{.olean} audit reports with only \texttt{\{propext, Classical.choice, Quot.sound\}}; \nolinkurl{Arith.Prime.theta_ratio} and 18 primary package declarations were also confirmed directly via \texttt{\#print axioms}.}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}@{}}
+\toprule
+Paper result & Lean declaration & Module \\
+\midrule
+Theorem~\ref{thm:main-partitions} & \nolinkurl{Qary.all_lengths_partitions} & \nolinkurl{QaryPartitions.AllLengths} \\
+Corollary~\ref{cor:main-coverings}(i) & \nolinkurl{Qary.all_lengths_coverings} & \nolinkurl{QaryPartitions.AllLengths} \\
+Corollary~\ref{cor:main-coverings}(ii) & \nolinkurl{Qary.tendsto_minDensity} & \nolinkurl{QaryPartitions.AllLengths} \\
+Theorem~\ref{thm:templates} & \nolinkurl{Qary.templates} & \nolinkurl{QaryPartitions.Repair} \\
+Lemmas~\ref{lem:common-dual}--\ref{lem:dual-encoding} & \nolinkurl{Qary.Row.clash}, \nolinkurl{Qary.Row.proj}, \nolinkurl{Qary.Row.inject}, \nolinkurl{Qary.Row.total_code} (and private \nolinkurl{Qary.common}, \nolinkurl{Qary.Row.mass}) & \nolinkurl{QaryPartitions.Heads} \\
+Lemmas~\ref{lem:balanced-heads}--\ref{lem:few-heads} & \nolinkurl{Green40Record.Head.balanced}, \nolinkurl{RFSpread.few_heads} (applied via \nolinkurl{Qary.Row.place}) & \nolinkurl{HypercubePartitions.Templates}, \nolinkurl{QaryPartitions.Heads} \\
+Lemma~\ref{lem:span-U} & \nolinkurl{Green40Record.RFSpread.span_U} & \nolinkurl{HypercubePartitions.Templates} \\
+Lemma~\ref{lem:compatible-extend} & \nolinkurl{Qary.extend_direction}, \nolinkurl{Qary.extend_edge} (and private \nolinkurl{Qary.separate}) & \nolinkurl{QaryPartitions.CompatibleRanks} \\
+Lemma~\ref{lem:rank-transfer} & \nolinkurl{RFChar.rank_bound}, \nolinkurl{Qary.joint_failure}, \nolinkurl{Qary.joint_average} (via \nolinkurl{Qary.joint_place}) & \nolinkurl{HypercubePartitions.Templates}, \nolinkurl{QaryPartitions.CompatibleRanks} \\
+Proposition~\ref{prop:almost-exact} & \nolinkurl{Qary.almost} & \nolinkurl{QaryPartitions.Almost} \\
+Lemma~\ref{lem:vandermonde} & \nolinkurl{Qary.interpolate} & \nolinkurl{QaryPartitions.Repair} \\
+Proposition~\ref{prop:flexible-block} & \nolinkurl{Qary.flexible_block} & \nolinkurl{QaryPartitions.Blocks} \\
+Theorem~\ref{thm:lift} & \nolinkurl{Qary.finite_partition} & \nolinkurl{QaryPartitions.Lift} \\
+Lemma~\ref{lem:prime-supply} & \nolinkurl{prime_supply} & \nolinkurl{HypercubePartitions.Scales} \\
+PNT ($\theta(x)/x \to 1$) & \nolinkurl{Arith.Prime.theta_ratio} & \nolinkurl{Core/.../PrimeCounting} \\
+Proposition~\ref{prop:fit-symbols} & \nolinkurl{Qary.fit_symbols} & \nolinkurl{QaryPartitions.Scales} \\
+Binary template~\cite{BaudLeftToSolve2026} & \nolinkurl{Green40Record.RFSpread.templates} & \nolinkurl{HypercubePartitions.Templates} \\
+Proposition~\ref{prop:binary-lift} & \nolinkurl{flexible_block}, \nolinkurl{finite_partition} & \nolinkurl{HypercubePartitions.Blocks}, \nolinkurl{Lift} \\
+Proposition~\ref{prop:binary-fit} & \nolinkurl{fit_blocks} & \nolinkurl{HypercubePartitions.Scales} \\
+Binary main theorems ($q = 2$) & \nolinkurl{all_lengths_partitions}, \nolinkurl{all_lengths_coverings}, \nolinkurl{tendsto_minDensity} & \nolinkurl{HypercubePartitions.AllLengths} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\noindent\textbf{Statement-parity notes.}
+In Table~\ref{tab:lean-map}, declarations prefixed by \nolinkurl{Qary.} live in namespace \nolinkurl{TruthMines.HypercubePartitions.Qary}, those prefixed by \nolinkurl{Green40Record.}, \nolinkurl{RFChar.}, \nolinkurl{RFSpread.}, or unprefixed live in \nolinkurl{TruthMines.HypercubePartitions} (with \nolinkurl{RFChar.} and \nolinkurl{RFSpread.} nested under \nolinkurl{Green40Record}), and \nolinkurl{Arith.Prime.theta_ratio} lives in \nolinkurl{TruthMines.Core.NumberTheory.Arith.Prime}.
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Prime-power alphabets:} Every prime power $q$ is the cardinality of a finite field $\F_q$, and conversely every finite field has prime-power order. The Lean declarations quantify over an arbitrary \texttt{(A : Type) [Field A] [Fintype A] [DecidableEq A]}, with $q = \texttt{Fintype.card A}$.
+  \item \emph{Exact distance and color count:} The partition theorem \nolinkurl{Qary.all_lengths_partitions} asserts eventual existence in the \texttt{atTop} filter over $n \in \N$ of $M \in \N$ and \texttt{color : (Fin n} $\to$ \texttt{A)} $\to$ \texttt{Fin M} satisfying $\sum_{k=0}^{r} \binom{n}{k} (|A| - 1)^k \le (1 + \varepsilon) M$ and, for all \texttt{x} and \texttt{c}, existence of \texttt{y} with \texttt{hammingDist x y = r} and \texttt{color y = c}. Because \texttt{Fin n} $\to$ \texttt{A} is inhabited by the zero word, \texttt{color 0 : Fin M} automatically witnesses $M \ge 1$.
+  \item \emph{Arbitrary covering codes and density limit:} In \nolinkurl{Qary.minDensity}, the infimum \texttt{sInf} ranges over all finite subsets \texttt{C : Finset (Fin n} $\to$ \texttt{A)} covering \texttt{Fin n} $\to$ \texttt{A} within \texttt{hammingDist x y} $\le$ \texttt{r}, with no linearity hypothesis. Since the set of attainable densities for fixed $n, r$ is finite and nonempty (witnessed by \texttt{C = univ}), this \texttt{sInf} equals $K_q(n, r) V_q(n, r)/q^n$.
+  \item \emph{Direct binary exponent and internal helpers:} In \nolinkurl{HypercubePartitions.AllLengths}, the standalone binary main theorems invoke \nolinkurl{Green40Record.RFSpread.templates}, \nolinkurl{fit_blocks}, \nolinkurl{finite_partition}, and the private arithmetic helper \nolinkurl{combine} (proving $m^{5r} V_2(n, r) \le (m + 5)^{5r} (2^s q^r)$, with interpolation prime denoted \texttt{q} in the binary Lean files and $t$ in this paper to avoid collision with the alphabet size $q$); analogously, \nolinkurl{QaryPartitions.AllLengths} uses a private helper \nolinkurl{combine} for the $7r$ exponent. Remark~\ref{rem:binary-exponent} explains this internal exponent comparison rather than claiming a separate public Lean theorem for fixed $m$.
+  \item \emph{Literature restatements:} The identifications in Section~\ref{sec:intro} between Corollary~\ref{cor:main-coverings}(ii) and $\mu_q^*(r) = 1$, between Theorem~\ref{thm:main-partitions} and the $r$-domatic number of $A^n$ (since $S_r(x) \subseteq B_r(x)$), and between Theorem~\ref{thm:main-partitions} at $r = 1$ and the coupon coloring number $\chi_c(H_{n,q})$ of the Hamming graph, are direct definitional readings of the kernel-verified theorems \nolinkurl{Qary.tendsto_minDensity} and \nolinkurl{Qary.all_lengths_partitions} rather than separate Lean~4 definitions of $\mu_q^*$, the $r$-domatic number, or $\chi_c$.
+\end{enumerate}
+
+\subsection{Trust boundary and third-party provenance}
+
+The trusted computing base consists solely of the Lean~4 kernel (\texttt{v4.35.0}), Mathlib (\texttt{v4.35.0}), and the three standard Lean axioms \texttt{\{propext, Classical.choice, Quot.sound\}}. All repository code below is checked inside this kernel, and splits cleanly between third-party adaptations and new constructions:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Kernel-checked third-party adaptations:}
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+    \item \nolinkurl{TruthMines/Core/NumberTheory/Arith/Prime/PrimeCounting.lean} (550 lines) and \nolinkurl{TruthMines/Core/NumberTheory/Arith/Prime/Tauberian.lean} (596 lines): Apache-2.0 adaptations of the prime number theorem from \texttt{openai/math} commit \nolinkurl{0a7d702ba75db81ba09de7600adeefcd637588c1}~\cite{OpenAIMath2026}, proving $\theta(x)/x \to 1$ unconditionally via a Fourier-testing Wiener--Ikehara Tauberian lemma.
+    \item \nolinkurl{TruthMines/HypercubePartitions/Templates.lean} (1,773 lines): Apache-2.0 adaptation of the finite exact-weight binary template proof of Guillaume Baud and the Left to Solve contributors~\cite{BaudLeftToSolve2026} (commit \nolinkurl{84cb2dae964ed1dc2ec15751fc66c02cb14cee41}), updated for Lean~4.35 and recording injectivity on original block indices in the interpolation lemma. In addition, the counting, field/length-sizing, and reserve-bank cancellation arguments inside \nolinkurl{QaryPartitions/Heads.lean}, \nolinkurl{CompatibleRanks.lean}, \nolinkurl{Almost.lean}, and \nolinkurl{Repair.lean} directly invoke or adapt the binary lemmas of~\cite{BaudLeftToSolve2026}.
+  \end{enumerate}
+  \item \emph{New constructions in this formalization:} dual-space additive head encoding (\nolinkurl{QaryPartitions/Heads.lean}), compatible additive extension and double-count marginal rank transfer (\nolinkurl{QaryPartitions/CompatibleRanks.lean}), direction-rescaled Vandermonde replication and multi-direction template assembly (\nolinkurl{QaryPartitions/Almost.lean}, \nolinkurl{Repair.lean}), together with projective-line flexible blocks, parity and multi-direction Vandermonde lifts, and all-length prime-number-theorem scaling (\nolinkurl{HypercubePartitions/Blocks.lean}, \nolinkurl{Lift.lean}, \nolinkurl{Scales.lean}, \nolinkurl{AllLengths.lean} and \nolinkurl{QaryPartitions/Blocks.lean}, \nolinkurl{Lift.lean}, \nolinkurl{Scales.lean}, \nolinkurl{AllLengths.lean}).
+\end{itemize}
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

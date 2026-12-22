@@ -46,10 +46,19 @@ def derive (model : Name) (holds : Int → Expr → Expr) (base : Name) (tab : A
   let mut depth := 1 + ls.size
   for h in hints do
     let some premise := tab[h]? | throwError "unknown clause {h}"
-    if premise.lits.any pos.contains then continue
-    let openLits := premise.lits.filter fun j => !pos.contains (-j)
-    if openLits.size > 1 then throwError "nonunit premise {h} at clause {id}"
-    let p := openLits[0]?.getD 0
+    let mut skip := false
+    let mut p : Int := 0
+    let mut openCount : Nat := 0
+    for j in premise.lits do
+      if pos.contains j then
+        skip := true
+        break
+      if !pos.contains (-j) then
+        openCount := openCount + 1
+        p := j
+    -- A later literal can satisfy the clause even after two open literals.
+    if skip then continue
+    if openCount > 1 then throwError "nonunit premise {h} at clause {id}"
     -- For a unit clause we temporarily assume the negation of its last literal.
     let d := if p = 0 then depth-1 else depth
     let mut proof := mkApp (mkConst premise.name) (mkBVar d)

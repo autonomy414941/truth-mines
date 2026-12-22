@@ -1,0 +1,804 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Period-Free Nonvanishing and Cp-Linear Independence of Supersingular Chromatic p-Adic L-Pairs},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Cp}{\mathbb{C}_p}
+\newcommand{\Op}{\mathcal{O}_{\Cp}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dotb}{.\allowbreak}
+\newcommand{\code}[1]{{\footnotesize\texttt{#1}}}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\llbracket}{[\![}
+\newcommand{\rrbracket}{]\!]}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Period-Free Nonvanishing and $\Cp$-Linear Independence\\ of Supersingular Chromatic $p$-Adic $L$-Pairs}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This manuscript is released under the CC BY 4.0 license (\url{https://creativecommons.org/licenses/by/4.0/}); the $7$ Lean~4 implementation modules ($10{,}197$ lines) under \url{https://github.com/tomato414941/truth-mines/tree/04792b881686aa598df7ebfbc1d705f64ffdbf54/TruthMines/SprungChromaticConjectures} together with the $9$-line root import file \url{https://github.com/tomato414941/truth-mines/blob/04792b881686aa598df7ebfbc1d705f64ffdbf54/TruthMines/SprungChromaticConjectures.lean} ($8$ files, $10{,}206$ lines total at commit \nolinkurl{04792b881686aa598df7ebfbc1d705f64ffdbf54}) are MIT-licensed. Theorem~\ref{thm:main} (\code{headline\us elliptic\us sprung\us 6\us 15}) and every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:main}--\ref{sec:bridge} are fully machine-checked inside the Lean~4 kernel (\code{leanprover/lean4:v4.35.0}) with zero \code{sorry}, zero \code{native\us decide}, zero external proof certificates, and only the three standard Lean axioms \code{\{propext, Classical.choice, Quot.sound\}}. By contrast, Remark~\ref{rem:sprung-bridge} (connecting the period-free pair $V$ to Sprung's period-normalized pair $(L_p^\sharp, L_p^\flat)$ via modularity, the $x \to 0^+$ limit, the Birch--Stevens identity, Manin--Shimura period rationality, and Sprung's Theorem~6.2/Proposition~6.5) is an informal external bridge that is neither formalized in Lean~4 nor verified by a human; see Section~\ref{sec:formalization} for the exact formalization boundary.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $W/\Q$ be an elliptic curve with good supersingular reduction at a prime $p$ and nonzero Frobenius trace $a_p(W) \neq 0$, let $N \ge 1$ be an integer with $p \nmid N$, let $f \in S_2(\Gamma_0(N))$ be a weight-two cusp form with Fricke involution eigenvalue $-w \in \{\pm 1\}$ whose Fourier coefficients match the global $L$-series of $W$, and let $\eta : \Delta_p \to \Zp^\times$ be any tame character on $\Delta_p = (\Z/4\Z)^\times$ ($p = 2$) or $(\Z/p\Z)^\times$ ($p$ odd).
+We prove that $(p, a_p(W)) \in \{(2, \pm 2), (3, \pm 3)\}$, that $\Delta_p = \{\pm 1\}$, and that for every field embedding $\iota : \C \hookrightarrow \Cp$ (which we prove exists unconditionally) there exists a unique uniformly bounded pair $V = (V^\sharp, V^\flat) \in \Cp\llbracket X \rrbracket^2$ interpolating the unnormalized parity-projected cyclotomic modular symbols of $W$ with respect to Sprung's uncompleted cyclotomic step products.
+We prove a two-way equivalence at all primitive $p^{m+1}$-th roots of unity between this bounded interpolation condition and Sprung's rigid-analytic logarithm-matrix relation $[V^\sharp(z-1), V^\flat(z-1)]\Log_{\alpha,\beta}(z) = [\alpha^{-(m+1+c(p))}\iota(\widehat{F}_{m+1}(v)), \beta^{-(m+1+c(p))}\iota(\widehat{F}_{m+1}(v))]$ for all distinct Frobenius roots $\alpha, \beta \in \Cp$.
+Our central theorem (Theorem~\ref{thm:main}) establishes both simultaneous nonvanishing $V^\sharp \neq 0$, $V^\flat \neq 0$ and $\Cp$-linear independence $c_1 V^\sharp + c_2 V^\flat \neq 0$ for every $(c_1, c_2) \in \Cp^2 \setminus \{(0,0)\}$ across all analytic ranks, including $L(W, \eta, 1) = 0$.
+The proof avoids period rationality by lifting across a $\Z$-basis of the finitely generated $\Gamma_0(N)$ period module, combines stationary-phase Kloosterman estimates with differential Mellin splitting on $\HH$ for co-final primitive cyclotomic nonvanishing, and extracts a rank-two coefficient minor within three degrees of the common order of vanishing via an integral $4$-jet transfer obstruction in $R[s]/(s^4)$ whose resultant defect satisfies $\mathrm{defect}(p, a) \equiv 4p - 2 \pmod{p^2}$ and is therefore nonzero in $\Zp$ for every prime $p$ when $p \mid a$.
+Theorem~\ref{thm:main} and all supporting theorems, propositions, and lemmas in Sections~\ref{sec:hasse}--\ref{sec:bridge} are formally verified in Lean~4 without \code{sorry} or external certificates.
+In an informal, unformalized remark (Remark~\ref{rem:sprung-bridge}), we explain how combining Theorem~\ref{thm:main} with modularity of elliptic curves over $\Q$ (Wiles; Breuil--Conrad--Diamond--Taylor), the Birch--Stevens identity, and Manin--Shimura period normalization identifies $V$ up to a single nonzero scalar with Sprung's period-normalized pair $(L_p^\sharp, L_p^\flat)$, addressing the open nonzero-trace regime of Sprung's Conjecture~6.15 (\emph{J.\ Number Theory} \textbf{132} (2012)) and strengthening it to $\GL_2(\Cp)$-invariant linear independence.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 11R23; Secondary 11G05, 11F67, 11G40, 68V20.\\
+\noindent\textbf{Keywords:} Supersingular Iwasawa theory, chromatic $p$-adic $L$-functions, Sprung Conjecture~6.15, modular symbols, rigid-analytic logarithm matrix, $4$-jet transfer obstruction, Lean~4 formalization.
+
+\section{Introduction, Background, and Main Theorem}\label{sec:main}
+
+At a prime $p$ of good supersingular reduction for an elliptic curve $E/\Q$, the two Amice--V\'elu--Vi\v{s}ik / Mazur--Tate--Teitelbaum $p$-adic $L$-functions $L_p(E, \alpha, \eta, X)$ and $L_p(E, \beta, \eta, X)$ attached to the two roots $\alpha, \beta$ of $T^2 - a_p(E)T + p$ have unbounded coefficients of logarithmic growth $O(\log_p(1+X)^{1/2})$ (order $1/2$).
+When $a_p(E) = 0$ (which holds for every odd supersingular prime $p \ge 5$ by Hasse's bound), Pollack~\cite{Pollack2003} factored the untwisted $p$-adic $L$-functions into two bounded Iwasawa functions $L_p^\pm(E, X) \in \Zp\llbracket X \rrbracket$ via half-logarithms $\log_p^\pm(1+X)$, and Kobayashi~\cite{Kobayashi2003} formulated the corresponding $\pm$-Iwasawa main conjectures.
+
+When $a_p(E) \neq 0$ (which by Hasse's inequality occurs precisely when $p = 2$ with $a_2(E) = \pm 2$ or $p = 3$ with $a_3(E) = \pm 3$), Pollack's factorization breaks down because the step matrices no longer decouple by parity.
+Sprung~\cite{Sprung2012} resolved the construction problem for all primes $p$ of good supersingular reduction by introducing the $2 \times 2$ rigid-analytic logarithm matrix $\Log_{\alpha,\beta}(1+X) = H(X)\begin{pmatrix} 1 & 1 \\ -\alpha^{-1} & -\beta^{-1} \end{pmatrix}$ and decomposing
+\begin{equation}\label{eq:sprung-decomp}
+  \bigl(L_p^\sharp(E, \eta, X),\, L_p^\flat(E, \eta, X)\bigr)\,\Log_{\alpha,\beta}(1+X)
+  = \bigl(L_p(E, \alpha, \eta, X),\, L_p(E, \beta, \eta, X)\bigr)
+\end{equation}
+with bounded chromatic pair $(L_p^\sharp, L_p^\flat)$ (\cite[Definition~6.1, Definition~6.8, and Main Theorem~6.12]{Sprung2012}; note that Sprung's Definition~6.1 and Section~6 treat both odd $p$ and $p = 2$, restricting to odd $p$ only at the opening of Section~7).
+At the close of Section~6, Sprung established~\cite[Proposition~6.14]{Sprung2012} that at least one of $L_p^\sharp(E, \eta, X)$ and $L_p^\flat(E, \eta, X)$ is nonzero (via Rohrlich's cyclotomic nonvanishing theorem~\cite{Rohrlich1984}), and that both are nonzero whenever $L(E, \eta, 1) \neq 0$, and posed:
+
+\begin{quote}
+\emph{Conjecture~6.15 (\cite{Sprung2012}). Let $E$ be an elliptic curve, $p$ be a prime of good supersingular reduction, and $\eta : \Delta \to \Zp^\times$ be any character. Then $L_p^\sharp(E, \eta, X)$ and $L_p^\flat(E, \eta, X)$ are both non-zero functions.}
+\end{quote}
+
+While the $a_p(E) = 0$ case at trivial tame character was treated by Pollack~\cite[Corollary~5.11]{Pollack2003} and the algebraic rank-$0$ case at $\eta = 1$ (under property~$(*)$ and finiteness of $\mathrm{III}(E/\Q)[p^\infty]$) was settled by Sprung~\cite[Corollaries~1.5 and~3.2]{Sprung2015}, the nonzero-trace case $a_p(E) \neq 0$ in arbitrary analytic rank (especially $L(E, \eta, 1) = 0$) resisted direct evaluation arguments.
+The obstruction is structural: at layer $n = 1$, the cyclotomic polynomial $\Phi_p(1+X)$ vanishes at $\zeta_p - 1$, killing the second coordinate of the first step and testing only $L_p^\sharp(\zeta_p - 1)$; at every higher layer $n \ge 2$, however, both entries of the first column of $H_n(\zeta_{p^n} - 1)$ are nonzero when $a_p \neq 0$, coupling $L_p^\sharp(\zeta_{p^n}-1)$ and $L_p^\flat(\zeta_{p^n}-1)$.
+Thus nonvanishing at arbitrarily high cyclotomic layers did not rule out one coordinate vanishing identically when $L(E, \eta, 1) = 0$.
+In subsequent chromatic Iwasawa literature (see also~\cite{Sprung2017} for queue-sequence constructions of weight-two pairs), works at $a_p(E) \neq 0$ consequently either restricted to an unspecified nonvanishing coordinate $\star \in \{\sharp, \flat\}$ guaranteed by~\cite[Proposition~6.14]{Sprung2012} (as in Sprung~\cite[Theorem~2.2, Conjecture~2.3, Choice~2.9]{Sprung2016} and~\cite[footnote~5]{Sprung2021}), imposed nonvanishing conditionally on a chosen sign $\star$ (as in Adachi~\cite[Theorem~2.23, Definition~2.24, Proposition~2.26]{Adachi2026} at $p = 2$), or assumed simultaneous nonvanishing of both $L_p^\sharp$ and $L_p^\flat$ explicitly (as in Lei--Sujatha~\cite[Theorem~1.2]{LeiSujatha2021}).
+
+In this paper we establish the analytic nonzero-trace theorem in period-free form directly for modular rational elliptic curves---and strengthen it from simultaneous nonvanishing to $\Cp$-linear independence of $V^\sharp$ and $V^\flat$ (Theorem~\ref{thm:main})---by exploiting the \emph{Fricke reciprocity} of the cyclotomic modular symbols directly on the uncompleted integral step recursion.
+In particular, $\Cp$-linear independence implies that simultaneous nonvanishing is preserved under every constant invertible $2 \times 2$ change of basis in $\GL_2(\Cp)$ (compare constant coordinate changes on Wach-module bases~\cite{LeiLoefflerZerbes2010}).
+Remark~\ref{rem:sprung-bridge} gives the informal external bridge from Theorem~\ref{thm:main} to Sprung's period-normalized pair $(L_p^\sharp, L_p^\flat)$ and Conjecture~6.15.
+
+\subsection{Setup and Statement of the Main Theorem}\label{sec:setup}
+
+Let $W/\Q$ be an elliptic curve given by a Weierstrass equation ($W$ of type \code{WeierstrassCurve} over $\Q$ with $\Delta(W) \neq 0$).
+For a prime $p$, let $W_p^{\min}$ be a $\Zp$-minimal Weierstrass model of $W_{\Qp}$, and denote its reduction over the residue field $\F_p$ of $\Zp$ by $\widetilde{W}_p$.
+We say that $W$ has \emph{good reduction at $p$} if $\widetilde{W}_p$ is smooth (equivalently, $\Delta(W_p^{\min}) \in \Zp^\times$), and define the Frobenius trace
+\[
+  a_p(W) := p + 1 - \#\widetilde{W}_p(\F_p) \in \Z.
+\]
+We say that $W$ has \emph{good supersingular reduction at $p$} if $W$ has good reduction at $p$ and $p \mid a_p(W)$.
+Write $\Delta_p := (\Z/4\Z)^\times$ if $p = 2$ and $\Delta_p := (\Z/p\Z)^\times$ if $p$ is odd, and set
+\[
+  c(p) := \begin{cases} 2 & \text{if } p = 2, \\ 1 & \text{if } p \neq 2. \end{cases}
+\]
+Let $a_j(W) \in \Z$ ($j \ge 1$) denote the $j$-th Dirichlet coefficient of the global Hasse--Weil $L$-function of $W$ (\code{W.LFunction j} in Mathlib), defined multiplicatively from the local Euler factors of $W$ at all primes.
+
+For a level $N \ge 1$, write $S_2(\Gamma_0(N))$ for the space of weight-$2$ holomorphic cusp forms on $\Gamma_0(N)$.
+A cusp form $f \in S_2(\Gamma_0(N))$ satisfies the \emph{Fricke functional equation} with sign $w \in \{1, -1\}$ if
+\begin{equation}\label{eq:fricke}
+  f\!\left(-\frac{1}{Nz}\right) = -w N z^2 f(z) \qquad \text{for all } z \in \HH.
+\end{equation}
+Given $W$, $N \ge 1$ with $p \nmid N$, $w \in \{1, -1\}$, and a tame character $\eta : \Delta_p \to \Zp^\times$, set $e := 1$ if $\eta(-1) = 1$ and $e := -1$ otherwise, $\kappa_N := 2\pi/\sqrt{N}$, and $g := 1 + p^{c(p)}$.
+Writing $\widetilde{a}_n := a_{n+1}(W)/(n+1) \in \C$ for $n \ge 0$, define for any modulus $m \ge 1$, real radius $0 < r < 1$ (under polynomial growth of $\widetilde{a}$, established for $W$ in Lemma~\ref{lem:euler-bounds}), and $u \in \Z/m\Z$ the convergent series
+\[
+  \mathcal{E}(\widetilde{a}, r, u) := \sum_{n=0}^{\infty} \widetilde{a}_n\, r^{n+1} \exp\!\left(\frac{2\pi i (n+1) u}{m}\right),
+\]
+and set $B_m := (-N)^{-1} \in (\Z/m\Z)^\times$ whenever $\gcd(m, N) = 1$.
+For $\gcd(m, N) = 1$, $r_m := e^{-\kappa_N/m} \in (0, 1)$, and any unit $u \in (\Z/m\Z)^\times$, define the Fricke-split additive modular symbol and its $\eta$-parity projection by
+\begin{align}
+  \mathrm{raw}_m(u) &:= \mathcal{E}(\widetilde{a}, r_m, u) + w\,\mathcal{E}(\widetilde{a}, r_m, B_m u^{-1}), \label{eq:raw-def} \\
+  \mathrm{par}_m(u) &:= \mathrm{raw}_m(u) + e\,\mathrm{raw}_m(-u). \label{eq:par-def}
+\end{align}
+At cyclotomic layer $n \ge 0$, letting $m_n := p^{c(p) + n}$, define the cyclotomic symbol table $F_n : \Z/p^n\Z \to \C$ and its discrete Fourier transform $\widehat{F}_n : \Z/p^n\Z \to \C$ by
+\begin{equation}\label{eq:table-dft}
+  F_n(x) := \mathrm{par}_{m_n}\!\left(g^{\bar{x}} \bmod m_n\right), \qquad
+  \widehat{F}_n(v) := \sum_{x \in \Z/p^n\Z} F_n(x) \exp\!\left(\frac{2\pi i x v}{p^n}\right),
+\end{equation}
+where $\bar{x} \in \{0, \dots, p^n - 1\}$ is the canonical representative of $x \in \Z/p^n\Z$ (and $g^{p^n} \equiv 1 \pmod{m_n}$ makes $g^{\bar{x}} \bmod m_n$ well-defined).
+
+To state Sprung's matrix recursion over $\Cp\llbracket X \rrbracket$, set $\Phi_{i+1}(1+X) := \sum_{h=0}^{p-1} (1+X)^{p^i h}$ for $i \ge 0$, and define
+\begin{equation}\label{eq:sprung-matrices}
+  \widetilde{Y}_a := \begin{pmatrix} 0 & 1 \\ -1 & -a \end{pmatrix}, \qquad
+  A_{i+1}(X) := \begin{pmatrix} a & \Phi_{i+1}(1+X) \\ -1 & 0 \end{pmatrix}, \qquad
+  A := \begin{pmatrix} a & p \\ -1 & 0 \end{pmatrix},
+\end{equation}
+with finite products $H_0(X) := \widetilde{Y}_a$ and $H_{n+1}(X) := H_n(X) A_{n+1}(X)$.
+When $p \mid a$, the limit $H_0^{\mathrm{rig}}(X) := \lim_{n \to \infty} H_n(X) A^{-n}$ converges entrywise in the algebra $\mathcal{A}(\Cp)$ of power series convergent on the open unit disc $\{z \in \Cp : |z|_p < 1\}$ (Theorem~\ref{thm:conv-4-4}), and Sprung's rigid-analytic logarithm matrix is defined for $\alpha, \beta \in \Cp^\times$ by
+\begin{equation}\label{eq:log-matrix}
+  H(X) := H_0^{\mathrm{rig}}(X)\, A^{-c(p)}, \qquad
+  \Log_{\alpha,\beta}(1+X) := H(X) \begin{pmatrix} 1 & 1 \\ -\alpha^{-1} & -\beta^{-1} \end{pmatrix} \in M_2(\mathcal{A}(\Cp)).
+\end{equation}
+For a pair $V = (V^\sharp, V^\flat) \in \Cp\llbracket X \rrbracket^2$, we say that $V$ is \emph{uniformly bounded} if $\sup_{n \ge 0} |[X^n]V^\sharp|_p < \infty$ and $\sup_{n \ge 0} |[X^n]V^\flat|_p < \infty$.
+Writing $(P_n^{(1)}(X), P_n^{(2)}(X)) := (V^\sharp(X), V^\flat(X)) H_n(X)$, we say that $V$ satisfies the \emph{uncompleted cyclotomic interpolation condition} for $(F, \iota, a)$ if $V$ is uniformly bounded and for every $m \ge 0$ and every unit $v \in (\Z/p^{m+1}\Z)^\times$, putting $z := \iota(e^{2\pi i v / p^{m+1}}) \in \Cp$ (so $|z-1|_p < 1$), the convergent power series $P_{m+1}^{(1)}, P_{m+1}^{(2)}$ evaluate at $X = z - 1$ to
+\begin{equation}\label{eq:uncompleted-interp}
+  P_{m+1}^{(1)}(z - 1) = \iota\!\left(\widehat{F}_{m+1}(v)\right), \qquad P_{m+1}^{(2)}(z - 1) = 0.
+\end{equation}
+
+We can now state our main theorem, corresponding mathematically to the Lean~4 headline theorem \code{TruthMines\dotb SprungChromaticConjectures\dotb headline\us elliptic\us sprung\us 6\us 15}.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $W/\Q$ be an elliptic curve, let $p$ be a prime at which $W$ has good supersingular reduction with $a_p(W) \neq 0$, let $N \ge 1$ satisfy $p \nmid N$, let $w \in \{1, -1\}$, let $f \in S_2(\Gamma_0(N))$ satisfy the Fricke equation~\eqref{eq:fricke} and $\mathrm{coeff}_j(f) = a_j(W)$ for all $j \ge 1$, and let $\eta : \Delta_p \to \Zp^\times$ be any group homomorphism.
+Let $F = (F_n)_{n \ge 0}$ be the symbol table~\eqref{eq:table-dft} associated to $(W, N, w, \eta)$.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.4em]
+  \item \emph{Existence of embeddings:} There exists a ring homomorphism $\iota : \C \to \Cp$ (automatically injective since $\C$ is a field).
+  \item \emph{Trace classification:} Either $p = 2$ and $a_2(W) \in \{2, -2\}$, or $p = 3$ and $a_3(W) \in \{3, -3\}$.
+  \item \emph{Tame group structure:} Every $u \in \Delta_p$ satisfies $u = 1$ or $u = -1$.
+  \item \emph{Existence, uniqueness, and two-way rigid-analytic characterization:} For every ring homomorphism $\iota : \C \to \Cp$, there exists a unique uniformly bounded pair $V = (V^\sharp, V^\flat) \in \Cp\llbracket X \rrbracket^2$ satisfying the uncompleted cyclotomic interpolation condition~\eqref{eq:uncompleted-interp} for $(F, \iota, a_p(W))$.
+  Moreover, for any distinct roots $\alpha, \beta \in \Cp$ of $T^2 - a_p(W)T + p = 0$, the condition~\eqref{eq:uncompleted-interp} is equivalent to $V$ being uniformly bounded and satisfying, for every $m \ge 0$ and every unit $v \in (\Z/p^{m+1}\Z)^\times$ with $z = \iota(e^{2\pi i v/p^{m+1}})$,
+  \begin{equation}\label{eq:rigid-interp}
+    \bigl(V^\sharp(z - 1),\, V^\flat(z - 1)\bigr)\,\Log_{\alpha,\beta}(z)
+    = \bigl(\alpha^{-(m+1+c(p))}\iota(\widehat{F}_{m+1}(v)),\; \beta^{-(m+1+c(p))}\iota(\widehat{F}_{m+1}(v))\bigr).
+  \end{equation}
+  \item \emph{Simultaneous nonvanishing and $\Cp$-linear independence:} This unique pair $V = (V^\sharp, V^\flat)$ satisfies $V^\sharp \neq 0$, $V^\flat \neq 0$, and
+  \[
+    c_1 V^\sharp + c_2 V^\flat \neq 0 \qquad \text{for all } (c_1, c_2) \in \Cp^2 \setminus \{(0, 0)\}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Informal External Bridge to Sprung's Period-Normalized Pair and Conjecture~6.15]\label{rem:sprung-bridge}
+This remark is an informal exposition outside the Lean~4 formalization (neither machine-checked nor human-verified) explaining how Theorem~\ref{thm:main} relates to Sprung's period-normalized pair $(L_p^\sharp, L_p^\flat)$ in~\cite{Sprung2012}.
+For any elliptic curve $E/\Q$ of conductor $N_E$, the modularity theorem of Wiles~\cite{Wiles1995} and Breuil--Conrad--Diamond--Taylor~\cite{BCDT2001} supplies a weight-$2$ newform $f \in S_2(\Gamma_0(N_E))$ satisfying~\eqref{eq:fricke} and $\mathrm{coeff}_j(f) = a_j(E)$ for all $j \ge 1$, with $p \nmid N_E$ whenever $E$ has good reduction at $p$.
+Fix the topological generator $\gamma := g = 1 + p^{c(p)}$ of $\Gamma = 1 + p^{c(p)}\Zp$, and for $v \in (\Z/p^{m+1}\Z)^\times$ let $\psi = \eta\chi$ be the primitive Dirichlet character of conductor $M = p^{m+1+c(p)}$ determined by $\chi(\gamma) = \zeta := e^{2\pi i v/p^{m+1}} \in \C$.
+Because $\Delta_p = \{\pm 1\}$ at $p \in \{2, 3\}$ and $\eta$ has order dividing $2$, every unit $a \in (\Z/M\Z)^\times$ is uniquely $\pm g^{\bar{x}}$ with $x \in \Z/p^{m+1}\Z$, and $\psi(\pm g^{\bar{x}}) = \eta(\pm 1)\zeta^{\bar{x}}$.
+Applying the Gau\ss-sum identity $\sum_{a \in (\Z/M\Z)^\times} \psi(a) e^{2\pi i k a/M} = \bar{\psi}(k)\tau(\psi)$ (valid for primitive $\psi$ of conductor $M$ and all $k \ge 1$, where $\tau(\psi) := \sum_{b \in (\Z/M\Z)^\times} \psi(b) e^{2\pi i b/M}$ satisfies $\tau(\psi)\tau(\bar{\psi}) = \psi(-1) M = \eta(-1) M$) to the absolutely convergent damped series $\mathcal{E}(\widetilde{a}, e^{-x}, a) = \sum_{k \ge 1} (a_k(f)/k) e^{-kx} e^{2\pi i k a/M}$ for $x > 0$ gives
+\[
+  \sum_{a \in (\Z/M\Z)^\times} \psi(a)\,\mathcal{E}(\widetilde{a}, e^{-x}, a)
+  = \tau(\psi)\sum_{k \ge 1} \frac{\bar{\psi}(k) a_k(f)}{k}\,e^{-kx}.
+\]
+In Lemma~\ref{lem:fricke-split}, taking $x \to 0^+$ sends $y = (\kappa_N/M)^2/x \to +\infty$ and hence $\mathcal{E}(\widetilde{a}, e^{-y}, \cdot) \to 0$ in~\eqref{eq:mellin-split}, so the Mellin/Abel limit $x \to 0^+$ yields the Birch--Stevens formula
+\[
+  \widehat{F}_{m+1}(v)
+  = \sum_{a \in (\Z/M\Z)^\times} \psi(a)\,\mathrm{raw}_M(a)
+  = \tau(\psi)\, L(f, \bar{\psi}, 1)
+  = \eta(-1)\,\frac{p^{m+1+c(p)} L(E, \bar{\psi}, 1)}{\tau(\bar{\psi})}.
+\]
+Choose $\iota : \C \to \Cp$ compatible with the fixed embeddings $\overline{\Q} \hookrightarrow \C$ and $\overline{\Q} \hookrightarrow \Cp$ of~\cite[Section~6]{Sprung2012} (Theorem~\ref{thm:main}(iv) holds for every ring homomorphism $\iota : \C \to \Cp$, and compatibility is available by extending $\overline{\Q} \hookrightarrow \Cp$ across a transcendence basis of $\C/\overline{\Q}$).
+Dividing $\alpha^{-(m+1+c(p))}\iota(\widehat{F}_{m+1}(v)) \in \Cp$ by the embedded level-independent nonzero N\'eron period scalar $\iota(\eta(-1)\Omega_E^{\eta(-1)}) \in \Cp^\times$ (whose algebraicity of ratios is due to Manin~\cite{Manin1972} and Shimura~\cite{Shimura1976}) yields $L_p(E, \alpha, \eta, \iota(\zeta) - 1)$ matching~\cite[Theorem~6.2 and Proposition~6.5]{Sprung2012} (under the same primitive-root convention $\zeta_M = e^{2\pi i/M}$ with $M = p^{m+1+c(p)}$ and N\'eron differential $\omega_E$).
+By uniqueness in Theorem~\ref{thm:main}(iv), Sprung's period-normalized pair $(L_p^\sharp(E, \eta, X), L_p^\flat(E, \eta, X))$ equals $\iota(\eta(-1)\Omega_E^{\eta(-1)})^{-1}\cdot (V^\sharp, V^\flat)$, so Theorem~\ref{thm:main}(v) would yield Sprung's Conjecture~6.15 at $a_p(E) \neq 0$ (and $\Cp$-linear independence of $L_p^\sharp$ and $L_p^\flat$) across all analytic ranks.
+As detailed in Section~\ref{sec:formalization}, modularity, the $x \to 0^+$ limit, the Birch--Stevens evaluation, Manin--Shimura period rationality, identification with Sprung's Theorem~6.2/Proposition~6.5, Kato's Euler system, and chromatic Selmer groups (\cite[Conjecture~7.15]{Sprung2012}) remain outside the Lean~4 formalization.
+\end{remark}
+
+\subsection{Architecture of the Proof}
+
+The proof combines six self-contained modules, organized in Sections~\ref{sec:hasse}--\ref{sec:bridge}:
+\begin{enumerate}[label=\arabic*., leftmargin=2.2em]
+  \item \emph{Characteristic-free Hasse bound and trace classification (Section~\ref{sec:hasse}):} We establish $|a_q(W_0)| \le 2\sqrt{q}$ over arbitrary finite fields $\F_q$ (including characteristic $2$ and $3$) via a projective height quadratic form on the Weierstrass function field $K_{W_0}$, deduce the strict prime-field inequality $a_p(W)^2 < 4p$, and classify $(p, a_p(W)) \in \{(2, \pm 2), (3, \pm 3)\}$.
+  \item \emph{Rigid-analytic logarithm matrix and two-way equivalence (Section~\ref{sec:rigid-log}):} We construct the non-Archimedean open-disc algebra $\mathcal{A}(K)$ with Gau\ss\ supremum norms $\|\cdot\|_r$, prove Sprung's Convergence Lemma~4.4 via a two-phase estimate on $\|(1+X)^{p^k} - 1\|_r$, prove exact finite stabilization $H_0^{\mathrm{rig}}(\zeta - 1) = H_m(\zeta - 1) A^{-m}$ at $p^m$-th roots of unity, and derive the two-way equivalence~\eqref{eq:uncompleted-interp} $\iff$~\eqref{eq:rigid-interp}.
+  \item \emph{Integral reciprocal queues, linear-Taylor recovery, and $4$-jet cubic transfer (Section~\ref{sec:four-jet}):} We establish compact pro-$p$ reciprocal-queue lifting over compact Hausdorff rings (such as $\Zp$), and over any integral domain $S$ of characteristic zero with $\bigcap_{d \ge 0} p^d S = \{0\}$ and $p \mid a \neq 0$ we establish a homogeneous linear-Taylor jet recursion forcing simultaneous nonvanishing of $V^\sharp$ and $V^\flat$ together with a $4$-jet transfer calculus in $J(S) = S[s]/(s^4)$ (via $1 + X \mapsto \exp(12s) \bmod s^4$, without inverting any integers) whose resultant defect $\mathrm{defect}(p, a) \equiv 4p - 2 \pmod{p^2}$ forces a nonzero $2 \times 2$ coefficient minor within three degrees of the common order of vanishing $r$ and hence $\Cp$-linear independence.
+  \item \emph{Co-final primitive cyclotomic nonvanishing on $S_2(\Gamma_0(N))$ (Section~\ref{sec:nonvanishing}):} Rather than invoking Rohrlich's global theorem, we prove a direct, effective co-final primitive nonvanishing theorem on $S_2(\Gamma_0(N))$ at $p \in \{2, 3\}$ by pairing a stationary-phase Kloosterman oscillation bound on $\Z/p^{10+d+64k}\Z$ with asymmetric two-radius Mellin splitting derived from $\Gamma_0(N)$ and $W_N$ hyperbolic geometry.
+  \item \emph{Period-free $\Gamma_0(N)$ lifting and valuation-ring kernel (Section~\ref{sec:period-free}):} Using finite generation of $\Gamma_0(N)$, we show all cyclotomic modular symbols lie in a finitely generated $\Z$-submodule of $\C$, lift each coordinate independently via compact pro-$p$ queues, rescale into the valuation subring $\Op \subset \Cp$, and prove uniqueness, Fricke reflection coherence, simultaneous nonvanishing, and $\Cp$-linear independence without assuming period rationality. We also prove unconditionally that $\mathrm{Hom}_{\mathrm{ring}}(\C, \Cp) \neq \emptyset$.
+  \item \emph{Global $L$-function bridge (Section~\ref{sec:bridge}):} We transport Mathlib's Dedekind-spectrum local Euler factors of $W$ across DVR isomorphisms to $\Zp$, prove the uniform Hasse-driven coefficient bound $|a_n(W)|^8 \le (8^{256})^8 n^5$ and the good-prime Hecke $T_p$ recurrence, and assemble Theorem~\ref{thm:main}.
+\end{enumerate}
+
+\section{Characteristic-Free Hasse Bound and Trace Classification}\label{sec:hasse}
+
+Because nonzero supersingular traces over $\Q$ occur exclusively at $p \in \{2, 3\}$, a rigorous proof cannot rely on short Weierstrass models $y^2 = x^3 + Ax + B$.
+We work directly with a general affine Weierstrass equation
+\[
+  W_0 : Y^2 + A(X) Y = B(X), \qquad A(X) = a_1 X + a_3,\quad B(X) = X^3 + a_2 X^2 + a_4 X + a_6
+\]
+over an arbitrary finite field $F$ of cardinality $q = |F|$ with $\Delta(W_0) \neq 0$.
+
+\begin{theorem}[Characteristic-Free Hasse Bound]\label{thm:hasse}
+For every finite field $F$ of cardinality $q$ and every elliptic curve $W_0$ over $F$,
+\[
+  \bigl(q + 1 - \#W_0(F)\bigr)^2 \le 4q.
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Form the explicit quadratic function field $K_{W_0} := F(X)[Y]/(Y^2 + A(X)Y - B(X))$, represented as pairs $(u, v) \in F(X)^2$ encoding $u + vY$ with $\deg_X A \le 1$ and $\deg_X B = 3$.
+Let $P_{\mathrm{gen}} = (X, Y)$ be the tautological $K_{W_0}$-rational point of $W_0(K_{W_0})$, and let $P_{\mathrm{frob}} = (X^q, Y^q)$ be its image under the $q$-power Frobenius endomorphism of $K_{W_0}/F$.
+For any anti-invariant point $P \in W_0(K_{W_0})$---that is, $\sigma(P) = -P$ under the hyperelliptic involution $\sigma$ of $K_{W_0}/F(X)$, which forces $x(P) \in F(X)$ whenever $P \neq O$---define its projective height $h(P) := \max(\deg(\mathrm{num}(x(P))), \deg(\mathrm{denom}(x(P))))$ when $P \neq O$, and $h(O) := 0$.
+In the Lean~4 module \code{EllipticCurveAndHasse.lean}, we establish the parallelogram law for $h$ on anti-invariant points, which yields the quadratic form identity
+\[
+  h(m P_{\mathrm{gen}} + n P_{\mathrm{frob}}) = m^2 h(P_{\mathrm{gen}}) + mn\bigl(h(P_{\mathrm{gen}} + P_{\mathrm{frob}}) - h(P_{\mathrm{gen}}) - h(P_{\mathrm{frob}})\bigr) + n^2 h(P_{\mathrm{frob}})
+\]
+for all $m, n \in \Z$, with $h(P_{\mathrm{gen}}) = 1$ and $h(P_{\mathrm{frob}}) = q$.
+
+To compute $h(P_{\mathrm{gen}} + P_{\mathrm{frob}})$, we inspect the chord slope $\lambda = (Y^q - Y)/(X^q - X)$ in $K_{W_0}$.
+Using $X^q - X = \prod_{\alpha \in F} (X - \alpha)$ in $F[X]$, the denominator of the $x$-coordinate of $P_{\mathrm{gen}} + P_{\mathrm{frob}}$ divides $(X^q - X)^2$ of degree $2q$, and exact cancellation at each $\alpha \in F$ is governed by the fiber ring at $\alpha$: the multiplicity of $(X - \alpha)$ dividing both numerator and denominator equals the number $\mathrm{mult}(\alpha) \in \{0, 1, 2\}$ of solutions $y \in F$ to $W_0(\alpha, y) = 0$.
+Consequently, the reduced numerator and denominator have degrees $2q + 1 - \sum_{\alpha \in F} \mathrm{mult}(\alpha)$ and $2q - \sum_{\alpha \in F} \mathrm{mult}(\alpha)$, giving
+\[
+  h(P_{\mathrm{gen}} + P_{\mathrm{frob}}) = 2q + 1 - \sum_{\alpha \in F} \mathrm{mult}(\alpha) = 2q + 2 - \#W_0(F),
+\]
+so $h(P_{\mathrm{gen}} + P_{\mathrm{frob}}) - 1 - q = q + 1 - \#W_0(F) =: a_q$.
+Evaluating the nonnegative height at $(m, n) = (-a_q, 2)$ gives
+\[
+  0 \le h(-a_q P_{\mathrm{gen}} + 2 P_{\mathrm{frob}}) = a_q^2 - 2 a_q^2 + 4q = 4q - a_q^2. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Strict Prime-Field Bound and Nonzero Supersingular Classification]\label{cor:trace-class}
+Let $W/\Q$ have good reduction at a prime $p$.
+Then $a_p(W)^2 < 4p$.
+If moreover $p \mid a_p(W)$ and $a_p(W) \neq 0$, then either $(p, a_p(W)) \in \{(2, 2), (2, -2)\}$ or $(p, a_p(W)) \in \{(3, 3), (3, -3)\}$, and every element of $\Delta_p$ equals $1$ or $-1$.
+\end{corollary}
+
+\begin{proof}
+Applying Theorem~\ref{thm:hasse} to the smooth reduction $\widetilde{W}_p$ over $\F_p$ gives $a_p(W)^2 \le 4p$.
+If $a_p(W)^2 = 4p$, then $2 \mid a_p(W)$, so $(a_p(W)/2)^2 = p$, impossible for prime $p$.
+Thus $a_p(W)^2 < 4p$.
+Writing $a_p(W) = pk$ with $k \in \Z \setminus \{0\}$ gives $p k^2 < 4$, forcing $p \in \{2, 3\}$ and $k = \pm 1$.
+For $p = 2$, $\Delta_2 = (\Z/4\Z)^\times = \{\pm 1\}$; for $p = 3$, $\Delta_3 = (\Z/3\Z)^\times = \{\pm 1\}$.
+\end{proof}
+
+\section{Rigid-Analytic Logarithm Matrix and Two-Way Equivalence}\label{sec:rigid-log}
+
+Let $K$ be a complete, ultrametric, characteristic-zero normed field with $|p|_K = p^{-1}$ (in our application, $K = \Cp$).
+Define the subalgebra of open-unit-disc convergent power series
+\[
+  \mathcal{A}(K) := \left\{ f = \sum_{d=0}^{\infty} c_d X^d \in K\llbracket X \rrbracket : \forall r \in (0, 1),\; \lim_{d \to \infty} |c_d|_K r^d = 0 \right\},
+\]
+equipped for each $r \in (0, 1)$ with the Gau\ss\ supremum norm $\|f\|_r := \sup_{d \ge 0} |c_d|_K r^d$.
+By the ultrametric Gau\ss\ lemma (proved directly via maximal-index realization in \code{discNorm\us mul}), $\|fg\|_r = \|f\|_r \|g\|_r$, and for every $z \in K$ with $|z|_K < 1$, evaluation $\mathrm{ev}_z(f) := \sum_{d \ge 0} c_d z^d$ is a continuous ring homomorphism $\mathcal{A}(K) \to K$ satisfying $|\mathrm{ev}_z(f)|_K \le \|f\|_r$ whenever $|z|_K \le r < 1$.
+Moreover, any sequence $(F_n)_{n \ge 0}$ in $\mathcal{A}(K)$ satisfying $\sum_{n=0}^{\infty} \|F_{n+1} - F_n\|_r < \infty$ for every $r \in (0, 1)$ converges coefficientwise, in every $\|\cdot\|_r$, and pointwise on $\{|z|_K < 1\}$ to a limit $F \in \mathcal{A}(K)$.
+
+\begin{theorem}[Sprung Convergence Lemma~4.4~\cite{Sprung2012} and Finite Stabilization]\label{thm:conv-4-4}
+Let $p$ be prime and $a \in p\Z$.
+Define $\omega_k(X) := (1+X)^{p^k} - 1 \in \mathcal{A}(K)$ and the finite products $H_n(X) = \widetilde{Y}_a A_1(X) \cdots A_n(X) \in M_2(\mathcal{A}(K))$ from~\eqref{eq:sprung-matrices}.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.2em]
+  \item For every $r \in (0, 1)$ and $i, j \in \{0, 1\}$, the matrix increments satisfy
+  \[
+    \sum_{n=0}^{\infty} \left\|\bigl(H_{n+1}(X)A^{-(n+1)} - H_n(X)A^{-n}\bigr)_{i,j}\right\|_r < \infty,
+  \]
+  so $H_0^{\mathrm{rig}}(X) := \lim_{n \to \infty} H_n(X)A^{-n}$, $H(X) := H_0^{\mathrm{rig}}(X)A^{-c(p)}$, and $\Log_{\alpha,\beta}(1+X)$ in~\eqref{eq:log-matrix} are well-defined in $M_2(\mathcal{A}(K))$.
+  \item For every $m \ge 0$ and every $\zeta \in K$ with $\zeta^{p^m} = 1$ and $|\zeta - 1|_K < 1$, evaluation at $X = \zeta - 1$ stabilizes exactly at level $m$:
+  \[
+    H_0^{\mathrm{rig}}(\zeta - 1) = H_m(\zeta - 1) A^{-m}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), first note that $A^{-1} = p^{-1}\begin{pmatrix} 0 & -p \\ 1 & a \end{pmatrix}$ satisfies $A^{-2} = p^{-1}\begin{pmatrix} -1 & -a \\ a/p & a^2/p - 1 \end{pmatrix}$.
+Since $p \mid a$, every entry of $p A^{-2}$ has norm $\le 1$, so by induction on $k$ every entry of $A^{-k}$ has norm $\le p^{\lfloor (k+1)/2 \rfloor}$.
+Writing
+\[
+  H_{n+1}(X) A^{-(n+1)} - H_n(X) A^{-n}
+  = H_n(X)\bigl(A_{n+1}(X) - A\bigr) A^{-(n+1)}
+\]
+and observing that $A_{n+1}(X) - A$ has a single nonzero entry $\Phi_{n+1}(1+X) - p = \sum_{h=0}^{p-1}\bigl((1+\omega_n(X))^h - 1\bigr)$ at $(0, 1)$, we obtain $\|\Phi_{n+1}(1+X) - p\|_r \le \|\omega_n\|_r$ and $\|H_n(X)_{i,0}\|_r \le 1$, hence
+\[
+  \bigl\|(H_{n+1}A^{-(n+1)} - H_n A^{-n})_{i,j}\bigr\|_r \le \|\omega_n\|_r\, p^{\lfloor (n+2)/2 \rfloor}.
+\]
+To bound $\|\omega_n\|_r$, note that $\omega_{k+1} = (1 + \omega_k)^p - 1 = \sum_{j=1}^{p-1}\binom{p}{j}\omega_k^j + \omega_k^p$.
+Since $p \mid \binom{p}{j}$ for $1 \le j \le p-1$, we have the two-phase recurrence
+\[
+  \|\omega_{k+1}\|_r \le \max\!\left(p^{-1}\|\omega_k\|_r,\; \|\omega_k\|_r^p\right).
+\]
+In Phase~1, setting $q := \max(p^{-1}, r^{p-1}) < 1$, induction gives $\|\omega_k\|_r \le q^k r$, so there exists $N = N(r)$ with $\|\omega_N\|_r \le p^{-2}$.
+In Phase~2, for all $t \ge 0$, $\|\omega_{N+t}\|_r \le p^{-(t+2)}$ (since $(p^{-(t+2)})^p \le p^{-(t+3)}$ as $p \ge 2$).
+Therefore, for all $t \ge 0$,
+\[
+  \|\omega_{N+t}\|_r\, p^{\lfloor (N+t+2)/2 \rfloor}
+  \le p^{-(t+2)} p^{\lfloor (N+t+2)/2 \rfloor}
+  \le p^{\lfloor (N+3)/2 \rfloor}\, p^{-\lfloor t/2 \rfloor},
+\]
+which is summable over $t \ge 0$.
+
+For (b), whenever $\zeta^{p^m} = 1$, every $k \ge m$ satisfies $\zeta^{p^k} = 1$, so $\Phi_{k+1}(\zeta) = \sum_{h=0}^{p-1} (\zeta^{p^k})^h = p$ and $A_{k+1}(\zeta - 1) = A$.
+Hence $H_k(\zeta - 1)A^{-k} = H_m(\zeta - 1)A^{-m}$ for all $k \ge m$; taking $k \to \infty$ using continuity of $\mathrm{ev}_{\zeta-1}$ gives $H_0^{\mathrm{rig}}(\zeta - 1) = H_m(\zeta - 1)A^{-m}$.
+\end{proof}
+
+\begin{proposition}[Two-Way Primitive-Root Equivalence]\label{prop:two-way}
+Let $p$ be prime, $a \in p\Z$, $F = (F_n)$ any $\C$-valued table on $\Z/p^n\Z$, $\iota : \C \to \Cp$ a ring homomorphism, $V = (V^\sharp, V^\flat) \in \Cp\llbracket X \rrbracket^2$, and $\alpha, \beta \in \Cp$ distinct roots of $T^2 - aT + p = 0$.
+Then $V$ satisfies the uncompleted cyclotomic interpolation condition~\eqref{eq:uncompleted-interp} for $(F, \iota, a)$ if and only if $V$ is uniformly bounded and satisfies~\eqref{eq:rigid-interp} at every level $m \ge 0$ and every unit $v \in (\Z/p^{m+1}\Z)^\times$.
+\end{proposition}
+
+\begin{proof}
+Because $A^{-1}\begin{pmatrix} 1 & 1 \\ -\alpha^{-1} & -\beta^{-1} \end{pmatrix} = \begin{pmatrix} \alpha^{-1} & \beta^{-1} \\ -\alpha^{-2} & -\beta^{-2} \end{pmatrix}$ (using $\alpha + \beta = a$ and $\alpha\beta = p$), induction gives for every $k \ge 0$
+\[
+  A^{-k}\begin{pmatrix} 1 & 1 \\ -\alpha^{-1} & -\beta^{-1} \end{pmatrix}
+  = \begin{pmatrix} \alpha^{-k} & \beta^{-k} \\ -\alpha^{-(k+1)} & -\beta^{-(k+1)} \end{pmatrix}.
+\]
+Applying Theorem~\ref{thm:conv-4-4}(b) at $z = \iota(e^{2\pi i v/p^{m+1}})$ (which satisfies $z^{p^{m+1}} = 1$ and $|z-1|_p < 1$) yields, with $k := m + 1 + c(p)$,
+\[
+  \Log_{\alpha,\beta}(z) = H_{m+1}(z-1) \begin{pmatrix} \alpha^{-k} & \beta^{-k} \\ -\alpha^{-(k+1)} & -\beta^{-(k+1)} \end{pmatrix}.
+\]
+Multiplying on the left by $(V^\sharp(z-1), V^\flat(z-1))$ (well-defined because bounded series lie in $\mathcal{A}(\Cp)$) gives $(u_1, u_2) \begin{pmatrix} \alpha^{-k} & \beta^{-k} \\ -\alpha^{-(k+1)} & -\beta^{-(k+1)} \end{pmatrix}$ where $u_i := P_{m+1}^{(i)}(z-1)$.
+Thus~\eqref{eq:rigid-interp} holds if and only if
+\[
+  \alpha^{-k}(u_1 - \alpha^{-1} u_2) = \alpha^{-k} \iota(\widehat{F}_{m+1}(v))
+  \quad \text{and} \quad
+  \beta^{-k}(u_1 - \beta^{-1} u_2) = \beta^{-k} \iota(\widehat{F}_{m+1}(v)).
+\]
+Since $\alpha, \beta \neq 0$ and $\alpha \neq \beta$, cancelling $\alpha^{-k}, \beta^{-k}$ and subtracting gives $(\beta^{-1} - \alpha^{-1}) u_2 = 0 \iff u_2 = 0$, and then $u_1 = \iota(\widehat{F}_{m+1}(v))$, which is precisely~\eqref{eq:uncompleted-interp}.
+\end{proof}
+
+\section{Integral Reciprocal Queues and the 4-Jet Transfer Obstruction}\label{sec:four-jet}
+
+This section presents the algebraic engine behind both simultaneous nonvanishing and $\Cp$-linear independence.
+Throughout, let $R$ be a commutative ring, let $\mathrm{geom}(m, k) := \sum_{i=0}^{m-1} (1+X)^{ki} \in R\llbracket X \rrbracket$, and let $\omega_n(X) := (1+X)^{p^n} - 1 = X \cdot \mathrm{geom}(p^n, 1)$, so that $\omega_{n+1}(X) = \omega_n(X)\,\mathrm{geom}(p, p^n)$.
+Set $\mathrm{negInv} := -(1+X)^{-1} \in R\llbracket X \rrbracket$, and define the reversal automorphism $\mathrm{rev} : R\llbracket X \rrbracket \to R\llbracket X \rrbracket$ sending $X \mapsto X\cdot \mathrm{negInv}$, so $\mathrm{rev}(1+X) = (1+X)^{-1}$.
+
+For $p \in \N$ and $a \in R$, define the \emph{walk} recursion on pairs $w = (w_1, w_2) \in R\llbracket X \rrbracket^2$ by
+\begin{equation}\label{eq:walk}
+  \mathrm{walk}_0(w) := w, \qquad
+  \mathrm{walk}_{n+1}(w) := \bigl(a\,\mathrm{walk}_n(w)_1 - \mathrm{geom}(p, p^n)\,\mathrm{walk}_n(w)_2,\; \mathrm{walk}_n(w)_1\bigr).
+\end{equation}
+Notice how $\mathrm{walk}$ relates to Sprung's matrix product $H_n(X)$: an immediate induction shows that for any pair $V \in \Cp\llbracket X \rrbracket^2$,
+\begin{equation}\label{eq:product-walk}
+  (V^\sharp, V^\flat)\, H_n(X) = \bigl(-\mathrm{walk}_n(V)_2,\; \mathrm{walk}_n(V)_1 - a\,\mathrm{walk}_n(V)_2\bigr).
+\end{equation}
+Thus the first coordinate of $(V^\sharp, V^\flat) H_n(X)$ is simply $-\mathrm{walk}_n(V)_2$.
+
+\subsection{Compact Pro-\texorpdfstring{$p$}{p} Queue Lifting}
+
+A sequence $P : \N \to R\llbracket X \rrbracket$ is a \emph{queue} for $(p, a)$ if $\omega_{n+1} \mid P_{n+2} - (a P_{n+1} - \mathrm{geom}(p, p^n) P_n)$ for all $n \ge 0$; a pair $w \in R\llbracket X \rrbracket^2$ \emph{lifts} $P$ if $\omega_n \mid \mathrm{walk}_n(w)_2 - P_n$ for all $n \ge 0$.
+
+\begin{proposition}[Finite and Compact Pro-$p$ Queue Lifting]\label{prop:queue-lift}
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.2em]
+  \item For any commutative ring $R$, any queue $P$ for $(p, a)$, and any $n \ge 0$, there exists $w \in R\llbracket X \rrbracket^2$ such that $\omega_i \mid \mathrm{walk}_i(w)_2 - P_i$ for all $0 \le i \le n + 1$.
+  \item If $R$ is a compact Hausdorff topological ring (in particular, $R = \Zp$), then every queue $P$ admits a global lift $w \in R\llbracket X \rrbracket^2$ satisfying $\omega_n \mid \mathrm{walk}_n(w)_2 - P_n$ for all $n \ge 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), induct on $n$.
+For $n = 0$, $w = (P_1, P_0)$ gives $\mathrm{walk}_0(w)_2 = P_0$ and $\mathrm{walk}_1(w)_2 = P_1$.
+For the step $n \to n+1$, suppose $w$ satisfies $\omega_i \mid \mathrm{walk}_i(w)_2 - P_i$ for $i \le n+1$.
+From $\omega_{n+1} = \omega_n\,\mathrm{geom}(p, p^n)$ and the queue condition, we get $\omega_{n+1} \mid \mathrm{walk}_{n+2}(w)_2 - P_{n+2}$, say $\mathrm{walk}_{n+2}(w)_2 - P_{n+2} = \omega_{n+1} x$.
+An auxiliary downward induction constructs $v \in R\llbracket X \rrbracket^2$ with $\mathrm{walk}_{n+1}(v) = (\omega_{n+1} x, 0)$ and $\omega_i \mid \mathrm{walk}_i(v)_2$ for all $i < n + 1$ (at each step replacing $(x, y)$ by $(\mathrm{geom}(p, p^k) y, a y - x)$).
+Then $w - v$ satisfies the congruence for all $i \le n + 2$.
+For (b), $R\llbracket X \rrbracket \cong \prod_{d \ge 0} R$ is compact Hausdorff in the product topology, multiplication by $\omega_i$ is a closed map, so the decreasing sets $S_n = \{w : \forall i \le n+1,\, \omega_i \mid \mathrm{walk}_i(w)_2 - P_i\}$ are nonempty closed subsets of a compact space and have nonempty intersection.
+\end{proof}
+
+\subsection{Base Recovery and Linear-Taylor Jet Recursion}
+
+For $q, a \in R$, define the scalar step operator $\mathrm{base}_{q,a}(x, y) := (ax - qy, x)$.
+
+\begin{lemma}[Base Recovery]\label{lem:recover}
+Let $R$ be an integral domain, $q, a \in R$ with $q \neq 0$, $q \mid a$, and suppose $\bigcap_{d \ge 0} q^d R = \{0\}$.
+If $(v_n)_{n \ge 0}$ in $R^2$ satisfies $v_{n+1} = \mathrm{base}_{q,a}(v_n)$ and $q^n \mid v_n$ (componentwise) for every $n \ge 0$, then $v_0 = (0, 0)$.
+\end{lemma}
+
+\begin{proof}
+Observe that $\mathrm{base}_{q,a}^2(x, y) = (a(ax-qy)-qx, ax-qy)$.
+If $q^{k+1}$ divides both coordinates of $\mathrm{base}_{q,a}^2(x, y)$, then $q^{k+1} \mid a(ax-qy) - (a(ax-qy)-qx) = qx$, so $q^k \mid x$; since $q \mid a$, $q^{k+1} \mid ax - (ax - qy) = qy$, so $q^k \mid y$.
+Iterating $k$ times shows that $q^{2k} \mid v_{2k} \implies q^k \mid v_0$ for all $k \ge 0$, hence $v_0 = (0, 0)$ by $q$-adic separation.
+\end{proof}
+
+We say that a pair $w \in R\llbracket X \rrbracket^2$ satisfies a \emph{reciprocal system} with multiplier $u \in R\llbracket X \rrbracket$ (written $\mathrm{System}(p, a, u, w)$) if
+\begin{equation}\label{eq:system}
+  \mathrm{geom}(p^n, 1) \mid \mathrm{walk}_n(w)_2 - u\,\mathrm{rev}(\mathrm{walk}_n(w)_2) \qquad \text{for all } n \ge 0.
+\end{equation}
+Note that the constant and linear coefficients of $\mathrm{geom}(m, k)$ obey $[X^0]\mathrm{geom}(m, k) = m$ and $2[X^1]\mathrm{geom}(m, k) = k m (m - 1)$, while $[X^0]\mathrm{rev}(f) = [X^0]f$ and $[X^1]\mathrm{rev}(f) = -[X^1]f$.
+Setting $\mathrm{gap}(q, a) := (q+1)^2 - a^2$, define for $d, t \in R$ and $w = (w_1, w_2) \in R\llbracket X \rrbracket^2$ the linear-Taylor jet
+\begin{align*}
+  \mathrm{jet}_{q,a,d,t}(w)_1 &:= \mathrm{gap}(q,a)\cdot 2\bigl(2[X^1]w_1 - d[X^0]w_1\bigr) + 2t\bigl(-q(q+1)[X^0]w_1 + a q^2 [X^0]w_2\bigr), \\
+  \mathrm{jet}_{q,a,d,t}(w)_2 &:= \mathrm{gap}(q,a)\cdot 2\bigl(2[X^1]w_2 - d[X^0]w_2\bigr) + 2t\bigl(-a [X^0]w_1 + (a^2 - q - 1)[X^0]w_2\bigr).
+\end{align*}
+In matrix form, with $C = \begin{pmatrix} a & 1 \\ -p & 0 \end{pmatrix}$ and $M = \begin{pmatrix} -p(p+1) & -a \\ a p^2 & a^2 - p - 1 \end{pmatrix}$, the algebraic identity $p C M - M C = p(p-1)\,\mathrm{gap}(p,a)\, E_{21}$ directly yields the homogeneous step equation
+\[
+  \mathrm{jet}_{p,a,d,p^{n+1}}\bigl(\mathrm{walk}_{n+1}(w)\bigr) = \mathrm{base}_{p,a}\!\left(\mathrm{jet}_{p,a,d,p^n}\bigl(\mathrm{walk}_n(w)\bigr)\right)
+\]
+for all $n \ge 0$, without dividing by $2$ (so the identity holds integrally at $p = 2$).
+Now assume in addition that $R$ is an integral domain with $p \neq 0$ in $R$, $p \mid a$, and $\bigcap_{d \ge 0} p^d R = \{0\}$.
+Whenever $\mathrm{System}(p, a, u, w)$ holds and $([X^0]w_1, [X^0]w_2) \neq (0, 0)$, applying Lemma~\ref{lem:recover} first to $(1 - [X^0]u)([X^0]\mathrm{walk}_n(w)_1, [X^0]\mathrm{walk}_n(w)_2)$ and then to $\mathrm{jet}_{p,a,[X^1]u,p^n}(\mathrm{walk}_n(w))$ yields (\code{SignedReciprocity\dotb system\us jet}):
+\begin{equation}\label{eq:jet-zero}
+  [X^0]u = 1 \qquad \text{and} \qquad \mathrm{jet}_{p,a,[X^1]u,1}(w) = (0, 0).
+\end{equation}
+If $a \neq 0$ and $2 \neq 0$ in the domain $R$, then $[X^0]w_1 = [X^1]w_1 = 0$ in~\eqref{eq:jet-zero} forces $2a p^2 [X^0]w_2 = 0$, hence $[X^0]w_2 = 0$, contradicting $([X^0]w_1, [X^0]w_2) \neq (0, 0)$; symmetrically $[X^0]w_2 = [X^1]w_2 = 0$ forces $-2a [X^0]w_1 = 0$, hence $[X^0]w_1 = 0$.
+Because $\mathrm{System}(p, a, u, (Xf, Xg)) \implies \mathrm{System}(p, a, u \cdot \mathrm{negInv}, (f, g))$ (cancelling $X$ from $\mathrm{geom}(p^n, 1)$ since $p \neq 0$), stripping the maximal common power $X^r$ from any nonzero pair $w$ immediately yields simultaneous nonvanishing $w_1 \neq 0 \wedge w_2 \neq 0$ (\code{SignedReciprocity.both\us signed}).
+
+\subsection{The 4-Jet Cubic Transfer Calculus and Rank-Two Minor Theorem}
+
+To upgrade simultaneous nonvanishing to $\Cp$-linear independence, we lift the linear-Taylor jet from order $1$ to order $3$ using the integral truncated exponential jet ring
+\[
+  J(R) := R[s]/(s^4),
+\]
+represented as $4$-tuples $\langle b, d, e, h \rangle \leftrightarrow b + d s + e s^2 + h s^3$ with constant embedding $\mathrm{con}(r) := \langle r, 0, 0, 0 \rangle$ and ring homomorphism $\mathrm{take} : R\llbracket X \rrbracket \to J(R)$ defined by substituting $X = \exp(12s) - 1 \bmod s^4 = 12s + 72s^2 + 288s^3$:
+\[
+  \mathrm{take}(f) := \bigl\langle c_0,\; 12 c_1,\; 72 c_1 + 144 c_2,\; 288 c_1 + 1728 c_2 + 1728 c_3 \bigr\rangle \qquad (c_i := [X^i]f).
+\]
+Crucially, the rescaling factor $12$ makes $\mathrm{ex}(b) := \langle 1, 12b, 72b^2, 288b^3 \rangle$ satisfy $\mathrm{ex}(a+b) = \mathrm{ex}(a)\mathrm{ex}(b)$ and $\mathrm{take}(1+X) = \mathrm{ex}(1)$, $\mathrm{take}(\mathrm{rev}(1+X)) = \mathrm{ex}(-1)$ over \emph{every} commutative ring $R$ without inverting any integers (in particular over $\Zp$ and $\Op$ at $p = 2, 3$).
+Summing geometric progressions in $J(R)$ gives, with
+\[
+  \mathrm{factor}(q, t) := \bigl\langle q,\; 6q(q-1)t,\; 12q(q-1)(2q-1)t^2,\; 72q^2(q-1)^2 t^3 \bigr\rangle,
+\]
+the exact identities $\mathrm{take}(\mathrm{geom}(p, n)) = \mathrm{factor}(p, n)$, $\mathrm{take}(\mathrm{rev}(\mathrm{geom}(p, n))) = \mathrm{factor}(p, -n)$, and $\mathrm{con}(p^n) \mid \mathrm{take}(\mathrm{geom}(p^n, 1))$.
+
+Now define the polynomials in $q, a \in R$:
+\begin{align*}
+  \ell(q, a) &:= (q^2 + q + 1)\bigl((q^3 + 1)^2 - a^2 q^2\bigr), \qquad \mathrm{scale}(q, a) := \mathrm{gap}(q, a)\,\ell(q, a), \\
+  \kappa(q, a) &:= -2a^2(q^4+q^3+q^2) + q^8 + q^7 + 2q^6 + q^5 + 5q^4 + 2q^3 + 2q^2 + 2q + 2, \\
+  \phi(q, a) &:= q(q+1)\bigl(-a^2 q^6 + 2a^2 q^3 + 2a^2 q^2 + q^8 - 3q^7 + 2q^6 - 3q^5 - q^4 - 4q^3 - 2q - 2\bigr), \\
+  \lambda(q, a) &:= a^2(q^4+q^3+q^2) - q^6 + q^5 - 3q^4 - q^2 - q - 1, \\
+  \mu(q, a) &:= a^2(q^5+q^4+q^3) - q^7 + q^6 - 2q^5 + q^4 - q^3 + 2q^2 - 2q + 2,
+\end{align*}
+and the four $4$-jet transfer entries in $J(R)$ depending on a parameter $t \in R$:
+\begin{align*}
+  v_{11}(q,a,t) &:= \bigl\langle \mathrm{scale},\; 12\ell q(q+1)t,\; 72\ell q^2 t^2,\; 144(\kappa q(q+1) + \phi) t^3 \bigr\rangle, \\
+  v_{12}(q,a,t) &:= \bigl\langle 0,\; 12\ell a t,\; 72\ell a t^2,\; 144\kappa a t^3 \bigr\rangle, \\
+  v_{21}(q,a,t) &:= \bigl\langle 0,\; -12\ell a q^2 t,\; -72\ell a q^2 t^2,\; 144(-\kappa a q^2 + a q^2(q^2-1)\lambda) t^3 \bigr\rangle, \\
+  v_{22}(q,a,t) &:= \bigl\langle \mathrm{scale},\; 12\ell(q+1-a^2)t,\; 72\ell(1-a^2)t^2,\; 144(\kappa(q+1-a^2) + \phi + q(q^2-1)\mu) t^3 \bigr\rangle.
+\end{align*}
+Direct polynomial verification in $J(R)$ (checked by \code{ring} in Lean~4 lemmas \code{E11}--\code{E22}) establishes the exact intertwining matrix identity: for $\mathrm{mix}_{q,a,t}(W, Z) := (\mathrm{con}(\mathrm{scale})W_1 - Z_1 v_{11} - Z_2 v_{21},\; \mathrm{con}(\mathrm{scale})W_2 - Z_1 v_{12} - Z_2 v_{22})$,
+\begin{equation}\label{eq:mix-step}
+  \mathrm{mix}_{q,a,tq}\bigl(\mathrm{base}_{\mathrm{factor}(q,t),\mathrm{con}(a)}(W),\; \mathrm{base}_{\mathrm{factor}(q,-t),\mathrm{con}(a)}(Z)\bigr)
+  = \mathrm{base}_{\mathrm{factor}(q,t),\mathrm{con}(a)}\bigl(\mathrm{mix}_{q,a,t}(W, Z)\bigr).
+\end{equation}
+Furthermore, since $v_{11} - \mathrm{con}(\mathrm{scale})$, $v_{12}$, $v_{21}$, and $v_{22} - \mathrm{con}(\mathrm{scale})$ are all divisible by $\mathrm{con}(t)$ in $J(R)$, divisibility $\mathrm{con}(t) \mid W - Z$ implies $\mathrm{con}(t) \mid \mathrm{mix}_{q,a,t}(W, Z)$.
+
+\begin{theorem}[4-Jet Rank-Two Minor Theorem]\label{thm:four-jet}
+Let $S$ be an integral domain of characteristic zero, $p$ a prime, $a \in S$ with $p \mid a$ and $a \neq 0$, and assume $\bigcap_{d \ge 0} p^d S = \{0\}$, $\ell(p, a) \neq 0$, and
+\[
+  \mathrm{defect}(p, a) := a^2 p\,\lambda(p, a)^2 + (1 - p^2 - a^2)\,\lambda(p, a)\mu(p, a) + p\,\mu(p, a)^2 \neq 0.
+\]
+If $u \in S\llbracket X \rrbracket$ and $w = (w_1, w_2) \in S\llbracket X \rrbracket^2$ satisfy $\mathrm{System}(p, a, u, w)$ and $(w_1, w_2) \neq (0, 0)$, then there exist $r \ge 0$ and $j \in \{0, 1, 2, 3\}$ such that
+\begin{equation}\label{eq:rank-two}
+  [X^r]w_1 \cdot [X^{r+j}]w_2 \neq [X^r]w_2 \cdot [X^{r+j}]w_1.
+\end{equation}
+Moreover, when $S = \Op$ (or $S = \Zp$) and $a \in p\Zp$, both $\ell(p, a) \neq 0$ and $\mathrm{defect}(p, a) \neq 0$ hold unconditionally for \emph{every} prime $p$ (including $p = 2, 3$).
+\end{theorem}
+
+\begin{proof}
+Stripping the common factor $X^r$ from $w$, we write $w = (X^r b, X^r c)$ with $(x, y) := ([X^0]b, [X^0]c) \neq (0, 0)$ and $\mathrm{System}(p, a, \tilde{u}, (b, c))$ for $\tilde{u} = u \cdot \mathrm{negInv}^r$.
+It suffices to find $j \le 3$ with $x[X^j]c \neq y[X^j]b$.
+Suppose for contradiction that $X^4 \mid x c - y b$.
+
+Set $W_n := \mathrm{take}(\mathrm{walk}_n(b, c))$ and $Z_n := \mathrm{take}(\tilde{u}\,\mathrm{rev}(\mathrm{walk}_n(b, c)))$ in $J(S)^2$, and $V_n := \mathrm{mix}_{p,a,p^n}(W_n, Z_n)$.
+By~\eqref{eq:mix-step} and~\eqref{eq:system}, $V_{n+1} = \mathrm{base}_{\mathrm{factor}(p, p^n), \mathrm{con}(a)}(V_n)$ and $\mathrm{con}(p^n) \mid V_n$ for all $n \ge 0$.
+Applying Lemma~\ref{lem:recover} sequentially to the $s^0, s^1, s^2, s^3$ coordinates of $V_n$ (since once lower-order coordinates vanish, the next coordinate satisfies the exact scalar recursion $\mathrm{base}_{p,a}$) forces $V_0 = (0, 0)$, i.e.,
+\[
+  \mathrm{con}(\mathrm{scale})\,W_0 = Z_0 \begin{pmatrix} v_{11}(p,a,1) & v_{12}(p,a,1) \\ v_{21}(p,a,1) & v_{22}(p,a,1) \end{pmatrix}.
+\]
+Because $X^4 \mid xc - yb$ implies both $\mathrm{con}(x) W_{0,2} = \mathrm{con}(y) W_{0,1}$ and $\mathrm{con}(x) Z_{0,2} = \mathrm{con}(y) Z_{0,1}$ in $J(S)$, the determinant identity (\code{wedge\us id}) gives
+\[
+  Z_{0,1}\cdot \mathrm{obs}(p,a,x,y) = 0 \qquad \text{and} \qquad Z_{0,2}\cdot \mathrm{obs}(p,a,x,y) = 0,
+\]
+where $\mathrm{obs}(q,a,x,y) := \mathrm{con}(x)^2 v_{12} + \mathrm{con}(x)\mathrm{con}(y)(v_{22} - v_{11}) - \mathrm{con}(y)^2 v_{21} \in J(S)$.
+By~\eqref{eq:jet-zero}, $[X^0]\tilde{u} = 1$, so the $s^0$-terms of $Z_{0,1}, Z_{0,2}$ are $x, y$, not both zero; hence a nonzero-constant cancellation in $J(S)$ gives $\mathrm{obs}(p, a, x, y) = 0$.
+
+Now extract the $s^1$ and $s^3$ coefficients of $\mathrm{obs}(p, a, x, y) = 0$: defining
+\[
+  \mathrm{first}(q,a,x,y) := a x^2 + (1 - q^2 - a^2) x y + a q^2 y^2, \qquad
+  \mathrm{last}(q,a,x,y) := x\,\mu(q,a) - a q\,\lambda(q,a)\,y,
+\]
+direct expansion gives
+\begin{align*}
+  [s^1]\mathrm{obs}(p,a,x,y) &= 12\,\ell(p,a)\,\mathrm{first}(p,a,x,y) = 0, \\
+  [s^3]\mathrm{obs}(p,a,x,y) &= 144\bigl(\kappa(p,a)\,\mathrm{first}(p,a,x,y) + p(p^2-1)\,y\,\mathrm{last}(p,a,x,y)\bigr) = 0.
+\end{align*}
+Since $\mathrm{char}(S) = 0$ and $\ell(p,a) \neq 0$, we obtain $\mathrm{first}(p,a,x,y) = 0$.
+If $y \neq 0$, then $144 p(p^2-1) y \neq 0$ forces $\mathrm{last}(p,a,x,y) = 0$.
+However, the exact resultant identity
+\[
+  \mu(p,a)^2\,\mathrm{first}(p,a,x,y) - a p y^2\,\mathrm{defect}(p,a)
+  = \bigl(a x \mu + a^2 p \lambda y + (1 - p^2 - a^2) y \mu\bigr)\,\mathrm{last}(p,a,x,y)
+\]
+then forces $a p y^2\,\mathrm{defect}(p,a) = 0$, contradicting $a, p, y, \mathrm{defect}(p,a) \neq 0$.
+Hence $y = 0$, and then $\mathrm{first}(p,a,x,0) = a x^2 = 0$ forces $x = 0$, contradicting $(x, y) \neq (0, 0)$.
+
+Finally, when $a \in p\Zp$: reducing modulo $p$ gives $\ell(p, a) \equiv 1 \pmod{p}$, so $\ell(p, a) \neq 0$.
+For $\mathrm{defect}(p, a)$, substituting $a = pb$ yields $\lambda(p, pb) \equiv -1 - p \pmod{p^2}$ and $\mu(p, pb) \equiv 2 - 2p \pmod{p^2}$, whence
+\begin{equation}\label{eq:defect-mod}
+  \mathrm{defect}(p, a) \equiv (-1 - p)(2 - 2p) + p(2 - 2p)^2 \equiv 4p - 2 \pmod{p^2}.
+\end{equation}
+If $\mathrm{defect}(p, a) = 0$ in $\Zp$, then $p^2 \mid 2 - 4p$ in $\Z$, forcing $p \mid 2$, hence $p = 2$, where $4 \nmid (-6)$ gives a contradiction.
+Therefore $\ell(p, a) \neq 0$ and $\mathrm{defect}(p, a) \neq 0$ in $\Zp$ (and hence in $\Op \supset \Zp$) for every prime $p$.
+\end{proof}
+
+\begin{corollary}\label{cor:lin-indep}
+Under the hypotheses of Theorem~\ref{thm:four-jet}, for any injective ring homomorphism $\iota : S \hookrightarrow K$ into an integral domain $K$ and any $(A, B) \in K^2 \setminus \{(0, 0)\}$, we have $A\,\iota(w_1) + B\,\iota(w_2) \neq 0$ in $K\llbracket X \rrbracket$.
+\end{corollary}
+
+\begin{proof}
+If $A\iota(w_1) + B\iota(w_2) = 0$, taking coefficients at $X^r$ and $X^{r+j}$ from~\eqref{eq:rank-two} yields a $2 \times 2$ homogeneous linear system in $(A, B)$ with nonzero determinant $\iota([X^r]w_1 [X^{r+j}]w_2 - [X^r]w_2 [X^{r+j}]w_1)$, forcing $A = B = 0$.
+\end{proof}
+
+\section{Co-Final Primitive Cyclotomic Nonvanishing on \texorpdfstring{$S_2(\Gamma_0(N))$}{S2(Gamma0(N))}}\label{sec:nonvanishing}
+
+To rule out the trivial pair $V = (0, 0)$, we must prove that $\widehat{F}_{n+1}(v) \neq 0$ for at least one primitive index $v \in (\Z/p^{n+1}\Z)^\times$ at arbitrarily high layers $n$.
+Rather than formalizing Rohrlich's global nonvanishing theorem~\cite{Rohrlich1984} (which proves nonvanishing for all sufficiently large twists), we prove a self-contained, completely effective \emph{co-final} primitive nonvanishing theorem directly on Mathlib's $S_2(\Gamma_0(N))$ for $p \in \{2, 3\}$.
+
+\subsection{Hyperbolic Geometry and Differential Mellin Splitting}
+
+Let $f \in S_2(\Gamma_0(N))$ satisfy the Fricke equation~\eqref{eq:fricke} with sign $w \in \{1, -1\}$, and let $\widetilde{a}_n := \mathrm{coeff}_{n+1}(f)/(n+1)$ obey the growth hypothesis $\mathrm{Coeff}(\widetilde{a}, C)$: $C > 0$, $\widetilde{a}_0 = 1$, and $|\widetilde{a}_n|^8 (n+1)^3 \le C^8$ for all $n \ge 0$ (which is equivalent to $|a_{n+1}(f)|^8 \le C^8 (n+1)^5$, discharged for elliptic curves in Section~\ref{sec:bridge}).
+
+\begin{lemma}[Fricke Vertical Equation and Asymmetric Mellin Splitting]\label{lem:fricke-split}
+Let $m \ge 1$ satisfy $\gcd(m, N) = 1$, $B_m := (-N)^{-1} \in (\Z/m\Z)^\times$, and $\kappa_N := 2\pi/\sqrt{N}$.
+For every unit $u \in (\Z/m\Z)^\times$ and all $x, y > 0$ with $x y = (\kappa_N/m)^2$, the Fricke-split symbol $\mathrm{raw}_m(u)$ of~\eqref{eq:raw-def} satisfies
+\begin{equation}\label{eq:mellin-split}
+  \mathrm{raw}_m(u) = \mathcal{E}(\widetilde{a}, e^{-x}, u) + w\,\mathcal{E}(\widetilde{a}, e^{-y}, B_m u^{-1}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $v := B_m u^{-1} \in (\Z/m\Z)^\times$.
+Since $-N u v \equiv 1 \pmod{m}$, there exists $d \in \N$ with $md = 1 + N \bar{u} \bar{v}$, so $\gamma := \begin{pmatrix} d & \bar{u} \\ N\bar{v} & m \end{pmatrix} \in \Gamma_0(N)$.
+Putting $z_u(x) := \bar{u}/m + i x/(2\pi) \in \HH$ and $z_v(y) := \bar{v}/m + i y/(2\pi) \in \HH$ with $y = (\kappa_N/m)^2/x$, direct M\"obius calculation verifies $\gamma \cdot (-1/(N z_v(y))) = z_u(x)$ and $(N \bar{v}(-1/(N z_v(y))) + m)^2 (-w N z_v(y)^2) = w (y/x) = w (\kappa_N/m)^2/x^2$.
+Weight-$2$ invariance of $f$ under $\gamma \in \Gamma_0(N)$ together with the Fricke equation~\eqref{eq:fricke} therefore gives
+\[
+  f(z_u(x)) = w\,\frac{(\kappa_N/m)^2}{x^2}\,f(z_v((\kappa_N/m)^2/x)).
+\]
+Under $\mathrm{Coeff}(\widetilde{a}, C)$, termwise differentiation of $x \mapsto \mathcal{E}(\widetilde{a}, e^{-x}, u)$ on $(0, \infty)$ gives $\frac{d}{dx}\mathcal{E}(\widetilde{a}, e^{-x}, u) = -f(z_u(x))$.
+Hence the derivative of $G(x) := \mathcal{E}(\widetilde{a}, e^{-x}, u) + w\,\mathcal{E}(\widetilde{a}, e^{-(\kappa_N/m)^2/x}, v)$ vanishes identically on $(0, \infty)$, so $G(x) = G(\kappa_N/m) = \mathrm{raw}_m(u)$.
+\end{proof}
+
+\subsection{Stationary-Phase Kloosterman Oscillation and Co-Final Nonvanishing}
+
+For $p \in \{2, 3\}$ and $m = p^5 q t$ with $q^2 \equiv 0 \pmod{m}$ and $p$ nilpotent in $\Z/m\Z$, consider the coset parameterization $\mathrm{rep}_p(x) := 1 + p^2 x \in (\Z/m\Z)^\times$ and the normalized coset average $\mathrm{mean}_p(h) := m^{-1}\sum_{x \in \Z/m\Z} h(\mathrm{rep}_p(x))$.
+
+\begin{lemma}[Stationary-Phase Oscillation Bound]\label{lem:kloosterman}
+Let $p \in \{2, 3\}$, let $q, t \ge 1$ and $m = p^5 q t$ satisfy $q^2 \equiv 0 \pmod{m}$ and $p$ nilpotent in $\Z/m\Z$, and let $a \in (\Z/m\Z)^\times$, $b \in \Z/m\Z$.
+Then
+\[
+  \left|\mathrm{mean}_p\!\left(u \mapsto e^{2\pi i (a u + b u^{-1})/m}\right)\right| \le \frac{1}{t}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\psi(x) := a\,\mathrm{rep}_p(x) + b\,\mathrm{rep}_p(x)^{-1}$.
+Since $(p^2 q y)^2 = 0$ in $\Z/m\Z$, the first-order inversion identity $(u + h)^{-1} = u^{-1} - h u^{-2}$ (for $h^2 = 0$) gives
+\[
+  \psi(x + qy) = \psi(x) + \mathrm{slope}(x)\,y, \qquad
+  \mathrm{slope}(x) := p^2 q\bigl(a - b\,\mathrm{rep}_p(x)^{-2}\bigr).
+\]
+Averaging over shifts $x \mapsto x + qy$ kills every $x$ with $\mathrm{slope}(x) \neq 0$, leaving only the stationary locus $S := \{x \in \Z/m\Z : \mathrm{slope}(x) = 0\}$.
+If $x, y \in S$, subtracting the equations $p^2 q(a\,\mathrm{rep}_p(x)^2 - b) = 0$ and cancelling the unit $a$ gives $p^4 q(x - y)(\mathrm{rep}_p(x) + \mathrm{rep}_p(y)) = 0$.
+Because $\mathrm{rep}_p(x) + \mathrm{rep}_p(y) = 2 + p^2(x+y)$ is either $2 \cdot (\text{unit})$ (at $p = 2$) or a unit (at $p = 3$), we obtain $p^5 q(x - y) = 0$ in $\Z/m\Z$, i.e., $t \mid (x - y)$ in $\Z/m\Z$.
+Therefore $\#S \le m/t = p^5 q$, and dividing by $m$ gives $|\mathrm{mean}_p| \le \#S/m \le 1/t$.
+\end{proof}
+
+\begin{theorem}[Co-Final Primitive Cyclotomic Nonvanishing]\label{thm:nonvanishing}
+Let $p \in \{2, 3\}$ with $c = c(p)$, $g = 1 + p^c$, $N \ge 1$ with $p \nmid N$, $w, e \in \{1, -1\}$, and $f \in S_2(\Gamma_0(N))$ satisfy~\eqref{eq:fricke} and $\mathrm{Coeff}(\widetilde{a}, C)$.
+Then for every $j \ge 0$, there exists $K \ge 0$ such that for every $k \ge K$, at layer $n = 9 + j + 64k$ there exists a unit $v \in (\Z/p^{n+1}\Z)^\times$ with
+\[
+  \widehat{F}_{n+1}(v) \neq 0.
+\]
+\end{theorem}
+
+\begin{proof}
+Set $d := c + j$, $m := p^{10 + d + 64k} = p^{c + (n+1)}$, $M := p^{8 + d + 64k} = m/p^2$, $T := p^k$, $q := p^{5 + d + 32k}$ (so $m = p^5 q T^{32}$ and $q^2 \equiv 0 \pmod{m}$), and $b := \kappa_N^2 / p^{12+d}$.
+Apply Lemma~\ref{lem:fricke-split} with the strongly asymmetric radii
+\[
+  r := \exp\!\left(-\frac{1}{M T^{22}}\right), \qquad s := \exp\!\left(-\frac{b}{T^{42}}\right),
+\]
+which satisfy $x y = (\kappa_N/m)^2$.
+Test the projected symbol $u \mapsto \mathrm{par}_m(u) = \mathrm{raw}_m(u) + e\,\mathrm{raw}_m(-u)$ against the additive character $e^{-2\pi i u/m}$ over the coset $\mathrm{rep}_p(x) = 1 + p^2 x$:
+\[
+  \mathcal{T} := \mathrm{mean}_p\!\left(u \mapsto e^{-2\pi i u/m}\,\mathrm{par}_m(u)\right).
+\]
+In the direct expansion $\mathcal{E}(\widetilde{a}, r, u)$, the $n = 0$ term contributes $\widetilde{a}_0 r = r \ge e^{-1}$, while every $n \ge 1$ with $M \nmid n$ averages to $0$ by orthogonality on $1 + p^2 x$; the surviving sparse multiples $M \mid n$ satisfy $n \ge M \ge T^{64}$, where $\mathrm{Coeff}(\widetilde{a}, C)$ gives $|\widetilde{a}_n| \le C/T^{24}$ and $(1 - r^M)^{-1} \le 2 T^{22}$, yielding a total direct tail $\le 2C/T^2$.
+In the negative direct expansion $\mathcal{E}(\widetilde{a}, r, -u)$, resonance occurs precisely when $M \mid n + 2$; since $M \ge T^{64} + 2$, every surviving index satisfies $n \ge M - 2 \ge T^{64}$, giving the same sparse tail bound $\le 2C/T^2$.
+In the two dual expansions $w\,\mathcal{E}(\widetilde{a}, s, \pm B_m u^{-1})$, Lemma~\ref{lem:kloosterman} saves a factor $1/T^{32}$ on every frequency.
+Splitting the dual sum at $n < T^{30}$ (bounded by $T^{30} C \cdot T^{-32} = C/T^2$) and $n \ge T^{30}$ (where $|\widetilde{a}_n| \le C/T^{11}$ and $(1 - s)^{-1} \le T^{42}(1 + 1/b)$, giving $C(1+1/b)/T$) yields
+\[
+  |\mathcal{T} - r| \le \frac{2C(4 + 1/b)}{T}.
+\]
+For $k \ge K$ large enough that $2C(4 + 1/b) < e^{-1} p^k$, we get $|\mathcal{T} - r| < e^{-1} \le r$, forcing $\mathcal{T} \neq 0$.
+
+Now let $D := p^{7 + d + 64k}$, so $m/p = p^2 D$ and $p^2 D \not\equiv 0 \pmod{m}$.
+If $\mathrm{par}_m(\mathrm{rep}_p(x + D)) = \mathrm{par}_m(\mathrm{rep}_p(x))$ held for all $x \in \Z/m\Z$, shifting $x \mapsto x + D$ in $\mathcal{T}$ would multiply $\mathcal{T}$ by $e^{-2\pi i p^2 D / m} \neq 1$, contradicting $\mathcal{T} \neq 0$.
+Thus there exists $u = \mathrm{rep}_p(x) \in (\Z/m\Z)^\times$ with $\mathrm{par}_m(u + m/p) \neq \mathrm{par}_m(u)$, even though $u$ and $u + m/p$ have the same reduction modulo $p^{c+n}$.
+By finite Fourier inversion on $\Z/p^{n+1}\Z$ together with the unit-chart bijection $(\Z/m\Z)^\times \cong \{\pm 1\} \times \Z/p^{n+1}\Z$ (via $g = 1 + p^c$ for $p \in \{2, 3\}$), vanishing of $\widehat{F}_{n+1}(v)$ for all units $v \in (\Z/p^{n+1}\Z)^\times$ would force $F_{n+1}$---and hence $\mathrm{par}_m$ on units---to factor through reduction modulo $p^{c+n}$, contradicting $\mathrm{par}_m(u + m/p) \neq \mathrm{par}_m(u)$.
+\end{proof}
+
+\section{Period-Free \texorpdfstring{$\Gamma_0(N)$}{Gamma0(N)} Lifting, Valuation-Ring Kernel, and Embeddings}\label{sec:period-free}
+
+We next construct the bounded pair $V \in \Cp\llbracket X \rrbracket^2$ and establish its uniqueness, Fricke reciprocity, nonvanishing, and $\Cp$-linear independence \emph{without} assuming Manin--Shimura period rationality.
+
+\subsection{Hecke \texorpdfstring{$T_p$}{Tp} Distribution Relation and Finite \texorpdfstring{$\Gamma_0(N)$}{Gamma0(N)} Period Span}
+
+Suppose the coefficients $\widetilde{a}_n = a_{n+1}(f)/(n+1)$ satisfy the good-prime Hecke $T_p$ recurrence with integer eigenvalue $A \in \Z$: writing $\mathrm{pad}(\widetilde{a})_0 := 0$ and $\mathrm{pad}(\widetilde{a})_{n+1} := \widetilde{a}_n$,
+\begin{equation}\label{eq:hecke-tp}
+  p\,\mathrm{pad}(\widetilde{a})_{pk} = A\,\mathrm{pad}(\widetilde{a})_k - \mathbf{1}_{p \mid k}\,\mathrm{pad}(\widetilde{a})_{k/p} \qquad (\forall k \ge 0).
+\end{equation}
+For $n \ge 0$, $x \in \Z/p^{n+1}\Z$, and $y \in \Z/p\Z$, write $\mathrm{up}(x, y) := \bar{x} + p^{n+1} \bar{y} \in \Z/p^{n+2}\Z$ and let $\mathrm{down} : \Z/p^{n+1}\Z \to \Z/p^n\Z$ be reduction.
+With $m_k := p^{c+k}$, summing $\mathcal{E}(\widetilde{a}, r_{m_{n+2}}, \cdot)$ over any $p$-element fiber of the reduction $(\Z/m_{n+2}\Z)^\times \to (\Z/m_{n+1}\Z)^\times$ cancels every index $p \nmid k$ and uses $r_{m_{n+2}}^p = r_{m_{n+1}}$ together with~\eqref{eq:hecke-tp} to yield the additive distribution relation on $\mathcal{E}$.
+Because both the unit-chart map $x \mapsto g^{\bar{x}} \bmod m_k$ and Fricke inversion $u \mapsto B_{m_k} u^{-1}$ commute with reduction and map $p$-element fibers bijectively onto $p$-element fibers, the same relation transfers to $F_n(x)$:
+\[
+  \sum_{y \in \Z/p\Z} F_{n+2}(\mathrm{up}(x, y)) = A\, F_{n+1}(x) - F_n(\mathrm{down}(x)) \qquad (\forall n \ge 0,\, x \in \Z/p^{n+1}\Z).
+\]
+
+\begin{proposition}[Finite $\Gamma_0(N)$ Period Span]\label{prop:finite-span}
+Under the hypotheses of Lemma~\ref{lem:fricke-split} with $p \nmid N$ and $g = 1 + p^c$, there exists a finite subset $S \subset \C$ such that $F_n(x) \in \mathrm{Span}_\Z(S)$ for \emph{all} $n \ge 0$ and all $x \in \Z/p^n\Z$.
+\end{proposition}
+
+\begin{proof}
+Define the holomorphic primitive $P_f(z) := \sum_{n=0}^{\infty} \widetilde{a}_n e^{2\pi i (n+1) z}$ on $\HH$, so $P_f'(z) = 2\pi i f(z)$.
+For each $\gamma \in \Gamma_0(N)$, weight-$2$ modularity implies $\frac{d}{dz}(P_f(\gamma z) - P_f(z)) = 0$ on the connected domain $\HH$, so $\mathrm{per}_f(\gamma) := P_f(\gamma \cdot i) - P_f(i)$ is independent of the basepoint $i \in \HH$ and defines a group homomorphism $\mathrm{per}_f : \Gamma_0(N) \to (\C, +)$.
+Similarly,~\eqref{eq:fricke} implies that $\mathrm{off}_f := P_f(W_N(z)) + w P_f(z)$ is independent of $z \in \HH$.
+Because $\SL_2(\Z)$ is finitely generated and $[\SL_2(\Z) : \Gamma_0(N)] < \infty$, Schreier's lemma gives a finite generating set $\mathcal{G} \subset \Gamma_0(N)$.
+Set $S := \{\mathrm{off}_f\} \cup \mathrm{per}_f(\mathcal{G})$.
+For every $m = p^{c+n}$ and $u \in (\Z/m\Z)^\times$, the matrix $\gamma \in \Gamma_0(N)$ from Lemma~\ref{lem:fricke-split} satisfies $\gamma \cdot W_N(z_v(\kappa_N/m)) = z_u(\kappa_N/m)$ and therefore
+\[
+  \mathrm{raw}_m(u) = P_f(z_u(\kappa_N/m)) + w P_f(z_v(\kappa_N/m)) = \mathrm{per}_f(\gamma) + \mathrm{off}_f \in \mathrm{Span}_\Z(S).
+\]
+Since $e \in \{\pm 1\}$, every $F_n(x) = \mathrm{raw}_{m_n}(g^{\bar{x}}) + e\,\mathrm{raw}_{m_n}(-g^{\bar{x}})$ lies in $\mathrm{Span}_\Z(S)$.
+\end{proof}
+
+\subsection{Period-Free Lifting into \texorpdfstring{$\Op\llbracket X \rrbracket^2$}{O\_Cp[[X]]\textasciicircum 2} and Fricke Reflection Coherence}
+
+Let $\Op := \{z \in \Cp : |z|_p \le 1\}$ be the valuation subring of $\Cp$.
+Notice that $\Op$ is an integral domain of characteristic zero containing $\Zp$, with $\bigcap_{d \ge 0} p^d \Op = \{0\}$.
+
+\begin{theorem}[Period-Free Signed Existence, Uniqueness, and $\Cp$-Linear Independence on $S_2(\Gamma_0(N))$]\label{thm:cusp-signed}
+Let $p \in \{2, 3\}$ with $c = c(p)$, $g = 1 + p^c$, $N \ge 1$ with $p \nmid N$, $w, e \in \{1, -1\}$, $f \in S_2(\Gamma_0(N))$ satisfying~\eqref{eq:fricke}, $\mathrm{Coeff}(\widetilde{a}, L)$, and~\eqref{eq:hecke-tp} with $A \in p\Z \setminus \{0\}$.
+For every ring homomorphism $\iota : \C \to \Cp$, there exists a unique uniformly bounded pair $V = (V^\sharp, V^\flat) \in \Cp\llbracket X \rrbracket^2$ satisfying~\eqref{eq:uncompleted-interp} for $(F, \iota, A)$; moreover, $V^\sharp \neq 0$, $V^\flat \neq 0$, and $c_1 V^\sharp + c_2 V^\flat \neq 0$ for all $(c_1, c_2) \in \Cp^2 \setminus \{(0, 0)\}$.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:finite-span}, the image of $F$ lies in a finitely generated free $\Z$-submodule $M = \mathrm{Span}_\Z(S) \subset \C$ of finite rank $k$.
+Choosing a $\Z$-basis $(t_1, \dots, t_k)$ of $M$, write $F_n(x) = \sum_{j=1}^k b_j(n, x)\, t_j$ with $b_j(n, x) \in \Z \subset \Zp$.
+By linear independence of the basis, each coordinate table $b_j$ inherits the Hecke distribution relation with eigenvalue $A$, so its group-ring elements $P_j(n) := \sum_{x \in \Z/p^n\Z} b_j(n, x)(1+X)^{\bar{x}} \in \Zp\llbracket X \rrbracket$ form a queue for $(p, A)$ over $\Zp$.
+By Proposition~\ref{prop:queue-lift}(b), each $P_j$ lifts to a pair $W_j \in \Zp\llbracket X \rrbracket^2$.
+Choosing $d \in \Cp^\times$ with $|d \cdot \iota(t_j)|_p \le 1$ for all $1 \le j \le k$ (setting $d := \iota(t_{j_0})^{-1}$ where $|\iota(t_{j_0})|_p$ is maximal, or $d = 1$ if all $\iota(t_j) = 0$), let $u_j := d\,\iota(t_j) \in \Op$ and form the integral combination
+\[
+  U := \sum_{j=1}^k u_j\, (-W_j) \in \Op\llbracket X \rrbracket^2, \qquad
+  V := d^{-1} U \in \Cp\llbracket X \rrbracket^2.
+\]
+By~\eqref{eq:product-walk}, $V$ is uniformly bounded (by $|d^{-1}|_p$), and at every primitive root $z = \iota(e^{2\pi i v/p^{m+1}})$, $P_{m+1}^{(1)}(z-1) = d^{-1}\sum_j u_j \sum_x b_j(m+1, x) z^{\bar{x}} = \iota(\widehat{F}_{m+1}(v))$, while $P_{m+1}^{(2)}(z-1) = \Phi_{m+1}(z) P_m^{(1)}(z-1) = 0$.
+Thus $V$ satisfies~\eqref{eq:uncompleted-interp}.
+
+For \emph{uniqueness}, any two uniformly bounded pairs $V_1, V_2$ satisfying~\eqref{eq:uncompleted-interp} can be scaled by a common power $d = p^r$ into $\Op\llbracket X \rrbracket^2$, and their difference $D \in \Op\llbracket X \rrbracket^2$ satisfies $\mathrm{walk}_{m+1}(D)_2(z - 1) = 0$ at every primitive $p^{m+1}$-th root of unity $z \in \Cp$.
+By induction along the step recurrence, $\mathrm{walk}_n(D)_2(y - 1) = 0$ for every $p^n$-th root of unity $y \neq 1$, and Weierstrass root division over $\Op$ (\code{BoundedKernel.factor}) implies $\mathrm{geom}(p^n, 1) \mid \mathrm{walk}_n(D)_2$, i.e., $\mathrm{System}(p, A, 0, D)$.
+If $D \neq (0, 0)$, stripping $X^r$ and applying~\eqref{eq:jet-zero} yields the contradiction $[X^0]0 = 1$.
+Hence $D = (0, 0)$ and $V_1 = V_2$.
+
+For \emph{Fricke reflection coherence}, at any truncation level $M$, the unit-chart bijection $(\Z/p^{c+M}\Z)^\times = \{\pm g^x\}$ writes $B_{p^{c+M}} = (-N)^{-1} = \pm g^k$ for some $k \in \N$.
+From the symmetry $\mathrm{par}_{m_n}(B_{m_n} u^{-1}) = w\,\mathrm{par}_{m_n}(u)$ and $\mathrm{par}_{m_n}(-u) = e\,\mathrm{par}_{m_n}(u)$, we obtain $F_n(k - x) = \mu F_n(x)$ for all $n \le M$ with $\mu \in \{w, we\} \subset \{\pm 1\}$, and therefore
+\[
+  \widehat{F}_{n+1}(v) = \mu\, e^{2\pi i k v / p^{n+1}}\, \widehat{F}_{n+1}(-v) \qquad (\forall n < M,\; v \in (\Z/p^{n+1}\Z)^\times).
+\]
+The element $\mu(1+X)^k \in \Zp\llbracket X \rrbracket$ satisfies this identity up to level $M$; by compactness of $\Zp\llbracket X \rrbracket$, the closed sets of multipliers agreeing up to level $M$ have a common element $u \in \Zp\llbracket X \rrbracket$ satisfying $\iota(\widehat{F}_{n+1}(v)) = u(z - 1)\,\iota(\widehat{F}_{n+1}(-v))$ for all $n \ge 0$ and all units $v$.
+Transferring to $U \in \Op\llbracket X \rrbracket^2$ and propagating across all $p^n$-th roots of unity $y \neq 1$ yields $\mathrm{System}(p, A, u, U)$ over $\Op$.
+
+By Theorem~\ref{thm:nonvanishing}, there exist arbitrarily high layers $n+1$ and units $v$ with $\widehat{F}_{n+1}(v) \neq 0$, which forces $U \neq (0, 0)$.
+Finally, applying Theorem~\ref{thm:four-jet} and Corollary~\ref{cor:lin-indep} to $(S, a, u, w) = (\Op, A, u, U)$ (with $\ell(p, A) \neq 0$ and $\mathrm{defect}(p, A) \neq 0$ verified in $\Zp \hookrightarrow \Op$) yields both $U_1 \neq 0, U_2 \neq 0$ and $c_1 V^\sharp + c_2 V^\flat \neq 0$ for all $(c_1, c_2) \in \Cp^2 \setminus \{(0, 0)\}$.
+\end{proof}
+
+\begin{proposition}[Unconditional Existence of Embeddings $\C \hookrightarrow \Cp$]\label{prop:emb}
+For every prime $p$, $\mathrm{Hom}_{\mathrm{ring}}(\C, \Cp) \neq \emptyset$.
+\end{proposition}
+
+\begin{proof}
+The map $\{0, 1\}^{\N} \to \Zp \hookrightarrow \Cp$ given by $(g_n) \mapsto \sum_{n=0}^{\infty} g_n p^n$ is injective, so $\mathfrak{c} = |\C| \le |\Cp|$.
+Since both $\C$ and $\Cp$ are algebraically closed fields of characteristic zero and cardinality $\ge \mathfrak{c} > \aleph_0$, their transcendence bases $s, t$ over $\Q$ satisfy $|s| = |\C| \le |\Cp| = |t|$.
+Any injection $s \hookrightarrow t$ induces a $\Q$-algebra embedding $\Q(s) \hookrightarrow \Q(t) \subset \Cp$, which extends across the algebraic extension $\C/\Q(s)$ into the algebraically closed field $\Cp$.
+\end{proof}
+
+\section{DVR Euler-Factor Bridge and Proof of Theorem~\ref{thm:main}}\label{sec:bridge}
+
+It remains to connect Mathlib's global arithmetic function $a_n(W)$ (\code{W.LFunction n}) for $W/\Q$ to the growth condition $\mathrm{Coeff}(\widetilde{a}, 8^{256})$ and the good-prime Hecke recurrence~\eqref{eq:hecke-tp}.
+
+Mathlib defines \code{W.LFunction} over the Dedekind domain $\mathcal{O}_\Q$ via completions at height-one primes $v \in \mathrm{Spec}(\mathcal{O}_\Q)$, whereas our reduction invariants $a_p(W)$ and \code{HasGoodReductionAt} use Mathlib's $\Zp$ and $\Qp$.
+In \code{EllipticModularLFunctionBridge.lean}, we construct explicit ring isomorphisms between the completion $\mathcal{O}_{\Q, v}$ and $\Zp$ (and their fraction fields) for every prime $p$, prove DVR transport of Weierstrass integrality, minimal models, reduction types, and local Euler factors, and thereby prove (\code{WeierstrassSigned.local\us product}):
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item $a_n(W)$ is multiplicative: $a_n(W) = \prod_{q^k \parallel n} a_{q^k}(W)$ for all $n \ge 1$;
+  \item at every prime $q$ of good reduction, the sequence $u_k := a_{q^k}(W)$ satisfies the linear recurrence $u_0 = 1$, $u_1 = a_q(W)$, $u_{k+2} = a_q(W) u_{k+1} - q u_k$;
+  \item at every prime $q$ of bad reduction, $u_k = \epsilon^k$ with $\epsilon \in \{-1, 0, 1\}$.
+\end{enumerate}
+
+\begin{lemma}[Uniform Hasse-Driven Growth Bound and Good-Prime Hecke Recurrence]\label{lem:euler-bounds}
+For every elliptic curve $W/\Q$:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.2em]
+  \item For every integer $n \ge 1$, $|a_n(W)|^8 \le (8^{256})^8\, n^5$.
+  Consequently, $\widetilde{a}_n := a_{n+1}(W)/(n+1)$ satisfies $\mathrm{Coeff}(\widetilde{a}, 8^{256})$.
+  \item If $W$ has good reduction at a prime $p$, then $\widetilde{a}$ satisfies the Hecke $T_p$ recurrence~\eqref{eq:hecke-tp} with $A = a_p(W)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), consider any integer sequence $u_k$ with $u_0 = 1$, $u_1 = a$, $u_{k+2} = a u_{k+1} - q u_k$ where $a^2 \le 4q$ (which holds at every good prime $q$ by Theorem~\ref{thm:hasse}).
+Induction on $k$ establishes the exact energy identity
+\[
+  u_{k+1}^2 - a u_{k+1} u_k + q u_k^2 = q^{k+1},
+\]
+so $(2 u_{k+1} - a u_k)^2 = 4 q^{k+1} - (4q - a^2) u_k^2 \le 4 q^{k+1}$ and $|2 u_{k+1} - a u_k| \le 2 q^{(k+1)/2}$.
+Since $|a| \le 2 q^{1/2}$, induction yields $2|u_{k+1}| \le |2 u_{k+1} - a u_k| + |a||u_k| \le 2 q^{(k+1)/2} + 2 q^{1/2}(k+1)q^{k/2} = 2(k+2)q^{(k+1)/2}$, i.e., $|u_k| \le (k+1) q^{k/2}$ for all $k \ge 0$.
+At bad primes, $|a_{q^k}(W)| \le 1 \le (k+1) q^{k/2}$ trivially.
+Hence for every prime $q$ and $k \ge 0$, $|a_{q^k}(W)|^8 \le (k+1)^8 q^{4k}$.
+Since $(k+1)^8 \le q^k$ whenever $q \ge 256$ (for $k = 0$: $1 \le 1$; for $k \ge 1$: $(k+1)^8 \le 256^k \le q^k$), and $(k+1)^8 \le 8^8 \cdot 2^k \le 8^8 q^k$ for all $q \ge 2$ and $k \ge 0$, setting $\omega(q) := 8$ for $q < 256$ and $\omega(q) := 1$ for $q \ge 256$ gives $|a_{q^k}(W)|^8 \le \omega(q)^8 (q^k)^5$ at every prime power $q^k$.
+Multiplying over the prime factorization of $n$ gives
+\[
+  |a_n(W)|^8 \le \left(\prod_{q \mid n} \omega(q)\right)^8 n^5 \le (8^{256})^8 n^5.
+\]
+Dividing by $(n+1)^8$ gives $|\widetilde{a}_n|^8 (n+1)^3 \le (8^{256})^8$, and $\widetilde{a}_0 = a_1(W) = 1$, establishing $\mathrm{Coeff}(\widetilde{a}, 8^{256})$.
+
+For (b), write $n = p^e m$ with $p \nmid m$.
+Multiplicativity and the good-prime recurrence $a_{p^{e+1}}(W) = a_p(W) a_{p^e}(W) - \mathbf{1}_{e \ge 1}\, p\, a_{p^{e-1}}(W)$ give $a_{pn}(W) = a_p(W) a_n(W) - \mathbf{1}_{p \mid n}\, p\, a_{n/p}(W)$ for all $n \ge 1$.
+Dividing by $n$ yields~\eqref{eq:hecke-tp} for $\widetilde{a}_n = a_{n+1}(W)/(n+1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Parts (i), (ii), and (iii) follow immediately from Proposition~\ref{prop:emb} and Corollary~\ref{cor:trace-class}.
+For parts (iv) and (v), the hypothesis $\mathrm{coeff}_j(f) = a_j(W)$ for all $j \ge 1$ identifies $\widetilde{a}_n = \mathrm{coeff}_{n+1}(f)/(n+1)$ with $a_{n+1}(W)/(n+1)$, so Lemma~\ref{lem:euler-bounds} yields both $\mathrm{Coeff}(\widetilde{a}, 8^{256})$ and the Hecke $T_p$ recurrence~\eqref{eq:hecke-tp} with $A = a_p(W) \in p\Z \setminus \{0\}$.
+Since $p \in \{2, 3\}$ by (ii), applying Theorem~\ref{thm:cusp-signed} with $c = c(p)$, $g = 1 + p^c$, and $e = \mathrm{tame}(\eta) \in \{1, -1\}$ yields existence, uniqueness, simultaneous nonvanishing, and $\Cp$-linear independence of $V = (V^\sharp, V^\flat)$, while Proposition~\ref{prop:two-way} supplies the two-way rigid-analytic equivalence~\eqref{eq:uncompleted-interp} $\iff$~\eqref{eq:rigid-interp}.
+\end{proof}
+
+\section{Formal Verification in Lean~4 and Scope Boundary}\label{sec:formalization}
+
+The entire proof of Theorem~\ref{thm:main} (and all numbered results in Sections~\ref{sec:hasse}--\ref{sec:bridge}) is formalized and machine-checked in Lean~4 (\code{leanprover/\allowbreak lean4:v4.35.0}) across $7$ implementation modules ($10{,}197$ lines) under \code{TruthMines/\allowbreak SprungChromaticConjectures/} together with the $9$-line root import file \code{TruthMines/\allowbreak SprungChromaticConjectures\dotb lean} ($8$ files, $10{,}206$ lines total) at pinned commit \nolinkurl{04792b881686aa598df7ebfbc1d705f64ffdbf54}.
+Running \code{lake build TruthMines\dotb SprungChromaticConjectures\dotb Main} succeeds with zero errors, zero \code{sorry}, zero \code{native\us decide}, and zero external proof certificates.
+Running \code{\#print axioms TruthMines\dotb SprungChromaticConjectures\dotb headline\us elliptic\us sprung\us 6\us 15} reports exclusively the three standard Lean~4 axioms:
+\begin{center}
+  \code{[propext, Classical.choice, Quot.sound]}.
+\end{center}
+Note that while \code{headline\us elliptic\us sprung\us 6\us 15} packages the two-way rigid-analytic equivalence for the constructed unique pair $V$, the universal equivalence for arbitrary pairs $V \in \Cp\llbracket X \rrbracket^2$ (Proposition~\ref{prop:two-way}) is separately proved in \code{rigid\us sprungLogMatrix\us bounded\us interpolation\us iff}.
+The declaration name \code{headline\us elliptic\us sprung\us 6\us 15} and docstring comments in pinned \code{Main\dotb lean} referencing Conjecture~6.15 are unverified prose annotations outside the Lean kernel; the kernel-checked theorem statement is precisely Theorem~\ref{thm:main}.
+Table~\ref{tab:lean-map} records the correspondence between the mathematical results in this paper and the verified Lean~4 declarations.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean~4 Module} & \textbf{Verified Declaration} \\
+\midrule
+Theorem~\ref{thm:hasse} & \code{EllipticCurveAndHasse\dotb lean} & \code{hasse\us bound\us finiteField} \\
+Corollary~\ref{cor:trace-class} & \code{EllipticCurveAndHasse\dotb lean}, \code{EllipticModularLFunctionBridge\dotb lean} & \code{apTrace\us sq\us lt\us four\us mul\us prime}, \code{nonzero\us supersingular\us trace\us classification}, \code{WeierstrassSigned\dotb tameDelta\us eq\us one\us or\us neg\us one} \\
+Theorem~\ref{thm:conv-4-4} & \code{SprungLogarithmAndInterpolation\dotb lean} & \code{summable\us sprungH0Approx\us diff}, \code{sprungLogMatrix}, \code{evalDisc\us sprungH0Matrix\us of\us pow\us eq\us one} \\
+Proposition~\ref{prop:queue-lift} & \code{ReciprocalQueueAndInterpolant\dotb lean} & \code{SignedReciprocity\dotb finite\us lift}, \code{SignedReciprocity\dotb lift\us exists} \\
+Lemma~\ref{lem:recover} \& \S\ref{sec:four-jet} & \code{ReciprocalQueueAndInterpolant\dotb lean} & \code{SignedReciprocity\dotb recover}, \code{SignedReciprocity\dotb system\us jet}, \code{SignedReciprocity\dotb both\us signed} \\
+Theorem~\ref{thm:four-jet} \& Cor.~\ref{cor:lin-indep} & \code{ReciprocalQueueAndInterpolant\dotb lean} & \code{SignedReciprocity\dotb Cubic\dotb four\us general}, \code{SignedReciprocity\dotb Cubic\dotb defect\us ne}, \code{SignedReciprocity\dotb Cubic\dotb ell\us ne}, \code{SignedReciprocity\dotb Cubic\dotb RankTwo\dotb linear\us ne\us zero} \\
+Lemma~\ref{lem:fricke-split}--\ref{lem:kloosterman}, Thm.~\ref{thm:nonvanishing} & \code{CuspFormNonvanishing\dotb lean} & \code{FrickeForms\dotb derived}, \code{FrickeForms\dotb from\us vertical}, \code{FrickeForms\dotb split\us cusp}, \code{SplitSymbol\dotb oscillation}, \code{FrickeForms\dotb primitive\us nonvanishing} \\
+Prop.~\ref{prop:finite-span} \& Thm.~\ref{thm:cusp-signed} & \code{CuspFormSignedExistence\dotb lean} & \code{SymbolPeriods\dotb finite\us span}, \code{CuspSigned\dotb signed\us with\us cubic} \\
+Prop.~\ref{prop:two-way} \& Prop.~\ref{prop:emb} & \code{CuspFormSignedExistence\dotb lean} & \code{rigid\us sprungLogMatrix\us bounded\us interpolation\us iff}, \code{exists\us complex\us to\us padicComplex\us ringHom} \\
+Lemma~\ref{lem:euler-bounds} & \code{EllipticModularLFunctionBridge\dotb lean} & \code{WeierstrassSigned\dotb local\us product}, \code{EulerBounds\dotb bound}, \code{EulerBounds\dotb relation} \\
+Theorem~\ref{thm:main} & \code{Main\dotb lean} & \code{headline\us elliptic\us sprung\us 6\us 15} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between mathematical results and machine-checked Lean~4 declarations (all under namespace \code{TruthMines\dotb SprungChromaticConjectures}).}\label{tab:lean-map}
+\end{table}
+
+\paragraph{Explicit Scope and Unformalized External Bridges.}
+For clarity, we state precisely what lies inside and outside the Lean~4 verification boundary:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Machine-checked in Lean~4:} Theorem~\ref{thm:main} and every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:hasse}--\ref{sec:bridge}, starting directly from Mathlib's \code{WeierstrassCurve} $\Q$, \code{W.LFunction}, and \code{CuspForm (Gamma0 N) 2}, with zero custom attachment structure, zero assumed period rationality, zero assumed Fourier-growth or Hecke relation, and zero assumed cyclotomic nonvanishing.
+  \item \emph{External classical modularity input:} Theorem~\ref{thm:main} takes the existence of a Fricke weight-$2$ cusp form $f \in S_2(\Gamma_0(N))$ matching \code{W.LFunction} as an explicit hypothesis; for elliptic curves over $\Q$ this is provided by Wiles~\cite{Wiles1995} and Breuil--Conrad--Diamond--Taylor~\cite{BCDT2001}.
+  \item \emph{Unformalized Remark~\ref{rem:sprung-bridge} and arithmetic Iwasawa theory:} The informal bridge in Remark~\ref{rem:sprung-bridge}---namely the $x \to 0^+$ limit identifying $\mathrm{raw}_M(a)$ with the cusp-form Mellin integral, the Birch--Stevens Gau\ss-sum computation for twisted $L$-values, Manin--Shimura period rationality~\cite{Manin1972,Shimura1976}, and the identification of the rescaled pair with Sprung's period-normalized pair $(L_p^\sharp, L_p^\flat)$ via~\cite[Theorem~6.2 and Proposition~6.5]{Sprung2012}---is not formalized in Lean~4 and has not been verified by a human. Likewise, Kato's global Euler system, Coleman maps on local Iwasawa cohomology, and the algebraic $\Lambda$-cotorsion of chromatic Selmer groups (\cite[Conjecture~7.15]{Sprung2012}, as well as the downstream Selmer consequences in~\cite[Theorem~7.16]{Sprung2012}, \cite[Theorem~1.2]{LeiSujatha2021}, and~\cite[Proposition~2.26]{Adachi2026}) are not formalized in this repository.
+\end{itemize}
+
+\FloatBarrier
+\bibliographystyle{plain}
+{\raggedright
+\bibliography{references}
+}
+
+\end{document}

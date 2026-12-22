@@ -36,7 +36,18 @@ private def frontTripleTriangleSixSqs : Quad (List SqNat) := ⟨[⟨69727, ⟨�
 
 private def frontTripleTriangleSixCols : List (Quad ℕ) := [⟨0, 1, 2, 3⟩, ⟨0, 2, 1, 3⟩, ⟨1, 0, 2, 3⟩, ⟨1, 2, 0, 3⟩, ⟨2, 0, 1, 3⟩, ⟨2, 1, 0, 3⟩]
 
-private def frontTripleTriangleSixReps : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩, ⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩, ⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩, ⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩, ⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩, ⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+private def frontTripleTriangleSixRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩]
+
+private def frontTripleTriangleSixRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩]
+
+private def frontTripleTriangleSixRepsPart3 : List RawPat := [⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩, ⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩, ⟨0, 0, 3, 3, 0, 0⟩]
+
+private def frontTripleTriangleSixRepsPart4 : List RawPat := [⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩, ⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩]
+
+private def frontTripleTriangleSixRepsPart5 : List RawPat := [⟨0, 1, 3, 2, 3, 3⟩, ⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩, ⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+
+private def frontTripleTriangleSixReps : List RawPat :=
+  frontTripleTriangleSixRepsPart1 ++ (frontTripleTriangleSixRepsPart2 ++ (frontTripleTriangleSixRepsPart3 ++ (frontTripleTriangleSixRepsPart4 ++ frontTripleTriangleSixRepsPart5)))
 
 private def frontTripleTriangleSixRepsTree : BinLookup RawPat := (.node (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 2⟩) (.leaf ⟨0, 0, 3, 3, 0, 3⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 2⟩) (.leaf ⟨0, 3, 3, 3, 3, 1⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 3⟩) (.leaf ⟨0, 1, 2, 3, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 2, 2⟩))) (.node (.node (.node (.leaf ⟨0, 0, 0, 3, 3, 3⟩) (.leaf ⟨0, 0, 3, 3, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 0, 0⟩)) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 3⟩) (.leaf ⟨0, 1, 3, 3, 1, 3⟩)) (.leaf ⟨0, 0, 3, 1, 2, 3⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 2, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 2⟩)) (.node (.leaf ⟨0, 0, 1, 2, 2, 3⟩) (.leaf ⟨3, 3, 3, 3, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 3⟩) (.leaf ⟨0, 1, 3, 3, 1, 0⟩)) (.leaf ⟨0, 0, 1, 3, 3, 3⟩))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 1⟩) (.leaf ⟨0, 1, 2, 2, 1, 3⟩)) (.leaf ⟨0, 0, 1, 3, 0, 3⟩)) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 0⟩) (.leaf ⟨0, 1, 3, 3, 3, 3⟩)) (.leaf ⟨0, 0, 3, 3, 0, 0⟩))))) (.node (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 1, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 1⟩)) (.node (.leaf ⟨0, 0, 1, 2, 1, 3⟩) (.leaf ⟨0, 3, 3, 3, 3, 3⟩))) (.node (.node (.leaf ⟨0, 0, 1, 1, 1, 2⟩) (.leaf ⟨0, 1, 3, 2, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 2, 3⟩))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 0⟩) (.leaf ⟨0, 1, 2, 2, 1, 0⟩)) (.leaf ⟨0, 0, 1, 3, 0, 2⟩)) (.node (.node (.leaf ⟨0, 0, 1, 1, 3, 3⟩) (.leaf ⟨0, 1, 3, 3, 2, 3⟩)) (.leaf ⟨0, 0, 3, 1, 3, 3⟩)))) (.node (.node (.node (.node (.leaf ⟨0, 0, 0, 1, 3, 3⟩) (.leaf ⟨0, 0, 3, 3, 1, 3⟩)) (.leaf ⟨0, 0, 1, 2, 3, 3⟩)) (.node (.node (.leaf ⟨0, 0, 1, 1, 2, 2⟩) (.leaf ⟨0, 1, 3, 3, 1, 2⟩)) (.leaf ⟨0, 0, 3, 1, 2, 2⟩))) (.node (.node (.node (.leaf ⟨0, 0, 1, 1, 0, 2⟩) (.leaf ⟨0, 1, 2, 2, 3, 3⟩)) (.leaf ⟨0, 0, 1, 3, 1, 3⟩)) (.node (.node (.leaf ⟨0, 0, 1, 2, 0, 3⟩) (.leaf ⟨0, 3, 3, 3, 3, 0⟩)) (.leaf ⟨0, 0, 3, 3, 0, 1⟩))))))
 
@@ -66,97 +77,76 @@ private theorem frontTripleTriangleSixProfilesOk :
     (85 + 85 + 85 + 317 - (557 - 1)) = true
   decide
 
-private def frontTripleTriangleSixRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩]
-
-private def frontTripleTriangleSixRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩]
-
-private def frontTripleTriangleSixRepsPart3 : List RawPat := [⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩]
-
-private def frontTripleTriangleSixRepsPart4 : List RawPat := [⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩]
-
-private def frontTripleTriangleSixRepsPart5 : List RawPat := [⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩]
-
-private def frontTripleTriangleSixRepsPart6 : List RawPat := [⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩]
-
-private def frontTripleTriangleSixRepsPart7 : List RawPat := [⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩]
-
-private def frontTripleTriangleSixRepsPart8 : List RawPat := [⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩]
-
-private def frontTripleTriangleSixRepsPart9 : List RawPat := [⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
-
-set_option maxHeartbeats 400000 in
 private theorem frontTripleTriangleSixOrbitsPart1Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart1 = true := by
-  decide
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart1 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem frontTripleTriangleSixOrbitsPart2Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart2 = true := by
-  decide
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart2 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem frontTripleTriangleSixOrbitsPart3Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart3 = true := by
-  decide
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart3 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem frontTripleTriangleSixOrbitsPart4Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart4 = true := by
-  decide
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart4 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
-set_option maxHeartbeats 400000 in
 private theorem frontTripleTriangleSixOrbitsPart5Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart5 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPart6Ok :
-    checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart6 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPart7Ok :
-    checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart7 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPart8Ok :
-    checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart8 = true := by
-  decide
-
-set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPart9Ok :
-    checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart9 = true := by
-  decide
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart5 = true :=
+  checkOrbitsFast_of_opt (by decide)
 
 private theorem frontTripleTriangleSixOrbitsOk :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixCert.sPos frontTripleTriangleSixCert.sNeg frontTripleTriangleSixCert.caps frontTripleTriangleSixCert.sqs
-      frontTripleTriangleSixCert.cols allRawVps frontTripleTriangleSixCert.reps = true := by
-  change checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-    frontTripleTriangleSixCols allRawVps frontTripleTriangleSixReps = true
-  have hSplit : frontTripleTriangleSixReps = ((((((((frontTripleTriangleSixRepsPart1 ++ frontTripleTriangleSixRepsPart2) ++ frontTripleTriangleSixRepsPart3) ++ frontTripleTriangleSixRepsPart4) ++ frontTripleTriangleSixRepsPart5) ++ frontTripleTriangleSixRepsPart6) ++ frontTripleTriangleSixRepsPart7) ++ frontTripleTriangleSixRepsPart8) ++ frontTripleTriangleSixRepsPart9) := rfl
-  rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append frontTripleTriangleSixOrbitsPart1Ok frontTripleTriangleSixOrbitsPart2Ok) frontTripleTriangleSixOrbitsPart3Ok) frontTripleTriangleSixOrbitsPart4Ok) frontTripleTriangleSixOrbitsPart5Ok) frontTripleTriangleSixOrbitsPart6Ok) frontTripleTriangleSixOrbitsPart7Ok) frontTripleTriangleSixOrbitsPart8Ok) frontTripleTriangleSixOrbitsPart9Ok)
+      frontTripleTriangleSixCert.cols allRawVps frontTripleTriangleSixCert.reps = true :=
+  checkOrbitsFast_append frontTripleTriangleSixOrbitsPart1Ok (checkOrbitsFast_append frontTripleTriangleSixOrbitsPart2Ok (checkOrbitsFast_append frontTripleTriangleSixOrbitsPart3Ok (checkOrbitsFast_append frontTripleTriangleSixOrbitsPart4Ok (frontTripleTriangleSixOrbitsPart5Ok))))
 
-set_option maxHeartbeats 1200000 in
+private theorem frontTripleTriangleSixWitness0aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 0 0 1
+      frontTripleTriangleSixWitGrid.b0.b0 frontTripleTriangleSixWitGrid.b0.b1 = true := by decide
+
+private theorem frontTripleTriangleSixWitness0bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 0 2 3
+      frontTripleTriangleSixWitGrid.b0.b2 frontTripleTriangleSixWitGrid.b0.b3 = true := by decide
+
+private theorem frontTripleTriangleSixWitness1aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 1 0 1
+      frontTripleTriangleSixWitGrid.b1.b0 frontTripleTriangleSixWitGrid.b1.b1 = true := by decide
+
+private theorem frontTripleTriangleSixWitness1bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 1 2 3
+      frontTripleTriangleSixWitGrid.b1.b2 frontTripleTriangleSixWitGrid.b1.b3 = true := by decide
+
+private theorem frontTripleTriangleSixWitness2aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 2 0 1
+      frontTripleTriangleSixWitGrid.b2.b0 frontTripleTriangleSixWitGrid.b2.b1 = true := by decide
+
+private theorem frontTripleTriangleSixWitness2bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 2 2 3
+      frontTripleTriangleSixWitGrid.b2.b2 frontTripleTriangleSixWitGrid.b2.b3 = true := by decide
+
+private theorem frontTripleTriangleSixWitness3aOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 3 0 1
+      frontTripleTriangleSixWitGrid.b3.b0 frontTripleTriangleSixWitGrid.b3.b1 = true := by decide
+
+private theorem frontTripleTriangleSixWitness3bOk :
+    checkWitnessHalfSlice4 3 3 3 6 51 6 frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree 3 2 3
+      frontTripleTriangleSixWitGrid.b3.b2 frontTripleTriangleSixWitGrid.b3.b3 = true := by decide
+
 private theorem frontTripleTriangleSixWitnessOk :
     checkAllPatsQuad frontTripleTriangleSixTarget frontTripleTriangleSixCert.reps.length frontTripleTriangleSixCert.cols.length
-      frontTripleTriangleSixCert.repsTree frontTripleTriangleSixCert.colsTree allRawVpsTree frontTripleTriangleSixCert.witGrid = true := by
-  have hlenR : frontTripleTriangleSixCert.reps.length = 51 := rfl
-  have hlenC : frontTripleTriangleSixCert.cols.length = 6 := rfl
-  rw [hlenR, hlenC]
-  change checkAllPatsQuad frontTripleTriangleSixTarget 51 6
-    frontTripleTriangleSixRepsTree frontTripleTriangleSixColsTree allRawVpsTree frontTripleTriangleSixWitGrid = true
-  decide
+      frontTripleTriangleSixCert.repsTree frontTripleTriangleSixCert.colsTree allRawVpsTree frontTripleTriangleSixCert.witGrid = true :=
+  checkAllPatsQuad_four_of_halfSlices
+    frontTripleTriangleSixWitness0aOk frontTripleTriangleSixWitness0bOk
+    frontTripleTriangleSixWitness1aOk frontTripleTriangleSixWitness1bOk
+    frontTripleTriangleSixWitness2aOk frontTripleTriangleSixWitness2bOk
+    frontTripleTriangleSixWitness3aOk frontTripleTriangleSixWitness3bOk
 
 /-- `R(3, 3, 3, 6) ≤ 557` under the frontier hypotheses. -/
 theorem ramsey_three_triangles_six_clique_frontier (hFront : FrontierRamseyHypotheses) :

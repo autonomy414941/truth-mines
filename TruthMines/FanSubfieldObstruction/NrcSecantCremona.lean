@@ -37,8 +37,28 @@ private def residual (φ : F9 →+* K) (t : K) (p : Fin 10) := φ (origin p) + t
 private def x (j : Fin 5) := weights 0 5 j / weights 0 6 j
 private def y (j : Fin 5) := weights 0 5 j / weights 0 7 j
 
-private theorem weights_distinct : x 0 ≠ x 1 := by decide +kernel
-private theorem weights_sum : ∀ j : Fin 5, y j = -1 - x j := by decide +kernel
+private theorem origin_eq (p : Fin 10) : origin p = f9OfNat (Data.slopes (2 * p.val) % 9) := by
+  simpa [origin] using slope_eq_f9OfNat 0 p false
+
+private theorem tangent_eq (p : Fin 10) : tangent p = f9OfNat (Data.slopes (2 * p.val + 1) % 9) := by
+  simpa [tangent] using slope_eq_f9OfNat 0 p true
+
+private theorem x_eq (j : Fin 5) :
+    x j = f9OfNat (f9Mul (weightsCode 0 5 j.val) (f9Inv (weightsCode 0 6 j.val))) := by
+  simp only [x, div_eq_mul_inv, weights_eq_f9OfNat, f9OfNat_inv, f9OfNat_mul]; rfl
+
+private theorem y_eq (j : Fin 5) :
+    y j = f9OfNat (f9Mul (weightsCode 0 5 j.val) (f9Inv (weightsCode 0 7 j.val))) := by
+  simp only [y, div_eq_mul_inv, weights_eq_f9OfNat, f9OfNat_inv, f9OfNat_mul]; rfl
+
+private theorem weights_distinct : x 0 ≠ x 1 := by
+  rw [x_eq, x_eq, ne_eq, f9OfNat_eq_iff]
+  decide
+
+private theorem weights_sum : ∀ j : Fin 5, y j = -1 - x j := by
+  intro j
+  rw [y_eq, x_eq, ← f9OfNat_one, f9OfNat_neg, f9OfNat_sub, f9OfNat_eq_iff]
+  fin_cases j <;> rfl
 
 private theorem expand_quadratic (a b c d e f t : K) :
     (a+t*b)*(c+t*d)+(a+t*b)*(e+t*f)+(c+t*d)*(e+t*f) =
@@ -46,16 +66,29 @@ private theorem expand_quadratic (a b c d e f t : K) :
 
 private def lead := tangent 5*tangent 6+tangent 5*tangent 7+tangent 6*tangent 7
 
+private theorem lead_eq : lead = f9OfNat (f9Add (f9Add
+    (f9Mul (Data.slopes 11 % 9) (Data.slopes 13 % 9))
+    (f9Mul (Data.slopes 11 % 9) (Data.slopes 15 % 9)))
+    (f9Mul (Data.slopes 13 % 9) (Data.slopes 15 % 9))) := by
+  simp only [lead, tangent_eq, f9OfNat_mul, f9OfNat_add]; rfl
+
 private theorem polynomial_eq (φ : F9 →+* K) (t : K) :
     residual φ t 5 * residual φ t 6 + residual φ t 5 * residual φ t 7 +
       residual φ t 6 * residual φ t 7 = φ lead * (t^2 - φ delta) := by
   unfold residual
   rw [expand_quadratic]
   simp only [← map_add, ← map_mul]
+  have hdelta : delta = f9OfNat 4 := rfl
   have hc : origin 5 * origin 6 + origin 5 * origin 7 + origin 6 * origin 7 =
-    -(lead * delta) := by decide +kernel
+    -(lead * delta) := by
+    rw [origin_eq, origin_eq, origin_eq, lead_eq, hdelta]
+    simp only [f9OfNat_mul, f9OfNat_add, f9OfNat_neg, f9OfNat_eq_iff]
+    rfl
   have hl : origin 5*tangent 6+tangent 5*origin 6+origin 5*tangent 7+
-    tangent 5*origin 7+origin 6*tangent 7+tangent 6*origin 7 = 0 := by decide +kernel
+    tangent 5*origin 7+origin 6*tangent 7+tangent 6*origin 7 = 0 := by
+    rw [origin_eq, origin_eq, origin_eq, tangent_eq, tangent_eq, tangent_eq, ← f9OfNat_zero]
+    simp only [f9OfNat_mul, f9OfNat_add, f9OfNat_eq_iff]
+    rfl
   rw [hc,hl, map_zero, map_neg, map_mul]
   change _ = φ lead * (t^2 - φ delta)
   dsimp only [lead]
@@ -89,11 +122,16 @@ theorem pole_of_liesOnNRC (φ : F9 →+* K) (t : K) (ht : ∀ s, t ≠ φ s)
     rw [map_div₀,map_neg,eq_div_iff ((map_ne_zero φ).mpr hp)]
     change φ (origin p) + t * φ (tangent p) = 0 at e
     linear_combination e
-  field_simp [ne 6 (by decide +kernel),ne 7 (by decide +kernel)] at q
+  have ht6 : tangent 6 ≠ 0 := by
+    rw [tangent_eq, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff]; decide
+  have ht7 : tangent 7 ≠ 0 := by
+    rw [tangent_eq, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff]; decide
+  have hlead : lead ≠ 0 := by
+    rw [lead_eq, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff]; decide
+  field_simp [ne 6 ht6, ne 7 ht7] at q
   have z : φ lead * (t^2-φ delta) = 0 := by
     rw [← polynomial_eq]
     linear_combination q
-  exact sub_eq_zero.mp ((mul_eq_zero.mp z).resolve_left
-    ((map_ne_zero φ).mpr (show lead ≠ 0 by decide +kernel)))
+  exact sub_eq_zero.mp ((mul_eq_zero.mp z).resolve_left ((map_ne_zero φ).mpr hlead))
 
 end TruthMines.FanSubfieldObstruction.NrcSecant

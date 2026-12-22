@@ -11,14 +11,42 @@ open Matrix Finset TruthMines.ArcMatrix
 
 namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 
-private def firstParameter (r : Fin 2) (i : Fin 5) := decodeK9 (((orbitRep r)[i.val]!).1.val)
-private def secondParameter (r : Fin 2) (i : Fin 5) := decodeK9 (((orbitRep r)[i.val]!).2.val)
+private def firstParamCode (r : Fin 2) (i : Fin 5) : ℕ := ((orbitRep r)[i.val]!).1.val
+private def secondParamCode (r : Fin 2) (i : Fin 5) : ℕ := ((orbitRep r)[i.val]!).2.val
 
-set_option maxRecDepth 20000 in
+private def firstParameter (r : Fin 2) (i : Fin 5) := decodeK9 (firstParamCode r i)
+private def secondParameter (r : Fin 2) (i : Fin 5) := decodeK9 (secondParamCode r i)
+
+private def repMinorsOk (r : Fin 2) : Bool :=
+  masks4.all fun R =>
+    (List.finRange 8).all fun u =>
+      R.val.testBit u.val ||
+        (MinorExpr.evalCode9 (firstParamCode r) (secondParamCode r) (MinorExpr.formula R u) != 0)
+
+private theorem repMinorsOk_0 : repMinorsOk 0 = true := by decide
+private theorem repMinorsOk_1 : repMinorsOk 1 = true := by decide
+
 private theorem all_rep_minors : ∀ (r : Fin 2) (R : Fin 256) (u : Fin 8),
     (labelSet R.val).card = 4 → ¬ R.val.testBit u.val →
     MinorExpr.eval (firstParameter r) (secondParameter r) (MinorExpr.formula R u) ≠ 0 := by
-  decide +kernel
+  intro r R u hR hu
+  have hok : repMinorsOk r = true := by
+    fin_cases r
+    · exact repMinorsOk_0
+    · exact repMinorsOk_1
+  have hR' := List.all_eq_true.mp hok R ((mem_masks4_iff R).mpr hR)
+  have hu' := List.all_eq_true.mp hR' u (List.mem_finRange u)
+  simp only [hu, Bool.false_or, bne_iff_ne, ne_eq] at hu'
+  have ha : ∀ i, firstParamCode r i < 9 := fun i => ((orbitRep r)[i.val]!).1.isLt
+  have hb : ∀ i, secondParamCode r i < 9 := fun i => ((orbitRep r)[i.val]!).2.isLt
+  have hlt := MinorExpr.evalCode9_lt9 ha hb (MinorExpr.formula R u)
+  change MinorExpr.eval (fun i => decodeK9 (firstParamCode r i))
+    (fun i => decodeK9 (secondParamCode r i)) (MinorExpr.formula R u) ≠ 0
+  rw [← MinorExpr.decodeK9_evalCode9 ha hb]
+  intro hz
+  have h0 := congrArg encodeK9 hz
+  rw [encodeK9_decodeK9 ⟨_, hlt⟩] at h0
+  exact hu' (congrArg Fin.val h0)
 
 private theorem rep_minor_ne_zero (r : Fin 2) (C : Row 8 4) (u : Fin 8) (hu : u ∉ C.val) :
     minor (orbitFrame (orbitRep r)) C u ≠ 0 := by

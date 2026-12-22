@@ -50,6 +50,5 @@ theorem short_class_distance_split
       exact Quotient.sound L.le
     · exact L
 
-#print axioms short_class_distance_split
 end SWQuotient
 end TruthMines.FewDistances.LargeRatio

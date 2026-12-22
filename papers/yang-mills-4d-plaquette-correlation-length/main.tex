@@ -1,0 +1,729 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Weak-Coupling Axial Real-Trace Plaquette Decay-Rate Vanishing and Extended-Real Correlation-Length Divergence in Periodic 4D SU(N) Lattice Gauge Theory},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dotb}{.\allowbreak}
+\newcommand{\slb}{/\allowbreak}
+\newcommand{\code}[1]{{\footnotesize\texttt{#1}}}
+\newcommand{\id}[1]{{\footnotesize\nolinkurl{#1}}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Weak-Coupling Axial Real-Trace Plaquette Decay-Rate Vanishing\\
+and Extended-Real Correlation-Length Divergence in Periodic\\
+4D $SU(N)$ Lattice Gauge Theory}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This manuscript is released under the CC BY 4.0 license (\url{https://creativecommons.org/licenses/by/4.0/}). The transitive import closure of \id{TruthMines.YangMills4DPlaquetteCorrelationLength.Main} inside the repository consists of fifteen Lean~4 implementation modules ($26{,}649$ lines) under \url{https://github.com/tomato414941/truth-mines/tree/f491d4c0690b2e281b3271380c172e19f952c6b8/TruthMines/YangMills4DPlaquetteCorrelationLength} and five shared modules ($1{,}806$ lines) under \url{https://github.com/tomato414941/truth-mines/tree/f491d4c0690b2e281b3271380c172e19f952c6b8/TruthMines/Core/MeasureTheory/GaugeTheory} and \url{https://github.com/tomato414941/truth-mines/blob/f491d4c0690b2e281b3271380c172e19f952c6b8/TruthMines/Core/LinearAlgebra/Unitary.lean} (pinned at commit \nolinkurl{f491d4c0690b2e281b3271380c172e19f952c6b8}); all twenty modules carry no separate third-party headers, are governed by the repository's root MIT license, and import only Mathlib externally (additional files in those directories and unrelated packages in the repository's \code{lake-manifest.json} are outside this import closure). Every numbered theorem, proposition, lemma, and definition in Sections~\ref{sec:intro}--\ref{sec:assembly} is formally verified inside the Lean~4 kernel (\code{leanprover/lean4:v4.35.0}) with zero \code{sorry}, zero \code{admit}, zero \code{native\us decide}, zero external proof certificates, and only the three standard Lean axioms \code{\{propext, Classical.choice, Quot.sound\}}. See Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove an unconditional weak-coupling decay-rate vanishing and extended-real correlation-length divergence theorem for connected elementary-plaquette correlations along a Euclidean coordinate axis in four-dimensional compact $SU(N)$ ($N \ge 2$) Wilson lattice gauge theory.
+With the normalized Wilson action $S_W(\beta, U) = \beta \sum_p (1 - \frac{1}{N}\RePart\Tr U_p)$ on periodic four-dimensional tori $\Lambda_L = \prod_{\nu=0}^3 (\Z/L_\nu\Z)$, let $\mu$ be any subsequential weak infinite-volume limit along periodic tori with even temporal extent $L_{k,0} = 2M_k$ and $L_{k,\nu} \to \infty$ (with arbitrary spatial side parities), and let $C_\mu(r) = \Cov_\mu(B_0, B_{r e_0})$ be the connected axial correlator of the real-trace $(1,2)$-plaquette defect $B_x(\omega) = \beta(1 - \frac{1}{N}\RePart\Tr U_{x,12}(\omega))$.
+We prove that for every $N \ge 2$ there exist constants $\beta_1(N) > 1$ and $K_N > 0$ such that for every $\beta \ge \beta_1(N)$ and every such infinite-volume limit $\mu$: (i) $C_\mu(r) > 0$ for all $r \in \N$ and $C_\mu(r)^2 \le C_\mu(r-1)C_\mu(r+1)$ for all $r \ge 1$; (ii) the adjacent-lag ratio $C_\mu(r+1)/C_\mu(r)$ is monotone non-decreasing with limit $r_{\mathrm{edge}}(\mu) \in (0, 1]$; (iii) the asymptotic axial exponential decay rate exists and equals $M_\mu := \lim_{r\to\infty} (-\log C_\mu(r))/r = -\log r_{\mathrm{edge}}(\mu)$; and (iv)
+\[
+  0 \le 1 - r_{\mathrm{edge}}(\mu) \le M_\mu \le K_N \, \beta^{-1/384} (\log \beta)^{35/32}.
+\]
+Consequently, $\sup_\mu M_\mu \to 0$ as $\beta \to \infty$ and the extended-nonnegative-real axial correlation length $\xi_{\mathrm{axis}}(\mu) := (\mathrm{ofReal}(-\log r_{\mathrm{edge}}(\mu)))^{-1} \in [0, \infty]$ diverges uniformly to $\infty$ as $\beta \to \infty$, advancing a periodic, real-trace, coordinate-axis $SU(N)$ variant of Problem~5.1(ii) of Chatterjee (\emph{Yang--Mills for probabilists}, 2019).
+The proof combines site- and link-hyperplane Osterwalder--Seiler reflection positivity with a mesoscopic weak-coupling covariance lower bound $C_\mu(r) \ge c_{\mathrm{cov}} r^{-8} - C_{\mathrm{err}} \beta^{-1/48}(\log\beta)^{3/4}$ (valid for $1 \le r \le \frac{1}{4}\lfloor\beta^{1/24}\rfloor$, yielding a strictly positive signal for $r \lesssim_N \beta^{1/384}(\log\beta)^{-3/32}$) obtained via mesoscopic tile spanning-forest gauge fixing, multi-tile relative-entropy subadditivity, a self-contained Knothe--Rosenblatt relaxed Gaussian $T_2$ transport coupling, four-exponential plaquette linearization, and a finite-box free lattice Maxwell projection comparison.
+All numbered results are formally verified inside the Lean~4 kernel without \code{sorry} or external certificates.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+In four-dimensional lattice gauge theory~\cite{Wilson1974,OsterwalderSeiler1978,Seiler1982}, establishing that the correlation length diverges in the weak-coupling limit $\beta \to \infty$ is a central mathematical prerequisite for scaling lattice theories toward a nontrivial continuum limit.
+In his survey \emph{Yang--Mills for probabilists}~\cite{Chatterjee2019} (Problem~5.1, p.~9 of arXiv:1803.01950v1), Chatterjee posed a concrete formulation of the four-dimensional mass-gap and continuum-limit problem: for any compact non-Abelian Lie group $G \subseteq U(N)$ ($N \ge 2$) and any infinite-volume weak limit of four-dimensional finite-cube lattice gauge theory at inverse coupling $\beta > 0$, letting $f_\beta(x)$ denote the connected correlation between the nearest elementary plaquettes $p_0$ and $p_x$ ($x \in \R^4$) for $W_p = \Tr U_p$, show that (i) for every $\beta > 0$ there exists $\xi(\beta) \in (0, \infty)$ such that $\lim_{|x|\to\infty} (\log f_\beta(x))/|x| = -1/\xi(\beta)$, and (ii) $\lim_{\beta\to\infty} \xi(\beta) = \infty$.
+
+While strong-coupling cluster expansions~\cite{OsterwalderSeiler1978} yield exponential correlation decay upper bounds at small $\beta$, and weak-coupling finite-group lattice gauge theories satisfy exponential correlation upper bounds whose decay coefficient grows linearly in $\beta$~\cite{AdhikariCao2025} (see also~\cite{Chatterjee2020} for weak-coupling $\Z_2$ Wilson-loop asymptotics), no peer-reviewed or machine-checked proof of weak-coupling correlation-length divergence for continuous non-Abelian gauge groups $SU(N)$ in four dimensions has previously been established (see Remark~\ref{rem:prior-art} for recent unrefereed preprints and formalizations).
+In this paper we establish a machine-checked, unconditional weak-coupling decay-rate vanishing and extended-real correlation-length divergence theorem for the periodic, real-trace, coordinate-axis elementary-plaquette correlator across all $SU(N)$ ($N \ge 2$).
+
+\subsection{Model, Observables, and Infinite-Volume Limits}
+
+\begin{definition}[Four-dimensional periodic $SU(N)$ Wilson model and axial plaquette correlator]\label{def:model}
+Fix an integer $N \ge 1$ and write $SU(N)$ for the compact special unitary group equipped with its unique bi-invariant Borel probability Haar measure $\lambda_{SU(N)}$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item \emph{Periodic finite torus.} For side lengths $L = (L_0, L_1, L_2, L_3) \in \Z_{>0}^4$, let $\Lambda_L = \prod_{\nu=0}^3 (\Z/L_\nu\Z)$, let $\mathcal{E}_L = \Lambda_L \times \{0,1,2,3\}$ be the set of oriented links, and let $\mathcal{P}_L = \{(x, \mu, \nu) \in \Lambda_L \times \{0,1,2,3\}^2 : \mu < \nu\}$ be the set of oriented elementary plaquettes.
+  For a gauge configuration $U \in \mathcal{C}_{N,L} := SU(N)^{\mathcal{E}_L}$ and $p = (x, \mu, \nu) \in \mathcal{P}_L$, the oriented plaquette holonomy is
+  \[
+    U_p := U(x, \mu)\, U(x + e_\mu, \nu)\, U(x + e_\nu, \mu)^{-1}\, U(x, \nu)^{-1} \in SU(N),
+  \]
+  and the normalized four-dimensional Wilson action at coupling $\beta \in \R$ is
+  \[
+    S_W(\beta, U) := \beta \sum_{p \in \mathcal{P}_L} \Bigl(1 - \frac{1}{N} \RePart\Tr U_p\Bigr).
+  \]
+  Relative to Chatterjee's unnormalized trace action $S_\Lambda(U) = \sum_p \RePart\Tr(I - U_p)$ with Boltzmann weight $e^{-\beta_{\mathrm{Ch}} S_\Lambda(U)}$~\cite{Chatterjee2019} (Eq.~(3.2), p.~4 of arXiv:1803.01950v1), our coupling satisfies $\beta = N \beta_{\mathrm{Ch}}$ (so $\beta = 2\beta_{\mathrm{Ch}}$ for $SU(2)$).
+  The finite-volume periodic Gibbs probability measure on $\mathcal{C}_{N,L}$ is
+  \begin{align*}
+    d\nu_{N,L,\beta}(U) &:= \frac{1}{Z_{N,L}(\beta)} \exp\bigl(-S_W(\beta, U)\bigr)\, d\lambda_{SU(N)}^{\otimes \mathcal{E}_L}(U), \\
+    Z_{N,L}(\beta) &:= \int_{\mathcal{C}_{N,L}} e^{-S_W(\beta, U)}\, d\lambda_{SU(N)}^{\otimes \mathcal{E}_L}(U).
+  \end{align*}
+
+  \item \emph{Infinite-volume space and even-time periodic limits.} Let $\Omega_N := SU(N)^{\Z^4 \times \{0,1,2,3\}}$ with the product topology (compact and metrizable).
+  The periodic wrap-around map $\iota_L : \mathcal{C}_{N,L} \to \Omega_N$, $(\iota_L U)(x, \mu) := U(x \bmod L, \mu)$, pushes $\nu_{N,L,\beta}$ forward to a Borel probability measure $\mu_{N,L,\beta} := (\iota_L)_* \nu_{N,L,\beta}$ on $\Omega_N$.
+  A Borel probability measure $\mu$ on $\Omega_N$ is an \emph{even-time periodic infinite-volume limit} at $(N, \beta)$ if there exist sequences $L_k \in \Z_{>0}^4$ and $M_k \in \N$ such that $L_{k,0} = 2M_k$ for all $k$, $L_{k,\nu} \to \infty$ as $k \to \infty$ for each $\nu \in \{0,1,2,3\}$ (with no parity restriction on the spatial side lengths $L_{k,1}, L_{k,2}, L_{k,3}$), and $\mu_{N,L_k,\beta} \Rightarrow \mu$ weakly on $\Omega_N$.
+
+  \item \emph{Real-trace $(1,2)$-plaquette defect and axial correlator.} For $\omega \in \Omega_N$ and $x \in \Z^4$, define the spatial $(1,2)$-plaquette holonomy
+  $U_{x,12}(\omega) := \omega(x,1)\,\omega(x+e_1,2)\,\omega(x+e_2,1)^{-1}\,\omega(x,2)^{-1}$
+  and rescaled real-trace plaquette defect
+  \[
+    B_x(\omega) := \beta \Bigl(1 - \frac{1}{N} \RePart\Tr U_{x,12}(\omega)\Bigr).
+  \]
+  For any Borel probability measure $\mu$ on $\Omega_N$ and integer time separation $r \in \N$, define the connected axial plaquette correlator along the Euclidean time axis $e_0 = (1,0,0,0)$ by
+  \[
+    C_\mu(r) := \Cov_\mu(B_0, B_{r e_0}) = \int_{\Omega_N} B_0 B_{r e_0}\, d\mu - \Bigl(\int_{\Omega_N} B_0\, d\mu\Bigr)\Bigl(\int_{\Omega_N} B_{r e_0}\, d\mu\Bigr).
+  \]
+
+  \item \emph{Extended-real axial correlation length.} For a ratio limit $r_{\mathrm{edge}} \in (0, 1]$, define the extended-nonnegative-real axial correlation length in $[0, \infty]$ by
+  \[
+    \xi_{\mathrm{axis}}(r_{\mathrm{edge}}) := \bigl(\mathrm{ofReal}(-\log r_{\mathrm{edge}})\bigr)^{-1} \in [0, \infty],
+  \]
+  with the standard extended-real convention $0^{-1} = \infty$, so that $\xi_{\mathrm{axis}}(1) = \infty$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Main Theorems}
+
+We first record unconditional non-vacuity of the class of even-time periodic infinite-volume limits and an elementary variance ceiling valid for every probability measure on $\Omega_N$.
+
+\begin{proposition}[Non-vacuity and zero-lag variance ceiling]\label{prop:existence-and-ceiling}
+Let $N \ge 1$ and $\beta \in \R$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Every sequence of periodic four-dimensional tori $L_k \in \Z_{>0}^4$ with $L_{k,0} = 2M_k$ even and $L_{k,\nu} \to \infty$ ($\nu \in \{0,1,2,3\}$) admits a strictly increasing subsequence along which $\mu_{N,L_{k_j},\beta}$ converges weakly to an even-time periodic infinite-volume limit $\mu$. In particular, at least one even-time periodic infinite-volume limit exists for every $(N, \beta)$.
+  \item For every Borel probability measure $\mu$ on $\Omega_N$,
+  \[
+    C_\mu(0) \le 4\beta^2.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows from compactness and metrizability of $\Omega_N$ via Prokhorov's theorem~\cite{Prokhorov1956} applied to the sequence of periodic pushforward measures $(\mu_{N,L_k,\beta})_{k \ge 0}$.
+For part~(b), every unitary matrix $U \in SU(N)$ has $|\RePart\Tr U| \le N$, so $|1 - \frac{1}{N}\RePart\Tr U| \le 2$ and $|B_0(\omega)| \le 2|\beta|$.
+Hence $C_\mu(0) = \E_\mu[B_0^2] - (\E_\mu[B_0])^2 \le \E_\mu[B_0^2] \le 4\beta^2$.
+\end{proof}
+
+Our principal quantitative result establishes strict positivity, exact existence of the axial exponential decay rate, and an explicit weak-coupling upper bound uniform across all even-time periodic infinite-volume limits.
+
+\begin{theorem}[Quantitative weak-coupling axial real-trace decay-rate bound]\label{thm:main-decay-rate}
+For every integer $N \ge 2$, there exist constants $\beta_1(N) > 1$ and $K_N > 0$ such that for every $\beta \ge \beta_1(N)$ and every even-time periodic infinite-volume limit $\mu$ at $(N, \beta)$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item $C_\mu(r) > 0$ for all $r \in \N$;
+  \item $C_\mu(r)^2 \le C_\mu(r-1)\, C_\mu(r+1)$ for all $r \ge 1$;
+  \item the adjacent-lag ratio $r \mapsto C_\mu(r+1)/C_\mu(r)$ is monotone non-decreasing on $\N$ and converges as $r \to \infty$ to a limit $r_{\mathrm{edge}}(\mu) \in (0, 1]$;
+  \item the asymptotic axial exponential decay rate exists and equals
+  \[
+    \lim_{r \to \infty} \frac{-\log C_\mu(r)}{r} = -\log r_{\mathrm{edge}}(\mu);
+  \]
+  \item writing $M_\mu := -\log r_{\mathrm{edge}}(\mu)$, we have
+  \[
+    0 \le 1 - r_{\mathrm{edge}}(\mu) \le M_\mu \le K_N \, \beta^{-1/384} (\log \beta)^{35/32}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+The qualitative weak-coupling vanishing and extended-real correlation-length divergence theorems follow immediately from Theorem~\ref{thm:main-decay-rate}.
+
+\begin{theorem}[Uniform weak-coupling decay-rate vanishing and correlation-length divergence]\label{thm:uniform-vanishing-divergence}
+Fix an integer $N \ge 2$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item For every $\varepsilon > 0$, there exists $B > 1$ such that for every $\beta \ge B$ and every even-time periodic infinite-volume limit $\mu$ at $(N, \beta)$, we have $C_\mu(r) > 0$ for all $r \in \N$ and there exists $r_{\mathrm{edge}}(\mu) \in (0, 1]$ with $C_\mu(r+1)/C_\mu(r) \to r_{\mathrm{edge}}(\mu)$, $(-\log C_\mu(r))/r \to -\log r_{\mathrm{edge}}(\mu)$, $1 - r_{\mathrm{edge}}(\mu) < \varepsilon$, and $-\log r_{\mathrm{edge}}(\mu) < \varepsilon$ (hence $0 \le 1 - r_{\mathrm{edge}}(\mu) \le -\log r_{\mathrm{edge}}(\mu) < \varepsilon$ by Theorem~\ref{thm:main-decay-rate}).
+  \item For every finite threshold $M \in [0, \infty)$, there exists $B > 1$ such that for every $\beta \ge B$ and every even-time periodic infinite-volume limit $\mu$ at $(N, \beta)$, the extended-real axial correlation length satisfies
+  \[
+    M < \xi_{\mathrm{axis}}\bigl(r_{\mathrm{edge}}(\mu)\bigr) \in [0, \infty],
+  \]
+  including the possibility $r_{\mathrm{edge}}(\mu) = 1$, for which $\xi_{\mathrm{axis}}(1) = \infty$.
+\end{enumerate}
+\end{theorem}
+
+The weak-coupling dynamical engine behind Theorem~\ref{thm:main-decay-rate} is a non-asymptotic mesoscopic covariance lower bound comparing the interacting $SU(N)$ Wilson plaquette correlator to the $(N^2 - 1)$-color four-dimensional free lattice Maxwell Wick covariance across separations $1 \le r \le \frac{1}{4}\lfloor \beta^{1/24} \rfloor$ (yielding a strictly positive lower bound across $1 \le r \lesssim_N \beta^{1/384}(\log\beta)^{-3/32}$).
+
+\begin{theorem}[Mesoscopic weak-coupling plaquette covariance lower bound]\label{thm:mesoscopic-lower-bound}
+For every integer $N \ge 2$, there exist constants $\beta_0 > e$, $c_{\mathrm{cov}} > 0$, and $C_{\mathrm{err}} > 0$ such that for every $\beta \ge \beta_0$, setting $n := \lfloor \beta^{1/24} \rfloor$:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item For every periodic four-dimensional torus $L \in \Z_{>0}^4$ with $L_\nu \ge 8n + 8$ for all $\nu \in \{0,1,2,3\}$ and every integer $r \ge 1$ with $4r \le n$,
+  \[
+    C_{\mu_{N,L,\beta}}(r) \ge \frac{c_{\mathrm{cov}}}{r^8} - C_{\mathrm{err}}\, \beta^{-1/48} (\log \beta)^{3/4}.
+  \]
+  \item Consequently, for every even-time periodic infinite-volume limit $\mu$ at $(N, \beta)$ and every integer $r \ge 1$ with $4r \le n$,
+  \[
+    C_\mu(r) \ge \frac{c_{\mathrm{cov}}}{r^8} - C_{\mathrm{err}}\, \beta^{-1/48} (\log \beta)^{3/4}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+In the proof of Theorem~\ref{thm:mesoscopic-lower-bound}(a) (Section~\ref{sec:assembly}), the constant $c_{\mathrm{cov}}$ is instantiated as the explicit $(N^2 - 1)$-color free Maxwell Wick constant $c_{\mathrm{cov}}(N) := \frac{N^2 - 1}{2}\bigl(\frac{e^{-4}}{16\pi^5\sqrt{21}}\bigr)^2$ from Proposition~\ref{prop:free-maxwell}.
+
+\subsection{Scope, Non-Claims, and Relation to Prior Literature}
+
+\begin{remark}[Scope relative to Chatterjee's Problem~5.1 and explicit non-claims]\label{rem:scope}
+In Section~5 of~\cite{Chatterjee2019} (p.~9 of arXiv:1803.01950v1), Problem~5.1 considers any compact non-Abelian Lie subgroup $G \subseteq U(N)$ ($N \ge 2$), any infinite-volume weak limit of finite-cube four-dimensional lattice gauge theories, and the connected correlation $f_\beta(x)$ between $W_{p_0}$ and $W_{p_x}$ ($W_p = \Tr U_p$) for the closest plaquettes to $0$ and $x \in \R^4$, asking for (i) fixed-$\beta$ existence of $\xi(\beta) \in (0, \infty)$ with $\lim_{|x|\to\infty} (\log f_\beta(x))/|x| = -1/\xi(\beta)$ and (ii) $\lim_{\beta\to\infty} \xi(\beta) = \infty$.
+Theorems~\ref{thm:main-decay-rate} and~\ref{thm:uniform-vanishing-divergence} establish a restricted periodic, real-trace, coordinate-axis $SU(N)$ variant of Problem~5.1(ii), with the following explicit boundaries:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+  \item \emph{Gauge group and observable:} $G$ is specialized to $SU(N)$ ($N \ge 2$), and the observable is the real-trace $(1,2)$-plaquette defect $B_x = \beta(1 - \frac{1}{N}\RePart\Tr U_{x,12})$. For $SU(2)$, $\Tr U_p \in \R$ so $\Cov_\mu(B_0, B_{r e_0}) = (\beta/2)^2 \Cov_\mu(W_{p_0}, W_{p_{r e_0}})$; for $N \ge 3$, $B_x$ uses $\RePart\Tr U_p$ rather than the complex trace $W_p = \Tr U_p$.
+  \item \emph{Boundary conditions:} Infinite-volume measures are weak limits of even-time \emph{periodic} four-dimensional tori; no equivalence between periodic-torus limits and finite-cube boundary-condition limits is proved or claimed.
+  \item \emph{Direction and channel:} Displacements are restricted to $x = r e_0$ ($r \in \N$) along a lattice coordinate axis for a fixed $(1,2)$-plaquette orientation rather than general $x \in \R^4$. Moreover, $r_{\mathrm{edge}}(\mu)$ is the adjacent-lag ratio limit in this $(1,2)$-plaquette channel and is not identified with the full transfer operator's nontrivial spectral edge.
+  \item \emph{Fixed-$\beta$ finiteness and exponent:} Problem~5.1(i)'s fixed-$\beta$ positivity $M_\mu > 0$ ($\xi_{\mathrm{axis}}(\mu) < \infty$) is not proved at weak coupling (hence the extended-real codomain $[0, \infty]$ allowing $M_\mu = 0$). The exponent $1/384$ in Theorem~\ref{thm:main-decay-rate} is a qualitative divergence rate produced by a single-scale mesoscopic tile coupling rather than a sharp asymptotic scaling exponent (physically expected to be exponentially small in $\beta$ by asymptotic freedom), and no continuum four-dimensional Yang--Mills quantum field theory is constructed.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[Relation to prior literature and formalizations]\label{rem:prior-art}
+Wilson~\cite{Wilson1974} introduced the lattice gauge action, and Osterwalder and Seiler~\cite{OsterwalderSeiler1978,Seiler1982} established reflection positivity and strong-coupling ($\beta \ll 1$) cluster-expansion exponential decay upper bounds.
+At weak coupling ($\beta \gg 1$), Chatterjee~\cite{Chatterjee2016} determined the leading term of the four-dimensional $U(N)$ Wilson free energy without separated two-plaquette connected covariance lower bounds.
+For discrete gauge groups, Chatterjee~\cite{Chatterjee2020} proved weak-coupling Wilson-loop asymptotics for four-dimensional $\Z_2$ Ising lattice gauge theory (without separated two-loop connected correlation lower bounds), while Adhikari and Cao~\cite{AdhikariCao2025} (Theorem~1.1) proved for general finite gauge groups that separated connected Wilson-loop correlations satisfy exponential decay upper bounds whose decay coefficient grows linearly in $\beta$ as $\beta \to \infty$.
+Faria da Veiga and O'Carroll~\cite{FariaDaVeigaOCarroll2025} established multi-reflection upper bounds on scaled plaquette correlations and coincidence ($r=0$) scaling for $U(N)$, without separated $r \ge 1$ connected lower bounds or correlation-length divergence.
+
+In recent Lean~4 and preprint developments: Betka~\cite{Betka2026} formalized for $SU(2)$ a strong-coupling refutation of the literal isotropic radial limit via lattice anisotropy and proved existence of the fixed-$\beta$ axial limit along $2(j+2)\times(2j+3)^3$ periodic boxes, explicitly leaving the weak-coupling limit $1 - r_{\mathrm{edge}} \to 0$ open; R\'emondi\`ere~\cite{Remondiere2026} posted an unrefereed note restricted to $SU(2)$ claiming that the global transfer-matrix spectral gap tends to zero at weak coupling (even for $SU(2)$, vanishing of the global transfer-matrix gap does not automatically imply vanishing of the exponential decay rate for a specific elementary-plaquette correlator, which could a priori have zero overlap with the gap-realizing sector); and Eriksson~\cite{Eriksson2026} posted an unrefereed note addressing mixing collapse and large-$N$ multi-plaquette decay rather than fixed-$N$ weak-coupling connected-plaquette lower bounds.
+In contrast, Theorems~\ref{thm:main-decay-rate}--\ref{thm:mesoscopic-lower-bound} provide a self-contained, machine-checked proof across all $SU(N)$ ($N \ge 2$) and arbitrary spatial torus parities, coupling a mesoscopic tile directly to the $(N^2 - 1)$-color free lattice Maxwell Gaussian field so that the $r^{-8}$ quadratic Wick signal persists as a strictly positive lower bound across separations $1 \le r \lesssim_N \beta^{1/384}(\log\beta)^{-3/32}$ and forces the observable-specific axial decay rate to vanish at weak coupling.
+\end{remark}
+
+\section{Osterwalder--Seiler Reflection Positivity and Infinite-Volume Log-Convexity}\label{sec:rp}
+
+The first pillar of the proof extracts global unit-step log-convexity and monotonicity of $C_\mu(r)$ from site- and link-hyperplane reflection positivity~\cite{OsterwalderSeiler1978} on periodic four-dimensional tori of even temporal length $L_0 = 2M$, with no parity restriction on the spatial side lengths $L_1, L_2, L_3$.
+
+\subsection{Site and Link Reflection Positivity on Even-Time Periodic Tori}
+
+Fix $L = (2M, L_1, L_2, L_3)$ with $M \ge 1$ and $L_1, L_2, L_3 \ge 1$.
+For any continuous real-valued zero-slice spatial observable $O : \mathcal{C}_{N,L} \to \R$ (depending only on spatial links $(x, \mu)$ with $x_0 = 0$ and $\mu \in \{1,2,3\}$), let $\tau_t O(U) := O(T_t U)$ denote its Euclidean time translation by $t \in \N$, and define the finite-torus slice connected correlator
+\[
+  C_{N,L,\beta,O}(\tau) := \E_{N,L,\beta}[O \cdot \tau_\tau O] - \E_{N,L,\beta}[O]\, \E_{N,L,\beta}[\tau_\tau O].
+\]
+We employ two time-reflection involutions on $\mathcal{C}_{N,L}$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Site reflection} $\Theta_{\mathrm{site}}$ across the site hyperplanes $x_0 = 0$ and $x_0 = M$, reversing temporal links and mapping spatial links at $x_0$ to $-x_0 \bmod 2M$; it exchanges the positive half-torus $\{0 \le x_0 \le M\}$ and negative half-torus while fixing the boundary spatial slabs $x_0 = 0$ and $x_0 = M$, and preserves the Wilson action for all $\beta \in \R$.
+  \item \emph{Link reflection} $\Theta_{\mathrm{link}}$ ($M \ge 2$) across the half-integer hyperplanes $x_0 = \frac{1}{2}$ and $x_0 = M + \frac{1}{2}$, acting on sites by $x_0 \mapsto 1 - x_0 \bmod 2M$, reflecting the two crossing temporal link slabs (temporal links starting at $x_0 = 0$ and $x_0 = M$) onto themselves with link inversion, and exchanging the strictly positive link half-torus (interior temporal links with $1 \le x_0 < M$ and spatial links on slices $1 \le x_0 \le M$) with its complement outside the crossing slabs.
+\end{itemize}
+
+\begin{theorem}[Site and link Osterwalder--Seiler reflection positivity]\label{thm:os-rp}
+Let $N \ge 1$, let $L = (2M, L_1, L_2, L_3) \in \Z_{>0}^4$, and let $F : \mathcal{C}_{N,L} \to \C$ be continuous.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item \emph{Site reflection positivity.} For every $M \ge 1$ and every $\beta \in \R$, if $F$ depends only on links supported in the positive site half-torus $\{0 \le x_0 \le M\}$ (excluding temporal links exiting the half-torus), then
+  \[
+    \E_{N,L,\beta}\bigl[\overline{F(\Theta_{\mathrm{site}} U)}\, F(U)\bigr] \in \R_{\ge 0}.
+  \]
+  \item \emph{Link reflection positivity.} For every $M \ge 2$ and every $\beta \ge 0$, if $F$ is gauge-invariant and depends only on non-crossing links in the positive link half-torus (temporal links with $1 \le x_0 < M$ and spatial links with $1 \le x_0 \le M$), then
+  \[
+    \E_{N,L,\beta}\bigl[\overline{F(\Theta_{\mathrm{link}} U)}\, F(U)\bigr] \in \R_{\ge 0}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For~(a), the Wilson action splits as $S_W = S_\partial + S_+ + S_+ \circ \Theta_{\mathrm{site}}$, where $S_\partial$ collects spatial plaquettes on the fixed slices $x_0 = 0$ and $x_0 = M$ and $S_+$ collects all remaining plaquettes in the positive half-torus. Conditioning on the fixed boundary spatial slabs leaves conditionally independent Haar integrals over the two interior half-tori, yielding $\int e^{-S_\partial} |\int e^{-S_+} F|^2 \ge 0$.
+For~(b), by gauge invariance of $F$ and the Wilson action, temporal gauge fixing sets all crossing temporal links in the slabs $x_0 = 0$ and $x_0 = M$ to $I \in SU(N)$.
+Each crossing plaquette holonomy then reduces to $U_{\mathrm{top}}\, U_{\mathrm{bot}}^{-1}$ pairing a spatial link in the positive half-torus ($x_0 = 1$ or $M$) with its link-reflected partner ($x_0 = 0$ or $M+1$).
+Factoring out the constant $\exp(-\beta)$ per crossing plaquette, the remaining crossing Boltzmann factor $\prod_p \exp(\frac{\beta}{N}\RePart\Tr(U_{\mathrm{top}} U_{\mathrm{bot}}^*))$ expands into an absolutely convergent power series with nonnegative coefficients $(\beta/N)^k/k!$ over sums of reflection-symmetric monomials $\overline{g_\alpha(\Theta_{\mathrm{link}} U)}\, g_\alpha(U)$.
+Termwise integration using Haar invariance and the factored non-crossing Boltzmann weights yields a convergent series of nonnegative real numbers.
+\end{proof}
+
+\subsection{Half-Torus Log-Convexity and Mesoscopic-to-Asymptotic Propagation}
+
+Applying Theorem~\ref{thm:os-rp}(a) to linear combinations of time-shifted centered continuous observables $\widetilde{O} := O - \E_{N,L,\beta}[O]$ at times $0 \le t_i \le M$ yields positive semidefiniteness of the unshifted Hankel matrix $(C_{N,L,\beta,O}(t_i + t_j))_{0 \le t_i, t_j \le M}$.
+When $\beta \ge 0$, $M \ge 2$, and $O$ is gauge-invariant, applying Theorem~\ref{thm:os-rp}(b) to linear combinations of time-shifted centered observables at times $t_i + 1$ ($0 \le t_i \le M - 1$, which lie in the positive link half-torus $1 \le x_0 \le M$ and reflect to $-t_i \bmod 2M$) yields positive semidefiniteness of the shifted Hankel matrix $(C_{N,L,\beta,O}(t_i + t_j + 1))_{0 \le t_i, t_j \le M - 1}$.
+Together, these even- and odd-sum $2 \times 2$ Hankel minors cover every integer lag $\tau$ on the half-torus.
+
+\begin{proposition}[Half-torus positivity, log-convexity, and monotonicity]\label{prop:half-torus-logconvex}
+Let $N \ge 1$, $L = (2M, L_1, L_2, L_3)$ with $M \ge 2$, $\beta \ge 0$, and let $O : \mathcal{C}_{N,L} \to \R$ be a continuous, gauge-invariant, zero-slice spatial observable. Write $C(\tau) := C_{N,L,\beta,O}(\tau)$. Then:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $C(\tau) \ge 0$ for all $\tau \in \N$;
+  \item $C(\tau)^2 \le C(\tau - 1)\, C(\tau + 1)$ for every integer $1 \le \tau \le M$;
+  \item $C(\tau_2) \le C(\tau_1)$ for all integers $0 \le \tau_1 \le \tau_2 \le M$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), periodicity $C(\tau + 2M) = C(\tau)$ and reflection symmetry $C(2M - \tau) = C(\tau)$ reduce all $\tau \in \N$ to $0 \le \tau \le M$; even lags $\tau = 2k$ are diagonal entries of the site-reflection Hankel matrix, and odd lags $\tau = 2k + 1$ are diagonal entries of the link-reflection shifted Hankel matrix.
+For~(b), if $\tau = 2k + 1 \le M$ is odd, the $2 \times 2$ site-reflection Hankel Cauchy--Schwarz inequality with indices $(k, k + 1)$ gives $C(2k + 1)^2 \le C(2k)\, C(2k + 2)$; if $\tau = 2k \le M$ is even ($k \ge 1$), the $2 \times 2$ link-reflection shifted Hankel Cauchy--Schwarz inequality with indices $(k - 1, k)$ gives $C((k-1) + k + 1)^2 \le C(2(k-1) + 1)\, C(2k + 1)$, i.e., $C(2k)^2 \le C(2k - 1)\, C(2k + 1)$.
+For~(c), at $\tau = M$ reflection symmetry $C(M + 1) = C(M - 1)$ combines with~(b) to give $C(M)^2 \le C(M - 1)^2$, hence $C(M) \le C(M - 1)$ by~(a).
+Inducting downward from $M$ via $C(\tau)^2 \le C(\tau - 1) C(\tau + 1)$ yields $C(\tau) \le C(\tau - 1)$ for all $1 \le \tau \le M$.
+\end{proof}
+
+Applying Proposition~\ref{prop:half-torus-logconvex} to the zero-slice spatial plaquette observable $O(U) = 1 - \frac{1}{N}\RePart\Tr U_{0,12}$ (noting $C_{\mu_{N,L,\beta}}(r) = \beta^2 C_{N,L,\beta,O}(r)$) and passing to any even-time periodic infinite-volume weak limit $\mu$ transfers $C_\mu(r) \ge 0$, $C_\mu(r + 1) \le C_\mu(r)$, and $C_\mu(r)^2 \le C_\mu(r - 1) C_\mu(r + 1)$ to all $r \ge 1$.
+The next elementary propagation lemma turns a single positive lower bound at one mesoscopic separation $r_*$ into global positivity, exact exponential decay, and an explicit decay-rate ceiling.
+
+\begin{proposition}[Mesoscopic-to-asymptotic decay-rate propagation]\label{prop:meso-to-asymp}
+Let $C : \N \to \R$ satisfy $C(r + 1) \le C(r)$ for all $r \in \N$ and $C(r)^2 \le C(r - 1) C(r + 1)$ for all $r \ge 1$.
+Suppose there exists an integer $r_* \ge 1$ such that $C(r_*) > 0$. Then:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item $C(r) > 0$ for all $r \in \N$;
+  \item the ratio sequence $q(r) := C(r + 1)/C(r)$ is monotone non-decreasing on $\N$ and bounded above by $1$, hence converges to $r_{\mathrm{edge}} := \lim_{r\to\infty} q(r) \in (0, 1]$;
+  \item $\lim_{r\to\infty} (-\log C(r))/r = -\log r_{\mathrm{edge}}$;
+  \item $0 \le 1 - r_{\mathrm{edge}} \le -\log r_{\mathrm{edge}} \le \dfrac{1}{r_*} \log \dfrac{C(0)}{C(r_*)}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Monotonicity gives $C(r) \ge C(r_*) > 0$ for $0 \le r \le r_*$, and forward induction via $C(r)^2 \le C(r-1)C(r+1)$ yields $C(r) > 0$ for all $r \in \N$.
+Dividing log-convexity by $C(r-1)C(r) > 0$ shows $q(r-1) \le q(r) \le 1$, so $q(r) \uparrow r_{\mathrm{edge}} \in [q(0), 1] \subset (0, 1]$.
+Ces\`aro averaging of $-\log q(k) \to -\log r_{\mathrm{edge}}$ gives $(-\log C(r))/r = \frac{1}{r}(-\log C(0) + \sum_{k=0}^{r-1} (-\log q(k))) \to -\log r_{\mathrm{edge}}$.
+Finally, $q(k) \le r_{\mathrm{edge}}$ for all $k$ implies $C(r_*)/C(0) = \prod_{k=0}^{r_*-1} q(k) \le r_{\mathrm{edge}}^{r_*}$; taking negative logarithms and using $1 - x \le -\log x$ for $x \in (0, 1]$ gives~(4).
+\end{proof}
+
+\section{Four-Dimensional Free Lattice Maxwell Propagator and Finite-Box Comparison}\label{sec:maxwell}
+
+To produce the positive mesoscopic signal $C_\mu(r_*) > 0$ required by Proposition~\ref{prop:meso-to-asymp}, we compare the interacting $SU(N)$ plaquette field on a mesoscopic tile to the quadratic free lattice Maxwell Gaussian field.
+
+\subsection{Non-Asymptotic \texorpdfstring{$c_0 r^{-4}$}{Inverse-Fourth-Power} Axial Propagator Lower Bound}
+
+For spatial momentum $p = (p_0, p_1, p_2) \in [-\pi, \pi]^3$, define the single-axis lattice eigenvalue $\lambda(x) := 4\sin^2(x/2)$, the 3D lattice Laplacian symbol $\Lambda(p) := \sum_{i=0}^2 \lambda(p_i)$, and the exact one-dimensional time-frequency resolvent decay base
+\[
+  q(\Lambda) := \left(1 + \frac{\Lambda}{2} + \frac{1}{2}\sqrt{\Lambda(4 + \Lambda)}\right)^{-1} \in (0, 1] \qquad (\Lambda \ge 0),
+\]
+satisfying $q(\Lambda) + q(\Lambda)^{-1} = 2 + \Lambda$.
+Integrating out the Euclidean time momentum $p_0^{\mathrm{time}} \in [-\pi, \pi]$ in the 4D free lattice Maxwell field-strength propagator for the $(1,2)$-plaquette yields the 3D Brillouin-zone integral
+\[
+  g(r) := \frac{1}{(2\pi)^3} \int_{[-\pi,\pi]^3} \Phi_r(p)\, dp, \qquad
+  \Phi_r(p) := \begin{cases}
+    0, & \Lambda(p) = 0,\\[2pt]
+    \dfrac{\lambda(p_0) + \lambda(p_1)}{\sqrt{\Lambda(p)(4 + \Lambda(p))}}\, q(\Lambda(p))^r, & \Lambda(p) > 0.
+  \end{cases}
+\]
+Because $0 \le \Phi_r(p) \le \frac{1}{2}\sqrt{\Lambda(p)}$, the integrand $\Phi_r$ is continuous and nonnegative on $[-\pi,\pi]^3$.
+
+\begin{proposition}[Non-asymptotic free Maxwell axial propagator and Wick lower bounds]\label{prop:free-maxwell}
+For every integer $r \ge 1$,
+\[
+  g(r) \ge \frac{e^{-4}}{16\pi^5\sqrt{21}}\, \frac{1}{r^4}.
+\]
+Consequently, for every integer $N \ge 2$ and every integer $r \ge 1$, the $(N^2 - 1)$-color quadratic Wick covariance satisfies
+\[
+  \frac{N^2 - 1}{2}\, g(r)^2 \ge \frac{c_{\mathrm{cov}}(N)}{r^8}, \qquad
+  c_{\mathrm{cov}}(N) := \frac{N^2 - 1}{2}\left(\frac{e^{-4}}{16\pi^5\sqrt{21}}\right)^2 > 0.
+\]
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Since $\Phi_r \ge 0$, we restrict the 3D integral to the infrared box $B_r := [(2r)^{-1}, r^{-1}] \times [0, r^{-1}]^2 \subset [-\pi,\pi]^3$ of volume $\frac{1}{2} r^{-3}$.
+On $B_r$, elementary trigonometric bounds give $\lambda(p_0) \ge \frac{1}{\pi^2 r^2}$ and $\Lambda(p) \le \frac{3}{r^2} \le 3$, so $\sqrt{\Lambda(p)(4 + \Lambda(p))} \le \frac{\sqrt{21}}{r}$ and
+\[
+  q(\Lambda(p))^{-1} = 1 + \frac{\Lambda(p)}{2} + \frac{1}{2}\sqrt{\Lambda(p)(4 + \Lambda(p))}
+  \le 1 + \frac{3}{2r^2} + \frac{\sqrt{21}}{2r} \le 1 + \frac{4}{r} \le e^{4/r},
+\]
+whence $q(\Lambda(p))^r \ge e^{-4}$.
+Thus $\Phi_r(p) \ge \frac{e^{-4}}{\pi^2\sqrt{21}\, r}$ uniformly on $B_r$; multiplying by $\operatorname{vol}(B_r)/(2\pi)^3 = \frac{1}{16\pi^3 r^3}$ yields the bound.
+\end{proof}
+
+\subsection{Finite-Box Projection Domination and Euler Trace Deficit}
+
+Consider a finite four-dimensional box $B_m = \prod_{\nu=0}^3 \{0, \dots, m_\nu - 1\}$ with side lengths $1 \le m_\nu \le 2n$.
+Let $V_B, E_B, P_B$ denote its vertices, interior edges, and interior plaquettes, and let $d_B : \R^{E_B} \to \R^{P_B}$ be the discrete exterior derivative (oriented plaquette coboundary).
+Choosing a coordinate-ordered spanning tree of $B_m$ leaves $|E_B^{\mathrm{nt}}| = |E_B| - |V_B| + 1$ non-tree links, and the restriction of $d_B$ to non-tree link variables is injective.
+The quadratic free Maxwell energy on $B_m$ pushes forward to the standard Gaussian on $\operatorname{im}(d_B) \subset \R^{P_B}$, whose covariance matrix is the orthogonal projection $P_B : \R^{P_B} \to \R^{P_B}$ onto $\operatorname{im}(d_B)$ with trace
+\[
+  \Tr(P_B) = |E_B^{\mathrm{nt}}| = |E_B| - |V_B| + 1.
+\]
+On the other hand, restricting the infinite-lattice 4D free Maxwell field-strength Fourier operator (which equals $1/2$ on every plaquette diagonal by 4D hypercubic symmetry and $g(r)$ between $(1,2)$-plaquettes separated by $r e_0$) to $\R^{P_B}$ produces a symmetric positive semidefinite contraction $Q_\infty : \R^{P_B} \to \R^{P_B}$ with $\Tr(Q_\infty) = |P_B|/2$.
+Because each Fourier mode of the infinite-lattice Maxwell field-strength kernel is exact on $\Z^4$ (an oriented plaquette coboundary of a link potential) and hence restricts into $\operatorname{im}(d_B)$ on the contractible box $B_m$, we have $P_B Q_\infty = Q_\infty$, which implies the operator inequality $0 \preceq Q_\infty \preceq P_B$.
+Thus $P_B - Q_\infty$ is positive semidefinite with nonnegative trace controlled purely by the boundary area of $B_m$.
+
+\begin{theorem}[Finite-box Maxwell projection comparison and box-summed Wick bound]\label{thm:box-maxwell-comparison}
+Let $m \in \Z_{>0}^4$ and $n \in \N$ satisfy $1 \le m_\nu \le 2n$ for all $\nu \in \{0,1,2,3\}$.
+For any $r \in \N$, let $\mathcal{A}_{m,r} := \{x \in B_m : x_0 + r < m_0,\; x_1 + 1 < m_1,\; x_2 + 1 < m_2\}$ be the set of box sites whose $(1,2)$-plaquettes $p_{x,0}$ and $p_{x,r}$ at $x$ and $x + r e_0$ both lie in $P_B$. Then:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item \emph{Boundary Euler trace deficit:}
+  \[
+    \Tr(P_B - Q_\infty) = \bigl(|E_B| - |V_B| + 1\bigr) - \frac{|P_B|}{2} \le 16 n^3 + 1.
+  \]
+  \item \emph{Box-summed propagator discrepancy:}
+  \[
+    \sum_{x \in \mathcal{A}_{m,r}} \bigl|\langle \delta_{p_{x,0}}, P_B \delta_{p_{x,r}} \rangle - g(r)\bigr| \le 16 n^3 + 1.
+  \]
+  \item \emph{Box-summed Wick lower bound:} For every $N \ge 2$ and a fixed orthonormal basis $\{e_k\}_{k=1}^{|E_B^{\mathrm{nt}}|}$ of $\operatorname{im}(d_B)$ (note $\sum_k e_k(p_{x,0}) e_k(p_{x,r}) = \langle \delta_{p_{x,0}}, P_B \delta_{p_{x,r}}\rangle$ is independent of the choice of orthonormal basis),
+  \[
+    \sum_{x \in \mathcal{A}_{m,r}} \frac{N^2 - 1}{2}\Bigl(\sum_k e_k(p_{x,0})\, e_k(p_{x,r})\Bigr)^2
+    \ge |\mathcal{A}_{m,r}| \cdot \frac{N^2 - 1}{2}\, g(r)^2 - (N^2 - 1)(16 n^3 + 1).
+  \]
+  \item \emph{Interior pair count:} If $n \ge 4$, $4r \le n$, and $m_\nu \ge n$ for all $\nu$, then $|\mathcal{A}_{m,r}| \ge n^4 / 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For~(a), partition $E_B$ and $P_B$ by base site $y \in B_m$. If $y$ has $d(y) \in \{0,1,2,3,4\}$ forward directions staying inside $B_m$, it contributes $d(y)$ edges, $1$ vertex, and $\binom{d(y)}{2}$ plaquettes, so its local deficit is $d(y) - 1 - \frac{1}{2}\binom{d(y)}{2}$.
+This vanishes identically at every strictly interior site ($d = 4$) and is at most $\frac{1}{2}$ for $d \in \{0,1,2,3\}$; since at most $\sum_{\nu=0}^3 \prod_{\mu \neq \nu} m_\mu \le 4(2n)^3 = 32n^3$ sites lie on the upper boundary faces, summing over $y \in B_m$ and adding $+1$ gives $(|E_B| - |V_B| + 1) - |P_B|/2 \le 16n^3 + 1$.
+For~(b), since $P_B - Q_\infty \succeq 0$, Cauchy--Schwarz on each off-diagonal entry gives $|\langle \delta_{p_{x,0}}, (P_B - Q_\infty) \delta_{p_{x,r}} \rangle| \le \frac{1}{2}\bigl((P_B - Q_\infty)_{p_{x,0},p_{x,0}} + (P_B - Q_\infty)_{p_{x,r},p_{x,r}}\bigr)$, and summing over $x \in \mathcal{A}_{m,r}$ hits each $(1,2)$-plaquette at most twice, bounded by $\Tr(P_B - Q_\infty) \le 16n^3 + 1$.
+Part~(c) uses $a^2 - b^2 \ge -2|a - b|$ for $a, b \in [-1, 1]$ (since $P_B$ and $Q_\infty$ are contractions) summed via~(b).
+Part~(d) counts $(m_0 - r)(m_1 - 1)(m_2 - 1) m_3 \ge \frac{3}{4}n \cdot \frac{3}{4}n \cdot \frac{3}{4}n \cdot n = \frac{27}{64}n^4 \ge n^4/8$.
+\end{proof}
+
+Crucially, Theorem~\ref{thm:box-maxwell-comparison} controls the \emph{box-averaged} propagator discrepancy at $O(1/n)$ without requiring pointwise vanishing near the boundary of the tile.
+
+\section{Local \texorpdfstring{$SU(N)$}{SU(N)} Exponential Chart, Linearization, and Relaxed Gaussian Transport}\label{sec:transport}
+
+We now assemble the finite-dimensional Lie-group and Gaussian transport tools needed to transfer the free Maxwell Wick signal from the Gaussian field on a box to the nonlinear $SU(N)$ Wilson measure.
+
+\subsection{Local Exponential Chart and Plaquette Linearization}
+
+Let $D := N^2 - 1$ for $N \ge 2$, and equip the real Lie algebra $\mathfrak{su}(N)$ (identified with traceless Hermitian matrices $X$ via $iX$) with an orthonormal basis $\{T_a\}_{a=1}^D$ normalized so that $\Tr(T_a T_b) = N \delta_{ab}$, i.e., writing $\Phi(g) := \sum_{a=1}^D g_a T_a$ for $g \in \R^D$, we have $\|\Phi(g)\|_{\HS}^2 = N \sum_{a=1}^D g_a^2$ where $\|A\|_{\HS}^2 := \Tr(A^* A)$.
+Write $\exp_{SU(N)}(x) := \exp\bigl(i \Phi(x)\bigr) \in SU(N)$.
+
+\begin{proposition}[Local $SU(N)$ exponential chart and even Haar Jacobian]\label{prop:sun-chart}
+For every integer $N \ge 2$, there exist constants $r_{\mathrm{chart}} \in (0, 1]$, $\delta_{\mathrm{chart}} > 0$, $c_{\mathrm{haar}} > 0$, $C_{\mathrm{jac}} > 0$, an open neighborhood $V_{\mathrm{chart}} \subset SU(N)$ of $I$, a continuous inverse chart $\Phi^{-1} : SU(N) \to \R^D$, and a continuous density factor $j_{\mathrm{haar}} : \R^D \to \R$ such that:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $\{U \in SU(N) : \|U - I\|_{\HS}^2 < \delta_{\mathrm{chart}}^2\} \subset V_{\mathrm{chart}}$;
+  \item $\exp_{SU(N)}$ and $\Phi^{-1}$ are mutual inverses between the open ball $B(0, r_{\mathrm{chart}}) \subset \R^D$ and $V_{\mathrm{chart}}$;
+  \item for all $x \in B(0, r_{\mathrm{chart}})$, we have $\frac{1}{2} \le j_{\mathrm{haar}}(x) \le \frac{3}{2}$, $j_{\mathrm{haar}}(-x) = j_{\mathrm{haar}}(x)$, and $|j_{\mathrm{haar}}(x) - 1| \le C_{\mathrm{jac}} \|x\|_2^2$;
+  \item for every measurable $F : SU(N) \to [0, \infty]$,
+  \[
+    \int_{V_{\mathrm{chart}}} F(U)\, d\lambda_{SU(N)}(U) = c_{\mathrm{haar}} \int_{B(0, r_{\mathrm{chart}})} j_{\mathrm{haar}}(x)\, F\bigl(\exp_{SU(N)}(x)\bigr)\, dx.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\noindent\emph{Coordinate convention in the Lean formalization.} In \id{SUNLieChartAndHaar.lean}, the exponential chart uses unit Hilbert--Schmidt coordinates $x_{\mathrm{Lean}} = \sqrt{N}\, x$ satisfying $\|\mathrm{suAlgOfCoord}(x_{\mathrm{Lean}})\|_{\HS}^2 = \sum_{a=1}^D x_{\mathrm{Lean},a}^2$, while the factor $\sqrt{N}$ is inserted in the tile chart scaling and the linear plaquette map $\Phi$; this agrees with Proposition~\ref{prop:sun-chart} after rescaling $r_{\mathrm{chart}}$, $c_{\mathrm{haar}}$, and $C_{\mathrm{jac}}$.
+
+At weak coupling, rescaling the Lie algebra coordinates by $s = \beta^{-1/2}$ linearizes the four-link plaquette holonomy with explicit non-asymptotic quartic remainder.
+
+\begin{lemma}[Non-asymptotic four-exponential plaquette linearization]\label{lem:plaq-linearization}
+Let $N \ge 1$ and let $X_1, X_2, X_3, X_4 \in \C^{N \times N}$ be Hermitian matrices.
+For any $s \in \R$, set $U_p(s) := e^{isX_1} e^{isX_2} e^{-isX_3} e^{-isX_4}$. Then
+\[
+  \bigl\|(U_p(s) - I) - i s (X_1 + X_2 - X_3 - X_4)\bigr\|_{\HS}^2 \le 6 s^4 \Bigl(\sum_{j=1}^4 \|X_j\|_{\HS}^2\Bigr)^2.
+\]
+In particular, for every $\beta > 0$ with $s = \beta^{-1/2}$,
+\[
+  \bigl\|\sqrt{\beta}\,(U_p(\beta^{-1/2}) - I) - i (X_1 + X_2 - X_3 - X_4)\bigr\|_{\HS}^2 \le \frac{6}{\beta} \Bigl(\sum_{j=1}^4 \|X_j\|_{\HS}^2\Bigr)^2.
+\]
+\end{lemma}
+
+Notice that for every unitary matrix $U \in SU(N)$, we have the exact identity
+\[
+  1 - \frac{1}{N} \RePart\Tr U = \frac{1}{2N} \|U - I\|_{\HS}^2,
+\]
+so $B_x = \frac{1}{2N}\|\sqrt{\beta}(U_{x,12} - I)\|_{\HS}^2$.
+Thus approximating $\sqrt{\beta}(U_{x,12} - I)$ in $L^2$ by the Gaussian Lie-algebra matrix field $i\Phi(G_x)$ reduces the connected plaquette covariance to the quadratic Gaussian Wick covariance.
+
+\subsection{Wick Covariance Stability and Relaxed Gaussian \texorpdfstring{$T_2$}{T2} Transport}
+
+\begin{proposition}[Multi-color Gaussian Wick identity and $L^2$-coupling covariance stability]\label{prop:wick-stability}
+Let $N \ge 1$, $D \ge 1$, and let $\iota$ be a finite index set.
+Let $Z = (Z_{i,a})_{(i,a) \in \iota \times \{1,\dots,D\}}$ have the standard product Gaussian distribution $\gamma_{\iota \times D}$ on $\R^{\iota \times D}$, and for $v \in \R^\iota$ write $G_v(Z) := \bigl(\sum_{i \in \iota} v_i Z_{i,a}\bigr)_{a=1}^D \in \R^D$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item \emph{Exact Wick identity:} For any $u, w \in \R^\iota$,
+  \[
+    \Cov_{\gamma_{\iota \times D}}\!\left(\frac{1}{2}\|G_u(Z)\|_2^2,\; \frac{1}{2}\|G_w(Z)\|_2^2\right) = \frac{D}{2} \Bigl(\sum_{i \in \iota} u_i w_i\Bigr)^2.
+  \]
+  \item \emph{Connected-covariance stability:} Let $(\Omega, \mathcal{F}, P)$ be a probability space carrying a $\gamma_{\iota \times D}$-distributed random vector $\pi_Z$ and bounded measurable matrix-valued random variables $u_0, u_r : \Omega \to \C^{N \times N}$.
+  Let $\Phi : \R^D \to \C^{N \times N}$ be continuous with $\|\Phi(g)\|_{\HS}^2 = N \|g\|_2^2$, and suppose $v_0, v_r \in \R^\iota$ satisfy $\|v_0\|_2^2 \le 1$, $\|v_r\|_2^2 \le 1$.
+  If $0 \le \varepsilon \le 1$ and
+  \[
+    \frac{1}{N} \E_P\bigl[\|u_0 - \Phi(G_{v_0}(\pi_Z))\|_{\HS}^2\bigr] \le \varepsilon^2, \qquad
+    \frac{1}{N} \E_P\bigl[\|u_r - \Phi(G_{v_r}(\pi_Z))\|_{\HS}^2\bigr] \le \varepsilon^2,
+  \]
+  then setting $\widetilde{B}_0 := \frac{1}{2N}\|u_0\|_{\HS}^2$ and $\widetilde{B}_r := \frac{1}{2N}\|u_r\|_{\HS}^2$, we have
+  \[
+    \Cov_P(\widetilde{B}_0, \widetilde{B}_r) \ge \frac{D}{2}\Bigl(\sum_{i \in \iota} v_{0,i} v_{r,i}\Bigr)^2 - 8(D + 1)^2 \varepsilon.
+  \]
+\end{enumerate}
+\end{proposition}
+
+To construct the required $L^2$ coupling between the rescaled $SU(N)$ tile distribution and the standard Gaussian $\gamma$ from a relative-entropy bound, we formalize a self-contained Knothe--Rosenblatt~\cite{Rosenblatt1952,Knothe1957} transport argument inspired by Talagrand's $T_2$ inequality~\cite{Talagrand1996}.
+
+\begin{theorem}[Exact-marginal relaxed Gaussian $T_2$ transport coupling]\label{thm:relaxed-t2}
+Let $\iota$ be a finite index set and let $\gamma_\iota$ be the standard product Gaussian measure on $\R^\iota$.
+Let $f : \R^\iota \to \R$ be continuous, nonnegative, compactly supported (vanishing outside $\{x : \|x\|_2^2 \le R^2\}$ for some $R \ge 0$), and normalized by $\int f\, d\gamma_\iota = 1$.
+Then there exists a probability space $(\Omega_T, \mathcal{F}_T, P_T)$ carrying measurable maps $Z, W : \Omega_T \to \R^\iota$ such that $Z \sim \gamma_\iota$, $W \sim f \gamma_\iota$, and
+\[
+  \E_{P_T}\bigl[\|W - Z\|_2^2\bigr] \le 2 \int_{\R^\iota} f(x) \log f(x)\, d\gamma_\iota(x) + 1.
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For a one-dimensional continuous density $g$ bounded strictly away from zero and infinity ($0 < c_1 \le g \le c_2$), the monotone quantile rearrangement $T : \R \to \R$ pushing $\gamma_1$ to $g \gamma_1$ is differentiable with $g(T(z)) e^{-T(z)^2/2} T'(z) = e^{-z^2/2}$, yielding the pointwise identity
+\[
+  \log g(T(z)) = \frac{(T(z) - z)^2}{2} + z(T(z) - z) - \log T'(z).
+\]
+Applying the elementary bound $\log T'(z) \le T'(z) - 1$ and Gaussian integration by parts $\int z(T(z) - z)\, d\gamma_1(z) = \int (T'(z) - 1)\, d\gamma_1(z)$ cancels the linear and derivative terms, giving $\E[(T(Z) - Z)^2] \le 2\Ent_{\gamma_1}(g)$.
+Iterating coordinate by coordinate via the Knothe--Rosenblatt triangular map~\cite{Rosenblatt1952,Knothe1957} and applying the chain rule for relative entropy extends the exact $2\Ent_{\gamma_\iota}(g)$ bound to any finite product dimension $|\iota| = m$.
+For a general continuous compactly supported density $f \ge 0$ supported in $\|x\|_2 \le R$, set $f_\eta := (1 - \eta)f + \eta$ with $\eta = \min\bigl(\frac{1}{2}, (2R^2 + 4m + 4)^{-2}\bigr) > 0$.
+By convexity of $u \mapsto u\log u$, $\Ent_{\gamma_\iota}(f_\eta) \le (1 - \eta)\Ent_{\gamma_\iota}(f) \le \Ent_{\gamma_\iota}(f)$ without any additive entropy loss.
+Applying the Knothe--Rosenblatt transport map to the strictly positive density $f_\eta$ and performing a single rejection/re-sampling adjustment on the $\eta$-mass recovers the exact target marginal $f\gamma_\iota$ while contributing at most $+1$ to the total squared $L^2$ transport distance.
+\end{proof}
+
+In our application, the total tile relative entropy is $O_N(n^3 \log\beta)$, so the additive $+1$ slack in Theorem~\ref{thm:relaxed-t2} is absorbed directly into the $O_N(n^3 \log\beta)$ budget.
+
+\section{Mesoscopic Tile Coupling and Proofs of the Main Theorems}\label{sec:assembly}
+
+We now partition the periodic four-dimensional torus $\Lambda_L$ into mesoscopic tiles of side scale $n = \lfloor \beta^{1/24} \rfloor$, control the single-tile partition function, bad-action tail, and $L^2$ Gaussian coupling, apply multi-tile relative-entropy subadditivity, and deduce Theorems~\ref{thm:mesoscopic-lower-bound}, \ref{thm:main-decay-rate}, and~\ref{thm:uniform-vanishing-divergence}.
+
+\subsection{Single-Tile Bounds, Tile \texorpdfstring{$L^2$}{L2} Coupling, and Good-Tile Marginal Entropy}
+
+Fix $N \ge 2$ ($D = N^2 - 1$), $n \ge 4$, and a box $B_m$ with side lengths $1 \le m_\nu \le 2n$.
+Fixing a coordinate-ordered spanning tree $T_m$ of $B_m$ gauges every tree link to $I \in SU(N)$, leaving the compact configuration space $\mathcal{V}_m := SU(N)^{E_m^{\mathrm{nt}}}$ of non-tree links equipped with product Haar measure $\lambda_m$, free-boundary box Wilson action $S_{B_m}(\beta, V)$, partition function $Z_{B_m}(\beta)$, and probability measure $P_{B_m, \beta}$.
+Let $Z_{\mathrm{surf}} = Z_{\mathrm{surf}}(N, m, \beta)$ denote the surface-constrained box partition function obtained by restricting the integration domain of $Z_{B_m}(\beta)$ to configurations whose boundary (surface) non-tree links satisfy $\|V_e - I\|_{\HS}^2 \le 1/\beta$.
+Pulling back $\lambda_m$ into the product chart $V_{\mathrm{chart}}^{E_m^{\mathrm{nt}}}$ of Proposition~\ref{prop:sun-chart} and applying the linear whitening map sending $\operatorname{im}(d_{B_m})$ to standard Gaussian coordinates yields a chart bridge with positive normalization constant $C_{\mathrm{tile}}$.
+Let $A := 300D + 300$.
+
+\begin{proposition}[Single-tile partition-function and bad-tail exponential moment bounds]\label{prop:single-tile-badtail}
+For every $N \ge 2$, there exists a weak-coupling tile threshold $\beta_0(N) > e$ (together with local chart data from Proposition~\ref{prop:sun-chart}, so that the weak-coupling small-ball, chart-radius, Jacobian, and linearization conditions hold uniformly for all $\beta \ge \beta_0(N)$) such that for every $\beta \ge \beta_0(N)$, $n = \lfloor \beta^{1/24} \rfloor$, and every box $B_m$ with $1 \le m_\nu \le 2n$, setting $\Omega_{\mathrm{bad}} := \{V \in \mathcal{V}_m : S_{B_m}(\beta, V) > \frac{A}{2} n^4 \log\beta\}$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item $0 < Z_{\mathrm{surf}}$;
+  \item $Z_{B_m}(\beta) \le \exp\bigl((256D + 6)\, n^3 \log\beta\bigr)\, Z_{\mathrm{surf}}$;
+  \item $C_{\mathrm{tile}} / Z_{B_m}(\beta) \le \exp\bigl((256D + 3)\, n^3 \log\beta\bigr)$;
+  \item $\displaystyle\int_{\Omega_{\mathrm{bad}}} \exp\Bigl(\frac{1}{2} S_{B_m}(\beta, V)\Bigr)\, dP_{B_m,\beta}(V) \le 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Single-tile $L^2$ Gaussian coupling under a marginal KL bound]\label{prop:single-tile-coupling}
+Under the same weak-coupling tile regime as Proposition~\ref{prop:single-tile-badtail}, let $r_m : \mathcal{V}_m \to \R$ be a continuous nonnegative probability density with respect to $P_{B_m,\beta}$ satisfying
+\[
+  \int_{\mathcal{V}_m} r_m(V) \log r_m(V)\, dP_{B_m,\beta}(V) \le M_{\mathrm{kl}}\, n^3 \log\beta
+\]
+for some $M_{\mathrm{kl}} \ge 0$ with $8(M_{\mathrm{kl}} + 1) \le A n$.
+Writing $K := |E_m^{\mathrm{nt}}|$, using the fixed orthonormal basis $\{e_k\}_{k=1}^K$ of $\operatorname{im}(d_{B_m})$ from Theorem~\ref{thm:box-maxwell-comparison}(c) to define the linearized color-vector plaquette field $G_p(Z)_a := \sum_{k=1}^K e_k(p) Z_{k,a}$ ($a \in \{1, \dots, D\}$) and $\Phi(g) = \sum_{a=1}^D g_a T_a$ (so $\frac{1}{N}\|\Phi(G_p(Z))\|_{\HS}^2 = \|G_p(Z)\|_2^2$), there exists a probability space $(\Omega, \mathcal{F}, P)$ carrying measurable maps $\pi_V : \Omega \to \mathcal{V}_m$ and $\pi_Z : \Omega \to \R^{K \times D}$ such that $\pi_Z \sim \gamma_{K \times D}$, $\pi_V$ has exact marginal law $r_m\, dP_{B_m,\beta}$, and the summed normalized Hilbert--Schmidt $L^2$ discrepancy between the rescaled nonlinear plaquette matrices $\sqrt{\beta}(U_p(\pi_V) - I)$ and the linearized Gaussian plaquette matrices $i\Phi(G_p(\pi_Z))$ satisfies
+\[
+  \sum_{p \in P_{B_m}} \frac{1}{N} \E_P\bigl[\|\sqrt{\beta}(U_p(\pi_V) - I) - i\Phi(G_p(\pi_Z))\|_{\HS}^2\bigr]
+  \le (1050 D + 20 M_{\mathrm{kl}} + 50)\, n^3 \log\beta.
+\]
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Applying the Donsker--Varadhan variational inequality to Proposition~\ref{prop:single-tile-badtail}(4) yields
+\begin{align*}
+  \int_{\Omega_{\mathrm{bad}}} S_{B_m}(\beta, V)\, r_m(V)\, dP_{B_m,\beta}(V) &\le 2(B_{\mathrm{kl}} + 1), \\
+  \int_{\Omega_{\mathrm{bad}}} r_m(V)\, dP_{B_m,\beta}(V) &\le \frac{4(B_{\mathrm{kl}} + 1)}{A n^4 \log\beta} \le \frac{4(M_{\mathrm{kl}} + 1)}{A n} \le \frac{1}{2},
+\end{align*}
+where $B_{\mathrm{kl}} := M_{\mathrm{kl}} n^3 \log\beta$ and the last two inequalities use $n^3 \log\beta \ge 1$ and $8(M_{\mathrm{kl}} + 1) \le A n$.
+Define a continuous cutoff $\chi_{\mathrm{tile}} : \mathcal{V}_m \to [0, 1]$ as the product of a linkwise chart-ball cutoff (supported inside $V_{\mathrm{chart}}^{E_m^{\mathrm{nt}}}$) and a radial Gaussian-coordinate cutoff chosen so that $\chi_{\mathrm{tile}}(V) = 1$ throughout the good action sublevel set $\mathcal{V}_m \setminus \Omega_{\mathrm{bad}} = \{S_{B_m}(\beta, V) \le \frac{A}{2} n^4 \log\beta\}$.
+Hence $1 - \chi_{\mathrm{tile}}$ vanishes outside $\Omega_{\mathrm{bad}}$, the good-part mass $Z_g := \int_{\mathcal{V}_m} \chi_{\mathrm{tile}} r_m\, dP_{B_m,\beta}$ satisfies $Z_g \ge \frac{1}{2}$, and pushing $\chi_{\mathrm{tile}} r_m\, dP_{B_m,\beta} / Z_g$ forward into Gaussian coordinates produces a normalized, continuous, compactly supported density $f$ against $\gamma_{K \times D}$ with $\Ent_{\gamma_{K \times D}}(f) \le (256D + 2M_{\mathrm{kl}} + 8) n^3 \log\beta$ via Proposition~\ref{prop:single-tile-badtail}(3).
+Applying Theorem~\ref{thm:relaxed-t2} gives a coupling $(Z, W)$ with exact marginals $Z \sim \gamma_{K \times D}$ and $W \sim f\gamma_{K \times D}$ and $\E\|W - Z\|_2^2 \le 2\Ent_{\gamma_{K \times D}}(f) + 1$.
+Inside the support of $\chi_{\mathrm{tile}}$, the weak-coupling linearization hypotheses and Lemma~\ref{lem:plaq-linearization} bound the summed plaquette linearization discrepancy by $\frac{1}{2} + 2\|W - Z\|_2^2$, yielding good-part $L^2$ error at most $B_{\mathrm{good}} := (1024D + 8M_{\mathrm{kl}} + 35) n^3 \log\beta$.
+Finally, Bernoulli gluing of this good-part coupling with an independent product of the remainder law $(1 - \chi_{\mathrm{tile}}) r_m\, dP_{B_m,\beta} / (1 - Z_g)$ and $\gamma_{K \times D}$ restores the exact target marginal $r_m\, dP_{B_m,\beta}$ and bounds the total summed $L^2$ error by three terms:
+\[
+  Z_g B_{\mathrm{good}}
+  + \int_{\mathcal{V}_m} \bigl(1 - \chi_{\mathrm{tile}}(V)\bigr) \cdot 4 S_{B_m}(\beta, V)\, r_m(V)\, dP_{B_m,\beta}(V)
+  + 2(1 - Z_g) K D.
+\]
+Here $Z_g B_{\mathrm{good}} \le B_{\mathrm{good}}$, the remainder action integral is at most $8(B_{\mathrm{kl}} + 1)$ since $1 - \chi_{\mathrm{tile}} \le \mathbf{1}_{\Omega_{\mathrm{bad}}}$, and using $1 - Z_g \le \frac{4(M_{\mathrm{kl}}+1)}{A n}$, $K \le 64 n^4$, and $A = 300D + 300 > 256D$ gives the remainder Gaussian contribution $2(1 - Z_g) K D \le (2M_{\mathrm{kl}} + 2) n^3 \log\beta$.
+Summing the three terms yields $(1050D + 20M_{\mathrm{kl}} + 50) n^3 \log\beta$.
+\end{proof}
+
+Next, given a periodic torus $\Lambda_L$ with $L_\nu \ge 2n$ for all $\nu$, we partition each coordinate circle $\Z/L_\nu\Z$ into $\lfloor L_\nu / n \rfloor$ contiguous blocks of lengths $m_\nu \in [n, 2n]$, decomposing $\Lambda_L$ into a grid $\mathcal{T}_{L,n} = \prod_{\nu=0}^3 \{0, \dots, \lfloor L_\nu/n \rfloor - 1\}$ of disjoint mesoscopic tiles.
+Every link of $\Lambda_L$ is either an in-tile tree link, an in-tile non-tree link, or a cross-tile link; because the spanning trees of distinct tiles are vertex-disjoint, a single global gauge transformation fixes all in-tile tree links simultaneously to $I \in SU(N)$ without altering any gauge-invariant observable or the global Wilson action.
+
+To bound the partition-function ratio $\bigl(\prod_\alpha Z_{B_{m(\alpha)}}(\beta)\bigr)/Z_{N,L}(\beta)$, we restrict every in-tile surface non-tree link to $\|V_e - I\|_{\HS}^2 \le 1/\beta$ (paying the surface ratio $\exp((256D+6)n^3\log\beta)$ per tile from Proposition~\ref{prop:single-tile-badtail}(2)) and simultaneously restrict every cross-tile link to a small ball around $I$ of squared Hilbert--Schmidt radius $O(1/\beta)$ (paying the small-ball Haar lower bound $\exp(-D\log\beta)$ per cross-tile link).
+On this combined event, every cross-tile plaquette contributes $O(1)$ to the Wilson action, establishing the global ratio bound with constant $288D + 1030$ per tile.
+By subadditivity of relative entropy against a product reference measure, averaging over all tiles $\alpha \in \mathcal{T}_{L,n}$ selects a good tile $\alpha_*$ with small marginal KL divergence.
+
+\begin{proposition}[Good-tile marginal relative-entropy bound]\label{prop:good-tile-kl}
+Let $N \ge 2$ ($D = N^2 - 1$), $n \ge 4$, $L \in \Z_{>0}^4$ with $L_\nu \ge 2n$ for all $\nu$, and $\beta > e$.
+Suppose the cross-tile partition-function ratio satisfies
+\[
+  \frac{\prod_{\alpha \in \mathcal{T}_{L,n}} Z_{B_{m(\alpha)}}(\beta)}{Z_{N,L}(\beta)} \le \exp\Bigl((288 D + 1030)\, n^3 \log\beta \cdot |\mathcal{T}_{L,n}|\Bigr).
+\]
+Then there exist a tile index $\alpha_* \in \mathcal{T}_{L,n}$ and a continuous probability density $r_m \ge 0$ on $\mathcal{V}_{m(\alpha_*)}$ with respect to $P_{B_{m(\alpha_*)},\beta}$ such that:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item for every continuous gauge-invariant observable $\Psi : \mathcal{C}_{N,L} \to \R$ and continuous function $H : \mathcal{V}_{m(\alpha_*)} \to \R$ satisfying $\Psi(\mathrm{assemble}(1, V, V_{\mathrm{cross}})) = H(V_{\alpha_*})$ across all forest-gauged configurations $(V, V_{\mathrm{cross}})$,
+  \[
+    \E_{N,L,\beta}[\Psi] = \int_{\mathcal{V}_{m(\alpha_*)}} H(v)\, r_m(v)\, dP_{B_{m(\alpha_*)},\beta}(v);
+  \]
+  \item the relative entropy of the torus marginal against the free-boundary tile Gibbs measure obeys
+  \[
+    \int_{\mathcal{V}_{m(\alpha_*)}} r_m(v) \log r_m(v)\, dP_{B_{m(\alpha_*)},\beta}(v) \le (288 D + 1030)\, n^3 \log\beta.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+In the forest gauge, the joint law of all in-tile non-tree variables has continuous density $R(V) = M_{\mathrm{part}} \int e^{-S_{\mathrm{cross}}(\beta, V, V_{\mathrm{cross}})}\, d\lambda_{\mathrm{cross}}(V_{\mathrm{cross}})$ with respect to the product measure $P_0 = \bigotimes_\alpha P_{B_{m(\alpha)},\beta}$, where $M_{\mathrm{part}} = (\prod_\alpha Z_{B_{m(\alpha)}}(\beta))/Z_{N,L}(\beta)$.
+Since $S_{\mathrm{cross}} \ge 0$, we have $R(V) \le M_{\mathrm{part}}$ pointwise, so the joint relative entropy is at most $\log M_{\mathrm{part}} \le (288 D + 1030) n^3 \log\beta \cdot |\mathcal{T}_{L,n}|$.
+Because $P_0$ is a product measure, the sum of the marginal relative entropies $\sum_{\alpha \in \mathcal{T}_{L,n}} \Ent_{P_{B_{m(\alpha)},\beta}}(r_\alpha)$ is bounded above by the joint relative entropy $\Ent_{P_0}(R)$.
+By pigeonhole over the finite set $\mathcal{T}_{L,n}$, at least one tile $\alpha_*$ satisfies $\Ent_{P_{B_{m(\alpha_*)},\beta}}(r_{\alpha_*}) \le (288 D + 1030) n^3 \log\beta$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:mesoscopic-lower-bound}}{Theorem 1.5}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mesoscopic-lower-bound}]
+Fix $N \ge 2$ ($D = N^2 - 1$), and set
+\[
+  M_{\mathrm{kl}} := 288D + 1030, \qquad
+  C_B := 1050D + 20 M_{\mathrm{kl}} + 50, \qquad
+  c_{\mathrm{cov}} := \frac{D}{2}\left(\frac{e^{-4}}{16\pi^5\sqrt{21}}\right)^2,
+\]
+and $C_{\mathrm{err}} := 272D + (D + 1)^2(192 C_B + 4) + 1$.
+Take $\beta \ge \beta_0(N) > e$ large enough that $n := \lfloor \beta^{1/24} \rfloor \ge 30$, the weak-coupling tile regime of Proposition~\ref{prop:single-tile-badtail} holds, $8(M_{\mathrm{kl}} + 1) \le A n$, $\log\beta / \beta^{1/24} < 1/(32 C_B)$, and $(\log\beta)^{3/4}/\beta^{1/48} < 1$.
+Given $L \in \Z_{>0}^4$ with $L_\nu \ge 8n + 8$ (in particular $L_\nu \ge 2n$) and $1 \le r$ with $4r \le n$:
+\begin{enumerate}[label=\arabic*., leftmargin=2em]
+  \item \emph{Good-tile selection and exact-marginal $L^2$ coupling.} Combining Proposition~\ref{prop:single-tile-badtail}(1)--(2) with the small-ball Haar bound on cross-tile links establishes the partition-function ratio hypothesis of Proposition~\ref{prop:good-tile-kl}, producing a good tile $\alpha_*$ of side lengths $m_\nu \in [n, 2n]$ and marginal density $r_m$ with $\Ent_{P_{B_m,\beta}}(r_m) \le M_{\mathrm{kl}} n^3 \log\beta$.
+  Applying Proposition~\ref{prop:single-tile-coupling} then yields a coupling $(\pi_V, \pi_Z)$ on $(\Omega, P)$ with exact marginals $\pi_V \sim r_m\, dP_{B_m,\beta}$ and $\pi_Z \sim \gamma_{K \times D}$ such that the per-plaquette squared $L^2$ errors $e_p := \frac{1}{N}\E_P[\|\sqrt{\beta}(U_p(\pi_V) - I) - i\Phi(G_p(\pi_Z))\|_{\HS}^2]$ satisfy
+  \[
+    \sum_{p \in P_{B_m}} e_p \le C_B\, n^3 \log\beta.
+  \]
+
+  \item \emph{Common one-point ceiling and universal pointwise pair bound.} By translation invariance of the periodic torus measure $\mu_{N,L,\beta}$, every interior $(1,2)$-plaquette $p \in P_{B_m}$ has the same expectation $\mu_B := \E_{\mu_{N,L,\beta}}[B_0] \ge 0$, and every axial pair $(p_{x,0}, p_{x,r})$ ($x \in \mathcal{A}_{m,r}$) has the same connected covariance $C_{\mathrm{torus}} := C_{\mu_{N,L,\beta}}(r)$.
+  Averaging $\frac{1}{2N}\E_P[\|\sqrt{\beta}(U_p(\pi_V) - I)\|_{\HS}^2] \le \frac{1}{N}\E_P[\|\Phi(G_p(\pi_Z))\|_{\HS}^2] + e_p \le D + e_p$ over the $|\mathcal{A}_{m,r}| \ge n^4/8$ sites (Theorem~\ref{thm:box-maxwell-comparison}(d)) and using $C_B n^3 \log\beta / (n^4/8) \le 1$ gives $\mu_B \le D + 1$.
+
+  Now set $E_x := e_{p_{x,0}} + e_{p_{x,r}} \ge 0$ and write $W_x := \frac{D}{2} \langle \delta_{p_{x,0}}, P_{B_m} \delta_{p_{x,r}} \rangle^2$ for the box Gaussian Wick term of pair $x \in \mathcal{A}_{m,r}$.
+  We claim the universal pointwise inequality
+  \[
+    C_{\mathrm{torus}} \ge W_x - 8(D + 1)^2 \sqrt{E_x} - 2(D + 1)^2 E_x \qquad \text{for every } x \in \mathcal{A}_{m,r}.
+  \]
+  Indeed, if $E_x \le 1$, then setting $\varepsilon := \sqrt{E_x} \in [0, 1]$ we have $e_{p_{x,0}} \le \varepsilon^2$ and $e_{p_{x,r}} \le \varepsilon^2$, so Proposition~\ref{prop:wick-stability}(b) yields $C_{\mathrm{torus}} \ge W_x - 8(D + 1)^2 \sqrt{E_x}$ (which is stronger since $E_x \ge 0$).
+  If instead $E_x > 1$, then $C_{\mathrm{torus}} = \E[B_{p_{x,0}} B_{p_{x,r}}] - \mu_B^2 \ge -\mu_B^2 \ge -(D + 1)^2$ (since $B_p \ge 0$), while $W_x \le D/2 < (D + 1)^2$, so $W_x - 2(D + 1)^2 E_x < (D + 1)^2 - 2(D + 1)^2 = -(D + 1)^2 \le C_{\mathrm{torus}}$.
+
+  \item \emph{Parameterized AM--GM and averaging over axial pairs.} Applying the AM--GM inequality $\sqrt{E_x} \le \frac{1}{2t} + \frac{t}{2} E_x$ with parameter $t := \beta^{1/48}(\log\beta)^{-3/4} > 1$ to each $x \in \mathcal{A}_{m,r}$, summing over $x \in \mathcal{A}_{m,r}$, and observing that $\sum_{x \in \mathcal{A}_{m,r}} E_x \le 2 \sum_{p \in P_{B_m}} e_p \le 2 C_B n^3 \log\beta$, we obtain
+  \[
+    |\mathcal{A}_{m,r}|\, C_{\mathrm{torus}}
+    \ge \sum_{x \in \mathcal{A}_{m,r}} W_x - \frac{4(D+1)^2}{t} |\mathcal{A}_{m,r}| - (4t + 2)(D+1)^2 \cdot 2 C_B n^3 \log\beta.
+  \]
+  Dividing by $|\mathcal{A}_{m,r}| \ge n^4 / 8$ (and using $n \ge \frac{1}{2}\beta^{1/24}$ so $n^{-1} \le 2\beta^{-1/24}$, $n^{-1}\log\beta \le t \cdot n^{-1}\log\beta \le 2\beta^{-1/48}(\log\beta)^{1/4} \le 2\beta^{-1/48}(\log\beta)^{3/4}$ since $t > 1$, and $t^{-1} = \beta^{-1/48}(\log\beta)^{3/4}$) together with Theorem~\ref{thm:box-maxwell-comparison}(c) and Proposition~\ref{prop:free-maxwell} yields
+  \begin{align*}
+    C_{\mathrm{torus}}
+    &\ge \frac{c_{\mathrm{cov}}}{r^8} - \frac{D(16n^3 + 1)}{n^4 / 8} - (D + 1)^2 (192 C_B + 4)\, \beta^{-1/48}(\log\beta)^{3/4} \\
+    &\ge \frac{c_{\mathrm{cov}}}{r^8} - C_{\mathrm{err}}\, \beta^{-1/48}(\log\beta)^{3/4},
+  \end{align*}
+  establishing part~(a).
+\end{enumerate}
+For part~(b), if $\mu$ is an even-time periodic infinite-volume limit along tori $L_k \to \infty$, then eventually $L_{k,\nu} \ge 8n + 8$ for all $\nu$, and weak convergence of $\mu_{N,L_k,\beta}$ to $\mu$ yields $C_{\mu_{N,L_k,\beta}}(r) \to C_\mu(r)$ since $B_0$ and $B_{r e_0}$ are continuous on $\Omega_N$.
+\end{proof}
+
+\subsection{Proofs of \texorpdfstring{Theorems~\ref{thm:main-decay-rate} and~\ref{thm:uniform-vanishing-divergence}}{Theorems 1.3 and 1.4}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-decay-rate}]
+Let $\beta_0 > e$, $c_{\mathrm{cov}} > 0$, and $C_{\mathrm{err}} > 0$ be the constants from Theorem~\ref{thm:mesoscopic-lower-bound}(b).
+Set
+\[
+  \kappa := \min\!\left(\frac{1}{16},\; \frac{1}{2}\left(\frac{c_{\mathrm{cov}}}{2 C_{\mathrm{err}}}\right)^{1/8}\right) > 0, \qquad
+  \eta(\beta) := \beta^{1/384} (\log \beta)^{-3/32}.
+\]
+Because $(\log\beta)^{3/32} / \beta^{1/384} \to 0$ as $\beta \to \infty$, there exists $B_0$ such that $\kappa \eta(\beta) \ge 2$ for all $\beta \ge B_0$.
+Set $\beta_1 := \max(\beta_0, e^2, B_0) > 1$, $A := \max(e, 8 / c_{\mathrm{cov}})$, and $K_N := 2(\log A + 10)/\kappa > 0$.
+
+Fix any $\beta \ge \beta_1$ and any even-time periodic infinite-volume limit $\mu$ at $(N, \beta)$, and define the mesoscopic test separation
+\[
+  r_* := \lfloor \kappa \eta(\beta) \rfloor \in \N.
+\]
+Since $\kappa \eta(\beta) \ge 2$, we have $r_* \ge 2$ and $\frac{1}{2}\kappa \eta(\beta) \le r_* \le \kappa \eta(\beta)$.
+Because $\log\beta \ge 2 > 1$, we have $(\log\beta)^{-3/32} \le 1$, $\beta^{1/384} \le \beta^{1/24} \le \beta$, and $\kappa \le 1/16$, whence $r_* \le \beta$ and $4 r_* \le \frac{1}{4}\beta^{1/24} \le \lfloor \beta^{1/24} \rfloor$.
+Furthermore, since $\kappa^8 \le c_{\mathrm{cov}} / (2 C_{\mathrm{err}})$,
+\[
+  r_*^8 \le \kappa^8 \beta^{8/384} (\log\beta)^{-24/32} \le \frac{c_{\mathrm{cov}}}{2 C_{\mathrm{err}}}\, \beta^{1/48} (\log\beta)^{-3/4},
+\]
+which rearranges to $C_{\mathrm{err}} \beta^{-1/48} (\log\beta)^{3/4} \le \frac{c_{\mathrm{cov}}}{2 r_*^8}$.
+Theorem~\ref{thm:mesoscopic-lower-bound}(b) therefore gives
+\[
+  C_\mu(r_*) \ge \frac{c_{\mathrm{cov}}}{r_*^8} - \frac{c_{\mathrm{cov}}}{2 r_*^8} = \frac{c_{\mathrm{cov}}}{2 r_*^8} > 0.
+\]
+Since $\mu$ inherits monotonicity and unit-step log-convexity from Proposition~\ref{prop:half-torus-logconvex}, Proposition~\ref{prop:meso-to-asymp} yields conclusions~(1)--(4) together with
+\[
+  0 \le 1 - r_{\mathrm{edge}}(\mu) \le -\log r_{\mathrm{edge}}(\mu) \le \frac{1}{r_*} \log \frac{C_\mu(0)}{C_\mu(r_*)}.
+\]
+Combining $C_\mu(0) \le 4\beta^2$ (Proposition~\ref{prop:existence-and-ceiling}(b)), $C_\mu(r_*) \ge \frac{c_{\mathrm{cov}}}{2 r_*^8}$, and $r_* \le \beta$ yields
+\[
+  \frac{C_\mu(0)}{C_\mu(r_*)} \le \frac{8}{c_{\mathrm{cov}}}\, \beta^2 r_*^8 \le A \beta^{10}.
+\]
+Since $\log A \ge 1$ and $\log\beta \ge 1$, we have $\log(A\beta^{10}) = \log A + 10\log\beta \le (\log A + 10)\log\beta$.
+Dividing by $r_* \ge \frac{1}{2}\kappa \eta(\beta) = \frac{1}{2}\kappa \beta^{1/384}(\log\beta)^{-3/32}$ gives
+\[
+  -\log r_{\mathrm{edge}}(\mu) \le \frac{(\log A + 10)\log\beta}{\frac{1}{2}\kappa \beta^{1/384}(\log\beta)^{-3/32}} = K_N \, \beta^{-1/384} (\log\beta)^{35/32},
+\]
+establishing~(5).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform-vanishing-divergence}]
+For part~(a), since $K_N (\log\beta)^{35/32} / \beta^{1/384} \to 0$ as $\beta \to \infty$, there exists $B_0$ such that $K_N \beta^{-1/384}(\log\beta)^{35/32} < \varepsilon$ for all $\beta \ge B_0$; taking $B := \max(\beta_1(N), B_0)$ in Theorem~\ref{thm:main-decay-rate} yields $1 - r_{\mathrm{edge}}(\mu) < \varepsilon$ and $-\log r_{\mathrm{edge}}(\mu) < \varepsilon$.
+For part~(b), apply part~(a) with $\varepsilon := (M + 1)^{-1} > 0$.
+For any $\beta \ge B$ and any even-time periodic infinite-volume limit $\mu$, if $-\log r_{\mathrm{edge}}(\mu) = 0$ then $r_{\mathrm{edge}}(\mu) = 1$ and $\xi_{\mathrm{axis}}(1) = \infty > M$; if $-\log r_{\mathrm{edge}}(\mu) > 0$, then $-\log r_{\mathrm{edge}}(\mu) < (M + 1)^{-1}$ implies $\xi_{\mathrm{axis}}(r_{\mathrm{edge}}(\mu)) = (-\log r_{\mathrm{edge}}(\mu))^{-1} > M + 1 > M$.
+\end{proof}
+
+\section{Formalization Architecture, Verification, and Provenance}\label{sec:formalization}
+
+Every numbered theorem, proposition, lemma, and definition in Sections~\ref{sec:intro}--\ref{sec:assembly} has been formally verified inside the Lean~4 kernel (\id{leanprover/lean4:v4.35.0}) in the Truth Mines repository at pinned commit \nolinkurl{f491d4c0690b2e281b3271380c172e19f952c6b8}.
+Table~\ref{tab:lean-map} records the correspondence between paper results and verified Lean~4 declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations under \id{TruthMines/YangMills4DPlaquetteCorrelationLength/} (and \id{Core/MeasureTheory/GaugeTheory/} for Definition~\ref{def:model}) at commit \nolinkurl{f491d4c0690b2e281b3271380c172e19f952c6b8}.}
+\label{tab:lean-map}
+\begingroup
+\scriptsize
+\renewcommand{\id}[1]{{\scriptsize\nolinkurl{#1}}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} >{\raggedleft\arraybackslash}p{0.11\textwidth}@{}}
+\toprule
+Paper result & Lean module & Declaration name & Line \\
+\midrule
+Definition~\ref{def:model}(a) & \id{Core/.../Lattice4DWilson.lean}, \id{FiniteVolumeWilsonMeasure.lean} & \id{plaquetteHolonomy}, \id{wilsonAction}, \id{wilsonMeasure} & 88, 132, 28 \\
+Definition~\ref{def:model}(b)--(c) & \id{PeriodicInfiniteVolumeLimit.lean} & \id{IsEvenTimePeriodicLimit}, \id{plaquetteAxialCorrelator} & 166, 210 \\
+Definition~\ref{def:model}(d) & \id{Main.lean} & \id{axialCorrelationLengthENN}, \id{axialCorrelationLengthENN_one} & 162, 166 \\
+Proposition~\ref{prop:existence-and-ceiling}(a) & \id{PeriodicInfiniteVolumeLimit.lean} & \id{exists_evenTimePeriodicLimit_of_torusSeq}, \id{exists_evenTimePeriodicLimit} & 177, 194 \\
+Proposition~\ref{prop:existence-and-ceiling}(b) & \id{Main.lean} & \id{plaquetteAxialCorrelator_zero_le_four_mul_sq} & 80 \\
+Theorem~\ref{thm:main-decay-rate} & \id{Main.lean} & \id{plaquetteAxialCorrelator_pos_and_decayRate_le} & 177 \\
+Theorem~\ref{thm:uniform-vanishing-divergence}(a) & \id{Main.lean} & \id{plaquetteAxialDecayRate_uniform_tendsto_zero}, \id{plaquetteAxialCorrelator_pos_and_decayRate_le} & 431, 177 \\
+Theorem~\ref{thm:uniform-vanishing-divergence}(b) & \id{Main.lean} & \id{plaquetteAxialCorrelationLengthENN_uniform_tendsto_top} & 478 \\
+Theorem~\ref{thm:mesoscopic-lower-bound}(a) & \id{TileEntropyAndGaussianCoupling.lean} & \id{wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound} & 2940 \\
+Theorem~\ref{thm:mesoscopic-lower-bound}(b) & \id{Main.lean} & \id{infiniteVolume_mesoscopic_plaquetteCovariance_lowerBound} & 130 \\
+Theorem~\ref{thm:os-rp}(a) & \id{OSReflectionPositivity.lean} & \id{wilsonExpectationC_siteReflect_pos} & 285 \\
+Theorem~\ref{thm:os-rp}(b) & \id{LinkReflectionPositivity.lean} & \id{wilsonExpectationC_linkReflect_pos} & 1538 \\
+Proposition~\ref{prop:half-torus-logconvex} & \id{LinkReflectionPositivity.lean} & \id{sliceConnectedCorrelator_nonneg_all_times}, \id{sliceConnectedCorrelator_unit_logConvex}, \id{sliceConnectedCorrelator_unit_antitone} & 1734, 1832, 1854 \\
+Infinite-vol.\ transfer & \id{PeriodicInfiniteVolumeLimit.lean} & \id{plaquetteAxialCorrelator_antitone_succ}, \id{plaquetteAxialCorrelator_unit_logConvex} & 316, 340 \\
+Proposition~\ref{prop:meso-to-asymp} & \id{PeriodicInfiniteVolumeLimit.lean} & \id{logConvex_antitone_pos_and_rate_le}, \id{plaquetteAxialCorrelator_decayRate_le_of_pos_at} & 387, 533 \\
+Proposition~\ref{prop:free-maxwell} & \id{FreeMaxwellPlaquetteCovariance.lean} & \id{freeMaxwellAxialPropagator_ge_inv_r_pow_four}, \id{suNFreeMaxwellWickCovariance_ge_inv_r_pow_eight} & 310, 510 \\
+Theorem~\ref{thm:box-maxwell-comparison}(a) & \id{TileMaxwellComparison.lean} & \id{boxEuler_boundary_deficit_le}, \id{card_boxNonTreeLink_cast}, \id{boxMaxwellProj_trace}, \id{infMaxwellBoxOp_domination}, \id{infMaxwellBoxOp_diag} & 169, 462, 1543, 2772, 2827 \\
+Theorem~\ref{thm:box-maxwell-comparison}(b)--(d) & \id{TileMaxwellComparison.lean} & \id{card_boxAxialSites_ge}, \id{sum_abs_boxMaxwellProj_sub_propagator_le}, \id{sum_wick_boxMaxwellProj_ge} & 3076, 3225, 3313 \\
+Proposition~\ref{prop:sun-chart} & \id{SUNLieChartAndHaar.lean} & \id{exists_sunHaar_localChart} & 1792 \\
+Lemma~\ref{lem:plaq-linearization} & \id{PlaquetteLinearization.lean} & \id{hsNormSq_fourExp_plaquette_sub_linear_le}, \id{hsNormSq_rescaled_fourExp_plaquette_sub_linear_le} & 743, 849 \\
+Proposition~\ref{prop:wick-stability} & \id{GaussianMomentsAndWick.lean} & \id{cov_gaussianHalfNormSq_eq_wick}, \id{covariance_ge_wick_sub_of_l2Coupling} & 559, 1086 \\
+Theorem~\ref{thm:relaxed-t2} & \id{GaussianTransportation.lean} & \id{stdNormalPi_relaxed_T2_coupling} & 2537 \\
+Proposition~\ref{prop:single-tile-badtail} & \id{TileTreeGaugeAndEntropy.lean} & \id{exists_tileHaar_gaussianBridge}, \id{exists_weakCoupling_tile_regime}, \id{boxTile_partition_and_badTail_bounds} & 588, 2206, 4154 \\
+Proposition~\ref{prop:single-tile-coupling} & \id{TileTreeGaugeAndEntropy.lean} & \id{exists_boxTile_l2Coupling_of_kl_le} & 6067 \\
+Proposition~\ref{prop:good-tile-kl} & \id{TileEntropyAndGaussianCoupling.lean} & \id{torusPartRatio_le}, \id{exists_goodTile_marginal_kl_le} & 1456, 1722 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\paragraph{Module breakdown and licensing.}
+The transitive import closure of \id{TruthMines.YangMills4DPlaquetteCorrelationLength.Main} inside the repository consists of $15$ implementation modules totaling $26{,}649$ lines under \id{TruthMines/YangMills4DPlaquetteCorrelationLength/} (\id{TimeReflectionAction.lean} $576$, \id{OSReflectionPositivity.lean} $660$, \id{TimeShiftAndZeroSlice.lean} $319$, \id{SliceCorrelatorHankel.lean} $289$, \id{LinkReflectionPositivity.lean} $1{,}908$, \id{PeriodicInfiniteVolumeLimit.lean} $559$, \id{FreeMaxwellPlaquetteCovariance.lean} $537$, \id{TileMaxwellComparison.lean} $3{,}427$, \id{PlaquetteLinearization.lean} $903$, \id{SUNLieChartAndHaar.lean} $3{,}408$, \id{GaussianMomentsAndWick.lean} $1{,}493$, \id{GaussianTransportation.lean} $2{,}618$, \id{TileTreeGaugeAndEntropy.lean} $6{,}284$, \id{TileEntropyAndGaussianCoupling.lean} $3{,}154$, and \id{Main.lean} $514$) together with $5$ shared \code{Core} modules totaling $1{,}806$ lines (\id{Core/LinearAlgebra/Unitary.lean} $1{,}177$, \id{Core/MeasureTheory/GaugeTheory/SUNHaar.lean} $103$, \id{Lattice4DWilson.lean} $285$, \id{FiniteVolumeWilsonMeasure.lean} $85$, and \id{InfiniteLattice.lean} $156$).
+All $20$ modules carry no separate third-party headers, are governed by the repository's root MIT \code{LICENSE}, and import only Mathlib externally (additional modules in those directories and unrelated packages in the repository's \code{lake-manifest.json} lie outside this import closure).
+
+\paragraph{Kernel verification and axiom audit.}
+At pinned commit \nolinkurl{f491d4c0690b2e281b3271380c172e19f952c6b8} with toolchain \id{leanprover/lean4:v4.35.0}, running \id{lake build TruthMines.YangMills4DPlaquetteCorrelationLength.Main} compiles the full target and all transitive dependencies cleanly.
+Running \id{python3 -E -B tools/verify_lean.py --compiled --require-compiled} on all $20$ module paths listed above (the $15$ implementation files and $5$ shared \code{Core} files) confirms zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\us decide}.
+Independent \code{\#print axioms} checks report exclusively the three standard Lean~4 axioms
+\[
+  \text{\code{propext}}, \qquad \text{\code{Classical.choice}}, \qquad \text{\code{Quot.sound}}
+\]
+for \id{exists_evenTimePeriodicLimit}, \id{plaquetteAxialCorrelator_zero_le_four_mul_sq}, \id{wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound}, \id{infiniteVolume_mesoscopic_plaquetteCovariance_lowerBound}, \id{plaquetteAxialCorrelator_pos_and_decayRate_le}, \id{plaquetteAxialDecayRate_uniform_tendsto_zero}, and \id{plaquetteAxialCorrelationLengthENN_uniform_tendsto_top}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

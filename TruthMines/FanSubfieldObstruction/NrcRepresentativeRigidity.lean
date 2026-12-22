@@ -19,13 +19,11 @@ namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open NrcSecant NrcOrbitTable NrcSplitInputs
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 /-- Every one of the 44 three-pivot orbit representatives is height-rigid over `GF(81)`. -/
 theorem nrc_all_reps_rigid (j : Fin 44) : NormalRigidOnArcs (nrcRep j) := by
   fin_cases j
-  · exact nrc_apolar_rep_rigidity (nrcRep 0) ![fin9ToF9 3, fin9ToF9 5, fin9ToF9 1] (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact nrc_apolar_rep_rigidity (nrcRep 0) ![fin9ToF9 3, fin9ToF9 5, fin9ToF9 1]
+      ⟨2, by decide⟩ (by funext i; fin_cases i <;> decide) (by funext i; fin_cases i <;> decide)
   · exact nrc_rep_rigid_of_codes (nrcRep 1) (rfl) (rfl) repRigid10004x01232
   · exact nrc_rep_rigid_of_codes (nrcRep 2) (rfl) (rfl) repRigid10004x01233
   · exact nrc_rep_rigid_of_codes (nrcRep 3) (rfl) (rfl) repRigid10004x01670
@@ -68,6 +66,7 @@ theorem nrc_all_reps_rigid (j : Fin 44) : NormalRigidOnArcs (nrcRep j) := by
   · exact nrc_rep_rigid_of_codes (nrcRep 40) (rfl) (rfl) repRigid10035x01234
   · exact nrc_rep_rigid_of_codes (nrcRep 41) (rfl) (rfl) repRigid10035x01332
   · exact nrc_rep_rigid_of_codes (nrcRep 42) (rfl) (rfl) repRigid10037x01311
-  · exact nrc_apolar_rep_rigidity (nrcRep 43) ![fin9ToF9 8, fin9ToF9 7, fin9ToF9 1] (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact nrc_apolar_rep_rigidity (nrcRep 43) ![fin9ToF9 8, fin9ToF9 7, fin9ToF9 1]
+      ⟨2, by decide⟩ (by funext i; fin_cases i <;> decide) (by funext i; fin_cases i <;> decide)
 
 end TruthMines.FanSubfieldObstruction.NrcSecant
