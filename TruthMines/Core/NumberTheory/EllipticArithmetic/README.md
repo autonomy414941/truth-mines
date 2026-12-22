@@ -77,6 +77,29 @@ References: [Silverman, *The Arithmetic of Elliptic Curves*, VIII.9](https://www
 and [Connell, *Elliptic Curve Handbook*, Proposition 3.5.2(d), p. 327](https://www.math.rug.nl/~top/ian.pdf).
 This does not assert finite generation or the BSD leading-term formula.
 
+## Quadratic extensions and regulators
+
+[AffinePointBaseChange.lean](AffinePointBaseChange.lean) supplies the
+existing native point-group map under base extension. The scalar
+[relative Weil height comparison](../Arith/AlgHeight/NumberFieldExtension.lean)
+is obtained by clearing denominators in Core's normalized-height
+embedding invariance. The comparison and
+[canonical height transport](Heights/Transport.lean) retain their
+existing number-field BSD callers.
+
+[QuadraticTwistPoints.lean](QuadraticTwistPoints.lean) identifies the
+fixed and anti-fixed point images and proves that their full-image
+quotient is annihilated by two. For specified nested lattices,
+[Heights/QuadraticRegulator.lean](Heights/QuadraticRegulator.lean) gives the
+exact regulator comparison. On each of the two orthogonal Gram blocks
+the relative Néron–Tate pairing is multiplied by the extension degree
+(two), giving the determinant factor 2^(r+n) for block sizes r and n.
+Separately, passing from the joined lattice to the ambient lattice
+divides its regulator by the square of the actual subgroup index.
+See [Dokchitser–Evans–Wiersema, Lemma 36(2)–(3)](https://doi.org/10.1515/crelle-2020-0036)
+for the relative pairing and index correction. This does not assert
+finite generation or the BSD leading-term formula.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;
