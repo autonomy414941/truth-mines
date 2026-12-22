@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.BalancedTubeBlockSpin
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2GeodesicMidpointMeasure
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonChessboard
 public import TruthMines.YangMills4DMassGap.SingleTorusOddSliceSubmersionAndWeingartenBridge
 
@@ -54,6 +55,24 @@ defect cascade `a_N(L; β) = log Z_N(L, 2L, 2L, 2L; β) - (1 / 2) log Z_N([2L]�
      `[1, 2]` 1D detail stiffness sandwich, `[1 / 2, 1]` longitudinal Schur-complement flux-splitting
      factor, and `[1, 4]` 4-axis coarse plaquette-plane Löwner sandwich with exact `k = 0`
      continuum fixed-point factor `4 * (1 / 2) * (1 / 2) = 1`.
+5. **Probability-Normalized Two-Regime Small-Field + Peierls Wrapping Sandwich**:
+   - `singleTorusPartitionDefect_iterOctave_le_of_goodEventPeierlsSandwich` &
+     `singleTorusPartitionDefect_su2_macroscopic_cascade_of_goodEventPeierlsSandwich`: refines
+     `singleTorusPartitionDefect_iterOctave_le_of_wrappingSandwich` to hold with **one-sided**
+     wrapping bounds restricted to measurable good/small-field coarse events `G_half, G_iso`,
+     controlling their complements purely through normalized bad-event probabilities
+     `η_half < 1` (under the true fine Wilson measure) and `η_iso < 1` (under the coarse reference
+     measure) with **zero** unnormalized `Z_loc⁻¹` volume-exponential blowup.
+6. **Exact `SU(2)` All-`V` Even-Plaquette Cancellation & Unconditional Global Sub-Gaussian Detail
+   Floor (`SU2GeodesicMidpointMeasure`)**:
+   - `plaquetteDefect_evenIntraPairPlaquette_reconstructPeriodicAxisUnitBallCfg`,
+     `wilsonAction_reconstructPeriodicAxisUnitBallCfg_ge`,
+     `boltzmannWeight_reconstructPeriodicAxisUnitBallCfg_le`, and
+     `periodicAxisCoarseWeight_su2GeodesicMidpoint_le_subGaussian_pow`: proves that for **every**
+     nonlinear coarse `SU(2)` configuration `V`, `V` cancels at the group-element level in all
+     `3 |Λ_c|` even intra-pair longitudinal plaquettes of `reconstructPeriodicAxisUnitBallCfg`,
+     yielding exact plaquette defect `2 ‖u e‖²` and an unconditional all-`V`, all-`β ≥ 0` product
+     sub-Gaussian ceiling on `periodicAxisCoarseWeight su2GeodesicMidpoint`.
 -/
 
 @[expose] public section
@@ -1095,5 +1114,612 @@ theorem fourAxisPlaquettePlane_loewner_sandwich
   refine ⟨?_, ?_, by norm_num⟩
   · nlinarith
   · nlinarith
+
+
+/-! ## Section 5: Probability-Normalized Two-Regime Small-Field + Peierls Wrapping Sandwich -/
+
+/-- **Probability-Normalized Two-Regime Small-Field + Peierls Wrapping Sandwich for `a_N(2^K b₀; β)`**:
+Refines `singleTorusPartitionDefect_iterOctave_le_of_wrappingSandwich` by requiring only **one-sided**
+multiplicative wrapping bounds restricted to measurable good/small-field coarse events
+`G_half ⊆ GaugeConfig N (halfTorusDim b₀)` and `G_iso ⊆ GaugeConfig N (isoDoubleTorusDim b₀)`,
+controlling the large-field complements `G_halfᶜ` and `G_isoᶜ` purely via normalized bad-event
+probabilities `η_half < 1` (under the true fine Wilson partition integral, directly compatible with
+`WilsonChessboard` / `su2_wilsonMeasure_forall_temporalSlabDefect_ge_pow_le`) and `η_iso < 1`
+(under the nonnegative coarse reference integral `∫ W_loc_iso`), with **zero** unnormalized
+`Z_loc⁻¹` volume-exponential factors:
+`a_N(2^K b₀; β) ≤ a_coarse + 16 b₀⁴ ε_wrap - log(1 - η_half) - (1 / 2) log(1 - η_iso)`. -/
+theorem singleTorusPartitionDefect_iterOctave_le_of_goodEventPeierlsSandwich
+    {N : ℕ} (φ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N → _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N)
+    (hφ : Measurable φ)
+    (hconj : ∀ g Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N, φ (g * Ξ * g⁻¹) = g * φ Ξ * g⁻¹)
+    (K b₀ : ℕ) [NeZero b₀] (β : ℝ)
+    {G_half : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N (halfTorusDim b₀))}
+    {G_iso : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N (isoDoubleTorusDim b₀))}
+    (hG_half : MeasurableSet G_half) (hG_iso : MeasurableSet G_iso)
+    {W_loc_half : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N (halfTorusDim b₀) → ℝ}
+    {W_loc_iso : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N (isoDoubleTorusDim b₀) → ℝ}
+    (hloc_half_int : Integrable W_loc_half (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)))
+    (hloc_iso_int : Integrable W_loc_iso (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)))
+    (hloc_half_nn : ∀ V, 0 ≤ W_loc_half V)
+    (hloc_half_pos : 0 < ∫ V, W_loc_half V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)))
+    (hloc_iso_pos : 0 < ∫ V, W_loc_iso V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)))
+    {f_bulk ε_wrap a_coarse η_half η_iso : ℝ}
+    (hη_half_lt : η_half < 1) (hη_iso_lt : η_iso < 1)
+    (hwrap_half : ∀ V ∈ G_half,
+      iterFourAxisOctaveWeight φ K (halfTorusDim b₀) (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β) V ≤
+        Real.exp ((8 * (b₀ : ℝ) ^ 4) * (f_bulk + ε_wrap)) * W_loc_half V)
+    (hwrap_iso : ∀ V ∈ G_iso,
+      Real.exp ((16 * (b₀ : ℝ) ^ 4) * (f_bulk - ε_wrap)) * W_loc_iso V ≤
+        iterFourAxisOctaveWeight φ K (isoDoubleTorusDim b₀) (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β) V)
+    (hbad_half :
+      (∫ V in G_halfᶜ,
+          iterFourAxisOctaveWeight φ K (halfTorusDim b₀) (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β) V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀))) ≤
+        η_half * partitionFunction N (halfTorusDim (2 ^ K * b₀)) β)
+    (hbad_iso :
+      (∫ V in G_isoᶜ, W_loc_iso V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀))) ≤
+        η_iso * ∫ V, W_loc_iso V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)))
+    (hcoarse_defect :
+      Real.log (∫ V, W_loc_half V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀))) -
+        (1 / 2 : ℝ) * Real.log (∫ V, W_loc_iso V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀))) ≤
+      a_coarse) :
+    singleTorusPartitionDefect N (2 ^ K * b₀) β ≤
+      a_coarse + 16 * (b₀ : ℝ) ^ 4 * ε_wrap -
+        Real.log (1 - η_half) - (1 / 2 : ℝ) * Real.log (1 - η_iso) := by
+  unfold singleTorusPartitionDefect
+  have hZ_half_pos := partitionFunction_pos N (halfTorusDim (2 ^ K * b₀)) β
+  have hZ_iso_pos := partitionFunction_pos N (isoDoubleTorusDim (2 ^ K * b₀)) β
+  let W_half := iterFourAxisOctaveWeight φ K (halfTorusDim b₀)
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+  let W_iso := iterFourAxisOctaveWeight φ K (isoDoubleTorusDim b₀)
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+  have hZ_half_eq : partitionFunction N (halfTorusDim (2 ^ K * b₀)) β =
+      ∫ V, W_half V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)) := by
+    rw [← partitionFunction_congr_local N (powTwoTorusDim_halfTorusDim K b₀) β,
+      partitionFunction_powTwoTorusDim_eq_iterFourAxisOctave N φ hφ hconj K (halfTorusDim b₀) β]
+  have hZ_iso_eq : partitionFunction N (isoDoubleTorusDim (2 ^ K * b₀)) β =
+      ∫ V, W_iso V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)) := by
+    rw [← partitionFunction_congr_local N (powTwoTorusDim_isoDoubleTorusDim K b₀) β,
+      partitionFunction_powTwoTorusDim_eq_iterFourAxisOctave N φ hφ hconj K (isoDoubleTorusDim b₀) β]
+  have hWh_pkg := (isBalancedRGWeight_and_integral_iterFourAxisOctaveWeight φ hφ hconj K
+    (halfTorusDim b₀)
+    (isBalancedRGWeight_boltzmannWeight N (powTwoTorusDim K (halfTorusDim b₀)) β)).1
+  have hWi_pkg := (isBalancedRGWeight_and_integral_iterFourAxisOctaveWeight φ hφ hconj K
+    (isoDoubleTorusDim b₀)
+    (isBalancedRGWeight_boltzmannWeight N (powTwoTorusDim K (isoDoubleTorusDim b₀)) β)).1
+  have hWh_int : Integrable W_half (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)) :=
+    hWh_pkg.integrable
+  have hWi_int : Integrable W_iso (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)) :=
+    hWi_pkg.integrable
+  have hWi_nn : ∀ V, 0 ≤ W_iso V := fun V => le_of_lt (lt_of_lt_of_le hWi_pkg.hc_pos (hWi_pkg.hlo V))
+  have h1m_half_pos : 0 < 1 - η_half := by linarith
+  have h1m_iso_pos : 0 < 1 - η_iso := by linarith
+  -- Upper bound on `Z_half` via `G_half ⊔ G_halfᶜ`
+  let C_h : ℝ := Real.exp ((8 * (b₀ : ℝ) ^ 4) * (f_bulk + ε_wrap))
+  have hGh_int : (∫ V in G_half, W_half V
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀))) ≤
+      C_h * ∫ V, W_loc_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)) := by
+    calc
+      (∫ V in G_half, W_half V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀))) ≤
+          ∫ V in G_half, C_h * W_loc_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)) :=
+        setIntegral_mono_on hWh_int.integrableOn (hloc_half_int.const_mul C_h).integrableOn
+          hG_half hwrap_half
+      _ = C_h * ∫ V in G_half, W_loc_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)) :=
+        integral_const_mul C_h _
+      _ ≤ C_h * ∫ V, W_loc_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)) :=
+        mul_le_mul_of_nonneg_left
+          (setIntegral_le_integral hloc_half_int (Filter.Eventually.of_forall hloc_half_nn))
+          (Real.exp_pos _).le
+  have hZ_half_split :
+      (1 - η_half) * partitionFunction N (halfTorusDim (2 ^ K * b₀)) β ≤
+        C_h * ∫ V, W_loc_half V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀)) := by
+    have hsplit := integral_add_compl hG_half hWh_int
+    rw [← hZ_half_eq] at hsplit
+    linarith [hGh_int, hbad_half]
+  -- Lower bound on `Z_iso` via `G_iso`
+  let C_i : ℝ := Real.exp ((16 * (b₀ : ℝ) ^ 4) * (f_bulk - ε_wrap))
+  have hGi_loc_ge :
+      (1 - η_iso) *
+        (∫ V, W_loc_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀))) ≤
+      ∫ V in G_iso, W_loc_iso V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)) := by
+    have hsplit := integral_add_compl hG_iso hloc_iso_int
+    linarith [hbad_iso]
+  have hZ_iso_ge :
+      C_i * ((1 - η_iso) *
+        (∫ V, W_loc_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)))) ≤
+      partitionFunction N (isoDoubleTorusDim (2 ^ K * b₀)) β := by
+    calc
+      C_i * ((1 - η_iso) *
+          (∫ V, W_loc_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)))) ≤
+          C_i * ∫ V in G_iso, W_loc_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)) :=
+        mul_le_mul_of_nonneg_left hGi_loc_ge (Real.exp_pos _).le
+      _ = ∫ V in G_iso, C_i * W_loc_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)) :=
+        (integral_const_mul C_i _).symm
+      _ ≤ ∫ V in G_iso, W_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)) :=
+        setIntegral_mono_on (hloc_iso_int.const_mul C_i).integrableOn hWi_int.integrableOn
+          hG_iso hwrap_iso
+      _ ≤ ∫ V, W_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)) :=
+        setIntegral_le_integral hWi_int (Filter.Eventually.of_forall hWi_nn)
+      _ = partitionFunction N (isoDoubleTorusDim (2 ^ K * b₀)) β := hZ_iso_eq.symm
+  -- Take logarithms of both sides
+  have hlog_half :
+      Real.log (1 - η_half) + Real.log (partitionFunction N (halfTorusDim (2 ^ K * b₀)) β) ≤
+        (8 * (b₀ : ℝ) ^ 4) * (f_bulk + ε_wrap) +
+          Real.log (∫ V, W_loc_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀))) := by
+    calc
+      Real.log (1 - η_half) + Real.log (partitionFunction N (halfTorusDim (2 ^ K * b₀)) β) =
+          Real.log ((1 - η_half) * partitionFunction N (halfTorusDim (2 ^ K * b₀)) β) :=
+        (Real.log_mul (ne_of_gt h1m_half_pos) (ne_of_gt hZ_half_pos)).symm
+      _ ≤ Real.log (C_h * ∫ V, W_loc_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀))) :=
+        Real.log_le_log (mul_pos h1m_half_pos hZ_half_pos) hZ_half_split
+      _ = (8 * (b₀ : ℝ) ^ 4) * (f_bulk + ε_wrap) +
+            Real.log (∫ V, W_loc_half V
+              ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (halfTorusDim b₀))) := by
+        dsimp only [C_h]
+        rw [Real.log_mul (ne_of_gt (Real.exp_pos _)) (ne_of_gt hloc_half_pos), Real.log_exp]
+  have hlog_iso :
+      (16 * (b₀ : ℝ) ^ 4) * (f_bulk - ε_wrap) + Real.log (1 - η_iso) +
+        Real.log (∫ V, W_loc_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀))) ≤
+      Real.log (partitionFunction N (isoDoubleTorusDim (2 ^ K * b₀)) β) := by
+    calc
+      (16 * (b₀ : ℝ) ^ 4) * (f_bulk - ε_wrap) + Real.log (1 - η_iso) +
+          Real.log (∫ V, W_loc_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀))) =
+          Real.log (C_i * ((1 - η_iso) *
+            ∫ V, W_loc_iso V
+              ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N (isoDoubleTorusDim b₀)))) := by
+        dsimp only [C_i]
+        rw [Real.log_mul (ne_of_gt (Real.exp_pos _))
+            (ne_of_gt (mul_pos h1m_iso_pos hloc_iso_pos)),
+          Real.log_exp,
+          Real.log_mul (ne_of_gt h1m_iso_pos) (ne_of_gt hloc_iso_pos), add_assoc]
+      _ ≤ Real.log (partitionFunction N (isoDoubleTorusDim (2 ^ K * b₀)) β) :=
+        Real.log_le_log (mul_pos (Real.exp_pos _) (mul_pos h1m_iso_pos hloc_iso_pos)) hZ_iso_ge
+  linarith
+
+/-- **Unconditional `SU(2)` Macroscopic Quadratic Cascade Triggered by the Two-Regime
+Good-Event + Peierls Wrapping Sandwich**:
+Whenever `a_coarse + 16 * (2 * m₀)⁴ * ε_wrap - log(1 - η_half) - (1 / 2) log(1 - η_iso) ≤ 1 / 100`
+at an even coarse base scale `b₀ = 2 * m₀` (`m₀ ≥ 1`), every macroscopic dyadic scale `n : ℕ` above
+`2 ^ K * (2 * m₀)` satisfies
+`singleTorusPartitionDefect 2 (2 ^ (n + K) * (2 * m₀)) β ≤ (1 / 88) * (22 / 25) ^ (2 ^ n)`. -/
+theorem singleTorusPartitionDefect_su2_macroscopic_cascade_of_goodEventPeierlsSandwich
+    (K m₀ : ℕ) [NeZero m₀] (β : ℝ)
+    {G_half : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 (halfTorusDim (2 * m₀)))}
+    {G_iso : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 (isoDoubleTorusDim (2 * m₀)))}
+    (hG_half : MeasurableSet G_half) (hG_iso : MeasurableSet G_iso)
+    {W_loc_half : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 (halfTorusDim (2 * m₀)) → ℝ}
+    {W_loc_iso : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 (isoDoubleTorusDim (2 * m₀)) → ℝ}
+    (hloc_half_int : Integrable W_loc_half (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (halfTorusDim (2 * m₀))))
+    (hloc_iso_int : Integrable W_loc_iso (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (isoDoubleTorusDim (2 * m₀))))
+    (hloc_half_nn : ∀ V, 0 ≤ W_loc_half V)
+    (hloc_half_pos : 0 < ∫ V, W_loc_half V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (halfTorusDim (2 * m₀))))
+    (hloc_iso_pos : 0 < ∫ V, W_loc_iso V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (isoDoubleTorusDim (2 * m₀))))
+    {f_bulk ε_wrap a_coarse η_half η_iso : ℝ}
+    (hη_half_lt : η_half < 1) (hη_iso_lt : η_iso < 1)
+    (hwrap_half : ∀ V ∈ G_half,
+      iterFourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint K
+        (halfTorusDim (2 * m₀)) (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β) V ≤
+        Real.exp ((8 * ((2 * m₀ : ℕ) : ℝ) ^ 4) * (f_bulk + ε_wrap)) * W_loc_half V)
+    (hwrap_iso : ∀ V ∈ G_iso,
+      Real.exp ((16 * ((2 * m₀ : ℕ) : ℝ) ^ 4) * (f_bulk - ε_wrap)) * W_loc_iso V ≤
+        iterFourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint K
+          (isoDoubleTorusDim (2 * m₀)) (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β) V)
+    (hbad_half :
+      (∫ V in G_halfᶜ,
+          iterFourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint K
+            (halfTorusDim (2 * m₀)) (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β) V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (halfTorusDim (2 * m₀)))) ≤
+        η_half * partitionFunction 2 (halfTorusDim (2 ^ K * (2 * m₀))) β)
+    (hbad_iso :
+      (∫ V in G_isoᶜ, W_loc_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (isoDoubleTorusDim (2 * m₀)))) ≤
+        η_iso * ∫ V, W_loc_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (isoDoubleTorusDim (2 * m₀))))
+    (hcoarse_defect :
+      Real.log (∫ V, W_loc_half V ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (halfTorusDim (2 * m₀)))) -
+        (1 / 2 : ℝ) * Real.log (∫ V, W_loc_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 (isoDoubleTorusDim (2 * m₀)))) ≤
+      a_coarse)
+    (hthresh :
+      a_coarse + 16 * ((2 * m₀ : ℕ) : ℝ) ^ 4 * ε_wrap -
+        Real.log (1 - η_half) - (1 / 2 : ℝ) * Real.log (1 - η_iso) ≤ 1 / 100) :
+    ∀ n : ℕ,
+      letI : NeZero (2 ^ (n + K) * (2 * m₀)) :=
+        ⟨Nat.mul_ne_zero (pow_ne_zero _ (by decide)) (Nat.mul_ne_zero (by decide) (NeZero.ne m₀))⟩
+      singleTorusPartitionDefect 2 (2 ^ (n + K) * (2 * m₀)) β ≤
+        (1 / 88 : ℝ) * (22 / 25 : ℝ) ^ (2 ^ n) := by
+  have _h2m : NeZero (2 * m₀) := ⟨Nat.mul_ne_zero (by decide) (NeZero.ne m₀)⟩
+  have hbase : singleTorusPartitionDefect 2 (2 ^ K * (2 * m₀)) β ≤ 1 / 100 :=
+    le_trans (singleTorusPartitionDefect_iterOctave_le_of_goodEventPeierlsSandwich
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.measurable_su2GeodesicMidpoint
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint_conj K (2 * m₀) β
+      hG_half hG_iso hloc_half_int hloc_iso_int hloc_half_nn hloc_half_pos hloc_iso_pos
+      hη_half_lt hη_iso_lt hwrap_half hwrap_iso hbad_half hbad_iso hcoarse_defect) hthresh
+  let M_base : ℕ := 2 ^ K * m₀
+  have _hMb : NeZero M_base := ⟨Nat.mul_ne_zero (pow_ne_zero K (by decide)) (NeZero.ne m₀)⟩
+  have hM_eq : 2 * M_base = 2 ^ K * (2 * m₀) := by dsimp only [M_base]; ring
+  have hbase' : singleTorusPartitionDefect 2 (2 * M_base) β ≤ 1 / 100 := by
+    have hcongr : singleTorusPartitionDefect 2 (2 * M_base) β =
+        singleTorusPartitionDefect 2 (2 ^ K * (2 * m₀)) β := by
+      unfold singleTorusPartitionDefect
+      have hh : halfTorusDim (2 * M_base) = halfTorusDim (2 ^ K * (2 * m₀)) := by rw [hM_eq]
+      have hi : isoDoubleTorusDim (2 * M_base) = isoDoubleTorusDim (2 ^ K * (2 * m₀)) := by
+        rw [hM_eq]
+      rw [partitionFunction_congr_local 2 hh β, partitionFunction_congr_local 2 hi β]
+    rwa [hcongr]
+  intro n
+  have _hnK : NeZero (2 ^ (n + K) * (2 * m₀)) :=
+    ⟨Nat.mul_ne_zero (pow_ne_zero _ (by decide)) (Nat.mul_ne_zero (by decide) (NeZero.ne m₀))⟩
+  have _hnM : NeZero (2 ^ n * (2 * M_base)) :=
+    ⟨Nat.mul_ne_zero (pow_ne_zero n (by decide)) (Nat.mul_ne_zero (by decide) (NeZero.ne M_base))⟩
+  have hstep := (singleTorusPartitionDefect_pow_two_mul_even_le 2 M_base β hbase' n).2
+  have hscale : 2 ^ n * (2 * M_base) = 2 ^ (n + K) * (2 * m₀) := by
+    dsimp only [M_base]; rw [pow_add]; ring
+  have hcongr_n : singleTorusPartitionDefect 2 (2 ^ n * (2 * M_base)) β =
+      singleTorusPartitionDefect 2 (2 ^ (n + K) * (2 * m₀)) β := by
+    unfold singleTorusPartitionDefect
+    have hh : halfTorusDim (2 ^ n * (2 * M_base)) =
+        halfTorusDim (2 ^ (n + K) * (2 * m₀)) := by rw [hscale]
+    have hi : isoDoubleTorusDim (2 ^ n * (2 * M_base)) =
+        isoDoubleTorusDim (2 ^ (n + K) * (2 * m₀)) := by rw [hscale]
+    rw [partitionFunction_congr_local 2 hh β, partitionFunction_congr_local 2 hi β]
+  rwa [← hcongr_n]
+
+
+/-! ## Section 6: Exact `SU(2)` All-`V` Even-Plaquette Cancellation & Unconditional Global Sub-Gaussian Detail Floor -/
+
+/-- Fine intra-pair longitudinal plaquette sitting over a transverse coarse link
+`e : TransverseCoarseLink L μ₀ M` at the even slice `liftCoarseEvenSite μ₀ M e.1.1`. -/
+def evenIntraPairPlaquette {L : Fin 4 → ℕ} (μ₀ : Fin 4) (M : ℕ)
+    (e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L :=
+  if hlt : μ₀ < e.1.2 then
+    ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite μ₀ M e.1.1, μ₀, e.1.2), hlt⟩
+  else
+    ⟨(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite μ₀ M e.1.1, e.1.2, μ₀),
+      lt_of_le_of_ne (not_lt.mp hlt) e.2⟩
+
+private theorem val_liftCoarseEvenSite_eq {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
+    (y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M)) :
+    ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite μ₀ M y) μ₀).val =
+      2 * (y μ₀).val := by
+  have hy_lt : (y μ₀).val < M := by
+    simpa [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim] using ZMod.val_lt (y μ₀)
+  simp only [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite, ↓reduceIte]
+  exact ZMod.val_natCast_of_lt (by omega)
+
+private theorem projectCoarseSite_liftCoarseEvenSite_eq {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
+    (y : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M)) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.projectCoarseSite μ₀ M
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite μ₀ M y) = y := by
+  ext ν
+  by_cases hν : ν = μ₀
+  · subst hν
+    simp only [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.projectCoarseSite, ↓reduceIte,
+      val_liftCoarseEvenSite_eq heven y]
+    rw [show 2 * (y ν).val / 2 = (y ν).val by omega, ZMod.natCast_zmod_val]
+  · simp only [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.projectCoarseSite,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite, hν, ↓reduceIte]
+    have hy_lt : (y ν).val < L ν := by
+      simpa [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim,
+        Function.update_of_ne hν] using ZMod.val_lt (y ν)
+    rw [ZMod.val_natCast_of_lt hy_lt, ZMod.natCast_zmod_val]
+
+theorem injective_evenIntraPairPlaquette {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M) :
+    Function.Injective (evenIntraPairPlaquette (L := L) μ₀ M) := by
+  intro e₁ e₂ heq
+  have hsite_eq :
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite μ₀ M e₁.1.1 =
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite μ₀ M e₂.1.1 := by
+    have h1 := congrArg (fun p : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L => p.1.1) heq
+    unfold evenIntraPairPlaquette at h1
+    split_ifs at h1 <;> exact h1
+  have hy_eq : e₁.1.1 = e₂.1.1 := by
+    rw [← projectCoarseSite_liftCoarseEvenSite_eq heven e₁.1.1,
+      ← projectCoarseSite_liftCoarseEvenSite_eq heven e₂.1.1, hsite_eq]
+  have hdir_eq : e₁.1.2 = e₂.1.2 := by
+    have h2 := congrArg (fun p : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L => p.1.2) heq
+    unfold evenIntraPairPlaquette at h2
+    by_cases h1 : μ₀ < e₁.1.2 <;> by_cases h2' : μ₀ < e₂.1.2
+    · simp [h1, h2'] at h2
+      exact h2
+    · simp [h1, h2'] at h2
+      exact False.elim (e₂.2 h2.1.symm)
+    · simp [h1, h2'] at h2
+      exact False.elim (e₁.2 h2.1)
+    · simp [h1, h2'] at h2
+      exact h2
+  exact Subtype.ext (Prod.ext hy_eq hdir_eq)
+
+/-- **Exact All-`V` Group-Level Even-Plaquette Cancellation on `reconstructPeriodicAxisUnitBallCfg`**:
+For **every** coarse `SU(2)` configuration `V : GaugeConfig 2 (halveAxisDim L μ₀ M)`, every
+transverse coarse link `e`, and every `u` with `u e ∈ Metric.ball 0 1`, `V` cancels at the
+group-element level (`V e * (V e)⁻¹ = 1`) in `evenIntraPairPlaquette μ₀ M e`, yielding exact
+`V`-independent plaquette defect `2 * ‖u e‖ ^ 2`. -/
+theorem plaquetteDefect_evenIntraPairPlaquette_reconstructPeriodicAxisUnitBallCfg
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
+    (V : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M))
+    {u : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M →
+      EuclideanSpace ℝ (Fin 3)}
+    (e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M)
+    (hue : u e ∈ Metric.ball 0 1) :
+    1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy
+          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg μ₀ M V u)
+          (evenIntraPairPlaquette μ₀ M e)).1.trace.re) / 2 =
+      2 * ‖u e‖ ^ 2 := by
+  let y := e.1.1
+  let j := e.1.2
+  have hj : j ≠ μ₀ := e.2
+  let x := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.liftCoarseEvenSite μ₀ M y
+  let U := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg μ₀ M V u
+  have hy_lt : (y μ₀).val < M := by
+    simpa [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim] using ZMod.val_lt (y μ₀)
+  have hx_val : (x μ₀).val = 2 * (y μ₀).val := val_liftCoarseEvenSite_eq heven y
+  have hx_even : (x μ₀).val % 2 = 0 := by rw [hx_val]; omega
+  have hx_lt1 : (x μ₀).val + 1 < L μ₀ := by omega
+  have hsh_val : ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x μ₀) μ₀).val =
+      2 * (y μ₀).val + 1 := by
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.val_shiftSite_self_of_lt hx_lt1, hx_val]
+  have hsh_odd : ¬(((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x μ₀) μ₀).val % 2 = 0) := by
+    rw [hsh_val]; omega
+  have hproj_x : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.projectCoarseSite μ₀ M x = y :=
+    projectCoarseSite_liftCoarseEvenSite_eq heven y
+  have hproj_sh :
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.projectCoarseSite μ₀ M
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x μ₀) = y := by
+    ext ν
+    by_cases hν : ν = μ₀
+    · subst hν
+      simp only [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.projectCoarseSite, ↓reduceIte, hsh_val]
+      rw [show (2 * (y ν).val + 1) / 2 = (y ν).val by omega, ZMod.natCast_zmod_val]
+    · have h1 := congrFun hproj_x ν
+      simpa [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.projectCoarseSite, hν,
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite] using h1
+  have hfor_x : (x, μ₀) ∈ _root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest L μ₀ := by
+    simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest, hx_even]
+  have hfor_shj :
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x j, μ₀) ∈
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest L μ₀ := by
+    have hxj : (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x j) μ₀ = x μ₀ := by
+      simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite,
+        Function.update_of_ne (Ne.symm hj)]
+    simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest, hxj, hx_even]
+  have hnot_xj :
+      (x, j) ∉ _root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest L μ₀ := by
+    simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest, hj]
+  have hnot_shμ :
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x μ₀, j) ∉
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest L μ₀ := by
+    simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.evenIntraPairForest, hj]
+  have hU_xμ : U (x, μ₀) = 1 := by
+    dsimp only [U, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg]
+    exact _root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed_mem _ _ hfor_x
+  have hU_shjμ : U (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x j, μ₀) = 1 := by
+    dsimp only [U, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg]
+    exact _root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed_mem _ _ hfor_shj
+  let g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 :=
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2OfUnitBall (u e)
+  have he_eq : (⟨(y, j), hj⟩ :
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M) = e := by
+    ext1; exact Prod.ext rfl rfl
+  have hU_xj : U (x, j) = g⁻¹ * V (y, j) := by
+    dsimp only [U, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg]
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed_notMem _ _ hnot_xj]
+    simp only [hj, ↓reduceDIte, hx_even, ↓reduceIte, hproj_x, he_eq]
+    rfl
+  have hU_shμj : U (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.shiftSite x μ₀, j) =
+      g * V (y, j) := by
+    dsimp only [U, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg]
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed_notMem _ _ hnot_shμ]
+    simp only [hj, ↓reduceDIte, hsh_odd, ↓reduceIte, hproj_sh, he_eq]
+    rfl
+  have hdef_g2 : 1 - ((g ^ 2).1.trace.re) / 2 = 2 * ‖u e‖ ^ 2 :=
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint_sq_su2OfUnitBall hue).2
+  unfold evenIntraPairPlaquette
+  by_cases hlt : μ₀ < e.1.2
+  · simp only [hlt, ↓reduceDIte]
+    change 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
+      ⟨(x, μ₀, j), hlt⟩).1.trace.re) / 2 = 2 * ‖u e‖ ^ 2
+    have hhol : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
+        ⟨(x, μ₀, j), hlt⟩ = g ^ 2 := by
+      unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy
+      dsimp only
+      rw [hU_xμ, hU_shμj, hU_shjμ, hU_xj, pow_two]
+      group
+    rw [hhol, hdef_g2]
+  · simp only [hlt, ↓reduceDIte]
+    have hlt' : j < μ₀ := lt_of_le_of_ne (not_lt.mp hlt) hj
+    change 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
+      ⟨(x, j, μ₀), hlt'⟩).1.trace.re) / 2 = 2 * ‖u e‖ ^ 2
+    have hhol : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
+        ⟨(x, j, μ₀), hlt'⟩ = (g ^ 2)⁻¹ := by
+      unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy
+      dsimp only
+      rw [hU_xj, hU_shjμ, hU_shμj, hU_xμ, pow_two]
+      group
+    rw [hhol, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.re_trace_sun_inv (g ^ 2), hdef_g2]
+
+/-- **Unconditional All-`V` Global Quadratic Floor on `wilsonAction`**:
+For every `β ≥ 0`, every coarse `SU(2)` configuration `V`, and every Euclidean unit-3-ball detail
+field `u` (`∀ e, u e ∈ Metric.ball 0 1`),
+`2 * β * ∑ e, ‖u e‖ ^ 2 ≤ wilsonAction β (reconstructPeriodicAxisUnitBallCfg μ₀ M V u)`. -/
+theorem wilsonAction_reconstructPeriodicAxisUnitBallCfg_ge
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
+    {β : ℝ} (hβ : 0 ≤ β)
+    (V : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M))
+    {u : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M →
+      EuclideanSpace ℝ (Fin 3)}
+    (hu : ∀ e, u e ∈ Metric.ball 0 1) :
+    2 * β * (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+        ‖u e‖ ^ 2) ≤
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg μ₀ M V u) := by
+  let U := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg μ₀ M V u
+  let emb : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M ↪
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L :=
+    ⟨evenIntraPairPlaquette μ₀ M, injective_evenIntraPairPlaquette heven⟩
+  let defFn : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L → ℝ :=
+    fun p => 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U p).1.trace.re) / (2 : ℝ)
+  have hdef_nn : ∀ p, 0 ≤ defFn p := fun p => by
+    simpa [defFn] using
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteDefect_nonneg (by decide : 1 ≤ 2) U p
+  have hsum_ge :
+      (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+        2 * ‖u e‖ ^ 2) ≤
+      ∑ p : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L, defFn p := by
+    calc
+      (∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          2 * ‖u e‖ ^ 2) =
+          ∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+            defFn (emb e) := by
+        refine Finset.sum_congr rfl fun e _ => ?_
+        exact (plaquetteDefect_evenIntraPairPlaquette_reconstructPeriodicAxisUnitBallCfg
+          heven V e (hu e)).symm
+      _ = ∑ p ∈ Finset.univ.map emb, defFn p := (Finset.sum_map Finset.univ emb defFn).symm
+      _ ≤ ∑ p : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L, defFn p :=
+        Finset.sum_le_univ_sum_of_nonneg hdef_nn
+  rw [← Finset.mul_sum] at hsum_ge
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction
+  have hm := mul_le_mul_of_nonneg_left hsum_ge hβ
+  simpa [defFn, U, mul_comm, mul_left_comm, mul_assoc] using hm
+
+/-- **Unconditional All-`V` Sub-Gaussian Upper Bound on `boltzmannWeight` of
+`reconstructPeriodicAxisUnitBallCfg`**. -/
+theorem boltzmannWeight_reconstructPeriodicAxisUnitBallCfg_le
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
+    {β : ℝ} (hβ : 0 ≤ β)
+    (V : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M))
+    {u : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M →
+      EuclideanSpace ℝ (Fin 3)}
+    (hu : ∀ e, u e ∈ Metric.ball 0 1) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg μ₀ M V u) ≤
+      Real.exp (- (2 * β *
+        ∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          ‖u e‖ ^ 2)) := by
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight
+  exact Real.exp_le_exp.mpr (neg_le_neg
+    (wilsonAction_reconstructPeriodicAxisUnitBallCfg_ge heven hβ V hu))
+
+/-- **Unconditional All-`V` Product Sub-Gaussian Ceiling on `periodicAxisCoarseWeight`**:
+For every `β ≥ 0` and **every** coarse `SU(2)` configuration `V`,
+`periodicAxisCoarseWeight su2GeodesicMidpoint μ₀ M β V ≤
+  (∫ x, exp(-2 β ‖x‖²) ∂su2UnitBallMeasure) ^ |TransverseCoarseLink L μ₀ M|`. -/
+theorem periodicAxisCoarseWeight_su2GeodesicMidpoint_le_subGaussian_pow
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
+    {β : ℝ} (hβ : 0 ≤ β)
+    (V : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.halveAxisDim L μ₀ M)) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.periodicAxisCoarseWeight
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint μ₀ M β V ≤
+      (∫ x : EuclideanSpace ℝ (Fin 3),
+        Real.exp (- (2 * β * ‖x‖ ^ 2))
+        ∂_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure) ^
+        Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M) := by
+  rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.periodicAxisCoarseWeight_su2GeodesicMidpoint_eq_unitBall_integral]
+  let μ_pi : Measure (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M →
+      EuclideanSpace ℝ (Fin 3)) :=
+    Measure.pi fun _ => _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure
+  have hball_null :
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure
+        (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1)ᶜ = 0 := by
+    dsimp only [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure]
+    rw [withDensity_apply _ Metric.isOpen_ball.measurableSet.compl,
+      Measure.restrict_restrict Metric.isOpen_ball.measurableSet.compl,
+      Set.compl_inter_self, Measure.restrict_empty, lintegral_zero_measure]
+  have hae_ball : ∀ᵐ u ∂μ_pi,
+      ∀ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+        u e ∈ Metric.ball 0 1 := by
+    rw [Filter.eventually_all]
+    intro e
+    have hmp_ev := MeasureTheory.measurePreserving_eval
+      (fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M =>
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure) e
+    rw [ae_iff]
+    change μ_pi ((fun u => u e) ⁻¹' (Metric.ball 0 1)ᶜ) = 0
+    rw [hmp_ev.measure_preimage Metric.isOpen_ball.measurableSet.compl.nullMeasurableSet]
+    exact hball_null
+  let gFn : (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M →
+      EuclideanSpace ℝ (Fin 3)) → ℝ :=
+    fun u => ∏ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+      Real.exp (- (2 * β * ‖u e‖ ^ 2))
+  have hexp_prod : ∀ u,
+      Real.exp (- (2 * β *
+        ∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+          ‖u e‖ ^ 2)) = gFn u := fun u => by
+    dsimp only [gFn]
+    rw [← Real.exp_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
+  have hg_cont : Continuous gFn :=
+    continuous_finsetProd _ fun e _ =>
+      Real.continuous_exp.comp (continuous_const.mul ((continuous_norm.comp (continuous_apply e)).pow 2) |>.neg)
+  have hg_int : Integrable gFn μ_pi := by
+    refine Integrable.of_bound hg_cont.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun u => ?_)
+    rw [← hexp_prod u, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    have hsum_nn : 0 ≤ ∑ e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+        ‖u e‖ ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    exact Real.exp_le_one_iff.mpr (by nlinarith)
+  have hae_le :
+      (fun u => _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg μ₀ M V u)) ≤ᵐ[μ_pi]
+      gFn := by
+    refine hae_ball.mono fun u hu => ?_
+    rw [← hexp_prod u]
+    exact boltzmannWeight_reconstructPeriodicAxisUnitBallCfg_le heven hβ V hu
+  have hg_prod_eq :
+      (∫ u, gFn u ∂μ_pi) =
+        (∫ x : EuclideanSpace ℝ (Fin 3), Real.exp (- (2 * β * ‖x‖ ^ 2))
+          ∂_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure) ^
+        Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M) := by
+    calc
+      (∫ u, gFn u ∂μ_pi) =
+          ∏ _e : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M,
+            ∫ x : EuclideanSpace ℝ (Fin 3), Real.exp (- (2 * β * ‖x‖ ^ 2))
+              ∂_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure := by
+        dsimp only [gFn, μ_pi]
+        exact integral_fintype_prod_eq_prod
+          (E := fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.TransverseCoarseLink L μ₀ M =>
+            EuclideanSpace ℝ (Fin 3))
+          (μ := fun _ => _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure)
+          (fun _ x => Real.exp (- (2 * β * ‖x‖ ^ 2)))
+      _ = _ := by rw [Finset.prod_const, Finset.card_univ]
+  by_cases hB_int : Integrable
+      (fun u => _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.reconstructPeriodicAxisUnitBallCfg μ₀ M V u))
+      μ_pi
+  · rw [← hg_prod_eq]
+    exact integral_mono_ae hB_int hg_int hae_le
+  · rw [integral_undef hB_int]
+    exact pow_nonneg (integral_nonneg fun _ => (Real.exp_pos _).le) _
 
 end TruthMines.YangMills4DMassGap
