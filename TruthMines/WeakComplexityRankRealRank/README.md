@@ -75,9 +75,11 @@ to permutations. Each connecting map halves the scale of oscillation.
 **The obstruction** ([Sign.lean](Sign.lean)). If $g\in A(W,P)$ is self-adjoint and
 all $g(s)$ are invertible, then $\det g(0)$ and $\det g(1)$ have the same sign.
 The blocks on $P^c$ agree, so $\det\alpha(g)$ and $\det\beta(g)$ have the same
-sign. The path $2t-1$ in $A_0=C[0,1]$ has $\alpha=-1$ and $\beta=1$. Its images
-have $\alpha^2=\beta^2=1$ and $\det\alpha\cdot\det\beta=(-1)^{2v+1}=-1$ at every
-stage. Hence they are not close to self-adjoint paths of invertible matrices.
+sign. The path $2t-1$ in $A_0=C[0,1]$ has $\alpha=-1$ and $\beta=1$. A connecting
+map preserves $\alpha^2=\beta^2=1$ and raises $\det\alpha\cdot\det\beta$ to the
+power $2v+1$, so this product is $-1$ at every stage. Hence the ends of the images
+of $2t-1$ are not within distance less than $1$ of the ends of a self-adjoint path
+of invertible matrices.
 
 **The decomposition** ([Decomposition.lean](Decomposition.lean)). Give the
 $i$-th forward and the $i$-th backward copy the weight $i/v$, and let $h$ be the
