@@ -11,4 +11,11 @@ Kernel-checked milestone entry points are the finite-stage inflation maps, their
 - `CasselsUnramifiedFrobeniusRestrictionScratch.lean`: actual restriction of Galois automorphisms and the residue-degree power rule.
 - `CasselsTransportedSubgroupEvenScratch.lean`: comparison of native restriction with the index-power generator.
 
-The intended theorem is the standard absolute local invariant for finite extensions of the p-adics, with its arithmetic Frobenius normalization and restriction degree formula. The outstanding connections are to compose the verified local ingredients on a common finite Galois stage, then prove compatibility and independence of representatives. No assertion about global reciprocity, global degree-three vanishing, or the Cassels–Tate pairing is made here. The classical reference is J. S. Milne, Class Field Theory, chapter III, §1.
+Further kernel-checked milestones:
+
+- `CasselsPAdicInflatedUniformizerScratch.lean`: the actual finite Galois compositum, restriction of inflation and vanishing of the inflated uniformizer generator after passage to the extension of matching degree.
+- `CasselsH2ActualGaloisTowerScratch.lean`: the native finite Galois-tower inflation–restriction exact sequence, with Hilbert 90, and the square used in the compositum.
+- `CasselsAbsoluteStageInflationNaturalityScratch.lean`: inflation from finite stages commutes with passage to the genuine absolute continuous classes.
+- `CasselsUnramifiedRationalInvariantScratch.lean`: the finite valuation evaluation, including the uniformizer generator and the positive normalization in rational numbers modulo integers.
+
+The intended theorem is the standard absolute local invariant for finite extensions of the p-adics, with its arithmetic Frobenius normalization and restriction degree formula. The outstanding connections are equality of both inflated images in the common stage, compatibility and independence of representatives, and the absolute degree formula. No assertion about global reciprocity, global degree-three vanishing, or the Cassels–Tate pairing is made here. The classical reference is J. S. Milne, Class Field Theory, chapter III, Proposition 1.8 and Theorem 2.1.
