@@ -16,7 +16,7 @@ namespace TruthMines.NeumannSlicing
 
 open NeumannCount
 
-private lemma ball_gamma (d : ℕ) : ballMass d 1 = √π^d / Real.Gamma (d/2 + 1) := by
+theorem ball_gamma (d : ℕ) : ballMass d 1 = √π^d / Real.Gamma (d/2 + 1) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · have h : ball (0 : Space 0) 1 = Set.univ := by
       ext x
