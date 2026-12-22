@@ -481,10 +481,10 @@ theorem vacuum_ernst_boundary_unique {c : ℝ} {X₁ Y₁ X₂ Y₂ : OrbitPoint
 
 def closedDomain (c : ℝ) : Set OrbitPoint := Ici c ×ˢ Icc (-1) 1
 
-/-- Obtain the scale hypotheses from positive extended axial factors, equal normalized twist
-on the two exterior axes, an angular twist derivative bound, and a common asymptotic norm. -/
-theorem MatchedRodData.of_regular_axis {c D : ℝ} {X₁ Y₁ X₂ Y₂ P₁ P₂ : OrbitPoint → ℝ}
-    (hD : 0 ≤ D)
+/-- Build the scale data from positive extended axial factors and matched normalized
+twists on the exterior axes. Angular derivative bounds are required only on each
+finite strip; the asymptotic twist estimate is a separate input. -/
+theorem MatchedRodData.of_regular_axis {c : ℝ} {X₁ Y₁ X₂ Y₂ P₁ P₂ : OrbitPoint → ℝ}
     (hP₁ : ContinuousOn P₁ (closedDomain c)) (hP₂ : ContinuousOn P₂ (closedDomain c))
     (hpos₁ : ∀ p ∈ closedDomain c, 0 < P₁ p) (hpos₂ : ∀ p ∈ closedDomain c, 0 < P₂ p)
     (hX₁ : ∀ p ∈ domain c, X₁ p = polarWeight p * P₁ p)
@@ -492,9 +492,12 @@ theorem MatchedRodData.of_regular_axis {c D : ℝ} {X₁ Y₁ X₂ Y₂ P₁ P�
     (hTW : ∀ r > c, ContinuousOn (fun y => Y₂ (r,y)-Y₁ (r,y)) (Icc (-1) 1))
     (hTD : ∀ r > c, DifferentiableOn ℝ (fun y => Y₂ (r,y)-Y₁ (r,y)) (Ioo (-1) 1))
     (hEnds : ∀ r > c, Y₁ (r,-1) = Y₂ (r,-1) ∧ Y₁ (r,1) = Y₂ (r,1))
-    (hBound : ∀ r > c, ∀ y ∈ Ioo (-1) 1, |deriv (fun t => Y₂ (r,t)-Y₁ (r,t)) y| ≤ D)
+    (hBound : ∀ R, c < R → ∃ D, 0 ≤ D ∧
+      ∀ r ∈ Ioc c R, ∀ y ∈ Ioo (-1) 1, |deriv (fun t => Y₂ (r,t)-Y₁ (r,t)) y| ≤ D)
     (hFar : ∀ ε > 0, ∃ R, ∀ p ∈ domain c, R ≤ p.1 →
-      |P₁ p / radiusSq p - 1| ≤ ε ∧ |P₂ p / radiusSq p - 1| ≤ ε) :
+      |P₁ p / radiusSq p - 1| ≤ ε ∧ |P₂ p / radiusSq p - 1| ≤ ε)
+    (hFarTwist : ∀ ε > 0, ∃ R, ∀ p ∈ domain c, R ≤ p.1 →
+      |(Y₂ p-Y₁ p) / (radiusSq p*polarWeight p)| ≤ ε) :
     MatchedRodData c X₁ Y₁ X₂ Y₂ := by
   have hq₁ (p : OrbitPoint) (hp : p ∈ domain c) : X₁ p/polarWeight p = P₁ p := by
     rw [hX₁ p hp]
@@ -502,15 +505,17 @@ theorem MatchedRodData.of_regular_axis {c D : ℝ} {X₁ Y₁ X₂ Y₂ P₁ P�
   have hq₂ (p : OrbitPoint) (hp : p ∈ domain c) : X₂ p/polarWeight p = P₂ p := by
     rw [hX₂ p hp]
     exact mul_div_cancel_left₀ _ (ne_of_gt (polarWeight_pos hp))
-  have hY (p : OrbitPoint) (hp : p ∈ domain c) : |(Y₂ p-Y₁ p)/polarWeight p| ≤ D := by
+  have hY (p : OrbitPoint) (hp : p ∈ domain c) {D : ℝ} (hD : 0 ≤ D)
+      (hder : ∀ y ∈ Ioo (-1) 1, |deriv (fun t => Y₂ (p.1,t)-Y₁ (p.1,t)) y| ≤ D) :
+      |(Y₂ p-Y₁ p)/polarWeight p| ≤ D := by
     have hL := sub_eq_zero.mpr (hEnds p.1 hp.1).1.symm
     have hR := sub_eq_zero.mpr (hEnds p.1 hp.1).2.symm
-    have hh := abs_axis_difference_le (hTW p.1 hp.1) (hTD p.1 hp.1) hL hR hD
-      (hBound p.1 hp.1) hp.2
+    have hh := abs_axis_difference_le (hTW p.1 hp.1) (hTD p.1 hp.1) hL hR hD hder hp.2
     rw [abs_div, abs_of_pos (polarWeight_pos hp)]
     exact (div_le_iff₀ (polarWeight_pos hp)).mpr hh
   constructor
   · intro R hR
+    obtain ⟨D,hD,hder⟩ := hBound R hR
     let K := Icc c R ×ˢ Icc (-1:ℝ) 1
     have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
     have hn : K.Nonempty := ⟨(c,0), ⟨⟨le_rfl,hR.le⟩, by norm_num⟩⟩
@@ -526,34 +531,23 @@ theorem MatchedRodData.of_regular_axis {c D : ℝ} {X₁ Y₁ X₂ Y₂ P₁ P�
     rw [hq₁ p hp, hq₂ p hp]
     exact ⟨(min_le_left _ _).trans (hmin₁ hk), (hmax₁ hk).trans ((le_max_left _ _).trans (le_max_right _ _)),
       (min_le_right _ _).trans (hmin₂ hk), (hmax₂ hk).trans ((le_max_right _ _).trans (le_max_right _ _)),
-      (hY p hp).trans (le_max_left _ _)⟩
+      (hY p hp hD (hder p.1 ⟨hp.1,hpR⟩)).trans (le_max_left _ _)⟩
   · intro ε hε
-    obtain ⟨R,hR⟩ := hFar ε hε
-    refine ⟨max R (max 1 (D/ε)), ?_⟩
-    intro p hp hpr
-    have hRp : R ≤ p.1 := (le_max_left _ _).trans hpr
-    have hr1 : 1 ≤ p.1 := ((le_max_left 1 (D/ε)).trans (le_max_right R _)).trans hpr
-    have hRD : D/ε ≤ p.1 := ((le_max_right 1 (D/ε)).trans (le_max_right R _)).trans hpr
-    have hrpos : 0 < p.1 := zero_lt_one.trans_le hr1
+    obtain ⟨Rn, hn⟩ := hFar ε hε
+    obtain ⟨Rt, ht⟩ := hFarTwist ε hε
+    refine ⟨max 1 (max Rn Rt), ?_⟩
+    intro p hp hr
+    have hRn : Rn ≤ p.1 := ((le_max_left Rn Rt).trans (le_max_right 1 _)).trans hr
+    have hRt : Rt ≤ p.1 := ((le_max_right Rn Rt).trans (le_max_right 1 _)).trans hr
+    have hrpos : 0 < p.1 := zero_lt_one.trans_le ((le_max_left 1 _).trans hr)
     have hsq : 0 < radiusSq p := pow_pos hrpos _
     have hB := ne_of_gt (polarWeight_pos hp)
     have he₁ : X₁ p/(radiusSq p*polarWeight p) = P₁ p/radiusSq p := by
       rw [hX₁ p hp]; field_simp [hB, ne_of_gt hsq]
     have he₂ : X₂ p/(radiusSq p*polarWeight p) = P₂ p/radiusSq p := by
       rw [hX₂ p hp]; field_simp [hB, ne_of_gt hsq]
-    have hh := hR p hp hRp
-    have hpow : p.1 ≤ radiusSq p := by
-      unfold radiusSq
-      nlinarith [mul_nonneg hrpos.le (sub_nonneg.mpr hr1)]
-    have hDb : D ≤ ε * radiusSq p := by
-      have h := (div_le_iff₀ hε).mp hRD
-      have h' := mul_le_mul_of_nonneg_left hpow hε.le
-      nlinarith only [h,h']
-    refine ⟨he₁.symm ▸ hh.1, he₂.symm ▸ hh.2, ?_⟩
-    have hEq : (Y₂ p-Y₁ p)/(radiusSq p*polarWeight p) = ((Y₂ p-Y₁ p)/polarWeight p)/radiusSq p := by
-      field_simp [hB, ne_of_gt hsq]
-    rw [hEq, abs_div, abs_of_pos hsq]
-    exact (div_le_div_of_nonneg_right (hY p hp) hsq.le).trans ((div_le_iff₀ hsq).mpr hDb)
+    exact ⟨he₁.symm ▸ (hn p hp hRn).1, he₂.symm ▸ (hn p hp hRn).2, ht p hp hRt⟩
+
 
 end
 end TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
