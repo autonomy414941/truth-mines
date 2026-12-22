@@ -36,7 +36,8 @@ with an application to the existing site reflection positivity (target 2).
   plaquette-edge occurrence is counted, even for positive thin periods
   with repeated links. The proof uses a finite-degree Frobenius
   complete-the-square estimate, factored in
-  [`TransportAlgebra.lean`](TransportAlgebra.lean).
+  [`TransportAlgebra.lean`](TransportAlgebra.lean), and the existing
+  [Core Hilbert–Schmidt defect identities](../../../LinearAlgebra/Unitary.lean).
   `wilsonGradientFlow_diffusiveEnergy_le` separates near and far initial
   energy with Gaussian factors `exp(k)` and `exp(-k)`, where
   `k = r²/(16(48/N)t)` for buffer size `r ≤ 8(48/N)t`. The observable

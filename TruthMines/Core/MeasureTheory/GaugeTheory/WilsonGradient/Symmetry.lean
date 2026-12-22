@@ -322,24 +322,8 @@ private theorem ambientWilsonAction_fderiv_gauge {N : ℕ} {L : Fin 4 → ℕ} [
 
 private theorem trace_gram_real_eq_zero {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
     (h : (Aᴴ * A).trace.re = 0) : A = 0 := by
-  classical
-  change Complex.reAddGroupHom (∑ j : Fin N, ∑ i : Fin N, star (A i j) * A i j) = 0 at h
-  have hReal (z : ℂ) : (star z * z).re = Complex.normSq z := by
-    simp [Complex.mul_re, Complex.normSq_apply]
-  simp only [map_sum] at h
-  change (∑ j : Fin N, ∑ i : Fin N, (star (A i j) * A i j).re) = 0 at h
-  simp only [hReal] at h
-  ext i j
-  have hcol : (∑ k : Fin N, Complex.normSq (A k j)) ≤ 0 :=
-    (Finset.single_le_sum (s := Finset.univ)
-      (f := fun j : Fin N => ∑ i : Fin N, Complex.normSq (A i j))
-      (fun j _ => Finset.sum_nonneg (fun i _ => Complex.normSq_nonneg _))
-      (Finset.mem_univ j)).trans_eq h
-  have hi : Complex.normSq (A i j) ≤ 0 :=
-    (Finset.single_le_sum (s := Finset.univ) (f := fun k : Fin N => Complex.normSq (A k j))
-      (fun k _ => Complex.normSq_nonneg _) (Finset.mem_univ i)).trans hcol
-  rw [Matrix.zero_apply, ← Complex.normSq_eq_zero]
-  exact le_antisymm hi (Complex.normSq_nonneg _)
+  rw [trace_gram_real_eq_hsNormSq] at h
+  exact (TruthMines.Core.hsNormSq_eq_zero_iff A).mp h
 
 private theorem ambientWilsonGradient_gauge {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) (g : Site4D L → SUN N) (U : WilsonMatrixConfig N L) :

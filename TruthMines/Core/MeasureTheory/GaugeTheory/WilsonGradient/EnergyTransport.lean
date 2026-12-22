@@ -39,21 +39,24 @@ private theorem frobeniusVector_smul {N : ℕ} (c : ℂ) (A : Mat N) :
     frobeniusVector (c • A) = c • frobeniusVector A := rfl
 
 
+private theorem inner_frobenius {N : ℕ} (A B : Mat N) :
+    inner ℂ (frobeniusVector A) (frobeniusVector B) = TruthMines.Core.hsInner A B := by
+  rw [PiLp.inner_apply, Fintype.sum_prod_type, TruthMines.Core.hsInner_eq_sum]
+  simp [frobeniusVector, mul_comm]
+
 private theorem re_inner_frobenius {N : ℕ} (A B : Mat N) :
-    (inner ℂ (frobeniusVector A) (frobeniusVector B)).re = (Aᴴ * B).trace.re := by
-  congr 1
-  rw [PiLp.inner_apply, Fintype.sum_prod_type, Finset.sum_comm]
-  simp [frobeniusVector, Matrix.trace, Matrix.diag, Matrix.mul_apply, mul_comm]
+    (inner ℂ (frobeniusVector A) (frobeniusVector B)).re = (Aᴴ * B).trace.re :=
+  congrArg Complex.re (inner_frobenius A B)
+
+private theorem frobenius_norm_sq_eq_hsNormSq {N : ℕ} (A : Mat N) :
+    ‖frobeniusVector A‖ ^ 2 = TruthMines.Core.hsNormSq A := by
+  rw [norm_sq_eq_re_inner (𝕜 := ℂ)]
+  exact congrArg Complex.re ((inner_frobenius A A).trans (TruthMines.Core.hsInner_self_eq_hsNormSq A))
 
 private theorem frobenius_norm_sq {N : ℕ} (A : Mat N) :
     ‖frobeniusVector A‖ ^ 2 = (Aᴴ * A).trace.re := by
   rw [norm_sq_eq_re_inner (𝕜 := ℂ)]
   exact re_inner_frobenius A A
-
-private theorem frobeniusVector_injective {N : ℕ} : Function.Injective (@frobeniusVector N) := by
-  intro A B h
-  ext i j
-  exact congrArg (fun d : EuclideanSpace ℂ (Fin N × Fin N) => d (i,j)) h
 
 /-- The four link occurrences of an oriented plaquette (including multiplicity on thin tori). -/
 def plaquetteEdge {L : Fin 4 → ℕ} (p : Plaquette4D L) (i : Fin 4) : Link4D L :=
@@ -104,12 +107,9 @@ private theorem cyclicPlaquetteWord_unitary {N : ℕ} {L : Fin 4 → ℕ}
 private theorem norm_frob_unitary_sub_one_adj {N : ℕ} (Q : Mat N)
     (hQ : Q ∈ Matrix.unitaryGroup (Fin N) ℂ) :
     ‖frobeniusVector (Qᴴ - 1)‖ ^ 2 = 2 * ((N : ℝ) - Q.trace.re) := by
-  have h1 : Q * Qᴴ = 1 := (Matrix.mem_unitaryGroup_iff.mp hQ)
-  rw [frobenius_norm_sq]
-  simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_conjTranspose,
-    Matrix.conjTranspose_one, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_one, Matrix.one_mul, h1]
-  simp [Matrix.trace_sub, Matrix.trace_conjTranspose]
-  ring
+  rw [frobenius_norm_sq_eq_hsNormSq, show Qᴴ - 1 = (Q-1)ᴴ by simp,
+    TruthMines.Core.hsNormSq_conjTranspose]
+  exact TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect hQ
 
 /-- Defect of the native plaquette, as a function on ambient matrix fields. -/
 def plaquetteEnergy {N : ℕ} {L : Fin 4 → ℕ} (A : WilsonMatrixConfig N L) (p : Plaquette4D L) : ℝ :=
@@ -395,15 +395,8 @@ private theorem plaquetteSlotForce_sum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, Ne
   have hzE : ((Δ e)ᴴ * Δ e).trace.re = 0 := by
     simpa [Δ, Matrix.conjTranspose_sub, Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re] using
       sub_eq_zero.mpr hE
-  have h0 : Δ e = 0 := by
-    apply frobeniusVector_injective
-    have hnorm : ‖frobeniusVector (Δ e)‖^2 = 0 := (frobenius_norm_sq (Δ e)).trans hzE
-    have hnorm' : ‖frobeniusVector (Δ e)‖ = 0 := by
-      have hm : ‖frobeniusVector (Δ e)‖ * ‖frobeniusVector (Δ e)‖ = 0 := by
-        simpa only [pow_two] using hnorm
-      exact (mul_eq_zero.mp hm).elim id id
-    exact (norm_eq_zero.mp hnorm').trans (show (0 : EuclideanSpace ℂ (Fin N × Fin N)) =
-      frobeniusVector 0 by rfl)
+  rw [trace_gram_real_eq_hsNormSq] at hzE
+  have h0 : Δ e = 0 := (TruthMines.Core.hsNormSq_eq_zero_iff _).mp hzE
   exact sub_eq_zero.mp h0
 
 

@@ -600,4 +600,5 @@ uses the original thermodynamic Wilson law.
 Wilson gradient of the existing action, its complete gauge-covariant link
 flow, and the weighted site-reflecting half flow on the even torus. The
 same Wilson expectation supplies reflection positivity of the resulting
-positive-half observables.
+positive-half observables. The volume-independent weighted plaquette
+energy bound gives a Gaussian buffered transport estimate for this flow.

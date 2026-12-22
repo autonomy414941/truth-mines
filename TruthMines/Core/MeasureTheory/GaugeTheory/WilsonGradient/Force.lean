@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
+public import TruthMines.Core.LinearAlgebra.Unitary
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.Analysis.Matrix.Normed
@@ -283,14 +284,16 @@ theorem contDiff_wilsonFlowVectorField {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, Ne
   exact contDiff_matrix_mul (contDiff_lieProjection_comp
     (contDiff_matrix_mul hG (contDiff_matrix_conjTranspose hU))).neg hU
 
+/-- The real trace Gram form is the existing Hilbert–Schmidt squared norm. -/
+theorem trace_gram_real_eq_hsNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
+    (Aᴴ * A).trace.re = TruthMines.Core.hsNormSq A := by
+  simpa only [TruthMines.Core.hsInner, Complex.ofReal_re] using
+    congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq A)
+
 theorem trace_gram_real_nonneg {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
     0 ≤ (Aᴴ * A).trace.re := by
-  change 0 ≤ Complex.reAddGroupHom (∑ j : Fin N, ∑ i : Fin N, star (A i j) * A i j)
-  simp only [map_sum]
-  refine Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun i _ => ?_
-  change 0 ≤ (star (A i j) * A i j).re
-  simp only [Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im]
-  nlinarith only [sq_nonneg (A i j).re, sq_nonneg (A i j).im]
+  rw [trace_gram_real_eq_hsNormSq]
+  exact TruthMines.Core.hsNormSq_nonneg A
 
 /-- Forget the unitary and determinant witnesses of a genuine link configuration. -/
 abbrev rawGaugeConfig {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) :
