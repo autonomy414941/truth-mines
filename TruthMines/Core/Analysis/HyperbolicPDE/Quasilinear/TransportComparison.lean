@@ -30,13 +30,13 @@ theorem transport_first_energy_bound {K:Set X} (ck:IsCompact K) (b:OrthonormalBa
     ContDiff ℝ 1 rhs ∧ (∀q≤1,∀a:Fin q→Fin 3,MemLp (fun x=>frameJet b rhs x a) 2 volX) ∧
       frameEnergy b rhs 1≤C*(1+frameEnergy b f k) := by
   classical
-  obtain ⟨D,d0,cap⟩:=system_coefficient_cap ck T B 1 A g sa sg
+  obtain ⟨D,_,cap⟩:=system_coefficient_cap ck T B 1 A g sa sg
   obtain ⟨P,p0,work⟩:=principal_coefficient_work_bounds (ι:=ι) ck b T D B
   let M:=P+∑d,‖a₀ d‖
   have m0:0≤M:=add_nonneg p0 (sum_nonneg (fun _ _=>norm_nonneg _))
   have q1(α:FrameIndex 3 1):α.1.val≤1:=Nat.le_of_lt_succ α.1.isLt
   choose H h0 bound using (fun α:FrameIndex 3 1=>transport_source_decomposition (V:=Val) (Y:=Val) ck b
-    α.1.val α.1.val le_rfl (by omega) T D B d0 b0)
+    α.1.val α.1.val le_rfl (by omega) T D B b0)
   let c:=fun α:FrameIndex 3 1=>2*(9*M^2+H α)
   refine ⟨∑α,c α,sum_nonneg (fun i _=>by dsimp only [c]; have hh:=h0 i; positivity),fun k hk t ht f sf mf low off=>?_⟩
   let a:=fun d:Fin 3=>A d ∘ coefficientPhase t f
