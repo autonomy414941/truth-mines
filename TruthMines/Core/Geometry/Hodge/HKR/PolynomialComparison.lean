@@ -135,6 +135,19 @@ def polynomialHKR (n : ℕ) :
   (torToTensorHomology R m n ≪≫ tensorHomologyIso R m n) ≪≫
     (reduceTerm R m n ≪≫ (alongDiagonal R m).mapIso (coordinatesToForms R m n).toModuleIso)
 
+/-- The polynomial HKR comparison with the actual algebra action retained.
+This connects the polynomial calculation to the algebra-valued base-change
+model. The restricted isomorphism lifts along the surjective diagonal. -/
+def algebraValuedPolynomialHKR (n : ℕ) :
+    Hochschild.relative R (Poly R m) n ≅
+      ModuleCat.of (Poly R m) (⋀[Poly R m]^n (KaehlerDifferential R (Poly R m))) := by
+  let e := Hochschild.relativeToTor R (Poly R m) n ≪≫ polynomialHKR R m n
+  refine LinearEquiv.toModuleIso
+    { e.toLinearEquiv.toAddEquiv with map_smul' := ?_ }
+  intro a z
+  obtain ⟨r, rfl⟩ := Hochschild.multiplication_surjective R (Poly R m) a
+  exact e.hom.hom.map_smul r z
+
 /-- The Tor class of a coefficient-ring exterior term in the reduced diagonal resolution. -/
 def diagonalExteriorClass (n : ℕ) (w : ⋀[Poly R m]^n (Fin m → Poly R m)) : hochschild R m n :=
   (torToTensorHomology R m n ≪≫ tensorHomologyIso R m n).inv
