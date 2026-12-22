@@ -41,6 +41,18 @@ theorem shiftSiteN_comm {L : Fin 4 → ℕ} (x : Site4D L) (μ ν : Fin 4) (n m 
     fun y => shiftSite_comm y μ ν
   exact (hc.iterate_iterate m n) x
 
+theorem shiftSiteN_coord {L : Fin 4 → ℕ} (x : Site4D L) (μ i : Fin 4) (n : ℕ) :
+    shiftSiteN x μ n i = if i = μ then x i + (n : ZMod (L i)) else x i := by
+  induction n generalizing x with
+  | zero => by_cases h : i = μ <;> simp [shiftSiteN_zero, h]
+  | succ n ih =>
+    rw [shiftSiteN_succ, ih]
+    by_cases h : i = μ
+    · subst i
+      simp [shiftSite, Nat.cast_succ]
+      ring
+    · simp [shiftSite, h]
+
 /-- Ordered holonomy from a site along a straight coarse link. -/
 def straightHolonomy {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) (μ : Fin 4) :
     ℕ → Site4D L → SUN N
@@ -56,6 +68,19 @@ theorem straightHolonomy_add {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L)
   | succ n ih =>
     simp only [Nat.succ_add, straightHolonomy, shiftSiteN_succ]
     rw [ih (shiftSite x μ), mul_assoc]
+
+theorem straightHolonomy_congr_slots {N : ℕ} {L : Fin 4 → ℕ}
+    {U V : GaugeConfig N L} {μ : Fin 4} {n : ℕ} {x : Site4D L}
+    (h : ∀ j < n, U (shiftSiteN x μ j, μ) = V (shiftSiteN x μ j, μ)) :
+    straightHolonomy U μ n x = straightHolonomy V μ n x := by
+  induction n generalizing x with
+  | zero => rfl
+  | succ n ih =>
+    have h₀ := h 0 (Nat.zero_lt_succ _)
+    rw [shiftSiteN_zero] at h₀
+    rw [straightHolonomy, straightHolonomy, h₀, ih]
+    intro j hj
+    simpa only [shiftSiteN_succ] using h (j+1) (Nat.succ_lt_succ hj)
 
 theorem straightHolonomy_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} (g : Site4D L → SUN N)
     (U : GaugeConfig N L) (μ : Fin 4) (n : ℕ) (x : Site4D L) :

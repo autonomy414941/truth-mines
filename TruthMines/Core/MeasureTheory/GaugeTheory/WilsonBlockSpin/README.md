@@ -35,6 +35,17 @@ changes, and product Haar measures as the surrounding modules.
   probability is invariant under all compatible local gauge changes.
   The positivity and compactness are in the topology of cylinder
   holonomies, which does not impose smoothness on the limiting fields.
+- [`Chessboard.lean`](Chessboard.lean) transfers the existing
+  [Biskup/Osterwalder–Seiler rectangular chessboard theorem](../WilsonRectBlockChessboard.lean)
+  to the exact straight blocked Wilson law at every depth.
+  Closed coarse link paths stay inside the fine closed block, and odd
+  longitudinal reflections reverse their ordered slots and invert the
+  link product. This lets us pull every coarse Borel event back to the
+  original fine Wilson law. The block count and contour exponents remain
+  unchanged as the fine widths grow. The inequality is uniform in depth,
+  but does not estimate the fully disseminated event probability itself.
+  [`ChessboardPushforward.lean`](ChessboardPushforward.lean) is the
+  common Borel transfer using the native closed-block presentation.
 
 The ordered-link restriction is described in
 [Ilya Chevyrev, *Yang–Mills Measure on the Two-Dimensional Torus as a Random Distribution*, §2.3 immediately after Eq. (2.1)](https://arxiv.org/pdf/1808.09196v3#page=8),

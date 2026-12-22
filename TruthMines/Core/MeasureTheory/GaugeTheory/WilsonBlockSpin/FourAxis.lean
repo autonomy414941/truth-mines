@@ -24,7 +24,7 @@ noncomputable section
 
 /-- Fine dimensions for blocking by the same integer factor in all four
 directions. No extra large-field cutoff or gauge choice is made. -/
-def straightBlockFineDim (b : ℕ) (L : Fin 4 → ℕ) (μ : Fin 4) : ℕ := b * L μ
+@[reducible] def straightBlockFineDim (b : ℕ) (L : Fin 4 → ℕ) (μ : Fin 4) : ℕ := b * L μ
 
 instance straightBlockFineDim_neZero (b : ℕ) (L : Fin 4 → ℕ)
     [NeZero b] [∀ μ, NeZero (L μ)] (μ : Fin 4) : NeZero (straightBlockFineDim b L μ) :=
@@ -35,17 +35,23 @@ def straightBlockBase {L : Fin 4 → ℕ} (b : ℕ) (x : Site4D L) :
     Site4D (straightBlockFineDim b L) :=
   fun μ => ((b * (x μ).val : ℕ) : ZMod (straightBlockFineDim b L μ))
 
-private theorem shiftSiteN_coord {L : Fin 4 → ℕ} (x : Site4D L) (μ i : Fin 4) (n : ℕ) :
-    shiftSiteN x μ n i = if i = μ then x i + (n : ZMod (L i)) else x i := by
-  induction n generalizing x with
-  | zero => by_cases h : i = μ <;> simp [shiftSiteN_zero, h]
-  | succ n ih =>
-    rw [shiftSiteN_succ, ih]
-    by_cases h : i = μ
-    · subst i
-      simp [shiftSite, Nat.cast_succ]
-      ring
-    · simp [shiftSite, h]
+/-- Integer scaling into the refined cyclic coordinate. -/
+def alignedWilsonCoordinate (b l : ℕ) : ZMod l →+ ZMod (b * l) :=
+  ZMod.lift l ⟨(AddMonoidHom.mulRight (b : ZMod (b*l))).comp (Int.castAddHom (ZMod (b*l))), by
+    change (((l : ℤ) : ZMod (b*l))) * (b : ZMod (b*l)) = 0
+    rw [Int.cast_natCast, ← Nat.cast_mul, Nat.mul_comm l b, ZMod.natCast_self]⟩
+
+theorem alignedWilsonCoordinate_natCast (b l n : ℕ) :
+    alignedWilsonCoordinate b l (n : ZMod l) = ((b*n : ℕ) : ZMod (b*l)) := by
+  rw [← Int.cast_natCast (R := ZMod l) n, alignedWilsonCoordinate, ZMod.lift_coe]
+  change (((n : ℤ) : ZMod (b*l))) * (b : ZMod (b*l)) = _
+  simp only [Int.cast_natCast, Nat.cast_mul, mul_comm]
+
+theorem straightBlockBase_coordinate {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
+    (b : ℕ) (x : Site4D L) (i : Fin 4) :
+    straightBlockBase b x i = alignedWilsonCoordinate b (L i) (x i) := by
+  exact (alignedWilsonCoordinate_natCast b (L i) (x i).val).symm.trans
+    (congrArg (alignedWilsonCoordinate b (L i)) (ZMod.natCast_zmod_val (x i)))
 
 private theorem straightBlockBase_shift {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (b : ℕ) (x : Site4D L) (μ : Fin 4) :
@@ -200,10 +206,29 @@ theorem wilsonAction_straightBlockConfig_average_le {N : ℕ} {L : Fin 4 → ℕ
       push_cast
       rfl
 
-private theorem straightBlockBase_val {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem straightBlockBase_val {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (b : ℕ) [NeZero b] (x : Site4D L) (μ : Fin 4) :
     ((straightBlockBase b x) μ).val = b * (x μ).val :=
   ZMod.val_natCast_of_lt (Nat.mul_lt_mul_of_pos_left (ZMod.val_lt _) (Nat.pos_of_ne_zero (NeZero.ne b)))
+
+/-- A slot strictly inside an aligned coarse link never wraps its fine
+coordinate. Its transverse coordinates are unchanged. -/
+theorem straightBlockBase_shiftSiteN_val {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
+    (b : ℕ) [NeZero b] (x : Site4D L) (μ : Fin 4) {j : ℕ} (hb : j < b) (i : Fin 4) :
+    (shiftSiteN (straightBlockBase b x) μ j i).val =
+      b * (x i).val + (if i = μ then j else 0) := by
+  rw [shiftSiteN_coord]
+  by_cases hi : i = μ
+  · subst i
+    rw [ite_eq_left rfl, ite_eq_left rfl]
+    change ((((b * (x μ).val : ℕ) : ZMod (b*L μ)) + (j : ZMod (b*L μ))).val) = _
+    rw [← Nat.cast_add]
+    apply ZMod.val_natCast_of_lt
+    calc
+      _ < b * (x μ).val + b := Nat.add_lt_add_left hb _
+      _ = b * ((x μ).val + 1) := by rw [Nat.mul_add, Nat.mul_one]
+      _ ≤ b * L μ := Nat.mul_le_mul_left b (ZMod.val_lt (x μ))
+  · simp [hi, straightBlockBase_val]
 
 private theorem straightBlockBase_injective {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (b : ℕ) [NeZero b] : Function.Injective (straightBlockBase (L := L) b) := by
@@ -219,17 +244,7 @@ private theorem straightBlockBase_not_mem_inside {L : Fin 4 → ℕ} [∀ μ, Ne
     ¬∃ y, straightBlockBase b y = shiftSiteN (straightBlockBase b x) μ j := by
   rintro ⟨y, hy⟩
   have he := congrArg (fun z : Site4D (straightBlockFineDim b L) => (z μ).val) hy
-  have hnum : b * (x μ).val + j < straightBlockFineDim b L μ := by
-    change b * (x μ).val + j < b * L μ
-    have hx := ZMod.val_lt (x μ)
-    calc
-      _ < b * (x μ).val + b := Nat.add_lt_add_left hb _
-      _ = b * ((x μ).val + 1) := by rw [Nat.mul_add, Nat.mul_one]
-      _ ≤ b * L μ := Nat.mul_le_mul_left b hx
-  rw [straightBlockBase_val, shiftSiteN_coord, ite_eq_left rfl] at he
-  change b * (y μ).val =
-    (((b * (x μ).val : ℕ) : ZMod (straightBlockFineDim b L μ)) + (j : ZMod (straightBlockFineDim b L μ))).val at he
-  rw [← Nat.cast_add, ZMod.val_natCast_of_lt hnum] at he
+  rw [straightBlockBase_val, straightBlockBase_shiftSiteN_val b x μ hb μ, ite_eq_left rfl] at he
   have hh : 0 = j := by
     simpa [Nat.add_mod, Nat.mod_eq_of_lt hb] using congrArg (fun q => q % b) he
   omega
@@ -241,19 +256,6 @@ private noncomputable def straightBlockLeftLift {N : ℕ} {L : Fin 4 → ℕ}
   fun e => by
     classical
     exact if h : ∃ x, straightBlockBase b x = e.1 then V (h.choose, e.2) else 1
-
-private theorem straightHolonomy_congr_slots {N : ℕ} {L : Fin 4 → ℕ}
-    {U V : GaugeConfig N L} {μ : Fin 4} {n : ℕ} {x : Site4D L}
-    (h : ∀ j < n, U (shiftSiteN x μ j, μ) = V (shiftSiteN x μ j, μ)) :
-    straightHolonomy U μ n x = straightHolonomy V μ n x := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-    have h₀ := h 0 (Nat.zero_lt_succ _)
-    rw [shiftSiteN_zero] at h₀
-    rw [straightHolonomy, straightHolonomy, h₀, ih]
-    intro j hj
-    simpa only [shiftSiteN_succ] using h (j+1) (Nat.succ_lt_succ hj)
 
 private theorem straightBlockConfig_mul_leftLift {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (b : ℕ) [NeZero b]

@@ -41,14 +41,7 @@ private theorem straightBlockBase_add {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)
     (b : ℕ) (x y : Site4D L) :
     straightBlockBase b (x+y) = straightBlockBase b x + straightBlockBase b y := by
   funext i
-  let m := L i
-  have hc : ((((x i).val + (y i).val : ℕ) : ZMod m)) = x i + y i := by
-    simp [m]
-  have hv : (x i + y i).val = ((x i).val + (y i).val) % m :=
-    (congrArg ZMod.val hc.symm).trans (ZMod.val_natCast _ _)
-  change (((b * (x i + y i).val : ℕ) : ZMod (b*m))) = _ + _
-  rw [hv, ← Nat.mul_mod_mul_left, ZMod.natCast_mod, Nat.mul_add, Nat.cast_add]
-  rfl
+  simp only [Pi.add_apply, straightBlockBase_coordinate, map_add]
 
 theorem straightBlockConfig_intertwines_translation {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (b : ℕ) (s : Site4D L)

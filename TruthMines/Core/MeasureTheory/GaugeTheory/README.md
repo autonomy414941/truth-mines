@@ -621,3 +621,6 @@ Stokes formula, exact Haar and four-axis action estimates, and the
 Ashtekar–Lewandowski projective probability theorem for the straight
 holonomy maps. Actual periodic Wilson laws at any sequence of couplings
 have gauge-invariant cluster laws on compatible lattice holonomies.
+The full Borel rectangular chessboard/contour inequality is preserved
+under straight blocking at every depth by exact aligned reflection and
+closed fine-block support.
