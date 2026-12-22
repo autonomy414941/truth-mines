@@ -1,26 +1,33 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.OfNorm
+public import Mathlib.LinearAlgebra.Reflection
 public import TruthMines.MazurRotationFiniteRankIsometry.CornerForm
 
 /-!
-# Convex-transitive norms with a finite-rank isometry
+# Convex-transitive and maximal norms with a finite-rank isometry
 
-A normed space whose norm is convex-transitive and which has a nontrivial finite-rank isometry is an
-inner product space. Neither completeness nor separability is needed.
+Let `E` be a real normed space with a nontrivial finite-rank isometry. Assume that for some `δ > 0`
+the closed convex hull of the orbit of every unit vector contains the ball of radius `δ`. Then some
+inner product on `E` is invariant under all isometries and induces an equivalent norm
+(`exists_invariant_form`). If the norm of `E` is convex-transitive, or only maximal, then `E` itself
+is an inner product space. Neither completeness nor separability is needed.
 
 Let `e` be a minimal idempotent and `β` a corner form for `e`. The pairs
-`(S (e y), z ↦ β y (S⁻¹ z))`, for isometries `S` and vectors `y`, span a space `formPairs β` of pairs
-`(x, φ)` of vectors and continuous functionals. This is the graph of a symmetric form on the span `V`
-of the translates `S (range e)`:
+`(S (e y), z ↦ β y (S⁻¹ z))`, for isometries `S` and vectors `y`, span a space `formPairs e β` of
+pairs `(x, φ)` of vectors and continuous functionals. This is the graph of a symmetric form on the
+span `V` of the translates `S (range e)`:
 
 * it is symmetric (`formPairs_symm`), invariant under all isometries (`formPairs_isometry`), and
   therefore compatible with adjoint pairs (`formPairs_adjoint`);
-* it is positive (`formPairs_nonneg`): every `x ∈ V` is fixed by a self-adjoint idempotent `p` of the
-  adjoint algebra, built one translate of `e` at a time, along which the form is positive.
+* it is positive (`formPairs_nonneg`): every `x ∈ V` is fixed by a self-adjoint idempotent `p` of
+  the adjoint algebra, built one translate of `e` at a time, along which the form is positive.
 
-Convex transitivity turns the Cauchy–Schwarz inequality into `φ x = κ ‖x‖ ^ 2` on `V`, and `V` is
-dense.
+The hypothesis on the orbits turns the Cauchy–Schwarz inequality into upper and lower bounds for
+`φ x` by multiples of `‖x‖ ^ 2` on `V`, and `V` is dense, so the form extends to `E`. If the norm is
+maximal, then the reflections of the inner product are isometries of `E`, so the norm of `x` depends
+only on the inner product of `x` with itself. Convex-transitive norms are maximal
+(`IsConvexTransitiveNorm.isMaximalNorm`).
 -/
 
 @[expose] public section
@@ -36,6 +43,19 @@ under the group of surjective linear isometries is the closed unit ball. -/
 def IsConvexTransitiveNorm (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : Prop :=
   ∀ x : E, ‖x‖ = 1 →
     closure (convexHull ℝ {z | ∃ S : E ≃ₗᵢ[ℝ] E, S x = z}) = closedBall (0 : E) 1
+
+/-- The closed convex hull of the orbit of every unit vector under the group of surjective linear
+isometries contains the closed ball of radius `δ`. -/
+def OrbitHullsContainBall (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (δ : ℝ) : Prop :=
+  ∀ x : E, ‖x‖ = 1 →
+    closedBall (0 : E) δ ⊆ closure (convexHull ℝ {z | ∃ S : E ≃ₗᵢ[ℝ] E, S x = z})
+
+/-- The norm of `E` is maximal: no equivalent norm has a strictly larger group of surjective linear
+isometries. -/
+def IsMaximalNorm (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : Prop :=
+  ∀ N : Seminorm ℝ E, (∃ c C : ℝ, 0 < c ∧ ∀ x, c * ‖x‖ ≤ N x ∧ N x ≤ C * ‖x‖) →
+    (∀ (S : E ≃ₗᵢ[ℝ] E) (x : E), N (S x) = N x) →
+    ∀ g : E ≃ₗ[ℝ] E, (∀ x, N (g x) = N x) → ∀ x, ‖g x‖ = ‖x‖
 
 variable {e : E →L[ℝ] E} {β : E →ₗ[ℝ] E →L[ℝ] ℝ}
 
@@ -245,36 +265,42 @@ theorem formPairs_sq_le (he : IsMinimalIdempotent e) (hβ : IsCornerForm e β) {
   exact B.apply_sq_le_of_symm (fun p : formPairs e β => formPairs_nonneg he hβ p.2)
     ⟨fun p q : formPairs e β => formPairs_symm hβ p.2 q.2⟩ ⟨_, h⟩ ⟨_, h'⟩
 
-/-- In a convex-transitive space, a bound for a functional on one orbit is a bound on `E`. -/
-theorem IsConvexTransitiveNorm.norm_mul_abs_le (hct : IsConvexTransitiveNorm E) {x : E}
-    (hx : x ≠ 0) {ψ : E →L[ℝ] ℝ} {D : ℝ} (h : ∀ S : E ≃ₗᵢ[ℝ] E, |ψ (S x)| ≤ D) (z : E) :
-    ‖x‖ * |ψ z| ≤ D * ‖z‖ := by
+/-- A bound for a functional on one orbit gives a bound on `E`. -/
+theorem OrbitHullsContainBall.mul_abs_le {δ : ℝ} (hδ : 0 < δ) (hE : OrbitHullsContainBall E δ)
+    {x : E} (hx : x ≠ 0) {ψ : E →L[ℝ] ℝ} {D : ℝ} (h : ∀ S : E ≃ₗᵢ[ℝ] E, |ψ (S x)| ≤ D) (z : E) :
+    δ * ‖x‖ * |ψ z| ≤ D * ‖z‖ := by
   have hx' : 0 < ‖x‖ := norm_pos_iff.mpr hx
   rcases eq_or_ne z 0 with rfl | hz
   · simp
   have hz' : 0 < ‖z‖ := norm_pos_iff.mpr hz
-  have h1 : closedBall (0 : E) 1 ⊆ ψ ⁻¹' Set.Icc (-(‖x‖⁻¹ * D)) (‖x‖⁻¹ * D) := by
-    rw [← hct (‖x‖⁻¹ • x) (by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hx'.ne'])]
+  have h1 : closedBall (0 : E) δ ⊆ ψ ⁻¹' Set.Icc (-(‖x‖⁻¹ * D)) (‖x‖⁻¹ * D) := by
+    refine (hE (‖x‖⁻¹ • x)
+      (by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hx'.ne'])).trans ?_
     refine closure_minimal (convexHull_min ?_ ?_) (isClosed_Icc.preimage ψ.continuous)
     · rintro _ ⟨S, rfl⟩
       rw [Set.mem_preimage, Set.mem_Icc, ← abs_le, map_smul, map_smul, smul_eq_mul, abs_mul,
         abs_of_pos (inv_pos.mpr hx')]
       exact mul_le_mul_of_nonneg_left (h S) (inv_nonneg.mpr hx'.le)
     · exact (convex_Icc _ _).linear_preimage (ψ : E →ₗ[ℝ] ℝ)
-  have h2 := h1 (show ‖z‖⁻¹ • z ∈ closedBall (0 : E) 1 by
-    rw [mem_closedBall_zero_iff, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hz'.ne'])
+  have h2 := h1 (show (δ * ‖z‖⁻¹) • z ∈ closedBall (0 : E) δ by
+    rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (by positivity), mul_assoc,
+      inv_mul_cancel₀ hz'.ne', mul_one])
   rw [Set.mem_preimage, Set.mem_Icc, ← abs_le, map_smul, smul_eq_mul, abs_mul,
-    abs_of_pos (inv_pos.mpr hz'), inv_mul_le_iff₀ hz', ← mul_assoc, mul_comm ‖z‖, mul_assoc,
-    le_inv_mul_iff₀ hx'] at h2
-  linarith
+    abs_of_pos (mul_pos hδ (inv_pos.mpr hz'))] at h2
+  calc δ * ‖x‖ * |ψ z| = ‖x‖ * ‖z‖ * (δ * ‖z‖⁻¹ * |ψ z|) := by field_simp
+    _ ≤ ‖x‖ * ‖z‖ * (‖x‖⁻¹ * D) := mul_le_mul_of_nonneg_left h2 (by positivity)
+    _ = D * ‖z‖ := by field_simp
 
-/-- In a convex-transitive space the form is proportional to the square of the norm. -/
-theorem formPairs_mul_norm_sq_le (hct : IsConvexTransitiveNorm E) (he : IsMinimalIdempotent e)
-    (hβ : IsCornerForm e β) {x z : E} {φ ψ : E →L[ℝ] ℝ} (h : (x, φ) ∈ formPairs e β)
-    (h' : (z, ψ) ∈ formPairs e β) (hx : x ≠ 0) : ψ z * ‖x‖ ^ 2 ≤ φ x * ‖z‖ ^ 2 := by
+/-- The values of the form at any two vectors are comparable to the squares of their norms. -/
+theorem formPairs_mul_norm_sq_le {δ : ℝ} (hδ : 0 < δ) (hE : OrbitHullsContainBall E δ)
+    (he : IsMinimalIdempotent e) (hβ : IsCornerForm e β) {x z : E} {φ ψ : E →L[ℝ] ℝ}
+    (h : (x, φ) ∈ formPairs e β) (h' : (z, ψ) ∈ formPairs e β) :
+    δ ^ 2 * (ψ z * ‖x‖ ^ 2) ≤ φ x * ‖z‖ ^ 2 := by
   have hφ := formPairs_nonneg he hβ h
   have hψ := formPairs_nonneg he hβ h'
-  have h1 := hct.norm_mul_abs_le hx (ψ := ψ) (D := √(ψ z * φ x)) (fun S => by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  have h1 := hE.mul_abs_le hδ hx (ψ := ψ) (D := √(ψ z * φ x)) (fun S => by
     refine Real.abs_le_sqrt ?_
     have h2 := formPairs_sq_le he hβ h' (formPairs_isometry S h)
     have h3 : (φ.comp (toOp S⁻¹)) (S x) = φ x := by
@@ -283,17 +309,22 @@ theorem formPairs_mul_norm_sq_le (hct : IsConvexTransitiveNorm E) (he : IsMinima
     rwa [h3] at h2) z
   rw [abs_of_nonneg hψ] at h1
   have h2 := pow_le_pow_left₀ (by positivity) h1 2
-  rw [mul_pow, mul_pow, Real.sq_sqrt (mul_nonneg hψ hφ)] at h2
+  rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (mul_nonneg hψ hφ)] at h2
   rcases hψ.eq_or_lt with h3 | h3
-  · rw [← h3, zero_mul]
+  · rw [← h3, zero_mul, mul_zero]
     positivity
   · refine le_of_mul_le_mul_left ?_ h3
     linarith
 
-/-- **The real case.** A real normed space with a convex-transitive norm and a nontrivial
-finite-rank isometry is an inner product space. -/
-theorem innerProductSpaceable_of_convexTransitive (hct : IsConvexTransitiveNorm E)
-    {T : E ≃ₗᵢ[ℝ] E} (hT : T ≠ 1) (hfin : IsFiniteRankIsometry T) : InnerProductSpaceable E := by
+/-- **The invariant inner product.** Let `E` be a real normed space such that the closed convex hull
+of the orbit of every unit vector contains the ball of radius `δ > 0`. If `E` has a nontrivial
+finite-rank isometry, then some inner product on `E` is invariant under all surjective linear
+isometries and induces an equivalent norm. -/
+theorem exists_invariant_form {δ : ℝ} (hδ : 0 < δ) (hE : OrbitHullsContainBall E δ)
+    {T : E ≃ₗᵢ[ℝ] E} (hT : T ≠ 1) (hfin : IsFiniteRankIsometry T) :
+    ∃ B : E →L[ℝ] E →L[ℝ] ℝ, (∀ x y, B x y = B y x) ∧
+      (∀ x, δ ^ 2 * ‖x‖ ^ 2 ≤ B x x ∧ δ ^ 2 * B x x ≤ ‖x‖ ^ 2) ∧
+      ∀ (S : E ≃ₗᵢ[ℝ] E) (x y : E), B (S x) (S y) = B x y := by
   obtain ⟨e, he⟩ := exists_minimalIdempotent hT hfin
   obtain ⟨β, hβ⟩ := he.exists_isCornerForm
   obtain ⟨y₀, hy₀, hy₀0⟩ := he.exists_fixed
@@ -301,49 +332,213 @@ theorem innerProductSpaceable_of_convexTransitive (hct : IsConvexTransitiveNorm 
       (S (r • y₀), (β (r • y₀)).comp (toOp S⁻¹)) ∈ formPairs e β := fun S r => by
     have h := mem_formPairs (e := e) (β := β) S (r • y₀)
     rwa [map_smul e, hy₀] at h
-  -- the vectors carrying the form are dense
-  have hdense : DenseRange fun p : formPairs e β => p.1.1 := by
-    let V : Submodule ℝ E := (formPairs e β).map (LinearMap.fst ℝ E (E →L[ℝ] ℝ))
-    have hV : (Set.range fun p : formPairs e β => p.1.1) = V := by
-      ext x
-      constructor
-      · rintro ⟨p, rfl⟩; exact ⟨p.1, p.2, rfl⟩
-      · rintro ⟨p, hp, rfl⟩; exact ⟨⟨p, hp⟩, rfl⟩
-    have h1 : closedBall (0 : E) 1 ⊆ V.topologicalClosure := by
-      rw [← hct (‖y₀‖⁻¹ • y₀)
-        (by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hy₀0)])]
+  -- the form as a linear map on the dense subspace of the vectors that carry it
+  let ι : formPairs e β →ₗ[ℝ] E := LinearMap.fst ℝ E (E →L[ℝ] ℝ) ∘ₗ (formPairs e β).subtype
+  let j : formPairs e β →ₗ[ℝ] E →L[ℝ] ℝ :=
+    LinearMap.snd ℝ E (E →L[ℝ] ℝ) ∘ₗ (formPairs e β).subtype
+  have hdense : DenseRange ι := by
+    let V : Submodule ℝ E := LinearMap.range ι
+    have h1 : closedBall (0 : E) δ ⊆ V.topologicalClosure := by
+      refine (hE (‖y₀‖⁻¹ • y₀) (by
+        rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hy₀0)])).trans ?_
       refine closure_mono (convexHull_min ?_ V.convex)
       rintro _ ⟨S, rfl⟩
-      exact ⟨_, hmem S _, rfl⟩
-    rw [DenseRange, hV]
+      exact ⟨⟨_, hmem S _⟩, rfl⟩
     intro z
     rcases eq_or_ne z 0 with rfl | hz
     · exact V.topologicalClosure.zero_mem
     · have hz' : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-      have h2 := V.topologicalClosure.smul_mem ‖z‖ (h1 (show ‖z‖⁻¹ • z ∈ closedBall (0 : E) 1 by
-        rw [mem_closedBall_zero_iff, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hz']))
-      rwa [smul_inv_smul₀ hz'] at h2
-  -- the form is `κ ‖x‖ ^ 2`
+      have h2 := V.topologicalClosure.smul_mem (‖z‖ * δ⁻¹)
+        (h1 (show (δ * ‖z‖⁻¹) • z ∈ closedBall (0 : E) δ by
+          rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (by positivity), mul_assoc,
+            inv_mul_cancel₀ hz', mul_one]))
+      have h3 : ‖z‖ * δ⁻¹ * (δ * ‖z‖⁻¹) = 1 := by field_simp
+      rwa [smul_smul, h3, one_smul] at h2
   have hbase : (y₀, β y₀) ∈ formPairs e β := by
     have h := hmem 1 1
     rw [one_smul, inv_one, map_one] at h
     exact h
   set κ := β y₀ y₀ with hκ
   have hκ0 : 0 < κ := hβ.pos y₀ (by rwa [hy₀])
-  have hform : ∀ p : formPairs e β, p.1.2 p.1.1 * ‖y₀‖ ^ 2 = κ * ‖p.1.1‖ ^ 2 := fun p => by
-    refine le_antisymm (formPairs_mul_norm_sq_le hct he hβ hbase p.2 hy₀0) ?_
-    rcases eq_or_ne p.1.1 0 with h0 | h0
-    · rw [h0]; simp
-    · exact formPairs_mul_norm_sq_le hct he hβ p.2 hbase h0
-  refine ⟨isClosed_property2 hdense ?_ fun p q => ?_⟩
-  · exact isClosed_eq (by fun_prop) (by fun_prop)
-  · have h1 := hform (p + q)
-    have h2 := hform (p - q)
-    have h3 := hform p
-    have h4 := hform q
-    simp only [Submodule.coe_add, Submodule.coe_sub, Prod.fst_add, Prod.snd_add, Prod.fst_sub,
-      Prod.snd_sub, add_apply, sub_apply, map_add, map_sub] at h1 h2
-    refine mul_left_cancel₀ hκ0.ne' ?_
-    linear_combination -h1 - h2 + 2 * h3 + 2 * h4
+  have hy₀' : 0 < ‖y₀‖ := norm_pos_iff.mpr hy₀0
+  have hupper : ∀ p : formPairs e β, δ ^ 2 * (j p (ι p) * ‖y₀‖ ^ 2) ≤ κ * ‖ι p‖ ^ 2 := fun p =>
+    formPairs_mul_norm_sq_le hδ hE he hβ hbase p.2
+  have hlower : ∀ p : formPairs e β, δ ^ 2 * (κ * ‖ι p‖ ^ 2) ≤ j p (ι p) * ‖y₀‖ ^ 2 := fun p =>
+    formPairs_mul_norm_sq_le hδ hE he hβ p.2 hbase
+  -- the form is bounded
+  have hbound : ∀ p, ‖j p‖ ≤ κ / (δ * ‖y₀‖) ^ 2 * ‖ι p‖ := fun p => by
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun z => ?_
+    have h1 := hE.mul_abs_le hδ hy₀0 (ψ := j p) (D := √(j p (ι p) * κ)) (fun S => by
+      refine Real.abs_le_sqrt ?_
+      have h2 := formPairs_sq_le he hβ p.2 (formPairs_isometry S hbase)
+      have h3 : ((β y₀).comp (toOp S⁻¹)) (S y₀) = κ := by
+        change β y₀ (S⁻¹ (S y₀)) = κ
+        simp [hκ]
+      rwa [h3] at h2) z
+    have h2 : √(j p (ι p) * κ) ≤ κ * ‖ι p‖ / (δ * ‖y₀‖) := by
+      refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+      rw [div_pow, le_div_iff₀ (by positivity)]
+      calc j p (ι p) * κ * (δ * ‖y₀‖) ^ 2 = κ * (δ ^ 2 * (j p (ι p) * ‖y₀‖ ^ 2)) := by ring
+        _ ≤ κ * (κ * ‖ι p‖ ^ 2) := mul_le_mul_of_nonneg_left (hupper p) hκ0.le
+        _ = _ := by ring
+    have h3 := h1.trans (mul_le_mul_of_nonneg_right h2 (norm_nonneg z))
+    rw [Real.norm_eq_abs, ← mul_le_mul_iff_right₀ (show 0 < δ * ‖y₀‖ by positivity)]
+    calc δ * ‖y₀‖ * |j p z| ≤ κ * ‖ι p‖ / (δ * ‖y₀‖) * ‖z‖ := h3
+      _ = _ := by field_simp
+  let J : E →L[ℝ] E →L[ℝ] ℝ :=
+    LinearMap.extendOfNorm (E := formPairs e β) (Eₗ := E) (F := E →L[ℝ] ℝ) j ι
+  have hJ : ∀ p, J (ι p) = j p := LinearMap.extendOfNorm_eq hdense ⟨_, hbound⟩
+  set c := ‖y₀‖ ^ 2 / κ with hc
+  have hcκ : c * κ = ‖y₀‖ ^ 2 := div_mul_cancel₀ _ hκ0.ne'
+  have hc0 : 0 < c := by positivity
+  have hdense₂ := hdense.prodMap hdense
+  refine ⟨c • J, fun x y => ?_, fun x => ⟨?_, ?_⟩, fun S x y => ?_⟩
+  · refine hdense₂.induction_on (p := fun z : E × E => (c • J) z.1 z.2 = (c • J) z.2 z.1) (x, y)
+      (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+    rintro ⟨p, q⟩
+    simp only [Prod.map_apply, smul_apply, hJ]
+    exact congrArg (c • ·) (formPairs_symm hβ p.2 q.2)
+  · refine hdense.induction_on (p := fun x => δ ^ 2 * ‖x‖ ^ 2 ≤ (c • J) x x) x
+      (isClosed_le (by fun_prop) (by fun_prop)) fun p => ?_
+    simp only [smul_apply, hJ, smul_eq_mul]
+    refine le_of_mul_le_mul_right ?_ hκ0
+    calc δ ^ 2 * ‖ι p‖ ^ 2 * κ = δ ^ 2 * (κ * ‖ι p‖ ^ 2) := by ring
+      _ ≤ j p (ι p) * ‖y₀‖ ^ 2 := hlower p
+      _ = _ := by rw [← hcκ]; ring
+  · refine hdense.induction_on (p := fun x => δ ^ 2 * (c • J) x x ≤ ‖x‖ ^ 2) x
+      (isClosed_le (by fun_prop) (by fun_prop)) fun p => ?_
+    simp only [smul_apply, hJ, smul_eq_mul]
+    refine le_of_mul_le_mul_right ?_ hκ0
+    calc δ ^ 2 * (c * j p (ι p)) * κ = δ ^ 2 * (j p (ι p) * (c * κ)) := by ring
+      _ ≤ κ * ‖ι p‖ ^ 2 := by rw [hcκ]; exact hupper p
+      _ = _ := by ring
+  · refine hdense₂.induction_on (p := fun z : E × E => (c • J) (S z.1) (S z.2) = (c • J) z.1 z.2)
+      (x, y) (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+    rintro ⟨p, q⟩
+    have h1 : S (ι p) = ι ⟨_, formPairs_isometry S p.2⟩ := rfl
+    have h2 : j ⟨_, formPairs_isometry S p.2⟩ (S (ι q)) = j p (ι q) := by
+      change j p (S⁻¹ (S (ι q))) = _
+      simp
+    simp only [Prod.map_apply, smul_apply, hJ]
+    rw [h1, hJ, h2]
+
+/-- **The maximal case.** Let `E` be a real normed space with a maximal norm such that the closed
+convex hull of the orbit of every unit vector contains the ball of radius `δ > 0`. If `E` has a
+nontrivial finite-rank isometry, then `E` is an inner product space. -/
+theorem innerProductSpaceable_of_maximalNorm {δ : ℝ} (hδ : 0 < δ) (hE : OrbitHullsContainBall E δ)
+    (hmax : IsMaximalNorm E) {T : E ≃ₗᵢ[ℝ] E} (hT : T ≠ 1) (hfin : IsFiniteRankIsometry T) :
+    InnerProductSpaceable E := by
+  obtain ⟨B, hs, hB, hi⟩ := exists_invariant_form hδ hE hT hfin
+  have h0 : ∀ x, 0 ≤ B x x := fun x => le_trans (by positivity) (hB x).1
+  have hpos : ∀ x, x ≠ 0 → 0 < B x x := fun x hx =>
+    lt_of_lt_of_le (by have := norm_pos_iff.mpr hx; positivity) (hB x).1
+  have hcs : ∀ x y, B x y ^ 2 ≤ B x x * B y y := fun x y => by
+    let B' : LinearMap.BilinForm ℝ E := LinearMap.mk₂ ℝ (fun x y => B x y)
+      (by intros; simp) (by intros; simp) (by intros; simp) (by intros; simp)
+    exact B'.apply_sq_le_of_symm h0 ⟨hs⟩ x y
+  let N : Seminorm ℝ E := Seminorm.of (fun x => √(B x x))
+    (fun x y => by
+      refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+      have h1 : B x y ≤ √(B x x) * √(B y y) := by
+        rw [← Real.sqrt_mul (h0 x)]
+        exact Real.le_sqrt_of_sq_le (hcs x y)
+      have h2 : B (x + y) (x + y) = B x x + 2 * B x y + B y y := by
+        simp only [map_add, add_apply, hs y x]
+        ring
+      rw [h2, add_sq, Real.sq_sqrt (h0 x), Real.sq_sqrt (h0 y)]
+      linarith)
+    (fun r x => by
+      have h1 : B (r • x) (r • x) = r ^ 2 * B x x := by
+        simp only [map_smul, smul_apply, smul_eq_mul]
+        ring
+      rw [h1, Real.sqrt_mul (sq_nonneg r), Real.sqrt_sq_eq_abs, Real.norm_eq_abs])
+  have hN : ∀ x, N x = √(B x x) := fun _ => rfl
+  have hequiv : ∀ x, δ * ‖x‖ ≤ N x ∧ N x ≤ δ⁻¹ * ‖x‖ := fun x => by
+    rw [hN]
+    refine ⟨Real.le_sqrt_of_sq_le (by rw [mul_pow]; exact (hB x).1),
+      Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩⟩
+    rw [mul_pow, inv_pow, le_inv_mul_iff₀ (by positivity)]
+    exact (hB x).2
+  -- reflections of the inner product are isometries of `E`, so the norm is a function of `B x x`
+  have key : ∀ x y, B x x = B y y → ‖x‖ = ‖y‖ := fun x y hxy => by
+    rcases eq_or_ne x y with rfl | hne
+    · rfl
+    set w := x - y with hw
+    have hw0 : 0 < B w w := hpos w (sub_ne_zero.mpr hne)
+    let f : Module.Dual ℝ E := (2 / B w w) • (B w : E →ₗ[ℝ] ℝ)
+    have hf : ∀ v, f v = 2 / B w w * B w v := fun _ => rfl
+    have hfw : f w = 2 := by rw [hf, div_mul_cancel₀ _ hw0.ne']
+    have h1 : ∀ v, N (Module.reflection hfw v) = N v := fun v => by
+      rw [hN, hN, Module.reflection_apply]
+      congr 1
+      simp only [map_sub, map_smul, sub_apply, smul_apply, smul_eq_mul, hs v w]
+      have h2 : f v * B w w = 2 * B w v := by rw [hf]; field_simp
+      linear_combination f v * h2
+    have h2 : Module.reflection hfw x = y := by
+      have h3 : B w w = 2 * B w x := by
+        have h4 : B w w = B x x - 2 * B x y + B y y := by
+          simp only [hw, map_sub, sub_apply, hs y x]
+          ring
+        have h5 : B w x = B x x - B x y := by simp only [hw, map_sub, sub_apply, hs y x]
+        rw [h4, h5, ← hxy]
+        ring
+      have h6 : f x = 1 := by
+        rw [hf, h3]
+        have : B w x ≠ 0 := by
+          intro h7
+          rw [h7, mul_zero] at h3
+          exact hw0.ne' h3
+        field_simp
+      rw [Module.reflection_apply, h6, one_smul, hw, sub_sub_cancel]
+    have h3 := hmax N ⟨δ, δ⁻¹, hδ, hequiv⟩ (fun S v => by rw [hN, hN, hi]) _ h1 x
+    rw [h2] at h3
+    exact h3.symm
+  obtain ⟨x₀, hx₀⟩ : ∃ x₀ : E, x₀ ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hT (LinearIsometryEquiv.ext fun x => (h _).trans (h _).symm)
+  have hb₀ := hpos x₀ hx₀
+  have hform : ∀ x, ‖x‖ * ‖x‖ = ‖x₀‖ ^ 2 / B x₀ x₀ * B x x := fun x => by
+    set t := √(B x x / B x₀ x₀) with ht
+    have ht2 : t ^ 2 = B x x / B x₀ x₀ := Real.sq_sqrt (div_nonneg (h0 x) hb₀.le)
+    have h1 := key x (t • x₀) (by
+      simp only [map_smul, smul_apply, smul_eq_mul]
+      rw [← mul_assoc, ← sq, ht2, div_mul_cancel₀ _ hb₀.ne'])
+    rw [h1, norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _), ← sq, mul_pow, ht2]
+    ring
+  refine ⟨fun x y => ?_⟩
+  simp only [hform, map_add, map_sub, add_apply, sub_apply]
+  ring
+
+/-- A convex-transitive norm is maximal: an equivalent norm that is invariant under the isometries
+of `E` is constant on the unit sphere. -/
+theorem IsConvexTransitiveNorm.isMaximalNorm (h : IsConvexTransitiveNorm E) : IsMaximalNorm E := by
+  rintro N ⟨c, C, hc, hN⟩ hinv g hg x
+  have hcont : Continuous N := by
+    refine Seminorm.continuous_of_le (q := C.toNNReal • normSeminorm ℝ E)
+      (continuous_const.smul continuous_norm) fun x => ?_
+    exact (hN x).2.trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal C) (norm_nonneg x))
+  have hle : ∀ x y : E, ‖x‖ = 1 → ‖y‖ = 1 → N y ≤ N x := fun x y hx hy => by
+    have h1 : closure (convexHull ℝ {z | ∃ S : E ≃ₗᵢ[ℝ] E, S x = z}) ⊆ {z | N z ≤ N x} := by
+      refine closure_minimal (convexHull_min ?_ ?_) (isClosed_le hcont continuous_const)
+      · rintro _ ⟨S, rfl⟩
+        exact (hinv S x).le
+      · simpa using N.convexOn.convex_le (N x)
+    exact h1 (h x hx ▸ by simp [hy])
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  have hgx : g x ≠ 0 := by simpa using hx
+  have hunit : ∀ z : E, z ≠ 0 → ‖‖z‖⁻¹ • z‖ = 1 := fun z hz => by
+    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hz)]
+  have h1 := le_antisymm (hle _ _ (hunit _ hx) (hunit _ hgx)) (hle _ _ (hunit _ hgx) (hunit _ hx))
+  rw [map_smul_eq_mul, map_smul_eq_mul, hg, norm_inv, norm_inv, norm_norm, norm_norm] at h1
+  have hNx : N x ≠ 0 := ((mul_pos hc (norm_pos_iff.mpr hx)).trans_le (hN x).1).ne'
+  exact inv_injective (mul_right_cancel₀ hNx h1)
+
+/-- **The convex-transitive case.** A real normed space with a convex-transitive norm and a
+nontrivial finite-rank isometry is an inner product space. -/
+theorem innerProductSpaceable_of_convexTransitive (hct : IsConvexTransitiveNorm E)
+    {T : E ≃ₗᵢ[ℝ] E} (hT : T ≠ 1) (hfin : IsFiniteRankIsometry T) : InnerProductSpaceable E :=
+  innerProductSpaceable_of_maximalNorm one_pos (fun x hx => (hct x hx).ge) hct.isMaximalNorm hT hfin
 
 end TruthMines.MazurRotationFiniteRankIsometry

@@ -8,7 +8,10 @@ public import TruthMines.MazurRotationFiniteRankIsometry.ConvexTransitive
 
 Let `X` be a real or complex normed space with a convex-transitive norm. If `X` has a surjective
 linear isometry `T ≠ 1` with `T - 1` of finite rank, then `X` is an inner product space
-(`innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry`). Completeness is not needed.
+(`innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry`). For real `X` it is enough that
+the norm is maximal and that, for some `δ > 0`, the closed convex hull of the orbit of every unit
+vector contains the ball of radius `δ`
+(`innerProductSpaceable_of_maximalNorm_of_finiteRank_isometry`). Completeness is not needed.
 
 * The almost transitive case (`innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry`)
   answers a problem of F. Cabello Sánchez, stated as Problem 8.9 in V. Ferenczi and C. Rosendal,
@@ -18,8 +21,11 @@ linear isometry `T ≠ 1` with `T - 1` of finite rank, then `X` is an inner prod
 * In the convex-transitive case even the rank-one statement was open for real spaces: J. Talponen,
   *Convex-transitive characterizations of Hilbert spaces*, Proc. Roy. Soc. Edinburgh Sect. A 139
   (2009), notes that it is not known whether a real convex-transitive Banach space with an isometric
-  reflection vector is a Hilbert space. J. Becerra Guerrero and A. Rodríguez-Palacios had proved this
-  when the identity component of the isometry group is nontrivial.
+  reflection vector is a Hilbert space.
+* J. Becerra Guerrero and A. Rodríguez-Palacios proved the rank-one statement for real spaces, in
+  the convex-transitive and in the maximal case, when the identity component of the isometry group is
+  nontrivial. In *Transitivity of the norm on Banach spaces*, Extracta Math. 17 (2002), they write
+  that they do not know whether this assumption can be removed. It can, in both cases.
 -/
 
 @[expose] public section
@@ -111,6 +117,26 @@ theorem innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry
     (toRealIsometry_ne_one hT) (isFiniteRankIsometry_toRealIsometry hfin)
   obtain ⟨S, hS⟩ := htrans x y hx hy ε hε
   exact ⟨toRealIsometry S, hS⟩
+
+/-- **Maximal norms.** Let `X` be a real normed space whose norm is maximal: every equivalent norm
+`N` that is invariant under the surjective linear isometries of `X` has no other surjective linear
+isometries than those. Assume that for some `δ > 0` the closed convex hull of the orbit of every
+unit vector contains the ball of radius `δ`. If `X` has a surjective linear isometry `T ≠ 1` such
+that `T - 1` has finite rank, then the norm of `X` satisfies the parallelogram law. -/
+theorem innerProductSpaceable_of_maximalNorm_of_finiteRank_isometry
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (hmax : ∀ N : Seminorm ℝ X, (∃ c C : ℝ, 0 < c ∧ ∀ x, c * ‖x‖ ≤ N x ∧ N x ≤ C * ‖x‖) →
+      (∀ (S : X ≃ₗᵢ[ℝ] X) (x : X), N (S x) = N x) →
+      ∀ g : X ≃ₗ[ℝ] X, (∀ x, N (g x) = N x) → ∀ x, ‖g x‖ = ‖x‖)
+    {δ : ℝ} (hδ : 0 < δ)
+    (hhull : ∀ x : X, ‖x‖ = 1 →
+      closedBall (0 : X) δ ⊆ closure (convexHull ℝ {z | ∃ S : X ≃ₗᵢ[ℝ] X, S x = z}))
+    (T : X ≃ₗᵢ[ℝ] X) (hT : T ≠ 1)
+    (hfin : FiniteDimensional ℝ
+      (LinearMap.range ((T.toLinearEquiv : X →ₗ[ℝ] X) - LinearMap.id))) :
+    InnerProductSpaceable X :=
+  innerProductSpaceable_of_maximalNorm hδ hhull hmax hT
+    (isFiniteRankIsometry_toRealIsometry (𝕜 := ℝ) hfin)
 
 /-- A nonzero real normed space is an inner product space if and only if its norm is
 convex-transitive and it has an isometry `T ≠ 1` with `T - 1` of finite rank. -/

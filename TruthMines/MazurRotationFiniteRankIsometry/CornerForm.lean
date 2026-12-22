@@ -11,11 +11,11 @@ isometry `S` has a compression `e S e`, whose formal adjoint is `e S⁻¹ e`. We
 definite form on `Y` for which `e S e` and `e S⁻¹ e` are mutually adjoint, for *all* isometries `S`
 (`exists_isCornerForm`).
 
-The compressions satisfy `(e S⁻¹ e) (e S e) = μ e` with `μ ≥ 0`, and `‖e S y‖ ^ 2 ≤ C μ ‖y‖ ^ 2` on `Y`
-with `C` independent of `S`: the relevant self-adjoint operators act on a space of dimension at most
-`2 dim M`, where `M` carries `e`. The normalised compressions, together with the unitary group of the
-finite-dimensional algebra `e 𝒜 e`, therefore generate a bounded group, and Auerbach's theorem
-applies to it.
+The compressions satisfy `(e S⁻¹ e) (e S e) = μ e` with `μ ≥ 0`, and `‖e S y‖ ^ 2 ≤ C μ ‖y‖ ^ 2` on
+`Y` with `C` independent of `S`: the relevant self-adjoint operators act on a space of dimension at
+most `2 dim M`, where `M` carries `e`. The normalised compressions, together with the unitary group
+of the finite-dimensional algebra `e 𝒜 e`, therefore generate a bounded group, and Auerbach's
+theorem applies to it.
 -/
 
 @[expose] public section
@@ -26,8 +26,8 @@ namespace TruthMines.MazurRotationFiniteRankIsometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {e r r' : E →L[ℝ] E}
 
-/-- Operators `r = c S` and `r' = S⁻¹ c'` in the corner of `e`, where `S` is an isometry and `(c, c')`
-an adjoint pair. -/
+/-- Operators `r = c S` and `r' = S⁻¹ c'` in the corner of `e`, where `S` is an isometry and
+`(c, c')` an adjoint pair. -/
 structure IsCornerPair (e r r' : E →L[ℝ] E) : Prop where
   mem : ∃ S : E ≃ₗᵢ[ℝ] E, (r * toOp S⁻¹, toOp S * r') ∈ adjointPairs E
   left : e * r = r

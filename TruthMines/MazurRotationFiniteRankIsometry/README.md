@@ -1,20 +1,29 @@
-# Convex-transitive norms with a finite-rank isometry
+# Convex-transitive and maximal norms with a finite-rank isometry
 
-**Theorem.** Let $X$ be a real or complex normed space whose norm is
-convex-transitive: for every unit vector $x$, the closed convex hull of the
-orbit of $x$ under the surjective linear isometries of $X$ is the closed unit
-ball. If $X$ has a surjective linear isometry $T\neq 1$ such that $T-1$ has
-finite rank, then the norm of $X$ comes from an inner product.
+Let $X$ be a normed space with a surjective linear isometry $T\neq 1$ such that
+$T-1$ has finite rank. For a unit vector $x$, write $K(x)$ for the closed convex
+hull of the orbit of $x$ under the surjective linear isometries of $X$.
 
-Every almost transitive norm is convex-transitive, so the theorem covers
-almost transitive and transitive norms. Completeness and separability are not
-assumed. For a nonzero real normed space the two hypotheses together are also
-necessary, because an inner product space is transitive and has reflections.
+**Theorem 1.** Let $X$ be real or complex. If its norm is convex-transitive,
+that is, if every $K(x)$ is the closed unit ball, then the norm of $X$ comes
+from an inner product.
+
+**Theorem 2.** Let $X$ be real. If its norm is maximal and, for some
+$\delta>0$, every $K(x)$ contains the ball of radius $\delta$, then the norm of
+$X$ comes from an inner product.
+
+A norm is maximal if no equivalent norm has a strictly larger group of
+surjective linear isometries. Transitive norms are almost transitive, almost
+transitive norms are convex-transitive, and convex-transitive norms are maximal.
+Completeness and separability are not assumed. For a nonzero real normed space
+the hypotheses of Theorem 1 are also necessary, because an inner product space
+is transitive and has reflections.
 
 | Lean theorem in [Main.lean](Main.lean) | Content |
 | :--- | :--- |
-| `innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry` | the theorem, over $\mathbb R$ or $\mathbb C$ |
-| `innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry` | the almost transitive case |
+| `innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry` | Theorem 1 |
+| `innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry` | Theorem 1 for almost transitive norms |
+| `innerProductSpaceable_of_maximalNorm_of_finiteRank_isometry` | Theorem 2 |
 | `innerProductSpaceable_iff_convexTransitive_and_finiteRank_isometry` | the characterization of real inner product spaces |
 
 The conclusion is Mathlib's `InnerProductSpaceable X`, the parallelogram law;
@@ -36,7 +45,18 @@ norm.
    (Proc. Roy. Soc. Edinburgh Sect. A 139, 2009), writes that "it is not even
    known if each real convex-transitive Banach space with an isometric
    reflection vector [...] is isometrically a Hilbert space". This is the case
-   of the theorem in which $T-1$ has rank one. The answer is yes.
+   of Theorem 1 in which $T-1$ has rank one. The answer is yes.
+3. **The identity component of the isometry group.** Becerra Guerrero and
+   Rodríguez-Palacios proved Theorems 1 and 2 for real Banach spaces with an
+   isometric reflection, assuming in addition that the identity component $G_0$
+   of the isometry group, in the strong operator topology, is nontrivial
+   (*Isometric reflections on Banach spaces after a paper of A. Skorik and
+   M. Zaidenberg*, Rocky Mountain J. Math. 30, 2000, Corollaries 3.6 and 3.7).
+   In the survey
+   [*Transitivity of the norm on Banach spaces*](https://matematicas.unex.es/~extracta/Vol-17-1/17j1bece.pdf)
+   (Extracta Math. 17, 2002, p. 30) they write: "We do not know if the
+   assumption in [9, Corollary 3.6] and Corollary 3.8 that $G_0$ is non trivial
+   can be removed." It can be removed from both.
 
 The Banach–Mazur rotation problem itself remains open: a separable transitive
 space is not known to have a nontrivial finite-rank isometry.
@@ -48,12 +68,12 @@ space is not known to have a nontrivial finite-rank isometry.
   [*On isometric reflexions in Banach spaces*](https://arxiv.org/abs/math/9512204)).
   Cabello Sánchez proved the complex version, for isometries $T$ with $T-1$ of
   rank one. Both are stated as Theorems 2.16 and 2.17 in the survey of Becerra
-  Guerrero and Rodríguez-Palacios,
-  [*Transitivity of the norm on Banach spaces*](https://matematicas.unex.es/~extracta/Vol-17-1/17j1bece.pdf).
-- *Convex-transitive, rank one.* A convex-transitive real Banach space with an
-  isometric reflection is a Hilbert space if the identity component of its
-  isometry group, in the strong operator topology, is nontrivial (Corollary 3.8
-  of the same survey). The theorem here removes that hypothesis.
+  Guerrero and Rodríguez-Palacios.
+- *Convex-transitive or maximal, rank one.* Besides the two corollaries in
+  item 3 above, a convex-transitive complex Banach space with a one-dimensional
+  hermitian projection is a Hilbert space (Kalton and Wood, *Orthonormal systems
+  in Banach spaces and their applications*, Math. Proc. Cambridge Philos. Soc.
+  79, 1976; Theorem 2.33 of the survey).
 - *The finite-rank isometries alone act transitively.* Then the space is a
   Hilbert space (Cabello Sánchez, *A theorem on isotropic spaces*, Studia Math.
   133, 1999). Talponen,
@@ -91,7 +111,13 @@ Write $G$ for the group of surjective linear isometries.
    positive: every $x\in V$ is fixed by a self-adjoint idempotent of
    $\mathcal A$, built one translate at a time, along which positivity is
    visible.
-4. **Convex transitivity.** By the Cauchy–Schwarz inequality, the functional
-   represented by $x\in V$ is bounded on every orbit in $V$, hence on the unit
-   ball. This forces the form to equal $\kappa\lVert x\rVert^2$ on $V$ with
-   $\kappa>0$. Since $V$ is dense, the parallelogram law holds on $X$.
+4. **An invariant inner product.** By the Cauchy–Schwarz inequality, the
+   functional represented by $x\in V$ is bounded on every orbit in $V$. If every
+   $K(x)$ contains the ball of radius $\delta$, this bounds the form on $V$ from
+   above and below by multiples of $\lVert x\rVert^2$. Since $V$ is dense, the
+   form extends to a $G$-invariant inner product on $X$ that induces an
+   equivalent norm $N$.
+5. **Maximality.** The reflections of this inner product preserve $N$. If the
+   norm of $X$ is maximal, they are isometries of $X$, and since they act
+   transitively on the spheres of $N$, the norm of $X$ is a multiple of $N$.
+   Theorem 1 follows, because a convex-transitive norm is maximal.
