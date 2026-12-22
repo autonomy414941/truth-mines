@@ -40,6 +40,16 @@ circular chart from Killing fields, establish that the radius has no
 critical points, extend it across rods or to infinity, or give a
 global uniqueness theorem.
 
+## Native Minkowski instance
+
+[MinkowskiWeylCoordinates.lean](MinkowskiWeylCoordinates.lean) applies the
+full theorem to the actual smooth Minkowski metric in Mathlib's
+cylindrical polar chart, on the positive-radius half-plane. The
+coordinate metric is computed by the derivative of the actual inverse
+polar chart, and vanishing Ricci is proved for the actual affine
+connection. The common affine model connection lemmas also replace the
+previous specialized copies used by the regular rod corner example.
+
 ## Classical source
 
 Chruściel, Costa and Heusler,
