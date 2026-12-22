@@ -304,6 +304,25 @@ public def retraction (c : Charts ι) (x : M) : ((ι × κ) → ℂ) →ₗ[ℂ]
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
   [DecidableEq κ] [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V]
+  [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ, E)] [Fintype ι] [DecidableEq ι] in
+/-- Each inclusion coordinate is the chart coordinate times its weight. -/
+public theorem inclusion_apply (c : Charts ι) (x : M) (v : V x) (i : ι × κ) :
+    c.inclusion x v i = (c.weight i.1 x : ℂ) * ((c.triv i.1).continuousLinearMapAt ℂ x v) i.2 := by
+  unfold inclusion weightedInclusion
+  rfl
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [DecidableEq κ] [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V]
+  [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ, E)] [DecidableEq ι] in
+/-- The retraction is the sum of the normalized weighted inverse charts. -/
+public theorem retraction_apply (c : Charts ι) (x : M) (v : (ι × κ) → ℂ) :
+    c.retraction x v = ∑ i, ((c.weight i x / squareWeightSum (fun j => c.weight j x) : ℝ) : ℂ) •
+      ((c.triv i).symmL ℂ x (fun j => v (i,j))) := by
+  unfold retraction
+  exact weightedRetraction_apply _ _ _
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [DecidableEq κ] [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V]
   [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ, E)] [DecidableEq ι] in
 public theorem retraction_inclusion (c : Charts ι) (x : M) :
     (c.retraction x).comp (c.inclusion x) = LinearMap.id := by
@@ -416,6 +435,12 @@ public theorem wedge_crossMatrix (c : Charts ι) (d : Charts ι') (e : Charts ι
 
 /-- The genuine smooth projector in the finite trivial power. -/
 public def projector (c : Charts ι) : Matrix (ι × κ) (ι × κ) (SmoothForm E M 0) := c.crossMatrix c
+
+omit [FiniteDimensional ℝ E] in
+/-- A single weighted atlas gives the cross matrix to itself. -/
+public theorem projector_eq_crossMatrix (c : Charts ι) : c.projector = c.crossMatrix c := by
+  unfold projector
+  rfl
 
 omit [FiniteDimensional ℝ E] in
 /-- The actual projector matrix in each fiber is inclusion composed

@@ -219,11 +219,11 @@ on the parameter disks.
 specializes the construction to Mathlib’s p-adic field and its integer
 ring; the residue cardinality there is $p$.
 
-The measurable structure is the one transported from the residue atlas.
-The results do not compare it to an independently constructed ambient
-Borel structure on the full local elliptic point group, identify its
-translation-invariant Haar measure, or compute the Tamagawa subgroup
-index.
+The gauge module uses the measurable structure transported from the residue
+atlas. For the comparison with the independently constructed ambient
+Borel structure and the invariant measure formula in terms of the genuine
+Tamagawa subgroup index over `ℚ_[p]`, see
+[Native translations and the local Haar comparison](#native-translations-and-the-local-haar-comparison).
 
 ## Finite-character interpolation of the ordinary symbol measure
 
@@ -295,3 +295,41 @@ identifies the genuine filtered limits and proves the p-primary Kummer,
 Selmer, and Sha exact sequence, with the rational term presented as the
 direct limit of actual rational point quotients. See [the scope and
 references](Selmer/README.md).
+
+
+## Native translations and the local Haar comparison
+
+[LocalReduction/AffineTranslation.lean](LocalReduction/AffineTranslation.lean)
+uses Mathlib's secant addition on actual Weierstrass points. In the invariant
+infinity coordinate, translation by an integral affine point reaches the
+entire free coordinate residue disk and preserves distances in either
+unit-Jacobian direction. The proof factors the secant poles through a
+denominator with unit norm, so it works in residue characteristics 2 and 3.
+
+[LocalReduction/FormalDiscSubgroup.lean](LocalReduction/FormalDiscSubgroup.lean)
+constructs the actual identity reduction subgroup, with translation isometric
+in the native parameter for every prime. The auxiliary affine point is taken
+in the completed algebraic closure, so the proof also covers curves with no
+smooth affine point over the original residue field.
+[LocalReduction/SmoothReductionGroup.lean](LocalReduction/SmoothReductionGroup.lean)
+proves additivity of the native specialization relation and constructs the
+actual smooth reduction subgroup.
+[LocalReduction/FormalDiscFiniteIndex.lean](LocalReduction/FormalDiscFiniteIndex.lean)
+proves finiteness of the quotient by the identity residue subgroup using the
+compact integral affine locus, including lifts of singular special points.
+
+[LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) equips
+the native affine Weierstrass chart and its complement at infinity with
+their ambient Borel structure. It proves measurability of native
+translations and identifies the measurable smooth residue atlas with
+the induced ambient measurable subspace.
+[LocalReduction/TamagawaMeasureComparison.lean](LocalReduction/TamagawaMeasureComparison.lean)
+proves `padicTamagawaHaarNormalization` over every `ℚ_[p]` for a chosen
+minimal elliptic Weierstrass equation. The resulting finite invariant
+measure restricts to the existing smooth gauge, gives the identity
+residue fiber mass 1/p, and gives the whole group mass equal to the
+genuine smooth-reduction subgroup index times the existing local Euler
+polynomial at 1/p. Isometric residue-chart transport gives invariance on
+the smooth subgroup; the finite coset partition gives the extension.
+This is the local normalizing factor, not a Tamagawa-index algorithm or
+the global BSD leading-coefficient formula.

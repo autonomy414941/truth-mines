@@ -187,6 +187,12 @@ theorem height_le : M.height ≤ M.step := by
   rw [height_eq, div_le_iff₀ (by positivity)]
   nlinarith
 
+theorem shift_nonneg : 0 ≤ M.shift := by
+  have := M.height_le
+  have := sq_nonneg M.step
+  unfold shift
+  linarith
+
 theorem shift_le : M.shift ≤ 6 * M.step^2 := by
   have := M.step_pos
   have h : M.step - M.height ≤ 4 * M.step^2 := by
@@ -314,19 +320,19 @@ private lemma sum_blocks (f : ℕ → ℝ) (m J : ℕ) :
   | succ J ih => rw [Nat.succ_mul, sum_range_add, ih, sum_range_succ]
 
 open Mesh in
-/-- One mesh and `J` copies. -/
-theorem copies_level {M : Mesh} {N : ℝ} {m k : ℕ} {q : ι → Fin n → ℝ} (hN : 0 < N)
-    (hq : OnLattice N q) (hb : ∀ c, ∑ i, q c i ^ 2 ≤ 1)
-    (hm : MeasurableSet Ω) (hΩ : M.Covers N m Ω)
-    (hθ : ∫ t in (0:ℝ)..1, M.θ.slope t ^ 2 ≤ 1 + M.step) (hs : M.step ≤ 1/12)
-    (hk : ∀ S, Negative (fun a => (form hΩ q a a).re) S → finrank ℂ S ≤ k) (J : ℕ) :
-    J * (((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2))) ≤
-      π * (J * k + Fintype.card ι) + 21 * M.step^2 * Fintype.card ι * (J * m) := by
-  have hV : 0 < (2 * π * N)^n := by positivity
-  let P : ℕ → EuclideanSpace ℂ ι →ₗ[ℂ] EuclideanSpace ℂ ι := fun j => cellOp hΩ q (j % m)
-  have hh1 : M.height ≤ 1 := by linarith [M.height_le]
-  obtain ⟨S, hS, hb'⟩ := path_index (P := P) M.height_pos hh1 (fun j => cellOp_symm hΩ _)
-    (fun j v => cellOp_upper hN hq hΩ _ v) (fun j v => cellOp_norm hN hq hb hΩ hs _ v) (J * m)
+/-- Rates along a path which dominates the energy form, for `J` copies of the domain. -/
+theorem copies_path {M : Mesh} {N : ℝ} {m k : ℕ} {q : ι → Fin n → ℝ} (hΩ : M.Covers N m Ω)
+    (hk : ∀ S, Negative (fun a => (form hΩ q a a).re) S → finrank ℂ S ≤ k)
+    {R : ℕ → EuclideanSpace ℂ ι →ₗ[ℂ] EuclideanSpace ℂ ι} {h B C : ℝ} (hh : 0 < h) (h1 : h ≤ 1)
+    (A : Phase) {c : ℕ → ℝ} (hs : ∀ j, (R j).IsSymmetric) (hr : ∀ j, Rate A h (R j) (c j))
+    (hn : ∀ j v, ‖R j v‖ ≤ B * h * ‖v‖) (hC : 0 < C)
+    (hle : ∀ a, (form hΩ q a a).re ≤ C * pathEnergy h R m a) (J : ℕ) :
+    J * ∑ j ∈ range m, c j ≤ 2 * A.c * (J * k + Fintype.card ι) +
+      (1 + 2 * A.K + A.K * B^2) * h^2 * Fintype.card ι * (J * m) := by
+  let P : ℕ → EuclideanSpace ℂ ι →ₗ[ℂ] EuclideanSpace ℂ ι := fun j => R (j % m)
+  obtain ⟨S, hS, hb'⟩ := path_index (P := P) (c := fun j => c (j % m)) A hh h1 (fun j => hs _)
+    (fun j => hr _)
+    (fun j v => hn _ v) (J * m)
   let σ : ℕ → (ℕ → EuclideanSpace ℂ ι) →ₗ[ℂ] (ℕ → EuclideanSpace ℂ ι) := fun c =>
     LinearMap.funLeft ℂ _ fun j => c * m + j
   have hmod (c j : ℕ) (hj : j ∈ range m) : (c * m + j) % m = j := by
@@ -335,44 +341,66 @@ theorem copies_level {M : Mesh} {N : ℝ} {m k : ℕ} {q : ι → Fin n → ℝ}
     refine ⟨hS.1, fun a ha h0 => ?_⟩
     have h1 := hS.2 a ha h0
     have h2 : ∑ c ∈ range J, (form hΩ q (σ c a) (σ c a)).re ≤
-        (2 * π * N)^n * pathEnergy M.height P (J * m) a := by
+        C * pathEnergy h P (J * m) a := by
       rw [pathEnergy, sum_blocks, mul_sum]
-      refine sum_le_sum fun c _ => (form_le hN hq hb hm hΩ hθ hs _).trans (le_of_eq ?_)
+      refine sum_le_sum fun c _ => (hle _).trans (le_of_eq ?_)
       congr 1
       refine sum_congr rfl fun j hj => ?_
       simp only [P, hmod c j hj]
       rfl
-    exact h2.trans_lt (mul_neg_of_pos_of_neg hV h1)
+    exact h2.trans_lt (mul_neg_of_pos_of_neg hC h1)
   have hdim := copies_index (form hΩ q) (form_conj hΩ) hk σ hneg
   have hdim' : (finrank ℂ S : ℝ) ≤ J * k := by exact_mod_cast hdim
-  have htr : ∑ j ∈ range (J * m), reTrace (P j) =
-      J * (((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2)) -
-        m * (M.shift * Fintype.card ι)) := by
+  have htr : ∑ j ∈ range (J * m), c (j % m) = J * ∑ j ∈ range m, c j := by
     rw [sum_blocks]
-    have h1 (c : ℕ) : ∑ j ∈ range m, reTrace (P (c * m + j)) =
-        ((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2)) -
-          m * (M.shift * Fintype.card ι) := by
-      rw [volume_pieces hm hΩ, sum_mul, mul_sum]
-      have h2 : (m : ℝ) * (M.shift * Fintype.card ι) =
-          ∑ _j ∈ range m, M.shift * Fintype.card ι := by simp
-      rw [h2, ← sum_sub_distrib]
-      refine sum_congr rfl fun j hj => ?_
-      simp only [P, hmod c j hj]
-      exact cellOp_trace hΩ j
+    have h1 (b : ℕ) : ∑ j ∈ range m, c ((b * m + j) % m) = ∑ j ∈ range m, c j :=
+      sum_congr rfl fun j hj => by rw [hmod b j hj]
     simp_rw [h1]
     rw [sum_const, card_range, nsmul_eq_mul]
   rw [htr, finrank_euclideanSpace] at hb'
+  have e4 : 2 * A.c * (finrank ℂ S + Fintype.card ι) ≤ 2 * A.c * (J * k + Fintype.card ι) := by
+    have := A.c_nonneg
+    gcongr
+  push_cast at hb'
+  linarith
+
+open Mesh in
+theorem cellOp_trace_sum {M : Mesh} {N : ℝ} {m : ℕ} {q : ι → Fin n → ℝ}
+    (hm : MeasurableSet Ω) (hΩ : M.Covers N m Ω) :
+    ∑ j ∈ range m, reTrace (cellOp hΩ q j) =
+      ((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2)) -
+        m * (M.shift * Fintype.card ι) := by
+  rw [volume_pieces hm hΩ, sum_mul, mul_sum]
+  have h2 : (m : ℝ) * (M.shift * Fintype.card ι) =
+      ∑ _j ∈ range m, M.shift * Fintype.card ι := by simp
+  rw [h2, ← sum_sub_distrib]
+  exact sum_congr rfl fun j _ => cellOp_trace hΩ j
+
+open Mesh in
+/-- One mesh and `J` copies. -/
+theorem copies_level {M : Mesh} {N : ℝ} {m k : ℕ} {q : ι → Fin n → ℝ} (hN : 0 < N)
+    (hq : OnLattice N q) (hb : ∀ c, ∑ i, q c i ^ 2 ≤ 1)
+    (hm : MeasurableSet Ω) (hΩ : M.Covers N m Ω)
+    (hθ : ∫ t in (0:ℝ)..1, M.θ.slope t ^ 2 ≤ 1 + M.step) (hs : M.step ≤ 1/12)
+    (hk : ∀ S, Negative (fun a => (form hΩ q a a).re) S → finrank ℂ S ≤ k) (J : ℕ) :
+    J * (((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2))) ≤
+      π * (J * k + Fintype.card ι) + 13 * M.step^2 * Fintype.card ι * (J * m) := by
+  have h := copies_path hΩ hk (B := 2) M.height_pos (by linarith [M.height_le]) arctanPhase
+    (cellOp_symm hΩ) (fun j => trace_rate (cellOp_upper hN hq hΩ j))
+    (cellOp_norm hN hq hb hΩ hs)
+    (show 0 < (2 * π * N)^n by positivity) (form_le hN hq hb hm hΩ hθ hs) J
+  rw [cellOp_trace_sum hm hΩ] at h
+  change _ ≤ 2 * (π / 2) * _ + (1 + 2 * 1 + 1 * 2^2) * _ * _ * _ at h
   have hr : (0:ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _
-  have hJm : (0:ℝ) ≤ J * m := by positivity
   have e1 : M.height^2 ≤ M.step^2 := pow_le_pow_left₀ M.height_pos.le M.height_le 2
-  have e2 : 15 * M.height^2 * Fintype.card ι * (J * m) ≤
-      15 * M.step^2 * Fintype.card ι * (J * m) := by gcongr
+  have e2 : (1 + 2 * 1 + 1 * 2^2) * M.height^2 * Fintype.card ι * (J * m) ≤
+      7 * M.step^2 * Fintype.card ι * (J * m) := by
+    have := mul_le_mul_of_nonneg_right e1 (show 0 ≤ (Fintype.card ι : ℝ) * (J * m) by positivity)
+    linarith
   have e3 : M.shift * Fintype.card ι * (J * m) ≤
       6 * M.step^2 * Fintype.card ι * (J * m) := by
     have := M.shift_le
     gcongr
-  have e4 : π * (finrank ℂ S + Fintype.card ι) ≤ π * (J * k + Fintype.card ι) := by gcongr
-  push_cast at hb'
   linarith
 
 end TruthMines.NeumannSlicing
