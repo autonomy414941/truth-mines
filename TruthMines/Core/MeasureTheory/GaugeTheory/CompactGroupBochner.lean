@@ -2,8 +2,8 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupBochnerOperator
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupBochnerTerms
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarProbability
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
-public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
@@ -208,25 +208,6 @@ theorem compactGroupBochner {I : Type*} [Fintype I] [DecidableEq I]
     (isPositiveType_iff_fourierIrrepBlock_isPositive μ ρ hρ hfaithful) f
 
 omit [Measure.IsMulRightInvariant μ] in
-/-- Uniqueness of normalized Haar makes the left-invariant measure right invariant. -/
-private theorem compactProb_isMulRightInvariant :
-    Measure.IsMulRightInvariant μ := by
-  let : μ.IsOpenPosMeasure :=
-    isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ) Set.univ isCompact_univ (by simp)
-  let : μ.IsHaarMeasure := ⟨⟩
-  constructor
-  intro g
-  let ν := μ.map (fun x => x * g)
-  have hm : Measurable (fun x : G => x * g) := measurable_mul_const g
-  let : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2
-    (inferInstance : IsProbabilityMeasure μ)
-  let : Measure.IsMulLeftInvariant ν := MeasureTheory.isMulLeftInvariant_map_mul_right g
-  let : ν.IsOpenPosMeasure :=
-    isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := ν) Set.univ isCompact_univ (by simp)
-  let : ν.IsHaarMeasure := ⟨⟩
-  exact Measure.isHaarMeasure_eq_of_isProbabilityMeasure ν μ
-
-omit [Measure.IsMulRightInvariant μ] in
 /-- The full Bochner theorem for an arbitrary compact Hausdorff group
 with normalized left Haar measure. Invariance on the right and regularity
 are consequences, not hypotheses of this theorem. -/
@@ -234,7 +215,7 @@ theorem compactHausdorffGroupBochner [T2Space G]
     (f : C(G, ℂ)) : CompactGroupBochnerTarget μ f := by
   -- Compact left-invariant finite measures are regular (Haar uniqueness).
   let _ : μ.WeaklyRegular := inferInstance
-  let _ : Measure.IsMulRightInvariant μ := compactProb_isMulRightInvariant μ
+  let _ : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
   let h := isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)
   exact compactGroupBochner_of_blockPositivity μ
     (isPositiveType_iff_fourierIrrepBlock_isPositive_of_hilbertSum μ h) f
