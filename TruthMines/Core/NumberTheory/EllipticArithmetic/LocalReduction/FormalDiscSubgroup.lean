@@ -453,21 +453,6 @@ def nativeFormalDisc_of_algClosed
 
 variable (p : ℕ) [Fact p.Prime]
 
-/-- Translation preserves the identity-disc parameter metric over the
-rational p-adic field. The auxiliary smooth point is used after extension
-to the completed algebraic closure, not assumed over the base field. -/
-theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
-    [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] :
-    (∀ A B : W.toAffine.Point, nativeProjectiveSpecializesInfinity W A →
-      nativeProjectiveSpecializesInfinity W B → nativeProjectiveSpecializesInfinity W (A + B)) ∧
-    (∀ A : W.toAffine.Point, nativeProjectiveSpecializesInfinity W A →
-      nativeProjectiveSpecializesInfinity W (-A)) ∧
-    (∀ T A B : W.toAffine.Point, nativeProjectiveSpecializesInfinity W T →
-      nativeProjectiveSpecializesInfinity W A → nativeProjectiveSpecializesInfinity W B →
-      ‖nativeZ W (T + A) - nativeZ W (T + B)‖ = ‖nativeZ W A - nativeZ W B‖) :=
-  nativeFormalDisc_add_isometry_of_algClosed
-    (algebraMap ℚ_[p] ℂ_[p]) (PadicComplex.norm_extends' p) W
-
 def padicNativeFormalDisc (W : WeierstrassCurve ℚ_[p])
     [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] : AddSubgroup W.toAffine.Point :=
   nativeFormalDisc_of_algClosed (algebraMap ℚ_[p] ℂ_[p]) (PadicComplex.norm_extends' p) W

@@ -431,19 +431,6 @@ local notation "O" => integers K
 local notation "ι" => (algebraMap ℚ_[p] ℂ_[p])
 local notation "hι" => (PadicComplex.norm_extends' p)
 
-theorem addInfinity_preserves_smoothSpecialization (W : WeierstrassCurve K)
-    [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
-    {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
-    (hQ : nativeProjectiveSpecializesInfinity W Q) : nativeSmoothSpecializes W (P + Q) R :=
-  nativeAddInfinity_preserves_smoothSpecialization ι hι W hP hQ
-
-theorem same_smoothSpecialization_translate (W : WeierstrassCurve K)
-    [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
-    {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
-    (hQ : nativeSmoothSpecializes W Q R) :
-    ∃ S : W.toAffine.Point, nativeProjectiveSpecializesInfinity W S ∧ P + S = Q :=
-  nativeSame_smoothSpecialization_translate ι hι W hP hQ
-
 theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
     {R S : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
