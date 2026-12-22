@@ -59,6 +59,24 @@ theorem intrinsicKilling_of_coordinate_germs (g : PseudoRiemannianMetric I₄ M)
   have gg : metricInChart4 g c =ᶠ[𝓝 (c p)] h := Filter.mem_of_superset N hg
   exact (lieDerivMetric4_congr_germ gK gg μ ν).trans (hcoord _ hz μ ν)
 
+/-- A constant coordinate field on an open model inherits its intrinsic Killing
+property from the local coefficient field; any preferred chart center suffices. -/
+theorem constantField_intrinsicKilling_of_components (U : TopologicalSpace.Opens Vec4) (x₀ : U)
+    (v : Vec4) (g : PseudoRiemannianMetric I₄ U) (h : Sym2Field4)
+    (rep : ∀ y ∈ U, metricInChart4 g (chartAt Vec4 x₀) y = h y)
+    (hK : IsKillingField4 (fun _ => v) h U) : g.IsIntrinsicKillingOn (fun _ : U => v) Set.univ := by
+  let c := chartAt Vec4 x₀
+  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ U := IsManifold.chart_mem_maximalAtlas x₀
+  have hfull : c.source ∩ c ⁻¹' (U : Set Vec4) = Set.univ :=
+    Set.eq_univ_of_forall fun x : U => ⟨mem_chart_source Vec4 x, x.prop⟩
+  have lift_eq : AtlasChart.field c v = (fun _ : U => v) :=
+    funext fun x => OpenModel.open_frame U (p := x₀) (x := x) v
+  have hk := intrinsicKilling_of_coordinate_germs g c hc U.isOpen
+    (AtlasChart.field c v) (fun x hx => AtlasChart.field_mdifferentiable c hc _ hx.1)
+    (k := fun _ => v) (h := h) (fun y hy => fieldInChart4_coordinateFrame c hc _ hy.2)
+    (fun y hy => rep y hy.1) (fun y hy => hK y hy.1)
+  rwa [lift_eq, hfull] at hk
+
 /-- Each polar chart is the actual (nonempty, open) two-sided collar
 manifold, not a postulated tensor with the desired components. The same radius works for the
 north and south parametrizations. The vector field is the time-coordinate generator. -/
@@ -90,17 +108,7 @@ theorem exists_polarCollarKillingRealization {a₀ : ℝ} (ha₀ : 0 < a₀) (N 
     OpenModel.metricOfComponents_chart U h hs symm det x hz
   refine ⟨g, rep, ?_⟩
   have hzero : (0 : Vec4) ∈ U := by change |(0 : Vec4) 1| < r; simpa using hr
-  let x₀ : U := ⟨0, hzero⟩
-  let c := chartAt Vec4 x₀
-  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ U := IsManifold.chart_mem_maximalAtlas x₀
-  have hfull : c.source ∩ c ⁻¹' (U : Set Vec4) = Set.univ := by
-    exact Set.eq_univ_of_forall fun x : U => ⟨mem_chart_source Vec4 x, x.prop⟩
-  have lift_eq : AtlasChart.field c (basisVec4 0) = (fun _ : U => basisVec4 0) :=
-    funext fun x => OpenModel.open_frame U (p := x₀) (x := x) (basisVec4 0)
-  have hk := intrinsicKilling_of_coordinate_germs g c hc U.isOpen
-    (AtlasChart.field c (basisVec4 0)) (fun x hx => AtlasChart.field_mdifferentiable c hc _ hx.1)
-    (k := horizonGeneratorVec4) (h := h) (fun y hy => fieldInChart4_coordinateFrame c hc _ hy.2)
-    (fun y hy => rep x₀ y hy.1) (fun y hy => (hpolar b).2.killing y hy.1)
-  rwa [lift_eq, hfull] at hk
+  exact constantField_intrinsicKilling_of_components U ⟨0,hzero⟩ (basisVec4 0) g h
+    (rep ⟨0,hzero⟩) (hpolar b).2.killing
 
 end TruthMines.BlackHoleUniqueness.ManifoldKilling

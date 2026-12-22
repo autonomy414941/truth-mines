@@ -17,6 +17,11 @@
 * [CurvatureBianchi.lean](CurvatureBianchi.lean) proves the algebraic first Bianchi identity on smooth germs. [CurvatureTensor.lean](CurvatureTensor.lean) obtains a continuous trilinear curvature tensor in each tangent fibre, proves its cyclic identity, and contracts it to a bilinear Ricci tensor. With the application's convention, `Ric(z,y) = tr (x ↦ R(x,y)z)`.
 * [The four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldCurvature.lean) recovers the original `riemann4` and `ricci4` components in every maximal-atlas chart of the intrinsic metric. [The Weyl–Papapetrou application](../../../BlackHoleUniqueness/IntrinsicWeylErnstRicci.lean) concludes that the whole bilinear Ricci tensor vanishes, not just a formal coordinate array.
 
+## Signed Lorentzian vacuum realization
+
+* [TimelikeFrame.lean](TimelikeFrame.lean) derives the positive orthogonal complement from a coordinate frame, without assuming an existing Lorentzian metric. The converse reuses the prescribed unit observer basis in [BelRobinsonObserver.lean](BelRobinsonObserver.lean). [The dimension-four signature comparison](../../../BlackHoleUniqueness/IntrinsicSignature.lean) constructs the actual intrinsic index-one witness from a coordinate certificate and recovers the complete matrix criterion in every basis.
+* The model-independent [intrinsic vacuum predicate](Vacuum.lean) is defined on the existing Lorentzian metric using its actual smooth tangent connection and fibrewise Ricci tensor. [The vacuum realization theorem](../../../BlackHoleUniqueness/IntrinsicVacuumRealization.lean) identifies the existing coordinate vacuum predicate with an actual smooth Lorentzian metric on the open manifold whose full Ricci tensor vanishes. [The polar application](../../../BlackHoleUniqueness/IntrinsicPolarVacuum.lean) realizes the original north/south distorted-Kerr metrics and their Killing generator chartwise on one common collar, not as a global glued spacetime.
+
 ## Intrinsic Killing fields
 
 * [KillingEquation.lean](KillingEquation.lean) identifies the metric Lie derivative with the symmetrized covariant derivative of a differentiable field. It gives a bilinear vanishing criterion on arbitrary local tests.
