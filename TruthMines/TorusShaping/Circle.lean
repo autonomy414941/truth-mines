@@ -46,9 +46,6 @@ lemma pt_wave (p a : ℕ) : pt p a = wave ((a : ℝ) / p) := by
 
 @[simp] lemma norm_pt (p a : ℕ) : ‖pt p a‖ = 1 := by rw [pt_wave, norm_wave]
 
-@[simp] lemma norm_root (p : ℕ) : ‖root p‖ = 1 := by
-  simpa only [pt, pow_one] using norm_pt p 1
-
 lemma wave_lip (s t : ℝ) : ‖wave s - wave t‖ ≤ 8 * |s - t| := by
   have h : wave s - wave t = (exp (I * ((2 * Real.pi * (s - t) : ℝ) : ℂ)) - 1) * wave t := by
     unfold wave
