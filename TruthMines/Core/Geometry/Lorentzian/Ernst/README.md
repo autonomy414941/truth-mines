@@ -52,8 +52,10 @@ flatness to populate the geometric input. An actual smooth orbit-space
 axial twist satisfying its displayed differential relation is an input;
 neither global existence of a single-valued twist nor circularity or
 extension of a Killing action is asserted here. Axis, horizon and
-asymptotic estimates and the global uniqueness conclusion are a separate
-boundary argument, not assumptions or conclusions of this local identity.
+asymptotic estimates are not assumptions or conclusions of this local
+identity. The separate [single-rod boundary comparison](Boundary.md)
+uses this identity to prove uniqueness of the reduced fields under
+explicit rod and asymptotic data.
 
 **Classical source.** Mazur, *Proof of uniqueness of the Kerr–Newman
 black hole solution*, J. Phys. A 15 (1982), pp. 3173–3180,
