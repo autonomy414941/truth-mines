@@ -106,9 +106,9 @@ theorem arithmeticLiftFrobenius_indexPower (F L : QStage p)
   rw [map_inv]
   exact (congrArg Inv.inv hgeo).trans (inv_pow _ _).symm
 
-/-- In the unramified stage of degree [L:F], the actual finite relative
-uniformizer class becomes zero on passage to L. -/
-theorem unramified_degree_base_uniformizer_restrict_zero (F L : QStage p)
+/-- In the unramified stage of degree [L:F], every actual finite relative
+class represented by a unit of F becomes zero on passage to L. -/
+theorem unramified_degree_base_class_restrict_zero (F L : QStage p)
     [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] L]
     [Finite (res F)] [Finite (res L)] (hFL : F ≤ L)
     (R : RStage p) [Finite R] (n : ℕ)
@@ -116,10 +116,9 @@ theorem unramified_degree_base_uniformizer_restrict_zero (F L : QStage p)
     (hn : letI := inclusionAlgebra hFL; n = Module.finrank F L)
     (gF : F.fixingSubgroup) (gL : L.fixingSubgroup)
     (hgF : IsGeoFrob gF.val (localResCard F)) (hgL : IsGeoFrob gL.val (localResCard L))
-    (π : integers F) (τ : integers L) (hπ : Irreducible π) (hτ : Irreducible τ) :
+    (π : integers F) (τ : integers L) (hπ : Irreducible π) (hτ : Irreducible τ) (a : Fˣ) :
     liftRelativeH2Restriction p F L hFL R
-      (arithmeticLiftBaseClass p F R gF hgF
-        (Units.mk0 (π : F) (fun h => hπ.ne_zero (Subtype.ext h)))) = 0 := by
+      (arithmeticLiftBaseClass p F R gF hgF a) = 0 := by
   let U := relativeResidueLiftStage p F R
   let V := relativeResidueLiftStage p L R
   let := inclusionAlgebra hFL
@@ -138,7 +137,6 @@ theorem unramified_degree_base_uniformizer_restrict_zero (F L : QStage p)
   let f := restrictRelativeLiftBaseChange p F L hFL R
   let ι := liftCoefficientInclusion p F L hFL R
   let β := IntermediateField.inclusion hFL
-  let a : Fˣ := Units.mk0 (π : F) (fun h => hπ.ne_zero (Subtype.ext h))
   let g := arithmeticLiftGenerator p F R gF
   let g' := arithmeticLiftGenerator p L R gL
   have hg : ∀ y, y ∈ Subgroup.zpowers g := arithmeticLiftGenerator_gen p F R gF hgF
@@ -154,21 +152,40 @@ theorem unramified_degree_base_uniformizer_restrict_zero (F L : QStage p)
     arithmeticLiftFrobenius_indexPower p F L hFL R n e hr hef' gF gL hgF hgL
   have hm : (IsLocalRing.maximalIdeal (integers L)).map (algebraMap (integers L) (integers V)) =
       IsLocalRing.maximalIdeal (integers V) := map_maximalIdeal_sup_residueLift p L R
-  have hNorm : ‖β (a : F)‖ = ‖(τ : L)‖ ^ Module.finrank L V := by
-    change ‖algebraMap F L (π : F)‖ = _
-    rw [norm_algebraMap',hdegV]
-    exact he
+  obtain ⟨j,hj⟩ := exists_norm_zpow hπ a.ne_zero
+  have hNorm : ‖β (a : F)‖ = ‖(τ : L)‖ ^ ((Module.finrank L V : ℤ)*j) := by
+    change ‖algebraMap F L (a : F)‖ = _
+    have hj' : ‖(a : F)‖ = ‖(π : F)‖ ^ j := hj
+    rw [norm_algebraMap',hj',he,hdegV,zpow_mul,zpow_natCast]
   let : NormedAlgebra L V :=
     inferInstanceAs (NormedAlgebra L (relativeResidueLiftStage p L R))
   let : NormedAlgebra ℚ_[p] V := inferInstanceAs (NormedAlgebra ℚ_[p] ↥(L ⊔ residueLift p R))
   let : IsScalarTower ℚ_[p] L V := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   let : NontriviallyNormedField V := inferInstanceAs (NontriviallyNormedField ↥(L ⊔ residueLift p R))
-  have hFinal := native_cyclic_base_class_zero_of_target_norm p
+  have hFinal := native_cyclic_base_class_zero_of_target_order_mul p
     (B := F) (T := U) (V := L) (W := V) f hf ι.toRingHom β.toRingHom hι hβ
-      g hg g' hg' hpow hm τ hτ a hNorm
+      g hg g' hg' hpow hm τ hτ a j hNorm
   exact hFinal
 
+/-- In the unramified stage of degree [L:F], the actual finite relative
+uniformizer class becomes zero on passage to L. -/
+theorem unramified_degree_base_uniformizer_restrict_zero (F L : QStage p)
+    [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] L]
+    [Finite (res F)] [Finite (res L)] (hFL : F ≤ L)
+    (R : RStage p) [Finite R] (n : ℕ)
+    (hr : Module.finrank (res ℚ_[p]) R = Module.finrank (res ℚ_[p]) (res F) * n)
+    (hn : letI := inclusionAlgebra hFL; n = Module.finrank F L)
+    (gF : F.fixingSubgroup) (gL : L.fixingSubgroup)
+    (hgF : IsGeoFrob gF.val (localResCard F)) (hgL : IsGeoFrob gL.val (localResCard L))
+    (π : integers F) (τ : integers L) (hπ : Irreducible π) (hτ : Irreducible τ) :
+    liftRelativeH2Restriction p F L hFL R
+      (arithmeticLiftBaseClass p F R gF hgF
+        (Units.mk0 (π : F) (fun h => hπ.ne_zero (Subtype.ext h)))) = 0 := by
+  exact unramified_degree_base_class_restrict_zero p F L hFL R n hr hn gF gL hgF hgL π τ hπ hτ
+    (Units.mk0 (π : F) (fun h => hπ.ne_zero (Subtype.ext h)))
+
 #print axioms arithmeticLiftFrobenius_indexPower
+#print axioms unramified_degree_base_class_restrict_zero
 #print axioms unramified_degree_base_uniformizer_restrict_zero
 
 end CasselsPAdicUnramifiedClassPullbackScratch

@@ -122,8 +122,42 @@ theorem liftCompositum_uniformizer_vanishes (F L : QStage p)
   rw [liftCompositum_inflation_restriction p F L hFL R]
   exact unramified_degree_base_uniformizer_restrict_zero p F L hFL R n hr hn gF gL hgF hgL π τ hπ hτ
 
+/-- The entire inflated image of the degree-[L:F] unramified stage
+restricts to zero on the upper field. -/
+theorem liftCompositum_baseClass_vanishes (F L : QStage p)
+    [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] L]
+    [Finite (res F)] [Finite (res L)] (hFL : F ≤ L)
+    (R : RStage p) [Finite R] (n : ℕ)
+    (hr : Module.finrank (res ℚ_[p]) R = Module.finrank (res ℚ_[p]) (res F) * n)
+    (hn : letI := inclusionAlgebra hFL; n = Module.finrank F L)
+    (gF : F.fixingSubgroup) (gL : L.fixingSubgroup)
+    (hgF : IsGeoFrob gF.val (localResCard F)) (hgL : IsGeoFrob gL.val (localResCard L))
+    (π : integers F) (τ : integers L) (hπ : Irreducible π) (hτ : Irreducible τ) (a : Fˣ) :
+    letI := inclusionAlgebra hFL
+    letI := liftCompositumBaseAlgebra p F L hFL R
+    letI := liftCompositumStageAlgebra p F L hFL R
+    letI := liftCompositumBaseTower p F L hFL R
+    letI := liftCompositumStageTower p F L hFL R
+    letI := relativeResidueLiftStage_isGalois p F R
+    towerRestriction F L (relativeResidueLiftStage p L R)
+      (towerInflation F (relativeResidueLiftStage p F R) (relativeResidueLiftStage p L R)
+        (arithmeticLiftBaseClass p F R gF hgF a)) = 0 := by
+  let U := relativeResidueLiftStage p F R
+  let W := relativeResidueLiftStage p L R
+  let := inclusionAlgebra hFL
+  let := liftCompositumBaseAlgebra p F L hFL R
+  let := liftCompositumStageAlgebra p F L hFL R
+  let := liftCompositumBaseTower p F L hFL R
+  let := liftCompositumStageTower p F L hFL R
+  let := relativeResidueLiftStage_isGalois p F R
+  let c := arithmeticLiftBaseClass p F R gF hgF a
+  change (towerInflation F U W ≫ towerRestriction F L W) c = 0
+  rw [liftCompositum_inflation_restriction p F L hFL R]
+  exact unramified_degree_base_class_restrict_zero p F L hFL R n hr hn gF gL hgF hgL π τ hπ hτ a
+
 #print axioms liftCompositum_isGalois
 #print axioms liftCompositum_inflation_restriction
 #print axioms liftCompositum_uniformizer_vanishes
+#print axioms liftCompositum_baseClass_vanishes
 
 end CasselsPAdicInflatedUniformizerScratch

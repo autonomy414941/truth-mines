@@ -13,9 +13,12 @@ Kernel-checked milestone entry points are the finite-stage inflation maps, their
 
 Further kernel-checked milestones:
 
-- `CasselsPAdicInflatedUniformizerScratch.lean`: the actual finite Galois compositum, restriction of inflation and vanishing of the inflated uniformizer generator after passage to the extension of matching degree.
+- `CasselsPAdicInflatedUniformizerScratch.lean`: the actual finite Galois compositum, restriction of inflation and vanishing of every inflated class from the degree-matched unramified stage over the upper field.
 - `CasselsH2ActualGaloisTowerScratch.lean`: the native finite Galois-tower inflation–restriction exact sequence, with Hilbert 90, and the square used in the compositum.
 - `CasselsAbsoluteStageInflationNaturalityScratch.lean`: inflation from finite stages commutes with passage to the genuine absolute continuous classes.
 - `CasselsUnramifiedRationalInvariantScratch.lean`: the finite valuation evaluation, including the uniformizer generator and the positive normalization in rational numbers modulo integers.
 
-The intended theorem is the standard absolute local invariant for finite extensions of the p-adics, with its arithmetic Frobenius normalization and restriction degree formula. The outstanding connections are equality of both inflated images in the common stage, compatibility and independence of representatives, and the absolute degree formula. No assertion about global reciprocity, global degree-three vanishing, or the Cassels–Tate pairing is made here. The classical reference is J. S. Milne, Class Field Theory, chapter III, Proposition 1.8 and Theorem 2.1.
+- `CasselsPAdicRelativeInflationImagesScratch.lean`: equality of the two actual inflated images in the common field-unit cohomology (the finite comparison in Milne III, Proposition 1.8).
+- `CasselsBarH2CarryClassScratch.lean`: explicit positive carry normalization in the bar complex and the finite coordinate bijection, under the already established cyclic cardinality formula and uniformizer evaluation. The group coordinate is oriented by the chosen generator.
+
+The intended theorem is the standard absolute local invariant for finite extensions of the p-adics, with its arithmetic Frobenius normalization and restriction degree formula. The outstanding connections are moving the finite comparison into the usual absolute Galois cohomology, invariance under change of representative, and the absolute degree formula. No assertion about global reciprocity, global degree-three vanishing, or the Cassels–Tate pairing is made here. The classical reference is J. S. Milne, Class Field Theory, chapter III, Proposition 1.8 and Theorem 2.1.
