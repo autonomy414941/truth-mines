@@ -27,7 +27,8 @@ theorem boxEmptyCellEquiv_apply {m : Fin 4 → ℕ} (x : BoxSite (boxCellSide m 
     boxEmptyCellEquiv m x = boxEmptyCellSite x :=
   funext fun _ => Fin.ext rfl
 
-private theorem boxNativeGradientMatrix_tensor_entry {m : Fin 4 → ℕ}
+/-- The exact entries of the native gradient in directional tensor coordinates. -/
+theorem boxNativeGradientMatrix_tensor_entry {m : Fin 4 → ℕ}
     (z : Σ a : Fin 4, BoxSite (boxCellSide m {a})) (y : BoxSite (boxCellSide m ∅)) :
     boxNativeGradientMatrix m ((boxLinkCoordinates m).symm z) (boxEmptyCellEquiv m y) =
       rectangleTensor (boxDirectionalFactor m ∅ z.1) z.2 y := by
