@@ -4,7 +4,7 @@ public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.HilbertBasis
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
@@ -20,7 +20,7 @@ remaining path in order.
 
 @[expose] public section
 
-open MeasureTheory InnerProductSpace
+open MeasureTheory InnerProductSpace TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped BigOperators ComplexConjugate InnerProductSpace
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
@@ -30,18 +30,6 @@ noncomputable section
 universe u v w
 
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-omit [CompleteSpace H] in
-private theorem parseval_sq {J : Type w} (b : HilbertBasis J ℂ H) (x : H) :
-    HasSum (fun j => ‖⟪x, b j⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
-  have hs := Complex.reCLM.hasSum (b.hasSum_inner_mul_inner x x)
-  have he (j : J) : (⟪x, b j⟫_ℂ * ⟪b j, x⟫_ℂ).re = ‖⟪x, b j⟫_ℂ‖ ^ 2 := by
-    have h : ⟪x, b j⟫_ℂ * ⟪b j, x⟫_ℂ = ((‖⟪x, b j⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← inner_conj_symm (b j) x, Complex.ofReal_pow]
-      exact RCLike.mul_conj (⟪x, b j⟫_ℂ)
-    rw [h, Complex.ofReal_re]
-  have hself : (⟪x, x⟫_ℂ).re = ‖x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) x
-  simpa only [Function.comp_apply, Complex.reCLM_apply, he, hself] using hs
 
 omit [CompleteSpace H] in
 set_option maxHeartbeats 1200000 in
@@ -69,7 +57,9 @@ private theorem hasSum_diagonal_of_rankOne {I : Type v} {J : Type w}
       nlinarith [sq_nonneg (‖⟪v i, b j⟫_ℂ‖ - ‖⟪S (v i), b j⟫_ℂ‖)]
     exact (mul_le_mul_of_nonneg_left hab (ha i)).trans_eq (by ring)
   have hBRow (i : I) : HasSum (B i) (a i / 2 * (‖v i‖ ^ 2 + ‖S (v i)‖ ^ 2)) :=
-    ((parseval_sq b (v i)).add (parseval_sq b (S (v i)))).mul_left _
+    by
+      simpa only [B, norm_inner_symm (b _) _] using
+        ((hasSum_sq_basis b (v i)).add (hasSum_sq_basis b (S (v i)))).mul_left (a i / 2)
   have hNormRow (i : I) : Summable (fun j => ‖F i j‖) :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (hBound i) (hBRow i).summable
   have hNormRows : Summable (fun i => ∑' j, ‖F i j‖) := by

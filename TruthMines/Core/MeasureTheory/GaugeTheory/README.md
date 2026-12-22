@@ -369,6 +369,55 @@ It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderS
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
 
+## Finite-volume vacuum and thermal correlations
+
+[WilsonThermal/FixedBox](WilsonThermal/FixedBox.lean) proves vacuum
+selection on the physical Wilson space for each fixed finite spatial
+torus and each nonnegative coupling. Write $L$ for the number of spatial
+links and $b=\tanh(\beta L)$. There is a unit vector $\Omega$ of
+positive transfer eigenvalue $v$, and the spectrum on $\Omega^\perp$
+lies in $[0,bv]$. Thus the top eigenspace is one-dimensional. For every
+fixed spatial test $X$ of width $w$, the original periodic expectation
+converges as the time extent tends to infinity to
+$\langle\Omega,X\Omega\rangle/v^w$.
+
+This is a Wilson application of the classical
+[Hopf eigenvalue inequality](https://doi.org/10.1137/0608058) and
+[positive-kernel spectral separation](https://ow3.math.rutgers.edu/~nussbaum/Pubs/evesonnuss1995.pdf#page=12)
+(Eveson and Nussbaum, Theorem 2.3). The proof uses the actual Gauss-fixed
+space. If $W$ is the half-action multiplier, the temporal Boltzmann
+factor is between $r=\exp(-2\beta L)$ and 1. Integration against vertex
+Haar preserves these bounds. Subtracting $(1-b)W(U)W(V)$ from the
+resulting kernel $K$ leaves absolute value at most $b K$. The subtraction
+vanishes on the hyperplane $\int Wf=0$. The modulus of a gauge-invariant
+Haar-$L^2$ vector remains gauge-invariant and has the same norm.
+Thus $\|Tf\|\le b\|T|f|\|$ on that hyperplane. Every plane spanned by
+two transfer eigenvectors meets the hyperplane nontrivially.
+
+At fixed spatial extents put $\eta_p=Z(p)^2/Z(2p)-1$, where both terms
+use the same bare coupling. For $p\ge1$ and $n\ge0$,
+`torusDefect_decay` gives
+$\eta_{p+n}\le(2+\eta_p)b^n\eta_p$.
+This estimate deteriorates as the spatial volume increases.
+
+[WilsonThermal/Trace](WilsonThermal/Trace.lean) and
+[WilsonThermal/Test](WilsonThermal/Test.lean) identify the
+[thermal transfer formulas](../../OperatorTheory/OsterwalderSchrader/README.md#periodic-traces-and-the-zero-temperature-limit)
+with finite sums of `wilsonExpectationC` integrals. Each word contains
+$w+1$ gauge-invariant continuous spatial multipliers and $w$ transfers.
+Concatenation multiplies functions on a shared slice. In particular a
+word of width zero is a single multiplier and its reflected product at
+zero delay inserts the squared modulus on that same slice. For width one
+the reflected pair at zero delay has three multipliers and two transfers.
+
+[WilsonThermal/Gap](WilsonThermal/Gap.lean) treats a joint limit of the
+mesh, temporal period and spatial dimensions. It requires a physical
+purity rate along the chosen family, a weighted four-point bound and
+convergence of connected Wilson moments to those of a dense family
+of physical states. This last hypothesis includes the identification
+of the limiting states. No density assertion for spatial words or
+uniform weak-coupling estimate follows from the fixed-box theorem.
+
 ## Dobrushin uniqueness and finite-range observables
 
 [`DobrushinComparison.lean`](DobrushinComparison.lean) proves a finite-range form
