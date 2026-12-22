@@ -54,6 +54,11 @@ private theorem take_contract (u:CC) : ‖takeReal u‖≤‖u‖ := by
   rw [h]
   exact Complex.abs_re_le_norm _
 
+/-- Complexification of a real physical L² field preserves the exact norm. -/
+theorem norm_embed (u:RC):‖embed u‖=‖u‖:=le_antisymm (embed_contract _) (by
+  have h:=take_contract (embed u)
+  simpa only [take_embed] using h)
+
 private theorem real_pair (u:CC) (v:RC) : ⟪takeReal u,v⟫_ℝ=(⟪u,embed v⟫_ℂ).re := by
   rw [L2.inner_def,L2.inner_def]
   change _=RCLike.re (∫x,⟪u x,embed v x⟫_ℂ ∂μ)
