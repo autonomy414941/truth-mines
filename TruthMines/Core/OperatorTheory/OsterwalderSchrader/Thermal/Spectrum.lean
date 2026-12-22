@@ -74,11 +74,7 @@ theorem physical_gap_of_purity
   have exp_eq : -m * (t : ℝ) = (k : ℝ) * (-m * (u : ℝ)) := by
     dsimp [t]
     simp [nsmul_eq_mul, mul_left_comm]
-  have pow_eq (k : ℕ) : U (k • u) = U u ^ k := by
-    induction k with
-    | zero => simpa using hU₀
-    | succ k ih => rw [succ_nsmul', hadd, ih, pow_succ']
-  rw [exp_eq, Real.exp_nat_mul, connected, show U t = _ from pow_eq k] at h
+  rw [exp_eq, Real.exp_nat_mul, connected, show U t = _ from time_semigroup_nsmul U hU₀ hadd u k] at h
   exact h
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer

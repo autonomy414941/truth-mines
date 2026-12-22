@@ -30,13 +30,13 @@ theorem mass_nonneg {p : ℕ} (hp : 0 < p) (i : T.Index) : 0 ≤ T.mass p i :=
   div_nonneg (pow_nonneg (T.nonneg i) p) (T.pos p hp).le
 
 theorem mass_le_one {p : ℕ} (hp : 0 < p) (i : T.Index) : T.mass p i ≤ 1 :=
-  term_le_sum (T.hasSum_mass hp) (T.mass_nonneg hp) i
+  le_hasSum (T.hasSum_mass hp) i (fun j _ => T.mass_nonneg hp j)
 
 theorem mass_complement {p : ℕ} (hp : 0 < p) {i j : T.Index} (hj : j ≠ i) :
     T.mass p j ≤ 1 - T.mass p i := by
   classical
-  have hx := term_le_sum (hasSum_except (T.hasSum_mass hp) i)
-    (fun k => by split; exact le_rfl; exact T.mass_nonneg hp _) j
+  have hx := le_hasSum (hasSum_ite_sub_hasSum (T.hasSum_mass hp) i) j
+    (fun k _ => by split; exact le_rfl; exact T.mass_nonneg hp _)
   simpa only [ite_eq_right hj] using hx
 
 /-- Pick one mode at least as heavy as the purity. This step does not

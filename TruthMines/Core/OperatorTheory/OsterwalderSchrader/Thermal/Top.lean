@@ -41,8 +41,8 @@ theorem norm_op_le (x : H) {M : ℝ} (hM : 0 ≤ M)
     ‖T.op x‖ ≤ M * ‖x‖ := by
   apply le_of_sq_le_sq _ (by positivity)
   rw [mul_pow]
-  refine hasSum_le (fun j => ?_) (T.hasSum_spectral_weight (T.op x))
-    ((T.hasSum_spectral_weight x).mul_left (M ^ 2))
+  refine hasSum_le (fun j => ?_) (hasSum_sq_basis T.basis (T.op x))
+    ((hasSum_sq_basis T.basis x).mul_left (M ^ 2))
   have he : ⟪T.basis j, T.op x⟫_ℂ = ⟪T.op (T.basis j), x⟫_ℂ := by
     simpa only [pow_one] using (T.self_pow 1 (T.basis j) x).symm
   rw [he, T.eigen, inner_smul_left, norm_mul, RCLike.norm_conj, Complex.norm_real,

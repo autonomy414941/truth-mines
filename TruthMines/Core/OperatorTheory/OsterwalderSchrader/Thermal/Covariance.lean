@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Thermal.Remainder
+public import TruthMines.Core.OperatorTheory.HilbertBasis
 
 /-!
 # A periodic connected estimate from the thermal purity defect
@@ -19,14 +20,6 @@ open scoped InnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (T : ThermalTransfer H)
 
-theorem hasSum_spectral_weight (x : H) :
-    HasSum (fun j => ‖⟪T.basis j, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
-  have hx : HasSum (fun j => ((‖⟪T.basis j, x⟫_ℂ‖ ^ 2 : ℝ) : ℂ)) ⟪x, x⟫_ℂ := by
-    refine (T.basis.hasSum_inner_mul_inner x x).congr_fun fun j => ?_
-    rw [← inner_conj_symm x (T.basis j), Complex.conj_mul', Complex.ofReal_pow]
-  have he : (⟪x, x⟫_ℂ).re = ‖x‖^2 := inner_self_eq_norm_sq (𝕜 := ℂ) x
-  simpa only [Complex.reCLM_apply, Complex.ofReal_re, he] using Complex.reCLM.hasSum hx
-
 theorem spectral_row_bound {i : T.Index} {b : ℝ} (hb : 0 ≤ b)
     (hrest : ∀ j, j ≠ i → T.value j ≤ b * T.value i) (x : H) (n : ℕ) :
     ‖⟪x, (T.op ^ n) x⟫_ℂ‖ ≤
@@ -34,7 +27,7 @@ theorem spectral_row_bound {i : T.Index} {b : ℝ} (hb : 0 ≤ b)
   classical
   have hi := T.nonneg i
   have hx := ((hasSum_ite_eq i (‖⟪T.basis i, x⟫_ℂ‖^2)).add
-    ((T.hasSum_spectral_weight x).mul_left (b^n))).mul_left (T.value i ^ n)
+    ((hasSum_sq_basis T.basis x).mul_left (b^n))).mul_left (T.value i ^ n)
   refine (T.basis.hasSum_inner_mul_inner x ((T.op ^ n) x)).norm_le_of_bounded hx fun j => ?_
   rw [← T.self_pow, T.op_pow_basis, inner_smul_left, norm_mul, norm_mul,
     RCLike.norm_conj, Complex.norm_real, Real.norm_of_nonneg (pow_nonneg (T.nonneg _) _),
@@ -80,8 +73,8 @@ theorem covariance_bound {p w n : ℕ} (hw : 4*w < p) (hn : 2*w + 2*n < p)
     rw [add_mul]
     refine add_le_add ((T.parallel_center_le (by omega : 2*w < p) A i).trans
       (mul_le_mul_of_nonneg_right he' (norm_nonneg _))) ?_
-    exact mul_le_mul_of_nonneg_left (term_le_sum (T.hasSum_diagonal_zero p w (by omega) B)
-      (T.diagonal_nonneg hp _ _ _) i) (pow_nonneg hb _)
+    exact mul_le_mul_of_nonneg_left (le_hasSum (T.hasSum_diagonal_zero p w (by omega) B) i
+      (fun j _ => T.diagonal_nonneg hp _ _ _ j)) (pow_nonneg hb _)
   have huv := norm_add_le (T.row p w n B i) (T.pair p w n B - T.row p w n B i)
   rw [add_sub_cancel] at huv
   refine huv.trans (add_le_add hr ((T.omitted_pair_le hw hn B i).trans ?_))

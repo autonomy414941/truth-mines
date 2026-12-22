@@ -34,22 +34,6 @@ theorem hasSum_mean_ordered {p w : ℕ} (h : w < p) (A : H →L[ℂ] H) :
   rw [mul_apply_eq_comp, T.op_pow_basis, map_smul, inner_smul_right, Complex.ofReal_div,
     div_mul_eq_mul_div]
 
-theorem mean_center {p w : ℕ} (h : w < p) (A : H →L[ℂ] H) :
-    T.mean p w (T.center p w A) = 0 :=
-  (T.hasSum_mean h _).unique (T.hasSum_center p w h A)
-
-theorem mean_star {p w : ℕ} (h : w < p) (A : H →L[ℂ] H) :
-    T.mean p w (star A) = star (T.mean p w A) := by
-  refine (T.hasSum_mean h _).unique
-    ((Complex.conjCLE.toContinuousLinearMap.hasSum (T.hasSum_mean h A)).congr_fun fun i => ?_)
-  simp only [ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply, map_mul, Complex.conj_ofReal,
-    ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right, inner_conj_symm]
-
-theorem center_star {p w : ℕ} (h : w < p) (A : H →L[ℂ] H) :
-    T.center p w (star A) = star (T.center p w A) := by
-  rw [center, T.mean_star h, center, star_sub, star_smul,
-    show star (T.op ^ w) = T.op ^ w from T.positive.isSelfAdjoint.pow w]
-
 /-- Thermal centering subtracts exactly the squared modulus of the
 one-point function from the two-point function at any admissible delay. -/
 theorem covariance_eq {p w n : ℕ} (h : 2*w+n < p) (A : H →L[ℂ] H) :

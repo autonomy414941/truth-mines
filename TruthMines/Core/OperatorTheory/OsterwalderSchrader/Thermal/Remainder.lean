@@ -48,8 +48,8 @@ theorem omitted_diagonal_le {p w : ℕ} (h : 4*w < p) (A : H →L[ℂ] H) (i : T
   classical
   have hp : 0 < p := by omega
   have he := squared_trace_le
-    (hasSum_except (T.hasSum_diagonal_zero p w (by omega) A) i)
-    (hasSum_except (T.hasSum_mass hp) i)
+    (hasSum_ite_sub_hasSum (T.hasSum_diagonal_zero p w (by omega) A) i)
+    (hasSum_ite_sub_hasSum (T.hasSum_mass hp) i)
     (T.hasSum_diagonal_zero p (2*w) (by omega) (star A * A))
     (fun _ => by split; exact le_rfl; exact T.mass_nonneg hp _)
     (T.diagonal_nonneg hp _ _ _)
@@ -70,8 +70,8 @@ theorem omitted_pair_le {p w n : ℕ} (hw : 4*w < p) (hn : 2*w+2*n < p)
   classical
   have hp : 0 < p := by omega
   have he := squared_trace_le
-    (hasSum_except (T.hasSum_pair p w n (by omega) A) i)
-    (hasSum_except (T.hasSum_diagonal_zero p w (by omega) A) i)
+    (hasSum_ite_sub_hasSum (T.hasSum_pair p w n (by omega) A) i)
+    (hasSum_ite_sub_hasSum (T.hasSum_diagonal_zero p w (by omega) A) i)
     (T.hasSum_diagonal p w n hn A)
     (fun _ => by split; exact le_rfl; exact T.diagonal_nonneg hp _ _ _ _)
     (T.diagonal_nonneg hp _ _ _)

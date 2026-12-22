@@ -26,7 +26,7 @@ theorem excess_nonneg {i : T.Index} (hi : 0 < T.value i) {p : ℕ} (hp : 0 < p) 
     0 ≤ T.excess p i := by
   apply sub_nonneg.mpr
   apply (one_le_div (pow_pos hi _)).mpr
-  exact term_le_sum (T.powers p hp) (fun j => pow_nonneg (T.nonneg j) _) i
+  exact le_hasSum (T.powers p hp) i (fun j _ => pow_nonneg (T.nonneg j) _)
 
 theorem excess_le_defect {i : T.Index} (hi : 0 < T.value i)
     (htop : ∀ j, T.value j ≤ T.value i) {p : ℕ} (hp : 0 < p) :
@@ -46,7 +46,7 @@ theorem defect_le_excess {i : T.Index} (hi : 0 < T.value i) {p : ℕ} (hp : 0 < 
     T.defect p ≤ (2 + T.excess p i) * T.excess p i := by
   have h : (T.value i ^ p)^2 ≤ T.Z (2*p) := by
     rw [← pow_mul, Nat.mul_comm]
-    exact term_le_sum (T.powers (2*p) (by omega)) (fun j => pow_nonneg (T.nonneg j) _) i
+    exact le_hasSum (T.powers (2*p) (by omega)) i (fun j _ => pow_nonneg (T.nonneg j) _)
   unfold defect
   refine (sub_le_sub (div_le_div_of_nonneg_left (sq_nonneg (T.Z p))
     (pow_pos (pow_pos hi p) 2) h) (le_refl 1)).trans_eq ?_
@@ -60,7 +60,7 @@ theorem excess_decay {i : T.Index} (hi : 0 < T.value i)
   classical
   have hs (r : ℕ) (hr : 0 < r) :
       HasSum (fun j => if j = i then 0 else (T.value j / T.value i)^r) (T.excess r i) := by
-    have he := hasSum_except ((T.powers r hr).div_const (T.value i ^ r)) i
+    have he := hasSum_ite_sub_hasSum ((T.powers r hr).div_const (T.value i ^ r)) i
     simpa only [excess, div_pow, div_self (pow_pos hi r).ne'] using he
   refine hasSum_le (fun j => ?_) (hs _ (by omega)) ((hs _ hp).mul_left _)
   by_cases hj : j = i

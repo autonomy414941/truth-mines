@@ -19,22 +19,6 @@ open Filter Topology
 
 variable {ι : Type*}
 
-/-- Removing a designated mode from a trace series. -/
-theorem hasSum_except {E : Type*} [NormedAddCommGroup E] {f : ι → E} {a : E}
-    [DecidableEq ι] (h : HasSum f a) (j : ι) :
-    HasSum (fun i => if i = j then 0 else f i) (a - f j) := by
-  refine (h.sub (hasSum_ite_eq j (f j))).congr_fun ?_
-  intro i
-  by_cases hi : i = j <;> simp [hi]
-
-theorem term_le_sum {f : ι → ℝ} {a : ℝ} (h : HasSum f a)
-    (hf : ∀ i, 0 ≤ f i) (j : ι) : f j ≤ a := by
-  classical
-  exact sub_nonneg.mp ((hasSum_except h j).nonneg fun i => by
-    split
-    · exact le_rfl
-    · exact hf _)
-
 /-- Cauchy–Schwarz for a trace dominated by two nonnegative diagonal sums. -/
 theorem squared_trace_le {E : Type*} [NormedAddCommGroup E] {f : ι → E} {a : E}
     {g h : ι → ℝ} {b c : ℝ}

@@ -73,7 +73,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-private theorem time_semigroup_nsmul (T : ℝ≥0 → H →L[ℂ] H) (h₀ : T 0 = 1)
+theorem time_semigroup_nsmul (T : ℝ≥0 → H →L[ℂ] H) (h₀ : T 0 = 1)
     (hAdd : ∀ s t, T (s + t) = T s * T t) (t : ℝ≥0) (n : ℕ) :
     T (n • t) = (T t) ^ n := by
   induction n with

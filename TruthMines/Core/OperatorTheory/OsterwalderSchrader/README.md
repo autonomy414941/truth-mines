@@ -126,9 +126,8 @@ $\mu=\operatorname{Tr}(T^{p-w}A)/Z(p)$. Put $B=A-\mu T^w$. Then
 
 $$C(n)=\operatorname{Tr}(T^{p-2w-n}B^*T^n B)/Z(p)$$
 
-equals the uncentered reflected pair minus $|\mu|^2$ when $2w+n<p$.
-[Connected](Thermal/Connected.lean) also proves that centering has zero
-mean and commutes with adjoints. [Lehmann](Thermal/Lehmann.lean)
+[equals](Thermal/Connected.lean) the uncentered reflected pair minus
+$|\mu|^2$ when $2w+n<p$. [Lehmann](Thermal/Lehmann.lean)
 establishes the unconditional double sum over transfer eigenstates,
 with terms $\lambda_i^{p-2w-n}\lambda_j^n |B_{ji}|^2/Z(p)$. Each term
 is monotone in one of the two directions as $n$ changes. This controls
@@ -139,7 +138,7 @@ delay for twice the physical time.
 $|\mu-\langle e_i,Ae_i\rangle/\lambda_i^w|^2
 \le (Z(p)/\lambda_i^p-1) C(0)$ for $2w<p$ and $\lambda_i>0$.
 [Zero](Thermal/Zero.lean) proves the zero-temperature projection formula
-at a simple maximal eigenvalue. Compare [Bulava et al., Eqs. (6)–(11)](https://arxiv.org/pdf/0708.2072#page=4)
+at a simple maximal eigenvalue. Compare [Bulava et al., Eqs. (6)–(12)](https://arxiv.org/pdf/0708.2072#page=4)
 for the thermal trace, vacuum projection and spectral representation.
 The quantitative comparison is the operator estimate in
 [Bhattacharjee et al., version 1, §7.7, Lemma 14 and Proposition 4](https://doi.org/10.20944/preprints202611.1282.v1).

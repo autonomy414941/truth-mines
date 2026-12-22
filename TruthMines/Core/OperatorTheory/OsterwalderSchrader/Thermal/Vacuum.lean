@@ -48,9 +48,9 @@ theorem parallel_center_le {p w : ℕ} (hp : 2*w < p) (A : H →L[ℂ] H) (i : T
       (1 - T.mass p i) * ‖T.covariance p w 0 A‖ := by
   classical
   have hpos : 0 < p := by omega
-  have h := squared_trace_le (hasSum_except (T.hasSum_center p w (by omega) A) i)
-    (hasSum_except (T.hasSum_mass hpos) i)
-    (hasSum_except (T.hasSum_diagonal_zero p w hp (T.center p w A)) i)
+  have h := squared_trace_le (hasSum_ite_sub_hasSum (T.hasSum_center p w (by omega) A) i)
+    (hasSum_ite_sub_hasSum (T.hasSum_mass hpos) i)
+    (hasSum_ite_sub_hasSum (T.hasSum_diagonal_zero p w hp (T.center p w A)) i)
     (fun _ => by split; exact le_rfl; exact T.mass_nonneg hpos _)
     (fun _ => by split; exact le_rfl; exact T.diagonal_nonneg hpos _ _ _ _)
     (fun j => by

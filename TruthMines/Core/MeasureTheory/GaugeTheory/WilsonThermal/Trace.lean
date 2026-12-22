@@ -92,13 +92,6 @@ theorem pair_eq (hβ : 0 ≤ β) (x : Word S N) {n : ℕ} (h : 2*x.width+n < p) 
   rw [ThermalTransfer.pair, op_eq]
   exact he
 
-/-- Wilson two-point function minus the squared one-point function,
-including shared boundary multipliers for a zero delay. -/
-theorem covariance_eq (hβ : 0 ≤ β) (x : Word S N) {n : ℕ} (h : 2*x.width+n < p) :
-    (transfer N S hβ).covariance p x.width n (x.op β) =
-      (x.reflectedPair n).expectation β p - (‖x.expectation β p‖ : ℂ)^2 := by
-  rw [ThermalTransfer.covariance_eq _ h, x.pair_eq hβ h, x.mean_eq hβ (by omega)]
-
 /-- The periodic Wilson integral has a nonnegative, absolutely summable
 two-energy expansion, for spatial words of arbitrary thickness. -/
 theorem lehmann (hβ : 0 ≤ β) (x : Word S N) {n : ℕ} (h : 2*x.width+n < p) :
