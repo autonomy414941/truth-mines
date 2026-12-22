@@ -152,7 +152,8 @@ theorem exists_bounded_homotopy (hC : Ghost ι C) (hi : Function.Injective i) (h
   have hb := fun p => norm_bounds_of_near hi (hu.unit p) (hP2 p) hR1 (hR p) (hR' p) hδ1 hδ2
     (hPu' p).le
   obtain ⟨G, G', h1, h2, h3, h4, h5, h6, h7, h8⟩ := exists_bounded_push hi hF
-    (fun y x hx => mem_pull.1 (pull_inf_iInf_le y hx)) hnull (R := 2 * R + 3) (by linarith) (fun y => (hb _).1) (fun y => (hb _).2)
+    (fun y x hx => mem_pull.1 (pull_inf_iInf_le y hx)) hnull (R := 2 * R + 3) (by linarith)
+    (fun y => (hb _).1) (fun y => (hb _).2)
   have hK : 2 * (2 * R + 3) + 1 = 4 * R + 7 := by ring
   rw [hK] at h7 h8
   refine ⟨G, G', h1, h2, h3, h4, h5, fun y => ?_, h7, h8⟩
@@ -170,7 +171,8 @@ theorem exists_null_near (hC : Ghost ι C) (hi : Function.Injective i) (hL : IsF
       ∀ s y, ‖f (s, (fun _ => 1, y)) - w (s, y)‖ < δ := by
   obtain ⟨u, hu, hfu⟩ := exists_unit_approx hi (hL.cube hJ).loop f f' hf1 hf2 hR hR' hδ hRδ hf hf'
   let u' : C((ι → I) × (I × Y), C) := u.comp ⟨fun p => (p.2.1, (p.1, p.2.2)), by fun_prop⟩
-  have hu' : IsUnitSection (cubeField (fun a => pull i (J a)) fun p => pull i (loopField L p)) u' := by
+  have hu' :
+      IsUnitSection (cubeField (fun a => pull i (J a)) fun p => pull i (loopField L p)) u' := by
     refine ⟨fun p => hu.unit _, fun p => mem_cubeField_pull hi ?_⟩
     obtain ⟨h1, h2⟩ := mem_loopField.1 (mem_pull.1 (hu.mem (p.2.1, (p.1, p.2.2))))
     obtain ⟨h3, h4, h5⟩ := mem_cubeField.1 h1

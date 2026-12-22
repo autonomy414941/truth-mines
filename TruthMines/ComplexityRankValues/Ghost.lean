@@ -28,7 +28,8 @@ universe u
 variable {A : Type u} [CStarAlgebra A] {ι Y : Type}
 
 /-- The conditions on the faces of the cube. -/
-noncomputable def cubeField (J : ι → NonUnitalStarSubalgebra ℂ A) (L : Y → NonUnitalStarSubalgebra ℂ A)
+noncomputable def cubeField (J : ι → NonUnitalStarSubalgebra ℂ A)
+    (L : Y → NonUnitalStarSubalgebra ℂ A)
     (p : (ι → I) × Y) : NonUnitalStarSubalgebra ℂ A :=
   L p.2 ⊓ (⨅ i, ⨅ _ : p.1 i = 1, J i) ⊓ ⨅ _ : ∃ i, p.1 i = 0, ⊥
 
@@ -40,7 +41,8 @@ theorem mem_cubeField {J : ι → NonUnitalStarSubalgebra ℂ A}
     and_assoc]
 
 /-- The conditions for loops. -/
-noncomputable def loopField (L : Y → NonUnitalStarSubalgebra ℂ A) (p : I × Y) : NonUnitalStarSubalgebra ℂ A :=
+noncomputable def loopField (L : Y → NonUnitalStarSubalgebra ℂ A) (p : I × Y) :
+    NonUnitalStarSubalgebra ℂ A :=
   L p.2 ⊓ ⨅ _ : p.1 = 0 ∨ p.1 = 1, ⊥
 
 theorem mem_loopField {L : Y → NonUnitalStarSubalgebra ℂ A} {p : I × Y} {x : A} :
@@ -61,7 +63,8 @@ theorem IsField.cube [Finite ι] {J : ι → NonUnitalStarSubalgebra ℂ A} (hJ 
     · push Not at h0
       have h1 : ∀ᶠ p : (ι → I) × Y in 𝓝 p₀, ∀ i, p.1 i ≠ 0 := by
         rw [Filter.eventually_all]
-        exact fun i => (by fun_prop : Continuous fun p : (ι → I) × Y => p.1 i).continuousAt.eventually_ne
+        exact fun i =>
+          (by fun_prop : Continuous fun p : (ι → I) × Y => p.1 i).continuousAt.eventually_ne
           (h0 i)
       have h2 : ∀ᶠ p : (ι → I) × Y in 𝓝 p₀, ∀ i, p.1 i = 1 → p₀.1 i = 1 := by
         rw [Filter.eventually_all]

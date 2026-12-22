@@ -74,7 +74,8 @@ theorem div_eq_of_cutoff_ne {L : ℕ} (hL : 0 < L) {m m' n : ℕ} (hn : n ≤ L)
   have h2 : m % (6 * L) < 6 * L := Nat.mod_lt _ (by omega)
   have hc' : m % (6 * L) < 2 * L ∨ 4 * L < m % (6 * L) := by
     unfold cutoff distMul at hc; omega
-  have key : ∀ {q a : ℕ}, 6 * L * q ≤ a → a < 6 * L * q + 6 * L → a / (6 * L) = q := fun {q a} h3 h4 =>
+  have key : ∀ {q a : ℕ}, 6 * L * q ≤ a → a < 6 * L * q + 6 * L → a / (6 * L) = q :=
+    fun {q a} h3 h4 =>
     Nat.div_eq_of_lt_le (by rw [mul_comm]; exact h3) (by
       rw [Nat.add_mul, one_mul, mul_comm q]; exact h4)
   rcases hc' with h3 | h3
@@ -105,7 +106,8 @@ theorem slab_iff {s : Setoid (ι → ℕ)} {i : ι} {P c : ℕ} {x y : ι → �
 theorem slab_le (s : Setoid (ι → ℕ)) (i : ι) (P c : ℕ) : slab s i P c ≤ s :=
   fun {_ _} h => (slab_iff.1 h).1
 
-theorem bd_slab (s : Setoid (ι → ℕ)) (i : ι) {P : ℕ} (hP : 0 < P) (c : ℕ) : Bd (slab s i P c) i := by
+theorem bd_slab (s : Setoid (ι → ℕ)) (i : ι) {P : ℕ} (hP : 0 < P) (c : ℕ) :
+    Bd (slab s i P c) i := by
   refine ⟨P, fun x y h => ?_⟩
   have h1 := (slab_iff.1 h).2
   have h2 := Nat.div_add_mod (x i + c) P
@@ -128,13 +130,15 @@ theorem diag_mul_mem {d : Op (ι → ℕ)} {f : (ι → ℕ) → ℂ}
 /-- The weight function of the cutoff. -/
 noncomputable def weight (L : ℕ) (i : ι) (x : ι → ℕ) : ℝ := (cutoff L (x i) : ℝ) / L
 
-theorem weight_mem {L : ℕ} (hL : 0 < L) (i : ι) (x : ι → ℕ) : 0 ≤ weight L i x ∧ weight L i x ≤ 1 := by
+theorem weight_mem {L : ℕ} (hL : 0 < L) (i : ι) (x : ι → ℕ) :
+    0 ≤ weight L i x ∧ weight L i x ≤ 1 := by
   have hLR : (0 : ℝ) < L := by exact_mod_cast hL
   refine ⟨by unfold weight; positivity, ?_⟩
   rw [weight, div_le_one hLR]
   exact_mod_cast min_le_right _ _
 
-theorem norm_weight_le {L : ℕ} (hL : 0 < L) (i : ι) (x : ι → ℕ) : ‖((weight L i x : ℝ) : ℂ)‖ ≤ 1 := by
+theorem norm_weight_le {L : ℕ} (hL : 0 < L) (i : ι) (x : ι → ℕ) :
+    ‖((weight L i x : ℝ) : ℂ)‖ ≤ 1 := by
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (weight_mem hL i x).1]
   exact (weight_mem hL i x).2
 
@@ -220,7 +224,8 @@ theorem exists_weight_data [Fintype ι] (s : Setoid (ι → ℕ)) (i : ι) (X : 
         ∃ b ∈ roe (slab s i P 0 ⊓ slab s i P c), ‖H * (1 - H) * a - b‖ < ε := by
   classical
   -- approximation by operators of finite propagation
-  have happ : ∀ a : Op (ι → ℕ), ∃ (b : Op (ι → ℕ)) (n : ℕ), a ∈ X → Prop' s n b ∧ ‖a - b‖ < ε / 8 := by
+  have happ : ∀ a : Op (ι → ℕ), ∃ (b : Op (ι → ℕ)) (n : ℕ),
+      a ∈ X → Prop' s n b ∧ ‖a - b‖ < ε / 8 := by
     intro a
     by_cases ha : a ∈ X
     · obtain ⟨b, ⟨n, hb⟩, hab⟩ := exists_approx (hX a ha) (show 0 < ε / 8 by positivity)

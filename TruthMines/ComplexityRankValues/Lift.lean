@@ -257,7 +257,8 @@ theorem ghost_of_loopGhost {ι : Type} [Finite ι] {A : Type u} [CStarAlgebra A]
     ⟨fun p => (Sum.elim p.1 fun _ => p.2.1, p.2.2), by
       refine (continuous_pi fun i => ?_).prodMk (by fun_prop)
       rcases i with i | i <;> simp only [Sum.elim_inl, Sum.elim_inr] <;> fun_prop⟩
-  let zq : C((ι → I) × (I × Y), B) := ⟨fun p => π (z (e p)), (continuous_starHom π).comp (z.comp e).continuous⟩
+  let zq : C((ι → I) × (I × Y), B) :=
+    ⟨fun p => π (z (e p)), (continuous_starHom π).comp (z.comp e).continuous⟩
   have hzq : ∀ p, zq p = π (z (e p)) := fun _ => rfl
   have hfield : IsField fun y => img π (L y) :=
     ⟨fun y => (hL.ideal y).img hπ, fun y => (hL.lsc y).mono fun _ => img_mono⟩

@@ -79,7 +79,8 @@ theorem DecomposesOver.quotient {𝒞 : AlgClass.{u}}
   obtain ⟨E', _, r, k', hE', hr, hk', hck⟩ := exists_quotient_sub h𝒞 π k hE
   have hn : ∀ {a : A}, ‖a‖ < ε → ‖π a‖ < ε := fun ha => (norm_map_le π _).trans_lt ha
   refine ⟨C', D', E', _, _, _, i', j', k', π h, ⟨hC', hD', hE'⟩, ⟨hi', hj', hk'⟩,
-    ⟨π b, by rw [hb, map_mul, map_star]⟩, (norm_map_le π h).trans hh, fun x hx => ?_, fun e he => ?_,
+    ⟨π b, by rw [hb, map_mul, map_star]⟩, (norm_map_le π h).trans hh,
+    fun x hx => ?_, fun e he => ?_,
     fun e he => ?_⟩
   · obtain ⟨h1, ⟨c, hc⟩, ⟨d, hd⟩, ⟨e, he⟩⟩ := hX (s x) (Finset.mem_image_of_mem s hx)
     refine ⟨?_, ⟨p c, ?_⟩, ⟨q d, ?_⟩, ⟨r e, ?_⟩⟩

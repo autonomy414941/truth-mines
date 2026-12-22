@@ -42,7 +42,8 @@ structure Cover (𝒞 : AlgClass.{u}) (X : Finset A) (ε : ℝ) (S T U : NonUnit
   inter_mul : ∀ e ∈ U, ‖e‖ ≤ 1 → ∃ c ∈ U, ‖h * e - c‖ < ε
 
 theorem DecomposesOver.exists_cover {𝒞 : AlgClass.{u}} (hA : DecomposesOver 𝒞 A) (X : Finset A)
-    {ε : ℝ} (hε : 0 < ε) : ∃ (S T U : NonUnitalStarSubalgebra ℂ A) (h : A), Cover 𝒞 X ε S T U h := by
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (S T U : NonUnitalStarSubalgebra ℂ A) (h : A), Cover 𝒞 X ε S T U h := by
   obtain ⟨C, D, E, _, _, _, i, j, k, h, ⟨hC, hD, hE⟩, ⟨hi, hj, hk⟩, -, hh, hX, hball, hmul⟩ :=
     hA X ε hε
   have hS : ∀ c, i c ∈ NonUnitalStarAlgHom.range i := fun c => ⟨c, rfl⟩
@@ -160,7 +161,6 @@ theorem asym_left : Asym atTop h S h where
   norm_le i := (H i).norm_le
   comm := family_comm H
   bdd i := (H i).norm_le.trans one_le_two
-  gcomm _ := .refl _
   gen := family_left H
   gcomm' := family_comm H
   mul Z F bF hF := by
@@ -173,7 +173,6 @@ theorem asym_right : Asym atTop h T fun i => 1 - h i where
   norm_le i := (H i).norm_le
   comm := family_comm H
   bdd := norm_one_sub_le H
-  gcomm i := (Commute.one_left _).sub_left (.refl _)
   gen := family_right H
   gcomm' a δ hδ := by
     filter_upwards [family_comm H a δ hδ] with i hi
@@ -193,7 +192,6 @@ theorem asym_inter : Asym atTop h U fun i => h i * (1 - h i) where
   bdd i := (norm_mul_le _ _).trans (by
     calc _ ≤ 1 * 2 := mul_le_mul (H i).norm_le (norm_one_sub_le H i) (norm_nonneg _) zero_le_one
       _ = 2 := one_mul _)
-  gcomm i := (Commute.refl (h i)).mul_left ((Commute.one_left _).sub_left (.refl _))
   gen := family_inter H
   gcomm' a δ hδ := by
     filter_upwards [family_comm H a (δ / 3) (by positivity)] with i hi

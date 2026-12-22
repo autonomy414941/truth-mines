@@ -28,7 +28,8 @@ theorem op_ext_bas {a b : Op Γ} (h : ∀ y, a (bas y) = b (bas y)) : a = b :=
 
 open Classical in
 theorem exists_proj (S : Set Γ) :
-    ∃ b : Op Γ, (∀ x y, coef b x y = if x = y then (if x ∈ S then (1 : ℂ) else 0) else 0) ∧ ‖b‖ ≤ 1 :=
+    ∃ b : Op Γ, (∀ x y, coef b x y = if x = y then (if x ∈ S then (1 : ℂ) else 0) else 0) ∧
+      ‖b‖ ≤ 1 :=
   exists_diag (fun x => if x ∈ S then (1 : ℂ) else 0) zero_le_one fun x => by split_ifs <;> simp
 
 /-- The projection onto `ℓ²(S)`. -/
@@ -290,7 +291,8 @@ theorem near_box_uniform {Z : Type*} [TopologicalSpace Z] [CompactSpace Z] (F : 
   obtain ⟨z, hz, h1⟩ := Set.mem_iUnion₂.1 hz'
   have h2 := hR₀ z (t.sup R₀) (Finset.le_sup hz)
   have e : X z' - proj (boxSet F (t.sup R₀)) * X z' =
-      (1 - proj (boxSet F (t.sup R₀))) * (X z' - X z) + (X z - proj (boxSet F (t.sup R₀)) * X z) := by
+      (1 - proj (boxSet F (t.sup R₀))) * (X z' - X z) +
+        (X z - proj (boxSet F (t.sup R₀)) * X z) := by
     rw [sub_mul, one_mul, mul_sub]; abel
   rw [e]
   calc _ ≤ ‖1 - proj (boxSet F (t.sup R₀))‖ * ‖X z' - X z‖ +

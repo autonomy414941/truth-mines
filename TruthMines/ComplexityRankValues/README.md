@@ -56,7 +56,8 @@ of the unit ball of $T$.
   at least $2$. An algebra with nontrivial $K_1$ does not have rank $0$. Jaime and Willett
   show that $K_1$ is torsion-free if the rank is at most one. An and Liu, [*Complexity rank
   one implies real rank zero*](https://arxiv.org/abs/2608.12089), show that the real rank is
-  zero if the rank is at most one.
+  zero if the rank is at most one, and conclude that $C^*_u(\mathbb Z^2)$ has rank exactly
+  two. We found no example of rank larger than two.
 
 ## Proof
 

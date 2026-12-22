@@ -147,7 +147,8 @@ theorem abs_prodSec_sub_cutSec (H : Asym l h S fun i => 1 - h i) (b : List C(Z, 
 theorem Asym.abs_twist (H : Asym l h S fun i => h i * (1 - h i)) (v w : C(Z, A)) :
     Abs l S fun i z => h i * (v z * ((1 - h i) * w z)) := by
   have b1 : Bdd (Z := Z) fun i _ => 1 - h i := by
-    simpa only [sub_eq_add_neg, ContinuousMap.one_apply] using (Bdd.const (𝓘 := 𝓘) (1 : C(Z, A))).add H.bdd_h.neg
+    simpa only [sub_eq_add_neg, ContinuousMap.one_apply] using
+      (Bdd.const (𝓘 := 𝓘) (1 : C(Z, A))).add H.bdd_h.neg
   refine (H.abs_gen (v * w)).of_sub_small
     (H.bdd_h.mul ((Bdd.const v).mul (b1.mul (Bdd.const w)))) ?_
   have h1 := ((small_comm zero_le_one H.norm_le H.comm v).mul_right

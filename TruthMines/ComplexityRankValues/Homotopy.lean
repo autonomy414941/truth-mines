@@ -107,12 +107,6 @@ theorem Null.mono {L' : Y → NonUnitalStarSubalgebra ℂ A} (hLL : ∀ y, L y �
   obtain ⟨W, hW, h0, h1⟩ := h
   exact ⟨W, ⟨hW.unit, fun p => hLL p.2 (hW.mem p)⟩, h0, h1⟩
 
-theorem Null.comp {Y' : Type*} [TopologicalSpace Y'] (f : C(Y', Y)) {u : C(Y, A)}
-    (h : Null L u) : Null (fun y => L (f y)) (u.comp f) := by
-  obtain ⟨W, hW, h0, h1⟩ := h
-  exact ⟨W.comp ⟨fun p => (p.1, f p.2), by fun_prop⟩, ⟨fun p => hW.unit _, fun p => hW.mem (p.1, f p.2)⟩,
-    fun y => h0 (f y), fun y => h1 (f y)⟩
-
 theorem Null.mul (hL : ∀ y, IsCIdeal (L y)) {u v : C(Y, A)} (hu : Null L u) (hv : Null L v) :
     Null L (u * v) := by
   obtain ⟨W, hW, h0, h1⟩ := hu
@@ -129,37 +123,14 @@ theorem Null.of_homotopic (hL : ∀ y, IsCIdeal (L y)) {u v : C(Y, A)} (H : C(I 
   let c : C(I × Y, A) := H.comp ⟨fun p => ((0 : I), p.2), by fun_prop⟩
   have hc : IsUnitSection (fun p : I × Y => L p.2) c :=
     ⟨fun p => hH.unit _, fun p => hH.mem ((0 : I), p.2)⟩
-  refine ⟨W * invSec c hc.unit * H, IsUnitSection.mul hL' (hW.mul hL' (hc.inv hL')) hH, fun y => ?_, fun y => ?_⟩
+  refine ⟨W * invSec c hc.unit * H, IsUnitSection.mul hL' (hW.mul hL' (hc.inv hL')) hH,
+    fun y => ?_, fun y => ?_⟩
   · change W (0, y) * invSec c hc.unit (0, y) * H (0, y) = 1
     rw [hW0, one_mul]
     exact invSec_mul hc.unit (0, y)
   · change W (1, y) * invSec c hc.unit (1, y) * H (1, y) = u y
     have : W (1, y) = c (1, y) := by rw [hW1, ← h0]; rfl
     rw [this, mul_invSec hc.unit (1, y), one_mul, h1]
-
-/-- Close sections are homotopic. -/
-theorem Null.of_near (hL : ∀ y, IsCIdeal (L y)) {u v : C(Y, A)} (hu : ∀ y, u y - 1 ∈ L y)
-    (hv : Null L v) (h : ∀ y, ‖u y - v y‖ * ‖Ring.inverse (v y)‖ < 1) : Null L u := by
-  have hvs := hv.isUnitSection
-  let H : C(I × Y, A) := ⟨fun p => v p.2 + ((p.1 : ℝ) : ℂ) • (u p.2 - v p.2), by fun_prop⟩
-  refine Null.of_homotopic hL H ⟨fun p => ?_, fun p => ?_⟩ (fun y => ?_) (fun y => ?_) hv
-  · refine isUnit_of_near (hvs.unit p.2) (lt_of_le_of_lt ?_ (h p.2))
-    change ‖v p.2 + ((p.1 : ℝ) : ℂ) • (u p.2 - v p.2) - v p.2‖ * _ ≤ _
-    rw [add_sub_cancel_left, norm_smul]
-    gcongr
-    refine mul_le_of_le_one_left (norm_nonneg _) ?_
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg p.1.2.1]
-    exact p.1.2.2
-  · change v p.2 + ((p.1 : ℝ) : ℂ) • (u p.2 - v p.2) - 1 ∈ L p.2
-    have : v p.2 + ((p.1 : ℝ) : ℂ) • (u p.2 - v p.2) - 1 =
-        (v p.2 - 1) + ((p.1 : ℝ) : ℂ) • ((u p.2 - 1) - (v p.2 - 1)) := by
-      rw [sub_sub_sub_cancel_right]; abel
-    rw [this]
-    exact add_mem (hvs.mem _) (SMulMemClass.smul_mem _ (sub_mem (hu _) (hvs.mem _)))
-  · change v y + (((0 : I) : ℝ) : ℂ) • (u y - v y) = v y
-    simp
-  · change v y + (((1 : I) : ℝ) : ℂ) • (u y - v y) = u y
-    simp
 
 /-- Close sections are homotopic; the bound uses the inverse of the section `u` itself. -/
 theorem Null.of_near' (hL : ∀ y, IsCIdeal (L y)) {u v : C(Y, A)} (hu : IsUnitSection L u)
@@ -242,7 +213,8 @@ theorem exists_factorization [CompactSpace Y] (W : C(I × Y, A)) (hW : ∀ p, Is
       rfl
     | succ i ih =>
       obtain ⟨l, hl, hlp⟩ := ih
-      let v : C(I × Y, A) := F.comp ⟨fun p => ((min p.1 (g (i + 1)), min p.1 (g i)), p.2), by fun_prop⟩
+      let v : C(I × Y, A) :=
+        F.comp ⟨fun p => ((min p.1 (g (i + 1)), min p.1 (g i)), p.2), by fun_prop⟩
       refine ⟨v :: l, fun w hw => ?_, fun p => ?_⟩
       · rcases List.mem_cons.1 hw with rfl | hw
         · refine ⟨fun p => hsmall _ _ ?_ _, fun y => ?_, fun y J hJ hWJ t => ?_⟩

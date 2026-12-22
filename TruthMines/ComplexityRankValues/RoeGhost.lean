@@ -261,7 +261,8 @@ noncomputable def sw (i : ι) : Switch (RoeN ι) where
       proj_bas, proj_bas]
     have hz : act i swapOdd (act i swapEven y) i = swapOdd (swapEven (y i)) := by
       rw [act_self, act_self]
-    have m1 : act i swapOdd (act i swapEven y) ∈ cyl i evens ↔ swapOdd (swapEven (y i)) % 2 = 0 := by
+    have m1 : act i swapOdd (act i swapEven y) ∈ cyl i evens ↔
+        swapOdd (swapEven (y i)) % 2 = 0 := by
       rw [← hz]; rfl
     have m2 : act i swapOdd (act i swapEven y) ∈ cyl i {0} ↔ swapOdd (swapEven (y i)) = 0 := by
       rw [← hz]; rfl

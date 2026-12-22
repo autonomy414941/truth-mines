@@ -36,7 +36,8 @@ def ballCard (ι : Type) [Fintype ι] (n : ℕ) : ℕ := (2 * n + 1) ^ Fintype.c
 
 theorem sparse_near [Fintype ι] (n : ℕ) : Sparse (ballCard ι n) (Near n (ι := ι)) := by
   classical
-  have key : ∀ x : ι → ℕ, ∃ s : Finset (ι → ℕ), s.card ≤ ballCard ι n ∧ ∀ y, Near n x y → y ∈ s := by
+  have key : ∀ x : ι → ℕ, ∃ s : Finset (ι → ℕ),
+      s.card ≤ ballCard ι n ∧ ∀ y, Near n x y → y ∈ s := by
     intro x
     refine ⟨Fintype.piFinset fun i => Finset.Icc (x i - n) (x i + n), ?_, fun y hy => ?_⟩
     · rw [Fintype.card_piFinset, ballCard, ← Finset.card_univ, ← Finset.prod_const]
@@ -85,7 +86,8 @@ open Classical in
 theorem exists_diag (f : Γ → ℂ) {M : ℝ} (hM : 0 ≤ M) (hf : ∀ x, ‖f x‖ ≤ M) :
     ∃ b : Op Γ, (∀ x y, coef b x y = if x = y then f x else 0) ∧ ‖b‖ ≤ M := by
   have hs : Sparse 1 (fun x y : Γ => x = y) :=
-    ⟨fun x => ⟨{x}, by simp, fun y h => by simp [h]⟩, fun y => ⟨{y}, by simp, fun x h => by simp [h]⟩⟩
+    ⟨fun x => ⟨{x}, by simp, fun y h => by simp [h]⟩,
+      fun y => ⟨{y}, by simp, fun x h => by simp [h]⟩⟩
   obtain ⟨b, hb, hbn⟩ := exists_op hs hM (fun x y => if x = y then f x else 0)
     (fun x y => by split_ifs <;> simp [hf, hM]) (fun x y h => by simp [h])
   exact ⟨b, hb, by simpa using hbn⟩

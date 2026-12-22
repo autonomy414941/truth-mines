@@ -160,7 +160,6 @@ structure Asym (l : Filter 𝓘) (h : 𝓘 → A) (S : 𝓘 → NonUnitalStarSub
   norm_le : ∀ i, ‖h i‖ ≤ 1
   comm : ∀ a : A, ∀ δ > 0, ∀ᶠ i in l, ‖h i * a - a * h i‖ < δ
   bdd : ∀ i, ‖g i‖ ≤ 2
-  gcomm : ∀ i, Commute (g i) (h i)
   gen : ∀ a : A, ∀ δ > 0, ∀ᶠ i in l, ∃ c ∈ S i, ‖g i * a - c‖ < δ
   gcomm' : ∀ a : A, ∀ δ > 0, ∀ᶠ i in l, ‖g i * a - a * g i‖ < δ
   mul : ∀ (Z : Type) (F : 𝓘 → Z → A), Bdd F → AsIn l S F → AsIn l S fun i z => h i * F i z

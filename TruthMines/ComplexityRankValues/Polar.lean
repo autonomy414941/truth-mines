@@ -191,7 +191,8 @@ theorem exists_bounded_null (hL : ∀ y, IsCIdeal (L y)) {u : C(Y, A)} (hu : Nul
     · change q * (_ + _ • absVal u p.2) = 1; rw [ha]; exact hq2
   have hU : ∀ p, star (W p * absInv (W p)) * (W p * absInv (W p)) = 1 := fun p =>
     star_mul_self_polar (hW.unit p)
-  have hUu : ∀ p, IsUnit (W p * absInv (W p)) := fun p => (hW.unit p).mul (isUnit_absInv (hW.unit p))
+  have hUu : ∀ p, IsUnit (W p * absInv (W p)) := fun p =>
+    (hW.unit p).mul (isUnit_absInv (hW.unit p))
   have hUn : ∀ p, ‖W p * absInv (W p)‖ ≤ 1 := fun p => by
     have := CStarRing.norm_star_mul_self (x := W p * absInv (W p))
     rw [hU p] at this

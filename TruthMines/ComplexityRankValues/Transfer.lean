@@ -63,7 +63,8 @@ theorem isUnit_push {c : C} (hc : IsUnit c) : IsUnit (1 + i (c - 1)) := by
   obtain ⟨u, rfl⟩ := hc
   exact ⟨⟨_, 1 + i (↑u⁻¹ - 1), by rw [one_add_mul]; simp, by rw [one_add_mul]; simp⟩, rfl⟩
 
-theorem IsUnitSection.push {u : C(Y, C)} (hu : IsUnitSection (fun y => ComplexityRankValues.pull i (L y)) u) :
+theorem IsUnitSection.push {u : C(Y, C)}
+    (hu : IsUnitSection (fun y => ComplexityRankValues.pull i (L y)) u) :
     IsUnitSection L (push i u) where
   unit y := isUnit_push (hu.unit y)
   mem y := by

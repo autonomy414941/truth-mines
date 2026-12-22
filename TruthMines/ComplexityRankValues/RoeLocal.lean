@@ -51,7 +51,8 @@ def positions (s : Setoid (ι → ℕ)) (N : ℕ) (x : ι → ℕ) : Set (ι →
 
 theorem positions_eq {x y : ι → ℕ} (h : s x y) : positions s N x = positions s N y := by
   ext l
-  exact ⟨fun ⟨z, h1, h2⟩ => ⟨z, s.trans (s.symm h) h1, h2⟩, fun ⟨z, h1, h2⟩ => ⟨z, s.trans h h1, h2⟩⟩
+  exact ⟨fun ⟨z, h1, h2⟩ => ⟨z, s.trans (s.symm h) h1, h2⟩,
+    fun ⟨z, h1, h2⟩ => ⟨z, s.trans h h1, h2⟩⟩
 
 open Classical in
 /-- Products are computed by finite sums over positions. -/
@@ -127,7 +128,8 @@ theorem finiteDimensional_invAlg [Fintype ι] (hN : Bounded s N) {Θ : Type} [Fi
     { toFun := fun b t => coef ((b : ↥(roe s)) : Op (ι → ℕ)) (rep t).1 (rep t).2
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
-  refine FiniteDimensional.of_injective f fun a b hab => Subtype.ext (Subtype.ext (op_ext fun x y => ?_))
+  refine FiniteDimensional.of_injective f fun a b hab =>
+    Subtype.ext (Subtype.ext (op_ext fun x y => ?_))
   by_cases hxy : s x y
   · have hex : ∃ p : (ι → ℕ) × (ι → ℕ), s p.1 p.2 ∧ κ p.1 = κ x ∧ lab s N p.1 = lab s N x ∧
         lab s N p.2 = lab s N y := ⟨(x, y), hxy, rfl, rfl, rfl⟩
@@ -162,7 +164,8 @@ theorem locallyFD_roe [Fintype ι] (s : Setoid (ι → ℕ)) (hs : ∀ i, Bd s i
   choose n hn using hs
   let N := ∑ i, n i
   have hN : Bounded s N := fun x y h i =>
-    (hn i x y h).trans (Nat.add_le_add_left (Finset.single_le_sum (f := n) (fun _ _ => Nat.zero_le _)
+    (hn i x y h).trans (Nat.add_le_add_left (Finset.single_le_sum (f := n)
+      (fun _ _ => Nat.zero_le _)
       (Finset.mem_univ i)) _)
   have hnear : ∀ x y, s x y → Near N x y := fun x y h i => ⟨hN x y h i, hN y x (s.symm h) i⟩
   intro X ε hε
@@ -194,7 +197,8 @@ theorem locallyFD_roe [Fintype ι] (s : Setoid (ι → ℕ)) (hs : ∀ i, Bd s i
     if s x y then (d (coef (a : Op (ι → ℕ)) x y) : ℂ) else 0
   have hKs : ∀ x y, s x y → K x y = d (coef (a : Op (ι → ℕ)) x y) := fun x y h => ite_eq_left h
   have hKn : ∀ x y, ¬ s x y → K x y = 0 := fun x y h => ite_eq_right h
-  have hac : ∀ x y, ‖coef (a : Op (ι → ℕ)) x y‖ ≤ M := fun x y => (norm_coef_le _ _ _).trans (hM a ha)
+  have hac : ∀ x y, ‖coef (a : Op (ι → ℕ)) x y‖ ≤ M := fun x y =>
+    (norm_coef_le _ _ _).trans (hM a ha)
   have hKM : ∀ x y, ‖K x y‖ ≤ M + η := fun x y => by
     by_cases h : s x y
     · rw [hKs x y h]

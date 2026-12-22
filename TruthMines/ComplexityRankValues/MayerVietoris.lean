@@ -249,7 +249,8 @@ theorem loopGhost_of_decomposes {ι : Type} [Finite ι] {𝒞 : AlgClass.{u}}
         (family_ball H (K := 4 * R + 7) (by positivity) hδ0)))).exists
   let c := cutSec (h i) b
   have hcu : ∀ p, IsUnit (c p) := (hbc i).isUnit
-  have hlen : ∀ {x : C(I × ((ι → I) × ((ι → I) × Y)), A)} {l : List C(I × ((ι → I) × ((ι → I) × Y)), A)},
+  have hlen : ∀ {x : C(I × ((ι → I) × ((ι → I) × Y)), A)}
+      {l : List C(I × ((ι → I) × ((ι → I) × Y)), A)},
       l.length = v.length → Half l → x = prodSec l → ∀ p, ‖x p‖ ≤ R ∧ ‖Ring.inverse (x p)‖ ≤ R := by
     rintro x l hl hhl rfl p
     have := hhl.norm_le p

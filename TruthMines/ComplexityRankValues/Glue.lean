@@ -65,7 +65,9 @@ theorem null_of_cover {S T U : NonUnitalStarSubalgebra ℂ A}
   obtain ⟨C, _, i, hC, hi, hSi⟩ := hS
   obtain ⟨D, _, j, hD, hj, hTj⟩ := hT
   have hRR : R ≤ R₂ := by rw [hR₂]; nlinarith [mul_nonneg (sub_nonneg.2 hR1) (sub_nonneg.2 hR1)]
-  have hRR2 : R * R ≤ R₂ := by rw [hR₂]; nlinarith [mul_nonneg (sub_nonneg.2 hR1) (sub_nonneg.2 hR1)]
+  have hRR2 : R * R ≤ R₂ := by
+    rw [hR₂]
+    nlinarith [mul_nonneg (sub_nonneg.2 hR1) (sub_nonneg.2 hR1)]
   have hRR3 : (4 * R + 8) * R ≤ R₂ := by
     rw [hR₂]; nlinarith [mul_nonneg (sub_nonneg.2 hR1) (sub_nonneg.2 hR1)]
   have hRR4 : 4 * R + 8 ≤ R₂ := by
@@ -127,7 +129,8 @@ theorem null_of_cover {S T U : NonUnitalStarSubalgebra ℂ A}
       x ∈ K p.2 := fun {x p} hx => by
     obtain ⟨h1, h2, -⟩ := mem_cubeField.1 hx
     obtain ⟨h3, h4, h5⟩ := mem_cubeField.1 h1
-    exact mem_cubeField.2 ⟨NonUnitalStarAlgebra.mem_inf.2 ⟨h3, mem_iInf'.2 fun a => h2 a rfl⟩, h4, h5⟩
+    exact mem_cubeField.2
+      ⟨NonUnitalStarAlgebra.mem_inf.2 ⟨h3, mem_iInf'.2 fun a => h2 a rfl⟩, h4, h5⟩
   have hKG : ∀ {x : A} {q : (ι → I) × Y}, x ∈ cubeField J₂ L q ⊓ ⨅ a, J₁ a → x ∈ K q :=
       fun {x q} hx => by
     obtain ⟨h1, h2⟩ := NonUnitalStarAlgebra.mem_inf.1 hx
