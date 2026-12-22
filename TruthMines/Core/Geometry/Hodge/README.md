@@ -213,3 +213,17 @@ Theorem 13.1.3, p. 128](https://www.math.purdue.edu/~arapura/preprints/partII.pd
 specialized to flat compact complex tori. No projectivity or integral
 polarization hypothesis, sheaf comparison, or extension to general
 compact Kähler manifolds is claimed.
+
+## Unitary flat line bundles and Dolbeault vanishing (in progress)
+
+[UnitaryLineBundle.lean](ComplexTori/UnitaryLineBundle.lean) gives the
+Mathlib holomorphic vector bundle with the constant unitary deck
+transitions prescribed by a lattice character. Covering coefficients
+are equivariant, descend back to the native bundle sections, and are
+smooth precisely when the ordinary chart coefficients are smooth.
+[UnitaryDolbeault.lean](ComplexTori/UnitaryDolbeault.lean) defines the
+native type forms and identifies their local Dolbeault differential
+with exterior differentiation followed by the existing Hodge-weight
+projection in the flat frame. It states, but does not yet prove, the
+all-bidegree vanishing theorem for a nontrivial unitary character.
+See [Kasuya, Lemma 2.3 and Proposition 2.4](https://arxiv.org/pdf/1107.4761#page=3).
