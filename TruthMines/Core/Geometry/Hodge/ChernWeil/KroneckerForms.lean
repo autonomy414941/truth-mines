@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # The sign in a product of Kronecker matrices
@@ -37,5 +38,21 @@ public theorem mul_kronecker_mul_of_cross_sign {R I J K I' J' K' : Type*} [Ring 
     _ = s • ((a i.1 k * c k j.1) * (b i.2 l * d l j.2)) := by
       rw [h, mul_smul_comm, smul_mul_assoc]
       simp only [mul_assoc]
+
+/-- Kronecker products act on pure product vectors by the two factor
+matrix actions. This is the rank-one case of Mathlib's vectorization
+identity, with the factor order matched to product coordinates. -/
+public theorem kronecker_mulVec_product {R ι κ : Type*} [CommSemiring R]
+    [Fintype ι] [Fintype κ] (A : Matrix ι ι R) (B : Matrix κ κ R)
+    (u : ι → R) (v : κ → R) :
+    (A ⊗ₖ B).mulVec (fun x => u x.1 * v x.2) =
+      fun x => (A.mulVec u) x.1 * (B.mulVec v) x.2 := by
+  have h := Matrix.kronecker_mulVec_vec B (Matrix.vecMulVec v u) A
+  rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMul_transpose] at h
+  have hvec (g : ι → R) (f : κ → R) :
+      Matrix.vec (Matrix.vecMulVec f g) = fun x => g x.1 * f x.2 := by
+    funext x
+    exact mul_comm _ _
+  simpa only [hvec] using h
 
 end TruthMines.Core.Geometry.Hodge

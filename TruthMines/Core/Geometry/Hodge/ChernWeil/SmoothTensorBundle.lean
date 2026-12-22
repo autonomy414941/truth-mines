@@ -556,17 +556,8 @@ private theorem chartChangeMatrix_action_comp
 private theorem matrixComplexAction_kronecker_pure
     (A : Matrix κ κ ℂ) (B : Matrix κ' κ' ℂ) (u : κ → ℂ) (v : κ' → ℂ) :
     matrixComplexAction (A ⊗ₖ B) (fun p => u p.1 * v p.2) =
-      fun p => matrixComplexAction A u p.1 * matrixComplexAction B v p.2 := by
-  funext p
-  change (A ⊗ₖ B).mulVec (fun q => u q.1 * v q.2) p = A.mulVec u p.1 * B.mulVec v p.2
-  simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-    Finset.sum_mul, Finset.mul_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro b _
-  ring
+      fun p => matrixComplexAction A u p.1 * matrixComplexAction B v p.2 :=
+  kronecker_mulVec_product A B u v
 
 /-- The intrinsic fiberwise tensor equivalence matches every chart of
 the native smooth tensor bundle on pure tensors. -/
