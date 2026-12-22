@@ -153,6 +153,7 @@ theorem straightBlockConfig_closedBlock_supported {N : ℕ} {L k : Fin 4 → ℕ
   by_cases hi : μ = i
   · subst i
     have hxi : (x μ).val < k μ := by simpa using he μ
+    simp only
     calc
       _ < b * (x μ).val + b := Nat.add_lt_add_left hr _
       _ = b * ((x μ).val + 1) := by rw [Nat.mul_add, Nat.mul_one]
