@@ -26,7 +26,12 @@ the first bound is useful only if `2 / √3 * (6 tanh β) ^ T < 1`. The third st
 law for all `T ≥ T₀`. Exchanging the two directions replaces the trace by its complex conjugate, so
 the area law also holds for all `R ≥ T₀`; only rectangles with both sides shorter than `T₀` are left
 out. In both cases every lower limit of `-log |⟨tr U_{R × T} / N⟩| / (R T)` as `T → ∞` is at least
-`-log (6 tanh β) > 0`. Existence of the limit, the string tension itself, is not proved here.
+`-log (6 tanh β) > 0`. The existence of a limit is not claimed here.
+
+[StringTension.md](StringTension.md) treats a different quantity, the mean of the real part
+`Re tr U_{R × T} / N`, for limits along even tori. There `-log ⟨Re tr U_{R × T} / N⟩ / (R T)` converges
+to `V(R) / R` as `T → ∞` at fixed `R`, where `V` is the static potential, and to the string tension as
+`R` and `T` both tend to infinity.
 
 ## Proof
 

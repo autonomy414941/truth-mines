@@ -492,26 +492,30 @@ noncomputable def linkModeInt {N : ℕ}
     F (pairLinkCfg heven hM2 uP (fun _ => 1))
     ∂(Measure.pi fun _ : LinkPosSub M L => sunHaar N)
 
+/-- Partial sums of the exponential series of the crossing action. The entry `α` of a crossing
+plaquette carries the additional weight `c α`. -/
 noncomputable def linkSeriesPartial {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (β : ℝ) (F : GaugeConfig N L → ℂ) (K : ℕ) : ℝ :=
+    (β : ℝ) (c : CrossEntryIdx N M L → ℝ) (F : GaugeConfig N L → ℂ) (K : ℕ) : ℝ :=
   Real.exp (-(β * (Fintype.card (CrossingPlaqSub M L) : ℝ))) *
     ∑ n ∈ Finset.range K,
       ((β / (N : ℝ)) ^ n / (n.factorial : ℝ)) *
-        ∑ f : (Fin n → CrossEntryIdx N M L), ‖linkModeInt heven hM2 β F f‖ ^ 2
+        ∑ f : (Fin n → CrossEntryIdx N M L), (∏ m, c (f m)) * ‖linkModeInt heven hM2 β F f‖ ^ 2
 
+/-- The crossing action in matrix entries, with the weight `c α` at the entry `α`. -/
 noncomputable def linkCrossSum {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (β : ℝ) (uP vP : LinkPosSub M L → SUN N) : ℝ :=
+    (β : ℝ) (c : CrossEntryIdx N M L → ℝ) (uP vP : LinkPosSub M L → SUN N) : ℝ :=
   (β / (N : ℝ)) * ∑ α : CrossEntryIdx N M L,
-    crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP
+    c α * (crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP)
 
 theorem continuous_linkCrossSum {N : ℕ}
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (β : ℝ) :
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (β : ℝ)
+    (c : CrossEntryIdx N M L → ℝ) :
     Continuous (fun q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) =>
-      linkCrossSum heven hM2 β q.1 q.2) := by
+      linkCrossSum heven hM2 β c q.1 q.2) := by
   unfold linkCrossSum
-  refine continuous_const.mul (continuous_finsetSum _ fun α _ => ?_)
+  refine continuous_const.mul (continuous_finsetSum _ fun α _ => continuous_const.mul ?_)
   exact ((continuous_crossEntryFn heven hM2 α).comp continuous_fst).mul
     ((continuous_crossEntryFn heven hM2 α).comp continuous_snd)
 
