@@ -41,6 +41,8 @@ about infinite ordinals.
 The definition is Definitions 2.1–2.3 of Jaime and Willett. They write
 $S\subseteq_\varepsilon T$ if every element of the unit ball of $S$ is within $\varepsilon$
 of the unit ball of $T$.
+Their introduction uses a variant in which $C$, $D$, $E$ contain $1_A$ and $h\in E$. They
+show in Corollary 2.14 that it gives the same ranks.
 
 ## Closest known results
 
