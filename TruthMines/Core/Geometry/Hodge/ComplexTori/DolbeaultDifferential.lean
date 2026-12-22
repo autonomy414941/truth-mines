@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.ComplexScalar
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.HodgeDecomposition
 import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
 import Mathlib.Tactic.Module
@@ -64,19 +65,6 @@ public theorem sum_parts (B : E →L[ℝ] F) : plusPart B + minusPart B = B := b
   simp only [plusPart, minusPart, smul_apply, sub_apply, add_apply, ContinuousLinearMap.comp_apply,
     Slots.J_apply]
   module
-
-/-- Decompose complex scalar multiplication into two real components. -/
-public theorem complex_smul_components (c : ℂ) (z : E) :
-    c • z = c.re • z + c.im • (Complex.I • z) := by
-  calc
-    _ = ((c.re : ℂ) + (c.im : ℂ) * Complex.I) • z :=
-      congrArg (fun d : ℂ => d • z) (Complex.re_add_im c).symm
-    _ = _ := by
-      rw [add_smul, mul_smul]
-      have hr : (c.re : ℂ) • z = c.re • z := algebraMap_smul ℂ c.re z
-      have hi : (c.im : ℂ) • (Complex.I • z) = c.im • (Complex.I • z) :=
-        algebraMap_smul ℂ c.im (Complex.I • z)
-      rw [hr, hi]
 
 theorem plusPart_complex_smul (B : E →L[ℝ] F) (c : ℂ) (v : E) :
     plusPart B (c • v) = c • plusPart B v := by

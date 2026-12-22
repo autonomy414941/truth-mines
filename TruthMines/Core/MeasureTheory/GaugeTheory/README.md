@@ -42,6 +42,38 @@ projection identity, with the identification exposed as
 any finite oriented graph. It does not assert a choice of irreducible orthonormal basis, a continuum limit,
 or a volume-uniform gap.
 
+## Irreducible finite-graph spin-network basis
+
+[`IrreducibleSpinNetworkBasis.lean`](IrreducibleSpinNetworkBasis.lean)
+constructs the Hilbert basis of Baez, Section 2, Lemma 3, on a finite
+oriented graph over a compact matrix group. It chooses an irreducible
+unitary label for each edge and an orthonormal invariant tensor at each
+vertex. The vertex space is Mathlib's `Representation.invariants` for
+the tensor representation. The Fourier coordinates satisfy Schur orthogonality. The actual
+Haar averages act on the individual vertex tensors, and the previously
+established tensor-word dense span gives completeness after expanding
+unitary coefficients into irreducibles.
+
+The irreducible vertex tensors put the conjugate label at the source and
+the original label at the target. Under the inverse-link change
+`U = A⁻¹` checked by `edgeAction_inv_swap`, the matrix coefficients of
+`ρ(U)` are the transposed coefficients of the contragredient on `A`.
+Thus the Wilson edge label `ρ` corresponds to Baez's dual edge label.
+This is the finite-graph orthonormal basis after fixing vertex frames,
+not a basis on a continuum space of connections. The local orthonormal
+basis is chosen, not canonical. For a single loop, both slots occur at
+one vertex: the invariant endomorphism is scalar by Schur's lemma, and
+the norm of the identity is `√dim ρ`. Its normalization cancels the
+`√dim ρ` edge factor, so the spin network is the character up to the
+unit phase of the chosen basis vector.
+
+[`WilsonIrreducibleSpinBasis.lean`](WilsonIrreducibleSpinBasis.lean)
+transports the basis to the original `SUN N` spatial Gauss-fixed space.
+This is transport along `graphGaugeFixed_eq_WilsonGaugeFixed`.
+The generic theorem `irreducibleSpinNetworkHilbertBasis_apply`
+identifies the individual basis vectors with their spin tensor observables. Neither
+a continuum reconstruction nor a mass-gap conclusion is claimed.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
@@ -132,3 +164,28 @@ identity for arbitrary complex families, not just the displayed example.
 It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
+
+## Ranked-forest gauge fixing and periodic one-axis coarsening
+
+[`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) reduces Banach-valued product-Haar
+integrals, the Wilson partition function, and real and complex Gibbs expectations
+of gauge-invariant observables on the periodic four-dimensional torus to the
+chord variables outside any ranked acyclic forest of links. It provides two
+concrete ranked forests: an explicit coordinate-ordered maximal axial spanning
+comb tree of cardinality `|Λ| - 1` (classical finite-lattice maximal-tree gauge
+fixing) and a periodic even-slice intra-pair matching forest along any
+even-length axis. The finite-tile forest gauge in the four-dimensional
+plaquette-correlation package specializes this shared reduction.
+
+[`BalancedTubeBlockSpin.lean`](BalancedTubeBlockSpin.lean) combines the
+even-slice matching forest with a product-Haar skew-product change of variables
+(`MeasurePreserving.skew_product`) to express the periodic partition function as
+a coarse product-Haar integral of a strictly positive one-axis coarse weight on
+the halved torus, invariant under coarse local `SU(N)` gauge transformations
+whenever the balancing map is conjugation-equivariant. General gauge-invariant
+observables reduce to iterated coarse-plus-detail Haar integrals, and
+two-step longitudinal holonomy observables factor out against the coarse weight.
+For `SU(2)`, the closed-form matrix square root `(2 + Re Tr Ξ)^{-1/2} (I₂ + Ξ)`
+(`I₂` at `-I₂`) supplies a Borel-measurable conjugation-equivariant balancing
+map. These are exact finite-volume change-of-variables identities rather than
+multiscale renormalization or UV-stability bounds.
