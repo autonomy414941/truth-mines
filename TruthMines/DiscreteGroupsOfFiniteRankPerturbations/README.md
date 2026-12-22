@@ -73,7 +73,9 @@ Separability is not assumed.
   can occur, and in Section 8.3 they suggest eliminating this case as a way to
   prove their Conjecture 8.1. Their proof shows that $G$ acts on $X_1$ as an
   SOT-discrete group. By the corollary above this group is finite, hence $X_1=0$,
-  and $G$ acts nearly trivially on $X$. This consequence is not formalized here.
+  and $G$ acts nearly trivially on $X$. The package
+  [NearlyTrivialGroupActions](../NearlyTrivialGroupActions) proves this directly,
+  for all Banach spaces that contain no copy of $c_0$.
 - Antunes, Ferenczi, Grivaux and Rosendal note that a negative answer to Question
   8.4 implies that isometry groups of separable reflexive complex hereditarily
   indecomposable spaces act nearly trivially. The package
@@ -88,22 +90,39 @@ Separability is not assumed.
    $G$ acts by isometries for the equivalent norm $\sup_{g\in G}\|gx\|$. So it is
    enough to study an infinite group $G$ of isometries $g$ of a real normed space
    $E$ for which $g-1$ has finite rank.
-2. **Convergent sequences** ([ConvergentSequences.lean](ConvergentSequences.lean)).
-   There are distinct $\Gamma_0,\Gamma_1,\dots\in G$ that converge, along a
-   nonprincipal ultrafilter, at every vector of the form $\Gamma_mx-x$.
+2. **Convergent sequences** ([Rank.lean](Rank.lean),
+   [RankGrowth.lean](RankGrowth.lean),
+   [ConvergentSequences.lean](ConvergentSequences.lean)). There are distinct
+   $\Gamma_0,\Gamma_1,\dots\in G$ that converge, along a nonprincipal
+   ultrafilter, at every vector of the form $\Gamma_mx-x$.
+
+   Let $F$ be the span of the vectors $gx-x$ with $g\in G$ and $x\in E$. If $F$
+   is finite-dimensional, then any distinct elements will do, because $F$ is
+   invariant and bounded sequences in finite-dimensional spaces converge along
+   ultrafilters. Now let $F$ be infinite-dimensional. Then $\Gamma_n$ can be
+   chosen such that $\Gamma_n-1$ has rank at least $n$. This stronger statement is
+   used in [NearlyTrivialGroupActions](../NearlyTrivialGroupActions).
 
    Let $V$ be the union of the finite-dimensional $G$-invariant subspaces, which
-   is a subspace of $E$. If the range of $T-1$ lies in $V$ for all $T\in G$, then
-   any distinct elements will do, because bounded sequences in finite-dimensional
-   spaces converge along ultrafilters. Otherwise, fix $T\in G$ for which the range
-   of $T-1$ is not contained in $V$. The intersection of this range with $V$ lies
-   in a finite-dimensional invariant subspace $U$. In $E/U$, no nonzero vector in
-   the range of the operator induced by $T-1$ has an orbit that spans a
-   finite-dimensional subspace. The theorem on almost orthogonal conjugates from
+   is a subspace of $E$. If $F\subseteq V$, then any elements $\Gamma_n$ with
+   ranks as required will do. They exist by averaging over finitely generated
+   subgroups
+   ([MovedSpaceDimension.lean](../HereditarilyIndecomposableIsometries/MovedSpaceDimension.lean)).
+   Otherwise, fix $T\in G$ for which the range of $T-1$ is not contained in $V$.
+   The intersection of this range with $V$ lies in a finite-dimensional invariant
+   subspace $U$. In $E/U$, no nonzero vector in the range of the operator induced
+   by $T-1$ has an orbit that spans a finite-dimensional subspace. The theorem on
+   almost orthogonal conjugates from
    [HereditarilyIndecomposableIsometries](../HereditarilyIndecomposableIsometries)
-   therefore gives conjugates $\Gamma_n$ of $T$ as follows. Let $Q_n$ be the
-   projection of $E/U$ onto the range of the operator induced by $\Gamma_n-1$,
-   along its kernel. Then $\|Q_nQ_m\|\le2^{-n-1}$ for $m<n$. For
+   therefore gives conjugates $T_n$ of $T$ as follows. Let $Q_n$ be the projection
+   of $E/U$ onto the range of the operator induced by $T_n-1$, along its kernel.
+   Then $\|Q_nQ_m\|\le2^{-n-1}$ for $m<n$. Let $D$ be the space of all
+   $z\in E/U$ for which $2^n\|Q_nz\|$ is bounded. It contains the ranges of the
+   operators induced by $T_n-1$. A product of $n$ of the $T_i$ with sufficiently
+   large indices, chosen one after the other, gives $\Gamma_n$ such that
+   $\Gamma_n-1$ has rank at least $n$, because each new factor $T_i$ is not the
+   identity and the range of $T_i-1$ meets the range obtained so far only in $0$.
+   On $D$ the operators induced by $\Gamma_n$ converge to the identity. For
    $z=\Gamma_mx-x$ the vectors $\Gamma_nz-z$ are bounded and tend to zero modulo
    $U$ as $n\to\infty$. Hence $\Gamma_nz$ converges along the ultrafilter.
 3. **Bounded sums** ([BoundedSums.lean](BoundedSums.lean)). There are
@@ -152,4 +171,5 @@ Separability is not assumed.
   powers of the bilateral shift on $\ell_2(\mathbb Z)$ form an infinite bounded
   SOT-discrete group that is not contained in $GL_f(X)$.
 - The theorem does not describe the bounded subgroups of $GL_f(X)$ that are not
-  SOT-discrete.
+  SOT-discrete. For groups that are closed in the strong operator topology, see
+  [NearlyTrivialGroupActions](../NearlyTrivialGroupActions).
