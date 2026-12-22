@@ -24,17 +24,26 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick.Poisson
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick.HarmonicMeasure
 open scoped NNReal
 
-/-- A quantitative estimate for the actual difference of two original Euclidean
-Wilson expectations: an error bound on only part of the real-time boundary is
-raised to that part's explicit product Cauchy probability. The complementary
-error is separately controlled. The two continuations are proved to exist. -/
+private theorem original_field_bound {N n : ℕ} {β : ℝ} {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}
+    (hμ : IsEvenTimePeriodicLimit N β μ) (hβ : 0≤β) (f : Fin n → C(InfiniteGaugeConfig N,ℂ))
+    (hf : ∀ i, GaugeInvariant (f i))
+    (hf0 : ∀ i, DependsOn (fun u => f i u) {e : LinkZ4 | e.2 ≠ 0 ∧ e.1 0 = 0})
+    {G : (Fin n → ℂ) → ℂ} (hG : IsInterpolation (ordinaryGapSamples μ f) G)
+    (hGc : ContinuousOn G (tube closedHalf n)) {z} (hz : z ∈ tube closedHalf n) :
+    ‖G z‖ ≤ ∏ i, ‖f i‖ := by
+  obtain ⟨B,hB⟩ := wilson_ordered_wick_reconstruction N β μ hμ hβ
+  obtain ⟨O,hO⟩ := hB.2.2.2.2 n f hf hf0
+  exact (congrArg norm (closed_trace_unique hG hO.2.1 hGc hO.2.2.1 hz)).le.trans (hO.2.2.2.1 z hz)
+
+/-- Quantitative comparison of two original Wilson expectations from control on
+just one time patch. The complementary bound is proved from the sup norms of the
+original fields and is not an assumption about unobserved measurements. -/
 theorem wilson_gap_measurement_two_constants {N : ℕ} {β γ : ℝ}
     {μ ν : ProbabilityMeasure (InfiniteGaugeConfig N)} (hμ : IsEvenTimePeriodicLimit N β μ)
     (hν : IsEvenTimePeriodicLimit N γ ν) (hβ : 0≤β) (hγ : 0≤γ)
     (n : ℕ) (f : Fin n → C(InfiniteGaugeConfig N,ℂ)) (hf : ∀ i, GaugeInvariant (f i))
     (hf0 : ∀ i, DependsOn (fun u => f i u) {e : LinkZ4 | e.2 ≠ 0 ∧ e.1 0 = 0})
-    (d : Fin n → ℕ) {E : Set (Fin n → ℝ)} (hE : MeasurableSet E) {ε M : ℝ}
-    (hε : 0≤ε) (hM : 0≤M) :
+    (d : Fin n → ℕ) {E : Set (Fin n → ℝ)} (hE : MeasurableSet E) {ε : ℝ} (hε : 0≤ε) :
     let c := ordinaryGapSamples μ f
     let v := ordinaryGapSamples ν f
     let m := Measure.pi fun i => cauchyMeasure 0 ((d i+1:ℕ):ℝ≥0)
@@ -42,18 +51,28 @@ theorem wilson_gap_measurement_two_constants {N : ℕ} {β γ : ℝ}
     (∃ V, IsInterpolation v V ∧ ContinuousOn V (tube closedHalf n)) ∧
     ∀ G V, IsInterpolation c G → IsInterpolation v V → ContinuousOn G (tube closedHalf n) →
       ContinuousOn V (tube closedHalf n) →
-      let B := fun u : Fin n → ℝ => ‖G (fun i => timePoint 0 (u i)) - V (fun i => timePoint 0 (u i))‖
-      (∀ᵐ u ∂m.restrict E, B u ≤ ε) → (∀ᵐ u ∂m.restrict Eᶜ, B u ≤ M) →
-      ‖c d-v d‖ ≤ ε^(m.real E)*M^(1-m.real E) := by
+      (∀ᵐ u ∂volume.restrict E, ‖G (fun i => timePoint 0 (u i)) - V (fun i => timePoint 0 (u i))‖ ≤ ε) →
+      ‖c d-v d‖ ≤ ε^(m.real E)*(2*∏ i, ‖f i‖)^(1-m.real E) := by
   refine ⟨(wilson_product_poisson_reconstruction hμ hβ n f hf hf0).1,
     (wilson_product_poisson_reconstruction hν hγ n f hf hf0).1,?_⟩
-  intro G V hG hV hGc hVc B he hm
-  obtain ⟨C,hC⟩ := hG.2.1
-  obtain ⟨D,hD⟩ := hV.2.1
-  have bd (z) (hz : z ∈ tube openHalf n) : ‖G z-V z‖≤C+D :=
-    (norm_sub_le _ _).trans (add_le_add (hC z hz) (hD z hz))
+  intro G V hG hV hGc hVc he
   let a := fun i => ((d i+1:ℕ):ℝ≥0)
-  have hh := half_plane_two_constants (hG.1.sub hV.1) (hGc.sub hVc) bd a (fun _=>0) hE hε hM he hm
+  let m := Measure.pi fun i => cauchyMeasure 0 (a i)
+  let M := 2*∏ i, ‖f i‖
+  have bd (z) (hz : z ∈ tube closedHalf n) : ‖G z-V z‖≤ M := by
+    have h := add_le_add (original_field_bound hμ hβ f hf hf0 hG hGc hz)
+      (original_field_bound hν hγ f hf hf0 hV hVc hz)
+    exact (norm_sub_le _ _).trans (by simpa only [M,two_mul] using h)
+  have hb (z) (hz : z ∈ tube openHalf n) : ‖G z-V z‖ ≤ M :=
+    bd z fun i => show 0≤(z i).re from (show 0<(z i).re from hz i).le
+  have ha (i : Fin n) : a i≠0 := by dsimp [a]; positivity
+  have ac := cauchy_pi_equivalent_volume n a (fun _ => 0) ha
+  have hp := (ac.2.restrict E).ae_le he
+  have hm (u : Fin n → ℝ) : ‖G (fun i => timePoint 0 (u i)) - V (fun i => timePoint 0 (u i))‖≤M :=
+    bd _ fun i => show 0≤(timePoint 0 (u i)).re by simp
+  have hM : 0≤M := by dsimp [M]; positivity
+  have hh := half_plane_two_constants (hG.1.sub hV.1) (hGc.sub hVc) hb a (fun _=>0) hE hε hM hp
+    (Eventually.of_forall hm)
   have ep : (fun i => timePoint (a i) 0) = sample d := by funext i; simp [timePoint,a,sample]
   simpa only [Pi.sub_apply,ep,hG.2.2 d,hV.2.2 d] using hh
 
