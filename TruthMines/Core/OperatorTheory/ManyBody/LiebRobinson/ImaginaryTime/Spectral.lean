@@ -4,6 +4,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # Finite Hermitian spectral expansions for ground-state correlations
@@ -31,25 +32,15 @@ private theorem matrix_exp_eigenvector (hH : H.IsHermitian) (z : ℂ) (j : n) :
     Matrix.toEuclideanCLM (𝕜 := ℂ) (exp (z • H)) (hH.eigenvectorBasis j) =
       Complex.exp (z * (hH.eigenvalues j : ℂ)) • hH.eigenvectorBasis j := by
   let U : Matrix n n ℂ := (hH.eigenvectorUnitary : Matrix n n ℂ)
-  let W : (Matrix n n ℂ)ˣ := Unitary.toUnits hH.eigenvectorUnitary
-  let eig : n → ℂ := fun k => (hH.eigenvalues k : ℂ)
-  have hU : IsUnit U := ⟨W, rfl⟩
-  have hUinv : U⁻¹ = star U := (Matrix.coe_units_inv W).symm
-  have hHq : H = U * Matrix.diagonal eig * star U := hH.spectral_theorem
-  have hz : z • H = U * Matrix.diagonal (fun k => z * eig k) * star U := by
-    calc
-      _ = z • (U * Matrix.diagonal eig * star U) := congrArg (fun M => z • M) hHq
-      _ = _ := by rw [← smul_mul_assoc, ← mul_smul_comm, ← Matrix.diagonal_smul]; rfl
   have hmat : exp (z • H) =
-      U * Matrix.diagonal (fun k => Complex.exp (z * eig k)) * star U := by
-    rw [hz, ← hUinv, Matrix.exp_conj _ _ hU, hUinv, Matrix.exp_diagonal]
-    simp only [Complex.exp_eq_exp_ℂ, Pi.exp_def]
+      U * Matrix.diagonal (fun k => Complex.exp (z * (hH.eigenvalues k : ℂ))) * star U :=
+    TruthMines.Core.exp_smul_isHermitian_eq_conj_diagonal hH z
   apply WithLp.ofLp_injective 2
   rw [Matrix.ofLp_toEuclideanCLM, hmat, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-  change U *ᵥ (Matrix.diagonal (fun k => Complex.exp (z * eig k)) *ᵥ
+  change U *ᵥ (Matrix.diagonal (fun k => Complex.exp (z * (hH.eigenvalues k : ℂ))) *ᵥ
     (star (hH.eigenvectorUnitary : Matrix n n ℂ) *ᵥ ⇑(hH.eigenvectorBasis j))) = _
   simp only [hH.star_eigenvectorUnitary_mulVec, Matrix.diagonal_mulVec_single, mul_one,
-    U, WithLp.ofLp_smul, eig]
+    U, WithLp.ofLp_smul]
   have hc (c : ℂ) : Pi.single j c = c • (Pi.single j 1 : n → ℂ) := by
     funext i
     by_cases hi : i = j <;> simp [hi, Pi.smul_apply, smul_eq_mul]
