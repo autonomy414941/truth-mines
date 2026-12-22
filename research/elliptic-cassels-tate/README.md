@@ -122,3 +122,31 @@ local degrees need not equal the global degree; compare Milne, CFT,
 VIII §4, Example 4.5. Do not replace the absolute argument by finite-stage
 surjectivity. Global Brauer reciprocity and absolute H³ vanishing are not
 established in this snapshot.
+
+### Relative Brauer localization checkpoint
+
+The existing cyclic idèle-class vanishing now uses the consolidated Core
+Hasse norm criterion. The finite-tower comparison reuses the original
+class action and fixed-class descent. Cyclic central subgroups and the
+native finite-group transfer then give `global_classH1_subsingleton`
+for every finite Galois extension of number fields. The original idèle
+classes, not a parallel quotient, also enter `ideleShortExact`.
+
+`relativeBrauer_detected_at_completions` is the injectivity direction at
+the actual relative Brauer groups. The bridge passes through native
+degree-two cohomology of the idèles and the evaluation at each
+decomposition group, identified with the Galois group of the completion
+extension. The gluing of primitives respects the restricted product:
+a unit-valued local 2-coboundary has a unit-valued primitive, since
+its valuation would otherwise give a nonzero homomorphism from a
+finite group to the integers. No restriction on ramification is used
+in this gluing step.
+
+Author Lean checks and standard-three-axiom audits passed for the new
+map, its endpoint and the reused dependency chain. This is a research
+checkpoint, not the absolute Brauer–Hasse–Noether sequence or a proof
+of Cassels–Tate. Compare Milne, *Class Field Theory*, VII §2, VII §5
+and VIII §4; related absolute exactness is present in NYLL at
+`62bbd45d58434d117905b0afd54fd487db8dd101`. The absolute comparison,
+compatibility with the sum of normalized invariants, and absolute
+degree-three vanishing still need proof here.
