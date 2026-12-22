@@ -31,8 +31,8 @@ structure TimeOrientation (G : LorentzianMetric I M) where
 def curveVelocity (γ : ℝ → M) (t : ℝ) : TangentSpace I (γ t) :=
   mfderiv 𝓘(ℝ,ℝ) I γ t (1 : ℝ)
 
-/-- Every condition is local on the indicated parameter interval, so the
-values of the total representative outside it do not enter. -/
+/-- On an open parameter interval every condition is local to the interval: the
+values of the total representative outside it do not affect the unrestricted derivative. -/
 def TimeOrientation.IsFutureTimelikeCurveOn (T : TimeOrientation G) (J : Set ℝ) (γ : ℝ → M) : Prop :=
   ContMDiffOn 𝓘(ℝ,ℝ) I ∞ γ J ∧ ∀ t ∈ J,
     G.form (γ t) (curveVelocity (I := I) γ t) (curveVelocity (I := I) γ t) < 0 ∧

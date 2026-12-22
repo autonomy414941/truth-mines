@@ -86,7 +86,7 @@ theorem TimeOrientation.isOpen_preserving_locus (T : TimeOrientation G) (S : Tim
 
 /-- One future timelike vector with future image determines the observer
 orientation of a metric isometry at that point. -/
-theorem TimeOrientation.preserves_at_of_one_future [FiniteDimensional ℝ V]
+theorem TimeOrientation.preserves_at_of_one_future
     (T : TimeOrientation G) (S : TimeOrientation H') (e : OpenPartialHomeomorph M N)
     (h : G.IsLocalIsometry H' e) {x : M} (hx : x ∈ e.source) (n : TangentSpace I x)
     (nt : G.form x n n < 0) (nf : G.form x (T.field x) n < 0)
@@ -103,7 +103,7 @@ theorem TimeOrientation.preserves_at_of_one_future [FiniteDimensional ℝ V]
   exact H'.pair_neg_of_future vn (S.timelike _) ns ⟨vt.le,cross.le⟩ nz
 /-- Composition with a time-orientation-preserving local isometry sends a
 genuine future-timelike curve to a future-timelike curve. -/
-theorem TimeOrientation.IsFutureTimelikeCurveOn.map_isometry [FiniteDimensional ℝ V]
+theorem TimeOrientation.IsFutureTimelikeCurveOn.map_isometry
     {T : TimeOrientation G} {S : TimeOrientation H'} {e : OpenPartialHomeomorph M N}
     (h : G.IsLocalIsometry H' e) (orient : T.Preserves S e)
     {γ : ℝ → M} {J : Set ℝ} (oj : IsOpen J) (fut : T.IsFutureTimelikeCurveOn J γ)
@@ -145,7 +145,7 @@ theorem EndpointFreeOn.map_inverse {X Y : Type*} [TopologicalSpace X] [Topologic
 /-- A smooth time-oriented local isometry transports the entire Cauchy
 property to its target, for all inextendible smooth timelike curves and
 without supplying a causal inverse as a hypothesis. -/
-theorem TimeOrientation.IsCauchyOn.image_isometry [FiniteDimensional ℝ E]
+theorem TimeOrientation.IsCauchyOn.image_isometry
     {T : TimeOrientation G} {S : TimeOrientation H'} {e : OpenPartialHomeomorph M N}
     (h : G.IsLocalIsometry H' e) (orient : T.Preserves S e) {A : Set M}
     (cau : T.IsCauchyOn A e.source) : S.IsCauchyOn (e '' A) e.target := by

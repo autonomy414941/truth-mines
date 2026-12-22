@@ -464,8 +464,7 @@ private theorem maxwell_timelike_nonneg (g : LorentzianMetric I M)
         ring
       _ = -(a⁻¹ * a) ^ 2 := by rw [hm]; ring
       _ = -1 := by simp [hapos.ne']
-  have huv := g.future_pair_nonpos (t := t)
-    (fun y ho hn ↦ ObserverFrame.positive_perpendicular g (by linarith) hn ho) hu hv
+  have huv := g.future_pair_nonpos (t := t) (by linarith) hu hv
   have hv₀ : g.FutureCausalAt u₀ v := by
     refine ⟨hv.1, ?_⟩
     simpa [u₀, smul_eq_mul] using mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hapos.le) huv

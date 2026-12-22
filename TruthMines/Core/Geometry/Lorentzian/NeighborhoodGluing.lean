@@ -22,48 +22,53 @@ namespace TruthMines.Core.Geometry.Lorentzian.NeighborhoodGluing
 noncomputable section
 set_option autoImplicit false
 section
-variable {X Y ι:Type*} [TopologicalSpace X] [ParacompactSpace X] [NormalSpace X] [Nonempty Y]
+variable {X Y ι : Type*} [TopologicalSpace X] [ParacompactSpace X] [NormalSpace X] [Nonempty Y]
 
 /-- A compatible collection of *ambient* germs along a closed subset admits
 one representative in a neighborhood of the entire subset. No compactness or
 a globally uniform collar size is needed: first shrink to a locally finite
 cover, then discard all ambiguous overlaps away from the closed marking. -/
-theorem glue_near_closed {A:Set X} (hA:IsClosed A) (U:ι→Set X)
-    (openU:∀i,IsOpen (U i)) (cover:A⊆⋃i,U i) (F:ι→X→Y)
-    (coherent:∀x∈A,∀i,x∈U i→∀j,x∈U j→F i=ᶠ[𝓝 x] F j) :
-    ∃(N:Set X) (f:X→Y),IsOpen N ∧ A⊆N ∧
-      (∀x∈N,∃i,x∈U i ∧ f=ᶠ[𝓝 x] F i) ∧
-      ∀x∈A,∀i,x∈U i→f=ᶠ[𝓝 x] F i :=by
+theorem glue_near_closed {A : Set X} (hA : IsClosed A) (U : ι → Set X)
+    (openU : ∀ i, IsOpen (U i)) (cover : A ⊆ ⋃ i, U i) (F : ι → X → Y)
+    (coherent : ∀ x ∈ A, ∀ i, x ∈ U i → ∀ j, x ∈ U j → F i =ᶠ[𝓝 x] F j) :
+    ∃ (N : Set X) (f : X → Y), IsOpen N ∧ A ⊆ N ∧
+      (∀ x ∈ N, ∃ i, x ∈ U i ∧ f =ᶠ[𝓝 x] F i) ∧
+      ∀ x ∈ A, ∀ i, x ∈ U i → f =ᶠ[𝓝 x] F i := by
   classical
-  obtain ⟨T,oT,cT,loc,tU⟩:=precise_refinement_set hA U openU cover
-  obtain ⟨V,cV,oV,vT⟩:=exists_subset_iUnion_closure_subset hA oT (fun x _=>loc.point_finite x) cT
-  let I:=fun x:X=>{i:ι | x∈closure (V i)}
-  let B:Set X:={x|∀i∈I x,∀j∈I x,F i=ᶠ[𝓝 x] F j}
-  have locV:LocallyFinite (fun i=>closure (V i)):=loc.subset vT
-  have oB:IsOpen B:=by
+  obtain ⟨T, oT, cT, loc, tU⟩ := precise_refinement_set hA U openU cover
+  obtain ⟨V, cV, oV, vT⟩ := exists_subset_iUnion_closure_subset hA oT
+    (fun x _ => loc.point_finite x) cT
+  let I := fun x : X => {i : ι | x ∈ closure (V i)}
+  let B : Set X := {x | ∀ i ∈ I x, ∀ j ∈ I x, F i =ᶠ[𝓝 x] F j}
+  have locV : LocallyFinite (fun i => closure (V i)) := loc.subset vT
+  have oB : IsOpen B := by
     apply isOpen_iff_mem_nhds.2
     intro x xb
-    have fin:(I x).Finite:=locV.point_finite x
-    have eqn:∀ᶠ y in 𝓝 x,∀i∈I x,∀j∈I x,F i=ᶠ[𝓝 y] F j:=
-      (eventually_all_finite fin).2 fun i ix=>(eventually_all_finite fin).2 fun j jx=>(xb i ix j jx).eventually_nhds
-    have state:∀ᶠ y in 𝓝 x,I y⊆ I x:=locV.eventually_subset (fun _=>isClosed_closure) x
-    filter_upwards [eqn,state] with y e incl
-    exact fun i hi j hj=>e i (incl hi) j (incl hj)
-  have aB:A⊆B:=fun x xa i xi j xj=>coherent x xa i (tU i (vT i xi)) j (tU j (vT j xj))
-  let N:=B∩⋃i,V i
-  let f:X→Y:=fun x=>if h:∃i,x∈V i then F (Classical.choose h) x else Classical.choice inferInstance
-  have gl {i:ι} {x:X} (xb:x∈B) (xi:x∈V i): f=ᶠ[𝓝 x] F i :=by
-    filter_upwards [oB.mem_nhds xb,(oV i).mem_nhds xi] with y hy yi
-    have ex:∃j,y∈V j:=⟨i,yi⟩
-    change (if h:∃j,y∈V j then F (Classical.choose h) y else Classical.choice inferInstance)=F i y
+    have fin : (I x).Finite := locV.point_finite x
+    have eqn : ∀ᶠ y in 𝓝 x, ∀ i ∈ I x, ∀ j ∈ I x, F i =ᶠ[𝓝 y] F j :=
+      (eventually_all_finite fin).2 fun i ix =>
+        (eventually_all_finite fin).2 fun j jx => (xb i ix j jx).eventually_nhds
+    have state : ∀ᶠ y in 𝓝 x, I y ⊆ I x := locV.eventually_subset (fun _ => isClosed_closure) x
+    filter_upwards [eqn, state] with y e incl
+    exact fun i hi j hj => e i (incl hi) j (incl hj)
+  have aB : A ⊆ B := fun x xa i xi j xj =>
+    coherent x xa i (tU i (vT i xi)) j (tU j (vT j xj))
+  let N := B ∩ ⋃ i, V i
+  let f : X → Y := fun x =>
+    if h : ∃ i, x ∈ V i then F (Classical.choose h) x else Classical.choice inferInstance
+  have gl {i : ι} {x : X} (xb : x ∈ B) (xi : x ∈ V i) : f =ᶠ[𝓝 x] F i := by
+    filter_upwards [oB.mem_nhds xb, (oV i).mem_nhds xi] with y hy yi
+    have ex : ∃ j, y ∈ V j := ⟨i, yi⟩
+    change (if h : ∃ j, y ∈ V j then F (Classical.choose h) y else Classical.choice inferInstance) = F i y
     rw [dite_eq_left ex]
-    exact (show F (Classical.choose ex)=ᶠ[𝓝 y] F i from hy _ (subset_closure (Classical.choose_spec ex)) i (subset_closure yi)).self_of_nhds
-  refine ⟨N,f,oB.inter (isOpen_iUnion oV),fun x xa=>⟨aB xa,cV xa⟩,?_,?_⟩
+    exact (show F (Classical.choose ex) =ᶠ[𝓝 y] F i from
+      hy _ (subset_closure (Classical.choose_spec ex)) i (subset_closure yi)).self_of_nhds
+  refine ⟨N, f, oB.inter (isOpen_iUnion oV), fun x xa => ⟨aB xa, cV xa⟩, ?_, ?_⟩
   · intro x hx
-    obtain ⟨i,hi⟩:=mem_iUnion.1 hx.2
-    exact ⟨i,tU i (vT i (subset_closure hi)),gl hx.1 hi⟩
+    obtain ⟨i, hi⟩ := mem_iUnion.1 hx.2
+    exact ⟨i, tU i (vT i (subset_closure hi)), gl hx.1 hi⟩
   · intro x xa i xi
-    obtain ⟨j,xj⟩:=mem_iUnion.1 (cV xa)
+    obtain ⟨j, xj⟩ := mem_iUnion.1 (cV xa)
     exact (gl (aB xa) xj).trans (coherent x xa j (tU j (vT j (subset_closure xj))) i xi)
 
 end
@@ -130,12 +135,7 @@ theorem glue_near_locally_closed {X Y ι : Type*}
     exact transfer ⟨x,sub hx⟩ i (gAll ⟨x,sub hx⟩ hx i hi)
 
 section
-variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-
-/-- The set of points where two maps agree as germs is always open. -/
-private theorem germAgreementOpen (f g : X → Z) :
-    IsOpen {x : X | f =ᶠ[𝓝 x] g} :=
-  isOpen_iff_mem_nhds.2 fun _ h => h.eventually_nhds
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- Two maps inverse as germs along the two whole markings become genuine
 mutually inverse maps between open neighborhoods of the entire markings.
@@ -148,8 +148,8 @@ theorem inverse_germs_near_sets {A U : Set X} {B V : Set Y} (f : X → Y) (g : Y
       e.target ⊆ V ∧ (e : X → Y) = f ∧ (e.symm : Y → X) = g := by
   let P : Set X := U ∩ {x | g ∘ f =ᶠ[𝓝 x] id}
   let Q : Set Y := V ∩ {y | f ∘ g =ᶠ[𝓝 y] id}
-  have op : IsOpen P := oU.inter (germAgreementOpen _ _)
-  have oq : IsOpen Q := oV.inter (germAgreementOpen _ _)
+  have op : IsOpen P := oU.inter isOpen_setOfPred_eventually_nhds
+  have oq : IsOpen Q := oV.inter isOpen_setOfPred_eventually_nhds
   have src : IsOpen (P ∩ f ⁻¹' Q) := (cf.mono (fun _ h => h.1)).isOpen_inter_preimage op oq
   have tgt : IsOpen (Q ∩ g ⁻¹' P) := (cg.mono (fun _ h => h.1)).isOpen_inter_preimage oq op
   let e : OpenPartialHomeomorph X Y :=

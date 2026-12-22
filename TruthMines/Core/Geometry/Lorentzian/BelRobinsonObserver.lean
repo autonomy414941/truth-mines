@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonMultilinear
+public import TruthMines.Core.Geometry.Lorentzian.CausalCone
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -35,35 +36,6 @@ variable [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners �
 variable [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 variable (g : LorentzianMetric I M) {x : M}
 local notation "V" => TangentSpace I x
-
-omit [FiniteDimensional ℝ E] in
-/-- A nonzero vector perpendicular to a timelike direction is spacelike. -/
-theorem positive_perpendicular {t u : V} (ht : g.form x t t < 0)
-    (hu : u ≠ 0) (horth : g.form x t u = 0) :
-    0 < g.form x u u := by
-  obtain ⟨a, _, ha⟩ := g.index_one x
-  have ht0 : t ≠ 0 := by
-    intro hz
-    simp [hz] at ht
-  have hta : g.form x a t ≠ 0 := fun hz ↦ (not_lt_of_gt ht) (ha t hz ht0)
-  let c := g.form x a u / g.form x a t
-  have hc : c * g.form x a t = g.form x a u := div_mul_cancel₀ _ hta
-  let w : V := u - c • t
-  have haw : g.form x a w = 0 := by
-    simp [w, smul_eq_mul, hc]
-  have htw : g.form x t w = -(c * g.form x t t) := by simp [w, horth, smul_eq_mul]
-  have hw : w ≠ 0 := by
-    intro hw0
-    rw [hw0, map_zero, eq_comm, neg_eq_zero] at htw
-    have hc0 := (mul_eq_zero.mp htw).resolve_right ht.ne
-    exact hu (by simpa [w, hc0] using hw0)
-  have hww : g.form x w w = g.form x u u + c^2 * g.form x t t := by
-    simp [w, smul_eq_mul, horth, g.symmetric x u t]
-    ring
-  have hpos := ha w haw hw
-  rw [hww] at hpos
-  have hsmall := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg c) ht.le
-  linarith
 
 omit [FiniteDimensional ℝ E] in
 private theorem observer_pos {t v : V} (ht : g.form x t t = -1) (hv : v ≠ 0) :

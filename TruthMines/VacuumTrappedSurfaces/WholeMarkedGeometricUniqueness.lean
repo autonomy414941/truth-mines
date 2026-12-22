@@ -124,7 +124,7 @@ theorem marked_vacuum_developments_isometric_near_initial_surface
   intro F fm Fiso Fmark
   let U : Set M := (E.source ∩ F.source) ∩ {x | (E : M → N) =ᶠ[𝓝 x] (F : M → N)}
   have oeq : IsOpen {x | (E : M → N) =ᶠ[𝓝 x] (F : M → N)} :=
-    isOpen_iff_mem_nhds.2 fun _ h => h.eventually_nhds
+    isOpen_setOfPred_eventually_nhds
   refine ⟨U, (E.open_source.inter F.open_source).inter oeq, ?_, inter_subset_left, ?_⟩
   · rintro _ ⟨s, rfl⟩
     have pp := mem_range_self s (f := m.map)

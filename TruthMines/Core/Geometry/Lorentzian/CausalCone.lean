@@ -1,8 +1,6 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.Basic
-public import TruthMines.Core.Geometry.Lorentzian.TimelikeFrame
-public import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -16,11 +14,45 @@ sign convention: timelike vectors have negative square.
 -/
 @[expose] public section
 open scoped Manifold ContDiff
-namespace TruthMines.Core.Geometry.Lorentzian.LorentzianMetric
+namespace TruthMines.Core.Geometry.Lorentzian
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] {x : M}
 local notation "V" => TangentSpace I x
+
+namespace ObserverFrame
+
+/-- A nonzero vector perpendicular to a timelike direction is spacelike. -/
+theorem positive_perpendicular (g : LorentzianMetric I M) {t u : V} (ht : g.form x t t < 0)
+    (hu : u ≠ 0) (horth : g.form x t u = 0) :
+    0 < g.form x u u := by
+  obtain ⟨a, _, ha⟩ := g.index_one x
+  have ht0 : t ≠ 0 := by
+    intro hz
+    simp [hz] at ht
+  have hta : g.form x a t ≠ 0 := fun hz ↦ (not_lt_of_gt ht) (ha t hz ht0)
+  let c := g.form x a u / g.form x a t
+  have hc : c * g.form x a t = g.form x a u := div_mul_cancel₀ _ hta
+  let w : V := u - c • t
+  have haw : g.form x a w = 0 := by
+    simp [w, smul_eq_mul, hc]
+  have htw : g.form x t w = -(c * g.form x t t) := by simp [w, horth, smul_eq_mul]
+  have hw : w ≠ 0 := by
+    intro hw0
+    rw [hw0, map_zero, eq_comm, neg_eq_zero] at htw
+    have hc0 := (mul_eq_zero.mp htw).resolve_right ht.ne
+    exact hu (by simpa [w, hc0] using hw0)
+  have hww : g.form x w w = g.form x u u + c^2 * g.form x t t := by
+    simp [w, smul_eq_mul, horth, g.symmetric x u t]
+    ring
+  have hpos := ha w haw hw
+  rw [hww] at hpos
+  have hsmall := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg c) ht.le
+  linarith
+
+end ObserverFrame
+
+namespace LorentzianMetric
 
 /-- The closed causal cone selected by a timelike reference vector on the same tangent fibre.
 The zero vector is included. -/
@@ -44,10 +76,9 @@ theorem FutureCausalAt.timelike_perturbation (g : LorentzianMetric I M) {t v : V
   simp [ht, smul_eq_mul]
   linarith [hv.2]
 
-/-- Closed future causal vectors have nonpositive pairing. The spatial
-positivity hypothesis is automatic for a timelike observer. -/
+/-- Closed future causal vectors selected by the same timelike observer have nonpositive pairing. -/
 theorem future_pair_nonpos (g : LorentzianMetric I M) {t u v : V}
-    (hspatial : ∀ y : V, g.form x t y = 0 → y ≠ 0 → 0 < g.form x y y)
+    (ht : g.form x t t < 0)
     (hu : g.FutureCausalAt t u) (hv : g.FutureCausalAt t v) :
     g.form x u v ≤ 0 := by
   by_cases hu0 : u = 0
@@ -57,9 +88,9 @@ theorem future_pair_nonpos (g : LorentzianMetric I M) {t u v : V}
   let a := -g.form x t u
   let b := -g.form x t v
   have ha : 0 < a := neg_pos.mpr (lt_of_le_of_ne hu.2
-    fun hl ↦ (not_lt_of_ge hu.1) (hspatial u hl hu0))
+    fun hl ↦ (not_lt_of_ge hu.1) (ObserverFrame.positive_perpendicular g ht hu0 hl))
   have hb : 0 < b := neg_pos.mpr (lt_of_le_of_ne hv.2
-    fun hl ↦ (not_lt_of_ge hv.1) (hspatial v hl hv0))
+    fun hl ↦ (not_lt_of_ge hv.1) (ObserverFrame.positive_perpendicular g ht hv0 hl))
   let y := b • u - a • v
   have hy : g.form x t y = 0 := by
     simp [y, a, b, smul_eq_mul]
@@ -67,7 +98,7 @@ theorem future_pair_nonpos (g : LorentzianMetric I M) {t u v : V}
   have hz : 0 ≤ g.form x y y := by
     by_cases h0 : y = 0
     · simp [h0]
-    · exact (hspatial y hy h0).le
+    · exact (ObserverFrame.positive_perpendicular g ht h0 hy).le
   have hformula : g.form x y y =
       b ^ 2 * g.form x u u + a ^ 2 * g.form x v v - (2 * a * b) * g.form x u v := by
     simp [y, smul_eq_mul, g.symmetric x v u]
@@ -79,32 +110,13 @@ theorem future_pair_nonpos (g : LorentzianMetric I M) {t u v : V}
   have hmix : 0 < (2 * a * b) * g.form x u v := mul_pos (by positivity) hpos
   linarith only [hz, hleft, hright, hmix]
 
-variable [FiniteDimensional ℝ E]
-
-/-- The orthogonal complement of any timelike tangent vector is positive
-definite. This applies the general inertia theorem to the metric's own
-codimension-one positive hyperplane. -/
-theorem positive_on_orthogonal (g : LorentzianMetric I M) {u : V}
-    (ut : g.form x u u < 0) (v : V) (ort : g.form x u v = 0) (nz : v ≠ 0) :
-    0 < g.form x v v := by
-  obtain ⟨e,unit,pos⟩ := g.index_one x
-  let L : Module.Dual ℝ V := (g.form x e).toLinearMap
-  have nonzero : L ≠ 0 := by
-    intro eq
-    have z : L e = 0 := by rw [eq]; rfl
-    exact (by norm_num : (-1 : ℝ) ≠ 0) (unit.symm.trans z)
-  have dim := (Module.Dual.finrank_ker_add_one_of_ne_zero nonzero).symm
-  apply Inertia.positive_on_timelike_orthogonal (g.form x).toBilinForm ⟨g.symmetric x⟩
-    (LinearMap.ker L).subtype dim _ ut v ort nz
-  intro w hw
-  exact pos w.1 w.2 (fun eq => hw (Subtype.ext eq))
-
 /-- A nonzero future causal vector pairs strictly negatively with every
 future timelike observer. -/
 theorem pair_neg_of_future (g : LorentzianMetric I M) {t u v : V}
     (tt : g.form x t t < 0) (ut : g.form x u u < 0) (tu : g.form x t u < 0)
     (hv : g.FutureCausalAt t v) (nz : v ≠ 0) : g.form x u v < 0 :=
-  lt_of_le_of_ne (g.future_pair_nonpos (g.positive_on_orthogonal tt) ⟨ut.le,tu.le⟩ hv)
-    (fun zero => (g.positive_on_orthogonal ut v zero nz).not_ge hv.1)
+  lt_of_le_of_ne (g.future_pair_nonpos tt ⟨ut.le,tu.le⟩ hv)
+    (fun zero => (ObserverFrame.positive_perpendicular g ut nz zero).not_ge hv.1)
 
-end TruthMines.Core.Geometry.Lorentzian.LorentzianMetric
+end LorentzianMetric
+end TruthMines.Core.Geometry.Lorentzian
