@@ -1,3 +1,4 @@
+import TruthMines.Core.Analysis.CompactTests
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
@@ -19,8 +20,8 @@ on `Plane := ℝ × ℝ`, and `InnerProductSpace.Laplacian` on `EuclideanSpace �
 integration-by-parts and nonlinear power calculus needed for Sections 2–4 of
 `papers/dirichlet-eigenvalue-ratio-bounds/main.tex`:
 
-* 2D Fubini + 1D Fundamental Theorem of Calculus proving `∫ p, fderiv ℝ φ p v = 0` for every
-  compactly supported `C¹` test function `φ` and direction `v : ℝ × ℝ`,
+* The shared Core directional integration-by-parts theorem on product Haar volume, including
+  `∫ p, fderiv ℝ φ p v = 0` for every compactly supported `C¹` test and direction `v : ℝ × ℝ`,
 * Equivalence with Mathlib's `Laplacian` (`Δ`) on `EuclideanSpace ℝ (Fin 2)` and Green's first
   identity `∫ ∇u · ∇φ = ∫ (-Δu) φ` for `C²` functions against `C¹_c(Ω)` test functions,
 * Concrete Sobolev closures `MemH1Zero Ω u du` ($H^1_0(\Omega)$) and `MemW11Zero Ω F dF`
@@ -125,7 +126,7 @@ lemma fderiv_eq_euclidDot_planeGrad (φ : Plane → ℝ) (p v : Plane) :
 /-- A function `φ : Plane → ℝ` belongs to $C^1_c(\Omega)$ when it is `C¹` on `ℝ²`, compactly
 supported, and its topological support `tsupport φ` lies inside `Ω`. -/
 def IsTestFunction (Ω : Set Plane) (φ : Plane → ℝ) : Prop :=
-  ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ Ω
+  TruthMines.Core.Analysis.IsC1TestOn Ω φ
 
 lemma IsTestFunction.zero_outside {Ω : Set Plane} {φ : Plane → ℝ} (hφ : IsTestFunction Ω φ)
     {p : Plane} (hp : p ∉ Ω) :
@@ -143,137 +144,38 @@ lemma IsTestFunction.zero_outside {Ω : Set Plane} {φ : Plane → ℝ} (hφ : I
 
 lemma IsTestFunction.hasCompactSupport_fderiv {Ω : Set Plane} {φ : Plane → ℝ}
     (hφ : IsTestFunction Ω φ) (v : Plane) :
-    HasCompactSupport (fun p => fderiv ℝ φ p v) := by
-  refine HasCompactSupport.of_support_subset_isCompact hφ.2.1 (fun p hp => ?_)
-  rw [Function.mem_support] at hp
-  by_contra hnot
-  have hev : φ =ᶠ[𝓝 p] 0 := by
-    filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnot] with q hq
-    exact image_eq_zero_of_notMem_tsupport hq
-  have hfd : fderiv ℝ φ p = 0 := by
-    rw [hev.fderiv_eq]
-    simp
-  exact hp (by simp [hfd])
+    HasCompactSupport (fun p => fderiv ℝ φ p v) :=
+  hφ.2.1.fderiv_apply ℝ v
 
 lemma IsTestFunction.continuous_fderiv_apply {Ω : Set Plane} {φ : Plane → ℝ}
     (hφ : IsTestFunction Ω φ) (v : Plane) :
     Continuous (fun p => fderiv ℝ φ p v) :=
-  (hφ.1.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  TruthMines.Core.Analysis.IsC1TestOn.continuous_fderiv_apply hφ v
 
 lemma IsTestFunction.integrable {Ω : Set Plane} {φ : Plane → ℝ} (hφ : IsTestFunction Ω φ) :
     Integrable φ :=
-  hφ.1.continuous.integrable_of_hasCompactSupport hφ.2.1
+  TruthMines.Core.Analysis.IsC1TestOn.integrable hφ
 
 lemma IsTestFunction.integrable_fderiv {Ω : Set Plane} {φ : Plane → ℝ}
     (hφ : IsTestFunction Ω φ) (v : Plane) :
     Integrable (fun p => fderiv ℝ φ p v) :=
-  (hφ.continuous_fderiv_apply v).integrable_of_hasCompactSupport (hφ.hasCompactSupport_fderiv v)
+  TruthMines.Core.Analysis.IsC1TestOn.integrable_fderiv hφ v
 
 lemma IsTestFunction.integrable_sq {Ω : Set Plane} {φ : Plane → ℝ} (hφ : IsTestFunction Ω φ) :
-    Integrable (fun p => (φ p) ^ 2) := by
-  refine (hφ.1.continuous.pow 2).integrable_of_hasCompactSupport ?_
-  refine HasCompactSupport.of_support_subset_isCompact hφ.2.1 (fun p hp => subset_tsupport φ ?_)
-  rw [Function.mem_support] at hp ⊢
-  intro h0
-  exact hp (by simp [h0])
+    Integrable (fun p => (φ p) ^ 2) :=
+  TruthMines.Core.Analysis.IsC1TestOn.integrable_sq hφ
 
 lemma IsTestFunction.integrable_fderiv_sq {Ω : Set Plane} {φ : Plane → ℝ}
     (hφ : IsTestFunction Ω φ) (v : Plane) :
-    Integrable (fun p => (fderiv ℝ φ p v) ^ 2) := by
-  refine ((hφ.continuous_fderiv_apply v).pow 2).integrable_of_hasCompactSupport ?_
-  refine HasCompactSupport.of_support_subset_isCompact (hφ.hasCompactSupport_fderiv v)
-    (fun p hp => subset_tsupport _ ?_)
-  rw [Function.mem_support] at hp ⊢
-  intro h0
-  exact hp (by simp [h0])
+    Integrable (fun p => (fderiv ℝ φ p v) ^ 2) :=
+  TruthMines.Core.Analysis.IsC1TestOn.integrable_fderiv_sq hφ v
 
-/-- 2D Fubini + 1D Fundamental Theorem of Calculus: for every $C^1_c(\Omega)$ test function `φ`
+/-- Directional cancellation for planar tests: for every $C^1_c(\Omega)$ test function `φ`
 and every direction `v ∈ ℝ²`, `∫ p : ℝ × ℝ, fderiv ℝ φ p v = 0`. -/
 theorem IsTestFunction.integral_fderiv_eq_zero {Ω : Set Plane} {φ : Plane → ℝ}
     (hφ : IsTestFunction Ω φ) (v : Plane) :
-    ∫ p : Plane, fderiv ℝ φ p v = 0 := by
-  obtain ⟨R, hR⟩ := Metric.isBounded_iff_subset_closedBall (0 : Plane) |>.mp hφ.2.1.isBounded
-  have slice_cs_left {ψ : Plane → ℝ} (hcs : HasCompactSupport ψ)
-      (hsub : tsupport ψ ⊆ Metric.closedBall 0 R) (y : ℝ) :
-      HasCompactSupport (fun x : ℝ => ψ (x, y)) := by
-    refine HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := -R) (b := R))
-      (fun x hx => ?_)
-    have hmem : (x, y) ∈ Metric.closedBall (0 : Plane) R :=
-      hsub (subset_tsupport ψ (by simpa [Function.mem_support] using hx))
-    rw [Metric.mem_closedBall, Prod.dist_eq, Prod.fst_zero, dist_zero_right,
-      Real.norm_eq_abs] at hmem
-    exact abs_le.mp ((le_max_left _ _).trans hmem)
-  have slice_cs_right {ψ : Plane → ℝ} (hcs : HasCompactSupport ψ)
-      (hsub : tsupport ψ ⊆ Metric.closedBall 0 R) (x : ℝ) :
-      HasCompactSupport (fun y : ℝ => ψ (x, y)) := by
-    refine HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := -R) (b := R))
-      (fun y hy => ?_)
-    have hmem : (x, y) ∈ Metric.closedBall (0 : Plane) R :=
-      hsub (subset_tsupport ψ (by simpa [Function.mem_support] using hy))
-    rw [Metric.mem_closedBall, Prod.dist_eq, Prod.snd_zero, dist_zero_right,
-      Real.norm_eq_abs] at hmem
-    exact abs_le.mp ((le_max_right _ _).trans hmem)
-  have hsub_fd (w : Plane) : tsupport (fun p => fderiv ℝ φ p w) ⊆ Metric.closedBall 0 R := by
-    refine (closure_minimal (fun p hp => ?_) (isClosed_tsupport φ)).trans hR
-    rw [Function.mem_support] at hp
-    by_contra hnot
-    have hev : φ =ᶠ[𝓝 p] 0 := by
-      filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnot] with q hq
-      exact image_eq_zero_of_notMem_tsupport hq
-    have hfd : fderiv ℝ φ p = 0 := by rw [hev.fderiv_eq]; simp
-    exact hp (by simp [hfd])
-  have h10 : ∫ p : Plane, fderiv ℝ φ p (1, 0) = 0 := by
-    change (∫ p : ℝ × ℝ, fderiv ℝ φ p (1, 0) ∂(volume.prod volume)) = 0
-    rw [MeasureTheory.integral_prod_symm _ (hφ.integrable_fderiv (1, 0))]
-    have slice_zero (y : ℝ) : ∫ x : ℝ, fderiv ℝ φ (x, y) (1, 0) = 0 := by
-      have hcs_g := slice_cs_left hφ.2.1 hR y
-      have hcs_dg := slice_cs_left (hφ.hasCompactSupport_fderiv (1, 0)) (hsub_fd (1, 0)) y
-      have hcont_g : Continuous (fun x : ℝ => φ (x, y)) :=
-        hφ.1.continuous.comp (Continuous.prodMk_left y)
-      have hcont_dg : Continuous (fun x : ℝ => fderiv ℝ φ (x, y) (1, 0)) :=
-        (hφ.continuous_fderiv_apply (1, 0)).comp (Continuous.prodMk_left y)
-      have hderiv : ∀ x : ℝ, HasDerivAt (fun t : ℝ => φ (t, y)) (fderiv ℝ φ (x, y) (1, 0)) x := by
-        intro x
-        have hfd : HasFDerivAt φ (fderiv ℝ φ (x, y)) (x, y) :=
-          (hφ.1.differentiable one_ne_zero (x, y)).hasFDerivAt
-        have hmk : HasDerivAt (fun t : ℝ => (t, y)) (1, 0) x :=
-          (hasDerivAt_id x).prodMk (hasDerivAt_const x y)
-        exact hfd.comp_hasDerivAt x hmk
-      exact integral_eq_zero_of_hasDerivAt_of_integrable hderiv
-        (hcont_dg.integrable_of_hasCompactSupport hcs_dg)
-        (hcont_g.integrable_of_hasCompactSupport hcs_g)
-    simp [slice_zero]
-  have h01 : ∫ p : Plane, fderiv ℝ φ p (0, 1) = 0 := by
-    change (∫ p : ℝ × ℝ, fderiv ℝ φ p (0, 1) ∂(volume.prod volume)) = 0
-    rw [MeasureTheory.integral_prod _ (hφ.integrable_fderiv (0, 1))]
-    have slice_zero (x : ℝ) : ∫ y : ℝ, fderiv ℝ φ (x, y) (0, 1) = 0 := by
-      have hcs_g := slice_cs_right hφ.2.1 hR x
-      have hcs_dg := slice_cs_right (hφ.hasCompactSupport_fderiv (0, 1)) (hsub_fd (0, 1)) x
-      have hcont_g : Continuous (fun y : ℝ => φ (x, y)) :=
-        hφ.1.continuous.comp (Continuous.prodMk_right x)
-      have hcont_dg : Continuous (fun y : ℝ => fderiv ℝ φ (x, y) (0, 1)) :=
-        (hφ.continuous_fderiv_apply (0, 1)).comp (Continuous.prodMk_right x)
-      have hderiv : ∀ y : ℝ, HasDerivAt (fun t : ℝ => φ (x, t)) (fderiv ℝ φ (x, y) (0, 1)) y := by
-        intro y
-        have hfd : HasFDerivAt φ (fderiv ℝ φ (x, y)) (x, y) :=
-          (hφ.1.differentiable one_ne_zero (x, y)).hasFDerivAt
-        have hmk : HasDerivAt (fun t : ℝ => (x, t)) (0, 1) y :=
-          (hasDerivAt_const y x).prodMk (hasDerivAt_id y)
-        exact hfd.comp_hasDerivAt y hmk
-      exact integral_eq_zero_of_hasDerivAt_of_integrable hderiv
-        (hcont_dg.integrable_of_hasCompactSupport hcs_dg)
-        (hcont_g.integrable_of_hasCompactSupport hcs_g)
-    simp [slice_zero]
-  have hdecomp :
-      (fun p : Plane => fderiv ℝ φ p v) =
-        fun p : Plane => v.1 * fderiv ℝ φ p (1, 0) + v.2 * fderiv ℝ φ p (0, 1) := by
-    ext p
-    rw [fderiv_eq_euclidDot_planeGrad]
-    rfl
-  rw [hdecomp, integral_add ((hφ.integrable_fderiv (1, 0)).const_mul v.1)
-    ((hφ.integrable_fderiv (0, 1)).const_mul v.2),
-    integral_const_mul, integral_const_mul, h10, h01]
-  ring
+    ∫ p : Plane, fderiv ℝ φ p v = 0 :=
+  TruthMines.Core.Analysis.IsC1TestOn.integral_fderiv_eq_zero (μ := ((volume : Measure ℝ).prod (volume : Measure ℝ))) hφ v
 
 /-! ### Bridge to Mathlib's `Laplacian` and Green's first identity -/
 
@@ -362,23 +264,13 @@ theorem greens_first_identity_testFunction {Ω : Set Plane} {u φ : Plane → �
     have h2 : (1 : WithTop ℕ∞) + 1 = 2 := by norm_num
     exact hu.fderiv_right (m := 1) (by simp [h2])
   have axis_ibp (v : Plane) :
-      ∫ p : Plane, fderiv ℝ u p v * fderiv ℝ φ p v +
-        (fderiv ℝ (fun q => fderiv ℝ u q v) p v) * φ p = 0 := by
+      (∫ p : Plane, fderiv ℝ u p v * fderiv ℝ φ p v) +
+        (∫ p : Plane, (fderiv ℝ (fun q => fderiv ℝ u q v) p v) * φ p) = 0 := by
     let g : Plane → ℝ := fun q => fderiv ℝ u q v
     have hg : ContDiff ℝ 1 g := (ContinuousLinearMap.apply ℝ ℝ v).contDiff.comp hfd_c1
-    have htest : IsTestFunction Ω (fun p => g p * φ p) := by
-      refine ⟨hg.mul hφ.1, hφ.2.1.mul_left, ?_⟩
-      exact tsupport_mul_subset_right.trans hφ.2.2
-    have hzero := htest.integral_fderiv_eq_zero v
-    have hprod (p : Plane) :
-        fderiv ℝ (fun q => g q * φ q) p v =
-          g p * fderiv ℝ φ p v + fderiv ℝ g p v * φ p := by
-      have hdg : DifferentiableAt ℝ g p := hg.differentiable one_ne_zero p
-      have hdφ : DifferentiableAt ℝ φ p := hφ.1.differentiable one_ne_zero p
-      change fderiv ℝ (g * φ) p v = _
-      rw [fderiv_mul hdg hdφ]
-      simp [smul_eq_mul]; ring
-    simpa [g, hprod] using hzero
+    exact eq_neg_iff_add_eq_zero.mp
+      (TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+        (μ := ((volume : Measure ℝ).prod (volume : Measure ℝ))) hφ hg v)
   have hx := axis_ibp (1, 0)
   have hy := axis_ibp (0, 1)
   have hcg10 : ContDiff ℝ 1 (fun q => fderiv ℝ u q (1, 0)) :=
@@ -399,8 +291,6 @@ theorem greens_first_identity_testFunction {Ω : Set Plane} {u φ : Plane → �
       Integrable (fun p => fderiv ℝ (fun q => fderiv ℝ u q (0, 1)) p (0, 1) * φ p) :=
     (((hcg01.continuous_fderiv one_ne_zero).clm_apply continuous_const).mul
       hφ.1.continuous).integrable_of_hasCompactSupport (hφ.2.1.mul_left)
-  rw [integral_add hint_g10 hint_l10] at hx
-  rw [integral_add hint_g01 hint_l01] at hy
   have hgrad_eq :
       (fun p : Plane => euclidDot (planeGrad u p) (planeGrad φ p)) =
         fun p : Plane =>
@@ -634,10 +524,6 @@ theorem MemW11Zero.integral_affine_mul_dirDeriv {Ω : Set Plane} (hbdd : Bornolo
   have hstep (n : ℕ) :
       ∫ p : Plane, ℓ p * euclidDot v (planeGrad (ψ n) p) =
         -euclidDot e v * ∫ p : Plane, ψ n p := by
-    have htest : IsTestFunction Ω (fun p => ℓ p * ψ n p) := by
-      refine ⟨hcont_ℓ.mul (hψ n).1, (hψ n).2.1.mul_left, ?_⟩
-      exact tsupport_mul_subset_right.trans (hψ n).2.2
-    have h0 := htest.integral_fderiv_eq_zero v
     have hfd_ℓ (p : Plane) : fderiv ℝ ℓ p v = euclidDot e v := by
       have hd1 : HasFDerivAt (fun q : Plane => e.1 * q.1) (e.1 • ContinuousLinearMap.fst ℝ ℝ ℝ) p :=
         (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.const_mul e.1
@@ -648,25 +534,12 @@ theorem MemW11Zero.integral_affine_mul_dirDeriv {Ω : Set Plane} (hbdd : Bornolo
         simpa [ℓ, euclidDot] using (hd1.add hd2).sub_const c₀
       rw [hd.fderiv]
       simp [euclidDot, smul_eq_mul]
-    have hprod (p : Plane) :
-        fderiv ℝ (fun q => ℓ q * ψ n q) p v =
-          euclidDot e v * ψ n p + ℓ p * euclidDot v (planeGrad (ψ n) p) := by
-      have hdℓ : DifferentiableAt ℝ ℓ p := hcont_ℓ.differentiable one_ne_zero p
-      have hdψ : DifferentiableAt ℝ (ψ n) p := (hψ n).1.differentiable one_ne_zero p
-      change fderiv ℝ (ℓ * ψ n) p v = _
-      rw [fderiv_mul hdℓ hdψ]
-      simp only [add_apply, smul_apply, smul_eq_mul, hfd_ℓ p, fderiv_eq_euclidDot_planeGrad]
-      ring
-    have hint1 : Integrable (fun p => euclidDot e v * ψ n p) :=
-      (hψ n).integrable.const_mul (euclidDot e v)
-    have hint2 : Integrable (fun p => ℓ p * euclidDot v (planeGrad (ψ n) p)) := by
-      have hraw : Integrable (fun p => ℓ p * fderiv ℝ (ψ n) p v) :=
-        (hcont_ℓ.continuous.mul ((hψ n).continuous_fderiv_apply v)).integrable_of_hasCompactSupport
-          (((hψ n).hasCompactSupport_fderiv v).mul_left)
-      exact hraw.congr (ae_of_all _ (fun p => by dsimp only; rw [fderiv_eq_euclidDot_planeGrad]))
-    simp_rw [hprod] at h0
-    rw [integral_add hint1 hint2, integral_const_mul] at h0
-    linarith
+    have h := TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+      (μ := ((volume : Measure ℝ).prod (volume : Measure ℝ))) (hψ n) hcont_ℓ v
+    change (∫ p : Plane, ℓ p * fderiv ℝ (ψ n) p v) =
+      -(∫ p : Plane, fderiv ℝ ℓ p v * ψ n p) at h
+    simp_rw [hfd_ℓ] at h
+    simpa only [fderiv_eq_euclidDot_planeGrad, integral_const_mul, neg_mul] using h
   have hlim_rhs :
       Tendsto (fun n => -euclidDot e v * ∫ p : Plane, ψ n p) atTop
         (𝓝 (-euclidDot e v * ∫ p : Plane, F p)) := by

@@ -10,37 +10,16 @@ namespace TruthMines.FanSubfieldObstruction.NrcSplitInputs
 
 open GlynnSplitInputs
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
-theorem cert10035x01234 : NrcFullRankCert row10035 row01234 basis10035x01234 combine10035x01234 inverse10035x01234 left10035x01234 right10035x01234 splitRank10035x01234 bezout10035x01234 bezoutProd10035x01234 poly10035x01234 := by
-  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, by decide, ?_, ?_⟩, ?_, ?_⟩
-  · exact basisEncoding10035x01234
-  · check_rows
-  · check_rows
-  · check_rows
-  · check_rows
-  · decide +kernel
-  · check_rows
-  · check_rows
-  · decide +kernel
-  · decide +kernel
+theorem cert10035x01234 : NrcFullRankCert row10035 row01234 basis10035x01234 combine10035x01234 inverse10035x01234 left10035x01234 right10035x01234 splitRank10035x01234 bezout10035x01234 bezoutProd10035x01234 poly10035x01234 :=
+  NrcFullRankCert.of_check heightCheck10035.wide_eq heightCheck01234.wide_eq basisEncoding10035x01234
+    rfl rfl rfl rfl rfl (by decide) rfl rfl rfl rfl
 
 theorem repRigid10035x01234 : NrcRepRigid 34993 28602 :=
   nrc_fullRank_rigidity heightCheck10035 heightCheck01234 cert10035x01234
 
-theorem cert10035x01332 : NrcFullRankCert row10035 row01332 basis10035x01332 combine10035x01332 inverse10035x01332 left10035x01332 right10035x01332 splitRank10035x01332 bezout10035x01332 bezoutProd10035x01332 poly10035x01332 := by
-  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, by decide, ?_, ?_⟩, ?_, ?_⟩
-  · exact basisEncoding10035x01332
-  · check_rows
-  · check_rows
-  · check_rows
-  · check_rows
-  · decide +kernel
-  · check_rows
-  · check_rows
-  · decide +kernel
-  · decide +kernel
+theorem cert10035x01332 : NrcFullRankCert row10035 row01332 basis10035x01332 combine10035x01332 inverse10035x01332 left10035x01332 right10035x01332 splitRank10035x01332 bezout10035x01332 bezoutProd10035x01332 poly10035x01332 :=
+  NrcFullRankCert.of_check heightCheck10035.wide_eq heightCheck01332.wide_eq basisEncoding10035x01332
+    rfl rfl rfl rfl rfl (by decide) rfl rfl rfl rfl
 
 theorem repRigid10035x01332 : NrcRepRigid 34993 15561 :=
   nrc_fullRank_rigidity heightCheck10035 heightCheck01332 cert10035x01332

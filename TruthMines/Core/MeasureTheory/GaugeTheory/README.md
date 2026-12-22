@@ -1,0 +1,60 @@
+# Shared lattice gauge foundations
+
+[`SUNHaar.lean`](SUNHaar.lean) is the existing compact `SU(N)` group and
+normalized bi-invariant probability Haar construction from the 4D
+plaquette-correlation formalization. It uses Mathlib's
+`Matrix.specialUnitaryGroup`, `entry_norm_bound_of_unitary`, and
+`Measure.haarMeasure` normalized on the whole group. The standard Mathlib
+Borel instances supply measurability of multiplication and inversion.
+Mathlib's left-invariance instances for right-translation and inversion
+pushforwards, together with uniqueness at total mass one, give the remaining
+invariances without repeating their pushforward proofs.
+
+Both the periodic 4D plaquette-correlation and the `SU(3)` Griffiths
+packages use this same implementation. The latter takes
+`sunHaar 3`; the previous specialized construction was definitionally
+equal to that specialization.
+
+[`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
+periodic geometry, Wilson action, and real and complex expectations.
+[`FiniteVolumeWilsonMeasure.lean`](FiniteVolumeWilsonMeasure.lean) contains
+the existing normalized density, probability measure, and real and complex
+integral comparisons, using the same Bochner argument. The SU(3) Griffiths model uses the constant-side-length
+specialization. The periodic infinite-volume lift stays with the original
+plaquette package. Neither consolidation claims a new mass-gap or
+continuum result.
+
+[`TimeReflectionAction.lean`](TimeReflectionAction.lean) gives the existing
+site-plane time reflection, Wilson action invariance, and even-time half-torus
+split. Both reflection proofs use its single pair of dependent-product
+coordinate evaluations for the Mathlib measurable splitting equivalence.
+[`TimeShift.lean`](TimeShift.lean) contains the finite periodic Euclidean
+time translations and their measure and action invariance. The existing
+site-reflection positivity and semidefinite pairing are in
+[`OSReflectionPositivity.lean`](OSReflectionPositivity.lean), and are used by
+the plaquette package's physical Hilbert space and periodic Wilson limit.
+The site statement applies to closed positive-half observables; its Wilson
+coupling need not be nonnegative. The correlator-specific zero-slice and
+infinite-volume arguments remain in their original package.
+
+[`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) contains the
+existing link-plane reflection, crossing links, paired configurations,
+and Haar changes of variables. [`LinkReflectionAction.lean`](LinkReflectionAction.lean)
+splits the Wilson action and expresses the time-like crossing contribution
+in matrix entries. [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
+gives the original finite link-reflection positivity at even time extent
+`2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
+observables supported on the link-positive half. The finite shifted-Hankel
+corollaries and the actual infinite Wilson limit remain downstream.
+
+[`WilsonTransferKernel.lean`](WilsonTransferKernel.lean) proves compactness
+and positivity of the actual Wilson link kernel on finite product Haar L².
+[`WilsonPhysicalTransfer.lean`](WilsonPhysicalTransfer.lean) compresses it
+to the gauge-invariant Hilbert subspace on a finite spatial torus. The
+continuous transfer kernel integrates the original temporal vertex links
+against normalized Haar, and the operator is strictly positive at positive
+coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
+and temporal actions, the Haar-L² pullback, and the Gauss projection.
+A gauge-invariant continuous function represents a physical vector.
+This finite-volume statement gives neither a periodic trace identity nor
+a continuum mass-gap bound.

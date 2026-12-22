@@ -1,0 +1,163 @@
+# Elliptic arithmetic, modular symbols and Iwasawa theory
+
+Maintainer-approved Core foundation track: **elliptic-iwasawa**.
+No new open-problem result is claimed.
+
+## First interface: arithmetic descent
+
+- **ContinuousCohomology.lean** proves inflation–restriction on Mathlib's
+  native `continuousCohomology 1`, with its native induced maps. Its internal
+  comparison evaluates homogeneous cocycles at `(1, g)`, identifies boundaries,
+  and identifies the image with locally constant classes in abstract Mathlib
+  H¹. This lets the proof reuse Mathlib's abstract exact sequence without
+  exposing a separate continuous-cohomology model.
+- **GaloisPoints.lean** supplies the discrete coefficient module of
+  nonsingular Mathlib Weierstrass points over the algebraic numbers,
+  with the absolute Galois action from Core Arith. The point at infinity
+  is preserved, and the base-field points identify with the invariants.
+- **Descent.lean** applies the continuous exact sequence to the actual
+  point module. Future Selmer local conditions can use this H¹. No local
+  comparison, Kummer sequence, or Selmer exact sequence is claimed here.
+
+Classical reference: Jean-Marc Fontaine and Yi Ouyang,
+[*Theory of p-adic Galois Representations*, Proposition 0.107](https://math.stanford.edu/~conrad/252Page/handouts/galoisrep.pdf#page=49).
+The continuous coefficient action means each orbit map is locally
+constant when points have the discrete topology. No finiteness of that
+module is assumed. Quotient groups use the quotient topology. For the
+homogeneous and inhomogeneous formulas, see Neukirch–Schmidt–Wingberg,
+[*Cohomology of Number Fields*, Chapter I, §2](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=27).
+
+## Kummer sequence
+
+**Kummer.lean** proves the canonical sequence
+`0 → E(K)/nE(K) → H¹(K,E[n]) → H¹(K,E)[n] → 0`
+for every positive integer `n` and elliptic Weierstrass curve over a Core
+number field. Both cohomology groups are Mathlib's native continuous H¹ on
+the discrete geometric point or torsion representation. The maps are the
+connecting map and the one induced by coefficient inclusion.
+
+The geometric argument proves surjectivity of multiplication over
+algebraically closed characteristic-zero fields on Mathlib points.
+It is used in the coefficient short exact sequence, not assumed in the
+number-field theorem. The classical reference is Silverman,
+*The Arithmetic of Elliptic Curves*, 2nd ed., III.4.2 and X.4, sequence (*).
+The theorem does not identify completions, impose Selmer local conditions,
+or assert finiteness of Selmer or Tate–Shafarevich groups.
+
+## Agreed boundary for the modular side
+
+The following paths give the shared organization for follow-up PRs;
+they do not declare unfinished results in Lean.
+
+- **ModularCurves/Gamma0Cusps.lean** will use Mathlib's cusp orbits for
+  Gamma0 at positive integral level, in the existing real GL₂ action.
+  Its classical target is the standard classification of cusp labels
+  and the cusp-width formula.
+- **ModularSymbols/** will use those same cusps and Mathlib's modular
+  forms, not a second cusp or modular form model.
+- **LFunction/** will use Mathlib's WeierstrassCurve.LSeries and
+  cusp-form Mellin transforms. A continuation must agree with the
+  original L-series on its half-plane of convergence. It must not use
+  a raw evaluation of that series at the central point as a proxy.
+
+The arithmetic and modular modules do not import one another to define
+their basic objects. Both use Mathlib's Weierstrass model when a curve
+appears. Later compatibility can use the existing Core places, adele,
+and local/global arithmetic interfaces, and the Automorphic namespace
+once available.
+
+## Weight-two rational additive twists
+
+[WeightTwoAdditiveTwist.lean](LFunction/WeightTwoAdditiveTwist.lean)
+identifies the Mellin continuation of the rational additive twist of a
+Mathlib weight-two cusp form and proves equality to its phased Fourier
+Dirichlet series on the certified range `Re(s) > 2`. The vertical limit
+of the normalized primitive at each rational point is the central
+value of the corresponding twist times the strict width, which is one
+on Gamma0. The completed additive twist at `a/c` satisfies the
+functional equation with the slashed form at `-d/c`, with the
+explicit denominator factor and weight-two sign. For an integral Γ₀(N)
+cusp representative, the companion is on the existing real cusp
+coordinate, with its Fourier expansion measured using the proven cusp
+width. The shift uses the same slash-translation identity as Core's
+Weil converse theorem. No modularity,
+algebraic period, or p-adic comparison is assumed or asserted.
+
+## Rational local Euler factors
+
+[LocalMinimalPolynomials.lean](LFunction/LocalMinimalPolynomials.lean)
+proves invariance of the local polynomial under changes of minimal
+Weierstrass coordinates. [RationalEuler.lean](LFunction/RationalEuler.lean)
+transports the polynomial, power series and Euler factor under compatible
+DVR equivalences. For a rational elliptic curve it identifies the
+finite-place Euler factor with the corresponding p-adic factor.
+
+These are the unconditional theorems previously proved in
+`SprungChromaticConjectures.EllipticModularLFunctionBridge`. The existing
+Sprung coefficient comparison now imports these results. The global
+coefficient construction stays with that caller. Its modular-form matching
+hypothesis, signed interpolation and nonvanishing conclusions stay
+problem-local. No analytic continuation or modularity claim is added.
+
+Before the extraction, importing just the local transport theorem required
+the entire Sprung bridge and its five Sprung dependency modules, including
+`CuspFormSignedExistence` and its signed-interpolation prerequisites. The
+Core entry point now has one repository dependency,
+`LocalMinimalPolynomials`, and no Sprung dependencies. The existing
+coefficient proof still uses these theorems, but changes to signed
+interpolation no longer invalidate their separate Lean modules.
+
+### Rational Euler-product coefficients
+
+`LFunction/RationalEulerCoefficients.lean` consolidates the existing
+multiplicativity and prime-power coefficient identity for Mathlib's
+`WeierstrassCurve.LFunction`, using the canonical p-adic factor proved
+in `LFunction.RationalEuler`. The original Sprung definition
+`EulerBounds.globalCoeff` and theorem `WeierstrassSigned.local_product`
+remain in `SprungChromaticConjectures/EllipticModularLFunctionBridge.lean`;
+the latter now invokes these two Core results. The shared p-adic
+integer residue cardinality used by both this bridge and the existing
+Sprung Hasse inequality is transported from `Core.NumberTheory.Arith.Local.card_res_qp`
+via the canonical `equivZp`. Finiteness of the set of places
+with bounded residue-field size is obtained from Mathlib's
+Northcott instance for absolute ideal norms, via the quotient equivalence
+induced by `𝓞 ℚ ≃+* ℤ`.
+
+These coefficient results are unconditional and import no Sprung module.
+They do not provide analytic continuation or assume equality to the
+Fourier coefficients of a modular form; that hypothesis remains with
+signed interpolation.
+
+## Finite-character interpolation of the ordinary symbol measure
+
+**LFunction/OrdinaryCharacterInterpolation.lean** evaluates the native
+measure on all Mathlib Dirichlet characters of positive p-power level,
+independently of the chosen residue depth. At exact conductor p^k > 1
+the moment is the finite sum of the original modular symbols against the
+primitive character, multiplied by the inverse unit root to the k-th power.
+At conductor one, one tests on the units, obtaining the two unit-root
+factors. Comparison with complex L-values requires algebraic period
+normalization. See [Pollack, §2.12](https://swc-math.github.io/aws/2011/2011PollackNotes.pdf#page=13)
+and [Pollack–Weston, Proposition 2.3](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8).
+
+Over an algebraic closure of the p-adic field, native finite character
+orthogonality recovers every cylinder on the units from its character
+moments. Thus the measure supported on the units is uniquely determined
+by the symbolic interpolation identities, without fixing any cylinder
+masses in its uniqueness statement. See
+[Pollack–Stevens, §6.2](https://math.bu.edu/people/rpollack/Papers/Overconvergent_modular_symbols_and_padic_Lfunctions.pdf) for the classical uniqueness context.
+
+## Forward primitive Dirichlet twists
+
+**LFunction/WeightTwoPrimitiveTwist.lean** constructs the existing
+`WeilConverse.PairedTwists` data directly from a native weight-two cusp form
+on Gamma0(N) and its normalized Fricke companion. At all primitive character
+conductors coprime to N it supplies entire completions, vertical-strip
+bounds and the exact Gauss-sum root factor. The explicitly certified
+series range is `Re(s) > 2` in `normalizedCompletion_eq_dirichletCompletion`;
+`normalizedCompletion_functionalEquation` states the exact reflection
+without unpacking `PairedTwists`. The scale `N*q²` in that reflection
+does not assert a least conductor. The weighted reflection works for
+arbitrary characters prime to the level; dividing by the Gauss sum
+to normalize the series uses primitivity. The proof reuses the
+determinant-one Fricke factorization and the completed rational additive twists.

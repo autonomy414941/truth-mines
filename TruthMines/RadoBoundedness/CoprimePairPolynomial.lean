@@ -92,7 +92,6 @@ private inductive Expr
 private instance : Add Expr := ⟨Expr.plus⟩
 private instance : Mul Expr := ⟨Expr.times⟩
 private instance : Neg Expr := ⟨fun a => Expr.lit (-1) * a⟩
-private instance : Sub Expr := ⟨fun a b => a + -b⟩
 private instance (n : ℕ) : OfNat Expr n := ⟨Expr.lit n⟩
 private def epow (a : Expr) : ℕ → Expr
   | 0 => 1
@@ -127,12 +126,20 @@ private theorem horner_nonneg {α : Type} {f : α → ℝ} (t : ℝ) (ht : 0 ≤
   | cons x xs ih =>
     exact add_nonneg (h x (by simp)) (mul_nonneg ht (ih (fun y hy => h y (by simp [hy]))))
 
-private def positiveCoeffs (e : Expr) : Bool :=
-  (coeffs e).all fun a => a.all fun n => decide (0 ≤ n)
+private def pNeg : Poly → Poly := List.map (List.map (-·))
 
-private theorem positiveCoeffs_spec {e : Expr} (h : positiveCoeffs e = true)
-    {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : 0 ≤ eval p q e := by
-  rw [← coeffs_spec]
+private theorem value_neg (p q : ℝ) (a : Poly) :
+    value p q (pNeg a) = -value p q a := by
+  have h1 (r : List ℤ) : horner (fun n : ℤ => (n : ℝ)) q (r.map (-·)) =
+      (-1 : ℝ) * horner (fun n : ℤ => (n : ℝ)) q r :=
+    horner_map q (-1) (-·) (fun a => by simp) r
+  simpa [pNeg, value] using horner_map p (-1) (List.map (-·)) h1 a
+
+private def positivePoly (P : Poly) : Bool :=
+  P.all fun a => a.all fun n => decide (0 ≤ n)
+
+private theorem positivePoly_spec {P : Poly} (h : positivePoly P = true)
+    {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : 0 ≤ value p q P := by
   apply horner_nonneg p hp
   intro row hr
   apply horner_nonneg q hq
@@ -143,20 +150,15 @@ private theorem positiveCoeffs_spec {e : Expr} (h : positiveCoeffs e = true)
 private def signTests (s u v w U V W : Expr) : Expr × Expr :=
   let L := 61*U^3*(V*W)^5
   let R := s^2*((u+v)*(u+w))^3*(u+v+w)^5
-  (L+R, L-R)
+  (L, R)
 
-private def both (e : Expr × Expr) : Bool := positiveCoeffs e.1 && positiveCoeffs e.2
+private def both (e : Expr × Expr) : Bool :=
+  let pL := coeffs e.1
+  let pR := coeffs e.2
+  positivePoly (pAdd pL pR) && positivePoly (pAdd pL (pNeg pR))
 
 private theorem eval_add (p q : ℝ) (a b : Expr) : eval p q (a+b) = eval p q a + eval p q b := rfl
 private theorem eval_mul (p q : ℝ) (a b : Expr) : eval p q (a*b) = eval p q a * eval p q b := rfl
-private theorem eval_neg (p q : ℝ) (a : Expr) : eval p q (-a) = -eval p q a := by
-  change ((-1 : ℤ):ℝ) * _ = _
-  simp
-private theorem eval_sub (p q : ℝ) (a b : Expr) : eval p q (a-b) = eval p q a - eval p q b := by
-  change eval p q (a + -b) = _
-  rw [eval_add, eval_neg, sub_eq_add_neg]
-private theorem eval_nat (p q : ℝ) (n : ℕ) :
-    eval p q (OfNat.ofNat n) = n := by change ((n:ℤ):ℝ) = _; simp
 private theorem eval_pow (p q : ℝ) (a : Expr) (n : ℕ) :
     eval p q (a^n) = eval p q a ^ n := by
   induction n with
@@ -170,9 +172,11 @@ private theorem signTests_spec {s u v w U V W : Expr} (h : both (signTests s u v
     (hV : eval p q V = |eval p q v|) (hW : eval p q W = |eval p q w|) :
     pairArchIneq (eval p q s) (eval p q u) (eval p q v) (eval p q w) := by
   obtain ⟨hl,hr⟩ := Bool.and_eq_true_iff.mp h
-  have h₁ := positiveCoeffs_spec hl hp hq
-  have h₂ := positiveCoeffs_spec hr hp hq
-  simp only [signTests, eval_add, eval_mul, eval_sub, eval_nat, eval_pow, hU,hV,hW] at h₁ h₂
+  have h₁ := positivePoly_spec hl hp hq
+  have h₂ := positivePoly_spec hr hp hq
+  rw [value_add, coeffs_spec, coeffs_spec] at h₁
+  rw [value_add, value_neg, coeffs_spec, coeffs_spec] at h₂
+  simp only [signTests, eval_add, eval_mul, eval_pow, hU,hV,hW] at h₁ h₂
   rw [show eval p q 61 = 61 by change ((61 : ℤ):ℝ) = 61; norm_num] at h₁ h₂
   have hmod : |(eval p q s)^2*((eval p q u+eval p q v)*(eval p q u+eval p q w))^3*
       (eval p q u+eval p q v+eval p q w)^5| ≤
@@ -220,10 +224,15 @@ private def checkRegion (region : Region) : Bool :=
   | .above =>
     both (signTests c a b (-c) a b c) && both (signTests c (-c) a b c a b)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2400000 in
+private theorem check_below : checkRegion .below = true := by decide +kernel
+private theorem check_between : checkRegion .between = true := by decide +kernel
+private theorem check_above : checkRegion .above = true := by decide +kernel
+
 private theorem regions_checked (region : Region) : checkRegion region = true := by
-  cases region <;> decide +kernel
+  cases region
+  · exact check_below
+  · exact check_between
+  · exact check_above
 
 private def conclusions (region : Region) (a b c : ℝ) : Prop :=
   match region with
@@ -240,13 +249,13 @@ private theorem region_at_one (region : Region) {p q : ℝ} (hp : 0 ≤ p) (hq :
     obtain ⟨h₁,h₂⟩ := check
     constructor
     · convert signTests_spec h₁ hp hq ?_ ?_ ?_ using 1 <;>
-        simp only [triple, eval_add, eval_mul, eval_neg, eval_nat, eval, abs_neg] <;>
-        simp (disch := positivity) only [Int.cast_natCast, Nat.cast_one, Int.cast_ofNat,
-          Int.cast_neg, Int.cast_one, neg_one_mul, abs_neg, abs_of_nonneg]
+        simp only [eval] <;>
+        simp (disch := positivity) only [Nat.cast_one, Int.cast_neg, Int.cast_one, neg_one_mul,
+          abs_neg, abs_of_nonneg]
     · convert signTests_spec h₂ hp hq ?_ ?_ ?_ using 1 <;>
-        simp only [triple, eval_add, eval_mul, eval_neg, eval_nat, eval, abs_neg] <;>
-        simp (disch := positivity) only [Int.cast_natCast, Nat.cast_one, Int.cast_ofNat,
-          Int.cast_neg, Int.cast_one, neg_one_mul, abs_neg, abs_of_nonneg])
+        simp only [eval] <;>
+        simp (disch := positivity) only [Nat.cast_one, Int.cast_neg, Int.cast_one, neg_one_mul,
+          abs_neg, abs_of_nonneg])
 
 private theorem scale_conclusions (region : Region) {a b c t : ℝ} (ht : 0 ≤ t)
     (h : conclusions region a b c) : conclusions region (t*a) (t*b) (t*c) := by
@@ -259,9 +268,9 @@ private theorem homogeneous_region (region : Region) {p q r : ℝ}
     conclusions region a b c := by
   have h := region_at_one region (div_nonneg hp hr.le) (div_nonneg hq hr.le)
   cases region <;> dsimp only [triple] at h ⊢
-  · convert scale_conclusions .below (sq_nonneg r) h using 1 <;> field_simp [hr.ne'] <;> ring
-  · convert scale_conclusions .between (pow_nonneg hr.le 3) h using 1 <;> field_simp [hr.ne'] <;> ring
-  · convert scale_conclusions .above (sq_nonneg r) h using 1 <;> field_simp [hr.ne'] <;> ring
+  · convert scale_conclusions .below (sq_nonneg r) h using 1 <;> field_simp [hr.ne']
+  · convert scale_conclusions .between (pow_nonneg hr.le 3) h using 1 <;> field_simp [hr.ne']
+  · convert scale_conclusions .above (sq_nonneg r) h using 1 <;> field_simp [hr.ne']
 
 theorem coprime_pair_projective_I (p q r : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (hr : 0 < r) :
     let D := 2*p+q+r

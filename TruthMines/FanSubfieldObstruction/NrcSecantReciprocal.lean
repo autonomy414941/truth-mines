@@ -11,6 +11,7 @@ conjugate secant their Hankel determinant cuts out its two poles.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
@@ -27,11 +28,47 @@ def ReciprocalClass (φ : F9 →+* K) (h : Fin 10 → K) : Prop :=
 def moment (φ : F9 →+* K) (j : ℕ) (h : Fin 10 → K) : K :=
   ∑ i : Fin 9, φ (node i ^ j) * h i.castSucc
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+private def f9PowCode (a : Nat) : Nat → Nat
+  | 0 => 1
+  | n + 1 => f9Mul (f9PowCode a n) a
+
+private theorem f9OfNat_pow (a n : Nat) : f9OfNat a ^ n = f9OfNat (f9PowCode a n) := by
+  induction n with
+  | zero => exact f9OfNat_one.symm
+  | succ n ih => rw [pow_succ, ih, f9OfNat_mul]; rfl
+
+private def baseCode (u j : Nat) : Nat :=
+  if u < 9 then f9PowCode u j else if j == 4 then 1 else 0
+
+private theorem base_eq_f9OfNat (u : Fin 10) (j : Fin 5) :
+    base u j = f9OfNat (baseCode u.val j.val) := by
+  by_cases hu : u.val < 9
+  · have h1 : base u j = node ⟨u.val, hu⟩ ^ j.val := by
+      simp only [base, hu, ↓reduceDIte]
+      fin_cases j <;> simp [pow_zero, pow_one, sq]
+    rw [h1]
+    simp only [baseCode, hu, ↓reduceIte, node, fin9ToF9_eq_f9OfNat, f9OfNat_pow]
+  · simp only [base, baseCode, hu, ↓reduceDIte, ↓reduceIte]
+    fin_cases j <;> rfl
+
+private def checkBaseOrth : Bool :=
+  allBelow (fun j => allBelow (fun l =>
+    f9SumAux (fun i => f9Mul (f9PowCode i j) (baseCode i l)) 9 == 0) 5) 3
+
+private theorem checkBaseOrth_ok : checkBaseOrth = true := rfl
 
 private theorem base_orthogonal : ∀ j : Fin 3, ∀ l : Fin 5,
-    ∑ i : Fin 9, node i ^ j.val * base i.castSucc l = 0 := by decide +kernel
+    ∑ i : Fin 9, node i ^ j.val * base i.castSucc l = 0 := by
+  intro j l
+  have hsum : (∑ i : Fin 9, node i ^ j.val * base i.castSucc l) =
+      f9OfNat (f9SumAux (fun i => f9Mul (f9PowCode i j.val) (baseCode i l.val)) 9) := by
+    refine f9OfNat_sum_fin _ _ fun i => ?_
+    rw [base_eq_f9OfNat]
+    simp only [node, fin9ToF9_eq_f9OfNat, f9OfNat_pow, Fin.val_castSucc, f9OfNat_mul]
+  have hBaseOrthJ := allBelow_spec checkBaseOrth_ok j.isLt
+  have hcB := allBelow_spec hBaseOrthJ l.isLt
+  have hc := beq_iff_eq.mp hcB
+  rw [hsum, hc, f9OfNat_zero]
 
 private theorem moment_coord (φ : F9 →+* K) (j : Fin 3) (c : Fin 5 → K) :
     moment φ j.val (coord φ c) = 0 := by
@@ -46,7 +83,15 @@ private theorem moment_coord (φ : F9 →+* K) (j : Fin 3) (c : Fin 5 → K) :
       exact sum_congr rfl fun i _ => by ring
     _ = 0 := by rw [base_orthogonal,map_zero,mul_zero]
 
-private theorem power_sum : ∀ j : Fin 2, ∑ i : Fin 9, node i ^ j.val = 0 := by decide +kernel
+private theorem power_sum : ∀ j : Fin 2, ∑ i : Fin 9, node i ^ j.val = 0 := by
+  intro j
+  have hsum : (∑ i : Fin 9, node i ^ j.val) = f9OfNat (f9SumAux (fun i => f9PowCode i j.val) 9) := by
+    refine f9OfNat_sum_fin _ _ fun i => ?_
+    simp only [node, fin9ToF9_eq_f9OfNat, f9OfNat_pow]
+  rw [hsum]
+  fin_cases j
+  · exact (rfl : f9OfNat (f9SumAux (fun i => f9PowCode i 0) 9) = 0)
+  · exact (rfl : f9OfNat (f9SumAux (fun i => f9PowCode i 1) 9) = 0)
 
 private theorem recurrence (φ : F9 →+* K) {h : Fin 10 → K} (hr : ReciprocalClass φ h) :
     ∃ s : K, moment φ 1 h = s * moment φ 0 h ∧ moment φ 2 h = s * moment φ 1 h := by
@@ -92,10 +137,39 @@ private theorem evaluated (φ : F9 →+* K) (t : K) (j : Fin 3) :
   congr 1
   exact sum_congr rfl fun i _ => by ring
 
+private def dirCode (b : Bool) (u : Nat) : Nat :=
+  if u < 9 then
+    f9Mul (if b then 1 else u) (f9Inv (f9Sub (f9Mul u u) 4))
+  else 0
+
+private theorem direction_eq_f9OfNat (b : Bool) (u : Fin 10) :
+    direction b u = f9OfNat (dirCode b u.val) := by
+  by_cases hu : u.val < 9
+  · have hd : delta = f9OfNat 4 := rfl
+    simp only [direction, dirCode, hu, ↓reduceDIte, ↓reduceIte, div_eq_mul_inv, sq]
+    cases b
+    · simp only [Bool.false_eq_true, ↓reduceIte, node, fin9ToF9_eq_f9OfNat, hd,
+        f9OfNat_mul, f9OfNat_sub, f9OfNat_inv]
+    · simp only [↓reduceIte, node, fin9ToF9_eq_f9OfNat, hd, f9OfNat_mul, f9OfNat_sub, f9OfNat_inv]
+      rw [← f9OfNat_one, f9OfNat_mul]
+  · simp only [direction, dirCode, hu, ↓reduceDIte, ↓reduceIte, f9OfNat_zero]
+
+private theorem directionMoment_eq (j : Fin 3) (b : Bool) :
+    directionMoment j b = f9OfNat (f9SumAux (fun i => f9Mul (f9PowCode i j.val) (dirCode b i)) 9) := by
+  unfold directionMoment
+  refine f9OfNat_sum_fin _ _ fun i => ?_
+  rw [direction_eq_f9OfNat]
+  simp only [node, fin9ToF9_eq_f9OfNat, f9OfNat_pow, Fin.val_castSucc, f9OfNat_mul]
+
 private theorem secant_moments :
     directionMoment 0 false = 0 ∧ directionMoment 0 true = delta⁻¹ ∧
     directionMoment 1 false = 1 ∧ directionMoment 1 true = 0 ∧
-    directionMoment 2 false = 0 ∧ directionMoment 2 true = 1 := by decide +kernel
+    directionMoment 2 false = 0 ∧ directionMoment 2 true = 1 := by
+  have hd : delta⁻¹ = f9OfNat (f9Inv 4) := by
+    have : delta = f9OfNat 4 := rfl
+    rw [this, f9OfNat_inv]
+  simp only [directionMoment_eq, hd, ← f9OfNat_zero, ← f9OfNat_one, f9OfNat_eq_iff]
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem height_of_pole (φ : F9 →+* K) (t : K) (ht : ∀ x, t ≠ φ x)
     (he : t^2 = φ delta) (i : Fin 9) :

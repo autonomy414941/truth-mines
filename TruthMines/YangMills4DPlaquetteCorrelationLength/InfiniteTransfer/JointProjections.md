@@ -1,0 +1,18 @@
+# Global joint Borel spectral projections of the Wilson transfer and spatial momentum
+
+## The theorem
+
+Let T be the actual positive time-step transfer and U the signed spatial-translation group on the physical Hilbert space of any even-time periodic infinite-volume Wilson limit at nonnegative coupling. The existing continuous joint calculus represents functions on K=[0,1]×(S¹)³. The theorem constructs a **single** normalized, strongly countably additive family P of self-adjoint projections for every Borel event in K, acting on every vector of this same Hilbert space. It must satisfy P(B)P(C)=P(B∩C), and the diagonal ⟨x,P(B)x⟩ must equal the mass of B in the existing scalar vector-state measure. In particular the diagonal weights of the original local Wilson observables must reproduce the actual mixed time-space correlation moments. The statement does not assume a global PVM, simultaneous eigenvectors or a faithful representation of the entire parameter box. It does not assert a continuum theory or a strictly positive mass gap.
+
+## Kernel-checked construction
+
+1. For any unital complex star representation of C(K) on a Hilbert space and any compact metric K, use the existing Riesz representation and Gram constructions with continuous functions. Send f in the dense continuous part of L²(μₓ) to Φ(f)x. The resulting isometric embedding Jₓ is defined on all of L²(μₓ).
+2. Form P(B)x=Jₓ(1_B). To prove additivity use the same sequence approximating 1_B in L²(μₓ+μᵧ+μₓ₊ᵧ), hence in each of the three smaller measures. Homogeneity follows in the same way. Because the indicator is bounded by one, these vectors assemble into one contractive operator for each event, with no arbitrary identification between different cyclic spaces.
+3. To prove the intersection law, use one approximation to 1_B in the measures of x and P(C)x. Under Jₓ, continuous multiplication intertwines with Φ, and multiplication by 1_C is bounded on L²(μₓ). The two limits therefore give P(B)P(C)x=P(B∩C)x.
+4. For disjoint Borel events, the difference of the union indicator and a finite partial sum is the indicator of the remaining tail. Its squared L² norm is exactly the tail mass, which tends to zero. This gives strong countable additivity. Complex polarization of the diagonal weights gives uniqueness.
+
+## Sources and contrast
+
+[Hans Wenzl, *Functional Analysis*, Spectral Theorem, extension theorem and spectral-measure corollary](https://mathweb.ucsd.edu/~hwenzl/notes2.pdf#page=1), treats the classical passage from C(K) representations to Borel spectral projections. [Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, §3.1](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=99), gives the projection-valued measure formulation of the spectral theorem. [#1050](https://github.com/tomato414941/truth-mines/pull/1050) provides the actual Wilson continuous calculus and a possibly different scalar measure/cyclic model for each state. It does not supply a common operator on the entire Hilbert space for each event. [#1069](https://github.com/tomato414941/truth-mines/pull/1069) concerns a strong real-time derivative and does not establish a joint Borel PVM. No unmerged module from that work is imported here.
+
+**Lean entry points.** [`existsUnique_spectral_resolution`](../../Core/OperatorTheory/OsterwalderSchrader/BorelProjectionTheorem.lean) is functional analysis for arbitrary compact metric K and any complex Hilbert space, not just a lattice model. [`wilson_joint_projection_valued_measure`](JointProjections.lean) specializes it without new probabilistic assumptions. The variable λ is the original transfer coordinate, including λ=0; this theorem does not silently identify that slice with finite energy.

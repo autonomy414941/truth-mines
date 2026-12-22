@@ -26,7 +26,13 @@ private def covered (T : Table) : Bool :=
 private def safe (x y z : ℕ) : Bool :=
   x % 27 != 0 && (x + y) % 27 != 0 && (x + z) % 27 != 0 && (x + y + z) % 27 != 0
 
-private def weight (source target : ℕ) : ℕ := 3 ^ ((target + 4 - source % 4) % 4)
+private def pow3Mod4 : ℕ → ℕ
+  | 0 => 1
+  | 1 => 3
+  | 2 => 9
+  | _ => 27
+
+private def weight (source target : ℕ) : ℕ := pow3Mod4 ((target + 4 - source % 4) % 4)
 
 private def atMinimum (i x j y k z : ℕ) : Bool :=
   safe x (weight i j * y) (weight i k * z)
@@ -75,7 +81,12 @@ private lemma weight_spec {i j d : ℕ} (h : (i + d) % 4 = j % 4) :
   by_cases hd : d < 3
   · right
     have he : (j + 4 - i % 4) % 4 = d := by omega
-    simp [weight, he]
+    rw [weight, he]
+    match d, hd with
+    | 0, _ => rfl
+    | 1, _ => rfl
+    | 2, _ => rfl
+    | _ + 3, hd => omega
   · left
     obtain ⟨k, rfl⟩ : ∃ k, d = 3 + k := ⟨d - 3, by omega⟩
     rw [pow_add, show (3 : ZMod 27) ^ 3 = 0 by decide, zero_mul]

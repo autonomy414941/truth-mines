@@ -9,7 +9,6 @@ a primitive sum whose height dominates its radical by a fixed positive power.
 -/
 
 set_option autoImplicit false
-set_option exponentiation.threshold 9600
 
 namespace TruthMines.RadoBoundedness
 
@@ -54,16 +53,18 @@ private theorem max_sum_bound {a b c : ℤ} (hn : NonRadoThree a b c)
   have hu : 0 < U := Nat.mul_pos (Nat.mul_pos (Nat.gcd_pos_of_pos_left _ ha)
     (Nat.gcd_pos_of_pos_left _ ha)) (Nat.gcd_pos_of_pos_left _ hb)
   change H * D^270 * T^314 ≤ 2^9500 * Z^380 at harch
+  change H * Q^72 ≤ 2^9500 * M^72
+  generalize (2 : ℕ) ^ 9500 = L at harch ⊢
   have harith : U^12 * Q^36 * Z^190 ≤ D^147 * T^157 :=
     Nat.le_of_dvd (by positivity) (abc_radical_dvd_of_not_avoids_11 hn hg hno)
   have hsq := Nat.pow_le_pow_left harith 2
-  have hcancel : H * (U^24 * Q^72) ≤ 2^9500 * D^24 := by
+  have hcancel : H * (U^24 * Q^72) ≤ L * D^24 := by
     apply Nat.le_of_mul_le_mul_right (c := D^270*T^314) _ (by positivity)
     calc
       _ = (H * D^270 * T^314) * (U^24 * Q^72) := by ring
-      _ ≤ (2^9500 * Z^380) * (U^24 * Q^72) := Nat.mul_le_mul_right _ harch
-      _ = 2^9500 * (U^12 * Q^36 * Z^190)^2 := by ring
-      _ ≤ 2^9500 * (D^147 * T^157)^2 := Nat.mul_le_mul_left _ hsq
+      _ ≤ (L * Z^380) * (U^24 * Q^72) := Nat.mul_le_mul_right _ harch
+      _ = L * (U^12 * Q^36 * Z^190)^2 := by ring
+      _ ≤ L * (D^147 * T^157)^2 := Nat.mul_le_mul_left _ hsq
       _ = _ := by ring
   have prod_le : reducedSum a b * reducedSum a c * reducedSum b c ≤ M^3 := by
     have h1 : reducedSum a b ≤ M := le_max_left _ _
@@ -78,12 +79,11 @@ private theorem max_sum_bound {a b c : ℤ} (hn : NonRadoThree a b c)
           (b.natAbs.gcd c.natAbs * reducedSum b c) := by simp [D, gcd_mul_reducedSum]
       _ = U * (reducedSum a b * reducedSum a c * reducedSum b c) := by dsimp [U]; ring
       _ ≤ _ := Nat.mul_le_mul_left _ prod_le
-  change H * Q^72 ≤ 2^9500 * M^72
   apply Nat.le_of_mul_le_mul_right (c := U^24) _ (by positivity)
   calc
     _ = H * (U^24 * Q^72) := by ring
-    _ ≤ 2^9500 * D^24 := hcancel
-    _ ≤ 2^9500 * (U * M^3)^24 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hd_bound 24)
+    _ ≤ L * D^24 := hcancel
+    _ ≤ L * (U * M^3)^24 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hd_bound 24)
     _ = _ := by ring
 
 /-- The magnitudes of two reduced signed coefficients and their reduced sum

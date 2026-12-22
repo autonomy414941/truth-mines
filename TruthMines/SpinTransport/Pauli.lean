@@ -1,3 +1,4 @@
+import TruthMines.Core.LinearAlgebra.PauliOperators
 import TruthMines.SpinTransport.Hilbert
 import Mathlib.Tactic.FinCases
 
@@ -27,24 +28,22 @@ def Axis.pred : Axis → Axis | x => z | y => x | z => y
 @[simp] theorem Axis.pred_succ (a : Axis) : a.pred.succ = a := by cases a <;> rfl
 
 def pauli : Axis → Op (Fin 2)
-  | x => !![0, 1; 1, 0]
-  | y => !![0, -I; I, 0]
-  | z => !![1, 0; 0, -1]
+  | x => Core.pauliMatrix 1
+  | y => Core.pauliMatrix 2
+  | z => Core.pauliMatrix 3
 
 theorem pauli_adj (a : Axis) : (pauli a)ᴴ = pauli a := by
-  cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [pauli]
+  cases a <;> exact Core.pauliMatrix_conjTranspose _
 
 theorem pauli_tr (a : Axis) : (pauli a).trace = 0 := by
-  cases a <;> simp [pauli, Matrix.trace, Fin.sum_univ_two]
+  cases a <;> exact Core.pauliMatrix_trace_of_ne_zero (by decide)
 
 theorem pauli_sq (a : Axis) : pauli a * pauli a = 1 := by
-  cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [pauli, Matrix.mul_apply, Fin.sum_univ_two]
+  cases a <;> exact Core.pauliMatrix_sq _
 
 theorem pauli_cycle (a : Axis) : pauli a * pauli a.succ = I • pauli a.pred := by
   cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [pauli, Axis.succ, Axis.pred, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [pauli, Core.pauliMatrix, Axis.succ, Axis.pred, Matrix.mul_apply, Fin.sum_univ_two]
 
 abbrev Chain (n : ℕ) := Op (Fin n → Fin 2)
 

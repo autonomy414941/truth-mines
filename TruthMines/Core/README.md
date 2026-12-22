@@ -38,6 +38,7 @@
 | Module | License | Summary |
 | --- | --- | --- |
 | [Analysis/BetaIntegral.lean](Analysis/BetaIntegral.lean) | MIT | Real beta integrals and the fundamental theorem of calculus on open intervals |
+| [Analysis/CompactTests.lean](Analysis/CompactTests.lean) | MIT | Directional integration by parts for compact C¹ tests, shared by the planar and spatial Dirichlet spectral packages |
 | [Analysis/ExponentialGap.lean](Analysis/ExponentialGap.lean) | Apache-2.0 | Relative exponential decay estimates |
 | [Analysis/HarmonicTensors.lean](Analysis/HarmonicTensors.lean) | MIT | Integration-free symmetric traceless tensor feature maps reproducing spherical Gegenbauer PSD kernels of degrees $1$–$5$ in every dimension $d \ge 1$ |
 | [Analysis/ReverseMinkowski.lean](Analysis/ReverseMinkowski.lean) | MIT | Nonnegative $\ell^a$ functional (`lp`, `lp_nonneg`, `lp_power`, `lp_scale`) and finite reverse Minkowski inequality for $0 < a < 1$ allowing zero rows (`reverse_minkowski`) |
@@ -48,6 +49,7 @@
 | [Analysis/TransportGauge.lean](Analysis/TransportGauge.lean) | MIT | Increasing transport cost gauges between power laws |
 | [Analysis/TransportPlans.lean](Analysis/TransportPlans.lean) | MIT | Simultaneous moment constraints on compact transport plans |
 | [Analysis/RadialDecay.lean](Analysis/RadialDecay.lean) | MIT | Polynomial radial decay and its integrability threshold |
+| [Analysis/HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) | MIT | Scalar energy and finite propagation on compact manifold slices with a shared Lorentzian metric application; variational wave Cauchy well-posedness, strong traces and exact energy balance on closed time slabs |
 
 ### Automata
 
@@ -116,6 +118,8 @@
 | [Geometry/TorusSpectralDual.lean](Geometry/TorusSpectralDual.lean) | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
 | [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
 | [Geometry/SphericalBesselProfiles.lean](Geometry/SphericalBesselProfiles.lean) | MIT | Bochner positive semidefiniteness (`sphericalOmega_matrix_posSemidef`), dimension-generic quadratic-quartic and second-order Taylor remainder envelopes (`abs_taylor1_of_deriv2_le`, `abs_sphericalOmega_taylor1_sub_le`), ultraspherical integrals, odd-dimensional closed forms and tail bounds ($d \in \{3, 5, 7, 9, 11\}$), and alternating trigonometric Taylor envelopes through degree 12 |
+| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, analytic Poincaré complete reducibility, and the all-degree smooth de Rham computation |
+| [Geometry/Lorentzian/](Geometry/Lorentzian/) | MIT | Smooth pseudo-Riemannian and Lorentzian metrics on Mathlib manifolds (`PseudoRiemannianMetric`, `LorentzianMetric`), Bel–Robinson observer superenergy, and dominant-energy inequalities |
 
 ### Information Theory
 
@@ -127,6 +131,7 @@
 | [InformationTheory/DyadicLog.lean](InformationTheory/DyadicLog.lean) | MIT | Repeated dyadic-squaring integer-grid upper/lower bounds on `Real.exp` and `Real.log` certifiable by pure natural-number arithmetic (`decide +kernel`) |
 | [InformationTheory/ExponentialPacking.lean](InformationTheory/ExponentialPacking.lean) | MIT | Weighted and uniform exponential log-partition bounds (`weighted_log`, `uniform_log`), injective product and exponential packing bounds (`pack`, `pack_exp`), and oriented coordinate markings with first-moment factorization (`Mark`, `markScale`, `moment`) |
 | [InformationTheory/FiniteEntropy.lean](InformationTheory/FiniteEntropy.lean) | MIT | Finite probability laws (`Law`) allowing zero masses, natural-log Shannon entropy, Gibbs variational inequality, subadditivity, and conditioning monotonicity |
+| [InformationTheory/Quantum/](InformationTheory/Quantum/README.md) | MIT | Finite-dimensional density operators, partial trace, von Neumann entropy, Choi–Kraus–Stinespring representation of CPTP quantum channels, and data-processing monotonicity of trace distance and Uhlmann fidelity |
 | [InformationTheory/SubsetEntropy.lean](InformationTheory/SubsetEntropy.lean) | MIT | Coordinate binary-entropy upper bounds (`Law.info_le_bits`), single-coordinate conditional entropy lower bounds (`Law.lower_bits`), and insertion-odds concavity (`phi_mix`, `Law.odds_lower`) |
 | [InformationTheory/SubsetSumFourier.lean](InformationTheory/SubsetSumFourier.lean) | MIT | Root-of-unity phase grid (`Grid`, `ζ`, `orthogonal`, `central`), signed-tuple collision energy (`Slots`, `Tuple`, `Design`, `Match`, `delta`, `hits`, `energy`), Fourier formula (`fourier`, `weighted`), bit-flip Jensen lower bound (`flip`, `moment_jensen`, `base`, `lower`), two-slot factorization (`factor_pair`, `pair_formula`), and repeated-slot absorption (`bad`, `weighted_bad`, `absorb_power`, `absorb_bad`) |
 | [InformationTheory/SubsetSumPacking.lean](InformationTheory/SubsetSumPacking.lean) | MIT | Block separation and slot-coloring multiplicity for even-order subset-sum designs (`Blocks`, `Design.blocks`, `simple`, `labels`, `multiplicity`), odd-order subset-sum designs (`Tests`, `Shared`, `Tests.shared`), single-slot deletion counts (`Count`, `bit`, `digit`, `digit_add_bit_eq_delta`), and omission packing (`packing_for_item`, `packing`) |
@@ -138,6 +143,7 @@
 | --- | --- | --- |
 | [LinearAlgebra/Permanent.lean](LinearAlgebra/Permanent.lean) | MIT | `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) |
 | [LinearAlgebra/RegularMatrixDecomposition.lean](LinearAlgebra/RegularMatrixDecomposition.lean) | MIT | Regular nonnegative integer matrices as sums of permutation matrices |
+| [LinearAlgebra/PauliOperators.lean](LinearAlgebra/PauliOperators.lean) | MIT | Single-qubit Pauli matrices, their adjoints and squares, and the trace Gram identity |
 | [LinearAlgebra/Unitary.lean](LinearAlgebra/Unitary.lean) | MIT | Complex Hilbert–Schmidt inner product, orthonormal Hermitian basis, commuting real-symmetric eigenbasis, and smooth unitary exponential curves |
 | [LinearAlgebra/ArcMatrix.lean](LinearAlgebra/ArcMatrix.lean) | MIT | Finite arcs, Chowdhury's determinant matrix, and the projective Vandermonde formula |
 | [LinearAlgebra/Determinant/Cyclic.lean](LinearAlgebra/Determinant/Cyclic.lean) | Apache-2.0 | Consecutive rows of a cyclic system over an integral domain |
@@ -155,6 +161,7 @@
 | --- | --- | --- |
 | [MeasureTheory/WeakLimit.lean](MeasureTheory/WeakLimit.lean) | Apache-2.0 | Ultralimits of probability laws on varying spaces |
 | [MeasureTheory/OrthogonalHaar.lean](MeasureTheory/OrthogonalHaar.lean) | MIT | Haar probability measure and the orthogonal group action on Euclidean space |
+| [MeasureTheory/GaugeTheory/](MeasureTheory/GaugeTheory/README.md) | MIT | Compact special unitary groups `SU(N)` with bi-invariant Haar probability measures, 4D finite-volume Wilson lattice geometry and Gibbs measures, infinite-volume lattice coordinates, and bounded-future gauge-invariant observables |
 | [Probability/ProbabilityMixtures.lean](Probability/ProbabilityMixtures.lean) | MIT | Equal mixtures of probability measures |
 | [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
@@ -165,11 +172,17 @@
 | --- | --- | --- |
 | [OperatorTheory/Kreiss.lean](OperatorTheory/Kreiss.lean) | MIT | Discrete-time Kreiss constants and arbitrary-norm multipliers (`IsKreissBounded`, `kreissConstant`, `arbitraryNormKreissConstant`), divided differences, Banach first-power Cauchy bound, and nilpotent shift lower bounds |
 | [OperatorTheory/Resolvent.lean](OperatorTheory/Resolvent.lean) | MIT | Bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas |
+| [OperatorTheory/ManyBody/Kitaev/](OperatorTheory/ManyBody/Kitaev/README.md) | MIT | Five-local unary history-state Hamiltonian, unique initialized history state, and the [uniform inverse-square interpolation gap](OperatorTheory/ManyBody/Kitaev/Interpolation.md) |
+| [OperatorTheory/ManyBody/LiebRobinson/](OperatorTheory/ManyBody/LiebRobinson/README.md) | MIT | Time-dependent finite-volume Lieb–Robinson bound with the two interaction boundaries and the finite interaction norm |
+| [OperatorTheory/ManyBody/LiebRobinson/ImaginaryTime/](OperatorTheory/ManyBody/LiebRobinson/ImaginaryTime/README.md) | MIT | Finite-volume ground-state exponential clustering on the full positive-imaginary-time window, with both physical interaction boundaries |
+| [OperatorTheory/ManyBody/LiebRobinson/CorrelationLightCone/](OperatorTheory/ManyBody/LiebRobinson/CorrelationLightCone/README.md) | MIT | Connected-correlation propagation for time-dependent spin interactions, with a volume-uniform nearest-neighbor light cone |
+| [OperatorTheory/ManyBody/LiebRobinson/OverlapDecomposition/](OperatorTheory/ManyBody/LiebRobinson/OverlapDecomposition/README.md) | MIT | Haah–Hastings–Kothari–Low overlap decomposition of local evolution, with boundary-only error for time-dependent interactions |
 | [OperatorTheory/CoupledBlocks/Blocks.lean](OperatorTheory/CoupledBlocks/Blocks.lean) | Apache-2.0 | Cyclic nilpotent blocks and weighted polynomial ideals $I_1^{(k)}$ |
 | [OperatorTheory/CoupledBlocks/Multipliers.lean](OperatorTheory/CoupledBlocks/Multipliers.lean) | Apache-2.0 | Root-of-unity polynomial multipliers with prescribed slot divisibility |
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
 | [OperatorTheory/CoupledBlocks/Step.lean](OperatorTheory/CoupledBlocks/Step.lean) | Apache-2.0 | Coupled-block inductive steps (2-root and 3-root DFT splitting in $I_1^{(3)}$) |
 | [OperatorTheory/CoupledBlocks/Tower.lean](OperatorTheory/CoupledBlocks/Tower.lean) | Apache-2.0 | Coupled-block towers, Hilbert embeddings into $\ell^2$, SOT limit operators, and $(T^2, T^3)$-transitivity (`Tower.no_invariant_subspace_of_sq_and_cube`) |
+| [OperatorTheory/OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) | MIT | Osterwalder–Schrader Hilbert completion, bounded-orbit contractivity, reflection-positive transfer quantization and semigroups, Koopman `L²(μ)` pullback, cyclic spectral reconstruction, and vacuum spectral gap / exponential temporal clustering equivalence |
 
 ### Verification and Pure-Kernel Certificate Engines
 
@@ -231,6 +244,8 @@
 | [NumberTheory/TotallyPadic/Frobenius.lean](NumberTheory/TotallyPadic/Frobenius.lean) | Prime norm (`norm_prime`) and iterated Frobenius vanishing congruences for $\mathbb{Q}_p$-linear relations inside `PadicAlgCl p` (`linear_iterate`, `linear_frobenius`) |
 | [NumberTheory/TotallyPadic/Hensel.lean](NumberTheory/TotallyPadic/Hensel.lean) | Hensel residue lifting for the Petsche–Stacy fiber polynomial $X^p - X - pb$ (`fiberPoly`, `fiber_degree`, `fiber_ne`, `norm_lt_one_iff_residue_zero`, `norm_one_of_residue`, `lift_residue`, `includeInt`, `norm_includeInt`, `split_fiber`) |
 | [NumberTheory/TotallyPadic/Local.lean](NumberTheory/TotallyPadic/Local.lean) | Single-point local Weil height (`localHeight`, `mean_local`, `local_high`, `local_low`, `local_eq`), non-archimedean Frobenius gain and relative height lower bound (`coeff_le`, `scale_powers`, `local_gain_iterate`, `relative_lower`), and $p$-adic chordal metric with power amplification (`chord`, `chord_nonneg`, `chord_le`, `normalize`, `max_power`, `truncate`, `amplify`) |
+| [NumberTheory/Automorphic/](NumberTheory/Automorphic/README.md) | Local and adelic matrix groups, Iwasawa decomposition over valuation rings (`iwasawaDecomposition`, `finitePlace_iwasawa`), spherical fixed vectors, Satake parameter data, and rank-one compatibility with Core Hecke Euler factors. |
+| [NumberTheory/EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) | Continuous `H¹` inflation–restriction and Galois descent on elliptic Weierstrass points, canonical Kummer exact sequence, invariant rational local Euler factors, `Γ₀(N)` cusp orbits and widths, and weight-2 Manin symbols, integral cuspidal boundary, and unramified Hecke operators and relations |
 
 #### Public Entry-Point Map for Large Apache-2.0 Number Theory Libraries (~2,180 files)
 

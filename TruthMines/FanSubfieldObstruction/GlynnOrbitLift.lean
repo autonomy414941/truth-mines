@@ -17,13 +17,60 @@ private def shiftEntry (g : Fin 4) (j k : Fin 5) : F9 :=
 private def shift (g : Fin 4) (n : Nat) (k : Fin 5) : F9 :=
   ∑ j, fieldDigit n j.val * shiftEntry g j k
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+private def padNat (g j i : Nat) : Nat :=
+  if i < 5 then 0 else entryNat g j (i - 5)
+
+private def checkUnitAction : Bool :=
+  allRange 0 4 fun g =>
+    let fg := Fin.ofNat 4 g
+    let m := glynnMonomialGenerator fg
+    allRange 0 5 fun j =>
+      allRange 0 10 fun i =>
+        let fi := Fin.ofNat 10 i
+        let actVal :=
+          if (m.perm fi).val == j + 5 then f9ToNat (m.scale fi) else 0
+        let shSum := f9SumAux (fun k =>
+          f9Mul (digitNat (GlynnOrbitData.shift (5 * g + j)) k) (glynn10Code i k)) 5
+        padNat g j i == f9Add actVal shSum
+
+private theorem checkUnitAction_eq : checkUnitAction = true := rfl
 
 private theorem unit_action : ∀ (g : Fin 4) j i,
     pad (entry g.castSucc j) i =
     (glynnMonomialGenerator g).act (.id F9) (unitHeight j) i +
-      ∑ k, shiftEntry g j k * glynn10 i k := by decide +kernel
+      ∑ k, shiftEntry g j k * glynn10 i k := by
+  intro g j i
+  have h1 := allRange_sound checkUnitAction_eq g.val g.isLt
+  simp only [Nat.zero_add] at h1
+  have h2 := allRange_sound h1 j.val j.isLt
+  simp only [Nat.zero_add] at h2
+  have h3 := allRange_sound h2 i.val i.isLt
+  simp only [Nat.zero_add] at h3
+  have h3 := beq_iff_eq.mp h3
+  have hg : Fin.ofNat 4 g.val = g := Fin.ext (Nat.mod_eq_of_lt g.isLt)
+  have hi : Fin.ofNat 10 i.val = i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
+  have hpad : pad (entry g.castSucc j) i = f9OfNat (padNat g.val j.val i.val) := by
+    unfold pad padNat
+    by_cases hlt : i.val < 5
+    · simp [hlt, f9OfNat_zero]
+    · simp only [hlt, ↓reduceDIte, ↓reduceIte, entry_eq_f9OfNat, Fin.val_castSucc]
+  have hact : (glynnMonomialGenerator g).act (.id F9) (unitHeight j) i =
+      f9OfNat (if ((glynnMonomialGenerator g).perm i).val == j.val + 5
+        then f9ToNat ((glynnMonomialGenerator g).scale i) else 0) := by
+    simp only [GlynnMonomial.act, RingHom.id_apply, unitHeight]
+    by_cases hp : ((glynnMonomialGenerator g).perm i).val = j.val + 5
+    · simp [hp, f9OfNat_toNat]
+    · have hne : (((glynnMonomialGenerator g).perm i).val == j.val + 5) = false :=
+        beq_false_of_ne hp
+      simp [hp, hne, f9OfNat_zero]
+  have hsh : (∑ k : Fin 5, shiftEntry g j k * glynn10 i k) =
+      f9OfNat (f9SumAux (fun k =>
+        f9Mul (digitNat (GlynnOrbitData.shift (5 * g.val + j.val)) k) (glynn10Code i.val k)) 5) := by
+    apply f9OfNat_sum_fin
+    intro k
+    simp only [shiftEntry, fieldDigit_eq_f9OfNat, glynn10_eq_f9OfNat, f9OfNat_mul]
+  rw [hpad, hact, hsh, f9OfNat_add]
+  exact congrArg f9OfNat (by simpa only [hg, hi] using h3)
 
 private theorem expand (n : Nat) (i : Fin 10) :
     decode n i = ∑ j : Fin 5, fieldDigit n j.val * unitHeight j i := by

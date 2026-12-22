@@ -9,8 +9,6 @@ avoid both binary and ternary cancellation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8192
-set_option maxHeartbeats 4000000
 
 namespace TruthMines.RadoBoundedness.SingletonTransversals
 
@@ -93,32 +91,105 @@ private def rows49 : List (List ℕ) :=
    [42,43,44,45,46,47,48],[48],[48],[48],[48],[48],[47],[42,43,44,45,46,47,48],
    [48],[48],[47],[46],[46],[47]]
 
-private def checkRow (q : ℕ) (rows : List (List ℕ)) (i : ℕ) : Bool :=
-  let T := table (q := q) rows
-  let r : ZMod q := i
-  (r == 0 || (List.range q).all fun a => (List.range q).any fun j => (T r).contains (a-r*j)) &&
-  (r == 0 || (T r).all fun u => (T r).all fun v => r+u-v != 0) &&
-  (r == 0 || (T r).all fun u => (T (-r)).all fun v => 1+u+v != 0) &&
-  (List.range q).all fun j => (T r).all fun u => (T j).all fun v => (T (r+j)).all fun w =>
-    let A := r+j+u+v-w
-    A != 0 && A+1 != 0
+private def checkRow (q : ℕ) (rows : Array (List ℕ)) (r : ℕ) : Bool :=
+  let Tr := rows.getD r []
+  let Tneg := rows.getD ((q - r % q) % q) []
+  let rg := List.range q
+  (r % q == 0 || rg.all fun a => rg.any fun j => Tr.any fun u => (a + q * q - (r * j) % q) % q == u % q) &&
+  (r % q == 0 || Tr.all fun u => Tr.all fun v => (r + u + q - v % q) % q != 0) &&
+  (r % q == 0 || Tr.all fun u => Tneg.all fun v => (1 + u + v) % q != 0) &&
+  rg.all fun j =>
+    let Tj := rows.getD j []
+    let Ts := rows.getD ((r + j) % q) []
+    Tr.all fun u => Tj.all fun v => Ts.all fun w =>
+      let A := (r + j + u + v + q - w % q) % q
+      A != 0 && (A + 1) % q != 0
 
-private lemma checked_of_rows {q : ℕ} {rows : List (List ℕ)}
-    (h : (List.range q).all (checkRow q rows) = true) : checked q rows := by
+private lemma zmod_eq_zero_of_mod_ne_zero {q a b : ℕ} [NeZero q]
+    (h : (a + q - b % q) % q ≠ 0) : (a : ZMod q) - (b : ZMod q) ≠ 0 := by
+  intro he
+  apply h
+  have h1 : ((a + q - b % q : ℕ) : ZMod q) = 0 := by
+    have hlt : b % q ≤ a + q := le_trans (Nat.mod_lt b (NeZero.pos q)).le (Nat.le_add_left q a)
+    rw [Nat.cast_sub hlt, Nat.cast_add, ZMod.natCast_self, add_zero, ZMod.natCast_mod]
+    exact he
+  exact Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ q).mp h1)
+
+private lemma checked_of_rows {q : ℕ} [NeZero q] {rows : List (List ℕ)}
+    (h : (List.range q).all (checkRow q rows.toArray) = true) : checked q rows := by
+  have hget (i : ℕ) : rows.toArray.getD i [] = rows.getD i [] := by
+    by_cases hi : i < rows.length <;> simp [Array.getD, List.getD, hi]
   simp only [List.all_eq_true, List.mem_range] at h
   have row (i : Fin q) := h i.val i.isLt
-  simp only [checkRow,Bool.and_eq_true,Bool.or_eq_true,beq_iff_eq,
-    List.all_eq_true,List.any_eq_true,List.mem_range,List.contains_iff_mem,bne_iff_ne] at row
+  simp only [checkRow, hget, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
+    List.all_eq_true, List.any_eq_true, List.mem_range, bne_iff_ne] at row
   refine ⟨?_,?_,?_,?_⟩
   · intro r a hr
-    obtain ⟨j,hj,h⟩ := ((row r).1.1.1.resolve_left hr) a.val a.isLt
-    exact ⟨⟨j,hj⟩,h⟩
-  · intro r hr
-    exact (row r).1.1.2.resolve_left hr
-  · intro r hr
-    exact (row r).1.2.resolve_left hr
-  · intro r s
-    exact (row r).2 s.val s.isLt
+    have hr0 : r.val % q ≠ 0 := by
+      rw [Nat.mod_eq_of_lt r.isLt]
+      intro hz; apply hr; simp [hz]
+    obtain ⟨j, hj, u, hu, he⟩ := ((row r).1.1.1.resolve_left hr0) a.val a.isLt
+    refine ⟨⟨j, hj⟩, ?_⟩
+    unfold table
+    rw [ZMod.val_natCast_of_lt r.isLt]
+    apply List.mem_map.mpr
+    refine ⟨u, hu, ?_⟩
+    have hqpos : 0 < q := NeZero.pos q
+    have hle : (r.val * j) % q ≤ a.val + q * q :=
+      le_trans (Nat.mod_lt _ hqpos).le (le_trans (Nat.le_mul_self q) (Nat.le_add_left _ _))
+    have hmod : (((a.val + q * q - (r.val * j) % q : ℕ) : ZMod q)) = (u : ZMod q) :=
+      ZMod.val_injective q (by simpa only [ZMod.val_natCast] using he)
+    rw [Nat.cast_sub hle, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, mul_zero, add_zero,
+      ZMod.natCast_mod, Nat.cast_mul] at hmod
+    exact hmod.symm
+  · intro r hr u hu v hv
+    have hr0 : r.val % q ≠ 0 := by
+      rw [Nat.mod_eq_of_lt r.isLt]
+      intro hz; apply hr; simp [hz]
+    simp only [table, ZMod.val_natCast_of_lt r.isLt, List.mem_map] at hu hv
+    obtain ⟨u, hu, rfl⟩ := hu
+    obtain ⟨v, hv, rfl⟩ := hv
+    have hne := ((row r).1.1.2.resolve_left hr0) u hu v hv
+    have := zmod_eq_zero_of_mod_ne_zero (q := q) (a := r.val + u) (b := v) (by simpa [Nat.add_assoc] using hne)
+    simpa [Nat.cast_add] using this
+  · intro r hr u hu v hv
+    have hr0 : r.val % q ≠ 0 := by
+      rw [Nat.mod_eq_of_lt r.isLt]
+      intro hz; apply hr; simp [hz]
+    simp only [table, ZMod.val_natCast_of_lt r.isLt, List.mem_map] at hu
+    have hneg : (-(r.val : ZMod q)).val = (q - r.val % q) % q := by
+      rw [ZMod.neg_val', ZMod.val_natCast]
+    simp only [table, hneg, List.mem_map] at hv
+    obtain ⟨u, hu, rfl⟩ := hu
+    obtain ⟨v, hv, rfl⟩ := hv
+    have hne := ((row r).1.2.resolve_left hr0) u hu v hv
+    intro he
+    apply hne
+    have : ((1 + u + v : ℕ) : ZMod q) = 0 := by simpa [Nat.cast_add] using he
+    exact Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ q).mp this)
+  · intro r s u hu v hv w hw
+    simp only [table, ZMod.val_natCast_of_lt r.isLt, ZMod.val_natCast_of_lt s.isLt, List.mem_map] at hu hv
+    have hsum : ((r.val : ZMod q) + s.val).val = (r.val + s.val) % q := by
+      rw [← Nat.cast_add, ZMod.val_natCast]
+    simp only [table, hsum, List.mem_map] at hw
+    obtain ⟨u, hu, rfl⟩ := hu
+    obtain ⟨v, hv, rfl⟩ := hv
+    obtain ⟨w, hw, rfl⟩ := hw
+    obtain ⟨h0, h1⟩ := (row r).2 s.val s.isLt u hu v hv w hw
+    constructor
+    · have := zmod_eq_zero_of_mod_ne_zero (q := q) (a := r.val + s.val + u + v) (b := w)
+        (by simpa [Nat.add_assoc] using h0)
+      simpa [Nat.cast_add] using this
+    · have := zmod_eq_zero_of_mod_ne_zero (q := q) (a := r.val + s.val + u + v + 1) (b := w)
+        (by
+          have heq : (r.val + s.val + u + v + 1 + q - w % q) % q =
+              ((r.val + s.val + u + v + q - w % q) % q + 1) % q := by
+            have hlt : w % q ≤ r.val + s.val + u + v + q :=
+              le_trans (Nat.mod_lt w (NeZero.pos q)).le (Nat.le_add_left _ _)
+            rw [Nat.mod_add_mod]
+            congr 1; omega
+          rw [heq]; exact h1)
+      simpa [Nat.cast_add, add_assoc, add_comm, add_left_comm, sub_eq_add_neg] using this
 
 private theorem check25 : checked 25 rows25 := checked_of_rows (by decide +kernel)
 private theorem check49 : checked 49 rows49 := checked_of_rows (by decide +kernel)

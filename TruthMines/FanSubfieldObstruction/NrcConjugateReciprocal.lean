@@ -6,6 +6,7 @@ import TruthMines.FanSubfieldObstruction.NrcSecantReciprocal
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec allBelow_succ)
 
 variable {K : Type*} [Field K]
 
@@ -15,14 +16,115 @@ private def qmoment (l c : F9) (b : Bool) (j : Fin 3) : F9 :=
 private def leading (l c : F9) : F9 :=
   qmoment l c true 0 * qmoment l c true 2 - (qmoment l c true 1)^2
 
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
+private def f9PowC (a : Nat) : Nat → Nat
+  | 0 => 1
+  | n + 1 => f9Mul (f9PowC a n) a
+
+private theorem f9OfNat_powC (a n : Nat) : f9OfNat a ^ n = f9OfNat (f9PowC a n) := by
+  induction n with
+  | zero => exact f9OfNat_one.symm
+  | succ n ih => rw [pow_succ, ih, f9OfNat_mul]; rfl
+
+private def qdirCode (l c : Nat) (b : Bool) (i : Nat) : Nat :=
+  if i < 9 then
+    let num := if b then 1 else i
+    let den := f9Add (f9Add (f9Mul i i) (f9Mul l i)) c
+    f9Mul num (f9Inv den)
+  else 0
+
+private def qmomentCode (l c : Nat) (b : Bool) (j : Nat) : Nat :=
+  f9SumAux (fun i => f9Mul (f9PowC i j) (qdirCode l c b i)) 9
+
+private def leadingCode (l c : Nat) : Nat :=
+  f9Sub (f9Mul (qmomentCode l c true 0) (qmomentCode l c true 2))
+    (f9Mul (qmomentCode l c true 1) (qmomentCode l c true 1))
+
+private def isIrredCode (l c : Nat) : Bool :=
+  allBelow (fun x => f9Add (f9Add (f9Mul x x) (f9Mul l x)) c != 0) 9
+
+private def checkMomentFactors : Bool :=
+  allBelow (fun l => allBelow (fun c =>
+    !isIrredCode l c ||
+    (let m0f := qmomentCode l c false 0
+     let m1f := qmomentCode l c false 1
+     let m2f := qmomentCode l c false 2
+     let m0t := qmomentCode l c true 0
+     let m1t := qmomentCode l c true 1
+     let m2t := qmomentCode l c true 2
+     let ld := leadingCode l c
+     (f9Sub (f9Mul m0f m2f) (f9Mul m1f m1f) == f9Mul c ld) &&
+     (f9Sub (f9Add (f9Mul m0f m2t) (f9Mul m0t m2f)) (f9Mul 2 (f9Mul m1f m1t)) ==
+       f9Mul (f9Neg l) ld) &&
+     (ld != 0))) 9) 9
+
+private theorem checkMomentFactors_ok : checkMomentFactors = true := rfl
+
+private theorem qmoment_eq_f9OfNat (l c : F9) (b : Bool) (j : Fin 3) :
+    qmoment l c b j = f9OfNat (qmomentCode (f9ToNat l) (f9ToNat c) b j.val) := by
+  unfold qmoment qmomentCode
+  refine f9OfNat_sum_fin _ _ fun i => ?_
+  have hl : l = f9OfNat (f9ToNat l) := (f9OfNat_toNat l).symm
+  have hc : c = f9OfNat (f9ToNat c) := (f9OfNat_toNat c).symm
+  have hqd : quadraticDirection l c b i.castSucc =
+      f9OfNat (qdirCode (f9ToNat l) (f9ToNat c) b i.val) := by
+    simp only [quadraticDirection, qdirCode, Fin.val_castSucc, i.isLt, ↓reduceDIte, ↓reduceIte,
+      div_eq_mul_inv, sq]
+    conv_lhs => rw [hl, hc]
+    cases b
+    · simp only [Bool.false_eq_true, ↓reduceIte, node, fin9ToF9_eq_f9OfNat,
+        f9OfNat_mul, f9OfNat_add, f9OfNat_inv]
+    · simp only [↓reduceIte, node, fin9ToF9_eq_f9OfNat,
+        ← f9OfNat_one, f9OfNat_mul, f9OfNat_add, f9OfNat_inv]
+  rw [hqd]
+  simp only [node, fin9ToF9_eq_f9OfNat, f9OfNat_powC, f9OfNat_mul]
 
 private theorem moment_factors : ∀ l c : F9, (∀ x : F9, x^2 + l*x + c ≠ 0) →
     qmoment l c false 0 * qmoment l c false 2 - (qmoment l c false 1)^2 = c * leading l c ∧
     qmoment l c false 0 * qmoment l c true 2 + qmoment l c true 0 * qmoment l c false 2 -
       2*qmoment l c false 1*qmoment l c true 1 = -l * leading l c ∧ leading l c ≠ 0 := by
-  decide +kernel
+  intro l c hq
+  have hirr : isIrredCode (f9ToNat l) (f9ToNat c) = true := by
+    have hall : ∀ n, allBelow (fun x =>
+        f9Add (f9Add (f9Mul x x) (f9Mul (f9ToNat l) x)) (f9ToNat c) != 0) n = true := by
+      intro n
+      induction n with
+      | zero => rfl
+      | succ k ih =>
+        refine allBelow_succ ?_ ih
+        have hx := hq (f9OfNat k)
+        rw [← f9OfNat_toNat l, ← f9OfNat_toNat c, sq, f9OfNat_mul, f9OfNat_mul,
+          f9OfNat_add, f9OfNat_add, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff] at hx
+        simp only [bne_iff_ne, ne_eq]
+        intro hz
+        exact hx (by simp [hz])
+    exact hall 9
+  have hMomentFactorsL := allBelow_spec checkMomentFactors_ok (f9ToNat_lt l)
+  have hchk := allBelow_spec hMomentFactorsL (f9ToNat_lt c)
+  simp only [hirr, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq, bne_iff_ne] at hchk
+  have hv0 : (0 : Fin 3).val = 0 := rfl
+  have hv1 : (1 : Fin 3).val = 1 := rfl
+  have hv2 : (2 : Fin 3).val = 2 := rfl
+  have hld : leading l c = f9OfNat (leadingCode (f9ToNat l) (f9ToNat c)) := by
+    simp only [leading, leadingCode, qmoment_eq_f9OfNat, sq, f9OfNat_mul, f9OfNat_sub,
+      hv0, hv1, hv2]
+  have h2 : (2 : F9) = f9OfNat 2 := rfl
+  have hr1 : c * leading l c =
+      f9OfNat (f9Mul (f9ToNat c) (leadingCode (f9ToNat l) (f9ToNat c))) := by
+    rw [← f9OfNat_mul, f9OfNat_toNat, hld]
+  have hr2 : -l * leading l c =
+      f9OfNat (f9Mul (f9Neg (f9ToNat l)) (leadingCode (f9ToNat l) (f9ToNat c))) := by
+    rw [← f9OfNat_mul, ← f9OfNat_neg, f9OfNat_toNat, hld]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hr1]
+    simp only [qmoment_eq_f9OfNat, sq, f9OfNat_mul, f9OfNat_sub, hv0, hv1, hv2, hchk.1.1]
+  · rw [hr2, mul_assoc (2 : F9)]
+    simp only [qmoment_eq_f9OfNat, h2, f9OfNat_mul, f9OfNat_add, f9OfNat_sub,
+      hv0, hv1, hv2, hchk.1.2]
+  · rw [hld, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff]
+    have hlt : leadingCode (f9ToNat l) (f9ToNat c) < 9 := by
+      simp only [leadingCode, f9Sub, f9Add]; omega
+    rw [Nat.mod_eq_of_lt hlt]
+    exact hchk.2
 
 private theorem evaluated (φ : F9 →+* K) (l c : F9) (t : K) (j : Fin 3) :
     moment φ j.val (quadraticHeight φ l c t) =
