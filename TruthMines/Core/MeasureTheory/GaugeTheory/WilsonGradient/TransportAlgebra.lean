@@ -2,20 +2,18 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Tactic.Linarith
 
 /-!
 # Weighted energy transport identities
-A local complete-the-square estimate and the integrating-factor theorem.
-They are used for the volume-independent Wilson plaquette energy bound.
+A local complete-the-square estimate used for the volume-independent
+Wilson plaquette energy bound.
 -/
 
 @[expose] public section
 
 open scoped InnerProductSpace
-open Finset Set
+open Finset
 
 set_option autoImplicit false
 
@@ -64,7 +62,7 @@ private theorem norm_sum_sq_le_card_mul {ι : Type*} (s : Finset ι) (v : ι →
 is a bound on the number of interaction slots at a site, not a volume bound. -/
 theorem local_weighted_transport_le {ι : Type*} (s : Finset ι)
     (g : ι → H) (w : ι → ℝ) (b ε : ℝ) (k : ℕ)
-    (hb : 0 < b) (_hε : 0 ≤ ε) (hk : s.card ≤ k)
+    (hb : 0 < b) (hk : s.card ≤ k)
     (hw : ∀ i ∈ s, b ≤ w i ∧ w i ≤ (1+ε)*b) :
     -(inner ℂ (∑ i ∈ s, (w i : ℂ) • g i) (∑ i ∈ s, g i)).re
       ≤ ((k : ℝ) * ε^2 / 4) * ∑ i ∈ s, w i * ‖g i‖ ^ 2 := by
@@ -105,31 +103,6 @@ theorem local_weighted_transport_le {ι : Type*} (s : Finset ι)
       ring
 
 end
-
-/-- An integrating factor for a real differentiable energy function. -/
-theorem weighted_energy_le_exp_mul {f f' : ℝ → ℝ} (c : ℝ)
-    (h : ∀ t, HasDerivAt f (f' t) t) (hb : ∀ t ≥ 0, f' t ≤ c * f t)
-    {t : ℝ} (ht : 0 ≤ t) : f t ≤ Real.exp (c*t) * f 0 := by
-  let g (s : ℝ) := Real.exp (-c*s) * f s
-  have hd (s : ℝ) : HasDerivAt g (Real.exp (-c*s) * (f' s - c*f s)) s := by
-    have hlin : HasDerivAt (fun x : ℝ => -c*x) (-c) s := by
-      simpa only [id, mul_one] using (hasDerivAt_id s).const_mul (-c)
-    have h₁ := hlin.exp.mul (h s)
-    change HasDerivAt g _ s at h₁
-    convert h₁ using 1
-    ring
-  have ha : AntitoneOn g (Ici 0) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Ici _)
-    · exact (continuous_iff_continuousAt.2 fun s => (hd s).continuousAt).continuousOn
-    · exact fun s _ => (hd s).differentiableAt.differentiableWithinAt
-    · intro s hs
-      rw [(hd s).deriv]
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
-        (sub_nonpos.mpr (hb s (by simpa using le_of_lt (show 0 < s by simpa using hs))))
-  have hh := ha (mem_Ici.mpr (le_refl 0)) (mem_Ici.mpr ht) ht
-  change Real.exp (-c*t) * f t ≤ Real.exp (-c*0) * f 0 at hh
-  rw [mul_zero, Real.exp_zero, one_mul, neg_mul, Real.exp_neg] at hh
-  exact (inv_mul_le_iff₀ (Real.exp_pos _)).mp hh
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonGradient
 

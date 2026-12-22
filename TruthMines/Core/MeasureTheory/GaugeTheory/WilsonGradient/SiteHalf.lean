@@ -35,19 +35,9 @@ private theorem reflectPartner_closedPosHalf_iff_not_of_nonBoundary
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2*M)
     {e : Link4D L} (hNB : ¬IsBoundaryLink M e) :
     IsClosedPosHalfLink M (reflectPartnerLink e) ↔ ¬IsClosedPosHalfLink M e := by
-  rcases e with ⟨x, μ⟩
-  have hltL : (x 0).val < L 0 := ZMod.val_lt (x 0)
-  have hDim : 0 < L 0 := Nat.pos_of_ne_zero (NeZero.ne _)
-  by_cases hμ : μ = 0
-  · subst hμ
-    simp only [reflectPartnerLink, ↓reduceIte, siteReflectShift, Function.update_self,
-      IsClosedPosHalfLink, zmod_val_neg_sub_one]
-    omega
-  · simp only [reflectPartnerLink, hμ, ↓reduceIte, siteReflect, Function.update_self,
-      IsClosedPosHalfLink]
-    have hnot0M : ¬((x 0).val = 0 ∨ (x 0).val = M) := fun h => hNB ⟨hμ, h⟩
-    rw [zmod_val_neg_of_pos (by omega)]
-    omega
+  rw [isClosedPosHalfLink_iff_time_lt_of_nonBoundary (not_isBoundaryLink_reflectPartnerLink heven hNB),
+    isClosedPosHalfLink_iff_time_lt_of_nonBoundary hNB]
+  exact reflectPartnerLink_time_lt_half_iff_not_of_nonBoundary heven hNB
 
 private theorem siteReflectConfig_congr_at {N : ℕ} {L : Fin 4 → ℕ}
     {e : Link4D L} {U V : GaugeConfig N L} (h : U (reflectPartnerLink e) = V (reflectPartnerLink e)) :

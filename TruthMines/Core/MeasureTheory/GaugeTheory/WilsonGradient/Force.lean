@@ -37,10 +37,6 @@ def ambientPlaquetteWord {N : ℕ} {L : Fin 4 → ℕ} (U : WilsonMatrixConfig N
   U (p.1.1, p.1.2.1) * U (shiftSite p.1.1 p.1.2.1, p.1.2.2) *
     (U (shiftSite p.1.1 p.1.2.2, p.1.2.1))ᴴ * (U (p.1.1, p.1.2.2))ᴴ
 
-private theorem ambientPlaquetteWord_on_SUN {N : ℕ} {L : Fin 4 → ℕ}
-    (U : GaugeConfig N L) (p : Plaquette4D L) :
-    ambientPlaquetteWord (fun e => (U e).1) p = (plaquetteHolonomy U p).1 := rfl
-
 /-- Wilson action extended to the full finite matrix space. -/
 def ambientWilsonAction {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (U : WilsonMatrixConfig N L) : ℝ :=

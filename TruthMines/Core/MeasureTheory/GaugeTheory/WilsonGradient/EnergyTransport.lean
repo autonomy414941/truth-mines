@@ -4,6 +4,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonGradient.GlobalFlo
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.ODE.Gronwall
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonGradient.TransportAlgebra
 
@@ -408,7 +409,7 @@ def weightedPlaquetteEnergy {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)
 
 private theorem wilsonGradientFlow_weightedEnergy_derivative_le {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (hN : 0 < N) (U : GaugeConfig N L)
-    (w : Plaquette4D L → ℝ) (b : Link4D L → ℝ) (ε : ℝ) (hε : 0 ≤ ε)
+    (w : Plaquette4D L → ℝ) (b : Link4D L → ℝ) (ε : ℝ)
     (hb : ∀ e, 0 < b e)
     (hw : ∀ q : Slot L, b (slotLink q) ≤ w q.1 ∧ w q.1 ≤ (1+ε) * b (slotLink q))
     (t : ℝ) :
@@ -444,7 +445,7 @@ private theorem wilsonGradientFlow_weightedEnergy_derivative_le {N : ℕ} {L : F
         rw [show slotLink q = e from (Finset.mem_filter.1 hq).2]
     rw [hf, hEq]
     exact local_weighted_transport_le (incidentSlots e) g (fun q => w q.1) (b e) ε 24
-      (hb e) hε (incidentSlots_card_le e) fun q hq => by
+      (hb e) (incidentSlots_card_le e) fun q hq => by
         have h₁ : slotLink q = e := (Finset.mem_filter.1 hq).2
         simpa only [h₁] using hw q
   have hw₀ (p : Plaquette4D L) : 0 ≤ w p := (hb (slotLink (p,0))).le.trans (hw (p,0)).1
@@ -488,7 +489,6 @@ theorem wilsonGradientFlow_weightedPlaquetteEnergy_le {N : ℕ} {L : Fin 4 → �
       Real.exp (((48 / (N : ℝ)) * (Real.exp |δ| - 1)^2) * t) * weightedPlaquetteEnergy w U := by
   let w (p : Plaquette4D L) := Real.exp (δ * ψ p)
   let ε := Real.exp |δ| - 1
-  have hε : 0 ≤ ε := sub_nonneg.mpr (Real.one_le_exp (abs_nonneg _))
   have he (e : Link4D L) : ∃ b : ℝ, 0 < b ∧ ∀ q ∈ incidentSlots e,
       b ≤ w q.1 ∧ w q.1 ≤ (1+ε)*b := by
     by_cases hem : (incidentSlots e).Nonempty
@@ -517,9 +517,15 @@ theorem wilsonGradientFlow_weightedPlaquetteEnergy_le {N : ℕ} {L : Fin 4 → �
   choose b hb hbw using he
   have hbw' (q : Slot L) : b (slotLink q) ≤ w q.1 ∧ w q.1 ≤ (1+ε)*b (slotLink q) :=
     hbw (slotLink q) q (Finset.mem_filter.2 ⟨Finset.mem_univ _,rfl⟩)
-  choose v hv hV using wilsonGradientFlow_weightedEnergy_derivative_le hN U w b ε hε hb hbw'
-  simpa only [wilsonGradientFlow_zero, w, ε] using
-    weighted_energy_le_exp_mul ((48/(N : ℝ))*ε^2) hv (fun s _ => hV s) ht
+  choose v hv hV using wilsonGradientFlow_weightedEnergy_derivative_le hN U w b ε hb hbw'
+  let W (s : ℝ) := weightedPlaquetteEnergy w (wilsonGradientFlow hN 1 U s)
+  have H := le_gronwallBound_of_liminf_deriv_right_le (f := W) (f' := v)
+    (K := (48/(N : ℝ))*ε^2) (ε := 0) (δ := W 0)
+    (fun s _ => (hv s).continuousAt.continuousWithinAt)
+    (fun s _ a ha => (hv s).hasDerivWithinAt.liminf_right_slope_le ha)
+    (le_refl _) (fun s _ => by simpa only [add_zero] using hV s)
+    t (right_mem_Icc.mpr ht)
+  simpa only [gronwallBound_ε0, sub_zero, mul_comm, W, wilsonGradientFlow_zero, w, ε] using H
 
 /-- The actual Wilson plaquette energy in a finite plaquette region. -/
 def plaquetteEnergyIn {N : ℕ} {L : Fin 4 → ℕ} (S : Finset (Plaquette4D L))

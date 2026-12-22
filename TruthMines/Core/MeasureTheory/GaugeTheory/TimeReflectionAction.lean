@@ -381,6 +381,35 @@ instance instDecidablePredIsClosedPosHalfLink (M : ℕ) {L : Fin 4 → ℕ} :
   unfold IsClosedPosHalfLink
   infer_instance
 
+/-- Reflection exchanges positive and negative time coordinates on
+nonboundary links, including the reversal of temporal links. -/
+theorem reflectPartnerLink_time_lt_half_iff_not_of_nonBoundary
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    {e : Link4D L} (hNB : ¬IsBoundaryLink M e) :
+    ((reflectPartnerLink e).1 0).val < M ↔ ¬(e.1 0).val < M := by
+  rcases e with ⟨x, μ⟩
+  have hltL : (x 0).val < L 0 := ZMod.val_lt (x 0)
+  by_cases hμ : μ = 0
+  · subst hμ
+    simp only [reflectPartnerLink, ↓reduceIte, siteReflectShift, Function.update_self,
+      zmod_val_neg_sub_one]
+    omega
+  · simp only [reflectPartnerLink, hμ, ↓reduceIte, siteReflect, Function.update_self]
+    have hnot0M : ¬((x 0).val = 0 ∨ (x 0).val = M) := fun h => hNB ⟨hμ, h⟩
+    rw [zmod_val_neg_of_pos (by omega)]
+    omega
+
+/-- Outside the fixed spatial boundary, the closed positive-half condition
+reduces to a strict test of the time coordinate. -/
+theorem isClosedPosHalfLink_iff_time_lt_of_nonBoundary
+    {L : Fin 4 → ℕ} {M : ℕ} {e : Link4D L} (hNB : ¬IsBoundaryLink M e) :
+    IsClosedPosHalfLink M e ↔ (e.1 0).val < M := by
+  by_cases hμ : e.2 = 0
+  · simp [IsClosedPosHalfLink, hμ]
+  · simp only [IsClosedPosHalfLink, hμ, ↓reduceIte]
+    have hnot : (e.1 0).val ≠ M := fun h => hNB ⟨hμ, Or.inr h⟩
+    omega
+
 theorem siteReflectConfig_eq_self_of_isBoundaryLink {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (U : GaugeConfig N L)
     {e : Link4D L} (he : IsBoundaryLink M e) :

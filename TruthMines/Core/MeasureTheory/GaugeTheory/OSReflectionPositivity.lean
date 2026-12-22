@@ -49,34 +49,15 @@ private abbrev PosSub (M : ℕ) (L : Fin 4 → ℕ) :=
 private abbrev NegSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { e : NonBoundarySub M L // ¬IsPosNonBoundary M e }
 
-private theorem isPosNonBoundary_reflect_iff
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
-    (e : NonBoundarySub M L) :
-    IsPosNonBoundary M ⟨reflectPartnerLink e.1,
-      not_isBoundaryLink_reflectPartnerLink heven e.2⟩ ↔
-      ¬IsPosNonBoundary M e := by
-  rcases e with ⟨⟨x, μ⟩, hNB⟩
-  unfold IsPosNonBoundary
-  have hltL : (x 0).val < L 0 := ZMod.val_lt (x 0)
-  by_cases hμ : μ = 0
-  · subst hμ
-    simp only [reflectPartnerLink, ↓reduceIte, siteReflectShift, Function.update_self,
-      zmod_val_neg_sub_one]
-    omega
-  · simp only [reflectPartnerLink, hμ, ↓reduceIte, siteReflect, Function.update_self]
-    have hnot0M : ¬((x 0).val = 0 ∨ (x 0).val = M) := fun h => hNB ⟨hμ, h⟩
-    rw [zmod_val_neg_of_pos (by omega)]
-    omega
-
 private def partnerPosNegEquiv {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) :
     PosSub M L ≃ NegSub M L where
   toFun ep :=
     ⟨⟨reflectPartnerLink ep.1.1, not_isBoundaryLink_reflectPartnerLink heven ep.1.2⟩,
-      fun h => absurd ep.2 ((isPosNonBoundary_reflect_iff heven ep.1).mp h)⟩
+      fun h => absurd ep.2 ((reflectPartnerLink_time_lt_half_iff_not_of_nonBoundary heven ep.1.2).mp h)⟩
   invFun en :=
     ⟨⟨reflectPartnerLink en.1.1, not_isBoundaryLink_reflectPartnerLink heven en.1.2⟩,
-      (isPosNonBoundary_reflect_iff heven en.1).mpr en.2⟩
+      (reflectPartnerLink_time_lt_half_iff_not_of_nonBoundary heven en.1.2).mpr en.2⟩
   left_inv ep := by
     ext1; ext1
     exact reflectPartnerLink_involutive ep.1.1
@@ -161,18 +142,6 @@ private theorem assembleCfg_eq_halfCfg_on_boundary {N : ℕ} {L : Fin 4 → ℕ}
   rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ he,
     MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ he]
 
-private theorem isPosNonBoundary_of_closedPos_not_boundary {M : ℕ} {L : Fin 4 → ℕ}
-    {e : Link4D L} (hc : IsClosedPosHalfLink M e) (hNB : ¬IsBoundaryLink M e) :
-    IsPosNonBoundary M ⟨e, hNB⟩ := by
-  unfold IsClosedPosHalfLink at hc
-  unfold IsPosNonBoundary
-  dsimp only
-  by_cases hμ : e.2 = 0
-  · simpa [hμ] using hc
-  · simp only [hμ, ↓reduceIte] at hc
-    have hnot : ¬((e.1 0).val = 0 ∨ (e.1 0).val = M) := fun h => hNB ⟨hμ, h⟩
-    omega
-
 private theorem assembleCfg_eq_halfCfg_on_closedPos {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
     (uB : BoundarySub M L → SUN N) (uP : PosSub M L → SUN N) (uN : NegSub M L → SUN N)
     {e : Link4D L} (hc : IsClosedPosHalfLink M e) :
@@ -181,7 +150,8 @@ private theorem assembleCfg_eq_halfCfg_on_closedPos {N : ℕ} {L : Fin 4 → ℕ
   by_cases hB : IsBoundaryLink M e
   · rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB,
       MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB]
-  · have hP := isPosNonBoundary_of_closedPos_not_boundary hc hB
+  · have hP : IsPosNonBoundary M ⟨e, hB⟩ :=
+      (isClosedPosHalfLink_iff_time_lt_of_nonBoundary hB).mp hc
     rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB,
       MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg _ _ _ hB]
     dsimp only
@@ -199,12 +169,13 @@ private theorem siteReflect_assembleCfg_eq_halfCfg_on_closedPos
     unfold halfCfg assembleCfg
     rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB,
       MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos _ _ _ hB]
-  · have hP := isPosNonBoundary_of_closedPos_not_boundary hc hB
+  · have hP : IsPosNonBoundary M ⟨e, hB⟩ :=
+      (isClosedPosHalfLink_iff_time_lt_of_nonBoundary hB).mp hc
     let ep : PosSub M L := ⟨⟨e, hB⟩, hP⟩
     have hNB_ref : ¬IsBoundaryLink M (reflectPartnerLink e) :=
       not_isBoundaryLink_reflectPartnerLink heven hB
     have hN_ref : ¬IsPosNonBoundary M ⟨reflectPartnerLink e, hNB_ref⟩ :=
-      fun h => absurd hP ((isPosNonBoundary_reflect_iff heven ⟨e, hB⟩).mp h)
+      fun h => absurd hP ((reflectPartnerLink_time_lt_half_iff_not_of_nonBoundary heven hB).mp h)
     have hRHS : halfCfg uB (negToPosMeasurableEquiv N heven uN) e =
         negToPosMeasurableEquiv N heven uN ep := by
       unfold halfCfg assembleCfg
