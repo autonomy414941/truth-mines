@@ -19,46 +19,43 @@ $$
 Here $c_N$ is identified by the limit of the ratio of normalized Haar
 volume of the exponential image of a shrinking Euclidean ball to the
 Lebesgue volume of the ball, in the existing orthonormal exponential
-coordinates. There is no temporal parity condition. The estimate concerns
+coordinates. It is characterized by this limit, not evaluated in a
+closed form by the Lean theorem. The left-hand pressure is the existing
+`torusPressure` from
+[WilsonPeriodicTransferSpectrum.lean](../Core/MeasureTheory/GaugeTheory/WilsonPeriodicTransferSpectrum.lean).
+There is no temporal parity condition. The lower bound $L_i\geq 2n$
+is needed to construct the mesoscopic tiling; a fixed torus is outside
+the result. The exponent $1/24$ is inherited from the existing tile
+regime and is not claimed to be optimal. The estimate concerns
 the whole partition function, not the probability of an ungauged
 all-links-near-identity event. It does not assert a continuum limit,
 correlation asymptotics, or a mass gap.
 
-## Proof structure
+## Proof and dependencies
 
-- **Native axial determinant.** The open-box signed incidence maps are
-  expressed as tensor products of one-dimensional forward differences.
-  Their cosine and sine bases separate the physical scalar and one-form
-  Hodge matrices, and the gradient and curl mixed orientation blocks
-  cancel exactly. The rooted tree incidence has determinant one; removing
-  the scalar constant mode leaves the exact vertex-count correction.
-  [BoxAxialDispersion.lean](BoxAxialDispersion.lean) gives the determinant
-  and its logarithm directly for the existing non-tree link coordinates.
-- **Normalized dispersion estimate.**
-  [BoxMaxwellPressureEstimate.lean](BoxMaxwellPressureEstimate.lean)
-  bounds the per-site log axial Maxwell determinant by $2I_4$ with
-  error at most $64(1+\log n)/n$ for $n\le m_i\le 2n$.
-  The logarithmic singularity is clipped at $n^{-2}$. The error on the
-  continuum cube is controlled by a one-dimensional logarithmic strip;
-  every nonzero discrete sample is unchanged. The lower and upper corner
-  sums differ only by frequency faces after matching interior corners.
-- **Exact Haar-Gaussian factor.**
-  [BoxGaussianNormalization.lean](BoxGaussianNormalization.lean) uses the
-  existing axial orthonormal chart. If $K$ is the number of non-tree
-  links and $Q$ is the actual Maxwell precision on them, the normalizer
-  has logarithm
-  $K\log c_N+(KD/2)\log(2\pi N/\beta)-(D/2)\log\det Q$.
-  [SUNHaarDensityAtIdentity.lean](SUNHaarDensityAtIdentity.lean) identifies
-  its $c_N$ from the existing local Haar chart.
-- **From boxes to the whole periodic partition function.** The existing
-  forest gauge and surface partition estimate compare the torus to the
-  full product of open tile partitions. The other inequality discards
-  only the nonnegative cross-tile action. The upper tile estimate bounds
-  its whole partition, including the large-field complement, rather
-  than replacing it by the integral on the small-field chart. The tile
-  volumes sum to the torus volume, and each is at least $n^4$.
-  [WilsonPressureAssembly.lean](WilsonPressureAssembly.lean) combines
-  the uniform tile estimate with this surface-size error.
+1. Core [signed path modes](../Core/LinearAlgebra/DiscreteHodge/PathIncidenceModes.lean),
+   [dependent products](../Core/LinearAlgebra/DiscreteHodge/RectangularModeTensor.lean), and
+   [volume-one Hodge factorization](../Core/LinearAlgebra/DiscreteHodge/AxialHodgeDeterminant.lean)
+   are instantiated by the actual open lattice incidence. The cosine/sine modes
+   cancel the mixed orientation entries; the scalar zero mode contributes a
+   vertex-count correction. See [the exact determinant](BoxAxialDispersion.lean).
+2. [Clipped log quadrature](BoxDispersionIntegral.lean) leaves nonzero samples
+   unchanged and controls the continuum singularity by a one-dimensional strip.
+   [The determinant estimate](BoxMaxwellPressureEstimate.lean) bounds the
+   per-site log determinant by $2I_4$ with error $64(1+\log n)/n$ on rectangles
+   with sides in $[n,2n]$. For cubes, `tendsto_openBox_axialMaxwell_bulk4D`
+   gives the limit $-I_4$ of the negative half log determinant per vertex.
+3. [The Haar limit](SUNHaarDensityAtIdentity.lean) and
+   [the Gaussian integral](BoxGaussianNormalization.lean) fix the exact
+   normalizer in the existing axial chart.
+4. [Pressure assembly](WilsonPressureAssembly.lean) combines the whole-tile
+   integrals, including the large-field complement, with the existing forest
+   gauge and surface comparison. The other bound discards only the nonnegative
+   cross-tile action.
+
+The generic Core modules use dependent rectangular products and signed
+incidence in place of Mathlib's binary Kronecker product and unsigned
+graph incidence. Both applications use the existing Wilson lattice.
 
 ## Literature and scope
 
@@ -66,11 +63,27 @@ correlation asymptotics, or a mass gap.
   gives the weak-coupling leading free-energy term in open boxes for
   $U(N)$. The present statement uses normalized $SU(N)$ link Haar measure,
   the exact periodic Wilson action above, rectangular periodic tori,
-  and a finite-volume error uniform in the specified regime.
+  and a finite-volume error uniform in the specified regime. The trace-action
+  convention agrees after `g₀² = N / β`.
 - [Brennecke, *On the Leading Order Term of the Lattice Yang–Mills Free Energy*, Theorem 2](https://link.springer.com/article/10.1007/s10955-026-03649-4)
-  evaluates the bulk axial Maxwell constant. In dimension four the
-  normalized Fourier integral is $-I_4$ in the convention used there;
-  the half-cube form here follows by evenness and a change of variables.
+  evaluates the bulk axial Maxwell constant in Eq. (14), not the
+  periodic $SU(N)$ pressure. In dimension four its Fourier integral is
+  $-I_4$: in each coordinate reflect the second half of the interval,
+  then set $x_i=2u_i$ on the first half. Reversing the enumeration of the
+  four axes sends the open-box tree used here to the one in Eq. (3);
+  the change in orientation signs leaves the real Maxwell quadratic
+  form unchanged.
+- [Faria da Veiga and O'Carroll, Theorem 3](https://arxiv.org/html/2205.07376)
+  gives thermodynamic and ultraviolet stability bounds for the scaled full-model
+  $U(N)$ free energy, not the two-sided periodic $SU(N)$ constant-term estimate.
+- [Eriksson, Theorem 5, v1](https://airr.science/papers/ARR-2026-70PXF1E9VQ9S49KY/versions/v1/)
+  gives an infinite-volume SU(2) weak-coupling lower bound; Theorem 4
+  gives a different all-coupling lower bound. As a normalization check,
+  substituting the inverse radius-√2 sphere volume
+  $c_2=1/(4\sqrt 2\,\pi^2)$ gives the same one-loop constant
+  $\tfrac14\log(2/\pi)-I_4/2$ per plaquette, after removing the bare
+  $\beta$ shift of the trace-only action. This substitution is a
+  paper check, not a separate Lean claim.
 - The repository's existing
   [finite-torus covariance and correlation-length proof](README.md)
   supplies the chart, linearization and tiling inputs, but has a different

@@ -17,7 +17,7 @@ orientation of a one-form.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.MeasureTheory.GaugeTheory
+namespace TruthMines.Core.LinearAlgebra.DiscreteHodge
 
 open Matrix
 open scoped Matrix BigOperators
@@ -126,4 +126,4 @@ noncomputable def rectangleModeEquiv {ι R : Type*} [Fintype ι] [DecidableEq ι
   · rw [← Matrix.mulVecLin_mul, rectangleTensor_mul]
     simp_rw [hQP, rectangleTensor_one, Matrix.mulVecLin_one]
 
-end TruthMines.Core.MeasureTheory.GaugeTheory
+end TruthMines.Core.LinearAlgebra.DiscreteHodge

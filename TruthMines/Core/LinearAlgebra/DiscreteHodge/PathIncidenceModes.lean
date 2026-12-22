@@ -17,7 +17,7 @@ There are `n+1` vertices and `n` open edges, with unit weights.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.MeasureTheory.GaugeTheory
+namespace TruthMines.Core.LinearAlgebra.DiscreteHodge
 
 open Matrix
 open scoped Matrix
@@ -294,4 +294,4 @@ theorem pathEdgeBasis_apply (n : ℕ) (k : Fin n) :
     pathEdgeBasis n k = pathEdgeSin n (pathModeAngle n k.succ) := by
   simp [pathEdgeBasis]
 
-end TruthMines.Core.MeasureTheory.GaugeTheory
+end TruthMines.Core.LinearAlgebra.DiscreteHodge

@@ -159,6 +159,7 @@
 | [LinearAlgebra/GeneralLinear/Bruhat.lean](LinearAlgebra/GeneralLinear/Bruhat.lean) | Apache-2.0 | Gaussian elimination and Bruhat decomposition |
 | [LinearAlgebra/GeneralLinear/Unitriangular.lean](LinearAlgebra/GeneralLinear/Unitriangular.lean) | Apache-2.0 | Unipotent subgroups from root patterns (strict partial orders) |
 | [LinearAlgebra/GreedyBasis.lean](LinearAlgebra/GreedyBasis.lean) | Apache-2.0 | Single basis adapted to all weight thresholds |
+| [LinearAlgebra/DiscreteHodge/](LinearAlgebra/DiscreteHodge/AxialHodgeDeterminant.lean) | MIT | Signed open-path incidence and its sine/cosine bases, dependent rectangular tensor multiplication, and cochain Hodge determinant factorization in a volume-one frame; used by the open-box axial Maxwell determinant |
 | [LinearAlgebra/Matrix/TraceTwo.lean](LinearAlgebra/Matrix/TraceTwo.lean) | Apache-2.0 | Two-dimensional trace relation (Cayley–Hamilton) |
 | [LinearAlgebra/Unitriangular/Basic.lean](LinearAlgebra/Unitriangular/Basic.lean) | Apache-2.0 | Unitriangular matrix primitives |
 

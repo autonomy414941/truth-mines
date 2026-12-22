@@ -17,7 +17,7 @@ application to open lattice boxes.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.MeasureTheory.GaugeTheory
+namespace TruthMines.Core.LinearAlgebra.DiscreteHodge
 
 open Matrix
 open scoped Matrix
@@ -172,4 +172,4 @@ theorem det_shifted_rooted_scalar {a 𝕂 : Type*} [Fintype a] [DecidableEq a] [
   rw [hL, hR, Matrix.det_smul, Matrix.det_smul, hSyl]
   simp [Fintype.card_sum, pow_succ, mul_comm, mul_assoc]
 
-end TruthMines.Core.MeasureTheory.GaugeTheory
+end TruthMines.Core.LinearAlgebra.DiscreteHodge

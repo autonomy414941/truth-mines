@@ -838,46 +838,6 @@ theorem tileHaar_gaussianBridge_exact
   · have hzK : (fun k a => L_cle z (k, a)) ∉ B_K := fun h => hz (hmem_iff.mp h)
     simp [H_flat, H_K, Set.indicator_of_notMem hz, Set.indicator_of_notMem hzK]
 
-/-- **Abstract Product-Haar-Chart to `stdNormalPi` Change-of-Variables Bridge**:
-Transfers product-Haar `lintegral`s on `∏_{e ∈ E} V_chart` directly to
-`stdNormalPi (Fin (Fintype.card E) × Fin (N² - 1))` with a single strictly positive scalar
-`C_tile > 0` (independent of the integrand `F`). -/
-theorem exists_tileHaar_gaussianBridge
-    {N : ℕ} (hN : 2 ≤ N)
-    {E : Type*} [Fintype E]
-    (Ψ : (Fin (Fintype.card E) → ℝ) ≃ₗ[ℝ] (E → ℝ))
-    {s : ℝ} (hs : 0 < s)
-    {r_chart c_haar : ℝ} (hc_pos : 0 < c_haar)
-    {V_chart : Set (SUN N)} (hV_open : IsOpen V_chart)
-    {j_haar : (Fin (N ^ 2 - 1) → ℝ) → ℝ} (hj_cont : Continuous j_haar)
-    (hj_nn : ∀ x : Fin (N ^ 2 - 1) → ℝ, (∑ a, (x a) ^ 2) < r_chart ^ 2 → 0 ≤ j_haar x)
-    (h_one : ∀ {F : SUN N → ℝ≥0∞}, Measurable F →
-      (∫⁻ U in V_chart, F U ∂(sunHaar N)) =
-        ENNReal.ofReal c_haar *
-          ∫⁻ x in {x : Fin (N ^ 2 - 1) → ℝ | (∑ a, (x a) ^ 2) < r_chart ^ 2},
-            ENNReal.ofReal (j_haar x) *
-              F (sunExpCoord (le_trans (by decide) hN) x) ∂volume) :
-    let hN1 : 1 ≤ N := le_trans (by decide) hN
-    let K := Fintype.card E
-    let D := N ^ 2 - 1
-    let L_map : (Fin K × Fin D → ℝ) → (E → Fin D → ℝ) :=
-      fun z e a => s * Ψ (fun k => z (k, a)) e
-    ∃ C_tile : ℝ, 0 < C_tile ∧
-      ∀ {F : (E → SUN N) → ℝ≥0∞}, Measurable F →
-        (∫⁻ V in {V : E → SUN N | ∀ e : E, V e ∈ V_chart}, F V
-            ∂(Measure.pi fun _ : E => sunHaar N)) =
-          ENNReal.ofReal C_tile *
-            ∫⁻ z in {z : Fin K × Fin D → ℝ |
-                ∀ e : E, (∑ a : Fin D, (L_map z e a) ^ 2) < r_chart ^ 2},
-              ENNReal.ofReal
-                ((∏ e : E, j_haar (L_map z e)) *
-                  Real.exp ((1 / 2 : ℝ) * ∑ i : Fin K × Fin D, (z i) ^ 2)) *
-                F (fun e => sunExpCoord hN1 (L_map z e))
-              ∂(stdNormalPi (Fin K × Fin D)) := by
-  intro hN1 K D L_map
-  exact ⟨tileHaarGaussianConstant Ψ s c_haar D,
-    tileHaar_gaussianBridge_exact hN Ψ hs hc_pos hV_open hj_cont hj_nn h_one⟩
-
 /-! ### 1D & Surface-Subspace Gaussian Small-Ball Lower Bounds -/
 
 /-- Elementary 1D Gaussian small-interval lower bound:
@@ -4308,75 +4268,6 @@ theorem boxTile_partition_gaussian_bounds
     linarith only [hZ_split, hZ_bad_half, hZ_good_le]
   exact ⟨hsurf_pos, hpart_le_surf, hCtile_div, hbad_expmom, hpart_le_gaussian⟩
 
-/-- **Single-Tile Surface Partition Ratio and Bad-Tail Exponential Moment Bounds**:
-Cancels the Jacobian normalization factor `C_tile` between the Gaussian upper bound on `Z_{m, good}`
-and the surface-subspace Gaussian lower bound on `Z_{m, surf}`, proving both
-`Z_m ≤ exp((256 D + 6) n³ log β) * Z_{m, surf}` and
-`∫_{S_m > (A / 2) n⁴ log β} exp((1 / 2) S_m) dμ_{m, 0} ≤ 1`. -/
-theorem boxTile_partition_and_badTail_bounds
-    {N : ℕ} (hN : 2 ≤ N)
-    {m : Fin 4 → ℕ} {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n)
-    (hn4 : 4 ≤ n)
-    {β r_chart δ_chart C_jac C_tile : ℝ}
-    (hβ_e : Real.exp 1 < β) (hr_pos : 0 < r_chart) (hr_le1 : r_chart ≤ 1)
-    (hδ_pos : 0 < δ_chart) (hCjac_pos : 0 < C_jac) (hCtile_pos : 0 < C_tile)
-    {V_chart : Set (SUN N)} (hV_open : IsOpen V_chart)
-    {Φ_inv : SUN N → (Fin (N ^ 2 - 1) → ℝ)}
-    {j_haar : (Fin (N ^ 2 - 1) → ℝ) → ℝ}
-    (hball_V : ∀ U : SUN N,
-      TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) < δ_chart ^ 2 →
-        U ∈ V_chart)
-    (hexp_inv : ∀ x : Fin (N ^ 2 - 1) → ℝ, (∑ a, (x a) ^ 2) < r_chart ^ 2 →
-      sunExpCoord (le_trans (by decide) hN) x ∈ V_chart ∧
-        Φ_inv (sunExpCoord (le_trans (by decide) hN) x) = x)
-    (hV_inv : ∀ U ∈ V_chart,
-      (∑ a, (Φ_inv U a) ^ 2) < r_chart ^ 2 ∧
-        sunExpCoord (le_trans (by decide) hN) (Φ_inv U) = U)
-    (hj_bounds : ∀ x : Fin (N ^ 2 - 1) → ℝ, (∑ a, (x a) ^ 2) < r_chart ^ 2 →
-      1 / 2 ≤ j_haar x ∧ j_haar x ≤ 3 / 2 ∧
-        |j_haar x - 1| ≤ C_jac * (∑ a, (x a) ^ 2))
-    (h_bridge : ∀ {F : (BoxNonTreeLink m → SUN N) → ℝ≥0∞}, Measurable F →
-      (∫⁻ V in {V : BoxNonTreeLink m → SUN N | ∀ e, V e ∈ V_chart}, F V ∂(boxTileHaar N m)) =
-        ENNReal.ofReal C_tile *
-          ∫⁻ z in {z : Fin (Fintype.card (BoxNonTreeLink m)) × Fin (N ^ 2 - 1) → ℝ |
-              ∀ e : BoxNonTreeLink m,
-                (∑ a : Fin (N ^ 2 - 1), (boxChartLinear hm N β z e a) ^ 2) < r_chart ^ 2},
-            ENNReal.ofReal
-              ((∏ e : BoxNonTreeLink m, j_haar (boxChartLinear hm N β z e)) *
-                Real.exp ((1 / 2 : ℝ) * ∑ i, (z i) ^ 2)) *
-              F (boxExpMap (le_trans (by decide) hN) hm β z)
-            ∂(stdNormalPi (Fin (Fintype.card (BoxNonTreeLink m)) × Fin (N ^ 2 - 1))))
-    (h_tiny : Real.exp (-(((N ^ 2 - 1 : ℕ) : ℝ) * Real.log β)) ≤
-      (sunHaar N).real {U : SUN N |
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 1 / (16 * β)})
-    (h_c4 : 72 * tileGoodCoeff N * (N : ℝ) * (n : ℝ) ^ 5 * Real.log β / β <
-      (min r_chart δ_chart) ^ 2)
-    (h_c5 : 64 * (n : ℝ) ^ 4 * C_jac *
-      (72 * tileGoodCoeff N * (N : ℝ) * (n : ℝ) ^ 5 * Real.log β / β) ≤ 1 / 2)
-    (h_c6a : 96 * (n : ℝ) ^ 4 *
-      ((1 / (N : ℝ)) * ((6 / β) *
-        (24 * (N : ℝ) * (n : ℝ) * (6 * tileGoodCoeff N * (n : ℝ) ^ 4 * Real.log β)) ^ 2)) ≤ 1 / 4)
-    (h_c6b : Real.sqrt (96 * (n : ℝ) ^ 4) *
-      Real.sqrt (6 * tileGoodCoeff N * (n : ℝ) ^ 4 * Real.log β) *
-      Real.sqrt ((1 / (N : ℝ)) * ((6 / β) *
-        (24 * (N : ℝ) * (n : ℝ) * (6 * tileGoodCoeff N * (n : ℝ) ^ 4 * Real.log β)) ^ 2)) ≤ 1 / 2)
-    (h_c7 : 25 * (N : ℝ) * (6 * (n : ℝ)) * ((N ^ 2 - 1 : ℕ) : ℝ) *
-      (256 * (n : ℝ) ^ 3 + 1) ≤ β ^ 2) :
-    let D : ℕ := N ^ 2 - 1
-    0 < boxTileSurfPartFn N m β ∧
-    boxTilePartFn N m β ≤
-      Real.exp ((256 * (D : ℝ) + 6) * (n : ℝ) ^ 3 * Real.log β) * boxTileSurfPartFn N m β ∧
-    C_tile / boxTilePartFn N m β ≤
-      Real.exp ((256 * (D : ℝ) + 3) * (n : ℝ) ^ 3 * Real.log β) ∧
-    (∫ V in {V : BoxNonTreeLink m → SUN N |
-        (tileGoodCoeff N / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V},
-        Real.exp ((1 / 2 : ℝ) * boxTileAction β m V) ∂(boxTileProbMeasure N m β)) ≤ 1 := by
-  intro D
-  obtain ⟨h₁, h₂, h₃, h₄, _⟩ :=
-    boxTile_partition_gaussian_bounds hN hm hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos hCjac_pos
-      hCtile_pos hV_open hball_V hexp_inv hV_inv hj_bounds h_bridge h_tiny h_c4 h_c5 h_c6a h_c6b h_c7
-  exact ⟨h₁, h₂, h₃, h₄⟩
-
 private theorem boxLinearPlaqMat_sub {N : ℕ} {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
     (p : BoxPlaquette m)
     (z₁ z₂ : Fin (Fintype.card (BoxNonTreeLink m)) × Fin (N ^ 2 - 1) → ℝ) :
@@ -5123,8 +5014,8 @@ private theorem exists_boxTile_cutoff_gaussianDensity
   let μ₀ := boxTileProbMeasure N m β
   let γ := stdNormalPi (Fin K × Fin D)
   have _ : IsProbabilityMeasure γ := by unfold γ stdNormalPi; infer_instance
-  obtain ⟨_hsurf_pos, _hpart_surf, hCtile_div, hbad_exp⟩ :=
-    boxTile_partition_and_badTail_bounds hN hm hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos hCjac_pos
+  obtain ⟨_hsurf_pos, _hpart_surf, hCtile_div, hbad_exp, _⟩ :=
+    boxTile_partition_gaussian_bounds hN hm hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos hCjac_pos
       hCtile_pos hV_open hball_V hexp_inv hV_inv hj_bounds h_bridge h_tiny h_c4 h_c5 h_c6a h_c6b h_c7
   have hlog_nn : 0 ≤ Real.log β := le_of_lt (lt_trans zero_lt_one hlog_gt1)
   obtain ⟨hbad_Sr, hbad_mass⟩ :=

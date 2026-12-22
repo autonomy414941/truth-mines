@@ -1,12 +1,13 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicTransferSpectrum
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaarDensityAtIdentity
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.WilsonPressureAssembly
 
 /-!
 # The volume-uniform periodic Wilson weak-coupling pressure
 
-For every fixed `N ≥ 2`, this is a sharp constant-term estimate for the
+For every fixed `N ≥ 2`, this is a constant-term estimate for the
 ordinary four-dimensional periodic `SU(N)` Wilson partition function.
 The error is uniform when every torus side is at least twice the
 mesoscopic side. No mass-gap or continuum-limit assertion is made.
@@ -22,10 +23,26 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory
 open scoped BigOperators
 
-/-- Weak-coupling pressure of the actual periodic Wilson theory, with the
-normalized Haar density and the exact Maxwell integral as its constant. -/
+private theorem torusPressure_eq_perSite {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] (β : ℝ) :
+    torusPressure N L β = Real.log (partitionFunction N L β) / (Fintype.card (Site4D L) : ℝ) := by
+  have hcard : (Fintype.card (Site4D L) : ℝ) = ∏ i : Fin 4, (L i : ℝ) := by
+    rw [Fintype.card_pi, Nat.cast_prod]
+    simp only [ZMod.card]
+  rw [torusPressure, hcard]
+
+/-- Weak-coupling pressure of the actual periodic Wilson theory. Its constant
+is expressed using the local normalized Haar density and the Maxwell integral. -/
 theorem periodic_wilson_weakCoupling_pressure (N : ℕ) (hN : 2 ≤ N) :
-    PeriodicWilsonWeakCouplingPressure N hN := by
+    ∃ (c β₀ C : ℝ), 0 < c ∧ Real.exp 1 < β₀ ∧ 0 < C ∧
+    IsSUNHaarExponentialDensity (le_trans (by decide) hN) c ∧
+    ∀ β : ℝ, β₀ ≤ β →
+      ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)],
+        (∀ i, 2 * wilsonPressureBoxScale β ≤ L i) →
+        let D : ℝ := ((N ^ 2 - 1 : ℕ) : ℝ)
+        |torusPressure N L β + (3 * D / 2) * Real.log β -
+            (3 * Real.log c + (3 * D / 2) * Real.log (2 * Real.pi * (N : ℝ)) -
+              D * maxwellDispersionIntegral4D)| ≤
+          C * Real.log β / (wilsonPressureBoxScale β : ℝ) := by
   obtain ⟨β₀, r, δ, c, Cj, V, Φ, j, hβ₀, hr₀, hr₁, hδ, hc, hCj, hV, _, hΦ, hj,
       hball, hexp, hinv, hjb, hchart, hreg⟩ := exists_weakCoupling_tile_regime hN
   let D : ℝ := (N ^ 2 - 1 : ℕ)
@@ -71,6 +88,7 @@ theorem periodic_wilson_weakCoupling_pressure (N : ℕ) (hN : 2 ≤ N) :
   have hRatio := torusPartRatio_le hN hn4 hL hβe hSurfBall
     (fun a => ⟨(hEach a).1, (hEach a).2.1⟩)
   have hResult := torus_logPressure_of_tiles hN hn4 hL hβe hRatio (fun a => (hEach a).2.2)
+  rw [torusPressure_eq_perSite]
   change |Real.log (partitionFunction N L β) / (Fintype.card (Site4D L) : ℝ) +
       (3 * D / 2) * Real.log β -
       (3 * Real.log c + (3 * D / 2) * Real.log (2 * Real.pi * (N : ℝ)) -

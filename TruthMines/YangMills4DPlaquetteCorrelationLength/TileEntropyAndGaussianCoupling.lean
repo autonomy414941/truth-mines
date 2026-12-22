@@ -30,7 +30,7 @@ periodic tori `∏_{ν=0}^3 (ℤ / L_ν ℤ)` (`L_ν ≥ 8 * ⌊β ^ (1 / 24)⌋
    the forest-gauged integral over `(∀ α, BoxNonTreeLink m_α → SU(N)) × CrossCfg`.
 3. **Cross-Tile Partition Ratio & Multi-Tile Relative-Entropy Subadditivity**
    (`torusPartRatio_le`, `exists_goodTile_marginal_kl_le`):
-   Combines `boxTile_partition_and_badTail_bounds` on each tile with small-ball integration on
+   Combines `boxTile_partition_gaussian_bounds` on each tile with small-ball integration on
    cross-tile links to bound `(∏_α Z_{m_α}) / Z_{N, L}(β) ≤ exp((288 D + 1030) n³ (log β) K_tiles)`,
    and applies product-measure relative-entropy subadditivity to select a tile `α_*` whose exact
    torus marginal density `r_{α_*}` satisfies
@@ -2921,11 +2921,11 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
     intro α
     have hm_α := tileSide_pos hn1 hL α
     have hm_le_α := tileSide_le_two_mul hn1 hL α
-    obtain ⟨C_tile, hCtile_pos, h_bridge⟩ :=
-      exists_tileHaar_gaussianBridge hN (boxOrthonormalToNonTreeEquiv hm_α)
+    obtain ⟨hCtile_pos, h_bridge⟩ :=
+      tileHaar_gaussianBridge_exact hN (boxOrthonormalToNonTreeEquiv hm_α)
         (Real.sqrt_pos.mpr (div_pos hNr_pos hβ_pos)) hc_haar hV_open hj_cont hj_nn h_one_chart
-    obtain ⟨hsurf_pos, hpart_le, _, _⟩ :=
-      boxTile_partition_and_badTail_bounds hN hm_α hm_le_α hn4 hβ_e hr_pos hr_le1 hδ_pos
+    obtain ⟨hsurf_pos, hpart_le, _, _, _⟩ :=
+      boxTile_partition_gaussian_bounds hN hm_α hm_le_α hn4 hβ_e hr_pos hr_le1 hδ_pos
         hCjac_pos hCtile_pos hV_open (Φ_inv := Φ_inv) hball_V hexp_inv hV_inv hj_bounds
         h_bridge h_tiny h_c4 h_c5 h_c6a h_c6b h_c7
     exact ⟨hsurf_pos, hpart_le⟩
@@ -2937,8 +2937,8 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
   have hm_pos : ∀ ν, 1 ≤ m ν := tileSide_pos hn1 hL α_star
   have hm_ge : ∀ ν, n ≤ m ν := tileSide_ge hn1 hL α_star
   have hm_le : ∀ ν, m ν ≤ 2 * n := tileSide_le_two_mul hn1 hL α_star
-  obtain ⟨C_tile_s, hCtiles_pos, h_bridge_s⟩ :=
-    exists_tileHaar_gaussianBridge hN (boxOrthonormalToNonTreeEquiv hm_pos)
+  obtain ⟨hCtiles_pos, h_bridge_s⟩ :=
+    tileHaar_gaussianBridge_exact hN (boxOrthonormalToNonTreeEquiv hm_pos)
       (Real.sqrt_pos.mpr (div_pos hNr_pos hβ_pos)) hc_haar hV_open hj_cont hj_nn h_one_chart
   obtain ⟨Ω, instM, P, instP, π_V, π_Z, hπV_meas, hπZ_meas, hπZ_mp, hπV_marg, hL2_sum⟩ :=
     exists_boxTile_l2Coupling_of_kl_le hN hm_pos hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.PathIncidenceModes
-public import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.RectangularModeTensor
+public import TruthMines.Core.LinearAlgebra.DiscreteHodge.PathIncidenceModes
+public import TruthMines.Core.LinearAlgebra.DiscreteHodge.RectangularModeTensor
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.BoxHodgeCoordinates
 
 /-!
@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.LinearAlgebra.DiscreteHodge
 open Matrix
 open scoped Matrix BigOperators
 

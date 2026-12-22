@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.LinearAlgebra.DiscreteHodge
 open Matrix
 
 /-- The two orders of the active plane directions give the same rectangle. -/
