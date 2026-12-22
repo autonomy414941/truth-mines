@@ -201,7 +201,7 @@ theorem physical_frame_H1 (b:Fin 3→X) (k:ℕ) (f:X→Val) (sf:ContDiff ℝ (k+
 
 /-- The full differentiated Hᵏ energy has a two-sided tame rate that is uniform in the smoothing. -/
 theorem friedrichs_total_energy_rate {K:Set X} (ck:IsCompact K) (b:OrthonormalBasis (Fin 3) ℝ X)
-    (k l:ℕ) (one:1 ≤ l) (lk:l≤k) (sp:k≤2*l) (T D B:ℝ) (d0:0≤D) (b0:0≤B):
+    (k l:ℕ) (one:1 ≤ l) (lk:l≤k) (sp:k≤2*l) (T D B:ℝ) (b0:0≤B):
     ∃C:ℝ,0≤C ∧ ∀(S:Piv→L[ℝ]Piv),(∀z,‖S z‖≤‖z‖)→(∀z y,⟪S z,y⟫_ℝ=⟪z,S y⟫_ℝ)→
       ∀t:ℝ,|t|≤T→∀(f:X→Val) (A:Fin 3→((ℝ×X)×Val)→Val→L[ℝ]Val)
       (g:((ℝ×X)×Val)→Val) (a₀:Fin 3→Val→L[ℝ]Val),
@@ -222,7 +222,7 @@ theorem friedrichs_total_energy_rate {K:Set X} (ck:IsCompact K) (b:OrthonormalBa
   have qk(α:FrameIndex 3 k):α.1.val≤k:=Nat.le_of_lt_succ α.1.isLt
   have split(α:FrameIndex 3 k):α.1.val≤2*(min α.1.val l):=by have:=qk α; omega
   choose H h0 bound using (fun α:FrameIndex 3 k=>transport_source_decomposition (V:=Val) (Y:=Val) ck b α.1.val
-    (min α.1.val l) (min_le_left _ _) (split α) T D B d0 b0)
+    (min α.1.val l) (min_le_left _ _) (split α) T D B b0)
   let P':=3*P+1
   have ppos:0≤P':=by dsimp [P'];positivity
   let C:=P'+∑α,H α
@@ -370,8 +370,8 @@ theorem physical_friedrichs_energy_operators {K:Set X} (ck:IsCompact K)
       (∀x∉K,(∀d,A d (coefficientPhase t f x)=a₀ d) ∧ g (coefficientPhase t f x)=0)→
       ∃r:ℝ,HasDerivAt (fun s=>∑α,‖J α (H s)‖^2) r t ∧ |r|≤C*(1+∑α,‖J α (H t)‖^2) := by
   classical
-  obtain ⟨D,d0,bounded⟩:=system_coefficient_cap ck T B k A g sA sg
-  obtain ⟨C,c0,rate⟩:=friedrichs_total_energy_rate (ι:=ι) ck b k l ol lk sp T D B d0 b0
+  obtain ⟨D,_,bounded⟩:=system_coefficient_cap ck T B k A g sA sg
+  obtain ⟨C,c0,rate⟩:=friedrichs_total_energy_rate (ι:=ι) ck b k l ol lk sp T D B b0
   obtain ⟨L,l0,control⟩:=smoothing_energy_controls (ι:=ι) b k
   refine ⟨C,c0,fun N kn S con sym comm=>?_⟩
   have kn':k≤N:=by omega

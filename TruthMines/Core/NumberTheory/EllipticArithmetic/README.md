@@ -94,6 +94,18 @@ infinity the normalized numerator is a unit. These formulas cover smooth
 points at bad reduction, not only good reduction. The analytic continuity,
 pole asymptotic, and uniqueness of the local function are not proved here.
 
+[LocalReduction/NumberFieldSmoothReduction.lean](LocalReduction/NumberFieldSmoothReduction.lean)
+gives the actual short exact sequence E₁ → E₀ → Ẽₙₛ(k) at every finite
+completion of a number field (Silverman VII.2.1), not just at good places
+or over the rational p-adic fields. It preserves the earlier rational
+p-adic interfaces and uses the native completion, formal disc and
+Hensel-lifted reduction map.
+[Heights/LocalNeronHeightFinitePlace.lean](Heights/LocalNeronHeightFinitePlace.lean)
+uses it to compute the normalized local height on E₀ over any finite
+completion, including the unweighted local term of a global model after a
+specified change to a minimal local equation. In the global sum this
+local value is multiplied by the existing place weight.
+
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
 the regulator of the smaller lattice is the actual subgroup index squared
