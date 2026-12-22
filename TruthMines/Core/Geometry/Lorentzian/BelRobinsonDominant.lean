@@ -21,11 +21,6 @@ open scoped BigOperators Manifold ContDiff
 
 namespace TruthMines.Core.Geometry.Lorentzian
 
-@[expose] public section
-
-
-end
-
 open BelRobinsonDominantDetail
 
 noncomputable section

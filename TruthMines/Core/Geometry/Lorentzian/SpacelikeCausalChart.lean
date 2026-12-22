@@ -61,15 +61,9 @@ theorem SpacelikeMarking.NormalCoordinatesOn.marked_patch (h : m.NormalCoordinat
       exact ⟨u.symm (e x).2,along.symm.trans ((congrArg e.symm split).symm.trans (e.left_inv hx.2.1))⟩
   · intro s hs
     have js := (memQ s).1 hs.1
-    have calcJet := (h.slice (u s) js.2).2.2.2 ((1:ℝ),(0:X))
     refine ⟨hs.2.2,?_⟩
     rw [(eqmark js).2]
-    let A : X →L[ℝ] V := (mfderiv Iₛ Iₘ m.map (u.symm (u s))).comp (mfderiv Iₛ Iₛ u.symm (u s))
-    let n : V := m.normal (u.symm (u s))
-    let B : (ℝ × X) →L[ℝ] V := mfderiv Iₚ Iₘ e.symm (0,u s)
-    have jet : B (1,0) = A 0 + (1 : ℝ) • n := calcJet
-    have nb : B (1,0) = n := by simpa only [map_zero,zero_add,one_smul] using jet
-    exact nb.trans (congrArg (fun q : S => (m.normal q : V)) (u.left_inv js.1))
+    exact (h.normal_axis js.2).1.trans (congrArg (fun q : S => (m.normal q : V)) (u.left_inv js.1))
 
 omit [CompleteSpace X] [FiniteDimensional ℝ X] [CompleteSpace V] in
 /-- At each marked point chart time is strictly positive on the native

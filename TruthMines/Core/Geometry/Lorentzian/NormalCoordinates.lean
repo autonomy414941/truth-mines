@@ -37,6 +37,30 @@ structure SpacelikeMarking.NormalCoordinatesOn (m : SpacelikeMarking G X S)
     ∀ v : ℝ × X, mfderiv Iₚ Iₘ e.symm (0,y) v =
       mfderiv Iₛ Iₘ m.map (u.symm y) (mfderiv Iₛ Iₛ u.symm y v.2) + v.1 • m.normal (u.symm y)
 
+omit [CompleteSpace X] [FiniteDimensional ℝ X] [CompleteSpace V] [FiniteDimensional ℝ V] in
+/-- The two coordinate directions agree with the prescribed unit normal
+in both directions. This specializes the full inverse Jacobian without
+reconstructing the collar in each downstream coordinate model. -/
+theorem SpacelikeMarking.NormalCoordinatesOn.normal_axis
+    {m : SpacelikeMarking G X S} {u : OpenPartialHomeomorph S X}
+    {e : OpenPartialHomeomorph M (ℝ × X)} {D : Set X} (h : m.NormalCoordinatesOn u e D)
+    {y : X} (hy : y ∈ D) :
+    mfderiv Iₚ Iₘ e.symm (0,y) ((1:ℝ), (0:X)) = m.normal (u.symm y) ∧
+    mfderiv Iₘ Iₚ e (m.map (u.symm y)) (m.normal (u.symm y)) = ((1:ℝ), (0:X)) := by
+  obtain ⟨_,ey,along,j⟩ := h.slice y hy
+  let A : X →L[ℝ] V := (mfderiv Iₛ Iₘ m.map (u.symm y)).comp (mfderiv Iₛ Iₛ u.symm y)
+  let n : V := m.normal (u.symm y)
+  let B : (ℝ × X) →L[ℝ] V := mfderiv Iₚ Iₘ e.symm (0,y)
+  have jet : B (1,0) = A 0 + (1:ℝ) • n := j (1,0)
+  have back : B (1,0) = n := by simpa only [map_zero,zero_add,one_smul] using jet
+  refine ⟨back,?_⟩
+  have de : e.MDifferentiable Iₘ Iₚ :=
+    ⟨h.smooth.mdifferentiableOn (by simp),h.inverse.mdifferentiableOn (by simp)⟩
+  have inv := (de.symm.mfderiv ey).left_inv ((1:ℝ), (0:X))
+  change mfderiv Iₘ Iₚ e (e.symm (0,y)) (B (1,0)) = (1,0) at inv
+  rw [back] at inv
+  exact (congrArg (fun q : M => mfderiv Iₘ Iₚ e q n) along).symm.trans inv
+
 /-- Construct adapted coordinates from the genuine spacelike collar, without
 assuming Gaussian coordinates, a temporal function or a prescribed light speed. -/
 theorem SpacelikeMarking.exists_normalCoordinatesOn (m : SpacelikeMarking G X S)
