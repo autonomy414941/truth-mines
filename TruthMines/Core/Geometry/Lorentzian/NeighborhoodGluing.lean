@@ -5,12 +5,14 @@ public import Mathlib.Topology.Compactness.Paracompact
 public import Mathlib.Topology.LocallyFinite
 public import Mathlib.Order.Filter.Finite
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
+public import Mathlib.Topology.Compactness.LocallyCompact
+public import Mathlib.Topology.Compactness.SigmaCompact
 public import Mathlib.Topology.ContinuousOn
 /-!
-# Gluing compatible isometry germs along an entire closed marking
+# Gluing compatible isometry germs along an entire locally closed marking
 
 A locally finite shrinking patches the map germs and their inverses. Agreement
-is required on the closed markings, not on arbitrary remote overlap components.
+is required on the markings, not on arbitrary remote overlap components.
 The construction applies to noncompact markings.
 -/
 @[expose] public section
@@ -19,6 +21,7 @@ open scoped Topology
 namespace TruthMines.Core.Geometry.Lorentzian.NeighborhoodGluing
 noncomputable section
 set_option autoImplicit false
+section
 variable {X Y ι:Type*} [TopologicalSpace X] [ParacompactSpace X] [NormalSpace X] [Nonempty Y]
 
 /-- A compatible collection of *ambient* germs along a closed subset admits
@@ -64,12 +67,69 @@ theorem glue_near_closed {A:Set X} (hA:IsClosed A) (U:ι→Set X)
     exact (gl (aB xa) xj).trans (coherent x xa j (tU j (vT j (subset_closure xj))) i xi)
 
 end
-end TruthMines.Core.Geometry.Lorentzian.NeighborhoodGluing
-open Set Filter
-open scoped Topology
-namespace TruthMines.Core.Geometry.Lorentzian.NeighborhoodGluing
-noncomputable section
-set_option autoImplicit false
+
+/-- A locally compact marking with its genuine subspace topology is locally
+closed in a Hausdorff spacetime. This needs no Cauchy hypothesis. -/
+theorem locallyClosed_range_of_locallyCompact {S X : Type*}
+    [TopologicalSpace S] [WeaklyLocallyCompactSpace S] [TopologicalSpace X] [T2Space X]
+    {a : S → X} (emb : Topology.IsInducing a) : IsLocallyClosed (range a) := by
+  apply isLocallyClosed_iff_isLocallyClosedAt.2
+  rintro _ ⟨s, rfl⟩
+  obtain ⟨K, ck, nk⟩ := exists_compact_mem_nhds s
+  have ev : ∀ᶠ y in 𝓝 (a s), y ∈ range a → y ∈ a '' K :=
+    eventually_nhdsWithin_iff.1 (emb.image_mem_nhdsWithin nk)
+  apply isLocallyClosedAt_iff_exists_isClosed_eventuallyEqSet.2
+  refine ⟨a '' K, (ck.image emb.continuous).isClosed, ?_⟩
+  rw [eventuallyEqSet_iff]
+  filter_upwards [ev] with y hy
+  exact ⟨hy, fun h => image_subset_range _ _ h⟩
+
+/-- Ambient germs over a locally closed marking still glue: work in the open
+set in which the marking is closed, then use its open inclusion. -/
+theorem glue_near_locally_closed {X Y ι : Type*}
+    [TopologicalSpace X] [SecondCountableTopology X] [T2Space X] [LocallyCompactSpace X] [Nonempty Y]
+    {A : Set X} (hA : IsLocallyClosed A) (U : ι → Set X)
+    (openU : ∀ i, IsOpen (U i)) (cover : A ⊆ ⋃ i, U i) (F : ι → X → Y)
+    (coherent : ∀ x ∈ A, ∀ i, x ∈ U i → ∀ j, x ∈ U j → F i =ᶠ[𝓝 x] F j) :
+    ∃ (N : Set X) (f : X → Y), IsOpen N ∧ A ⊆ N ∧
+      (∀ x ∈ N, ∃ i, x ∈ U i ∧ f =ᶠ[𝓝 x] F i) ∧
+      ∀ x ∈ A, ∀ i, x ∈ U i → f =ᶠ[𝓝 x] F i := by
+  classical
+  obtain ⟨O,C,oo,cc,ao⟩ := hA
+  let : LocallyCompactSpace O := oo.locallyCompactSpace
+  let v : O → X := Subtype.val
+  let A' := v ⁻¹' A
+  have sub : A ⊆ O := fun x hx => (ao ▸ hx : x ∈ O ∩ C).1
+  have eq : A' = v ⁻¹' C := by
+    ext x
+    change (x : X) ∈ A ↔ (x : X) ∈ C
+    rw [ao]
+    exact ⟨And.right, fun h => ⟨x.2,h⟩⟩
+  have cv : Continuous v := continuous_subtype_val
+  have ca : IsClosed A' := eq ▸ cc.preimage cv
+  have cov : A' ⊆ ⋃ i, v ⁻¹' U i := by
+    intro z hz
+    obtain ⟨i,hi⟩ := mem_iUnion.1 (cover hz)
+    exact mem_iUnion.2 ⟨i,hi⟩
+  obtain ⟨D,g,od,ad,gLoc,gAll⟩ := glue_near_closed ca (fun i => v ⁻¹' U i)
+    (fun i => (openU i).preimage cv) cov (fun i => F i ∘ v)
+    (fun z hz i hi j hj => (cv.continuousAt (x := z)).tendsto (coherent (v z) hz i hi j hj))
+  let f : X → Y := fun x => if h : x ∈ O then g ⟨x,h⟩ else Classical.choice inferInstance
+  have transfer (z : O) (i : ι) (h : g =ᶠ[𝓝 z] F i ∘ v) : f =ᶠ[𝓝 (v z)] F i := by
+    rw [← oo.isOpenEmbedding_subtypeVal.map_nhds_eq z]
+    change ∀ᶠ x : O in 𝓝 z, f (v x) = F i (v x)
+    filter_upwards [h] with x hx
+    simpa [f,v,x.2] using hx
+  refine ⟨v '' D,f,oo.isOpenMap_subtype_val _ od,?_,?_,?_⟩
+  · intro x hx
+    exact ⟨⟨x,sub hx⟩,ad hx,rfl⟩
+  · rintro _ ⟨z,hz,rfl⟩
+    obtain ⟨i,hi,eqi⟩ := gLoc z hz
+    exact ⟨i,hi,transfer z i eqi⟩
+  · intro x hx i hi
+    exact transfer ⟨x,sub hx⟩ i (gAll ⟨x,sub hx⟩ hx i hi)
+
+section
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- The set of points where two maps agree as germs is always open. -/
@@ -126,12 +186,8 @@ theorem inverse_germs_near_sets {A U : Set X} {B V : Set Y} (f : X → Y) (g : Y
     exact ⟨⟨yv, fg⟩, ⟨gu, gf⟩⟩
 
 end
-end TruthMines.Core.Geometry.Lorentzian.NeighborhoodGluing
-open Set Filter
-open scoped Topology
-namespace TruthMines.Core.Geometry.Lorentzian.NeighborhoodGluing
-noncomputable section
-set_option autoImplicit false
+
+section
 variable {X Y S ι : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 private theorem inverse_agrees_of_agrees {e k : OpenPartialHomeomorph X Y} {x : X}
@@ -145,13 +201,13 @@ private theorem inverse_agrees_of_agrees {e k : OpenPartialHomeomorph X Y} {x : 
     e.symm y = k.symm (k (e.symm y)) := (k.left_inv ys).symm
     _ = k.symm y := congrArg k.symm (eq.symm.trans (e.right_inv yt))
 
-/-- Patch compatible chart isomorphisms on an entire closed embedded marking,
+/-- Patch compatible chart isomorphisms on an entire locally closed embedded marking,
 including their inverse germs. Compatibility is required only at the marking,
 not on extraneous components of the open chart overlaps. -/
-theorem glue_partial_homeomorphs_along_closed_markings
-    [ParacompactSpace X] [NormalSpace X] [Nonempty X]
-    [ParacompactSpace Y] [NormalSpace Y] [Nonempty Y]
-    (a : S → X) (b : S → Y) (ca : IsClosed (range a)) (cb : IsClosed (range b))
+theorem glue_partial_homeomorphs_along_markings
+    [SecondCountableTopology X] [LocallyCompactSpace X] [T2Space X] [Nonempty X]
+    [SecondCountableTopology Y] [LocallyCompactSpace Y] [T2Space Y] [Nonempty Y]
+    (a : S → X) (b : S → Y) (ca : IsLocallyClosed (range a)) (cb : IsLocallyClosed (range b))
     (e : ι → OpenPartialHomeomorph X Y) (u : ι → Set X) (v : ι → Set Y)
     (ou : ∀ i, IsOpen (u i)) (ov : ∀ i, IsOpen (v i))
     (us : ∀ i, u i ⊆ (e i).source) (vt : ∀ i, v i ⊆ (e i).target)
@@ -183,9 +239,9 @@ theorem glue_partial_homeomorphs_along_closed_markings
     have aj := (sameSlice j s).2 hj
     rw [← mark i s ai]
     exact inverse_agrees_of_agrees (us i ai) (us j aj) (agree s i ai j aj)
-  obtain ⟨U, f, oU, aU, locF, allF⟩ := glue_near_closed ca u ou covX (fun i => (e i : X → Y)) ax
+  obtain ⟨U, f, oU, aU, locF, allF⟩ := glue_near_locally_closed ca u ou covX (fun i => (e i : X → Y)) ax
   obtain ⟨V, g, oV, bV, locG, allG⟩ :=
-    glue_near_closed cb v ov covY (fun i => ((e i).symm : Y → X)) by'
+    glue_near_locally_closed cb v ov covY (fun i => ((e i).symm : Y → X)) by'
   have cf : ContinuousOn f U := by
     intro x hx
     obtain ⟨i, xi, eq⟩ := locF x hx
@@ -229,5 +285,6 @@ theorem glue_partial_homeomorphs_along_closed_markings
   · intro s i hi
     rw [defG]; exact allG (b s) (mem_range_self s) i hi
 
+end
 end
 end TruthMines.Core.Geometry.Lorentzian.NeighborhoodGluing

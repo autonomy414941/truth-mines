@@ -5,7 +5,7 @@ public import TruthMines.VacuumTrappedSurfaces.EmbeddedGeometricUniqueness
 /-!
 # Geometric uniqueness near the whole marked vacuum hypersurface
 
-For closed spacelike markings in paracompact Hausdorff spacetimes the
+For spacelike markings in second-countable Hausdorff spacetimes the
 pointwise comparison germs glue to one genuine isometry along the entire
 initial surface. Global hyperbolicity of a smaller neighborhood is separate.
 -/
@@ -37,16 +37,15 @@ private theorem lift_open_slice {X Y : Type*} [TopologicalSpace X] [TopologicalS
   intro s
   exact ⟨fun h => (dq s).1 h.2, fun h => ⟨sub h, (dq s).2 h⟩⟩
 
-/-- Single identification in open neighborhoods of the entire closed initial
+/-- Single identification in open neighborhoods of the entire embedded initial
 hypersurfaces, with no compactness or globally fixed collar width. In addition
 to preserving the markings and their normals, it is unique as a germ *along
 the whole marking*. This conclusion does not yet say the neighborhoods are
 globally hyperbolic. -/
-theorem marked_vacuum_developments_isometric_near_closed_initial_surface
-    [ParacompactSpace M] [T2Space M] [Nonempty M]
-    [ParacompactSpace N] [T2Space N] [Nonempty N]
+theorem marked_vacuum_developments_isometric_near_initial_surface
+    [SecondCountableTopology M] [T2Space M] [Nonempty M]
+    [SecondCountableTopology N] [T2Space N] [Nonempty N]
     (m : SpacelikeMarking G S) (n : SpacelikeMarking H S)
-    (cm : IsClosed (range m.map)) (cn : IsClosed (range n.map))
     (vg : G.IsVacuum) (vh : H.IsVacuum)
     (first : ∀ s : S, ∀ v w : TangentSpace I₃ s,
       G.sliceFlat I₃ m.map s v w = H.sliceFlat I₃ n.map s v w)
@@ -58,6 +57,11 @@ theorem marked_vacuum_developments_isometric_near_closed_initial_surface
         (∀ p, PreservesMarkingAt m n F p) → ∃ U : Set M, IsOpen U ∧ range m.map ⊆ U ∧
           U ⊆ E.source ∩ F.source ∧ EqOn (E : M → N) (F : M → N) U := by
   classical
+  let : LocallyCompactSpace S := ChartedSpace.locallyCompactSpace Vec3 S
+  let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace Vec4 M
+  let : LocallyCompactSpace N := ChartedSpace.locallyCompactSpace Vec4 N
+  have cm := NeighborhoodGluing.locallyClosed_range_of_locallyCompact m.embedded.isEmbedding.toIsInducing
+  have cn := NeighborhoodGluing.locallyClosed_range_of_locallyCompact n.embedded.isEmbedding.toIsInducing
   choose e point iso mark uniq using fun s : S =>
     marked_vacuum_developments_locally_isometric m n vg vh s first K km kn
   let D (i : S) : Set S := {s | m.map s ∈ (e i).source ∧ n.map s ∈ (e i).target ∧
@@ -86,7 +90,7 @@ theorem marked_vacuum_developments_isometric_near_closed_initial_surface
     (uniq s (e i) (us i hi) (iso i) ((iu i s).1 hi).2.2).symm.trans
       (uniq s (e j) (us j hj) (iso j) ((iu j s).1 hj).2.2)
   obtain ⟨E, em, en, loc, inv, allE, _⟩ :=
-    NeighborhoodGluing.glue_partial_homeomorphs_along_closed_markings
+    NeighborhoodGluing.glue_partial_homeomorphs_along_markings
       m.map n.map cm cn e u v ou ov us vt cover pairing fix agree
   have Eiso : G.IsLocalIsometry H E := by
     refine ⟨?_, ?_, ?_⟩
