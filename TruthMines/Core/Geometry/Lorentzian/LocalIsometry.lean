@@ -30,22 +30,7 @@ def IsLocalIsometry (G : LorentzianMetric I M) (G' : LorentzianMetric J N)
     ∀ x ∈ F.source, ∀ v w : TangentSpace I x,
       G'.form (F x) (mfderiv I J F x v) (mfderiv I J F x w) = G.form x v w
 
-/-- A smooth spacelike marking keeps its full induced form (not merely its
-diagonal values) when composed with a native local isometry. No spacelike
-assumption is necessary for this functorial identity. -/
-theorem IsLocalIsometry.sliceFlat_comp {G : LorentzianMetric I M} {G' : LorentzianMetric J N}
-    {F : OpenPartialHomeomorph M N} (iso : G.IsLocalIsometry G' F)
-    {A K S : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [TopologicalSpace K]
-    (L : ModelWithCorners ℝ A K) [TopologicalSpace S] [ChartedSpace K S] [IsManifold L ∞ S]
-    {ι : S → M} {s : S} (dι : MDifferentiableAt L I ι s) (hs : ι s ∈ F.source)
-    (v w : TangentSpace L s) :
-    G'.sliceFlat L ((F : M → N) ∘ ι) s v w = G.sliceFlat L ι s v w := by
-  have dF := (iso.1.contMDiffAt (F.open_source.mem_nhds hs)).mdifferentiableAt (by simp)
-  change G'.form (F (ι s)) (mfderiv L J ((F : M → N) ∘ ι) s v)
-    (mfderiv L J ((F : M → N) ∘ ι) s w) = _
-  rw [mfderiv_comp_apply s dF dι, mfderiv_comp_apply s dF dι]
-  exact iso.2.2 _ hs _ _
-
+omit [IsManifold I ∞ M] [IsManifold J ∞ N] in
 /-- Equality of germs gives equality on the actual tangent bundle, not only
 equality of representatives in a pair of coordinate spaces. -/
 theorem tangentMap_congr_germ {f g : M → N} {p : M} (ag : f =ᶠ[𝓝 p] g)

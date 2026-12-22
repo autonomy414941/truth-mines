@@ -67,6 +67,7 @@ theorem tangent_on_slice {ι n:E→V} {p:E} (i:DifferentiableAt ℝ ι p) (s:Dif
   rw [az,zero_smul,zero_add] at U
   exact U
 
+omit [CompleteSpace V] in
 /-- A smooth codimension-one immersion and a transverse vector field give an actual two-sided local collar, in the original spatial parametrization. -/
 theorem transverse_embedding_collar [FiniteDimensional ℝ E] [FiniteDimensional ℝ V]
     (dim:Module.finrank ℝ (ℝ×E)=Module.finrank ℝ V)
