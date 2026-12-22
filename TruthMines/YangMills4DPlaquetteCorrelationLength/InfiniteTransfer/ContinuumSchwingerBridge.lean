@@ -330,7 +330,8 @@ end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 
-open MeasureTheory
+open Filter MeasureTheory
+open scoped Topology
 open TruthMines.Core.MeasureTheory.GaugeTheory
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
