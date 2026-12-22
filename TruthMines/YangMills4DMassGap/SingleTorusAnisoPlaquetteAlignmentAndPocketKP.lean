@@ -1423,59 +1423,59 @@ theorem hasSum_centeredPlaquetteCharacterExpansion {s : ℝ} (hs : 0 < s)
 (`⟨u_{p₀}⟩_{c, Λ} ≥ I₂(s) / I₁(s)`) -/
 
 /-- The `6` positively oriented coordinate planes `{ (μ, ν) ∈ Fin 4 × Fin 4 // μ < ν }`. -/
-abbrev OrientedPlane4D := { q : Fin 4 × Fin 4 // q.1 < q.2 }
+abbrev AnisoPlane4D := { q : Fin 4 × Fin 4 // q.1 < q.2 }
 
 /-- Coordinate plane of an oriented 4D plaquette `p`. -/
-def plaqPlane {L : Fin 4 → ℕ} (p : Plaquette4D L) : OrientedPlane4D :=
+def plaqPlane {L : Fin 4 → ℕ} (p : Plaquette4D L) : AnisoPlane4D :=
   ⟨p.1.2, p.2⟩
 
 /-- Canonical oriented coordinate plane built from any two distinct axes `μ ≠ ν`. -/
-def mkOrientedPlane4D {μ ν : Fin 4} (hne : μ ≠ ν) : OrientedPlane4D :=
+def mkAnisoPlane4D {μ ν : Fin 4} (hne : μ ≠ ν) : AnisoPlane4D :=
   ⟨(min μ ν, max μ ν), min_lt_max.mpr hne⟩
 
 /-- Plane-anisotropic 4D `SU(2)` Wilson action `S_c(U) = ∑_p c(plane(p)) (1 - u_p)`. -/
 noncomputable def planeAnisoAction {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ)
+    (c : AnisoPlane4D → ℝ)
     (U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L) : ℝ :=
   ∑ p : Plaquette4D L, c (plaqPlane p) * (1 - halfTrace (plaquetteHolonomy U p))
 
 /-- Plane-anisotropic 4D `SU(2)` Boltzmann weight `exp(-S_c(U))`. -/
 noncomputable def planeAnisoWeight {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ)
+    (c : AnisoPlane4D → ℝ)
     (U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L) : ℝ :=
   Real.exp (-planeAnisoAction c U)
 
 /-- Plane-anisotropic 4D `SU(2)` partition function `Z_c(Λ) = ∫ exp(-S_c(U)) dμ_Haar(U)`. -/
 noncomputable def planeAnisoPartition (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) : ℝ :=
+    (c : AnisoPlane4D → ℝ) : ℝ :=
   ∫ U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L,
     planeAnisoWeight c U ∂(TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 L)
 
 /-- Plane-anisotropic 4D `SU(2)` Gibbs expectation `⟨F⟩_{c, Λ}`. -/
 noncomputable def planeAnisoExpectation {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ)
+    (c : AnisoPlane4D → ℝ)
     (F : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L → ℝ) : ℝ :=
   (∫ U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L,
     planeAnisoWeight c U * F U ∂(TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2 L)) /
     planeAnisoPartition L c
 
 /-- Multi-plane tilted coupling `c_{S, s, β}(P) = s` for `P ∈ S` and `β` for `P ∉ S`. -/
-def anisoMultiPlaneCoupling (S : Finset OrientedPlane4D) (s β : ℝ) : OrientedPlane4D → ℝ :=
+def anisoMultiPlaneCoupling (S : Finset AnisoPlane4D) (s β : ℝ) : AnisoPlane4D → ℝ :=
   fun P => if P ∈ S then s else β
 
 /-- Single-plane tilted coupling `c_{P₀, s, β}(P) = s` on `P₀` and `β` on the remaining `5` planes. -/
-def anisoOnePlaneCoupling (P₀ : OrientedPlane4D) (s β : ℝ) : OrientedPlane4D → ℝ :=
+def anisoOnePlaneCoupling (P₀ : AnisoPlane4D) (s β : ℝ) : AnisoPlane4D → ℝ :=
   anisoMultiPlaneCoupling {P₀} s β
 
-@[simp] theorem anisoMultiPlaneCoupling_self (S : Finset OrientedPlane4D) (β : ℝ) :
+@[simp] theorem anisoMultiPlaneCoupling_self (S : Finset AnisoPlane4D) (β : ℝ) :
     anisoMultiPlaneCoupling S β β = fun _ => β := by
   funext P; unfold anisoMultiPlaneCoupling; split_ifs <;> rfl
 
-@[simp] theorem anisoOnePlaneCoupling_self (P₀ : OrientedPlane4D) (β : ℝ) :
+@[simp] theorem anisoOnePlaneCoupling_self (P₀ : AnisoPlane4D) (β : ℝ) :
     anisoOnePlaneCoupling P₀ β β = fun _ => β :=
   anisoMultiPlaneCoupling_self {P₀} β
 
-@[simp] theorem anisoOnePlaneCoupling_apply_self (P₀ : OrientedPlane4D) (s β : ℝ) :
+@[simp] theorem anisoOnePlaneCoupling_apply_self (P₀ : AnisoPlane4D) (s β : ℝ) :
     anisoOnePlaneCoupling P₀ s β P₀ = s := by
   simp [anisoOnePlaneCoupling, anisoMultiPlaneCoupling]
 
@@ -1518,19 +1518,19 @@ theorem continuous_plaqHalfTrace {L : Fin 4 → ℕ} (p : Plaquette4D L) :
   continuous_halfTrace.comp (continuous_plaquetteHolonomy p)
 
 theorem continuous_planeAnisoAction {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) :
+    (c : AnisoPlane4D → ℝ) :
     Continuous (planeAnisoAction (L := L) c) := by
   unfold planeAnisoAction
   refine continuous_finsetSum _ fun p _ => ?_
   exact continuous_const.mul (continuous_const.sub (continuous_plaqHalfTrace p))
 
 theorem continuous_planeAnisoWeight {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) :
+    (c : AnisoPlane4D → ℝ) :
     Continuous (planeAnisoWeight (L := L) c) :=
   Real.continuous_exp.comp (continuous_planeAnisoAction c).neg
 
 theorem planeAnisoPartition_pos (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) :
+    (c : AnisoPlane4D → ℝ) :
     0 < planeAnisoPartition L c := by
   unfold planeAnisoPartition
   exact (continuous_planeAnisoWeight c).integral_pos_of_hasCompactSupport_nonneg_nonzero
@@ -1547,7 +1547,7 @@ theorem halfTrace_plaquetteHolonomy_gaugeTransform {L : Fin 4 → ℕ}
   rw [trace_plaquetteHolonomy_gaugeTransform]
 
 theorem planeAnisoAction_translateConfig {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ)
+    (c : AnisoPlane4D → ℝ)
     (a : Site4D L) (U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L) :
     planeAnisoAction c (translateConfig a U) = planeAnisoAction c U := by
   unfold planeAnisoAction
@@ -1561,7 +1561,7 @@ theorem planeAnisoAction_translateConfig {L : Fin 4 → ℕ} [∀ μ, NeZero (L 
       rw [hpl])
 
 theorem planeAnisoExpectation_translateConfig {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) (a : Site4D L)
+    (c : AnisoPlane4D → ℝ) (a : Site4D L)
     {F : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L → ℝ} (hF : Continuous F) :
     planeAnisoExpectation c (fun U => F (translateConfig a U)) =
       planeAnisoExpectation c F := by
@@ -1581,7 +1581,7 @@ theorem planeAnisoExpectation_translateConfig {L : Fin 4 → ℕ} [∀ μ, NeZer
     hmp.map_eq]
 
 theorem planeAnisoAction_pullSpacetimePerm (σ : Equiv.Perm (Fin 4))
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (c : OrientedPlane4D → ℝ)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (c : AnisoPlane4D → ℝ)
     (U' : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 (spacetimePermDim σ L)) :
     planeAnisoAction c (pullSpacetimePerm 2 σ L U') =
       planeAnisoAction (fun P' => c ((permOrientedPair4D σ).symm P')) U' := by
@@ -1604,7 +1604,7 @@ theorem planeAnisoAction_pullSpacetimePerm (σ : Equiv.Perm (Fin 4))
       rw [hpl])
 
 theorem planeAnisoPartition_spacetimePerm (σ : Equiv.Perm (Fin 4))
-    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (c : OrientedPlane4D → ℝ) :
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (c : AnisoPlane4D → ℝ) :
     planeAnisoPartition L c =
       planeAnisoPartition (spacetimePermDim σ L)
         (fun P' => c ((permOrientedPair4D σ).symm P')) := by
@@ -1621,7 +1621,7 @@ theorem planeAnisoPartition_spacetimePerm (σ : Equiv.Perm (Fin 4))
   rw [planeAnisoAction_pullSpacetimePerm]
 
 theorem planeAnisoExpectation_pullSpacetimePerm (σ : Equiv.Perm (Fin 4))
-    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (c : OrientedPlane4D → ℝ)
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (c : AnisoPlane4D → ℝ)
     (F : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L → ℝ) :
     planeAnisoExpectation (L := spacetimePermDim σ L)
         (fun P' => c ((permOrientedPair4D σ).symm P'))
@@ -1830,13 +1830,13 @@ private theorem plaqPlane_linkReflectPlaquette {L : Fin 4 → ℕ} (p : Plaquett
 
 private noncomputable def anisoActionLinkPos {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ)
+    (c : AnisoPlane4D → ℝ)
     (uP : LinkPosSub M L → TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) : ℝ :=
   ∑ p ∈ (Finset.univ : Finset (Plaquette4D L)).filter (IsLinkPosPlaquette M),
     c (plaqPlane p) * (1 - halfTrace (plaquetteHolonomy (pairLinkCfg heven hM2 uP (fun _ => 1)) p))
 
 private theorem continuous_anisoActionLinkPos {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (c : OrientedPlane4D → ℝ) :
+    {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (c : AnisoPlane4D → ℝ) :
     Continuous (anisoActionLinkPos heven hM2 c) := by
   unfold anisoActionLinkPos
   refine continuous_finsetSum _ fun p _ => ?_
@@ -1845,7 +1845,7 @@ private theorem continuous_anisoActionLinkPos {L : Fin 4 → ℕ} [∀ μ, NeZer
 
 private noncomputable def restCrossEntryFn {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L)
+    (c : AnisoPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L)
     (α : CrossEntryIdx 2 M L)
     (uP : LinkPosSub M L → TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) : ℝ :=
   if α.1 = pc₀ then 0
@@ -1853,7 +1853,7 @@ private noncomputable def restCrossEntryFn {L : Fin 4 → ℕ} [∀ μ, NeZero (
 
 private theorem continuous_restCrossEntryFn {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L)
+    (c : AnisoPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L)
     (α : CrossEntryIdx 2 M L) :
     Continuous (restCrossEntryFn heven hM2 c pc₀ α) := by
   unfold restCrossEntryFn
@@ -1863,14 +1863,14 @@ private theorem continuous_restCrossEntryFn {L : Fin 4 → ℕ} [∀ μ, NeZero 
 
 private noncomputable def restCrossSum {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L)
+    (c : AnisoPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L)
     (uP vP : LinkPosSub M L → TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) : ℝ :=
   ∑ α : CrossEntryIdx 2 M L,
     restCrossEntryFn heven hM2 c pc₀ α uP * restCrossEntryFn heven hM2 c pc₀ α vP
 
 private theorem continuous_restCrossSum {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L) :
+    (c : AnisoPlane4D → ℝ) (pc₀ : CrossingPlaqSub M L) :
     Continuous (fun q :
       (LinkPosSub M L → TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) ×
       (LinkPosSub M L → TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) =>
@@ -1882,7 +1882,7 @@ private theorem continuous_restCrossSum {L : Fin 4 → ℕ} [∀ μ, NeZero (L �
 
 private theorem planeAnisoAction_erase_pairLinkCfg_split
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
+    (c : AnisoPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
     (pc₀ : CrossingPlaqSub M L)
     (uP vP : LinkPosSub M L → TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) :
     (∑ p ∈ Finset.univ.erase pc₀.1,
@@ -2045,7 +2045,7 @@ integrating out all plaquettes except a crossing plaquette `pc₀` leaves nonneg
 expectations `⟨χ_m(U_{pc₀})⟩_{\mathrm{rest}} ≥ 0` for every spin `m : ℕ`. -/
 theorem restIntegral_spinCharacter_nonneg
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
+    (c : AnisoPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
     (pc₀ : CrossingPlaqSub M L) (m : ℕ) :
     0 ≤ ∫ U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L,
       Real.exp (-(∑ p ∈ Finset.univ.erase pc₀.1,
@@ -2286,7 +2286,7 @@ and any crossing plaquette `pc₀` with `s = c (plaqPlane pc₀.1) > 0`,
 `⟨u_{pc₀}⟩_{c, Λ} ≥ I₂(s) / I₁(s)`. -/
 theorem planeAnisoExpectation_halfTrace_ge_besselRatio_crossing
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (c : OrientedPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
+    (c : AnisoPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
     (pc₀ : CrossingPlaqSub M L) (hs : 0 < c (plaqPlane pc₀.1)) :
     modifiedBesselI 2 (c (plaqPlane pc₀.1)) / modifiedBesselI 1 (c (plaqPlane pc₀.1)) ≤
       planeAnisoExpectation c (fun U => halfTrace (plaquetteHolonomy U pc₀.1)) := by
@@ -2442,13 +2442,13 @@ theorem planeAnisoExpectation_halfTrace_ge_besselRatio_crossing
 
 /-- **Theorem A (Plane-Anisotropic 4D `SU(2)` Single-Plaquette Alignment Lower Bound)**:
 On any 4D periodic torus `Λ = ∏_{μ=0}^3 (ℤ / L_μ ℤ)` and for any nonnegative plane couplings
-`c : OrientedPlane4D → ℝ` (`c(P) ≥ 0`), if `p₀` is a plaquette whose plane `(μ, ν)` contains at
+`c : AnisoPlane4D → ℝ` (`c(P) ≥ 0`), if `p₀` is a plaquette whose plane `(μ, ν)` contains at
 least one even torus axis `μ₀ ∈ {p₀.1.2.1, p₀.1.2.2}` with `L μ₀ = 2 M ≥ 4`, and if
 `s := c (plaqPlane p₀) > 0`, then
 `⟨u_{p₀}⟩_{c, Λ} ≥ I₂(s) / I₁(s)`. -/
 theorem planeAnisoExpectation_halfTrace_ge_besselRatio
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
+    (c : AnisoPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
     (p₀ : Plaquette4D L)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = p₀.1.2.1 ∨ μ₀ = p₀.1.2.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M)
@@ -2461,7 +2461,7 @@ theorem planeAnisoExpectation_halfTrace_ge_besselRatio
     dsimp only [L', spacetimePermDim, σ]
     rw [Equiv.symm_swap, Equiv.swap_apply_right]
     exact heven
-  let c' : OrientedPlane4D → ℝ := fun P' => c ((permOrientedPair4D σ).symm P')
+  let c' : AnisoPlane4D → ℝ := fun P' => c ((permOrientedPair4D σ).symm P')
   have hc' : ∀ P', 0 ≤ c' P' := fun P' => hc _
   let p₁ : Plaquette4D L' := spacetimePlaquetteEquiv σ L p₀
   have hp₁_plane : c' (plaqPlane p₁) = c (plaqPlane p₀) := by
@@ -2524,7 +2524,7 @@ and `β ≥ 0` on the other `5` planes, every plaquette `p₀` in plane `P₀` o
 axis satisfies `⟨u_{p₀}⟩_{s, β, Λ} ≥ I₂(s) / I₁(s)`. -/
 theorem anisoOnePlaneExpectation_halfTrace_ge_besselRatio
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {P₀ : OrientedPlane4D} {s β : ℝ} (hs : 0 < s) (hβ : 0 ≤ β)
+    {P₀ : AnisoPlane4D} {s β : ℝ} (hs : 0 < s) (hβ : 0 ≤ β)
     (p₀ : Plaquette4D L) (hp₀ : plaqPlane p₀ = P₀)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = p₀.1.2.1 ∨ μ₀ = p₀.1.2.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M) :
@@ -2559,11 +2559,11 @@ theorem wilsonExpectation_su2_halfTrace_ge_besselRatio
 and Rational Term-I Pocket KP Certificates (`β ≥ 41 / 20`) -/
 
 /-- There are `6` positively oriented coordinate planes in `4D`. -/
-theorem card_orientedPlane4D : Fintype.card OrientedPlane4D = 6 := by decide
+theorem card_anisoPlane4D : Fintype.card AnisoPlane4D = 6 := by decide
 
 /-- Each coordinate plane `P` contains exactly `|Site4D L|` plaquettes on `Λ`. -/
 theorem card_filter_plaqPlane_eq (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (P : OrientedPlane4D) :
+    (P : AnisoPlane4D) :
     ((Finset.univ : Finset (Plaquette4D L)).filter (fun p => plaqPlane p = P)).card =
       Fintype.card (Site4D L) := by
   rw [← Fintype.card_subtype]
@@ -2579,7 +2579,7 @@ theorem card_filter_plaqPlane_eq (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
 
 /-- A set `S` of coordinate planes contains `|S| * |Site4D L|` plaquettes on `Λ`. -/
 theorem card_filter_plaqPlane_mem (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D) :
+    (S : Finset AnisoPlane4D) :
     ((Finset.univ : Finset (Plaquette4D L)).filter (fun p => plaqPlane p ∈ S)).card =
       S.card * Fintype.card (Site4D L) := by
   have hbij :
@@ -2621,7 +2621,7 @@ private theorem one_sub_halfTrace_le_two
   linarith
 
 /-- On `m = 1`, `normalizedRatio 1 s` coincides identically with `adjacentRatio 1 s`. -/
-theorem normalizedRatio_one_eq_adjacentRatio_one (s : ℝ) :
+private theorem normalizedRatio_one_eq_adjacentRatio_one (s : ℝ) :
     normalizedRatio 1 s = adjacentRatio 1 s := by
   simp [normalizedRatio]
 
@@ -2636,20 +2636,20 @@ theorem continuous_adjacentRatio (n : ℕ) : Continuous (adjacentRatio n) := by
 
 /-- `normalizedRatio 1` is continuous on all of `ℝ` (with `normalizedRatio 1 0 = 0` and
 `normalizedRatio 1 s = I₂(s) / I₁(s)` for `s > 0`). -/
-theorem continuous_normalizedRatio_one : Continuous (normalizedRatio 1) := by
+private theorem continuous_normalizedRatio_one : Continuous (normalizedRatio 1) := by
   have h : normalizedRatio 1 = adjacentRatio 1 :=
     funext normalizedRatio_one_eq_adjacentRatio_one
   rw [h]
   exact continuous_adjacentRatio 1
 
 /-- **All-Nonnegative Extension of Theorem A (`0 ≤ c(P)`, including `c(plaqPlane p₀) = 0`)**:
-Under any nonnegative plane-anisotropic couplings `c : OrientedPlane4D → ℝ` (`c(P) ≥ 0`),
+Under any nonnegative plane-anisotropic couplings `c : AnisoPlane4D → ℝ` (`c(P) ≥ 0`),
 every plaquette `p₀` touching an even axis `L μ₀ = 2 M ≥ 4` satisfies
 `normalizedRatio 1 (c (plaqPlane p₀)) ≤ ⟨u_{p₀}⟩_{c, Λ}` (yielding `I₂(s)/I₁(s) ≤ ⟨u_{p₀}⟩`
 for `s > 0` and `0 ≤ ⟨u_{p₀}⟩` at `s = 0`). -/
 theorem planeAnisoExpectation_halfTrace_ge_normalizedRatio_one
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
+    (c : AnisoPlane4D → ℝ) (hc : ∀ P, 0 ≤ c P)
     (p₀ : Plaquette4D L)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = p₀.1.2.1 ∨ μ₀ = p₀.1.2.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M) :
@@ -2658,7 +2658,7 @@ theorem planeAnisoExpectation_halfTrace_ge_normalizedRatio_one
   rcases (hc (plaqPlane p₀)).eq_or_lt with hs0 | hs_pos
   · rw [← hs0, normalizedRatio_beta_zero (by decide : (1 : ℕ) ≠ 0)]
     let ε : ℕ → ℝ := fun n => 1 / ((n + 1 : ℕ) : ℝ)
-    let cSeq : ℕ → OrientedPlane4D → ℝ :=
+    let cSeq : ℕ → AnisoPlane4D → ℝ :=
       fun n => Function.update c (plaqPlane p₀) (ε n)
     have hε_pos : ∀ n, 0 < ε n := fun n => by dsimp only [ε]; positivity
     have hcSeq_nn : ∀ n P, 0 ≤ cSeq n P := by
@@ -2831,13 +2831,13 @@ theorem log_wilsonCharacterCoeff_ratio_eq_integral_adjacentRatio (s₀ β : ℝ)
 
 /-- Total plaquette defect `∑_{p : plaqPlane p ∈ S} (1 - u_p)` across planes `P ∈ S`. -/
 noncomputable def multiPlaneDefectSum {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D)
+    (S : Finset AnisoPlane4D)
     (U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L) : ℝ :=
   ∑ p ∈ (Finset.univ : Finset (Plaquette4D L)).filter (fun p => plaqPlane p ∈ S),
     (1 - halfTrace (plaquetteHolonomy U p))
 
 theorem planeAnisoAction_multiPlane_eq {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D) (s β : ℝ)
+    (S : Finset AnisoPlane4D) (s β : ℝ)
     (U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L) :
     planeAnisoAction (anisoMultiPlaneCoupling S s β) U =
       TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β U +
@@ -2849,13 +2849,13 @@ theorem planeAnisoAction_multiPlane_eq {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ
   split_ifs <;> ring
 
 private theorem continuous_multiPlaneDefectSum {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D) :
+    (S : Finset AnisoPlane4D) :
     Continuous (multiPlaneDefectSum (L := L) S) := by
   unfold multiPlaneDefectSum
   exact continuous_finsetSum _ fun p _ => continuous_const.sub (continuous_plaqHalfTrace p)
 
 private theorem abs_multiPlaneDefectSum_le {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D)
+    (S : Finset AnisoPlane4D)
     (U : TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L) :
     |multiPlaneDefectSum S U| ≤ 2 * (Fintype.card (Plaquette4D L) : ℝ) := by
   have hnn : 0 ≤ multiPlaneDefectSum S U :=
@@ -2896,7 +2896,7 @@ private theorem abs_wilsonAction_su2_le {L : Fin 4 → ℕ} [∀ μ, NeZero (L �
 /-- Exact logarithmic derivative `(d / ds) log Z_{S, s, β}(Λ) = - ⟨multiPlaneDefectSum S⟩_{S, s, β}`. -/
 theorem hasDerivAt_log_planeAnisoPartition_multiPlane
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D) (s β : ℝ) :
+    (S : Finset AnisoPlane4D) (s β : ℝ) :
     HasDerivAt
       (fun x => Real.log (planeAnisoPartition L (anisoMultiPlaneCoupling S x β)))
       (- planeAnisoExpectation (L := L) (anisoMultiPlaneCoupling S s β)
@@ -2975,7 +2975,7 @@ theorem hasDerivAt_log_planeAnisoPartition_multiPlane
 
 theorem planeAnisoExpectation_multiPlaneDefectSum_eq
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (c : OrientedPlane4D → ℝ) (S : Finset OrientedPlane4D) :
+    (c : AnisoPlane4D → ℝ) (S : Finset AnisoPlane4D) :
     planeAnisoExpectation (L := L) c (multiPlaneDefectSum (L := L) S) =
       ∑ p ∈ (Finset.univ : Finset (Plaquette4D L)).filter (fun p => plaqPlane p ∈ S),
         (1 - planeAnisoExpectation c (fun U => halfTrace (plaquetteHolonomy U p))) := by
@@ -3012,7 +3012,7 @@ theorem planeAnisoExpectation_multiPlaneDefectSum_eq
 /-- Per-site free-energy increment `δ_{Λ, S}(s₀; β) = |Λ|⁻¹ log (Z_{S, s₀, β}(Λ) / Z_β(Λ))`
 when coordinate planes `P ∈ S` are tilted from `β` to `s₀`. -/
 noncomputable def anisoMultiPlaneDelta (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D) (s₀ β : ℝ) : ℝ :=
+    (S : Finset AnisoPlane4D) (s₀ β : ℝ) : ℝ :=
   Real.log (planeAnisoPartition L (anisoMultiPlaneCoupling S s₀ β) /
     TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β) /
     (Fintype.card (Site4D L) : ℝ)
@@ -3020,7 +3020,7 @@ noncomputable def anisoMultiPlaneDelta (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ
 /-- Per-site single-plane free-energy increment `δ_{Λ, P₀}(α; β) = |Λ|⁻¹ log (Z_{P₀, αβ, β}(Λ) / Z_β(Λ))`
 at relative coupling `α` (`s₀ = α * β`). -/
 noncomputable def anisoOnePlaneDelta (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (P₀ : OrientedPlane4D) (α β : ℝ) : ℝ :=
+    (P₀ : AnisoPlane4D) (α β : ℝ) : ℝ :=
   anisoMultiPlaneDelta L {P₀} (α * β) β
 
 private theorem card_site4D_pos (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
@@ -3034,7 +3034,7 @@ for all `0 ≤ s₀ ≤ β`:
 `log Z_{S, s₀, β}(Λ) - log Z_β(Λ) ≤ |S| * |Λ| * log (Z₁(s₀) / Z₁(β))`. -/
 theorem anisoMultiPlane_log_partition_sub_le_of_evenPlanes
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D)
+    (S : Finset AnisoPlane4D)
     (hEven : ∀ P ∈ S, ∃ μ₀ : Fin 4, (μ₀ = P.1.1 ∨ μ₀ = P.1.2) ∧
       ∃ M : ℕ, L μ₀ = 2 * M ∧ 2 ≤ M)
     {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
@@ -3098,7 +3098,7 @@ theorem anisoMultiPlane_log_partition_sub_le_of_evenPlanes
 /-- Partition-ratio form `Z_{S, s₀, β}(Λ) ≤ (Z₁(s₀) / Z₁(β))^{|S| |Λ|} Z_β(Λ)` (`0 ≤ s₀ ≤ β`). -/
 theorem anisoMultiPlane_partition_le_of_evenPlanes
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D)
+    (S : Finset AnisoPlane4D)
     (hEven : ∀ P ∈ S, ∃ μ₀ : Fin 4, (μ₀ = P.1.1 ∨ μ₀ = P.1.2) ∧
       ∃ M : ℕ, L μ₀ = 2 * M ∧ 2 ≤ M)
     {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
@@ -3128,7 +3128,7 @@ theorem anisoMultiPlane_partition_le_of_evenPlanes
 `Z_{S, s₀, β}(Λ) ≤ exp(|S| |Λ| ∫_{s₀}^β (1 - normalizedRatio 1 u) du) Z_β(Λ)` (`0 ≤ s₀ ≤ β`). -/
 theorem anisoMultiPlane_partition_le_exp_integral_of_evenPlanes
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D)
+    (S : Finset AnisoPlane4D)
     (hEven : ∀ P ∈ S, ∃ μ₀ : Fin 4, (μ₀ = P.1.1 ∨ μ₀ = P.1.2) ∧
       ∃ M : ℕ, L μ₀ = 2 * M ∧ 2 ≤ M)
     {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
@@ -3155,7 +3155,7 @@ theorem anisoMultiPlane_partition_le_exp_integral_of_evenPlanes
 for all `0 ≤ s₀ ≤ β` whenever every `P ∈ S` contains an even torus axis `L μ₀ = 2 M ≥ 4`. -/
 theorem anisoMultiPlane_delta_le_log_singlePlaquetteRatio_of_evenPlanes
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D)
+    (S : Finset AnisoPlane4D)
     (hEven : ∀ P ∈ S, ∃ μ₀ : Fin 4, (μ₀ = P.1.1 ∨ μ₀ = P.1.2) ∧
       ∃ M : ℕ, L μ₀ = 2 * M ∧ 2 ≤ M)
     {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
@@ -3180,7 +3180,7 @@ theorem evenPlanes_of_atMostOneOddAxis
     {L : Fin 4 → ℕ}
     {μ_odd : Fin 4}
     (hAxes : ∀ μ : Fin 4, μ ≠ μ_odd → ∃ M : ℕ, L μ = 2 * M ∧ 2 ≤ M)
-    (S : Finset OrientedPlane4D) :
+    (S : Finset AnisoPlane4D) :
     ∀ P ∈ S, ∃ μ₀ : Fin 4, (μ₀ = P.1.1 ∨ μ₀ = P.1.2) ∧
       ∃ M : ℕ, L μ₀ = 2 * M ∧ 2 ≤ M := by
   intro P _
@@ -3193,12 +3193,12 @@ theorem evenPlanes_of_atMostOneOddAxis
 
 /-- **Multi-Plane Free-Energy Increment Corollary**:
 On any 4D periodic torus `Λ` where all (or at least `3` of `4`) axes satisfy `L μ = 2 M_μ ≥ 4`,
-for any `S : Finset OrientedPlane4D` and all `0 ≤ s₀ ≤ β`:
+for any `S : Finset AnisoPlane4D` and all `0 ≤ s₀ ≤ β`:
 `δ_{Λ, S}(s₀; β) ≤ |S| log (Z₁(s₀) / Z₁(β))`. -/
 theorem anisoMultiPlane_delta_le_log_singlePlaquetteRatio
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (hEvenAll : ∀ μ : Fin 4, ∃ M : ℕ, L μ = 2 * M ∧ 2 ≤ M)
-    (S : Finset OrientedPlane4D) {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
+    (S : Finset AnisoPlane4D) {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
     anisoMultiPlaneDelta L S s₀ β ≤
       (S.card : ℝ) * Real.log (wilsonCharacterCoeff 0 s₀ / wilsonCharacterCoeff 0 β) :=
   anisoMultiPlane_delta_le_log_singlePlaquetteRatio_of_evenPlanes S
@@ -3209,7 +3209,7 @@ theorem anisoMultiPlane_delta_le_log_singlePlaquetteRatio
 theorem anisoMultiPlane_partition_le_exp_integral
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (hEvenAll : ∀ μ : Fin 4, ∃ M : ℕ, L μ = 2 * M ∧ 2 ≤ M)
-    (S : Finset OrientedPlane4D) {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
+    (S : Finset AnisoPlane4D) {s₀ β : ℝ} (hs₀ : 0 ≤ s₀) (hsβ : s₀ ≤ β) :
     planeAnisoPartition L (anisoMultiPlaneCoupling S s₀ β) ≤
       Real.exp ((S.card : ℝ) * (Fintype.card (Site4D L) : ℝ) *
         ∫ u in s₀..β, (1 - normalizedRatio 1 u)) *
@@ -3222,13 +3222,13 @@ If plane `P₀` contains at least one even torus axis `L μ₀ = 2 M ≥ 4`, the
 `δ_{Λ, P₀}(α; β) ≤ log (Z₁(α β) / Z₁(β))`. -/
 theorem anisoOnePlane_delta_le_log_singlePlaquetteRatio
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (P₀ : OrientedPlane4D)
+    (P₀ : AnisoPlane4D)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = P₀.1.1 ∨ μ₀ = P₀.1.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M)
     {α β : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hβ : 0 ≤ β) :
     anisoOnePlaneDelta L P₀ α β ≤
       Real.log (wilsonCharacterCoeff 0 (α * β) / wilsonCharacterCoeff 0 β) := by
-  have hEven : ∀ P ∈ ({P₀} : Finset OrientedPlane4D),
+  have hEven : ∀ P ∈ ({P₀} : Finset AnisoPlane4D),
       ∃ μ₁ : Fin 4, (μ₁ = P.1.1 ∨ μ₁ = P.1.2) ∧ ∃ M₁ : ℕ, L μ₁ = 2 * M₁ ∧ 2 ≤ M₁ := by
     intro P hP
     rcases Finset.mem_singleton.mp hP with rfl
@@ -3240,7 +3240,7 @@ theorem anisoOnePlane_delta_le_log_singlePlaquetteRatio
 /-- At `α = 0` (`s₀ = 0`, `0 ≤ β`), `δ_{Λ, P₀}(0; β) ≤ - log Z₁(β)`. -/
 theorem anisoOnePlane_delta_zero_le
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (P₀ : OrientedPlane4D)
+    (P₀ : AnisoPlane4D)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = P₀.1.1 ∨ μ₀ = P₀.1.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β) :
@@ -3254,7 +3254,7 @@ theorem anisoOnePlane_delta_zero_le
 `δ_{Λ, P₀}(α; β) ≤ (1 - α) β + log (I₁(α β) / (α I₁(β)))`. -/
 theorem anisoOnePlane_delta_le_closedForm_bessel
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (P₀ : OrientedPlane4D)
+    (P₀ : AnisoPlane4D)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = P₀.1.1 ∨ μ₀ = P₀.1.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M)
     {α β : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hβ : 0 < β) :
@@ -3567,7 +3567,7 @@ the per-site Cramér margin satisfies `(47 / 50) (β - 3 / 10) - δ_{Λ, {P₀}}
 and the `2⁴`-cell (`16`-site) Kotecký–Preiss weight satisfies `80 * e * exp(-16 * margin) < 1`. -/
 theorem termI_kp1a_fixedOnePlane_094
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (P₀ : OrientedPlane4D)
+    (P₀ : AnisoPlane4D)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = P₀.1.1 ∨ μ₀ = P₀.1.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M)
     {β : ℝ} (hβ : (41 / 20 : ℝ) ≤ β) :
@@ -3576,7 +3576,7 @@ theorem termI_kp1a_fixedOnePlane_094
       (80 : ℝ) * Real.exp 1 *
         Real.exp (-16 * ((47 / 50 : ℝ) * (β - 3 / 10) -
           anisoMultiPlaneDelta L {P₀} (3 / 10) β)) < 1 := by
-  have hEven : ∀ P ∈ ({P₀} : Finset OrientedPlane4D),
+  have hEven : ∀ P ∈ ({P₀} : Finset AnisoPlane4D),
       ∃ μ₁ : Fin 4, (μ₁ = P.1.1 ∨ μ₁ = P.1.2) ∧ ∃ M₁ : ℕ, L μ₁ = 2 * M₁ ∧ 2 ≤ M₁ := by
     intro P hP; rcases Finset.mem_singleton.mp hP with rfl; exact ⟨μ₀, hμ₀, M, heven, hM2⟩
   have hdelta := anisoMultiPlane_delta_le_log_singlePlaquetteRatio_of_evenPlanes (L := L)
@@ -3602,7 +3602,7 @@ For any plane `P₀` containing an even torus axis `L μ₀ = 2 M ≥ 4` and all
 in `β`) and `80 * e * exp(-16 * margin) < 1`. -/
 theorem termI_kp1b_propOnePlane_094
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (P₀ : OrientedPlane4D)
+    (P₀ : AnisoPlane4D)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = P₀.1.1 ∨ μ₀ = P₀.1.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M)
     {β : ℝ} (hβ : (41 / 20 : ℝ) ≤ β) :
@@ -3636,7 +3636,7 @@ Across all `6` coordinate planes (`6 * 80 * e` union factor), for all `β ≥ 41
 `6 * 80 * e * exp(-16 * margin) < 1`. -/
 theorem termI_kp2_onePlaneFourTube_122
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (P₀ : OrientedPlane4D)
+    (P₀ : AnisoPlane4D)
     {μ₀ : Fin 4} (hμ₀ : μ₀ = P₀.1.1 ∨ μ₀ = P₀.1.2)
     {M : ℕ} (heven : L μ₀ = 2 * M) (hM2 : 2 ≤ M)
     {β : ℝ} (hβ : (41 / 20 : ℝ) ≤ β) :
@@ -3665,7 +3665,7 @@ each touching an even axis `L μ₀ = 2 M ≥ 4` and all `β ≥ 41 / 20 = 2.05`
 `15 * 80 * e * exp(-16 * margin) < 1`. -/
 theorem termI_kp3_twoPlaneCommutator_094
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (S : Finset OrientedPlane4D) (hcard : S.card = 2)
+    (S : Finset AnisoPlane4D) (hcard : S.card = 2)
     (hEven : ∀ P ∈ S, ∃ μ₀ : Fin 4, (μ₀ = P.1.1 ∨ μ₀ = P.1.2) ∧
       ∃ M : ℕ, L μ₀ = 2 * M ∧ 2 ≤ M)
     {β : ℝ} (hβ : (41 / 20 : ℝ) ≤ β) :
@@ -3704,15 +3704,15 @@ theorem termI_kp4_sixPlaneCell96_094
     {β : ℝ} (hβ : (41 / 20 : ℝ) ≤ β) :
     (171 / 100 : ℝ) ≤
         6 * (47 / 50 : ℝ) * β -
-          anisoMultiPlaneDelta L (Finset.univ : Finset OrientedPlane4D) 0 β ∧
+          anisoMultiPlaneDelta L (Finset.univ : Finset AnisoPlane4D) 0 β ∧
       (80 : ℝ) * Real.exp 1 *
         Real.exp (-16 * (6 * (47 / 50 : ℝ) * β -
-          anisoMultiPlaneDelta L (Finset.univ : Finset OrientedPlane4D) 0 β)) < 1 := by
-  have hEven := evenPlanes_of_atMostOneOddAxis hAxes (Finset.univ : Finset OrientedPlane4D)
+          anisoMultiPlaneDelta L (Finset.univ : Finset AnisoPlane4D) 0 β)) < 1 := by
+  have hEven := evenPlanes_of_atMostOneOddAxis hAxes (Finset.univ : Finset AnisoPlane4D)
   have hdelta := anisoMultiPlane_delta_le_log_singlePlaquetteRatio_of_evenPlanes (L := L)
-    (Finset.univ : Finset OrientedPlane4D) hEven (s₀ := 0) (β := β) le_rfl (by linarith)
-  have hcard6 : (Finset.univ : Finset OrientedPlane4D).card = 6 := by
-    rw [Finset.card_univ, card_orientedPlane4D]
+    (Finset.univ : Finset AnisoPlane4D) hEven (s₀ := 0) (β := β) le_rfl (by linarith)
+  have hcard6 : (Finset.univ : Finset AnisoPlane4D).card = 6 := by
+    rw [Finset.card_univ, card_anisoPlane4D]
   rw [hcard6, Nat.cast_ofNat] at hdelta
   simp only [wilsonCharacterCoeff_zero_zero, one_div, Real.log_inv] at hdelta
   have hcramer := fixedEndpoint_cramerMargin_ge_of_beta_ge
@@ -3724,7 +3724,7 @@ theorem termI_kp4_sixPlaneCell96_094
     (by simpa using hβ)
   have hrate : (171 / 100 : ℝ) ≤
       6 * (47 / 50 : ℝ) * β -
-        anisoMultiPlaneDelta L (Finset.univ : Finset OrientedPlane4D) 0 β := by
+        anisoMultiPlaneDelta L (Finset.univ : Finset AnisoPlane4D) 0 β := by
     norm_num at hcramer ⊢
     linarith
   refine ⟨hrate, kp_exp_factor_lt_one (y := 111 / 200) (by norm_num)
