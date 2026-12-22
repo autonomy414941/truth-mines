@@ -225,11 +225,7 @@ theorem isIso_derivedBalancedMultiplication [Algebra.Etale A B] (n : ℕ) :
   let T := Envelope R B
   let U := Localization.Away t
   let f := algebraMap T U
-  have hunit : IsUnit (multiplication R B t) := by
-    let _ : Algebra (Envelope A B) B := diagonalAlgebra A B
-    let _ : IsLocalization.Away (balance R A B t) B := ht
-    rw [← multiplication_balance R A B]
-    exact IsLocalization.Away.algebraMap_isUnit (S := B) (balance R A B t)
+  have hunit := liftedEtaleDiagonalUnit R A B t ht
   let g : U →+* B := IsLocalization.Away.lift t hunit
   have hg : g.comp f = multiplication R B := IsLocalization.Away.lift_comp t hunit
   have hf : f.Flat := RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat U (Submonoid.powers t))

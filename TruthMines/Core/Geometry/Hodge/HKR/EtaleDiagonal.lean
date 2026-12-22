@@ -86,6 +86,17 @@ theorem balance_surjective : Function.Surjective (balance R A B) :=
   | add x y hx hy =>
     rw [map_add (balance R A B), map_add (multiplication A B), map_add (multiplication R B), hx, hy]
 
+/-- A lift of the localization element is sent to a unit under the
+ground enveloping multiplication map. -/
+theorem liftedEtaleDiagonalUnit (t : Envelope R B)
+    (h : letI : Algebra (Envelope A B) B := (multiplication A B).toAlgebra
+         IsLocalization.Away (balance R A B t) B) :
+    IsUnit (multiplication R B t) := by
+  let _ : Algebra (Envelope A B) B := (multiplication A B).toAlgebra
+  let _ : IsLocalization.Away (balance R A B t) B := h
+  rw [← multiplication_balance R A B]
+  exact IsLocalization.Away.algebraMap_isUnit (S := B) (balance R A B t)
+
 /-- The idempotent of the relative diagonal has a lift in the enveloping
 algebra over the ground ring. The lift need not itself be idempotent. -/
 theorem exists_liftedEtaleDiagonal [Algebra.Etale A B] :
