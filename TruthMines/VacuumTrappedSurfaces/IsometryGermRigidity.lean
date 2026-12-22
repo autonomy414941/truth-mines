@@ -280,5 +280,94 @@ theorem lorentzian_isometries_agree_of_first_jet (G:LorentzianMetric I₄ M) (H:
   rwa [c.left_inv qc] at qq
 
 
+/-- Equality of germs applies to the genuine tangent map, including its base point. -/
+theorem tangentMap_congr_germ {f g:M→N} {p:M} (ag:f=ᶠ[𝓝 p] g) (w:TangentSpace I₄ p) :
+    tangentMap I₄ I₄ f ⟨p,w⟩=tangentMap I₄ I₄ g ⟨p,w⟩ :=by
+  have atp:f p=g p:=ag.self_of_nhds
+  refine TotalSpace.ext atp ?_
+  rw [tangentMap,atp,tangentMap,ag.mfderiv_eq (I:=I₄) (I':=I₄)]
+  rfl
+
+private theorem eq_of_push_in_chart (d:OpenPartialHomeomorph N Vec4)
+    (hd:d∈IsManifold.maximalAtlas I₄ ∞ N) {X Y:TangentBundle I₄ N}
+    (base:X.1=Y.1) (hx:X.1∈d.source)
+    (coord:mvfderiv I₄ d X.1 X.2=mvfderiv I₄ d Y.1 Y.2):X=Y:=by
+  rcases X with ⟨a,v⟩;rcases Y with ⟨b,w⟩
+  dsimp only at base hx coord
+  subst b
+  have e:v=w:=(AtlasConnection.mvfderiv_chart_isInvertible d hd hx).injective coord
+  cases e;rfl
+
+private theorem smooth_push_coords (c:OpenPartialHomeomorph M Vec4)
+    (d:OpenPartialHomeomorph N Vec4) (hc:c∈IsManifold.maximalAtlas I₄ ∞ M)
+    (hd:d∈IsManifold.maximalAtlas I₄ ∞ N) (F:M→N) {p:M} (pc:p∈c.source) (pd:F p∈d.source)
+    (reg:ContMDiffAt I₄ I₄ ∞ F p) (w:Vec4) :
+    ContinuousAt (fun q=>mvfderiv I₄ d (F q) (mfderiv I₄ I₄ F q (AtlasChart.field c w q))) p:=by
+  let X:TangentBundle I₄ M:=⟨p,AtlasChart.field c w p⟩
+  have cf:=AtlasChart.field_smooth c hc w pc
+  have mt:ContMDiffAt (I₄).tangent (I₄).tangent ∞ (tangentMap I₄ I₄ F) X:=reg.contMDiffAt_tangentMap (by simp)
+  have dt:ContMDiffAt (I₄).tangent (I₄).tangent ∞ (tangentMap I₄ I₄ d) (tangentMap I₄ I₄ F X):=
+    (contMDiffAt_of_mem_maximalAtlas hd pd).contMDiffAt_tangentMap (by simp)
+  have proj:=(contMDiff_snd_tangentBundle_modelSpace (n:=∞) Vec4 I₄).contMDiffAt
+    (x:=tangentMap I₄ I₄ d (tangentMap I₄ I₄ F X))
+  exact (proj.comp p (dt.comp p (mt.comp p cf))).continuousAt
+
+/-- An equal-dimensional Lorentzian isometry is uniquely determined on an
+entire connected domain by a value and its derivative at one point.
+Sbierski, Lemma 3.1, for Hausdorff target developments. The common connected
+set may be an arbitrary subset of the two original open domains. -/
+theorem lorentzian_isometries_agree_on_connected [T2Space N]
+    (G:LorentzianMetric I₄ M) (H:LorentzianMetric I₄ N)
+    (F K:OpenPartialHomeomorph M N) (hF:G.IsLocalIsometry H F) (hK:G.IsLocalIsometry H K)
+    {s:Set M} (sc:IsPreconnected s) (sf:s⊆F.source) (sk:s⊆K.source)
+    {p:M} (ip:p∈s) (val:F p=K p)
+    (jet:∀v:TangentSpace I₄ p,tangentMap I₄ I₄ (F:M→N) ⟨p,v⟩=tangentMap I₄ I₄ (K:M→N) ⟨p,v⟩) :
+    Set.EqOn (F:M→N) (K:M→N) s :=by
+  let A:Set M:={x|(F:M→N)=ᶠ[𝓝 x] (K:M→N)}
+  have op:IsOpen A:=isOpen_iff_mem_nhds.2 fun x (hx:(F:M→N)=ᶠ[𝓝 x] (K:M→N))=>hx.eventually_nhds
+  have seed:p∈A:=lorentzian_isometries_agree_of_first_jet G H F K hF hK (sf ip) (sk ip) val jet
+  have lim:closure A ∩ s⊆A:=by
+    intro x hx
+    have freq:∃ᶠ q in 𝓝 x,q∈A:=mem_closure_iff_frequently.1 hx.1
+    have xf:=sf hx.2
+    have xk:=sk hx.2
+    have smf:=hF.1.contMDiffAt (F.open_source.mem_nhds xf)
+    have smk:=hK.1.contMDiffAt (K.open_source.mem_nhds xk)
+    have value:F x=K x:=by
+      by_contra he
+      obtain ⟨q,ha,ne⟩:=(freq.and_eventually ((smf.continuousAt.ne_iff_eventually_ne smk.continuousAt).1 he)).exists
+      have eq:(F:M→N)=ᶠ[𝓝 q] (K:M→N):=ha
+      exact ne eq.self_of_nhds
+    apply lorentzian_isometries_agree_of_first_jet G H F K hF hK xf xk value
+    intro v
+    let c:=chartAt Vec4 x
+    let d:=chartAt Vec4 (F x)
+    have hc:c∈IsManifold.maximalAtlas I₄ ∞ M:=IsManifold.chart_mem_maximalAtlas x
+    have hd:d∈IsManifold.maximalAtlas I₄ ∞ N:=IsManifold.chart_mem_maximalAtlas (F x)
+    have xc:x∈c.source:=mem_chart_source Vec4 x
+    have fd:F x∈d.source:=mem_chart_source Vec4 (F x)
+    have kd:K x∈d.source:=value ▸ fd
+    let w:=mvfderiv I₄ c x v
+    have rep:AtlasChart.field c w x=v:=by
+      apply (AtlasConnection.mvfderiv_chart_isInvertible c hc xc).injective
+      exact AtlasChart.push_field c hc w xc
+    apply eq_of_push_in_chart d hd value fd
+    change mvfderiv I₄ d (F x) (mfderiv I₄ I₄ F x v)=mvfderiv I₄ d (K x) (mfderiv I₄ I₄ K x v)
+    rw [←rep]
+    let f:=fun q=>mvfderiv I₄ d (F q) (mfderiv I₄ I₄ F q (AtlasChart.field c w q))
+    let g:=fun q=>mvfderiv I₄ d (K q) (mfderiv I₄ I₄ K q (AtlasChart.field c w q))
+    change f x=g x
+    by_contra he
+    have ev:∀ᶠ q in 𝓝 x,f q≠g q:=((smooth_push_coords c d hc hd F xc fd smf w).ne_iff_eventually_ne
+      (smooth_push_coords c d hc hd K xc kd smk w)).1 he
+    obtain ⟨q,ha,ne⟩:=(freq.and_eventually ev).exists
+    exact ne (congrArg (fun X:TangentBundle I₄ N=>mvfderiv I₄ d X.1 X.2)
+      (tangentMap_congr_germ ha (AtlasChart.field c w q)))
+  have all:=sc.subset_of_closure_inter_subset op ⟨p,ip,seed⟩ lim
+  intro x xs
+  have h:(F:M→N)=ᶠ[𝓝 x] (K:M→N):=all xs
+  exact h.self_of_nhds
+
+
 end
 end TruthMines.VacuumTrappedSurfaces.IsometryGerm
