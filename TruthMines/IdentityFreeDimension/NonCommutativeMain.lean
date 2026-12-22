@@ -31,7 +31,7 @@ Unlike in the commutative case the lower bound `d` is not sharp for large `d`: a
 dimension `m` without multilinear identities of degree `d` embeds the `d ! * C_{d - 1}`
 multilinear monomials (`C` the Catalan numbers) linearly independently into the space of
 multilinear maps `A ^ d → A`, of dimension `m ^ (d + 1)`, which forces `m` to be at least about
-`4 d / e`.  This counting remark is not formalised here.
+`4 d / e` and exceeds `d` from `d = 18` on.  This counting remark is not formalised here.
 -/
 
 namespace TruthMines.IdentityFreeDimension
@@ -192,11 +192,11 @@ theorem exists_multilinear_identity_of_finrank_le_nc (K : Type*) [Field K] (k : 
 `d = k + 2`.
 
 Let `K` be an infinite field of characteristic different from two.  The non-associative algebra
-`T (k + 1) K` has dimension `3 (k + 1)`, its unital hull has dimension `3 (k + 1) + 1`, and a
-polynomial of the free non-associative algebra (no commutativity) whose monomials have degree at
-most `k + 2` and which vanishes identically on one of them is zero.  On the other hand, every
-`K`-algebra of dimension at most `k + 1` satisfies a non-zero multilinear identity of degree
-`k + 2`. -/
+`T (k + 1) K` has dimension `3 (k + 1)`, its unital hull has dimension `3 (k + 1) + 1` (and has
+an identity element), and a polynomial of the free non-associative algebra (no commutativity)
+whose monomials have degree at most `k + 2` and which vanishes identically on one of them is
+zero.  On the other hand, every `K`-algebra of dimension at most `k + 1` satisfies a non-zero
+multilinear identity of degree `k + 2`. -/
 theorem noncommutative_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite K]
     (h2 : (2 : K) ≠ 0) (k : ℕ) :
     Module.finrank K (T (k + 1) K) = 3 * (k + 1) ∧
@@ -204,6 +204,7 @@ theorem noncommutative_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite
       (∀ t ∈ f.coeff.support, Multiset.card (leaves t) ≤ k + 2) →
       (∀ x : X → T (k + 1) K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) → f = 0) ∧
     Module.finrank K (Unitization K (T (k + 1) K)) = 3 * (k + 1) + 1 ∧
+    (∀ a : Unitization K (T (k + 1) K), 1 * a = a ∧ a * 1 = a) ∧
     (∀ (X : Type x) (f : FreeNonUnitalNonAssocAlgebra K X),
       (∀ t ∈ f.coeff.support, Multiset.card (leaves t) ≤ k + 2) →
       (∀ x : X → Unitization K (T (k + 1) K), FreeNonUnitalNonAssocAlgebra.lift K x f = 0) →
@@ -214,7 +215,8 @@ theorem noncommutative_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite
         (∀ t ∈ f.coeff.support, Multiset.card (leaves t) = k + 2) ∧
         ∀ x : Fin (k + 2) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :=
   ⟨T.finrank_eq, fun _ _ hdeg hT => identity_of_T h2 (Nat.succ_pos k) hdeg hT,
-    finrank_unitization_T, fun _ _ hdeg hU => identity_of_unitization_T h2 (Nat.succ_pos k) hdeg hU,
+    finrank_unitization_T, fun a => ⟨one_mul a, mul_one a⟩,
+    fun _ _ hdeg hU => identity_of_unitization_T h2 (Nat.succ_pos k) hdeg hU,
     fun A _ _ _ _ _ hA => by
       obtain ⟨f, hf, hne, h0⟩ := exists_multilinear_identity_of_finrank_le_nc K (k + 1) A hA
       exact ⟨f, hf, hne, fun t ht => hf.card_leaves ht, h0⟩⟩
@@ -229,6 +231,7 @@ theorem noncommutative_dimension (K : Type u) [Field K] (k : ℕ) :
     (∀ (n : ℕ) (f : FreeNonUnitalNonAssocAlgebra K (Fin n)), n ≤ k + 2 → IsMultilinear f →
       (∀ x : Fin n → T (k + 1) K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) → f = 0) ∧
     Module.finrank K (Unitization K (T (k + 1) K)) = 3 * (k + 1) + 1 ∧
+    (∀ a : Unitization K (T (k + 1) K), 1 * a = a ∧ a * 1 = a) ∧
     (∀ (n : ℕ) (f : FreeNonUnitalNonAssocAlgebra K (Fin n)), n ≤ k + 2 → IsMultilinear f →
       (∀ x : Fin n → Unitization K (T (k + 1) K),
         FreeNonUnitalNonAssocAlgebra.lift K x f = 0) → f = 0) ∧
@@ -237,7 +240,7 @@ theorem noncommutative_dimension (K : Type u) [Field K] (k : ℕ) :
       ∃ f : FreeNonUnitalNonAssocAlgebra K (Fin (k + 2)), IsMultilinear f ∧ f ≠ 0 ∧
         ∀ x : Fin (k + 2) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :=
   ⟨T.finrank_eq, fun _ _ hn hf hT => multilinear_identity_of_T (Nat.succ_pos k) hn hf hT,
-    finrank_unitization_T,
+    finrank_unitization_T, fun a => ⟨one_mul a, mul_one a⟩,
     fun _ _ hn hf hU => multilinear_identity_of_unitization_T (Nat.succ_pos k) hn hf hU,
     fun A _ _ _ _ _ hA => exists_multilinear_identity_of_finrank_le_nc K (k + 1) A hA⟩
 
