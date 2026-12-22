@@ -112,7 +112,7 @@ theorem wick_limit (N : ℕ) :
 /-- Exact connected two-point asymptotics along any admissible sequence. -/
 theorem axial_limit (hN : 2 ≤ N) (h : Scale β r)
     {μ : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)}
-    (hμ : ∀ k, AllEvenLimit N (β k) (μ k)) :
+    (hμ : ∀ k, PeriodicLimit N (β k) (μ k)) :
     Tendsto (fun k => (r k : ℝ) ^ 8 * plaquetteAxialCorrelator (β k) (μ k) (r k))
       atTop (𝓝 (amplitude N)) := by
   obtain ⟨C, _, he⟩ := wilson_axial hN

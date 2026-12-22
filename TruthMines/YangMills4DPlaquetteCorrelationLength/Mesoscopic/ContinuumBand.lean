@@ -29,16 +29,16 @@ open scoped ENNReal
 /-- Integrated continuum density, including the color multiplicity. -/
 def count (N : ℕ) (A : ℝ) := amplitude N * (A ^ 8 / 40320)
 
-private def cutoff (A : ℝ) := (Icc (0 : ℝ) A).indicator (fun x => 1 / 5040 * x ^ 7)
+private def truncatedDensity (A : ℝ) := (Icc (0 : ℝ) A).indicator (fun x => 1 / 5040 * x ^ 7)
 
-private theorem cutoff_int (A : ℝ) : Integrable (cutoff A) := by
+private theorem truncatedDensity_int (A : ℝ) : Integrable (truncatedDensity A) := by
   apply (integrable_indicator_iff measurableSet_Icc).mpr
   exact (by fun_prop : Continuous (fun x : ℝ => 1 / 5040 * x ^ 7)).continuousOn.integrableOn_compact
     isCompact_Icc
 
-private theorem integral_cutoff {A : ℝ} (hA : 0 ≤ A) :
-    (∫ x, cutoff A x) = A ^ 8 / 40320 := by
-  rw [cutoff, integral_indicator measurableSet_Icc, integral_const_mul, integral_Icc_eq_integral_Ioc,
+private theorem integral_truncatedDensity {A : ℝ} (hA : 0 ≤ A) :
+    (∫ x, truncatedDensity A x) = A ^ 8 / 40320 := by
+  rw [truncatedDensity, integral_indicator measurableSet_Icc, integral_const_mul, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hA, integral_pow]
   norm_num
   ring
@@ -56,9 +56,9 @@ private theorem densityTest_of_nonneg (A B : ℝ) {x : ℝ} (hx : 0 ≤ x) (h : 
   norm_num
 
 private theorem densityTest_bounds {A B : ℝ} (h : A < B) (x : ℝ) :
-    cutoff A x ≤ densityTest A B x ∧ densityTest A B x ≤ cutoff B x := by
+    truncatedDensity A x ≤ densityTest A B x ∧ densityTest A B x ≤ truncatedDensity B x := by
   rcases le_or_gt 0 x with hx | hx
-  · rw [densityTest_of_nonneg A B hx h, cutoff, cutoff]
+  · rw [densityTest_of_nonneg A B hx h, truncatedDensity, truncatedDensity]
     have hp : 0 ≤ (1 : ℝ) / 5040 * x ^ 7 := by positivity
     constructor
     · by_cases ha : x ≤ A
@@ -72,7 +72,7 @@ private theorem densityTest_bounds {A B : ℝ} (h : A < B) (x : ℝ) :
       rw [indicator_of_notMem (show x ∉ Icc (0 : ℝ) B from fun hy => hb hy.2),
         ramp_right h (Real.exp_le_exp.mpr (neg_le_neg (le_of_not_ge hb))), mul_zero]
   · have hnot (u : ℝ) : x ∉ Icc (0 : ℝ) u := fun hx' => hx.not_ge hx'.1
-    simp [cutoff, densityTest, gammaPDF_of_neg hx, hnot]
+    simp [truncatedDensity, densityTest, gammaPDF_of_neg hx, hnot]
 
 theorem profile_test (N : ℕ) {A B : ℝ} (hA : 0 ≤ A) (h : A < B) :
     count N A ≤ (∫ t, probe A B t ∂(profile N : Measure unitInterval)) ∧
@@ -93,17 +93,17 @@ theorem profile_test (N : ℕ) {A B : ℝ} (hA : 0 ≤ A) (h : A < B) :
     have hm : Measurable (densityTest A B) :=
       (measurable_gammaPDFReal 8 1).ennreal_ofReal.ennreal_toReal.smul
         ((continuous_probe A B).comp continuous_expTime).measurable
-    refine (cutoff_int B).mono' hm.aestronglyMeasurable (Eventually.of_forall fun x => ?_)
-    have hx : 0 ≤ cutoff A x :=
+    refine (truncatedDensity_int B).mono' hm.aestronglyMeasurable (Eventually.of_forall fun x => ?_)
+    have hx : 0 ≤ truncatedDensity A x :=
       indicator_nonneg (fun x hmem => by
         have hx := hmem.1
         positivity) _
     rw [Real.norm_of_nonneg (hx.trans (densityTest_bounds h x).1)]
     exact (densityTest_bounds h x).2
-  rw [he, count, count, ← integral_cutoff hA, ← integral_cutoff (hA.trans h.le)]
+  rw [he, count, count, ← integral_truncatedDensity hA, ← integral_truncatedDensity (hA.trans h.le)]
   exact ⟨mul_le_mul_of_nonneg_left
-    (integral_mono (cutoff_int A) hi (fun x => (densityTest_bounds h x).1)) h0,
-    mul_le_mul_of_nonneg_left (integral_mono hi (cutoff_int B)
+    (integral_mono (truncatedDensity_int A) hi (fun x => (densityTest_bounds h x).1)) h0,
+    mul_le_mul_of_nonneg_left (integral_mono hi (truncatedDensity_int B)
       (fun x => (densityTest_bounds h x).2)) h0⟩
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic

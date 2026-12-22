@@ -109,26 +109,25 @@ private theorem inverse_partition (hN : 2 ≤ N) {β c : ℝ} (hβ : 1 ≤ β) (
     Nat.mul_comm 4 (N ^ 2 - 1), pow_mul, ← mul_pow, ← mul_pow]
   ring
 
-/-- Uniformly over all sufficiently large all-even tori and all plaquettes,
-the exponential moment of the scaled energy grows at most polynomially in β. -/
-theorem exponential_moment (hN : 2 ≤ N) :
+/-- Product form for arbitrary subsets at fixed orientation. -/
+theorem exponential_products (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop, ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)],
-      (∀ i, Even (L i)) → (∀ i, 4 ≤ L i) → ∀ p : Plaquette4D L,
-      wilsonExpectation N L β
-        (fun U => Real.exp (β * (1 - (plaquetteHolonomy U p).val.trace.re / N))) ≤
-        C * β ^ (4 * (N ^ 2 - 1)) := by
+      (∀ i, Even (L i)) → (∀ i, 4 ≤ L i) → ∀ μ ν : Fin 4, ∀ h : μ < ν, ∀ S : Finset (Site4D L),
+      wilsonExpectation N L β (fun U => ∏ x ∈ S, Real.exp
+        (β * (1 - (plaquetteHolonomy U ⟨(x, μ, ν), h⟩).val.trace.re / N))) ≤
+        (C * β ^ (4 * (N ^ 2 - 1))) ^ S.card := by
   obtain ⟨ρ, c, hρ, hc, hb⟩ := sunHaar_hsNormSq_ball_ge hN
   refine ⟨Real.exp 128 * (c⁻¹) ^ 4, by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop (1 : ℝ), eventually_ge_atTop ρ⁻¹] with β hβ hβρ
-  intro L hL heven h4 p
+  intro L hL heven h4 μ ν h S
   have hβ' : 0 < β := by linarith
   have hsmall : β⁻¹ ≤ ρ := (inv_le_comm₀ hβ' hρ).mpr hβρ
   have hZ := inverse_partition (L := L) hN hβ hc (hb (inv_pos.mpr hβ') hsmall)
-  rcases p with ⟨⟨x, μ, ν⟩, hμν⟩
   have hp := wilsonExpectation_prod_exp_orientedPlaquetteDefect_pow_le
-    (by omega : 1 ≤ N) L μ ν hμν heven (fun i _ _ => h4 i) hβ'.le {x}
-  simp only [Finset.prod_singleton, Finset.card_singleton, pow_one] at hp
-  exact le_of_pow_le_pow_left₀ (Fintype.card_pos_iff.mpr ⟨0⟩).ne'
-    (by positivity) (hp.trans hZ)
+    (by omega : 1 ≤ N) L μ ν h heven (fun i _ _ => h4 i) hβ'.le S
+  apply le_of_pow_le_pow_left₀ (Fintype.card_pos_iff.mpr ⟨(0 : Site4D L)⟩).ne' (by positivity)
+  refine (hp.trans (pow_le_pow_left₀ (inv_nonneg.mpr (partitionFunction_pos N L β).le)
+    hZ S.card)).trans_eq ?_
+  rw [← pow_mul, ← pow_mul, Nat.mul_comm S.card (Fintype.card (Site4D L))]
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic

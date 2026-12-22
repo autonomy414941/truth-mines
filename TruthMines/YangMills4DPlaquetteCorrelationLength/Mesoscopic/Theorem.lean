@@ -6,8 +6,8 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.LowEne
 # Positive spectral weight in shrinking nonstationary bands
 
 This statement is about the centered magnetic (1,2)-plaquette in a pure
-four-dimensional periodic Wilson limit. All sides of the approximating
-tori are even. A band with lower energy endpoint zero is open there, so
+four-dimensional periodic Wilson limit. Only the time period of the
+approximating tori must be even. A band with lower energy endpoint zero is open there, so
 the entire stationary subspace is excluded without assuming ergodicity.
 -/
 
@@ -41,16 +41,16 @@ private theorem band_measure (ν : Measure unitInterval) [IsFiniteMeasure ν]
     simp [band]
   rw [he, measureReal_sdiff hi (measurableSet_low r A), low_eq hr, low_eq hr]
 
-/-- In every fixed positive interval in rescaled energy the original
-connected Wilson spectrum has a strictly positive asymptotic coefficient.
+/-- In every fixed positive interval in rescaled energy the spectral measure
+of the centered plaquette vector has a strictly positive asymptotic coefficient.
 In particular the limiting power law cannot be due to a fixed vector. -/
 theorem positive_band_limit {N : ℕ} (hN : 2 ≤ N) {β : ℕ → ℝ} {r : ℕ → ℕ}
     (h : Scale β r) {μ : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)}
-    (hμ : ∀ k, AllEvenLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k)
+    (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k)
     {A B : ℝ} (hA : 0 ≤ A) (hAB : A < B) :
     0 < amplitude N * ((B ^ 8 - A ^ 8) / 40320) ∧
     Tendsto (fun k => (r k : ℝ) ^ 8 *
-      (plaquetteMeasure (hμ k).evenTime (hβ k)).real (band (r k) A B))
+      (plaquetteMeasure (hμ k) (hβ k)).real (band (r k) A B))
       atTop (𝓝 (amplitude N * ((B ^ 8 - A ^ 8) / 40320))) := by
   constructor
   · exact mul_pos (amplitude_pos hN)

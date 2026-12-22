@@ -9,7 +9,7 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Transf
 
 The weak limit is for finite measures with their absolute normalization.
 The weight at one unit of rescaled Euclidean time suppresses large
-energies while retaining the bottom of the connected spectrum.
+energies. The interval counts below use the original spectral measure.
 -/
 
 @[expose] public section
@@ -30,15 +30,16 @@ variable {N : ℕ} {β : ℕ → ℝ} {r : ℕ → ℕ}
 
 /-- The family uses the same fixed-spacing infinite-volume measure
 at every time argument for a given k. -/
-def timeLaw (r : ℕ → ℕ) (hμ : ∀ k, AllEvenLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k)
+def timeLaw (r : ℕ → ℕ) (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k)
     (k : ℕ) : FiniteMeasure unitInterval :=
-  rescaled (r k) (plaquetteMeasure (hμ k).evenTime (hβ k))
+  rescaled (r k) (plaquetteMeasure (hμ k) (hβ k))
 
 theorem timeLaw_moment (hN : 2 ≤ N) (h : Scale β r)
-    (hμ : ∀ k, AllEvenLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k) (n : ℕ) :
+    (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k) (n : ℕ) :
     Tendsto (fun k => moment n (timeLaw r hμ hβ k)) atTop (𝓝 (moment n (profile N))) := by
   rw [profile_moment]
-  have ht := axial_limit hN (h.mul (n + 1) (Nat.succ_pos n)) hμ
+  have ht := axial_limit hN (h.mul (n + 1) (Nat.succ_pos n))
+    (fun k => of_evenTimePeriodicLimit (hμ k))
   refine (ht.mul_const ((1 / ((n : ℝ) + 1)) ^ 8)).congr fun k => ?_
   rw [timeLaw, rescaled_moment, plaquette_moment]
   push_cast
@@ -47,7 +48,7 @@ theorem timeLaw_moment (hN : 2 ≤ N) (h : Scale β r)
 /-- Weak convergence of the delayed transfer spectra of the pure Wilson
 plaquette to the pushforward of A_N Gamma(8,1). -/
 theorem transfer_limit (hN : 2 ≤ N) (h : Scale β r)
-    (hμ : ∀ k, AllEvenLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k) :
+    (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k) :
     Tendsto (timeLaw r hμ hβ) atTop (𝓝 (profile N)) :=
   weak_of_moments (timeLaw_moment hN h hμ hβ)
 

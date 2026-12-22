@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Thermodynamic
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Connected
 
 /-!
 # Comparison for the time-axis correlator
@@ -52,7 +52,7 @@ private theorem axial_pair (r : ℕ) (hr : 1 ≤ r) :
 /-- Uniform two-sided bound with a separation-independent error. -/
 theorem wilson_axial {N : ℕ} (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop,
-      ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}, AllEvenLimit N β μ →
+      ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}, PeriodicLimit N β μ →
       ∀ {r : ℕ}, 1 ≤ r → 4 * r ≤ tileScale β →
         |plaquetteAxialCorrelator β μ r - suNFreeMaxwellWickCovariance N r| ≤ C * rate β := by
   obtain ⟨C, hC, h⟩ := covariance_limit hN

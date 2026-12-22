@@ -78,12 +78,12 @@ private theorem count_limit {ν : ℕ → Measure unitInterval} [∀ k, IsFinite
 /-- Low-energy Wilson spectral mass with exact coefficient. For A = 0 this
 gives the small-o bound on the full stationary atom of the centered vector. -/
 theorem low_energy_limit (hN : 2 ≤ N) (h : Scale β r)
-    (hμ : ∀ k, AllEvenLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k)
+    (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k)
     {A : ℝ} (hA : 0 ≤ A) :
-    Tendsto (fun k => (r k : ℝ) ^ 8 * (plaquetteMeasure (hμ k).evenTime (hβ k)).real
+    Tendsto (fun k => (r k : ℝ) ^ 8 * (plaquetteMeasure (hμ k) (hβ k)).real
       {t : unitInterval | Real.exp (-A / (r k : ℝ)) ≤ t.val})
       atTop (𝓝 (amplitude N * (A ^ 8 / 40320))) := by
-  have ht := count_limit (r := r) (ν := fun k => plaquetteMeasure (hμ k).evenTime (hβ k))
+  have ht := count_limit (r := r) (ν := fun k => plaquetteMeasure (hμ k) (hβ k))
     (transfer_limit hN h hμ hβ) hA
   refine ht.congr' ?_
   filter_upwards [h.growing.eventually (eventually_gt_atTop 0)] with k hk

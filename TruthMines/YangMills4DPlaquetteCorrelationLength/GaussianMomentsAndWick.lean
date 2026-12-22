@@ -506,6 +506,15 @@ private theorem sum_colorSliceCoeff_sq (D : ℕ) {ι : Type*} [Fintype ι]
   have h := sum_colorSliceCoeff_mul D u u a a
   simpa [pow_two] using h
 
+/-- A single color coefficient has exactly a rescaled standard normal
+law, including the case of a row of norm zero. -/
+theorem map_colorGaussian_coordinate (D : ℕ) {ι : Type*} [Fintype ι]
+    (u : ι → ℝ) (a : Fin D) :
+    (stdNormalPi (ι × Fin D)).map (fun z => colorGaussianVec D u z a) =
+      stdNormalMeasure.map (fun t : ℝ => Real.sqrt (∑ i, (u i) ^ 2) * t) := by
+  simp_rw [colorGaussianVec_eq_linearComb]
+  rw [map_linearComb_stdNormalPi, gaussianReal_zero_eq_map_sqrt, sum_colorSliceCoeff_sq]
+
 theorem integrable_gaussianHalfNormSq (D : ℕ) {ι : Type*} [Fintype ι] (u : ι → ℝ) :
     Integrable (fun z : ι × Fin D → ℝ => gaussianHalfNormSq D (colorGaussianVec D u z))
       (stdNormalPi (ι × Fin D)) := by
