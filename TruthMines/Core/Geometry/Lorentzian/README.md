@@ -22,6 +22,10 @@
 * [TimelikeFrame.lean](TimelikeFrame.lean) derives the positive orthogonal complement from a coordinate frame, without assuming an existing Lorentzian metric. The converse reuses the prescribed unit observer basis in [BelRobinsonObserver.lean](BelRobinsonObserver.lean). [The dimension-four signature comparison](../../../BlackHoleUniqueness/IntrinsicSignature.lean) constructs the actual intrinsic index-one witness from a coordinate certificate and recovers the complete matrix criterion in every basis.
 * The model-independent [intrinsic vacuum predicate](Vacuum.lean) is defined on the existing Lorentzian metric using its actual smooth tangent connection and fibrewise Ricci tensor. [The vacuum realization theorem](../../../BlackHoleUniqueness/IntrinsicVacuumRealization.lean) identifies the existing coordinate vacuum predicate with an actual smooth Lorentzian metric on the open manifold whose full Ricci tensor vanishes. [The polar application](../../../BlackHoleUniqueness/IntrinsicPolarVacuum.lean) realizes the original north/south distorted-Kerr metrics and their Killing generator chartwise on one common collar, not as a global glued spacetime.
 
+## Superenergy of actual vacuum curvature
+
+* [MetricCurvatureSymmetry.lean](MetricCurvatureSymmetry.lean) proves skew-adjointness of the actual curvature endomorphism using metric compatibility in commuting chart fields. [LoweredRiemann.lean](LoweredRiemann.lean) lowers the real trilinear curvature to the project's Weyl tensor interface and identifies its inverse-metric contraction, including its sign and slot order. [VacuumSuperenergy.lean](VacuumSuperenergy.lean) proves the full future-causal dominant inequality and the pointwise equivalence between zero observer energy and zero actual Riemann curvature for a vacuum spacetime.
+
 ## Intrinsic Killing fields
 
 * [KillingEquation.lean](KillingEquation.lean) identifies the metric Lie derivative with the symmetrized covariant derivative of a differentiable field. It gives a bilinear vanishing criterion on arbitrary local tests.
