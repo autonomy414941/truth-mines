@@ -152,4 +152,24 @@ theorem rootedGradientColumns_gram_det {a 𝕂 : Type*} [Fintype a]
     Matrix.det_one_add_replicateCol_mul_replicateRow]
   simp [dotProduct, add_comm]
 
+
+/-- The factor from the single constant scalar mode, expressed before taking
+the zero-shift limit. Sylvester's identity compares the full scalar
+Laplacian with its rooted-coordinate correction. -/
+theorem det_shifted_rooted_scalar {a 𝕂 : Type*} [Fintype a] [DecidableEq a] [Field 𝕂]
+    (G : Matrix a a 𝕂) {t : 𝕂} (ht : t ≠ 0) :
+    let J : Matrix a (a ⊕ Unit) 𝕂 := rootedGradientColumns
+    (t • 1 + J.transpose * G * J).det = t * (t • 1 + J * J.transpose * G).det := by
+  let J : Matrix a (a ⊕ Unit) 𝕂 := rootedGradientColumns
+  change (t • 1 + J.transpose * G * J).det = t * (t • 1 + J * J.transpose * G).det
+  have hSyl : (1 + t⁻¹ • (J.transpose * G * J)).det = (1 + t⁻¹ • (J * J.transpose * G)).det := by
+    simpa only [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc] using
+      (Matrix.det_one_add_mul_comm (t⁻¹ • (J.transpose * G)) J)
+  have hL : t • 1 + J.transpose * G * J = t • (1 + t⁻¹ • (J.transpose * G * J)) := by
+    rw [smul_add, smul_smul, mul_inv_cancel₀ ht, one_smul]
+  have hR : t • 1 + J * J.transpose * G = t • (1 + t⁻¹ • (J * J.transpose * G)) := by
+    rw [smul_add, smul_smul, mul_inv_cancel₀ ht, one_smul]
+  rw [hL, hR, Matrix.det_smul, Matrix.det_smul, hSyl]
+  simp [Fintype.card_sum, pow_succ, mul_comm, mul_assoc]
+
 end TruthMines.Core.MeasureTheory.GaugeTheory
