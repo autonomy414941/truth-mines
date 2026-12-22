@@ -15,9 +15,12 @@ Finite-dimensional formalization of **Umegaki quantum relative entropy** for
 positive-definite operators, towards Target 2 (*Lieb concavity & strong subadditivity of von
 Neumann entropy*) of the approved `quantum-many-body-info` Core track. This module proves the
 positive-definite theory (joint convexity, partial-trace monotonicity, and Klein's
-inequality); the extension to arbitrary positive-semidefinite states, general CPTP
-data processing, and Lieb–Ruskai strong subadditivity remain future work built on this
-positive-definite core:
+inequality). The extension of relative entropy to arbitrary positive-semidefinite
+states and general CPTP data processing are not covered here.
+`StrongSubadditivity.lean` uses the positive-definite theory to prove Lieb–Ruskai
+strong subadditivity for all finite tripartite states.
+
+Results in this module:
 - Functional-calculus bridges for isometric conjugation and right tensoring with the identity
   (`cfc_log_conj_isometry`, `cfc_kronecker_one_right`);
 - Positive-definite Umegaki relative entropy

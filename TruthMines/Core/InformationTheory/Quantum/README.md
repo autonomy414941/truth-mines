@@ -84,8 +84,15 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   (`posDefRelativeEntropy`), joint convexity (`posDefRelativeEntropy_convex`), monotonicity under
   either partial trace (`posDefRelativeEntropy_partialTraceRight_le`,
   `posDefRelativeEntropy_partialTraceLeft_le`), and the equal-trace case of Klein's inequality
-  (`posDefRelativeEntropy_nonneg_of_trace_eq`). General quantum-channel data processing
-  and Lieb–Ruskai strong subadditivity are not proved in this module.
+  (`posDefRelativeEntropy_nonneg_of_trace_eq`). This module treats positive-definite matrices,
+  not arbitrary quantum channels.
+- **`StrongSubadditivity.lean`**: Lieb–Ruskai strong subadditivity
+  (`DensityMatrix.vonNeumannEntropy_strongSubadditivity`) and weak monotonicity
+  (`DensityMatrix.vonNeumannEntropy_weakMonotonicity`) for every finite tripartite density
+  matrix. The second inequality applies the first to a purification and uses the equality of
+  complementary pure-state marginal entropies. Both inequalities also hold for arbitrary
+  positive semidefinite matrices, without trace normalization
+  (`matrixVonNeumannTraceEntropy_liebRuskai`).
 
 ## Mathematical References
 
@@ -111,6 +118,9 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   Cambridge University Press (2010), Theorem 2.5 and §2.5.
 - Elliott H. Lieb, *"Convex trace functions and the Wigner–Yanase–Dyson conjecture"*, Advances
   in Mathematics **11** (1973), 267–288, <https://doi.org/10.1016/0001-8708(73)90011-X>.
+- Elliott H. Lieb and Mary Beth Ruskai, *"Proof of the strong subadditivity of quantum-mechanical
+  entropy"*, Journal of Mathematical Physics **14** (1973), 1938–1941, Theorem 2(i)–(ii),
+  <https://doi.org/10.1063/1.1666274>.
 - Tsuyoshi Ando, *"Concavity of certain maps on positive definite matrices and applications
   to Hadamard products"*, Linear Algebra and its Applications **26** (1979), 203–241,
   <https://doi.org/10.1016/0024-3795(79)90179-4>.
