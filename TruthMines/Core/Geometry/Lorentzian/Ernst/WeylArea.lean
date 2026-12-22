@@ -137,7 +137,7 @@ theorem laplace_divergence_jet (a b c : ℝ) (hdet : a*c-b^2 ≠ 0)
          (raisedFluxNumerator a b c dρ 1)*determinantFirst a b c dA dB dC 1)/(2*det^2) := by
   dsimp only
   rw [sym2_inverse]
-  simp [scalarCovariantLaplace,baseΓ,raisedFluxNumerator,raisedFluxNumeratorDivergence,
+  simp [scalarCovariantLaplace,baseΓ,blockSymbol,raisedFluxNumerator,raisedFluxNumeratorDivergence,
     determinantFirst,sym2,cof2,Fin.sum_univ_two]
   field_simp [hdet]
   ring
@@ -221,13 +221,13 @@ private theorem square_relation (G : Plane → BMat) (p : Plane)
     W G p = -(radius G p * radius G p) := by
   rw [← determinant_eq G p hs,radius,← pow_two,Real.sq_sqrt (neg_nonneg.mpr hd.le),neg_neg]
 
-theorem radius_contDiffAt {G : Plane → BMat} {U : Set Plane} (ho : IsOpen U) {p : Plane} (hp : p ∈ U)
+theorem radius_contDiffAt {n : ℕ∞ω} {G : Plane → BMat} {U : Set Plane} (ho : IsOpen U) {p : Plane} (hp : p ∈ U)
     (hs : ∀ y ∈ U, G y 0 1 = G y 1 0) (hd : (G p).det < 0)
-    (hc : ∀ i j : S, ContDiffAt ℝ 2 (fun y => G y i j) p) :
-    ContDiffAt ℝ 2 (radius G) p := by
-  have hw : ContDiffAt ℝ 2 (W G) p :=
+    (hc : ∀ i j : S, ContDiffAt ℝ n (fun y => G y i j) p) :
+    ContDiffAt ℝ n (radius G) p := by
+  have hw : ContDiffAt ℝ n (W G) p :=
     ((hc 0 0).mul (hc 1 1)).sub ((hc 0 1).mul (hc 0 1))
-  have hneg : ContDiffAt ℝ 2 (fun y => -(G y).det) p := by
+  have hneg : ContDiffAt ℝ n (fun y => -(G y).det) p := by
     refine hw.neg.congr_of_eventuallyEq ?_
     filter_upwards [ho.mem_nhds hp] with y hy
     rw [determinant_eq G y (hs y hy)]

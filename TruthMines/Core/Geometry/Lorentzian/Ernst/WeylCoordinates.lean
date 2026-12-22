@@ -24,7 +24,7 @@ This is part of the local Weyl reduction for stationary-axisymmetric vacuum metr
 
 set_option backward.isDefEq.respectTransparency false
 
-open Set
+open Bundle Set
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 
 namespace TruthMines.Core.Geometry.Lorentzian.Ernst.WeylCoordinatesAux
@@ -61,27 +61,7 @@ private theorem bilinear_symmetric_of_cross
 Mathlib's constructive Poincaré lemma for convex orbit-coordinate charts.
 The cross derivative equality is the closedness condition to be supplied
 by the vacuum orbit-area equation. -/
-theorem exists_local_weyl_height (q : Plane → Matrix (Fin 2) (Fin 2) ℝ)
-    (ρ : Plane → ℝ) {S : Set Plane}
-    (hS : Convex ℝ S) (hO : IsOpen S) (hD : DifferentiableOn ℝ (conjugacyForm q ρ) S)
-    (hC : ∀ p ∈ S,
-      (fderiv ℝ (conjugacyForm q ρ) p) (1,0) (0,1) = (fderiv ℝ (conjugacyForm q ρ) p) (0,1) (1,0)) :
-    ∃ z : Plane → ℝ, ∀ p ∈ S,
-      HasDerivAt (fun x => z (x,p.2)) ((conjugacyForm q ρ p) (1,0)) p.1 ∧
-      HasDerivAt (fun y => z (p.1,y)) ((conjugacyForm q ρ p) (0,1)) p.2 := by
-  obtain ⟨z,hz⟩ := hS.exists_forall_hasFDerivAt_of_fderiv_symmetric hO hD
-    (fun p hp x y => bilinear_symmetric_of_cross _ (hC p hp) x y)
-  refine ⟨z,?_⟩
-  intro p hp
-  have hx : HasDerivAt (fun x : ℝ => (x,p.2)) (1,0) p.1 :=
-    (hasDerivAt_id' p.1).prodMk (hasDerivAt_const p.1 p.2)
-  have hy : HasDerivAt (fun y : ℝ => (p.1,y)) (0,1) p.2 :=
-    (hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id' p.2)
-  exact ⟨(hz p hp).comp_hasDerivAt p.1 hx,(hz p hp).comp_hasDerivAt p.2 hy⟩
-
-/-- Positivity of the Weyl coordinate Jacobian numerator at a regular
-point of a Riemannian orbit metric where the area gradient is nonzero. -/
-theorem weyl_jacobian_numerator_pos {A B C r s : ℝ} (hA : 0 < A)
+private theorem weyl_jacobian_numerator_pos {A B C r s : ℝ} (hA : 0 < A)
     (hG : 0 < A*C-B^2) (hgrad : r ≠ 0 ∨ s ≠ 0) :
     0 < C*r^2-2*B*r*s+A*s^2 := by
   have he : C*r^2-2*B*r*s+A*s^2 =
@@ -165,20 +145,6 @@ private theorem closure_of_harmonic (q : Plane → Matrix (Fin 2) (Fin 2) ℝ)
   change (fderiv ℝ A p) X Y + -(fderiv ℝ A p) Y X = 0 at hsum
   exact eq_of_sub_eq_zero hsum
 
-/-- Harmonicity of the actual Weyl radius in the orbit metric suffices to
-construct a local Weyl conjugate on an open convex coordinate patch. -/
-theorem exists_local_weyl_height_of_harmonic (q : Plane → Matrix (Fin 2) (Fin 2) ℝ)
-    (ρ : Plane → ℝ) {S : Set Plane}
-    (hc : Convex ℝ S) (ho : IsOpen S)
-    (hs : ∀ x ∈ S, q x 0 1 = q x 1 0)
-    (hd : ∀ x ∈ S, 0 < (q x).det)
-    (hm : DifferentiableOn ℝ (conjugacyForm q ρ) S)
-    (hh : ∀ x ∈ S, densityLaplacian q ρ x = 0) :
-    ∃ z : Plane → ℝ, ∀ p ∈ S,
-      HasDerivAt (fun x => z (x,p.2)) ((conjugacyForm q ρ p) (1,0)) p.1 ∧
-        HasDerivAt (fun y => z (p.1,y)) ((conjugacyForm q ρ p) (0,1)) p.2 :=
-  exists_local_weyl_height q ρ hc ho hm (closure_of_harmonic q ρ ho hs hd hm hh)
-
 open scoped ContDiff
 
 private theorem linear_on_plane (L : Plane →L[ℝ] ℝ) (w : Plane) :
@@ -206,17 +172,12 @@ private theorem product_pairing_injective (L K : Plane →L[ℝ] ℝ)
   apply sub_eq_zero.mp
   exact hker (u-v) (by rw [map_sub,huv,sub_self])
 
-/-- A genuine local coordinate chart at any noncritical point of the
-Weyl radius. The global absence of critical points is not asserted. -/
-theorem local_weyl_chart_of_conjugacy (q : Plane → Matrix (Fin 2) (Fin 2) ℝ)
-    (ρ z : Plane → ℝ) {U : Set Plane} (ho : IsOpen U) {p : Plane} (hp : p ∈ U)
-    (hs : q p 0 1 = q p 1 0) (hd : 0 < (q p).det)
-    (hA : 0 < q p 0 0) (hr : ContDiffAt ℝ 1 ρ p)
-    (hcont : ContinuousOn (conjugacyForm q ρ) U)
-    (hz : ∀ y ∈ U, HasFDerivAt z (conjugacyForm q ρ y) y)
+private theorem weylDerivative_equiv
+    (q : Plane → Matrix (Fin 2) (Fin 2) ℝ) (ρ : Plane → ℝ) (p : Plane)
+    (hs : q p 0 1 = q p 1 0) (hd : 0 < (q p).det) (hA : 0 < q p 0 0)
     (hgrad : (fderiv ℝ ρ p) (1,0) ≠ 0 ∨ (fderiv ℝ ρ p) (0,1) ≠ 0) :
-    ∃ e : OpenPartialHomeomorph Plane Plane, p ∈ e.source ∧
-      (e : Plane → Plane) = fun y => (ρ y,z y) := by
+    ∃ B : Plane ≃L[ℝ] Plane, (B : Plane →L[ℝ] Plane) =
+      (fderiv ℝ ρ p).prod (conjugacyForm q ρ p) := by
   let L := fderiv ℝ ρ p
   let K := conjugacyForm q ρ p
   let B := L.prod K
@@ -239,21 +200,105 @@ theorem local_weyl_chart_of_conjugacy (q : Plane → Matrix (Fin 2) (Fin 2) ℝ)
   have hBinj : Function.Injective B.toLinearMap := hInj
   let e₀ : Plane ≃L[ℝ] Plane :=
     (LinearEquiv.ofBijective B.toLinearMap ⟨hBinj,LinearMap.injective_iff_surjective.mp hBinj⟩).toContinuousLinearEquiv
-  have hZ : ContDiffAt ℝ 1 z p := by
-    apply (contDiffAt_succ_iff_hasFDerivAt (n := 0)).mpr
-    exact ⟨conjugacyForm q ρ,⟨U,ho.mem_nhds hp,hz⟩,contDiffAt_zero.mpr ⟨U,ho.mem_nhds hp,hcont⟩⟩
+  exact ⟨e₀,rfl⟩
+
+/-- A genuine local coordinate chart at any noncritical point of the Weyl radius. -/
+private theorem local_weyl_chart_of_conjugacy (q : Plane → Matrix (Fin 2) (Fin 2) ℝ)
+    (ρ z : Plane → ℝ) (p : Plane)
+    (hs : q p 0 1 = q p 1 0) (hd : 0 < (q p).det) (hA : 0 < q p 0 0)
+    (hρ : ContDiffAt ℝ ∞ ρ p) (hz : ContDiffAt ℝ ∞ z p)
+    (hderz : HasFDerivAt z (conjugacyForm q ρ p) p)
+    (hgrad : (fderiv ℝ ρ p) (1,0) ≠ 0 ∨ (fderiv ℝ ρ p) (0,1) ≠ 0) :
+    ∃ e : OpenPartialHomeomorph Plane Plane, p ∈ e.source ∧
+      (e : Plane → Plane) = fun y => (ρ y,z y) := by
+  obtain ⟨B,hB⟩ := weylDerivative_equiv q ρ p hs hd hA hgrad
   let W := fun y => (ρ y,z y)
-  have hW : ContDiffAt ℝ 1 W p := hr.prodMk hZ
-  have hder : HasFDerivAt W (e₀ : Plane →L[ℝ] Plane) p :=
-    ((hr.differentiableAt_one).hasFDerivAt).prodMk (hz p hp)
-  have hstrict := hW.hasStrictFDerivAt' hder one_ne_zero
+  have hW : ContDiffAt ℝ ∞ W p := hρ.prodMk hz
+  have hder : HasFDerivAt W (B : Plane →L[ℝ] Plane) p := by
+    rw [hB]
+    exact (hρ.differentiableAt (by simp)).hasFDerivAt.prodMk hderz
+  have hstrict := hW.hasStrictFDerivAt' hder (by simp)
   exact ⟨hstrict.toOpenPartialHomeomorph W,hstrict.mem_toOpenPartialHomeomorph_source,rfl⟩
 
+open TruthMines.Core.Geometry.Lorentzian.Ernst.WeylAreaDerivatives
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative (S BMat planarBasis)
+
+/-- The differential quadratic form appearing in the oriented Weyl Jacobian. -/
+def weylNumerator (q : Plane → BMat) (ρ : Plane → ℝ) (y : Plane) : ℝ :=
+  q y 1 1 * (first ρ 0 y)^2 - 2*q y 0 1 * first ρ 0 y * first ρ 1 y + q y 0 0 * (first ρ 1 y)^2
+
+/-- The conformal factor of the physical orbit metric in Weyl coordinates. -/
+def weylFactor (q : Plane → BMat) (ρ : Plane → ℝ) (y : Plane) : ℝ :=
+  (q y).det / weylNumerator q ρ y
+
+private theorem first_smooth {ρ : Plane → ℝ} {p : Plane} (hρ : ContDiffAt ℝ ∞ ρ p) (a : S) :
+    ContDiffAt ℝ ∞ (first ρ a) p := by
+  apply directional_contDiffAt
+  simpa using hρ
+
+private theorem determinant_smooth {q : Plane → BMat} {p : Plane}
+    (hc : ∀ i j : S, ContDiffAt ℝ ∞ (fun y => q y i j) p) :
+    ContDiffAt ℝ ∞ (fun y => (q y).det) p := by
+  simp_rw [Matrix.det_fin_two]
+  exact ((hc 0 0).mul (hc 1 1)).sub ((hc 0 1).mul (hc 1 0))
+
+private theorem conjugacy_smooth (q : Plane → BMat) (ρ : Plane → ℝ) {p : Plane}
+    (hd : 0 < (q p).det) (hc : ∀ i j : S, ContDiffAt ℝ ∞ (fun y => q y i j) p)
+    (hρ : ContDiffAt ℝ ∞ ρ p) :
+    ContDiffAt ℝ ∞ (conjugacyForm q ρ) p := by
+  let A (y : Plane) := q y 0 0
+  let B (y : Plane) := q y 0 1
+  let C (y : Plane) := q y 1 0
+  let D (y : Plane) := q y 1 1
+  let R (y : Plane) := √(q y).det
+  let w₀ (y : Plane) := (B y * first ρ 0 y - A y * first ρ 1 y) / R y
+  let w₁ (y : Plane) := (D y * first ρ 0 y - C y * first ρ 1 y) / R y
+  have hR : ContDiffAt ℝ ∞ R p := (determinant_smooth hc).sqrt hd.ne'
+  have hRn : R p ≠ 0 := (Real.sqrt_pos.mpr hd).ne'
+  have h₀ : ContDiffAt ℝ ∞ w₀ p :=
+    (((hc 0 1).mul (first_smooth hρ 0)).sub ((hc 0 0).mul (first_smooth hρ 1))).div hR hRn
+  have h₁ : ContDiffAt ℝ ∞ w₁ p :=
+    (((hc 1 1).mul (first_smooth hρ 0)).sub ((hc 1 0).mul (first_smooth hρ 1))).div hR hRn
+  let lx := ContinuousLinearMap.fst ℝ ℝ ℝ
+  let ly := ContinuousLinearMap.snd ℝ ℝ ℝ
+  have heq : conjugacyForm q ρ = fun y => w₀ y • lx + w₁ y • ly := by
+    funext y
+    apply ContinuousLinearMap.ext
+    intro v
+    simp [conjugacyForm,covector_apply,meridionalHodge,w₀,w₁,A,B,C,D,R,lx,ly,first,directional,E,planarBasis]
+  rw [heq]
+  exact (h₀.smul_const lx).add (h₁.smul_const ly)
+
+private theorem primitive_smooth (q : Plane → BMat) (ρ z : Plane → ℝ)
+    {U : Set Plane} (ho : IsOpen U) {p : Plane} (hp : p ∈ U)
+    (hΦ : ContDiffAt ℝ ∞ (conjugacyForm q ρ) p)
+    (hz : ∀ y ∈ U, HasFDerivAt z (conjugacyForm q ρ y) y) : ContDiffAt ℝ ∞ z p := by
+  rw [contDiffAt_infty]
+  intro n
+  cases n with
+  | zero =>
+      apply contDiffAt_zero.mpr
+      exact ⟨U,ho.mem_nhds hp,fun y hy => (hz y hy).continuousAt.continuousWithinAt⟩
+  | succ n =>
+      apply (contDiffAt_succ_iff_hasFDerivAt (n := n)).mpr
+      exact ⟨conjugacyForm q ρ,⟨U,ho.mem_nhds hp,hz⟩,(contDiffAt_infty.mp hΦ) n⟩
+
+private theorem weylFactor_smooth {q : Plane → BMat} {ρ : Plane → ℝ} {p : Plane}
+    (hc : ∀ i j : S, ContDiffAt ℝ ∞ (fun y => q y i j) p) (hρ : ContDiffAt ℝ ∞ ρ p)
+    (hn : 0 < weylNumerator q ρ p) : ContDiffAt ℝ ∞ (weylFactor q ρ) p := by
+  have h₀ := first_smooth hρ 0
+  have h₁ := first_smooth hρ 1
+  have ha : ContDiffAt ℝ ∞ (fun y => q y 1 1 * (first ρ 0 y)^2) p := (hc 1 1).mul (h₀.pow 2)
+  have hb : ContDiffAt ℝ ∞ (fun y => 2*q y 0 1 * first ρ 0 y * first ρ 1 y) p :=
+    (((contDiffAt_const (c := (2:ℝ))).mul (hc 0 1)).mul h₀).mul h₁
+  have hc' : ContDiffAt ℝ ∞ (fun y => q y 0 0 * (first ρ 1 y)^2) p := (hc 0 0).mul (h₁.pow 2)
+  exact (determinant_smooth hc).div ((ha.sub hb).add hc') hn.ne'
 
 private theorem conformal_gram_from_hodge (q : Matrix (Fin 2) (Fin 2) ℝ)
     (α : Fin 2 → ℝ) (hs : q 0 1 = q 1 0) (hd : 0 < q.det)
     (hN : 0 < q 1 1 * (α 0)^2 - 2 * q 0 1 * α 0 * α 1 + q 0 0 * (α 1)^2) :
-    ∃ ℓ : ℝ, 0 < ℓ ∧ q = ℓ •
+    let ℓ := q.det / (q 1 1 * (α 0)^2 - 2*q 0 1 * α 0 * α 1 + q 0 0 * (α 1)^2)
+    0 < ℓ ∧ q = ℓ •
       (Matrix.vecMulVec α α + Matrix.vecMulVec (meridionalHodge q α) (meridionalHodge q α)) := by
   let A := q 0 0
   let B := q 0 1
@@ -291,7 +336,7 @@ private theorem conformal_gram_from_hodge (q : Matrix (Fin 2) (Fin 2) ℝ)
     ring
   have cancel (a : ℝ) : (Δ/n)*(a*n/Δ) = a := by
     field_simp [hΔ.ne',hn.ne']
-  refine ⟨Δ/n,div_pos hΔ hn,?_⟩
+  refine ⟨div_pos hΔ hn,?_⟩
   ext i j
   fin_cases i <;> fin_cases j
   · change A = (Δ/n)*(r*r + ((B*r-A*s)/d)*((B*r-A*s)/d))
@@ -307,56 +352,76 @@ private theorem conformal_gram_from_hodge (q : Matrix (Fin 2) (Fin 2) ℝ)
 
 open TruthMines.Core.Geometry.Lorentzian.Ernst.WeylAreaDerivatives
 
-/-- The local conjugate chart puts the positive orbit metric in genuine
-conformal coordinates. Shrinking the chart removes any other critical
-point; the proof does not assume that the original patch has none. -/
-private theorem local_conformal_weyl_chart_of_conjugacy (q : Plane → Matrix (Fin 2) (Fin 2) ℝ)
+
+/-- The smooth local conjugate chart puts the positive orbit metric in
+conformal coordinates with a smooth, explicit positive factor. -/
+private theorem local_conformal_weyl_chart_of_conjugacy (q : Plane → BMat)
     (ρ z : Plane → ℝ) {U : Set Plane} (ho : IsOpen U) {p : Plane} (hp : p ∈ U)
     (hs : ∀ y ∈ U, q y 0 1 = q y 1 0) (hd : ∀ y ∈ U, 0 < (q y).det)
-    (hA : ∀ y ∈ U, 0 < q y 0 0) (hr : ContDiffAt ℝ 2 ρ p)
-    (hcont : ContinuousOn (conjugacyForm q ρ) U)
+    (hA : ∀ y ∈ U, 0 < q y 0 0)
+    (hc : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ ∞ (fun x => q x i j) y)
+    (hr : ∀ y ∈ U, ContDiffAt ℝ ∞ ρ y)
     (hz : ∀ y ∈ U, HasFDerivAt z (conjugacyForm q ρ y) y)
     (hgrad : (fderiv ℝ ρ p) (1,0) ≠ 0 ∨ (fderiv ℝ ρ p) (0,1) ≠ 0) :
     ∃ e : OpenPartialHomeomorph Plane Plane, p ∈ e.source ∧
       (e : Plane → Plane) = (fun y => (ρ y,z y)) ∧ e.source ⊆ U ∧
-      ∀ y ∈ e.source, ∃ ℓ : ℝ, 0 < ℓ ∧ q y = ℓ •
+      ContDiffOn ℝ ∞ e e.source ∧ ContDiffOn ℝ ∞ e.symm e.target ∧
+      ContDiffOn ℝ ∞ (weylFactor q ρ) e.source ∧
+      ∀ y ∈ e.source, 0 < weylFactor q ρ y ∧ q y = weylFactor q ρ y •
         (Matrix.vecMulVec (fun a => first ρ a y) (fun a => first ρ a y) +
           Matrix.vecMulVec (fun a => first z a y) (fun a => first z a y)) := by
-  obtain ⟨e,he,heq⟩ := local_weyl_chart_of_conjugacy q ρ z ho hp (hs p hp) (hd p hp)
-    (hA p hp) (hr.of_le (by norm_num)) hcont hz hgrad
+  have hZ (y) (hy : y ∈ U) : ContDiffAt ℝ ∞ z y :=
+    primitive_smooth q ρ z ho hy (conjugacy_smooth q ρ (hd y hy) (hc y hy) (hr y hy)) hz
+  obtain ⟨e,he,heq⟩ := local_weyl_chart_of_conjugacy q ρ z p (hs p hp) (hd p hp)
+    (hA p hp) (hr p hp) (hZ p hp) (hz p hp) hgrad
   have hN : ∀ᶠ y in 𝓝 p, (fderiv ℝ ρ y) (1,0) ≠ 0 ∨ (fderiv ℝ ρ y) (0,1) ≠ 0 := by
     cases hgrad with
-    | inl hn =>
-      have hd₀ : ContinuousAt (first ρ 0) p := (first_contDiffAt hr 0).continuousAt
-      exact (hd₀.eventually_ne hn).mono fun y hy => Or.inl hy
-    | inr hn =>
-      have hd₁ : ContinuousAt (first ρ 1) p := (first_contDiffAt hr 1).continuousAt
-      exact (hd₁.eventually_ne hn).mono fun y hy => Or.inr hy
+    | inl hn => exact ((first_smooth (hr p hp) 0).continuousAt.eventually_ne hn).mono fun y hy => Or.inl hy
+    | inr hn => exact ((first_smooth (hr p hp) 1).continuousAt.eventually_ne hn).mono fun y hy => Or.inr hy
   have hUp : ∀ᶠ y in 𝓝 p, y ∈ U := ho.mem_nhds hp
   obtain ⟨W,hW,hWo,hpW⟩ := mem_nhds_iff.mp (hUp.and hN)
   let e' := e.restr W
   have heS : e'.source = e.source ∩ W := e.restr_source' W hWo
-  refine ⟨e',heS.symm ▸ ⟨he,hpW⟩,heq,?_,?_⟩
-  · intro y hy
+  have heq' : (e' : Plane → Plane) = (fun y => (ρ y,z y)) := heq
+  have hSub : e'.source ⊆ U := by
+    intro y hy
     rw [heS] at hy
     exact (hW hy.2).1
-  · intro y hy'
-    rw [heS] at hy'
-    have ⟨hy,hn⟩ := hW hy'.2
+  have hNon (y : Plane) (hy : y ∈ e'.source) :
+      (fderiv ℝ ρ y) (1,0) ≠ 0 ∨ (fderiv ℝ ρ y) (0,1) ≠ 0 := by
+    rw [heS] at hy
+    exact (hW hy.2).2
+  have hfAt (y : Plane) (hy : y ∈ e'.source) : ContDiffAt ℝ ∞ e' y := by
+    rw [heq']
+    exact (hr y (hSub hy)).prodMk (hZ y (hSub hy))
+  have hiAt (x : Plane) (hx : x ∈ e'.target) : ContDiffAt ℝ ∞ e'.symm x := by
+    let y := e'.symm x
+    have hy : y ∈ e'.source := e'.map_target hx
+    have hyU := hSub hy
+    obtain ⟨B,hB⟩ := weylDerivative_equiv q ρ y (hs y hyU) (hd y hyU) (hA y hyU) (hNon y hy)
+    have hder : HasFDerivAt e' (B : Plane →L[ℝ] Plane) y := by
+      rw [hB,heq']
+      exact ((hr y hyU).differentiableAt (by simp)).hasFDerivAt.prodMk (hz y hyU)
+    exact e'.contDiffAt_symm hx hder (hfAt y hy)
+  have hNum (y : Plane) (hy : y ∈ e'.source) : 0 < weylNumerator q ρ y := by
+    have hyU := hSub hy
     have hd' : 0 < q y 0 0 * q y 1 1 - (q y 0 1)^2 := by
-      simpa [Matrix.det_fin_two,← hs y hy,pow_two] using hd y hy
-    have hpos := weyl_jacobian_numerator_pos (hA y hy) hd' hn
-    let α : Fin 2 → ℝ := fun a => first ρ a y
-    have hh : meridionalHodge (q y) α = fun a => first z a y := by
-      funext a
-      unfold first TruthMines.Core.Geometry.Lorentzian.Ernst.directional
-      rw [(hz y hy).fderiv]
-      fin_cases a <;> simp [conjugacyForm,covector_apply,meridionalHodge,first,TruthMines.Core.Geometry.Lorentzian.Ernst.directional,
-          TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative.planarBasis,
-          TruthMines.Core.Geometry.Lorentzian.Ernst.WeylAreaDerivatives.E,α]
-    obtain ⟨ℓ,hℓ,hq⟩ := conformal_gram_from_hodge (q y) α (hs y hy) (hd y hy) hpos
-    rw [hh] at hq
-    exact ⟨ℓ,hℓ,hq⟩
+      simpa [Matrix.det_fin_two,← hs y hyU,pow_two] using hd y hyU
+    exact weyl_jacobian_numerator_pos (hA y hyU) hd' (hNon y hy)
+  refine ⟨e',heS.symm ▸ ⟨he,hpW⟩,heq',hSub,
+    (fun y hy => (hfAt y hy).contDiffWithinAt), (fun x hx => (hiAt x hx).contDiffWithinAt),
+    (fun y hy => (weylFactor_smooth (hc y (hSub hy)) (hr y (hSub hy)) (hNum y hy)).contDiffWithinAt),?_⟩
+  intro y hy
+  have hyU := hSub hy
+  let α : Fin 2 → ℝ := fun a => first ρ a y
+  have hh : meridionalHodge (q y) α = fun a => first z a y := by
+    funext a
+    unfold first TruthMines.Core.Geometry.Lorentzian.Ernst.directional
+    rw [(hz y hyU).fderiv]
+    fin_cases a <;> simp [conjugacyForm,covector_apply,meridionalHodge,first,directional,E,planarBasis,α]
+  have hq := conformal_gram_from_hodge (q y) α (hs y hyU) (hd y hyU) (hNum y hy)
+  rw [hh] at hq
+  exact hq
 
 
 
@@ -635,10 +700,56 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.WeylAreaDerivatives TruthMines.Co
 open TruthMines.Core.Geometry.Lorentzian TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
 open scoped Topology ContDiff Manifold
 
-/-- The physical Weyl coordinates exist locally wherever the area radius is
-noncritical in an actual circular vacuum chart. This is an open partial
-homeomorphism obtained from the true derivative, not only an assertion that
-two formal coordinate expressions are independent. -/
+variable {X : Type*} [TopologicalSpace X] [ChartedSpace V X] [IsManifold 𝓘(ℝ,V) ∞ X]
+
+private theorem sample_smooth (a b : ℝ) : ContDiff ℝ ∞ (sample a b) :=
+  chartProduct.symm.contDiff.comp (contDiff_id.prodMk contDiff_const)
+
+private theorem actual_gram_smooth (g : PseudoRiemannianMetric 𝓘(ℝ,V) X)
+    (c : OpenPartialHomeomorph X V) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,V) ∞ X)
+    {x : V} (hx : x ∈ c.target) (i j : F) :
+    ContDiffAt ℝ ∞ (fun y => blockMetric g c y i j) x := by
+  let p := c.symm x
+  have hp : p ∈ c.source := c.map_target hx
+  have hpair : ContMDiffAt 𝓘(ℝ,V) 𝓘(ℝ,ℝ) ∞ (g.pairField (coordinateField c i) (coordinateField c j)) p := by
+    have hsec : ContMDiffAt 𝓘(ℝ,V) ((𝓘(ℝ,V)).prod 𝓘(ℝ,ℝ)) ∞
+        (fun q => TotalSpace.mk' ℝ (E := Bundle.Trivial X ℝ) q
+          (g.form q (coordinateField c i q) (coordinateField c j q))) p :=
+      (g.smooth_form p).clm_bundle_apply₂ (AtlasChart.field_smooth c hc _ hp) (AtlasChart.field_smooth c hc _ hp)
+    exact (Bundle.contMDiffAt_section p).mp hsec
+  exact (hpair.comp x (contMDiffAt_symm_of_mem_maximalAtlas hc hx)).contDiffAt
+
+private theorem true_blocks_smooth_symmetric (g : PseudoRiemannianMetric 𝓘(ℝ,V) X) (c : OpenPartialHomeomorph X V)
+    (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,V) ∞ X) (a b : ℝ) (q G : Plane → BMat)
+    {y : Plane} (hy : sample a b y ∈ c.target)
+    (hrep : blockMetric g c =ᶠ[𝓝 (sample a b y)] blockRepresentative q G) :
+    (∀ i j : S, q y i j = q y j i) ∧ (∀ i j : S, G y i j = G y j i) ∧
+    (∀ i j : S, ContDiffAt ℝ ∞ (fun z => q z i j) y) ∧
+    (∀ i j : S, ContDiffAt ℝ ∞ (fun z => G z i j) y) := by
+  have hpt := hrep.self_of_nhds
+  have hv (i j : F) :
+      blockMetric g c (sample a b y) i j =
+        Matrix.fromBlocks (q y) 0 0 (G y) i j := by
+    have hh := congrArg (fun A : Matrix F F ℝ => A i j) hpt
+    simpa only [blockRepresentative, proj_sample] using hh
+  have hsym (i j : F) : blockMetric g c (sample a b y) i j = blockMetric g c (sample a b y) j i :=
+    g.symmetric _ _ _
+  have hgerm (i j : F) :
+      (fun z => blockMetric g c (sample a b z) i j) =ᶠ[𝓝 y]
+        fun z => Matrix.fromBlocks (q z) 0 0 (G z) i j := by
+    filter_upwards [hrep.comp_tendsto (sample_smooth a b).continuous.continuousAt] with z hz
+    have hh := congrArg (fun A : Matrix F F ℝ => A i j) hz
+    simpa only [Function.comp_apply,blockRepresentative,proj_sample] using hh
+  have hcd (i j : F) : ContDiffAt ℝ ∞ (fun z => Matrix.fromBlocks (q z) 0 0 (G z) i j) y :=
+    ((actual_gram_smooth g c hc hy i j).comp y (sample_smooth a b).contDiffAt).congr_of_eventuallyEq (hgerm i j).symm
+  refine ⟨fun i j => ?_,fun i j => ?_,fun i j => hcd (.inl i) (.inl j),fun i j => hcd (.inr i) (.inr j)⟩
+  · exact (hv (.inl i) (.inl j)).symm.trans ((hsym (.inl i) (.inl j)).trans (hv (.inl j) (.inl i)))
+  · exact (hv (.inr i) (.inr j)).symm.trans ((hsym (.inr i) (.inr j)).trans (hv (.inr j) (.inr i)))
+
+
+/-- Smooth local Weyl coordinates and smooth conformal orbit factor at a
+noncritical point of a genuine circular vacuum chart. The cyclic fields
+and the area function are identified on the actual chart slice. -/
 theorem vacuum_circle_chart_has_local_weyl_coordinates {X : Type*}
     [TopologicalSpace X] [ChartedSpace V X] [IsManifold 𝓘(ℝ,V) ∞ X]
     (g : PseudoRiemannianMetric 𝓘(ℝ,V) X)
@@ -646,33 +757,63 @@ theorem vacuum_circle_chart_has_local_weyl_coordinates {X : Type*}
     (hg : g.Compatible D) (ht : D.torsion = 0)
     (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U)
     (c : OpenPartialHomeomorph X V) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,V) ∞ X)
-    (q G : Plane → BMat) {U : Set Plane} (ho : IsOpen U) (hconv : Convex ℝ U) (t φ : ℝ)
-    (hqs : ∀ y ∈ U, q y 0 1 = q y 1 0)
-    (hGs : ∀ y ∈ U, ∀ i j : S, G y i j = G y j i)
+    (q G : Plane → BMat) {U : Set Plane} (ho : IsOpen U) (hconv : Convex ℝ U) (a b : ℝ)
     (hqd : ∀ y ∈ U, 0 < (q y).det) (hGd : ∀ y ∈ U, (G y).det < 0)
-    (hqc : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun z => q z i j) y)
-    (hGc : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun z => G z i j) y)
-    (hY : ∀ y ∈ U, sample t φ y ∈ c.target)
-    (hrep : ∀ y ∈ U, blockMetric g c =ᶠ[𝓝 (sample t φ y)] blockRepresentative q G)
-    (hVac : ∀ y ∈ U, ricciTensor D (hreg) ht
-      (c.symm (sample t φ y)) = 0)
+    (hY : ∀ y ∈ U, sample a b y ∈ c.target)
+    (hrep : ∀ y ∈ U, blockMetric g c =ᶠ[𝓝 (sample a b y)] blockRepresentative q G)
+    (hVac : ∀ y ∈ U, ricciTensor D hreg ht (c.symm (sample a b y)) = 0)
     {p : Plane} (hp : p ∈ U) (hmetric : ∀ y ∈ U, 0 < q y 0 0)
     (hgrad : (fderiv ℝ (radius G) p) (1,0) ≠ 0 ∨ (fderiv ℝ (radius G) p) (0,1) ≠ 0) :
+    (∀ k : S, g.IsIntrinsicKillingOn (coordinateField c (.inr k)) ((c.symm ∘ sample a b) '' U)) ∧
+    (∀ y ∈ U, let x := c.symm (sample a b y)
+      radius G y = killingAreaRadius g x (coordinateField c (.inr 0) x) (coordinateField c (.inr 1) x)) ∧
     ∃ (z : Plane → ℝ) (e : OpenPartialHomeomorph Plane Plane), p ∈ e.source ∧
-      (e : Plane → Plane) = (fun y => (radius G y,z y)) ∧
-      e.source ⊆ U ∧ (∀ y ∈ U, HasFDerivAt z (conjugacyForm q (radius G) y) y) ∧
-      ∀ y ∈ e.source, ∃ ℓ : ℝ, 0 < ℓ ∧ q y = ℓ •
-        (Matrix.vecMulVec (fun a => first (radius G) a y) (fun a => first (radius G) a y) +
-          Matrix.vecMulVec (fun a => first z a y) (fun a => first z a y)) := by
-  obtain ⟨z,hz⟩ := vacuum_circle_chart_has_weyl_conjugate g D hg ht hreg c hc q G ho hconv t φ
-    hqs hGs hqd hGd hqc hGc hY hrep hVac
-  have hR (y) (hy : y ∈ U) : ContDiffAt ℝ 2 (radius G) y :=
-    radius_contDiffAt ho hy (fun p hp => hGs p hp 0 1) (hGd y hy) (hGc y hy)
-  have hf : ContinuousOn (conjugacyForm q (radius G)) U :=
-    fun y hy => (conjugacy_diffAt q (radius G) ho hqd hqc hy (hR y hy)).continuousAt.continuousWithinAt
-  obtain ⟨e,he,heq,hU,hconf⟩ := local_conformal_weyl_chart_of_conjugacy q (radius G) z ho hp hqs hqd
-    hmetric (hR p hp) hf hz hgrad
-  exact ⟨z,e,he,heq,hU,hz,hconf⟩
+      (e : Plane → Plane) = (fun y => (radius G y,z y)) ∧ e.source ⊆ U ∧
+      ContDiffOn ℝ ∞ z U ∧ ContDiffOn ℝ ∞ e e.source ∧ ContDiffOn ℝ ∞ e.symm e.target ∧
+      ContDiffOn ℝ ∞ (weylFactor q (radius G)) e.source ∧
+      (∀ y ∈ U, HasFDerivAt z (conjugacyForm q (radius G) y) y) ∧
+      ∀ y ∈ e.source, 0 < weylFactor q (radius G) y ∧ q y = weylFactor q (radius G) y •
+        (Matrix.vecMulVec (fun k => first (radius G) k y) (fun k => first (radius G) k y) +
+          Matrix.vecMulVec (fun k => first z k y) (fun k => first z k y)) := by
+  have hB (y) (hy : y ∈ U) := true_blocks_smooth_symmetric g c hc a b q G (hY y hy) (hrep y hy)
+  have hqs (y) (hy : y ∈ U) := (hB y hy).1 0 1
+  have hGs (y) (hy : y ∈ U) := (hB y hy).2.1
+  have hQc (y) (hy : y ∈ U) := (hB y hy).2.2.1
+  have hGc (y) (hy : y ∈ U) := (hB y hy).2.2.2
+  have hQ2 (y) (hy : y ∈ U) (i j : S) : ContDiffAt ℝ 2 (fun z => q z i j) y :=
+    (hQc y hy i j).of_le (by simp)
+  have hG2 (y) (hy : y ∈ U) (i j : S) : ContDiffAt ℝ 2 (fun z => G z i j) y :=
+    (hGc y hy i j).of_le (by simp)
+  let W := (c.symm ∘ sample a b) '' U
+  have hReg : RegularBlocks q G U := ⟨ho,
+    fun y hy => isUnit_iff_ne_zero.mpr (hqd y hy).ne',
+    fun y hy => isUnit_iff_ne_zero.mpr (hGd y hy).ne,
+    fun y hy i j => (hQc y hy i j).differentiableAt (by simp),
+    fun y hy i j => (hGc y hy i j).differentiableAt (by simp)⟩
+  have hSource : W ⊆ c.source := by
+    rintro _ ⟨y,hy,rfl⟩
+    exact c.map_target (hY y hy)
+  have hProj : ∀ x ∈ W, proj (c x) ∈ U := by
+    rintro _ ⟨y,hy,rfl⟩
+    simpa only [Function.comp_apply,c.right_inv (hY y hy),proj_sample] using hy
+  have hSheet : ∀ x ∈ W, blockMetric g c =ᶠ[𝓝 (c x)] blockRepresentative q G := by
+    rintro _ ⟨y,hy,rfl⟩
+    simpa only [Function.comp_apply,c.right_inv (hY y hy)] using hrep y hy
+  refine ⟨fun k => circular_coordinate_isKillingOn g D hg ht c hc hReg hSource hProj hSheet k,?_,?_⟩
+  · intro y hy x
+    have hx : x ∈ c.source := c.map_target (hY y hy)
+    have hright : c x = sample a b y := c.right_inv (hY y hy)
+    have hR := native_killing_area_eq g c hx q G (by simpa only [hright] using hrep y hy)
+    rwa [hright,proj_sample] at hR
+  obtain ⟨z,hz⟩ := vacuum_circle_chart_has_weyl_conjugate g D hg ht hreg c hc q G ho hconv a b
+    hqs hGs hqd hGd hQ2 hG2 hY hrep hVac
+  have hR (y) (hy : y ∈ U) : ContDiffAt ℝ ∞ (radius G) y :=
+    radius_contDiffAt ho hy (fun x hx => hGs x hx 0 1) (hGd y hy) (hGc y hy)
+  have hZ (y) (hy : y ∈ U) : ContDiffAt ℝ ∞ z y :=
+    primitive_smooth q (radius G) z ho hy (conjugacy_smooth q (radius G) (hqd y hy) (hQc y hy) (hR y hy)) hz
+  obtain ⟨e,he,heq,hU,heSmooth,hiSmooth,hFactor,hconf⟩ :=
+    local_conformal_weyl_chart_of_conjugacy q (radius G) z ho hp hqs hqd hmetric hQc hR hz hgrad
+  exact ⟨z,e,he,heq,hU,fun y hy => (hZ y hy).contDiffWithinAt,heSmooth,hiSmooth,hFactor,hz,hconf⟩
 
 
 end

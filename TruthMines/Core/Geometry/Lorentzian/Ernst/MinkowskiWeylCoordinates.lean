@@ -300,12 +300,6 @@ theorem native_cylindrical_minkowski_weyl :
     exact cylindrical_chart_gram g hg hx
   have hO : IsOpen U := isOpen_Ioi.prod isOpen_univ
   have hC : Convex ℝ U := (convex_Ioi _).prod convex_univ
-  have hQs : ∀ y ∈ U, Q y 0 1 = Q y 1 0 := by
-    intro y hy
-    norm_num [Q,cylinderOrbit,Matrix.one_apply]
-  have hGs : ∀ y ∈ U, ∀ i j : S, G y i j = G y j i := by
-    intro y hy i j
-    fin_cases i <;> fin_cases j <;> simp [G,cylinderGram]
   have hQd : ∀ y ∈ U, 0 < (Q y).det := by
     intro y hy
     norm_num [Q,cylinderOrbit]
@@ -314,11 +308,6 @@ theorem native_cylindrical_minkowski_weyl :
     have hr : 0 < y.1 := hy.1
     rw [show (G y).det = -(y.1)^2 by norm_num [G,cylinderGram,Matrix.det_fin_two]]
     exact neg_lt_zero.mpr (sq_pos_of_pos hr)
-  have hQdiff : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun x => Q x i j) y :=
-    fun y hy i j => contDiffAt_const
-  have hGdiff : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun x => G x i j) y := by
-    intro y hy i j
-    fin_cases i <;> fin_cases j <;> simp [G,cylinderGram] <;> fun_prop
   have hρ (y : Plane) (hy : y ∈ U) : radius G y = y.1 := by
     have hr : 0 < y.1 := hy.1
     simp [radius,G,cylinderGram,Matrix.det_fin_two,Real.sqrt_sq hr.le]
@@ -332,10 +321,12 @@ theorem native_cylindrical_minkowski_weyl :
   refine ⟨g,cylindricalChart,D,AtlasConnection.chosenFlat_model_contMDiffOn,ht,cylindrical_atlas,hCompat,AtlasConnection.chosenFlat_model_ricci_zero,?_,?_⟩
   · intro y hy
     exact ⟨hY y hy,cylindrical_chart_gram g hg (hY y hy)⟩
-  · exact vacuum_circle_chart_has_local_weyl_coordinates g.toPseudoRiemannianMetric D hCompat ht
-      AtlasConnection.chosenFlat_model_contMDiffOn cylindricalChart cylindrical_atlas Q G hO hC 0 0 hQs hGs hQd hGd hQdiff hGdiff
-      hY hRep (fun y hy => AtlasConnection.chosenFlat_model_ricci_zero _) hp (fun y hy => by norm_num [Q,cylinderOrbit,Matrix.one_apply])
-      (Or.inl hgrad)
+  · obtain ⟨_,_,z,e,he,heq,hSub,_,_,_,_,hz,hfac⟩ :=
+      vacuum_circle_chart_has_local_weyl_coordinates g.toPseudoRiemannianMetric D hCompat ht
+        AtlasConnection.chosenFlat_model_contMDiffOn cylindricalChart cylindrical_atlas Q G hO hC 0 0 hQd hGd
+        hY hRep (fun y hy => AtlasConnection.chosenFlat_model_ricci_zero _) hp
+        (fun y hy => by norm_num [Q,cylinderOrbit,Matrix.one_apply]) (Or.inl hgrad)
+    exact ⟨z,e,he,heq,hSub,hz,fun y hy => ⟨_,(hfac y hy).1,(hfac y hy).2⟩⟩
 
 
 end

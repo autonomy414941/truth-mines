@@ -34,8 +34,6 @@ namespace TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 abbrev S := Fin 2
 abbrev F := S ⊕ S
 /-- The standard four-dimensional model used by the spacetime chart API. -/
@@ -66,12 +64,12 @@ private theorem modelBasis_repr (v : V) (a : F) : modelBasis.repr v a = v (chart
 abbrev coordinateField (c : OpenPartialHomeomorph X V) (i : F) :=
   AtlasChart.field c (chartDirection i)
 
-private def blockSymbol (Q G : Matrix S S ℝ) (dQ dG : S → Matrix S S ℝ) : F → F → F → ℝ
+def blockSymbol (iq ig : Matrix S S ℝ) (dQ dG : S → Matrix S S ℝ) : F → F → F → ℝ
   | .inl a, .inl b, .inl c =>
-      (1/2:ℝ) * ∑ j, Q⁻¹ a j * (dQ b c j + dQ c b j - dQ j b c)
-  | .inl a, .inr i, .inr j => -(1/2:ℝ) * ∑ b, Q⁻¹ a b * dG b i j
-  | .inr i, .inl a, .inr j => (1/2:ℝ) * ∑ k, G⁻¹ i k * dG a j k
-  | .inr i, .inr j, .inl a => (1/2:ℝ) * ∑ k, G⁻¹ i k * dG a j k
+      (1/2:ℝ) * ∑ j, iq a j * (dQ b c j + dQ c b j - dQ j b c)
+  | .inl a, .inr i, .inr j => -(1/2:ℝ) * ∑ b, iq a b * dG b i j
+  | .inr i, .inl a, .inr j => (1/2:ℝ) * ∑ k, ig i k * dG a j k
+  | .inr i, .inr j, .inl a => (1/2:ℝ) * ∑ k, ig i k * dG a j k
   | _, _, _ => 0
 
 private def blockFirst (dQ dG : S → Matrix S S ℝ) : F → Matrix F F ℝ
@@ -123,7 +121,7 @@ private theorem coordinate_block_action (c : OpenPartialHomeomorph X V)
       blockFirst dQ dG a i j)
     (σ μ ν : F) :
     (mvfderiv I₀ c p (D (coordinateField c ν) p (coordinateField c μ p))) (chartIndex σ) =
-      blockSymbol Q G dQ dG σ μ ν := by
+      blockSymbol Q⁻¹ G⁻¹ dQ dG σ μ ν := by
   obtain ⟨b,hb,hrepr⟩ := native_chart_basis c hc hp
   have hA : ChartMetricGram.gram g p b = Matrix.fromBlocks Q 0 0 G := by
     ext i j
@@ -222,7 +220,7 @@ private theorem coordinate_block_action_from_germ (c : OpenPartialHomeomorph X V
         (coordinateField c j (c.symm y)))) =ᶠ[𝓝 (c p)]
       fun y => Matrix.fromBlocks (Q (proj y)) 0 0 (G (proj y))) (σ μ ν : F) :
     (mvfderiv I₀ c p (D (coordinateField c ν) p (coordinateField c μ p))) (chartIndex σ) =
-      blockSymbol (Q (proj (c p))) (G (proj (c p))) (firstBlock Q (proj (c p)))
+      blockSymbol (Q (proj (c p)))⁻¹ (G (proj (c p)))⁻¹ (firstBlock Q (proj (c p)))
         (firstBlock G (proj (c p))) σ μ ν := by
   refine coordinate_block_action c hc hp g D hgm ht _ _ hQ hG _ _ ?_ ?_ σ μ ν
   · intro i j
@@ -454,7 +452,7 @@ private theorem actualCoefficient_eq_symbol (g : PseudoRiemannianMetric I₀ X)
     {p : X} (hp : p ∈ c.source) (hy : proj (c p) ∈ U)
     (hrep : blockMetric g c =ᶠ[𝓝 (c p)] blockRepresentative Q G) (σ i j : F) :
     actualCoefficient c D p σ i j =
-      blockSymbol (Q (proj (c p))) (G (proj (c p)))
+      blockSymbol (Q (proj (c p)))⁻¹ (G (proj (c p)))⁻¹
         (firstBlock Q (proj (c p))) (firstBlock G (proj (c p))) σ i j :=
   coordinate_block_action_from_germ c hc hp g D hgm ht Q G (reg.q_inv _ hy) (reg.g_inv _ hy)
     (reg.q_diff _ hy) (reg.g_diff _ hy) hrep σ i j
@@ -467,7 +465,7 @@ private theorem actualCoefficient_eq_symbol_germ (g : PseudoRiemannianMetric I�
     {p : X} (hp : p ∈ c.source) (hy : proj (c p) ∈ U)
     (hrep : blockMetric g c =ᶠ[𝓝 (c p)] blockRepresentative Q G) (σ i j : F) :
     (fun y => actualCoefficient c D (c.symm y) σ i j) =ᶠ[𝓝 (c p)]
-      fun y => blockSymbol (Q (proj y)) (G (proj y)) (firstBlock Q (proj y)) (firstBlock G (proj y)) σ i j := by
+      fun y => blockSymbol (Q (proj y))⁻¹ (G (proj y))⁻¹ (firstBlock Q (proj y)) (firstBlock G (proj y)) σ i j := by
   filter_upwards [hrep.eventuallyEq_nhds, c.open_target.mem_nhds (c.map_source hp), projected_open reg.isOpen hy]
     with y hrep' hyc hyU
   have hxy : c (c.symm y) = y := c.right_inv hyc
@@ -530,7 +528,7 @@ end Inversion
 def secondBlock (G : Plane → BMat) (p : Plane) (a b : S) : BMat :=
   Matrix.of (fun i j => fderiv ℝ (fun y => firstBlock G y b i j) p (planarBasis a))
 
-private def cyclicCoefficientRate (iq : BMat) (dq dG : S → BMat) (ddG : S → S → BMat)
+def cyclicCoefficientRate (iq : BMat) (dq dG : S → BMat) (ddG : S → S → BMat)
     (i j : S) : F → F → ℝ
   | .inl a, .inl b => -(1/2:ℝ) * ∑ m, (-(iq * dq a * iq) b m * dG m i j + iq b m * ddG a m i j)
   | _, _ => 0
@@ -540,7 +538,7 @@ private theorem derivative_cyclic_coefficient (Q G : Plane → BMat) {x : V}
     (hqdiff : ∀ i j : S, DifferentiableAt ℝ (fun y => Q y i j) (proj x))
     (hGfirst : ∀ m i j : S, DifferentiableAt ℝ (fun y => firstBlock G y m i j) (proj x))
     (a b i j : S) :
-    fderiv ℝ (fun y => blockSymbol (Q (proj y)) (G (proj y))
+    fderiv ℝ (fun y => blockSymbol (Q (proj y))⁻¹ (G (proj y))⁻¹
       (firstBlock Q (proj y)) (firstBlock G (proj y)) (.inl b) (.inr i) (.inr j)) x
       (chartDirection (.inl a : F)) =
       cyclicCoefficientRate (Q (proj x))⁻¹ (firstBlock Q (proj x)) (firstBlock G (proj x))
@@ -613,37 +611,15 @@ private theorem zeroCyclicRate (g : PseudoRiemannianMetric I₀ X)
 open Matrix
 def sym2 (a b c : ℝ) : BMat := !![a,b;b,c]
 
-/-- The inverse base metric uses its genuine derivative rule
-d(iq) = -(iq) * d(q) * (iq), applied to supplied metric first jets. -/
-def invFirst (iq : BMat) (dq : S → BMat) (a i j : S) : ℝ :=
-  -((iq * dq a * iq) i j)
-
+/-- The orbit Levi-Civita symbol is the base block of the same circular symbol. -/
 def baseΓ (iq : BMat) (dq : S → BMat) (c a b : S) : ℝ :=
-  (∑ k, iq c k * (dq a b k + dq b a k - dq k a b))/2
-
-def mixedΓ (ig : BMat) (dG : S → BMat) (i a j : S) : ℝ :=
-  (ig * dG a) i j / 2
-
-def orbitΓ (iq : BMat) (dG : S → BMat) (a i j : S) : ℝ :=
-  -(∑ b, iq a b*dG b i j)/2
-
-def Γ (iq ig : BMat) (dq dG : S → BMat) : F → F → F → ℝ
-  | .inl a, .inl b, .inl c => baseΓ iq dq a b c
-  | .inl a, .inr i, .inr j => orbitΓ iq dG a i j
-  | .inr i, .inl a, .inr j => mixedΓ ig dG i a j
-  | .inr i, .inr j, .inl a => mixedΓ ig dG i a j
-  | _, _, _ => 0
-
-def dΓcyclic (iq : BMat) (dq dG : S → BMat) (ddG : S → S → BMat)
-    (i j : S) : F → F → ℝ
-  | .inl a, .inl b => -(∑ c, (invFirst iq dq a b c * dG c i j + iq b c * ddG a c i j))/2
-  | _, _ => 0
+  blockSymbol iq 0 dq 0 (.inl c) (.inl a) (.inl b)
 
 def ricCyclic (iq ig : BMat) (dq dG : S → BMat) (ddG : S → S → BMat) (i j : S) : ℝ :=
-  (∑ a : F, dΓcyclic iq dq dG ddG i j a a) +
+  (∑ a : F, cyclicCoefficientRate iq dq dG ddG i j a a) +
     ∑ a : F, ∑ b : F,
-      (Γ iq ig dq dG a a b * Γ iq ig dq dG b (.inr i) (.inr j) -
-      Γ iq ig dq dG a (.inr j) b * Γ iq ig dq dG b a (.inr i))
+      (blockSymbol iq ig dq dG a a b * blockSymbol iq ig dq dG b (.inr i) (.inr j) -
+      blockSymbol iq ig dq dG a (.inr j) b * blockSymbol iq ig dq dG b a (.inr i))
 
 def covHess (iq : BMat) (dq dG : S → BMat) (ddG : S → S → BMat) (a b : S) : BMat :=
   ddG a b - ∑ c, baseΓ iq dq c a b • dG c
@@ -661,7 +637,7 @@ private theorem cyclic_reduction_sym (q₀ q₁ q₂ g₀ g₁ g₂ : ℝ)
     ricCyclic iq ig dq dG ddG i j = reducedRicci iq ig dq dG ddG i j := by
   dsimp only
   fin_cases i <;> fin_cases j <;>
-    simp [ricCyclic,dΓcyclic,Γ,baseΓ,orbitΓ,mixedΓ,invFirst,reducedRicci,covHess,
+    simp [ricCyclic,cyclicCoefficientRate,blockSymbol,baseΓ,reducedRicci,covHess,
       Fintype.sum_sum_type,Fin.sum_univ_two,Matrix.mul_apply,Matrix.trace,sym2] <;> ring
 
 
@@ -729,33 +705,26 @@ theorem native_ricci_cyclic (g : PseudoRiemannianMetric I₀ X)
   let ddG := secondBlock G y
   have hS (a i j : S) : dG a i j = dG a j i := blockFirst_symm reg.isOpen hGsym hy _ _ _
   have hS' (a b i j : S) : ddG a b i j = ddG a b j i := blockSecond_symm reg.isOpen hGsym hy _ _ _ _
-  have hsΓ (σ μ ν : F) : blockSymbol (Q y) (G y) dq dG σ μ ν = Γ iq ig dq dG σ μ ν := by
-    cases σ <;> cases μ <;> cases ν <;>
-      simp [blockSymbol,Γ,baseΓ,mixedΓ,orbitΓ,iq,ig,Matrix.mul_apply,hS] <;> ring
-  have hΓ (σ : F) : Γ iq ig dq dG σ (.inr j) (.inr i) = Γ iq ig dq dG σ (.inr i) (.inr j) := by
+  have hΓ (σ : F) : blockSymbol iq ig dq dG σ (.inr j) (.inr i) =
+      blockSymbol iq ig dq dG σ (.inr i) (.inr j) := by
     cases σ with
     | inr s => rfl
     | inl s =>
-      change -(∑ a : S, iq s a * dG a j i)/2 = -(∑ a : S, iq s a * dG a i j)/2
-      exact congrArg (fun x : ℝ => -x/2) (Finset.sum_congr rfl fun a _ => by rw [hS a j i])
-  have hdot (a : F) : cyclicCoefficientRate iq dq dG ddG j i a a = dΓcyclic iq dq dG ddG i j a a := by
+      change -(1/2:ℝ) * (∑ a : S, iq s a * dG a j i) = -(1/2:ℝ) * (∑ a : S, iq s a * dG a i j)
+      exact congrArg (fun x : ℝ => -(1/2:ℝ)*x) (Finset.sum_congr rfl fun a _ => by rw [hS a j i])
+  have hdot (a : F) : cyclicCoefficientRate iq dq dG ddG j i a a =
+      cyclicCoefficientRate iq dq dG ddG i j a a := by
     cases a with
     | inr a => rfl
     | inl a =>
-      have h : (∑ k : S, (-(iq * dq a * iq) a k * dG k j i + iq a k * ddG a k j i)) =
-          ∑ k : S, (invFirst iq dq a a k * dG k i j + iq a k * ddG a k i j) := by
-        apply Finset.sum_congr rfl
-        intro k _
-        rw [hS k j i,hS' a k j i]
-        rfl
       change -(1/2:ℝ) * (∑ k : S, (-(iq * dq a * iq) a k * dG k j i + iq a k * ddG a k j i)) =
-        -(∑ k : S, (invFirst iq dq a a k * dG k i j + iq a k * ddG a k i j))/2
-      rw [h]
-      ring
-  have hC (σ μ ν : F) : actualCoefficient c D p σ μ ν = Γ iq ig dq dG σ μ ν :=
-    (actualCoefficient_eq_symbol g D hgm ht c hc reg hp hy hrep σ μ ν).trans (hsΓ σ μ ν)
+        -(1/2:ℝ) * (∑ k : S, (-(iq * dq a * iq) a k * dG k i j + iq a k * ddG a k i j))
+      apply congrArg (fun x : ℝ => -(1/2:ℝ)*x)
+      exact Finset.sum_congr rfl fun k _ => by rw [hS k j i,hS' a k j i]
+  have hC (σ μ ν : F) : actualCoefficient c D p σ μ ν = blockSymbol iq ig dq dG σ μ ν :=
+    actualCoefficient_eq_symbol g D hgm ht c hc reg hp hy hrep σ μ ν
   have hRate (a : F) : actualCoefficientRate c D p a a (.inr j) (.inr i) =
-      dΓcyclic iq dq dG ddG i j a a :=
+      cyclicCoefficientRate iq dq dG ddG i j a a :=
     (actualCyclicRate g D hgm ht c hc reg hp hy hrep hGfirst a j i).trans (hdot a)
   rw [native_ricci_frame c hc D hreg ht hp]
   unfold ricCyclic
