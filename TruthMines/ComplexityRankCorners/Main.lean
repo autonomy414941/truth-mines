@@ -20,7 +20,7 @@ variable {A : Type*} [CStarAlgebra A]
 at most one, then so has `p A p` for every projection `p ∈ A`. -/
 theorem ComplexityRankLEOne.corner (hA : ComplexityRankLEOne A) {p : A} (hp : IsStarProjection p) :
     ComplexityRankLEOne (Corner hp) :=
-  (hA.decomposesOverFD.of_hereditary (Corner.incl hp) Corner.incl_injective
-    Corner.mem_range_incl).complexityRankLEOne
+  complexityRankLEOne_iff.2 ((complexityRankLEOne_iff.1 hA).of_hereditary (Corner.incl hp)
+    Corner.incl_injective Corner.mem_range_incl)
 
 end TruthMines.ComplexityRankCorners

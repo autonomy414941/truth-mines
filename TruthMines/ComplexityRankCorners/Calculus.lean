@@ -59,8 +59,6 @@ def fc (a : SA A) (f : C(ℝ, ℝ)) : BSeq A :=
     norm_cfc_le (exists_bound f).choose_spec.1 fun t ht =>
       (exists_bound f).choose_spec.2 t (norm_le_one_of_mem_spectrum (a.le n) ht)
 
-@[simp] theorem fc_apply (a : SA A) (f : C(ℝ, ℝ)) (n : ℕ) : (a.fc f).1 n = cfc f (a.val n) := rfl
-
 /-- The functional calculus of a sequence as a homomorphism to `Q A`. -/
 def hom (a : SA A) : C(ℝ, ℝ) →ₐ[ℝ] Q A where
   toFun f := cls (a.fc f)
