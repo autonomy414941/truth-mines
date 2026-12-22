@@ -45,7 +45,7 @@ structure DataWindow (Ω : Set X) (p : X) where
 
 theorem dataWindow_exists {Ω : Set X} {p : X} (ho : IsOpen Ω) (hp : p ∈ Ω) :
     Nonempty (DataWindow Ω p) := by
-  obtain ⟨O,K,χ,oO,po,_,ck,kΩ,sχ,one,off,_,_⟩ :=
+  obtain ⟨O,K,χ,oO,po,_,ck,kΩ,sχ,one,off,_⟩ :=
     localize_constrained_coefficient ho hp (f:=fun _ => (1:ℝ)) contDiffOn_const
       (⊤ : Submodule ℝ ℝ) 0 (by simp) (by simp)
   refine ⟨⟨O,K,χ,oO,po,ck,?_,kΩ,sχ,one,off⟩⟩
@@ -335,11 +335,12 @@ structure SymmetricCauchyFamily (b : OrthonormalBasis (Fin 3) ℝ X)
       (∀ q ∈ N,(q,S v q)∈W ∧ HasDerivAt (fun t=>S v (t,q.2))
         (physicalTransport b A g q.1 (fun y=>S v (q.1,y)) q.2) q.1) ∧
       (∀ x,((0:ℝ),x) ∈ N → x ∈ Ω ∧ S v (0,x)=v x) ∧
-      (∀ (N' : Set (ℝ × X)) (v' : (ℝ × X) → V),IsOpen N' → ((0:ℝ),p) ∈ N' →
-        ContDiffOn ℝ ∞ v' N' → (∀ᶠ x in 𝓝 p,v' (0,x)=v x) →
+      (∀ (x₀:X),((0:ℝ),x₀)∈N →
+        ∀ (N' : Set (ℝ × X)) (v' : (ℝ × X) → V),IsOpen N' → ((0:ℝ),x₀) ∈ N' →
+        ContDiffOn ℝ ∞ v' N' → (∀ᶠ x in 𝓝 x₀,v' (0,x)=v x) →
         (∀ q ∈ N',HasDerivAt (fun t=>v' (t,q.2))
           (physicalTransport b A g q.1 (fun y=>v' (q.1,y)) q.2) q.1) →
-        S v =ᶠ[𝓝 ((0:ℝ),p)] v') ∧
+        S v =ᶠ[𝓝 ((0:ℝ),x₀)] v') ∧
       ∀ d : ℕ → X → V,(∀ n,ContDiffOn ℝ ∞ (d n) Ω) → ConvergesSmoothlyOn Ω d v →
         ConvergesSmoothlyOn N (fun n=>S (d n)) (S v)
 
@@ -347,7 +348,8 @@ structure SymmetricCauchyFamily (b : OrthonormalBasis (Fin 3) ℝ X)
 system in three space dimensions. The same open spacetime domain and solution
 map serve every local smooth datum in one finite-jet neighborhood. Every full
 mixed spacetime derivative converges for smoothly convergent data; competing
-smooth solutions need no energy or support assumption. -/
+smooth solutions need no energy or support assumption and may be compared
+at every initial-slice point of the common domain. -/
 theorem smooth_local_symmetric_wellposed (b : OrthonormalBasis (Fin 3) ℝ X)
     (A : Fin 3 → ((ℝ × X) × V) → V →L[ℝ] V) (g : ((ℝ × X) × V) → V)
     (W : Set ((ℝ × X) × V)) (oW : IsOpen W) (sa : ∀ i,ContDiffOn ℝ ∞ (A i) W)
@@ -359,7 +361,7 @@ theorem smooth_local_symmetric_wellposed (b : OrthonormalBasis (Fin 3) ℝ X)
   let o : ℝ × X := (0,p)
   obtain ⟨w⟩ := dataWindow_exists oΩ hp
   obtain ⟨D,d0,select,admit,converge⟩ := w.select_ball b oΩ u₀ s₀
-  obtain ⟨U,Q,B,G,oU,centerU,UW,cQ,_,sB,sG,same,off,sBsym,_⟩ :=
+  obtain ⟨U,Q,B,G,oU,centerU,UW,cQ,_,sB,sG,same,off,sBsym⟩ :=
     localize_symmetric_transport oW hg A g sa sg sym
   obtain ⟨δ,_,dp,_,_,F,f,sol,_,dep,all⟩ := constructed_smooth_symmetric_system b (1:ℝ≥0) (by norm_num)
     D d0 B G (fun i=>A i (o,u₀ p)) Q cQ off sB sG (fun i y=>sBsym y i)
@@ -399,13 +401,17 @@ theorem smooth_local_symmetric_wellposed (b : OrthonormalBasis (Fin 3) ℝ X)
     rw [←eqr]
     exact (sol (select v)).2.2.2 q.1 tim q.2
   refine ⟨eqn,(fun x h=>⟨w.subset_domain (w.inner_subset (inside h).2),initial x (inside h).2⟩),?_,?_⟩
-  · intro N' v' oN' ip' sv' initial' equation'
-    have center : (o,v p) ∈ W := by simpa only [o,initial p w.center] using (eqn o ip).1
-    obtain ⟨_,_,_,_,_,_,_,unique⟩ := smooth_local_symmetric_cauchy b A g W oW sa sg sym p Ω oΩ hp v sv center
-    have n : ∀ᶠ x in 𝓝 p, S v (0,x)=v x := by
-      filter_upwards [w.isOpen_inner.mem_nhds w.center] with x hx
+  · intro x₀ xN N' v' oN' ip' sv' initial' equation'
+    have xi : x₀∈w.inner := (inside xN).2
+    have xΩ : x₀∈Ω := w.subset_domain (w.inner_subset xi)
+    have center : (((0:ℝ),x₀),v x₀) ∈ W := by
+      simpa only [initial x₀ xi] using (eqn (0,x₀) xN).1
+    obtain ⟨_,_,_,_,_,_,_,unique⟩ :=
+      smooth_local_symmetric_cauchy b A g W oW sa sg sym x₀ Ω oΩ xΩ v sv center
+    have n : ∀ᶠ x in 𝓝 x₀, S v (0,x)=v x := by
+      filter_upwards [w.isOpen_inner.mem_nhds xi] with x hx
       exact initial x hx
-    exact (unique N (S v) oN ip (allRegular v) n (fun q h=>(eqn q h).2)).symm.trans
+    exact (unique N (S v) oN xN (allRegular v) n (fun q h=>(eqn q h).2)).symm.trans
       (unique N' v' oN' ip' sv' initial' equation')
   · intro d sd h k
     obtain ⟨high,low⟩ := converge v sv near d sd h

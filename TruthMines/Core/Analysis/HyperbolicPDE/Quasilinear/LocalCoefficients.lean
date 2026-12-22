@@ -18,14 +18,12 @@ variable {E F:Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- A finite-dimensional spacetime/state coefficient on an arbitrary open chart has a
 smooth global extension which is exactly the original coefficient near the datum and a
 specified constant off a compact set in that chart. Every homogeneous linear constraint
-holds globally if it holds on the chart and on the background. All perturbation jet
-bounds follow from the construction, not from auxiliary assumptions on the caller. -/
+holds globally if it holds on the chart and on the background. -/
 theorem localize_constrained_coefficient {U:Set E} (openU:IsOpen U) {x:E} (hx:x∈U)
     {f:E→F} (sf:ContDiffOn ℝ ∞ f U) (L:Submodule ℝ F) (b:F) (hb:b∈L)
     (hf:∀y∈U,f y∈L) :
     ∃ (O K:Set E) (g:E→F),IsOpen O ∧ x∈O ∧ O⊆U ∧ IsCompact K ∧ K⊆U ∧
-      ContDiff ℝ ∞ g ∧ EqOn g f O ∧ (∀y∉K,g y=b) ∧ (∀y,g y∈L) ∧
-      ∀ r:ℕ,∃M:ℝ,∀y,‖iteratedFDeriv ℝ r (fun z=>g z-b) y‖≤M := by
+      ContDiff ℝ ∞ g ∧ EqOn g f O ∧ (∀y∉K,g y=b) ∧ (∀y,g y∈L) := by
   obtain ⟨a,sub,comp,da,_,ax⟩:=exists_contDiff_tsupport_subset (n:=⊤) (openU.mem_nhds hx)
   let χ:=fun y=>Real.smoothTransition (2*a y)
   have dχ : ContDiff ℝ ∞ χ := Real.smoothTransition.contDiff.comp (contDiff_const.mul da)
@@ -52,17 +50,8 @@ theorem localize_constrained_coefficient {U:Set E} (openU:IsOpen U) {x:E} (hx:x�
     by_cases h:y∈K
     · exact L.add_mem hb (L.smul_mem _ (L.sub_mem (hf _ (sub h)) hb))
     · rw [(zero y h).self_of_nhds]; exact hb
-  have supp : HasCompactSupport (fun z=>g z-b) := by
-    apply comp.of_isClosed_subset (isClosed_tsupport _)
-    apply closure_minimal _ (isClosed_tsupport a)
-    intro y hy
-    by_contra hn
-    exact hy (by change g y-b=0; rw [(zero y hn).self_of_nhds,sub_self])
-  refine ⟨O,K,g,hO,⟨hx,by change (1:ℝ)/2<a x;rw [ax];norm_num⟩,inter_subset_left,comp,sub,
-    dg,near,fun y hy=>(zero y hy).self_of_nhds,range,?_⟩
-  intro r
-  exact (supp.iteratedFDeriv (𝕜:=ℝ) r).exists_bound_of_continuous
-    ((dg.sub contDiff_const).continuous_iteratedFDeriv (by exact_mod_cast le_top))
+  exact ⟨O,K,g,hO,⟨hx,by change (1:ℝ)/2<a x;rw [ax];norm_num⟩,inter_subset_left,comp,sub,
+    dg,near,fun y hy=>(zero y hy).self_of_nhds,range⟩
 
 end Localization
 
@@ -81,7 +70,7 @@ local notation "Coeffs" => (Fin 3→Val→L[ℝ]Val)×Val
 together on one spacetime/state neighborhood. The exterior principal matrices
 are the genuine symmetric matrices at the reference point and the exterior
 forcing is zero. No spatial compactness or vanishing is imposed on the given
-local coefficients. All jets of the joint exterior perturbation are bounded. -/
+local coefficients. -/
 theorem localize_symmetric_transport {O:Set Phase} (openO:IsOpen O) {p₀:Phase} (inO:p₀∈O)
     (A:Fin 3→Phase→Val→L[ℝ]Val) (b:Phase→Val)
     (sa:∀j,ContDiffOn ℝ ∞ (A j) O) (sb:ContDiffOn ℝ ∞ b O)
@@ -91,9 +80,7 @@ theorem localize_symmetric_transport {O:Set Phase} (openO:IsOpen O) {p₀:Phase}
       (∀j,ContDiff ℝ ∞ (A' j)) ∧ ContDiff ℝ ∞ b' ∧
       (∀p∈U,(∀j,A' j p=A j p) ∧ b' p=b p) ∧
       (∀p∉K,(∀j,A' j p=A j p₀) ∧ b' p=0) ∧
-      (∀p j,(A' j p).toLinearMap.IsSymmetric) ∧
-      ∀r:ℕ,∃M:ℝ,∀p,‖iteratedFDeriv ℝ r (fun q:Phase=>
-        (((fun j=>A' j q),b' q)-((fun j=>A j p₀),0):Coeffs)) p‖≤M := by
+      (∀p j,(A' j p).toLinearMap.IsSymmetric) := by
   classical
   let S:Submodule ℝ Coeffs:={
     carrier:={c|∀j,(c.1 j).toLinearMap.IsSymmetric}
@@ -103,10 +90,10 @@ theorem localize_symmetric_transport {O:Set Phase} (openO:IsOpen O) {p₀:Phase}
   let f:=fun p:Phase=>((fun j=>A j p),b p)
   let back:Coeffs:=((fun j=>A j p₀),0)
   have sf:ContDiffOn ℝ ∞ f O:=(contDiffOn_pi.2 sa).prodMk sb
-  obtain ⟨U,K,g,uo,ip,sub,ck,ks,sg,eq,off,pres,bd⟩:=
+  obtain ⟨U,K,g,uo,ip,sub,ck,ks,sg,eq,off,pres⟩:=
     localize_constrained_coefficient openO inO sf S back (sym _ inO) sym
   refine ⟨U,K,fun j p=>(g p).1 j,fun p=>(g p).2,uo,ip,sub,ck,ks,
-    contDiff_pi.1 (contDiff_fst.comp sg),contDiff_snd.comp sg,?_,?_,pres,bd⟩
+    contDiff_pi.1 (contDiff_fst.comp sg),contDiff_snd.comp sg,?_,?_,pres⟩
   · intro p hp
     have ep:=eq hp
     exact ⟨fun j=>congrArg (fun q:Coeffs=>q.1 j) ep,congrArg Prod.snd ep⟩
