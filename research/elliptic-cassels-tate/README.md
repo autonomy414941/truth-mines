@@ -177,3 +177,33 @@ standard-three-axiom audits passed.
 This is a finite-level research checkpoint. Identifying the absolute
 local invariants with these character values, the global reciprocity
 sum, and absolute degree-three vanishing are not claimed here.
+
+### Native localization and ramified base-change checkpoint
+
+`CasselsRelativeBrauerCharacterLocalizationScratch.lean` identifies the
+existing idelic relative localization with the native restriction and
+coefficient map on the actual completion Galois group. The same map
+takes a Bockstein cyclic class to the completed scalar class of the
+restricted character. This is finite relative localization, not yet a
+formula on the absolute local invariant.
+
+`CasselsCyclicCarrySurjectivityScratch.lean` represents every native
+degree-two class of a finite cyclic group by the same carry cocycle
+used for the norm kernel. The proof sums the original cocycle on the
+powers of a generator and gives the coboundary correcting it to the
+carry representative.
+
+`CasselsPAdicBarBaseChangeScratch.lean` proves the base-change calculation
+for a common finite unramified chart. The completed coefficient
+valuation scales by the ramification exponent, and arithmetic
+Frobenius restricts to the residue-degree power. The bar invariant
+therefore scales by their product. The theorem states its explicit
+common-chart and valuation-ratio inputs; it does not assert absolute
+base-change naturality on an arbitrary local class. The local model
+inflation transport in `CasselsAbsoluteH2ClosureModelScratch.lean` was
+also rechecked.
+
+These files were author-checked in Lean with only the standard axioms.
+The identification with the analytic character at every place and the
+absolute global sum and degree-three vanishing are still open in this
+branch. This checkpoint is not a submission or an independent audit.

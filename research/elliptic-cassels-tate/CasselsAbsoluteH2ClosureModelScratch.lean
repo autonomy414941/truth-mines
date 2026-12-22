@@ -48,7 +48,8 @@ theorem modelStageInflation_natural {E W : FiniteGaloisIntermediateField K Ω}
   let jW : W ≃ₐ[K] W' := W.toIntermediateField.equivMap e.toAlgHom
   have hc (s : E) : jW (algebraMap E W s) = algebraMap E' W' (jE s) := by
     apply Subtype.ext
-    simp only [jE,jW]
+    change e (s : Ω) = e (s : Ω)
+    rfl
   have hx := congrArg (fun m : relativeH2 K E ⟶ relativeH2 K W' => m a)
     (relativeH2FieldIso_inflation (E := E) (W := W) (E' := E') (W' := W') jE jW hc)
   change (relativeH2FieldIso jW).hom (modelStageTransition h a) =
