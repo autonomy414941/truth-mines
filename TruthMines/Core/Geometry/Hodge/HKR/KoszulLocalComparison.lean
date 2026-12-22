@@ -29,12 +29,6 @@ universe u
 variable {D V W : Type u} [CommRing D] [AddCommGroup V] [Module D V]
   [AddCommGroup W] [Module D W]
 
-/-- An equivalence of generator modules induces an equivalence in each exterior degree. -/
-def exteriorGeneratorEquiv (e : V ≃ₗ[D] W) (n : ℕ) : (⋀[D]^n V) ≃ₗ[D] (⋀[D]^n W) :=
-  LinearEquiv.ofLinearMap (exteriorPower.map n e.toLinearMap) (exteriorPower.map n e.symm.toLinearMap)
-    (by rw [← exteriorPower.map_comp]; simp)
-    (by rw [← exteriorPower.map_comp]; simp)
-
 theorem exact_contract_of_generatorEquiv (e : V ≃ₗ[D] W) (g : W →ₗ[D] D) (n : ℕ)
     (h : Function.Exact (contract g (n + 1)) (contract g n)) :
     Function.Exact (contract (g.comp e.toLinearMap) (n + 1)) (contract (g.comp e.toLinearMap) n) := by

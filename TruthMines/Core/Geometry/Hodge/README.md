@@ -290,9 +290,9 @@ implies exactness of the genuine enveloping modules. Tensoring along
 multiplication kills all diagonal differences. The construction never
 inverts an integer and includes positive characteristic and the zero
 ring. It uses the actual exterior power and the actual Kähler differential
-module. There is no additional comparison to the bar complex, to
-Hochschild contraction on Hodge cohomology, or to the smooth or global
-geometric HKR theorem.
+module. The general smooth affine comparison is described below. No
+comparison to the bar complex or Hochschild contraction on Hodge
+cohomology is asserted by this polynomial calculation.
 
 Reference: J.-L. Loday, [*Cyclic Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf),
 2nd ed., §§3.2.2, 3.4.4–3.4.6. For the diagonal method in the regular affine
@@ -329,3 +329,39 @@ used here is the classical relative Hochschild homology. This
 formalization does not identify the nonflat model with the paper's
 ground-split relative Tor, identify its map with a bar-chain map, or
 assert derived-enveloping-algebra or sheaf descent results.
+
+## Smooth affine Hochschild–Kostant–Rosenberg
+
+Import [`HKR/SmoothAffineHKR.lean`](HKR/SmoothAffineHKR.lean).
+For every smooth commutative algebra `A` over a commutative ground ring
+`R`, and every degree `n`, `Hochschild.smoothAffineHKR` is an
+`A`-linear isomorphism
+$$
+  HH_n(A/R) \cong \bigwedge_A^n \Omega_{A/R}.
+$$
+Here `HH_n(A/R)` is the native ordinary Tor model above. Smoothness
+implies ground flatness, so the ordinary Tor model is classical
+relative Hochschild homology in this range. There is no restriction on
+characteristic, relative dimension, or the existence of a global
+polynomial chart. `Hochschild.smoothAffineHKR_on_wedge` evaluates the
+comparison on the actual classes of exterior products of lifted
+degree-one generators in the reduced Koszul resolution.
+
+The diagonal ideal has the genuine Kähler module as its conormal
+module. Projectivity lifts that conormal module to the diagonal ideal;
+the determinant trick chooses a single principal open containing the
+entire diagonal on which these projective generators generate the
+ideal. On each maximal localization at the diagonal, the standard
+étale polynomial chart gives a positively exact Koszul complex, and
+Nakayama's lemma compares the two systems of generators. Away from
+the diagonal, the covector hits one and wedge with a preimage
+contracts the complex. The resulting ordinary projective resolution
+has zero differential after multiplication of the two envelope
+factors, giving the displayed comparison in all degrees.
+
+This is the affine homological theorem in
+[Loday, *Cyclic Homology*, 2nd ed., §§3.4.4–3.4.9](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf#page=119).
+It reuses the existing polynomial diagonal resolution and the affine
+étale-diagonal localization. No bar-chain comparison, product
+comparison, scheme-level decomposition, or Hochschild contraction on
+Hodge cohomology is asserted.

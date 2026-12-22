@@ -68,25 +68,12 @@ theorem exteriorBaseChange_contract (f : M →ₗ[A] A) (n : ℕ)
     simp only [AlgebraTensorModule.lTensor_tmul, exteriorBaseChange_tmul_coe, contract_coe,
       map_smul, ambientExteriorExtension_contract]
 
-/-- The exterior base change intertwines the scalar identifications in degree zero. -/
-theorem exteriorBaseChange_zero (b : B) (z : ⋀[A]^0 M) :
-    exteriorPower.zeroEquiv B (B ⊗[A] M) (exteriorBaseChange A B M 0 (b ⊗ₜ[A] z)) =
-      b * algebraMap A B (exteriorPower.zeroEquiv A M z) := by
-  let F : (⋀[A]^0 M) →ₗ[A] B :=
-    (((exteriorPower.zeroEquiv B (B ⊗[A] M)).toLinearMap.comp
-      (exteriorBaseChange A B M 0).toLinearMap).restrictScalars A).comp
-        (TensorProduct.mk A B _ b)
-  let G : (⋀[A]^0 M) →ₗ[A] B :=
-    ((LinearMap.mulLeft B b).restrictScalars A).comp
-      ((Algebra.linearMap A B).comp (exteriorPower.zeroEquiv A M).toLinearMap)
-  have hh : F = G := by
-    apply exteriorPower.linearMap_ext
-    ext v
-    change exteriorPower.zeroEquiv B (B ⊗[A] M)
-        (exteriorBaseChange A B M 0 (b ⊗ₜ[A] exteriorPower.ιMulti A 0 v)) =
-      b * algebraMap A B (exteriorPower.zeroEquiv A M (exteriorPower.ιMulti A 0 v))
-    simp [exteriorPower.zeroEquiv_ιMulti]
-  exact LinearMap.congr_fun hh z
+/-- An equivalence of generator modules induces an equivalence in each exterior degree. -/
+def exteriorGeneratorEquiv {W : Type*} [AddCommGroup W] [Module A W]
+    (e : M ≃ₗ[A] W) (n : ℕ) : (⋀[A]^n M) ≃ₗ[A] (⋀[A]^n W) :=
+  LinearEquiv.ofLinearMap (exteriorPower.map n e.toLinearMap) (exteriorPower.map n e.symm.toLinearMap)
+    (by rw [← exteriorPower.map_comp]; simp)
+    (by rw [← exteriorPower.map_comp]; simp)
 
 variable (A M) in
 /-- Exterior powers preserve projectivity, since the exterior functor
