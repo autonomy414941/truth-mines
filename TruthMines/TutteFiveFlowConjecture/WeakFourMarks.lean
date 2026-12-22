@@ -74,6 +74,11 @@ lemma Split.mem (hs : Split Z a a' b b') : a ∈ Z ∧ a' ∈ Z ∧ b ∈ Z ∧ 
   simp
 
 omit [Fintype V] [Fintype E] [DecidableEq E] in
+lemma Split.card (hs : Split Z a a' b b') : Z.card = 4 := by
+  rw [hs.eq, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair hs.bb']
+  all_goals simp [hs.aa', hs.ab, hs.ab', hs.a'b, hs.a'b']
+
+omit [Fintype V] [Fintype E] [DecidableEq E] in
 lemma Split.indicator (hs : Split Z a a' b b') (v : V) :
     (if v ∈ Z then (1 : ℤ) else 0) = (if a = v then 1 else 0) + (if a' = v then 1 else 0) +
       (if b = v then 1 else 0) + (if b' = v then 1 else 0) := by

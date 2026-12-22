@@ -89,11 +89,6 @@ private lemma same_pair (hs : Split Z a a' b b') (h₁ : a ∈ B ↔ a' ∈ B) (
     | (exfalso; rw [hx, hy] at hsame; tauto)
 
 omit [Fintype V] [Fintype E] [DecidableEq E] in
-lemma Split.card (hs : Split Z a a' b b') : Z.card = 4 := by
-  rw [hs.eq, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair hs.bb']
-  all_goals simp [hs.aa', hs.ab, hs.ab', hs.a'b, hs.a'b']
-
-omit [Fintype V] [Fintype E] [DecidableEq E] in
 /-- The split pairing the first marks of the two pairs. -/
 lemma Split.cross (hs : Split Z a a' b b') : Split Z a b a' b' where
   eq := by
