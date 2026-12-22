@@ -245,3 +245,42 @@ alternative finite-level theta-group route and the four-point quadratic
 refinement, see Morgan–Smith, §§5.2–5.4. Neither route removes the need
 to match actual normalized local Brauer invariants, global
 reciprocity and continuous degree-three vanishing.
+
+### Affine divisor and residue checkpoint
+
+The native affine coordinate ring of a smooth Weierstrass curve over
+an algebraically closed field is a Dedekind domain. The proof checks
+the principal maximal ideal in each actual localization using either
+nonzero partial derivative. The divisor exponent equivalence reuses
+Mathlib's native fractional ideal factorization, and the kernel of
+the induced class map consists exactly of divisors of actual
+function-field units.
+
+Coefficient base change acts functorially on the actual Weierstrass
+function fields; for Galois automorphisms this is a semiring action
+fixing the generic coordinates. The norm-degree valuation and the
+exact secant cancellations together give the residues of both
+coordinates of any actual affine translation at the origin.
+
+The finite-support route does not require a lower bound for the
+number of rational elliptic curve points over residue fields. Over a
+residue field larger than the finite set of forbidden coordinates,
+a vertical fiber of degree two and a horizontal fiber of degree three
+can avoid those coordinates. The new arithmetic lemma proves
+that an element killed by the degrees of all irreducible factors
+of both actual fibers is zero, including repeated factors. To apply
+it to the homogeneous-space pairing, the evaluation at each good
+point over an unramified residue extension must have unit-valued
+cocycles; the restrictions of local invariants then multiply by
+the residue degrees. This application to all places is a proof
+plan, not a formalized global pairing.
+
+The eight new files passed author Lean checks using only the standard
+axioms. The unramified lifting, projective degree-zero divisor
+comparison, global reciprocity and degree-three vanishing are not
+claimed by this backup. For related recent formal work, Meng Tong,
+*Universal relations among Cassels–Tate pairings of simultaneous
+quadratic twists*, [§1.1 and p. 18](https://hexagonmath.org/pdf/2612.04853v1),
+handles finite-module pairings for specified twist families; the
+comparison with the classical pairing on Sha is outside that
+formalization.
