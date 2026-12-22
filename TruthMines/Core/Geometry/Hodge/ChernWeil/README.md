@@ -136,9 +136,10 @@ This is the smooth projector route to
 [Melrose, Proposition 45 and (L20.32)](https://math.mit.edu/~rbm/18.157-F05-Chapter20.pdf#page=4)
 with the complex normalization stated above. It does not claim a
 comparison to rational or singular cohomology, an Atiyah–Hirzebruch
-isomorphism, or a statement about algebraic cycles. A separate Hodge
-comparison would need to connect the classes of holomorphic bundles to
-type `(k,k)` representatives.
+isomorphism, or a statement about algebraic cycles. The next section
+proves the degree-two Hodge type comparison for holomorphic bundles;
+identifying the higher components with type `(k,k)` representatives
+remains separate.
 
 ## Holomorphic first Chern type
 

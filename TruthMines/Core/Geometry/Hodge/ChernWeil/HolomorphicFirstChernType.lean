@@ -45,8 +45,10 @@ def nativeHolomorphicFirstChernTypeStatement : Prop := by
     alpha.val.HasHodgeType 1 ∧
       deRhamClass alpha = bundleChernCharacterComponent (E := E) (κ := κ) (V := V) 1
 
-/-- The first Chern class of a native holomorphic vector bundle on a
-compact complex manifold has a closed representative of Hodge type (1,1). -/
+/-- The degree-two Chern character component of a native holomorphic
+bundle on a compact complex manifold has a closed representative of
+Hodge type (1,1). The inherited Karoubi normalization is `1/(2πi)`;
+changing to the opposite `i/(2π)` convention preserves the type. -/
 theorem nativeHolomorphicFirstChernType :
     nativeHolomorphicFirstChernTypeStatement E M κ V := by
   unfold nativeHolomorphicFirstChernTypeStatement

@@ -181,13 +181,25 @@ def holomorphicCovectorPartRealCLM (A : Type*) [NormedAddCommGroup A] [NormedSpa
     (ContinuousLinearMap.compL ℝ E A A (ContinuousLinearMap.lsmul ℝ ℂ Complex.I)).comp
       ((ContinuousLinearMap.compL ℝ E E A).flip (Slots.J E)))
 
+private theorem holomorphicCovectorPartRealCLM_eq_plusPart
+    {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
+    [NormedSpace ℂ A] [IsScalarTower ℝ ℂ A] [SMulCommClass ℝ ℂ A]
+    (B : E →L[ℝ] A) :
+    holomorphicCovectorPartRealCLM A B = DerivativeTypes.plusPart B := by
+  apply ContinuousLinearMap.ext
+  intro u
+  rfl
+
 /-- The Chern connection coefficient packaged as a continuous real one-form. -/
 def chernConnectionOneForm (H Hi : E → Matrix κ κ ℂ) (x : E) : E →L[ℝ] Matrix κ κ ℂ :=
   (matrixMulRealCLM (ι := κ) (κ := κ) (τ := κ) (Hi x)).comp (holomorphicCovectorPartRealCLM _ (fderiv ℝ H x))
 
 @[simp]
 theorem chernConnectionOneForm_apply (H Hi : E → Matrix κ κ ℂ) (x u : E) :
-    chernConnectionOneForm H Hi x u = chernConnectionCoeff H Hi x u := rfl
+    chernConnectionOneForm H Hi x u = chernConnectionCoeff H Hi x u := by
+  change Hi x * (holomorphicCovectorPartRealCLM _ (fderiv ℝ H x)) u = _
+  rw [holomorphicCovectorPartRealCLM_eq_plusPart]
+  rfl
 
 omit [DecidableEq κ] in
 private theorem contDiffAt_chernConnectionOneForm
@@ -211,7 +223,9 @@ def connectionTraceDifference (U : E → Matrix ι κ ℂ) (V : E → Matrix κ 
 theorem connectionTraceDifference_apply (U : E → Matrix ι κ ℂ) (V : E → Matrix κ ι ℂ)
     (H Hi : E → Matrix κ κ ℂ) (x u : E) :
     connectionTraceDifference U V H Hi x u =
-      Matrix.trace (chernConnectionCoeff H Hi x u - V x * fderiv ℝ U x u) := rfl
+      Matrix.trace (chernConnectionCoeff H Hi x u - V x * fderiv ℝ U x u) := by
+  change Matrix.trace (chernConnectionOneForm H Hi x u - grassmannConnectionCoeff U V x u) = _
+  rw [chernConnectionOneForm_apply, grassmannConnectionCoeff_apply]
 
 omit [DecidableEq κ] in
 theorem contDiffAt_connectionTraceDifference
