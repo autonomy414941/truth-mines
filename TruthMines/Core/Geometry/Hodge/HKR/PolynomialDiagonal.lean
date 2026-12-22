@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import TruthMines.Core.Geometry.Hodge.HKR.RelativeHochschild
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -37,23 +37,22 @@ variable (R : Type u) [CommRing R] (m : ℕ)
 abbrev Poly := MvPolynomial (Fin m) R
 
 /-- The enveloping algebra of the commutative polynomial algebra over the base. -/
-abbrev Envelope := Poly R m ⊗[R] Poly R m
+abbrev Envelope := Hochschild.Envelope R (Poly R m)
 
 /-- The polynomial chart over the left copy of the polynomial algebra. -/
 abbrev DiagonalChart := MvPolynomial (Fin m) (Poly R m)
 
 /-- Restrict along actual multiplication in the enveloping algebra. -/
 abbrev alongDiagonal : ModuleCat.{u} (Poly R m) ⥤ ModuleCat.{u} (Envelope R m) :=
-  ModuleCat.restrictScalars (Algebra.TensorProduct.lmul'' (S := Poly R m) R).toRingHom
+  ModuleCat.restrictScalars (Hochschild.multiplication R (Poly R m))
 
 /-- The diagonal module in the derived tensor product. -/
 abbrev diagonalModule : ModuleCat.{u} (Envelope R m) :=
-  (alongDiagonal R m).obj (ModuleCat.of (Poly R m) (Poly R m))
+  Hochschild.diagonal R (Poly R m)
 
 /-- Relative Hochschild homology of the flat polynomial algebra, defined by actual Tor. -/
 abbrev hochschild (n : ℕ) : ModuleCat.{u} (Envelope R m) :=
-  (((CategoryTheory.Tor (ModuleCat.{u} (Envelope R m))) n).obj (diagonalModule R m)).obj
-    (diagonalModule R m)
+  Hochschild.relativeTor R (Poly R m) n
 
 /-- The degree-`n` exterior power of the actual module of Kähler differentials. -/
 abbrev differentialForms (n : ℕ) : ModuleCat.{u} (Envelope R m) :=

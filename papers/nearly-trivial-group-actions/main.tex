@@ -1,0 +1,905 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[section]{placeins}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdfauthor={},pdftitle={Bounded Groups of Finite-Rank Perturbations: Near Triviality, Uniform Rank Bounds, and a Characterization of Banach Spaces Containing No Copy of c0}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\GLf}{\mathrm{GL}_f}
+\newcommand{\Isom}{\mathrm{Isom}}
+\newcommand{\Isomf}{\mathrm{Isom}_f}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\SOT}{\mathrm{SOT}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+
+\title{\textbf{Bounded Groups of Finite-Rank Perturbations: Near Triviality, Uniform Rank Bounds, and a Characterization of Banach Spaces Containing No Copy of $c_0$}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-2.5em}
+\begin{center}
+\small
+No human author claimed. Sponsored and submitted by Toru Tanaka (ORCID: \href{https://orcid.org/0009-0000-1892-9641}{0009-0000-1892-9641}).\textsuperscript{*}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+Let $X$ be a real or complex Banach space, and let $\GLf(X)$ denote the group of continuous linear automorphisms of $X$ of the form $\id_X + F$ with $F$ of finite rank. A subgroup $G \le \GL(X)$ \emph{acts nearly trivially} on $X$ if $X = F \oplus H$ for $G$-invariant subspaces with $F$ finite-dimensional and $H$ closed such that every $g \in G$ acts on $H$ as a scalar multiple of the identity.
+
+We establish two main theorems, assuming neither separability nor reflexivity. First, for any real or complex normed space $X$ (not necessarily complete) and any bounded subgroup $G \le \GL(X)$ satisfying $\sup_{g \in G} \rk(g - \id_X) \le R < \infty$, the space decomposes as $X = F \oplus H$ with $F$ $G$-invariant of dimension at most $2R$, $H$ closed, and $g|_H = \id_H$ for all $g \in G$. This resolves Problem~8.10 of Ferenczi and Rosendal (\emph{Duke Math.\ J.}~162, 2013). Second, we prove that for any real or complex Banach space $X$, the following four conditions are equivalent:
+(1)~$X$ contains no subspace isomorphic to $c_0$;
+(2)~every bounded $\SOT$-closed subgroup of $\GL(X)$ whose elements are sums of a scalar and a finite-rank operator acts nearly trivially on $X$;
+(3)~every bounded $\SOT$-closed subgroup of $\GLf(X)$ acts nearly trivially on $X$;
+(4)~every bounded $\SOT$-discrete subgroup of $\GLf(X)$ is finite.
+In particular, on any reflexive Banach space every bounded $\SOT$-closed subgroup of $\GLf(X)$ acts nearly trivially and every bounded $\SOT$-discrete subgroup of $\GLf(X)$ is finite. This resolves Question~8.4 of Antunes, Ferenczi, Grivaux, and Rosendal (\emph{Pacific J.\ Math.}~301, 2019), Problems~5.6 and~5.7 of Cabello S\'anchez, Ferenczi, and Randrianantoanina (\emph{S\~ao Paulo J.\ Math.\ Sci.}~16, 2022), and Question~5.1 of Antunes and Beanland (\emph{Concrete Operators}~9, 2022), and eliminates the unresolved branch $X_1 \neq 0$ in Theorem~5.8 (Theorem~5.11 in the published version) of Ferenczi and Rosendal. As a further consequence, if $X$ contains no copy of $c_0$ and every surjective linear isometry of $X$ is a scalar plus a finite-rank operator, then $\Isom(X)$ acts nearly trivially on $X$.
+
+The proofs of all main theorems and corollaries (Theorems~\ref{thm:uniform-rank} and~\ref{thm:c0-characterization}, and Corollaries~\ref{cor:reflexive} and~\ref{cor:isometry-group}) are completely machine-verified in Lean~4 using only standard axioms.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Banach space, finite-rank perturbation, bounded automorphism group, strong operator topology, nearly trivial action, $c_0$ embedding, reflexive space, isometry group, Lean~4.
+
+\noindent\textbf{MSC 2020:} 46B04, 46B03, 46B20, 46B10, 68V20.
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{\emph{Provenance and verification disclosure.} No human authorship of the mathematical proofs, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time (\texttt{authorshipMode:\ no-human-author-claimed}, \texttt{humanUnderstanding:\ none}). AI systems (OpenAI Codex, Anthropic Claude, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent read-only cross-vendor verification audits prior to submission. The proofs of Theorems~\ref{thm:uniform-rank} and~\ref{thm:c0-characterization} and Corollaries~\ref{cor:reflexive} and~\ref{cor:isometry-group} are formally verified in Lean~4 (\nolinkurl{leanprover/lean4:v4.35.0}, Mathlib~\texttt{v4.35.0}) at pinned commit \nolinkurl{c7719512e8704a555828ff4893abed97ea007acb} across \nolinkurl{TruthMines/NearlyTrivialGroupActions} (5 modules, 1,036 lines) and \nolinkurl{TruthMines/DiscreteGroupsOfFiniteRankPerturbations} (11 modules, 1,715 lines), together with shared finite-dimensional averaging and conjugate-projection modules in \nolinkurl{TruthMines/HereditarilyIndecomposableIsometries} and \nolinkurl{TruthMines/MazurRotationFiniteRankIsometry}, depending only on standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero external certificates. Remarks in Section~\ref{sec:sharpness} and consequences quoting external theorems from~\cite{FerencziRosendal2013} are expository and not formalized; see Section~\ref{sec:formalization} for the exact scope and theorem-to-declaration map.}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\setcounter{footnote}{0}
+
+\section{Introduction and main results}\label{sec:intro}
+
+Throughout this paper, $\K$ denotes either $\R$ or $\C$, and $X$ denotes a normed space over $\K$ (complete when stated as a Banach space). Let $\GL(X)$ be the group of bounded linear automorphisms of $X$, and let $\Isom(X) \le \GL(X)$ be the subgroup of surjective linear isometries of $X$. We write
+\[
+  \GLf(X) = \{ g \in \GL(X) : \rk(g - \id_X) < \infty \}, \qquad \Isomf(X) = \Isom(X) \cap \GLf(X)
+\]
+for the subgroups consisting of finite-rank perturbations of the identity, where $\rk(T) = \dim_{\K} \im(T)$ denotes the dimension of the range of a linear operator $T$ over $\K$. More generally, an automorphism $g \in \GL(X)$ is a \emph{scalar-plus-finite-rank operator} if there exists $c \in \K$ such that $\rk(g - c\,\id_X) < \infty$.
+
+A subgroup $G \le \GL(X)$ is \emph{bounded} if $\sup_{g \in G} \norm{g} < \infty$. We equip $\GL(X)$ with the \emph{strong operator topology} ($\SOT$), i.e., the topology of pointwise convergence on $X$. A subgroup $G \le \GL(X)$ is \emph{$\SOT$-closed} if it is closed in $\GL(X)$ for the $\SOT$, and \emph{$\SOT$-discrete} if it is a discrete subspace of $\GL(X)$ for the $\SOT$. Following Ferenczi and Rosendal~\cite[Definition~3.6]{FerencziRosendal2013} (reading $\oplus$ as a topological direct sum; throughout, numbering for~\cite{FerencziRosendal2013} refers to \texttt{arXiv:1106.5020v1}, where Theorem~5.8 and Proposition~7.5 correspond to Theorem~5.11 and Proposition~7.4 in the published journal version), we say that a subgroup $G \le \GL(X)$ \emph{acts nearly trivially} on $X$ if there exist $G$-invariant subspaces $F, H \subseteq X$ such that
+\[
+  X = F \oplus H, \qquad \dim_{\K} F < \infty, \qquad H \text{ is closed in } X,
+\]
+and for every $g \in G$ there exists a scalar $c_g \in \K$ such that $g x = c_g x$ for all $x \in H$. Finally, we say that $X$ \emph{contains a copy of $c_0$} if $X$ has a subspace linearly homeomorphic to $c_0(\N, \K)$.
+
+\subsection{Main theorems}
+
+Our first theorem answers Problem~8.10 of Ferenczi and Rosendal~\cite{FerencziRosendal2013} in the affirmative for arbitrary normed spaces (without assuming completeness or separability) and establishes an explicit linear bound on the finite-dimensional summand.
+
+\begin{theorem}[Uniform rank bound]\label{thm:uniform-rank}
+Let $X$ be a real or complex normed space, and let $G \le \GL(X)$ be a bounded subgroup such that $\rk(g - \id_X) \le R$ for every $g \in G$, for some integer $R \ge 0$. Then there exist $G$-invariant subspaces $F, H \subseteq X$ such that
+\[
+  X = F \oplus H, \qquad \dim_{\K} F \le 2R, \qquad H \text{ is closed in } X,
+\]
+and $g x = x$ for all $g \in G$ and $x \in H$. In particular, $G$ acts nearly trivially on $X$.
+\end{theorem}
+
+For infinitely many $R$ (namely every power of $2$), the finite-dimensional summand $F$ in the pointwise-fixed-complement conclusion of Theorem~\ref{thm:uniform-rank} must have dimension at least $2R - 1$; in particular, the leading constant $2$ is optimal (Remark~\ref{rem:2R-sharp}).
+
+Our second theorem characterizes Banach spaces containing no copy of $c_0$ completely in terms of bounded $\SOT$-closed and $\SOT$-discrete groups of finite-rank perturbations.
+
+\begin{theorem}[Characterization of Banach spaces without $c_0$]\label{thm:c0-characterization}
+Let $X$ be a real or complex Banach space. The following four conditions are equivalent:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $X$ contains no subspace isomorphic to $c_0(\N, \K)$.
+  \item Every bounded $\SOT$-closed subgroup $G \le \GL(X)$ whose elements are sums of a scalar and a finite-rank operator acts nearly trivially on $X$.
+  \item Every bounded $\SOT$-closed subgroup $G \le \GLf(X)$ acts nearly trivially on $X$.
+  \item Every bounded $\SOT$-discrete subgroup $G \le \GLf(X)$ is finite.
+\end{enumerate}
+\end{theorem}
+
+Since every reflexive Banach space contains no copy of $c_0$, Theorem~\ref{thm:c0-characterization} yields the following immediate consequence.
+
+\begin{corollary}[Reflexive spaces]\label{cor:reflexive}
+Let $X$ be a reflexive real or complex Banach space. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Every bounded $\SOT$-closed subgroup $G \le \GLf(X)$ acts nearly trivially on $X$.
+  \item Every bounded $\SOT$-discrete subgroup $G \le \GLf(X)$ is finite.
+\end{enumerate}
+\end{corollary}
+
+Since $\Isom(X)$ is automatically bounded (with bound $1$) and $\SOT$-closed in $\GL(X)$, implication $(1) \Rightarrow (2)$ of Theorem~\ref{thm:c0-characterization} also resolves the passage from individual isometries to the full isometry group in spaces without $c_0$.
+
+\begin{corollary}[From single isometries to $\Isom(X)$]\label{cor:isometry-group}
+Let $X$ be a real or complex Banach space containing no subspace isomorphic to $c_0(\N, \K)$. If every $T \in \Isom(X)$ is the sum of a scalar and a finite-rank operator, then $\Isom(X)$ acts nearly trivially on $X$.
+\end{corollary}
+
+Notice that if an individual automorphism $T \in \GL(X)$ acts nearly trivially on $X$, then $T$ is the sum of a scalar and a finite-rank operator. Hence condition~(2) of Theorem~\ref{thm:c0-characterization} and Corollary~\ref{cor:isometry-group} apply whenever each individual element of the group acts nearly trivially on $X$.
+
+\subsection{Resolution of open problems and relation to the literature}
+
+The results above settle several open problems from the literature on isometry groups and bounded groups of automorphisms of Banach spaces:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Problem~8.10 of Ferenczi and Rosendal~\cite{FerencziRosendal2013}.} In~\cite[Section~8.3]{FerencziRosendal2013}, Ferenczi and Rosendal asked whether a subgroup $G \le \Isomf(X)$ of a Banach space satisfying $\sup\{\dim \im(T - \id_X) : T \in G\} < \infty$ must act nearly trivially on $X$. Theorem~\ref{thm:uniform-rank} answers this affirmatively for any bounded subgroup of $\GLf(X)$ with uniformly bounded perturbation ranks on any normed space, with the explicit dimension bound $\dim_{\K} F \le 2R$.
+
+  \item \textbf{Question~8.4 of Antunes, Ferenczi, Grivaux, and Rosendal~\cite{AntunesFerencziGrivauxRosendal2019}, Problems~5.6 and~5.7 of Cabello S\'anchez, Ferenczi, and Randrianantoanina~\cite{CabelloFerencziRandrianantoanina2022}, and Question~5.1 of Antunes and Beanland~\cite{AntunesBeanland2022}.} Problem~8.11 of~\cite{FerencziRosendal2013} asked for a separable Banach space $X$ and an infinite bounded $\SOT$-discrete subgroup of $\GLf(X)$. As noted in~\cite{CabelloFerencziRandrianantoanina2022}, Antunes, Ferenczi, Grivaux, and Rosendal~\cite[Proposition~4.3]{AntunesFerencziGrivauxRosendal2019} answered this using sign-change isometries on the space $c$ of convergent sequences (which is isomorphic to $c_0$); strictly speaking, the group in~\cite[Proposition~4.3]{AntunesFerencziGrivauxRosendal2019} consists of eventually constant sign changes, and its index-$2$ subgroup of finite sign changes (eventually $+1$) lies in $\Isomf(c)$ (whereas eventually $-1$ sign changes differ from $\id_c$ by an infinite-rank operator, correcting~\cite[Remark~4.4]{AntunesFerencziGrivauxRosendal2019}, which states that all elements of the full group belong to $\Isomf(c)$). In~\cite[Proposition~6.1]{AntunesFerencziGrivauxRosendal2019} they also constructed infinite bounded $\SOT$-discrete subgroups of $\GLf(c_0)$ with prescribed minimal distinguished-family cardinality $r \ge 2$, and asked in~\cite[Question~8.4]{AntunesFerencziGrivauxRosendal2019} (posed for separable reflexive spaces as~\cite[Problem~5.6]{CabelloFerencziRandrianantoanina2022} and repeated as~\cite[Question~5.1]{AntunesBeanland2022}) whether a reflexive Banach space can admit an infinite bounded $\SOT$-discrete subgroup of $\GLf(X)$. Corollary~\ref{cor:reflexive}(2) answers this in the negative, and Theorem~\ref{thm:c0-characterization} shows that the presence of $c_0$ is both necessary and sufficient (in the separable case the converse also follows by combining the sign-change examples of~\cite[Propositions~4.3 and~6.1]{AntunesFerencziGrivauxRosendal2019} with Sobczyk's theorem, whereas Proposition~\ref{prop:sign-changes} requires neither separability nor complementability of $c_0$). Consequently, Problem~5.7 of~\cite{CabelloFerencziRandrianantoanina2022} (whether every bounded $\SOT$-discrete subgroup of $\GLf(X)$ on a separable reflexive space has discrete orbits on the unit sphere, or at least non-dense orbits) also has an affirmative answer because every such group is finite.
+
+  \item \textbf{Elimination of the second branch of Theorem~5.8 of Ferenczi and Rosendal~\cite{FerencziRosendal2013}.} For a separable reflexive Banach space $X$ and a bounded $\SOT$-closed subgroup $G \le \GLf(X)$, Theorem~5.8 (stated as Theorem~1.7 in the introduction) of~\cite{FerencziRosendal2013} provides a $G$-invariant decomposition $X = X_1 \oplus X_2 \oplus X_3 \oplus X_4$ in which no nonzero vector of $X_1$ has a relatively compact $G$-orbit and $G$ acts nearly trivially if $X_1 = 0$. In~\cite[Section~8.3]{FerencziRosendal2013}, the authors observed that eliminating the case $X_1 \neq 0$ would yield a route to their Conjecture~8.1. Corollary~\ref{cor:reflexive}(1) shows that $G$ always acts nearly trivially, so all orbits are relatively compact and the branch $X_1 \neq 0$ cannot occur; moreover, Theorem~\ref{thm:c0-characterization} shows that absence of $c_0$ is the exact Banach-space property governing this phenomenon, without separability, reflexivity, or discreteness assumptions, and for scalar-plus-finite-rank groups as well. In~\cite[Corollary~4.15]{FerencziRosendal2013}, the dichotomy states that either $G$ acts nearly trivially or $X$ has a complemented subspace with a Schauder basis; Corollary~\ref{cor:reflexive}(1) establishes that the first conclusion always holds (the second is a property of $X$ alone and may hold simultaneously). On the other hand, for bounded subgroups of $\GLf(X)$ that are \emph{not} $\SOT$-closed (the setting of~\cite[Theorem~4.16]{FerencziRosendal2013} and~\cite[Proposition~2.9]{CabelloFerencziRandrianantoanina2022}), near triviality can fail even on $\ell_2$ (Remark~\ref{rem:non-closed}).
+
+  \item \textbf{Comparison with complex hereditarily indecomposable spaces and $\lambda\id + S$ spaces.} In the introduction of~\cite{FerencziRosendal2013}, the authors highlight the passage from single isometries acting nearly trivially to the global structure of $\Isom(X)$. Corollary~\ref{cor:isometry-group} settles this passage whenever $X$ contains no copy of $c_0$. In a companion work~\cite{TruthMinesHI2026}, Conjecture~8.1 of~\cite{FerencziRosendal2013} was proved directly for all complex hereditarily indecomposable (HI) spaces. Since a complex HI space contains no copy of $c_0$ and each individual isometry is a scalar plus a finite-rank operator (by~\cite[Theorem~6.6]{FerencziRosendal2013} or~\cite{TruthMinesHI2026}), Corollary~\ref{cor:isometry-group} provides a second route to the near triviality of $\Isom(X)$, sharing the finite-dimensional averaging and conjugate-projection tools of~\cite{TruthMinesHI2026} while replacing the hereditary-indecomposability argument by absence of $c_0$, and extending beyond the complex HI class to real spaces with the $\lambda\id + S$ property and no unconditional basic sequence (see Remark~\ref{rem:lambda-plus-S}).
+\end{itemize}
+
+\subsection{Overview of the proofs}
+
+After passing to an equivalent $G$-invariant norm (realized inside $\ell^\infty(G, X)$), $G$ acts by surjective linear isometries on a normed space $E$.
+
+For Theorem~\ref{thm:uniform-rank} (Section~\ref{sec:uniform-rank}), we analyze the \emph{moved space} $F_{\mathcal{G}} = \spn\{gy - y : g \in \mathcal{G}, y \in E\}$ and the \emph{fixed space} $H_{\mathcal{G}} = \{x \in E : gx = x \ \forall g \in \mathcal{G}\}$. Using moving projections and an Auerbach isometry-invariant Euclidean model on finite-dimensional subspaces, we show that $F_{\mathcal{G}} \cap H_{\mathcal{G}} = \{0\}$ and that $E = F_{\mathcal{G}} \oplus H_{\mathcal{G}}$ whenever $F_{\mathcal{G}}$ is finite-dimensional. For any finite-dimensional $\mathcal{G}$-invariant subspace $U \subseteq F_{\mathcal{G}}$, the minimal-norm point in the closed convex hull of the restricted operators is $0$, so trace averaging on the underlying real subspace $U_{\R}$ yields $g \in \mathcal{G}$ with $\tr_{\R}(g|_{U_{\R}}) < \frac{1}{2}$, hence $\dim_{\K} U \le 2\rk_{\K}((g - \id_E)|_U)$. Every finite set of vectors in $F_{\mathcal{G}}$ lies in the finite-dimensional moved space of a finitely generated subgroup $\mathcal{H} \le \mathcal{G}$, giving $\dim_{\K} F_{\mathcal{G}} \le 2R$.
+
+For Theorem~\ref{thm:c0-characterization}, the heart is the implication $(1) \Rightarrow (2)$. When $X$ is infinite-dimensional, any scalar $c$ in $g = c\,\id_X + K$ with $g \in G$ has $\abs{c} = 1$, so dividing by unimodular scalars reduces to a bounded subgroup $G_1 \le \GLf(X)$ whose moved space in the real isometric model $E$ we assume to be infinite-dimensional (otherwise $G_1$, hence $G$, acts nearly trivially). We then construct an automorphism in the $\SOT$-closure of $G_1$ that is not a scalar plus a finite-rank operator:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Rank growth and ultrafilter-convergent sequences} (Section~\ref{sec:rank-growth}). Let $V$ be the union of all finite-dimensional $\mathcal{G}$-invariant subspaces of $E$. If $F_{\mathcal{G}} \subseteq V$, then Proposition~\ref{prop:moved-dim} supplies elements $\Gamma_n \in \mathcal{G}$ with $\rk_{\R}(\Gamma_n - \id_E) \ge n$, and every sequence converges along a nonprincipal ultrafilter $\mathcal{U}$ on $V$. Otherwise, pick $T \in \mathcal{G}$ whose displacement range escapes $V$, quotient by a finite-dimensional invariant subspace $U \supseteq \im(T - \id_E) \cap V$, and apply the trace-averaging construction of pairwise almost orthogonal conjugates of the moving projection of $\overline{T}$ in $E/U$. Carefully chosen products of $n$ conjugates yield $\Gamma_n \in \mathcal{G}$ with $\rk_{\R}(\Gamma_n - \id_E) \ge n$ whose displacements on the decay subspace of $E/U$ tend to $0$ modulo $U$, so $\Gamma_n$ converges along $\mathcal{U}$ on every $\Gamma_m x - x$.
+  \item \emph{Almost-fixing sequences and bounded finite sums} (Section~\ref{sec:bounded-sums}). Using the convergence space of $\Gamma_n$, we inductively select quotients $s_n = \Gamma_{i_n}^{-1}\Gamma_{j_n} \in \mathcal{G}$ with $\rk_{\R}(s_n - \id_E) > n$ that satisfy $\norm{s_n w - w} \le 2^{-(n+1)}\norm{w}$ on $W_n = \sum_{i<n} \im(s_i - \id_E)$. Comparing any finite sum $\sum_{n \in A}(s_n x - x)$ with $h x - x$ for the ordered product $h = \prod_{n \in A}^{\leftarrow} s_n$ yields $\norm{\sum_{n \in A}(s_n x - x)} \le 4\norm{x}$.
+  \item \emph{Infinite products and Baire category} (Section~\ref{sec:infinite-products}). Because $X$ contains no copy of $c_0$, the Bessaga--Pe\l{}czy\'nski theorem guarantees that $\sum_n (s_n x - x)$ converges unconditionally for every $x \in E$. For every $A \in \{0,1\}^{\N}$, the partial products $p_n(A)$ converge pointwise, uniformly in $A$, to a surjective linear isometry $h_A$ depending continuously on $A$. If every $h_A$ were a scalar plus a finite-rank operator, the Baire category theorem on the Cantor space $\{0,1\}^{\N}$ would force a uniform rank bound $R$ on a cylinder set, whence for finitely supported $B \subseteq \{0, \dots, n - 1\}$ in that cylinder, $s_n = h_{B \cup \{n\}} h_B^{-1}$ would have $\rk_{\R}(s_n - \id_E) \le 2R$ for large $n$, a contradiction. Compactness of the unit sphere in $\K$ then places a unimodular multiple of $h_A$ inside the $\SOT$-closed group $G$, contradicting that all elements of $G$ are scalar-plus-finite-rank.
+\end{enumerate}
+The remaining implications of Theorem~\ref{thm:c0-characterization} and Corollary~\ref{cor:reflexive} are proved in Section~\ref{sec:discrete-c0}: a self-contained proof of the Bessaga--Pe\l{}czy\'nski theorem via Rosenthal's lemma, the non-containment of $c_0$ in reflexive spaces, an explicit Hahn--Banach sign-change construction producing an infinite bounded $\SOT$-discrete subgroup of $\GLf(X)$ whenever $X$ contains $c_0$, and the elementary facts that bounded $\SOT$-discrete groups are $\SOT$-closed and that nearly trivial bounded $\SOT$-discrete subgroups of $\GLf(X)$ are finite.
+
+\section{Isometric renorming, the moved space, and Theorem~\ref{thm:uniform-rank}}\label{sec:uniform-rank}
+
+We begin with the standard renorming that turns any bounded subgroup of $\GL(X)$ into a group of surjective linear isometries.
+
+\begin{lemma}[Isometric model]\label{lem:isometric-model}
+Let $X$ be a normed space over $\K$, and let $G \le \GL(X)$ be a bounded subgroup with $\sup_{g \in G} \norm{g} \le C$. Then there exist a normed space $E$ over $\K$ and a continuous linear isomorphism $\varphi \colon X \xrightarrow{\sim} E$ such that $\norm{x} \le \norm{\varphi(x)} \le C\norm{x}$ for all $x \in X$ and $\norm{\varphi(g x)} = \norm{\varphi(x)}$ for all $g \in G$ and $x \in X$.
+\end{lemma}
+
+\begin{proof}
+Define $\psi \colon X \to \ell^\infty(G, X)$ by $\psi(x)(g) = g x$. For every $x \in X$, $\sup_{g \in G} \norm{g x} \le C\norm{x}$ and $\norm{x} = \norm{\id_X(x)} \le \norm{\psi(x)}_\infty$. Thus $\psi$ is an injective continuous linear map onto its range $E = \psi(X) \subseteq \ell^\infty(G, X)$, giving a continuous linear isomorphism $\varphi \colon X \xrightarrow{\sim} E$ with $\norm{x} \le \norm{\varphi(x)} \le C\norm{x}$. For every $g \in G$ and $x \in X$, $\norm{\varphi(g x)} = \sup_{h \in G} \norm{h g x} = \sup_{h' \in G} \norm{h' x} = \norm{\varphi(x)}$.
+\end{proof}
+
+Via $\varphi$, each $g \in G$ corresponds to a surjective linear isometry $h = \varphi \circ g \circ \varphi^{-1} \in \Isom(E)$, forming a subgroup $\mathcal{G} \le \Isom(E)$ with $\im(h - \id_E) = \varphi(\im(g - \id_X))$. If $X$ is complete, then so is $E$.
+
+The finite-dimensional tools below---Lemmas~\ref{lem:auerbach}--\ref{lem:trace-averaging} and later Proposition~\ref{prop:almost-orth}---build on the averaging, moving-projection, and almost-orthogonal-conjugate infrastructure developed in the companion paper~\cite{TruthMinesHI2026} (extended here to arbitrary real or complex scalars where needed). We include complete self-contained proofs for the reader's convenience.
+
+\begin{lemma}[Auerbach's invariant Euclidean model; cf.~\cite{Auerbach1933I,Auerbach1933II,Auerbach1934III}]\label{lem:auerbach}
+For every integer $d \ge 0$, there exists a constant $c(d) > 0$ (non-increasing in $d$; explicitly one may take $c(d) = 4^{-(d+2)}$) such that every $d$-dimensional real normed space $M$ admits a linear isomorphism $\Phi \colon M \xrightarrow{\sim} \R^d$ (equipped with the standard Euclidean norm $\norm{\cdot}_2$) satisfying
+\[
+  c(d)\norm{x}^2 \le \norm{\Phi(x)}_2^2 \le \norm{x}^2 \qquad (x \in M)
+\]
+and $\norm{\Phi(g x)}_2 = \norm{\Phi(x)}_2$ for every $g \in \Isom(M)$ and $x \in M$.
+\end{lemma}
+
+\begin{proof}
+Let $M^*$ be the dual of $M$, let $B_{M^*} = \{f \in M^* : \norm{f} \le 1\}$ be its closed unit ball, and let $\lambda$ be the $d$-dimensional Hausdorff measure on $M^*$ normalized so that $\lambda(B_{M^*}) = 1$. Since $M^*$ is $d$-dimensional, $\lambda$ is an additive Haar measure on $M^*$ preserved by every linear isometry of $M^*$. Define the symmetric bilinear form
+\[
+  B(x, y) = \int_{B_{M^*}} f(x) f(y) \, d\lambda(f) \qquad (x, y \in M).
+\]
+Each $g \in \Isom(M)$ induces the surjective linear isometry $g^*(f) = f \circ g$ of $M^*$, which preserves $B_{M^*}$ and hence preserves $\lambda$; thus $B(g x, g y) = B(x, y)$ for all $x, y \in M$ (avoiding any Haar integration over the isometry group). For every $x \in M$, $\abs{f(x)} \le \norm{x}$ on $B_{M^*}$ yields $B(x, x) \le \norm{x}^2$. For the lower bound, assume $x \neq 0$ and pick $f_0 \in M^*$ with $\norm{f_0} = 1$ and $f_0(x) = \norm{x}$ by Hahn--Banach. The closed ball $A = \overline{B}_{M^*}(\frac{1}{2}f_0, \frac{1}{4})$ lies in $B_{M^*}$, and every $f \in A$ satisfies $\abs{f(x) - \frac{1}{2}\norm{x}} \le \frac{1}{4}\norm{x}$, hence $f(x) \ge \frac{1}{4}\norm{x}$. By translation invariance and $d$-homogeneity of $\lambda$, we have $\lambda(A) = 4^{-d}\lambda(B_{M^*}) = 4^{-d}$, whence
+\[
+  B(x, x) \ge \int_A f(x)^2 \, d\lambda(f) \ge \tfrac{1}{16}\norm{x}^2 \cdot 4^{-d} = 4^{-(d+2)}\norm{x}^2.
+\]
+Thus $B$ is a positive-definite $\Isom(M)$-invariant inner product on $M$. Choosing a $B$-orthonormal basis of $M$ yields the desired linear isomorphism $\Phi \colon M \xrightarrow{\sim} \R^d$ with $\norm{\Phi(x)}_2^2 = B(x, x)$.
+\end{proof}
+
+\begin{lemma}[Fixed point in the closed convex hull]\label{lem:fixed-point}
+Let $V$ be a finite-dimensional real normed space, and let $O \subseteq V$ be a nonempty bounded subset. Then $Q = \overline{\conv}(O)$ contains a point $Z \in Q$ such that $g(Z) = Z$ for every $g \in \Isom(V)$ satisfying $g(O) \subseteq O$.
+\end{lemma}
+
+\begin{proof}
+Let $\Phi \colon V \xrightarrow{\sim} \R^d$ be an isometry-invariant Euclidean model from Lemma~\ref{lem:auerbach}. Since $O$ is nonempty and bounded in a finite-dimensional space, $Q$ is nonempty, compact, and convex. Choose $Z \in Q$ minimizing $\norm{\Phi(z)}_2$ on $Q$. For any $g \in \Isom(V)$ with $g(O) \subseteq O$, linearity and continuity give $g(Q) \subseteq Q$, so $\frac{1}{2}(Z + g(Z)) \in Q$ and $\norm{\Phi(g(Z))}_2 = \norm{\Phi(Z)}_2$. By the parallelogram law in $\R^d$,
+\[
+  4\norm{\Phi(Z)}_2^2 \le \norm{\Phi(Z) + \Phi(g(Z))}_2^2 = 2\norm{\Phi(Z)}_2^2 + 2\norm{\Phi(g(Z))}_2^2 - \norm{\Phi(Z) - \Phi(g(Z))}_2^2,
+\]
+whence $\norm{\Phi(Z) - \Phi(g(Z))}_2 = 0$ and thus $g(Z) = Z$.
+\end{proof}
+
+\begin{lemma}[Moving projection]\label{lem:moving-proj}
+Let $E$ be a normed space over $\K$, and let $T \in \Isom(E)$ satisfy $\rk(T - \id_E) < \infty$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $E = \im(T - \id_E) \oplus \ker(T - \id_E)$.
+  \item Let $P \colon E \to E$ be the linear projection onto $\im(T - \id_E)$ along $\ker(T - \id_E)$. Then $P$ is bounded with $\norm{\id_E - P} \le 1$ and $\norm{P} \le 2$, and for every $x \in E$, $T(Px) - Px = Tx - x$.
+  \item For any $u \in \Isom(E)$, the conjugate $u P u^{-1}$ is the moving projection of $u T u^{-1}$.
+  \item If $M \subseteq E$ is a finite-dimensional real subspace containing $\im(T - \id_E)$ and $\ip{\cdot}{\cdot}$ is an inner product on $M$ preserved by $T|_M$, then $P|_M$ is the orthogonal projection onto $\im(T - \id_E)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any $z \in \ker(T - \id_E)$ and $y \in E$, induction on $n \ge 0$ gives
+\[
+  n z + (T^n y - y) = \sum_{k=0}^{n-1} T^k(z + (Ty - y)),
+\]
+so $n\norm{z} - 2\norm{y} \le \norm{nz + (T^n y - y)} \le n\norm{z + (Ty - y)}$. Dividing by $n$ and letting $n \to \infty$ yields
+\begin{equation}\label{eq:fixed-norm-le}
+  \norm{z} \le \norm{z + (Ty - y)} \qquad (z \in \ker(T - \id_E),\ y \in E).
+\end{equation}
+In particular, $\im(T - \id_E) \cap \ker(T - \id_E) = \{0\}$. To see that $E = \im(T - \id_E) + \ker(T - \id_E)$, fix $x \in E$ and put $L = \spn_{\K}\{x\} + \im(T - \id_E)$, which is finite-dimensional and $T$-invariant. Applying Lemma~\ref{lem:fixed-point} to the bounded orbit $O = \{T^n x : n \ge 0\} \subseteq L$ yields $z \in \overline{\conv}(O)$ with $Tz = z$. Since $T^n x - x \in \im(T - \id_E)$ for every $n$ and $\im(T - \id_E)$ is closed (being finite-dimensional), $z - x \in \im(T - \id_E)$, so $x = (x - z) + z \in \im(T - \id_E) + \ker(T - \id_E)$. This proves~(i).
+
+For~(ii), write $x = Px + (\id_E - P)x$ with $Px \in \im(T - \id_E)$ and $(\id_E - P)x \in \ker(T - \id_E)$. Inequality~\eqref{eq:fixed-norm-le} gives $\norm{(\id_E - P)x} \le \norm{x}$, so $\norm{\id_E - P} \le 1$ and $\norm{P} \le 2$. Moreover, $T(x - Px) = x - Px$ rearranges to $T(Px) - Px = Tx - x$. Part~(iii) is immediate from the definition of $P$. For~(iv), if $y, z \in M$ and $Tz = z$, then $\ip{Ty - y}{z} = \ip{Ty}{Tz} - \ip{y}{z} = 0$. Since $T(Px) - Px = Tx - x$ with $Px \in \im(T - \id_E) \subseteq M$ for every $x \in E$, we have $\im(T - \id_E) = (T - \id_E)(M)$; hence $\im(T - \id_E)$ is orthogonal to $\ker((T - \id_E)|_M)$, so $P|_M$ is the orthogonal projection onto $\im(T - \id_E)$.
+\end{proof}
+
+For a subgroup $\mathcal{G} \le \Isom(E)$, define the \emph{moved space} and \emph{fixed space} of $\mathcal{G}$ by
+\[
+  F_{\mathcal{G}} = \spn_{\K}\{ g y - y : g \in \mathcal{G},\ y \in E \}, \qquad
+  H_{\mathcal{G}} = \{ x \in E : g x = x \text{ for all } g \in \mathcal{G} \}.
+\]
+Clearly $F_{\mathcal{G}}$ is $\mathcal{G}$-invariant (since $g x = (gx - x) + x$) and $H_{\mathcal{G}}$ is a closed $\mathcal{G}$-invariant subspace of $E$.
+
+\begin{lemma}[Disjointness and complementation of $F_{\mathcal{G}}$ and $H_{\mathcal{G}}$]\label{lem:moved-fixed}
+Let $\mathcal{G} \le \Isomf(E)$ be a subgroup of isometries differing from $\id_E$ by finite-rank operators on a normed space $E$ over $\K$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $F_{\mathcal{G}} \cap H_{\mathcal{G}} = \{0\}$.
+  \item If $F_{\mathcal{G}}$ is finite-dimensional, then $E = F_{\mathcal{G}} \oplus H_{\mathcal{G}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~Let $x \in F_{\mathcal{G}} \cap H_{\mathcal{G}}$. Write $x = \sum_{j=1}^m c_j (g_j y_j - y_j)$ with $c_j \in \K$, $g_j \in \mathcal{G}$, and $y_j \in E$. Set $L = \sum_{j=1}^m \im(g_j - \id_E)$, which is a finite-dimensional $\K$-subspace of $E$ containing $x$ and invariant under each $g_j$. Regard $L$ as a finite-dimensional real normed space and choose an isometry-invariant Euclidean model $\Phi \colon L \xrightarrow{\sim} \R^d$ from Lemma~\ref{lem:auerbach}; then each $g_j|_L$ induces an orthogonal map $w_j$ on $\R^d$ fixing $\Phi(x)$. For each $j$, let $P_j$ be the moving projection of $g_j$ (Lemma~\ref{lem:moving-proj}); then $P_j(c_j y_j) \in L$ and $c_j(g_j y_j - y_j) = g_j(P_j(c_j y_j)) - P_j(c_j y_j)$. Since $w_j$ is orthogonal and fixes $\Phi(x)$,
+\[
+  \ip{\Phi(c_j(g_j y_j - y_j))}{\Phi(x)}
+  = \ip{w_j(\Phi(P_j(c_j y_j))) - \Phi(P_j(c_j y_j))}{\Phi(x)} = 0.
+\]
+Summing over $j = 1, \dots, m$ yields $\ip{\Phi(x)}{\Phi(x)} = 0$, so $x = 0$.
+
+(ii)~Assume $\dim_{\K} F_{\mathcal{G}} < \infty$. For any $x \in E$, the subspace $L = \spn_{\K}\{x\} + F_{\mathcal{G}}$ is finite-dimensional and $\mathcal{G}$-invariant, and the orbit $O = \{g x : g \in \mathcal{G}\} \subseteq L$ is bounded (every vector in $O$ has norm $\norm{x}$). Applying Lemma~\ref{lem:fixed-point} to $O$ in the real normed space $L$ gives $z \in \overline{\conv}(O)$ such that $g z = z$ for all $g \in \mathcal{G}$, i.e., $z \in H_{\mathcal{G}}$. Since $g x - x \in F_{\mathcal{G}}$ for every $g \in \mathcal{G}$ and $F_{\mathcal{G}}$ is closed and convex, $z - x \in F_{\mathcal{G}}$. Hence $x = (x - z) + z \in F_{\mathcal{G}} + H_{\mathcal{G}}$. Together with~(i), this gives $E = F_{\mathcal{G}} \oplus H_{\mathcal{G}}$.
+\end{proof}
+
+\begin{lemma}[Finite-dimensional trace averaging]\label{lem:trace-averaging}
+Let $M$ be a finite-dimensional real normed space, and let $\mathcal{S} \subseteq \Isom(M)$ be a nonempty multiplicative semigroup such that no nonzero vector of $M$ is fixed by all of $\mathcal{S}$. Then there exists $g \in \mathcal{S}$ such that
+\[
+  \dim_{\R} M \le 2\,\rk_{\R}(g - \id_M).
+\]
+Consequently, if $U$ is a finite-dimensional $\mathcal{G}$-invariant $\K$-subspace of a $\K$-normed space $E$ on which a subgroup $\mathcal{G} \le \Isom(E)$ fixes no nonzero vector, then there exists $g \in \mathcal{G}$ with $\dim_{\K} U \le 2\,\rk_{\K}((g - \id_E)|_U)$.
+\end{lemma}
+
+\begin{proof}
+Let $V = \mathcal{L}(M)$ be the finite-dimensional real normed space of linear operators on $M$ with the operator norm, and let $O = \mathcal{S} \subseteq V$. Every $g \in \mathcal{S}$ has operator norm $\le 1$, so $O$ is nonempty and bounded, and left multiplication $L_h(A) = h A$ is a linear isometry of $V$ mapping $O$ into $O$ for every $h \in \mathcal{S}$. By Lemma~\ref{lem:fixed-point}, there exists $Z \in \overline{\conv}(O)$ such that $h Z = Z$ for all $h \in \mathcal{S}$. For every $x \in M$, the vector $Zx$ is fixed by all $h \in \mathcal{S}$, so $Zx = 0$; hence $Z = 0$.
+
+The real trace $\tr \colon \mathcal{L}(M) \to \R$ is a continuous linear functional satisfying $\tr(Z) = 0$. If $\tr(g) \ge \frac{1}{2}$ held for all $g \in \mathcal{S}$, then the closed convex half-space $\{A \in \mathcal{L}(M) : \tr(A) \ge \frac{1}{2}\}$ would contain $\overline{\conv}(O)$ and hence $Z$, a contradiction. Therefore there exists $g \in \mathcal{S}$ with $\tr(g) < \frac{1}{2}$, so
+\[
+  \tr(\id_M - g) = \dim_{\R} M - \tr(g) > \dim_{\R} M - \tfrac{1}{2}.
+\]
+Choose an isometry-invariant Euclidean model $\Phi \colon M \xrightarrow{\sim} \R^d$ from Lemma~\ref{lem:auerbach}, and put $D = \Phi (\id_M - g) \Phi^{-1}$. Then $\tr(D) = \tr(\id_M - g)$, $\rk_{\R}(D) = \rk_{\R}(g - \id_M)$, and $\norm{D \xi}_2 \le 2\norm{\xi}_2$ for all $\xi \in \R^d$. Choosing an orthonormal basis $\{e_1, \dots, e_r\}$ of $\im(D)$ (where $r = \rk_{\R}(D)$), we have $\tr(D) = \tr(D|_{\im(D)}) = \sum_{i=1}^r \ip{e_i}{D e_i} \le 2r$. Thus $\dim_{\R} M < 2r + \frac{1}{2}$, and since both $\dim_{\R} M$ and $2r$ are integers, $\dim_{\R} M \le 2r$.
+
+For the $\K$-linear statement, restrict scalars to $\R$ and apply the real result to the restriction of $\mathcal{G}$ to $U$, yielding $g \in \mathcal{G}$ with $\dim_{\R} U \le 2\,\rk_{\R}((g - \id_E)|_U)$. Dividing by $\dim_{\R} \K \in \{1, 2\}$ gives $\dim_{\K} U \le 2\,\rk_{\K}((g - \id_E)|_U)$.
+\end{proof}
+
+\begin{proposition}[Dimension of the moved space]\label{prop:moved-dim}
+Let $\mathcal{G} \le \Isomf(E)$ be a subgroup of isometries differing from $\id_E$ by finite-rank operators on a normed space $E$ over $\K$. If $\dim_{\K} F_{\mathcal{G}} \ge N$ for an integer $N \ge 0$, then there exists $g \in \mathcal{G}$ such that $N \le 2\,\rk_{\K}(g - \id_E)$.
+\end{proposition}
+
+\begin{proof}
+Choose $N$ linearly independent vectors $v_1, \dots, v_N \in F_{\mathcal{G}}$. Each $v_i$ is a finite $\K$-linear combination of vectors of the form $g y - y$ ($g \in \mathcal{G}$), so there exists a finite subset $T \subseteq \mathcal{G}$ such that $v_1, \dots, v_N \in F_{\mathcal{H}}$, where $\mathcal{H} = \langle T \rangle \le \mathcal{G}$. Let $L = \sum_{t \in T} \im(t - \id_E)$, which is finite-dimensional. The set $\{g \in \Isom(E) : \im(g - \id_E) \subseteq L\}$ is a subgroup of $\Isom(E)$ (using $(gh)x - x = (g(hx) - hx) + (hx - x)$ and $g^{-1}x - x = -(g(g^{-1}x) - g^{-1}x)$), so it contains $\mathcal{H}$. Hence $F_{\mathcal{H}} \subseteq L$ is finite-dimensional, $\mathcal{H}$-invariant, and satisfies $\dim_{\K} F_{\mathcal{H}} \ge N$. By Lemma~\ref{lem:moved-fixed}(i), $\mathcal{H}$ fixes no nonzero vector in $F_{\mathcal{H}}$. Applying Lemma~\ref{lem:trace-averaging} to $U = F_{\mathcal{H}}$ and $\mathcal{H}$ yields $g \in \mathcal{H} \le \mathcal{G}$ with
+\[
+  N \le \dim_{\K} F_{\mathcal{H}} \le 2\,\rk_{\K}((g - \id_E)|_{F_{\mathcal{H}}}) \le 2\,\rk_{\K}(g - \id_E). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform-rank}]
+By Lemma~\ref{lem:isometric-model}, let $\varphi \colon X \xrightarrow{\sim} E$ be an isometric model for $G$, and let $\mathcal{G} = \varphi G \varphi^{-1} \le \Isomf(E)$. Since $\rk_{\K}(h - \id_E) = \rk_{\K}(g - \id_X) \le R$ for every $h = \varphi g \varphi^{-1} \in \mathcal{G}$, Proposition~\ref{prop:moved-dim} implies that $\dim_{\K} F_{\mathcal{G}} < 2R + 1$, i.e., $F_{\mathcal{G}}$ is finite-dimensional with $\dim_{\K} F_{\mathcal{G}} \le 2R$. By Lemma~\ref{lem:moved-fixed}(ii), $E = F_{\mathcal{G}} \oplus H_{\mathcal{G}}$ with $H_{\mathcal{G}}$ closed in $E$. Pulling back via $\varphi^{-1}$, the subspaces $F = \varphi^{-1}(F_{\mathcal{G}})$ and $H = \varphi^{-1}(H_{\mathcal{G}})$ satisfy $X = F \oplus H$, $\dim_{\K} F = \dim_{\K} F_{\mathcal{G}} \le 2R$, $H$ is closed, $F$ is $G$-invariant, and $g|_H = \id_H$ for all $g \in G$.
+\end{proof}
+
+\section{Rank growth and ultrafilter-convergent sequences}\label{sec:rank-growth}
+
+In this section and the next, $E$ denotes a real normed space and $\mathcal{G} \le \Isomf(E)$ is a subgroup of surjective linear isometries differing from $\id_E$ by finite-rank operators. For any $g \in \Isom(E)$, we write $\Delta(g) = g - \id_E$; when $g \in \Isomf(E)$, we write $r(g) = \dim_{\R} \im(\Delta(g))$.
+
+\subsection{Rank arithmetic for finite-rank perturbations}
+
+\begin{lemma}[Subadditivity and strict rank increase]\label{lem:rank-arith}
+Let $g, h \in \Isomf(E)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $r(hg) \le r(h) + r(g)$ and $r(g^{-1}) = r(g)$.
+  \item If $\ker(\Delta(g)) \subseteq \ker(\Delta(h))$, then $\im(\Delta(h)) \subseteq \im(\Delta(g))$.
+  \item If $\im(\Delta(h)) \cap \im(\Delta(g)) = \{0\}$ and $h \neq \id_E$, then $r(g) < r(hg)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~The identity $\Delta(hg)x = \Delta(h)(gx) + \Delta(g)x$ gives $\im(\Delta(hg)) \subseteq \im(\Delta(h)) + \im(\Delta(g))$, whence $r(hg) \le r(h) + r(g)$. Similarly $\Delta(g^{-1})x = -\Delta(g)(g^{-1}x)$ gives $\im(\Delta(g^{-1})) = \im(\Delta(g))$ and $r(g^{-1}) = r(g)$.
+
+(ii)~Let $\mathcal{K} = \langle g, h \rangle \le \Isomf(E)$, and let $P$ be the moving projection of $g$ (Lemma~\ref{lem:moving-proj}). For any $y \in E$, set $z = \Delta(h)y - P(\Delta(h)y)$. Since $P(\Delta(h)y) \in \im(\Delta(g))$, we have $z \in F_{\mathcal{K}}$. On the other hand, $z \in \ker(\Delta(g))$ by Lemma~\ref{lem:moving-proj}(ii), so $g z = z$, and by hypothesis $h z = z$ as well. Hence $z \in F_{\mathcal{K}} \cap H_{\mathcal{K}} = \{0\}$ by Lemma~\ref{lem:moved-fixed}(i). Therefore $\Delta(h)y = P(\Delta(h)y) \in \im(\Delta(g))$.
+
+(iii)~If $\ker(\Delta(g)) \subseteq \ker(\Delta(h))$, then~(ii) would imply $\im(\Delta(h)) \subseteq \im(\Delta(g)) \cap \im(\Delta(h)) = \{0\}$, contradicting $h \neq \id_E$. Hence there exists $y \in E$ with $g y = y$ and $h y \neq y$. Put $N = \im(\Delta(hg))$ and let $q \colon E \to E / \im(\Delta(h))$ be the quotient map. Since $\Delta(hg)x = \Delta(h)(gx) + \Delta(g)x$, we have $q(\Delta(hg)x) = q(\Delta(g)x)$ for all $x \in E$, so $q(N) = q(\im(\Delta(g)))$. Because $\im(\Delta(h)) \cap \im(\Delta(g)) = \{0\}$, $q$ is injective on $\im(\Delta(g))$, giving $\dim_{\R} q(N) = r(g)$. On the other hand, $\Delta(hg)y = \Delta(h)y \neq 0$ lies in $N \cap \ker(q)$, so $\dim_{\R}(N \cap \ker(q)) \ge 1$. By the rank-nullity theorem for $q|_N$,
+\[
+  r(hg) = \dim_{\R} N = \dim_{\R} q(N) + \dim_{\R}(N \cap \ker(q)) \ge r(g) + 1. \qedhere
+\]
+\end{proof}
+
+\subsection{Almost orthogonal conjugates of a moving projection}
+
+We next recall (with a complete self-contained proof) the key averaging lemma producing almost orthogonal conjugates of a moving projection when every nonzero vector in its range has an infinite-dimensional orbit; compare~\cite{TruthMinesHI2026}.
+
+\begin{proposition}[Almost orthogonal conjugates]\label{prop:almost-orth}
+Let $\mathcal{G} \le \Isomf(E)$ on a real normed space $E$, let $S \in \mathcal{G}$, and let $P$ be the moving projection of $S$. Suppose that for every nonzero $x \in \im(P)$, the orbit $\mathcal{G} x = \{g x : g \in \mathcal{G}\}$ spans an infinite-dimensional subspace of $E$. Then for every finite subset $s \subseteq \mathcal{G}$ and every $\eta > 0$, there exists $g \in \mathcal{G}$ such that for all $h \in s$,
+\[
+  \norm{(h P h^{-1})(g P g^{-1})} \le \eta \qquad \text{and} \qquad \norm{(g P g^{-1})(h P h^{-1})} \le \eta.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $F = \im(P)$ and $r = \dim_{\R} F$. If $r = 0$, then $P = 0$ and $g = \id_E$ works. Assume $r \ge 1$, let $c = c(2r) > 0$ be the Auerbach constant from Lemma~\ref{lem:auerbach} for dimension $2r$, and set $\kappa = c\eta^2 / 4 > 0$. Choose an integer $N \ge 1$ such that $\abs{s} r^2 < \kappa N$.
+
+We first claim there exists a finite subset $t \subseteq \mathcal{G}$ such that $\dim_{\R} \spn_{\R}(t \cdot x) \ge N$ for every nonzero $x \in F$. Indeed, for each unit vector $x$ in the unit sphere $S_F$ of $F$, since $\spn_{\R}(\mathcal{G} x)$ is infinite-dimensional, we can pick $g_1, \dots, g_N \in \mathcal{G}$ such that $g_1 x, \dots, g_N x$ are linearly independent. Linear independence of an $N$-tuple of vectors is an open condition in $E^N$, so the set $\{y \in S_F : g_1 y, \dots, g_N y \text{ are linearly independent}\}$ is an open neighborhood of $x$ in $S_F$. Because $S_F$ is compact, finitely many such neighborhoods cover $S_F$; taking $t$ to be the union of the corresponding finite sets of $N$ elements of $\mathcal{G}$ yields $\dim_{\R}\spn_{\R}(t \cdot x) \ge N$ for all $x \in S_F$, hence for all $x \in F \setminus \{0\}$ by scaling.
+
+Let $\mathcal{H}_0 = \langle \{S\} \cup s \cup t \rangle \le \mathcal{G}$, and let $L = \sum_{u \in \{S\} \cup s \cup t} \im(u - \id_E)$. Then $L$ is a finite-dimensional subspace of $E$ containing $\im(g - \id_E)$ for every $g \in \mathcal{H}_0$ (hence also containing $\im(g P g^{-1})$ for all $g \in \mathcal{H}_0$). Let $\Phi \colon L \xrightarrow{\sim} E_0 = \R^{\dim L}$ be an isometry-invariant Euclidean model from Lemma~\ref{lem:auerbach}. Every $g \in \mathcal{H}_0$ restricts to an isometry of $L$ and hence induces an orthogonal map $w(g) = \Phi \circ g|_L \circ \Phi^{-1}$ on $E_0$, with $w(gh) = w(g)w(h)$. Similarly, $P$ maps $L$ into $L$ and induces $p = \Phi \circ P|_L \circ \Phi^{-1}$, which is the orthogonal projection onto $\im(w(S) - \id_{E_0})$ by Lemma~\ref{lem:moving-proj}(iv), of rank $\le r$. Furthermore, for every $g \in \mathcal{H}_0$, $w(g) p w(g)^{-1} = \Phi \circ (g P g^{-1})|_L \circ \Phi^{-1}$, and for every nonzero $\xi \in \im(p)$, $\dim_{\R}\spn_{\R}(w(\mathcal{H}_0)\xi) \ge N$.
+
+Let $\mathcal{W} = w(\mathcal{H}_0)$ and consider the bounded set $O = \{u p u^{-1} : u \in \mathcal{W}\} \subseteq \mathcal{L}(E_0)$, equipped with the operator norm. Conjugation by any $v \in \mathcal{W}$ is an isometry of $\mathcal{L}(E_0)$ preserving $O$. By Lemma~\ref{lem:fixed-point}, there exists $Z \in \overline{\conv}(O)$ commuting with every $v \in \mathcal{W}$. Since every element of $O$ is symmetric, positive semidefinite, and has trace $\rk(p) \le r$, the same holds for $Z$. Moreover, because $Z$ commutes with $w(S)$, $Z$ preserves both $\im(w(S) - \id_{E_0}) = \im(p)$ and $\ker(w(S) - \id_{E_0}) = \ker(p)$, so $Z p = p Z$.
+
+Let $\{e_1, \dots, e_k\}$ ($k = \rk(p) \le r$) be an orthonormal eigenbasis of the symmetric operator $Z|_{\im(p)}$ with eigenvalues $\lambda_1, \dots, \lambda_k \ge 0$. For each $i$, since $Z$ commutes with $\mathcal{W}$, the $\lambda_i$-eigenspace of $Z$ contains $W_i = \spn_{\R}(\mathcal{W} e_i)$, which has dimension $\ge N$. Comparing $Z$ with $\lambda_i$ times the orthogonal projection onto $W_i$ (using $Z \ge 0$ on $W_i^\perp$) gives $\lambda_i \dim_{\R} W_i \le \tr(Z) \le r$, hence $N \lambda_i \le r$. Therefore
+\[
+  \tr(Z p) = \sum_{i=1}^k \lambda_i \le \frac{k r}{N} \le \frac{r^2}{N}.
+\]
+By conjugacy invariance of trace and $v Z = Z v$, for every $h \in s$ we have $\tr((w(h) p w(h)^{-1}) Z) = \tr(p Z) \le r^2 / N$. Summing over $h \in s$ gives
+\[
+  \sum_{h \in s} \tr\bigl((w(h) p w(h)^{-1}) Z\bigr) \le \frac{\abs{s} r^2}{N} < \kappa.
+\]
+Since $Z \in \overline{\conv}(O)$ and the map $A \mapsto \sum_{h \in s} \tr((w(h) p w(h)^{-1}) A)$ is a continuous linear functional on $\mathcal{L}(E_0)$, there exists $g \in \mathcal{H}_0$ such that
+\[
+  \sum_{h \in s} \tr\bigl((w(h) p w(h)^{-1})(w(g) p w(g)^{-1})\bigr) < \kappa.
+\]
+Each summand is $\tr(q_1 q_2) = \tr((q_1 q_2)^*(q_1 q_2)) \ge 0$ for orthogonal projections $q_1, q_2$, so every individual summand is strictly less than $\kappa$.
+
+Finally, fix any $h \in s$ and let $(P_1, P_2)$ be either $(h P h^{-1}, g P g^{-1})$ or $(g P g^{-1}, h P h^{-1})$. By trace commutativity $\tr(q_1 q_2) = \tr(q_2 q_1)$, we have $\tr((P_1 P_2)|_L) < \kappa$. Let $M = \im(P_1) + \im(P_2) \subseteq L$; then $\dim_{\R} M \le 2r$ and $P_1 P_2$ maps $L$ into $M$, so $\tr((P_1 P_2)|_M) = \tr((P_1 P_2)|_L) < \kappa$. Choose an isometry-invariant Euclidean model $\Psi \colon M \xrightarrow{\sim} \R^{\dim M}$ from Lemma~\ref{lem:auerbach}. Since $M$ contains $\im(P_1)$ and $\im(P_2)$, the restrictions $P_1|_M$ and $P_2|_M$ correspond under $\Psi$ to orthogonal projections $q_1, q_2$ on $\R^{\dim M}$ (Lemma~\ref{lem:moving-proj}(iv)). For any $\xi \in \R^{\dim M}$, choosing an orthonormal basis $\{e_1, \dots, e_k\}$ of $\im(q_1)$ and using $q_2^* = q_2 = q_2^2$ gives
+\[
+  \norm{q_1 q_2 \xi}_2^2
+  = \sum_{i=1}^k \ip{e_i}{q_2 \xi}^2
+  = \sum_{i=1}^k \ip{q_2 e_i}{q_2 \xi}^2
+  \le \Bigl(\sum_{i=1}^k \norm{q_2 e_i}_2^2\Bigr)\norm{q_2 \xi}_2^2
+  = \tr(q_1 q_2)\norm{q_2 \xi}_2^2.
+\]
+Using Lemma~\ref{lem:auerbach} on $M$ (with $c(\dim M) \ge c(2r) = c$), setting $\xi = \Psi(P_2 x) \in \im(q_2)$ so that $q_1 q_2 \xi = \Psi(P_1 P_2 x)$, and using Lemma~\ref{lem:moving-proj}(ii) ($\norm{P_2 x} \le 2\norm{x}$), for every $x \in E$ we obtain
+\[
+  c \norm{P_1 P_2 x}^2 \le \norm{\Psi(P_1 P_2 x)}_2^2 \le \tr((P_1 P_2)|_M)\norm{\Psi(P_2 x)}_2^2
+  \le \kappa \norm{P_2 x}^2 \le 4\kappa \norm{x}^2 = c \eta^2 \norm{x}^2,
+\]
+whence $\norm{P_1 P_2 x} \le \eta \norm{x}$. Thus $\norm{P_1 P_2} \le \eta$.
+\end{proof}
+
+\subsection{Products with growing rank and ultrafilter-convergent sequences}
+
+\begin{proposition}[Rank growth with convergence on a decay subspace]\label{prop:rank-growth}
+Let $\mathcal{G} \le \Isomf(E)$, and let $S \in \mathcal{G} \setminus \{\id_E\}$ be such that no nonzero vector in $\im(\Delta(S))$ has a $\mathcal{G}$-orbit spanning a finite-dimensional subspace. Then there exist a sequence $(g_n)_{n \ge 0}$ in $\mathcal{G}$ and a subspace $D \subseteq E$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\im(\Delta(g_n)) \subseteq D$ and $r(g_n) \ge n$ for all $n \ge 0$;
+  \item $g_n z \to z$ as $n \to \infty$ for every $z \in D$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $P$ be the moving projection of $S$. By repeated application of Proposition~\ref{prop:almost-orth} (with $\eta = 2^{-n}$ at step $n$), there exists a sequence $(f_n)_{n \ge 0}$ in $\mathcal{G}$ such that the conjugates $Q_n = f_n P f_n^{-1}$ satisfy
+\[
+  \norm{Q_n Q_m} \le 2^{-n} \qquad \text{whenever } m < n.
+\]
+Put $S_n = f_n S f_n^{-1} \in \mathcal{G} \setminus \{\id_E\}$; then $Q_n$ is the moving projection of $S_n$.
+
+Define the \emph{decay space}
+\[
+  D = \bigl\{ z \in E : \exists C \ge 0,\ \forall i \ge 0,\ \norm{Q_i z} \le C \cdot 2^{-i} \bigr\},
+\]
+which is a linear subspace of $E$. We check that $\im(\Delta(S_n)) \subseteq D$ for every $n$: for any $x \in E$, set $z = \Delta(S_n)x = Q_n z$. If $i > n$, then $\norm{Q_i z} = \norm{Q_i Q_n z} \le 2^{-i}\norm{z} \le 2^{n+1}\norm{z} \cdot 2^{-i}$; if $i \le n$, then Lemma~\ref{lem:moving-proj}(ii) gives $\norm{Q_i z} \le 2\norm{z} \le 2^{n+1}\norm{z} \cdot 2^{-i}$. Also, for any $z \in D$ with $\norm{Q_i z} \le C \cdot 2^{-i}$ for all $i$, Lemma~\ref{lem:moving-proj}(ii) gives
+\begin{equation}\label{eq:Si-small}
+  \norm{S_i z - z} = \norm{S_i(Q_i z) - Q_i z} \le 2\norm{Q_i z} \le 2C \cdot 2^{-i}.
+\end{equation}
+Notice also that on any finite-dimensional subspace $W \subseteq D$, choosing a basis $\{b_1, \dots, b_d\}$ of $W$ with continuous coordinate functionals $c_1, \dots, c_d$ yields a uniform constant $C_W \ge 0$ such that
+\begin{equation}\label{eq:unif-decay}
+  \norm{Q_i w} \le C_W \cdot 2^{-i}\norm{w} \qquad (i \ge 0,\ w \in W).
+\end{equation}
+
+We now prove by induction on $k \ge 0$ that for every $n \ge 0$, there exists $g \in \mathcal{G}$ such that $\im(\Delta(g)) \subseteq D$, $r(g) \ge k$, and for every $z \in D$ with constant $C$ (meaning $\norm{Q_i z} \le C \cdot 2^{-i}$ for all $i$),
+\[
+  \norm{g z - z} \le 4 C \cdot 2^{-n}.
+\]
+For $k = 0$, take $g = \id_E$. For the inductive step $k \to k + 1$, fix $n \ge 0$ and apply the induction hypothesis to $k$ and $n + 1$, obtaining $g \in \mathcal{G}$ with $\im(\Delta(g)) \subseteq D$, $r(g) \ge k$, and $\norm{g z - z} \le 4 C \cdot 2^{-(n+1)} = 2 C \cdot 2^{-n}$ for every $z \in D$ with constant $C$. Since $W = \im(\Delta(g)) \subseteq D$ is finite-dimensional,~\eqref{eq:unif-decay} gives $C_W \ge 0$ such that $\norm{Q_j w} \le C_W \cdot 2^{-j}\norm{w}$ for all $j \ge 0$ and $w \in W$. Pick $j \ge n$ so large that $C_W \cdot 2^{-j} < 1$. Then $\im(\Delta(S_j)) \cap \im(\Delta(g)) = \{0\}$: indeed, if $w \in \im(\Delta(S_j)) \cap W$, then $Q_j w = w$, so $\norm{w} = \norm{Q_j w} \le C_W \cdot 2^{-j}\norm{w}$ forces $w = 0$.
+
+Put $g' = S_j g \in \mathcal{G}$. Clearly $\im(\Delta(g')) \subseteq \im(\Delta(S_j)) + \im(\Delta(g)) \subseteq D$. By Lemma~\ref{lem:rank-arith}(iii) (since $S_j \neq \id_E$), $r(g') > r(g) \ge k$, so $r(g') \ge k + 1$. Finally, for any $z \in D$ with constant $C$, using~\eqref{eq:Si-small} and $j \ge n$,
+\[
+  \norm{g' z - z} = \norm{S_j(g z - z) + (S_j z - z)} \le \norm{g z - z} + \norm{S_j z - z}
+  \le 2 C \cdot 2^{-n} + 2 C \cdot 2^{-j} \le 4 C \cdot 2^{-n}.
+\]
+This completes the induction. Setting $g_n$ to be the element produced for $k = n$ at threshold $n$ yields $\im(\Delta(g_n)) \subseteq D$, $r(g_n) \ge n$, and $\norm{g_n z - z} \le 4 C \cdot 2^{-n} \to 0$ for every $z \in D$.
+\end{proof}
+
+Fix a nonprincipal ultrafilter $\mathcal{U}$ on $\N$. We now deduce the existence of an ultrafilter-convergent sequence of unbounded rank whenever $F_{\mathcal{G}}$ is infinite-dimensional.
+
+\begin{theorem}[Ultrafilter-convergent sequence of unbounded rank]\label{thm:ultrafilter-seq}
+Let $\mathcal{G} \le \Isomf(E)$ on a real normed space $E$ be such that $\dim_{\R} F_{\mathcal{G}} = \infty$. Then there exists a sequence $(\Gamma_n)_{n \ge 0}$ in $\mathcal{G}$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $r(\Gamma_n) \ge n$ for all $n \ge 0$;
+  \item for every $m \ge 0$ and every $x \in E$, the limit $\lim_{n \to \mathcal{U}} \Gamma_n(\Gamma_m x - x)$ exists in $E$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $V$ be the union of all finite-dimensional $\mathcal{G}$-invariant subspaces of $E$. Since the sum of two finite-dimensional $\mathcal{G}$-invariant subspaces is again finite-dimensional and $\mathcal{G}$-invariant, $V$ is a linear subspace of $E$.
+
+\emph{Case 1: $F_{\mathcal{G}} \subseteq V$.} Because $\dim_{\R} F_{\mathcal{G}} = \infty$, Proposition~\ref{prop:moved-dim} (applied with $N = 2n$) supplies for each $n \ge 0$ an element $\Gamma_n \in \mathcal{G}$ with $r(\Gamma_n) \ge n$. For any $m \ge 0$ and $x \in E$, the vector $z = \Gamma_m x - x$ lies in $F_{\mathcal{G}} \subseteq V$, hence in some finite-dimensional $\mathcal{G}$-invariant subspace $U$. The sequence $(\Gamma_n z)_{n \ge 0}$ stays inside the compact closed ball $\overline{B}_U(0, \norm{z})$ of $U$, so it converges along the ultrafilter $\mathcal{U}$.
+
+\emph{Case 2: $F_{\mathcal{G}} \not\subseteq V$.} Then there exist $T \in \mathcal{G}$ and $x_0 \in E$ with $T x_0 - x_0 \notin V$. The intersection $\im(\Delta(T)) \cap V$ is finite-dimensional, so it is contained in a single finite-dimensional $\mathcal{G}$-invariant subspace $U \subseteq E$ (take the sum of invariant finite-dimensional subspaces containing a basis of $\im(\Delta(T)) \cap V$). Because $U$ is finite-dimensional, $U$ is closed in $E$, and every $g \in \mathcal{G}$ maps $U$ bijectively onto $U$ (being injective on the finite-dimensional invariant subspace $U$); hence $\mathcal{G}$ induces a subgroup $\overline{\mathcal{G}} \le \Isomf(E/U)$ of surjective quotient isometries under the quotient map $q \colon E \to E/U$, with $\overline{T} \in \overline{\mathcal{G}}$ induced by $T$. Since $T x_0 - x_0 \notin U$, we have $\overline{T} \neq \id_{E/U}$.
+
+We verify that no nonzero vector in $\im(\Delta(\overline{T}))$ has a finite-dimensional $\overline{\mathcal{G}}$-orbit span. Indeed, if $\overline{z} = \overline{T}(q x) - q x = q(T x - x)$ has a finite-dimensional $\overline{\mathcal{G}}$-orbit span $\overline{W} \subseteq E/U$, then $q^{-1}(\overline{W})$ is a finite-dimensional $\mathcal{G}$-invariant subspace of $E$ (its image under $q$ is $\overline{W}$ and its intersection with $\ker(q) = U$ is $U$), so $T x - x \in \im(\Delta(T)) \cap V \subseteq U$, whence $\overline{z} = 0$.
+
+Applying Proposition~\ref{prop:rank-growth} to $\overline{\mathcal{G}}$ and $\overline{T}$ on $E/U$ yields a sequence $(\bar{g}_n)_{n \ge 0}$ in $\overline{\mathcal{G}}$ and a subspace $D \subseteq E/U$ such that $\im(\Delta(\bar{g}_n)) \subseteq D$, $r(\bar{g}_n) \ge n$, and $\bar{g}_n w \to w$ for all $w \in D$. Choose lifts $\Gamma_n \in \mathcal{G}$ of $\bar{g}_n$. Since $\im(\Delta(\bar{g}_n)) = q(\im(\Delta(\Gamma_n)))$, we have
+\[
+  r(\Gamma_n) \ge \dim_{\R} q(\im(\Delta(\Gamma_n))) = r(\bar{g}_n) \ge n.
+\]
+Now fix $m \ge 0$ and $x \in E$, and let $z = \Gamma_m x - x$. Then $q(z) = \bar{g}_m(qx) - qx \in D$, so $q(\Gamma_n z - z) = \bar{g}_n(qz) - qz \to 0$ in $E/U$ as $n \to \infty$. Pick $e_n \in E$ with $q(e_n) = q(\Gamma_n z - z)$ and $\norm{e_n} < \norm{q(\Gamma_n z - z)} + 2^{-n}$; then $e_n \to 0$ in $E$ as $n \to \infty$, while $u_n = (\Gamma_n z - z) - e_n$ lies in $U$ and satisfies $\norm{u_n} \le \norm{\Gamma_n z - z} + \norm{e_n} \le 2\norm{z} + (2\norm{z} + 1)$. Because $U$ is finite-dimensional, the bounded sequence $(u_n)$ converges along $\mathcal{U}$ to some $y \in U$. Since $\mathcal{U}$ is nonprincipal, $e_n \to 0$ along $\mathcal{U}$ as well, so $\Gamma_n z = z + u_n + e_n \to z + y$ along $\mathcal{U}$.
+\end{proof}
+
+\section{Almost-fixing sequences and bounded finite sums}\label{sec:bounded-sums}
+
+We continue to let $E$ be a real normed space and $\mathcal{G} \le \Isomf(E)$. Given a sequence $(\Gamma_n)_{n \ge 0}$ in $\Isom(E)$, define its \emph{convergence space} (with respect to the fixed nonprincipal ultrafilter $\mathcal{U}$) by
+\[
+  L(\Gamma) = \{ z \in E : \lim_{n \to \mathcal{U}} \Gamma_n z \text{ exists in } E \},
+\]
+which is a linear subspace of $E$. Given any sequence $s = (s_n)_{n \ge 0}$ in $\Isom(E)$, put $W_0(s) = \{0\}$ and $W_{n+1}(s) = W_n(s) + \im(\Delta(s_n)) = \sum_{i < n+1} \im(\Delta(s_i))$. We say that $s$ \emph{almost fixes its preceding ranges} if
+\begin{equation}\label{eq:almost-fixes}
+  \norm{s_n w - w} \le 2^{-(n+1)} \norm{w} \qquad \text{for all } n \ge 0 \text{ and } w \in W_n(s).
+\end{equation}
+
+\begin{lemma}[Uniform ultrafilter clustering on finite-dimensional subspaces]\label{lem:uf-cluster}
+Let $(\Gamma_n)_{n \ge 0}$ be a sequence in $\Isom(E)$, let $W \subseteq L(\Gamma)$ be a finite-dimensional subspace, and let $\eta > 0$. Then there exists an infinite set $N \subseteq \N$ such that $\norm{\Gamma_n w - \Gamma_m w} \le \eta \norm{w}$ for all $m, n \in N$ and $w \in W$.
+\end{lemma}
+
+\begin{proof}
+Let $\{b_1, \dots, b_d\}$ be a basis of $W$ with continuous coordinate functionals $c_1, \dots, c_d \colon W \to \R$, and set $K = \sum_{i=1}^d \norm{c_i}$. For each $i$, let $y_i = \lim_{n \to \mathcal{U}} \Gamma_n b_i$. Put $\delta = \eta / (2(K + 1)) > 0$. Since $\mathcal{U}$ is closed under finite intersections, the set $N = \{n \in \N : \norm{\Gamma_n b_i - y_i} < \delta \text{ for all } i = 1, \dots, d\}$ belongs to $\mathcal{U}$; because $\mathcal{U}$ is nonprincipal, $N$ is infinite. For any $m, n \in N$ and $w = \sum_{i=1}^d c_i(w) b_i \in W$, we have $\norm{\Gamma_n b_i - \Gamma_m b_i} \le 2\delta$ for every $i$, and hence
+\[
+  \norm{\Gamma_n w - \Gamma_m w} \le \sum_{i=1}^d \abs{c_i(w)}\norm{\Gamma_n b_i - \Gamma_m b_i}
+  \le K \cdot 2\delta \norm{w} \le \eta \norm{w}. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Inductive selection of almost-fixing quotients]\label{prop:selection}
+Let $\mathcal{G} \le \Isomf(E)$ and let $(\Gamma_n)_{n \ge 0}$ be a sequence in $\mathcal{G}$ such that $\im(\Delta(\Gamma_m)) \subseteq L(\Gamma)$ for every $m \ge 0$. Let $(\mathcal{P}_n)_{n \ge 0}$ be a sequence of properties of elements of $\Isom(E)$ such that for every $n \ge 0$ and every infinite set $N \subseteq \N$, there exist $i, j \in N$ for which $\Gamma_i^{-1}\Gamma_j$ satisfies $\mathcal{P}_n$. Then there exists a sequence $(s_n)_{n \ge 0}$ in $\mathcal{G}$ satisfying~\eqref{eq:almost-fixes} such that $s_n$ satisfies $\mathcal{P}_n$ for every $n \ge 0$.
+\end{proposition}
+
+\begin{proof}
+We construct $s_n \in \mathcal{G}$ recursively so that $W_n = W_n(s)$ is finite-dimensional and contained in $L(\Gamma)$. For $n = 0$, $W_0 = \{0\} \subseteq L(\Gamma)$. Given $W_n \subseteq L(\Gamma)$ finite-dimensional, apply Lemma~\ref{lem:uf-cluster} with $\eta = 2^{-(n+1)}$ to obtain an infinite set $N \subseteq \N$ such that $\norm{\Gamma_j w - \Gamma_i w} \le 2^{-(n+1)}\norm{w}$ for all $i, j \in N$ and $w \in W_n$. By hypothesis, pick $i, j \in N$ such that $s_n = \Gamma_i^{-1}\Gamma_j \in \mathcal{G}$ satisfies $\mathcal{P}_n$. Since $\Gamma_i$ is an isometry, for all $w \in W_n$,
+\[
+  \norm{s_n w - w} = \norm{\Gamma_i(\Gamma_i^{-1}\Gamma_j w - w)} = \norm{\Gamma_j w - \Gamma_i w} \le 2^{-(n+1)}\norm{w}.
+\]
+Because the set $\{g \in \Isom(E) : \im(\Delta(g)) \subseteq L(\Gamma)\}$ is a subgroup containing every $\Gamma_m$, we have $\im(\Delta(s_n)) \subseteq L(\Gamma)$ and hence $W_{n+1} = W_n + \im(\Delta(s_n))$ is finite-dimensional and contained in $L(\Gamma)$.
+\end{proof}
+
+\begin{theorem}[Universal norm bound for finite sums]\label{thm:bounded-sums}
+Let $s = (s_n)_{n \ge 0}$ be a sequence in $\Isom(E)$ satisfying~\eqref{eq:almost-fixes}. Then for every finite set $A \subseteq \N$ and every $x \in E$,
+\[
+  \norm{\sum_{n \in A} (s_n x - x)} \le 4\norm{x}.
+\]
+\end{theorem}
+
+\begin{proof}
+We prove by induction on $m \ge 0$ that for every $A \subseteq \{0, 1, \dots, m - 1\}$, there exists $h \in \Isom(E)$ (namely the ordered product of $s_i$ for $i \in A$ with larger indices on the left) such that $\im(\Delta(h)) \subseteq W_m(s)$ and for all $x \in E$,
+\[
+  \norm{\sum_{i \in A} (s_i x - x) - (h x - x)} \le \Bigl(\sum_{i \in A} 2^{-i}\Bigr)\norm{x}.
+\]
+For $m = 0$, $A = \emptyset$ and $h = \id_E$ works. For the inductive step $m \to m + 1$, let $A \subseteq \{0, \dots, m\}$. If $m \notin A$, the induction hypothesis applies directly since $W_m(s) \subseteq W_{m+1}(s)$. If $m \in A$, apply the induction hypothesis to $A' = A \setminus \{m\}$ to obtain $h \in \Isom(E)$ with $\im(\Delta(h)) \subseteq W_m(s)$, and put $h' = s_m h$. Note that
+\[
+  h' x - x = s_m(h x) - x = \bigl(s_m(hx - x) - (hx - x)\bigr) + (s_m x - x) + (hx - x),
+\]
+which lies in $W_{m+1}(s)$. Moreover, since $h$ is an isometry, $\norm{hx - x} \le 2\norm{x}$, and since $hx - x \in W_m(s)$,~\eqref{eq:almost-fixes} gives
+\[
+  \norm{s_m(hx - x) - (hx - x)} \le 2^{-(m+1)}\norm{hx - x} \le 2^{-m}\norm{x}.
+\]
+Therefore
+\begin{align*}
+  \norm{\sum_{i \in A} (s_i x - x) - (h' x - x)}
+  &= \norm{\Bigl(\sum_{i \in A'} (s_i x - x) - (h x - x)\Bigr) - \bigl(s_m(hx - x) - (hx - x)\bigr)} \\
+  &\le \Bigl(\sum_{i \in A'} 2^{-i}\Bigr)\norm{x} + 2^{-m}\norm{x}
+   = \Bigl(\sum_{i \in A} 2^{-i}\Bigr)\norm{x}.
+\end{align*}
+This completes the induction. Given any finite $A \subseteq \N$, choose $m$ with $A \subseteq \{0, \dots, m - 1\}$ and obtain $h \in \Isom(E)$ as above. Since $\sum_{i \in A} 2^{-i} \le 2$ and $\norm{hx - x} \le 2\norm{x}$, the triangle inequality yields
+\[
+  \norm{\sum_{i \in A} (s_i x - x)} \le 2\norm{x} + \norm{hx - x} \le 4\norm{x}. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Two extraction principles]\label{cor:extractions}
+Let $\mathcal{G} \le \Isomf(E)$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item If $\dim_{\R} F_{\mathcal{G}} = \infty$, then there exists a sequence $(s_n)_{n \ge 0}$ in $\mathcal{G}$ satisfying~\eqref{eq:almost-fixes} and $r(s_n) > n$ for all $n \ge 0$.
+  \item If $\mathcal{G}$ is infinite, then there exists a sequence $(s_n)_{n \ge 0}$ in $\mathcal{G} \setminus \{\id_E\}$ such that $\norm{\sum_{n \in A}(s_n x - x)} \le 4\norm{x}$ for every finite $A \subseteq \N$ and every $x \in E$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1)~Let $(\Gamma_n)_{n \ge 0}$ be the sequence from Theorem~\ref{thm:ultrafilter-seq}. For any $n \ge 0$ and any infinite set $N \subseteq \N$, pick $i \in N$ and then $j \in N$ with $j > n + r(\Gamma_i)$. By Lemma~\ref{lem:rank-arith}(i), $j \le r(\Gamma_j) = r(\Gamma_i \cdot \Gamma_i^{-1}\Gamma_j) \le r(\Gamma_i) + r(\Gamma_i^{-1}\Gamma_j)$, so $r(\Gamma_i^{-1}\Gamma_j) > n$. Proposition~\ref{prop:selection} with $\mathcal{P}_n(g) \equiv (r(g) > n)$ yields the desired sequence $(s_n)$.
+
+(2)~If $\dim_{\R} F_{\mathcal{G}} = \infty$, part~(1) gives $s_n \in \mathcal{G}$ with $r(s_n) > n \ge 0$ (hence $s_n \neq \id_E$) satisfying~\eqref{eq:almost-fixes}, and Theorem~\ref{thm:bounded-sums} yields the bound $4\norm{x}$. If $\dim_{\R} F_{\mathcal{G}} < \infty$, choose an injective sequence $(\Gamma_n)_{n \ge 0}$ in $\mathcal{G}$. For every $m \ge 0$ and $x \in E$, the bounded sequence $(\Gamma_n(\Gamma_m x - x))_{n \ge 0}$ lies in the finite-dimensional $\mathcal{G}$-invariant subspace $F_{\mathcal{G}}$, so it converges along $\mathcal{U}$. For every infinite $N \subseteq \N$, pick distinct $i, j \in N$; then $\Gamma_i^{-1}\Gamma_j \neq \id_E$. Applying Proposition~\ref{prop:selection} with $\mathcal{P}_n(g) \equiv (g \neq \id_E)$ and then Theorem~\ref{thm:bounded-sums} completes the proof.
+\end{proof}
+
+\section{Infinite products, Baire category, and \texorpdfstring{$\SOT$}{SOT}-closed groups}\label{sec:infinite-products}
+
+In this section we assume $E$ is a \emph{complete} real normed space (a real Banach space) and $s = (s_n)_{n \ge 0}$ is a sequence in $\Isom(E)$ satisfying~\eqref{eq:almost-fixes} such that for every $x \in E$, the series $\sum_{n=0}^{\infty} (s_n x - x)$ converges unconditionally in $E$ (meaning that for every $\varepsilon > 0$ there exists a finite set $S \subseteq \N$ such that $\norm{\sum_{n \in F} (s_n x - x)} < \varepsilon$ for every finite set $F \subseteq \N$ disjoint from $S$).
+
+Equip the Cantor space $\{0, 1\}^{\N}$ with the product topology of the discrete space $\{0, 1\}$. For $A \in \{0, 1\}^{\N}$ and $n \ge 0$, define the \emph{partial product} $p_n(A) \in \Isom(E)$ recursively by $p_0(A) = \id_E$ and
+\[
+  p_{n+1}(A) = \begin{cases} s_n p_n(A) & \text{if } A(n) = 1, \\ p_n(A) & \text{if } A(n) = 0. \end{cases}
+\]
+By a trivial induction on $n$, $p_n(A)x - x \in W_n(s)$ for all $x \in E$.
+
+\begin{lemma}[Uniform Cauchy and stability estimates]\label{lem:partial-prod}
+Let $s = (s_n)_{n \ge 0}$ in $\Isom(E)$ satisfy~\eqref{eq:almost-fixes}. For every $A \in \{0, 1\}^{\N}$ and $0 \le m \le n$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $x \in E$,
+  \[
+    \norm{p_n(A)x - p_m(A)x - \sum_{\substack{m \le i < n \\ A(i) = 1}} (s_i x - x)} \le (2^{1-m} - 2^{1-n})\norm{x}.
+  \]
+  \item For every $u \in W_m(s)$,
+  \[
+    \norm{p_n(A)u - p_m(A)u} \le (2^{-m} - 2^{-n})\norm{u}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Both parts proceed by induction on $n \ge m$, the base case $n = m$ being $0 \le 0$.
+
+(i)~For $n \to n + 1$, if $A(n) = 0$ the left-hand side is unchanged while the right-hand side increases by $2^{-n}\norm{x} \ge 0$. If $A(n) = 1$, we write
+\begin{align*}
+  p_{n+1}(A)x - p_m(A)x - \sum_{\substack{m \le i < n+1 \\ A(i)=1}} (s_i x - x)
+  &= \Bigl(p_n(A)x - p_m(A)x - \sum_{\substack{m \le i < n \\ A(i)=1}} (s_i x - x)\Bigr) \\
+  &\qquad + \bigl(s_n(p_n(A)x - x) - (p_n(A)x - x)\bigr).
+\end{align*}
+Since $p_n(A)x - x \in W_n(s)$ and $\norm{p_n(A)x - x} \le 2\norm{x}$,~\eqref{eq:almost-fixes} bounds the second term by $2^{-(n+1)} \cdot 2\norm{x} = 2^{-n}\norm{x} = (2^{1-n} - 2^{-n})\norm{x}$. Adding this to the induction hypothesis yields $(2^{1-m} - 2^{-n})\norm{x}$.
+
+(ii)~For $n \to n + 1$, if $A(n) = 0$ the bound is immediate. If $A(n) = 1$, since $u \in W_m(s) \subseteq W_n(s)$ and $p_n(A)u - u \in W_n(s)$, we have $p_n(A)u \in W_n(s)$ with $\norm{p_n(A)u} = \norm{u}$. By~\eqref{eq:almost-fixes}, $\norm{s_n(p_n(A)u) - p_n(A)u} \le 2^{-(n+1)}\norm{u} = (2^{-n} - 2^{-(n+1)})\norm{u}$, which adds to the induction hypothesis to give $(2^{-m} - 2^{-(n+1)})\norm{u}$.
+\end{proof}
+
+\begin{proposition}[Infinite products as continuous families of surjective isometries]\label{prop:inf-prod}
+Assume $E$ is a real Banach space, $s = (s_n)_{n \ge 0}$ satisfies~\eqref{eq:almost-fixes}, and $\sum_{n=0}^{\infty} (s_n x - x)$ converges unconditionally for every $x \in E$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $x \in E$ and $\varepsilon > 0$, there exists $N \ge 0$ such that $\norm{p_n(A)x - p_N(A)x} < \varepsilon$ for all $A \in \{0, 1\}^{\N}$ and all $n \ge N$.
+  \item For every $A \in \{0, 1\}^{\N}$, there exists a surjective linear isometry $h_A \in \Isom(E)$ such that $p_n(A)x \to h_A x$ as $n \to \infty$ for all $x \in E$.
+  \item For every $x \in E$, the map $A \mapsto h_A x$ from $\{0, 1\}^{\N}$ to $E$ is continuous.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)~Given $x \in E$ and $\varepsilon > 0$, by unconditional convergence there is a finite set $S \subseteq \N$ such that $\norm{\sum_{i \in F} (s_i x - x)} < \varepsilon / 2$ for every finite $F$ disjoint from $S$. Choose $N > \max(S \cup \{0\})$ with $2^{1-N}\norm{x} < \varepsilon / 2$. Then for all $A \in \{0,1\}^{\N}$ and $n \ge N$, Lemma~\ref{lem:partial-prod}(i) gives
+\[
+  \norm{p_n(A)x - p_N(A)x} \le 2^{1-N}\norm{x} + \norm{\sum_{\substack{N \le i < n \\ A(i)=1}} (s_i x - x)} < \varepsilon.
+\]
+
+(ii)~By~(i) and completeness of $E$, $h_A x = \lim_{n \to \infty} p_n(A)x$ exists for all $x \in E$, defining a linear isometry $h_A \colon E \to E$. Its range $\im(h_A)$ is therefore closed in $E$. We claim $W_m(s) \subseteq \im(h_A)$ for every $m \ge 0$. Indeed, fix $y \in W_m(s)$ and $\varepsilon > 0$, and choose $n \ge m$ with $2^{-n}\norm{y} < \varepsilon$. Let $u = p_n(A)^{-1}y$; then $\norm{u} = \norm{y}$ and $u = y - (p_n(A)u - u) \in W_n(s)$. For every $k \ge n$, Lemma~\ref{lem:partial-prod}(ii) gives $\norm{p_k(A)u - y} = \norm{p_k(A)u - p_n(A)u} \le 2^{-n}\norm{y}$. Passing to $k \to \infty$ gives $\norm{h_A u - y} \le 2^{-n}\norm{y} < \varepsilon$. Since $\varepsilon > 0$ is arbitrary and $\im(h_A)$ is closed, $y \in \im(h_A)$.
+
+Now let $x \in E$ be arbitrary. For every $n \ge 0$, $p_n(A)x - x \in W_n(s) \subseteq \im(h_A)$, so passing to $n \to \infty$ yields $h_A x - x \in \im(h_A)$ (as $\im(h_A)$ is closed). Writing $h_A x - x = h_A z$ gives $x = h_A(x - z) \in \im(h_A)$. Thus $h_A$ is surjective.
+
+(iii)~For each fixed $n$ and $x$, $A \mapsto p_n(A)x$ depends only on $(A(0), \dots, A(n-1))$ and is therefore continuous on $\{0, 1\}^{\N}$. By~(i), $p_N(A)x \to h_A x$ uniformly in $A \in \{0, 1\}^{\N}$ as $N \to \infty$, so $A \mapsto h_A x$ is continuous.
+\end{proof}
+
+\begin{theorem}[Baire category obstruction to scalar-plus-finite-rank limits]\label{thm:baire-inf-rank}
+Let $E$ be a Banach space over $\K$ (regarded also as a real Banach space), let $s = (s_n)_{n \ge 0}$ be a sequence in $\mathrm{Isom}_{f,\R}(E)$ (surjective real linear isometries differing from $\id_E$ by finite-rank operators) satisfying~\eqref{eq:almost-fixes}, assume $\sum_{n=0}^{\infty} (s_n x - x)$ converges unconditionally for every $x \in E$, and assume $r(s_n) > n$ for all $n \ge 0$. Then there exists $A \in \{0, 1\}^{\N}$ such that the surjective real isometry $h_A$ from Proposition~\ref{prop:inf-prod} satisfies
+\[
+  \dim_{\R} \im(h_A - c\,\id_E) = \infty \qquad \text{for every } c \in \K.
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose toward a contradiction that for every $A \in \{0, 1\}^{\N}$, there exists $c(A) \in \K$ such that $\dim_{\R} \im(h_A - c(A)\,\id_E) < \infty$. Since $r(s_n) > n$ for all $n$, we have $\dim_{\R} E = \infty$.
+
+For $(A, a) \in \{0, 1\}^{\N} \times \K$, write $D(A, a) = h_A - a\,\id_E \colon E \to E$, and for each integer $R \ge 0$ put
+\[
+  Z_R = \{ (A, a) \in \{0, 1\}^{\N} \times \K : \dim_{\R} \im(D(A, a)) \le R \}.
+\]
+A real linear operator $D$ has $\dim_{\R} \im(D) \le R$ if and only if for every $(R+1)$-tuple $v = (v_0, \dots, v_R) \in E^{R+1}$, the vectors $D(v_0), \dots, D(v_R)$ are linearly dependent over $\R$. Because $(A, a) \mapsto (D(A, a)v_0, \dots, D(A, a)v_R)$ is continuous (by Proposition~\ref{prop:inf-prod}(iii)) and linear independence of $(R+1)$-tuples is an open condition in $E^{R+1}$, each set $Z_R$ is closed in $\{0, 1\}^{\N} \times \K$.
+
+Now define the projections
+\[
+  C_R = \pi_1\Bigl(\bigl(\{0, 1\}^{\N} \times \overline{B}_{\K}(0, R)\bigr) \cap Z_R\Bigr) \subseteq \{0, 1\}^{\N}.
+\]
+Since $\{0, 1\}^{\N} \times \overline{B}_{\K}(0, R)$ is compact, its intersection with the closed set $Z_R$ is compact, so its continuous image $C_R$ is compact and hence closed in the Hausdorff space $\{0, 1\}^{\N}$. By our contradiction hypothesis, for every $A \in \{0, 1\}^{\N}$ taking $R = \max(\lceil \abs{c(A)} \rceil, \dim_{\R} \im(D(A, c(A))))$ puts $A \in C_R$; thus $\bigcup_{R=0}^{\infty} C_R = \{0, 1\}^{\N}$.
+
+Observe that if $A \in C_R$ and $h_A$ is a finite-rank perturbation of $\id_E$ (over $\R$), then $r(h_A) \le R$. Indeed, $A \in C_R$ gives $a \in \K$ with $\dim_{\R} \im(h_A - a\,\id_E) \le R$. If $a \neq 1$, then every $x \in E$ satisfies $x = (h_A y - y) - (h_A y - a y)$ with $y = (a - 1)^{-1} x$, forcing $E = \im(h_A - \id_E) + \im(h_A - a\,\id_E)$ to be finite-dimensional over $\R$, a contradiction. Hence $a = 1$, and therefore $r(h_A) = \dim_{\R} \im(h_A - \id_E) \le R$.
+
+Because the Cantor space $\{0, 1\}^{\N}$ is compact Hausdorff (hence a Baire space), the Baire category theorem gives an integer $R \ge 0$ such that $C_R$ has nonempty interior. Thus there exist $A_0 \in \{0, 1\}^{\N}$ and a finite set $I \subseteq \N$ such that every $B \in \{0, 1\}^{\N}$ agreeing with $A_0$ on $I$ lies in $C_R$. Let
+\[
+  n = \max(I \cup \{0\}) + 1 + 2R.
+\]
+Define $B \in \{0, 1\}^{\N}$ by $B(i) = A_0(i)$ for $i < n$ and $B(i) = 0$ for $i \ge n$, and define $B' \in \{0, 1\}^{\N}$ to agree with $B$ except that $B'(n) = 1$. Since $i < n$ for all $i \in I$, both $B$ and $B'$ agree with $A_0$ on $I$, so $B, B' \in C_R$. On the other hand, $B(i) = 0$ for all $i \ge n$ implies $h_B = p_n(B)$, and $B'(i) = 0$ for all $i \ge n + 1$ implies $h_{B'} = p_{n+1}(B') = s_n p_n(B) = s_n h_B$. Both $h_B$ and $h_{B'}$ are finite products of the operators $s_i \in \mathrm{Isom}_{f,\R}(E)$, hence belong to $\mathrm{Isom}_{f,\R}(E)$. Therefore $r(h_B) \le R$ and $r(h_{B'}) \le R$. Since $s_n = h_{B'} h_B^{-1}$, Lemma~\ref{lem:rank-arith}(i) yields
+\[
+  n < r(s_n) = r(h_{B'} h_B^{-1}) \le r(h_{B'}) + r(h_B) \le 2R,
+\]
+contradicting $n \ge 2R + 1$.
+\end{proof}
+
+We now assemble the proof of $(1) \Rightarrow (2)$ of Theorem~\ref{thm:c0-characterization} and Corollary~\ref{cor:isometry-group}, assuming the unconditional summability property in spaces without $c_0$ (Corollary~\ref{cor:bp-summable}, proved self-containedly in Section~\ref{sec:discrete-c0}).
+
+\begin{proposition}[Dichotomy for bounded subgroups of $\GLf(X)$ without $c_0$]\label{prop:dichotomy-glf}
+Let $X$ be a Banach space over $\K$ containing no subspace isomorphic to $c_0(\N, \K)$, and let $G \le \GLf(X)$ be a bounded subgroup. Then either:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item there exist $G$-invariant subspaces $F, H \subseteq X$ with $X = F \oplus H$, $\dim_{\K} F < \infty$, $H$ closed, and $g|_H = \id_H$ for all $g \in G$; or
+  \item there exist a sequence $(g_n)_{n \ge 0}$ in $G$ and an automorphism $T \in \GL(X)$ such that $g_n x \to T x$ for every $x \in X$, while $T$ is not the sum of a scalar and a finite-rank operator.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\varphi \colon X \xrightarrow{\sim} E$ be the isometric model from Lemma~\ref{lem:isometric-model}, and let $\mathcal{G} = \varphi G \varphi^{-1} \le \Isomf(E)$. Then $E$ is a Banach space over $\K$. If $\dim_{\K} F_{\mathcal{G}} < \infty$, then Lemma~\ref{lem:moved-fixed}(ii) gives $E = F_{\mathcal{G}} \oplus H_{\mathcal{G}}$, and pulling back via $\varphi^{-1}$ gives alternative~(a).
+
+Assume now that $\dim_{\K} F_{\mathcal{G}} = \infty$. Regard $E$ as a real Banach space and $\mathcal{G}$ as a subgroup of $\mathrm{Isom}_{f,\R}(E)$; then its real moved space is also infinite-dimensional (if finitely many vectors spanned it over $\R$, they would also span $F_{\mathcal{G}}$ over $\K$). By Corollary~\ref{cor:extractions}(1), there exists a sequence $(s_n)_{n \ge 0}$ in $\mathcal{G}$ satisfying~\eqref{eq:almost-fixes} with $r(s_n) > n$ for all $n$. For every $y \in E$, Theorem~\ref{thm:bounded-sums} gives $\norm{\sum_{n \in A}(s_n y - y)} \le 4\norm{y}$ for all finite $A \subseteq \N$, so $\norm{\sum_{n \in A}\varphi^{-1}(s_n y - y)} \le 4\norm{\varphi^{-1}}\norm{y}$. Since $X$ contains no copy of $c_0(\N, \K)$, Corollary~\ref{cor:bp-summable} implies that $\sum_{n=0}^{\infty}\varphi^{-1}(s_n y - y)$ converges unconditionally in $X$; applying the continuous map $\varphi$, the series $\sum_{n=0}^{\infty}(s_n y - y)$ converges unconditionally in $E$.
+
+Theorem~\ref{thm:baire-inf-rank} therefore supplies $A \in \{0, 1\}^{\N}$ and a surjective real isometry $h = h_A$ with $p_n(A)y \to h y$ for all $y \in E$ such that $\dim_{\R}\im(h - c\,\id_E) = \infty$ for all $c \in \K$. Each $p_n(A)$ belongs to $\mathcal{G}$, so $p_n(A) = \varphi g_n \varphi^{-1}$ for some $g_n \in G$. Because each $p_n(A)$ is $\K$-linear and $p_n(A)y \to h y$ pointwise, $h$ is $\K$-linear and hence $h \in \Isom_{\K}(E)$. Setting $T = \varphi^{-1} \circ h \circ \varphi \in \GL(X)$, we have $g_n x = \varphi^{-1}(p_n(A)\varphi(x)) \to T x$ for every $x \in X$. Finally, if $T$ were $c\,\id_X + K$ with $\dim_{\K}\im(K) < \infty$, then $\im(h - c\,\id_E) = \varphi(\im(T - c\,\id_X))$ would be finite-dimensional over $\K$, hence over $\R$, a contradiction. Thus~(b) holds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:c0-characterization}, $(1) \Rightarrow (2)$, and Corollary~\ref{cor:isometry-group}]
+Assume $X$ contains no copy of $c_0(\N, \K)$, and let $G \le \GL(X)$ be a bounded $\SOT$-closed subgroup whose elements are scalar-plus-finite-rank operators. If $\dim_{\K} X < \infty$, then $X = X \oplus \{0\}$ trivially witnesses near triviality. Assume $\dim_{\K} X = \infty$.
+
+First we observe that if $g \in G$ and $c \in \K$ satisfies $\rk(g - c\,\id_X) < \infty$, then $\abs{c} = 1$. Indeed, since $\dim_{\K} X = \infty$ and $\rk(g - c\,\id_X) < \infty$, there exists a nonzero $x \in \ker(g - c\,\id_X)$, i.e., $g x = c x$. In the isometric model $\varphi \colon X \xrightarrow{\sim} E$ of Lemma~\ref{lem:isometric-model}, $\abs{c}\norm{\varphi(x)} = \norm{\varphi(g x)} = \norm{\varphi(x)}$ with $\varphi(x) \neq 0$, so $\abs{c} = 1$.
+
+Define the subgroup of unimodular multiples
+\[
+  \widetilde{G} = \{ c g : c \in \K,\ \abs{c} = 1,\ g \in G \} \le \GL(X),
+\]
+which is bounded with the same norm bound as $G$, and set $G_1 = \widetilde{G} \cap \GLf(X)$. Apply Proposition~\ref{prop:dichotomy-glf} to the bounded subgroup $G_1 \le \GLf(X)$.
+
+If alternative~(a) holds, we get $X = F \oplus H$ with $\dim_{\K} F < \infty$, $H$ closed, $F$ $G_1$-invariant, and $h|_H = \id_H$ for all $h \in G_1$. For any $g \in G$, pick $c \in \K$ with $\rk(g - c\,\id_X) < \infty$; as shown above, $\abs{c} = 1$, so $h = c^{-1} g \in G_1$. Then $g = c h$ preserves $F$ and satisfies $g x = c x$ for all $x \in H$. Hence $G$ acts nearly trivially on $X$.
+
+Suppose toward a contradiction that alternative~(b) holds: there exist a sequence $(h_n)_{n \ge 0}$ in $G_1$ and $T \in \GL(X)$ such that $h_n x \to T x$ for all $x \in X$ and $T$ is not scalar-plus-finite-rank. Write $h_n = c_n k_n$ with $\abs{c_n} = 1$ and $k_n \in G$. By compactness of the unit sphere $\{z \in \K : \abs{z} = 1\}$, there exist a subsequence $(n_j)$ and $a \in \K$ with $\abs{a} = 1$ such that $c_{n_j} \to a$. Then for every $x \in X$,
+\[
+  k_{n_j} x = c_{n_j}^{-1} h_{n_j} x \longrightarrow a^{-1} T x.
+\]
+Since $a^{-1} T \in \GL(X)$ and $G$ is $\SOT$-closed in $\GL(X)$, we obtain $S = a^{-1} T \in G$. By hypothesis, $S = d\,\id_X + K$ with $d \in \K$ and $K$ of finite rank, so $T = (ad)\,\id_X + a K$ is scalar-plus-finite-rank, contradicting~(b). This proves $(1) \Rightarrow (2)$.
+
+For Corollary~\ref{cor:isometry-group}, observe that $\Isom(X)$ is bounded (with bound $1$) and $\SOT$-closed in $\GL(X)$ (the condition $\norm{T x} = \norm{x}$ for all $x \in X$ defines a closed set in the topology of pointwise convergence). Thus $(1) \Rightarrow (2)$ applies directly to $G = \Isom(X)$.
+\end{proof}
+
+\section{Bessaga--\texorpdfstring{Pe\l{}czy\'nski}{Pelczynski}, sign changes, and \texorpdfstring{$\SOT$}{SOT}-discrete groups}\label{sec:discrete-c0}
+
+To make the paper completely self-contained and finish Theorem~\ref{thm:c0-characterization} and Corollary~\ref{cor:reflexive}, we include short proofs of Rosenthal's lemma, the Bessaga--Pe\l{}czy\'nski $c_0$-embedding theorem, non-containment of $c_0$ in reflexive spaces, and the sign-change construction for spaces containing $c_0$.
+
+\subsection{Rosenthal's lemma and the Bessaga--\texorpdfstring{Pe\l{}czy\'nski}{Pelczynski} theorem}
+
+\begin{lemma}[Rosenthal's lemma; cf.~\cite{Rosenthal1970}]\label{lem:rosenthal}
+Let $\varepsilon > 0$, let $j \ge 0$ be an integer, and let $(a_{k,m})_{k,m \in \N}$ be a matrix of real numbers such that for every $k \in \N$ and every finite $A \subseteq \N$ with $k \notin A$,
+\[
+  \sum_{m \in A} a_{k,m} \le \varepsilon (j + 1).
+\]
+Then there exists an injective map $\psi \colon \N \to \N$ such that for every $k \in \N$ and every finite $A \subseteq \N$ with $k \notin A$,
+\[
+  \sum_{m \in A} a_{\psi(k), \psi(m)} \le \varepsilon.
+\]
+\end{lemma}
+
+\begin{proof}
+We induct on $j$. For $j = 0$, take $\psi = \id_{\N}$. For the step $j \to j + 1$, fix a bijection $\pi \colon \N \times \N \xrightarrow{\sim} \N$ (such as the Cantor pairing function). If there exists $p \in \N$ such that $\sum_{m \in A} a_{\pi(p,q), \pi(p,m)} \le \varepsilon$ for all $q \in \N$ and all finite $A \subseteq \N \setminus \{q\}$, then $\psi(q) = \pi(p, q)$ satisfies the conclusion.
+
+Otherwise, for every $p \in \N$ there exist $q(p) \in \N$ and a finite set $B_p \subseteq \N \setminus \{q(p)\}$ such that $\sum_{m \in B_p} a_{\pi(p, q(p)), \pi(p, m)} > \varepsilon$. Put $\chi(p) = \pi(p, q(p))$; then $\chi$ is injective. For any $k \in \N$ and any finite $A \subseteq \N \setminus \{k\}$, the finite sets $\chi(A)$ and $\{\pi(k, m) : m \in B_k\}$ are disjoint (their first $\pi$-coordinates are in $A$ and $\{k\}$, respectively) and neither contains $\chi(k) = \pi(k, q(k))$. Hence
+\[
+  \sum_{m \in A} a_{\chi(k), \chi(m)} + \sum_{m \in B_k} a_{\chi(k), \pi(k, m)} \le \varepsilon (j + 2),
+\]
+and subtracting $\sum_{m \in B_k} a_{\chi(k), \pi(k, m)} > \varepsilon$ gives $\sum_{m \in A} a_{\chi(k), \chi(m)} \le \varepsilon (j + 1)$. Applying the induction hypothesis to the matrix $a'_{k,m} = a_{\chi(k), \chi(m)}$ produces an injection $\psi_0 \colon \N \to \N$, and $\psi = \chi \circ \psi_0$ completes the induction.
+\end{proof}
+
+\begin{theorem}[Bessaga--Pe\l{}czy\'nski~\cite{BessagaPelczynski1958}]\label{thm:bp}
+Let $X$ be a Banach space over $\K$, and let $(x_n)_{n \ge 0}$ be a sequence in $X$ such that $\norm{\sum_{n \in A} x_n} \le C$ for every finite $A \subseteq \N$ and $\norm{x_n} \ge \delta > 0$ for all $n \ge 0$. Then $X$ contains a subspace isomorphic to $c_0(\N, \K)$.
+\end{theorem}
+
+\begin{proof}
+First observe that for any continuous linear functional $f \in X^*$ and any finite $A \subseteq \N$, splitting $\operatorname{Re} f(x_n)$ and $\operatorname{Im} f(x_n)$ into positive and negative parts yields $\sum_{n \in A} \abs{f(x_n)} \le 4\norm{f} C$. By Hahn--Banach, for any finite $A \subseteq \N$, any $M \ge 0$, and scalars $(c_n)$ with $\abs{c_n} \le M$, choosing $f \in X^*$ with $\norm{f} \le 1$ and $f(\sum_{n \in A} c_n x_n) = \norm{\sum_{n \in A} c_n x_n}$ yields
+\begin{equation}\label{eq:coeff-bound}
+  \norm{\sum_{n \in A} c_n x_n} \le 4 C M.
+\end{equation}
+
+For each $n \ge 0$, use Hahn--Banach to pick $f_n \in X^*$ with $\norm{f_n} \le 1$ and $f_n(x_n) = \norm{x_n}$. Choose an integer $j \ge 4C / (\delta/2)$. Then for every $k \in \N$ and finite $A \subseteq \N \setminus \{k\}$, $\sum_{m \in A} \abs{f_k(x_m)} \le 4C \le (\delta/2)(j + 1)$. By Lemma~\ref{lem:rosenthal}, there is an injection $\psi \colon \N \to \N$ such that $\sum_{m \in A} \abs{f_{\psi(k)}(x_{\psi(m)})} \le \delta/2$ whenever $k \notin A$. Put $y_k = x_{\psi(k)}$ and $g_k = f_{\psi(k)}$.
+
+For every $a = (a_k) \in c_0(\N, \K)$,~\eqref{eq:coeff-bound} applied on tails where $\abs{a_k}$ is small shows that $\sum_{k=0}^{\infty} a_k y_k$ converges unconditionally in $X$ to a vector $T(a)$ with $\norm{T(a)} \le 4C \norm{a}_\infty$. On the other hand, for every $k \ge 0$ and every finite $A \subseteq \N$ containing $k$,
+\[
+  \delta \abs{a_k} \le \abs{a_k}\norm{y_k} = \abs{g_k(a_k y_k)}
+  \le \abs{g_k\Bigl(\sum_{n \in A} a_n y_n\Bigr)} + \sum_{n \in A \setminus \{k\}} \abs{a_n}\abs{g_k(y_n)}
+  \le \norm{\sum_{n \in A} a_n y_n} + \tfrac{\delta}{2}\norm{a}_\infty.
+\]
+Passing to the limit over finite $A$ gives $\delta \abs{a_k} \le \norm{T(a)} + \frac{\delta}{2}\norm{a}_\infty$ for every $k$, hence $\frac{\delta}{2}\norm{a}_\infty \le \norm{T(a)}$. Therefore $T \colon c_0(\N, \K) \to \im(T) \subseteq X$ is a linear homeomorphism.
+\end{proof}
+
+\begin{corollary}[Unconditional summability in spaces without $c_0$]\label{cor:bp-summable}
+Let $X$ be a Banach space over $\K$ containing no subspace isomorphic to $c_0(\N, \K)$. If $(x_n)_{n \ge 0}$ is a sequence in $X$ satisfying $\norm{\sum_{n \in A} x_n} \le C$ for every finite $A \subseteq \N$, then $\sum_{n=0}^{\infty} x_n$ converges unconditionally in $X$.
+\end{corollary}
+
+\begin{proof}
+If $\sum_{n=0}^{\infty} x_n$ fails to converge unconditionally, there exists $\varepsilon > 0$ such that for every finite $S \subseteq \N$, there is a finite set $t(S) \subseteq \N \setminus S$ with $\norm{\sum_{i \in t(S)} x_i} \ge \varepsilon$. Defining $S_0 = \emptyset$ and $S_{n+1} = S_n \cup t(S_n)$, the blocks $B_n = t(S_n)$ are pairwise disjoint and the block vectors $u_n = \sum_{i \in B_n} x_i$ satisfy $\norm{u_n} \ge \varepsilon$ and $\norm{\sum_{n \in A} u_n} = \norm{\sum_{i \in \bigcup_{n \in A} B_n} x_i} \le C$ for every finite $A \subseteq \N$. By Theorem~\ref{thm:bp}, $X$ contains a copy of $c_0(\N, \K)$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Reflexive spaces contain no copy of $c_0$]\label{prop:reflexive-no-c0}
+If $X$ is a reflexive normed space over $\K$, then $X$ contains no subspace isomorphic to $c_0(\N, \K)$.
+\end{proposition}
+
+\begin{proof}
+Suppose $X$ contains a copy of $c_0(\N, \K)$ via a linear homeomorphism $J \colon c_0(\N, \K) \xrightarrow{\sim} Y \subseteq X$. Let $w_n = J(e_n)$ be the images of the standard unit vectors, and extend the coordinate functionals on $Y$ by Hahn--Banach to $f_n \in X^*$ with $f_m(w_n) = \delta_{mn}$ and $\sup_m \norm{f_m} \le K$ (taking $K = \norm{J} + \norm{J^{-1}}$, so also $\norm{\sum_{n \in A} c_n w_n} \le K \max(\{0\} \cup \{\abs{c_n} : n \in A\})$). Since $\norm{\sum_{n \in A} w_n} \le K$ for all finite $A$, every $\varphi \in X^*$ satisfies $\sum_{n=0}^{\infty} \abs{\varphi(w_n)} \le 4K\norm{\varphi}$. Thus $\Phi(\varphi) = \sum_{n=0}^{\infty} \varphi(w_n)$ defines an element of $X^{**}$.
+
+By reflexivity, there exists $x \in X$ such that $\varphi(x) = \sum_{n=0}^{\infty} \varphi(w_n)$ for all $\varphi \in X^*$. Taking $\varphi = f_m$ gives $f_m(x) = 1$ for all $m \ge 0$. On the other hand, if $\varphi \in X^*$ vanishes on $S = \overline{\spn}_{\K}\{w_n : n \ge 0\}$, then $\varphi(x) = 0$, so by Hahn--Banach $x \in S$. Pick $y \in \spn_{\K}\{w_n : n \ge 0\}$ with $\norm{x - y} < (K + 1)^{-1}$. For sufficiently large $N$, $f_N(y) = 0$, so $1 = \abs{f_N(x - y)} \le K \norm{x - y} < 1$, a contradiction.
+\end{proof}
+
+\subsection{Sign changes, \texorpdfstring{$\SOT$}{SOT}-discrete groups, and completion of Theorem~\ref{thm:c0-characterization}}
+
+\begin{proposition}[Finite sign changes on a copy of $c_0$]\label{prop:sign-changes}
+If a normed space $X$ over $\K$ contains a subspace isomorphic to $c_0(\N, \K)$, then $\GLf(X)$ contains an infinite bounded $\SOT$-discrete subgroup.
+\end{proposition}
+
+\begin{proof}
+As in the proof of Proposition~\ref{prop:reflexive-no-c0}, let $(w_n)_{n \ge 0}$ in $X$ and $(f_n)_{n \ge 0}$ in $X^*$ satisfy $f_m(w_n) = \delta_{mn}$, $\norm{f_m} \le K$, and $\norm{\sum_{n \in A} c_n w_n} \le K M$ whenever $M \ge 0$ and $\abs{c_n} \le M$ for all $n \in A$. Define the shifted biorthogonal system
+\[
+  v_n = w_{n+1}, \qquad \varphi_n = f_{n+1} + f_0 \qquad (n \ge 0).
+\]
+Then $\varphi_m(v_n) = \delta_{mn}$, $\varphi_m(w_0) = 1$, and $\norm{\varphi_m} \le 2K$ for all $m, n \ge 0$. For each finite set $A \subseteq \N$, define the bounded finite-rank projection $P_A(x) = \sum_{n \in A} \varphi_n(x) v_n$ and the sign-change operator
+\[
+  T_A(x) = x - 2 P_A(x) = x - 2 \sum_{n \in A} \varphi_n(x) v_n.
+\]
+From biorthogonality, $\varphi_n(P_A x) = \varphi_n(x)$ if $n \in A$ and $0$ otherwise, so $P_A P_B = P_{A \cap B}$ and hence
+\[
+  T_A T_B = \id_X - 2(P_A + P_B - 2 P_{A \cap B}) = \id_X - 2 P_{A \triangle B} = T_{A \triangle B}.
+\]
+In particular, $T_A^2 = \id_X$ and $T_\emptyset = \id_X$, so $G = \{T_A : A \subseteq \N \text{ finite}\}$ is a subgroup of $\GLf(X)$. The singletons $T_{\{n\}}$ are pairwise distinct since $\varphi_n(T_{\{n\}} v_n) = -1$ whereas $\varphi_n(T_{\{m\}} v_n) = 1$ for $m \neq n$, so $G$ is infinite.
+
+For every finite $A \subseteq \N$ and $x \in X$, we have $\abs{\varphi_n(x)} \le 2K\norm{x}$, so $\norm{P_A x} \le K(2K\norm{x}) = 2K^2\norm{x}$ and hence $\norm{T_A} \le 1 + 4K^2$; thus $G$ is bounded. Finally, if $A \neq \emptyset$ and $n \in A$, then $\varphi_n(T_A w_0 - w_0) = -2\varphi_n(w_0) = -2$, so
+\[
+  2 = \abs{\varphi_n(T_A w_0 - w_0)} \le 2K \norm{T_A w_0 - w_0},
+\]
+whence $\norm{T_A w_0 - w_0} \ge (K + 1)^{-1}$. Thus the single vector $w_0$ separates every $T_A \neq \id_X$ from $\id_X$ by at least $(K + 1)^{-1}$. For any bounded group $G$ with norm bound $C$ separated from $\id_X$ on a finite set $I$ by $\varepsilon > 0$, any $g, g' \in G$ with $\norm{g x - g' x} < \varepsilon / (C + 1)$ for all $x \in I$ satisfy $\norm{g'^{-1}g x - x} \le C \norm{g x - g' x} < \varepsilon$, hence $g = g'$; therefore $G$ is $\SOT$-discrete.
+\end{proof}
+
+\begin{lemma}[$\SOT$-discrete groups: closedness and finiteness under near triviality]\label{lem:discrete-closed-finite}
+Let $X$ be a normed space over $\K$ and let $G \le \GL(X)$ be a bounded $\SOT$-discrete subgroup.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $G$ is $\SOT$-closed in $\GL(X)$.
+  \item If $G \le \GLf(X)$ and $G$ acts nearly trivially on $X$, then $G$ is finite.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $G$ is $\SOT$-discrete, there exist a finite set $I \subseteq X$ and $\varepsilon_0 > 0$ such that every $g \in G$ satisfying $\norm{gx - x} < \varepsilon_0$ for all $x \in I$ equals $\id_X$. Letting $C \ge 0$ be a norm bound for $G$ and setting $\varepsilon = \varepsilon_0 / (C + 1) > 0$, we obtain for all $g, g' \in G$:
+\begin{equation}\label{eq:distinguish}
+  \bigl(\forall x \in I,\ \norm{gx - g'x} < \varepsilon\bigr) \implies g = g'.
+\end{equation}
+
+(i)~Let $T \in \GL(X)$ lie in the $\SOT$-closure of $G$. Pick $g \in G$ such that $\norm{gz - Tz} < \varepsilon/2$ for all $z \in I$. We claim $g = T$. For any $x \in X$ and $\delta > 0$, pick $g' \in G$ such that $\norm{g'z - Tz} < \min(\varepsilon/2, \delta)$ for all $z \in I \cup \{x\}$. Then for all $z \in I$, $\norm{g'z - gz} < \varepsilon$, so $g' = g$ by~\eqref{eq:distinguish}, whence $\norm{gx - Tx} < \delta$. Since $\delta > 0$ and $x \in X$ are arbitrary, $T = g \in G$.
+
+(ii)~Assume $G \le \GLf(X)$ acts nearly trivially on $X$, with $X = F \oplus H$, $\dim_{\K} F < \infty$, $F$ $G$-invariant, and $g|_H = c_g \id_H$ for each $g \in G$. We first check that there is a finite-dimensional subspace $F_0 \subseteq X$ containing $\im(g - \id_X)$ for all $g \in G$. If $c_g = 1$ for all $g \in G$, then $F_0 = F$ works (for $x = a + b \in F \oplus H$, $gx - x = ga - a \in F$). If some $g \in G$ has $c_g \neq 1$, then $H \subseteq \im(g - \id_X)$ is finite-dimensional, so $F_0 = X = F \oplus H$ is finite-dimensional.
+
+Now consider the map $\Psi \colon G \to F_0^I$ given by $\Psi(g)(x) = gx - x$. Its range is bounded in the finite-dimensional normed space $F_0^I$ (with bound $(C + 1)\sum_{x \in I} \norm{x}$), hence totally bounded. Cover $\Psi(G)$ by finitely many open balls of radius $\varepsilon / 2$ in the sup norm on $F_0^I$. If $G$ were infinite, two distinct elements $g, g' \in G$ would fall in the same ball, giving $\norm{gx - g'x} = \norm{\Psi(g)(x) - \Psi(g')(x)} < \varepsilon$ for all $x \in I$, contradicting~\eqref{eq:distinguish}. Thus $G$ is finite.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:c0-characterization} and Corollary~\ref{cor:reflexive}]
+Implication $(1) \Rightarrow (2)$ was proved in Section~\ref{sec:infinite-products}, and $(2) \Rightarrow (3)$ is immediate since every element of $\GLf(X)$ is a scalar-plus-finite-rank operator (with scalar $1$). For $(3) \Rightarrow (4)$, let $G \le \GLf(X)$ be bounded and $\SOT$-discrete; by Lemma~\ref{lem:discrete-closed-finite}(i), $G$ is $\SOT$-closed, so~(3) implies that $G$ acts nearly trivially, and Lemma~\ref{lem:discrete-closed-finite}(ii) implies that $G$ is finite. Finally, $(4) \Rightarrow (1)$ is the contrapositive of Proposition~\ref{prop:sign-changes}.
+
+(Note that $(1) \Rightarrow (4)$ also admits a direct proof without infinite products or Baire category: if $G \le \GLf(X)$ is infinite, bounded, and $\SOT$-discrete, then in the isometric model $\varphi \colon X \xrightarrow{\sim} E$, Corollary~\ref{cor:extractions}(2) produces $g_n \in G \setminus \{\id_X\}$ with $\norm{\sum_{n \in A}(g_n x - x)} \le K\norm{x}$ for all finite $A$; by $\SOT$-discreteness, finitely many vectors $I$ and $\varepsilon > 0$ separate $G \setminus \{\id_X\}$ from $\id_X$, so by the pigeonhole principle some $z \in I$ has $\norm{g_{n_k} z - z} \ge \varepsilon$ for an infinite subsequence $(n_k)$, and Theorem~\ref{thm:bp} yields a copy of $c_0(\N, \K)$ in $X$.)
+
+Corollary~\ref{cor:reflexive} follows immediately by combining Proposition~\ref{prop:reflexive-no-c0} with Theorem~\ref{thm:c0-characterization}.
+\end{proof}
+
+\section{Sharpness and further remarks}\label{sec:sharpness}
+
+The following remarks illustrate the sharpness of the hypotheses and constants in Theorems~\ref{thm:uniform-rank} and~\ref{thm:c0-characterization} and note a further application of Corollary~\ref{cor:isometry-group} via external theorems from~\cite{FerencziRosendal2013}. Unlike the numbered results of Sections~\ref{sec:intro}--\ref{sec:discrete-c0}, these remarks are expository and are not formalized in Lean.
+
+\begin{remark}[Necessity of boundedness]\label{rem:unbounded}
+Boundedness cannot be omitted in either Theorem~\ref{thm:uniform-rank} or Theorem~\ref{thm:c0-characterization}. Let $X$ be any infinite-dimensional normed space and fix a nonzero $e \in X$. The operators $T_f(x) = x + f(x)e$, where $f \in X^*$ satisfies $f(e) = 0$, form an abelian $\SOT$-closed subgroup of $\GLf(X)$ satisfying $\rk(T_f - \id_X) \le 1$ for every $T_f$, yet this group does not act nearly trivially on $X$: in any decomposition $X = F \oplus H$ with $F$ finite-dimensional and $T_f|_H = c_f \id_H$, infinite-dimensionality of $H$ together with $\rk(T_f - \id_X) \le 1$ forces $c_f = 1$ for every $f$, so $H$ would lie in the common fixed space $\bigcap_{f(e)=0} \ker(f) = \spn\{e\}$, contradicting $\dim H = \infty$. Likewise, for $\SOT$-discrete groups in Corollary~\ref{cor:reflexive}(2), boundedness cannot be omitted even on a Hilbert space: the operators scaling a fixed line by $2^k$ ($k \in \Z$) and fixing its orthogonal complement form an infinite unbounded $\SOT$-discrete subgroup of $\GLf(X)$.
+\end{remark}
+
+\begin{remark}[Necessity of $\SOT$-closedness and finite rank]\label{rem:non-closed}
+In conditions~(2) and~(3) of Theorem~\ref{thm:c0-characterization}, $\SOT$-closedness cannot be omitted: on $\ell_2$, the group of sign changes of finitely many coordinates is a bounded subgroup of $\Isomf(\ell_2) \le \GLf(\ell_2)$ that does not act nearly trivially (its $\SOT$-closure consists of all sign changes, and those with infinitely many negative signs differ from $\id_{\ell_2}$ by an infinite-rank operator). Likewise, in Corollary~\ref{cor:reflexive}(2), the finite-rank hypothesis cannot be omitted: the powers of the bilateral shift on $\ell_2(\Z)$ form an infinite bounded $\SOT$-discrete subgroup of $\Isom(\ell_2(\Z))$.
+\end{remark}
+
+\begin{remark}[Near-optimality of the constant $2R$]\label{rem:2R-sharp}
+For infinitely many $R$, the finite-dimensional summand $F$ in the pointwise-fixed-complement conclusion of Theorem~\ref{thm:uniform-rank} must have dimension at least $2R - 1$; in particular, the leading constant $2$ is optimal. Indeed, for any integer $k \ge 1$, let $(\Z/2\Z)^k$ act by orthogonal diagonal matrices on $\R^{2^k - 1}$ via its $2^k - 1$ nontrivial characters. Every non-identity element of $(\Z/2\Z)^k$ acts as $-1$ on exactly $2^{k-1}$ coordinates and as $+1$ on the remaining $2^{k-1} - 1$ coordinates, so $R = \max_g \rk(g - \id) = 2^{k-1}$, whereas the moved space is the entire space $\R^{2^k - 1}$ of dimension $2^k - 1 = 2R - 1$. Any decomposition $\R^{2^k - 1} = F \oplus H$ with $g|_H = \id_H$ for all $g$ forces $H = \{0\}$ and thus $\dim F = 2^k - 1 = 2R - 1$.
+\end{remark}
+
+\begin{remark}[Consequences for spaces with the $\lambda\id + S$ property]\label{rem:lambda-plus-S}
+By~\cite[Theorem~6.6]{FerencziRosendal2013}, if $X$ is a Banach space containing no unconditional basic sequence and having the $\lambda\id + S$ property (every bounded operator on $X$ is the sum of a scalar and a strictly singular operator), then every individual surjective isometry of $X$ acts nearly trivially on $X$ (and is therefore a scalar plus a finite-rank operator). Since such a space contains no copy of $c_0$, Corollary~\ref{cor:isometry-group} implies that $\Isom(X)$ acts nearly trivially on $X$ for every equivalent norm, and hence by~\cite[Proposition~7.5]{FerencziRosendal2013} $X$ admits no equivalent maximal norm when $\dim X = \infty$. Previously, Ferenczi and Rosendal~\cite[Corollary~6.7]{FerencziRosendal2013} obtained this only for separable reflexive spaces without a Schauder basis; Corollary~\ref{cor:isometry-group} removes separability, reflexivity, and the non-existence of a Schauder basis (applying in particular to the real hereditarily indecomposable space of Gowers and Maurey~\cite{GowersMaurey1993}, which has a Schauder basis). Because this remark depends on~\cite[Theorem~6.6 and Proposition~7.5]{FerencziRosendal2013}, it is not part of the Lean~4 formalization below.
+\end{remark}
+
+\section{Formal verification in Lean~4}\label{sec:formalization}
+
+The headline results of this paper (Theorems~\ref{thm:uniform-rank} and~\ref{thm:c0-characterization}, and Corollaries~\ref{cor:reflexive} and~\ref{cor:isometry-group}) are formally verified in Lean~4 (\nolinkurl{leanprover/lean4:v4.35.0}, Mathlib~\texttt{v4.35.0}, pinned revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the \texttt{truth-mines} repository at pinned commit
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/c7719512e8704a555828ff4893abed97ea007acb}
+\end{center}
+Table~\ref{tab:lean-map} lists the Lean~4 declarations establishing all headline results together with the principal formal counterparts of the supporting arguments in Sections~\ref{sec:uniform-rank}--\ref{sec:discrete-c0}; a few expository statements combine multiple Lean declarations, make explicit estimates proved internally (as in Lemma~\ref{lem:isometric-model}), or state for an arbitrary nonprincipal ultrafilter what Lean fixes as Mathlib's \nolinkurl{Filter.hyperfilter}.
+
+\subsection{Architecture and audited scope}
+
+The formalization is organized into two primary packages totaling 16 modules (2,751 lines):
+\begin{itemize}[leftmargin=1.5em]
+  \item \nolinkurl{TruthMines/NearlyTrivialGroupActions} (5 modules, 1,036 lines; tree SHA \nolinkurl{020be5ebaa776dc18ce20521a77576d7697e74d9}): \nolinkurl{Basic.lean}, \nolinkurl{InfiniteProducts.lean}, \nolinkurl{ClosedGroups.lean}, \nolinkurl{DiscreteGroups.lean}, and \nolinkurl{Main.lean}.
+  \item \nolinkurl{TruthMines/DiscreteGroupsOfFiniteRankPerturbations} (11 modules, 1,715 lines; tree SHA \nolinkurl{e2e6bce49f48c21da576cefb445737700ca14072}): \nolinkurl{Basic.lean}, \nolinkurl{Renorming.lean}, \nolinkurl{Rank.lean}, \nolinkurl{RankGrowth.lean}, \nolinkurl{ConvergentSequences.lean}, \nolinkurl{BoundedSums.lean}, \nolinkurl{ContainsC0.lean}, \nolinkurl{InfiniteDiscreteGroups.lean}, \nolinkurl{SignChanges.lean}, \nolinkurl{Reflexive.lean}, and \nolinkurl{Main.lean}.
+\end{itemize}
+These packages reuse shared finite-dimensional averaging, moving-projection, Auerbach Euclidean-model, and almost-orthogonal-conjugate infrastructure from \nolinkurl{TruthMines/HereditarilyIndecomposableIsometries} (16 transitive modules, tree SHA \nolinkurl{16548698a7ff99f387010019da8b6335b2128b37}) and \nolinkurl{TruthMines/MazurRotationFiniteRankIsometry} (2 transitive modules, \nolinkurl{InvariantForm.lean} and \nolinkurl{AdjointPairs.lean}, tree SHA \nolinkurl{40c9c2a6b16ad2f4554414402485cd0c130a3e44}), totaling 34 modules in the full transitive import closure of \nolinkurl{NearlyTrivialGroupActions.Main} and \nolinkurl{DiscreteGroupsOfFiniteRankPerturbations.Main}.
+
+\subsection{Exact trust boundary and reproduction}
+
+At commit \nolinkurl{c7719512e8704a555828ff4893abed97ea007acb}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item The full build succeeds cleanly with zero errors via
+\begin{verbatim}
+lake build TruthMines.NearlyTrivialGroupActions.Main
+lake build TruthMines.DiscreteGroupsOfFiniteRankPerturbations.Main
+\end{verbatim}
+  \item Automated compiled-oleans auditing passes on the 16 primary modules via
+\begin{verbatim}
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/NearlyTrivialGroupActions/*.lean \
+  TruthMines/DiscreteGroupsOfFiniteRankPerturbations/*.lean
+\end{verbatim}
+  and likewise passes when all 18 transitive dependency modules in \nolinkurl{HereditarilyIndecomposableIsometries} and \nolinkurl{MazurRotationFiniteRankIsometry} are included (\texttt{34/34 [PASS]}, covering 88 audited compiled theorem records across the 16 primary modules---including 3 auto-generated Lean helper theorems, \nolinkurl{partialProduct.eq_def}, \nolinkurl{Filter.hyperfilter.congr_simp}, and \nolinkurl{signChange.congr_simp}---and 227 audited theorem records across the 34-module transitive closure), confirming zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and zero external proof certificates.
+  \item Explicit \texttt{\#print axioms} checks on 20 principal declarations (including all headline results in Table~\ref{tab:lean-map}) confirm dependence exclusively on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{enumerate}
+
+The formalization uses Mathlib's \texttt{RCLike} class to unify $\K \in \{\R, \C\}$ in a single development. In Lean, $\GL(X)$ is represented by continuous linear equivalences \texttt{X $\simeq$L[$\K$] X}, $\Isom(X)$ by \nolinkurl{isometryGroup} (the subgroup of \texttt{X $\simeq$L[$\K$] X} preserving norms), $c_0(\N, \K)$ by Mathlib's \texttt{C\_0($\N$, $\K$)} (\nolinkurl{ZeroAtInftyContinuousMap}), reflexivity by surjectivity of the canonical map \nolinkurl{NormedSpace.inclusionInDoubleDual}, and the strong operator topology by the product topology on \texttt{X $\to$ X}. The four-way equivalence in Theorem~\ref{thm:c0-characterization} combines \nolinkurl{tfae_not_containsC0} (giving $(1) \Leftrightarrow (2) \Leftrightarrow (3)$) with \nolinkurl{containsC0_iff_exists_infinite_isSOTDiscrete} (giving $(1) \Leftrightarrow (4)$ by classical negation) and \nolinkurl{isSOTClosed_of_isSOTDiscrete} together with \nolinkurl{ActsNearlyTrivially.finite} (giving $(3) \Rightarrow (4)$ directly). In Theorem~\ref{thm:baire-inf-rank}, Lean's hypothesis \texttt{n < moveRank (s n)} automatically encodes finite-rank perturbation because Mathlib's \nolinkurl{Module.finrank} returns $0$ on infinite-dimensional spaces. The expository remarks in Section~\ref{sec:sharpness} and consequences quoting external theorems from~\cite{FerencziRosendal2013} are not formalized.
+
+\needspace{12\baselineskip}
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and verified Lean~4 declarations at commit \nolinkurl{c7719512e8704a555828ff4893abed97ea007acb}. Abbreviations: \texttt{NTGA} = \nolinkurl{NearlyTrivialGroupActions}, \texttt{DGFRP} = \nolinkurl{DiscreteGroupsOfFiniteRankPerturbations}, \texttt{HII} = \nolinkurl{HereditarilyIndecomposableIsometries}, \texttt{MRFI} = \nolinkurl{MazurRotationFiniteRankIsometry}.}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.46\textwidth} @{}}
+\toprule
+\textbf{Paper result} & \textbf{Module} & \textbf{Lean~4 declaration} \\
+\midrule
+Theorem~\ref{thm:uniform-rank} & \nolinkurl{NTGA/Main.lean} & \nolinkurl{exists_isCompl_of_finrank_range_le} \\
+Theorem~\ref{thm:c0-characterization} (1--3) & \nolinkurl{NTGA/Main.lean} & \nolinkurl{tfae_not_containsC0} \\
+Theorem~\ref{thm:c0-characterization} (1 $\Leftrightarrow$ 4, neg.) & \nolinkurl{DGFRP/Main.lean} & \nolinkurl{containsC0_iff_exists_infinite_isSOTDiscrete} \\
+Corollary~\ref{cor:reflexive}(1) & \nolinkurl{NTGA/Main.lean} & \nolinkurl{actsNearlyTrivially_of_reflexive} \\
+Corollary~\ref{cor:reflexive}(2) & \nolinkurl{DGFRP/Main.lean} & \nolinkurl{finite_of_isSOTDiscrete_of_reflexive} \\
+Corollary~\ref{cor:isometry-group} & \nolinkurl{NTGA/Main.lean} & \nolinkurl{isometryGroup_actsNearlyTrivially} \\
+Lemma~\ref{lem:isometric-model} (bounds int.) & \nolinkurl{DGFRP/Renorming.lean} & \nolinkurl{IsBoundedGroup.exists_isometric_model} \\
+Lemma~\ref{lem:auerbach} & \nolinkurl{MRFI/InvariantForm.lean}, \nolinkurl{HII/Averaging.lean} & \nolinkurl{exists_isometryInvariant_form}, \nolinkurl{exists_euclidean_model} \\
+Lemma~\ref{lem:fixed-point} & \nolinkurl{HII/Averaging.lean} & \nolinkurl{exists_fixed_mem_closure_convexHull} \\
+Lemma~\ref{lem:moving-proj} & \nolinkurl{HII/MovingProjection.lean} & \nolinkurl{exists_isMovingProjection}, \nolinkurl{IsMovingProjection.norm_sub_le}, \nolinkurl{norm_apply_le}, \nolinkurl{sub_apply}, \nolinkurl{conj}, \nolinkurl{inner_eq} \\
+Lemma~\ref{lem:moved-fixed} & \nolinkurl{HII/MovedSpace.lean} & \nolinkurl{eq_zero_of_mem_movedSpace_of_fixed}, \nolinkurl{codisjoint_movedSpace_fixedSpace}, \nolinkurl{isClosed_fixedSpace} \\
+Lemma~\ref{lem:trace-averaging} & \nolinkurl{HII/Averaging.lean}, \nolinkurl{HII/MovedSpaceDimension.lean} & \nolinkurl{exists_finrank_le_two_mul_finrank_range}, \nolinkurl{exists_finrank_le_two_mul} \\
+Proposition~\ref{prop:moved-dim} & \nolinkurl{HII/MovedSpaceDimension.lean} & \nolinkurl{exists_le_two_mul_finrank_range} \\
+Lemma~\ref{lem:rank-arith} & \nolinkurl{DGFRP/Rank.lean}, \nolinkurl{NTGA/InfiniteProducts.lean} & \nolinkurl{moveRank_mul_le}, \nolinkurl{range_displacement_le}, \nolinkurl{moveRank_lt_moveRank_mul}, \nolinkurl{moveRank_inv_le} \\
+Proposition~\ref{prop:almost-orth} & \nolinkurl{HII/OrthogonalConjugates.lean} & \nolinkurl{exists_almost_orthogonal_conjugate} \\
+Proposition~\ref{prop:rank-growth} & \nolinkurl{DGFRP/RankGrowth.lean} & \nolinkurl{exists_seq_le_moveRank} \\
+Theorem~\ref{thm:ultrafilter-seq} & \nolinkurl{DGFRP/ConvergentSequences.lean} & \nolinkurl{exists_convergent_sequence} \\
+Lemma~\ref{lem:uf-cluster} & \nolinkurl{DGFRP/BoundedSums.lean} & \nolinkurl{exists_infinite_norm_sub_le} \\
+Proposition~\ref{prop:selection} & \nolinkurl{DGFRP/BoundedSums.lean} & \nolinkurl{exists_almostFixesRanges} \\
+Theorem~\ref{thm:bounded-sums} & \nolinkurl{DGFRP/BoundedSums.lean} & \nolinkurl{AlmostFixesRanges.norm_sum_sub_le} \\
+Corollary~\ref{cor:extractions} & \nolinkurl{DGFRP/BoundedSums.lean} & \nolinkurl{exists_almostFixesRanges_lt_moveRank}, \nolinkurl{exists_norm_sum_sub_le} \\
+Lemma~\ref{lem:partial-prod} & \nolinkurl{NTGA/InfiniteProducts.lean} & \nolinkurl{norm_partialProduct_sub_sum_le}, \nolinkurl{norm_partialProduct_sub_le_of_mem} \\
+Proposition~\ref{prop:inf-prod} & \nolinkurl{NTGA/InfiniteProducts.lean} & \nolinkurl{exists_norm_partialProduct_sub_le}, \nolinkurl{exists_tendsto_partialProduct}, \nolinkurl{continuous_infiniteProduct_apply} \\
+Theorem~\ref{thm:baire-inf-rank} & \nolinkurl{NTGA/InfiniteProducts.lean} & \nolinkurl{exists_tendsto_not_finiteDimensional_range} \\
+Proposition~\ref{prop:dichotomy-glf} & \nolinkurl{NTGA/ClosedGroups.lean} & \nolinkurl{exists_isCompl_or_exists_tendsto} \\
+Lemma~\ref{lem:rosenthal} & \nolinkurl{DGFRP/ContainsC0.lean} & \nolinkurl{exists_injective_sum_le} \\
+Theorem~\ref{thm:bp} & \nolinkurl{DGFRP/ContainsC0.lean} & \nolinkurl{containsC0_of_norm_sum_le} \\
+Corollary~\ref{cor:bp-summable} & \nolinkurl{NTGA/ClosedGroups.lean} & \nolinkurl{summable_of_norm_sum_le} \\
+Proposition~\ref{prop:reflexive-no-c0} & \nolinkurl{DGFRP/Reflexive.lean} & \nolinkurl{not_containsC0_of_reflexive} \\
+Proposition~\ref{prop:sign-changes} & \nolinkurl{DGFRP/SignChanges.lean} & \nolinkurl{ContainsC0.exists_infinite_isSOTDiscrete} \\
+Lemma~\ref{lem:discrete-closed-finite} & \nolinkurl{NTGA/DiscreteGroups.lean} & \nolinkurl{isSOTClosed_of_isSOTDiscrete}, \nolinkurl{ActsNearlyTrivially.finite} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
