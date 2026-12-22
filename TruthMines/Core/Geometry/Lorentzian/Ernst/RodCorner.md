@@ -43,8 +43,9 @@ is linear in the axial vector, which gives the quadratic error by integration.
 
 The in-tree Minkowski example realizes the entire corner input at the
 intersection of the rotation axis and a boost horizon. It uses the existing
-constant Lorentzian metric, the actual flat connection, the rotation and
-boost fields, and their time-zero horizontal slice. Its Weyl functions are
+constant Lorentzian metric and the existing atlas reference connection,
+which here equals the ordinary Fréchet derivative. The rotation and boost
+fields have a time-zero horizontal slice. Its Weyl functions are
 $\rho=uv$, $z=(v^2-u^2)/2$, and its genuine twist is zero. This is a
 satisfiability check, not a substitute for the general local estimate.
 

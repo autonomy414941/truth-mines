@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.Lorentzian.Ernst.IntrinsicRodCorner
 public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonObserver
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import TruthMines.Core.Geometry.Lorentzian.AtlasReference
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.StdBasis
@@ -16,7 +17,7 @@ import Mathlib.Tactic.Ring
 # A regular boost–axis corner in Minkowski spacetime
 
 This example uses the existing smooth Minkowski metric. It constructs the
-flat connection as the Fréchet derivative and uses actual rotation and
+existing atlas reference connection, which here is the Fréchet derivative and uses actual rotation and
 boost Killing fields on the same spacetime. The time-zero slice passes
 through their common fixed point. This checks that the full geometric
 corner interface has a realization, including its Weyl and twist equations;
@@ -46,26 +47,39 @@ private theorem differentiable_section_iff (Y : Field) (p : V) :
   simp only [trivializationAt_model_space_apply]
   exact mdifferentiableAt_iff_differentiableAt
 
-private def flatConnection : CovariantDerivative J V (TangentSpace J : V → Type _) where
-  toFun Y p := fderiv ℝ Y p
-  isCovariantDerivativeOnUniv := by
-    constructor
-    · intro Y Z p hY hZ _
-      exact fderiv_add ((differentiable_section_iff Y p).mp hY)
-        ((differentiable_section_iff Z p).mp hZ)
-    · intro Y f p hY hf _
-      have eq : mvfderiv J f p = fderiv ℝ f p :=
-        (mvfderiv_eq_fderiv (𝕜 := ℝ) (f := f) (x := p)).trans rfl
-      have hf' : DifferentiableAt ℝ f p := mdifferentiableAt_iff_differentiableAt.mp hf
-      have hY' : DifferentiableAt ℝ Y p := (differentiable_section_iff Y p).mp hY
-      apply ContinuousLinearMap.ext
-      intro v
-      have ev : mvfderiv J f p v = fderiv ℝ f p (v : V) := DFunLike.congr_fun eq v
-      change fderiv ℝ (fun q : V => f q • (Y q : V)) p (v : V) =
-        (fun a b : V => a + b) (f p • fderiv ℝ Y p (v : V))
-          (mvfderiv J f p v • (Y p : V))
-      rw [ev]
-      exact DFunLike.congr_fun (fderiv_smul hf' hY') (v : V)
+private abbrev flatConnection : CovariantDerivative J V (TangentSpace J : V → Type _) :=
+  AtlasConnection.chosenFlat
+
+private theorem model_chart_deriv (p : V) :
+    mvfderiv J (OpenPartialHomeomorph.refl V) p = (NormedSpace.fromTangentSpace (𝕜 := ℝ) p).toContinuousLinearMap := by
+  change mvfderiv J (@id V) p = _
+  rw [mvfderiv_eq_fderiv (𝕜 := ℝ),fderiv_id]
+  rfl
+
+/-- On a vector-space manifold the existing torsion-free reference is the
+actual Fréchet derivative. Only the general curved-space reference is
+chosen afresh at each point. -/
+private theorem flatConnection_eq_fderiv (Y : (p : V) → TangentSpace J p) (p : V) :
+    flatConnection Y p = fderiv ℝ Y p := by
+  change AtlasConnection.connectionFromCoefficients (chartAt V p) 0 Y p = _
+  rw [chartAt_self_eq]
+  unfold AtlasConnection.connectionFromCoefficients
+  let Y0 : V → V := fun q => Y q
+  have hv : AtlasConnection.coordinateVelocity (OpenPartialHomeomorph.refl V) Y = Y0 := by
+    funext q
+    unfold AtlasConnection.coordinateVelocity
+    rw [model_chart_deriv]
+    rfl
+  rw [hv,model_chart_deriv,ContinuousLinearMap.inverse_equiv]
+  apply ContinuousLinearMap.ext
+  intro v
+  change (NormedSpace.fromTangentSpace (𝕜 := ℝ) p).symm
+    ((mvfderiv J Y0 p + (0 : TangentSpace J p →L[ℝ] V)) v) = _
+  rw [add_zero]
+  have ev := mvfderiv_eq_fderiv (𝕜 := ℝ) (f := Y0) (x := p)
+  rw [ev]
+  rfl
+
 
 private theorem bracket_eq (X Y : Field) (p : V) :
     VectorField.mlieBracket J X Y p = fderiv ℝ Y p (X p) - fderiv ℝ X p (Y p) := by
@@ -73,11 +87,8 @@ private theorem bracket_eq (X Y : Field) (p : V) :
   change fderivWithin ℝ Y univ p (X p) - fderivWithin ℝ X univ p (Y p) = _
   simp only [fderivWithin_univ]
 
-private theorem flatConnection_torsion : flatConnection.torsion = 0 := by
-  apply flatConnection.torsion_eq_zero_iff.mpr
-  intro p X Y _ _
-  rw [bracket_eq]
-  rfl
+private theorem flatConnection_torsion : flatConnection.torsion = 0 :=
+  AtlasConnection.chosenFlat_torsion
 
 private def HasMinkowskiComponents (g : PseudoRiemannianMetric J V) : Prop :=
   ∀ p u w : V, g.form p u w = -u.1*w.1 + ∑ i : Fin 3, u.2 i*w.2 i
@@ -99,7 +110,7 @@ private theorem flatConnection_compatible (g : PseudoRiemannianMetric J V) (hfla
     ((differentiable_section_iff Z p).mp hZ).hasFDerivAt
   have hD := dY.clm_apply dZ
   change fderiv ℝ (fun q => L (Y q) (Z q)) p (v : V) = _
-  rw [hD.fderiv]
+  rw [hD.fderiv,flatConnection_eq_fderiv Y p,flatConnection_eq_fderiv Z p]
   change g.form p (Y p) (fderiv ℝ Z p v) + g.form p (fderiv ℝ Y p v) (Z p) =
     g.form p (fderiv ℝ Y p v) (Z p) + g.form p (fderiv ℝ Z p v) (Y p)
   rw [g.symmetric p (Y p) (fderiv ℝ Z p v),add_comm]
@@ -158,7 +169,7 @@ private theorem slice_tangent (p d : ℝ × ℝ) : rodSliceTangent (I := J) slic
   rfl
 
 private theorem constant_field_deriv (B : V →L[ℝ] V) (p : V) : flatConnection B p = B :=
-  B.fderiv
+  (flatConnection_eq_fderiv (fun q => B q) p).trans B.fderiv
 
 private theorem linear_killing (g : PseudoRiemannianMetric J V) (hflat : HasMinkowskiComponents g) (B : V →L[ℝ] V)
     (hskew : ∀ p u v : V, g.form p (B u) v + g.form p (B v) u = 0) :
