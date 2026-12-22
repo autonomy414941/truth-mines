@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DegenerateErgoregionKillingExtension.Defs
+public import TruthMines.DegenerateErgoregionKillingExtension.CollarNormalCoords4
 
 /-!
 # Degenerate (`κ = 0`) Rotating Horizon Collar Geometry and `O(R³)` Strict `T`-Null Convexity
