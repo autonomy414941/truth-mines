@@ -3,17 +3,24 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourOrient
 /-!
 # Orientations of four marks with demanded incidences
 
-An edge subset `H` carries four marks, two positive and two negative. A signed unit
-function on `H` whose divergence is the indicator of the positive marks minus the
-indicator of the negative marks exists unless a vertex set closed under `H` contains
-exactly the two positive marks. Demanding that a chosen incident edge leaves a positive
-mark, or enters a negative mark, amounts to deleting that edge and moving the mark to
-its other end. The obstructions are then closed vertex sets of the smaller edge set,
-and they are compared by taking unions, differences and complements.
+An edge subset `H` carries four marks, two positive and two negative. All statements
+assume the parity condition: for every vertex set, the number of edges of `H` leaving it
+has the parity of the number of marks inside. This holds when the marks are exactly the
+vertices of odd degree in `H`. Under this condition a signed unit function on `H` whose
+divergence is the indicator of the positive marks minus the indicator of the negative
+marks exists unless a vertex set closed under `H` contains exactly the two positive
+marks. Demanding that a chosen incident edge leaves a positive mark, or enters a negative
+mark, amounts to deleting that edge and moving the mark to its other end. The
+obstructions are then closed vertex sets of the smaller edge set, and they are compared
+by taking unions, differences and complements.
 
 The main statements are `exists_orientation_pair`, `exists_orientation_demand_pair` and
-`exists_orientation_pairs`: a requirement "one of two incidences agrees" on each pair
-of equal sign can always be met when all four marks are linked in `H`.
+`exists_orientation_pairs`. Under the parity condition, when the marks are linked in `H`,
+a requirement "one of two incidences agrees" can be met on one pair of equal sign, or on
+both pairs, or on one pair together with a single demanded incidence on the other pair
+that does not fail alone (`Fail1`). Two single demanded incidences on opposite pairs can
+fail together although neither fails alone (`Cross2`), and these statements never require
+both.
 -/
 
 set_option autoImplicit false

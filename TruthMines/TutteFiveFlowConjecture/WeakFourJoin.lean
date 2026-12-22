@@ -3,14 +3,15 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourMarks
 /-!
 # The partial matching of an even factor with marked odd components
 
-`exists_join` is the parity subgraph theorem on an edge subset `A`: a vertex function whose
-sum is even on every vertex set closed under `A` is the degree parity of a subset of `A`.
-The proof is by induction on `A` and uncrossing of two closed sets.
+`exists_join` is the parity subgraph theorem on an edge subset `A` of a loopless graph: a
+vertex function whose sum is even on every vertex set closed under `A` is the degree parity
+of a subset of `A`. The proof is by induction on `A` and uncrossing of two closed sets.
 
 `FactorMarks G F Z` says that `Z` contains exactly one vertex of every odd component of the
-even factor `F` and no vertex of an even component. `FactorMarks.exists_matching` then
-gives a set `N ⊆ F` meeting every unmarked vertex once and no mark, so that the complement
-of `F` together with `N` has the local shape of `MarkData`.
+even factor `F` and no vertex of an even component. In a loopless cubic graph,
+`FactorMarks.exists_matching` then gives a set `N ⊆ F` meeting every unmarked vertex once
+and no mark, so that the complement of `F` together with `N` has the local shape of
+`MarkData`.
 -/
 
 set_option autoImplicit false
@@ -262,6 +263,18 @@ theorem FactorMarks.even_closed (fm : FactorMarks G F Z) {W : Finset V} (hW : Cl
     Even (W \ Z).card :=
   even_closed_aux fm.odd fm.inj fm.hit W.card W rfl hW
 
+omit [Fintype V] in
+/-- At a vertex of a loopless cubic graph the edges outside and inside `F` number three. -/
+lemma card_compl_add (hc : IsLooplessCubic G) (F : Finset E) (v : V) :
+    (incidentEdges G v ∩ (Finset.univ \ F)).card + (incidentEdges G v ∩ F).card = 3 := by
+  have h3 := card_incidentEdges_of_isLooplessCubic hc v
+  have h := Finset.card_sdiff_add_card_inter (incidentEdges G v) F
+  have heq : incidentEdges G v ∩ (Finset.univ \ F) = incidentEdges G v \ F := by
+    ext e
+    simp
+  rw [heq]
+  omega
+
 /-- **The partial matching.** With marks as in `FactorMarks`, some `N ⊆ F` meets every
 unmarked vertex once and no mark. The complement of `F` and `N` have the local shape of
 `MarkData`, and no edge of `F` outside `N` joins two marks. -/
@@ -333,16 +346,7 @@ theorem FactorMarks.exists_matching (fm : FactorMarks G F Z) (hc : IsLooplessCub
     rw [hinU v hv]
     have h := Finset.card_sdiff_add_card_inter (incidentEdges G v ∩ F) J
     rwa [Finset.inter_assoc, Finset.inter_eq_right.mpr hJF] at h
-  have hsum : ∀ v, (incidentEdges G v ∩ (Finset.univ \ F)).card +
-      (incidentEdges G v ∩ F).card = 3 := by
-    intro v
-    have h := Finset.card_sdiff_add_card_inter (incidentEdges G v) F
-    rw [card_incidentEdges_of_isLooplessCubic hc] at h
-    have heq : incidentEdges G v ∩ (Finset.univ \ F) = incidentEdges G v \ F := by
-      ext e
-      simp
-    rw [heq]
-    exact h
+  have hsum := card_compl_add hc F
   refine ⟨N, hNF, ⟨?_, ?_, ?_⟩, ?_⟩
   · rw [Finset.disjoint_left]
     intro e he heN

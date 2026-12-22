@@ -6,8 +6,9 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourShores
 
 * `fifteen_le_card`: a cyclically 6-edge-connected loopless cubic graph without a 2-factor
   having at most four odd components has at least fifteen vertices, by Petersen's theorem.
-* `card_internalEdges_lt`: with at least ten vertices, every nonempty set of at most five
-  vertices spans fewer edges than it has vertices.
+* `card_internalEdges_lt`: in a cyclically 6-edge-connected loopless cubic graph with at
+  least ten vertices, every nonempty set of at most five vertices spans fewer edges than it
+  has vertices.
 -/
 
 set_option autoImplicit false
@@ -68,8 +69,9 @@ theorem fifteen_le_card (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnect
   rw [smul_eq_mul] at hmul
   omega
 
-/-- **Small sets span forests.** With at least ten vertices, a nonempty set of at most five
-vertices spans fewer edges than it has vertices. -/
+/-- **Small sets span forests.** In a cyclically 6-edge-connected loopless cubic graph with
+at least ten vertices, a nonempty set of at most five vertices spans fewer edges than it
+has vertices. -/
 theorem card_internalEdges_lt (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeConnected G 6)
     (hn : 10 ≤ Fintype.card V) {S : Finset V} (hne : S.Nonempty) (hS : S.card ≤ 5) :
     (internalEdges G S).card < S.card := by

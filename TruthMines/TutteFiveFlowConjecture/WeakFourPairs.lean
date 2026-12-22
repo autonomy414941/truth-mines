@@ -8,13 +8,18 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourCycle
 Fix an even factor with four odd components and the fewest isolated vertices, and one mark
 on each odd component.
 
-* `Setting.exists_requirement` produces, for a pair of marks, a requirement that is valid
-  and covers the pair. Uniqueness of the path between two isolated marks comes from the
+* `Setting.exists_requirement` produces a requirement that is valid and covers a pair of
+  marks, under two hypotheses on the pair: no edge joins the two marks when one of them is
+  an isolated vertex of the factor, and no single demanded incidence at an attachment of
+  the pair fails alone. Uniqueness of the path between two isolated marks comes from the
   exchange of two paths, and uniqueness of an attachment from the absence of short cycles.
+  `Setting.exists_requirement_good` shows that a pair that is `Apart` meets both
+  hypotheses and needs no single demanded incidence.
 * `Setting.hasMarkChoices_of_apart`, `Setting.hasMarkChoices_of_cherry` and
   `Setting.hasMarkChoices_of_single_circuit` are the three ways in which the mark choices
-  arise from two splits, from one split with two spokes, and from the configuration in
-  which all attachments go to a single circuit.
+  arise: from two splits into pairs that are apart, from one such split in which a mark is
+  joined to both marks of the opposite pair, and from the configuration in which no
+  isolated mark is adjacent to the component of a mark other than one mark on a circuit.
 * `FactorMarks.remark` moves the marks inside their components.
 -/
 
@@ -52,17 +57,6 @@ theorem Base.exists_setting (hb : Base G F) (fm : FactorMarks G F Z) (hZ : Z.car
     ∃ N, Setting G F N Z := by
   obtain ⟨N, -, md, hTT⟩ := fm.exists_matching hb.cubic
   exact ⟨N, hb, fm, hZ, md, hTT⟩
-
-omit [Fintype V] in
-lemma card_compl_add (hc : IsLooplessCubic G) (F : Finset E) (v : V) :
-    (incidentEdges G v ∩ (Finset.univ \ F)).card + (incidentEdges G v ∩ F).card = 3 := by
-  have h3 := card_incidentEdges_of_isLooplessCubic hc v
-  have h := Finset.card_sdiff_add_card_inter (incidentEdges G v) F
-  have heq : incidentEdges G v ∩ (Finset.univ \ F) = incidentEdges G v \ F := by
-    ext e
-    simp
-  rw [heq]
-  omega
 
 omit [Fintype V] in
 lemma notMem_of_isolated {x : V} {e : E} (h0 : (incidentEdges G x ∩ F).card = 0)

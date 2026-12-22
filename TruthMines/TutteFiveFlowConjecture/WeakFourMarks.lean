@@ -11,8 +11,10 @@ of `N` and an odd number of edges of `M`. An orientation of `M ∪ N` whose dive
 assignment in the sense of `MarkedAssignment`.
 
 `MarkData.exists_assignment` realises a given split of the four marks into two pairs
-together with one requirement on each pair, when the marks are linked in `M ∪ N`.
-`MarkData.exists_separated` treats marks that are not linked.
+together with one requirement on each pair, when the marks are linked in `M ∪ N`, each
+requirement is `Valid`, so that a single demanded incidence does not fail alone, and the
+two requirements are not both single demanded incidences. Without the last condition the
+statement is false. `MarkData.exists_separated` treats marks that are not linked.
 -/
 
 set_option autoImplicit false

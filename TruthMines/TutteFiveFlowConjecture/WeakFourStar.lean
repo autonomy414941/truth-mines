@@ -7,7 +7,7 @@ When the four odd components of the even factor are isolated vertices and one of
 adjacent to the other three, the assignment is supported on the factor together with the
 three star edges. The centre and one leaf are positive. A second assignment, reversed on
 the factor, makes a further neighbour of that leaf negative. No four vertices of equal sign
-then span a tree, and the centre has two spokes to marks of the opposite sign.
+then have six boundary edges, and the centre has two spokes to marks of the opposite sign.
 -/
 
 set_option autoImplicit false

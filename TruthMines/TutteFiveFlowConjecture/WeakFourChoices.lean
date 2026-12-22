@@ -4,10 +4,12 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourShores
 /-!
 # Mark choices from requirements that cover all four-vertex shores
 
-A requirement on a pair of marks `Covers` the pair when every position of the
+A requirement on a pair of marks `Covers` the pair when no edge joins the two marks if
+one of them meets three edges of `M`, and every path or attachment position of the
 classification of four-vertex shores on that pair is the one named by the requirement.
-`MarkData.exists_avoiding` realises a split whose two requirements are valid and cover
-their pairs by a marked signed assignment without monochromatic four-vertex shores.
+`MarkData.exists_avoiding` realises a split of linked marks whose two requirements are
+valid, cover their pairs and are not both single demanded incidences, by a marked signed
+assignment without monochromatic four-vertex shores.
 
 Two such splits, or one such split together with a mark joined to both marks of the
 opposite pair, give `HasMarkChoices`. Marks that are not linked in `M ∪ N` give it
@@ -104,9 +106,9 @@ lemma Split.cross (hs : Split Z a a' b b') : Split Z a b a' b' where
   bb' := hs.a'b'
 
 /-- **A split without four-vertex shores.** A split of linked marks whose two requirements
-are valid and cover their pairs is the sign pattern of a marked signed assignment,
-supported exactly on `M ∪ N`, in which no four vertices of the same sign have six
-boundary edges. -/
+are valid, cover their pairs and are not both single demanded incidences is the sign
+pattern of a marked signed assignment, supported exactly on `M ∪ N`, in which no four
+vertices of the same sign have six boundary edges. -/
 theorem MarkData.exists_avoiding (md : MarkData G M N Z) (hc : IsLooplessCubic G)
     (hTT : ∀ e, e ∉ M ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z)) (hs : Split Z a a' b b')
     (hconn : ∀ u ∈ Z, ∀ v ∈ Z, Linked G (M ∪ N) u v) (ρ₁ ρ₂ : Requirement V E)
@@ -192,7 +194,8 @@ private lemma card_common (hs : Split Z a a' b b') {B C : Finset V} (p₁ : a �
     omega
 
 /-- **Two splits.** Two different splits of the marks, each with valid requirements
-covering its pairs, give the mark choices of the cut reduction. -/
+covering its pairs that are not both single demanded incidences, give the mark choices of
+the cut reduction. -/
 theorem MarkData.hasMarkChoices_of_two_splits (md : MarkData G M N Z)
     (hc : IsLooplessCubic G) (hTT : ∀ e, e ∉ M ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z))
     (hs : Split Z a a' b b') {ρ₁ ρ₂ σ₁ σ₂ : Requirement V E}
@@ -213,9 +216,9 @@ theorem MarkData.hasMarkChoices_of_two_splits (md : MarkData G M N Z)
   · obtain ⟨B, f, hm, U, hp, hn, hzero⟩ := md.exists_separated hc.1 hs.card hconn
     exact ⟨B, Z, f, hm, Or.inl ⟨U, hp, hn, hzero⟩⟩
 
-/-- **One split and two spokes.** A split with valid requirements covering its pairs, in
-which one mark is joined by two edges to the marks of the opposite pair, gives the mark
-choices of the cut reduction. -/
+/-- **One split and two spokes.** A split with valid requirements covering its pairs that
+are not both single demanded incidences, in which one mark is joined by two edges to the
+marks of the opposite pair, gives the mark choices of the cut reduction. -/
 theorem MarkData.hasMarkChoices_of_spokes (md : MarkData G M N Z)
     (hc : IsLooplessCubic G) (hTT : ∀ e, e ∉ M ∪ N → ¬ (G.src e ∈ Z ∧ G.dst e ∈ Z))
     (hs : Split Z a a' b b') {ρ₁ ρ₂ : Requirement V E}

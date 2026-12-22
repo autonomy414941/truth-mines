@@ -107,9 +107,11 @@ component.
 
 1. A [parity subgraph argument](WeakFourJoin.lean) gives a matching
    $N\subseteq F$ along the circuits that misses exactly the marks. Let $M$ be
-   the complement of $F$. [Hakimi's orientation theorem](WeakFourOrient.lean)
+   the complement of $F$. The marks are the vertices of odd degree in
+   $M\cup N$. [Hakimi's orientation theorem](WeakFourOrient.lean) therefore
    orients $M\cup N$ with divergence $\pm1$ at the marks, two of each sign,
-   and zero elsewhere. Reversing $N$ gives
+   and zero elsewhere, unless a vertex set closed under $M\cup N$ contains
+   exactly the two positive marks. Reversing $N$ gives
    [a signed unit function](WeakFourMarks.lean) with divergence a sign at
    the marks and twice a sign elsewhere.
 2. By the [balanced valuation criterion](HakimiSignBalance.lean), without a
@@ -150,10 +152,11 @@ component.
    or the attachment, of the pair is unique. Take two paths of length three
    as in the path position between the same two isolated marks. If they
    share an edge they coincide, because an unmarked vertex meets one edge of
-   $M$, one of $N$ and one of $F\setminus N$. Otherwise their middle edges
-   are different edges of $F$, and [an exchange](WeakFourExchange.lean)
-   gives an even factor with fewer isolated vertices and at most four odd
-   components, against the choice of $F$. Petersen's theorem gives at least
+   $M$, one of $N$ and one of $F\setminus N$. Otherwise their six edges are
+   distinct, the two middle ones in $F$, and
+   [an exchange](WeakFourExchange.lean) gives an even factor with fewer
+   isolated vertices and at most four odd components, against the choice of
+   $F$. Petersen's theorem gives at least
    fifteen vertices, so
    [five or fewer vertices span a forest](WeakFourGirth.lean), which makes
    the attachment unique. Call a [pair](WeakFourPairs.lean) of marks apart
@@ -177,10 +180,11 @@ component.
    * No edge, and two isolated marks adjacent to the odd circuits of two
      different marks: there is a 2-factor with at most four odd circuits.
    * No edge, and two isolated marks adjacent to the odd circuit of the same
-     mark $z$: pair $z$ with another mark. Such a pair may be adjacent or
-     need a single demand. Either obstruction arises for
-     [at most one](WeakFourBlocked.lean) of the three partners, and the
-     opposite pair is apart, which leaves two splits.
+     mark $z$: pair $z$ with another mark. Such a pair may be adjacent, or
+     its single demand may fail alone. Either obstruction arises for
+     [at most one](WeakFourBlocked.lean) of the three partners. A single
+     demand that does not fail is allowed, and the opposite pair is apart,
+     which leaves two splits.
    * In the remaining case the marks on circuits are moved away from the
      isolated marks, and all pairs are apart.
 

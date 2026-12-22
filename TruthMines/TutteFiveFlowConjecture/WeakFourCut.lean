@@ -3,9 +3,10 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourIntersection
 /-!
 # Reduction of the weak oddness four case to local sign choices
 
-`fiveFlow_of_mark_choices` derives a nowhere-zero 5-flow from `HasMarkChoices`, which
-only mentions signed unit assignments, the four marks and local obstructions. The
-construction of these choices from an even factor is in `WeakOddnessFourFiveFlow`.
+In a loopless cubic cyclically 6-edge-connected graph, `fiveFlow_of_mark_choices` derives
+a nowhere-zero 5-flow from `HasMarkChoices`, which only mentions signed unit assignments,
+the four marks and local obstructions. The construction of these choices from an even
+factor is in `WeakOddnessFourFiveFlow`.
 -/
 
 set_option autoImplicit false

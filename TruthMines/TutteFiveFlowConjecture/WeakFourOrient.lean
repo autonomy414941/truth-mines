@@ -4,10 +4,10 @@ import TruthMines.TutteFiveFlowConjecture.HubClawBipartiteCut
 # Unit orientations of an edge subset with prescribed divergence
 
 For an edge subset `H` of a finite oriented multigraph and an integer target on the
-vertices, a signed unit function supported on `H` with that divergence exists as soon as
-the target has the parity of the `H`-boundary on every vertex set and is bounded by the
-size of that boundary. This is Hakimi's orientation theorem. The proof removes one edge
-at a time and uncrosses two tight sets.
+vertices, a signed unit function supported on `H` with that divergence exists as soon as,
+on every vertex set, the sum of the target has the parity of the number of edges of `H`
+leaving the set and is bounded in absolute value by that number. This is Hakimi's
+orientation theorem. The proof removes one edge at a time and uncrosses two tight sets.
 -/
 
 set_option autoImplicit false

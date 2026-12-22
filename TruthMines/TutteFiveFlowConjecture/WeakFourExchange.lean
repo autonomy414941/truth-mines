@@ -4,11 +4,13 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourShores
 /-!
 # Two exchanges on a marked even factor
 
-Let `Z` mark the odd components of an even factor `F` as in `FactorMarks`.
+Let `Z` mark the odd components of an even factor `F` of a loopless cubic graph as in
+`FactorMarks`.
 
 * `FactorMarks.exchange`: two isolated vertices of `F` joined by two paths of length three
-  with different middle edges in `F` give an even factor with fewer isolated vertices and
-  at most `Z.card` odd components.
+  whose middle edges are different edges of `F`, and whose end edges differ at both
+  isolated vertices, give an even factor with fewer isolated vertices and at most `Z.card`
+  odd components.
 * `FactorMarks.hasOddnessLe_of_two_edges`: if the four marks are matched by two edges
   outside `F`, the graph has a 2-factor with at most four odd components.
 -/
@@ -148,9 +150,9 @@ private lemma degree_exchange (hloop : ∀ e : E, G.src e ≠ G.dst e)
   omega
 
 /-- **Exchange.** Two isolated vertices of the factor joined by two paths of length three
-whose middle edges are different edges of the factor: replacing the two middle edges by the
-four end edges gives an even factor with fewer isolated vertices and no more odd
-components than marks. -/
+whose middle edges are different edges of the factor and whose end edges differ at both
+isolated vertices: replacing the two middle edges by the four end edges gives an even
+factor with fewer isolated vertices and no more odd components than marks. -/
 theorem FactorMarks.exchange (fm : FactorMarks G F Z) (hc : IsLooplessCubic G)
     {x y u₁ v₁ u₂ v₂ : V} {e₁ e₁' e₂ e₂' t₁ t₂ : E}
     (hx : (incidentEdges G x ∩ F).card = 0) (hy : (incidentEdges G y ∩ F).card = 0)

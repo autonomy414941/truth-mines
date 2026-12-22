@@ -6,12 +6,12 @@ import TruthMines.TutteFiveFlowConjecture.WeakFourExchange
 
 * `SmallForests` records that sets of at most five vertices span forests. It excludes
   parallel edges, triangles, squares and pentagons.
-* `exists_successor` turns a circulation on an even factor into a successor map along its
-  circuits.
-* `Successor.exists_avoids` and `Successor.exists_avoids_pair` choose, on a circuit of the
-  factor, a vertex such that neither it nor its two neighbours on the circuit is adjacent
-  to a given isolated vertex, respectively to either of two adjacent isolated vertices. The
-  second statement needs the circuit to be odd.
+* `exists_successor` turns a circulation on an even factor of a loopless graph into a
+  successor map along its circuits.
+* Under `SmallForests`, `Successor.exists_avoids` and `Successor.exists_avoids_pair`
+  choose, on a circuit of the factor, a vertex such that neither it nor its two neighbours
+  on the circuit is adjacent to a given isolated vertex, respectively to either of two
+  adjacent isolated vertices. The second statement needs the circuit to be odd.
 -/
 
 set_option autoImplicit false
