@@ -73,6 +73,21 @@ defect cascade `a_N(L; β) = log Z_N(L, 2L, 2L, 2L; β) - (1 / 2) log Z_N([2L]�
      `3 |Λ_c|` even intra-pair longitudinal plaquettes of `reconstructPeriodicAxisUnitBallCfg`,
      yielding exact plaquette defect `2 ‖u e‖²` and an unconditional all-`V`, all-`β ≥ 0` product
      sub-Gaussian ceiling on `periodicAxisCoarseWeight su2GeodesicMidpoint`.
+7. **Stepwise Octave-by-Octave Telescoping UV-to-IR Rényi-2 Defect Chain & All-Octave Uniform
+   Doubly-Exponential Wrapping Sum**:
+   - `powTwoWeightDefect`, `powTwoWeightDefect_succ_le_of_oneOctaveGoodEventSandwich`,
+     `powTwoWeightDefect_succ_le_of_oneOctaveAllConfigSandwich`,
+     `singleTorusPartitionDefect_iterOctave_le_of_stepwiseTelescopingChain`, and
+     `singleTorusPartitionDefect_su2_macroscopic_cascade_of_stepwiseTelescopingChain`: keeps all
+     non-wrapping interactions of range `< 2^m b₀` inside the scale-`m` local effective weight with
+     zero non-wrapping error accumulation, pairing small-field Peierls events at weak-coupling UV
+     octaves (`m ≥ K_IR`) with all-configuration (`G = Set.univ, η = 0`) contraction at
+     `S² ⊂ B³(0, 1)` crossover-to-strong octaves (`m < K_IR`).
+   - `sum_stepwiseWrapping_base14_quarter_le` & `modifiedBesselRatio_su2_le_on_one_half_base14`:
+     proves uniformly across **all** `K : ℕ` (`K → ∞`) that the doubly-exponential wrapping sum
+     `∑_{m < K} 16 (2^m · 14)⁴ (1 / 4)^{2^m · 14} ≤ 23 / 10000 = 0.0023` and the strong-coupling
+     Bessel re-entry defect across `β_IR ∈ (0, 1 / 2]` satisfies `≤ 1 / 100000`, consuming `< 24%`
+     of the `1 / 100` critical single-torus cascade threshold.
 -/
 
 @[expose] public section
@@ -1721,5 +1736,609 @@ theorem periodicAxisCoarseWeight_su2GeodesicMidpoint_le_subGaussian_pow
     exact integral_mono_ae hB_int hg_int hae_le
   · rw [integral_undef hB_int]
     exact pow_nonneg (integral_nonneg fun _ => (Real.exp_pos _).le) _
+
+
+/-! ## Section 7: Stepwise Octave-by-Octave Telescoping UV-to-IR Rényi-2 Defect Chain & Uniform Doubly-Exponential Wrapping Sum -/
+
+private theorem IsBalancedRGWeight.integral_pos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {c C : ℝ} {W : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N L → ℝ}
+    (hW : IsBalancedRGWeight N L c C W) :
+    0 < ∫ U, W U ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L) := by
+  have huniv :
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L).real Set.univ = 1 := by
+    simp [Measure.real, measure_univ]
+  have hc_int :
+      (∫ _U, c ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L)) = c := by
+    rw [integral_const, huniv, one_smul]
+  exact lt_of_lt_of_le hW.hc_pos
+    (hc_int ▸ integral_mono (integrable_const c) hW.integrable hW.hlo)
+
+/-- Generalized single-torus Rényi-2 log-ratio defect of any effective weight pair `(W_half, W_iso)`
+at intermediate dyadic octave `m : ℕ` above coarse base scale `b₀` (`L_m = 2^m * b₀`):
+`log (∫ W_half) - (1 / 2) log (∫ W_iso)`. -/
+noncomputable def powTwoWeightDefect (N b₀ m : ℕ) [NeZero b₀]
+    (W_half : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (halfTorusDim b₀)) → ℝ)
+    (W_iso : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (isoDoubleTorusDim b₀)) → ℝ) : ℝ :=
+  Real.log (∫ V, W_half V
+    ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+      (powTwoTorusDim m (halfTorusDim b₀)))) -
+  (1 / 2 : ℝ) * Real.log (∫ V, W_iso V
+    ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+      (powTwoTorusDim m (isoDoubleTorusDim b₀))))
+
+theorem powTwoWeightDefect_boltzmannWeight_eq
+    (N b₀ K : ℕ) [NeZero b₀] (β : ℝ) :
+    powTwoWeightDefect N b₀ K
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β) =
+    singleTorusPartitionDefect N (2 ^ K * b₀) β := by
+  unfold powTwoWeightDefect singleTorusPartitionDefect
+  rw [← partitionFunction_congr_local N (powTwoTorusDim_halfTorusDim K b₀) β,
+    ← partitionFunction_congr_local N (powTwoTorusDim_isoDoubleTorusDim K b₀) β,
+    partitionFunction_eq_core, partitionFunction_eq_core]
+  rfl
+
+/-- **1-Octave (`2^(m+1) b₀ → 2^m b₀`) Weight-to-Weight Stepwise Good-Event + Peierls Defect Bound**:
+Keeps all non-wrapping multi-plaquette / quartic / chair / double-trace effective interactions of
+range `< 2^m b₀` inside `(W_coarse_half, W_coarse_iso)` with **zero** non-wrapping approximation
+error, paying only the single-octave circumference-`2^m b₀` wrapping error `ε_wrap` and scale-`m`
+bad-event probabilities `η_half, η_iso < 1`:
+`D(m + 1) ≤ D(m) + 16 * (2^m b₀)⁴ * ε_wrap - log(1 - η_half) - (1 / 2) log(1 - η_iso)`. -/
+theorem powTwoWeightDefect_succ_le_of_oneOctaveGoodEventSandwich
+    {N : ℕ} (φ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N →
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N)
+    (hφ : Measurable φ)
+    (hconj : ∀ g Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N,
+      φ (g * Ξ * g⁻¹) = g * φ Ξ * g⁻¹)
+    (b₀ m : ℕ) [NeZero b₀]
+    {c_fh C_fh c_fi C_fi c_ch C_ch c_ci C_ci : ℝ}
+    {W_fine_half : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim (m + 1) (halfTorusDim b₀)) → ℝ}
+    {W_fine_iso : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim (m + 1) (isoDoubleTorusDim b₀)) → ℝ}
+    {W_coarse_half : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (halfTorusDim b₀)) → ℝ}
+    {W_coarse_iso : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (isoDoubleTorusDim b₀)) → ℝ}
+    (hfh : IsBalancedRGWeight N (powTwoTorusDim (m + 1) (halfTorusDim b₀)) c_fh C_fh W_fine_half)
+    (hfi : IsBalancedRGWeight N (powTwoTorusDim (m + 1) (isoDoubleTorusDim b₀)) c_fi C_fi W_fine_iso)
+    (hch : IsBalancedRGWeight N (powTwoTorusDim m (halfTorusDim b₀)) c_ch C_ch W_coarse_half)
+    (hci : IsBalancedRGWeight N (powTwoTorusDim m (isoDoubleTorusDim b₀)) c_ci C_ci W_coarse_iso)
+    {G_half : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (halfTorusDim b₀)))}
+    {G_iso : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (isoDoubleTorusDim b₀)))}
+    (hG_half : MeasurableSet G_half) (hG_iso : MeasurableSet G_iso)
+    {f_bulk ε_wrap η_half η_iso : ℝ}
+    (hη_half_lt : η_half < 1) (hη_iso_lt : η_iso < 1)
+    (hwrap_half : ∀ V ∈ G_half,
+      fourAxisOctaveWeight φ (powTwoTorusDim m (halfTorusDim b₀)) W_fine_half V ≤
+        Real.exp ((8 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk + ε_wrap)) * W_coarse_half V)
+    (hwrap_iso : ∀ V ∈ G_iso,
+      Real.exp ((16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk - ε_wrap)) * W_coarse_iso V ≤
+        fourAxisOctaveWeight φ (powTwoTorusDim m (isoDoubleTorusDim b₀)) W_fine_iso V)
+    (hbad_half :
+      (∫ V in G_halfᶜ,
+        fourAxisOctaveWeight φ (powTwoTorusDim m (halfTorusDim b₀)) W_fine_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim m (halfTorusDim b₀)))) ≤
+      η_half * ∫ U, W_fine_half U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim (m + 1) (halfTorusDim b₀))))
+    (hbad_iso :
+      (∫ V in G_isoᶜ, W_coarse_iso V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim m (isoDoubleTorusDim b₀)))) ≤
+      η_iso * ∫ V, W_coarse_iso V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim m (isoDoubleTorusDim b₀)))) :
+    powTwoWeightDefect N b₀ (m + 1) W_fine_half W_fine_iso ≤
+      powTwoWeightDefect N b₀ m W_coarse_half W_coarse_iso +
+        16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4 * ε_wrap -
+        Real.log (1 - η_half) - (1 / 2 : ℝ) * Real.log (1 - η_iso) := by
+  unfold powTwoWeightDefect
+  let L_h := powTwoTorusDim m (halfTorusDim b₀)
+  let L_i := powTwoTorusDim m (isoDoubleTorusDim b₀)
+  rcases isBalancedRGWeight_and_integral_fourAxisOctaveWeight φ hφ hconj L_h hfh with
+    ⟨hOct_h, hInt_h⟩
+  rcases isBalancedRGWeight_and_integral_fourAxisOctaveWeight φ hφ hconj L_i hfi with
+    ⟨hOct_i, hInt_i⟩
+  have h1m_h : 0 < 1 - η_half := by linarith
+  have h1m_i : 0 < 1 - η_iso := by linarith
+  have hIfh_pos : 0 < ∫ U, W_fine_half U
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+        (powTwoTorusDim (m + 1) (halfTorusDim b₀))) := hfh.integral_pos
+  have hIfi_pos : 0 < ∫ U, W_fine_iso U
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+        (powTwoTorusDim (m + 1) (isoDoubleTorusDim b₀))) := hfi.integral_pos
+  have hIch_pos : 0 < ∫ V, W_coarse_half V
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h) := hch.integral_pos
+  have hIci_pos : 0 < ∫ V, W_coarse_iso V
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i) := hci.integral_pos
+  have hch_nn : ∀ V, 0 ≤ W_coarse_half V :=
+    fun V => le_of_lt (lt_of_lt_of_le hch.hc_pos (hch.hlo V))
+  have hOct_i_nn : ∀ V, 0 ≤ fourAxisOctaveWeight φ L_i W_fine_iso V :=
+    fun V => le_of_lt (lt_of_lt_of_le hOct_i.hc_pos (hOct_i.hlo V))
+  let Eh : ℝ := Real.exp ((8 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk + ε_wrap))
+  let Ei : ℝ := Real.exp ((16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk - ε_wrap))
+  have hGh_le :
+      (∫ V in G_half, fourAxisOctaveWeight φ L_h W_fine_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h)) ≤
+      Eh * ∫ V, W_coarse_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h) := by
+    calc
+      (∫ V in G_half, fourAxisOctaveWeight φ L_h W_fine_half V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h)) ≤
+          ∫ V in G_half, Eh * W_coarse_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h) :=
+        setIntegral_mono_on hOct_h.integrable.integrableOn
+          (hch.integrable.const_mul Eh).integrableOn hG_half hwrap_half
+      _ = Eh * ∫ V in G_half, W_coarse_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h) :=
+        integral_const_mul Eh _
+      _ ≤ Eh * ∫ V, W_coarse_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h) :=
+        mul_le_mul_of_nonneg_left
+          (setIntegral_le_integral hch.integrable (Filter.Eventually.of_forall hch_nn))
+          (Real.exp_pos _).le
+  have hhalf_split :
+      (1 - η_half) * (∫ U, W_fine_half U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim (m + 1) (halfTorusDim b₀)))) ≤
+      Eh * ∫ V, W_coarse_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h) := by
+    have hsp := integral_add_compl hG_half hOct_h.integrable
+    rw [← hInt_h] at hsp
+    change (∫ V in G_half, fourAxisOctaveWeight φ L_h W_fine_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h)) +
+      (∫ V in G_halfᶜ, fourAxisOctaveWeight φ L_h W_fine_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h)) =
+      (∫ U, W_fine_half U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim (m + 1) (halfTorusDim b₀)))) at hsp
+    have hbad_h' : (∫ V in G_halfᶜ, fourAxisOctaveWeight φ L_h W_fine_half V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h)) ≤
+      η_half * ∫ U, W_fine_half U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim (m + 1) (halfTorusDim b₀))) := hbad_half
+    linarith [hGh_le, hbad_h']
+  have hGi_ge :
+      (1 - η_iso) * (∫ V, W_coarse_iso V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i)) ≤
+      ∫ V in G_iso, W_coarse_iso V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i) := by
+    have hsp := integral_add_compl hG_iso hci.integrable
+    linarith [hbad_iso]
+  have hiso_ge :
+      Ei * ((1 - η_iso) * (∫ V, W_coarse_iso V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i))) ≤
+      ∫ U, W_fine_iso U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim (m + 1) (isoDoubleTorusDim b₀))) := by
+    calc
+      Ei * ((1 - η_iso) * (∫ V, W_coarse_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i))) ≤
+          Ei * ∫ V in G_iso, W_coarse_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i) :=
+        mul_le_mul_of_nonneg_left hGi_ge (Real.exp_pos _).le
+      _ = ∫ V in G_iso, Ei * W_coarse_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i) :=
+        (integral_const_mul Ei _).symm
+      _ ≤ ∫ V in G_iso, fourAxisOctaveWeight φ L_i W_fine_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i) :=
+        setIntegral_mono_on (hci.integrable.const_mul Ei).integrableOn
+          hOct_i.integrable.integrableOn hG_iso hwrap_iso
+      _ ≤ ∫ V, fourAxisOctaveWeight φ L_i W_fine_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i) :=
+        setIntegral_le_integral hOct_i.integrable (Filter.Eventually.of_forall hOct_i_nn)
+      _ = _ := hInt_i.symm
+  have hlog_h :
+      Real.log (1 - η_half) +
+        Real.log (∫ U, W_fine_half U
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+            (powTwoTorusDim (m + 1) (halfTorusDim b₀)))) ≤
+      (8 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk + ε_wrap) +
+        Real.log (∫ V, W_coarse_half V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h)) := by
+    calc
+      Real.log (1 - η_half) +
+          Real.log (∫ U, W_fine_half U
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+              (powTwoTorusDim (m + 1) (halfTorusDim b₀)))) =
+          Real.log ((1 - η_half) * ∫ U, W_fine_half U
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+              (powTwoTorusDim (m + 1) (halfTorusDim b₀)))) :=
+        (Real.log_mul (ne_of_gt h1m_h) (ne_of_gt hIfh_pos)).symm
+      _ ≤ Real.log (Eh * ∫ V, W_coarse_half V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_h)) :=
+        Real.log_le_log (mul_pos h1m_h hIfh_pos) hhalf_split
+      _ = _ := by
+        dsimp only [Eh]
+        rw [Real.log_mul (ne_of_gt (Real.exp_pos _)) (ne_of_gt hIch_pos), Real.log_exp]
+  have hlog_i :
+      (16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk - ε_wrap) + Real.log (1 - η_iso) +
+        Real.log (∫ V, W_coarse_iso V
+          ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i)) ≤
+      Real.log (∫ U, W_fine_iso U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim (m + 1) (isoDoubleTorusDim b₀)))) := by
+    calc
+      (16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk - ε_wrap) + Real.log (1 - η_iso) +
+          Real.log (∫ V, W_coarse_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i)) =
+          Real.log (Ei * ((1 - η_iso) * ∫ V, W_coarse_iso V
+            ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N L_i))) := by
+        dsimp only [Ei]
+        rw [Real.log_mul (ne_of_gt (Real.exp_pos _)) (ne_of_gt (mul_pos h1m_i hIci_pos)),
+          Real.log_exp, Real.log_mul (ne_of_gt h1m_i) (ne_of_gt hIci_pos), add_assoc]
+      _ ≤ _ :=
+        Real.log_le_log (mul_pos (Real.exp_pos _) (mul_pos h1m_i hIci_pos)) hiso_ge
+  linarith
+
+/-- **All-Configuration (`η = 0`, `G = Set.univ`) 1-Octave Stepwise Wrapping Specialization**
+(for the `S² ⊂ B³(0, 1)` rotational crossover-to-strong octaves where wrapping contracts across all
+coarse fields `V` without Peierls excision). -/
+theorem powTwoWeightDefect_succ_le_of_oneOctaveAllConfigSandwich
+    {N : ℕ} (φ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N →
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N)
+    (hφ : Measurable φ)
+    (hconj : ∀ g Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N,
+      φ (g * Ξ * g⁻¹) = g * φ Ξ * g⁻¹)
+    (b₀ m : ℕ) [NeZero b₀]
+    {c_fh C_fh c_fi C_fi c_ch C_ch c_ci C_ci : ℝ}
+    {W_fine_half : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim (m + 1) (halfTorusDim b₀)) → ℝ}
+    {W_fine_iso : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim (m + 1) (isoDoubleTorusDim b₀)) → ℝ}
+    {W_coarse_half : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (halfTorusDim b₀)) → ℝ}
+    {W_coarse_iso : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (isoDoubleTorusDim b₀)) → ℝ}
+    (hfh : IsBalancedRGWeight N (powTwoTorusDim (m + 1) (halfTorusDim b₀)) c_fh C_fh W_fine_half)
+    (hfi : IsBalancedRGWeight N (powTwoTorusDim (m + 1) (isoDoubleTorusDim b₀)) c_fi C_fi W_fine_iso)
+    (hch : IsBalancedRGWeight N (powTwoTorusDim m (halfTorusDim b₀)) c_ch C_ch W_coarse_half)
+    (hci : IsBalancedRGWeight N (powTwoTorusDim m (isoDoubleTorusDim b₀)) c_ci C_ci W_coarse_iso)
+    {f_bulk ε_wrap : ℝ}
+    (hwrap_half : ∀ V,
+      fourAxisOctaveWeight φ (powTwoTorusDim m (halfTorusDim b₀)) W_fine_half V ≤
+        Real.exp ((8 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk + ε_wrap)) * W_coarse_half V)
+    (hwrap_iso : ∀ V,
+      Real.exp ((16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk - ε_wrap)) * W_coarse_iso V ≤
+        fourAxisOctaveWeight φ (powTwoTorusDim m (isoDoubleTorusDim b₀)) W_fine_iso V) :
+    powTwoWeightDefect N b₀ (m + 1) W_fine_half W_fine_iso ≤
+      powTwoWeightDefect N b₀ m W_coarse_half W_coarse_iso +
+        16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4 * ε_wrap := by
+  have h := powTwoWeightDefect_succ_le_of_oneOctaveGoodEventSandwich φ hφ hconj b₀ m
+    hfh hfi hch hci MeasurableSet.univ MeasurableSet.univ
+    (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 1)
+    (fun V _ => hwrap_half V) (fun V _ => hwrap_iso V)
+    (by simp) (by simp)
+  simpa using h
+
+/-- **Full `K`-Octave Stepwise Telescoping UV-to-IR Single-Torus Defect Theorem**:
+Given any `K`-octave sequence of local non-wrapping effective weight pairs `(W_half m, W_iso m)` at
+intermediate scales `L_m = 2^m * b₀` (`m = 0, …, K`) starting from the fine Wilson Boltzmann weight
+`(W_half K, W_iso K) = (boltzmannWeight β, boltzmannWeight β)` at UV scale `2^K * b₀` and running
+down to the confined IR effective weight `(W_half 0, W_iso 0)` at base scale `b₀`
+(`powTwoWeightDefect N b₀ 0 (W_half 0) (W_iso 0) ≤ a_IR`), where each octave `m < K` satisfies the
+1-octave good-event/all-configuration sandwich with `(f_bulk m, ε_wrap m, η_half m, η_iso m)`
+(choosing `G = Set.univ, η = 0` at IR/crossover octaves and small-field Peierls events at UV
+octaves),
+`a_N(2^K b₀; β) ≤ a_IR + ∑_{m < K} (16 (2^m b₀)⁴ ε_wrap(m) - log(1 - η_half(m)) - (1/2) log(1 - η_iso(m)))`. -/
+theorem singleTorusPartitionDefect_iterOctave_le_of_stepwiseTelescopingChain
+    {N : ℕ} (φ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N →
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N)
+    (hφ : Measurable φ)
+    (hconj : ∀ g Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN N,
+      φ (g * Ξ * g⁻¹) = g * φ Ξ * g⁻¹)
+    (K b₀ : ℕ) [NeZero b₀] (β : ℝ)
+    (c_h C_h c_i C_i : ℕ → ℝ)
+    (W_half : ∀ m : ℕ, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (halfTorusDim b₀)) → ℝ)
+    (W_iso : ∀ m : ℕ, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (isoDoubleTorusDim b₀)) → ℝ)
+    (hWh : ∀ m ≤ K, IsBalancedRGWeight N (powTwoTorusDim m (halfTorusDim b₀)) (c_h m) (C_h m) (W_half m))
+    (hWi : ∀ m ≤ K, IsBalancedRGWeight N (powTwoTorusDim m (isoDoubleTorusDim b₀)) (c_i m) (C_i m) (W_iso m))
+    (htop_half : W_half K = _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+    (htop_iso : W_iso K = _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+    (G_half : ∀ m : ℕ, Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (halfTorusDim b₀))))
+    (G_iso : ∀ m : ℕ, Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig N
+      (powTwoTorusDim m (isoDoubleTorusDim b₀))))
+    (hG_half : ∀ m < K, MeasurableSet (G_half m))
+    (hG_iso : ∀ m < K, MeasurableSet (G_iso m))
+    (f_bulk ε_wrap η_half η_iso : ℕ → ℝ)
+    (hη_half_lt : ∀ m < K, η_half m < 1)
+    (hη_iso_lt : ∀ m < K, η_iso m < 1)
+    (hwrap_half : ∀ m < K, ∀ V ∈ G_half m,
+      fourAxisOctaveWeight φ (powTwoTorusDim m (halfTorusDim b₀)) (W_half (m + 1)) V ≤
+        Real.exp ((8 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk m + ε_wrap m)) * W_half m V)
+    (hwrap_iso : ∀ m < K, ∀ V ∈ G_iso m,
+      Real.exp ((16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4) * (f_bulk m - ε_wrap m)) * W_iso m V ≤
+        fourAxisOctaveWeight φ (powTwoTorusDim m (isoDoubleTorusDim b₀)) (W_iso (m + 1)) V)
+    (hbad_half : ∀ m < K,
+      (∫ V in (G_half m)ᶜ,
+        fourAxisOctaveWeight φ (powTwoTorusDim m (halfTorusDim b₀)) (W_half (m + 1)) V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim m (halfTorusDim b₀)))) ≤
+      η_half m * ∫ U, W_half (m + 1) U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim (m + 1) (halfTorusDim b₀))))
+    (hbad_iso : ∀ m < K,
+      (∫ V in (G_iso m)ᶜ, W_iso m V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim m (isoDoubleTorusDim b₀)))) ≤
+      η_iso m * ∫ V, W_iso m V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar N
+          (powTwoTorusDim m (isoDoubleTorusDim b₀))))
+    {a_IR : ℝ}
+    (hIR : powTwoWeightDefect N b₀ 0 (W_half 0) (W_iso 0) ≤ a_IR) :
+    singleTorusPartitionDefect N (2 ^ K * b₀) β ≤
+      a_IR + ∑ m ∈ Finset.range K,
+        (16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4 * ε_wrap m -
+          Real.log (1 - η_half m) - (1 / 2 : ℝ) * Real.log (1 - η_iso m)) := by
+  have htel : ∀ k ≤ K,
+      powTwoWeightDefect N b₀ k (W_half k) (W_iso k) ≤
+        a_IR + ∑ m ∈ Finset.range k,
+          (16 * ((2 ^ m * b₀ : ℕ) : ℝ) ^ 4 * ε_wrap m -
+            Real.log (1 - η_half m) - (1 / 2 : ℝ) * Real.log (1 - η_iso m)) := by
+    intro k
+    induction k with
+    | zero =>
+        intro _
+        simpa using hIR
+    | succ m ih =>
+        intro hmK
+        have hm_lt : m < K := Nat.lt_of_succ_le hmK
+        have hstep := powTwoWeightDefect_succ_le_of_oneOctaveGoodEventSandwich φ hφ hconj b₀ m
+          (hWh (m + 1) hmK) (hWi (m + 1) hmK)
+          (hWh m (le_of_lt hm_lt)) (hWi m (le_of_lt hm_lt))
+          (hG_half m hm_lt) (hG_iso m hm_lt)
+          (hη_half_lt m hm_lt) (hη_iso_lt m hm_lt)
+          (hwrap_half m hm_lt) (hwrap_iso m hm_lt)
+          (hbad_half m hm_lt) (hbad_iso m hm_lt)
+        have hprev := ih (le_of_lt hm_lt)
+        rw [Finset.sum_range_succ]
+        linarith
+  have hK := htel K (le_refl K)
+  rwa [htop_half, htop_iso, powTwoWeightDefect_boltzmannWeight_eq N b₀ K β] at hK
+
+/-- **Master End-to-End `SU(2)` Stepwise Multi-Octave UV-to-Macroscopic Continuum Cascade**:
+Whenever the `K`-octave stepwise `su2GeodesicMidpoint` telescoping chain from bare coupling `β ≥ 0`
+at UV scale `2^K * (2 * m₀)` down to base scale `b₀ = 2 * m₀` satisfies
+`a_IR + ∑_{m < K} (16 (2^m (2 m₀))⁴ ε_wrap(m) - log(1 - η_half(m)) - (1/2) log(1 - η_iso(m))) ≤ 1 / 100`,
+**every** macroscopic dyadic scale `n : ℕ` above `2^K * (2 * m₀)` contracts quadratically:
+`singleTorusPartitionDefect 2 (2 ^ (n + K) * (2 * m₀)) β ≤ (1 / 88) * (22 / 25) ^ (2 ^ n)`. -/
+theorem singleTorusPartitionDefect_su2_macroscopic_cascade_of_stepwiseTelescopingChain
+    (K m₀ : ℕ) [NeZero m₀] (β : ℝ)
+    (c_h C_h c_i C_i : ℕ → ℝ)
+    (W_half : ∀ m : ℕ, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (halfTorusDim (2 * m₀))) → ℝ)
+    (W_iso : ∀ m : ℕ, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (isoDoubleTorusDim (2 * m₀))) → ℝ)
+    (hWh : ∀ m ≤ K, IsBalancedRGWeight 2 (powTwoTorusDim m (halfTorusDim (2 * m₀))) (c_h m) (C_h m) (W_half m))
+    (hWi : ∀ m ≤ K, IsBalancedRGWeight 2 (powTwoTorusDim m (isoDoubleTorusDim (2 * m₀))) (c_i m) (C_i m) (W_iso m))
+    (htop_half : W_half K = _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+    (htop_iso : W_iso K = _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β)
+    (G_half : ∀ m : ℕ, Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (halfTorusDim (2 * m₀)))))
+    (G_iso : ∀ m : ℕ, Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2
+      (powTwoTorusDim m (isoDoubleTorusDim (2 * m₀)))))
+    (hG_half : ∀ m < K, MeasurableSet (G_half m))
+    (hG_iso : ∀ m < K, MeasurableSet (G_iso m))
+    (f_bulk ε_wrap η_half η_iso : ℕ → ℝ)
+    (hη_half_lt : ∀ m < K, η_half m < 1)
+    (hη_iso_lt : ∀ m < K, η_iso m < 1)
+    (hwrap_half : ∀ m < K, ∀ V ∈ G_half m,
+      fourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+        (powTwoTorusDim m (halfTorusDim (2 * m₀))) (W_half (m + 1)) V ≤
+        Real.exp ((8 * ((2 ^ m * (2 * m₀) : ℕ) : ℝ) ^ 4) * (f_bulk m + ε_wrap m)) * W_half m V)
+    (hwrap_iso : ∀ m < K, ∀ V ∈ G_iso m,
+      Real.exp ((16 * ((2 ^ m * (2 * m₀) : ℕ) : ℝ) ^ 4) * (f_bulk m - ε_wrap m)) * W_iso m V ≤
+        fourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+          (powTwoTorusDim m (isoDoubleTorusDim (2 * m₀))) (W_iso (m + 1)) V)
+    (hbad_half : ∀ m < K,
+      (∫ V in (G_half m)ᶜ,
+        fourAxisOctaveWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+          (powTwoTorusDim m (halfTorusDim (2 * m₀))) (W_half (m + 1)) V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim m (halfTorusDim (2 * m₀))))) ≤
+      η_half m * ∫ U, W_half (m + 1) U
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim (m + 1) (halfTorusDim (2 * m₀)))))
+    (hbad_iso : ∀ m < K,
+      (∫ V in (G_iso m)ᶜ, W_iso m V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim m (isoDoubleTorusDim (2 * m₀))))) ≤
+      η_iso m * ∫ V, W_iso m V
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.configHaar 2
+          (powTwoTorusDim m (isoDoubleTorusDim (2 * m₀)))))
+    {a_IR : ℝ}
+    (hIR : powTwoWeightDefect 2 (2 * m₀) 0 (W_half 0) (W_iso 0) ≤ a_IR)
+    (hthresh :
+      a_IR + ∑ m ∈ Finset.range K,
+        (16 * ((2 ^ m * (2 * m₀) : ℕ) : ℝ) ^ 4 * ε_wrap m -
+          Real.log (1 - η_half m) - (1 / 2 : ℝ) * Real.log (1 - η_iso m)) ≤ 1 / 100) :
+    ∀ n : ℕ,
+      letI : NeZero (2 ^ (n + K) * (2 * m₀)) :=
+        ⟨Nat.mul_ne_zero (pow_ne_zero _ (by decide)) (Nat.mul_ne_zero (by decide) (NeZero.ne m₀))⟩
+      singleTorusPartitionDefect 2 (2 ^ (n + K) * (2 * m₀)) β ≤
+        (1 / 88 : ℝ) * (22 / 25 : ℝ) ^ (2 ^ n) := by
+  have _h2m : NeZero (2 * m₀) := ⟨Nat.mul_ne_zero (by decide) (NeZero.ne m₀)⟩
+  have hbase : singleTorusPartitionDefect 2 (2 ^ K * (2 * m₀)) β ≤ 1 / 100 :=
+    le_trans (singleTorusPartitionDefect_iterOctave_le_of_stepwiseTelescopingChain
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.measurable_su2GeodesicMidpoint
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint_conj
+      K (2 * m₀) β c_h C_h c_i C_i W_half W_iso hWh hWi htop_half htop_iso
+      G_half G_iso hG_half hG_iso f_bulk ε_wrap η_half η_iso hη_half_lt hη_iso_lt
+      hwrap_half hwrap_iso hbad_half hbad_iso hIR) hthresh
+  let M_base : ℕ := 2 ^ K * m₀
+  have _hMb : NeZero M_base := ⟨Nat.mul_ne_zero (pow_ne_zero K (by decide)) (NeZero.ne m₀)⟩
+  have hM_eq : 2 * M_base = 2 ^ K * (2 * m₀) := by dsimp only [M_base]; ring
+  have hbase' : singleTorusPartitionDefect 2 (2 * M_base) β ≤ 1 / 100 := by
+    have hcongr : singleTorusPartitionDefect 2 (2 * M_base) β =
+        singleTorusPartitionDefect 2 (2 ^ K * (2 * m₀)) β := by
+      unfold singleTorusPartitionDefect
+      have hh : halfTorusDim (2 * M_base) = halfTorusDim (2 ^ K * (2 * m₀)) := by rw [hM_eq]
+      have hi : isoDoubleTorusDim (2 * M_base) = isoDoubleTorusDim (2 ^ K * (2 * m₀)) := by
+        rw [hM_eq]
+      rw [partitionFunction_congr_local 2 hh β, partitionFunction_congr_local 2 hi β]
+    rwa [hcongr]
+  intro n
+  have _hnK : NeZero (2 ^ (n + K) * (2 * m₀)) :=
+    ⟨Nat.mul_ne_zero (pow_ne_zero _ (by decide)) (Nat.mul_ne_zero (by decide) (NeZero.ne m₀))⟩
+  have _hnM : NeZero (2 ^ n * (2 * M_base)) :=
+    ⟨Nat.mul_ne_zero (pow_ne_zero n (by decide)) (Nat.mul_ne_zero (by decide) (NeZero.ne M_base))⟩
+  have hstep := (singleTorusPartitionDefect_pow_two_mul_even_le 2 M_base β hbase' n).2
+  have hscale : 2 ^ n * (2 * M_base) = 2 ^ (n + K) * (2 * m₀) := by
+    dsimp only [M_base]; rw [pow_add]; ring
+  have hcongr_n : singleTorusPartitionDefect 2 (2 ^ n * (2 * M_base)) β =
+      singleTorusPartitionDefect 2 (2 ^ (n + K) * (2 * m₀)) β := by
+    unfold singleTorusPartitionDefect
+    have hh : halfTorusDim (2 ^ n * (2 * M_base)) =
+        halfTorusDim (2 ^ (n + K) * (2 * m₀)) := by rw [hscale]
+    have hi : isoDoubleTorusDim (2 ^ n * (2 * M_base)) =
+        isoDoubleTorusDim (2 ^ (n + K) * (2 * m₀)) := by rw [hscale]
+    rw [partitionFunction_congr_local 2 hh β, partitionFunction_congr_local 2 hi β]
+  rwa [← hcongr_n]
+
+private lemma pow_four_le_two_pow_of_sixteen_le {L : ℕ} (hL : 16 ≤ L) :
+    (L : ℝ) ^ 4 ≤ (2 : ℝ) ^ L := by
+  induction L, hL using Nat.le_induction with
+  | base => norm_num
+  | succ k hk ih =>
+      have hk_r : (16 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+      have h16 : 16 * ((k : ℝ) + 1) ≤ 17 * (k : ℝ) := by linarith
+      have hpow4 : (16 * ((k : ℝ) + 1)) ^ 4 ≤ (17 * (k : ℝ)) ^ 4 :=
+        pow_le_pow_left₀ (by positivity) h16 4
+      have hmul2 : ((k : ℝ) + 1) ^ 4 ≤ 2 * (k : ℝ) ^ 4 := by
+        have h1 : (16 : ℝ) ^ 4 * ((k : ℝ) + 1) ^ 4 ≤ (17 : ℝ) ^ 4 * (k : ℝ) ^ 4 := by
+          simpa only [mul_pow] using hpow4
+        have h2 : (17 : ℝ) ^ 4 ≤ 2 * (16 : ℝ) ^ 4 := by norm_num
+        have hk4_nn : 0 ≤ (k : ℝ) ^ 4 := by positivity
+        nlinarith
+      calc
+        ((k + 1 : ℕ) : ℝ) ^ 4 = ((k : ℝ) + 1) ^ 4 := by push_cast; rfl
+        _ ≤ 2 * (k : ℝ) ^ 4 := hmul2
+        _ ≤ 2 * (2 : ℝ) ^ k := mul_le_mul_of_nonneg_left ih (by norm_num)
+        _ = (2 : ℝ) ^ (k + 1) := by rw [pow_succ']
+
+private lemma two_pow_succ_mul_fourteen_ge (j : ℕ) :
+    28 + j ≤ 2 ^ (j + 1) * 14 := by
+  induction j with
+  | zero => decide
+  | succ i ih =>
+      have h : 2 ^ (i + 2) * 14 = 2 * (2 ^ (i + 1) * 14) := by
+        rw [pow_succ']; ring
+      omega
+
+private lemma sum_half_pow_le_two (n : ℕ) :
+    (∑ j ∈ Finset.range n, ((1 / 2 : ℝ) ^ j)) ≤ 2 := by
+  have hid : (1 - (1 / 2 : ℝ)) * (∑ j ∈ Finset.range n, ((1 / 2 : ℝ) ^ j)) =
+      1 - (1 / 2 : ℝ) ^ n := by
+    induction n with
+    | zero => simp
+    | succ k ih =>
+        rw [Finset.sum_range_succ, mul_add, ih, pow_succ]
+        ring
+  have hpow_nn : 0 ≤ (1 / 2 : ℝ) ^ n := by positivity
+  linarith
+
+/-- **All-Octave Uniform Doubly-Exponential Wrapping Sum Bound (`b₀ = 14, q_wrap = 1 / 4`)**:
+Across **every** number of balanced-tube UV-to-IR octaves `K : ℕ` (uniformly as `K → ∞`, with zero
+`16^K` UV volume blowup), summing the circumference-`2^m * 14` wrapping error
+`16 * (2^m * 14)⁴ * (1 / 4)^(2^m * 14)` from `m = 0` to `K - 1` never exceeds `23 / 10000 = 0.0023`. -/
+theorem sum_stepwiseWrapping_base14_quarter_le (K : ℕ) :
+    (∑ m ∈ Finset.range K,
+      16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ m * 14))) ≤
+    23 / 10000 := by
+  cases K with
+  | zero =>
+      simp
+      norm_num
+  | succ n =>
+      rw [Finset.sum_range_succ']
+      have hf0 :
+          16 * ((2 ^ 0 * 14 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ 0 * 14)) =
+            2401 / 1048576 := by
+        norm_num
+      have hterm : ∀ j : ℕ,
+          16 * ((2 ^ (j + 1) * 14 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ (j + 1) * 14)) ≤
+            (1 / 16777216 : ℝ) * ((1 / 2 : ℝ) ^ j) := by
+        intro j
+        set L : ℕ := 2 ^ (j + 1) * 14
+        have hL28 : 28 + j ≤ L := two_pow_succ_mul_fourteen_ge j
+        have hL16 : 16 ≤ L := by omega
+        have hL4 : (L : ℝ) ^ 4 ≤ (2 : ℝ) ^ L := pow_four_le_two_pow_of_sixteen_le hL16
+        have hmul_pow : (2 : ℝ) ^ L * ((1 / 4 : ℝ) ^ L) = (1 / 2 : ℝ) ^ L := by
+          rw [← mul_pow]
+          norm_num
+        have hpow_mono : (1 / 2 : ℝ) ^ L ≤ (1 / 2 : ℝ) ^ (28 + j) :=
+          pow_le_pow_of_le_one (by norm_num) (by norm_num) hL28
+        calc
+          16 * (L : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ L) ≤
+              16 * ((2 : ℝ) ^ L * ((1 / 4 : ℝ) ^ L)) := by
+            have hq_nn : 0 ≤ (1 / 4 : ℝ) ^ L := by positivity
+            nlinarith
+          _ = 16 * ((1 / 2 : ℝ) ^ L) := by rw [hmul_pow]
+          _ ≤ 16 * ((1 / 2 : ℝ) ^ (28 + j)) := by linarith
+          _ = (16 * (1 / 2 : ℝ) ^ 28) * ((1 / 2 : ℝ) ^ j) := by rw [pow_add]; ring
+          _ = (1 / 16777216 : ℝ) * ((1 / 2 : ℝ) ^ j) := by norm_num
+      have htail :
+          (∑ j ∈ Finset.range n,
+            16 * ((2 ^ (j + 1) * 14 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ (j + 1) * 14))) ≤
+          (1 / 16777216 : ℝ) * 2 := by
+        calc
+          (∑ j ∈ Finset.range n,
+              16 * ((2 ^ (j + 1) * 14 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ (j + 1) * 14))) ≤
+              ∑ j ∈ Finset.range n, (1 / 16777216 : ℝ) * ((1 / 2 : ℝ) ^ j) :=
+            Finset.sum_le_sum fun j _ => hterm j
+          _ = (1 / 16777216 : ℝ) * ∑ j ∈ Finset.range n, ((1 / 2 : ℝ) ^ j) := by
+            rw [← Finset.mul_sum]
+          _ ≤ (1 / 16777216 : ℝ) * 2 :=
+            mul_le_mul_of_nonneg_left (sum_half_pow_le_two n) (by norm_num)
+      rw [hf0]
+      linarith
+
+/-- **Certified Rational Strong-Coupling `SU(2)` Bessel Envelope at Base Scale `b₀ = 14` Across
+`β_IR ∈ (0, 1 / 2]`**:
+For every `β ∈ (0, 1 / 2]` (covering the 2-to-3-octave `su2GeodesicMidpoint` IR re-entry window
+verified by non-perturbative thermodynamic integration `#206`),
+`I₂(β) / I₁(β) ≤ 49 / 396 < 1 / 8` and
+`16 * 14⁴ * (5 * I₂(β) / I₁(β))^(4 * 14) ≤ 1 / 100000`, so combined with the all-octave wrapping
+sum `≤ 23 / 10000` (`sum_stepwiseWrapping_base14_quarter_le`), **over `76%` of the `1 / 100`
+critical Rényi-2 threshold remains free margin** uniformly across all `K : ℕ`. -/
+theorem modifiedBesselRatio_su2_le_on_one_half_base14 {β : ℝ} (h0 : 0 < β) (hhi : β ≤ 1 / 2) (K : ℕ) :
+    modifiedBesselI2 β / modifiedBesselI1 β ≤ 49 / 396 ∧
+    16 * (14 : ℝ) ^ 4 * (5 * (modifiedBesselI2 β / modifiedBesselI1 β)) ^ (4 * 14) ≤ 1 / 100000 ∧
+    16 * (14 : ℝ) ^ 4 * (5 * (modifiedBesselI2 β / modifiedBesselI1 β)) ^ (4 * 14) +
+      (∑ m ∈ Finset.range K,
+        16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ m * 14))) ≤
+      6 / 2500 := by
+  have h1 := le_trans (modifiedBesselRatio_su2_le_rational h0)
+    (rationalBesselEnvelope_mono (le_of_lt h0) hhi)
+  have hnum : (1 / 2 : ℝ) * (12 + (1 / 2 : ℝ) ^ 2) / (6 * (8 + (1 / 2 : ℝ) ^ 2)) = 49 / 396 := by
+    norm_num
+  have hrat : modifiedBesselI2 β / modifiedBesselI1 β ≤ 49 / 396 := by linarith
+  have hratio_nn : 0 ≤ modifiedBesselI2 β / modifiedBesselI1 β :=
+    div_nonneg (tsum_nonneg fun m => besselI2Term_nonneg (le_of_lt h0) m)
+      (le_of_lt (modifiedBesselI1_pos h0))
+  have hpow : (5 * (modifiedBesselI2 β / modifiedBesselI1 β)) ^ (4 * 14) ≤
+      (5 * (49 / 396 : ℝ)) ^ (4 * 14) :=
+    pow_le_pow_left₀ (by positivity) (by linarith) _
+  have hIR_num : 16 * (14 : ℝ) ^ 4 * (5 * (49 / 396 : ℝ)) ^ (4 * 14) ≤ 1 / 100000 := by
+    have hlt : (5 * (49 / 396 : ℝ)) ≤ 5 / 8 := by norm_num
+    have hp2 : (5 * (49 / 396 : ℝ)) ^ (4 * 14) ≤ (5 / 8 : ℝ) ^ (4 * 14) :=
+      pow_le_pow_left₀ (by norm_num) hlt _
+    have h3 : 16 * (14 : ℝ) ^ 4 * (5 / 8 : ℝ) ^ (4 * 14) ≤ 1 / 100000 := by norm_num
+    linarith
+  have hIR : 16 * (14 : ℝ) ^ 4 * (5 * (modifiedBesselI2 β / modifiedBesselI1 β)) ^ (4 * 14) ≤
+      1 / 100000 :=
+    le_trans (mul_le_mul_of_nonneg_left hpow (by norm_num)) hIR_num
+  have hwrap := sum_stepwiseWrapping_base14_quarter_le K
+  exact ⟨hrat, hIR, by linarith⟩
 
 end TruthMines.YangMills4DMassGap
