@@ -320,6 +320,33 @@ instance instDecidablePredIsBoundaryLink (M : ℕ) {L : Fin 4 → ℕ} :
   unfold IsBoundaryLink
   infer_instance
 
+/-- The site reflection fixes spatial links on either of the two even-torus boundary slices. -/
+theorem reflectPartnerLink_eq_self_of_isBoundaryLink
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    {e : Link4D L} (he : IsBoundaryLink M e) :
+    reflectPartnerLink e = e := by
+  rcases e with ⟨x, μ⟩
+  rcases he with ⟨hμ, ht⟩
+  unfold reflectPartnerLink
+  simp only [hμ, ↓reduceIte, Prod.mk.injEq, and_true]
+  ext τ
+  by_cases hτ : τ = 0
+  · subst hτ
+    simp only [siteReflect, Function.update_self]
+    exact zmod_neg_eq_self_of_val_zero_or_half heven ht
+  · simp [siteReflect, Function.update_of_ne hτ]
+
+/-- A nonboundary link is reflected to a nonboundary link. -/
+theorem not_isBoundaryLink_reflectPartnerLink
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    {e : Link4D L} (hNB : ¬IsBoundaryLink M e) :
+    ¬IsBoundaryLink M (reflectPartnerLink e) := by
+  intro hB
+  have hfix := reflectPartnerLink_eq_self_of_isBoundaryLink heven hB
+  rw [reflectPartnerLink_involutive] at hfix
+  rw [← hfix] at hB
+  exact hNB hB
+
 /-- Closed positive-time half-torus links: temporal links with `0 ≤ x_0 < M` and spatial links
 with `0 ≤ x_0 ≤ M`. -/
 def IsClosedPosHalfLink (M : ℕ) {L : Fin 4 → ℕ} (e : Link4D L) : Prop :=
