@@ -35,10 +35,10 @@ theorem wilson_limit_transfer_injective (hβ : 0 < β) (hμ : IsEvenTimePeriodic
     Function.Injective (measureStep hμ).forward.transfer :=
   LocalWilson.transfer_injective (localQ hμ) (localQ_inner hμ) hβ (denseRange_localQ hμ)
     (measureStep hμ).forward.transfer (measureStep hμ).forward.isSelfAdjoint_transfer
-    (transfer_localQ hμ) (fun e => Incident.weight e β) (fun e => Incident.rest e β)
-    (fun e => Incident.weight_ne e β) (fun e => Incident.gauge_weight e β)
+    (transfer_localQ hμ) (fun e => Incident.weight e.upper β) (fun e => Incident.rest e β)
+    (fun e => Incident.weight_ne e.upper β) (fun e => Incident.gauge_weight e.upper β)
     (fun e => Incident.rest_ne e β) (fun e => Incident.rest_window e β)
-    (fun e => Incident.weight_split e β) (fun e => Incident.limit_rotate e hμ)
+    (fun e => Incident.weight_split e β) (fun e => Incident.limit_rotate e.upper hμ)
 
 private theorem strict_of_injective {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (T : H →L[ℂ] H) (hp : T.IsPositive) (hn : ‖T‖ ≤ 1) (hi : Function.Injective T)

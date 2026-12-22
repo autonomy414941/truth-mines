@@ -8,7 +8,8 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.
 
 The measure, time shift, reflection, physical Hilbert space and vacuum in this statement
 are the genuine ones already constructed for the given even-periodic Wilson limit.
-No spectral gap, rate, uniqueness or continuum limit is proved to exist.
+No spectral gap, rate, uniqueness or continuum limit is proved to exist here; `StrongCoupling`
+verifies the decay at small coupling.
 -/
 
 @[expose] public section
@@ -57,6 +58,18 @@ private theorem decay_congr {a b : ℕ → ℂ} (r : ℝ) (h : ∀ n, a n = b n)
   exists_congr fun C => forall_congr' fun n =>
     iff_of_eq (congrArg (fun z : ℂ => ‖z‖ ≤ C * r^n) (h n))
 
+/-- For any family of observables with dense image in the physical space, a common rate with
+one prefactor per observable is equivalent to the entire nonvacuum spectral bound. -/
+theorem wilson_spectral_gap_iff_connected_decay_of_denseRange (hμ : IsEvenTimePeriodicLimit N β μ)
+    (hβ : 0 ≤ β) {ι : Type*} (F : ι → futureObservables (SUN N))
+    (hF : DenseRange fun i => localQ hμ (F i)) {r : ℝ} (hr : 0 < r) :
+    spectrum ℝ (vacuumRestriction (measureStep hμ).forward.transfer
+      (localQ hμ (vacuumObservable (SUN N)))) ⊆ Set.Icc 0 r ↔
+      ∀ i, ∃ C : ℝ, ∀ n : ℕ, ‖connectedCorrelation μ n (F i) (F i)‖ ≤ C * r^n :=
+  (vacuum_spectrum_iff_connected_decay _ (wilson_transfer_positive hμ hβ)
+    _ (vacuum_fixed hμ) (localQ_vacuum_norm hμ) (fun i => localQ hμ (F i)) hF hr).trans
+      (forall_congr' fun i => decay_congr r (localQ_connectedCoefficient hμ (F i) (F i)))
+
 /-- A common rate with one prefactor per observable is equivalent to the entire
 nonvacuum spectral bound. For r < 1 this is a genuine gap; no such r is assumed. -/
 theorem wilson_spectral_gap_iff_connected_decay (hμ : IsEvenTimePeriodicLimit N β μ)
@@ -65,9 +78,7 @@ theorem wilson_spectral_gap_iff_connected_decay (hμ : IsEvenTimePeriodicLimit N
       (localQ hμ (vacuumObservable (SUN N)))) ⊆ Set.Icc 0 r ↔
       ∀ F : futureObservables (SUN N), ∃ C : ℝ, ∀ n : ℕ,
         ‖connectedCorrelation μ n F F‖ ≤ C * r^n :=
-  (vacuum_spectrum_iff_connected_decay _ (wilson_transfer_positive hμ hβ)
-    _ (vacuum_fixed hμ) (localQ_vacuum_norm hμ) (localQ hμ) (denseRange_localQ hμ) hr).trans
-      (forall_congr' fun F => decay_congr r (localQ_connectedCoefficient hμ F F))
+  wilson_spectral_gap_iff_connected_decay_of_denseRange hμ hβ id (denseRange_localQ hμ) hr
 
 /-- Equivalently one may use all mixed connected correlation functions. Testing the
 diagonal alone is sufficient; one chosen channel does not determine this spectrum. -/

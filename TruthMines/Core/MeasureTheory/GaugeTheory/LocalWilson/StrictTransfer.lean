@@ -32,7 +32,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
       ∫ ω, star (F.val (reflection ω)) * G.val ω ∂μ)
 
 include hq in
-private theorem norm_quantize_le (F : futureObservables (SUN N)) :
+/-- The physical norm of a future observable is at most its supremum norm. -/
+theorem norm_quantize_le (F : futureObservables (SUN N)) :
     ‖q F‖ ≤ ‖F.val‖ := by
   have h (ω : LinkField (SUN N)) :
       ‖star (F.val (reflection ω)) * F.val ω‖ ≤ ‖F.val‖ ^ 2 := by
