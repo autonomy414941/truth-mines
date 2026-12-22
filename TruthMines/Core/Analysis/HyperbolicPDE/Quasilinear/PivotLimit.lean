@@ -131,8 +131,7 @@ theorem constructed_pivot_envelope (b:OrthonormalBasis (Fin 3) ℝ X) (T:ℝ≥0
     obtain ⟨⟨S,P,gain,con,lp,pv,pd,er,comm⟩,run⟩:=start N (by dsimp [N];omega) h hp
     obtain ⟨v,_,rv,_,u,G,H,i0,ch,_,cu,_,act,higher⟩:=run f₀ sf hf low (fun j _=>prof j)
     have vi:v=u₀:=Lp.ext (rv.trans ru₀.symm)
-    subst v
-    refine ⟨u,i0,?_,H,ch,(fun t tr i=>(act t tr).2.2 i |>.1),higher⟩
+    refine ⟨u,i0.trans vi,?_,H,ch,(fun t tr i=>(act t tr).2.2 i |>.1),higher⟩
     apply good N (by dsimp [N];omega) S P gain (ε n) (ep n) (fun z=>(con z).1) comm
       (fun z i w hw=>by rw [←eq];exact er z i w hw) lp pv pd u G H cu
     intro t tr
