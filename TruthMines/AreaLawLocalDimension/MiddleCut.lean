@@ -2,6 +2,7 @@ module
 
 public import TruthMines.AreaLawLocalDimension.FlatEntropy
 public import TruthMines.AreaLawLocalDimension.Kernel
+public import TruthMines.AreaLawLocalDimension.Padding
 public import TruthMines.AreaLawLocalDimension.Sites
 
 /-!
@@ -22,19 +23,6 @@ namespace TruthMines.AreaLawLocalDimension
 open Core.InformationTheory.Quantum
 open Core.OperatorTheory.ManyBody.LiebRobinson
 
-/-- The entanglement entropy of a unit vector between the sites in `X` and the other sites. -/
-noncomputable def entanglementEntropy {m : ℕ} {d : Fin m → ℕ} (X : Finset (Fin m))
-    {Ω : SpinWord d → ℂ} (h : ∑ x, ‖Ω x‖ ^ 2 = 1) : ℝ :=
-  (DensityMatrix.pureVec (ψ := fun p => Ω ((splitSpinSites d X).symm p))
-    ((Equiv.sum_comp (splitSpinSites d X).symm fun x => ‖Ω x‖ ^ 2).trans h)).marginalLeft
-    |>.vonNeumannEntropy
-
-/-- The first `k` sites of a chain. -/
-def firstSites (m k : ℕ) : Finset (Fin m) := Finset.univ.filter fun t => t.val < k
-
-theorem mem_firstSites {m k : ℕ} {t : Fin m} : t ∈ firstSites m k ↔ t.val < k := by
-  simp [firstSites]
-
 section Extend
 
 variable {ι : Type*} {d : ι → ℕ} {C : Type*} (e : C ≃ SpinWord d) (p : ι → Prop) [DecidablePred p]
@@ -52,11 +40,12 @@ theorem extend_of_not {i : ι} (h : ¬ p i) (u : (i : {i // p i}) → Fin (d i.1
     e (extend e p c₀ u) i = e c₀ i := by
   rw [extend, Equiv.apply_symm_apply, dite_eq_right h]
 
-theorem card_extend_fiber [Fintype ((i : {i // p i}) → Fin (d i.1))] {G : Type*} [AddCommGroup G] [DecidableEq G] (F : C → G)
-    (S : G → C → C) (hF : ∀ k c, F (S k c) = F c + k) (hS : ∀ k c, S (-k) (S k c) = c)
+theorem sum_extend_fiber [Fintype ((i : {i // p i}) → Fin (d i.1))] {G : Type*} [AddCommGroup G]
+    [DecidableEq G] (F : C → G) (w : C → ℝ) (S : G → C → C) (hF : ∀ k c, F (S k c) = F c + k)
+    (hw : ∀ k c, w (S k c) = w c) (hS : ∀ k c, S (-k) (S k c) = c)
     (hloc : ∀ k c i, ¬ p i → e (S k c) i = e c i) (k : G) :
-    (Finset.univ.filter fun u => F (extend e p c₀ u) = k).card =
-      (Finset.univ.filter fun u => F (extend e p c₀ u) = 0).card := by
+    ∑ u with F (extend e p c₀ u) = k, w (extend e p c₀ u) =
+      ∑ u with F (extend e p c₀ u) = 0, w (extend e p c₀ u) := by
   have hext : ∀ k u, extend e p c₀ (fun i => e (S k (extend e p c₀ u)) i.1) =
       S k (extend e p c₀ u) := by
     intro k u
@@ -65,9 +54,10 @@ theorem card_extend_fiber [Fintype ((i : {i // p i}) → Fin (d i.1))] {G : Type
     by_cases h : p i
     · rw [extend_of e p c₀ h]
     · rw [extend_of_not e p c₀ h, hloc _ _ _ h, extend_of_not e p c₀ h]
-  refine card_fiber_eq (fun u => F (extend e p c₀ u)) (fun k u i => e (S k (extend e p c₀ u)) i.1)
-    (fun k u => ?_) (fun k u => ?_) k
+  refine sum_fiber_eq (fun u => F (extend e p c₀ u)) (fun u => w (extend e p c₀ u))
+    (fun k u i => e (S k (extend e p c₀ u)) i.1) (fun k u => ?_) (fun k u => ?_) (fun k u => ?_) k
   · simp only [hext, hF]
+  · simp only [hext, hw]
   · funext i
     simp only [hext, hS]
     exact extend_of e p c₀ i.2 u
@@ -217,56 +207,108 @@ theorem word_shiftJ (K : Matrix (Fin n) (Fin n) (ZMod q)) (c : Conf q n) (t : Fi
   word_eq_iff.mpr (siteData_eq_iff.mpr ⟨fun _ => rfl, fun _ => rfl, fun _ => rfl,
     fun _ _ _ => rfl, fun b hb => absurd ht (by rw [hb]; simp [rgt])⟩)
 
-/-- **Entropy at the middle cut.**  Every normalized multiple of the ground vector has
+variable {D : ℕ} (hD : ∀ t, dims q n t ∣ D)
+
+/-- Words of the padded chain are configurations with values of the auxiliary registers. -/
+noncomputable def fullWord : Conf q n × Aux (dims q n) D ≃ SpinWord (fun _ : Fin (2 * n) => D) :=
+  (word.prodCongr (Equiv.refl _)).trans (wordSplit hD).symm
+
+theorem fullWord_eq_iff {p p' : Conf q n × Aux (dims q n) D} {t : Fin (2 * n)} :
+    fullWord hD p t = fullWord hD p' t ↔
+      siteData t p.1.1 = siteData t p'.1.1 ∧ p.2 t = p'.2 t := by
+  rw [wordSplit_eq_iff hD, ← word_eq_iff]
+  simp [fullWord]
+
+/-- **Entropy at the middle cut.**  Every normalized multiple of the padded ground vector has
 entanglement entropy `n ^ 2 log q` between the two halves of the chain. -/
-theorem entropy_ground {Ω : SpinWord (dims q n) → ℂ} (hΩ : ∑ x, ‖Ω x‖ ^ 2 = 1) {z : ℂ}
-    (h : ∀ x, Ω x = z * ground phase (word.symm x)) :
+theorem entropy_ground (hD0 : 0 < D) {z : ℂ}
+    (hΩ : ∑ x, ‖padVec hD (fun x => z * ground phase (word.symm x)) x‖ ^ 2 = 1) :
     entanglementEntropy (firstSites (2 * n) n) hΩ = (n : ℝ) ^ 2 * Real.log q := by
   classical
   set X := firstSites (2 * n) n with hX
-  have hmem : ∀ {t : Fin (2 * n)}, t ∈ X ↔ t.val < n := fun {t} => mem_firstSites
-  let c₀ : Conf q n := ⟨⟨0, 0, 0, 0, 0⟩, fun _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ _ => rfl⟩
-  let cl : WordOn (dims q n) X → Conf q n := extend word (fun i => i ∈ X) c₀
-  let cr : WordOff (dims q n) X → Conf q n := extend word (fun i => i ∉ X) c₀
-  have hchar : ∀ x : ZMod q, ‖ZMod.stdAddChar x‖ = 1 := fun x => AddChar.norm_apply _ x
+  have hmem : ∀ {t : Fin (2 * n)}, t ∈ X ↔ t.val < n := fun {t} => by simp [hX, firstSites]
+  let c₀ : Conf q n × Aux (dims q n) D :=
+    (⟨⟨0, 0, 0, 0, 0⟩, fun _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ _ => rfl⟩,
+      fun t => ⟨0, Nat.div_pos (Nat.le_of_dvd hD0 (hD t)) (Nat.pos_of_dvd_of_pos (hD t) hD0)⟩)
+  let cl : WordOn (fun _ : Fin (2 * n) => D) X → _ := extend (fullWord hD) (fun i => i ∈ X) c₀
+  let cr : WordOff (fun _ : Fin (2 * n) => D) X → _ := extend (fullWord hD) (fun i => i ∉ X) c₀
+  let α : Conf q n × Aux (dims q n) D → ℂ := fun p =>
+    if Idle X p.2 then ZMod.stdAddChar (-p.1.1.leftPhase) else 0
+  let β : Conf q n × Aux (dims q n) D → ℂ := fun p =>
+    if Idle Xᶜ p.2 then ZMod.stdAddChar (-p.1.1.rightPhase) else 0
+  have hα : ∀ p, ‖α p‖ ^ 2 = if Idle X p.2 then 1 else 0 := by
+    intro p
+    simp only [α]
+    split_ifs
+    · rw [AddChar.norm_apply, one_pow]
+    · rw [norm_zero, zero_pow two_ne_zero]
+  have hβ : ∀ p, ‖β p‖ ^ 2 = if Idle Xᶜ p.2 then 1 else 0 := by
+    intro p
+    simp only [β]
+    split_ifs
+    · rw [AddChar.norm_apply, one_pow]
+    · rw [norm_zero, zero_pow two_ne_zero]
   have key := entropy_flat (K := Matrix (Fin n) (Fin n) (ZMod q))
-    ((Equiv.sum_comp (splitSpinSites (dims q n) X).symm fun x => ‖Ω x‖ ^ 2).trans hΩ)
-    (fun u => (cl u).1.leftPart) (fun v => (cr v).1.rightPart)
-    (fun u => ZMod.stdAddChar (-(cl u).1.leftPhase))
-    (fun v => ZMod.stdAddChar (-(cr v).1.rightPhase)) z (fun _ => hchar _) (fun _ => hchar _)
-    (fun u v => ?_) _ _
-    (card_extend_fiber word (fun i => i ∈ X) c₀ (fun c => c.1.leftPart) shiftI leftPart_shiftI
-      shiftI_neg fun K c i hi => word_shiftI K c i fun h' => hi (hmem.mpr h'))
-    (card_extend_fiber word (fun i => i ∉ X) c₀ (fun c => c.1.rightPart) shiftJ rightPart_shiftJ
-      shiftJ_neg fun K c i hi => word_shiftJ K c i (hmem.mp (not_not.mp hi)))
+    ((Equiv.sum_comp (splitSpinSites (fun _ : Fin (2 * n) => D) X).symm fun x =>
+      ‖padVec hD (fun x => z * ground phase (word.symm x)) x‖ ^ 2).trans hΩ)
+    (fun u => (cl u).1.1.leftPart) (fun v => (cr v).1.1.rightPart)
+    (fun u => α (cl u)) (fun v => β (cr v)) z (fun u v => ?_) _ _
+    (sum_extend_fiber (fullWord hD) (fun i => i ∈ X) c₀ (fun p => p.1.1.leftPart)
+      (fun p => ‖α p‖ ^ 2) (fun K p => (shiftI K p.1, p.2)) (fun K p => leftPart_shiftI K p.1)
+      (fun K p => by rw [hα, hα]) (fun K p => by rw [shiftI_neg])
+      fun K p i hi => (fullWord_eq_iff hD).mpr
+        ⟨word_eq_iff.mp (word_shiftI K p.1 i fun h' => hi (hmem.mpr h')), rfl⟩)
+    (sum_extend_fiber (fullWord hD) (fun i => i ∉ X) c₀ (fun p => p.1.1.rightPart)
+      (fun p => ‖β p‖ ^ 2) (fun K p => (shiftJ K p.1, p.2)) (fun K p => rightPart_shiftJ K p.1)
+      (fun K p => by rw [hβ, hβ]) (fun K p => by rw [shiftJ_neg])
+      fun K p i hi => (fullWord_eq_iff hD).mpr
+        ⟨word_eq_iff.mp (word_shiftJ K p.1 i (hmem.mp (not_not.mp hi))), rfl⟩)
   · rw [entanglementEntropy, key]
     have hcard : Fintype.card (Matrix (Fin n) (Fin n) (ZMod q)) = q ^ (n ^ 2) := by
       rw [← Fintype.card_congr (Matrix.of : (Fin n → Fin n → ZMod q) ≃ _), Fintype.card_fun,
         Fintype.card_fun, ZMod.card, Fintype.card_fin, ← pow_mul, sq]
     rw [hcard, Nat.cast_pow, Real.log_pow, Nat.cast_pow]
-  · set c := word.symm ((splitSpinSites (dims q n) X).symm (u, v)) with hc
-    have hl : ∀ t : Fin (2 * n), t.val < n → siteData t c.1 = siteData t (cl u).1 := by
+  · set y := (splitSpinSites (fun _ : Fin (2 * n) => D) X).symm (u, v) with hy
+    set p := (fullWord hD).symm y with hp
+    have hl : ∀ t : Fin (2 * n), t.val < n →
+        siteData t p.1.1 = siteData t (cl u).1.1 ∧ p.2 t = (cl u).2 t := by
       intro t ht
-      refine word_eq_iff.mp ?_
-      rw [hc, Equiv.apply_symm_apply]
-      refine Eq.trans ?_ (extend_of word (fun i => i ∈ X) c₀ (hmem.mpr ht) u).symm
-      exact congrFun (congrArg Prod.fst ((splitSpinSites (dims q n) X).apply_symm_apply (u, v)))
-        ⟨t, hmem.mpr ht⟩
-    have hr : ∀ t : Fin (2 * n), ¬ t.val < n → siteData t c.1 = siteData t (cr v).1 := by
+      refine (fullWord_eq_iff hD).mp ?_
+      rw [hp, Equiv.apply_symm_apply]
+      refine Eq.trans ?_ (extend_of (fullWord hD) (fun i => i ∈ X) c₀ (hmem.mpr ht) u).symm
+      exact congrFun (congrArg Prod.fst
+        ((splitSpinSites (fun _ : Fin (2 * n) => D) X).apply_symm_apply (u, v))) ⟨t, hmem.mpr ht⟩
+    have hr : ∀ t : Fin (2 * n), ¬ t.val < n →
+        siteData t p.1.1 = siteData t (cr v).1.1 ∧ p.2 t = (cr v).2 t := by
       intro t ht
       have ht' : t ∉ X := fun h' => ht (hmem.mp h')
-      refine word_eq_iff.mp ?_
-      rw [hc, Equiv.apply_symm_apply]
-      refine Eq.trans ?_ (extend_of word (fun i => i ∉ X) c₀ ht' v).symm
-      exact congrFun (congrArg Prod.snd ((splitSpinSites (dims q n) X).apply_symm_apply (u, v)))
-        ⟨t, ht'⟩
-    have h1 := Arr.left_congr hl
-    have h2 := Arr.right_congr hr
-    rw [h, ← hc, ground_apply, ← h1.1, ← h2.1, ← h1.2, ← h2.2]
-    have h3 : c.1.defect = 0 ↔ c.1.leftPart = c.1.rightPart := by rw [Arr.defect_eq, sub_eq_zero]
-    by_cases hE : c.1.defect = 0
-    · rw [ite_eq_left hE, ite_eq_left (h3.mp hE), phase, Arr.gauge_eq hE, neg_add,
-        AddChar.map_add_eq_mul, mul_assoc]
-    · rw [ite_eq_right hE, ite_eq_right fun h' => hE (h3.mpr h'), mul_zero]
+      refine (fullWord_eq_iff hD).mp ?_
+      rw [hp, Equiv.apply_symm_apply]
+      refine Eq.trans ?_ (extend_of (fullWord hD) (fun i => i ∉ X) c₀ ht' v).symm
+      exact congrFun (congrArg Prod.snd
+        ((splitSpinSites (fun _ : Fin (2 * n) => D) X).apply_symm_apply (u, v))) ⟨t, ht'⟩
+    have h1 := Arr.left_congr fun t ht => (hl t ht).1
+    have h2 := Arr.right_congr fun t ht => (hr t ht).1
+    have hidle : Idle Finset.univ p.2 ↔ Idle X (cl u).2 ∧ Idle Xᶜ (cr v).2 := by
+      constructor
+      · refine fun h => ⟨fun t ht => ?_, fun t ht => ?_⟩
+        · rw [← (hl t (hmem.mp ht)).2]; exact h t (Finset.mem_univ t)
+        · rw [← (hr t fun h' => Finset.mem_compl.mp ht (hmem.mpr h')).2]
+          exact h t (Finset.mem_univ t)
+      · rintro ⟨h, h'⟩ t -
+        by_cases ht : t.val < n
+        · rw [(hl t ht).2]; exact h t (hmem.mpr ht)
+        · rw [(hr t ht).2]; exact h' t (Finset.mem_compl.mpr fun h'' => ht (hmem.mp h''))
+    have hpad : padVec hD (fun x => z * ground phase (word.symm x)) y =
+        if Idle Finset.univ p.2 then z * ground phase p.1 else 0 := rfl
+    have hdef : p.1.1.defect = 0 ↔ (cl u).1.1.leftPart = (cr v).1.1.rightPart := by
+      rw [Arr.defect_eq, sub_eq_zero, h1.1, h2.1]
+    rw [hpad, ground_apply]
+    simp only [α, β, hidle, ← hdef]
+    by_cases hE : p.1.1.defect = 0
+    · rw [ite_eq_left hE, ite_eq_left hE, phase, Arr.gauge_eq hE, neg_add,
+        AddChar.map_add_eq_mul, h1.2, h2.2]
+      by_cases ha : Idle X (cl u).2 <;> by_cases hb : Idle Xᶜ (cr v).2 <;> simp [ha, hb, mul_assoc]
+    · rw [ite_eq_right hE, ite_eq_right hE, mul_zero, ite_self]
 
 end TruthMines.AreaLawLocalDimension

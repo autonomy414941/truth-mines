@@ -56,6 +56,24 @@ theorem supportedOn_of_local (X : Finset ι) (A : SpinOp d)
     ext x y
     exact (hne ⟨(e x).2⟩).elim
 
+/-- A supported operator does not connect words that differ off its support. -/
+theorem supportedOn_apply_eq_zero {X : Finset ι} {A : SpinOp d} (hA : SupportedOn X A)
+    {x y : SpinWord d} {i : ι} (hi : i ∉ X) (hxy : x i ≠ y i) : A x y = 0 := by
+  obtain ⟨B, rfl⟩ := hA
+  rw [spinLift, Kitaev.inflate_apply, ite_eq_right]
+  exact fun h => hxy (congrFun h ⟨i, hi⟩)
+
+/-- The entries of a supported operator are computed from the values on its support. -/
+theorem supportedOn_apply_congr {X : Finset ι} {A : SpinOp d} (hA : SupportedOn X A)
+    {x y x' y' : SpinWord d} (hx : ∀ i ∈ X, x i = x' i) (hy : ∀ i ∈ X, y i = y' i)
+    (hxy : ∀ i, i ∉ X → x i = y i) (hxy' : ∀ i, i ∉ X → x' i = y' i) : A x y = A x' y' := by
+  obtain ⟨B, rfl⟩ := hA
+  rw [spinLift, Kitaev.inflate_apply, Kitaev.inflate_apply,
+    ite_eq_left (funext fun i => hxy i.1 i.2), ite_eq_left (funext fun i => hxy' i.1 i.2)]
+  congr 1
+  · exact funext fun i => hx i.1 i.2
+  · exact funext fun i => hy i.1 i.2
+
 theorem supportedOn_one (X : Finset ι) : SupportedOn X (1 : SpinOp d) :=
   ⟨1, (spinLift_one X).symm⟩
 

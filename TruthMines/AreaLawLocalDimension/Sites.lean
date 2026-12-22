@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.GroupTheory.Coset.Card
+public import TruthMines.AreaLawLocalDimension.Chain
 public import TruthMines.AreaLawLocalDimension.Gap
 public import TruthMines.AreaLawLocalDimension.Gauge
 public import TruthMines.AreaLawLocalDimension.Locality
@@ -9,7 +11,8 @@ public import TruthMines.AreaLawLocalDimension.Locality
 
 The data at a site consist of a column of `U` and `V`, a row of `Y`, and a row of `I` (left half)
 or a column of `J` (right half).  The configuration space is the full product of the sets of
-allowed site data, so it is the basis of a chain with local dimension at most `q ^ (4 n)`.
+allowed site data, so it is the basis of a chain.  The allowed data at a site form a group, hence
+the local dimensions divide `q ^ (4 n)`.
 -/
 
 @[expose] public section
@@ -55,10 +58,41 @@ theorem siteData_eq_iff {t : Fin (2 * n)} {r r' : Arr q n} :
         rwa [hb] at this
     · exact fun h' => h'.2 ⟨t - n, by omega⟩ (Fin.ext (by simp only [rgt]; omega))
 
+theorem siteData_add (t : Fin (2 * n)) (r r' : Arr q n) :
+    siteData t ⟨r.U + r'.U, r.V + r'.V, r.Y + r'.Y, r.I + r'.I, r.J + r'.J⟩ =
+      siteData t r + siteData t r' := by
+  simp only [siteData, Prod.mk_add_mk, Prod.mk.injEq]
+  refine ⟨rfl, rfl, rfl, ?_⟩
+  split_ifs <;> rfl
+
 /-- Allowed data at a site. -/
-abbrev Site (q n : ℕ) (t : Fin (2 * n)) : Type :=
-  {x : (Fin n → ZMod q) × (Fin n → ZMod q) × (Fin n → ZMod q) × (Fin n → ZMod q) //
-    ∃ c : Conf q n, siteData t c.1 = x}
+def siteGroup (q n : ℕ) (t : Fin (2 * n)) : AddSubgroup
+    ((Fin n → ZMod q) × (Fin n → ZMod q) × (Fin n → ZMod q) × (Fin n → ZMod q)) where
+  carrier := {x | ∃ c : Conf q n, siteData t c.1 = x}
+  zero_mem' := ⟨⟨⟨0, 0, 0, 0, 0⟩, fun _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ _ => rfl⟩, by
+    simp only [siteData]
+    refine Prod.ext rfl (Prod.ext rfl (Prod.ext rfl ?_))
+    change (if h : t.val < n then _ else _) = _
+    split_ifs <;> rfl⟩
+  add_mem' := by
+    rintro _ _ ⟨c, rfl⟩ ⟨c', rfl⟩
+    exact ⟨⟨⟨c.1.U + c'.1.U, c.1.V + c'.1.V, c.1.Y + c'.1.Y, c.1.I + c'.1.I, c.1.J + c'.1.J⟩,
+      fun a t h => (congrArg₂ (· + ·) (c.2.U a t h) (c'.2.U a t h)).trans (add_zero 0),
+      fun a t h => (congrArg₂ (· + ·) (c.2.V a t h) (c'.2.V a t h)).trans (add_zero 0),
+      fun t b h => (congrArg₂ (· + ·) (c.2.Y t b h) (c'.2.Y t b h)).trans (add_zero 0)⟩,
+      siteData_add t c.1 c'.1⟩
+  neg_mem' := by
+    rintro _ ⟨c, rfl⟩
+    refine ⟨⟨⟨-c.1.U, -c.1.V, -c.1.Y, -c.1.I, -c.1.J⟩,
+      fun a t h => (congrArg Neg.neg (c.2.U a t h)).trans neg_zero,
+      fun a t h => (congrArg Neg.neg (c.2.V a t h)).trans neg_zero,
+      fun t b h => (congrArg Neg.neg (c.2.Y t b h)).trans neg_zero⟩, ?_⟩
+    refine Prod.ext rfl (Prod.ext rfl (Prod.ext rfl ?_))
+    change (if h : t.val < n then _ else _) = -(if h : t.val < n then _ else _)
+    split_ifs <;> rfl
+
+/-- The type of allowed data at a site. -/
+abbrev Site (q n : ℕ) (t : Fin (2 * n)) : Type := siteGroup q n t
 
 variable [NeZero q]
 
@@ -68,11 +102,10 @@ noncomputable instance (t : Fin (2 * n)) : Fintype (Site q n t) :=
 /-- Local dimensions of the chain. -/
 noncomputable def dims (q n : ℕ) [NeZero q] (t : Fin (2 * n)) : ℕ := Fintype.card (Site q n t)
 
-theorem dims_le (t : Fin (2 * n)) : dims q n t ≤ q ^ (4 * n) := by
-  have h := Fintype.card_le_of_injective
-    (fun x : Site q n t => (x.1 : (Fin n → ZMod q) × (Fin n → ZMod q) × (Fin n → ZMod q) ×
-      (Fin n → ZMod q))) Subtype.coe_injective
-  refine h.trans (le_of_eq ?_)
+theorem dims_dvd (t : Fin (2 * n)) : dims q n t ∣ q ^ (4 * n) := by
+  have h := AddSubgroup.card_addSubgroup_dvd_card (siteGroup q n t)
+  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at h
+  refine h.trans (dvd_of_eq ?_)
   simp only [Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin]
   ring
 
@@ -117,9 +150,6 @@ noncomputable def word : Conf q n ≃ SpinWord (dims q n) := Equiv.ofBijective _
 
 theorem word_eq_iff {c c' : Conf q n} {t : Fin (2 * n)} :
     word c t = word c' t ↔ siteData t c.1 = siteData t c'.1 := wordFun_eq_iff
-
-/-- The two sites of a bond. -/
-def bondSites {m : ℕ} (b : Fin (m - 1)) : Finset (Fin m) := {⟨b, by omega⟩, ⟨b + 1, by omega⟩}
 
 /-- The phase whose coboundary makes all moves local. -/
 def phase (c : Conf q n) : ZMod q := c.1.gauge
