@@ -2,6 +2,10 @@
 
 `TruthMines/Core/` is the shared Mathlib+ mathematical and pure-kernel verification foundation layer of Truth Mines. Import from here before re-proving reusable theorems or writing new pure-kernel certificate checkers.
 
+The [Schwinger weak compactness](OperatorTheory/OsterwalderSchrader/SchwingerWeakCompactness.lean)
+and [boundary Schwinger families](MeasureTheory/GaugeTheory/BoundarySchwingerFamily.lean)
+connect ordered Schwartz tests to the existing Wilson boundary and future observables.
+
 ## Conventions
 
 * **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Complexity/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
