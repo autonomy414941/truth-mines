@@ -40,3 +40,42 @@ The intended downstream use is the Cassels–Tate residual construction on the e
 - `CasselsNativeTwoCochainNaturalityScratch.lean`: the ordinary continuous H² map acts on the actual inhomogeneous representatives by pullback and the equivariant coefficient map. `CasselsInnerActionH2Scratch.lean` gives the locally constant primitive for simultaneous inner conjugation and coefficient action.
 
 Closure-model independence, the actual absolute restriction degree formula, and the full Cassels–Tate construction remain separate. In particular, the finite bar formula is not yet an absolute restriction theorem. There is no claim here of global degree-three vanishing, choice independence of Cassels–Tate, or a new local invariant theorem. See [Milne, Class Field Theory, ch. III](https://www.jmilne.org/math/CourseNotes/CFT.pdf#page=109). Prior Lean source already states the [local invariant](https://n-yamaguchi-0729.github.io/NYLL/modules/Nyll.ClassFieldTheory.LocalClassFieldTheory.Brauer.LocalInvariant/) and the [global exact sequence](https://github.com/n-yamaguchi-0729/NYLL/blob/62bbd45d58434d117905b0afd54fd487db8dd101/Nyll/ClassFieldTheory/GlobalClassFieldTheory/Brauer/HasseNoether.lean#L172); this branch does not incorporate that library or claim novelty for those theorems.
+
+## Direct Cassels–Tate comparisons
+
+The fixed-level residual at every actual finite and infinite completion,
+its finite support, and the resulting invariant sum are preserved in
+`CasselsFullResidualSupportScratch.lean` and
+`CasselsFixedLevelInvariantSumScratch.lean`. In
+`CasselsPrimitiveCorrectionScratch.lean`, shifting the primitive by a
+global cocycle changes each genuine residual by minus its actual
+localization. Thus the finite sum is unchanged when the global
+reciprocity identity applies to that global class. This is not a new
+proof of global reciprocity.
+
+`CasselsMixedLevelDescentScratch.lean` checks the correction for a right
+Kummer change and the change-of-level comparison. The outstanding
+right-hand term is the cup of two local squared-level Kummer classes.
+`CasselsSplitThetaDefectScratch.lean` checks the three noncommutative
+identities for the proposed diagonal argument, including its orientation
+and the exact local correction, not just its multiple by two.
+
+For the actual elliptic diagonal one can work at an even common level m,
+put n=m², twist the product of closure units and E[2n] by the true
+Weil pairing, and quotient by the central embedded E[2]. The commutator
+descends to e_n. The preimage E[2m] of E[m] splits the extension by the
+quadratic sign on the four-element E[2] applied to m times a lift.
+At a completion a 2n-Kummer lift of an n-Kummer class identifies its
+theta obstruction with a self Weil cup, killed by the actual Kummer
+orthogonality theorem. This construction follows the framework in
+[Morgan–Smith, Definition 5.19, Example 5.20 and Theorem 5.10](https://arxiv.org/abs/2103.08530).
+Specialization to the genuine Weil pairings, global degree-three
+vanishing, and the final pairing are not claimed by this snapshot.
+
+
+`CasselsNativeThreeRepresentationScratch.lean` constructs the actual
+absolute continuous H³ class of a locally constant three-cocycle.
+`CasselsNativeThreeCoboundaryConverseScratch.lean` proves that zero of
+that native class gives a locally constant two-cochain whose
+inhomogeneous differential is the original cocycle. It does not
+assert that absolute global H³ vanishes.
