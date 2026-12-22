@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Matrix.Order
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileMaxwellComparison
 import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.GaussianRestriction
 
@@ -30,6 +31,22 @@ variable {m : Fin 4 → ℕ}
 theorem maxwell_entry_diag (p : BoxPlaquette m) : infMaxwellEntry p p = 1 / 2 := by
   rw [← infMaxwellBoxOp_entry, infMaxwellBoxOp_diag]
 
+/-- The infinite Maxwell kernel restricted to a finite box. -/
+def maxwellCovariance (m : Fin 4 → ℕ) : Matrix (BoxPlaquette m) (BoxPlaquette m) ℝ :=
+  Matrix.of infMaxwellEntry
+
+theorem maxwellCovariance_psd (m : Fin 4 → ℕ) : Matrix.PosSemidef (maxwellCovariance m) := by
+  let Q : Matrix (BoxPlaquette m) (BoxPlaquette m) ℝ := Matrix.of infMaxwellEntry
+  change Q.PosSemidef
+  have hsym : Q.IsHermitian := by
+    ext p q
+    simp only [Q, conjTranspose_apply, of_apply, star_trivial, infMaxwellEntry]
+    exact integral_congr_ae (Eventually.of_forall fun k => infMaxwellKernel_symm k q p)
+  apply PosSemidef.of_dotProduct_mulVec_nonneg hsym
+  intro v
+  simp only [star_trivial]
+  exact infMaxwellBoxOp_quad_nonneg v
+
 /-- The full plaquette covariance is realized with the original tile noise.
 The loss is charged once across the tile, including its boundary. -/
 theorem maxwell_rows {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n) :
@@ -40,15 +57,8 @@ theorem maxwell_rows {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν �
   let Q : Matrix (BoxPlaquette m) (BoxPlaquette m) ℝ := Matrix.of infMaxwellEntry
   let V : Matrix (BoxPlaquette m) (Fin (Fintype.card (BoxNonTreeLink m))) ℝ :=
     Matrix.of (fun p k => boxImBasisVec hm k p)
-  have hsym : Q.IsHermitian := by
-    ext p q
-    simp only [Q, conjTranspose_apply, of_apply, star_trivial, infMaxwellEntry]
-    exact integral_congr_ae (Eventually.of_forall fun k => infMaxwellKernel_symm k q p)
-  have hQ : Q.PosSemidef := by
-    apply PosSemidef.of_dotProduct_mulVec_nonneg hsym
-    intro v
-    simp only [star_trivial]
-    exact infMaxwellBoxOp_quad_nonneg v
+  have hQ : Q.PosSemidef := maxwellCovariance_psd m
+  have hsym := hQ.isHermitian
   have hI : (1 - Q).PosSemidef := by
     apply PosSemidef.of_dotProduct_mulVec_nonneg (isHermitian_one.sub hsym)
     intro v
