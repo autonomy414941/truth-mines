@@ -131,6 +131,15 @@ theorem duplicationLift_eq_smul_xRep {W : WeierstrassCurve K} [DecidableEq K]
   have hh := congrFun hp i.castSucc
   fin_cases i <;> simpa [duplicationLift, Affine.Point.sym2x_eq] using hh.symm
 
+/-- The quartic doubling lift is nonzero on every native point representative,
+including the identity and the two-torsion points. -/
+theorem duplicationLift_xRep_ne_zero {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    duplicationLift W P.xRep ≠ 0 := by
+  classical
+  obtain ⟨a, ha, he⟩ := duplicationLift_eq_smul_xRep P
+  rw [he]
+  exact smul_ne_zero ha ((2 : ℕ) • P).xRep_ne_zero
+
 theorem addSubMap_sym2x_self (W : WeierstrassCurve K) (P : W.toAffine.Point) :
     (fun i ↦ (W.addSubMap i).eval (P.sym2x P)) =
       ![duplicationLift W P.xRep 0, duplicationLift W P.xRep 1, 0] := by

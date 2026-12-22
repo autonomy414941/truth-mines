@@ -39,7 +39,14 @@ height on the actual point group, in the finite-place minimal-model case. -/
 theorem isFinitePlaceNeronFunction_iff_eq_localNeronHeight
     [W.IsMinimal (integers v.place.Completion)] (f : {P : G // P ≠ 0} → ℝ) :
     IsFinitePlaceNeronFunction v W f ↔ f = localNeronHeight (NormedField.toAbsoluteValue K) W := by
-  exact isLocalNeronFunction_iff_eq_localNeronHeight W f
+  refine ⟨(isLocalNeronFunction_iff_eq_localNeronHeight W f).mp, ?_⟩
+  rintro rfl
+  unfold IsFinitePlaceNeronFunction IsLocalNeronFunction
+  rw [← finitePlacePointTopology_eq_affineCompactification v W]
+  refine ⟨finitePlaceNeronHeight_continuous v W,
+    ⟨_, finitePlaceNeronHeight_logarithmic_remainder v W⟩, ?_⟩
+  intro x y h h₂
+  exact localNeronHeight_double_affine (NormedField.toAbsoluteValue K) W h h₂
 
 /-- The finite-place local-height characterization of Silverman, *The
 Arithmetic of Elliptic Curves*, C.18, Proposition 18.1(i)–(iii), for the

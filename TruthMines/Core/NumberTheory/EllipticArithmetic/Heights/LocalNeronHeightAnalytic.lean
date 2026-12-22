@@ -9,7 +9,8 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeron
 
 These are the model-independent analytic results in the existing
 finite-place point metric, via its previously verified comparison with the
-ordinary affine compactification topology.
+ordinary affine compactification topology. The finite-place computation
+module remains a public import to preserve the existing interface.
 -/
 
 @[expose] public section

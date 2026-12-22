@@ -127,9 +127,22 @@ a finite logarithmic remainder there, and duplication at points with
 nonzero double uniquely characterize the existing normalized height. The
 remainder for this normalization is $-\log |\Delta|/12$. The existing
 weighted all-place height sum can be evaluated using any family of local
-functions satisfying these clauses. The previous finite-place analytic and
-uniqueness interfaces specialize these results through the proven metric
-comparison.
+functions satisfying these clauses. The quasi-parallelogram alternative
+(iii′) and the explicit local formulas of Theorem 18.3 are not asserted here.
+[LocalReduction/CompactifiedAffineX.lean](LocalReduction/CompactifiedAffineX.lean)
+controls the reciprocal x-coordinate through properness of the affine projection;
+[LocalReduction/LocalPointArcs.lean](LocalReduction/LocalPointArcs.lean)
+uses the ordinary projective chart to approach the exceptional points.
+[Heights/LocalNeronDoubling.lean](Heights/LocalNeronDoubling.lean) proves doubling
+is continuous there as well, and
+[Heights/LocalNeronAnalytic.lean](Heights/LocalNeronAnalytic.lean) controls the
+uniformly summable correction.
+The finite-place compatibility interfaces
+[Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
+and [Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
+use the proven metric comparison. Independently, the finite-place formal
+parameter is an isometry onto the open unit ball, as recorded by the chart
+modules above; those are geometric interfaces rather than height estimates.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:

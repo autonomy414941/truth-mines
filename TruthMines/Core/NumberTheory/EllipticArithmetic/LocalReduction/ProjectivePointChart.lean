@@ -117,6 +117,7 @@ y-coordinate in the projective chart containing the identity. -/
 theorem nativePoint_tendsto_zero_of_nativeW {β : Type*} {l : Filter β} {P : β → G}
     (hY : ∀ᶠ i in l, P i ≠ 0 → (nativeAffineCoordinates W (P i)).2 ≠ 0)
     (hRec : Tendsto (fun i ↦ nativeW W (P i)) l (𝓝 0)) :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
     Tendsto P l (𝓝 (0 : G)) := by
   apply (nativePointAffineCompactification_isInducing W).tendsto_nhds_iff.mpr
   change Tendsto (fun i ↦ nativePointAffineCompactificationEquiv W (P i)) l
@@ -144,9 +145,12 @@ theorem nativePoint_tendsto_zero_of_nativeW {β : Type*} {l : Filter β} {P : β
     exact Or.inl ⟨Q, hOut, rfl⟩
 
 /-- At the identity the compactification topology is exactly convergence
-in the projective chart, not merely a topology defined from the x-coordinate. -/
+in the projective chart. Together with the affine convergence criterion
+and continuity of ordinary affine coordinates, this identifies the
+compactification topology with the usual coordinate topology on the curve. -/
 theorem nativePoint_tendsto_zero_iff_infinityCoordinates [ProperSpace F]
     {β : Type*} {l : Filter β} {P : β → G} :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
     Tendsto P l (𝓝 (0 : G)) ↔
       (∀ᶠ i in l, P i ≠ 0 → (nativeAffineCoordinates W (P i)).2 ≠ 0) ∧
         Tendsto (fun i ↦ (nativeZ W (P i), nativeW W (P i))) l (𝓝 (0, 0)) := by

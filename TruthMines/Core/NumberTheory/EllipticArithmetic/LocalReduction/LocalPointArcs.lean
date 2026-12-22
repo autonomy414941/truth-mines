@@ -219,7 +219,8 @@ private theorem affineTwoTorsion_mem_closure {x y : F} (h : W.toAffine.Nonsingul
   apply double_some_ne_zero W
   simpa only [hDen] using hne
 
-private theorem identity_mem_closure_nonTwoTorsion :
+omit [CompleteSpace F] in
+private theorem identity_mem_closure_nonTwoTorsion [ProperSpace F] :
     (0 : G) ∈ closure ({P : G | (2 : ℕ) • P ≠ 0} : Set G) := by
   obtain ⟨w, hw, hw₀, hArc⟩ := exists_infinity_arc W
   let l := 𝓝[≠] (0 : F)
@@ -242,14 +243,22 @@ private theorem identity_mem_closure_nonTwoTorsion :
   let P (z : F) : G := if he : W.toAffine.Equation (X z) (Y z) then
     Affine.Point.some (X z) (Y z) (W.toAffine.equation_iff_nonsingular.mp he) else 0
   have hT : Tendsto P l (𝓝 (0 : G)) := by
-    apply nativePoint_tendsto_zero_of_nativeW W
+    apply (nativePoint_tendsto_zero_iff_infinityCoordinates W).mpr
+    refine ⟨?_, ?_⟩
     · filter_upwards [hEq, hW] with z he hn _
       simp [P, he, nativeAffineCoordinates, Y, hn]
-    · have hwlim := hw.tendsto.mono_left (show l ≤ 𝓝 (0 : F) from nhdsWithin_le_nhds)
-      rw [hw₀] at hwlim
-      refine hwlim.congr' ?_
-      filter_upwards [hEq] with z he
-      simp [P, he, nativeW, Y]
+    · have hId : Tendsto (id : F → F) l (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
+      have hwlim : Tendsto w l (𝓝 (0 : F)) := by
+        simpa only [hw₀] using
+          hw.tendsto.mono_left (show l ≤ 𝓝 (0 : F) from nhdsWithin_le_nhds)
+      have hPair : Tendsto (fun z : F ↦ (z, w z)) l (𝓝 (0, 0)) := hId.prodMk_nhds hwlim
+      refine hPair.congr' ?_
+      filter_upwards [hEq, hW] with z he hn
+      simp only [P, dite_eq_left he, nativeZ, nativeW]
+      apply Prod.ext
+      · change z = -((z / w z) / -(w z)⁻¹)
+        field_simp [hn]
+      · simp [Y]
   apply mem_closure_of_tendsto hT
   filter_upwards [hEq, hW, hD] with z he hn hDz
   simp only [P, dite_eq_left he]
@@ -260,9 +269,11 @@ private theorem identity_mem_closure_nonTwoTorsion :
   rw [hDen]
   exact div_ne_zero hDz hn
 
+omit [CompleteSpace F] in
 /-- The points with nonzero double are dense in the actual elliptic point
-topology over a complete nontrivially normed field of characteristic zero. -/
-theorem nativePoint_nonTwoTorsion_dense :
+topology over a proper nontrivially normed field of characteristic zero. -/
+theorem nativePoint_nonTwoTorsion_dense [ProperSpace F] :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
     Dense ({P : G | (2 : ℕ) • P ≠ 0} : Set G) := by
   intro P
   by_cases hP : (2 : ℕ) • P = 0

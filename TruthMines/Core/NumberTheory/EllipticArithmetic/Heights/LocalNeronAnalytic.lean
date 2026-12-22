@@ -46,15 +46,9 @@ private theorem continuousAt_logDuplicationRadiusExpr {P₀ : G} {R : G → Fin 
   exact (hd.log (radius_pos A hD).ne').sub
     (continuousAt_const.mul (hr.log (radius_pos A hR).ne'))
 
-omit [ProperSpace F] [W.IsElliptic] in
-private theorem nativePointDuplicationLift_ne_zero (P : G) :
-    duplicationLift W P.xRep ≠ 0 := by
-  obtain ⟨a, ha, hEq⟩ := duplicationLift_eq_smul_xRep P
-  rw [hEq]
-  exact smul_ne_zero ha ((2 : ℕ) • P).xRep_ne_zero
-
 /-- The log distortion is continuous in the ordinary point topology. -/
 theorem nativePoint_logDuplicationRatio_continuous :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
     Continuous (logDuplicationRatio A W) := by
   refine continuous_iff_continuousAt.2 fun P₀ ↦ ?_
   by_cases hP₀ : P₀ = 0
@@ -64,7 +58,7 @@ theorem nativePoint_logDuplicationRatio_continuous :
     have hR : R 0 ≠ 0 := by rw [hR₀]; exact (0 : G).xRep_ne_zero
     have hD : duplicationLift W (R 0) ≠ 0 := by
       rw [hR₀]
-      exact nativePointDuplicationLift_ne_zero W 0
+      exact duplicationLift_xRep_ne_zero (0 : G)
     have hc := continuousAt_logDuplicationRadiusExpr W
       (R := R) (P₀ := 0) continuousAt_const (nativePointReciprocalX_continuousAt_zero W) hR hD
     refine hc.congr ?_
@@ -77,7 +71,7 @@ theorem nativePoint_logDuplicationRatio_continuous :
     rw [hEq]
     exact continuousAt_logDuplicationRadiusExpr W
       (nativePoint_xRep_continuousAt W P₀ hP₀ 0) (nativePoint_xRep_continuousAt W P₀ hP₀ 1)
-      P₀.xRep_ne_zero (nativePointDuplicationLift_ne_zero W P₀)
+      P₀.xRep_ne_zero (duplicationLift_xRep_ne_zero P₀)
 
 private theorem continuous_doubling_power (n : ℕ) :
     Continuous (fun P : G ↦ (2 ^ n : ℕ) • P) := by
@@ -104,6 +98,7 @@ private theorem nativePoint_tateCorrection_continuous : Continuous μ := by
 /-- Continuity of the actual normalized Néron height on the punctured curve,
 for any elliptic model over a proper normed field. -/
 theorem localNeronHeight_continuous :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
     Continuous (localNeronHeight A W) := by
   have h₀ : ContinuousOn (fun P : G ↦ P.xRep 0) {0}ᶜ := fun P hP ↦
     (nativePoint_xRep_continuousAt W P hP 0).continuousWithinAt
@@ -123,6 +118,7 @@ theorem localNeronHeight_continuous :
 /-- The logarithmic remainder of the normalized local height at the
 identity of any elliptic model, in its ordinary topology. -/
 theorem localNeronHeight_logarithmic_remainder :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
     Tendsto (fun P : {P : G // P ≠ 0} ↦
       localNeronHeight A W P - (1 / 2 : ℝ) * Real.log ‖P.val.xRep 0‖)
       (comap (Subtype.val : {P : G // P ≠ 0} → G) (𝓝 0))

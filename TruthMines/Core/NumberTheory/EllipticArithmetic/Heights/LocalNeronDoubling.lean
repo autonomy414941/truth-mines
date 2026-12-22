@@ -163,6 +163,7 @@ private theorem nativePointDouble_continuousAt_regular {P₀ : G} (hDouble : (2 
 /-- Doubling is continuous on the actual local elliptic point group in
 the coordinate topology, including at the identity and two-torsion. -/
 theorem nativePointDouble_continuous [ProperSpace F] :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
     Continuous (fun P : G ↦ (2 : ℕ) • P) := by
   refine continuous_iff_continuousAt.2 fun P₀ ↦ ?_
   by_cases hD : (2 : ℕ) • P₀ = 0
