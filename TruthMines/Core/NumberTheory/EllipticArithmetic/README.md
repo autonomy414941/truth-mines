@@ -171,7 +171,9 @@ point its constant second difference vanishes by compact boundedness.
 The result applies over every finite and infinite number-field completion,
 without a model restriction. The equivalence lets the existing weighted
 all-place height formula use the same functions through either characterization.
-The archimedean explicit formula of Theorem 18.3(a) is separate.
+Silverman's archimedean formula (C.18.3(a)), the component-index description
+(C.18.3(c)), and the additive-reduction formulas are separate. The explicit
+multiplicative result above uses coordinates rather than a component index.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:

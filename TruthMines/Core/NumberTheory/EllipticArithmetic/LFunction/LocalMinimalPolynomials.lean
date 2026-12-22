@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
 public import Mathlib.Tactic.LinearCombination
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SingularWeierstrass
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 
 /-!
@@ -205,13 +206,6 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
   let I₁ := W₁.integralModel R
   let I₂ := W₂.integralModel R
   let res := IsLocalRing.residue R
-  have hc₄_ne : ∀ {I : WeierstrassCurve R},
-      v (algebraMap R K I.c₄) = 1 → res I.c₄ ≠ 0 := by
-    intro I hv1 h0
-    rw [IsLocalRing.residue_eq_zero_iff] at h0
-    have hlt : v (algebraMap R K I.c₄) < 1 :=
-      (valuation_lt_one_iff_mem (IsDiscreteValuationRing.maximalIdeal R) I.c₄).mpr h0
-    exact hlt.ne hv1
   let u_bar : IsLocalRing.ResidueField R := res (CR.u : R)
   let s_bar : IsLocalRing.ResidueField R := res CR.s
   have hu_inv_mul : u_bar * res (↑(CR.u⁻¹) : R) = 1 := by
@@ -247,9 +241,9 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
     have hm₁ := hmult.mp hm₂
     refine ⟨hm₁, ?_⟩
     have hc₁ : res I₁.c₄ ≠ 0 :=
-      hc₄_ne (by simpa [I₁, WeierstrassCurve.integralModel_c₄_eq] using hm₁.multiplicativeReduction)
+      (LocalReduction.integralModel_residue_c4_ne_zero_iff W₁).mpr hm₁.multiplicativeReduction
     have hc₂ : res I₂.c₄ ≠ 0 :=
-      hc₄_ne (by simpa [I₂, WeierstrassCurve.integralModel_c₄_eq] using hm₂.multiplicativeReduction)
+      (LocalReduction.integralModel_residue_c4_ne_zero_iff W₂).mpr hm₂.multiplicativeReduction
     change ((localNodePolynomial I₂).map res).Splits at hsp₂
     change ((localNodePolynomial I₁).map res).Splits
     rw [map_localNodePolynomial_coefficients, quadratic_splits_iff_exists_root hc₂] at hsp₂
@@ -261,9 +255,9 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
     have hm₂ := hmult.mpr hm₁
     refine ⟨hm₂, ?_⟩
     have hc₁ : res I₁.c₄ ≠ 0 :=
-      hc₄_ne (by simpa [I₁, WeierstrassCurve.integralModel_c₄_eq] using hm₁.multiplicativeReduction)
+      (LocalReduction.integralModel_residue_c4_ne_zero_iff W₁).mpr hm₁.multiplicativeReduction
     have hc₂ : res I₂.c₄ ≠ 0 :=
-      hc₄_ne (by simpa [I₂, WeierstrassCurve.integralModel_c₄_eq] using hm₂.multiplicativeReduction)
+      (LocalReduction.integralModel_residue_c4_ne_zero_iff W₂).mpr hm₂.multiplicativeReduction
     change ((localNodePolynomial I₁).map res).Splits at hsp₁
     change ((localNodePolynomial I₂).map res).Splits
     rw [map_localNodePolynomial_coefficients, quadratic_splits_iff_exists_root hc₁] at hsp₁

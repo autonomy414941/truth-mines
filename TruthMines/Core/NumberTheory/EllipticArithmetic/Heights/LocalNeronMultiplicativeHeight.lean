@@ -36,17 +36,6 @@ variable {A : Type*} [Field A] [NumberField A] {p : ℕ} [Fact p.Prime] (v : PPl
 local notation "K" => v.place.Completion
 local notation "O" => integers K
 
-private theorem unit_integral_c4_of_multiplicative (W : WeierstrassCurve K)
-    [W.HasMultiplicativeReduction O] : IsUnit (W.integralModel O).c₄ := by
-  let I := IsDiscreteValuationRing.maximalIdeal O
-  have h : I.valuation K (algebraMap O K (W.integralModel O).c₄) = 1 := by
-    rw [integralModel_c₄_eq O W]
-    exact HasMultiplicativeReduction.multiplicativeReduction
-  have hm : algebraMap O K (W.integralModel O).c₄ ∈ MonoidHom.mker (I.valuation K) := h
-  rw [IsDiscreteValuationRing.mker_valuation_eq_isUnitSubmonoid] at hm
-  obtain ⟨c,hc,he⟩ := hm
-  exact (IsFractionRing.injective O K he) ▸ hc
-
 private theorem localNeronHeight_singularMultiplicative (W : WeierstrassCurve K)
     [W.IsElliptic] [W.HasMultiplicativeReduction O] {x y : K} (h : W.toAffine.Nonsingular x y)
     (hSing : Affine.Point.some x y h ∉ placeNativeSmoothReductionSubgroup v W) :
@@ -72,7 +61,10 @@ private theorem localNeronHeight_singularMultiplicative (W : WeierstrassCurve K)
       intro hn
       apply hSing
       exact ⟨.some (ρ X) (ρ Y) hn, X,Y,rfl,rfl,rfl,rfl⟩
-    have hUnit := unit_integral_c4_of_multiplicative v W
+    have hres : residue O U.c₄ ≠ 0 :=
+      (integralModel_residue_c4_ne_zero_iff W).mpr
+        HasMultiplicativeReduction.multiplicativeReduction
+    have hUnit := (residue_ne_zero_iff_isUnit U.c₄).mp hres
     obtain ⟨r,t,hr,ht,h₃,h₄,h₆⟩ :=
       exists_translation_centering_nodalReduction U X Y hEqR hSingR hUnit
     let T : VariableChange O := ⟨1,r,0,t⟩

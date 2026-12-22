@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SingularWeierstrass
 public import TruthMines.Core.NumberTheory.Arith.Local.Adic
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.LinearCombination
@@ -145,16 +145,10 @@ private theorem translate_at_singular_origin (W : WeierstrassCurve R) (x y : R)
   have hMap : A.map ρ = (VariableChange.mk 1 (ρ x) 0 (ρ y)) • W.map ρ := by
     rw [show A = T • W from rfl, ← map_variableChange]
     simp [T, VariableChange.map]
-  have h6 : (A.map ρ).a₆ = 0 := by
+  have hc123 : (A.map ρ).a₃ = 0 ∧ (A.map ρ).a₄ = 0 ∧ (A.map ρ).a₆ = 0 := by
     rw [hMap]
-    exact Affine.equation_zero.mp ((Affine.equation_iff_variableChange _ _).mp he)
-  have hsing : ¬ (A.map ρ).toAffine.Nonsingular 0 0 := by
-    rw [hMap, ← Affine.nonsingular_iff_variableChange]
-    exact hs
-  have hp : (A.map ρ).a₃ = 0 ∧ (A.map ρ).a₄ = 0 := by
-    simpa only [Affine.nonsingular_zero, h6, true_and, not_or, not_ne_iff] using hsing
-  have h3 : ρ A.a₃ = 0 := hp.1
-  have h4 : ρ A.a₄ = 0 := hp.2
+    exact singularTranslation_coefficients (W.map ρ) he hs
+  obtain ⟨h3, h4, h6⟩ := hc123
   have hC4 : A.c₄ = W.c₄ := by simp [A,T,variableChange_c₄]
   have hUnit : IsUnit A.b₂ := by
     apply (residue_ne_zero_iff_isUnit A.b₂).mp
