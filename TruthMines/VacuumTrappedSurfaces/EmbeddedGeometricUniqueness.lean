@@ -29,7 +29,7 @@ variable {S M N:Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I�
   [TopologicalSpace N] [ChartedSpace Vec4 N] [IsManifold I₄ ∞ N] {G:LorentzianMetric I₄ M} {H:LorentzianMetric I₄ N}
 
 /-- A germ of the comparison map fixes both the marking and its chosen
-future unit normal. Normal equality is in the actual tangent bundle. -/
+unit timelike normal. Normal equality is in the actual tangent bundle. -/
 def PreservesMarkingAt (m:SpacelikeMarking G S) (n:SpacelikeMarking H S)
     (F:M→N) (p:S):Prop :=
   (F∘m.map)=ᶠ[𝓝 p] n.map ∧

@@ -103,11 +103,6 @@ def affineJetField (S:E→E→L[ℝ]E→L[ℝ]E) (T:F→F→L[ℝ]F→L[ℝ]F)
     (((ContinuousLinearMap.compL ℝ E F F).flip L).comp ((T z.2.1).comp L)))
 
 omit [FiniteDimensional ℝ E] in
-theorem affineJetField_apply (S:E→E→L[ℝ]E→L[ℝ]E) (T:F→F→L[ℝ]F→L[ℝ]F)
-    (x:E) (y:F) (L:E→L[ℝ]F) (v w:E) :
-    (affineJetField S T (x,y,L) v).2 w=L (S x v w)-T y (L v) (L w):=rfl
-
-omit [FiniteDimensional ℝ E] in
 set_option backward.isDefEq.respectTransparency false in
 private theorem smoothJetField {S:E→E→L[ℝ]E→L[ℝ]E} {T:F→F→L[ℝ]F→L[ℝ]F}
     {x:E} {y:F} {L:E→L[ℝ]F} (s:ContDiffAt ℝ 1 S x) (t:ContDiffAt ℝ 1 T y) :

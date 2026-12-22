@@ -2,6 +2,7 @@ module
 
 public import TruthMines.VacuumTrappedSurfaces.SpacelikeVacuumDevelopment
 public import TruthMines.Core.Geometry.Lorentzian.LocalIsometry
+import TruthMines.BlackHoleUniqueness.ManifoldVacuumBianchi
 
 /-!
 # Native marked vacuum isometry germs in arbitrary spacelike slice charts
@@ -24,21 +25,6 @@ noncomputable section
 local notation "I₄" => 𝓘(ℝ,Vec4)
 variable {M N:Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
   [TopologicalSpace N] [ChartedSpace Vec4 N] [IsManifold I₄ ∞ N]
-
-/-- A genuinely vacuum smooth Lorentzian manifold solves the complete signed
-coordinate vacuum system in each member of its maximal smooth atlas. -/
-theorem intrinsic_chart_vacuum (G:LorentzianMetric I₄ M) (vac:G.IsVacuum)
-    (c:OpenPartialHomeomorph M Vec4) (hc:c∈IsManifold.maximalAtlas I₄ ∞ M) :
-    SatisfiesEinsteinVacuum4 (metricInChart4 G.toPseudoRiemannianMetric c) c.target :=by
-  obtain ⟨D,hg,ht,_,ric⟩:=vac
-  refine ⟨c.open_target,fun i j z hz=>(metricInChart4_contDiffAt G.toPseudoRiemannianMetric c hc i j hz).contDiffWithinAt,?_,?_⟩
-  · intro z hz
-    have L:=chart_has_lorentzian_signature G c hc (c.map_target hz)
-    rw [c.right_inv hz] at L;exact L
-  · intro z hz
-    have eq:= (ManifoldCurvature.ricci_zero_iff_coordinate_germ G.toPseudoRiemannianMetric D hg ht c hc (c.map_target hz)
-      (Filter.EventuallyEq.rfl (f:=metricInChart4 G.toPseudoRiemannianMetric c))).1 (ric _)
-    rw [c.right_inv hz] at eq;exact eq
 
 /-- The matrix equality of bilinear forms is the equality on all true tangent
 vectors, not just a list of equations on coordinate vectors. -/
@@ -175,7 +161,7 @@ theorem native_marked_vacuum_germ (G:LorentzianMetric I₄ M) (H:LorentzianMetri
   let h₁:=metricInChart4 G.toPseudoRiemannianMetric c
   let h₂:=metricInChart4 H.toPseudoRiemannianMetric d
   obtain ⟨e,es,sub₁,sub₂,iso,si,mark⟩:=local_geometric_uniqueness Ω p g k c.target d.target h₁ h₂
-    oΩ hp pos (intrinsic_chart_vacuum G vG c hc) (intrinsic_chart_vacuum H vH d hd)
+    oΩ hp pos (ManifoldVacuumBianchi.nativeVacuumInEveryChart G vG c hc) (ManifoldVacuumBianchi.nativeVacuumInEveryChart H vH d hd)
     cp dp (coordinate_data_of_native G c hc g k dG) (coordinate_data_of_native H d hd g k dH)
   let F:=(c.trans e).trans d.symm
   obtain ⟨native,chain⟩:=native_isometry_of_coordinate_isometry G H c d hc hd e iso si

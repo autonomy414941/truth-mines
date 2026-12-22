@@ -21,92 +21,91 @@ open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
 noncomputable section
 set_option autoImplicit false
 
-/-- A collar built from a smooth transverse time vector, without solving a
-geodesic equation or assuming the existence of Gaussian normal coordinates. -/
-def normalCollar (n:Vec3→Vec4) (z:Vec4):Vec4 :=
-  initialSlice (splitChart z).2+(splitChart z).1 • n (splitChart z).2
+open TruthMines.Core.Geometry.Lorentzian
 
-@[simp] theorem collar_fixes (n:Vec3→Vec4) (y:Vec3) : normalCollar n (initialSlice y)=initialSlice y :=by
-  simp [normalCollar]
+/-- The shared transverse collar, expressed in the original four coordinates. -/
+def normalCollar (n : Vec3 → Vec4) : Vec4 → Vec4 :=
+  SpacelikeCollar.collar initialSlice n ∘ splitChart
 
-private theorem collar_reg {n:Vec3→Vec4} {D:Set Vec3} (sn:ContDiffOn ℝ ∞ n D) :
-    ContDiffOn ℝ ∞ (normalCollar n) {z | (splitChart z).2∈D} := by
-  have sp:ContDiff ℝ ∞ (fun z:Vec4=>(splitChart z).2):=contDiff_snd.comp splitChart.contDiff
-  have tm:ContDiff ℝ ∞ (fun z:Vec4=>(splitChart z).1):=contDiff_fst.comp splitChart.contDiff
-  exact (initialSlice_smooth.comp sp).contDiffOn.add (tm.contDiffOn.smul (sn.comp sp.contDiffOn (fun _ h=>h)))
+@[simp] theorem collar_fixes (n : Vec3 → Vec4) (y : Vec3) :
+    normalCollar n (initialSlice y) = initialSlice y := by
+  simp [normalCollar, SpacelikeCollar.collar]
 
-theorem collar_jacobian {n:Vec3→Vec4} {D:Set Vec3} (oD:IsOpen D) (sn:ContDiffOn ℝ ∞ n D)
-    {y:Vec3} (hy:y∈D) : jacobianMat4 (normalCollar n) (initialSlice y)=normalJac (n y) := by
-  let R:=fun q:ℝ×Vec3=>initialSlice q.2+q.1 • n q.2
-  have oV:IsOpen {z:Vec4|(splitChart z).2∈D}:=oD.preimage (continuous_snd.comp splitChart.continuous)
-  have zy:initialSlice y∈{z:Vec4|(splitChart z).2∈D}:=by simpa only [Set.mem_ofPred_eq,split_initial] using hy
-  have d:=((collar_reg sn).contDiffAt (oV.mem_nhds zy)).differentiableAt (by simp)
-  have dr:DifferentiableAt ℝ R (splitChart (initialSlice y)):=by
+private theorem slice_fderiv (y : Vec3) : fderiv ℝ initialSlice y = sliceEmbedding := by
+  rw [← show (sliceEmbedding : Vec3 → Vec4) = initialSlice from funext sliceEmbedding_eq]
+  exact sliceEmbedding.fderiv
+
+/-- The coordinate matrix of the shared collar derivative. -/
+theorem collar_jacobian {n : Vec3 → Vec4} {D : Set Vec3} (oD : IsOpen D)
+    (sn : ContDiffOn ℝ ∞ n D) {y : Vec3} (hy : y ∈ D) :
+    jacobianMat4 (normalCollar n) (initialSlice y) = normalJac (n y) := by
+  let J := SpacelikeCollar.collarTangent (fderiv ℝ initialSlice y) (n y)
+  have H : HasFDerivAt (SpacelikeCollar.collar initialSlice n) J
+      (splitChart (initialSlice y)) := by
     rw [split_initial]
-    have u:DifferentiableAt ℝ (fun q:ℝ×Vec3=>n q.2) ((0:ℝ),y) :=
-      ((sn.contDiffAt (oD.mem_nhds hy)).differentiableAt (by simp)).comp ((0:ℝ),y) differentiableAt_snd
-    have v:DifferentiableAt ℝ (fun q:ℝ×Vec3=>initialSlice q.2) ((0:ℝ),y) :=
-      (show ContDiff ℝ ∞ (initialSlice ∘ (Prod.snd:ℝ×Vec3→Vec3)) from initialSlice_smooth.comp contDiff_snd).differentiable (by simp) ((0:ℝ),y)
-    exact v.add ((show DifferentiableAt ℝ (Prod.fst:ℝ×Vec3→ℝ) ((0:ℝ),y) from differentiableAt_fst).smul u)
-  have jt:chartJet (normalCollar n) (initialSlice y) 0=n y:=by
-    change chartJet (R ∘ splitChart) (initialSlice y) 0=n y
-    rw [chartJet_time R _ dr,split_initial]
-    have line:HasDerivAt (fun t:ℝ=>initialSlice y+t • n y) (n y) 0:=by
-      simpa using ((hasDerivAt_id (0:ℝ)).smul_const (n y)).const_add (initialSlice y)
-    exact line.deriv
-  have js(a:Fin 3):chartJet (normalCollar n) (initialSlice y) a.succ=basisVec4 a.succ:=by
-    have ag:(normalCollar n)∘initialSlice=(id:Vec4→Vec4)∘initialSlice:=funext (collar_fixes n)
-    rw [initial_spatial_jet _ _ d,ag,←initial_spatial_jet (id:Vec4→Vec4) y differentiableAt_id a]
-    simp [chartJet,basisVec4]
+    exact SpacelikeCollar.tangent_on_slice (initialSlice_smooth.differentiable (by simp) y)
+      ((sn.contDiffAt (oD.mem_nhds hy)).differentiableAt (by simp))
+  have d : HasFDerivAt (normalCollar n) (J.comp splitChart.toContinuousLinearMap)
+      (initialSlice y) := H.comp _ splitChart.toContinuousLinearMap.hasFDerivAt
+  have jt : chartJet (normalCollar n) (initialSlice y) 0 = n y := by
+    unfold chartJet
+    rw [d.fderiv]
+    change J (splitChart (EuclideanSpace.single 0 1)) = n y
+    rw [split_time_axis]
+    simp [J, SpacelikeCollar.collarTangent]
+  have js (j : Fin 3) : chartJet (normalCollar n) (initialSlice y) j.succ = basisVec4 j.succ := by
+    unfold chartJet
+    rw [d.fderiv]
+    change J (splitChart (EuclideanSpace.single j.succ 1)) = basisVec4 j.succ
+    rw [split_spatial_axis]
+    change fderiv ℝ initialSlice y (EuclideanSpace.single j 1) + (0 : ℝ) • n y = basisVec4 j.succ
+    rw [zero_smul, add_zero, slice_fderiv, sliceEmbedding_eq]
+    apply splitChart.injective
+    exact (split_initial _).trans (split_spatial_axis j).symm
   ext k a
-  rw [←jet_component d]
-  refine Fin.cases ?_ (fun b=>?_) a
-  · rw [jt];rfl
-  · rw [js];simp [normalJac,basisVec4_apply,Matrix.one_apply]
+  rw [← jet_component d.differentiableAt]
+  refine Fin.cases ?_ (fun b => ?_) a
+  · rw [jt]; rfl
+  · rw [js]; simp [normalJac, basisVec4_apply, Matrix.one_apply]
 
-private theorem isomorphism_of_jacobian {f:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt ℝ f x)
-    (j:IsUnit (jacobianMat4 f x).det) :
-    ∃L:Vec4≃L[ℝ]Vec4,HasFDerivAt f (L:Vec4→L[ℝ]Vec4) x := by
-  let Q:=fderiv ℝ f x
-  let J:=jacobianMat4 f x
-  have inj:Function.Injective Q :=by
-    intro v w same
-    have e:J.mulVec v.ofLp=J.mulVec w.ofLp :=(jacobian_action d v).symm.trans ((congrArg WithLp.ofLp same).trans (jacobian_action d w))
-    have h:=congrArg J⁻¹.mulVec e
-    simp only [Matrix.mulVec_mulVec] at h
-    rw [Matrix.nonsing_inv_mul J j,Matrix.one_mulVec,Matrix.one_mulVec] at h
-    apply WithLp.ofLp_injective;exact h
-  let L:Vec4≃L[ℝ]Vec4:=(LinearEquiv.ofBijective Q.toLinearMap
-    ⟨inj,LinearMap.injective_iff_surjective.1 inj⟩).toContinuousLinearEquiv
-  have le:(L:Vec4→L[ℝ]Vec4)=Q:=by ext v;rfl
-  exact ⟨L,le.symm ▸ d.hasFDerivAt⟩
-
-/-- The normal collar is a genuine local smooth coordinate change onto a
-neighborhood in the original spacetime. Its actual Jacobian is the complete
-normal/spatial frame along every included point of the initial surface. -/
-theorem transverse_collar_chart {n:Vec3→Vec4} {D:Set Vec3} (oD:IsOpen D)
-    (sn:ContDiffOn ℝ ∞ n D) {p:Vec3} (hp:p∈D) (positive:0<n p 0)
-    {O:Set Vec4} (oO:IsOpen O) (pO:initialSlice p∈O) :
-    ∃e:OpenPartialHomeomorph Vec4 Vec4,(e:Vec4→Vec4)=normalCollar n ∧ initialSlice p∈e.source ∧
-      e.target⊆O ∧ (∀z∈e.source,(splitChart z).2∈D) ∧
-      ContDiffOn ℝ ∞ (e:Vec4→Vec4) e.source ∧ ContDiffOn ℝ ∞ (e.symm:Vec4→Vec4) e.target ∧
-      ∀y∈D,initialSlice y∈e.source→e (initialSlice y)=initialSlice y ∧ jacobianMat4 e (initialSlice y)=normalJac (n y) := by
-  let V: Set Vec4:={z|(splitChart z).2∈D}
-  have vop:IsOpen V:=oD.preimage (continuous_snd.comp splitChart.continuous)
-  have zp:initialSlice p∈V:=by simpa only [V,Set.mem_ofPred_eq,split_initial] using hp
-  have sp:ContDiffAt ℝ ∞ (normalCollar n) (initialSlice p):=(collar_reg sn).contDiffAt (vop.mem_nhds zp)
-  have img:normalCollar n (initialSlice p)∈O:=by rw [collar_fixes];exact pO
-  obtain ⟨W,S,oW,w⟩:=mem_nhds_iff.mp (inter_mem (vop.mem_nhds zp) (sp.continuousAt.preimage_mem_nhds (oO.mem_nhds img)))
-  have j:IsUnit (jacobianMat4 (normalCollar n) (initialSlice p)).det:=by
-    rw [collar_jacobian oD sn hp,det_normalJac];exact isUnit_iff_ne_zero.2 (ne_of_gt positive)
-  obtain ⟨L,d⟩:=isomorphism_of_jacobian (sp.differentiableAt (by simp)) j
-  obtain ⟨e,he,zs,inc,se,si⟩:=TruthMines.Core.Geometry.Lorentzian.SpacelikeCollar.smoothInverseOn oW ((collar_reg sn).mono (fun _ hx=>(S hx).1)) w L d
-  have target:e.target⊆O:=fun q hq=>by
-    have h:= (S (inc (e.map_target hq))).2
-    change normalCollar n (e.symm q)∈O at h
-    rw [←he,e.right_inv hq] at h;exact h
-  exact ⟨e,he,zs,target,fun _ hz=>(S (inc hz)).1,se,si,fun y hy _=>by
-    rw [he];exact ⟨collar_fixes n y,collar_jacobian oD sn hy⟩⟩
+/-- Coordinate adapter for the general transverse embedding collar. The
+only additional output is its Jacobian in the `Fin 4` coordinate basis. -/
+theorem transverse_collar_chart {n : Vec3 → Vec4} {D : Set Vec3} (oD : IsOpen D)
+    (sn : ContDiffOn ℝ ∞ n D) {p : Vec3} (hp : p ∈ D) (positive : 0 < n p 0)
+    {O : Set Vec4} (oO : IsOpen O) (pO : initialSlice p ∈ O) :
+    ∃ e : OpenPartialHomeomorph Vec4 Vec4, (e : Vec4 → Vec4) = normalCollar n ∧ initialSlice p ∈ e.source ∧
+      e.target ⊆ O ∧ (∀ z ∈ e.source, (splitChart z).2 ∈ D) ∧
+      ContDiffOn ℝ ∞ (e : Vec4 → Vec4) e.source ∧ ContDiffOn ℝ ∞ (e.symm : Vec4 → Vec4) e.target ∧
+      ∀ y ∈ D, initialSlice y ∈ e.source → e (initialSlice y) = initialSlice y ∧
+        jacobianMat4 e (initialSlice y) = normalJac (n y) := by
+  let ell := (ContinuousLinearMap.fst ℝ ℝ Vec3).comp splitChart.toContinuousLinearMap
+  have transv : ell (n p) ≠ 0 := by
+    change (splitChart (n p)).1 ≠ 0
+    simpa only [WaveEvolution.split_time] using positive.ne'
+  have orth (v : Vec3) : ell (fderiv ℝ initialSlice p v) = 0 := by
+    rw [slice_fderiv, sliceEmbedding_eq]
+    change (splitChart (initialSlice v)).1 = 0
+    rw [split_initial]
+  have inj : Function.Injective (fderiv ℝ initialSlice p) := by
+    rw [slice_fderiv]
+    intro v w h
+    simpa only [sliceEmbedding_eq, split_initial] using
+      congrArg (fun z : Vec4 => (splitChart z).2) h
+  obtain ⟨P, hP, pP, tP, sP, reg, inv, _⟩ := SpacelikeCollar.transverse_embedding_collar
+    splitChart.symm.toLinearEquiv.finrank_eq oD hp initialSlice_smooth.contDiffOn sn
+    ell transv orth inj oO pO
+  let l := splitChart.toHomeomorph.toOpenPartialHomeomorph
+  let e := l.trans P
+  have defE : (e : Vec4 → Vec4) = normalCollar n := by
+    change (P : ℝ × Vec3 → Vec4) ∘ splitChart = _
+    rw [hP]; rfl
+  refine ⟨e, defE, ⟨Set.mem_univ _, ?_⟩, (fun _ h => tP h.1),
+    (fun _ h => sP _ h.2), reg.comp splitChart.contDiff.contDiffOn (fun _ h => h.2),
+    splitChart.symm.contDiff.comp_contDiffOn (inv.mono (fun _ h => h.1)), ?_⟩
+  · change splitChart (initialSlice p) ∈ P.source
+    simpa only [split_initial] using pP
+  · intro y hy _
+    rw [defE]; exact ⟨collar_fixes n y, collar_jacobian oD sn hy⟩
 
 end
 end TruthMines.VacuumTrappedSurfaces.WaveCoordinates

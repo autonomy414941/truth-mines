@@ -41,15 +41,6 @@ theorem continuousAt_duplicationLift_eval {β : Type*} [TopologicalSpace β] {b 
   · simp only [duplicationLift_eq]
     fun_prop
 
-omit [W.IsElliptic] in
-private theorem duplicationLift_eq_smul_of_rep {P : G} {R : Fin 2 → F}
-    (hRep : ∃ a : F, a ≠ 0 ∧ R = a • P.xRep) :
-    ∃ b : F, b ≠ 0 ∧ duplicationLift W R = b • ((2 : ℕ) • P).xRep := by
-  obtain ⟨a, ha, rfl⟩ := hRep
-  obtain ⟨b, hb, hEq⟩ := duplicationLift_eq_smul_xRep P
-  exact ⟨a ^ 4 * b, mul_ne_zero (pow_ne_zero _ ha) hb,
-    by rw [duplicationLift_smul, hEq, smul_smul]⟩
-
 private theorem nativePointDouble_continuousAt_of_scaled_rep {P₀ : G} (hDouble : (2 : ℕ) • P₀ = 0)
     {R : G → Fin 2 → F} (hRep₀ : R P₀ = P₀.xRep)
     (hRep : ∀ᶠ P in 𝓝 P₀, ∃ a : F, a ≠ 0 ∧ R P = a • P.xRep)
