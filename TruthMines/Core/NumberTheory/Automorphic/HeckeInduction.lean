@@ -9,29 +9,31 @@ import TruthMines.Core.NumberTheory.Arith.Artin.Line
 import TruthMines.Core.NumberTheory.Arith.Artin.Pairing
 import TruthMines.Core.NumberTheory.Arith.CFT.FrobMatch
 import TruthMines.Core.NumberTheory.Arith.Local.Frob
+import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 import TruthMines.Core.NumberTheory.Arith.Place.Unramified
 import TruthMines.Core.NumberTheory.Arith.Prime.Chebotarev
 import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
 
 /-!
-# Unramified Hecke automorphic induction and Galois descent fibers
+# Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 For the `gln-automorphic` foundation track (Stage 3: prime-degree cyclic and quadratic automorphic
-induction and descent fibers), this module connects `Automorphic.SatakeParameter` and
-`Automorphic.SatakeParameter.ofUnramifiedHecke` directly to `Arith.CFT.Hecke` and
-`Arith.Artin.localPoly_ind`:
+induction), this module extends `Automorphic.SatakeParameter` and
+`Automorphic.SatakeParameter.ofUnramifiedHecke` across arbitrary number-field extensions using
+`Arith.CFT.Hecke` and `Arith.Artin.above`:
 
 1. **All-degree unramified Hecke automorphic induction (`SatakeParameter.induceUnramifiedHecke`)**:
    For any extension of number fields `e : F ≤ L` (`F, L : IntermediateField ℚ ℂ`), any finite-order
    Hecke character `ψ : Arith.CFT.Hecke L`, and any finite place `v : Arith.FinPlace F` unramified
    in `L / F` (`∑ w ∈ Artin.above e v, w.relF (inc e) = Module.finrank F L`) at every extension
    `w ∈ Artin.above e v` of which `ψ` is unramified, `SatakeParameter.induceUnramifiedHecke e ψ v hdeg hψ`
-   constructs the rank-`[L : F]` Satake parameter whose inverse local Euler polynomial equals
+   constructs the rank-`[L : F]` Satake parameter whose inverse local Euler polynomial factors as
    `∏ w ∈ Artin.above e v, (ofUnramifiedHecke ψ w _).eulerPolynomial.comp (X ^ w.relF (inc e))`
-   (matching `Artin.localPoly_ind`) and whose local denominator satisfies
+   (matching in shape the Artin local-induction factorization formula `Artin.localPoly_ind`) and
+   whose local denominator satisfies
    `(induceUnramifiedHecke e ψ v hdeg hψ).eulerDen v s = ∏ w ∈ Artin.above e v, ψ.eulerDen w s`.
-2. **Galois invariance and unconditional descent-fiber equivalence**:
+2. **Galois invariance and unconditional automorphic-induction fiber equivalence**:
    For any finite Galois extension `e : F ≤ L` (including quadratic extensions `[L : F] = 2` and
    prime-degree cyclic extensions `[L : F] = p`), `induceUnramifiedHecke` is invariant under
    `ψ ↦ ψ.baseChange σ.toRingHom` for every `σ : Gal(L/F)`. Conversely, combining global Artin
@@ -41,17 +43,15 @@ induction and descent fibers), this module connects `Automorphic.SatakeParameter
    rational primes (`∀ᶠ p : Nat.Primes in cofinite`) holds if and only if
    `∃ σ : Gal(L/F), ψ₂ = ψ₁.baseChange σ.toRingHom` (`induceUnramifiedHecke_eventually_eq_iff`).
 
-**Scope boundary.** Automorphic induction and its Galois descent fiber are formalized here at the
+**Scope boundary.** Automorphic induction and its `Gal(L/F)`-orbit fiber are formalized here at the
 level of local unramified `SatakeParameter` families induced from finite-order `Arith.CFT.Hecke`
-characters; this module does not construct global cuspidal `GL_n(𝔸_F)` representations or prove the
-Satake isomorphism.
+characters (distinct from the base-change character-twist fiber); this module does not construct
+global cuspidal `GL_n(𝔸_F)` representations or prove the Satake isomorphism.
 -/
 
 @[expose] public section
 
 noncomputable section
-
-set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.Automorphic
 
@@ -185,9 +185,9 @@ theorem eulerPolynomial_induceUnramifiedHecke
   rw [hcongr]
   exact Finset.prod_attach (Artin.above e v) (fun w => 1 - C (ψ.euler w : ℂ) * X ^ w.relF (inc e))
 
-/-- Compatibility with `SatakeParameter.ofUnramifiedHecke` and local Artin induction
-(`Artin.localPoly_ind`): each place `w ∣ v` contributes
-`(ofUnramifiedHecke ψ w _).eulerPolynomial.comp (X ^ f(w/v))`. -/
+/-- Compatibility with `SatakeParameter.ofUnramifiedHecke` in product-and-composition form
+(agreeing in shape with the Artin local-induction factorization formula `Artin.localPoly_ind`):
+each place `w ∣ v` contributes `(ofUnramifiedHecke ψ w _).eulerPolynomial.comp (X ^ f(w/v))`. -/
 theorem eulerPolynomial_induceUnramifiedHecke_eq_comp_rankOne
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (e : F ≤ L) (ψ : CFT.Hecke L) (v : FinPlace F)
@@ -203,21 +203,6 @@ theorem eulerPolynomial_induceUnramifiedHecke_eq_comp_rankOne
   refine Finset.prod_congr rfl fun w _ => ?_
   simp [eulerPolynomial, ofUnramifiedHecke, eigenvalues]
 
-private theorem natCast_cpow_pow {q : ℕ} (hq : 0 < q) (s : ℂ) (f : ℕ) :
-    ((q : ℂ) ^ s) ^ f = ((q ^ f : ℕ) : ℂ) ^ s := by
-  have hq_ne : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne'
-  have hqf_ne : ((q ^ f : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (pow_pos hq f).ne'
-  have hlog : Complex.log ((q ^ f : ℕ) : ℂ) = (f : ℂ) * Complex.log (q : ℂ) := by
-    have h1 : Complex.log ((q : ℝ) : ℂ) = (Real.log (q : ℝ) : ℂ) :=
-      (Complex.ofReal_log (Nat.cast_nonneg q)).symm
-    have h2 : Complex.log (((q ^ f : ℕ) : ℝ) : ℂ) = (Real.log ((q ^ f : ℕ) : ℝ) : ℂ) :=
-      (Complex.ofReal_log (Nat.cast_nonneg (q ^ f))).symm
-    simp only [Complex.ofReal_natCast] at h1 h2
-    rw [h1, h2, Nat.cast_pow, Real.log_pow, Complex.ofReal_mul, Complex.ofReal_natCast]
-  rw [Complex.cpow_def_of_ne_zero hq_ne, Complex.cpow_def_of_ne_zero hqf_ne,
-    ← Complex.exp_nat_mul, hlog]
-  ring_nf
-
 /-- Local automorphic-induction `L`-factor identity:
 `L_v(s, AI_{L/F}(ψ))⁻¹ = ∏_{w ∣ v} L_w(s, ψ)⁻¹`. -/
 theorem eulerDen_induceUnramifiedHecke
@@ -231,11 +216,9 @@ theorem eulerDen_induceUnramifiedHecke
   unfold eulerDen
   rw [eulerPolynomial_induceUnramifiedHecke, eval_prod]
   refine Finset.prod_congr rfl fun w hw => ?_
-  have hq_pos : 0 < v.asIdeal.absNorm := by
-    rw [v.absNorm_eq]; exact pow_pos v.resPrime.2.pos _
   simp only [eval_sub, eval_one, eval_mul, eval_C, eval_pow, eval_X, CFT.Hecke.eulerDen]
-  rw [natCast_cpow_pow hq_pos (-s) (w.relF (inc e)),
-    ← FinPlace.absNorm_relF ((Artin.mem_above e v).mp hw)]
+  rw [FinPlace.absNorm_relF ((Artin.mem_above e v).mp hw),
+    Nat.cast_pow, ← Complex.natCast_cpow_natCast_mul, Complex.cpow_nat_mul]
 
 end SatakeParameter
 
@@ -339,23 +322,14 @@ theorem SatakeParameter.induceUnramifiedHecke_baseChange_gal
     rw [← hsw]
     exact (mem_above_smul e v σ.symm w).mpr hw
   · intro w₁ _ w₂ _ hEq
-    have hcomp : ∀ u : FinPlace L, (u.comap σ.toRingHom).comap σ.symm.toRingHom = u := fun u => by
-      rw [← FinPlace.comap_comp]
-      convert FinPlace.comap_id (v := u) using 2
-      apply RingHom.ext
-      intro x
-      exact σ.apply_symm_apply x
+    have hcomp : ∀ u : FinPlace L, (u.comap σ.toRingHom).comap σ.symm.toRingHom = u :=
+      FinPlace.comap_smul_self σ.symm
     calc
       w₁ = (w₁.comap σ.toRingHom).comap σ.symm.toRingHom := (hcomp w₁).symm
       _ = (w₂.comap σ.toRingHom).comap σ.symm.toRingHom := by rw [hEq]
       _ = w₂ := hcomp w₂
   · intro u hu
-    refine ⟨σ • u, (mem_above_smul e v σ u).mpr hu, ?_⟩
-    rw [FinPlace.smul_def, ← FinPlace.comap_comp]
-    convert FinPlace.comap_id (v := u) using 2
-    apply RingHom.ext
-    intro x
-    exact σ.symm_apply_apply x
+    exact ⟨σ • u, (mem_above_smul e v σ u).mpr hu, FinPlace.comap_smul_self σ u⟩
   · intro w hw
     have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
     have hmem : w.comap σ.toRingHom ∈ Artin.above e v := by
@@ -369,7 +343,7 @@ theorem SatakeParameter.induceUnramifiedHecke_baseChange_gal
 
 end GaloisInvariance
 
-/-! ### Section 3: Unconditional Galois descent-fiber characterization -/
+/-! ### Section 3: Unconditional Galois-orbit fiber of unramified Hecke automorphic induction -/
 
 section DescentFiber
 
@@ -510,13 +484,11 @@ private theorem sum_gal_euler_eq_of_degree_one
     exact (FinPlace.relF_smul σ.symm w).trans hw_relF1
   have hΦ_surj : ∀ u ∈ Artin.above e v, ∃ g : Gal(L/F), Φ g = u := by
     intro u hu_mem
-    have hu_comap : (Place.fin u).comap (algebraMap F L) = (Place.fin w).comap (algebraMap F L) := by
-      change Place.fin (u.comap (inc e)) = Place.fin (w.comap (inc e))
-      rw [(Artin.mem_above e v).mp hu_mem]
-    obtain ⟨g, hg⟩ := Place.exists_smul hu_comap
-    have hgu : g • u = w := Place.fin.inj hg
-    have hu_inv : g⁻¹ • w = u := by rw [← hgu, inv_smul_smul]
-    exact ⟨g, hu_inv⟩
+    obtain ⟨g, hg⟩ := FinPlace.exists_smul ((Artin.mem_above e v).mp hu_mem)
+    refine ⟨g, ?_⟩
+    change w.comap (g : L →+* L) = u
+    rw [← hg]
+    exact FinPlace.comap_smul_self g u
   have hall_relF1 : ∀ u ∈ Artin.above e v, u.relF (inc e) = 1 := by
     intro u hu
     obtain ⟨g, rfl⟩ := hΦ_surj u hu
@@ -559,7 +531,7 @@ private theorem sum_gal_euler_eq_of_degree_one
   rw [map_sum, map_sum]
   exact hcoeff
 
-/-- **Unconditional Galois Automorphic-Induction Descent-Fiber Theorem**
+/-- **Unconditional Galois Automorphic-Induction Fiber Theorem**
 (Hecke-character case, at the level of unramified Satake parameters):
 for any finite Galois extension `e : F ≤ L` and any finite-order Hecke characters
 `ψ₁, ψ₂ : CFT.Hecke L`, if `ψ₁` and `ψ₂` induce the same unramified Satake parameters above all but
@@ -727,7 +699,7 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
   rw [hβ1] at hσ_eq
   exact ⟨σ, (CFT.heckeEquiv.symm.injective hσ_eq).symm⟩
 
-/-- **Unconditional Galois Automorphic-Induction Descent-Fiber Equivalence**:
+/-- **Unconditional Galois Automorphic-Induction Fiber Equivalence**:
 for any finite Galois extension `e : F ≤ L` and any finite-order Hecke characters
 `ψ₁, ψ₂ : CFT.Hecke L`, `ψ₁` and `ψ₂` induce the same rank-`[L : F]` Satake parameters above all
 but finitely many rational primes (`∀ᶠ p : Nat.Primes in cofinite`) if and only if
