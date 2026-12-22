@@ -494,3 +494,93 @@ derives periodic axis-doubling submultiplicativity
 monotonicity under doubling any periodic axis via `∑ c_j² ≤ (∑ c_j)²`
 (`Finset.sum_sq_le_sq_sum_of_nonneg`). No volume-uniform or continuum
 spectral-gap statement is claimed.
+
+## Rational intervals for the SU(2) Wilson character expansion
+
+Import [`SU2WilsonBessel.lean`](SU2WilsonBessel.lean) for the theorem
+`SU2WilsonBessel.wilsonNormalizedCoeff_mem_rationalInterval`. It encloses the
+actual normalized Haar coefficient when the coupling is any real number in a
+nonnegative rational interval. Use `wilsonNormalizedCoeff_mem_checkedInterval`
+to widen the computed endpoints to convenient rationals using exact arithmetic.
+
+For spin `m/2` the character is `Uₘ(Re Tr(g)/2)`, with the second-kind
+Chebyshev polynomial `Uₘ`. The class-integration formula reuses `sunHaar 2`
+and its unit-ball pushforward. The kernel is the one-plaquette factor
+`exp(-β (1 - Re Tr(g)/2))`; its product is the existing `boltzmannWeight`.
+After dividing the Haar pairing by `m+1` and the trivial pairing, the coefficient
+is `I_{m+1}(β)/I₁(β)` for `β > 0`. It is positive, strictly decreasing in
+`m`, and strictly increasing in positive `β` for `m > 0`; spin zero is
+identically 1. At `β = 0`, the actual normalized Haar coefficient is 1 for
+spin zero and 0 otherwise; no use is made of the quotient `0/0`.
+The character-angle identity and the conventions `χ₀ = 1` and
+`χ₁ = Re Tr` are public. This coefficient-only import proves the Haar
+pairing formulas; use [`CharacterExpansion.lean`](SU2WilsonBessel/CharacterExpansion.lean)
+for convergence of the full series. Neither import identifies the Weyl
+polynomials with abstract representation traces.
+
+The brackets start at `[0,1]` for each adjacent ratio `I_{n+1}/I_n`.
+One substitution `t ↦ x/(2(n+1)+xt)` exchanges the endpoints;
+the new upper endpoint may be clamped at one. Each substitution multiplies
+the error bound by `(x/(2(n+1)))²` at that order. Product enclosure
+errors add because every factor is in `[0,1]`. At depth ten and
+`0 ≤ x ≤ 4`, the spin-`m/2` bracket width at a point is at most
+`m · 16/24312605625`, with no floating-point error assumption.
+For an uncertain coupling in `[x,y] ⊆ [0,4]`, the total interval width
+is at most `m · ((y-x)/4 + 32/24312605625)`; the variation term is
+different from, and in addition to, the two endpoint evaluation errors.
+The [exact arithmetic examples](SU2WilsonBessel/Examples.lean) give,
+at `β = 2.4`, the bounds `[0.4935127840,0.4935127841]`,
+`[0.1774786932,0.1774786933]`, and `[0.0114251897,0.0114251898]`
+for spins `1/2, 1, 2` respectively. Other regressions cover an input range
+including zero, uncertain input `[2.399,2.401]`, and spin six at depth eighteen
+with a width of `10^-22` at `β = 2.4`. The closed rational comparisons
+are checked by kernel reduction.
+
+References: Billò–Caselle–D’Adda–Panzeri,
+[Eqs. (12), (14), (19)](https://arxiv.org/abs/hep-lat/9601020);
+the DLMF [cosine integral](https://dlmf.nist.gov/10.32.E3),
+[recurrence](https://dlmf.nist.gov/10.29.E1), and
+[adjacent continued fraction](https://dlmf.nist.gov/10.33.E1); J. Segura,
+[Bounds for ratios of modified Bessel functions and associated Turán-type inequalities](https://www.sciencedirect.com/science/article/pii/S0022247X10007742),
+*J. Math. Anal. Appl.* **374** (2011), 516–528.
+This supplies finite Wilson coefficient estimates, not a mass gap or a
+continuum-limit argument.
+
+## Certified SU(2) Wilson character synthesis and spin cutoff
+
+[`SU2WilsonBessel/CharacterExpansion.lean`](SU2WilsonBessel/CharacterExpansion.lean)
+proves the normalized form of the full Wilson plaquette character expansion
+in [Billò–Caselle–D’Adda–Panzeri, Eq. (19)](https://arxiv.org/abs/hep-lat/9601020)
+for `0 ≤ β`: `m = 2j` and the common Wilson scalar has been canceled. The public theorem
+`hasSum_wilsonNormalizedCharacterExpansion_uniform` gives convergence in the
+continuous-function norm on the actual group, so bounded linear functionals
+can be applied term by term. The existing normalized Haar class law gives exact character orthogonality.
+The Chebyshev recurrence spans all real polynomials, and Weierstrass approximation
+then shows that the Haar pairings determine the continuous kernel on the
+actual group. For `0 ≤ β`, the factorial coefficient estimate and
+`|χₘ| ≤ m+1` give the summable majorant `(m+1)(β/2)^m/m!` for each
+normalized expansion term. For `0 ≤ β` and `2β ≤ N+1`, the error from
+retaining the sectors `m < N` is at most
+`2(N+1)(β/2)^N/N!`, uniformly in the holonomy.
+
+Import [`SU2WilsonBessel/Truncation.lean`](SU2WilsonBessel/Truncation.lean)
+and call `wilsonRationalCharacterTruncation_error` for a finite approximation
+with rational coefficients and an exact rational error budget. For
+`0 ≤ x ≤ β ≤ y` with rational input endpoints `x,y`, choose the cutoff
+`N` so that `2y ≤ N+1`. The error budget sums the spin tail and the
+weighted half-widths of the retained coefficient brackets. The latter
+include variation of the coupling across that interval. The budget does not
+account for uncertainty in the holonomy or floating-point rounding. At
+`β = 2.4`, using the first sixteen spin sectors and depth twelve, the actual
+normalized Wilson factor is uniformly within `31/10^12` of this
+approximation, as proved by `wilsonRationalCharacterTruncation_twoPointFour`.
+When only `β ∈ [2.399,2.401]` is known, the corresponding interval certificate
+uses twelve sectors and depth ten with uniform error at most `3/1000`
+(`wilsonRationalCharacterTruncation_uncertainCoupling`). The closed budget
+comparisons are checked by kernel reduction.
+
+This is the one-plaquette character series, not the separate physical
+transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
+canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
+does not identify those polynomials with traces in an abstract
+representation-theory API.
