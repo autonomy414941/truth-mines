@@ -350,6 +350,33 @@ public theorem torusConjCohom_involutive (q : TorusDeRhamCohomology L k) :
   apply Subtype.ext
   exact conjForm_involutive L a.val
 
+section ConstantRepresentative
+
+variable [FiniteDimensional ℝ E] [IsZLattice ℝ L]
+
+/-- Complex conjugation of a class conjugates its invariant covector coefficientwise. -/
+public theorem torusDeRhamEquiv_symm_conj_apply (q : TorusDeRhamCohomology L k)
+    (v : Fin k → E) :
+    ((torusDeRhamEquiv L k).symm (torusConjCohom L q)) v =
+      (starRingEnd ℂ) (((torusDeRhamEquiv L k).symm q) v) := by
+  let c := (torusDeRhamEquiv L k).symm q
+  have hq : torusDeRhamClass L k c = q := by
+    rw [← torusDeRhamEquiv_apply]
+    exact (torusDeRhamEquiv L k).apply_symm_apply q
+  have hc : torusConjCohom L (torusDeRhamClass L k c) = torusDeRhamClass L k (conjCoeff c) := by
+    rw [torusDeRhamClass_eq_mkQ_constant, torusDeRhamClass_eq_mkQ_constant, conjCohom_mkQ]
+    apply congrArg ((torusExactForms L k).mkQ)
+    apply Subtype.ext
+    change torusConjForm L (TorusSmoothForm.constant L k c) =
+      TorusSmoothForm.constant L k (conjCoeff c)
+    apply TorusSmoothForm.ext_of_lift
+    rw [lift_conjForm, TorusSmoothForm.lift_constant, TorusSmoothForm.lift_constant]
+    rfl
+  change ((torusDeRhamEquiv L k).symm (torusConjCohom L q)) v = (starRingEnd ℂ) (c v)
+  rw [← hq, hc, ← torusDeRhamEquiv_apply, LinearEquiv.symm_apply_apply, conjCoeff_apply]
+
+end ConstantRepresentative
+
 theorem conj_weight {p : ℕ} (hp : p ≤ k) :
     (starRingEnd ℂ) (weight k p) = weight k (k-p) := by
   have h2 : (starRingEnd ℂ) (2 : ℂ) = 2 := map_ofNat _ _

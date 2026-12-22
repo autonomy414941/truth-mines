@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickEnergySpectrum
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickStoneWords
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.WickReconstruction
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.MeasuredWickWords
 
 /-! # Positive temporal Fourier support of the actual Wilson boundary correlations
 
@@ -46,34 +46,16 @@ private theorem measured_coefficients {N : ℕ} {β : ℝ}
   let hT := wilson_transfer_positive hμ hβ
   let hn := (measureStep hμ).forward.norm_transfer_le_one
   let Ω := localQ hμ (vacuumObservable (SUN N))
-  let c := fun d : Fin n → ℕ => ∫ u, ∏ i, f i (translate
-      (∑ j ∈ Finset.Iic i, ((d j+1:ℕ):ℤ)) u) ∂(μ : Measure _)
-  refine Exists.elim (wilson_ordered_wick_reconstruction N β μ hμ hβ) ?_
-  intro B hB
-  obtain ⟨O,hO⟩ := hB.2.2.2.2 n f hf hf0
-  let F := fun w => inner ℂ Ω (wordVector (fun z => B z) Ω n O w)
-  have hF : IsInterpolation c F := hO.2.1
-  have hFc : ContinuousOn F (tube closedHalf n) := hO.2.2.1
-  refine ⟨O,⟨F,hF,hFc⟩,?_⟩
+  obtain ⟨O,_hact,hex,hword⟩ := measured_wick_words hμ hβ n f hf hf0
+  refine ⟨O,hex,?_⟩
   intro G hG hGc
-  have eqB : (fun r : ℝ => B ((r:ℂ)*Complex.I)) = (fun r : ℝ => evolution T hT hn ((0:ℂ)+(r:ℂ)*Complex.I)) := by
-    funext r
-    ext x
-    simp only [zero_add]
-    have hr : (r:ℂ)*Complex.I ∈ closedHalf := by change 0 ≤ ((r:ℂ)*Complex.I).re; simp
-    symm
-    exact evolution_agreement T hT hn (ContinuousLinearMap.id ℂ _) B hB.1
-      (fun k y => by rw [hB.2.1]; rfl) x hr
-  have ev : (fun t : EuclideanSpace ℝ (Fin n) => G (fun i => (t i:ℂ)*Complex.I)) =
-      coefficient T hT hn 0 Ω Ω n O := by
-    funext t
-    have ht : (fun i => (t i:ℂ)*Complex.I) ∈ tube closedHalf n := by
-      intro i; change 0 ≤ ((t i:ℂ)*Complex.I).re; simp
-    rw [closed_trace_unique hG hF hGc hFc ht]
-    change inner ℂ Ω (wordVector (fun z => B z) Ω n O (fun i => (t i:ℂ)*Complex.I)) = _
-    rw [← word_reparam B (fun r : ℝ => (r:ℂ)*Complex.I) Ω n O (fun i => t i)]
-    exact congrArg (fun S => inner ℂ Ω (wordVector (fun r : ℝ => S r) Ω n O (fun i => t i))) eqB
-  exact ev
+  funext t
+  have ht : (fun i => (t i:ℂ)*Complex.I) ∈ tube closedHalf n := by
+    intro i; change 0 ≤ ((t i:ℂ)*Complex.I).re; simp
+  refine (hword G hG hGc _ ht).trans ?_
+  simp only [coefficient,Complex.ofReal_zero,zero_add]
+  exact congrArg (inner ℂ Ω) (word_reparam (evolution T hT hn)
+    (fun r : ℝ => (r:ℂ)*Complex.I) Ω n O (fun i => t i)).symm
 
 /-- The actual boundary is tempered and spectrally positive separately in all
 gap variables, including the formally redundant initial vacuum time. -/

@@ -15,6 +15,35 @@ packages use this same implementation. The latter takes
 `sunHaar 3`; the previous specialized construction was definitionally
 equal to that specialization.
 
+## Finite-graph spin networks
+
+[`CompactGraphHaar.lean`](CompactGraphHaar.lean) identifies the original
+vertex Haar average with the orthogonal projection in link-field L².
+[`CompactGraphSpinNetworks.lean`](CompactGraphSpinNetworks.lean) proves
+the tensor-word form of the finite-graph spanning result of
+[Baez, Section 2, Lemma 3](https://arxiv.org/pdf/gr-qc/9411007#page=5).
+For a continuous faithful finite-dimensional unitary representation of
+a compact matrix group, link matrix entries and their conjugates separate
+configurations. The corresponding words are uniformly dense after linear
+combination, and their vertex projections have dense **linear span** in
+the Gauss-fixed Haar-L² space. Each projection is exactly the contraction
+of the individual vertex Haar tensors, with outgoing representation
+legs and incoming dual legs, including both legs of a loop. The public
+`vertexTensorEntry_apply` formula gives both products in matrix entries.
+The Wilson convention takes `U(e) = A(e)⁻¹` in Baez's target-first
+configuration action; `edgeAction_inv_swap` checks this orientation
+change. Direct pullback on functions reverses composition.
+
+[`WilsonSpinNetworks.lean`](WilsonSpinNetworks.lean) identifies this
+space and projection with the existing special-unitary Wilson ones.
+The Wilson Gauss projection itself now specializes the shared graph
+projection identity, with the identification exposed as
+`graphProjection_eq_WilsonGaussProjection`. The result is a dense span on
+any finite oriented graph. It does not assert a choice of irreducible orthonormal basis, a continuum limit,
+or a volume-uniform gap.
+
+## Periodic Wilson lattice
+
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
 periodic geometry, Wilson action, and real and complex expectations.
 [`FiniteVolumeWilsonMeasure.lean`](FiniteVolumeWilsonMeasure.lean) contains
@@ -56,5 +85,50 @@ against normalized Haar, and the operator is strictly positive at positive
 coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
 and temporal actions, the Haar-L² pullback, and the Gauss projection.
 A gauge-invariant continuous function represents a physical vector.
-This finite-volume statement gives neither a periodic trace identity nor
-a continuum mass-gap bound.
+
+[`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
+summable Wilson rank-one expansion into a closed-path Hilbert trace.
+[`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) identifies
+that closed path with the existing four-dimensional periodic partition
+function. For nonnegative coupling and positive temporal and spatial
+extents, the summable diagonal of the temporal power of the physical
+transfer, in every physical Hilbert basis, sums to the original partition
+function. The temporal links are Haar-integrated even for time extent one.
+This is the finite periodic partition trace in
+[Lüscher, p. 459, Eq. (2.13)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=9),
+not a spatial-volume-uniform or continuum mass-gap statement.
+
+Lüscher's temporal field in Eq. (2.12) is the inverse of the temporal
+link used here. Invert each temporal vertex link under normalized Haar
+and then cyclically permute the matrix trace to obtain the plaquette
+orientation used in the formalization. The source uses the unnormalized
+real trace of the plaquette defect; ours divides it by `N`. Thus its
+double-layer action (Eq. (2.11)) agrees with ours at `β = 2N/g₀²`.
+The proof uses arbitrary positive spatial extents rather than requiring
+the source's three spatial lengths to be equal.
+
+[`WilsonSliceObservables.lean`](WilsonSliceObservables.lean) restricts
+Haar-L² multiplication by a continuous gauge-invariant spatial observable
+to the physical space. With one observable at each slice (the unit on
+unused slices), the normalized Hilbert trace of the ordered physical
+multipliers and transfers agrees with the original complex Wilson Gibbs
+correlation in [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean).
+This is the spatial-slice case of
+[Lüscher, Les Houches, Eqs. (2.14)–(2.15)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=10),
+including any number of insertions and a time extent of one. An observable
+that involves temporal links is not a spatial multiplication operator.
+
+The kernel-oriented product places the observed factor at the output of
+each transfer. For three distinct insertions it gives
+`M₀ T^a M₁ T^b M₂ T^c` in increasing time index, with the rightmost
+factor acting first. Lüscher's source-oriented convention is the reversed
+word `T^c M₂ T^b M₁ T^a M₀`. These need not be cyclic rotations.
+Self-adjointness of the projected transfer and the adjoint rule
+`M(F)* = M(conj F)` turn the reversed word into the adjoint of the
+kernel-oriented word with conjugated insertions. The real Wilson density
+cancels that conjugation in the expectation. The separate
+`wilsonExpectationC_hasSum_sourceOrderedTransfer` theorem verifies this
+identity for arbitrary complex families, not just the displayed example.
+It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
+also used by the joint spectral construction. The normalized formula
+includes circumference one, where the product has a single step.

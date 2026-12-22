@@ -44,6 +44,29 @@ number-field theorem. The classical reference is Silverman,
 The theorem does not identify completions, impose Selmer local conditions,
 or assert finiteness of Selmer or Tate–Shafarevich groups.
 
+## Néron–Tate heights and regulator lattices
+
+[Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the
+existing relative Néron–Tate height and positive definite Gram matrices on
+Mathlib's Weierstrass points over number fields. The previous BSD regulator
+package now uses these same Core declarations. We retain its relative
+normalization and the factor of one half in the canonical height.
+
+[Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
+square-index comparison for two same-rank lattices of points modulo torsion:
+the regulator of the smaller lattice is the actual subgroup index squared
+times the regulator of the larger lattice. The main statement needs only
+independent generating families and the inclusion of their generated
+lattices; it constructs the integer coordinate matrix and uses the same
+independence hypothesis as the height positivity theorem. Equal lattices
+therefore have the same regulator regardless of basis or of the torsion
+representatives chosen. The proof uses the native height pairing and
+Mathlib's determinant-index theorem.
+
+References: [Silverman, *The Arithmetic of Elliptic Curves*, VIII.9](https://www.pdmi.ras.ru/~lowdimma/BSD/Silverman-Arithmetic_of_EC.pdf#page=268)
+and [Connell, *Elliptic Curve Handbook*, Proposition 3.5.2(d), p. 327](https://www.math.rug.nl/~top/ian.pdf).
+This does not assert finite generation or the BSD leading-term formula.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;
@@ -161,3 +184,31 @@ does not assert a least conductor. The weighted reflection works for
 arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
+
+## Mazur–Tate elements over the full finite unit groups
+
+[MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native
+group ring over the units of the residue ring modulo each power of p.
+For a weight-two integral eigensymbol its coefficient at a unit is the
+symbol from infinity to the corresponding rational cusp. Projection
+sums coefficients over a reduction fiber. Corestriction pulls coefficients
+back, equivalently sending each basis unit to the sum of its lifts.
+
+At an unramified prime, projection of the higher theta element equals the
+Hecke eigenvalue times the middle theta element minus corestriction of
+the lower theta element. This is the weight-two case of
+[Pollack–Weston, Proposition 2.5](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8)
+before decomposition into tame characters. No ordinarity is needed for
+this relation. Both the prime p = 2 and the n = 0 relation with lower
+conductor one are extensions of the cited statement proved here. The
+finite norm uses the same rational cusp reduction as character interpolation
+and the same finite Hecke digit sum as the ordinary measure. We use the reverse
+overall orientation for symbols, which leaves the relation unchanged.
+
+The bottom projection has the factor a_p − 2 and a fiber of size p − 1.
+Unit-root stabilization is compatible at every positive conductor, gives
+the two trivial-character Euler factors at the bottom, and recovers
+exactly the cylinder masses of the existing ordinary-symbol measure on
+the units. This is a comparison of a finite group ring and a p-adic
+measure of the same eigensymbol. There is no comparison to complex
+periods or claim about a Selmer group.

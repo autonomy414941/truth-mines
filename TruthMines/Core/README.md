@@ -4,7 +4,7 @@
 
 ## Conventions
 
-* **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
+* **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Complexity/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
 * **No root-level Core modules**: All modules under `TruthMines/Core/` live in subject subdirectories (while `TruthMines/KroneckerSDP/` remains alongside `Core/`). Do not add root-level `.lean` files under `TruthMines/Core/`.
 * **Lean 4.35 `module` isolation**: New modules must start with `module` (placed below any SPDX/copyright header), use explicit narrow `public import` statements (never broad `import Mathlib`), and wrap exported declarations in `@[expose] public section`.
 * **No upward inversions**: Modules under `TruthMines/Core/` must never import problem-specific packages outside `TruthMines/Core/`.
@@ -27,7 +27,7 @@
 | [Algebra/MixedDifferences.lean](Algebra/MixedDifferences.lean) | MIT | Mixed differences and divisibility of integer linear functionals |
 | [Algebra/PartitionRank.lean](Algebra/PartitionRank.lean) | MIT | Coordinate higher-order tensor partition rank (`Tensor`, `Cut`, `Piece`, `rank`, `contract`), division-free ordered pivot elimination and cut avoidance (`solve`, `avoid`, `lower`), Lagrange extension-tower copies (`Copies`, `tower`, `block`), slotwise Leibniz derivatives, and partition extraction (`diff`, `recover`, `extract`, `multilinear`) |
 | [Algebra/PolynomialStrength.lean](Algebra/PolynomialStrength.lean) | MIT | Homogeneous monomial single-variable peeling and linear-form evaluation (`peel`, `eval_one`), split hyperbolic symmetric bilinear pairings and orthogonal dimension bounds (`Hyper`, `pair`, `pair_symm`, `nondegenerate`, `dimension`, `orthogonal_bound`), and quartic `(1, 3) + (2, 2)` polynomial strength and coefficientwise Zariski-closure border strength (`Quartic.Splits`, `Quartic.strength`, `Quartic.BorderAtMost`, `Quartic.quadrics`) |
-| [Algebra/Polynomial/Circuit.lean](Algebra/Polynomial/Circuit.lean) | Apache-2.0 | Algebraic matroid circuit equation for multivariate polynomials |
+| [Algebra/Polynomial/Circuit.lean](Algebra/Polynomial/Circuit.lean) | Apache-2.0 | Algebraic matroid circuit equation for multivariate polynomials. For division-free arithmetic gate DAGs and their formal evaluation, see [Complexity/ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) (MIT). |
 | [Algebra/Polynomial/WronskianOrders.lean](Algebra/Polynomial/WronskianOrders.lean) | Apache-2.0 | Determinants with prescribed leading Wronskian coefficients |
 | [Algebra/PowerSeries/LinearSystem.lean](Algebra/PowerSeries/LinearSystem.lean) | Apache-2.0 | Initial-value problem for formal power-series matrix differential equations |
 | [Algebra/SliceRank.lean](Algebra/SliceRank.lean) | MIT | Higher-order multilinear subspace-box slice rank (`form`, `change`, `Box`, `cost`, `Vanishes`, `HasCover`, `sliceRank`, `sliceRank_le`, `optimal`) and slotwise coordinate splitting / partial linear functionals (`Rest`, `plug`, `functional`, `functional_apply`) |
@@ -49,7 +49,7 @@
 | [Analysis/TransportGauge.lean](Analysis/TransportGauge.lean) | MIT | Increasing transport cost gauges between power laws |
 | [Analysis/TransportPlans.lean](Analysis/TransportPlans.lean) | MIT | Simultaneous moment constraints on compact transport plans |
 | [Analysis/RadialDecay.lean](Analysis/RadialDecay.lean) | MIT | Polynomial radial decay and its integrability threshold |
-| [Analysis/HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) | MIT | Scalar energy and finite propagation on compact manifold slices with a shared Lorentzian metric application; variational wave Cauchy well-posedness, strong traces and exact energy balance on closed time slabs |
+| [Analysis/HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) | MIT | Scalar energy and finite propagation on compact manifold slices with a shared Lorentzian metric application; variational wave Cauchy well-posedness, strong traces and exact energy balance; native H¹ × L² evolution for spatially rough anisotropic Euclidean media |
 
 ### Automata
 
@@ -82,6 +82,12 @@
 | [Combinatorics/WellCoveredGraphs.lean](Combinatorics/WellCoveredGraphs.lean) | MIT | Induced-region and global well-covered simple graphs, two-leaf swap certificates, isolatable vertices, and graph distance powers |
 | [Combinatorics/Words/RauzyMarking.lean](Combinatorics/Words/RauzyMarking.lean) | MIT | Short-transition overlap links (`Links`), Rauzy branching markings (`Marking`), gap bounds, and forced-gap compression lookup tables |
 | [Combinatorics/Words/SubwordComplexity.lean](Combinatorics/Words/SubwordComplexity.lean) | MIT | Infinite-word subword complexity, radix-$b$ fractional digit blocks, free ultrafilter scale sampling (`Sampling`), and finite $q$-kernel automatic sequences |
+
+### Complexity
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Complexity/FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) | MIT | Existing finite-stack machine simulation, polynomial-time composition, symbol mapping and encoding transport on Mathlib's `Turing.FinTM2` and `Turing.TM2ComputableInPolyTime` |
 
 ### Distributed Computing
 
@@ -118,7 +124,7 @@
 | [Geometry/TorusSpectralDual.lean](Geometry/TorusSpectralDual.lean) | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
 | [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
 | [Geometry/SphericalBesselProfiles.lean](Geometry/SphericalBesselProfiles.lean) | MIT | Bochner positive semidefiniteness (`sphericalOmega_matrix_posSemidef`), dimension-generic quadratic-quartic and second-order Taylor remainder envelopes (`abs_taylor1_of_deriv2_le`, `abs_sphericalOmega_taylor1_sub_le`), ultraspherical integrals, odd-dimensional closed forms and tail bounds ($d \in \{3, 5, 7, 9, 11\}$), and alternating trigonometric Taylor envelopes through degree 12 |
-| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, analytic Poincaré complete reducibility, and the all-degree smooth de Rham computation |
+| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, analytic Poincaré complete reducibility, and the all-degree smooth de Rham computation; multiplication by a positive integer and its torsion kernel (`natCard_torusTorsion`) |
 | [Geometry/Lorentzian/](Geometry/Lorentzian/) | MIT | Smooth pseudo-Riemannian and Lorentzian metrics on Mathlib manifolds (`PseudoRiemannianMetric`, `LorentzianMetric`), Bel–Robinson observer superenergy, and dominant-energy inequalities |
 
 ### Information Theory
@@ -131,7 +137,7 @@
 | [InformationTheory/DyadicLog.lean](InformationTheory/DyadicLog.lean) | MIT | Repeated dyadic-squaring integer-grid upper/lower bounds on `Real.exp` and `Real.log` certifiable by pure natural-number arithmetic (`decide +kernel`) |
 | [InformationTheory/ExponentialPacking.lean](InformationTheory/ExponentialPacking.lean) | MIT | Weighted and uniform exponential log-partition bounds (`weighted_log`, `uniform_log`), injective product and exponential packing bounds (`pack`, `pack_exp`), and oriented coordinate markings with first-moment factorization (`Mark`, `markScale`, `moment`) |
 | [InformationTheory/FiniteEntropy.lean](InformationTheory/FiniteEntropy.lean) | MIT | Finite probability laws (`Law`) allowing zero masses, natural-log Shannon entropy, Gibbs variational inequality, subadditivity, and conditioning monotonicity |
-| [InformationTheory/Quantum/](InformationTheory/Quantum/README.md) | MIT | Finite-dimensional density operators, partial trace, von Neumann entropy, Choi–Kraus–Stinespring representation of CPTP quantum channels, and data-processing monotonicity of trace distance and Uhlmann fidelity |
+| [InformationTheory/Quantum/](InformationTheory/Quantum/README.md) | MIT | Finite-dimensional density operators, partial trace, von Neumann entropy, Choi–Kraus–Stinespring representation of CPTP quantum channels, data-processing monotonicity of trace distance and Uhlmann fidelity, and Schmidt decomposition of pure bipartite states, with equal nonzero marginal spectra with multiplicity and equal von Neumann entropies |
 | [InformationTheory/SubsetEntropy.lean](InformationTheory/SubsetEntropy.lean) | MIT | Coordinate binary-entropy upper bounds (`Law.info_le_bits`), single-coordinate conditional entropy lower bounds (`Law.lower_bits`), and insertion-odds concavity (`phi_mix`, `Law.odds_lower`) |
 | [InformationTheory/SubsetSumFourier.lean](InformationTheory/SubsetSumFourier.lean) | MIT | Root-of-unity phase grid (`Grid`, `ζ`, `orthogonal`, `central`), signed-tuple collision energy (`Slots`, `Tuple`, `Design`, `Match`, `delta`, `hits`, `energy`), Fourier formula (`fourier`, `weighted`), bit-flip Jensen lower bound (`flip`, `moment_jensen`, `base`, `lower`), two-slot factorization (`factor_pair`, `pair_formula`), and repeated-slot absorption (`bad`, `weighted_bad`, `absorb_power`, `absorb_bad`) |
 | [InformationTheory/SubsetSumPacking.lean](InformationTheory/SubsetSumPacking.lean) | MIT | Block separation and slot-coloring multiplicity for even-order subset-sum designs (`Blocks`, `Design.blocks`, `simple`, `labels`, `multiplicity`), odd-order subset-sum designs (`Tests`, `Shared`, `Tests.shared`), single-slot deletion counts (`Count`, `bit`, `digit`, `digit_add_bit_eq_delta`), and omission packing (`packing_for_item`, `packing`) |

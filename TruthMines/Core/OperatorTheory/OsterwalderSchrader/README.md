@@ -77,3 +77,7 @@ Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure 
 ### Temporal spectral condition of all ordered fields
 
 [WickEnergySpectrum](WickEnergySpectrum.lean) constructs the unique tempered distribution of arbitrary bounded ordered field coefficients of the positive transfer and proves that its inverse Fourier support is contained in the closed positive orthant. The [Wilson specialization](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/TemporalSpectralCondition.md) starts from the original periodic-limit measurements and removes the absolute vacuum time before treating all remaining time differences jointly. This states time-energy positivity only, not a relativistic momentum cone or a mass gap.
+
+### Poisson inversion of measured real-time values
+
+[WickPoissonTransfer](WickPoissonTransfer.lean) recovers the actual supported complex-time action on every vector by integrating the real-time boundary against Mathlib’s Cauchy probability; [WickPoissonWords](WickPoissonWords.lean) proves the joint formula for ordered noncommuting fields and uniform contraction of the inverse averaging step. The [Wilson application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/PoissonReconstruction.md) recovers the original lattice measurements and their observable unitary equivalence from all real-time correlations.

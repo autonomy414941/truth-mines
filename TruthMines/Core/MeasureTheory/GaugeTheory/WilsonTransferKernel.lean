@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.MeasureTheory.Function.L2Space
@@ -9,6 +10,7 @@ import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Strict positivity of the finite pure-gauge Wilson link kernel
@@ -26,7 +28,7 @@ Eq. (22)); the physical Gauss projection is in WilsonPhysicalTransfer.
 
 set_option autoImplicit false
 
-open MeasureTheory Set
+open MeasureTheory Set InnerProductSpace
 open scoped BigOperators ComplexConjugate ENNReal InnerProductSpace Pointwise
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
@@ -640,6 +642,131 @@ theorem wilsonTransferL2_isCompactOperator {E : Type v} [Fintype E] {N : ℕ} {�
     (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ)
 
 end FiniteSUN
+
+set_option maxHeartbeats 1200000 in
+/-- The normalized kinetic Wilson kernel has a uniformly absolutely summable
+positive feature expansion.  Reuse the same matrix-entry words as in the
+operator-norm construction. -/
+theorem wilsonKernelSquareExpansion {E : Type v} [Fintype E] {N : ℕ} {β : ℝ}
+    (hβ : 0 ≤ β) (M : C((E → SUN N), ℂ)) :
+    ∃ (W : Type v) (a : W → ℝ) (b : W → C((E → SUN N), ℂ)),
+      (∀ w, 0 ≤ a w) ∧ Summable (fun w => a w * ‖b w‖ ^ 2) ∧
+        HasSum (fun w => (a w : ℂ) • rankOne ℂ
+          (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w))
+          (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w))) (wilsonTransferL2 β M) ∧
+        ∀ U V, HasSum (fun w => (a w : ℂ) * (b w U * star (b w V)))
+          ((Real.exp (-β * wilsonKernelEnergy U V) : ℂ) * (M U * star (M V))) := by
+  classical
+  let I := SunEntryIndex E N
+  let W := Σ n : ℕ, Fin n → I
+  let d : ℝ := β / N
+  let c : ℝ := Real.exp (-β * (Fintype.card E : ℝ))
+  let a : W → ℝ := fun w => c * seriesCoeff d w.1
+  let b : W → C((E → SUN N), ℂ) := fun w => weightedWord (@sunEntry E N) M w.2
+  have hd : 0 ≤ d := div_nonneg hβ (Nat.cast_nonneg _)
+  have hc : 0 ≤ c := Real.exp_nonneg _
+  have ha (w : W) : 0 ≤ a w := mul_nonneg hc (div_nonneg (pow_nonneg hd _) (Nat.cast_nonneg _))
+  have hb (w : W) : ‖b w‖ ≤ ‖M‖ := weightedWord_norm_le _ _ norm_sunEntry_le_one _
+  have hDom : Summable (fun w : W => a w * ‖M‖ ^ 2) := by
+    refine (summable_sigma_of_nonneg fun w => mul_nonneg (ha w) (sq_nonneg _)).2
+      ⟨fun n => (hasSum_fintype (fun w : Fin n → I => a ⟨n, w⟩ * ‖M‖ ^ 2)).summable, ?_⟩
+    have hRow (n : ℕ) :
+        (∑' w : Fin n → I, a ⟨n, w⟩ * ‖M‖ ^ 2) =
+          c * ‖M‖ ^ 2 * seriesCoeff (d * Fintype.card I) n := by
+      rw [tsum_fintype]
+      simp only [a, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
+        nsmul_eq_mul, Nat.cast_pow, seriesCoeff, mul_pow]
+      ring
+    simpa only [hRow, seriesCoeff] using (NormedSpace.expSeries_div_summable (d * (Fintype.card I : ℝ))).mul_left
+      (c * ‖M‖ ^ 2)
+  have hOperator : HasSum (fun w => (a w : ℂ) • rankOne ℂ
+      (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w))
+      (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ (b w)))
+      (wilsonTransferL2 β M) := by
+    let H := WilsonLinkL2 N E
+    let J : C((E → SUN N), ℂ) →L[ℂ] H :=
+      ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ
+    let G : W → H →L[ℂ] H := fun w => (a w : ℂ) • rankOne ℂ (J (b w)) (J (b w))
+    have hn (w : W) : ‖G w‖ ≤ ‖J‖ ^ 2 * (a w * ‖M‖ ^ 2) := by
+      dsimp only [G]
+      rw [norm_smul, norm_rankOne, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (ha w), ← pow_two]
+      have hJb : ‖J (b w)‖ ≤ ‖J‖ * ‖M‖ := (J.le_opNorm _).trans
+        (mul_le_mul_of_nonneg_left (hb w) (norm_nonneg _))
+      calc
+        _ ≤ a w * (‖J‖ * ‖M‖) ^ 2 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hJb _) (ha w)
+        _ = _ := by ring
+    have hG : Summable G := Summable.of_norm
+      (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hn (hDom.mul_left (‖J‖ ^ 2)))
+    let A : (H →L[ℂ] C((E → SUN N), ℂ)) →L[ℂ] (H →L[ℂ] H) :=
+      ContinuousLinearMap.compL ℂ H C((E → SUN N), ℂ) H J
+    have hOpRow (n : ℕ) : (∑' w : Fin n → I, G ⟨n, w⟩) =
+        A ((c : ℂ) • regularizingTerm (sunProductHaar N E) (@sunEntry E N) M d n) := by
+      rw [tsum_fintype, regularizingTerm, map_smul, map_smul, map_sum, smul_smul, Finset.smul_sum]
+      apply Finset.sum_congr rfl
+      intro w _
+      apply ContinuousLinearMap.ext
+      intro f
+      change (a ⟨n, w⟩ : ℂ) • (⟪J (b ⟨n, w⟩), f⟫_ℂ • J (b ⟨n, w⟩)) =
+        ((c : ℂ) * (seriesCoeff d n : ℂ)) •
+          J (⟪weightedVector (sunProductHaar N E) (@sunEntry E N) M w, f⟫_ℂ •
+            weightedWord (@sunEntry E N) M w)
+      rw [map_smul, ← Complex.ofReal_mul]
+      rfl
+    have htScalar := A.hasSum (((summable_regularizingTerm (sunProductHaar N E) (@sunEntry E N) M
+      norm_sunEntry_le_one hd).hasSum).const_smul (c : ℂ))
+    have hEq : (∑' w, G w) = wilsonTransferL2 β M := by
+      rw [hG.tsum_sigma]
+      simp_rw [hOpRow]
+      exact htScalar.tsum_eq
+    exact hEq ▸ hG.hasSum
+  refine ⟨W, a, b, ha, Summable.of_nonneg_of_le (fun w => mul_nonneg (ha w) (sq_nonneg _))
+    (fun w => mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hb w) _) (ha w)) hDom, hOperator, ?_⟩
+  intro U V
+  let F : W → ℂ := fun w => (a w : ℂ) * (b w U * star (b w V))
+  have hF (w : W) : ‖F w‖ ≤ a w * ‖M‖ ^ 2 := by
+    dsimp only [F]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha w),
+      norm_mul, norm_star, pow_two]
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul ((ContinuousMap.norm_coe_le_norm (b w) U).trans (hb w))
+        ((ContinuousMap.norm_coe_le_norm (b w) V).trans (hb w)) (norm_nonneg _) (norm_nonneg _)) (ha w)
+  have hS : Summable F := Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hF hDom)
+  have hGroup (n : ℕ) : (∑' w : Fin n → I, F ⟨n, w⟩) =
+      (c : ℂ) * ((seriesCoeff (d * coordDot (@sunEntry E N) U V) n : ℂ) * (M U * star (M V))) := by
+    rw [tsum_fintype]
+    calc
+      _ = (c : ℂ) * ((seriesCoeff d n : ℂ) *
+          ((∑ w : Fin n → I, coordWord (@sunEntry E N) w U *
+            star (coordWord (@sunEntry E N) w V)) * (M U * star (M V)))) := by
+        rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro w _
+        simp only [F, a, b, Complex.ofReal_mul, weightedWord, ContinuousMap.mul_apply, star_mul]
+        ring
+      _ = _ := by
+        rw [← coordDot_pow (@sunEntry E N) sunEntry_star U V n]
+        simp only [seriesCoeff, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_mul, mul_pow]
+        ring
+  have hsExp : HasSum (seriesCoeff (d * coordDot (@sunEntry E N) U V))
+      (Real.exp (d * coordDot (@sunEntry E N) U V)) := by
+    rw [Real.exp_eq_exp_ℝ]
+    exact NormedSpace.expSeries_div_hasSum_exp _
+  have hScalar := ((Complex.ofRealCLM.hasSum hsExp).mul_right (M U * star (M V))).mul_left (c : ℂ)
+  have he : (∑' w, F w) =
+      (Real.exp (-β * wilsonKernelEnergy U V) : ℂ) * (M U * star (M V)) := by
+    rw [hS.tsum_sigma]
+    simp_rw [hGroup]
+    rw [show (∑' n, (c : ℂ) *
+        ((seriesCoeff (d * coordDot (@sunEntry E N) U V) n : ℂ) * (M U * star (M V)))) =
+        (c : ℂ) * ((Real.exp (d * coordDot (@sunEntry E N) U V) : ℂ) * (M U * star (M V)))
+      from hScalar.tsum_eq]
+    rw [← mul_assoc, ← Complex.ofReal_mul]
+    dsimp only [c, d]
+    rw [← Real.exp_add, wilson_exponent]
+  exact he ▸ hS.hasSum
+
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer

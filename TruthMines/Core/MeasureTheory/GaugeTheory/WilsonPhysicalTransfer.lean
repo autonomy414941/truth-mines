@@ -1,10 +1,13 @@
 module
 
+public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransferKernel
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Group.MeasurableEquiv
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGraphHaar
 
 /-!
 # The finite pure-gauge Wilson transfer on the physical Hilbert space
@@ -17,14 +20,15 @@ subspace. The compressed transfer is positive, self-adjoint and compact
 and its quadratic form is strictly positive at positive coupling.
 Its continuous kernel is exactly the Wilson slab integral over the
 temporal vertex links (Lüscher, Les Houches, Eqs. (2.7)–(2.12)).
-No assertion about a periodic Hilbert trace or a uniform gap is made.
+The kernel expansion also identifies the Hilbert diagonal sum with the
+corresponding periodic slab integral. No uniform gap is claimed.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-open MeasureTheory Set
+open InnerProductSpace MeasureTheory Set
 open scoped BigOperators ComplexConjugate ENNReal InnerProductSpace Pointwise
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
@@ -269,11 +273,6 @@ theorem gaugePullContinuous_apply (g : SliceGaugeGroup (S := S) (N := N))
     gaugePullContinuous g f U = f (sliceGauge g U) :=
   rfl
 
-private theorem continuous_gaugePullContinuous (f : C(SliceSpace S N, ℂ)) :
-    Continuous (fun g => gaugePullContinuous g f) := by
-  apply ContinuousMap.continuous_of_continuous_uncurry
-  exact f.continuous.comp (continuous_sliceGauge_pair (S := S) (N := N))
-
 abbrev sliceToLp :
     C(SliceSpace S N, ℂ) →L[ℂ] WilsonLinkL2 N (SliceLink S) :=
   ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N (SliceLink S)) ℂ
@@ -332,63 +331,64 @@ theorem gaussProjection_mem_gaugeFixed (f : WilsonLinkL2 N (SliceLink S)) :
     gaussProjection f ∈ gaugeFixed (S := S) (N := N) :=
   ((gaugeFixed (S := S) (N := N)).orthogonalProjectionOnto f).2
 
-def gaussContinuous (f : C(SliceSpace S N, ℂ)) : C(SliceSpace S N, ℂ) :=
-  ∫ g : SliceGaugeGroup (S := S) (N := N), gaugePullContinuous g f ∂(vertexHaar S N)
+/-- The source of a spatial edge in the original finite slice graph. -/
+def sliceGraphSource (e : SliceLink S) : Site4D (sliceLengths S) := e.1.1
 
-private theorem integrable_gaugePullContinuous (f : C(SliceSpace S N, ℂ)) :
-    Integrable (fun g => gaugePullContinuous g f) (vertexHaar S N) :=
-  (continuous_gaugePullContinuous f).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
+/-- The original periodic target of a spatial edge, retaining wrap-around. -/
+def sliceGraphTarget (e : SliceLink S) : Site4D (sliceLengths S) :=
+  shiftSite e.1.1 e.1.2
+
+theorem edgeAction_eq_sliceGauge (g : SliceGaugeGroup (S := S) (N := N)) :
+    CompactGraph.edgeAction (sliceGraphSource (S := S)) sliceGraphTarget g = sliceGauge g := by
+  funext u e
+  simp only [CompactGraph.edgeAction, sliceGraphSource, sliceGraphTarget, sliceGauge,
+    gaugeTransform, sliceLift, dite_eq_left e.2]
+
+theorem edgePullL2_eq_WilsonGaugePull (g : SliceGaugeGroup (S := S) (N := N)) :
+    CompactGraph.edgePullL2 (sunHaar N) (sliceGraphSource (S := S)) sliceGraphTarget g =
+      gaugePullLp g := by
+  change Lp.compMeasurePreservingₗᵢ ℂ
+    (CompactGraph.edgeAction sliceGraphSource sliceGraphTarget g) _ =
+    Lp.compMeasurePreservingₗᵢ ℂ (sliceGauge g) _
+  congr 1
+  exact edgeAction_eq_sliceGauge g
+
+theorem graphGaugeFixed_eq_WilsonGaugeFixed :
+    CompactGraph.graphGaugeFixed (sunHaar N) (sliceGraphSource (S := S)) sliceGraphTarget =
+      gaugeFixed (S := S) (N := N) := by
+  ext f
+  rw [CompactGraph.mem_graphGaugeFixed, mem_gaugeFixed]
+  simp_rw [edgePullL2_eq_WilsonGaugePull]
+
+theorem graphProjection_eq_WilsonGaussProjection :
+    (CompactGraph.graphGaugeFixed (sunHaar N)
+      (sliceGraphSource (S := S)) sliceGraphTarget).starProjection =
+        gaussProjection (S := S) (N := N) := by
+  have hProj (K L : Submodule ℂ (WilsonLinkL2 N (SliceLink S)))
+      [K.HasOrthogonalProjection] [L.HasOrthogonalProjection] (hKL : K = L) :
+      K.starProjection = L.starProjection := by
+    subst L
+    rfl
+  exact (hProj _ _ graphGaugeFixed_eq_WilsonGaugeFixed).trans gaussProjection_eq_starProjection.symm
+
+/-- Average over the unchanged vertex Haar measure on the original
+finite spatial slice. -/
+def gaussContinuous (f : C(SliceSpace S N, ℂ)) : C(SliceSpace S N, ℂ) :=
+  CompactGraph.vertexAverage (sunHaar N) (sliceGraphSource (S := S)) sliceGraphTarget f
 
 theorem gaussContinuous_apply (f : C(SliceSpace S N, ℂ)) (U : SliceSpace S N) :
     gaussContinuous f U =
-      ∫ g : SliceGaugeGroup (S := S) (N := N), f (sliceGauge g U) ∂(vertexHaar S N) :=
-  ((ContinuousMap.evalCLM ℂ U).integral_comp_comm (integrable_gaugePullContinuous f)).symm
-
-private theorem gaussContinuous_sliceGauge (f : C(SliceSpace S N, ℂ))
-    (h : SliceGaugeGroup (S := S) (N := N)) (U : SliceSpace S N) :
-    gaussContinuous f (sliceGauge h U) = gaussContinuous f U := by
-  rw [gaussContinuous_apply, gaussContinuous_apply]
-  simp_rw [← sliceGauge_mul]
-  let e := leftRightMulPiEquiv (fun _ : Site4D (sliceLengths S) => (1 : SUN N)) h
-  have he : MeasurePreserving e (vertexHaar S N) (vertexHaar S N) :=
-    measurePreserving_leftRightMulPiEquiv _ _
-  have heq (g : SliceGaugeGroup (S := S) (N := N)) : e g = g * h := by
-    funext i
-    change 1 * g i * h i = g i * h i
-    rw [one_mul]
-  have hmap := he.integral_comp' (fun g : SliceGaugeGroup (S := S) (N := N) => f (sliceGauge g U))
-  simpa only [Function.comp_apply, heq] using hmap
+      ∫ g : SliceGaugeGroup (S := S) (N := N), f (sliceGauge g U) ∂(vertexHaar S N) := by
+  rw [gaussContinuous, CompactGraph.vertexAverage_apply]
+  simp_rw [edgeAction_eq_sliceGauge]
 
 /-- Vertex Haar averaging on continuous fields coincides with the Hilbert
 orthogonal projection onto invariant states; no operator-norm integration
 of the representation is assumed. -/
 theorem gaussProjection_toLp (f : C(SliceSpace S N, ℂ)) :
     gaussProjection (sliceToLp f) = sliceToLp (gaussContinuous f) := by
-  apply (gaugeFixed (S := S) (N := N)).eq_starProjection_of_mem_of_inner_eq_zero
-  · rw [mem_gaugeFixed]
-    intro g
-    rw [gaugePullLp_toLp]
-    congr 1
-    apply ContinuousMap.ext
-    intro U
-    exact gaussContinuous_sliceGauge f g U
-  · intro w hw
-    rw [inner_eq_zero_symm, inner_sub_right, sub_eq_zero]
-    let L : C(SliceSpace S N, ℂ) →L[ℂ] ℂ := (innerSL ℂ w).comp sliceToLp
-    change ⟪w, sliceToLp f⟫_ℂ = L (∫ g, gaugePullContinuous g f ∂(vertexHaar S N))
-    rw [← L.integral_comp_comm (integrable_gaugePullContinuous f)]
-    have he (g : SliceGaugeGroup (S := S) (N := N)) :
-        L (gaugePullContinuous g f) = ⟪w, sliceToLp f⟫_ℂ := by
-      change ⟪w, sliceToLp (gaugePullContinuous g f)⟫_ℂ = _
-      rw [← gaugePullLp_toLp]
-      have hwg := (mem_gaugeFixed.mp hw) g
-      calc
-        _ = ⟪gaugePullLp g w, gaugePullLp g (sliceToLp f)⟫_ℂ := by rw [hwg]
-        _ = _ := (gaugePullLp g).inner_map_map w (sliceToLp f)
-    rw [show (fun g => L (gaugePullContinuous g f)) =
-      (fun _ : SliceGaugeGroup (S := S) (N := N) => ⟪w, sliceToLp f⟫_ℂ) from funext he]
-    simp
+  rw [← graphProjection_eq_WilsonGaussProjection]
+  exact CompactGraph.vertexAverage_eq_graphProjection (sunHaar N) sliceGraphSource sliceGraphTarget f
 
 /-- Compress the compact finite Wilson transfer to its physical Hilbert space. -/
 def spatialPhysicalWilsonTransfer (β : ℝ) :
@@ -531,6 +531,302 @@ theorem gaussContinuous_wilsonTransfer_integral {β : ℝ} (hβ : 0 ≤ β)
   rw [hs]
   simp_rw [integral_mul_const]
   rfl
+
+private theorem norm_gaussContinuous_le (f : C(SliceSpace S N, ℂ)) :
+    ‖gaussContinuous f‖ ≤ ‖f‖ := by
+  refine (ContinuousMap.norm_le (gaussContinuous f) (norm_nonneg _)).2 fun U => ?_
+  rw [gaussContinuous_apply]
+  simpa only [measureReal_def, measure_univ, ENNReal.toReal_one, mul_one] using
+    (norm_integral_le_of_norm_le_const (μ := vertexHaar S N)
+      (Filter.Eventually.of_forall fun g => ContinuousMap.norm_coe_le_norm f (sliceGauge g U)))
+
+private def pairGaugePath (U V : SliceSpace S N) :
+    C((SliceGaugeGroup (S := S) (N := N) × SliceGaugeGroup (S := S) (N := N)),
+      (SliceSpace S N × SliceSpace S N)) :=
+  ⟨fun z => (sliceGauge z.1 U, sliceGauge z.2 V),
+    (continuous_sliceGauge_pair.comp (continuous_fst.prodMk continuous_const)).prodMk
+      (continuous_sliceGauge_pair.comp (continuous_snd.prodMk continuous_const))⟩
+
+/-- Independently Haar-average both endpoints of the continuous raw kernel. -/
+private def endpointHaarAverage (U V : SliceSpace S N) :
+    C((SliceSpace S N × SliceSpace S N), ℂ) →L[ℂ] ℂ :=
+  let μ := (vertexHaar S N).prod (vertexHaar S N)
+  (L1.integralCLM' ℂ (μ := μ)).comp
+    ((ContinuousMap.toLp 1 μ ℂ).comp (ContinuousMap.compCLM ℂ ℂ (pairGaugePath U V)))
+
+private theorem endpointHaarAverage_apply (U V : SliceSpace S N)
+    (K : C((SliceSpace S N × SliceSpace S N), ℂ)) :
+    endpointHaarAverage U V K = ∫ g, K (sliceGauge g.1 U, sliceGauge g.2 V)
+      ∂((vertexHaar S N).prod (vertexHaar S N)) := by
+  let μ := (vertexHaar S N).prod (vertexHaar S N)
+  let f := K.comp (pairGaugePath U V)
+  change L1.integralCLM' ℂ ((ContinuousMap.toLp 1 μ ℂ) f) = _
+  rw [← L1.integral_eq' ℂ, L1.integral_eq_integral]
+  exact integral_congr_ae (ContinuousMap.coeFn_toLp (p := 1) μ (𝕜 := ℂ) f)
+
+private abbrev projectedOuter (b : C(SliceSpace S N, ℂ)) :
+    C((SliceSpace S N × SliceSpace S N), ℂ) :=
+  FiniteKernelTrace.outerKernel b
+
+private theorem endpointHaarAverage_outer (U V : SliceSpace S N) (b : C(SliceSpace S N, ℂ)) :
+    endpointHaarAverage U V (projectedOuter b) = gaussContinuous b U * star (gaussContinuous b V) := by
+  rw [endpointHaarAverage_apply, gaussContinuous_apply, gaussContinuous_apply]
+  change (∫ z, b (sliceGauge z.1 U) * star (b (sliceGauge z.2 V))
+    ∂((vertexHaar S N).prod (vertexHaar S N))) = _
+  rw [integral_prod_mul (fun g => b (sliceGauge g U)) (fun h => star (b (sliceGauge h V)))]
+  simp only [Complex.star_def, integral_conj]
+
+set_option maxHeartbeats 700000 in
+private theorem endpointHaarAverage_eq_slab {β : ℝ}
+    (K : C((SliceSpace S N × SliceSpace S N), ℂ))
+    (hK : ∀ U V, K (U,V) = (Real.exp (-β * wilsonKernelEnergy U V) : ℂ) *
+      (sliceWeight β U * star (sliceWeight β V)))
+    (U V : SliceSpace S N) :
+    endpointHaarAverage U V K =
+      ∫ W : SliceGaugeGroup (S := S) (N := N),
+        (slabWilsonWeight β U V W : ℂ) ∂(vertexHaar S N) := by
+  let μ := vertexHaar S N
+  rw [endpointHaarAverage_apply]
+  have hi : Integrable (fun g => K (sliceGauge g.1 U, sliceGauge g.2 V)) (μ.prod μ) :=
+    (K.comp (pairGaugePath U V)).continuous.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  rw [integral_prod _ hi]
+  trans ∫ _ : SliceGaugeGroup (S := S) (N := N),
+      (∫ W, (slabWilsonWeight β U V W : ℂ) ∂μ) ∂μ
+  · refine integral_congr_ae (Filter.Eventually.of_forall fun g => ?_)
+    let e := leftRightMulPiEquiv g⁻¹ (fun _ : Site4D (sliceLengths S) => (1 : SUN N))
+    have he : MeasurePreserving e μ μ := measurePreserving_leftRightMulPiEquiv _ _
+    have heq (h : SliceGaugeGroup (S := S) (N := N)) : e h = g⁻¹ * h := by
+      funext i
+      change (g i)⁻¹ * h i * 1 = (g i)⁻¹ * h i
+      rw [mul_one]
+    rw [← he.integral_comp' (fun W => (slabWilsonWeight β U V W : ℂ))]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun h => ?_)
+    change K (sliceGauge g U, sliceGauge h V) = (slabWilsonWeight β U V (e h) : ℂ)
+    rw [hK]
+    rw [show (Real.exp (-β * wilsonKernelEnergy (sliceGauge g U) (sliceGauge h V)) : ℂ) *
+        (sliceWeight β (sliceGauge g U) * star (sliceWeight β (sliceGauge h V))) =
+        (slabWilsonWeight β (sliceGauge g U) (sliceGauge h V) (fun _ => 1) : ℂ) by
+          rw [← scalarWilsonKernel_eq_slab, sliceGauge_one]]
+    rw [slabWilsonWeight_firstGauge, ← scalarWilsonKernel_eq_slab, ← sliceGauge_mul, heq,
+      scalarWilsonKernel_eq_slab]
+  · simp [μ]
+
+private theorem compress_rank_one {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (V : Submodule ℂ H) [V.HasOrthogonalProjection] (b : H) :
+    V.orthogonalProjectionOnto.comp ((rankOne ℂ b b).comp V.subtypeL) =
+      rankOne ℂ (V.orthogonalProjectionOnto b) (V.orthogonalProjectionOnto b) := by
+  apply ContinuousLinearMap.ext
+  intro f
+  simp only [ContinuousLinearMap.comp_apply, rankOne_apply, Submodule.subtypeL_apply, map_smul,
+    V.inner_orthogonalProjectionOnto_eq_of_mem_right]
+
+private theorem hasSum_compress_rank_ones {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] (V : Submodule ℂ H) [V.HasOrthogonalProjection]
+    {I : Type*} (a : I → ℝ) (b : I → H) (T : H →L[ℂ] H)
+    (h : HasSum (fun i => (a i : ℂ) • rankOne ℂ (b i) (b i)) T) :
+    HasSum (fun i => (a i : ℂ) • rankOne ℂ
+      (V.orthogonalProjectionOnto (b i)) (V.orthogonalProjectionOnto (b i)))
+      (V.orthogonalProjectionOnto.comp (T.comp V.subtypeL)) := by
+  let A : (H →L[ℂ] H) →L[ℂ] (V →L[ℂ] H) :=
+    { toFun := fun f => f.comp V.subtypeL
+      map_add' := fun f g => ContinuousLinearMap.ext fun x => rfl
+      map_smul' := fun c f => ContinuousLinearMap.ext fun x => rfl
+      cont := continuous_id.clm_comp_const V.subtypeL }
+  let B : (V →L[ℂ] H) →L[ℂ] (V →L[ℂ] V) :=
+    ContinuousLinearMap.compL ℂ V H V V.orthogonalProjectionOnto
+  let C : (H →L[ℂ] H) →L[ℂ] (V →L[ℂ] V) := B.comp A
+  have hC (f : H →L[ℂ] H) : C f = V.orthogonalProjectionOnto.comp (f.comp V.subtypeL) := rfl
+  have hc (i : I) : C ((a i : ℂ) • rankOne ℂ (b i) (b i)) =
+      (a i : ℂ) • rankOne ℂ (V.orthogonalProjectionOnto (b i))
+        (V.orthogonalProjectionOnto (b i)) := by
+    rw [map_smul, hC, compress_rank_one]
+  simpa only [Function.comp_apply, hc, hC] using C.hasSum h
+
+private theorem summable_squareOuter {I : Type*} (a : I → ℝ) (b : I → C(SliceSpace S N, ℂ))
+    (ha : ∀ i, 0 ≤ a i) (hb : Summable (fun i => a i * ‖b i‖ ^ 2)) :
+    Summable (fun i => (a i : ℂ) • projectedOuter (b i)) := by
+  apply Summable.of_norm
+  refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun i => ?_) hb
+  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha i)]
+  apply mul_le_mul_of_nonneg_left _ (ha i)
+  refine (ContinuousMap.norm_le _ (sq_nonneg _)).2 fun p => ?_
+  change ‖b i p.1 * star (b i p.2)‖ ≤ _
+  rw [norm_mul, norm_star, pow_two]
+  exact mul_le_mul (ContinuousMap.norm_coe_le_norm _ _) (ContinuousMap.norm_coe_le_norm _ _)
+    (norm_nonneg _) (norm_nonneg _)
+
+set_option maxHeartbeats 950000 in
+private theorem endpointProjectedExpansion {β : ℝ} {W : Type*}
+    (a : W → ℝ) (b : W → C(SliceSpace S N, ℂ)) (ha : ∀ w, 0 ≤ a w)
+    (hb : Summable (fun w => a w * ‖b w‖ ^ 2))
+    (hu : ∀ U V, HasSum (fun w => (a w : ℂ) * (b w U * star (b w V)))
+      ((Real.exp (-β * wilsonKernelEnergy U V) : ℂ) *
+        (sliceWeight β U * star (sliceWeight β V)))) :
+    ∃ K : C((SliceSpace S N × SliceSpace S N), ℂ),
+      HasSum (fun w => (a w : ℂ) • projectedOuter (gaussContinuous (b w))) K ∧
+      ∀ U V, K (U,V) = ∫ W : SliceGaugeGroup (S := S) (N := N),
+        (slabWilsonWeight β U V W : ℂ) ∂(vertexHaar S N) := by
+  let φ : W → C(SliceSpace S N, ℂ) := fun w => gaussContinuous (b w)
+  have hφ : Summable (fun w => a w * ‖φ w‖ ^ 2) :=
+    Summable.of_nonneg_of_le (fun w => mul_nonneg (ha w) (sq_nonneg _))
+      (fun w => mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (norm_nonneg _) (norm_gaussContinuous_le (b w)) _) (ha w)) hb
+  let Kraw : C((SliceSpace S N × SliceSpace S N), ℂ) :=
+    ∑' w, (a w : ℂ) • projectedOuter (b w)
+  let K : C((SliceSpace S N × SliceSpace S N), ℂ) :=
+    ∑' w, (a w : ℂ) • projectedOuter (φ w)
+  have hRaw : HasSum (fun w => (a w : ℂ) • projectedOuter (b w)) Kraw :=
+    (summable_squareOuter a b ha hb).hasSum
+  have hProj : HasSum (fun w => (a w : ℂ) • projectedOuter (φ w)) K :=
+    (summable_squareOuter a φ ha hφ).hasSum
+  have hUn (U V) : Kraw (U,V) = (Real.exp (-β * wilsonKernelEnergy U V) : ℂ) *
+      (sliceWeight β U * star (sliceWeight β V)) := by
+    have hEval := (ContinuousMap.evalCLM ℂ (U,V)).hasSum hRaw
+    have hh : HasSum (fun w => (a w : ℂ) * (b w U * star (b w V))) (Kraw (U,V)) := by
+      simpa only [Function.comp_apply, map_smul, ContinuousMap.evalCLM_apply,
+        projectedOuter, FiniteKernelTrace.outerKernel, ContinuousMap.coe_mk, smul_eq_mul] using hEval
+    exact hh.unique (hu U V)
+  have hKavg (U V) : K (U,V) = endpointHaarAverage U V Kraw := by
+    have hEval := (ContinuousMap.evalCLM ℂ (U,V)).hasSum hProj
+    have hAvg := (endpointHaarAverage U V).hasSum hRaw
+    have hSame (w : W) :
+        (ContinuousMap.evalCLM ℂ (U,V)) ((a w : ℂ) • projectedOuter (φ w)) =
+          endpointHaarAverage U V ((a w : ℂ) • projectedOuter (b w)) := by
+      rw [map_smul, map_smul, endpointHaarAverage_outer]
+      rfl
+    change HasSum (fun w => (ContinuousMap.evalCLM ℂ (U,V)) ((a w : ℂ) • projectedOuter (φ w)))
+      (K (U,V)) at hEval
+    simp only [hSame] at hEval
+    exact hEval.unique hAvg
+  exact ⟨K, hProj, fun U V => (hKavg U V).trans (endpointHaarAverage_eq_slab Kraw hUn U V)⟩
+
+private def gaussHilbertFeature :
+    C(SliceSpace S N, ℂ) →L[ℂ] gaugeFixed (S := S) (N := N) :=
+  (gaugeFixed (S := S) (N := N)).orthogonalProjectionOnto.comp sliceToLp
+
+private theorem gaussHilbertFeature_apply (b : C(SliceSpace S N, ℂ)) :
+    (gaussHilbertFeature b : WilsonLinkL2 N (SliceLink S)) =
+      sliceToLp (gaussContinuous b) := by
+  exact gaussProjection_toLp b
+
+private theorem physicalRankExpansion {β : ℝ} {W : Type*}
+    (a : W → ℝ) (b : W → C(SliceSpace S N, ℂ))
+    (ht : HasSum (fun w => (a w : ℂ) • rankOne ℂ (sliceToLp (b w)) (sliceToLp (b w)))
+      (wilsonTransferL2 β (sliceWeight (S := S) (N := N) β))) :
+    HasSum (fun w => (a w : ℂ) • rankOne ℂ (gaussHilbertFeature (b w)) (gaussHilbertFeature (b w)))
+      (spatialPhysicalWilsonTransfer (S := S) (N := N) β) := by
+  have h := hasSum_compress_rank_ones (gaugeFixed (S := S) (N := N)) a (fun w => sliceToLp (b w))
+    (wilsonTransferL2 β (sliceWeight (S := S) (N := N) β)) ht
+  simpa only [gaussHilbertFeature, ContinuousLinearMap.comp_apply, spatialPhysicalWilsonTransfer] using h
+
+private theorem summable_gaussHilbertFeature {I : Type*} (a : I → ℝ)
+    (b : I → C(SliceSpace S N, ℂ)) (ha : ∀ w, 0 ≤ a w)
+    (hb : Summable (fun w => a w * ‖b w‖ ^ 2)) :
+    Summable (fun w => a w * ‖gaussHilbertFeature (b w)‖ ^ 2) := by
+  let J : C(SliceSpace S N, ℂ) →L[ℂ] gaugeFixed (S := S) (N := N) := gaussHilbertFeature
+  change Summable (fun w => a w * ‖J (b w)‖ ^ 2)
+  refine Summable.of_nonneg_of_le (fun w => mul_nonneg (ha w) (sq_nonneg _)) ?_
+    (hb.mul_left (‖J‖ ^ 2))
+  intro w
+  calc
+    _ ≤ a w * (‖J‖ * ‖b w‖) ^ 2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (J.le_opNorm (b w)) _) (ha w)
+    _ = _ := by ring
+
+set_option maxHeartbeats 900000 in
+/-- Simultaneously expand the physical operator and its continuous Wilson
+slab kernel using the same projected Haar-L² features. -/
+theorem spatialPhysicalWilsonTransfer_squareExpansion {β : ℝ} (hβ : 0 ≤ β) :
+    ∃ (I : Type) (a : I → ℝ) (φ : I → C(SliceSpace S N, ℂ))
+      (v : I → gaugeFixed (S := S) (N := N)) (K : C(SliceSpace S N × SliceSpace S N, ℂ)),
+      (∀ i, 0 ≤ a i) ∧ Summable (fun i => a i * ‖v i‖ ^ 2) ∧
+      HasSum (fun i => (a i : ℂ) • FiniteKernelTrace.outerKernel (φ i)) K ∧
+      HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i))
+        (spatialPhysicalWilsonTransfer (S := S) (N := N) β) ∧
+      (∀ i, (v i : WilsonLinkL2 N (SliceLink S)) = sliceToLp (φ i)) ∧
+      (∀ U V, K (U,V) = ∫ W : SliceGaugeGroup (S := S) (N := N),
+        (slabWilsonWeight β U V W : ℂ) ∂(vertexHaar S N)) := by
+  have hSeed := wilsonKernelSquareExpansion (E := SliceLink S) (N := N) (β := β)
+    hβ (sliceWeight (S := S) (N := N) β)
+  rcases hSeed with ⟨I, a, b, ha, hb, ht, hu⟩
+  obtain ⟨K, hK, hs⟩ := endpointProjectedExpansion (S := S) (N := N) (β := β) a b ha hb hu
+  refine ⟨I, a, fun i => gaussContinuous (b i), fun i => gaussHilbertFeature (b i), K,
+    ha, ?_, hK, ?_, ?_, hs⟩
+  · exact summable_gaussHilbertFeature (S := S) (N := N) a b ha hb
+  · exact physicalRankExpansion (S := S) (N := N) (β := β) a b ht
+  · intro i
+    exact gaussHilbertFeature_apply (S := S) (N := N) (b i)
+
+set_option maxHeartbeats 800000 in
+private theorem diagonalSeries_of_physicalWilsonFeatures {β : ℝ} (hβ : 0 ≤ β)
+    (n : ℕ) {ι : Type*} {I : Type*} (e : HilbertBasis ι ℂ (gaugeFixed (S := S) (N := N)))
+    (a : I → ℝ) (φ : I → C(SliceSpace S N, ℂ)) (v : I → gaugeFixed (S := S) (N := N))
+    (K : C((SliceSpace S N × SliceSpace S N), ℂ))
+    (ha : ∀ w, 0 ≤ a w) (hm : Summable (fun w => a w * ‖v w‖ ^ 2))
+    (hKseries : HasSum (fun w => (a w : ℂ) • projectedOuter (φ w)) K)
+    (hT : HasSum (fun w => (a w : ℂ) • rankOne ℂ (v w) (v w))
+      (spatialPhysicalWilsonTransfer (S := S) (N := N) β))
+    (hv : ∀ w, (v w : WilsonLinkL2 N (SliceLink S)) = sliceToLp (φ w))
+    (hSlab : ∀ U V, K (U,V) = ∫ W : SliceGaugeGroup (S := S) (N := N),
+      (slabWilsonWeight β U V W : ℂ) ∂(vertexHaar S N)) :
+    HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ (n + 1)) (e j)⟫_ℂ)
+      (∫ V : ZMod (n + 1) → SliceSpace S N, ∏ t : ZMod (n + 1),
+        (∫ W : SliceGaugeGroup (S := S) (N := N), (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ)
+          ∂(vertexHaar S N)) ∂(Measure.pi fun _ : ZMod (n + 1) => sunProductHaar N (SliceLink S))) := by
+  let μ := sunProductHaar N (SliceLink S)
+  let G := gaugeFixed (S := S) (N := N)
+  let H : Type := WilsonLinkL2 N (SliceLink S)
+  let T : G →L[ℂ] G := spatialPhysicalWilsonTransfer β
+  let A : C(SliceSpace S N, ℂ) → C(SliceSpace S N, ℂ) :=
+    fun f => gaussContinuous (wilsonTransferContinuous β (sliceWeight β) (sliceToLp f))
+  have hA (f : C(SliceSpace S N, ℂ)) (u : SliceSpace S N) :
+      A f u = ∫ x, K (u,x) * f x ∂μ := by
+    change gaussContinuous (wilsonTransferContinuous β (sliceWeight β) (sliceToLp f)) u = _
+    rw [gaussContinuous_wilsonTransfer_integral hβ]
+    apply integral_congr_ae
+    filter_upwards [ContinuousMap.coeFn_toLp (p := (2 : ℝ≥0∞)) μ (𝕜 := ℂ) f] with x hx
+    rw [hSlab, hx]
+  have hIter (i : I) (m : ℕ) : ((T ^ m) (v i) : H) = sliceToLp (A^[m] (φ i)) := by
+    induction m with
+    | zero => simpa only [pow_zero, one_apply_eq_self, Function.iterate_zero, id_eq] using hv i
+    | succ m ih =>
+      rw [pow_succ', mul_apply_eq_comp]
+      change (spatialPhysicalWilsonTransfer β ((T ^ m) (v i)) : H) = _
+      rw [coe_spatialPhysicalWilsonTransfer, ih, Function.iterate_succ_apply']
+  have hPair (i : I) : ⟪v i, (T ^ n) (v i)⟫_ℂ =
+      ∫ x, star (φ i x) * (A^[n] (φ i)) x ∂μ := by
+    rw [G.coe_inner, hv i, hIter i n, L2.inner_def]
+    apply integral_congr_ae
+    filter_upwards [ContinuousMap.coeFn_toLp (p := (2 : ℝ≥0∞)) μ (𝕜 := ℂ) (φ i),
+      ContinuousMap.coeFn_toLp (p := (2 : ℝ≥0∞)) μ (𝕜 := ℂ) (A^[n] (φ i))] with x hx hy
+    rw [hx, hy, RCLike.inner_apply]
+    exact mul_comm _ _
+  have hLoop := FiniteKernelTrace.closedPath_hasSum_diagonal μ K A hA a φ v ha hm
+    hKseries T hT n hPair e
+  rw [← FiniteKernelTrace.integral_zmod_closedPath μ (⇑K) n] at hLoop
+  simpa only [hSlab] using hLoop
+
+set_option maxHeartbeats 650000 in
+/-- All Hilbert-basis diagonal sums of the positive physical transfer power
+equal the genuine periodic Wilson slab integral. The finite Wilson action
+is reindexed into these slabs in WilsonPeriodicPartition. -/
+theorem spatialPhysicalWilsonTransfer_hasSum_periodicKernel {β : ℝ} (hβ : 0 ≤ β)
+    (n : ℕ) {ι : Type*} (e : HilbertBasis ι ℂ (gaugeFixed (S := S) (N := N))) :
+    HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ (n + 1)) (e j)⟫_ℂ)
+      (∫ V : ZMod (n + 1) → SliceSpace S N, ∏ t : ZMod (n + 1),
+        (∫ W : SliceGaugeGroup (S := S) (N := N), (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ)
+          ∂(vertexHaar S N)) ∂(Measure.pi fun _ : ZMod (n + 1) => sunProductHaar N (SliceLink S))) := by
+  obtain ⟨I, a, φ, v, K, ha, hv, hK, ht, heq, hs⟩ :=
+    spatialPhysicalWilsonTransfer_squareExpansion (S := S) (N := N) hβ
+  exact diagonalSeries_of_physicalWilsonFeatures (S := S) (N := N) hβ n e a φ v K ha hv hK ht heq hs
+
+/-- The actual physical transfer on a continuously represented state. -/
+theorem coe_spatialPhysicalWilsonTransfer_toLp (β : ℝ) (q : C(SliceSpace S N, ℂ))
+    (f : gaugeFixed (S := S) (N := N)) (hf : f.1 = sliceToLp q) :
+    (spatialPhysicalWilsonTransfer β f).1 =
+      sliceToLp (gaussContinuous (wilsonTransferContinuous β (sliceWeight β) (sliceToLp q))) := by
+  rw [coe_spatialPhysicalWilsonTransfer, hf]
 
 end PhysicalProjection
 

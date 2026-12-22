@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
 open MeasureTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier continuousL2Multiplier_toLp)
 open scoped CStarAlgebra
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -25,15 +26,6 @@ local notation "Op" => H →L[ℂ] H
 section GramOnCompactMetric
 
 variable {K : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]
-
-/-- Multiplication on L² really multiplies representatives of continuous tests. -/
-theorem multiplier_toLp (ν : Measure K) [IsFiniteMeasure ν] (g h : C(K, ℂ)) :
-    multiplier ν g (ContinuousMap.toLp 2 ν ℂ h) = ContinuousMap.toLp 2 ν ℂ (g*h) := by
-  apply Lp.ext
-  filter_upwards [multiplier_ae ν g (ContinuousMap.toLp 2 ν ℂ h),
-    ContinuousMap.coeFn_toLp (p := 2) ν (𝕜 := ℂ) h,
-    ContinuousMap.coeFn_toLp (p := 2) ν (𝕜 := ℂ) (g*h)] with p hm hh hk
-  exact hm.trans ((congrArg (g p * ·) hh).trans hk.symm)
 
 /-- The Gram pairing of every two continuous spectral tests equals the original
 Hilbert pairing; neither test is required to be real. -/
@@ -61,7 +53,7 @@ continuous test and intertwines multiplication on the entire L² space. -/
 theorem intertwines_of_atoms (Φ : C(SpectralBox, ℂ) →⋆ₐ[ℂ] Op) (x : H) (ν : Measure SpectralBox)
     [IsFiniteMeasure ν] (W : Lp ℂ 2 ν →L[ℂ] H)
     (hw : ∀ i : Index, W (ContinuousMap.toLp 2 ν ℂ (atom i)) = Φ (atom i) x)
-    (g : C(SpectralBox, ℂ)) (f : Lp ℂ 2 ν) : W (multiplier ν g f) = Φ g (W f) := by
+    (g : C(SpectralBox, ℂ)) (f : Lp ℂ 2 ν) : W (continuousL2Multiplier ν g f) = Φ g (W f) := by
   let Q := ContinuousMap.toLp 2 ν ℂ (E := ℂ)
   let P : C(SpectralBox, ℂ) →L[ℂ] Op := ⟨Φ.toLinearMap, map_continuous Φ⟩
   let eval := (ContinuousLinearMap.apply ℂ H x).comp P
@@ -73,11 +65,11 @@ theorem intertwines_of_atoms (Φ : C(SpectralBox, ℂ) →⋆ₐ[ℂ] Op) (x : H
     congrArg (fun A : C(SpectralBox, ℂ) →L[ℂ] H => A h) agree
   have dense : DenseRange Q :=
     ContinuousMap.toLp_denseRange ℂ ν ℂ (by norm_num : (2 : ENNReal) ≠ ⊤)
-  refine dense.induction_on (p := fun y => W (multiplier ν g y) = Φ g (W y)) f
-    (isClosed_eq (W.continuous.comp (multiplier ν g).continuous) ((Φ g).continuous.comp W.continuous)) ?_
+  refine dense.induction_on (p := fun y => W (continuousL2Multiplier ν g y) = Φ g (W y)) f
+    (isClosed_eq (W.continuous.comp (continuousL2Multiplier ν g).continuous) ((Φ g).continuous.comp W.continuous)) ?_
   intro h
-  change W (multiplier ν g (ContinuousMap.toLp 2 ν ℂ h)) = Φ g (W (Q h))
-  rw [multiplier_toLp, allTests h]
+  change W (continuousL2Multiplier ν g (ContinuousMap.toLp 2 ν ℂ h)) = Φ g (W (Q h))
+  rw [continuousL2Multiplier_toLp, allTests h]
   exact (allTests (g*h)).trans (congrArg (fun A : Op => A x) (map_mul Φ g h))
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
