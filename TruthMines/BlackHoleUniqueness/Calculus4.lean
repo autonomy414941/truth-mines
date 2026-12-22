@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import TruthMines.BlackHoleUniqueness.Defs
+public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.ChartJet
 
 /-!
 # Four-dimensional coordinate calculus, diffeomorphism pullback, and hyperplane extension
@@ -173,20 +174,8 @@ lemma pderiv4_sum {ι : Type*} (s : Finset ι) {f : ι → Vec4 → ℝ} {x : Ve
   rw [hd.fderiv, _root_.sum_apply]
 
 lemma pderiv4_comm (μ ν : Fin 4) {f : Vec4 → ℝ} {x : Vec4} (hf : ContDiffAt ℝ 2 f x) :
-    pderiv4 μ (pderiv4 ν f) x = pderiv4 ν (pderiv4 μ f) x := by
-  have h12 : ((1 : ℕ∞ω) + 1) ≤ 2 := by norm_num
-  have hfd : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    (hf.fderiv_right (m := 1) h12).differentiableAt one_ne_zero
-  have heval : ∀ k l : Fin 4,
-      pderiv4 k (pderiv4 l f) x = fderiv ℝ (fderiv ℝ f) x (basisVec4 k) (basisVec4 l) := by
-    intro k l
-    let ev : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (basisVec4 l)
-    change fderiv ℝ (ev ∘ fderiv ℝ f) x (basisVec4 k) = _
-    rw [(ev.hasFDerivAt.comp x hfd.hasFDerivAt).fderiv]
-    rfl
-  rw [heval μ ν, heval ν μ]
-  have hmin : minSmoothness ℝ 2 ≤ (2 : ℕ∞ω) := by simp
-  exact (hf.isSymmSndFDerivAt hmin).eq (basisVec4 μ) (basisVec4 ν)
+    pderiv4 μ (pderiv4 ν f) x = pderiv4 ν (pderiv4 μ f) x :=
+  TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.chartJet_comm hf μ ν
 
 /-! ### 2. Smoothness of `4 × 4` matrix inverses, curvature tensors, and hyperplane extension -/
 
