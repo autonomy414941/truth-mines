@@ -150,3 +150,30 @@ and VIII §4; related absolute exactness is present in NYLL at
 `62bbd45d58434d117905b0afd54fd487db8dd101`. The absolute comparison,
 compatibility with the sum of normalized invariants, and absolute
 degree-three vanishing still need proof here.
+
+### Cyclic normalization checkpoint
+
+The native Bockstein for the actual rational coefficient sequence
+is natural under restriction and equivariant coefficient maps. Its
+scalar class is the positive carry cocycle in a finite exponent
+coordinate. On a cyclic group this cocycle is a boundary exactly
+on the norm image, and the specialization to field units uses
+the actual algebraic norm. The finite character on the genuine cut-out
+field and on each completion is faithful; its rational coordinate is
+independent of enlarging the denominator, via the canonical coherent
+roots of unity. The relative localization map has the actual cochain
+formula of restriction and applying the completion algebra map.
+
+The matched analytic character's kernel at a finite completion is
+exactly the relevant completion norm image, including ramified places.
+The existing cyclotomic Frobenius choice is generalized to a prescribed
+root of unity, retaining the existing caller; this supplies the
+unramified auxiliary character for the mixed-kernel comparison. That
+comparison shows how one common auxiliary character reduces equality
+of two genuine local multiplicative maps to equality of their mixed
+kernels. The relevant CFT target build and author-only
+standard-three-axiom audits passed.
+
+This is a finite-level research checkpoint. Identifying the absolute
+local invariants with these character values, the global reciprocity
+sum, and absolute degree-three vanishing are not claimed here.

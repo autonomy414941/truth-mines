@@ -71,28 +71,39 @@ private lemma order_test {q d : ℕ} (hq : 1 < q) (hd : 0 < d)
   have h3 : q^m < q^d := pow_lt_pow_right₀ hq hm
   omega
 
-variable {K : IntermediateField ℚ ℂ} [NumberField K] (χ : GalChar K)
+variable {K : IntermediateField ℚ ℂ} [NumberField K]
 
-lemma test_frob {p : ℕ} [Fact p.Prime] {ι : qbar →+* Qpbar p}
-    {g : GK K} (hg : IsGeoFrobK K ι g⁻¹) :
-    ∃ (m : ℕ) (_ : NeZero m) (φ : (ZMod m)ˣ →* qbar), ¬ p ∣ m ∧ cycChar K φ g = χ g := by
+/-- A cyclotomic character, with conductor prime to the residue prime,
+can attain any specified root of unity at arithmetic Frobenius.
+The modulus is the residue cardinality to a suitable power minus one. -/
+lemma exists_cycChar_value_on_frob {p : ℕ} [Fact p.Prime] {ι : qbar →+* Qpbar p}
+    {g : GK K} (hg : IsGeoFrobK K ι g⁻¹) (d : ℕ) (hd : 0 < d)
+    {z : qbar} (hz : z ^ d = 1) :
+    ∃ (m : ℕ) (_ : NeZero m) (φ : (ZMod m)ˣ →* qbar), ¬ p ∣ m ∧ cycChar K φ g = z := by
   let q := resCard K ι
   have he : q = p ^ resDeg K ι := resCard_eq_pow ..
   have hp := (Fact.out : p.Prime)
   have hq : 1 < q := he.symm ▸ one_lt_pow₀ hp.one_lt (resDeg_pos K ι).ne'
-  let m := q^orderOf χ - 1
-  have hqd := one_lt_pow₀ hq χ.orderOf_pos.ne'
+  let m := q^d - 1
+  have hqd := one_lt_pow₀ hq hd.ne'
   have : NeZero m := ⟨(Nat.sub_pos_of_lt hqd).ne'⟩
   have hm : ¬ p ∣ m := by
     have ha : p ∣ q := he.symm ▸ dvd_pow_self _ (resDeg_pos K ι).ne'
     intro hb
     exact hp.not_dvd_one ((Nat.dvd_add_right hb).mp
-      ((Nat.sub_add_cancel hqd.le).symm ▸ dvd_pow ha χ.orderOf_pos.ne'))
-  have ho : orderOf (modCyc m g) = orderOf χ :=
-    order_test hq χ.orderOf_pos _ (by simpa using hg.modCyc_inv hm)
-  obtain ⟨φ,hφ⟩ := exists_char_eq (modCyc m g) (z := χ g)
-    (by rw [ho, ← Char.pow_apply, pow_orderOf_eq_one, Char.one_apply])
+      ((Nat.sub_add_cancel hqd.le).symm ▸ dvd_pow ha hd.ne'))
+  have ho : orderOf (modCyc m g) = d :=
+    order_test hq hd _ (by simpa using hg.modCyc_inv hm)
+  obtain ⟨φ,hφ⟩ := exists_char_eq (modCyc m g) (z := z) (ho.symm ▸ hz)
   exact ⟨m, inferInstance, φ, hm, hφ⟩
+
+variable (χ : GalChar K)
+
+lemma test_frob {p : ℕ} [Fact p.Prime] {ι : qbar →+* Qpbar p}
+    {g : GK K} (hg : IsGeoFrobK K ι g⁻¹) :
+    ∃ (m : ℕ) (_ : NeZero m) (φ : (ZMod m)ˣ →* qbar), ¬ p ∣ m ∧ cycChar K φ g = χ g :=
+  exists_cycChar_value_on_frob hg (orderOf χ) χ.orderOf_pos
+    (by rw [← Char.pow_apply, pow_orderOf_eq_one, Char.one_apply])
 
 omit [NumberField K] in
 lemma test_arch (g : GQ) (h : archConj g ∈ GK K) :
