@@ -196,7 +196,8 @@ private theorem left_triangular (O : ValuationSubring F) (n : ℕ)
           hk₀ (Fin.succ_lt_succ_iff.mp hij)
         simpa [L, Matrix.mul_apply, Fin.sum_univ_succ, liftOne, C] using hb
 
-private theorem mem_upperBorel_of_triangular {n : ℕ} (b : GeneralLinearGroup (Fin n) F)
+/-- An invertible upper triangular matrix belongs to the standard Borel. -/
+theorem mem_upperBorel_of_triangular {n : ℕ} (b : GeneralLinearGroup (Fin n) F)
     (h : (b : Matrix (Fin n) (Fin n) F).IsUpperTriangular) :
     b ∈ upperBorel n := by
   refine ⟨h, ?_⟩
