@@ -1,8 +1,10 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.AffinePointCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.InfinityChart
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -24,7 +26,6 @@ noncomputable section
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 section Algebra
-
 
 open WeierstrassCurve
 
@@ -159,11 +160,9 @@ private theorem affine_add_coordinates_of_infinity_unit (W : WeierstrassCurve K)
   dsimp only [R]
   linear_combination hD
 
-
 end Algebra
 
 section Metric
-
 
 open WeierstrassCurve Set Metric
 open scoped Topology
@@ -411,6 +410,16 @@ private theorem formalDiscW_eq_t_cube_mul_formalDiscUnit (W : WeierstrassCurve K
     exact pow_lt_one₀ (norm_nonneg _) ht (by decide)
   exact (formalW_existsUnique W hW ht).unique (formalDiscW_spec W hW ht) ⟨hn, hf⟩
 
+omit [CompleteSpace K] in
+private theorem secantDen_norm_one_of_small {x t u : K}
+    (hsmall : ‖x * t ^ 2 * u‖ < 1) :
+    ‖secantDen x t u‖ = 1 := by
+  have hnear : ‖secantDen x t u - 1‖ < ‖(1 : K)‖ := by
+    unfold secantDen
+    rw [show 1 - x * t ^ 2 * u - 1 = -(x * t ^ 2 * u) by abel, norm_neg, norm_one]
+    exact hsmall
+  have hnorm := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hnear.ne
+  rwa [sub_add_cancel, max_eq_right hnear.le, norm_one] at hnorm
 
 omit [CompleteSpace K] in
 private theorem secantDen_norm_one {x t u : K}
@@ -421,12 +430,7 @@ private theorem secantDen_norm_one {x t u : K}
     refine (mul_le_of_le_one_right (mul_nonneg (norm_nonneg _) (sq_nonneg _)) hu).trans_lt ?_
     refine (mul_le_of_le_one_left (sq_nonneg _) hx).trans_lt ?_
     exact pow_lt_one₀ (norm_nonneg _) ht (by decide)
-  have hnear : ‖secantDen x t u - 1‖ < ‖(1 : K)‖ := by
-    unfold secantDen
-    rw [show 1 - x * t ^ 2 * u - 1 = -(x * t ^ 2 * u) by abel, norm_neg, norm_one]
-    exact hsmall
-  have hnorm := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hnear.ne
-  rwa [sub_add_cancel, max_eq_right hnear.le, norm_one] at hnorm
+  exact secantDen_norm_one_of_small hsmall
 
 omit [CompleteSpace K] in
 private theorem secantSteps_integralLip (W : WeierstrassCurve K) (hW : NormIntegral W)
@@ -493,13 +497,12 @@ private theorem translatedAffineSteps_isometries (W : WeierstrassCurve K) (hW : 
       unfold affineGradientX; ring, norm_neg]
     exact h
 
-
-/-- The unit-coordinate formulas evaluate Mathlib's actual translation by an
-integral affine point, including the origin in the parameter domain. -/
-private theorem native_add_formal_unit_coordinates (W : WeierstrassCurve K) [W.IsElliptic]
-    [DecidableEq K] (hW : NormIntegral W) {x y : K} (hx : ‖x‖ ≤ 1)
+/-- The unit-coordinate formulas evaluate actual translation by an affine
+point when the product of its x norm and the squared parameter norm is below one. -/
+private theorem native_add_formal_unit_coordinates_of_small (W : WeierstrassCurve K) [W.IsElliptic]
+    [DecidableEq K] (hW : NormIntegral W) {x y : K}
     (hP : W.toAffine.Nonsingular x y) (Q : W.toAffine.Point)
-    (hQ : nativeProjectiveSpecializesInfinity W Q) :
+    (hQ : nativeProjectiveSpecializesInfinity W Q) (hnear : ‖x‖ * ‖nativeZ W Q‖ ^ 2 < 1) :
     let t := nativeZ W Q
     let u := formalDiscUnit W hW t
     let X := x + t * translatedXStep W x y t u
@@ -539,18 +542,17 @@ private theorem native_add_formal_unit_coordinates (W : WeierstrassCurve K) [W.I
       rw [hw]
       change v = (-1 : K) / (-(v⁻¹))
       simp only [div_neg, neg_div, neg_neg, one_div, inv_inv]
-    have hzbig : 1 < ‖z‖ := by
-      rw [hz, norm_div, norm_mul, norm_pow, hnorm, mul_one]
-      have hp := norm_pos_iff.mpr ht'
-      apply (lt_div_iff₀ (pow_pos hp _)).mpr
-      rw [one_mul, show (3 : ℕ) = 2 + 1 by decide, pow_succ]
-      exact mul_lt_of_lt_one_left hp (pow_lt_one₀ (norm_nonneg _) ht (by decide))
+    have hds : ‖x * t ^ 2 * u‖ < 1 := by
+      simpa only [norm_mul, norm_pow, hnorm, mul_one] using hnear
+    have ha : secantDen x t u ≠ 0 :=
+      norm_pos_iff.mp (by rw [secantDen_norm_one_of_small hds]; exact zero_lt_one)
     have hne : x ≠ z := by
       intro he
-      rw [he] at hx
-      exact (not_lt_of_ge hx) hzbig
-    have ha : secantDen x t u ≠ 0 :=
-      norm_pos_iff.mp (by rw [secantDen_norm_one hx ht hnorm.le]; exact zero_lt_one)
+      rw [hz] at he
+      apply ha
+      unfold secantDen
+      rw [he]
+      field_simp [ht', hu]; ring
     have hU : u - 1 = t * secantNormRho W t u := by
       have hfixed : normFixed W t u = u := (formalDiscUnit_spec W hW ht).2
       unfold normFixed fwLin fwQuad at hfixed
@@ -578,6 +580,25 @@ private theorem native_add_formal_unit_coordinates (W : WeierstrassCurve K) [W.I
     simp only [Affine.Point.some.injEq]
     exact ⟨hX, hY⟩
 
+/-- Integral affine points satisfy the smallness condition on the entire formal disc. -/
+private theorem native_add_formal_unit_coordinates (W : WeierstrassCurve K) [W.IsElliptic]
+    [DecidableEq K] (hW : NormIntegral W) {x y : K} (hx : ‖x‖ ≤ 1)
+    (hP : W.toAffine.Nonsingular x y) (Q : W.toAffine.Point)
+    (hQ : nativeProjectiveSpecializesInfinity W Q) :
+    let t := nativeZ W Q
+    let u := formalDiscUnit W hW t
+    let X := x + t * translatedXStep W x y t u
+    let Y := y + t * translatedYStep W x y t u
+    ∃ hR : W.toAffine.Nonsingular X Y,
+      Affine.Point.some x y hP + Q = Affine.Point.some X Y hR := by
+  apply native_add_formal_unit_coordinates_of_small W hW hP Q hQ
+  have ht : ‖nativeZ W Q‖ < 1 := by
+    cases Q with
+    | zero => simp [nativeZ]
+    | some =>
+      exact (nativeChart_small_fixed W ((nativeProjectiveSpecializesInfinity_iff W _).mp hQ)).1
+  exact (mul_le_of_le_one_left (sq_nonneg _) hx).trans_lt
+    (pow_lt_one₀ (norm_nonneg _) ht (by decide))
 
 /-- A scalar unit step plus an integral Lipschitz error is onto the open
 unit disk. The contraction is on the closed ball of the target radius. -/
@@ -664,7 +685,6 @@ private theorem translatedAffineSteps_surjective (W : WeierstrassCurve K) (hW : 
     obtain ⟨t, ht, he⟩ := surjective_smallDisc_unit_step hY h0 hz
     exact ⟨t, ht, by rw [he]; abel⟩
 
-
 open TruthMines.Core.NumberTheory.Arith.Local (integers mem_integers residue_eq_zero_iff_norm)
 
 /-- Translation of the identity residue disk by an integral affine point is
@@ -722,6 +742,58 @@ theorem exists_nativeAffineTranslateFormalDisc (W : WeierstrassCurve K) [W.IsEll
     obtain ⟨Q, hQ, hQt⟩ := hparam ht
     exact ⟨Q, hQ, hQt.symm ▸ he⟩
 
+open Filter
+
+private theorem formalDiscUnit_continuousAt_zero (W : WeierstrassCurve K) (hW : NormIntegral W) :
+    ContinuousAt (formalDiscUnit W hW) 0 := by
+  change Tendsto (formalDiscUnit W hW) (𝓝 (0 : K)) (𝓝 (formalDiscUnit W hW 0))
+  rw [formalDiscUnit_zero W hW]
+  refine Metric.tendsto_nhds.2 ?_
+  intro ε hε
+  filter_upwards [Metric.ball_mem_nhds (0 : K) (lt_min zero_lt_one hε)] with t ht
+  have htn : ‖t‖ < min 1 ε := by simpa only [Metric.mem_ball, dist_zero_right] using ht
+  have hsmall : t ∈ SmallDisc := (lt_min_iff.mp htn).1
+  have h0 : (0 : K) ∈ SmallDisc := by simp [SmallDisc]
+  have hc := (formalDiscUnit_integralLip W hW).norm_diff t hsmall 0 h0
+  rw [formalDiscUnit_zero W hW, sub_zero] at hc
+  rw [dist_eq_norm]
+  exact hc.trans_lt (lt_min_iff.mp htn).2
+
+private theorem translatedPair_continuousAt_zero (W : WeierstrassCurve K) (hW : NormIntegral W)
+    (x y : K) :
+    ContinuousAt (fun t : K ↦
+      (x + t * translatedXStep W x y t (formalDiscUnit W hW t),
+       y + t * translatedYStep W x y t (formalDiscUnit W hW t))) 0 := by
+  have hu := formalDiscUnit_continuousAt_zero W hW
+  unfold translatedYStep translatedXStep secantC₁ secantC secantB secantNormRho₁ secantNormRho secantDen
+  fun_prop (disch := simp)
+
+/-- Translating by an arbitrarily small identity-disc parameter tends to the
+true affine coordinates of every affine point, even at singular reduction. -/
+theorem tendsto_nativeAffineCoords_add_of_nativeZ_tendsto_zero (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral (integers K)] [DecidableEq K] {x y : K} (hP : W.toAffine.Nonsingular x y)
+    {α : Type*} {l : Filter α} {Q : α → W.toAffine.Point}
+    (hQ : ∀ᶠ i in l, nativeProjectiveSpecializesInfinity W (Q i))
+    (hZ : Tendsto (fun i ↦ nativeZ W (Q i)) l (𝓝 0)) :
+    Tendsto (fun i ↦ nativeAffineCoordinates W (Affine.Point.some x y hP + Q i)) l (𝓝 (x, y)) := by
+  classical
+  let hW := normIntegral_of_isIntegral W
+  let T (t : K) : K × K :=
+    (x + t * translatedXStep W x y t (formalDiscUnit W hW t),
+     y + t * translatedYStep W x y t (formalDiscUnit W hW t))
+  have hT : ContinuousAt T 0 := translatedPair_continuousAt_zero W hW x y
+  have hL : Tendsto (fun i ↦ T (nativeZ W (Q i))) l (𝓝 (x, y)) := by
+    simpa [T, Function.comp_def] using hT.tendsto.comp hZ
+  have hsmall : ∀ᶠ i in l, ‖x‖ * ‖nativeZ W (Q i)‖ ^ 2 < 1 := by
+    have hc : ContinuousAt (fun t : K ↦ ‖x‖ * ‖t‖ ^ 2) 0 := by fun_prop
+    have hd : Tendsto (fun i ↦ ‖x‖ * ‖nativeZ W (Q i)‖ ^ 2) l (𝓝 0) := by
+      simpa [Function.comp_def] using hc.tendsto.comp hZ
+    exact hd.eventually (Iio_mem_nhds zero_lt_one)
+  refine hL.congr' ?_
+  filter_upwards [hQ, hsmall] with i hi hd
+  obtain ⟨hR, hEq⟩ := native_add_formal_unit_coordinates_of_small W hW hP (Q i) hi hd
+  rw [hEq]
+  rfl
 
 end Metric
 
