@@ -142,7 +142,7 @@ theorem exists_scalar {r : A} (hr : IsStarProjection r) {l : ℂ} (h : ‖l • 
 
 /-- Contractions in `cornerSet` have contractive coefficients. -/
 theorem exists_normal_form {S : StarSubalgebra ℂ A} {e u r s : A} (he : IsStarProjection e)
-    (heS : e ∈ S) (hu : star u * u = 1) (hu' : u * star u = 1) (hr1 : IsStarProjection r)
+    (heS : e ∈ S) (hu : star u * u = 1) (hr1 : IsStarProjection r)
     (hs1 : IsStarProjection s) (hrs : r * s = 0) (hgr : u * e * star u * r = 0)
     (hgs : u * e * star u * s = 0) {y : A} (hy : y ∈ cornerSet S e u r s) (hy1 : ‖y‖ ≤ 1) :
     ∃ x ∈ S, ‖x‖ ≤ 1 ∧ e * x * e = x ∧ ∃ l m : ℂ, ‖l‖ ≤ 1 ∧ ‖m‖ ≤ 1 ∧
