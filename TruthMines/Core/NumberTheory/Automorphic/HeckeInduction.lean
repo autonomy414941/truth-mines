@@ -295,6 +295,17 @@ theorem mem_above_smul {F L : IntermediateField ℚ ℂ} [NumberField F] [Number
   change (σ • w).comap (algebraMap F L) = v ↔ w.comap (algebraMap F L) = v
   rw [FinPlace.comap_smul]
 
+/-- Pullback of a place `w ∈ Artin.above e v` along `σ : Gal(L/F)` stays in `Artin.above e v`. -/
+theorem mem_above_comap_gal {F L : IntermediateField ℚ ℂ}
+    [NumberField F] [NumberField L] (e : F ≤ L) (v : FinPlace F)
+    {w : FinPlace L} (hw : w ∈ Artin.above e v)
+    (σ : letI := incAlg e; Gal(L/F)) :
+    w.comap σ.toRingHom ∈ Artin.above e v := by
+  let := incAlg e
+  have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
+  rw [← hsw]
+  exact (mem_above_smul e v σ.symm w).mpr hw
+
 /-- Galois invariance of unramified Hecke automorphic induction: for every `σ : Gal(L/F)`,
 `ψ` and `ψ.baseChange σ.toRingHom` have identical induced Satake parameters at every unramified
 base place `v : FinPlace F`. -/
@@ -306,22 +317,15 @@ theorem SatakeParameter.induceUnramifiedHecke_baseChange_gal
     (σ : letI := incAlg e; Gal(L/F)) :
     letI := incAlg e
     SatakeParameter.induceUnramifiedHecke e (ψ.baseChange σ.toRingHom) v hdeg
-        (fun w hw =>
-          have hmem : w.comap σ.toRingHom ∈ Artin.above e v := by
-            have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-            rw [← hsw]
-            exact (mem_above_smul e v σ.symm w).mpr hw
-          (hψ _ hmem).baseChange rfl) =
+        (fun _w hw => (hψ _ (mem_above_comap_gal e v hw σ)).baseChange rfl) =
       SatakeParameter.induceUnramifiedHecke e ψ v hdeg hψ := by
   let := incAlg e
   rw [← SatakeParameter.eulerPolynomial_inj,
     SatakeParameter.eulerPolynomial_induceUnramifiedHecke,
     SatakeParameter.eulerPolynomial_induceUnramifiedHecke]
   refine Finset.prod_bij (fun w _ => w.comap σ.toRingHom) ?_ ?_ ?_ ?_
-  · intro w hw
-    have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-    rw [← hsw]
-    exact (mem_above_smul e v σ.symm w).mpr hw
+  · intro _w hw
+    exact mem_above_comap_gal e v hw σ
   · intro w₁ _ w₂ _ hEq
     have hcomp : ∀ u : FinPlace L, (u.comap σ.toRingHom).comap σ.symm.toRingHom = u :=
       FinPlace.comap_smul_self σ.symm
@@ -507,10 +511,7 @@ private theorem sum_gal_euler_eq_of_degree_one
     rw [hw_f1] at hf
     exact Nat.eq_one_of_mul_eq_one_left hf.symm
   let Φ : Gal(L/F) → FinPlace L := fun σ => w.comap σ.toRingHom
-  have hΦ_mem : ∀ σ : Gal(L/F), Φ σ ∈ Artin.above e v := fun σ => by
-    have hsw : σ.symm • w = Φ σ := rfl
-    rw [← hsw]
-    exact (mem_above_smul e v σ.symm w).mpr hw_mem
+  have hΦ_mem : ∀ σ : Gal(L/F), Φ σ ∈ Artin.above e v := mem_above_comap_gal e v hw_mem
   have hΦ_relF : ∀ σ : Gal(L/F), (Φ σ).relF (inc e) = 1 := fun σ => by
     have hsw : σ.symm • w = Φ σ := rfl
     rw [← hsw]
@@ -787,17 +788,10 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
       h3 u (Subtype.ext (by rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu,
         congrArg Subtype.val hv_p]))
     have hw_mem : w ∈ Artin.above e v := (Artin.mem_above e v).mpr rfl
-    refine ⟨fun σ => ?_, fun σ => ?_,
+    refine ⟨fun σ => (h₁_v _ (mem_above_comap_gal e v hw_mem σ)).baseChange rfl,
+      fun σ => (h₂_v _ (mem_above_comap_gal e v hw_mem σ)).baseChange rfl,
       sum_gal_euler_eq_of_degree_one e ψ₁ ψ₂ hw_deg hunram_v h₁_v h₂_v
         (h4 v hv_p (above_unramified_relF_sum e v hunram_v) h₁_v h₂_v)⟩
-    · have hm : w.comap σ.toRingHom ∈ Artin.above e v := by
-        have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-        rw [← hsw]; exact (mem_above_smul e v σ.symm w).mpr hw_mem
-      exact (h₁_v _ hm).baseChange rfl
-    · have hm : w.comap σ.toRingHom ∈ Artin.above e v := by
-        have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-        rw [← hsw]; exact (mem_above_smul e v σ.symm w).mpr hw_mem
-      exact (h₂_v _ hm).baseChange rfl
   obtain ⟨π, hπ⟩ := exists_perm_hecke_eq_of_eventually_degree_one_euler_sum_eq
     (fun σ : Gal(L/F) => ψ₁.baseChange σ.toRingHom)
     (fun σ : Gal(L/F) => ψ₂.baseChange σ.toRingHom) hev

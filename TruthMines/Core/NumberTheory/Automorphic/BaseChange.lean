@@ -343,18 +343,6 @@ private theorem map_pow_nthRootMultiset (c : ℂˣ) (f : ℕ) (hf : 0 < f) :
   apply Units.ext
   simpa using (Polynomial.mem_nthRoots hf).mp hr
 
-/-- Pullback of a place `w ∈ Artin.above e v` along `σ : Gal(L/F)` stays in `Artin.above e v`
-(reusing `Automorphic.mem_above_smul` from `HeckeInduction.lean`). -/
-theorem mem_above_comap_gal {F L : IntermediateField ℚ ℂ}
-    [NumberField F] [NumberField L] (e : F ≤ L) (v : FinPlace F)
-    {w : FinPlace L} (hw : w ∈ Artin.above e v)
-    (σ : letI := incAlg e; Gal(L/F)) :
-    w.comap σ.toRingHom ∈ Artin.above e v := by
-  let := incAlg e
-  have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-  rw [← hsw]
-  exact (mem_above_smul e v σ.symm w).mpr hw
-
 /-- **All-rank Galois Mackey restriction (`BC_{L/F} ∘ AI_{L/F}`)**:
 for any finite Galois extension `e : F ≤ L` (abelian or non-abelian), any unramified base place
 `v : FinPlace F`, any family `b` of rank-`n` Satake parameters on `Artin.above e v`, and any
@@ -391,49 +379,23 @@ theorem SatakeParameter.baseChange_induce_eq_finsetDirectSum
     have hsw : g.symm • w = Φ g := rfl
     rw [← hsw]
     exact FinPlace.relF_smul g.symm w
-  have hΦ_mul : ∀ σ g : Gal(L/F), Φ (σ * g) = (Φ σ).comap g.toRingHom := by
-    intro σ g
-    have hcomp : (σ * g).toRingHom = σ.toRingHom.comp g.toRingHom :=
-      RingHom.ext fun _ => rfl
-    dsimp only [Φ]
-    rw [hcomp, FinPlace.comap_comp]
-  let k := (Finset.univ.filter fun σ : Gal(L/F) => Φ σ = w).card
   have hfiber_card : ∀ u ∈ Artin.above e v,
-      (Finset.univ.filter fun σ : Gal(L/F) => Φ σ = u).card = k := by
+      (Finset.univ.filter fun σ : Gal(L/F) => Φ σ = u).card = f := by
     intro u hu
-    obtain ⟨g, rfl⟩ := hΦ_surj u hu
-    symm
-    refine Finset.card_bij (fun σ _ => σ * g) ?_ ?_ ?_
-    · intro σ hσ
-      rw [Finset.mem_filter] at hσ ⊢
-      exact ⟨Finset.mem_univ _, by rw [hΦ_mul, hσ.2]⟩
-    · intro σ₁ _ σ₂ _ hEq
-      exact mul_right_cancel hEq
-    · intro ρ hρ
-      rw [Finset.mem_filter] at hρ
-      refine ⟨ρ * g⁻¹, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, inv_mul_cancel_right ρ g⟩
-      rw [hΦ_mul, hρ.2]
-      dsimp only [Φ]
-      rw [← FinPlace.comap_comp]
-      have hid : g.toRingHom.comp (g⁻¹).toRingHom = RingHom.id L := by
-        ext x
-        exact AlgEquiv.mul_apply g g⁻¹ x ▸ by simp
-      rw [hid, FinPlace.comap_id]
-  have hk_eq_f : k = f := by
-    have hcard_gal : Fintype.card Gal(L/F) = (Artin.above e v).card * k := by
-      have hpart := Finset.card_eq_sum_card_fiberwise
-        (s := (Finset.univ : Finset Gal(L/F))) (t := Artin.above e v) (f := Φ)
-        (fun σ _ => hΦ_mem σ)
-      rw [Finset.card_univ] at hpart
-      rw [hpart, Finset.sum_congr rfl fun u hu => hfiber_card u hu,
-        Finset.sum_const, smul_eq_mul]
-    have hdeg' : Module.finrank F L = (Artin.above e v).card * f := by
-      rw [← hdeg, Finset.sum_congr rfl fun u hu => hrelF_eq u hu,
-        Finset.sum_const, smul_eq_mul]
-    have hgal_finrank : Fintype.card Gal(L/F) = Module.finrank F L := by
-      rw [← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank F L]
-    have hpos : 0 < (Artin.above e v).card := Finset.card_pos.mpr ⟨w, hw⟩
-    exact Nat.mul_left_cancel hpos (hcard_gal.symm.trans (hgal_finrank.trans hdeg'))
+    have hw_ab : (Arith.Place.fin w).comap (algebraMap F L) = Arith.Place.fin v :=
+      Arith.FinPlace.over ((Artin.mem_above e v).mp hw)
+    have hu_ab : (Arith.Place.fin u).comap (algebraMap F L) = Arith.Place.fin v :=
+      Arith.FinPlace.over ((Artin.mem_above e v).mp hu)
+    have hcard := Arith.Place.card_smul (K := F) (L := L) (v := .fin v)
+      ⟨.fin w, hw_ab⟩ ⟨.fin u, hu_ab⟩
+    have hrel : (Arith.Place.fin u).relDeg (algebraMap F L) = f := by
+      change (Arith.Place.fin u).relDeg (inc e) = f
+      rw [Arith.FinPlace.relDeg_fin (inc e) u,
+        above_relE_eq_one_of_relF_sum e v hdeg hu, one_mul, hrelF_eq u hu]
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype, hrel] at hcard
+    refine (congrArg Finset.card (Finset.filter_congr fun σ _ => ?_)).trans hcard
+    exact (Iff.of_eq (Arith.Place.fin.injEq (Φ σ) u)).symm.trans
+      (Arith.Place.smul_eq_iff σ (.fin u) (.fin w)).symm
   have hlhs :
       ((SatakeParameter.induce e v hdeg b).baseChange (inc e) w).eulerPolynomial =
         ∏ u ∈ (Artin.above e v).attach, (b u.1 u.2).eulerPolynomial ^ f := by
@@ -483,7 +445,7 @@ theorem SatakeParameter.baseChange_induce_eq_finsetDirectSum
           Finset.univ.filter (fun σ : Gal(L/F) => Φ σ = u.1) := by
       ext σ
       simp [Φ_sub, Subtype.ext_iff]
-    rw [hconst, Finset.prod_const, hflt, hfiber_card u.1 u.2, hk_eq_f]
+    rw [hconst, Finset.prod_const, hflt, hfiber_card u.1 u.2]
   exact hlhs.trans hrhs.symm
 
 /-- Hecke-character specialization of Galois Mackey restriction (`BC_{L/F} ∘ AI_{L/F}`). -/
@@ -614,13 +576,8 @@ def galCharEquivHeckeBaseChangeKer
     (Gal(L/F) →* (↥qbar)ˣ) ≃* heckeBaseChangeKer e := by
   let := incAlg e
   haveI : (GKrel F L).Normal := (normal_GKrel_iff e).mpr inferInstance
-  let hquot : (Gal(L/F) →* (↥qbar)ˣ) ≃* (GK F ⧸ GKrel F L →* (↥qbar)ˣ) :=
-    { toFun := fun η => η.comp (galRelEquiv e).toMonoidHom
-      invFun := fun φ => φ.comp (galRelEquiv e).symm.toMonoidHom
-      left_inv := fun η => MonoidHom.ext fun g => congrArg η ((galRelEquiv e).apply_symm_apply g)
-      right_inv := fun φ => MonoidHom.ext fun q => congrArg φ ((galRelEquiv e).symm_apply_apply q)
-      map_mul' := fun _ _ => MonoidHom.ext fun _ => rfl }
-  exact hquot.trans ((CFT.Char.dualEquiv isOpen_GKrel).trans (annGKrelEquivHeckeBaseChangeKer e))
+  exact (galRelEquiv e).symm.monoidHomCongrLeft.trans
+    ((CFT.Char.dualEquiv isOpen_GKrel).trans (annGKrelEquivHeckeBaseChangeKer e))
 
 /-- For any finite Galois extension `e : F ≤ L` (abelian or non-abelian), the cardinality of
 `heckeBaseChangeKer e` equals the cardinality of the abelianization `Abelianization Gal(L/F)`. -/
@@ -665,12 +622,9 @@ theorem card_heckeBaseChangeKer_of_abelian
     letI := incAlg e
     Nat.card (heckeBaseChangeKer e) = Module.finrank F L := by
   let := incAlg e
-  let eAb : Abelianization Gal(L/F) ≃ Gal(L/F) :=
-    { toFun := Abelianization.lift (MonoidHom.id Gal(L/F))
-      invFun := Abelianization.of
-      left_inv := fun x => QuotientGroup.induction_on x fun _ => rfl
-      right_inv := fun _ => rfl }
-  rw [card_heckeBaseChangeKer e, Nat.card_congr eAb, IsGalois.card_aut_eq_finrank F L]
+  let _ : CommGroup Gal(L/F) := { (inferInstance : Group Gal(L/F)) with mul_comm := mul_comm }
+  rw [card_heckeBaseChangeKer e, Nat.card_congr Abelianization.equivOfComm.symm.toEquiv,
+    IsGalois.card_aut_eq_finrank F L]
 
 @[simp] theorem card_fintype_heckeBaseChangeKer_of_abelian
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
