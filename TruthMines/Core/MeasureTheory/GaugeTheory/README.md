@@ -292,8 +292,19 @@ coordinate-permutation transport (`spacetimePermDim`, `pullSpacetimePerm`,
 [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
 gives the original finite link-reflection positivity at even time extent
 `2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
-observables supported on the link-positive half. The finite shifted-Hankel
-corollaries and the actual infinite Wilson limit remain downstream.
+observables supported on the link-positive half. It is a case of
+`wilsonExpectationC_linkReflect_sum_pos`, where the half observables may be
+matrix entries of open lines and only the paired observable is gauge invariant,
+and where the couplings of crossing plaquettes may be lowered separately to any
+nonnegative values. The finite shifted-Hankel corollaries and the actual
+infinite Wilson limit remain downstream.
+
+[`WilsonLoopReflection.lean`](WilsonLoopReflection.lean) applies both reflections
+to rectangular Wilson loops on the torus. In every coordinate plane the mean of
+`Re tr U` is nonnegative and log-convex in each side of even torus length, for
+loops short compared with the torus. The mean of a plaquette remains nonnegative
+when its own coupling is switched off. The infinite-volume static potential and
+string tension are downstream.
 
 [`WilsonTransferKernel.lean`](WilsonTransferKernel.lean) proves compactness
 and positivity of the actual Wilson link kernel on finite product Haar L².

@@ -96,6 +96,10 @@ theorem logRadius_smul (v : AbsoluteValue K ℝ) {a : K} (ha : a ≠ 0)
     Real.log (radius v (a • X)) = Real.log (v a) + Real.log (radius v X) := by
   rw [radius_smul, Real.log_mul (v.ne_zero_iff.mpr ha) (radius_pos v hX).ne']
 
+/-- The genuine Mathlib addition–subtraction map evaluated on homogeneous coordinates. -/
+def addSubEval (W : WeierstrassCurve K) (x : Fin 3 → K) : Fin 3 → K :=
+  fun i ↦ (W.addSubMap i).eval x
+
 /-- The actual Mathlib addition-subtraction map on the diagonal of Sym²,
 viewed as the homogeneous quartic lift of Kummer doubling. -/
 def duplicationLift (W : WeierstrassCurve K) (X : Fin 2 → K) : Fin 2 → K :=
@@ -130,6 +134,34 @@ theorem duplicationLift_eq_smul_xRep {W : WeierstrassCurve K} [DecidableEq K]
   ext i : 1
   have hh := congrFun hp i.castSucc
   fin_cases i <;> simpa [duplicationLift, Affine.Point.sym2x_eq] using hh.symm
+
+/-- Doubling any nonzero scalar representative of an elliptic point gives
+a nonzero scalar representative of the doubled point. -/
+theorem duplicationLift_eq_smul_of_rep (W : WeierstrassCurve K) [DecidableEq K]
+    {P : W.toAffine.Point} {R : Fin 2 → K}
+    (hRep : ∃ a : K, a ≠ 0 ∧ R = a • P.xRep) :
+    ∃ b : K, b ≠ 0 ∧ duplicationLift W R = b • ((2 : ℕ) • P).xRep := by
+  obtain ⟨a, ha, rfl⟩ := hRep
+  obtain ⟨b, hb, hEq⟩ := duplicationLift_eq_smul_xRep P
+  exact ⟨a ^ 4 * b, mul_ne_zero (pow_ne_zero _ ha) hb,
+    by rw [duplicationLift_smul, hEq, smul_smul]⟩
+
+/-- A finite point's standard homogeneous x-representative has second
+coordinate one, unlike the representative of the identity. -/
+theorem xRep_snd_of_ne_zero {W : WeierstrassCurve K} {P : W.toAffine.Point} (hP : P ≠ 0) :
+    P.xRep 1 = 1 := by
+  cases P with
+  | zero => exact (hP rfl).elim
+  | some => rfl
+
+/-- The quartic doubling lift is nonzero on every native point representative,
+including the identity and the two-torsion points. -/
+theorem duplicationLift_xRep_ne_zero {W : WeierstrassCurve K} (P : W.toAffine.Point) :
+    duplicationLift W P.xRep ≠ 0 := by
+  classical
+  obtain ⟨a, ha, he⟩ := duplicationLift_eq_smul_xRep P
+  rw [he]
+  exact smul_ne_zero ha ((2 : ℕ) • P).xRep_ne_zero
 
 theorem addSubMap_sym2x_self (W : WeierstrassCurve K) (P : W.toAffine.Point) :
     (fun i ↦ (W.addSubMap i).eval (P.sym2x P)) =

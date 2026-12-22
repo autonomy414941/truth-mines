@@ -251,7 +251,9 @@ def nativeW (W : WeierstrassCurve K) : W.toAffine.Point → K
   | .some _ y _ => -(y⁻¹)
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
-private theorem nativeEquation_chart_iff (W : WeierstrassCurve K) {t w : K} (hw : w ≠ 0) :
+/-- The ordinary projective chart at infinity rewrites the affine
+Weierstrass equation as the fixed-point equation in its coordinates. -/
+theorem nativeEquation_chart_iff (W : WeierstrassCurve K) {t w : K} (hw : w ≠ 0) :
     W.toAffine.Equation (t/w) (-(w⁻¹)) ↔ fw W t w = w := by
   rw [Affine.equation_iff']
   have hmul : w^3 * ((-(w⁻¹))^2 + W.a₁*(t/w)*(-(w⁻¹)) + W.a₃*(-(w⁻¹)) -
