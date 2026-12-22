@@ -331,10 +331,7 @@ theorem localNeronHeight_double_affine (v : AbsoluteValue K ℝ) (W : Weierstras
         Real.log (v (2 * y + W.a₁ * x + W.a₃)) + Real.log (v W.Δ) / 4 := by
   let P : W.toAffine.Point := Affine.Point.some x y h
   obtain ⟨a, ha, hδ⟩ := duplicationLift_eq_smul_xRep P
-  have hr : ((2 : ℕ) • P).xRep 1 = 1 := by
-    cases hQ : (2 : ℕ) • P with
-    | zero => exact (h₂ hQ).elim
-    | some => simp
+  have hr := xRep_snd_of_ne_zero h₂
   have hA' := congrFun hδ (1 : Fin 2)
   rw [duplicationLift_eq] at hA'
   have hA : (2 * y + W.a₁ * x + W.a₃) ^ 2 = a := by

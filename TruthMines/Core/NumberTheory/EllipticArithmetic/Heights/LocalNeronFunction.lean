@@ -82,27 +82,21 @@ def IsLocalNeronFunction (f : {P : G // P ≠ 0} → ℝ) : Prop :=
         Real.log ‖2 * y + W.a₁ * x + W.a₃‖ + Real.log ‖W.Δ‖ / 4
 
 
-end ProperNormedField
-
-section Proper
-
-variable {F : Type*} [NontriviallyNormedField F] [ProperSpace F] [CharZero F]
-  (W : WeierstrassCurve F) [W.IsElliptic]
-local notation "G" => W.toAffine.Point
-
-local instance : TopologicalSpace G := nativePointAffineCompactificationTopology W
-
-private theorem localNeronFunction_eq {f g : {P : G // P ≠ 0} → ℝ}
-    (hf : IsLocalNeronFunction W f) (hg : IsLocalNeronFunction W g) :
-    f = g := by
-  let e := (nativePointAffineCompactificationEquiv W).toHomeomorphOfIsInducing
-    (nativePointAffineCompactification_isInducing W)
-  let : CompactSpace G := ⟨by
-    rw [← e.symm.surjective.range_eq]
-    exact isCompact_range e.symm.continuous⟩
-  unfold IsLocalNeronFunction at hf hg
-  obtain ⟨hfC, ⟨cf, hfLim⟩, hfDouble⟩ := hf
-  obtain ⟨hgC, ⟨cg, hgLim⟩, hgDouble⟩ := hg
+/-- Two continuous punctured functions with finite remainders after
+subtracting the same logarithmic pole have a continuous difference on the
+whole point space. This step is independent of the choice of a functional
+equation for the Néron function. -/
+theorem exists_continuous_localNeronDifference
+    {f g : {P : G // P ≠ 0} → ℝ} {cf cg : ℝ} :
+    letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
+    Continuous f → Continuous g →
+    Tendsto (fun P : {P : G // P ≠ 0} ↦ f P - (1 / 2 : ℝ) * Real.log ‖P.val.xRep 0‖)
+      (comap (Subtype.val : {P : G // P ≠ 0} → G) (𝓝 0)) (𝓝 cf) →
+    Tendsto (fun P : {P : G // P ≠ 0} ↦ g P - (1 / 2 : ℝ) * Real.log ‖P.val.xRep 0‖)
+      (comap (Subtype.val : {P : G // P ≠ 0} → G) (𝓝 0)) (𝓝 cg) →
+    ∃ d : G → ℝ, Continuous d ∧ ∀ P : {P : G // P ≠ 0}, d P.val = f P - g P := by
+  let : TopologicalSpace G := nativePointAffineCompactificationTopology W
+  intro hfC hgC hfLim hgLim
   let d (P : G) : ℝ := if hp : P ≠ 0 then f ⟨P,hp⟩ - g ⟨P,hp⟩ else cf - cg
   let s : Set G := {0}ᶜ
   have h₀ : d 0 = cf - cg := by simp [d]
@@ -138,19 +132,44 @@ private theorem localNeronFunction_eq {f g : {P : G // P ≠ 0} → ℝ}
     by_cases hP : P = 0
     · simpa only [hP] using hAt₀
     · exact hAway.continuousAt (nativePoint_eventually_ne_identity W P hP)
+  exact ⟨d, hCont, fun P ↦ by simp [d, P.property]⟩
+
+end ProperNormedField
+
+section Proper
+
+variable {F : Type*} [NontriviallyNormedField F] [ProperSpace F] [CharZero F]
+  (W : WeierstrassCurve F) [W.IsElliptic]
+local notation "G" => W.toAffine.Point
+
+local instance : TopologicalSpace G := nativePointAffineCompactificationTopology W
+
+private theorem localNeronFunction_eq {f g : {P : G // P ≠ 0} → ℝ}
+    (hf : IsLocalNeronFunction W f) (hg : IsLocalNeronFunction W g) :
+    f = g := by
+  let : CompactSpace G := nativePointAffineCompactification_compactSpace W
+  unfold IsLocalNeronFunction at hf hg
+  obtain ⟨hfC, ⟨cf, hfLim⟩, hfDouble⟩ := hf
+  obtain ⟨hgC, ⟨cg, hgLim⟩, hgDouble⟩ := hg
+  obtain ⟨d, hCont, hd⟩ := exists_continuous_localNeronDifference W hfC hgC hfLim hgLim
   have hRec (P : G) (h₂ : (2 : ℕ) • P ≠ 0) : d ((2 : ℕ) • P) = 4 * d P := by
     cases P with
     | zero => exact (h₂ (show (2 : ℕ) • (0 : G) = 0 from nsmul_zero _)).elim
     | some x y hp =>
       have hn : (Affine.Point.some x y hp : G) ≠ 0 := by simp
-      simp only [d, dite_eq_left h₂, dite_eq_left hn]
-      rw [hfDouble hp h₂, hgDouble hp h₂]
+      have hd₀ := hd ⟨Affine.Point.some x y hp, hn⟩
+      have hd₂ := hd ⟨(2 : ℕ) • Affine.Point.some x y hp, h₂⟩
+      change d (Affine.Point.some x y hp) =
+        f ⟨Affine.Point.some x y hp, hn⟩ - g ⟨Affine.Point.some x y hp, hn⟩ at hd₀
+      change d ((2 : ℕ) • Affine.Point.some x y hp) =
+        f ⟨(2 : ℕ) • Affine.Point.some x y hp, h₂⟩ -
+          g ⟨(2 : ℕ) • Affine.Point.some x y hp, h₂⟩ at hd₂
+      rw [hd₀, hd₂, hfDouble hp h₂, hgDouble hp h₂]
       ring
   have he := eq_zero_of_continuous_doubling (nativePointDouble_continuous W)
     (nativePoint_nonTwoTorsion_dense W) hCont hRec
   funext P
-  have hp : d P.val = 0 := congrFun he P.val
-  simpa only [d, dite_eq_left P.property, sub_eq_zero] using hp
+  exact sub_eq_zero.mp ((hd P).symm.trans (congrFun he P.val))
 
 
 /-- The three classical clauses characterize the existing normalized Néron
