@@ -75,12 +75,10 @@ def finitePlaceIntegralEquiv (n : ℕ) (v : FinPlace K) :
     GeneralLinearGroup (Fin n) (Local.integers (Place.fin v).Completion) ≃*
       finitePlaceIntegralSubgroup n v := by
   let m := GeneralLinearGroup.map (Local.integers (Place.fin v).Completion).toSubring.subtype (n := Fin n)
-  refine MulEquiv.ofBijective m.rangeRestrict ⟨?_, ?_⟩
-  · intro x y h
-    have hM := congrArg (fun g : m.range => g.val.val) h
-    exact Units.ext (Matrix.map_injective Subtype.val_injective hM)
-  · rintro ⟨g, x, hx⟩
-    exact ⟨x,Subtype.ext hx⟩
+  refine MonoidHom.ofInjective (f := m) ?_
+  intro x y h
+  have hM := congrArg (fun g : FinitePlaceGL n v => g.val) h
+  exact Units.ext (Matrix.map_injective Subtype.val_injective hM)
 
 /-- Reduction of a local integral linear automorphism modulo its maximal ideal. -/
 def reduceIntegralGroup (n : ℕ) (v : FinPlace K) :

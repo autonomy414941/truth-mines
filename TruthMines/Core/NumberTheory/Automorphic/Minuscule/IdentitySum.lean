@@ -39,12 +39,6 @@ private theorem residueCardSqrt_sq (v : FinPlace K) :
   change (↑(Real.sqrt (v.asIdeal.absNorm : ℝ)) : ℂ)^2 = _
   rw [← Complex.ofReal_pow,Real.sq_sqrt (by positivity),Complex.ofReal_natCast]
 
-private theorem residueAt_finite (v : FinPlace K) : Finite (ResidueAt v) := by
-  apply Nat.finite_of_card_ne_zero
-  change Nat.card (Local.res v.place.Completion) ≠ 0
-  rw [v.card_res,v.absNorm_eq]
-  exact (pow_pos v.resPrime.property.pos _).ne'
-
 private theorem sphericalValueAt_sameCoset (v : FinPlace K) (α : Fin n → ℂˣ)
     (f : UnramifiedSphericalSpace v α) {x y : FinitePlaceGL n v}
     (h : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) x = QuotientGroup.mk y) :
@@ -91,7 +85,6 @@ theorem minusculeSphericalEigenvalue_identity (v : FinPlace K) (α : Fin n → �
   let S := sphericalCosetSupport v (minusculeDiagonal v I)
   let hS := sphericalCosetSupport_finite v (minusculeDiagonal v I)
   let : Fintype S := hS.fintype
-  let : Finite (ResidueAt v) := residueAt_finite v
   let : Fintype (ResidueAt v) := Fintype.ofFinite _
   let JType := {J : Finset (Fin n) // J.card = I.card}
   let CellData := Σ J : JType, minusculeFreePositions J.val → ResidueAt v

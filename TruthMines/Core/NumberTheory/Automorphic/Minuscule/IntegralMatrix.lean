@@ -26,35 +26,23 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
 local notation "CompletionAt" => (fun v : FinPlace K => Place.Completion (Place.fin v))
 
-/-- Entrywise integrality in the actual finite completion. -/
-def HasIntegralEntries (v : FinPlace K) (A : Matrix (Fin n) (Fin n) (CompletionAt v)) : Prop :=
-  ∀ i j, A i j ∈ Local.integers (CompletionAt v)
-
-theorem hasIntegralEntries_mul (v : FinPlace K) {A B : Matrix (Fin n) (Fin n) (CompletionAt v)}
-    (hA : HasIntegralEntries v A) (hB : HasIntegralEntries v B) :
-    HasIntegralEntries v (A*B) := by
-  intro i j
-  rw [Matrix.mul_apply]
-  exact (Local.integers (CompletionAt v)).toSubring.sum_mem fun a _ =>
-    (Local.integers (CompletionAt v)).toSubring.mul_mem (hA i a) (hB a j)
-
 /-- Place an integral matrix in the existing integer subring without
 choosing any other presentation of the completion. -/
 def integerMatrix (v : FinPlace K) (A : Matrix (Fin n) (Fin n) (CompletionAt v))
-    (hA : HasIntegralEntries v A) : Matrix (Fin n) (Fin n) (Local.integers (CompletionAt v)) :=
+    (hA : A ∈ (Place.fin v).subring.matrix) : Matrix (Fin n) (Fin n) (Local.integers (CompletionAt v)) :=
   fun i j => ⟨A i j,hA i j⟩
 
 /-- The entrywise reduction of an integral matrix, without an invertibility
 assumption over the integer ring. -/
 def reduceIntegerMatrix (v : FinPlace K) (A : Matrix (Fin n) (Fin n) (CompletionAt v))
-    (hA : HasIntegralEntries v A) : Matrix (Fin n) (Fin n) (Local.res (CompletionAt v)) :=
+    (hA : A ∈ (Place.fin v).subring.matrix) : Matrix (Fin n) (Fin n) (Local.res (CompletionAt v)) :=
   (integerMatrix v A hA).map (IsLocalRing.residue _)
 
 theorem reduceIntegerMatrix_mul (v : FinPlace K) {A B : Matrix (Fin n) (Fin n) (CompletionAt v)}
-    (hA : HasIntegralEntries v A) (hB : HasIntegralEntries v B) :
-    reduceIntegerMatrix v (A*B) (hasIntegralEntries_mul v hA hB) =
+    (hA : A ∈ (Place.fin v).subring.matrix) (hB : B ∈ (Place.fin v).subring.matrix) :
+    reduceIntegerMatrix v (A*B) (((Place.fin v).subring.matrix (n := Fin n)).mul_mem hA hB) =
       reduceIntegerMatrix v A hA * reduceIntegerMatrix v B hB := by
-  have h : integerMatrix v (A*B) (hasIntegralEntries_mul v hA hB) =
+  have h : integerMatrix v (A*B) (((Place.fin v).subring.matrix (n := Fin n)).mul_mem hA hB) =
       integerMatrix v A hA * integerMatrix v B hB := by
     let ι := (Local.integers (CompletionAt v)).toSubring.subtype
     apply Matrix.map_injective (f := ι) Subtype.val_injective
@@ -65,7 +53,7 @@ theorem reduceIntegerMatrix_mul (v : FinPlace K) {A B : Matrix (Fin n) (Fin n) (
   rw [h,Matrix.map_mul]
 
 theorem hasIntegralEntries_of_integralGroup (v : FinPlace K) (g : finitePlaceIntegralSubgroup n v) :
-    HasIntegralEntries v g.val.val := by
+    g.val.val ∈ (Place.fin v).subring.matrix := by
   intro i j
   rw [← finitePlaceIntegralEquiv_symm_apply_entry v g i j]
   exact ((finitePlaceIntegralEquiv n v).symm g i j).property
@@ -82,7 +70,7 @@ theorem reduceIntegerMatrix_integralGroup (v : FinPlace K) (g : finitePlaceInteg
   exact (finitePlaceIntegralEquiv_symm_apply_entry v g i j).symm
 
 theorem hasIntegralEntries_minusculeDiagonal (v : FinPlace K) (I : Finset (Fin n)) :
-    HasIntegralEntries v (minusculeDiagonal v I).val := by
+    (minusculeDiagonal v I).val ∈ (Place.fin v).subring.matrix := by
   intro i j
   rw [minusculeDiagonal_matrix]
   by_cases h : i = j

@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.LocalStabilizer
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.Logic.Equiv.Sum
+import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Minuscule diagonals with the same rank are integrally conjugate
@@ -21,27 +22,6 @@ open TruthMines.Core.NumberTheory.Arith
 noncomputable section
 
 variable {n : ℕ}
-
-private theorem exists_perm_of_card_eq (I J : Finset (Fin n)) (h : I.card = J.card) :
-    ∃ σ : Equiv.Perm (Fin n), ∀ i, i ∈ I ↔ σ i ∈ J := by
-  classical
-  let e₁ : {i : Fin n // i ∈ I} ≃ {i : Fin n // i ∈ J} :=
-    Fintype.equivOfCardEq (by simpa using h)
-  let eC (A : Finset (Fin n)) : (Aᶜ : Finset (Fin n)) ≃ {i : Fin n // i ∉ A} :=
-    Equiv.subtypeEquivRight (fun _ => Finset.mem_compl)
-  let e0 : (Iᶜ : Finset (Fin n)) ≃ (Jᶜ : Finset (Fin n)) :=
-    Fintype.equivOfCardEq (by simp [h])
-  let e₂ := ((eC I).symm.trans e0).trans (eC J)
-  let σ := ((Equiv.sumCompl (fun i => i ∈ I)).symm.trans (Equiv.sumCongr e₁ e₂)).trans
-    (Equiv.sumCompl (fun i => i ∈ J))
-  refine ⟨σ,fun i => ?_⟩
-  by_cases hi : i ∈ I
-  · have he : σ i = (e₁ ⟨i,hi⟩).val := by simp [σ,hi]
-    rw [he]
-    simp [hi,(e₁ ⟨i,hi⟩).property]
-  · have he : σ i = (e₂ ⟨i,hi⟩).val := by simp [σ,hi]
-    rw [he]
-    simp [hi,(e₂ ⟨i,hi⟩).property]
 
 private def permutationGL (R : Type*) [Ring R] :
     Equiv.Perm (Fin n) →* GeneralLinearGroup (Fin n) R :=
@@ -97,7 +77,14 @@ theorem minusculeDoubleCoset_eq_of_card_eq (v : FinPlace K) (I J : Finset (Fin n
       DoubleCoset.doubleCoset (minusculeDiagonal v J)
         (finitePlaceIntegralSubgroup n v : Set (FinitePlaceGL n v))
         (finitePlaceIntegralSubgroup n v : Set (FinitePlaceGL n v)) := by
-  obtain ⟨σ,hσ⟩ := exists_perm_of_card_eq I J h
+  obtain ⟨σ,hMap⟩ := Equiv.Perm.exists_map_finset_eq I J h
+  have hσ (i : Fin n) : i ∈ I ↔ σ i ∈ J := by
+    rw [← hMap, Finset.mem_map]
+    constructor
+    · intro hi
+      exact ⟨i,hi,rfl⟩
+    · rintro ⟨j,hj,he⟩
+      exact (σ.injective he : j = i) ▸ hj
   have hP := permutationGL_mem_integral v σ
   symm
   apply DoubleCoset.doubleCoset_eq_of_mem

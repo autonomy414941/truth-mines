@@ -45,7 +45,7 @@ theorem reducedMinusculeCoset_eq_range (v : FinPlace K) (I : Finset (Fin n))
     (hg : g ∈ DoubleCoset.doubleCoset (minusculeDiagonal v I)
       (finitePlaceIntegralSubgroup n v : Set (FinitePlaceGL n v))
       (finitePlaceIntegralSubgroup n v : Set (FinitePlaceGL n v)))
-    (hc : QuotientGroup.mk g = c.val) (hInt : HasIntegralEntries v g.val) :
+    (hc : QuotientGroup.mk g = c.val) (hInt : g.val ∈ (Place.fin v).subring.matrix) :
     reducedMinusculeCoset v I c = (reduceIntegerMatrix v g.val hInt).toLin'.range := by
   obtain ⟨k,hk,l,hl,rfl⟩ := DoubleCoset.mem_doubleCoset.mp hg
   let k' : finitePlaceIntegralSubgroup n v := ⟨k,hk⟩
@@ -59,7 +59,7 @@ theorem reducedMinusculeCoset_eq_range (v : FinPlace K) (I : Finset (Fin n))
       (reduceIntegralGroup n v k').val * coordinateResidueDiagonal (ResidueAt v) I *
         (reduceIntegralGroup n v l').val := by
     change reduceIntegerMatrix v (k'.val.val*a.val*l'.val.val) _ = _
-    rw [reduceIntegerMatrix_mul v (hasIntegralEntries_mul v (hasIntegralEntries_of_integralGroup v k')
+    rw [reduceIntegerMatrix_mul v (((Place.fin v).subring.matrix (n := Fin n)).mul_mem (hasIntegralEntries_of_integralGroup v k')
       (hasIntegralEntries_minusculeDiagonal v I)) (hasIntegralEntries_of_integralGroup v l'),
       reduceIntegerMatrix_mul v (hasIntegralEntries_of_integralGroup v k')
         (hasIntegralEntries_minusculeDiagonal v I),
@@ -141,9 +141,9 @@ theorem reducedMinusculeCoset_schubertClass (v : FinPlace K) (I : Finset (Fin n)
   let J := t.1.val
   let u := liftedUnipotent v J t.2
   let a := minusculeDiagonal v J
-  have hInt : HasIntegralEntries v (schubertRepresentative v J t.2).val.val := by
+  have hInt : (schubertRepresentative v J t.2).val.val ∈ (Place.fin v).subring.matrix := by
     rw [schubertRepresentative_val]
-    exact hasIntegralEntries_mul v (hasIntegralEntries_of_integralGroup v u)
+    exact ((Place.fin v).subring.matrix (n := Fin n)).mul_mem (hasIntegralEntries_of_integralGroup v u)
       (hasIntegralEntries_minusculeDiagonal v J)
   rw [reducedMinusculeCoset_eq_range v I _ (schubertRepresentative_mem_doubleCoset v I J
     t.1.property.symm t.2) rfl hInt]
