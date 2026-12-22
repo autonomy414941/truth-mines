@@ -302,7 +302,7 @@ private theorem comparison_truncated {σ : OrbitPoint → ℝ} {c R M η : ℝ}
     nlinarith [sq_nonneg z.1]
   linarith [mul_pos ha h2, hsub z hphys]
 
-/-- Cutoff comparison on the domain prolate orbit strip, with no boundary flux hypothesis. -/
+/-- Cutoff comparison on the prolate orbit strip, with no boundary flux hypothesis. -/
 theorem comparison_at_infinity {σ : OrbitPoint → ℝ} {c : ℝ}
     (hc : 0 ≤ c)
     (hs : ∀ p ∈ domain c, ContDiffAt ℝ 2 σ p)
@@ -548,6 +548,55 @@ theorem MatchedRodData.of_regular_axis {c : ℝ} {X₁ Y₁ X₂ Y₂ P₁ P₂ 
       rw [hX₂ p hp]; field_simp [hB, ne_of_gt hsq]
     exact ⟨he₁.symm ▸ (hn p hp hRn).1, he₂.symm ▸ (hn p hp hRn).2, ht p hp hRt⟩
 
+private def schwarzschildAxisFactor (m : ℝ) (p : OrbitPoint) : ℝ := (p.1+m)^2
+private def schwarzschildAxialNorm (m : ℝ) (p : OrbitPoint) : ℝ := polarWeight p * schwarzschildAxisFactor m p
+private def schwarzschildTwist : OrbitPoint → ℝ := fun _ => 0
+
+/-- The positive-length Schwarzschild axial scales instantiate the regular-axis
+constructor. This checks the boundary data, not a derivation of vacuum curvature. -/
+example (m : ℝ) (hm : 0 < m) :
+    MatchedRodData m (schwarzschildAxialNorm m) schwarzschildTwist (schwarzschildAxialNorm m) schwarzschildTwist := by
+  have hP : ContinuousOn (schwarzschildAxisFactor m) (closedDomain m) := by unfold schwarzschildAxisFactor; fun_prop
+  have hp (p : OrbitPoint) (h : p ∈ closedDomain m) : 0 < schwarzschildAxisFactor m p := by
+    have hr : m ≤ p.1 := h.1
+    exact pow_pos (by linarith) _
+  refine MatchedRodData.of_regular_axis hP hP hp hp (fun _ _ => rfl) (fun _ _ => rfl)
+    ?_ ?_ ?_ ?_ ?_ ?_
+  · intro r hr
+    simpa only [schwarzschildTwist, sub_self] using
+      (continuousOn_const (c := (0:ℝ)) : ContinuousOn (fun _ : ℝ => (0:ℝ)) (Icc (-1) 1))
+  · intro r hr
+    simpa only [schwarzschildTwist, sub_self] using
+      (differentiableOn_const (c := (0:ℝ)) : DifferentiableOn ℝ (fun _ : ℝ => (0:ℝ)) (Ioo (-1) 1))
+  · intro r hr
+    exact ⟨rfl,rfl⟩
+  · intro R hR
+    refine ⟨0,le_rfl,?_⟩
+    intro r hr y hy
+    simp [schwarzschildTwist]
+  · intro ε he
+    refine ⟨max 1 ((2*m+m^2)/ε), ?_⟩
+    intro p hpr hR
+    have hr : 1 ≤ p.1 := (le_max_left _ _).trans hR
+    have hp0 : 0 < p.1 := zero_lt_one.trans_le hr
+    have hrε : (2*m+m^2)/ε ≤ p.1 := (le_max_right _ _).trans hR
+    have he₂ := (div_le_iff₀ he).mp hrε
+    have hn : 0 ≤ 2*m*p.1 + m^2 := by positivity
+    have h1 : 2*m*p.1+m^2 ≤ p.1*(2*m+m^2) := by nlinarith [mul_nonneg (sq_nonneg m) (sub_nonneg.mpr hr)]
+    have h2 := mul_le_mul_of_nonneg_left he₂ hp0.le
+    have hD : 0 < radiusSq p := pow_pos hp0 _
+    have heq : schwarzschildAxisFactor m p/radiusSq p-1 = (2*m*p.1+m^2)/radiusSq p := by
+      unfold schwarzschildAxisFactor radiusSq
+      field_simp [ne_of_gt hp0]
+      ring
+    have hh : |schwarzschildAxisFactor m p/radiusSq p-1| ≤ ε := by
+      rw [heq, abs_of_nonneg (div_nonneg hn hD.le)]
+      apply (div_le_iff₀ hD).mpr
+      unfold radiusSq
+      nlinarith only [h1,h2]
+    exact ⟨hh,hh⟩
+  · intro ε he
+    exact ⟨0, by intro p hp hr; simpa [schwarzschildTwist] using he.le⟩
 
 end
 end TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate

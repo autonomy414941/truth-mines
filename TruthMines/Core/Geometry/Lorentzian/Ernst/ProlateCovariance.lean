@@ -214,9 +214,6 @@ private theorem laplace_pair_comp (c : ℝ) {f S U : OrbitPoint → ℝ} {x : Or
   ring
 
 
-private theorem dir_constant (v : E) (a : ℝ) (x : E) : directional v (fun _ => a) x = 0 := by
-  simp [directional]
-
 private theorem dir_mul_second (v : OrbitPoint) {f g : OrbitPoint → ℝ} {x : OrbitPoint}
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
     directional v (directional v (fun p => f p * g p)) x =
@@ -263,7 +260,7 @@ private theorem laplace_fst (c : ℝ) (p : OrbitPoint) :
   have hy : directional polar (Prod.fst : OrbitPoint → ℝ) = fun _ => 0 :=
     funext (fun q => d_fst polar q)
   rw [laplace_expanded c h, hr, hy]
-  simp [dir_constant]
+  simp [directional_const]
 
 private theorem laplace_snd (c : ℝ) (p : OrbitPoint) :
     weightedLaplacian directions (weights c) Prod.snd p = -2*p.2 := by
@@ -273,7 +270,7 @@ private theorem laplace_snd (c : ℝ) (p : OrbitPoint) :
   have hy : directional polar (Prod.snd : OrbitPoint → ℝ) = fun _ => 1 :=
     funext (fun q => d_snd polar q)
   rw [laplace_expanded c h, hr, hy]
-  simp [dir_constant]
+  simp [directional_const]
 
 private theorem laplace_polarSq (c : ℝ) (p : OrbitPoint) :
     weightedLaplacian directions (weights c) (fun z => z.2^2) p = 2-6*p.2^2 := by
@@ -322,7 +319,7 @@ private theorem d_sphericalRadius {c : ℝ} (hc : 0 ≤ c) {x : OrbitPoint}
     rfl
   have hh := directional_congr v hE
   rw [directional_mul_real v hS hS, directional_sub_real v hR hM, d_radiusSq,
-    directional_mul_real v (differentiableAt_const _) hB, dir_constant, zero_mul, zero_add, directional_polarWeight] at hh
+    directional_mul_real v (differentiableAt_const _) hB, directional_const, zero_mul, zero_add, directional_polarWeight] at hh
   apply (eq_div_iff (ne_of_gt hpos)).mpr
   nlinarith only [hh]
 

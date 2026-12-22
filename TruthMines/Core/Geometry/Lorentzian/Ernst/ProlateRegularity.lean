@@ -26,24 +26,6 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem directional_mul_real (v : E) {f g : E → ℝ} {x : E}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    directional v (fun p => f p * g p) x =
-      directional v f x * g x + f x * directional v g x := by
-  unfold directional
-  rw [fderiv_fun_mul' hf hg]
-  simp [mul_comm, add_comm]
-
-theorem directional_add_real (v : E) {f g : E → ℝ} {x : E}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    directional v (fun p => f p + g p) x = directional v f x + directional v g x := by
-  simp [directional, fderiv_fun_add hf hg]
-
-theorem directional_sub_real (v : E) {f g : E → ℝ} {x : E}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
-    directional v (fun p => f p - g p) x = directional v f x - directional v g x := by
-  simp [directional, fderiv_fun_sub hf hg]
-
 private theorem directional_log (v : E) {f : E → ℝ} {x : E}
     (h : DifferentiableAt ℝ f x) (hne : f x ≠ 0) :
     directional v (fun p => Real.log (f p)) x = directional v f x / f x := by
@@ -80,15 +62,9 @@ theorem d_snd (v x : OrbitPoint) : directional v Prod.snd x = v.2 := by
     (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt
   simp [directional, h.fderiv]
 
-private theorem d_coord_sq (v x : OrbitPoint) (f : OrbitPoint → ℝ) (hf : DifferentiableAt ℝ f x) :
-    directional v (fun z => (f z)^2) x = 2 * f x * directional v f x := by
-  simp only [pow_two]
-  rw [directional_mul_real v hf hf]
-  ring
-
 theorem d_radiusSq (v x : OrbitPoint) : directional v radiusSq x = 2 * x.1 * v.1 := by
   unfold radiusSq
-  rw [d_coord_sq v x Prod.fst differentiableAt_fst, d_fst]
+  rw [directional_sq_real v differentiableAt_fst, d_fst]
 
 theorem directional_radialWeight (c : ℝ) (v x : OrbitPoint) : directional v (radialWeight c) x = 2 * x.1 * v.1 := by
   have hh : DifferentiableAt ℝ radiusSq x := by unfold radiusSq; fun_prop
@@ -100,7 +76,7 @@ theorem directional_polarWeight (v x : OrbitPoint) : directional v polarWeight x
   have hh : DifferentiableAt ℝ (fun z : OrbitPoint => z.2 ^ 2) x := by fun_prop
   unfold polarWeight
   rw [directional_sub_real v (differentiableAt_const _) hh,
-    d_coord_sq v x Prod.snd differentiableAt_snd, d_snd]
+    directional_sq_real v differentiableAt_snd, d_snd]
   simp [directional]
 
 private theorem d_logDensity {c : ℝ} {x : OrbitPoint} (v : OrbitPoint)

@@ -9,6 +9,10 @@ single rod and matching boundary data. It returns pointwise equality on the
 full exterior of the axial norms and of the normalized orbit-space twists.
 The equation for the comparison function is **derived from the vacuum
 charts**, using the axial Mazur identity in this package.
+The corresponding Core entry for already reduced solutions is
+`TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate.vacuum_ernst_boundary_unique`
+in [RodComparison.lean](RodComparison.lean); it takes matrix-current conservation
+rather than two spacetime chart inputs.
 
 ## Coordinates and cutoff
 
@@ -66,7 +70,9 @@ the areal radius as `r+m`. Then `X=(r+m)²b` and the normalized twist is
 zero. Thus `X/b=(r+m)²` is positive on the closed strip and
 `X/(r²b)=(1+m/r)²` tends uniformly to one. In these conventions
 the radial flux of `log X` is `2(r−m)` and the polar flux is `−2y`,
-which give `L_c log X=0`.
+which give `L_c log X=0`. The example at the end of
+[RodComparison.lean](RodComparison.lean) checks these boundary data through
+`MatchedRodData.of_regular_axis` in Lean.
 
 For the degenerate Kerr example, `c=0`, write `R=r+m`,
 `Σ=R²+m²y²` and `|J|=m²`. The standard axial data

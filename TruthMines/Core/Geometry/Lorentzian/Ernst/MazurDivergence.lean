@@ -54,6 +54,36 @@ public theorem directional_congr (v : E) {f g : E → F} {x : E} (h : f =ᶠ[�
   unfold directional
   rw [h.fderiv_eq]
 
+/-- The sum rule for true real directional derivatives. -/
+public theorem directional_add_real (v : E) {a b : E → ℝ} {x : E}
+    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
+    directional v (fun y => a y + b y) x = directional v a x + directional v b x := by
+  rw [directional, fderiv_fun_add ha hb]
+  rfl
+
+/-- The difference rule for true real directional derivatives. -/
+public theorem directional_sub_real (v : E) {a b : E → ℝ} {x : E}
+    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
+    directional v (fun y => a y - b y) x = directional v a x - directional v b x := by
+  rw [directional, fderiv_fun_sub ha hb]
+  rfl
+
+/-- The product rule for true real directional derivatives. -/
+public theorem directional_mul_real (v : E) {a b : E → ℝ} {x : E}
+    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
+    directional v (fun y => a y * b y) x = directional v a x * b x + a x * directional v b x := by
+  unfold directional
+  rw [fderiv_fun_mul ha hb]
+  change a x * (fderiv ℝ b x) v + b x * (fderiv ℝ a x) v = _
+  ring
+
+/-- The square rule for true real directional derivatives. -/
+public theorem directional_sq_real (v : E) {a : E → ℝ} {x : E} (ha : DifferentiableAt ℝ a x) :
+    directional v (fun y => (a y) ^ 2) x = 2 * a x * directional v a x := by
+  simp_rw [pow_two]
+  rw [directional_mul_real v ha ha]
+  ring
+
 /-- Fixed continuous linear observables commute with the true directional derivative. -/
 public theorem directional_compL (v : E) (L : F →L[ℝ] G) {f : E → F} {x : E}
     (hf : DifferentiableAt ℝ f x) :
@@ -75,7 +105,8 @@ private theorem d_sub (v : E) {A B : E → Mat} {x : E}
   rw [fderiv_fun_sub hA hB]
   rfl
 
-private theorem d_const {v : E} {x : E} (c : F) : directional v (fun _ => c) x = 0 := by
+/-- The true directional derivative of a constant field vanishes. -/
+public theorem directional_const {v : E} {x : E} (c : F) : directional v (fun _ => c) x = 0 := by
   simp [directional]
 
 /-- Taking one true directional derivative loses one order of differentiability. -/
@@ -88,7 +119,7 @@ private theorem d_inverse {A B : E → Mat} {x v : E}
     (hA : DifferentiableAt ℝ A x) (hB : DifferentiableAt ℝ B x)
     (hAB : (fun y => A y * B y) =ᶠ[𝓝 x] (fun _ => 1)) (hBA : B x * A x = 1) :
     directional v B x = -(B x * directional v A x * B x) := by
-  have h := (directional_congr v hAB).trans (d_const (1 : Mat))
+  have h := (directional_congr v hAB).trans (directional_const (1 : Mat))
   rw [d_mul v hA hB] at h
   have h' := congrArg (fun T : Mat => B x * T) h
   rw [mul_add, ← Matrix.mul_assoc (B x) (directional v A x),
@@ -113,7 +144,7 @@ private theorem d_trace_sub_two (v : E) {A : E → Mat} {x : E} (hA : Differenti
   rw [fderiv_fun_sub hh (differentiableAt_const (2 : ℝ)), _root_.sub_apply]
   change directional v (fun y => trace (A y)) x - directional v (fun _ : E => (2 : ℝ)) x =
     trace (directional v A x)
-  rw [d_const, sub_zero, d_trace v hA]
+  rw [directional_const, sub_zero, d_trace v hA]
 
 omit [Fintype ι] in
 private theorem diff_weighted_current (e : ι → E) (w : ι → E → ℝ) {A B : E → Mat} {x : E}
