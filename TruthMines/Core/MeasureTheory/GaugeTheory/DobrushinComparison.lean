@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Normed.Module.DoubleDual
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.MeasureTheory.Constructions.Projective
@@ -18,11 +19,15 @@ countable, so infinite lattices are included, and each `H i` may depend on `i` i
 finitely many neighbours `nb i k`, `k ∈ κ`, only.
 
 If changing one neighbour changes `H i` by at most `2 b` (counted with multiplicity), the
-total-variation influence of that neighbour is at most `tanh b`. For
-`q = |κ| tanh b < 1` this file proves Dobrushin's theorem in the following explicit form:
+total-variation influence of that neighbour is at most `tanh b`. Let `q = |κ| tanh b`. This file
+proves the following explicit finite-range form of Dobrushin's theorem, for laws with the same
+single-site specification. Uniqueness needs `q < 1` and the estimates need `q ≤ 1`:
 
 * `integral_siteAverage_of_rotate`: on a compact group, a law which is invariant under rotation
   of the coordinate `i` after division by `exp (H i)` satisfies the single-site equation at `i`;
+* `FiniteRangeInteraction.exists_resampling`: averaging `F` finitely often over sites of a set
+  `V` with `D i ≥ 1` leaves a function of total oscillation at most `∑ i ∈ V, q ^ D i * osc_i F`
+  in the directions of `V`. Here `q = m tanh b ≤ 1`, where `m` counts only neighbours inside `V`;
 * `dobrushin_comparison`: two normalized positive functionals, which satisfy the single-site
   equations wherever the integer gauge `D` is positive, differ on a local function `F` by at
   most `∑ i, q ^ D i * osc_i F`;
@@ -168,6 +173,30 @@ private theorem integral_tilted_sub_le_aux {u v f : X → ℝ}
   nlinarith [mul_nonneg hs0.le (mul_nonneg (sub_nonneg.mpr hs.le) (sq_nonneg (a - 1))),
     mul_nonneg (mul_nonneg hs0.le (by linarith : (0:ℝ) ≤ s + 1)) (sq_nonneg (a - 1))]
 
+private theorem tanh_nonneg {b : ℝ} (hb : 0 ≤ b) : 0 ≤ Real.tanh b := by
+  rw [Real.tanh_eq_sinh_div_cosh]
+  exact div_nonneg (Real.sinh_nonneg_iff.mpr hb) (Real.cosh_pos b).le
+
+private theorem tanh_natCast_mul_le {b : ℝ} (hb : 0 ≤ b) (m : ℕ) :
+    Real.tanh (m * b) ≤ m * Real.tanh b := by
+  have hadd {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
+      Real.tanh (a + c) ≤ Real.tanh a + Real.tanh c := by
+    have h1 := Real.cosh_pos a
+    have h2 := Real.cosh_pos c
+    have h3 := Real.sinh_nonneg_iff.mpr ha
+    have h4 := Real.sinh_nonneg_iff.mpr hc
+    rw [Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh,
+      Real.sinh_add, Real.cosh_add, div_add_div _ _ h1.ne' h2.ne']
+    refine div_le_div₀ ?_ ?_ (mul_pos h1 h2) ?_
+    · positivity
+    · exact (add_comm _ _).le.trans (by linarith)
+    · nlinarith [mul_nonneg h3 h4]
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.cast_succ, add_mul, add_mul, one_mul, one_mul]
+    exact (hadd (mul_nonneg (Nat.cast_nonneg m) hb) hb).trans (by linarith)
+
 /-- Two exponential densities whose logarithms differ by at most `2 b` have total-variation
 distance at most `tanh b`; stated for the means of a function of oscillation at most `d`. -/
 theorem abs_integral_tilted_sub_integral_tilted_le {u v f : X → ℝ}
@@ -188,22 +217,37 @@ theorem abs_integral_tilted_sub_integral_tilted_le {u v f : X → ℝ}
       (fun t => by rw [abs_sub_comm]; exact huv t)
     linarith
 
-/-- Uniformly close functions have close means under an exponential tilt. -/
-theorem abs_integral_tilted_sub_le_of_abs_sub_le {u f g : X → ℝ}
-    (hu : Integrable (fun t => Real.exp (u t)) ν)
-    (hf : Integrable (fun t => f t * Real.exp (u t)) ν)
-    (hg : Integrable (fun t => g t * Real.exp (u t)) ν)
-    {d : ℝ} (hd : ∀ t, |f t - g t| ≤ d) :
-    |∫ t, f t ∂ν.tilted u - ∫ t, g t ∂ν.tilted u| ≤ d := by
-  have hZ : 0 < ∫ t, Real.exp (u t) ∂ν := integral_exp_pos hu
-  simp only [integral_tilted_eq_div]
-  rw [← sub_div, ← integral_sub hf hg, abs_div, abs_of_pos hZ, div_le_iff₀ hZ,
-    ← integral_const_mul]
-  refine (abs_integral_le_integral_abs).trans (integral_mono (hf.sub hg).abs (hu.const_mul d) ?_)
-  intro t
-  change |f t * Real.exp (u t) - g t * Real.exp (u t)| ≤ d * Real.exp (u t)
-  rw [← sub_mul, abs_mul, abs_of_pos (Real.exp_pos _)]
-  exact mul_le_mul_of_nonneg_right (hd t) (Real.exp_pos _).le
+variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+
+/-- The total-variation bound for the means of a function with values in a Banach space. -/
+theorem norm_integral_tilted_sub_integral_tilted_le {u v : X → ℝ} {f : X → Y}
+    (hu : Integrable (fun t => Real.exp (u t)) ν) (hv : Integrable (fun t => Real.exp (v t)) ν)
+    (hfu : Integrable (fun t => Real.exp (u t) • f t) ν)
+    (hfv : Integrable (fun t => Real.exp (v t) • f t) ν)
+    {b d : ℝ} (hb : 0 ≤ b) (hd : ∀ s t, ‖f s - f t‖ ≤ d) (huv : ∀ t, |u t - v t| ≤ 2 * b) :
+    ‖∫ t, f t ∂ν.tilted u - ∫ t, f t ∂ν.tilted v‖ ≤ Real.tanh b * d := by
+  obtain ⟨t₀⟩ := ν.nonempty_of_neZero
+  have hd0 : 0 ≤ d := (norm_nonneg _).trans (hd t₀ t₀)
+  refine NormedSpace.norm_le_dual_bound ℝ _ (mul_nonneg (tanh_nonneg hb) hd0) fun φ => ?_
+  have hint {w : X → ℝ} (hw : Integrable (fun t => Real.exp (w t)) ν)
+      (hfw : Integrable (fun t => Real.exp (w t) • f t) ν) :
+      Integrable (fun t => φ (f t) * Real.exp (w t)) ν ∧
+        φ (∫ t, f t ∂ν.tilted w) = ∫ t, φ (f t) ∂ν.tilted w := by
+    refine ⟨(φ.integrable_comp hfw).congr (.of_forall fun t => ?_),
+      (φ.integral_comp_comm ((integrable_tilted_iff hw f).mpr hfw)).symm⟩
+    simp [mul_comm]
+  have hosc (s t : X) : φ (f s) - φ (f t) ≤ ‖φ‖ * d := by
+    rw [← map_sub]
+    exact (le_abs_self _).trans ((φ.le_opNorm _).trans
+      (mul_le_mul_of_nonneg_left (hd s t) (norm_nonneg _)))
+  have hbdd : BddBelow (range fun t => φ (f t)) :=
+    ⟨φ (f t₀) - ‖φ‖ * d, by rintro _ ⟨t, rfl⟩; linarith [hosc t₀ t]⟩
+  have : Nonempty X := ⟨t₀⟩
+  rw [map_sub, (hint hu hfu).2, (hint hv hfv).2, Real.norm_eq_abs, mul_assoc,
+    mul_comm d]
+  refine abs_integral_tilted_sub_integral_tilted_le (c := ⨅ t, φ (f t)) hu hv (hint hu hfu).1
+    (hint hv hfv).1 hb (ciInf_le hbdd) (fun t => ?_) huv
+  linarith [le_ciInf fun s => (by linarith [hosc t s] : φ (f t) - ‖φ‖ * d ≤ φ (f s))]
 
 end Tilt
 
@@ -211,50 +255,48 @@ end Tilt
 
 section SingleSite
 
-variable {ι X κ : Type*} [DecidableEq ι]
+variable {ι X κ Y : Type*} [DecidableEq ι] [NormedAddCommGroup Y]
 
 /-- `d i` bounds the change of `F` when only the coordinate `i` is changed. -/
-def OscillationBound (F : (ι → X) → ℝ) (d : ι → ℝ) : Prop :=
-  ∀ i x t, |F (Function.update x i t) - F x| ≤ d i
+def OscillationBound (F : (ι → X) → Y) (d : ι → ℝ) : Prop :=
+  ∀ i x t, ‖F (Function.update x i t) - F x‖ ≤ d i
 
-theorem OscillationBound.nonneg {F : (ι → X) → ℝ} {d : ι → ℝ} (h : OscillationBound F d)
+theorem OscillationBound.nonneg {F : (ι → X) → Y} {d : ι → ℝ} (h : OscillationBound F d)
     [Nonempty X] (i : ι) : 0 ≤ d i :=
-  (abs_nonneg _).trans (h i (fun _ => Classical.arbitrary X) (Classical.arbitrary X))
+  (norm_nonneg _).trans (h i (fun _ => Classical.arbitrary X) (Classical.arbitrary X))
 
-theorem OscillationBound.abs_update_sub_update_le {F : (ι → X) → ℝ} {d : ι → ℝ}
-    (h : OscillationBound F d) (i : ι) (x : ι → X) (s t : X) :
-    |F (Function.update x i s) - F (Function.update x i t)| ≤ d i := by
-  have := h i (Function.update x i t) s
-  rwa [Function.update_idem] at this
-
-/-- Total oscillation of a local function is at most the sum of its coordinate oscillations. -/
-theorem OscillationBound.abs_sub_le_sum {F : (ι → X) → ℝ} {d : ι → ℝ} (h : OscillationBound F d)
-    {S : Finset ι} (hS : DependsOn F S) (x y : ι → X) : |F x - F y| ≤ ∑ i ∈ S, d i := by
-  have key (T : Finset ι) : |F (T.piecewise x y) - F y| ≤ ∑ i ∈ T, d i := by
+/-- The oscillation of a local function between two configurations which agree off `V` is at
+most the sum of its coordinate oscillations in `V`. -/
+theorem OscillationBound.norm_sub_le_sum {F : (ι → X) → Y} {d : ι → ℝ}
+    (h : OscillationBound F d) {S : Finset ι} (hS : DependsOn F S) {V : Set ι}
+    [DecidablePred (· ∈ V)] {x y : ι → X} (hxy : ∀ i ∉ V, x i = y i) :
+    ‖F x - F y‖ ≤ ∑ i ∈ S with i ∈ V, d i := by
+  have key (T : Finset ι) : ‖F (T.piecewise x y) - F y‖ ≤ ∑ i ∈ T, d i := by
     induction T using Finset.induction_on with
     | empty => simp
     | insert i T hi ih =>
       rw [Finset.piecewise_insert, Finset.sum_insert hi]
-      calc
-        _ ≤ |F (Function.update (T.piecewise x y) i (x i)) - F (T.piecewise x y)| +
-            |F (T.piecewise x y) - F y| := abs_sub_le _ _ _
-        _ ≤ _ := add_le_add (h i _ _) ih
-  have hx : F x = F (S.piecewise x y) :=
-    hS fun i hi => (Finset.piecewise_eq_of_mem S x y hi).symm
+      exact (norm_sub_le_norm_sub_add_norm_sub _ (F (T.piecewise x y)) _).trans
+        (add_le_add (h i _ _) ih)
+  have hx : F x = F ((S.filter (· ∈ V)).piecewise x y) := by
+    refine hS fun i hi => ?_
+    by_cases hV : i ∈ V
+    · rw [Finset.piecewise_eq_of_mem _ _ _ (Finset.mem_filter.mpr ⟨hi, hV⟩)]
+    · rw [Finset.piecewise_eq_of_notMem _ _ _ (by simp [hV]), hxy i hV]
   rw [hx]
-  exact key S
+  exact key _
 
-variable [MeasurableSpace X]
+variable [MeasurableSpace X] [NormedSpace ℝ Y]
 
 /-- The conditional mean of `F` over the coordinate `i`, when `H i` is the log-density of that
 coordinate given all the others with respect to the reference law `ν`: the conditional law is
 `ν` tilted by `exp (H i)`. -/
 noncomputable def siteAverage (ν : Measure X) (H : ι → (ι → X) → ℝ) (i : ι)
-    (F : (ι → X) → ℝ) (x : ι → X) : ℝ :=
+    (F : (ι → X) → Y) (x : ι → X) : Y :=
   ∫ t, F (Function.update x i t) ∂ν.tilted fun t => H i (Function.update x i t)
 
 theorem siteAverage_update_self (ν : Measure X) (H : ι → (ι → X) → ℝ) (i : ι)
-    (F : (ι → X) → ℝ) (x : ι → X) (t : X) :
+    (F : (ι → X) → Y) (x : ι → X) (t : X) :
     siteAverage ν H i F (Function.update x i t) = siteAverage ν H i F x := by
   simp only [siteAverage, Function.update_idem]
 
@@ -272,7 +314,7 @@ theorem siteAverage_mul_of_update_eq (ν : Measure X) (H : ι → (ι → X) →
 
 theorem dependsOn_siteAverage [Fintype κ] {ν : Measure X} {H : ι → (ι → X) → ℝ} {nb : ι → κ → ι}
     (hdep : ∀ i, DependsOn (H i) (insert i (Set.range (nb i)))) (i : ι)
-    {F : (ι → X) → ℝ} {S : Finset ι} (hS : DependsOn F S) :
+    {F : (ι → X) → Y} {S : Finset ι} (hS : DependsOn F S) :
     DependsOn (siteAverage ν H i F) ((S ∪ Finset.univ.image (nb i)).erase i : Finset ι) := by
   intro x y hxy
   have hF (t : X) : F (Function.update x i t) = F (Function.update y i t) := by
@@ -293,7 +335,8 @@ theorem dependsOn_siteAverage [Fintype κ] {ν : Measure X} {H : ι → (ι → 
 variable [TopologicalSpace X] [CompactSpace X] [TopologicalSpace.MetrizableSpace X] [BorelSpace X]
   {ν : Measure X} [IsProbabilityMeasure ν]
 
-private theorem integrable_of_continuous_compact {f : X → ℝ} (hf : Continuous f) :
+omit [NormedSpace ℝ Y] in
+private theorem integrable_of_continuous_compact {f : X → Y} (hf : Continuous f) :
     Integrable f ν :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
@@ -301,24 +344,64 @@ omit [MeasurableSpace X] [CompactSpace X] [TopologicalSpace.MetrizableSpace X] [
 theorem continuous_update_right (x : ι → X) (i : ι) : Continuous (Function.update x i) :=
   continuous_const.update i continuous_id
 
+omit [TopologicalSpace X] [CompactSpace X] [TopologicalSpace.MetrizableSpace X] [BorelSpace X]
+  [IsProbabilityMeasure ν] in
+private theorem siteAverage_eq_smul (H : ι → (ι → X) → ℝ) (i : ι) (F : (ι → X) → Y)
+    (x : ι → X) :
+    siteAverage ν H i F x = (∫ t, Real.exp (H i (Function.update x i t)) ∂ν)⁻¹ •
+      ∫ t, Real.exp (H i (Function.update x i t)) • F (Function.update x i t) ∂ν := by
+  rw [siteAverage, integral_tilted, ← integral_smul]
+  simp only [smul_smul, div_eq_inv_mul]
+
 theorem continuous_siteAverage [Countable ι] {H : ι → (ι → X) → ℝ} {i : ι}
-    (hH : Continuous (H i)) {F : (ι → X) → ℝ} (hF : Continuous F) :
+    (hH : Continuous (H i)) {F : (ι → X) → Y} (hF : Continuous F) :
     Continuous (siteAverage ν H i F) := by
   have hup : Continuous (fun p : (ι → X) × X => Function.update p.1 i p.2) :=
     continuous_fst.update i continuous_snd
-  have hc {Φ : (ι → X) → ℝ} (hΦ : Continuous Φ) :
-      Continuous (fun x : ι → X => ∫ t, Φ (Function.update x i t) ∂ν) := by
-    have h := continuous_parametric_integral_of_continuous (μ := ν)
-      (f := fun (x : ι → X) (t : X) => Φ (Function.update x i t)) (hΦ.comp hup) isCompact_univ
-    simpa only [Measure.restrict_univ] using h
   have hexp : Continuous (fun x => Real.exp (H i x)) := Real.continuous_exp.comp hH
-  have h : siteAverage ν H i F = fun x => (∫ t, F (Function.update x i t) *
-      Real.exp (H i (Function.update x i t)) ∂ν) / ∫ t, Real.exp (H i (Function.update x i t)) ∂ν :=
-    funext fun x => integral_tilted_eq_div _ _
-  rw [h]
-  refine (hc (hF.mul hexp)).div (hc hexp) fun x => ?_
+  have h1 := continuous_parametric_integral_of_continuous (μ := ν)
+    (f := fun (x : ι → X) (t : X) => Real.exp (H i (Function.update x i t)))
+    (hexp.comp hup) isCompact_univ
+  have h2 := continuous_parametric_integral_of_continuous (μ := ν)
+    (f := fun (x : ι → X) (t : X) => Real.exp (H i (Function.update x i t)) •
+      F (Function.update x i t)) ((hexp.smul hF).comp hup) isCompact_univ
+  simp only [Measure.restrict_univ] at h1 h2
+  rw [show siteAverage ν H i F = _ from funext (siteAverage_eq_smul H i F)]
+  refine (h1.inv₀ fun x => ?_).smul h2
   exact (integral_exp_pos (integrable_of_continuous_compact
     (Real.continuous_exp.comp (hH.comp (continuous_update_right x i))))).ne'
+
+/-- A linear functional which does not depend on the averaged coordinate commutes with the
+single-site average. -/
+theorem siteAverage_clm_apply [CompleteSpace Y] {H : ι → (ι → X) → ℝ} {i : ι}
+    (hH : Continuous (H i)) {F : (ι → X) → Y} (hF : Continuous F) {Λ : (ι → X) → Y →L[ℝ] ℝ}
+    (hΛ : ∀ x t, Λ (Function.update x i t) = Λ x) (x : ι → X) :
+    siteAverage ν H i (fun y => Λ y (F y)) x = Λ x (siteAverage ν H i F x) := by
+  simp only [siteAverage, hΛ]
+  have hexp : Continuous fun t => Real.exp (H i (Function.update x i t)) :=
+    Real.continuous_exp.comp (hH.comp (continuous_update_right x i))
+  exact (Λ x).integral_comp_comm ((integrable_tilted_iff (integrable_of_continuous_compact hexp)
+    _).mpr (integrable_of_continuous_compact
+      (hexp.smul (hF.comp (continuous_update_right x i)))))
+
+/-- The single-site average commutes with a transformation `θ` of configurations which rotates
+the averaged coordinate, preserves its log-density, and acts linearly on `F`. -/
+theorem siteAverage_equivariant [CompleteSpace Y] [Group X] [IsTopologicalGroup X]
+    [ν.IsMulLeftInvariant] {H : ι → (ι → X) → ℝ} {i : ι} (hH : Continuous (H i))
+    {F : (ι → X) → Y} (hF : Continuous F) {θ : (ι → X) → ι → X} {c : X}
+    (hθ : ∀ x t, θ (Function.update x i t) = Function.update (θ x) i (c * t))
+    (hHθ : ∀ x, H i (θ x) = H i x) {A : Y →L[ℝ] Y} (hA : ∀ x, F (θ x) = A (F x))
+    (x : ι → X) : siteAverage ν H i F (θ x) = A (siteAverage ν H i F x) := by
+  have hexp : Continuous fun t => Real.exp (H i (Function.update x i t)) :=
+    Real.continuous_exp.comp (hH.comp (continuous_update_right x i))
+  rw [siteAverage_eq_smul, siteAverage_eq_smul,
+    ← integral_mul_left_eq_self (fun t => Real.exp (H i (Function.update (θ x) i t))) c,
+    ← integral_mul_left_eq_self (fun t => Real.exp (H i (Function.update (θ x) i t)) •
+      F (Function.update (θ x) i t)) c]
+  have hint : Integrable (fun t => Real.exp (H i (Function.update x i t)) •
+      F (Function.update x i t)) ν :=
+    integrable_of_continuous_compact (hexp.smul (hF.comp (continuous_update_right x i)))
+  simp only [← hθ, hHθ, hA, map_smul, ← A.integral_comp_comm hint]
 
 /-- Suppose that the coordinates lie in a compact group and that `μ`, divided by `exp (H i)`, is
 invariant under left multiplication of the coordinate `i`. Then `μ` satisfies the single-site
@@ -364,44 +447,20 @@ theorem integral_siteAverage_of_rotate [Countable ι] [Group X] [IsTopologicalGr
   simp only [siteAverage, integral_tilted_eq_div]
   rw [div_mul_cancel₀ _ (hZ x).ne']
 
-private theorem tanh_nonneg {b : ℝ} (hb : 0 ≤ b) : 0 ≤ Real.tanh b := by
-  rw [Real.tanh_eq_sinh_div_cosh]
-  exact div_nonneg (Real.sinh_nonneg_iff.mpr hb) (Real.cosh_pos b).le
-
-private theorem tanh_natCast_mul_le {b : ℝ} (hb : 0 ≤ b) (m : ℕ) :
-    Real.tanh (m * b) ≤ m * Real.tanh b := by
-  have hadd {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
-      Real.tanh (a + c) ≤ Real.tanh a + Real.tanh c := by
-    have h1 := Real.cosh_pos a
-    have h2 := Real.cosh_pos c
-    have h3 := Real.sinh_nonneg_iff.mpr ha
-    have h4 := Real.sinh_nonneg_iff.mpr hc
-    rw [Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh,
-      Real.sinh_add, Real.cosh_add, div_add_div _ _ h1.ne' h2.ne']
-    refine div_le_div₀ ?_ ?_ (mul_pos h1 h2) ?_
-    · positivity
-    · exact (add_comm _ _).le.trans (by linarith)
-    · nlinarith [mul_nonneg h3 h4]
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.cast_succ, add_mul, add_mul, one_mul, one_mul]
-    exact (hadd (mul_nonneg (Nat.cast_nonneg m) hb) hb).trans (by linarith)
-
 /-- One single-site average removes the oscillation at `i` and passes at most the fraction
 `tanh b` of it to each neighbour, counted with multiplicity. -/
-theorem OscillationBound.siteAverage [Fintype κ] {H : ι → (ι → X) → ℝ} {nb : ι → κ → ι}
-    (hH : ∀ i, Continuous (H i)) {b : ℝ} (hb : 0 ≤ b)
+theorem OscillationBound.siteAverage [CompleteSpace Y] [Fintype κ] {H : ι → (ι → X) → ℝ}
+    {nb : ι → κ → ι} (hH : ∀ i, Continuous (H i)) {b : ℝ} (hb : 0 ≤ b)
     (hdiff : ∀ i j x t, j ≠ i → |H i (Function.update x j t) - H i x| ≤
       2 * (((Finset.univ.filter fun k => nb i k = j).card : ℝ) * b))
-    {F : (ι → X) → ℝ} (hF : Continuous F) {d : ι → ℝ} (hd : OscillationBound F d) (i : ι) :
+    {F : (ι → X) → Y} (hF : Continuous F) {d : ι → ℝ} (hd : OscillationBound F d) (i : ι) :
     OscillationBound (siteAverage ν H i F)
       (Function.update (fun j => d j + (Finset.univ.filter fun k => nb i k = j).card *
         Real.tanh b * d i) i 0) := by
   intro j x t
   by_cases hji : j = i
   · subst hji
-    rw [siteAverage_update_self, sub_self, abs_zero, Function.update_self]
+    rw [siteAverage_update_self, sub_self, norm_zero, Function.update_self]
   rw [Function.update_of_ne hji]
   set y := Function.update x j t
   have hcomm (s : X) : Function.update y i s = Function.update (Function.update x i s) j t :=
@@ -410,30 +469,35 @@ theorem OscillationBound.siteAverage [Fintype κ] {H : ι → (ι → X) → ℝ
     hF.comp (continuous_update_right z i)
   have hcH (z : ι → X) : Continuous (fun s => Real.exp (H i (Function.update z i s))) :=
     Real.continuous_exp.comp ((hH i).comp (continuous_update_right z i))
-  have hd0 : 0 ≤ d i := (abs_nonneg _).trans (hd i x t)
-  have h1 : |∫ s, F (Function.update y i s) ∂ν.tilted (fun s => H i (Function.update y i s)) -
-      ∫ s, F (Function.update x i s) ∂ν.tilted (fun s => H i (Function.update y i s))| ≤
+  have hd0 : 0 ≤ d i := (norm_nonneg _).trans (hd i x t)
+  have hint (z : ι → X) : Integrable (fun s => F (Function.update z i s))
+      (ν.tilted fun s => H i (Function.update y i s)) :=
+    (integrable_tilted_iff (integrable_of_continuous_compact (hcH y)) _).mpr
+      (integrable_of_continuous_compact ((hcH y).smul (hcF z)))
+  have h1 : ‖∫ s, F (Function.update y i s) ∂ν.tilted (fun s => H i (Function.update y i s)) -
+      ∫ s, F (Function.update x i s) ∂ν.tilted (fun s => H i (Function.update y i s))‖ ≤
       d j := by
-    refine abs_integral_tilted_sub_le_of_abs_sub_le (integrable_of_continuous_compact (hcH y))
-      (integrable_of_continuous_compact ((hcF y).mul (hcH y)))
-      (integrable_of_continuous_compact ((hcF x).mul (hcH y))) fun s => ?_
+    have := isProbabilityMeasure_tilted (integrable_of_continuous_compact (ν := ν) (hcH y))
+    rw [← integral_sub (hint y) (hint x)]
+    refine (norm_integral_le_of_norm_le_const (C := d j) (.of_forall fun s => ?_)).trans
+      (by simp)
     rw [hcomm]
     exact hd j _ t
-  have h2 : |∫ s, F (Function.update x i s) ∂ν.tilted (fun s => H i (Function.update y i s)) -
-      ∫ s, F (Function.update x i s) ∂ν.tilted (fun s => H i (Function.update x i s))| ≤
+  have h2 : ‖∫ s, F (Function.update x i s) ∂ν.tilted (fun s => H i (Function.update y i s)) -
+      ∫ s, F (Function.update x i s) ∂ν.tilted (fun s => H i (Function.update x i s))‖ ≤
       Real.tanh ((Finset.univ.filter fun k => nb i k = j).card * b) * d i := by
-    have : Nonempty X := ⟨t⟩
-    obtain ⟨s₀, -, hs₀⟩ := isCompact_univ.exists_isMinOn univ_nonempty (hcF x).continuousOn
-    refine abs_integral_tilted_sub_integral_tilted_le (c := F (Function.update x i s₀))
+    refine norm_integral_tilted_sub_integral_tilted_le
       (integrable_of_continuous_compact (hcH y)) (integrable_of_continuous_compact (hcH x))
-      (integrable_of_continuous_compact ((hcF x).mul (hcH y)))
-      (integrable_of_continuous_compact ((hcF x).mul (hcH x)))
-      (mul_nonneg (Nat.cast_nonneg _) hb) (fun s => hs₀ (mem_univ s)) (fun s => ?_) fun s => ?_
-    · linarith [(abs_le.mp (hd.abs_update_sub_update_le i x s s₀)).2]
+      (integrable_of_continuous_compact ((hcH y).smul (hcF x)))
+      (integrable_of_continuous_compact ((hcH x).smul (hcF x)))
+      (mul_nonneg (Nat.cast_nonneg _) hb) (fun s s' => ?_) fun s => ?_
+    · have := hd i (Function.update x i s') s
+      rwa [Function.update_idem] at this
     · rw [hcomm]
       exact hdiff i j _ t hji
   calc
-    |GaugeTheory.siteAverage ν H i F y - GaugeTheory.siteAverage ν H i F x| ≤ _ := abs_sub_le _ _ _
+    ‖GaugeTheory.siteAverage ν H i F y - GaugeTheory.siteAverage ν H i F x‖ ≤ _ :=
+      norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ d j + Real.tanh ((Finset.univ.filter fun k => nb i k = j).card * b) * d i :=
       add_le_add h1 h2
     _ ≤ _ := by
@@ -478,41 +542,133 @@ theorem FiniteRangeInteraction.rate_nonneg (hH : FiniteRangeInteraction H nb b) 
     0 ≤ Fintype.card κ * Real.tanh b :=
   mul_nonneg (Nat.cast_nonneg _) (tanh_nonneg hH.nonneg)
 
-private theorem comparison_step (hH : FiniteRangeInteraction H nb b)
-    (hq : Fintype.card κ * Real.tanh b ≤ 1) {E E' : ((ι → X) → ℝ) → ℝ}
-    {D : ι → ℕ} (hD : ∀ i k, D i ≤ D (nb i k) + 1)
-    (hinv : ∀ i, 1 ≤ D i → SingleSiteEquation ν H E i)
-    (hinv' : ∀ i, 1 ≤ D i → SingleSiteEquation ν H E' i) (n : ℕ)
-    (hn : ∀ F, Continuous F → ∀ S : Finset ι, DependsOn F S → ∀ d, OscillationBound F d →
-      |E F - E' F| ≤ ∑ i ∈ S, (Fintype.card κ * Real.tanh b) ^ min n (D i) * d i)
+/-! ### Repeated single-site averages -/
+
+section Resampling
+
+variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+
+/-- `G` arises from `F` by finitely many single-site averages at sites of `s`. -/
+inductive Resampling (ν : Measure X) (H : ι → (ι → X) → ℝ) (s : Set ι) (F : (ι → X) → Y) :
+    ((ι → X) → Y) → Prop
+  | refl : Resampling ν H s F F
+  | average {G : (ι → X) → Y} {i : ι} (hG : Resampling ν H s F G) (hi : i ∈ s) :
+      Resampling ν H s F (siteAverage ν H i G)
+
+namespace Resampling
+
+variable {s : Set ι} {F G : (ι → X) → Y}
+
+omit [Countable ι] [TopologicalSpace X] [CompactSpace X] [TopologicalSpace.MetrizableSpace X]
+  [BorelSpace X] [Nonempty X] [IsProbabilityMeasure ν] in
+theorem trans {K : (ι → X) → Y} (h : Resampling ν H s F G) (h' : Resampling ν H s G K) :
+    Resampling ν H s F K := by
+  induction h' with
+  | refl => exact h
+  | average _ hi ih => exact ih.average hi
+
+omit [Nonempty X] in
+theorem continuous (hH : FiniteRangeInteraction H nb b) (h : Resampling ν H s F G)
+    (hF : Continuous F) : Continuous G := by
+  induction h with
+  | refl => exact hF
+  | average _ _ ih => exact continuous_siteAverage (hH.continuous _) ih
+
+omit [Countable ι] [CompactSpace X] [TopologicalSpace.MetrizableSpace X] [BorelSpace X]
+  [Nonempty X] [IsProbabilityMeasure ν] in
+theorem exists_dependsOn (hH : FiniteRangeInteraction H nb b) (h : Resampling ν H s F G)
+    (hF : ∃ S : Finset ι, DependsOn F S) : ∃ S : Finset ι, DependsOn G S := by
+  induction h with
+  | refl => exact hF
+  | average _ _ ih =>
+    obtain ⟨S, hS⟩ := ih
+    exact ⟨_, dependsOn_siteAverage hH.dependsOn _ hS⟩
+
+omit [Countable ι] [CompactSpace X] [TopologicalSpace.MetrizableSpace X] [BorelSpace X]
+  [Nonempty X] [IsProbabilityMeasure ν] in
+/-- Averaging away from `j` and its neighbours creates no dependence on `j`. -/
+theorem update_eq (hH : FiniteRangeInteraction H nb b) (h : Resampling ν H s F G) {j : ι}
+    (hj : ∀ i ∈ s, j ≠ i ∧ ∀ k, nb i k ≠ j) (hF : ∀ x t, F (Function.update x j t) = F x) :
+    ∀ x t, G (Function.update x j t) = G x := by
+  induction h with
+  | refl => exact hF
+  | @average G i _ hi ih =>
+    intro x t
+    have hHi (r : X) : H i (Function.update (Function.update x i r) j t) =
+        H i (Function.update x i r) := by
+      refine hH.dependsOn i fun l hl => Function.update_of_ne ?_ _ _
+      rcases Set.mem_insert_iff.mp hl with rfl | ⟨k, rfl⟩
+      exacts [(hj l hi).1.symm, (hj i hi).2 k]
+    simp only [siteAverage, hHi, Function.update_comm (hj i hi).1, ih]
+
+omit [Countable ι] [Nonempty X] in
+theorem equivariant [CompleteSpace Y] [Countable ι] [Group X] [IsTopologicalGroup X]
+    [ν.IsMulLeftInvariant] (hH : FiniteRangeInteraction H nb b) (h : Resampling ν H s F G)
+    (hF : Continuous F) {θ : (ι → X) → ι → X} {c : X}
+    (hθ : ∀ i ∈ s, ∀ x t, θ (Function.update x i t) = Function.update (θ x) i (c * t))
+    (hHθ : ∀ i ∈ s, ∀ x, H i (θ x) = H i x) {A : Y →L[ℝ] Y} (hA : ∀ x, F (θ x) = A (F x)) :
+    ∀ x, G (θ x) = A (G x) := by
+  induction h with
+  | refl => exact hA
+  | average hG hi ih =>
+    exact siteAverage_equivariant (hH.continuous _) (hG.continuous hH hF) (hθ _ hi) (hHθ _ hi) ih
+
+omit [Nonempty X] in
+/-- A functional satisfying the single-site equations on `s` does not change. -/
+theorem apply_eq (hH : FiniteRangeInteraction H nb b) {F G : (ι → X) → ℝ}
+    (h : Resampling ν H s F G) {E : ((ι → X) → ℝ) → ℝ} (hE : ∀ i ∈ s, SingleSiteEquation ν H E i)
+    (hF : Continuous F) (hS : ∃ S : Finset ι, DependsOn F S) : E G = E F := by
+  induction h with
+  | refl => rfl
+  | average hG hi ih =>
+    rw [hE _ hi _ (hG.continuous hH hF) (hG.exists_dependsOn hH hS), ih]
+
+end Resampling
+
+omit [Nonempty X] in
+private theorem resampling_step [CompleteSpace Y] (hH : FiniteRangeInteraction H nb b)
+    {V : Set ι} [DecidablePred (· ∈ V)] {m : ℕ}
+    (hm : ∀ i ∈ V, (Finset.univ.filter fun k => nb i k ∈ V).card ≤ m)
+    (hq : m * Real.tanh b ≤ 1) {D : ι → ℕ}
+    (hD : ∀ i ∈ V, ∀ k, nb i k ∈ V → D i ≤ D (nb i k) + 1) (n : ℕ)
+    (hn : ∀ F : (ι → X) → Y, Continuous F → ∀ S : Finset ι, DependsOn F S → ∀ d,
+      OscillationBound F d → ∃ G, Resampling ν H {i | i ∈ V ∧ 1 ≤ D i} F G ∧
+        ∃ (S' : Finset ι) (d' : ι → ℝ), DependsOn G S' ∧ OscillationBound G d' ∧
+          ∑ i ∈ S' with i ∈ V, d' i ≤ ∑ i ∈ S with i ∈ V, (m * Real.tanh b) ^ min n (D i) * d i)
     (T : Finset ι) :
-    ∀ F, Continuous F → ∀ S : Finset ι, DependsOn F S → ∀ d, OscillationBound F d →
-      |E F - E' F| ≤ ∑ i ∈ S, (Fintype.card κ * Real.tanh b) ^
-        (if i ∈ T then min (n + 1) (D i) else min n (D i)) * d i := by
-  set q := Fintype.card κ * Real.tanh b with hqdef
+    ∀ F : (ι → X) → Y, Continuous F → ∀ S : Finset ι, DependsOn F S → ∀ d,
+      OscillationBound F d → ∃ G, Resampling ν H {i | i ∈ V ∧ 1 ≤ D i} F G ∧
+        ∃ (S' : Finset ι) (d' : ι → ℝ), DependsOn G S' ∧ OscillationBound G d' ∧
+          ∑ i ∈ S' with i ∈ V, d' i ≤ ∑ i ∈ S with i ∈ V, (m * Real.tanh b) ^
+            (if i ∈ T then min (n + 1) (D i) else min n (D i)) * d i := by
+  set q := m * Real.tanh b with hqdef
   have htanh : 0 ≤ Real.tanh b := tanh_nonneg hH.nonneg
-  have hq0 : 0 ≤ q := hH.rate_nonneg
+  have hq0 : 0 ≤ q := mul_nonneg (Nat.cast_nonneg _) htanh
   induction T using Finset.induction_on with
   | empty => simpa using hn
   | insert i T hiT ih =>
     intro F hF S hS d hd
-    have hdnn := hd.nonneg
     set a : ι → ℝ := fun j => q ^ (if j ∈ T then min (n + 1) (D j) else min n (D j)) with ha
     have ha0 (j : ι) : 0 ≤ a j := pow_nonneg hq0 _
     have hne {j : ι} (hj : j ≠ i) :
         q ^ (if j ∈ insert i T then min (n + 1) (D j) else min n (D j)) = a j := by
       simp only [ha, Finset.mem_insert, hj, false_or]
-    by_cases hcase : i ∈ S ∧ n + 1 ≤ D i
+    by_cases hcase : i ∈ S ∧ i ∈ V ∧ n + 1 ≤ D i
     swap
-    · refine (ih F hF S hS d hd).trans (le_of_eq (Finset.sum_congr rfl fun j hj => ?_))
+    · obtain ⟨G, hG, S', d', hS', hd', hle⟩ := ih F hF S hS d hd
+      refine ⟨G, hG, S', d', hS', hd', hle.trans (le_of_eq (Finset.sum_congr rfl fun j hj => ?_))⟩
+      obtain ⟨hjS, hjV⟩ := Finset.mem_filter.mp hj
       by_cases hji : j = i
       · subst hji
         have hDj : D j ≤ n := by
           by_contra h
-          exact hcase ⟨hj, by omega⟩
+          exact hcase ⟨hjS, hjV, by omega⟩
         simp [hiT, hDj, Nat.le_succ_of_le hDj]
       · rw [hne hji]
-    obtain ⟨hiS, hDi⟩ := hcase
+    obtain ⟨hiS, hiV, hDi⟩ := hcase
+    have hdi : 0 ≤ d i := by
+      obtain ⟨t⟩ := ν.nonempty_of_neZero
+      exact (norm_nonneg _).trans (hd i (fun _ => t) t)
     -- oscillations outside the support may be taken to vanish
     let d₀ : ι → ℝ := fun j => if j ∈ S then d j else 0
     have hd₀ : OscillationBound F d₀ := by
@@ -524,58 +680,103 @@ private theorem comparison_step (hH : FiniteRangeInteraction H nb b)
           rintro rfl
           exact hj hl
         simp [d₀, hj, hxt]
-    let m : ι → ℝ := fun j => ((Finset.univ.filter fun k => nb i k = j).card : ℝ)
-    have hcont : Continuous (siteAverage ν H i F) := continuous_siteAverage (hH.continuous i) hF
-    have hstep := ih _ hcont _ (dependsOn_siteAverage hH.dependsOn i hS) _
+    let c : ι → ℝ := fun j => ((Finset.univ.filter fun k => nb i k = j).card : ℝ)
+    obtain ⟨G, hG, S', d', hS', hd', hle⟩ := ih _
+      (continuous_siteAverage (hH.continuous i) hF) _ (dependsOn_siteAverage hH.dependsOn i hS) _
       (hd₀.siteAverage (ν := ν) hH.continuous hH.nonneg hH.abs_update_sub_le hF i)
-    rw [hinv i (by omega) F hF ⟨S, hS⟩, hinv' i (by omega) F hF ⟨S, hS⟩] at hstep
-    refine hstep.trans ?_
-    set S₁ := (S ∪ Finset.univ.image (nb i)).erase i with hS₁
+    refine ⟨G, (Resampling.average .refl (show i ∈ {i | i ∈ V ∧ 1 ≤ D i} from
+      ⟨hiV, by omega⟩)).trans hG, S', d', hS', hd',
+      hle.trans ?_⟩
+    set S₁ := ((S ∪ Finset.univ.image (nb i)).erase i).filter (· ∈ V) with hS₁
+    set S₀ := S.filter (· ∈ V) with hS₀
+    have hiS₀ : i ∈ S₀ := Finset.mem_filter.mpr ⟨hiS, hiV⟩
     have hsplit : ∑ j ∈ S₁, a j * Function.update
           (fun j => d₀ j + (Finset.univ.filter fun k => nb i k = j).card *
             Real.tanh b * d₀ i) i 0 j =
-        ∑ j ∈ S₁, a j * d₀ j + Real.tanh b * d i * ∑ j ∈ S₁, a j * m j := by
+        ∑ j ∈ S₁, a j * d₀ j + Real.tanh b * d i * ∑ j ∈ S₁, a j * c j := by
       rw [Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun j hj => ?_
-      rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
-      simp only [d₀, hiS, ite_true, m]
+      rw [Function.update_of_ne (Finset.ne_of_mem_erase (Finset.mem_filter.mp hj).1)]
+      simp only [d₀, hiS, ite_true, c]
       ring
-    have hold : ∑ j ∈ S₁, a j * d₀ j = ∑ j ∈ S.erase i, a j * d j := by
+    have hold : ∑ j ∈ S₁, a j * d₀ j = ∑ j ∈ S₀.erase i, a j * d j := by
       symm
       calc
-        _ = ∑ j ∈ S.erase i, a j * d₀ j := Finset.sum_congr rfl fun j hj => by
-          simp only [d₀, Finset.mem_of_mem_erase hj, ite_true]
+        _ = ∑ j ∈ S₀.erase i, a j * d₀ j := Finset.sum_congr rfl fun j hj => by
+          simp only [d₀, (Finset.mem_filter.mp (Finset.mem_of_mem_erase hj)).1, ite_true]
         _ = _ := by
-          refine Finset.sum_subset (Finset.erase_subset_erase i Finset.subset_union_left) ?_
-          intro j hj hjS
-          have : j ∉ S := fun h => hjS (Finset.mem_erase.mpr ⟨Finset.ne_of_mem_erase hj, h⟩)
-          simp [d₀, this]
-    have hnew : ∑ j ∈ S₁, a j * m j ≤ Fintype.card κ * q ^ n := by
+          refine Finset.sum_subset (fun j hj => ?_) fun j hj hjS => ?_
+          · simp only [hS₀, hS₁, Finset.mem_erase, Finset.mem_filter, Finset.mem_union] at hj ⊢
+            exact ⟨⟨hj.1, .inl hj.2.1⟩, hj.2.2⟩
+          · simp only [hS₀, hS₁, Finset.mem_erase, Finset.mem_filter] at hj hjS
+            have : j ∉ S := fun h => hjS ⟨hj.1.1, h, hj.2⟩
+            simp [d₀, this]
+    have hnew : ∑ j ∈ S₁, a j * c j ≤ m * q ^ n := by
       calc
-        ∑ j ∈ S₁, a j * m j = ∑ j ∈ S₁, ∑ k : κ, if nb i k = j then a j else 0 := by
+        ∑ j ∈ S₁, a j * c j = ∑ j ∈ S₁, ∑ k : κ, if nb i k = j then a j else 0 := by
           refine Finset.sum_congr rfl fun j _ => ?_
-          simp only [m, Finset.card_filter, Nat.cast_sum, Finset.mul_sum]
+          simp only [c, Finset.card_filter, Nat.cast_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun k _ => ?_
           split_ifs <;> simp
         _ = ∑ k : κ, ∑ j ∈ S₁, if nb i k = j then a j else 0 := Finset.sum_comm
-        _ ≤ ∑ _k : κ, q ^ n := by
+        _ ≤ ∑ k : κ, if nb i k ∈ V then q ^ n else 0 := by
           refine Finset.sum_le_sum fun k _ => ?_
           rw [Finset.sum_ite_eq]
-          have hDk : n ≤ D (nb i k) := by have := hD i k; omega
-          split_ifs with h
-          · refine pow_le_pow_of_le_one hq0 hq ?_
-            split_ifs <;> omega
-          · exact pow_nonneg hq0 n
-        _ = _ := by simp
+          by_cases hk : nb i k ∈ V
+          · have hDk : n ≤ D (nb i k) := by have := hD i hiV k hk; omega
+            rw [ite_eq_left hk]
+            split_ifs with h
+            · refine pow_le_pow_of_le_one hq0 hq ?_
+              split_ifs <;> omega
+            · exact pow_nonneg hq0 n
+          · simp [hS₁, hk]
+        _ = (Finset.univ.filter fun k => nb i k ∈ V).card * q ^ n := by
+          rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+        _ ≤ _ := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hm i hiV)) (pow_nonneg hq0 n)
     change ∑ j ∈ S₁, a j * _ ≤ _
-    rw [hsplit, hold, ← Finset.add_sum_erase S _ hiS, add_comm]
+    rw [hsplit, hold, ← Finset.add_sum_erase S₀ _ hiS₀, add_comm]
     refine add_le_add ?_ (le_of_eq (Finset.sum_congr rfl fun j hj => ?_))
     · rw [ite_eq_left (Finset.mem_insert_self i T), min_eq_left hDi, pow_succ]
       calc
-        _ ≤ Real.tanh b * d i * (Fintype.card κ * q ^ n) :=
-          mul_le_mul_of_nonneg_left hnew (mul_nonneg htanh (hdnn i))
+        _ ≤ Real.tanh b * d i * (m * q ^ n) :=
+          mul_le_mul_of_nonneg_left hnew (mul_nonneg htanh hdi)
         _ = _ := by rw [hqdef]; ring
     · rw [hne (Finset.ne_of_mem_erase hj)]
+
+omit [Nonempty X] in
+/-- **Contraction of oscillations inside a set of sites.** Let every site of `V` have at most
+`m` neighbours in `V`, counted with multiplicity, and put `q = m tanh b ≤ 1`. Let `D` be an
+integer gauge that drops by at most one from a site of `V` to its neighbours in `V`. Averaging a
+continuous local function `F` finitely often over sites of `V` with `D i ≥ 1` gives a local
+function whose oscillations in the directions of `V` sum to at most `∑ i ∈ V, q ^ D i * osc_i F`.
+The coordinates outside `V` are parameters, and no bound on their number is needed. -/
+theorem FiniteRangeInteraction.exists_resampling [CompleteSpace Y]
+    (hH : FiniteRangeInteraction H nb b) {V : Set ι} [DecidablePred (· ∈ V)] {m : ℕ}
+    (hm : ∀ i ∈ V, (Finset.univ.filter fun k => nb i k ∈ V).card ≤ m)
+    (hq : m * Real.tanh b ≤ 1) {D : ι → ℕ}
+    (hD : ∀ i ∈ V, ∀ k, nb i k ∈ V → D i ≤ D (nb i k) + 1)
+    {F : (ι → X) → Y} (hF : Continuous F) {S : Finset ι} (hS : DependsOn F S)
+    {d : ι → ℝ} (hd : OscillationBound F d) :
+    ∃ G, Resampling ν H {i | i ∈ V ∧ 1 ≤ D i} F G ∧
+      ∃ (S' : Finset ι) (d' : ι → ℝ), DependsOn G S' ∧ OscillationBound G d' ∧
+        ∑ i ∈ S' with i ∈ V, d' i ≤ ∑ i ∈ S with i ∈ V, (m * Real.tanh b) ^ D i * d i := by
+  have key (n : ℕ) : ∀ F : (ι → X) → Y, Continuous F → ∀ S : Finset ι, DependsOn F S → ∀ d,
+      OscillationBound F d → ∃ G, Resampling ν H {i | i ∈ V ∧ 1 ≤ D i} F G ∧
+        ∃ (S' : Finset ι) (d' : ι → ℝ), DependsOn G S' ∧ OscillationBound G d' ∧
+          ∑ i ∈ S' with i ∈ V, d' i ≤
+            ∑ i ∈ S with i ∈ V, (m * Real.tanh b) ^ min n (D i) * d i := by
+    induction n with
+    | zero => exact fun F _ S hS d hd => ⟨F, .refl, S, d, hS, hd, by simp⟩
+    | succ n ih =>
+      intro F hF S hS d hd
+      obtain ⟨G, hG, S', d', hS', hd', hle⟩ := resampling_step hH hm hq hD n ih S F hF S hS d hd
+      refine ⟨G, hG, S', d', hS', hd', hle.trans (le_of_eq (Finset.sum_congr rfl fun i hi => ?_))⟩
+      rw [ite_eq_left (Finset.mem_filter.mp hi).1]
+  obtain ⟨G, hG, S', d', hS', hd', hle⟩ := key (S.sup D) F hF S hS d hd
+  refine ⟨G, hG, S', d', hS', hd', hle.trans (le_of_eq (Finset.sum_congr rfl fun i hi => ?_))⟩
+  rw [min_eq_right (Finset.le_sup (Finset.mem_filter.mp hi).1)]
+
+end Resampling
 
 /-- **Dobrushin comparison.** Suppose that changing one of the `|κ|` neighbours of a site
 changes its log-density by at most `2 b`, and put `q = |κ| tanh b ≤ 1`. Let `D` be an integer
@@ -591,33 +792,51 @@ theorem dobrushin_comparison (hH : FiniteRangeInteraction H nb b)
     {F : (ι → X) → ℝ} (hF : Continuous F) {S : Finset ι} (hS : DependsOn F S)
     {d : ι → ℝ} (hd : OscillationBound F d) :
     |E F - E' F| ≤ ∑ i ∈ S, (Fintype.card κ * Real.tanh b) ^ D i * d i := by
-  have key (n : ℕ) : ∀ F, Continuous F → ∀ S : Finset ι, DependsOn F S → ∀ d,
-      OscillationBound F d →
-        |E F - E' F| ≤ ∑ i ∈ S, (Fintype.card κ * Real.tanh b) ^ min n (D i) * d i := by
-    induction n with
-    | zero =>
-      intro F hF S hS d hd
-      obtain ⟨x₀, -, hx₀⟩ := isCompact_univ.exists_isMinOn univ_nonempty hF.continuousOn
-      have hlow (x : ι → X) : F x₀ ≤ F x := hx₀ (mem_univ x)
-      have hup (x : ι → X) : F x ≤ F x₀ + ∑ i ∈ S, d i := by
-        linarith [(abs_le.mp (hd.abs_sub_le_sum hS x x₀)).2]
-      have h1 := hE F hF _ _ hlow hup
-      have h2 := hE' F hF _ _ hlow hup
-      simp only [Nat.zero_min, pow_zero, one_mul]
-      exact abs_le.mpr ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩
-    | succ n ih =>
-      intro F hF S hS d hd
-      refine (comparison_step hH hq hD hinv hinv' n ih S F hF S hS d hd).trans
-        (le_of_eq (Finset.sum_congr rfl fun i hi => ?_))
-      rw [ite_eq_left hi]
-  refine (key (S.sup D) F hF S hS d hd).trans (le_of_eq (Finset.sum_congr rfl fun i hi => ?_))
-  rw [min_eq_right (Finset.le_sup hi)]
+  obtain ⟨G, hG, S', d', hS', hd', hle⟩ := hH.exists_resampling (ν := ν) (V := Set.univ)
+    (fun _ _ => by simp) hq (fun i _ k _ => hD i k) hF hS hd
+  simp only [mem_univ, Finset.filter_true] at hle
+  have hGc := hG.continuous hH hF
+  rw [← hG.apply_eq hH (fun i hi => hinv i hi.2) hF ⟨S, hS⟩,
+    ← hG.apply_eq hH (fun i hi => hinv' i hi.2) hF ⟨S, hS⟩]
+  refine le_trans ?_ hle
+  obtain ⟨x₀, -, hx₀⟩ := isCompact_univ.exists_isMinOn univ_nonempty hGc.continuousOn
+  have hlow (x : ι → X) : G x₀ ≤ G x := hx₀ (mem_univ x)
+  have hup (x : ι → X) : G x ≤ G x₀ + ∑ i ∈ S', d' i := by
+    have h := hd'.norm_sub_le_sum hS' (V := Set.univ) (x := x) (y := x₀) (by simp)
+    simp only [mem_univ, Finset.filter_true] at h
+    linarith [(abs_le.mp h).2]
+  have h1 := hE G hGc _ _ hlow hup
+  have h2 := hE' G hGc _ _ hlow hup
+  exact abs_le.mpr ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩
 
 /-! ## Gibbs laws: uniqueness and decay of covariances -/
 
 /-- A law on configurations satisfying every single-site (DLR) equation. -/
 def IsSingleSiteGibbs (ν : Measure X) (H : ι → (ι → X) → ℝ) (μ : Measure (ι → X)) : Prop :=
   ∀ i, SingleSiteEquation ν H (fun F => ∫ x, F x ∂μ) i
+
+omit [Nonempty X] in
+/-- Under a Gibbs law, a vector-valued function may be resampled inside every linear functional
+which does not depend on the averaged sites. -/
+theorem IsSingleSiteGibbs.integral_resampling {Y : Type*} [NormedAddCommGroup Y]
+    [NormedSpace ℝ Y] [CompleteSpace Y] (hH : FiniteRangeInteraction H nb b)
+    {μ : Measure (ι → X)} (hμ : IsSingleSiteGibbs ν H μ) {s : Set ι} {F G : (ι → X) → Y}
+    (h : Resampling ν H s F G) (hF : Continuous F) (hS : ∃ S : Finset ι, DependsOn F S)
+    {Λ : (ι → X) → Y →L[ℝ] ℝ} (hΛ : ∀ K : (ι → X) → Y, Continuous K → Continuous fun x => Λ x (K x))
+    (hT : ∃ T : Finset ι, DependsOn Λ T) (hs : ∀ i ∈ s, ∀ x t, Λ (Function.update x i t) = Λ x) :
+    ∫ x, Λ x (G x) ∂μ = ∫ x, Λ x (F x) ∂μ := by
+  induction h with
+  | refl => rfl
+  | @average G i hG hi ih =>
+    obtain ⟨T, hT⟩ := hT
+    obtain ⟨S, hS⟩ := hG.exists_dependsOn hH hS
+    have hGc := hG.continuous hH hF
+    have h := hμ i (fun x => Λ x (G x)) (hΛ G hGc) ⟨S ∪ T, fun x y hxy => ?_⟩
+    · simp only [siteAverage_clm_apply (hH.continuous i) hGc (hs i hi)] at h
+      exact h.trans ih
+    · dsimp only
+      rw [hS fun j hj => hxy j (by simp [Finset.mem_coe.mp hj]),
+        hT fun j hj => hxy j (by simp [Finset.mem_coe.mp hj])]
 
 omit [DecidableEq ι] [Countable ι] [Nonempty X] in
 private theorem isMeanFunctional_integral_mul (μ : Measure (ι → X)) [Countable ι]

@@ -43,6 +43,28 @@ def faceNeighbour (l : LinkZ4) (a : Incident.Face l) : Fin 3 → LinkZ4 :=
 def linkNeighbour (l : LinkZ4) (k : (Fin 3 × Bool) × Fin 3) : LinkZ4 :=
   faceNeighbour l (finSuccAboveEquiv l.2 k.1.1, k.1.2) k.2
 
+/-- Every coordinate changes by at most one between links of a common plaquette. -/
+theorem abs_coord_linkNeighbour_sub_le (l : LinkZ4) (k : (Fin 3 × Bool) × Fin 3) (κ : Fin 4) :
+    |(linkNeighbour l k).1 κ - l.1 κ| ≤ 1 := by
+  have hs (x : SiteZ4) (ν : Fin 4) :
+      shiftSiteZ4 x ν κ = x κ + if ν = κ then 1 else 0 := by
+    by_cases h : ν = κ
+    · subst h; simp [shiftSiteZ4]
+    · simp [shiftSiteZ4, h, Function.update_of_ne (Ne.symm h)]
+  have hb (x : SiteZ4) (ν : Fin 4) :
+      Function.update x ν (x ν - 1) κ = x κ - if ν = κ then 1 else 0 := by
+    by_cases h : ν = κ
+    · subst h; simp
+    · simp [h, Function.update_of_ne (Ne.symm h)]
+  obtain ⟨⟨k, b⟩, i⟩ := k
+  have hne : l.2.succAbove k ≠ l.2 := Fin.succAbove_ne _ _
+  rw [abs_le]
+  fin_cases i <;> cases b <;>
+    simp only [linkNeighbour, faceNeighbour, Incident.anchor, finSuccAboveEquiv_apply,
+      Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val, Bool.false_eq_true,
+      ite_true, ite_false, hs, hb] <;>
+    omega
+
 theorem card_linkNeighbour_index : Fintype.card ((Fin 3 × Bool) × Fin 3) = 18 := by decide
 
 private theorem re_trace_holonomy_swap (ω : InfiniteGaugeConfig N) (x : SiteZ4) (i j : Fin 4) :
@@ -148,6 +170,70 @@ theorem finiteRangeInteraction_linkEnergy {β : ℝ} (hβ : 0 ≤ β) :
           (f := fun p i => if linkNeighbour l (p, i) = j then (2 : ℝ) else 0),
           ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
         ring
+
+/-! ## Layers of parallel links -/
+
+/-- The links in direction `μ` between the hyperplanes `x μ = c` and `x μ = c + 1`. -/
+def linkLayer (μ : Fin 4) (c : ℤ) : Set LinkZ4 := {l | l.2 = μ ∧ l.1 μ = c}
+
+instance (μ : Fin 4) (c : ℤ) : DecidablePred (· ∈ linkLayer μ c) := fun l =>
+  inferInstanceAs (Decidable (l.2 = μ ∧ l.1 μ = c))
+
+/-- A neighbour of a link in the same direction is the opposite side of a common plaquette,
+and lies in the same layer. -/
+theorem linkNeighbour_parallel {l : LinkZ4} {k : (Fin 3 × Bool) × Fin 3}
+    (h : (linkNeighbour l k).2 = l.2) : k.2 = 1 ∧ (linkNeighbour l k).1 l.2 = l.1 l.2 := by
+  obtain ⟨⟨k, b⟩, i⟩ := k
+  have hne : l.2.succAbove k ≠ l.2 := Fin.succAbove_ne _ _
+  fin_cases i
+  · exact absurd h hne
+  · refine ⟨rfl, ?_⟩
+    cases b
+    · exact Function.update_of_ne hne.symm _ _
+    · exact Function.update_of_ne hne.symm _ _
+  · exact absurd h hne
+
+/-- A link has at most six neighbours in its own layer, counted with multiplicity. -/
+theorem card_linkNeighbour_linkLayer_le {μ : Fin 4} {c : ℤ} {l : LinkZ4}
+    (hl : l ∈ linkLayer μ c) :
+    (Finset.univ.filter fun k => linkNeighbour l k ∈ linkLayer μ c).card ≤ 6 := by
+  calc
+    _ ≤ (Finset.univ.image fun p : Fin 3 × Bool => (p, (1 : Fin 3))).card := by
+      refine Finset.card_le_card fun k hk => ?_
+      have h := (linkNeighbour_parallel ((Finset.mem_filter.mp hk).2.1.trans hl.1.symm)).1
+      exact Finset.mem_image.mpr ⟨k.1, Finset.mem_univ _, Prod.ext rfl h.symm⟩
+    _ ≤ _ := Finset.card_image_le.trans (by simp)
+
+/-- Multiplication of all links of a layer by one group element. -/
+def rotateLayer (μ : Fin 4) (c : ℤ) (ζ : SUN N) (ω : InfiniteGaugeConfig N) :
+    InfiniteGaugeConfig N :=
+  fun l => if l ∈ linkLayer μ c then ζ * ω l else ω l
+
+/-- A central rotation of a layer does not change the energy of its links. -/
+theorem linkEnergy_rotateLayer (β : ℝ) {μ : Fin 4} {c : ℤ} {ζ : SUN N}
+    (hζ : ∀ g, ζ * g = g * ζ) {l : LinkZ4} (hl : l ∈ linkLayer μ c)
+    (ω : InfiniteGaugeConfig N) : linkEnergy β l (rotateLayer μ c ζ ω) = linkEnergy β l ω := by
+  unfold linkEnergy
+  congr 1
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [cost_eq, cost_eq]
+  congr 5
+  obtain ⟨rfl, hc⟩ := hl
+  have hanchor : Incident.anchor l a l.2 = c := by
+    unfold Incident.anchor
+    split_ifs
+    · rw [Function.update_of_ne a.1.property.symm, hc]
+    · exact hc
+  have h1 : (Incident.anchor l a, l.2) ∈ linkLayer l.2 c := ⟨rfl, hanchor⟩
+  have h2 : (shiftSiteZ4 (Incident.anchor l a) a.1.val, l.2) ∈ linkLayer l.2 c :=
+    ⟨rfl, (Function.update_of_ne a.1.property.symm _ _).trans hanchor⟩
+  have h3 (x : SiteZ4) : (x, a.1.val) ∉ linkLayer l.2 c := fun h => a.1.property h.1
+  simp only [infinitePlaquetteHolonomy, rotateLayer, h1, h2, h3, ite_true, ite_false,
+    mul_inv_rev]
+  rw [show ∀ g₁ g₂ g₃ g₄ : SUN N, ζ * g₁ * g₂ * (g₃⁻¹ * ζ⁻¹) * g₄⁻¹ =
+    g₁ * g₂ * g₃⁻¹ * g₄⁻¹ from fun g₁ g₂ g₃ g₄ => by
+      rw [mul_assoc ζ, hζ, mul_assoc (g₁ * g₂), ← mul_assoc ζ, hζ, mul_assoc g₃⁻¹,
+        mul_inv_cancel, mul_one]]
 
 /-! ## The equations for weak limits -/
 

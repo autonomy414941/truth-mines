@@ -52,5 +52,5 @@ or weak coupling, for uniformity as `β` grows, or for a continuum limit.
 
 An independent Lean development, [LGT](https://github.com/mrdouglasny/LGT), also uses Dobrushin's
 method: it proves exponential decay of plaquette correlations for `U(n)` on finite periodic tori of
-dimension at least two. No code is shared. The statements here concern the infinite-volume limit
-and the spectrum of its transfer operator.
+dimension `d ≥ 2` if `β < 1 / (32 n (d - 1))`. No code is shared. The statements here concern the
+infinite-volume limit and the spectrum of its transfer operator.

@@ -18,8 +18,8 @@ For the Wilson weight `exp (β ∑ Re tr U_p / N)` on `ℤ⁴` and every rank `N
   lies in `[0, 18 tanh β]` (`wilson_strong_coupling_vacuum_spectrum`). For `0 < β` the lattice
   mass is therefore at least `-log (18 tanh β) > 0`; for `β = 0` that spectrum is contained in
   `{0}`;
-* for `0 < β`, all connected correlations `⟨F(θω) G(τₙω)⟩ - ⟨F(θω)⟩⟨G⟩` of observables of bounded
-  time windows are `O((18 tanh β) ^ n)` (`wilson_strong_coupling_connected_decay`).
+* for `0 < β`, all connected correlations `⟨conj F(θω) G(τₙω)⟩ - ⟨conj F(θω)⟩⟨G⟩` of observables of
+  bounded time windows are `O((18 tanh β) ^ n)` (`wilson_strong_coupling_connected_decay`).
 
 The constant 18 counts the links sharing a plaquette with a given link. Nothing is claimed
 for larger `β` or about a continuum limit.
@@ -93,29 +93,6 @@ theorem tendsto_wilsonPeriodicProbMeasure (hβ : 0 ≤ β) (hsmall : 18 * Real.t
 
 /-! ## Decay of connected correlations of finite-range observables -/
 
-/-- The time coordinate changes by at most one between links of a common plaquette. -/
-private theorem time_le_time_linkNeighbour (e : LinkZ4) (k : (Fin 3 × Bool) × Fin 3) :
-    (e.1 0).toNat ≤ ((linkNeighbour e k).1 0).toNat + 1 := by
-  have hs (x : SiteZ4) (ν : Fin 4) :
-      shiftSiteZ4 x ν 0 = x 0 + if ν = 0 then 1 else 0 := by
-    by_cases h : ν = 0
-    · subst h; simp [shiftSiteZ4]
-    · simp [shiftSiteZ4, h, Function.update_of_ne (Ne.symm h)]
-  have hb (x : SiteZ4) (ν : Fin 4) :
-      Function.update x ν (x ν - 1) 0 = x 0 - if ν = 0 then 1 else 0 := by
-    by_cases h : ν = 0
-    · subst h; simp
-    · simp [h, Function.update_of_ne (Ne.symm h)]
-  obtain ⟨⟨k, b⟩, i⟩ := k
-  have hne : e.2.succAbove k ≠ e.2 := Fin.succAbove_ne _ _
-  have key : e.1 0 ≤ (linkNeighbour e ((k, b), i)).1 0 + 1 := by
-    fin_cases i <;> cases b <;>
-      simp only [linkNeighbour, faceNeighbour, Incident.anchor, finSuccAboveEquiv_apply,
-        Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val, Bool.false_eq_true,
-        ite_true, ite_false, hs, hb] <;>
-      omega
-  omega
-
 private theorem abs_covariance_le_real (hβ : 0 ≤ β) (hsmall : 18 * Real.tanh β ≤ 1)
     (hμ : IsSingleSiteGibbs (sunHaar N) (linkEnergy β) (μ : Measure (InfiniteGaugeConfig N)))
     {f g : InfiniteGaugeConfig N → ℝ} (hf : Continuous f) (hg : Continuous g)
@@ -134,7 +111,8 @@ private theorem abs_covariance_le_real (hβ : 0 ≤ β) (hsmall : 18 * Real.tanh
     have h2 := abs_le.mp (hfM ω)
     exact abs_le.mpr ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩
   have h := hμ.abs_covariance_le (finiteRangeInteraction_linkEnergy hβ)
-    (by rwa [card_mul_tanh]) (D := fun e => (e.1 0).toNat) time_le_time_linkNeighbour hf hg
+    (by rwa [card_mul_tanh]) (D := fun e => (e.1 0).toNat)
+    (fun e k => by have := abs_le.mp (abs_coord_linkNeighbour_sub_le e k 0); omega) hf hg
     hS hT (fun e he => Int.toNat_of_nonpos (hT0 e he)) hgM hd
   rw [card_mul_tanh] at h
   refine h.trans ?_
