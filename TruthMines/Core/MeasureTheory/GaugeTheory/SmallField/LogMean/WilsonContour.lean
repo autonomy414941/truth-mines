@@ -23,8 +23,6 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.LogMean
 open scoped Matrix.Norms.L2Operator Real Matrix BigOperators ContinuousFunctionalCalculus
 open NormedSpace Set Matrix
 
-local notation "Mat" => (fun N : ℕ => Matrix (Fin N) (Fin N) ℂ)
-
 
 /-- The actual Wilson detour from x to x+aμ, first moving bν, then aμ,
 and finally returning along the reverse ν-path. -/
@@ -97,8 +95,8 @@ theorem sunLogWithin_wilsonDetour {N : ℕ} {L : Fin 4 → ℕ} {ρ : ℝ}
   simpa only [inv_one,one_mul,_root_.mul_inv_rev,inv_inv,mul_assoc,inv_mul_cancel,mul_one] using h'
 
 /-- The actual local Wilson averaged contour for a finite rectangular-detour
-family with common endpoints. The radius assumptions follow from the
-native plaquette criterion, not from an assumption that the mean exists. -/
+family with common endpoints, taking the rectangle chart as an input.
+The wrapper `wilsonDetourMeanSmallField` derives that input from plaquettes. -/
 noncomputable def wilsonDetourMean {N : ℕ} [NeZero N] {L : Fin 4 → ℕ}
     {ι : Type*} [Fintype ι] {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128)
     (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hwsum : ∑ i, w i = 1)

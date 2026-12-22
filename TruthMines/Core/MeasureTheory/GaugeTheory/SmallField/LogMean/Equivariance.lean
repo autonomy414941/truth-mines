@@ -248,23 +248,6 @@ private theorem norm_sun_list_prod_sub_one_le {N : ℕ} (l : List (SUN N)) :
         rw [CStarRing.norm_mul_coe_unitary]
         exact add_le_add le_rfl ih
 
-private theorem continuous_sun_prod_curves {N : ℕ} (l : List (ℝ → SUN N))
-    (hl : ∀ f ∈ l, Continuous f) : Continuous (fun t => (l.map (fun f => f t)).prod) := by
-  induction l with
-  | nil => exact continuous_const
-  | cons f l ih =>
-    exact (hl f (by simp)).mul (ih fun g hg => hl g (by simp [hg]))
-
-private theorem sum_map_le_length_mul {α : Type*} (l : List α) (f : α → ℝ)
-    (r : ℝ) (h : ∀ a ∈ l, f a ≤ r) : (l.map f).sum ≤ (l.length : ℝ)*r := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    have h₁ := h a (by simp)
-    have h₂ := ih (fun a ha => h a (by simp [ha]))
-    simp only [List.map_cons,List.sum_cons,List.length_cons,Nat.cast_succ,add_mul,one_mul]
-    linarith
-
 private theorem sunLogWithin_product_majorant {N : ℕ} {ε R : ℝ} (hε1 : ε < 1)
     (l : List (SUN N)) (hl : ∀ u ∈ l, sunLogWithin ε 1 u)
     (hR : (l.length : ℝ)*(ε/(1-ε)) ≤ R) (hR1 : R < 1) :
@@ -280,7 +263,7 @@ private theorem sunLogWithin_product_majorant {N : ℕ} {ε R : ℝ} (hε1 : ε 
   let paths : List (ℝ → SUN N) := l.attach.map (fun u => sunOfSkew (a u) (hStar u) (hTrace u))
   let P (t : ℝ) : SUN N := (paths.map (fun f => f t)).prod
   have hPc : Continuous P := by
-    apply continuous_sun_prod_curves
+    apply continuous_list_prod (f := id) paths
     intro f hf
     obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hf
     exact continuous_sunOfSkew _ _ _
@@ -312,7 +295,16 @@ private theorem sunLogWithin_product_majorant {N : ℕ} {ε R : ℝ} (hε1 : ε 
     calc
       ‖(V.prod : Mat N)-1‖ ≤ (V.map (fun u : SUN N => ‖(u : Mat N)-1‖)).sum :=
         norm_sun_list_prod_sub_one_le V
-      _ ≤ (V.length : ℝ)*(ε/(1-ε)) := sum_map_le_length_mul V (fun u : SUN N => ‖(u : Mat N)-1‖) _ hV
+      _ ≤ (V.length : ℝ)*(ε/(1-ε)) := by
+        let W := V.map (fun u : SUN N => ‖(u : Mat N)-1‖)
+        have hW : ∀ r ∈ W, r ≤ ε/(1-ε) := by
+          intro r hr
+          obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hr
+          exact hV u hu
+        have hlen : W.length = V.length := by simp only [W,List.length_map]
+        change W.sum ≤ (V.length : ℝ)*(ε/(1-ε))
+        rw [← hlen,← nsmul_eq_mul]
+        exact List.sum_le_length_nsmul _ _ hW
       _ = (l.length : ℝ)*(ε/(1-ε)) := by simp only [V,paths,List.length_map,List.length_attach]
       _ ≤ R := hR
   have hr2 (t : ℝ) (ht : t ∈ Icc 0 1) : ‖(P t : Mat N)-1‖ < 2 :=

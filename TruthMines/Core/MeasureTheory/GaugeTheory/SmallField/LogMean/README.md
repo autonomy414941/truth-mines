@@ -29,7 +29,9 @@ actual small special-unitary paths, not a second branch of logarithm.
   desired axis, then returns along the reversed transverse path. The
   native non-Abelian Stokes word supplies its chart whenever the
   rectangle area times the elementary plaquette chart radius ε is at
-  most ρ/2, with ε ≤ 1/16. The mean takes the same two endpoint gauge
+  most ρ/2, with ε ≤ 1/16. The stated small-field hypothesis bounds
+  **every** elementary plaquette of the finite torus. The mean takes
+  the same two endpoint gauge
   factors as each detour. The straight path is the one in
   [WilsonBlockSpin.Holonomy](../../WilsonBlockSpin/Holonomy.lean). In the
   two-step longitudinal geometry it uses the same two ordered fine
@@ -43,6 +45,9 @@ crediting Federbush. Equation (0.10) sets the sum of the logs of
 V Uᵢ⁻¹ to zero with inputs in a small neighborhood of V; Eq. (0.11)
 takes the group mean of the contour variables with common endpoints.
 We use probability weights; equal weights recover the displayed sum.
+The Wilson application here is a family of one-transverse-axis
+rectangular detours, not all shortest coordinate-permutation contours
+in Bałaban's block gauge or a full multi-axis averaging map.
 Compare [Pennec–Arsigny, Eq. (10), Theorem 12](https://www.cis.upenn.edu/~cis6100/Bi-Invar-Means-Pennec.pdf)
 for the general local exponential barycenter and
 [Karcher (1977)](https://doi.org/10.1002/cpa.3160300502) for the
