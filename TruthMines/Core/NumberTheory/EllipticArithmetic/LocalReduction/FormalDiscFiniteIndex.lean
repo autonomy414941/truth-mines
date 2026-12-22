@@ -100,31 +100,7 @@ private theorem nativeAffine_nonintegral_to_infinity (W : WeierstrassCurve K)
     unfold affineError at hEq
     linear_combination hEq
   by_cases hx : ‖x‖ ≤ 1
-  · left
-    refine ⟨hx, ?_⟩
-    by_contra! hy
-    have hcoef : ‖W.a₁*x + W.a₃‖ ≤ 1 := add_norm_bound
-      (by rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₁).trans hx) hW.norm_a₃
-    have hL : ‖(W.a₁*x + W.a₃)*y‖ ≤ ‖y‖ := by
-      rw [norm_mul]
-      exact mul_le_of_le_one_left (norm_nonneg _) hcoef
-    have hy₂ : ‖y‖ < ‖y‖ ^ 2 := by nlinarith
-    have hsmall : ‖(W.a₁*x + W.a₃)*y‖ < ‖y^2‖ := by
-      rw [norm_pow]
-      exact hL.trans_lt hy₂
-    have hb : ‖y^2 + (W.a₁*x + W.a₃)*y‖ = ‖y‖ ^ 2 := by
-      rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hsmall.ne.symm,
-        max_eq_left hsmall.le, norm_pow]
-    have hR : ‖x^3 + (W.a₂*x^2 + W.a₄*x + W.a₆)‖ ≤ 1 := by
-      apply add_norm_bound (by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hx)
-      apply add_norm_bound _ hW.norm_a₆
-      apply add_norm_bound
-      · rw [norm_mul, norm_pow]
-        exact (mul_le_of_le_one_left (by positivity) hW.norm_a₂).trans (pow_le_one₀ (norm_nonneg _) hx)
-      · rw [norm_mul]
-        exact (mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₄).trans hx
-    rw [← eq, hb] at hR
-    exact (not_lt_of_ge hR) (hy.trans hy₂)
+  · exact Or.inl ⟨hx, norm_y_le_one_of_integral_x W hW hP.1 hx⟩
   · have hx₀ : 1 < ‖x‖ := lt_of_not_ge hx
     have xp : 0 < ‖x‖ := zero_lt_one.trans hx₀
     have hx₂ : ‖x‖ ≤ ‖x‖ ^ 2 := by nlinarith
