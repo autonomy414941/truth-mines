@@ -303,7 +303,10 @@ private theorem nativeSmoothAmbientGauge_translate (P : W.toAffine.Point)
   let e : (W.reduction (integers ℚ_[p])).toAffine.Point ≃ (W.reduction (integers ℚ_[p])).toAffine.Point := Equiv.addLeft r
   have hCharts (q : (W.reduction (integers ℚ_[p])).toAffine.Point) :
       Measure.map T (nativeChartAmbientMeasure W q) = nativeChartAmbientMeasure W (e q) := by
-    obtain ⟨Q,hQ⟩ := nativeSmoothSpecializes_surjective W q
+    obtain ⟨Q₀,hQ₀⟩ := (padicNativeSmoothReduction_shortExact W).2.2 q
+    let Q := Q₀.val
+    have hQ : nativeSmoothSpecializes W Q q :=
+      (padicNativeSmoothReductionHom_apply_iff W Q₀ q).mp hQ₀
     have hu := nativeChartAmbientMeasure_translate W hQ
     have hv := nativeChartAmbientMeasure_translate W (padicNativeSmoothSpecializes_add W hr hQ)
     rw [← hu, Measure.map_map hMeas (measurable_nativePointAmbientTranslate W Q)]
@@ -334,7 +337,7 @@ theorem padicTamagawaHaarNormalization :
     exact (nativeSmoothSpecializes_zero_iff W P).symm
   have hLe : H₁ ≤ H₀ := by
     intro P hP
-    exact ⟨0,(nativeSmoothSpecializes_zero_iff W P).mpr hP⟩
+    exact (padicNativeFormalDisc_inclusion W ⟨P, hP⟩).property
   let : Finite (W.toAffine.Point ⧸ H₁) := padicNativeFormalDisc_finiteQuotient p W
   let : H₁.FiniteIndex := AddSubgroup.finiteIndex_of_finite_quotient
   let : H₀.FiniteIndex := AddSubgroup.finiteIndex_of_le hLe
