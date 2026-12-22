@@ -26,8 +26,8 @@ coordinates.
   the actual Killing Gram radius and constructs $z$ on a convex local
   patch with $dz=*_{q}d\rho$. At any point with $d\rho\ne0$,
   $(\rho,z)$ is an actual Mathlib `OpenPartialHomeomorph` between
-  open subsets of the orbit plane. It has positive Jacobian and the
-  original orbit metric has the form
+  open subsets of the orbit plane. The proof uses the positive Jacobian
+  at the chosen point. The original orbit metric has the form
   $q=\lambda(d\rho\otimes d\rho+dz\otimes dz)$ for $\lambda>0$.
   The local chart is shrunk so that this holds throughout its source.
 
