@@ -47,3 +47,24 @@ the preceding Iwasawa decomposition. Compactness of the subgroup proves open
 right stabilizers for all vectors in the locally constant model
 (`unramifiedPrincipalSeries_isSmooth`). No Satake classification or
 Hecke-algebra isomorphism is assumed here.
+
+## Unramified Hecke automorphic induction and Galois descent fibers
+
+[HeckeInduction.lean](HeckeInduction.lean) extends
+`SatakeParameter.ofUnramifiedHecke` to arbitrary number-field extensions
+`e : F ≤ L` (`SatakeParameter.induceUnramifiedHecke`) at finite base places `v`
+that are unramified in `L / F` (`∑ w ∈ Artin.above e v, w.relF (inc e) = Module.finrank F L`)
+and at every extension `w ∈ Artin.above e v` of which the finite-order Hecke
+character `ψ : CFT.Hecke L` is unramified. It proves the local Euler-factor
+identities `eulerPolynomial_induceUnramifiedHecke_eq_comp_rankOne` and
+`eulerDen_induceUnramifiedHecke`, forward Galois invariance
+`induceUnramifiedHecke_baseChange_gal`, and the unconditional Galois
+descent-fiber equivalence `induceUnramifiedHecke_eventually_eq_iff`: for any
+finite Galois extension `e : F ≤ L` and any `ψ₁, ψ₂ : CFT.Hecke L`, the induced
+unramified Satake parameters agree above all but finitely many rational primes
+(`∀ᶠ p : Nat.Primes in cofinite`) if and only if
+`ψ₂ = ψ₁.baseChange σ.toRingHom` for some `σ : Gal(L/F)`. This formalizes
+automorphic induction and its Galois descent fiber at the level of local
+unramified `SatakeParameter` families and `CFT.Hecke` characters; it does not
+construct global cuspidal `GL_n(𝔸_F)` representations or prove the Satake
+isomorphism.
