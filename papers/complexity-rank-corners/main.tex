@@ -1,0 +1,785 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{needspace}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Complexity Rank at Most One Passes to Corners: Resolution of the Rank-One Case of a Question of Jaime and Willett},
+  pdfauthor={},
+  pdfsubject={math.OA; MSC 46L05, 46L35, 46L85, 68V20}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\Bcal}{\mathcal{B}}
+\newcommand{\Ccal}{\mathcal{C}}
+\newcommand{\Asymp}{\operatorname{Asymp}}
+\newcommand{\Ball}{\operatorname{Ball}}
+\newcommand{\negp}{\operatorname{negp}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+\newcommand{\ttcode}[1]{{\small\texttt{#1}}}
+\newcommand{\ttle}[1]{{\scriptsize\texttt{#1}}}
+
+\title{\bfseries Complexity Rank at Most One Passes to Corners:\\
+Resolution of the Rank-One Case of a Question of\\
+Jaime and Willett}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Anthropic Claude, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+    The main theorem, Proposition~\ref{prop:equiv}, and the numbered definitions, lemmas, propositions, corollaries, and theorems in Sections~\ref{sec:asymptotic}--\ref{sec:corners} are machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.35.0}, Mathlib \texttt{v4.35.0}) against the pinned repository snapshot \nolinkurl{c61e7398610b5d70b45e1ba27e68e467165a0664} at \url{https://github.com/tomato414941/truth-mines/tree/c61e7398610b5d70b45e1ba27e68e467165a0664/TruthMines/ComplexityRankCorners} using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero external certificates, zero \texttt{native\_decide}, and zero \texttt{sorry}; Section~\ref{sec:formalization} documents the exact formal scope and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We prove that if $A$ is a unital $C^*$-algebra of complexity rank at most one and $p \in A$ is a projection, then the corner $pAp$ has complexity rank at most one. Neither separability, simplicity, nor the Universal Coefficient Theorem is assumed. This resolves the rank-one case ($\alpha = 1$) of Question~6.7 of Jaime and Willett (\emph{M\"unster J.\ Math.}\ 16, 2023), who asked whether having complexity rank at most $\alpha$ passes to corners and noted that this would be interesting to know even for $\alpha = 1$.
+
+The proof is self-contained and avoids both Christensen's perturbation theorem and Lin's theorem on almost commuting self-adjoint matrices. Working in the asymptotic sequence algebra $Q(A) = \ell^\infty(\N, A)/c_0(\N, A)$, we first prove that complexity rank at most one is equivalent to decomposability over finite-dimensional unital $C^*$-subalgebras $C, D, E \subseteq A$ containing $1_A$ with the positive contraction $h$ inside $E$, while keeping the inclusions $e \in_\varepsilon C, D$ (for all $e \in \Ball(E)$) approximate. Given a projection $p \in A$ and a sequence of decompositions for $X \cup \{p\}$ with tolerances $1/(n+1)$, the compressed sequence $k_n = p h_n p$ satisfies $\cos(2\pi\kappa(k)) - 1, \sin(2\pi\kappa(k)) \in \Acal(E)$ for any linear ramp $\kappa$ whose transition interval $[a, b]$ lies inside $(0,1)$. Approximating $\exp(2\pi\mathrm{i}\kappa(k))$ by a sequence of unitaries $u_n \in E_n$ and taking the negative spectral projection $J_n \in E_n$ of $\operatorname{Im} u_n$, we form an explicit self-adjoint idempotent $z = [J\theta] + R(k)$ in $Q(A)$, where $\theta_n = (1 - \operatorname{Re} u_n)/2$ and $R = \mathbf{1}_{\kappa > 1/2}\cos^2(\pi\kappa)$. Applying this spectral cut on two disjoint windows $[1/5, 2/5]$ and $[3/5, 4/5]$ produces projections $z_2 \le z_1 \le p$ in $Q(A)$ with $z_1, z_2 \in \Acal(C)$, $p - z_1, p - z_2 \in \Acal(D)$, and $z_1 - z_2 \in \Acal(E)$, separated by the intermediate ramp $g = \kappa_{2/5, 3/5}$. Lifting these projections and transporting compressed subalgebras by unitaries converging to $1$ yields finite-dimensional unital $C^*$-subalgebras of $pAp$ together with a positive contraction approximating $g(php)^2$. The complete proof is formally verified in Lean~4 across 13 modules (2,829 lines), depending solely on Mathlib.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} $C^*$-algebra, complexity rank, corner, hereditary subalgebra, asymptotic sequence algebra, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 46L05 (primary); 46L35, 46L85, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Motivated by the Universal Coefficient Theorem (UCT) problem for separable nuclear $C^*$-algebras, Willett and Yu~\cite{WillettYu2024} introduced decomposability, finite complexity, and the ordinal-valued \emph{complexity rank} for unital $C^*$-algebras. Jaime and Willett~\cite{JaimeWillett2023} studied complexity rank systematically, introduced a weak variant, and established fundamental structural properties of $C^*$-algebras of complexity rank at most one. Throughout this paper, all $C^*$-algebras are complex (zero $C^*$-algebras and the zero projection $p = 0$ are permitted throughout, with unit $0$ in the zero algebra). For $a \in A$, a subset $S \subseteq A$, and $\varepsilon > 0$, we write $a \in_\varepsilon S$ if there exists $s \in S$ with $\|a - s\| < \varepsilon$; we write $\Ball(S) = \{s \in S : \|s\| \le 1\}$ for the closed unit ball of $S$, and $S \subseteq_\varepsilon T$ if every $s \in \Ball(S)$ satisfies $s \in_\varepsilon \Ball(T)$.
+
+\begin{definition}[Locally finite-dimensional unital $C^*$-subalgebra {\cite[Definitions~2.1 and~2.3]{JaimeWillett2023}}]
+\label{def:lfd}
+Let $A$ be a unital $C^*$-algebra. A $C^*$-subalgebra $S \subseteq A$ is \emph{unital and locally finite-dimensional} (i.e., of complexity rank zero) if $S$ is norm-closed, possesses a multiplicative identity $u \in S$ (not required to coincide with $1_A$), and for every finite subset $X \subseteq S$ and every $\varepsilon > 0$ there exists a finite-dimensional $*$-subalgebra $F \subseteq S$ such that $x \in_\varepsilon F$ for all $x \in X$.
+\end{definition}
+
+\begin{definition}[Complexity rank at most one {\cite[Definitions~2.2 and~2.3]{JaimeWillett2023}}]
+\label{def:cr1}
+A unital $C^*$-algebra $A$ has \emph{complexity rank at most one} if for every finite subset $X \subseteq A$ and every $\varepsilon > 0$ there exist unital locally finite-dimensional $C^*$-subalgebras $C, D, E \subseteq A$ (each with its own unit) and a positive contraction $h \in A$ (meaning $h = k^* k$ for some $k \in A$ and $\|h\| \le 1$) such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item $\|[h, x]\| = \|hx - xh\| < \varepsilon$ for all $x \in X$;
+  \item $hx \in_\varepsilon C$, $(1_A - h)x \in_\varepsilon D$, and $h(1_A - h)x \in_\varepsilon E$ for all $x \in X$;
+  \item $E \subseteq_\varepsilon C$ and $E \subseteq_\varepsilon D$, i.e., for every $e \in E$ with $\|e\| \le 1$ there exist $c \in C$ and $d \in D$ with $\|c\| \le 1$, $\|d\| \le 1$, $\|e - c\| < \varepsilon$, and $\|e - d\| < \varepsilon$;
+  \item $he \in_\varepsilon E$ for every $e \in E$ with $\|e\| \le 1$.
+\end{enumerate}
+\end{definition}
+
+As in~\cite[Definition~1.1]{JaimeWillett2023} and~\cite[Definition~1.1]{WillettYu2024} (where restricting the finite set $X$ to the unit ball of $A$ is equivalent by uniform rescaling of $X$ and $\varepsilon$), it is often more convenient to work with finite-dimensional subalgebras that contain the ambient unit $1_A$ and contain $h$ directly.
+
+\begin{definition}[Finite-dimensional unital decomposition]
+\label{def:decomposes-fd}
+A unital $C^*$-algebra $A$ \emph{decomposes over finite-dimensional unital subalgebras} if for every finite subset $X \subseteq A$ and every $\varepsilon > 0$ there exist finite-dimensional $*$-subalgebras $C, D, E \subseteq A$ containing $1_A$ and a positive contraction $h \in E$ (i.e., $h = k^* k$ for some $k \in A$ and $\|h\| \le 1$) such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item $\|hx - xh\| < \varepsilon$ for all $x \in X$;
+  \item $hx \in_\varepsilon C$, $(1_A - h)x \in_\varepsilon D$, and $h(1_A - h)x \in_\varepsilon E$ for all $x \in X$;
+  \item for every $e \in E$ with $\|e\| \le 1$, $e \in_\varepsilon C$ and $e \in_\varepsilon D$.
+\end{enumerate}
+\end{definition}
+
+In~\cite[Question~6.7]{JaimeWillett2023}, Jaime and Willett posed the following permanence question, prefacing it with the remark that it ``seems basic (we tried to find an answer and were not able to)'':
+\begin{quote}
+  \emph{``Does having complexity rank at most $\alpha$ pass to corners? This would be interesting to know even for $\alpha = 1$.''}
+\end{quote}
+In this paper we settle the case $\alpha = 1$ affirmatively in full generality.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+Let $A$ be a unital $C^*$-algebra of complexity rank at most one, and let $p \in A$ be a projection ($p^2 = p = p^*$). Then the corner $pAp$, regarded as a unital $C^*$-algebra with unit $p$ and the induced norm and involution, has complexity rank at most one.
+\end{theorem}
+
+Along the way, we give a self-contained proof of the equivalence between Definitions~\ref{def:cr1} and~\ref{def:decomposes-fd}.
+
+\begin{proposition}[Equivalence of definitions]
+\label{prop:equiv}
+A unital $C^*$-algebra $A$ has complexity rank at most one (Definition~\ref{def:cr1}) if and only if it decomposes over finite-dimensional unital subalgebras (Definition~\ref{def:decomposes-fd}).
+\end{proposition}
+
+\begin{remark}[Relation to existing literature and open directions]
+\label{rem:context}
+The following remarks place Theorem~\ref{thm:main} and Proposition~\ref{prop:equiv} in context (these literature comparisons are not separately formalized in Lean~4; see Section~\ref{sec:formalization}):
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Weak complexity rank and UCT Kirchberg algebras.} As noted by Jaime and Willett directly after~\cite[Question~6.7]{JaimeWillett2023}, passing to corners was known for \emph{weak} complexity rank at most one (where the intersection subalgebra $E$ is omitted) by adapting~\cite[Proposition~3.8]{KirchbergWinter2004}. For unital UCT Kirchberg algebras, \cite[Theorem~1.6]{JaimeWillett2023} characterizes complexity rank at most one by torsion-freeness of $K_1$, which is invariant under passing to nonzero corners. Theorem~\ref{thm:main} requires no simplicity, separability, or UCT hypothesis.
+  \item \emph{Avoidance of Christensen's and Lin's theorems.} Proposition~\ref{prop:equiv} is contained in~\cite[Corollary~2.14 and Proposition~2.16]{JaimeWillett2023} (numbered Corollary~2.13 and Proposition~2.15 in \code{arXiv:2205.04704v2}; restricting $X$ to $\Ball(A)$ is equivalent by uniform rescaling), where exact inclusion $E \subseteq C \cap D$ is also achieved via Christensen's perturbation theorem. Retaining approximate inclusions $e \in_\varepsilon C, D$ eliminates Christensen's theorem altogether. An and Liu~\cite[Theorem~4.1]{AnLiu2026} proved that every unital $C^*$-algebra of complexity rank at most one has real rank zero; in their proof, they used Lin's theorem on almost commuting self-adjoint matrices~\cite[Theorem~3.1]{AnLiu2026} to approximate a self-adjoint contraction $a \in A$ inside $p_0 D p_0 \oplus p_\diamond E p_\diamond \oplus p_1 C p_1$ for three projections in $E$~\cite[Lemmas~3.2 and~3.3]{AnLiu2026}. They do not state or prove that complexity rank at most one passes to corners, though applying their lemmas to $a = p$ gives a three-projection splitting of $p$ from which one could likely also approach the corner problem. Our trigonometric spectral cut produces the projection splitting directly without Lin's theorem. An, Li, and Liu~\cite[Theorem~1.1]{AnLiLiu2026} established complexity rank at most one for separable unital AT algebras of real rank zero, without considering corners of general algebras.
+  \item \emph{Higher ranks and the UCT.} To our knowledge, the question of passing to corners for complexity rank $\alpha \ge 2$ remains open: our spectral cut uses finiteness of the spectrum of elements of $E$, which relies on finite-dimensionality of $E$. Moreover, although the UCT for all separable nuclear $C^*$-algebras is equivalent to every unital Kirchberg algebra with zero $K$-theory having complexity rank at most one~\cite[Theorem~1.7]{WillettYu2024}, \cite[Theorem~1.2 and Corollary~2.14]{JaimeWillett2023}, Theorem~\ref{thm:main} is a permanence property and does not decide any case of the UCT problem.
+\end{enumerate}
+\end{remark}
+
+\subsection{Overview of the Proof}
+\label{sec:overview}
+
+The argument proceeds in five elementary stages.
+
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=4.2em,itemsep=3pt]
+  \item \emph{Asymptotic sequence algebra and perturbation estimates} (Section~\ref{sec:asymptotic}). We pass to the quotient algebra $Q(A) = \ell^\infty(\N, A)/c_0(\N, A)$ of bounded sequences modulo null sequences. Approximate relations with tolerance $1/(n+1)$ become exact algebraic identities in $Q(A)$, and uniform ball containment for large $n$ follows from membership in the asymptotic subalgebra $\Acal(S)$ by diagonalization. Continuous functional calculus on sequences of self-adjoint contractions induces a unital $\R$-algebra homomorphism $C(\R, \R) \to Q(A)$ that preserves intertwining relations, and elementary quantitative estimates lift almost projections, almost unitaries, and close pairs of projections inside $Q(A)$.
+
+  \item \emph{Corner subalgebras and equivalence of definitions} (Section~\ref{sec:equiv}). Given an injective $*$-homomorphism $\varphi : B \to A$ with range $\varphi(1)A\varphi(1)$, a finite-dimensional unital $S \subseteq A$, a projection $e \in S$, a unitary $u \in A$, and orthogonal projections $r, s \in A$ satisfying $ueu^* + r + s = \varphi(1)$, the preimage of $u(eSe)u^* + \C r + \C s$ is a finite-dimensional unital $*$-subalgebra of $B$, and every contraction in it decomposes into contractive summands. Starting from locally finite-dimensional data $(C_n, D_n, E_n, h_n)$ with tolerances $1/(n+1)$ and applying this construction with $\varphi = \id_A$ to the projection $(1 - [u])[h]$ in $Q(A)$ (where $u_n$ is the unit of a finite-dimensional piece $E_{1,n} \subseteq E_n$) proves Proposition~\ref{prop:equiv}.
+
+  \item \emph{Trigonometric spectral cut} (Section~\ref{sec:cut}). Given a sequence $k$ of self-adjoint contractions and a linear ramp $\kappa = \kappa_{a,b}$ from $0$ to $1$ on $[a, b] \subset (0, 1)$ such that $\cos(2\pi\kappa(k))$ and $\sin(2\pi\kappa(k))$ lie in $\Acal(E)$ for finite-dimensional $E_n$, the sequence $\cos(2\pi\kappa(k_n)) + \mathrm{i}\sin(2\pi\kappa(k_n))$ is approximated by unitaries $u_n \in E_n$. Letting $c_n = \operatorname{Re} u_n$, $s'_n = \operatorname{Im} u_n \in E_n$, and letting $J_n \in E_n$ be the spectral projection of $s'_n$ for $(-\infty, 0)$, the element $y = [J\theta] \in \Acal(E)$ with $\theta_n = (1 - c_n)/2$ is self-adjoint, satisfies $y = [J]\sin^2(\pi\kappa(k)) = \sin^2(\pi\kappa(k))[J]$, and makes $z = y + R(k)$ an exact idempotent in $Q(A)$, where $R = \mathbf{1}_{\kappa > 1/2}\cos^2(\pi\kappa)$.
+
+  \item \emph{Two-window splitting of $p$} (Section~\ref{sec:split}). Applying the cut to $k_n = p h_n p$ on two disjoint windows $[1/5, 2/5]$ and $[3/5, 4/5]$ yields self-adjoint idempotents $z_2 \le z_1 \le [p]$ in $Q(A)$ with $z_1, z_2 \in \Acal(C)$, $[p] - z_1, [p] - z_2 \in \Acal(D)$, and $z_1 - z_2 \in \Acal(E)$. For the middle ramp $g = \kappa_{2/5, 3/5}$, the class $G = g(k)$ satisfies $Gz_1 = z_1 G = G$, $Gz_2 = z_2 G = z_2$, and $G = (z_1 - z_2)g(h)(z_1 - z_2) + z_2$, while $G^2$ commutes with every element of $X$ and maps $X$ into $\Acal(C)$, $\Acal(D)$, and $\Acal(E)$ as required.
+
+  \item \emph{Transport to the corner} (Section~\ref{sec:corners}). We lift $z_2 \le z_1 \le [p]$ to exact projections $p_{2,n} \le p_{1,n} \le \varphi(1)$ in $A$, lift $z_1$, $[p] - z_2$, and $z_1 - z_2$ to projections $e_{C,n} \in C_n$, $e_{D,n} \in D_n$, and $e_{E,n} \in E_n$, and conjugate them onto $p_{1,n}$, $\varphi(1) - p_{2,n}$, and $p_{1,n} - p_{2,n}$ by unitaries converging to $1$. Lifting $G$ to contractions $g_n$ in the transported $E$-corner and pulling back $h' = b_n^* b_n$ (with $\varphi(b_n) = g_n$, so $\varphi(h') = g_n^* g_n$ has class $G^2$) yields Definition~\ref{def:decomposes-fd} for $B$. Instantiating $\varphi$ with the canonical inclusion $pAp \hookrightarrow A$ and applying Proposition~\ref{prop:equiv} finishes Theorem~\ref{thm:main}.
+\end{enumerate}
+
+%======================================================================
+\section{Asymptotic Sequence Algebra, Functional Calculus, and Perturbation Lemmas}
+\label{sec:asymptotic}
+%======================================================================
+
+Let $A$ be a unital $C^*$-algebra. Let
+\[
+  \Bcal(A) = \{ a : \N \to A \mid \exists\, r \in \R,\ \forall n \in \N,\ \|a_n\| \le r \}
+\]
+denote the $\C$-algebra of norm-bounded sequences in $A$ with pointwise operations and involution $(a^*)_n = a_n^*$. Define an equivalence relation on $\Bcal(A)$ by $a \sim b$ iff $\lim_{n \to \infty} \|a_n - b_n\| = 0$. Because products of a bounded sequence with a null sequence tend to $0$, this relation is a ring congruence on $\Bcal(A)$. Let
+\[
+  Q(A) = \Bcal(A) / {\sim}
+\]
+be the quotient $\C$-algebra, and write $[a] \in Q(A)$ for the class of $a \in \Bcal(A)$. Note that $[a] = [b]$ implies $[a^*] = [b^*]$ because $\|a_n^* - b_n^*\| = \|a_n - b_n\|$. For $x \in A$, we write $\underline{x} \in \Bcal(A)$ for the constant sequence $n \mapsto x$, and we call $q \in Q(A)$ \emph{self-adjoint} if $q = [a]$ for some $a \in \Bcal(A)$ with $a_n^* = a_n$ for all $n$.
+
+For any sequence of subsets $S = (S_n)_{n \in \N}$ of $A$, set
+\[
+  \Asymp(S) = \{ [a] \in Q(A) \mid a \in \Bcal(A) \text{ and } a_n \in S_n \text{ for all } n \in \N \}.
+\]
+When each $S_n$ is a unital $*$-subalgebra of $A$ (containing $1_A$), $\Asymp(S)$ is a unital $\C$-subalgebra of $Q(A)$, which we denote by $\Acal(S)$. For any sequence of scalars $\lambda : \N \to \C$ with $|\lambda_n| \le 1$, the bounded sequence $\operatorname{scal}(\lambda)_n = \lambda_n 1_A$ has class $[\operatorname{scal}(\lambda)]$ in the center of $Q(A)$ and inside $\Acal(S)$ for every sequence of unital $*$-subalgebras $S_n$.
+
+\subsection{Asymptotic membership and ball containment}
+
+\begin{lemma}[Eventual approximation and ball containment]
+\label{lem:asymp-ball}
+Let $S = (S_n)$ and $T = (T_n)$ be sequences of subsets of $A$, and let $\varepsilon > 0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item If $a \in \Bcal(A)$ satisfies $[a] \in \Asymp(S)$, then for all sufficiently large $n$ there exists $c \in S_n$ with $\|a_n - c\| < \varepsilon$.
+  \item Conversely, if $a \in \Bcal(A)$ and $r \ge 0$ satisfy that for every $n$ there exists $c \in S_n$ with $\|a_n - c\| \le r / (n+1)$, then $[a] \in \Asymp(S)$.
+  \item Suppose $0 \in S_n$ for all $n$, and every $a \in \Bcal(A)$ with $a_n \in S_n$ and $\|a_n\| \le 1$ for all $n$ satisfies $[a] \in \Asymp(T)$. Then for all sufficiently large $n$, every $e \in S_n$ with $\|e\| \le 1$ admits $c \in T_n$ with $\|e - c\| < \varepsilon$.
+  \item Suppose each $S_n$ is closed under scalar multiplication, each $T_n$ is a unital $*$-subalgebra of $A$, and there exists $K \ge 0$ such that for every $n$ and every $e \in S_n$ with $\|e\| \le 1$ there exists $c \in T_n$ with $\|e - c\| \le K/(n+1)$. Then $\Asymp(S) \subseteq \Acal(T)$. In particular, if $S_n, T_n$ are unital $*$-subalgebras and every $e \in \Ball(S_n)$ satisfies $e \in_{1/(n+1)} T_n$, then $\Acal(S) \subseteq \Acal(T)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts~(i) and~(ii) follow immediately from the definition of $[a] = [c]$ (in~(ii), $\|c_n\| \le \|a_n\| + r$ so $c \in \Bcal(A)$). For~(iii), define $e_n \in S_n$ with $\|e_n\| \le 1$ by choosing an element of $\Ball(S_n)$ at distance at least $\varepsilon$ from $T_n$ whenever one exists, and setting $e_n = 0$ otherwise. By hypothesis $[e] = [c]$ for some $c \in \Bcal(A)$ with $c_n \in T_n$. For all sufficiently large $n$, $\|e_n - c_n\| < \varepsilon$, so no bad element can exist at index $n$. For~(iv), given $a \in \Bcal(A)$ with $a_n \in S_n$ and $\|a_n\| \le s$, put $r = \max(s, 1) \ge 1$; scaling $r^{-1} a_n \in \Ball(S_n)$, approximating by $c_n \in T_n$ within $K/(n+1)$, and rescaling by $r$ yields $\|a_n - r c_n\| \le r K/(n+1)$ with $r c_n \in T_n$, so~(ii) gives $[a] \in \Acal(T)$.
+\end{proof}
+
+\begin{lemma}[Contractive rescaling]
+\label{lem:contraction}
+If $a, c \in \Bcal(A)$ satisfy $\|c_n\| \le 1$ for all $n$ and $[a] = [c]$, then there exists $b \in \Bcal(A)$ with $\|b_n\| \le 1$ for all $n$, $[b] = [a]$, and such that each $b_n$ is a scalar multiple of $a_n$.
+\end{lemma}
+
+\begin{proof}
+Set $b_n = a_n$ if $\|a_n\| \le 1$, and $b_n = \|a_n\|^{-1} a_n$ if $\|a_n\| > 1$. In the second case, $\|b_n - a_n\| = \|a_n\| - 1 \le \|a_n\| - \|c_n\| \le \|a_n - c_n\|$. Hence $\|b_n - a_n\| \le \|a_n - c_n\| \to 0$.
+\end{proof}
+
+\subsection{Continuous functional calculus in \texorpdfstring{$Q(A)$}{Q(A)}}
+
+Let $\mathrm{SA}(A)$ denote the set of sequences $a = (a_n)_{n \in \N}$ in $A$ such that $a_n^* = a_n$ and $\|a_n\| \le 1$ for all $n$. Every element $a_n$ of such a sequence has real spectrum contained in $[-1, 1]$. For any continuous function $f \in C(\R, \R)$, the continuous functional calculus yields a bounded sequence $f(a) = (f(a_n))_{n \in \N}$ with $\|f(a_n)\| \le \sup_{t \in [-1,1]} |f(t)|$.
+
+\begin{lemma}[Asymptotic functional calculus and intertwining]
+\label{lem:cfc-asymp}
+For each $a \in \mathrm{SA}(A)$, the map $\Phi_a : C(\R, \R) \to Q(A)$ given by $\Phi_a(f) = [f(a)]$ is a unital $\R$-algebra homomorphism with $\Phi_a(\id_\R) = [a]$, whose values are self-adjoint classes in $Q(A)$. Moreover:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item \textup{(Intertwining)} If $a, b \in \mathrm{SA}(A)$ and $x \in Q(A)$ satisfy $[a]x = x[b]$, then $\Phi_a(f)x = x\Phi_b(f)$ for all $f \in C(\R, \R)$.
+  \item \textup{(Annihilation)} If $b \in \mathrm{SA}(A)$, $x \in Q(A)$, and $f \in C(\R, \R)$ satisfies $f(0) = 0$, then $x[b] = 0$ implies $x\Phi_b(f) = 0$, and $[b]x = 0$ implies $\Phi_b(f)x = 0$.
+  \item \textup{(Closed subalgebras)} If $S_n \subseteq A$ are closed unital $*$-subalgebras and $a_n \in S_n$ for all $n$, then $\Phi_a(f) \in \Acal(S)$ for all $f \in C(\R, \R)$.
+  \item \textup{(Composition)} If $f \in C(\R, \R)$ satisfies $|f(t)| \le 1$ for all $t \in \R$, then $f(a) \in \mathrm{SA}(A)$ and $\Phi_{f(a)}(g) = \Phi_a(g \circ f)$ for all $g \in C(\R, \R)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+That $\Phi_a$ is a unital $\R$-algebra homomorphism with $\Phi_a(\id_\R) = [a]$, self-adjoint values, and properties~(iii)--(iv) follows pointwise from the continuous functional calculus in $A$. For~(i), induction on degree shows $\Phi_a(P)x = x\Phi_b(P)$ for every real polynomial $P \in \R[t]$. Write $x = [X]$ with $\|X_n\| \le r$. Given $\varepsilon > 0$, put $\eta = \varepsilon/(4(r+1))$. By the Weierstrass approximation theorem, choose $P \in \R[t]$ with $|f(t) - P(t)| < \eta$ on $[-1, 1]$. Then $\|f(a_n) - P(a_n)\| \le \eta$ and $\|f(b_n) - P(b_n)\| \le \eta$ for all $n$, while $\|P(a_n)X_n - X_n P(b_n)\| < \varepsilon/2$ for all large $n$. By the triangle inequality,
+\[
+  \|f(a_n)X_n - X_n f(b_n)\| \le \eta r + \frac{\varepsilon}{2} + r\eta < \varepsilon
+\]
+for all large $n$, proving $\Phi_a(f)x = x\Phi_b(f)$. Part~(ii) follows by applying~(i) with the zero sequence $0 \in \mathrm{SA}(A)$, for which $\Phi_0(f) = f(0)\cdot 1_{Q(A)} = 0$.
+\end{proof}
+
+\subsection{Perturbation of projections and unitaries}
+
+\begin{lemma}[Quantitative perturbation lemmas]
+\label{lem:perturb}
+Let $A$ be a unital $C^*$-algebra.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item \textup{(Almost projections)} If $a \in A$ is self-adjoint and $\|a^2 - a\| \le 1/8$, then there exists a projection $e \in A$ such that $\|e - a\| \le 2\|a^2 - a\|$, $e$ lies in every closed unital $*$-subalgebra containing $a$, and for any $g \in A$, $ga = a \implies ge = e$ and $ag = a \implies eg = e$.
+  \item \textup{(Almost unitaries)} If $v \in A$ satisfies $\|v^* v - 1\| \le 1/2$ and $\|v v^* - 1\| \le 1/2$, then there exists $r \in A$ such that $u = vr$ is unitary ($u^* u = u u^* = 1$), $\|u - v\| \le 2\|v\|\|v^* v - 1\|$, $r$ lies in every closed unital $*$-subalgebra containing $v$, and $r$ commutes with every $g \in A$ that commutes with $v^* v$.
+  \item \textup{(Close projections)} If $e, g \in A$ are projections with $\|e - g\| \le 1/16$, then there exists a unitary $u \in A$ such that $u e u^* = g$ and $\|u - 1\| \le 32\|e - g\|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), let $\psi(t) = \max(0, \min(1, 2t - 1/2))$. For every $t \in \sigma_\R(a)$, $|t(t-1)| \le \|a^2 - a\| \le 1/8$, which implies $t \le 1/4$ or $t \ge 3/4$. On $(-\infty, 1/4]$ we have $\psi(t) = 0$ and $|t| \le 2|t||1 - t|$ (since $1 - t \ge 3/4 \ge 1/2$); on $[3/4, \infty)$ we have $\psi(t) = 1$ and $|1 - t| \le 2|t||t - 1|$ (since $t \ge 3/4 \ge 1/2$). Setting $e = \psi(a)$ therefore gives a projection with $\|e - a\| \le 2\|a^2 - a\|$, belonging to every closed unital $*$-subalgebra containing $a$. Moreover, $\psi(t) = t \cdot \psi(t)\max(t, 1/8)^{-1}$ identically on $\R$, so $e = a \cdot b = b \cdot a$ for a continuous function $b$ of $a$, yielding the absorption implications.
+
+For~(ii), put $w = v^* v$. Every $t \in \sigma_\R(w)$ satisfies $|t - 1| \le \|w - 1\| \le 1/2$, so $t \ge 1/2$. Put $r = f(w)$ where $f(t) = (\max(t, 1/2))^{-1/2}$. Then $r = r^*$ commutes with everything commuting with $w$, lies in any closed unital $*$-subalgebra containing $v$, and satisfies $r w r = 1$, hence $(vr)^*(vr) = 1$. Since $\|1 - vv^*\| \le 1/2 < 1$, $vv^*$ has a right inverse $y$, whence $vr$ has right inverse $wrv^* y$; multiplying $(vr)(vr)^*$ on the right by $(vr)(wrv^* y) = 1$ gives $(vr)(vr)^* = 1$. For $t \ge 1/2$, we have $\sqrt{t} \ge 1/2$ and $|t^{-1/2} - 1| = |1 - \sqrt{t}|/\sqrt{t} = |t - 1|/(\sqrt{t}(1 + \sqrt{t})) \le 2|t - 1|$, giving $\|vr - v\| \le \|v\|\|r - 1\| \le 2\|v\|\|w - 1\|$.
+
+For~(iii), set $d = \|e - g\| \le 1/16$ and $v = ge + (1 - g)(1 - e)$. Then $v - 1 = g(e - g) - (e - g)e$, so $\|v - 1\| \le 2d$, $\|v\| \le 2$, $\|v^* - 1\| \le 2d$, and $\|v^* v - 1\|, \|vv^* - 1\| \le 6d \le 3/8 < 1/2$. Moreover, $ve = gv$ and $ev^* = v^* g$, so $v^* v$ commutes with $e$. Applying~(ii) produces $r$ commuting with $e$ such that $u = vr$ is unitary, $u e u^* = v e r u^* = g v r u^* = g u u^* = g$, and $\|u - 1\| \le \|vr - v\| + \|v - 1\| \le 2 \cdot 2 \cdot 6d + 2d = 26d \le 32d$.
+\end{proof}
+
+Applying Lemma~\ref{lem:perturb} entrywise to bounded sequences yields the sequence-level lifting tools used throughout the paper.
+
+\begin{corollary}[Lifting projections, unitaries, and conjugacies in \texorpdfstring{$Q(A)$}{Q(A)}]
+\label{cor:seq-lifts}
+Let $S = (S_n)$ be a sequence of closed unital $*$-subalgebras of $A$ (in particular, any sequence of finite-dimensional unital $*$-subalgebras).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item Every self-adjoint class $q \in \Acal(S)$ is represented by a sequence $a \in \Bcal(A)$ with $a_n^* = a_n \in S_n$ for all $n$ (by replacing $b_n \in S_n$ with $(b_n + b_n^*)/2$).
+  \item If $z \in Q(A)$ is self-adjoint and $z^2 = z$, then $z = [e]$ for a sequence of projections $e_n \in A$. If $z \in \Acal(S)$, we may choose $e_n \in S_n$ for all $n$. If $g \in \Bcal(A)$ is a sequence of projections with $[g]z = z = z[g]$, we may choose $e_n \in A$ with $g_n e_n = e_n = e_n g_n$ for all $n$ (by applying Lemma~\ref{lem:perturb}\textup{(i)} to $g_n a_n g_n$).
+  \item If $v \in \Bcal(A)$ satisfies $v_n \in S_n$ for all $n$ and $[v^*][v] = [v][v^*] = 1$, then there exists a sequence of unitaries $u_n \in S_n$ with $[u] = [v]$.
+  \item If $e, g \in \Bcal(A)$ are sequences of projections with $[e] = [g]$, then there exists a sequence of unitaries $u_n \in A$ with $[u] = 1$ such that $u_n e_n u_n^* = g_n$ for all sufficiently large $n$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+All four claims follow directly from Lemma~\ref{lem:perturb}: at indices $n$ where the quantitative threshold fails, substitute $0$ (for projections) or $1$ (for unitaries); since the threshold holds for all sufficiently large $n$, the norms of the errors tend to $0$ and the exact relations hold eventually.
+\end{proof}
+
+%======================================================================
+\section{Corner Subalgebras and Equivalence of Definitions}
+\label{sec:equiv}
+%======================================================================
+
+In this section we record the algebraic transport of finite-dimensional subalgebras into a corner (which is used both in Proposition~\ref{prop:equiv} and in Section~\ref{sec:corners}), and then prove Proposition~\ref{prop:equiv}.
+
+\subsection{Transported finite-dimensional corner subalgebras}
+
+Let $A$ and $B$ be unital $C^*$-algebras, and let $\varphi : B \to A$ be an injective $*$-homomorphism (not required to preserve $1_A$) whose range contains $\varphi(1_B) A \varphi(1_B)$ (and hence equals $\varphi(1_B) A \varphi(1_B)$). For a unital $*$-subalgebra $S \subseteq A$ and elements $e, u, r, s \in A$, define the subset
+\[
+  \Ccal(S; e, u, r, s) = \{ u(exe)u^* + \lambda r + \mu s \mid x \in S,\ \lambda, \mu \in \C \} \subseteq A.
+\]
+
+\begin{lemma}[Corner subalgebras and contractive normal forms]
+\label{lem:corner-subalg}
+Let $S \subseteq A$ be a unital $*$-subalgebra, let $e \in S$ be a projection, let $u \in A$ satisfy $u^* u = 1_A$, and let $r, s \in A$ be projections such that
+\[
+  rs = 0, \qquad u e u^* r = 0, \qquad u e u^* s = 0.
+\]
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item If, in addition, $S$ is finite-dimensional and $u e u^* + r + s = \varphi(1_B)$, then the preimage $T = \{b \in B \mid \varphi(b) \in \Ccal(S; e, u, r, s)\}$ is a finite-dimensional unital $*$-subalgebra of $B$ with $\varphi(T) = \Ccal(S; e, u, r, s)$.
+  \item Without assuming finite-dimensionality of $S$ or the sum identity $u e u^* + r + s = \varphi(1_B)$, every contraction $y \in \Ccal(S; e, u, r, s)$ ($\|y\| \le 1$) can be written as
+  \[
+    y = u x u^* + \lambda r + \mu s
+  \]
+  with $x \in S$, $\|x\| \le 1$, $exe = x$, and $\lambda, \mu \in \C$ satisfying $|\lambda| \le 1$ and $|\mu| \le 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Taking adjoints of the orthogonality relations gives $sr = 0$, $r(ueu^*) = 0$, and $s(ueu^*) = 0$. Since $u^* u = 1_A$ and $e^2 = e$, for all $x, y \in A$ the elements $u(exe)u^*$ absorb $ueu^*$ on both sides, are orthogonal to $r$ and $s$ on both sides, and multiply as $(u(exe)u^*)(u(eye)u^*) = u(e(xey)e)u^*$. Every $y \in \Ccal(S; e, u, r, s)$ satisfies $\varphi(1_B) y \varphi(1_B) = y$ because $ueu^* + r + s = \varphi(1_B)$, so $y \in \varphi(B)$ by hypothesis. Using $e \in S$ and $1_A \in S$, it follows directly that $T$ is a unital $*$-subalgebra of $B$ with $\varphi(T) = \Ccal(S; e, u, r, s)$. Because $\varphi$ is injective and maps $T$ linearly into the range of the linear map $S \times \C \times \C \to A$, $(x, \lambda, \mu) \mapsto u(exe)u^* + \lambda r + \mu s$, $T$ is finite-dimensional.
+
+For~(ii), write $y = u(exe)u^* + \lambda r + \mu s$ with $x \in S$. Note that $\|u\| = \|u^*\| \le 1$ (since $u^* u = 1_A$) and $\|e\|, \|r\|, \|s\| \le 1$. Orthogonality yields $e u^* r = u^*(u e u^* r) = 0$ and $e u^* s = 0$, whence
+\[
+  e u^* y u e = exe, \qquad r y r = \lambda r, \qquad s y s = \mu s.
+\]
+Hence $x' = exe \in S$ satisfies $ex'e = x'$ and $\|x'\| \le \|e\|\|u^*\|\|y\|\|u\|\|e\| \le 1$. Likewise $\|\lambda r\| \le 1$; if $r = 0$ we may replace $\lambda$ by $0$, while if $r \ne 0$ then $\|r\| = 1$ (from $\|r\|^2 = \|r^* r\| = \|r\|$), so $|\lambda| \le 1$. The same applies to $\mu$ and $s$.
+\end{proof}
+
+\begin{lemma}[Asymptotic corner classes]
+\label{lem:asymp-corner}
+Let $S_n \subseteq A$ be unital $*$-subalgebras, let $e, u, r, s \in \Bcal(A)$ with $[u] = 1$, and put $K_n = \Ccal(S_n; e_n, u_n, r_n, s_n)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item For any $q \in \Acal(S)$ and any sequences $\lambda, \mu : \N \to \C$ with $|\lambda_n|, |\mu_n| \le 1$,
+  \[
+    [e] q [e] + [\operatorname{scal}(\lambda)][r] + [\operatorname{scal}(\mu)][s] \in \Asymp(K).
+  \]
+  In particular, if $q \in \Acal(S)$ satisfies $[e]q[e] = q$, then $q \in \Asymp(K)$.
+  \item Suppose $e_n \in S_n$, $r_n$, $s_n$ are projections with $r_n s_n = 0$, $u_n^* u_n = 1_A$ for all $n$, and $a \in \Bcal(A)$ satisfies $\|a_n\| \le 1$ and, for each $n$, either $a_n = 0$ or else $u_n e_n u_n^* r_n = u_n e_n u_n^* s_n = 0$ and $a_n \in K_n$. Then there exist $q \in \Acal(S)$ with $[e]q[e] = q$ and scalar sequences $|\lambda_n|, |\mu_n| \le 1$ such that
+  \[
+    [a] = q + [\operatorname{scal}(\lambda)][r] + [\operatorname{scal}(\mu)][s].
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), write $q = [b]$ with $b_n \in S_n$; then $u_n(e_n b_n e_n)u_n^* + \lambda_n r_n + \mu_n s_n \in K_n$ has class $[e]q[e] + [\operatorname{scal}(\lambda)][r] + [\operatorname{scal}(\mu)][s]$ because $[u] = [u^*] = 1$. For~(ii), apply Lemma~\ref{lem:corner-subalg}(ii) at each index $n$ where $a_n \ne 0$ (and take $x_n = 0, \lambda_n = \mu_n = 0$ where $a_n = 0$) to write $a_n = u_n x_n u_n^* + \lambda_n r_n + \mu_n s_n$ with $x_n \in S_n$, $\|x_n\| \le 1$, $e_n x_n e_n = x_n$, and $|\lambda_n|, |\mu_n| \le 1$, then pass to $Q(A)$ using $[u] = [u^*] = 1$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:equiv}}
+
+We first record three elementary finite-dimensional approximation facts needed to pass from locally finite-dimensional subalgebras to finite-dimensional ones.
+
+\begin{lemma}[Finite-dimensional pieces]
+\label{lem:fd-pieces}
+Let $A$ be a unital $C^*$-algebra.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item \textup{(Unit capture)} If $F \subseteq A$ is a finite-dimensional $*$-subalgebra (not necessarily containing $1_A$), $u \in A$ satisfies $u^2 = u$ and $ua = a$ for all $a \in F$, and there exists $y \in F$ with $yu = y$ and $\|u - y\| < 1$, then $u \in F$.
+  \item \textup{(Unitization)} For any finite-dimensional $*$-subalgebra $S \subseteq A$ (not necessarily containing $1_A$), $S + \C 1_A$ is a finite-dimensional unital $*$-subalgebra of $A$ containing $S$.
+  \item \textup{(Positive contraction lifting)} Let $T_n \subseteq A$ be finite-dimensional unital $*$-subalgebras, and let $h \in \mathrm{SA}(A)$ satisfy $h_n = k_n^* k_n$ for all $n$ and $[h] \in \Acal(T)$. Then there exists $g \in \Bcal(A)$ with $g_n \in T_n$, $g_n = r_n^* r_n$ (for some $r_n \in A$), $\|g_n\| \le 1$ for all $n$, and $[g] = [h]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), for any $z \in A$ with $uz = z$ and $yz = 0$, we have $\|z\| = \|(u - y)z\| \le \|u - y\|\|z\|$, whence $z = 0$ because $\|u - y\| < 1$. Therefore left multiplication by $y$ is an injective linear endomorphism of the finite-dimensional space $F$, hence surjective. Choosing $v \in F$ with $yv = y$, we obtain $u(v - u) = v - u$ and $y(v - u) = yv - yu = 0$, so $v = u \in F$.
+
+Part~(ii) is immediate since $(a + \lambda 1_A)(b + \mu 1_A) = (ab + \mu a + \lambda b) + \lambda\mu 1_A$ and $\dim_\C(S + \C 1_A) \le \dim_\C S + 1$.
+
+For~(iii), write $[h] = [a]$ with $a_n \in T_n$. By Lemma~\ref{lem:contraction}, rescale $a_n$ to contractions $b_n \in T_n$ with $[b] = [h]$, and set $c_n = (b_n + b_n^*)/2 \in T_n$. Then $c \in \mathrm{SA}(A)$ and $[c] = [h]$. Put $f(t) = \min(\sqrt{\max(t,0)}, 1) \in C(\R, \R)$. Setting $r_n = f(c_n) \in T_n$ (since $T_n$ is closed) and $g_n = r_n^2 = r_n^* r_n \in T_n$, we have $\|g_n\| \le 1$. By Lemma~\ref{lem:cfc-asymp}(i) applied to $[c] \cdot 1 = 1 \cdot [h]$, we have $[g] = \Phi_c(f^2) = \Phi_h(f^2)$. Since each $h_n = k_n^* k_n$ has spectrum in $[0, 1]$, $f(t)^2 = t$ on $\sigma_\R(h_n)$, so $\Phi_h(f^2) = [h]$.
+\end{proof}
+
+\begin{lemma}[One-step finite-dimensional reduction]
+\label{lem:one-step}
+Assume $A$ has complexity rank at most one (Definition~\ref{def:cr1}). For every finite subset $X \subseteq A$ and every $\varepsilon \in (0, 1]$, there exist finite-dimensional $*$-subalgebras $C_1, D_1, E_1 \subseteq A$ (not necessarily containing $1_A$), a projection $u \in E_1$ that is a two-sided identity for $E_1$, and a positive contraction $h \in A$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item for all $x \in X$, $\|[h, x]\| \le \varepsilon$, $\operatorname{dist}(hx, C_1) \le \varepsilon$, $\operatorname{dist}((1_A - h)x, D_1) \le \varepsilon$, and $\operatorname{dist}(h(1_A - h)x, E_1) \le \varepsilon$;
+  \item for all $e \in E_1$ with $\|e\| \le 1$, $\operatorname{dist}(e, C_1) \le \varepsilon$ and $\operatorname{dist}(e, D_1) \le \varepsilon$;
+  \item $\operatorname{dist}(hu, E_1) \le \varepsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Apply Definition~\ref{def:cr1} to $X$ with tolerance $\varepsilon/3$ to obtain locally finite-dimensional unital $C^*$-subalgebras $C, D, E \subseteq A$ and a positive contraction $h \in A$. Let $u \in E$ be the multiplicative identity of $E$; then $u^* = u u^*$ is self-adjoint, hence $u = (u^*)^* = u u^* = u^*$, so $u$ is a projection. Using local finite-dimensionality of $E$ with tolerance $\varepsilon/3$ on the approximations in $E$ of $\{h(1_A - h)x : x \in X\} \cup \{hu, u\}$, we obtain a finite-dimensional $*$-subalgebra $E_1 \subseteq E$ within $2\varepsilon/3 \le \varepsilon$ of $h(1_A - h)x$ (for $x \in X$), $hu$, and $u$. Since $2\varepsilon/3 < 1$, Lemma~\ref{lem:fd-pieces}(i) forces $u \in E_1$.
+
+Next, because the closed unit ball $\Ball(E_1)$ of the finite-dimensional space $E_1$ is compact, it admits a finite $(\varepsilon/3)$-net $N \subseteq \Ball(E_1)$. Applying local finite-dimensionality of $C$ with tolerance $\varepsilon/3$ to approximations in $C$ of $\{hx : x \in X\} \cup N$ produces a finite-dimensional $*$-subalgebra $C_1 \subseteq C$ within $2\varepsilon/3 \le \varepsilon$ of $hx$ ($x \in X$) and within $2\varepsilon/3$ of $N$, hence within $\varepsilon/3 + 2\varepsilon/3 = \varepsilon$ of every $e \in \Ball(E_1)$. Constructing $D_1 \subseteq D$ identically completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:equiv}]
+We first prove the easier converse: suppose $A$ satisfies Definition~\ref{def:decomposes-fd}. Given a finite $X \subseteq A$ and $\varepsilon > 0$, apply Definition~\ref{def:decomposes-fd} with tolerance $\varepsilon/2$ to obtain finite-dimensional unital $*$-subalgebras $C, D, E \subseteq A$ containing $1_A$ and a positive contraction $h \in E$. Each of $C, D, E$ is closed (being finite-dimensional), unital, and locally finite-dimensional, and $he \in E$ exactly for all $e \in E$. For any $e \in \Ball(E)$, there exists $c \in C$ with $\|e - c\| < \varepsilon/2$; setting $c' = c$ if $\|c\| \le 1$ and $c' = \|c\|^{-1} c \in C$ if $\|c\| > 1$ gives $\|c'\| \le 1$ and
+\[
+  \|e - c'\| \le \|e - c\| + \max(0, \|c\| - 1) \le 2\|e - c\| < \varepsilon
+\]
+(since $\|c\| - 1 \le \|c\| - \|e\| \le \|e - c\|$ whenever $\|c\| > 1$), and similarly for $D$. Thus $A$ satisfies Definition~\ref{def:cr1}.
+
+Now assume $A$ satisfies Definition~\ref{def:cr1}, and let $X \subseteq A$ be finite and $\varepsilon > 0$. For each $n \in \N$, apply Lemma~\ref{lem:one-step} to $X \cup \{1_A\}$ with tolerance $1/(n+1)$ to obtain finite-dimensional $*$-subalgebras $C_{1,n}, D_{1,n}, E_{1,n} \subseteq A$, projections $u_n \in E_{1,n}$ acting as units for $E_{1,n}$, and positive contractions $h_n \in A$. Let $S_{C,n} = C_{1,n} + \C 1_A$, $S_{D,n} = D_{1,n} + \C 1_A$, and $S_{E,n} = E_{1,n} + \C 1_A$ be their finite-dimensional unitizations (Lemma~\ref{lem:fd-pieces}(ii)). In $Q(A)$, set $H = [h]$ and $e = [u]$. Then $e^2 = e$, and every $q \in \Asymp(E_1)$ satisfies $eq = q = qe$ as well as $q \in \Acal(S_C) \cap \Acal(S_D)$ (by Lemma~\ref{lem:asymp-ball}(iv)).
+
+By condition~(iii) of Lemma~\ref{lem:one-step}, $He \in \Asymp(E_1)$, so $eHe = He$. Taking adjoints yields $eHe = eH$ (since $u_n, h_n$ are self-adjoint), hence $eH = He$. From condition~(i) on $X \cup \{1_A\}$, we have $H[\underline{x}] \in \Acal(S_C)$, $(1 - H)[\underline{x}] \in \Acal(S_D)$, and $H(1 - H)[\underline{x}] \in \Asymp(E_1)$ for every $x \in X \cup \{1_A\}$. In particular, taking $x = 1_A$ yields $H \in \Acal(S_C)$, $H = 1 - (1 - H) \in \Acal(S_D)$, and $H(1 - H) \in \Asymp(E_1)$, whence
+\[
+  (1 - e) H (1 - H) = 0.
+\]
+Using $eH = He$ and $(1 - e)^2 = 1 - e$, it follows that $(1 - e)H$ is a self-adjoint idempotent in $Q(A)$ (represented by the self-adjoint sequence $(1 - u_n)h_n(1 - u_n)$) absorbed by $1 - e$ on both sides:
+\[
+  \bigl((1 - e)H\bigr)^2 = (1 - e)^2 H^2 = (1 - e) H^2 = (1 - e) H.
+\]
+By Corollary~\ref{cor:seq-lifts}(ii), there is a sequence of projections $p_n \in A$ with $[p] = (1 - e)H$ and $(1 - u_n)p_n = p_n = p_n(1 - u_n)$ for all $n$.
+
+For each $n$, $u_n \in S_{E,n}$, $p_n$, and $1_A - u_n - p_n$ are mutually orthogonal projections summing to $1_A$. Applying Lemma~\ref{lem:corner-subalg}(i) with $\varphi = \id_A$ and $u = 1_A$ gives a finite-dimensional unital $*$-subalgebra
+\[
+  T_n = \Ccal(S_{E,n}; u_n, 1_A, p_n, 1_A - u_n - p_n) = E_{1,n} + \C p_n + \C(1_A - u_n - p_n) \subseteq A
+\]
+(noting $u_n S_{E,n} u_n = E_{1,n}$). Clearly $\Asymp(E_1) \subseteq \Acal(T)$, and because $H = He + (1 - e)H = He + [p]$ with $He \in \Asymp(E_1)$, we have $H \in \Acal(T)$. By Lemma~\ref{lem:fd-pieces}(iii), there exists a sequence of positive contractions $g_n \in T_n$ with $[g] = H$.
+
+Now take any $a \in \Bcal(A)$ with $a_n \in T_n$ and $\|a_n\| \le 1$ for all $n$. By Lemma~\ref{lem:asymp-corner}(ii) (with $S = S_E$, $e_n = u_n$, $u = 1$, $r_n = p_n$, $s_n = 1_A - u_n - p_n$), there exist $q \in \Acal(S_E)$ with $e q e = q$ and scalar sequences $|\lambda_n|, |\mu_n| \le 1$ such that
+\[
+  [a] = q + [\operatorname{scal}(\lambda)](1 - e)H + [\operatorname{scal}(\mu)](1 - e - (1 - e)H).
+\]
+Since $u_n S_{E,n} u_n \subseteq E_{1,n}$, the relation $eqe = q$ implies $q \in \Asymp(E_1)$, so $q \in \Acal(S_C) \cap \Acal(S_D)$. Since also $e \in \Asymp(E_1)$ and $H \in \Acal(S_C) \cap \Acal(S_D)$, every summand on the right-hand side belongs to $\Acal(S_C)$ and to $\Acal(S_D)$, giving $[a] \in \Acal(S_C) \cap \Acal(S_D)$. By Lemma~\ref{lem:asymp-ball}(iii), for all sufficiently large $n$ every $y \in \Ball(T_n)$ lies within $\varepsilon$ of $S_{C,n}$ and within $\varepsilon$ of $S_{D,n}$. Finally, since $[g][\underline{x}] = H[\underline{x}] = [\underline{x}]H = [\underline{x}][g]$ directly yields $\|g_n x - x g_n\| < \varepsilon$ for large $n$, while $H[\underline{x}] \in \Acal(S_C)$, $(1 - H)[\underline{x}] \in \Acal(S_D)$, and $H(1 - H)[\underline{x}] \in \Asymp(E_1) \subseteq \Acal(T)$ for each $x \in X$, Lemma~\ref{lem:asymp-ball}(i) guarantees that all conditions of Definition~\ref{def:decomposes-fd} hold simultaneously for some sufficiently large $n$ with the finite-dimensional unital subalgebras $S_{C,n}, S_{D,n}, T_n$ and positive contraction $g_n \in T_n$.
+\end{proof}
+
+%======================================================================
+\section{The Trigonometric Spectral Cut}
+\label{sec:cut}
+%======================================================================
+
+For real numbers $a < b$, define the linear ramp $\kappa_{a,b} \in C(\R, \R)$ by
+\[
+  \kappa_{a,b}(t) = \max\Bigl(0,\, \min\Bigl(1,\, \frac{t - a}{b - a}\Bigr)\Bigr),
+\]
+together with the continuous functions on $\R$:
+\begin{align*}
+  f_{\cos}^{a,b}(t) &= \cos\bigl(2\pi \kappa_{a,b}(t)\bigr), &
+  f_{\sin}^{a,b}(t) &= \sin\bigl(2\pi \kappa_{a,b}(t)\bigr), \\
+  T_{a,b}(t) &= \frac{1 - f_{\cos}^{a,b}(t)}{2} = \sin^2\bigl(\pi \kappa_{a,b}(t)\bigr), &
+  R_{a,b}(t) &= \begin{cases} 0 & \text{if } \kappa_{a,b}(t) \le 1/2,\\ \dfrac{1 + f_{\cos}^{a,b}(t)}{2} & \text{if } \kappa_{a,b}(t) > 1/2. \end{cases}
+\end{align*}
+Since $\cos(\pi) = -1$, $R_{a,b}$ is continuous on $\R$ and equals $\cos^2(\pi\kappa_{a,b}(t))$ whenever $\kappa_{a,b}(t) > 1/2$. Let $\negp(t) = \max(-t, 0) \in C(\R, \R)$ denote the negative part.
+
+\begin{lemma}[Trigonometric identities]
+\label{lem:trig-ids}
+For all $a < b$, the following identities hold in $C(\R, \R)$:
+\begin{align}
+  \bigl(f_{\cos}^{a,b}\bigr)^2 + \bigl(f_{\sin}^{a,b}\bigr)^2 &= 1, \label{eq:cos-sin} \\
+  T_{a,b}\, R_{a,b} &= \frac{1}{4}\bigl(\negp \circ f_{\sin}^{a,b}\bigr)^2, \label{eq:TR} \\
+  R_{a,b}^2 &= R_{a,b} - T_{a,b}\, R_{a,b}. \label{eq:R2}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Identity~\eqref{eq:cos-sin} is immediate. If $\kappa_{a,b}(t) \le 1/2$, then $2\pi\kappa_{a,b}(t) \in [0, \pi]$, so $f_{\sin}^{a,b}(t) \ge 0$, $\negp(f_{\sin}^{a,b}(t)) = 0$, and $R_{a,b}(t) = 0$; both sides of~\eqref{eq:TR} vanish. If $\kappa_{a,b}(t) > 1/2$, then $2\pi\kappa_{a,b}(t) \in (\pi, 2\pi]$, so $f_{\sin}^{a,b}(t) \le 0$, $\negp(f_{\sin}^{a,b}(t)) = -f_{\sin}^{a,b}(t)$, and
+\[
+  T_{a,b}(t) R_{a,b}(t) = \frac{1 - (f_{\cos}^{a,b}(t))^2}{4} = \frac{(f_{\sin}^{a,b}(t))^2}{4} = \frac{1}{4}\bigl(\negp(f_{\sin}^{a,b}(t))\bigr)^2.
+\]
+Identity~\eqref{eq:R2} holds trivially when $\kappa_{a,b}(t) \le 1/2$, and for $\kappa_{a,b}(t) > 1/2$ it says $R_{a,b}(t)^2 = R_{a,b}(t)(1 - T_{a,b}(t))$, which is immediate since $1 - T_{a,b}(t) = (1 + f_{\cos}^{a,b}(t))/2 = R_{a,b}(t)$.
+\end{proof}
+
+Within the spectral-cut and splitting construction (Sections~\ref{sec:cut}--\ref{sec:split}), the essential use of finite-dimensionality of $E_n$, beyond norm-closedness, is the existence of the negative spectral projection inside $E_n$.
+
+\begin{lemma}[Negative spectral projection in finite-dimensional subalgebras]
+\label{lem:neg-proj}
+Let $S \subseteq A$ be a finite-dimensional unital $*$-subalgebra, and let $s \in S$ be self-adjoint. Then $\sigma_\R(s)$ is finite, and there exists a projection $J \in S$ such that $J$ commutes with every $c \in A$ that commutes with $s$, and
+\[
+  J s^2 = \negp(s)^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Because $S$ is finite-dimensional over $\R$, the element $s$ satisfies a nonzero polynomial $P \in \R[t]$ with $P(s) = 0$. By spectral mapping, $P(t) = 0$ for every $t \in \sigma_\R(s)$, so $\sigma_\R(s)$ is finite. Consequently, the indicator function $\chi(t) = \mathbf{1}_{(-\infty, 0)}(t)$ is continuous on $\sigma_\R(s)$, and $J = \chi(s)$ lies in $S$ (since $S$ is closed), satisfies $J^2 = J = J^*$, and commutes with every $c \in A$ commuting with $s$. Since $\chi(t) t^2 = \max(-t, 0)^2$ for all $t \in \R$, the functional calculus gives $J s^2 = \negp(s)^2$.
+\end{proof}
+
+\begin{lemma}[Purely algebraic cut identity]
+\label{lem:cut-alg}
+In any unital ring, if $j, q, r$ satisfy $j^2 = j$, $jq = qj$, $qr = rq = jq(1 - q)$, and $r^2 = r - jq(1 - q)$, then $(jq + r)^2 = jq + r$.
+\end{lemma}
+
+\begin{proof}
+Using $j^2 = j$ and $jq = qj$, we compute
+\[
+  jqr = j^2 q(1 - q) = jq(1 - q), \qquad r(jq) = rqj = jq(1 - q)j = j^2 q(1 - q) = jq(1 - q),
+\]
+and $(jq)^2 = j^2 q^2 = jq^2$. Therefore
+\[
+  (jq + r)^2 = jq^2 + 2jq(1 - q) + r - jq(1 - q) = jq^2 + jq(1 - q) + r = jq + r. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Spectral cut at $\kappa = 1/2$]
+\label{thm:cut}
+Let $k \in \mathrm{SA}(A)$, let $E = (E_n)$ be a sequence of finite-dimensional unital $*$-subalgebras of $A$, and let $a < b$. Suppose that $\Phi_k(f_{\cos}^{a,b}) \in \Acal(E)$ and $\Phi_k(f_{\sin}^{a,b}) \in \Acal(E)$. Then there exists a self-adjoint class $y \in \Acal(E)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item there exists $j \in Q(A)$ with $y = j \cdot \Phi_k(T_{a,b}) = \Phi_k(T_{a,b}) \cdot j$;
+  \item the element $z = y + \Phi_k(R_{a,b}) \in Q(A)$ is idempotent: $z^2 = z$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Corollary~\ref{cor:seq-lifts}(i), choose self-adjoint sequences $\mathrm{co}, \mathrm{si} \in \Bcal(A)$ with $\mathrm{co}_n, \mathrm{si}_n \in E_n$, $[\mathrm{co}] = \Phi_k(f_{\cos}^{a,b})$, and $[\mathrm{si}] = \Phi_k(f_{\sin}^{a,b})$. Then $[\mathrm{co}]$ and $[\mathrm{si}]$ commute and satisfy $[\mathrm{co}]^2 + [\mathrm{si}]^2 = 1$ by~\eqref{eq:cos-sin}. Setting $v_n = \mathrm{co}_n + \mathrm{i}\,\mathrm{si}_n \in E_n$, we obtain $[v^*] = [\mathrm{co}] - \mathrm{i}[\mathrm{si}]$ and $[v^*][v] = [v][v^*] = [\mathrm{co}]^2 + [\mathrm{si}]^2 = 1$. By Corollary~\ref{cor:seq-lifts}(iii), there exists a sequence of unitaries $u_n \in E_n$ with $[u] = [v]$.
+
+Define the real and imaginary parts
+\[
+  c_n = \frac{u_n + u_n^*}{2} \in E_n, \qquad s'_n = \frac{u_n - u_n^*}{2\mathrm{i}} \in E_n.
+\]
+Then $c_n$ and $s'_n$ are self-adjoint, $\|s'_n\| \le 1$ (so $s' \in \mathrm{SA}(A)$), $[c] = [\mathrm{co}] = \Phi_k(f_{\cos}^{a,b})$, and $[s'] = [\mathrm{si}] = \Phi_k(f_{\sin}^{a,b})$. Moreover, because $u_n$ is unitary, $c_n$ and $s'_n$ commute exactly and satisfy $1_A - c_n^2 = (s'_n)^2$ for every $n$.
+
+For each $n$, apply Lemma~\ref{lem:neg-proj} to $s'_n \in E_n$ to obtain a projection $J_n \in E_n$ commuting with $c_n$ such that $J_n (s'_n)^2 = \negp(s'_n)^2$. Put $\theta_n = (1_A - c_n)/2 \in E_n$. Then $J_n$ and $\theta_n$ are self-adjoint elements of $E_n$ that commute for every $n$, so $y = [J][\theta] = [J\theta]$ is a self-adjoint class in $\Acal(E)$ satisfying $[\theta] = \Phi_k(T_{a,b})$, $[J]^2 = [J]$, and $[J][\theta] = [\theta][J] = y$.
+
+Applying Lemma~\ref{lem:cfc-asymp}(i) and~(iv) to $[s'] \cdot 1 = 1 \cdot \Phi_k(f_{\sin}^{a,b})$ gives $\Phi_{s'}(\negp) = \Phi_k(\negp \circ f_{\sin}^{a,b})$. Combining~\eqref{eq:TR} with $J_n (s'_n)^2 = \negp(s'_n)^2$ and $(1_A - c_n)(1_A + c_n) = 1_A - c_n^2 = (s'_n)^2$ yields, in $Q(A)$,
+\begin{align*}
+  \Phi_k(T_{a,b}) \Phi_k(R_{a,b})
+  &= \frac{1}{4}\Phi_k(\negp \circ f_{\sin}^{a,b})^2
+   = \frac{1}{4}\Phi_{s'}(\negp)^2
+   = \Bigl[\frac{1}{4} J_n (s'_n)^2\Bigr] \\
+  &= \Bigl[J_n \cdot \frac{1_A - c_n}{2} \cdot \frac{1_A + c_n}{2}\Bigr]
+   = [J][\theta](1 - [\theta]).
+\end{align*}
+Together with~\eqref{eq:R2}, which gives $\Phi_k(R_{a,b})^2 = \Phi_k(R_{a,b}) - \Phi_k(T_{a,b})\Phi_k(R_{a,b})$, and the commutativity of $\Phi_k(T_{a,b})$ and $\Phi_k(R_{a,b})$, Lemma~\ref{lem:cut-alg} applied to $j = [J]$, $q = [\theta]$, and $r = \Phi_k(R_{a,b})$ yields $z^2 = z$ for $z = [J][\theta] + \Phi_k(R_{a,b}) = y + \Phi_k(R_{a,b})$.
+\end{proof}
+
+\begin{remark}[Non-uniqueness and continuity]
+\label{rem:cut-nonunique}
+In general $z$ is not the spectral projection of $k$ for $\kappa_{a,b} > 1/2$, because $J_n$ depends on the choice of approximating unitaries $u_n \in E_n$: for instance, when $A = E_n = \C$ and $\kappa_{a,b}(k_n) \to 1/2$, both $z = 0$ and $z = 1$ can occur. Crucially, the subsequent argument never needs $J_n$ to commute with elements outside $E_n$; it uses only that $y \in \Acal(E)$ is self-adjoint, that $z = y + \Phi_k(R_{a,b})$ is idempotent, and that $y$ factors through $\Phi_k(T_{a,b})$ on both sides. The discontinuity of $\chi_{(-\infty, 0)}$ at $0$ causes no issue because $J_n$ enters the quadratic relation only via the continuous function $t \mapsto \chi_{(-\infty, 0)}(t) t^2 = \negp(t)^2$.
+\end{remark}
+
+%======================================================================
+\section{Two-Window Splitting of a Projection}
+\label{sec:split}
+%======================================================================
+
+We now apply Theorem~\ref{thm:cut} on two disjoint subintervals of $(0, 1)$ to split a projection $p \in A$ inside $Q(A)$. First we note two elementary continuous factorizations on $\R$.
+
+\begin{lemma}[Continuous factorization outside endpoints]
+\label{lem:factor}
+Let $f \in C(\R, \R)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item If $a > 0$ and $f(t) = 0$ for all $t \le a$, then $f(t) = g(t) t$ for some $g \in C(\R, \R)$ vanishing wherever $f$ vanishes.
+  \item If $b < 1$ and $f(t) = 0$ for all $t \ge b$, then $f(t) = g(t)(1 - t)$ for some $g \in C(\R, \R)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $g(t) = f(t) / \max(t, a)$ for~(i) and $g(t) = f(t) / \max(1 - t, 1 - b)$ for~(ii).
+\end{proof}
+
+\begin{theorem}[Two-window projection splitting]
+\label{thm:split}
+Let $C_n, D_n, E_n \subseteq A$ be unital $*$-subalgebras with $E_n$ finite-dimensional, satisfying $\Acal(E) \subseteq \Acal(C)$ and $\Acal(E) \subseteq \Acal(D)$. Let $h \in \mathrm{SA}(A)$ with $h_n \in E_n$ for all $n$, let $p \in A$ be a projection with $P = [\underline{p}]$, and let $X \subseteq Q(A)$ be a subset containing $P$ such that for every $x \in X$:
+\begin{gather*}
+  Px = x = xP, \qquad [h]x = x[h], \\
+  [h]x \in \Acal(C), \qquad (1 - [h])x \in \Acal(D), \qquad [h](1 - [h])x \in \Acal(E).
+\end{gather*}
+Then there exist elements $z_1, z_2, F, G \in Q(A)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item $z_1$ and $z_2$ are self-adjoint idempotents in $Q(A)$ with $P z_1 = z_1 = z_1 P$;
+  \item $z_1, z_2 \in \Acal(C)$, $P - z_1, P - z_2 \in \Acal(D)$, $z_1 - z_2 \in \Acal(E)$, and $F \in \Acal(E)$;
+  \item $G = [c]$ for some $c \in \mathrm{SA}(A)$, and $(z_1 - z_2) F (z_1 - z_2) + z_2 = G$;
+  \item $G z_1 = z_1 G = G$ and $G z_2 = z_2 G = z_2$;
+  \item for every $x \in X$, $G^2 x = x G^2$, $G^2 x \in \Acal(C)$, $(P - G^2) x \in \Acal(D)$, and $G^2 (P - G^2) x \in \Acal(E)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $H = [h]$ and define the compressed sequence $k_n = p h_n p \in A$. Then $k \in \mathrm{SA}(A)$ and $[k] = P H P$. Since $H P = P H$ and $P^2 = P$, we have $[k] P = P H$, and therefore $\Phi_k(f) P = \Phi_h(f) P$ for every $f \in C(\R, \R)$ by Lemma~\ref{lem:cfc-asymp}(i) (since $\Phi_h(f)$ also commutes with every $x \in X$, in particular with $P$). Moreover, $[k](1 - P) = (1 - P)[k] = 0$, so by Lemma~\ref{lem:cfc-asymp}(ii), whenever $f(0) = 0$ we have
+\[
+  \Phi_k(f) P = \Phi_k(f) = P \Phi_k(f) = \Phi_h(f) P.
+\]
+Since $h_n \in E_n$ and $E_n$ is closed, Lemma~\ref{lem:cfc-asymp}(iii) gives $\Phi_h(f) \in \Acal(E)$ for all $f \in C(\R, \R)$. Applying Lemma~\ref{lem:factor} together with $\Acal(E) \subseteq \Acal(C) \cap \Acal(D)$ shows that for every $x \in X$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item if $a > 0$ and $f = 0$ on $(-\infty, a]$, then $\Phi_h(f)x \in \Acal(C)$;
+  \item if $b < 1$ and $f = 0$ on $[b, \infty)$, then $\Phi_h(f)x \in \Acal(D)$;
+  \item if $0 < a < b < 1$ and $f = 0$ outside $(a, b)$, then $\Phi_h(f)x \in \Acal(E)$ (factoring first by $t$ and then by $1 - t$).
+\end{itemize}
+
+For any window $0 < a < b < 1$, both $f_{\cos}^{a,b} - 1$ and $f_{\sin}^{a,b}$ vanish outside $(a, b)$ (hence at $0$). Therefore
+\[
+  \Phi_k(f_{\cos}^{a,b}) = \Phi_h(f_{\cos}^{a,b} - 1) P + 1 \in \Acal(E), \qquad
+  \Phi_k(f_{\sin}^{a,b}) = \Phi_h(f_{\sin}^{a,b}) P \in \Acal(E).
+\]
+Applying Theorem~\ref{thm:cut} to the two disjoint windows $[1/5, 2/5]$ and $[3/5, 4/5]$ yields self-adjoint classes $y_1, y_2 \in \Acal(E)$ and $j_1, j_2 \in Q(A)$ such that, writing $T_1 = T_{1/5, 2/5}$, $R_1 = R_{1/5, 2/5}$, $T_2 = T_{3/5, 4/5}$, $R_2 = R_{3/5, 4/5}$, we have $y_m = j_m \Phi_k(T_m) = \Phi_k(T_m) j_m$ and $z_m = y_m + \Phi_k(R_m)$ is idempotent for $m = 1, 2$.
+
+Set $g = \kappa_{2/5, 3/5} \in C(\R, \R)$, $G = \Phi_k(g)$, and $F = \Phi_h(g) \in \Acal(E)$. Clearly $z_1, z_2$ are self-adjoint and $G = [g(k)]$ with $g(k) \in \mathrm{SA}(A)$. Because $g$ vanishes on $(-\infty, 2/5]$ and equals $1$ on $[3/5, \infty)$, we have the pointwise identities
+\[
+  g T_1 = 0, \qquad g R_1 = g, \qquad g T_2 = T_2, \qquad g R_2 = R_2.
+\]
+Using $y_m = j_m \Phi_k(T_m) = \Phi_k(T_m) j_m$, it follows immediately that
+\[
+  G z_1 = G \Phi_k(T_1) j_1 + G \Phi_k(R_1) = G, \qquad z_1 G = G,
+\]
+and similarly $G z_2 = z_2 = z_2 G$, establishing~(iv). In turn,~(iv) yields $z_1 z_2 = z_1(G z_2) = G z_2 = z_2$ and $z_2 z_1 = z_2$. Because $T_1(0) = R_1(0) = 0$, both $\Phi_k(T_1)$ and $\Phi_k(R_1)$ absorb $P$ on both sides, so $P z_1 = z_1 = z_1 P$ (and hence $P z_2 = z_2 = z_2 P$).
+
+For~(ii), since $R_m$ vanishes on $(-\infty, 1/5]$ we have $z_m = y_m + \Phi_h(R_m) P \in \Acal(C)$ (using $\Acal(E) \subseteq \Acal(C)$); since $1 - R_m$ vanishes on $[4/5, \infty)$ we have $P - z_m = \Phi_h(1 - R_m) P - y_m \in \Acal(D)$ (using $\Acal(E) \subseteq \Acal(D)$); and since $R_1 - R_2$ vanishes outside $(1/5, 4/5)$ we have $z_1 - z_2 = (y_1 - y_2) + \Phi_h(R_1 - R_2) P \in \Acal(E)$.
+
+For~(iii), since $(z_1 - z_2) P = z_1 - z_2$, $g(0) = 0$, and $F = \Phi_h(g)$ commutes with $P$, we have $(z_1 - z_2) F = (z_1 - z_2) P \Phi_h(g) = (z_1 - z_2) \Phi_k(g) = (z_1 - z_2) G$. Expanding with~(iv), $z_2 z_1 = z_2$, and $z_2^2 = z_2$ gives
+\[
+  (z_1 - z_2) F (z_1 - z_2) + z_2 = (G - z_2)(z_1 - z_2) + z_2 = (G - z_2 - z_2 + z_2) + z_2 = G.
+\]
+
+Finally, for~(v), let $x \in X$. Because $g(0) = 0$ and $Px = x = xP$, we have $G^2 x = \Phi_k(g^2) x = \Phi_h(g^2) P x = \Phi_h(g^2) x$, and similarly $x G^2 = x \Phi_h(g^2) = \Phi_h(g^2) x = G^2 x$. Likewise $(P - G^2)x = \Phi_h(1 - g^2)x$, and $G^2(P - G^2)x = \Phi_h(g^2(1 - g^2))x$. Since $g^2$ vanishes on $(-\infty, 2/5]$, $1 - g^2$ vanishes on $[3/5, \infty)$, and $g^2(1 - g^2)$ vanishes outside $(2/5, 3/5)$, the three membership criteria above give $G^2 x \in \Acal(C)$, $(P - G^2)x \in \Acal(D)$, and $G^2(P - G^2)x \in \Acal(E)$.
+\end{proof}
+
+We collect the purely algebraic consequences of the splitting relations that will be used in Section~\ref{sec:corners}.
+
+\begin{lemma}[Corner absorption identities]
+\label{lem:split-alg}
+Under the hypotheses and conclusions of Theorem~\ref{thm:split}, we have $z_1 z_2 = z_2 z_1 = z_2$, $P z_2 = z_2 P = z_2$, $(P - z_2)^2 = P - z_2$, $(z_1 - z_2)^2 = z_1 - z_2$, $P G^2 = G^2 P = G^2$, $G^2 z_1 = z_1 G^2 = G^2$, and $G^2 z_2 = z_2 G^2 = z_2$. Moreover:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+  \item If $q \in Q(A)$ satisfies $(z_1 - z_2) q (z_1 - z_2) = q$ and $\ell, m \in Q(A)$ are central, then
+  \[
+    z_1 (q + \ell z_2) z_1 = q + \ell z_2 \qquad\text{and}\qquad
+    (P - z_2)\bigl(q + m(P - z_1)\bigr)(P - z_2) = q + m(P - z_1).
+  \]
+  \item For every $x \in X$,
+  \begin{align*}
+    z_1 (G^2 x) z_1 &= G^2 x, \\
+    (P - z_2)\bigl((P - G^2)x\bigr)(P - z_2) &= (P - G^2)x, \\
+    (z_1 - z_2)\bigl(G^2(P - G^2)x\bigr)(z_1 - z_2) &= G^2(P - G^2)x.
+  \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All identities follow by direct noncommutative algebra from $z_1 z_2 = z_2 z_1 = z_2$, $P z_1 = z_1 P = z_1$, $P^2 = P$, $G z_1 = z_1 G = G$, $G z_2 = z_2 G = z_2$, $Px = x = xP$, and $G^2 x = x G^2$. For instance, $(z_1 - z_2) z_1 = z_1 - z_2 = z_1 (z_1 - z_2)$ and $(P - z_2)(z_1 - z_2) = z_1 - z_2 = (z_1 - z_2)(P - z_2)$ immediately imply $z_1 q z_1 = q$ and $(P - z_2)q(P - z_2) = q$, while $(P - z_2)(P - z_1) = P - z_1 = (P - z_1)(P - z_2)$ completes~(i). For~(ii), $Px = x = xP$ gives $(P - G^2)x = x(P - G^2)$, and combining this with $(P - z_2)(P - G^2) = P - G^2 = (P - G^2)(P - z_2)$ and $(z_1 - z_2) G^2 (P - G^2) = G^2 (P - G^2) = G^2 (P - G^2)(z_1 - z_2)$ yields all three identities.
+\end{proof}
+
+%======================================================================
+\section{Passing Complexity Rank at Most One to Corners}
+\label{sec:corners}
+%======================================================================
+
+We first prove that Definition~\ref{def:decomposes-fd} passes through any injective $*$-homomorphism identifying a unital $C^*$-algebra $B$ with a corner of $A$.
+
+\begin{theorem}[Hereditary permanence of finite-dimensional decomposition]
+\label{thm:hereditary}
+Let $A$ and $B$ be unital $C^*$-algebras, and let $\varphi : B \to A$ be an injective $*$-homomorphism (not required to preserve $1_A$) such that $\varphi(1_B) A \varphi(1_B) \subseteq \varphi(B)$. If $A$ decomposes over finite-dimensional unital subalgebras (Definition~\ref{def:decomposes-fd}), then so does $B$.
+\end{theorem}
+
+\begin{proof}
+Let $X \subseteq B$ be a finite subset and let $\varepsilon > 0$. Since $\varphi$ is a $*$-homomorphism, $p = \varphi(1_B) \in A$ is a projection. For each $n \in \N$, apply Definition~\ref{def:decomposes-fd} to the finite set $\{p\} \cup \varphi(X) \subseteq A$ with tolerance $1/(n+1)$ to obtain finite-dimensional unital $*$-subalgebras $C_n, D_n, E_n \subseteq A$ containing $1_A$ and a positive contraction $h_n \in E_n$.
+
+By Lemma~\ref{lem:asymp-ball}(iv), $\Acal(E) \subseteq \Acal(C)$ and $\Acal(E) \subseteq \Acal(D)$. Putting $P = [\underline{p}]$ and $X_Q = \{[\underline{y}] : y \in \{p\} \cup \varphi(X)\} \subseteq Q(A)$, every $x \in X_Q$ satisfies $Px = x = xP$ (because $p \varphi(b) = \varphi(1_B b) = \varphi(b) = \varphi(b) p$) and meets all hypotheses of Theorem~\ref{thm:split}. Hence Theorem~\ref{thm:split} provides $z_1, z_2, F, G \in Q(A)$ satisfying~(i)--(v) of Theorem~\ref{thm:split} and Lemma~\ref{lem:split-alg}.
+
+Applying Corollary~\ref{cor:seq-lifts}(ii) twice, we lift $z_1$ and $z_2$ to nested sequences of projections $p_{2,n} \le p_{1,n} \le p$ in $A$: specifically, $[p_1] = z_1$ with $p p_{1,n} = p_{1,n} = p_{1,n} p$, and $[p_2] = z_2$ with $p_{1,n} p_{2,n} = p_{2,n} = p_{2,n} p_{1,n}$ (hence $p p_{2,n} = p_{2,n} = p_{2,n} p$). Likewise, since $z_1 \in \Acal(C)$, $P - z_2 \in \Acal(D)$, and $z_1 - z_2 \in \Acal(E)$ are self-adjoint idempotents, Corollary~\ref{cor:seq-lifts}(ii) provides sequences of projections
+\[
+  e_{C,n} \in C_n, \qquad e_{D,n} \in D_n, \qquad e_{E,n} \in E_n
+\]
+with $[e_C] = z_1$, $[e_D] = P - z_2$, and $[e_E] = z_1 - z_2$. Note that $p - p_{1,n}$, $p - p_{2,n}$, and $p_{1,n} - p_{2,n}$ are projections in $A$ for every $n$. By Corollary~\ref{cor:seq-lifts}(iv), there exist sequences of unitaries $u_{C,n}, u_{D,n}, u_{E,n} \in A$ with $[u_C] = [u_D] = [u_E] = 1$ such that for all sufficiently large $n$:
+\begin{equation}
+  \label{eq:unitary-conj}
+  u_{C,n} e_{C,n} u_{C,n}^* = p_{1,n}, \qquad
+  u_{D,n} e_{D,n} u_{D,n}^* = p - p_{2,n}, \qquad
+  u_{E,n} e_{E,n} u_{E,n}^* = p_{1,n} - p_{2,n}.
+\end{equation}
+
+For every $n \in \N$, define the corner sets
+\begin{align*}
+  S_{C,n} &= \Ccal(C_n;\, e_{C,n}, u_{C,n}, p - p_{1,n}, 0), \\
+  S_{D,n} &= \Ccal(D_n;\, e_{D,n}, u_{D,n}, p_{2,n}, 0), \\
+  S_{E,n} &= \Ccal(E_n;\, e_{E,n}, u_{E,n}, p_{2,n}, p - p_{1,n}).
+\end{align*}
+To verify eventual unit-ball containment of $S_{E,n}$ inside $S_{C,n}$ and $S_{D,n}$, define $S'_{E,n}$ to be $S_{E,n}$ when the third identity of~\eqref{eq:unitary-conj} holds, and $\{0\}$ otherwise. Let $a \in \Bcal(A)$ satisfy $a_n \in S'_{E,n}$ and $\|a_n\| \le 1$ for all $n$. When the third identity of~\eqref{eq:unitary-conj} holds, $u_{E,n} e_{E,n} u_{E,n}^* = p_{1,n} - p_{2,n}$ is orthogonal to both $p_{2,n}$ and $p - p_{1,n}$, and $p_{2,n}(p - p_{1,n}) = 0$. Therefore Lemma~\ref{lem:asymp-corner}(ii) yields $q \in \Acal(E)$ with $(z_1 - z_2) q (z_1 - z_2) = q$ and scalar sequences $|\lambda_n|, |\mu_n| \le 1$ such that
+\[
+  [a] = q + [\operatorname{scal}(\lambda)] z_2 + [\operatorname{scal}(\mu)](P - z_1).
+\]
+Since $q + [\operatorname{scal}(\lambda)] z_2 \in \Acal(C)$ (using $\Acal(E) \subseteq \Acal(C)$ and $z_2 \in \Acal(C)$) and Lemma~\ref{lem:split-alg}(i) gives $z_1(q + [\operatorname{scal}(\lambda)] z_2) z_1 = q + [\operatorname{scal}(\lambda)] z_2$, Lemma~\ref{lem:asymp-corner}(i) implies $[a] \in \Asymp(S_C)$. Symmetrically, $q + [\operatorname{scal}(\mu)](P - z_1) \in \Acal(D)$ is absorbed by $P - z_2$ on both sides, so $[a] \in \Asymp(S_D)$. By Lemma~\ref{lem:asymp-ball}(iii), for all sufficiently large $n$, every contraction in $S'_{E,n}$ lies within $\varepsilon$ of $S_{C,n}$ and within $\varepsilon$ of $S_{D,n}$.
+
+Next, we construct the new positive contraction. By Theorem~\ref{thm:split}(iii), $G = (z_1 - z_2)F(z_1 - z_2) + z_2$ with $F \in \Acal(E)$, so Lemma~\ref{lem:asymp-corner}(i) gives $G \in \Asymp(S_E)$, i.e., $G = [g_0]$ for some $g_0 \in \Bcal(A)$ with $g_{0,n} \in S_{E,n}$. Also $G = [c]$ for some $c \in \mathrm{SA}(A)$. Applying Lemma~\ref{lem:contraction} to $[g_0] = [c]$ yields a sequence $g \in \Bcal(A)$ with $\|g_n\| \le 1$, $g_n \in S_{E,n}$ (since $S_{E,n}$ is closed under scalar multiplication), and $[g] = G$. Because $c_n^* = c_n$, we also have $[g^*] = [c^*] = [c] = G$, whence $[g^* g] = G^2$.
+
+For each $y \in X$, put $x = [\underline{\varphi(y)}] \in X_Q$. By Theorem~\ref{thm:split}(v) and Lemma~\ref{lem:split-alg}(ii):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $[g^* g] x = G^2 x = x G^2 = x [g^* g]$;
+  \item $[g^* g] x = G^2 x \in \Acal(C)$ is absorbed by $z_1 = [e_C]$, so $G^2 x \in \Asymp(S_C)$ by Lemma~\ref{lem:asymp-corner}(i);
+  \item $(P - [g^* g]) x = (P - G^2) x \in \Acal(D)$ is absorbed by $P - z_2 = [e_D]$, so $(P - G^2)x \in \Asymp(S_D)$;
+  \item $[g^* g](P - [g^* g]) x = G^2(P - G^2) x \in \Acal(E)$ is absorbed by $z_1 - z_2 = [e_E]$, so $G^2(P - G^2)x \in \Asymp(S_E)$.
+\end{itemize}
+By the definition of equality in $Q(A)$ (for the commutator), Lemma~\ref{lem:asymp-ball}(i) (for the three subalgebra approximations), and the finiteness of $X$, there exists a single index $n \in \N$ at which all three conjugacy identities~\eqref{eq:unitary-conj} hold, every contraction in $S_{E,n}$ lies within $\varepsilon$ of $S_{C,n}$ and $S_{D,n}$, and for every $y \in X$:
+\begin{align*}
+  \|g_n^* g_n \varphi(y) - \varphi(y) g_n^* g_n\| &< \varepsilon, &
+  \operatorname{dist}\bigl(g_n^* g_n \varphi(y),\, S_{C,n}\bigr) &< \varepsilon, \\
+  \operatorname{dist}\bigl((p - g_n^* g_n)\varphi(y),\, S_{D,n}\bigr) &< \varepsilon, &
+  \operatorname{dist}\bigl(g_n^* g_n (p - g_n^* g_n)\varphi(y),\, S_{E,n}\bigr) &< \varepsilon.
+\end{align*}
+
+At this index $n$, the hypotheses of Lemma~\ref{lem:corner-subalg}(i) are satisfied for all three 5-tuples
+\[
+  (C_n, e_{C,n}, u_{C,n}, p - p_{1,n}, 0), \qquad
+  (D_n, e_{D,n}, u_{D,n}, p_{2,n}, 0), \qquad
+  (E_n, e_{E,n}, u_{E,n}, p_{2,n}, p - p_{1,n}).
+\]
+Hence there exist finite-dimensional unital $*$-subalgebras $T_C, T_D, T_E \subseteq B$ with $\varphi(T_C) = S_{C,n}$, $\varphi(T_D) = S_{D,n}$, and $\varphi(T_E) = S_{E,n}$. Since $g_n \in S_{E,n}$, choose $b \in T_E$ with $\varphi(b) = g_n$ and set $h' = b^* b \in T_E$. Because $\varphi$ is an injective $*$-homomorphism between $C^*$-algebras, it is isometric ($\|x\| = \|\varphi(x)\|$ for all $x \in B$). Thus $\|b\| = \|g_n\| \le 1$, so $\|h'\| \le \|b^*\|\|b\| \le 1$, and $\varphi(h') = g_n^* g_n$. Pulling back all four inequalities for $y \in X$ and the unit-ball approximations for $e \in \Ball(T_E)$ via the isometry $\varphi$ establishes Definition~\ref{def:decomposes-fd} for $B$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $A$ be a unital $C^*$-algebra of complexity rank at most one, and let $p \in A$ be a projection. Equip the corner $B = pAp = \{a \in A : pa = a = ap\}$ with the unit $p$ and the operations, involution, and norm inherited from $A$. Because $B = \{a \in A : pa = a\} \cap \{a \in A : ap = a\}$ is closed in the complete space $A$, it is complete and satisfies the $C^*$-identity $\|x^* x\| = \|x\|^2$, so $B$ is a unital $C^*$-algebra. The canonical inclusion $\iota : B \hookrightarrow A$ is an injective $*$-homomorphism whose image is $pAp = \iota(1_B) A \iota(1_B)$. By Proposition~\ref{prop:equiv}, $A$ satisfies Definition~\ref{def:decomposes-fd}; by Theorem~\ref{thm:hereditary} applied to $\iota$, $B = pAp$ satisfies Definition~\ref{def:decomposes-fd}; and by Proposition~\ref{prop:equiv} again, $pAp$ has complexity rank at most one.
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean 4}
+\label{sec:formalization}
+%======================================================================
+
+The main theorem (Theorem~\ref{thm:main}), Proposition~\ref{prop:equiv}, and the numbered definitions, lemmas, propositions, corollaries, and theorems in Sections~\ref{sec:asymptotic}--\ref{sec:corners} are formally verified in Lean~4 inside the \texttt{TruthMines} repository, depending solely on Mathlib (no other internal repository packages are imported). Remark~\ref{rem:context}, Remark~\ref{rem:cut-nonunique}, and the historical and literature comparisons in Section~\ref{sec:intro} are expository paper-level context and are not separately formalized.
+
+\Needspace{8\baselineskip}
+\medskip
+\noindent\textbf{Pinned snapshot and toolchain.}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Repository:} \url{https://github.com/tomato414941/truth-mines/tree/c61e7398610b5d70b45e1ba27e68e467165a0664/TruthMines/ComplexityRankCorners}
+  \item \emph{Commit SHA:} \code{c61e7398610b5d70b45e1ba27e68e467165a0664}
+  \item \emph{Package tree SHA:} \code{04c5011d680838443238dbac3179dc4b42a1c767}
+  \item \emph{Lean toolchain:} \code{leanprover/lean4:v4.35.0}
+  \item \emph{Mathlib revision:} \code{v4.35.0} (\code{56a005855ea17e0b0958f73ec801ae140b0a1679})
+\end{itemize}
+
+\Needspace{7\baselineskip}
+\medskip
+\noindent\textbf{Formal scope and conventions.}
+In Mathlib, a \ttcode{CStarAlgebra A} is a unital complex $C^*$-algebra, a \ttcode{StarSubalgebra} contains the ambient unit $1_A$, and a \ttcode{NonUnitalStarSubalgebra} need not contain $1_A$. Thus \ttcode{IsLocallyFD} models Definition~\ref{def:lfd} with an internal two-sided unit $u \in S$; \ttcode{ComplexityRankLEOne} models Definition~\ref{def:cr1} directly; and \ttcode{DecomposesOverFD} models Definition~\ref{def:decomposes-fd}. For a projection \ttcode{hp : IsStarProjection p} (i.e., $p^2 = p$ and $p^* = p$), \ttcode{Corner hp} endows \code{hp.isIdempotentElem.Corner} with a full \ttcode{CStarAlgebra} instance whose unit is $p$ and whose inclusion \ttcode{Corner.incl hp} is an injective \ttcode{NonUnitalStarAlgHom} with range $pAp$. The main theorem is verified as:
+\begin{quote}
+\small\ttfamily
+theorem ComplexityRankLEOne.corner (hA : ComplexityRankLEOne A)\\
+\quad \{p : A\} (hp : IsStarProjection p) : ComplexityRankLEOne (Corner hp)
+\end{quote}
+
+\Needspace{6\baselineskip}
+\medskip
+\noindent\textbf{Axiom and kernel audit.}
+All 13 modules (2,829 lines) compile cleanly with \ttcode{lake build TruthMines.ComplexityRankCorners.Main} and pass the repository's compiled-artifact verifier (\ttcode{python3 tools/verify\_lean.py --compiled --require-compiled} on all 13 module files), auditing all 159 theorems with zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms, zero \texttt{native\_decide}, and zero external proof certificates. Both the compiled verifier's per-theorem axiom audit (across all 159 theorems) and direct \ttcode{\#print axioms} checks on the 10 principal declarations (\code{ComplexityRankLEOne.corner}, \code{complexityRankLEOne_iff}, \code{DecomposesOverFD.of_hereditary}, \code{exists_split}, \code{exists_cut}, \code{exists_isStarProjection}, \code{exists_unitary}, \code{exists_conj}, \code{exists_subalgebra}, and \code{SA.intertwine}) confirm that every theorem depends solely on subsets of Lean's three standard axioms: \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+\Needspace{6\baselineskip}
+\medskip
+\noindent\textbf{Reproducing the verification.}
+Starting from a checkout of commit \code{c61e7398610b5d70b45e1ba27e68e467165a0664} with Lean \texttt{v4.35.0} installed, run:
+\begin{verbatim}
+lake build TruthMines.ComplexityRankCorners.Main
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/ComplexityRankCorners/*.lean
+\end{verbatim}
+
+Table~\ref{tab:correspondence} records the correspondence between the definitions and results in this paper and the principal machine-checked declarations across all 13 Lean modules (all under the namespace \code{TruthMines.ComplexityRankCorners}).
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and principal verified Lean~4 declarations across all 13 modules (2,829 lines).}
+\label{tab:correspondence}
+\smallskip
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}
+\toprule
+\textbf{Paper result} & \textbf{Module (lines)} & \textbf{Principal Lean~4 declarations} \\
+\midrule
+Def.~\ref{def:lfd}, Def.~\ref{def:cr1}, Def.~\ref{def:decomposes-fd} &
+\ttle{Basic.lean} (63) &
+\ttle{IsLocallyFD}, \ttle{ComplexityRankLEOne}, \ttle{DecomposesOverFD} \\
+
+Sec.~\ref{sec:asymptotic}, Lem.~\ref{lem:asymp-ball}(i,iii) &
+\ttle{Asymptotic.lean} (156) &
+\ttle{BSeq}, \ttle{nullCon}, \ttle{Q}, \ttle{cls}, \ttle{Asymp}, \ttle{asympRing}, \ttle{eventually\_forall\_ball}, \ttle{eventually\_exists} \\
+
+Lem.~\ref{lem:cfc-asymp} &
+\ttle{Calculus.lean} (178) &
+\ttle{SA}, \ttle{SA.fc}, \ttle{SA.hom}, \ttle{SA.intertwine}, \ttle{SA.mul\_hom\_eq\_zero}, \ttle{SA.hom\_mul\_eq\_zero}, \ttle{SA.hom\_mem}, \ttle{SA.comp\_hom} \\
+
+Lem.~\ref{lem:perturb}, Cor.~\ref{cor:seq-lifts}, Lem.~\ref{lem:neg-proj} &
+\ttle{Projections.lean} (386) &
+\ttle{finite\_spectrum}, \ttle{exists\_isStarProjection}, \ttle{exists\_unitary}, \ttle{exists\_conj}, \ttle{SA.isSA}, \ttle{IsSA.exists\_mem}, \ttle{exists\_projections}, \ttle{exists\_unitaries}, \ttle{exists\_conjs} \\
+
+Lem.~\ref{lem:corner-subalg} &
+\ttle{Transport.lean} (201) &
+\ttle{cornerSet}, \ttle{exists\_subalgebra}, \ttle{exists\_normal\_form} \\
+
+Lem.~\ref{lem:asymp-ball}(ii,iv), Lem.~\ref{lem:contraction}, Cor.~\ref{cor:seq-lifts}(ii), Lem.~\ref{lem:asymp-corner} &
+\ttle{Approximation.lean} (212) &
+\ttle{scal}, \ttle{mem\_Asymp\_of\_approx}, \ttle{cls\_mem\_of\_ball}, \ttle{asympRing\_le}, \ttle{exists\_proj\_mem}, \ttle{exists\_proj\_below}, \ttle{mem\_corner}, \ttle{mem\_corner'}, \ttle{exists\_contraction}, \ttle{exists\_class\_form} \\
+
+Lem.~\ref{lem:fd-pieces}, Lem.~\ref{lem:one-step} &
+\ttle{Definition.lean} (247) &
+\ttle{unit\_mem}, \ttle{exists\_net}, \ttle{IsLocallyFD.exists\_near\_ball}, \ttle{exists\_unitization}, \ttle{ComplexityRankLEOne.exists\_step}, \ttle{exists\_positive} \\
+
+Prop.~\ref{prop:equiv} &
+\ttle{Equivalence.lean} (291) &
+\ttle{exists\_enlarged}, \ttle{ComplexityRankLEOne.decomposesOverFD}, \ttle{DecomposesOverFD.complexityRankLEOne}, \ttle{complexityRankLEOne\_iff} \\
+
+Lem.~\ref{lem:trig-ids}, Lem.~\ref{lem:neg-proj}, Lem.~\ref{lem:cut-alg}, Thm.~\ref{thm:cut} &
+\ttle{Cut.lean} (276) &
+\ttle{ramp}, \ttle{fCo}, \ttle{fSi}, \ttle{fT}, \ttle{fR}, \ttle{fT\_mul\_fR}, \ttle{fR\_mul\_fR}, \ttle{exists\_negative\_projection}, \ttle{cut\_algebra}, \ttle{exists\_cut} \\
+
+Lem.~\ref{lem:factor}, Thm.~\ref{thm:split}, Lem.~\ref{lem:split-alg} &
+\ttle{Split.lean} (411) &
+\ttle{exists\_factor\_left}, \ttle{exists\_factor\_right}, \ttle{Split}, \ttle{Split.compC}, \ttle{Split.compD}, \ttle{Split.fixC}, \ttle{Split.fixD}, \ttle{Split.fixE}, \ttle{exists\_split} \\
+
+Thm.~\ref{thm:hereditary} &
+\ttle{Hereditary.lean} (255) &
+\ttle{DecomposesOverFD.of\_hereditary} \\
+
+Sec.~\ref{sec:corners} ($pAp$ instance) &
+\ttle{Corner.lean} (127) &
+\ttle{Corner}, \ttle{Corner.incl}, \ttle{Corner.incl\_injective}, \ttle{Corner.mem\_range\_incl} \\
+
+Thm.~\ref{thm:main} &
+\ttle{Main.lean} (26) &
+\ttle{ComplexityRankLEOne.corner} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
