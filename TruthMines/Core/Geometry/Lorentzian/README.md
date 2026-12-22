@@ -20,7 +20,7 @@
 ## Differential Bianchi and curvature divergence
 
 * [ConnectionFormBianchi.lean](ConnectionFormBianchi.lean) computes the covariant exterior derivative of the true curvature of a smooth local connection form. The [native four-dimensional application](../../../BlackHoleUniqueness/DifferentialBianchi4.lean) proves both the non-vacuum once-contracted identity and the source-free vacuum equation.
-* [CurvatureDivergence.lean](CurvatureDivergence.lean) takes the basis-independent trace of the genuine differentiated Riemann tensor. The [component comparison](../../../BlackHoleUniqueness/ManifoldCurvatureDerivative.lean) uses the same Levi–Civita connection in all four index corrections; [tensoriality](CurvatureDerivativeTensorial.lean) extends the conclusion to arbitrary smooth field germs. The [vacuum theorem](../../../BlackHoleUniqueness/ManifoldVacuumBianchi.lean) is a curvature-divergence equation, not yet the conservation of the quadratic Bel–Robinson tensor.
+* [CurvatureDivergence.lean](CurvatureDivergence.lean) takes the basis-independent trace of the genuine differentiated Riemann tensor. The [component comparison](../../../BlackHoleUniqueness/ManifoldCurvatureDerivative.lean) uses the same Levi–Civita connection in all four index corrections; [tensoriality](CurvatureDerivativeTensorial.lean) extends the conclusion to arbitrary smooth field germs. The [vacuum theorem](../../../BlackHoleUniqueness/ManifoldVacuumBianchi.lean) gives the linear curvature-divergence equation used in the separate quadratic conservation theorem below.
 
 ## Signed Lorentzian vacuum realization
 
@@ -30,6 +30,8 @@
 ## Superenergy of actual vacuum curvature
 
 * [MetricCurvatureSymmetry.lean](MetricCurvatureSymmetry.lean) proves skew-adjointness of the actual curvature endomorphism using metric compatibility in commuting chart fields. [LoweredRiemann.lean](LoweredRiemann.lean) lowers the real trilinear curvature to the project's Weyl tensor interface and identifies its inverse-metric contraction, including its sign and slot order. [VacuumSuperenergy.lean](VacuumSuperenergy.lean) proves the full future-causal dominant inequality and the pointwise equivalence between zero observer energy and zero actual Riemann curvature for a vacuum spacetime.
+
+* [The local conservation theorem](../../../BlackHoleUniqueness/ManifoldBelRobinsonConservation.lean) shows that the covariant divergence of this very same quadratic tensor vanishes on arbitrary smooth local test fields in every four-dimensional Ricci-flat spacetime. The supplied connection differentiates both the curvature and the four vector arguments. The proof uses a genuinely moving normal frame, its varying inverse Gram matrix, and the [exact polarized Maxwell decomposition](BelRobinsonPolarization.lean). The [polar application](../../../BlackHoleUniqueness/IntrinsicPolarSuperenergy.lean) supplies the conservation law on both original distorted-Kerr collars. This is local tensor conservation, not a global flux or cosmic-censorship theorem.
 
 ## Intrinsic Killing fields
 
