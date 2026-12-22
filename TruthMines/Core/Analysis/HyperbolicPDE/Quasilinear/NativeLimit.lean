@@ -34,7 +34,7 @@ theorem native_family_tail_paths_below (b:OrthonormalBasis (Fin 3) ℝ X) (k:ℕ
   have hr(j:ι):physical (N+2) (H t j)=embed (coordinate j (U (n+k) t)):=ph t tr j
   obtain ⟨f,sf,rf,jets,ef⟩:=high k (by omega) t tr
   obtain ⟨v,rp,bound⟩:=can (U (n+k) t) f (sf.of_le (by norm_cast;omega)) rf
-    (fun q hq a=>jets q (by dsimp [N];omega) a)
+    (fun q hq a=>jets q (by omega) a)
   have eq:L (H t i)=v i:=by
     apply BesselPotentialSpace.ext
     rw [←physical_toDistr (5+k) (L (H t i)),←physical_toDistr (5+k) (v i),down,hr,rp]
