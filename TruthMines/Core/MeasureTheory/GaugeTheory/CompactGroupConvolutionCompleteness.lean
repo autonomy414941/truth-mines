@@ -162,8 +162,8 @@ private theorem isClosed_fourierC0Range
     closure (finitelySupportedBlocks (IrrepCarrier (G := G)) : Set (CompactDualLinf G)))
   exact hi.isClosedEmbedding.isClosedMap _ isClosed_closure
 
-private theorem allKernels_mem_fourierC0Range {I : Type*} [Fintype I] [DecidableEq I]
-    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
+private theorem allKernels_mem_fourierC0Range
+    (hd : Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ)))
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) (f : C(G, ℂ)) :
     rightConvolution μ f ∈ fourierC0Range μ h := by
   let C : C(G, ℂ) →L[ℂ] (HaarL2 μ →L[ℂ] HaarL2 μ) :=
@@ -174,14 +174,12 @@ private theorem allKernels_mem_fourierC0Range {I : Type*} [Fintype I] [Decidable
   have hsub : (irrepCoefficientSpan (G := G)) ≤ preimageC0 μ h := fun g hg => by
     simpa only [star_star] using star_irrepSpan_mem_preimageC0 μ h (star_mem_irrepCoefficientSpan hg)
   have hDense : Dense (preimageC0 μ h : Set C(G, ℂ)) :=
-    (dense_irrepCoefficientSpan ρ hρ hfaithful).mono hsub
+    hd.mono hsub
   have hf := hDense f
   rwa [hClosed.closure_eq] at hf
 
-/-- The c₀ matrix fields give exactly the operator-norm closure of
-convolution by continuous kernels. -/
-theorem fourierConvImage_eq_closure {I : Type*} [Fintype I] [DecidableEq I]
-    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
+private theorem fourierConvImage_eq_closure_of_dense
+    (hd : Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ)))
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) :
     fourierBlocksRepresentation μ h '' (CompactDualC0 G : Set (CompactDualLinf G)) =
       closure (Set.range (rightConvolution μ)) := by
@@ -198,7 +196,28 @@ theorem fourierConvImage_eq_closure {I : Type*} [Fintype I] [DecidableEq I]
       (fourierC0Range μ h : Set (HaarL2 μ →L[ℂ] HaarL2 μ))
     apply closure_minimal _ (isClosed_fourierC0Range μ h)
     rintro _ ⟨f,rfl⟩
-    exact allKernels_mem_fourierC0Range μ ρ hρ hfaithful h f
+    exact allKernels_mem_fourierC0Range μ hd h f
+
+/-- The c₀ matrix fields give exactly the operator-norm closure of
+convolution by continuous kernels. -/
+theorem fourierConvImage_eq_closure {I : Type*} [Fintype I] [DecidableEq I]
+    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
+    (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) :
+    fourierBlocksRepresentation μ h '' (CompactDualC0 G : Set (CompactDualLinf G)) =
+      closure (Set.range (rightConvolution μ)) :=
+  fourierConvImage_eq_closure_of_dense μ (dense_irrepCoefficientSpan ρ hρ hfaithful) h
+
+private theorem fourierSymbol_mem_c0_of_dense
+    (hd : Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ)))
+    (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) (f : C(G, ℂ)) :
+    compactGroupFourierSymbol μ f ∈ CompactDualC0 G := by
+  have hmem : rightConvolution μ f ∈ fourierC0Range μ h :=
+    allKernels_mem_fourierC0Range μ hd h f
+  obtain ⟨A, hA, hAf⟩ := hmem
+  have he : A = compactGroupFourierSymbol μ f :=
+    (isometry_fourierBlocksRepresentation μ h).injective
+      (hAf.trans (rightConvolution_eq_fourierBlocksRepresentation μ h f))
+  rwa [he] at hA
 
 /-- The Fourier matrices of a continuous function vanish at infinity
 in operator norm, in the compact matrix-group scope. -/
@@ -207,14 +226,8 @@ theorem compactGroupFourierVanishing {I : Type*} [Fintype I] [DecidableEq I]
     (f : C(G, ℂ)) (ε : ℝ) (hε : 0 < ε) :
     {a | ε ≤ ‖compactGroupFourierSymbol μ f a‖}.Finite := by
   let h := isHilbertSum_haarFourier μ ρ hρ hfaithful
-  have hmem : rightConvolution μ f ∈ fourierC0Range μ h :=
-    allKernels_mem_fourierC0Range μ ρ hρ hfaithful h f
-  obtain ⟨A, hA, hAf⟩ := hmem
-  have he : A = compactGroupFourierSymbol μ f :=
-    (isometry_fourierBlocksRepresentation μ h).injective
-      (hAf.trans (rightConvolution_eq_fourierBlocksRepresentation μ h f))
-  rw [he] at hA
-  exact (mem_c0Blocks_iff _).1 hA ε hε
+  exact (mem_c0Blocks_iff _).1
+    (fourierSymbol_mem_c0_of_dense μ (dense_irrepCoefficientSpan ρ hρ hfaithful) h f) ε hε
 
 /-- In the compact matrix-group scope, the actual Fourier multiplier map
 is isometric, intertwines continuous convolution kernels with their
@@ -239,5 +252,25 @@ theorem compactGroupConvolutionC0 : CompactGroupConvolutionC0Target μ := by
   exact ⟨h, isometry_fourierBlocksRepresentation μ h,
     fun f => (rightConvolution_eq_fourierBlocksRepresentation μ h f).symm,
     fourierConvImage_eq_closure μ ρ hρ hfaithful h⟩
+
+/-- For a compact Hausdorff group equipped with a weakly regular,
+bi-invariant Borel probability Haar measure, the concrete reduced group
+C*-algebra is the c₀ direct sum of its irreducible Fourier matrices.
+No faithful finite-dimensional model is assumed. The continuous-kernel
+symbols intertwine with Haar convolution and vanish in operator norm
+at infinity. -/
+theorem compactHausdorffGroupConvolutionC0 [T2Space G] :
+    ∃ h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ),
+      Isometry (fourierBlocksRepresentation μ h) ∧
+      (∀ f : C(G, ℂ),
+        fourierBlocksRepresentation μ h (compactGroupFourierSymbol μ f) = rightConvolution μ f) ∧
+      (∀ f : C(G, ℂ), compactGroupFourierSymbol μ f ∈ CompactDualC0 G) ∧
+      fourierBlocksRepresentation μ h '' (CompactDualC0 G : Set (CompactDualLinf G)) =
+        closure (Set.range (rightConvolution μ)) := by
+  have hd := dense_irrepCoefficientSpan_compactHausdorff μ
+  let h := isHilbertSum_haarFourier_of_dense μ hd
+  exact ⟨h, isometry_fourierBlocksRepresentation μ h,
+    fun f => (rightConvolution_eq_fourierBlocksRepresentation μ h f).symm,
+    fourierSymbol_mem_c0_of_dense μ hd h, fourierConvImage_eq_closure_of_dense μ hd h⟩
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarConvolution
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupPointSeparation
 public import TruthMines.Core.MeasureTheory.GaugeTheory.IrreducibleCoefficientAlgebra
 public import Mathlib.Analysis.Normed.Lp.LpEquiv
 public import Mathlib.Analysis.InnerProductSpace.l2Space
@@ -69,26 +69,36 @@ def irrepCoefficientAlgebra : StarSubalgebra ℂ C(G, ℂ) where
 
 variable [CompactSpace G]
 
-theorem dense_irrepCoefficientSpan {I : Type*} [Fintype I] [DecidableEq I]
-    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ)
-    (hf : Function.Injective ρ) :
-    Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ)) := by
+omit [CompactSpace G] in
+private theorem separating_coefficient_of_matrix {I : Type*} [Fintype I] [DecidableEq I]
+    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) {x y : G}
+    (h : ρ x ≠ ρ y) :
+    ∃ F ∈ (irrepCoefficientSpan (G := G)), F x ≠ F y := by
   classical
+  have hm : (ρ x).1 ≠ (ρ y).1 := fun he => h (Subtype.ext he)
+  obtain ⟨i,hi⟩ := Function.ne_iff.mp hm
+  obtain ⟨j,hj⟩ := Function.ne_iff.mp hi
+  exact ⟨finiteMatrixEntry ρ hρ i j, finiteMatrixEntry_mem_irrepSpan ρ hρ i j, hj⟩
+
+private theorem dense_irrepCoefficientSpan_of_separating_coefficients
+    (h : ∀ ⦃x y : G⦄, x ≠ y → ∃ F ∈ (irrepCoefficientSpan (G := G)), F x ≠ F y) :
+    Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ)) := by
   have hsep : (irrepCoefficientAlgebra (G := G)).SeparatesPoints := by
-    intro x y h
-    have hm : (ρ x).1 ≠ (ρ y).1 := fun he => h (hf (Subtype.ext he))
-    obtain ⟨i,hi⟩ := Function.ne_iff.mp hm
-    obtain ⟨j,hj⟩ := Function.ne_iff.mp hi
-    let F := finiteMatrixEntry ρ hρ i j
-    have hF : F ∈ (irrepCoefficientAlgebra (G := G)) := by
-      change F ∈ irrepCoefficientSpan
-      exact finiteMatrixEntry_mem_irrepSpan ρ hρ i j
-    exact ⟨F, ⟨F, hF, rfl⟩, hj⟩
+    intro x y hxy
+    obtain ⟨F,hF,hne⟩ := h hxy
+    exact ⟨F, ⟨F, hF, rfl⟩, hne⟩
   have hc : (irrepCoefficientAlgebra (G := G)).topologicalClosure = ⊤ :=
     ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints _ hsep
   change Dense (irrepCoefficientAlgebra (G := G) : Set C(G, ℂ))
   rw [dense_iff_closure_eq, ← StarSubalgebra.topologicalClosure_coe, hc]
   rfl
+
+theorem dense_irrepCoefficientSpan {I : Type*} [Fintype I] [DecidableEq I]
+    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ)
+    (hf : Function.Injective ρ) :
+    Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ)) :=
+  dense_irrepCoefficientSpan_of_separating_coefficients
+    (fun {x y} h => separating_coefficient_of_matrix ρ hρ (fun he : ρ x = ρ y => h (hf he)))
 
 abbrev HaarFourierIndex (G : Type*) [Group G] [TopologicalSpace G] :=
   Σ a : IrrepClass G, Fin a.dimension × Fin a.dimension
@@ -100,6 +110,25 @@ abbrev HaarFourierRowSpace (row : HaarFourierRow G) := EuclideanSpace ℂ (Fin r
 
 variable [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
 variable (μ : Measure G) [IsProbabilityMeasure μ] [Measure.IsMulLeftInvariant μ]
+
+include μ in
+/-- Matrix coefficients are uniformly dense for compact Hausdorff
+groups, with no faithful finite-dimensional representation assumed. -/
+theorem dense_irrepCoefficientSpan_compactHausdorff
+    [T2Space G] [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] :
+    Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ)) := by
+  apply dense_irrepCoefficientSpan_of_separating_coefficients
+  intro x y hxy
+  have h1 : x⁻¹ * y ≠ 1 := by
+    intro he
+    apply hxy
+    calc x = x * (x⁻¹ * y) := by rw [he, mul_one]
+      _ = y := mul_inv_cancel_left x y
+  obtain ⟨n,ρ,hρ,hn⟩ := exists_unitaryMatrix_detects_ne_one μ (x⁻¹ * y) h1
+  apply separating_coefficient_of_matrix ρ hρ
+  intro he
+  apply hn
+  rw [map_mul, map_inv, he, inv_mul_cancel]
 
 def haarFourierAtom (p : HaarFourierIndex G) : HaarL2 μ :=
   haarToL2 μ (normalizedCoefficient p.1 p.2.1 p.2.2)
@@ -120,8 +149,8 @@ theorem orthonormal_haarFourierAtom : Orthonormal ℂ (haarFourierAtom μ) := by
     simp [h]
 
 omit [Measure.IsMulLeftInvariant μ] in
-theorem dense_haarFourierAtom_span [μ.WeaklyRegular] {I : Type*} [Fintype I] [DecidableEq I]
-    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hf : Function.Injective ρ) :
+private theorem dense_haarFourierAtom_span_of_dense [μ.WeaklyRegular]
+    (hd : Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ))) :
     Dense (Submodule.span ℂ (Set.range (haarFourierAtom μ)) : Set (HaarL2 μ)) := by
   let C := irrepCoefficientSpan (G := G)
   let L := (haarToL2 μ).toLinearMap
@@ -129,7 +158,7 @@ theorem dense_haarFourierAtom_span [μ.WeaklyRegular] {I : Type*} [Fintype I] [D
     ContinuousMap.toLp_denseRange ℂ μ ℂ (by norm_num)
   have h₂ : DenseRange (Subtype.val : C → C(G, ℂ)) := by
     rw [DenseRange, Subtype.range_coe]
-    exact dense_irrepCoefficientSpan ρ hρ hf
+    exact hd
   have hmap : Dense (C.map L : Set (HaarL2 μ)) := by
     have hd := h₁.comp h₂ (haarToL2 μ).continuous
     rw [DenseRange] at hd
@@ -148,6 +177,12 @@ theorem orthonormal_haarFourierRow (r : HaarFourierRow G) :
   apply (orthonormal_haarFourierAtom μ).comp
   intro i j h
   simpa using h
+
+omit [Measure.IsMulLeftInvariant μ] in
+theorem dense_haarFourierAtom_span [μ.WeaklyRegular] {I : Type*} [Fintype I] [DecidableEq I]
+    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hf : Function.Injective ρ) :
+    Dense (Submodule.span ℂ (Set.range (haarFourierAtom μ)) : Set (HaarL2 μ)) :=
+  dense_haarFourierAtom_span_of_dense μ (dense_irrepCoefficientSpan ρ hρ hf)
 
 def haarFourierEmbed (r : HaarFourierRow G) : HaarFourierRowSpace r →ₗᵢ[ℂ] HaarL2 μ :=
   (orthonormal_haarFourierRow μ r).orthogonalFamily.linearIsometry.comp
@@ -178,8 +213,8 @@ theorem orthogonalFamily_haarFourierEmbed :
     ⟨r.1,r.2,k⟩ ⟨s.1,s.2,l⟩
   simp [inner_smul_left, inner_smul_right, hinner, hn]
 
-theorem isHilbertSum_haarFourier [μ.WeaklyRegular] {I : Type*} [Fintype I] [DecidableEq I]
-    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hf : Function.Injective ρ) :
+private theorem isHilbertSum_haarFourier_of_denseAtoms
+    (hAtoms : Dense (Submodule.span ℂ (Set.range (haarFourierAtom μ)) : Set (HaarL2 μ))) :
     IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ) := by
   classical
   apply IsHilbertSum.mk (orthogonalFamily_haarFourierEmbed μ)
@@ -193,12 +228,23 @@ theorem isHilbertSum_haarFourier [μ.WeaklyRegular] {I : Type*} [Fintype I] [Dec
     change haarFourierEmbed μ r _ = _
     rw [haarFourierEmbed_apply]
     simp [r, EuclideanSpace.basisFun_apply, Finset.sum_ite_eq']
-  have hd := (dense_haarFourierAtom_span μ ρ hρ hf).mono hn
+  have hd := hAtoms.mono hn
   have ht : (⨆ r : HaarFourierRow G, LinearMap.range
       (haarFourierEmbed μ r).toLinearMap).topologicalClosure = ⊤ := by
     apply SetLike.coe_injective
     rw [Submodule.topologicalClosure_coe, Submodule.top_coe]
     exact dense_iff_closure_eq.mp hd
   exact le_of_eq ht.symm
+
+theorem isHilbertSum_haarFourier [μ.WeaklyRegular] {I : Type*} [Fintype I] [DecidableEq I]
+    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hf : Function.Injective ρ) :
+    IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ) :=
+  isHilbertSum_haarFourier_of_denseAtoms μ (dense_haarFourierAtom_span μ ρ hρ hf)
+
+/-- The Peter–Weyl row Hilbert sum whenever the shared coefficients are dense. -/
+theorem isHilbertSum_haarFourier_of_dense [μ.WeaklyRegular]
+    (hd : Dense (irrepCoefficientSpan (G := G) : Set C(G, ℂ))) :
+    IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ) :=
+  isHilbertSum_haarFourier_of_denseAtoms μ (dense_haarFourierAtom_span_of_dense μ hd)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
