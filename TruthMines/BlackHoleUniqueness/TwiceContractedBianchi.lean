@@ -202,5 +202,53 @@ theorem twice_contracted_native {h : Sym2Field4} {O : Set Vec4} (op : IsOpen O)
   simpa only [equal x hx,dr] using result
 
 
+private theorem metric_skew_chart (g : PseudoRiemannianMetric I₄ M)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M→Type _))
+    (hg:g.Compatible D) (ht:D.torsion=0) (c:OpenPartialHomeomorph M Vec4)
+    (hc:c∈IsManifold.maximalAtlas I₄ ∞ M) {p:M} (hp:p∈c.source)
+    (e b i j: Fin 4) :
+    let h:=metricInChart4 g c
+    (∑s,h (c p) e s * riemann4 h (c p) s b i j)=
+      -∑s,h (c p) b s * riemann4 h (c p) s e i j := by
+  let h:=metricInChart4 g c
+  let E := fun a=>AtlasChart.field c (basisVec4 a) p
+  let RG := leviCivita_contMDiffOn g D hg ht
+  let R (a:Fin 4) := curvatureTensor D RG ht p (E i) (E j) (E a)
+  have gram (a t:Fin 4) : h (c p) a t = g.form p (E a) (E t) := by
+    exact congrArg (fun q:M=>g.form q (AtlasChart.field c (basisVec4 a) q)
+      (AtlasChart.field c (basisVec4 t) q)) (c.left_inv hp)
+  have expan (a :Fin 4) : R a=∑s, riemann4 h (c p) s a i j • E s :=
+    (chartFrameExpansion c hc hp _).trans (sum_congr rfl fun s _=>
+      congrArg (fun y:ℝ=>y • E s) (curvatureTensor4_chart g D hg ht c hc hp s a i j))
+  have pair (a t:Fin 4) : (∑s,h (c p) a s * riemann4 h (c p) s t i j)=g.form p (R t) (E a) := by
+    rw [g.symmetric p (R t) (E a),expan,map_sum]
+    refine sum_congr rfl fun s _=>?_
+    rw [map_smul,smul_eq_mul,gram,mul_comm]
+  change (∑s,h (c p) e s * riemann4 h (c p) s b i j)=
+    -∑s,h (c p) b s * riemann4 h (c p) s e i j
+  rw [pair,pair]
+  exact curvatureTensor_metric_skew g D hg RG ht p (E i) (E j) (E b) (E e)
+
+/-- Lowering the output of the four-dimensional coordinate Riemann endomorphism
+gives antisymmetry with its input, before imposing any vacuum or field equation. -/
+theorem metric_skew_native {h:Sym2Field4} {O:Set Vec4} (op:IsOpen O)
+    (sm:∀a b,ContDiffOn ℝ ∞ (fun y=>h y a b) O)
+    (sy:∀y∈O,(h y).IsSymm) (det:∀y∈O,(h y).det≠0)
+    {x:Vec4} (hx:x∈O) (e b i j:Fin 4) :
+    (∑s,h x e s * riemann4 h x s b i j) = -∑s,h x b s * riemann4 h x s e i j := by
+  let U : TopologicalSpace.Opens Vec4 := ⟨O,op⟩
+  let p : U := ⟨x,hx⟩
+  let g := ManifoldKilling.OpenModel.metricOfComponents U h sm sy det
+  obtain ⟨D,hg,ht,_⟩:=exists_connection_with_chart_coefficients g
+  let c:=chartAt Vec4 p
+  have hc:c∈IsManifold.maximalAtlas I₄ ∞ U := IsManifold.chart_mem_maximalAtlas p
+  let m:=metricInChart4 g c
+  have eq(y)(hy:y∈O):m y=h y:=ManifoldKilling.OpenModel.metricOfComponents_chart U h sm sy det p hy
+  have result:=metric_skew_chart g D hg ht c hc (mem_chart_source Vec4 p) e b i j
+  change (∑s,m x e s * riemann4 m x s b i j)= -∑s,m x b s * riemann4 m x s e i j at result
+  simpa only [eq x hx,riemann4_congr_open op eq hx] using result
+
+
+
 end
 end TruthMines.BlackHoleUniqueness.HarmonicGauge

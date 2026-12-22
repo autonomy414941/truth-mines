@@ -176,7 +176,8 @@ private theorem normalizedInverse_smoothAt {z:Vec4×MetricValues} (h:z∈metricD
 private def entryL (i j:I) : Matrix I I ℝ→L[ℝ]ℝ :=
   (Matrix.entryLinearMap ℝ ℝ i j).toContinuousLinearMap
 
-private theorem slot_surjective (c:Fin 10) : ∃ i j:I,metricSlot i j=c := by
+/-- Every independent slot is the value of an actual pair of coordinate indices. -/
+theorem metricSlot_surjective (c:Fin 10) : ∃ i j:I,metricSlot i j=c := by
   have cover (q:Sym2 I) : ∃i j:I, s(i,j)=q := by
     induction q using Sym2.ind with
     | _ i j => exact ⟨i,j,rfl⟩
@@ -197,7 +198,7 @@ theorem metricMatrix_coordinates (g:Matrix I I ℝ) (hg:g.IsSymm) :
 theorem coordinates_metricMatrix (v:MetricValues) :
     metricCoordinates (metricMatrix v) (metricMatrix_symmetric v)=v := by
   ext c
-  obtain ⟨i,j,rfl⟩:=slot_surjective c
+  obtain ⟨i,j,rfl⟩:=metricSlot_surjective c
   change metricMatrix (metricCoordinates (metricMatrix v) (metricMatrix_symmetric v)) i j = metricMatrix v i j
   rw [metricMatrix_coordinates]
 
@@ -213,7 +214,7 @@ theorem reducedCoefficients_regular :
   refine ⟨reg,fun z _=>reducedPrincipal_symm z,?_⟩
   apply contDiffOn_piLp' 2
   intro c
-  obtain ⟨i,j,rfl⟩ := slot_surjective c
+  obtain ⟨i,j,rfl⟩ := metricSlot_surjective c
   let discard:=fun z:Vec4×MetricValues×(Fin 4→MetricValues)=>(z.1,z.2.1)
   let dom: Set (Vec4×MetricValues×(Fin 4→MetricValues)) :={z|discard z∈metricDomain}
   have proj : ContDiff ℝ ∞ discard := contDiff_fst.prodMk (contDiff_fst.comp contDiff_snd)
@@ -258,7 +259,7 @@ theorem vacuum_iff_ten_wave (u:Vec4→MetricValues) {U:Set Vec4} (oU:IsOpen U)
       (fun y hy=>isUnit_iff_ne_zero.2 (dom y hy)) reg gauge hx i j
   constructor
   · intro v c
-    obtain ⟨i,j,rfl⟩:=slot_surjective c
+    obtain ⟨i,j,rfl⟩:=metricSlot_surjective c
     exact (one i j).1 (v i j)
   · intro w i j
     exact (one i j).2 (w (metricSlot i j))

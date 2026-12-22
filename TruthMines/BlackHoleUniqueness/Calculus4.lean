@@ -191,24 +191,30 @@ lemma christoffel4_congr_open {g₁ g₂ : Sym2Field4} {U : Set Vec4}
     exact congr_fun (congr_fun (heq z hz) p) q
   rw [hpd a b ρ, hpd b a ρ, hpd ρ a b]
 
+/-- Interchanging the two curvature directions negates the coordinate Riemann endomorphism. -/
+theorem riemann4_skew_directions (h : Sym2Field4) (x : Vec4) (a b i j : Fin 4) :
+    riemann4 h x a b i j = -riemann4 h x a b j i := by
+  unfold riemann4
+  simp_rw [Finset.sum_sub_distrib]
+  ring
+
+/-- The Riemann tensor is local in every coordinate, before taking a contraction. -/
+theorem riemann4_congr_open {h k : Sym2Field4} {O : Set Vec4} (op : IsOpen O)
+    (eq : ∀y∈O,h y=k y) {x : Vec4} (hx:x∈O) (s b i j : Fin 4) :
+    riemann4 h x s b i j=riemann4 k x s b i j := by
+  have ge (a b d : Fin 4) : (fun y=>christoffel4 h y a b d) =ᶠ[𝓝 x]
+      (fun y=>christoffel4 k y a b d) :=
+    Filter.mem_of_superset (op.mem_nhds hx) fun y hy=>christoffel4_congr_open op eq hy a b d
+  unfold riemann4
+  rw [pderiv4_eq_of_eventuallyEq (ge s j b) i,pderiv4_eq_of_eventuallyEq (ge s i b) j]
+  simp_rw [christoffel4_congr_open op eq hx]
+
 /-- The Ricci contraction agrees for metrics equal on the open coordinate neighborhood. -/
 lemma ricci4_congr_open {g₁ g₂ : Sym2Field4} {U : Set Vec4}
     (hU : IsOpen U) (heq : ∀ y ∈ U, g₁ y = g₂ y) {x : Vec4} (hx : x ∈ U)
     (μ ν : Fin 4) :
     ricci4 g₁ x μ ν = ricci4 g₂ x μ ν := by
-  have hchris := fun y (hy : y ∈ U) σ a b => christoffel4_congr_open hU heq hy σ a b
-  have hev_c : ∀ σ a b : Fin 4,
-      (fun w => christoffel4 g₁ w σ a b) =ᶠ[𝓝 x] (fun w => christoffel4 g₂ w σ a b) := by
-    intro σ a b
-    filter_upwards [hU.mem_nhds hx] with w hw
-    exact hchris w hw σ a b
-  unfold ricci4 riemann4
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [pderiv4_eq_of_eventuallyEq (hev_c σ ν μ) σ,
-    pderiv4_eq_of_eventuallyEq (hev_c σ σ μ) ν]
-  congr 1
-  refine Finset.sum_congr rfl fun lam _ => ?_
-  rw [hchris x hx σ σ lam, hchris x hx lam ν μ, hchris x hx σ ν lam, hchris x hx lam σ μ]
+  exact Finset.sum_congr rfl fun σ _ => riemann4_congr_open hU heq hx σ μ σ ν
 
 /-! ### 2. Smoothness of `4 × 4` matrix inverses, curvature tensors, and hyperplane extension -/
 
