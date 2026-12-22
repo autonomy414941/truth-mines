@@ -87,8 +87,9 @@ Artin-reciprocity base-change kernel isomorphism
 `heckeBaseChangeKer_eq_descentAnn`), exact cardinality
 `card_heckeBaseChangeKer` (`Nat.card (Abelianization Gal(L/F))` for arbitrary
 finite Galois extensions, and `Module.finrank F L` when abelian), general
-unramifiedness `unramified_of_mem_heckeBaseChangeKer`, the all-rank Hecke
-principal-series global base-change fiber equivalences
+unramifiedness `unramified_of_mem_heckeBaseChangeKer`, the all-rank
+principal-series global base-change fiber equivalences for finite-order Hecke
+character families (`Fin n → CFT.Hecke F`)
 `finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff` and
 `finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff_galChar`
 (`Equiv.Perm (Fin n) ⋉ (heckeBaseChangeKer e)^n`, specializing at `n = 1` to
@@ -98,7 +99,7 @@ projection formula `induce_baseChange_eq_finsetDirectSum_twists` with local
 `eulerDen_baseChange_prod_above_eq_prod_twists` and
 `rankinSelberg_eulerDen_baseChange_prod_above_eq_prod_twists`. As in
 `Spherical.lean` and `HeckeInduction.lean`, these results cover the unramified
-local `SatakeParameter` side and global `CFT.Hecke` principal-series fibers;
-global cuspidal `GL_n(𝔸_F)` representations, Strong Multiplicity One for
-`n ≥ 2`, and the Arthur–Clozel trace-formula base-change lift remain separate
-work.
+local `SatakeParameter` side and global finite-order `CFT.Hecke`
+principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations, Strong
+Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
+lift remain separate work.
