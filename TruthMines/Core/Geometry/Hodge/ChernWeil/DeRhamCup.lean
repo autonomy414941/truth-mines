@@ -201,6 +201,7 @@ public theorem deRhamCup_swap {k l : ℕ}
   exact Submodule.Quotient.mk_smul (p := exactForms (E := E) (M := M) (k + l))
     ((-1 : ℝ) ^ (k * l)) (closedWedge x y)
 
+/-- A degree-zero covector multiplies a covector by its scalar value. -/
 private theorem wedgeCovector_degreeZero_eval {F : Type*} [TopologicalSpace F]
     [AddCommGroup F] [Module ℝ F] {k : ℕ}
     (a : F [⋀^Fin 0]→L[ℝ] ℂ) (b : F [⋀^Fin k]→L[ℝ] ℂ) (v : Fin k → F) :
@@ -246,6 +247,66 @@ private theorem chartForm_constantZeroField (z : ℂ) (x : M) :
 /-- The genuine constant smooth zero-form with a complex value. -/
 public def constantZeroForm (z : ℂ) : SmoothForm E M 0 :=
   ⟨constantZeroField z, fun x => by rw [chartForm_constantZeroField]; exact contDiffOn_const⟩
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ,E) ∞ M] in
+/-- The value of the constant zero-form is its defining scalar. -/
+@[simp] public theorem constantZeroForm_apply (z : ℂ) (x : M)
+    (v : Fin 0 → TangentSpace 𝓘(ℝ,E) x) :
+    (constantZeroForm (E := E) (M := M) z).field x v = z := by
+  unfold constantZeroForm constantZeroField
+  rfl
+
+/-- A native manifold-smooth complex scalar function is a smooth zero-form. -/
+public def smoothZeroFormOfFunction (f : M → ℂ) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ f) :
+    SmoothForm E M 0 := by
+  let α : FormField E M 0 :=
+    fun x => ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) (f x)
+  refine ⟨α, ?_⟩
+  intro x
+  have hc : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (chartAt E x).symm (chartAt E x).target :=
+    contMDiffOn_chart_symm (I := 𝓘(ℝ, E)) (x := x)
+  have hs : ContDiffOn ℝ ∞ (f ∘ (chartAt E x).symm) (chartAt E x).target :=
+    contMDiffOn_iff_contDiffOn.mp ((hf.contMDiffOn (s := Set.univ)).comp hc (fun _ _ => Set.mem_univ _))
+  let L : ℂ →L[ℝ] (E [⋀^Fin 0]→L[ℝ] ℂ) :=
+    (ContinuousAlternatingMap.constOfIsEmptyLIE ℝ E ℂ (Fin 0)).toContinuousLinearEquiv.toContinuousLinearMap
+  have hL : chartForm α x = L ∘ (f ∘ (chartAt E x).symm) := by
+    funext y
+    exact ContinuousAlternatingMap.ext (fun _ => rfl)
+  rw [hL]
+  exact (L.contDiff.contDiffOn (s := Set.univ)).comp hs (fun _ _ => Set.mem_univ _)
+
+omit [FiniteDimensional ℝ E] in
+@[simp] public theorem smoothZeroFormOfFunction_apply (f : M → ℂ)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ f) (x : M) (v : Fin 0 → TangentSpace 𝓘(ℝ, E) x) :
+    (smoothZeroFormOfFunction f hf).field x v = f x := by
+  unfold smoothZeroFormOfFunction
+  rfl
+
+/-- Evaluate a genuine smooth zero-form at a point of the base. -/
+public def evalDegreeZero (x : M) : SmoothForm E M 0 →+ ℂ where
+  toFun a := a.field x Fin.elim0
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [FiniteDimensional ℝ E] in
+@[simp] public theorem evalDegreeZero_apply (x : M) (a : SmoothForm E M 0) :
+    evalDegreeZero x a = a.field x Fin.elim0 := by
+  unfold evalDegreeZero
+  rfl
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- The exterior product of zero-forms is multiplication of their values. -/
+public theorem evalDegreeZero_wedge (x : M) (a b : SmoothForm E M 0) :
+    evalDegreeZero x (a.wedge b) = evalDegreeZero x a * evalDegreeZero x b := by
+  have h := wedgeCovector_degreeZero_eval (a.field x) (b.field x) (Fin.elim0 : Fin 0 → TangentSpace 𝓘(ℝ, E) x)
+  have hv : (Fin.elim0 : Fin 0 → TangentSpace 𝓘(ℝ, E) x) ∘ finCongr (Nat.zero_add 0) =
+      (Fin.elim0 : Fin 0 → TangentSpace 𝓘(ℝ, E) x) := by
+    funext i
+    exact Fin.elim0 (show Fin 0 from i)
+  rw [hv] at h
+  change (a.wedge b).field x Fin.elim0 = _
+  rw [SmoothForm.wedge_field]
+  exact h
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
 /-- The constant zero function is the zero form. -/

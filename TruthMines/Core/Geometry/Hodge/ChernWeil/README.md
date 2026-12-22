@@ -54,11 +54,47 @@ quotient over the underlying real scalars. Sharing the covector algebra
 does not yet compare this quotient to the complex-linear torus
 cohomology interface.
 
-This scope does not construct a projector presentation of every smooth
-complex vector bundle, implement the Grothendieck ring, or identify
-de Rham and rational or singular cohomology. It concerns the full
-unrestricted degreewise character of **smooth idempotents**, not these
-further comparison or existence theorems.
+## Genuine smooth complex bundles
+
+[BundleSplitting.lean](BundleSplitting.lean) constructs weighted finite
+trivializations for Mathlib smooth complex bundles with a fixed finite
+coordinate model fiber `κ → ℂ` over a compact Hausdorff finite-dimensional
+real manifold modeled on `𝓘(ℝ,E)`, without boundary. The associated
+finite trivial bundle has actual split maps with product the identity of
+each original fiber. Matrices obtained from different weighted atlases
+are related by rectangular inverse maps on their images, so the
+Chern-character component of the actual bundle is independent of those
+choices. See [Nestruev, *Smooth Manifolds and Observables*, Ch. 12](https://doi.org/10.1007/978-3-030-45650-4_12)
+for the geometric bundle and projective-module construction.
+
+[BundleIsomorphism.lean](BundleIsomorphism.lean) proves that
+`bundleChernCharacterComponent_eq_of_smoothIso` identifies the classes of
+two different native bundle families via a fiberwise complex-linear
+equivalence smooth in both directions on their real total spaces, even
+when the coordinate indices differ. The component in degree zero is
+the constant de Rham class of the rank
+(`bundleChernCharacterComponent_zero_eq_rank`).
+
+[SmoothTensorBundle.lean](SmoothTensorBundle.lean) constructs the genuine
+smooth tensor bundle from the product charts and identifies its fibers
+with the native complex tensor products. Its smooth projector is the
+Kronecker product of the original projectors up to coordinate reindexing.
+The theorem `bundleChernCharacterComponent_tensor` proves the tensor
+formula on the genuine smooth bundles in all degrees, without a supplied
+atlas, in the normalization already used above.
+`weightedTensorComplexCore_baseSet` and
+`weightedTensorComplexCore_coordChange` characterize its native chart
+domains and transition operators.
+`bundleChernCharacterComponent_tensor_of_smoothIso` gives the same
+formula for any smoothly identified native tensor-bundle model; it
+does not depend on the presentation of the tensor bundle.
+The classical formula is
+[Melrose, Lecture 20, Eq. (L20.30)](https://math.mit.edu/~rbm/18.157-F05-Chapter20.pdf#page=5).
+
+The native bundle formula does not construct a Grothendieck ring or a
+comparison with rational/singular cohomology or algebraic cycle classes.
+Its compactness assumption is used to obtain a finite projector
+presentation, not as a hypothesis about a Chern class.
 
 ## Related mechanization
 
@@ -68,4 +104,14 @@ Its documented character uses real parts of complex traces (with its
 own curvature sign) in XuGo's model and kernel. The result here makes
 no first-formalization claim: it supplies the complex-coefficient
 statements, formal polynomial transgression, and Mathlib/Core-native
-differential forms and cup product in Lean.
+differential forms and cup product in Lean. The
+[LeanPool singular construction](https://github.com/LeanPool/lean-pool/blob/8b229617fa1e149c838ea816f4ecc3c8e9b68c89/LeanPool/AtiyahSinger/Topology/ChernCharacterKZero.lean)
+proves the multiplicative Chern character on geometric topological
+K-theory with rational singular target. The development here instead
+produces classes of genuine complex-valued smooth differential forms
+for native Mathlib bundles. It does not identify these two targets or
+reuse the external implementation. The related
+[Tau Ceti characteristic-classes status](https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/TauCetiRoadmap/CharacteristicClasses/STATUS.md)
+describes its Chern-character layer at `065d36b` as formal polynomials,
+not yet classes of actual bundles; the project also has a separate
+topological first Chern class.
