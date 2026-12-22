@@ -367,3 +367,42 @@ projective lift and denominator; we do not assert independence of
 these choices or naturality in the algebra here. No bar-chain
 comparison, product comparison, scheme-level decomposition, or
 Hochschild contraction on Hodge cohomology is asserted.
+
+## Smooth affine cohomological Hochschild–Kostant–Rosenberg
+
+Import [`HKR/SmoothAffineCohomology.lean`](HKR/SmoothAffineCohomology.lean).
+For a smooth commutative `R`-algebra `A`, the coefficient `M` is an
+arbitrary `A`-module restricted along multiplication
+`A ⊗[R] A → A`. In every degree, `Hochschild.relativeCohomology` is
+Mathlib's derived-category `Ext` from the actual diagonal to this
+symmetric bimodule. The two comparison forms give
+$$
+  \operatorname{Ext}^n_{A\otimes_R A}(A,M)
+    \cong \operatorname{Hom}_A\bigl(\wedge_A^n\Omega_{A/R},M\bigr)
+    \cong \bigl(\wedge_A^n\Omega_{A/R}^{\vee}\bigr)\otimes_A M.
+$$
+`Hochschild.smoothCohomologicalHKRHomIso` is natural in the coefficient
+module. `Hochschild.smoothCohomologicalHKR` is its polyvector form,
+with explicit naturality and the determinant evaluation
+`smoothCohomologicalHKR_inverse_wedge`. The evaluation is between the
+native exterior powers, and no factorial is inverted.
+With coefficient `A` itself, `Hochschild.smoothAffineHKRDerivations`
+gives the exterior power of Mathlib's relative derivation module.
+When restating the linear equivalences, enable the
+`ModuleCat.Algebra` scope for the restricted scalar action.
+
+The proof uses the same projective diagonal resolution as the homological
+comparison. Derived scalar adjunction localizes the enveloping Ext at
+the chosen open containing the entire diagonal. Ordinary scalar
+adjunction then sends the differentials on the localized Hom complex
+to the zero differentials of its reduction. Mathlib's native
+projective-resolution Ext classes compute the cohomology, and the
+determinant pairing on exterior powers is perfect by finite projectivity.
+No ground-module projectivity or characteristic restriction is imposed.
+
+Reference: D. Kaledin, [*Homological methods in Non-commutative Geometry*,
+Theorem 1.2 and its proof](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf#page=6),
+for the affine cohomological computation. The module comparison uses the
+chosen smooth diagonal data from the previous section. It asserts no
+independence of those choices, normalized bar comparison, Yoneda
+product compatibility, global HKR, or contraction action.

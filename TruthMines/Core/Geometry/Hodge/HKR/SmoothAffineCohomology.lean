@@ -1,0 +1,398 @@
+module
+
+public import TruthMines.Core.Geometry.Hodge.HKR.SmoothAffineHKR
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
+public import Mathlib.CategoryTheory.Abelian.Projective.Ext
+import Mathlib.CategoryTheory.Whiskering
+import Mathlib.LinearAlgebra.Contraction
+import Mathlib.LinearAlgebra.ExteriorPower.Pairing
+
+/-!
+# Smooth affine cohomological Hochschild–Kostant–Rosenberg
+
+The actual derived Ext of the diagonal over its enveloping algebra is
+the module of homomorphisms from the exterior Kähler degree to the
+coefficient module. The equivalence is natural in arbitrary symmetric
+coefficients. Finite projective exterior duality gives the equivalent
+polyvector expression and the determinant evaluation in both exterior
+arguments.
+
+This proves the cohomological affine comparison of Kaledin,
+*Homological methods in Non-commutative Geometry*, Theorem 1.2 and its
+proof, using the genuine projective smooth diagonal already constructed
+in `SmoothAffineHKR.lean`. It does not assume ground-module projectivity
+or a characteristic restriction. It does not compare with normalized
+bar cochains or identify Yoneda products.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
+open scoped TensorProduct ChangeOfRings ModuleCat.Algebra
+
+namespace TruthMines.Core.Geometry.Hodge.Hochschild
+
+universe u
+
+section Resolution
+
+variable {C : Type*} [Category C] [CategoryTheory.Abelian C] [HasExt C]
+  {S : Type*} [CommRing S] [CategoryTheory.Linear S C] {X Y : C}
+
+private theorem extMk_zero_degree {P : ProjectiveResolution X} {f : P.complex.X 0 ⟶ Y}
+    (hf : P.complex.d 1 0 ≫ f = 0) (he : P.extMk f 1 rfl hf = 0) : f = 0 := by
+  have h := congrArg (P.extEquivCohomologyClass (Y := Y) (n := 0)) he
+  rw [P.extEquivCohomologyClass_extMk, P.extEquivCohomologyClass_zero,
+    CochainComplex.HomComplex.CohomologyClass.mk_eq_zero_iff,
+    CochainComplex.HomComplex.Cocycle.toSingleMk_mem_coboundaries_iff _ _ _ _ _ 1 (by omega)] at h
+  obtain ⟨g, hg⟩ := h
+  have hg0 : g = 0 :=
+    (CochainComplex.isZero_of_isStrictlyLE P.cochainComplex 0 1 (by decide)).eq_of_src _ _
+  rw [hg0, comp_zero] at hg
+  exact (cancel_epi (P.cochainComplexXIso 0 0 rfl).hom).1 (by simpa using hg.symm)
+
+private def resolutionClassLinearMap (P : ProjectiveResolution X) (n : ℕ)
+    (h : ∀ i j (f : P.complex.X j ⟶ Y), P.complex.d i j ≫ f = 0) :
+    (P.complex.X n ⟶ Y) →ₗ[S] Ext X Y n where
+  toFun f := P.extMk f (n + 1) rfl (h _ _ f)
+  map_add' f g := (P.add_extMk f g (n + 1) rfl (h _ _ f) (h _ _ g)).symm
+  map_smul' r f := (P.smul_extMk r f (n + 1) rfl (h _ _ f)).symm
+
+private def resolutionClassLinearEquiv (P : ProjectiveResolution X) (n : ℕ)
+    (h : ∀ i j (f : P.complex.X j ⟶ Y), P.complex.d i j ≫ f = 0) :
+    (P.complex.X n ⟶ Y) ≃ₗ[S] Ext X Y n :=
+  LinearEquiv.ofBijective (resolutionClassLinearMap P n h) (by
+    constructor
+    · apply (injective_iff_map_eq_zero (resolutionClassLinearMap (S := S) P n h)).2
+      intro f hf
+      change P.extMk f (n + 1) rfl (h _ _ f) = 0 at hf
+      cases n with
+      | zero => exact extMk_zero_degree (h _ _ f) hf
+      | succ n =>
+        obtain ⟨g, hg⟩ := (P.extMk_eq_zero_iff f _ rfl (h _ _ f) n rfl).1 hf
+        simpa [h] using hg.symm
+    · intro x
+      obtain ⟨f, _, hfx⟩ := P.extMk_surjective x (n + 1) rfl
+      exact ⟨f, hfx⟩)
+
+end Resolution
+
+section Scalar
+
+variable {C D S : Type*} [CommRing C] [CommRing D] [CommRing S]
+  [Algebra C D] [Algebra C S] [Algebra D S] [IsScalarTower C D S]
+
+set_option backward.isDefEq.respectTransparency false in
+private def extensionHomLinearEquiv (X : ModuleCat D) (Y : ModuleCat S) :
+    (((linearCoyoneda C (ModuleCat S)).obj
+        (Opposite.op ((ModuleCat.extendScalars (algebraMap D S)).obj X))).obj Y) ≃ₗ[C]
+      (((linearCoyoneda C (ModuleCat D)).obj (Opposite.op X)).obj
+        ((ModuleCat.restrictScalars (algebraMap D S)).obj Y)) :=
+  { (ModuleCat.extendRestrictScalarsAdj (algebraMap D S)).homEquiv X Y with
+    map_add' := fun a b => ModuleCat.hom_ext (LinearMap.ext fun x => rfl)
+    map_smul' := fun c a => ModuleCat.hom_ext (LinearMap.ext fun x => by
+      let a' : ((ModuleCat.extendScalars (algebraMap D S)).obj X) ⟶ Y := a
+      change (algebraMap C S c) • a' ((1 : S) ⊗ₜ[D,algebraMap D S] x) =
+        (algebraMap D S (algebraMap C D c)) • a' ((1 : S) ⊗ₜ[D,algebraMap D S] x)
+      rw [← IsScalarTower.algebraMap_apply C D S]) }
+
+set_option backward.isDefEq.respectTransparency false in
+private def extensionHomIso (X : ModuleCat D) :
+    (linearCoyoneda C (ModuleCat S)).obj
+        (Opposite.op ((ModuleCat.extendScalars (algebraMap D S)).obj X)) ≅
+      ModuleCat.restrictScalars (algebraMap D S) ⋙
+        (linearCoyoneda C (ModuleCat D)).obj (Opposite.op X) :=
+  NatIso.ofComponents (fun Y => (extensionHomLinearEquiv (C := C) X Y).toModuleIso) (by
+    intro M N g
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro f
+    exact (ModuleCat.extendRestrictScalarsAdj (algebraMap D S)).homEquiv_naturality_right f g)
+
+end Scalar
+
+local instance moduleHasExt (S : Type u) [Ring S] : HasExt.{u} (ModuleCat.{u} S) :=
+  hasExt_of_enoughProjectives _
+
+variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Algebra.Smooth R A]
+
+/-- Ordinary enveloping-algebra derived Ext of the diagonal with the symmetric
+bimodule obtained by restricting an `A`-module along multiplication. -/
+abbrev relativeCohomology (M : ModuleCat.{u} A) (n : ℕ) :=
+  Ext (diagonal R A) ((ModuleCat.restrictScalars (multiplication R A)).obj M) n
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Contravariant Hom out of the smooth projective diagonal resolution identifies
+derived Ext with the Hom out of the native exterior Kähler degree, naturally
+in symmetric coefficient modules. -/
+def smoothCohomologicalHKRHomIso (n : ℕ) :
+    ModuleCat.restrictScalars (multiplication R A) ⋙ linearExtFunctorObj A (diagonal R A) n ≅
+      (linearCoyoneda A (ModuleCat.{u} A)).obj (Opposite.op (ModuleCat.of A (⋀[A]^n Ω[A⁄R]))) := by
+  let D := Envelope R A
+  let d := smoothDiagonalDenominator R A
+  let U := smoothDiagonalEnvelope R A
+  let α := algebraMap D U
+  let β := smoothDiagonalMultiplication R A
+  let μ := multiplication R A
+  have hαβ : β.comp α = μ := liftedMultiplication_comp R A d (smoothDiagonalDenominator_mem R A)
+  letI aD : Algebra A D := inferInstance
+  letI dU : Algebra D U := inferInstance
+  letI aU : Algebra A U := (α.comp (algebraMap A D)).toAlgebra
+  letI : (ModuleCat.restrictScalars α).Linear A :=
+    { map_smul := fun g r => ModuleCat.hom_ext (LinearMap.ext fun x => by
+        change (algebraMap A U r) • g x = α (algebraMap A D r) • g x
+        rfl) }
+  letI uA : Algebra U A := β.toAlgebra
+  letI aA : Algebra A A := Algebra.id A
+  letI : SMul A U := aU.toSMul
+  letI : SMul U A := uA.toSMul
+  have hβA : algebraMap A A = (algebraMap U A).comp (algebraMap A U) := by
+    apply RingHom.ext
+    intro a
+    change a = β (α (algebraMap A D a))
+    have h := RingHom.congr_fun hαβ (algebraMap A D a)
+    change β (α (algebraMap A D a)) = μ (a ⊗ₜ[R] (1 : A)) at h
+    rw [h]
+    change a = a * 1
+    rw [mul_one]
+  letI : @IsScalarTower A U A aU.toSMul uA.toSMul aA.toSMul :=
+    @IsScalarTower.of_algebraMap_eq' A U A _ _ _ aU uA aA hβA
+  let Q := smoothDiagonalResolution R A
+  let E := ModuleCat.extendScalars α
+  let G := ModuleCat.restrictScalars α
+  have hα : α.Flat := RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat U (Submonoid.powers d))
+  letI : PreservesFiniteLimits E := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hα
+  let MU := ModuleCat.restrictScalars β
+  let MD := ModuleCat.restrictScalars μ
+  let X := diagonal R A
+  let Y := quotientModule β
+  let Dext := linearExtFunctorObj A X n
+  let Uext := linearExtFunctorObj A (E.obj X) n
+  let Qext := linearExtFunctorObj A Y n
+  let e0 : E.obj X ≅ Y := smoothDiagonalExtensionIso R A
+  let adj := ModuleCat.extendRestrictScalarsAdj α
+  let en : G ⋙ Dext ≅ Uext :=
+    NatIso.ofComponents
+      (fun Z => (adj.extLinearEquiv A (X := X) (Y := Z) (n := n)).symm.toModuleIso) (by
+        intro Z Z' g
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro x
+        exact adj.extEquiv_symm_naturality_right₀ x g)
+  let e1 : MD ⋙ Dext ≅ MU ⋙ Uext :=
+    Functor.isoWhiskerRight (ModuleCat.restrictScalarsComp' α β μ hαβ.symm) Dext ≪≫
+      Functor.associator MU G Dext ≪≫ Functor.isoWhiskerLeft MU en
+  let e2 : MU ⋙ Uext ≅ MU ⋙ Qext :=
+    Functor.isoWhiskerLeft MU ((linearExtFunctor A (ModuleCat.{u} U) n).mapIso e0.symm.op)
+  have hD (M : ModuleCat A) (i j : ℕ) (f : Q.complex.X j ⟶ MU.obj M) : Q.complex.d i j ≫ f = 0 := by
+    let e (k : ℕ) := extensionHomLinearEquiv (C := A) (Q.complex.X k) M
+    obtain ⟨g, rfl⟩ := (e j).surjective f
+    change Q.complex.d i j ≫ (ModuleCat.extendRestrictScalarsAdj β).homEquiv _ _ g = 0
+    rw [← (ModuleCat.extendRestrictScalarsAdj β).homEquiv_naturality_left]
+    have hzero : (ModuleCat.extendScalars β).map (Q.complex.d i j) = 0 :=
+      smoothReducedComplex_d_zero R A i j
+    rw [hzero, zero_comp]
+    exact (e i).map_zero
+  let UHom := (linearCoyoneda A (ModuleCat U)).obj (Opposite.op (Q.complex.X n))
+  let ec : MU ⋙ UHom ≅ MU ⋙ Qext :=
+    NatIso.ofComponents (fun M =>
+      (resolutionClassLinearEquiv (S := A) Q n (hD M)).toModuleIso) (by
+        intro M N g
+        apply ModuleCat.hom_ext
+        apply LinearMap.ext
+        intro f
+        exact (Q.extMk_comp_mk₀ f (n + 1) rfl (hD M _ _ f) (MU.map g)).symm)
+  let e4 : (linearCoyoneda A (ModuleCat A)).obj (Opposite.op ((smoothReducedComplex R A).X n)) ≅
+      MU ⋙ UHom := extensionHomIso (C := A) (Q.complex.X n)
+  exact e1 ≪≫ e2 ≪≫ ec.symm ≪≫ e4.symm ≪≫
+    (linearCoyoneda A (ModuleCat A)).mapIso (smoothReducedExteriorIso R A n).symm.op
+
+/-- The degreewise A-linear cohomological HKR comparison in Hom form. -/
+def smoothCohomologicalHKRHom (M : ModuleCat.{u} A) (n : ℕ) :
+    relativeCohomology R A M n ≃ₗ[A] ((⋀[A]^n Ω[A⁄R]) →ₗ[A] M) :=
+  ((smoothCohomologicalHKRHomIso R A n).app M).toLinearEquiv.trans (ModuleCat.homLinearEquiv (S := A))
+
+/-- Postcomposition in the coefficient module commutes with the HKR comparison. -/
+theorem smoothCohomologicalHKRHom_naturality (n : ℕ) {M N : ModuleCat.{u} A} (g : M ⟶ N)
+    (x : relativeCohomology R A M n) :
+    smoothCohomologicalHKRHom R A N n
+      (x.comp (Ext.mk₀ ((ModuleCat.restrictScalars (multiplication R A)).map g)) (Nat.add_zero n)) = g.hom.comp (smoothCohomologicalHKRHom R A M n x) := by
+  exact congrArg ModuleCat.Hom.hom (DFunLike.congr_fun
+    (ModuleCat.hom_ext_iff.mp ((smoothCohomologicalHKRHomIso R A n).hom.naturality g)) x)
+
+
+section ExteriorDual
+
+open Function
+
+variable {B : Type u} [CommRing B]
+
+variable {M N : Type u} [AddCommGroup M] [Module B M]
+  [AddCommGroup N] [Module B N]
+
+private theorem pairingDual_natural (f : M →ₗ[B] N) (n : ℕ) :
+    (exteriorPower.pairingDual B M n).comp (exteriorPower.map n f.dualMap) =
+      (exteriorPower.map n f).dualMap.comp (exteriorPower.pairingDual B N n) := by
+  apply exteriorPower.linearMap_ext
+  apply AlternatingMap.ext
+  intro φ
+  change exteriorPower.pairingDual B M n (exteriorPower.map n f.dualMap
+      (exteriorPower.ιMulti B n φ)) =
+    (exteriorPower.map n f).dualMap (exteriorPower.pairingDual B N n (exteriorPower.ιMulti B n φ))
+  apply exteriorPower.linearMap_ext
+  apply AlternatingMap.ext
+  intro v
+  change exteriorPower.pairingDual B M n (exteriorPower.map n f.dualMap
+      (exteriorPower.ιMulti B n φ)) (exteriorPower.ιMulti B n v) =
+    (exteriorPower.map n f).dualMap
+      (exteriorPower.pairingDual B N n (exteriorPower.ιMulti B n φ)) (exteriorPower.ιMulti B n v)
+  simp [exteriorPower.pairingDual_ιMulti_ιMulti, Function.comp_def]
+
+/-- The determinant pairing into the dual of the exterior degree is
+perfect for every finite projective module. -/
+private theorem bijective_pairingDual_of_projective [Module.Projective B M] [Module.Finite B M]
+    (n : ℕ) : Bijective (exteriorPower.pairingDual B M n) := by
+  obtain ⟨k, p, hp⟩ := Module.Finite.exists_fin' B M
+  let F := Fin k → B
+  obtain ⟨i, hi⟩ := p.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hp)
+  let im := exteriorPower.map n p.dualMap
+  let sm := exteriorPower.map n i.dualMap
+  let io := (exteriorPower.map n p).dualMap
+  let so := (exteriorPower.map n i).dualMap
+  have hm : sm.comp im = LinearMap.id := by
+    dsimp only [sm, im]
+    rw [← exteriorPower.map_comp]
+    have hd : i.dualMap.comp p.dualMap = LinearMap.id := by
+      apply LinearMap.ext
+      intro φ
+      apply LinearMap.ext
+      intro v
+      change φ ((p.comp i) v) = φ v
+      rw [hi]
+      rfl
+    rw [hd, exteriorPower.map_id]
+  have ho : so.comp io = LinearMap.id := by
+    apply LinearMap.ext
+    intro φ
+    apply LinearMap.ext
+    intro v
+    change φ (((exteriorPower.map n p).comp (exteriorPower.map n i)) v) = φ v
+    rw [← exteriorPower.map_comp, hi, exteriorPower.map_id]
+    rfl
+  let : Module.Free B F := Module.Free.of_basis (Pi.basisFun B (Fin k))
+  let : Module.Finite B F := .of_basis (Pi.basisFun B (Fin k))
+  have hf : Bijective (exteriorPower.pairingDual B F n) := exteriorPower.bijective_pairingDual B F n
+  constructor
+  · intro x y hxy
+    have hEq : im x = im y := hf.1 (by
+      change ((exteriorPower.pairingDual B F n).comp im) x =
+        ((exteriorPower.pairingDual B F n).comp im) y
+      rw [pairingDual_natural p n]
+      exact congrArg io hxy)
+    have hEq' := congrArg sm hEq
+    change (sm.comp im) x = (sm.comp im) y at hEq'
+    rw [hm] at hEq'
+    exact hEq'
+  · intro y
+    obtain ⟨x, hx⟩ := hf.2 (io y)
+    refine ⟨sm x, ?_⟩
+    change ((exteriorPower.pairingDual B M n).comp sm) x = y
+    rw [pairingDual_natural i n]
+    change so (exteriorPower.pairingDual B F n x) = y
+    rw [hx]
+    change (so.comp io) y = y
+    rw [ho]
+    rfl
+
+
+private theorem exteriorPower_finite (C W : Type*) [CommRing C] [AddCommGroup W] [Module C W]
+    [Module.Finite C W] (n : ℕ) : Module.Finite C (⋀[C]^n W) := by
+  obtain ⟨m, f, hf⟩ := Module.Finite.exists_fin' C W
+  let : Module.Finite C (⋀[C]^n (Fin m → C)) :=
+    Module.Finite.of_basis ((Pi.basisFun C (Fin m)).exteriorPower n)
+  exact Module.Finite.of_surjective (exteriorPower.map n f) (exteriorPower.map_surjective hf)
+
+
+private def wedgeDualTensorHomEquiv (n : ℕ) [Module.Finite B M] [Module.Projective B M] :
+    ((⋀[B]^n (Module.Dual B M)) ⊗[B] N) ≃ₗ[B] ((⋀[B]^n M) →ₗ[B] N) := by
+  let : Module.Finite B (⋀[B]^n M) := exteriorPower_finite B M n
+  let : Module.Projective B (⋀[B]^n M) := exteriorPower_projective B M n
+  let e := LinearEquiv.ofBijective (exteriorPower.pairingDual B M n)
+    (bijective_pairingDual_of_projective n)
+  exact (TensorProduct.congr e (LinearEquiv.refl B N)).trans (dualTensorHomEquiv B (⋀[B]^n M) N)
+
+private theorem wedgeDualTensorHomEquiv_postcomp (n : ℕ)
+    [Module.Finite B M] [Module.Projective B M]
+    {P : Type u} [AddCommGroup P] [Module B P] (g : N →ₗ[B] P)
+    (x : (⋀[B]^n (Module.Dual B M)) ⊗[B] N) :
+    wedgeDualTensorHomEquiv n (TensorProduct.map LinearMap.id g x) =
+      g.comp (wedgeDualTensorHomEquiv n x) := by
+  refine TensorProduct.inductionOn x ?_ ?_
+  · intro d m
+    ext w
+    simp [wedgeDualTensorHomEquiv, LinearEquiv.trans_apply]
+  · intro a b ha hb
+    rw [(TensorProduct.map (LinearMap.id : (⋀[B]^n (Module.Dual B M)) →ₗ[B] _) g).map_add,
+      (wedgeDualTensorHomEquiv (M := M) (N := P) n).map_add,
+      (wedgeDualTensorHomEquiv (M := M) (N := N) n).map_add, LinearMap.comp_add, ha, hb]
+
+end ExteriorDual
+
+/-- The degreewise A-linear cohomological HKR comparison in polyvector form,
+with the native exterior power of the dual of the Kähler module. -/
+def smoothCohomologicalHKR (M : ModuleCat.{u} A) (n : ℕ) :
+    relativeCohomology R A M n ≃ₗ[A] ((⋀[A]^n (Module.Dual A Ω[A⁄R])) ⊗[A] M) :=
+  (smoothCohomologicalHKRHom R A M n).trans (wedgeDualTensorHomEquiv n).symm
+
+/-- The polyvector form is natural in the coefficient module, with
+postcomposition on derived Ext and tensoring of its linear map on the right. -/
+theorem smoothCohomologicalHKR_naturality (n : ℕ) {M N : ModuleCat.{u} A} (g : M ⟶ N)
+    (x : relativeCohomology R A M n) :
+    smoothCohomologicalHKR R A N n
+      (x.comp (Ext.mk₀ ((ModuleCat.restrictScalars (multiplication R A)).map g)) (Nat.add_zero n)) =
+      TensorProduct.map LinearMap.id g.hom (smoothCohomologicalHKR R A M n x) := by
+  let eM := wedgeDualTensorHomEquiv (B := A) (M := Ω[A⁄R]) (N := M) n
+  let eN := wedgeDualTensorHomEquiv (B := A) (M := Ω[A⁄R]) (N := N) n
+  let y := x.comp (Ext.mk₀ ((ModuleCat.restrictScalars (multiplication R A)).map g)) (Nat.add_zero n)
+  let w := eM.symm (smoothCohomologicalHKRHom R A M n x)
+  apply eN.injective
+  change eN (eN.symm (smoothCohomologicalHKRHom R A N n y)) =
+    eN (TensorProduct.map LinearMap.id g.hom w)
+  have he : eN (TensorProduct.map LinearMap.id g.hom w) = g.hom.comp (eM w) :=
+    wedgeDualTensorHomEquiv_postcomp n g.hom w
+  rw [eN.apply_symm_apply, he]
+  change smoothCohomologicalHKRHom R A N n y =
+    g.hom.comp (eM (eM.symm (smoothCohomologicalHKRHom R A M n x)))
+  rw [eM.apply_symm_apply]
+  exact smoothCohomologicalHKRHom_naturality R A n g x
+
+/-- In Hom coordinates, the inverse cohomological comparison of a pure tensor
+of a decomposable polyvector and a coefficient evaluates on decomposable
+forms by the usual determinant. No factorial is inverted. -/
+theorem smoothCohomologicalHKR_inverse_wedge (M : ModuleCat.{u} A) (n : ℕ)
+    (f : Fin n → Module.Dual A Ω[A⁄R]) (w : Fin n → Ω[A⁄R]) (m : M) :
+    smoothCohomologicalHKRHom R A M n
+      ((smoothCohomologicalHKR R A M n).symm ((exteriorPower.ιMulti A n f) ⊗ₜ[A] m))
+      (exteriorPower.ιMulti A n w) =
+        (Matrix.of (fun i j => f j (w i))).det • m := by
+  simp only [smoothCohomologicalHKR, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
+    LinearEquiv.apply_symm_apply]
+  simp [wedgeDualTensorHomEquiv, LinearEquiv.trans_apply]
+
+
+/-- With the diagonal coefficient itself, cohomological HKR has the
+classical form as exterior powers of actual relative derivations. -/
+def smoothAffineHKRDerivations (n : ℕ) :
+    relativeCohomology R A (ModuleCat.of A A) n ≃ₗ[A] (⋀[A]^n (Derivation R A A)) := by
+  let d : Module.Dual A Ω[A⁄R] ≃ₗ[A] Derivation R A A :=
+    KaehlerDifferential.linearMapEquivDerivation R A
+  let e : (⋀[A]^n (Module.Dual A Ω[A⁄R])) ≃ₗ[A] (⋀[A]^n (Derivation R A A)) :=
+    LinearEquiv.ofLinearMap (exteriorPower.map n d.toLinearMap) (exteriorPower.map n d.symm.toLinearMap)
+      (by rw [← exteriorPower.map_comp, d.comp_symm, exteriorPower.map_id])
+      (by rw [← exteriorPower.map_comp, d.symm_comp, exteriorPower.map_id])
+  exact (smoothCohomologicalHKR R A (ModuleCat.of A A) n).trans ((TensorProduct.rid A _).trans e)
+
+end TruthMines.Core.Geometry.Hodge.Hochschild
