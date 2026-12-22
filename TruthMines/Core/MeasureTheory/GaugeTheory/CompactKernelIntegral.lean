@@ -2,8 +2,10 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactKernelQuadrature
 public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Complex.Order
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.OpenPos
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -12,11 +14,13 @@ public import Mathlib.Topology.ContinuousMap.Algebra
 /-!
 # Positive kernels and their integral quadratic forms
 
-For a second-countable compact Hausdorff space with a Borel probability
+For a compact Hausdorff space with a Borel probability
 measure, finite Gram matrix positivity of a continuous kernel implies
 positivity of its integral quadratic form. The approximation uses a
 continuous partition of unity in the uniform norm, not an atomicity
-hypothesis. The reverse implication uses normalized localizers and
+hypothesis. This also yields product measurability of continuous scalar
+kernels without identifying the product sigma field with the Borel sigma
+field of the product. The reverse implication uses normalized localizers and
 requires the measure to be positive on every nonempty open set.
 -/
 
@@ -24,14 +28,55 @@ requires the measure to be positive on every nonempty open set.
 
 noncomputable section
 
-open MeasureTheory Set
+open Filter MeasureTheory Set
 open scoped BigOperators ComplexOrder ComplexConjugate InnerProductSpace Topology
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
 
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [T2Space X]
-  [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+  [MeasurableSpace X] [BorelSpace X]
   (μ : Measure X) [IsProbabilityMeasure μ]
+
+/-- A continuous scalar kernel is measurable for the product sigma field,
+even when we do not assume the product Borel sigma field is the same. -/
+theorem measurable_continuousKernel_prod (K : C(X × X, ℂ)) :
+    Measurable (K : X × X → ℂ) := by
+  classical
+  let ε (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+  have hε (n : ℕ) : 0 < ε n := by dsimp [ε]; positivity
+  choose s φ _ _ hApprox using fun n => exists_finiteKernelQuadrature K (hε n)
+  let A (n : ℕ) (p : X × X) :=
+    ∑ i : s n, ∑ j : s n, ((φ n i p.1 * φ n j p.2 : ℝ) : ℂ) * K (i.val,j.val)
+  have hA (n : ℕ) : Measurable (A n) := by
+    apply Finset.measurable_fun_sum
+    intro i _
+    apply Finset.measurable_fun_sum
+    intro j _
+    have h₁ : Measurable (fun p : X × X => φ n i p.1) :=
+      (φ n i).continuous.measurable.comp measurable_fst
+    have h₂ : Measurable (fun p : X × X => φ n j p.2) :=
+      (φ n j).continuous.measurable.comp measurable_snd
+    exact (Complex.continuous_ofReal.measurable.comp (h₁.mul h₂)).mul measurable_const
+  refine measurable_of_tendsto_metrizable hA (tendsto_pi_nhds.2 fun p => ?_)
+  apply tendsto_iff_dist_tendsto_zero.2
+  refine squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) tendsto_one_div_add_atTop_nhds_zero_nat
+  rw [dist_comm, dist_eq_norm]
+  exact hApprox n p.1 p.2
+
+/-- Bounded continuous scalar kernels are Bochner integrable for the product
+of finite Borel measures, including on non-second-countable spaces. -/
+theorem integrable_continuousKernel_prod (K : C(X × X, ℂ)) (μ ν : Measure X)
+    [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
+    Integrable (K : X × X → ℂ) (μ.prod ν) :=
+  Integrable.of_bound (measurable_continuousKernel_prod K).aestronglyMeasurable ‖K‖
+    (Filter.Eventually.of_forall K.norm_coe_le_norm)
+
+private theorem integrable_realKernel_prod (f : C(X × X, ℝ)) :
+    Integrable (f : X × X → ℝ) (μ.prod μ) := by
+  let K : C(X × X, ℂ) := ⟨fun p => (f p : ℂ), Complex.continuous_ofReal.comp f.continuous⟩
+  have h : Measurable (f : X × X → ℝ) :=
+    Complex.continuous_re.measurable.comp (measurable_continuousKernel_prod K)
+  exact Integrable.of_bound h.aestronglyMeasurable ‖f‖ (Filter.Eventually.of_forall f.norm_coe_le_norm)
 
 theorem isClosed_complexNonneg : IsClosed {z : ℂ | 0 ≤ z} := by
   have he : {z : ℂ | 0 ≤ z} = Complex.re ⁻¹' Ici 0 ∩ Complex.im ⁻¹' {0} := by
@@ -43,16 +88,14 @@ theorem isClosed_complexNonneg : IsClosed {z : ℂ | 0 ≤ z} := by
   exact (isClosed_Ici.preimage Complex.continuous_re).inter
     (isClosed_singleton.preimage Complex.continuous_im)
 
-omit [CompactSpace X] [T2Space X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] in
+omit [CompactSpace X] [T2Space X] [MeasurableSpace X] [BorelSpace X] in
 private theorem continuous_weightedKernel (F : C(X, ℂ)) (K : C(X × X, ℂ)) :
     Continuous (fun p : X × X => star (F p.1) * K p * F p.2) := by
   fun_prop
 
-omit [T2Space X] in
 private theorem integrable_weightedKernel (F : C(X, ℂ)) (K : C(X × X, ℂ)) :
     Integrable (fun p : X × X => star (F p.1) * K p * F p.2) (μ.prod μ) :=
-  (continuous_weightedKernel F K).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_compactSpace _)
+  integrable_continuousKernel_prod ⟨_, continuous_weightedKernel F K⟩ μ μ
 
 /-- The quadratic test, continuously linear in the kernel for fixed test function. -/
 def kernelQuadratic (F : C(X, ℂ)) : C(X × X, ℂ) →L[ℂ] ℂ :=
@@ -81,7 +124,6 @@ def kernelQuadratic (F : C(X, ℂ)) : C(X × X, ℂ) →L[ℂ] ℂ :=
             (mul_nonneg (norm_nonneg _) (norm_nonneg _))
       · simp)
 
-omit [T2Space X] in
 theorem kernelQuadratic_apply (F : C(X, ℂ)) (K : C(X × X, ℂ)) :
     kernelQuadratic μ F K = ∫ p, star (F p.1) * K p * F p.2 ∂(μ.prod μ) :=
   rfl
@@ -89,7 +131,6 @@ theorem kernelQuadratic_apply (F : C(X, ℂ)) (K : C(X × X, ℂ)) :
 private def quadPiece (L M : C(X, ℝ)) (z : ℂ) : C(X × X, ℂ) :=
   ⟨fun p => (L p.1 : ℂ) * (M p.2 : ℂ) * z, by fun_prop⟩
 
-omit [T2Space X] in
 private theorem kernelQuadratic_quadPiece (F : C(X, ℂ)) (L M : C(X, ℝ)) (k : ℂ) :
     kernelQuadratic μ F (quadPiece L M k) =
       star (∫ x, (L x : ℂ) * F x ∂μ) * k * (∫ x, (M x : ℂ) * F x ∂μ) := by
@@ -149,7 +190,6 @@ theorem kernelQuadratic_nonneg_of_gram (K : C(X × X, ℂ))
       ContinuousMap.coe_mk, Complex.ofReal_mul] using hApprox p.1 p.2
   linarith
 
-omit [SecondCountableTopology X] in
 private theorem exists_normalizedBump [μ.IsOpenPosMeasure] {U : Set X} (hU : IsOpen U)
     {x : X} (hx : x ∈ U) :
     ∃ b : C(X, ℝ), (∀ y, 0 ≤ b y) ∧ (∀ y ∉ U, b y = 0) ∧ (∫ y, b y ∂μ) = 1 := by
@@ -180,13 +220,12 @@ private theorem exists_normalizedBump [μ.IsOpenPosMeasure] {U : Set X} (hU : Is
 private def weightedPair (K : C(X × X, ℂ)) (b d : C(X, ℝ)) (p : X × X) : ℂ :=
   ((b p.1 * d p.2 : ℝ) : ℂ) * K p
 
-omit [CompactSpace X] [T2Space X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] in
+omit [CompactSpace X] [T2Space X] [MeasurableSpace X] [BorelSpace X] in
 private theorem continuous_weightedPair (K : C(X × X, ℂ)) (b d : C(X, ℝ)) :
     Continuous (weightedPair K b d) := by
   unfold weightedPair
   fun_prop
 
-omit [T2Space X] in
 private theorem norm_integral_weightedPair_sub_le (K : C(X × X, ℂ)) (b d : C(X, ℝ))
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x)
     (hb1 : ∫ x, b x ∂μ = 1) (hd1 : ∫ x, d x ∂μ = 1)
@@ -203,8 +242,7 @@ private theorem norm_integral_weightedPair_sub_le (K : C(X × X, ℂ)) (b d : C(
   rw [← hct, ← integral_sub]
   · have hnorm := norm_integral_le_of_norm_le
       (f := fun p : X × X => weightedPair K b d p - (w p : ℂ) * k)
-      ((hw.mul (continuous_const (y := ε))).integrable_of_hasCompactSupport
-        (μ := μ.prod μ) (HasCompactSupport.of_compactSpace _))
+      (integrable_realKernel_prod μ ⟨_, hw.mul (continuous_const (y := ε))⟩)
       (Filter.Eventually.of_forall (fun p => ?_))
     · exact hnorm.trans_eq (by
         change (∫ p : X × X, w p * ε ∂(μ.prod μ)) = ε
@@ -217,10 +255,9 @@ private theorem norm_integral_weightedPair_sub_le (K : C(X × X, ℂ)) (b d : C(
       by_cases hdy : d p.2 = 0
       · simp [w, hdy]
       exact mul_le_mul_of_nonneg_left (he p hbx hdy) (mul_nonneg (hb p.1) (hd p.2))
-  · exact (continuous_weightedPair K b d).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  · exact ((Complex.continuous_ofReal.comp hw).mul continuous_const).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
+  · exact integrable_continuousKernel_prod ⟨_, continuous_weightedPair K b d⟩ μ μ
+  · exact integrable_continuousKernel_prod
+      ⟨_, (Complex.continuous_ofReal.comp hw).mul continuous_const⟩ μ μ
 
 private theorem gramQuadratic_nonneg_of_kernel [μ.IsOpenPosMeasure]
     (K : C(X × X, ℂ)) (h : ∀ F, 0 ≤ kernelQuadratic μ F K)
@@ -267,10 +304,11 @@ private theorem gramQuadratic_nonneg_of_kernel [μ.IsOpenPosMeasure]
       rw [integral_finsetSum]
       · simp only [W, q, integral_const_mul]
       · intro j _
-        exact (hW i j).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+        exact integrable_continuousKernel_prod ⟨_, hW i j⟩ μ μ
     · intro i _
-      exact (continuous_finsetSum _ (fun j _ => hW i j)).integrable_of_hasCompactSupport
-        (HasCompactSupport.of_compactSpace _)
+      exact integrable_continuousKernel_prod
+        ⟨fun p : X × X => ∑ j, W i j p,
+          continuous_finsetSum (Finset.univ : Finset (Fin n)) (fun j _ => hW i j)⟩ μ μ
   have hq (i j) : ‖q i j - K (xs i, xs j)‖ ≤ ε := by
     refine norm_integral_weightedPair_sub_le μ K _ _ (hbn i) (hbn j) (hb1 i) (hb1 j) _ _
       (fun p hpi hpj => ?_)

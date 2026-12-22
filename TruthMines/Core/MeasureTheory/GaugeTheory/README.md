@@ -114,22 +114,30 @@ norm closure as L¹ kernels because they are dense in L¹ and the
 integrated regular representation is L¹-contractive.
 
 [`CompactGroupBochner.lean`](CompactGroupBochner.lean) proves the
-[compact-group Bochner theorem](https://bharathsv.github.io/groups_nips2008.pdf#page=6)
-(Theorem 11, citing
-[Hewitt–Ross, *Abstract Harmonic Analysis II*, §34.10](https://link.springer.com/book/10.1007/978-3-662-26755-4))
-for groups admitting a faithful finite-dimensional continuous unitary
-representation. For a continuous complex function, positivity of all
-finite Gram matrices is equivalent to positivity of its actual Haar
-Fourier blocks. For a positive-type function, the dimension-weighted
+compact-group Bochner theorem
+([Hewitt–Ross, *Abstract Harmonic Analysis II*, Theorems 34.10 and 34.12](https://link.springer.com/chapter/10.1007/978-3-662-26755-4_3))
+for arbitrary compact Hausdorff groups (no matrix realization or
+second countability). The headline
+`compactHausdorffGroupBochner` takes normalized left-invariant Borel Haar
+measure; right invariance follows from Mathlib's uniqueness theorem and
+weak regularity is inferred from compactness and finite left Haar measure
+before introducing right invariance. For a continuous complex function,
+positivity of all finite Gram matrices is equivalent to positivity of its
+actual Haar Fourier blocks (Theorem 34.12 in the continuous case). For a positive-type function, the dimension-weighted
 trace series is absolutely summable as a series of continuous maps in
 the uniform norm, recovers the function, and gives the trace sum at the
-identity. Each positive block's trace term attains its sup norm at the
+identity (Theorem 34.10). Each positive block's trace term attains its sup norm at the
 identity. Its norm is the real dimension-weighted trace, which also
 equals the dimension-weighted trace norm because the block is positive.
 The repository's block of `f` is the reference's transform of
 `g ↦ f(g⁻¹)`; equivalently, the right-regular reconstruction uses the
 adjoint matrix. The proof includes both directions of finite Gram
-positivity versus the Haar product integral.
+positivity versus the Haar product integral. The proof uses the genuine
+product sigma field: finite separated sums approximate any continuous
+kernel uniformly, hence this kernel is measurable even when no equality
+with the Borel sigma field of the product is available. The previous
+matrix-group theorem `compactGroupBochner` remains available with its
+original interface.
 
 ## Periodic Wilson lattice
 

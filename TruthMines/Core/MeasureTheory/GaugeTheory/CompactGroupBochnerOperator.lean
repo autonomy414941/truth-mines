@@ -47,7 +47,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Comp
 private def groupGramKernel (f : C(G, ℂ)) : C(G × G, ℂ) :=
   f.comp ⟨fun p => p.1⁻¹ * p.2, continuous_fst.inv.mul continuous_snd⟩
 
-private theorem inner_rightConvolution_haarToL2 [SecondCountableTopology G]
+private theorem inner_rightConvolution_haarToL2 [T2Space G]
     (f F : C(G, ℂ)) :
     ⟪haarToL2 μ F, rightConvolution μ f (haarToL2 μ F)⟫_ℂ =
       kernelQuadratic μ F (groupGramKernel f) := by
@@ -68,7 +68,7 @@ private theorem inner_rightConvolution_haarToL2 [SecondCountableTopology G]
       (μ.prod μ) := by
     have hC : Continuous (fun p : G × G => star (F p.1) * groupGramKernel f p * F p.2) := by
       fun_prop
-    exact hC.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    exact integrable_continuousKernel_prod ⟨_, hC⟩ μ μ
   rw [hc, ContinuousMap.inner_toLp, kernelQuadratic_apply, integral_prod _ hJ]
   apply integral_congr_ae
   apply Filter.Eventually.of_forall
@@ -76,8 +76,12 @@ private theorem inner_rightConvolution_haarToL2 [SecondCountableTopology G]
   have hx : (∫ g, Z g ∂μ) x = ∫ g, f g * F (x * g) ∂μ :=
     ((ContinuousMap.evalCLM ℂ x).integral_comp_comm hZ).symm
   have hshift : (∫ g, f g * F (x * g) ∂μ) = ∫ y, f (x⁻¹ * y) * F y ∂μ := by
-    simpa only [inv_mul_cancel_left] using
-      (integral_mul_left_eq_self (μ := μ) (fun y => f (x⁻¹ * y) * F y) x)
+    -- Use a fixed translation; joint product measurability is not needed.
+    let H (y : G) := f (x⁻¹ * y) * F y
+    have hm : MeasurableEmbedding (fun y => x * y) := (Homeomorph.mulLeft x).measurableEmbedding
+    have he : (∫ y, H (x * y) ∂μ) = ∫ y, H y ∂μ := by
+      rw [← hm.integral_map, map_mul_left_eq_self]
+    simpa only [H, inv_mul_cancel_left] using he
   change (∫ g, Z g ∂μ) x * conj (F x) =
     ∫ y, star (F x) * groupGramKernel f (x,y) * F y ∂μ
   rw [hx, hshift, ← integral_mul_const]
@@ -88,7 +92,7 @@ private theorem inner_rightConvolution_haarToL2 [SecondCountableTopology G]
   rw [Complex.star_def]
   ring
 
-theorem isPositiveType_iff_rightConvolution_isPositive [T2Space G] [SecondCountableTopology G]
+theorem isPositiveType_iff_rightConvolution_isPositive [T2Space G]
     (f : C(G, ℂ)) : IsPositiveType f ↔ (rightConvolution μ f).IsPositive := by
   let inst : μ.IsOpenPosMeasure :=
     isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ) univ isCompact_univ (by simp)
@@ -142,6 +146,15 @@ private theorem isPositive_fourierBlocksRepresentation_iff
         (Complex.nonneg_iff.mp (hh r)).2.symm
       simp only [hz, tsum_zero]
 
+/-- The finite Gram test sees positivity in every irreducible block
+whenever the row decomposition is complete, without metrizability. -/
+theorem isPositiveType_iff_fourierIrrepBlock_isPositive_of_hilbertSum [T2Space G]
+    (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) (f : C(G, ℂ)) :
+    IsPositiveType f ↔ ∀ a, (fourierIrrepBlock μ f a).IsPositive := by
+  rw [isPositiveType_iff_rightConvolution_isPositive μ,
+    rightConvolution_eq_fourierBlocksRepresentation μ h]
+  exact isPositive_fourierBlocksRepresentation_iff μ h _
+
 omit [μ.WeaklyRegular] in
 /-- Compact matrix-group Bochner positivity, with the actual Haar Fourier
 blocks: Gram positivity is equivalent to positivity of every block. -/
@@ -160,12 +173,9 @@ theorem isPositiveType_iff_fourierIrrepBlock_isPositive {I : Type*} [Fintype I] 
     exact congrFun (congrFun hxy i) j
   let emb : Topology.IsEmbedding coords := (hc.isClosedEmbedding hi).isEmbedding
   let instT₂ : T2Space G := emb.t2Space
-  let instSC : SecondCountableTopology G := emb.secondCountableTopology
   let instPM : TopologicalSpace.PseudoMetrizableSpace G := emb.isInducing.pseudoMetrizableSpace
   let instμ : μ.WeaklyRegular := Measure.WeaklyRegular.of_pseudoMetrizableSpace_of_isFiniteMeasure μ
   let h := isHilbertSum_haarFourier μ ρ hρ hfaithful
-  rw [isPositiveType_iff_rightConvolution_isPositive μ,
-    rightConvolution_eq_fourierBlocksRepresentation μ h]
-  exact isPositive_fourierBlocksRepresentation_iff μ h _
+  exact isPositiveType_iff_fourierIrrepBlock_isPositive_of_hilbertSum μ h f
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

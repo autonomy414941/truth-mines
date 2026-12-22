@@ -3,16 +3,18 @@ module
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupBochnerOperator
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupBochnerTerms
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Bochner's theorem for compact matrix groups
+# Bochner's theorem for compact Hausdorff groups
 
 A continuous function is of positive type exactly when every one of its
 Haar Fourier multipliers is a positive operator. Its dimension-weighted
 trace series is then absolutely summable in the uniform norm and sums
 to the original function. Evaluating at the identity gives the trace
-normalization.
+normalization. No faithful finite-dimensional model or countability
+assumption is needed.
 -/
 
 @[expose] public section
@@ -89,17 +91,13 @@ private theorem block_truncation [DecidableEq (IrrepClass G)]
       exact hb (by simpa only [he] using ha)
     exact fourierIrrepBlockCLM_inverseFourierBlock_ne μ hba _
 
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
+omit [Measure.IsMulRightInvariant μ] in
 private theorem bochner_summable_hasSum
-    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
+    (hBlocks : ∀ g : C(G, ℂ), IsPositiveType g ↔ ∀ a, (fourierIrrepBlockCLM μ a g).IsPositive)
     (f : C(G, ℂ)) (hf : IsPositiveType f) :
     (∀ a, ‖bochnerFourierTerm μ f a‖ = (bochnerWeightedTrace μ f a).re) ∧
       Summable (fun a => ‖bochnerFourierTerm μ f a‖) ∧ HasSum (bochnerFourierTerm μ f) f := by
   classical
-  have hBlocks (g : C(G, ℂ)) :
-      IsPositiveType g ↔ ∀ a, (fourierIrrepBlockCLM μ a g).IsPositive :=
-    isPositiveType_iff_fourierIrrepBlock_isPositive μ ρ hρ hfaithful g
   have hF := (hBlocks f).mp hf
   have hTerm (a : IrrepClass G) : IsPositiveType (bochnerFourierTerm μ f a) := by
     apply (hBlocks _).mpr
@@ -179,7 +177,7 @@ private theorem bochner_summable_hasSum
   have he : f = S := sub_eq_zero.mp hz
   exact (congrArg (fun z => HasSum (bochnerFourierTerm μ f) z) he.symm).mp hS
 
-/-- Bochner's compact matrix-group theorem: exact Fourier-block positivity
+/-- Bochner's compact-group theorem: exact Fourier-block positivity
 and, for positive type, the absolutely uniformly summable trace
 expansion with its identity normalization. -/
 def CompactGroupBochnerTarget (f : C(G, ℂ)) : Prop :=
@@ -190,15 +188,55 @@ def CompactGroupBochnerTarget (f : C(G, ℂ)) : Prop :=
       HasSum (bochnerFourierTerm μ f) f ∧
       HasSum (bochnerWeightedTrace μ f) (f 1))
 
-theorem compactGroupBochner
-    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
+omit [Measure.IsMulRightInvariant μ] in
+private theorem compactGroupBochner_of_blockPositivity
+    (hBlocks : ∀ g : C(G, ℂ), IsPositiveType g ↔ ∀ a, (fourierIrrepBlock μ g a).IsPositive)
     (f : C(G, ℂ)) : CompactGroupBochnerTarget μ f := by
-  refine ⟨isPositiveType_iff_fourierIrrepBlock_isPositive μ ρ hρ hfaithful f, fun hf => ?_⟩
-  obtain ⟨hnorm, hsum, hS⟩ := bochner_summable_hasSum μ ρ hρ hfaithful f hf
+  refine ⟨hBlocks f, fun hf => ?_⟩
+  obtain ⟨hnorm, hsum, hS⟩ := bochner_summable_hasSum μ hBlocks f hf
   refine ⟨hnorm, hsum, hS, ?_⟩
   let E : C(G, ℂ) →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ (1 : G)
   have h1 := hS.map E.toLinearMap.toAddMonoidHom E.continuous
   change HasSum (fun a => bochnerFourierTerm μ f a 1) (f 1) at h1
   simpa only [bochnerFourierTerm_at_one] using h1
+
+/-- The compact matrix-group specialization with the original interface. -/
+theorem compactGroupBochner {I : Type*} [Fintype I] [DecidableEq I]
+    (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
+    (f : C(G, ℂ)) : CompactGroupBochnerTarget μ f :=
+  compactGroupBochner_of_blockPositivity μ
+    (isPositiveType_iff_fourierIrrepBlock_isPositive μ ρ hρ hfaithful) f
+
+omit [Measure.IsMulRightInvariant μ] in
+/-- Uniqueness of normalized Haar makes the left-invariant measure right invariant. -/
+private theorem compactProb_isMulRightInvariant :
+    Measure.IsMulRightInvariant μ := by
+  let : μ.IsOpenPosMeasure :=
+    isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ) Set.univ isCompact_univ (by simp)
+  let : μ.IsHaarMeasure := ⟨⟩
+  constructor
+  intro g
+  let ν := μ.map (fun x => x * g)
+  have hm : Measurable (fun x : G => x * g) := measurable_mul_const g
+  let : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2
+    (inferInstance : IsProbabilityMeasure μ)
+  let : Measure.IsMulLeftInvariant ν := MeasureTheory.isMulLeftInvariant_map_mul_right g
+  let : ν.IsOpenPosMeasure :=
+    isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := ν) Set.univ isCompact_univ (by simp)
+  let : ν.IsHaarMeasure := ⟨⟩
+  exact Measure.isHaarMeasure_eq_of_isProbabilityMeasure ν μ
+
+omit [Measure.IsMulRightInvariant μ] in
+/-- The full Bochner theorem for an arbitrary compact Hausdorff group
+with normalized left Haar measure. Invariance on the right and regularity
+are consequences, not hypotheses of this theorem. -/
+theorem compactHausdorffGroupBochner [T2Space G]
+    (f : C(G, ℂ)) : CompactGroupBochnerTarget μ f := by
+  -- Compact left-invariant finite measures are regular (Haar uniqueness).
+  let _ : μ.WeaklyRegular := inferInstance
+  let _ : Measure.IsMulRightInvariant μ := compactProb_isMulRightInvariant μ
+  let h := isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)
+  exact compactGroupBochner_of_blockPositivity μ
+    (isPositiveType_iff_fourierIrrepBlock_isPositive_of_hilbertSum μ h) f
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
