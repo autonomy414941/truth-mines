@@ -1,0 +1,966 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[section]{placeins}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdfauthor={},pdftitle={Cube-Root Torus Degree for Symmetric Boolean Functions: Refutation of a Conjecture of Bhrushundi, Hosseini, Lovett, and Rao}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Maj}{\mathrm{MAJORITY}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\ACC}{\mathrm{ACC}^0}
+\newcommand{\AC}{\mathrm{AC}^0}
+\newcommand{\round}{\operatorname{round}}
+
+\title{\textbf{Cube-Root Torus Degree for Symmetric Boolean Functions: Refutation of a Conjecture of Bhrushundi, Hosseini, Lovett, and Rao}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-2.5em}
+\begin{center}
+\small
+No human author claimed. Sponsored and submitted by Toru Tanaka (ORCID: \href{https://orcid.org/0009-0000-1892-9641}{0009-0000-1892-9641}).\textsuperscript{*}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+Bhrushundi, Hosseini, Lovett, and Rao (ITCS 2019) introduced torus polynomials---real multivariate polynomials evaluated modulo~$1$ on the Boolean cube $\{0,1\}^n$---as an algebraic avenue toward $\ACC$ circuit lower bounds. They proved that every symmetric torus polynomial $(1/(20n))$-approximating $\Maj_n / 2$ has degree $\Omega(\sqrt{n / \log n})$, and conjectured (Conjecture~5 of ITCS~2019; Conjecture~1.5 of \texttt{arXiv:1804.08176v3}) that the same $\Omega(\sqrt{n / \log n})$ lower bound holds for unrestricted torus polynomials.
+
+We refute this conjecture in a strong uniform form. We prove that there exist an absolute constant $C > 0$ and a threshold $N_0 \ge 1$ such that for all integers $n \ge N_0$ and \emph{every} real Hamming-weight profile $f \colon \{0, 1, \dots, n\} \to \R$, there exists a real polynomial $P \in \R[x_1, \dots, x_n]$ of total degree $d$ with $d^3 \le C n$---in particular $d = O(n^{1/3})$---satisfying
+\[
+  \dist\bigl(P(x) - f(\abs{x}), \Z\bigr) \le \frac{1}{20n}
+  \qquad \text{for every } x \in \{0, 1\}^n,
+\]
+where $\abs{x} = \sum_{i=1}^n x_i$ denotes Hamming weight. Taking $f(w) = \frac{1}{2}\mathbf{1}_{2w \ge n}$ gives a degree-$O(n^{1/3})$ torus $(1/(20n))$-approximation to $\Maj_n / 2$, disproving Conjecture~5 of Bhrushundi, Hosseini, Lovett, and Rao (and Conjecture~2 of Krishan and Vishwanathan, \texttt{arXiv:2607.12346v1}) and separating symmetric from unrestricted torus polynomials on $\Maj_n$ itself.
+
+The proof introduces a five-stage spectral-shaping construction at scale $q = \lceil n^{1/3} \rceil$: (i)~prime-root arcs for primes $p \in (q, 16q]$ occupy a positive fraction of the $2M$-point circle grid with $M = q \abs{\cP_q}$; (ii)~a fourth-power Dirichlet kernel yields a polynomial filter $H(z)$ with constant term~$1$ and otherwise positive frequencies, polynomial size everywhere on the unit circle, and rapid decay outside the marked arcs; (iii)~a triangular recurrence chooses an integer lift of $f$ whose spectrum is concentrated on the marked arcs; (iv)~coordinate-by-coordinate rounding of multiaffine forms near a $p$-th root incurs multiplicative loss only $1 + O(1/(qM))$ per coordinate, remaining polynomial across all $n \le q^3$ bits and dominating the lifted table by a polynomial multiple of prime-period character atoms; and (v)~exponential-weight greedy sparsification combined with Fermat prime-power indicator polynomials converts the support bound into a degree-$O(q)$ torus polynomial.
+
+The main approximation theorems and the refutation of BHLR Conjecture~5 have been machine-verified in Lean~4 using only standard axioms.
+\end{abstract}
+
+\noindent\textbf{Keywords:} torus polynomial, Boolean function, approximation degree, majority function, symmetric Boolean function, $\ACC$, trigonometric polynomial, prime-power representation, Lean~4.
+
+\noindent\textbf{MSC 2020:} 06E30, 68Q15, 68Q17, 42A05, 68V20.
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{\emph{Provenance and verification disclosure.} No human authorship of the mathematical proofs, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time (\texttt{authorshipMode:\ no-human-author-claimed}, \texttt{humanUnderstanding:\ none}). AI systems---including OpenAI Codex, Google Gemini, and Muse Code---were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent read-only cross-vendor pre-submission audits. The main approximation theorems and the refutation of BHLR Conjecture~5 have been machine-verified in Lean~4 using only standard axioms; Section~\ref{sec:formalization} gives the pinned repository commit, exact verification scope, and declaration correspondence.}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\setcounter{footnote}{0}
+
+\section{Introduction and main results}\label{sec:intro}
+
+For an integer $n \ge 0$, let $\{0,1\}^n$ denote the $n$-dimensional Boolean cube, and for $x = (x_1, \dots, x_n) \in \{0,1\}^n$ let $\abs{x} = \sum_{i=1}^n x_i \in \{0, 1, \dots, n\}$ denote its Hamming weight. Identifying the torus $\T = \R / \Z$ with the unit circle via $t + \Z \mapsto e^{2\pi i t}$, we measure toroidal distance by
+\[
+  \dist(t, \Z) = \inf_{r \in \Z} \abs{t - r} \qquad (t \in \R).
+\]
+Choosing a nearest integer $r = \round(t) \in \Z$ attains the infimum, so $\dist(t, \Z) \le \varepsilon$ holds if and only if there exists $r \in \Z$ with $\abs{t - r} \le \varepsilon$.
+
+\begin{definition}[Toroidal approximation]\label{def:approx}
+Let $n, d \in \N$, $\varepsilon \ge 0$, and $F \colon \{0, 1\}^n \to \R$. We say that $F$ is \emph{$\varepsilon$-approximable modulo~$1$ in degree $d$} if there exists a real multivariate polynomial $P \in \R[x_1, \dots, x_n]$ of total degree at most $d$ such that for every $x \in \{0,1\}^n$ there exists $r \in \Z$ satisfying
+\[
+  \abs{P(x) - F(x) - r} \le \varepsilon.
+\]
+\end{definition}
+
+Note that on $\{0,1\}^n$ we have $x_i^k = x_i$ for every $k \ge 1$, so any polynomial $P \in \R[x_1, \dots, x_n]$ of total degree at most $d$ may be multilinearized without altering its values on $\{0,1\}^n$ and without increasing its total degree. Following Bhrushundi, Hosseini, Lovett, and Rao~\cite{BhrushundiHosseiniLovettRao2019}, a Boolean function $g \colon \{0,1\}^n \to \{0,1\}$ is represented in $\T$ by $F(x) = g(x)/2$, placing the two Boolean values at antipodal points $0$ and $1/2$ modulo~$1$. For the majority function we follow the tie-accepting convention of~\cite[p.~13:13]{BhrushundiHosseiniLovettRao2019}:
+\[
+  f_{\mathrm{Maj}, n}(x) =
+  \begin{cases}
+    1/2 & \text{if } 2\abs{x} \ge n,\\
+    0   & \text{otherwise.}
+  \end{cases}
+\]
+
+Our main result establishes an $O(n^{1/3})$ upper bound on the toroidal $(1/(20n))$-approximation degree of \emph{every} real function depending only on the Hamming weight, with a single absolute constant independent of the profile.
+
+\begin{theorem}[Cube-root torus degree for arbitrary Hamming-weight profiles]\label{thm:cube-root}
+There exist an absolute constant $C > 0$ (explicitly $C = 8\,(16 \cdot 120010^2)^3$) and a threshold $N_0 \ge 1$ such that for every integer $n \ge N_0$ and every function $f \colon \{0, 1, \dots, n\} \to \R$, there exist $d \in \N$ with $d^3 \le C n$ and a real polynomial $P \in \R[x_1, \dots, x_n]$ of total degree at most $d$ such that
+\[
+  \dist\bigl(P(x) - f(\abs{x}), \Z\bigr) \le \frac{1}{20n}
+  \qquad \text{for every } x \in \{0, 1\}^n.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:cube-root} is derived from a uniform finite-scale statement at scale $q \approx n^{1/3}$. For $q \in \N$, let $\cP_q = \{p \text{ prime} : q < p \le 16q\}$.
+
+\begin{theorem}[Finite-scale cube-root approximation]\label{thm:finite-scale}
+Let $q \ge 16$ be an integer, and put $h = \abs{\cP_q}$. Assume that $h \ge 132$ and $q \le h \log q$ (where $\log$ denotes the natural logarithm). Then for every integer $n$ with $0 \le n \le q^3$ and every function $f \colon \{0, 1, \dots, n\} \to \R$, the function $x \mapsto f(\abs{x})$ is $(1/(20q^3))$-approximable modulo~$1$ in degree at most $16q \cdot 120010^2$.
+\end{theorem}
+
+Specializing Theorem~\ref{thm:cube-root} to $f(w) = \frac{1}{2}\mathbf{1}_{2w \ge n}$ immediately refutes Conjecture~5 of Bhrushundi, Hosseini, Lovett, and Rao~\cite{BhrushundiHosseiniLovettRao2019} (stated identically as Conjecture~1.5 in \texttt{arXiv:1804.08176v3}), which asserted that the toroidal $(1/(20n))$-approximation degree of $\Maj_n$ is $\Omega(\sqrt{n / \log n})$.
+
+\begin{corollary}[Refutation of BHLR Conjecture~5]\label{cor:refutation}
+There is no constant $c > 0$ such that for all sufficiently large $n$, every $d \in \N$ for which $f_{\mathrm{Maj}, n}$ is $(1/(20n))$-approximable modulo~$1$ in degree $d$ satisfies $d \ge c\sqrt{n / \log n}$. Indeed, since Theorem~\ref{thm:cube-root} provides $d \le C^{1/3} n^{1/3} = o(\sqrt{n / \log n})$ for all sufficiently large $n$, the conjectured $\Omega(\sqrt{n/\log n})$ lower bound fails even along any unbounded sequence of input lengths $n$.
+\end{corollary}
+
+Notice that the same refutation applies to any threshold convention for majority (such as strict majority $2\abs{x} > n$ or $\abs{x} \ge \lceil n/2 \rceil$), because Theorem~\ref{thm:cube-root} holds uniformly for every real profile $f \colon \{0, 1, \dots, n\} \to \R$.
+
+\subsection{Context, relation to prior work, and scope}\label{sec:context}
+
+Low-degree polynomial approximations have been a central engine for circuit lower bounds since Razborov~\cite{Razborov1987} proved that $\Maj_n \notin \AC[2]$ and Smolensky~\cite{Smolensky1987} extended the algebraic method to prime moduli~$p$. Extending these algebraic lower bounds to $\ACC = \bigcup_{m \ge 2} \AC[m]$ remains a major open problem: while Beigel and Tarui~\cite{BeigelTarui1994} and Green, K{\"o}bler, and Tor{\'a}n~\cite{GreenKoblerToran1992} established structural simulations of $\ACC$, and Williams~\cite{Williams2014} and Murray and Williams~\cite{MurrayWilliams2020} separated $\mathrm{NEXP}$ and $\mathrm{NQP}$ from $\ACC$ via algorithmic methods, no superpolynomial $\AC[6]$ lower bound is known for $\Maj_n$.
+
+Bhrushundi, Hosseini, Lovett, and Rao~\cite{BhrushundiHosseiniLovettRao2019} proposed torus polynomials to bridge composite modular gates in a single algebraic model. Using a refinement of~\cite{GreenKoblerToran1992}, they proved~\cite[Corollary~20]{BhrushundiHosseiniLovettRao2019} that every Boolean function computable by polynomial-size $\ACC$ circuits admits a torus $\varepsilon$-approximation of degree $\mathrm{polylog}(n/\varepsilon)$. For ordinary real polynomial approximation of symmetric Boolean functions, averaging a polynomial over all coordinate permutations does not increase either its degree or its uniform approximation error; via this symmetrization, Nisan and Szegedy~\cite{NisanSzegedy1994} obtained an $\Omega(\sqrt{n})$ real approximate-degree lower bound for $\Maj_n$, and Paturi's characterization~\cite{Paturi1992} yields the tight $\Theta(n)$ bound at constant error. In contrast, symmetrization fails for torus polynomials because averaging distinct integer lifts $r(x) \in \Z$ across permuted inputs need not yield an integer.
+
+Bhrushundi, Hosseini, Lovett, and Rao~\cite[Corollary~23]{BhrushundiHosseiniLovettRao2019} proved that any \emph{symmetric} torus polynomial $(1/(20n))$-approximating $\Maj_n/2$ must have degree $\Omega(\sqrt{n/\log n})$, and formulated Conjecture~5 predicting that unrestricted torus polynomials do no better on $\Maj_n$. Our results interact directly with three recent developments in the literature (theorem numbers for~\cite{KrishanVishwanathan2026}, \cite{OsakiMori2026}, and~\cite{Wesonga2026} refer to the cited \texttt{arXiv} v1 preprints):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \emph{Separation of symmetric and unrestricted torus polynomials.} Krishan and Vishwanathan~\cite[Theorem~1.4, Lemma~4.6, and Corollary~1]{KrishanVishwanathan2026} separated symmetric from unrestricted torus polynomials on $\AND_n$, proving a symmetric lower bound of $\Omega(\sqrt{n/\log n})$ at error $1/(20n)$ against an unrestricted upper bound of $O(\log^2 n)$ (subsequently tightened to $\Theta(\log n)$ by Osaki and Mori~\cite{OsakiMori2026}). Krishan and Vishwanathan restated BHLR Conjecture~5 as~\cite[Conjecture~2]{KrishanVishwanathan2026} and proposed a linear-programming duality program aiming to show that no integer lift of $\Maj_n/2$ admits a polynomial approximation of degree $o(\sqrt{n/\log n})$. Theorem~\ref{thm:cube-root} refutes~\cite[Conjecture~2]{KrishanVishwanathan2026}, supplies an integer lift admitting a degree-$O(n^{1/3})$ approximation, and separates symmetric ($\Omega(\sqrt{n/\log n})$) from unrestricted ($O(n^{1/3})$) torus polynomials on $\Maj_n$ itself. Their unrestricted lower bound of $\Omega(\log(1/\varepsilon))$ for $\AND_n$~\cite[Theorem~1.3]{KrishanVishwanathan2026} (with the corresponding observation for $\Maj_n$ immediately following it) and their full-degree lower bound of degree~$n$ at error $\varepsilon < 2^{-n-1}$ for infinitely many input lengths~$n$~\cite[Theorem~4.7]{KrishanVishwanathan2026} concern different error regimes and are unaffected.
+  \item \emph{Prime-power conversion, periodic Fourier sparsity, and conditional circuit bounds.} For prime powers $q = p^e$, Osaki and Mori~\cite[Lemma~9]{OsakiMori2026} construct an exact representation modulo~$1$ of $p^{-k}\delta_q$ of degree at most $(q-1)k$, and~\cite[Lemma~10]{OsakiMori2026} derives weighted prime-power approximations from it (our Section~\ref{sec:greedy} uses a self-contained Fermat-power indicator of degree at most $p\ell^2$, which suffices for fixed $\ell = 120010$ without changing the $O(n^{1/3})$ dependence on $n$). Their~\cite[Proposition~25]{OsakiMori2026} bounds periodic Fourier sparsity in the parity basis by $O(n\lVert \hat{f} \rVert_1^2/\varepsilon)$ in terms of the ordinary Boolean Fourier $\ell_1$ norm, and~\cite[Proposition~26]{OsakiMori2026} converts periodic Fourier sparsity~$r$ into a torus degree bound of $O(\log(r/\eta))$. In contrast, our construction first chooses a non-trivial integer lift and then expands the lifted profile into prime-order characters where each atom uses a single prime across all coordinates; it yields no polynomial sparsity bound in the parity basis. Moreover, the introduction of~\cite{OsakiMori2026} derives conditional $\AC[m]$ size lower bounds for $\Maj_n$ assuming BHLR Conjecture~5; at the same error $1/(20n)$ and in the unrestricted model, any consistent lower-bound hypothesis cannot exceed the $O(n^{1/3})$ upper bound established in Theorem~\ref{thm:cube-root}.
+  \item \emph{Bounded-lift tradeoffs.} Wesonga~\cite[Corollary~3.1.3]{Wesonga2026} proved that any degree-$d$ torus approximation to strict majority at error at most $1/8$ whose integer lift $r \colon \{0,1\}^n \to \Z$ takes values in an interval of width $B$ must satisfy $d(B+1) = \Omega(n)$; as noted in~\cite[Section~1]{Wesonga2026}, this tradeoff transfers verbatim to the tie-accepting convention by coordinatewise complementation. Our construction imposes no constant-width restriction on the resulting integer lift; indeed, Wesonga's tradeoff implies that any degree-$O(n^{1/3})$ torus approximation to $\Maj_n/2$ at error at most $1/8$ must have lift width $\Omega(n^{2/3})$.
+\end{enumerate}
+
+\noindent\textbf{Scope.} Theorem~\ref{thm:cube-root} rules out the $\Omega(\sqrt{n/\log n})$ lower bound conjectured by BHLR, but leaves open whether the unrestricted toroidal $(1/(20n))$-approximation degree of $\Maj_n$ is superpolylogarithmic in $n$. In particular, the circuit separation $\Maj \notin \ACC$ (and even $\Maj \notin \AC[6]$) remains open.
+
+\subsection{Overview of the proof}\label{sec:overview}
+
+Fix an integer scale $q \ge 16$ whose prime set $\cP_q = \{p \text{ prime} : q < p \le 16q\}$ has cardinality $h = \abs{\cP_q}$ satisfying $h \ge 132$ and $q \le h\log q$, and let $0 \le n \le q^3$ (at the end we set $q = \lceil n^{1/3} \rceil$). A real polynomial of degree $O(q)$ can easily approximate a \emph{single} prime-order character $\Re(\xi e^{2\pi i \sum_{j=1}^n a_j x_j / p})$ ($p \in \cP_q$, $\abs{\xi} = 1$) to inverse-polynomial precision modulo~$1$. A symmetric profile $f(\abs{x})$, however, is naturally expanded in frequencies $z^{\abs{x}}$ on the unit circle, which are generally not $p$-th roots of unity. The central mechanism of our proof is to exploit the freedom to shift each table entry $f(t)$ by an integer so that the resulting spectrum is concentrated near prime roots of unity, where rounding each coordinate of a multiaffine form to a $p$-th root incurs an extraordinarily small loss:
+\begin{enumerate}[label=\textbf{Stage \arabic*.},leftmargin=4.8em]
+  \item \emph{Prime density and grid occupancy (Section~\ref{sec:primes}).} By Chebyshev's bounds for $\vartheta$, every sufficiently large $q$ satisfies $q \ge 16$, $h = \abs{\cP_q} \ge 132$, and $q \le h\log q$. On the grid of $2M$-th roots of unity with $M = qh$, placing a mark at $\lfloor 2Ma/p \rfloor$ for each $p \in \cP_q$ and $1 \le a \le q$ produces $M$ marks with at most $257M$ ordered collisions, so Cauchy--Schwarz gives a marked subset $J_q \subseteq \{0, \dots, 2M-1\}$ of size $\abs{J_q} \ge M/257$. Every unit complex number within $128/M$ of a marked grid point lies within $132/M$ of some $p$-th root of unity ($p \in \cP_q$).
+  \item \emph{Fourth-power Dirichlet kernel and polynomial filter (Section~\ref{sec:filter}).} Averaging the positive-frequency part of $\abs{D_M(w)}^4$ over the marked grid points $J_q$ yields a polynomial generator $A_{M, J_q}(z)$ with $A_{M, J_q}(0) = 0$, $\abs{A_{M, J_q}(z)} \le 4M$, $\Re A_{M, J_q}(z) \le 1027$ everywhere on the unit circle, and $\Re A_{M, J_q}(z) \le -1/2$ whenever $\bar{z}$ lies outside the $128/M$-neighborhood of the marked points. Taking $\lambda = 32 \log q$ and an integer $k > (4M\lambda)^2$, the binomial filter $H(z) = (1 + \lambda A_{M, J_q}(z)/k)^k$ has constant term $H(0) = 1$, satisfies $\abs{H(z)} \le q^{33000}$ everywhere on $\abs{z} = 1$, and satisfies $\abs{H(z)} \le 2 q^{-16}$ whenever $\bar{z}$ is outside the good arcs.
+  \item \emph{Triangular lifting and spectral concentration (Section~\ref{sec:lift}).} Because $H(0) = 1$ and $H - 1$ has only positive frequencies up to $2kM$, evaluating discrete Fourier moments of $H(z) z^s$ on $N$-th roots of unity with $N = 2kM + n + 1$ and taking real parts yields a unit lower-triangular real system in the inputs $e_0, \dots, e_n$. Choosing $e_t$ inductively by nearest-integer rounding enforces $e_t \in [-1/2, 1/2]$ (in particular $\abs{e_t} \le 1$) while matching $f(t)$ modulo~$1$. Discarding all frequencies with $\bar{z}$ outside the good arcs defines a profile $g(x) = \Re\bigl(\sum_{j \in I} b_j \overline{\omega_N(j)}^{\,\abs{x}}\bigr)$ that approximates $f(\abs{x})$ modulo~$1$ within $2(n+1)q^{-16}$ and has total spectral mass $\sum_{j \in I} \abs{b_j} \le (n+1)q^{33000}$.
+  \item \emph{Near-root coordinate rounding and atomic support bound (Section~\ref{sec:rounding}).} For any unit complex number $u$ within $132/M$ of a $p$-th root of unity ($p \in \cP_q$), rounding a single coordinate of an affine form $a + bu$ to a $p$-th root incurs a multiplicative norm loss of at most $1 + 10000/(qM)$. Iterating across all $n \le q^3$ coordinates of a multiaffine form multiplies the norm by at most $(1 + 10000/(qM))^n \le \exp(10000 q/h) \le q^{10000}$. Consequently, for every real weight vector $v$ on $\{0,1\}^n$, the linear functional $\sum_x v(x) g(x)$ is bounded above by $B \sum_x v(x) \phi(x)$ for some prime-period atom $\phi(x) = \Re(\xi e^{2\pi i \sum_j a_j x_j / p})$ ($\abs{\xi} = 1$, $p \in \cP_q$, $a_j \in \N$) with $B = q^{50000}$.
+  \item \emph{Greedy sparsification and prime-power table conversion (Section~\ref{sec:greedy}).} Applying the support bound to $g/B$ against signed exponential weights $v(x) = e^{\eta S(x)} - e^{-\eta S(x)}$ for $m = q^{120000}$ steps with $\eta = 1/(B q^5)$ approximates $g(x)$ uniformly on all $2^n$ inputs to error $5 q^{-5}$ by $B$ times an average of $m$ atoms, namely $(B/m)\sum_{j=1}^m \phi_j(x)$ (avoiding both a separation theorem and probabilistic sampling). Rounding each scaled atom $(B/m)\phi_j$ on its period-$p$ table to multiples of $p^{-\ell}$ ($\ell = 120010$) and encoding residue indicators by $R_a(X) = (1 - ((X-a)^{p-1})^\ell)^\ell$ produces a real polynomial of total degree at most $16 q \ell^2$ whose total approximation error modulo~$1$ is at most $2(n+1)q^{-16} + 5q^{-5} + q^{-10} \le 1/(20q^3)$.
+\end{enumerate}
+
+The individual coordinate choices in Stage~4 assign different coefficients $a_j$ to different input bits $x_j$ depending on the test vector $v$; this asymmetry is essential to break the $\Omega(\sqrt{n/\log n})$ barrier for symmetric torus polynomials.
+
+\section{Prime density and marked-grid occupancy}\label{sec:primes}
+
+For any positive integer $q$, recall that $\cP_q = \{p \in \N : q < p \le 16q,\ p \text{ prime}\}$. Throughout this paper, $\log$ denotes the natural logarithm, and for any integer $N \ge 1$ and $j \in \Z$ we write
+\[
+  e(\theta) = \exp(2\pi i \theta) \quad (\theta \in \R), \qquad
+  \omega_N(j) = e(j/N) = \exp(2\pi i j / N).
+\]
+
+\subsection{Prime density at the cube-root scale}
+
+We require only elementary Chebyshev bounds for the first Chebyshev function $\vartheta(x) = \sum_{p \le x} \log p$.
+
+\begin{lemma}[{Prime count in $(q, 16q]$}]\label{lem:primes-large}
+There exists an integer $Q_0 \ge 16$ such that for every integer $q \ge Q_0$, the prime set $\cP_q$ satisfies
+\[
+  q \ge 16, \qquad \abs{\cP_q} \ge 132, \qquad \text{and} \qquad q \le \abs{\cP_q} \log q.
+\]
+\end{lemma}
+
+\begin{proof}
+We use the standard elementary Chebyshev bounds (proved via central binomial coefficients and available in Mathlib as \texttt{Chebyshev.theta\_ge} and \texttt{Chebyshev.theta\_le\_log4\_mul\_x}): for every integer $m \ge 1$,
+\[
+  \vartheta(m) \ge m \log 2 - \log(m + 1) - 2\sqrt{m}\log m
+  \qquad \text{and} \qquad
+  \vartheta(m) \le m \log 4.
+\]
+For $m \ge 2$ we have $m + 1 \le m^2$, so $\log(m + 1) \le 2\log m \le 2\sqrt{m}\log m$. Since $\log m = o(\sqrt{m})$ as $m \to \infty$, there exists $M_0 \ge 2$ such that $\log m \le \frac{1}{16}\sqrt{m}$ for all $m \ge M_0$. For all $m \ge M_0$,
+\[
+  \log(m + 1) + 2\sqrt{m}\log m \le 4\sqrt{m}\log m \le \frac{m}{4},
+\]
+and since $\log 2 > 0.69$, it follows that $\vartheta(m) \ge (0.69 - 0.25)m > \frac{2}{5}m$.
+
+Now choose $Q_0 \ge \max(16, M_0)$ large enough that $\log q \le \frac{1}{132} q$ for every $q \ge Q_0$. For any $q \ge Q_0$, we have $16q \ge M_0$, so $\vartheta(16q) \ge \frac{2}{5}(16q)$, while $\vartheta(q) \le q\log 4 = 2q\log 2 < 2q$. Hence
+\[
+  \sum_{p \in \cP_q} \log p = \vartheta(16q) - \vartheta(q)
+  \ge \frac{32}{5} q - 2q = \frac{22}{5} q \ge 2q.
+\]
+On the other hand, every $p \in \cP_q$ satisfies $p \le 16q \le q^2$ (as $q \ge 16$), so $\log p \le 2\log q$. Summing over $p \in \cP_q$ yields
+\[
+  2q \le \sum_{p \in \cP_q} \log p \le \abs{\cP_q} \cdot 2\log q,
+\]
+whence $q \le \abs{\cP_q}\log q$. Combining this with $\log q \le q/132$ gives $q \le \abs{\cP_q} (q/132)$, and dividing by $q > 0$ yields $\abs{\cP_q} \ge 132$.
+\end{proof}
+
+\subsection{Marked grid cells and collision energy}
+
+Fix integers $q \ge 1$ and $h = \abs{\cP_q} \ge 1$, and put $M = qh$. For each pair $(p, a)$ with $p \in \cP_q$ and $a \in \{1, \dots, q\}$, define its grid cell on the $2M$-point circle grid by
+\[
+  c(p, a) = \left\lfloor \frac{2Ma}{p} \right\rfloor \in \N,
+\]
+and let
+\[
+  J_q = \{ c(p, a) : p \in \cP_q,\ 1 \le a \le q \}
+\]
+be the set of marked indices.
+
+\begin{lemma}[Grid range and density of marked cells]\label{lem:marks-dense}
+Assume $q \ge 1$ and $h = \abs{\cP_q} \ge 8$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $J_q \subseteq \{0, 1, \dots, 2M - 1\}$;
+  \item $M \le 257\,\abs{J_q}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), every $p \in \cP_q$ satisfies $p > q$, so for $1 \le a \le q$ we have $a < p$, hence $2Ma < 2Mp$ and $c(p, a) = \lfloor 2Ma/p \rfloor < 2M$.
+
+For (ii), set $V = \cP_q \times \{1, \dots, q\}$, so $\abs{V} = qh = M$. Consider the set of ordered collisions
+\[
+  \mathcal{C} = \{ ((p,a), (r,b)) \in V \times V : c(p,a) = c(r,b) \}.
+\]
+By Cauchy--Schwarz applied to the fiber cardinalities $m_j = \abs{\{v \in V : c(v) = j\}}$ for $j \in J_q$,
+\[
+  M^2 = \left(\sum_{j \in J_q} m_j\right)^2
+  \le \abs{J_q} \sum_{j \in J_q} m_j^2
+  = \abs{J_q}\,\abs{\mathcal{C}}.
+\]
+It therefore suffices to prove $\abs{\mathcal{C}} \le 257 M$.
+
+Split $\mathcal{C}$ according to whether $p = r$ or $p \neq r$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Same prime ($p = r$).} Since $h \ge 8$ and $p \le 16q$, we have $2M = 2qh \ge 16q \ge p$. If $a < b$, then $2Mb - 2Ma = 2M(b-a) \ge p$, whence $\lfloor 2Ma/p \rfloor < \lfloor 2Mb/p \rfloor$. Thus $c(p, a) = c(p, b)$ forces $a = b$, contributing exactly $\abs{V} = M$ diagonal pairs to $\mathcal{C}$.
+  \item \emph{Distinct primes ($p \neq r$).} Suppose $c(p, a) = c(r, b) = j$. Then
+  \[
+    jp \le 2Ma < (j+1)p \qquad \text{and} \qquad jr \le 2Mb < (j+1)r.
+  \]
+  Multiplying the first inequalities by $r$ and the second by $p$ gives
+  \[
+    jpr \le 2Mar < (j+1)pr \qquad \text{and} \qquad jpr \le 2Mbp < (j+1)pr,
+  \]
+  so $\abs{2M(ar - bp)} < pr$, i.e.,
+  \[
+    \abs{ar - bp} < \frac{pr}{2M} \le \frac{(16q)^2}{2qh} = \frac{128q}{h}.
+  \]
+  Moreover, $ar \neq bp$: since $p$ and $r$ are distinct primes and $1 \le a \le q < p$, we have $p \nmid a$ and $p \nmid r$, so $p \nmid ar$ whereas $p \mid bp$. Put $K = \lfloor 128q/h \rfloor$, so $ar - bp \in \{-K, \dots, K\} \setminus \{0\}$, a set of size at most $2K \le 256q/h$.
+
+  We claim that for fixed distinct primes $p, r \in \cP_q$, the map $(a, b) \mapsto ar - bp$ is injective on $\{1, \dots, q\}^2$. Indeed, if $a_1 r - b_1 p = a_2 r - b_2 p$, then $(a_1 - a_2)r = (b_1 - b_2)p$, so $p \mid (a_1 - a_2)$ (since $\gcd(p, r) = 1$). Because $1 \le a_1, a_2 \le q < p$, we have $\abs{a_1 - a_2} < p$, forcing $a_1 = a_2$ and hence $b_1 = b_2$.
+
+  Consequently, each ordered pair of distinct primes $(p, r)$ contributes at most $2K \le 256q/h$ collisions. Summing over all $h(h-1) \le h^2$ ordered pairs of distinct primes in $\cP_q$ yields at most
+  \[
+    h^2 \cdot \frac{256q}{h} = 256qh = 256M
+  \]
+  off-diagonal collisions.
+\end{itemize}
+Adding the $M$ diagonal pairs gives $\abs{\mathcal{C}} \le M + 256M = 257M$. Substituting into $M^2 \le \abs{J_q}\abs{\mathcal{C}}$ and cancelling $M > 0$ proves $M \le 257\abs{J_q}$.
+\end{proof}
+
+\subsection{Circle geometry and proximity to prime roots}
+
+We collect the elementary unit-circle inequalities used repeatedly below.
+
+\begin{lemma}[Unit-circle Lipschitz bound and root spacing]\label{lem:circle}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For all $\theta, \phi \in \R$, $\abs{e(\theta) - e(\phi)} \le 2\pi \abs{\theta - \phi} \le 8\abs{\theta - \phi}$.
+  \item For every integer $p \ge 1$ and every $z \in \C$ with $\abs{z} = 1$, there exists $j \in \N$ such that $\abs{z - \omega_p(j)} \le 8/p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), $\abs{e^{i\alpha} - e^{i\beta}} = \abs{e^{i(\alpha-\beta)} - 1} = 2\abs{\sin((\alpha-\beta)/2)} \le \abs{\alpha - \beta}$; taking $\alpha = 2\pi\theta$, $\beta = 2\pi\phi$ and noting $2\pi < 8$ gives (i). For (ii), write $z = e(\theta)$ with $\theta \in [0, 1)$, and set $j = \lfloor p\theta \rfloor \in \N$. Then $0 \le \theta - j/p < 1/p$, so (i) gives $\abs{z - \omega_p(j)} \le 8/p$.
+\end{proof}
+
+\begin{definition}[Good frequencies]\label{def:good}
+For an integer $M \ge 1$ and a finite subset $S \subseteq \N$, we say that $z \in \C$ is \emph{$(M, S)$-selected} (or simply \emph{good} when $M = qh$ and $S = J_q$) if there exists $j \in S$ such that
+\[
+  \abs{z - \omega_{2M}(j)} \le \frac{128}{M}.
+\]
+\end{definition}
+
+\begin{lemma}[Proximity of good frequencies to prime roots]\label{lem:selected-prime}
+Assume $q \ge 1$, $h = \abs{\cP_q} \ge 1$, and $M = qh$. If $z \in \C$ is $(M, J_q)$-selected, then there exist $p \in \cP_q$ and $a \in \N$ such that
+\[
+  \abs{z - \omega_p(a)} \le \frac{132}{M}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $z$ is $(M, J_q)$-selected, there exist $p \in \cP_q$ and $1 \le a \le q$ with $j = c(p, a) = \lfloor 2Ma/p \rfloor$ such that $\abs{z - \omega_{2M}(j)} \le 128/M$. By definition of the floor function,
+\[
+  0 \le \frac{a}{p} - \frac{j}{2M} < \frac{1}{2M}.
+\]
+Applying Lemma~\ref{lem:circle}(i) gives $\abs{\omega_{2M}(j) - \omega_p(a)} \le 8 \cdot \frac{1}{2M} = \frac{4}{M}$. The triangle inequality yields $\abs{z - \omega_p(a)} \le \frac{128}{M} + \frac{4}{M} = \frac{132}{M}$.
+\end{proof}
+
+\section{Fourth-power Dirichlet kernel and polynomial filter}\label{sec:filter}
+
+Throughout this section, let $M \ge 1$ be an integer. We say that a function $F \colon \C \to \C$ has \emph{positive frequencies bounded by $D$} (for $D \in \N$) if there exist complex coefficients $c_1, \dots, c_D \in \C$ such that
+\[
+  F(z) = \sum_{d=1}^{D} c_d z^d \qquad \text{for all } z \in \C.
+\]
+In particular, $F(0) = 0$.
+
+\subsection{Grid orthogonality and the fourth-power kernel}
+
+Define the Dirichlet polynomial $D_M(w) = \sum_{k=0}^{M-1} w^k$.
+
+\begin{lemma}[Grid Parseval identity and off-peak bound]\label{lem:dirichlet}
+Let $M \ge 1$ and $z \in \C$ with $\abs{z} = 1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item (Parseval on the $2M$-grid) $\displaystyle \sum_{j=0}^{2M-1} \abs{D_M(\omega_{2M}(j) z)}^2 = 2M^2$.
+  \item (Trivial bound) $\abs{D_M(w)} \le M$ for every $w \in \C$ with $\abs{w} = 1$.
+  \item (Off-peak bound) If $u \in \C$ satisfies $\abs{u} = 1$ and $\abs{\bar{z} - u} > 128/M$, then $\abs{D_M(uz)} \le 2M/128 = M/64$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), expand $\abs{D_M(w)}^2 = \sum_{a=0}^{M-1} \sum_{b=0}^{M-1} w^a \bar{w}^b$ at $w = \omega_{2M}(j) z$. Since $\abs{z} = 1$, we have $w^a \bar{w}^b = \omega_{2M}(j(a-b)) z^a \bar{z}^b$. As $0 \le a, b < M$, the difference $a - b$ satisfies $\abs{a - b} < M < 2M$, so $\omega_{2M}(a-b) = 1$ if and only if $a = b$. For $a \neq b$, the geometric sum $\sum_{j=0}^{2M-1} \omega_{2M}(a-b)^j = 0$; for $a = b$, the sum equals $2M$. Summing over $a \in \{0, \dots, M-1\}$ gives $M \cdot 2M = 2M^2$.
+
+Part~(ii) is the triangle inequality. For~(iii), note that $\abs{uz - 1} = \abs{z(u - \bar{z})} = \abs{\bar{z} - u} > 128/M > 0$. By the geometric series identity $(uz - 1) D_M(uz) = (uz)^M - 1$, we have
+\[
+  \abs{D_M(uz)} = \frac{\abs{(uz)^M - 1}}{\abs{uz - 1}} \le \frac{2}{128/M} = \frac{M}{64}. \qedhere
+\]
+\end{proof}
+
+Now consider the additive energy and upper-frequency part of $\abs{D_M(w)}^4$:
+\begin{align*}
+  C_M &= \abs{\{(a,b,c,d) \in \{0,\dots,M-1\}^4 : a + b = c + d\}},\\
+  T_M(w) &= \sum_{\substack{(a,b,c,d) \in \{0,\dots,M-1\}^4 \\ a + b > c + d}} w^{a+b-c-d}.
+\end{align*}
+
+\begin{lemma}[Fourth-power decomposition]\label{lem:peak}
+Let $M \ge 1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $T_M$ has positive frequencies bounded by $2M$, and $\abs{T_M(w)} \le M^4$ whenever $\abs{w} = 1$.
+  \item $C_M \ge M^3 / 2$.
+  \item For every $w \in \C$ with $\abs{w} = 1$, $\abs{D_M(w)}^4 = C_M + 2\Re T_M(w)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), whenever $0 \le a,b,c,d < M$ and $a+b > c+d$, we have $1 \le a+b-c-d \le 2M - 2 < 2M$. There are at most $M^4$ summands, each of modulus~$1$ when $\abs{w} = 1$, giving $\abs{T_M(w)} \le M^4$.
+
+For (ii), for each $s \in \{0, \dots, 2M-1\}$ let $r(s) = \abs{\{(a,b) \in \{0,\dots,M-1\}^2 : a+b = s\}}$. Then $\sum_{s=0}^{2M-1} r(s) = M^2$ and $\sum_{s=0}^{2M-1} r(s)^2 = C_M$. By Cauchy--Schwarz, $M^4 \le (2M) C_M$, so $C_M \ge M^3 / 2$.
+
+For (iii), expanding $\abs{D_M(w)}^4 = \abs{D_M(w)^2}^2$ on $\abs{w} = 1$ (where $\bar{w} = w^{-1}$) gives
+\[
+  \abs{D_M(w)}^4 = \sum_{a,b,c,d=0}^{M-1} w^{a+b} \bar{w}^{c+d}.
+\]
+Partitioning the index set $\{0,\dots,M-1\}^4$ into the three disjoint subsets where $a+b = c+d$, $a+b > c+d$, and $a+b < c+d$, the diagonal contributes $C_M$, the second subset contributes $T_M(w)$, and swapping $(a,b) \leftrightarrow (c,d)$ shows that the third subset contributes $\overline{T_M(w)}$. Since $T_M(w) + \overline{T_M(w)} = 2\Re T_M(w)$, part~(iii) follows.
+\end{proof}
+
+\subsection{The filter generator}
+
+For a nonempty subset $S \subseteq \{0, \dots, 2M-1\}$, define the generator
+\[
+  A_{M,S}(z) = \frac{2}{C_M \abs{S}} \sum_{j \in S} T_M(\omega_{2M}(j) z).
+\]
+
+\begin{proposition}[Generator bounds]\label{prop:generator}
+Let $M \ge 1$ and $S \subseteq \{0, \dots, 2M-1\}$ satisfy $M \le 257\,\abs{S}$. Then $A_{M,S}$ has positive frequencies bounded by $2M$, and for every $z \in \C$ with $\abs{z} = 1$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $\abs{A_{M,S}(z)} \le 4M$;
+  \item $\Re A_{M,S}(z) \le 1027$;
+  \item if $\bar{z}$ is not $(M, S)$-selected, then $\Re A_{M,S}(z) \le -1/2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since each $z \mapsto T_M(\omega_{2M}(j) z)$ has positive frequencies bounded by $2M$, so does $A_{M,S}$. Note that $M \le 257\abs{S}$ forces $\abs{S} \ge 1$, and combining with Lemma~\ref{lem:peak}(ii) yields
+\begin{equation}\label{eq:mass-lower}
+  M^4 = M^3 \cdot M \le 2 C_M \cdot 257\abs{S} = 514\, C_M \abs{S}.
+\end{equation}
+For (i), Lemma~\ref{lem:peak}(i) and~(ii) give
+\[
+  \abs{A_{M,S}(z)} \le \frac{2}{C_M \abs{S}} \cdot \abs{S} M^4 = \frac{2M^4}{C_M} \le 4M.
+\]
+For (ii) and (iii), Lemma~\ref{lem:peak}(iii) summed over $j \in S$ yields the exact identity
+\begin{equation}\label{eq:gen-id}
+  \bigl(1 + \Re A_{M,S}(z)\bigr) C_M \abs{S}
+  = \sum_{j \in S} \abs{D_M(\omega_{2M}(j) z)}^4.
+\end{equation}
+If $D \ge 0$ is any uniform upper bound such that $\abs{D_M(\omega_{2M}(j) z)} \le D$ for all $j \in S$, then factoring out two powers of $\abs{D_M}$, extending the sum from $S$ to $\{0, \dots, 2M-1\}$, and applying Lemma~\ref{lem:dirichlet}(i) gives
+\begin{equation}\label{eq:fourth-upper}
+  \sum_{j \in S} \abs{D_M(\omega_{2M}(j) z)}^4
+  \le D^2 \sum_{j=0}^{2M-1} \abs{D_M(\omega_{2M}(j) z)}^2
+  = 2 D^2 M^2.
+\end{equation}
+For (ii), Lemma~\ref{lem:dirichlet}(ii) allows $D = M$, so~\eqref{eq:gen-id}, \eqref{eq:fourth-upper}, and~\eqref{eq:mass-lower} give
+\[
+  \bigl(1 + \Re A_{M,S}(z)\bigr) C_M \abs{S} \le 2M^4 \le 1028\, C_M \abs{S},
+\]
+hence $\Re A_{M,S}(z) \le 1027$.
+
+For (iii), if $\bar{z}$ is not $(M, S)$-selected, then $\abs{\bar{z} - \omega_{2M}(j)} > 128/M$ for every $j \in S$. By Lemma~\ref{lem:dirichlet}(iii) we may take $D = M/64$ in~\eqref{eq:fourth-upper}, obtaining
+\[
+  \bigl(1 + \Re A_{M,S}(z)\bigr) C_M \abs{S}
+  \le 2\left(\frac{M}{64}\right)^2 M^2
+  = \frac{M^4}{2048}
+  \le \frac{514}{2048}\, C_M \abs{S}
+  \le \frac{1}{2}\, C_M \abs{S},
+\]
+which implies $\Re A_{M,S}(z) \le -1/2$.
+\end{proof}
+
+\subsection{The binomial filter}
+
+\begin{lemma}[Binomial exponential bound]\label{lem:binomial}
+Let $k \ge 1$ be an integer and $u \in \C$ satisfy $\abs{u}^2 \le k$. Then
+\[
+  \left\lvert \left(1 + \frac{u}{k}\right)^k \right\rvert \le \exp\!\left(\Re u + \frac{1}{2}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+For any $v \in \C$, expanding $\abs{1 + v}^2 = 1 + 2\Re v + \abs{v}^2$ and using $(\abs{1+v} - 1)^2 \ge 0$ gives
+\[
+  \abs{1 + v} \le \frac{1 + \abs{1+v}^2}{2} = 1 + \Re v + \frac{\abs{v}^2}{2} \le \exp\!\left(\Re v + \frac{\abs{v}^2}{2}\right).
+\]
+Applying this to $v = u/k$, raising to the $k$-th power, and using $\abs{u}^2 / (2k) \le 1/2$ yields the lemma.
+\end{proof}
+
+\begin{lemma}[Filter gain bounds]\label{lem:gain-bounds}
+For every integer $q \ge 16$,
+\[
+  \exp\!\left(32\log q \cdot 1027 + \frac{1}{2}\right) \le q^{33000}
+  \qquad \text{and} \qquad
+  \exp\!\left(32\log q \cdot \left(-\frac{1}{2}\right) + \frac{1}{2}\right) \le \frac{2}{q^{16}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $q \ge 16 > e$, we have $\log q \ge 1$, so $32 \cdot 1027 \log q + \frac{1}{2} = 32864\log q + \frac{1}{2} \le 33000\log q$; exponentiating yields the first bound. For the second, $\exp(1/2) = \sqrt{e} < 2$ (as $e < 4$), whence $\exp(-16\log q + 1/2) = e^{1/2} q^{-16} \le 2/q^{16}$.
+\end{proof}
+
+\section{Triangular lifting and spectral concentration}\label{sec:lift}
+
+We now show that any polynomial filter $H(z) = (1 + F(z))^k$ with $F(0) = 0$ induces an integer lift of an arbitrary real profile $f(0), \dots, f(n)$ whose Fourier expansion is supported almost entirely on the frequencies where $\abs{H(z)}$ is not tiny.
+
+\subsection{Discrete moments and unit lower-triangular inversion}
+
+For a function $G \colon \C \to \C$ and integers $N \ge 1$ and $t \in \N$, define the $t$-th discrete Fourier moment on the $N$-th roots of unity by
+\[
+  \mu_N(G, t) = \frac{1}{N} \sum_{j=0}^{N-1} G(\omega_N(j))\, \overline{\omega_N(j)}^{\,t}.
+\]
+
+\begin{lemma}[Exact triangular moment structure]\label{lem:moments}
+Let $D, k, n \in \N$, let $F \colon \C \to \C$ have positive frequencies bounded by $D$, and set $H(z) = (1 + F(z))^k$. Let $N \ge 1$ be an integer with $N > kD + n$. Then for every $0 \le s, t \le n$, writing $m_{t, s} = \mu_N(z \mapsto H(z) z^s, t)$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $m_{t, s} = 0$ whenever $s > t$;
+  \item $m_{t, t} = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Expanding $H(z) = (1 + F(z))^k$ by the binomial theorem, $H(z) = 1 + \sum_{d=1}^{kD} h_d z^d$ for some coefficients $h_d \in \C$ (since $F(z) = \sum_{r=1}^{D} c_r z^r$ has no constant term, every positive power $F(z)^j$ for $1 \le j \le k$ is supported on exponents in $\{1, \dots, kD\}$). Setting $h_0 = 1$, we have
+\[
+  m_{t, s} = \sum_{d=0}^{kD} h_d \cdot \frac{1}{N} \sum_{j=0}^{N-1} \omega_N(j(d + s - t)).
+\]
+For $0 \le d \le kD$ and $0 \le s, t \le n$, the exponent $d + s - t$ satisfies
+\[
+  -N < -n \le d + s - t \le kD + n < N.
+\]
+Hence $N \mid (d + s - t)$ if and only if $d + s = t$, and by discrete root orthogonality the inner average equals $1$ when $d + s = t$ and $0$ otherwise. When $s > t$, there is no $d \ge 0$ with $d + s = t$, so $m_{t,s} = 0$. When $s = t$, the unique solution is $d = 0$, giving $m_{t,t} = h_0 = 1$.
+\end{proof}
+
+\begin{lemma}[Triangular rounding recurrence]\label{lem:triangular}
+Let $n \in \N$, let $K \colon \{0,\dots,n\}^2 \to \R$ be unit lower triangular (i.e., $K(t, s) = 0$ for $s > t$ and $K(t, t) = 1$), and let $f \colon \{0,\dots,n\} \to \R$. Then there exist real numbers $e_0, \dots, e_n \in [-1, 1]$ and integers $r_0, \dots, r_n \in \Z$ such that
+\[
+  \sum_{s=0}^{n} K(t, s)\, e_s = f(t) + r_t \qquad \text{for every } 0 \le t \le n.
+\]
+\end{lemma}
+
+\begin{proof}
+Define $e_t$ and $r_t$ recursively for $t = 0, 1, \dots, n$: set $a_t = \sum_{s=0}^{t-1} K(t, s) e_s$, let $r_t = -\round(f(t) - a_t) \in \Z$ (where $\round(u) \in \Z$ satisfies $\abs{u - \round(u)} \le 1/2$), and set
+\[
+  e_t = f(t) - a_t + r_t.
+\]
+Nearest-integer rounding actually yields the stronger bound $\abs{e_t} = \abs{(f(t) - a_t) - \round(f(t) - a_t)} \le 1/2$, although only $\abs{e_t} \le 1$ is needed downstream and recorded in the statement. Since $K(t, s) = 0$ for $s > t$ and $K(t, t) = 1$, we have $\sum_{s=0}^n K(t, s) e_s = a_t + e_t = f(t) + r_t$ for every $0 \le t \le n$.
+\end{proof}
+
+\subsection{The filtered lift and spectral concentration}
+
+\begin{lemma}[Filtered lift with bad-frequency truncation]\label{lem:filtered-lift}
+Let $D, k \in \N$, let $F \colon \C \to \C$ have positive frequencies bounded by $D$, and set $H(z) = (1 + F(z))^k$. Suppose $G \subseteq \{z \in \C : \abs{z} = 1\}$ is a subset of the unit circle, and $U, \varepsilon \ge 0$ satisfy:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\abs{H(z)} \le U$ for all $z$ with $\abs{z} = 1$;
+  \item $\abs{H(z)} \le \varepsilon$ for all $z$ with $\abs{z} = 1$ and $\bar{z} \notin G$.
+\end{enumerate}
+Then for every $n \in \N$ and every $f \colon \{0,\dots,n\} \to \R$, there exist an integer $N \ge 1$, a subset $I \subseteq \{0,\dots,N-1\}$, and complex weights $(b_j)_{j \in I}$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $\overline{\omega_N(j)} \in G$ for every $j \in I$;
+  \item $\sum_{j \in I} \abs{b_j} \le (n+1) U$;
+  \item for every $0 \le t \le n$, there exists $r_t \in \Z$ with
+  \[
+    \left\lvert \Re\!\left(\sum_{j \in I} b_j\, \overline{\omega_N(j)}^{\,t}\right) - f(t) - r_t \right\rvert \le (n+1)\varepsilon.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $N = kD + n + 1 \ge 1$. Applying Lemma~\ref{lem:moments}, the real kernel $K(t, s) = \Re \mu_N(z \mapsto H(z) z^s, t)$ is unit lower triangular on $\{0,\dots,n\}^2$. Lemma~\ref{lem:triangular} therefore produces $e_0, \dots, e_n \in [-1, 1]$ and integers $r_0, \dots, r_n \in \Z$ such that
+\[
+  \Re\!\left(\frac{1}{N} \sum_{j=0}^{N-1} H(\omega_N(j)) \left(\sum_{s=0}^{n} e_s\, \omega_N(j)^s\right) \overline{\omega_N(j)}^{\,t}\right)
+  = \sum_{s=0}^{n} K(t, s)\, e_s = f(t) + r_t
+\]
+for every $0 \le t \le n$. For $0 \le j < N$, define
+\[
+  b_j = \frac{1}{N}\, H(\omega_N(j)) \sum_{s=0}^{n} e_s\, \omega_N(j)^s,
+\]
+and let $I = \{j \in \{0,\dots,N-1\} : \overline{\omega_N(j)} \in G\}$. Since $\abs{\sum_{s=0}^n e_s \omega_N(j)^s} \le \sum_{s=0}^n \abs{e_s} \le n+1$, hypothesis~(a) gives $\abs{b_j} \le \frac{n+1}{N} U$ for all $j$, whence $\sum_{j \in I} \abs{b_j} \le \abs{I}\frac{n+1}{N} U \le (n+1)U$. Similarly, for every $j \in \{0,\dots,N-1\} \setminus I$, hypothesis~(b) gives $\abs{b_j} \le \frac{n+1}{N} \varepsilon$. Subtracting the sum over $I$ from the full sum over $\{0,\dots,N-1\}$ yields, for every $0 \le t \le n$,
+\[
+  \left\lvert \Re\!\left(\sum_{j \in I} b_j\, \overline{\omega_N(j)}^{\,t}\right) - f(t) - r_t \right\rvert
+  = \left\lvert \Re\!\left(\sum_{j \notin I} b_j\, \overline{\omega_N(j)}^{\,t}\right) \right\rvert
+  \le \sum_{j \notin I} \abs{b_j} \le (n+1)\varepsilon. \qedhere
+\]
+\end{proof}
+
+Combining Proposition~\ref{prop:generator} with Lemmas~\ref{lem:marks-dense}, \ref{lem:binomial}, \ref{lem:gain-bounds}, and~\ref{lem:filtered-lift} produces our spectrally concentrated lift.
+
+\begin{theorem}[Spectrally concentrated integer lift]\label{thm:shaped}
+Let $q \ge 16$ be an integer with $h = \abs{\cP_q} \ge 132$, and put $M = qh$. Then for every $n \in \N$ and every $f \colon \{0,\dots,n\} \to \R$, there exist $N \ge 1$, a subset $I \subseteq \{0,\dots,N-1\}$, and complex weights $(b_j)_{j \in I}$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item every $\overline{\omega_N(j)}$ ($j \in I$) is $(M, J_q)$-selected;
+  \item $\sum_{j \in I} \abs{b_j} \le (n+1) q^{33000}$;
+  \item for every $0 \le t \le n$, there exists $r_t \in \Z$ satisfying
+  \[
+    \left\lvert \Re\!\left(\sum_{j \in I} b_j\, \overline{\omega_N(j)}^{\,t}\right) - f(t) - r_t \right\rvert
+    \le \frac{2(n+1)}{q^{16}}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:marks-dense}, $J_q \subseteq \{0, \dots, 2M-1\}$ and $M \le 257\abs{J_q}$. Set $\lambda = 32\log q > 0$, choose an integer $k > (4M\lambda)^2$ (so $k \ge 1$), and define $F(z) = (\lambda / k) A_{M, J_q}(z)$. By Proposition~\ref{prop:generator}, $F$ has positive frequencies bounded by $2M$, and for every $z$ with $\abs{z} = 1$ we have $\abs{\lambda A_{M, J_q}(z)}^2 \le (4M\lambda)^2 < k$. Applying Lemma~\ref{lem:binomial} to $u = \lambda A_{M, J_q}(z)$ gives
+\[
+  \abs{(1 + F(z))^k} \le \exp\!\left(\lambda \Re A_{M, J_q}(z) + \frac{1}{2}\right)
+  \qquad (\abs{z} = 1).
+\]
+By Proposition~\ref{prop:generator}(ii)--(iii) and Lemma~\ref{lem:gain-bounds}, $\abs{(1+F(z))^k} \le q^{33000}$ everywhere on $\abs{z} = 1$, and $\abs{(1+F(z))^k} \le 2/q^{16}$ whenever $\bar{z}$ is not $(M, J_q)$-selected. Applying Lemma~\ref{lem:filtered-lift} with $G = \{w : \abs{w}=1,\ w \text{ is } (M, J_q)\text{-selected}\}$, $U = q^{33000}$, and $\varepsilon = 2/q^{16}$ completes the proof.
+\end{proof}
+
+\section{Near-root coordinate rounding and atomic support bound}\label{sec:rounding}
+
+Each retained frequency $u = \overline{\omega_N(j)}$ in Theorem~\ref{thm:shaped} lies within $132/M$ of a $p$-th root of unity for some fixed prime $p \in \cP_q$. We now bound the norm loss when rounding a multiaffine form evaluated at $(u, \dots, u)$ to $p$-th roots of unity one coordinate at a time.
+
+\subsection{One-coordinate rounding}
+
+\begin{lemma}[Alignment identity]\label{lem:alignment}
+For any $a, b \in \C$, there exists $v_0 \in \C$ with $\abs{v_0} = 1$ such that for every $w \in \C$ with $\abs{w} = 1$,
+\[
+  \abs{a + bw}^2 = (\abs{a} + \abs{b})^2 - \abs{a}\abs{b}\,\abs{v_0 - w}^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Choose $v_0 \in \C$ with $\abs{v_0} = 1$ and $\abs{a\bar{b}}\,v_0 = a\bar{b}$ (if $a\bar{b} = 0$, any unit $v_0$ works). Then for $\abs{w} = 1$,
+\[
+  \abs{v_0 - w}^2 = 2 - 2\Re(v_0 \bar{w}),
+\]
+while
+\[
+  \abs{a + bw}^2 = \abs{a}^2 + \abs{b}^2 + 2\Re(a\bar{b}\bar{w})
+  = \abs{a}^2 + \abs{b}^2 + 2\abs{a}\abs{b}\Re(v_0 \bar{w})
+  = (\abs{a} + \abs{b})^2 - \abs{a}\abs{b}\,\abs{v_0 - w}^2. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Near-root rounding in one coordinate]\label{lem:round-one}
+Let $q, p, i \in \N$ and $M \in \R$ satisfy $q \ge 16$, $p > q$, and $M \ge 132q$. Suppose $u \in \C$ satisfies $\abs{u} = 1$ and $\abs{u - \omega_p(i)} \le 132/M$. Then for all $a, b \in \C$, there exists $j \in \N$ such that
+\[
+  \abs{a + bu} \le \left(1 + \frac{10000}{qM}\right) \abs{a + b\,\omega_p(j)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $D = 10000/(qM) > 0$. Let $v_0$ be as in Lemma~\ref{lem:alignment}, and by Lemma~\ref{lem:circle}(ii) pick $j \in \N$ such that $\abs{v_0 - \omega_p(j)} \le 8/p$.
+
+\emph{Case 1: $\abs{v_0 - \omega_p(j)} \le \abs{v_0 - u}$.} Then Lemma~\ref{lem:alignment} immediately gives $\abs{a + bu}^2 \le \abs{a + b\omega_p(j)}^2$, hence $\abs{a + bu} \le \abs{a + b\omega_p(j)} \le (1 + D)\abs{a + b\omega_p(j)}$.
+
+\emph{Case 2: $\abs{v_0 - u} < \abs{v_0 - \omega_p(j)}$.} Put $d = \abs{v_0 - u}$ and $e = \abs{v_0 - \omega_p(i)}$. By the Case~2 assumption, the choice of $j$, and $p > q$, we have $d < \abs{v_0 - \omega_p(j)} \le 8/p < 8/q$. By the triangle inequality and $M \ge 132q$,
+\[
+  e \le d + \abs{u - \omega_p(i)} \le d + \frac{132}{M} \le \frac{8}{q} + \frac{1}{q} = \frac{9}{q}.
+\]
+Because $q \ge 16$, we have $e \le 9/16 < 1$, so $e^2 \le 1$. Lemma~\ref{lem:alignment} therefore yields
+\[
+  \abs{a + b\omega_p(i)}^2 = (\abs{a} + \abs{b})^2 - \abs{a}\abs{b}\,e^2
+  \ge \abs{a}^2 + \abs{b}^2 + \abs{a}\abs{b}
+  \ge \abs{a}\abs{b}.
+\]
+Furthermore, $\abs{e - d} \le \abs{u - \omega_p(i)} \le 132/M$ and $e + d \le 9/q + 8/q = 17/q$, so
+\[
+  e^2 - d^2 = (e - d)(e + d) \le \frac{132}{M} \cdot \frac{17}{q} = \frac{2244}{qM} \le \frac{10000}{qM} = D.
+\]
+Using Lemma~\ref{lem:alignment} once more,
+\begin{align*}
+  \abs{a + bu}^2 &= \abs{a + b\omega_p(i)}^2 + \abs{a}\abs{b}\,(e^2 - d^2)\\
+  &\le \abs{a + b\omega_p(i)}^2 + D\,\abs{a}\abs{b}\\
+  &\le (1 + D)\,\abs{a + b\omega_p(i)}^2 \le (1 + D)^2\,\abs{a + b\omega_p(i)}^2.
+\end{align*}
+Taking square roots yields $\abs{a + bu} \le (1 + D)\abs{a + b\omega_p(i)}$.
+\end{proof}
+
+\subsection{Multiaffine rounding and prime-period atoms}
+
+\begin{definition}[Prime-period atom]\label{def:atom}
+For $n, q \in \N$, a function $\phi \colon \{0,1\}^n \to \R$ is a \emph{$q$-atom} if $\abs{\phi(x)} \le 1$ for all $x \in \{0,1\}^n$ and there exist a prime $p \in \cP_q$, nonnegative integer weights $a_1, \dots, a_n \in \N$, and a periodic table $\tau \colon \N \to \R$ satisfying $\tau(t + p) = \tau(t)$ for all $t \in \N$ (equivalently, $\tau(t) = b(t \bmod p)$ for some $b \colon \N \to \R$) such that
+\[
+  \phi(x) = \tau\!\left(\sum_{j=1}^{n} a_j x_j\right) \qquad \text{for every } x \in \{0,1\}^n.
+\]
+\end{definition}
+
+In particular, for any $p \in \cP_q$, $a_1, \dots, a_n \in \N$, and unit complex number $\xi$ ($\abs{\xi} = 1$), the character $\phi(x) = \Re(\xi\,\omega_p(\sum_{j=1}^n a_j x_j))$ is a $q$-atom (taking $\tau(t) = \Re(\xi\,\omega_p(t))$, which has period $p$ and satisfies $\abs{\tau(t)} \le 1$).
+
+\begin{lemma}[Multiaffine rounding to a single atom]\label{lem:round-atom}
+Let $q, p, i \in \N$ and $M \in \R$ satisfy $q \ge 16$, $p \in \cP_q$, and $M \ge 132q$. Suppose $u \in \C$ satisfies $\abs{u} = 1$ and $\abs{u - \omega_p(i)} \le 132/M$. Then for every $n \in \N$ and every real weight vector $v \colon \{0,1\}^n \to \R$, there exists a $q$-atom $\phi \colon \{0,1\}^n \to \R$ such that
+\[
+  \left\lvert \sum_{x \in \{0,1\}^n} v(x)\, u^{\abs{x}} \right\rvert
+  \le \left(1 + \frac{10000}{qM}\right)^n \sum_{x \in \{0,1\}^n} v(x)\, \phi(x).
+\]
+\end{lemma}
+
+\begin{proof}
+For any vector $w = (w_1, \dots, w_n) \in \C^n$, consider the multiaffine form
+\[
+  \Phi(w_1, \dots, w_n) = \sum_{x \in \{0,1\}^n} v(x) \prod_{j : x_j = 1} w_j.
+\]
+Notice that $\Phi(u, \dots, u) = \sum_{x \in \{0,1\}^n} v(x) u^{\abs{x}}$, and that for each coordinate $r \in \{1, \dots, n\}$, fixing all other coordinates renders $\Phi$ affine in $w_r$: $\Phi(w) = a + b w_r$ for complex numbers $a, b$ independent of $w_r$. Starting from $(u, \dots, u)$ and applying Lemma~\ref{lem:round-one} successively to coordinates $r = 1, 2, \dots, n$ produces indices $a_1, \dots, a_n \in \N$ such that
+\[
+  \abs{\Phi(u, \dots, u)} \le \left(1 + \frac{10000}{qM}\right)^n \abs{\Phi(\omega_p(a_1), \dots, \omega_p(a_n))}.
+\]
+Write $W = \Phi(\omega_p(a_1), \dots, \omega_p(a_n)) = \sum_{x \in \{0,1\}^n} v(x)\, \omega_p(\sum_{j=1}^n a_j x_j)$, and choose $\xi \in \C$ with $\abs{\xi} = 1$ such that $\xi W = \abs{W} \in \R$ (taking $\xi = \bar{W}/\abs{W}$ if $W \neq 0$, and $\xi = 1$ otherwise). Setting $\phi(x) = \Re(\xi\,\omega_p(\sum_{j=1}^n a_j x_j))$, we have that $\phi$ is a $q$-atom and
+\[
+  \abs{W} = \Re(\xi W) = \sum_{x \in \{0,1\}^n} v(x)\, \phi(x),
+\]
+since $v(x) \in \R$. This proves the lemma.
+\end{proof}
+
+\subsection{The linear-functional support bound}
+
+\begin{definition}[Atomic support]\label{def:supported}
+A function $h \colon \{0,1\}^n \to \R$ is \emph{$q$-supported} if for every real weight vector $v \colon \{0,1\}^n \to \R$ there exists a $q$-atom $\phi \colon \{0,1\}^n \to \R$ such that
+\[
+  \sum_{x \in \{0,1\}^n} v(x)\, h(x) \le \sum_{x \in \{0,1\}^n} v(x)\, \phi(x).
+\]
+\end{definition}
+
+Note that testing Definition~\ref{def:supported} against $v = \pm \mathbf{1}_{\{x_0\}}$ immediately implies $\abs{h(x_0)} \le 1$ for every $x_0 \in \{0,1\}^n$, since every $q$-atom satisfies $\abs{\phi(x_0)} \le 1$.
+
+\begin{proposition}[Atomic support bound for the shaped profile]\label{prop:supported-lift}
+Let $q \ge 16$ be an integer with $h = \abs{\cP_q} \ge 132$ and $q \le h\log q$. Let $0 \le n \le q^3$ and $f \colon \{0,\dots,n\} \to \R$, and set $B = q^{50000}$. Then there exists a function $g \colon \{0,1\}^n \to \R$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $x \mapsto g(x)/B$ is $q$-supported;
+  \item for every $x \in \{0,1\}^n$, there exists $r_x \in \Z$ satisfying
+  \[
+    \abs{g(x) - f(\abs{x}) - r_x} \le \frac{2(n+1)}{q^{16}}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Put $M = qh$. By Theorem~\ref{thm:shaped}, there exist $N \ge 1$, $I \subseteq \{0,\dots,N-1\}$, and weights $(b_j)_{j \in I}$ with $\sum_{j \in I} \abs{b_j} \le (n+1)q^{33000}$, every $u_j = \overline{\omega_N(j)}$ ($j \in I$) being $(M, J_q)$-selected, such that the function
+\[
+  g(x) = \Re\!\left(\sum_{j \in I} b_j\, u_j^{\abs{x}}\right)
+\]
+satisfies~(ii) for every $x \in \{0,1\}^n$ (taking $r_x$ to be the integer $r_{\abs{x}}$ from Theorem~\ref{thm:shaped}(iii)).
+
+It remains to verify~(i). First bound the cumulative rounding factor: since $1 + t \le e^t$, $n \le q^3$, $M = qh$, and $q \le h\log q$,
+\begin{equation}\label{eq:loss-power}
+  \left(1 + \frac{10000}{qM}\right)^n
+  \le \exp\!\left(\frac{10000 n}{q^2 h}\right)
+  \le \exp\!\left(\frac{10000 q}{h}\right)
+  \le \exp(10000 \log q) = q^{10000}.
+\end{equation}
+Also, $n \le q^3$ and $q \ge 16$ imply $n + 1 \le q^3 + q^3 = 2q^3 \le q^4$, so
+\begin{equation}\label{eq:mass-B}
+  (n + 1)\, q^{33000}\, q^{10000} \le q^4 \cdot q^{43000} = q^{43004} \le q^{50000} = B.
+\end{equation}
+
+Now fix any real weight vector $v \colon \{0,1\}^n \to \R$. For each $j \in I$, Lemma~\ref{lem:selected-prime} yields $p_j \in \cP_q$ and $i_j \in \N$ such that $\abs{u_j - \omega_{p_j}(i_j)} \le 132/M$. Since $M = qh \ge 132q$, Lemma~\ref{lem:round-atom} produces a $q$-atom $\phi_j$ such that
+\[
+  0 \le \left\lvert \sum_{x \in \{0,1\}^n} v(x)\, u_j^{\abs{x}} \right\rvert
+  \le \left(1 + \frac{10000}{qM}\right)^n \sum_{x \in \{0,1\}^n} v(x)\, \phi_j(x).
+\]
+In particular, $\sum_x v(x) \phi_j(x) \ge 0$ for every $j \in I$, so applying~\eqref{eq:loss-power} gives
+\[
+  \left\lvert \sum_{x \in \{0,1\}^n} v(x)\, u_j^{\abs{x}} \right\rvert
+  \le q^{10000} \sum_{x \in \{0,1\}^n} v(x)\, \phi_j(x).
+\]
+
+If $I = \emptyset$, then $g \equiv 0$; picking any prime $p \in \cP_q$ (as $h \ge 132 > 0$) and taking the identically zero $q$-atom $\phi \equiv 0$ (via $\tau \equiv 0$) gives $\sum_x v(x) (g(x)/B) = 0 = \sum_x v(x) \phi(x)$.
+
+If $I \neq \emptyset$, choose $j^* \in I$ maximizing $\sum_x v(x) \phi_j(x)$ over $j \in I$, and write $\phi = \phi_{j^*}$. Then $\sum_x v(x) \phi(x) \ge 0$, and therefore
+\begin{align*}
+  \sum_{x \in \{0,1\}^n} v(x)\, g(x)
+  &= \Re\!\left(\sum_{j \in I} b_j \sum_{x \in \{0,1\}^n} v(x)\, u_j^{\abs{x}}\right)\\
+  &\le \sum_{j \in I} \abs{b_j} \left\lvert \sum_{x \in \{0,1\}^n} v(x)\, u_j^{\abs{x}} \right\rvert\\
+  &\le \left(\sum_{j \in I} \abs{b_j}\right) q^{10000} \sum_{x \in \{0,1\}^n} v(x)\, \phi(x)\\
+  &\le (n+1) q^{33000} q^{10000} \sum_{x \in \{0,1\}^n} v(x)\, \phi(x)
+  \le B \sum_{x \in \{0,1\}^n} v(x)\, \phi(x),
+\end{align*}
+using~\eqref{eq:mass-B} in the final step. Dividing by $B > 0$ proves that $g/B$ is $q$-supported.
+\end{proof}
+
+\section{Greedy sparsification, prime-power tables, and proofs of the main theorems}\label{sec:greedy}
+
+\subsection{Prime-power polynomial conversion of period-\texorpdfstring{$p$}{p} tables}
+
+We first convert any scaled $q$-atom directly into a low-degree torus polynomial.
+
+\begin{lemma}[Prime-power table approximation]\label{lem:table-approx}
+Let $p$ be a prime, let $\ell \in \N$, and let $\tau \colon \N \to \R$ satisfy $\tau(t + p) = \tau(t)$ for all $t \in \N$. Then there exists a univariate real polynomial $Q \in \R[X]$ of degree at most $p\ell^2$ (in fact at most $(p-1)\ell^2$) such that for every $t \in \N$, there exists $r \in \Z$ with
+\[
+  \abs{Q(t) - \tau(t) - r} \le \frac{1}{p^\ell}.
+\]
+\end{lemma}
+
+\begin{proof}
+For each residue $a \in \{0, 1, \dots, p-1\}$, define the integer polynomial
+\[
+  R_a(X) = \Bigl(1 - \bigl((X - a)^{p-1}\bigr)^\ell\Bigr)^\ell \in \Z[X],
+\]
+which has degree $(p-1)\ell^2 \le p\ell^2$. We claim that for every $t \in \N$,
+\[
+  R_a(t) \equiv
+  \begin{cases}
+    1 \pmod{p^\ell} & \text{if } t \equiv a \pmod{p},\\
+    0 \pmod{p^\ell} & \text{if } t \not\equiv a \pmod{p}.
+  \end{cases}
+\]
+Indeed, for $\ell = 0$ the modulus is $p^0 = 1$ and both congruences hold trivially. For $\ell \ge 1$, if $p \mid (t - a)$, then $p^\ell \mid (t-a)^{(p-1)\ell}$ (since $p - 1 \ge 1$), so $1 - ((t-a)^{p-1})^\ell \equiv 1 \pmod{p^\ell}$; since $Y \equiv 1 \pmod{p^\ell}$ implies $Y^\ell \equiv 1 \pmod{p^\ell}$, we obtain $R_a(t) \equiv 1 \pmod{p^\ell}$. Conversely, if $p \nmid (t - a)$, then Fermat's little theorem gives $(t - a)^{p-1} \equiv 1 \pmod{p}$, whence $((t-a)^{p-1})^\ell \equiv 1 \pmod{p}$, so $p \mid (1 - ((t-a)^{p-1})^\ell)$; raising to the $\ell$-th power gives $p^\ell \mid R_a(t)$.
+
+For each $a \in \{0, \dots, p-1\}$, set $c_a = \round(p^\ell \tau(a)) \in \Z$, so $\abs{c_a / p^\ell - \tau(a)} \le \frac{1}{2p^\ell} \le \frac{1}{p^\ell}$. Define
+\[
+  Q(X) = \sum_{a=0}^{p-1} \frac{c_a}{p^\ell}\, R_a(X) \in \R[X].
+\]
+Then $\deg Q \le (p-1)\ell^2 \le p\ell^2$. Given any $t \in \N$, let $a_0 = t \bmod p \in \{0, \dots, p-1\}$, so $\tau(t) = \tau(a_0)$ by periodicity. By the congruence above, for $a \neq a_0$ we have $R_a(t)/p^\ell \in \Z$, while $(R_{a_0}(t) - 1)/p^\ell \in \Z$. Therefore
+\[
+  Q(t) - \frac{c_{a_0}}{p^\ell}
+  = c_{a_0} \frac{R_{a_0}(t) - 1}{p^\ell} + \sum_{\substack{0 \le a < p \\ a \neq a_0}} c_a \frac{R_a(t)}{p^\ell}
+  \in \Z.
+\]
+Setting $r$ equal to this integer gives $\abs{Q(t) - \tau(t) - r} = \abs{c_{a_0}/p^\ell - \tau(a_0)} \le 1/p^\ell$.
+\end{proof}
+
+\begin{corollary}[Torus approximation of a scaled atom]\label{cor:atom-approx}
+Let $n, q, \ell \in \N$ with $q \ge 1$, let $\phi \colon \{0,1\}^n \to \R$ be a $q$-atom, and let $c \in \R$. Then $x \mapsto c\,\phi(x)$ is $(1/q^\ell)$-approximable modulo~$1$ in degree at most $16q\ell^2$.
+\end{corollary}
+
+\begin{proof}
+Write $\phi(x) = \tau(\sum_{j=1}^n a_j x_j)$ with $p \in \cP_q$ and $\tau$ of period~$p$. Apply Lemma~\ref{lem:table-approx} to the period-$p$ table $c\,\tau$ to obtain $Q \in \R[X]$ of degree at most $p\ell^2 \le 16q\ell^2$, and substitute $P(x_1, \dots, x_n) = Q(\sum_{j=1}^n a_j x_j)$. Substituting a linear form preserves the total-degree bound $\deg P \le \deg Q \le 16q\ell^2$, and since $p > q$ we have $1/p^\ell \le 1/q^\ell$.
+\end{proof}
+
+\subsection{Exponential-weight greedy sparsification}
+
+Note that $\varepsilon$-approximability modulo~$1$ is subadditive in the target and error while preserving degree: if $F_1$ is $\varepsilon_1$-approximable in degree $d$ and $F_2$ is $\varepsilon_2$-approximable in degree $d$, then $F_1 + F_2$ is $(\varepsilon_1 + \varepsilon_2)$-approximable in degree $d$ (by adding both the polynomials and the integer lifts).
+
+\begin{proposition}[Greedy sparsification with integrated table rounding]\label{prop:greedy}
+Let $n, q, \ell, m \in \N$ with $q \ge 1$, let $h \colon \{0,1\}^n \to \R$ be $q$-supported, let $0 \le \eta \le 1/2$, and let $c \in \R$. Then there exists a residual function $S \colon \{0,1\}^n \to \R$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $\eta \abs{S(x)} \le n + 1 + 4m\eta^2$ for every $x \in \{0,1\}^n$;
+  \item the function $x \mapsto c\bigl(m h(x) - S(x)\bigr)$ is $(m/q^\ell)$-approximable modulo~$1$ in degree at most $16q\ell^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any function $S \colon \{0,1\}^n \to \R$, define the exponential potential
+\[
+  \Phi(S) = \sum_{x \in \{0,1\}^n} \bigl(e^{\eta S(x)} + e^{-\eta S(x)}\bigr).
+\]
+For every $t \in \R$ with $\abs{t} \le 1$, the Taylor series of $e^t$ satisfies
+\[
+  \abs{e^t - 1 - t} \le \sum_{r=2}^{\infty} \frac{\abs{t}^r}{r!}
+  \le t^2 \sum_{r=2}^{\infty} \frac{1}{r!} = (e - 2)t^2 \le t^2,
+\]
+so $e^t \le 1 + t + t^2$. Whenever $\abs{u} \le 2$ and $0 \le \eta \le 1/2$, we have $\abs{\eta u} \le 1$, so $e^{\eta u} \le 1 + \eta u + 4\eta^2$ and similarly $e^{-\eta u} \le 1 - \eta u + 4\eta^2$. For any $r \in \R$ and $\abs{u} \le 2$, using $1 + 4\eta^2 \le e^{4\eta^2}$, we obtain
+\begin{align*}
+  e^{\eta(r+u)} + e^{-\eta(r+u)}
+  &\le (1 + 4\eta^2)(e^{\eta r} + e^{-\eta r}) + \eta (e^{\eta r} - e^{-\eta r}) u\\
+  &\le e^{4\eta^2}(e^{\eta r} + e^{-\eta r}) + \eta (e^{\eta r} - e^{-\eta r}) u.
+\end{align*}
+
+We prove by induction on $j = 0, 1, \dots, m$ that there exists $S_j \colon \{0,1\}^n \to \R$ such that
+\[
+  \Phi(S_j) \le \exp(n + 1 + 4j\eta^2)
+\]
+and $x \mapsto c(j h(x) - S_j(x))$ is $(j/q^\ell)$-approximable modulo~$1$ in degree at most $16q\ell^2$.
+
+For $j = 0$, take $S_0 \equiv 0$. Since $2 \le e$, we have $\Phi(0) = 2^{n+1} \le e^{n+1}$, and the zero polynomial $0$-approximates $c(0 \cdot h - 0) \equiv 0$ in degree $0 \le 16q\ell^2$.
+
+For the inductive step from $j$ to $j+1$, define the signed weight vector $v(x) = e^{\eta S_j(x)} - e^{-\eta S_j(x)}$. Since $h$ is $q$-supported, there exists a $q$-atom $\phi$ such that
+\[
+  \sum_{x \in \{0,1\}^n} v(x)\bigl(h(x) - \phi(x)\bigr) \le 0.
+\]
+Set $S_{j+1}(x) = S_j(x) + (h(x) - \phi(x))$. Because $\abs{h(x)} \le 1$ (from Definition~\ref{def:supported}) and $\abs{\phi(x)} \le 1$, we have $\abs{h(x) - \phi(x)} \le 2$ for every $x$. Summing the pointwise inequality above over $x \in \{0,1\}^n$ yields
+\begin{align*}
+  \Phi(S_{j+1}) &\le e^{4\eta^2}\Phi(S_j) + \eta \sum_{x \in \{0,1\}^n} v(x)\bigl(h(x) - \phi(x)\bigr)\\
+  &\le e^{4\eta^2}\Phi(S_j) \le \exp\bigl(n + 1 + 4(j+1)\eta^2\bigr).
+\end{align*}
+Moreover, $c\bigl((j+1)h(x) - S_{j+1}(x)\bigr) = c\bigl(j h(x) - S_j(x)\bigr) + c\,\phi(x)$. Combining the inductive hypothesis with Corollary~\ref{cor:atom-approx} by subadditivity shows that $c((j+1)h - S_{j+1})$ is $((j+1)/q^\ell)$-approximable modulo~$1$ in degree at most $16q\ell^2$, completing the induction.
+
+Setting $S = S_m$, for every $x \in \{0,1\}^n$ we have
+\[
+  \exp(\eta\abs{S(x)}) \le e^{\eta S(x)} + e^{-\eta S(x)} \le \Phi(S) \le \exp(n + 1 + 4m\eta^2),
+\]
+whence $\eta\abs{S(x)} \le n + 1 + 4m\eta^2$, proving~(i) and~(ii).
+\end{proof}
+
+\subsection{Proofs of Theorems~\ref{thm:finite-scale} and~\ref{thm:cube-root} and Corollary~\ref{cor:refutation}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite-scale}]
+Let $q \ge 16$, $h = \abs{\cP_q} \ge 132$, $q \le h\log q$, $0 \le n \le q^3$, and $f \colon \{0,\dots,n\} \to \R$. Set the explicit parameters
+\[
+  B = q^{50000}, \qquad m = q^{120000}, \qquad \eta = \frac{1}{B q^5} = q^{-50005}, \qquad \ell = 120010.
+\]
+By Proposition~\ref{prop:supported-lift}, there exists $g \colon \{0,1\}^n \to \R$ such that $h_0 = g/B$ is $q$-supported and every $x \in \{0,1\}^n$ admits $r_x^{(1)} \in \Z$ with
+\begin{equation}\label{eq:err-trunc}
+  \abs{g(x) - f(\abs{x}) - r_x^{(1)}} \le \frac{2(n+1)}{q^{16}}.
+\end{equation}
+Since $0 < \eta = q^{-50005} \le 1/2$, Proposition~\ref{prop:greedy} applied to $h_0$ with $c = B/m$ produces $S \colon \{0,1\}^n \to \R$ and a real polynomial $P \in \R[x_1, \dots, x_n]$ of total degree at most $16q\ell^2 = 16q \cdot 120010^2$ such that:
+\begin{itemize}[leftmargin=1.5em]
+  \item $\eta\abs{S(x)} \le n + 1 + 4m\eta^2$ for every $x \in \{0,1\}^n$;
+  \item for every $x \in \{0,1\}^n$, noting $(B/m)(m h_0(x) - S(x)) = g(x) - (B/m) S(x)$, there exists $r_x^{(2)} \in \Z$ with
+  \begin{equation}\label{eq:err-table}
+    \left\lvert P(x) - \left(g(x) - \frac{B}{m} S(x)\right) - r_x^{(2)} \right\rvert \le \frac{m}{q^\ell} = \frac{1}{q^{10}}.
+  \end{equation}
+\end{itemize}
+Because $n \le q^3$ and $q \ge 16$, we have $n + 1 \le 2q^3 \le q^4$ and
+\[
+  m\eta^2 = \frac{q^{120000}}{(q^{50005})^2} = q^{19990} \ge q^4 \ge n + 1.
+\]
+Hence $\eta\abs{S(x)} \le 5m\eta^2$, and therefore
+\begin{equation}\label{eq:err-greedy}
+  \left\lvert \frac{B}{m} S(x) \right\rvert \le \frac{B}{m\eta} \cdot 5m\eta^2 = 5B\eta = \frac{5}{q^5}.
+\end{equation}
+Combining~\eqref{eq:err-trunc}, \eqref{eq:err-table}, and~\eqref{eq:err-greedy} via the triangle inequality with $r_x = r_x^{(1)} + r_x^{(2)} \in \Z$ yields, for every $x \in \{0,1\}^n$,
+\[
+  \abs{P(x) - f(\abs{x}) - r_x}
+  \le \frac{2(n+1)}{q^{16}} + \frac{5}{q^5} + \frac{1}{q^{10}}.
+\]
+Finally, since $n + 1 \le q^4$ and $q \ge 16$, we have
+\[
+  \frac{2(n+1)}{q^{16}} \le \frac{2}{q^{12}} \le \frac{2}{q^5}, \qquad
+  \frac{1}{q^{10}} \le \frac{1}{q^5},
+\]
+and $160 \le 256 = 16^2 \le q^2$, so
+\[
+  \frac{2(n+1)}{q^{16}} + \frac{5}{q^5} + \frac{1}{q^{10}}
+  \le \frac{8}{q^5} = \frac{160}{20 q^5} \le \frac{1}{20 q^3}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cube-root}]
+Set $K = 16 \cdot 120010^2$ and $C = 8 K^3$. By Lemma~\ref{lem:primes-large}, there exists $Q_0 \ge 16$ such that every integer $q \ge Q_0$ satisfies $q \ge 16$, $\abs{\cP_q} \ge 132$, and $q \le \abs{\cP_q}\log q$. Let $N_0 = Q_0^3 \ge 1$.
+
+Given any integer $n \ge N_0$ and any function $f \colon \{0,\dots,n\} \to \R$, set $q = \lceil n^{1/3} \rceil \in \N$. Then $q \ge n^{1/3} \ge Q_0$, so $q$ satisfies the hypotheses of Theorem~\ref{thm:finite-scale}, and $0 \le n \le q^3$. Moreover, since $n \ge 1$ we have $q < n^{1/3} + 1 \le 2 n^{1/3}$, whence $q^3 \le 8n$.
+
+Applying Theorem~\ref{thm:finite-scale} yields a real polynomial $P$ of total degree at most $d = K q$ such that $P$ approximates $x \mapsto f(\abs{x})$ modulo~$1$ within $1/(20q^3) \le 1/(20n)$. Since $d^3 = K^3 q^3 \le 8 K^3 n = C n$, the theorem follows.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:refutation}]
+Suppose for contradiction that there exist $c > 0$ and $N_1 \in \N$ such that for every $n \ge N_1$, every degree $d \in \N$ for which $f_{\mathrm{Maj}, n}$ is $(1/(20n))$-approximable modulo~$1$ satisfies $c\sqrt{n / \log n} \le d$. By Theorem~\ref{thm:cube-root} applied to $f(w) = \frac{1}{2}\mathbf{1}_{2w \ge n}$, for all $n \ge \max(N_0, N_1, 3)$ there exists $d \in \N$ with $d^3 \le Cn$ and $c\sqrt{n / \log n} \le d$. Raising the lower bound to the sixth power gives
+\[
+  c^6 \frac{n^3}{(\log n)^3} \le d^6 \le C^2 n^2,
+\]
+and hence $c^6 n \le C^2 (\log n)^3$ for all sufficiently large $n$. This contradicts $\lim_{n \to \infty} (\log n)^3 / n = 0$. Clearly the same contradiction arises whenever the conjectured lower bound holds along any unbounded sequence of input lengths $n$.
+\end{proof}
+
+\section{Formal verification in Lean 4}\label{sec:formalization}
+
+The main approximation theorems (Theorems~\ref{thm:cube-root} and~\ref{thm:finite-scale}), the refutation of BHLR Conjecture~5 (Corollary~\ref{cor:refutation}), and the intermediate estimates needed for their proofs have been formalized and machine-checked in Lean~4 using Mathlib~\texttt{v4.35.0} (toolchain \nolinkurl{leanprover/lean4:v4.35.0}, Mathlib commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+
+\subsection{Repository provenance and verification scope}
+
+All verified code resides in the public \texttt{truth-mines} repository at pinned commit
+\begin{center}
+\href{https://github.com/tomato414941/truth-mines/tree/e6641ccc3e637d44f30fc169b4317a42d70050f8}{\nolinkurl{https://github.com/tomato414941/truth-mines/tree/e6641ccc3e637d44f30fc169b4317a42d70050f8}},
+\end{center}
+comprising the 18-module package \nolinkurl{TruthMines/TorusShaping} (2,129 lines; Git tree SHA \nolinkurl{666063fcd8f84e25622021f1fb192050324546d2}) together with the single shared definition module \nolinkurl{TruthMines/TorusPolynomialBounds/Defs.lean} (471 lines; blob SHA \nolinkurl{4c894b1181d33de13276c87905d3f5069556b949}, within tree \nolinkurl{b41909e61b0e389565af18ca0afe06d763872d74}), which supplies the Boolean cube type \texttt{Cube} and Hamming weight \texttt{hammingWeight}. The complete transitive local import closure of \nolinkurl{TruthMines.TorusShaping.Main} consists of exactly these 19 Lean modules (2,600 lines total).
+
+\medskip\noindent\textbf{Scope boundary and correspondence notes.} The Lean development formally verifies the main theorems (\texttt{cubeRoot\_profiles}, \texttt{profiles\_at\_scale}, \texttt{not\_bhlrConjecture5}) and all intermediate bounds required for their proofs. Expository comparisons to external literature and remarks on open circuit-complexity problems in Section~\ref{sec:context} are not formalized. In addition, the prose exposition occasionally uses equivalent mathematical formulations or slightly sharper elementary estimates; the exact differences relative to the public Lean statements are as follows:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Main theorem quantification and constants.} \nolinkurl{Approximable} accepts any real $\varepsilon$; \nolinkurl{cubeRoot_profiles} existentially quantifies $C \in \N$ (constructing $8(16 \cdot 120010^2)^3$ as its internal witness, and choosing $q$ via \nolinkurl{Nat.find} rather than $\lceil n^{1/3}\rceil$) and quantifies over $f \colon \N \to \R$ (specializing to $f \colon \{0,\dots,n\} \to \R$ by arbitrary extension).
+  \item \emph{Positive-frequency predicate.} Instead of representing $F(z) = \sum_{d=1}^D c_d z^d$ globally on $\C$, Lean defines \nolinkurl{PositiveFreq} in \nolinkurl{Moments.lean} as a finite-grid annihilation property implied by the polynomial representation and sufficient for all moment identities; \nolinkurl{PositiveFreq.triangular} records the unnormalized sum with diagonal entry $N$, while division by $N$ and taking real parts occur in \nolinkurl{Triangular.lean}.
+  \item \emph{Intermediate statement details.} In \nolinkurl{Circle.lean}, \nolinkurl{wave_lip} exposes the Lipschitz constant~$8$ directly; in \nolinkurl{Lift.lean} and \nolinkurl{Filter.lean}, the positivity $N > 0$ and subset inclusion $I \subseteq \{0,\dots,N-1\}$ are established internally in the proofs of \nolinkurl{filtered_lift} and \nolinkurl{shaped} rather than exposed in their return types; in \nolinkurl{Rounding.lean}, \nolinkurl{round_atom} is stated for an arbitrary nonnegative one-coordinate loss factor $D$ and composed with \nolinkurl{round_one} in \nolinkurl{Support.lean}; \nolinkurl{supported_lift} returns the scaled function $h = g/B$ directly; and \nolinkurl{Tables.lean} proves \nolinkurl{table_approx} directly in the composed Boolean-cube form for $b(t \bmod p)$ with degree bound $p\ell^2$ (the univariate statement and sharper factor $(p-1)\ell^2$ in Lemma~\ref{lem:table-approx} are expository refinements).
+  \item \emph{Refutation proof.} The theorem \nolinkurl{not_bhlrConjecture5} proves $\neg\texttt{BHLRConjecture5}$ by specializing \nolinkurl{cubeRoot_profiles} to perfect cubes $n = t^3$. The sixth-power contradiction and the observation regarding unbounded subsequences in Corollary~\ref{cor:refutation} are elementary alternative deductions from Theorem~\ref{thm:cube-root}.
+\end{itemize}
+
+\subsection{Verification commands and axiom audit}
+
+From a clean checkout at commit \nolinkurl{e6641ccc3e637d44f30fc169b4317a42d70050f8}, the build and compiled axiom audit are reproduced by:
+\begin{verbatim}
+lake build TruthMines.TorusShaping.Main
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/TorusPolynomialBounds/Defs.lean \
+  TruthMines/TorusShaping/*.lean
+\end{verbatim}
+Explicit axiom inspection via \texttt{\#print axioms} is reproduced by:
+\begin{verbatim}
+lake env lean --stdin <<'EOF'
+import TruthMines.TorusShaping.Main
+#print axioms TruthMines.TorusShaping.cubeRoot_profiles
+#print axioms TruthMines.TorusShaping.not_bhlrConjecture5
+#print axioms TruthMines.TorusShaping.profiles_at_scale
+EOF
+\end{verbatim}
+Across all 19 compiled modules in the transitive closure, \nolinkurl{tools/verify_lean.py} \texttt{-{}-compiled -{}-require-compiled} passed with zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and zero external proof certificates, confirming 71 public theorem records (60 in \nolinkurl{TruthMines/TorusShaping} and 11 in \nolinkurl{TruthMines/TorusPolynomialBounds/Defs.lean}), each depending only on a subset of the three standard Lean~4 axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); specifically, 70 records (including all principal theorems) use all three standard axioms and \texttt{cell\_lt} uses \texttt{propext} and \texttt{Quot.sound}.
+
+\subsection{Theorem-to-declaration map}
+
+Table~\ref{tab:lean-map} maps the definitions, theorems, propositions, lemmas, and corollary in this paper to the corresponding Lean~4 modules and declarations in the \texttt{TruthMines.TorusShaping} namespace (subject to the correspondence notes above).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.23\linewidth}p{0.22\linewidth}p{0.50\linewidth}@{}}
+\toprule
+Paper result & Module file & Corresponding declaration(s) \\
+\midrule
+Definition~\ref{def:approx} & \nolinkurl{Defs.lean} & \nolinkurl{Approximable}, \nolinkurl{halfMajority}, \nolinkurl{BHLRConjecture5} \\
+Theorem~\ref{thm:cube-root} & \nolinkurl{Main.lean} & \nolinkurl{cubeRoot_profiles} \\
+Theorem~\ref{thm:finite-scale} & \nolinkurl{Finite.lean} & \nolinkurl{profiles_at_scale}, \nolinkurl{approximate_lift} \\
+Corollary~\ref{cor:refutation} & \nolinkurl{Main.lean} & \nolinkurl{not_bhlrConjecture5} \\
+Lemma~\ref{lem:primes-large} & \nolinkurl{PrimeScale.lean} & \nolinkurl{primes_large} \\
+Lemma~\ref{lem:marks-dense} & \nolinkurl{Cells.lean}, \nolinkurl{Energy.lean} & \nolinkurl{marks_subset}, \nolinkurl{marks_dense}, \nolinkurl{collisions_bound} \\
+Lemma~\ref{lem:circle} & \nolinkurl{Circle.lean} & \nolinkurl{wave_lip}, \nolinkurl{near_pt} \\
+Definition~\ref{def:good} & \nolinkurl{Peaks.lean} & \nolinkurl{selected} \\
+Lemma~\ref{lem:selected-prime} & \nolinkurl{Geometry.lean} & \nolinkurl{selected_prime} \\
+Lemma~\ref{lem:dirichlet} & \nolinkurl{Kernel.lean} & \nolinkurl{parseval_grid}, \nolinkurl{dirichlet_bound}, \nolinkurl{dirichlet_off} \\
+Lemma~\ref{lem:peak} & \nolinkurl{Kernel.lean} & \nolinkurl{peak_freq}, \nolinkurl{peak_norm}, \nolinkurl{center_lower}, \nolinkurl{peak_identity} \\
+Proposition~\ref{prop:generator} & \nolinkurl{Peaks.lean} & \nolinkurl{generator_freq}, \nolinkurl{generator_norm}, \nolinkurl{generator_re}, \newline \nolinkurl{generator_off} \\
+Lemmas~\ref{lem:binomial}--\ref{lem:gain-bounds} & \nolinkurl{Filter.lean} & \nolinkurl{binomial_norm} (internal helper \nolinkurl{gain_bounds}) \\
+Lemma~\ref{lem:moments} & \nolinkurl{Moments.lean}, \newline \nolinkurl{Triangular.lean} & \nolinkurl{PositiveFreq.triangular}, \nolinkurl{gain_inverts} \\
+Lemma~\ref{lem:triangular} & \nolinkurl{Triangular.lean} & \nolinkurl{triangular_round} \\
+Lemma~\ref{lem:filtered-lift} & \nolinkurl{Lift.lean} & \nolinkurl{filtered_lift} \\
+Theorem~\ref{thm:shaped} & \nolinkurl{Filter.lean} & \nolinkurl{shaped} \\
+Lemmas~\ref{lem:alignment}--\ref{lem:round-one} & \nolinkurl{Geometry.lean} & \nolinkurl{alignment}, \nolinkurl{round_one} \\
+Definition~\ref{def:atom} & \nolinkurl{Tables.lean} & \nolinkurl{Atom} \\
+Lemma~\ref{lem:round-atom} & \nolinkurl{Rounding.lean} & \nolinkurl{round_form}, \nolinkurl{round_atom} \\
+Definition~\ref{def:supported} & \nolinkurl{Support.lean} & \nolinkurl{Supported} \\
+Proposition~\ref{prop:supported-lift} & \nolinkurl{Support.lean} & \nolinkurl{loss_power}, \nolinkurl{supported_lift} \\
+Lemma~\ref{lem:table-approx}, Cor.~\ref{cor:atom-approx} & \nolinkurl{Tables.lean} & \nolinkurl{table_approx}, \nolinkurl{Atom.approx} \\
+Proposition~\ref{prop:greedy} & \nolinkurl{Greedy.lean} & \nolinkurl{Supported.bound}, \nolinkurl{Approximable.add}, \nolinkurl{Supported.greedy} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between definitions and results in this paper and Lean~4 declarations under \nolinkurl{TruthMines/TorusShaping/} (all in namespace \nolinkurl{TruthMines.TorusShaping}; \nolinkurl{gain_bounds} is an internal private helper not counted among the 71 public theorem records).}\label{tab:lean-map}
+\end{table}
+
+\FloatBarrier
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
