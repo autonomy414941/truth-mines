@@ -14,8 +14,8 @@ Let `X` be a real or complex Banach space, and let `G` be a bounded group of aut
   and C. Rosendal, *On isometry groups and maximal symmetry*, Duke Math. J. 162 (2013), 1771–1831.
 * The space `X` contains no copy of `c₀` if and only if each such group `G` acts nearly trivially
   provided that it is closed in the strong operator topology and that all its elements are
-  finite-rank perturbations of the identity. For reflexive spaces, Theorem 5.8 of the same paper
-  left a second case open.
+  finite-rank perturbations of the identity. For separable reflexive spaces, Theorem 5.8 of the same
+  paper left a second case open.
 * If `X` contains no copy of `c₀` and every isometry of `X` is the sum of a scalar and a finite-rank
   operator, then the isometry group acts nearly trivially.
 -/

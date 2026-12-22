@@ -57,10 +57,15 @@ isometries in $GL_f(X)$. Near triviality is their Definition 3.6.
    if $X_1\ne0$, then $X_1$ has a complemented subspace with a Schauder basis.
    Section 8.3 says: "to prove Conjecture 8.1, one is tempted to eliminate the
    second option in Theorem 5.8", and calls Problem 8.10 an intermediate step
-   for this. Corollary (a) eliminates it: $G$ always acts nearly trivially, so
-   all orbits are relatively compact and $X_1=0$. The same holds for the
-   alternative in their Corollary 4.15. By Theorem 2, the property of $X$ that
-   matters is the absence of $c_0$.
+   for this. By Corollary (a) the group $G$ always acts nearly trivially, so all
+   orbits are relatively compact, and the case $X_1\ne0$ does not occur. By
+   Theorem 2, the property of $X$ that matters is the absence of $c_0$.
+
+   Their Corollary 4.15 has the same hypotheses and concludes that $G$ acts
+   nearly trivially or that $X$ has a complemented subspace with a Schauder
+   basis. The first conclusion therefore always holds. The second one is a
+   property of $X$ alone. It can hold at the same time, and nothing is said about
+   it here.
 3. **From single isometries to the isometry group.** The introduction says: "The
    main problem is then to investigate when we can proceed from single
    isometries acting nearly trivially to an understanding of the global structure
@@ -90,6 +95,15 @@ formalized here.
   not depend on the number of generators.
 - They also proved that $G$ acts nearly trivially if $X^*$ is separable, $G$ is
   SOT-closed, and all $G$-orbits are relatively compact (Theorem 3.10).
+- For separable reflexive $X$ and bounded $G\leqslant GL_f(X)$ that need not be
+  SOT-closed, they proved that $G$ acts nearly trivially or $X$ has a
+  complemented subspace with a finite-dimensional decomposition (Theorem 4.16).
+  For $G=\mathrm{Isom}_f(X)$ this is Proposition 2.9 in the survey of Cabello
+  Sánchez, Ferenczi and Randrianantoanina,
+  [*On Mazur rotations problem and its multidimensional versions*](https://arxiv.org/abs/2012.08344).
+  Without closedness near triviality can fail: $\mathrm{Isom}_f(\ell_2)$ contains
+  the sign changes of finitely many coordinates. So the theorems here do not
+  sharpen that dichotomy.
 - The package
   [DiscreteGroupsOfFiniteRankPerturbations](../DiscreteGroupsOfFiniteRankPerturbations)
   proves that $X$ contains $c_0$ if and only if $GL_f(X)$ has an infinite bounded
