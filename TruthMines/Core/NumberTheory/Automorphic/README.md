@@ -118,8 +118,9 @@ Artin-reciprocity base-change kernel isomorphism
 (agreeing with `CFT.Descent.ann χ` when `L = χ.H`,
 `heckeBaseChangeKer_eq_descentAnn`), exact cardinality
 `card_heckeBaseChangeKer` (`Nat.card (Abelianization Gal(L/F))` for arbitrary
-finite Galois extensions, and `Module.finrank F L` when abelian), general
-unramifiedness `unramified_of_mem_heckeBaseChangeKer`, the all-rank
+finite Galois extensions, and `Module.finrank F L` when abelian),
+unramifiedness at base places unramified in `L / F`
+(`unramified_of_mem_heckeBaseChangeKer`), the all-rank
 principal-series global base-change fiber equivalences for finite-order Hecke
 character families (`Fin n → CFT.Hecke F`)
 `finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff` and

@@ -41,7 +41,9 @@ induction), this module extends `Automorphic.SatakeParameter` and
    (`Local.FrobeniusDensity`), and compact-group Artin character pairing (`Artin.pairing`,
    `CFT.Char.pair_toArtin`), equality of induced Satake parameters above all but finitely many
    rational primes (`∀ᶠ p : Nat.Primes in cofinite`) holds if and only if
-   `∃ σ : Gal(L/F), ψ₂ = ψ₁.baseChange σ.toRingHom` (`induceUnramifiedHecke_eventually_eq_iff`).
+   `∃ σ : Gal(L/F), ψ₂ = ψ₁.baseChange σ.toRingHom` (`induceUnramifiedHecke_eventually_eq_iff`),
+   via the shared degree-one Frobenius-density permutation theorem
+   `exists_perm_hecke_eq_of_eventually_degree_one_euler_sum_eq`.
 
 **Scope boundary.** Automorphic induction and its `Gal(L/F)`-orbit fiber are formalized here at the
 level of local unramified `SatakeParameter` families induced from finite-order `Arith.CFT.Hecke`

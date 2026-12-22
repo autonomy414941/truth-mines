@@ -683,7 +683,10 @@ finite-order Hecke characters `ψ, φ : Fin n → CFT.Hecke F`, the base-changed
 Satake parameters of `⨁_j ψ_j` and `⨁_j φ_j` over `L` (`SatakeParameter.baseChange`) agree above
 all but finitely many rational primes (`∀ᶠ p : Nat.Primes in cofinite`) if and only if there exist
 a global Weyl permutation `π : Equiv.Perm (Fin n)` and kernel characters
-`χ : Fin n → heckeBaseChangeKer e` such that `φ j = (χ j).1 * ψ (π j)` for all `j : Fin n`. -/
+`χ : Fin n → heckeBaseChangeKer e` such that `φ j = (χ j).1 * ψ (π j)` for all `j : Fin n`
+(characterizing the base-change fiber among finite-order Hecke principal-series tuples over `F`;
+for non-cyclic `L / F`, non-principal-series representations such as higher-dimensional irreducible
+Artin representations can share the same base change over `L`). -/
 theorem finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (e : F ≤ L) {n : ℕ} (ψ φ : Fin n → CFT.Hecke F) :
