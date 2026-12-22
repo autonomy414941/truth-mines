@@ -525,11 +525,6 @@ private theorem dvr_exists_lift_div_of_residue_ne_zero (a₀ b₀ : R)
   · apply eq_div_of_mul_eq hb
     rw [← map_mul, hmul_R]
 
-private theorem dvr_val_poly_le_one {W_loc : WeierstrassCurve K}
-    [WeierstrassCurve.IsIntegral R W_loc] (x₀ : R) :
-    valuation K (IsDiscreteValuationRing.maximalIdeal R) (algebraMap R K x₀) ≤ 1 :=
-  valuation_le_one (IsDiscreteValuationRing.maximalIdeal R) x₀
-
 /-- On an `R`-integral Weierstrass curve `W_loc`, any affine point `(x, y)` whose `x`-coordinate
 lies in `R` also has its `y`-coordinate in `R`. -/
 theorem exists_integral_y_of_integral_x {W_loc : WeierstrassCurve K}
@@ -649,22 +644,6 @@ theorem formal_point_val_y_sq_eq_x_cube {W_loc : WeierstrassCurve K}
         y ^ 2 + (W_loc.a₁ * x + W_loc.a₃) * y := by ring
     rw [hrew, val_add_eq_left_of_lt v hlhs_tail, v.map_pow]
   rw [← hlhs_val, heq', hrhs_val]
-
-private theorem reduction_equation_of_lifts {W_loc : WeierstrassCurve K}
-    [WeierstrassCurve.IsMinimal R W_loc] {x y : K}
-    (heq : W_loc.toAffine.Equation x y) {x₀ y₀ : R}
-    (hx₀ : algebraMap R K x₀ = x) (hy₀ : algebraMap R K y₀ = y) :
-    (W_loc.reduction R).toAffine.Equation
-      (IsLocalRing.residue R x₀) (IsLocalRing.residue R y₀) := by
-  have heq_R : (W_loc.integralModel R).toAffine.Equation x₀ y₀ := by
-    rw [WeierstrassCurve.Affine.equation_iff]
-    apply IsFractionRing.injective R K
-    simp only [map_add, map_mul, map_pow, hx₀, hy₀,
-      integralModel_a₁_eq R W_loc, integralModel_a₂_eq R W_loc,
-      integralModel_a₃_eq R W_loc, integralModel_a₄_eq R W_loc,
-      integralModel_a₆_eq R W_loc]
-    exact (W_loc.toAffine.equation_iff x y).mp heq
-  exact heq_R.map (IsLocalRing.residue R)
 
 private theorem unified_slope_of_Y_ne_negY {F : Type*} [Field F] [DecidableEq F]
     (W : WeierstrassCurve F) {x₁ x₂ y₁ y₂ : F}
@@ -1310,28 +1289,6 @@ theorem mem_nonsingularReductionSubgroup_iff (W_loc : WeierstrassCurve K)
     [WeierstrassCurve.IsMinimal R W_loc] (P : W_loc.toAffine.Point) :
     P ∈ nonsingularReductionSubgroup R W_loc ↔ P ∈ nonsingularReductionSet R W_loc := by
   rw [← SetLike.mem_coe, nonsingularReductionSubgroup_coe]
-
-theorem nonsingularReductionFun_add {W_loc : WeierstrassCurve K}
-    [WeierstrassCurve.IsMinimal R W_loc]
-    {P₁ P₂ : W_loc.toAffine.Point}
-    (hP₁ : P₁ ∈ nonsingularReductionSet R W_loc)
-    (hP₂ : P₂ ∈ nonsingularReductionSet R W_loc) :
-    nonsingularReductionFun R W_loc (P₁ + P₂) =
-      nonsingularReductionFun R W_loc P₁ + nonsingularReductionFun R W_loc P₂ :=
-  (add_mem_nonsingularReductionSet_and_map_add R hP₁ hP₂).2
-
-/-- **Smooth-Locus Reduction Homomorphism `W_{loc, 0}(K) →+ W̃_ns(k)`**:
-Reduction modulo the maximal ideal of `R` defines an additive group homomorphism from
-`nonsingularReductionSubgroup R W_loc` to `(W_loc.reduction R).toAffine.Point`. -/
-def nonsingularReductionHom (W_loc : WeierstrassCurve K)
-    [WeierstrassCurve.IsMinimal R W_loc] :
-    nonsingularReductionSubgroup R W_loc →+ (W_loc.reduction R).toAffine.Point where
-  toFun P := nonsingularReductionFun R W_loc P.1
-  map_zero' := rfl
-  map_add' P₁ P₂ :=
-    nonsingularReductionFun_add R
-      ((mem_nonsingularReductionSubgroup_iff R W_loc P₁.1).mp P₁.2)
-      ((mem_nonsingularReductionSubgroup_iff R W_loc P₂.1).mp P₂.2)
 
 end LocalNonsingularReductionSubgroup
 

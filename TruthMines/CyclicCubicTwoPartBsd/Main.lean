@@ -7,13 +7,14 @@ public import TruthMines.CyclicCubicTwoPartBsd.NumberFieldTamagawaAndTorsion
 public import TruthMines.CyclicCubicTwoPartBsd.X024ModularSymbolsAndTwistDichotomy
 
 /-!
-# Cubic/Sextic Twist Central `L`-Value Mod-`2` Dichotomy, `2`-Descent / Class-Number Parity Equivalence, and `2`-Part Strong BSD Over Totally Real Cyclic Cubic Fields
+# Cubic/Sextic Twist Central `L`-Value Mod-`2` Dichotomy, `2`-Descent / Class-Number Parity Equivalence, and `2`-Adic BSD Leading-Term Valuation Over Totally Real Cyclic Cubic Fields
 
-Establishes four unconditional theorems on entire Hasse–Weil `L`-continuations, central `L`-value
-mod-`2` factorizations, bidirectional `2`-descent / class-number parity equivalences on
-`ContinuousCohomology.tateShafarevich`, and the Weak and `2`-part Strong Birch–Swinnerton-Dyer
-conjectures over prime-conductor totally real cyclic cubic number fields
-`CyclicCubicField p ⊂ ℚ(ζ_p)^+` (`p` prime, `p ≡ 1 (mod 3)`):
+Establishes four theorems on entire Hasse–Weil `L`-continuations, central `L`-value mod-`2`
+factorizations, bidirectional `2`-descent / class-number parity equivalences on
+`ContinuousCohomology.tateShafarevich`, `2`-adic BSD leading-coefficient valuation identities, and
+conditional / finitely instantiated `2`-part Strong Birch–Swinnerton-Dyer formulas over
+prime-conductor totally real cyclic cubic number fields `CyclicCubicField p ⊂ ℚ(ζ_p)^+`
+(`p` prime, `p ≡ 1 (mod 3)`):
 
 1. **`x024_cubicTwist_entireL_and_analyticNat`**:
    Directly from the explicit weight-`2` level-`24` theta-block cusp form `x024CuspForm ∈ S₂(Γ₀(24))`
@@ -47,23 +48,29 @@ conjectures over prime-conductor totally real cyclic cubic number fields
      while for every prime `q ≠ p` (`q % 24 = 5`) inert in `K_p`, `E_{p, q}` has
      `(numberFieldGlobalTamagawa E_{p, q}, numberFieldTorsionCard E_{p, q}) = (16, 4)` and satisfies
      `¬ (2 ∣ NumberField.classNumber K_p) ↔ ((∀ P, IsOfFinAddOrder P) ∧ Subsingleton (numberFieldShaPrimary E_{p, q} 2))`;
-   - When `¬ (2 ∣ NumberField.classNumber K_p)` and `¬ (2 ∣ x024CyclicCubicFactor p hp3)`, `E_p`
-     explicitly has Mordell–Weil rank `0` (`IsNumberFieldMordellWeilBasisModTorsion E_p (emptyMordellWeilBasis E_p)`),
-     `Subsingleton (numberFieldShaPrimary E_p 2)`, and unconditionally satisfies both
-     `NumberFieldWeakBsdFor E_p` and `NumberFieldStrongBsdAtPrimeFor E_p 2`; moreover, every inert
-     prime `q ≠ p` (`q % 24 = 5`) gives `E_{p, q}` with explicit Mordell–Weil rank `0`
-     (`IsNumberFieldMordellWeilBasisModTorsion E_{p, q} (emptyMordellWeilBasis E_{p, q})`),
-     `Subsingleton (numberFieldShaPrimary E_{p, q} 2)`, `NumberFieldWeakBsdFor E_{p, q}`,
-     `2`-adic leading-coefficient valuation equality `padicValRat 2 (M_q · N_{p, q}) = padicValRat 2 ((#Ш[2^∞] · Tam) / (#E_tors)²)`,
-     and `0 < x024TwistRatFactor q → NumberFieldStrongBsdAtPrimeFor E_{p, q} 2`.
+   - Under the explicit parity hypotheses `¬ (2 ∣ NumberField.classNumber K_p)` and
+     `¬ (2 ∣ x024CyclicCubicFactor p hp3)` (in addition to `2, 3` inert in `K_p`), `E_p` has
+     explicit Mordell–Weil rank `0`
+     (`IsNumberFieldMordellWeilBasisModTorsion E_p (emptyMordellWeilBasis E_p)`),
+     `Subsingleton (numberFieldShaPrimary E_p 2)`, `NumberFieldWeakBsdFor E_p`, and
+     `NumberFieldStrongBsdAtPrimeFor E_p 2`; moreover, every inert prime `q ≠ p` (`q % 24 = 5`)
+     gives `E_{p, q}` with explicit Mordell–Weil rank `0`,
+     `Subsingleton (numberFieldShaPrimary E_{p, q} 2)`, `NumberFieldWeakBsdFor E_{p, q}`, exact
+     `2`-adic leading-coefficient valuation equality
+     `padicValRat 2 (M_q · N_{p, q}) = padicValRat 2 ((#Ш[2^∞] · Tam) / (#E_tors)²)`, and
+     positivity-conditioned `0 < x024TwistRatFactor q → NumberFieldStrongBsdAtPrimeFor E_{p, q} 2`.
 4. **`infinite_nonIsomorphic_nonCm_bsd_over_cyclicCubic`**:
-   Establishes infinitude, non-integrality of `j = 35152 / 9` (non-CM), explicit rank `0`,
-   `Subsingleton (numberFieldShaPrimary · 2)`, `NumberFieldWeakBsdFor`, `padicValRat 2` equality,
-   `0 < x024TwistRatFactor q → NumberFieldStrongBsdAtPrimeFor · 2`, and pairwise `K_p`-non-isomorphism
-   across `S_p = {q | q.Prime ∧ q ≠ p ∧ q % 24 = 5 ∧ IsInertPrimeInNumberField K_p q}`, together
-   with complete hypothesis-free unconditional instantiation over `CyclicCubicField 7`,
-   `CyclicCubicField 13`, and `CyclicCubicField 19` (`[K_p : ℚ] = 3`, `h(K_p) = 1`, `2, 3` inert,
-   `(N_7, N_{13}, N_{19}) = (1, 1, 9)`, and `q ∈ S_p ∩ {5, 29, 53, 101}` where `M_q ∈ {1, 9} > 0`).
+   Under `2, 3` inert in `K_p`, `¬ (2 ∣ NumberField.classNumber K_p)`, and
+   `¬ (2 ∣ x024CyclicCubicFactor p hp3)`, establishes infinitude, non-integrality of
+   `j = 35152 / 9` (non-CM), explicit rank `0`, `Subsingleton (numberFieldShaPrimary · 2)`,
+   `NumberFieldWeakBsdFor`, exact `padicValRat 2` leading-coefficient valuation equality,
+   positivity-conditioned `0 < x024TwistRatFactor q → NumberFieldStrongBsdAtPrimeFor · 2`, and
+   pairwise `K_p`-non-isomorphism across
+   `S_p = {q | q.Prime ∧ q ≠ p ∧ q % 24 = 5 ∧ IsInertPrimeInNumberField K_p q}`, together with
+   complete hypothesis-free `NumberFieldStrongBsdAtPrimeFor · 2` on the finite explicit family of
+   `3` untwisted base curves (`p ∈ {7, 13, 19}`, where `[K_p : ℚ] = 3`, `h(K_p) = 1`, `2, 3` inert,
+   `(N_7, N_{13}, N_{19}) = (1, 1, 9)`) and the `9` inert twisted pairs `(p, q)` with
+   `p ∈ {7, 13, 19}` and `q ∈ S_p ∩ {5, 29, 53, 101}` (`M_q ∈ {1, 9} > 0`, `12` curves in total).
 -/
 
 @[expose] public section
@@ -205,8 +212,8 @@ private theorem padicValRat_two_mul_of_odd {M : ℤ} {N : ℕ}
   rw [padicValRat.mul (Int.cast_ne_zero.mpr hM_ne) (Nat.cast_ne_zero.mpr hN_ne),
     hvalM, padicValRat.of_nat, padicValNat.eq_zero_of_not_dvd hN_odd, Nat.cast_zero, add_zero]
 
-/-- **Main Theorem 3 (Bidirectional `2`-Descent / Class-Number Parity Equivalence, Explicit Rank
-Zero, and Unconditional Weak & `2`-Part Strong BSD Over `CyclicCubicField p`)**:
+/-- **Main Theorem 3 (Bidirectional `2`-Descent / Class-Number Parity Equivalence and
+Parity- and Sign-Conditioned `2`-Part Strong BSD Over `CyclicCubicField p` When `2, 3` Are Inert)**:
 For every prime `p` with `p % 3 = 1` such that `2` and `3` are inert in `K_p = CyclicCubicField p`:
 1. **Bidirectional `2`-descent / class-number parity equivalence & exact Tamagawa/torsion invariants**:
    - `E_p := x024Curve.baseChange K_p` has `numberFieldGlobalTamagawa E_p = 8`,
@@ -220,8 +227,8 @@ For every prime `p` with `p % 3 = 1` such that `2` and `3` are inert in `K_p = C
    Whenever `¬ (2 ∣ NumberField.classNumber K_p)` and `¬ (2 ∣ x024CyclicCubicFactor p hp3)`:
    - `E_p` has explicit rank `0` (`(∀ P, IsOfFinAddOrder P)` and
      `IsNumberFieldMordellWeilBasisModTorsion E_p (emptyMordellWeilBasis E_p)`),
-     `Subsingleton (numberFieldShaPrimary E_p 2)`, and unconditionally satisfies both
-     `NumberFieldWeakBsdFor E_p` and `NumberFieldStrongBsdAtPrimeFor E_p 2`;
+     `Subsingleton (numberFieldShaPrimary E_p 2)`, `NumberFieldWeakBsdFor E_p`, and
+     `NumberFieldStrongBsdAtPrimeFor E_p 2`;
    - For every prime `q ≠ p` with `q % 24 = 5` inert in `K_p`, `E_{p, q}` has explicit rank `0`
      (`(∀ P, IsOfFinAddOrder P)` and
      `IsNumberFieldMordellWeilBasisModTorsion E_{p, q} (emptyMordellWeilBasis E_{p, q})`),
@@ -391,8 +398,9 @@ theorem cyclicCubic_twoDescent_classNumber_equiv_and_twoPartStrongBsd
         (fun Q ↦ by convert hEpq_rk0 Q),
       hEpq_sha, hEpq_weak, hEpq_padic, fun hM_pos ↦ hEpq_strong_fn hEpq_padic ?_⟩
     exact mul_pos (Int.cast_pos.mpr hM_pos) (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hNpq_ne))
-/-- **Main Theorem 4 (Infinite Pairwise-Non-Isomorphic Non-CM Twist Family Over Totally Real
-Cyclic Cubic Fields and Unconditional Realization Over `K_7, K_{13}, K_{19}`)**:
+/-- **Main Theorem 4 (Infinite Pairwise-Non-Isomorphic Non-CM Twist Family With Exact `2`-Adic
+Valuation Over `CyclicCubicField p`, and Finite Hypothesis-Free `2`-Part Strong BSD Realizations
+Over `K_7, K_{13}, K_{19}`)**:
 1. For every prime `p` (`p % 3 = 1`) with `2, 3` inert in `K_p = CyclicCubicField p`,
    `¬ (2 ∣ NumberField.classNumber K_p)`, and `¬ (2 ∣ x024CyclicCubicFactor p hp3)`, the set
    `S_p = {q : ℕ | q.Prime ∧ q ≠ p ∧ q % 24 = 5 ∧ IsInertPrimeInNumberField K_p q}` is infinite;

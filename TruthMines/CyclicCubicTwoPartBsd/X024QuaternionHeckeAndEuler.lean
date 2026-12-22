@@ -1043,10 +1043,6 @@ theorem intCast_coords (m : ℤ) :
       · change (zsmul (-(k : ℤ)) one).y2 - one.y2 = (zsmul (-(k : ℤ) - 1) one).y2; dsimp [zsmul, one]; ring
   rw [heq]; dsimp [zsmul, one]; refine ⟨by ring, by ring, by ring, by ring⟩
 
-theorem intCast_eq_zsmul_one (m : ℤ) : (m : QuatMax) = zsmul m 1 := by
-  have hc := intCast_coords m
-  ext <;> simp [hc, zsmul, mul_comm]
-
 theorem intCast_mul (m : ℤ) (z : QuatMax) : (m : QuatMax) * z = zsmul m z := by
   have h := two_mul_coords (m : QuatMax) z
   have hc := intCast_coords m
@@ -1120,9 +1116,6 @@ theorem mul_conj_self (z : QuatMax) : z * z.conj = (qnorm z : QuatMax) := by
   · rw [h.2.1, hc.2.1]; dsimp [rawM2, conj]; ring
   · rw [h.2.2.1, hc.2.2.1]; dsimp [rawN1, conj]; ring
   · rw [h.2.2.2, hc.2.2.2]; dsimp [rawN2, conj]; ring
-
-theorem conj_conj (z : QuatMax) : z.conj.conj = z := by
-  ext <;> simp [conj]
 
 theorem conj_add (z w : QuatMax) : (z + w).conj = z.conj + w.conj := by
   ext <;> simp [conj] <;> ring
@@ -1414,9 +1407,6 @@ theorem omega_cubed : omega * omega * omega = 1 := by
 
 theorem qnorm_omega : qnorm omega = 1 := by decide
 
-/-- The `4` units `{1, -1, i, -i}` of `𝒪̃`. -/
-def subUnitsList : List QuatMax := [1, -1, unitI, -unitI]
-
 /-- Every unit `u ∈ QuatMax` (`qnorm u = 1`) with `IsSub u` is one of `{1, -1, unitI, -unitI}`. -/
 theorem mem_subUnits_iff {u : QuatMax} :
     (qnorm u = 1 ∧ IsSub u) ↔ (u = 1 ∨ u = -1 ∨ u = unitI ∨ u = -unitI) := by
@@ -1511,29 +1501,6 @@ theorem exists_unique_right_omega_isSub {z : QuatMax} (hodd : qnorm z % 2 = 1) :
     ring_nf at hodd
     try omega
 
-/-- Every unit `u ∈ QuatMax` (`qnorm u = 1`) factors as `u = (omega ^ j) * v` for some `j ∈ {0, 1, 2}`
-and `v ∈ {1, -1, unitI, -unitI}`. -/
-theorem unit_eq_omega_pow_mul_subUnit {u : QuatMax} (hu : qnorm u = 1) :
-    ∃ j : Fin 3, IsSub ((omega ^ (j : ℕ)) * u) := by
-  -- Apply `exists_unique_right_omega_isSub` to `u.conj`!
-  have hodd : qnorm u.conj % 2 = 1 := by rw [qnorm_conj, hu]; rfl
-  have hconj_omega : omega.conj = omega * omega := by decide
-  have hconj_omega2 : (omega * omega).conj = omega := by decide
-  have hisSub_conj : ∀ w : QuatMax, IsSub w.conj ↔ IsSub w := by
-    intro w; dsimp [IsSub, conj]; omega
-  rcases exists_unique_right_omega_isSub hodd with ⟨h0, _, _⟩ | ⟨_, h1, _⟩ | ⟨_, _, h2⟩
-  · refine ⟨⟨0, by decide⟩, ?_⟩
-    simpa [pow_zero, one_mul, hisSub_conj] using h0
-  · refine ⟨⟨2, by decide⟩, ?_⟩
-    have : (u.conj * omega).conj = (omega ^ 2) * u := by
-      rw [conj_mul, conj_conj, hconj_omega, sq]
-    rw [← hisSub_conj] at h1
-    rwa [this] at h1
-  · refine ⟨⟨1, by decide⟩, ?_⟩
-    have : (u.conj * (omega * omega)).conj = (omega ^ 1) * u := by
-      rw [conj_mul, conj_conj, hconj_omega2, pow_one]
-    rw [← hisSub_conj] at h2
-    rwa [this] at h2
 
 end QuatMax
 
@@ -3506,12 +3473,6 @@ theorem splitCubicCurve_Δ {R : Type*} [CommRing R] (e₁ e₂ e₃ : R) :
     WeierstrassCurve.b₆, WeierstrassCurve.b₈, splitCubicCurve]
   ring
 
-theorem splitCubicCurve_c₄ {R : Type*} [CommRing R] (e₁ e₂ e₃ : R) :
-    (splitCubicCurve e₁ e₂ e₃).c₄ =
-      16 * ((e₂ - e₁) ^ 2 + (e₃ - e₂) * (e₃ - e₁)) := by
-  simp only [WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄, splitCubicCurve]
-  ring
-
 theorem splitCubicCurve_isElliptic {F : Type*} [Field F] (hchar : (2 : F) ≠ 0)
     {e₁ e₂ e₃ : F} (h₁₂ : e₁ ≠ e₂) (h₂₃ : e₂ ≠ e₃) (h₃₁ : e₃ ≠ e₁) :
     (splitCubicCurve e₁ e₂ e₃).IsElliptic := by
@@ -3551,12 +3512,6 @@ def splitCubicRootPt₂ {F : Type*} [Field F] (hchar : (2 : F) ≠ 0)
     (splitCubicCurve e₁ e₂ e₃).toAffine.Point :=
   Point.some e₂ 0 ((splitCubicCurve_nonsingular_iff hchar h₁₂ h₂₃ h₃₁ e₂ 0).mpr (by ring))
 
-/-- Third rational `2`-torsion point `(e₃, 0)` on `splitCubicCurve e₁ e₂ e₃`. -/
-def splitCubicRootPt₃ {F : Type*} [Field F] (hchar : (2 : F) ≠ 0)
-    {e₁ e₂ e₃ : F} (h₁₂ : e₁ ≠ e₂) (h₂₃ : e₂ ≠ e₃) (h₃₁ : e₃ ≠ e₁) :
-    (splitCubicCurve e₁ e₂ e₃).toAffine.Point :=
-  Point.some e₃ 0 ((splitCubicCurve_nonsingular_iff hchar h₁₂ h₂₃ h₃₁ e₃ 0).mpr (by ring))
-
 theorem two_nsmul_splitCubicRootPt₁ {F : Type*} [Field F] (hchar : (2 : F) ≠ 0)
     {e₁ e₂ e₃ : F} (h₁₂ : e₁ ≠ e₂) (h₂₃ : e₂ ≠ e₃) (h₃₁ : e₃ ≠ e₁) :
     (2 : ℕ) • splitCubicRootPt₁ hchar h₁₂ h₂₃ h₃₁ = 0 := by
@@ -3569,13 +3524,6 @@ theorem two_nsmul_splitCubicRootPt₂ {F : Type*} [Field F] (hchar : (2 : F) ≠
     (2 : ℕ) • splitCubicRootPt₂ hchar h₁₂ h₂₃ h₃₁ = 0 := by
   rw [two_nsmul]
   dsimp [splitCubicRootPt₂]
-  exact Point.add_self_of_Y_eq (by simp [WeierstrassCurve.Affine.negY, splitCubicCurve])
-
-theorem two_nsmul_splitCubicRootPt₃ {F : Type*} [Field F] (hchar : (2 : F) ≠ 0)
-    {e₁ e₂ e₃ : F} (h₁₂ : e₁ ≠ e₂) (h₂₃ : e₂ ≠ e₃) (h₃₁ : e₃ ≠ e₁) :
-    (2 : ℕ) • splitCubicRootPt₃ hchar h₁₂ h₂₃ h₃₁ = 0 := by
-  rw [two_nsmul]
-  dsimp [splitCubicRootPt₃]
   exact Point.add_self_of_Y_eq (by simp [WeierstrassCurve.Affine.negY, splitCubicCurve])
 
 /-- Duplication `x`-coordinate formula on `splitCubicCurve e₁ e₂ e₃` at any point `(x, y)` with `y ≠ 0`. -/
@@ -3852,178 +3800,14 @@ theorem eight_dvd_card_splitCubicCurve_of_halved_root₁ {F : Type*} [Field F] [
   rw [← hcard_range]
   exact AddSubgroup.card_addSubgroup_dvd_card φ.range
 
-/-- Permuting the roots `(e₁, e₂, e₃) ↦ (e₂, e₁, e₃)` preserves `splitCubicCurve` identically. -/
-theorem splitCubicCurve_swap₁₂ {R : Type*} [CommRing R] (e₁ e₂ e₃ : R) :
-    splitCubicCurve e₂ e₁ e₃ = splitCubicCurve e₁ e₂ e₃ := by
-  ext <;> simp [splitCubicCurve] <;> ring
-
 /-- Permuting the roots `(e₁, e₂, e₃) ↦ (e₃, e₁, e₂)` preserves `splitCubicCurve` identically. -/
 theorem splitCubicCurve_rotate {R : Type*} [CommRing R] (e₁ e₂ e₃ : R) :
     splitCubicCurve e₃ e₁ e₂ = splitCubicCurve e₁ e₂ e₃ := by
   ext <;> simp [splitCubicCurve] <;> ring
 
-/-- Any nonzero odd integer `d : ℤ` whose odd prime divisors are all squares in `ZMod q` (with
-`q` prime, `q % 4 = 1`, and `(d : ZMod q) ≠ 0`) reduces to a square in `ZMod q`. -/
-private theorem isSquare_intCast_zmod_of_odd_of_prime_factors_sq {q : ℕ} [hq : Fact q.Prime]
-    (hq4 : q % 4 = 1) {d : ℤ} (hd_odd : Odd d.natAbs)
-    (hprimes : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ d → IsSquare (p : ZMod q)) :
-    IsSquare (d : ZMod q) := by
-  have hneg1_sq : IsSquare (-1 : ZMod q) :=
-    (ZMod.exists_sq_eq_neg_one_iff (p := q)).mpr (by omega)
-  have hnat_sq : ∀ n : ℕ, Odd n → (∀ p : ℕ, p.Prime → p ∣ n → IsSquare (p : ZMod q)) →
-      IsSquare (n : ZMod q) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro hn_odd hnp
-      by_cases hn1 : n = 1
-      · subst hn1; rw [Nat.cast_one]; exact IsSquare.one
-      · have hn_ne0 : n ≠ 0 := by rintro rfl; simp at hn_odd
-        let p := n.minFac
-        have hp : p.Prime := Nat.minFac_prime hn1
-        have hp_dvd : p ∣ n := Nat.minFac_dvd n
-        obtain ⟨m, hm_eq⟩ := Nat.minFac_dvd n
-        have hm_lt : m < n := by
-          have hp_gt1 : 1 < p := hp.one_lt
-          have hm_pos : 0 < m := by
-            by_contra hm0
-            have hm_eq0 : m = 0 := by omega
-            rw [hm_eq0, mul_zero] at hm_eq
-            exact hn_ne0 hm_eq
-          nlinarith
-        have hm_odd : Odd m := by
-          rw [hm_eq, Nat.odd_mul] at hn_odd
-          exact hn_odd.2
-        have hmp : ∀ r : ℕ, r.Prime → r ∣ m → IsSquare (r : ZMod q) := fun r hr hrm ↦
-          hnp r hr (hm_eq ▸ dvd_mul_of_dvd_right hrm p)
-        have hsq_p : IsSquare (p : ZMod q) := hnp p hp hp_dvd
-        have hsq_m : IsSquare (m : ZMod q) := ih m hm_lt hm_odd hmp
-        rw [hm_eq, Nat.cast_mul]
-        exact hsq_p.mul hsq_m
-  have habs_sq : IsSquare ((d.natAbs : ℕ) : ZMod q) :=
-    hnat_sq d.natAbs hd_odd fun p hp hpd ↦
-      hprimes p hp (Int.natCast_dvd.mpr hpd)
-  rcases Int.natAbs_eq d with hd_pos | hd_neg
-  · rw [hd_pos, Int.cast_natCast]
-    exact habs_sq
-  · rw [hd_neg, Int.cast_neg, Int.cast_natCast, neg_eq_neg_one_mul]
-    exact hneg1_sq.mul habs_sq
-
-/-- **Theorem B — Universal Split-Conductor Full-Rational-`2`-Torsion Halving Obstruction**
-(explaining the missing full rational `2`-torsion case of Banwait & Huang `arXiv:2601.16044v3`,
-Theorem 2.14 & Remark 2.15):
-Let `e₁, e₂, e₃ ∈ ℤ` have coprime differences `IsCoprime (e₂ - e₁) (e₃ - e₂)`, and let `q` be any
-prime with `q % 4 = 1` of good reduction for `splitCubicCurve e₁ e₂ e₃`
-(`¬ (q : ℤ) ∣ 2 * (e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁)`) such that every odd prime divisor `p` of
-`(e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁)` splits in `ℚ(√q)` (`IsSquare (p : ZMod q)`).
-Then the unique `2`-torsion root at odd distance from both other roots halves in `E(𝔽_q)`, forcing
-`8 ∣ Nat.card E(𝔽_q)` (even when `q ≡ 5 (mod 8)` so `2` does not split in `ℚ(√q)`). -/
-theorem eight_dvd_card_splitCubicCurve_of_split_odd_primes
-    {e₁ e₂ e₃ : ℤ} (hcop : IsCoprime (e₂ - e₁) (e₃ - e₂))
-    {q : ℕ} [hq : Fact q.Prime] (hq4 : q % 4 = 1)
-    (hgood : ¬ (q : ℤ) ∣ 2 * (e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁))
-    (hsplit : ∀ p : ℕ, p.Prime → p ≠ 2 →
-      (p : ℤ) ∣ (e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁) → IsSquare (p : ZMod q)) :
-    8 ∣ Nat.card (splitCubicCurve (e₁ : ZMod q) (e₂ : ZMod q) (e₃ : ZMod q)).toAffine.Point := by
-  have hchar : (2 : ZMod q) ≠ 0 := by
-    intro h20
-    have hdvd : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h20)
-    have hq2 : q = 2 := (Nat.prime_two.eq_one_or_self_of_dvd q hdvd).resolve_left hq.1.ne_one
-    omega
-  have h₁₂ : (e₁ : ZMod q) ≠ (e₂ : ZMod q) := by
-    intro h
-    have hdvd : (q : ℤ) ∣ (e₂ - e₁) :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd (e₂ - e₁) q).mp (by simp [h])
-    exact hgood (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hdvd 2) _) _)
-  have h₂₃ : (e₂ : ZMod q) ≠ (e₃ : ZMod q) := by
-    intro h
-    have hdvd : (q : ℤ) ∣ (e₃ - e₂) :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd (e₃ - e₂) q).mp (by simp [h])
-    exact hgood (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hdvd _) _)
-  have h₃₁ : (e₃ : ZMod q) ≠ (e₁ : ZMod q) := by
-    intro h
-    have hdvd : (q : ℤ) ∣ (e₃ - e₁) :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd (e₃ - e₁) q).mp (by simp [h])
-    exact hgood (dvd_mul_of_dvd_right hdvd _)
-  -- Helper: any odd integer dividing `(e₂ - e₁)(e₃ - e₂)(e₃ - e₁)` up to sign is a square mod `q`.
-  have hsq_of_odd_div :
-      ∀ d : ℤ, Odd d.natAbs →
-        (∀ p : ℕ, p.Prime → (p : ℤ) ∣ d →
-          (p : ℤ) ∣ (e₂ - e₁) * (e₃ - e₂) * (e₃ - e₁)) →
-        IsSquare (d : ZMod q) := by
-    intro d hd_odd hdiv
-    refine isSquare_intCast_zmod_of_odd_of_prime_factors_sq hq4 hd_odd fun p hp hpd ↦ ?_
-    have hp_ne2 : p ≠ 2 := by
-      rintro rfl
-      have h2_dvd : 2 ∣ d.natAbs := Int.natCast_dvd.mp hpd
-      exact Nat.not_even_iff_odd.mpr hd_odd (even_iff_two_dvd.mpr h2_dvd)
-    exact hsplit p hp hp_ne2 (hdiv p hp hpd)
-  -- Since `IsCoprime (e₂ - e₁) (e₃ - e₂)`, they cannot both be even, giving 3 parity cases:
-  have hnot_both_even : ¬ (Even (e₂ - e₁).natAbs ∧ Even (e₃ - e₂).natAbs) := by
-    rintro ⟨he1, he2⟩
-    obtain ⟨u, v, huv⟩ := hcop
-    have h2_1 : (2 : ℤ) ∣ (e₂ - e₁) := Int.natCast_dvd.mpr (even_iff_two_dvd.mp he1)
-    have h2_2 : (2 : ℤ) ∣ (e₃ - e₂) := Int.natCast_dvd.mpr (even_iff_two_dvd.mp he2)
-    have h2_one : (2 : ℤ) ∣ 1 := huv ▸ dvd_add (dvd_mul_of_dvd_right h2_1 u)
-      (dvd_mul_of_dvd_right h2_2 v)
-    norm_num at h2_one
-  by_cases he12 : Odd (e₂ - e₁).natAbs
-  · by_cases he23 : Odd (e₃ - e₂).natAbs
-    · -- Both `e₂ - e₁` and `e₂ - e₃ = -(e₃ - e₂)` are odd, so root `e₂` halves!
-      rw [← splitCubicCurve_swap₁₂ (e₁ : ZMod q) (e₂ : ZMod q) (e₃ : ZMod q)]
-      refine eight_dvd_card_splitCubicCurve_of_halved_root₁ hchar h₁₂.symm h₃₁.symm h₂₃.symm ⟨?_, ?_⟩
-      · simpa using hsq_of_odd_div (e₂ - e₁) he12 fun p _ hpd ↦
-          dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hpd _) _
-      · have hodd_neg : Odd (e₂ - e₃).natAbs := by
-          rw [show e₂ - e₃ = -(e₃ - e₂) by ring, Int.natAbs_neg]; exact he23
-        simpa using hsq_of_odd_div (e₂ - e₃) hodd_neg fun p _ hpd ↦
-          dvd_mul_of_dvd_left (dvd_mul_of_dvd_right
-            (by rw [show e₃ - e₂ = -(e₂ - e₃) by ring]; exact dvd_neg.mpr hpd) _) _
-    · -- `e₂ - e₁` is odd and `e₃ - e₂` is even, so `e₃ - e₁ = (e₂ - e₁) + (e₃ - e₂)` is odd: root `e₁` halves!
-      have he23_ev : Even (e₃ - e₂).natAbs := Nat.not_odd_iff_even.mp he23
-      have he31_odd : Odd (e₃ - e₁).natAbs := by
-        rw [Int.natAbs_odd] at he12 ⊢
-        have he23_z : Even (e₃ - e₂) := Int.natAbs_even.mp he23_ev
-        rw [show e₃ - e₁ = (e₂ - e₁) + (e₃ - e₂) by ring]
-        exact he12.add_even he23_z
-      refine eight_dvd_card_splitCubicCurve_of_halved_root₁ hchar h₁₂ h₂₃ h₃₁ ⟨?_, ?_⟩
-      · have hodd_neg : Odd (e₁ - e₂).natAbs := by
-          rw [show e₁ - e₂ = -(e₂ - e₁) by ring, Int.natAbs_neg]; exact he12
-        simpa using hsq_of_odd_div (e₁ - e₂) hodd_neg fun p _ hpd ↦
-          dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
-            (by rw [show e₂ - e₁ = -(e₁ - e₂) by ring]; exact dvd_neg.mpr hpd) _) _
-      · have hodd_neg : Odd (e₁ - e₃).natAbs := by
-          rw [show e₁ - e₃ = -(e₃ - e₁) by ring, Int.natAbs_neg]; exact he31_odd
-        simpa using hsq_of_odd_div (e₁ - e₃) hodd_neg fun p _ hpd ↦
-          dvd_mul_of_dvd_right
-            (by rw [show e₃ - e₁ = -(e₁ - e₃) by ring]; exact dvd_neg.mpr hpd) _
-  · -- `e₂ - e₁` is even, so `e₃ - e₂` is odd and `e₃ - e₁` is odd: root `e₃` halves!
-    have he12_ev : Even (e₂ - e₁).natAbs := Nat.not_odd_iff_even.mp he12
-    have he23_odd : Odd (e₃ - e₂).natAbs :=
-      Nat.not_even_iff_odd.mp fun he23_ev ↦ hnot_both_even ⟨he12_ev, he23_ev⟩
-    have he31_odd : Odd (e₃ - e₁).natAbs := by
-      rw [Int.natAbs_odd] at he23_odd ⊢
-      have he12_z : Even (e₂ - e₁) := Int.natAbs_even.mp he12_ev
-      rw [show e₃ - e₁ = (e₂ - e₁) + (e₃ - e₂) by ring]
-      exact he12_z.add_odd he23_odd
-    rw [← splitCubicCurve_rotate (e₁ : ZMod q) (e₂ : ZMod q) (e₃ : ZMod q)]
-    refine eight_dvd_card_splitCubicCurve_of_halved_root₁ hchar h₃₁ h₁₂ h₂₃ ⟨?_, ?_⟩
-    · simpa using hsq_of_odd_div (e₃ - e₁) he31_odd fun p _ hpd ↦
-        dvd_mul_of_dvd_right hpd _
-    · simpa using hsq_of_odd_div (e₃ - e₂) he23_odd fun p _ hpd ↦
-        dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hpd _) _
-
 end SplitCubicHalvingObstruction
 
 section X024TwistFamilyInvariants
-
-theorem infinite_primes_mod_24_eq_5 :
-    Set.Infinite {q : ℕ | q.Prime ∧ q % 24 = 5} := by
-  have hinf := Nat.infinite_setOfPred_prime_and_modEq (q := 24) (a := 5)
-    (by decide) (by decide)
-  convert hinf using 1
-  ext q
-  simp [Nat.ModEq]
 
 /-- Quadratic non-residue conditions in `ZMod q` for any prime `q` with `q % 24 = 5`:
 `¬ IsSquare (2 : ZMod q)`, `¬ IsSquare (3 : ZMod q)`, and `¬ IsSquare (-3 : ZMod q)`. -/
@@ -4069,12 +3853,6 @@ def x024CurveInt : WeierstrassCurve ℤ :=
 theorem splitCubicCurve_eq_cubicTwoTorsionCurve {R : Type*} [CommRing R] (e₁ e₂ e₃ : R) :
     splitCubicCurve e₁ e₂ e₃ = cubicTwoTorsionCurve e₁ e₂ e₃ := by
   ext <;> (simp [splitCubicCurve, cubicTwoTorsionCurve]; try ring)
-
-@[simp]
-theorem x024CurveInt_baseChange_rat : x024CurveInt.baseChange ℚ = x024Curve := by
-  dsimp [x024CurveInt, x024Curve]
-  rw [splitCubicCurve_baseChange, splitCubicCurve_eq_cubicTwoTorsionCurve]
-  simp
 
 /-- **Exact `2`-Sylow Valuation `padicValNat 2 #X₀(24)(𝔽_q) = 3` for Every Prime `q ≡ 5 (mod 24)`**:
 Unlike split-conductor primes (`q ≡ 1 mod 24`) where `(0, 2)` and `(1, 0)` halve further, at every

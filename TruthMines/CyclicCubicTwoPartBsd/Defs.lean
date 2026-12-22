@@ -16,8 +16,8 @@ public import TruthMines.Core.NumberTheory.SingleFold.QuadraticHeight
 /-!
 # Canonical Definitions for Weak and `p`-Part Strong BSD Over Number Fields and Cyclic Cubic Fields
 
-Defines the canonical arithmetic and analytic invariants of the Weak, `p`-part Strong, and full
-Strong Birch–Swinnerton-Dyer formulas for an elliptic curve `W : WeierstrassCurve K`
+Defines the canonical arithmetic and analytic invariants of the Weak and `p`-part Strong
+Birch–Swinnerton-Dyer formulas for an elliptic curve `W : WeierstrassCurve K`
 (`[W.IsElliptic]`) over an algebraic number field `K` (`[Field K] [NumberField K]`), grounded
 directly in Mathlib's `WeierstrassCurve.LSeries`, `WeierstrassCurve.IsMinimal`,
 `WeierstrassCurve.reduction`, `WeierstrassCurve.Affine.Point.naiveHeight`,
@@ -35,20 +35,20 @@ directly in Mathlib's `WeierstrassCurve.LSeries`, `WeierstrassCurve.IsMinimal`,
   `numberFieldGlobalTamagawa`: local nonsingular-reduction subgroup `W_0(K_v) ≤ W(K_v)` on the
   `v`-minimal model, local Tamagawa index `c_v(W/K) = [W(K_v) : W_0(K_v)]`, and global product
   `∏' v, c_v(W/K)`.
-* `realWeierstrassPeriod`, `infinitePlacePeriod`, and `globalMinimalArchimedeanPeriod`:
-  multi-place archimedean BSD period `(∏_{w ∣ ∞} Ω_w(W_min)) / √|discr K|` (matching
-  Dokchitser–Dokchitser, *Ann. of Math.* 172 (2010), §2.1, Conjecture 2.1, with factor `2` on
-  `complexWeierstrassPeriod` at complex places).
+* `realWeierstrassPeriod`, `complexWeierstrassPeriod`, `infinitePlacePeriod`, and
+  `globalMinimalArchimedeanPeriod`: multi-place archimedean BSD period
+  `(∏_{w ∣ ∞} Ω_w(W_min)) / √|discr K|` (matching Dokchitser–Dokchitser, *Ann. of Math.* 172 (2010),
+  §2.1, Conjecture 2.1, where `complexWeierstrassPeriod` integrates `|ω_E ∧ ω̄_E| = 2 |ω_E|_A`).
 * `NumberFieldPlace`, `numberFieldCompletion`, `numberFieldEllipticTopRep`,
-  `numberFieldTateShafarevich`, `numberFieldShaCard`, `numberFieldShaPrimary`, and
-  `numberFieldShaPrimaryCard`: Mathlib's `ContinuousCohomology.tateShafarevich` across all infinite
-  completions `w.Completion` and finite completions `v.adicCompletion K`, together with its
-  `p`-primary torsion subgroup `Ш(W/K)[p^∞]`.
-* `HasEntireNumberFieldHasseWeilL`, `NumberFieldWeakBsdFor`, `NumberFieldStrongBsdAtPrimeFor`, and
-  `NumberFieldStrongBsdFor`: entire analytic continuation `L_an : ℂ → ℂ` of Mathlib's native
-  number-field Hasse–Weil `L`-series `W.LSeries` on `{3 / 2 < s.re}`, Weak BSD order-of-vanishing
-  identity `analyticOrderAt L_an 1 = r`, `p`-part Strong BSD (`padicValRat p` leading-coefficient
-  equality with finite `Ш(W/K)[p^∞]`), and full Strong BSD over `K`.
+  `numberFieldTateShafarevich`, `numberFieldShaPrimary`, and `numberFieldShaPrimaryCard`:
+  Mathlib's `ContinuousCohomology.tateShafarevich` across all infinite completions `w.Completion`
+  and finite completions `v.adicCompletion K`, together with its `p`-primary torsion subgroup
+  `Ш(W/K)[p^∞]`.
+* `HasEntireNumberFieldHasseWeilL`, `NumberFieldWeakBsdFor`, and `NumberFieldStrongBsdAtPrimeFor`:
+  entire analytic continuation `L_an : ℂ → ℂ` of Mathlib's native number-field Hasse–Weil
+  `L`-series `W.LSeries` on `{3 / 2 < s.re}`, Weak BSD order-of-vanishing identity
+  `analyticOrderAt L_an 1 = r`, and `p`-part Strong BSD (`padicValRat p` leading-coefficient
+  equality with finite `Ш(W/K)[p^∞]`) over `K`.
 * `CyclicCubicField p`, `IsInertPrimeInNumberField K ℓ`, `cubicTwoTorsionCurve`, `x024Curve`, and
   `x024Twist q`: the canonical degree-`3` Galois totally real subfield `K_p ⊂ ℚ(ζ_p)` of prime
   conductor `p ≡ 1 (mod 3)`, prime inertness in `𝓞 K`, the modular curve `X₀(24) = 24a1`
@@ -197,21 +197,22 @@ def weierstrassFourCubic {R : Type*} [CommRing R] (W : WeierstrassCurve R) (x : 
 def realWeierstrassPeriod (E : WeierstrassCurve ℝ) : ℝ :=
   ∫ x in {x : ℝ | 0 < weierstrassFourCubic E x}, 2 / Real.sqrt (weierstrassFourCubic E x)
 
-/-- Complex-place 2-dimensional covolume period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E|` for a complex
-Weierstrass curve `E : WeierstrassCurve ℂ`. -/
+/-- Complex-place 2-dimensional BSD period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E| = 2 covol(Λ_E)` for a
+complex Weierstrass curve `E : WeierstrassCurve ℂ` (summing `|dz ∧ dz̄| / |2 y + a₁ z + a₃|² =
+(2 / ‖weierstrassFourCubic E z‖) du dv` across both sheets over `ℂ`, matching the
+Dokchitser–Dokchitser normalization `2 ∫_{E(ℂ)} |ω_E|_A`). -/
 def complexWeierstrassPeriod (E : WeierstrassCurve ℂ) : ℝ :=
   ∫ z : ℂ, 4 / ‖weierstrassFourCubic E z‖
 
 /-- Local archimedean BSD period `Ω_w(W)` of `W : WeierstrassCurve K` at an infinite place
 `w : InfinitePlace K`: `realWeierstrassPeriod (W.map (w.embedding_of_isReal hw))` if `w` is real,
-and `2 * complexWeierstrassPeriod (W.map w.embedding)` if `w` is complex (matching the
-Dokchitser–Dokchitser complex-place normalization `2 ∫_{W(ℂ)} |ω ∧ ω̄|`). -/
+and `complexWeierstrassPeriod (W.map w.embedding)` if `w` is complex. -/
 def infinitePlacePeriod {K : Type} [Field K] [NumberField K]
     (W : WeierstrassCurve K) (w : InfinitePlace K) : ℝ :=
   if hw : w.IsReal then
     realWeierstrassPeriod (W.map (w.embedding_of_isReal hw))
   else
-    2 * complexWeierstrassPeriod (W.map w.embedding)
+    complexWeierstrassPeriod (W.map w.embedding)
 
 /-- Global BSD archimedean period `(∏_{w : InfinitePlace K} Ω_w(W_min)) / √|discr K|` attached to a
 global minimal Weierstrass model `W_min : WeierstrassCurve K` over `𝓞 K`. -/
@@ -315,10 +316,6 @@ def numberFieldTateShafarevich {K : Type} [Field K] [NumberField K]
   letI : DiscreteTopology ℤ := ⟨rfl⟩
   ContinuousCohomology.tateShafarevich (numberFieldCompletion K) (numberFieldEllipticTopRep W) 1
 
-/-- Cardinality `#Ш(W/K)` of the Tate–Shafarevich group of `W / K`. -/
-def numberFieldShaCard {K : Type} [Field K] [NumberField K] (W : WeierstrassCurve K) : ℕ :=
-  Nat.card (numberFieldTateShafarevich W)
-
 /-- The **`p`-primary Tate–Shafarevich subgroup `Ш(W/K)[p^∞]`** consisting of all classes in
 `numberFieldTateShafarevich W` annihilated by some power `p ^ k` (`k : ℕ`). -/
 def numberFieldShaPrimary {K : Type} [Field K] [NumberField K]
@@ -342,7 +339,7 @@ def numberFieldShaPrimaryCard {K : Type} [Field K] [NumberField K]
 
 end TateShafarevich
 
-/-! ## Section 5: Number-Field Weak BSD, `p`-Part Strong BSD, and Full Strong BSD -/
+/-! ## Section 5: Number-Field Weak BSD and `p`-Part Strong BSD -/
 
 section BsdPredicates
 
@@ -396,23 +393,6 @@ def NumberFieldStrongBsdAtPrimeFor (W : WeierstrassCurve K) [W.IsElliptic]
     padicValRat ℓ q_an =
       padicValRat ℓ (((numberFieldShaPrimaryCard W ℓ : ℚ) *
         (numberFieldGlobalTamagawa W : ℚ)) / ((numberFieldTorsionCard W : ℚ) ^ 2))
-
-/-- **The Full Strong Birch–Swinnerton-Dyer Formula for `W : WeierstrassCurve K`** (`[W.IsElliptic]`,
-when `W` admits a global minimal Weierstrass model `W_min` over `𝓞 K`). -/
-def NumberFieldStrongBsdFor (W : WeierstrassCurve K) [W.IsElliptic] : Prop :=
-  ∃ (W_min : WeierstrassCurve K) (_ : W_min.IsElliptic) (r : ℕ)
-    (P : Fin r → W.toAffine.Point) (L_an : ℂ → ℂ),
-    IsNumberFieldGlobalMinimalModelFor W W_min ∧
-    IsNumberFieldMordellWeilBasisModTorsion W P ∧
-    Finite {Q : W.toAffine.Point // IsOfFinAddOrder Q} ∧
-    Finite (numberFieldTateShafarevich W) ∧
-    (Function.mulSupport fun v : HeightOneSpectrum (𝓞 K) ↦ numberFieldLocalTamagawa W v).Finite ∧
-    HasEntireNumberFieldHasseWeilL W L_an ∧
-    analyticOrderAt L_an 1 = (r : ENat) ∧
-    Tendsto (fun s : ℂ ↦ L_an s / (s - 1) ^ r) (𝓝[≠] (1 : ℂ))
-      (𝓝 (((globalMinimalArchimedeanPeriod W_min * numberFieldBsdRegulator W P *
-        (numberFieldShaCard W : ℝ) * (numberFieldGlobalTamagawa W : ℝ)) /
-        ((numberFieldTorsionCard W : ℝ) ^ 2) : ℝ) : ℂ))
 
 end BsdPredicates
 

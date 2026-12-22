@@ -328,11 +328,6 @@ theorem phiCusp_periodic (b k : ℤ) (r : ℕ) (hr : 0 < r) :
     ring
   rw [hsmul, x024CuspForm_periodic_int]
 
-theorem phiCusp_mod (b : ℤ) (r : ℕ) (hr : 0 < r) :
-    phiCusp (b % (r : ℤ)) r hr = phiCusp b r hr := by
-  conv_rhs => rw [← Int.emod_add_mul_ediv b (r : ℤ), mul_comm (r : ℤ) (b / (r : ℤ))]
-  exact (phiCusp_periodic (b % (r : ℤ)) (b / (r : ℤ)) r hr).symm
-
 theorem phiCusp_neg (b : ℤ) (r : ℕ) (hr : 0 < r) :
     phiCusp (-b) r hr = star (phiCusp b r hr) := by
   have : NeZero (24 * r ^ 2) := ⟨by positivity⟩

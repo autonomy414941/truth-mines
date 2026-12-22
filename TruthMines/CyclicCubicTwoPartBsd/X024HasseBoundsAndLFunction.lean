@@ -1382,13 +1382,6 @@ private noncomputable def toFuncField : WeierstrassPolyRing W₀ →+* Weierstra
   map_mul' z₁ z₂ := by
     ext <;> simp [weierstrassRatA, weierstrassRatB]
 
-private lemma toFuncField_injective :
-    Function.Injective (toFuncField (W₀ := W₀)) := by
-  intro z₁ z₂ h
-  apply WeierstrassPolyRing.ext
-  · exact RatFunc.algebraMap_injective F (congrArg WeierstrassFuncField.u h)
-  · exact RatFunc.algebraMap_injective F (congrArg WeierstrassFuncField.v h)
-
 end WeierstrassPolyRing
 
 /-- Fiber specialization ring `R_α = F[y] / (y² + A(α) y - B(α))` at `α ∈ F`. -/
@@ -3112,16 +3105,6 @@ theorem analyticOnNhd_LSeries (W : WeierstrassCurve ℚ) :
 end LSeriesConvergenceAndAnalyticity
 
 section PadicMinimalHelper
-
-/-- Characterization of residue vanishing on `ℤ_[p]` by strict norm bound `‖(z : ℚ_[p])‖ < 1`. -/
-theorem padicInt_residue_eq_zero_iff_norm_lt_one {p : ℕ} [Fact p.Prime] (z : ℤ_[p]) :
-    IsLocalRing.residue ℤ_[p] z = 0 ↔ ‖(z : ℚ_[p])‖ < 1 := by
-  rw [IsLocalRing.residue_eq_zero_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-    PadicInt.isUnit_iff]
-  have hz_le : ‖(z : ℚ_[p])‖ ≤ 1 := z.2
-  have hnorm_eq : ‖z‖ = ‖(z : ℚ_[p])‖ := rfl
-  rw [hnorm_eq]
-  exact ⟨fun hne ↦ lt_of_le_of_ne hz_le hne, fun hlt ↦ hlt.ne⟩
 
 /-- Bridge between DVR multiplicative valuation on `ℚ_[p]` and `p`-adic norm `‖·‖`. -/
 theorem padic_dvrValuation_le_iff_norm_le (p : ℕ) [Fact p.Prime] (z₁ z₂ : ℚ_[p]) :
@@ -5647,21 +5630,6 @@ theorem x024AlgTwist_LFunction_eq_legendreSym_mul (q : ℕ) [hq : Fact q.Prime]
         rw [hfac, ratLFunction_mul_of_coprime (x024AlgTwist q) hcop, hLcop_base hcop,
           hppow p hp k, ih m hm_lt, Nat.cast_mul, legendreSym.mul]
         ring
-
-/-- **Exact Hasse–Weil `LSeries` Quadratic-Twist Formula for `X₀(24)^{(q)}` (`q` Prime, `q % 24 = 5`)**:
-For every prime `q` with `q % 24 = 5` and every `s : ℂ`,
-`(x024AlgTwist q).LSeries s = LSeries (fun n : ℕ ↦ ((legendreSym q (n : ℤ) * x024AlgCurve.LFunction n : ℤ) : ℂ)) s`. -/
-theorem x024AlgTwist_LSeries_eq_legendreSym_mul (q : ℕ) [hq : Fact q.Prime]
-    (hq24 : q % 24 = 5) (s : ℂ) :
-    letI : NeZero q := ⟨hq.1.ne_zero⟩
-    (x024AlgTwist q).LSeries s =
-      LSeries (fun n : ℕ ↦ ((legendreSym q (n : ℤ) * x024AlgCurve.LFunction n : ℤ) : ℂ)) s := by
-  let _ : NeZero q := ⟨hq.1.ne_zero⟩
-  unfold WeierstrassCurve.LSeries
-  congr 1
-  funext n
-  dsimp only [Function.comp_apply]
-  rw [x024AlgTwist_LFunction_eq_legendreSym_mul q hq24 n]
 
 end SplitCubicQuadraticTwistAndX024LFunction
 

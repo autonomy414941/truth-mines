@@ -351,53 +351,6 @@ theorem cuspLimit_neg_left_re (a c : ℤ) :
   · rw [phiCusp_neg a, Complex.star_def, Complex.conj_re]
   · rw [neg_neg, phiCusp_neg a, Complex.star_def, Complex.conj_re]
 
-theorem cuspLimit_periodic (a k c : ℤ) :
-    cuspLimit (a + k * c) c = cuspLimit a c := by
-  unfold cuspLimit
-  split_ifs with hc0 hgt
-  · rfl
-  · have hto : (c.toNat : ℤ) = c := Int.toNat_of_nonneg hgt.le
-    have harg : a + k * c = a + k * (c.toNat : ℤ) := by rw [hto]
-    rw [harg, phiCusp_periodic]
-  · have hto : ((-c).toNat : ℤ) = -c := Int.toNat_of_nonneg (by omega)
-    have harg : -(a + k * c) = -a + k * ((-c).toNat : ℤ) := by rw [hto]; ring
-    rw [harg, phiCusp_periodic]
-
-theorem cuspLimit_scale_nat {k : ℕ} (hk : 0 < k) (a c : ℤ) :
-    cuspLimit ((k : ℤ) * a) ((k : ℤ) * c) = cuspLimit a c := by
-  have hk_z : (0 : ℤ) < (k : ℤ) := Nat.cast_pos.mpr hk
-  rcases lt_trichotomy c 0 with hlt | rfl | hgt
-  · have hkc_lt : (k : ℤ) * c < 0 := mul_neg_of_pos_of_neg hk_z hlt
-    unfold cuspLimit
-    split_ifs <;> try nlinarith
-    have hto : (-((k : ℤ) * c)).toNat = k * (-c).toNat := by
-      have h1' : ((-((k : ℤ) * c)).toNat : ℤ) = ((k * (-c).toNat : ℕ) : ℤ) := by
-        rw [Int.toNat_of_nonneg (by linarith), Nat.cast_mul, Int.toNat_of_nonneg (by omega)]
-        ring
-      exact Nat.cast_injective h1'
-    have harg : -((k : ℤ) * a) = (k : ℤ) * (-a) := by ring
-    have hr_nc : 0 < (-c).toNat := by omega
-    have hphi : ∀ (n : ℕ) (hn : n = k * (-c).toNat) (hpos : 0 < n),
-        phiCusp ((k : ℤ) * (-a)) n hpos = phiCusp (-a) (-c).toNat hr_nc := by
-      rintro _ rfl _
-      exact phiCusp_scale k hk (-a) (-c).toNat hr_nc
-    rw [harg]
-    exact hphi _ hto _
-  · simp [cuspLimit]
-  · have hkc_gt : 0 < (k : ℤ) * c := mul_pos hk_z hgt
-    unfold cuspLimit
-    split_ifs <;> try nlinarith
-    have hto : ((k : ℤ) * c).toNat = k * c.toNat := by
-      have h1' : ((((k : ℤ) * c).toNat : ℕ) : ℤ) = ((k * c.toNat : ℕ) : ℤ) := by
-        rw [Int.toNat_of_nonneg hkc_gt.le, Nat.cast_mul, Int.toNat_of_nonneg hgt.le]
-      exact Nat.cast_injective h1'
-    have hr_c : 0 < c.toNat := by omega
-    have hphi : ∀ (n : ℕ) (hn : n = k * c.toNat) (hpos : 0 < n),
-        phiCusp ((k : ℤ) * a) n hpos = phiCusp a c.toNat hr_c := by
-      rintro _ rfl _
-      exact phiCusp_scale k hk a c.toNat hr_c
-    exact hphi _ hto _
-
 theorem tendsto_G24_vertical_cuspLimit (a c : ℤ) (hc : c ≠ 0) :
     Tendsto (fun y : ℝ ↦ G24 ((((a : ℝ) / (c : ℝ) : ℝ) : ℂ) + I * (y : ℂ)))
       (𝓝[>] (0 : ℝ)) (𝓝 (cuspLimit a c)) := by

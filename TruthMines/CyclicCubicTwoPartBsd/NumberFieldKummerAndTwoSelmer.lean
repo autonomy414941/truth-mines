@@ -3506,12 +3506,6 @@ theorem exists_local_completion_point_of_mem_cubicNumberFieldTwoSelmer
     (algClosureMapOfRingHom_comm_galois f_v)
     P_v P_alg hmatch
 
-/-- Curve-equality equivalence on `numberFieldShaPrimary W p` and torsion points. -/
-def numberFieldShaPrimaryEquivOfEq {K : Type} [Field K] [NumberField K]
-    {W₁ W₂ : WeierstrassCurve K} (h : W₁ = W₂) (p : ℕ) :
-    numberFieldShaPrimary W₁ p ≃+ numberFieldShaPrimary W₂ p := by
-  subst h; exact AddEquiv.refl _
-
 /-- **Number-Field Height Descent Rank-Zero & `Ш[2^∞] = 0` Theorem**:
 If `W = cubicTwoTorsionCurve e₁ e₂ e₃` over a number field `K` has a finite list `F_tors` of
 torsion points in `W(K)` whose Kummer images cover `cubicNumberFieldTwoSelmer h₁₂ h₂₃ h₃₁`, then
