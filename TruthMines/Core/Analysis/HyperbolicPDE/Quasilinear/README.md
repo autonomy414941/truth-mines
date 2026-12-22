@@ -16,7 +16,7 @@ Given the smooth matrices `Aⱼ(t,x,u)` and source `g(t,x,u)` on any open phase 
 
 The output is one open spacetime neighborhood, one compact initial window, a positive radius for derivatives through order five, and one solution map. Every smooth datum within the stated radius of the reference datum on that compact window, through order five, uses the same spacetime neighborhood and map. At each initial-slice point of that neighborhood, a competing smooth solution with the same initial germ agrees near that point. Agreement on an entire arbitrarily shaped common domain is not claimed. Smoothly convergent initial data give locally uniform convergence of every mixed spacetime Fréchet derivative on that common neighborhood.
 
-1. [Physical consistency](PhysicalConsistency.lean) controls the real H¹ forcing defect. [Comparison](TransportComparison.lean) and the common-time approximation theorem produce an actual Cauchy sequence on the closed slab, without a compact embedding of the whole Euclidean space.
+1. [Physical consistency](PhysicalConsistency.lean) controls the real H¹ forcing defect. [Comparison](TransportComparison.lean) and [`smooth_data_uniform_friedrichs`](UniformFriedrichs.lean) produce an actual Cauchy sequence on the closed slab, without a compact embedding of the whole Euclidean space.
 2. [Native limits](NativeLimit.lean) and [classical transport](ClassicalTransport.lean) identify a single limit at every Sobolev order, pass to the nonlinear equation, and recover its smooth spacetime derivatives.
 3. [Cone uniqueness](LocalTransportGerm.lean) compares arbitrary local competing germs. [Compact data and phase windows](LocalTransportData.lean) remove the construction's global cutoff and prove common-domain smooth dependence.
 
