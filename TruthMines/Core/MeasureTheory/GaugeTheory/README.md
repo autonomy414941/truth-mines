@@ -400,6 +400,26 @@ of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volu
 periodic correlation and large-field inequalities rather than continuum or
 infinite-volume cluster bounds.
 
+[WilsonRectBlockChessboard.lean](WilsonRectBlockChessboard.lean) proves the
+classical site-reflection chessboard inequalities on closed rectangular
+blocks of the existing periodic Wilson torus. In axis i, the width is
+k_i > 0 and the lattice period is 2 M_i k_i; neighboring blocks share their
+boundary sites. The theorem permits signed continuous functions of the
+internal links and uses alternating reflected placements. It also bounds
+the simultaneous occurrence of Borel events measurable in the internal
+links of any prescribed set of blocks by the fully disseminated event.
+Both open and closed continuous thresholds are included. These are the
+continuous-function case of Eq. (5.34) and the measurable event estimate
+(5.35) in [Biskup, Theorem 5.8](https://arxiv.org/abs/math-ph/0610025) on
+native Wilson configurations.
+The proof uses the existing dihedral theorem and Osterwalder–Seiler site
+reflection. The earlier width-one site-slab entry point uses the same
+width-general proof and the microscopic plaquette theorem uses the shared
+four-axis product argument; the link-reflection and microscopic plaquette callers
+remain available. At width one the closed site blocks still share their
+transverse faces, so the distinct microscopic slice labels instead use the
+link-reflection route. No pressure asymptotic or continuum limit is needed.
+
 [`FourAxisPlaquetteChessboard.lean`](FourAxisPlaquetteChessboard.lean) iterates
 those one-axis site-hyperplane and link-hyperplane chessboard bounds across all
 four Euclidean axes via the shared `S₄` coordinate-permutation transport in
@@ -584,3 +604,41 @@ transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
 canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
 does not identify those polynomials with traces in an abstract
 representation-theory API.
+
+### Wilson boundary Schwinger sampling
+
+[`BoundarySchwingerSample.lean`](BoundarySchwingerSample.lean) and
+[`BoundarySchwingerFamily.lean`](BoundarySchwingerFamily.lean) sample the existing
+time-zero field algebra with genuine Schwartz tests. They give an exact
+reflected integral and finite positive-time-window approximation; the
+[Wilson comparison](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
+uses the original thermodynamic Wilson law.
+
+### Wilson gradient flow
+
+[`WilsonGradient/`](WilsonGradient/README.md) constructs the genuine finite
+Wilson gradient of the existing action, its complete gauge-covariant link
+flow, and the weighted site-reflecting half flow on the even torus. The
+same Wilson expectation supplies reflection positivity of the resulting
+positive-half observables. The volume-independent weighted plaquette
+energy bound gives a Gaussian buffered transport estimate for this flow.
+
+### Straight Wilson blocking and projective gauge laws
+
+[`WilsonBlockSpin/`](WilsonBlockSpin/README.md) gives the explicit lattice
+Stokes formula, exact Haar transport, and the
+Ashtekar–Lewandowski projective probability theorem for the straight
+holonomy maps. Actual periodic Wilson laws at any sequence of couplings
+have gauge-invariant cluster laws on compatible lattice holonomies.
+The full Borel rectangular chessboard/contour inequality is preserved
+under straight blocking at every depth by exact aligned reflection and
+closed fine-block support.
+
+### Small-field logarithmic means and Wilson contours
+
+[`SmallField/LogMean/`](SmallField/LogMean/README.md) gives the
+intrinsic local Federbush mean on the actual SU(N) group, with an explicit
+trace-zero chart, cubic log-linear error, chart independence, and
+two-sided equivariance. The native Wilson rectangular Stokes word gives
+the small-curvature condition for its averaged contours and proves
+covariance under the existing site gauge transformation.

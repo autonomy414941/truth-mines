@@ -66,3 +66,11 @@ convention are described in Chruściel–Costa–Heusler,
 §§3.2.4, 7.1 (equations 7.1–7.2), 8.4](https://doi.org/10.12942/lrr-2012-7).
 The comparison is a formalization of that classical identity, not a
 new theorem about rotating black holes.
+
+Regular nondegenerate horizon-axis junctions: [local geometric Ernst estimates](RodCorner.md).
+
+The [local Weyl construction](WeylCoordinates.md) gives the smooth
+noncritical orbit coordinates from a supplied circular vacuum chart,
+and their lift to the same spacetime atlas. The $(r,y)$ parameters and
+the twist potential required by the existing Ernst–Mazur comparison
+are not supplied by that construction.

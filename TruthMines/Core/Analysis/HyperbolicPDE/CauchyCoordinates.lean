@@ -20,9 +20,9 @@ variable {B V H:Type*} [NormedAddCommGroup B] [NormedSpace ℝ B]
 
 /-- Continuity of the actual velocity upgrades the original weak kinematic
 equation to the classical pivot derivative, including one-sided endpoint derivatives. -/
-theorem pivotStrongDerivative {J:V→L[ℝ]H} {s t:ℝ} (st:s<t)
-    {G:PrincipalForms J s t} {u₀:V} {w₀:H} {f w:TimeL2 H s t} {u:TimeL2 V s t}
-    (weak:IsEnergySolution G u₀ w₀ f u w) {U:ℝ→V} {W:ℝ→H} (cU:Continuous U) (cW:Continuous W)
+theorem pivotStrongDerivative_of_primitive {J:V→L[ℝ]H} {s t:ℝ} (st:s<t)
+    {u₀:V} {w:TimeL2 H s t} {u:TimeL2 V s t}
+    (kin:(fun r=>J (u r)) =ᵐ[slab s t] fun r=>J u₀ + ∫y in s..r,w y) {U:ℝ→V} {W:ℝ→H} (cU:Continuous U) (cW:Continuous W)
     (aeU:(u:ℝ→V)=ᵐ[slab s t] U) (aeW:(w:ℝ→H)=ᵐ[slab s t] W) :
     ∀r∈Icc s t,HasDerivWithinAt (fun q=>J (U q)) (W r) (Icc s t) r := by
   let T (r:ℝ) := J u₀ + ∫y in s..r,W y
@@ -34,7 +34,7 @@ theorem pivotStrongDerivative {J:V→L[ℝ]H} {s t:ℝ} (st:s<t)
     rw [uIoc_of_le hr.1]
     exact ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hr.2) aeW
   have ae : (fun r=>J (U r)) =ᵐ[slab s t] T := by
-    filter_upwards [aeU,pivot_primitive_from_solution st.le weak,
+    filter_upwards [aeU,kin,
       ae_restrict_mem (μ:=(volume:Measure ℝ)) measurableSet_Ioc] with r h₁ h₂ hr
     exact (congrArg J h₁.symm).trans (h₂.trans (congrArg (J u₀ + ·) (changeW r (Ioc_subset_Icc_self hr))))
   change (fun r=>J (U r)) =ᵐ[(volume:Measure ℝ).restrict (Ioc s t)] T at ae
@@ -42,6 +42,13 @@ theorem pivotStrongDerivative {J:V→L[ℝ]H} {s t:ℝ} (st:s<t)
   have eqOn := (volume:Measure ℝ).eqOn_Icc_of_ae_eq st.ne ae (J.continuous.comp cU).continuousOn
     (continuous_iff_continuousAt.mpr fun r=>(dT r).continuousAt).continuousOn
   exact fun r hr=>(dT r).hasDerivWithinAt.congr_of_mem (fun q hq=>eqOn hq) hr
+
+theorem pivotStrongDerivative {J:V→L[ℝ]H} {s t:ℝ} (st:s<t)
+    {G:PrincipalForms J s t} {u₀:V} {w₀:H} {f w:TimeL2 H s t} {u:TimeL2 V s t}
+    (weak:IsEnergySolution G u₀ w₀ f u w) {U:ℝ→V} {W:ℝ→H} (cU:Continuous U) (cW:Continuous W)
+    (aeU:(u:ℝ→V)=ᵐ[slab s t] U) (aeW:(w:ℝ→H)=ᵐ[slab s t] W) :
+    ∀r∈Icc s t,HasDerivWithinAt (fun q=>J (U q)) (W r) (Icc s t) r :=
+  pivotStrongDerivative_of_primitive st (pivot_primitive_from_solution st.le weak) cU cW aeU aeW
 
 theorem velocityOfClassifiedTrajectory {J:V→L[ℝ]H} {s t:ℝ} (st:s<t)
     (G:PrincipalForms J s t) (L:B≃L[ℝ]V) (u₀:B) (w₀:H) (f:TimeL2 H s t)
