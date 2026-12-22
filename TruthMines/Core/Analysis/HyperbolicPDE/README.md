@@ -301,8 +301,17 @@ first-order solution for a continuously varying coercive material operator, on
 the actual time L² space. The Riesz representation theorem is applied to the
 test image rather than postulating that an evolution operator exists.
 [Picard, Trostorff, Waurick and Wehowski, Theorem 2.13](https://arxiv.org/abs/1302.1304)
-is a related whole-line material-law theorem; it does not by itself give the
-finite-slab traces asserted here. `shiftedEuclideanWaveCauchy` is presently a
-**target, not a proved theorem**: physical material identification, equivalence
-for every weak solution, closed-slab strong traces and the final work law
-remain to be proved.
+is a related whole-line material-law theorem. The [finite-slab material
+Cauchy evolution](ShiftedWaveMaterialCauchy.lean) gives a bounded map on all
+incoming data and time-L² forces, uniqueness among the original primitive
+solutions, true endpoint momentum, and [signed work](ShiftedWaveEndpointWork.lean)
+between any two times. The proof first controls the [operator commutator of
+actual Bochner time means](ShiftedWaveSteklov.lean), then derives a [uniform
+difference estimate](ShiftedWaveDifferenceEnergy.lean) and glues the [two
+closed-slab limits](ShiftedWaveStrongTrace.lean). No bounded inverse of the
+skew generator is assumed.
+
+The spatial `shiftedEuclideanWaveCauchy` is still a **target, not a proved
+theorem**: it remains to identify all physical weak solutions, their actual
+velocity, and the coefficient-derivative work with this material evolution.
+Quasilinear and Einstein local existence are not consequences at this stage.
