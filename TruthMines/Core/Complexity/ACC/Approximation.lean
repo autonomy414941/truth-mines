@@ -19,8 +19,8 @@ gate is treated through De Morgan's law, and a `MOD_p^A` gate is the exact polyn
 
 * `Circuit.approx`: the probabilistic polynomial of a circuit;
 * `Circuit.approx_degree_le`: its degree is at most `((p - 1) ℓ) ^ depth`;
-* `Circuit.approx_computes`: on every input it errs for at most a `size / 2 ^ ℓ` fraction of the
-  seeds.
+* `Circuit.approx_computes`: on every input it errs for at most an `andOrCount / 2 ^ ℓ` fraction
+  of the seeds, where `andOrCount` is the number of `AND` and `OR` gates.
 
 ## References
 
@@ -211,12 +211,12 @@ section Correctness
 
 variable [Fact p.Prime]
 
-/-- A gate is computed incorrectly from the true values of its wires for at most a `2 ^ (-ℓ)`
-fraction of the seeds. -/
+/-- An `AND` or `OR` gate is computed incorrectly from the true values of its wires for at most
+a `2 ^ (-ℓ)` fraction of the seeds, and a `NOT` or `MOD` gate for none. -/
 lemma Gate.card_alg_ne_le {s : ℕ} (g : Gate p n s) (hK : g.fanIn ≤ K) (b : Wire n s → Bool) :
     2 ^ ℓ * (univ.filter fun ω : Seed ℓ K =>
         g.alg (RingHom.id (ZMod p)) ω (fun w => bit (ZMod p) (b w)) ≠
-          bit (ZMod p) (g.eval b)).card ≤ Fintype.card (Seed ℓ K) := by
+          bit (ZMod p) (g.eval b)).card ≤ g.andOr * Fintype.card (Seed ℓ K) := by
   classical
   cases g with
   | not w =>
@@ -241,6 +241,7 @@ lemma Gate.card_alg_ne_le {s : ℕ} (g : Gate p n s) (hK : g.fanIn ≤ K) (b : W
         obtain ⟨j, hj⟩ := not_forall.mp hall
         refine Function.ne_iff.mpr ⟨j, ?_⟩
         simp [bit, hj]
+      rw [show (Gate.and k ws : Gate p n s).andOr = 1 from rfl, one_mul]
       refine le_trans (Nat.mul_le_mul_left _ (card_le_card ?_))
         (card_rowProd_ne_zero_le (ℓ := ℓ) (show k ≤ K from hK) _ hu)
       intro ω hω
@@ -252,6 +253,7 @@ lemma Gate.card_alg_ne_le {s : ℕ} (g : Gate p n s) (hK : g.fanIn ≤ K) (b : W
         obtain ⟨j, hj⟩ := hex
         refine Function.ne_iff.mpr ⟨j, ?_⟩
         simp [bit, hj]
+      rw [show (Gate.or k ws : Gate p n s).andOr = 1 from rfl, one_mul]
       refine le_trans (Nat.mul_le_mul_left _ (card_le_card ?_))
         (card_rowProd_ne_zero_le (ℓ := ℓ) (show k ≤ K from hK) _ hu)
       intro ω hω
@@ -309,7 +311,8 @@ lemma Dag.alg_eq_of_not_bad (ω : Seed ℓ K) (x : Fin n → Bool) {s : ℕ} (d 
     · simpa only [Dag.alg, Dag.eval, Dag.run_snoc_castSucc] using ih h.1 i
 
 lemma Dag.card_bad_le (x : Fin n → Bool) {s : ℕ} (d : Dag p n s) (hK : d.fanIn ≤ K) :
-    2 ^ ℓ * (univ.filter fun ω : Seed ℓ K => d.Bad ω x).card ≤ s * Fintype.card (Seed ℓ K) := by
+    2 ^ ℓ * (univ.filter fun ω : Seed ℓ K => d.Bad ω x).card ≤
+      d.andOrCount * Fintype.card (Seed ℓ K) := by
   classical
   induction d with
   | nil =>
@@ -320,9 +323,9 @@ lemma Dag.card_bad_le (x : Fin n → Bool) {s : ℕ} (d : Dag p n s) (hK : d.fan
     have h1 := ih (le_trans (le_max_left _ _) hK)
     have h2 := g.card_alg_ne_le (ℓ := ℓ) (le_trans (le_max_right _ _) hK)
       (Sum.elim x (prev.eval x))
-    simp only [Dag.Bad, filter_or]
+    simp only [Dag.Bad, filter_or, Dag.andOrCount]
     refine le_trans (Nat.mul_le_mul_left _ (card_union_le _ _)) ?_
-    rw [Nat.mul_add, Nat.succ_mul]
+    rw [Nat.mul_add, Nat.add_mul]
     exact Nat.add_le_add h1 h2
 
 end Correctness
@@ -441,9 +444,10 @@ lemma Circuit.eval_poly_eq_of_not_bad [Fact p.Prime] (C : Circuit p n) (ω : See
     exact C.dag.alg_eq_of_not_bad ω x h i
 
 /-- **Razborov's approximation theorem.**  On every input, Razborov's probabilistic polynomial
-of a circuit with `s` gates errs for at most an `s / 2 ^ ℓ` fraction of the seeds. -/
+of a circuit with `s` gates of type `AND` or `OR` errs for at most an `s / 2 ^ ℓ` fraction of the
+seeds. -/
 theorem Circuit.approx_computes [Fact p.Prime] (C : Circuit p n) (ℓ : ℕ) :
-    (C.approx ℓ).Computes C.eval (C.size / 2 ^ ℓ) := by
+    (C.approx ℓ).Computes C.eval (C.andOrCount / 2 ^ ℓ) := by
   intro x
   have hsub : (C.approx ℓ).errCount C.eval x ≤
       (univ.filter fun ω : Seed ℓ C.dag.fanIn => C.dag.Bad ω x).card := by
@@ -451,13 +455,14 @@ theorem Circuit.approx_computes [Fact p.Prime] (C : Circuit p n) (ℓ : ℕ) :
     refine card_le_card fun ω hω => mem_filter.mpr ⟨mem_univ _, not_not.mp fun hbad => ?_⟩
     simp only [mem_filter, mem_univ, true_and] at hω
     exact hω (C.eval_poly_eq_of_not_bad ω x hbad)
-  have hbad := C.dag.card_bad_le (ℓ := ℓ) x le_rfl
+  have hbad : 2 ^ ℓ * (univ.filter fun ω : Seed ℓ C.dag.fanIn => C.dag.Bad ω x).card ≤
+      C.andOrCount * Fintype.card (Seed ℓ C.dag.fanIn) := C.dag.card_bad_le x le_rfl
   have h2 : (0 : ℝ) < 2 ^ ℓ := by positivity
   rw [div_mul_eq_mul_div, le_div_iff₀ h2]
   calc ((C.approx ℓ).errCount C.eval x : ℝ) * 2 ^ ℓ
       ≤ (univ.filter fun ω : Seed ℓ C.dag.fanIn => C.dag.Bad ω x).card * 2 ^ ℓ := by
         gcongr
-    _ ≤ C.size * Fintype.card (C.approx ℓ).Ω := by
+    _ ≤ C.andOrCount * Fintype.card (C.approx ℓ).Ω := by
         rw [mul_comm]
         exact_mod_cast hbad
 

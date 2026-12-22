@@ -20,6 +20,8 @@ wire may enter a gate several times.
 * `Gate`, `Dag`, `Circuit`: gates, gate DAGs and single-output circuits;
 * `Circuit.eval`: the Boolean function computed by a circuit;
 * `Circuit.size`: the number of gates;
+* `Circuit.andOrCount`: the number of `AND` and `OR` gates, the size measure of Smolensky's
+  theorem;
 * `Circuit.depth`: the largest number of `AND`/`OR`/`MOD` gates on a path from an input to the
   output (negations are free);
 * `Dag.fanIn`: the largest fan-in of a gate.
@@ -74,6 +76,16 @@ def fanIn : Gate m n s → ℕ
   | .or k _ => k
   | .mod _ k _ => k
 
+/-- `1` for an `AND` or `OR` gate and `0` for a `NOT` or `MOD` gate. -/
+def andOr : Gate m n s → ℕ
+  | .not _ => 0
+  | .and _ _ => 1
+  | .or _ _ => 1
+  | .mod _ _ _ => 0
+
+lemma andOr_le_one (g : Gate m n s) : g.andOr ≤ 1 := by
+  cases g <;> simp [andOr]
+
 end Gate
 
 namespace Dag
@@ -111,6 +123,16 @@ def fanIn : {s : ℕ} → Dag m n s → ℕ
   | 0, .nil => 0
   | _ + 1, .snoc prev g => max prev.fanIn g.fanIn
 
+/-- Number of `AND` and `OR` gates. -/
+def andOrCount : {s : ℕ} → Dag m n s → ℕ
+  | 0, .nil => 0
+  | _ + 1, .snoc prev g => prev.andOrCount + g.andOr
+
+lemma andOrCount_le {s : ℕ} (d : Dag m n s) : d.andOrCount ≤ s := by
+  induction d with
+  | nil => exact le_rfl
+  | snoc prev g ih => exact Nat.add_le_add ih g.andOr_le_one
+
 end Dag
 
 /-- A single-output `AC⁰[m]`-type circuit on `n` inputs. -/
@@ -131,6 +153,13 @@ def eval (C : Circuit m n) (x : Fin n → Bool) : Bool :=
 /-- Largest number of `AND`/`OR`/`MOD` gates on a path from an input to the output. -/
 def depth (C : Circuit m n) : ℕ :=
   Sum.elim (fun _ => 0) C.dag.depth C.out
+
+/-- Number of `AND` and `OR` gates. -/
+def andOrCount (C : Circuit m n) : ℕ :=
+  C.dag.andOrCount
+
+lemma andOrCount_le_size (C : Circuit m n) : C.andOrCount ≤ C.size :=
+  C.dag.andOrCount_le
 
 end Circuit
 

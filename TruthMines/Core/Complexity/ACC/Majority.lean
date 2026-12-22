@@ -1,10 +1,10 @@
 module
 
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
-public import Mathlib.Data.Nat.Choose.Central
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+public import TruthMines.Core.Combinatorics.CentralBinomialBound
 public import TruthMines.Core.Complexity.ACC.Approximation
 public import TruthMines.Core.Complexity.ACC.NormalForm
 
@@ -12,7 +12,8 @@ public import TruthMines.Core.Complexity.ACC.NormalForm
 # The Razborov–Smolensky lower bound: majority is not in `AC⁰[p]`
 
 For a prime `p`, constant-depth circuits over `NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A`
-gates computing majority on `n` inputs have size `2 ^ Ω(n ^ (1 / (2 d)))` at depth `d`.
+gates computing majority on `n` inputs need `2 ^ Ω(n ^ (1 / (2 d)))` gates of type `AND` or `OR`
+at depth `d`, however many `NOT` and `MOD_p^A` gates they use.
 
 The proof combines Razborov's approximation (`Circuit.approx`) with Smolensky's counting argument:
 every function `{0, 1}ⁿ → ZMod p` agrees with a polynomial of degree at most `n / 2` on the inputs
@@ -24,10 +25,21 @@ a set `S` therefore turns every function on `S` into a multilinear polynomial of
 * `card_le_of_eval_eq_majority`: Smolensky's lemma;
 * `probPoly_majority_bound`: probabilistic polynomials for majority over `ZMod p` have degree
   `Ω(√n)`;
-* `Circuit.majority_size_lower_bound`, `Circuit.majority_exponential_size`: the circuit lower
-  bound;
-* `exists_majority_depth_two_circuit`: the bound applies to the disjunctive normal form of
-  majority, so its hypotheses are satisfiable for every `n`.
+* `Circuit.majority_andOrCount_lower_bound`, `Circuit.majority_exponential_andOrCount`: the
+  lower bound on the number of `AND` and `OR` gates;
+* `Circuit.majority_exponential_size`: the resulting lower bound on the number of gates;
+* `majority_depth_two_circuits`: depth-two circuits for majority exist for every `n`
+  (`Circuit.exists_eval_eq`), and each of them obeys the bound.
+
+The quantitative statements carry a parameter `ℓ ≥ 1` and conclude `2 ^ ℓ ≤ 4 * andOrCount` once
+`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)`.  Such an `ℓ` exists exactly when `n ≥ 64 * (p - 1) ^ (2 * d)`;
+below that threshold the theorems say nothing, although circuits computing majority exist for
+every `n`.
+
+Here `majority` is the strict threshold (more than half of the inputs are true).  The non-strict
+threshold (at least half) is `x ↦ !majority (!x)`, so the two differ by negating every input and
+the output.  `NOT` gates do not contribute to `Circuit.depth` or `Circuit.andOrCount`, so the
+bounds transfer to the non-strict threshold; that transfer is not formalized here.
 
 ## References
 
@@ -48,6 +60,7 @@ namespace TruthMines.Core.Complexity.ACC
 open Finset MvPolynomial
 open scoped Classical
 open TruthMines.Core.ProbabilisticPolynomials
+open TruthMines.Core.CentralBinomialBound (choose_half_sq_mul_le)
 
 variable {p n : ℕ}
 
@@ -166,7 +179,7 @@ theorem card_le_of_eval_eq_majority [Fact p.Prime] (P : MvPolynomial (Fin n) (ZM
 lemma lowSets_mono (n : ℕ) {m m' : ℕ} (h : m ≤ m') : lowSets n m ⊆ lowSets n m' :=
   fun _ hT => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hT).2.trans h⟩
 
-/-- Fewer than half of the subsets have size below `n / 2`, and each further size contributes at
+/-- At most half of the subsets have size below `n / 2`, and each further size contributes at
 most a central binomial coefficient. -/
 lemma two_mul_card_lowSets_le (n D : ℕ) :
     2 * (lowSets n (n / 2 + D)).card ≤ 2 ^ n + 2 * ((D + 1) * n.choose (n / 2)) := by
@@ -211,45 +224,6 @@ lemma two_mul_card_lowSets_le (n D : ℕ) :
           omega
   have := (card_le_card hsub).trans (card_union_le A B)
   omega
-
-/-- Squared central binomial coefficients: `C(2m, m) ^ 2 * (2m + 1) ≤ 16 ^ m`. -/
-lemma centralBinom_sq_mul_le (m : ℕ) : m.centralBinom ^ 2 * (2 * m + 1) ≤ 16 ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hrec := Nat.succ_mul_centralBinom_succ m
-    have hpos : 0 < (m + 1) ^ 2 := by positivity
-    refine Nat.le_of_mul_le_mul_left ?_ hpos
-    calc (m + 1) ^ 2 * ((m + 1).centralBinom ^ 2 * (2 * (m + 1) + 1))
-        = ((m + 1) * (m + 1).centralBinom) ^ 2 * (2 * m + 3) := by ring
-      _ = 4 * (2 * m + 1) * (2 * m + 3) * (m.centralBinom ^ 2 * (2 * m + 1)) := by
-          rw [hrec]; ring
-      _ ≤ 4 * (2 * m + 1) * (2 * m + 3) * 16 ^ m := Nat.mul_le_mul_left _ ih
-      _ ≤ (m + 1) ^ 2 * 16 ^ (m + 1) := by
-          have : 4 * (2 * m + 1) * (2 * m + 3) ≤ (m + 1) ^ 2 * 16 := by nlinarith
-          calc 4 * (2 * m + 1) * (2 * m + 3) * 16 ^ m ≤ (m + 1) ^ 2 * 16 * 16 ^ m :=
-                Nat.mul_le_mul_right _ this
-            _ = (m + 1) ^ 2 * 16 ^ (m + 1) := by ring
-
-/-- The middle binomial coefficient is at most `2 ^ n / √(n + 1)`. -/
-lemma choose_half_sq_mul_le (n : ℕ) : n.choose (n / 2) ^ 2 * (n + 1) ≤ 4 ^ n := by
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · have h := centralBinom_sq_mul_le m
-    rw [Nat.centralBinom_eq_two_mul_choose] at h
-    rw [Nat.mul_div_cancel_left m (by norm_num : 0 < 2), pow_mul]
-    simpa using h
-  · have h := centralBinom_sq_mul_le (m + 1)
-    have hcb : (m + 1).centralBinom = 2 * (2 * m + 1).choose m := by
-      rw [Nat.centralBinom_eq_two_mul_choose, show 2 * (m + 1) = 2 * m + 1 + 1 by ring,
-        Nat.choose_succ_succ, Nat.choose_symm_half]
-      ring
-    have hdiv : (2 * m + 1) / 2 = m := by omega
-    rw [hcb] at h
-    rw [hdiv]
-    have h16 : (16 : ℕ) ^ (m + 1) = 4 * 4 ^ (2 * m + 1) := by
-      rw [show (16 : ℕ) = 4 ^ 2 by norm_num, ← pow_mul]; ring
-    rw [h16] at h
-    nlinarith
 
 /-! ### Probabilistic degree of majority and the circuit lower bound -/
 
@@ -302,22 +276,22 @@ theorem probPoly_majority_bound [Fact p.Prime] (P : ProbPoly (ZMod p) n) (ε : �
 
 /-- **Razborov–Smolensky lower bound for majority.**  For a prime `p`, a circuit over `NOT`,
 unbounded fan-in `AND`/`OR` and `MOD_p^A` gates that computes majority on `n` inputs has at
-least `2 ^ ℓ / 4` gates, for every `ℓ ≥ 1` with
+least `2 ^ ℓ / 4` gates of type `AND` or `OR`, for every `ℓ ≥ 1` with
 `16 * (((p - 1) * ℓ) ^ depth + 1) ^ 2 ≤ n + 1`. -/
-theorem Circuit.majority_size_lower_bound [Fact p.Prime] (C : Circuit p n)
+theorem Circuit.majority_andOrCount_lower_bound [Fact p.Prime] (C : Circuit p n)
     (hC : ∀ x, C.eval x = majority x) (ℓ : ℕ) (hℓ : 1 ≤ ℓ)
-    (hn : 16 * (((p - 1) * ℓ) ^ C.depth + 1) ^ 2 ≤ n + 1) : 2 ^ ℓ ≤ 4 * C.size := by
+    (hn : 16 * (((p - 1) * ℓ) ^ C.depth + 1) ^ 2 ≤ n + 1) : 2 ^ ℓ ≤ 4 * C.andOrCount := by
   by_contra hlt
   rw [not_le] at hlt
-  have hP : (C.approx ℓ).Computes majority (C.size / 2 ^ ℓ) := by
+  have hP : (C.approx ℓ).Computes majority (C.andOrCount / 2 ^ ℓ) := by
     have h := C.approx_computes ℓ
     rwa [show C.eval = majority from funext hC] at h
   have hbound := probPoly_majority_bound (C.approx ℓ) _ hP
   set a : ℕ := ((p - 1) * ℓ) ^ C.depth + 1 with ha
   set c : ℕ := n.choose (n / 2) with hc
-  have hε : (C.size : ℝ) / 2 ^ ℓ < 1 / 4 := by
+  have hε : (C.andOrCount : ℝ) / 2 ^ ℓ < 1 / 4 := by
     rw [div_lt_iff₀ (by positivity)]
-    have : (4 * C.size : ℝ) < 2 ^ ℓ := by exact_mod_cast hlt
+    have : (4 * C.andOrCount : ℝ) < 2 ^ ℓ := by exact_mod_cast hlt
     linarith
   have h2n : (0 : ℝ) < 2 ^ n := by positivity
   have hreal : (2 : ℝ) ^ n < 4 * a * c := by
@@ -341,12 +315,12 @@ theorem Circuit.majority_size_lower_bound [Fact p.Prime] (C : Circuit p n)
 
 /-- **`MAJORITY ∉ AC⁰[p]` (Razborov–Smolensky).**  For a prime `p`, every depth-`d` circuit over
 `NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A` gates computing majority on
-`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)` inputs has at least `2 ^ ℓ / 4` gates; that is, its size is
-`2 ^ Ω(n ^ (1 / (2 * d)))`. -/
-theorem Circuit.majority_exponential_size [Fact p.Prime] (C : Circuit p n)
+`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)` inputs has at least `2 ^ ℓ / 4` gates of type `AND` or `OR`;
+that is, it has `2 ^ Ω(n ^ (1 / (2 * d)))` such gates. -/
+theorem Circuit.majority_exponential_andOrCount [Fact p.Prime] (C : Circuit p n)
     (hC : ∀ x, C.eval x = majority x) (d ℓ : ℕ) (hd : C.depth ≤ d) (hℓ : 1 ≤ ℓ)
-    (hn : 64 * ((p - 1) * ℓ) ^ (2 * d) ≤ n) : 2 ^ ℓ ≤ 4 * C.size := by
-  refine C.majority_size_lower_bound hC ℓ hℓ ?_
+    (hn : 64 * ((p - 1) * ℓ) ^ (2 * d) ≤ n) : 2 ^ ℓ ≤ 4 * C.andOrCount := by
+  refine C.majority_andOrCount_lower_bound hC ℓ hℓ ?_
   have hp : 1 ≤ p - 1 := Nat.le_sub_one_of_lt (Fact.out : p.Prime).one_lt
   have hL : 1 ≤ (p - 1) * ℓ := Nat.mul_pos hp hℓ
   have hpow : ((p - 1) * ℓ) ^ C.depth ≤ ((p - 1) * ℓ) ^ d := Nat.pow_le_pow_right hL hd
@@ -358,12 +332,26 @@ theorem Circuit.majority_exponential_size [Fact p.Prime] (C : Circuit p n)
     _ = 64 * ((p - 1) * ℓ) ^ (2 * d) := by ring
     _ ≤ n + 1 := hn.trans (Nat.le_succ n)
 
-/-- Majority has circuits of depth two (its disjunctive normal form), and every one of them has
-at least `2 ^ ℓ / 4` gates once `n ≥ 64 * ((p - 1) * ℓ) ^ 4`. -/
-theorem exists_majority_depth_two_circuit [Fact p.Prime] (n ℓ : ℕ) (hℓ : 1 ≤ ℓ)
+/-- The size form of the Razborov–Smolensky bound: for a prime `p`, every depth-`d` circuit over
+`NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A` gates computing majority on
+`n ≥ 64 * ((p - 1) * ℓ) ^ (2 * d)` inputs has at least `2 ^ ℓ / 4` gates; that is, its size is
+`2 ^ Ω(n ^ (1 / (2 * d)))`. -/
+theorem Circuit.majority_exponential_size [Fact p.Prime] (C : Circuit p n)
+    (hC : ∀ x, C.eval x = majority x) (d ℓ : ℕ) (hd : C.depth ≤ d) (hℓ : 1 ≤ ℓ)
+    (hn : 64 * ((p - 1) * ℓ) ^ (2 * d) ≤ n) : 2 ^ ℓ ≤ 4 * C.size :=
+  (C.majority_exponential_andOrCount hC d ℓ hd hℓ hn).trans
+    (Nat.mul_le_mul_left 4 C.andOrCount_le_size)
+
+/-- The lower bound is not vacuous at depth two: for every `n` majority is computed by a circuit
+of depth at most two (its disjunctive normal form), and once `n ≥ 64 * ((p - 1) * ℓ) ^ 4` every
+circuit of depth at most two computing majority has at least `2 ^ ℓ / 4` gates of type `AND` or
+`OR`. -/
+theorem majority_depth_two_circuits [Fact p.Prime] (n ℓ : ℕ) (hℓ : 1 ≤ ℓ)
     (hn : 64 * ((p - 1) * ℓ) ^ 4 ≤ n) :
-    ∃ C : Circuit p n, C.depth ≤ 2 ∧ (∀ x, C.eval x = majority x) ∧ 2 ^ ℓ ≤ 4 * C.size := by
-  obtain ⟨C, hdepth, hC⟩ := Circuit.exists_eval_eq p (majority (n := n))
-  exact ⟨C, hdepth, hC, C.majority_exponential_size hC 2 ℓ hdepth hℓ hn⟩
+    (∃ C : Circuit p n, C.depth ≤ 2 ∧ ∀ x, C.eval x = majority x) ∧
+      ∀ C : Circuit p n, C.depth ≤ 2 → (∀ x, C.eval x = majority x) →
+        2 ^ ℓ ≤ 4 * C.andOrCount :=
+  ⟨Circuit.exists_eval_eq p majority,
+    fun C hdepth hC => C.majority_exponential_andOrCount hC 2 ℓ hdepth hℓ hn⟩
 
 end TruthMines.Core.Complexity.ACC
