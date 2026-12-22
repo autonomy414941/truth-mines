@@ -28,6 +28,7 @@ local notation "Iₚ" => 𝓘(ℝ,ℝ × X)
 variable {m : SpacelikeMarking G X S} {u : OpenPartialHomeomorph S X}
   {e : OpenPartialHomeomorph M (ℝ × X)} {D : Set X}
 
+omit [CompleteSpace X] [FiniteDimensional ℝ X] [CompleteSpace V] [FiniteDimensional ℝ V] in
 /-- In an embedded chart no distant pieces of the same initial surface appear.
 All nearby marked points, and only those, have time zero. -/
 theorem SpacelikeMarking.NormalCoordinatesOn.marked_patch (h : m.NormalCoordinatesOn u e D)

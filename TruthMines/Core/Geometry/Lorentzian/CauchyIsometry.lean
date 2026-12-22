@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
+public import TruthMines.Core.Geometry.Lorentzian.CausalChartCone
 public import TruthMines.Core.Geometry.Lorentzian.LocalIsometry
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
@@ -62,6 +63,44 @@ theorem TimeOrientation.Preserves.inverse {T : TimeOrientation G} {S : TimeOrien
     (congrArg (fun z : N => H'.form z w (S.field y)) (e.right_inv hy)).symm.trans q
   exact q'.symm.trans_lt ((H'.symmetric y w (S.field y)).trans_lt hh')
 
+/-- The locus where an actual smooth tangent map preserves the future cone
+is open in its source. Time-orienting vector fields themselves need only be
+continuous, not differentiable. -/
+theorem TimeOrientation.isOpen_preserving_locus (T : TimeOrientation G) (S : TimeOrientation H')
+    (e : OpenPartialHomeomorph M N) (h : G.IsLocalIsometry H' e) :
+    IsOpen (e.source ∩ {x | H'.form (e x) (S.field (e x)) (mfderiv I L e x (T.field x)) < 0}) := by
+  let b (q : e.source) := e q.1
+  have cb : Continuous b := h.1.continuousOn.restrict
+  let v (q : e.source) := TotalSpace.mk' E q.1 (T.field q.1)
+  have cv : Continuous v := T.continuous.comp continuous_subtype_val
+  have cm : Continuous (tangentMap I L e ∘ v) := continuous_iff_continuousAt.2 fun q =>
+    (((h.1.contMDiffAt (e.open_source.mem_nhds q.2)).continuousAt_tangentMap
+      (x₀ := v q) (by simp)).comp cv.continuousAt)
+  have continuous : Continuous (fun q : e.source => H'.form (b q) (S.field (b q))
+      (mfderiv I L e q.1 (T.field q.1))) :=
+    H'.toPseudoRiemannianMetric.continuous_pair cb (S.continuous.comp cb) cm
+  have good := e.open_source.isOpenMap_subtype_val _ (isOpen_lt continuous (continuous_const (y := (0:ℝ))))
+  convert good using 1
+  ext x
+  exact ⟨fun h => ⟨⟨x,h.1⟩,h.2,rfl⟩,fun ⟨z,hz,eq⟩ => eq ▸ ⟨z.2,hz⟩⟩
+
+/-- One future timelike vector with future image determines the observer
+orientation of a metric isometry at that point. -/
+theorem TimeOrientation.preserves_at_of_one_future [FiniteDimensional ℝ V]
+    (T : TimeOrientation G) (S : TimeOrientation H') (e : OpenPartialHomeomorph M N)
+    (h : G.IsLocalIsometry H' e) {x : M} (hx : x ∈ e.source) (n : TangentSpace I x)
+    (nt : G.form x n n < 0) (nf : G.form x (T.field x) n < 0)
+    (nf' : H'.form (e x) (S.field (e x)) (mfderiv I L e x n) < 0) :
+    H'.form (e x) (S.field (e x)) (mfderiv I L e x (T.field x)) < 0 := by
+  let d := mfderiv I L e x
+  have vn : H'.form (e x) (d n) (d n) < 0 := (h.2.2 x hx n n).trans_lt nt
+  have vt : H'.form (e x) (d (T.field x)) (d (T.field x)) < 0 :=
+    (h.2.2 x hx _ _).trans_lt (T.timelike x)
+  have cross : H'.form (e x) (d n) (d (T.field x)) < 0 :=
+    (h.2.2 x hx _ _).trans_lt ((G.symmetric x n (T.field x)).trans_lt nf)
+  have ns : H'.form (e x) (d n) (S.field (e x)) < 0 := (H'.symmetric (e x) _ _).trans_lt nf'
+  have nz : d (T.field x) ≠ 0 := by intro eq; simp [eq] at vt
+  exact H'.pair_neg_of_future vn (S.timelike _) ns ⟨vt.le,cross.le⟩ nz
 /-- Composition with a time-orientation-preserving local isometry sends a
 genuine future-timelike curve to a future-timelike curve. -/
 theorem TimeOrientation.IsFutureTimelikeCurveOn.map_isometry [FiniteDimensional ℝ V]

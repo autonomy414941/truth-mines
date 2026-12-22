@@ -50,6 +50,21 @@ theorem CausalDiamond.region_basis (center : X) (c : ℝ) (hc : 0 < c)
   rw [Prod.dist_eq,Real.dist_eq,sub_zero,dist_eq_norm,max_lt_iff]
   exact ⟨tm,sp⟩
 
+omit [CompleteSpace X] in
+/-- A smooth chart applied to a genuine manifold curve differentiates to its
+actual tangent velocity, viewed in the model vector space. -/
+theorem chart_curve_hasDerivAt {γ : ℝ → M} {f : M → X} {s : ℝ}
+    (hf : ContMDiffAt I 𝓘(ℝ,X) ∞ f (γ s))
+    (hg : ContMDiffAt 𝓘(ℝ,ℝ) I ∞ γ s) :
+    HasDerivAt (f ∘ γ) (mfderiv I 𝓘(ℝ,X) f (γ s) (curveVelocity (I := I) γ s)) s := by
+  have d := hf.mdifferentiableAt (by simp)
+  have g := hg.mdifferentiableAt (by simp)
+  have pair : DifferentiableAt ℝ (f ∘ γ) s := mdifferentiableAt_iff_differentiableAt.1 (d.comp s g)
+  have comp := mfderiv_comp_apply (g := f) (f := γ) s d g (1 : ℝ)
+  rw [mfderiv_eq_fderiv] at comp
+  have ev : fderiv ℝ (f ∘ γ) s (1 : ℝ) = mfderiv I 𝓘(ℝ,X) f (γ s) (curveVelocity (I := I) γ s) := comp
+  exact ev ▸ pair.hasFDerivAt.hasDerivAt
+
 /-- A diamond cut out by a chart of an actual time-oriented manifold is Cauchy
 when the chart bounds its native future timelike vectors. No assumption on
 endpoint behavior or crossings of the curves is necessary. -/
@@ -69,14 +84,9 @@ theorem TimeOrientation.isCauchyOn_chart_diamond (T : TimeOrientation G)
   let v (s : ℝ) := mfderiv I 𝓘(ℝ,ℝ × X) e (γ s) (curveVelocity (I := I) γ s)
   let τ (s : ℝ) := (F s).1
   let x (s : ℝ) := (F s).2
-  have diff (s : ℝ) (hs : s ∈ J) : HasDerivAt F (v s) s := by
-    have he := (smooth.contMDiffAt (e.open_source.mem_nhds (into hs).1)).mdifferentiableAt (by simp)
-    have hg := (future.1.contMDiffAt (oj.mem_nhds hs)).mdifferentiableAt (by simp)
-    have pair : DifferentiableAt ℝ F s := mdifferentiableAt_iff_differentiableAt.1 (he.comp s hg)
-    have comp := mfderiv_comp_apply (g := (e : M → ℝ × X)) (f := γ) s he hg (1 : ℝ)
-    rw [mfderiv_eq_fderiv] at comp
-    have ev : fderiv ℝ F s (1 : ℝ) = v s := comp
-    exact ev ▸ pair.hasFDerivAt.hasDerivAt
+  have diff (s : ℝ) (hs : s ∈ J) : HasDerivAt F (v s) s :=
+    chart_curve_hasDerivAt (smooth.contMDiffAt (e.open_source.mem_nhds (into hs).1))
+      (future.1.contMDiffAt (oj.mem_nhds hs))
   have dt (s : ℝ) (hs : s ∈ J) : HasDerivAt τ (v s).1 s :=
     (ContinuousLinearMap.fst ℝ ℝ X).hasFDerivAt.comp_hasDerivAt s (diff s hs)
   have dx (s : ℝ) (hs : s ∈ J) : HasDerivAt x (v s).2 s :=
