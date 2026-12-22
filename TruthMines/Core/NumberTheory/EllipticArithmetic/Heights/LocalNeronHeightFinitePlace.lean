@@ -39,28 +39,45 @@ theorem finitePlace_localNeronHeight_eq_of_smooth (W : WeierstrassCurve Kᵥ)
   localNeronHeight_eq_of_smoothSubgroup W (placeNativeSmoothReductionSubgroup v W)
     (fun _ h' ↦ h') h hP
 
+private theorem finitePlace_localNeronHeight_eq_of_smoothPoint (W : WeierstrassCurve Kᵥ)
+    [W.IsElliptic] [W.IsMinimal (integers Kᵥ)]
+    (P : {P : W.toAffine.Point // P ≠ 0}) (hP : P.val ∈ placeNativeSmoothReductionSubgroup v W) :
+    localNeronHeight (NormedField.toAbsoluteValue Kᵥ) W P =
+      (1 / 2 : ℝ) * Real.log (max 1 ‖P.val.xRep 0‖) - Real.log ‖W.Δ‖ / 12 := by
+  obtain ⟨P, hn⟩ := P
+  cases P with
+  | zero => exact (hn rfl).elim
+  | some x y h =>
+    simpa using finitePlace_localNeronHeight_eq_of_smooth v W h hP
+
 /-- The global finite term can be evaluated on any explicitly chosen minimal
 model after the actual Weierstrass variable change, without assuming the global
 equation was already minimal at the place. -/
 theorem numberField_localNeronHeight_eq_of_finitePlace_minimalChange
     (W : WeierstrassCurve A) [W.IsElliptic] (C : VariableChange Kᵥ)
     [(C • W.baseChange Kᵥ).IsMinimal (integers Kᵥ)]
-    {P : W.toAffine.Point} (h₀ : P ≠ 0) {x y : Kᵥ}
-    (h : (C • W.baseChange Kᵥ).toAffine.Nonsingular x y)
-    (he : variableChangePointEquiv C (W.baseChange Kᵥ) (Affine.Point.some x y h) =
-      baseChangePointHom Kᵥ W P)
-    (hs : Affine.Point.some x y h ∈ placeNativeSmoothReductionSubgroup v (C • W.baseChange Kᵥ)) :
-    localNeronHeight v.place.abv W ⟨P, h₀⟩ =
-      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖(C • W.baseChange Kᵥ).Δ‖ / 12 := by
+    {P : W.toAffine.Point} (h₀ : P ≠ 0) :
+    let Q := (variableChangePointEquiv C (W.baseChange Kᵥ)).symm (baseChangePointHom Kᵥ W P)
+    Q ∈ placeNativeSmoothReductionSubgroup v (C • W.baseChange Kᵥ) →
+      localNeronHeight v.place.abv W ⟨P, h₀⟩ =
+        (1 / 2 : ℝ) * Real.log (max 1 ‖Q.xRep 0‖) - Real.log ‖(C • W.baseChange Kᵥ).Δ‖ / 12 := by
+  let e := variableChangePointEquiv C (W.baseChange Kᵥ)
+  let Q := e.symm (baseChangePointHom Kᵥ W P)
+  change Q ∈ placeNativeSmoothReductionSubgroup v (C • W.baseChange Kᵥ) → _
+  intro hs
+  have he : e Q = baseChangePointHom Kᵥ W P := e.apply_symm_apply _
+  have hQ : Q ≠ 0 := by
+    intro h
+    rw [h, map_zero] at he
+    exact h₀ (baseChangePointHom_injective Kᵥ W (he.symm.trans (map_zero _).symm))
   rw [← localNeronHeight_baseChange_eq v.place.abv (NormedField.toAbsoluteValue Kᵥ)
     (fun t ↦ v.place.norm_algebraMap t)]
   calc
-    _ = localNeronHeight (NormedField.toAbsoluteValue Kᵥ) (C • W.baseChange Kᵥ)
-          ⟨Affine.Point.some x y h, by simp⟩ := by
+    _ = localNeronHeight (NormedField.toAbsoluteValue Kᵥ) (C • W.baseChange Kᵥ) ⟨Q, hQ⟩ := by
         rw [← localNeronHeight_variableChange (NormedField.toAbsoluteValue Kᵥ) C (W.baseChange Kᵥ)]
         congr 1
         exact Subtype.ext he.symm
-    _ = _ := finitePlace_localNeronHeight_eq_of_smooth v _ h hs
+    _ = _ := finitePlace_localNeronHeight_eq_of_smoothPoint v (C • W.baseChange Kᵥ) ⟨Q, hQ⟩ hs
 
 end FinitePlace
 

@@ -102,8 +102,9 @@ p-adic interfaces and uses the native completion, formal disc and
 Hensel-lifted reduction map.
 [Heights/LocalNeronHeightFinitePlace.lean](Heights/LocalNeronHeightFinitePlace.lean)
 uses it to compute the normalized local height on E₀ over any finite
-completion, including the finite summand of a global model after a
-specified change to a minimal local equation.
+completion, including the unweighted local term of a global model after a
+specified change to a minimal local equation. In the global sum this
+local value is multiplied by the existing place weight.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:

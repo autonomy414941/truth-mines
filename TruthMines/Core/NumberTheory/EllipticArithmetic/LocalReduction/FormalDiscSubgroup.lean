@@ -438,8 +438,24 @@ theorem nativeFormalDisc_add_isometry_of_algClosed
       ((hcompat T).mpr hT) ((hcompat A).mpr hA) ((hcompat B).mpr hB)
     simpa only [← map_add, hparam, ← map_sub, hnorm] using hm
 
+/-- The actual identity residue disk, descended along the same point map
+used for translation isometry. The embedding is used only to prove closure;
+the carrier is the intrinsic projective identity-specialization predicate. -/
+def nativeFormalDisc_of_algClosed
+    {K F : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
+    [NontriviallyNormedField F] [IsUltrametricDist F] [CompleteSpace F] [IsAlgClosed F] [CharZero F]
+    (f : K →+* F) (hfn : ∀ x, ‖f x‖ = ‖x‖) (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral (integers K)] : AddSubgroup W.toAffine.Point where
+  carrier := {P | nativeProjectiveSpecializesInfinity W P}
+  zero_mem' := trivial
+  add_mem' := (nativeFormalDisc_add_isometry_of_algClosed f hfn W).1 _ _
+  neg_mem' := (nativeFormalDisc_add_isometry_of_algClosed f hfn W).2.1 _
+
 variable (p : ℕ) [Fact p.Prime]
 
+/-- Translation preserves the identity-disc parameter metric over the
+rational p-adic field. The auxiliary smooth point is used after extension
+to the completed algebraic closure, not assumed over the base field. -/
 theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
     [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] :
     (∀ A B : W.toAffine.Point, nativeProjectiveSpecializesInfinity W A →
@@ -453,11 +469,8 @@ theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
     (algebraMap ℚ_[p] ℂ_[p]) (PadicComplex.norm_extends' p) W
 
 def padicNativeFormalDisc (W : WeierstrassCurve ℚ_[p])
-    [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] : AddSubgroup W.toAffine.Point where
-  carrier := {P | nativeProjectiveSpecializesInfinity W P}
-  zero_mem' := trivial
-  add_mem' := padicNativeFormalDisc_add_isometry p W |>.1 _ _
-  neg_mem' := padicNativeFormalDisc_add_isometry p W |>.2.1 _
+    [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] : AddSubgroup W.toAffine.Point :=
+  nativeFormalDisc_of_algClosed (algebraMap ℚ_[p] ℂ_[p]) (PadicComplex.norm_extends' p) W
 
 end PAdicIdentityAction
 

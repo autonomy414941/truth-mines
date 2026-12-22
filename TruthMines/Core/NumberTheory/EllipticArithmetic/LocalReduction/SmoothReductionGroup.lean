@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FormalDiscSubgroup
 public import Mathlib.NumberTheory.Padics.Complex
+public import Mathlib.Algebra.Exact.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -387,6 +388,33 @@ theorem nativeSmoothReductionHom_of_algClosed_eq_zero_iff (W : WeierstrassCurve 
     nativeSmoothReductionHom_of_algClosed f hfn W P = 0 ↔ nativeProjectiveSpecializesInfinity W P.val :=
   nativeSmoothReduction_eq_zero_iff W ⟨P.val, P.property⟩
 
+/-- The actual inclusion of the identity residue disk into the smooth locus. -/
+def nativeFormalDisc_inclusion_of_algClosed (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    nativeFormalDisc_of_algClosed f hfn W →+ nativeSmoothReductionSubgroup_of_algClosed f hfn W :=
+  (nativeFormalDisc_of_algClosed f hfn W).subtype.codRestrict
+    (nativeSmoothReductionSubgroup_of_algClosed f hfn W)
+    (fun P ↦ ⟨0, (nativeSmoothSpecializes_zero_iff W P.val).mpr P.property⟩)
+
+/-- The native smooth-reduction sequence. The isometric embedding is an
+auxiliary tool for closure and does not occur in the carrier or pointwise map. -/
+theorem nativeSmoothReduction_shortExact_of_algClosed (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    Function.Injective (nativeFormalDisc_inclusion_of_algClosed f hfn W) ∧
+    Function.Exact (nativeFormalDisc_inclusion_of_algClosed f hfn W)
+      (nativeSmoothReductionHom_of_algClosed f hfn W) ∧
+    Function.Surjective (nativeSmoothReductionHom_of_algClosed f hfn W) := by
+  refine ⟨?_, ?_, nativeSmoothReductionHom_of_algClosed_surjective f hfn W⟩
+  · intro P Q h
+    exact Subtype.ext (congrArg (fun T : nativeSmoothReductionSubgroup_of_algClosed f hfn W ↦ T.val) h)
+  · intro P
+    constructor
+    · intro h
+      exact ⟨⟨P.val, (nativeSmoothReductionHom_of_algClosed_eq_zero_iff f hfn W P).mp h⟩,
+        Subtype.ext rfl⟩
+    · rintro ⟨Q, rfl⟩
+      exact (nativeSmoothReductionHom_of_algClosed_eq_zero_iff f hfn W _).mpr Q.property
+
 end SmoothReductionHom
 
 section RationalPadicSpecialization
@@ -398,8 +426,6 @@ variable {p : ℕ} [Fact p.Prime]
 
 local notation "K" => ℚ_[p]
 local notation "O" => integers K
-local notation "k" => ResidueField O
-local notation "ρ" => residue O
 
 
 local notation "ι" => (algebraMap ℚ_[p] ℂ_[p])
@@ -418,12 +444,6 @@ theorem same_smoothSpecialization_translate (W : WeierstrassCurve K)
     ∃ S : W.toAffine.Point, nativeProjectiveSpecializesInfinity W S ∧ P + S = Q :=
   nativeSame_smoothSpecialization_translate ι hι W hP hQ
 
-theorem padicNativeSmoothSpecializes_neg (W : WeierstrassCurve K)
-    [W.IsElliptic] [W.IsMinimal O] {P : W.toAffine.Point}
-    {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R) :
-    nativeSmoothSpecializes W (-P) (-R) :=
-  nativeSmoothSpecializes_neg_of_algClosed ι hι W hP
-
 theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
     {R S : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
@@ -434,6 +454,34 @@ theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
 def padicNativeSmoothReductionSubgroup (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] : AddSubgroup W.toAffine.Point :=
   nativeSmoothReductionSubgroup_of_algClosed ι hι W
+
+/-- Reduction on the rational p-adic smooth subgroup, using the same
+specialization map as the integral atlas. -/
+def padicNativeSmoothReductionHom (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    padicNativeSmoothReductionSubgroup W →+ (W.reduction O).toAffine.Point :=
+  nativeSmoothReductionHom_of_algClosed ι hι W
+
+theorem padicNativeSmoothReductionHom_apply_iff (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (P : padicNativeSmoothReductionSubgroup W)
+    (Q : (W.reduction O).toAffine.Point) :
+    padicNativeSmoothReductionHom W P = Q ↔ nativeSmoothSpecializes W P.val Q := by
+  have hP : nativeSmoothSpecializes W P.val (padicNativeSmoothReductionHom W P) :=
+    (⟨P.val, P.property⟩ : NativeSmoothDomain W).property.choose_spec
+  exact ⟨fun h ↦ h ▸ hP, nativeSmoothSpecializes_unique W hP⟩
+
+def padicNativeFormalDisc_inclusion (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    padicNativeFormalDisc p W →+ padicNativeSmoothReductionSubgroup W :=
+  nativeFormalDisc_inclusion_of_algClosed ι hι W
+
+/-- The rational p-adic short exact sequence, used by the local measure comparison. -/
+theorem padicNativeSmoothReduction_shortExact (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    Function.Injective (padicNativeFormalDisc_inclusion W) ∧
+    Function.Exact (padicNativeFormalDisc_inclusion W) (padicNativeSmoothReductionHom W) ∧
+    Function.Surjective (padicNativeSmoothReductionHom W) :=
+  nativeSmoothReduction_shortExact_of_algClosed ι hι W
 
 end RationalPadicSpecialization
 

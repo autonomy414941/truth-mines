@@ -10,9 +10,9 @@ import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
 # Local Néron height on the smooth reduction subgroup
 
 We prove the smooth-reduction formula of Silverman, *The Arithmetic of
-Elliptic Curves*, Appendix C.18, Theorem 18.3(b), for the actual subgroup
-`E₀` of every minimal elliptic Weierstrass model over `ℚ_[p]`, for every
-prime. A smooth affine reduction cannot annihilate both duplication
+Elliptic Curves*, Appendix C.18, Theorem 18.3(b), on the native smooth-reduction
+subgroup, with the rational p-adic specialization for every prime.
+A smooth affine reduction cannot annihilate both duplication
 quartics, and in the infinity residue class the normalized numerator is a
 unit. The genuine subgroup law keeps every doubling iterate in these
 cases, so the Tate correction vanishes.
@@ -165,21 +165,31 @@ theorem logDuplicationRatio_eq_zero_of_nativeSmoothSpecializes (W : WeierstrassC
 
 
 
-/-- On a subgroup consisting of smoothly specializing points, the local
-correction vanishes identically along every doubling orbit. -/
-theorem localNeronHeight_eq_of_smoothSubgroup (W : WeierstrassCurve K)
+
+private theorem localNeronHeight_eq_of_subgroup_with_zero_ratio (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] (E₀ : AddSubgroup W.toAffine.Point)
-    (hE₀ : ∀ P ∈ E₀, ∃ Q, nativeSmoothSpecializes W P Q)
+    (hE₀ : ∀ P ∈ E₀, logDuplicationRatio (NormedField.toAbsoluteValue K) W P = 0)
     {x y : K} (h : W.toAffine.Nonsingular x y)
     (hP : Affine.Point.some x y h ∈ E₀) :
     localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
       (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 := by
   have ht (n : ℕ) : localTateSeriesTerm (NormedField.toAbsoluteValue K) W
       (Affine.Point.some x y h) n = 0 := by
-    rw [localTateSeriesTerm, logDuplicationRatio_eq_zero_of_nativeSmoothSpecializes W _
-      (hE₀ _ (E₀.nsmul_mem hP _)), mul_zero]
+    rw [localTateSeriesTerm, hE₀ _ (E₀.nsmul_mem hP _), mul_zero]
   rw [localNeronHeight, localNumberFieldNeronTateHeight_eq_half_logPos_of_tateSeries_zero _ _ _ ht]
   simp [Real.posLog_eq_log_max_one, norm_nonneg]
+
+
+/-- On a subgroup consisting of smoothly specializing points, the local
+correction vanishes identically along every doubling orbit. -/
+theorem localNeronHeight_eq_of_smoothSubgroup (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (E₀ : AddSubgroup W.toAffine.Point)
+    (hE₀ : ∀ P ∈ E₀, ∃ Q, nativeSmoothSpecializes W P Q)
+    {x y : K} (h : W.toAffine.Nonsingular x y) (hP : Affine.Point.some x y h ∈ E₀) :
+    localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
+      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 :=
+  localNeronHeight_eq_of_subgroup_with_zero_ratio W E₀
+    (fun P hP ↦ logDuplicationRatio_eq_zero_of_nativeSmoothSpecializes W P (hE₀ P hP)) h hP
 
 end NativeSmoothHeight
 
@@ -200,8 +210,8 @@ theorem padic_localNeronHeight_eq_of_smooth (W : WeierstrassCurve K)
     (hP : Affine.Point.some x y h ∈ padicNativeSmoothReductionSubgroup W) :
     localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
       (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 :=
-  localNeronHeight_eq_of_smoothSubgroup W (padicNativeSmoothReductionSubgroup W)
-    (fun _ h' ↦ h') h hP
+  localNeronHeight_eq_of_subgroup_with_zero_ratio W (padicNativeSmoothReductionSubgroup W)
+    (logDuplicationRatio_smooth_eq_zero W) h hP
 
 /-- The finite-place term over the rationals is computable directly on the
 actual p-adic smooth reduction subgroup, in the same normalization as the

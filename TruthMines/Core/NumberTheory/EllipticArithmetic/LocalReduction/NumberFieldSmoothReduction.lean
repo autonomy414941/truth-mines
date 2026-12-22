@@ -48,31 +48,16 @@ def placeNativeSmoothReductionHom (W : WeierstrassCurve K)
   nativeSmoothReductionHom_of_algClosed (τ).toRingHom
     (v.norm_algHom τ) W
 
-/-- The exact smooth-reduction sequence, with its native identity disc as kernel. -/
-private theorem placeNativeSmoothReductionHom_spec (W : WeierstrassCurve K)
-    [W.IsElliptic] [W.IsMinimal O] :
-    Function.Surjective (placeNativeSmoothReductionHom v W) ∧
-      ∀ P : placeNativeSmoothReductionSubgroup v W,
-        placeNativeSmoothReductionHom v W P = 0 ↔ nativeProjectiveSpecializesInfinity W P.val :=
-  ⟨nativeSmoothReductionHom_of_algClosed_surjective (τ).toRingHom
-      (v.norm_algHom τ) W, fun P ↦
-    nativeSmoothReductionHom_of_algClosed_eq_zero_iff (τ).toRingHom
-      (v.norm_algHom τ) W P⟩
-
-/-- The genuine identity residue disc E₁ as an additive subgroup. -/
+/-- The genuine identity residue disk E₁ as an additive subgroup. -/
 def placeNativeFormalDisc (W : WeierstrassCurve K)
-    [W.IsElliptic] [W.IsIntegral O] : AddSubgroup W.toAffine.Point where
-  carrier := {P | nativeProjectiveSpecializesInfinity W P}
-  zero_mem' := trivial
-  add_mem' := (nativeFormalDisc_add_isometry_of_algClosed (τ).toRingHom (v.norm_algHom τ) W).1 _ _
-  neg_mem' := (nativeFormalDisc_add_isometry_of_algClosed (τ).toRingHom (v.norm_algHom τ) W).2.1 _
+    [W.IsElliptic] [W.IsIntegral O] : AddSubgroup W.toAffine.Point :=
+  nativeFormalDisc_of_algClosed (τ).toRingHom (v.norm_algHom τ) W
 
 /-- The actual inclusion of E₁ into E₀. -/
 def placeNativeFormalDisc_inclusion (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] :
     placeNativeFormalDisc v W →+ placeNativeSmoothReductionSubgroup v W :=
-  (placeNativeFormalDisc v W).subtype.codRestrict (placeNativeSmoothReductionSubgroup v W)
-    (fun P ↦ ⟨0, (nativeSmoothSpecializes_zero_iff W P.val).mpr P.property⟩)
+  nativeFormalDisc_inclusion_of_algClosed (τ).toRingHom (v.norm_algHom τ) W
 
 /-- Silverman VII.2.1 on every finite completion of every number field:
 the native smooth-reduction sequence is short exact. -/
@@ -80,15 +65,8 @@ theorem placeNativeSmoothReduction_shortExact (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] :
     Function.Injective (placeNativeFormalDisc_inclusion v W) ∧
     Function.Exact (placeNativeFormalDisc_inclusion v W) (placeNativeSmoothReductionHom v W) ∧
-    Function.Surjective (placeNativeSmoothReductionHom v W) := by
-  have he := placeNativeSmoothReductionHom_spec v W
-  refine ⟨fun P Q h ↦ Subtype.ext (congrArg (fun T : placeNativeSmoothReductionSubgroup v W ↦ T.val) h), ?_, he.1⟩
-  intro P
-  constructor
-  · intro h
-    exact ⟨⟨P.val, (he.2 P).mp h⟩, Subtype.ext rfl⟩
-  · rintro ⟨Q, rfl⟩
-    exact (he.2 _).mpr Q.property
+    Function.Surjective (placeNativeSmoothReductionHom v W) :=
+  nativeSmoothReduction_shortExact_of_algClosed (τ).toRingHom (v.norm_algHom τ) W
 
 end CompletedNumberField
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
