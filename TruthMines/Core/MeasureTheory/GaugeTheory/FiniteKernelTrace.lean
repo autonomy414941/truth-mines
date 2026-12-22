@@ -4,7 +4,7 @@ public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Analysis.Complex.Basic
-public import TruthMines.Core.OperatorTheory.HilbertBasis
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.HilbertBasis
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
@@ -20,7 +20,7 @@ remaining path in order.
 
 @[expose] public section
 
-open MeasureTheory InnerProductSpace TruthMines.Core.OperatorTheory
+open MeasureTheory InnerProductSpace TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped BigOperators ComplexConjugate InnerProductSpace
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace

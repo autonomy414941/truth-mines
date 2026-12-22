@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Thermal.Remainder
-public import TruthMines.Core.OperatorTheory.HilbertBasis
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.HilbertBasis
 
 /-!
 # A periodic connected estimate from the thermal purity defect
