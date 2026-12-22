@@ -532,4 +532,72 @@ theorem supercritical_native_algebra (k:ℕ) (hk:3≤k) :
   exact dense.induction_on u (isClosed_eq (U.continuous.comp (L.continuous.clm_apply continuous_const))
     (U.continuous.mul continuous_const)) (fun φ => one φ v)
 
+private theorem realPost_sch_der (T:ℂ→L[ℝ]ℂ) (φ:𝓢(Space3,ℂ)) (e:Space3) :
+    ∂_{e} (SchwartzMap.postcompCLM T φ)=SchwartzMap.postcompCLM T (∂_{e} φ) := by
+  ext1 x
+  change fderiv ℝ (T ∘ (φ:Space3→ℂ)) x e=T (fderiv ℝ (φ:Space3→ℂ) x e)
+  rw [(T.hasFDerivAt.comp x φ.differentiableAt.hasFDerivAt).fderiv]
+  rfl
+
+private theorem realPost_sch_L2 (T:ℂ→L[ℝ]ℂ) (φ:𝓢(Space3,ℂ)) :
+    (SchwartzMap.postcompCLM T φ).toLp 2 volume=T.compLpL 2 volume (φ.toLp 2 volume) := by
+  apply Lp.ext
+  filter_upwards [(SchwartzMap.postcompCLM T φ).coeFn_toLp 2 volume,
+    T.coeFn_compLpL (φ.toLp 2 volume),φ.coeFn_toLp 2 volume] with x h1 h2 h3
+  rw [h1,h2,h3]
+  rfl
+
+private theorem sch_realPost_bound (T:ℂ→L[ℝ]ℂ) (k:ℕ) :
+    ∃ C:ℝ,0≤C ∧ ∀φ:𝓢(Space3,ℂ),SN k (SchwartzMap.postcompCLM T φ)≤C*SN k φ := by
+  let basis:=EuclideanSpace.basisFun (Fin 3) ℝ
+  obtain ⟨A,B,a0,b0,frame⟩:=test_frame basis
+  induction k with
+  | zero =>
+    let S:=T.compLpL 2 (volume:Measure Space3)
+    refine ⟨‖S‖,norm_nonneg _,fun φ=>?_⟩
+    rw [zero_norm,zero_norm,realPost_sch_L2]
+    exact S.le_opNorm _
+  | succ k ih =>
+    obtain ⟨C,c0,prev⟩:=ih
+    obtain ⟨D,d0,lower⟩:=order_bound (E:=Space3) (Nat.le_succ k)
+    refine ⟨B*(C*D+3*(C*A)),by positivity,fun φ=>?_⟩
+    have lo := (prev φ).trans (mul_le_mul_of_nonneg_left (lower φ) c0)
+    have s (i:Fin 3) : SN k (∂_{basis i} (SchwartzMap.postcompCLM T φ))≤(C*A)*SN (k+1) φ := by
+      rw [realPost_sch_der,mul_assoc]
+      exact (prev _).trans (mul_le_mul_of_nonneg_left ((frame k φ).1 i) c0)
+    have su:=Finset.sum_le_sum (s:=Finset.univ) (fun i _=>s i)
+    simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at su
+    exact ((frame k _).2.trans (mul_le_mul_of_nonneg_left (add_le_add lo su) b0)).trans_eq (by ring)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A real-linear operation on the real and imaginary components induces a bounded
+real-linear map on every native nonnegative integer Sobolev space. The output is specified
+by its action on the genuine spatial L² function. In particular one may project onto
+real data without presuming that arbitrary complex-linear Fourier operators preserve them. -/
+theorem integer_real_linear_action (k:ℕ) (T:ℂ→L[ℝ]ℂ) :
+    ∃ (R:H^{(k:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
+      (S:H^{(k:ℝ)}(Space3)→L[ℝ]H^{(k:ℝ)}(Space3)),
+      (∀u,(R u:𝓢'(Space3,ℂ))=u.toDistr) ∧
+      ∀u,R (S u)=T.compLpL 2 volume (R u) := by
+  obtain ⟨R,hr⟩:=physicalL2 (E:=Space3) (show (0:ℝ)≤k by positivity)
+  obtain ⟨C,_,bd⟩:=sch_realPost_bound T k
+  let e:𝓢(Space3,ℂ)→L[ℝ]H^{(k:ℝ)}(Space3) := (schH (k:ℝ)).restrictScalars ℝ
+  let l := e.toLinearMap.comp (SchwartzMap.postcompCLM (E:=Space3) T).toLinearMap
+  have de : DenseRange e.toLinearMap := (schwartz_dense_native (E:=Space3) (k:ℝ)).choose_spec.1
+  let S:=l.extendOfNorm e.toLinearMap
+  have eq (φ:𝓢(Space3,ℂ)) : S (e φ)=e (SchwartzMap.postcompCLM T φ) :=
+    LinearMap.extendOfNorm_eq de ⟨C,bd⟩ φ
+  have ti : Function.Injective (Lp.toTemperedDistributionCLM ℂ (volume:Measure Space3) 2) :=
+    LinearMap.ker_eq_bot.mp Lp.ker_toTemperedDistributionCLM_eq_bot
+  have rv (φ:𝓢(Space3,ℂ)) : R (e φ)=φ.toLp 2 volume := by
+    apply ti
+    exact (hr _).trans ((schH_spec _ _).trans (Lp.toTemperedDistribution_toLp_eq _).symm)
+  refine ⟨R,S,hr,fun u=>?_⟩
+  refine de.induction_on (p:=fun v=>R (S v)=T.compLpL 2 volume (R v)) u ?_ ?_
+  · exact isClosed_eq (R.continuous.comp S.continuous)
+      ((T.compLpL 2 (volume:Measure Space3)).continuous.comp R.continuous)
+  intro φ
+  change R (S (e φ))=T.compLpL 2 volume (R (e φ))
+  rw [eq,rv,rv,realPost_sch_L2]
+
 end TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.Sobolev
