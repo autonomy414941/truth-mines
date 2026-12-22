@@ -1,0 +1,12 @@
+# Lorentzian geometry
+
+[Basic.lean](Basic.lean) defines smooth nondegenerate metrics, including index-one Lorentzian metrics, on Mathlib's tangent bundle. It is also the starting point for the existing Bel–Robinson files.
+
+## Intrinsic connections and chart components
+
+* [LeviCivitaChart.lean](LeviCivitaChart.lean) defines compatibility via the derivative of the metric pairing. It proves the Koszul identity and uniqueness of a compatible torsion-free Mathlib connection on differentiable fields. The local pairing test also compares two candidate values without requiring globally defined connections.
+* [ChartFrame.lean](ChartFrame.lean) pulls the coordinate fields back through any member of the maximal smooth atlas, proves they commute, and identifies the geometric derivative with the coordinate derivative on its source.
+* [ChartIndex.lean](ChartIndex.lean) uses nondegeneracy, not positivity, to prove that the metric matrix in a finite tangent basis is invertible and raises covector components.
+* [AtlasReference.lean](AtlasReference.lean) builds a torsion-free pointwise reference on actual tangent spaces. [MetricConnection.lean](MetricConnection.lean) constructs a compatible torsion-free covariant derivative using the [existing algebraic musical isomorphism](BelRobinson.lean) and the [continuous bilinear metric correction](MetricAdjustment.lean). No regularity of the reference connection, or positivity of the metric, is assumed.
+* [ConnectionRegularity.lean](ConnectionRegularity.lean) identifies the local action in Mathlib's Hom-bundle trivialization and proves that a smooth chart coefficient field carries a smooth vector field to a smooth endomorphism-valued section at the chart center.
+* The [four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldConnection.lean), `intrinsicChartLeviCivita4_holds`, proves existence of a **smooth** compatible torsion-free connection for every smooth nondegenerate metric on a manifold modeled on ℝ⁴. It gives uniqueness on differentiable tangent-field germs and identifies its coefficients with the application's original `christoffel4` in every maximal-atlas chart. Curvature, the Ricci trace and Killing fields are separate stages.
