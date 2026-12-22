@@ -4,7 +4,7 @@
 
 ## Conventions
 
-* **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
+* **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Complexity/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
 * **No root-level Core modules**: All modules under `TruthMines/Core/` live in subject subdirectories (while `TruthMines/KroneckerSDP/` remains alongside `Core/`). Do not add root-level `.lean` files under `TruthMines/Core/`.
 * **Lean 4.35 `module` isolation**: New modules must start with `module` (placed below any SPDX/copyright header), use explicit narrow `public import` statements (never broad `import Mathlib`), and wrap exported declarations in `@[expose] public section`.
 * **No upward inversions**: Modules under `TruthMines/Core/` must never import problem-specific packages outside `TruthMines/Core/`.
