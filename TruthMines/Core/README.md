@@ -2,6 +2,10 @@
 
 `TruthMines/Core/` is the shared Mathlib+ mathematical and pure-kernel verification foundation layer of Truth Mines. Import from here before re-proving reusable theorems or writing new pure-kernel certificate checkers.
 
+The [Schwinger weak compactness](OperatorTheory/OsterwalderSchrader/SchwingerWeakCompactness.lean)
+and [boundary Schwinger families](MeasureTheory/GaugeTheory/BoundarySchwingerFamily.lean)
+connect ordered Schwartz tests to the existing Wilson boundary and future observables.
+
 ## Conventions
 
 * **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Complexity/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
@@ -68,6 +72,7 @@
 | [Combinatorics/AntipodalShattering.lean](Combinatorics/AntipodalShattering.lean) | MIT | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |
 | [Combinatorics/BinomialMode.lean](Combinatorics/BinomialMode.lean) | MIT | Largest term of an integer binomial expansion |
 | [Combinatorics/BipartiteListColoring.lean](Combinatorics/BipartiteListColoring.lean) | MIT | König's edge-coloring theorem, Gale–Shapley stable matching on parallel-edge contracts, and Galvin's bipartite multigraph list-chromatic index theorem |
+| [Combinatorics/CentralBinomialBound.lean](Combinatorics/CentralBinomialBound.lean) | MIT | Middle binomial coefficient upper bound $\binom{n}{\lfloor n/2 \rfloor}^2 (n + 1) \le 4^n$ |
 | [Combinatorics/ChvatalHanson.lean](Combinatorics/ChvatalHanson.lean) | MIT | Chvátal–Hanson maximum edge bound under bounded maximum degree and matching number |
 | [Combinatorics/DifferencePacking.lean](Combinatorics/DifferencePacking.lean) | MIT | Bit-packed $O(n k)$ mirror-shift `Nat` bitmask verifier and soundness for Difference Triangle Sets, OOCs, and cyclic difference families |
 | [Combinatorics/GraphDegeneracy.lean](Combinatorics/GraphDegeneracy.lean) | MIT | Strict time-ordered predecessor layers (`OrderData`), `SimpleGraph` $d$-degeneracy (`Degenerate`), edge-strict bounded-backward-degree vertex rankings, and greedy coloring constructions |
@@ -87,6 +92,7 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
+| [Complexity/ACC/](Complexity/ACC/README.md) | MIT | Unbounded fan-in `NOT`/`AND`/`OR`/`MOD_m^A` circuit DAGs (`AC⁰[m]`) with size and depth; depth-two disjunctive normal form; Razborov's probabilistic-polynomial approximation of `AC⁰[p]` circuits; Smolensky's `Ω(√n)` probabilistic degree bound for majority over `ZMod p`; the Razborov–Smolensky bound `2 ^ Ω(n ^ (1 / (2d)))` on the number of `AND`/`OR` gates of depth-`d` `AC⁰[p]` circuits for majority, `p` prime |
 | [Complexity/ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) | MIT | Shared arithmetic gate DAGs; Brent’s finite-processor evaluation on supplied inputs in 4 log₂ n + 2(n−1)/p ticks without division and 4 log₂ n + 10(n−1)/p ticks for a field expression on its original domain; [Ladner–Fischer parallel prefixes](Complexity/ArithmeticCircuit/Prefix/README.md) on supplied semigroup values, with fewer than 4n gates and exact depth ⌈log₂ n⌉; [binary addition](Complexity/ArithmeticCircuit/BinaryAddition/README.md) including final carry on ≤14n XOR/AND gates and depth ≤2⌈log₂ n⌉+2; [carry-free signed-digit addition](Complexity/ArithmeticCircuit/SignedDigitAddition/README.md) with exact applicability and width-independent arithmetic depth; [Wallace carry-save multiplication](Complexity/ArithmeticCircuit/WallaceProduct/README.md) for supplied unsigned words with quadratic work and logarithmic physical depth |
 | [Complexity/FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) | MIT | Existing finite-stack machine simulation, polynomial-time composition, symbol mapping and encoding transport on Mathlib's `Turing.FinTM2` and `Turing.TM2ComputableInPolyTime` |
 
