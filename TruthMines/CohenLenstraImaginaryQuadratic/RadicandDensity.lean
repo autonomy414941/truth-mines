@@ -146,14 +146,14 @@ private theorem sum_moebius_sq_dvd {n : ℕ} (hn : 1 ≤ n) :
 /-! ### Odd Basel and odd Möbius Dirichlet series at `s = 2` -/
 
 /-- Partial sum `∑_{1 ≤ a ≤ M, a odd} μ(a) / a^2`. -/
-private noncomputable def oddMoebiusPartial (M : ℕ) : ℝ :=
+noncomputable def oddMoebiusPartial (M : ℕ) : ℝ :=
   ∑ a ∈ (Finset.Icc 1 M).filter (fun a => a % 2 = 1), ((μ a : ℤ) : ℝ) / (a : ℝ) ^ 2
 
 /-- Partial sum `∑_{1 ≤ b ≤ M, b odd} 1 / b^2`. -/
 private noncomputable def oddZetaPartial (M : ℕ) : ℝ :=
   ∑ b ∈ (Finset.Icc 1 M).filter (fun b => b % 2 = 1), (1 : ℝ) / (b : ℝ) ^ 2
 
-private theorem sum_inv_sq_Icc_sub_le {K M : ℕ} (hK : 1 ≤ K) (hKM : K ≤ M) :
+theorem sum_inv_sq_Icc_sub_le {K M : ℕ} (hK : 1 ≤ K) (hKM : K ≤ M) :
     (∑ a ∈ Finset.Icc (K + 1) M, (1 : ℝ) / (a : ℝ) ^ 2) ≤ 1 / (K : ℝ) := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hKM
   have hstrong : ∀ s : ℕ,
@@ -549,7 +549,7 @@ private theorem tsum_oddMoebius_eq :
 
 /-- Uniform finite truncation bound for the odd Möbius series: for all `K ≥ 1`,
 `|oddMoebiusPartial K - 8 / π^2| ≤ 1 / K`. -/
-private theorem abs_oddMoebiusPartial_sub_le {K : ℕ} (hK : 1 ≤ K) :
+theorem abs_oddMoebiusPartial_sub_le {K : ℕ} (hK : 1 ≤ K) :
     |oddMoebiusPartial K - 8 / Real.pi ^ 2| ≤ 1 / (K : ℝ) := by
   have hbound_M : ∀ M : ℕ, K ≤ M →
       |oddMoebiusPartial K - oddMoebiusPartial M| ≤ 1 / (K : ℝ) := by
