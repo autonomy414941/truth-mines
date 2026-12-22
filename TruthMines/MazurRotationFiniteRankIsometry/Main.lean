@@ -1,42 +1,104 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
-public import TruthMines.MazurRotationFiniteRankIsometry.Ultrapower
+public import TruthMines.MazurRotationFiniteRankIsometry.ConvexTransitive
 
 /-!
-# Almost transitive spaces with a finite-rank isometry are Hilbert spaces
+# Convex-transitive spaces with a finite-rank isometry are inner product spaces
 
-A Banach space `X` over `𝕜 = ℝ` or `ℂ` whose norm is almost transitive and which has an isometry
-`T ≠ 1` with `T - 1` of finite rank is a Hilbert space. This answers a problem of F. Cabello
-Sánchez, recorded as Problem 8.9 in V. Ferenczi and C. Rosendal, *On isometry groups and maximal
-symmetry*, Duke Math. J. 162 (2013), and again in the survey F. Cabello Sánchez, V. Ferenczi and
-B. Randrianantoanina, *On Mazur rotations problem and its multidimensional versions*.
+Let `X` be a real or complex normed space with a convex-transitive norm. If `X` has a surjective
+linear isometry `T ≠ 1` with `T - 1` of finite rank, then `X` is an inner product space
+(`innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry`). Completeness is not needed.
 
-Previously known were the case of rank one (Cabello Sánchez), the case in which the finite-rank
-isometries alone act transitively, and the case in which `X` is isomorphic to a Hilbert space
-(Talponen).
+* The almost transitive case (`innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry`)
+  answers a problem of F. Cabello Sánchez, stated as Problem 8.9 in V. Ferenczi and C. Rosendal,
+  *On isometry groups and maximal symmetry*, Duke Math. J. 162 (2013), and again as Problem 5.4 in
+  F. Cabello Sánchez, V. Ferenczi and B. Randrianantoanina, *On Mazur rotations problem and its
+  multidimensional versions*, arXiv:2012.08344. It was known when `T - 1` has rank one.
+* In the convex-transitive case even the rank-one statement was open for real spaces: J. Talponen,
+  *Convex-transitive characterizations of Hilbert spaces*, Proc. Roy. Soc. Edinburgh Sect. A 139
+  (2009), notes that it is not known whether a real convex-transitive Banach space with an isometric
+  reflection vector is a Hilbert space. J. Becerra Guerrero and A. Rodríguez-Palacios had proved this
+  when the identity component of the isometry group is nontrivial.
 -/
 
 @[expose] public section
 
+open Metric
+
 namespace TruthMines.MazurRotationFiniteRankIsometry
 
-theorem innerProductSpaceable_of_almostTransitive_real {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (hE : IsAlmostTransitiveNorm E) {T : E ≃ₗᵢ[ℝ] E}
-    (hT : T ≠ 1) (hfin : IsFiniteRankIsometry T) : InnerProductSpaceable E := by
-  have h : InnerProductSpaceable (Ultrapower E) :=
-    innerProductSpaceable_of_transitive hE.isTransitiveNorm_ultrapower
-      (liftIsometry_const_ne_one hT) hfin.liftIsometry_const
-  refine ⟨fun x y => ?_⟩
-  have h1 := h.parallelogram_identity (constEmbedding E x) (constEmbedding E y)
-  simpa only [← map_add, ← map_sub, LinearIsometry.norm_map] using h1
+/-- An almost transitive norm is convex-transitive. -/
+theorem isConvexTransitiveNorm_of_almostTransitive {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E]
+    (h : ∀ x y : E, ‖x‖ = 1 → ‖y‖ = 1 → ∀ ε : ℝ, 0 < ε → ∃ S : E ≃ₗᵢ[ℝ] E, ‖S x - y‖ < ε) :
+    IsConvexTransitiveNorm E := fun x hx => by
+  have _ : Nontrivial E := ⟨x, 0, by rintro rfl; simp at hx⟩
+  refine Set.Subset.antisymm ?_ ?_
+  · refine closure_minimal (convexHull_min ?_ (convex_closedBall _ _)) isClosed_closedBall
+    rintro _ ⟨S, rfl⟩
+    simp [hx]
+  · rw [← convexHull_sphere_eq_closedBall (0 : E) zero_le_one]
+    refine convexHull_min (fun y hy => closure_mono (subset_convexHull ℝ _) ?_)
+      (convex_convexHull ℝ _).closure
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    obtain ⟨S, hS⟩ := h x y hx (by simpa using hy) ε hε
+    exact ⟨S x, ⟨S, rfl⟩, by rwa [dist_comm, dist_eq_norm]⟩
 
-/-- **Main theorem.** Let `X` be a real or complex Banach space with an almost transitive norm: for
-unit vectors `x`, `y` and `ε > 0` some surjective linear isometry `S` satisfies `‖S x - y‖ < ε`.
-If `X` has a surjective linear isometry `T ≠ 1` such that `T - 1` has finite rank, then the norm of
-`X` satisfies the parallelogram law, so `X` is a Hilbert space. -/
+section RestrictScalars
+
+variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+  [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X]
+
+/-- A `𝕜`-linear isometry, viewed as a real-linear one. -/
+def toRealIsometry (S : X ≃ₗᵢ[𝕜] X) : X ≃ₗᵢ[ℝ] X :=
+  { S.toLinearEquiv.restrictScalars ℝ with norm_map' := S.norm_map }
+
+@[simp] theorem toRealIsometry_apply (S : X ≃ₗᵢ[𝕜] X) (x : X) : toRealIsometry S x = S x := rfl
+
+theorem toRealIsometry_ne_one {T : X ≃ₗᵢ[𝕜] X} (hT : T ≠ 1) : toRealIsometry T ≠ 1 := fun h =>
+  hT (LinearIsometryEquiv.ext fun x => congrArg (fun S : X ≃ₗᵢ[ℝ] X => S x) h)
+
+theorem isFiniteRankIsometry_toRealIsometry {T : X ≃ₗᵢ[𝕜] X}
+    (hfin : FiniteDimensional 𝕜
+      (LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id))) :
+    IsFiniteRankIsometry (toRealIsometry T) := by
+  let M := LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id)
+  exact ⟨M.restrictScalars ℝ, Module.Finite.trans (R := ℝ) 𝕜 M, fun x => ⟨x, rfl⟩⟩
+
+end RestrictScalars
+
+/-- **Main theorem.** Let `X` be a real or complex normed space with a convex-transitive norm: for
+every unit vector `x`, the closed convex hull of the orbit of `x` under the surjective linear
+isometries of `X` is the closed unit ball. If `X` has a surjective linear isometry `T ≠ 1` such that
+`T - 1` has finite rank, then the norm of `X` satisfies the parallelogram law. -/
+theorem innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry
+    (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedSpace 𝕜 X]
+    [IsScalarTower ℝ 𝕜 X]
+    (hct : ∀ x : X, ‖x‖ = 1 →
+      closure (convexHull ℝ {z | ∃ S : X ≃ₗᵢ[𝕜] X, S x = z}) = closedBall (0 : X) 1)
+    (T : X ≃ₗᵢ[𝕜] X) (hT : T ≠ 1)
+    (hfin : FiniteDimensional 𝕜
+      (LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id))) :
+    InnerProductSpaceable X := by
+  refine innerProductSpaceable_of_convexTransitive (fun x hx => ?_) (toRealIsometry_ne_one hT)
+    (isFiniteRankIsometry_toRealIsometry hfin)
+  refine Set.Subset.antisymm ?_ ?_
+  · refine closure_minimal (convexHull_min ?_ (convex_closedBall _ _)) isClosed_closedBall
+    rintro _ ⟨S, rfl⟩
+    simp [hx]
+  · rw [← hct x hx]
+    refine closure_mono (convexHull_mono ?_)
+    rintro _ ⟨S, rfl⟩
+    exact ⟨toRealIsometry S, rfl⟩
+
+/-- **The almost transitive case.** Let `X` be a real or complex normed space with an almost
+transitive norm: for unit vectors `x`, `y` and `ε > 0` some surjective linear isometry `S` satisfies
+`‖S x - y‖ < ε`. If `X` has a surjective linear isometry `T ≠ 1` such that `T - 1` has finite rank,
+then the norm of `X` satisfies the parallelogram law. -/
 theorem innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry
-    (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X] [CompleteSpace X]
+    (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     (htrans : ∀ x y : X, ‖x‖ = 1 → ‖y‖ = 1 → ∀ ε : ℝ, 0 < ε → ∃ S : X ≃ₗᵢ[𝕜] X, ‖S x - y‖ < ε)
     (T : X ≃ₗᵢ[𝕜] X) (hT : T ≠ 1)
     (hfin : FiniteDimensional 𝕜
@@ -44,30 +106,26 @@ theorem innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry
     InnerProductSpaceable X := by
   let _ : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
   have _ : IsScalarTower ℝ 𝕜 X := RestrictScalars.isScalarTower ℝ 𝕜 X
-  let toReal : (X ≃ₗᵢ[𝕜] X) → (X ≃ₗᵢ[ℝ] X) := fun S =>
-    { S.toLinearEquiv.restrictScalars ℝ with norm_map' := S.norm_map }
-  have happ : ∀ S x, toReal S x = S x := fun _ _ => rfl
-  refine innerProductSpaceable_of_almostTransitive_real (T := toReal T) (fun x y hx hy ε hε => ?_)
-    (fun h => hT ?_) ?_
-  · obtain ⟨S, hS⟩ := htrans x y hx hy ε hε
-    exact ⟨toReal S, hS⟩
-  · ext x
-    exact congrArg (fun S : X ≃ₗᵢ[ℝ] X => S x) h
-  · let M := LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id)
-    exact ⟨M.restrictScalars ℝ, Module.Finite.trans (R := ℝ) 𝕜 M, fun x => ⟨x, rfl⟩⟩
+  refine innerProductSpaceable_of_convexTransitive
+    (isConvexTransitiveNorm_of_almostTransitive fun x y hx hy ε hε => ?_)
+    (toRealIsometry_ne_one hT) (isFiniteRankIsometry_toRealIsometry hfin)
+  obtain ⟨S, hS⟩ := htrans x y hx hy ε hε
+  exact ⟨toRealIsometry S, hS⟩
 
-/-- A nonzero real Banach space is a Hilbert space if and only if its norm is almost transitive and
-it has a nontrivial isometry `T` with `T - 1` of finite rank. -/
-theorem innerProductSpaceable_iff_almostTransitive_and_finiteRank_isometry
-    (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] [Nontrivial X] :
+/-- A nonzero real normed space is an inner product space if and only if its norm is
+convex-transitive and it has an isometry `T ≠ 1` with `T - 1` of finite rank. -/
+theorem innerProductSpaceable_iff_convexTransitive_and_finiteRank_isometry
+    (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] [Nontrivial X] :
     InnerProductSpaceable X ↔
-      (∀ x y : X, ‖x‖ = 1 → ‖y‖ = 1 → ∀ ε : ℝ, 0 < ε → ∃ S : X ≃ₗᵢ[ℝ] X, ‖S x - y‖ < ε) ∧
+      (∀ x : X, ‖x‖ = 1 →
+        closure (convexHull ℝ {z | ∃ S : X ≃ₗᵢ[ℝ] X, S x = z}) = closedBall (0 : X) 1) ∧
       ∃ T : X ≃ₗᵢ[ℝ] X, T ≠ 1 ∧ FiniteDimensional ℝ
         (LinearMap.range ((T.toLinearEquiv : X →ₗ[ℝ] X) - LinearMap.id)) := by
   constructor
   · intro h
     let _ : InnerProductSpace ℝ X := InnerProductSpace.ofNorm ℝ h.parallelogram_identity
-    refine ⟨fun x y hx hy ε hε => ⟨(Submodule.span ℝ {x - y})ᗮ.reflection, ?_⟩, ?_⟩
+    refine ⟨isConvexTransitiveNorm_of_almostTransitive fun x y hx hy ε hε =>
+      ⟨(Submodule.span ℝ {x - y})ᗮ.reflection, ?_⟩, ?_⟩
     · rw [Submodule.reflection_sub (hx.trans hy.symm), sub_self, norm_zero]
       exact hε
     · -- the reflection in a hyperplane
@@ -91,6 +149,6 @@ theorem innerProductSpaceable_iff_almostTransitive_and_finiteRank_isometry
         rw [h2]
         exact K.neg_mem (nsmul_mem (K.starProjection_apply_mem x) 2)
   · rintro ⟨h, T, hT, hfin⟩
-    exact innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry ℝ h T hT hfin
+    exact innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry ℝ h T hT hfin
 
 end TruthMines.MazurRotationFiniteRankIsometry
