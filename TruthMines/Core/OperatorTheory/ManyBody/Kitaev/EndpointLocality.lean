@@ -143,19 +143,23 @@ private theorem clockPenalty_local (n : ℕ) (j : Fin (T - 1)) :
     · have h' : ¬ (((splitPair S R x).1).1 a = 0 ∧ ((splitPair S R x).1).1 b = 1) := h
       simp [w, h, h']
 
-private theorem inputPenalty_local (hT : 0 < T) (j : Fin n) :
-    IsLocal 5 (inputPenalty hT j) := by
+theorem endpointBitPenalty_local (i : Fin T) (j : Fin n) (a b : Fin 2) :
+    IsLocal 2 (endpointBitPenalty i j a b) := by
   classical
-  let a₀ : Fin T := ⟨0, hT⟩
-  let S : Finset (Fin T) := {a₀}
+  let S : Finset (Fin T) := {i}
   let R : Finset (Fin n) := {j}
-  let a : {i // i ∈ S} := ⟨a₀, by simp [S]⟩
-  let b : {i // i ∈ R} := ⟨j, by simp [R]⟩
-  let w : On S × On R → ℂ := fun x => if x.1 a = 0 ∧ x.2 b = 1 then 1 else 0
+  let ia : {k // k ∈ S} := ⟨i, by simp [S]⟩
+  let jb : {k // k ∈ R} := ⟨j, by simp [R]⟩
+  let w : On S × On R → ℂ := fun x => if x.1 ia = a ∧ x.2 jb = b then 1 else 0
   refine ⟨S, R, Matrix.diagonal w, by simp [S, R], ?_⟩
-  unfold inputPenalty liftPair
+  unfold endpointBitPenalty liftPair
   rw [inflate_diagonal]
   congr 1
+
+private theorem inputPenalty_local (hT : 0 < T) (j : Fin n) :
+    IsLocal 5 (inputPenalty hT j) := by
+  obtain ⟨S, R, A, hA, h⟩ := endpointBitPenalty_local ⟨0, hT⟩ j 0 1
+  exact ⟨S, R, A, hA.trans (by decide), h⟩
 
 theorem endpointTerm_local (hT : 0 < T) (G : Circuit T n) (q : TermIndex T n) :
     IsLocal 5 (endpointTerm hT G q) := by

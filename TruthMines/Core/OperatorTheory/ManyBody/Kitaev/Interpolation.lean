@@ -52,9 +52,10 @@ theorem initialHamiltonian_eq_sum (hT : 0 < T) (n : ℕ) :
   by_cases h : p = q
   · subst q
     simp only [initialHamiltonian, Matrix.diagonal_apply_eq, Matrix.add_apply, Matrix.sum_apply,
-      clockPenalty, inputPenalty, clockInitialization, initialWeight, Complex.ofReal_add,
+      clockPenalty, inputPenalty, endpointBitPenalty, clockInitialization, initialWeight,
+      Complex.ofReal_add,
       Complex.ofReal_sum, apply_ite Complex.ofReal, Complex.ofReal_zero, Complex.ofReal_one]
-  · simp [initialHamiltonian, h, clockPenalty, inputPenalty,
+  · simp [initialHamiltonian, h, clockPenalty, inputPenalty, endpointBitPenalty,
       clockInitialization, Matrix.sum_apply]
 
 theorem clockInitialization_local (hT : 0 < T) (n : ℕ) :
