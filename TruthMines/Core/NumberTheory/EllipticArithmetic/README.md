@@ -44,6 +44,16 @@ number-field theorem. The classical reference is Silverman,
 The theorem does not identify completions, impose Selmer local conditions,
 or assert finiteness of Selmer or Tate–Shafarevich groups.
 
+## Changes of Weierstrass point coordinates
+
+[AffinePointChange.lean](AffinePointChange.lean) supplies the actual
+additive equivalence on nonsingular Weierstrass points under a change of
+variables, the equality transport for affine equations, and the short model
+constructor. The original multiplicative BSD module re-exports these
+declarations and continues to use them. The minimal local polynomial module
+uses and re-exports the same coordinate proofs and field-only point
+bijection, so its point count requires no extra decidable equality.
+
 ## Néron–Tate heights and regulator lattices
 
 [Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the

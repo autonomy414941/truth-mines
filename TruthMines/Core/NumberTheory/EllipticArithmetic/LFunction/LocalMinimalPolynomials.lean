@@ -2,6 +2,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
 public import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 
@@ -28,158 +29,19 @@ open IsDiscreteValuationRing IsLocalRing IsDedekindDomain IsDedekindDomain.Heigh
 open WithZero Multiplicative
 open scoped Classical BigOperators
 
-section FieldVariableChangeBijection
-
-variable {F : Type*} [Field F]
-
-/-- Forward affine `x`-coordinate map `(x', y') ↦ u² x' + r` from `C • W` to `W`. -/
-def variableChangeX (C : VariableChange F) (x' : F) : F :=
-  (C.u : F) ^ 2 * x' + C.r
-
-/-- Forward affine `y`-coordinate map `(x', y') ↦ u³ y' + u² s x' + t` from `C • W` to `W`. -/
-def variableChangeY (C : VariableChange F) (x' y' : F) : F :=
-  (C.u : F) ^ 3 * y' + (C.u : F) ^ 2 * C.s * x' + C.t
-
-/-- Inverse affine `x`-coordinate map `x ↦ u⁻² (x - r)` from `W` to `C • W`. -/
-def variableChangeXInv (C : VariableChange F) (x : F) : F :=
-  (C.u : F)⁻¹ ^ 2 * (x - C.r)
-
-/-- Inverse affine `y`-coordinate map `(x, y) ↦ u⁻³ (y - s (x - r) - t)` from `W` to `C • W`. -/
-def variableChangeYInv (C : VariableChange F) (x y : F) : F :=
-  (C.u : F)⁻¹ ^ 3 * (y - C.s * (x - C.r) - C.t)
-
-lemma variableChangeX_left_inv (C : VariableChange F) (x' : F) :
-    variableChangeXInv C (variableChangeX C x') = x' := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeXInv variableChangeX
-  field_simp [hu]
-  ring
-
-lemma variableChangeX_right_inv (C : VariableChange F) (x : F) :
-    variableChangeX C (variableChangeXInv C x) = x := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeX variableChangeXInv
-  field_simp [hu]
-  ring
-
-lemma variableChangeY_left_inv (C : VariableChange F) (x' y' : F) :
-    variableChangeYInv C (variableChangeX C x') (variableChangeY C x' y') = y' := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeYInv variableChangeX variableChangeY
-  field_simp [hu]
-  ring
-
-lemma variableChangeY_right_inv (C : VariableChange F) (x y : F) :
-    variableChangeY C (variableChangeXInv C x) (variableChangeYInv C x y) = y := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeY variableChangeXInv variableChangeYInv
-  field_simp [hu]
-  ring
-
-lemma variableChange_equation_iff (C : VariableChange F) (W : WeierstrassCurve F) (x' y' : F) :
-    (C • W).toAffine.Equation x' y' ↔
-      W.toAffine.Equation (variableChangeX C x') (variableChangeY C x' y') := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  have hu_inv : (↑(C.u⁻¹) : F) = (C.u : F)⁻¹ := Units.val_inv_eq_inv_val C.u
-  rw [WeierstrassCurve.Affine.equation_iff, WeierstrassCurve.Affine.equation_iff,
-    variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄, variableChange_a₆,
-    hu_inv]
-  unfold variableChangeX variableChangeY
-  constructor <;> intro h
-  · have h6 : (C.u : F) ^ 6 * (y' ^ 2 + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' * y' +
-        (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t) * y') =
-        (C.u : F) ^ 6 * (x' ^ 3 +
-          (C.u : F)⁻¹ ^ 2 * (W.a₂ - C.s * W.a₁ + 3 * C.r - C.s ^ 2) * x' ^ 2 +
-          (C.u : F)⁻¹ ^ 4 * (W.a₄ - C.s * W.a₃ + 2 * C.r * W.a₂ - (C.t + C.r * C.s) * W.a₁ +
-            3 * C.r ^ 2 - 2 * C.s * C.t) * x' +
-          (C.u : F)⁻¹ ^ 6 * (W.a₆ + C.r * W.a₄ + C.r ^ 2 * W.a₂ + C.r ^ 3 - C.t * W.a₃ -
-            C.t ^ 2 - C.r * C.t * W.a₁)) := by
-      rw [h]
-    field_simp [hu] at h6
-    linear_combination h6
-  · field_simp [hu]
-    linear_combination h
-
-lemma variableChange_nonsingular_iff (C : VariableChange F) (W : WeierstrassCurve F)
-    (x' y' : F) :
-    (C • W).toAffine.Nonsingular x' y' ↔
-      W.toAffine.Nonsingular (variableChangeX C x') (variableChangeY C x' y') := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  have hu_inv : (↑(C.u⁻¹) : F) = (C.u : F)⁻¹ := Units.val_inv_eq_inv_val C.u
-  rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.nonsingular_iff',
-    variableChange_equation_iff, variableChange_a₁, variableChange_a₂, variableChange_a₃,
-    variableChange_a₄, hu_inv]
-  unfold variableChangeX variableChangeY
-  refine and_congr_right fun _ ↦ ?_
-  have hY : (2 * ((C.u : F) ^ 3 * y' + (C.u : F) ^ 2 * C.s * x' + C.t) +
-      W.a₁ * ((C.u : F) ^ 2 * x' + C.r) + W.a₃) =
-      (C.u : F) ^ 3 * (2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-        (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t)) := by
-    field_simp [hu]; ring
-  have hX : (W.a₁ * ((C.u : F) ^ 3 * y' + (C.u : F) ^ 2 * C.s * x' + C.t) -
-      (3 * ((C.u : F) ^ 2 * x' + C.r) ^ 2 + 2 * W.a₂ * ((C.u : F) ^ 2 * x' + C.r) + W.a₄)) =
-      (C.u : F) ^ 4 * ((C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * y' -
-        (3 * x' ^ 2 + 2 * ((C.u : F)⁻¹ ^ 2 * (W.a₂ - C.s * W.a₁ + 3 * C.r - C.s ^ 2)) * x' +
-          (C.u : F)⁻¹ ^ 4 * (W.a₄ - C.s * W.a₃ + 2 * C.r * W.a₂ - (C.t + C.r * C.s) * W.a₁ +
-            3 * C.r ^ 2 - 2 * C.s * C.t))) -
-      (C.u : F) ^ 3 * C.s * (2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-        (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t)) := by
-    field_simp [hu]; ring
-  constructor
-  · rintro (hx | hy)
-    · by_cases hy' : 2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-          (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t) = 0
-      · left
-        rw [hX, hy', mul_zero, sub_zero]
-        exact mul_ne_zero (pow_ne_zero 4 hu) hx
-      · right
-        rw [hY]
-        exact mul_ne_zero (pow_ne_zero 3 hu) hy'
-    · right
-      rw [hY]
-      exact mul_ne_zero (pow_ne_zero 3 hu) hy
-  · rintro (hx | hy)
-    · by_cases hy' : 2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-          (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t) = 0
-      · left
-        rw [hX, hy', mul_zero, sub_zero] at hx
-        exact right_ne_zero_of_mul hx
-      · right
-        exact hy'
-    · right
-      rw [hY] at hy
-      exact right_ne_zero_of_mul hy
-
-/-- Bijection `(C • W).toAffine.Point ≃ W.toAffine.Point` induced by `C : VariableChange F`. -/
-def variableChangeAffinePointEquiv (C : VariableChange F) (W : WeierstrassCurve F) :
-    (C • W).toAffine.Point ≃ W.toAffine.Point where
-  toFun
-    | 0 => 0
-    | .some x' y' h => .some (variableChangeX C x') (variableChangeY C x' y')
-        ((variableChange_nonsingular_iff C W x' y').mp h)
-  invFun
-    | 0 => 0
-    | .some x y h => .some (variableChangeXInv C x) (variableChangeYInv C x y) (by
-        rw [variableChange_nonsingular_iff, variableChangeX_right_inv, variableChangeY_right_inv]
-        exact h)
-  left_inv P := by
-    cases P with
-    | zero => rfl
-    | some x' y' _ =>
-      dsimp only
-      congr 1
-      · exact variableChangeX_left_inv C x'
-      · exact variableChangeY_left_inv C x' y'
-  right_inv P := by
-    cases P with
-    | zero => rfl
-    | some x y _ =>
-      dsimp only
-      congr 1
-      · exact variableChangeX_right_inv C x
-      · exact variableChangeY_right_inv C x y
-
-end FieldVariableChangeBijection
+export TruthMines.Core.NumberTheory.EllipticArithmetic (
+  variableChangeX
+  variableChangeY
+  variableChangeXInv
+  variableChangeYInv
+  variableChangeX_left_inv
+  variableChangeX_right_inv
+  variableChangeY_left_inv
+  variableChangeY_right_inv
+  variableChange_equation_iff
+  variableChange_nonsingular_iff
+  variableChangeAffinePointEquiv
+)
 
 theorem quadratic_splits_iff_exists_root {F : Type*} [Field F] {a b d : F} (ha : a ≠ 0) :
     Splits (C a * X ^ 2 + C b * X - C d) ↔ ∃ x : F, a * x ^ 2 + b * x - d = 0 := by

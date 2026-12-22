@@ -87,6 +87,7 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
+| [Complexity/ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) | MIT | Shared division-free arithmetic gate DAGs; Brent's scalar-free expression evaluator with at most 2(n−1) gates and 4 log₂ n + 2(n−1)/p ticks on p positive processors |
 | [Complexity/FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) | MIT | Existing finite-stack machine simulation, polynomial-time composition, symbol mapping and encoding transport on Mathlib's `Turing.FinTM2` and `Turing.TM2ComputableInPolyTime` |
 
 ### Distributed Computing
@@ -125,7 +126,7 @@
 | [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
 | [Geometry/SphericalBesselProfiles.lean](Geometry/SphericalBesselProfiles.lean) | MIT | Bochner positive semidefiniteness (`sphericalOmega_matrix_posSemidef`), dimension-generic quadratic-quartic and second-order Taylor remainder envelopes (`abs_taylor1_of_deriv2_le`, `abs_sphericalOmega_taylor1_sub_le`), ultraspherical integrals, odd-dimensional closed forms and tail bounds ($d \in \{3, 5, 7, 9, 11\}$), and alternating trigonometric Taylor envelopes through degree 12 |
 | [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, analytic Poincaré complete reducibility, and the all-degree smooth de Rham computation; multiplication by a positive integer and its torsion kernel (`natCard_torusTorsion`) |
-| [Geometry/Lorentzian/](Geometry/Lorentzian/README.md) | MIT | Smooth pseudo-Riemannian and Lorentzian metrics on Mathlib manifolds (`PseudoRiemannianMetric`, `LorentzianMetric`), Bel–Robinson observer superenergy and dominant-energy inequalities, and the indefinite Levi–Civita construction used by the [smooth four-dimensional Christoffel chart theorem](../BlackHoleUniqueness/ManifoldConnection.lean) |
+| [Geometry/Lorentzian/](Geometry/Lorentzian/README.md) | MIT | Smooth pseudo-Riemannian and Lorentzian metrics on Mathlib manifolds (`PseudoRiemannianMetric`, `LorentzianMetric`), Bel–Robinson observer superenergy and dominant-energy inequalities, and the indefinite Levi–Civita construction used by the [smooth four-dimensional Christoffel chart theorem](../BlackHoleUniqueness/ManifoldConnection.lean), and the [fibrewise Riemann/Ricci tensors](Geometry/Lorentzian/CurvatureTensor.lean) with a [Weyl–Papapetrou vacuum application](../BlackHoleUniqueness/IntrinsicWeylErnstRicci.lean) |
 
 ### Information Theory
 
