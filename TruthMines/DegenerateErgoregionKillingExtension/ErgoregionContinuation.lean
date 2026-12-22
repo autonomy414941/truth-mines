@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.DegenerateErgoregionKillingExtension.CollarNullConvexity
+public import TruthMines.DegenerateErgoregionKillingExtension.ErgoregionOpticalBounds4
 
 /-!
 # Global Smooth (`C^∞`) Ergoregion and Ergosurface Rotational Killing Extension under `NT`
