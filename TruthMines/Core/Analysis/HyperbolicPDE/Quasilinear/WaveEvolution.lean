@@ -545,7 +545,7 @@ theorem waveChart_exists {m:ℕ} (A:Principal m) {W:Set (ST × V (Fin m))} {z₀
     (space:∀v:Fin 3→ℝ,v≠0 → 0<∑i,∑j,A z₀ i.succ j.succ*v i*v j) :
     ∃ chart:WaveChart A W,z₀∈chart.region := by
   obtain ⟨U,K,D,oU,zU,uW,sK,sD,fac⟩:=coefficient_frames A oW hW sA sym time space
-  obtain ⟨O,_,K',oO,zO,oU',_,_,sk,equal,_,_,_⟩ :=
+  obtain ⟨O,_,K',oO,zO,oU',_,_,sk,equal,_,_⟩ :=
     localize_constrained_coefficient oU zU sK (⊤ : Submodule ℝ (SpatialFrame.Mat 3)) 0 (by simp) (by simp)
   exact ⟨⟨O,K',D,oO,oU'.trans uW,sk,sD.mono oU',fun z hz=>by
     obtain ⟨t,_,inv,gram⟩:=fac _ (oU' hz)

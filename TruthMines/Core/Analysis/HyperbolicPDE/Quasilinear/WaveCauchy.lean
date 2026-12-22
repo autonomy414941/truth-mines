@@ -228,7 +228,7 @@ theorem unique_germ (sym:∀z∈W,(A z).IsSymm) (oΩ:IsOpen Ω) (hp:p∈Ω)
   have sd:ContDiffOn ℝ ∞ d Ω:=datum_smooth _ _ _ oΩ s₀ s₁ (U:=univ) c.chart.smooth_coframe.contDiffOn
     (fun _ _=>mem_univ _)
   have near:JetClose c.raw.K 5 c.raw.ε d d := fun _ _ _ _=>by simpa only [dist_self] using c.raw.positive
-  have agree: c.raw.S d =ᶠ[𝓝 ((0:ℝ),p)] H := (c.raw.solve d sd near).2.2.1 U H oU initU sH trace evol
+  have agree: c.raw.S d =ᶠ[𝓝 ((0:ℝ),p)] H := (c.raw.solve d sd near).2.2.1 p c.raw.origin U H oU initU sH trace evol
   have chart_t : Tendsto splitChart (𝓝 (initialSlice p)) (𝓝 ((0:ℝ),p)) := by
     rw [←split_initial p]
     exact splitChart.continuous.continuousAt
