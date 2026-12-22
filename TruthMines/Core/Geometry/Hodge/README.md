@@ -143,7 +143,8 @@ quotient, then uses the unique translation-invariant representatives and
 Mathlib's basis of exterior powers. The product on smooth forms is the
 ordinary two-form shuffle product. No comparison to singular or algebraic
 cohomology, polarization of the torus, or extension to non-flat metrics is
-assumed or asserted. The primitive decomposition is not proved here.
+assumed or asserted. The [primitive decomposition](#primitive-lefschetz-decomposition)
+is proved in the following module.
 
 Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
 Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=49),
@@ -151,3 +152,28 @@ its complementary-degree isomorphism for compact complex tori with flat metrics.
 linear algebra appears in [the Markman/Weil-classes development](https://github.com/vltanh/lean4-markman25-hodge-abelian-fourfolds/blob/main/WeilClasses/AbelianVariety/Lemmas.lean);
 that work treats wedge powers in an exterior algebra model rather than the
 smooth de Rham quotient used here.
+
+## Primitive Lefschetz decomposition
+
+[ComplexTori/PrimitiveDecomposition.lean](ComplexTori/PrimitiveDecomposition.lean)
+uses the actual Kähler action on the same smooth complex de Rham quotient.
+The primitive subspace in degree i ≤ n is the kernel of the power n-i+1
+of that action, and is zero above the middle degree. It does not depend
+on the choice of orthonormal frame. For every degree k ≤ n, the direct-sum map from the
+primitive spaces in degrees k-2j is the literal sum of their j-fold
+Kähler powers, and is an equivalence. For n ≤ k ≤ 2n, transport the
+degree-(2n-k) decomposition by the complementary-degree isomorphism;
+the formal evaluation formula also specifies the resulting powers.
+Cohomology above degree 2n vanishes.
+
+This uses the primitive decomposition part of
+[Arapura, Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=49)
+for flat compact complex tori. The principal step is splitting the
+kernel of L^(n-k+1) along the image of L from degree k-2 using the
+already verified Hard Lefschetz isomorphism. The
+[abstract rational Hodge-package formalization](https://github.com/Masa202611/hodge_conjecture_lean/blob/main/HodgeConjectureLean/Frontier/LefschetzSl2AndMotivatedCycles.lean)
+proves related existence and uniqueness from abstract Hard Lefschetz
+and vanishing hypotheses below the middle dimension. Here both inputs
+are proved for the genuine smooth de Rham quotient, and the morphisms
+and the high-degree formulas refer to that same quotient. No
+Hodge–Riemann positivity or cohomology comparison is claimed.
