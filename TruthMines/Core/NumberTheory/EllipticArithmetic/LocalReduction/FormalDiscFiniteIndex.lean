@@ -91,7 +91,9 @@ private theorem affine_add_specializesInfinity_of_large_slope (W : WeierstrassCu
   exact reduces_infinity_affine_iff.mpr ⟨by rw [hYn]; exact hL.trans (hs.trans hs'),
     by rw [hXn,hYn]; exact hs'⟩
 
-private theorem nativeAffine_nonintegral_to_infinity (W : WeierstrassCurve K)
+/-- An affine point of an integral equation either has integral coordinates
+or specializes to the projective point at infinity. -/
+theorem nativeAffine_nonintegral_to_infinity (W : WeierstrassCurve K)
     (hW : NormIntegral W) {x y : K} (hP : W.toAffine.Nonsingular x y) :
     (‖x‖ ≤ 1 ∧ ‖y‖ ≤ 1) ∨
       nativeProjectiveSpecializesInfinity W (Affine.Point.some x y hP) := by

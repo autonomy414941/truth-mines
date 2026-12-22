@@ -1,5 +1,6 @@
 module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalMinimalPolynomials
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SingularWeierstrass
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.FieldTheory.Perfect
 import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
@@ -340,16 +341,9 @@ private theorem isOrigin_of_singular {V : WeierstrassCurve F} {x y : F}
     singularShift x y • V = singularOriginCurve (singularShift x y • V).a₁
       (singularShift x y • V).a₂ := by
   let W := singularShift x y • V
-  have he : W.a₆ = 0 :=
-    Affine.equation_zero.mp ((Affine.equation_iff_variableChange (W := V.toAffine) x y).mp hE)
-  have hn : ¬ (W.a₃ ≠ 0 ∨ W.a₄ ≠ 0) := by
-    have h' : ¬ W.toAffine.Nonsingular 0 0 :=
-      fun hh ↦ hNS ((Affine.nonsingular_iff_variableChange x y).mpr hh)
-    simpa only [Affine.nonsingular_zero, he, true_and] using h'
-  have ha₃ : W.a₃ = 0 := by by_contra h; exact hn (Or.inl h)
-  have ha₄ : W.a₄ = 0 := by by_contra h; exact hn (Or.inr h)
+  obtain ⟨ha₃, ha₄, ha₆⟩ := LocalReduction.singularTranslation_coefficients V hE hNS
   change W = singularOriginCurve W.a₁ W.a₂
-  exact WeierstrassCurve.ext rfl rfl ha₃ ha₄ he
+  exact WeierstrassCurve.ext rfl rfl ha₃ ha₄ ha₆
 
 private theorem origin_c₄ (a b : F) : (singularOriginCurve a b).c₄ = (a ^ 2 + 4 * b) ^ 2 := by
   simp [singularOriginCurve, WeierstrassCurve.c₄, b₂, b₄]
@@ -432,11 +426,6 @@ private theorem red_mult_iff {W : WeierstrassCurve K} [W.IsMinimal R]
   have hval (z : R) : v (algebraMap R K z) < 1 ↔ residue R z = 0 :=
     (valuation_lt_one_iff_mem (IsDiscreteValuationRing.maximalIdeal R) z).trans
       (residue_eq_zero_iff z).symm
-  have hval1 (z : R) : v (algebraMap R K z) = 1 ↔ residue R z ≠ 0 := by
-    have hle : v (algebraMap R K z) ≤ 1 :=
-      valuation_le_one (IsDiscreteValuationRing.maximalIdeal R) z
-    exact ⟨fun he hn ↦ ((hval z).mpr hn).ne he,
-      fun hn ↦ le_antisymm hle (le_of_not_gt fun hl ↦ hn ((hval z).mp hl))⟩
   have hd' : residue R I.Δ = 0 := by
     change ((integralModel R W).map (residue R)).Δ = 0 at hd
     rwa [map_Δ] at hd
@@ -444,10 +433,9 @@ private theorem red_mult_iff {W : WeierstrassCurve K} [W.IsMinimal R]
     rw [← integralModel_Δ_eq R W]
     exact (hval I.Δ).mpr hd'
   have hc4 : v W.c₄ = 1 ↔ (W.reduction R).c₄ ≠ 0 := by
-    rw [← integralModel_c₄_eq R W]
-    change v (algebraMap R K I.c₄) = 1 ↔ (I.map (residue R)).c₄ ≠ 0
+    change v W.c₄ = 1 ↔ (I.map (residue R)).c₄ ≠ 0
     rw [map_c₄]
-    exact hval1 I.c₄
+    exact (LocalReduction.integralModel_residue_c4_ne_zero_iff W).symm
   exact ⟨fun h ↦ hc4.mp h.multiplicativeReduction, fun h ↦
     ⟨hbad, hc4.mpr h⟩⟩
 
