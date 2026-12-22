@@ -286,3 +286,12 @@ exactly the cylinder masses of the existing ordinary-symbol measure on
 the units. This is a comparison of a finite group ring and a p-adic
 measure of the same eigensymbol. There is no comparison to complex
 periods or claim about a Selmer group.
+
+## Primary elliptic Selmer comparison
+
+[Selmer/Primary.lean](Selmer/Primary.lean) is the single import for native
+continuous cohomology and the all-place p-primary Selmer comparison. It
+identifies the genuine filtered limits and proves the p-primary Kummer,
+Selmer, and Sha exact sequence, with the rational term presented as the
+direct limit of actual rational point quotients. See [the scope and
+references](Selmer/README.md).
