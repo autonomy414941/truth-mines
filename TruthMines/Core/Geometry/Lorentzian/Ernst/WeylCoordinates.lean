@@ -414,6 +414,7 @@ private theorem flux_entry_formula (q : Plane → BMat) (ρ : Plane → ℝ) (y 
 /-- Identify the two standard formulas for the same scalar Laplace–Beltrami
 operator without assuming that the supplied orbit chart is conformal. -/
 theorem covariant_laplace_eq_density (q : Plane → BMat) (ρ : Plane → ℝ) {U : Set Plane} (ho : IsOpen U)
+    (hs : ∀ p ∈ U, q p 0 1 = q p 1 0)
     (hd : ∀ p ∈ U, 0 < (q p).det)
     (hc : ∀ p ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun y => q y i j) p)
     {p : Plane} (hp : p ∈ U) (hρ : ContDiffAt ℝ 2 ρ p) :
