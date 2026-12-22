@@ -21,16 +21,18 @@ its monomials `w ∈ f.coeff.support` are binary trees whose degree is the numbe
   commutative non-associative algebra without non-trivial identities of degree `≤ d` is exactly
   `d - 1`.  It is attained by the suffix-sum algebra `W (d - 1) K` (`identity_of_W`), and every
   algebra of dimension `≤ d - 2`, commutative or not, satisfies a multilinear identity of degree
-  `d` that fails in `W (d - 1) K` (`exists_multilinear_identity_of_finrank_le`, the alternating
-  caterpillar; the fact that small algebras satisfy alternating identities is remarked by
-  Mukhopadhyay–Ramya–Shastri).
+  `d` that fails in `W (d - 1) K` (`exists_multilinear_identity_of_finrank_le`: the alternating
+  caterpillar, an instance of the classical fact that a multilinear polynomial which is
+  alternating in more variables than the dimension vanishes).
 * `unital_dimension_charZero`: the unital hull `Unitization K (W (d - 1) K)` has dimension `d`
   and the same property, so for unital algebras the answer is `d - 1` or `d`.
 * `minimal_dimension`, `unital_dimension`: the same statements for *multilinear* identities over
   an arbitrary field (the upper bounds `multilinear_identity_of_W` and
   `multilinear_identity_of_unitization` hold over every commutative ring).
 
-In positive characteristic only the multilinear statements are proved here.
+In positive characteristic only the multilinear statements are proved here.  The argument for
+arbitrary identities divides by the number of labellings of a tree that are equivalent to its
+canonical labelling, a power of two, so it does not apply in characteristic two.
 -/
 
 namespace TruthMines.IdentityFreeDimension
