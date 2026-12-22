@@ -4304,4 +4304,200 @@ theorem exists_su2_uniqueVacuum_and_osCorrelator_decay_of_stepwiseBalancedTube_w
     osCorrelator_isoDoubleTorus_le_of_singleTorusPartitionDefect_le
       2 mstar hβ ha_mstar n hFz hFc hFg hB hFbd hτ1 hτ2⟩
 
+/-- **Split-Octave Wrapping Majorant (`m = 0` at `1/4`, All `1 ≤ m < K` at `3/10 > 2 - √3`)**:
+Resolves the multi-stage UV hat-function pole `q_∞ = 2 - √3 ≈ 0.26795 > 1/4` across all `m ≥ 1`
+while preserving the exact `23 / 10000` all-octave wrapping budget at `b₀ = 14`. -/
+theorem sum_stepwiseWrapping_base14_split_threeTenths_le
+    (K : ℕ) {ε_wrap : ℕ → ℝ}
+    (h0 : ε_wrap 0 ≤ (1 / 4 : ℝ) ^ 14)
+    (hm : ∀ m, 1 ≤ m → m < K → ε_wrap m ≤ (3 / 10 : ℝ) ^ (2 ^ m * 14)) :
+    (∑ m ∈ Finset.range K, 16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ε_wrap m) ≤ 23 / 10000 := by
+  let a3 : ℕ → ℝ := fun m =>
+    16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ((3 / 10 : ℝ) ^ (2 ^ m * 14))
+  have ha3_nn : ∀ m, 0 ≤ a3 m := fun m => by dsimp only [a3]; positivity
+  have ha3_half : ∀ m, 1 ≤ m → a3 (m + 1) ≤ (1 / 2 : ℝ) * a3 m := by
+    intro m hm1
+    have h28 : 28 ≤ 2 ^ m * 14 := by
+      have h2 : 2 ≤ 2 ^ m := by
+        calc
+          2 = 2 ^ 1 := by ring
+          _ ≤ 2 ^ m := Nat.pow_le_pow_right (by decide) hm1
+      omega
+    have hpow_le : (3 / 10 : ℝ) ^ (2 ^ m * 14) ≤ (3 / 10 : ℝ) ^ 28 :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) h28
+    have h16_small : 16 * ((3 / 10 : ℝ) ^ (2 ^ m * 14)) ≤ 1 / 2 := by
+      have h1 : 16 * ((3 / 10 : ℝ) ^ 28) ≤ (1 / 2 : ℝ) := by norm_num
+      linarith
+    have hratio : a3 (m + 1) = (16 * ((3 / 10 : ℝ) ^ (2 ^ m * 14))) * a3 m := by
+      dsimp only [a3]
+      have hexp : 2 ^ (m + 1) * 14 = (2 ^ m * 14) + (2 ^ m * 14) := by ring
+      have hcast : ((2 ^ (m + 1) * 14 : ℕ) : ℝ) = 2 * ((2 ^ m * 14 : ℕ) : ℝ) := by
+        push_cast; ring
+      rw [hcast, hexp, pow_add]
+      ring
+    rw [hratio]
+    exact mul_le_mul_of_nonneg_right h16_small (ha3_nn m)
+  have htail_tele : ∀ n : ℕ, (∑ j ∈ Finset.range n, a3 (j + 1)) ≤ 2 * a3 1 - 2 * a3 (n + 1) := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ k ih =>
+        rw [Finset.sum_range_succ]
+        have hk := ha3_half (k + 1) (by omega)
+        linarith
+  rcases K with _ | K'
+  · simp; norm_num
+  · rw [Finset.sum_range_succ']
+    have h0_le : 16 * ((2 ^ 0 * 14 : ℕ) : ℝ) ^ 4 * ε_wrap 0 ≤
+        16 * (14 : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ 14) := by
+      have hc : ((2 ^ 0 * 14 : ℕ) : ℝ) = 14 := by norm_num
+      rw [hc]
+      exact mul_le_mul_of_nonneg_left h0 (by norm_num)
+    have hrest_le :
+        (∑ j ∈ Finset.range K', 16 * ((2 ^ (j + 1) * 14 : ℕ) : ℝ) ^ 4 * ε_wrap (j + 1)) ≤
+          ∑ j ∈ Finset.range K', a3 (j + 1) := by
+      refine Finset.sum_le_sum fun j hj => ?_
+      have hj_lt : j + 1 < K' + 1 := Nat.succ_lt_succ (Finset.mem_range.mp hj)
+      exact mul_le_mul_of_nonneg_left (hm (j + 1) (by omega) hj_lt) (by positivity)
+    have h1_num : 16 * (14 : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ 14) + 2 * a3 1 ≤ 23 / 10000 := by
+      dsimp only [a3]
+      norm_num
+    calc
+      (∑ k ∈ Finset.range K', 16 * ((2 ^ (k + 1) * 14 : ℕ) : ℝ) ^ 4 * ε_wrap (k + 1)) +
+          16 * ((2 ^ 0 * 14 : ℕ) : ℝ) ^ 4 * ε_wrap 0
+          ≤ (∑ j ∈ Finset.range K', a3 (j + 1)) + 16 * (14 : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ 14) :=
+            add_le_add hrest_le h0_le
+      _ ≤ (2 * a3 1 - 2 * a3 (K' + 1)) + 16 * (14 : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ 14) :=
+            add_le_add (htail_tele K') le_rfl
+      _ ≤ 23 / 10000 := by linarith [ha3_nn (K' + 1), h1_num]
+
+/-- **Uniform All-Octave `(27 / 100 > 2 - √3)` Wrapping Majorant (`≤ 673 / 100000`)**:
+Covers `q_∞ = 2 - √3 ≈ 0.26795 < 27 / 100` uniformly across **every** octave `0 ≤ m < K`
+(including `m = 0`), leaving `327 / 100000` (`0.00327`) for `|a_2^(0)(14)|` (satisfied by all six
+Hole A-1 certificates `Cert-1`..`Cert-4S` when `G_•(m) = Set.univ` / `η = 0`). -/
+theorem sum_stepwiseWrapping_base14_twentySevenHundredths_le (K : ℕ) :
+    (∑ m ∈ Finset.range K,
+      16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ((27 / 100 : ℝ) ^ (2 ^ m * 14))) ≤
+      673 / 100000 := by
+  let a27 : ℕ → ℝ := fun m =>
+    16 * ((2 ^ m * 14 : ℕ) : ℝ) ^ 4 * ((27 / 100 : ℝ) ^ (2 ^ m * 14))
+  have ha27_nn : ∀ m, 0 ≤ a27 m := fun m => by dsimp only [a27]; positivity
+  have ha27_step : ∀ m, a27 (m + 1) ≤ (1 / 100000 : ℝ) * a27 m := by
+    intro m
+    have h14 : 14 ≤ 2 ^ m * 14 := by
+      have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+      omega
+    have hpow_le : (27 / 100 : ℝ) ^ (2 ^ m * 14) ≤ (27 / 100 : ℝ) ^ 14 :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) h14
+    have h16_small : 16 * ((27 / 100 : ℝ) ^ (2 ^ m * 14)) ≤ 1 / 100000 := by
+      have h1 : 16 * ((27 / 100 : ℝ) ^ 14) ≤ (1 / 100000 : ℝ) := by norm_num
+      linarith
+    have hratio : a27 (m + 1) = (16 * ((27 / 100 : ℝ) ^ (2 ^ m * 14))) * a27 m := by
+      dsimp only [a27]
+      have hexp : 2 ^ (m + 1) * 14 = (2 ^ m * 14) + (2 ^ m * 14) := by ring
+      have hcast : ((2 ^ (m + 1) * 14 : ℕ) : ℝ) = 2 * ((2 ^ m * 14 : ℕ) : ℝ) := by
+        push_cast; ring
+      rw [hcast, hexp, pow_add]
+      ring
+    rw [hratio]
+    exact mul_le_mul_of_nonneg_right h16_small (ha27_nn m)
+  have htele : ∀ n : ℕ,
+      (99999 / 100000 : ℝ) * (∑ m ∈ Finset.range n, a27 m) ≤ a27 0 - a27 n := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ k ih =>
+        rw [Finset.sum_range_succ, mul_add]
+        have hk := ha27_step k
+        linarith
+  have h0_num : (100000 / 99999 : ℝ) * a27 0 ≤ 673 / 100000 := by
+    dsimp only [a27]
+    norm_num
+  have hsum_le : (∑ m ∈ Finset.range K, a27 m) ≤ (100000 / 99999 : ℝ) * a27 0 := by
+    have ht := htele K
+    have hK_nn := ha27_nn K
+    linarith
+  exact hsum_le.trans h0_num
+
+/-- **Signed-Polymer / `log Z`-Level Multi-Octave Telescoping Bridge (`b₀ = 14` → `ha_chain`)**:
+Eliminates the intermediate pointwise positive-weight `G(m)` sandwich requirement across
+`1 ≤ m < K`: any sequence of positive partition integrals `(Z_half m, Z_iso m)` (`0 ≤ m ≤ K`,
+including Balaban–Mayer signed polymer expansions where non-wrapping clusters cancel identically
+at the `log Z` level without a global small-field good set) connecting bare `SU(2)` `partitionFunction`
+at `m = K` to a `base 14` coarse effective action `(Γ_half + R_half, Γ_iso + R_iso)` at `m = 0` with
+total defect + step increments `≤ 1 / 100` closes `singleTorusPartitionDefect 2 (2 * su2ReentryHalfSide K) β ≤ 1 / 100`
+and uniform `osCorrelator` exponential decay across all dyadic spatial volumes. -/
+theorem exists_su2_uniqueVacuum_and_osCorrelator_decay_of_logPartitionTelescoping_base14
+    (K : ℕ) {β : ℝ} (hβ : 0 ≤ β)
+    {Γ_half R_half : GaugeConfig 2 (halfTorusDim 14) → ℝ}
+    {Γ_iso R_iso : GaugeConfig 2 (isoDoubleTorusDim 14) → ℝ}
+    (Z_half Z_iso : ℕ → ℝ)
+    (hZh_pos : ∀ m ≤ K, 0 < Z_half m)
+    (hZi_pos : ∀ m ≤ K, 0 < Z_iso m)
+    (hZ0_half : Z_half 0 = expPartition 2 (halfTorusDim 14) (fun U => Γ_half U + R_half U))
+    (hZ0_iso : Z_iso 0 = expPartition 2 (isoDoubleTorusDim 14) (fun U => Γ_iso U + R_iso U))
+    (hZK_half : Z_half K =
+      partitionFunction 2 (powTwoTorusDim K (halfTorusDim 14)) β)
+    (hZK_iso : Z_iso K =
+      partitionFunction 2 (powTwoTorusDim K (isoDoubleTorusDim 14)) β)
+    (Δ_step : ℕ → ℝ)
+    (hstep : ∀ m < K,
+      (Real.log (Z_half (m + 1)) - (1 / 2 : ℝ) * Real.log (Z_iso (m + 1))) -
+        (Real.log (Z_half m) - (1 / 2 : ℝ) * Real.log (Z_iso m)) ≤ Δ_step m)
+    (hbudget :
+      powTwoWeightDefect 2 14 0
+          (fun U => Real.exp (Γ_half U + R_half U))
+          (fun U => Real.exp (Γ_iso U + R_iso U)) +
+        (∑ m ∈ Finset.range K, Δ_step m) ≤ 1 / 100) :
+    let mstar := su2ReentryHalfSide K
+    singleTorusPartitionDefect 2 (2 * mstar) β ≤ 1 / 100 ∧
+    (∀ (n : ℕ)
+      {F : GaugeConfig 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) → ℝ},
+      IsZeroSliceSpatialObservable F →
+      Continuous F →
+      (∀ (g : Site4D (isoDoubleTorusDim (2 ^ n * (2 * mstar))) → SUN 2) U,
+        F (gaugeTransform g U) = F U) →
+      ∀ {B : ℝ}, 0 ≤ B → (∀ U, |F U| ≤ B) →
+      ∀ {τ : ℕ}, 1 ≤ τ → τ ≤ 2 ^ n * (2 * mstar) →
+      0 ≤ osCorrelator 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) β F τ ∧
+      osCorrelator 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) β F τ ≤
+        ((22 / 25 : ℝ) ^ (1 / ((2 * mstar : ℕ) : ℝ))) ^ τ *
+          wilsonVariance 2 (isoDoubleTorusDim (2 ^ n * (2 * mstar))) β F +
+        8 * (Real.exp ((1 / 44 : ℝ) * (22 / 25 : ℝ) ^ (2 ^ n)) - 1) * B ^ 2) := by
+  intro mstar
+  have _ := hZh_pos
+  have _ := hZi_pos
+  have _h14 : NeZero (2 ^ K * 14) :=
+    ⟨Nat.mul_ne_zero (pow_ne_zero K (by decide)) (by decide)⟩
+  let d : ℕ → ℝ := fun m => Real.log (Z_half m) - (1 / 2 : ℝ) * Real.log (Z_iso m)
+  have htele : ∀ n ≤ K, d n ≤ d 0 + ∑ m ∈ Finset.range n, Δ_step m := by
+    intro n hn
+    induction n with
+    | zero => simp
+    | succ k ih =>
+        rw [Finset.sum_range_succ]
+        have hk := hstep k (Nat.lt_of_succ_le hn)
+        have hih := ih (Nat.le_of_succ_le hn)
+        dsimp only [d] at hk hih ⊢
+        linarith
+  have hd0 : d 0 = powTwoWeightDefect 2 14 0
+      (fun U => Real.exp (Γ_half U + R_half U))
+      (fun U => Real.exp (Γ_iso U + R_iso U)) := by
+    dsimp only [d]
+    rw [hZ0_half, hZ0_iso]
+    rfl
+  have hdK : d K = singleTorusPartitionDefect 2 (2 ^ K * 14) β := by
+    dsimp only [d]
+    rw [hZK_half, hZK_iso, partitionFunction_eq_core, partitionFunction_eq_core]
+    exact powTwoWeightDefect_boltzmannWeight_eq 2 14 K β
+  have ha14 : singleTorusPartitionDefect 2 (2 ^ K * 14) β ≤ 1 / 100 := by
+    have hK := htele K (le_refl K)
+    rw [hdK, hd0] at hK
+    linarith
+  have ha_mstar : singleTorusPartitionDefect 2 (2 * mstar) β ≤ 1 / 100 := by
+    rwa [singleTorusPartitionDefect_congr_side 2 (two_mul_su2ReentryHalfSide_eq K) β]
+  refine ⟨ha_mstar, fun n F hFz hFc hFg B hB hFbd τ hτ1 hτ2 =>
+    osCorrelator_isoDoubleTorus_le_of_singleTorusPartitionDefect_le
+      2 mstar hβ ha_mstar n hFz hFc hFg hB hFbd hτ1 hτ2⟩
+
 end TruthMines.YangMills4DMassGap
