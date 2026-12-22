@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Coordinatewise mode tensors on rectangles
@@ -83,5 +84,69 @@ theorem rectangleModes_intertwine_sum {ι τ R : Type*} [Fintype ι] [DecidableE
       simp_rw [h j]
       rw [← rectangleTensor_mul, rectangleTensor_diagonal]
     _ = _ := by rw [← Matrix.mul_sum, hdiag]
+
+
+theorem rectangleTensor_transpose {ι R : Type*} [Fintype ι] [CommMonoid R]
+    {s t : ι → Type*} (A : ∀ i, Matrix (s i) (t i) R) :
+    (rectangleTensor A).transpose = rectangleTensor (fun i => (A i).transpose) :=
+  rfl
+
+theorem rectangleTensor_one {ι R : Type*} [Fintype ι] [CommMonoidWithZero R]
+    {s : ι → Type*} [∀ i, DecidableEq (s i)] [DecidableEq (∀ i, s i)] :
+    rectangleTensor (fun i => (1 : Matrix (s i) (s i) R)) =
+      (1 : Matrix (∀ i, s i) (∀ i, s i) R) := by
+  simpa using rectangleTensor_diagonal (fun i (_ : s i) => (1 : R))
+
+/-- Coordinate products of one-dimensional basis changes yield an invertible
+basis change on the full rectangle. -/
+noncomputable def rectangleModeEquiv {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
+    {s : ι → Type*} [∀ i, Fintype (s i)] [∀ i, DecidableEq (s i)] [DecidableEq (∀ i, s i)]
+    (B : ∀ i, Module.Basis (s i) R (s i → R)) : ((∀ i, s i) → R) ≃ₗ[R] (∀ i, s i) → R := by
+  let P := fun i => LinearMap.toMatrix' (B i).equivFun.symm.toLinearMap
+  let Q := fun i => LinearMap.toMatrix' (B i).equivFun.toLinearMap
+  have hPQ (i : ι) : P i * Q i = 1 := by
+    change LinearMap.toMatrix' _ * LinearMap.toMatrix' _ = 1
+    rw [← LinearMap.toMatrix'_comp]
+    have h : (B i).equivFun.symm.toLinearMap.comp (B i).equivFun.toLinearMap = LinearMap.id := by
+      apply LinearMap.ext
+      intro f
+      exact (B i).equivFun.symm_apply_apply f
+    rw [h, LinearMap.toMatrix'_id]
+  have hQP (i : ι) : Q i * P i = 1 := by
+    change LinearMap.toMatrix' _ * LinearMap.toMatrix' _ = 1
+    rw [← LinearMap.toMatrix'_comp]
+    have h : (B i).equivFun.toLinearMap.comp (B i).equivFun.symm.toLinearMap = LinearMap.id := by
+      apply LinearMap.ext
+      intro f
+      exact (B i).equivFun.apply_symm_apply f
+    rw [h, LinearMap.toMatrix'_id]
+  refine LinearEquiv.ofLinearMap (rectangleTensor P).mulVecLin (rectangleTensor Q).mulVecLin ?_ ?_
+  · rw [← Matrix.mulVecLin_mul, rectangleTensor_mul]
+    simp_rw [hPQ, rectangleTensor_one, Matrix.mulVecLin_one]
+  · rw [← Matrix.mulVecLin_mul, rectangleTensor_mul]
+    simp_rw [hQP, rectangleTensor_one, Matrix.mulVecLin_one]
+
+/-- Product of bases of functions in the separate coordinates. -/
+noncomputable def rectangleModeBasis {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
+    {s : ι → Type*} [∀ i, Fintype (s i)] [∀ i, DecidableEq (s i)] [DecidableEq (∀ i, s i)]
+    (B : ∀ i, Module.Basis (s i) R (s i → R)) : Module.Basis (∀ i, s i) R ((∀ i, s i) → R) :=
+  (Pi.basisFun R _).map (rectangleModeEquiv B)
+
+theorem rectangleModeBasis_apply {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
+    {s : ι → Type*} [∀ i, Fintype (s i)] [∀ i, DecidableEq (s i)] [DecidableEq (∀ i, s i)]
+    (B : ∀ i, Module.Basis (s i) R (s i → R)) (k x : ∀ i, s i) :
+    rectangleModeBasis B k x = ∏ i, B i (k i) (x i) := by
+  simp only [rectangleModeBasis, Module.Basis.map_apply, Pi.basisFun_apply,
+    rectangleModeEquiv, LinearEquiv.coe_ofLinearMap, Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
+  change (∏ i, LinearMap.toMatrix' (B i).equivFun.symm.toLinearMap (x i) (k i)) = _
+  apply Finset.prod_congr rfl
+  intro i _
+  rw [LinearMap.toMatrix'_apply]
+  have hb : (B i).equivFun.symm (Pi.single (k i) 1) = B i (k i) := by
+    apply (B i).equivFun.injective
+    rw [LinearEquiv.apply_symm_apply]
+    funext j
+    simp [Pi.single_apply, eq_comm]
+  exact congrFun hb (x i)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory
