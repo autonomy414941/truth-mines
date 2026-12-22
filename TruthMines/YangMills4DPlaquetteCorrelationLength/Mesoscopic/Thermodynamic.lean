@@ -106,6 +106,6 @@ theorem joint_limit (hN : 2 ≤ N) :
   rw [integral_wilsonPeriodicProbMeasure β hc]
   simp_rw [infiniteEnergy_lift]
   exact hm L (fun i => (max_le_iff.mp (hL i)).1)
-    (Or.inr fun i => (max_le_iff.mp (hL i)).2) hb p hT hF hs h1
+    (fun i => (max_le_iff.mp (hL i)).2) hb p hT hF hs h1
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic

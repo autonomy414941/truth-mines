@@ -9,8 +9,7 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.SoftSo
 
 At fixed β one can make the surface-to-volume cost smaller than
 the source strength by taking all periods sufficiently long. This is
-used for thermodynamic limits. The even-torus estimate retains a
-smaller explicit size threshold.
+used for thermodynamic limits without a spatial parity restriction.
 -/
 
 @[expose] public section
@@ -48,12 +47,10 @@ private theorem transfer_moment (hN : 1 ≤ N) {β θ H : ℝ}
     exact partitionFunction_pos _ _ _
   exact source_compare hn (by positivity) hz hθ (source_lower N L β θ d x) h2 h3 h4
 
-/-- The side threshold on arbitrary tori may depend on β. When every side
-is even, the only size requirement is that each side be at least four. -/
+/-- On arbitrary periodic tori the side threshold may depend on β. -/
 theorem periodic_moment (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop, ∃ m : ℕ,
-      ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)], (∀ i, 4 ≤ L i) →
-      ((∀ i, Even (L i)) ∨ (∀ i, m ≤ L i)) → ∀ p : Plaquette4D L,
+      ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)], (∀ i, m ≤ L i) → ∀ p : Plaquette4D L,
         wilsonExpectation N L β (fun U => Real.exp (torusPlaqDefect β p U)) ≤
           C * β ^ (4 * (N ^ 2 - 1)) := by
   obtain ⟨C, hC, he⟩ := exponential_products hN
@@ -64,13 +61,7 @@ theorem periodic_moment (hN : 2 ≤ N) :
   have hs : θ * Real.exp (2 * β) ≤ 1 / 2 := (div_mul_cancel₀ _ (Real.exp_pos _).ne').le
   obtain ⟨m, hm⟩ := exists_nat_gt (4 * (12 * β + 1) / θ)
   refine ⟨m + 4, ?_⟩
-  intro L inst hmin hL p
-  rcases hL with hev | hL
-  · rcases p with ⟨⟨x, μ, ν⟩, hμν⟩
-    have hb := h L hev hmin μ ν hμν {x}
-    simp only [Finset.prod_singleton, Finset.card_singleton, pow_one] at hb
-    exact hb.trans (mul_le_mul_of_nonneg_right (by linarith only [hC]) (pow_nonneg
-      (zero_le_one.trans hβ) _))
+  intro L inst hL p
   have hL' (i : Fin 4) : 4 * (12 * β + 1) ≤ θ * L i := by
     rw [mul_comm θ, ← div_le_iff₀ ht]
     exact hm.le.trans (by exact_mod_cast (show m ≤ L i from by have := hL i; omega))

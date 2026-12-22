@@ -27,23 +27,30 @@ coupling follows from `exists_evenTimePeriodicLimit` in
 [PeriodicInfiniteVolumeLimit.lean](../PeriodicInfiniteVolumeLimit.lean).
 
 Write $C=C_{\beta,\mu}$. For all sufficiently large $\beta$, uniformly over $\mu$,
-[`nonstationary_rate`](Decay.lean) proves the following, with
-[`DecayBound`](Decay.lean) spelling out all the limits.
+[nonstationary_rate](Decay.lean) gives constants $c_N,K_N>0$ and the following
+bounds, with [the precise limits](Decay.lean) in `DecayBound`.
 
 $$
- a=\lim_{n\to\infty} C(n)\ge 0,\qquad C(n)>a \quad(n\ge 0),
+ B=K_N\left(\frac{\log\beta}{\beta^{1/48}}\right)^{2/15},
+ \qquad 0\le a=\lim_{n\to\infty} C(n)\le B^8,
 $$
 
 $$
- 0\le \lim_{n\to\infty} -\frac{1}{n}\log(C(n)-a)
- \le K_N\left(\frac{\log\beta}{\beta^{1/48}}\right)^{2/15}.
+ C(n)-a \ \ge\ c_N\,\frac{e^{-Bn}}{(1+n)^8}>0 \quad(n\ge 0),
+ \qquad 0\le \lim_{n\to\infty} -\frac{1}{n}\log(C(n)-a) \le B.
 $$
 
-The bound tends to zero like $\beta^{-1/360}(\log\beta)^{2/15}$.
-The limit in time is taken **before** the weak-coupling limit.
-Even when $a>0$, the remainder is positive at every time, tends to zero,
-and has a well-defined asymptotic exponential rate. The rate can be zero.
-We prove neither $a=0$ nor strict positivity of the rate for a fixed $\beta$.
+Here $B$ tends to zero like $\beta^{-1/360}(\log\beta)^{2/15}$.
+Time tends to infinity **before** the weak-coupling limit in the definition
+of the rate. The pointwise inequality also applies far beyond the window
+where a Gaussian approximation could directly resolve the signal.
+
+The full connected correlation in Problem 5.1 is $C$ up to a fixed
+normalization at a given coupling in this setting. Our rate uses the
+stronger subtraction of $a$. When $a=0$ these rates agree. When $a>0$
+the full rate is automatically zero, while the bounds here still control
+the part of the observable that decays. We prove neither $a=0$ nor strict
+positivity of the rate for a fixed $\beta$.
 
 ## Where the slow component comes from
 
@@ -127,12 +134,19 @@ Neither limit asserts that the true spectral edge is of order $1/r$.
    of a shape-eight, rate-one Gamma law by $E\mapsto e^{-E}$.
    [The moments](SpectralWindow.lean) are $A_N/(n+1)^8$. Upper and lower
    [continuous ramps](BandTests.lean) remove the delay at a fixed rescaled
-   cutoff. A positive mass $w$ in $(0,1/r]$ in energy gives
-   $C(n)-a\ge w e^{-n/r}$ at **every** time. [Log-convexity](Decay.lean)
-   and this bound give a rate at most $1/r$. If the uniform bound were
-   false, [choosing](Decay.lean) $r$ just below
-   $1/(k\,\delta^{2/15})$ along sufficiently large exceptions would violate
-   this estimate while still satisfying the counting-law hypotheses.
+   cutoff.
+6. **Give a lower bound at every time.** For some fixed integer $j\ge1$
+   and all sufficiently large $\beta$, each $j\le r\le R$, with
+   $R=\lfloor1/(j\delta^{2/15})\rfloor$, has at least
+   $A_N/(2\cdot 8!\,r^8)$ mass in energies $(0,1/r]$, and $r^8 a\le1$.
+   Otherwise exceptions as $j\to\infty$ would form an admissible scale
+   contradicting the limits above. This [uniform argument](Decay.lean)
+   avoids applying the limit at a fixed multiple of the endpoint scale.
+   Set $B=2j\delta^{2/15}\ge1/R$. Use $r=R$ for the plateau bound and
+   the rate of the [restricted moments](RestrictedMoments.lean).
+   For any $n$, the band at $r=\min(R,j+n)$ gives
+   $C(n)-a\ge A_N e^{-n/r}/(2\cdot 8!\,r^8)$.
+   Now $r\le j(n+1)$ and $n/r\le1+nB$ give the stated lower bound.
 
 ## External scope and nearby results
 
@@ -148,6 +162,8 @@ problem remain outside this theorem.
 | Reference | Relevant comparison |
 | --- | --- |
 | [Earlier axial bound](https://hexagonmath.org/pdf/2612.05597v1#page=4), Theorems 1.3–1.5, [Lean](../Main.lean) | Pure 4D $SU(N)$, same even-time periodic limits. A one-sided covariance estimate gives $O_N(\beta^{-1/384}(\log\beta)^{35/32})$ for the rate of the full connected correlation. The bound permits a plateau carrying the whole near-unit signal. Here the weight is counted strictly away from transfer value one and the rate bound holds after plateau subtraction. |
+| [Rémondière, v1.3](https://doi.org/10.5281/zenodo.24157182), [§12.1](https://zenodo.org/records/24157182/files/gap_vanishes_weak_coupling_v1_3.pdf#page=28) | For $SU(2)$, Proposition 9.4 removes the full $\pm1$ eigenspaces in a global bound. Corollary 9.6 uses a coupling-dependent observable on adjacent plaquettes. Neither gives spectral overlap for the individual elementary plaquette. Theorem 10.1 has a faster global power bound. We make no global rate record claim. |
+| [Eriksson](https://doi.org/10.5281/zenodo.25234413) | Weak-coupling estimates for Langevin mixing and large-$N$ behavior involve a different evolution from the physical time transfer here. |
 | [Time-axis formalization](https://github.com/adambetka2/solved-conjectures/blob/40c07c9159cd78b54599dd603886c8d86b17aa04/ym/notes/neon-plaquettes.md), §§2–5 | 4D $SU(2)$, anisotropy at strong coupling and an all-coupling axial limit along a prescribed periodic exhaustion. The weak-coupling divergence is left open there. |
 | [Faria da Veiga and O'Carroll](https://arxiv.org/pdf/2205.07376#page=11), (32), [Theorem 4](https://arxiv.org/pdf/2205.07376#page=31) | Finite $U(N)$ and $SU(N)$ lattice bounds in dimensions two through four. The generating function involves $\operatorname{Im}\operatorname{Tr}(U_p-1)$. The observable here is the real energy, which is nontrivial even for $SU(2)$. |
 | [Chatterjee](https://arxiv.org/abs/1602.01222) and [Brennecke](https://arxiv.org/abs/2511.07297) | Weak-coupling $U(N)$ free energy and its Maxwell contribution. The observable here is a separated connected correlation and its spectral measure. |

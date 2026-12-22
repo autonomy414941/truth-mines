@@ -56,7 +56,7 @@ theorem Scale.fits (h : Scale β r) : ∀ᶠ k in atTop, 8 * r k ≤ tileScale (
         (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hlog))
     _ ≤ _ := by linarith only [he]
 
-/-- Every positive power strictly below 1/360 is admissible. -/
+/-- Witnesses for the scale hypotheses include every positive power strictly below 1/360. -/
 theorem Scale.power (hb : Tendsto β atTop atTop) {c : ℝ}
     (hc : 0 < c) (hc' : c < 1 / 360) :
     Scale β (fun k => ⌊β k ^ c⌋₊) := by

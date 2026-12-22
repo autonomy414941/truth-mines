@@ -72,7 +72,7 @@ def tileScale (β : ℝ) : ℕ := ⌊β ^ ((1 : ℝ) / 24)⌋₊
 length. No parity hypothesis is needed for this coupling. -/
 theorem joint_curvature (hN : 2 ≤ N) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ᶠ β : ℝ in atTop,
-      Real.exp 1 < β ∧ 4 ≤ tileScale β ∧ 2 * R * rate β ≤ 1 ∧
+      Real.exp 1 < β ∧
       ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)], (∀ i, 8 * tileScale β + 8 ≤ L i) →
       ∀ {b : Fin 4 → ℕ}, (∀ i, 2 * b i ≤ tileScale β) →
       ∀ {ι : Type} [Fintype ι] (p : ι → BoxPlaquette b),
@@ -83,20 +83,11 @@ theorem joint_curvature (hN : 2 ≤ N) :
   have hA : 0 < A := by unfold A; positivity
   let R := 162 * A + 1
   have hR : 1 ≤ R := by unfold R; linarith only [hA]
-  have hs : Tendsto (fun β => 2 * R * rate β) atTop (𝓝 0) := by
-    simpa using rate_tendsto.const_mul (2 * R)
   refine ⟨R, hR, ?_⟩
-  filter_upwards [eventually_ge_atTop β₀, eventually_ge_atTop ((4 : ℝ) ^ (24 : ℕ)),
-      hs.eventually (Iic_mem_nhds zero_lt_one)] with β hβ h4 hsmall
+  filter_upwards [eventually_ge_atTop β₀] with β hβ
   have he := hβ₀.trans_le hβ
   have hβp := (Real.exp_pos 1).trans he
-  have hn4 : 4 ≤ tileScale β := by
-    apply Nat.le_floor
-    have h := Real.rpow_le_rpow (by positivity) h4 (show (0 : ℝ) ≤ 1 / 24 by norm_num)
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)] at h
-    norm_num at h ⊢
-    exact h
-  refine ⟨he, hn4, hsmall, ?_⟩
+  refine ⟨he, ?_⟩
   intro L inst hL b hb ι instι p
   obtain ⟨hn, hl, _, _, ⟨T⟩⟩ := hT hβ L hL
   have hN1 : 1 ≤ N := by omega

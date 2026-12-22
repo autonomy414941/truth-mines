@@ -58,13 +58,12 @@ private theorem Window.sum_square (W : Window N L β p) (hN : 2 ≤ N)
   exact mul_le_mul_of_nonneg_left (cost_rate hd he A hh.le hg) (Nat.cast_nonneg _)
 
 /-- One joint coupling to independent Maxwell colours. The mean squared
-energy discrepancy per observation is O((log β)² β^(−1/24)). All-even
-tori have a polynomial size threshold. General periods are allowed
-above a second threshold depending on β. -/
+energy discrepancy per observation is O((log β)² β^(−1/24)). General
+periods are allowed above a threshold depending on β. -/
 theorem joint_square (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop, ∃ m : ℕ,
       ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)], (∀ i, 8 * tileScale β + 8 ≤ L i) →
-      ((∀ i, Even (L i)) ∨ (∀ i, m ≤ L i)) →
+      (∀ i, m ≤ L i) →
       ∀ {b : Fin 4 → ℕ}, (∀ i, 2 * b i ≤ tileScale β) →
       ∀ {ι : Type} [Fintype ι] (p : ι → BoxPlaquette b), ∃ W : Window N L β p,
         (∀ i, Integrable (fun ω => (W.actual ω i - W.free ω i) ^ 2) W.P) ∧
@@ -76,12 +75,11 @@ theorem joint_square (hN : 2 ≤ N) :
   have hg : 0 ≤ D * majorantIntegral := mul_nonneg (Nat.cast_nonneg _) majorant_nonneg
   refine ⟨_, squaredConstant_pos hd ha hh hg, ?_⟩
   filter_upwards [hj, ht] with β hβ htβ
-  obtain ⟨he, _, _, h⟩ := hβ
+  obtain ⟨he, h⟩ := hβ
   obtain ⟨m, hm⟩ := htβ
   refine ⟨m, ?_⟩
   intro L inst hL hp b hb ι instι p
-  have h4 : ∀ i, 4 ≤ L i := fun i => by have := hL i; omega
   obtain ⟨W, hw⟩ := h L hL hb p
-  exact ⟨W, W.sum_square hN he hh hw (hm L h4 hp)⟩
+  exact ⟨W, W.sum_square hN he hh hw (hm L hp)⟩
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic

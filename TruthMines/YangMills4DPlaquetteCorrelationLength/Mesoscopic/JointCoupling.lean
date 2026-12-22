@@ -81,12 +81,11 @@ private theorem Window.test_bound (W : Window N L β p)
   rw [hx]
   exact h.trans (add_le_add le_rfl (div_le_div_of_nonneg_right (hsum.trans hw) hs.le))
 
-/-- Quantitative joint approximation on a torus. All-even tori and
-sufficiently large general tori use the same constants. -/
+/-- Quantitative joint approximation on sufficiently large periodic tori. -/
 theorem joint_finite (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop, ∃ m : ℕ,
       ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)], (∀ i, 8 * tileScale β + 8 ≤ L i) →
-      ((∀ i, Even (L i)) ∨ (∀ i, m ≤ L i)) →
+      (∀ i, m ≤ L i) →
       ∀ {b : Fin 4 → ℕ}, (∀ i, 2 * b i ≤ tileScale β) →
       ∀ {ι : Type} [Fintype ι] (p : ι → BoxPlaquette b)
         {κ : Type} [Fintype κ] {T : (ι → ℝ) → κ → ℝ}, Contraction T →
