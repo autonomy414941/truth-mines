@@ -277,25 +277,32 @@ theorem connection_eq_symbol_chart (g : PseudoRiemannianMetric I₄ M)
   have hframe := AtlasConnection.chartAction_frame c hc (symbolMap4 g c) p hp (basisVec4 j) (basisVec4 i)
   exact (symbolMap4_basis g c p j i k).symm.trans (congrArg (fun w : Vec4 => w k) hframe.symm)
 
+/-- Chart symbols give smooth covariant differentiation on every open set, including
+fields smooth only on that set. The global assertion is its specialization to `univ`. -/
+theorem smooth_of_chart_symbols4_on_open (g : PseudoRiemannianMetric I₄ M)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hh : ∀ (c : OpenPartialHomeomorph M Vec4),
+      c ∈ IsManifold.maximalAtlas I₄ ∞ M → ∀ p ∈ c.source, ∀ k i j : Fin 4,
+      connectionComponent4 D c p k i j = christoffel4 (metricInChart4 g c) (c p) k i j) (U : Set M) (hU : IsOpen U) :
+    ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U := by
+  constructor
+  intro Y hY p hUmem
+  let c := chartAt Vec4 p
+  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas p
+  have hp : p ∈ c.source := mem_chart_source Vec4 p
+  have hYs := (hY p hUmem).contMDiffAt (hU.mem_nhds hUmem)
+  have hs := AtlasConnection.connectionFromCoefficients_smooth_at p (symbolMap4 g c) (symbolMap4_smooth g c hc hp) Y hYs
+  have eq : (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (D Y q)) =ᶠ[𝓝 p]
+      (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (AtlasConnection.connectionFromCoefficients c (symbolMap4 g c) Y q)) := by
+    filter_upwards [hU.mem_nhds hUmem,c.open_source.mem_nhds hp] with q hqU hq
+    rw [connection_eq_symbol_chart g D hh c hc hq Y (((hY q hqU).contMDiffAt (hU.mem_nhds hqU)).mdifferentiableAt (by simp))]
+  exact (hs.congr_of_eventuallyEq eq).contMDiffWithinAt
+
 theorem smooth_of_chart_symbols4 (g : PseudoRiemannianMetric I₄ M)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hh : ∀ (c : OpenPartialHomeomorph M Vec4),
       c ∈ IsManifold.maximalAtlas I₄ ∞ M → ∀ p ∈ c.source, ∀ k i j : Fin 4,
       connectionComponent4 D c p k i j = christoffel4 (metricInChart4 g c) (c p) k i j) :
-    D.ContMDiffCovariantDerivative ∞ := by
-  refine ⟨⟨?_⟩⟩
-  intro Y hY p _
-  let c := chartAt Vec4 p
-  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas p
-  have hp : p ∈ c.source := mem_chart_source Vec4 p
-  have hYg := contMDiffOn_univ.mp hY
-  have hYs : ContMDiffAt I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Y q)) p := by
-    simpa using hYg p
-  have hs := AtlasConnection.connectionFromCoefficients_smooth_at p (symbolMap4 g c) (symbolMap4_smooth g c hc hp) Y hYs
-  have eq : (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (D Y q)) =ᶠ[𝓝 p]
-      (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (AtlasConnection.connectionFromCoefficients c (symbolMap4 g c) Y q)) := by
-    filter_upwards [c.open_source.mem_nhds hp] with q hq
-    rw [connection_eq_symbol_chart g D hh c hc hq Y ((hYg q).mdifferentiableAt (by simp))]
-  exact (hs.congr_of_eventuallyEq eq).contMDiffWithinAt
+    D.ContMDiffCovariantDerivative ∞ :=
+  ⟨smooth_of_chart_symbols4_on_open g D hh univ isOpen_univ⟩
 
 /-- The fundamental theorem in real dimension four, in the original
 black-hole chart interface, including genuine smoothness and uniqueness. -/
