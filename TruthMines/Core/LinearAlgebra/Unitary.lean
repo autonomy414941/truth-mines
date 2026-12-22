@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -22,8 +23,9 @@ Reusable lemmas for finite-dimensional complex unitary and Hermitian matrices:
   matrices, splitting into real symmetric (`i ≤ j`) and purely imaginary skew-symmetric (`i > j`)
   elements with completeness identity `∑ α, (E α)^2 = n • 1`;
 - simultaneous real orthonormal diagonalization of two commuting real symmetric matrices;
-- smooth unitary curves `t ↦ W * exp (t • (I • B))` for Hermitian `B`, with unitarity,
-  continuity into `Matrix.unitaryGroup`, and exact entrywise first and second derivatives.
+- unitary spectral diagonalization `exp_smul_isHermitian_eq_conj_diagonal` of `exp (z • H)` for
+  Hermitian `H` and smooth unitary curves `t ↦ W * exp (t • (I • B))`, with unitarity, continuity
+  into `Matrix.unitaryGroup`, and exact entrywise first and second derivatives.
 -/
 
 @[expose] public section
@@ -1246,6 +1248,29 @@ end SimultaneousDiagonalization
 section UnitaryExp
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Unitary spectral diagonalization of `NormedSpace.exp (z • H)` for any finite-dimensional
+complex Hermitian matrix `H`:
+`exp (z • H) = U * diagonal (fun k => exp (z * H.eigenvalues k)) * star U`,
+where `U = hH.eigenvectorUnitary`. -/
+theorem exp_smul_isHermitian_eq_conj_diagonal {H : Matrix ι ι ℂ}
+    (hH : H.IsHermitian) (z : ℂ) :
+    NormedSpace.exp (z • H) =
+      (hH.eigenvectorUnitary : Matrix ι ι ℂ) *
+        Matrix.diagonal (fun k => Complex.exp (z * (hH.eigenvalues k : ℂ))) *
+        star (hH.eigenvectorUnitary : Matrix ι ι ℂ) := by
+  let U : Matrix ι ι ℂ := (hH.eigenvectorUnitary : Matrix ι ι ℂ)
+  let W : (Matrix ι ι ℂ)ˣ := Unitary.toUnits hH.eigenvectorUnitary
+  let eig : ι → ℂ := fun k => (hH.eigenvalues k : ℂ)
+  have hU : IsUnit U := ⟨W, rfl⟩
+  have hUinv : U⁻¹ = star U := (Matrix.coe_units_inv W).symm
+  have hz : z • H = U * Matrix.diagonal (fun k => z * eig k) * star U := by
+    calc
+      z • H = z • (U * Matrix.diagonal eig * star U) := congrArg (z • ·) hH.spectral_theorem
+      _ = U * Matrix.diagonal (fun k => z * eig k) * star U := by
+        rw [← smul_mul_assoc, ← mul_smul_comm, ← Matrix.diagonal_smul]; rfl
+  rw [hz, ← hUinv, Matrix.exp_conj _ _ hU, hUinv, Matrix.exp_diagonal]
+  simp only [Complex.exp_eq_exp_ℂ, Pi.exp_def]; rfl
 
 /-- Matrix exponential `exp (t • (I • B))` along the skew-Hermitian direction `I • B`. -/
 noncomputable def unitaryExp (B : Matrix ι ι ℂ) (t : ℝ) : Matrix ι ι ℂ :=
