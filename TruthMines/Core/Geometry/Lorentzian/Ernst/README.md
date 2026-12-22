@@ -68,3 +68,6 @@ The comparison is a formalization of that classical identity, not a
 new theorem about rotating black holes.
 
 Regular nondegenerate horizon-axis junctions: [local geometric Ernst estimates](RodCorner.md).
+
+The noncritical regular interior chart can also be obtained from a
+supplied circular vacuum chart by the [local Weyl construction](WeylCoordinates.md).
