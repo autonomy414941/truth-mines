@@ -171,11 +171,7 @@ theorem exists_normal_form {S : StarSubalgebra ℂ A} {e u r s : A} (he : IsStar
     have := congrArg star hrs
     rwa [star_mul, hr1.isSelfAdjoint.star_eq, hs1.isSelfAdjoint.star_eq, star_zero] at this
   set y := u * (e * x * e) * star u + l • r + m • s with hy
-  have nu : ‖u‖ ≤ 1 := by
-    rcases subsingleton_or_nontrivial A with hA | hA
-    · simp [Subsingleton.elim u 0]
-    · have : ‖u‖ * ‖u‖ = 1 := by rw [← CStarRing.norm_star_mul_self, hu, norm_one]
-      nlinarith [norm_nonneg u]
+  have nu : ‖u‖ ≤ 1 := norm_le_one_of_unitary hu
   have nu' : ‖star u‖ ≤ 1 := by rwa [norm_star]
   have e1 : e * star u * y * (u * e) = e * x * e := by
     calc _ = e * (star u * u) * (e * x * e) * (star u * u) * e + l • (e * star u * r * (u * e)) +

@@ -184,6 +184,12 @@ theorem exists_unitary {v : A} (h1 : ‖star v * v - 1‖ ≤ 1 / 2) (h2 : ‖v 
       mul_nonneg (abs_nonneg (1 - √t)) (mul_self_nonneg √t)]
   · exact cfc_mem (𝕜' := ℂ) (s := S) f (mul_mem (star_mem hvS) hvS)
 
+theorem norm_le_one_of_unitary {u : A} (h : star u * u = 1) : ‖u‖ ≤ 1 := by
+  rcases subsingleton_or_nontrivial A with hA | hA
+  · simp [Subsingleton.elim u 0]
+  · have : ‖u‖ * ‖u‖ = 1 := by rw [← CStarRing.norm_star_mul_self, h, norm_one]
+    nlinarith [norm_nonneg u]
+
 /-- Close projections are conjugate by a unitary close to `1`. -/
 theorem exists_conj {e g : A} (he : IsStarProjection e) (hg : IsStarProjection g)
     (h : ‖e - g‖ ≤ 1 / 16) :
@@ -272,8 +278,6 @@ theorem IsSA.sub {p q : Q A} (hp : IsSA p) (hq : IsSA q) : IsSA (p - q) := by
   obtain ⟨b, hb, rfl⟩ := hq
   exact ⟨a - b, fun n => (ha n).sub (hb n), map_sub _ _ _⟩
 
-theorem IsSA.one : IsSA (1 : Q A) := ⟨1, fun _ => .one A, map_one _⟩
-
 theorem SA.isSA (a : SA A) (f : C(ℝ, ℝ)) : IsSA (a.hom f) :=
   ⟨a.fc f, fun n => cfc_predicate f (a.val n), rfl⟩
 
@@ -338,11 +342,7 @@ theorem exists_unitaries {S : ℕ → StarSubalgebra ℂ A} (hS : ∀ n, IsClose
       exact ⟨v.1 n * r, a1, a2, mul_mem (hv n) (a4 (S n) (hS n) (hv n)), fun _ _ => a3⟩
     · exact ⟨1, by simp, by simp, one_mem _, fun b1 b2 => absurd ⟨b1, b2⟩ hn⟩
   choose u a1 a2 a3 a4 using key
-  have nu : ∀ n, ‖u n‖ ≤ 1 := fun n => by
-    rcases subsingleton_or_nontrivial A with hA | hA
-    · simp [Subsingleton.elim (u n) 0]
-    · have : ‖u n‖ * ‖u n‖ = 1 := by rw [← CStarRing.norm_star_mul_self, a1, norm_one]
-      nlinarith [norm_nonneg (u n)]
+  have nu : ∀ n, ‖u n‖ ≤ 1 := fun n => norm_le_one_of_unitary (a1 n)
   refine ⟨BSeq.of u 1 nu, fun n => ⟨a1 n, a2 n, a3 n⟩, ?_⟩
   rw [← map_mul, ← map_one cls, cls_eq_iff] at h1 h2
   rw [cls_eq_iff]
@@ -372,11 +372,7 @@ theorem exists_conjs {e g : BSeq A} (he : ∀ n, IsStarProjection (e.1 n))
       exact ⟨u, a1, a2, fun _ => ⟨a3, a4⟩⟩
     · exact ⟨1, by simp, by simp, fun h' => absurd h' hn⟩
   choose u a1 a2 a3 using key
-  have nu : ∀ n, ‖u n‖ ≤ 1 := fun n => by
-    rcases subsingleton_or_nontrivial A with hA | hA
-    · simp [Subsingleton.elim (u n) 0]
-    · have : ‖u n‖ * ‖u n‖ = 1 := by rw [← CStarRing.norm_star_mul_self, a1, norm_one]
-      nlinarith [norm_nonneg (u n)]
+  have nu : ∀ n, ‖u n‖ ≤ 1 := fun n => norm_le_one_of_unitary (a1 n)
   rw [cls_eq_iff] at h
   refine ⟨BSeq.of u 1 nu, fun n => ⟨a1 n, a2 n⟩, ?_, ?_⟩
   · rw [← map_one cls, cls_eq_iff]

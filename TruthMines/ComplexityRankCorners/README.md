@@ -50,12 +50,13 @@ $\varepsilon$ of the unit ball of $T$.
   zero*](https://arxiv.org/abs/2608.12089), use Lin's theorem on almost commuting
   self-adjoint matrices to approximate a self-adjoint $a\in A$ by an element of
   $p_0Dp_0\oplus p_\diamond Ep_\diamond\oplus p_1Cp_1$ for three projections in $E$
-  (Lemmas 3.2 and 3.3). They do not consider corners. For $a=p$ this gives a splitting of
-  $p$ like the one below, and one could probably start from it instead. The proof here
-  does not use Lin's theorem.
+  (Lemmas 3.2 and 3.3). They do not state that complexity rank at most one passes to
+  corners. For $a=p$ their lemmas give a splitting of $p$ like the one below, and one
+  could probably start from it instead. The proof here does not use Lin's theorem.
 - An, Li and Liu, [*Complexity rank of AT algebras of real rank
-  zero*](https://arxiv.org/abs/2610.09809), prove that these algebras have complexity
-  rank at most one. They do not consider corners of general algebras.
+  zero*](https://arxiv.org/abs/2610.09809), prove that separable unital AT algebras of
+  real rank zero have complexity rank at most one. They do not consider corners of
+  general algebras.
 
 ## Relation to the UCT problem
 
@@ -99,7 +100,11 @@ elsewhere. Hence
 
 $$\theta\rho\approx J\theta(1-\theta),\qquad \rho^2=\rho-\sin^2(\pi\kappa)\rho\approx\rho-J\theta(1-\theta),$$
 
-and $z^2\approx z$ follows. The projection $J$ need not almost commute with anything
+and $z^2\approx z$ follows. In general $z$ is not close to the spectral projection of
+$php$ for $\kappa>1/2$, since it depends on the choice of $u$: if $A=E=\mathbb C$ and
+$\kappa(php)$ is close to $1/2$, both $z\approx0$ and $z\approx1$ are possible. The next step
+only uses that $z$ is almost a self-adjoint idempotent, that $J\theta$ is almost in $E$, and
+that $J\theta=\theta J$. The projection $J$ need not almost commute with anything
 outside $E$. It is a discontinuous function of $\operatorname{Im}u$, but the identities
 only involve $J\operatorname{Im}u$, which is a continuous one, and elements of $E$ that
 commute with $J$ exactly.

@@ -7,9 +7,14 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Cutting a spectrum at one point
 
 Let `k` be a sequence of self-adjoint contractions and let `κ` be a ramp from `0` to `1`. Suppose that
-the unitary `exp (2 π i κ(k))` lies in `Asymp E` for finite-dimensional `E n`. Then there is `y` in
-`Asymp E` such that `z = y + R(k)` is a projection, where `R = cos² (π κ)` for `κ > 1 / 2` and `R = 0`
-for `κ ≤ 1 / 2`. So `z` is a projection onto the part `κ > 1 / 2` of the spectrum of `k`.
+the unitary `exp (2 π i κ(k))` lies in `Asymp E` for finite-dimensional `E n`. Put `T = sin² (π κ)`, and
+`R = cos² (π κ)` for `κ > 1 / 2`, `R = 0` for `κ ≤ 1 / 2`. Then there is a self-adjoint `y` in `Asymp E`
+such that `z = y + R(k)` is a projection and `y = j * T(k) = T(k) * j` for some `j`. It follows that
+`g(k) z = g(k)` if `g T = 0` and `g R = g`, and that `g(k) z = z` if `g T = T` and `g R = R`.
+
+In general `z` is not the spectral projection of `k` for `κ > 1 / 2`, since it depends on the choice of
+unitaries in `E n`. For example, if `A = E n = ℂ` and `κ(k n) → 1 / 2`, then both `z = 0` and `z = 1`
+are possible.
 
 The unitary has the eigenvalue `1` at both ends of the ramp. For this reason a spectral projection of
 a unitary of `E n` can be used at the point `-1`, that is, `κ = 1 / 2`.
@@ -130,12 +135,6 @@ theorem exists_negative_projection (S : StarSubalgebra ℂ A) [FiniteDimensional
 theorem real_smul_eq (r : ℝ) (q : Q A) : r • q = (r : ℂ) • q := by
   obtain ⟨a, rfl⟩ := cls_surjective q
   exact congrArg cls (Subtype.ext (funext fun n => (Complex.coe_smul r (a.1 n)).symm))
-
-theorem norm_le_one_of_unitary {u : A} (h : star u * u = 1) : ‖u‖ ≤ 1 := by
-  rcases subsingleton_or_nontrivial A with hA | hA
-  · simp [Subsingleton.elim u 0]
-  · have : ‖u‖ * ‖u‖ = 1 := by rw [← CStarRing.norm_star_mul_self, h, norm_one]
-    nlinarith [norm_nonneg u]
 
 theorem cut_algebra {R : Type*} [Ring R] {j q r : R} (hjj : j * j = j) (hjq : j * q = q * j)
     (hqr : q * r = j * q * (1 - q)) (hrq : r * q = q * r) (hrr : r * r = r - j * q * (1 - q)) :
