@@ -11,7 +11,7 @@ is made.
 
 For a prime p, the package identifies continuous H¹ with geometric
 p-primary point coefficients with the filtered direct limit of the
-finite p-power H¹ groups, as additive groups. It identifies the all-place p-primary Selmer
+finite-level p-power H¹ groups, as additive groups. It identifies the all-place p-primary Selmer
 group with the finite-level Selmer direct limit and proves the short
 exact sequence with target Sha[p∞]. The left term is presented by the
 standard direct limit of the actual rational point quotients E(F)/p^r E(F),
@@ -21,9 +21,9 @@ with a tensor-product presentation.
 
 The key compactness step uses the Krull topology: a locally constant cocycle with
 p-primary geometric-point coefficients has finite image, so one power
-of p kills all of its values. Conversely, any coboundary that vanishes in the p-primary
-cohomology has a single p-primary primitive, so it vanishes at some
-later finite level. The comparison carries the genuine local conditions
+of p kills all of its values. Conversely, a finite-level class that
+becomes zero in p-primary cohomology has a p-primary cochain primitive,
+so it vanishes at some later finite level. The comparison carries the genuine local conditions
 because the projection to full local point H¹ is the same at every
 level. At a place the primary Kummer image is the union of the images
 of the actual finite-level local Kummer maps in primary point H¹. The
@@ -32,7 +32,7 @@ multiplication sequences with identity on the middle geometric module.
 
 - `ellipticNativePrimaryH1Comparison` is the comparison on native H¹.
 - `primarySelmerLimitEquiv` is the all-place Selmer comparison.
-- `mem_primarySelmer_iff_localKummer` is the local Kummer-image criterion.
+- `mem_selmer_iff_localKummer` and `mem_primarySelmer_iff_localKummer` are the finite and primary local Kummer-image criteria.
 - `primarySelmerLimitEquiv_of` and `primarySelmerLimitEquiv_toSha_of` compute on finite representatives.
 - `pointPrimarySelmer_shortExact` is the rational Kummer/Selmer/Sha exact sequence.
 

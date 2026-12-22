@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Finite
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.PrimaryCohomology
+public import Mathlib.GroupTheory.Torsion
 
 /-!
 # Primary elliptic Selmer comparison
@@ -51,6 +52,7 @@ theorem finiteHigherFullCoeff {G : Type} [Group G] (A : Rep ℤ G) (p r s : ℕ)
   intro x
   rfl
 
+set_option maxHeartbeats 400000 in
 theorem primaryFiniteProjection {G : Type} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (A : Rep ℤ G) (p n : ℕ) (x : nativeH1 (repTorsion A (p^n))) :
     nativeCoeffMap (primaryInclude A p) (nativeCoeffMap (finiteToPrimaryCoeff A p n) x) =
@@ -92,8 +94,8 @@ def placePrimaryCoeff (v : Place F) (W : WeierstrassCurve F) (p : ℕ) :
     φ.comp (primaryInclude (pointRep W) p).hom.toLinearMap
   refine Rep.ofHom ⟨f.codRestrict _ ?_, fun g => LinearMap.ext fun x => ?_⟩
   · intro x
-    obtain ⟨n,hn⟩ := x.prop
-    refine ⟨n,?_⟩
+    obtain ⟨n,hn⟩ := mem_primaryPointModule_iff.mp x.prop
+    refine mem_primaryPointModule_iff.mpr ⟨n,?_⟩
     change p^n • φ x.val = 0
     rw [← map_nsmul,hn,map_zero]
   · apply Subtype.ext
@@ -108,14 +110,6 @@ theorem placePrimaryComm (v : Place F) (W : WeierstrassCurve F) (p : ℕ) :
     nativeCoeffMap (primaryInclude (pointRep W) p) ≫ placePointH1Map F v W =
       placePrimaryH1Map F v W p ≫ nativeCoeffMap (primaryInclude (absPointRep F v.Completion W) p) := by
   unfold nativeCoeffMap placePointH1Map placePrimaryH1Map
-  rw [← _root_.ContinuousCohomology.map_comp,← _root_.ContinuousCohomology.map_comp]
-  rfl
-
-theorem placePrimary_finite (v : Place F) (W : WeierstrassCurve F) (p n : ℕ) :
-    nativeCoeffMap (finiteToPrimaryCoeff (pointRep W) p n) ≫ placePrimaryH1Map F v W p =
-      placeTorsionH1Map F v W (p^n) ≫
-        nativeCoeffMap (finiteToPrimaryCoeff (absPointRep F v.Completion W) p n) := by
-  unfold nativeCoeffMap placeTorsionH1Map placePrimaryH1Map
   rw [← _root_.ContinuousCohomology.map_comp,← _root_.ContinuousCohomology.map_comp]
   rfl
 
@@ -177,7 +171,7 @@ theorem mem_primarySelmer_iff_localKummer (W : WeierstrassCurve F) [W.IsElliptic
 
 /-- The p-primary torsion of the all-place Shafarevich–Tate group. -/
 abbrev pointPrimarySha (W : WeierstrassCurve F) (p : ℕ) : AddSubgroup (pointSha F W) :=
-  (primaryPointModule (A := ↥(pointSha F W)) p).toAddSubgroup
+  AddCommGroup.primaryComponent ↥(pointSha F W) p
 
 def finiteSelmerToPrimary (W : WeierstrassCurve F) (p r : ℕ) :
     pointSelmerN F W (p^r) →+ pointPrimarySelmer F W p :=
@@ -239,7 +233,7 @@ theorem primarySelmerToSha_surjective (W : WeierstrassCurve F) [W.IsElliptic]
   intro y
   obtain ⟨n,hn⟩ := y.prop
   have h : p^n ≠ 0 := pow_ne_zero n hp.ne_zero
-  let y' : pointShaN F W (p^n) := ⟨y.val,hn⟩
+  let y' : pointShaN F W (p^n) := ⟨y.val,AddSubgroup.torsionBy.nsmul_iff.mpr hn⟩
   obtain ⟨x,hx⟩ := (pointSelmer_shortExact F W (p^n) h).2.2 y'
   refine ⟨finiteSelmerToPrimary F W p n x,Subtype.ext (Subtype.ext ?_)⟩
   change nativeCoeffMap (primaryInclude (pointRep W) p)

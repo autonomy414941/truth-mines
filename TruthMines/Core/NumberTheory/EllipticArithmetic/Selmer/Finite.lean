@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Arith.Place.Defs
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisPoints
 public import Mathlib.FieldTheory.AbsoluteGaloisGroup
+public import Mathlib.Algebra.Module.Torsion.Basic
 public import TruthMines.Core.NumberTheory.Arith.Local.Coverage
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer
 
@@ -340,20 +341,9 @@ theorem mem_selmer_iff_localKummer (W : WeierstrassCurve F) [W.IsElliptic]
   rw [hc]
   exact localPointKummer_exact F v W n hn _
 
-def pointShaN (W : WeierstrassCurve F) (n : ℕ) : AddSubgroup (pointSha F W) where
-  carrier := {x | n • x = 0}
-  zero_mem' := nsmul_zero _
-  add_mem' := by
-    intro x y hx hy
-    change n • x = 0 at hx
-    change n • y = 0 at hy
-    change n • (x+y) = 0
-    rw [nsmul_add,hx,hy,add_zero]
-  neg_mem' := by
-    intro x hx
-    change n • x = 0 at hx
-    change n • (-x) = 0
-    rw [smul_neg,hx,neg_zero]
+/-- The native Mathlib n-torsion subgroup of the all-place Sha group. -/
+abbrev pointShaN (W : WeierstrassCurve F) (n : ℕ) : AddSubgroup (pointSha F W) :=
+  AddSubgroup.torsionBy ↥(pointSha F W) (n : ℤ)
 
 def selmerInjection (W : WeierstrassCurve F) [W.IsElliptic] (n : ℕ) (hn : n ≠ 0) :
     KummerQuotient W n →+ pointSelmerN F W n :=
@@ -372,7 +362,8 @@ def selmerProjection (W : WeierstrassCurve F) [W.IsElliptic] (n : ℕ) (hn : n �
   let k := (pointKummerProjection W n hn).comp (pointSelmerN F W n).subtype
   let f : pointSelmerN F W n →+ pointSha F W :=
     ((KummerTarget W n).subtype.comp k).codRestrict _ (by intro z; exact z.prop)
-  exact f.codRestrict _ (by intro z; exact Subtype.ext (k z).prop)
+  exact f.codRestrict _ (fun z =>
+    AddSubgroup.torsionBy.nsmul_iff.mpr (Subtype.ext (k z).prop))
 
 /-- The global Kummer maps give the finite-level Selmer–Sha short exact sequence. -/
 theorem pointSelmer_shortExact (W : WeierstrassCurve F) [W.IsElliptic]
@@ -395,7 +386,8 @@ theorem pointSelmer_shortExact (W : WeierstrassCurve F) [W.IsElliptic]
       change pointTorsionMap W n (pointKummerInjection W n hn P) = 0
       exact congrArg (fun z : KummerTarget W n => z.val) ((hE _).2 ⟨P,rfl⟩)
   · intro y
-    let y' : KummerTarget W n := ⟨y.val.val, congrArg Subtype.val y.prop⟩
+    let y' : KummerTarget W n :=
+      ⟨y.val.val, congrArg Subtype.val (AddSubgroup.torsionBy.nsmul_iff.mp y.prop)⟩
     obtain ⟨x,hx⟩ := hπ y'
     have hx' : pointTorsionMap W n x = y.val.val := congrArg Subtype.val hx
     have hm : x ∈ pointSelmerN F W n := by

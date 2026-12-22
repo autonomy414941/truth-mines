@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer
 public import Mathlib.Algebra.Colimit.DirectLimit
+public import Mathlib.GroupTheory.Torsion
 
 /-!
 # Native continuous cohomology of primary torsion
@@ -23,32 +24,23 @@ open TruthMines.Core.NumberTheory.Transcendence
 
 section PrimaryCoefficients
 
-def primaryPointModule {A : Type} [AddCommGroup A] [Module ℤ A] (p : ℕ) : Submodule ℤ A where
-  carrier := {x | ∃ n : ℕ, p^n • x = 0}
-  zero_mem' := ⟨0, nsmul_zero _⟩
-  add_mem' := by
-    intro x y hx hy
-    change ∃ n : ℕ, p^n • x = 0 at hx
-    change ∃ n : ℕ, p^n • y = 0 at hy
-    obtain ⟨r,hr⟩ := hx
-    obtain ⟨s,hs⟩ := hy
-    refine ⟨r+s,?_⟩
-    have hx' : p^(r+s) • x = 0 := by rw [Nat.add_comm r s,pow_add,mul_smul,hr,smul_zero]
-    have hy' : p^(r+s) • y = 0 := by rw [pow_add,mul_smul,hs,smul_zero]
-    rw [nsmul_add,hx',hy',add_zero]
-  smul_mem' := by
-    intro c x hx
-    change ∃ n : ℕ, p^n • x = 0 at hx
-    obtain ⟨n,hn⟩ := hx
-    refine ⟨n,?_⟩
-    rw [smul_comm,hn,smul_zero]
+/-- Mathlib's primary component, viewed in the representation's integral module structure. -/
+def primaryPointModule {A : Type} [AddCommGroup A] [M : Module ℤ A] (p : ℕ) : Submodule ℤ A :=
+  @Eq.ndrec (Module ℤ A) (AddCommGroup.toIntModule A)
+    (fun m => @Submodule ℤ A _ _ m)
+    (AddCommGroup.primaryComponent A p).toIntSubmodule M (Subsingleton.elim _ _)
+
+theorem mem_primaryPointModule_iff {A : Type} [AddCommGroup A] [M : Module ℤ A]
+    {p : ℕ} {x : A} : x ∈ primaryPointModule p ↔ ∃ n : ℕ, p^n • x = 0 := by
+  have hm : AddCommGroup.toIntModule A = M := Subsingleton.elim _ _
+  cases hm
+  rfl
 
 theorem primaryPointModule_stable {G : Type} [Group G] (A : Rep ℤ G) (p : ℕ) :
     ∀ g, primaryPointModule (A := A) p ≤ (primaryPointModule (A := A) p).comap (A.ρ g) := by
   intro g x hx
-  change ∃ n : ℕ, p^n • x = 0 at hx
-  obtain ⟨n,hn⟩ := hx
-  refine ⟨n,?_⟩
+  obtain ⟨n,hn⟩ := mem_primaryPointModule_iff.mp hx
+  refine mem_primaryPointModule_iff.mpr ⟨n,?_⟩
   rw [← map_nsmul,hn,map_zero]
 
 abbrev primaryPointRep {G : Type} [Group G] (A : Rep ℤ G) (p : ℕ) : Rep ℤ G :=
@@ -59,12 +51,12 @@ theorem primaryPointMap_bounded {X A : Type} [TopologicalSpace X] [CompactSpace 
     (hf : IsLocallyConstant f) :
     ∃ n : ℕ, ∀ x, p^n • (f x).val = 0 := by
   let : Fintype (Set.range f) := hf.range_finite.fintype
-  let N : Set.range f → ℕ := fun y => Classical.choose y.val.prop
+  let N : Set.range f → ℕ := fun y => Classical.choose (mem_primaryPointModule_iff.mp y.val.prop)
   refine ⟨Finset.univ.sup N, fun x => ?_⟩
   let y : Set.range f := ⟨f x, x, rfl⟩
   have he : N y ≤ Finset.univ.sup N := Finset.le_sup (Finset.mem_univ y)
   obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le he
-  have hy : p^(N y) • (f x).val = 0 := Classical.choose_spec y.val.prop
+  have hy : p^(N y) • (f x).val = 0 := Classical.choose_spec (mem_primaryPointModule_iff.mp y.val.prop)
   rw [hk,Nat.add_comm (N y) k,pow_add,mul_smul,hy,smul_zero]
 
 end PrimaryCoefficients
@@ -97,7 +89,7 @@ def finiteToPrimaryCoeff {G : Type} [Group G]
   letI : Module ℤ (↥(multiplicationKernel A (p^n))) := (multiplicationKernel A (p^n)).module
   letI : Module ℤ (↥(primaryPointModule (A := A) p)) := (primaryPointModule (A := A) p).module
   have h : multiplicationKernel A (p^n) ≤ primaryPointModule (A := A) p :=
-    fun x hx => ⟨n,hx⟩
+    fun x hx => mem_primaryPointModule_iff.mpr ⟨n,hx⟩
   refine Rep.ofHom ⟨Submodule.inclusion h, ?_⟩
   intro g
   apply DFunLike.ext
@@ -164,7 +156,7 @@ theorem primaryCocycle_eventual_boundary {G : Type} [Group G] (A : Rep ℤ G)
     ∃ s : ℕ, ∃ h : r ≤ s, ⇑(mapCocycles₁ (MonoidHom.id G) (finiteToFiniteCoeff A p r s h) z) ∈
       coboundaries₁ (repTorsion A (p^s)) := by
   obtain ⟨a,ha⟩ := hz
-  obtain ⟨k,hk⟩ := a.prop
+  obtain ⟨k,hk⟩ := mem_primaryPointModule_iff.mp a.prop
   let s := r+k
   have hrs : r ≤ s := Nat.le_add_right r k
   let a' : repTorsion A (p^s) := ⟨a.val,pPower_kills_of_le p k s (Nat.le_add_left k r) a.val hk⟩
