@@ -16,3 +16,8 @@
 * [CurvatureOperator.lean](CurvatureOperator.lean) forms the commutator of two covariant derivatives minus the derivative along the Lie bracket. First-slot tensoriality defines a tangent endomorphism and its ordinary trace.
 * [CurvatureBianchi.lean](CurvatureBianchi.lean) proves the algebraic first Bianchi identity on smooth germs. [CurvatureTensor.lean](CurvatureTensor.lean) obtains a continuous trilinear curvature tensor in each tangent fibre, proves its cyclic identity, and contracts it to a bilinear Ricci tensor. With the application's convention, `Ric(z,y) = tr (x ↦ R(x,y)z)`.
 * [The four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldCurvature.lean) recovers the original `riemann4` and `ricci4` components in every maximal-atlas chart of the intrinsic metric. [The Weyl–Papapetrou application](../../../BlackHoleUniqueness/IntrinsicWeylErnstRicci.lean) concludes that the whole bilinear Ricci tensor vanishes, not just a formal coordinate array.
+
+## Intrinsic Killing fields
+
+* [KillingEquation.lean](KillingEquation.lean) identifies the metric Lie derivative with the symmetrized covariant derivative of a differentiable field. It gives a bilinear vanishing criterion on arbitrary local tests.
+* [The chart comparison](../../../BlackHoleUniqueness/ManifoldKilling.lean) identifies this condition with the existing four-dimensional Killing equation, without assuming a coordinate identity. The [polar realization](../../../BlackHoleUniqueness/IntrinsicPolarKilling.lean) constructs the two chartwise smooth metrics from their actual distorted-Kerr coefficients.
