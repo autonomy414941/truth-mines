@@ -233,4 +233,40 @@ theorem finiteTraceNorm_le_sum_norm_products {ι : Type*} [Fintype ι] (A : E �
     _ ≤ ‖u i‖ * ‖v i‖ := mul_le_mul_of_nonneg_left
       ((P.le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _) hP)) (norm_nonneg _)
 
+theorem norm_trace_le_finiteTraceNorm (A : E →L[ℂ] E) :
+    ‖LinearMap.trace ℂ E A.toLinearMap‖ ≤ finiteTraceNorm A := by
+  obtain ⟨u,v,hA,hu,hv⟩ := exists_balancedTraceDecomposition A
+  have hall (i) : ‖u i‖ * ‖v i‖ = A.toLinearMap.singularValues i := by
+    have hm : ‖u i‖ = ‖v i‖ := by
+      simpa only [Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+        using congrArg Real.sqrt ((hu i).trans (hv i).symm)
+    rw [hm, ← pow_two, hv]
+  calc
+    _ = ‖∑ i, ⟪u i, v i⟫_ℂ‖ := by
+      rw [← hA, ContinuousLinearMap.toLinearMap_sum, map_sum]
+      simp only [trace_rankOne]
+    _ ≤ ∑ i, ‖⟪u i, v i⟫_ℂ‖ := norm_sum_le _ _
+    _ ≤ _ := Finset.sum_le_sum (fun i _ => (norm_inner_le_norm (u i) (v i)).trans_eq (hall i))
+
+theorem finiteTraceNorm_smul_one (z : ℂ) :
+    finiteTraceNorm (z • (1 : E →L[ℂ] E)) = (finrank ℂ E : ℝ) * ‖z‖ := by
+  let b := stdOrthonormalBasis ℂ E
+  let A : E →L[ℂ] E := z • 1
+  have he : (∑ i, rankOne ℂ (z • b i) (b i)) = A := by
+    apply ContinuousLinearMap.ext
+    intro x
+    simp only [sum_apply, rankOne_apply, A, smul_apply]
+    simp_rw [← smul_comm z]
+    rw [← Finset.smul_sum]
+    change z • (∑ i, ⟪b i, x⟫_ℂ • b i) = z • x
+    congr 1
+    simpa only [OrthonormalBasis.repr_apply_apply] using b.sum_repr x
+  refine le_antisymm ?_ ?_
+  · exact (finiteTraceNorm_le_sum_norm_products A (fun i => b i) (fun i => z • b i) he).trans_eq (by
+      simp [norm_smul, b.orthonormal.norm_eq_one])
+  · calc
+      _ = ‖LinearMap.trace ℂ E (z • (1 : Module.End ℂ E))‖ := by
+        rw [map_smul, LinearMap.trace_one, norm_smul, Complex.norm_natCast, mul_comm]
+      _ ≤ finiteTraceNorm A := norm_trace_le_finiteTraceNorm A
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.FiniteFourierTrace

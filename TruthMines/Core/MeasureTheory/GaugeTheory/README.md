@@ -165,6 +165,22 @@ The finite rank-one factorization uses Mathlib singular values
 (`CompactFourierTraceNorm.lean`); the derived right invariance is shared with
 Bochner's theorem (`CompactHaarProbability.lean`).
 
+[`CompactCentralFourierAlgebra.lean`](CompactCentralFourierAlgebra.lean)
+identifies the central Fourier algebra with absolute sums of normalized
+irreducible characters. In our Fourier convention the basis function is the
+character at the inverse group element, divided by its dimension d.
+The scalar Haar block z·I contributes mass d²z to the coefficient sequence,
+not a density for the dimension-squared weight. The ℓ¹ norm of these unique
+masses is the dimension-weighted trace norm of the original class function.
+[`CompactCentralFourierFusion.lean`](CompactCentralFourierFusion.lean) uses
+actual tensor-product intertwiner dimensions for the character-product
+weights. The explicit `dualFusionConvolution`, or its bounded bilinear map
+`dualFusionConvolutionCLM`, realizes pointwise multiplication of class
+functions. Ordinary Mathlib ℓ¹ multiplication is not used for fusion.
+The fixed-space trace calculation in
+[`CompactHaarRepresentationTrace.lean`](CompactHaarRepresentationTrace.lean)
+also supplies the existing finite-graph vertex projection.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite

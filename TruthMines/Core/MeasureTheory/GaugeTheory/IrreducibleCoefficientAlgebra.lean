@@ -102,7 +102,7 @@ private theorem tensor_preservesInner (hρ : PreservesInner ρ) (hσ : Preserves
   exact TensorProduct.inner_map_map ((ρ g).isometryOfInner (hρ g))
     ((σ g).isometryOfInner (hσ g)) x y
 
-private theorem tensor_continuousOrbits (hρ : ContinuousOrbits ρ) (hσ : ContinuousOrbits σ) :
+theorem tensor_continuousOrbits (hρ : ContinuousOrbits ρ) (hσ : ContinuousOrbits σ) :
     ContinuousOrbits (ρ.tprod σ) := by
   intro v
   refine TensorProduct.inductionOn
