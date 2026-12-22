@@ -241,30 +241,48 @@ private theorem integralPotential_spec (Γ : Subgroup P) :
         integralPotential Γ (maninCuspAt g)) :=
   ((maninRelations_subgroup_iff Γ (maninEdge Γ)).1 (maninEdge_conditions Γ)).exists.choose_spec
 
-private def cuspDivisorFunctional (Γ : Subgroup P) : CuspDegreeZero →ₗ[ℤ] ManinPresentation Γ :=
-  (Finsupp.linearCombination ℤ (integralPotential Γ)).comp CuspDegreeZero.subtype
+private def normalizedCuspPotentialFunctional {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) : CuspDegreeZero →ₗ[ℤ] W :=
+  (Finsupp.linearCombination ℤ v).comp CuspDegreeZero.subtype
 
-private theorem cuspDivisorFunctional_norm (Γ : Subgroup P) (x : ManinCusps) :
-    cuspDivisorFunctional Γ (cuspDivisorFromInfty x) = integralPotential Γ x := by
-  simp [cuspDivisorFunctional, cuspDivisorFromInfty, Finsupp.linearCombination_single,
-    (integralPotential_spec Γ).1]
+private theorem normalizedCuspPotentialFunctional_apply {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) (h0 : v (maninCuspAt 1) = 0) (x : ManinCusps) :
+    normalizedCuspPotentialFunctional v (cuspDivisorFromInfty x) = v x := by
+  simp [normalizedCuspPotentialFunctional, cuspDivisorFromInfty, Finsupp.linearCombination_single, h0]
 
-private theorem cuspDivisorFunctional_invariant (Γ : Subgroup P) (a : Γ) :
-    (cuspDivisorFunctional Γ).comp (cuspDegreeZeroRep Γ a) = cuspDivisorFunctional Γ := by
-  apply normalizedDiv_ext
-  intro x
-  obtain ⟨g, rfl⟩ := maninCuspAt_surjective x
-  rw [LinearMap.comp_apply, normalizedDiv_translate, maninCuspTranslate_at, map_sub,
-    cuspDivisorFunctional_norm, cuspDivisorFunctional_norm, cuspDivisorFunctional_norm]
-  exact (integralPotential_spec Γ).2.2 a g
+/-- A normalized potential whose translation error is constant induces a
+linear functional on integral weight-two modular symbols. -/
+@[no_expose] def weightTwoSymbolFromPotential (Γ : Subgroup P) {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) (h0 : v (maninCuspAt 1) = 0)
+    (hv : ∀ a : Γ, ∀ g : P,
+      v (maninCuspAt (a.val * g)) - v (maninCuspAt a.val) = v (maninCuspAt g)) :
+    WeightTwoSymbols Γ →ₗ[ℤ] W :=
+  Representation.Coinvariants.lift (cuspDegreeZeroRep Γ) (normalizedCuspPotentialFunctional v)
+    (by
+      intro a
+      apply normalizedDiv_ext
+      intro x
+      obtain ⟨g, rfl⟩ := maninCuspAt_surjective x
+      rw [LinearMap.comp_apply, normalizedDiv_translate, maninCuspTranslate_at, map_sub,
+        normalizedCuspPotentialFunctional_apply v h0, normalizedCuspPotentialFunctional_apply v h0,
+        normalizedCuspPotentialFunctional_apply v h0]
+      exact hv a g)
+
+@[simp] theorem weightTwoSymbolFromPotential_mk (Γ : Subgroup P) {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) (h0 : v (maninCuspAt 1) = 0)
+    (hv : ∀ a : Γ, ∀ g : P,
+      v (maninCuspAt (a.val * g)) - v (maninCuspAt a.val) = v (maninCuspAt g)) (x : ManinCusps) :
+    weightTwoSymbolFromPotential Γ v h0 hv
+        (Representation.Coinvariants.mk (cuspDegreeZeroRep Γ) (cuspDivisorFromInfty x)) = v x := by
+  exact normalizedCuspPotentialFunctional_apply v h0 x
 
 private def coinvToManin (Γ : Subgroup P) : WeightTwoSymbols Γ →ₗ[ℤ] ManinPresentation Γ :=
-  Representation.Coinvariants.lift (cuspDegreeZeroRep Γ) (cuspDivisorFunctional Γ)
-    (cuspDivisorFunctional_invariant Γ)
+  weightTwoSymbolFromPotential Γ (integralPotential Γ) (integralPotential_spec Γ).1
+    (integralPotential_spec Γ).2.2
 
 private theorem coinvToManin_potential (Γ : Subgroup P) (x : ManinCusps) :
     coinvToManin Γ (coinvPotential Γ x) = integralPotential Γ x := by
-  exact cuspDivisorFunctional_norm Γ x
+  exact weightTwoSymbolFromPotential_mk _ _ _ _ _
 
 private theorem edgeDiv_ext {W : Type*} [AddCommGroup W] [Module ℤ W]
     {f g : ManinEdgeDivisors →ₗ[ℤ] W} (h : ∀ x, f (edgeDiv x) = g (edgeDiv x)) : f = g := by

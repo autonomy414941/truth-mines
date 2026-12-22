@@ -170,3 +170,7 @@ simultaneously:
 11. **`Main.lean`** — Exposes the two headline theorems
     `exists_smooth_vacuum_trapped_surface_small_H32_H12` and
     `exists_asymptotically_flat_vacuum_trapped_surface_global_H32_H12`.
+
+## Local spacetime realization
+
+[Gaussian constraints](GaussianConstraints.lean) and [local vacuum development](LocalVacuumDevelopment.lean) identify the 3D constraints in this package with the normal Einstein equations of a 4D harmonic development. In particular, the smooth constrained data supplied by `exists_smooth_vacuum_trapped_surface_small_H32_H12` are eligible without any new spacetime assumptions. This is existence near each initial point; it does not assert a single globally hyperbolic development of the whole trapped sphere or Penrose incompleteness.

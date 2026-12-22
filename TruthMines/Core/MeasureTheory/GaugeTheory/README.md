@@ -305,6 +305,12 @@ coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
 and temporal actions, the Haar-L² pullback, and the Gauss projection.
 A gauge-invariant continuous function represents a physical vector.
 
+[`LocalWilson/StrictTransfer.lean`](LocalWilson/StrictTransfer.lean) uses
+the one-link specialization of the same kernel to prove injectivity on
+completed spaces of gauge-invariant windows satisfying local Wilson
+resampling. The [infinite-volume application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
+derives the resampling identity from the original periodic laws.
+
 [`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
 summable Wilson rank-one expansion into a closed-path Hilbert trace.
 [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) identifies
@@ -351,6 +357,30 @@ identity for arbitrary complex families, not just the displayed example.
 It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
+
+## Dobrushin uniqueness and finite-range observables
+
+[`DobrushinComparison.lean`](DobrushinComparison.lean) proves a finite-range form
+of Dobrushin's comparison theorem, for two laws with the same single-site
+specification on a countable product of compact metrizable spaces, with finitely
+many neighbours per site. If a change
+of one neighbour moves the log-density by at most `2 b` and there are `k`
+neighbours with multiplicity, then `k tanh b < 1` gives uniqueness of the Gibbs
+law and decay of covariances at the rate `k tanh b` per step
+(Dobrushin, *Theory Probab. Appl.* 15 (1970) 458–486; Georgii, *Gibbs Measures
+and Phase Transitions*, Theorems 8.7 and 8.20). No gauge structure is used, so
+other lattice models can use the same file. The underlying estimate
+`FiniteRangeInteraction.exists_resampling` holds for Banach-valued functions and
+for averages inside a set of sites, uniformly in the coordinates outside it. The
+[strong-coupling area law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
+applies it to one layer of parallel links at a time, with the rectangular loops on
+`ℤ⁴` of [`InfiniteWilsonLoop.lean`](InfiniteWilsonLoop.lean).
+
+[`LocalObservables.lean`](LocalObservables.lean) proves that continuous
+gauge-invariant observables of finitely many links are uniformly dense among
+those of a bounded time window, for any compact metrizable gauge group. The
+[strong-coupling Wilson gap](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
+combines the two.
 
 ## Ranked-forest gauge fixing and periodic one-axis coarsening
 

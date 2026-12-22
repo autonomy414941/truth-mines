@@ -297,6 +297,15 @@ theorem nativeChart_small_fixed (W : WeierstrassCurve K) {P : W.toAffine.Point}
       exact ((Affine.nonsingular_iff' (W := W.toAffine) x y).mp hNS).1
 
 
+omit [CompleteSpace K] in
+/-- On the open infinity chart the norm of the second coordinate is the
+cube of the norm of the formal parameter. -/
+theorem nativeW_norm_of_reducesInfinity (W : WeierstrassCurve K) (hW : NormIntegral W)
+    {P : W.toAffine.Point} (hP : nativeReducesInfinity W P) :
+    ‖nativeW W P‖ = ‖nativeZ W P‖ ^ 3 := by
+  obtain ⟨hz, hw, hfix⟩ := nativeChart_small_fixed W hP
+  exact formalW_norm W hW hz hw hfix
+
 omit [IsUltrametricDist K] [CompleteSpace K] in
 private theorem nativeChart_pair_inj (W : WeierstrassCurve K) {P Q : W.toAffine.Point}
     (hP : nativeReducesInfinity W P) (hQ : nativeReducesInfinity W Q)
