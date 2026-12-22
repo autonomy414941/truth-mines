@@ -1,8 +1,9 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronHeight
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronHeightCompletion
+public import TruthMines.Core.NumberTheory.Arith.Place.Padic
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SmoothReductionGroup
-import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FormalDiscFiniteIndex
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SmoothSpecialization
 import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
 
 /-!
@@ -25,6 +26,7 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
 open WeierstrassCurve IsLocalRing Polynomial
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
+open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local (integers mem_integers norm_coe_le_one residue_eq_zero_iff_norm)
 open scoped Padic Classical
 
@@ -173,6 +175,24 @@ theorem padic_localNeronHeight_eq_of_smooth (W : WeierstrassCurve K)
       ((padicNativeSmoothReductionSubgroup W).nsmul_mem hP _), mul_zero]
   rw [localNeronHeight, localNumberFieldNeronTateHeight_eq_half_logPos_of_tateSeries_zero _ _ _ ht]
   simp [Real.posLog_eq_log_max_one, norm_nonneg]
+
+/-- The finite-place term over the rationals is computable directly on the
+actual p-adic smooth reduction subgroup, in the same normalization as the
+all-place formula. The supplied local model is the scalar extension of the
+rational equation; admissible local changes use \`localNeronHeight_variableChange\`. -/
+theorem rat_localNeronHeight_eq_of_padic_smooth (v : PPlace ℚ p)
+    (W : WeierstrassCurve ℚ) [W.IsElliptic] [(W.baseChange K).IsMinimal O]
+    {P : W.toAffine.Point} (h₀ : P ≠ 0) {x y : K}
+    (h : (W.baseChange K).toAffine.Nonsingular x y)
+    (he : baseChangePointHom K W P = Affine.Point.some x y h)
+    (hs : Affine.Point.some x y h ∈ padicNativeSmoothReductionSubgroup (W.baseChange K)) :
+    localNeronHeight v.place.abv W ⟨P, h₀⟩ =
+      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖(W.baseChange K).Δ‖ / 12 := by
+  have hv (t : ℚ) : (NormedField.toAbsoluteValue K) (algebraMap ℚ K t) = v.place.abv t := by
+    exact (v.abv_ratCast t).symm
+  rw [← localNeronHeight_baseChange_eq v.place.abv (NormedField.toAbsoluteValue K) hv]
+  convert padic_localNeronHeight_eq_of_smooth (W.baseChange K) h hs using 2
+  exact Subtype.ext he
 
 end
 

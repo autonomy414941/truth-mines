@@ -91,34 +91,6 @@ private theorem affine_add_specializesInfinity_of_large_slope (W : WeierstrassCu
   exact reduces_infinity_affine_iff.mpr ⟨by rw [hYn]; exact hL.trans (hs.trans hs'),
     by rw [hXn,hYn]; exact hs'⟩
 
-/-- In an integral Weierstrass equation, an integral affine x-coordinate
-forces the y-coordinate to be integral, regardless of residue characteristic. -/
-theorem norm_y_le_one_of_integral_x (W : WeierstrassCurve K) (hW : NormIntegral W)
-    {x y : K} (hP : W.toAffine.Equation x y) (hx : ‖x‖ ≤ 1) : ‖y‖ ≤ 1 := by
-  have hEq := (affineError_zero_iff W x y).mpr hP
-  have eq : y^2 + (W.a₁*x + W.a₃)*y = x^3 + (W.a₂*x^2 + W.a₄*x + W.a₆) := by
-    unfold affineError at hEq
-    linear_combination hEq
-  by_contra! hy
-  have hcoef : ‖W.a₁*x + W.a₃‖ ≤ 1 := add_norm_bound
-    (by rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₁).trans hx) hW.norm_a₃
-  have hsmall : ‖(W.a₁*x + W.a₃)*y‖ < ‖y^2‖ := by
-    rw [norm_mul, norm_pow]
-    exact (mul_le_of_le_one_left (norm_nonneg _) hcoef).trans_lt (by nlinarith)
-  have hb : ‖y^2 + (W.a₁*x + W.a₃)*y‖ = ‖y‖ ^ 2 := by
-    rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hsmall.ne.symm,
-      max_eq_left hsmall.le, norm_pow]
-  have hR : ‖x^3 + (W.a₂*x^2 + W.a₄*x + W.a₆)‖ ≤ 1 := by
-    apply add_norm_bound (by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hx)
-    apply add_norm_bound _ hW.norm_a₆
-    apply add_norm_bound
-    · rw [norm_mul, norm_pow]
-      exact (mul_le_of_le_one_left (by positivity) hW.norm_a₂).trans (pow_le_one₀ (norm_nonneg _) hx)
-    · rw [norm_mul]
-      exact (mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₄).trans hx
-  rw [← eq, hb] at hR
-  nlinarith
-
 private theorem nativeAffine_nonintegral_to_infinity (W : WeierstrassCurve K)
     (hW : NormIntegral W) {x y : K} (hP : W.toAffine.Nonsingular x y) :
     (‖x‖ ≤ 1 ∧ ‖y‖ ≤ 1) ∨

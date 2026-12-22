@@ -79,15 +79,20 @@ is carried by the weight, rather than being applied a second time to the
 Mathlib finite-place absolute value.
 
 [Heights/LocalNeronHeight.lean](Heights/LocalNeronHeight.lean) subtracts the
-logarithmic discriminant term from the local Tate series and proves
-invariance under every admissible Weierstrass change on nonidentity points.
+logarithmic discriminant term from the local Tate series. It proves
+invariance under every admissible Weierstrass change on nonidentity points,
+the duplication identity \`localNeronHeight_double_affine\`, and the weighted
+place sum \`numberFieldNeronTateHeight_eq_sum_localNeronHeight\`.
+[Heights/LocalNeronHeightCompletion.lean](Heights/LocalNeronHeightCompletion.lean)
+transports the local term to the actual point group over each completion.
 [Heights/LocalNeronHeightSmooth.lean](Heights/LocalNeronHeightSmooth.lean)
 proves Silverman's smooth-reduction formula for the actual subgroup
-`E₀` of any minimal elliptic model over `ℚ_[p]`, for every prime. Smooth
-affine specialization keeps at least one duplication quartic nonzero;
-at infinity the normalized numerator is a unit. Since `E₀` is a subgroup,
-the Tate correction is zero along the doubling orbit. These statements
-cover smooth points at bad reduction, not only good reduction.
+\`E₀\` of any minimal elliptic model over \`ℚ_[p]\`, for every prime, and
+connects it to finite-place terms of the all-place sum over \`ℚ\`. Smooth
+affine specialization keeps at least one duplication quartic nonzero; at
+infinity the normalized numerator is a unit. These formulas cover smooth
+points at bad reduction, not only good reduction. The analytic continuity,
+pole asymptotic, and uniqueness of the local function are not proved here.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:

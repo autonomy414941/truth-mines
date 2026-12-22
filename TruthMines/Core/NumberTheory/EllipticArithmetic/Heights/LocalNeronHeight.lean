@@ -21,6 +21,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
+open TateKummer
+
 open WeierstrassCurve MvPolynomial
 open scoped Matrix
 
@@ -31,23 +33,10 @@ variable {K : Type*} [Field K]
 private def actionOnRep (C : VariableChange K) (X : Fin 2 → K) : Fin 2 → K :=
   ![(C.u : K) ^ 2 * X 0 + C.r * X 1, X 1]
 
--- Actual Mathlib addition-subtraction map restricted to the diagonal of Sym².
-private def delta (W : WeierstrassCurve K) (X : Fin 2 → K) : Fin 2 → K :=
-  fun i ↦ (W.addSubMap i.castSucc).eval ![X 0 ^ 2, 2 * X 0 * X 1, X 1 ^ 2]
-
-private theorem delta_eq (W : WeierstrassCurve K) (X : Fin 2 → K) :
-    delta W X =
-      ![X 0 ^ 4 - W.b₄ * X 0 ^ 2 * X 1 ^ 2 - 2 * W.b₆ * X 0 * X 1 ^ 3 -
-          W.b₈ * X 1 ^ 4,
-        4 * X 0 ^ 3 * X 1 + W.b₂ * X 0 ^ 2 * X 1 ^ 2 + 2 * W.b₄ * X 0 * X 1 ^ 3 +
-          W.b₆ * X 1 ^ 4] := by
-  ext i : 1
-  fin_cases i <;> simp [delta, WeierstrassCurve.addSubMap] <;> ring
-
 private theorem delta_variableChange (C : VariableChange K) (W : WeierstrassCurve K) (X : Fin 2 → K) :
-    delta W (actionOnRep C X) = (C.u : K) ^ 6 • actionOnRep C (delta (C • W) X) := by
+    duplicationLift W (actionOnRep C X) = (C.u : K) ^ 6 • actionOnRep C (duplicationLift (C • W) X) := by
   have hu : (C.u : K) ≠ 0 := Units.ne_zero C.u
-  rw [delta_eq, delta_eq]
+  rw [duplicationLift_eq, duplicationLift_eq]
   ext i : 1
   fin_cases i <;>
     simp [actionOnRep, variableChange_b₂, variableChange_b₄, variableChange_b₆,
@@ -58,27 +47,6 @@ private theorem actionOnRep_smul (C : VariableChange K) (a : K) (X : Fin 2 → K
   ext i : 1
   fin_cases i <;> simp [actionOnRep]
   ring
-
-private theorem delta_smul (W : WeierstrassCurve K) (a : K) (X : Fin 2 → K) :
-    delta W (a • X) = a ^ 4 • delta W X := by
-  rw [delta_eq, delta_eq]
-  ext i : 1
-  fin_cases i <;> simp <;> ring
-
-private theorem pointDelta_scalar {W : WeierstrassCurve K} [DecidableEq K]
-    (P : W.toAffine.Point) :
-    ∃ a : K, a ≠ 0 ∧ delta W P.xRep = a • ((2 : ℕ) • P).xRep := by
-  obtain ⟨a, ha, hp⟩ := P.sym2x_add_sub_eq_addSubMap_sym2x P
-  rw [sub_self, ← two_nsmul] at hp
-  have hdiag : P.sym2x P = ![P.xRep 0 ^ 2, 2 * P.xRep 0 * P.xRep 1, P.xRep 1 ^ 2] := by
-    rw [Affine.Point.sym2x_eq]
-    ext i : 1
-    fin_cases i <;> simp <;> ring
-  rw [hdiag] at hp
-  refine ⟨a, ha, ?_⟩
-  ext i : 1
-  have hh := congrFun hp i.castSucc
-  fin_cases i <;> simpa [delta, Affine.Point.sym2x_eq] using hh.symm
 
 private theorem pointChange_scalar (C : VariableChange K) (W : WeierstrassCurve K)
     [DecidableEq K] (P : (C • W).toAffine.Point) :
@@ -93,27 +61,6 @@ private theorem pointChange_scalar (C : VariableChange K) (W : WeierstrassCurve 
     ext i : 1
     fin_cases i <;> simp [actionOnRep, variableChangePointEquiv, variableChangePointFun, variableChangeX]
 
-private def gauge (v : AbsoluteValue K ℝ) (X : Fin 2 → K) : ℝ :=
-  max (v (X 0)) (v (X 1))
-
-private theorem gauge_pos (v : AbsoluteValue K ℝ) {X : Fin 2 → K} (hX : X ≠ 0) :
-    0 < gauge v X := by
-  by_cases h₀ : X 0 = 0
-  · have h₁ : X 1 ≠ 0 := by
-      intro h
-      exact hX (funext (fun i ↦ by fin_cases i <;> assumption))
-    exact (v.pos_iff.mpr h₁).trans_le (le_max_right _ _)
-  · exact (v.pos_iff.mpr h₀).trans_le (le_max_left _ _)
-
-private theorem gauge_smul (v : AbsoluteValue K ℝ) (a : K) (X : Fin 2 → K) :
-    gauge v (a • X) = v a * gauge v X := by
-  simp only [gauge, Pi.smul_apply, smul_eq_mul, v.map_mul, mul_max_of_nonneg _ _ (v.nonneg a)]
-
-private theorem logGauge_smul (v : AbsoluteValue K ℝ) {a : K} (ha : a ≠ 0)
-    {X : Fin 2 → K} (hX : X ≠ 0) :
-    Real.log (gauge v (a • X)) = Real.log (v a) + Real.log (gauge v X) := by
-  rw [gauge_smul, Real.log_mul (v.ne_zero_iff.mpr ha) (gauge_pos v hX).ne']
-
 private theorem actionOnRep_ne_zero (C : VariableChange K) {X : Fin 2 → K} (hX : X ≠ 0) :
     actionOnRep C X ≠ 0 := by
   intro h
@@ -125,47 +72,45 @@ private theorem actionOnRep_ne_zero (C : VariableChange K) {X : Fin 2 → K} (hX
   exact hX (funext (fun i ↦ by fin_cases i <;> assumption))
 
 private def changeLog (v : AbsoluteValue K ℝ) (C : VariableChange K) (X : Fin 2 → K) : ℝ :=
-  Real.log (gauge v (actionOnRep C X)) - Real.log (gauge v X)
+  Real.log (radius v (actionOnRep C X)) - Real.log (radius v X)
 
 private theorem changeLog_smul (v : AbsoluteValue K ℝ) (C : VariableChange K) {a : K} (ha : a ≠ 0)
     {X : Fin 2 → K} (hX : X ≠ 0) :
     changeLog v C (a • X) = changeLog v C X := by
-  rw [changeLog, actionOnRep_smul, logGauge_smul v ha (actionOnRep_ne_zero C hX),
-    logGauge_smul v ha hX, changeLog]
+  rw [changeLog, actionOnRep_smul, logRadius_smul v ha (actionOnRep_ne_zero C hX),
+    logRadius_smul v ha hX, changeLog]
   ring
 
 private def deltaLog (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) (X : Fin 2 → K) : ℝ :=
-  Real.log (gauge v (delta W X)) - 4 * Real.log (gauge v X)
+  Real.log (radius v (duplicationLift W X)) - 4 * Real.log (radius v X)
 
 private theorem deltaLog_smul (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) {a : K}
-    (ha : a ≠ 0) {X : Fin 2 → K} (hX : X ≠ 0) (hδ : delta W X ≠ 0) :
+    (ha : a ≠ 0) {X : Fin 2 → K} (hX : X ≠ 0) (hδ : duplicationLift W X ≠ 0) :
     deltaLog v W (a • X) = deltaLog v W X := by
-  rw [deltaLog, delta_smul, logGauge_smul v (pow_ne_zero 4 ha) hδ, v.map_pow, Real.log_pow,
-    logGauge_smul v ha hX, deltaLog]
+  rw [deltaLog, duplicationLift_smul, logRadius_smul v (pow_ne_zero 4 ha) hδ, v.map_pow, Real.log_pow,
+    logRadius_smul v ha hX, deltaLog]
   push_cast
   ring
 
 private theorem deltaLog_variableChange (v : AbsoluteValue K ℝ) (C : VariableChange K)
-    (W : WeierstrassCurve K) (X : Fin 2 → K) (hδ : delta (C • W) X ≠ 0) :
+    (W : WeierstrassCurve K) (X : Fin 2 → K) (hδ : duplicationLift (C • W) X ≠ 0) :
     deltaLog v W (actionOnRep C X) =
       6 * Real.log (v (C.u : K)) + deltaLog v (C • W) X +
-        changeLog v C (delta (C • W) X) - 4 * changeLog v C X := by
+        changeLog v C (duplicationLift (C • W) X) - 4 * changeLog v C X := by
   rw [deltaLog, delta_variableChange,
-    logGauge_smul v (pow_ne_zero 6 (Units.ne_zero C.u)) (actionOnRep_ne_zero C hδ),
+    logRadius_smul v (pow_ne_zero 6 (Units.ne_zero C.u)) (actionOnRep_ne_zero C hδ),
     v.map_pow, Real.log_pow, deltaLog, changeLog, changeLog]
   push_cast
   ring
 
 private theorem deltaLog_eq_logDuplicationRatio (v : AbsoluteValue K ℝ)
     (W : WeierstrassCurve K) (P : W.toAffine.Point) :
-    deltaLog v W P.xRep = logDuplicationRatio v W P := by
-  match P with
-  | 0 => simp [deltaLog, delta_eq, gauge, logDuplicationRatio_zero]
-  | .some x y h => simp [deltaLog, delta_eq, gauge, logDuplicationRatio_some]
+    deltaLog v W P.xRep = logDuplicationRatio v W P :=
+  (logDuplicationRatio_eq_log_radius_duplicationLift v W P).symm
 
 private theorem delta_xRep_ne_zero {W : WeierstrassCurve K} [DecidableEq K] (P : W.toAffine.Point) :
-    delta W P.xRep ≠ 0 := by
-  obtain ⟨a, ha, h⟩ := pointDelta_scalar P
+    duplicationLift W P.xRep ≠ 0 := by
+  obtain ⟨a, ha, h⟩ := duplicationLift_eq_smul_xRep P
   rw [h]
   exact smul_ne_zero ha ((2 : ℕ) • P).xRep_ne_zero
 
@@ -177,7 +122,7 @@ private theorem logDuplicationRatio_variableChange (v : AbsoluteValue K ℝ) (C 
   let Q := variableChangePointEquiv C W P
   obtain ⟨a, ha, hQ⟩ := pointChange_scalar C W P
   have hR := deltaLog_smul v W ha Q.xRep_ne_zero (delta_xRep_ne_zero Q)
-  obtain ⟨b, hb, hP⟩ := pointDelta_scalar P
+  obtain ⟨b, hb, hP⟩ := duplicationLift_eq_smul_xRep P
   have hG := changeLog_smul v C hb ((2 : ℕ) • P).xRep_ne_zero
   change actionOnRep C P.xRep = a • Q.xRep at hQ
   rw [← deltaLog_eq_logDuplicationRatio, ← deltaLog_eq_logDuplicationRatio, ← hR, ← hQ,
@@ -197,15 +142,17 @@ private theorem changeLog_bounded (v : AbsoluteValue K ℝ) (C : VariableChange 
   have hM : 1 ≤ M := (le_max_left .. : 1 ≤ L).trans (le_max_left ..)
   have hMpos : 0 < M := by linarith
   refine ⟨Real.log M, Real.log_nonneg hM, fun X hX ↦ ?_⟩
-  let R := gauge v X
-  let S := gauge v (actionOnRep C X)
-  have hR : 0 < R := gauge_pos v hX
-  have hS : 0 < S := gauge_pos v (actionOnRep_ne_zero C hX)
-  have hX₀ : v (X 0) ≤ R := le_max_left _ _
-  have hX₁ : v (X 1) ≤ R := le_max_right _ _
-  have hY₁ : v (X 1) ≤ S := le_max_right ..
-  have hY₀ : v (actionOnRep C X 0) ≤ S := le_max_left _ _
+  let R := radius v X
+  let S := radius v (actionOnRep C X)
+  have hR : 0 < R := radius_pos v hX
+  have hS : 0 < S := radius_pos v (actionOnRep_ne_zero C hX)
+  have hX₀ : v (X 0) ≤ R := by simp [R, radius_fin_two]
+  have hX₁ : v (X 1) ≤ R := by simp [R, radius_fin_two]
+  have hY₁ : v (X 1) ≤ S := by simp [S, radius_fin_two, actionOnRep]
+  have hY₀ : v (actionOnRep C X 0) ≤ S := by simp [S, radius_fin_two]
   have hu : S ≤ U * R := by
+    dsimp only [S]
+    rw [radius_fin_two]
     change max (v ((C.u : K)^2 * X 0 + C.r * X 1)) (v (X 1)) ≤ U * R
     refine max_le ?_ (hX₁.trans (le_mul_of_one_le_left hR.le (le_max_left ..)))
     calc
@@ -227,6 +174,8 @@ private theorem changeLog_bounded (v : AbsoluteValue K ℝ) (C : VariableChange 
       _ = (1 + b) * S := by ring
     have hX₀' : v (X 0) ≤ ((1 + b) * S) / a :=
       (le_div_iff₀ ha).mpr (by simpa only [mul_comm a] using hback)
+    dsimp only [R]
+    rw [radius_fin_two]
     refine max_le (hX₀'.trans ?_) (hY₁.trans (le_mul_of_one_le_left hS.le (le_max_left ..)))
     calc
       _ = ((1 + b) / a) * S := by ring
@@ -244,20 +193,10 @@ private theorem changeLog_bounded (v : AbsoluteValue K ℝ) (C : VariableChange 
 
 open Filter Topology
 
-private theorem gauge_eq_iSup (v : AbsoluteValue K ℝ) (X : Fin 2 → K) :
-    gauge v X = ⨆ i, v (X i) := by
-  refine le_antisymm (max_le (Finite.le_ciSup (v ∘ X) (0 : Fin 2))
-    (Finite.le_ciSup (v ∘ X) (1 : Fin 2))) (ciSup_le fun i ↦ ?_)
-  fin_cases i
-  · exact le_max_left _ _
-  · exact le_max_right _ _
-
 private theorem localHeight_eq_series (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     [DecidableEq K] (P : W.toAffine.Point) :
     localNumberFieldNeronTateHeight v W P =
-      (1/2 : ℝ) * (Real.log (gauge v P.xRep) + ∑' n, localTateSeriesTerm v W P n) := by
-  rw [gauge_eq_iSup]
-  rfl
+      (1/2 : ℝ) * (Real.log (radius v P.xRep) + ∑' n, localTateSeriesTerm v W P n) := rfl
 
 private theorem tateSeries_variableChange (v : AbsoluteValue K ℝ) (C : VariableChange K)
     (W : WeierstrassCurve K) [W.IsElliptic] [DecidableEq K] (P : (C • W).toAffine.Point) :
@@ -341,7 +280,9 @@ private theorem localNeronHeight_discriminant_normalization_invariant (v : Absol
   ring
 
 
-/-- The discriminant-normalized local height, on the complement of the identity. -/
+/-- The discriminant-normalized local Tate expression on the nonidentity points
+of a nonsingular elliptic curve. This module proves its algebraic identities;
+it does not prove continuity, the pole asymptotic, or analytic uniqueness. -/
 def localNeronHeight (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     [W.IsElliptic] [DecidableEq K] (P : {P : W.toAffine.Point // P ≠ 0}) : ℝ :=
   localNumberFieldNeronTateHeight v W P.val - Real.log (v W.Δ) / 12
@@ -384,18 +325,18 @@ theorem localNeronHeight_double_affine (v : AbsoluteValue K ℝ) (W : Weierstras
       4 * localNeronHeight v W ⟨Affine.Point.some x y h, by simp⟩ -
         Real.log (v (2 * y + W.a₁ * x + W.a₃)) + Real.log (v W.Δ) / 4 := by
   let P : W.toAffine.Point := Affine.Point.some x y h
-  obtain ⟨a, ha, hδ⟩ := pointDelta_scalar P
+  obtain ⟨a, ha, hδ⟩ := duplicationLift_eq_smul_xRep P
   have hr : ((2 : ℕ) • P).xRep 1 = 1 := by
     cases hQ : (2 : ℕ) • P with
     | zero => exact (h₂ hQ).elim
     | some => simp
   have hA' := congrFun hδ (1 : Fin 2)
-  rw [delta_eq] at hA'
+  rw [duplicationLift_eq] at hA'
   have hA : (2 * y + W.a₁ * x + W.a₃) ^ 2 = a := by
     rw [← Affine.den_duplication_eq h.1]
     simpa [P, hr] using hA'
   have hd := deltaLog_eq_logDuplicationRatio v W P
-  rw [deltaLog, hδ, logGauge_smul v ha ((2 : ℕ) • P).xRep_ne_zero, ← hA, v.map_pow, Real.log_pow] at hd
+  rw [deltaLog, hδ, logRadius_smul v ha ((2 : ℕ) • P).xRep_ne_zero, ← hA, v.map_pow, Real.log_pow] at hd
   norm_num at hd
   change localNeronHeight v W ⟨(2 : ℕ) • P, h₂⟩ =
     4 * localNeronHeight v W ⟨P, by simp [P]⟩ -

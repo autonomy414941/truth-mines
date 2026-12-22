@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalHeight
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.KummerDuplication
 public import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-!
@@ -33,60 +34,11 @@ open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
+open TateKummer
+
 noncomputable section
 
 variable {K : Type*} [Field K]
-
-private def radius {ι : Type*} (v : AbsoluteValue K ℝ) (x : ι → K) : ℝ :=
-  ⨆ i, v (x i)
-
-private theorem radius_nonneg {ι : Type*} (v : AbsoluteValue K ℝ) (x : ι → K) :
-    0 ≤ radius v x :=
-  Real.iSup_nonneg_of_nonnegHomClass v x
-
-private theorem radius_pos {ι : Type*} [Finite ι] (v : AbsoluteValue K ℝ)
-    {x : ι → K} (hx : x ≠ 0) : 0 < radius v x := by
-  have h : ∃ i, x i ≠ 0 := by
-    by_contra! ha
-    exact hx (funext ha)
-  obtain ⟨i, hi⟩ := h
-  exact (v.pos_iff.mpr hi).trans_le (Finite.le_ciSup (v ∘ x) i)
-
-private theorem radius_le {ι : Type*} [Finite ι] [Nonempty ι]
-    (v : AbsoluteValue K ℝ) (x : ι → K) {b : ℝ} (h : ∀ i, v (x i) ≤ b) :
-    radius v x ≤ b :=
-  ciSup_le h
-
-private theorem radius_eq_value {ι : Type*} [Fintype ι] [Nonempty ι]
-    (v : AbsoluteValue K ℝ) (x : ι → K) :
-    ∃ i, radius v x = v (x i) := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_max_image Finset.univ (fun j ↦ v (x j))
-    Finset.univ_nonempty
-  exact ⟨i, (radius_le v x (fun j ↦ hi j (Finset.mem_univ _))).antisymm
-    (Finite.le_ciSup (v ∘ x) i)⟩
-
-private theorem radius_append_zero (v : AbsoluteValue K ℝ) (x : Fin 2 → K) :
-    radius v ![x 0, x 1, 0] = radius v x := by
-  have hr : 0 ≤ radius v x := radius_nonneg _ _
-  have h (i : Fin 2) : v (x i) ≤ radius v x := Finite.le_ciSup (v ∘ x) i
-  apply le_antisymm
-  · apply radius_le
-    intro i
-    fin_cases i
-    · simpa using h 0
-    · simpa using h 1
-    · simpa using hr
-  · apply radius_le
-    intro i
-    fin_cases i
-    · simpa [radius] using Finite.le_ciSup (v ∘ ![x 0, x 1, 0]) (0 : Fin 3)
-    · simpa [radius] using Finite.le_ciSup (v ∘ ![x 0, x 1, 0]) (1 : Fin 3)
-
-private theorem radius_sym2x_zero (v : AbsoluteValue K ℝ)
-    {W : WeierstrassCurve K} (P : W.toAffine.Point) :
-    radius v (P.sym2x 0) = radius v P.xRep := by
-  simpa [Point.sym2x_eq] using radius_append_zero v P.xRep
 
 private theorem radius_sq_le_sym2x_self (v : AbsoluteValue K ℝ)
     {W : WeierstrassCurve K} (P : W.toAffine.Point) :
@@ -256,6 +208,17 @@ private theorem logDuplicationRatio_eq (v : AbsoluteValue K ℝ) (W : Weierstras
     (P : W.toAffine.Point) :
     logDuplicationRatio v W P =
       Real.log (radius v (addSubEval W (P.sym2x P))) - 4 * Real.log (radius v P.xRep) := rfl
+
+theorem logDuplicationRatio_eq_log_radius_duplicationLift (v : AbsoluteValue K ℝ)
+    (W : WeierstrassCurve K) (P : W.toAffine.Point) :
+    logDuplicationRatio v W P = Real.log (radius v (duplicationLift W P.xRep)) -
+      4 * Real.log (radius v P.xRep) := by
+  have h := addSubMap_sym2x_self W P
+  change addSubEval W (P.sym2x P) = _ at h
+  rw [logDuplicationRatio_eq, h]
+  have hr := radius_append_zero v (duplicationLift W P.xRep)
+  simpa only [Matrix.cons_val_zero, Matrix.cons_val_one] using
+    congrArg (fun R ↦ Real.log R - 4 * Real.log (radius v P.xRep)) hr
 
 /-- A single finite bound controls the local logarithmic duplication ratio
 on the entire point group, including the identity and two-torsion. -/
@@ -449,16 +412,6 @@ theorem localNumberFieldNeronTateHeight_abv_pow [DecidableEq K] (v w : AbsoluteV
   simp only [localNumberFieldNeronTateHeight_eq, hc, radius_abv_pow v w d h, Real.log_pow]
   ring
 
-private theorem radius_fin_two (v : AbsoluteValue K ℝ) (x : Fin 2 → K) :
-    radius v x = max (v (x 0)) (v (x 1)) := by
-  apply le_antisymm
-  · apply radius_le
-    intro i
-    fin_cases i
-    · exact le_max_left _ _
-    · exact le_max_right _ _
-  · exact max_le (Finite.le_ciSup (v ∘ x) (0 : Fin 2)) (Finite.le_ciSup (v ∘ x) (1 : Fin 2))
-
 private theorem log_radius_xRep (v : AbsoluteValue K ℝ) {W : WeierstrassCurve K}
     (P : W.toAffine.Point) :
     Real.log (radius v P.xRep) = Real.posLog (v (P.xRep 0)) := by
@@ -491,41 +444,19 @@ theorem logDuplicationRatio_some (v : AbsoluteValue K ℝ) (W : WeierstrassCurve
       Real.log (max (v (x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈))
         (v (4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆))) -
         4 * Real.log (max (v x) 1) := by
-  let g := x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈
-  let f := 4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆
-  let P : W.toAffine.Point := Point.some x y h
-  have hdelta : addSubEval W (P.sym2x P) = ![g, f, 0] :=
-    Point.addSubMap_sym2x_some_self h
-  have hr : radius v ![g, f, 0] = radius v ![g, f] := by
-    simpa using radius_append_zero v ![g, f]
-  change logDuplicationRatio v W P = Real.log (max (v g) (v f)) - 4 * Real.log (max (v x) 1)
-  rw [logDuplicationRatio_eq, hdelta, hr, radius_fin_two, radius_fin_two]
-  simp [P]
-
-private theorem radius_smul {ι : Type*} [Fintype ι] [Nonempty ι]
-    (v : AbsoluteValue K ℝ) (a : K) (x : ι → K) :
-    radius v (a • x) = v a * radius v x := by
-  apply le_antisymm
-  · apply radius_le
-    intro i
-    rw [Pi.smul_apply, smul_eq_mul, v.map_mul]
-    exact mul_le_mul_of_nonneg_left (Finite.le_ciSup (v ∘ x) i) (v.nonneg _)
-  · obtain ⟨i, hi⟩ := radius_eq_value v x
-    rw [hi, ← v.map_mul]
-    exact Finite.le_ciSup (v ∘ (a • x)) i
+  rw [logDuplicationRatio_eq_log_radius_duplicationLift, duplicationLift_eq,
+    radius_fin_two, radius_fin_two]
+  simp
 
 private theorem logDuplicationRatio_eq_double_sub {W : WeierstrassCurve K} [DecidableEq K]
     (P : W.toAffine.Point) :
     ∃ t : K, t ≠ 0 ∧ ∀ v : AbsoluteValue K ℝ,
       logDuplicationRatio v W P = Real.log (v t) +
         Real.log (radius v ((2 : ℕ) • P).xRep) - 4 * Real.log (radius v P.xRep) := by
-  obtain ⟨t, ht, h⟩ := P.sym2x_add_sub_eq_addSubMap_sym2x P
-  change t • (P + P).sym2x (P - P) = addSubEval W (P.sym2x P) at h
-  rw [sub_self, ← two_nsmul] at h
+  obtain ⟨t, ht, h⟩ := duplicationLift_eq_smul_xRep P
   refine ⟨t, ht, fun v ↦ ?_⟩
-  have hv : v t ≠ 0 := v.ne_zero_iff.mpr ht
-  have hr := radius_pos v (((2 : ℕ) • P).xRep_ne_zero)
-  rw [logDuplicationRatio_eq, ← h, radius_smul, radius_sym2x_zero, Real.log_mul hv hr.ne']
+  rw [logDuplicationRatio_eq_log_radius_duplicationLift, h,
+    logRadius_smul v ht (((2 : ℕ) • P).xRep_ne_zero)]
 
 section NumberField
 
