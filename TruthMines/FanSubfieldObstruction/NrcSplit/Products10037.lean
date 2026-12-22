@@ -9,21 +9,9 @@ namespace TruthMines.FanSubfieldObstruction.NrcSplitInputs
 
 open GlynnSplitInputs
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
-theorem cert10037x01311 : NrcFullRankCert row10037 row01311 basis10037x01311 combine10037x01311 inverse10037x01311 left10037x01311 right10037x01311 splitRank10037x01311 bezout10037x01311 bezoutProd10037x01311 poly10037x01311 := by
-  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, by decide, ?_, ?_⟩, ?_, ?_⟩
-  · exact basisEncoding10037x01311
-  · check_rows
-  · check_rows
-  · check_rows
-  · check_rows
-  · decide +kernel
-  · check_rows
-  · check_rows
-  · decide +kernel
-  · decide +kernel
+theorem cert10037x01311 : NrcFullRankCert row10037 row01311 basis10037x01311 combine10037x01311 inverse10037x01311 left10037x01311 right10037x01311 splitRank10037x01311 bezout10037x01311 bezoutProd10037x01311 poly10037x01311 :=
+  NrcFullRankCert.of_check heightCheck10037.wide_eq heightCheck01311.wide_eq basisEncoding10037x01311
+    rfl rfl rfl rfl rfl (by decide) rfl rfl rfl rfl
 
 theorem repRigid10037x01311 : NrcRepRigid 48115 7542 :=
   nrc_fullRank_rigidity heightCheck10037 heightCheck01311 cert10037x01311

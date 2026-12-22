@@ -20,4 +20,17 @@ theorem HeightCheck.read {n a} (h : HeightCheck n a) (s : Fin 210) (k : Fin 77) 
   intro j
   simp [decode,glynnFrameLabel,j.isLt]
 
+theorem HeightCheck.of_check {n : Nat} {a : Nat → Nat × Nat}
+    (hm : checkMixedBlocks n pencilBasisWord a 27 = true)
+    (hw : checkWideBlocks a 27 = true) :
+    HeightCheck n a where
+  mixed_eq := fun s =>
+    mixed_eq_of_checkMixedBlocks n pencilBasisWord pencilBasisWord_shift a hm
+      (fun j => decode n (tailLabel j))
+      (fun j => by
+        simp only [decode, tailLabel, digit, show ¬ 5 + j.val < 5 by omega, ↓reduceIte,
+          Nat.add_sub_cancel_left, fin9ToF9_eq_f9OfNat]
+        rfl) s
+  wide_eq := wide_eq_of_checkWideBlocks a hw
+
 end TruthMines.FanSubfieldObstruction.GlynnSplitInputs

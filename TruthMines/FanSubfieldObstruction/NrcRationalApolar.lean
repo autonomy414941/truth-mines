@@ -29,10 +29,9 @@ namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 private def GMat : Matrix (Fin 10) (Fin 5) F9 := base
+
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 private def invBlock (d : Fin 252) (i j : Fin 5) : F9 :=
   node (Fin.ofNat 9 (Data.inverse (25 * d.val + 5 * i.val + j.val)))
@@ -43,24 +42,135 @@ private def leftInvBlock : Matrix (Fin 5) (Fin 10) F9 := fun j u =>
 private def rightInvBlock : Matrix (Fin 10) (Fin 5) F9 := fun u j =>
   if 5 ≤ u.val then invBlock 251 j ⟨u.val - 5, by omega⟩ else 0
 
-private theorem self_dual_G : GMatᵀ * GMat = 0 := by decide +kernel
+private theorem self_dual_G : GMatᵀ * GMat = 0 := by
+  apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j <;> decide
+
+private def checkBlockId : Bool :=
+  allBelow (fun i => allBelow (fun j =>
+    let s1 := f9SumAux (fun k =>
+      f9Mul (Data.point (5 * i + k) % 9)
+        (cond (Nat.blt j 5) (Data.inverse (5 * k + j) % 9) 0)) 5
+    let s2 := f9SumAux (fun k =>
+      f9Mul (cond (Nat.ble 5 i) (Data.inverse (6275 + 5 * k + (i - 5)) % 9) 0)
+        (Data.point (5 * j + k) % 9)) 5
+    f9Add s1 s2 == cond (Nat.beq i j) 1 0) 10) 10
+
+private theorem checkBlockId_ok : checkBlockId = true := rfl
 
 private theorem block_id_G : GMat * leftInvBlock + rightInvBlock * GMatᵀ = 1 := by
-  decide +kernel
+  apply Matrix.ext
+  intro i j
+  rw [Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply, Matrix.one_apply]
+  have hBlockIdI := allBelow_spec checkBlockId_ok i.isLt
+  have hchkB := allBelow_spec hBlockIdI j.isLt
+  have hchk := beq_iff_eq.mp hchkB
+  have hs1 : (∑ k : Fin 5, GMat i k * leftInvBlock k j) =
+      f9OfNat (f9SumAux (fun k =>
+        f9Mul (Data.point (5 * i.val + k) % 9)
+          (cond (Nat.blt j.val 5) (Data.inverse (5 * k + j.val) % 9) 0)) 5) := by
+    refine f9OfNat_sum_fin _ _ fun k => ?_
+    have hp : GMat i k = f9OfNat (Data.point (5 * i.val + k.val) % 9) := by
+      change base i k = _
+      rw [← point_eq]
+      change fin9ToF9 (Fin.ofNat 9 (Data.point (5 * i.val + k.val))) = _
+      rw [fin9ToF9_eq_f9OfNat, Fin.val_ofNat]
+    have hl : leftInvBlock k j =
+        f9OfNat (cond (Nat.blt j.val 5) (Data.inverse (5 * k.val + j.val) % 9) 0) := by
+      unfold leftInvBlock
+      by_cases hj : j.val < 5
+      · have hbt : Nat.blt j.val 5 = true := Nat.blt_eq.mpr hj
+        simp only [hj, ↓reduceDIte, hbt, Bool.cond_true, invBlock, node]
+        have hidx : 25 * (0 : Fin 252).val + 5 * k.val + j.val = 5 * k.val + j.val := by omega
+        rw [hidx]
+        simpa only [Fin.val_ofNat] using fin9ToF9_eq_f9OfNat (Fin.ofNat 9 (Data.inverse (5 * k.val + j.val)))
+      · have hbf : Nat.blt j.val 5 = false := by
+          cases h : Nat.blt j.val 5
+          · rfl
+          · exact False.elim (hj (Nat.blt_eq.mp h))
+        simp only [hj, ↓reduceDIte, hbf, Bool.cond_false, f9OfNat_zero]
+    rw [hp, hl, ← f9OfNat_mul]
+  have hs2 : (∑ k : Fin 5, rightInvBlock i k * GMatᵀ k j) =
+      f9OfNat (f9SumAux (fun k =>
+        f9Mul (cond (Nat.ble 5 i.val) (Data.inverse (6275 + 5 * k + (i.val - 5)) % 9) 0)
+          (Data.point (5 * j.val + k) % 9)) 5) := by
+    refine f9OfNat_sum_fin _ _ fun k => ?_
+    have hp : GMatᵀ k j = f9OfNat (Data.point (5 * j.val + k.val) % 9) := by
+      change base j k = _
+      rw [← point_eq]
+      change fin9ToF9 (Fin.ofNat 9 (Data.point (5 * j.val + k.val))) = _
+      rw [fin9ToF9_eq_f9OfNat, Fin.val_ofNat]
+    have hr : rightInvBlock i k =
+        f9OfNat (cond (Nat.ble 5 i.val) (Data.inverse (6275 + 5 * k.val + (i.val - 5)) % 9) 0) := by
+      unfold rightInvBlock
+      by_cases hi : 5 ≤ i.val
+      · have hbt : Nat.ble 5 i.val = true := Nat.ble_eq.mpr hi
+        simp only [hi, ↓reduceIte, hbt, Bool.cond_true, invBlock, node]
+        have hidx : 25 * (251 : Fin 252).val + 5 * k.val + (i.val - 5) = 6275 + 5 * k.val + (i.val - 5) := by omega
+        rw [hidx]
+        simpa only [Fin.val_ofNat] using fin9ToF9_eq_f9OfNat (Fin.ofNat 9 (Data.inverse (6275 + 5 * k.val + (i.val - 5))))
+      · have hbf : Nat.ble 5 i.val = false := by
+          cases h : Nat.ble 5 i.val
+          · rfl
+          · exact False.elim (hi (Nat.ble_eq.mp h))
+        simp only [hi, ↓reduceIte, hbf, Bool.cond_false, f9OfNat_zero]
+    rw [hr, hp, ← f9OfNat_mul]
+  rw [hs1, hs2, f9OfNat_add, hchk]
+  by_cases hij : i = j
+  · have hv : Nat.beq i.val j.val = true := Nat.beq_eq.mpr (congrArg Fin.val hij)
+    rw [hv]
+    simp only [Bool.cond_true, hij, ↓reduceIte, f9OfNat_one]
+  · have hv : Nat.beq i.val j.val = false := by
+      cases h : Nat.beq i.val j.val
+      · rfl
+      · exact False.elim (hij (Fin.ext (Nat.beq_eq.mp h)))
+    rw [hv]
+    simp only [Bool.cond_false, hij, ↓reduceIte, f9OfNat_zero]
+
+private theorem avoidTwo_len (u₁ u₂ : Fin 10) :
+    6 ≤ ((List.finRange 10).filter (fun u => decide (u ≠ u₁ ∧ u ≠ u₂))).length := by
+  let L := (List.finRange 10).filter (fun u => decide (u ≠ u₁ ∧ u ≠ u₂))
+  have hnd : L.Nodup := (List.nodup_finRange 10).filter _
+  have hsub : (Finset.univ : Finset (Fin 10)) ⊆ L.toFinset ∪ ({u₁, u₂} : Finset (Fin 10)) := by
+    intro x _
+    by_cases hx1 : x = u₁
+    · simp [hx1]
+    · by_cases hx2 : x = u₂
+      · simp [hx2]
+      · simp [L, hx1, hx2]
+  have hcard : 10 ≤ L.toFinset.card + ({u₁, u₂} : Finset (Fin 10)).card := by
+    calc 10 = (Finset.univ : Finset (Fin 10)).card := by simp
+      _ ≤ (L.toFinset ∪ ({u₁, u₂} : Finset (Fin 10))).card := Finset.card_le_card hsub
+      _ ≤ L.toFinset.card + ({u₁, u₂} : Finset (Fin 10)).card := Finset.card_union_le _ _
+  have h2 : ({u₁, u₂} : Finset (Fin 10)).card ≤ 2 := Finset.card_le_two
+  rw [List.toFinset_card_of_nodup hnd] at hcard
+  change 6 ≤ L.length
+  omega
 
 private def avoidTwo (u₁ u₂ : Fin 10) (m : Fin 6) : Fin 10 :=
-  (((List.finRange 10).filter (fun u => decide (u ≠ u₁ ∧ u ≠ u₂))).getD m.val 0)
+  ((List.finRange 10).filter (fun u => decide (u ≠ u₁ ∧ u ≠ u₂)))[m.val]'(by
+    have := avoidTwo_len u₁ u₂; omega)
 
 private theorem avoidTwo_inj : ∀ u₁ u₂ : Fin 10,
-    Function.Injective (avoidTwo u₁ u₂) := by decide +kernel
+    Function.Injective (avoidTwo u₁ u₂) := by
+  intro u₁ u₂ x y hxy
+  have hnd : ((List.finRange 10).filter (fun u => decide (u ≠ u₁ ∧ u ≠ u₂))).Nodup :=
+    (List.nodup_finRange 10).filter _
+  exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).mp hxy)
 
 private theorem avoidTwo_ne : ∀ (u₁ u₂ : Fin 10) (m : Fin 6),
-    avoidTwo u₁ u₂ m ≠ u₁ ∧ avoidTwo u₁ u₂ m ≠ u₂ := by decide +kernel
+    avoidTwo u₁ u₂ m ≠ u₁ ∧ avoidTwo u₁ u₂ m ≠ u₂ := by
+  intro u₁ u₂ m
+  have hmem : avoidTwo u₁ u₂ m ∈ (List.finRange 10).filter (fun u => decide (u ≠ u₁ ∧ u ≠ u₂)) :=
+    List.getElem_mem _
+  simpa using (List.mem_filter.mp hmem).2
 
-private theorem exists_node_eq : ∀ r : F9, ∃ u : Fin 9, node u = r := by decide +kernel
+private theorem exists_node_eq : ∀ r : F9, ∃ u : Fin 9, node u = r := by
+  decide
 
 private theorem base_affine_pow : ∀ (u : Fin 9) (j : Fin 5),
-    base u.castSucc j = (node u) ^ j.val := by decide +kernel
+    base u.castSucc j = (node u) ^ j.val := by
+  intro u j
+  fin_cases j <;> simp [base, u.isLt]
 
 variable {K : Type*} [Field K]
 
@@ -285,6 +395,34 @@ private theorem base_pencil_class (φ : F9 →+* K) {h : Fin 10 → K}
   exact no_subfield_normalLift_arc φ (fun u => g₀ u + x * g₁ u)
     (hsub ▸ (height_class_invariants φ hclass).1.mp ha)
 
+private theorem node_injective : Function.Injective node := by
+  intro a b h
+  fin_cases a <;> fin_cases b <;> first | rfl | exact absurd h (by decide)
+
+private theorem sum_node_eq (f : F9 → F9) : (∑ u : Fin 9, f (node u)) = ∑ y : F9, f y :=
+  Fintype.sum_equiv (Equiv.ofBijective node ⟨node_injective, exists_node_eq⟩)
+    (fun u => f (node u)) f (fun _ => rfl)
+
+private theorem sum_node_pow_zero_apolar (k : Nat) (hk : k < 8) :
+    (∑ u : Fin 9, (node u) ^ k) = 0 := by
+  interval_cases k <;> decide
+
+private theorem quad_sum_inv_ne (d : F9) (hd : ∀ y : F9, y ^ 2 + d ≠ 0) :
+    (∑ y : F9, (y ^ 2 + d)⁻¹) ≠ 0 := by
+  revert hd
+  fin_cases d <;> decide
+
+private theorem double_root_ok (p : Fin 9) :
+    ApolarRecurrence (.id F9) (node p) ((node p) ^ 2)
+      (syndrome (.id F9) (rationalTangentDirection p.castSucc false)) ∧
+    ApolarRecurrence (.id F9) (node p) ((node p) ^ 2)
+      (syndrome (.id F9) (rationalTangentDirection p.castSucc true)) ∧
+    syndrome (.id F9) (rationalTangentDirection p.castSucc false) 0 *
+      syndrome (.id F9) (rationalTangentDirection p.castSucc true) 1 -
+    syndrome (.id F9) (rationalTangentDirection p.castSucc false) 1 *
+      syndrome (.id F9) (rationalTangentDirection p.castSucc true) 0 ≠ 0 := by
+  fin_cases p <;> decide
+
 private theorem monic_quadratic_trichotomy : ∀ l c : F9,
     (∃ u₁ u₂ : Fin 9, u₁ ≠ u₂ ∧
       ApolarRecurrence (.id F9) l c (syndrome (.id F9) (Pi.single u₁.castSucc 1)) ∧
@@ -311,8 +449,126 @@ private theorem monic_quadratic_trichotomy : ∀ l c : F9,
         syndrome (.id F9) (quadraticDirection l c true) 1 -
       syndrome (.id F9) (quadraticDirection l c false) 1 *
         syndrome (.id F9) (quadraticDirection l c true) 0 ≠ 0) := by
-  intro l
-  fin_cases l <;> decide +kernel
+  intro l c
+  have h3 : (3 : F9) = 0 := by decide
+  have hshift (x : F9) : x ^ 2 + l * x + c = (x - l) ^ 2 + (c - l ^ 2) := by
+    linear_combination (l * x) * h3
+  set d : F9 := c - l ^ 2
+  by_cases hd0 : d = 0
+  · right; left
+    have hc : c = l ^ 2 := by linear_combination hd0
+    obtain ⟨p, hp⟩ := exists_node_eq l
+    refine ⟨p, ?_⟩
+    rw [hc, ← hp]
+    exact double_root_ok p
+  · by_cases hroot : ∃ y : F9, y ^ 2 + d = 0
+    · left
+      obtain ⟨y, hy⟩ := hroot
+      have hy0 : y ≠ 0 := by
+        intro h; rw [h] at hy; exact hd0 (by simpa using hy)
+      have hne_x : y + l ≠ -y + l := by
+        intro h
+        have h2y : 2 * y = 0 := by linear_combination h
+        have hyz : y = 0 := by linear_combination y * h3 - h2y
+        exact hy0 hyz
+      obtain ⟨u₁, hu₁⟩ := exists_node_eq (y + l)
+      obtain ⟨u₂, hu₂⟩ := exists_node_eq (-y + l)
+      have hu_ne : u₁ ≠ u₂ := fun h => hne_x (by rw [← hu₁, ← hu₂, h])
+      have hsingle (u : Fin 9) (j : Fin 5) :
+          syndrome (.id F9) (Pi.single u.castSucc 1) j = (node u) ^ j.val := by
+        change (∑ i : Fin 10, base i j * (Pi.single u.castSucc 1 : Fin 10 → F9) i) = _
+        simp [Pi.single_apply, base_affine_pow]
+      have hrec_of (u : Fin 9) (hru : (node u) ^ 2 + l * node u + c = 0) :
+          ApolarRecurrence (.id F9) l c (syndrome (.id F9) (Pi.single u.castSucc 1)) := by
+        intro i
+        simp only [RingHom.id_apply, hsingle]
+        have hpow1 : (node u) ^ (i.val + 1) = (node u) ^ i.val * node u := pow_succ _ _
+        have hpow2 : (node u) ^ (i.val + 2) = (node u) ^ i.val * (node u) ^ 2 := by
+          rw [pow_add]
+        rw [hpow1, hpow2]
+        linear_combination (node u) ^ i.val * hru
+      have hr1 : (node u₁) ^ 2 + l * node u₁ + c = 0 := by
+        rw [hu₁, hshift]; linear_combination hy
+      have hr2 : (node u₂) ^ 2 + l * node u₂ + c = 0 := by
+        rw [hu₂, hshift]; linear_combination hy
+      refine ⟨u₁, u₂, hu_ne, hrec_of u₁ hr1, hrec_of u₂ hr2, ?_⟩
+      simp only [hsingle, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_mul, mul_one, hu₁, hu₂]
+      intro hdet
+      exact hne_x (by linear_combination -hdet)
+    · right; right
+      push Not at hroot
+      have hirr : ∀ x : F9, x ^ 2 + l * x + c ≠ 0 := fun x => by
+        rw [hshift]; exact hroot (x - l)
+      have hsynd (b : Bool) (j : Fin 5) :
+          syndrome (.id F9) (quadraticDirection l c b) j =
+            ∑ u : Fin 9, (node u) ^ j.val *
+              ((if b then 1 else node u) / ((node u) ^ 2 + l * node u + c)) := by
+        change (∑ i : Fin 10, base i j * quadraticDirection l c b i) = _
+        rw [Fin.sum_univ_castSucc]
+        have h9 : quadraticDirection l c b (Fin.last 9) = 0 := by
+          simp [quadraticDirection]
+        rw [h9, mul_zero, add_zero]
+        refine Finset.sum_congr rfl fun u _ => ?_
+        rw [base_affine_pow u j]
+        simp [quadraticDirection, u.isLt]
+      have hrec (b : Bool) :
+          ApolarRecurrence (.id F9) l c (syndrome (.id F9) (quadraticDirection l c b)) := by
+        intro i
+        simp only [RingHom.id_apply, hsynd, Finset.mul_sum, ← Finset.sum_add_distrib]
+        have hterm (u : Fin 9) :
+            c * ((node u) ^ i.val * ((if b then 1 else node u) / ((node u) ^ 2 + l * node u + c))) +
+            l * ((node u) ^ (i.val + 1) * ((if b then 1 else node u) / ((node u) ^ 2 + l * node u + c))) +
+            (node u) ^ (i.val + 2) * ((if b then 1 else node u) / ((node u) ^ 2 + l * node u + c)) =
+            (node u) ^ (if b then i.val else i.val + 1) := by
+          have hne := hirr (node u)
+          cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, pow_succ]
+          · calc _ = ((node u) ^ i.val * node u) *
+                ((node u ^ 2 + l * node u + c) / (node u ^ 2 + l * node u + c)) := by ring
+              _ = (node u) ^ i.val * node u := by rw [div_self hne, mul_one]
+          · calc _ = (node u) ^ i.val *
+                ((node u ^ 2 + l * node u + c) / (node u ^ 2 + l * node u + c)) := by ring
+              _ = (node u) ^ i.val := by rw [div_self hne, mul_one]
+        simp_rw [hterm]
+        exact sum_node_pow_zero_apolar _ (by cases b <;> simp <;> omega)
+      refine ⟨hirr, hrec false, hrec true, ?_⟩
+      set s0 := syndrome (.id F9) (quadraticDirection l c false) 0
+      set s1 := syndrome (.id F9) (quadraticDirection l c false) 1
+      set t0 := syndrome (.id F9) (quadraticDirection l c true) 0
+      set t1 := syndrome (.id F9) (quadraticDirection l c true) 1
+      have ht1_eq : t1 = s0 := by
+        simp only [t1, s0, hsynd, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
+          Bool.false_eq_true, ↓reduceIte, one_mul]
+        refine Finset.sum_congr rfl fun u _ => by ring
+      have hs1_rel : s1 + l * s0 + c * t0 = 0 := by
+        simp only [s1, s0, t0, hsynd, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
+          Bool.false_eq_true, ↓reduceIte, one_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+        have hterm (u : Fin 9) :
+            node u * (node u / (node u ^ 2 + l * node u + c)) +
+            l * (node u / (node u ^ 2 + l * node u + c)) +
+            c * (1 / (node u ^ 2 + l * node u + c)) = (node u) ^ 0 := by
+          have hne := hirr (node u)
+          rw [pow_zero]
+          calc _ = (node u ^ 2 + l * node u + c) / (node u ^ 2 + l * node u + c) := by ring
+            _ = 1 := div_self hne
+        simp_rw [hterm]
+        exact sum_node_pow_zero_apolar 0 (by omega)
+      have ht0_ne : t0 ≠ 0 := by
+        have ht0_eq : t0 = ∑ y : F9, (y ^ 2 + d)⁻¹ := by
+          simp only [t0, hsynd, Fin.val_zero, pow_zero, ↓reduceIte, one_mul, one_div]
+          rw [sum_node_eq (fun x => (x ^ 2 + l * x + c)⁻¹)]
+          simp_rw [hshift]
+          exact Fintype.sum_equiv (Equiv.subRight l)
+            (fun x => ((x - l) ^ 2 + d)⁻¹) (fun y => (y ^ 2 + d)⁻¹) (fun _ => rfl)
+        rw [ht0_eq]
+        exact quad_sum_inv_ne d hroot
+      have hdet_eq : s0 * t1 - s1 * t0 = t0 ^ 2 * ((s0 / t0) ^ 2 + l * (s0 / t0) + c) := by
+        have hmul : s0 * t1 - s1 * t0 = s0 ^ 2 + l * s0 * t0 + c * t0 ^ 2 := by
+          rw [ht1_eq]
+          linear_combination -t0 * hs1_rel
+        rw [hmul]
+        field_simp [ht0_ne]
+      rw [hdet_eq]
+      exact mul_ne_zero (pow_ne_zero 2 ht0_ne) (hirr (s0 / t0))
 
 /-- Structural dichotomy of every admissible full normal 10-arc lift whose Hankel
 matrix admits a nonzero base-field apolar vector: split rational apolar quadratics
@@ -361,7 +617,7 @@ theorem rational_apolar_dichotomy (φ : F9 →+* K) (h : Fin 10 → K)
         have htc : syndrome (.id F9) (rationalTangentDirection 9 false) = ![0, 0, 0, -1, 0] :=
           tangent_syndrome (.id F9) 0
         have htl : syndrome (.id F9) (rationalTangentDirection 9 true) = ![0, 0, 0, 0, 1] := by
-          decide +kernel
+          funext j; fin_cases j <;> decide
         intro j
         rw [htc, htl]
         change s j = _

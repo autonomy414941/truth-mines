@@ -8,6 +8,8 @@ rectangular matrices. The first determinant column is linear in the height,
 and its denominator is the fixed nonzero minor at the center.
 -/
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity
@@ -295,8 +297,39 @@ private def frameInverse : Matrix (Fin 5) (Fin 5) F9 := fun i j =>
   fin9ToF9 (![![1,0,0,0,0], ![8,8,5,7,8], ![2,1,0,1,2],
     ![4,3,8,5,4], ![4,6,2,7,5]] i j)
 
-set_option maxRecDepth 100000 in
-private theorem frame_identity : frame * frameInverse = 1 := by decide
+private def frameInverseCode (i j : Nat) : Nat :=
+  if hi : i < 5 then
+    if hj : j < 5 then
+      ((![![1,0,0,0,0], ![8,8,5,7,8], ![2,1,0,1,2],
+        ![4,3,8,5,4], ![4,6,2,7,5]] : Fin 5 → Fin 5 → Fin 9) ⟨i, hi⟩ ⟨j, hj⟩).val
+    else 0
+  else 0
+
+private def checkFrameId : Bool :=
+  allBelow (fun i => allBelow (fun j =>
+    f9SumAux (fun k => f9Mul (glynn10Code i k) (frameInverseCode k j)) 5 ==
+      if i == j then 1 else 0) 5) 5
+
+private theorem checkFrameId_eq : checkFrameId = true := rfl
+
+private theorem frame_identity : frame * frameInverse = 1 := by
+  apply Matrix.ext
+  intro i j
+  change (∑ k : Fin 5, glynn10 (glynnFrameLabel i) k * frameInverse k j) = if i = j then 1 else 0
+  have hsum : (∑ k : Fin 5, glynn10 (glynnFrameLabel i) k * frameInverse k j) =
+      f9OfNat (f9SumAux (fun k => f9Mul (glynn10Code i.val k) (frameInverseCode k j.val)) 5) := by
+    refine f9OfNat_sum_fin _ _ fun k => ?_
+    simp only [glynnFrameLabel, frameInverse, frameInverseCode, k.isLt, j.isLt, ↓reduceDIte,
+      glynn10_eq_f9OfNat, fin9ToF9_eq_f9OfNat, f9OfNat_mul]
+  have hFrameIdI := allBelow_spec checkFrameId_eq i.isLt
+  have hchkB := allBelow_spec hFrameIdI j.isLt
+  have hchk := beq_iff_eq.mp hchkB
+  rw [hsum, hchk]
+  by_cases hij : i = j
+  · have hv : (i.val == j.val) = true := beq_iff_eq.mpr (congrArg Fin.val hij)
+    rw [ite_eq_left hij, ite_eq_left hv, f9OfNat_one]
+  · have hv : (i.val == j.val) = false := beq_false_of_ne (fun h => hij (Fin.ext h))
+    rw [ite_eq_right hij, hv, ite_eq_right (by simp), f9OfNat_zero]
 
 /-- Every deficient lift has a deficient representative with its first five
 heights zero and its sixth height one. -/

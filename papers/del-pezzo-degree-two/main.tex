@@ -1,0 +1,657 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Manin's Conjecture Upper Exponent for Smooth del Pezzo Surfaces of Degree Two over Q and Optimal Integral Point Bound on the Fermat Double Plane},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dotb}{.\allowbreak}
+\newcommand{\slb}{/\allowbreak}
+\newcommand{\code}[1]{{\footnotesize\texttt{#1}}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Manin's Conjecture Upper Exponent $B^{1+\varepsilon}$ for Smooth del~Pezzo\\
+Surfaces of Degree Two over $\Q$ and Optimal Integral Point Bound\\
+on $x_0^4 + x_1^4 + x_2^4 = y^2$}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This manuscript is released under the CC BY 4.0 license (\url{https://creativecommons.org/licenses/by/4.0/}). The four Lean~4 implementation modules ($4{,}375$ lines) under \url{https://github.com/tomato414941/truth-mines/tree/1a58b503b7e2782ca81eb5a434a220280d15af55/TruthMines/DelPezzoDegreeTwo} and the four shared surface-sieve and adelic-charge modules ($3{,}150$ lines) under \url{https://github.com/tomato414941/truth-mines/tree/1a58b503b7e2782ca81eb5a434a220280d15af55/TruthMines/Core/NumberTheory/SurfaceSieve} and \url{https://github.com/tomato414941/truth-mines/blob/1a58b503b7e2782ca81eb5a434a220280d15af55/TruthMines/Core/NumberTheory/AdelicPlaceCharges.lean} (pinned at commit \nolinkurl{1a58b503b7e2782ca81eb5a434a220280d15af55}) fall under the repository's root MIT license. The underlying relative Jacobian inequality (\code{TruthMines\dotb Core\dotb NumberTheory\dotb Vojta\dotb Unbounded\dotb relativeJacobianBound}) and the files carrying the \code{openai/math} Apache-2.0 SPDX header under \code{TruthMines\slb Core\slb} (documented in \code{TruthMines\slb Core\slb NOTICE}) are adapted under the Apache License~2.0 from OpenAI's \code{openai/math} repository (commit \nolinkurl{0a7d702ba75db81ba09de7600adeefcd637588c1}). Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:fermat} is formally verified inside the Lean~4 kernel (\code{leanprover/lean4:v4.35.0}) with zero \code{sorry}, zero \code{native\us decide}, zero external proof certificates, and only the three standard Lean axioms \code{\{propext, Classical.choice, Quot.sound\}}; geometric remarks interpreting the formalized predicate \code{OffExceptional} in terms of $(-1)$-curves are explicitly marked as informal and unformalized. See Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $F \in \Z[X_0, X_1, X_2]$ be a homogeneous quartic form whose partial derivatives have no common nontrivial zero in $\Qbar^3$, so that $X_F : y^2 = F(x_0, x_1, x_2)$ defines a smooth del~Pezzo surface of degree two in the weighted projective space $\PP(1, 1, 1, 2)$ over $\Q$.
+We prove unconditionally that for every $\varepsilon > 0$ there exists a constant $C = C(F, \varepsilon) > 0$ such that for all integers $B \ge 1$, every finite set $s \subset \Z^4 \setminus \{0\}$ of pairwise weighted-projectively distinct integral solutions $(x_0, x_1, x_2, y)$ to $y^2 = F(x_0, x_1, x_2)$ with $\max(|x_0|, |x_1|, |x_2|) \le B$ satisfying the off-exceptional predicate $\mathrm{OffExceptional}(F, x)$ (meaning no $\Q$-rational line $\ell \subset \PP^2$ through $[x_0 : x_1 : x_2]$ makes $F|_\ell$ a square in $\Q[t]$) obeys $\#s \le C B^{1+\varepsilon}$ (Theorem~\ref{thm:manin-dp2}).
+Selecting primitive integral representatives identifies such weighted-separated sets with finite subsets of rational points $P = [x_0 : x_1 : x_2 : y] \in X_F(\Q)$ of bounded anticanonical base height, and in an informal geometric remark (Remark~\ref{rem:exceptional-geom}) we recall the standard identification of the excluded locus with $\Q$-rational $(-1)$-curves on $X_F$.
+On this open complement $U \subset X_F$, Theorem~\ref{thm:manin-dp2} unconditionally achieves the optimal upper exponent $1 + \varepsilon$ predicted by Manin's conjecture for every smooth del~Pezzo surface of degree two over $\Q$, sharpening previous unconditional bounds on $U$ ($B^{9/4+\varepsilon}$ of Broberg, $B^{3/\sqrt{2}+\varepsilon}$ of Salberger, and $B^{2+1/10+\varepsilon}$ of Ghosh--Kumar--Mallesham--Singh, the first and third proved for full integral point counts) as well as the conditional bound $B^{3/2+\varepsilon}$ of Glas--Hochfilzer.
+
+For the Fermat double plane $X_{F_1} : x_0^4 + x_1^4 + x_2^4 = y^2$, we prove by elementary rational elimination that every nonzero integer solution automatically satisfies $\mathrm{OffExceptional}(F_1, x)$ (Proposition~\ref{prop:fermat-off-exceptional}), yielding a zero-excluded-subset weighted-projective upper bound $O_\varepsilon(B^{1+\varepsilon})$ (Theorem~\ref{thm:fermat-wp}).
+Summing over weighted common divisors $g = \gcd(|x_0|, |x_1|, |x_2|)$ and folding base signs, we further prove that every finite set of ordered integer quadruples $(x_0, x_1, x_2, y) \in \Z^4$ with $x_0^4 + x_1^4 + x_2^4 = y^2$ and $\max(|x_0|, |x_1|, |x_2|) \le B$---hence the full counting function $N(F_1; B)$---is at most $C(\varepsilon) B^{1+\varepsilon}$ (Theorem~\ref{thm:fermat-int}), settling the Fermat double-plane question in Browning's Problem~(v) (\emph{Clay Math.\ Proc.}~\textbf{7} (2007), p.~53) with the sharp exponent up to $B^\varepsilon$.
+
+The proof combines three degree-two components: (i)~a mod-$q$ tangency bound on the branch quartic $y = 0$, (ii)~a uniform rational-line determinant bound via odd-prime Newton--Hensel square-root lifting in $(\Z/q^L\Z)[T]$ for non-square quartic restrictions $F|_\ell$, and (iii)~a multi-prime sheared block-Jacobian balance using three ordinary logarithmic charts $(b, c)$, $(a, c)$, $(a^2/c, b^2/c)$ against the invariant $2$-form $(da \wedge db)/c$ fed into the relative Jacobian inequality (adapted under Apache-2.0 from \code{openai/math} inside \code{TruthMines/Core}).
+Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:fermat} is machine-checked inside the Lean~4 kernel without \code{sorry} or external certificates.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 11D45; Secondary 11G35, 14G05, 14J26, 68V20.\\
+\noindent\textbf{Keywords:} Manin's conjecture, del~Pezzo surfaces of degree two, rational points of bounded height, weighted projective space, Fermat double plane, Newton--Hensel determinant method, relative Jacobian inequality, Lean~4 formalization.
+
+\section{Introduction, Background, and Main Results}\label{sec:intro}
+
+Let $X$ be a smooth projective Fano variety over $\Q$, equipped with an anticanonical height function $H : X(\Q) \to \R_{>0}$.
+Following the program initiated by Franke--Manin--Tschinkel~\cite{FMT1989} and Batyrev--Manin~\cite{BatyrevManin1990} together with Peyre's refinement~\cite{Peyre1995} (in its modern thin-set formulation as surveyed in~\cite{GlasHochfilzer2024}), Manin's conjecture predicts the existence of a thin exceptional subset $Z \subset X(\Q)$ such that for $U = X \setminus Z$, the counting function $N_{U, H}(B) := \#\{P \in U(\Q) : H(P) \le B\}$ satisfies
+\[
+  N_{U, H}(B) = c_{X, H}\, B (\log B)^{\rho(X) - 1} + o\bigl(B (\log B)^{\rho(X) - 1}\bigr) \qquad (B \to \infty),
+\]
+where $\rho(X) = \operatorname{rank}\operatorname{Pic}(X)$ and $c_{X, H} \ge 0$ is Peyre's constant (strictly positive when $X(\Q)$ is Zariski dense and no Brauer--Manin obstruction prevents equidistribution).
+For smooth del~Pezzo surfaces $X/\Q$ of degree $d = K_X^2 \in \{1, \dots, 9\}$, the case $d = 2$ lies near the arithmetic frontier where $|-K_X|$ is no longer very ample, realizing $X$ as a double cover of $\PP^2$ branched over a smooth plane quartic curve $C = \{F = 0\} \subset \PP^2$.
+Equivalently, every smooth del~Pezzo surface of degree two over $\Q$ admits a model in the weighted projective space $\PP(1, 1, 1, 2)$ of the form
+\begin{equation}\label{eq:dp2-model}
+  X_F : \quad y^2 = F(x_0, x_1, x_2),
+\end{equation}
+where $F \in \Z[X_0, X_1, X_2]$ is a homogeneous quartic form that is smooth over $\Qbar$.
+
+Prior upper bounds for smooth del~Pezzo surfaces of degree two over $\Q$ fell well short of the Manin exponent $1 + \varepsilon$:
+\begin{itemize}[leftmargin=2em]
+  \item Extending Heath-Brown's $p$-adic determinant method~\cite{HeathBrown2002}, Broberg~\cite[Corollary~2]{Broberg2003} proved the full integral-point bound $N(F; B) \ll_{F,\varepsilon} B^{9/4+\varepsilon}$ on $y^2 = F(x_0, x_1, x_2)$ with $\max(|x_0|, |x_1|, |x_2|) \le B$.
+  \item Using a $d$-power sieve, Munshi~\cite{Munshi2009} stated $O_F(B^{9/4}(\log B)^{3/4})$; a gap in the original argument was later identified by Bonolis and Pierce and closed by Bonolis~\cite{Bonolis2021} (see~\cite[Remark~1]{GKMS2023}).
+  \item Via the global determinant method, Salberger~\cite{Salberger2023} obtained the general bound $O_{F,\varepsilon}(B^{3/\sqrt{2}+\varepsilon})$ ($3/\sqrt{2} \approx 2.1213$), and announced an unpublished bound $B^{11/6+\varepsilon}$ for split surfaces of degree two (cited in~\cite{GlasHochfilzer2024}).
+  \item Using a composite-modulus square sieve, Ghosh, Kumar, Mallesham, and Singh~\cite[Theorem~1 and Corollary~1]{GKMS2023} proved $N_{\mathrm{base}}(F; B) \ll_{F,\varepsilon} B^{2 + 1/10 + \varepsilon}$, where $N_{\mathrm{base}}(F; B)$ counts triples $(x_0, x_1, x_2) \in [-B, B]^3$ for which $F(x_0, x_1, x_2)$ is an integer square (differing by at most a factor of~$2$ from ordered quadruples $(x_0, x_1, x_2, y)$); they also noted~\cite[Section~1, preprint p.~3]{GKMS2023} that when at least one pure fourth-power coefficient $c_{4,0,0}, c_{0,4,0}, c_{0,0,4}$ is nonzero (including the Fermat quartic $F_1$), an elementary binary-quadratic argument already gives $N_{\mathrm{base}}(F; B) \ll_{F,\varepsilon} B^{2+\varepsilon}$.
+  \item Most recently, Glas and Hochfilzer~\cite[Theorem~1.2]{GlasHochfilzer2024} established $N_U(B) \ll_{X,\varepsilon} B^{3/2+\varepsilon}$ on the open complement $U$ of the exceptional curves for smooth del~Pezzo surfaces of degree two over $\Q$ \emph{conditionally} on the elliptic-curve rank-conductor conjecture $\operatorname{rank} E = o(\log N(C_E))$ (Conjecture~1.1 of~\cite{GlasHochfilzer2024}, implied by the Birch--Swinnerton-Dyer conjecture), and unconditionally over every global field of characteristic $> 3$.
+\end{itemize}
+In his survey of Manin's conjecture for del~Pezzo surfaces, Browning~\cite[Section~4, Problem~(v), p.~53]{Browning2007} considered the unrestricted integral counting function
+\[
+  N(F; B) := \#\bigl\{(x_0, x_1, x_2, y) \in \Z^4 : y^2 = F(x_0, x_1, x_2),\; \max(|x_0|, |x_1|, |x_2|) \le B\bigr\}
+\]
+and posed two concrete questions: first, whether $N(F; B) = O_{\varepsilon, F}(B^{2+\varepsilon})$ holds for every non-singular quartic form $F$ (which is essentially best possible for forms such as $F_0(x_0, x_1, x_2) = x_0^4 + x_1^4 - x_2^4$ carrying $\Q$-rational lines with square restriction, e.g., $x_0 = x_2$, $y = \pm x_1^2$); and second, noting that for $F_1(x_0, x_1, x_2) = x_0^4 + x_1^4 + x_2^4$ Manin's conjecture implies that $2 + \varepsilon$ ought to improve to $1 + \varepsilon$, whether one can prove $N(F_1; B) = O(B^\theta)$ for some $\theta < 2$.
+
+In this paper we establish the optimal Manin upper exponent $1 + \varepsilon$ unconditionally on the off-exceptional locus of every smooth del~Pezzo surface of degree two over $\Q$, and settle the Fermat double-plane question in Browning's Problem~(v) with the sharp exponent $1 + \varepsilon$.
+
+\subsection{Setup and Statements of the Main Theorems}\label{sec:setup}
+
+To match our Lean~4 formalization verbatim, we index integer quadruples $x \in \Z^4$ by $x = (x(0), x(1), x(2), x(3))$, where the three weight-$1$ base coordinates are
+\[
+  \mathrm{base}(x) := \bigl(x(0), x(1), x(3)\bigr) = (x_0, x_1, x_2) \in \Z^3
+\]
+and the weight-$2$ fiber coordinate is $y := x(2) \in \Z$.
+(Keeping $x(3) = x_2$ in the final slot aligns the affine projection $(x_0/x_2, x_1/x_2)$ directly with the shared surface-sieve infrastructure in \code{TruthMines\slb Core\slb NumberTheory\slb SurfaceSieve\slb}.)
+
+\begin{definition}\label{def:dp2-predicates}
+Let $F \in \Z[X_0, X_1, X_2]$ be a homogeneous polynomial of degree~$4$.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.4em]
+  \item \emph{Surface equation (\code{OnDP2}):} $x \in \Z^4$ lies on $X_F$ if $y^2 = F(x_0, x_1, x_2)$ in $\Z$.
+  \item \emph{Anticanonical base height (\code{BaseSmall}):} For $B \in \N$, a point $x \in \Z^4$ satisfies $\mathrm{BaseSmall}(B, x)$ when $\max(|x_0|, |x_1|, |x_2|) \le B$.
+  \item \emph{Weighted-projective separation (\code{WeightedSeparated}):} A finite set $s \subset \Z^4$ is \emph{weighted-separated} if for all $x, x' \in s$ and every $c \in \Q^\times$,
+  \[
+    (x_0', x_1', x_2', y') = (c x_0, c x_1, c x_2, c^2 y) \implies x = x'.
+  \]
+  For nonzero solutions on $X_F$ (which automatically satisfy $\mathrm{base}(x) \neq 0$, since $y^2 = F(0, 0, 0) = 0$), this means precisely that distinct elements of $s$ represent distinct points of $\PP(1, 1, 1, 2)(\Q)$.
+  \item \emph{Smoothness (\code{SmoothQuartic}):} $F$ is \emph{smooth} if for every $u \in \Qbar^3$,
+  \[
+    \frac{\partial F}{\partial X_0}(u) = \frac{\partial F}{\partial X_1}(u) = \frac{\partial F}{\partial X_2}(u) = 0 \implies u = 0.
+  \]
+  \item \emph{Off-exceptional predicate (\code{OffExceptional}):} A quadruple $x \in \Z^4$ satisfies $\mathrm{OffExceptional}(F, x)$ if for every vector $v \in \Q^3$ and every polynomial $Q \in \Q[t]$,
+  \[
+    \bigl(\forall t \in \Q,\; F(\mathrm{base}(x) + t v) = Q(t)^2\bigr) \implies \exists c \in \Q,\; v = c\,\mathrm{base}(x).
+  \]
+  When $\mathrm{base}(x) \neq 0$, this asserts that no $\Q$-rational projective line $\ell \subset \PP^2$ passing through $[x_0 : x_1 : x_2]$ has the property that $F|_\ell$ is the square of a polynomial in $\Q[t]$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[Informal geometric interpretation of \code{OffExceptional}]\label{rem:exceptional-geom}
+This remark is informal and not formalized in Lean~4.
+By the classical geometry of smooth del~Pezzo surfaces of degree two (see, e.g., Manin~\cite{Manin1986} and the discussion in~\cite{GlasHochfilzer2024}), the $56$ geometric $(-1)$-curves on $X_F$ are the two irreducible components lying above each of the $28$ bitangents to the smooth branch quartic $\{F = 0\} \subset \PP^2$.
+A $(-1)$-curve on $X_F$ is defined over $\Q$ precisely when its image in $\PP^2$ is a $\Q$-rational line $\ell$ along which $F|_\ell$ splits as a square $Q^2$ in $\Q[t]$ (giving two smooth $\Q$-rational components $y = \pm Q$ of anticanonical degree~$1$, each contributing $\asymp B^2$ rational points of height $\le B$).
+Thus, for smooth $F$ and $x \in X_F(\Q)$ with $\mathrm{base}(x) \neq 0$, the formalized predicate $\mathrm{OffExceptional}(F, x)$ corresponds to $x$ lying outside all $\Q$-rational $(-1)$-curves on $X_F$.
+\end{remark}
+
+\begin{remark}[Height equivalence]\label{rem:height}
+For a primitive integral representative $(x_0, x_1, x_2, y) \in \Z^4$ of $P \in X_F(\Q)$ (no prime $p$ divides $x_0, x_1, x_2$ with $p^2 \mid y$), the standard anticanonical Weil height on $X_F \subset \PP(1, 1, 1, 2)$ is $H_{-K_{X_F}}(P) = \max(|x_0|, |x_1|, |x_2|, |y|^{1/2})$.
+Writing $C_F := 1 + \sum_m |c_m(F)| \ge 1$ for the $\ell^1$-coefficient bound (\code{quarticSumCoeff}), every integral point on $X_F$ satisfies $y^2 = |F(x_0, x_1, x_2)| \le C_F \max(|x_0|, |x_1|, |x_2|)^4$, hence
+\[
+  \max(|x_0|, |x_1|, |x_2|) \le H_{-K_{X_F}}(P) \le C_F^{1/4}\,\max(|x_0|, |x_1|, |x_2|).
+\]
+Thus $\mathrm{BaseSmall}(B, x)$ and $H_{-K_{X_F}}(P) \le B$ are equivalent up to the explicit constant $C_F^{1/4}$ depending only on $F$.
+Moreover, Theorem~\ref{thm:manin-dp2} holds for \emph{any} weighted-separated finite set of nonzero integral representatives satisfying $\mathrm{BaseSmall}(B, x)$, without needing to assume primitivity.
+\end{remark}
+
+We can now state our main theorems.
+
+\begin{theorem}[Manin's conjecture upper exponent for smooth degree-two del~Pezzo surfaces]\label{thm:manin-dp2}
+Let $F \in \Z[X_0, X_1, X_2]$ be a homogeneous quartic form satisfying $\mathrm{SmoothQuartic}(F)$, and let $\varepsilon > 0$.
+Then there exists a constant $C = C(F, \varepsilon) > 0$ such that for every integer $B \ge 1$ and every weighted-separated finite set $s \subset \Z^4 \setminus \{0\}$ whose elements all satisfy $\mathrm{BaseSmall}(B, x)$, $\mathrm{OnDP2}(F, x)$, and $\mathrm{OffExceptional}(F, x)$,
+\[
+  \#s \le C B^{1+\varepsilon}.
+\]
+\end{theorem}
+
+Specializing to the Fermat quartic form $F_1(X_0, X_1, X_2) := X_0^4 + X_1^4 + X_2^4$ (which is smooth since $\partial_j F_1 = 4 X_j^3$), we next show that every nonzero integer solution automatically satisfies $\mathrm{OffExceptional}(F_1, x)$.
+
+\begin{proposition}[Automatic off-exceptionality on the Fermat double plane]\label{prop:fermat-off-exceptional}
+Every nonzero integer quadruple $x \in \Z^4 \setminus \{0\}$ satisfying $x_0^4 + x_1^4 + x_2^4 = y^2$ automatically satisfies $\mathrm{OffExceptional}(F_1, x)$.
+\end{proposition}
+
+Combining Theorem~\ref{thm:manin-dp2} with Proposition~\ref{prop:fermat-off-exceptional} immediately yields a zero-excluded-subset Manin upper bound on $X_{F_1}$.
+
+\begin{theorem}[Zero-excluded-subset weighted-projective bound on $X_{F_1}$]\label{thm:fermat-wp}
+For every $\varepsilon > 0$, there exists $C = C(\varepsilon) > 0$ such that for every integer $B \ge 1$ and every weighted-separated finite set $s \subset \Z^4 \setminus \{0\}$ whose elements satisfy $x_0^4 + x_1^4 + x_2^4 = y^2$ and $\max(|x_0|, |x_1|, |x_2|) \le B$,
+\[
+  \#s \le C B^{1+\varepsilon}.
+\]
+\end{theorem}
+
+Finally, stratifying arbitrary integer quadruples by $g := \gcd(|x_0|, |x_1|, |x_2|)$ and folding the weighted sign involution $(x_0, x_1, x_2, y) \mapsto (-x_0, -x_1, -x_2, y)$ settles the Fermat double-plane question in Browning's Problem~(v)~\cite[p.~53]{Browning2007} with the optimal exponent up to $B^\varepsilon$.
+
+\begin{theorem}[Optimal unrestricted integral point bound on $x_0^4 + x_1^4 + x_2^4 = y^2$]\label{thm:fermat-int}
+For every $\varepsilon > 0$, there exists $C = C(\varepsilon) > 0$ such that for every integer $B \ge 1$ and every finite set $s \subset \Z^4$ whose elements all satisfy $x_0^4 + x_1^4 + x_2^4 = y^2$ and $\max(|x_0|, |x_1|, |x_2|) \le B$, one has $\#s \le C B^{1+\varepsilon}$.
+In particular, since $|y| = (x_0^4 + x_1^4 + x_2^4)^{1/2} \le \sqrt{3}\,B^2$ ensures that the full solution set is finite,
+\[
+  N(F_1; B) := \#\bigl\{(x_0, x_1, x_2, y) \in \Z^4 : x_0^4 + x_1^4 + x_2^4 = y^2,\; \max(|x_0|, |x_1|, |x_2|) \le B\bigr\} \le C B^{1+\varepsilon}.
+\]
+\end{theorem}
+
+\begin{remark}[Optimality, nontrivial solutions, and limitations]\label{rem:scope}
+The exponent $1$ in Theorem~\ref{thm:fermat-int} is optimal up to $B^\varepsilon$: the axis families $(k, 0, 0, \pm k^2)$, $(0, k, 0, \pm k^2)$, $(0, 0, k, \pm k^2)$ ($1 \le |k| \le B$) already contribute $12 B$ solutions, and nontrivial solutions exist as well (the smallest being $12^4 + 15^4 + 20^4 = 481^2$, recorded by Lander~\cite[Section~5, p.~145]{Lander1990}).
+Two limitations of our method should be noted explicitly.
+First, the implied constant $C(F, \varepsilon)$ is \emph{ineffective}, because the contradiction in Section~\ref{sec:balance} passes through an ultrafield limit in the relative Jacobian inequality.
+Second, our method yields $O_{F,\varepsilon}(B^{1+\varepsilon})$ rather than the sharper logarithmic order $B(\log B)^{\rho(X)-1}$ or Peyre's asymptotic constant (which remained open for smooth del~Pezzo surfaces of degree $1 \le d \le 3$ as surveyed in~\cite{GlasHochfilzer2024}).
+\end{remark}
+
+\begin{remark}[Methodological provenance and degree-two components]\label{rem:provenance}
+The final global contradiction in Section~\ref{sec:balance} invokes the relative Jacobian inequality \code{relativeJacobianBound} (Theorem~\ref{thm:rel-jac} below), adapted under the Apache License~2.0 from OpenAI's \code{openai/math} repository~\cite{OpenAIMath2026} (commit \nolinkurl{0a7d702b}; see Section~\ref{sec:formalization}).
+The shared surface-sieve modules in \code{TruthMines\slb Core\slb NumberTheory\slb SurfaceSieve\slb} are also used by the companion cubic-surface development \code{TruthMines\slb CubicSurfaces\slb} in the same repository.
+Within our construction, passing from smooth projective cubic hypersurfaces in $\PP^3$ to smooth del~Pezzo surfaces of degree two in $\PP(1, 1, 1, 2)$ introduces three degree-two-specific components developed in \code{TruthMines\slb DelPezzoDegreeTwo\slb}:
+(1)~the weighted double-cover model, branch-quartic tangency bound ($y = 0$), and $2$-to-$1$ vertical lift extraction (Section~\ref{sec:model});
+(2)~the uniform rational-line determinant bound via odd-prime Newton--Hensel square-root lifting in $(\Z/q^L\Z)[T]$ for non-square quartic restrictions $F|_\ell$ (Section~\ref{sec:line}), which handles the fact that the preimage of a generic rational line in $\PP^2$ is a smooth genus-$1$ curve $y^2 = F|_\ell(u)$ rather than a plane curve of bounded intersection multiplicity; and
+(3)~the three weighted ordinary logarithmic charts $(b, c)$, $(a, c)$, $(a^2/c, b^2/c)$ relative to the invariant $2$-form $(da \wedge db)/c$ and their placewise unit-box denominator cancellation using Euler's quartic identity (Section~\ref{sec:balance}).
+\end{remark}
+
+\section{Weighted Projective Geometry, Branch Quartic, and Affine Charts}\label{sec:model}
+
+Throughout Sections~\ref{sec:model}--\ref{sec:balance}, let $F \in \Z[X_0, X_1, X_2]$ be a homogeneous quartic form; where smoothness $\mathrm{SmoothQuartic}(F)$ is required (Proposition~\ref{prop:branch-bound} and Section~\ref{sec:balance}), we state so explicitly.
+We partition any weighted-separated finite set $s \subset \Z^4 \setminus \{0\}$ of solutions to $y^2 = F(x_0, x_1, x_2)$ with $\mathrm{BaseSmall}(B, x)$ into the branch locus $s_0 := \{x \in s : y = 0\}$ and the unramified locus $s_{\neq 0} := \{x \in s : y \neq 0\}$.
+
+\subsection{The Branch Quartic \texorpdfstring{$y = 0$}{y = 0}}
+
+Points with $y = 0$ correspond to $\Q$-rational points on the smooth plane quartic curve $C = \{F(x_0, x_1, x_2) = 0\} \subset \PP^2$.
+Over $\Qbar$, a smooth plane quartic contains no line: in \code{Model.lean} (\code{smoothQuartic\us no\us line}), we formalize this for every normalized rational affine line in $\PP^2$ (via the algebraic closure $\Qbar$ of $\Q$, finding a common zero of the linear form and the cubic quotient, where all three partial derivatives of $F$ vanish, contradicting $\mathrm{SmoothQuartic}(F)$).
+
+\begin{proposition}[Branch-locus bound]\label{prop:branch-bound}
+Assume $\mathrm{SmoothQuartic}(F)$.
+For every $\varepsilon > 0$ there exists $C_0 = C_0(F, \varepsilon) > 0$ such that for all $B \ge 1$ and every weighted-separated finite set $s \subset \Z^4 \setminus \{0\}$ whose elements satisfy $y = 0$, $\mathrm{BaseSmall}(B, x)$, and $\mathrm{OnDP2}(F, x)$,
+\[
+  \#s \le C_0 B^{1+\varepsilon}.
+\]
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For points with $y = 0$, weighted-projective separation is equivalent to injectivity of the base projection $[x_0 : x_1 : x_2] \in \PP^2(\Q)$ (\code{WeightedSeparated.injOn\us proj\us branch}).
+Covering by coordinate permutations reduces to points with $x_2 \neq 0$ and $\max(|x_0|, |x_1|, |x_2|) \le X^K$ where $K > 3/\varepsilon$ is chosen first and $X := X_0 + \lceil B^{1/K} \rceil$ for an explicit threshold $X_0 = X_0(F, K)$.
+Covering by the two partial-derivative conditions $\partial_0 F \neq 0$ and $\partial_1 F \neq 0$ (whose common vanishing on $\{F = 0, x_2 \neq 0\}$ is impossible by smoothness and Euler's identity) and selecting primes in $(2 X^K, X^{K+2}]$ via the projective tangent-line covering (\code{cover} in \code{ProjectiveTangent.lean}), every non-degenerate mod-$q$ residue class on $\{F = 0\}$ is forced to be collinear.
+Because $\{F = 0\}$ contains no rational line (\code{smoothQuartic\us no\us line}), each collinear class has at most $4$ points, and each prime contributes at most $4 q$ residue classes in each derivative chart, yielding $\#s \le X^{K+3}$ for large $X$ and hence $\#s \le C_0 B^{1+\varepsilon}$ via $X = X_0 + \lceil B^{1/K} \rceil$ (\code{branch\us locus\us bound}).
+\end{proof}
+
+\subsection{Permutation Charts and \texorpdfstring{$2$}{2}-to-\texorpdfstring{$1$}{1} Fiber Extraction for \texorpdfstring{$y \neq 0$}{y != 0}}
+
+For points with $y \neq 0$, permuting the three weight-$1$ coordinates $(x_0, x_1, x_2)$ by the six elements $e \in S_3$ (\code{Perm3}) covers $s_{\neq 0}$ by six affine charts in which $x_2 \neq 0$ (since $y^2 = F(x_0, x_1, x_2) \neq 0$ implies at least one base coordinate is nonzero).
+More precisely, in \code{Model.lean} we define the affine chart predicate \code{ChartDP2}~$F\,B\,x$ by requiring:
+\[
+  \mathrm{BaseSmall}(B, x),\qquad \mathrm{OnDP2}(F, x),\qquad \mathrm{OffExceptional}(F, x),\qquad x_2 \neq 0,\qquad y \neq 0.
+\]
+Under the base projection $\pi(x) := (x_0/x_2, x_1/x_2) \in \Q^2$ (\code{proj}) and weighted affine height $w_y(x) := y / x_2^2 \in \Q$ (\code{wHeight}), the equation $y^2 = F(x_0, x_1, x_2)$ becomes
+\begin{equation}\label{eq:affine-dp2}
+  w_y(x)^2 = F\bigl(\pi_0(x),\, \pi_1(x),\, 1\bigr).
+\end{equation}
+On a weighted-separated set $s$ with $x_2 \neq 0$, the triple $(\pi_0(x), \pi_1(x), w_y(x))$ determines $x \in s$ uniquely (\code{WeightedSeparated.injOn\us affine}).
+Since for each fixed $(u, v) = \pi(x) \in \Q^2$ the equation $w^2 = F(u, v, 1)$ has at most two solutions $w \in \Q$, every fiber of $\pi|_s$ has cardinality at most~$2$.
+Choosing one representative per nonempty fiber yields the following lift lemma (\code{choose\us lifts\us dp2}, requiring only homogeneity of degree~$4$ for $F$).
+
+\begin{lemma}[$2$-to-$1$ lift selection]\label{lem:choose-lifts}
+Let $s \subset \Z^4$ be a weighted-separated finite set of points with $x_2 \neq 0$ and $\mathrm{OnDP2}(F, x)$.
+Then there exists a subset $r \subseteq s$ such that $\pi|_r : r \to \Q^2$ is injective and $\#s \le 2\,\#r$.
+\end{lemma}
+
+\section{Uniform Plane-Curve and Rational-Line Determinant Bounds}\label{sec:line}
+
+To drive the multi-prime second-moment sieve (\code{PlaneCurveSieve.lean}), we show that an injective affine lift set $r$ on \code{ChartDP2}~$F\,(X^K)$ cannot concentrate on any prime plane curve $\{p(u, v) = 0\} \subset \Q^2$ of bounded total degree $\deg p \le d$.
+Denote $\mathrm{locus}(\pi, r, p) := \{x \in r : p(\pi(x)) = 0\}$.
+None of the results in this section require smoothness of $F$; homogeneity of degree~$4$ suffices.
+
+\begin{theorem}[Uniform auxiliary curve bound]\label{thm:curve-bound}
+For every $K, d \in \N$, for all sufficiently large integers $X$ (depending on $F, K, d$), every finite set $r \subset \Z^4$ such that every $x \in r$ satisfies $\mathrm{ChartDP2}(F, X^K, x)$ and $\pi|_r$ is injective obeys
+\[
+  \#\mathrm{locus}(\pi, r, p) \le X^{K+4}
+\]
+for every prime polynomial $p \in \Q[U, V]$ of total degree $\le d$.
+\end{theorem}
+
+The proof splits sharply between curves of degree $\deg p \ge 2$ and rational lines $\deg p \le 1$.
+
+\subsection{Irreducible Curves of Degree \texorpdfstring{$\ge 2$}{>= 2}}
+
+For any prime $p \in \Q[U, V]$ with $2 \le \deg p \le d$, the curve $\{p = 0\} \subset \Q^2$ contains no affine line (\code{prime\us curve\us ge\us two\us no\us line}, proved via an invertible affine shear mapping any line to the second coordinate axis, which would force that coordinate variable to divide $p$ and contradict primality since $\deg p \ge 2$).
+To obtain a bound \emph{uniform} in $p$ (which may have singular points and arbitrary rational coefficients), \code{plane\us curve\us ge\us two\us bound} proceeds in three steps using only $\mathrm{BaseSmall}(X^K, x)$, $x_2 \neq 0$, and $\pi|_r$ injectivity:
+\begin{enumerate}[label=\textup{\arabic*.}, leftmargin=2em]
+  \item Interpolate a height-controlled integral homogeneous auxiliary polynomial $H$ of degree $\le d$ vanishing on $\mathrm{locus}(\pi, r, p)$ (with a chosen nonzero partial derivative $\partial_j H$ coprime to $p$).
+  \item Separate the exceptional subset where $\partial_j H$ vanishes; by the uniform rational plane B\'ezout bound (\code{plane\us bezout} in \code{PlaneCurveSieve.lean}), this exceptional subset has cardinality at most $(2d + 1)^2$.
+  \item Cover the remaining points (where $\partial_j H \neq 0$) by a pool of $\mathrm{planeTestCost}(K, d) + 1$ primes in $(2 X^K, X^{K+2}]$ using the projective tangent-line covering (\code{ProjectiveTangent.lean}).
+  At each prime $q$, on the subset of points with $q \nmid x_2 \partial_j H$, points in the same mod-$q$ residue class are forced to be collinear (hence at most $d$ points per class since $\{p = 0\}$ contains no line), and at most $d X^{K+2}$ classes arise, bounding each prime's contribution by $d^2 X^{K+2}$.
+\end{enumerate}
+Summing gives $\#\mathrm{locus}(\pi, r, p) \le (2d + 1)^2 + (\mathrm{planeTestCost}(K, d) + 1) d^2 X^{K+2} \le X^{K+3} \le X^{K+4}$ for all sufficiently large $X$.
+
+\subsection{Rational Lines and the Newton--Hensel Determinant Method}
+
+When $\deg p \le 1$, the curve $\{p = 0\} \subset \Q^2$ is a rational line $\ell \subset \PP^2$, which cannot be bounded by plane collinearity alone: a $\Q$-rational line in $\PP^2$ contains $\asymp B^2$ rational points of height $\le B$.
+Here the double-cover equation $y^2 = F(x_0, x_1, x_2)$ and the hypothesis $\mathrm{OffExceptional}(F, x)$ enter decisively.
+
+\begin{proposition}[Uniform rational-line bound]\label{prop:line-bound}
+For every $K \in \N$, for all sufficiently large integers $X$ (depending on $F, K$), every finite set $r \subset \Z^4$ with $\mathrm{ChartDP2}(F, X^K, x)$ for all $x \in r$ and $\pi|_r$ injective satisfies $\#\mathrm{locus}(\pi, r, p) \le X^{K+4}$ for every prime polynomial $p \in \Q[U, V]$ of total degree $\le 1$.
+\end{proposition}
+
+\begin{proof}[Proof structure]
+If $\mathrm{locus}(\pi, r, p)$ has at most one point there is nothing to prove; otherwise two distinct points of base height $\le X^K$ determine an integral line equation $A_{\mathrm{lin}} x_1 = B_{\mathrm{lin}} x_0 + C_{\mathrm{lin}} x_2$ (swapping $x_0$ and $x_1$ if needed so that $A_{\mathrm{lin}} \neq 0$) constructed directly from coordinate differences without primitive normalization, obeying $|A_{\mathrm{lin}}| \le 2 X^{3K}$.
+Along $\ell$, the single coordinate $u := x_0/x_2$ uniquely determines $v := x_1/x_2 = (B_{\mathrm{lin}} u + C_{\mathrm{lin}})/A_{\mathrm{lin}}$, giving the restricted quartic polynomial
+\[
+  g_{\mathrm{rat}}(u) := F\!\left(u,\, \frac{B_{\mathrm{lin}} u + C_{\mathrm{lin}}}{A_{\mathrm{lin}}},\, 1\right) \in \Q[u], \qquad \deg g_{\mathrm{rat}} \le 4,
+\]
+with $w_y(x)^2 = g_{\mathrm{rat}}(u(x))$ for every $x \in \mathrm{locus}(\pi, r, p)$.
+Since every $x \in r$ satisfies $\mathrm{OffExceptional}(F, x)$, the quartic $g_{\mathrm{rat}}$ cannot be a square in $\Q[u]$: any identity $g_{\mathrm{rat}}(u) = Q(u)^2$ with $Q \in \Q[u]$ produces a non-collinear direction along $\ell$ on which $F(\mathrm{base}(x) + t v)$ is a square in $\Q[t]$, contradicting $\mathrm{OffExceptional}(F, x)$.
+
+Fix parameters
+\[
+  d_0 := K + 1, \qquad N := 4 d_0 = 4(K + 1), \qquad L := \frac{N(N - 1)}{2}.
+\]
+Set $k_{\mathrm{guard}} := 6K + C_F + 4$.
+For every point $x \in \mathrm{locus}(\pi, r, p)$, the nonzero integer guard $2 A_{\mathrm{lin}} x_2 y$ satisfies $|2 A_{\mathrm{lin}} x_2 y| \le X^{k_{\mathrm{guard}}}$ for large $X$, so at most $k_{\mathrm{guard}}$ primes in $(X^{K+2}, X^{K+3}]$ (each exceeding $X$) can divide it.
+Hence a fixed pool of $k_{\mathrm{guard}} + 1$ odd primes in $(X^{K+2}, X^{K+3}]$ covers $\mathrm{locus}(\pi, r, p)$ by points with $q \nmid 2 A_{\mathrm{lin}} x_2 y$.
+Fix one such prime $q$ and a nonempty subset $S \subseteq \mathrm{locus}(\pi, r, p)$ of points with $q \nmid 2 A_{\mathrm{lin}} x_2 y$ sharing a common mod-$q$ residue class for $(u(x), w_y(x)) \bmod q$.
+Pick a base sample $x^\star \in S$, and let $(u_0, y_0) \in R^2$ be the image of $(u(x^\star), w_y(x^\star))$ in $R := \Z/q^L\Z$ (well-defined since $q \nmid x_2^\star$).
+
+\begin{enumerate}[label=\textup{\arabic*.}, leftmargin=2em]
+  \item \emph{Newton--Hensel polynomial lift (\code{hensel\us sqrt\us poly}):}
+  Over $R = \Z/q^L\Z$, let $H(T) := g_{\mathrm{rat}}(u_0 + T) \in R[T]$ and let $u_{\mathrm{inv}} := (2 y_0)^{-1} \in R^\times$.
+  Inductive Newton iteration $P_{k+1}(T) := P_k(T) + u_{\mathrm{inv}}(H(T) - P_k(T)^2)$ starting from $P_0(T) := y_0$ constructs a polynomial $P_{\mathrm{Hensel}} \in R[T]$ with the conditional property that for every $\xi, y, \zeta \in R$ satisfying $y - y_0 = q \zeta$ and $y^2 = H(q \xi)$, we have $P_{\mathrm{Hensel}}(q \xi) \equiv y_0 \pmod{q}$ and $y^2 - P_{\mathrm{Hensel}}(q \xi)^2 \in q^{L+1} R$ (hence $= 0$ in $R$).
+  Since $y + P_{\mathrm{Hensel}}(q \xi) \equiv 2 y_0 \in R^\times$ is a unit in $R$, uniqueness of square roots mod~$q^L$ forces $w_y(x) \equiv P_{\mathrm{Hensel}}(u(x) - u_0) \pmod{q^L}$ for every $x \in S$.
+
+  \item \emph{Vanishing of all $N \times N$ determinants (\code{zmod\us poly\us det\us vanish}):}
+  Consider the $N = 4 d_0$ rational basis functions on the curve $w^2 = g_{\mathrm{rat}}(u)$:
+  \[
+    \phi_0, \dots, \phi_{N-1} := \bigl(1,\, u,\, \dots,\, u^{2 d_0},\; w,\, w u,\, \dots,\, w u^{2 d_0 - 2}\bigr)
+  \]
+  ($2 d_0 + 1$ pure powers of $u$ and $2 d_0 - 1$ terms linear in $w$, totaling $4 d_0 = N$).
+  For any $N$-tuple $(x^{(0)}, \dots, x^{(N-1)}) \in S^N$, multiplying row~$i$ by $(x_{2, i})^{2 d_0}$ clears denominators to an integer matrix $M_{\mathrm{int}}$ whose entries have absolute value at most $C_F X^{2 K d_0}$.
+  Reduced modulo $q^L$, $M_{\mathrm{int}}$ factors as
+  \[
+    M_{\mathrm{int}} \bmod q^L = \operatorname{diag}\!\bigl(x_{2, i}^{2 d_0}\bigr)_{0 \le i < N} \cdot \bigl(Q_j(\delta_i)\bigr)_{0 \le i, j < N},
+  \]
+  where $\delta_i := u(x^{(i)}) - u_0 \in qR$ and each $Q_j \in R[T]$ is either $(u_0 + T)^j$ or $P_{\mathrm{Hensel}}(T)(u_0 + T)^{j - 2 d_0 - 1}$.
+  Expanding $\det(Q_j(\delta_i))$ in $R$ by multilinearity in the powers of $\delta_i$ (\code{zmod\us poly\us det\us vanish}) yields a linear combination of alternating determinants $\det(\delta_i^{e_j})$ with strictly increasing exponents $0 \le e_0 < e_1 < \dots < e_{N-1}$; each term carries at least $\sum_{j=0}^{N-1} j = N(N-1)/2 = L$ factors of $q$, so $\det(Q_j(\delta_i)) = 0$ in $R$.
+  By multiplicativity of the determinant, $q^L \mid \det M_{\mathrm{int}}$.
+  On the other hand, the Leibniz bound gives
+  \[
+    |\det M_{\mathrm{int}}| \le N!\,(C_F X^{2 K d_0})^N < X^{2 K d_0 N + 1} \le X^{(K+2)L} < q^L
+  \]
+  for all sufficiently large $X$, because $2 K d_0 N = 8 K d_0^2$ while $(K + 2)L = 2(K + 2) d_0 (4 d_0 - 1)$, giving an exact exponent excess
+  \[
+    (K + 2)L - 2 K d_0 N = 2 d_0 (8 d_0 - K - 2) = 2(K + 1)(7K + 6) \ge 12 > 1
+  \]
+  for every $K \in \N$.
+  Therefore $\det M_{\mathrm{int}} = 0$ identically for every $N$-tuple in $S$.
+
+  \item \emph{Rank deficiency and non-square GCD cancellation (\code{kernel\us from\us vanishing\us dets}, \code{poly\us nonsquare\us rel\us ne\us zero}):}
+  Since every $N \times N$ minor of the evaluation matrix on $S$ vanishes, there exists a nonzero vector in $\Q^N$ orthogonal to all rows of $S$, giving polynomials $A, B \in \Q[u]$ not both zero, with $\deg A \le 2 d_0$ and $\deg B \le 2 d_0 - 2$, such that
+  \[
+    A(u(x)) + w_y(x)\, B(u(x)) = 0 \qquad \text{for all } x \in S.
+  \]
+  Hence every $u(x)$ ($x \in S$) is a root of the univariate polynomial
+  \[
+    R(u) := A(u)^2 - g_{\mathrm{rat}}(u)\, B(u)^2 \in \Q[u], \qquad \deg R \le \max(4 d_0,\, 4 + 4 d_0 - 4) = 4 d_0 = N.
+  \]
+  We claim $R \neq 0$.
+  Indeed, if $R = 0$ then $B \neq 0$ (otherwise $A^2 = 0$, contradicting $(A, B) \neq (0, 0)$); dividing $A$ and $B$ by $D := \gcd(A, B)$ in the UFD $\Q[u]$ produces coprime polynomials $A_1, B_1 \in \Q[u]$ with $A_1^2 = g_{\mathrm{rat}} B_1^2$, whence $B_1^2 \mid A_1^2$ forces $B_1$ to be a nonzero constant $c \in \Q^\times$ and $g_{\mathrm{rat}} = (c^{-1} A_1)^2$, contradicting that $g_{\mathrm{rat}}$ is not a square in $\Q[u]$.
+  Thus $R \in \Q[u] \setminus \{0\}$ has at most $\deg R \le N$ roots.
+  Because $u(x)$ determines $\pi(x) = (u(x), (B_{\mathrm{lin}} u(x) + C_{\mathrm{lin}})/A_{\mathrm{lin}})$ along $\ell$ and $\pi|_r$ is injective, we conclude $\#S \le N = 4(K+1)$.
+\end{enumerate}
+Summing over at most $2 q \le 2 X^{K+3}$ residue classes $(u_0, y_0)$ for each of the $k_{\mathrm{guard}} + 1$ primes in the pool yields $\#\mathrm{locus}(\pi, r, p) \le (k_{\mathrm{guard}} + 1)(2 N) X^{K+3} \le X^{K+4}$ for all sufficiently large $X$ (\code{line\us locus\us dp2\us bound}).
+\end{proof}
+
+To state the multi-prime sieve extraction (\code{extract\us dp2}), recall the exact sieve-exponent functions and predicates of \code{PlaneCurveSieve.lean}:
+\begin{equation}\label{eq:budget-stock}
+  \mathrm{budget}(0) := 1, \qquad \mathrm{budget}(n + 1) := 2\,\mathrm{budget}(n) + 4, \qquad \mathrm{stock}(l, n) := (n + 4)(l + 2),
+\end{equation}
+so that $\mathrm{budget}(n) = 5 \cdot 2^n - 4$.
+A finite set $v \subset \Z^4$ is \emph{$X$-sparse against plane curves of degree $\le d$} (\code{Sparse proj d v X}) if $X \cdot \#\mathrm{locus}(\pi, v, p) \le \#v$ for every prime $p \in \Q[U, V]$ with $\deg p \le d$.
+With separating slope $\lambda_X := X^{2K+1}$ (\code{slope X K}) and modular label \code{labelDP2 X K x} having guard $x_2 y$ and pairwise determinant
+\[
+  \Delta_{\lambda_X}(x, x') := (x_0 x'_2 - x'_0 x_2) + \lambda_X (x_1 x'_2 - x'_1 x_2),
+\]
+a set $v$ is \emph{$(X, l)$-close at a finite set $t$ of integers} (\code{Close X l (labelDP2 X K) v t}) if every $q \in t$ is a prime with $X^l < q \le X^{l+1}$ such that for all $x, x' \in v$, $q \nmid x_2 y$ and $q \mid \Delta_{\lambda_X}(x, x')$.
+Combining Theorem~\ref{thm:curve-bound}, Lemma~\ref{lem:choose-lifts}, and \code{iterate\us sieve} yields:
+
+\begin{corollary}[Multi-prime sieve extraction]\label{cor:extract}
+Let $K, l, n, d \in \N$ satisfy $\mathrm{budget}(n) \le l$ and $\mathrm{budget}(n) + K + 4 \le \mathrm{stock}(l, n)$.
+Then for all sufficiently large $X$, whenever there exists a weighted-separated finite set $s \subset \Z^4$ on $\mathrm{ChartDP2}(F, X^K)$ with $\#s \ge 2 X^{\mathrm{stock}(l, n)}$, there exist a nonempty finite set $v \subset \Z^4$ whose elements all satisfy $\mathrm{ChartDP2}(F, X^K, x)$ and a set $t$ of $n$ primes in $(X^l, X^{l+1}]$ such that $v$ is $X$-sparse against plane curves of degree $\le d$ and $(X, l)$-close at $t$ with respect to \code{labelDP2 X K}.
+\end{corollary}
+
+In particular, setting $n = r + 1$, $l = \mathrm{widthDP2}(r) := \mathrm{budget}(r + 1) + r + 9$, and $K = r l$, the ratio $\mathrm{stock}(l, n)/K = \frac{(r + 5)(l + 2)}{r l}$ converges to $1$ as $r \to \infty$ (\code{choose\us sieve\us scale}).
+
+\section{Sheared Block-Jacobian Balance and Proof of Theorem~\ref{thm:manin-dp2}}\label{sec:balance}
+
+Throughout this section assume $\mathrm{SmoothQuartic}(F)$.
+We show that for any integer $r \ge 1$, putting $n := r + 1$, $l := \mathrm{widthDP2}(r)$, $K := r l$, and $m := 6(r + 1)$, the hypothesis $\#s \ge 2 X^{\mathrm{stock}(l, n)}$ on $\mathrm{ChartDP2}(F, X^K)$ leads to a contradiction for all sufficiently large $X$ (\code{scales\us dp2}).
+
+\subsection{The Relative Jacobian Inequality, Congruent Batches, and Ultrafield Limit}
+
+Our global contradiction rests on the relative Jacobian inequality formalized in \code{TruthMines\slb Core\slb NumberTheory\slb Vojta\slb Unbounded\slb RelativeJacobian.lean} (adapted from~\cite{OpenAIMath2026}), which we apply here in the base-field specialization $F_i = E_i = \Q$ (where $\operatorname{charge}(\Q, \Q) = 0$ and the relative degree is $1$):
+
+\begin{theorem}[Relative Jacobian inequality over $\Q$; \code{relativeJacobianBound}~\cite{OpenAIMath2026}]\label{thm:rel-jac}
+Let $\iota$ be an index set equipped with an ultrafilter $u$, let $E$ be a finitely generated field of characteristic~$0$ over $\Q$, and let $\mathrm{eval} : E \to \Q^\iota$ be an evaluation map inducing a ring homomorphism into the ultrafield $\mathrm{Limit}(u)$ (\code{ArithmeticJacobian.IsEval}).
+Let $H : \iota \to \R$ satisfy $H(i) \to +\infty$ along $u$ such that for every $x \in E$ there exists $C_x$ with logarithmic Weil height $\operatorname{height}(\mathrm{eval}(x, i)) \le C_x H(i)$ eventually along $u$, where $\operatorname{height}(a/b) := \log\max\{|a|, b\}$ for coprime integers $a, b$ with $b > 0$.
+Let $\{b_j\}_{j \in I}$ be a finite $E$-basis of $\Omega^1_{E/\Q}$, let $A$ be a finite nonempty index set of charts, and let $f : A \times I \to E^\times$ have nonzero relative logarithmic Jacobians $J(a) := \det_b(\mathrm{dlog}_\Q(f(a, j))) \in E^\times$.
+For a tuple $y : I \to \Q^\times$, let $\mathrm{penalty}_v(y)$ denote $0$ if $v$ is archimedean or if $v = p$ is finite with $|y_j|_p = 1$ for all $j \in I$, and $\log p$ otherwise.
+Then for every $\varepsilon > 0$, eventually along $u$ every placewise chart selection $\mathrm{sel} : \mathrm{Place}(\Q) \to A$ satisfies
+\begin{equation}\label{eq:rel-jac}
+  \sum_{v \in \mathrm{Place}(\Q)}
+    \Bigl(\log\bigl|\mathrm{eval}(J(\mathrm{sel}(v)), i)\bigr|_v
+      - \mathrm{penalty}_v\bigl(\mathrm{eval}(f(\mathrm{sel}(v), \cdot), i)\bigr)\Bigr)
+  \le \varepsilon H(i).
+\end{equation}
+\end{theorem}
+
+Suppose for contradiction that for arbitrarily large $X$ there exist weighted-separated sets $s_X$ on $\mathrm{ChartDP2}(F, X^K)$ with $\#s_X \ge 2 X^{\mathrm{stock}(l, n)}$.
+Consider the directed index set
+\[
+  \iota := \N \times \mathrm{Finset}\bigl\{p \in \Q[\lambda, u_1, v_1, \dots, u_m, v_m] : p \neq 0\bigr\}.
+\]
+For each index $i = (X_0, T) \in \iota$, set $P_T := \prod_{p \in T} p \neq 0$ and let $d$ be the substitution degree bound for $P_T$ (\code{subs\us degree}, bounded by $\deg P_T$).
+Using Corollary~\ref{cor:extract} and the simultaneous generic avoidance lemma (\code{simultaneous} in \code{ShearedJacobian.lean}), we select a counterexample scale $X_i \ge X_0$, a prime set $t(w_i)$ of size $n$ in $(X_i^l, X_i^{l+1}]$, and an $m$-tuple of sample points $u_1, \dots, u_m \in v_{X_i}$ on $\mathrm{ChartDP2}(F, X_i^K)$ forming a congruent \code{SieveBatch} $w_i$ with separating slope $\lambda(w_i) := X_i^{2K+1}$ such that $P_T(\lambda(w_i), \pi(u_1), \dots, \pi(u_m)) \neq 0$.
+Extending the product `atTop` filter on $\iota$ to a non-principal ultrafilter $u$ (\code{few\us of\us batch\us limits} in \code{ShearedJacobian.lean}) produces limiting elements $(\lambda, (a_j, b_j, c_j)_{j=1}^m)$ in the ultrafield $\mathrm{Limit}(u)$ (where $a_j(i) = \pi_0(u_j)$, $b_j(i) = \pi_1(u_j)$, $c_j(i) = w_y(u_j) \neq 0$) such that:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.4em]
+  \item $(\lambda, (a_j, b_j)_{j=1}^m)$ is algebraically independent over $\Q$ (since every nonzero polynomial $p$ belongs to $T$ eventually along $u$), and $E := \Q(\lambda, a_1, b_1, c_1, \dots, a_m, b_m, c_m)$ is a finite separable extension of $\Q(\lambda, a_1, b_1, \dots, a_m, b_m)$ satisfying $c_j^2 = F(a_j, b_j, 1)$ and $c_j \neq 0$;
+  \item with $H(i) := \log X_i \to +\infty$, every generator of $E$ has height $O(\log X_i)$---explicitly, \code{cheap\us batch} verifies this for $c_j(i) = y_j / x_{2, j}^2$ using $|y_j| \le C_F X_i^{2K} \le X_i^{2K + C_F}$ (parameters $d_{\mathrm{Ext}} = 2K + C_F$, $\mathrm{extDenPow} = 2$), so every fixed element of $E$ has height $O(H(i))$ eventually along $u$;
+  \item the K\"ahler differentials $\Omega^1_{E/\Q}$ have $E$-basis $\{d\lambda, da_1, db_1, \dots, da_m, db_m\}$ of dimension $2m + 1$, and differentiating $c_j^2 = F(a_j, b_j, 1)$ yields the implicit partial derivations (\code{ModelDP2.implicit})
+  \begin{equation}\label{eq:implicit-deriv}
+    \frac{\partial c_j}{\partial a_j} = \frac{F_0(a_j, b_j, 1)}{2 c_j}, \qquad
+    \frac{\partial c_j}{\partial b_j} = \frac{F_1(a_j, b_j, 1)}{2 c_j},
+  \end{equation}
+  where $F_k := \partial F / \partial X_k$ ($k = 0, 1, 2$).
+\end{enumerate}
+
+\subsection{Three Ordinary Logarithmic Charts and Euler's Quartic Identity}
+
+For each slot $j \in \{1, \dots, m\}$ and each index $k \in \{0, 1, 2\}$, define the three ordinary logarithmic coordinate pairs (\code{ordinaryDP2})
+\begin{equation}\label{eq:ord-charts}
+  \Phi_0(a, b, c) := (b, c), \qquad
+  \Phi_1(a, b, c) := (a, c), \qquad
+  \Phi_2(a, b, c) := \left(\frac{a^2}{c},\; \frac{b^2}{c}\right).
+\end{equation}
+Their logarithmic Jacobian determinant $\det\!\left(\frac{\partial \log \Phi_{k, r}}{\partial (a, b)}\right)$ is given by the following specialization (to $g_k = F_k(a, b, 1)$) of the general algebraic identity \code{ordinaryDP2\us det} (which assumes only the Euler relation $a g_0 + b g_1 + g_2 = 4 c^2$ for arbitrary $g_0, g_1, g_2 \in L$).
+
+\begin{lemma}[Ordinary logarithmic Jacobians]\label{lem:ord-det}
+Let $L$ be a field of characteristic~$0$, and let $a, b, c \in L^\times$ and $g_0, g_1, g_2 \in L$ satisfy $a g_0 + b g_1 + g_2 = 4 c^2$ with derivations $D_0, D_1$ obeying $D_0 a = 1$, $D_1 a = 0$, $D_0 b = 0$, $D_1 b = 1$, $D_0 c = g_0/(2c)$, $D_1 c = g_1/(2c)$.
+Then for each $k \in \{0, 1, 2\}$,
+\[
+  \frac{D_0 \Phi_{k,0}}{\Phi_{k,0}}\frac{D_1 \Phi_{k,1}}{\Phi_{k,1}}
+  - \frac{D_1 \Phi_{k,0}}{\Phi_{k,0}}\frac{D_0 \Phi_{k,1}}{\Phi_{k,1}}
+  = \frac{\rho_k(a, b, c; g)}{c},
+\]
+where the relative logarithmic Jacobian against the invariant $2$-form $(da \wedge db)/c$ is
+\begin{equation}\label{eq:ratio-dp2}
+  \rho_0 := -\frac{g_0}{2 b c}, \qquad
+  \rho_1 := \frac{g_1}{2 a c}, \qquad
+  \rho_2 := \frac{g_2}{a b c}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $k = 0$, $(db/b) \wedge (dc/c) = (db/b) \wedge \frac{g_0\,da + g_1\,db}{2 c^2} = -\frac{g_0}{2bc^2}\,da \wedge db$.
+For $k = 1$, $(da/a) \wedge (dc/c) = \frac{g_1}{2ac^2}\,da \wedge db$.
+For $k = 2$, using $\frac{d(a^2/c)}{a^2/c} = 2\frac{da}{a} - \frac{dc}{c}$ and $\frac{d(b^2/c)}{b^2/c} = 2\frac{db}{b} - \frac{dc}{c}$,
+\[
+  \left(2\frac{da}{a} - \frac{dc}{c}\right) \wedge \left(2\frac{db}{b} - \frac{dc}{c}\right)
+  = \frac{4 c^2 - a g_0 - b g_1}{a b c^2}\, da \wedge db
+  = \frac{g_2}{a b c^2}\, da \wedge db. \qedhere
+\]
+\end{proof}
+
+In our application on $c_j^2 = F(a_j, b_j, 1)$ with $g_k = F_k(a_j, b_j, 1)$, Euler's identity for the homogeneous quartic $F$ supplies $a_j g_0 + b_j g_1 + g_2 = 4 F(a_j, b_j, 1) = 4 c_j^2$.
+
+\subsection{Local Denominator Cancellation and Placewise Chart Selection}
+
+Fix a counterexample batch $w_i$ chosen along $u$ so that all coordinates $a_j, b_j, c_j, h_j$ are nonzero and every ordinary chart valid in the ultrafield limit ($\partial_k F \neq 0$) remains valid at $w_i$ (guaranteed eventually along $u$ by algebraic independence of $(\lambda, (a_j, b_j))$).
+Fix a slot $j \in \{1, \dots, m\}$ with point $(x_0, x_1, x_2, y)$ and affine coordinates $(a, b, c) = (x_0/x_2, x_1/x_2, y/x_2^2) \in (\Q^\times)^3$, and any place $v$ of $\Q$.
+By unit-sphere normalization (\code{normalize\us unit\us sphere} in \code{AdelicPlaceCharges.lean}), there exists $t \in \Q^\times$ such that $(A, B_1, D) := (ta, tb, t)$ lies in the $v$-adic unit box $\max(|A|_v, |B_1|_v, |D|_v) \le 1$ with at least one coordinate achieving absolute value~$1$, and
+\begin{equation}\label{eq:t-lower}
+  \log|t|_v \ge \log|x_2|_v - \mathbf{1}_{v = \infty}\, K \log X_i.
+\end{equation}
+Putting $C := t^2 c$, we have $C^2 = F(A, B_1, D)$, so $|C|_v \le 1$ at every finite place $v$, and $|C|_\infty \le C_F$ at the archimedean place.
+Set the three denominators
+\[
+  \Delta_0 := 2 B_1 C D, \qquad
+  \Delta_1 := 2 A C D, \qquad
+  \Delta_2 := A B_1 C.
+\]
+Using homogeneity of degree~$3$ of $F_k$, we obtain the exact identity (\code{denom\us penalty\us dp2}):
+\begin{equation}\label{eq:denom-cancel}
+  \bigl|\rho_k(a, b, c; g)\bigr|_v
+  = \left|\frac{t \cdot F_k(A, B_1, D)}{\Delta_k}\right|_v
+  \qquad (k = 0, 1, 2).
+\end{equation}
+At every place $v$, the logarithmic chart penalty $\mathrm{penalty}_v(\Phi_k(a, b, c))$ cancels against $\log|\Delta_k|_v$:
+\begin{equation}\label{eq:penalty-cancel}
+  \mathrm{penalty}_v\bigl(\Phi_k(a, b, c)\bigr) + \log |\Delta_k|_v
+  \le \mathbf{1}_{v = \infty}\, \log(2 C_F).
+\end{equation}
+(At a finite place $v = p$: for $k = 0$, $\Phi_0 = (B_1/D, C/D^2)$, so any non-unit valuation produces penalty $\log p$ while $|\Delta_0|_p = |2 B_1 C D|_p \le p^{-1}$; and similarly for $k = 1$ with $\Delta_1 = 2 A C D$ and $k = 2$ with $\Delta_2 = A B_1 C$.)
+
+Moreover, since $F$ is smooth, the homogeneous Nullstellensatz (\code{ProjectiveSmooth\dotb loss} in \code{AdelicPlaceCharges.lean}) supplies a finitely supported adelic error function $E(v) \ge 0$ (depending only on $F$) such that for every place $v$ and every unit-box triple $(A, B_1, D)$ with a coordinate of norm~$1$, there exists $k \in \{0, 1, 2\}$ with $\log|F_k(A, B_1, D)|_v \ge -E(v)$.
+Combining~\eqref{eq:t-lower}, \eqref{eq:denom-cancel}, and~\eqref{eq:penalty-cancel} gives at every ordinary place $v$ a valid chart index $k = k(v, j) \in \{0, 1, 2\}$ satisfying (\code{ordinary\us bound\us dp2}):
+\begin{equation}\label{eq:ord-local-bound}
+  \log\bigl|\rho_k(a_j, b_j, c_j)\bigr|_v - \mathrm{penalty}_v\bigl(\Phi_k(a_j, b_j, c_j)\bigr)
+  \ge \log|x_{2, j}|_v - \mathbf{1}_{v = \infty} K \log X_i - E(v) - \mathbf{1}_{v = \infty}\log(2 C_F).
+\end{equation}
+
+\subsection{Sheared Congruence Gain, Global Balance, and Proof of Theorem~\ref{thm:manin-dp2}}
+
+At each of the $n$ congruence primes $q \in t(w_i)$ dividing the sheared modulus $M(w_i) := \prod_{q \in t(w_i)} q \ge X_i^{nl}$, we switch from the ordinary charts to the sheared coordinate chart of \code{ShearedJacobian.lean} (\code{modeDeterminant}).
+Indexing slots by $0, 1, \dots, m - 1$ with reference slot~$0$, set
+\[
+  h_0 := a_0, \qquad h_j := (a_j + \lambda b_j) - (a_0 + \lambda b_0) \quad (j \neq 0).
+\]
+In the sheared mode, the block-triangular logarithmic Jacobian against the basis $\{d\lambda, da_j, db_j\}_{0 \le j < m}$ factors as $(1/\lambda)\prod_{j=0}^{m-1} (1/c_j) \cdot \bigl(c_j / (h_j b_j)\bigr)$ (the ordinary mode carries the same leading factor $1/\lambda$ together with $\rho_{k_j}/c_j$ in each slot).
+Across all places $v$ of $\Q$, the product formula eliminates the global Jacobian factors $\sum_v \log|1/\lambda|_v = 0$, $\sum_v \log|c_j|_v = 0$, and $\sum_v \log|x_{2, j}|_v = 0$.
+Rather than from $\log|1/\lambda|_v$, the global parameter cost $-\log \lambda(w_i)$ arises from the local chart penalty of including $\lambda$ as the leading coordinate in every mode: at each ordinary place $v$, \code{function\us cost} bounds the full mode penalty by $\mathrm{contribution}(\lambda, v) + \sum_{j=0}^{m-1} \mathrm{penalty}_v(\Phi_{k_j}(a_j, b_j, c_j))$, where $\sum_v \mathrm{contribution}(\lambda, v) = \log \lambda(w_i)$ (\code{contribution\us mean}).
+At every congruence prime $q \in t(w_i)$, the \code{Close} condition gives $q \nmid x_{2, j} y_j$ and $q \mid \Delta_{\lambda}(u_j, u_0)$, which implies $|c_j|_q = 1$, $|b_j|_q \le 1$, and $|h_j|_q \le q^{-1}$ for every $j \neq 0$.
+Therefore the $m - 1$ non-reference slots each contribute at least $+\log q$, and subtracting the single-unit local penalty $\mathrm{penalty}_q \le \log q$ yields a positive local gain of at least
+\[
+  \sum_{j=0}^{m-1} \log\left|\frac{c_j}{h_j b_j}\right|_q - \mathrm{penalty}_q
+  \ge (m - 2)\log q
+\]
+(a factor of at least $q^{m-2}$ at each $q \in t(w_i)$).
+
+Applying Theorem~\ref{thm:rel-jac} (\code{relativeJacobianBound}) along the ultrafilter $u$ with $\varepsilon = 1$ and summing~\eqref{eq:ord-local-bound} over ordinary places together with the sheared gain at $q \in t(w_i)$ yields for some large counterexample $w_i$ in the family (\code{balance\us bound\us batch}):
+\[
+  (m - 2)\log M(w_i) - \log \lambda(w_i) - m\bigl(K \log X_i + \mathrm{mean}(E) + \log(2 C_F)\bigr)
+  \le \log X_i.
+\]
+Choosing $X_i$ large enough that $m(\mathrm{mean}(E) + \log(2 C_F)) < \log X_i$, and substituting $M(w_i) \ge X_i^{nl}$ and $\lambda(w_i) = X_i^{2K+1}$, the left-hand side strictly exceeds $\bigl((m - 2) n l - (2K + 1) - m K - 1\bigr)\log X_i$, so dividing by $\log X_i > 0$ gives $(m - 2) n l < m K + 2 K + 3$.
+Yet for $n = r + 1$, $K = r l$, and $m = 6(r + 1)$,
+\[
+  (m - 2) n l - (m K + 2 K + 3)
+  = \bigl((6r + 4)(r + 1) - (6r + 8)r\bigr) l - 3
+  = (2r + 4) l - 3 > 0,
+\]
+contradicting the inequality above (\code{contradict\us batch\us balance}).
+
+This proves the chart bound $\#s < 2 X^{\mathrm{stock}(l, n)}$ on $\mathrm{ChartDP2}(F, X^K)$ for all sufficiently large $X$ (\code{scales\us dp2}).
+Since $\mathrm{stock}(l, n)/K \le 1 + \varepsilon$ for a suitably large choice of $r = r(\varepsilon)$ (\code{choose\us sieve\us scale}), height scaling with $X = X_0 + \lceil B^{1/K} \rceil$ (\code{dyadic\us chart\us bound}) gives $\#s \le C_e B^{1+\varepsilon}$ on each of the $6$ coordinate-permutation charts $e \in S_3$ (\code{chart\us bound\us dp2}).
+Finally, combining Proposition~\ref{prop:branch-bound} for $y = 0$ with the union of the $6$ permutation charts for $y \neq 0$ yields
+\[
+  \#s \le \Bigl(C_0 + \sum_{e \in S_3} C_e\Bigr) B^{1+\varepsilon},
+\]
+completing the proof of Theorem~\ref{thm:manin-dp2} (\code{manin\us degree\us two\us upper}).
+
+\section{The Fermat Double Plane \texorpdfstring{$x_0^4 + x_1^4 + x_2^4 = y^2$}{}}\label{sec:fermat}
+
+We now specialize to $F_1(X_0, X_1, X_2) = X_0^4 + X_1^4 + X_2^4$ (\code{fermatQuartic}) and prove Proposition~\ref{prop:fermat-off-exceptional}, Theorem~\ref{thm:fermat-wp}, and Theorem~\ref{thm:fermat-int}.
+
+\subsection{Proof of Proposition~\ref{prop:fermat-off-exceptional} and Theorem~\ref{thm:fermat-wp}}
+
+First, $F_1$ is homogeneous of degree~$4$ and smooth over $\Qbar$, since $\partial_j F_1(u) = 4 u_j^3 = 0$ implies $u_j = 0$ for $j = 0, 1, 2$ (\code{fermatQuartic\us smooth}).
+
+\begin{lemma}[No rational quartic square]\label{lem:no-rat-square}
+There do not exist $a, b, q_0, q_1, q_2 \in \Q$ such that
+\[
+  1 + \tau^4 + (a + b\tau)^4 = (q_0 + q_1 \tau + q_2 \tau^2)^2 \qquad \text{for all } \tau \in \Q.
+\]
+\end{lemma}
+
+\begin{proof}
+Evaluating at $\tau \in \{0, \pm 1, \pm 2\}$ (or comparing coefficients in $\Q[\tau]$) yields the five equations
+\begin{align*}
+  1 + a^4 &= q_0^2, &
+  4 a^3 b &= 2 q_0 q_1, &
+  6 a^2 b^2 &= q_1^2 + 2 q_0 q_2, &
+  4 a b^3 &= 2 q_1 q_2, &
+  1 + b^4 &= q_2^2.
+\end{align*}
+From the first and fifth equations, $q_0^2 \ge 1 > 0$ and $q_2^2 \ge 1 > 0$, so $q_0, q_2 \neq 0$.
+If $a = 0$, the second equation forces $q_1 = 0$, and then the third gives $2 q_0 q_2 = 0$, a contradiction; symmetrically $b \neq 0$.
+Cross-multiplying the second and fourth equations yields $4 a b (a^2 q_2 - b^2 q_0) = 0$, hence $a^2 q_2 = b^2 q_0$.
+Squaring and substituting $q_0^2 = 1 + a^4$, $q_2^2 = 1 + b^4$ gives $a^4(1 + b^4) = b^4(1 + a^4)$, so $a^4 = b^4$; since $a^2 + b^2 > 0$ over $\Q$, we deduce $a^2 = b^2$ and therefore $q_2 = q_0$.
+Now the fourth equation gives $q_1^2 q_2^2 = 4 a^2 b^6 = 4 b^8$, and multiplying the third equation by $q_2^2$ gives
+\[
+  6 b^4 q_2^2 = q_1^2 q_2^2 + 2 q_2^4 = 4 b^8 + 2(1 + b^4)^2.
+\]
+Substituting $q_2^2 = 1 + b^4$ simplifies this to $2 b^4 = 2$, hence $b^4 = 1$ and $q_2^2 = 1 + b^4 = 2$, contradicting the irrationality of $\sqrt{2}$ (\code{no\us rat\us quartic\us square}).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:fermat-off-exceptional} and Theorem~\ref{thm:fermat-wp}]
+Let $x \in \Z^4 \setminus \{0\}$ satisfy $y^2 = F_1(x_0, x_1, x_2)$, and suppose for contradiction that there exist $v \in \Q^3$ not proportional to $u := \mathrm{base}(x) \in \Q^3$ and $Q \in \Q[t]$ with $F_1(u + t v) = Q(t)^2$ for all $t \in \Q$.
+First, since $F_1(u + t v)$ has degree at most~$4$ in $t$, the polynomial identity $Q(t)^2 = F_1(u + t v)$ forces $\deg Q \le 2$, so we may write $Q(t) = q_0 + q_1 t + q_2 t^2$.
+Because $u$ and $v$ are linearly independent in $\Q^3$, at least one $2 \times 2$ minor of the $2 \times 3$ matrix with rows $u, v$ is nonzero.
+Permuting the three coordinates of $F_1$ (which leaves $F_1$ invariant), we may assume the first two columns are invertible, so there exist linear polynomials $S(\tau), T(\tau) \in \Q[\tau]$ (with $S$ not identically zero, hence having at most one rational root) and constants $a, b \in \Q$ such that
+\[
+  S(\tau)\, u + T(\tau)\, v = (1,\, \tau,\, a + b\tau) \qquad \text{for all } \tau \in \Q.
+\]
+Define the homogenized quadratic polynomial $R(\tau) := q_0 S(\tau)^2 + q_1 S(\tau) T(\tau) + q_2 T(\tau)^2 \in \Q[\tau]$ (so $\deg R \le 2$).
+Whenever $S(\tau) \neq 0$, homogeneity of degree~$4$ of $F_1$ gives
+\[
+  1 + \tau^4 + (a + b\tau)^4 = F_1(S(\tau) u + T(\tau) v) = S(\tau)^4 F_1\!\left(u + \frac{T(\tau)}{S(\tau)} v\right) = S(\tau)^4 Q\!\left(\frac{T(\tau)}{S(\tau)}\right)^2 = R(\tau)^2.
+\]
+Thus the polynomial $D(\tau) := 1 + \tau^4 + (a + b\tau)^4 - R(\tau)^2 \in \Q[\tau]$ of degree $\le 4$ vanishes at every $\tau \in \Q$ with $S(\tau) \neq 0$ (in particular, at least $5$ of any $6$ distinct rational points), forcing $D(\tau) \equiv 0$, which contradicts Lemma~\ref{lem:no-rat-square} (\code{fermatQuartic\us offExceptional}).
+Theorem~\ref{thm:fermat-wp} now follows immediately from Theorem~\ref{thm:manin-dp2} and Proposition~\ref{prop:fermat-off-exceptional} (\code{fermat\us double\us plane\us upper}).
+\end{proof}
+
+\subsection{Passage to Unrestricted Integer Solutions (Proof of Theorem~\ref{thm:fermat-int})}
+
+Let $s \subset \Z^4$ be any finite set of integer quadruples $(x_0, x_1, x_2, y)$ satisfying $x_0^4 + x_1^4 + x_2^4 = y^2$ and $\max(|x_0|, |x_1|, |x_2|) \le B$.
+To bound $\#s$ from Theorem~\ref{thm:fermat-wp}, we proceed in three elementary steps (\code{FermatDoublePlane.lean}, lines~441--805):
+\begin{enumerate}[label=\textup{\arabic*.}, leftmargin=2em]
+  \item \emph{Weighted content reduction:}
+  For any nonzero solution $x = (x_0, x_1, x_2, y)$, let $g := \gcd(|x_0|, |x_1|, |x_2|) \ge 1$ (\code{baseContent}).
+  Since $g \mid x_0, x_1, x_2$, we have $g^4 \mid x_0^4 + x_1^4 + x_2^4 = y^2$, which forces $g^2 \mid y$.
+  Thus $\mathrm{wReduce}(g, x) := (x_0/g, x_1/g, x_2/g, y/g^2)$ is a primitive integer solution with $\mathrm{BaseSmall}(\lfloor B/g \rfloor, \mathrm{wReduce}(g, x))$.
+
+  \item \emph{Canonical base sign:}
+  Define $\mathrm{CanonicalBaseSign}(x)$ to mean that the first nonzero entry among $(x_0, x_1, x_2)$ is strictly positive.
+  On the set of primitive solutions with $\mathrm{CanonicalBaseSign}(x)$, two quadruples $x, x'$ represent the same point of $\PP(1, 1, 1, 2)(\Q)$ if and only if $x = x'$: indeed, $(x_0', x_1', x_2', y') = (c x_0, c x_1, c x_2, c^2 y)$ with $c \in \Q^\times$ forces $c = \pm 1$ by primitivity of $(x_0, x_1, x_2)$ and $(x_0', x_1', x_2')$, and then $c = 1$ by $\mathrm{CanonicalBaseSign}$.
+  Hence for each fixed $g \in \{1, \dots, B\}$, the set of canonical-sign solutions in $s$ of content $g$ injects via $\mathrm{wReduce}(g, \cdot)$ into a weighted-separated set of base height $\le \lfloor B/g \rfloor$, so Theorem~\ref{thm:fermat-wp} bounds its cardinality by $C_1 (B/g)^{1+\varepsilon}$.
+
+  \item \emph{Convergent divisor sum and sign folding:}
+  Summing over $g = 1, \dots, B$ uses the convergent $p$-series $\sum_{g=1}^\infty g^{-(1+\varepsilon)} < \infty$ to bound all nonzero canonical-sign solutions in $s$ by $C_0 B^{1+\varepsilon}$ (\code{card\us canonical\us fermat\us le}).
+  The involution $w_{\mathrm{neg}}(x_0, x_1, x_2, y) := (-x_0, -x_1, -x_2, y)$ preserves $X_{F_1}$ and $\mathrm{BaseSmall}(B, \cdot)$ while injecting non-canonical nonzero solutions of $s$ into canonical-sign solutions, contributing at most another $C_0 B^{1+\varepsilon}$.
+  Adding $1$ for the origin $(0, 0, 0, 0)$ yields
+  \[
+    \#s \le (2 C_0 + 1) B^{1+\varepsilon}
+  \]
+  for every $B \ge 1$ (\code{card\us sum\us three\us fourth\us powers\us eq\us square\us le}), establishing Theorem~\ref{thm:fermat-int}.
+\end{enumerate}
+
+\section{Formalization Architecture, Verification, and Provenance}\label{sec:formalization}
+
+Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:fermat} has been formally verified inside the Lean~4 kernel (\code{leanprover/lean4:v4.35.0}) in the Truth Mines repository at pinned commit \nolinkurl{1a58b503b7e2782ca81eb5a434a220280d15af55}.
+Table~\ref{tab:lean-map} records the exact correspondence between paper results and verified Lean~4 declarations under \code{TruthMines\slb DelPezzoDegreeTwo\slb} (entries marked with $\dagger$ are \code{private} helper lemmas internal to their module).
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations under \code{TruthMines\slb DelPezzoDegreeTwo\slb} at commit \nolinkurl{1a58b503b7e2782ca81eb5a434a220280d15af55} ($\dagger$ denotes a module-\code{private} helper lemma).}
+\label{tab:lean-map}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} r@{}}
+\toprule
+Paper result & Lean module & Declaration name & Line \\
+\midrule
+Definition~\ref{def:dp2-predicates} & \code{Model.lean} & \code{OnDP2}, \code{BaseSmall}, \code{WeightedSeparated}, \code{SmoothQuartic}, \code{OffExceptional} & 66--96 \\
+No line in $\{F=0\}$ & \code{Model.lean} & \code{smoothQuartic\us no\us line} & 521 \\
+Proposition~\ref{prop:branch-bound} & \code{Model.lean} & \code{branch\us locus\us bound} & 916 \\
+Lemma~\ref{lem:choose-lifts} & \code{Model.lean} & \code{choose\us lifts\us dp2} & 443 \\
+$\deg p \ge 2$ curve bound & \code{LineDeterminant.lean} & \code{plane\us curve\us ge\us two\us bound} & 328 \\
+Newton--Hensel lift & \code{LineDeterminant.lean} & \code{hensel\us sqrt\us poly}$^\dagger$ & 706 \\
+Mod-$q^L$ det vanishing & \code{LineDeterminant.lean} & \code{zmod\us poly\us det\us vanish}$^\dagger$ & 607 \\
+Non-square GCD step & \code{LineDeterminant.lean} & \code{poly\us nonsquare\us rel\us ne\us zero}$^\dagger$ & 810 \\
+Proposition~\ref{prop:line-bound} & \code{LineDeterminant.lean} & \code{line\us locus\us dp2\us bound} & 992 \\
+Theorem~\ref{thm:curve-bound} & \code{LineDeterminant.lean} & \code{curve\us bound\us dp2} & 1858 \\
+Corollary~\ref{cor:extract} & \code{LineDeterminant.lean} & \code{extract\us dp2} & 1869 \\
+Theorem~\ref{thm:rel-jac} (general / $\Q$-inst.) & \code{RelativeJacobian.lean}, \code{ShearedJacobian.lean} & \code{relativeJacobianBound}, \code{supply\us batch} & 14,\,878 \\
+Lemma~\ref{lem:ord-det} & \code{Balance.lean} & \code{ordinaryDP2\us det}$^\dagger$ & 236 \\
+Denominator cancellation & \code{Balance.lean} & \code{denom\us penalty\us dp2}$^\dagger$ & 260 \\
+Chart bound $O(B^{1+\varepsilon})$ & \code{Balance.lean} & \code{chart\us bound\us dp2} & 599 \\
+Theorem~\ref{thm:manin-dp2} & \code{Balance.lean} & \code{manin\us degree\us two\us upper} & 629 \\
+Lemma~\ref{lem:no-rat-square} & \code{FermatDoublePlane.lean} & \code{no\us rat\us quartic\us square}$^\dagger$ & 91 \\
+Proposition~\ref{prop:fermat-off-exceptional} & \code{FermatDoublePlane.lean} & \code{fermatQuartic\us offExceptional} & 164 \\
+Theorem~\ref{thm:fermat-wp} & \code{FermatDoublePlane.lean} & \code{fermat\us double\us plane\us upper} & 431 \\
+Theorem~\ref{thm:fermat-int} & \code{FermatDoublePlane.lean} & \code{card\us sum\us three\us fourth\us powers\us eq\us square\us le} & 767 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Module breakdown and third-party provenance.}
+The degree-two del~Pezzo development spans four files totaling $4{,}375$ lines under \code{TruthMines\slb DelPezzoDegreeTwo\slb}: \code{Model.lean} ($1{,}001$ lines), \code{LineDeterminant.lean} ($1{,}897$ lines), \code{Balance.lean} ($671$ lines), and \code{FermatDoublePlane.lean} ($806$ lines).
+It builds on four shared modules ($3{,}150$ lines) in \code{TruthMines\slb Core\slb NumberTheory\slb}: \code{PlaneCurveSieve.lean} ($854$), \code{ProjectiveTangent.lean} ($726$), and \code{ShearedJacobian.lean} ($1{,}173$) under \code{SurfaceSieve\slb}, plus \code{AdelicPlaceCharges.lean} ($397$).
+All eight files carry no separate third-party header and are governed by the repository's root MIT \code{LICENSE}.
+The relative Jacobian inequality (\code{TruthMines\dotb Core\dotb NumberTheory\dotb Vojta\dotb Unbounded\dotb relativeJacobianBound}, Theorem~\ref{thm:rel-jac}), together with the files under \code{TruthMines\slb Core\slb} carrying the \code{openai/math} Apache-2.0 SPDX header (itemized in \code{TruthMines\slb Core\slb NOTICE}), is adapted under the Apache License~2.0 from OpenAI's \code{openai/math} repository~\cite{OpenAIMath2026} at commit \nolinkurl{0a7d702ba75db81ba09de7600adeefcd637588c1}.
+
+\paragraph{Kernel verification and axiom audit.}
+At commit \nolinkurl{1a58b503b7e2782ca81eb5a434a220280d15af55} with toolchain \code{leanprover\slb lean4:v4.35.0}, building \code{lake build TruthMines\dotb DelPezzoDegreeTwo\dotb FermatDoublePlane} compiles the entire target and its transitive dependencies cleanly.
+Running \code{python3 -E -B tools\slb verify\us lean.py --compiled --require-compiled} on the four files \code{TruthMines\slb DelPezzoDegreeTwo\slb \{Model,LineDeterminant,Balance,FermatDoublePlane\}.lean} checks both source-level forbidden tokens on those files and compiled \code{.olean} transitive axiom dependencies inside the Lean kernel, confirming zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\us decide}.
+Independent \code{\#print axioms} checks report exclusively the three standard Lean~4 axioms
+\[
+  \text{\code{propext}}, \qquad \text{\code{Classical.choice}}, \qquad \text{\code{Quot.sound}}
+\]
+for all four headline declarations \code{manin\us degree\us two\us upper}, \code{fermatQuartic\us offExceptional}, \code{fermat\us double\us plane\us upper}, and \code{card\us sum\us three\us fourth\us powers\us eq\us square\us le}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

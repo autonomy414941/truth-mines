@@ -430,6 +430,80 @@ class LeanStaticCheckTest(unittest.TestCase):
         )
         self.assertIn("TruthMines/Pkg/MissingTransitive.lean", payload["findings"][0]["message"])
 
+    def test_detects_print_axioms_and_ignores_comments_or_strings(self) -> None:
+        clean = (
+            "import Mathlib.Data.Real.Basic\n"
+            "-- #print axioms commentedOut\n"
+            "/- #print axioms inBlockComment -/\n"
+            'def note : String := "#print axioms inString"\n'
+            "theorem ok : True := trivial\n"
+        )
+        self.assertEqual(cs.check_lean_static_text(clean, "TruthMines/Demo/Clean.lean"), [])
+
+        noisy = (
+            "import Mathlib.Data.Real.Basic\n"
+            "theorem ok : True := trivial\n"
+            "  #print axioms ok\n"
+        )
+        findings = cs.check_lean_static_text(noisy, "TruthMines/Demo/Noisy.lean")
+        self.assertEqual([(f.line, f.severity) for f in findings], [(3, "error")])
+        self.assertIn("#print axioms", findings[0].message)
+
+    def test_enforces_core_layout_module_header_and_no_upward_imports(self) -> None:
+        good_core = (
+            "/- SPDX-License-Identifier: MIT -/\n"
+            "module\n"
+            "public import TruthMines.Core.Algebra.Helper\n"
+            "public import Mathlib.Data.Real.Basic\n"
+            "theorem core_ok : True := trivial\n"
+        )
+        self.assertEqual(cs.check_lean_static_text(good_core, "TruthMines/Core/Algebra/Good.lean"), [])
+
+        prelude_core = (
+            "prelude\n"
+            "module\n"
+            "theorem ok : True := True.intro\n"
+        )
+        self.assertEqual(cs.check_lean_static_text(prelude_core, "TruthMines/Core/Verification/Pre.lean"), [])
+
+        root_core = (
+            "module\n"
+            "theorem root_bad : True := trivial\n"
+        )
+        root_findings = cs.check_lean_static_text(root_core, "TruthMines/Core/RootFile.lean")
+        self.assertEqual([(f.line, f.severity) for f in root_findings], [(1, "error")])
+        self.assertIn("Root-level Lean module", root_findings[0].message)
+
+        no_module = (
+            "-- module\n"
+            "import Mathlib.Data.Real.Basic\n"
+            "module\n"
+            "theorem missing_hdr : True := trivial\n"
+        )
+        mod_findings = cs.check_lean_static_text(no_module, "TruthMines/Core/Algebra/NoModule.lean")
+        self.assertEqual([(f.line, f.severity) for f in mod_findings], [(1, "error")])
+        self.assertIn("`module` header", mod_findings[0].message)
+
+        upward = (
+            "module\n"
+            "public import TruthMines.Core.Algebra.Helper\n"
+            "public import TruthMines.SomeProblem.Main\n"
+            "import TruthMines\n"
+            "theorem bad : True := trivial\n"
+        )
+        upward_findings = cs.check_lean_static_text(upward, "TruthMines/Core/Algebra/Upward.lean")
+        self.assertEqual([(f.line, f.severity) for f in upward_findings], [(3, "error"), (4, "error")])
+        self.assertIn("TruthMines.SomeProblem.Main", upward_findings[0].message)
+        self.assertIn("Upward import `TruthMines`", upward_findings[1].message)
+
+        # Non-Core files are not required to have `module` and may import non-Core packages.
+        non_core = (
+            "import TruthMines.Demo.Helper\n"
+            "import TruthMines.Core.Algebra.Helper\n"
+            "theorem demo_ok : True := trivial\n"
+        )
+        self.assertEqual(cs.check_lean_static_text(non_core, "TruthMines/Demo/Basic.lean"), [])
+
 
 class GitDiffAndCliTest(unittest.TestCase):
     def setUp(self) -> None:

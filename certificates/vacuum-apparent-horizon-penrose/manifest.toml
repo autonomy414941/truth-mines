@@ -1,0 +1,60 @@
+schema_version = 1
+family = "vacuum-apparent-horizon-penrose"
+description = "Validated polynomial tubes for vacuum initial data and a future marginally outer trapped surface."
+
+[[claims]]
+id = "vacuum-mots-core-and-profile"
+summary = "Construct the two chains in VacuumIntervalCertificate and check all local defects, signed Jacobian bounds, face inequalities, and core and graph queries."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.VacuumApparentHorizonPenrose.PolynomialEnclosure.Enclosure.Covered.sound",
+  "TruthMines.VacuumApparentHorizonPenrose.IntervalQueries.VacuumIntervalCertificate",
+  "TruthMines.VacuumApparentHorizonPenrose.Main.exists_vacuum_counterexample_with_local_frontier",
+  "TruthMines.VacuumApparentHorizonPenrose.Main.exists_pure_vacuum_outermost_mots_violating_penrose_inequality",
+]
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "22c7ba2d3e7d5243166c6372bca74e1e3bf5d2aeb061e2cb3ae5508562052d7d"
+
+[[claims.inputs]]
+path = "dyadic.py"
+sha256 = "69a54833253da565d4b262e024ab7aa986362fdf65143cf253a646282b8ad699"
+
+[[claims.checks]]
+name = "validate-with-arb"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["accepted segments -1", "maximum seed residual bound", "accepted segments 1", "Certified compact trajectory, tail entries, spherical barrier and graph bounds."]
+
+[[claims.checks]]
+name = "validate-with-integer-intervals"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "--dyadic"]
+timeout_seconds = 600
+expect_stdout_contains = ["accepted segments -1", "maximum seed residual bound", "accepted segments 1", "Certified compact trajectory, tail entries, spherical barrier and graph bounds."]
+
+[[claims.checks]]
+name = "reject-invalid-end-radius"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "--tamper-face"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Verification failed: affine face margin"]
+
+[[claims.checks]]
+name = "reject-overclaimed-mass"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "--tamper-mass"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Verification failed: entry mass"]
+
+[[claims.checks]]
+name = "reject-displaced-graph"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "--tamper-profile"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Verification failed: MOTS residual"]

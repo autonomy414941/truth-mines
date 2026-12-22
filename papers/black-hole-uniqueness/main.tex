@@ -1,0 +1,922 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Local Non-Uniqueness and Finite-Jet Non-Determination of Four-Dimensional Vacuum Spacetimes Containing an Extremal Kerr Killing Horizon},
+  pdfauthor={},
+  pdfsubject={83C57, 83C20, 83C15, 53C50, 68V20},
+  pdfkeywords={Extremal Kerr black hole, degenerate Killing horizon, local black hole uniqueness, Weyl-Ernst formalism, finite-jet determination, unmarked local non-isometry, Lean 4 formalization}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\id}[1]{{\footnotesize\nolinkurl{#1}}}
+\newcommand{\us}{\textunderscore}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Local Non-Uniqueness and Finite-Jet Non-Determination of Four-Dimensional Vacuum Spacetimes Containing an Extremal Kerr Killing Horizon}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository).
+    This manuscript is released under the CC~BY~4.0 license (\nolinkurl{https://creativecommons.org/licenses/by/4.0/}).
+    The Lean~4 formalization ($18$ self-contained modules, $19{,}602$ lines, pinned at commit \code{bb735411d3804f9b9c5cd0764dccbf22ee86e404}) is governed by the repository's root MIT license and verified in Lean~4 (\code{leanprover/lean4:v4.35.0}) with zero \code{sorry}, zero \code{native\us decide}, and only \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}; see Section~\ref{sec:formalization}.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve in the negative the local vacuum uniqueness question posed by Lucietti (\emph{Gen.\ Relativ.\ Gravit.}\ \textbf{58}(7), Paper No.~79, 2026): whether the extremal Kerr black hole is the unique four-dimensional vacuum spacetime containing an extremal Kerr Killing horizon.
+We also prove the failure in four-dimensional pure vacuum ($\Lambda = 0$) of the analogue of the positive-cosmological-constant finite transverse-jet determination and local rigidity theorems of Katona--Lucietti (2024) and Zhou (\code{arXiv:2611.11495v2}, 2026).
+For every Kerr scale $a_0 > 0$, truncation order $N \ge 2$, and finite multipole sequence $q : \N \to \R$ evaluated on $\{2, \dots, N\}$ (allowing mixed even and odd multipoles simultaneously), we construct an explicit division-free, two-sided $C^\infty$ Lorentzian metric $g^b_{a_0, N, q}$ in two compatible stereographic charts covering $S^2$ (including both poles) on a collar $\{|r| < r_*\}$ such that: (i)~$g^b_{a_0, N, q}$ solves $\Ric(g) = 0$ without conical singularities or NUT twist and admits the horizon $H = \{r = 0\} \cong \R \times S^2$ as a smooth degenerate ($\kappa = 0$) Killing horizon; (ii)~at $q = 0$ it identifies with textbook ingoing Eddington--Finkelstein and exterior Boyer--Lindquist extremal Kerr; (iii)~unconditionally every member induces the exact extremal Kerr horizon geometry, and whenever $q_n = 0$ for $2 \le n \le k + 2$, all four-dimensional Fr{\'{e}}chet derivatives of order $\le k$ of all $16$ polar metric components agree with extremal Kerr everywhere on $H$; and (iv)~modulo the exact global two-chart $S^2$ equatorial-reflection $\Z_2$ symmetry $q_n \mapsto (-1)^n q_n$, distinct multipole tuples admit no unmarked local $C^m$ ($2 \le m \le \infty$) isometry around any horizon point of $S^2$, and no orientation-preserving unmarked local $C^m$ isometry between corresponding stereographic charts whenever $q \neq q'$ on $\{2, \dots, N\}$.
+The four coordinate-level clauses of the main theorem are machine-checked inside the Lean~4 kernel without \code{sorry} or external certificates.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 83C57; Secondary 83C20, 83C15, 53C50, 68V20.\\
+\noindent\textbf{Keywords:} Extremal Kerr black hole, degenerate Killing horizon, local black hole uniqueness, Weyl--Ernst formalism, finite-jet determination, unmarked local non-isometry, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+A central question in mathematical general relativity is to what extent the intrinsic geometry of a degenerate (extremal, surface gravity $\kappa = 0$) Killing horizon determines the ambient four-dimensional vacuum Einstein spacetime in a neighborhood of the horizon.
+Intrinsic horizon rigidity has recently reached a striking stage of completeness: building on the earlier classification of axisymmetric vacuum near-horizon geometries with spherical cross-section (see~\cite{lucietti2026} and references therein), Dunajski and Lucietti~\cite{dunajski2026} (Theorem~1.1) proved that any compact orientable solution to the intrinsic extremal Einstein horizon equation with $\Lambda \le 0$ or a two-dimensional cross-section and a non-gradient $1$-form must admit a commuting Killing vector field, removing the a priori axisymmetry assumption in four dimensions and establishing that the extremal Kerr horizon is intrinsically rigid.
+When a positive cosmological constant $\Lambda > 0$ is present, strong local ambient rigidity also holds.
+Katona and Lucietti~\cite{katona2024} proved that any $d \ge 4$-dimensional analytic Einstein spacetime with $\Lambda > 0$ containing a static extremal Killing horizon with a maximally symmetric compact cross-section is locally isometric either to extremal Schwarzschild--de Sitter or to its near-horizon Nariai solution.
+More recently, Zhou~\cite{zhou2026} proved finite transverse-jet determination for normalized \emph{smooth} ($C^\infty$) Einstein germs near degenerate Killing horizons with closed connected cross-sections under a graph positivity condition $F > |h + d\psi|_\gamma^2$ that yields a coercive radial coefficient $A > 0$ (Theorem~1.1), and deduced four-dimensional rigidity for orientable closed cross-sections at fixed intrinsic data yielding exactly two unmarked local classes---the exact near-horizon solution and the corresponding extremal Kerr--de Sitter germ (Theorem~5.1)---while showing that the required jet order can grow without bound in higher spacetime dimensions ($d \ge 6$, Theorem~6.1) and constructing smooth families of arbitrarily large dimension agreeing in curvature derivatives through any prescribed finite order in $d = 11$ (Theorem~7.6).
+
+In pure four-dimensional vacuum ($\Lambda = 0$), where the corresponding near-horizon radial parameter has the opposite sign ($A = -1 < 0$), Li and Lucietti~\cite{li2016} proved that for a marginally trapped extremal Kerr horizon cross-section, the first-order smooth axisymmetric transverse deformation is unique up to gauge and scale.
+Motivated by these $\Lambda > 0$ local uniqueness theorems and first-order uniqueness, Lucietti~\cite{lucietti2026} posed the local ambient uniqueness problem in his closing paragraph (see also the opening of Section~3 of~\cite{huang2026}):
+\begin{quote}
+\emph{``This raises the following basic question: is the extremal Kerr black hole solution the unique vacuum spacetime that contains an extremal Kerr Killing horizon?''}
+\end{quote}
+At higher orders in formal Gaussian-null expansions around extremal Kerr, Gutowski, Saelim, and Wolf~\cite{gutowski2026} (\S\S3.4, 5.3) identified formal smooth transverse mode freedom at each order $n \ge 2$ using homotopy algebras, and Huang, Li, and Zhu~\cite{huang2026} (\S3.2) analyzed axisymmetry of transverse horizon jets while proving global black hole uniqueness in stationary, asymptotically flat, $I^+$-regular, analytic vacuum spacetimes (see also Ionescu and Klainerman~\cite{ionescu2013} for local extension of Killing fields in Ricci-flat manifolds).
+However, formal order-by-order freedom does not by itself establish absence of higher-order nonlinear obstructions, convergence, smooth two-sided nonlinear realization across a compact $S^2$ horizon cross-section, or local non-isometry.
+
+The purpose of this paper is to give a complete, rigorous, and machine-checked negative resolution of Lucietti's local pure-vacuum uniqueness question, and simultaneously to show that four-dimensional pure-vacuum ($\Lambda = 0$) finite-order $C^k$ horizon-jet determination fails at \emph{every} finite order $k \in \N$.
+On the regular exterior region $r > 0$, $|y| < 1$, $\hat{B} > 0$, our cylindrical metric $G_{a_0, N, q}$ is motivated by the formal extremal ($\kappa \downarrow 0$) scaling limit of the exterior Weyl-coordinate distorted Kerr family~\cite{ernst1968,tomimatsu1984,breton1997,breton1998,abdolrahimi2015} (cf.\ also Astorino and Torresan~\cite{astorino2025}, who construct a fixed two-parameter exterior counterrotating extremal Kerr binary in a swirling universe whose leading $k = 0$ near-horizon limit agrees with NHEK).
+Those exterior prolate/Boyer--Lindquist expressions degenerate at extremality, at the horizon $r = 0$, at the ergosurface, and along the rotation axis $y = \pm 1$.
+Answering Lucietti's geometric question rigorously requires establishing four genuinely new ingredients beyond exterior Weyl--Papapetrou formulas:
+\begin{enumerate}[leftmargin=1.8em, nosep]
+  \item \textbf{Simultaneous pole regularity for mixed even and odd multipoles.}
+  In Weyl--Papapetrou coordinates, odd multipoles can introduce conical singularities (struts) or Misner/NUT-type twist singularities along the rotation axis $y = \pm 1$.
+  We construct explicit finite-multipole potentials $(U, \Phi, \Sigma, V)$ for \emph{arbitrary} mixed tuples $(q_2, \dots, q_N) \in \R^{N-1}$ such that both the NUT twist and the conical-regularity defect vanish simultaneously at both poles $y = \pm 1$ without imposing equatorial symmetry ($q_{2j+1} = 0$).
+  \item \textbf{Division-free two-sided $C^\infty(S^2)$ continuation across $\{r = 0\}$ and the ergosurface.}
+  Using the entire slope function $\operatorname{expSlope}(z) = (e^z - 1)/z$ ($\operatorname{expSlope}(0) = 1$) and smooth two-dimensional Hadamard quotients in $1 - y^2$, we obtain an explicit division-free metric in two compatible stereographic charts covering all of $S^2$ on a two-sided collar $\{|r| < r_*\}$, solving $\Ric(g) = 0$ smoothly across both $\{r = 0\}$ and $\{\hat{A} = 0\}$.
+  \item \textbf{Arbitrary-$C^k$ four-dimensional spacetime horizon-jet agreement across $S^2$.}
+  Every member $(q_2, \dots, q_N)$ unconditionally induces the exact extremal Kerr horizon geometry on $H = \{r = 0\} \cong \R \times S^2$, and whenever $q_n = 0$ for $2 \le n \le k + 2$ (extending a finite tuple $(q_2, \dots, q_N)$ by zero for $n > N$), \emph{all} $j$-th four-dimensional Fr{\'{e}}chet derivatives ($0 \le j \le k$) of all $16$ polar metric components (including the transverse radial component $g_{rr}$) coincide with extremal Kerr at every horizon point of both charts, including both poles.
+  \item \textbf{Unmarked $C^m$ ($2 \le m \le \infty$) local non-isometry modulo equatorial $\Z_2$ duality.}
+  To rule out coordinate artifacts, we prove that \emph{no unmarked local $C^m$ ($2 \le m \le \infty$) diffeomorphism-isometry}---imposing no Killing-field preservation, no horizon preservation, no axis fixing, and no orientation assumption---exists around \emph{any} horizon point of $S^2$ (including either pole), except for the exact global two-chart equatorial-reflection $\Z_2$ symmetry $q_n \mapsto (-1)^n q_n$.
+\end{enumerate}
+
+\begin{remark}[Scope and consistency with global black hole uniqueness]
+Our construction produces smooth, two-sided \emph{local} vacuum collars around the extremal Kerr Killing horizon $H \cong \R \times S^2$, with collar radius $r_* = r_*(a_0, N, q) > 0$ depending on $(a_0, N, q)$.
+For nonzero multipoles $(q_2, \dots, q_N) \neq 0$, the potentials $U, \Phi, \Sigma$ grow as $O(r^N)$ and $V$ grows as $O(r^{2N})$ at large $r$, corresponding physically to external tidal/gravitational distortions; we make no claim of global asymptotic flatness.
+Accordingly, Theorem~\ref{thm:main} is fully consistent with global uniqueness theorems for stationary, asymptotically flat, $I^+$-regular, analytic vacuum black-hole spacetimes (cf.~\cite{huang2026}), while demonstrating that local vacuum geometry near an extremal Kerr horizon---even together with arbitrary finite-order $C^k$ transverse metric jets---cannot determine the ambient spacetime locally.
+\end{remark}
+
+We now state our main theorem.
+Let $g^b_{a_0, N, q}$ denote the North ($b = \mathrm{true}$) and South ($b = \mathrm{false}$) stereographic polar metrics constructed in Section~\ref{sec:polar} on their maximal regular polar domains $\Omega^b_{a_0, N, q} \subseteq \R^4$ with coordinates $z = (v, r, X, Y)$, and let $g^b_{\mathrm{Kerr}, a_0}$ on $\Omega^b_{\mathrm{Kerr}, a_0}$ denote the $q = 0$ extremal Kerr polar metrics.
+For $q : \N \to \R$, write $\tilde{q}(n) := (-1)^n q(n)$ for the equatorial parity-flipped multipole sequence.
+
+\begin{theorem}[Local non-uniqueness, arbitrary-$C^k$ jet indistinguishability, and unmarked non-isometry]
+\label{thm:main}
+Let $a_0 > 0$, let $N \ge 2$ be an integer, and let $q : \N \to \R$ specify arbitrary multipole coefficients $(q_2, \dots, q_N) \in \R^{N-1}$.
+Then the following hold:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item \textbf{Two-sided two-chart $C^\infty(S^2)$ pure-vacuum collar and degenerate Killing horizon.}
+  There exists $r_* > 0$ (depending on $a_0, N, q$) such that on the open two-sided collar $C_{r_*} := \{z = (v, r, X, Y) \in \R^4 : |r| < r_*\}$ in both North and South stereographic charts ($b \in \{\mathrm{true}, \mathrm{false}\}$), the metric $g^b_{a_0, N, q}$ is $C^\infty$, has Lorentzian signature $(-, +, +, +)$, satisfies the four-dimensional pure-vacuum Einstein equation $\Ric(g^b_{a_0, N, q}) = 0$, and admits the smooth embedded null hypersurface $H := \{z \in C_{r_*} : r = 0\}$ as a degenerate ($\kappa = 0$) Killing horizon generated by $K = \partial_v$.
+  Away from the poles, $g^b_{a_0, N, q}$ is the pullback of the cylindrical Weyl--Ernst metric $G_{a_0, N, q}$ under both local polar-to-cylindrical maps $\Psi^{b, X}$ (on $\{X \neq 0\}$) and $\Psi^{b, Y}$ (on $\{Y \neq 0\}$), and the North and South charts glue isometrically across $\{X^2 + Y^2 \neq 0\}$ via $\Theta^* g^{\mathrm{false}}_{a_0, N, q} = g^{\mathrm{true}}_{a_0, N, q}$, where $\Theta(v, r, X, Y) = (v, r, X/(X^2+Y^2), Y/(X^2+Y^2))$.
+
+  \item \textbf{Zero-multipole identification with textbook extremal Kerr.}
+  Whenever $q_n = 0$ for all $n \in \{2, \dots, N\}$, we have $g^b_{a_0, N, q} = g^b_{\mathrm{Kerr}, a_0}$ and $\Omega^b_{a_0, N, q} = \Omega^b_{\mathrm{Kerr}, a_0}$ for both charts $b$.
+  Moreover, $G_{\mathrm{Kerr}, a_0} = \Phi_{\mathrm{EF}}^* g_{\mathrm{EF}}$ globally across its two-sided horizon domain $\Omega_{\mathrm{DEK}}(a_0, 2, 0)$ under the affine diffeomorphism $\Phi_{\mathrm{EF}}(v, r, y, \phi) = (2a_0^2 v, a_0 + r, y, \phi + a_0 v)$, where $g_{\mathrm{EF}}$ is textbook ingoing Eddington--Finkelstein extremal Kerr ($M = a = a_0$); and on $\{R > a_0, |y| < 1\}$, exterior Boyer--Lindquist extremal Kerr satisfies $g_{\mathrm{BL}} = \Phi_{\mathrm{BL}\to\mathrm{EF}}^* g_{\mathrm{EF}}$ under the tortoise diffeomorphism~\eqref{eq:bl-to-ef}.
+
+  \item \textbf{Unconditional intrinsic extremal Kerr horizon geometry and arbitrary-$C^k$ 4D horizon-jet agreement.}
+  Unconditionally for every $q$, all $15$ metric components $(g^b_{a_0, N, q})_{\mu\nu}$ with $(\mu, \nu) \neq (1, 1)$ coincide identically on $\{z^1 = 0\}$ in both charts (including both poles) with $(g^b_{\mathrm{Kerr}, a_0})_{\mu\nu}$.
+  Furthermore, for every integer $k \ge 0$, if $q_n = 0$ for all $n \in \{2, \dots, k + 2\}$, then for both charts $b$, every horizon point $z \in \R^4$ with $z^1 = 0$ (including both poles), every order $0 \le j \le k$, and all $\mu, \nu \in \{0, 1, 2, 3\}$, the $j$-th four-dimensional Fr{\'{e}}chet derivatives agree identically:
+  \[
+    D^j \bigl((g^b_{a_0, N, q})_{\mu\nu}\bigr)(z)
+    = D^j \bigl((g^b_{\mathrm{Kerr}, a_0})_{\mu\nu}\bigr)(z).
+  \]
+
+  \item \textbf{Global $S^2$ equatorial-reflection $\Z_2$ duality and unmarked $C^m$ local non-isometry.}
+  For both charts $b$, the chart-swapping reflection $(b, z) \mapsto (\neg b, z)$ satisfies $g^{\neg b}_{a_0, N, \tilde{q}}(z) = g^b_{a_0, N, q}(z)$ for all $z \in \R^4$, intertwines the polar-to-cylindrical maps with equatorial reflection $(v, r, y, \phi) \mapsto (v, r, -y, \phi)$, and defines a global unmarked $C^\infty$ isometry $(\Omega^b_{a_0, N, q}, g^b_{a_0, N, q}) \to (\Omega^{\neg b}_{a_0, N, \tilde{q}}, g^{\neg b}_{a_0, N, \tilde{q}})$.
+  Conversely, for every regularity $m \in \N \cup \{\infty\}$ with $m \ge 2$, every multipole tuple $q' : \N \to \R$, and every horizon point $z_0 \in \R^4$ with $z_0^1 = 0$ (including both poles):
+  \begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+    \item If $q_n \neq q'_n$ for some $n \in \{2, \dots, N\}$, then for each chart $b$, no orientation-preserving (i.e.\ $\det D\psi > 0$ in the same chart $b$) unmarked local $C^m$ isometry exists from any open neighborhood $U_1 \subseteq \Omega^b_{a_0, N, q}$ of $z_0$ into any open set $U_2 \subseteq \Omega^b_{a_0, N, q'}$.
+    \item If there exist $n_1, n_2 \in \{2, \dots, N\}$ with $q_{n_1} \neq q'_{n_1}$ and $q_{n_2} \neq (-1)^{n_2} q'_{n_2}$, then for all chart pairs $b_1, b_2 \in \{\mathrm{true}, \mathrm{false}\}$, no unmarked local $C^m$ isometry (orientation-preserving or orientation-reversing) exists from any open neighborhood $U_1 \subseteq \Omega^{b_1}_{a_0, N, q}$ of $z_0$ into any open set $U_2 \subseteq \Omega^{b_2}_{a_0, N, q'}$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Arbitrary-dimensional $C^k$-jet-indistinguishable local vacuum families]
+\label{cor:jet-moduli}
+For every $a_0 > 0$, every jet order $k \ge 0$, and every $N \ge k + 3$, restricting $(q_2, \dots, q_N)$ to the $(N - k - 2)$-dimensional subspace $\{q_2 = \dots = q_{k+2} = 0\}$ yields a family of smooth two-sided four-dimensional pure-vacuum spacetimes (each on its own collar $\{|r| < r_*(a_0, N, q)\}$) containing an extremal Kerr Killing horizon and matching extremal Kerr in all $C^k$ four-dimensional spacetime metric jets everywhere on $H \cong \R \times S^2$.
+Every nonzero member admits no unmarked local $C^2$ isometry around any horizon point of $S^2$ into $(\Omega^{b_2}_{\mathrm{Kerr}, a_0}, g^{b_2}_{\mathrm{Kerr}, a_0})$, and members are pairwise locally $C^2$-non-isometric around every horizon point of $S^2$ modulo the $\Z_2$ parity flip $q_n \mapsto (-1)^n q_n$ (in particular, pairwise locally $C^2$-non-isometric on the fundamental domain where either all odd-index coefficients in $[k + 3, N]$ vanish or the coefficient at the smallest odd index $n \in [k + 3, N]$ with $q_n \neq 0$ satisfies $q_n > 0$).
+\end{corollary}
+
+The remainder of the paper is organized as follows.
+Section~\ref{sec:setup} introduces the Lorentzian curvature conventions, degenerate Killing horizon predicate, unmarked local isometry definitions, and two-chart stereographic polar atlas.
+Section~\ref{sec:metric} constructs the finite-multipole Weyl--Ernst potentials, writes the division-free two-sided metric $G_{a_0, N, q}$, and proves $\Ric(G_{a_0, N, q}) = 0$ via general Weyl--Papapetrou Ricci reduction, Eddington--Finkelstein pullback, and one-dimensional real-analytic continuation.
+Section~\ref{sec:polar} lifts the metric to the North and South stereographic charts using smooth two-dimensional Hadamard quotients, establishes simultaneous conical and NUT regularity at both poles, and proves the zero-multipole bridges to ingoing Eddington--Finkelstein and Boyer--Lindquist extremal Kerr.
+Section~\ref{sec:jets} proves unconditional intrinsic horizon universality and arbitrary-$C^k$ four-dimensional Fr{\'{e}}chet jet agreement across $S^2$.
+Section~\ref{sec:nonisom} establishes the Calabi--Hartman $C^2 \implies C^\infty$ smoothness bootstrap, evaluates the extremal Kerr algebraic Weyl trace invariants $\mathcal{I}_2, \mathcal{I}_3, \frac{1}{2}\mathcal{I}_2^2 - \mathcal{I}_4$ and their universal horizon $1$-jets, locks the Killing frame up to equatorial reflection, proves the marked Killing-Gram obstruction via the nonvanishing polynomial $P_{\mathrm{obs}, \ell}$, and lifts local non-isometry to both polar charts including both poles.
+Section~\ref{sec:formalization} documents the self-contained Lean~4 formalization, theorem-to-declaration map, verification scope, and reproduction commands.
+
+\section{Geometric Conventions and Two-Chart Polar Atlas}
+\label{sec:setup}
+
+We work on $\R^4$ with coordinate indices $\mu, \nu, \sigma \in \{0, 1, 2, 3\}$ and standard basis vectors $e_\mu$.
+A covariant $(0, 2)$ tensor field is a map $g : \R^4 \to \R^{4 \times 4}$.
+
+\begin{definition}[Lorentzian metric, curvature, and Weyl trace invariants]
+\label{def:lorentzian}
+A symmetric $4 \times 4$ real matrix $M$ is \emph{Lorentzian of signature $(-, +, +, +)$} if $M^\top = M$, $\det M < 0$, there exists $t \in \R^4$ with $t^\top M t < 0$, and there exist $w_1, w_2, w_3 \in \R^4$ such that $(c_1 w_1 + c_2 w_2 + c_3 w_3)^\top M (c_1 w_1 + c_2 w_2 + c_3 w_3) > 0$ for all $(c_1, c_2, c_3) \neq (0, 0, 0)$.
+By Sylvester's law of inertia, this rules out signatures $(-, -, -, +)$ and $(-, -, +, +)$.
+For a $C^\infty$ Lorentzian metric $g$ on an open set $\Omega \subseteq \R^4$, the Levi-Civita Christoffel symbols, Riemann curvature tensor, and Ricci tensor are defined by
+\begin{align*}
+  \Gamma^\sigma_{\mu\nu} &= \frac{1}{2} \sum_{\rho=0}^{3} g^{\sigma\rho} \bigl(\partial_\mu g_{\nu\rho} + \partial_\nu g_{\mu\rho} - \partial_\rho g_{\mu\nu}\bigr), \\
+  R^\sigma{}_{\rho\mu\nu} &= \partial_\mu \Gamma^\sigma_{\nu\rho} - \partial_\nu \Gamma^\sigma_{\mu\rho} + \sum_{\lambda=0}^{3} \bigl(\Gamma^\sigma_{\mu\lambda}\Gamma^\lambda_{\nu\rho} - \Gamma^\sigma_{\nu\lambda}\Gamma^\lambda_{\mu\rho}\bigr), \\
+  \Ric_{\mu\nu} &= \sum_{\sigma=0}^{3} R^\sigma{}_{\mu\sigma\nu}.
+\end{align*}
+We say $g$ satisfies the \emph{four-dimensional pure-vacuum Einstein equations} on $\Omega$ if $\Omega$ is open, $g_{\mu\nu} \in C^\infty(\Omega)$, $g(x)$ is Lorentzian of signature $(-, +, +, +)$ for all $x \in \Omega$, and $\Ric_{\mu\nu}(x) = 0$ for all $x \in \Omega$ and all $\mu, \nu$.
+
+The \emph{mixed $(2, 2)$ Riemann operator} $M(g)(x)$ is the $16 \times 16$ matrix indexed by $(\alpha, \beta), (\mu, \nu) \in \{0, 1, 2, 3\}^2$ with entries
+\[
+  M(g)(x)_{(\alpha,\beta),(\mu,\nu)} := \frac{1}{2} \sum_{\sigma=0}^{3} g^{\beta\sigma}(x)\, R^\alpha{}_{\sigma\mu\nu}(x),
+\]
+and for each $m \in \N$, the degree-$m$ \emph{algebraic Riemann trace invariant} is
+\begin{equation}
+\label{eq:weyl-trace}
+  \mathcal{I}_m(g)(x) := \tr\bigl(M(g)(x)^m\bigr).
+\end{equation}
+In particular, $4\,\mathcal{I}_2(g) = R_{\alpha\beta\mu\nu} R^{\alpha\beta\mu\nu}$ is the Kretschmann scalar, and for Ricci-flat metrics $M(g)$ coincides with the mixed Weyl operator.
+\end{definition}
+
+Under a $C^3$ local diffeomorphism $\psi : U_1 \to U_2$ pulling back $g_2$ to $g_1 = \psi^* g_2$ (meaning $g_1(x) = J(x)^\top g_2(\psi(x)) J(x)$ where $J_{m,a}(x) = \partial_a \psi^m(x)$), the Riemann operator conjugates by $J(x)^{-1} \otimes J(x)^{-1}$:
+\[
+  M(\psi^* g_2)(x) = \bigl(J(x)^{-1} \otimes J(x)^{-1}\bigr)\, M(g_2)(\psi(x))\, \bigl(J(x) \otimes J(x)\bigr),
+\]
+and consequently $\mathcal{I}_m(\psi^* g_2)(x) = \mathcal{I}_m(g_2)(\psi(x))$ for every $m \in \N$.
+
+\begin{definition}[Degenerate Killing horizon and unmarked local $C^m$ isometries]
+\label{def:horizon-iso}
+Let $g$ be a metric on $\Omega \subseteq \R^4$, $K : \R^4 \to \R^4$ a vector field, and $H \subseteq \Omega$.
+We say $H$ is a \emph{degenerate ($\kappa = 0$) Killing horizon} of $(g, K)$ on $\Omega$ if $H$ is nonempty, $\mathcal{L}_K g = 0$ on $\Omega$, $K(x) \neq 0$ for all $x \in H$, there exists $f \in C^\infty(\Omega)$ such that $H = \{x \in \Omega : f(x) = 0\}$, $df(x) \neq 0$ and $|\nabla f|_g^2(x) := g^{\mu\nu}(x)\partial_\mu f(x)\partial_\nu f(x) = 0$ on $H$, at every $x \in H$ there exists $\alpha \neq 0$ with $g_{\mu\nu}(x) K^\mu(x) = \alpha\, \partial_\nu f(x)$ (so $K$ is null normal and tangent to $H$), and the Killing norm $N_K(x) := g_x(K(x), K(x))$ vanishes to second order along $H$:
+\[
+  N_K(x) = 0 \qquad\text{and}\qquad \partial_\mu N_K(x) = 0 \qquad (\forall x \in H,\; \forall \mu).
+\]
+For $m \in \N \cup \{\infty\}$, an \emph{unmarked local $C^m$ isometry} $\psi : (U_1, g_1) \to (U_2, g_2)$ between open sets $U_1, U_2 \subseteq \R^4$ is a $C^m$ map $\psi : U_1 \to U_2$ such that $\det(D\psi(x)) \neq 0$ and $(\psi^* g_2)(x) = g_1(x)$ for all $x \in U_1$.
+It is \emph{orientation-preserving} (with respect to the coordinate orientations on $U_1, U_2 \subseteq \R^4$) if $\det(D\psi(x)) > 0$ on $U_1$.
+No preservation of Killing fields, horizon hypersurfaces, or coordinates is assumed.
+\end{definition}
+
+To cover the full two-sphere $S^2$ of the horizon cross-section without polar coordinate singularities, we pass from cylindrical coordinates $x = (v, r, y, \phi) \in \R^4$ ($y = \cos\theta \in (-1, 1)$, with $\phi \in \R$ treated as a lifted real azimuthal coordinate on $\R^4$, whose $2\pi$-periodicity is realized globally on $S^2$ by the polar charts below) to North ($b = \mathrm{true}$, $\varepsilon = +1$) and South ($b = \mathrm{false}$, $\varepsilon = -1$) stereographic coordinates $z = (v, r, X, Y) \in \R^4$.
+Define the stereographic polar cosine
+\begin{equation}
+\label{eq:stereo-y}
+  y_\varepsilon(X, Y) := \varepsilon\, \frac{1 - X^2 - Y^2}{1 + X^2 + Y^2},
+\end{equation}
+which places the North pole $y = +1$ at $(X, Y) = (0, 0)$ in the North chart ($\varepsilon = +1$) and the South pole $y = -1$ at $(X, Y) = (0, 0)$ in the South chart ($\varepsilon = -1$).
+The transition diffeomorphism on $\{X^2 + Y^2 \neq 0\}$ is
+\begin{equation}
+\label{eq:stereo-trans}
+  \Theta(v, r, X, Y) := \left(v, r, \frac{X}{X^2 + Y^2}, \frac{Y}{X^2 + Y^2}\right),
+\end{equation}
+satisfying $y_{-\varepsilon}(\Theta(z)) = y_\varepsilon(z)$.
+Note that $\det D\Theta(z) = -(X^2 + Y^2)^{-2} < 0$, so the two stereographic charts carry opposite coordinate orientations on their overlap (matching the opposite pole signs $\varepsilon = \pm 1$).
+Away from the poles, the cylinder-to-stereographic map on $\{|y| < 1\}$ is
+\[
+  \Upsilon_\varepsilon(v, r, y, \phi) := \left(v, r, \rho_\varepsilon(y)\cos\phi, \rho_\varepsilon(y)\sin\phi\right),
+  \qquad \rho_\varepsilon(y) := \sqrt{\frac{1 - \varepsilon y}{1 + \varepsilon y}},
+\]
+with complementary local smooth inverses (up to constant $\phi$-shifts, which are exact symmetries of axisymmetric metrics)
+\begin{align*}
+  \Psi^{\varepsilon, X}(v, r, X, Y) &:= \bigl(v, r, y_\varepsilon(X, Y), \arctan(Y/X)\bigr) &&\text{on } \{X \neq 0\}, \\
+  \Psi^{\varepsilon, Y}(v, r, X, Y) &:= \bigl(v, r, y_\varepsilon(X, Y), -\arctan(X/Y)\bigr) &&\text{on } \{Y \neq 0\}.
+\end{align*}
+Changing the chart sign $\varepsilon \mapsto -\varepsilon$ at fixed $z = (v, r, X, Y)$ negates $y_\varepsilon(X, Y)$ while preserving $(v, r, \phi)$, so
+\begin{equation}
+\label{eq:chart-swap-reflect}
+  \Psi^{-\varepsilon, X}(z) = \mathcal{R}\bigl(\Psi^{\varepsilon, X}(z)\bigr),
+  \qquad
+  \Psi^{-\varepsilon, Y}(z) = \mathcal{R}\bigl(\Psi^{\varepsilon, Y}(z)\bigr),
+\end{equation}
+where $\mathcal{R}(v, r, y, \phi) := (v, r, -y, \phi)$ is cylindrical equatorial reflection.
+
+\section{Finite-Multipole Weyl--Ernst Potentials and the Two-Sided Vacuum Metric}
+\label{sec:metric}
+
+Let $P_n \in \R[y]$ denote the standard $n$-th Legendre polynomial: $P_0(y) = 1$, $P_1(y) = y$, $(n+1)P_{n+1}(y) = (2n+1)y P_n(y) - n P_{n-1}(y)$ for $n \ge 1$, $P_n(1) = 1$, $P_n(-y) = (-1)^n P_n(y)$, and $P'_n(1) = n(n+1)/2$.
+
+\subsection{Finite-Multipole Harmonic and Quadrature Potentials}
+\label{sec:potentials}
+
+For any truncation order $N \in \N$ and multipole sequence $q : \N \to \R$ (evaluated on $\{2, \dots, N\}$), define four polynomial potentials on $\R^2$:
+\begin{align}
+  U(r, y) &:= \sum_{n=2}^{N} q_n r^n P_n(y), \label{eq:pot-U} \\
+  \Phi(r, y) &:= \sum_{n=2}^{N} q_n r^n P_{n-1}(y), \label{eq:pot-Phi} \\
+  \Sigma(r, y) &:= \sum_{n=2}^{N} q_n r^n \bigl(y P_{n-1}(y) - P_{n-2}(y)\bigr), \label{eq:pot-Sigma} \\
+  V(r, y) &:= \sum_{n=2}^{N} \sum_{k=2}^{N} \frac{nk}{n+k}\, q_n q_k r^{n+k} \bigl(P_n(y) P_k(y) - P_{n-1}(y) P_{k-1}(y)\bigr). \label{eq:pot-V}
+\end{align}
+Factoring out the leading powers of $r$ defines the reduced polynomial potentials $\widetilde{U}, \widetilde{\Phi}, \widetilde{\Sigma}, \widetilde{V} \in C^\infty(\R^2)$ via
+\[
+  U = r^2 \widetilde{U}, \qquad \Phi = r^2 \widetilde{\Phi}, \qquad \Sigma = r^2 \widetilde{\Sigma}, \qquad V = r^4 \widetilde{V}.
+\]
+
+\begin{proposition}[Weyl--Ernst potential PDEs and pole identities]
+\label{prop:potentials}
+For every $N \in \N$, $q : \N \to \R$, and $(r, y) \in \R^2$, the potentials $(U, \Phi, \Sigma, V)$ satisfy:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item \emph{Axisymmetric Laplace equation:}
+  $(1 - y^2) U_{yy} = -(r^2 U_{rr} + 2 r U_r) + 2 y U_y$.
+  \item \emph{Conjugate Ernst relations:}
+  $r \Phi_r = y r U_r + (1 - y^2) U_y$ and $\Phi_y = -r U_r + y U_y$.
+  \item \emph{Radial shift relations:}
+  $r \Sigma_r = \Sigma - (1 - y^2)\Phi_y$ and $\Sigma_y = r \Phi_r$.
+  \item \emph{Conformal quadrature relations:}
+  \begin{align*}
+    r V_r &= (r U_r)^2 - (r \Phi_r)^2, \\
+    V_y &= y (r U_r)^2 + 2 (1 - y^2) r U_r U_y - y (1 - y^2) U_y^2.
+  \end{align*}
+  \item \emph{Exact pole boundary values (for mixed even and odd multipoles):}
+  for all $r \in \R$,
+  \[
+    \Sigma(r, \pm 1) = 0, \qquad V(r, \pm 1) = 0, \qquad \Phi(r, \pm 1) = \pm U(r, \pm 1),
+  \]
+  and the same identities hold for the reduced potentials $(\widetilde{U}, \widetilde{\Phi}, \widetilde{\Sigma}, \widetilde{V})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each identity in~(a)--(d) follows term-by-term from the classical Legendre differential equation $(1 - y^2)P''_n - 2y P'_n + n(n+1)P_n = 0$ and the derivative recurrences $(1 - y^2)P'_n = n(P_{n-1} - y P_n)$ and $P'_{n-1} - y P'_n = -n P_n$ ($n \ge 1$).
+For~(d), substituting $r \Phi_r = y r U_r + (1 - y^2) U_y$ expands $(r U_r)^2 - (r \Phi_r)^2$ into a double sum over $n, k \in [2, N]$ whose $(n, k)$-th coefficient matches $nk (P_n P_k - P_{n-1} P_{k-1})$ via the pairwise Legendre identities
+\begin{align*}
+  nk(P_n P_k - P_{n-1} P_{k-1}) &= nk(1 - y^2) P_n P_k - y(1-y^2)(n P_n P'_k + k P_k P'_n) - (1-y^2)^2 P'_n P'_k, \\
+  nk(P_n P_k - P_{n-1} P_{k-1})' &= (n + k)\bigl(y nk P_n P_k + (1 - y^2)(n P_n P'_k + k P_k P'_n) - y(1 - y^2) P'_n P'_k\bigr).
+\end{align*}
+For~(e), since $P_n(1) = 1$ and $P_n(-1) = (-1)^n$, we have $1 \cdot P_{n-1}(1) - P_{n-2}(1) = 0$, $(-1) P_{n-1}(-1) - P_{n-2}(-1) = (-1)^n - (-1)^{n-2} = 0$, and $P_n(\pm 1) P_k(\pm 1) - P_{n-1}(\pm 1) P_{k-1}(\pm 1) = (\pm 1)^{n+k} - (\pm 1)^{n+k-2} = 0$ for all $n, k \ge 2$, independently of the parities of $n$ and $k$.
+\end{proof}
+
+\subsection{Division-Free Two-Sided Metric and Pure-Vacuum Proof}
+\label{sec:vacuum}
+
+Fix $a_0 > 0$, $N \in \N$, and $q : \N \to \R$.
+Define the shifted Ernst building blocks
+\begin{align*}
+  \hat{X} &:= r + 2 a_0 \Sigma, & C &:= a_0 \cosh(2\Phi), & S &:= a_0 \sinh(2\Phi), \\
+  \hat{A} &:= \hat{X}^2 - (1 - y^2) C^2, & \hat{B} &:= (\hat{X} + a_0)^2 + (y C + S)^2, \\
+  \tilde{C} &:= a_0 (1 - y^2) C + \hat{X}(C + y S), & \hat{J} &:= 2 \hat{X} S - 2 a_0 y C,
+\end{align*}
+together with the explicit division-free polynomial-exponential expression
+\[
+  \tilde{D} := -\frac{1}{4} a_0^2 \Bigl((1 + y)^4 e^{4\Phi} + (1 - y)^4 e^{-4\Phi}\Bigr)
+    + (1 - y^2)\Bigl((2a_0 + \hat{X})^2 - \frac{1}{2} a_0^2 (1 - y^2)\Bigr).
+\]
+One checks directly from $C^2 - S^2 = a_0^2$ that $\hat{A} \tilde{D} = (1 - y^2) \hat{B}^2 - 4 \tilde{C}^2$ identically on $\R^2$, and $\hat{B} > 0$ whenever $\hat{A} \neq 0$ (and also at $r = 0$, where $\hat{B}(0, y) = a_0^2(1 + y^2) > 0$, and at both poles $y = \pm 1$ for every $r \in \R$).
+
+To eliminate every $1/r$ and $1/\hat{A}$ division across both the horizon $\{r = 0\}$ and the ergosurface $\{\hat{A} = 0\}$, introduce the entire slope function $\operatorname{expSlope}(z) := (e^z - 1)/z$ ($\operatorname{expSlope}(0) = 1$), and write
+\begin{align*}
+  \mathrm{sh} &:= \widetilde{\Phi}\bigl(\operatorname{expSlope}(r^2 \widetilde{\Phi}) + \operatorname{expSlope}(-r^2 \widetilde{\Phi})\bigr),
+  & \mathrm{ch} &:= e^{r^2 \widetilde{\Phi}} + e^{-r^2 \widetilde{\Phi}}, \\
+  u_+ &:= 2\widetilde{U}\operatorname{expSlope}(2r^2\widetilde{U}),
+  & v_+ &:= 2\widetilde{V}\operatorname{expSlope}(2r^4\widetilde{V}),
+\end{align*}
+so that $e^{2U} = 1 + r^2 u_+$, $e^{2V} = 1 + r^4 v_+$, $C = a_0(1 + \frac{1}{2} r^4 \mathrm{sh}^2)$, and $S = \frac{1}{2} a_0 r^2 \mathrm{sh}\,\mathrm{ch}$.
+Substituting these exact identities into the two-sided Eddington--Finkelstein pullback of the Weyl--Papapetrou metric cancels all negative powers of $r$ and $\hat{A}$ algebraically, expressing the maximal regular cylindrical domain as
+\[
+  \Omega_{\mathrm{DEK}}(a_0, N, q) := \bigl\{x = (v, r, y, \phi) \in \R^4 : |y| < 1 \text{ and } \hat{B}(r, y) > 0\bigr\}
+\]
+and the division-free cylindrical metric $G_{a_0, N, q}$ on $\Omega_{\mathrm{DEK}}(a_0, N, q)$ in the form
+\begin{equation}
+\label{eq:dek-metric}
+  G_{a_0, N, q}(v, r, y, \phi)
+  = \begin{pmatrix}
+    F_{00}/\Delta & F_{01}/\Delta & 0 & F_{03}/\Delta \\
+    F_{01}/\Delta & F_{11}/\Delta & 0 & F_{13}/\Delta \\
+    0 & 0 & \dfrac{\hat{B} e^{2V}}{e^{2U}(1 - y^2)} & 0 \\
+    F_{03}/\Delta & F_{13}/\Delta & 0 & F_{33}/\Delta
+  \end{pmatrix},
+  \qquad \Delta := e^{2U} \hat{B},
+\end{equation}
+where $F_{00}, F_{01}, F_{03}, F_{11}, F_{13}, F_{33} \in C^\infty(\R^2)$ are explicit polynomial combinations of $(a_0, r, y, \allowbreak \widetilde{\Sigma}, \mathrm{sh}, \mathrm{ch}, u_+, v_+)$.
+In particular, on the horizon $r = 0$, one has $\Delta(0, y) = a_0^2(1 + y^2)$ and
+\begin{gather*}
+  F_{00}(0, y) = 0, \qquad F_{01}(0, y) = a_0^4(1 + y^2)^2, \qquad F_{03}(0, y) = 0, \\
+  F_{13}(0, y) = -a_0^3(1 - y^2)(1 + y^2), \qquad F_{33}(0, y) = 4 a_0^4 (1 - y^2).
+\end{gather*}
+On $\Omega_{\mathrm{DEK}}(a_0, N, q)$, the metric determinant equals
+\[
+  \det G_{a_0, N, q}(v, r, y, \phi) = -4 a_0^4 \hat{B}(r, y)^2 e^{4V(r, y)} / e^{4U(r, y)} < 0
+\]
+(as follows from $\det g_{\mathrm{WP}} = -M^2/f^2$, $\det D\Phi_{\mathrm{EF}\to\mathrm{WP}} = -2a_0^2$, and continuity across $\{r = 0\} \cup \{\hat{A} = 0\}$), and the universal Killing Gram determinant satisfies the exact multipole-independent identity
+\begin{equation}
+\label{eq:gram-det}
+  G_{00} G_{33} - G_{03}^2 = -4 a_0^4 r^2 (1 - y^2)
+  \qquad\text{on } \Omega_{\mathrm{DEK}}(a_0, N, q).
+\end{equation}
+
+\begin{proposition}[Two-sided pure-vacuum Einstein solution]
+\label{prop:vacuum}
+For every $a_0 > 0$, $N \in \N$, and $q : \N \to \R$, the domain $\Omega_{\mathrm{DEK}}(a_0, N, q)$ is open, contains the entire horizon $\{r = 0, |y| < 1\}$, and $G_{a_0, N, q}$ is $C^\infty$, Lorentzian of signature $(-, +, +, +)$, and Ricci-flat ($\Ric(G_{a_0, N, q}) = 0$) on all of $\Omega_{\mathrm{DEK}}(a_0, N, q)$.
+\end{proposition}
+
+\begin{proof}
+The proof proceeds in three stages.
+
+\emph{Stage~1 (General Weyl--Papapetrou Ricci reduction).}
+Consider a general stationary axisymmetric Weyl--Papapetrou metric in coordinates $z = (t, r, y, \phi_{\mathrm{WP}})$ built from smooth $(r, y)$-dependent functions $(f, w, M)$ on an open set $U_{\mathrm{WP}} \subseteq \{r \neq 0, |y| < 1\}$ where $f \neq 0$ and $M \neq 0$:
+\begin{equation}
+\label{eq:wp-metric}
+  g_{\mathrm{WP}}(f, w, M)
+  = \begin{pmatrix}
+    -f & 0 & 0 & f w \\
+    0 & \dfrac{M}{f r^2} & 0 & 0 \\
+    0 & 0 & \dfrac{M}{f(1 - y^2)} & 0 \\
+    f w & 0 & 0 & -f w^2 + \dfrac{r^2(1 - y^2)}{f}
+  \end{pmatrix}.
+\end{equation}
+Computing all $64$ Christoffel symbols and all $16$ Ricci components explicitly shows that the $8$ mixed $(t, \phi_{\mathrm{WP}}) \times (r, y)$ components vanish identically, while the remaining $8$ components vanish whenever $(f, w, M)$ satisfy five scalar PDEs:
+\begin{align*}
+  E_f &:= r^2(1 - y^2)\bigl(f(r^2 f_{rr} + 2r f_r + (1 - y^2) f_{yy} - 2y f_y) - r^2 f_r^2 - (1 - y^2) f_y^2\bigr) \\
+      &\quad + f^4\bigl(r^2 w_r^2 + (1 - y^2) w_y^2\bigr) = 0, \\
+  E_w &:= r^2(2 f f_r w_r + f^2 w_{rr}) + (1 - y^2)(2 f f_y w_y + f^2 w_{yy}) = 0, \\
+  Q_{12} &:= -r^2(1 - y^2) M f_r f_y + M f^4 w_r w_y - r^2 y f^2 M_r + r(1 - y^2) f^2 M_y + 2ry M f^2 = 0, \\
+  Q_{\mathrm{diff}} &:= M\bigl(r^4(1-y^2) f_r^2 - r^2(1-y^2)^2 f_y^2 - r^2 f^4 w_r^2 + (1-y^2) f^4 w_y^2\bigr) \\
+      &\quad - 2 r^2(1-y^2) f^2(r M_r + y M_y - 2M) = 0, \\
+  Q_{\mathrm{sum}} &:= 2 r^2(1-y^2) f^2\bigl(r^2(M M_{rr} - M_r^2) + r M M_r + (1-y^2)(M M_{yy} - M_y^2) - y M M_y\bigr) \\
+      &\quad + M^2\bigl(r^4(1-y^2) f_r^2 + r^2(1-y^2)^2 f_y^2 + r^2 f^4 w_r^2 + (1-y^2) f^4 w_y^2\bigr) = 0.
+\end{align*}
+Specifically, $\Ric_{00}$ is proportional to $E_f$; $\Ric_{03}, \Ric_{30}, \Ric_{33}$ are linear combinations of $E_f$ and $E_w$; $\Ric_{12}, \Ric_{21}$ are proportional to $Q_{12}$; and $\Ric_{11}, \Ric_{22}$ are linear combinations of $E_f$, $Q_{\mathrm{diff}}$, and $Q_{\mathrm{sum}}$.
+
+\emph{Stage~2 (Ernst verification and two-sided Eddington--Finkelstein pullback).}
+On the open dense subset $\Omega_{\mathrm{reg}} := \{x \in \Omega_{\mathrm{DEK}} : r \neq 0 \text{ and } \hat{A}(r, y) \neq 0\}$, set
+\[
+  f := \frac{e^{2U}\hat{A}}{\hat{B}}, \qquad
+  w := \frac{2 r \tilde{C}}{e^{2U}\hat{A}}, \qquad
+  M := e^{2V}\hat{A}.
+\]
+With the complex Ernst potential $\mathcal{E} := f + i\psi$ (where $\psi := e^{2U}\hat{J}/\hat{B}$), axisymmetric Laplacian $\Delta_{\mathrm{ax}} u := \partial_r(r^2 u_r) + \partial_y((1 - y^2) u_y)$, and complex gradient square $(\nabla_{\mathrm{ax}} \mathcal{E})^2 := r^2 (\partial_r \mathcal{E})^2 + (1 - y^2)(\partial_y \mathcal{E})^2$, the six first-order PDEs and Laplace equation of Proposition~\ref{prop:potentials} reduce the twist Cauchy--Riemann identities $f^2 w_r = (1 - y^2)\psi_y$ and $f^2 w_y = -r^2 \psi_r$, the real and imaginary parts of the complex Ernst equation $f\,\Delta_{\mathrm{ax}}\mathcal{E} = (\nabla_{\mathrm{ax}}\mathcal{E})^2$, and the three quadrature identities to exact polynomial identities in $(a_0, r, y, \hat{X}, C, S, U_r, U_y, U_{rr}, U_{ry})$ modulo $C^2 - S^2 - a_0^2 = 0$.
+Hence $E_f = E_w = Q_{12} = Q_{\mathrm{diff}} = Q_{\mathrm{sum}} = 0$ on $\Omega_{\mathrm{reg}}$, so $\Ric(g_{\mathrm{WP}}) = 0$ there.
+Next, on the lifted cylindrical coordinate domain $\{r \neq 0, |y| < 1\} \subseteq \R^4$, consider the smooth two-sided Eddington--Finkelstein-to-Weyl coordinate map
+\[
+  \Phi_{\mathrm{EF}\to\mathrm{WP}}(v, r, y, \phi) := \bigl(-2a_0 \phi - r - 2a_0 \log|r|,\; r,\; y,\; -\phi - a_0 v - a_0/r\bigr),
+\]
+which is smooth on both $r > 0$ and $r < 0$ and defines a local coordinate map away from the axis on the universal cover of the azimuthal circle.
+Direct computation verifies that $\Phi_{\mathrm{EF}\to\mathrm{WP}}^* g_{\mathrm{WP}} = G_{a_0, N, q}$ on $\Omega_{\mathrm{reg}}$, and since $\Ric$ is natural under $C^\infty$ diffeomorphisms, $\Ric(G_{a_0, N, q}) = 0$ on $\Omega_{\mathrm{reg}}$.
+
+\emph{Stage~3 (Analytic continuation across $\{r = 0\} \cup \{\hat{A} = 0\}$).}
+Because $G_{a_0, N, q}$ is $C^\infty$ with nonvanishing determinant on $\Omega_{\mathrm{DEK}}$, each component $\Ric_{\mu\nu}(G_{a_0, N, q})$ is continuous on $\Omega_{\mathrm{DEK}}$.
+Fix any $(v, r_0, y_0, \phi) \in \Omega_{\mathrm{DEK}}$.
+The one-dimensional slice $r \mapsto \hat{A}(r, y_0)$ is real-analytic on $\R$ and non-identically zero because $\hat{A}(0, y_0) = -a_0^2(1 - y_0^2) < 0$ (since $|y_0| < 1$).
+By isolated zeros of real-analytic functions, every punctured neighborhood of $r_0$ contains points $r \neq 0$ with $\hat{A}(r, y_0) \neq 0$ and $(v, r, y_0, \phi) \in \Omega_{\mathrm{reg}}$.
+Continuity of $\Ric_{\mu\nu}(G_{a_0, N, q})$ therefore forces $\Ric(G_{a_0, N, q}) = 0$ everywhere on $\Omega_{\mathrm{DEK}}$.
+Finally, Lorentzian signature $(-, +, +, +)$ holds at every point of $\Omega_{\mathrm{DEK}}$ by exhibiting explicit timelike and $3$-dimensional positive-definite spacelike subspaces from the explicit block structure of $G_{a_0, N, q}$ and $\det G_{a_0, N, q} < 0$.
+\end{proof}
+
+\section{Polar Smoothness, Two-Sided Collar, and Extremal Kerr Bridges}
+\label{sec:polar}
+
+To extend $G_{a_0, N, q}$ smoothly across both the North pole ($y = +1$) and South pole ($y = -1$) of $S^2$, we apply smooth two-dimensional Hadamard division to functions vanishing at both $y = \pm 1$.
+For any $f \in C^\infty(\R^2)$ satisfying $f(r, 1) = f(r, -1) = 0$ for all $r \in \R$, repeated fundamental theorem of calculus yields a canonical $C^\infty$ quotient $\mathcal{Q}[f] \in C^\infty(\R^2)$ such that
+\[
+  f(r, y) = (1 - y^2)\, \mathcal{Q}[f](r, y)
+  \qquad\text{for all } (r, y) \in \R^2,
+\]
+with boundary values $\mathcal{Q}[f](r, \pm 1) = \mp \frac{1}{2} \partial_y f(r, \pm 1)$.
+
+\subsection{Simultaneous Conical and NUT Regularity at Both Poles}
+\label{sec:axis-reg}
+
+An axisymmetric metric of the form~\eqref{eq:dek-metric} extends smoothly across $y = \pm 1$ in the stereographic charts $(v, r, X, Y)$ if:
+\begin{enumerate}[leftmargin=1.8em, nosep]
+  \item $F_{03}(r, \pm 1) = F_{13}(r, \pm 1) = F_{33}(r, \pm 1) = 0$ (no NUT/Misner twist singularities on either axis); and
+  \item the conical-regularity defect
+  \[
+    \Delta_{\mathrm{cone}}(r, y) := \hat{B}(r, y)^2 e^{2V(r, y)} - \mathcal{Q}[F_{33}](r, y)
+  \]
+  vanishes at both poles $y = \pm 1$ (so that $g_{yy}(1 - y^2) - g_{\phi\phi}/(1 - y^2) = O(1 - y^2)$, ensuring $2\pi$-periodicity of $\phi$ with zero conical deficit simultaneously at the North and South poles).
+\end{enumerate}
+
+\begin{lemma}[Simultaneous pole regularity for mixed multipoles]
+\label{lem:pole-reg}
+For every $a_0 > 0$, $N \in \N$, $q : \N \to \R$, and $r \in \R$:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item $\hat{B}(r, \pm 1) > 0$ and $\Delta(r, \pm 1) > 0$;
+  \item $F_{03}(r, \pm 1) = F_{13}(r, \pm 1) = F_{33}(r, \pm 1) = 0$;
+  \item $\partial_y F_{33}(r, \pm 1) = \mp 2 \hat{B}(r, \pm 1)^2$, and since $V(r, \pm 1) = 0$ by Proposition~\ref{prop:potentials}(e), $\Delta_{\mathrm{cone}}(r, \pm 1) = 0$;
+  \item the pole $(v, r)$-block determinant satisfies the exact identity
+  \[
+    F_{01}(r, \pm 1)^2 - F_{00}(r, \pm 1) F_{11}(r, \pm 1) = 4 a_0^4 \Delta(r, \pm 1)^2 > 0.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+At $y = \pm 1$, Proposition~\ref{prop:potentials}(e) gives $\Sigma(r, \pm 1) = 0$, $V(r, \pm 1) = 0$, and $\Phi(r, \pm 1) = \pm U(r, \pm 1)$.
+Hence $y C + S = \pm a_0 e^{\pm 2\Phi(r, \pm 1)} = \pm a_0 e^{2 U(r, \pm 1)} \neq 0$, giving
+\[
+  \hat{B}(r, \pm 1) = (r + a_0)^2 + a_0^2 e^{4 U(r, \pm 1)} > 0.
+\]
+Direct evaluation of $F_{03}, F_{13}, F_{33}$ and $\partial_y F_{33}$ at $y = \pm 1$ using $\Sigma(r, \pm 1) = 0$ and $\Phi(r, \pm 1) = \pm U(r, \pm 1)$ gives~(b), $\mathcal{Q}[F_{33}](r, \pm 1) = \mp \frac{1}{2}\partial_y F_{33}(r, \pm 1) = \hat{B}(r, \pm 1)^2 = \hat{B}(r, \pm 1)^2 e^{2V(r, \pm 1)}$ (establishing~(c)), and the determinant identity~(d).
+\end{proof}
+
+Applying $\mathcal{Q}$ to $F_{03}, F_{13}, F_{33}$, and $\Delta_{\mathrm{cone}}$ supplies $C^\infty$ polar data from which we build the North ($b = \mathrm{true}$, $\varepsilon = +1$) and South ($b = \mathrm{false}$, $\varepsilon = -1$) stereographic metrics $g^b_{a_0, N, q}$ directly in $(v, r, X, Y)$ coordinates, using $1 - y_\varepsilon^2 = 4(X^2 + Y^2)/(1 + X^2 + Y^2)^2$ and the smooth tensor identities
+\[
+  (1 - y_\varepsilon^2)\, d\phi = \frac{4(X\,dY - Y\,dX)}{(1 + X^2 + Y^2)^2},
+  \qquad
+  \frac{dy_\varepsilon^2}{1 - y_\varepsilon^2} + (1 - y_\varepsilon^2)\,d\phi^2 = \frac{4(dX^2 + dY^2)}{(1 + X^2 + Y^2)^2},
+\]
+with the $\mathcal{Q}[\Delta_{\mathrm{cone}}]$-term contributing the smooth tensor $\frac{16 \mathcal{Q}[\Delta_{\mathrm{cone}}]}{\Delta(1 + X^2 + Y^2)^4}(X\,dX + Y\,dY)^2$ without any denominator vanishing at $(X, Y) = (0, 0)$.
+Define the maximal regular polar domain
+\[
+  \Omega^b_{a_0, N, q} := \bigl\{z = (v, r, X, Y) \in \R^4 : \hat{B}\bigl(r, y_\varepsilon(X, Y)\bigr) > 0\bigr\}.
+\]
+
+\begin{theorem}[Uniform two-sided $C^\infty(S^2)$ vacuum collar and degenerate Killing horizon]
+\label{thm:polar-collar}
+For every $a_0 > 0$, $N \in \N$, and $q : \N \to \R$, there exists $r_* > 0$ such that on the two-sided open collar $C_{r_*} = \{|r| < r_*\} \subseteq \Omega^b_{a_0, N, q}$ in both North and South charts $b \in \{\mathrm{true}, \mathrm{false}\}$:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item $g^b_{a_0, N, q}$ is $C^\infty$, Lorentzian of signature $(-, +, +, +)$, and Ricci-flat ($\Ric(g^b_{a_0, N, q}) = 0$) on $C_{r_*}$;
+  \item $H = \{z \in C_{r_*} : r = 0\}$ is a degenerate ($\kappa = 0$) Killing horizon for $K = \partial_v$;
+  \item $(\Psi^{b, X})^* G_{a_0, N, q} = g^b_{a_0, N, q}$ on $C_{r_*} \cap \{X \neq 0\}$ and $(\Psi^{b, Y})^* G_{a_0, N, q} = g^b_{a_0, N, q}$ on $C_{r_*} \cap \{Y \neq 0\}$;
+  \item $\Theta^* g^{\mathrm{false}}_{a_0, N, q} = g^{\mathrm{true}}_{a_0, N, q}$ on $\{X^2 + Y^2 \neq 0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\hat{B}(0, y) = a_0^2(1 + y^2) \ge a_0^2 > 0$ on the compact interval $y \in [-1, 1]$ and $\hat{B}$ is continuous on $\R^2$, compactness yields $r_* > 0$ such that $\hat{B}(r, y) > 0$ for all $|r| < r_*$ and all $y \in [-1, 1]$, so $C_{r_*} \subseteq \Omega^b_{a_0, N, q}$ for both charts $b$.
+By construction via Hadamard quotients, $g^b_{a_0, N, q} \in C^\infty(C_{r_*})$, satisfies the pullback identities~(c) on $\{X \neq 0\}$ and $\{Y \neq 0\}$, and satisfies the stereographic gluing identity~(d) on $\{X^2 + Y^2 \neq 0\}$.
+Away from the pole $\{X = Y = 0\}$, $\Ric(g^b_{a_0, N, q}) = 0$ and Lorentzian signature follow from Proposition~\ref{prop:vacuum} via~(c).
+At the pole $(X, Y) = (0, 0)$, the metric is block-diagonal between $(v, r)$ and $(X, Y)$ with $(X, Y)$-block $4\hat{B}(r, \pm 1)e^{-2U(r,\pm 1)} I_2$ (positive-definite) and $(v, r)$-block determinant $-4 a_0^4 < 0$ by Lemma~\ref{lem:pole-reg}(d), certifying Lorentzian signature $(-, +, +, +)$ at the poles; continuity of $\Ric(g^b_{a_0, N, q})$ on $C_{r_*}$ then extends $\Ric = 0$ across the codimension-$2$ pole locus $\{X = Y = 0\}$.
+Finally, $g^b_{a_0, N, q}$ is independent of $v$, so $\mathcal{L}_{\partial_v} g^b_{a_0, N, q} = 0$; taking $f(z) = z^1 = r$ gives $df = dr \neq 0$, and on $\{r = 0\}$ direct evaluation yields $(g^b)^{11} = 0$, $g^b_{\mu\nu} (\partial_v)^\mu = g^b_{0\nu} = a_0^2(1 + y_\varepsilon^2)\,\delta_{\nu 1}$ (nonzero multiple of $dr$), and $g^b_{00} = O(r^2)$, so $g^b(\partial_v, \partial_v) = 0$ and $d(g^b(\partial_v, \partial_v)) = 0$ along $H$.
+\end{proof}
+
+\subsection{Zero-Multipole Identification with Textbook Extremal Kerr}
+\label{sec:kerr-bridges}
+
+Write $G_{\mathrm{Kerr}, a_0} := G_{a_0, 2, 0}$ and $g^b_{\mathrm{Kerr}, a_0} := g^b_{a_0, 2, 0}$ on $\Omega^b_{\mathrm{Kerr}, a_0} := \Omega^b_{a_0, 2, 0}$.
+Recall textbook ingoing Eddington--Finkelstein extremal Kerr ($M = a = a_0$) in coordinates $(v_{\mathrm{EF}}, R, y, \phi_{\mathrm{EF}})$ ($\Sigma_K := R^2 + a_0^2 y^2$, $\Delta_K := (R - a_0)^2$):
+\begin{align*}
+  ds_{\mathrm{EF}}^2
+  &= -\left(1 - \frac{2a_0 R}{\Sigma_K}\right) dv_{\mathrm{EF}}^2 + 2\, dv_{\mathrm{EF}}\, dR - \frac{4a_0^2 R(1 - y^2)}{\Sigma_K}\, dv_{\mathrm{EF}}\, d\phi_{\mathrm{EF}} \\
+  &\quad - 2a_0(1 - y^2)\, dR\, d\phi_{\mathrm{EF}} + \frac{\Sigma_K}{1 - y^2}\, dy^2 + \frac{1 - y^2}{\Sigma_K}\bigl((R^2 + a_0^2)^2 - \Delta_K a_0^2(1 - y^2)\bigr)\, d\phi_{\mathrm{EF}}^2,
+\end{align*}
+and exterior Boyer--Lindquist extremal Kerr on $\Omega_{\mathrm{BL}}(a_0) := \{(t, R, y, \phi_{\mathrm{BL}}) \in \R^4 : R > a_0,\, |y| < 1\}$:
+\begin{align*}
+  ds_{\mathrm{BL}}^2
+  &= -\left(1 - \frac{2a_0 R}{\Sigma_K}\right) dt^2 - \frac{4a_0^2 R(1 - y^2)}{\Sigma_K}\, dt\, d\phi_{\mathrm{BL}} + \frac{\Sigma_K}{\Delta_K}\, dR^2 \\
+  &\quad + \frac{\Sigma_K}{1 - y^2}\, dy^2 + \frac{1 - y^2}{\Sigma_K}\bigl((R^2 + a_0^2)^2 - \Delta_K a_0^2(1 - y^2)\bigr)\, d\phi_{\mathrm{BL}}^2.
+\end{align*}
+
+\begin{proposition}[Exact extremal Kerr coordinate bridges]
+\label{prop:kerr-bridges}
+Let $a_0 > 0$, $N \in \N$, and $q : \N \to \R$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item If $q_n = 0$ for all $n \in \{2, \dots, N\}$, then $g^b_{a_0, N, q} = g^b_{\mathrm{Kerr}, a_0}$ and $\Omega^b_{a_0, N, q} = \Omega^b_{\mathrm{Kerr}, a_0}$ for both charts $b$.
+  \item The global affine $C^\infty$ diffeomorphism $\Phi_{\mathrm{EF}}(v, r, y, \phi) := (2a_0^2 v, a_0 + r, y, \phi + a_0 v)$ ($\det D\Phi_{\mathrm{EF}} = 2a_0^2 > 0$) satisfies $\Phi_{\mathrm{EF}}^* g_{\mathrm{EF}} = G_{\mathrm{Kerr}, a_0}$ on all of $\Omega_{\mathrm{DEK}}(a_0, 2, 0)$.
+  \item On $\Omega_{\mathrm{BL}}(a_0)$, the $C^\infty$ tortoise diffeomorphism
+  \begin{equation}
+  \label{eq:bl-to-ef}
+    \Phi_{\mathrm{BL}\to\mathrm{EF}}(t, R, y, \phi_{\mathrm{BL}})
+    := \left(t + R + 2a_0 \log(R - a_0) - \frac{2a_0^2}{R - a_0},\; R,\; y,\; \phi_{\mathrm{BL}} - \frac{a_0}{R - a_0}\right)
+  \end{equation}
+  satisfies $\Phi_{\mathrm{BL}\to\mathrm{EF}}^* g_{\mathrm{EF}} = g_{\mathrm{BL}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) holds because $(U, \Phi, \Sigma, V)$ depend on $q$ only through $\{q_n : n \in [2, N]\}$, and all four vanish identically when $q|_{[2, N]} = 0$.
+Parts~(b) and~(c) follow by direct matrix multiplication of the explicit Jacobians against $g_{\mathrm{EF}}$ and rational simplification over $\Sigma_K \neq 0$ and $1 - y^2 \neq 0$ (on the entire two-sided domain $\Omega_{\mathrm{DEK}}(a_0, 2, 0)$ in~(b), and on $R - a_0 > 0$ in~(c)).
+\end{proof}
+
+\section{Horizon Universality and Arbitrary-\texorpdfstring{$C^k$}{Ck} Jet Agreement Across \texorpdfstring{$S^2$}{S2}}
+\label{sec:jets}
+
+We now show that every member of the family induces the exact extremal Kerr horizon geometry on $H = \{r = 0\} \cong \R \times S^2$, and that vanishing of the first $k + 1$ multipoles forces complete $C^k$ four-dimensional spacetime metric agreement with extremal Kerr everywhere on $H$, including both poles.
+
+\begin{theorem}[Intrinsic horizon universality and arbitrary-$C^k$ 4D Fr{\'{e}}chet jet agreement]
+\label{thm:jets}
+Let $a_0 > 0$, $N \in \N$, and $q : \N \to \R$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item \textbf{Unconditional horizon universality:} For every chart $b \in \{\mathrm{true}, \mathrm{false}\}$, every $z \in \R^4$ with $z^1 = 0$ (including both poles), and every pair $(\mu, \nu) \neq (1, 1)$,
+  \[
+    \bigl(g^b_{a_0, N, q}\bigr)_{\mu\nu}(z) = \bigl(g^b_{\mathrm{Kerr}, a_0}\bigr)_{\mu\nu}(z).
+  \]
+  \item \textbf{Arbitrary-$C^k$ 4D spacetime jet agreement:} For every $k \in \N$, if $q_n = 0$ for all $n \in \{2, \dots, k + 2\}$, then for both charts $b$, every $z \in \R^4$ with $z^1 = 0$ (including both poles), every $0 \le j \le k$, and all $\mu, \nu \in \{0, 1, 2, 3\}$ (including $(\mu, \nu) = (1, 1)$),
+  \[
+    D^j \bigl((g^b_{a_0, N, q})_{\mu\nu}\bigr)(z) = D^j \bigl((g^b_{\mathrm{Kerr}, a_0})_{\mu\nu}\bigr)(z).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), at $r = 0$, every reduced-potential perturbation in $F_{00}$, $F_{01}$, $F_{03}$, $F_{13}$, $F_{33}$, $\hat{B}$, $e^{2U}$, and $e^{2V}$ enters multiplied by at least one positive power of $r$, so each of these functions agrees identically with its $q = 0$ extremal Kerr value at $r = 0$.
+Because Hadamard division $\mathcal{Q}$ operates strictly in the polar variable $y$ at fixed $r$, the quotients $\mathcal{Q}[F_{03}]$, $\mathcal{Q}[F_{13}]$, $\mathcal{Q}[F_{33}]$, and $\mathcal{Q}[\Delta_{\mathrm{cone}}]$ evaluated at $r = 0$ depend solely on the $r = 0$ slices of $F_{03}, F_{13}, F_{33}, \hat{B}, e^{2V}$, all of which are independent of $q$.
+Consequently, all $15$ polar components with $(\mu, \nu) \neq (1, 1)$ agree identically with extremal Kerr along $\{z^1 = 0\}$ in both charts.
+
+For~(b), call a function $h : \R^2 \to \R$ \emph{smoothly divisible by $r^m$} if there exists $R \in C^\infty(\R^2)$ such that $h(r, y) = r^m R(r, y)$ for all $(r, y) \in \R^2$.
+This property is closed under sums, products, multiplication by arbitrary $C^\infty(\R^2)$ functions, composition of the form $f(r, y) = h(r, y) \cdot \operatorname{expSlope}(h(r, y))$, and crucially under two-dimensional Hadamard division $\mathcal{Q}$: if $h(r, y) = r^m R(r, y)$ vanishes at $y = \pm 1$ for all $r$, then $R(r, \pm 1) = 0$ for all $r \neq 0$, hence by continuity for all $r \in \R$, and $\mathcal{Q}[h](r, y) = r^m \mathcal{Q}[R](r, y)$.
+When $q_n = 0$ for all $n \in \{2, \dots, k + 2\}$, every nonzero summand in~\eqref{eq:pot-U}--\eqref{eq:pot-V} has index $n \ge k + 3$, so the reduced potentials $\widetilde{U}, \widetilde{\Phi}, \widetilde{\Sigma}$ are smoothly divisible by $r^{k+1}$ and $\widetilde{V}$ is smoothly divisible by $r^{2k+2}$.
+Propagating smooth divisibility by $r^{k+1}$ through $\mathrm{sh}, u_+, v_+$, all $F_{\mu\nu} - F_{\mu\nu}|_{q=0}$, $\Delta - \Delta|_{q=0}$, and their Hadamard quotients shows that for every chart $b$ and every $(\mu, \nu) \in \{0, 1, 2, 3\}^2$, on an open collar $\Omega$ containing $\{z^1 = 0\}$, the component difference admits a $C^\infty$ factorization
+\[
+  \bigl(g^b_{a_0, N, q}\bigr)_{\mu\nu}(w) - \bigl(g^b_{\mathrm{Kerr}, a_0}\bigr)_{\mu\nu}(w)
+  = (w^1)^{k+1} \, \mathcal{R}^b_{\mu\nu}(w),
+  \qquad \mathcal{R}^b_{\mu\nu} \in C^\infty(\Omega).
+\]
+By induction on $k$, any function of the form $(w^1)^{k+1} \mathcal{R}(w)$ with $\mathcal{R} \in C^\infty(\Omega)$ has vanishing $j$-th four-dimensional Fr{\'{e}}chet derivative $D^j$ at every point $z \in \Omega$ with $z^1 = 0$ for all $0 \le j \le k$.
+\end{proof}
+
+\begin{remark}[Contrast with $\Lambda > 0$ finite-jet determination]
+\label{rem:zhou}
+In Zhou's finite transverse-jet determination theorem~\cite{zhou2026} (Theorems~1.1 and~5.1; cf.~\cite{katona2024} for analytic $\Lambda > 0$ static horizons), the graph positivity condition $F > |h + d\psi|_\gamma^2$ on a closed connected horizon cross-section yields a positive near-horizon radial coefficient $A > 0$ (realized on the $\Lambda > 0$ cosmological branch), forcing finitely many transverse derivatives (order $1$ in four dimensions for orientable closed cross-sections) to determine a smooth Einstein germ locally, while in higher spacetime dimensions the required jet order can grow without bound ($d \ge 6$, Theorem~6.1) and arbitrarily high-dimensional smooth families agreeing in curvature derivatives through any prescribed finite order are constructed in $d = 11$ (Theorem~7.6).
+Theorem~\ref{thm:jets}(b) and Theorem~\ref{thm:main}(iv) show that in four-dimensional pure vacuum ($\Lambda = 0$, $A = -1 < 0$), no finite jet order $k$ suffices: for every $k \ge 0$, arbitrarily high-dimensional families of pairwise locally non-isometric pure-vacuum metrics share the full $C^k$ four-dimensional jet of extremal Kerr everywhere on $H \cong \R \times S^2$.
+\end{remark}
+
+\section{Unmarked \texorpdfstring{$C^m$}{Cm} Local Non-Isometry and Equatorial Duality}
+\label{sec:nonisom}
+
+Proving that distinct multipole tuples $(q_2, \dots, q_N)$ yield genuinely non-isometric local vacuum spacetimes---without assuming that a candidate isometry preserves Killing fields, fixes the horizon, respects coordinates, or is real-analytic---proceeds in five steps.
+
+\subsection{Calabi--Hartman \texorpdfstring{$C^2 \implies C^\infty$}{C2 => C-infinity} Smoothness Bootstrap}
+\label{sec:calabi-hartman}
+
+\begin{proposition}[Calabi--Hartman bootstrap]
+\label{prop:calabi-hartman}
+Let $g_1, g_2$ be $C^\infty$ metrics with nowhere-vanishing determinant on open sets $\Omega_1, \Omega_2 \subseteq \R^4$, and let $\psi : (U_1, g_1) \to (U_2, g_2)$ be an unmarked local $C^m$ isometry with $2 \le m \le \infty$ on open subsets $U_1 \subseteq \Omega_1$ and $U_2 \subseteq \Omega_2$.
+Then $\psi \in C^\infty(U_1)$.
+\end{proposition}
+
+\begin{proof}
+Since $\psi \in C^2(U_1)$ pulls back $g_2$ to $g_1$ with invertible Jacobian $J(x) = D\psi(x)$, naturality of the Levi-Civita connection gives the quasilinear second-order system on $U_1$:
+\begin{equation}
+\label{eq:ch-pde}
+  \partial_a \partial_b \psi^c(x)
+  = \sum_{d=0}^{3} \Gamma^d_{ab}(g_1)(x)\,\partial_d \psi^c(x)
+    - \sum_{p,q=0}^{3} \Gamma^c_{pq}(g_2)\bigl(\psi(x)\bigr)\,\partial_a \psi^p(x)\,\partial_b \psi^q(x).
+\end{equation}
+If $\psi \in C^n(U_1)$ for $n \ge 2$, then $\partial_a \psi^p \in C^{n-1}(U_1)$ and $\Gamma^c_{pq}(g_2) \circ \psi \in C^n(U_1)$, so the right-hand side of~\eqref{eq:ch-pde} lies in $C^{n-1}(U_1)$ for all $a, b, c$; hence $D^2 \psi \in C^{n-1}(U_1)$, upgrading $\psi$ to $C^{n+1}(U_1)$.
+Induction on $n \ge 2$ yields $\psi \in C^\infty(U_1)$ (cf.~\cite{calabi1970}).
+\end{proof}
+
+\subsection{Closed-Form Extremal Kerr Weyl Traces and Universal Horizon \texorpdfstring{$1$}{1}-Jets}
+\label{sec:weyl-traces}
+
+For $a_0 > 0$ and $(R, y)$ with $\Sigma_K = R^2 + a_0^2 y^2 > 0$, define the rational Weyl eigenvalue functions $\alpha, \beta$ (satisfying $-\Psi_2 = \alpha - i\beta$, i.e.\ $\alpha = -\operatorname{Re}\Psi_2$ and $\beta = \operatorname{Im}\Psi_2$ for $\Psi_2 = -a_0 / (R - i a_0 y)^3$):
+\[
+  \alpha(R, y) := \frac{a_0 R(R^2 - 3a_0^2 y^2)}{(R^2 + a_0^2 y^2)^3},
+  \qquad
+  \beta(R, y) := \frac{a_0^2 y(a_0^2 y^2 - 3R^2)}{(R^2 + a_0^2 y^2)^3},
+\]
+which satisfy $\alpha^2 + \beta^2 = a_0^2 / (R^2 + a_0^2 y^2)^3$.
+
+\begin{proposition}[Closed-form Weyl traces and universal horizon $1$-jets]
+\label{prop:weyl-traces}
+Let $a_0 > 0$, $N \in \N$, and $q : \N \to \R$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item On exterior Boyer--Lindquist extremal Kerr $\Omega_{\mathrm{BL}}(a_0)$, the algebraic Riemann trace invariants~\eqref{eq:weyl-trace} satisfy
+  \begin{align*}
+    \mathcal{I}_2(g_{\mathrm{BL}})(z) &= 12(\alpha^2 - \beta^2), \\
+    \mathcal{I}_3(g_{\mathrm{BL}})(z) &= 12(\alpha^3 - 3\alpha\beta^2), \\
+    \frac{1}{2}\mathcal{I}_2(g_{\mathrm{BL}})(z)^2 - \mathcal{I}_4(g_{\mathrm{BL}})(z) &= \frac{36 a_0^4}{(R^2 + a_0^2 y^2)^6}.
+  \end{align*}
+  \item For every $m \in \N$ and every horizon point $x = (v, 0, y, \phi)$ ($|y| < 1$), $\mathcal{I}_m(G_{a_0, N, q})$ and all four of its first partial derivatives agree at $x$ with $\mathcal{I}_m(G_{\mathrm{Kerr}, a_0})$.
+  In particular, along $\{r = 0, |y| < 1\}$,
+  \begin{align}
+    \frac{1}{2}\mathcal{I}_2(G_{a_0, N, q})^2 - \mathcal{I}_4(G_{a_0, N, q}) &= \frac{36}{a_0^8 (1 + y^2)^6}, \label{eq:I24-hor} \\
+    \frac{\partial(\mathcal{I}_2, \mathcal{I}_3)}{\partial(r, y)}(G_{a_0, N, q}) &= \frac{7776\, y (3 - y^2)}{a_0^{11} (1 + y^2)^{10}} \neq 0 \qquad (\forall y \in (-1, 1) \setminus \{0\}). \label{eq:I23-jac}
+  \end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), factoring the $16 \times 16$ mixed Riemann operator $M(g_{\mathrm{BL}})$ through the $6$-dimensional space of bivectors $\Lambda^2 \R^4$ yields an explicit $6 \times 6$ rational matrix $M_6(z)$ which is conjugate via an explicit rational Carter frame matrix $Q_6(z)$ to the block-diagonal Petrov type~D canonical form $\operatorname{diag}(B(2\alpha, 2\beta), B(-\alpha, \beta), B(-\alpha, \beta))$, where $B(u, v) = \bigl(\begin{smallmatrix} u & -v \\ v & u \end{smallmatrix}\bigr)$.
+Taking traces of the $2$-nd, $3$-rd, and $4$-th powers gives $12(\alpha^2 - \beta^2)$, $12(\alpha^3 - 3\alpha\beta^2)$, and $36(\alpha^4 - 6\alpha^2\beta^2 + \beta^4)$, whence $\frac{1}{2}\mathcal{I}_2^2 - \mathcal{I}_4 = 36(\alpha^2 + \beta^2)^2 = 36 a_0^4/(R^2 + a_0^2 y^2)^6$.
+
+For~(b), pulling back~(a) through Proposition~\ref{prop:kerr-bridges}(b)--(c) evaluates $\mathcal{I}_2, \mathcal{I}_3, \frac{1}{2}\mathcal{I}_2^2 - \mathcal{I}_4$ on $G_{\mathrm{Kerr}, a_0}$ for $r > 0$, and $C^\infty$ smoothness across $\{r = 0\}$ extends the formulas and their first partial derivatives to $r = 0$ (yielding~\eqref{eq:I24-hor} and~\eqref{eq:I23-jac} at $q = 0$).
+To pass from $q = 0$ to arbitrary $(N, q)$, apply the near-horizon boost dilation $D_s(v, r, y, \phi) := (v/s, s r, y, \phi)$ ($s \neq 0$).
+Direct computation shows that the rescaled metric $G^{(s)}_{a_0, N, q} := D_s^* G_{a_0, N, q}$ extends smoothly to $s = 0$ (where it equals the NHEK metric) and satisfies
+\[
+  G^{(s)}_{a_0, N, q}(x) - G^{(s)}_{\mathrm{Kerr}, a_0}(x) = s^2 \, R_{a_0, N, q}(s, x)
+\]
+with $R_{a_0, N, q}$ smooth in $(s, x)$ near $s = 0$.
+Because $G_{a_0, N, q}$ is independent of $v$ and $\phi$, we have $\partial_v \mathcal{I}_m = \partial_\phi \mathcal{I}_m = 0$ and it suffices to evaluate at $x_0 = (0, 1, y, 0)$, where $D_s(x_0) = (0, s, y, 0)$ is smooth across $s = 0$.
+Differentiating the diffeomorphism-invariance identity $\mathcal{I}_m(G_{a_0, N, q})(0, s, y, 0) = \mathcal{I}_m(G^{(s)}_{a_0, N, q})(0, 1, y, 0)$ with respect to $s$ at $s = 0$ shows that the $s^0$ and $s^1$ coefficients---which recover $\mathcal{I}_m(0, 0, y, 0)$ and $\partial_r \mathcal{I}_m(0, 0, y, 0)$ (and hence also $\partial_y \mathcal{I}_m$ along $r = 0$)---depend only on the $s^0$ and $s^1$ jets of $G^{(s)}$ and are therefore completely independent of $(N, q)$.
+\end{proof}
+
+\subsection{Killing-Frame Locking and Equatorial Reflection Reduction}
+\label{sec:frame-lock}
+
+\begin{proposition}[Intrinsic Killing-frame locking up to equatorial reflection]
+\label{prop:frame-lock}
+Let $a_0 > 0$, $N \in \N$, and $q, q' : \N \to \R$.
+Let $U_1 \subseteq \Omega_{\mathrm{DEK}}(a_0, N, q)$ and $U_2 \subseteq \Omega_{\mathrm{DEK}}(a_0, N, q')$ be open, let $x_0 = (v_0, 0, y_0, \phi_0) \in U_1$ be any cylindrical horizon point ($|y_0| < 1$), and let $\psi : (U_1, G_{a_0, N, q}) \to (U_2, G_{a_0, N, q'})$ be an unmarked local $C^m$ isometry ($2 \le m \le \infty$).
+Then $\psi \in C^\infty(U_1)$ and there exist an off-equatorial horizon point $x_1 = (v_1, 0, y_1, \phi_1) \in U_1$ ($|y_1| < 1$, $y_1 \neq 0$), an open neighborhood $W' \subseteq U_1$ of $x_1$, and a sign $\varepsilon \in \{+1, -1\}$ such that:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item on $W'$, $D\psi(\partial_v) = \partial_v$, $D\psi(\partial_\phi) = \partial_\phi$, and $\varepsilon \det(D\psi(w)) > 0$ for all $w \in W'$ (in particular $\varepsilon = +1$ whenever $\psi$ is orientation-preserving);
+  \item setting $(q'_\varepsilon, \psi_\varepsilon, U_{2,\varepsilon}) := (q', \psi, U_2)$ when $\varepsilon = +1$ and $(\tilde{q}', \mathcal{R} \circ \psi, \mathcal{R}(U_2))$ when $\varepsilon = -1$, the map $\psi_\varepsilon : (W', G_{a_0, N, q}) \to (U_{2,\varepsilon}, G_{a_0, N, q'_\varepsilon})$ is an oriented axisymmetric marked $C^\infty$ local isometry (Definition~\ref{def:marked}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:calabi-hartman}, $\psi \in C^\infty(U_1)$.
+Because $U_1$ is an open neighborhood of $x_0 = (v_0, 0, y_0, \phi_0)$, we may choose an off-equatorial horizon point $x_1 = (v_1, 0, y_1, \phi_1) \in U_1$ with $|y_1| < 1$ and $y_1 \neq 0$.
+Write $D(w) := \frac{\partial(\mathcal{I}_2, \mathcal{I}_3)}{\partial(r, y)}(G_{a_0, N, q})(w)$ and $D'(z) := \frac{\partial(\mathcal{I}_2, \mathcal{I}_3)}{\partial(r, y)}(G_{a_0, N, q'})(z)$.
+By~\eqref{eq:I23-jac} and continuity, $D(w) \neq 0$ on an open ball $W \subseteq U_1$ around $x_1$.
+
+Because $\mathcal{I}_j(G') \circ \psi = \mathcal{I}_j(G)$ and both metrics are independent of $(v, \phi)$, the chain rule gives the exact $2 \times 2$ Jacobian factorization
+\[
+  D(w) = D'\bigl(\psi(w)\bigr)\bigl(J_{11}(w) J_{22}(w) - J_{12}(w) J_{21}(w)\bigr)
+  \qquad (\forall w \in W).
+\]
+Since $D(w) \neq 0$, this immediately forces $D'(\psi(w)) \neq 0$ on $W$ \emph{without} assuming horizon preservation.
+Differentiating $\mathcal{I}_2(G') \circ \psi = \mathcal{I}_2(G)$ and $\mathcal{I}_3(G') \circ \psi = \mathcal{I}_3(G)$ along $\partial_v$ and $\partial_\phi$ therefore gives a homogeneous $2 \times 2$ linear system in $(J_{1,\alpha}, J_{2,\alpha})$ ($\alpha \in \{0, 3\}$) with determinant $D'(\psi(w)) \neq 0$, forcing $J_{10} = J_{20} = J_{13} = J_{23} = 0$ identically on $W$.
+Let $A(w) := \bigl(\begin{smallmatrix} J_{00} & J_{03} \\ J_{30} & J_{33} \end{smallmatrix}\bigr)$ be the $(0, 3)$ Killing block of $J(w)$; then $\det J = (\det A)(J_{11}J_{22} - J_{12}J_{21}) \neq 0$, so $\det A(w) \neq 0$ on $W$.
+
+Next, pullback of the universal Killing Gram determinant~\eqref{eq:gram-det} gives
+\[
+  (\det A(w))^2 \bigl(-4 a_0^4 (\psi^1(w))^2 (1 - (\psi^2(w))^2)\bigr) = -4 a_0^4 (w^1)^2 (1 - (w^2)^2)
+  \qquad (\forall w \in W).
+\]
+Since $\det A(w) \neq 0$ and $|\psi^2(w)|, |w^2| < 1$, we obtain horizon preservation $\psi^1(w) = 0 \iff w^1 = 0$ on $W$.
+On $W \cap \{r = 0\}$, invariance of $\frac{1}{2}\mathcal{I}_2^2 - \mathcal{I}_4$ and~\eqref{eq:I24-hor} force $(\psi^2(w))^2 = (w^2)^2$; shrinking $W$ if needed so $w^2 \neq 0$ on $W$, continuity gives a constant sign $\varepsilon \in \{+1, -1\}$ such that $\psi^2(w) = \varepsilon w^2$ on $W \cap \{r = 0\}$, and hence $J_{12}(x_1) = 0$ and $J_{22}(x_1) = \varepsilon$.
+
+Away from the horizon ($w \in W \setminus \{r = 0\}$), the $(0, 3)$ Killing Gram matrix is nondegenerate by~\eqref{eq:gram-det}.
+Since $\partial_v$ and $\partial_\phi$ are commuting Killing fields on both source and target and $J_{1\alpha} = J_{2\alpha} = 0$ ($\alpha \in \{0, 3\}$), differentiating the metric pullback identity along the Killing directions and combining the symmetry $\partial_\alpha J_{\beta\gamma} = \partial_\gamma J_{\beta\alpha}$ with the induced antisymmetry of the Killing-block contractions first forces $\partial_0 A = \partial_3 A = 0$; differentiating along the transverse directions $(r, y)$ then eliminates $\partial_1 A$ and $\partial_2 A$ via invertibility of the $(0, 3)$ Gram matrix on $W \setminus \{r = 0\}$.
+Continuity extends $\partial_\mu A = 0$ across $\{r = 0\}$ to the convex ball $W$; hence $A$ is constant on $W$.
+Differentiating $\mathcal{I}_2(G') \circ \psi = \mathcal{I}_2(G)$ and $\mathcal{I}_3(G') \circ \psi = \mathcal{I}_3(G)$ along $\partial_r$ at $x_1$ using Proposition~\ref{prop:weyl-traces}(b) (since $\psi^2(x_1) = \varepsilon y_1$ and $\mathcal{I}_2, \mathcal{I}_3$ are even in $y$) together with $D'(\psi(x_1)) = \varepsilon D(x_1) \neq 0$ locks $J_{11}(x_1) = 1$ and $J_{21}(x_1) = 0$.
+Now evaluate the pullback $J^\top G'(\psi) J = G$ and its first $r$-derivative at $x_1$ using the universal horizon $1$-jets
+\begin{gather*}
+  G_{00}|_{r=0} = 0, \qquad G_{01}|_{r=0} = a_0^2(1 + y^2), \qquad G_{03}|_{r=0} = 0, \qquad G_{33}|_{r=0} = \frac{4a_0^2(1 - y^2)}{1 + y^2}, \\
+  \partial_r G_{00}|_{r=0} = 0, \qquad \partial_r G_{03}|_{r=0} = \frac{4a_0^2(1 - y^2)}{1 + y^2}, \qquad \partial_r G_{33}|_{r=0} = \frac{8 a_0(1 - y^2) y^2}{(1 + y^2)^2}.
+\end{gather*}
+In order: the $(0, 0)$ entry at $x_1$ gives $J_{30}^2 G_{33}(x_1) = 0 \implies J_{30} = 0$; the $(0, 1)$ entry with $J_{11}(x_1) = 1$ gives $J_{00} = 1$; the $r$-derivative of the $(0, 3)$ entry gives $J_{00} J_{33} = 1 \implies J_{33} = 1$; and the $r$-derivative of the $(3, 3)$ entry gives $2 J_{03} \partial_r G_{03}(x_1) = 0 \implies J_{03} = 0$.
+Thus $A = I_2$ on $W$ and $\det(D\psi(x_1)) = \varepsilon$, so by continuity $\varepsilon \det(D\psi(w)) > 0$ on a smaller open neighborhood $W' \subseteq W$ of $x_1$, proving~(a).
+
+For~(b), under $(y, q') \mapsto (-y, \tilde{q}')$, $P_n(-y) = (-1)^n P_n(y)$ leaves $U, \Sigma, V$ invariant while negating $\Phi$, which satisfies $\mathcal{R}^* G_{a_0, N, \tilde{q}'} = G_{a_0, N, q'}$.
+Since $\det D\mathcal{R} = -1$ and $D\mathcal{R}$ fixes $\partial_v$ and $\partial_\phi$, setting $(q'_\varepsilon, \psi_\varepsilon, U_{2,\varepsilon}) = (\tilde{q}', \mathcal{R} \circ \psi, \mathcal{R}(U_2))$ when $\varepsilon = -1$ yields an oriented axisymmetric marked $C^\infty$ local isometry.
+\end{proof}
+
+\subsection{Marked Killing-Gram Obstruction Polynomial}
+\label{sec:obstruction-poly}
+
+\begin{definition}[Oriented axisymmetric marked local isometry]
+\label{def:marked}
+For $k \in \N \cup \{\infty\}$ with $k \ge 1$, an \emph{oriented axisymmetric marked $C^k$ local isometry} $\psi : (U_1, g_1) \to (U_2, g_2)$ between open sets $U_1, U_2 \subseteq \R^4$ is a $C^k$ map $\psi : U_1 \to U_2$ such that $\det(D\psi(x)) > 0$, $(\psi^* g_2)(x) = g_1(x)$, $D\psi(x)(\partial_v) = \partial_v$, and $D\psi(x)(\partial_\phi) = \partial_\phi$ for all $x \in U_1$.
+\end{definition}
+
+\begin{proposition}[Marked Killing-Gram non-isometry]
+\label{prop:marked-obstruction}
+Let $a_0 > 0$, $N \ge 2$, and $q, q' : \N \to \R$ satisfy $q_n \neq q'_n$ for some $n \in \{2, \dots, N\}$.
+Let $\ell \in \{2, \dots, N\}$ be the least index with $\Delta c := q_\ell - q'_\ell \neq 0$, and define the obstruction polynomial
+\begin{equation}
+\label{eq:obs-poly}
+\begin{aligned}
+  P_{\mathrm{obs}, \ell}(y)
+  :={}& 2y(y^2 - 1) P_{\ell-1}(y) + (3y^2 - 1) S_\ell(y) \\
+      & + \frac{1}{4}(3 - y^2)(y^2 - 1)\bigl((y^2 + 1)P_\ell(y) - 2y P_{\ell-1}(y) - 2 S_\ell(y)\bigr),
+\end{aligned}
+\end{equation}
+where $S_\ell(y) := y P_{\ell-1}(y) - P_{\ell-2}(y)$.
+Then $P'_{\mathrm{obs}, \ell}(1) = 2\ell + 4 > 0$, so $P_{\mathrm{obs}, \ell}$ is a nonzero polynomial.
+Moreover, for every horizon point $x_0 \in \{r = 0, |y| < 1\}$ and all open sets $U_1 \subseteq \Omega_{\mathrm{DEK}}(a_0, N, q)$ with $x_0 \in U_1$ and $U_2 \subseteq \Omega_{\mathrm{DEK}}(a_0, N, q')$, no oriented axisymmetric marked $C^1$ local isometry $\psi : (U_1, G_{a_0, N, q}) \to (U_2, G_{a_0, N, q'})$ exists.
+\end{proposition}
+
+\begin{proof}
+First, compute $P'_{\mathrm{obs}, \ell}(1)$ using $P_k(1) = 1$ and $P'_k(1) = k(k+1)/2$.
+We have $S_\ell(1) = 1 - 1 = 0$ and
+\[
+  S'_\ell(1) = P_{\ell-1}(1) + P'_{\ell-1}(1) - P'_{\ell-2}(1)
+  = 1 + \frac{(\ell-1)\ell}{2} - \frac{(\ell-2)(\ell-1)}{2} = \ell.
+\]
+The third summand in~\eqref{eq:obs-poly} is a product of two polynomials vanishing at $y = 1$ (namely $y^2 - 1$ and $(y^2+1)P_\ell - 2y P_{\ell-1} - 2 S_\ell$), so its derivative at $y = 1$ vanishes.
+Differentiating the first two summands at $y = 1$ yields
+\[
+  P'_{\mathrm{obs}, \ell}(1) = \bigl(2 \cdot 1 \cdot 1 \cdot 2\bigr) + \bigl((3 - 1) \cdot \ell\bigr) + 0 = 2\ell + 4 > 0,
+\]
+proving $P_{\mathrm{obs}, \ell} \not\equiv 0$.
+
+Now suppose for contradiction that an oriented axisymmetric marked $C^1$ local isometry $\psi : (U_1, G_{a_0, N, q}) \to (U_2, G_{a_0, N, q'})$ exists with $x_0 \in U_1 \cap \{r = 0, |y| < 1\}$.
+Since $P_{\mathrm{obs}, \ell} \not\equiv 0$ has only finitely many roots, we may choose an off-equatorial horizon point $x_1 = (v_1, 0, y_1, \phi_1) \in U_1$ with $|y_1| < 1$, $y_1 \neq 0$, and $P_{\mathrm{obs}, \ell}(y_1) \neq 0$.
+Because $\psi$ preserves $\partial_v$ and $\partial_\phi$, it preserves $G_{00}, G_{03}, G_{33}$ and their Gram determinant~\eqref{eq:gram-det}, forcing $\psi^1(x_1) = 0$ and $(\psi^2(x_1))^2 = y_1^2$; the marked orientation condition $\det(D\psi) > 0$ together with the $(0, 1)$ metric pullback forces $\psi^2(x_1) = y_1$ and $\partial_r \psi^1(x_1) = 1$.
+Restrict $\psi$ to the radial curve $\gamma(r) := (v_1, r, y_1, \phi_1)$ and write $\tilde{r}(r) := \psi^1(\gamma(r)) = r\, S(r)$ (so $S(0) = \partial_r \psi^1(x_1) = 1$) and $\tilde{y}(r) := \psi^2(\gamma(r))$ (with $\tilde{y}(0) = y_1$).
+Preservation of the Killing Gram determinant~\eqref{eq:gram-det}, $G_{33}$, and $G_{03}$ along $\gamma(r)$ gives
+\begin{equation}
+\label{eq:marked-gram}
+  S(r)^2 \bigl(1 - \tilde{y}(r)^2\bigr) = 1 - y_1^2, \qquad
+  G'_{33}(\tilde{r}(r), \tilde{y}(r)) = G_{33}(r, y_1), \qquad
+  G'_{03}(\tilde{r}(r), \tilde{y}(r)) = G_{03}(r, y_1).
+\end{equation}
+Since $q_j = q'_j$ for all $2 \le j < \ell$, the potentials $(U, \Phi, \Sigma)$ of $q$ and $q'$ differ at leading order $r^\ell$ by $\Delta c\, r^\ell (P_\ell(y_1), P_{\ell-1}(y_1), S_\ell(y_1))$, which yields exact finite limits
+\[
+  \Delta_{33} := \lim_{r \to 0} \frac{G_{33}(r, y_1) - G'_{33}(r, y_1)}{r^\ell},
+  \qquad
+  \Delta_{03} := \lim_{r \to 0} \frac{G_{03}(r, y_1)/r - G'_{03}(r, y_1)/r}{r^\ell}.
+\]
+Applying the Hadamard difference decomposition to~\eqref{eq:marked-gram} (using $S(0) = 1$) gives a nonsingular $2 \times 2$ linear system in $((S(r) - 1)/r^\ell, (\tilde{y}(r) - y_1)/r^\ell)$ whose $r \to 0$ limit solves to
+\[
+  \eta := \lim_{r \to 0} \frac{\tilde{y}(r) - y_1}{r^\ell} = \frac{\Delta_{33}}{b_0},
+  \qquad
+  \sigma := \lim_{r \to 0} \frac{S(r) - 1}{r^\ell} = \frac{y_1}{1 - y_1^2}\,\eta,
+  \qquad b_0 := -\frac{16 a_0^2 y_1}{(1 + y_1^2)^2} \neq 0.
+\]
+Substituting $(\sigma, \eta)$ into the $r^\ell$-limit of the third equation in~\eqref{eq:marked-gram} forces the compatibility relation
+\[
+  \Delta_{03} = \frac{4 a_0^2(1 - y_1^2)}{1 + y_1^2}\,\sigma + b_0\,\eta = \frac{3 - y_1^2}{4}\,\Delta_{33}.
+\]
+On the other hand, direct rational simplification of the leading $r^\ell$ differences evaluates
+\[
+  \Delta_{03} - \frac{3 - y_1^2}{4}\,\Delta_{33}
+  = \frac{8 a_0^2\, \Delta c\, P_{\mathrm{obs}, \ell}(y_1)}{(y_1^2 + 1)^2} \neq 0,
+\]
+a contradiction.
+\end{proof}
+
+\subsection{Polar Two-Chart Lifting Across Both Poles and Proof of the Main Theorem}
+\label{sec:polar-lift}
+
+\begin{theorem}[Global polar $\Z_2$ reflection and unmarked non-isometry at every horizon point of $S^2$]
+\label{thm:polar-nonisom}
+Let $a_0 > 0$, $N \ge 2$, $q, q' : \N \to \R$, and $m \in \N \cup \{\infty\}$ with $m \ge 2$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, nosep]
+  \item For both charts $b$, $g^{\neg b}_{a_0, N, \tilde{q}}(z) = g^b_{a_0, N, q}(z)$ for all $z \in \R^4$, and the identity map $z \mapsto z$ is a global unmarked $C^\infty$ isometry $(\Omega^b_{a_0, N, q}, g^b_{a_0, N, q}) \to (\Omega^{\neg b}_{a_0, N, \tilde{q}}, g^{\neg b}_{a_0, N, \tilde{q}})$ intertwining $\Psi^{b, X}, \Psi^{b, Y}$ with $\mathcal{R}$ via~\eqref{eq:chart-swap-reflect}.
+  \item Around any horizon point $z_0 \in \R^4$ with $z_0^1 = 0$ (including the North and South poles $(v, 0, 0, 0)$):
+  \begin{itemize}[leftmargin=1.4em, nosep]
+    \item if $q \neq q'$ on $[2, N]$, no orientation-preserving unmarked local $C^m$ isometry exists from any open neighborhood $U_1 \subseteq \Omega^b_{a_0, N, q}$ of $z_0$ into any open $U_2 \subseteq \Omega^b_{a_0, N, q'}$;
+    \item if $q \neq q'$ on $[2, N]$ and $q \neq \tilde{q}'$ on $[2, N]$, no unmarked local $C^m$ isometry exists between any charts $b_1, b_2$ from any open neighborhood $U_1 \subseteq \Omega^{b_1}_{a_0, N, q}$ of $z_0$ into any open $U_2 \subseteq \Omega^{b_2}_{a_0, N, q'}$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) holds because replacing $(y, q) \mapsto (-y, \tilde{q})$ preserves $U$, $\Sigma$, $V$, $\hat{B}$, $\Delta$, $\Delta_{\mathrm{cone}}$, and all six metric numerators $F_{00}, F_{01}, F_{03}, F_{11}, F_{13}, F_{33}$ while negating $\Phi$, and negating $y$ commutes with the reflection-equivariant Hadamard quotient $\mathcal{Q}$; since $y_{\neg b}(X, Y) = -y_b(X, Y)$, every polar metric component of $g^{\neg b}_{a_0, N, \tilde{q}}$ coincides identically with $g^b_{a_0, N, q}$.
+
+For~(b), suppose an unmarked local $C^m$ isometry $\psi : (U_1, g^{b_1}_{a_0, N, q}) \to (U_2, g^{b_2}_{a_0, N, q'})$ exists on an open neighborhood $U_1$ of $z_0$ with $z_0^1 = 0$.
+By Proposition~\ref{prop:calabi-hartman}, $\psi \in C^\infty(U_1)$.
+Even if $z_0$ or $\psi(z_0)$ lies at a pole $(X, Y) = (0, 0)$, the relatively open subset $U_1 \cap \{r = 0\}$ of the $3$-dimensional horizon hypersurface cannot be mapped by the local diffeomorphism $\psi$ into the codimension-$2$ pole locus $\{X' = Y' = 0\}$ of $U_2$: there exists an off-pole horizon point $z_1 \in U_1$ with $(z_1^2, z_1^3) \neq (0, 0)$ whose image $\psi(z_1) \in U_2$ also avoids $\{X' = Y' = 0\}$.
+Conjugating $\psi$ near $z_1$ by $\Upsilon_{b_1}$ on the source and by $\Psi^{b_2, X}$ or $\Psi^{b_2, Y}$ on the target produces an unmarked local $C^\infty$ isometry $\hat{\psi}$ between cylindrical metrics $G_{a_0, N, q}$ and $G_{a_0, N, q'}$ around a cylindrical horizon point $x_0 = (v_0, 0, y_0, \phi_0)$ with $|y_0| < 1$.
+(In the orientation-preserving same-chart case $b_1 = b_2 = b$, $\det D\Upsilon_b$ and $\det D\Psi^{b, X} = \det D\Psi^{b, Y}$ have the same sign $-\varepsilon_b$, so conjugation preserves $\det > 0$.)
+Applying Proposition~\ref{prop:frame-lock} to $\hat{\psi}$ produces an oriented axisymmetric marked $C^\infty$ local isometry from $G_{a_0, N, q}$ to $G_{a_0, N, q'_\varepsilon}$ near a horizon point $x_1$, where $\varepsilon = +1$ (so $q'_\varepsilon = q'$) in the orientation-preserving same-chart case and $\varepsilon \in \{+1, -1\}$ (so $q'_\varepsilon \in \{q', \tilde{q}'\}$) in the unoriented case.
+In both cases $q \neq q'_\varepsilon$ on $[2, N]$, contradicting Proposition~\ref{prop:marked-obstruction}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:jet-moduli}]
+Parts~(i), (ii), (iii), and~(iv) of Theorem~\ref{thm:main} are given respectively by Theorem~\ref{thm:polar-collar}, Proposition~\ref{prop:kerr-bridges}, Theorem~\ref{thm:jets}, and Theorem~\ref{thm:polar-nonisom}.
+Corollary~\ref{cor:jet-moduli} follows directly from Theorem~\ref{thm:main}(i)--(iv): when $q_2 = \dots = q_{k+2} = 0$, every choice of $(q_{k+3}, \dots, q_N) \in \R^{N-k-2}$ produces a smooth two-sided pure-vacuum collar matching extremal Kerr to $C^k$ everywhere on $H \cong \R \times S^2$; taking $q' = 0$ shows every nonzero tuple satisfies both $q \neq 0$ and $q \neq \tilde{0} = 0$, hence admits no unmarked local $C^2$ isometry into extremal Kerr around any horizon point of $S^2$; and two distinct tuples $q, q'$ on the fundamental domain where either all odd coefficients in $[k+3, N]$ vanish or the coefficient at the smallest odd index $n \in [k+3, N]$ with $q_n \neq 0$ is positive cannot satisfy $q = \tilde{q}'$, hence admit no unmarked local $C^2$ isometry around any horizon point of $S^2$.
+\end{proof}
+
+\begin{remark}[Varying the Kerr scale $a_0$]
+\label{rem:scale-rigidity}
+Theorem~\ref{thm:main}(iv) compares metrics at a fixed Kerr scale $a_0 > 0$, as does the kernel-verified Lean theorem.
+However, no member $g^b_{a_0, N, q}$ can be locally $C^2$-isometric around any horizon point to a member $g^{b'}_{a_0', N', q'}$ (in particular, to extremal Kerr) of a \emph{different} scale $a_0' \neq a_0$: the same Jacobian factorization and Killing Gram argument as in Proposition~\ref{prop:frame-lock} forces $\psi^1(w) = 0 \iff w^1 = 0$ on an open ball $W$ around an off-equatorial horizon point $x_1$, where~\eqref{eq:I24-hor} gives $u' = c u$ with $u := 1 + y^2$, $u' := 1 + (\psi^2)^2$, and $c := (a_0 / a_0')^{4/3}$.
+By Proposition~\ref{prop:weyl-traces}(a)--(b), the dimensionless horizon Weyl ratio equals
+\[
+  \frac{\mathcal{I}_2}{\sqrt{\frac{1}{2}\mathcal{I}_2^2 - \mathcal{I}_4}}\bigg|_{r=0}
+  = 2\left(-1 + \frac{18}{u} - \frac{48}{u^2} + \frac{32}{u^3}\right)
+  =: f(u).
+\]
+Invariance requires $f(cu) = f(u)$ on a nonempty open interval of $u \in (1, 2)$; clearing denominators and comparing coefficients forces $c = 1$, hence $a_0' = a_0$.
+\end{remark}
+
+\section{Formalization, Verification, and Provenance}
+\label{sec:formalization}
+
+The four coordinate-level clauses of Theorem~\ref{thm:main} and their supporting coordinate-geometric theorems are formally verified inside the Lean~4 kernel (\code{leanprover/lean4:v4.35.0}) in the Truth Mines repository pinned at commit
+\[
+  \code{bb735411d3804f9b9c5cd0764dccbf22ee86e404}.
+\]
+The transitive import closure of \id{TruthMines.BlackHoleUniqueness.Main} inside the repository is completely self-contained over Mathlib (zero imports from other Truth Mines packages, zero external computational certificates) and consists of $18$ Lean~4 modules totaling $19{,}602$ lines under \id{TruthMines/BlackHoleUniqueness/} (pinned directory URL \id{https://github.com/tomato414941/truth-mines/tree/bb735411d3804f9b9c5cd0764dccbf22ee86e404/TruthMines/BlackHoleUniqueness}, Git tree SHA \id{07b89a22cd786dd16a12a84fc4d930f9d4106fb6}):
+\id{Defs.lean} (249),
+\id{LegendrePoly.lean} (284),
+\id{Calculus4.lean} (1{,}218),
+\id{NHEKLinearized.lean} (61),
+\id{PolarCharts4.lean} (1{,}575),
+\id{WeylErnstPotentials.lean} (864),
+\id{WeylErnstVacuum.lean} (1{,}179),
+\id{WeylErnstRicci.lean} (1{,}380),
+\id{WeylErnstPullback.lean} (2{,}627),
+\id{DistortedExtremalKerrCollar.lean} (541),
+\id{DistortedExtremalKerrPolarCharts.lean} (606),
+\id{NHEKScaling.lean} (256),
+\id{DistortedExtremalKerr.lean} (1{,}409),
+\id{BoyerLindquistCurvature.lean} (2{,}119),
+\id{HorizonCurvatureAndReflection.lean} (1{,}841),
+\id{UnmarkedNonIsometry.lean} (2{,}026),
+\id{HorizonJetAgreement.lean} (1{,}191), and
+\id{Main.lean} (176).
+
+Table~\ref{tab:lean-map} indexes the main definitions, propositions, and theorems of this paper against their exact Lean~4 declarations.
+Note on verification scope: the four coordinate-level clauses of Theorem~\ref{thm:main} (metric identities, regularity, vacuum equations, degenerate horizon predicates, $C^k$ jet agreement, and fixed-$a_0$ unmarked local non-isometry in two compatible stereographic charts) and the public declarations listed in Table~\ref{tab:lean-map} are formally verified inside the Lean~4 kernel.
+In Table~\ref{tab:lean-map}, Proposition~\ref{prop:frame-lock} summarizes two facts proved in \id{UnmarkedNonIsometry.lean}: the internal \code{private} lemma \id{dek_unmarked_isometry_frame_lock} (L830, which returns $C^\infty$ smoothness, a horizon point $x_1$, an open neighborhood $W'$, Killing-frame preservation, and locally constant Jacobian sign, using an off-equatorial witness inside its proof) together with the equatorial-reflection assembly performed inside the public theorem \id{distortedExtremalKerr_not_unmarked_isometric} (L1202).
+The abstract manifold quotient interpretation across $S^2$, parameter-space consequences such as Corollary~\ref{cor:jet-moduli} (which follows immediately from Theorem~\ref{thm:main}(i)--(iv)), Remark~\ref{rem:scale-rigidity} (ruling out $a_0' \neq a_0$), the informal motivation via the exterior $\kappa \downarrow 0$ scaling limit of~\cite{ernst1968,tomimatsu1984,breton1997,breton1998,abdolrahimi2015}, supplementary expository calculations (such as the closed-form determinant $\det G$ and the Newman--Penrose identification of $\Psi_2$), physical remarks comparing with~\cite{katona2024,zhou2026}, and source-level line counts lie outside the stated kernel theorem.
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between mathematical statements in this paper and verified Lean~4 declarations (pinned at commit \id{bb735411d3804f9b9c5cd0764dccbf22ee86e404}).}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} @{}}
+\toprule
+Paper reference & Lean~4 declaration & Module and line \\
+\midrule
+Definition~\ref{def:lorentzian} & \id{IsLorentzianMatrix4}, \id{ricci4}, \id{SatisfiesEinsteinVacuum4}, \id{curvatureTrace4} & \id{Defs.lean} (L78, L106, L132, L119) \\
+Definition~\ref{def:horizon-iso} & \id{IsDegenerateKillingHorizon4}, \id{IsLocalIsometry4}, \id{IsLocalOrientedIsometry4} & \id{Defs.lean} (L174, L194, L205) \\
+Stereographic atlas~\eqref{eq:stereo-trans} & \id{stereoTransition4}, \id{stereoToCylX4}, \id{stereoToCylY4} & \id{PolarCharts4.lean} (L337, L352, L359) \\
+Theorem~\ref{thm:main} & \id{extremal_kerr_horizon_local_vacuum_nonuniqueness} & \id{Main.lean} (L87) \\
+Proposition~\ref{prop:potentials} & \id{weylReducedPhi_pole_one}--\id{weylReducedV_pole_neg_one}, \id{weylPotential_pde_phi_r}--\id{weylPotential_pde_U_laplace} & \id{WeylErnstPotentials.lean} (L177--L218, L405--L636) \\
+Killing Gram identity~\eqref{eq:gram-det} & \id{dek_killing_gram_det} & \id{DistortedExtremalKerr.lean} (L58) \\
+Stage~1 Ricci reduction & \id{ricci4_weylPapapetrou_eq_zero} & \id{WeylErnstRicci.lean} (L1357) \\
+Stage~2 Ernst identities & \id{ernst_and_quadrature_poly_identities}, \id{ernst_im_Z_eq_zero} & \id{WeylErnstPotentials.lean} (L770), \id{WeylErnstVacuum.lean} (L35) \\
+Proposition~\ref{prop:vacuum} & \id{satisfiesEinsteinVacuum4_distortedExtremalKerr} & \id{WeylErnstPullback.lean} (L2579) \\
+Lemma~\ref{lem:pole-reg} & \id{dekBs_pole_pos}, \id{dekF03_pole_zero}--\id{dekF33_pole_zero}, \id{hasDerivAt_dekF33_pole}, \id{dekConeDelta_pole_zero}, \id{dek_pole_vr_det} & \id{DistortedExtremalKerrPolarCharts.lean} (L36, L61--L83, L120, L181, L267) \\
+Theorem~\ref{thm:polar-collar} & \id{exists_polarCollar_distortedExtremalKerr} & \id{DistortedExtremalKerrPolarCharts.lean} (L418) \\
+Proposition~\ref{prop:kerr-bridges} & \id{extremalKerrPolarMetric4_eq_of_zero_on_Icc}, \id{extremalKerrMetric4_eq_pullback_standardIngoingEF}, \id{boyerLindquistExtremalKerrMetric4_eq_pullback_standardIngoingEF} & \id{HorizonJetAgreement.lean} (L1057), \id{BoyerLindquistCurvature.lean} (L131, L331) \\
+Theorem~\ref{thm:jets}(a)--(b) & \id{distortedExtremalKerrPolarMetric4_horizon_eq_kerr_off_radial}, \id{distortedExtremalKerrPolarMetric4_iteratedFDeriv_eq_kerr} & \id{HorizonJetAgreement.lean} (L1139, L700) \\
+Proposition~\ref{prop:calabi-hartman} & \id{contDiffOn_top_of_isLocalIsometry4} & \id{HorizonCurvatureAndReflection.lean} (L1499) \\
+Proposition~\ref{prop:weyl-traces} & \id{curvatureTrace4_boyerLindquistExtremalKerr}, \id{dek_curvatureTrace_horizon_eq_kerr}, \id{dek_curvatureTrace_horizon_universal} & \id{BoyerLindquistCurvature.lean} (L2091), \id{HorizonCurvatureAndReflection.lean} (L924, L1372) \\
+Definition~\ref{def:marked} \& Prop.~\ref{prop:marked-obstruction} & \id{IsLocalOrientedAxisymMarkedIsometry4}, \id{dekNonIsomPoly_ne_zero}, \id{distortedExtremalKerr_not_marked_isometric} & \id{DistortedExtremalKerr.lean} (L38, L388, L1033) \\
+Proposition~\ref{prop:frame-lock} (composite) & \id{dek_unmarked_isometry_frame_lock} (\code{private}), \id{distortedExtremalKerr_not_unmarked_isometric} & \id{UnmarkedNonIsometry.lean} (L830, L1202) \\
+Theorem~\ref{thm:polar-nonisom} & \id{distortedExtremalKerrPolarMetric4_parityFlip}, \id{isLocalIsometry4_polarEquatorialReflect}, \id{distortedExtremalKerrPolarMetric4_not_oriented_unmarked_isometric}, \id{distortedExtremalKerrPolarMetric4_not_unmarked_isometric} & \id{UnmarkedNonIsometry.lean} (L1910, L1998, L1655, L1484) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Independent kernel verification and axiom audit.}
+All $18$ modules in \id{TruthMines/BlackHoleUniqueness/} were built cleanly from the pinned commit with \code{elan} (\code{leanprover/lean4:v4.35.0}) via \code{lake build} \id{TruthMines.BlackHoleUniqueness.Main} ($2{,}831$ build jobs in our reference verification run) and audited with the compiled environment checker \id{tools/verify_lean.py} (flags \code{-{}-compiled} and \code{-{}-require-compiled}), returning $18$ \code{PASS} and $0$ \code{FAIL} results with zero \code{sorry}, zero \code{native\us decide}, and zero custom axioms.
+Direct \code{\#print axioms} checks on the $11$ key theorems below confirm dependence exclusively on the three standard Lean axioms \code{\{propext, Classical.choice, Quot.sound\}}.
+
+To reproduce the complete $18$-module build, compiled environment check, and $11$-theorem axiom audit from a clean checkout in \code{bash} (requires \code{elan} matching \id{lean-toolchain}; run \code{lake exe cache get} before \code{lake build} to fetch prebuilt Mathlib oleans):
+{\small
+\begin{verbatim}
+set -euo pipefail
+git clone https://github.com/tomato414941/truth-mines.git
+cd truth-mines
+git checkout bb735411d3804f9b9c5cd0764dccbf22ee86e404
+lake exe cache get
+lake build TruthMines.BlackHoleUniqueness.Main
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/BlackHoleUniqueness/*.lean
+lake env lean --stdin <<'EOF'
+import TruthMines.BlackHoleUniqueness.Main
+open TruthMines.BlackHoleUniqueness
+#print axioms extremal_kerr_horizon_local_vacuum_nonuniqueness
+#print axioms exists_polarCollar_distortedExtremalKerr
+#print axioms extremalKerrPolarMetric4_eq_of_zero_on_Icc
+#print axioms extremalKerrMetric4_eq_pullback_standardIngoingEF
+#print axioms boyerLindquistExtremalKerrMetric4_eq_pullback_standardIngoingEF
+#print axioms distortedExtremalKerrPolarMetric4_horizon_eq_kerr_off_radial
+#print axioms distortedExtremalKerrPolarMetric4_iteratedFDeriv_eq_kerr
+#print axioms distortedExtremalKerrPolarMetric4_parityFlip
+#print axioms isLocalIsometry4_polarEquatorialReflect
+#print axioms distortedExtremalKerrPolarMetric4_not_oriented_unmarked_isometric
+#print axioms distortedExtremalKerrPolarMetric4_not_unmarked_isometric
+EOF
+\end{verbatim}
+}
+
+\paragraph{AI assistance, provenance, and licensing.}
+As disclosed in the title footnote, Toru Tanaka serves as human sponsor, project administrator, and submitter; no human authorship or human mathematical verification is claimed.
+AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+The Lean~4 source code in the pinned Truth Mines repository is governed by its root MIT license, while this manuscript is released under the CC~BY~4.0 license.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

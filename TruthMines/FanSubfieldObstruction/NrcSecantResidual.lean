@@ -14,9 +14,6 @@ namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix GlynnBoundary TruthMines.ArcMatrixKernelRigidity
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 private def triple : Finset (Fin 11) := {1,2,3}
 private def site : Fin 7 → Fin 11 := ![4,5,6,7,8,9,10]
 private def idx : Fin 7 → Fin 6 → Fin 252 :=
@@ -27,8 +24,13 @@ private theorem outer : univ.image site = away 0 triple := by decide
 private theorem inner : ∀ i : Fin 7, univ.image (fun j => site (i.succAbove j)) =
     away 0 (insert (site i) triple) := by decide
 private theorem site_inj : Function.Injective site := by decide
+
 private theorem row_eq : ∀ (i : Fin 7) (j : Fin 6),
-    insert (site (i.succAbove j)) (insert (site i) triple) = (row (idx i j)).val := by decide +kernel
+    insert (site (i.succAbove j)) (insert (site i) triple) = (row (idx i j)).val := by
+  intro i j
+  ext x
+  rw [mem_row_iff]
+  fin_cases i <;> fin_cases j <;> fin_cases x <;> decide
 
 variable {K : Type*} [Field K]
 
@@ -77,8 +79,66 @@ private def coef (k : Fin 5) (d : Fin 252) := (![c₀ d * a d,
     c₀ d * b d + c₁ d * a d, c₀ d * c d + c₁ d * b d + c₂ d * a d,
     c₁ d * c d + c₂ d * b d, c₂ d * c d] : Fin 5 → F9) k
 
+private def slopeCodeR (d p b : Nat) : Nat := Data.slopes (20 * d + 2 * p + b) % 9
+private def aCodeR (d : Nat) : Nat := f9Mul (slopeCodeR d 3 0) (slopeCodeR d 4 0)
+private def bCodeR (d : Nat) : Nat :=
+  f9Add (f9Mul (slopeCodeR d 3 0) (slopeCodeR d 4 1)) (f9Mul (slopeCodeR d 3 1) (slopeCodeR d 4 0))
+private def cCodeR (d : Nat) : Nat := f9Mul (slopeCodeR d 3 1) (slopeCodeR d 4 1)
+
+private def coefCode (k d : Nat) : Nat :=
+  let c0 := MixedData.coeff0 d % 9
+  let c1 := MixedData.coeff1 d % 9
+  let c2 := MixedData.coeff2 d % 9
+  match k with
+  | 0 => f9Mul c0 (aCodeR d)
+  | 1 => f9Add (f9Mul c0 (bCodeR d)) (f9Mul c1 (aCodeR d))
+  | 2 => f9Add (f9Add (f9Mul c0 (cCodeR d)) (f9Mul c1 (bCodeR d))) (f9Mul c2 (aCodeR d))
+  | 3 => f9Add (f9Mul c1 (cCodeR d)) (f9Mul c2 (bCodeR d))
+  | _ => f9Mul c2 (cCodeR d)
+
+private def idxCode (i j : Nat) : Nat :=
+  match i, j with
+  | 0, 0 => 0  | 0, 1 => 1  | 0, 2 => 2  | 0, 3 => 3  | 0, 4 => 4  | 0, 5 => 5
+  | 1, 0 => 0  | 1, 1 => 6  | 1, 2 => 7  | 1, 3 => 8  | 1, 4 => 9  | 1, 5 => 10
+  | 2, 0 => 1  | 2, 1 => 6  | 2, 2 => 11 | 2, 3 => 12 | 2, 4 => 13 | 2, 5 => 14
+  | 3, 0 => 2  | 3, 1 => 7  | 3, 2 => 11 | 3, 3 => 15 | 3, 4 => 16 | 3, 5 => 17
+  | 4, 0 => 3  | 4, 1 => 8  | 4, 2 => 12 | 4, 3 => 15 | 4, 4 => 18 | 4, 5 => 19
+  | 5, 0 => 4  | 5, 1 => 9  | 5, 2 => 13 | 5, 3 => 16 | 5, 4 => 18 | 5, 5 => 20
+  | _, 0 => 5  | _, 1 => 10 | _, 2 => 14 | _, 3 => 17 | _, 4 => 19 | _, _ => 20
+
+private theorem idx_val_eq (i : Fin 7) (j : Fin 6) : (idx i j).val = idxCode i.val j.val := by
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem coef_eq_f9OfNat (k : Fin 5) (d : Fin 252) :
+    coef k d = f9OfNat (coefCode k.val d.val) := by
+  have hc0 : c₀ d = f9OfNat (MixedData.coeff0 d.val % 9) := by simp only [c₀, fin9ToF9_eq_f9OfNat]; rfl
+  have hc1 : c₁ d = f9OfNat (MixedData.coeff1 d.val % 9) := by simp only [c₁, fin9ToF9_eq_f9OfNat]; rfl
+  have hc2 : c₂ d = f9OfNat (MixedData.coeff2 d.val % 9) := by simp only [c₂, fin9ToF9_eq_f9OfNat]; rfl
+  have hs (p : Fin 10) (wh : Bool) : slope d p wh = f9OfNat (slopeCodeR d.val p.val wh.toNat) := by
+    simpa [slopeCodeR] using slope_eq_f9OfNat d p wh
+  have ha : a d = f9OfNat (aCodeR d.val) := by
+    simp only [a, hs, f9OfNat_mul, aCodeR]; rfl
+  have hb : b d = f9OfNat (bCodeR d.val) := by
+    simp only [b, hs, f9OfNat_mul, f9OfNat_add, bCodeR]; rfl
+  have hc : c d = f9OfNat (cCodeR d.val) := by
+    simp only [c, hs, f9OfNat_mul, cCodeR]; rfl
+  fin_cases k <;> simp only [coef, coefCode, hc0, hc1, hc2, ha, hb, hc, f9OfNat_mul, f9OfNat_add] <;> rfl
+
 private theorem coefficients : ∀ k : Fin 5, (∑ i, ∑ j, coef k (idx i j)) =
-    (![0,1,0,0,delta] : Fin 5 → F9) k := by decide +kernel
+    (![0,1,0,0,delta] : Fin 5 → F9) k := by
+  intro k
+  have hsum : (∑ i : Fin 7, ∑ j : Fin 6, coef k (idx i j)) =
+      f9OfNat (f9SumAux (fun i => f9SumAux (fun j => coefCode k.val (idxCode i j)) 6) 7) := by
+    refine f9OfNat_sum_fin _ _ fun i => ?_
+    refine f9OfNat_sum_fin _ _ fun j => ?_
+    rw [coef_eq_f9OfNat, idx_val_eq]
+  rw [hsum]
+  fin_cases k
+  · exact (rfl : f9OfNat (f9SumAux (fun i => f9SumAux (fun j => coefCode 0 (idxCode i j)) 6) 7) = 0)
+  · exact (rfl : f9OfNat (f9SumAux (fun i => f9SumAux (fun j => coefCode 1 (idxCode i j)) 6) 7) = 1)
+  · exact (rfl : f9OfNat (f9SumAux (fun i => f9SumAux (fun j => coefCode 2 (idxCode i j)) 6) 7) = 0)
+  · exact (rfl : f9OfNat (f9SumAux (fun i => f9SumAux (fun j => coefCode 3 (idxCode i j)) 6) 7) = 0)
+  · exact (rfl : f9OfNat (f9SumAux (fun i => f9SumAux (fun j => coefCode 4 (idxCode i j)) 6) 7) = delta)
 
 theorem residual_mixedWeight (φ : F9 →+* K) (t : K) :
     residual φ t (mixedWeight φ t) = φ delta * t * (t - φ delta)^3 := by

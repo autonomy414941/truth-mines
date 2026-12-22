@@ -1,5 +1,4 @@
 import TruthMines.FanSubfieldObstruction.GlynnSplitWords
-import Mathlib.Data.Fin.VecNotation
 import TruthMines.FanSubfieldObstruction.GlynnFastProduct
 import TruthMines.FanSubfieldObstruction.GlynnSplit.Checks
 
@@ -88,7 +87,7 @@ def constantCoeff (i : Nat) : Nat :=
     | 18 => 0x710000000000000000043800005531171824200000000000000021335000384502203286000337642233782033877000000000000006766010008617148716650005737258238383667720001788368337068184223610275000000000000000000000000000000000071000000000000000006750000822270365830000000000000006248400011520857485400047635038083843627500000000000000016438000885315060734000472774572182584050000138270566814378844736075300000000000000000000000000000000007100000000000000000222000047541248604000000000000000471580005712575478650001836141628414145620000000000000032454400032112487286000045744638548356338600042182141224483040526044400000000000000000000000000000000000710000000000000000022200007185715722700000000000000050542000750074007753000875302724337107107000000000000001310010000005180635840001858680326538072610000022404203633345064642868
     | 19 => 0x710000000000000000043800005564562383800000000000000003758000866301687644000137321883777756413000000000000004234870005852300665800002342055618047478360006552068454514471878657307
     | _ => 0
-  (w >>> (844 * (i % 4))) % (2^844)
+  (w >>> (844 * (i % 4))) % (1 <<< 844)
 
 def constantLeft : Nat → Nat × Nat
   | 0 => rowBlock% 0x8000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000001
@@ -139,7 +138,7 @@ def linearCoeff (i : Nat) : Nat :=
     | 18 => 0x7834085171000000000000000000000000000000000000000000000000000000000000000000086240247180581628000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003521014365000000000004318024712045624800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000054680851770000000000000000000000000000000000000000000000671206712800000000000431808624702685780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005468016735000000000000000000000000000000000000000000000035210671220000000000086240000030617826
     | 19 => 0x7834031423000000000000000000000000000000000000000000000067120465760000000000000000000000000036
     | _ => 0
-  (w >>> (844 * (i % 4))) % (2^844)
+  (w >>> (844 * (i % 4))) % (1 <<< 844)
 
 def linearLeft : Nat → Nat × Nat
   | 0 => rowBlock% 0x940403409208024000104405c0220207204a50400008420452091024109240140c04008440950c826b14000088461c15828001012980218401c704026c01000091042000802401526102210a080503a20441004068908e41008810900100024220008810901000502242380224102400e842220910000088108144050822101da10900111084042400002044004487070a0400004840088100004900090e020801408804811c90068203a108801220444210020800120208441088200080d12000000000000000000000000000000000000000000000000000000000000000000000000000000811013b40d208476851004404007002010008440120800104d001da7010204100108010e00000105000a0240484441c004841c8224100111000000684000841000904203b80470110210e240a
@@ -190,7 +189,7 @@ def quadraticCoeff (i : Nat) : Nat :=
     | 18 => 0x0
     | 19 => 0x0
     | _ => 0
-  (w >>> (844 * (i % 4))) % (2^844)
+  (w >>> (844 * (i % 4))) % (1 <<< 844)
 
 def quadraticLeft : Nat → Nat × Nat
   | 0 => rowBlock% 0x38890200088340200108088109da2200423b428874400ed090821c0000201107001022000ed380880021202420041400108e00848408841210004720808811012001a00100a0710910400ee000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
@@ -241,9 +240,6 @@ open Finset Matrix GlynnPacked GlynnBoundary
 open GlynnSplitWords (compact wide)
 open GlynnSplitInputs
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 private def unpack (w : Nat) : Row 77 :=
   ((BitVec.ofNat 77 w, BitVec.ofNat 77 (w >>> 77)),
    (BitVec.ofNat 77 (w >>> 154), BitVec.ofNat 77 (w >>> 231)))
@@ -260,19 +256,55 @@ def entry (d : Fin 3) (b : Bool) (j k : Fin 77) := read (result d b j) k
 
 private theorem wide_input : ∀ b (s : Fin 211),
     wide (input b) s.val = GlynnFast.encode (packed b s) := by
-  intro b
-  cases b <;> check_rows
+  intro b s
+  cases b
+  · exact wide_eq_of_checkWideBlocks TangentRankData.constantRows (by rfl) s
+  · exact wide_eq_of_checkWideBlocks TangentRankData.linearRows (by rfl) s
 
 private theorem wide_output : ∀ d b (j : Fin 77),
     wide (TangentRankData.image d b) j.val = GlynnFast.encode (result d b j) := by
-  intro d b
-  fin_cases d <;> cases b <;> check_rows
+  intro d b j
+  fin_cases d <;> cases b <;> exact wide_eq_of_checkWideBlocks _ (by rfl) j
+
+private theorem check_0f :
+    checkRowsRange 211 TangentRankData.constantCoeff TangentRankData.constantRows
+      (fun _ => 1) (wide TangentRankData.constantLeft) 0 77 = true := rfl
+private theorem check_0t :
+    checkRowsRange 211 TangentRankData.constantCoeff TangentRankData.linearRows
+      (fun _ => 1) (wide TangentRankData.constantRight) 0 77 = true := rfl
+private theorem check_1f :
+    checkRowsRange 211 TangentRankData.linearCoeff TangentRankData.constantRows
+      (fun _ => 1) (wide TangentRankData.linearLeft) 0 77 = true := rfl
+private theorem check_1t :
+    checkRowsRange 211 TangentRankData.linearCoeff TangentRankData.linearRows
+      (fun _ => 1) (wide TangentRankData.linearRight) 0 77 = true := rfl
+private theorem check_2f :
+    checkRowsRange 211 TangentRankData.quadraticCoeff TangentRankData.constantRows
+      (fun _ => 1) (wide TangentRankData.quadraticLeft) 0 77 = true := rfl
+private theorem check_2t :
+    checkRowsRange 211 TangentRankData.quadraticCoeff TangentRankData.linearRows
+      (fun _ => 1) (wide TangentRankData.quadraticRight) 0 77 = true := rfl
 
 private theorem checked : ∀ d b (j : Fin 77),
     GlynnFast.checkRow 211 (TangentRankData.co d j.val) (wide (input b)) 1
       (wide (TangentRankData.image d b) j.val) := by
-  intro d b
-  fin_cases d <;> cases b <;> check_rows
+  intro d b j
+  have hA : ∀ s : Fin 211, ∃ v : Row 77, wide (input b) s.val = GlynnFast.encode v :=
+    fun s => ⟨packed b s, wide_input b s⟩
+  have hy : ∀ k, 0 ≤ k → k < 0 + 77 →
+      ∃ v : Row 77, wide (TangentRankData.image d b) k = GlynnFast.encode v :=
+    fun k _ hk => ⟨result d b ⟨k, by omega⟩, wide_output d b ⟨k, by omega⟩⟩
+  have hchk : checkRowsRange 211 (TangentRankData.co d) (input b) (fun _ => 1)
+      (wide (TangentRankData.image d b)) 0 77 = true := by
+    fin_cases d <;> cases b
+    · exact check_0f
+    · exact check_0t
+    · exact check_1f
+    · exact check_1t
+    · exact check_2f
+    · exact check_2t
+  exact checkRowsRange_sound (by omega) (TangentRankData.co d) (input b) hA (fun _ => 1)
+    (wide (TangentRankData.image d b)) 0 77 hy hchk j.val (Nat.zero_le _) (by omega)
 
 def weight (d : Fin 3) (j : Fin 77) (s : Fin 211) :=
   GlynnFast.coeff (GlynnFast.entry (TangentRankData.co d j.val) s.val)
@@ -291,12 +323,55 @@ def coefficientRow (j : Fin 77) : Fin 4 → Row 77 :=
     add (result 2 false j) (result 1 true j),
     result 2 true j]
 
+private def m77 : Nat := (1 <<< 77) - 1
+
+private def unpackNat (w : Nat) : NatRow :=
+  (w, w >>> 77, w >>> 154, w >>> 231)
+
+private def resNat (d : Fin 3) (b : Bool) (j : Nat) : NatRow :=
+  unpackNat (compact (TangentRankData.image d b) j)
+
+private def coeffRowNat (d j : Nat) : NatRow :=
+  match d with
+  | 0 => resNat 0 false j
+  | 1 => addRowW m77 (resNat 1 false j) (resNat 0 true j)
+  | 2 => addRowW m77 (resNat 2 false j) (resNat 1 true j)
+  | _ => resNat 2 true j
+
+private def scalarCode : Nat → Nat
+  | 0 => 1
+  | _ => 0
+
+private theorem check_coeff_rows :
+    allRange 0 4 (fun d => allRange 0 77 (fun j =>
+      eqRowW m77 (coeffRowNat d j) (scaleW m77 (scalarCode d) (1 <<< j, 0, 0, 0)))) = true := rfl
+
+private theorem packedUnit_eq_ofNatRow (j : Fin 77) :
+    packedUnit j = ofNatRow 77 (1 <<< j.val, 0, 0, 0) := by
+  apply Prod.ext (Prod.ext _ rfl) (Prod.ext rfl rfl)
+  apply BitVec.eq_of_toNat_eq
+  simp
+
 theorem coefficients : ∀ (d : Fin 4) (j : Fin 77),
     coefficientRow j d = scale (scalar d) (packedUnit j) := by
-  intro d
-  fin_cases d <;> check_rows
+  intro d j
+  have hd := allRange_sound check_coeff_rows d.val d.isLt
+  rw [Nat.zero_add] at hd
+  have hj := allRange_sound hd j.val j.isLt
+  rw [Nat.zero_add] at hj
+  have heq := ofNatRow_eq_of_eqRowW _ _ hj
+  rw [m77, ofNatRow_scaleW, ← packedUnit_eq_ofNatRow j] at heq
+  have hsc : f9OfNat (scalarCode d.val) = scalar d := by
+    fin_cases d <;> decide
+  rw [hsc] at heq
+  fin_cases d
+  · exact heq
+  · rw [coeffRowNat, m77, ofNatRow_addRowW] at heq; exact heq
+  · rw [coeffRowNat, m77, ofNatRow_addRowW] at heq; exact heq
+  · exact heq
 
 theorem unit_read : ∀ j k : Fin 77, read (packedUnit j) k = if j = k then 1 else 0 := by
-  decide +kernel
+  intro j k
+  simpa [Matrix.one_apply] using read_packedUnit j k
 
 end TruthMines.FanSubfieldObstruction.NrcSecant.TangentRankCertificate

@@ -124,11 +124,76 @@ private def digitTests (p w : ℕ) : Prop :=
     r ≠ 0 → s ≠ 0 → t ≠ 0 → (p : ℤ) ∣ s+t-r →
       ¬ (p : ℤ) ∣ r + liftDigit p s + liftDigit p t - liftDigit p r + c.val)
 
-set_option maxRecDepth 10000 in
-private theorem test_7 : digitTests 7 3 := by unfold digitTests; decide +kernel
+private def checkDigitTests (p w : ℕ) : Bool :=
+  let pZ : ℤ := p
+  let rg := List.range p
+  (rg.all fun i =>
+    let s : ℤ := (i : ℤ) - w
+    let t : ℤ := ((p - 1 - i : ℕ) : ℤ) - w
+    (1 + liftDigit p s + liftDigit p t) % pZ != 0) &&
+  (rg.all fun j => rg.all fun k =>
+    let i := (j + k + p - w) % p
+    let r : ℤ := (i : ℤ) - w
+    let s : ℤ := (j : ℤ) - w
+    let t : ℤ := (k : ℤ) - w
+    r == 0 || s == 0 || t == 0 ||
+      (let a := r + liftDigit p s + liftDigit p t - liftDigit p r
+       a % pZ != 0 && (a + 1) % pZ != 0))
 
-set_option maxRecDepth 10000 in
-private theorem test_11 : digitTests 11 5 := by unfold digitTests; decide +kernel
+private theorem digitTests_of_check {p w : ℕ} (hw : p = 2*w+1) (h : checkDigitTests p w = true) :
+    digitTests p w := by
+  simp only [checkDigitTests, Bool.and_eq_true, List.all_eq_true, List.mem_range,
+    Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at h
+  obtain ⟨h1, h2⟩ := h
+  refine ⟨?_, ?_⟩
+  · intro i j
+    dsimp only
+    intro hd
+    have hj : j.val = p - 1 - i.val := by
+      obtain ⟨q, hq⟩ := hd
+      have hq0 : q = 0 := by
+        have := i.isLt; have := j.isLt; nlinarith
+      subst hq0; omega
+    have hi := h1 i.val i.isLt
+    intro hdiv
+    rw [hj] at hdiv
+    exact hi (Int.emod_eq_zero_of_dvd hdiv)
+  · intro i j k c
+    dsimp only
+    intro hr hs ht hd
+    have hi : i.val = (j.val + k.val + p - w) % p := by
+      have hm : ((j.val + k.val + p - w : ℕ) : ℤ) % (p : ℤ) = (i.val : ℤ) % (p : ℤ) := by
+        apply Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr
+        apply Int.emod_eq_zero_of_dvd
+        obtain ⟨q, hq⟩ := hd
+        refine ⟨q + 1, ?_⟩
+        rw [Nat.cast_sub (by omega : w ≤ j.val + k.val + p)]
+        push_cast
+        linarith
+      have hi' : (i.val : ℤ) % (p : ℤ) = i.val := Int.emod_eq_of_lt (by omega) (by exact_mod_cast i.isLt)
+      rw [hi'] at hm
+      exact_mod_cast hm.symm
+    have hjk : ((↑((j.val + k.val + p - w) % p) - ↑w + liftDigit (↑p) (↑j.val - ↑w) +
+        liftDigit (↑p) (↑k.val - ↑w) - liftDigit (↑p) (↑((j.val + k.val + p - w) % p) - ↑w)) % ↑p ≠ 0 ∧
+        (↑((j.val + k.val + p - w) % p) - ↑w + liftDigit (↑p) (↑j.val - ↑w) +
+        liftDigit (↑p) (↑k.val - ↑w) - liftDigit (↑p) (↑((j.val + k.val + p - w) % p) - ↑w) + 1) % ↑p ≠ 0) := by
+      rcases h2 j.val j.isLt k.val k.isLt with ((h0 | h0) | h0) | hok
+      · rw [← hi] at h0; exact (hr h0).elim
+      · exact (hs h0).elim
+      · exact (ht h0).elim
+      · exact hok
+    intro hdiv
+    rw [hi] at hdiv
+    have hmod := Int.emod_eq_zero_of_dvd hdiv
+    rcases c with ⟨cval, hc⟩
+    match cval with
+    | 0 => exact hjk.1 (by simpa only [Nat.cast_zero, add_zero] using hmod)
+    | 1 => exact hjk.2 (by simpa only [Nat.cast_one] using hmod)
+    | _ + 2 => omega
+
+private theorem test_7 : digitTests 7 3 := digitTests_of_check rfl (by decide)
+
+private theorem test_11 : digitTests 11 5 := digitTests_of_check rfl (by decide)
 
 private theorem signed_index {n w : ℕ} {r : ℤ} (hw : n = 2*w+1)
     (hr : -(n : ℤ) < 2*r ∧ 2*r ≤ (n : ℤ)) :

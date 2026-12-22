@@ -1,0 +1,64 @@
+schema_version = 1
+family = "randomized-metric-distortion"
+description = "Group scores for lotteries with low worst-case metric distortion from full ordinal rankings."
+
+[[claims]]
+id = "group-score-distortion"
+summary = "Verify the scalar, small-group, and three-group partition inequalities giving distortion at most 2.12437422673 for any finite numbers of candidates and voters."
+tier = "standard"
+lean_reduction = ["TruthMines.MetricVoting.GroupScores.Main"]
+
+[[claims.inputs]]
+path = "score.txt"
+sha256 = "786db3d5e7177b2f404b29390a2119c22291edfdad910fd248e435a4421eeb7a"
+
+[[claims.inputs]]
+path = "weights.txt"
+sha256 = "da18fbddf78075dcb20f51c6ed1b5cb9c2edd45c587e675dcd1e6863b5dd9460"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "d2ecd61eea6ed8f309329412f394d518da01d406670318a9a840ee804c017112"
+
+[[claims.inputs]]
+path = "controls.py"
+sha256 = "5e00da86f8480a8fc952f4c66470c01b52e92799e03e372286fd34a8bd6b5184"
+
+[[claims.build]]
+name = "compile-verifier"
+argv = ["g++", "-std=c++20", "-O3", "-fsanitize=undefined", "-fno-sanitize-recover=all", "-D_GLIBCXX_ASSERTIONS", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "tamper-inputs"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/controls.py", "{tmp_dir}"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "check-group-score"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/score.txt", "{family_dir}/weights.txt"]
+timeout_seconds = 240
+expect_stdout_contains = [
+  "30385762 scalar coefficients",
+  "14204611 small-group triples including 114211 nonleader triples",
+  "grid 1920 boxes 16 vertices 128 next 0",
+  "46672 corners cross-checked by direct scans",
+  "Verified group score for distortion <= 2.12437422673",
+]
+
+[[claims.checks]]
+name = "reject-inflated-multiplier"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/bad-score.txt", "{family_dir}/weights.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["metric estimates failed"]
+
+[[claims.checks]]
+name = "reject-bad-weight"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/score.txt", "{tmp_dir}/bad-weights.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["partition bound failed"]

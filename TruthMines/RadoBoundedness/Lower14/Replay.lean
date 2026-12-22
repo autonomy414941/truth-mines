@@ -13,7 +13,7 @@ type `Model → False`.
 
 set_option autoImplicit false
 
-open Lean Elab Term
+open Lean Elab Term Command
 namespace TruthMines.RadoBoundedness.Lower14.Replay
 
 open ClauseReplay
@@ -35,16 +35,33 @@ private def holds (vs : Array Nat) (lit : Int) (model : Expr) : Expr := Id.run d
 
 private def literalId (index colour : Nat) : Int := 4 * index + colour + 1
 
-private def initial (vs : Array Nat) (base : Name) : CoreM (Array Clause) := do
-  -- LRAT numbers clauses starting at one.
-  let mut tab := #[default]
+private inductive ReplayTask where
+  | option (idx : Nat)
+  | edge (e : List Nat) (x y z k : Nat)
+  | anchor (v k : Nat) (field : Name)
+  | derived (id : Nat) (lits : Array Int) (hints : List Nat)
+deriving Inhabited
+
+private structure ChunkState where
+  vs : Array Nat
+  index : Std.HashMap Nat Nat
+  base : Name
+  tab : Array Clause
+  tasks : Array ReplayTask
+  cursor : Nat
+  emptyName : Option Name
+deriving Inhabited
+
+private initialize replay14Ext : EnvExtension (Option ChunkState) ←
+  registerEnvExtension (pure none)
+
+private def buildTasks (vs : Array Nat) (txt : String) :
+    CoreM (Std.HashMap Nat Nat × Array ReplayTask) := do
   let mut index : Std.HashMap Nat Nat := {}
+  let mut tasks : Array ReplayTask := #[]
   for i in [:vs.size] do
     index := index.insert vs[i]! i
-    let ls := (Array.range 4).map (literalId i)
-    let args := #[mkBVar 4, mkNatLit vs[i]!] ++ (Array.range 4).reverse.map mkBVar
-    tab := tab.push (← store ``Model (holds vs) base ls tab.size (mkAppN (mkConst ``Model.option) args))
-  -- Keep one genuine solution for each set of distinct positive coordinates.
+    tasks := tasks.push (.option i)
   let mut edges : Std.HashMap (List Nat) (Nat × Nat × Nat) := {}
   for x in #[0] ++ vs do
     for y in #[0] ++ vs do
@@ -60,39 +77,75 @@ private def initial (vs : Array Nat) (base : Name) : CoreM (Array Clause) := do
     triples.mergeSort (fun x y => decide (x.1 ≤ y.1))
   for (e, (x, y, z)) in ordered do
     for k in [:4] do
-      let ls := e.toArray.map (fun n => -literalId index[n]! k)
-      let colourAt (n : Nat) := mkBVar (e.length - 1 - e.idxOf (if n = 0 then z else n))
-      let eqProof := mkApp2 (.const ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
-      let body := mkAppN (mkConst ``Model.edge) #[mkBVar e.length, mkNatLit x, mkNatLit y,
-        mkNatLit z, mkNatLit k, eqProof, colourAt x, colourAt y, colourAt z]
-      tab := tab.push (← store ``Model (holds vs) base ls tab.size body)
+      tasks := tasks.push (.edge e x y z k)
   for (v, k, field) in [(1, 0, ``Model.color1), (2, 1, ``Model.color2), (14, 2, ``Model.color14)] do
-    let ls := #[literalId index[v]! k]
-    let anchor := mkApp (mkConst field) (mkBVar 1)
-    tab := tab.push (← store ``Model (holds vs) base ls tab.size (mkApp (mkBVar 0) anchor))
-  return tab
-
-private def replay (txt : String) : CoreM Expr := do
-  let vs := vertexList
-  let base := mkPrivateName (← getEnv) `Lower14.rup
-  let mut tab ← initial vs base
+    tasks := tasks.push (.anchor v k field)
   for line in txt.splitOn "\n" do
     let words := line.splitOn " "
     if words[1]? == some "d" || line.isEmpty then continue
     let some data := words.mapM String.toInt? | throwError "malformed LRAT input"
     let id := data.head!.natAbs
-    unless id = tab.size do throwError "nonsequential identifier {id}, expected {tab.size}"
     let lits := (data.drop 1).takeWhile (· != 0)
-    let hints := (data.drop (lits.length+2)).takeWhile (· != 0)
+    let hints := (data.drop (lits.length + 2)).takeWhile (· != 0)
     unless hints.all (· > 0) do throwError "expected RUP hints at clause {id}"
-    let cl ← derive ``Model (holds vs) base tab id lits.toArray (hints.map Int.natAbs)
-    if lits.isEmpty then return mkConst cl.name
-    tab := tab.push cl
-  throwError "missing final empty clause"
+    tasks := tasks.push (.derived id lits.toArray (hints.map Int.natAbs))
+  return (index, tasks)
 
-elab "replay_14 " path:str : term => do
+-- Use one init/step/finish sequence per importing file. The generated
+-- clause names are private to that module. The final step keeps only the
+-- empty clause name so the asynchronous finish term just reads the result.
+elab "replay_14_init " path:str : command => liftCoreM do
   let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
   let txt ← IO.FS.readFile (dir / path.getString)
-  liftM (replay txt)
+  let vs := vertexList
+  let base := mkPrivateName (← getEnv) `Lower14.rup
+  let (index, tasks) ← buildTasks vs txt
+  let st : ChunkState := {
+    vs, index, base, tab := #[default], tasks, cursor := 0, emptyName := none
+  }
+  modifyEnv fun env => replay14Ext.setState env (some st)
+
+elab "replay_14_step " n:num : command => liftCoreM do
+  let some st := replay14Ext.getState (← getEnv) | throwError "replay_14_init not called"
+  if st.emptyName.isSome then return
+  let limit := min st.tasks.size (st.cursor + n.getNat)
+  let mut tab := st.tab
+  let mut cursor := st.cursor
+  let mut emptyName := st.emptyName
+  while cursor < limit && emptyName.isNone do
+    match st.tasks[cursor]! with
+    | .option i =>
+      let ls := (Array.range 4).map (literalId i)
+      let args := #[mkBVar 4, mkNatLit st.vs[i]!] ++ (Array.range 4).reverse.map mkBVar
+      tab := tab.push (← store ``Model (holds st.vs) st.base ls tab.size (mkAppN (mkConst ``Model.option) args))
+    | .edge e x y z k =>
+      let ls := e.toArray.map (fun m => -literalId st.index[m]! k)
+      let colourAt (m : Nat) := mkBVar (e.length - 1 - e.idxOf (if m = 0 then z else m))
+      let eqProof := mkApp2 (.const ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
+      let body := mkAppN (mkConst ``Model.edge) #[mkBVar e.length, mkNatLit x, mkNatLit y,
+        mkNatLit z, mkNatLit k, eqProof, colourAt x, colourAt y, colourAt z]
+      tab := tab.push (← store ``Model (holds st.vs) st.base ls tab.size body)
+    | .anchor v k field =>
+      let ls := #[literalId st.index[v]! k]
+      let anchor := mkApp (mkConst field) (mkBVar 1)
+      tab := tab.push (← store ``Model (holds st.vs) st.base ls tab.size (mkApp (mkBVar 0) anchor))
+    | .derived id lits hints =>
+      unless id = tab.size do throwError "nonsequential identifier {id}, expected {tab.size}"
+      let cl ← derive ``Model (holds st.vs) st.base tab id lits hints
+      if lits.isEmpty then
+        emptyName := some cl.name
+      else
+        tab := tab.push cl
+    cursor := cursor + 1
+  let next : ChunkState := if emptyName.isSome then
+    { (default : ChunkState) with emptyName }
+  else
+    { st with tab, cursor }
+  modifyEnv fun env => replay14Ext.setState env (some next)
+
+elab "replay_14_finish" : term => do
+  let some st := replay14Ext.getState (← getEnv) | throwError "replay_14_init not called"
+  let some name := st.emptyName | throwError "missing final empty clause (cursor={st.cursor}/{st.tasks.size})"
+  return mkConst name
 
 end TruthMines.RadoBoundedness.Lower14.Replay

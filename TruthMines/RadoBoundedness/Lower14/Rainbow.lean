@@ -16,11 +16,32 @@ namespace TruthMines.RadoBoundedness.Lower14.Rainbow
 
 private def lift (x i : ℕ) := 7^i * 2^(4-i) * x
 
+private def liftCoeff : ℕ → ℕ
+  | 0 => 16
+  | 1 => 56
+  | 2 => 196
+  | 3 => 686
+  | _ => 2401
+
+private lemma lift_eq_liftCoeff (x i : ℕ) (hi : i ≤ 4) : lift x i = liftCoeff i * x := by
+  interval_cases i <;> rfl
+
 private def Instance (x y z i j k : ℕ) : Prop :=
   0<z ∧ i≤4 ∧ j≤4 ∧ k≤4 ∧ lift x i + 14*lift y j = 2*lift z k
 
 private instance (x y z i j k : ℕ) : Decidable (Instance x y z i j k) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _ ∧ _))
+
+private def checkInstance (x y z i j k : ℕ) : Bool :=
+  0 < z && i ≤ 4 && j ≤ 4 && k ≤ 4 && liftCoeff i * x + 14 * (liftCoeff j * y) == 2 * (liftCoeff k * z)
+
+private theorem instance_of_check {x y z i j k : ℕ} (h : checkInstance x y z i j k = true) :
+    Instance x y z i j k := by
+  simp only [checkInstance, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+  obtain ⟨⟨⟨⟨hz, hi⟩, hj⟩, hk⟩, heq⟩ := h
+  refine ⟨hz, hi, hj, hk, ?_⟩
+  rw [lift_eq_liftCoeff x i hi, lift_eq_liftCoeff y j hj, lift_eq_liftCoeff z k hk]
+  exact heq
 
 private def Safe (f : ℕ → Fin 5) : Prop := ∀ x y z i j k : ℕ,
   Instance x y z i j k → (0<x → f x=f z) → (0<y → f y=f z) → False
@@ -50,10 +71,10 @@ private theorem Model.branch (m : Model) (x : ℕ) :
     omega
 
 private theorem Model.reject (m : Model) (x y z i j k c : ℕ)
-    (he : decide (Instance x y z i j k)=true)
+    (he : checkInstance x y z i j k = true)
     (X : (m.col (if x=0 then z else x)).val=c)
     (Y : (m.col (if y=0 then z else y)).val=c) (Z : (m.col z).val=c) : False :=
-  m.safe _ _ _ _ _ _ (of_decide_eq_true he)
+  m.safe _ _ _ _ _ _ (instance_of_check he)
     (fun h => Fin.ext (by simpa [h.ne'] using X.trans Z.symm))
     (fun h => Fin.ext (by simpa [h.ne'] using Y.trans Z.symm))
 
@@ -70,11 +91,50 @@ private theorem pair {f : ℕ → Fin 5} (safe : Safe f)
 private def rename (a b c d x : Fin 5) : Fin 5 :=
   if x=a then 0 else if x=b then 1 else if x=c then 2 else if x=d then 3 else 4
 
-set_option maxSynthPendingDepth 128 in
-set_option maxRecDepth 16384 in
 private theorem rename_inj : ∀ a b c d x y : Fin 5,
     (a≠b ∧ a≠c ∧ a≠d ∧ b≠c ∧ b≠d ∧ c≠d) → rename a b c d x = rename a b c d y → x=y := by
-  decide +kernel
+  intro a b c d x y ⟨hab, hac, had, hbc, hbd, hcd⟩ h
+  by_cases hxa : x = a
+  · subst hxa
+    by_cases hya : y = x
+    · exact hya.symm
+    · simp only [rename, ↓reduceIte, hya] at h
+      split_ifs at h <;> exact absurd h (by decide)
+  by_cases hxb : x = b
+  · subst hxb
+    by_cases hyb : y = x
+    · exact hyb.symm
+    · simp only [rename, hxa, hyb, ↓reduceIte] at h
+      split_ifs at h with hya <;> exact absurd h (by decide)
+  by_cases hxc : x = c
+  · subst hxc
+    by_cases hyc : y = x
+    · exact hyc.symm
+    · simp only [rename, hxa, hxb, hyc, ↓reduceIte] at h
+      split_ifs at h with hya hyb <;> exact absurd h (by decide)
+  by_cases hxd : x = d
+  · subst hxd
+    by_cases hyd : y = x
+    · exact hyd.symm
+    · simp only [rename, hxa, hxb, hxc, hyd, ↓reduceIte] at h
+      split_ifs at h with hya hyb hyc <;> exact absurd h (by decide)
+  simp only [rename, hxa, hxb, hxc, hxd, ↓reduceIte] at h
+  have hya : y ≠ a := fun e => by simp [e] at h
+  have hyb : y ≠ b := fun e => by simp [e, Ne.symm hab] at h
+  have hyc : y ≠ c := fun e => by simp [e, Ne.symm hac, Ne.symm hbc] at h
+  have hyd : y ≠ d := fun e => by simp [e, Ne.symm had, Ne.symm hbd, Ne.symm hcd] at h
+  have h1 : ({a, b, c, d, x} : Finset (Fin 5)).card = 5 := by
+    simp [hab, hac, had, hbc, hbd, hcd, Ne.symm hxa, Ne.symm hxb, Ne.symm hxc, Ne.symm hxd]
+  have hu : ({a, b, c, d, x} : Finset (Fin 5)) = Finset.univ :=
+    Finset.eq_univ_of_card _ (by simpa using h1)
+  have hy : y ∈ ({a, b, c, d, x} : Finset (Fin 5)) := by rw [hu]; exact Finset.mem_univ y
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hy
+  rcases hy with rfl | rfl | rfl | rfl | rfl
+  · exact absurd rfl hya
+  · exact absurd rfl hyb
+  · exact absurd rfl hyc
+  · exact absurd rfl hyd
+  · rfl
 
 private def named (f : ℕ → Fin 5) (h : Safe f) : Model := by
   have ab := pair h 6 12 12 0 6 0 0 0 (by decide)
@@ -123,11 +183,33 @@ private def edges : Array Edge := Id.run do
                   then none else some e
     | _ => some e) |>.toArray
 
-open Lean Meta Elab Term in
+open Lean in
+/-- Instance-check theorems declared so far, keyed by edge parameters, with
+the next unused name index. -/
+private abbrev RefuteM :=
+  StateRefT (Nat × Std.HashMap (Nat × Nat × Nat × Nat × Nat × Nat) Name) CoreM
+
+open Lean in
+/-- The theorem `checkInstance x y z i j k = true` for an edge. It is declared
+the first time the edge closes a branch and reused afterwards. -/
+private def edgeCheck (base : Name) (e : Edge) : RefuteM Expr := do
+  let key := (e.x, e.y, e.z, e.i, e.j, e.k)
+  let (next, names) ← get
+  if let some name := names[key]? then
+    return mkConst name
+  let name := base.num next
+  let lhs := mkAppN (mkConst ``checkInstance) (#[e.x, e.y, e.z, e.i, e.j, e.k].map mkNatLit)
+  let ty := mkApp3 (mkConst ``Eq [1]) (mkConst ``Bool) lhs (mkConst ``Bool.true)
+  let val := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
+  addDecl (.thmDecl { name, levelParams := [], type := ty, value := val })
+  set (next + 1, names.insert key name)
+  return mkConst name
+
+open Lean in
 /-- Branch on a vertex with the fewest available colours. An edge whose
 other vertices already have the proposed colour closes that branch. -/
-private partial def refute (m : Expr)
-    (adj : Std.HashMap Nat (Array Edge)) (assigned : Std.HashMap Nat (Nat × Expr)) : MetaM Expr := do
+private partial def refute (base : Name) (adj : Std.HashMap Nat (Array Edge))
+    (assigned : Std.HashMap Nat (Nat × (Option Name ⊕ Nat))) (depth : Nat) : RefuteM Expr := do
   let mut best := 0
   let mut bestCount := 6
   let mut degree := 0
@@ -149,39 +231,44 @@ private partial def refute (m : Expr)
       best := v; bestCount := count; degree := active; witnesses := banned
       if count=0 then break
   if bestCount=6 then throwError "found a colouring of the finite hypergraph"
-  let mut args := #[m,mkNatLit best]
+  let mExpr := mkBVar depth
+  let colour := mkApp2 (mkConst ``Model.col) mExpr (mkNatLit best)
+  let lhs := mkApp2 (mkConst ``Fin.val) (mkNatLit 5) colour
+  let mut args := #[mExpr, mkNatLit best]
   for c in [:5] do
-    let colour := mkApp2 (mkConst ``Model.col) m (mkNatLit best)
-    let lhs := mkApp2 (mkConst ``Fin.val) (mkNatLit 5) colour
-    let hyp ← mkEq lhs (mkNatLit c)
-    let child ← withLocalDeclD `hc hyp fun hc => do
-      let state := assigned.insert best (c,hc)
-      let proof ← match witnesses[c]! with
-        | none => refute m adj state
-        | some e => do
-          let atV (v : Nat) := (state[if v=0 then e.z else v]!).2
-          let eqn := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
-          pure <| mkAppN (mkConst ``Model.reject) (#[m] ++
-            (#[e.x,e.y,e.z,e.i,e.j,e.k,c].map mkNatLit) ++ #[eqn,atV e.x,atV e.y,atV e.z])
-      mkLambdaFVars #[hc] proof
-    args := args.push child
+    let hyp := mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) lhs (mkNatLit c)
+    let childDepth := depth + 1
+    let state := assigned.insert best (c, .inr childDepth)
+    let proof ← match witnesses[c]! with
+      | none => refute base adj state childDepth
+      | some e => do
+        let mChild := mkBVar childDepth
+        let atV (v : Nat) : Expr :=
+          let w := if v = 0 then e.z else v
+          match (state[w]!).2 with
+          | .inl (some fn) => mkApp (mkConst fn) mChild
+          | .inl none => mChild
+          | .inr lvl => mkBVar (childDepth - lvl)
+        let eqn ← edgeCheck base e
+        pure <| mkAppN (mkConst ``Model.reject) (#[mChild] ++
+          (#[e.x, e.y, e.z, e.i, e.j, e.k, c].map mkNatLit) ++ #[eqn, atV e.x, atV e.y, atV e.z])
+    args := args.push (mkLambda `hc .default hyp proof)
   return mkAppN (mkConst ``Model.branch) args
 
-open Lean Meta Elab Term in
+open Lean Elab Term in
 elab "refute_diamond_period" : term => do
   let es := edges
+  let base := ((← getDeclName?).getD `Lower14.Rainbow).str "edge"
   let mut adj : Std.HashMap Nat (Array Edge) := {}
   for e in es do
     for v in e.vs do adj := adj.insert v ((adj[v]?.getD #[]).push e)
-  withLocalDeclD `m (mkConst ``Model) fun m => do
-    let mut s : Std.HashMap Nat (Nat × Expr) := {}
-    for (v,c,f) in [(6,0,``Model.col6),(12,1,``Model.col12),
-                    (18,2,``Model.col18),(45,3,``Model.col45)] do
-      s := s.insert v (c,mkApp (mkConst f) m)
-    mkLambdaFVars #[m] (← refute m adj s)
+  let mut s : Std.HashMap Nat (Nat × (Option Name ⊕ Nat)) := {}
+  for (v, c, f) in [(6, 0, ``Model.col6), (12, 1, ``Model.col12),
+                    (18, 2, ``Model.col18), (45, 3, ``Model.col45)] do
+    s := s.insert v (c, .inl (some f))
+  let body ← liftM (StateRefT'.run' (refute base adj s 0) (0, {}))
+  return mkLambda `m .default (mkConst ``Model) body
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
 private theorem noModel : Model → False := refute_diamond_period
 
 open PositiveTransfer

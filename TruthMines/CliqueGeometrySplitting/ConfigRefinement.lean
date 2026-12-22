@@ -357,6 +357,52 @@ theorem cfgWlColor_isSingleton_of_mem {V C : Type*} [Fintype V] [DecidableEq V]
     (refines_cfgWlIterColor_le cfg pins (Nat.zero_le (Fintype.card V)))
     (initColor_isSingleton_of_mem hp)
 
+/-- `cfgWlColor cfg pins` is the coarsest configuration-stable coloring in which all vertices of
+`pins` are singletons. -/
+theorem cfgWlColor_minimal {V C α : Type*} [Fintype V] [DecidableEq V]
+    [Fintype C] [LinearOrder C]
+    (cfg : EdgeConfig V C) (pins : List V) (χ' : V → α)
+    (hSt : IsConfigStable cfg χ') (hPins : ∀ p ∈ pins, IsSingleton χ' p) :
+    Refines χ' (cfgWlColor cfg pins) := by
+  suffices h : ∀ k : ℕ, Refines χ' (cfgWlIterColor cfg pins k) from h (Fintype.card V)
+  intro k
+  induction k with
+  | zero =>
+    intro u v huv
+    change initColor pins u = initColor pins v
+    by_cases hu : u ∈ pins
+    · have hvu : v = u := hPins u hu v huv.symm
+      rw [hvu]
+    · have hv : v ∉ pins := by
+        intro hv_mem
+        have huv_eq : u = v := hPins v hv_mem u huv
+        exact hu (huv_eq ▸ hv_mem)
+      rw [(initColor_eq_zero_iff pins u).2 hu, (initColor_eq_zero_iff pins v).2 hv]
+  | succ m ih =>
+    intro u v huv
+    have hstep : ∀ x : V, cfgWlIterColor cfg pins (m + 1) x =
+        cfgWlStepColor cfg (cfgWlIterColor cfg pins m) x := by
+      intro x; simp [cfgWlIterColor, Function.iterate_succ_apply']
+    rw [hstep u, hstep v]
+    rw [cfgWlStepColor_eq_iff]
+    refine ⟨ih u v huv, fun e col => ?_⟩
+    have hfilt : ∀ x : V,
+        Finset.univ.filter (fun w => cfg.color x w = e ∧ cfgWlIterColor cfg pins m w = col) =
+          (Finset.univ.filter (fun w => cfgWlIterColor cfg pins m w = col)).filter
+            (fun w => cfg.color x w = e) := by
+      intro x; ext w; simp [and_comm]
+    rw [hfilt u, hfilt v]
+    exact hSt u v huv e _ (isVisible_of_refines ih (isVisible_fiber _ col))
+
+/-- Appending additional individualized vertices refines `cfgWlColor`. -/
+theorem cfgWlColor_append_refines {V C : Type*} [Fintype V] [DecidableEq V]
+    [Fintype C] [LinearOrder C]
+    (cfg : EdgeConfig V C) (pins more : List V) :
+    Refines (cfgWlColor cfg (pins ++ more)) (cfgWlColor cfg pins) :=
+  cfgWlColor_minimal cfg pins (cfgWlColor cfg (pins ++ more))
+    (cfgWlColor_stable cfg (pins ++ more))
+    (fun _ hp => cfgWlColor_isSingleton_of_mem cfg (List.mem_append_left more hp))
+
 /-- Bridge theorem from symmetric color-union graphs to arbitrary-rank configuration refinement:
 `cfgWlColor cfg pins` always refines `wlColor (cfg.colorUnionGraph S ...) pins`. In particular,
 any tuple `pins` that splits a symmetric color-union graph (such as the nondominant graph `G(𝔛)`)

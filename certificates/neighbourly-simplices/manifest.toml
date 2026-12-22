@@ -90,12 +90,12 @@ expect_stdout_contains = ["SAT"]
 
 [[claims]]
 id = "based-families-b4-eq-9"
-summary = "Validates the chirotope encoding on the paper's 9 realisable based 4-simplices and proves UNSAT for all 66 candidate 10-word codes, establishing b_4 <= 9."
+summary = "Validates the chirotope encoding on the paper's 9 realisable based 4-simplices, checks that the 66 candidate 10-word codes are triangle-free neighbourly 4-codes with distinct supports and cover every class of classify_largest.py 4 10 5 after splitting pure columns, and proves UNSAT for all of them, establishing b_4 <= 9."
 tier = "heavy"
 
 [[claims.inputs]]
 path = "based_family_chirotope.py"
-sha256 = "6d39a099f37e1cc3fc8a15b33e0bd1cdacb190cdeda5993ac31d5b1e360ab909"
+sha256 = "034ce09e5a1295caffd8e0e98bdf8088f347dfbe42a6e1758d2f06f4d937f909"
 
 [[claims.inputs]]
 path = "paper_chirotope_check.py"
@@ -109,6 +109,22 @@ sha256 = "63938e176ef7165fbd31ef7190dccb3a7094acad1b455dc10c5ba0f086885aef"
 path = "certify_based.sh"
 sha256 = "73cac2d2f90e4e69c89484a9c689ec66143599b69607512c1a07139b993b436d"
 
+[[claims.inputs]]
+path = "classify_largest.py"
+sha256 = "bc877be08fbaba244435eb37effafb3b9bf538fe2bb77a907e9bf2115a0ea793"
+
+[[claims.inputs]]
+path = "cube_bounds.py"
+sha256 = "b6098acef494f012467319ff47954231285d67ccac9ca724a6634a4e01c28e4c"
+
+[[claims.inputs]]
+path = "largest_column_cubes.py"
+sha256 = "adf63bdb31dda52aceb189c621d043c790351dd2d939929a895d778b7601f812"
+
+[[claims.inputs]]
+path = "tree_code.py"
+sha256 = "95428c2eb6c7c41bad055c3dcd3753ab9a2a7d8b576cd669812d1837bfecc3dc"
+
 [[claims.checks]]
 name = "validate-paper-9-simplex-chirotope"
 kind = "positive"
@@ -116,6 +132,38 @@ argv = ["{python}", "-E", "-B", "-O", "paper_chirotope_check.py"]
 timeout_seconds = 60
 expect_exit = 0
 expect_stdout_contains = ["formula of the paper's code: SAT"]
+
+[[claims.checks]]
+name = "verify-ten-word-codes-coverage"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "based_family_chirotope.py", "ten-word-codes.txt", "--verify-coverage"]
+timeout_seconds = 900
+expect_exit = 0
+expect_stdout_contains = ["coverage OK: 66 classified classes -> 48 split-pure classes matched by 66 file codes"]
+
+[[claims.checks]]
+name = "reject-incomplete-ten-word-codes"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path\nfrom based_family_chirotope import read_codes, split_pure\nfrom classify_largest import certificate\ncodes = read_codes('ten-word-codes.txt')\ndrop = certificate(split_pure(codes[0]), 4)\nkept = [rows for rows in codes if certificate(split_pure(rows), 4) != drop]\nprint(f'removed {len(codes) - len(kept)} of {len(codes)} codes: the split-pure class of code 00', flush=True)\np = Path(sys.argv[1]) / 'missing.txt'\np.write_text('\\n\\n'.join('\\n'.join(rows) for rows in kept) + '\\n')\nsys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'based_family_chirotope.py', str(p), '--verify-coverage']))\n",
+  "{tmp_dir}",
+]
+timeout_seconds = 900
+expect_exit = 1
+expect_stderr_contains = ["coverage check failed: 1 of 48 split-pure classes of classify_largest.py 4 10 5 are missing from"]
+
+[[claims.checks]]
+name = "reject-duplicate-supports-hidden-by-split-pure"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path\nlines = Path('ten-word-codes.txt').read_text().splitlines()\n# Lines 185-194 hold code 16. Append one column: '*' for its first 8 words, '0' for its last 2.\n# The last two words then share a weight-4 support; split_pure would split that pure column away.\nblock = range(184, 194)\nif lines[183] or lines[194] or not all(lines[i] for i in block):\n    sys.exit('tampering precondition failed: lines 185-194 are not one 10-word code')\nfor n, i in enumerate(block):\n    lines[i] += '*' if n < 8 else '0'\nsup = [frozenset(j for j, ch in enumerate(lines[i]) if ch != '*') for i in (192, 193)]\nif sup[0] != sup[1] or len(sup[0]) != 4:\n    sys.exit('tampering precondition failed: the last two words do not share one weight-4 support')\nprint(f'code 16: words 8 and 9 now share support {sorted(sup[0])}', flush=True)\np = Path(sys.argv[1]) / 'shared_support.txt'\np.write_text('\\n'.join(lines) + '\\n')\nsys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'based_family_chirotope.py', str(p), '--verify-coverage']))\n",
+  "{tmp_dir}",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["coverage check failed: code 16 of", "duplicate supports"]
 
 [[claims.checks]]
 name = "refute-all-66-ten-word-codes"
@@ -220,12 +268,12 @@ expect_stdout_contains = ["SAT"]
 
 [[claims]]
 id = "classification-and-rainbow-transversals"
-summary = "Classifies triangle-free 4-codes with 10 words (66 classes) and extremal neighbourly codes with triangles, verifying tau(V) <= Delta(V) across every class."
+summary = "Proves the side bounds M_2 <= 3 and M_3 <= 6 for neighbourly codes by induction: M_1 = 1 because two 1-words conflict only by sharing their one position, which distinct supports forbid; classify_largest.py 2 4 1 --triangles and 3 7 3 --triangles find no codes. Then classifies triangle-free neighbourly 4-codes with 10 words (66 classes) and neighbourly codes with (k, R) = (2, 3), (3, 6), (4, 10), (4, 11), (4, 12) (side_max 6 = M_3 for k = 4), verifying tau(V) <= Delta(V) for every class of these six finite regimes."
 tier = "standard"
 
 [[claims.inputs]]
 path = "classify_largest.py"
-sha256 = "a5fbe349113b2d40c10dfdd5e7fa75e77af05cd2b22853f67afe60f7414e25c5"
+sha256 = "bc877be08fbaba244435eb37effafb3b9bf538fe2bb77a907e9bf2115a0ea793"
 
 [[claims.inputs]]
 path = "rainbow_transversals.py"
@@ -248,12 +296,34 @@ name = "classify-and-verify-rainbow-transversals"
 kind = "positive"
 argv = [
   "{python}", "-E", "-B", "-O", "-c",
-  "import subprocess, sys; from pathlib import Path\ntmp = Path(sys.argv[1])\nspecs = [\n    (4, 10, 5, False, 66),\n    (2, 3, 1, True, 1),\n    (3, 6, 3, True, 1),\n    (4, 10, 6, True, 154),\n    (4, 11, 6, True, 11),\n    (4, 12, 6, True, 1),\n]\nfor k, R, smax, tri, expect_n in specs:\n    cmd = [sys.executable, '-E', '-B', '-O', 'classify_largest.py', str(k), str(R), str(smax)]\n    if tri:\n        cmd.append('--triangles')\n    out = subprocess.check_output(cmd, text=True)\n    kind = 'neighbourly' if tri else 'triangle-free neighbourly'\n    marker = f'{expect_n} classes of {kind} {k}-codes with {R} words'\n    if marker not in out:\n        raise SystemExit(f'missing marker {marker!r}')\n    path = tmp / f'cls_{k}_{R}_{int(tri)}.out'\n    path.write_text(out)\n    r = subprocess.run([sys.executable, '-E', '-B', '-O', 'rainbow_transversals.py', str(k), str(path), '--assert-le-delta'], check=False)\n    if r.returncode != 0:\n        sys.exit(r.returncode)\nprint('all classification and rainbow transversal checks passed')\n",
+  "import subprocess, sys; from pathlib import Path\ntmp = Path(sys.argv[1])\nspecs = [\n    (4, 10, 5, False, 66),\n    (2, 3, 1, True, 1),\n    (3, 6, 3, True, 1),\n    (4, 10, 6, True, 154),\n    (4, 11, 6, True, 11),\n    (4, 12, 6, True, 1),\n]\nfor k, R, smax, tri, expect_n in specs:\n    cmd = [sys.executable, '-E', '-B', '-O', 'classify_largest.py', str(k), str(R), str(smax)]\n    if tri:\n        cmd.append('--triangles')\n    out = subprocess.check_output(cmd, text=True)\n    kind = 'neighbourly' if tri else 'triangle-free neighbourly'\n    marker = f'{expect_n} classes of {kind} {k}-codes with {R} words'\n    if marker not in out.splitlines():\n        raise SystemExit(f'missing marker {marker!r}')\n    path = tmp / f'cls_{k}_{R}_{int(tri)}.out'\n    path.write_text(out)\n    r = subprocess.run([sys.executable, '-E', '-B', '-O', 'rainbow_transversals.py', str(k), str(path), '--assert-le-delta'], check=False)\n    if r.returncode != 0:\n        sys.exit(r.returncode)\nprint('all classification and rainbow transversal checks passed')\n",
   "{tmp_dir}",
 ]
 timeout_seconds = 300
 expect_exit = 0
 expect_stdout_contains = ["all classification and rainbow transversal checks passed"]
+
+[[claims.checks]]
+name = "verify-general-side-bounds"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys\n# M_1 = 1, so sides of neighbourly 2-codes have at most 1 word: no 2-code has 4 words, M_2 <= 3.\n# With sides of at most M_2 <= 3 words, no 3-code has 7 words, M_3 <= 6 (side_max 6 for k = 4).\nfor k, R, smax, bound in ((2, 4, 1, 'M_2 <= 3'), (3, 7, 3, 'M_3 <= 6')):\n    out = subprocess.check_output([sys.executable, '-E', '-B', '-O', 'classify_largest.py', str(k), str(R), str(smax), '--triangles'], text=True)\n    marker = f'0 classes of neighbourly {k}-codes with {R} words'\n    if marker not in out.splitlines():\n        raise SystemExit(f'missing marker {marker!r}')\n    print(f'{bound} verified: {marker}', flush=True)\n",
+]
+timeout_seconds = 300
+expect_exit = 0
+expect_stdout_contains = [
+  "M_2 <= 3 verified: 0 classes of neighbourly 2-codes with 4 words",
+  "M_3 <= 6 verified: 0 classes of neighbourly 3-codes with 7 words",
+]
+
+[[claims.checks]]
+name = "reject-capped-classification"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "classify_largest.py", "4", "10", "5", "--cap", "1"]
+timeout_seconds = 300
+expect_exit = 1
+expect_stderr_contains = ["solution cap 1 exceeded"]
 
 [[claims.checks]]
 name = "reject-tampered-non-neighbourly-class-file"
@@ -271,7 +341,7 @@ name = "reject-triangle-in-triangle-free-checker"
 kind = "negative"
 argv = [
   "{python}", "-E", "-B", "-O", "-c",
-  "from classify_largest import check; check(['0000', '0001', '001*'], 4, triangles=False)",
+  "from classify_largest import check; check(['000*0', '0011*', '00*01'], 4, triangles=False)",
 ]
 timeout_seconds = 30
 expect_stderr_contains = ["triangle detected in triangle-free code"]

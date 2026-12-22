@@ -10,14 +10,41 @@ is nonzero. Thus every nonrational parameter gives an 11-arc.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+private def checkSlopesNonzero : Bool :=
+  allRange 0 252 fun d => allBelow (fun p =>
+    (GlynnIncidenceData.rowMask d).testBit (p + 1) ||
+    (Data.slopes (20 * d + 2 * p) % 9 != 0) ||
+    (Data.slopes (20 * d + 2 * p + 1) % 9 != 0)) 10
+
+private theorem checkSlopesNonzero_ok : checkSlopesNonzero = true := rfl
 
 private theorem slopes_nonzero : ∀ (d : Fin 252) (p : Fin 10), p.succ ∉ (row d).val →
-    slope d p false ≠ 0 ∨ slope d p true ≠ 0 := by decide +kernel
+    slope d p false ≠ 0 ∨ slope d p true ≠ 0 := by
+  intro d p hp
+  have hbit : (GlynnIncidenceData.rowMask d.val).testBit (p.val + 1) = false := by
+    have hmem := mem_row_iff d p.succ
+    cases hb : (GlynnIncidenceData.rowMask d.val).testBit (p.val + 1)
+    · rfl
+    · exact absurd (hmem.mpr hb) hp
+  have hd := allRange_sound checkSlopesNonzero_ok d.val d.isLt
+  rw [Nat.zero_add] at hd
+  have hchk := allBelow_spec hd p.isLt
+  simp only [hbit, Bool.false_or, Bool.or_eq_true, bne_iff_ne] at hchk
+  rcases hchk with hf | ht
+  · left
+    have hs : slope d p false = f9OfNat (Data.slopes (20 * d.val + 2 * p.val) % 9) := by
+      simpa using slope_eq_f9OfNat d p false
+    rw [hs, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff, Nat.mod_mod]
+    exact hf
+  · right
+    have hs : slope d p true = f9OfNat (Data.slopes (20 * d.val + 2 * p.val + 1) % 9) := by
+      simpa using slope_eq_f9OfNat d p true
+    rw [hs, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff, Nat.mod_mod]
+    exact ht
 
 private theorem separate (φ : F9 →+* K) {t : K} (ht : ∀ s, t ≠ φ s)
     {a b : F9} (h : a ≠ 0 ∨ b ≠ 0) : φ a + t * φ b ≠ 0 := by

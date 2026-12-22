@@ -1,0 +1,11 @@
+module
+
+public import TruthMines.QuarticCMHochschildRank.Basic
+public import TruthMines.QuarticCMHochschildRank.GrassmannBridge
+public import TruthMines.QuarticCMHochschildRank.MatrixModel
+public import TruthMines.QuarticCMHochschildRank.PlaceRelations
+public import TruthMines.QuarticCMHochschildRank.TwoPlaceBridge
+public import TruthMines.QuarticCMHochschildRank.WeightBridge
+public import TruthMines.QuarticCMHochschildRank.Elimination
+public import TruthMines.QuarticCMHochschildRank.Witness
+public import TruthMines.QuarticCMHochschildRank.Main

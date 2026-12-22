@@ -32,9 +32,6 @@ namespace TruthMines.FanSubfieldObstruction.GlynnBoundary
 
 open Matrix GlynnPacked
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 def packedBasis (d : Fin 252) : Row 77 :=
   ((BitVec.ofNat 77 (GlynnPackedBasisData.rowOne d.val),
     BitVec.ofNat 77 (GlynnPackedBasisData.rowTwo d.val)), (0,0))
@@ -49,7 +46,10 @@ def packedUnit (j : Fin 77) : Row 77 := ((BitVec.twoPow 77 j.val,0),(0,0))
 theorem read_packedUnit (i j : Fin 77) :
     GlynnPacked.read (packedUnit i) j = (1 : Matrix (Fin 77) (Fin 77) F9) i j := by
   rw [Matrix.one_apply]
-  revert i j
-  decide +kernel
+  unfold GlynnPacked.read packedUnit GlynnPacked.trit
+  have h0 : (0 : BitVec 77).getLsbD j.val = false := BitVec.getLsbD_zero
+  simp only [BitVec.getLsbD_twoPow, h0, Bool.false_eq_true, ↓reduceIte, i.isLt, decide_true,
+    Bool.true_and, decide_eq_true_eq, Fin.ext_iff]
+  split_ifs <;> rfl
 
 end TruthMines.FanSubfieldObstruction.GlynnBoundary
