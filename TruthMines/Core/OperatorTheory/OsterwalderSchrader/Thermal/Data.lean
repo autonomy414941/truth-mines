@@ -36,14 +36,23 @@ structure ThermalTransfer (H : Type*) [NormedAddCommGroup H] [InnerProductSpace 
   value : Index → ℝ
   nonneg : ∀ i, 0 ≤ value i
   eigen : ∀ i, op (basis i) = (value i : ℂ) • basis i
-  Z : ℕ → ℝ
-  pos : ∀ p, 0 < p → 0 < Z p
-  powers : ∀ p, 0 < p → HasSum (fun i => value i ^ p) (Z p)
+  some_pos : ∃ i, 0 < value i
+  summable : ∀ p : ℕ, 0 < p → Summable (fun i => value i ^ p)
 
 namespace ThermalTransfer
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (T : ThermalTransfer H)
+
+/-- Trace of a positive power, used only for `0 < p`. -/
+def Z (p : ℕ) : ℝ := ∑' i, T.value i ^ p
+
+theorem powers (p : ℕ) (hp : 0 < p) : HasSum (fun i => T.value i ^ p) (T.Z p) :=
+  (T.summable p hp).hasSum
+
+theorem pos (p : ℕ) (hp : 0 < p) : 0 < T.Z p := by
+  obtain ⟨i, hi⟩ := T.some_pos
+  exact (T.summable p hp).tsum_pos (fun j => pow_nonneg (T.nonneg j) _) i (pow_pos hi _)
 
 /-- The unnormalized trace of an insertion followed by `n` free steps.
 The series will only be used for strictly positive `n`. -/
