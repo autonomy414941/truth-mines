@@ -115,7 +115,7 @@ theorem sum_wc_eq_zero (hk : 0 < k) (hn : 2 ≤ n) (hf : IsMultilinear f)
     (lam : Fin n → ℕ) (L : Finset ℕ) (hL : L ⊆ Finset.range k) :
     ∑ w ∈ f.coeff.support, f.coeff w * ((wc L (tmap lam w) 0 : ℤ) : R) = 0 := by
   by_cases h : ∀ i, lam i ∈ L
-  · obtain ⟨g, hg, hcomp⟩ := exists_compress L k hk hL
+  · obtain ⟨g, hg, -, hcomp⟩ := exists_compress L k hk hL
     let μ : Fin n → Fin k := fun i => ⟨g (lam i), hg _⟩
     have h0 : (FreeNonUnitalNonAssocAlgebra.lift R (fun i => (W.e (μ i) : W k R)) f)
         (⟨0, hk⟩ : Fin k) = 0 := by rw [hW]; rfl

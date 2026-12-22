@@ -358,13 +358,13 @@ private lemma leaves_tmap_lt {L : Finset ℕ} {m : ℕ} {g : ℕ → ℕ} (hg : 
 
 /-- order-preserving renumbering of the label set onto an initial segment, inside `range k` -/
 theorem exists_compress (L : Finset ℕ) (k : ℕ) (hk : 0 < k) (hL : L ⊆ Finset.range k) :
-    ∃ g : ℕ → ℕ, (∀ a, g a < k) ∧
+    ∃ g : ℕ → ℕ, (∀ a, g a < k) ∧ Set.InjOn g (L : Set ℕ) ∧
       ∀ x y : FreeMagma ℕ, (∀ a ∈ leaves (FreeMagma.mul x y), a ∈ L) →
         wc L (FreeMagma.mul x y) 0 = wc (Finset.range k) (tmap g (FreeMagma.mul x y)) 0 := by
   have hmk : L.card ≤ k := by
     have h := Finset.card_le_card hL
     rwa [Finset.card_range] at h
-  refine ⟨rk L, ?_, ?_⟩
+  refine ⟨rk L, ?_, rk_injOn L, ?_⟩
   · intro a
     by_cases ha : a ∈ L
     · exact (rk_lt_card ha).trans_le hmk

@@ -55,20 +55,15 @@ theorem lift_inr {X : Type*} (y : X → W k R) (w : FreeMagma X) :
     show FreeMagma.lift _ (u * v) = ((FreeMagma.lift y (u * v) : W k R) : Unitization R (W k R))
     rw [map_mul, map_mul, ihu, ihv, Unitization.inr_mul]
 
-/-- Every multilinear identity of degree `n ≤ k + 1` of the unital commutative algebra
-`Unitization R (W k R)` (free of rank `k + 1`) is a consequence of commutativity. -/
-theorem multilinear_identity_of_unitization {f : FreeNonUnitalNonAssocAlgebra R (Fin n)}
-    (hk : 0 < k) (hnk : n ≤ k + 1) (hf : IsMultilinear f)
-    (hU : ∀ x : Fin n → Unitization R (W k R), FreeNonUnitalNonAssocAlgebra.lift R x f = 0)
-    {A : Type*} [NonUnitalNonAssocCommRing A] [Module R A] [IsScalarTower R A A]
-    [SMulCommClass R A A] (x : Fin n → A) :
-    FreeNonUnitalNonAssocAlgebra.lift R x f = 0 := by
-  refine multilinear_identity_of_W hk hnk hf (fun y => ?_) x
+/-- An identity of the unitization is an identity of `W k R`. -/
+theorem lift_eq_zero_of_unitization {X : Type*} {f : FreeNonUnitalNonAssocAlgebra R X}
+    (hU : ∀ x : X → Unitization R (W k R), FreeNonUnitalNonAssocAlgebra.lift R x f = 0)
+    (y : X → W k R) : FreeNonUnitalNonAssocAlgebra.lift R y f = 0 := by
   have h := hU fun i => ((y i : W k R) : Unitization R (W k R))
   rw [lift_eq_sum] at h ⊢
   apply Unitization.inr_injective (R := R)
   rw [Unitization.inr_zero, ← h]
-  have : ∀ s : Finset (FreeMagma (Fin n)),
+  have : ∀ s : Finset (FreeMagma X),
       ((∑ w ∈ s, f.coeff w • FreeMagma.lift y w : W k R) : Unitization R (W k R))
         = ∑ w ∈ s, f.coeff w • FreeMagma.lift
             (fun i => ((y i : W k R) : Unitization R (W k R))) w := by
@@ -80,5 +75,15 @@ theorem multilinear_identity_of_unitization {f : FreeNonUnitalNonAssocAlgebra R 
       rw [Finset.sum_insert ha, Finset.sum_insert ha, Unitization.inr_add, ih,
         Unitization.inr_smul, lift_inr]
   exact this _
+
+/-- Every multilinear identity of degree `n ≤ k + 1` of the unital commutative algebra
+`Unitization R (W k R)` (free of rank `k + 1`) is a consequence of commutativity. -/
+theorem multilinear_identity_of_unitization {f : FreeNonUnitalNonAssocAlgebra R (Fin n)}
+    (hk : 0 < k) (hnk : n ≤ k + 1) (hf : IsMultilinear f)
+    (hU : ∀ x : Fin n → Unitization R (W k R), FreeNonUnitalNonAssocAlgebra.lift R x f = 0)
+    {A : Type*} [NonUnitalNonAssocCommRing A] [Module R A] [IsScalarTower R A A]
+    [SMulCommClass R A A] (x : Fin n → A) :
+    FreeNonUnitalNonAssocAlgebra.lift R x f = 0 :=
+  multilinear_identity_of_W hk hnk hf (lift_eq_zero_of_unitization hU) x
 
 end TruthMines.IdentityFreeDimension
