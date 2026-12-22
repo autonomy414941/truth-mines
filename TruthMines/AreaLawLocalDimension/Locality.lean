@@ -76,14 +76,20 @@ noncomputable def opMat (e : C ≃ W) (T : EuclideanSpace ℂ C →ₗ[ℂ] Eucl
   Matrix.of fun x y => T (EuclideanSpace.single (e.symm y) 1) (e.symm x)
 
 /-- Relabel the coordinates of a vector. -/
-noncomputable def pull (e : C ≃ W) (g : W → ℂ) : EuclideanSpace ℂ C := WithLp.toLp 2 fun c => g (e c)
+noncomputable def pull (e : C ≃ W) : (W → ℂ) →ₗ[ℂ] EuclideanSpace ℂ C where
+  toFun g := WithLp.toLp 2 fun c => g (e c)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+omit [DecidableEq C] in
+theorem pull_apply (e : C ≃ W) (g : W → ℂ) (c : C) : pull e g c = g (e c) := rfl
 
 theorem opMat_mulVec [Fintype W] (e : C ≃ W) (T : EuclideanSpace ℂ C →ₗ[ℂ] EuclideanSpace ℂ C) (g : W → ℂ)
     (x : W) : (opMat e T *ᵥ g) x = T (pull e g) (e.symm x) := by
   have h : pull e g = ∑ y, g y • EuclideanSpace.single (e.symm y) (1 : ℂ) := by
     ext c
     rw [WithLp.ofLp_sum, Finset.sum_apply, Fintype.sum_eq_single (e c)]
-    · simp [pull]
+    · simp [pull_apply]
     · intro y hy
       have : c ≠ e.symm y := fun h => hy (by rw [h, Equiv.apply_symm_apply])
       simp [this]
