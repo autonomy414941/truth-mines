@@ -1,6 +1,7 @@
 module
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.FramedReduction
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.PhysicalConsistency
+public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.LocalCoefficients
 public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 public import Mathlib.Analysis.Matrix.Hermitian
 public import Mathlib.Analysis.CStarAlgebra.Matrix
