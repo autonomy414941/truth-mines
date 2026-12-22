@@ -93,44 +93,6 @@ theorem timeShiftConfig_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
   dsimp only
   rw [timeShiftConfig_apply, timeShiftSite_shiftSite]
 
-theorem siteReflectConfig_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
-    (g : Site4D L → SUN N) (U : GaugeConfig N L) :
-    siteReflectConfig (gaugeTransform g U) =
-      gaugeTransform (fun x => g (siteReflect x)) (siteReflectConfig U) := by
-  funext ⟨x, μ⟩
-  by_cases hμ : μ = 0
-  · subst hμ
-    unfold siteReflectConfig reflectPartnerLink gaugeTransform
-    simp only [↓reduceIte]
-    have h1 : shiftSite (siteReflectShift x) 0 = siteReflect x := by
-      ext ν
-      by_cases hν : ν = 0
-      · subst hν
-        simp only [shiftSite, siteReflectShift, siteReflect, Function.update_self]
-        ring
-      · simp [shiftSite, siteReflectShift, siteReflect, Function.update_of_ne hν]
-    have h2 : siteReflect (shiftSite x 0) = siteReflectShift x := by
-      ext ν
-      by_cases hν : ν = 0
-      · subst hν
-        simp only [shiftSite, siteReflectShift, siteReflect, Function.update_self]
-        ring
-      · simp [shiftSite, siteReflectShift, siteReflect, Function.update_of_ne hν]
-    rw [h1, h2]
-    group
-  · unfold siteReflectConfig reflectPartnerLink gaugeTransform
-    simp only [hμ, ↓reduceIte]
-    have hs : shiftSite (siteReflect x) μ = siteReflect (shiftSite x μ) := by
-      ext ν
-      by_cases hν0 : ν = 0
-      · subst hν0
-        simp [shiftSite, siteReflect, Function.update_of_ne (Ne.symm hμ)]
-      · by_cases hνμ : ν = μ
-        · subst hνμ
-          simp [shiftSite, siteReflect, Function.update_of_ne hμ]
-        · simp [shiftSite, siteReflect, Function.update_of_ne hν0, Function.update_of_ne hνμ]
-    rw [hs]
-
 /-- Exact gauge covariance of mid-plane link reflection `linkReflectConfig`. -/
 theorem linkReflectConfig_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
     (g : Site4D L → SUN N) (U : GaugeConfig N L) :
