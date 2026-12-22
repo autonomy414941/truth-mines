@@ -1,16 +1,11 @@
-# The constant in an area law is at least quadratic in the logarithm of the local dimension
+# The constant in the one-dimensional area law is at least quadratic in the logarithm of the local dimension
 
-An area law bounds the entanglement entropy between a set $A$ of sites and the other sites, in the
-ground state of a gapped local Hamiltonian, by $C|\partial A|$. Here $|\partial A|$ is the number
-of lattice edges that leave $A$. The constant $C$ depends on the dimension $d$ of a site. This
-package shows that $C$ is at least of order $(\log d)^2$, already for chains.
-
-**Chains.** Consider a chain of $m$ sites of dimension $d$, with an orthogonal projection $h_b$
-acting on the two sites of each bond $b$. Suppose that there is a unit vector $\Omega$ with
-$h_b\Omega=0$ for all $b$, and that $\Omega$ is the only ground state of $H=\sum_bh_b$ up to
-scalars. The chain has gap at least $\gamma$ *for every set of bonds* if for every set $S$ of bonds
-the nonzero eigenvalues of $\sum_{b\in S}h_b$ are at least $\gamma$. The entropy at a cut is the
-entanglement entropy of $\Omega$ between the two sides of the cut, with natural logarithms.
+Consider a chain of $m$ sites of dimension $d$, with an orthogonal projection $h_b$ acting on the
+two sites of each bond $b$. Suppose that there is a unit vector $\Omega$ with $h_b\Omega=0$ for
+all $b$, and that $\Omega$ is the only ground state of $H=\sum_bh_b$ up to scalars. The chain has
+gap at least $\gamma$ *for every set of bonds* if for every set $S$ of bonds the nonzero
+eigenvalues of $\sum_{b\in S}h_b$ are at least $\gamma$. The entropy at a cut is the entanglement
+entropy of $\Omega$ between the two sides of the cut, with natural logarithms.
 
 **Theorem.**
 
@@ -21,10 +16,6 @@ entanglement entropy of $\Omega$ between the two sides of the cut, with natural 
    cut is $(\log d)^2/(16\log257)$.
 3. For every $\delta>0$ and every $K$ there is such a chain with gap at least $1/4$ for every set
    of bonds and entropy larger than $K(\log d)^{2-\delta}$ at some cut.
-4. Let $D\ge1$, $n\ge1$ and $d=257^{4n}$. There is a nearest-neighbour Hamiltonian on $2n$ sites
-   of $\mathbb Z^D$ of dimension $d$, with terms of norm at most $1$, a unique ground state and gap
-   at least $1/4$, and there is a set $A$ of sites with $|\partial A|=1$ and entropy
-   $(\log d)^2/(16\log257)$.
 
 | Lean declaration | Content |
 | :--- | :--- |
@@ -32,47 +23,72 @@ entanglement entropy of $\Omega$ between the two sides of the cut, with natural 
 | `exists_chain` in [Main.lean](Main.lean) | part 1 |
 | `exists_entropy_eq_sq` in [Main.lean](Main.lean) | part 2 |
 | `no_subquadratic_area_law` in [Main.lean](Main.lean) | part 3 |
-| `LatticeSystem`, `edgeBoundary` in [Lattice.lean](Lattice.lean) | the systems of part 4 and $\partial A$ |
-| `exists_lattice_system` in [Lattice.lean](Lattice.lean) | part 4 |
 
-Part 4 is part 2 for a chain on a coordinate axis.
+The length of these chains grows with $d$: for $q=257$ there are $2n=\log d/(2\log257)$ sites. The
+entropy in part 1 is a quarter of $n\log d$, the largest possible value for $n$ sites of
+dimension $d$.
 
 ## Problem answered
 
+Hastings proved that the ground states of gapped chains satisfy an area law: the entropy at a cut
+is bounded independently of the length of the chain. The bound depends on the gap, the norm of the
+terms and $d$. Two papers propose to reach higher dimensions through the dependence on $d$.
+
+Aharonov, Arad, Landau and Vazirani, [*The 1D area law and the complexity of quantum states: a
+combinatorial approach*](https://people.eecs.berkeley.edu/~vazirani/pubs/area.pdf) (FOCS 2011),
+Section 1.4, "Open Questions":
+
+> Of course, the most important open question is to extend the proofs to the 2D case and beyond.
+> One approach is to improve the 1D area law in terms of dependence on the dimensionality of the
+> particles d, to O(log d), so that when the 2D structure is viewed as 1D (for example, by fusing
+> together particles along columns parallel to the cut), the 1D bound would suffice to prove a 2D
+> area law. A more promising avenue would also take into account the local structure of the problem
+> along the dimension of the cut.
+
 Arad, Landau and Vazirani, [*An improved 1D area law for frustration-free
-systems*](https://arxiv.org/abs/1111.2970) (Phys. Rev. B 85, 195145, 2012), consider
-frustration-free chains with nearest-neighbour terms of norm at most $J$, a unique ground state
-and gap $\varepsilon$. Their bound for the entropy at a cut, Eq. (3), is $O(1)\,X^3\log^8X$ with
-$X=J\log(d)/\varepsilon$. In the conclusion they turn to higher dimensions:
+systems*](https://arxiv.org/abs/1111.2970) (Phys. Rev. B 85, 195145, 2012), prove the bound
+$O(1)\,X^3\log^8X$ with $X=J\log(d)/\varepsilon$ for frustration-free chains with
+nearest-neighbour terms of norm at most $J$, a unique ground state and gap $\varepsilon$ (their
+Eq. (3)). They write in the conclusion:
 
 > One possibility is to improve the log d dependence of the bound in Eq. (3). A bound linear in
 > log d would imply an area-law in all dimensions, whereas anything like (log d)^{2−δ} would imply
 > a sub-volume law for low dimensions. However, it seems to us that the right approach is to
 > better understand and exploit the locality of the problem in the direction parallel to the cut.
 
-The theorem shows that both improvements are impossible. The chains have $J=1$ and
-$\varepsilon\ge1/4$, and no bound $K(\log d)^{2-\delta}$ holds for all of them. In particular
-there is no linear bound.
+The theorem shows that both improvements are impossible, already for $J=1$ and
+$\varepsilon\ge1/4$.
 
-**Higher dimensions.** For $D=2$ and a gap of the full Hamiltonian, the area law is proved in the
-preprint [*A two-dimensional area law from a global spectral
+## Meaning for higher dimensions
+
+This section is an argument and is not formalized.
+
+**The exponent 2 is the threshold.** View a square of side $h$ as a chain whose sites are its
+columns. Then $\log d$ is of order $h$, so a bound of order $(\log d)^\kappa$ for chains becomes
+$h^\kappa$. The volume is $h^2$. So an exponent $\kappa<2$ would give a subvolume law, and the
+theorem says that there is no such exponent. A bound for chains that uses only the gap, the norm of
+the terms and $d$ cannot give a subvolume law for the square.
+
+**The step from $D$ to $D+1$.** Parallel copies of the chains fill a box in $\mathbb Z^D$, with the
+same gap and with entropy $(\log d)^2/(16\log257)$ per boundary edge of the half box. So the
+constant in an area law in dimension $D$ is also at least quadratic in $\log d$. With columns of
+height $h$ in the last direction as sites, it gives at least the order $h^2\cdot h^{D-1}$ for a
+cube of side $h$ in dimension $D+1$, which is again the volume.
+
+**What stays open.** For $D=2$ the area law is proved by other methods in the preprint [*A
+two-dimensional area law from a global spectral
 gap*](https://github.com/openai/math/blob/main/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/paper.pdf)
 (24 September 2026), with a Lean formalization in
-[AxiomMath/AreaLaw2D](https://github.com/AxiomMath/AreaLaw2D). The constant depends on $d$ in an
-unspecified way. For $D\ge3$ the area law is open. Part 4 is a lower bound for the constant in
-every dimension. It does not contradict an area law, because $d$ is fixed there.
+[AxiomMath/AreaLaw2D](https://github.com/AxiomMath/AreaLaw2D). For $D\ge3$ it is open. The theorem
+does not decide it. It shows that the area law for $D=2$, used only through its constant, does not
+give a subvolume law for $D=3$.
 
-**Grouping columns** (an argument, not formalized). An area law in dimension $D$ can be applied to
-a box in dimension $D+1$ by treating its columns as sites. For height $h$ and sites of dimension
-$q$, the constant is then the one for local dimension $q^h$. The quotation above is about this step
-from $D=1$. The notes on [three-dimensional
-targets](https://github.com/AxiomMath/AreaLaw2D/blob/main/docs/3D/Targets.md) in the formalization
-carry it out from $D=2$ (B.1) and say that the argument gives linear growth of the constant in $h$
-"at best". By part 4 the growth is at least quadratic in $h$. In a cube of side $h=L$ the resulting
-bound is at least of order $L^2\cdot L^{D-1}$, which is the volume. So a proof of a subvolume law
-that goes from one dimension to the next in this way has to use the locality of the interaction
-inside the columns. The bound $\tilde O(L^{5/3})$ for frustration-free systems with $D=2$ in
-[arXiv:1905.11337](https://arxiv.org/abs/1905.11337) is obtained in this way.
+The terms of the chains here act on all parts of a site at once. So the theorem says nothing
+against arguments that use the locality of the interaction inside the columns. For $D=2$ such
+arguments give the bounds $\tilde O(L^{5/3})$
+([arXiv:1905.11337](https://arxiv.org/abs/1905.11337)) and $L^{1+o(1)}$
+([arXiv:2103.02492](https://arxiv.org/abs/2103.02492)) at a cut of length $L$, for frustration-free
+systems with a uniform lower bound for the gaps of all subsystems.
 
 ## Closest known results
 

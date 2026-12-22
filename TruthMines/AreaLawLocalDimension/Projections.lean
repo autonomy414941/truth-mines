@@ -20,7 +20,8 @@ namespace TruthMines.AreaLawLocalDimension
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-/-- An orthogonal projection, presented by the two identities used below. -/
+/-- An orthogonal projection, presented by the two identities used below.  It is a linear map,
+because the projections of the chain are averages of linear maps. -/
 structure IsProj (p : E →ₗ[ℂ] E) : Prop where
   symm : p.IsSymmetric
   idem : ∀ x, p (p x) = p x

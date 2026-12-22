@@ -9,12 +9,13 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# The one-dimensional area law is at least quadratic in the logarithm of the local dimension
+# The constant in the one-dimensional area law is at least quadratic in `log d`
 
-Arad, Landau and Vazirani (arXiv:1111.2970) name a possible route to higher dimensions: improve
-the entropy bound for gapped frustration-free chains to a bound linear in `log d`, or of order
-`(log d) ^ (2 - δ)`, where `d` is the dimension of a site.  The first would imply an area law in
-all dimensions, the second a subvolume law in low dimensions.  Both are impossible.
+Aharonov, Arad, Landau and Vazirani (FOCS 2011) and Arad, Landau and Vazirani (arXiv:1111.2970)
+propose a route to area laws in higher dimensions: improve the entropy bound for gapped
+frustration-free chains to a bound linear in `log d`, where `d` is the dimension of a site.  By the
+second paper, a bound of order `(log d) ^ (2 - δ)` would still give a subvolume law in low
+dimensions.  Both improvements are impossible.
 
 * `exists_chain`: chains of `2 n` sites of dimension `q ^ (4 n)` with a gap that depends only on
   `q` and entropy `n ^ 2 log q` at the middle cut.
@@ -22,8 +23,6 @@ all dimensions, the second a subvolume law in low dimensions.  Both are impossib
   `(log d) ^ 2 / (16 log 257)`.
 * `no_subquadratic_area_law`: no bound of order `(log d) ^ (2 - δ)` holds for chains with gap at
   least `1 / 4`.
-
-The file `Lattice.lean` states the bound for the constant of area laws in `ℤ ^ D`.
 -/
 
 @[expose] public section
@@ -257,12 +256,12 @@ theorem exists_entropy_eq_sq {n : ℕ} (hn : 0 < n) :
   ring
 
 /-- **No subquadratic dependence on the logarithm of the local dimension.**  For every `δ > 0` and
-every constant `K` there is a frustration-free chain of sites of equal dimension `D`, with one
+every constant `K` there is a frustration-free chain of sites of equal dimension `d`, with one
 projection per bond, a unique ground state and gap at least `1 / 4` for every set of bonds, whose
-ground state has entanglement entropy larger than `K (log D) ^ (2 - δ)` across some cut. -/
+ground state has entanglement entropy larger than `K (log d) ^ (2 - δ)` across some cut. -/
 theorem no_subquadratic_area_law {δ : ℝ} (hδ : 0 < δ) (K : ℝ) :
-    ∃ (m D k : ℕ) (C : ProjectionChain (fun _ : Fin m => D) (1 / 4)),
-      K * Real.log D ^ (2 - δ) < C.entropy k := by
+    ∃ (m d k : ℕ) (C : ProjectionChain (fun _ : Fin m => d) (1 / 4)),
+      K * Real.log d ^ (2 - δ) < C.entropy k := by
   have hc : 1 < Real.log 257 := by
     rw [Real.lt_log_iff_exp_lt (by norm_num)]
     exact Real.exp_one_lt_d9.trans (by norm_num)
