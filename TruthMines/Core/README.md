@@ -83,6 +83,12 @@
 | [Combinatorics/Words/RauzyMarking.lean](Combinatorics/Words/RauzyMarking.lean) | MIT | Short-transition overlap links (`Links`), Rauzy branching markings (`Marking`), gap bounds, and forced-gap compression lookup tables |
 | [Combinatorics/Words/SubwordComplexity.lean](Combinatorics/Words/SubwordComplexity.lean) | MIT | Infinite-word subword complexity, radix-$b$ fractional digit blocks, free ultrafilter scale sampling (`Sampling`), and finite $q$-kernel automatic sequences |
 
+### Complexity
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Complexity/FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) | MIT | Existing finite-stack machine simulation, polynomial-time composition, symbol mapping and encoding transport on Mathlib's `Turing.FinTM2` and `Turing.TM2ComputableInPolyTime` |
+
 ### Distributed Computing
 
 | Module | License | Summary |

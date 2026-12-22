@@ -178,8 +178,8 @@ $O\!\left(\frac{q \cdot 2^q}{1 - s} \log \frac{1}{s'}\right)$ for $0 < s' \le 1/
     `UnivGate` synthesis (`ctrlUnivGate`), `compileGateNonAdaptive`, semantic equivalence with
     `compileNonAdaptive`, and explicit $\{+, *\}$-polynomial template length bounds
     `selectTemplatePolyBound` and `verifyTemplatePolyBound`.
-12. **[`PolyTimeUniformity.lean`](PolyTimeUniformity.lean)**: `TM2` composition library built on
-    `FinStackTM2ComputableInPolyTime`, balanced-tree working alphabet `TreeSym`, bounded `forLoop`
+12. **[`PolyTimeUniformity.lean`](PolyTimeUniformity.lean)**: application of the shared
+    [finite-stack TM2 machines](../Core/Complexity/FiniteStackTM2/README.md) to the balanced-tree working alphabet `TreeSym`, bounded `forLoop`
     combinator, `natClog2`, and `ctrlExpandRaw`.
 13. **[`UniformCompilerTM.lean`](UniformCompilerTM.lean)**: Injective `CircuitSym` serializations
     (`encodeGateAdaptive_injective`, `encodeGateNonAdaptive_injective`,

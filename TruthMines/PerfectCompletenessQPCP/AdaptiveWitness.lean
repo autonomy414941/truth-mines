@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Complexity.FiniteStackTM2.Certificates
 public import TruthMines.PerfectCompletenessQPCP.AdaptiveToNonAdaptive
 
 /-!
@@ -39,6 +40,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace TruthMines.PerfectCompletenessQPCP
+
+open TruthMines.Core.Complexity.FiniteStackTM2
 
 open scoped BigOperators Matrix Kronecker ComplexOrder
 
