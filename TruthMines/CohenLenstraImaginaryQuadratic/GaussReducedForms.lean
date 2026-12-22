@@ -263,7 +263,7 @@ private theorem gaussThetaVal_eq_shift_add_gen {d a b c : ℤ}
 
 /-- Quadratic equation `(gaussThetaVal d b)^2 = b * gaussThetaVal d b - a * c` when
 `b^2 - 4 a c = imagQuadDiscr d`. -/
-private theorem gaussThetaVal_mul_self {d a b c : ℤ}
+theorem gaussThetaVal_mul_self {d a b c : ℤ}
     (hdisc : b ^ 2 - 4 * a * c = imagQuadDiscr d) :
     gaussThetaVal d b * gaussThetaVal d b =
       (b : ImagQuadField d) * gaussThetaVal d b - ((a * c : ℤ) : ImagQuadField d) := by
@@ -287,7 +287,7 @@ private theorem gaussThetaVal_mul_self {d a b c : ℤ}
       ring
 
 /-- Product `(b + √Δ)/2 * (-((-b + √Δ)/2)) = a * c` when `b^2 - 4 a c = imagQuadDiscr d`. -/
-private theorem gaussThetaVal_mul_neg_neg {d a b c : ℤ}
+theorem gaussThetaVal_mul_neg_neg {d a b c : ℤ}
     (hdisc : b ^ 2 - 4 * a * c = imagQuadDiscr d) :
     gaussThetaVal d b * (-gaussThetaVal d (-b)) = ((a * c : ℤ) : ImagQuadField d) := by
   unfold gaussThetaVal imagQuadDiscr at *
@@ -318,7 +318,7 @@ noncomputable def gaussThetaInt {d : ℤ} (hd : d < 0) (hsf : Squarefree d) (b :
   (gaussThetaShift d b) • (exists_imagQuadIntBasis hd hsf).choose 0 +
     (exists_imagQuadIntBasis hd hsf).choose 1
 
-private theorem coe_gaussThetaInt {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
+theorem coe_gaussThetaInt {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
     {a b c : ℤ} (hdisc : b ^ 2 - 4 * a * c = imagQuadDiscr d) :
     letI := imagQuadField_fact hd
     ((gaussThetaInt hd hsf b : NumberField.RingOfIntegers (ImagQuadField d)) : ImagQuadField d) =

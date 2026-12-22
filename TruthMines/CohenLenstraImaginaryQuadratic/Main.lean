@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.CohenLenstraImaginaryQuadratic.BhargavaCubes
 public import TruthMines.CohenLenstraImaginaryQuadratic.EulerProduct
 public import TruthMines.CohenLenstraImaginaryQuadratic.GaussReducedForms
 public import TruthMines.CohenLenstraImaginaryQuadratic.MomentInversion
@@ -42,6 +43,13 @@ Unconditional (`0` `sorry`) reduction chain established across the package:
    `GaussReducedForm d ≃ ClassGroup (𝓞 (ℚ(√d)))`, height bound `3 * f.a ^ 2 ≤ imagQuadAbsDiscr d`,
    canonical reduced-ideal cross-section `gaussClassSection`, and characterization of the trivial
    class (`f.a = 1 ↔ f = principalGaussReducedForm hd`).
+6. `bhargavaCubeEquivTripleGen`, `card_posHessianReducedCubicTuple_eq_surjCount`,
+   `posHessianReducedCubicTuple_cusp_bounds`, and `card_oddCyclicLinkedBhargavaCubes_eq`
+   (`BhargavaCubes.lean`): proves the exact Bhargava `2 × 2 × 2` integer-cube bijection for
+   degree-`3` principal-ideal relations, automatic symmetry and `1`-to-`1` positive-`p`
+   Hessian-reduced `ℤ⁴` parametrization of `C₃`-surjections with Davenport–Heilbronn cusp bounds
+   (`D ≤ 4 a^3`, `3 p^2 ≤ 4 a`, `27 p^4 ≤ 16 D`), and the linked `2 × 2 × 2` Bhargava-cube
+   parametrization for `C₅` and all odd cyclic groups `C_{2K+1}`.
 -/
 
 @[expose] public section
