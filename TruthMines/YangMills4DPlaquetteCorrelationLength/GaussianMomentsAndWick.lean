@@ -995,7 +995,7 @@ private theorem oneSided_prod_ge_sub {B₀ Br B'₀ B'r Δ₀ Δr : ℝ}
     _ ≤ (B'₀ - L₀) * (B'r - Lr) := by nlinarith [mul_nonneg hL₀_nn hLr_nn]
     _ ≤ B₀ * Br := mul_le_mul hmin₀_le hminr_le hminr_nn (by linarith)
 
-private theorem measurable_hsNormSq_of_entries {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
+theorem measurable_hsNormSq_of_entries {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {M : Ω → Matrix (Fin N) (Fin N) ℂ}
     (hM : ∀ j k : Fin N, Measurable (fun ω => M ω j k)) :
     Measurable (fun ω => TruthMines.Core.hsNormSq (M ω)) := by
@@ -1054,7 +1054,7 @@ private theorem mp_integral_comp {α β : Type*} [MeasurableSpace α] [Measurabl
     (∫ x, g (f x) ∂μ) = ∫ y, g y ∂ν := by
   rw [← hmp.map_eq, integral_map hmp.aemeasurable hg.aestronglyMeasurable]
 
-private theorem hsNormSq_sub_le_two_mul_add {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) :
+theorem hsNormSq_sub_le_two_mul_add {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) :
     TruthMines.Core.hsNormSq (A - B) ≤
       2 * TruthMines.Core.hsNormSq A + 2 * TruthMines.Core.hsNormSq B := by
   have hexp1 := hsNormSq_real_add_Expand A (-B) 1
