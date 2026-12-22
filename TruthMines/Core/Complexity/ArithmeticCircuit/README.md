@@ -75,3 +75,9 @@ See [the proved finite-processor and supplied-input statements](FieldExpression/
 The [Ladner–Fischer ordered prefix evaluator](Prefix/README.md) uses one existing
 product DAG to produce all prefixes of a supplied semigroup sequence, in strictly
 fewer than 4n gates and depth exactly ⌈log₂ n⌉, with no scalar padding.
+
+## Parallel binary addition
+
+The [Ladner–Fischer adder](BinaryAddition/README.md) realizes the native sum
+of two supplied binary words and the final carry, on one scalar-free graph
+with ≤14n real XOR/AND gates and physical depth ≤2⌈log₂ n⌉+2.

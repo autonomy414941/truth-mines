@@ -29,7 +29,8 @@ private theorem scan_singletons {A : Type*} (xs : List A) (a : List A)
       have h : i<xs.length := by simpa using hi
       simpa [scanFrom,List.append_assoc] using ih (a++[x]) i h
 
-private theorem arrival_le_end {K V : Type*} {m} (D : CircuitDag K V m) (x : WireRef K V m) :
+/-- An input or existing gate is available by the physical horizon of the circuit. -/
+theorem arrival_le_end {K V : Type*} {m} (D : CircuitDag K V m) (x : WireRef K V m) :
     arrival D x≤horizon D := by
   rcases x with x | (k | i)
   · exact Nat.zero_le _
