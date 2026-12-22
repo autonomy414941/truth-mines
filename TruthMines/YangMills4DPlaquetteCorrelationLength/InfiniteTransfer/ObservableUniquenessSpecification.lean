@@ -24,13 +24,12 @@ def EqualConsecutiveWilsonSamples {N : ℕ}
     (∫ u, ∏ i, (f i).val (translate ((i.val+1 : ℕ):ℤ) u) ∂(μ : Measure _)) =
       ∫ u, ∏ i, (f i).val (translate ((i.val+1 : ℕ):ℤ) u) ∂(ν : Measure _)
 
-/-- Full target, at the original two vacua and transfers. Existence of the
-field algebra, field actions and intertwiner is a conclusion. The algebra
-membership and its action on the original dense states identify it intrinsically.
-There is no cyclicity or injectivity assumption on either full physical space. -/
-def WilsonObservableSectorUniqueness : Prop :=
-  ∀ (N : ℕ) (β γ : ℝ) (μ ν : ProbabilityMeasure (InfiniteGaugeConfig N))
-    (hμ : IsEvenTimePeriodicLimit N β μ) (hν : IsEvenTimePeriodicLimit N γ ν),
+/-- Intrinsic observable sectors, actions on the original local states, and their
+unique intertwiner whenever the given measured-data criterion holds. Both the
+consecutive-time and the real-time reconstruction use this same conclusion. -/
+def WilsonObservableEquivalenceFrom {N : ℕ} {β γ : ℝ} {μ ν : ProbabilityMeasure (InfiniteGaugeConfig N)}
+    (hμ : IsEvenTimePeriodicLimit N β μ) (hν : IsEvenTimePeriodicLimit N γ ν)
+    (data : StarSubalgebra ℂ C(InfiniteGaugeConfig N,ℂ) → Prop) : Prop :=
     let HM := (measureData hμ).space.PhysicalHilbert
     let HV := (measureData hν).space.PhysicalHilbert
     let T := (measureStep hμ).forward.transfer
@@ -46,8 +45,16 @@ def WilsonObservableSectorUniqueness : Prop :=
             ρ f (localQ hν v) = localQ hν w) ∧
         sector (regular T (fun f => π f)) Ω = sector (fun f => T*π f) Ω ∧
         sector (regular V (fun f => ρ f)) Ξ = sector (fun f => V*ρ f) Ξ ∧
-        (EqualConsecutiveWilsonSamples μ ν A →
+        (data A →
           ∃! U : sector (regular T (fun f => π f)) Ω ≃ₗᵢ[ℂ] sector (regular V (fun f => ρ f)) Ξ,
             Intertwines T (fun f => π f) Ω V (fun f => ρ f) Ξ U)
+
+/-- Full target at the original two vacua and transfers, for equality of the actual
+consecutive measure samples. There is no cyclicity or injectivity assumption
+on either full physical space. -/
+def WilsonObservableSectorUniqueness : Prop :=
+  ∀ (N : ℕ) (β γ : ℝ) (μ ν : ProbabilityMeasure (InfiniteGaugeConfig N))
+    (hμ : IsEvenTimePeriodicLimit N β μ) (hν : IsEvenTimePeriodicLimit N γ ν),
+      WilsonObservableEquivalenceFrom hμ hν (EqualConsecutiveWilsonSamples μ ν)
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
