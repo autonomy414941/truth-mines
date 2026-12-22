@@ -3997,7 +3997,7 @@ theorem ergosurface_twist_orth_and_norm_eq {x : Vec4} (hx : x ∈ S.ergosurface)
         rw [Finset.sum_comm, Finset.mul_sum]
         refine Finset.sum_congr rfl fun q _ => ?_
         simp_rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun μ _ => by ring
+        exact Finset.sum_congr rfl fun μ _ => by ring_nf
       simp_rw [hq_out]
       rw [Finset.sum_comm, Finset.mul_sum]
       refine Finset.sum_congr rfl fun q _ => ?_
