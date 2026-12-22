@@ -41,7 +41,7 @@ theorem coordinateMap_Y (f : F →ₐ[K] T) :
   unfold coordinateMap
   rw [AdjoinRoot.lift_root]
 
-private theorem coordinateMap_smul (f : F →ₐ[K] T) (p : F[X]) (z : C₁) :
+theorem coordinateMap_smul (f : F →ₐ[K] T) (p : F[X]) (z : C₁) :
     coordinateMap W f (p • z) = p.map f.toRingHom • coordinateMap W f z := by
   rw [Algebra.smul_def,map_mul,coordinateMap_poly,Algebra.smul_def]
 
@@ -79,7 +79,7 @@ def functionFieldMap (f : F →ₐ[K] T) : L₁ →+* L₂ :=
   liftFieldMap (A := C₁) (B := C₂) (P := L₁) (Q := L₂)
     (coordinateMap W f) (coordinateMap_injective W f)
 
-private theorem functionFieldMap_coord (f : F →ₐ[K] T) (z : C₁) :
+theorem functionFieldMap_coord (f : F →ₐ[K] T) (z : C₁) :
     functionFieldMap W f (algebraMap C₁ L₁ z) =
       algebraMap C₂ L₂ (coordinateMap W f z) :=
   liftFieldMap_algebraMap (coordinateMap W f) (coordinateMap_injective W f) z
@@ -105,7 +105,7 @@ theorem functionFieldMap_coefficient (f : F →ₐ[K] T) (a : F) :
   rw [coordinateMap_poly,Polynomial.map_C]
   rfl
 
-private theorem fieldMap_ext {r s : L₁ →+* U}
+theorem fieldMap_ext {r s : L₁ →+* U}
     (hc : ∀ a : F, r (algebraMap F L₁ a) = s (algebraMap F L₁ a))
     (hx : r (genericX (W.baseChange F)) = s (genericX (W.baseChange F)))
     (hy : r (genericY (W.baseChange F)) = s (genericY (W.baseChange F))) : r = s := by

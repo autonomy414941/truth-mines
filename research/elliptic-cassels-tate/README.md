@@ -284,3 +284,14 @@ quadratic twists*, [§1.1 and p. 18](https://hexagonmath.org/pdf/2612.04853v1),
 handles finite-module pairings for specified twist families; the
 comparison with the classical pairing on Sha is outside that
 formalization.
+
+## Actual projective orders and residue fields
+
+The exact sequence on the genuine geometric points now uses the normalized orders everywhere. Its native middle maps are projectivePrincipal and projectiveSum; the kernel of the first is the scalar units, and the kernel of the second is the image of the first. The latter map is onto the actual Weierstrass elliptic group.
+
+- CasselsWeierstrassPointIdealRelNormScratch.lean computes the relative norm of every smooth affine point's height-one ideal as the linear ideal at its x-coordinate. CasselsWeierstrassNormDegreeDivisorScratch.lean applies this to native prime ideal factorization. Hence the sum of finite orders equals minus the genuine order at infinity, including all multiplicities.
+- CasselsWeierstrassProjectiveOrderScratch.lean identifies every principal divisor coefficient with the native normalized point order, and its translation formula with actual addition of elliptic points. CasselsWeierstrassPointResidueScratch.lean proves existence and uniqueness of the scalar residue at each geometric point via localization, and also at the origin by translation.
+- CasselsWeierstrassSquareIdentityScratch.lean verifies the symmetric difference quotient for a long Weierstrass equation, and its identity with the vertical-line/ordinary secant ratio. It is the entry to the two-variable divisor comparison needed for left additivity; the cochain descent of that comparison is not yet proved.
+- CasselsWeierstrassFiberClosedPointsScratch.lean constructs the actual point over the residue extension of each irreducible vertical or horizontal factor, whose degree is the factor's polynomial degree.
+
+These are author kernel checks with only the three standard axioms, not checks of a completed pairing. The still-open steps are the twisted continuous Galois divisor sequence, simultaneous global/local cochain descent and finite support, the absolute arithmetic reciprocity bridge, and the first-variable additivity argument. This follows [Poonen–Stoll, §3.1 and Theorem 5](https://arxiv.org/abs/math/9911267). Their canonical principal polarization associated with the origin is negative under the geometric convention sending P to the class of [P]−[O]. The current snapshot does not assert a Cassels–Tate pairing on Sha, a new class field theory theorem, or nondegeneracy modulo divisible classes.

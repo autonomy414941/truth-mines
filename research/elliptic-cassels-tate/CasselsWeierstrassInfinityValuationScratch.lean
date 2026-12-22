@@ -113,6 +113,16 @@ private theorem infinity_of_coord (z : Crd) :
     infinityValuation W (algebraMap Crd L z) = dmap (normDegree W z) :=
   Valuation.extendToLocalization_apply_map_apply ..
 
+/-- On a nonzero affine function, the exponent at the omitted point
+is the degree of its genuine quadratic norm polynomial. -/
+theorem infinity_coordinate_eq_exp_natDegree (z : Crd) (hz : z ≠ 0) :
+    infinityValuation W (algebraMap Crd L z) =
+      WithZero.exp (((Algebra.norm F[X] z).natDegree : ℕ) : ℤ) := by
+  have h : Algebra.norm F[X] z ≠ 0 := by
+    intro hn
+    exact normDegree_ne_bot W z hz (by simp [normDegree, hn])
+  rw [infinity_of_coord,normDegree,Polynomial.degree_eq_natDegree h,dmap_coe]
+
 @[simp]
 theorem infinity_genericX : infinityValuation W (genericX W) = WithZero.exp (2 : ℤ) := by
   rw [genericX,infinity_of_coord,normDegree,
