@@ -7,6 +7,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import TruthMines.Core.Geometry.Lorentzian.AtlasReference
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Pi
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -16,9 +17,9 @@ import Mathlib.Tactic.Ring
 /-!
 # A regular boost–axis corner in Minkowski spacetime
 
-This example uses the existing smooth Minkowski metric. It constructs the
-existing atlas reference connection, which here is the Fréchet derivative and uses actual rotation and
-boost Killing fields on the same spacetime. The time-zero slice passes
+This example uses the existing smooth Minkowski metric and atlas reference
+connection, which here equals the Fréchet derivative. The rotation and
+boost are actual Killing fields on the same spacetime. The time-zero slice passes
 through their common fixed point. This checks that the full geometric
 corner interface has a realization, including its Weyl and twist equations;
 it is not an existence result for curved black-hole corner charts.
@@ -210,30 +211,22 @@ private theorem rotation_and_boost_commute (p : V) : VectorField.mlieBracket J r
   change ((0, ![(0:ℝ),0,0]) - (0, ![-(0:ℝ),0,0]) : V) = 0
   simp
 
-private def splitCoordinates : (Fin 4 → ℝ) ≃ₗ[ℝ] V where
-  toFun v := (v 0, fun i => v i.succ)
-  invFun v := Fin.cons v.1 v.2
-  left_inv v := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · rfl
-    · rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 private def frame (_ : V) : Module.Basis (Fin 4) ℝ V :=
-  (Pi.basisFun ℝ (Fin 4)).map splitCoordinates
+  (Pi.basisFun ℝ (Fin 4)).map (Fin.consLinearEquiv ℝ (fun _ : Fin 4 => ℝ)).symm
 
 private theorem frame_head (p : V) (i : Fin 4) :
     (frame p i).1 = if i = 0 then 1 else 0 := by
   classical
-  simp [frame,Pi.basisFun_apply,splitCoordinates,Pi.single_apply,eq_comm]
+  rw [frame,Module.Basis.map_apply,Pi.basisFun_apply]
+  change (Pi.single i (1:ℝ) : Fin 4 → ℝ) 0 = _
+  simp [Pi.single_apply,eq_comm]
 
 private theorem frame_tail (p : V) (i : Fin 4) (j : Fin 3) :
     (frame p i).2 j = if i = j.succ then 1 else 0 := by
   classical
-  simp [frame,Pi.basisFun_apply,splitCoordinates,Pi.single_apply,eq_comm]
+  rw [frame,Module.Basis.map_apply,Pi.basisFun_apply]
+  change (Pi.single i (1:ℝ) : Fin 4 → ℝ) j.succ = _
+  simp [Pi.single_apply,eq_comm]
 
 private abbrev axialUnit : V := (0, ![0,1,0])
 private abbrev boostUnit : V := (1, 0)
@@ -260,24 +253,22 @@ private theorem boost_factor (p : ℝ × ℝ) : boost (slice p) = p.2 • boostU
     change ![(0:ℝ),0,0] i = p.2 * 0
     fin_cases i <;> simp
 
-private def signature (i : Fin 4) : ℝ := if i=0 then -1 else 1
-
 private theorem signed_gram (g : PseudoRiemannianMetric J V) (hflat : HasMinkowskiComponents g) (p : V) :
-    ChartMetricGram.gram (I := J) g p (frame p) = Matrix.diagonal signature := by
+    ChartMetricGram.gram (I := J) g p (frame p) = Matrix.diagonal BelRobinson.weight := by
   ext i j
   change g.form p (frame p i) (frame p j) = _
   rw [hflat]
-  simp only [frame_head,frame_tail,Fin.sum_univ_three,Matrix.diagonal_apply,signature]
+  simp only [frame_head,frame_tail,Fin.sum_univ_three,Matrix.diagonal_apply,BelRobinson.weight]
   fin_cases i <;> fin_cases j <;> norm_num
 
 private theorem signed_gram_inverse (g : PseudoRiemannianMetric J V) (hflat : HasMinkowskiComponents g) (p : V) :
-    (ChartMetricGram.gram g p (frame p))⁻¹ = Matrix.diagonal signature := by
+    (ChartMetricGram.gram g p (frame p))⁻¹ = Matrix.diagonal BelRobinson.weight := by
   rw [signed_gram g hflat p]
   apply Matrix.inv_eq_left_inv
   rw [Matrix.diagonal_mul_diagonal,← Matrix.diagonal_one]
   congr 1
   funext i
-  by_cases h : i = 0 <;> simp [signature,h]
+  by_cases h : i = 0 <;> simp [BelRobinson.weight,h]
 
 private theorem exterior_support (g : PseudoRiemannianMetric J V) (hflat : HasMinkowskiComponents g) (p : V) (i j : Fin 4) (hi : i ≠ 2) (hj : j ≠ 2) :
     axialDualExteriorAt g flatConnection rotate p (frame p i) (frame p j) = 0 := by

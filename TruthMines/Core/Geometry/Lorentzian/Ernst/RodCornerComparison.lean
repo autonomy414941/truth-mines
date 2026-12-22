@@ -134,7 +134,8 @@ theorem IntrinsicRodCorner.exists_prolate_endpoint_bounds
   rw [Prod.eta,hρ,hz] at H'
   exact H'
 
-/-- Use the actual regular-corner Ernst estimates on both spacetimes to
+/-- Combine a pair of prolate endpoint Ernst bounds of the shape produced by
+the regular-corner estimates to
 supply the endpoint contribution to `MatchedRodData.localScale`.
 The common axis value fixes the twist subtraction; the axial scale is
 the same scalar function in the matched Weyl coordinates. -/

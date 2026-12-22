@@ -16,8 +16,9 @@ Killing fields, and a horizontal slice with its metric induced from spacetime.
 The axial and corotating generators have the regular factors $u A$ and $v B$.
 The mixed meridional metric coefficient has the reflected form $uvq_{uv}$.
 The fields' factorizations and the Hodge and twist equations supply the
-inequalities; the connection and Killing conditions describe the geometry of
-the input rather than additional hypotheses about the inequalities.
+inequalities. The connection and Killing conditions, induced metric, and
+horizontal slice specify the geometric input rather than assuming those
+inequalities.
 
 Given the Weyl radius $\rho=\sqrt{-\det G}$ for the Killing Gram matrix $G$
 and the centered, oriented Weyl height $z$, let
