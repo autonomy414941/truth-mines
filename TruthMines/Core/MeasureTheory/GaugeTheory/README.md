@@ -74,6 +74,36 @@ The generic theorem `irreducibleSpinNetworkHilbertBasis_apply`
 identifies the individual basis vectors with their spin tensor observables. Neither
 a continuum reconstruction nor a mass-gap conclusion is claimed.
 
+## Compact-group Fourier convolution
+
+[`CompactHaarFourierBasis.lean`](CompactHaarFourierBasis.lean) groups the
+existing orthonormal irreducible Haar coefficients by row in Mathlib's
+Hilbert sum. [`CompactHaarConvolution.lean`](CompactHaarConvolution.lean)
+integrates the strongly continuous right regular action on actual Haar
+L² vectors. For `R(g)u(x) = u(xg)` the symbol is
+`Aρ(f) = ∫ f(g)ρ(g) dg`, using the representation, not its adjoint.
+Inversion relates this convention to the left regular action.
+
+[`CompactGroupConvolutionCompleteness.lean`](CompactGroupConvolutionCompleteness.lean)
+proves that for a compact group with a faithful finite-dimensional
+continuous unitary realization, the norm closure of these convolution
+operators is exactly the image of the c₀ direct sum of irreducible
+matrix blocks under the concrete isometric *-representation. The headline
+`compactGroupConvolutionC0` specifies this very map and its symbol
+intertwining as well as its image.
+`rightConvolution_eq_fourierBlocksRepresentation` identifies the action
+of every continuous kernel, and `compactGroupFourierVanishing` states
+that only finitely many symbol blocks have norm at least any given
+positive threshold. For the matrix unit in row `i`,
+column `j`, the kernel is `dim ρ · conj(ρᵢⱼ)`: the action takes the
+basis vector `j` to `i`, without a transpose. This is the reduced
+C*-algebra conclusion of
+[Raum, Theorem 8.3.11](https://sven.raum-brothers.eu/data/teaching/2016-17/AHA/aha-lecture-notes-2017-05-18.pdf#page=53)
+for compact matrix groups, independent of Wilson transfer operators.
+In the usual reduced group C*-algebra, continuous kernels give the same
+norm closure as L¹ kernels because they are dense in L¹ and the
+integrated regular representation is L¹-contractive.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
