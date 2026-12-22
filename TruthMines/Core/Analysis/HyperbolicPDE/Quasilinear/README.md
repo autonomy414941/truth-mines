@@ -1,0 +1,18 @@
+# Smooth local Cauchy theory for the quasilinear wave equation
+
+Active Lorentzian–Einstein PDE foundation work. The full statement in [Cauchy.lean](Cauchy.lean), `smoothQuasilinearWaveLocalCauchy`, is **not yet proved**. It asks for the local smooth solution of a system on `EuclideanSpace ℝ (Fin 4)` with three spatial coordinates, a common symmetric spacetime principal coefficient depending on the field, arbitrary mixed entries, and smooth forcing depending on its first jet. The initial data live on an arbitrary open spatial set. Germ uniqueness quantifies over every smooth competitor with those data, and continuous dependence uses local uniform convergence of all derivatives on a common possibly smaller domain.
+
+The sign conditions are local at the chosen initial state: the time-time entry is negative, and the spatial block is positive definite. These conditions can be arranged in a suitable timelike coordinate gauge; they do not describe every ADM chart. No small mixed-coefficient bound, global-energy condition on competitors or classical existence hypothesis is included.
+
+## Proof components
+
+- [SpatialFrame.lean](SpatialFrame.lean) and [SymmetricPrincipal.lean](SymmetricPrincipal.lean) construct a smooth spatial coframe and its inverse from that coefficient field near the actual datum, and identify the symmetric velocity/gradient principal matrices.
+- [SobolevProducts.lean](SobolevProducts.lean) works with Mathlib's native Bessel-potential distributions. The Euclidean closed energy graph gives equivalence of adjacent orders; the supercritical multiplication acts on continuous physical representatives, not on their Bessel transforms. The Schwartz-density step is private pending upstream [Mathlib #43462](https://github.com/leanprover-community/mathlib4/pull/43462).
+- [Friedrichs.lean](Friedrichs.lean) realizes a self-adjoint contraction, one-derivative smoothing and a one-derivative-loss error estimate for a single genuine Fourier resolvent. It commutes with distributional spatial derivatives. The scalar is real and the same operator occurs on both sides of the differentiated principal term.
+- The [existing matrix-coordinate vacuum equations](../../../../BlackHoleUniqueness/HarmonicReducedEquation.lean) call this very principal operator. The contracted-gauge derivatives and the explicit smooth quadratic first-jet term are distinguished. This identity does **not** prove propagation of the harmonic gauge or the spacetime development theorem.
+
+The next proof steps are the full chain-rule reduction (including the gradient-compatibility equation), Banach ODE construction for the sandwiched regularization, common-slab nonlinear energy and difference estimates, smooth convergence and finite-speed local uniqueness. Intermediate results are not a replacement for the target.
+
+## Literature and scope
+
+T. J. R. Hughes, T. Kato and J. E. Marsden, [*Well-posed quasi-linear second-order hyperbolic systems with applications to nonlinear elastodynamics and general relativity*](https://doi.org/10.1007/BF00251584), *Arch. Rational Mech. Anal.* 63 (1977), 273–294, [Theorem III and its regularity remark](https://www.cds.caltech.edu/~marsden/bib/1977/02-HuKaMa1977/HuKaMa1977.pdf#page=10). The source proves general global-spatial Sobolev statements on a local time interval. The target here is the smooth local-coordinate, common-principal-part specialization, with localization and germ uniqueness, **not** their sharp low-regularity theorem. Mathlib and the merged [mixed linear Cauchy theorem](https://github.com/tomato414941/truth-mines/pull/1097) supply existing infrastructure. The [maximal globally hyperbolic development theorem](https://arxiv.org/abs/1309.7591) is downstream and not asserted here.

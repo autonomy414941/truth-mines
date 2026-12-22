@@ -329,3 +329,7 @@ The theorem here uses Euclidean divergence-form coefficients with no spatial
 smoothness and norm-C¹ time dependence; it is not a formalization of their
 general metric theorem. This is a **frozen linear** solver, not quasilinear
 local existence, propagation of the Einstein constraints, or maximal development.
+
+## Smooth local quasilinear Cauchy package (in progress)
+
+The [quasilinear chart package](Quasilinear/README.md) targets local existence, germ uniqueness and smooth data dependence for vector-valued systems with mixed spacetime coefficients. It is not a proof of that theorem yet.
