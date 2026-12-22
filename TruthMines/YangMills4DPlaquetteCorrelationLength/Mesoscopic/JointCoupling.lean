@@ -1,14 +1,13 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.MeanSquare
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.TestComparison
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Contractions
 
 /-!
 # Simultaneous weak-coupling approximation in growing windows
 
-The tests include unbounded unit Lipschitz functions in the sum metric
-and the two-coordinate product. The law is specified by an explicit
-Gaussian integral independent of the volume and coupling.
+A Euclidean contraction may reduce the list before testing. The
+second-moment term only involves the outputs. This permits a tradeoff
+between the number of inputs and the size of the free fluctuations.
 -/
 
 @[expose] public section
@@ -51,61 +50,57 @@ private theorem Window.gaussian_law (W : Window N L β p)
   exact h1.symm
 
 omit [Fintype ι] in
-private theorem Window.free_second (W : Window N L β p) (i : ι) :
-    Integrable (fun ω => (W.free ω i) ^ 2) W.P ∧
-    (∫ ω, (W.free ω i) ^ 2 ∂W.P) ≤ (((N ^ 2 - 1 : ℕ) : ℝ) + 1) ^ 2 := by
-  let D := N ^ 2 - 1
-  have hi := integrable_gaussianHalfNormSq_mul D (W.v i) (W.v i)
-  simp only [Window.free, gaussianEnergies, fun t : ℝ => sq t]
-  refine ⟨W.mp.integrable_comp_of_integrable hi, ?_⟩
-  rw [transported_integral W.mp hi]
-  have hw := cov_gaussianHalfNormSq_eq_wick D (W.v i) (W.v i)
-  rw [integral_gaussianHalfNormSq, W.gram, maxwell_entry_diag] at hw
-  simp_rw [fun t : ℝ => sq t, W.gram, maxwell_entry_diag] at hw
-  change _ ≤ ((D : ℝ) + 1) * (D + 1)
-  nlinarith only [hw, Nat.cast_nonneg (α := ℝ) D, sq_nonneg (D : ℝ)]
+private theorem Window.free_integrable (W : Window N L β p) (i : ι) :
+    Integrable (fun ω => (W.free ω i) ^ 2) W.P := by
+  rw [show (fun ω => (W.free ω i) ^ 2) = fun ω => W.free ω i * W.free ω i
+    from funext fun ω => sq _]
+  exact W.mp.integrable_comp_of_integrable
+    (integrable_gaussianHalfNormSq_mul _ (W.v i) (W.v i))
 
 private theorem Window.test_bound (W : Window N L β p)
-    {s C : ℝ} (hs : 0 < s) (h1 : s ≤ 1)
-    (hi : ∀ i, Integrable (fun ω => (W.actual ω i - W.free ω i) ^ 2) W.P)
-    (hw : ∑ i, W.squareCost i ≤ (Fintype.card ι : ℝ) * (C * s ^ 2))
-    {F : (ι → ℝ) → ℝ} (hF : QuadraticTest F) :
-    |wilsonExpectation N L β (fun U => F (windowEnergy β p U)) - maxwellTest N p F| ≤
-      (Fintype.card ι : ℝ) * ((1 + (((N ^ 2 - 1 : ℕ) : ℝ) + 1) ^ 2 + C) * s) := by
-  rw [← W.law F hF.continuous, ← W.gaussian_law hF.continuous]
-  refine (integral_test_le hF W.actual_meas W.free_meas (fun i => (W.free_second i).1)
-    hi hs h1).trans ?_
-  let M := (((N ^ 2 - 1 : ℕ) : ℝ) + 1) ^ 2
-  refine (Finset.sum_le_sum (s := Finset.univ) (g := fun i =>
-    s * (1 + M) + W.squareCost i / s) fun i _ =>
-      add_le_add (mul_le_mul_of_nonneg_left (add_le_add le_rfl (W.free_second i).2) hs.le) le_rfl).trans ?_
-  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.sum_div]
-  have hdiv : (∑ i, W.squareCost i) / s ≤ (Fintype.card ι : ℝ) * (C * s) := by
-    rw [div_le_iff₀ hs, mul_assoc, mul_assoc, ← sq]
-    exact hw
-  refine (add_le_add le_rfl hdiv).trans_eq ?_
-  unfold M
-  ring
+    {C : ℝ} (hi : ∀ i, Integrable (fun ω => (W.actual ω i - W.free ω i) ^ 2) W.P)
+    (hw : ∑ i, W.squareCost i ≤ (Fintype.card ι : ℝ) * (C * rate β ^ 2))
+    {κ : Type} [Fintype κ] {T : (ι → ℝ) → κ → ℝ} (hT : Contraction T)
+    {F : (κ → ℝ) → ℝ} (hF : QuadraticTest F) {s : ℝ} (hs : 0 < s) (h1 : s ≤ 1) :
+    |wilsonExpectation N L β (fun U => F (T (windowEnergy β p U))) - maxwellTest N p (F ∘ T)| ≤
+      (∑ j, s * (1 + maxwellTest N p (fun y => T y j ^ 2))) +
+        (Fintype.card ι : ℝ) * (C * rate β ^ 2) / s := by
+  have hc := hF.continuous.comp hT.continuous
+  obtain ⟨hd, hsum⟩ := hT.discrepancy W.actual_meas W.free_meas hi
+  have h := integral_test_le hF (hT.continuous.measurable.comp W.actual_meas)
+    (hT.continuous.measurable.comp W.free_meas)
+    (hT.square W.free_meas W.free_integrable) hd hs h1
+  rw [Finset.sum_add_distrib, ← Finset.sum_div] at h
+  have hl (j : κ) : (∫ ω, T (W.free ω) j ^ 2 ∂W.P) = maxwellTest N p (fun y => T y j ^ 2) :=
+    W.gaussian_law (F := fun y => T y j ^ 2) (((continuous_apply j).comp hT.continuous).pow 2)
+  simp only [Function.comp_apply] at h
+  simp_rw [hl] at h
+  rw [← W.gaussian_law hc]
+  have hx : wilsonExpectation N L β (fun U => F (T (windowEnergy β p U))) =
+      ∫ ω, F (T (W.actual ω)) ∂W.P := (W.law (F ∘ T) hc).symm
+  rw [hx]
+  exact h.trans (add_le_add le_rfl (div_le_div_of_nonneg_right (hsum.trans hw) hs.le))
 
-/-- Quantitative joint approximation for every quadratic test in a
-periodic window. All-even tori and sufficiently large general tori
-use the same constants. -/
+/-- Quantitative joint approximation on a torus. All-even tori and
+sufficiently large general tori use the same constants. -/
 theorem joint_finite (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop, ∃ m : ℕ,
       ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)], (∀ i, 8 * tileScale β + 8 ≤ L i) →
       ((∀ i, Even (L i)) ∨ (∀ i, m ≤ L i)) →
       ∀ {b : Fin 4 → ℕ}, (∀ i, 2 * b i ≤ tileScale β) →
-      ∀ {ι : Type} [Fintype ι] (p : ι → BoxPlaquette b) {F : (ι → ℝ) → ℝ}, QuadraticTest F →
-        |wilsonExpectation N L β (fun U => F (windowEnergy β p U)) - maxwellTest N p F| ≤
-          (Fintype.card ι : ℝ) * (C * rate β) := by
+      ∀ {ι : Type} [Fintype ι] (p : ι → BoxPlaquette b)
+        {κ : Type} [Fintype κ] {T : (ι → ℝ) → κ → ℝ}, Contraction T →
+      ∀ {F : (κ → ℝ) → ℝ}, QuadraticTest F → ∀ {s : ℝ}, 0 < s → s ≤ 1 →
+        |wilsonExpectation N L β (fun U => F (T (windowEnergy β p U))) - maxwellTest N p (F ∘ T)| ≤
+          (∑ j, s * (1 + maxwellTest N p (fun y => T y j ^ 2))) +
+            (Fintype.card ι : ℝ) * (C * rate β ^ 2) / s := by
   obtain ⟨C, hc, hj⟩ := joint_square hN
-  refine ⟨1 + (((N ^ 2 - 1 : ℕ) : ℝ) + 1) ^ 2 + C, by positivity, ?_⟩
-  filter_upwards [hj, eventually_gt_atTop (Real.exp 1),
-    rate_tendsto.eventually (Iic_mem_nhds zero_lt_one)] with β hβ he h1
+  refine ⟨C, hc, ?_⟩
+  filter_upwards [hj] with β hβ
   obtain ⟨m, hm⟩ := hβ
   refine ⟨m, ?_⟩
-  intro L inst hL hp b hb ι instι p F hF
+  intro L inst hL hp b hb ι instι p κ instκ T hT F hF s hs h1
   obtain ⟨W, hi, hw⟩ := hm L hL hp hb p
-  exact W.test_bound (rate_positive he) h1 hi hw hF
+  exact W.test_bound hi hw hT hF hs h1
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic

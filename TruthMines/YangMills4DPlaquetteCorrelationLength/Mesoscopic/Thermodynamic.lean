@@ -79,29 +79,33 @@ private theorem pass_limit (m : ℕ) (hμ : PeriodicLimit N β μ)
   filter_upwards [hg] with k hk
   exact @ht (L k) (hp k) hk
 
-/-- Uniform joint law on arbitrary periodic thermodynamic limits. For tests
-of the mean absolute distance the cardinality factor divides out. -/
+/-- Joint approximation uniform in the periodic limit, window, list,
+contraction and quadratic test. Only the output coordinates contribute
+to the free second-moment term. -/
 theorem joint_limit (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop,
       ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}, PeriodicLimit N β μ →
       ∀ {b : Fin 4 → ℕ}, (∀ i, 2 * b i ≤ tileScale β) →
-      ∀ {ι : Type} [Fintype ι] (p : ι → BoxPlaquette b) {F : (ι → ℝ) → ℝ}, QuadraticTest F →
-        |(∫ ω, F (fun i => infiniteEnergy β (p i) ω) ∂(μ : Measure (InfiniteGaugeConfig N))) - maxwellTest N p F| ≤
-          (Fintype.card ι : ℝ) * (C * rate β) := by
+      ∀ {ι : Type} [Fintype ι] (p : ι → BoxPlaquette b)
+        {κ : Type} [Fintype κ] {T : (ι → ℝ) → κ → ℝ}, Contraction T →
+      ∀ {F : (κ → ℝ) → ℝ}, QuadraticTest F → ∀ {s : ℝ}, 0 < s → s ≤ 1 →
+        |(∫ ω, F (T (fun i => infiniteEnergy β (p i) ω)) ∂(μ : Measure (InfiniteGaugeConfig N))) -
+          maxwellTest N p (F ∘ T)| ≤ (∑ j, s * (1 + maxwellTest N p (fun y => T y j ^ 2))) +
+            (Fintype.card ι : ℝ) * (C * rate β ^ 2) / s := by
   obtain ⟨C, hC, hfin⟩ := joint_finite hN
   refine ⟨C, hC, ?_⟩
   filter_upwards [hfin] with β hβ
   obtain ⟨m, hm⟩ := hβ
-  intro μ hμ b hb ι inst p F hF
-  have hc : Continuous (fun ω : InfiniteGaugeConfig N => F (fun i => infiniteEnergy β (p i) ω)) :=
-    hF.continuous.comp (continuous_pi fun i => continuous_infiniteEnergy β (p i))
+  intro μ hμ b hb ι inst p κ instκ T hT F hF s hs h1
+  have hc : Continuous (fun ω : InfiniteGaugeConfig N => F (T (fun i => infiniteEnergy β (p i) ω))) :=
+    (hF.continuous.comp hT.continuous).comp (continuous_pi fun i => continuous_infiniteEnergy β (p i))
   refine pass_limit (max (8 * tileScale β + 8) m) hμ (((continuous_integral hc).sub (continuous_const
-    (y := maxwellTest N p F))).abs) ?_
+    (y := maxwellTest N p (F ∘ T)))).abs) ?_
   intro L instL hL
   simp only [Pi.sub_apply]
   rw [integral_wilsonPeriodicProbMeasure β hc]
   simp_rw [infiniteEnergy_lift]
   exact hm L (fun i => (max_le_iff.mp (hL i)).1)
-    (Or.inr fun i => (max_le_iff.mp (hL i)).2) hb p hF
+    (Or.inr fun i => (max_le_iff.mp (hL i)).2) hb p hT hF hs h1
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic

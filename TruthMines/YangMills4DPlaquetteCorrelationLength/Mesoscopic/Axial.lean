@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Connected
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.TimeOffsets
 
 /-!
-# Comparison for the time-axis correlator
+# Triangular averages of the axial correlator
 
-Embedding two spatial (1,2)-plaquettes into a window costs at most a
-factor four in its side. The comparator is the square of the exact
-infinite-lattice propagator, including the color multiplicity.
+The first block is enumerated backwards and the second forwards.
+For block size m and minimum separation d, the pairwise lags are
+exactly d + i + j with 0 ≤ i,j < m.
 -/
 
 @[expose] public section
@@ -23,45 +23,53 @@ open scoped Topology
 
 open TruthMines.Core.MeasureTheory.GaugeTheory
 
-private theorem axial_pair (r : ℕ) (hr : 1 ≤ r) :
-    ∃ p q : BoxPlaquette (fun _ => r + 1),
-      infMaxwellEntry p q = freeMaxwellAxialPropagator r ∧
-      ∀ (N : ℕ) (β : ℝ) (μ : ProbabilityMeasure (InfiniteGaugeConfig N)),
-        infiniteCovariance β μ p q = plaquetteAxialCorrelator β μ r := by
-  let b : Fin 4 → ℕ := fun _ => r + 1
-  let x : BoxSite b := fun _ => ⟨0, Nat.zero_lt_succ _⟩
-  have h0 : (x 0 : ℕ) + r < b 0 := by simp [x, b]
-  have h1 : (x 1 : ℕ) + 1 < b 1 := by change 0 + 1 < r + 1; omega
-  have h2 : (x 2 : ℕ) + 1 < b 2 := by change 0 + 1 < r + 1; omega
-  let p := boxAxialPlaq0 x h1 h2
-  let q := boxAxialPlaqR x r h0 h1 h2
-  refine ⟨p, q, ?_, ?_⟩
-  · rw [← infMaxwellBoxOp_entry]
-    exact infMaxwellBoxOp_axial x r h0 h1 h2
-  intro N β μ
-  have hp : (fun i => ((p.1.1 i : ℕ) : ℤ)) = timeAxisSiteZ4 0 := by
-    funext i
-    simp [p, boxAxialPlaq0, x, timeAxisSiteZ4]
-  have hq : (fun i => ((q.1.1 i : ℕ) : ℤ)) = timeAxisSiteZ4 r := by
-    funext i
-    by_cases hi : i = 0 <;> simp [q, boxAxialPlaqR, x, timeAxisSiteZ4, hi]
-  unfold infiniteCovariance infiniteEnergy
-  rw [hp, hq]
-  rfl
+variable {N d m : ℕ}
 
-/-- Uniform two-sided bound with a separation-independent error. -/
-theorem wilson_axial {N : ℕ} (hN : 2 ≤ N) :
+/-- A positive weighted average over lags from d to d+2m−2. -/
+def blockMean (f : ℕ → ℝ) (d m : ℕ) : ℝ :=
+  (∑ i : Fin m, ∑ j : Fin m, f (d + i.val + j.val)) / (m : ℝ) ^ 2
+
+private def timeIndex (d : ℕ) (hm : 0 < m) (a : Slots m) : Fin (d + 2 * m) :=
+  ⟨if a.1 = 0 then m - 1 - a.2.val else m - 1 + d + a.2.val, by
+    have := a.2.isLt
+    split <;> omega⟩
+
+private theorem timeIndex_injective (d : ℕ) (hm : 0 < m) (a : Fin 2) :
+    Function.Injective (fun i => timeIndex d hm (a, i)) := by
+  intro i j h
+  have h' := congrArg Fin.val h
+  apply Fin.ext
+  by_cases ha : a = 0 <;> simp only [timeIndex, ha, ite_true, ite_false] at h' <;> omega
+
+private theorem lag (d : ℕ) (hm : 0 < m) (i j : Fin m) :
+    (timeIndex d hm (0, i)).val + (d + i.val + j.val) = (timeIndex d hm (1, j)).val := by
+  simp only [timeIndex, ite_true, one_ne_zero, ite_false]
+  omega
+
+/-- The absolute error for two m-plaquette averages gains a factor √m
+over the pointwise bound. At m=1 this is a single separation. -/
+theorem wilson_axial (hN : 2 ≤ N) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ β : ℝ in atTop,
-      ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}, PeriodicLimit N β μ →
-      ∀ {r : ℕ}, 1 ≤ r → 4 * r ≤ tileScale β →
-        |plaquetteAxialCorrelator β μ r - suNFreeMaxwellWickCovariance N r| ≤ C * rate β := by
+      ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}, IsEvenTimePeriodicLimit N β μ →
+      ∀ {d m : ℕ}, 0 < m → Real.sqrt m * rate β ≤ 1 → 2 * (d + 2 * m) ≤ tileScale β →
+        |blockMean (plaquetteAxialCorrelator β μ) d m -
+          blockMean (suNFreeMaxwellWickCovariance N) d m| ≤ C * (rate β / Real.sqrt m) := by
   obtain ⟨C, hC, h⟩ := covariance_limit hN
   refine ⟨C, hC, ?_⟩
   filter_upwards [h] with β hβ
-  intro μ hμ r hr hsize
-  obtain ⟨p, q, hpq, he⟩ := axial_pair r hr
-  have hc := hβ hμ (b := fun _ => r + 1) (fun i => by omega) p q
-  rw [he, wickValue, hpq] at hc
+  intro μ hμ d m hm hs hsize
+  have hd : 2 ≤ d + 2 * m := by omega
+  let p := fun a => magnetic hd (timeIndex d hm a)
+  have hp (a : Fin 2) : Function.Injective (fun i => p (a, i)) :=
+    (magnetic_injective hd).comp (timeIndex_injective d hm a)
+  have hpair (i j : Fin m) :
+      infiniteCovariance β μ (p (0, i)) (p (1, j)) =
+        plaquetteAxialCorrelator β μ (d + i.val + j.val) ∧
+      wickValue N (p (0, i)) (p (1, j)) = suNFreeMaxwellWickCovariance N (d + i.val + j.val) :=
+    magnetic_pair hd hμ _ _ _ (lag d hm i j)
+  have hc := hβ (of_evenTimePeriodicLimit hμ) (b := fun _ => d + 2 * m)
+    (fun _ => hsize) hm hs p hp
+  simp_rw [fun i j => (hpair i j).1, fun i j => (hpair i j).2] at hc
   exact hc
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic

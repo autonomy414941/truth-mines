@@ -47,6 +47,17 @@ theorem maxwellCovariance_psd (m : Fin 4 → ℕ) : Matrix.PosSemidef (maxwellCo
   simp only [star_trivial]
   exact infMaxwellBoxOp_quad_nonneg v
 
+theorem maxwellCovariance_compl_psd (m : Fin 4 → ℕ) :
+    (1 - maxwellCovariance m).PosSemidef := by
+  apply PosSemidef.of_dotProduct_mulVec_nonneg
+    (isHermitian_one.sub (maxwellCovariance_psd m).isHermitian)
+  intro v
+  rw [sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg]
+  simp only [star_trivial]
+  change (∑ i, v i * infMaxwellBoxOp m v i) ≤ ∑ i, v i * v i
+  simp_rw [← sq]
+  exact infMaxwellBoxOp_quad_le v
+
 /-- The full plaquette covariance is realized with the original tile noise.
 The loss is charged once across the tile, including its boundary. -/
 theorem maxwell_rows {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n) :
@@ -58,15 +69,7 @@ theorem maxwell_rows {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν �
   let V : Matrix (BoxPlaquette m) (Fin (Fintype.card (BoxNonTreeLink m))) ℝ :=
     Matrix.of (fun p k => boxImBasisVec hm k p)
   have hQ : Q.PosSemidef := maxwellCovariance_psd m
-  have hsym := hQ.isHermitian
-  have hI : (1 - Q).PosSemidef := by
-    apply PosSemidef.of_dotProduct_mulVec_nonneg (isHermitian_one.sub hsym)
-    intro v
-    rw [sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg]
-    simp only [star_trivial]
-    change (∑ i, v i * infMaxwellBoxOp m v i) ≤ ∑ i, v i * v i
-    simp_rw [← sq]
-    exact infMaxwellBoxOp_quad_le v
+  have hI : (1 - Q).PosSemidef := maxwellCovariance_compl_psd m
   have hP : ∀ p q, (V * Vᴴ) p q = boxMaxwellProj hm (boxPlaqDelta q) p := by
     intro p q
     rw [boxMaxwellProj_entry, mul_apply]

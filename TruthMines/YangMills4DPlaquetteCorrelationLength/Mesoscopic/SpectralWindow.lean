@@ -38,8 +38,7 @@ theorem timeLaw_moment (hN : 2 ≤ N) (h : Scale β r)
     (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k)) (hβ : ∀ k, 0 ≤ β k) (n : ℕ) :
     Tendsto (fun k => moment n (timeLaw r hμ hβ k)) atTop (𝓝 (moment n (profile N))) := by
   rw [profile_moment]
-  have ht := axial_limit hN (h.mul (n + 1) (Nat.succ_pos n))
-    (fun k => of_evenTimePeriodicLimit (hμ k))
+  have ht := axial_limit hN (h.mul (n + 1) (Nat.succ_pos n)) hμ
   refine (ht.mul_const ((1 / ((n : ℝ) + 1)) ^ 8)).congr fun k => ?_
   rw [timeLaw, rescaled_moment, plaquette_moment]
   push_cast

@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Axial
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.FreeScaling
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Squeezing
 
 /-!
-# The mesoscopic inverse eighth power law
+# Resolving the unsmeared axial correlation
 
-Simultaneous weak coupling and large separation, uniform in the choice
-of thermodynamic limit. No interchange of the limits is made. The scale
-condition includes all powers below 1/384 of the inverse coupling β.
+Use one averaging block just before the target lag and another just
+after it. Time reflection positivity orders the actual correlations.
+Both averaged free expressions have the same exact limit. No relative
+pointwise estimate of the coupling error is assumed.
 -/
 
 @[expose] public section
@@ -23,114 +23,59 @@ open MeasureTheory Filter
 open scoped Topology
 
 open TruthMines.Core.MeasureTheory.GaugeTheory
-open scoped Real
 
-/-- The separation diverges while the absolute comparison error remains
-small relative to the connected signal. -/
-structure Scale (β : ℕ → ℝ) (r : ℕ → ℕ) : Prop where
-  weak : Tendsto β atTop atTop
-  growing : Tendsto r atTop atTop
-  small : Tendsto (fun k => (r k : ℝ) ^ 8 * rate (β k)) atTop (𝓝 0)
-
-variable {N : ℕ} {β : ℕ → ℝ} {r : ℕ → ℕ}
-
-/-- The scale is stable under fixed positive integer dilations. -/
-theorem Scale.mul (h : Scale β r) (m : ℕ) (hm : 0 < m) :
-    Scale β (fun k => m * r k) := by
-  refine ⟨h.weak, h.growing.const_mul_atTop' hm, ?_⟩
-  simpa only [Nat.cast_mul, mul_pow, mul_assoc, mul_zero] using
-    h.small.const_mul ((m : ℝ) ^ 8)
-
-theorem Scale.fits (h : Scale β r) : ∀ᶠ k in atTop, 4 * r k ≤ tileScale (β k) := by
-  filter_upwards [h.weak.eventually (eventually_ge_atTop 1),
-    (Real.tendsto_log_atTop.comp h.weak).eventually (eventually_ge_atTop 1),
-    h.growing.eventually (eventually_ge_atTop 1),
-    h.small.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))]
-    with k hb hlog hr he
-  have hb' : 0 < β k := by linarith
-  have hr' : (1 : ℝ) ≤ r k := by exact_mod_cast hr
-  change 1 ≤ Real.log (β k) at hlog
-  rw [rate, ← mul_div_assoc, div_lt_iff₀ (by positivity)] at he
-  apply Nat.le_floor
-  push_cast
-  calc
-    _ ≤ 4 * ((r k : ℝ) ^ 8 * Real.log (β k)) := by
-      gcongr
-      exact (le_self_pow₀ hr' (by decide : 8 ≠ 0)).trans
-        (le_mul_of_one_le_right (by positivity) hlog)
-    _ ≤ β k ^ ((1 : ℝ) / 48) := by linarith only [he]
-    _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hb (by norm_num)
-
-/-- Every strict subcritical power of β provides an example. -/
-theorem Scale.power (hb : Tendsto β atTop atTop) {c : ℝ}
-    (hc : 0 < c) (hc' : c < 1 / 384) :
-    Scale β (fun k => ⌊β k ^ c⌋₊) := by
-  refine ⟨hb, tendsto_nat_floor_atTop.comp ((tendsto_rpow_atTop hc).comp hb), ?_⟩
-  have hv := (isLittleO_log_rpow_atTop
-    (show 0 < (1 : ℝ) / 48 - c * ↑(8 : ℕ) by push_cast; linarith)).tendsto_div_nhds_zero.comp hb
-  have hβ := hb.eventually (eventually_ge_atTop 1)
-  refine squeeze_zero' ?_ ?_ hv
-  · filter_upwards [hβ] with k hk
-    have hl := Real.log_nonneg hk
-    have hk' : 0 < β k := by linarith
-    unfold rate
-    positivity
-  filter_upwards [hβ] with k hk
-  have hl := Real.log_nonneg hk
-  have hk' : 0 < β k := by linarith
-  change _ ≤ Real.log (β k) / β k ^ ((1 : ℝ) / 48 - c * ↑(8 : ℕ))
-  rw [Real.rpow_sub hk', Real.rpow_mul_natCast hk'.le]
-  calc
-    _ ≤ (β k ^ c) ^ (8 : ℕ) * rate (β k) :=
-      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity)
-        (Nat.floor_le (by positivity)) _) (by unfold rate; positivity)
-    _ = _ := by
-      unfold rate
-      field_simp
-
-/-- Exact coefficient for the scaled real plaquette energy. -/
-def amplitude (N : ℕ) : ℝ := ((N ^ 2 - 1 : ℕ) : ℝ) / (2 * π ^ 4)
-
-theorem amplitude_pos (hN : 2 ≤ N) : 0 < amplitude N := by
-  have h : 0 < N ^ 2 - 1 := by
-    have : 2 ^ 2 ≤ N ^ 2 := Nat.pow_le_pow_left hN 2
-    omega
-  unfold amplitude
-  positivity
-
-theorem wick_limit (N : ℕ) :
-    Tendsto (fun n : ℕ => (n : ℝ) ^ 8 * suNFreeMaxwellWickCovariance N n)
-      atTop (𝓝 (amplitude N)) := by
-  have he : (((N ^ 2 - 1 : ℕ) : ℝ) / 2) * (1 / π ^ 2) ^ 2 = amplitude N := by
-    unfold amplitude
-    ring
-  rw [← he]
-  refine ((free_axial_limit.pow 2).const_mul (((N ^ 2 - 1 : ℕ) : ℝ) / 2)).congr fun n => ?_
-  unfold suNFreeMaxwellWickCovariance
-  ring
-
-/-- Exact connected two-point asymptotics along any admissible sequence. -/
-theorem axial_limit (hN : 2 ≤ N) (h : Scale β r)
+variable {N : ℕ} {β : ℕ → ℝ} {r d : ℕ → ℕ}
     {μ : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)}
-    (hμ : ∀ k, PeriodicLimit N (β k) (μ k)) :
-    Tendsto (fun k => (r k : ℝ) ^ 8 * plaquetteAxialCorrelator (β k) (μ k) (r k))
-      atTop (𝓝 (amplitude N)) := by
+
+private theorem averaged_limit (hN : 2 ≤ N) (h : Scale β r)
+    (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k))
+    (hd : ∀ᶠ k in atTop, r k ≤ d k + 2 * width (β k) (r k) ∧ d k ≤ r k) :
+    Tendsto (fun k => (r k : ℝ) ^ 8 * blockMean (plaquetteAxialCorrelator (β k) (μ k))
+      (d k) (width (β k) (r k))) atTop (𝓝 (amplitude N)) := by
   obtain ⟨C, _, he⟩ := wilson_axial hN
-  have hh := h.small.const_mul C
+  have hh := h.block_error.const_mul C
   rw [mul_zero] at hh
-  have hd : Tendsto (fun k => (r k : ℝ) ^ 8 *
-      (plaquetteAxialCorrelator (β k) (μ k) (r k) - suNFreeMaxwellWickCovariance N (r k)))
-      atTop (𝓝 0) := by
+  have herr : Tendsto (fun k => (r k : ℝ) ^ 8 *
+      (blockMean (plaquetteAxialCorrelator (β k) (μ k)) (d k) (width (β k) (r k)) -
+        blockMean (suNFreeMaxwellWickCovariance N) (d k) (width (β k) (r k)))) atTop (𝓝 0) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hh
-    filter_upwards [h.weak.eventually he, h.growing.eventually (eventually_ge_atTop 1),
-      h.fits] with k hk hr hs
+    filter_upwards [h.weak.eventually he, hd, h.width_le, h.width_rate, h.fits]
+      with k hk hdk hm hs hf
     rw [sub_zero, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (r k : ℝ) ^ 8)]
     rw [mul_left_comm C]
-    exact mul_le_mul_of_nonneg_left (hk (hμ k) hr hs) (by positivity)
-  have ht := hd.add ((wick_limit N).comp h.growing)
+    exact mul_le_mul_of_nonneg_left (hk (hμ k) (width_pos _ _) hs (by omega)) (by positivity)
+  have ht := herr.add (wick_block_limit N h hd)
   rw [zero_add] at ht
   refine ht.congr fun k => ?_
-  simp only [Function.comp_def, mul_sub, sub_add_cancel]
+  simp only [mul_sub, sub_add_cancel]
+
+/-- Exact connected asymptotics along the growing axis. The full power
+window reaches every c < 1/360. The estimate is uniform in the choice
+of the infinite-volume measure at each β. -/
+theorem axial_limit (hN : 2 ≤ N) (h : Scale β r)
+    (hμ : ∀ k, IsEvenTimePeriodicLimit N (β k) (μ k)) :
+    Tendsto (fun k => (r k : ℝ) ^ 8 * plaquetteAxialCorrelator (β k) (μ k) (r k))
+      atTop (𝓝 (amplitude N)) := by
+  let m := fun k => width (β k) (r k)
+  let d := fun k => r k - 2 * m k
+  have hl := averaged_limit hN h hμ (d := r) (Eventually.of_forall fun k => ⟨by omega, le_rfl⟩)
+  have hu := averaged_limit hN h hμ (d := d) (Eventually.of_forall fun k => by unfold d m; omega)
+  have ha : ∀ᶠ k in atTop, Antitone (plaquetteAxialCorrelator (β k) (μ k)) := by
+    filter_upwards [h.weak.eventually (eventually_ge_atTop 0)] with k hk
+    exact antitone_nat_of_succ_le (plaquetteAxialCorrelator_antitone_succ hk (hμ k))
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hl hu ?_ ?_
+  · filter_upwards [ha] with k hk
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    exact mean_le (width_pos _ _) fun i j => hk (by omega)
+  · filter_upwards [ha, h.width_le] with k hk hw
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply mean_ge (width_pos _ _)
+    intro i j
+    apply hk
+    have := i.isLt
+    have := j.isLt
+    unfold d m
+    omega
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic
