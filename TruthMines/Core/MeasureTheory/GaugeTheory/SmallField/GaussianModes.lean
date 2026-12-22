@@ -165,9 +165,9 @@ theorem exists_nonnegative_norm_sq_modes {E F : Type*}
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
     (d : E →L[ℝ] F) :
     ∃ (lam : Fin (Module.finrank ℝ E) → ℝ)
-      (T : (Fin (Module.finrank ℝ E) → ℝ) ≃ᵐ E),
-      (∀ i, 0 ≤ lam i) ∧ MeasurePreserving T ∧
-      ∀ y, ‖d (T y)‖ ^ 2 = ∑ i, lam i * (y i) ^ 2 := by
+      (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E),
+      (∀ i, 0 ≤ lam i) ∧ (∀ i, d.adjoint (d (b i)) = lam i • b i) ∧
+      ∀ y, ‖d (b.repr.symm (WithLp.toLp 2 y))‖ ^ 2 = ∑ i, lam i * (y i) ^ 2 := by
   let A := d.adjoint ∘L d
   have hAs : IsSelfAdjoint A := by
     rw [ContinuousLinearMap.isSelfAdjoint_iff', ContinuousLinearMap.adjoint_comp,
@@ -175,18 +175,17 @@ theorem exists_nonnegative_norm_sq_modes {E F : Type*}
   have h := hAs.isSymmetric
   let b := h.eigenvectorBasis rfl
   let lam := h.eigenvalues rfl
-  let e := MeasurableEquiv.toLp 2 (Fin (Module.finrank ℝ E) → ℝ)
-  let T := e.trans b.measurableEquiv.symm
-  have hT : MeasurePreserving T := (PiLp.volume_preserving_toLp _).trans b.measurePreserving_repr_symm
-  refine ⟨lam, T, ?_, hT, ?_⟩
+  have hspec (i : Fin (Module.finrank ℝ E)) : A (b i) = lam i • b i :=
+    h.apply_eigenvectorBasis rfl i
+  refine ⟨lam, b, ?_, hspec, ?_⟩
   · intro i
-    have hi : A (b i) = lam i • b i := h.apply_eigenvectorBasis rfl i
+    have hi := hspec i
     have hh : ‖d (b i)‖ ^ 2 = ⟪b i, A (b i)⟫ := d.apply_norm_sq_eq_inner_adjoint_right _
     rw [hi, real_inner_smul_right, real_inner_self_eq_norm_sq, b.norm_eq_one, one_pow, mul_one] at hh
     rw [← hh]
     exact sq_nonneg _
   · intro y
-    let u := T y
+    let u := b.repr.symm (WithLp.toLp 2 y)
     have huy (i : Fin (Module.finrank ℝ E)) : b.repr u i = y i := by
       change b.repr (b.repr.symm (WithLp.toLp 2 y)) i = y i
       rw [LinearIsometryEquiv.apply_symm_apply]

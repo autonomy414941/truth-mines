@@ -206,6 +206,27 @@ private theorem bounded_chartDensity_integrable {N : ℕ} {r : ℝ} (hr : 0 < r)
   rw [Real.norm_of_nonneg (mul_nonneg hC (le_min (by norm_num) (le_max_left _ _)))]
   exact mul_le_mul_of_nonneg_left (min_le_left _ _) hC
 
+/-- The cutoff defined by the global extension of the inverse chart is
+exactly the exponential image of the chosen coordinate window inside the
+original chart. -/
+theorem periodic_cutoff_eq_exp_image {N : ℕ} {L : Fin 4 → ℕ} (hN1 : 1 ≤ N)
+    (B : Set (SUNChartVector N)) (V : Set (SUN N)) (Φ : SUN N → SUNChartVector N)
+    (hleft : ∀ z ∈ B, sunExpCoord hN1 z ∈ V ∧ Φ (sunExpCoord hN1 z) = z)
+    (hright : ∀ U ∈ V, sunExpCoord hN1 (Φ U) = U)
+    (D : Set (PeriodicChartField N L)) (hDB : D ⊆ Set.univ.pi (fun _ => B)) :
+    ((fun U e => Φ (U e)) ⁻¹' D) ∩ Set.univ.pi (fun _ => V) =
+      periodicExpChart hN1 '' D := by
+  ext U
+  constructor
+  · rintro ⟨hD, hVU⟩
+    exact ⟨fun e => Φ (U e), hD, funext fun e => hright (U e) (Set.mem_univ_pi.mp hVU e)⟩
+  · rintro ⟨x, hx, rfl⟩
+    have hxB (e : Link4D L) : x e ∈ B := Set.mem_univ_pi.mp (hDB hx) e
+    have hround : (fun e => Φ (periodicExpChart hN1 x e)) = x :=
+      funext fun e => (hleft (x e) (hxB e)).2
+    exact ⟨by change (fun e => Φ (periodicExpChart hN1 x e)) ∈ D; rwa [hround],
+      Set.mem_univ_pi.mpr fun e => (hleft (x e) (hxB e)).1⟩
+
 /-- Change variables in the actual restricted Wilson measure and compare its
 weighted integral to the periodic Maxwell quadratic integral.  The chart
 radius and single-link normalization depend only on the rank.  The domain
@@ -213,7 +234,10 @@ and the nonnegative observable need not be products.  The comparison does
 not posit a positive-definite unconstrained periodic precision. -/
 theorem exists_periodic_wilson_smallField_integral {N : ℕ} (hN : 2 ≤ N) :
     ∃ (r c C : ℝ) (V : Set (SUN N)) (Φ : SUN N → SUNChartVector N),
-      0 < r ∧ 0 < c ∧ 0 < C ∧ IsOpen V ∧ Continuous Φ ∧
+      0 < r ∧ 0 < c ∧ 0 < C ∧ IsOpen V ∧ Continuous Φ ∧ (1 : SUN N) ∈ V ∧
+      (∀ z, chartSq z < r ^ 2 → sunExpCoord (by omega : 1 ≤ N) z ∈ V ∧
+        Φ (sunExpCoord (by omega : 1 ≤ N) z) = z) ∧
+      (∀ U ∈ V, chartSq (Φ U) < r ^ 2 ∧ sunExpCoord (by omega : 1 ≤ N) (Φ U) = U) ∧
       ∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β ρ : ℝ),
         0 ≤ ρ → ρ < r → ∀ (D : Set (PeriodicChartField N L)),
         MeasurableSet D → (∀ x ∈ D, ∀ e, chartSq (x e) ≤ ρ ^ 2) →
@@ -225,12 +249,13 @@ theorem exists_periodic_wilson_smallField_integral {N : ℕ} (hN : 2 ≤ N) :
           F (periodicExpChart (by omega : 1 ≤ N) x) ∂volume
         let δ := periodicSmallFieldError (L := L) C β ρ
         let κ := c ^ Fintype.card (Link4D L)
+        Uset = periodicExpChart (by omega : 1 ≤ N) '' D ∧
         ENNReal.ofReal (κ * Real.exp (-δ)) * G ≤ W ∧ W ≤ ENNReal.ofReal (κ * Real.exp δ) * G := by
   classical
   let hN1 : 1 ≤ N := by omega
-  obtain ⟨r, _, c, C, V, Φ, J, hr, _, _, hc, hC, hV, _, hΦ, hJ, _, hleft, _, hJac, hint⟩ :=
+  obtain ⟨r, _, c, C, V, Φ, J, hr, _, _, hc, hC, hV, h1, hΦ, hJ, _, hleft, hright, hJac, hint⟩ :=
     exists_sunHaar_localChart hN
-  refine ⟨r, c, C, V, Φ, hr, hc, hC, hV, hΦ, ?_⟩
+  refine ⟨r, c, C, V, Φ, hr, hc, hC, hV, hΦ, h1, hleft, hright, ?_⟩
   intro L _ β ρ hρ hrρ D hD hDR F hF
   dsimp only
   let B : Set (SUNChartVector N) := {z | chartSq z < r ^ 2}
@@ -268,6 +293,8 @@ theorem exists_periodic_wilson_smallField_integral {N : ℕ} (hN : 2 ≤ N) :
   have hGx : Measurable Gx := (measurable_periodicGaussianWeight β).mul (hF.comp hψP)
   have hsub := finite_product_chart_lintegral volume (sunHaar N) ψ hψ Φ hΦ.measurable j
     hjn hj.measurable B hB V hjI hmap (fun x hx => (hleft x hx).2) D hD hDB fW hfW
+  refine ⟨periodic_cutoff_eq_exp_image hN1 B V Φ hleft
+    (fun U hU => (hright U hU).2) D hDB, ?_⟩
   change ENNReal.ofReal (κ * Real.exp (-δ)) * (∫⁻ x in D, Gx x ∂volume) ≤ _ ∧
     _ ≤ ENNReal.ofReal (κ * Real.exp δ) * (∫⁻ x in D, Gx x ∂volume)
   change _ ≤ (∫⁻ u in ((fun u e => Φ (u e)) ⁻¹' D) ∩ Set.univ.pi (fun _ => V), fW u

@@ -4,11 +4,15 @@ For the native periodic Wilson theory in four dimensions and every `N ≥ 2`,
 [`exists_periodic_wilson_mixed_gaussian_comparison`](PeriodicSmallFieldReference.lean)
 is the downstream entry point. It compares the actual cutoff Wilson integral
 against one reference integral, with no unspecified measure, action, or precision.
+This is a [Track 5, item 3](../Core/FOUNDATIONS.md) finite-lattice
+small-field integration tool for constructive gauge theory.
 
 Take a measurable coordinate window `D` inside the product of chart balls of radius
 `ρ < r_N`, and any nonnegative measurable gauge observable `F`. Pull the window
 back through the existing inverse chart and intersect with the actual link-chart
-domain. The theorem compares the resulting integral of `F exp(-S_W)` against
+domain. The witnesses retain both chart round trips; the theorem identifies the
+resulting gauge event with the image of `D` under the actual exponential chart.
+It compares the resulting integral of `F exp(-S_W)` against
 exactly the same window and observable in the Maxwell coordinates. The factors
 are `c_N^|E| exp(±δ)`, where
 `δ = 2 C_N |E| ρ² + 64 |β| |P| ρ³`. The one-link chart already proves the actual
@@ -19,8 +23,11 @@ error uses the established small-field normal form and
 `‖A_e‖op ≤ ‖A_e‖HS ≤ ρ`.
 
 On the reference side the oriented periodic coboundary is diagonalized by
-an orthogonal change of variables preserving Lebesgue volume. For a nonzero
-precision coefficient `a_i = β λ_i / (2N)`, the exact factor is
+an orthogonal change of variables preserving Lebesgue volume. The returned
+`PeriodicMaxwellModes` contains the orthonormal basis, the nonnegative
+eigenvalues, and the eigenvector equation for the actual coboundary adjoint
+square. Its chart is exactly evaluation in that basis followed by the
+fixed link-coordinate identification. For a positive precision coefficient `a_i = β λ_i / (2N)`, the exact factor is
 `sqrt(π / a_i)` and the normalized measure is the Mathlib centered Gaussian
 with variance `1 / (2 a_i)`. At `a_i = 0` the coordinate is Lebesgue and
 the prefactor is one. Constant direction fields are explicitly proved to
@@ -37,6 +44,13 @@ Lebesgue measure and the same chart-bound assumption.
 * The ordered plaquette logarithm and cubic action remainder come from
   [the small-field normal form](../Core/MeasureTheory/GaugeTheory/SmallField/README.md).
   This package does not move or reimplement either API.
+* The classical positive-mode normalization is
+  [Chalker, *Statistical Field Theory*, §1.1, equations (1.25) and
+  (1.28)–(1.31)](https://www-thphys.physics.ox.ac.uk/people/JohnChalker/theory/lecture-notes.pdf#page=7),
+  or [Chatterjee, equations (12.3)–(12.5)](https://arxiv.org/pdf/1602.01222#page=28).
+  On a zero axis the density is identically one, so the same exact product
+  argument uses Lebesgue on that axis rather than pretending the above
+  positive-definite normalization applies there.
 * [Chatterjee, *The leading term of the Yang–Mills free energy*,
   §§11 and 16–17](https://arxiv.org/abs/1602.01222) develops the weak-coupling
   Wilson-to-Gaussian comparison on gauge-fixed open boxes with U(N). Our

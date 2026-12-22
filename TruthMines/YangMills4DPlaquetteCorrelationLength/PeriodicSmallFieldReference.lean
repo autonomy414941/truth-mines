@@ -86,40 +86,74 @@ private theorem norm_sq_periodicCoboundaryCLM {N : ℕ} {L : Fin 4 → ℕ} [∀
       periodicCoordinateCoboundary (chartUnflatten x) q.1 q.2 ^ 2) using 1
   rfl
 
+/-- The orthonormal eigenbasis and the eigenvalues of the actual periodic
+coboundary adjoint square. The mixed-measure comparison returns precisely
+these witnesses, not merely some volume-preserving diagonalization. -/
+structure PeriodicMaxwellModes (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] where
+  eigenvalue : Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ
+  basis : OrthonormalBasis (Fin (Module.finrank ℝ (PeriodicChartEuclidean N L))) ℝ
+    (PeriodicChartEuclidean N L)
+  eigenvalue_nonneg : ∀ i, 0 ≤ eigenvalue i
+  eigenvector_equation : ∀ i,
+    (periodicCoboundaryCLM N L).adjoint (periodicCoboundaryCLM N L (basis i)) =
+      eigenvalue i • basis i
+  norm_sq : ∀ y,
+    ‖periodicCoboundaryCLM N L (basis.repr.symm (WithLp.toLp 2 y))‖ ^ 2 =
+      ∑ i, eigenvalue i * (y i) ^ 2
+
+namespace PeriodicMaxwellModes
+
+variable {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+
+/-- Convert coordinates in the orthonormal eigenbasis to the Haar link
+coordinates used by the periodic Wilson comparison. -/
+noncomputable def chart (M : PeriodicMaxwellModes N L) :
+    (Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ) ≃ᵐ PeriodicChartField N L :=
+  ((MeasurableEquiv.toLp 2 (Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ)).trans
+    M.basis.measurableEquiv.symm).trans
+    ((MeasurableEquiv.toLp 2 (Link4D L × Fin (N ^ 2 - 1) → ℝ)).symm.trans
+      (MeasurableEquiv.curry (Link4D L) (Fin (N ^ 2 - 1)) ℝ))
+
+theorem chart_apply (M : PeriodicMaxwellModes N L)
+    (y : Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ) :
+    M.chart y = chartUnflatten (M.basis.repr.symm (WithLp.toLp 2 y)) := rfl
+
+theorem measurePreserving_chart (M : PeriodicMaxwellModes N L) :
+    MeasurePreserving M.chart :=
+  ((PiLp.volume_preserving_toLp _).trans M.basis.measurePreserving_repr_symm).trans
+    ((PiLp.volume_preserving_ofLp _).trans (measurePreserving_curry_volume _ _))
+
+theorem quadraticAction_chart (M : PeriodicMaxwellModes N L) (β : ℝ)
+    (y : Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ) :
+    periodicQuadraticAction β (M.chart y) =
+      ∑ i, (β / (2 * (N : ℝ)) * M.eigenvalue i) * (y i) ^ 2 := by
+  rw [M.chart_apply, periodicQuadraticAction, ← norm_sq_periodicCoboundaryCLM, M.norm_sq, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => (mul_assoc _ _ _).symm
+
+end PeriodicMaxwellModes
+
 /-- The global quadratic reference used in the Haar comparison has true
 normal coordinates. Positive modes give the standard centered normal law,
 whereas zero modes stay Lebesgue. The result applies to the same measurable
 cutoff/observables as the small-field Wilson theorem. -/
 theorem periodic_gaussian_reference_modes (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
-    ∃ (lam : Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ)
-      (T : (Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ) ≃ᵐ PeriodicChartField N L),
-      (∀ i, 0 ≤ lam i) ∧ MeasurePreserving T ∧
+    ∃ M : PeriodicMaxwellModes N L,
       ∀ β : ℝ, 0 ≤ β →
         ∀ (D : Set (PeriodicChartField N L)), MeasurableSet D →
         ∀ (F : PeriodicChartField N L → ℝ≥0∞), Measurable F →
         (∫⁻ x in D, periodicGaussianWeight β x * F x ∂volume) =
-          ENNReal.ofReal (∏ i, normalModeMass (β / (2 * (N : ℝ)) * lam i)) *
-            ∫⁻ y in T ⁻¹' D, F (T y) ∂Measure.pi
-              (fun i => normalModeMeasure (β / (2 * (N : ℝ)) * lam i)) := by
-  obtain ⟨lam, T₀, hlam, hT₀, hq⟩ := exists_nonnegative_norm_sq_modes (periodicCoboundaryCLM N L)
-  let e : PeriodicChartEuclidean N L ≃ᵐ PeriodicChartField N L :=
-    (MeasurableEquiv.toLp 2 (Link4D L × Fin (N ^ 2 - 1) → ℝ)).symm.trans
-      (MeasurableEquiv.curry (Link4D L) (Fin (N ^ 2 - 1)) ℝ)
-  have he : MeasurePreserving e :=
-    (PiLp.volume_preserving_ofLp _).trans (measurePreserving_curry_volume _ _)
-  let T := T₀.trans e
-  have hT : MeasurePreserving T := hT₀.trans he
-  refine ⟨lam, T, hlam, hT, ?_⟩
+          ENNReal.ofReal (∏ i, normalModeMass (β / (2 * (N : ℝ)) * M.eigenvalue i)) *
+            ∫⁻ y in M.chart ⁻¹' D, F (M.chart y) ∂Measure.pi
+              (fun i => normalModeMeasure (β / (2 * (N : ℝ)) * M.eigenvalue i)) := by
+  obtain ⟨lam, b, hlam, hspec, hq⟩ := exists_nonnegative_norm_sq_modes (periodicCoboundaryCLM N L)
+  let M : PeriodicMaxwellModes N L := ⟨lam, b, hlam, hspec, hq⟩
+  refine ⟨M, ?_⟩
   intro β hβ D hD F hF
   have hva (i : Fin (Module.finrank ℝ (PeriodicChartEuclidean N L))) :
-      0 ≤ β / (2 * (N : ℝ)) * lam i := mul_nonneg (div_nonneg hβ (by positivity)) (hlam i)
-  have hQ (y : Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ) :
-      periodicQuadraticAction β (T y) = ∑ i, (β / (2 * (N : ℝ)) * lam i) * (y i) ^ 2 := by
-    change β / (2 * (N : ℝ)) * (∑ p : Plaquette4D L,
-      chartSq (periodicCoordinateCoboundary (chartUnflatten (T₀ y)) p)) = _
-    rw [← norm_sq_periodicCoboundaryCLM (N := N) (L := L), hq, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => (mul_assoc _ _ _).symm
-  exact gaussian_lintegral_from_modes T hT _ hva (periodicQuadraticAction β) hQ D hD F hF
+      0 ≤ β / (2 * (N : ℝ)) * M.eigenvalue i :=
+    mul_nonneg (div_nonneg hβ (by positivity)) (M.eigenvalue_nonneg i)
+  exact gaussian_lintegral_from_modes M.chart M.measurePreserving_chart _ hva
+    (periodicQuadraticAction β) (M.quadraticAction_chart β) D hD F hF
 
 /-- Constant direction fields are actual zero modes on every periodic torus. -/
 theorem periodic_quadratic_action_direction_constant {N : ℕ} {L : Fin 4 → ℕ}
@@ -138,12 +172,12 @@ with the exact product normalizer, at an explicit multiplicative cost.
 This statement allows a non-product window and a non-product observable. -/
 theorem exists_periodic_wilson_mixed_gaussian_comparison {N : ℕ} (hN : 2 ≤ N) :
     ∃ (r c C : ℝ) (V : Set (SUN N)) (Φ : SUN N → SUNChartVector N),
-      0 < r ∧ 0 < c ∧ 0 < C ∧ IsOpen V ∧ Continuous Φ ∧
+      0 < r ∧ 0 < c ∧ 0 < C ∧ IsOpen V ∧ Continuous Φ ∧ (1 : SUN N) ∈ V ∧
+      (∀ z, chartSq z < r ^ 2 → sunExpCoord (by omega : 1 ≤ N) z ∈ V ∧
+        Φ (sunExpCoord (by omega : 1 ≤ N) z) = z) ∧
+      (∀ U ∈ V, chartSq (Φ U) < r ^ 2 ∧ sunExpCoord (by omega : 1 ≤ N) (Φ U) = U) ∧
       ∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)],
-        ∃ (lam : Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ)
-          (T : (Fin (Module.finrank ℝ (PeriodicChartEuclidean N L)) → ℝ) ≃ᵐ
-            PeriodicChartField N L),
-          (∀ i, 0 ≤ lam i) ∧ MeasurePreserving T ∧
+        ∃ M : PeriodicMaxwellModes N L,
           ∀ (β ρ : ℝ), 0 ≤ β → 0 ≤ ρ → ρ < r →
           ∀ (D : Set (PeriodicChartField N L)), MeasurableSet D →
           (∀ x ∈ D, ∀ e, chartSq (x e) ≤ ρ ^ 2) →
@@ -151,20 +185,21 @@ theorem exists_periodic_wilson_mixed_gaussian_comparison {N : ℕ} (hN : 2 ≤ N
           let Uset : Set (GaugeConfig N L) :=
             ((fun U e => Φ (U e)) ⁻¹' D) ∩ Set.univ.pi (fun _ => V)
           let W := ∫⁻ U in Uset, ENNReal.ofReal (boltzmannWeight β U) * F U ∂configHaar N L
-          let a := fun i => β / (2 * (N : ℝ)) * lam i
+          let a := fun i => β / (2 * (N : ℝ)) * M.eigenvalue i
           let G := ENNReal.ofReal (∏ i, normalModeMass (a i)) *
-              ∫⁻ y in T ⁻¹' D, F (periodicExpChart (by omega : 1 ≤ N) (T y))
+              ∫⁻ y in M.chart ⁻¹' D, F (periodicExpChart (by omega : 1 ≤ N) (M.chart y))
                 ∂Measure.pi (fun i => normalModeMeasure (a i))
           let δ := periodicSmallFieldError (L := L) C β ρ
           let κ := c ^ Fintype.card (Link4D L)
+          Uset = periodicExpChart (by omega : 1 ≤ N) '' D ∧
           ENNReal.ofReal (κ * Real.exp (-δ)) * G ≤ W ∧
             W ≤ ENNReal.ofReal (κ * Real.exp δ) * G := by
-  obtain ⟨r, c, C, V, Φ, hr, hc, hC, hV, hΦ, hw⟩ :=
+  obtain ⟨r, c, C, V, Φ, hr, hc, hC, hV, hΦ, h1, hleft, hright, hw⟩ :=
     exists_periodic_wilson_smallField_integral hN
-  refine ⟨r, c, C, V, Φ, hr, hc, hC, hV, hΦ, ?_⟩
+  refine ⟨r, c, C, V, Φ, hr, hc, hC, hV, hΦ, h1, hleft, hright, ?_⟩
   intro L _
-  obtain ⟨lam, T, hlam, hT, hg⟩ := periodic_gaussian_reference_modes N L
-  refine ⟨lam, T, hlam, hT, ?_⟩
+  obtain ⟨M, hg⟩ := periodic_gaussian_reference_modes N L
+  refine ⟨M, ?_⟩
   intro β ρ hβ hρ hrρ D hD hDR F hF
   have hψ : Measurable (periodicExpChart (by omega : 1 ≤ N) :
       PeriodicChartField N L → GaugeConfig N L) :=
@@ -174,7 +209,7 @@ theorem exists_periodic_wilson_mixed_gaussian_comparison {N : ℕ} (hN : 2 ≤ N
       F (periodicExpChart (by omega : 1 ≤ N) x)) := hF.comp hψ
   have H := hw L β ρ hρ hrρ D hD hDR F hF
   dsimp only at H ⊢
-  rwa [hg β hβ D hD _ hm] at H
+  exact ⟨H.1, by simpa only [hg β hβ D hD _ hm] using H.2⟩
 
 
 /-- With a bounded cutoff of positive Lebesgue volume, the quadratic

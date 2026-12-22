@@ -26,10 +26,15 @@ private instance : ∀ μ, NeZero (OneSite μ) := fun _ => ⟨(by decide : (1 : 
 
 private theorem zero_action_oneSite (β : ℝ) (x : PeriodicChartField 2 OneSite) :
     periodicQuadraticAction (N := 2) (L := OneSite) β x = 0 := by
-  have hshift (z : Site4D OneSite) (μ : Fin 4) : shiftSite z μ = z := Subsingleton.elim _ _
-  have hz (p : Plaquette4D OneSite) : periodicCoordinateCoboundary x p = 0 := by
-    simp [periodicCoordinateCoboundary, hshift]
-  simp [periodicQuadraticAction, hz, chartSq]
+  let v (μ : Fin 4) := x (0, μ)
+  have hx : x = fun e : Link4D OneSite => v e.2 := by
+    funext e
+    obtain ⟨z, μ⟩ := e
+    have hz : z = 0 := Subsingleton.elim _ _
+    subst z
+    rfl
+  rw [hx]
+  exact periodic_quadratic_action_direction_constant (N := 2) (L := OneSite) β v
 
 example (β : ℝ) (D : Set (PeriodicChartField 2 OneSite)) :
     (∫⁻ y in D, periodicGaussianWeight (L := OneSite) β y ∂volume) = volume D := by
