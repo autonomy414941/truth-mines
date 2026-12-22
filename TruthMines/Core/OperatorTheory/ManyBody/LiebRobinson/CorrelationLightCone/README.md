@@ -40,7 +40,7 @@ metric giving edges length at most one.
    with a volume-independent convolution bound and estimates the actual
    finite interaction rate from nearest-neighbor locality and the budget.
 2. Localize each evolved operator by the actual normalized partial trace
-   over its neighborhood's complement. [Twirl.lean](Twirl.lean) proves
+   over its neighborhood's complement. [ComplementTwirl.lean](../../../../InformationTheory/Quantum/ComplementTwirl.lean) proves
    that this is the uniform average of conjugations by the entire
    complementary signed-permutation family. Sign invariance kills
    off-diagonal complementary entries, permutation invariance equalizes

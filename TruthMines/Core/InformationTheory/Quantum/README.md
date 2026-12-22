@@ -2,7 +2,8 @@
 
 ## Scope and Track Alignment
 
-This directory implements Target 1 (*Quantum channels & data processing*) of the approved
+This directory covers Target 1 (*Quantum channels & data processing*) and shared results
+toward Target 2 (*Lieb concavity & strong subadditivity of von Neumann entropy*) of the approved
 `quantum-many-body-info` foundation track in [`TruthMines/Core/FOUNDATIONS.md`](../../FOUNDATIONS.md)
 under namespace `TruthMines.Core.InformationTheory.Quantum`:
 
@@ -12,10 +13,15 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   `partialTraceRight` / `partialTraceLeft` (reused directly by
   `TruthMines/AbsolutePPTSeparability`) with Hilbert–Schmidt adjoint duality
   (`hsInner_partialTraceRight`, `hsInner_partialTraceLeft` — track interface for Target 2
-  relative-entropy and many-body local observable duality) and positivity preservation, and
+  relative-entropy and many-body local observable duality), positivity preservation
+  (including positive definiteness under the right partial trace over a nonempty factor), and
   Target 2 groundwork for von Neumann spectral entropy `DensityMatrix.vonNeumannEntropy` bridged
   directly to `TruthMines.Core.InformationTheory.Law` (`0 ≤ S(ρ) ≤ log |ι|`, unitary invariance,
   and `S(ρ) = 0 ↔ ρ² = ρ`).
+- **`ComplementTwirl.lean`**: A single family of signed-permutation unitaries realizes the
+  normalized complementary partial trace as an average of unitary conjugations, uniformly
+  for every input matrix. Both relative-entropy monotonicity and finite-volume observable
+  localization use this same theorem.
 - **`ChoiKraus.lean`**: Positive (`IsPositiveMap`), completely positive (`IsCompletelyPositive`),
   and trace-preserving (`IsTracePreserving`) superoperators, the star-algebra block equivalence
   `cstarBlockStarAlgEquiv` (`CStarMatrix α α (Matrix ι ι ℂ) ≃⋆ₐ[ℂ] Matrix (α × ι) (α × ι) ℂ`) and
@@ -67,6 +73,20 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   their von Neumann entropies (`DensityMatrix.vonNeumannEntropy_marginalLeft_pureVec`),
   so the entanglement entropy of a pure bipartite state is well defined.
 
+- **`GeometricMean.lean`**: Kubo–Ando operator geometric mean `geomMean`, its Riccati identity,
+  the Pusz–Woronowicz extremal theorem, and joint monotonicity and concavity on positive-definite
+  matrices (`geomMean_mono`, `geomMean_concave`).
+- **`LiebConcavity.lean`**: the complementary-exponent case of Lieb's joint concavity theorem
+  (Lieb 1973, Corollary 1.1), in Kronecker operator and rectangular trace forms
+  (`lieb_concavity_kronecker`, `lieb_concavity_trace`), and its Wigner–Yanase–Dyson trace
+  specialization (`wigner_yanase_dyson_trace_concave`).
+- **`RelativeEntropy.lean`**: Umegaki relative entropy on positive-definite matrices
+  (`posDefRelativeEntropy`), joint convexity (`posDefRelativeEntropy_convex`), monotonicity under
+  either partial trace (`posDefRelativeEntropy_partialTraceRight_le`,
+  `posDefRelativeEntropy_partialTraceLeft_le`), and the equal-trace case of Klein's inequality
+  (`posDefRelativeEntropy_nonneg_of_trace_eq`). General quantum-channel data processing
+  and Lieb–Ruskai strong subadditivity are not proved in this module.
+
 ## Mathematical References
 
 - Man-Duen Choi, *"Completely positive linear maps on complex matrices"*, Linear Algebra and its
@@ -89,3 +109,11 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   Mathematische Annalen **63** (1907), 433–476.
 - Michael A. Nielsen and Isaac L. Chuang, *Quantum Computation and Quantum Information*,
   Cambridge University Press (2010), Theorem 2.5 and §2.5.
+- Elliott H. Lieb, *"Convex trace functions and the Wigner–Yanase–Dyson conjecture"*, Advances
+  in Mathematics **11** (1973), 267–288, <https://doi.org/10.1016/0001-8708(73)90011-X>.
+- Tsuyoshi Ando, *"Concavity of certain maps on positive definite matrices and applications
+  to Hadamard products"*, Linear Algebra and its Applications **26** (1979), 203–241,
+  <https://doi.org/10.1016/0024-3795(79)90179-4>.
+- Hisaharu Umegaki, *"Conditional expectation in an operator algebra. IV. Entropy and
+  information"*, Kodai Mathematical Seminar Reports **14** (1962), 59–85,
+  <https://doi.org/10.2996/kmj/1138844604>.

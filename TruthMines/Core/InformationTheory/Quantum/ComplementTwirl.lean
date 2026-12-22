@@ -11,9 +11,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Kronecker Matrix Matrix.Norms.L2Operator
 open Matrix
-open TruthMines.Core.InformationTheory.Quantum
-
-namespace TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.CorrelationLightCone
+namespace TruthMines.Core.InformationTheory.Quantum
 
 section SignedPermutations
 
@@ -148,19 +146,6 @@ private theorem complTensor_star (U : Matrix n n ℂ) :
   simp only [Matrix.star_eq_conjTranspose, complTensor,
     TruthMines.Core.kronecker_conjTranspose, Matrix.conjTranspose_one]
 
-omit [Fintype m] [Fintype n] in
-private theorem complTensor_one :
-    complTensor (m := m) (1 : Matrix n n ℂ) = 1 := by
-  ext ⟨i, j⟩ ⟨i', j'⟩
-  by_cases hi : i = i' <;> by_cases hj : j = j' <;>
-    simp [complTensor, Matrix.one_apply, Prod.ext_iff, hi, hj]
-
-private theorem complTensor_unitary (U : Matrix n n ℂ) (hU : U ∈ Matrix.unitaryGroup n ℂ) :
-    complTensor (m := m) U ∈ Matrix.unitaryGroup (m × n) ℂ := by
-  apply Matrix.mem_unitaryGroup_iff.mpr
-  change complTensor (m := m) U * star (complTensor U) = 1
-  rw [complTensor_star, ← complTensor_mul, Unitary.mul_star_self_of_mem hU, complTensor_one]
-
 private noncomputable def prodTwirl (A : Matrix (m × n) (m × n) ℂ) :
     Matrix (m × n) (m × n) ℂ :=
   (Fintype.card (SignedLabel n) : ℂ)⁻¹ •
@@ -260,15 +245,12 @@ private theorem prodTwirl_supported [Nonempty n] (A : Matrix (m × n) (m × n) �
     simpa [B] using prodTwirl_diag A i i' j j₀
   · simp [h, prodTwirl_offDiag A i i' j j' h]
 
-private def retainedBlock (A : Matrix (m × n) (m × n) ℂ) (i k : m) : Matrix n n ℂ :=
-  Matrix.of fun j l => A (i, j) (k, l)
-
 omit [DecidableEq n] in
-private theorem retainedBlock_mul_complTensor (A : Matrix (m × n) (m × n) ℂ)
+private theorem blockSlice_mul_complTensor (A : Matrix (m × n) (m × n) ℂ)
     (U : Matrix n n ℂ) (i k : m) :
-    retainedBlock (A * complTensor U) i k = retainedBlock A i k * U := by
+    blockSlice (A * complTensor U) i k = blockSlice A i k * U := by
   ext j l
-  simp only [retainedBlock, Matrix.of_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+  simp only [blockSlice_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     complTensor, Matrix.kronecker_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single k]
   · simp
@@ -278,11 +260,11 @@ private theorem retainedBlock_mul_complTensor (A : Matrix (m × n) (m × n) ℂ)
     exact (h (Finset.mem_univ _)).elim
 
 omit [DecidableEq n] in
-private theorem retainedBlock_complTensor_mul (A : Matrix (m × n) (m × n) ℂ)
+private theorem blockSlice_complTensor_mul (A : Matrix (m × n) (m × n) ℂ)
     (U : Matrix n n ℂ) (i k : m) :
-    retainedBlock (complTensor U * A) i k = U * retainedBlock A i k := by
+    blockSlice (complTensor U * A) i k = U * blockSlice A i k := by
   ext j l
-  simp only [retainedBlock, Matrix.of_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+  simp only [blockSlice_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     complTensor, Matrix.kronecker_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single i]
   · simp
@@ -295,11 +277,11 @@ private theorem partialTraceRight_complConj (A : Matrix (m × n) (m × n) ℂ)
     (U : Matrix n n ℂ) (hU : U ∈ Matrix.unitaryGroup n ℂ) :
     partialTraceRight (complTensor U * A * star (complTensor U)) = partialTraceRight A := by
   ext i k
-  change Matrix.trace (retainedBlock (complTensor U * A * star (complTensor U)) i k) =
-    Matrix.trace (retainedBlock A i k)
-  rw [complTensor_star, retainedBlock_mul_complTensor, retainedBlock_complTensor_mul]
+  change Matrix.trace (blockSlice (complTensor U * A * star (complTensor U)) i k) =
+    Matrix.trace (blockSlice A i k)
+  rw [complTensor_star, blockSlice_mul_complTensor, blockSlice_complTensor_mul]
   calc
-    _ = Matrix.trace (star U * (U * retainedBlock A i k)) := Matrix.trace_mul_comm _ _
+    _ = Matrix.trace (star U * (U * blockSlice A i k)) := Matrix.trace_mul_comm _ _
     _ = _ := by rw [← Matrix.mul_assoc, Unitary.star_mul_self_of_mem hU, one_mul]
 
 private theorem label_card_ne_zero : (Fintype.card (SignedLabel n) : ℂ) ≠ 0 := by
@@ -316,14 +298,17 @@ private theorem prodTwirl_partialTraceRight (A : Matrix (m × n) (m × n) ℂ) :
     inv_mul_cancel₀ (label_card_ne_zero (n := n)), one_smul]
 
 /-- The normalized complementary partial trace, lifted back to the product,
-is a uniform average of conjugations by unitaries on the complementary factor. -/
-theorem exists_complement_twirl [Nonempty n] (A : Matrix (m × n) (m × n) ℂ) :
+is a uniform average of conjugations by unitaries on the complementary factor.
+The same family works for every input matrix. -/
+theorem exists_complement_twirl [Nonempty n] :
     ∃ W : (Equiv.Perm n × (n → Bool)) → Matrix n n ℂ,
       (∀ l, W l ∈ Matrix.unitaryGroup n ℂ) ∧
+      ∀ A : Matrix (m × n) (m × n) ℂ,
       ((Fintype.card n : ℂ)⁻¹ • partialTraceRight A) ⊗ₖ (1 : Matrix n n ℂ) =
         (Fintype.card (Equiv.Perm n × (n → Bool)) : ℂ)⁻¹ •
           ∑ l, ((1 : Matrix m m ℂ) ⊗ₖ W l) * A * star ((1 : Matrix m m ℂ) ⊗ₖ W l) := by
   refine ⟨signedPerm, signedPerm_unitary, ?_⟩
+  intro A
   change ((Fintype.card n : ℂ)⁻¹ • partialTraceRight A) ⊗ₖ (1 : Matrix n n ℂ) = prodTwirl A
   obtain ⟨B, hB⟩ := prodTwirl_supported A
   have htr := prodTwirl_partialTraceRight A
@@ -333,4 +318,4 @@ theorem exists_complement_twirl [Nonempty n] (A : Matrix (m × n) (m × n) ℂ) 
 
 end TensorTwirl
 
-end TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.CorrelationLightCone
+end TruthMines.Core.InformationTheory.Quantum
