@@ -16,8 +16,13 @@ open Finset
 
 variable {R : Type*} [CommRing R] {k n : ℕ}
 
-instance instIsScalarTowerUnitizationW :
-    IsScalarTower R (Unitization R (W k R)) (Unitization R (W k R)) :=
+section General
+
+variable {A : Type*} [NonUnitalNonAssocRing A] [Module R A] [IsScalarTower R A A]
+  [SMulCommClass R A A]
+
+instance instIsScalarTowerUnitization :
+    IsScalarTower R (Unitization R A) (Unitization R A) :=
   ⟨fun r u v => by
     refine Unitization.ext ?_ ?_
     · simp only [smul_eq_mul, Unitization.fst_mul, Unitization.fst_smul, mul_assoc]
@@ -25,14 +30,48 @@ instance instIsScalarTowerUnitizationW :
         mul_smul, smul_add, smul_mul_assoc]
       rw [smul_comm v.fst r u.snd]⟩
 
-instance instSMulCommClassUnitizationW :
-    SMulCommClass R (Unitization R (W k R)) (Unitization R (W k R)) :=
+instance instSMulCommClassUnitization :
+    SMulCommClass R (Unitization R A) (Unitization R A) :=
   ⟨fun r u v => by
     refine Unitization.ext ?_ ?_
     · simp only [smul_eq_mul, Unitization.fst_mul, Unitization.fst_smul, mul_left_comm]
     · simp only [smul_eq_mul, Unitization.snd_mul, Unitization.fst_smul, Unitization.snd_smul,
         mul_smul, smul_add, mul_smul_comm]
       rw [smul_comm u.fst r v.snd]⟩
+
+omit [IsScalarTower R A A] [SMulCommClass R A A] in
+/-- The embedding of an algebra into its unitization commutes with the evaluation of trees. -/
+theorem lift_inr {X : Type*} (y : X → A) (w : FreeMagma X) :
+    FreeMagma.lift (fun i => ((y i : A) : Unitization R A)) w
+      = ((FreeMagma.lift y w : A) : Unitization R A) := by
+  induction w using FreeMagma.rec with
+  | of a => rfl
+  | mul u v ihu ihv =>
+    show FreeMagma.lift _ (u * v) = ((FreeMagma.lift y (u * v) : A) : Unitization R A)
+    rw [map_mul, map_mul, ihu, ihv, Unitization.inr_mul]
+
+/-- An identity of the unitization of an algebra is an identity of the algebra. -/
+theorem lift_eq_zero_of_unitization {X : Type*} {f : FreeNonUnitalNonAssocAlgebra R X}
+    (hU : ∀ x : X → Unitization R A, FreeNonUnitalNonAssocAlgebra.lift R x f = 0)
+    (y : X → A) : FreeNonUnitalNonAssocAlgebra.lift R y f = 0 := by
+  have h := hU fun i => ((y i : A) : Unitization R A)
+  rw [lift_eq_sum] at h ⊢
+  apply Unitization.inr_injective (R := R)
+  rw [Unitization.inr_zero, ← h]
+  have : ∀ s : Finset (FreeMagma X),
+      ((∑ w ∈ s, f.coeff w • FreeMagma.lift y w : A) : Unitization R A)
+        = ∑ w ∈ s, f.coeff w • FreeMagma.lift
+            (fun i => ((y i : A) : Unitization R A)) w := by
+    intro s
+    classical
+    induction s using Finset.induction_on with
+    | empty => simp [Unitization.inr_zero]
+    | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, Unitization.inr_add, ih,
+        Unitization.inr_smul, lift_inr]
+  exact this _
+
+end General
 
 /-- The unitization of the suffix-sum algebra is commutative. -/
 theorem unitization_mul_comm (u v : Unitization R (W k R)) : u * v = v * u := by
@@ -45,36 +84,6 @@ theorem finrank_unitization [Nontrivial R] :
     Module.finrank R (Unitization R (W k R)) = k + 1 := by
   rw [(Unitization.linearEquiv R R (W k R)).finrank_eq, Module.finrank_prod, W.finrank_eq,
     Module.finrank_self, add_comm]
-
-theorem lift_inr {X : Type*} (y : X → W k R) (w : FreeMagma X) :
-    FreeMagma.lift (fun i => ((y i : W k R) : Unitization R (W k R))) w
-      = ((FreeMagma.lift y w : W k R) : Unitization R (W k R)) := by
-  induction w using FreeMagma.rec with
-  | of a => rfl
-  | mul u v ihu ihv =>
-    show FreeMagma.lift _ (u * v) = ((FreeMagma.lift y (u * v) : W k R) : Unitization R (W k R))
-    rw [map_mul, map_mul, ihu, ihv, Unitization.inr_mul]
-
-/-- An identity of the unitization is an identity of `W k R`. -/
-theorem lift_eq_zero_of_unitization {X : Type*} {f : FreeNonUnitalNonAssocAlgebra R X}
-    (hU : ∀ x : X → Unitization R (W k R), FreeNonUnitalNonAssocAlgebra.lift R x f = 0)
-    (y : X → W k R) : FreeNonUnitalNonAssocAlgebra.lift R y f = 0 := by
-  have h := hU fun i => ((y i : W k R) : Unitization R (W k R))
-  rw [lift_eq_sum] at h ⊢
-  apply Unitization.inr_injective (R := R)
-  rw [Unitization.inr_zero, ← h]
-  have : ∀ s : Finset (FreeMagma X),
-      ((∑ w ∈ s, f.coeff w • FreeMagma.lift y w : W k R) : Unitization R (W k R))
-        = ∑ w ∈ s, f.coeff w • FreeMagma.lift
-            (fun i => ((y i : W k R) : Unitization R (W k R))) w := by
-    intro s
-    classical
-    induction s using Finset.induction_on with
-    | empty => simp [Unitization.inr_zero]
-    | insert a s ha ih =>
-      rw [Finset.sum_insert ha, Finset.sum_insert ha, Unitization.inr_add, ih,
-        Unitization.inr_smul, lift_inr]
-  exact this _
 
 /-- Every multilinear identity of degree `n ≤ k + 1` of the unital commutative algebra
 `Unitization R (W k R)` (free of rank `k + 1`) is a consequence of commutativity. -/
