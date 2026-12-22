@@ -84,25 +84,9 @@ on each copy of the corresponding irreducible space. -/
 theorem rightConvolution_eq_fourierBlocksRepresentation
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) (f : C(G, ℂ)) :
     rightConvolution μ f = fourierBlocksRepresentation μ h (compactGroupFourierSymbol μ f) := by
-  apply ContinuousLinearMap.ext
-  intro v
-  have hs : HasSum (fun r => haarFourierEmbed μ r (h.linearIsometryEquiv v r)) v := by
-    simpa only [LinearIsometryEquiv.symm_apply_apply] using
-      h.hasSum_linearIsometryEquiv_symm (h.linearIsometryEquiv v)
-  have h₁ := hs.map (rightConvolution μ f).toLinearMap.toAddMonoidHom
-    (rightConvolution μ f).continuous
-  have h₂ := hs.map
-    (fourierBlocksRepresentation μ h (compactGroupFourierSymbol μ f)).toLinearMap.toAddMonoidHom
-    (fourierBlocksRepresentation μ h (compactGroupFourierSymbol μ f)).continuous
-  calc
-    _ = ∑' r, rightConvolution μ f (haarFourierEmbed μ r (h.linearIsometryEquiv v r)) :=
-      h₁.tsum_eq.symm
-    _ = ∑' r, fourierBlocksRepresentation μ h (compactGroupFourierSymbol μ f)
-        (haarFourierEmbed μ r (h.linearIsometryEquiv v r)) := by
-      apply tsum_congr
-      intro r
-      exact (rightConvolution_haarFourierEmbed μ f r _).trans (by
-        rw [fourierBlocksRepresentation_apply_row, compactGroupFourierSymbol_apply])
-    _ = _ := h₂.tsum_eq
+  apply haarFourierRows_ext μ h
+  intro r v
+  rw [rightConvolution_haarFourierEmbed, fourierBlocksRepresentation_apply_row,
+    compactGroupFourierSymbol_apply]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

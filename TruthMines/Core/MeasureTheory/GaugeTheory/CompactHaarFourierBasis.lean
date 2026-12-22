@@ -247,4 +247,32 @@ theorem isHilbertSum_haarFourier_of_dense [μ.WeaklyRegular]
     IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ) :=
   isHilbertSum_haarFourier_of_denseAtoms μ (dense_haarFourierAtom_span_of_dense μ hd)
 
+/-- The row embedding is the single-coordinate inclusion under the
+Peter–Weyl Hilbert-sum isometry. -/
+theorem haarFourierCoordinates_embed [DecidableEq (HaarFourierRow G)]
+    (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ))
+    (r : HaarFourierRow G) (v : HaarFourierRowSpace r) :
+    h.linearIsometryEquiv (haarFourierEmbed μ r v) = lp.single 2 r v := by
+  apply h.linearIsometryEquiv.symm.injective
+  rw [LinearIsometryEquiv.symm_apply_apply, h.linearIsometryEquiv_symm_apply_single]
+
+/-- Continuous linear maps out of Haar L² are determined by their
+actions on all of its Peter–Weyl rows. -/
+theorem haarFourierRows_ext {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
+    (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ))
+    {S T : HaarL2 μ →L[ℂ] H}
+    (he : ∀ r (v : HaarFourierRowSpace r),
+      S (haarFourierEmbed μ r v) = T (haarFourierEmbed μ r v)) : S = T := by
+  apply ContinuousLinearMap.ext
+  intro x
+  have hs : HasSum (fun r => haarFourierEmbed μ r (h.linearIsometryEquiv x r)) x := by
+    simpa only [LinearIsometryEquiv.symm_apply_apply] using
+      h.hasSum_linearIsometryEquiv_symm (h.linearIsometryEquiv x)
+  have hS := hs.map S.toLinearMap.toAddMonoidHom S.continuous
+  have hT := hs.map T.toLinearMap.toAddMonoidHom T.continuous
+  calc
+    S x = ∑' r, S (haarFourierEmbed μ r (h.linearIsometryEquiv x r)) := hS.tsum_eq.symm
+    _ = ∑' r, T (haarFourierEmbed μ r (h.linearIsometryEquiv x r)) := tsum_congr (fun r => he r _)
+    _ = T x := hT.tsum_eq
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

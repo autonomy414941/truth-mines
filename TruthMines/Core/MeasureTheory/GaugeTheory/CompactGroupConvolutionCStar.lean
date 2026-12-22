@@ -74,13 +74,9 @@ theorem fourierBlocksRepresentation_apply_row
     fourierBlocksRepresentation μ h A (haarFourierEmbed μ r v) =
       haarFourierEmbed μ r (A r.1 v) := by
   classical
-  have hv : h.linearIsometryEquiv (haarFourierEmbed μ r v) =
-      lp.single 2 r v := by
-    apply h.linearIsometryEquiv.symm.injective
-    rw [LinearIsometryEquiv.symm_apply_apply, h.linearIsometryEquiv_symm_apply_single]
   change h.linearIsometryEquiv.symm (blockOperator (repeatFourierBlocks A)
     (h.linearIsometryEquiv (haarFourierEmbed μ r v))) = _
-  rw [hv, blockOperator_single, h.linearIsometryEquiv_symm_apply_single, repeatFourierBlocks_apply]
+  rw [haarFourierCoordinates_embed μ h, blockOperator_single, h.linearIsometryEquiv_symm_apply_single, repeatFourierBlocks_apply]
 
 @[simp] theorem norm_fourierBlocksRepresentation
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) (A : CompactDualLinf G) :

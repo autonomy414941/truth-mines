@@ -84,6 +84,15 @@ L² vectors. For `R(g)u(x) = u(xg)` the symbol is
 `Aρ(f) = ∫ f(g)ρ(g) dg`, using the representation, not its adjoint.
 Inversion relates this convention to the left regular action.
 
+[`CompactGroupVonNeumann.lean`](CompactGroupVonNeumann.lean) identifies the
+bicommutant of the actual right translations on Haar L² for every compact
+Hausdorff group. Its image consists of all bounded irreducible block
+families, with the same block on each multiplicity row, not just the c₀
+families giving the reduced group C*-algebra. The headline
+`compactHausdorffGroupRightVonNeumann` identifies the Mathlib concrete
+von Neumann algebra, with the very same Fourier representation and its
+operator-norm isometry.
+
 [`CompactGroupConvolutionCompleteness.lean`](CompactGroupConvolutionCompleteness.lean)
 proves that for every compact Hausdorff group, the norm closure of
 these convolution operators is exactly the image of the c₀ direct sum
