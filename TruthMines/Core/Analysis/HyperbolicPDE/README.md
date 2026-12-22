@@ -232,3 +232,55 @@ and the [physical Sobolev jet](CauchySobolevPivot.lean) both use the same
 Compare Lions and Magenes, [*Non-Homogeneous Boundary Value Problems and Applications* I](https://doi.org/10.1007/978-3-642-65161-8),
 Ch. III §8.4, Theorem 8.2 and Lemma 8.3 (fixed inertia). [Gerken and Grützner, Lemma 2.1](https://arxiv.org/abs/1808.00804)
 give weak existence and uniqueness in a varying-inertia framework. This formalizes classical theory; it is not a claim of a new analytic result.
+
+## Spatially rough Euclidean waves
+
+[The physical Cauchy theorem](EuclideanRoughCauchy.lean),
+`EuclideanWave.Rough.roughEuclideanWaveCauchy_holds`, treats
+∂ₜ(ρ ∂ₜu) − div(A∇u) = f on the whole of any finite-dimensional real Euclidean
+space, in an arbitrary orthonormal frame. The fields are complex-valued, with
+the real energy pairing. Both the positive density ρ and the symmetric,
+uniformly elliptic real matrix A may be merely measurable in space. Their entries
+are C¹ on the whole time line ℝ with values in spatial L∞; only on the chosen
+closed slab are symmetry, positive density and uniform ellipticity required.
+For data specified only on that slab, `Medium.exists_of_contDiffOn` constructs
+an admissible medium preserving all coefficient values and their within-slab
+time derivatives, including at both endpoints. Its Banach-valued extension
+clamps the derivative and integrates it, rather than clamping the coefficient.
+Mixed spatial entries are not discarded.
+There is no spatial derivative or pointwise time derivative assumption on either
+coefficient. A′ and ρ′ below are time derivatives in L∞.
+
+For all initial data in Mathlib’s native Bessel H¹ × physical L² and every
+Bochner L²-in-time, L²-in-space force, the bounded linear solution operator
+takes values in the uniform norms of C(H¹) × C(L²). It classifies every original
+variational weak solution, attains both actual initial values, and recovers the
+velocity as the actual L² derivative of displacement (one-sided at the endpoints).
+Writing E = ½∫(ρ |uₜ|² + A∇u · ∇u), its oriented change between **any** two
+slab times equals the time integral of ∫[Re(f · conj(uₜ)) +
+½(A′∇u · ∇u − ρ′ |uₜ|²)], using the real inner product for all gradient factors.
+
+The [Bessel graph equivalence](EuclideanSobolevGraph.lean) identifies the
+actual weak-gradient graph from the earlier Euclidean construction in both
+directions, not just on a smooth core. The coordinate map `besselEnergyGraph b`
+depends only on the basis, not on the medium or the time slab. [Rough forms](EuclideanRoughForms.lean)
+use L∞ × L² multiplication and derive operator ellipticity from the pointwise
+real-matrix inequality. The mixed density and stiffness pairing lemmas feed
+`Medium.weak_momentum`, the same weak PDE with actual spatial integrals and
+separated space/time tests. [Coordinate transport](CauchyCoordinates.lean)
+uses the accepted strong Hilbert-pair Cauchy theorem and the original weak
+kinematic equation rather than assuming differentiability of the solution.
+
+Compare [Gerken–Grützner, Lemma 2.1 and Example 2.4](https://arxiv.org/html/1808.00804v3)
+for weak existence/uniqueness with varying inertia and the scalar bounded-Dirichlet
+example, respectively. [Lions–Magenes I, Ch. III §8.4](https://doi.org/10.1007/978-3-642-65161-8),
+Theorem 8.2 and Lemma 8.3 supply the classical fixed-inertia strong energy
+benchmark. [Gerken, *Dynamic Inverse Problems for Wave Phenomena*, Ch. 3](https://media.suub.uni-bremen.de/bitstream/elib/1689/1/00107730-1.pdf#page=35)
+also explicitly discusses strong continuity in the varying-operator setting.
+Here the previously proved strong Hilbert-pair theorem supplies
+closed-slab regularity, bounded dependence, and the two-coefficient work identity.
+The original weak kinematic equation yields the endpoint velocity statement.
+The spatial graph and the mixed pairings identify all these statements on the
+whole Euclidean space; none of the cited sources is asserted to state this exact
+combination verbatim. This is a concrete linear principal-part theorem, not a
+new analytic result or a quasilinear or nonlinear Einstein theorem.

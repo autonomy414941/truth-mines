@@ -28,16 +28,22 @@ local instance waveFormNorm (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ 
 local instance waveFormSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     NormedSpace ℝ (Form E) := ContinuousLinearMap.toNormedSpace
 
-/-- Pull a form on the genuine gradient space back by the spatial weak gradient. This
-is continuous linear in the coefficient, so time derivatives commute with the pullback. -/
-def gradientPull (D : V →L[ℝ] F) : Form F →L[ℝ] Form V := by
+/-- Continuous dependence of a bilinear coefficient under two different gradient
+readouts. The diagonal recovers the usual pullback and two coordinate projections
+give an off-diagonal entry of an anisotropic coefficient. -/
+def gradientPullTwo (D K : V →L[ℝ] F) : Form F →L[ℝ] Form V := by
   let first : Form F →L[ℝ] (V →L[ℝ] (F →L[ℝ] ℝ)) :=
     (ContinuousLinearMap.compL ℝ V F (F →L[ℝ] ℝ)).flip D
   let pre : (F →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] ℝ) :=
-    (ContinuousLinearMap.compL ℝ V F ℝ).flip D
+    (ContinuousLinearMap.compL ℝ V F ℝ).flip K
   let second : (V →L[ℝ] (F →L[ℝ] ℝ)) →L[ℝ] Form V :=
     (ContinuousLinearMap.compL ℝ V (F →L[ℝ] ℝ) (V →L[ℝ] ℝ)) pre
   exact second.comp first
+
+/-- Pull a form on the genuine gradient space back by the spatial weak gradient. This
+is continuous linear in the coefficient, so time derivatives commute with the pullback. -/
+def gradientPull (D : V →L[ℝ] F) : Form F →L[ℝ] Form V :=
+  gradientPullTwo D D
 
 theorem gradientPull_pair (D : V →L[ℝ] F) (A : Form F) (u v : V) :
     gradientPull D A u v = A (D u) (D v) := rfl
