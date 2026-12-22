@@ -74,6 +74,24 @@ or comparison with scheme or sheaf cohomology.
 Reference: Ribet and Stein, *Lectures on Modular Forms and Hecke
 Operators*, Chapter 13, Theorem 13.3.8.
 
+## Dual lattices and polarization isogenies
+
+`ComplexTori/DualLattice.lean` identifies the dual lattice
+`L̂ = {v | E(v, L) ⊆ ℤ}` of a Riemann form using Mathlib's
+`BilinForm.dualSubmodule`. It proves nondegeneracy of the form,
+`L ⊆ L̂`, the discrete full lattice structure on `L̂`, biduality,
+some nonzero integer multiplier `d` with `d • L̂ ⊆ L`, and
+`L̂ = L` for a principal marking. The proof chooses a Gram determinant
+as the multiplier. The identity on the covering complex vector space
+induces a surjective analytic map of the actual torus quotients
+`V ⧸ L → V ⧸ L̂` with finite kernel.
+
+This is the lattice-level polarization isogeny. Neither identification
+with the conjugate-linear-functional dual torus nor with the Picard
+variety is asserted. See Birkenhake and Lange, *Complex Abelian
+Varieties*, Ch. 2, §4 and Ch. 4, §1 (1st ed.), and
+[Snowden's analytic notes](https://public.websites.umich.edu/asnowden/teaching/2013/679/L03.html).
+
 ## The smooth de Rham complex of a compact torus
 
 `ComplexTori/DeRhamForms.lean` uses the real tangent spaces of the same
