@@ -841,11 +841,23 @@ private lemma pderiv4_wpChristoffel_03 {f w M : Vec4 → ℝ} {V : Set Vec4}
       pderiv4_mul hd_fy hdw 2, pderiv4_mul hdf hd_wy 2, pderiv4_const_mul hdM 2 2]
     ring
 
-private lemma ricci4_wp_03_formula {f w M : Vec4 → ℝ} {V : Set Vec4}
-    (hT : IsWeylPapapetrouTripleOn f w M V) {z : Vec4} (hz : z ∈ V) :
-    ricci4 (weylPapapetrouMetric4 f w M) z 0 3 =
-      (-w z * wpErnstF f w z - (z 1)^2 * (1 - (z 2)^2) * wpErnstW f w z) /
-        (2 * M z * (z 1)^2 * (1 - (z 2)^2)) := by
+/-- In a Weyl–Papapetrou chart, the first cyclic Ricci component alone
+implies the norm Ernst equation. The other cyclic equation is not needed
+when a twist potential is already supplied by its defining differential. -/
+theorem wpErnstF_of_ricci4_00_zero {f w M : Vec4 → ℝ} {V : Set Vec4}
+    (hT : IsWeylPapapetrouTripleOn f w M V) {z : Vec4} (hz : z ∈ V)
+    (h00 : ricci4 (weylPapapetrouMetric4 f w M) z 0 0 = 0) :
+    wpErnstF f w z = 0 := by
+  have hd : 2 * M z * (z 1)^2 * (1 - (z 2)^2) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero (hT.M_ne z hz))
+      (pow_ne_zero 2 (hT.r_ne z hz))) (hT.one_sub_y_sq_ne hz)
+  rw [ricci4_wp_00_formula hT hz] at h00
+  exact (div_eq_zero_iff.mp h00).resolve_right hd
+
+private lemma ricci4_wp_03 {f w M : Vec4 → ℝ} {V : Set Vec4}
+    (hT : IsWeylPapapetrouTripleOn f w M V) {z : Vec4} (hz : z ∈ V)
+    (hEf : wpErnstF f w z = 0) (hEw : wpErnstW f w z = 0) :
+    ricci4 (weylPapapetrouMetric4 f w M) z 0 3 = 0 := by
   rcases ricci4_wp_decomp_and_trace hT hz with ⟨hric_decomp, _, _, htr_m0, _, _, _, _, _⟩
   rcases pderiv4_wpChristoffel_03 hT hz with ⟨hp1_G1_03, hp2_G2_03⟩
   have hr : z 1 ≠ 0 := hT.r_ne z hz
@@ -863,30 +875,7 @@ private lemma ricci4_wp_03_formula {f w M : Vec4 → ℝ} {V : Set Vec4}
     simp only [Fin.sum_univ_four]
     simp only [wpChristoffel, wpChristoffelVal, wpErnstF, wpErnstW]
     field_simp [hr, hy, hfz, hMz]; ring
-  exact heq
-
-private lemma ricci4_wp_03 {f w M : Vec4 → ℝ} {V : Set Vec4}
-    (hT : IsWeylPapapetrouTripleOn f w M V) {z : Vec4} (hz : z ∈ V)
-    (hEf : wpErnstF f w z = 0) (hEw : wpErnstW f w z = 0) :
-    ricci4 (weylPapapetrouMetric4 f w M) z 0 3 = 0 := by
-  rw [ricci4_wp_03_formula hT hz, hEf, hEw]; simp
-
-/-- The two Ernst residuals are forced by the corresponding Weyl–Papapetrou
-Ricci components. This reuses the exact component formulas of the reduction. -/
-theorem wpErnst_residuals_of_ricci4_zero {f w M : Vec4 → ℝ} {V : Set Vec4}
-    (hT : IsWeylPapapetrouTripleOn f w M V) {z : Vec4} (hz : z ∈ V)
-    (h00 : ricci4 (weylPapapetrouMetric4 f w M) z 0 0 = 0)
-    (h03 : ricci4 (weylPapapetrouMetric4 f w M) z 0 3 = 0) :
-    wpErnstF f w z = 0 ∧ wpErnstW f w z = 0 := by
-  have hr := pow_ne_zero 2 (hT.r_ne z hz)
-  have hy := hT.one_sub_y_sq_ne hz
-  have hd : 2 * M z * (z 1)^2 * (1 - (z 2)^2) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero (hT.M_ne z hz)) hr) hy
-  rw [ricci4_wp_00_formula hT hz] at h00
-  have hF := (div_eq_zero_iff.mp h00).resolve_right hd
-  rw [ricci4_wp_03_formula hT hz, hF, mul_zero, zero_sub] at h03
-  have hW := (div_eq_zero_iff.mp h03).resolve_right hd
-  exact ⟨hF, (mul_eq_zero.mp (neg_eq_zero.mp hW)).resolve_left (mul_ne_zero hr hy)⟩
+  rw [heq, hEf, hEw]; simp
 
 private lemma ricci4_wp_30 {f w M : Vec4 → ℝ} {V : Set Vec4}
     (hT : IsWeylPapapetrouTripleOn f w M V) {z : Vec4} (hz : z ∈ V)

@@ -32,11 +32,13 @@ noncomputable section
 @[expose] public def meridionalWeight (i : Fin 2) (z : Vec4) : ℝ :=
   if i = 0 then (z 1)^2 else 1 - (z 2)^2
 
-/-- In the axial chart, `g(∂₀, ∂₀)=-f` and the actual twist differential
-is `f² *dw / ρ` in the meridional metric with its chosen orientation.
-The displayed two component equations use the original `(r,y)` derivatives. -/
-@[expose] public def IsAxialTwistOn (f w u : Vec4 → ℝ) (U : Set Vec4) : Prop :=
-  ∀ z ∈ U, pderiv4 1 u z = -(f z)^2 * pderiv4 2 w z / (z 1)^2 ∧
+/-- An orbit-space axial twist in the convention `g(∂₀, ∂₀)=-f`. It is
+independent of both cyclic coordinates, just as the metric fields are.
+Its meridional differential is `f² *dw / ρ` in the chosen orientation,
+written in the original `(r,y)` coordinates. -/
+public structure IsAxialTwistOn (f w u : Vec4 → ℝ) (U : Set Vec4) : Prop where
+  indep_u : ∀ z₁ z₂ : Vec4, z₁ 1 = z₂ 1 → z₁ 2 = z₂ 2 → u z₁ = u z₂
+  meridional : ∀ z ∈ U, pderiv4 1 u z = -(f z)^2 * pderiv4 2 w z / (z 1)^2 ∧
     pderiv4 2 u z = (f z)^2 * pderiv4 1 w z / (1 - (z 2)^2)
 
 private theorem div_ry (J : Fin 2 → Vec4 → ℝ) (z : Vec4) :
@@ -77,7 +79,7 @@ private theorem normResidual_eq_wp {f w M u : Vec4 → ℝ} {U : Set Vec4}
   have hf : ContDiffAt ℝ 2 f z := ((hT.smooth_f.contDiffAt (hT.isOpen_V.mem_nhds hz)).of_le (by simp))
   have hr := hT.r_ne z hz
   have hy := hT.one_sub_y_sq_ne hz
-  rcases ht z hz with ⟨htu_r, htu_y⟩
+  rcases ht.meridional z hz with ⟨htu_r, htu_y⟩
   rw [normResidual, laplace_ry (fun y => -f y) hf.neg]
   simp only [Fin.sum_univ_two, meridionalWeight, meridionalDirection, directional,
     pderiv4, Fin.isValue, Fin.reduceEq, ↓reduceIte]
@@ -104,13 +106,13 @@ private theorem twistResidual_zero {f w M u : Vec4 → ℝ} {U : Set Vec4}
     pderiv4 2 (fun y => (1 - (y 2)^2) * (pderiv4 2 u y / (-f y)^2)) z = 0
   have hR : (fun y => (y 1)^2 * (pderiv4 1 u y / (-f y)^2)) =ᶠ[𝓝 z] (fun y => -pderiv4 2 w y) := by
     filter_upwards [hT.isOpen_V.mem_nhds hz] with y hy
-    rw [(ht y hy).1]
+    rw [(ht.meridional y hy).1]
     have hf := hT.f_ne y hy
     have hr := hT.r_ne y hy
     field_simp
   have hY : (fun y => (1 - (y 2)^2) * (pderiv4 2 u y / (-f y)^2)) =ᶠ[𝓝 z] pderiv4 1 w := by
     filter_upwards [hT.isOpen_V.mem_nhds hz] with y hy
-    rw [(ht y hy).2]
+    rw [(ht.meridional y hy).2]
     have hf := hT.f_ne y hy
     have hs := hT.one_sub_y_sq_ne hy
     field_simp
@@ -140,15 +142,17 @@ public theorem current_conservation_of_ricci4_zero {f w M u : Vec4 → ℝ} {U :
   apply (current_conservation_iff meridionalDirection meridionalWeight hT.isOpen_V
     (fun y => -f y) u hhF hu hpos (meridionalWeight_differentiableOn U) hz).2
   constructor
-  · rw [normResidual_eq_wp hT ht hz, (wpErnst_residuals_of_ricci4_zero hT hz (hRic 0 0) (hRic 0 3)).1, zero_div]
+  · rw [normResidual_eq_wp hT ht hz, wpErnstF_of_ricci4_00_zero hT hz (hRic 0 0), zero_div]
   · exact twistResidual_zero hT ht hz
 
 /-- An actual smooth vacuum Weyl chart in axial-first convention,
-together with its smooth axial twist. The assumptions are metric
-regularity, Ricci flatness and the differential definition of twist. -/
+together with its smooth orbit-space twist. Positive meridional factor
+and the indefinite cyclic block give Lorentzian signature with one
+negative direction. No restriction is placed on the stationary norm. -/
 public structure VacuumAxialChartOn (f w M u : Vec4 → ℝ) (U : Set Vec4) : Prop where
   weyl : IsWeylPapapetrouTripleOn f w M U
   axialNorm_pos : ∀ y ∈ U, 0 < -f y
+  meridionalFactor_pos : ∀ y ∈ U, 0 < M y / f y
   twist_smooth : ContDiffOn ℝ 2 u U
   twist : IsAxialTwistOn f w u U
   vacuum : ∀ y ∈ U, ∀ i j, ricci4 (weylPapapetrouMetric4 f w M) y i j = 0
@@ -165,9 +169,10 @@ public theorem VacuumAxialChartOn.of_intrinsic_chart {N : Type*}
     (hT : IsWeylPapapetrouTripleOn f w M U)
     (hrep : ∀ z ∈ U, metricInChart4 g c z = weylPapapetrouMetric4 f w M z)
     (hv : ∀ p ∈ c.source, c p ∈ U → ricciTensor D (ManifoldCurvature.leviCivita_contMDiffOn g D hg ht) ht p = 0)
-    (hpos : ∀ z ∈ U, 0 < -f z) (hu : ContDiffOn ℝ 2 u U) (hTw : IsAxialTwistOn f w u U) :
+    (hpos : ∀ z ∈ U, 0 < -f z) (hmer : ∀ z ∈ U, 0 < M z / f z)
+    (hu : ContDiffOn ℝ 2 u U) (hTw : IsAxialTwistOn f w u U) :
     VacuumAxialChartOn f w M u U := by
-  refine ⟨hT, hpos, hu, hTw, ?_⟩
+  refine ⟨hT, hpos, hmer, hu, hTw, ?_⟩
   intro z hz
   let p := c.symm z
   have hp : p ∈ c.source := c.map_target (hU hz)
