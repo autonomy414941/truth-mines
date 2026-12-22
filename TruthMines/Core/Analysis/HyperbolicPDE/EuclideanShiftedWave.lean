@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.EuclideanRoughCauchy
-public import TruthMines.Core.Analysis.HyperbolicPDE.ShiftedWaveExistence
 
 /-!
 # Finite-energy waves with a genuine mixed spacetime principal coefficient

@@ -194,4 +194,37 @@ theorem weak_iff_physical_primitives (M : Medium E n s t) (e : Fin n → E) (st 
   refine Iff.trans ?_ eq
   unfold IsWeak PhysicalTests
   simp only [momentum,fluxPair,continuousLinearMapOfBilin_apply]
+
+set_option maxHeartbeats 750000 in
+/-- At zero shift the original mixed formulation classifies precisely the base
+energy solutions. The primitive of the displacement and the base scalar
+terminal tests are equivalent; this does not assume strong time traces. -/
+theorem zero_shift_weak_iff (M : Medium E n s t) (e : Fin n → E) (st : s≤t)
+    (hσ : ∀ r, M.sigma r=0) (u₀ : energyDomain e) (w₀ : Pivot E)
+    (f : TimeL2 (Pivot E) s t) (u : TimeL2 (energyDomain e) s t) (w : TimeL2 (Pivot E) s t) :
+    IsWeak M e u₀ w₀ f u w ↔ IsEnergySolution (M.toMedium.forms e) u₀ w₀ f u w := by
+  have c0 (r : ℝ) : cross e (M.sigma r)=0 := by simp [hσ,cross]
+  have mom (r : ℝ) (u' : energyDomain e) (w' z : Pivot E) :
+      inner ℝ (momentum M e r u' w') z=(M.toMedium.forms e).mass r w' z := by
+    simp only [momentum,c0,zero_apply,add_zero]
+    rfl
+  have fl (r : ℝ) (u' q : energyDomain e) (w':Pivot E) :
+      fluxPair M e r u' w' q=(M.toMedium.forms e).stiffness r u' q := by simp [fluxPair,c0]
+  constructor
+  · rintro ⟨kin,bal⟩
+    refine ⟨?_,fun φ dφ ht => by simpa only [mom,fl] using bal φ dφ ht⟩
+    intro η z cη ht
+    let φ := fun r => η r • z
+    have cφ : ContDiff ℝ 1 φ := cη.smul contDiff_const
+    have dφ (r : ℝ) : deriv φ r=deriv η r • z :=
+      ((((contDiff_one_iff_deriv.mp cη).1 r).hasDerivAt).smul_const z).deriv
+    have ip := (value e).integrable_comp ((Lp.memLp u).integrable (by norm_num))
+    have iw := (Lp.memLp w).integrable (by norm_num : (1:ENNReal)≤2)
+    have eq := (terminal_tests_iff_primitive st ip iw).mpr kin φ cφ (by simp [φ,ht])
+    have p := integrable_inner_slab_test ip (contDiff_one_iff_deriv.mp cφ).2
+    have q := integrable_inner_slab_test iw cφ.continuous
+    simpa only [Function.comp_def,dφ,φ,real_inner_smul_right] using And.intro p (And.intro q eq)
+  · intro old
+    exact ⟨pivot_primitive_from_solution st old,fun φ dφ ht => by simpa only [mom,fl] using old.2 φ dφ ht⟩
+
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational.EuclideanWave.Shifted

@@ -40,13 +40,11 @@ omit [CompleteSpace X] in
 private theorem integrable_op_pair (D : ℝ → X →L[ℝ] X) (K : ℝ≥0)
     (md : AEStronglyMeasurable D) (bd : ∀ᵐ r : ℝ, ‖D r‖ ≤ (K:ℝ)) (x y : GlobalL2 X) :
     Integrable (fun r : ℝ => inner ℝ (D r (x r)) (y r)) := by
-  have ax : AEStronglyMeasurable (fun r => D r (x r)) :=
-    (continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable (md.prodMk (Lp.memLp x).aestronglyMeasurable)
-  have mx := MemLp.of_le_mul (c:=(K:ℝ)) (Lp.memLp x) ax (bd.mono (fun r hr =>
-    ((D r).le_opNorm (x r)).trans (mul_le_mul_of_nonneg_right hr (norm_nonneg _))))
-  have eq := mx.coeFn_toLp
-  refine (L2.integrable_inner (𝕜:=ℝ) (mx.toLp _) y).congr ?_
-  filter_upwards [eq] with r hr; rw [hr]
+  let a := (memLp_top_of_bound md (K:ℝ) bd).toLp D
+  let z := (ContinuousLinearMap.id ℝ (X→L[ℝ]X)).holderL volume ⊤ 2 2 a x
+  refine (L2.integrable_inner (𝕜:=ℝ) z y).congr ?_
+  filter_upwards [holder_action_ae D md bd x] with r hr
+  exact congrArg (fun w : X => inner ℝ w (y r)) hr
 
 omit [CompleteSpace X] in
 private theorem signed_split (D : ℝ → X →L[ℝ] X) (K : ℝ≥0)
@@ -57,6 +55,7 @@ private theorem signed_split (D : ℝ → X →L[ℝ] X) (K : ℝ≥0)
   rw [intervalIntegral.integral_sub ((L2.integrable_inner (𝕜:=ℝ) y x).const_mul (2:ℝ)).intervalIntegrable
     (integrable_op_pair D K md bd x x).intervalIntegrable,intervalIntegral.integral_const_mul]
 
+omit [CompleteSpace X] in
 /-- The signed work functional is continuous for independent L² state and load
 sequences on every ordered interval, including the coefficient-work term. -/
 private theorem signed_limit {ι : Type*} {l : Filter ι} (D : ℝ → X →L[ℝ] X) (K : ℝ≥0)

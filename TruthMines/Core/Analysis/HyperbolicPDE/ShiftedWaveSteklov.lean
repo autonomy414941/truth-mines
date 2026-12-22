@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongDuality
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyMomentum
+public import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
@@ -96,25 +97,37 @@ end TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave.Steklov
 
 namespace TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave.Steklov
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
-private def mult (A : ℝ → X →L[ℝ] X) {K : ℝ} (mA : AEStronglyMeasurable A) (bA : ∀ᵐ r : ℝ, ‖A r‖ ≤ K)
-    (z : GlobalL2 X) : GlobalL2 X :=
-  (MemLp.of_le_mul (c:=K) (Lp.memLp z)
-    ((continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable (mA.prodMk (Lp.memLp z).aestronglyMeasurable))
-    (bA.mono fun r hr => ((A r).le_opNorm (z r)).trans (mul_le_mul_of_nonneg_right hr (norm_nonneg _)))).toLp
-    (fun r => A r (z r))
+/-- Local notation for Mathlib's Hölder action after packaging a raw coefficient
+as an essential-supremum class. All linearity and continuity are Mathlib's. -/
+private abbrev mult (A : ℝ → X →L[ℝ] X) {K : ℝ} (mA : AEStronglyMeasurable A)
+    (bA : ∀ᵐ r : ℝ, ‖A r‖ ≤ K) : GlobalL2 X →L[ℝ] GlobalL2 X :=
+  (ContinuousLinearMap.id ℝ (X →L[ℝ] X)).holderL volume ⊤ 2 2 ((memLp_top_of_bound mA K bA).toLp A)
+
 omit [CompleteSpace X] in
-private theorem mult_ae (A : ℝ → X →L[ℝ] X) {K : ℝ} (mA : AEStronglyMeasurable A) (bA : ∀ᵐ r : ℝ, ‖A r‖ ≤ K)
-    (z : GlobalL2 X) : ⇑(mult A mA bA z) =ᵐ[volume] (fun r => A r (z r)) := MemLp.coeFn_toLp _
+/-- Representative adapter for the standard Hölder map and an actual time field. -/
+theorem holder_action_ae (A : ℝ → X →L[ℝ] X) {K : ℝ} (mA : AEStronglyMeasurable A)
+    (bA : ∀ᵐ r : ℝ, ‖A r‖ ≤ K) (z : GlobalL2 X) :
+    ⇑((ContinuousLinearMap.id ℝ (X→L[ℝ]X)).holderL volume ⊤ 2 2
+      ((memLp_top_of_bound mA K bA).toLp A) z) =ᵐ[volume] (fun r => A r (z r)) := by
+  let a := (memLp_top_of_bound mA K bA).toLp A
+  filter_upwards [(ContinuousLinearMap.id ℝ (X→L[ℝ]X)).coeFn_holder (r:=2) a z,
+    (memLp_top_of_bound mA K bA).coeFn_toLp] with r hz ha
+  exact hz.trans (congrArg (fun L : X→L[ℝ]X => L (z r)) ha)
+
 omit [CompleteSpace X] in
-private theorem mult_lip (A : ℝ → X →L[ℝ] X) {K : ℝ} (mA : AEStronglyMeasurable A) (bA : ∀ᵐ r : ℝ, ‖A r‖ ≤ K)
-    (z y : GlobalL2 X) : ‖mult A mA bA z - mult A mA bA y‖ ≤ K * ‖z-y‖ := by
-  apply Lp.norm_le_mul_norm_of_ae_le_mul
-  filter_upwards [Lp.coeFn_sub (mult A mA bA z) (mult A mA bA y),mult_ae A mA bA z,
-    mult_ae A mA bA y,Lp.coeFn_sub z y,bA] with r hd hz hy he hk
-  change (mult A mA bA z-mult A mA bA y) r = mult A mA bA z r - mult A mA bA y r at hd
-  change (z-y) r = z r - y r at he
-  rw [hd,hz,hy,he,← map_sub]
-  exact ((A r).le_opNorm _).trans (mul_le_mul_of_nonneg_right hk (norm_nonneg _))
+private theorem holder_action_norm (A : ℝ → X →L[ℝ] X) {K : ℝ} (hK : 0≤K)
+    (mA : AEStronglyMeasurable A) (bA : ∀ᵐ r : ℝ, ‖A r‖ ≤ K) : ‖mult A mA bA‖≤K := by
+  let a := (memLp_top_of_bound mA K bA).toLp A
+  let B := ContinuousLinearMap.id ℝ (X→L[ℝ]X)
+  have ha : ‖a‖≤K := by
+    rw [Lp.norm_toLp,eLpNorm_exponent_top mA]
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top (eLpNormEssSup_le_of_ae_bound bA)).trans_eq
+      (ENNReal.toReal_ofReal hK)
+  apply (mult A mA bA).opNorm_le_bound hK
+  intro z
+  have upper : ‖B‖*‖a‖≤K :=
+    (mul_le_mul ContinuousLinearMap.norm_id_le ha (norm_nonneg _) zero_le_one).trans_eq (one_mul K)
+  exact (B.norm_holder_apply_apply_le (r:=2) a z).trans (mul_le_mul_of_nonneg_right upper (norm_nonneg z))
 
 omit [CompleteSpace X] in
 private theorem mult_zero_limit {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
@@ -127,9 +140,8 @@ private theorem mult_zero_limit {ι : Type*} {l : Filter ι} [l.IsCountablyGener
   have integ : Integrable (fun r : ℝ => K^2 * ‖z r‖^2) := (Lp.memLp z).norm.integrable_sq.const_mul _
   have ev : ∀ i, AEStronglyMeasurable (f i) := by
     intro i
-    have hh : AEStronglyMeasurable (fun r => A i r (z r)) :=
-      (continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable ((mA i).prodMk (Lp.memLp z).aestronglyMeasurable)
-    exact hh.norm.pow 2
+    exact ((ContinuousLinearMap.id ℝ (X→L[ℝ]X)).memLp_of_bilin 2
+      (memLp_top_of_bound (mA i) K (bA i)) (Lp.memLp z)).aestronglyMeasurable.norm.pow 2
   have dt : Tendsto (fun i => ∫ r : ℝ, f i r) l (𝓝 (∫ _ : ℝ, (0:ℝ))) := by
     apply MeasureTheory.tendsto_integral_filter_of_dominated_convergence (fun r : ℝ => K^2 * ‖z r‖^2)
     · exact .of_forall ev
@@ -148,7 +160,7 @@ private theorem mult_zero_limit {ι : Type*} {l : Filter ι} [l.IsCountablyGener
   have sq (i : ι) : ‖Y i‖^2 = ∫ r : ℝ, f i r := by
     rw [←real_inner_self_eq_norm_sq,L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [mult_ae (A i) (mA i) (bA i) z] with r hr
+    filter_upwards [holder_action_ae (A i) (mA i) (bA i) z] with r hr
     change inner ℝ (mult (A i) (mA i) (bA i) z r) (mult (A i) (mA i) (bA i) z r) = _
     rw [hr,real_inner_self_eq_norm_sq]
   have sq0 : Tendsto (fun i => ‖Y i‖^2) l (𝓝 0) := by simpa only [sq,integral_zero] using dt
@@ -200,29 +212,30 @@ theorem material_steklov_commutator (B D : ℝ → X →L[ℝ] X) (K : ℝ≥0) 
   let M := mult D mD bD
   let P (h : ℝ) := mult (Q h) (mq h).aestronglyMeasurable (.of_forall (qbd h))
   have dm : Tendsto (fun h => M (meanL2 z h)-M z) (𝓝[≠] 0) (𝓝 0) := by
-    apply tendsto_zero_iff_norm_tendsto_zero.mpr
-    refine squeeze_zero (fun h => norm_nonneg _) (fun h => mult_lip D mD bD _ _) ?_
-    simpa only [sub_self,norm_zero,mul_zero] using (tendsto_const_nhds (x:=(K:ℝ))).mul
-      (((meanL2_tendsto z).sub (tendsto_const_nhds (x:=z))).norm)
+    simpa only [Function.comp_def,sub_self] using ((M.continuous.tendsto z).comp (meanL2_tendsto z)).sub (tendsto_const_nhds (x:=M z))
   have dq : Tendsto (fun h => P h (zT h)-P h z) (𝓝[≠] 0) (𝓝 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
-    refine squeeze_zero (fun h => norm_nonneg _) (fun h => mult_lip (Q h) _ (.of_forall (qbd h)) _ _) ?_
+    have est (h : ℝ) : ‖P h (zT h)-P h z‖ ≤ (K:ℝ)*‖zT h-z‖ := by
+      rw [←map_sub]
+      exact ((P h).le_opNorm _).trans (mul_le_mul_of_nonneg_right
+        (holder_action_norm (Q h) K.2 (mq h).aestronglyMeasurable (.of_forall (qbd h))) (norm_nonneg _))
+    refine squeeze_zero (fun h => norm_nonneg _) est ?_
     simpa only [sub_self,norm_zero,mul_zero] using (tendsto_const_nhds (x:=(K:ℝ))).mul
       ((hT.sub (tendsto_const_nhds (x:=z))).norm)
   let E (h : ℝ) := M (meanL2 z h)-P h (zT h)
   refine ⟨E,?_,?_⟩
   · intro h
-    filter_upwards [Lp.coeFn_sub (M (meanL2 z h)) (P h (zT h)),mult_ae D mD bD (meanL2 z h),
-      mult_ae (Q h) (mq h).aestronglyMeasurable (.of_forall (qbd h)) (zT h),
+    filter_upwards [Lp.coeFn_sub (M (meanL2 z h)) (P h (zT h)),holder_action_ae D mD bD (meanL2 z h),
+      holder_action_ae (Q h) (mq h).aestronglyMeasurable (.of_forall (qbd h)) (zT h),
       meanL2_ae z h,Lp.coeFn_compMeasurePreserving z (measurePreserving_add_right volume h)] with r h0 h1 h2 h3 h4
     change E h r = M (meanL2 z h) r - P h (zT h) r at h0
     change zT h r = z (r+h) at h4
     rw [h0,h1,h2,h3,h4]
   · have eq (h : ℝ) : M z - P h z = mult (A h) (mA h) (bA h) z := by
       apply Lp.ext
-      filter_upwards [Lp.coeFn_sub (M z) (P h z),mult_ae D mD bD z,
-        mult_ae (Q h) (mq h).aestronglyMeasurable (.of_forall (qbd h)) z,
-        mult_ae (A h) (mA h) (bA h) z] with r h0 h1 h2 h3
+      filter_upwards [Lp.coeFn_sub (M z) (P h z),holder_action_ae D mD bD z,
+        holder_action_ae (Q h) (mq h).aestronglyMeasurable (.of_forall (qbd h)) z,
+        holder_action_ae (A h) (mA h) (bA h) z] with r h0 h1 h2 h3
       change (M z-P h z) r = M z r-P h z r at h0
       rw [h0,h1,h2,h3]; rfl
     have limM := mult_zero_limit A mA bA limA z
@@ -285,15 +298,13 @@ theorem interval_inner_tendsto {ι : Type*} {l : Filter ι} (A : ℝ → X →L[
   have pb : ∀ᵐ r : ℝ, ‖P r‖ ≤ (K:ℝ) := ba.mono fun r hr => by
     by_cases mem : r∈Ioc a b <;> simp [P,mem,hr]
   let L := mult P pm pb
-  have cb : LipschitzWith K L := LipschitzWith.of_dist_le_mul fun x y => by
-    simpa only [dist_eq_norm] using mult_lip P pm pb x y
   have idn (x y : GlobalL2 X) : inner ℝ (L x) y = ∫ r in a..b, inner ℝ (A r (x r)) (y r) := by
     rw [L2.inner_def,intervalIntegral.integral_of_le ab,←integral_indicator measurableSet_Ioc]
     apply integral_congr_ae
-    filter_upwards [mult_ae P pm pb x] with r hr
+    filter_upwards [holder_action_ae P pm pb x] with r hr
     change inner ℝ (L x r) (y r) = _
     rw [show L x r = P r (x r) from hr]
     by_cases mem : r∈Ioc a b <;> simp [P,mem]
-  simpa only [←idn,Function.comp_def] using ((cb.continuous.continuousAt.tendsto.comp hu).inner hv)
+  simpa only [←idn,Function.comp_def] using ((L.continuous.continuousAt.tendsto.comp hu).inner hv)
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave.Steklov
