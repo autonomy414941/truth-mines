@@ -364,7 +364,7 @@ noncomputable def wilsonRectBlockPlacedConfig {N : ℕ} {L M k : Fin 4 → ℕ}
     WilsonClosedBlockConfig N L k :=
   fun e => wilsonBlockMoveOn hL Finset.univ s U e.1
 
-private theorem continuous_wilsonRectBlockPlacedConfig {N : ℕ} {L M k : Fin 4 → ℕ}
+theorem continuous_wilsonRectBlockPlacedConfig {N : ℕ} {L M k : Fin 4 → ℕ}
     (hL : ∀ i, L i = 2 * (M i * k i)) (s : WilsonBlockIndex M) :
     Continuous (wilsonRectBlockPlacedConfig (N := N) hL s) := by
   apply continuous_pi
