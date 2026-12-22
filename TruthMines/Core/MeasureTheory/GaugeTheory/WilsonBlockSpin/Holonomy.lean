@@ -1,15 +1,12 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
-public import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # Discrete non-Abelian Stokes for the native Wilson torus
 
 A rectangular lattice holonomy is the ordered product of the
 elementary plaquette occurrences conjugated back to a common base point.
-The existing Hilbert–Schmidt list-product estimate bounds its exact
-Wilson defect by area times the sum of the elementary defects.
 -/
 
 @[expose] public section
@@ -201,40 +198,6 @@ private theorem prod_rectanglePlaquetteFactors {N : ℕ} {L : Fin 4 → ℕ}
       prod_eval_prefixPlaquetteFactor, prod_stripPlaquetteFactors, ih]
     rw [rectangleHolonomy_split_width U x μ ν a 1 b]
 
-private theorem stripPlaquetteFactors_length {N : ℕ} {L : Fin 4 → ℕ}
-    (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (b : ℕ) :
-    (stripPlaquetteFactors U x h b).length = b := by
-  induction b with
-  | zero => rfl
-  | succ b ih => simp [stripPlaquetteFactors, ih]
-
-private theorem rectanglePlaquetteFactors_length {N : ℕ} {L : Fin 4 → ℕ}
-    (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (a b : ℕ) :
-    (rectanglePlaquetteFactors U x h b a).length = a*b := by
-  induction a with
-  | zero => simp [rectanglePlaquetteFactors]
-  | succ a ih => simp [rectanglePlaquetteFactors, stripPlaquetteFactors_length, ih, Nat.succ_mul, add_comm]
-
-private theorem stripPlaquetteFactors_sum {N : ℕ} {L : Fin 4 → ℕ}
-    (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (b : ℕ)
-    (w : Plaquette4D L → ℝ) :
-    ((stripPlaquetteFactors U x h b).map (fun f => w f.2)).sum =
-      ∑ j ∈ Finset.range b, w ⟨(shiftSiteN x ν j,μ,ν),h⟩ := by
-  induction b with
-  | zero => simp [stripPlaquetteFactors]
-  | succ b ih => simp [stripPlaquetteFactors, ih, Finset.sum_range_succ]
-
-private theorem rectanglePlaquetteFactors_sum {N : ℕ} {L : Fin 4 → ℕ}
-    (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (a b : ℕ)
-    (w : Plaquette4D L → ℝ) :
-    ((rectanglePlaquetteFactors U x h b a).map (fun f => w f.2)).sum =
-      ∑ i ∈ Finset.range a, ∑ j ∈ Finset.range b, w ⟨(shiftSiteN (shiftSiteN x μ i) ν j,μ,ν),h⟩ := by
-  induction a with
-  | zero => simp [rectanglePlaquetteFactors]
-  | succ a ih =>
-    simp [rectanglePlaquetteFactors, List.map_map, Function.comp_def, prefixPlaquetteFactor,
-      stripPlaquetteFactors_sum, ih, Finset.sum_range_succ, add_comm]
-
 private theorem stripPlaquetteFactors_eq_range {N : ℕ} {L : Fin 4 → ℕ}
     (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (b : ℕ) :
     stripPlaquetteFactors U x h b =
@@ -275,76 +238,6 @@ theorem rectangleHolonomy_eq_ordered_surface_product {N : ℕ} {L : Fin 4 → �
   rw [rectanglePlaquetteFactors_eq_range, List.map_flatMap] at hp
   simpa only [List.map_map, Function.comp_def, evalPlaquetteFactor] using hp.symm
 
-/-- Normalized Wilson defect of a special-unitary holonomy. -/
-def holonomyWilsonDefect {N : ℕ} (W : SUN N) : ℝ :=
-  1 - W.1.trace.re / (N : ℝ)
-
-private theorem hsNormSq_one_sub_eq_WilsonDefect {N : ℕ} (hN : 0 < N) (W : SUN N) :
-    TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - W.1) =
-      (2 * (N : ℝ)) * holonomyWilsonDefect W := by
-  rw [show (1 : Matrix (Fin N) (Fin N) ℂ) - W.1 = -(W.1-1) by abel,
-    TruthMines.Core.hsNormSq_neg, TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
-      (Matrix.mem_specialUnitaryGroup_iff.mp W.2).1]
-  have hn : (0 : ℝ) < N := by exact_mod_cast hN
-  unfold holonomyWilsonDefect
-  field_simp
-
-private theorem holonomyWilsonDefect_evalPlaquetteFactor {N : ℕ} {L : Fin 4 → ℕ}
-    (U : GaugeConfig N L) (F : PlaquetteFactor N L) :
-    holonomyWilsonDefect (evalPlaquetteFactor U F) =
-      holonomyWilsonDefect (plaquetteHolonomy U F.2) := by
-  have ht : (evalPlaquetteFactor U F).1.trace = (plaquetteHolonomy U F.2).1.trace := by
-    change (F.1.1 * (plaquetteHolonomy U F.2).1 * (F.1⁻¹).1).trace = _
-    rw [Matrix.trace_mul_cycle]
-    have h : (F.1⁻¹).1 * F.1.1 = 1 := by
-      change (F.1⁻¹ * F.1).1 = 1
-      simp
-    rw [h, Matrix.one_mul]
-  simp [holonomyWilsonDefect, ht]
-
-/-- Discrete non-Abelian Stokes energy bound for a native Wilson rectangle.
-The factor (a b) is the number of fine plaquette occurrences. -/
-theorem rectangleHolonomy_WilsonDefect_le {N : ℕ} {L : Fin 4 → ℕ} (hN : 0 < N)
-    (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (a b : ℕ) :
-    holonomyWilsonDefect (rectangleHolonomy U x μ ν a b) ≤
-      ((a*b : ℕ) : ℝ) * ∑ i ∈ Finset.range a, ∑ j ∈ Finset.range b,
-        holonomyWilsonDefect (plaquetteHolonomy U ⟨(shiftSiteN (shiftSiteN x μ i) ν j,μ,ν),h⟩) := by
-  let F := rectanglePlaquetteFactors U x h b a
-  let W : List (Matrix (Fin N) (Fin N) ℂ) :=
-    F.map (fun F => (evalPlaquetteFactor U F).1)
-  have hcoe (l : List (SUN N)) : (l.prod : SUN N).1 =
-      (l.map fun A : SUN N => A.1).prod := by
-    induction l with
-    | nil => rfl
-    | cons A l ih =>
-      simp only [List.prod_cons, List.map_cons]
-      rw [← ih]
-      rfl
-  have hRect : W.prod = (rectangleHolonomy U x μ ν a b).1 := by
-    have hmap : W = (F.map (evalPlaquetteFactor U)).map fun A : SUN N => A.1 := by
-      simp [W, List.map_map, Function.comp_def]
-    rw [hmap, ← hcoe, show F = rectanglePlaquetteFactors U x h b a from rfl,
-      prod_rectanglePlaquetteFactors]
-  have hUnit (A : Matrix (Fin N) (Fin N) ℂ) (hA : A ∈ W) :
-      A ∈ Matrix.unitaryGroup (Fin N) ℂ := by
-    obtain ⟨f, _, rfl⟩ := List.mem_map.mp hA
-    exact (Matrix.mem_specialUnitaryGroup_iff.mp (evalPlaquetteFactor U f).2).1
-  have hf := TruthMines.Core.unitary_hsNormSq_one_sub_listProd_le W hUnit
-  rw [hRect, hsNormSq_one_sub_eq_WilsonDefect hN] at hf
-  have hlen : W.length = a*b := by
-    simpa only [W, F, List.length_map] using rectanglePlaquetteFactors_length U x h a b
-  have hsum : (W.map fun A => TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - A)).sum =
-      (2 * (N : ℝ)) * ∑ i ∈ Finset.range a, ∑ j ∈ Finset.range b,
-        holonomyWilsonDefect (plaquetteHolonomy U ⟨(shiftSiteN (shiftSiteN x μ i) ν j,μ,ν),h⟩) := by
-    simp only [W, List.map_map, Function.comp_def, hsNormSq_one_sub_eq_WilsonDefect hN,
-      holonomyWilsonDefect_evalPlaquetteFactor]
-    rw [List.sum_map_mul_left, show F = rectanglePlaquetteFactors U x h b a from rfl,
-      rectanglePlaquetteFactors_sum U x h a b (fun p => holonomyWilsonDefect (plaquetteHolonomy U p))]
-  rw [hlen, hsum] at hf
-  have hn : 0 < 2 * (N : ℝ) := by exact_mod_cast (show 0 < 2*N by omega)
-  apply (le_of_mul_le_mul_left ?_ hn)
-  convert hf using 1
-  ring
 
 end
 

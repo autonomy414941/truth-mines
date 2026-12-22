@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.BlockedLaw
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.MeasureTheory.Constructions.Projective
 import Mathlib.MeasureTheory.Measure.Portmanteau
@@ -273,7 +274,7 @@ private theorem finiteField_projection_eq_of_consistent {N b : ℕ} [NeZero b]
         (fun F => straightBlockFiniteFields N b L n F j) ∘ straightBlockConfig b 0 from rfl,
         ← probability_map_comp _ hf hg, hP n, ih hle]
 
-/-- The Ashtekar–Lewandowski projective probability theorem for the
+/-- The Ashtekar–Lewandowski projective probability theorem specialized to the
 actual four-torus lattice holonomy projections: consistent Borel
 cylinder laws determine exactly one coherent gauge-field law. -/
 theorem existsUnique_straightBlockHistory_probability {N b : ℕ} [NeZero b]

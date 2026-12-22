@@ -1,16 +1,13 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.FourAxis
-public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
-public import Mathlib.MeasureTheory.Measure.FiniteMeasure
 
 /-!
-# Stationary straight Wilson block laws at every depth
+# Periodic straight holonomy projections at every depth
 
-A translation-invariant law chooses the aligned origin without loss in
-the exact action bound. Its true coarse pushforward retains translation
-invariance, permitting iteration without requiring its density to remain
-of Wilson form.
+Compose the actual aligned straight-link projections on refinements of
+the native Wilson lattice. These continuous maps are shared by the
+projective probability and chessboard constructions.
 -/
 
 @[expose] public section
@@ -20,88 +17,6 @@ set_option autoImplicit false
 namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
 noncomputable section
-
-open _root_.MeasureTheory
-
-theorem straightHolonomy_translateConfig {N : ℕ} {L : Fin 4 → ℕ} (s : Site4D L)
-    (U : GaugeConfig N L) (μ : Fin 4) (n : ℕ) (x : Site4D L) :
-    straightHolonomy (translateConfig s U) μ n x = straightHolonomy U μ n (x+s) := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-    simp only [straightHolonomy, ih, shiftSite_add, translateConfig, translateLinkEquiv_apply]
-
-theorem straightBlockConfig_origin_translate {N : ℕ} {L : Fin 4 → ℕ} (b : ℕ)
-    (s : Site4D (straightBlockFineDim b L)) (U : GaugeConfig N (straightBlockFineDim b L)) :
-    straightBlockConfig b 0 (translateConfig s U) = straightBlockConfig b s U := by
-  funext e
-  simp only [straightBlockConfig, straightHolonomy_translateConfig, add_zero]
-
-private theorem straightBlockBase_add {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (b : ℕ) (x y : Site4D L) :
-    straightBlockBase b (x+y) = straightBlockBase b x + straightBlockBase b y := by
-  funext i
-  simp only [Pi.add_apply, straightBlockBase_coordinate, map_add]
-
-theorem straightBlockConfig_intertwines_translation {N : ℕ} {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (b : ℕ) (s : Site4D L)
-    (U : GaugeConfig N (straightBlockFineDim b L)) :
-    straightBlockConfig b 0 (translateConfig (straightBlockBase b s) U) =
-      translateConfig s (straightBlockConfig b 0 U) := by
-  rw [straightBlockConfig_origin_translate]
-  funext e
-  simp [translateConfig, straightBlockConfig, straightBlockBase_add]
-
-/-- A translation-invariant finite law preserves the action bound at the
-aligned origin. This is a statement about the exact pushforward of the
-given law, not an assumption that its effective action is a Wilson action. -/
-theorem integral_wilsonAction_straightBlockConfig_le {N : ℕ} {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (hN : 0 < N) (b : ℕ) [NeZero b]
-    (μ : Measure (GaugeConfig N (straightBlockFineDim b L))) [IsFiniteMeasure μ]
-    (hμ : ∀ a, MeasurePreserving (translateConfig a) μ μ) :
-    (∫ U, wilsonAction 1 (straightBlockConfig b 0 U) ∂μ) ≤ ∫ U, wilsonAction 1 U ∂μ := by
-  let Fine := Site4D (straightBlockFineDim b L)
-  let C (s : Fine) (U : GaugeConfig N (straightBlockFineDim b L)) :=
-    wilsonAction 1 (straightBlockConfig b s U)
-  have hC (s : Fine) : Continuous (C s) :=
-    (continuous_wilsonAction 1).comp (continuous_straightBlockConfig b s)
-  have iC (s : Fine) : Integrable (C s) μ :=
-    (hC s).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have iA : Integrable (wilsonAction (N := N) 1) μ :=
-    (continuous_wilsonAction 1).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hMean (s : Fine) : (∫ U, C s U ∂μ) = ∫ U, C 0 U ∂μ := by
-    have hMap : Measure.map (translateConfig s) μ = μ := (hμ s).map_eq
-    calc
-      _ = ∫ U, C 0 (translateConfig s U) ∂μ := by simp only [C, straightBlockConfig_origin_translate]
-      _ = ∫ U, C 0 U ∂(Measure.map (translateConfig s) μ) :=
-        (integral_map (hμ s).measurable.aemeasurable (hC 0).aestronglyMeasurable).symm
-      _ = _ := by rw [hMap]
-  have hAvg := integral_mono
-      (integrable_finsetSum Finset.univ (fun s _ => iC s))
-      (iA.const_mul (Fintype.card Fine : ℝ))
-      (fun U => wilsonAction_straightBlockConfig_average_le hN b U)
-  rw [integral_finsetSum Finset.univ (fun s _ => iC s), integral_const_mul] at hAvg
-  simp only [hMean, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hAvg
-  exact le_of_mul_le_mul_left hAvg (Nat.cast_pos.2 Fintype.card_pos)
-
-/-- The exact pushforward of a fine law by the aligned straight-link block. -/
-def straightBlockedLaw {N : ℕ} {L : Fin 4 → ℕ} (b : ℕ)
-    (μ : Measure (GaugeConfig N (straightBlockFineDim b L))) : Measure (GaugeConfig N L) :=
-  Measure.map (straightBlockConfig b 0) μ
-
-theorem measurePreserving_translateConfig_straightBlockedLaw {N : ℕ} {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (b : ℕ) [NeZero b] (μ : Measure (GaugeConfig N (straightBlockFineDim b L)))
-    (hμ : ∀ a, MeasurePreserving (translateConfig a) μ μ) (s : Site4D L) :
-    MeasurePreserving (translateConfig s) (straightBlockedLaw b μ) (straightBlockedLaw b μ) := by
-  have hm := (continuous_straightBlockConfig (N := N) b (L := L) 0).measurable
-  have hT := (continuous_translateConfig (N := N) s).measurable
-  refine ⟨hT, ?_⟩
-  have hComm : translateConfig s ∘ straightBlockConfig (N := N) b 0 =
-      straightBlockConfig b 0 ∘ translateConfig (straightBlockBase b s) :=
-    funext fun U => (straightBlockConfig_intertwines_translation b s U).symm
-  unfold straightBlockedLaw
-  rw [Measure.map_map hT hm, hComm, ← Measure.map_map hm (hμ (straightBlockBase b s)).measurable,
-    (hμ (straightBlockBase b s)).map_eq]
 
 /-- Fine torus after `n` equal four-axis refinements. -/
 @[reducible] def straightBlockTowerDim (b : ℕ) (L : Fin 4 → ℕ) : ℕ → Fin 4 → ℕ
@@ -128,43 +43,6 @@ theorem continuous_straightBlockTower (N b : ℕ) (L : Fin 4 → ℕ) (n : ℕ) 
   | zero => exact continuous_id
   | succ n ih => exact ih.comp (continuous_straightBlockConfig b 0)
 
-private theorem integral_wilsonAction_straightBlockTower_le {N b : ℕ} [NeZero b] {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (hN : 0 < N) (n : ℕ) (μ : Measure (GaugeConfig N (straightBlockTowerDim b L n)))
-    [IsFiniteMeasure μ] (hμ : ∀ a, MeasurePreserving (translateConfig a) μ μ) :
-    (∫ U, wilsonAction 1 (straightBlockTower N b L n U) ∂μ) ≤ ∫ U, wilsonAction 1 U ∂μ := by
-  induction n with
-  | zero => exact le_rfl
-  | succ n ih =>
-    let μ' : Measure (GaugeConfig N (straightBlockFineDim b (straightBlockTowerDim b L n))) := μ
-    have : IsFiniteMeasure μ' := (inferInstance : IsFiniteMeasure μ)
-    let Q := straightBlockConfig (N := N) (L := straightBlockTowerDim b L n) b 0
-    let ν := straightBlockedLaw b μ'
-    have hQ : Measurable Q :=
-      (continuous_straightBlockConfig (N := N) (L := straightBlockTowerDim b L n) b 0).measurable
-    have : IsFiniteMeasure ν := μ'.isFiniteMeasure_map Q
-    have hν := measurePreserving_translateConfig_straightBlockedLaw b μ' hμ
-    have hC (f : GaugeConfig N L → ℝ) (hf : Continuous f) :=
-      hf.comp (continuous_straightBlockTower N b L n)
-    calc
-      _ = ∫ W, wilsonAction 1 (straightBlockTower N b L n W) ∂ν := by
-        exact (integral_map hQ.aemeasurable
-          ((hC (wilsonAction 1) (continuous_wilsonAction 1)).aestronglyMeasurable)).symm
-      _ ≤ ∫ W, wilsonAction 1 W ∂ν := ih ν hν
-      _ = ∫ U, wilsonAction 1 (Q U) ∂μ' :=
-        integral_map hQ.aemeasurable (continuous_wilsonAction 1).aestronglyMeasurable
-      _ ≤ _ := integral_wilsonAction_straightBlockConfig_le hN b μ' hμ
-
-/-- Four-dimensional action stability at every depth for the actual
-periodic Wilson law, with fine couplings arbitrary and translation
-invariance retained by exact coarse pushforwards. -/
-theorem wilsonExpectation_straightBlockTower_action_le {N b : ℕ} [NeZero b]
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hN : 0 < N) (n : ℕ) (β : ℝ) :
-    wilsonExpectation N (straightBlockTowerDim b L n) β
-        (fun U => wilsonAction 1 (straightBlockTower N b L n U)) ≤
-      wilsonExpectation N (straightBlockTowerDim b L n) β (wilsonAction 1) := by
-  simpa only [integral_wilsonMeasure] using
-    integral_wilsonAction_straightBlockTower_le hN n (wilsonMeasure N (straightBlockTowerDim b L n) β)
-      (measurePreserving_translateConfig_wilsonMeasure β)
 
 end
 

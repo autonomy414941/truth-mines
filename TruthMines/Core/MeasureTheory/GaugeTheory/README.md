@@ -626,7 +626,7 @@ energy bound gives a Gaussian buffered transport estimate for this flow.
 ### Straight Wilson blocking and projective gauge laws
 
 [`WilsonBlockSpin/`](WilsonBlockSpin/README.md) gives the explicit lattice
-Stokes formula, exact Haar and four-axis action estimates, and the
+Stokes formula, exact Haar transport, and the
 Ashtekar–Lewandowski projective probability theorem for the straight
 holonomy maps. Actual periodic Wilson laws at any sequence of couplings
 have gauge-invariant cluster laws on compatible lattice holonomies.
