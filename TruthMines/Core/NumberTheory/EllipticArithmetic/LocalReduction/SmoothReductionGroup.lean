@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FormalDiscSubgroup
+public import Mathlib.NumberTheory.Padics.Complex
+public import Mathlib.Algebra.Exact.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -24,13 +26,14 @@ open WeierstrassCurve Set IsLocalRing
 open scoped Classical Padic
 open TruthMines.Core.NumberTheory.Arith.Local (integers mem_integers norm_coe_le_one)
 
-variable {p : ℕ} [Fact p.Prime]
+variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteSpace K]
+variable [IsDiscreteValuationRing (integers K)]
 
-local notation "K" => ℚ_[p]
 local notation "O" => integers K
 local notation "k" => ResidueField O
 local notation "ρ" => residue O
 
+omit [CompleteSpace K] [IsDiscreteValuationRing O] in
 private theorem choose_integral_division (a b : O) (hb : ρ b ≠ 0) :
     ∃ c : O, (c : K) = (a : K) / (b : K) ∧ ρ c = ρ a / ρ b := by
   have hnorm := (valuationInteger_norm_eq_one_iff_residue_ne_zero b).mpr hb
@@ -42,6 +45,7 @@ private theorem choose_integral_division (a b : O) (hb : ρ b ≠ 0) :
   have hc : c * b = a := Subtype.ext ((div_mul_cancel₀ _ hbn))
   exact ⟨c,rfl,(eq_div_iff hb).mpr (by rw [← map_mul, hc])⟩
 
+omit [CompleteSpace K] in
 private theorem nativeSmoothSpecializes_affine_sum_of_slope (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] (X Y U V L : O)
     (hP : W.toAffine.Nonsingular (X : K) (Y : K))
@@ -76,6 +80,7 @@ private theorem nativeSmoothSpecializes_affine_sum_of_slope (W : WeierstrassCurv
   · rw [← hrSlope]
     exact (Affine.map_addY (W' := M.toAffine) ρ X Y U L).symm
 
+omit [CompleteSpace K] in
 private theorem nativeSmoothSpecializes_affine_sum_distinctX (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {X Y U V : O}
     (hP : W.toAffine.Nonsingular (X : K) (Y : K))
@@ -95,6 +100,7 @@ private theorem nativeSmoothSpecializes_affine_sum_distinctX (W : WeierstrassCur
   · rw [Affine.slope_of_X_ne hrx]
     simpa only [map_sub] using hrL
 
+omit [CompleteSpace K] in
 private theorem nativeSmoothSpecializes_affine_double_of_not_selfInverse (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {X Y : O}
     (hP : W.toAffine.Nonsingular (X : K) (Y : K))
@@ -161,13 +167,18 @@ open WeierstrassCurve Set IsLocalRing
 open scoped Classical Padic
 open TruthMines.Core.NumberTheory.Arith.Local (integers)
 
-variable {p : ℕ} [Fact p.Prime]
+variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteSpace K]
+variable [IsDiscreteValuationRing (integers K)]
 
-local notation "K" => ℚ_[p]
 local notation "O" => integers K
 local notation "k" => ResidueField O
 local notation "ρ" => residue O
 
+variable {F : Type*} [NontriviallyNormedField F] [IsUltrametricDist F]
+  [CompleteSpace F] [IsAlgClosed F] [CharZero F]
+variable (f : K →+* F) (hfn : ∀ x, ‖f x‖ = ‖x‖)
+
+omit [CompleteSpace K] in
 private theorem nativeAffineResidueDisk_iff_specializes (W : WeierstrassCurve K)
     [W.IsMinimal O] (X Y : O) (h : (W.reduction O).toAffine.Nonsingular (ρ X) (ρ Y))
     (P : W.toAffine.Point) :
@@ -189,6 +200,7 @@ private theorem nativeAffineResidueDisk_iff_specializes (W : WeierstrassCurve K)
       subst v
       exact ⟨U,V,hP,rfl,hX,hY⟩
 
+omit [CompleteSpace K] in
 private theorem nativeSmoothSpecializes_chooseUnit (W : WeierstrassCurve K)
     [W.IsMinimal O] (X Y : O) (h : (W.reduction O).toAffine.Nonsingular (ρ X) (ρ Y)) :
     ∃ useX : Bool, affineComplementaryUnit W (X : K) (Y : K) useX := by
@@ -196,14 +208,16 @@ private theorem nativeSmoothSpecializes_chooseUnit (W : WeierstrassCurve K)
   · exact ⟨false,(affineComplementaryUnit_iff W X Y false).mpr hx⟩
   · exact ⟨true,(affineComplementaryUnit_iff W X Y true).mpr hy⟩
 
-theorem addInfinity_preserves_smoothSpecialization (W : WeierstrassCurve K)
+include f hfn
+
+theorem nativeAddInfinity_preserves_smoothSpecialization (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
     {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
     (hQ : nativeProjectiveSpecializesInfinity W Q) : nativeSmoothSpecializes W (P + Q) R := by
   cases R with
   | zero =>
     apply (nativeSmoothSpecializes_zero_iff W _).mpr
-    exact (padicNativeFormalDisc_add_isometry p W).1 P Q
+    exact (nativeFormalDisc_add_isometry_of_algClosed f hfn W).1 P Q
       ((nativeSmoothSpecializes_zero_iff W _).mp hP) hQ
   | some r s hR =>
     cases P with
@@ -218,7 +232,7 @@ theorem addInfinity_preserves_smoothSpecialization (W : WeierstrassCurve K)
       apply (nativeAffineResidueDisk_iff_specializes W X Y hR _).mp
       exact (nativeTranslate_identity_to_affineResidue W X Y h b hb).1 Q hQ
 
-theorem same_smoothSpecialization_translate (W : WeierstrassCurve K)
+theorem nativeSame_smoothSpecialization_translate (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
     {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
     (hQ : nativeSmoothSpecializes W Q R) :
@@ -227,8 +241,8 @@ theorem same_smoothSpecialization_translate (W : WeierstrassCurve K)
   | zero =>
     have ha := (nativeSmoothSpecializes_zero_iff W _).mp hP
     have hb := (nativeSmoothSpecializes_zero_iff W _).mp hQ
-    have hn := (padicNativeFormalDisc_add_isometry p W).2.1 P ha
-    exact ⟨-P+Q,(padicNativeFormalDisc_add_isometry p W).1 _ _ hn hb,by abel⟩
+    have hn := (nativeFormalDisc_add_isometry_of_algClosed f hfn W).2.1 P ha
+    exact ⟨-P+Q,(nativeFormalDisc_add_isometry_of_algClosed f hfn W).1 _ _ hn hb,by abel⟩
   | some r s hR =>
     cases P with
     | zero => exact False.elim hP
@@ -242,7 +256,8 @@ theorem same_smoothSpecialization_translate (W : WeierstrassCurve K)
       exact (nativeTranslate_identity_to_affineResidue W X Y h b hb).2.1 Q
         ((nativeAffineResidueDisk_iff_specializes W X Y hR Q).mpr hQ)
 
-theorem padicNativeSmoothSpecializes_neg (W : WeierstrassCurve K)
+omit [CompleteSpace K] in
+theorem nativeSmoothSpecializes_neg_of_algClosed (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {P : W.toAffine.Point}
     {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R) :
     nativeSmoothSpecializes W (-P) (-R) := by
@@ -250,7 +265,7 @@ theorem padicNativeSmoothSpecializes_neg (W : WeierstrassCurve K)
   | zero =>
     change nativeSmoothSpecializes W (-P) 0
     apply (nativeSmoothSpecializes_zero_iff W _).mpr
-    exact (padicNativeFormalDisc_add_isometry p W).2.1 P
+    exact (nativeFormalDisc_add_isometry_of_algClosed f hfn W).2.1 P
       ((nativeSmoothSpecializes_zero_iff W _).mp hP)
   | some r s hR =>
     cases P with
@@ -273,7 +288,7 @@ theorem padicNativeSmoothSpecializes_neg (W : WeierstrassCurve K)
 
 /-- Specialization is compatible with the actual group law on the
 nonsingular points of the chosen minimal Weierstrass equation. -/
-theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
+theorem nativeSmoothSpecializes_add_of_algClosed (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
     {R S : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
     (hQ : nativeSmoothSpecializes W Q S) :
@@ -282,13 +297,13 @@ theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
   | zero =>
     change nativeSmoothSpecializes W P 0 at hP
     rw [show (Affine.Point.zero : (W.reduction O).toAffine.Point) = 0 from rfl, zero_add, add_comm]
-    exact addInfinity_preserves_smoothSpecialization W hQ ((nativeSmoothSpecializes_zero_iff W _).mp hP)
+    exact nativeAddInfinity_preserves_smoothSpecialization f hfn W hQ ((nativeSmoothSpecializes_zero_iff W _).mp hP)
   | some r s hR =>
     cases S with
     | zero =>
       change nativeSmoothSpecializes W Q 0 at hQ
       rw [show (Affine.Point.zero : (W.reduction O).toAffine.Point) = 0 from rfl, add_zero]
-      exact addInfinity_preserves_smoothSpecialization W hP ((nativeSmoothSpecializes_zero_iff W _).mp hQ)
+      exact nativeAddInfinity_preserves_smoothSpecialization f hfn W hP ((nativeSmoothSpecializes_zero_iff W _).mp hQ)
     | some t w hS =>
       cases P with
       | zero => exact False.elim hP
@@ -309,8 +324,8 @@ theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
             have hQ' : nativeSmoothSpecializes W QQ SS := ⟨U,V,rfl,rfl,rfl,rfl⟩
             change nativeSmoothSpecializes W (PP + QQ) (RR + SS)
             by_cases hr : SS = -RR
-            · have hPR := padicNativeSmoothSpecializes_neg W hP'
-              obtain ⟨T,hT,he⟩ := same_smoothSpecialization_translate W (hr.symm ▸ hPR) hQ'
+            · have hPR := nativeSmoothSpecializes_neg_of_algClosed f hfn W hP'
+              obtain ⟨T,hT,he⟩ := nativeSame_smoothSpecialization_translate f hfn W (hr.symm ▸ hPR) hQ'
               rw [← he, hr, add_neg_cancel, ← add_assoc, add_neg_cancel, zero_add]
               exact (nativeSmoothSpecializes_zero_iff W _).mpr hT
             · have hrs : RR = SS := by
@@ -327,24 +342,147 @@ theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
                 rw [Affine.Point.some.injEq]
                 exact ⟨rfl,hy_eq⟩
               have hdouble := nativeSmoothSpecializes_affine_double_of_not_selfInverse W h hR hy_not
-              obtain ⟨T,hT,he⟩ := same_smoothSpecialization_translate W hP' (hrs.symm ▸ hQ')
+              obtain ⟨T,hT,he⟩ := nativeSame_smoothSpecialization_translate f hfn W hP' (hrs.symm ▸ hQ')
               rw [← he, ← hrs, ← add_assoc]
-              exact addInfinity_preserves_smoothSpecialization W hdouble hT
+              exact nativeAddInfinity_preserves_smoothSpecialization f hfn W hdouble hT
           · exact nativeSmoothSpecializes_affine_sum_distinctX W h h' hR hS hxr
 
 /-- The genuine local subgroup E₀: precisely the points whose projective
 specializations lie on the nonsingular special fiber. -/
-def padicNativeSmoothReductionSubgroup (W : WeierstrassCurve K)
+def nativeSmoothReductionSubgroup_of_algClosed (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] : AddSubgroup W.toAffine.Point where
   carrier := {P | ∃ R, nativeSmoothSpecializes W P R}
   zero_mem' := ⟨0,trivial⟩
   add_mem' := by
     rintro P Q ⟨R,hR⟩ ⟨S,hS⟩
-    exact ⟨R+S,padicNativeSmoothSpecializes_add W hR hS⟩
+    exact ⟨R+S,nativeSmoothSpecializes_add_of_algClosed f hfn W hR hS⟩
   neg_mem' := by
     rintro P ⟨R,hR⟩
-    exact ⟨-R,padicNativeSmoothSpecializes_neg W hR⟩
+    exact ⟨-R,nativeSmoothSpecializes_neg_of_algClosed f hfn W hR⟩
+
+/-- The reduction map on the actual group of points specializing to the
+smooth locus, with the group law proved above. -/
+def nativeSmoothReductionHom_of_algClosed (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    nativeSmoothReductionSubgroup_of_algClosed f hfn W →+ (W.reduction O).toAffine.Point where
+  toFun P := nativeSmoothReduction W ⟨P.val, P.property⟩
+  map_zero' :=
+    nativeSmoothSpecializes_unique W (⟨(0 : W.toAffine.Point), ⟨0, trivial⟩⟩ :
+      NativeSmoothDomain W).property.choose_spec trivial
+  map_add' P Q := by
+    let A : NativeSmoothDomain W := ⟨P.val, P.property⟩
+    let B : NativeSmoothDomain W := ⟨Q.val, Q.property⟩
+    let C : NativeSmoothDomain W := ⟨(P + Q).val, (P + Q).property⟩
+    exact nativeSmoothSpecializes_unique W C.property.choose_spec
+      (nativeSmoothSpecializes_add_of_algClosed f hfn W A.property.choose_spec B.property.choose_spec)
+
+theorem nativeSmoothReductionHom_of_algClosed_surjective (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    Function.Surjective (nativeSmoothReductionHom_of_algClosed f hfn W) := by
+  intro Q
+  obtain ⟨P, hP⟩ := nativeSmoothReduction_surjective W Q
+  exact ⟨⟨P.val, P.property⟩, hP⟩
+
+theorem nativeSmoothReductionHom_of_algClosed_eq_zero_iff (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (P : nativeSmoothReductionSubgroup_of_algClosed f hfn W) :
+    nativeSmoothReductionHom_of_algClosed f hfn W P = 0 ↔ nativeProjectiveSpecializesInfinity W P.val :=
+  nativeSmoothReduction_eq_zero_iff W ⟨P.val, P.property⟩
+
+/-- The actual inclusion of the identity residue disk into the smooth locus. -/
+def nativeFormalDisc_inclusion_of_algClosed (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    nativeFormalDisc_of_algClosed f hfn W →+ nativeSmoothReductionSubgroup_of_algClosed f hfn W :=
+  (nativeFormalDisc_of_algClosed f hfn W).subtype.codRestrict
+    (nativeSmoothReductionSubgroup_of_algClosed f hfn W)
+    (fun P ↦ ⟨0, (nativeSmoothSpecializes_zero_iff W P.val).mpr P.property⟩)
+
+/-- The native smooth-reduction sequence. The isometric embedding is an
+auxiliary tool for closure and does not occur in the carrier or pointwise map. -/
+theorem nativeSmoothReduction_shortExact_of_algClosed (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    Function.Injective (nativeFormalDisc_inclusion_of_algClosed f hfn W) ∧
+    Function.Exact (nativeFormalDisc_inclusion_of_algClosed f hfn W)
+      (nativeSmoothReductionHom_of_algClosed f hfn W) ∧
+    Function.Surjective (nativeSmoothReductionHom_of_algClosed f hfn W) := by
+  refine ⟨?_, ?_, nativeSmoothReductionHom_of_algClosed_surjective f hfn W⟩
+  · intro P Q h
+    exact Subtype.ext (congrArg (fun T : nativeSmoothReductionSubgroup_of_algClosed f hfn W ↦ T.val) h)
+  · intro P
+    constructor
+    · intro h
+      exact ⟨⟨P.val, (nativeSmoothReductionHom_of_algClosed_eq_zero_iff f hfn W P).mp h⟩,
+        Subtype.ext rfl⟩
+    · rintro ⟨Q, rfl⟩
+      exact (nativeSmoothReductionHom_of_algClosed_eq_zero_iff f hfn W _).mpr Q.property
 
 end SmoothReductionHom
+
+section RationalPadicSpecialization
+open WeierstrassCurve Set IsLocalRing
+open scoped Classical Padic
+open TruthMines.Core.NumberTheory.Arith.Local (integers)
+
+variable {p : ℕ} [Fact p.Prime]
+
+local notation "K" => ℚ_[p]
+local notation "O" => integers K
+
+
+local notation "ι" => (algebraMap ℚ_[p] ℂ_[p])
+local notation "hι" => (PadicComplex.norm_extends' p)
+
+theorem addInfinity_preserves_smoothSpecialization (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
+    {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
+    (hQ : nativeProjectiveSpecializesInfinity W Q) : nativeSmoothSpecializes W (P + Q) R :=
+  nativeAddInfinity_preserves_smoothSpecialization ι hι W hP hQ
+
+theorem same_smoothSpecialization_translate (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
+    {R : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
+    (hQ : nativeSmoothSpecializes W Q R) :
+    ∃ S : W.toAffine.Point, nativeProjectiveSpecializesInfinity W S ∧ P + S = Q :=
+  nativeSame_smoothSpecialization_translate ι hι W hP hQ
+
+theorem padicNativeSmoothSpecializes_add (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] {P Q : W.toAffine.Point}
+    {R S : (W.reduction O).toAffine.Point} (hP : nativeSmoothSpecializes W P R)
+    (hQ : nativeSmoothSpecializes W Q S) :
+    nativeSmoothSpecializes W (P + Q) (R + S) :=
+  nativeSmoothSpecializes_add_of_algClosed ι hι W hP hQ
+
+def padicNativeSmoothReductionSubgroup (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] : AddSubgroup W.toAffine.Point :=
+  nativeSmoothReductionSubgroup_of_algClosed ι hι W
+
+/-- Reduction on the rational p-adic smooth subgroup, using the same
+specialization map as the integral atlas. -/
+def padicNativeSmoothReductionHom (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    padicNativeSmoothReductionSubgroup W →+ (W.reduction O).toAffine.Point :=
+  nativeSmoothReductionHom_of_algClosed ι hι W
+
+theorem padicNativeSmoothReductionHom_apply_iff (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (P : padicNativeSmoothReductionSubgroup W)
+    (Q : (W.reduction O).toAffine.Point) :
+    padicNativeSmoothReductionHom W P = Q ↔ nativeSmoothSpecializes W P.val Q := by
+  have hP : nativeSmoothSpecializes W P.val (padicNativeSmoothReductionHom W P) :=
+    (⟨P.val, P.property⟩ : NativeSmoothDomain W).property.choose_spec
+  exact ⟨fun h ↦ h ▸ hP, nativeSmoothSpecializes_unique W hP⟩
+
+def padicNativeFormalDisc_inclusion (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    padicNativeFormalDisc p W →+ padicNativeSmoothReductionSubgroup W :=
+  nativeFormalDisc_inclusion_of_algClosed ι hι W
+
+/-- The rational p-adic short exact sequence, used by the local measure comparison. -/
+theorem padicNativeSmoothReduction_shortExact (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    Function.Injective (padicNativeFormalDisc_inclusion W) ∧
+    Function.Exact (padicNativeFormalDisc_inclusion W) (padicNativeSmoothReductionHom W) ∧
+    Function.Surjective (padicNativeSmoothReductionHom W) :=
+  nativeSmoothReduction_shortExact_of_algClosed ι hι W
+
+end RationalPadicSpecialization
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
