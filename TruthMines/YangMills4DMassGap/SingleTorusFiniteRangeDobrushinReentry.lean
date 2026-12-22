@@ -34,7 +34,9 @@ Yang–Mills theory:
      `IsBalancedRGWeight` on both `halfTorusDim 14` and `isoDoubleTorusDim 14` together with
      `|powTwoWeightDefect N 14 0 ...| ≤ 14 / 10000` (matching the `14 / 10000 + 23 / 10000 +
      35 / 10000 = 72 / 10000 ≤ 1 / 100` UV-to-IR rational budget);
-   - `sum_stepwiseWrapping_base24_quarter_le` (`≤ 1 / 50000000` uniformly across all `K : ℕ`).
+   - `powTwoWeightDefect_zero_plaquetteProduct_base24_le_three_hundredThousandths`: widens the
+     convolved-plaquette re-entry window to `0 ≤ δ ≤ 1 / 25` at `b₀ = 24` (`R = 11`, `r = 12`) with
+     `|powTwoWeightDefect N 24 0 ...| ≤ 3 / 100000`.
 3. **Two-Sided Spectral Trace Sandwich (`e^{d_T} - 1 ≤ ∑_{j ≠ j₀} (λ_j / λ_{j₀})^T ≤ e^{2 d_T} - 1`)
    & End-to-End 4D `SU(2)` Stepwise Balanced-Tube → Transfer Gap → Continuum `OSQuotientSpace`
    Mass-Gap Synthesis**:
@@ -2313,129 +2315,61 @@ theorem powTwoWeightDefect_zero_plaquetteProduct_base14_le_fourteen_tenThousandt
     norm_num
   exact hmain.trans (hnum_le.trans hrat)
 
-private lemma pow_four_le_two_pow_of_sixteen_le_local {L : ℕ} (hL : 16 ≤ L) :
-    (L : ℝ) ^ 4 ≤ (2 : ℝ) ^ L := by
-  induction L, hL using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-      have hk_r : (16 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-      have h16 : 16 * ((k : ℝ) + 1) ≤ 17 * (k : ℝ) := by linarith
-      have hpow4 : (16 * ((k : ℝ) + 1)) ^ 4 ≤ (17 * (k : ℝ)) ^ 4 :=
-        pow_le_pow_left₀ (by positivity) h16 4
-      have hmul2 : ((k : ℝ) + 1) ^ 4 ≤ 2 * (k : ℝ) ^ 4 := by
-        have h1 : (16 : ℝ) ^ 4 * ((k : ℝ) + 1) ^ 4 ≤ (17 : ℝ) ^ 4 * (k : ℝ) ^ 4 := by
-          simpa only [mul_pow] using hpow4
-        have h2 : (17 : ℝ) ^ 4 ≤ 2 * (16 : ℝ) ^ 4 := by norm_num
-        have hk4_nn : 0 ≤ (k : ℝ) ^ 4 := by positivity
-        nlinarith
-      calc
-        ((k + 1 : ℕ) : ℝ) ^ 4 = ((k : ℝ) + 1) ^ 4 := by push_cast; rfl
-        _ ≤ 2 * (k : ℝ) ^ 4 := hmul2
-        _ ≤ 2 * (2 : ℝ) ^ k := mul_le_mul_of_nonneg_left ih (by norm_num)
-        _ = (2 : ℝ) ^ (k + 1) := by rw [pow_succ']
-
-private lemma two_pow_mul_twentyFour_ge (m : ℕ) :
-    24 + m ≤ 2 ^ m * 24 := by
-  induction m with
-  | zero => decide
-  | succ i ih =>
-      have h : 2 ^ (i + 1) * 24 = 2 * (2 ^ i * 24) := by rw [pow_succ']; ring
-      omega
-
-private lemma sum_half_pow_le_two_local (K : ℕ) :
-    (∑ m ∈ Finset.range K, ((1 / 2 : ℝ) ^ m)) ≤ 2 := by
-  have hid : (1 - (1 / 2 : ℝ)) * (∑ m ∈ Finset.range K, ((1 / 2 : ℝ) ^ m)) =
-      1 - (1 / 2 : ℝ) ^ K := by
-    induction K with
-    | zero => simp
-    | succ k ih =>
-        rw [Finset.sum_range_succ, mul_add, ih, pow_succ]
-        ring
-  have hpow_nn : 0 ≤ (1 / 2 : ℝ) ^ K := by positivity
-  linarith
-
-/-- **All-Octave Uniform Doubly-Exponential Wrapping Sum Bound at `b₀ = 24` (`≤ 1 / 50000000`)**:
-Across **every** number of balanced-tube UV-to-IR octaves `K : ℕ` (uniformly as `K → ∞`),
-`∑_{m < K} 16 * (2^m * 24)⁴ * (1 / 4)^(2^m * 24) ≤ 1 / 50000000`. -/
-theorem sum_stepwiseWrapping_base24_quarter_le (K : ℕ) :
-    (∑ m ∈ Finset.range K,
-      16 * ((2 ^ m * 24 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ m * 24))) ≤
-    1 / 50000000 := by
-  have hterm : ∀ m : ℕ,
-      16 * ((2 ^ m * 24 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ m * 24)) ≤
-        (1 / 1048576 : ℝ) * ((1 / 2 : ℝ) ^ m) := by
-    intro m
-    cases m with
-    | zero =>
-        norm_num
-    | succ j =>
-        set L : ℕ := 2 ^ (j + 1) * 24
-        have hL48 : 48 + j ≤ L := by
-          have h0 : 24 + j ≤ 2 ^ j * 24 := two_pow_mul_twentyFour_ge j
-          dsimp only [L]; rw [pow_succ']; omega
-        have hL4 : (L : ℝ) ^ 4 ≤ (2 : ℝ) ^ L :=
-          pow_four_le_two_pow_of_sixteen_le_local (by omega)
-        have hmul_pow : (2 : ℝ) ^ L * ((1 / 4 : ℝ) ^ L) = (1 / 2 : ℝ) ^ L := by
-          rw [← mul_pow]; norm_num
-        have hpow_mono : (1 / 2 : ℝ) ^ L ≤ (1 / 2 : ℝ) ^ (48 + j) :=
-          pow_le_pow_of_le_one (by norm_num) (by norm_num) hL48
-        calc
-          16 * (L : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ L)
-              ≤ 16 * ((2 : ℝ) ^ L * ((1 / 4 : ℝ) ^ L)) := by
-                have : 0 ≤ (1 / 4 : ℝ) ^ L := by positivity
-                nlinarith
-          _ = 16 * ((1 / 2 : ℝ) ^ L) := by rw [hmul_pow]
-          _ ≤ 16 * ((1 / 2 : ℝ) ^ (48 + j)) := by linarith
-          _ = (16 * (1 / 2 : ℝ) ^ 47) * ((1 / 2 : ℝ) ^ (j + 1)) := by
-                rw [show 48 + j = 47 + (j + 1) by omega, pow_add]; ring
-          _ ≤ (1 / 1048576 : ℝ) * ((1 / 2 : ℝ) ^ (j + 1)) :=
-                mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
-  cases K with
-  | zero => simp
-  | succ n =>
-      rw [Finset.sum_range_succ']
-      have hf0 :
-          16 * ((2 ^ 0 * 24 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ 0 * 24)) =
-            20736 / 1099511627776 := by
-        norm_num
-      have htail :
-          (∑ j ∈ Finset.range n,
-            16 * ((2 ^ (j + 1) * 24 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ (j + 1) * 24))) ≤
-          (16 * (1 / 2 : ℝ) ^ 48) * 2 := by
-        have hterm_succ : ∀ j : ℕ,
-            16 * ((2 ^ (j + 1) * 24 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ (j + 1) * 24)) ≤
-              (16 * (1 / 2 : ℝ) ^ 48) * ((1 / 2 : ℝ) ^ j) := by
-          intro j
-          set L : ℕ := 2 ^ (j + 1) * 24
-          have hL48 : 48 + j ≤ L := by
-            have h0 : 24 + j ≤ 2 ^ j * 24 := two_pow_mul_twentyFour_ge j
-            dsimp only [L]; rw [pow_succ']; omega
-          have hL4 : (L : ℝ) ^ 4 ≤ (2 : ℝ) ^ L :=
-            pow_four_le_two_pow_of_sixteen_le_local (by omega)
-          have hmul_pow : (2 : ℝ) ^ L * ((1 / 4 : ℝ) ^ L) = (1 / 2 : ℝ) ^ L := by
-            rw [← mul_pow]; norm_num
-          have hpow_mono : (1 / 2 : ℝ) ^ L ≤ (1 / 2 : ℝ) ^ (48 + j) :=
-            pow_le_pow_of_le_one (by norm_num) (by norm_num) hL48
-          calc
-            16 * (L : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ L)
-                ≤ 16 * ((2 : ℝ) ^ L * ((1 / 4 : ℝ) ^ L)) := by
-                  have : 0 ≤ (1 / 4 : ℝ) ^ L := by positivity
-                  nlinarith
-            _ = 16 * ((1 / 2 : ℝ) ^ L) := by rw [hmul_pow]
-            _ ≤ 16 * ((1 / 2 : ℝ) ^ (48 + j)) := by linarith
-            _ = (16 * (1 / 2 : ℝ) ^ 48) * ((1 / 2 : ℝ) ^ j) := by rw [pow_add]; ring
-        calc
-          (∑ j ∈ Finset.range n,
-              16 * ((2 ^ (j + 1) * 24 : ℕ) : ℝ) ^ 4 * ((1 / 4 : ℝ) ^ (2 ^ (j + 1) * 24)))
-              ≤ ∑ j ∈ Finset.range n, (16 * (1 / 2 : ℝ) ^ 48) * ((1 / 2 : ℝ) ^ j) :=
-                Finset.sum_le_sum fun j _ => hterm_succ j
-          _ = (16 * (1 / 2 : ℝ) ^ 48) * ∑ j ∈ Finset.range n, ((1 / 2 : ℝ) ^ j) := by
-                rw [← Finset.mul_sum]
-          _ ≤ (16 * (1 / 2 : ℝ) ^ 48) * 2 :=
-                mul_le_mul_of_nonneg_left (sum_half_pow_le_two_local n) (by norm_num)
-      have _ := hterm
-      rw [hf0]
+/-- **Widened `b₀ = 24` (`R = 11`, `r = 12`) IR Re-Entry Budget `≤ 3 / 100000` Across `0 ≤ δ ≤ 1 / 25`**:
+Doubling the re-entry oscillation window from `1 / 50` to `1 / 25` at `b₀ = 24` (`R = 11`) with
+`r = 12` (`(12 + 12 + 1 / 12) * (1 / 25) = 289 / 300 < 1`) certifies `IsBalancedRGWeight` and
+`|powTwoWeightDefect N 24 0 (plaquetteProductWeight N (halfTorusDim 24) w)
+  (plaquetteProductWeight N (isoDoubleTorusDim 24) w)| ≤ 3 / 100000`. -/
+theorem powTwoWeightDefect_zero_plaquetteProduct_base24_le_three_hundredThousandths
+    (N : ℕ) {w : ℝ → ℝ} (hw_cont : Continuous w)
+    {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ25 : δ ≤ 1 / 25)
+    (hw_bounds : ∀ x ∈ Set.Icc (-1 : ℝ) 1, 1 - δ ≤ w x ∧ w x ≤ 1 + δ) :
+    IsBalancedRGWeight N (halfTorusDim 24)
+      ((1 - δ) ^ Fintype.card (Plaquette4D (halfTorusDim 24)))
+      ((1 + δ) ^ Fintype.card (Plaquette4D (halfTorusDim 24)))
+      (plaquetteProductWeight N (halfTorusDim 24) w) ∧
+    IsBalancedRGWeight N (isoDoubleTorusDim 24)
+      ((1 - δ) ^ Fintype.card (Plaquette4D (isoDoubleTorusDim 24)))
+      ((1 + δ) ^ Fintype.card (Plaquette4D (isoDoubleTorusDim 24)))
+      (plaquetteProductWeight N (isoDoubleTorusDim 24) w) ∧
+    |powTwoWeightDefect N 24 0
+        (plaquetteProductWeight N (halfTorusDim 24) w)
+        (plaquetteProductWeight N (isoDoubleTorusDim 24) w)| ≤ 3 / 100000 := by
+  have hw_min : 0 < 1 - δ := by linarith
+  refine ⟨isBalancedRGWeight_plaquetteProductWeight N (halfTorusDim 24) hw_cont hw_min hw_bounds,
+    isBalancedRGWeight_plaquetteProductWeight N (isoDoubleTorusDim 24) hw_cont hw_min hw_bounds, ?_⟩
+  have hratio_eq : ((1 + δ) - (1 - δ)) / ((1 + δ) + (1 - δ)) = δ := by ring
+  have hdob12 : (12 + (12 : ℝ) + (12 : ℝ)⁻¹) * (((1 + δ) - (1 - δ)) / ((1 + δ) + (1 - δ))) < 1 := by
+    rw [hratio_eq]
+    linarith
+  have hmain := abs_powTwoWeightDefect_zero_plaquetteProduct_le_axialCosh N 24 (by decide)
+    hw_cont hw_min hw_bounds (by norm_num : (1 : ℝ) ≤ 12) hdob12
+  have hκ_le : (1 / 2 : ℝ) * Real.log ((1 + δ) / (1 - δ)) ≤ 1 / 24 := by
+    have hpos : 0 < (1 + δ) / (1 - δ) := div_pos (by linarith) hw_min
+    have hlog := Real.log_le_sub_one_of_pos hpos
+    have hsub : (1 + δ) / (1 - δ) - 1 = (2 * δ) / (1 - δ) := by
+      field_simp [ne_of_gt hw_min]; ring
+    have hfrac : (2 * δ) / (1 - δ) ≤ 2 / 24 := by
+      rw [div_le_div_iff₀ hw_min (by norm_num : (0 : ℝ) < 24)]
       linarith
+    linarith
+  have hmax12 : max (8 : ℝ) (2 + 12 + (12 : ℝ)⁻¹) = 169 / 12 := by
+    rw [max_eq_right (by norm_num)]
+    norm_num
+  have hdiv_eq : (24 : ℕ) / 2 - 1 = 11 := by decide
+  rw [hmax12, hdiv_eq] at hmain
+  have hnum_le :
+      96 * (24 : ℝ) ^ 4 * ((1 / 2 : ℝ) * Real.log ((1 + δ) / (1 - δ))) * (169 / 12) /
+          (12 : ℝ) ^ 11 ≤
+        96 * (24 : ℝ) ^ 4 * (1 / 24 : ℝ) * (169 / 12) / (12 : ℝ) ^ 11 := by
+    have hmul :
+        96 * (24 : ℝ) ^ 4 * ((1 / 2 : ℝ) * Real.log ((1 + δ) / (1 - δ))) * (169 / 12) ≤
+          96 * (24 : ℝ) ^ 4 * (1 / 24 : ℝ) * (169 / 12) := by
+      nlinarith
+    exact div_le_div_of_nonneg_right hmul (by norm_num)
+  have hrat : 96 * (24 : ℝ) ^ 4 * (1 / 24 : ℝ) * (169 / 12) / (12 : ℝ) ^ 11 ≤ 3 / 100000 := by
+    norm_num
+  exact hmain.trans (hnum_le.trans hrat)
 
 /-! ## Section 3: Two-Sided Spectral Trace Non-Collapse Sandwich & End-to-End 4D Pure `SU(2)`
     Stepwise Balanced-Tube + Dobrushin Re-Entry → Transfer Gap → Continuum Mass-Gap Synthesis -/
