@@ -130,6 +130,7 @@ be the group of finitary isometries.
    $g\in\Gamma$.
 5. **The moved space is finite-dimensional** ([MovedSpace.lean](MovedSpace.lean),
    [InducedActions.lean](InducedActions.lean),
+   [MovedSpaceDimension.lean](MovedSpaceDimension.lean),
    [FiniteMovedSpace.lean](FiniteMovedSpace.lean)). Let $F$ be the span of the
    vectors $gy-y$ with $g\in\mathcal G$, and $V\subseteq F$ the sum of its
    finite-dimensional invariant subspaces. No nonzero vector of $F$ is fixed by
@@ -139,11 +140,11 @@ be the group of finitary isometries.
    shows that $V$ is finite-dimensional. If $F\ne V$, then step 3, applied to
    the HI space $X/V$, gives a finite-dimensional invariant subspace of $F$ that
    is not contained in $V$, a contradiction.
-6. **The decomposition** ([Main.lean](Main.lean)). Let $H$ be the space of
-   vectors fixed by $\mathcal G$. The group acts on each affine space $x+F$ by
-   isometries with bounded orbits, so it has a fixed point there, and
-   $X=F\oplus H$. By step 1 every isometry of $X$ is a unimodular scalar times
-   an element of $\mathcal G$.
+6. **The decomposition** ([MovedSpace.lean](MovedSpace.lean),
+   [Main.lean](Main.lean)). Let $H$ be the space of vectors fixed by
+   $\mathcal G$. The group acts on each affine space $x+F$ by isometries with
+   bounded orbits, so it has a fixed point there, and $X=F\oplus H$. By step 1
+   every isometry of $X$ is a unimodular scalar times an element of $\mathcal G$.
 
 Auerbach's theorem, with constants depending only on the dimension, is taken
 from [MazurRotationFiniteRankIsometry](../MazurRotationFiniteRankIsometry).
@@ -154,6 +155,9 @@ from [MazurRotationFiniteRankIsometry](../MazurRotationFiniteRankIsometry).
   spaces are not covered: step 1 uses the complex scalars. Ferenczi and Rosendal
   point out in Section 6.2 that operators on a real HI space need not be
   strictly singular perturbations of scalars, and that it is not clear whether
-  their Corollary 6.8 extends to the real case.
+  their Corollary 6.8 extends to the real case. If all operators on a real HI
+  space are strictly singular perturbations of scalars, then the statement
+  follows from their Theorem 6.6 and
+  [NearlyTrivialGroupActions](../NearlyTrivialGroupActions).
 - The existence of HI spaces is a theorem of Gowers and Maurey (J. Amer. Math.
   Soc. 6, 1993). It is not formalized here and not used in the proof.

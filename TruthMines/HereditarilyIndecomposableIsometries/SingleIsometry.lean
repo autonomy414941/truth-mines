@@ -37,8 +37,9 @@ noncomputable def scaleIsometry (T : X ≃ₗᵢ[ℂ] X) (c : ℂ) (hc : ‖c‖
     scaleIsometry T c hc x = c • T x := rfl
 
 /-- The restriction of an isometry to a subspace invariant under it and its inverse. -/
-def restrictInvariant (T : X ≃ₗᵢ[ℂ] X) (M : Submodule ℂ X) (h : ∀ x ∈ M, T x ∈ M)
-    (h' : ∀ x ∈ M, T.symm x ∈ M) : M ≃ₗᵢ[ℂ] M where
+def restrictInvariant {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    (T : E ≃ₗᵢ[𝕜] E) (M : Submodule 𝕜 E) (h : ∀ x ∈ M, T x ∈ M) (h' : ∀ x ∈ M, T.symm x ∈ M) :
+    M ≃ₗᵢ[𝕜] M where
   toFun x := ⟨T x, h x x.2⟩
   invFun x := ⟨T.symm x, h' x x.2⟩
   map_add' x y := by ext; simp
