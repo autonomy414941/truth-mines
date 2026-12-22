@@ -299,7 +299,7 @@ theorem constructed_friedrichs_all_orders (b:OrthonormalBasis (Fin 3) ℝ X):
   obtain ⟨U,G,H,iv,sh,hiv,cu,cg,act⟩:=run u₀ w f₀ cf₀ r₀ h₀ i₅
   refine ⟨U,G,H,iv,sh,hiv,cu,cg,fun t tr=>⟨(act t tr).1,(act t tr).2.1,(act t tr).2.2.1⟩,?_⟩
   suffices bounded : ∀ j:ℕ,5+j+1≤N→∀t,|t|≤δ→∃f:X→Val,
-      ContDiff ℝ N f ∧ ⇑(U t)=ᵐ[volX] f ∧ frameEnergy b f (5+j)≤cap j by
+      ContDiff ℝ N f ∧ ⇑(U t)=ᵐ[volX] f ∧ frameEnergy b f (5+j)≤(cap j).1 by
     intro j hj t ht
     obtain ⟨f,sf,rf,e⟩:=bounded j hj t ht
     exact ⟨f,sf,rf,(physical_graph_of_high_lift b N (U t) (H t) f sf.continuous rf
