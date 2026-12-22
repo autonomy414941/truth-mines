@@ -206,6 +206,20 @@ theorem hsNormSq_smul (c : ℂ) (A : Matrix ι ι ℂ) : hsNormSq (c • A) = �
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [Matrix.smul_apply, mul_pow]
 
+omit [DecidableEq ι] in
+theorem hsNormSq_neg (A : Matrix ι ι ℂ) : hsNormSq (-A) = hsNormSq A := by
+  rw [← neg_one_smul ℂ A, hsNormSq_smul]
+  simp
+
+theorem hsNormSq_mul_right_unitary (A : Matrix ι ι ℂ)
+    {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) :
+    hsNormSq (A * U) = hsNormSq A := by
+  have hUh : Uᴴ ∈ Matrix.unitaryGroup ι ℂ := by
+    rw [Matrix.mem_unitaryGroup_iff']
+    simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hU
+  rw [← hsNormSq_conjTranspose (A * U), Matrix.conjTranspose_mul,
+    hsNormSq_mul_left_unitary hUh, hsNormSq_conjTranspose]
+
 /-! ## Kronecker product lemmas -/
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
@@ -269,6 +283,187 @@ theorem hsNormSq_kronecker (A : Matrix ι ι ℂ) (B : Matrix κ κ ℂ) :
   exact Complex.ofReal_injective h
 
 end HilbertSchmidt
+
+/-! ## Unitary Hilbert–Schmidt defect and multi-link holonomy bounds -/
+
+section UnitaryDefect
+
+/-- For every unitary matrix `W ∈ U(N)`, `hsNormSq (W - 1) = 2 * ((N : ℝ) - W.trace.re)`. -/
+theorem unitary_hsNormSq_sub_one_eq_two_mul_defect {N : ℕ}
+    {W : Matrix (Fin N) (Fin N) ℂ} (hW : W ∈ Matrix.unitaryGroup (Fin N) ℂ) :
+    hsNormSq (W - (1 : Matrix (Fin N) (Fin N) ℂ)) =
+      2 * ((N : ℝ) - W.trace.re) := by
+  have hWW : Wᴴ * W = 1 := Matrix.mem_unitaryGroup_iff'.mp hW
+  have hre : hsNormSq (W - 1) = (hsInner (W - 1) (W - 1)).re :=
+    (congrArg Complex.re (hsInner_self_eq_hsNormSq (W - 1))).symm
+  rw [hre]; unfold hsInner
+  have hexp : (W - (1 : Matrix (Fin N) (Fin N) ℂ))ᴴ * (W - 1) =
+      (1 : Matrix (Fin N) (Fin N) ℂ) - W - Wᴴ + 1 := by
+    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.sub_mul,
+      Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, hWW]
+    abel
+  rw [hexp, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub,
+    Matrix.trace_one, Fintype.card_fin, Matrix.trace_conjTranspose]
+  simp [Complex.add_re, Complex.sub_re, Complex.conj_re]
+  ring
+
+/-- Unitary list-product defect Cauchy–Schwarz bound:
+`hsNormSq (1 - W.prod) ≤ W.length * (W.map fun M => hsNormSq (1 - M)).sum`. -/
+theorem unitary_hsNormSq_one_sub_listProd_le {N : ℕ} :
+    ∀ (W : List (Matrix (Fin N) (Fin N) ℂ)),
+      (∀ M ∈ W, M ∈ Matrix.unitaryGroup (Fin N) ℂ) →
+      hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - W.prod) ≤
+        (W.length : ℝ) * (W.map fun M =>
+          hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - M)).sum
+  | [], _ => by simp [hsNormSq]
+  | M :: rest, hU => by
+      have hrest : ∀ K ∈ rest, K ∈ Matrix.unitaryGroup (Fin N) ℂ :=
+        fun K hK => hU K (List.mem_cons_of_mem M hK)
+      have hrest_prod : rest.prod ∈ Matrix.unitaryGroup (Fin N) ℂ := by
+        clear hU
+        induction rest with
+        | nil => simp
+        | cons K tl ih =>
+            rw [List.prod_cons]
+            exact Submonoid.mul_mem _ (hrest K List.mem_cons_self)
+              (ih fun J hJ => hrest J (List.mem_cons_of_mem K hJ))
+      by_cases hlen0 : rest.length = 0
+      · have hnil : rest = [] := List.eq_nil_of_length_eq_zero hlen0
+        subst hnil; simp
+      · have hlen_pos : (0 : ℝ) < (rest.length : ℝ) :=
+          Nat.cast_pos.mpr (Nat.pos_of_ne_zero hlen0)
+        have ih := unitary_hsNormSq_one_sub_listProd_le rest hrest
+        rw [List.prod_cons, List.length_cons, List.map_cons, List.sum_cons]
+        let A : Matrix (Fin N) (Fin N) ℂ := (1 - M) * rest.prod
+        let B : Matrix (Fin N) (Fin N) ℂ := 1 - rest.prod
+        have hsplit : (1 : Matrix (Fin N) (Fin N) ℂ) - M * rest.prod = A + B := by
+          dsimp only [A, B]; rw [Matrix.sub_mul, Matrix.one_mul]; abel
+        have hA_norm : hsNormSq A = hsNormSq (1 - M) :=
+          hsNormSq_mul_right_unitary (1 - M) hrest_prod
+        have hw : hsNormSq (A + B) ≤
+            (1 + (rest.length : ℝ)) * hsNormSq A +
+              (1 + ((rest.length : ℝ))⁻¹) * hsNormSq B := by
+          let c : ℝ := (rest.length : ℝ)
+          have hc_pos : 0 < c := hlen_pos
+          have hsc : 0 < Real.sqrt c := Real.sqrt_pos.mpr hc_pos
+          have hsc_ne : Real.sqrt c ≠ 0 := ne_of_gt hsc
+          have hdiff_nn : 0 ≤ hsNormSq
+              (((Real.sqrt c : ℝ) : ℂ) • A - (((Real.sqrt c)⁻¹ : ℝ) : ℂ) • B) :=
+            hsNormSq_nonneg _
+          have hre : ∀ X : Matrix (Fin N) (Fin N) ℂ,
+              hsNormSq X = (hsInner X X).re := fun X =>
+            (congrArg Complex.re (hsInner_self_eq_hsNormSq X)).symm
+          rw [hre] at hdiff_nn
+          rw [hre (A + B), hre A, hre B]
+          unfold hsInner at hdiff_nn ⊢
+          rw [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add,
+            Matrix.trace_add, Matrix.trace_add, Matrix.trace_add]
+          rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul, Matrix.conjTranspose_smul,
+            Complex.star_def, Complex.conj_ofReal, Complex.conj_ofReal,
+            Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub,
+            Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
+            Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
+            smul_smul, smul_smul, smul_smul, smul_smul,
+            Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_sub,
+            Matrix.trace_smul, Matrix.trace_smul, Matrix.trace_smul, Matrix.trace_smul] at hdiff_nn
+          simp only [← Complex.ofReal_mul, Complex.add_re, Complex.sub_re, smul_eq_mul,
+            Complex.re_ofReal_mul] at hdiff_nn ⊢
+          have hp1 : Real.sqrt c * Real.sqrt c = c := Real.mul_self_sqrt hc_pos.le
+          have hp2 : Real.sqrt c * (Real.sqrt c)⁻¹ = 1 := mul_inv_cancel₀ hsc_ne
+          have hp3 : (Real.sqrt c)⁻¹ * Real.sqrt c = 1 := inv_mul_cancel₀ hsc_ne
+          have hp4 : (Real.sqrt c)⁻¹ * (Real.sqrt c)⁻¹ = c⁻¹ := by
+            rw [← mul_inv, hp1]
+          rw [hp1, hp2, hp3, hp4] at hdiff_nn
+          dsimp only [c] at hdiff_nn
+          linarith
+        rw [← hsplit, hA_norm] at hw
+        have hcoeff : (1 + ((rest.length : ℝ))⁻¹) * (rest.length : ℝ) =
+            (rest.length : ℝ) + 1 := by
+          field_simp [ne_of_gt hlen_pos]
+        have h1 : (1 + ((rest.length : ℝ))⁻¹) * hsNormSq B ≤
+            ((rest.length : ℝ) + 1) *
+              (rest.map fun K => hsNormSq (1 - K)).sum := by
+          calc
+            (1 + ((rest.length : ℝ))⁻¹) * hsNormSq B
+                ≤ (1 + ((rest.length : ℝ))⁻¹) *
+                    ((rest.length : ℝ) *
+                      (rest.map fun K => hsNormSq (1 - K)).sum) :=
+                  mul_le_mul_of_nonneg_left ih (by positivity)
+            _ = ((1 + ((rest.length : ℝ))⁻¹) * (rest.length : ℝ)) *
+                  (rest.map fun K => hsNormSq (1 - K)).sum := by ring
+            _ = ((rest.length : ℝ) + 1) *
+                  (rest.map fun K => hsNormSq (1 - K)).sum := by rw [hcoeff]
+        dsimp only [B] at h1 hw
+        have hcast : (((rest.length + 1 : ℕ) : ℝ)) = (rest.length : ℝ) + 1 := by push_cast; ring
+        rw [hcast]
+        linarith
+
+/-- Four-link `SU(N)` holonomy defect bound when each of the 4 constituent links lies within
+Hilbert–Schmidt squared distance `ρ_sq` of `1`:
+`hsNormSq (U₁ * U₂ * U₃⁻¹ * U₄⁻¹ - 1) ≤ 16 * ρ_sq`. -/
+theorem hsNormSq_fourLink_holonomy_sub_one_le {N : ℕ}
+    {U₁ U₂ U₃ U₄ : Matrix.specialUnitaryGroup (Fin N) ℂ} {ρ_sq : ℝ}
+    (h1 : hsNormSq (((U₁ : Matrix.specialUnitaryGroup (Fin N) ℂ) :
+      Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq)
+    (h2 : hsNormSq (((U₂ : Matrix.specialUnitaryGroup (Fin N) ℂ) :
+      Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq)
+    (h3 : hsNormSq (((U₃ : Matrix.specialUnitaryGroup (Fin N) ℂ) :
+      Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq)
+    (h4 : hsNormSq (((U₄ : Matrix.specialUnitaryGroup (Fin N) ℂ) :
+      Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq) :
+    hsNormSq ((((U₁ * U₂ * U₃⁻¹ * U₄⁻¹ : Matrix.specialUnitaryGroup (Fin N) ℂ) :
+      Matrix (Fin N) (Fin N) ℂ)) - 1) ≤ 16 * ρ_sq := by
+  have hU_mem : ∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+      (U : Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
+    fun U => (Matrix.mem_specialUnitaryGroup_iff.mp U.2).1
+  have h_inv_dist : ∀ U : Matrix.specialUnitaryGroup (Fin N) ℂ,
+      hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) -
+        (((U⁻¹ : Matrix.specialUnitaryGroup (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ))) =
+        hsNormSq ((U : Matrix (Fin N) (Fin N) ℂ) - 1) := by
+    intro U
+    have hmul : (1 : Matrix (Fin N) (Fin N) ℂ) -
+        (((U⁻¹ : Matrix.specialUnitaryGroup (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ)) =
+        ((U : Matrix (Fin N) (Fin N) ℂ) - 1) *
+          (((U⁻¹ : Matrix.specialUnitaryGroup (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ)) := by
+      rw [Matrix.sub_mul, Matrix.one_mul]
+      have hUU : (U : Matrix (Fin N) (Fin N) ℂ) *
+          (((U⁻¹ : Matrix.specialUnitaryGroup (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ)) = 1 :=
+        congrArg Subtype.val (mul_inv_cancel U)
+      rw [hUU]
+    rw [hmul]
+    exact hsNormSq_mul_right_unitary _ (hU_mem U⁻¹)
+  have h_rev : ∀ A : Matrix (Fin N) (Fin N) ℂ,
+      hsNormSq (1 - A) = hsNormSq (A - 1) := fun A => by
+    have : (1 : Matrix (Fin N) (Fin N) ℂ) - A = -(A - 1) := by abel
+    rw [this, hsNormSq_neg]
+  let L : List (Matrix (Fin N) (Fin N) ℂ) :=
+    [(U₁ : Matrix (Fin N) (Fin N) ℂ),
+     (U₂ : Matrix (Fin N) (Fin N) ℂ),
+     ((U₃⁻¹ : Matrix.specialUnitaryGroup (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ),
+     ((U₄⁻¹ : Matrix.specialUnitaryGroup (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ)]
+  have hL_U : ∀ M ∈ L, M ∈ Matrix.unitaryGroup (Fin N) ℂ := by
+    intro M hM
+    simp only [L, List.mem_cons, List.not_mem_nil, or_false] at hM
+    rcases hM with rfl | rfl | rfl | rfl
+    · exact hU_mem U₁
+    · exact hU_mem U₂
+    · exact hU_mem U₃⁻¹
+    · exact hU_mem U₄⁻¹
+  have hprod_eq : L.prod = (((U₁ * U₂ * U₃⁻¹ * U₄⁻¹ :
+      Matrix.specialUnitaryGroup (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ)) := by
+    simp only [L, List.prod_cons, List.prod_nil, mul_one]
+    push_cast
+    simp [mul_assoc]
+  have hlist := unitary_hsNormSq_one_sub_listProd_le L hL_U
+  rw [hprod_eq, h_rev] at hlist
+  simp only [L, List.length_cons, List.length_nil, Nat.reduceAdd, Nat.cast_ofNat,
+    List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at hlist
+  rw [h_rev (U₁ : Matrix (Fin N) (Fin N) ℂ),
+      h_rev (U₂ : Matrix (Fin N) (Fin N) ℂ),
+      h_inv_dist U₃, h_inv_dist U₄] at hlist
+  linarith
+
+end UnitaryDefect
 
 /-! ## Standard orthonormal Hermitian basis -/
 

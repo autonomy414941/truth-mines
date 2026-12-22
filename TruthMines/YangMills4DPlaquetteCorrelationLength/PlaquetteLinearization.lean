@@ -230,12 +230,6 @@ noncomputable def sunExp {N : ℕ} (B : Matrix (Fin N) (Fin N) ℂ)
 
 /-! ## Section 2: Frobenius Submultiplicativity and Fourth-Order Taylor Estimates -/
 
-theorem hsNormSq_neg {N : ℕ} (F : Matrix (Fin N) (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (-F) = TruthMines.Core.hsNormSq F := by
-  unfold TruthMines.Core.hsNormSq
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  simp
-
 theorem re_trace_mul_conjTranspose_eq_hsNormSq {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) :
     (M * Mᴴ).trace.re = TruthMines.Core.hsNormSq M := by
   rw [Matrix.trace_mul_comm]
@@ -247,18 +241,6 @@ theorem re_trace_sq_eq_hsNormSq_of_isHermitian {N : ℕ} {F : Matrix (Fin N) (Fi
     (F * F).trace.re = TruthMines.Core.hsNormSq F := by
   have h := re_trace_mul_conjTranspose_eq_hsNormSq F
   rwa [hF.eq] at h
-
-theorem hsNormSq_mul_right_unitary {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
-    {U : Matrix (Fin N) (Fin N) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (A * U) = TruthMines.Core.hsNormSq A := by
-  rw [← re_trace_mul_conjTranspose_eq_hsNormSq (A * U),
-    ← re_trace_mul_conjTranspose_eq_hsNormSq A]
-  have hUU : U * Uᴴ = 1 := (Matrix.mem_unitaryGroup_iff).mp hU
-  have hprod : (A * U) * (A * U)ᴴ = A * Aᴴ := by
-    rw [Matrix.conjTranspose_mul]
-    calc (A * U) * (Uᴴ * Aᴴ) = A * (U * Uᴴ) * Aᴴ := by simp only [Matrix.mul_assoc]
-      _ = A * Aᴴ := by rw [hUU, Matrix.mul_one]
-  rw [hprod]
 
 theorem hsNormSq_mul_le {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) :
     TruthMines.Core.hsNormSq (A * B) ≤
@@ -491,7 +473,7 @@ private theorem unitaryExp_trace_taylor_nonneg {N : ℕ}
     dsimp [g₂, A₂]
     rw [Matrix.neg_mul, Matrix.trace_neg, Complex.neg_re, abs_neg, Matrix.mul_assoc]
     have h1 := abs_re_trace_mul_le_half_add_hsNormSq F (F * TruthMines.Core.unitaryExp F t)
-    rw [hsNormSq_mul_right_unitary F (TruthMines.Core.unitaryExp_mem_unitaryGroup hF t)] at h1
+    rw [TruthMines.Core.hsNormSq_mul_right_unitary F (TruthMines.Core.unitaryExp_mem_unitaryGroup hF t)] at h1
     linarith
   have hM₄ : ∀ t : ℝ, |g₄ t| ≤ (TruthMines.Core.hsNormSq F) ^ 2 := by
     intro t
@@ -499,7 +481,7 @@ private theorem unitaryExp_trace_taylor_nonneg {N : ℕ}
     rw [Matrix.mul_assoc]
     refine (abs_re_trace_mul_le_half_add_hsNormSq (F * F)
       ((F * F) * TruthMines.Core.unitaryExp F t)).trans ?_
-    rw [hsNormSq_mul_right_unitary (F * F) (TruthMines.Core.unitaryExp_mem_unitaryGroup hF t)]
+    rw [TruthMines.Core.hsNormSq_mul_right_unitary (F * F) (TruthMines.Core.unitaryExp_mem_unitaryGroup hF t)]
     have hsq : TruthMines.Core.hsNormSq (F * F) ≤ (TruthMines.Core.hsNormSq F) ^ 2 := by
       rw [sq]; exact hsNormSq_mul_le F F
     linarith
@@ -572,22 +554,8 @@ theorem hsNormSq_unitaryExp_sub_one_le {N : ℕ}
   have hU := TruthMines.Core.unitaryExp_mem_unitaryGroup hF s
   have hdef : TruthMines.Core.hsNormSq (TruthMines.Core.unitaryExp F s - 1) =
       2 * ((N : ℝ) - (TruthMines.Core.unitaryExp F s).trace.re) := by
-    have hneg : TruthMines.Core.unitaryExp F s - 1 = -(1 - TruthMines.Core.unitaryExp F s) := by
-      abel
-    rw [hneg, hsNormSq_neg]
-    have hWW : (TruthMines.Core.unitaryExp F s)ᴴ * TruthMines.Core.unitaryExp F s = 1 :=
-      Matrix.mem_unitaryGroup_iff'.mp hU
-    have hre := congrArg Complex.re
-      (TruthMines.Core.hsInner_self_eq_hsNormSq (1 - TruthMines.Core.unitaryExp F s))
-    rw [Complex.ofReal_re] at hre
-    rw [← hre]
-    unfold TruthMines.Core.hsInner
-    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.sub_mul,
-      Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hWW,
-      Matrix.trace_sub, Matrix.trace_one, Fintype.card_fin,
-      Matrix.trace_conjTranspose, Complex.sub_re, Complex.star_def, Complex.conj_re,
-      Complex.natCast_re]
-    ring
+    simpa only [Fintype.card_fin] using
+      TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect hU
   rw [hdef]
   by_cases hs : 0 ≤ s
   · have h := (unitaryExp_trace_taylor_nonneg hF hs).1
@@ -601,7 +569,7 @@ theorem hsNormSq_unitaryExp_sub_one_le {N : ℕ}
         rw [smul_neg, neg_smul, smul_neg, neg_neg]
       rw [harg]
     have h := (unitaryExp_trace_taylor_nonneg hnegF hns).1
-    rw [← hexp_eq, hsNormSq_neg] at h
+    rw [← hexp_eq, TruthMines.Core.hsNormSq_neg] at h
     have hs2 : (-s) ^ 2 = s ^ 2 := by ring
     rw [hs2] at h
     linarith
@@ -714,7 +682,7 @@ theorem hsNormSq_unitaryExp_sub_one_sub_linear_le {N : ℕ}
       push_cast; rw [smul_neg, neg_smul, smul_neg, neg_neg]
     rw [hexp_eq, hlin_eq]
     have h := nonneg_case hnegF hns
-    rw [hsNormSq_neg] at h
+    rw [TruthMines.Core.hsNormSq_neg] at h
     have hs4 : (-s) ^ 4 = s ^ 4 := by ring
     rwa [hs4] at h
 
@@ -774,19 +742,19 @@ theorem hsNormSq_fourExp_plaquette_sub_linear_le {N : ℕ}
   have hc2 : TruthMines.Core.hsNormSq (W₂ - 1) ≤ s ^ 2 * E₂ :=
     hsNormSq_unitaryExp_sub_one_le hX₂ s
   have hc3 : TruthMines.Core.hsNormSq (W₃ - 1) ≤ s ^ 2 * E₃ := by
-    simpa [E₃, hsNormSq_neg] using hsNormSq_unitaryExp_sub_one_le hX₃' s
+    simpa [E₃, TruthMines.Core.hsNormSq_neg] using hsNormSq_unitaryExp_sub_one_le hX₃' s
   have hc4 : TruthMines.Core.hsNormSq (W₄ - 1) ≤ s ^ 2 * E₄ := by
-    simpa [E₄, hsNormSq_neg] using hsNormSq_unitaryExp_sub_one_le hX₄' s
+    simpa [E₄, TruthMines.Core.hsNormSq_neg] using hsNormSq_unitaryExp_sub_one_le hX₄' s
   have hr1 : TruthMines.Core.hsNormSq (W₁ - 1 - L₁) ≤ (5 / 12 : ℝ) * s ^ 4 * E₁ ^ 2 :=
     hsNormSq_unitaryExp_sub_one_sub_linear_le hX₁ s
   have hr2 : TruthMines.Core.hsNormSq (W₂ - 1 - L₂) ≤ (5 / 12 : ℝ) * s ^ 4 * E₂ ^ 2 :=
     hsNormSq_unitaryExp_sub_one_sub_linear_le hX₂ s
   have hr3 : TruthMines.Core.hsNormSq (W₃ - 1 - L₃) ≤ (5 / 12 : ℝ) * s ^ 4 * E₃ ^ 2 := by
     have h := hsNormSq_unitaryExp_sub_one_sub_linear_le hX₃' s
-    rwa [hsNormSq_neg] at h
+    rwa [TruthMines.Core.hsNormSq_neg] at h
   have hr4 : TruthMines.Core.hsNormSq (W₄ - 1 - L₄) ≤ (5 / 12 : ℝ) * s ^ 4 * E₄ ^ 2 := by
     have h := hsNormSq_unitaryExp_sub_one_sub_linear_le hX₄' s
-    rwa [hsNormSq_neg] at h
+    rwa [TruthMines.Core.hsNormSq_neg] at h
   have h12_lin : TruthMines.Core.hsNormSq ((W₁ * W₂ - 1) - (L₁ + L₂)) ≤
       (3 / 2 : ℝ) * s ^ 4 * (E₁ + E₂) ^ 2 := by
     have h := hsNormSq_mul_sub_one_sub_add_le W₁ W₂ L₁ L₂
@@ -814,7 +782,7 @@ theorem hsNormSq_fourExp_plaquette_sub_linear_le {N : ℕ}
       rw [Matrix.sub_mul, Matrix.one_mul]; abel
     rw [hid]
     have h := hsNormSq_add_le_two_mul ((W₁ - 1) * W₂) (W₂ - 1)
-    rw [hsNormSq_mul_right_unitary (W₁ - 1)
+    rw [TruthMines.Core.hsNormSq_mul_right_unitary (W₁ - 1)
       (TruthMines.Core.unitaryExp_mem_unitaryGroup hX₂ s)] at h
     linarith
   have h34_chord : TruthMines.Core.hsNormSq (W₃ * W₄ - 1) ≤ 2 * s ^ 2 * (E₃ + E₄) := by
@@ -822,7 +790,7 @@ theorem hsNormSq_fourExp_plaquette_sub_linear_le {N : ℕ}
       rw [Matrix.sub_mul, Matrix.one_mul]; abel
     rw [hid]
     have h := hsNormSq_add_le_two_mul ((W₃ - 1) * W₄) (W₄ - 1)
-    rw [hsNormSq_mul_right_unitary (W₃ - 1)
+    rw [TruthMines.Core.hsNormSq_mul_right_unitary (W₃ - 1)
       (TruthMines.Core.unitaryExp_mem_unitaryGroup hX₄' s)] at h
     linarith
   have hL_sum : (s : ℂ) • (Complex.I • (X₁ + X₂ - X₃ - X₄)) = (L₁ + L₂) + (L₃ + L₄) := by

@@ -10,7 +10,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionGeometry
 Classical tree and forest gauge-fixing equivalence on finite periodic 4D `SU(N)` lattice gauge
 theories (Creutz, *Phys. Rev. D* 15 (1977), 1128–1136; Seiler, *Gauge Theories as a Problem
 of Constructive Quantum Field Theory and Statistical Mechanics*, Lecture Notes in Physics 159,
-Springer, 1982, §III.A):
+Springer, 1982, Section 2.a, Lemma 2.1):
 
 1. **General Ranked Acyclic Forest Gauge Fixing (`IsRankedForest`)**:
    - Any subset `T : Finset (Link4D L)` equipped with a site ranking `rank : Site4D L → ℕ` that
@@ -416,8 +416,8 @@ def axialSiteRank {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (x : Site4D L) : �
   ∑ μ : Fin 4, (x μ).val
 
 /-- Explicit coordinate-ordered maximal axial spanning comb tree on `Site4D L` realizing
-maximal-tree gauge fixing (cf. Creutz, *Phys. Rev. D* 15 (1977), 1128–1136; Seiler,
-*Lecture Notes in Physics* 159, Springer, 1982, §III.A):
+maximal-tree gauge fixing (cf. Creutz, *Phys. Rev. D* 15 (1977), 1128–1136, Section II; Seiler,
+*Lecture Notes in Physics* 159, Springer, 1982, Section 2.a, Lemma 2.1):
 link `(x, μ)` belongs to `maximalAxialCombTree L` iff stepping along `μ` does not wrap around
 `L μ` (`(x μ).val + 1 < L μ`) and all higher-index coordinates vanish (`∀ ν > μ, x ν = 0`). -/
 def maximalAxialCombTree (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] : Finset (Link4D L) :=

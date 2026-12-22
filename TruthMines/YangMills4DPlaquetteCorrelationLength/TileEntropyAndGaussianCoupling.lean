@@ -1138,14 +1138,14 @@ theorem crossAction_le_on_surfBall {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} 
       (hface_shift μ ν (ne_of_lt hμν) hend)
     have he3 := link_hsNormSq_le_of_surfBall hβ_pos hn hL hV_surf hVc_ball (shiftSite x ν, μ)
       (hface_shift ν μ (ne_of_gt hμν) hend.symm)
-    have h4 := hsNormSq_fourLink_holonomy_sub_one_le he1 he2 he3 he4
+    have h4 := TruthMines.Core.hsNormSq_fourLink_holonomy_sub_one_le he1 he2 he3 he4
     have hhol_le : TruthMines.Core.hsNormSq
         (((plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩ : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
         16 / β := by
       unfold plaquetteHolonomy
       dsimp only [U]
       simpa only [mul_one_div] using h4
-    have hunit := unitary_hsNormSq_sub_one_eq_two_mul_defect
+    have hunit := TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
       (Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩).2).1
     rw [hunit] at hhol_le
     have hdef_eq : β * (1 - ((plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩).1.trace.re) / (N : ℝ)) =
