@@ -10,7 +10,8 @@ The algebra `T k R` consists of three copies of the suffix-sum algebra `W k R`, 
 `(x * y) τ = x (τ + 1) * y (τ + 2)`.
 
 On the basis `e (l, τ)`: `e (l, τ) * e (l, τ + 1) = ∑ r ≤ l, e (r, τ + 2)` and all other products
-of basis vectors vanish.  It is free of rank `3 k`, neither commutative nor associative.
+of basis vectors vanish.  It is free with a basis of `3 k` elements, and for `k ≥ 1` and a
+non-trivial ring `R` it is neither commutative nor associative.
 
 * `ptag t τ` tags every leaf of a planar tree by its position: the root carries `τ`, a left
   child the tag of its parent plus one, a right child the tag of its parent plus two.
@@ -25,9 +26,11 @@ of basis vectors vanish.  It is free of rank `3 k`, neither commutative nor asso
   multiplicities that force `2 ≠ 0` in the commutative case are all equal to one here, and
   `identity_of_T` holds over every infinite field.
 
-The algebra `T k R` has no identity element when `k ≥ 1`: if `y` is supported on the tag `0`,
-then every product `x * y` is supported on the tag `1`.  The unital statements are about its
-unital hull `Unitization R (T k R)`, of rank `3 k + 1`.
+For `k ≥ 1` and a non-trivial ring `R` the algebra `T k R` has no identity element: if `y` is
+supported on the tag `0`, then every product `x * y` is supported on the tag `1`.  The unital
+statements are about its unital hull `Unitization R (T k R)`.  The rank statements
+(`T.finrank_eq`, `finrank_unitization_T`: ranks `3 k` and `3 k + 1`) assume that `R` is
+non-trivial; the statements on identities hold over every commutative ring.
 -/
 
 namespace TruthMines.IdentityFreeDimension
@@ -216,7 +219,7 @@ instance : SMulCommClass R (T k R) (T k R) :=
 instance : Module.Free R (T k R) := inferInstanceAs (Module.Free R (Fin 3 → W k R))
 instance : Module.Finite R (T k R) := inferInstanceAs (Module.Finite R (Fin 3 → W k R))
 
-/-- `T k R` is free of rank `3 k`. -/
+/-- Over a non-trivial ring, `T k R` is free of rank `3 k`. -/
 theorem finrank_eq [Nontrivial R] : Module.finrank R (T k R) = 3 * k := by
   show Module.finrank R (Fin 3 → W k R) = 3 * k
   rw [Module.finrank_pi_fintype]
@@ -383,7 +386,7 @@ theorem multilinear_identity_of_unitization_T {f : FreeNonUnitalNonAssocAlgebra 
     f = 0 :=
   multilinear_identity_of_T hk hnk hf (lift_eq_zero_of_unitization hU)
 
-/-- The unitization of `T k R` is free of rank `3 k + 1`. -/
+/-- Over a non-trivial ring, the unitization of `T k R` is free of rank `3 k + 1`. -/
 theorem finrank_unitization_T [Nontrivial R] :
     Module.finrank R (Unitization R (T k R)) = 3 * k + 1 := by
   rw [(Unitization.linearEquiv R R (T k R)).finrank_eq, Module.finrank_prod, T.finrank_eq,

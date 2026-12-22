@@ -8,6 +8,11 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 The unitization `Unitization R (W k R)` of the suffix-sum algebra is a unital commutative
 non-associative `R`-algebra, free of rank `k + 1`, and it contains `W k R`.  Hence every
 multilinear identity of degree `≤ k + 1` of the unitization is a consequence of commutativity.
+
+The scalar-action instances and the evaluation lemmas `lift_inr` and
+`lift_eq_zero_of_unitization` are stated for the unitization of an arbitrary non-associative
+algebra; they are also used for the non-commutative algebra of
+`TruthMines.IdentityFreeDimension.NonCommutative`.
 -/
 
 namespace TruthMines.IdentityFreeDimension
