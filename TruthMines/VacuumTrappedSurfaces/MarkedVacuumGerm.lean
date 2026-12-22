@@ -50,7 +50,7 @@ private theorem initial_tangent {N:Set Vec4} {Ω:Set X} {φ:Vec4→Vec4}
   simp only [map_sum,map_smul,linear,ContinuousLinearMap.id_apply]
   exact (vec4_eq_sum_basisVec4 v).symm
 
-private theorem smoothInverseOn {N:Set Vec4} (oN:IsOpen N) {f:Vec4→Vec4}
+theorem smoothInverseOn {N:Set Vec4} (oN:IsOpen N) {f:Vec4→Vec4}
     (sf:ContDiffOn ℝ ∞ f N) {a:Vec4} (ha:a∈N) (L:Vec4≃L[ℝ]Vec4)
     (d:HasFDerivAt f (L:Vec4→L[ℝ]Vec4) a) :
     ∃e:OpenPartialHomeomorph Vec4 Vec4,(e:Vec4→Vec4)=f ∧ a∈e.source ∧ e.source⊆N ∧
@@ -167,7 +167,7 @@ private theorem inverse_under_push (J B H:M) (j:IsUnit J.det) (eq:H=J.transpose*
     _=(J*J⁻¹)*B⁻¹*(J.transpose⁻¹*J.transpose) := by simp only [Matrix.mul_assoc]
     _=_ := by rw [Matrix.mul_nonsing_inv _ j,Matrix.nonsing_inv_mul _ jt,Matrix.one_mul,Matrix.mul_one]
 
-private theorem jet_component {Φ:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt ℝ Φ x) (k a:Fin 4) :
+theorem jet_component {Φ:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt ℝ Φ x) (k a:Fin 4) :
     chartJet Φ x a k=jacobianMat4 Φ x k a := by
   let p:Vec4→L[ℝ]ℝ:=EuclideanSpace.proj k
   have e:(fun z=>Φ z k)=p ∘ Φ:=rfl
@@ -217,7 +217,7 @@ open Filter
 set_option autoImplicit false
 local notation "M" => Matrix (Fin 4) (Fin 4) ℝ
 
-private theorem jacobian_action {Φ:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt ℝ Φ x) (v:Vec4) :
+theorem jacobian_action {Φ:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt ℝ Φ x) (v:Vec4) :
     (fderiv ℝ Φ x v).ofLp=(jacobianMat4 Φ x).mulVec v.ofLp := by
   funext k
   let p:Vec4→L[ℝ]ℝ:=EuclideanSpace.proj k
@@ -228,7 +228,7 @@ private theorem jacobian_action {Φ:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt �
     _ = ∑i:Fin 4,jacobianMat4 Φ x k i*v i :=sum_congr rfl fun a _=>by rw [jet_component d k a,mul_comm]
     _ = _ := rfl
 
-private theorem jacobian_chain {Φ Ψ:Vec4→Vec4} {x:Vec4}
+theorem jacobian_chain {Φ Ψ:Vec4→Vec4} {x:Vec4}
     (d:DifferentiableAt ℝ Φ x) (e:DifferentiableAt ℝ Ψ (Φ x)) :
     jacobianMat4 (Ψ ∘ Φ) x=(jacobianMat4 Ψ (Φ x))*(jacobianMat4 Φ x) := by
   ext i j
