@@ -19,6 +19,9 @@ namespace TruthMines.ComplexityRankCorners
 
 variable {A : Type*} [CStarAlgebra A]
 
+theorem norm_mul_le_one {a b : A} (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) : ‖a * b‖ ≤ 1 :=
+  (norm_mul_le a b).trans (by simpa using mul_le_mul ha hb (norm_nonneg _) zero_le_one)
+
 /-- The algebra of bounded sequences in `A`. -/
 def boundedSeq (A : Type*) [CStarAlgebra A] : Subalgebra ℂ (ℕ → A) where
   carrier := {a | ∃ r : ℝ, ∀ n, ‖a n‖ ≤ r}
@@ -80,6 +83,11 @@ def nullCon (A : Type*) [CStarAlgebra A] : RingCon (BSeq A) where
 
 /-- The bounded sequences modulo the null sequences. -/
 abbrev Q (A : Type*) [CStarAlgebra A] := (nullCon A).Quotient
+
+instance : Ring (Q A) := inferInstance
+instance : Algebra ℂ (Q A) := inferInstance
+instance : AddCommGroup (Q A) := inferInstance
+instance : AddGroup (Q A) := inferInstance
 
 /-- The class of a bounded sequence. -/
 def cls : BSeq A →ₐ[ℂ] Q A := { (nullCon A).mk' with commutes' := fun _ => rfl }
