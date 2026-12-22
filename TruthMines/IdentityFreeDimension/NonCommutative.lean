@@ -203,8 +203,8 @@ theorem lift_apply {X : Type*} (x : X → T k R) (w : FreeMagma X) : ∀ τ : Fi
 
 /-- Evaluation at elements with a single non-zero component: the value vanishes unless the
 tagging `b` of the variables induces the positional tags of the tree. -/
-theorem lift_single_apply {X : Type*} [DecidableEq X] (b : X → Fin 3) (y : X → W k R) (w : FreeMagma X) :
-    ∀ τ : Fin 3, (FreeMagma.lift (fun i => (single (b i) (y i) : T k R)) w) τ
+theorem lift_single_apply {X : Type*} [DecidableEq X] (b : X → Fin 3) (y : X → W k R)
+    (w : FreeMagma X) : ∀ τ : Fin 3, (FreeMagma.lift (fun i => (single (b i) (y i) : T k R)) w) τ
       = if tmap (fun i => (i, b i)) w = ptag w τ then FreeMagma.lift y w else 0 := by
   induction w using FreeMagma.rec with
   | of a =>
@@ -359,7 +359,8 @@ theorem identity_of_T [Infinite K] (h2 : (2 : K) ≠ 0) (hk : 0 < k)
   -- the polynomial of the tagged monomials, in the variables `(variable, tag)`
   let g : FreeNonUnitalNonAssocAlgebra K (X × Fin 3) :=
     MonoidAlgebra.ofCoeff (Finsupp.mapDomain (fun w : FreeMagma X => ptag w 0) f.coeff)
-  have hgc : ∀ w, g.coeff (ptag w 0) = f.coeff w := fun w => Finsupp.mapDomain_apply_of_injective hφ _ _
+  have hgc : ∀ w, g.coeff (ptag w 0) = f.coeff w := fun w =>
+    Finsupp.mapDomain_apply_of_injective hφ _ _
   have hgs : g.coeff.support = f.coeff.support.image fun w : FreeMagma X => ptag w 0 :=
     Finsupp.mapDomain_support_of_injective hφ _
   have hni : ∀ w ∈ f.coeff.support, ni w ≤ k := fun w hw => by
