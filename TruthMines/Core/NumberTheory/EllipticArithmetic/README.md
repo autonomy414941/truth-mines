@@ -303,6 +303,24 @@ arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
 
+## Complex periods of weight-two cusp forms
+
+[WeightTwoComplexPeriods.lean](LFunction/WeightTwoComplexPeriods.lean)
+constructs the unique integral-symbol functional of a native weight-two
+cusp form at each positive Gamma0 level. On an oriented edge it is the
+difference of the endpoint periods; from infinity to a finite rational
+cusp it gives the analytically continued additive L-value at one. The map
+is complex-linear and injective. The proof uses the Mathlib constancy
+theorem for weight-zero modular forms when all endpoint periods vanish.
+The source of the functional is the existing integral coinvariant module,
+not a torsion-free replacement.
+
+[WeightTwoPrimitiveTransport.lean](LFunction/WeightTwoPrimitiveTransport.lean)
+shares the primitive-transport calculation with the existing Sprung proof.
+The ordinary p-adic modules use the same rational cusp embedding. No
+algebraic period comparison, modularity, or p-adic interpolation of
+complex values is asserted here.
+
 ## Mazur–Tate elements over the full finite unit groups
 
 [MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native
