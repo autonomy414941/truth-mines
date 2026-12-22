@@ -72,7 +72,7 @@ the terms and $d$ cannot give a subvolume law for the square.
 The terms between two neighbouring columns add up to an operator whose norm grows with $h$. In the
 frustration-free case this does no harm. Replace their sum by the projection onto the orthogonal
 complement of their common kernel. The ground state stays the same, and by the detectability lemma
-and the quantum union bound the gap changes by at most a constant factor.
+and the quantum union bound the gap decreases by at most a constant factor.
 
 **The step from $D$ to $D+1$.** Parallel copies of the chains fill a box in $\mathbb Z^D$, with the
 same gap and with entropy $(\log d)^2/(16\log257)$ per boundary edge of the half box. So the
