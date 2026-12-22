@@ -122,9 +122,10 @@ structure StationaryGaussianNullCollar4
             (q 0 * u 1 - q 1 * u 0) * (q 0 * w 1 - q 1 * w 0)) ∧
       (∀ q ∈ unitSphere2, ∀ u : Vec3,
         @inner ℝ Vec3 _ q u = 0 → q 0 * u 1 - q 1 * u 0 = 0 →
-        bilinForm4 (g (Ψ₀ 0 q))
-          (covDerivAlongVec4 g (L₀ (Ψ₀ 0 q)) (collarHorizonGen4 T Z Ω_rot) (Ψ₀ 0 q))
-          (fderiv ℝ (Ψ₀ 0) q u) = 0) ∧
+        HasDerivAt
+          (fun r => bilinForm4 (g (Ψ₀ r q))
+            (collarHorizonGen4 T Z Ω_rot (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u))
+          0 0) ∧
       -- Smooth stationary Ionescu–Klainerman auxiliary 2-form A_aux on U
       (∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U) ∧
       (∀ z ∈ U, ∀ p q : Fin 4, A_aux z p q + A_aux z q p = 0) ∧
@@ -635,6 +636,10 @@ def evenSphereExtDr (F : ℝ × Vec3 → ℝ) (r y : ℝ) : ℝ :=
   let dF_r : ℝ × Vec3 → ℝ := fun p => fderiv ℝ F p (1, 0)
   evenSphereExtY dF_r r y
 
+/-- Meridian semicircle `{(√(1 - y²), 0, y) | y ∈ [-1, 1]} ⊆ unitSphere2`. -/
+def meridianArc2 : Set Vec3 :=
+  {q : Vec3 | ∃ y ∈ Icc (-1 : ℝ) 1, q = mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y}
+
 lemma mkVec3_sqrt_mem_unitSphere2 {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) :
     mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y ∈ unitSphere2 := by
   have h : mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y = sphereChart2 y 0 := by
@@ -642,10 +647,26 @@ lemma mkVec3_sqrt_mem_unitSphere2 {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) :
   rw [h]
   exact sphereChart2_mem_unitSphere2 hy 0
 
+lemma meridianArc2_subset_unitSphere2 : meridianArc2 ⊆ unitSphere2 := by
+  rintro q ⟨y, hy, rfl⟩
+  exact mkVec3_sqrt_mem_unitSphere2 hy
+
+lemma mkVec3_sqrt_mem_meridianArc2 {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) :
+    mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y ∈ meridianArc2 :=
+  ⟨y, hy, rfl⟩
+
 lemma mkVec3_pole_mem_unitSphere2 (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
     mkVec3 0 0 σ ∈ unitSphere2 := by
   rcases hσ with rfl | rfl <;>
     simp [unitSphere2, EuclideanSpace.norm_eq, Fin.sum_univ_three, mkVec3]
+
+lemma mkVec3_pole_mem_meridianArc2 (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
+    mkVec3 0 0 σ ∈ meridianArc2 := by
+  rcases hσ with rfl | rfl
+  · refine ⟨1, ⟨by norm_num, le_rfl⟩, ?_⟩
+    simp
+  · refine ⟨-1, ⟨le_rfl, by norm_num⟩, ?_⟩
+    simp
 
 lemma fderiv_even_q0_eq_zero_at_axis
     {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg)
@@ -719,7 +740,7 @@ lemma fderiv_even_q0_eq_zero_at_axis
 /-- Continuity of `evenSphereDerivY F` on `Ioo (-r_reg) r_reg ×ˢ Icc (-1) 1` across both poles
 `y = ±1` (`0 sorry`). -/
 lemma continuousOn_evenSphereDerivY
-    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : unitSphere2 ⊆ O_reg)
+    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
     (hF_C2 : ContDiffOn ℝ 2 F (Ioo (-r_reg) r_reg ×ˢ O_reg))
     (hF_even : ∀ r ∈ Ioo (-r_reg) r_reg, ∀ u y : ℝ,
@@ -744,7 +765,7 @@ lemma continuousOn_evenSphereDerivY
       continuous_const continuous_snd)
   have hpt_mem : ∀ p ∈ Ioo (-r_reg) r_reg ×ˢ Icc (-1 : ℝ) 1,
       ptMap p ∈ Ioo (-r_reg) r_reg ×ˢ O_reg := fun p hp =>
-    ⟨hp.1, hS2_O (mkVec3_sqrt_mem_unitSphere2 hp.2)⟩
+    ⟨hp.1, hS2_O (mkVec3_sqrt_mem_meridianArc2 hp.2)⟩
   have hterm2_cont : ContinuousOn
       (fun p : ℝ × ℝ => fderiv ℝ F (ptMap p) (0, basisVec3 2))
       (Ioo (-r_reg) r_reg ×ˢ Icc (-1 : ℝ) 1) :=
@@ -922,7 +943,7 @@ lemma continuousOn_evenSphereDerivY
 `F (r, mkVec3 1 0 0) + ∫ u in 0..y, evenSphereDerivYClamped F r u` for all `y ∈ ℝ`, yielding
 `HasDerivAt (evenSphereExtY F r) (evenSphereDerivYClamped F r y) y` everywhere on `ℝ` (`0 sorry`). -/
 lemma hasDerivAt_evenSphereExtY_y
-    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : unitSphere2 ⊆ O_reg)
+    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
     (hF_C2 : ContDiffOn ℝ 2 F (Ioo (-r_reg) r_reg ×ˢ O_reg))
     (hF_even : ∀ r ∈ Ioo (-r_reg) r_reg, ∀ u y : ℝ,
@@ -947,7 +968,7 @@ lemma hasDerivAt_evenSphereExtY_y
     have hF_C1 : ContDiffOn ℝ 1 F (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
       hF_C2.of_le (by norm_num)
     have hpz_mem : (r, mkVec3 (Real.sqrt (1 - z ^ 2)) 0 z) ∈ Ioo (-r_reg) r_reg ×ˢ O_reg :=
-      ⟨hr, hS2_O (mkVec3_sqrt_mem_unitSphere2 ⟨hz.1.le, hz.2.le⟩)⟩
+      ⟨hr, hS2_O (mkVec3_sqrt_mem_meridianArc2 ⟨hz.1.le, hz.2.le⟩)⟩
     have hdiff : DifferentiableAt ℝ F (r, mkVec3 (Real.sqrt (1 - z ^ 2)) 0 z) :=
       (hF_C1.contDiffAt (hOpenS.mem_nhds hpz_mem)).differentiableAt one_ne_zero
     have hsq_d : HasDerivAt (fun w : ℝ => Real.sqrt (1 - w ^ 2))
@@ -1020,7 +1041,7 @@ lemma hasDerivAt_evenSphereExtY_y
       (continuous_const.prodMk (continuous_mkVec3_of_coords
         (Real.continuous_sqrt.comp (continuous_const.sub (continuous_clampLat1.pow 2)))
         continuous_const continuous_clampLat1))
-      fun z => ⟨hr, hS2_O (mkVec3_sqrt_mem_unitSphere2 (clampLat1_mem_Icc z))⟩
+      fun z => ⟨hr, hS2_O (mkVec3_sqrt_mem_meridianArc2 (clampLat1_mem_Icc z))⟩
   have hH_cont : Continuous H_int :=
     Differentiable.continuous fun z => (hH_deriv z).differentiableAt
   have h_eq_icc : ∀ z ∈ Icc (-1 : ℝ) 1,
@@ -1097,7 +1118,7 @@ lemma hasDerivAt_evenSphereExtY_y
 
 /-- Joint continuity of `evenSphereExtY F` on `Ioo (-r_reg) r_reg ×ˢ univ` (`0 sorry`). -/
 lemma continuousOn_evenSphereExtY
-    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : unitSphere2 ⊆ O_reg)
+    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
     (hF_C2 : ContDiffOn ℝ 2 F (Ioo (-r_reg) r_reg ×ˢ O_reg))
     (hF_even : ∀ r ∈ Ioo (-r_reg) r_reg, ∀ u y : ℝ,
@@ -1114,14 +1135,14 @@ lemma continuousOn_evenSphereExtY
       (continuous_fst.prodMk (continuous_mkVec3_of_coords
         (Real.continuous_sqrt.comp (continuous_const.sub (continuous_snd.pow 2)))
         continuous_const continuous_snd)).continuousOn
-      fun p hp => ⟨hp.1, hS2_O (mkVec3_sqrt_mem_unitSphere2 hp.2)⟩
+      fun p hp => ⟨hp.1, hS2_O (mkVec3_sqrt_mem_meridianArc2 hp.2)⟩
   have h_lo : ContinuousOn
       (fun p : ℝ × ℝ => F (p.1, mkVec3 0 0 (-1)) + (p.2 + 1) * evenSphereDerivY F p.1 (-1))
       (Ioo (-r_reg) r_reg ×ˢ Iic (-1 : ℝ)) := by
     have h1 : ContinuousOn (fun p : ℝ × ℝ => F (p.1, mkVec3 0 0 (-1)))
         (Ioo (-r_reg) r_reg ×ˢ Iic (-1 : ℝ)) :=
       hF_cont.comp (continuous_fst.prodMk continuous_const).continuousOn
-        fun p hp => ⟨hp.1, hS2_O (mkVec3_pole_mem_unitSphere2 (-1) (Or.inr rfl))⟩
+        fun p hp => ⟨hp.1, hS2_O (mkVec3_pole_mem_meridianArc2 (-1) (Or.inr rfl))⟩
     have h2 : ContinuousOn (fun p : ℝ × ℝ => evenSphereDerivY F p.1 (-1))
         (Ioo (-r_reg) r_reg ×ˢ Iic (-1 : ℝ)) :=
       hdy_cont.comp (continuous_fst.prodMk continuous_const).continuousOn
@@ -1133,7 +1154,7 @@ lemma continuousOn_evenSphereExtY
     have h1 : ContinuousOn (fun p : ℝ × ℝ => F (p.1, mkVec3 0 0 1))
         (Ioo (-r_reg) r_reg ×ˢ Ici (1 : ℝ)) :=
       hF_cont.comp (continuous_fst.prodMk continuous_const).continuousOn
-        fun p hp => ⟨hp.1, hS2_O (mkVec3_pole_mem_unitSphere2 1 (Or.inl rfl))⟩
+        fun p hp => ⟨hp.1, hS2_O (mkVec3_pole_mem_meridianArc2 1 (Or.inl rfl))⟩
     have h2 : ContinuousOn (fun p : ℝ × ℝ => evenSphereDerivY F p.1 1)
         (Ioo (-r_reg) r_reg ×ˢ Ici (1 : ℝ)) :=
       hdy_cont.comp (continuous_fst.prodMk continuous_const).continuousOn
@@ -1271,7 +1292,7 @@ lemma continuousOn_evenSphereExtY
 /-- Radial `r`-derivative `HasDerivAt (fun s => evenSphereExtY F s y) (evenSphereExtDr F r y) r`
 for any `C^∞` even-in-`q₀` profile `F` on `Ioo (-r_reg) r_reg ×ˢ O_reg` (`0 sorry`). -/
 lemma hasDerivAt_evenSphereExtY_r
-    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : unitSphere2 ⊆ O_reg)
+    {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
     (hF_sm : ContDiffOn ℝ (⊤ : ℕ∞) F (Ioo (-r_reg) r_reg ×ˢ O_reg))
     {r : ℝ} (hr : r ∈ Ioo (-r_reg) r_reg) (y : ℝ) :
@@ -1298,7 +1319,7 @@ lemma hasDerivAt_evenSphereExtY_r
       HasDerivAt (fun s => evenSphereDerivY F s σ) (evenSphereDerivY dF_r r σ) r := by
     intro σ hσ
     have hs0 : Real.sqrt (1 - σ ^ 2) = 0 := by rcases hσ with rfl | rfl <;> simp
-    have hq_O : mkVec3 0 0 σ ∈ O_reg := hS2_O (mkVec3_pole_mem_unitSphere2 σ hσ)
+    have hq_O : mkVec3 0 0 σ ∈ O_reg := hS2_O (mkVec3_pole_mem_meridianArc2 σ hσ)
     have hγ : ∀ s : ℝ, HasDerivAt (fun w : ℝ => (w, mkVec3 0 0 σ)) er s := fun s =>
       (hasDerivAt_id' s).prodMk (hasDerivAt_const s (mkVec3 0 0 σ))
     have hdf_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ F) (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
@@ -1383,7 +1404,7 @@ lemma hasDerivAt_evenSphereExtY_r
       simp [evenSphereExtY, hy_lt]
     rw [hfn, hval]
     have hp_m1 : (r, mkVec3 0 0 (-1)) ∈ Ioo (-r_reg) r_reg ×ˢ O_reg :=
-      ⟨hr, hS2_O (mkVec3_pole_mem_unitSphere2 (-1) (Or.inr rfl))⟩
+      ⟨hr, hS2_O (mkVec3_pole_mem_meridianArc2 (-1) (Or.inr rfl))⟩
     have hF_d : DifferentiableAt ℝ F (r, mkVec3 0 0 (-1)) :=
       (hF_sm.contDiffAt (hOpenS.mem_nhds hp_m1)).differentiableAt (by simp)
     have h1 : HasDerivAt (fun s => F (s, mkVec3 0 0 (-1))) (dF_r (r, mkVec3 0 0 (-1))) r :=
@@ -1399,7 +1420,7 @@ lemma hasDerivAt_evenSphereExtY_r
         simp [evenSphereExtY, hy_lt, hy_gt]
       rw [hfn, hval]
       have hp_p1 : (r, mkVec3 0 0 1) ∈ Ioo (-r_reg) r_reg ×ˢ O_reg :=
-        ⟨hr, hS2_O (mkVec3_pole_mem_unitSphere2 1 (Or.inl rfl))⟩
+        ⟨hr, hS2_O (mkVec3_pole_mem_meridianArc2 1 (Or.inl rfl))⟩
       have hF_d : DifferentiableAt ℝ F (r, mkVec3 0 0 1) :=
         (hF_sm.contDiffAt (hOpenS.mem_nhds hp_p1)).differentiableAt (by simp)
       have h1 : HasDerivAt (fun s => F (s, mkVec3 0 0 1)) (dF_r (r, mkVec3 0 0 1)) r :=
@@ -1415,7 +1436,7 @@ lemma hasDerivAt_evenSphereExtY_r
         simp [evenSphereExtY, hy_lt, hy_gt]
       rw [hfn, hval]
       have hp_y : (r, mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y) ∈ Ioo (-r_reg) r_reg ×ˢ O_reg :=
-        ⟨hr, hS2_O (mkVec3_sqrt_mem_unitSphere2 hy_cc)⟩
+        ⟨hr, hS2_O (mkVec3_sqrt_mem_meridianArc2 hy_cc)⟩
       have hF_d : DifferentiableAt ℝ F (r, mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y) :=
         (hF_sm.contDiffAt (hOpenS.mem_nhds hp_y)).differentiableAt (by simp)
       exact hF_d.hasFDerivAt.comp_hasDerivAt r
@@ -1458,7 +1479,7 @@ bounds (and `e^t` value/`y`-derivative bounds whenever `F(0, q) = 0` on `unitSph
 theorem even_sphere_profile_to_C1_on_R2
     {r_reg b₀ σ_side : ℝ} (hr_reg : 0 < r_reg)
     (hσ : σ_side ^ 2 = 1) (hb_ext : Real.exp (b₀ + 1) ≤ r_reg / 2)
-    {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : unitSphere2 ⊆ O_reg)
+    {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
     (hF_sm : ContDiffOn ℝ (⊤ : ℕ∞) F (Ioo (-r_reg) r_reg ×ˢ O_reg))
     (hF_even : ∀ r ∈ Ioo (-r_reg) r_reg, ∀ u y : ℝ,
@@ -1744,7 +1765,7 @@ theorem even_sphere_profile_to_C1_on_R2
       · -- Interior y ∈ (-1, 1): direct differentiation of -y * (∂_{q₀} F / s_y) + ∂_{q₂} F
         let sy := Real.sqrt (1 - y ^ 2)
         let qy : Vec3 := mkVec3 sy 0 y
-        have hqy_O : qy ∈ O_reg := hS2_O (mkVec3_sqrt_mem_unitSphere2 hy)
+        have hqy_O : qy ∈ O_reg := hS2_O (mkVec3_sqrt_mem_meridianArc2 hy)
         have hp_mem : (s, qy) ∈ Ioo (-r_reg) r_reg ×ˢ O_reg := ⟨hs_ioo, hqy_O⟩
         have hdf_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ F) (Ioo (-r_reg) r_reg ×ˢ O_reg) :=
           hF_sm.fderiv_of_isOpen hOpenS (by simp)
