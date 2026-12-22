@@ -295,3 +295,23 @@ identifies the genuine filtered limits and proves the p-primary Kummer,
 Selmer, and Sha exact sequence, with the rational term presented as the
 direct limit of actual rational point quotients. See [the scope and
 references](Selmer/README.md).
+
+
+## Native translations and the local Haar comparison
+
+[LocalReduction/AffineTranslation.lean](LocalReduction/AffineTranslation.lean)
+uses Mathlib's secant addition on actual Weierstrass points. In the invariant
+infinity coordinate, translation by an integral affine point reaches the
+entire free coordinate residue disk and preserves distances in either
+unit-Jacobian direction. The proof factors the secant poles through a
+denominator with unit norm, so it works in residue characteristics 2 and 3.
+
+[LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) specifies
+the remaining local comparison over all `ℚ_[p]`. The ambient Borel structure
+comes from the native affine chart and the Borel singleton at infinity, not
+from the integral residue atlas. The target asks for a finite invariant
+measure whose restriction is the existing atlas gauge, and for the total
+mass to be the actual smooth-reduction subgroup index times the local Euler
+value. `PadicTamagawaHaarNormalization` is an **unproved target proposition**,
+not a theorem. This does not claim the Tamagawa index algorithm or the BSD
+leading-coefficient formula.
