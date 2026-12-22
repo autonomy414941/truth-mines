@@ -43,7 +43,7 @@ def zeroTime (S : ReflectionPositiveSpace E) : Set E :=
 /-- A Euclidean realization with a marked, cyclic and complete time-zero slice.
 The map to the physical space is the actual quotient-completion map. -/
 structure Realization (C : ℝ≥0 → H →L[ℂ] H) (E : Type v) [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] where
+    [InnerProductSpace ℂ E] [CompleteSpace E] where
   space : ReflectionPositiveSpace E
   flow : space.ReflectionPositiveFlow
   futureClosed : IsClosed (space.positive : Set E)
@@ -55,7 +55,7 @@ structure Realization (C : ℝ≥0 → H →L[ℂ] H) (E : Type v) [NormedAddCom
   quotient : ∀ x : H, ∀ hx : slice x ∈ space.positive, space.q ⟨slice x, hx⟩ = physical x
   intertwines : ∀ (t : ℝ≥0) (x : H), flow.timeTransfer t (physical x) = physical (C t x)
 
-variable {C : ℝ≥0 → H →L[ℂ] H}
+variable [CompleteSpace E] [CompleteSpace E'] {C : ℝ≥0 → H →L[ℂ] H}
 
 /-- Isomorphism of marked Euclidean realizations, preserving both
 the future subspace and the reflection. -/
