@@ -551,6 +551,10 @@ abbrev sunProductHaar (N : ℕ) (E : Type v) [Fintype E] :
 abbrev WilsonLinkL2 (N : ℕ) (E : Type v) [Fintype E] :=
   Lp ℂ 2 (sunProductHaar N E)
 
+theorem continuous_sun_trace_re {N : ℕ} : Continuous (fun a : SUN N => a.1.trace.re) := by
+  refine Complex.continuous_re.comp (continuous_finsetSum _ fun i _ => ?_)
+  exact (continuous_apply i).comp ((continuous_apply i).comp continuous_subtype_val)
+
 /-- The normalized Wilson kinetic energy between consecutive spatial link configurations. -/
 def wilsonKernelEnergy {E : Type v} [Fintype E] {N : ℕ} (U V : E → SUN N) : ℝ :=
   ∑ e, (1 - (((U e) * (V e)⁻¹).1.trace).re / N)

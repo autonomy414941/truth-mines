@@ -243,22 +243,19 @@ private theorem nativeIntegralAffine_locally_in_infinity_coset (W : WeierstrassC
 end LocalCoset
 
 
-section PadicFiniteIndex
+section FiniteIndex
 open WeierstrassCurve Set
 open scoped Classical Padic
 open TruthMines.Core.NumberTheory.Arith.Local (integers)
 
-variable (p : ℕ) [Fact p.Prime]
+variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [ProperSpace K]
 
-/-- The native identity residue disk has finite index in the full group
-of rational p-adic points. Compactness is needed only for the closed
-bounded affine integral locus; every nonintegral point is already in the
-identity residue disk. -/
-theorem padicNativeFormalDisc_finiteQuotient (W : WeierstrassCurve ℚ_[p])
-    [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] :
-    Finite (W.toAffine.Point ⧸ padicNativeFormalDisc p W) := by
-  let K := ℚ_[p]
-  let H := padicNativeFormalDisc p W
+/-- A subgroup containing the true identity residue disk has finite index
+over a norm-proper ultrametric field. -/
+theorem nativeInftyCoset_finiteQuotient (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral (integers K)] (H : AddSubgroup W.toAffine.Point)
+    (hH : ∀ P : W.toAffine.Point, nativeProjectiveSpecializesInfinity W P → P ∈ H) :
+    Finite (W.toAffine.Point ⧸ H) := by
   let C : Set (K × K) :=
     {z | W.toAffine.Equation z.1 z.2 ∧ ‖z.1‖ ≤ 1 ∧ ‖z.2‖ ≤ 1}
   let P (z : C) : W.toAffine.Point := .some z.val.1 z.val.2
@@ -282,12 +279,13 @@ theorem padicNativeFormalDisc_finiteQuotient (W : WeierstrassCurve ℚ_[p])
     refine ⟨r,hr,?_⟩
     intro t ht
     rw [Prod.dist_eq, max_lt_iff] at ht
+    apply hH
     exact hact ((W.toAffine.equation_iff_nonsingular).mp t.property.1)
-      (calc ‖(t.val.1 : ℚ_[p]) - (z.val.1 : ℚ_[p])‖ = dist t.val.1 z.val.1 :=
-              (dist_eq_norm (_ : ℚ_[p]) (_ : ℚ_[p])).symm
+      (calc ‖(t.val.1 : K) - (z.val.1 : K)‖ = dist t.val.1 z.val.1 :=
+              (dist_eq_norm (_ : K) (_ : K)).symm
             _ < r := ht.1)
-      (calc ‖(t.val.2 : ℚ_[p]) - (z.val.2 : ℚ_[p])‖ = dist t.val.2 z.val.2 :=
-              (dist_eq_norm (_ : ℚ_[p]) (_ : ℚ_[p])).symm
+      (calc ‖(t.val.2 : K) - (z.val.2 : K)‖ = dist t.val.2 z.val.2 :=
+              (dist_eq_norm (_ : K) (_ : K)).symm
             _ < r := ht.2)
   choose radii hpositive hact using hu
   let U (z : C) := Metric.ball z.val (radii z)
@@ -311,7 +309,7 @@ theorem padicNativeFormalDisc_finiteQuotient (W : WeierstrassCurve ℚ_[p])
         rw [he]
         exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem (f ∘ P) ht)
       · have hq : f (Affine.Point.some a b ha) = f 0 :=
-          QuotientAddGroup.eq_iff_sub_mem.mpr (by rw [sub_zero]; exact hh)
+          QuotientAddGroup.eq_iff_sub_mem.mpr (by rw [sub_zero]; exact hH _ hh)
         rw [hq, map_zero]
         exact Finset.mem_insert_self _ _
   have hAll : (Set.univ : Set (W.toAffine.Point ⧸ H)) ⊆ (T : Set _) := by
@@ -320,6 +318,11 @@ theorem padicNativeFormalDisc_finiteQuotient (W : WeierstrassCurve ℚ_[p])
     exact hmem
   exact Set.finite_univ_iff.mp ((T.finite_toSet).subset hAll)
 
-end PadicFiniteIndex
+theorem padicNativeFormalDisc_finiteQuotient (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve ℚ_[p])
+    [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] :
+    Finite (W.toAffine.Point ⧸ padicNativeFormalDisc p W) :=
+  nativeInftyCoset_finiteQuotient W _ fun _ h ↦ h
+
+end FiniteIndex
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction

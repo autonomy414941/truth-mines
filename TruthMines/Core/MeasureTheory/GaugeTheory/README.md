@@ -305,6 +305,12 @@ coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
 and temporal actions, the Haar-L² pullback, and the Gauss projection.
 A gauge-invariant continuous function represents a physical vector.
 
+[`LocalWilson/StrictTransfer.lean`](LocalWilson/StrictTransfer.lean) uses
+the one-link specialization of the same kernel to prove injectivity on
+completed spaces of gauge-invariant windows satisfying local Wilson
+resampling. The [infinite-volume application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
+derives the resampling identity from the original periodic laws.
+
 [`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
 summable Wilson rank-one expansion into a closed-path Hilbert trace.
 [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) identifies
