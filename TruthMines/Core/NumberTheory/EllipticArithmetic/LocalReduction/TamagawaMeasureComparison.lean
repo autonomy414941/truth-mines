@@ -335,14 +335,13 @@ private theorem nativeSmoothAmbientGauge_translate
 
 include f hfn in
 private theorem exists_nativeTamagawaAmbientGauge
-    (H₀ H₁ : AddSubgroup W.toAffine.Point)
-    (h₀ : (H₀ : Set W.toAffine.Point) = {P | ∃ q, nativeSmoothSpecializes W P q})
-    (h₁ : (H₁ : Set W.toAffine.Point) = {P | nativeProjectiveSpecializesInfinity W P})
-    (hLe : H₁ ≤ H₀) (hIndex : Finite (W.toAffine.Point ⧸ H₁))
+    (hIndex : Finite (W.toAffine.Point ⧸ nativeFormalDisc_of_algClosed f hfn W))
     (lift : ∀ q : (W.reduction O).toAffine.Point, ∃ Q, nativeSmoothSpecializes W Q q)
     (addSpecializes : ∀ {P Q : W.toAffine.Point} {r q : (W.reduction O).toAffine.Point},
       nativeSmoothSpecializes W P r → nativeSmoothSpecializes W Q q →
         nativeSmoothSpecializes W (P + Q) (r + q)) :
+    let H₀ := nativeSmoothReductionSubgroup_of_algClosed f hfn W
+    let H₁ := nativeFormalDisc_of_algClosed f hfn W
     ∃ μ : Measure W.toAffine.Point,
       0 < H₀.index ∧
       MeasurableSet (H₀ : Set W.toAffine.Point) ∧
@@ -357,13 +356,14 @@ private theorem exists_nativeTamagawaAmbientGauge
       μ Set.univ = (H₀.index : ℝ≥0∞) *
         ENNReal.ofReal (((W.localPolynomial O).eval₂ (Int.castRingHom ℚ)
           ((q₀ : ℚ)⁻¹) : ℚ) : ℝ) := by
+  let H₀ := nativeSmoothReductionSubgroup_of_algClosed f hfn W
+  let H₁ := nativeFormalDisc_of_algClosed f hfn W
   let ν := nativeSmoothAmbientGauge W
-  have hE₀ : MeasurableSet (H₀ : Set W.toAffine.Point) := by
-    rw [h₀]
-    exact measurableSet_nativeSmoothReduction W
-  have hE₁ : MeasurableSet (H₁ : Set W.toAffine.Point) := by
-    rw [h₁]
-    exact nativeProjectiveSpecializesInfinity_measurable W
+  have hLe : H₁ ≤ H₀ := fun P hP ↦
+    (nativeFormalDisc_inclusion_of_algClosed f hfn W ⟨P, hP⟩).property
+  have hE₀ : MeasurableSet (H₀ : Set W.toAffine.Point) := measurableSet_nativeSmoothReduction W
+  have hE₁ : MeasurableSet (H₁ : Set W.toAffine.Point) :=
+    nativeProjectiveSpecializesInfinity_measurable W
   let : Finite (W.toAffine.Point ⧸ H₁) := hIndex
   let : H₁.FiniteIndex := AddSubgroup.finiteIndex_of_finite_quotient
   let : H₀.FiniteIndex := AddSubgroup.finiteIndex_of_le hLe
@@ -376,20 +376,14 @@ private theorem exists_nativeTamagawaAmbientGauge
       ext P
       constructor
       · intro h
-        have hm : P.val ∈ (H₀ : Set W.toAffine.Point) := by
-          rw [h₀]
-          exact P.prop
-        exact (h hm).elim
+        exact (h P.prop).elim
       · exact False.elim
     rw [hEmpty, measure_empty]
   obtain ⟨μ,hRes,hMass,hInv⟩ :=
     exists_restricting_invariant_coset_measure H₀ ν hE₀ hSupp
-      (measurable_nativePointAmbientTranslate W) (by
-        intro P hP
-        change P ∈ (H₀ : Set W.toAffine.Point) at hP
-        rw [h₀] at hP
-        exact nativeSmoothAmbientGauge_translate f hfn W lift
-          (fun hQ hR ↦ addSpecializes hQ hR) P hP)
+      (measurable_nativePointAmbientTranslate W)
+      (fun P hP ↦ nativeSmoothAmbientGauge_translate f hfn W lift
+        (fun hQ hR ↦ addSpecializes hQ hR) P hP)
   have hνMass : ν univ =
       ENNReal.ofReal (((W.localPolynomial (integers K)).eval₂ (Int.castRingHom ℚ)
         ((q₀ : ℚ)⁻¹) : ℚ) : ℝ) := by
@@ -404,8 +398,6 @@ private theorem exists_nativeTamagawaAmbientGauge
     have he : (fun P : NativeSmoothDomain W => P.val) ⁻¹' (H₁ : Set W.toAffine.Point) =
         {P : NativeSmoothDomain W | nativeSmoothReduction W P = 0} := by
       ext P
-      change P.val ∈ (H₁ : Set W.toAffine.Point) ↔ nativeSmoothReduction W P = 0
-      rw [h₁]
       exact (nativeSmoothReduction_eq_zero_iff W P).symm
     rw [he,nativeSmoothGaugeMeasure_fiber_haar]
     rw [ENNReal.ofReal_inv_of_pos (by exact_mod_cast (Nat.card_pos (α := ResidueField O))), ENNReal.ofReal_natCast]
@@ -436,14 +428,13 @@ theorem padicTamagawaHaarNormalization :
     PadicTamagawaHaarNormalization p W := by
   let H₀ := padicNativeSmoothReductionSubgroup W
   let H₁ := padicNativeFormalDisc p W
-  have hLe : H₁ ≤ H₀ := fun P hP ↦ (padicNativeFormalDisc_inclusion W ⟨P, hP⟩).property
   have lift (q : (W.reduction (integers ℚ_[p])).toAffine.Point) :
       ∃ Q, nativeSmoothSpecializes W Q q := by
     obtain ⟨P, hP⟩ := (padicNativeSmoothReduction_shortExact W).2.2 q
     exact ⟨P.val, (padicNativeSmoothReductionHom_apply_iff W P q).mp hP⟩
   obtain ⟨μ, hPos, hE₀, hE₁, hFin, hInv, hμ₁, hEmb, hRes, hVol⟩ :=
     exists_nativeTamagawaAmbientGauge (algebraMap ℚ_[p] ℂ_[p]) (PadicComplex.norm_extends' p)
-      W H₀ H₁ rfl rfl hLe (padicNativeFormalDisc_finiteQuotient p W) lift
+      W (padicNativeFormalDisc_finiteQuotient p W) lift
       (fun hP hQ ↦ padicNativeSmoothSpecializes_add W hP hQ)
   rw [card_res_qp p] at hμ₁ hVol
   exact ⟨H₀, H₁, μ, rfl, Set.ext fun P ↦ (nativeSmoothSpecializes_zero_iff W P).symm,
@@ -462,21 +453,23 @@ local notation "K" => v.place.Completion
 local notation "O" => integers K
 local notation "q₀" => Nat.card (ResidueField O)
 
-local instance finitePlaceIntegersMeasurable : MeasurableSpace O := borel O
-local instance finitePlaceIntegersBorel : BorelSpace O := ⟨rfl⟩
-
-/-- Tate's local Tamagawa measure formula for the actual elliptic point group
-at every finite place of every number field, with the minimal differential.
-Here the index is that of the existing smooth reduction subgroup and the
-residue cardinality is that of this completion, not necessarily p. The measure
-is Haar for the genuine compact point topology, and its restriction on the
-smooth subgroup is the existing normalized Weierstrass gauge measure. -/
+/-- The local Tamagawa gauge volume in minimal Weierstrass coordinates
+(Morgan, *BSD and L-functions*, Lemma 1.5 and (2.6)) for each finite completion
+of a number field. The index is that of the actual smooth reduction subgroup,
+and the residue cardinality is that of this completion, not necessarily p.
+The measure is Haar for the compact formal-parameter metric; its Borel space
+is the affine-coordinate one, and it restricts to the existing smooth gauge. -/
 theorem finitePlaceTamagawaHaarNormalization (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] :
+    letI : MeasurableSpace O := (borel K).comap Subtype.val
+    letI : BorelSpace O := ⟨borel_comap.symm⟩
     letI : MetricSpace W.toAffine.Point := finitePlacePointMetric v W
     letI : MeasurableSpace W.toAffine.Point := nativePointAmbientBorel W
     ∃ μ : Measure W.toAffine.Point,
       μ.IsAddHaarMeasure ∧ 0 < (placeNativeSmoothReductionSubgroup v W).index ∧
+      MeasurableSet (placeNativeSmoothReductionSubgroup v W : Set W.toAffine.Point) ∧
+      MeasurableSet (placeNativeFormalDisc v W : Set W.toAffine.Point) ∧
+      MeasurableEmbedding (fun P : NativeSmoothDomain W ↦ P.val) ∧
       μ (placeNativeFormalDisc v W : Set W.toAffine.Point) = ENNReal.ofReal ((q₀ : ℝ)⁻¹) ∧
       μ.restrict (placeNativeSmoothReductionSubgroup v W : Set W.toAffine.Point) =
         Measure.map (fun P : NativeSmoothDomain W ↦ P.val)
@@ -484,14 +477,14 @@ theorem finitePlaceTamagawaHaarNormalization (W : WeierstrassCurve K)
       μ Set.univ = ((placeNativeSmoothReductionSubgroup v W).index : ℝ≥0∞) *
         ENNReal.ofReal (((W.localPolynomial O).eval₂ (Int.castRingHom ℚ)
           ((q₀ : ℚ)⁻¹) : ℚ) : ℝ) := by
+  let : MeasurableSpace O := (borel K).comap Subtype.val
+  let : BorelSpace O := ⟨borel_comap.symm⟩
   let : MetricSpace W.toAffine.Point := finitePlacePointMetric v W
   let : MeasurableSpace W.toAffine.Point := nativePointAmbientBorel W
   let : BorelSpace W.toAffine.Point := ⟨(finitePlacePointMetric_borel_eq_ambient v W).symm⟩
   let : IsTopologicalAddGroup W.toAffine.Point := finitePlacePointMetric_topologicalGroup v W
   let : CompactSpace W.toAffine.Point := finitePlacePointMetric_compact v W
-  let H₀ := placeNativeSmoothReductionSubgroup v W
   let H₁ := placeNativeFormalDisc v W
-  have hLe : H₁ ≤ H₀ := fun P hP ↦ (placeNativeFormalDisc_inclusion v W ⟨P, hP⟩).property
   have hIndex : Finite (W.toAffine.Point ⧸ H₁) :=
     nativeInftyCoset_finiteQuotient W H₁ fun _ h ↦ h
   have lift (q : (W.reduction O).toAffine.Point) : ∃ Q, nativeSmoothSpecializes W Q q := by
@@ -500,19 +493,20 @@ theorem finitePlaceTamagawaHaarNormalization (W : WeierstrassCurve K)
       (⟨P.val, P.property⟩ : NativeSmoothDomain W).property.choose_spec
     exact ⟨P.val, hP ▸ hSpec⟩
   let τ : K →ₐ[ℚ_[p]] ℂ_[p] := IsAlgClosed.lift
-  obtain ⟨μ, hPos, _, _, hFin, hInv, hμ₁, _, hRes, hVol⟩ :=
+  obtain ⟨μ, hPos, hE₀, hE₁, hFin, hInv, hμ₁, hEmb, hRes, hVol⟩ :=
     exists_nativeTamagawaAmbientGauge τ.toRingHom (v.norm_algHom τ)
-      W H₀ H₁ rfl rfl hLe hIndex lift
+      W hIndex lift
       (fun hP hQ ↦ nativeSmoothSpecializes_add_of_algClosed τ.toRingHom (v.norm_algHom τ) W hP hQ)
   let : μ.IsAddLeftInvariant := ⟨fun a ↦ (hInv a).2⟩
   have hq : (0 : ℝ) < q₀ := by exact_mod_cast (Nat.card_pos (α := ResidueField O))
+  change μ (H₁ : Set W.toAffine.Point) = _ at hμ₁
   have hμ₁_pos : 0 < μ (H₁ : Set W.toAffine.Point) := by
     rw [hμ₁]
     exact ENNReal.ofReal_pos.mpr (inv_pos.mpr hq)
   have hμ : μ Set.univ ≠ 0 := ne_of_gt (lt_of_lt_of_le hμ₁_pos (measure_mono (subset_univ _)))
   have hHaar := Measure.isAddHaarMeasure_of_isCompact_nonempty_interior μ Set.univ
     isCompact_univ (by simp) hμ hFin.ne
-  exact ⟨μ, hHaar, hPos, hμ₁, hRes, hVol⟩
+  exact ⟨μ, hHaar, hPos, hE₀, hE₁, hEmb, hμ₁, hRes, hVol⟩
 
 end NumberField
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction

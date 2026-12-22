@@ -373,16 +373,20 @@ point group at each finite completion a compact group metric. Its Borel
 structure agrees with the affine-coordinate Borel structure above.
 
 [LocalReduction/TamagawaMeasureComparison.lean](LocalReduction/TamagawaMeasureComparison.lean)
-proves the local gauge-volume formula, the elliptic-curve case of
-[Tate, Bourbaki exposé 306, §1, (1.4) and the bad-place correction](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4).
+proves the minimal Weierstrass gauge-volume formula of
+[Morgan, *BSD and L-functions*, Lemma 1.5](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=5)
+and [(2.6)](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=13).
 For a chosen minimal model over any finite completion $K_v$ of any
 number field, let $q$ be the actual residue-field cardinality and
 $c_v=[E(K_v):E_0(K_v)]$ the positive index of the actual smooth reduction
-subgroup. The theorem gives an additive Haar measure on the compact point
-group with $\mu(E_1(K_v))=1/q$, restriction to the existing smooth gauge,
+subgroup. The theorem gives an additive Haar measure for the compact
+formal-parameter metric, with $\mu(E_1(K_v))=1/q$, restriction to the existing smooth gauge,
 and $\mu(E(K_v))=c_v P_v(1/q)$ for the existing local Euler polynomial
 $P_v$. Isometric residue-chart transport gives invariance on the smooth
 subgroup, and the finite coset partition extends it to the whole group.
 The same proof supplies the existing rational $p$-adic interface.
-Neither an algorithm for the index, a separate scheme-theoretic component
-group identification, nor a global BSD leading-coefficient claim is made.
+The comparison here is an equality of Borel structures, not a comparison
+to a separately defined projective topology. [Tate, Bourbaki exposé 306,
+§1 (1.4)](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4)
+instead counts the whole special fiber of the Néron model. We do not formalize
+that component-group comparison, an index algorithm, or the global BSD formula.
