@@ -377,13 +377,15 @@ private theorem primeHeckeCusp_rational (i : Option (ZMod p)) (q : ℚ) :
   cases i <;> simp only [rationalCusp, OnePoint.map_some, Rat.cast_mul, Rat.cast_add,
     Rat.cast_div, Rat.cast_natCast]
 
-/-- Evaluate an integral p-adic symbol from infinity to a rational cusp. -/
-def symbolAt (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p]) (q : ℚ) :
-    ℤ_[p] :=
+/-- Evaluate a weight-two integral symbol from infinity to a rational cusp. -/
+def symbolAt {R : Type*} [AddCommGroup R] (N : ℕ)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (q : ℚ) : R :=
   φ (weightTwoCuspEdge N (maninCuspAt 1) (rationalCusp q))
 
-private theorem symbolAt_Hecke_eigenrelation {N : ℕ} (hcop : Nat.Coprime N p)
-    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p]) (a : ℤ_[p])
+/-- The unramified prime eigenrelation on rational cusp values, with no
+ordinarity or topological hypothesis on the coefficient ring. -/
+theorem symbolAt_Hecke_eigenrelation {R : Type*} [Ring R] {N : ℕ} (hcop : Nat.Coprime N p)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (a : R)
     (hφ : ∀ s, φ (weightTwoHecke N p (Fact.out : p.Prime).pos hcop s) = a * φ s)
     (q : ℚ) :
     a * symbolAt N φ q = symbolAt N φ ((p : ℚ) * q) +
@@ -391,6 +393,25 @@ private theorem symbolAt_Hecke_eigenrelation {N : ℕ} (hcop : Nat.Coprime N p)
   have h := hφ (weightTwoCuspEdge N (maninCuspAt 1) (rationalCusp q))
   rw [weightTwoHecke_prime, weightTwoHeckePrime_edge, map_sum, Fintype.sum_option] at h
   simpa only [symbolAt, primeHeckeCusp_infty, primeHeckeCusp_rational] using h.symm
+
+/-- The unramified Hecke relation written as the sum over the actual p digits. -/
+theorem symbolAt_Hecke_digit_sum {A : Type*} [Ring A] {N : ℕ} (hcop : Nat.Coprime N p)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] A) (a : A)
+    (hφ : ∀ s, φ (weightTwoHecke N p (Fact.out : p.Prime).pos hcop s) = a * φ s)
+    (q : ℚ) :
+    (∑ j : Fin p, symbolAt N φ ((q+j.val)/p)) =
+      a * symbolAt N φ q - symbolAt N φ ((p : ℚ)*q) := by
+  let e : Fin p ≃ ZMod p := (ZMod.finEquiv p).toEquiv
+  have hev (j : Fin p) : (e j).val = j.val := by
+    cases p with
+    | zero => exact Fin.elim0 j
+    | succ p => rfl
+  calc
+    _ = ∑ j : Fin p, symbolAt N φ ((q + (e j).val)/p) := by simp only [hev]
+    _ = ∑ b : ZMod p, symbolAt N φ ((q + b.val)/p) := Equiv.sum_comp e (fun b : ZMod p ↦ symbolAt N φ ((q + b.val)/p))
+    _ = _ := by
+      have h := symbolAt_Hecke_eigenrelation hcop φ a hφ q
+      exact (eq_sub_iff_add_eq).mpr ((add_comm _ _).trans h.symm)
 
 private theorem translation_det_ne_zero (k : ℤ) : (translationMatrix k).det ≠ 0 := by
   simp [translationMatrix, Matrix.det_fin_two]
@@ -416,7 +437,8 @@ private theorem translationCusp_infty (k : ℤ) :
   rfl
 
 /-- Translating the rational endpoint by an integer does not change its symbol from infinity. -/
-theorem symbolAt_add_int (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
+theorem symbolAt_add_int {R : Type*} [AddCommGroup R] (N : ℕ)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (q : ℚ) (k : ℤ) : symbolAt N φ (q + k) = symbolAt N φ q := by
   have h := cuspQ_translAct N k
     (cuspDivisorFromInfty (rationalCusp q) - cuspDivisorFromInfty (maninCuspAt 1))
@@ -428,14 +450,44 @@ theorem symbolAt_add_int (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) �
         cuspDivisorFromInfty (maninCuspAt 1)))
   exact congrArg φ h
 
+/-- Multiplication of the numerator's rational cusp by p descends to the preceding
+residue level, since it changes the reduced representative only by an integer. -/
+theorem symbolAt_scaled_eq_previous {A : Type*} [AddCommGroup A] {N : ℕ}
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] A) (n : ℕ) (a : ZMod (p^(n+1))) :
+    symbolAt N φ ((p : ℚ) * ((a.val : ℚ) / (p : ℚ)^(n+1))) =
+      symbolAt N φ (((ZMod.castHom (pow_dvd_pow p (Nat.le_succ n))
+        (ZMod (p^n)) a).val : ℚ) / (p : ℚ)^n) := by
+  have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
+  let _ : NeZero (p^(n+1)) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
+  have hval : (ZMod.castHom (pow_dvd_pow p (Nat.le_succ n)) (ZMod (p^n)) a).val =
+      a.val % p^n := by
+    rw [ZMod.castHom_apply, ← ZMod.natCast_val, ZMod.val_natCast]
+  have ht : ((a.val % p^n : ℕ) : ℚ) + (p : ℚ)^n * ((a.val / p^n : ℕ) : ℚ) = (a.val : ℚ) := by
+    exact_mod_cast Nat.mod_add_div a.val (p^n)
+  have hscale : (p : ℚ) * ((a.val : ℚ) / (p : ℚ)^(n+1)) = (a.val : ℚ) / (p : ℚ)^n := by
+    rw [pow_succ (p : ℚ) n]
+    field_simp [hp]
+  have hq : (a.val : ℚ) / (p : ℚ)^n =
+      ((a.val % p^n : ℕ) : ℚ) / (p : ℚ)^n + ((a.val / p^n : ℕ) : ℤ) := by
+    rw [Int.cast_natCast]
+    field_simp [hp]
+    linear_combination -ht
+  rw [hval, hscale, hq, symbolAt_add_int]
+
 private def sampledCusp (p n a : ℕ) : ℚ := (a : ℚ)/(p : ℚ)^n
+
+/-- The rational cusp at a finer residue, expressed in terms of its parent and new digit. -/
+theorem residueChild_fraction (n : ℕ) (a : Fin (p^n)) (j : Fin p) :
+    ((residueChildren p n (a,j)).val : ℚ) / (p : ℚ)^(n+1) =
+      (((a.val : ℚ)/(p : ℚ)^n) + j.val)/p := by
+  have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
+  simp only [residueChildren_val, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, pow_succ]
+  field_simp [hp]
 
 private theorem sampledCusp_child (n : ℕ) (a : Fin (p^n)) (j : Fin p) :
     sampledCusp p (n+1) (residueChildren p n (a,j)).val =
-      (sampledCusp p n a.val + j.val)/p := by
-  have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  simp only [sampledCusp, residueChildren_val, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, pow_succ]
-  field_simp [hp]
+      (sampledCusp p n a.val + j.val)/p :=
+  residueChild_fraction n a j
 
 private theorem sampledCusp_p_mul_child (n : ℕ) (a : Fin (p^n)) (j : Fin p) :
     (p : ℚ) * sampledCusp p (n+1) (residueChildren p n (a,j)).val =
@@ -513,22 +565,9 @@ private theorem ordinarySymbolMass_refine {N : ℕ} (hcop : Nat.Coprime N p)
     _ = _ := by rw [add_mul, pow_two, mul_assoc, hAB, mul_one]
   let q := sampledCusp p n r.val
   let F := symbolAt N φ
-  let e : Fin p ≃ ZMod p := (ZMod.finEquiv p).toEquiv
-  have hev (j : Fin p) : (e j).val = j.val := by
-    cases p with
-    | zero => exact ((Fact.out : Nat.Prime 0).ne_zero rfl).elim
-    | succ p => rfl
   have hS : (∑ j : Fin p, F (sampledCusp p (n+1) (residueChildren p n (r,j)).val)) =
       a * F q - F ((p : ℚ)*q) := by
-    calc
-      _ = ∑ j : Fin p, F ((q + (e j).val)/p) := by
-        simp only [hev, sampledCusp_child, q]
-      _ = ∑ b : ZMod p, F ((q + b.val)/p) :=
-        Equiv.sum_comp e (fun b : ZMod p => F ((q + b.val)/p))
-      _ = _ := by
-        have h := symbolAt_Hecke_eigenrelation hcop φ a hφ q
-        change a * F q = F ((p : ℚ)*q) + ∑ b : ZMod p, F ((q + b.val)/p) at h
-        linear_combination -h
+    simpa only [sampledCusp_child, q, F] using symbolAt_Hecke_digit_sum hcop φ a hφ q
   have hshift (j : Fin p) : F ((p : ℚ)*sampledCusp p (n+1) (residueChildren p n (r,j)).val) = F q := by
     rw [sampledCusp_p_mul_child]
     simpa only [F, q, Int.cast_natCast] using symbolAt_add_int N φ q (j.val : ℤ)

@@ -6,8 +6,6 @@ public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.OrdinarySymbolMeasure
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Finite-character interpolation for an ordinary modular-symbol measure
@@ -89,34 +87,6 @@ private theorem primitive_sum_pullback_zero (n : ℕ) (χ : DirichletCharacter R
     rw [hp, sub_self]
   change ∑ a, H a = 0
   exact (mul_eq_zero.mp hsum).resolve_left (sub_ne_zero.mpr hnu)
-
-
-private theorem symbolAt_scaled_eq_previous {N : ℕ}
-    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
-    (n : ℕ) (a : ZMod (p^(n+1))) :
-    symbolAt N φ ((p : ℚ) * ((a.val : ℚ) / (p : ℚ)^(n+1))) =
-      symbolAt N φ (((ZMod.castHom (pow_dvd n) (ZMod (p^n)) a).val : ℚ) / (p : ℚ)^n) := by
-  have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  let red : ZMod (p^(n+1)) →+* ZMod (p^n) := ZMod.castHom (pow_dvd n) _
-  have hval : (red a).val = a.val % p^n := by
-    have ha : (a.val : ZMod (p^(n+1))) = a := ZMod.natCast_zmod_val a
-    have hr : red a = (a.val : ZMod (p^n)) := by
-      calc red a = red (a.val : ZMod (p^(n+1))) := congrArg red ha.symm
-        _ = (a.val : ZMod (p^n)) := map_natCast red _
-    rw [hr, ZMod.val_natCast]
-  have ht : ((red a).val : ℚ) + (p : ℚ)^n * ((a.val / p^n : ℕ) : ℚ) = (a.val : ℚ) := by
-    rw [hval]
-    exact_mod_cast Nat.mod_add_div a.val (p^n)
-  have hscale : (p : ℚ) * ((a.val : ℚ) / (p : ℚ)^(n+1)) = (a.val : ℚ) / (p : ℚ)^n := by
-    rw [show (p : ℚ)^(n+1) = (p : ℚ)^n * p from pow_succ _ _]
-    field_simp [hp]
-  have hq : (a.val : ℚ) / (p : ℚ)^n =
-      ((red a).val : ℚ) / (p : ℚ)^n + ((a.val / p^n : ℕ) : ℤ) := by
-    rw [Int.cast_natCast]
-    field_simp [hp]
-    linear_combination -ht
-  change _ = symbolAt N φ (((red a).val : ℚ) / (p : ℚ)^n)
-  rw [hscale, hq, symbolAt_add_int]
 
 /-- Evaluate a p-adic measure against a finite Dirichlet character, extending scalars
 only after evaluating integral cylinder indicators. Nonunits already have value zero. -/
