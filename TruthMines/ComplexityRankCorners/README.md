@@ -44,8 +44,8 @@ $\varepsilon$ of the unit ball of $T$.
   after the question. In the weak version there is no condition on $E$.
 - Unital Kirchberg algebras that satisfy the UCT have complexity rank one exactly when
   $K_1$ is torsion-free (Jaime and Willett, Theorem 1.6). Nonzero corners of these
-  algebras have the same K-theory, so the theorem was known for them. It needs neither
-  the UCT nor simplicity.
+  algebras have the same K-theory, so the theorem was known for them. The theorem above
+  assumes neither the UCT nor simplicity.
 - An and Liu, [*Complexity rank one implies real rank
   zero*](https://arxiv.org/abs/2608.12089), use Lin's theorem on almost commuting
   self-adjoint matrices to approximate a self-adjoint $a\in A$ by an element of
