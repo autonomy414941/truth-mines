@@ -66,8 +66,9 @@ consequence is not formalized here.
   (Pacific J. Math. 301, 2019), observe that a negative answer to their Question
   8.4, on discrete groups of finite-rank perturbations of the identity of a
   reflexive space, would imply the statement for separable reflexive complex HI
-  spaces. The proof below does not go through that question, which it leaves
-  open for general reflexive spaces.
+  spaces. The proof below does not go through that question. The question itself
+  has a negative answer, which is proved in
+  [DiscreteGroupsOfFiniteRankPerturbations](../DiscreteGroupsOfFiniteRankPerturbations).
 
 ## Proof
 
@@ -79,10 +80,11 @@ be the group of finitary isometries.
    [Essential.lean](Essential.lean), [Lacunary.lean](Lacunary.lean),
    [SingleIsometry.lean](SingleIsometry.lean)). Every isometry of $X$ is a
    unimodular scalar plus an operator of finite rank. An HI space has no
-   normalized sequence whose finite coordinate projections are induced, up to a
-   summable error, by contractions of $X$. Powers of an isometry with infinitely
-   many eigenvalues would produce such a sequence. Gelfand's theorem, that an
-   isometry with spectrum $\{1\}$ is the identity, handles the rest.
+   normalized sequence whose finite coordinate projections are induced by
+   contractions of $X$, up to errors with sum at most $1/2$. Powers of an
+   isometry with infinitely many eigenvalues would produce such a sequence.
+   Gelfand's theorem, that an isometry with spectrum $\{1\}$ is the identity,
+   handles the rest.
 2. **Almost orthogonal conjugates** ([Averaging.lean](Averaging.lean),
    [MovingProjection.lean](MovingProjection.lean),
    [AverageProjection.lean](AverageProjection.lean),
