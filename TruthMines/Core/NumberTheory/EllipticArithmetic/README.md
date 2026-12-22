@@ -194,6 +194,37 @@ They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
 
+### Gauge measure on the smooth specialization locus
+
+[LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves
+the formal residue chart and its differential on the native points.
+[LocalReduction/SmoothSpecialization.lean](LocalReduction/SmoothSpecialization.lean)
+constructs the actual specialization map onto the smooth points of the
+minimal reduction. Its two finite charts use the existing Core simple-root
+Hensel lifting and uniqueness; the non-monic infinity equation is handled
+by the formal disk contraction.
+[LocalReduction/GaugeMeasure.lean](LocalReduction/GaugeMeasure.lean)
+uses the charts to transport normalized additive Haar to that domain. On
+every measurable chart subset, the measure of its image is the integral
+of the invariant differential density in those coordinates. Each smooth
+specialization fiber has mass $1/q$ and the total mass is the existing
+local Euler polynomial at $1/q$, for every reduction type.
+
+[LocalReduction/AffineChartTransition.lean](LocalReduction/AffineChartTransition.lean)
+proves that the two affine chart choices, where both partial derivatives
+are units, are isometric and preserve the normalized additive measures
+on the parameter disks.
+
+[LocalReduction/PadicGaugeMeasure.lean](LocalReduction/PadicGaugeMeasure.lean)
+specializes the construction to Mathlib’s p-adic field and its integer
+ring; the residue cardinality there is $p$.
+
+The measurable structure is the one transported from the residue atlas.
+The results do not compare it to an independently constructed ambient
+Borel structure on the full local elliptic point group, identify its
+translation-invariant Haar measure, or compute the Tamagawa subgroup
+index.
+
 ## Finite-character interpolation of the ordinary symbol measure
 
 **LFunction/OrdinaryCharacterInterpolation.lean** evaluates the native

@@ -12,7 +12,7 @@ basis-factor construction for the physical unary-clock Hamiltonian.
 
 @[expose] public section
 
-open scoped Matrix
+open scoped BigOperators Matrix
 
 namespace TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson
 
@@ -85,6 +85,17 @@ theorem supportedOn_add {X : Finset ι} {A B : SpinOp d}
   obtain ⟨A', rfl⟩ := hA
   obtain ⟨B', rfl⟩ := hB
   exact ⟨A' + B', (spinLift_add X A' B').symm⟩
+
+/-- Exact spin support is closed under finite sums on a fixed set of sites. -/
+theorem supportedOn_sum {γ : Type*} (X : Finset ι) (s : Finset γ) (A : γ → SpinOp d)
+    (hA : ∀ i ∈ s, SupportedOn X (A i)) : SupportedOn X (∑ i ∈ s, A i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using (supportedOn_zero (d := d) X)
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi]
+    exact supportedOn_add (hA i (Finset.mem_insert_self i s))
+      (ih (fun j hj => hA j (Finset.mem_insert_of_mem hj)))
 
 theorem supportedOn_smul {X : Finset ι} {A : SpinOp d}
     (hA : SupportedOn X A) (c : ℂ) : SupportedOn X (c • A) := by

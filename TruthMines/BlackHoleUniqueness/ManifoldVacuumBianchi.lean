@@ -65,11 +65,12 @@ def VacuumDifferentialBianchi4.{u} : Prop :=
   ∀ {N : Type u} [TopologicalSpace N] [ChartedSpace Vec4 N] [IsManifold I₄ ∞ N]
     (g : LorentzianMetric I₄ N), g.IsVacuum → HasSourceFreeCurvature4 g
 
-/-- A tensorial scalar expression vanishes on all differentiable fields if it
+/-- A tensorial expression vanishes on all differentiable fields if it
 vanishes on the true chart basis at the point. -/
-private theorem tensorial_zero_of_chart_frame
+theorem tensorial_zero_of_chart_frame {A : Type*} [AddCommGroup A] [Module ℝ A]
+    [TopologicalSpace A] [IsTopologicalAddGroup A] [ContinuousSMul ℝ A]
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
-    {p : M} (hp : p ∈ c.source) (Φ : PseudoRiemannianMetric.TangentField I₄ M → ℝ)
+    {p : M} (hp : p ∈ c.source) (Φ : PseudoRiemannianMetric.TangentField I₄ M → A)
     (hΦ : TensorialAt I₄ Vec4 Φ p)
     (hz : ∀ n : Fin 4, Φ (AtlasChart.field c (basisVec4 n)) = 0)
     (X : PseudoRiemannianMetric.TangentField I₄ M)

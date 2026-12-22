@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarRepresentationTrace
 public import TruthMines.Core.MeasureTheory.GaugeTheory.IrreducibleCoefficientAlgebra
 public import Mathlib.RepresentationTheory.Invariants
 
@@ -153,26 +154,15 @@ private theorem integrable_vertexTensorOrbit (x : EuclideanSpace ℂ (VertexSlot
     (continuous_vertexTensorRep a s t v) x
   exact (h.comp continuous_inv).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-set_option maxHeartbeats 600000 in
 omit [SecondCountableTopology G] in
 theorem vertexTensorAverage_mem (x : EuclideanSpace ℂ (VertexSlot a s t v)) :
     vertexTensorAverage a s t v μ x ∈ vertexInvariantSpace a s t v := by
-  rw [mem_vertexInvariantSpace]
-  intro h
   let R := euclideanMatrixRep (vertexTensorRep a s t v)
-  let L := (R h).toContinuousLinearMap
-  calc
-    _ = L (∫ g : G, R g⁻¹ x ∂μ) := rfl
-    _ = ∫ g : G, R h (R g⁻¹ x) ∂μ :=
-      (L.integral_comp_comm (integrable_vertexTensorOrbit a s t v μ x)).symm
-    _ = ∫ g : G, R (g*h⁻¹)⁻¹ x ∂μ := by
-      apply integral_congr_ae
-      filter_upwards [] with g
-      simp only [mul_inv_rev, inv_inv, map_mul, Module.End.mul_apply]
-    _ = _ := by
-      let e := MeasurableEquiv.mulRight h⁻¹
-      have he : MeasurePreserving e μ μ := measurePreserving_mul_right μ h⁻¹
-      exact he.integral_comp' (fun g : G => R g⁻¹ x)
+  let hR := euclideanMatrixRep_continuousOrbits (vertexTensorRep a s t v)
+    (continuous_vertexTensorRep a s t v)
+  have h := CompactHarmonic.HaarRepresentation.haarRepAverage_mem R μ hR x
+  rw [CompactHarmonic.HaarRepresentation.haarRepAverage_apply R μ hR] at h
+  exact h
 
 omit [SecondCountableTopology G] [μ.IsMulRightInvariant] in
 theorem vertexTensorAverage_apply (x : EuclideanSpace ℂ (VertexSlot a s t v))

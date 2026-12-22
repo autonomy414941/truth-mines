@@ -35,6 +35,12 @@ theorem vectorNormSq_eq_norm (ψ : ι → ℂ) :
 theorem vectorNormSq_nonneg (ψ : ι → ℂ) : 0 ≤ vectorNormSq ψ :=
   sum_nonneg fun _ _ => sq_nonneg _
 
+/-- The two orientations of a displacement have the same squared norm. -/
+theorem vectorNormSq_sub_rev (v w : ι → ℂ) :
+    vectorNormSq (v - w) = vectorNormSq (w - v) :=
+  sum_congr rfl fun _ _ => by
+    rw [Pi.sub_apply, Pi.sub_apply, norm_sub_rev]
+
 theorem vectorNormSq_eq_zero (ψ : ι → ℂ) : vectorNormSq ψ = 0 ↔ ψ = 0 := by
   rw [vectorNormSq_eq_norm, sq_eq_zero_iff, norm_eq_zero]
   exact ⟨fun h => (WithLp.toLp_injective 2) (by simpa using h),
@@ -160,11 +166,16 @@ theorem clockPenalty_cost (j : Fin (T - 1)) (ψ : Basis T n → ℂ) :
   refine sum_congr rfl fun x _ => ?_
   by_cases h : Violation j x <;> simp [h, vectorNormSq, dataSlice]
 
+theorem endpointBitPenalty_cost (i : Fin T) (j : Fin n) (a b : Fin 2) (ψ : Basis T n → ℂ) :
+    energy (endpointBitPenalty i j a b) ψ =
+      ∑ x : Clock T, ∑ y : Data n, if x i = a ∧ y j = b then ‖ψ (x, y)‖ ^ 2 else 0 := by
+  unfold endpointBitPenalty
+  rw [energy_diagonal_indicator, Fintype.sum_prod_type]
+
 theorem inputPenalty_cost (hT : 0 < T) (j : Fin n) (ψ : Basis T n → ℂ) :
     energy (inputPenalty hT j) ψ =
-      ∑ x : Clock T, ∑ y : Data n, if x ⟨0, hT⟩ = 0 ∧ y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 := by
-  unfold inputPenalty
-  rw [energy_diagonal_indicator, Fintype.sum_prod_type]
+      ∑ x : Clock T, ∑ y : Data n, if x ⟨0, hT⟩ = 0 ∧ y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 :=
+  endpointBitPenalty_cost ⟨0, hT⟩ j 0 1 ψ
 
 end
 

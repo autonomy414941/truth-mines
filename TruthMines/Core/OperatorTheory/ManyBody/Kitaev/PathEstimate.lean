@@ -68,6 +68,24 @@ private theorem lengthSum_sq_le (z : Fin (T + 1) → ℂ) :
     (sum_mul_sq_le_sq_mul_sq (univ : Finset (Fin T))
       (fun _ => (1 : ℝ)) (fun i => ‖z i.succ - z i.castSucc‖))
 
+/-- The squared displacement between any two times is at most T times
+the total squared consecutive increment, by the scalar telescoping estimate. -/
+theorem path_displacement_bound {ι : Type*} [Fintype ι] (v : Fin (T + 1) → ι → ℂ)
+    (i j : Fin (T + 1)) :
+    vectorNormSq (v i - v j) ≤ (T : ℝ) *
+      ∑ k : Fin T, vectorNormSq (v k.succ - v k.castSucc) := by
+  calc
+    _ = ∑ x : ι, ‖v i x - v j x‖ ^ 2 := rfl
+    _ ≤ ∑ x : ι, (T : ℝ) * increments (fun t => v t x) := by
+      refine sum_le_sum fun x _ => ?_
+      exact (pow_le_pow_left₀ (norm_nonneg _) (distance_bound (fun t => v t x) i j) 2).trans
+        (lengthSum_sq_le (fun t => v t x))
+    _ = _ := by
+      rw [← mul_sum]
+      congr 1
+      simp only [increments, vectorNormSq, Pi.sub_apply]
+      exact sum_comm
+
 private theorem zero_mean_bound (z : Fin (T + 1) → ℂ) (hz : ∑ j, z j = 0)
     (i : Fin (T + 1)) : ‖z i‖ ^ 2 ≤ (T : ℝ) * increments z := by
   have hsum : ∑ j : Fin (T + 1), (z i - z j) = ((T : ℂ) + 1) * z i := by

@@ -81,3 +81,29 @@ fewer than 4n gates and depth exactly ⌈log₂ n⌉, with no scalar padding.
 The [Ladner–Fischer adder](BinaryAddition/README.md) realizes the native sum
 of two supplied binary words and the final carry, on one scalar-free graph
 with ≤14n real XOR/AND gates and physical depth ≤2⌈log₂ n⌉+2.
+
+## Carry-free addition of supplied signed digits
+
+[Parhami's two-stage rule](SignedDigitAddition/README.md) has an exact
+applicability criterion on every generalized signed-digit alphabet.
+The shared integer arithmetic DAG uses linear work and width-independent
+physical depth to add two supplied one-hot digit words. It outputs bounded
+integer digits whose radix value equals the full, untruncated sum. The scalar
+value is an interpretation of the digit outputs, not an extra circuit wire.
+
+## Carry-save binary multiplication
+
+[Wallace's multiplier](WallaceProduct/README.md) builds a shared scalar-free
+XOR/AND circuit for the given unsigned product. It outputs the 2n product bits,
+whose weighted interpretation is the exact integer product. The actual array
+uses at most 12n²+28n+1 gates and has depth at most 8⌈log₂(2n)⌉+3, using the
+existing parallel binary adder as its final stage.
+
+## Paterson–Stockmeyer matrix polynomials
+
+[Blocked Horner evaluation](MatrixPolynomial/README.md) applies the same
+division-free DAG to supplied real coefficients and a supplied square
+matrix. Shared powers give at most 2⌊√d⌋ matrix products
+and linear total arithmetic operations at degree bound `d`. The
+[Lean entry point](MatrixPolynomial/Theorem.lean) agrees with native Mathlib
+matrix-polynomial evaluation.

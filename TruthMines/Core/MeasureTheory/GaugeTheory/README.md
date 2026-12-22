@@ -165,6 +165,42 @@ The finite rank-one factorization uses Mathlib singular values
 (`CompactFourierTraceNorm.lean`); the derived right invariance is shared with
 Bochner's theorem (`CompactHaarProbability.lean`).
 
+[`CompactCentralFourierAlgebra.lean`](CompactCentralFourierAlgebra.lean)
+identifies the central Fourier algebra with absolute sums of normalized
+irreducible characters. In our Fourier convention the basis function is the
+character at the inverse group element, divided by its dimension d.
+The scalar Haar block z·I contributes mass d²z to the coefficient sequence,
+not a density for the dimension-squared weight. The ℓ¹ norm of these unique
+masses is the dimension-weighted trace norm of the original class function.
+[`CompactCentralFourierFusion.lean`](CompactCentralFourierFusion.lean) uses
+actual tensor-product intertwiner dimensions for the character-product
+weights. The explicit `dualFusionConvolution`, or its bounded bilinear map
+`dualFusionConvolutionCLM`, realizes pointwise multiplication of class
+functions. Ordinary Mathlib ℓ¹ multiplication is not used for fusion.
+The fixed-space trace calculation in
+[`CompactHaarRepresentationTrace.lean`](CompactHaarRepresentationTrace.lean)
+also supplies the existing finite-graph vertex projection.
+
+[`CompactGroupHausdorffYoung.lean`](CompactGroupHausdorffYoung.lean)
+proves the compact-group Hausdorff–Young inequality for every normalized
+left Haar probability on a compact Hausdorff group. The output is the
+dimension-weighted sum of the q-th powers of the actual block singular
+values, with q = p/(p−1) for 1 < p ≤ 2. The p = 1 bound is the operator-norm
+estimate for the same Fourier blocks in
+[`CompactGroupConvolutionSymbol.lean`](CompactGroupConvolutionSymbol.lean).
+[`CompactHaarFourierLp.lean`](CompactHaarFourierLp.lean) handles genuinely
+measurable Haar Lᵖ classes and the Peter–Weyl square norm bound; the finite
+scalar interpolation step uses Mathlib's complex three-lines theorem.
+
+The block convention is ∫ f(g)ρ(g) dμ(g), matching Core's right regular
+action. Under normalized compact Haar measure this is the adjoint-convention
+transform of g ↦ f(g⁻¹), which has the same Lᵖ norm. The scalar inequality
+and usual normalization are stated in [García-Cuerva–Parcet, Lemma 5.1
+(part 1)](https://arxiv.org/abs/math/0312241) and the original general
+result is due to [Kunze](https://doi.org/10.1090/S0002-9947-1958-0100235-1).
+The original continuous-map block API is a wrapper of the same integral
+used for arbitrary integrable kernels.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
@@ -303,6 +339,30 @@ Peierls exponential-moment and `wilsonMeasure` large-field tail bounds in terms
 of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volume
 periodic correlation and large-field inequalities rather than continuum or
 infinite-volume cluster bounds.
+
+[`FourAxisPlaquetteChessboard.lean`](FourAxisPlaquetteChessboard.lean) iterates
+those one-axis site-hyperplane and link-hyperplane chessboard bounds across all
+four Euclidean axes via internal `S₄` coordinate permutations (using
+`re_trace_sun_inv` on reversed plaquettes). For `1 ≤ N`, `0 ≤ β`, and a fixed
+plaquette plane `(μ, ν)` (`μ < ν`) on a periodic torus `L` whose side lengths are
+all even (`∀ α, Even (L α)`) with length at least `4` on the two axes
+perpendicular to `(μ, ν)` (`∀ ρ, ρ ≠ μ → ρ ≠ ν → 4 ≤ L ρ`), two perpendicular
+spatial-slice reflections and two in-plane temporal-slab reflections yield the
+full `|Site4D L|`-power oriented plaquette exponential-moment and `wilsonMeasure`
+large-field tail bounds. Under the stronger hypothesis that all four side lengths
+are even and at least `4` (`∀ α, Even (L α)` and `∀ α, 4 ≤ L α`), partitioning an
+arbitrary multi-orientation plaquette contour `P` across all six coordinate
+planes by pigeonhole (`6 * k ≤ P.card + 5`) gives the `|Site4D L|`-power contour
+bound with exponent `k`. Combining these `|Site4D L|`-power bounds with
+`su2_partitionFunction_ge_of_defectBall` from
+[`SU2GeodesicMidpointMeasure.lean`](SU2GeodesicMidpointMeasure.lean) cancels the
+`|Site4D L|` power algebraically (`3 |Site4D L| + 1 ≤ 4 |Site4D L|` and
+`(16 / (3 π)) √(1 - r²) r³ ≤ 1`) to derive volume-independent quantitative
+finite-volume `SU(2)` Peierls tail bounds for `0 ≤ β` and `0 < r < 1`: for
+fixed-orientation plaquette sets and single plaquettes under the perpendicular
+extent condition `4 ≤ L ρ` (`ρ ≠ μ, ν`), and for arbitrary multi-orientation
+plaquette contours `P` under `∀ α, 4 ≤ L α`. No multiscale renormalization,
+cluster expansion, or continuum-limit bound is claimed.
 
 ## Euclidean unit-ball SU(2) Haar integration and quantitative Wilson bounds
 

@@ -236,16 +236,10 @@ private theorem alternating_in_basis (F : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
       ring
 
 private def firstSlice (W : CovariantFour V) (w z : V) : V →ₗ[ℝ] V →ₗ[ℝ] ℝ := by
-  have h₀ (u v : V) : W.toLinearMap ![0, v, w, z] 0 u = W.eval u v w z := by
-    change W (Function.update ![0, v, w, z] 0 u) = W ![u, v, w, z]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have h₁ (u v : V) : W.toLinearMap ![u, 0, w, z] 1 v = W.eval u v w z := by
-    change W (Function.update ![u, 0, w, z] 1 v) = W ![u, v, w, z]
-    congr 1
-    funext i
-    fin_cases i <;> simp
+  have h₀ (u v : V) : W.toLinearMap ![0, v, w, z] 0 u = W.eval u v w z :=
+    CovariantFour.eval_slot0 W 0 v w z u
+  have h₁ (u v : V) : W.toLinearMap ![u, 0, w, z] 1 v = W.eval u v w z :=
+    CovariantFour.eval_slot1 W u 0 w z v
   exact LinearMap.mk₂ ℝ (fun u v ↦ W.eval u v w z)
     (fun u u' v ↦ by simp only [← h₀, map_add])
     (fun r u v ↦ by simp only [← h₀, map_smul])

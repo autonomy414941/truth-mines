@@ -27,6 +27,9 @@ puts a factor one half on the propagation terms. T = 1 uses the corresponding
 single-clock-bit transition. This is not the theorem about the gap along the whole
 adiabatic interpolation.
 
+For arbitrary witness amplitudes, selected initialized ancillas, and a final
+output test, see the [physical verifier reduction](Verifier.md).
+
 ## Proof
 
 1. A legal word has no adjacent 01, so it is uniquely a prefix of ones followed
