@@ -78,7 +78,7 @@ theorem rectangleHolonomyZ4_periodicLiftConfig {L : Fin 4 → ℕ} (U : GaugeCon
     · simp [periodicLiftSite, hi]
   simp only [rectangleHolonomyZ4, rectangleHolonomy, straightHolonomyZ4_periodicLiftConfig, h]
 
-private theorem continuous_trace_rectangleHolonomyZ4 (x : SiteZ4) (μ ν : Fin 4) (a b : ℕ) :
+theorem continuous_trace_rectangleHolonomyZ4 (x : SiteZ4) (μ ν : Fin 4) (a b : ℕ) :
     Continuous fun ω : InfiniteGaugeConfig N => (rectangleHolonomyZ4 ω x μ ν a b).1.trace := by
   refine (continuous_subtype_val.comp (g := Subtype.val) (?_ : Continuous fun ω =>
     rectangleHolonomyZ4 ω x μ ν a b)).matrix_trace

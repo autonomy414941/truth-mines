@@ -105,6 +105,18 @@ uses it to compute the normalized local height on E₀ over any finite
 completion, including the unweighted local term of a global model after a
 specified change to a minimal local equation. In the global sum this
 local value is multiplied by the existing place weight.
+[Heights/LocalNeronMultiplicativeHeight.lean](Heights/LocalNeronMultiplicativeHeight.lean)
+proves [Silverman's explicit coordinate formula](https://cr.yp.to/bib/1997/silverman.pdf#page=3)
+at every finite number-field completion of multiplicative reduction,
+including split and nonsplit reduction in residue characteristics 2
+and 3. On the singular branch let $M=-\log|\Delta|$ and
+$n=-\log\max(|2y+a_1x+a_3|,\sqrt{|\Delta|})$. The existing normalized
+height is $M/12-n(M-n)/(2M)$ there, and the existing smooth-reduction
+formula still applies on $E_0$. The proof lifts the residual node to
+a critical point by a unit-scale integral translation, compares the
+genuine Kummer quartics, and telescopes the resulting bounded potential
+in the local Tate series. No Tate uniformization or numbering of
+components is assumed.
 
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
@@ -115,21 +127,53 @@ proves that the formal parameter is an isometry on the identity disc.
 identifies its range with the open unit ball of the completion and
 compares the full metric topology with the affine-coordinate
 compactification, including at points with singular reduction.
+[LocalReduction/ProjectivePointChart.lean](LocalReduction/ProjectivePointChart.lean)
+identifies the infinity neighborhood filter with the usual projective
+coordinates $z=-x/y$, $w=-1/y$, on the chart containing the identity.
+[Heights/LocalNeronFunction.lean](Heights/LocalNeronFunction.lean) proves the
+duplication characterization of
+[Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465)
+over every completion of a number field, for every elliptic Weierstrass
+equation, with no minimality assumption. Continuity away from the identity,
+a finite logarithmic remainder there, and duplication at points with
+nonzero double uniquely characterize the existing normalized height. The
+remainder for this normalization is $-\log |\Delta|/12$. The existing
+weighted all-place height sum can be evaluated using any family of local
+functions satisfying these clauses. The alternate quasi-parallelogram
+condition is treated in
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean).
+[LocalReduction/CompactifiedAffineX.lean](LocalReduction/CompactifiedAffineX.lean)
+controls the reciprocal x-coordinate through properness of the affine projection;
+[LocalReduction/LocalPointArcs.lean](LocalReduction/LocalPointArcs.lean)
+uses the ordinary projective chart to approach the exceptional points.
+[Heights/LocalNeronDoubling.lean](Heights/LocalNeronDoubling.lean) proves doubling
+is continuous there as well, and
+[Heights/LocalNeronAnalytic.lean](Heights/LocalNeronAnalytic.lean) controls the
+uniformly summable correction.
+The finite-place compatibility interfaces
 [Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
-uses the continuous duplication error and a summable uniform majorant to
-prove continuity of the actual local Néron function. Its logarithmic
-remainder tends to the discriminant normalization constant.
-[Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
-proves the finite-place minimal-model form of
-[Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465).
-Continuity away from the identity, existence of a finite logarithmic
-remainder at the identity, and the duplication relation wherever the double is
-nonzero together characterize the local function uniquely. A difference
-of two such functions extends continuously across the identity, then
-compact boundedness and doubling force it to vanish. The identifying
-equivalence gives equality with the same local summand used in the global
-height formula. The result covers all local points of a minimal model, not
-only global points; it does not cover the archimedean case.
+and [Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
+use the proven metric comparison. Independently, the finite-place formal
+parameter is an isometry onto the open unit ball, as recorded by the chart
+modules above; those are geometric interfaces rather than height estimates.
+
+[Heights/LocalNeronQuasiParallelogram.lean](Heights/LocalNeronQuasiParallelogram.lean)
+proves the exact local quasi-parallelogram law (Silverman C.18.1(iii′)).
+The genuine addition–subtraction lift, applied twice to a symmetric pair,
+is homogeneous doubling in both factors. Comparing its even and odd orbits
+gives the correction $-\log|x(P)-x(Q)|+\log|\Delta|/6$ for actual points
+with $P,Q,P+Q,P-Q\ne O$.
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean)
+proves that the same analytic regularity plus this law is equivalent to
+the duplication characterization. The difference of candidates extends
+continuously over the identity; along suitable translates or multiples of a
+point its constant second difference vanishes by compact boundedness.
+The result applies over every finite and infinite number-field completion,
+without a model restriction. The equivalence lets the existing weighted
+all-place height formula use the same functions through either characterization.
+Silverman's archimedean formula (C.18.3(a)), the component-index description
+(C.18.3(c)), and the additive-reduction formulas are separate. The explicit
+multiplicative result above uses coordinates rather than a component index.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:

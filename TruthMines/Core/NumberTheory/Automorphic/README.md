@@ -48,6 +48,38 @@ right stabilizers for all vectors in the locally constant model
 (`unramifiedPrincipalSeries_isSmooth`). No Satake classification or
 Hecke-algebra isomorphism is assumed here.
 
+## Minuscule spherical Hecke eigenvalues
+
+[Minuscule/Theorem.lean](Minuscule/Theorem.lean) computes the actual
+finite-place double-coset operator on the normalized unramified principal
+series for every rank and every minuscule degree. Write `K` for the
+standard integral subgroup, `q` for the cardinality of the residue field,
+and `a_I` for the diagonal with the existing uniformizer in the positions
+`I`. The operator sums once over each class `xK` inside `Ka_IK`. The generic
+`sphericalHeckeOperator` acts on the actual `K`-invariants of any complex
+representation and does not depend on representatives.
+
+The minuscule eigenvalue for `r = |I|` is
+`(√q)^(r(n-r)) e_r(α)`, where `e_r(α)` is the signed coefficient of
+the existing `SatakeParameter.eulerPolynomial`. See
+[Macdonald, Chapter V, §§2–4](https://math.berkeley.edu/~corteel/MATH249/macdonald.pdf#page=311)
+and [Li–Rapoport–Zhang, §3.4](https://doi.org/10.1007/s00229-024-01572-0) for the
+usual Satake transform normalization. Their `q_F` is the residue
+cardinality of the group field, denoted by `q` here. At rank two the
+one-uniformizer double coset gives `√q (α₀ + α₁)`, not the individual
+normalized vector value `α₀ / √q` at the diagonal.
+
+The integral conjugation criterion identifies classes with the images
+of the reduced matrices. The explicit Schubert charts then give a
+bijection with the varying pivot pattern and its free residue
+coordinates. Each cell has `q^d` representatives with the same Borel
+weight. The root count cancels the pattern-dependent exponent; the
+remaining square-free sum is the native Euler coefficient, including
+when inducing values coincide. Evaluation at the identity is sufficient
+by the existing fixed-line theorem. The package does not use or claim
+the whole Satake isomorphism, arbitrary spherical irreducibles, or a
+global multiplicity-one theorem.
+
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 [HeckeInduction.lean](HeckeInduction.lean) extends

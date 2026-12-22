@@ -1481,19 +1481,6 @@ private lemma contDiffOn_succ_of_pderiv4 {n : ℕ} {f : Vec4 → ℝ} {U : Set V
     simp [coordCLM4_apply, smul_eq_mul, mul_comm]
   exact (ContDiffOn.sum fun a _ => (hpd a).smul contDiffOn_const).congr fun x _ => hfd_eq x
 
-lemma christoffel4_congr_open {g₁ g₂ : Sym2Field4} {U : Set Vec4}
-    (hU : IsOpen U) (heq : ∀ x ∈ U, g₁ x = g₂ x) {x : Vec4} (hx : x ∈ U) (c a b : Fin 4) :
-    christoffel4 g₁ x c a b = christoffel4 g₂ x c a b := by
-  unfold christoffel4
-  rw [heq x hx]
-  congr 1; refine Finset.sum_congr rfl fun ρ _ => ?_
-  have hpd : ∀ u p q : Fin 4,
-      pderiv4 u (fun z => g₁ z p q) x = pderiv4 u (fun z => g₂ z p q) x := fun u p q => by
-    refine pderiv4_eq_of_eventuallyEq ?_ u
-    filter_upwards [hU.mem_nhds hx] with z hz
-    exact congr_fun (congr_fun (heq z hz) p) q
-  rw [hpd a b ρ, hpd b a ρ, hpd ρ a b]
-
 /-- **Calabi–Hartman / Myers–Steenrod `C² ⟹ C^∞` smoothness bootstrap** for unmarked local
 isometries between smooth nondegenerate symmetric metrics on open subsets of `ℝ⁴`. -/
 theorem contDiffOn_top_of_isLocalIsometry4 {k : ℕ∞} (hk : (2 : ℕ∞) ≤ k)

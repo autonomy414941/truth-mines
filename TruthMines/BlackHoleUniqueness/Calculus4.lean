@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import TruthMines.BlackHoleUniqueness.Defs
+public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.ChartJet
 
 /-!
 # Four-dimensional coordinate calculus, diffeomorphism pullback, and hyperplane extension
@@ -173,20 +174,47 @@ lemma pderiv4_sum {ι : Type*} (s : Finset ι) {f : ι → Vec4 → ℝ} {x : Ve
   rw [hd.fderiv, _root_.sum_apply]
 
 lemma pderiv4_comm (μ ν : Fin 4) {f : Vec4 → ℝ} {x : Vec4} (hf : ContDiffAt ℝ 2 f x) :
-    pderiv4 μ (pderiv4 ν f) x = pderiv4 ν (pderiv4 μ f) x := by
-  have h12 : ((1 : ℕ∞ω) + 1) ≤ 2 := by norm_num
-  have hfd : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    (hf.fderiv_right (m := 1) h12).differentiableAt one_ne_zero
-  have heval : ∀ k l : Fin 4,
-      pderiv4 k (pderiv4 l f) x = fderiv ℝ (fderiv ℝ f) x (basisVec4 k) (basisVec4 l) := by
-    intro k l
-    let ev : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (basisVec4 l)
-    change fderiv ℝ (ev ∘ fderiv ℝ f) x (basisVec4 k) = _
-    rw [(ev.hasFDerivAt.comp x hfd.hasFDerivAt).fderiv]
-    rfl
-  rw [heval μ ν, heval ν μ]
-  have hmin : minSmoothness ℝ 2 ≤ (2 : ℕ∞ω) := by simp
-  exact (hf.isSymmSndFDerivAt hmin).eq (basisVec4 μ) (basisVec4 ν)
+    pderiv4 μ (pderiv4 ν f) x = pderiv4 ν (pderiv4 μ f) x :=
+  TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.chartJet_comm hf μ ν
+
+/-- Christoffel symbols agree for metrics with the same germ on an open chart. -/
+lemma christoffel4_congr_open {g₁ g₂ : Sym2Field4} {U : Set Vec4}
+    (hU : IsOpen U) (heq : ∀ x ∈ U, g₁ x = g₂ x) {x : Vec4} (hx : x ∈ U) (c a b : Fin 4) :
+    christoffel4 g₁ x c a b = christoffel4 g₂ x c a b := by
+  unfold christoffel4
+  rw [heq x hx]
+  congr 1; refine Finset.sum_congr rfl fun ρ _ => ?_
+  have hpd : ∀ u p q : Fin 4,
+      pderiv4 u (fun z => g₁ z p q) x = pderiv4 u (fun z => g₂ z p q) x := fun u p q => by
+    refine pderiv4_eq_of_eventuallyEq ?_ u
+    filter_upwards [hU.mem_nhds hx] with z hz
+    exact congr_fun (congr_fun (heq z hz) p) q
+  rw [hpd a b ρ, hpd b a ρ, hpd ρ a b]
+
+/-- Interchanging the two curvature directions negates the coordinate Riemann endomorphism. -/
+theorem riemann4_skew_directions (h : Sym2Field4) (x : Vec4) (a b i j : Fin 4) :
+    riemann4 h x a b i j = -riemann4 h x a b j i := by
+  unfold riemann4
+  simp_rw [Finset.sum_sub_distrib]
+  ring
+
+/-- The Riemann tensor is local in every coordinate, before taking a contraction. -/
+theorem riemann4_congr_open {h k : Sym2Field4} {O : Set Vec4} (op : IsOpen O)
+    (eq : ∀y∈O,h y=k y) {x : Vec4} (hx:x∈O) (s b i j : Fin 4) :
+    riemann4 h x s b i j=riemann4 k x s b i j := by
+  have ge (a b d : Fin 4) : (fun y=>christoffel4 h y a b d) =ᶠ[𝓝 x]
+      (fun y=>christoffel4 k y a b d) :=
+    Filter.mem_of_superset (op.mem_nhds hx) fun y hy=>christoffel4_congr_open op eq hy a b d
+  unfold riemann4
+  rw [pderiv4_eq_of_eventuallyEq (ge s j b) i,pderiv4_eq_of_eventuallyEq (ge s i b) j]
+  simp_rw [christoffel4_congr_open op eq hx]
+
+/-- The Ricci contraction agrees for metrics equal on the open coordinate neighborhood. -/
+lemma ricci4_congr_open {g₁ g₂ : Sym2Field4} {U : Set Vec4}
+    (hU : IsOpen U) (heq : ∀ y ∈ U, g₁ y = g₂ y) {x : Vec4} (hx : x ∈ U)
+    (μ ν : Fin 4) :
+    ricci4 g₁ x μ ν = ricci4 g₂ x μ ν := by
+  exact Finset.sum_congr rfl fun σ _ => riemann4_congr_open hU heq hx σ μ σ ν
 
 /-! ### 2. Smoothness of `4 × 4` matrix inverses, curvature tensors, and hyperplane extension -/
 
