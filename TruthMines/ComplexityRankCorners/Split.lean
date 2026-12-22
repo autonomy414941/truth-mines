@@ -103,6 +103,98 @@ structure Split (E C D : ℕ → StarSubalgebra ℂ A) (P : Q A) (X : Set (Q A))
   D_mem : ∀ x ∈ X, (P - G * G) * x ∈ asympRing D
   E_mem : ∀ x ∈ X, G * G * (P - G * G) * x ∈ asympRing E
 
+namespace Split
+
+variable {E C D : ℕ → StarSubalgebra ℂ A} {P z₁ z₂ F G : Q A} {X : Set (Q A)}
+
+theorem mul₁₂ (S : Split E C D P X z₁ z₂ F G) : z₁ * z₂ = z₂ := by
+  rw [← S.G₂, ← mul_assoc, S.G₁']
+
+theorem mul₂₁ (S : Split E C D P X z₁ z₂ F G) : z₂ * z₁ = z₂ := by
+  rw [← S.G₂', mul_assoc, S.G₁]
+
+theorem left₂ (S : Split E C D P X z₁ z₂ F G) : P * z₂ = z₂ := by
+  rw [← S.mul₁₂, ← mul_assoc, S.left₁]
+
+theorem right₂ (S : Split E C D P X z₁ z₂ F G) : z₂ * P = z₂ := by
+  rw [← S.mul₂₁, mul_assoc, S.right₁]
+
+theorem PG (S : Split E C D P X z₁ z₂ F G) : P * (G * G) = G * G := by
+  rw [← mul_assoc, ← S.G₁', ← mul_assoc P, S.left₁]
+
+theorem GP (S : Split E C D P X z₁ z₂ F G) : G * G * P = G * G := by
+  rw [mul_assoc, ← S.G₁, mul_assoc G z₁ P, S.right₁]
+
+theorem GG₁ (S : Split E C D P X z₁ z₂ F G) : G * G * z₁ = G * G := by rw [mul_assoc, S.G₁]
+theorem GG₁' (S : Split E C D P X z₁ z₂ F G) : z₁ * (G * G) = G * G := by rw [← mul_assoc, S.G₁']
+theorem GG₂ (S : Split E C D P X z₁ z₂ F G) : G * G * z₂ = z₂ := by rw [mul_assoc, S.G₂, S.G₂]
+theorem GG₂' (S : Split E C D P X z₁ z₂ F G) : z₂ * (G * G) = z₂ := by
+  rw [← mul_assoc, S.G₂', S.G₂']
+
+theorem idemD (S : Split E C D P X z₁ z₂ F G) (hP : P * P = P) :
+    (P - z₂) * (P - z₂) = P - z₂ := by
+  rw [sub_mul, mul_sub, mul_sub, hP, S.left₂, S.right₂, S.idem₂]; abel
+
+theorem idemE (S : Split E C D P X z₁ z₂ F G) : (z₁ - z₂) * (z₁ - z₂) = z₁ - z₂ := by
+  rw [sub_mul, mul_sub, mul_sub, S.mul₁₂, S.mul₂₁, S.idem₁, S.idem₂]; abel
+
+theorem compC (S : Split E C D P X z₁ z₂ F G) {q l : Q A} (hq : (z₁ - z₂) * q * (z₁ - z₂) = q)
+    (hl : ∀ x, l * x = x * l) : z₁ * (q + l * z₂) * z₁ = q + l * z₂ := by
+  have h : z₁ * q * z₁ = q := by
+    calc _ = z₁ * (z₁ - z₂) * q * ((z₁ - z₂) * z₁) := by
+          nth_rewrite 1 [← hq]; simp only [mul_assoc]
+      _ = _ := by rw [mul_sub, sub_mul z₁ z₂ z₁, S.idem₁, S.mul₁₂, S.mul₂₁, hq]
+  rw [mul_add, add_mul, h, ← mul_assoc z₁, ← hl, mul_assoc _ z₁, S.mul₁₂, mul_assoc, S.mul₂₁]
+
+theorem compD (S : Split E C D P X z₁ z₂ F G) (hP : P * P = P) {q m : Q A}
+    (hq : (z₁ - z₂) * q * (z₁ - z₂) = q) (hm : ∀ x, m * x = x * m) :
+    (P - z₂) * (q + m * (P - z₁)) * (P - z₂) = q + m * (P - z₁) := by
+  have e1 : (P - z₂) * (z₁ - z₂) = z₁ - z₂ := by
+    rw [sub_mul, mul_sub, mul_sub, S.left₁, S.left₂, S.mul₂₁, S.idem₂, sub_self, sub_zero]
+  have e2 : (z₁ - z₂) * (P - z₂) = z₁ - z₂ := by
+    rw [sub_mul, mul_sub, mul_sub, S.right₁, S.right₂, S.mul₁₂, S.idem₂, sub_self, sub_zero]
+  have h : (P - z₂) * q * (P - z₂) = q := by
+    calc _ = (P - z₂) * (z₁ - z₂) * q * ((z₁ - z₂) * (P - z₂)) := by
+          nth_rewrite 1 [← hq]; simp only [mul_assoc]
+      _ = _ := by rw [e1, e2, hq]
+  have e3 : (P - z₂) * (P - z₁) = P - z₁ := by
+    rw [sub_mul, mul_sub, mul_sub, hP, S.left₁, S.right₂, S.mul₂₁, sub_self, sub_zero]
+  have e4 : (P - z₁) * (P - z₂) = P - z₁ := by
+    rw [sub_mul, mul_sub, mul_sub, hP, S.left₂, S.right₁, S.mul₁₂]; abel
+  rw [mul_add, add_mul, h, ← mul_assoc (P - z₂), ← hm, mul_assoc _ (P - z₂), e3, mul_assoc, e4]
+
+theorem comm' (S : Split E C D P X z₁ z₂ F G) {x : Q A} (hx : x ∈ X) (h : P * x = x ∧ x * P = x) :
+    (P - G * G) * x = x * (P - G * G) := by
+  rw [sub_mul, mul_sub, h.1, h.2, S.comm x hx]
+
+theorem fixC (S : Split E C D P X z₁ z₂ F G) {x : Q A} (hx : x ∈ X) :
+    z₁ * (G * G * x) * z₁ = G * G * x := by
+  rw [← mul_assoc, S.GG₁', S.comm x hx, mul_assoc, S.GG₁]
+
+theorem fixD (S : Split E C D P X z₁ z₂ F G) (hP : P * P = P) {x : Q A} (hx : x ∈ X)
+    (h : P * x = x ∧ x * P = x) :
+    (P - z₂) * ((P - G * G) * x) * (P - z₂) = (P - G * G) * x := by
+  have e1 : (P - z₂) * (P - G * G) = P - G * G := by
+    rw [sub_mul, mul_sub, mul_sub, hP, S.PG, S.right₂, S.GG₂', sub_self, sub_zero]
+  have e2 : (P - G * G) * (P - z₂) = P - G * G := by
+    rw [sub_mul, mul_sub, mul_sub, hP, S.left₂, S.GP, S.GG₂]; abel
+  rw [← mul_assoc, e1, S.comm' hx h, mul_assoc, e2]
+
+theorem fixE (S : Split E C D P X z₁ z₂ F G) {x : Q A} (hx : x ∈ X) (h : P * x = x ∧ x * P = x) :
+    (z₁ - z₂) * (G * G * (P - G * G) * x) * (z₁ - z₂) = G * G * (P - G * G) * x := by
+  have h0 : z₂ * (P - G * G) = 0 := by rw [mul_sub, S.right₂, S.GG₂', sub_self]
+  have h1 : (P - G * G) * z₂ = 0 := by rw [sub_mul, S.left₂, S.GG₂, sub_self]
+  have h2 : (P - G * G) * z₁ = z₁ - G * G := by rw [sub_mul, S.left₁, S.GG₁]
+  have e1 : (z₁ - z₂) * (G * G * (P - G * G)) = G * G * (P - G * G) := by
+    rw [← mul_assoc, sub_mul, S.GG₁', S.GG₂', sub_mul, h0, sub_zero]
+  have e2 : G * G * (P - G * G) * (z₁ - z₂) = G * G * (P - G * G) := by
+    rw [mul_assoc, mul_sub _ z₁ z₂, h1, h2, sub_zero, mul_sub, mul_sub, S.GG₁, S.GP]
+  have e3 : G * G * (P - G * G) * x = x * (G * G * (P - G * G)) := by
+    rw [mul_assoc, S.comm' hx h, ← mul_assoc, S.comm x hx, mul_assoc]
+  rw [← mul_assoc, e1, e3, mul_assoc, e2]
+
+end Split
+
 theorem exists_split {E C D : ℕ → StarSubalgebra ℂ A} (hE : ∀ n, FiniteDimensional ℂ (E n))
     (hEC : asympRing E ≤ asympRing C) (hED : asympRing E ≤ asympRing D) (h : SA A)
     (hhE : ∀ n, h.val n ∈ E n) {p : A} (hp : IsStarProjection p) {X : Set (Q A)}
