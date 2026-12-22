@@ -5,14 +5,15 @@ import TruthMines.DegreeDiameterBounds.WitnessDeg20Diam3
 /-!
 # Named Questions and Frontier for the Degree-Diameter Problem `N(Δ, 3)`
 
-Exports two pure-kernel machine-checked lower bounds improving the best-known records on the
-maximum order `N(Δ, D)` of a connected simple graph of maximum degree at most `Δ` and diameter at
-most `D` (at diameter `D = 3`), together with the corresponding open optimality upper-bound
-questions:
+Exports pure-kernel machine-checked lower bounds on the maximum order `N(Δ, D)` of a connected
+simple graph of maximum degree at most `Δ` and diameter at most `D` (at diameter `D = 3`),
+together with the open optimality upper-bound question for `(19, 3)`:
 
 * `N(19, 3) ≥ 2,828` (`degreeDiameterBound19_3_proved`, improving this repository's `2,814`
-  by `+14` vertices, and the previous external record `2,783` by `+45`).
-* `N(20, 3) ≥ 2,909` (`degreeDiameterBound20_3_proved`, improving `2,882` by `+27` vertices).
+  by `+14` vertices, and the external Leaps in Bounds / Rajiv record `2,783` by `+45`).
+* `N(20, 3) ≥ 2,909` (`degreeDiameterBound20_3_proved`, retained as a historical pure-kernel
+  Lean-certified lower bound; superseded externally by the checked non-Lean `4,480`-vertex
+  construction submitted to Leaps in Bounds on 2026-12-17).
 -/
 
 namespace TruthMines.DegreeDiameterBounds
@@ -56,12 +57,5 @@ With `degreeDiameterBound19_3_proved` (`N(19, 3) ≥ 2,828`) and the Bannai-Ito 
 `N(19, 3) ≤ 6,516` (1981), closing the interval `2,828 ≤ N(19, 3) ≤ 6,516` remains open. -/
 def DegreeDiameterOptimality19_3 : Prop :=
   DegreeDiameterUpperBound 19 3 2828
-
-/-- **Open Optimality Question for `N(20, 3)`**: Is `N(20, 3) ≤ 2,909`?
-With `degreeDiameterBound20_3_proved` (`N(20, 3) ≥ 2,909`) and the Bannai-Ito defect-2 upper bound
-`N(20, 3) ≤ 7,619` (1981), closing the interval `2,909 ≤ N(20, 3) ≤ 7,619` remains open. -/
-def DegreeDiameterOptimality20_3 : Prop :=
-  DegreeDiameterUpperBound 20 3 2909
-
 
 end TruthMines.DegreeDiameterBounds

@@ -4,14 +4,14 @@
 
 For positive integers $\Delta$ and $D$, the **degree-diameter problem** (MSC `05C35`) asks for the largest order $N(\Delta, D)$ of a connected finite simple graph of maximum degree at most $\Delta$ and diameter at most $D$. At diameter $D = 3$, the Moore upper bound is $M(\Delta, 3) = 1 + \Delta + \Delta(\Delta - 1) + \Delta(\Delta - 1)^2$, strengthened by $2$ for $\Delta \ge 3$ via the Hoffman-Singleton (1960) and Bannai-Ito (1981) nonexistence theorems for excess-one graphs ($N(19, 3) \le 6,516$ and $N(20, 3) \le 7,619$).
 
-Prior best-known constructive lower bounds for $\Delta \in \{19, 20\}$, $D = 3$:
+Constructive lower bounds for $\Delta \in \{19, 20\}$, $D = 3$:
 
-| $(\Delta, D)$ | Previous Best Lower Bound | Best Known Upper Bound | New Certified Lower Bound | Improvement |
+| $(\Delta, D)$ | External Best Lower Bound | Best Known Upper Bound | Lean-Certified Lower Bound | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `(19, 3)` | `2,783` (Rajiv, 2026-09-30); `2,814` (this repository, 2026-12) | `6,516` (Bannai-Ito, 1981) | **`2,828`** | **`+14` vertices** over `2,814` |
-| `(20, 3)` | `2,882` (Leaps in Bounds, 2026-12-09; Rajiv, 2026-10-30: `2,796`) | `7,619` (Bannai-Ito, 1981) | **`2,909`** | **`+27` vertices** |
+| `(19, 3)` | `2,783` (Rajiv, 2026-09-30; Leaps in Bounds) | `6,516` (Bannai-Ito, 1981) | **`2,828`** | **`+45` vertices** over external `2,783` (`+14` over prior repo `2,814`) |
+| `(20, 3)` | `4,480` (Leaps in Bounds, 2026-12-17, non-Lean checked construction; previously `2,882`) | `7,619` (Bannai-Ito, 1981) | `2,909` (historical) | Superseded externally by `4,480`; retained as a Lean-certified lower bound |
 
-For `(20, 3)`, a checked (non-Lean) construction on `4,480` vertices was submitted to Leaps in Bounds on 2026-12-17 (certificate `degree-diameter-20-3-lower-4480`), superseding `2,909` as the best-known constructive bound; `2,909` remains the bound certified in Lean here. No comparable jump is recorded for `(19, 3)`, where `2,828` above is the best-known bound.
+For `(20, 3)`, the checked (non-Lean) `4,480`-vertex construction submitted to Leaps in Bounds on 2026-12-17 (certificate `degree-diameter-20-3-lower-4480`) supersedes `2,909` and refutes `N(20, 3) ≤ 2,909`; accordingly, `DegreeDiameterOptimality20_3` has been removed while the proved lower-bound theorem `degreeDiameter_20_3_ge_2909` is preserved as a historical Lean-certified result. For `(19, 3)`, `2,828` above improves both this repository's previous `2,814` and the external `2,783` record.
 
 ## Main Formalized Results
 
@@ -41,7 +41,7 @@ Starting from algebraic generalized-quadrangle incidence constructions at diamet
 * `TruthMines/DegreeDiameterBounds/WitnessDeg19Diam3.lean`: Pure-kernel certificate slice proofs for `adjDeg19Diam3`.
 * `TruthMines/DegreeDiameterBounds/DataDeg20Diam3.lean`: `nat_lit` adjacency table for the `2,909`-vertex, `27,885`-edge `(20, 3)` graph.
 * `TruthMines/DegreeDiameterBounds/WitnessDeg20Diam3.lean`: Pure-kernel certificate slice proofs for `adjDeg20Diam3`.
-* `TruthMines/DegreeDiameterBounds/Questions.lean`: Exported proved bound theorems (`degreeDiameter_19_3_ge_2828`, `degreeDiameterBound19_3_proved`, `degreeDiameter_20_3_ge_2909`, `degreeDiameterBound20_3_proved`) and `@[open_question]` optimality upper-bound frontier declarations (`DegreeDiameterOptimality19_3`, `DegreeDiameterOptimality20_3`).
+* `TruthMines/DegreeDiameterBounds/Questions.lean`: Exported proved bound theorems (`degreeDiameter_19_3_ge_2828`, `degreeDiameterBound19_3_proved`, `degreeDiameter_20_3_ge_2909`, `degreeDiameterBound20_3_proved`) and the open optimality upper-bound declaration `DegreeDiameterOptimality19_3`.
 
 ## References
 
@@ -50,4 +50,4 @@ Starting from algebraic generalized-quadrangle incidence constructions at diamet
 * K. Lakhotia, L. Monroe, K. Isham, M. Besta, T. Hoefler, and F. Petrini, *"PolarStar: Expanding the Horizon of Diameter-3 Networks"*, SPAA 2024 (`arXiv:2302.07217`). https://arxiv.org/abs/2302.07217
 * R. Rajiv, *"New lower bounds for the degree-diameter problem from generalized quadrangles and hexagons"*, Zenodo (2026-09-30). https://doi.org/10.5281/zenodo.23052995
 * R. Rajiv, *"New lower bounds for the degree-diameter problem from Cayley graphs of metacyclic groups, slack filling and chart lifts"*, Zenodo (2026-10-30). https://doi.org/10.5281/zenodo.23788455
-* Leaps in Bounds Repository, `degree-diameter-19-3` and `degree-diameter-20-3` (accessed 2026-12-21). https://leapsinbounds.org/constants/degree-diameter-19-3/ and https://leapsinbounds.org/constants/degree-diameter-20-3/
+* Leaps in Bounds Repository, `degree-diameter-19-3` and `degree-diameter-20-3` (accessed 2026-12-22). https://leapsinbounds.org/constants/degree-diameter-19-3/ and https://leapsinbounds.org/constants/degree-diameter-20-3/
