@@ -600,4 +600,141 @@ theorem integer_real_linear_action (k:ℕ) (T:ℂ→L[ℝ]ℂ) :
   change R (S (e φ))=T.compLpL 2 volume (R (e φ))
   rw [eq,rv,rv,realPost_sch_L2]
 
+/-- The chosen pair records the genuine physical L² injection and the value operation
+on one native Sobolev level, as furnished by the proved existence theorem above. -/
+def integerAction (k:ℕ) (T:ℂ→L[ℝ]ℂ) :
+    (H^{(k:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3)) ×
+      (H^{(k:ℝ)}(Space3)→L[ℝ]H^{(k:ℝ)}(Space3)) :=
+  ⟨(integer_real_linear_action k T).choose,(integer_real_linear_action k T).choose_spec.choose⟩
+
+theorem integerAction_spec (k:ℕ) (T:ℂ→L[ℝ]ℂ) :
+    (∀u,((integerAction k T).1 u : 𝓢'(Space3,ℂ))=u.toDistr) ∧
+      ∀u,(integerAction k T).1 ((integerAction k T).2 u)=T.compLpL 2 volume ((integerAction k T).1 u) :=
+  (integer_real_linear_action k T).choose_spec.choose_spec
+
+private theorem integerAction_test (k:ℕ) (T:ℂ→L[ℝ]ℂ) (φ:𝓢(Space3,ℂ)) :
+    (integerAction k T).2 (schH (k:ℝ) φ)=schH (k:ℝ) (SchwartzMap.postcompCLM T φ) := by
+  let R:=(integerAction k T).1
+  have ti : Function.Injective (Lp.toTemperedDistributionCLM ℂ (volume:Measure Space3) 2) :=
+    LinearMap.ker_eq_bot.mp Lp.ker_toTemperedDistributionCLM_eq_bot
+  have pj (w:𝓢(Space3,ℂ)) : R (schH (k:ℝ) w)=w.toLp 2 volume := by
+    apply ti
+    exact ((integerAction_spec k T).1 _).trans ((schH_spec _ _).trans (Lp.toTemperedDistribution_toLp_eq _).symm)
+  apply BesselPotentialSpace.ext
+  rw [←(integerAction_spec k T).1 _,←(integerAction_spec k T).1 _,(integerAction_spec k T).2]
+  change ((T.compLpL 2 volume (R (schH (k:ℝ) φ))):𝓢'(Space3,ℂ))=
+    (R (schH (k:ℝ) (SchwartzMap.postcompCLM T φ)):𝓢'(Space3,ℂ))
+  rw [pj,pj,realPost_sch_L2]
+
+/-- Real-linear physical value operations commute with each genuine weak spatial
+derivative between consecutive integer-order Sobolev spaces. -/
+theorem integerAction_first_derivative (k:ℕ) (v:Space3) :
+    ∃ D:H^{((k+1:ℕ):ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3),
+      (∀u,(D u).toDistr=∂_{v} u.toDistr) ∧
+      ∀ (T:ℂ→L[ℝ]ℂ) u, D ((integerAction (k+1) T).2 u)=(integerAction k T).2 (D u) := by
+  let Pred:=fun s:ℝ=>∃D:H^{((k+1:ℕ):ℝ)}(Space3)→L[ℂ]H^{s}(Space3),∀u,(D u).toDistr=∂_{v} u.toDistr
+  obtain ⟨D',d'⟩:=bounded_native_jet ((k+1:ℕ):ℝ) (fun _:Fin 1=>v)
+  have stage : Pred (((k+1:ℕ):ℝ)-(1:ℕ)):=⟨D',fun u=>by
+    rw [d',LineDeriv.iteratedLineDerivOp_succ_left,LineDeriv.iteratedLineDerivOp_fin_zero]⟩
+  obtain ⟨D,d⟩:=(congrArg Pred (show ((k+1:ℕ):ℝ)-(1:ℕ)=(k:ℝ) by push_cast; ring)).mp stage
+  have test (φ:𝓢(Space3,ℂ)) : D (schH ((k+1:ℕ):ℝ) φ)=schH (k:ℝ) (∂_{v} φ) := by
+    apply BesselPotentialSpace.ext
+    rw [d,schH_spec,schH_spec]
+    exact TemperedDistribution.lineDerivOp_toTemperedDistributionCLM_eq _ _
+  refine ⟨D,d,fun T u=>?_⟩
+  have dens := (schwartz_dense_native (E:=Space3) ((k+1:ℕ):ℝ)).choose_spec.1
+  refine dens.induction_on (p:=fun w=>D ((integerAction (k+1) T).2 w)=(integerAction k T).2 (D w)) u ?_ ?_
+  · exact isClosed_eq (D.continuous.comp (integerAction (k+1) T).2.continuous)
+      ((integerAction k T).2.continuous.comp D.continuous)
+  intro φ
+  change D ((integerAction (k+1) T).2 (schH _ φ))=(integerAction k T).2 (D (schH _ φ))
+  rw [integerAction_test,test,test,integerAction_test,realPost_sch_der]
+
+
+/-- The ordinary ordered spatial derivative of a Schwartz representative in a specified
+orthonormal frame. Its values are the corresponding Fréchet differential evaluations. -/
+def frameTestDerivative {j:ℕ} (b:OrthonormalBasis (Fin 3) ℝ Space3)
+    (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)) : 𝓢(Space3,ℂ) := ∂^{fun i=>b (a i)} φ
+
+theorem frameTestDerivative_apply {j:ℕ} (b:OrthonormalBasis (Fin 3) ℝ Space3)
+    (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)) (x:Space3) :
+    frameTestDerivative b a φ x=iteratedFDeriv ℝ j (φ:Space3→ℂ) x (fun i=>b (a i)) :=
+  SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv
+
+private theorem orderedGraph_up (b:OrthonormalBasis (Fin 3) ℝ Space3) :
+    ∃A:ℝ,0≤A ∧ ∀ j l:ℕ,∀ (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)),
+        SN l (frameTestDerivative b a φ)≤A^j*SN (l+j) φ := by
+  obtain ⟨A,_,a0,_,fr⟩:=test_frame b
+  refine ⟨A,a0,?_⟩
+  intro j
+  induction j with
+  | zero => intro l a φ; simp [frameTestDerivative]
+  | succ j ih =>
+    intro l a φ
+    have h:frameTestDerivative b a φ=∂_{b (a 0)} (frameTestDerivative b (Fin.tail a) φ):=rfl
+    rw [h]
+    have v:=(fr l (frameTestDerivative b (Fin.tail a) φ)).1 (a 0)
+    have w:=ih (l+1) (Fin.tail a) φ
+    calc
+      _ ≤ A*SN (l+1) (frameTestDerivative b (Fin.tail a) φ) := v
+      _ ≤ A*(A^j*SN ((l+1)+j) φ) := mul_le_mul_of_nonneg_left w a0
+      _ = A^(j+1)*SN (l+(j+1)) φ := by rw [show l+1+j=l+(j+1) by omega,pow_succ];ring
+
+private theorem orderedGraph_down (b:OrthonormalBasis (Fin 3) ℝ Space3) (k:ℕ) :
+    ∃A:ℝ,0≤A ∧ ∀ (φ:𝓢(Space3,ℂ)) (M:ℝ),0≤M→
+      (∀j≤k,∀a:Fin j→Fin 3,‖(frameTestDerivative b a φ).toLp 2 volume‖≤M)→SN k φ≤A*M := by
+  obtain ⟨_,B,_,b0,fr⟩:=test_frame b
+  induction k with
+  | zero =>
+    refine ⟨1,by norm_num,fun φ M _ bound=>?_⟩
+    rw [one_mul,zero_norm]
+    exact bound 0 le_rfl Fin.elim0
+  | succ k ih =>
+    obtain ⟨C,c0,lo⟩:=ih
+    refine ⟨B*(C+3*C),by positivity,fun φ M m0 bound=>?_⟩
+    have first:=lo φ M m0 (fun j hj=>bound j (hj.trans (Nat.le_succ _)))
+    have one (i:Fin 3) : SN k (∂_{b i} φ)≤C*M := by
+      apply lo _ _ m0
+      intro j hj a
+      have q:=bound (j+1) (Nat.succ_le_succ hj) (Fin.snoc a i)
+      have e : frameTestDerivative b (Fin.snoc a i) φ=frameTestDerivative b a (∂_{b i} φ) := by
+        unfold frameTestDerivative
+        rw [LineDeriv.iteratedLineDerivOp_succ_right]
+        have ini : Fin.init (fun t:Fin (j+1)=>b ((Fin.snoc a i : Fin (j+1)→Fin 3) t))=fun t=>b (a t) := by funext t; simp [Fin.init]
+        rw [ini,Fin.snoc_last]
+      rwa [e] at q
+    have su:=Finset.sum_le_sum (s:=Finset.univ) (fun i _=>one i)
+    simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at su
+    exact ((fr k φ).2.trans (mul_le_mul_of_nonneg_left (add_le_add first su) b0)).trans_eq (by ring)
+
+/-- The native Sobolev norm of a physical Schwartz function is controlled by its
+finitely many ordinary L² jets. Conversely each such jet is bounded by that native
+norm, and jets at least two orders lower are pointwise bounded on the whole slice.
+The constants are independent of the Schwartz representative and its support. -/
+theorem native_schwartz_frame_estimates (b:OrthonormalBasis (Fin 3) ℝ Space3) (k:ℕ) :
+    ∃J:𝓢(Space3,ℂ)→L[ℂ]H^{(k:ℝ)}(Space3), DenseRange J ∧ (∀φ,(J φ).toDistr=φ) ∧
+      (∃C:ℝ,0≤C ∧ ∀ (φ:𝓢(Space3,ℂ)) (M:ℝ),0≤M→
+        (∀j≤k,∀a:Fin j→Fin 3,‖(frameTestDerivative b a φ).toLp 2 volume‖≤M)→‖J φ‖≤C*M) ∧
+      (∀j≤k,∃C:ℝ,0≤C ∧ ∀ (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)),
+        ‖(frameTestDerivative b a φ).toLp 2 volume‖≤C*‖J φ‖) ∧
+      ∀j,j+2≤k→∃C:ℝ,0≤C ∧ ∀ (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)) (x:Space3),
+        ‖frameTestDerivative b a φ x‖≤C*‖J φ‖ := by
+  obtain ⟨A,a0,upper⟩:=orderedGraph_up b
+  refine ⟨schH k,(schwartz_dense_native (E:=Space3) _).choose_spec.1,schH_spec _,
+    orderedGraph_down b k,?_,?_⟩
+  · intro j hj
+    obtain ⟨C,c0,bc⟩:=order_bound (E:=Space3) hj
+    refine ⟨A^j*C,by positivity,fun α φ=>?_⟩
+    rw [←zero_norm]
+    have h:=upper j 0 α φ
+    rw [zero_add] at h
+    exact (h.trans (mul_le_mul_of_nonneg_left (bc _) (pow_nonneg a0 _))).trans_eq (by unfold SN schNorm;ring)
+  · intro j hj
+    obtain ⟨C,c0,bc⟩:=order_bound (E:=Space3) (show 2+j≤k by omega)
+    obtain ⟨D,d0,bd⟩:=schH_sup (E:=Space3) (a:=2) (by norm_num [])
+    refine ⟨D*(A^j*C),by positivity,fun α φ x=>?_⟩
+    have z:=(upper j 2 α φ).trans (mul_le_mul_of_nonneg_left (bc _) (pow_nonneg a0 _))
+    exact ((bd _ x).trans (mul_le_mul_of_nonneg_left z d0)).trans_eq (by unfold SN schNorm;ring)
+
+
 end TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.Sobolev
