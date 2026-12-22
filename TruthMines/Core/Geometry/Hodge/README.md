@@ -297,3 +297,35 @@ geometric HKR theorem.
 Reference: J.-L. Loday, [*Cyclic Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf),
 2nd ed., §§3.2.2, 3.4.4–3.4.6. For the diagonal method in the regular affine
 setting, see [Hochschild, Kostant and Rosenberg (1962)](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf), §3.
+
+## Étale base change for affine Hochschild Tor
+
+[`HKR/EtaleBaseChange.lean`](HKR/EtaleBaseChange.lean) constructs a
+specific base-change morphism and proves its invertibility in
+`Hochschild.etaleBaseChange`. For a tower of commutative algebras
+`R → A → B` with `Algebra.Etale A B`, in every degree `n` it gives
+the `B`-linear comparison
+$$
+  B \otimes_A HH_n(A/R) \cong HH_n(B/R).
+$$
+Here `Hochschild.relative R A n` is the left derived scalar extension
+along multiplication on the diagonal module.
+`Hochschild.relativeToTor` identifies its restriction with native
+`Tor_n^{A ⊗[R] A}(A,A)`. The polynomial entry above now uses these
+definitions, and `PolynomialHKR.algebraValuedPolynomialHKR` gives a
+polynomial HKR isomorphism in the same algebra-valued model.
+
+The comparison is induced by multiplication on
+`B ⊗[A] B`, after identifying it with the extension of the old
+diagonal to `B ⊗[R] B`. Its coefficient-level map on `z ⊗ a` has
+value `multiplication R B z * algebraMap A B a`. Naturality of the
+derived extension comparison shows that localizing at a lift of the
+étale diagonal idempotent makes this very map an isomorphism. No
+choice of a lift occurs in the definition of the map.
+
+See [Weibel–Geller (1991), Theorem 0.1 and §2](https://www.e-periodica.ch/cntmng?pid=com-001%3A1991%3A66%3A%3A27#page=7).
+When `A` is flat over `R`, the ordinary enveloping-algebra Tor model
+used here is the classical relative Hochschild homology. This
+formalization does not identify the nonflat model with the paper's
+ground-split relative Tor, identify its map with a bar-chain map, or
+assert derived-enveloping-algebra or sheaf descent results.
