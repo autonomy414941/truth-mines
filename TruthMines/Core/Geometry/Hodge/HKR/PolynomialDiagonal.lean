@@ -60,10 +60,6 @@ abbrev differentialForms (n : ℕ) : ModuleCat.{u} (Envelope R m) :=
   (alongDiagonal R m).obj
     (ModuleCat.of (Poly R m) (⋀[Poly R m]^n (KaehlerDifferential R (Poly R m))))
 
-/-- The polynomial HKR comparison in degree `n`; the goal, not a proved declaration. -/
-def Comparison (n : ℕ) : Prop :=
-  Nonempty (hochschild R m n ≅ differentialForms R m n)
-
 /-- The right generator minus the corresponding left generator. -/
 def difference (i : Fin m) : Envelope R m :=
   (1 ⊗ₜ[R] MvPolynomial.X i) - (MvPolynomial.X i ⊗ₜ[R] 1)
@@ -116,7 +112,7 @@ def coordinates : Envelope R m ≃ₐ[Poly R m] DiagonalChart R m :=
     translateVariables_X]
   abel_nf
 
-@[simp] theorem coordinates_symm_X (i : Fin m) :
+@[simp] private theorem coordinates_symm_X (i : Fin m) :
     (coordinates R m).symm (MvPolynomial.X i) = difference R m i := by
   rw [← coordinates_difference R m i, AlgEquiv.symm_apply_apply]
 
