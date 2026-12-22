@@ -121,6 +121,16 @@ theorem metricFirstJet_symm (d:Fin 4→MetricValues) (a i j:I) :
     metricFirstJet d a i j=metricFirstJet d a j i :=
   (metricMatrix_symmetric (d a)).apply j i
 
+/-- Projection of the actual first derivative of a ten-component metric
+agrees with the coordinate derivative of every symmetric matrix entry. -/
+theorem metricMatrix_chartJet {u : Vec4 → MetricValues} {x : Vec4} (du : DifferentiableAt ℝ u x) :
+    DG (fun y=>metricMatrix (u y)) x = metricFirstJet (chartJet u x) := by
+  funext a i j
+  let r : MetricValues →L[ℝ] ℝ := EuclideanSpace.proj (metricSlot i j)
+  change fderiv ℝ (r ∘ u) x (basisVec4 a) = r (fderiv ℝ u x (basisVec4 a))
+  rw [(r.hasFDerivAt.comp x du.hasFDerivAt).fderiv]
+  rfl
+
 /-- The actual common inverse matrix of the ten-component metric state. -/
 def reducedPrincipal : Principal 10 := fun z=>(metricMatrix z.2)⁻¹
 
@@ -134,7 +144,7 @@ def reducedSource : Source 10 := fun z=>
       (lowerOrder_symmetric _ _ (reducedPrincipal_symm _) (metricFirstJet_symm _) i j)⟩
     (metricPairs.symm t)
 
-private theorem reducedSource_apply (x:Vec4) (v:MetricValues) (J:Fin 4→MetricValues) (i j:I) :
+theorem reducedSource_apply (x:Vec4) (v:MetricValues) (J:Fin 4→MetricValues) (i j:I) :
     reducedSource (x,v,J) (metricSlot i j) =
       2*lowerOrder (reducedPrincipal (x,v)) (metricFirstJet J) i j := by
   simp [reducedSource,metricSlot]
@@ -239,12 +249,7 @@ theorem vacuum_iff_ten_wave (u:Vec4→MetricValues) {U:Set Vec4} (oU:IsOpen U)
   have reg (i j:I) : ContDiffOn ℝ 2 (fun z=>g z i j) U :=
     (EuclideanSpace.proj (metricSlot i j):MetricValues→L[ℝ]ℝ).contDiff.comp_contDiffOn regular
   have du := (regular.contDiffAt (oU.mem_nhds hx)).differentiableAt (by norm_num)
-  have jet : DG g x=metricFirstJet (chartJet u x) := by
-    funext a i j
-    let r:MetricValues→L[ℝ]ℝ:=EuclideanSpace.proj (metricSlot i j)
-    change fderiv ℝ (r ∘ u) x (basisVec4 a)=r (fderiv ℝ u x (basisVec4 a))
-    rw [(r.hasFDerivAt.comp x du.hasFDerivAt).fderiv]
-    rfl
+  have jet : DG g x=metricFirstJet (chartJet u x) := metricMatrix_chartJet du
   have one (i j:I) : ricci4 g x i j=0 ↔
       principalValue (reducedPrincipal (x,u x)) (fun y=>u y (metricSlot i j)) x=
         reducedSource (x,u x,chartJet u x) (metricSlot i j) := by
