@@ -4,7 +4,9 @@ public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 public import Mathlib.Data.Nat.Choose.Vandermonde
+public import Mathlib.MeasureTheory.Integral.Pi
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FourAxisPlaquetteChessboard
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.Truncation
 public import TruthMines.YangMills4DMassGap.SingleTorusBalancedTubeUrsellAndBesselBridge
 
 /-!
@@ -1813,6 +1815,60 @@ private lemma wilsonAction_integral_treeSymmetricBall_le
   have hm := mul_le_mul_of_nonneg_left (hsum.trans (le_of_eq hcard)) hβ
   linarith
 
+private lemma continuous_neg_wilsonAction_forestChord {L : Fin 4 → ℕ} [∀ α, NeZero (L α)]
+    (T : Finset (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Link4D L)) (β : ℝ) :
+    Continuous (fun uC : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T →
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC)) := by
+  have hB_c := (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_boltzmannWeight 1).comp
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_forestChordEmbed (N := 2) T)
+  have heq : (fun uC : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T →
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC)) =
+      fun uC => β * Real.log
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight 1
+          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC)) := by
+    funext uC
+    unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction
+    rw [Real.log_exp]; ring
+  rw [heq]
+  exact continuous_const.mul (Continuous.log hB_c fun _ =>
+    ne_of_gt (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight_pos 1 _))
+
+private lemma boltzmannIntegral_pi_restrict_le_partitionFunction {L : Fin 4 → ℕ} [∀ α, NeZero (L α)]
+    (B : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2)) (β : ℝ) :
+    let T := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.maximalAxialCombTree L
+    let ν := (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2).restrict B
+    (∫ uC, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC)
+      ∂(Measure.pi fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T => ν)) ≤
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β := by
+  intro T ν
+  rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction_eq_chordHaar_integral 2 L
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.isRankedForest_maximalAxialCombTree L) β]
+  have hpi_eq : (Measure.pi fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T => ν) =
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.chordHaar 2 T).restrict
+        (Set.univ.pi fun _ => B) := by
+    refine Measure.pi_eq fun s hs => ?_
+    rw [Measure.restrict_apply (MeasurableSet.pi Set.countable_univ fun i _ => hs i)]
+    have hinter : (Set.univ.pi s) ∩ (Set.univ.pi fun _ => B) =
+        Set.univ.pi (fun i => s i ∩ B) := by
+      ext u; simp only [Set.mem_inter_iff, Set.mem_univ_pi]
+      exact ⟨fun ⟨h1, h2⟩ i => ⟨h1 i, h2 i⟩, fun h => ⟨fun i => (h i).1, fun i => (h i).2⟩⟩
+    unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.chordHaar
+    rw [hinter, Measure.pi_pi]
+    exact Finset.prod_congr rfl fun i _ => (Measure.restrict_apply (hs i)).symm
+  rw [hpi_eq]
+  exact setIntegral_le_integral
+    (((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_boltzmannWeight β).comp
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_forestChordEmbed (N := 2) T)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _))
+    (Filter.Eventually.of_forall fun _ =>
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight_pos β _).le)
+
 /-- **Sharpened Tree-Symmetric Geodesic-Ball Partition Function Lower Bound (`48 β r²` vs `192 β r²`)**:
 On any 4D periodic torus `L` with side lengths `L α ≥ 2`, fixing the `|Site4D L| - 1` links of
 `maximalAxialCombTree L` to `1` and averaging independently over the inversion-symmetric geodesic
@@ -1851,30 +1907,16 @@ theorem su2_partitionFunction_ge_of_treeSymmetricBall
   have : IsProbabilityMeasure P_Ω := ⟨by
     dsimp only [P_Ω]
     rw [Measure.smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel hμ_ne0 (measure_ne_top μ_pi _)]⟩
-  let actFn := fun uC : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T →
-      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
-    - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
-      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC)
-  have hact_cont : Continuous actFn := by
-    have hB_c := (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_boltzmannWeight 1).comp
-      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_forestChordEmbed (N := 2) T)
-    have heq : actFn = fun uC => β * Real.log
-        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight 1
-          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC)) := by
-      funext uC; unfold actFn _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction
-      rw [Real.log_exp]; ring
-    rw [heq]
-    exact continuous_const.mul (Continuous.log hB_c fun _ =>
-      ne_of_gt (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight_pos 1 _))
+  have hact_cont := continuous_neg_wilsonAction_forestChord T β
   have hjensen := exp_integral_le_integral_exp_prob P_Ω
     (hact_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
     ((Real.continuous_exp.comp hact_cont).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _))
   have hact_le := wilsonAction_integral_treeSymmetricBall_le hL2 hβ hr₀ hr_lt1
   have hmean_ge : - (48 * β * (Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) : ℝ) * r ^ 2) ≤
-      ∫ uC, actFn uC ∂P_Ω := by
-    dsimp only [P_Ω, actFn]
-    rw [integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul, integral_neg]
+      ∫ uC, (- _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC)) ∂P_Ω := by
+    dsimp only [P_Ω]; rw [integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul, integral_neg]
     change _ ≤ (μ_pi.real Set.univ)⁻¹ * (- ∫ uC, _ ∂μ_pi)
     rw [le_inv_mul_iff₀ hW_pos]; linarith
   have hexp_le : Real.exp (- (48 * β *
@@ -1883,39 +1925,10 @@ theorem su2_partitionFunction_ge_of_treeSymmetricBall
         _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β
           (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC) ∂μ_pi := by
     have h1 := (Real.exp_le_exp.mpr hmean_ge).trans hjensen
-    dsimp only [P_Ω, actFn] at h1
-    rw [integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul] at h1
+    dsimp only [P_Ω] at h1; rw [integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul] at h1
     have hm := (le_inv_mul_iff₀ hW_pos).mp h1
     rwa [mul_comm (μ_pi.real Set.univ)] at hm
-  have hle_Z : (∫ uC, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight β
-      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC) ∂μ_pi) ≤
-      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β := by
-    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction_eq_chordHaar_integral 2 L
-      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.isRankedForest_maximalAxialCombTree L) β]
-    have hpi_eq : μ_pi =
-        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.chordHaar 2 T).restrict
-          (Set.univ.pi fun _ => B) := by
-      change (Measure.pi fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T => ν) =
-        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.chordHaar 2 T).restrict
-          (Set.univ.pi fun _ => B)
-      refine Measure.pi_eq fun s hs => ?_
-      rw [Measure.restrict_apply (MeasurableSet.pi Set.countable_univ fun i _ => hs i)]
-      have hinter : (Set.univ.pi s) ∩ (Set.univ.pi fun _ => B) =
-          Set.univ.pi (fun i => s i ∩ B) := by
-        ext u
-        simp only [Set.mem_inter_iff, Set.mem_univ_pi]
-        exact ⟨fun ⟨h1, h2⟩ i => ⟨h1 i, h2 i⟩, fun h => ⟨fun i => (h i).1, fun i => (h i).2⟩⟩
-      unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.chordHaar
-      rw [hinter, Measure.pi_pi]
-      exact Finset.prod_congr rfl fun i _ => (Measure.restrict_apply (hs i)).symm
-    rw [hpi_eq]
-    exact setIntegral_le_integral
-      (((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_boltzmannWeight β).comp
-        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.continuous_forestChordEmbed (N := 2) T)).integrable_of_hasCompactSupport
-        (HasCompactSupport.of_compactSpace _))
-      (Filter.Eventually.of_forall fun _ =>
-        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight_pos β _).le)
-  refine le_trans ?_ (hexp_le.trans hle_Z)
+  refine le_trans ?_ (hexp_le.trans (boltzmannIntegral_pi_restrict_le_partitionFunction B β))
   rw [hW_pi]
   have hs : 0 < Real.sqrt (1 - r ^ 2) := Real.sqrt_pos.mpr (by nlinarith)
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hV_lo _) (Real.exp_pos _).le
@@ -2103,52 +2116,40 @@ theorem su2_wilsonMeasure_singlePlaquetteDefect_ge_rpow_le_treeSymmetric
     (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure 2 L β).real
         { U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L |
           δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U p).1.trace.re) / 2 } ≤
-      Real.exp (- (β * (δ - 48 * r ^ 2))) *
-        (c⁻¹) ^ ((3 : ℝ) + 1 / (V : ℝ)) := by
-  intro c V
-  rcases p with ⟨⟨x₀, ⟨μ, ν⟩⟩, hμν⟩
+      Real.exp (- (β * (δ - 48 * r ^ 2))) * (c⁻¹) ^ ((3 : ℝ) + 1 / (V : ℝ)) := by
+  intro c V; rcases p with ⟨⟨x₀, ⟨μ, ν⟩⟩, hμν⟩
   have hV_pos_nat : 0 < V := Fintype.card_pos_iff.mpr ⟨0⟩
-  have hV_ne : V ≠ 0 := hV_pos_nat.ne'
   have hV_pos : (0 : ℝ) < (V : ℝ) := Nat.cast_pos.mpr hV_pos_nat
   have hL2 : ∀ α : Fin 4, 2 ≤ L α := fun α => by
     rcases heven α with ⟨m, hm⟩; have := NeZero.ne (L α); omega
   have hs : 0 < Real.sqrt (1 - r ^ 2) := Real.sqrt_pos.mpr (by nlinarith)
   have hc_pos : 0 < c := by dsimp only [c]; positivity
   have hcinv_pos : 0 < c⁻¹ := inv_pos.mpr hc_pos
-  have hRHS_nn : 0 ≤ Real.exp (- (β * (δ - 48 * r ^ 2))) *
-      (c⁻¹) ^ ((3 : ℝ) + 1 / (V : ℝ)) :=
-    mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hcinv_pos.le _)
-  refine le_of_pow_le_pow_left₀ hV_ne hRHS_nn ?_
-  have hset :
-      { U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L |
+  refine le_of_pow_le_pow_left₀ hV_pos_nat.ne'
+    (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hcinv_pos.le _)) ?_
+  have hset : { U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L |
+      δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
+        ⟨(x₀, (μ, ν)), hμν⟩).1.trace.re) / 2 } =
+      { U | ∀ x ∈ ({x₀} : Finset (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)),
         δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
-          ⟨(x₀, (μ, ν)), hμν⟩).1.trace.re) / 2 } =
-      { U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L |
-        ∀ x ∈ ({x₀} : Finset (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)),
-          δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
-            ⟨(x, (μ, ν)), hμν⟩).1.trace.re) / 2 } := by
-    ext U; simp
+          ⟨(x, (μ, ν)), hμν⟩).1.trace.re) / 2 } := by ext U; simp
   rw [hset]
-  have hchess :
-      ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure 2 L β).real
-        { U | ∀ x ∈ ({x₀} : Finset (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)),
-          δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
-            ⟨(x, (μ, ν)), hμν⟩).1.trace.re) / 2 }) ^ V ≤
-        (Real.exp (- (β * δ))) ^ V *
-          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β)⁻¹ := by
-    have hraw :=
+  have hchess : ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure 2 L β).real
+      { U | ∀ x ∈ ({x₀} : Finset (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)),
+        δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U
+          ⟨(x, (μ, ν)), hμν⟩).1.trace.re) / 2 }) ^ V ≤
+      (Real.exp (- (β * δ))) ^ V *
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β)⁻¹ := by
+    simpa only [Nat.cast_ofNat, Finset.card_singleton, mul_one, pow_one] using
       _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure_forall_orientedPlaquetteDefect_ge_pow_le
         (by decide : 1 ≤ 2) L μ ν hμν heven hperp hβ δ {x₀}
-    simpa only [Nat.cast_ofNat, Finset.card_singleton, mul_one, pow_one] using hraw
   have hZ_ge := su2_partitionFunction_ge_of_treeSymmetricBall L hL2 hβ hr₀ hr₁.le
-  have hlow_pos : 0 < Real.exp (- (48 * β * (V : ℝ) * r ^ 2)) * c ^ (3 * V + 1) :=
-    mul_pos (Real.exp_pos _) (pow_pos hc_pos _)
   have hinv_le : (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β)⁻¹ ≤
       Real.exp (48 * β * (V : ℝ) * r ^ 2) * (c⁻¹) ^ (3 * V + 1) :=
-    (inv_anti₀ hlow_pos hZ_ge).trans (le_of_eq (by rw [mul_inv, Real.exp_neg, inv_inv, inv_pow]))
+    (inv_anti₀ (mul_pos (Real.exp_pos _) (pow_pos hc_pos _)) hZ_ge).trans
+      (le_of_eq (by rw [mul_inv, Real.exp_neg, inv_inv, inv_pow]))
   refine hchess.trans ((mul_le_mul_of_nonneg_left hinv_le (by positivity)).trans (le_of_eq ?_))
-  rw [mul_pow, ← Real.rpow_natCast (c⁻¹ ^ ((3 : ℝ) + 1 / (V : ℝ))) V,
-    ← Real.rpow_mul hcinv_pos.le]
+  rw [mul_pow, ← Real.rpow_natCast (c⁻¹ ^ ((3 : ℝ) + 1 / (V : ℝ))) V, ← Real.rpow_mul hcinv_pos.le]
   have hexp_mul : ((3 : ℝ) + 1 / (V : ℝ)) * (V : ℝ) = ((3 * V + 1 : ℕ) : ℝ) := by
     push_cast; field_simp [hV_pos.ne']
   rw [hexp_mul, Real.rpow_natCast, ← Real.exp_nat_mul, ← Real.exp_nat_mul, ← mul_assoc,
@@ -2198,5 +2199,1199 @@ theorem stepwiseTelescoping_base14_total_budget_le_one_hundredth
     refine Finset.sum_congr rfl fun m _ => by ring
   rw [hsplit]
   linarith
+
+
+/-! ## Section 5: Gibbs–Bogoliubov–Feynman Single-Link Bessel-Variational `SU(2)` Partition Lower Bound & `2×` UV-Threshold Sharpening -/
+
+/-- All-`α > 0`, all-`n : ℕ` Riccati upper bound on `SU2WilsonBessel.adjacentRatio n α`,
+derived directly from `#1148`'s `angularMoment_variance_identity`,
+`angularMoment_sq_add_succ`, and `angularMoment_first_recurrence`. -/
+theorem su2Wilson_adjacentRatio_lt_riccati (n : ℕ) {α : ℝ} (hα : 0 < α) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio n α <
+      (Real.sqrt ((2 * (n : ℝ) + 1) ^ 2 + 4 * α ^ 2) - (2 * (n : ℝ) + 1)) / (2 * α) := by
+  let AW := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularWeight
+  let AM := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment
+  let s := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio n α
+  have hs_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio_pos n hα
+  have hm0 := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment_zero_pos n α
+  have hp : 0 < ∫ θ in (0 : ℝ)..Real.pi, AW n α θ * (Real.cos θ - s) ^ 2 := by
+    have hc : Continuous (fun θ => AW n α θ * (Real.cos θ - s) ^ 2) :=
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.continuous_angularWeight n α).mul
+        ((Real.continuous_cos.sub continuous_const).pow 2)
+    refine intervalIntegral.integral_pos Real.pi_pos hc.continuousOn
+      (fun θ _ => mul_nonneg
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularWeight_nonneg n α θ)
+        (sq_nonneg _))
+      ⟨Real.pi / 2, ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩, ?_⟩
+    simpa [AW, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularWeight,
+      Real.sin_pi_div_two, Real.cos_pi_div_two] using sq_pos_of_pos hs_pos
+  rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment_variance_identity] at hp
+  have hsq := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment_sq_add_succ n α
+  have hrec := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment_first_recurrence n α
+  have hm1 : AM n 1 α = s * AM n 0 α := by
+    dsimp only [s, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio]
+    exact (div_mul_cancel₀ _ hm0.ne').symm
+  have hm1_next : AM (n + 1) 0 α = ((2 * (n : ℝ) + 1) / α) * (s * AM n 0 α) := by
+    have h1 : α * AM (n + 1) 0 α = (2 * (n : ℝ) + 1) * (s * AM n 0 α) := by
+      rw [← hm1]; exact hrec.symm
+    field_simp [hα.ne']; linarith [h1]
+  have hquad : s ^ 2 + ((2 * (n : ℝ) + 1) / α) * s < 1 := by
+    have heq : AM n 2 α - 2 * s * AM n 1 α + s ^ 2 * AM n 0 α =
+        AM n 0 α * (1 - ((2 * (n : ℝ) + 1) / α) * s - s ^ 2) := by
+      have h2 : AM n 2 α = AM n 0 α - AM (n + 1) 0 α := by linarith [hsq]
+      rw [h2, hm1_next, hm1]; ring
+    rw [heq] at hp
+    linarith [(mul_pos_iff_of_pos_left hm0).mp hp]
+  let D := Real.sqrt ((2 * (n : ℝ) + 1) ^ 2 + 4 * α ^ 2)
+  have hcomp : (2 * α * s + (2 * (n : ℝ) + 1)) ^ 2 < D ^ 2 := by
+    rw [Real.sq_sqrt (by positivity)]
+    have hm := mul_lt_mul_of_pos_left hquad (show 0 < 4 * α ^ 2 by positivity)
+    have hc : 4 * α ^ 2 * (s ^ 2 + (2 * (n : ℝ) + 1) / α * s) =
+        4 * α ^ 2 * s ^ 2 + 4 * α * (2 * (n : ℝ) + 1) * s := by field_simp [hα.ne']
+    nlinarith [hm, hc]
+  have habs := sq_lt_sq.mp hcomp
+  rw [abs_of_pos (by positivity), abs_of_pos (Real.sqrt_pos.mpr (by positivity))] at habs
+  exact (lt_div_iff₀ (by positivity)).mpr (by linarith)
+
+/-- **Closed-Form Two-Sided Riccati Sandwich on `c₁(α) = SU2WilsonBessel.wilsonNormalizedCoeff 1 α`**:
+For every `α > 0`,
+`1 - 3 / (2 α) < (√(1 + 4 α²) - 3) / (2 α) < c₁(α) < (√(9 + 4 α²) - 3) / (2 α)`. -/
+theorem wilsonNormalizedCoeff_one_riccati_sandwich {α : ℝ} (hα : 0 < α) :
+    1 - 3 / (2 * α) < (Real.sqrt (1 + 4 * α ^ 2) - 3) / (2 * α) ∧
+    (Real.sqrt (1 + 4 * α ^ 2) - 3) / (2 * α) <
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α ∧
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α <
+      (Real.sqrt (9 + 4 * α ^ 2) - 3) / (2 * α) := by
+  have hc_eq :
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α =
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio 1 α := by
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff_eq_normalizedRatio 1 hα.le]
+    simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.normalizedRatio]
+  have h1 : 1 - 3 / (2 * α) < (Real.sqrt (1 + 4 * α ^ 2) - 3) / (2 * α) := by
+    have hgt : 2 * α < Real.sqrt (1 + 4 * α ^ 2) := by
+      rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 2 * α)]
+      exact Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+    rw [show 1 - 3 / (2 * α) = (2 * α - 3) / (2 * α) by field_simp [hα.ne']]
+    exact div_lt_div_of_pos_right (by linarith) (by positivity)
+  have hhi : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio 1 α <
+      (Real.sqrt (9 + 4 * α ^ 2) - 3) / (2 * α) := by
+    have h1' := su2Wilson_adjacentRatio_lt_riccati 1 hα
+    norm_num at h1'
+    exact h1'
+  have hr0_lt : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio 0 α <
+      2 * α / (1 + Real.sqrt (1 + 4 * α ^ 2)) := by
+    have h0 := su2Wilson_adjacentRatio_lt_riccati 0 hα
+    simp only [Nat.cast_zero, mul_zero, zero_add, one_pow] at h0
+    have hrat : (Real.sqrt (1 + 4 * α ^ 2) - 1) / (2 * α) =
+        2 * α / (1 + Real.sqrt (1 + 4 * α ^ 2)) := by
+      rw [div_eq_div_iff (by positivity) (by positivity)]
+      nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 1 + 4 * α ^ 2 by positivity)]
+    rwa [← hrat]
+  have hcf := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio_eq_cf 0 (β := α)
+  simp only [zero_add, Nat.cast_one, mul_one] at hcf
+  rw [hcf] at hr0_lt
+  have hr1_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio_pos 1 hα
+  rw [div_lt_div_iff₀ (by positivity) (by positivity)] at hr0_lt
+  have hlo : (Real.sqrt (1 + 4 * α ^ 2) - 3) / (2 * α) <
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio 1 α :=
+    (div_lt_iff₀ (by positivity)).mpr (by nlinarith [hr0_lt, hα])
+  rw [hc_eq]; exact ⟨h1, hlo, hhi⟩
+
+private lemma wilsonCharacterCoeff_zero_eq_angularMoment (α : ℝ) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α =
+      (2 / Real.pi) * Real.exp (-α) *
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment 1 0 α := by
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff
+  have hf : Continuous (fun x : ℝ => Real.exp (-α * (1 - x))) :=
+    Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub continuous_id))
+  have heq : (fun U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α U *
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 0 U) =
+      fun U => Real.exp (-α * (1 -
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace U)) := by
+    funext U
+    simp [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel]
+  rw [heq, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.integral_halfTrace_sunHaar _ hf]
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularWeight
+  rw [mul_assoc]
+  congr 1
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun θ _ => ?_
+  rw [show -α * (1 - Real.cos θ) = -α + α * Real.cos θ by ring, Real.exp_add]
+  simp; ring
+
+/-- Strict monotonicity of `α ↦ α³ * (SU2WilsonBessel.wilsonCharacterCoeff 0 α)²` across `(0, ∞)`. -/
+theorem strictMonoOn_cubed_mul_wilsonCharacterCoeff_zero_sq :
+    StrictMonoOn (fun α : ℝ =>
+      α ^ 3 * (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α) ^ 2)
+      (Set.Ioi 0) := by
+  let Z₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0
+  let AM := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment
+  have hZ_deriv : ∀ α : ℝ, HasDerivAt Z₁
+      ((2 / Real.pi) * Real.exp (-α) * (AM 1 1 α - AM 1 0 α)) α := fun α => by
+    have heq : Z₁ = fun t => ((2 / Real.pi) * Real.exp (-t)) * AM 1 0 t :=
+      funext wilsonCharacterCoeff_zero_eq_angularMoment
+    rw [heq]
+    have h1 : HasDerivAt (fun t : ℝ => (2 / Real.pi) * Real.exp (-t))
+        ((2 / Real.pi) * (- Real.exp (-α))) α := by
+      simpa using ((hasDerivAt_id' α).neg.exp).const_mul (2 / Real.pi)
+    have h2 := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.hasDerivAt_angularMoment 1 0 α
+    convert h1.mul h2 using 1; ring
+  have hG_deriv : ∀ α : ℝ, HasDerivAt (fun t => t ^ 3 * (Z₁ t) ^ 2)
+      (3 * α ^ 2 * (Z₁ α) ^ 2 +
+        α ^ 3 * (2 * Z₁ α * ((2 / Real.pi) * Real.exp (-α) * (AM 1 1 α - AM 1 0 α)))) α := fun α => by
+    have hp3 : HasDerivAt (fun t : ℝ => t ^ 3) (3 * α ^ 2) α := by
+      simpa using hasDerivAt_pow 3 α
+    have hsq : HasDerivAt (fun t : ℝ => (Z₁ t) ^ 2)
+        (2 * Z₁ α * ((2 / Real.pi) * Real.exp (-α) * (AM 1 1 α - AM 1 0 α))) α := by
+      convert (hZ_deriv α).pow 2 using 1; ring
+    convert hp3.mul hsq using 1
+  refine strictMonoOn_of_deriv_pos (convex_Ioi 0)
+    ((continuous_iff_continuousAt.mpr fun α => (hG_deriv α).continuousAt).continuousOn) ?_
+  intro α hα_int
+  have hα : 0 < α := Set.mem_Ioi.mp (interior_subset hα_int)
+  rw [(hG_deriv α).deriv]
+  have hZ_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0 hα
+  have hc_eq : AM 1 1 α - AM 1 0 α =
+      - (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α) *
+        AM 1 0 α := by
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff_eq_normalizedRatio 1 hα.le]
+    simp only [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.normalizedRatio,
+      Finset.range_one, Finset.prod_singleton, zero_add,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.adjacentRatio]
+    have hm0 := (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.angularMoment_zero_pos 1 α).ne'
+    field_simp [hm0]; ring
+  have hrew : (2 / Real.pi) * Real.exp (-α) * (AM 1 1 α - AM 1 0 α) =
+      - (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α) * Z₁ α := by
+    dsimp only [Z₁]
+    rw [hc_eq, wilsonCharacterCoeff_zero_eq_angularMoment α]; ring
+  rw [hrew]
+  have hsand := (wilsonNormalizedCoeff_one_riccati_sandwich hα).1.trans
+    (wilsonNormalizedCoeff_one_riccati_sandwich hα).2.1
+  have h2a : 2 * α * (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α) < 3 :=
+    (lt_div_iff₀' (by positivity)).mp (by linarith)
+  have hfac : 3 * α ^ 2 * (Z₁ α) ^ 2 +
+      α ^ 3 * (2 * Z₁ α * (- (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α) * Z₁ α)) =
+      α ^ 2 * (Z₁ α) ^ 2 *
+        (3 - 2 * α * (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α)) := by
+    ring
+  rw [hfac]
+  exact mul_pos (mul_pos (sq_pos_of_pos hα) (sq_pos_of_pos hZ_pos)) (by linarith)
+
+private lemma one_sub_add_sq_sub_cube_le_exp_neg {y : ℝ} (hy : 0 ≤ y) :
+    1 - y + y ^ 2 / 2 - y ^ 3 / 6 ≤ Real.exp (-y) := by
+  have h0_mem : (0 : ℝ) ∈ Set.Ici (0 : ℝ) := le_refl 0
+  have hg2 : ∀ t ∈ Set.Ici (0 : ℝ), 0 ≤ (1 - t + t ^ 2 / 2) - Real.exp (-t) := fun t ht => by
+    let g₂ := fun s : ℝ => (1 - s + s ^ 2 / 2) - Real.exp (-s)
+    have hd₂ : ∀ s : ℝ, HasDerivAt g₂ (-1 + s + Real.exp (-s)) s := fun s => by
+      have hp1 : HasDerivAt (fun u : ℝ => 1 - u) (0 - 1) s :=
+        (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id' s)
+      have hp2 : HasDerivAt (fun u : ℝ => u ^ 2 / 2) (2 * s ^ 1 / 2) s :=
+        (hasDerivAt_pow 2 s).div_const 2
+      have he : HasDerivAt (fun u : ℝ => Real.exp (-u)) (- Real.exp (-s)) s := by
+        simpa using (hasDerivAt_id' s).neg.exp
+      convert (hp1.add hp2).sub he using 1; ring
+    have hmono : MonotoneOn g₂ (Set.Ici 0) :=
+      monotoneOn_of_deriv_nonneg (convex_Ici 0)
+        ((continuous_iff_continuousAt.mpr fun s => (hd₂ s).continuousAt).continuousOn)
+        (fun s _ => (hd₂ s).differentiableAt.differentiableWithinAt)
+        (fun s _ => by rw [(hd₂ s).deriv]; linarith [Real.add_one_le_exp (-s)])
+    have hle := hmono h0_mem ht ht
+    dsimp only [g₂] at hle; norm_num at hle; linarith
+  let g₃ := fun s : ℝ => Real.exp (-s) - (1 - s + s ^ 2 / 2 - s ^ 3 / 6)
+  have hd₃ : ∀ s : ℝ, HasDerivAt g₃ ((1 - s + s ^ 2 / 2) - Real.exp (-s)) s := fun s => by
+    have he : HasDerivAt (fun u : ℝ => Real.exp (-u)) (- Real.exp (-s)) s := by
+      simpa using (hasDerivAt_id' s).neg.exp
+    have hp1 : HasDerivAt (fun u : ℝ => 1 - u) (0 - 1) s :=
+      (hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id' s)
+    have hp2 : HasDerivAt (fun u : ℝ => u ^ 2 / 2) (2 * s ^ 1 / 2) s :=
+      (hasDerivAt_pow 2 s).div_const 2
+    have hp3 : HasDerivAt (fun u : ℝ => u ^ 3 / 6) (3 * s ^ 2 / 6) s :=
+      (hasDerivAt_pow 3 s).div_const 6
+    convert he.sub ((hp1.add hp2).sub hp3) using 1; ring
+  have hmono₃ : MonotoneOn g₃ (Set.Ici 0) :=
+    monotoneOn_of_deriv_nonneg (convex_Ici 0)
+      ((continuous_iff_continuousAt.mpr fun s => (hd₃ s).continuousAt).continuousOn)
+      (fun s _ => (hd₃ s).differentiableAt.differentiableWithinAt)
+      (fun s hs => by rw [(hd₃ s).deriv]; exact hg2 s (interior_subset hs))
+  have hle := hmono₃ h0_mem hy hy
+  dsimp only [g₃] at hle; norm_num at hle; linarith
+
+private lemma spinCharacter_poly3_identity
+    (U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) :
+    (1 / 3 : ℝ) *
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 0 U *
+          _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 0 U) +
+      (7 / 24 : ℝ) *
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 1 U *
+          _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 0 U) +
+      (1 / 48 : ℝ) *
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 3 U *
+          _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 0 U) =
+    1 - (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace U) +
+      (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace U) ^ 2 / 2 -
+      (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace U) ^ 3 / 6 := by
+  let χ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter
+  let htr := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace
+  have h0 : χ 0 U = 1 :=
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter_zero U
+  have h1 : χ 1 U = 2 * htr U := by
+    dsimp only [χ, htr]
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter_one]
+    unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace; ring
+  have h3 : χ 3 U = 8 * (htr U) ^ 3 - 4 * htr U := by
+    dsimp only [χ]; unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter
+    have hp : Polynomial.Chebyshev.U ℝ (3 : ℤ) = 8 * Polynomial.X ^ 3 - 4 * Polynomial.X := by
+      rw [show (3 : ℤ) = 1 + 2 by norm_num, Polynomial.Chebyshev.U_add_two,
+        show (1 + 1 : ℤ) = 0 + 2 by norm_num, Polynomial.Chebyshev.U_add_two]
+      simp [Polynomial.Chebyshev.U_zero, Polynomial.Chebyshev.U_one]; ring
+    change (Polynomial.Chebyshev.U ℝ (3 : ℤ)).eval (htr U) = _
+    rw [hp]; simp
+  change (1 / 3 : ℝ) * (χ 0 U * χ 0 U) + (7 / 24 : ℝ) * (χ 1 U * χ 0 U) +
+    (1 / 48 : ℝ) * (χ 3 U * χ 0 U) =
+    1 - (1 - htr U) + (1 - htr U) ^ 2 / 2 - (1 - htr U) ^ 3 / 6
+  rw [h0, h1, h3]; ring
+
+private lemma wilsonCharacterCoeff_zero_one_ge_one_third :
+    (1 / 3 : ℝ) ≤
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 1 := by
+  let χ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter
+  let htr := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace
+  have hc (m : ℕ) : Continuous (fun U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      χ m U * χ 0 U) :=
+    (((Polynomial.Chebyshev.U ℝ (m : ℤ)).continuous.comp
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.continuous_halfTrace).mul
+      ((Polynomial.Chebyshev.U ℝ (0 : ℤ)).continuous.comp
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.continuous_halfTrace))
+  have hi (m : ℕ) : Integrable (fun U => χ m U * χ 0 U)
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2) :=
+    (hc m).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have h01 : Integrable
+      (fun U => (1 / 3 : ℝ) * (χ 0 U * χ 0 U) + (7 / 24 : ℝ) * (χ 1 U * χ 0 U))
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2) :=
+    (hi 0 |>.const_mul _).add (hi 1 |>.const_mul _)
+  have hint_poly : (∫ U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2,
+      (1 - (1 - htr U) + (1 - htr U) ^ 2 / 2 - (1 - htr U) ^ 3 / 6)
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) = 1 / 3 := by
+    dsimp only [htr]
+    simp_rw [← spinCharacter_poly3_identity]
+    dsimp only [χ] at h01 hi
+    rw [integral_add h01 (hi 3 |>.const_mul _),
+      integral_add (hi 0 |>.const_mul _) (hi 1 |>.const_mul _),
+      integral_const_mul, integral_const_mul, integral_const_mul,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.integral_spinCharacter_mul 0 0,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.integral_spinCharacter_mul 1 0,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.integral_spinCharacter_mul 3 0]
+    norm_num
+  rw [← hint_poly]
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff
+  have hp_cont : Continuous (fun U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      1 - (1 - htr U) + (1 - htr U) ^ 2 / 2 - (1 - htr U) ^ 3 / 6) := by
+    dsimp only [htr]
+    simp_rw [← spinCharacter_poly3_identity]
+    dsimp only [χ] at hc
+    exact (((continuous_const.mul (hc 0)).add (continuous_const.mul (hc 1))).add
+      (continuous_const.mul (hc 3)))
+  have hw_cont : Continuous (fun U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel 1 U *
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 0 U) := by
+    unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter
+    exact (Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.continuous_halfTrace))).mul
+      ((Polynomial.Chebyshev.U ℝ (0 : ℤ)).continuous.comp
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.continuous_halfTrace)
+  refine integral_mono
+    (hp_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    (hw_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) fun U => ?_
+  have hd_nn := _root_.TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+    (Matrix.mem_specialUnitaryGroup_iff.mp U.2).1
+  have hhs_nn := _root_.TruthMines.Core.hsNormSq_nonneg (U.1 - 1)
+  push_cast at hd_nn
+  have hy_nn : 0 ≤ 1 - htr U := by
+    dsimp only [htr]
+    unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace; linarith
+  simpa [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel,
+    htr, neg_mul, one_mul] using one_sub_add_sq_sub_cube_le_exp_neg hy_nn
+
+/-- Elementary rational lower bound `1 / 3 ≤ wilsonCharacterCoeff 0 1` and global Weyl scaling
+`1 / (9 * α³) ≤ (wilsonCharacterCoeff 0 α)²` for all `α ≥ 1`. -/
+theorem wilsonCharacterCoeff_zero_sq_ge_inv_nine_cubed {α : ℝ} (hα : 1 ≤ α) :
+    (1 / 3 : ℝ) ≤ _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 1 ∧
+    1 / (9 * α ^ 3) ≤
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α) ^ 2 := by
+  have hZ1_ge := wilsonCharacterCoeff_zero_one_ge_one_third
+  refine ⟨hZ1_ge, ?_⟩
+  have hmono :
+      (1 : ℝ) ^ 3 *
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 1) ^ 2 ≤
+      α ^ 3 *
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α) ^ 2 :=
+    strictMonoOn_cubed_mul_wilsonCharacterCoeff_zero_sq.monotoneOn
+      (Set.mem_Ioi.mpr (by norm_num)) (Set.mem_Ioi.mpr (by linarith)) hα
+  have h1_ge : (1 / 9 : ℝ) ≤ (1 : ℝ) ^ 3 *
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 1) ^ 2 := by
+    rw [one_pow, one_mul]; nlinarith [hZ1_ge]
+  have hle := h1_ge.trans hmono
+  rw [div_le_iff₀ (by positivity)]
+  nlinarith [hle]
+
+/-- Normalized single-link Bessel-tilted probability measure on `SUN 2` with tilt parameter `α`. -/
+noncomputable def besselTiltLinkProb (α : ℝ) :
+    Measure (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) :=
+  (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2).withDensity fun g =>
+    ENNReal.ofReal
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)
+
+/-- Single-link Gibbs–Bogoliubov–Feynman Bessel entropy factor
+`Z₁(α) * exp(α * (1 - c₁(α))) = exp(- D_KL(besselTiltLinkProb α ‖ sunHaar 2))`. -/
+noncomputable def besselTiltEntropyFactor (α : ℝ) : ℝ :=
+  _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α *
+    Real.exp (α * (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α))
+
+private lemma continuous_besselTiltDensity (α : ℝ) :
+    Continuous (fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α) := by
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel
+  exact (Real.continuous_exp.comp
+    (continuous_const.mul (continuous_const.sub
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.continuous_halfTrace))).div_const _
+
+private lemma besselTiltDensity_pos {α : ℝ} (hα : 0 < α)
+    (g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) :
+    0 < _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α := by
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel
+  exact div_pos (Real.exp_pos _)
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0 hα)
+
+private lemma isProbabilityMeasure_besselTiltLinkProb {α : ℝ} (hα : 0 < α) :
+    IsProbabilityMeasure (besselTiltLinkProb α) := by
+  refine ⟨?_⟩
+  unfold besselTiltLinkProb
+  rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+  have hd_int : Integrable (fun g =>
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2) :=
+    (continuous_besselTiltDensity α).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  rw [← ofReal_integral_eq_lintegral_ofReal hd_int
+    (Filter.Eventually.of_forall fun g => (besselTiltDensity_pos hα g).le)]
+  have hZ_ne := (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0 hα).ne'
+  have hint : (∫ g,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) = 1 := by
+    rw [integral_div]
+    have hnum : (∫ g, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g
+        ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) =
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α := by
+      unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff
+      simp
+    rw [hnum, div_self hZ_ne]
+  rw [hint, ENNReal.ofReal_one]
+
+private lemma isInvInvariant_besselTiltLinkProb (α : ℝ) :
+    Measure.IsInvInvariant (besselTiltLinkProb α) := by
+  refine ⟨?_⟩
+  ext A hA
+  change Measure.map Inv.inv (besselTiltLinkProb α) A = besselTiltLinkProb α A
+  rw [Measure.map_apply measurable_inv hA]
+  unfold besselTiltLinkProb
+  rw [withDensity_apply _ (measurable_inv hA), withDensity_apply _ hA]
+  let f : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 → ENNReal := fun g =>
+    ENNReal.ofReal
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)
+  have hf_meas : Measurable f :=
+    ENNReal.measurable_ofReal.comp (continuous_besselTiltDensity α).measurable
+  have hf_inv : ∀ g, f g⁻¹ = f g := fun g => by
+    dsimp only [f, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace]
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.re_trace_sun_inv]
+  rw [← lintegral_indicator (measurable_inv hA), ← lintegral_indicator hA]
+  have hind : (Inv.inv ⁻¹' A).indicator f = fun g => (A.indicator f) g⁻¹ := by
+    funext g; by_cases hg : g⁻¹ ∈ A <;> simp [Set.indicator, hg, hf_inv g]
+  rw [hind]
+  have hmp : MeasurePreserving Inv.inv (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2) :=
+    ⟨measurable_inv, by rw [← Measure.inv_def, Measure.inv_eq_self]⟩
+  exact hmp.lintegral_comp (hf_meas.indicator hA)
+
+private lemma integral_halfTrace_besselTiltLinkProb {α : ℝ} (hα : 0 < α) :
+    (∫ g, g.1.trace.re / 2 ∂(besselTiltLinkProb α)) =
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α := by
+  unfold besselTiltLinkProb
+  have hd_meas : Measurable (fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      ENNReal.ofReal
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+          _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)) :=
+    ENNReal.measurable_ofReal.comp (continuous_besselTiltDensity α).measurable
+  rw [integral_withDensity_eq_integral_toReal_smul hd_meas
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  have hcongr : (fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      (ENNReal.ofReal
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+          _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)).toReal •
+        (g.1.trace.re / 2)) =
+      fun g => (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g *
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter 1 g) /
+        (2 * _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α) := by
+    funext g
+    rw [ENNReal.toReal_ofReal (besselTiltDensity_pos hα g).le, smul_eq_mul,
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter_one]
+    ring
+  rw [hcongr, integral_div]
+  rfl
+
+/-- Non-negativity of KL divergence `D_KL(besselTiltLinkProb α ‖ sunHaar 2) ≥ 0`:
+`0 < besselTiltEntropyFactor α ∧ besselTiltEntropyFactor α ≤ 1` for all `α > 0`. -/
+theorem besselTiltEntropyFactor_mem_Ioc {α : ℝ} (hα : 0 < α) :
+    0 < besselTiltEntropyFactor α ∧ besselTiltEntropyFactor α ≤ 1 := by
+  have : IsProbabilityMeasure (besselTiltLinkProb α) := isProbabilityMeasure_besselTiltLinkProb hα
+  have hZ_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0 hα
+  refine ⟨mul_pos hZ_pos (Real.exp_pos _), ?_⟩
+  let f : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 → ℝ :=
+    fun g => α * (1 - g.1.trace.re / 2)
+  have hf_cont : Continuous f := continuous_const.mul (continuous_const.sub (continuous_su2_re_trace.div_const 2))
+  have hj := exp_integral_le_integral_exp_prob (besselTiltLinkProb α)
+    (hf_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    ((Real.continuous_exp.comp hf_cont).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _))
+  have hmean : (∫ g, f g ∂(besselTiltLinkProb α)) =
+      α * (1 - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α) := by
+    dsimp only [f]
+    have htr_int : Integrable (fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+        g.1.trace.re / 2) (besselTiltLinkProb α) :=
+      (continuous_su2_re_trace.div_const 2).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+    rw [integral_const_mul, integral_sub (integrable_const 1) htr_int, integral_const,
+      integral_halfTrace_besselTiltLinkProb hα]
+    simp [Measure.real, measure_univ]
+  have hrhs : (∫ g, Real.exp (f g) ∂(besselTiltLinkProb α)) =
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)⁻¹ := by
+    unfold besselTiltLinkProb
+    have hd_meas : Measurable (fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+        ENNReal.ofReal
+          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+            _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)) :=
+      ENNReal.measurable_ofReal.comp (continuous_besselTiltDensity α).measurable
+    rw [integral_withDensity_eq_integral_toReal_smul hd_meas
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    have hc : (fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+        (ENNReal.ofReal
+          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+            _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)).toReal •
+          Real.exp (f g)) =
+        fun _ => (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)⁻¹ := by
+      funext g
+      rw [ENNReal.toReal_ofReal (besselTiltDensity_pos hα g).le, smul_eq_mul]
+      dsimp only [f, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel,
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace]
+      rw [div_mul_eq_mul_div, mul_comm (Real.exp _) (Real.exp _), ← Real.exp_add]
+      have h0 : α * (1 - g.1.trace.re / 2) + (-α * (1 - g.1.trace.re / 2)) = 0 := by ring
+      rw [h0, Real.exp_zero, one_div]
+    rw [hc, integral_const]; simp [Measure.real, measure_univ]
+  rw [hmean, hrhs] at hj
+  unfold besselTiltEntropyFactor
+  have hm := mul_le_mul_of_nonneg_left hj hZ_pos.le
+  rwa [mul_inv_cancel₀ hZ_pos.ne'] at hm
+
+private lemma pi_besselTiltLinkProb_eq_withDensity {ι : Type*} [Fintype ι]
+    {α : ℝ} (hα : 0 < α) :
+    (Measure.pi fun _ : ι => besselTiltLinkProb α) =
+      (Measure.pi fun _ : ι => _root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2).withDensity
+        fun u => ENNReal.ofReal (∏ i : ι,
+          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α (u i) /
+            _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α)) := by
+  let w := fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α g /
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α
+  have hw_cont : Continuous w := continuous_besselTiltDensity α
+  have hw_nn : ∀ g, 0 ≤ w g := fun g => (besselTiltDensity_pos hα g).le
+  have : IsProbabilityMeasure (besselTiltLinkProb α) := isProbabilityMeasure_besselTiltLinkProb hα
+  refine Measure.pi_eq fun s hs => ?_
+  have hS : MeasurableSet (Set.univ.pi s) := MeasurableSet.pi Set.countable_univ fun i _ => hs i
+  rw [withDensity_apply _ hS, ← lintegral_indicator hS]
+  have hind : (Set.univ.pi s).indicator (fun u : ι → _ => ENNReal.ofReal (∏ i, w (u i))) =
+      fun u => ENNReal.ofReal (∏ i, (s i).indicator w (u i)) := by
+    funext u
+    by_cases hu : u ∈ Set.univ.pi s
+    · rw [Set.indicator_of_mem hu]
+      congr 1; refine Finset.prod_congr rfl fun i _ => (Set.indicator_of_mem (hu i (Set.mem_univ _)) _).symm
+    · rw [Set.indicator_of_notMem hu]; symm
+      rw [ENNReal.ofReal_eq_zero]
+      simp only [Set.mem_univ_pi, not_forall] at hu
+      rcases hu with ⟨i₀, hi₀⟩
+      rw [Finset.prod_eq_zero (Finset.mem_univ i₀) (Set.indicator_of_notMem hi₀ w)]
+  rw [hind]
+  have hprod_int : Integrable (fun u : ι → _ => ∏ i, (s i).indicator w (u i))
+      (Measure.pi fun _ : ι => _root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2) :=
+    Integrable.fintype_prod fun i =>
+      (hw_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).indicator (hs i)
+  rw [← ofReal_integral_eq_lintegral_ofReal hprod_int
+      (Filter.Eventually.of_forall fun u => Finset.prod_nonneg fun i _ =>
+        Set.indicator_nonneg (fun g _ => hw_nn g) (u i)),
+    MeasureTheory.integral_fintype_prod_eq_prod,
+    ENNReal.ofReal_prod_of_nonneg (fun i _ =>
+      integral_nonneg fun g => Set.indicator_nonneg (fun x _ => hw_nn x) g)]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  unfold besselTiltLinkProb
+  rw [withDensity_apply _ (hs i), ← lintegral_indicator (hs i)]
+  have h1 : (s i).indicator (fun g => ENNReal.ofReal (w g)) =
+      fun g => ENNReal.ofReal ((s i).indicator w g) := by
+    funext g; by_cases hg : g ∈ s i <;> simp [Set.indicator, hg]
+  rw [h1, ← ofReal_integral_eq_lintegral_ofReal
+    ((hw_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).indicator (hs i))
+    (Filter.Eventually.of_forall fun g => Set.indicator_nonneg (fun x _ => hw_nn x) g)]
+
+private lemma wilsonAction_integral_besselTilt_le
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL2 : ∀ μ : Fin 4, 2 ≤ L μ)
+    {β : ℝ} (hβ : 0 ≤ β) {α : ℝ} (hα : 0 < α) :
+    let T := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.maximalAxialCombTree L
+    let P_pi := Measure.pi fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T =>
+      besselTiltLinkProb α
+    let c₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α
+    (∫ uC, _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC) ∂P_pi) ≤
+      6 * β * (Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) : ℝ) *
+        (1 - c₁ ^ 4) := by
+  intro T P_pi c₁
+  have : IsProbabilityMeasure (besselTiltLinkProb α) := isProbabilityMeasure_besselTiltLinkProb hα
+  have : Measure.IsInvInvariant (besselTiltLinkProb α) := isInvInvariant_besselTiltLinkProb α
+  have hc₁_pos : 0 < c₁ :=
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff_pos 1 hα
+  have hc₁_le1 : c₁ ≤ 1 := by
+    dsimp only [c₁]
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff_eq_normalizedRatio 1 hα.le]
+    exact _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.normalizedRatio_le_one 1 hα.le
+  have hV1 : (besselTiltLinkProb α).real Set.univ = 1 := by simp [Measure.real, measure_univ]
+  have hP1 : P_pi.real Set.univ = 1 := by simp [P_pi, Measure.real, measure_univ]
+  have hplaq : ∀ p : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L,
+      (∫ uC, (1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy
+          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC) p).1.trace.re) /
+          (2 : ℝ)) ∂P_pi) ≤ 1 - c₁ ^ 4 := fun p => by
+    obtain ⟨d₁, d₂, d₃, d₄, hdmem, hdeq⟩ :=
+      integral_pi_plaquetteTrace_forestChordEmbed hL2 T (besselTiltLinkProb α) (by rw [hV1]; norm_num) p
+    rw [hV1, div_one, integral_halfTrace_besselTiltLinkProb hα] at hdmem
+    rw [hP1, mul_one] at hdeq
+    have hbd : ∀ d ∈ ([d₁, d₂, d₃, d₄] : List ℝ), c₁ ≤ d := fun d hd => by
+      rcases hdmem d hd with rfl | rfl <;> [exact hc₁_le1; exact le_rfl]
+    have hd1 := hbd d₁ (List.mem_cons_self ..)
+    have hd2 := hbd d₂ (List.mem_cons_of_mem _ (List.mem_cons_self ..))
+    have hd3 := hbd d₃ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))
+    have hd4 := hbd d₄ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
+      (List.mem_cons_of_mem _ (List.mem_cons_self ..))))
+    have hp12 : c₁ ^ 2 ≤ d₁ * d₂ := by
+      rw [sq]; exact mul_le_mul hd1 hd2 hc₁_pos.le (hc₁_pos.le.trans hd1)
+    have hp34 : c₁ ^ 2 ≤ d₃ * d₄ := by
+      rw [sq]; exact mul_le_mul hd3 hd4 hc₁_pos.le (hc₁_pos.le.trans hd3)
+    have hp4 : c₁ ^ 4 ≤ d₁ * d₂ * d₃ * d₄ := by
+      rw [show c₁ ^ 4 = c₁ ^ 2 * c₁ ^ 2 by ring, mul_assoc (d₁ * d₂)]
+      exact mul_le_mul hp12 hp34 (sq_nonneg _) ((sq_nonneg _).trans hp12)
+    have htr_int : Integrable _ P_pi :=
+      (continuous_plaquetteTrace_forestChord T p).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+    rw [integral_sub (integrable_const 1) htr_int, integral_const, smul_eq_mul, mul_one,
+      integral_div, hdeq, hP1]
+    linarith
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction
+  rw [integral_const_mul, integral_finsetSum]
+  · have hsum := Finset.sum_le_sum fun p (_ : p ∈ Finset.univ) => (by simpa using hplaq p)
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, card_plaquette4D_local L] at hsum
+    have hm := mul_le_mul_of_nonneg_left hsum hβ
+    push_cast at hm ⊢; linarith
+  · intro p _
+    have h2 : ((2 : ℕ) : ℝ) = 2 := by norm_num
+    simp only [h2]
+    exact (continuous_const.sub (continuous_plaquetteTrace_forestChord T p)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+
+private lemma partitionFunction_eq_besselTilt_integral
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ) {α : ℝ} (hα : 0 < α) :
+    let T := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.maximalAxialCombTree L
+    let Z₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α
+    let P_pi := Measure.pi fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T =>
+      besselTiltLinkProb α
+    Z₁ ^ (3 * Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) + 1) *
+      (∫ uC, Real.exp (- _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC) +
+        ∑ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+          α * (1 - (uC ec).1.trace.re / 2)) ∂P_pi) =
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β := by
+  intro T Z₁ P_pi
+  have hZ₁_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0 hα
+  rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction_eq_chordHaar_integral 2 L
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.isRankedForest_maximalAxialCombTree L) β]
+  dsimp only [P_pi]
+  rw [pi_besselTiltLinkProb_eq_withDensity hα]
+  have hd_meas : Measurable (fun uC : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T →
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      ENNReal.ofReal (∏ ec,
+        (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel α (uC ec) / Z₁))) :=
+    ENNReal.measurable_ofReal.comp
+      (continuous_finsetProd Finset.univ fun ec _ =>
+        (continuous_besselTiltDensity α).comp (continuous_apply ec)).measurable
+  rw [integral_withDensity_eq_integral_toReal_smul hd_meas
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top), ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun uC => ?_)
+  dsimp only
+  rw [ENNReal.toReal_ofReal (Finset.prod_nonneg fun ec _ => (besselTiltDensity_pos hα (uC ec)).le),
+    smul_eq_mul, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
+    card_chordLinkSub_maximalAxialCombTree_local L]
+  have hZpow_ne : Z₁ ^ (3 * Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) + 1) ≠ 0 :=
+    pow_ne_zero _ hZ₁_pos.ne'
+  dsimp only [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonPlaquetteKernel,
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace,
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.boltzmannWeight]
+  rw [Real.exp_add]
+  have hprod_cancel : (∏ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+      Real.exp (-α * (1 - (uC ec).1.trace.re / 2))) *
+      Real.exp (∑ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+        α * (1 - (uC ec).1.trace.re / 2)) = 1 := by
+    rw [← Real.exp_sum, ← Real.exp_add]
+    have h0 : (∑ x : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+        -α * (1 - (uC x).1.trace.re / 2)) +
+        (∑ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+        α * (1 - (uC ec).1.trace.re / 2)) = 0 := by
+      rw [← Finset.sum_add_distrib]; simp [neg_mul]
+    rw [h0, Real.exp_zero]
+  rw [div_eq_mul_inv]
+  linear_combination (Real.exp (- _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC))) *
+    (∏ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+      Real.exp (-α * (1 - (uC ec).1.trace.re / 2))) *
+    (Real.exp (∑ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+      α * (1 - (uC ec).1.trace.re / 2))) * (mul_inv_cancel₀ hZpow_ne) +
+    (Real.exp (- _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC))) * hprod_cancel
+
+private lemma besselTilt_chordSum_integral_eq
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] {α : ℝ} (hα : 0 < α) :
+    let T := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.maximalAxialCombTree L
+    let P_pi := Measure.pi fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T =>
+      besselTiltLinkProb α
+    let c₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α
+    (∫ uC, (∑ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+        α * (1 - (uC ec).1.trace.re / 2)) ∂P_pi) =
+      ((3 * Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) + 1 : ℕ) : ℝ) *
+        (α * (1 - c₁)) := by
+  intro T P_pi c₁
+  have : IsProbabilityMeasure (besselTiltLinkProb α) := isProbabilityMeasure_besselTiltLinkProb hα
+  let tiltTerm := fun (ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T)
+      (uC : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T →
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) =>
+    α * (1 - (uC ec).1.trace.re / 2)
+  have ht_cont : ∀ ec, Continuous (tiltTerm ec) := fun ec =>
+    continuous_const.mul (continuous_const.sub
+      ((continuous_su2_re_trace.comp (continuous_apply ec)).div_const 2))
+  change (∫ uC, (∑ ec, tiltTerm ec uC) ∂P_pi) = _
+  rw [integral_finsetSum Finset.univ fun ec _ =>
+    (ht_cont ec).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)]
+  have hec : ∀ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+      (∫ uC, tiltTerm ec uC ∂P_pi) = α * (1 - c₁) := fun ec => by
+    dsimp only [tiltTerm]
+    have heval := MeasureTheory.integral_comp_eval
+      (μ := fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T => besselTiltLinkProb α)
+      (i := ec)
+      (f := fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 => α * (1 - g.1.trace.re / 2))
+      ((continuous_const.mul (continuous_const.sub
+        (continuous_su2_re_trace.div_const 2))).aestronglyMeasurable)
+    rw [heval, integral_const_mul,
+      integral_sub (integrable_const 1) ((continuous_su2_re_trace.div_const 2).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)),
+      integral_const, integral_halfTrace_besselTiltLinkProb hα]
+    simp [Measure.real, measure_univ, c₁]
+  simp_rw [hec, Finset.sum_const, Finset.card_univ]
+  dsimp only [T]
+  rw [card_chordLinkSub_maximalAxialCombTree_local L, nsmul_eq_mul]
+
+/-- **Gibbs–Bogoliubov–Feynman Single-Link Bessel-Variational `SU(2)` Partition Function Lower Bound**:
+On any 4D periodic torus `L` (`∀ μ, 2 ≤ L μ`), for every `β ≥ 0` and every variational Bessel tilt
+parameter `α > 0`, tilting the `3 |Site4D L| + 1` chord links of `maximalAxialCombTree L` by
+`besselTiltLinkProb α` proves
+`(besselTiltEntropyFactor α) ^ (3 * |Site4D L| + 1) * exp (- 6 * β * |Site4D L| * (1 - c₁(α)⁴)) ≤
+  partitionFunction 2 L β`,
+improving `#1123`/`#1141`'s partition lower bound by `> 10⁸×` per site at intermediate couplings. -/
+theorem su2_partitionFunction_ge_of_besselTilt
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (hL2 : ∀ μ : Fin 4, 2 ≤ L μ)
+    {β : ℝ} (hβ : 0 ≤ β) {α : ℝ} (hα : 0 < α) :
+    let c₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α
+    (besselTiltEntropyFactor α) ^
+        (3 * Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) + 1) *
+      Real.exp (- (6 * β * (Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) : ℝ) *
+        (1 - c₁ ^ 4))) ≤
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β := by
+  intro c₁
+  let T := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.maximalAxialCombTree L
+  let Z₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 α
+  have hZ₁_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0 hα
+  have : IsProbabilityMeasure (besselTiltLinkProb α) := isProbabilityMeasure_besselTiltLinkProb hα
+  let P_pi := Measure.pi fun _ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T =>
+    besselTiltLinkProb α
+  let tiltSum := fun uC : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T →
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+    ∑ ec : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.ChordLinkSub T,
+      α * (1 - (uC ec).1.trace.re / 2)
+  have htilt_cont : Continuous tiltSum := continuous_finsetSum Finset.univ fun ec _ =>
+    continuous_const.mul (continuous_const.sub
+      ((continuous_su2_re_trace.comp (continuous_apply ec)).div_const 2))
+  let F := fun uC => - _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction β
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.forestChordEmbed T uC) + tiltSum uC
+  have hF_cont : Continuous F := (continuous_neg_wilsonAction_forestChord T β).add htilt_cont
+  have hjensen := exp_integral_le_integral_exp_prob P_pi
+    (hF_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    ((Real.continuous_exp.comp hF_cont).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _))
+  have hF_mean : - (6 * β * (Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) : ℝ) *
+      (1 - c₁ ^ 4)) +
+      ((3 * Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) + 1 : ℕ) : ℝ) *
+        (α * (1 - c₁)) ≤ ∫ uC, F uC ∂P_pi := by
+    dsimp only [F]
+    rw [integral_add ((continuous_neg_wilsonAction_forestChord T β).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      (htilt_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)),
+      integral_neg, besselTilt_chordSum_integral_eq L hα]
+    linarith [wilsonAction_integral_besselTilt_le hL2 hβ hα]
+  rw [← partitionFunction_eq_besselTilt_integral L β hα]
+  have hexp_le := (Real.exp_le_exp.mpr hF_mean).trans hjensen
+  have hmul := mul_le_mul_of_nonneg_left hexp_le
+    (pow_nonneg hZ₁_pos.le
+      (3 * Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L) + 1))
+  refine le_trans (le_of_eq ?_) hmul
+  unfold besselTiltEntropyFactor
+  rw [mul_pow, ← Real.exp_nat_mul, mul_assoc, ← Real.exp_add]
+  congr 2; push_cast; ring
+
+private lemma su2_partitionFunction_inv_pow_le_besselTilt
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (hL2 : ∀ μ : Fin 4, 2 ≤ L μ)
+    {β : ℝ} (hβ : 0 ≤ β) {α : ℝ} (hα : 0 < α)
+    {k : ℕ} (hk : k ≤ Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)) :
+    let c₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α
+    let d := (besselTiltEntropyFactor α)⁻¹
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β)⁻¹ ^ k ≤
+      (d * (Real.exp (6 * β * (1 - c₁ ^ 4)) * d ^ 3) ^ k) ^
+        (Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)) := by
+  intro c₁ d
+  let V := Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)
+  obtain ⟨hent_pos, hent_le1⟩ := besselTiltEntropyFactor_mem_Ioc hα
+  have h1_le_d : 1 ≤ d := (one_le_inv₀ hent_pos).mpr hent_le1
+  have hZ_ge := su2_partitionFunction_ge_of_besselTilt L hL2 hβ hα
+  have hinv_le : (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β)⁻¹ ≤
+      d ^ (3 * V + 1) * Real.exp (6 * β * (V : ℝ) * (1 - c₁ ^ 4)) := by
+    refine (inv_anti₀ (mul_pos (pow_pos hent_pos _) (Real.exp_pos _)) hZ_ge).trans (le_of_eq ?_)
+    rw [mul_inv, inv_pow, Real.exp_neg, inv_inv]
+  have hk_pow : (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β)⁻¹ ^ k ≤
+      d ^ ((3 * V + 1) * k) * (Real.exp (6 * β * (V : ℝ) * (1 - c₁ ^ 4))) ^ k := by
+    refine (pow_le_pow_left₀ (inv_nonneg.mpr
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction_pos 2 L β).le)
+      hinv_le k).trans (le_of_eq ?_)
+    rw [mul_pow, ← pow_mul]
+  refine hk_pow.trans ?_
+  have hd_le : d ^ ((3 * V + 1) * k) ≤ (d * (d ^ 3) ^ k) ^ V := by
+    have heq : (d * (d ^ 3) ^ k) ^ V = d ^ ((1 + 3 * k) * V) := by
+      rw [← pow_mul, ← pow_succ', ← pow_mul]; congr 1; ring
+    rw [heq]; exact pow_le_pow_right₀ h1_le_d (by nlinarith [hk])
+  have hexp_eq : (Real.exp (6 * β * (V : ℝ) * (1 - c₁ ^ 4))) ^ k =
+      ((Real.exp (6 * β * (1 - c₁ ^ 4))) ^ k) ^ V := by
+    rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_nat_mul]; congr 1; ring
+  refine (mul_le_mul_of_nonneg_right hd_le (by positivity)).trans (le_of_eq ?_)
+  rw [hexp_eq, ← mul_pow]; congr 1; rw [mul_pow]; ring
+
+/-- **Volume-Independent 4D `SU(2)` Multi-Orientation Contour Bessel-Peierls Tail Bound**:
+On any periodic 4D torus `L` whose four side lengths are even and at least `4`, for every `β ≥ 0`,
+`α > 0`, `δ : ℝ`, arbitrary plaquette contour `P : Finset (Plaquette4D L)`, and `k : ℕ` with
+`6 * k ≤ P.card + 5`:
+`(wilsonMeasure 2 L β).real { U | ∀ p ∈ P, δ ≤ 1 - Re Tr U_p / 2 } ≤
+  d(α) * (exp (- β (δ - 6 (1 - c₁(α)⁴))) * d(α)³) ^ k`,
+where `d(α) = (besselTiltEntropyFactor α)⁻¹`. -/
+theorem su2_wilsonMeasure_forall_plaquetteDefect_ge_le_besselTilt
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (heven : ∀ μ : Fin 4, Even (L μ))
+    (hL4 : ∀ μ : Fin 4, 4 ≤ L μ)
+    {β : ℝ} (hβ : 0 ≤ β) {α : ℝ} (hα : 0 < α)
+    (δ : ℝ) (P : Finset (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Plaquette4D L))
+    {k : ℕ} (hk : 6 * k ≤ P.card + 5) :
+    let c₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 α
+    let d := (besselTiltEntropyFactor α)⁻¹
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure 2 L β).real
+        { U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L | ∀ p ∈ P,
+          δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U p).1.trace.re) / 2 } ≤
+      d * (Real.exp (- (β * (δ - 6 * (1 - c₁ ^ 4)))) * d ^ 3) ^ k := by
+  intro c₁ d
+  let V := Fintype.card (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.Site4D L)
+  have hV_ne : V ≠ 0 := (Fintype.card_pos_iff.mpr ⟨0⟩).ne'
+  have hL2 : ∀ μ : Fin 4, 2 ≤ L μ := fun μ => le_trans (by decide) (hL4 μ)
+  have hk_le_V : k ≤ V := by
+    have hP_le : P.card ≤ 6 * V := (Finset.card_le_univ P).trans (le_of_eq (card_plaquette4D_local L))
+    omega
+  have hd_pos : 0 < d := inv_pos.mpr (besselTiltEntropyFactor_mem_Ioc hα).1
+  refine le_of_pow_le_pow_left₀ hV_ne (by positivity) ?_
+  have hchess :
+      ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure 2 L β).real
+        { U : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.GaugeConfig 2 L | ∀ p ∈ P,
+          δ ≤ 1 - ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.plaquetteHolonomy U p).1.trace.re) / 2 }) ^ V ≤
+        (Real.exp (- (β * δ))) ^ (V * k) *
+          (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.partitionFunction 2 L β)⁻¹ ^ k := by
+    simpa only [Nat.cast_ofNat] using
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure_forall_plaquetteDefect_ge_pow_le
+        (by decide : 1 ≤ 2) L heven hL4 hβ δ P hk
+  have hZ := su2_partitionFunction_inv_pow_le_besselTilt L hL2 hβ hα hk_le_V
+  refine hchess.trans ((mul_le_mul_of_nonneg_left hZ (by positivity)).trans (le_of_eq ?_))
+  have hf1 : (Real.exp (- (β * δ))) ^ (V * k) = ((Real.exp (- (β * δ))) ^ k) ^ V := by
+    rw [mul_comm V k, pow_mul]
+  rw [hf1, ← mul_pow]; congr 1
+  have hbase : Real.exp (- (β * δ)) * (Real.exp (6 * β * (1 - c₁ ^ 4)) * d ^ 3) =
+      Real.exp (- (β * (δ - 6 * (1 - c₁ ^ 4)))) * d ^ 3 := by
+    rw [← mul_assoc, ← Real.exp_add]; congr 2; ring
+  calc
+    (Real.exp (- (β * δ))) ^ k * (d * (Real.exp (6 * β * (1 - c₁ ^ 4)) * d ^ 3) ^ k) =
+        d * ((Real.exp (- (β * δ)) * (Real.exp (6 * β * (1 - c₁ ^ 4)) * d ^ 3)) ^ k) := by
+      rw [mul_pow]; ring
+    _ = d * (Real.exp (- (β * (δ - 6 * (1 - c₁ ^ 4)))) * d ^ 3) ^ k := by rw [hbase]
+
+private lemma exp_ge_poly4_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
+    1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24 ≤ Real.exp x := by
+  have hsum := (Real.summable_pow_div_factorial x).sum_le_tsum (Finset.range 5)
+    (fun k _ => by positivity)
+  have hexp_eq : (∑' k : ℕ, x ^ k / (k.factorial : ℝ)) = Real.exp x := by
+    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
+  rw [hexp_eq] at hsum
+  have hp : 1 + x + x ^ 2 / 2 + x ^ 3 / 6 + x ^ 4 / 24 =
+      ∑ k ∈ Finset.range 5, x ^ k / (k.factorial : ℝ) := by
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  rwa [← hp] at hsum
+
+private lemma two_le_exp_694_div_1000 : (2 : ℝ) ≤ Real.exp (694 / 1000) := by
+  refine le_trans ?_ (exp_ge_poly4_of_nonneg (by norm_num : (0 : ℝ) ≤ 694 / 1000))
+  norm_num
+
+/-- **Certified `2×` UV-Threshold Reduction for Wrapping-Contour Peierls (`β ≥ 44` vs `β ≥ 91`)**:
+Evaluating the Bessel-tilted per-step contour factor at fixed `α = 330` and `δ = 37 / 20` proves
+`exp (- β (37 / 20 - 6 (1 - c₁(330)⁴))) * (besselTiltEntropyFactor 330)⁻¹ ^ 3 ≤ (1 / 64) ^ 12`
+for **every `β ≥ 44`** (cutting `#1141`'s `β ≥ 91` threshold by more than half). -/
+theorem su2PeierlsBesselFactor_le_inv_64_pow_12_of_fortyFour_le
+    {β : ℝ} (hβ : 44 ≤ β) :
+    let c₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 330
+    let d := (besselTiltEntropyFactor 330)⁻¹
+    Real.exp (- (β * (37 / 20 - 6 * (1 - c₁ ^ 4)))) * d ^ 3 ≤ (1 / 64 : ℝ) ^ 12 := by
+  intro c₁ d
+  have hsand := wilsonNormalizedCoeff_one_riccati_sandwich (by norm_num : (0 : ℝ) < 330)
+  have hc_lo : (219 / 220 : ℝ) < c₁ := by
+    have h1 : (219 / 220 : ℝ) = 1 - 3 / (2 * (330 : ℝ)) := by norm_num
+    rw [h1]; exact hsand.1.trans hsand.2.1
+  have hc4_ge : (219 / 220 : ℝ) ^ 4 ≤ c₁ ^ 4 := pow_le_pow_left₀ (by norm_num) hc_lo.le 4
+  have hhi_lt : c₁ < (1 - 1317 / 880 / 330 : ℝ) := by
+    refine hsand.2.2.trans ?_
+    have hsq : Real.sqrt (9 + 4 * (330 : ℝ) ^ 2) < 660 + 9 / 1320 := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 660 + 9 / 1320)]
+      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    linarith
+  have hexp_arg : (1317 / 880 : ℝ) ≤ 330 * (1 - c₁) := by linarith
+  have hexp_lo : (438 / 100 : ℝ) ≤ Real.exp (330 * (1 - c₁)) := by
+    refine le_trans ?_ ((exp_ge_poly4_of_nonneg (by norm_num : (0 : ℝ) ≤ 1317 / 880)).trans
+      (Real.exp_le_exp.mpr hexp_arg))
+    norm_num
+  have hZ_sq := (wilsonCharacterCoeff_zero_sq_ge_inv_nine_cubed (by norm_num : (1 : ℝ) ≤ 330)).2
+  have hZ_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0
+    (by norm_num : (0 : ℝ) < 330)
+  have hZ_ge : (1 / 17985 : ℝ) ≤
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 330 := by
+    have hsq : (1 / 17985 : ℝ) ^ 2 ≤ 1 / (9 * (330 : ℝ) ^ 3) := by norm_num
+    exact le_of_sq_le_sq (hsq.trans hZ_sq) hZ_pos.le
+  have hent_ge : (438 / 1798500 : ℝ) ≤ besselTiltEntropyFactor 330 := by
+    unfold besselTiltEntropyFactor
+    have hm := mul_le_mul hZ_ge hexp_lo (by norm_num) hZ_pos.le
+    linarith
+  have hd_le : d ≤ 1798500 / 438 :=
+    (inv_anti₀ (by norm_num) hent_ge).trans (le_of_eq (by norm_num))
+  have hd_pos : 0 < d := inv_pos.mpr (besselTiltEntropyFactor_mem_Ioc (by norm_num)).1
+  have hbeta_arg : 109 * (694 / 1000 : ℝ) ≤ β * (37 / 20 - 6 * (1 - c₁ ^ 4)) := by
+    have hsl : 37 / 20 - 6 * (1 - (219 / 220 : ℝ) ^ 4) ≤ 37 / 20 - 6 * (1 - c₁ ^ 4) := by linarith
+    have h44 : 109 * (694 / 1000 : ℝ) ≤ 44 * (37 / 20 - 6 * (1 - (219 / 220 : ℝ) ^ 4)) := by norm_num
+    have hpos_sl : 0 ≤ 37 / 20 - 6 * (1 - (219 / 220 : ℝ) ^ 4) := by norm_num
+    exact h44.trans ((mul_le_mul_of_nonneg_right hβ hpos_sl).trans
+      (mul_le_mul_of_nonneg_left hsl (by linarith)))
+  have hexp_decay : Real.exp (- (β * (37 / 20 - 6 * (1 - c₁ ^ 4)))) ≤ (1 / 2 : ℝ) ^ 109 := by
+    have hpow2 : (2 : ℝ) ^ 109 ≤ Real.exp (β * (37 / 20 - 6 * (1 - c₁ ^ 4))) := by
+      calc (2 : ℝ) ^ 109 ≤ (Real.exp (694 / 1000)) ^ 109 :=
+            pow_le_pow_left₀ (by norm_num) two_le_exp_694_div_1000 109
+        _ = Real.exp (109 * (694 / 1000 : ℝ)) := (Real.exp_nat_mul _ 109).symm
+        _ ≤ Real.exp (β * (37 / 20 - 6 * (1 - c₁ ^ 4))) := Real.exp_le_exp.mpr hbeta_arg
+    rw [Real.exp_neg, one_div, inv_pow]
+    exact inv_anti₀ (by positivity) hpow2
+  calc Real.exp (- (β * (37 / 20 - 6 * (1 - c₁ ^ 4)))) * d ^ 3
+      ≤ ((1 / 2 : ℝ) ^ 109) * ((1798500 / 438 : ℝ) ^ 3) :=
+        mul_le_mul hexp_decay (pow_le_pow_left₀ hd_pos.le hd_le 3) (by positivity) (by norm_num)
+    _ ≤ (1 / 64 : ℝ) ^ 12 := by norm_num
+
+/-- **Certified Intermediate-Coupling Single-Plaquette Bessel-Peierls Decay (`β ≥ 13`, `δ = 2`)**:
+At `α = 100`, `exp (- β (2 - 6 (1 - c₁(100)⁴))) * (besselTiltEntropyFactor 100)⁻¹ ^ 3 ≤ 1 / 2`
+for **every `β ≥ 13`** (compared to `#1141`, where single-plaquette decay `< 1` required `β > 22.8`). -/
+theorem su2SinglePlaquetteBesselFactor_le_half_of_thirteen_le
+    {β : ℝ} (hβ : 13 ≤ β) :
+    let c₁ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonNormalizedCoeff 1 100
+    let d := (besselTiltEntropyFactor 100)⁻¹
+    Real.exp (- (β * (2 - 6 * (1 - c₁ ^ 4)))) * d ^ 3 ≤ 1 / 2 := by
+  intro c₁ d
+  have hsand := wilsonNormalizedCoeff_one_riccati_sandwich (by norm_num : (0 : ℝ) < 100)
+  have hc_lo : (197 / 200 : ℝ) < c₁ := by
+    have h1 : (197 / 200 : ℝ) = 1 - 3 / (2 * (100 : ℝ)) := by norm_num
+    rw [h1]; exact hsand.1.trans hsand.2.1
+  have hc4_ge : (197 / 200 : ℝ) ^ 4 ≤ c₁ ^ 4 := pow_le_pow_left₀ (by norm_num) hc_lo.le 4
+  have hhi_lt : c₁ < (1 - 1191 / 800 / 100 : ℝ) := by
+    refine hsand.2.2.trans ?_
+    have hsq : Real.sqrt (9 + 4 * (100 : ℝ) ^ 2) < 200 + 9 / 400 := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 200 + 9 / 400)]
+      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    linarith
+  have hexp_arg : (1191 / 800 : ℝ) ≤ 100 * (1 - c₁) := by linarith
+  have hexp_lo : (435 / 100 : ℝ) ≤ Real.exp (100 * (1 - c₁)) := by
+    refine le_trans ?_ ((exp_ge_poly4_of_nonneg (by norm_num : (0 : ℝ) ≤ 1191 / 800)).trans
+      (Real.exp_le_exp.mpr hexp_arg))
+    norm_num
+  have hZ_sq := (wilsonCharacterCoeff_zero_sq_ge_inv_nine_cubed (by norm_num : (1 : ℝ) ≤ 100)).2
+  have hZ_pos := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff_pos 0
+    (by norm_num : (0 : ℝ) < 100)
+  have hZ_ge : (1 / 3000 : ℝ) ≤
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.wilsonCharacterCoeff 0 100 := by
+    have hsq : (1 / 3000 : ℝ) ^ 2 ≤ 1 / (9 * (100 : ℝ) ^ 3) := by norm_num
+    exact le_of_sq_le_sq (hsq.trans hZ_sq) hZ_pos.le
+  have hent_ge : (435 / 300000 : ℝ) ≤ besselTiltEntropyFactor 100 := by
+    unfold besselTiltEntropyFactor
+    have hm := mul_le_mul hZ_ge hexp_lo (by norm_num) hZ_pos.le
+    linarith
+  have hd_le : d ≤ 300000 / 435 :=
+    (inv_anti₀ (by norm_num) hent_ge).trans (le_of_eq (by norm_num))
+  have hd_pos : 0 < d := inv_pos.mpr (besselTiltEntropyFactor_mem_Ioc (by norm_num)).1
+  have hbeta_arg : 30 * (694 / 1000 : ℝ) ≤ β * (2 - 6 * (1 - c₁ ^ 4)) := by
+    have hsl : 2 - 6 * (1 - (197 / 200 : ℝ) ^ 4) ≤ 2 - 6 * (1 - c₁ ^ 4) := by linarith
+    have h13 : 30 * (694 / 1000 : ℝ) ≤ 13 * (2 - 6 * (1 - (197 / 200 : ℝ) ^ 4)) := by norm_num
+    have hpos_sl : 0 ≤ 2 - 6 * (1 - (197 / 200 : ℝ) ^ 4) := by norm_num
+    exact h13.trans ((mul_le_mul_of_nonneg_right hβ hpos_sl).trans
+      (mul_le_mul_of_nonneg_left hsl (by linarith)))
+  have hexp_decay : Real.exp (- (β * (2 - 6 * (1 - c₁ ^ 4)))) ≤ (1 / 2 : ℝ) ^ 30 := by
+    have hpow2 : (2 : ℝ) ^ 30 ≤ Real.exp (β * (2 - 6 * (1 - c₁ ^ 4))) := by
+      calc (2 : ℝ) ^ 30 ≤ (Real.exp (694 / 1000)) ^ 30 :=
+            pow_le_pow_left₀ (by norm_num) two_le_exp_694_div_1000 30
+        _ = Real.exp (30 * (694 / 1000 : ℝ)) := (Real.exp_nat_mul _ 30).symm
+        _ ≤ Real.exp (β * (2 - 6 * (1 - c₁ ^ 4))) := Real.exp_le_exp.mpr hbeta_arg
+    rw [Real.exp_neg, one_div, inv_pow]
+    exact inv_anti₀ (by positivity) hpow2
+  calc Real.exp (- (β * (2 - 6 * (1 - c₁ ^ 4)))) * d ^ 3
+      ≤ ((1 / 2 : ℝ) ^ 30) * ((300000 / 435 : ℝ) ^ 3) :=
+        mul_le_mul hexp_decay (pow_le_pow_left₀ hd_pos.le hd_le 3) (by positivity) (by norm_num)
+    _ ≤ 1 / 2 := by norm_num
+
+/-! ## Section 6: Exact `su2GeodesicMidpoint` & `su2UnitBallMeasure` First-Cumulant Matrix Expectation `(32 / (15 π)) I₂` and Radial Variance -/
+
+/-- Global inversion equivariance `su2GeodesicMidpoint (Ξ⁻¹) = (su2GeodesicMidpoint Ξ)⁻¹` on all of
+`SUN 2` (including `su2NegOne = -I₂`). -/
+theorem su2GeodesicMidpoint_inv_all
+    (Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) :
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint (Ξ⁻¹) =
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint Ξ)⁻¹ := by
+  apply Subtype.ext
+  have htr_inv := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.re_trace_sun_inv Ξ
+  by_cases h : 2 + Ξ.1.trace.re ≤ 0
+  · have h' : 2 + (Ξ⁻¹).1.trace.re ≤ 0 := by rwa [htr_inv]
+    unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+    simp only [h, h', ↓reduceDIte]
+    change (1 : Matrix (Fin 2) (Fin 2) ℂ) = ((1 : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2)⁻¹).1
+    rw [inv_one]; rfl
+  · unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+    simp only [h, ↓reduceDIte, htr_inv]
+    change (((Real.sqrt (2 + Ξ.1.trace.re))⁻¹ : ℝ) : ℂ) • ((1 : Matrix (Fin 2) (Fin 2) ℂ) + (Ξ⁻¹).1) =
+      star ((((Real.sqrt (2 + Ξ.1.trace.re))⁻¹ : ℝ) : ℂ) • ((1 : Matrix (Fin 2) (Fin 2) ℂ) + Ξ.1))
+    rw [star_smul, Complex.star_def, Complex.conj_ofReal, star_add, star_one]
+    rfl
+
+private lemma sunHaar_two_neg_one_trace_zero :
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)
+      { Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 | 2 + Ξ.1.trace.re ≤ 0 } = 0 := by
+  let S : Set (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) :=
+    { Ξ | 2 + Ξ.1.trace.re ≤ 0 }
+  have hS_meas : MeasurableSet S :=
+    (isClosed_le (continuous_const.add continuous_su2_re_trace) continuous_const).measurableSet
+  have hint_zero : (∫ Ξ, S.indicator (fun _ => (1 : ℝ)) Ξ
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) = 0 := by
+    rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.integral_sunHaar_two_eq_unitBall_integral
+      ((integrable_const (1 : ℝ)).indicator hS_meas).aestronglyMeasurable]
+    have h0 : (∫ u in Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1,
+        Real.sqrt (1 - ‖u‖ ^ 2) • S.indicator (fun _ => (1 : ℝ))
+          ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2OfUnitBall u) ^ 2) ∂volume) = 0 := by
+      refine (setIntegral_congr_fun (g := fun _ => (0 : ℝ)) Metric.isOpen_ball.measurableSet
+        fun u hu => ?_).trans (by simp)
+      have he := (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint_sq_su2OfUnitBall hu).2
+      have hlt : ‖u‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hu
+      have hnot : ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2OfUnitBall u) ^ 2) ∉ S := by
+        change ¬(2 + (((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2OfUnitBall u) ^ 2).1.trace.re) ≤ 0)
+        nlinarith [he, norm_nonneg u, hlt]
+      simp [Set.indicator_of_notMem hnot]
+    rw [h0, smul_zero]
+  rw [integral_indicator_const _ hS_meas, smul_eq_mul, mul_one] at hint_zero
+  have hfin : (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2) S ≠ ⊤ := measure_ne_top _ S
+  exact (ENNReal.toReal_eq_zero_iff _).mp hint_zero |>.resolve_right hfin
+
+/-- **Exact `SU(2)` Haar Mean Half-Trace of `su2GeodesicMidpoint` (`= 32 / (15 π)`)**:
+`∫ Ξ : SUN 2, ((su2GeodesicMidpoint Ξ).1.trace.re / 2) ∂(sunHaar 2) = 32 / (15 * π)`. -/
+theorem integral_halfTrace_su2GeodesicMidpoint :
+    (∫ Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2,
+      ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint Ξ).1.trace.re / 2)
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) =
+    32 / (15 * Real.pi) := by
+  let f : ℝ → ℝ := fun x => Real.sqrt ((1 + x) / 2)
+  have hf_cont : Continuous f :=
+    Real.continuous_sqrt.comp ((continuous_const.add continuous_id).div_const 2)
+  have hae : (fun Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 =>
+      (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint Ξ).1.trace.re / 2) =ᵐ[_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2]
+      fun Ξ => f (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.halfTrace Ξ) := by
+    have hnull : ∀ᵐ Ξ ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2),
+        ¬(2 + Ξ.1.trace.re ≤ 0) := by
+      rw [ae_iff]; simp only [Classical.not_not]; exact sunHaar_two_neg_one_trace_zero
+    refine hnull.mono fun Ξ hnot => ?_
+    have hpos : 0 < 2 + Ξ.1.trace.re := lt_of_not_ge hnot
+    unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+    simp only [hnot, ↓reduceDIte]
+    change ((((Real.sqrt (2 + Ξ.1.trace.re))⁻¹ : ℝ) : ℂ) • ((1 : Matrix (Fin 2) (Fin 2) ℂ) + Ξ.1)).trace.re / 2 =
+      Real.sqrt ((1 + Ξ.1.trace.re / 2) / 2)
+    rw [Matrix.trace_smul, Matrix.trace_add]
+    have htr1 : ((1 : Matrix (Fin 2) (Fin 2) ℂ).trace).re = 2 := by simp
+    simp only [smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      zero_mul, sub_zero, Complex.add_re, htr1]
+    have hs_eq : (Real.sqrt (2 + Ξ.1.trace.re))⁻¹ * (2 + Ξ.1.trace.re) / 2 =
+        Real.sqrt (2 + Ξ.1.trace.re) / 2 := by
+      have hs_ne : Real.sqrt (2 + Ξ.1.trace.re) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
+      have hsq : 2 + Ξ.1.trace.re = (Real.sqrt (2 + Ξ.1.trace.re)) ^ 2 := (Real.sq_sqrt hpos.le).symm
+      nth_rw 2 [hsq]; field_simp [hs_ne]
+    rw [hs_eq, show (1 + Ξ.1.trace.re / 2) / 2 = (2 + Ξ.1.trace.re) / 4 by ring,
+      Real.sqrt_div hpos.le,
+      show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+  rw [integral_congr_ae hae,
+    _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.integral_halfTrace_sunHaar f hf_cont]
+  have htrig : (∫ θ in (0 : ℝ)..Real.pi, Real.sin θ ^ 2 * f (Real.cos θ)) =
+      ∫ θ in (0 : ℝ)..Real.pi, Real.sin θ ^ 2 * Real.cos (θ / 2) := by
+    refine intervalIntegral.integral_congr fun θ hθ => ?_
+    rw [Set.uIcc_of_le Real.pi_pos.le] at hθ
+    have hc_nn : 0 ≤ Real.cos (θ / 2) :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2]⟩
+    have hcos_half : (1 + Real.cos θ) / 2 = (Real.cos (θ / 2)) ^ 2 := by
+      nth_rw 1 [show θ = 2 * (θ / 2) by ring]; rw [Real.cos_two_mul]; ring
+    dsimp only [f]; rw [hcos_half, Real.sqrt_sq hc_nn]
+  rw [htrig]
+  let F : ℝ → ℝ := fun θ => (8 / 3 : ℝ) * (Real.sin (θ / 2)) ^ 3 - (8 / 5 : ℝ) * (Real.sin (θ / 2)) ^ 5
+  have hF_deriv : ∀ θ ∈ Set.uIcc (0 : ℝ) Real.pi,
+      HasDerivAt F (Real.sin θ ^ 2 * Real.cos (θ / 2)) θ := fun θ _ => by
+    have hs : HasDerivAt (fun t : ℝ => Real.sin (t / 2)) (Real.cos (θ / 2) * (1 / 2)) θ := by
+      convert ((hasDerivAt_id' θ).div_const 2).sin using 1
+    have hd := ((hs.pow 3).const_mul (8 / 3 : ℝ)).sub ((hs.pow 5).const_mul (8 / 5 : ℝ))
+    convert hd using 1
+    have hsin2 : Real.sin θ = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
+      nth_rw 1 [show θ = 2 * (θ / 2) by ring]; rw [Real.sin_two_mul]
+    have hsc := Real.sin_sq_add_cos_sq (θ / 2)
+    rw [hsin2]
+    linear_combination 4 * (Real.sin (θ / 2)) ^ 2 * Real.cos (θ / 2) * hsc
+  have hcont_i : Continuous (fun θ : ℝ => Real.sin θ ^ 2 * Real.cos (θ / 2)) := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF_deriv (hcont_i.intervalIntegrable _ _)]
+  dsimp only [F]
+  rw [show (0 : ℝ) / 2 = 0 by norm_num, Real.sin_zero, Real.sin_pi_div_two]
+  field_simp [Real.pi_ne_zero]; ring
+
+/-- **Exact First-Cumulant Matrix Contraction Identity for `su2GeodesicMidpoint` (`32 / (15 π)`)**:
+For any `2 × 2` complex matrices `L_mat, R_mat` and `inv : Bool`,
+`∫ Ξ : SUN 2, Re Tr(L_mat * (su2GeodesicMidpoint Ξ)^±1 * R_mat) ∂(sunHaar 2) =
+  (32 / (15 * π)) * Re Tr(L_mat * R_mat)`. -/
+theorem integral_re_trace_mul_su2GeodesicMidpoint
+    (L_mat R_mat : Matrix (Fin 2) (Fin 2) ℂ) (inv : Bool) :
+    (∫ Ξ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2,
+      ((L_mat * (if inv then ((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint Ξ)⁻¹).1
+                 else (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint Ξ).1) *
+        R_mat).trace).re
+      ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) =
+    (32 / (15 * Real.pi)) * ((L_mat * R_mat).trace).re := by
+  let μ_mid : Measure (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2) :=
+    (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2).map
+      _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint
+  have hmeas := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.measurable_su2GeodesicMidpoint
+  have : IsFiniteMeasure μ_mid :=
+    ⟨by dsimp only [μ_mid]; rw [Measure.map_apply hmeas MeasurableSet.univ]; exact measure_lt_top _ _⟩
+  have : Measure.IsInvInvariant μ_mid := ⟨by
+    ext A hA
+    change Measure.map Inv.inv μ_mid A = μ_mid A
+    dsimp only [μ_mid]
+    rw [Measure.map_map measurable_inv hmeas, Measure.map_apply (measurable_inv.comp hmeas) hA,
+      Measure.map_apply hmeas hA]
+    have hpre : (Inv.inv ∘ _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint) ⁻¹' A =
+        Inv.inv ⁻¹' (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint ⁻¹' A) := by
+      ext Ξ; simp [Function.comp_apply, ← su2GeodesicMidpoint_inv_all]
+    rw [hpre, ← Measure.map_apply measurable_inv (hmeas hA)]
+    change (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2).inv _ = _
+    rw [Measure.inv_eq_self]⟩
+  let Φ : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 → ℝ := fun g =>
+    ((L_mat * (if inv then (g⁻¹).1 else g.1) * R_mat).trace).re
+  have hΦ_cont : Continuous Φ := by
+    cases inv with
+    | false =>
+        exact continuous_re_trace_fin_two.comp
+          ((continuous_const.mul (continuous_subtype_val : Continuous
+            (Subtype.val : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 →
+              Matrix (Fin 2) (Fin 2) ℂ))).mul continuous_const)
+    | true =>
+        exact continuous_re_trace_fin_two.comp
+          ((continuous_const.mul ((continuous_subtype_val : Continuous
+            (Subtype.val : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 →
+              Matrix (Fin 2) (Fin 2) ℂ)).comp continuous_inv)).mul continuous_const)
+  have hmap := integral_map (μ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)
+    hmeas.aemeasurable hΦ_cont.aestronglyMeasurable
+  have htr_map := integral_map (μ := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)
+    hmeas.aemeasurable (continuous_su2_re_trace.div_const 2).aestronglyMeasurable
+  change (∫ Ξ, Φ (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint Ξ) ∂_) = _
+  rw [← hmap, integral_re_trace_mul_invInvariant μ_mid L_mat R_mat inv, htr_map,
+    integral_halfTrace_su2GeodesicMidpoint]
+
+/-- Exact radial second moment `∫ u, ‖u‖² ∂su2UnitBallMeasure = 1 / 2` on `B³(0, 1)`. -/
+theorem integral_norm_sq_su2UnitBallMeasure :
+    (∫ u : EuclideanSpace ℝ (Fin 3), ‖u‖ ^ 2
+      ∂_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure) = 1 / 2 := by
+  have h0 : (∫ g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2,
+      (1 - g.1.trace.re / 2) ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) = 1 := by
+    have htr0 : (∫ g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2,
+        g.1.trace.re ∂(_root_.TruthMines.Core.MeasureTheory.GaugeTheory.sunHaar 2)) = 0 := by
+      have hsp := _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.integral_spinCharacter_mul 1 0
+      simpa [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter_one,
+        _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.spinCharacter_zero] using hsp
+    rw [integral_sub (integrable_const 1)
+      ((continuous_su2_re_trace.div_const 2).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)),
+      integral_const, integral_div, htr0]
+    simp [Measure.real, measure_univ]
+  rw [_root_.TruthMines.Core.MeasureTheory.GaugeTheory.integral_sunHaar_two_eq_unitBall_integral
+    (F := fun g : _root_.TruthMines.Core.MeasureTheory.GaugeTheory.SUN 2 => 1 - g.1.trace.re / 2)
+    (continuous_const.sub (continuous_su2_re_trace.div_const 2)).aestronglyMeasurable] at h0
+  unfold _root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2UnitBallMeasure
+  have hd_meas : Measurable (fun u : EuclideanSpace ℝ (Fin 3) =>
+      ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - ‖u‖ ^ 2))) :=
+    ENNReal.measurable_ofReal.comp
+      (continuous_const.mul (Real.continuous_sqrt.comp (continuous_const.sub (continuous_norm.pow 2)))).measurable
+  rw [integral_withDensity_eq_integral_toReal_smul hd_meas
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  have hcongr : (∫ u in Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1,
+      (ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - ‖u‖ ^ 2))).toReal • ‖u‖ ^ 2 ∂volume) =
+      (1 / 2 : ℝ) * ((4 / Real.pi ^ 2) •
+        ∫ u in Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1,
+          Real.sqrt (1 - ‖u‖ ^ 2) •
+            (1 - (((_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2OfUnitBall u) ^ 2).1.trace.re) / 2)
+          ∂volume) := by
+    simp only [smul_eq_mul]
+    rw [← mul_assoc, ← integral_const_mul]
+    refine setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun u hu => ?_
+    have he := (_root_.TruthMines.Core.MeasureTheory.GaugeTheory.su2GeodesicMidpoint_sq_su2OfUnitBall hu).2
+    have hd_nn : 0 ≤ (4 / Real.pi ^ 2) * Real.sqrt (1 - ‖u‖ ^ 2) := by positivity
+    rw [ENNReal.toReal_ofReal hd_nn, he]; ring
+  rw [hcongr, h0]; norm_num
 
 end TruthMines.YangMills4DMassGap
