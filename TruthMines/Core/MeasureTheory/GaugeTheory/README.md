@@ -340,6 +340,30 @@ of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volu
 periodic correlation and large-field inequalities rather than continuum or
 infinite-volume cluster bounds.
 
+[`FourAxisPlaquetteChessboard.lean`](FourAxisPlaquetteChessboard.lean) iterates
+those one-axis site-hyperplane and link-hyperplane chessboard bounds across all
+four Euclidean axes via internal `S₄` coordinate permutations (using
+`re_trace_sun_inv` on reversed plaquettes). For `1 ≤ N`, `0 ≤ β`, and a fixed
+plaquette plane `(μ, ν)` (`μ < ν`) on a periodic torus `L` whose side lengths are
+all even (`∀ α, Even (L α)`) with length at least `4` on the two axes
+perpendicular to `(μ, ν)` (`∀ ρ, ρ ≠ μ → ρ ≠ ν → 4 ≤ L ρ`), two perpendicular
+spatial-slice reflections and two in-plane temporal-slab reflections yield the
+full `|Site4D L|`-power oriented plaquette exponential-moment and `wilsonMeasure`
+large-field tail bounds. Under the stronger hypothesis that all four side lengths
+are even and at least `4` (`∀ α, Even (L α)` and `∀ α, 4 ≤ L α`), partitioning an
+arbitrary multi-orientation plaquette contour `P` across all six coordinate
+planes by pigeonhole (`6 * k ≤ P.card + 5`) gives the `|Site4D L|`-power contour
+bound with exponent `k`. Combining these `|Site4D L|`-power bounds with
+`su2_partitionFunction_ge_of_defectBall` from
+[`SU2GeodesicMidpointMeasure.lean`](SU2GeodesicMidpointMeasure.lean) cancels the
+`|Site4D L|` power algebraically (`3 |Site4D L| + 1 ≤ 4 |Site4D L|` and
+`(16 / (3 π)) √(1 - r²) r³ ≤ 1`) to derive volume-independent quantitative
+finite-volume `SU(2)` Peierls tail bounds for `0 ≤ β` and `0 < r < 1`: for
+fixed-orientation plaquette sets and single plaquettes under the perpendicular
+extent condition `4 ≤ L ρ` (`ρ ≠ μ, ν`), and for arbitrary multi-orientation
+plaquette contours `P` under `∀ α, 4 ≤ L α`. No multiscale renormalization,
+cluster expansion, or continuum-limit bound is claimed.
+
 ## Euclidean unit-ball SU(2) Haar integration and quantitative Wilson bounds
 
 [`SU2GeodesicMidpointMeasure.lean`](SU2GeodesicMidpointMeasure.lean) parametrizes
