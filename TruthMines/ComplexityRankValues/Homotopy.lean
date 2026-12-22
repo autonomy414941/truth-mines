@@ -161,6 +161,38 @@ theorem Null.of_near (hL : ∀ y, IsCIdeal (L y)) {u v : C(Y, A)} (hu : ∀ y, u
   · change v y + (((1 : I) : ℝ) : ℂ) • (u y - v y) = u y
     simp
 
+/-- Close sections are homotopic; the bound uses the inverse of the section `u` itself. -/
+theorem Null.of_near' (hL : ∀ y, IsCIdeal (L y)) {u v : C(Y, A)} (hu : IsUnitSection L u)
+    (hv : Null L v) (h : ∀ y, ‖v y - u y‖ * ‖Ring.inverse (u y)‖ < 1) : Null L u := by
+  have hvs := hv.isUnitSection
+  let H : C(I × Y, A) := ⟨fun p => u p.2 + ((1 - (p.1 : ℝ) : ℝ) : ℂ) • (v p.2 - u p.2), by fun_prop⟩
+  refine Null.of_homotopic hL H ⟨fun p => ?_, fun p => ?_⟩ (fun y => ?_) (fun y => ?_) hv
+  · refine isUnit_of_near (hu.unit p.2) (lt_of_le_of_lt ?_ (h p.2))
+    change ‖u p.2 + ((1 - (p.1 : ℝ) : ℝ) : ℂ) • (v p.2 - u p.2) - u p.2‖ * _ ≤ _
+    rw [add_sub_cancel_left, norm_smul]
+    gcongr
+    refine mul_le_of_le_one_left (norm_nonneg _) ?_
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 p.1.2.2)]
+    linarith [p.1.2.1]
+  · change u p.2 + ((1 - (p.1 : ℝ) : ℝ) : ℂ) • (v p.2 - u p.2) - 1 ∈ L p.2
+    have : u p.2 + ((1 - (p.1 : ℝ) : ℝ) : ℂ) • (v p.2 - u p.2) - 1 =
+        (u p.2 - 1) + ((1 - (p.1 : ℝ) : ℝ) : ℂ) • ((v p.2 - 1) - (u p.2 - 1)) := by
+      rw [sub_sub_sub_cancel_right]; abel
+    rw [this]
+    exact add_mem (hu.mem _) (SMulMemClass.smul_mem _ (sub_mem (hvs.mem _) (hu.mem _)))
+  · change u y + ((1 - ((0 : I) : ℝ) : ℝ) : ℂ) • (v y - u y) = v y
+    simp
+  · change u y + ((1 - ((1 : I) : ℝ) : ℝ) : ℂ) • (v y - u y) = u y
+    simp
+
+/-- The values of a continuous function on a compact space have a finite `δ`-net. -/
+theorem exists_net {Z : Type*} [TopologicalSpace Z] [CompactSpace Z] (f : C(Z, A)) {δ : ℝ}
+    (hδ : 0 < δ) : ∃ X : Finset A, ∀ z, ∃ x ∈ X, ‖f z - x‖ < δ := by
+  obtain ⟨t, -, htf, ht⟩ := (isCompact_range f.continuous).finite_cover_balls hδ
+  refine ⟨htf.toFinset, fun z => ?_⟩
+  obtain ⟨x, hx, hz⟩ := Set.mem_iUnion₂.1 (ht ⟨z, rfl⟩)
+  exact ⟨x, htf.mem_toFinset.2 hx, by rwa [Metric.mem_ball, dist_eq_norm] at hz⟩
+
 /-- A path of invertible functions that starts at `1` is a finite product of functions close
 to `1`. -/
 theorem exists_factorization [CompactSpace Y] (W : C(I × Y, A)) (hW : ∀ p, IsUnit (W p))
