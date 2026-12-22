@@ -2537,4 +2537,1617 @@ theorem phaseFrame_weyl_circleAvg_eq_and_l2_bound
   refine ⟨hW_avg, hl2.1, ?_⟩
   simpa only [show (2 : ℝ) * (256 * C_geom ^ 2) = 512 * C_geom ^ 2 by ring] using hl2.2
 
+
+/-! ### Part 4A: `ΦT`-Isometry Invariance, Boosted-Dilation Pullback Factorization, and Row/Column-0 Null Gauge of `g_pb⁻¹` -/
+
+/-- Stationary isometry `ΦT s` preserves `ikDeformB4`, `ikCurlP4`, and `ikModifiedCurvature4`
+everywhere on `U` (`0 sorry`). -/
+theorem ikSystem_flowT_pullback_eq
+    {U : Set Vec4} (hOpenU : IsOpen U)
+    {g A_aux : Sym2Field4} {T Z : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    (hZ : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
+    (hA : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U)
+    (hA_ΦT : ∀ s : ℝ, ∀ x ∈ U, ∀ μ ν : Fin 4, pullbackSym2_4 (ΦT s) A_aux x μ ν = A_aux x μ ν)
+    (hKillT : IsKillingField4 T g U)
+    (hΦT_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦT) ((Set.univ : Set ℝ) ×ˢ U))
+    (hΦT_U : ∀ s : ℝ, MapsTo (ΦT s) U U)
+    (hΦT_zero : ∀ z ∈ U, ΦT 0 z = z)
+    (hΦT_add : ∀ s₁ s₂ : ℝ, ∀ z ∈ U, ΦT (s₁ + s₂) z = ΦT s₁ (ΦT s₂ z))
+    (hΦT_gen : ∀ z ∈ U, ∀ σ : Fin 4, HasDerivAt (fun s => ΦT s z σ) (T z σ) 0)
+    (hΦZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦZ) ((Set.univ : Set ℝ) ×ˢ U))
+    (hΦZ_U : ∀ θ : ℝ, MapsTo (ΦZ θ) U U)
+    (hΦZ_zero : ∀ z ∈ U, ΦZ 0 z = z)
+    (hΦZ_add : ∀ θ₁ θ₂ : ℝ, ∀ z ∈ U, ΦZ (θ₁ + θ₂) z = ΦZ θ₁ (ΦZ θ₂ z))
+    (hΦZ_gen : ∀ z ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ θ z σ) (Z z σ) 0)
+    (hFlows : ∀ s θ : ℝ, ∀ z ∈ U, ΦT s (ΦZ θ z) = ΦZ θ (ΦT s z))
+    (s : ℝ) {y : Vec4} (hy : y ∈ U) :
+    let J := jacobianMat4 (ΦT s) y
+    (∀ σ b : Fin 4,
+      tensorFrame11 J J⁻¹ (ikDeformB4 g Z A_aux (ΦT s y)) σ b =
+        ikDeformB4 g Z A_aux y σ b) ∧
+    (∀ σ b α : Fin 4,
+      tensorFrame12 J J⁻¹ (ikCurlP4 g Z A_aux (ΦT s y)) σ b α =
+        ikCurlP4 g Z A_aux y σ b α) ∧
+    (∀ σ ρ μ ν : Fin 4,
+      tensorFrame13 J J⁻¹ (ikModifiedCurvature4 g Z A_aux (ΦT s y)) σ ρ μ ν =
+        ikModifiedCurvature4 g Z A_aux y σ ρ μ ν) := by
+  intro J
+  have hg_diff : ∀ μ ν : Fin 4, DifferentiableOn ℝ (fun z => g z μ ν) U :=
+    fun μ ν => (hg μ ν).differentiableOn (by simp)
+  have hIsoT : ∀ t : ℝ, ∀ w ∈ U, pullbackSym2_4 (ΦT t) g w = g w :=
+    pullbackSym2_4_eq_of_isKillingField4 hOpenU hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen hg_diff hKillT
+  have hJT := hasDerivAt_flow_jacobian_and_inv_zero hOpenU hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen hy
+  have hdet_J : J.det ≠ 0 := (hJT.2.1 s).1
+  have hdet_gy : (g (ΦT s y)).det ≠ 0 := hdet_g _ (hΦT_U s hy)
+  have hΦT_s_sm : ContDiffOn ℝ (⊤ : ℕ∞) (ΦT s) U :=
+    hΦT_sm.comp (contDiffOn_const.prodMk contDiffOn_id) fun w hw => ⟨trivial, hw⟩
+  have hg_ev : pullbackSym2_4 (ΦT s) g =ᶠ[nhds y] g := by
+    filter_upwards [hOpenU.mem_nhds hy] with w hw using hIsoT s w hw
+  have hA_ev : pullbackSym2_4 (ΦT s) A_aux =ᶠ[nhds y] A_aux := by
+    filter_upwards [hOpenU.mem_nhds hy] with w hw
+    ext μ ν; exact hA_ΦT s w hw μ ν
+  have hlie_on : ∀ w ∈ U, ∀ p q : Fin 4,
+      lieDerivMetric4 Z (pullbackSym2_4 (ΦT s) g) w p q =
+        pullbackSym2_4 (ΦT s) (lieDerivMetric4 Z g) w p q := by
+    intro w hw p q
+    have hev_w : ∀ μ ν : Fin 4,
+        (fun u => pullbackSym2_4 (ΦT s) g u μ ν) =ᶠ[nhds w] fun u => g u μ ν := by
+      intro μ ν
+      filter_upwards [hOpenU.mem_nhds hw] with u hu using congr_fun (congr_fun (hIsoT s u hu) μ) ν
+    have hl_eq : lieDerivMetric4 Z (pullbackSym2_4 (ΦT s) g) w p q = lieDerivMetric4 Z g w p q := by
+      unfold lieDerivMetric4
+      rw [hIsoT s w hw]
+      have hp : ∀ σ : Fin 4,
+          pderiv4 σ (fun u => pullbackSym2_4 (ΦT s) g u p q) w = pderiv4 σ (fun u => g u p q) w :=
+        fun σ => by unfold pderiv4; rw [(hev_w p q).fderiv_eq]
+      simp_rw [hp]
+    rw [hl_eq]
+    exact (pullbackSym2_4_flowT_lieDerivMetric4_eq hOpenU hg_diff hΦT_sm hΦT_U hΦT_zero hΦT_add
+      hΦT_gen hKillT hΦZ_sm hΦZ_U hΦZ_zero hΦZ_gen hFlows s hw p q).symm
+  have hB_eq : ∀ σ b : Fin 4,
+      tensorFrame11 J J⁻¹ (ikDeformB4 g Z A_aux (ΦT s y)) σ b =
+        ikDeformB4 g Z A_aux y σ b := by
+    intro σ b
+    have h1 := ikDeformB4_pullbackSym2_4_eq (Ξ := ΦT s) (g := g) (A_aux := A_aux)
+      (Z := Z) (Z_pb := Z) (z := y) hdet_J hdet_gy (hlie_on y hy) σ b
+    have h2 : ikDeformB4 (pullbackSym2_4 (ΦT s) g) Z (pullbackSym2_4 (ΦT s) A_aux) y σ b =
+        ikDeformB4 g Z A_aux y σ b := by
+      unfold ikDeformB4
+      rw [hIsoT s y hy]
+      have hl : ∀ τ : Fin 4,
+          lieDerivMetric4 Z (pullbackSym2_4 (ΦT s) g) y b τ = lieDerivMetric4 Z g y b τ := fun τ => by
+        rw [hlie_on y hy b τ, pullbackSym2_4_flowT_lieDerivMetric4_eq hOpenU hg_diff hΦT_sm hΦT_U
+          hΦT_zero hΦT_add hΦT_gen hKillT hΦZ_sm hΦZ_U hΦZ_zero hΦZ_gen hFlows s hy b τ]
+      simp_rw [hl, hA_ΦT s y hy]
+    unfold tensorFrame11
+    linarith [h1, h2]
+  have hZ_coord : ∀ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => Z z a) U := fun a =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) a)).clm_apply hZ
+  have hpi_sm : ∀ p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => lieDerivMetric4 Z g z p q) U := by
+    intro p q; unfold lieDerivMetric4
+    exact ((ContDiffOn.sum fun c _ => (hZ_coord c).mul (contDiffOn_pderiv4_of_isOpen hOpenU (hg p q) c)).add
+      (ContDiffOn.sum fun c _ => (hg c q).mul (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord c) p))).add
+      (ContDiffOn.sum fun c _ => (hg p c).mul (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord c) q))
+  have hP_eq : ∀ σ b α : Fin 4,
+      tensorFrame12 J J⁻¹ (ikCurlP4 g Z A_aux (ΦT s y)) σ b α =
+        ikCurlP4 g Z A_aux y σ b α := by
+    intro σ b α
+    have h1 := ikCurlP4_pullbackSym2_4_eq hOpenU hOpenU hΦT_s_sm (hΦT_U s)
+      hg hSymm hdet_g hA hpi_sm hlie_on hy hdet_J σ b α
+    have hcov_g : ∀ (S₁ S₂ : Sym2Field4), (S₁ =ᶠ[nhds y] S₂) →
+        ∀ c p q : Fin 4, covDerivSym2_4 (pullbackSym2_4 (ΦT s) g) S₁ y c p q =
+          covDerivSym2_4 g S₂ y c p q := by
+      intro S₁ S₂ hS c p q
+      unfold covDerivSym2_4
+      have hΓ : ∀ l m n : Fin 4,
+          christoffel4 (pullbackSym2_4 (ΦT s) g) y l m n = christoffel4 g y l m n := by
+        intro l m n; unfold christoffel4
+        rw [hg_ev.self_of_nhds]
+        have hp : ∀ d e f : Fin 4,
+            pderiv4 d (fun w => pullbackSym2_4 (ΦT s) g w e f) y = pderiv4 d (fun w => g w e f) y :=
+          fun d e f => by
+            unfold pderiv4
+            have hef : (fun u => pullbackSym2_4 (ΦT s) g u e f) =ᶠ[nhds y] fun u => g u e f :=
+              hg_ev.mono fun u hu => congr_fun (congr_fun hu e) f
+            rw [hef.fderiv_eq]
+        simp_rw [hp]
+      have hpS : pderiv4 c (fun w => S₁ w p q) y = pderiv4 c (fun w => S₂ w p q) y := by
+        unfold pderiv4
+        have hpq : (fun u => S₁ u p q) =ᶠ[nhds y] fun u => S₂ u p q :=
+          hS.mono fun u hu => congr_fun (congr_fun hu p) q
+        rw [hpq.fderiv_eq]
+      have hptS : ∀ m n : Fin 4, S₁ y m n = S₂ y m n :=
+        fun m n => congr_fun (congr_fun hS.self_of_nhds m) n
+      rw [hpS]; simp_rw [hΓ, hptS]
+    have hlie_ev : lieDerivMetric4 Z (pullbackSym2_4 (ΦT s) g) =ᶠ[nhds y] lieDerivMetric4 Z g := by
+      filter_upwards [hOpenU.mem_nhds hy] with w hw
+      ext p q
+      rw [hlie_on w hw p q, pullbackSym2_4_flowT_lieDerivMetric4_eq hOpenU hg_diff hΦT_sm hΦT_U
+        hΦT_zero hΦT_add hΦT_gen hKillT hΦZ_sm hΦZ_U hΦZ_zero hΦZ_gen hFlows s hw p q]
+    have h2 : ikCurlP4 (pullbackSym2_4 (ΦT s) g) Z (pullbackSym2_4 (ΦT s) A_aux) y σ b α =
+        ikCurlP4 g Z A_aux y σ b α := by
+      unfold ikCurlP4
+      rw [hIsoT s y hy]
+      simp_rw [hcov_g _ _ hlie_ev, hcov_g _ _ hA_ev]
+    unfold tensorFrame12
+    linarith [h1, h2]
+  refine ⟨hB_eq, hP_eq, fun σ ρ μ ν => ?_⟩
+  have hlieR := pullback13_flowT_lieDerivRiemann4_eq hOpenU hg hSymm hdet_g hΦT_sm hΦT_U
+    hΦT_zero hΦT_add hΦT_gen hKillT hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows s hy σ ρ μ ν
+  have hR_pb : tensorFrame13 J J⁻¹ (riemann4 g (ΦT s y)) = riemann4 g y := by
+    ext a b c d
+    have h1 := riemann4_pullbackSym2_4_eq hOpenU hOpenU hΦT_s_sm (hΦT_U s)
+      hg hSymm hdet_g hy hdet_J a b c d
+    have h2 : riemann4 (pullbackSym2_4 (ΦT s) g) y a b c d = riemann4 g y a b c d := by
+      have hΓ_ev : ∀ l m n : Fin 4,
+          (fun w => christoffel4 (pullbackSym2_4 (ΦT s) g) w l m n) =ᶠ[nhds y]
+            fun w => christoffel4 g w l m n := by
+        intro l m n
+        filter_upwards [hOpenU.mem_nhds hy] with w hw
+        unfold christoffel4
+        rw [hIsoT s w hw]
+        have hp : ∀ d' e' f' : Fin 4,
+            pderiv4 d' (fun u => pullbackSym2_4 (ΦT s) g u e' f') w =
+              pderiv4 d' (fun u => g u e' f') w := fun d' e' f' => by
+          unfold pderiv4
+          have hev_u : (fun u => pullbackSym2_4 (ΦT s) g u e' f') =ᶠ[nhds w] fun u => g u e' f' := by
+            filter_upwards [hOpenU.mem_nhds hw] with u hu using congr_fun (congr_fun (hIsoT s u hu) e') f'
+          rw [hev_u.fderiv_eq]
+        simp_rw [hp]
+      unfold riemann4
+      have hpΓ : ∀ d' l m n : Fin 4,
+          pderiv4 d' (fun w => christoffel4 (pullbackSym2_4 (ΦT s) g) w l m n) y =
+            pderiv4 d' (fun w => christoffel4 g w l m n) y := fun d' l m n => by
+        unfold pderiv4; rw [(hΓ_ev l m n).fderiv_eq]
+      have hptΓ : ∀ l m n : Fin 4,
+          christoffel4 (pullbackSym2_4 (ΦT s) g) y l m n = christoffel4 g y l m n :=
+        fun l m n => (hΓ_ev l m n).self_of_nhds
+      simp_rw [hpΓ, hptΓ]
+    unfold tensorFrame13
+    linarith [h1, h2]
+  have hend := endomorphAct13_4_pullback (J := J) hdet_J
+    (M_pb := ikDeformB4 g Z A_aux) (M := ikDeformB4 g Z A_aux)
+    (T_pb := riemann4 g) (T := riemann4 g) (z := y) (x := ΦT s y)
+    (fun a b => (hB_eq a b).symm)
+    (fun a b c d => (congr_fun (congr_fun (congr_fun (congr_fun hR_pb a) b) c) d).symm)
+    σ ρ μ ν
+  unfold tensorFrame13
+  have hpt : ∀ a b c d : Fin 4,
+      ikModifiedCurvature4 g Z A_aux (ΦT s y) a b c d =
+        lieDerivRiemann4 Z g (ΦT s y) a b c d +
+          endomorphAct13_4 (ikDeformB4 g Z A_aux) (riemann4 g) (ΦT s y) a b c d :=
+    fun a b c d => ikModifiedCurvature4_eq_add_endomorphAct13 g Z A_aux (ΦT s y) a b c d
+  simp_rw [hpt]
+  have hsplit :
+      (∑ a, ∑ b, ∑ c, ∑ d,
+        J⁻¹ σ a *
+          (lieDerivRiemann4 Z g (ΦT s y) a b c d +
+            endomorphAct13_4 (ikDeformB4 g Z A_aux) (riemann4 g) (ΦT s y) a b c d) *
+          J b ρ * J c μ * J d ν) =
+      (∑ a, ∑ b, ∑ c, ∑ d, J⁻¹ σ a * lieDerivRiemann4 Z g (ΦT s y) a b c d * J b ρ * J c μ * J d ν) +
+      (∑ a, ∑ b, ∑ c, ∑ d,
+        J⁻¹ σ a * endomorphAct13_4 (ikDeformB4 g Z A_aux) (riemann4 g) (ΦT s y) a b c d *
+          J b ρ * J c μ * J d ν) := by
+    rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun a _ => ?_
+    rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun b _ => ?_
+    rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun c _ => ?_
+    rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun d _ => by ring
+  rw [hsplit, hlieR, ← hend, ← ikModifiedCurvature4_eq_add_endomorphAct13]
+
+/-- Exact factorization of the `(1, 3)` boosted-dilation pullback of `ikModifiedCurvature4`
+everywhere on `dilationBox4` into the `r_*`-independent chart adapter `sphereGraphAdapterMat4`
+and the phase-frame evaluation `W_E(r_* w₁, κ(w₂, w₃), ψ - Ω_rot r_*⁻¹ w₀)` (`0 sorry`). -/
+theorem boostDilation_pullback13_ikModifiedCurvature4_eq
+    {U : Set Vec4} (hOpenU : IsOpen U)
+    {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 O_reg : Set Vec3}
+    (hOpen_S2 : IsOpen O_S2) (hO_sub : O_reg ⊆ O_S2) (hS2_O : unitSphere2 ⊆ O_reg)
+    (hrot_S2 : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
+    (hrot_O : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_reg O_reg)
+    {Ω_rot a₀ r₀ r_reg : ℝ} (ha₀ : 0 < a₀) (hr₀ : 0 < r₀) (hr_lt : r_reg ≤ r₀)
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    (hZ : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
+    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hL₀_T : ∀ x ∈ U, lieBracket4 L₀ T x = 0)
+    (hA : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U)
+    (hA_ΦT : ∀ s : ℝ, ∀ x ∈ U, ∀ μ ν : Fin 4, pullbackSym2_4 (ΦT s) A_aux x μ ν = A_aux x μ ν)
+    (hKillT : IsKillingField4 T g U)
+    (hΦT_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦT) ((Set.univ : Set ℝ) ×ˢ U))
+    (hΦT_U : ∀ s : ℝ, MapsTo (ΦT s) U U)
+    (hΦT_zero : ∀ z ∈ U, ΦT 0 z = z)
+    (hΦT_add : ∀ s₁ s₂ : ℝ, ∀ z ∈ U, ΦT (s₁ + s₂) z = ΦT s₁ (ΦT s₂ z))
+    (hΦT_gen : ∀ z ∈ U, ∀ σ : Fin 4, HasDerivAt (fun s => ΦT s z σ) (T z σ) 0)
+    (hΦZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦZ) ((Set.univ : Set ℝ) ×ˢ U))
+    (hΦZ_U : ∀ θ : ℝ, MapsTo (ΦZ θ) U U)
+    (hΦZ_zero : ∀ z ∈ U, ΦZ 0 z = z)
+    (hΦZ_add : ∀ θ₁ θ₂ : ℝ, ∀ z ∈ U, ΦZ (θ₁ + θ₂) z = ΦZ θ₁ (ΦZ θ₂ z))
+    (hΦZ_gen : ∀ z ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ θ z σ) (Z z σ) 0)
+    (hFlows : ∀ s θ : ℝ, ∀ z ∈ U, ΦT s (ΦZ θ z) = ΦZ θ (ΦT s z))
+    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
+    (hΓ_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x)
+    (hΓ_nhek : ∀ q ∈ unitSphere2, Γ_DL (Ψ₀ 0 q) = a₀ ^ 2 * (1 + (q 2) ^ 2))
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    (hdet_M : ∀ r ∈ Ioo (-r_reg) r_reg, ∀ q ∈ O_reg,
+      (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q).det ≠ 0)
+    (k : Fin 3) (σ_s : Bool) (ψ : ℝ) {r_star : ℝ}
+    (hr_ne : r_star ≠ 0) (hr_le : |r_star| ≤ r_reg / 3)
+    {w : Vec4} (hw : w ∈ dilationBox4) (e a b d : Fin 4) :
+    let Ξ := collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star
+    let D := sphereGraphAdapterMat4 a₀ k σ_s w
+    let r := r_star * w 1
+    let q := sphereGraphChart k σ_s (w 2) (w 3)
+    let θ := ψ - Ω_rot * r_star⁻¹ * w 0
+    tensorFrame13 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹
+      (ikModifiedCurvature4 g Z A_aux (Ξ w)) e a b d =
+    tensorFrame13 D D⁻¹
+      (fun A B C F =>
+        tensorFrame13
+          (collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q θ)
+          (collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q θ)
+          (ikModifiedCurvature4 g Z A_aux (ΦZ θ (Ψ₀ r q))) A B C F)
+      e a b d := by
+  intro Ξ D r q θ
+  have hS2_S2 : unitSphere2 ⊆ O_S2 := Subset.trans hS2_O hO_sub
+  have hr_le_r0 : |r_star| ≤ r₀ / 2 := le_trans hr_le (by linarith)
+  have hJac := (jacobianMat4_and_pullbackVec4_collarBoostDilation4_eq (Ω_rot := Ω_rot)
+    hOpenU hOpen_S2 hS2_S2 ha₀ hr₀ hL₀_sm hL₀_T hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen
+    hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows hΓ_bds hΓ_ΦZ hΓ_nhek
+    hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_S2 k σ_s ψ hr_ne hr_le_r0).1 w hw
+  have hq_S2 : q ∈ unitSphere2 := sphereGraphChart_mem_unitSphere2 k σ_s (by linarith [hw.2.2])
+  have hw1_pos : 0 < w 1 := by linarith [hw.2.1.1]
+  have hr_ne' : r ≠ 0 := mul_ne_zero hr_ne hw1_pos.ne'
+  have hr_reg_pos : 0 < r_reg := by
+    have h1 : 0 < |r_star| := abs_pos.mpr hr_ne
+    linarith
+  have hr_reg_mem : r ∈ Ioo (-r_reg) r_reg := by
+    have hw1_abs : |w 1| < 3 / 2 := abs_lt.mpr ⟨by linarith [hw.2.1.1], hw.2.1.2⟩
+    have hp : |r_star * w 1| < r_reg := by
+      rw [abs_mul]
+      calc |r_star| * |w 1| ≤ (r_reg / 3) * (3 / 2) :=
+            mul_le_mul hr_le hw1_abs.le (abs_nonneg _) (by linarith)
+        _ < r_reg := by linarith
+    exact abs_lt.mp hp
+  have hr_r0_mem : r ∈ Ioo (-r₀) r₀ := ⟨by linarith [hr_reg_mem.1], by linarith [hr_reg_mem.2]⟩
+  let s := r_star⁻¹ * w 0
+  let p₁ := ΦZ θ (Ψ₀ r q)
+  have hp₁_U : p₁ ∈ U := hΦZ_U θ (hΨ₀_U r hr_r0_mem q (hS2_S2 hq_S2))
+  have hE_eq : jacobianMat4 (ΦZ θ) (Ψ₀ r q) * boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r q =
+      collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q θ := by
+    rw [boostFrameMat4_rotZ3_equivariant (Ω_rot := Ω_rot) hOpenU hOpen_S2 ha₀ hr₀
+      hΦT_zero hΦT_gen hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows hΓ_bds hΓ_ΦZ
+      hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_S2 θ hr_r0_mem (hS2_S2 hq_S2)]
+    rfl
+  let JT := jacobianMat4 (ΦT s) p₁
+  let Eθ := collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q θ
+  let Eiθ := collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q θ
+  have hJ_fact : jacobianMat4 Ξ w = (JT * Eθ) * D := by
+    dsimp only [JT, Eθ, D, p₁, s, r, q, θ]
+    have hj : jacobianMat4 Ξ w =
+        jacobianMat4 (ΦT (r_star⁻¹ * w 0)) (ΦZ (ψ - Ω_rot * r_star⁻¹ * w 0) (Ψ₀ (r_star * w 1) q)) *
+          (jacobianMat4 (ΦZ (ψ - Ω_rot * r_star⁻¹ * w 0)) (Ψ₀ (r_star * w 1) q) *
+            boostFrameMat4 T Z L₀ Ω_rot Ψ₀ (r_star * w 1) q) *
+          sphereGraphAdapterMat4 a₀ k σ_s w := by
+      simpa only [Matrix.mul_assoc] using hJac
+    rw [hj, hE_eq]
+  have hJT_det : JT.det ≠ 0 :=
+    ((hasDerivAt_flow_jacobian_and_inv_zero hOpenU hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen hp₁_U).2.1 s).1
+  have hq_nsq : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 ≠ 0 := by
+    rw [unitSphere2_sq_sum hq_S2]; exact one_ne_zero
+  have hmulE := collarPhaseFrameMat4_mul_inv (T := T) (Z := Z) (L₀ := L₀) (Ω_rot := Ω_rot)
+    (Ψ₀ := Ψ₀) θ hr_ne' hq_nsq (hdet_M r hr_reg_mem _ (hrot_O θ (hS2_O hq_S2)))
+  have hD_det : D.det ≠ 0 := sphereGraphAdapterMat4_det_ne_zero ha₀ k σ_s hw
+  have hJ_inv : (jacobianMat4 Ξ w)⁻¹ = D⁻¹ * (Eiθ * JT⁻¹) := by
+    have hright : ((JT * Eθ) * D) * (D⁻¹ * (Eiθ * JT⁻¹)) = 1 := by
+      have hD_mul : D * D⁻¹ = 1 := Matrix.mul_nonsing_inv D (isUnit_iff_ne_zero.mpr hD_det)
+      have hJT_mul : JT * JT⁻¹ = 1 := Matrix.mul_nonsing_inv JT (isUnit_iff_ne_zero.mpr hJT_det)
+      calc ((JT * Eθ) * D) * (D⁻¹ * (Eiθ * JT⁻¹))
+          = JT * Eθ * (D * D⁻¹) * Eiθ * JT⁻¹ := by simp only [Matrix.mul_assoc]
+        _ = JT * (Eθ * Eiθ) * JT⁻¹ := by rw [hD_mul, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+        _ = JT * JT⁻¹ := by rw [hmulE.1, Matrix.mul_one]
+        _ = 1 := hJT_mul
+    rw [hJ_fact]
+    exact Matrix.inv_eq_right_inv hright
+  have hΞ_pt : Ξ w = ΦT s p₁ := rfl
+  rw [hJ_inv, hJ_fact, hΞ_pt,
+      tensorFrame13_mul_eq (JT * Eθ) D D⁻¹ (Eiθ * JT⁻¹)]
+  refine congr_arg (fun T_mid => tensorFrame13 D D⁻¹ T_mid e a b d) ?_
+  ext A B C F
+  rw [tensorFrame13_mul_eq JT Eθ Eiθ JT⁻¹]
+  have hflowT := (ikSystem_flowT_pullback_eq hOpenU hg hSymm hdet_g hZ hA hA_ΦT hKillT
+    hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows s hp₁_U).2.2
+  have hcongr : (fun a' b' c' d' =>
+        tensorFrame13 JT JT⁻¹ (ikModifiedCurvature4 g Z A_aux (ΦT s p₁)) a' b' c' d') =
+      ikModifiedCurvature4 g Z A_aux p₁ := by
+    ext a' b' c' d'; exact hflowT a' b' c' d'
+  rw [hcongr]
+
+/-- Exact `ψ`-independence of row `0` and column `0` of `(pullbackSym2_4 Ξ_ψ g z_base)⁻¹` on
+`dilationBaseSlice4`, forcing `circleFluct ((g_pb(·) z_base)⁻¹ β α) = 0` whenever `β = 0` or `α = 0`
+(`0 sorry`). -/
+theorem boostDilation_gpb_inv_row0_col0_eq
+    {U : Set Vec4} {g : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} (hS2_O : unitSphere2 ⊆ O_S2)
+    {Ω_rot a₀ r₀ : ℝ} (ha₀ : 0 < a₀) (_hr₀ : 0 < r₀)
+    (hSymm : ∀ x ∈ U, (g x).IsSymm)
+    (hL₀_null : ∀ x ∈ U, quadForm4 (g x) (L₀ x) = 0)
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    (hKL₀ : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      bilinForm4 (g (Ψ₀ r q)) (collarHorizonGen4 T Z Ω_rot (Ψ₀ r q)) (L₀ (Ψ₀ r q)) = 1)
+    (hL₀_orth : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 →
+      bilinForm4 (g (Ψ₀ r q)) (L₀ (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u) = 0)
+    (k : Fin 3) (σ_s : Bool) {r_star : ℝ} (hr_mem : r_star ∈ Ioo (-r₀) r₀) (hr_ne : r_star ≠ 0)
+    {z_base : Vec4} (hzb : z_base ∈ dilationBaseSlice4)
+    (hΞ_pt : ∀ ψ : ℝ,
+      collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star z_base =
+        ΦZ ψ (Ψ₀ r_star (sphereGraphChart k σ_s (z_base 2) (z_base 3))))
+    (hJ_eq : ∀ ψ : ℝ,
+      jacobianMat4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) z_base =
+        collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star
+          (sphereGraphChart k σ_s (z_base 2) (z_base 3)) ψ *
+          sphereGraphAdapterMat4 a₀ k σ_s z_base)
+    (hgpb_det : ∀ ψ : ℝ,
+      (pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base).det ≠ 0) :
+    let q := sphereGraphChart k σ_s (z_base 2) (z_base 3)
+    let Γ₀ := a₀ ^ 2 * (1 + (q 2) ^ 2)
+    (∀ (ψ : ℝ) (b : Fin 4),
+      (pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base)⁻¹ 0 b =
+        if b = 1 then Γ₀⁻¹ else 0) ∧
+    (∀ (ψ : ℝ) (a : Fin 4),
+      (pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base)⁻¹ a 0 =
+        if a = 1 then Γ₀⁻¹ else 0) ∧
+    (∀ (ψ : ℝ) (β α : Fin 4), (β = 0 ∨ α = 0) →
+      circleFluct
+        (fun θ =>
+          (pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s θ r_star) g z_base)⁻¹ β α)
+        ψ = 0) := by
+  intro q Γ₀
+  have hzb_box : z_base ∈ dilationBox4 := dilationBaseSlice4_subset_dilationBox4 hzb
+  have hz1 : z_base 1 = 1 := hzb.2.1
+  have hξ : (z_base 2) ^ 2 + (z_base 3) ^ 2 < 7 / 8 := by linarith [hzb.2.2]
+  have hq_S2 : q ∈ unitSphere2 := sphereGraphChart_mem_unitSphere2 k σ_s (by linarith [hξ])
+  have horth := sphereGraphChart_orth_and_area k σ_s hξ
+  let u₁ := sphereGraphDu1 k σ_s (z_base 2) (z_base 3)
+  let u₂ := sphereGraphDu2 k σ_s (z_base 2) (z_base 3)
+  let D := sphereGraphAdapterMat4 a₀ k σ_s z_base
+  have hΓ₀_ne : Γ₀ ≠ 0 := by dsimp [Γ₀]; positivity
+  have hgpb_col1 : ∀ (ψ : ℝ) (a : Fin 4),
+      pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base a 1 =
+        if a = 0 then Γ₀ else 0 := by
+    intro ψ a
+    let q' := rotZ3 ψ q
+    have hq'_S2 : q' ∈ unitSphere2 := rotZ3_mem_unitSphere2 ψ hq_S2
+    have hq'_sum : (q' 0) ^ 2 + (q' 1) ^ 2 + (q' 2) ^ 2 = 1 := unitSphere2_sq_sum hq'_S2
+    have hx_eq : collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star z_base = Ψ₀ r_star q' := by
+      rw [hΞ_pt ψ, hΨ₀_eq ψ r_star hr_mem q (hS2_O hq_S2)]
+    have hx_U : Ψ₀ r_star q' ∈ U := hΨ₀_U r_star hr_mem q' (hS2_O hq'_S2)
+    have hgs : ∀ m n : Fin 4, g (Ψ₀ r_star q') m n = g (Ψ₀ r_star q') n m := fun m n => by
+      simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm _ hx_U) n) m
+    let RD := rotZMat4 ψ * D
+    have hJ_rew : jacobianMat4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) z_base =
+        boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q' * RD := by
+      rw [hJ_eq ψ]; dsimp only [collarPhaseFrameMat4, RD, D, q', q]; simp only [Matrix.mul_assoc]
+    have hRD0 : ∀ c : Fin 4, RD c 0 = if c = 3 then 1 else 0 := fun c => by
+      dsimp only [RD]; rw [Matrix.mul_apply, Fin.sum_univ_four]
+      dsimp only [D, sphereGraphAdapterMat4]; rw [hz1]
+      fin_cases c <;> simp [rotZMat4]
+    have hRD1 : ∀ c : Fin 4, RD c 1 = Γ₀ * padVec3_4 q' c := fun c => by
+      dsimp only [RD]; rw [Matrix.mul_apply, Fin.sum_univ_four]
+      dsimp only [D, sphereGraphAdapterMat4, q', q, Γ₀]; rw [hz1, inv_one, one_mul]
+      fin_cases c <;> simp [rotZMat4, rotZ3, mkVec3, padVec3_4] <;> ring
+    have hRD2 : ∀ c : Fin 4, RD c 2 = padVec3_4 (rotZ3 ψ u₁) c := fun c => by
+      dsimp only [RD]; rw [Matrix.mul_apply, Fin.sum_univ_four]
+      dsimp only [D, sphereGraphAdapterMat4, u₁]
+      fin_cases c <;> simp [rotZMat4, rotZ3, mkVec3, padVec3_4, sub_eq_add_neg]
+    have hRD3 : ∀ c : Fin 4, RD c 3 = padVec3_4 (rotZ3 ψ u₂) c := fun c => by
+      dsimp only [RD]; rw [Matrix.mul_apply, Fin.sum_univ_four]
+      dsimp only [D, sphereGraphAdapterMat4, u₂]
+      fin_cases c <;> simp [rotZMat4, rotZ3, mkVec3, padVec3_4, sub_eq_add_neg]
+    let M_F := boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q'
+    have hcol0 : ∀ ν : Fin 4, (M_F * RD) ν 0 =
+        r_star⁻¹ * collarHorizonGen4 T Z Ω_rot (Ψ₀ r_star q') ν := fun ν => by
+      dsimp only [M_F, boostFrameMat4]
+      rw [Matrix.mul_assoc, Matrix.mul_apply, Fin.sum_univ_four]
+      have hBS0 : ∀ b : Fin 4, (boostScaleMat4 r_star q' * RD) b 0 = if b = 3 then r_star⁻¹ else 0 :=
+        fun b => by
+          rw [Matrix.mul_apply, Fin.sum_univ_four]; simp only [hRD0]
+          fin_cases b <;> simp [boostScaleMat4]
+      simp [hBS0, collarRegFrameMat4, collarRegVec4, mul_comm]
+    have hcol1 : ∀ ν : Fin 4, (M_F * RD) ν 1 =
+        (r_star * Γ₀) * L₀ (Ψ₀ r_star q') ν := fun ν => by
+      have hSB_q' : ∀ b : Fin 4,
+          (boostScaleMat4 r_star q' * RD) b 1 = (r_star * Γ₀) * padVec3_4 q' b := fun b => by
+        rw [Matrix.mul_apply, Fin.sum_univ_four]; simp only [hRD1]
+        dsimp only [boostScaleMat4]; rw [hq'_sum, div_one]
+        fin_cases b <;> simp [padVec3_4] <;> linear_combination (r_star - 1) * Γ₀ * (q' _) * hq'_sum
+      calc (M_F * RD) ν 1
+          = (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q' * (boostScaleMat4 r_star q' * RD)) ν 1 := by
+              dsimp only [M_F, boostFrameMat4]; simp only [Matrix.mul_assoc]
+        _ = (r_star * Γ₀) *
+              (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q' *ᵥ padVec3_4 q') ν := by
+              rw [Matrix.mul_apply]; simp only [hSB_q', Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+              ring
+        _ = (r_star * Γ₀) * L₀ (Ψ₀ r_star q') ν := by
+              rw [collarRegFrameMat4_mulVec_rad hq'_S2 ν]
+    have hcol_tan : ∀ (v : Vec3) (col : Fin 4),
+        (∀ c : Fin 4, RD c col = padVec3_4 v c) →
+        @inner ℝ Vec3 _ q' v = 0 →
+        ∀ ν : Fin 4, (M_F * RD) ν col = (fderiv ℝ (Ψ₀ r_star) q' v) ν := by
+      intro v col hRDv hqv ν
+      have hqv_dot : q' 0 * v 0 + q' 1 * v 1 + q' 2 * v 2 = 0 := by
+        rwa [vec3_inner_eq_sum, Fin.sum_univ_three] at hqv
+      have hSB_v : ∀ b : Fin 4, (boostScaleMat4 r_star q' * RD) b col = padVec3_4 v b := fun b => by
+        rw [Matrix.mul_apply, Fin.sum_univ_four]; simp only [hRDv]
+        dsimp only [boostScaleMat4]; rw [hq'_sum, div_one]
+        fin_cases b <;> simp [padVec3_4] <;> linear_combination (r_star - 1) * (q' _) * hqv_dot
+      calc (M_F * RD) ν col
+          = (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q' * (boostScaleMat4 r_star q' * RD)) ν col := by
+              dsimp only [M_F, boostFrameMat4]; simp only [Matrix.mul_assoc]
+        _ = (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q' *ᵥ padVec3_4 v) ν := by
+              rw [Matrix.mul_apply]; simp only [hSB_v]; rfl
+        _ = (fderiv ℝ (Ψ₀ r_star) q' v) ν := collarRegFrameMat4_mulVec_tan hqv ν
+    have horth1' : @inner ℝ Vec3 _ q' (rotZ3 ψ u₁) = 0 := by
+      rw [rotZ3_inner]; exact horth.1
+    have horth2' : @inner ℝ Vec3 _ q' (rotZ3 ψ u₂) = 0 := by
+      rw [rotZ3_inner]; exact horth.2.1
+    have hpb_entry :
+        pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base a 1 =
+          ∑ μ : Fin 4, ∑ ν : Fin 4,
+            g (Ψ₀ r_star q') μ ν * (M_F * RD) μ a * (M_F * RD) ν 1 := by
+      unfold pullbackSym2_4
+      rw [hJ_rew, hx_eq]
+      generalize M_F * RD = L_mat
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring
+    rw [hpb_entry]; simp_rw [hcol1]
+    fin_cases a
+    · simp only [Fin.zero_eta, Fin.isValue, ↓reduceIte, hcol0]
+      have hpull : (∑ μ : Fin 4, ∑ ν : Fin 4,
+            g (Ψ₀ r_star q') μ ν *
+              (r_star⁻¹ * collarHorizonGen4 T Z Ω_rot (Ψ₀ r_star q') μ) *
+              ((r_star * Γ₀) * L₀ (Ψ₀ r_star q') ν)) =
+          (r_star⁻¹ * (r_star * Γ₀)) *
+            bilinForm4 (g (Ψ₀ r_star q')) (collarHorizonGen4 T Z Ω_rot (Ψ₀ r_star q'))
+              (L₀ (Ψ₀ r_star q')) := by
+        unfold bilinForm4; simp only [Fin.sum_univ_four]; ring
+      rw [hpull, hKL₀ r_star hr_mem q' (hS2_O hq'_S2)]
+      field_simp [hr_ne]
+    · simp only [Fin.mk_one, Fin.isValue, Fin.reduceEq, ↓reduceIte, hcol1]
+      have hpull : (∑ μ : Fin 4, ∑ ν : Fin 4,
+            g (Ψ₀ r_star q') μ ν *
+              ((r_star * Γ₀) * L₀ (Ψ₀ r_star q') μ) *
+              ((r_star * Γ₀) * L₀ (Ψ₀ r_star q') ν)) =
+          (r_star * Γ₀) ^ 2 * quadForm4 (g (Ψ₀ r_star q')) (L₀ (Ψ₀ r_star q')) := by
+        unfold quadForm4 bilinForm4; simp only [Fin.sum_univ_four]; ring
+      rw [hpull, hL₀_null _ hx_U, mul_zero]
+    · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+        hcol_tan (rotZ3 ψ u₁) 2 hRD2 horth1']
+      have hpull : (∑ μ : Fin 4, ∑ ν : Fin 4,
+            g (Ψ₀ r_star q') μ ν *
+              (fderiv ℝ (Ψ₀ r_star) q' (rotZ3 ψ u₁)) μ *
+              ((r_star * Γ₀) * L₀ (Ψ₀ r_star q') ν)) =
+          (r_star * Γ₀) *
+            bilinForm4 (g (Ψ₀ r_star q')) (L₀ (Ψ₀ r_star q'))
+              (fderiv ℝ (Ψ₀ r_star) q' (rotZ3 ψ u₁)) := by
+        unfold bilinForm4
+        rw [Finset.mul_sum, Finset.sum_comm]
+        exact Finset.sum_congr rfl fun ν _ => by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun μ _ => by rw [hgs μ ν]; ring
+      rw [hpull, hL₀_orth r_star hr_mem q' (hS2_O hq'_S2) _ horth1', mul_zero]
+    · simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+        hcol_tan (rotZ3 ψ u₂) 3 hRD3 horth2']
+      have hpull : (∑ μ : Fin 4, ∑ ν : Fin 4,
+            g (Ψ₀ r_star q') μ ν *
+              (fderiv ℝ (Ψ₀ r_star) q' (rotZ3 ψ u₂)) μ *
+              ((r_star * Γ₀) * L₀ (Ψ₀ r_star q') ν)) =
+          (r_star * Γ₀) *
+            bilinForm4 (g (Ψ₀ r_star q')) (L₀ (Ψ₀ r_star q'))
+              (fderiv ℝ (Ψ₀ r_star) q' (rotZ3 ψ u₂)) := by
+        unfold bilinForm4
+        rw [Finset.mul_sum, Finset.sum_comm]
+        exact Finset.sum_congr rfl fun ν _ => by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun μ _ => by rw [hgs μ ν]; ring
+      rw [hpull, hL₀_orth r_star hr_mem q' (hS2_O hq'_S2) _ horth2', mul_zero]
+  have hinv_col0 : ∀ (ψ : ℝ) (a : Fin 4),
+      (pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base)⁻¹ a 0 =
+        if a = 1 then Γ₀⁻¹ else 0 := by
+    intro ψ a
+    let G := pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base
+    have hmul : (G⁻¹ * G) a 1 = (1 : Matrix (Fin 4) (Fin 4) ℝ) a 1 := by
+      rw [Matrix.nonsing_inv_mul G (isUnit_iff_ne_zero.mpr (hgpb_det ψ))]
+    rw [Matrix.mul_apply, Matrix.one_apply] at hmul
+    simp only [G, hgpb_col1 ψ, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+      ↓reduceIte] at hmul
+    by_cases ha : a = 1
+    · subst ha; simp only [↓reduceIte] at hmul ⊢
+      exact eq_inv_of_mul_eq_one_left hmul
+    · simp only [ha, ↓reduceIte] at hmul ⊢
+      exact (mul_eq_zero.mp hmul).resolve_right hΓ₀_ne
+  have hinv_row0 : ∀ (ψ : ℝ) (b : Fin 4),
+      (pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base)⁻¹ 0 b =
+        if b = 1 then Γ₀⁻¹ else 0 := by
+    intro ψ b
+    let G := pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star) g z_base
+    have hG_symm : G.IsSymm := by
+      change G.transpose = G
+      unfold G pullbackSym2_4
+      have hx_U : collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star z_base ∈ U := by
+        rw [hΞ_pt ψ, hΨ₀_eq ψ r_star hr_mem q (hS2_O hq_S2)]
+        exact hΨ₀_U r_star hr_mem _ (hS2_O (rotZ3_mem_unitSphere2 ψ hq_S2))
+      simp only [Matrix.transpose_mul, Matrix.transpose_transpose, (hSymm _ hx_U).eq,
+        Matrix.mul_assoc]
+    have hGi_symm : (G⁻¹).transpose = G⁻¹ := by
+      rw [Matrix.transpose_nonsing_inv, hG_symm.eq]
+    have h1 : G⁻¹ 0 b = G⁻¹ b 0 := by
+      simpa [Matrix.transpose_apply] using congr_fun (congr_fun hGi_symm.symm 0) b
+    rw [h1]
+    exact hinv_col0 ψ b
+  refine ⟨hinv_row0, hinv_col0, fun ψ β α h0 => ?_⟩
+  have hconst : ∃ c₀ : ℝ, ∀ θ : ℝ,
+      (pullbackSym2_4 (collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s θ r_star) g z_base)⁻¹ β α = c₀ := by
+    rcases h0 with rfl | rfl
+    · exact ⟨if α = 1 then Γ₀⁻¹ else 0, fun θ => hinv_row0 θ α⟩
+    · exact ⟨if β = 1 then Γ₀⁻¹ else 0, fun θ => hinv_col0 θ β⟩
+  rcases hconst with ⟨c₀, hc₀⟩
+  unfold circleFluct circleAvg
+  simp_rw [hc₀]
+  rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+  have hpi_ne : 2 * Real.pi ≠ 0 := Real.two_pi_pos.ne'
+  field_simp [hpi_ne]; ring
+
+/-! ### Part 4B: Coupled `256`-Wave / `480`-Transport Boosted Phase-Frame Profiles, Smoothness, Periodicity, and All-Order Horizon Decay -/
+
+/-- Polynomial-in-`r` numerator `r • boostScaleMat4 r⁻¹ q` on `unitSphere2`, smooth across `r = 0`. -/
+def scaledBoostInvMat4 (r : ℝ) (q : Vec3) : Matrix (Fin 4) (Fin 4) ℝ :=
+  fun a b =>
+    if a = 3 ∧ b = 3 then r ^ 2
+    else (if a ≠ 3 ∧ a = b then r else 0) + (1 - r) * padVec3_4 q a * padVec3_4 q b
+
+lemma boostScaleMat4_inv_eq_inv_mul_scaledBoostInvMat4 {r : ℝ} (hr : r ≠ 0) {q : Vec3}
+    (hq : q ∈ unitSphere2) (a b : Fin 4) :
+    boostScaleMat4 r⁻¹ q a b = r⁻¹ * scaledBoostInvMat4 r q a b := by
+  have hq_sum : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 = 1 := unitSphere2_sq_sum hq
+  dsimp only [boostScaleMat4, scaledBoostInvMat4]
+  rw [hq_sum, div_one, inv_inv]
+  fin_cases a <;> fin_cases b <;>
+    simp [padVec3_4_zero, padVec3_4_one, padVec3_4_two, padVec3_4_three] <;>
+    field_simp [hr]
+
+lemma collarPhaseFrame_eq_inv_mul_scaled
+    {T Z L₀ : VecField4} {Ω_rot : ℝ} {Ψ₀ : ℝ → Vec3 → Vec4}
+    {r : ℝ} (hr : r ≠ 0) {q : Vec3} (hq : q ∈ unitSphere2) (ψ : ℝ) :
+    let q' := rotZ3 ψ q
+    collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ =
+      r⁻¹ • (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q' * scaledBoostMat4 r q' * rotZMat4 ψ) ∧
+    collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q ψ =
+      r⁻¹ • (rotZMat4 (-ψ) * scaledBoostInvMat4 r q' *
+        (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q')⁻¹) := by
+  intro q'
+  have hq' : q' ∈ unitSphere2 := rotZ3_mem_unitSphere2 ψ hq
+  refine ⟨?_, ?_⟩
+  · unfold collarPhaseFrameMat4
+    rw [boostFrameMat4_eq_inv_mul_reg_mul_scaled hr hq', Matrix.smul_mul]
+  · ext a μ
+    unfold collarPhaseFrameInvMat4 boostFrameInvMat4
+    have hbinv : boostScaleMat4 r⁻¹ q' = r⁻¹ • scaledBoostInvMat4 r q' := by
+      ext c d
+      simpa [Matrix.smul_apply, smul_eq_mul] using
+        boostScaleMat4_inv_eq_inv_mul_scaledBoostInvMat4 hr hq' c d
+    change (rotZMat4 (-ψ) * (boostScaleMat4 r⁻¹ q' *
+      (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q')⁻¹)) a μ = _
+    rw [hbinv]
+    simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul, Matrix.mul_assoc]
+
+/-- `256`-component index type `(A, B, C, D) ∈ (Fin 4)⁴` for `W_IK`. -/
+abbrev WaveIdx4 : Type := Fin 4 × Fin 4 × Fin 4 × Fin 4
+
+/-- Explicit computable equivalence `WaveIdx4 ≃ Fin 256`. -/
+def waveIdxEquiv : WaveIdx4 ≃ Fin 256 :=
+  ((Equiv.prodCongrRight fun _ =>
+      Equiv.prodCongrRight fun _ => finProdFinEquiv).trans
+    ((Equiv.prodCongrRight fun _ => finProdFinEquiv).trans finProdFinEquiv)).trans
+    (finCongr rfl)
+
+/-- `480`-component index type for `(B_E [16], (∇B)_E [64], r Ḃ_E [16], r (∇Ḃ)_E [64], P_E [64], (∇P)_E [256])`. -/
+abbrev TransportIdx4 : Type :=
+  (Fin 4 × Fin 4) ⊕
+  (Fin 4 × Fin 4 × Fin 4) ⊕
+  (Fin 4 × Fin 4) ⊕
+  (Fin 4 × Fin 4 × Fin 4) ⊕
+  (Fin 4 × Fin 4 × Fin 4) ⊕
+  (Fin 4 × Fin 4 × Fin 4 × Fin 4)
+
+def fin4x2Equiv : Fin 4 × Fin 4 ≃ Fin 16 :=
+  finProdFinEquiv.trans (finCongr rfl)
+
+def fin4x3Equiv : Fin 4 × Fin 4 × Fin 4 ≃ Fin 64 :=
+  ((Equiv.prodCongrRight fun _ => finProdFinEquiv).trans finProdFinEquiv).trans
+    (finCongr rfl)
+
+/-- Explicit computable equivalence `TransportIdx4 ≃ Fin 480`. -/
+def transportIdxEquiv : TransportIdx4 ≃ Fin 480 :=
+  let e5 : (Fin 4 × Fin 4 × Fin 4) ⊕ WaveIdx4 ≃ Fin 320 :=
+    (Equiv.sumCongr fin4x3Equiv waveIdxEquiv).trans
+      (finSumFinEquiv.trans (finCongr rfl))
+  let e4 : (Fin 4 × Fin 4 × Fin 4) ⊕ ((Fin 4 × Fin 4 × Fin 4) ⊕ WaveIdx4) ≃ Fin 384 :=
+    (Equiv.sumCongr fin4x3Equiv e5).trans (finSumFinEquiv.trans (finCongr rfl))
+  let e3 : (Fin 4 × Fin 4) ⊕
+      ((Fin 4 × Fin 4 × Fin 4) ⊕ ((Fin 4 × Fin 4 × Fin 4) ⊕ WaveIdx4)) ≃ Fin 400 :=
+    (Equiv.sumCongr fin4x2Equiv e4).trans (finSumFinEquiv.trans (finCongr rfl))
+  let e2 : (Fin 4 × Fin 4 × Fin 4) ⊕
+      ((Fin 4 × Fin 4) ⊕ ((Fin 4 × Fin 4 × Fin 4) ⊕ ((Fin 4 × Fin 4 × Fin 4) ⊕ WaveIdx4))) ≃
+      Fin 464 :=
+    (Equiv.sumCongr fin4x3Equiv e3).trans (finSumFinEquiv.trans (finCongr rfl))
+  (Equiv.sumCongr fin4x2Equiv e2).trans (finSumFinEquiv.trans (finCongr rfl))
+
+/-- Raw boosted phase-frame evaluation `W_E(r, q, ψ)_{A B C D}` at `x = Ψ₀ r (rotZ3 ψ q)`. -/
+def collarWeylRaw4 (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
+    (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4) (idx : WaveIdx4) (r : ℝ) (q : Vec3) (ψ : ℝ) : ℝ :=
+  tensorFrame13
+    (collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ)
+    (collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q ψ)
+    (ikModifiedCurvature4 g Z A_aux (Ψ₀ r (rotZ3 ψ q)))
+    idx.1 idx.2.1 idx.2.2.1 idx.2.2.2
+
+/-- Pole-free `256`-component zero-`S¹`-mean wave profile
+`FW_i(t, q, ψ) = circleFluct (W_E(σ_side e^t, unitSphereProj3 q, ·)) ψ`. -/
+def collarWaveProfile4 (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
+    (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4) (σ_side : ℝ)
+    (i : Fin 256) (t : ℝ) (q : Vec3) (ψ : ℝ) : ℝ :=
+  circleFluct
+    (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ (waveIdxEquiv.symm i)
+      (σ_side * Real.exp t) (unitSphereProj3 q))
+    ψ
+
+/-- Pole-free `480`-component boosted phase-frame transport profile `FU_j(t, q, ψ)` packaging
+`(B_E, (∇B)_E, r Ḃ_E, r (∇Ḃ)_E, P_E, (∇P)_E)` at `r = σ_side e^t`, `q_u = unitSphereProj3 q`. -/
+def collarTransportRaw4 (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
+    (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4) (idx : TransportIdx4) (r : ℝ) (q : Vec3) (ψ : ℝ) : ℝ :=
+  let E := collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ
+  let Ei := collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q ψ
+  let x := Ψ₀ r (rotZ3 ψ q)
+  let B_IK := ikDeformB4 g Z A_aux
+  let Bdot_IK := ikDeformBdot4 g Z L₀ A_aux
+  let P_IK := ikCurlP4 g Z A_aux
+  match idx with
+  | Sum.inl (A, B) =>
+      tensorFrame11 E Ei (B_IK x) A B
+  | Sum.inr (Sum.inl (C, A, B)) =>
+      tensorFrame12 E Ei (fun σ c b => covDeriv11_4 g B_IK x c σ b) A C B
+  | Sum.inr (Sum.inr (Sum.inl (A, B))) =>
+      r * tensorFrame11 E Ei (Bdot_IK x) A B
+  | Sum.inr (Sum.inr (Sum.inr (Sum.inl (C, A, B)))) =>
+      r * tensorFrame12 E Ei (fun σ c b => covDeriv11_4 g Bdot_IK x c σ b) A C B
+  | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl (A, B, C))))) =>
+      tensorFrame12 E Ei (P_IK x) A B C
+  | Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (F, A, B, C))))) =>
+      tensorFrame13 E Ei (fun σ f b c => covDeriv12_4 g P_IK x f σ b c) A F B C
+
+def collarTransportProfile4 (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
+    (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4) (σ_side : ℝ)
+    (j : Fin 480) (t : ℝ) (q : Vec3) (ψ : ℝ) : ℝ :=
+  collarTransportRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ (transportIdxEquiv.symm j)
+    (σ_side * Real.exp t) (unitSphereProj3 q) ψ
+
+lemma collarWeylRaw4_two_pi
+    (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
+    (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4) (idx : WaveIdx4) (r : ℝ) (q : Vec3) (ψ : ℝ) :
+    collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx r q (ψ + 2 * Real.pi) =
+      collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx r q ψ := by
+  unfold collarWeylRaw4
+  rcases collarPhaseFrame_two_pi T Z L₀ Ω_rot Ψ₀ r q ψ with ⟨hE, hEi⟩
+  have hrot : rotZ3 (ψ + 2 * Real.pi) q = rotZ3 ψ q := by
+    rw [add_comm, rotZ3_add, rotZ3_two_pi]
+  rw [hE, hEi, hrot]
+
+lemma collarWaveProfile4_two_pi
+    (g : Sym2Field4) (T Z L₀ : VecField4) (A_aux : Sym2Field4)
+    (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4) (σ_side : ℝ)
+    (i : Fin 256) (t : ℝ) (q : Vec3) (ψ : ℝ) :
+    collarWaveProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side i t q (ψ + 2 * Real.pi) =
+      collarWaveProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side i t q ψ := by
+  unfold collarWaveProfile4 circleFluct
+  rw [collarWeylRaw4_two_pi]
+
+lemma contDiff_scaledBoostMat4 (a b : Fin 4) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => scaledBoostMat4 p.1 p.2 a b) := by
+  have cr : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.1) := contDiff_fst
+  have cpad : ∀ c : Fin 4, ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => padVec3_4 p.2 c) := by
+    intro c
+    fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      padVec3_4_zero, padVec3_4_one, padVec3_4_two, padVec3_4_three]
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp contDiff_snd
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff.comp contDiff_snd
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp contDiff_snd
+    · exact contDiff_const
+  fin_cases a <;> fin_cases b <;> simp only [scaledBoostMat4, Fin.isValue, and_self]
+  all_goals first
+    | exact contDiff_const
+    | exact contDiff_const.add (((cr.mul (cr.sub contDiff_const)).mul (cpad _)).mul (cpad _))
+    | exact cr.add (((cr.mul (cr.sub contDiff_const)).mul (cpad _)).mul (cpad _))
+
+lemma contDiff_scaledBoostInvMat4 (a b : Fin 4) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => scaledBoostInvMat4 p.1 p.2 a b) := by
+  have cr : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.1) := contDiff_fst
+  have cpad : ∀ c : Fin 4, ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => padVec3_4 p.2 c) := by
+    intro c
+    fin_cases c <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      padVec3_4_zero, padVec3_4_one, padVec3_4_two, padVec3_4_three]
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp contDiff_snd
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff.comp contDiff_snd
+    · exact (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp contDiff_snd
+    · exact contDiff_const
+  fin_cases a <;> fin_cases b <;> simp only [scaledBoostInvMat4, Fin.isValue, and_self]
+  all_goals first
+    | exact cr.pow 2
+    | exact contDiff_const.add (((contDiff_const.sub cr).mul (cpad _)).mul (cpad _))
+    | exact cr.add (((contDiff_const.sub cr).mul (cpad _)).mul (cpad _))
+
+private lemma contDiffOn_sum_fin4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : Fin 4 → E → ℝ} {s : Set E} {n : WithTop ℕ∞}
+    (hf : ∀ a : Fin 4, ContDiffOn ℝ n (f a) s) :
+    ContDiffOn ℝ n (fun x => ∑ a : Fin 4, f a x) s :=
+  ((((hf 0).add (hf 1)).add (hf 2)).add (hf 3)).congr fun _ _ => by
+    rw [Fin.sum_univ_four]
+
+lemma contDiffOn_ikSystem_on_open
+    {U : Set Vec4} (hOpenU : IsOpen U)
+    {g A_aux : Sym2Field4} {Z L₀ : VecField4}
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    (hZ : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
+    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hA : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U) :
+    (∀ s d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikDeformB4 g Z A_aux z s d) U) ∧
+    (∀ c s d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDeriv11_4 g (ikDeformB4 g Z A_aux) z c s d) U) ∧
+    (∀ s d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikDeformBdot4 g Z L₀ A_aux z s d) U) ∧
+    (∀ c s d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun z => covDeriv11_4 g (ikDeformBdot4 g Z L₀ A_aux) z c s d) U) ∧
+    (∀ s b a : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikCurlP4 g Z A_aux z s b a) U) ∧
+    (∀ f s b a : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDeriv12_4 g (ikCurlP4 g Z A_aux) z f s b a) U) ∧
+    (∀ s r m n : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikModifiedCurvature4 g Z A_aux z s r m n) U) := by
+  have hZ_coord : ∀ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => Z z a) U := fun a =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) a)).clm_apply hZ
+  have hL₀_coord : ∀ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => L₀ z a) U := fun a =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) a)).clm_apply hL₀_sm
+  have hginv_sm : ∀ s d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => (g z)⁻¹ s d) U :=
+    fun s d => contDiffOn_matrix4_inv hg hdet_g s d
+  have hΓ_sm : ∀ s a d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => christoffel4 g z s a d) U :=
+    fun s a d => contDiffOn_christoffel4 hOpenU hg hdet_g s a d
+  have hR_sm : ∀ s r m n : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => riemann4 g z s r m n) U := by
+    intro s r m n; unfold riemann4
+    exact ((contDiffOn_pderiv4_of_isOpen hOpenU (hΓ_sm s n r) m).sub
+      (contDiffOn_pderiv4_of_isOpen hOpenU (hΓ_sm s m r) n)).add
+      (contDiffOn_sum_fin4 fun lam =>
+        ((hΓ_sm s m lam).mul (hΓ_sm lam n r)).sub ((hΓ_sm s n lam).mul (hΓ_sm lam m r)))
+  have hpi_sm : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => lieDerivMetric4 Z g z a b) U := by
+    intro a b; unfold lieDerivMetric4
+    exact ((contDiffOn_sum_fin4 fun s => (hZ_coord s).mul
+      (contDiffOn_pderiv4_of_isOpen hOpenU (hg a b) s)).add
+      (contDiffOn_sum_fin4 fun s => (hg s b).mul
+        (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord s) a))).add
+      (contDiffOn_sum_fin4 fun s => (hg a s).mul
+        (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord s) b))
+  have hB_sm : ∀ s d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikDeformB4 g Z A_aux z s d) U := by
+    intro s d; unfold ikDeformB4
+    exact contDiffOn_const.mul (contDiffOn_sum_fin4 fun τ =>
+      (hginv_sm s τ).mul ((hpi_sm d τ).add (hA d τ)))
+  have hcovB_sm : ∀ c s d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDeriv11_4 g (ikDeformB4 g Z A_aux) z c s d) U := by
+    intro c s d; unfold covDeriv11_4
+    exact ((contDiffOn_pderiv4_of_isOpen hOpenU (hB_sm s d) c).add
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm s c l).mul (hB_sm l d))).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l c d).mul (hB_sm s l))
+  have hBdot_sm : ∀ s d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikDeformBdot4 g Z L₀ A_aux z s d) U := by
+    intro s d; unfold ikDeformBdot4
+    exact contDiffOn_sum_fin4 fun μ => (hL₀_coord μ).mul (hcovB_sm μ s d)
+  have hcovBdot_sm : ∀ c s d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun z => covDeriv11_4 g (ikDeformBdot4 g Z L₀ A_aux) z c s d) U := by
+    intro c s d; unfold covDeriv11_4
+    exact ((contDiffOn_pderiv4_of_isOpen hOpenU (hBdot_sm s d) c).add
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm s c l).mul (hBdot_sm l d))).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l c d).mul (hBdot_sm s l))
+  have hcovPi_sm : ∀ c a b : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDerivSym2_4 g (lieDerivMetric4 Z g) z c a b) U := by
+    intro c a b; unfold covDerivSym2_4
+    exact ((contDiffOn_pderiv4_of_isOpen hOpenU (hpi_sm a b) c).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l c a).mul (hpi_sm l b))).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l c b).mul (hpi_sm a l))
+  have hcovA_sm : ∀ c a b : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDerivSym2_4 g A_aux z c a b) U := by
+    intro c a b; unfold covDerivSym2_4
+    exact ((contDiffOn_pderiv4_of_isOpen hOpenU (hA a b) c).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l c a).mul (hA l b))).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l c b).mul (hA a l))
+  have hP_sm : ∀ s b a : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikCurlP4 g Z A_aux z s b a) U := by
+    intro s b a; unfold ikCurlP4
+    exact contDiffOn_sum_fin4 fun τ => (hginv_sm s τ).mul
+      (((hcovPi_sm b τ a).sub (hcovPi_sm τ b a)).sub (hcovA_sm a b τ))
+  have hcovP_sm : ∀ f s b a : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => covDeriv12_4 g (ikCurlP4 g Z A_aux) z f s b a) U := by
+    intro f s b a; unfold covDeriv12_4
+    exact (((contDiffOn_pderiv4_of_isOpen hOpenU (hP_sm s b a) f).add
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm s f l).mul (hP_sm l b a))).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l f b).mul (hP_sm s l a))).sub
+      (contDiffOn_sum_fin4 fun l => (hΓ_sm l f a).mul (hP_sm s b l))
+  have hlieR_sm : ∀ s r m n : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => lieDerivRiemann4 Z g z s r m n) U := by
+    intro s r m n; unfold lieDerivRiemann4
+    exact ((((contDiffOn_sum_fin4 fun c => (hZ_coord c).mul
+      (contDiffOn_pderiv4_of_isOpen hOpenU (hR_sm s r m n) c)).sub
+      (contDiffOn_sum_fin4 fun c => (hR_sm c r m n).mul
+        (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord s) c))).add
+      (contDiffOn_sum_fin4 fun c => (hR_sm s c m n).mul
+        (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord c) r))).add
+      (contDiffOn_sum_fin4 fun c => (hR_sm s r c n).mul
+        (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord c) m))).add
+      (contDiffOn_sum_fin4 fun c => (hR_sm s r m c).mul
+        (contDiffOn_pderiv4_of_isOpen hOpenU (hZ_coord c) n))
+  have hW_sm : ∀ s r m n : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ikModifiedCurvature4 g Z A_aux z s r m n) U := by
+    intro s r m n
+    have hfn : (fun z => ikModifiedCurvature4 g Z A_aux z s r m n) =
+        fun z => lieDerivRiemann4 Z g z s r m n +
+          endomorphAct13_4 (ikDeformB4 g Z A_aux) (riemann4 g) z s r m n := by
+      ext z; exact ikModifiedCurvature4_eq_add_endomorphAct13 g Z A_aux z s r m n
+    rw [hfn]; unfold endomorphAct13_4
+    exact (hlieR_sm s r m n).add
+      ((((contDiffOn_sum_fin4 fun l => (hB_sm s l).mul (hR_sm l r m n)).sub
+        (contDiffOn_sum_fin4 fun l => (hB_sm l r).mul (hR_sm s l m n))).sub
+        (contDiffOn_sum_fin4 fun l => (hB_sm l m).mul (hR_sm s r l n))).sub
+        (contDiffOn_sum_fin4 fun l => (hB_sm l n).mul (hR_sm s r m l)))
+  exact ⟨hB_sm, hcovB_sm, hBdot_sm, hcovBdot_sm, hP_sm, hcovP_sm, hW_sm⟩
+
+private lemma mat4_smul_mul3_apply (s : ℝ) (A B C : Matrix (Fin 4) (Fin 4) ℝ) (i j : Fin 4) :
+    (s • (A * B * C)) i j = s * ∑ c : Fin 4, ∑ d : Fin 4, A i c * B c d * C d j := by
+  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_four]; ring
+
+private lemma contDiffOn_smul_mul3_mat4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Dom : Set E} {s : E → ℝ} {A B C : E → Matrix (Fin 4) (Fin 4) ℝ}
+    (hs : ContDiffOn ℝ (⊤ : ℕ∞) s Dom)
+    (hA : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => A x i j) Dom)
+    (hB : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => B x i j) Dom)
+    (hC : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => C x i j) Dom)
+    (i j : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (s x • (A x * B x * C x)) i j) Dom :=
+  (hs.mul (contDiffOn_sum_fin4 fun c => contDiffOn_sum_fin4 fun d =>
+    ((hA i c).mul (hB c d)).mul (hC d j))).congr fun x _ =>
+      mat4_smul_mul3_apply (s x) (A x) (B x) (C x) i j
+
+private lemma contDiffOn_comp_rq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Dom : Set E} {S : Set (ℝ × Vec3)} {F : ℝ × Vec3 → ℝ} {r : E → ℝ} {q : E → Vec3}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F S)
+    (hr : ContDiffOn ℝ (⊤ : ℕ∞) r Dom) (hq : ContDiffOn ℝ (⊤ : ℕ∞) q Dom)
+    (hmaps : MapsTo (fun x => (r x, q x)) Dom S) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => F (r x, q x)) Dom :=
+  hF.comp (hr.prodMk hq) hmaps
+
+private lemma contDiffOn_qrot_on_dom (b_ext : ℝ) :
+    ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ => rotZ3 p.2.2 (unitSphereProj3 p.2.1))
+      (Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))) := by
+  let Dom := Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))
+  have hqu_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 × ℝ => unitSphereProj3 p.2.1) Dom :=
+    contDiffOn_unitSphereProj3.comp (contDiff_fst.comp contDiff_snd).contDiffOn
+      (fun _ hp => hp.2.1)
+  have hqu_c : ∀ k : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ => unitSphereProj3 p.2.1 k) Dom := fun k =>
+    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) k)).clm_apply hqu_sm
+  have hcos : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 × ℝ => Real.cos p.2.2) Dom :=
+    (Real.contDiff_cos.comp (contDiff_snd.comp contDiff_snd)).contDiffOn
+  have hsin : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 × ℝ => Real.sin p.2.2) Dom :=
+    (Real.contDiff_sin.comp (contDiff_snd.comp contDiff_snd)).contDiffOn
+  refine (((((hcos.mul (hqu_c 0)).sub (hsin.mul (hqu_c 1))).smul contDiffOn_const).add
+    (((hsin.mul (hqu_c 0)).add (hcos.mul (hqu_c 1))).smul contDiffOn_const)).add
+    ((hqu_c 2).smul contDiffOn_const) :
+    ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        (Real.cos p.2.2 * unitSphereProj3 p.2.1 0 -
+          Real.sin p.2.2 * unitSphereProj3 p.2.1 1) • basisVec3 0 +
+        (Real.sin p.2.2 * unitSphereProj3 p.2.1 0 +
+          Real.cos p.2.2 * unitSphereProj3 p.2.1 1) • basisVec3 1 +
+        (unitSphereProj3 p.2.1 2) • basisVec3 2) Dom).congr fun p _ => ?_
+  ext i
+  fin_cases i <;> simp [rotZ3, mkVec3, basisVec3, EuclideanSpace.single]
+
+private lemma contDiffOn_collarE_on_dom
+    {T Z L₀ : VecField4} {Ψ₀ : ℝ → Vec3 → Vec4} {O_reg : Set Vec3}
+    (hS2_O : unitSphere2 ⊆ O_reg)
+    {σ_side Ω_rot r_reg b_ext : ℝ}
+    (hσ : σ_side ^ 2 = 1) (hb_reg : Real.exp b_ext ≤ r_reg)
+    (hM_sm : ∀ μ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 => collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ p.1 p.2 μ a)
+      (Ioo (-r_reg) r_reg ×ˢ O_reg))
+    (μ a : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀
+          (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1) p.2.2 μ a)
+      (Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))) := by
+  let Dom := Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))
+  have hσ_abs : |σ_side| = 1 := sq_eq_one_iff.mp hσ |>.elim
+    (fun h => by rw [h, abs_one]) (fun h => by rw [h, abs_neg, abs_one])
+  have hσ_ne : σ_side ≠ 0 := by intro h0; rw [h0] at hσ; norm_num at hσ
+  have hrMap_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 × ℝ => σ_side * Real.exp p.1) Dom :=
+    (contDiff_const.mul (Real.contDiff_exp.comp contDiff_fst)).contDiffOn
+  have hrInvMap_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ => σ_side⁻¹ * Real.exp (-p.1)) Dom :=
+    (contDiff_const.mul (Real.contDiff_exp.comp contDiff_fst.neg)).contDiffOn
+  have hqrot_sm := contDiffOn_qrot_on_dom b_ext
+  have hrq_maps_reg : MapsTo
+      (fun p : ℝ × Vec3 × ℝ => (σ_side * Real.exp p.1, rotZ3 p.2.2 (unitSphereProj3 p.2.1)))
+      Dom (Ioo (-r_reg) r_reg ×ˢ O_reg) := fun p hp => by
+    refine ⟨abs_lt.mp ?_, hS2_O (rotZ3_mem_unitSphere2 p.2.2 (unitSphereProj3_mem_unitSphere2 hp.2.1))⟩
+    rw [abs_mul, hσ_abs, one_mul, abs_of_pos (Real.exp_pos p.1)]
+    exact lt_of_lt_of_le (Real.exp_lt_exp.mpr hp.1) hb_reg
+  have h1 : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀
+          (σ_side * Real.exp p.1) (rotZ3 p.2.2 (unitSphereProj3 p.2.1)) i j) Dom :=
+    fun i j => contDiffOn_comp_rq (hM_sm i j) hrMap_sm hqrot_sm hrq_maps_reg
+  have h2 : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        scaledBoostMat4 (σ_side * Real.exp p.1)
+          (rotZ3 p.2.2 (unitSphereProj3 p.2.1)) i j) Dom :=
+    fun i j => contDiffOn_comp_rq (contDiff_scaledBoostMat4 i j).contDiffOn
+      hrMap_sm hqrot_sm (fun _ _ => Set.mem_univ _)
+  have h3 : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ => rotZMat4 p.2.2 i j) Dom :=
+    fun i j => ((contDiff_rotZMat4 i j).comp (contDiff_snd.comp contDiff_snd)).contDiffOn
+  refine (contDiffOn_smul_mul3_mat4 hrInvMap_sm h1 h2 h3 μ a).congr fun p hp => ?_
+  have hr_ne : σ_side * Real.exp p.1 ≠ 0 := mul_ne_zero hσ_ne (Real.exp_pos p.1).ne'
+  have hqu_S2 : unitSphereProj3 p.2.1 ∈ unitSphere2 := unitSphereProj3_mem_unitSphere2 hp.2.1
+  have hrInv : (σ_side * Real.exp p.1)⁻¹ = σ_side⁻¹ * Real.exp (-p.1) := by
+    rw [mul_inv, Real.exp_neg]
+  exact (congr_fun (congr_fun (collarPhaseFrame_eq_inv_mul_scaled hr_ne hqu_S2 p.2.2).1 μ) a).trans
+    (congr_fun (congr_fun (congr_arg (· • _) hrInv) μ) a)
+
+private lemma contDiffOn_collarEi_on_dom
+    {T Z L₀ : VecField4} {Ψ₀ : ℝ → Vec3 → Vec4} {O_reg : Set Vec3}
+    (hS2_O : unitSphere2 ⊆ O_reg)
+    {σ_side Ω_rot r_reg b_ext : ℝ}
+    (hσ : σ_side ^ 2 = 1) (hb_reg : Real.exp b_ext ≤ r_reg)
+    (hMinv_sm : ∀ a μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 => (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ p.1 p.2)⁻¹ a μ)
+      (Ioo (-r_reg) r_reg ×ˢ O_reg))
+    (a μ : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀
+          (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1) p.2.2 a μ)
+      (Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))) := by
+  let Dom := Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))
+  have hσ_abs : |σ_side| = 1 := sq_eq_one_iff.mp hσ |>.elim
+    (fun h => by rw [h, abs_one]) (fun h => by rw [h, abs_neg, abs_one])
+  have hσ_ne : σ_side ≠ 0 := by intro h0; rw [h0] at hσ; norm_num at hσ
+  have hrMap_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 × ℝ => σ_side * Real.exp p.1) Dom :=
+    (contDiff_const.mul (Real.contDiff_exp.comp contDiff_fst)).contDiffOn
+  have hrInvMap_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ => σ_side⁻¹ * Real.exp (-p.1)) Dom :=
+    (contDiff_const.mul (Real.contDiff_exp.comp contDiff_fst.neg)).contDiffOn
+  have hqrot_sm := contDiffOn_qrot_on_dom b_ext
+  have hrq_maps_reg : MapsTo
+      (fun p : ℝ × Vec3 × ℝ => (σ_side * Real.exp p.1, rotZ3 p.2.2 (unitSphereProj3 p.2.1)))
+      Dom (Ioo (-r_reg) r_reg ×ˢ O_reg) := fun p hp => by
+    refine ⟨abs_lt.mp ?_, hS2_O (rotZ3_mem_unitSphere2 p.2.2 (unitSphereProj3_mem_unitSphere2 hp.2.1))⟩
+    rw [abs_mul, hσ_abs, one_mul, abs_of_pos (Real.exp_pos p.1)]
+    exact lt_of_lt_of_le (Real.exp_lt_exp.mpr hp.1) hb_reg
+  have h1 : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ => rotZMat4 (-p.2.2) i j) Dom :=
+    fun i j => ((contDiff_rotZMat4 i j).comp (contDiff_snd.comp contDiff_snd).neg).contDiffOn
+  have h2 : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        scaledBoostInvMat4 (σ_side * Real.exp p.1)
+          (rotZ3 p.2.2 (unitSphereProj3 p.2.1)) i j) Dom :=
+    fun i j => contDiffOn_comp_rq (contDiff_scaledBoostInvMat4 i j).contDiffOn
+      hrMap_sm hqrot_sm (fun _ _ => Set.mem_univ _)
+  have h3 : ∀ i j : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀
+          (σ_side * Real.exp p.1) (rotZ3 p.2.2 (unitSphereProj3 p.2.1)))⁻¹ i j) Dom :=
+    fun i j => contDiffOn_comp_rq (hMinv_sm i j) hrMap_sm hqrot_sm hrq_maps_reg
+  refine (contDiffOn_smul_mul3_mat4 hrInvMap_sm h1 h2 h3 a μ).congr fun p hp => ?_
+  have hr_ne : σ_side * Real.exp p.1 ≠ 0 := mul_ne_zero hσ_ne (Real.exp_pos p.1).ne'
+  have hqu_S2 : unitSphereProj3 p.2.1 ∈ unitSphere2 := unitSphereProj3_mem_unitSphere2 hp.2.1
+  have hrInv : (σ_side * Real.exp p.1)⁻¹ = σ_side⁻¹ * Real.exp (-p.1) := by
+    rw [mul_inv, Real.exp_neg]
+  exact (congr_fun (congr_fun (collarPhaseFrame_eq_inv_mul_scaled hr_ne hqu_S2 p.2.2).2 a) μ).trans
+    (congr_fun (congr_fun (congr_arg (· • _) hrInv) a) μ)
+
+lemma contDiffOn_collarPhaseFrame_and_xMap_on_dom
+    {U : Set Vec4}
+    {T Z L₀ : VecField4} {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 O_reg : Set Vec3}
+    (hO_sub : O_reg ⊆ O_S2) (hS2_O : unitSphere2 ⊆ O_reg)
+    {σ_side Ω_rot r₀ r_reg b_ext : ℝ}
+    (hσ : σ_side ^ 2 = 1) (hr_lt : r_reg ≤ r₀) (hb_reg : Real.exp b_ext ≤ r_reg)
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hM_sm : ∀ μ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 => collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ p.1 p.2 μ a)
+      (Ioo (-r_reg) r_reg ×ˢ O_reg))
+    (hMinv_sm : ∀ a μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 => (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ p.1 p.2)⁻¹ a μ)
+      (Ioo (-r_reg) r_reg ×ˢ O_reg)) :
+    let Dom := Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))
+    let xMap : ℝ × Vec3 × ℝ → Vec4 :=
+      fun p => Ψ₀ (σ_side * Real.exp p.1) (rotZ3 p.2.2 (unitSphereProj3 p.2.1))
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 × ℝ => σ_side * Real.exp p.1) Dom ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) xMap Dom ∧
+    MapsTo xMap Dom U ∧
+    (∀ μ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀
+          (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1) p.2.2 μ a) Dom) ∧
+    (∀ a μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀
+          (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1) p.2.2 a μ) Dom) := by
+  intro Dom xMap
+  have hσ_abs : |σ_side| = 1 := sq_eq_one_iff.mp hσ |>.elim
+    (fun h => by rw [h, abs_one]) (fun h => by rw [h, abs_neg, abs_one])
+  have hrMap_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 × ℝ => σ_side * Real.exp p.1) Dom :=
+    (contDiff_const.mul (Real.contDiff_exp.comp contDiff_fst)).contDiffOn
+  have hrq_maps_S2 : MapsTo
+      (fun p : ℝ × Vec3 × ℝ => (σ_side * Real.exp p.1, rotZ3 p.2.2 (unitSphereProj3 p.2.1)))
+      Dom (Ioo (-r₀) r₀ ×ˢ O_S2) := fun p hp => by
+    have habs : |σ_side * Real.exp p.1| < r_reg := by
+      rw [abs_mul, hσ_abs, one_mul, abs_of_pos (Real.exp_pos p.1)]
+      exact lt_of_lt_of_le (Real.exp_lt_exp.mpr hp.1) hb_reg
+    have hr := abs_lt.mp habs
+    exact ⟨⟨by linarith [hr.1], by linarith [hr.2]⟩,
+      hO_sub (hS2_O (rotZ3_mem_unitSphere2 p.2.2 (unitSphereProj3_mem_unitSphere2 hp.2.1)))⟩
+  exact ⟨hrMap_sm,
+    hΨ₀_sm.comp (hrMap_sm.prodMk (contDiffOn_qrot_on_dom b_ext)) hrq_maps_S2,
+    fun p hp => hΨ₀_U _ (hrq_maps_S2 hp).1 _ (hrq_maps_S2 hp).2,
+    contDiffOn_collarE_on_dom hS2_O hσ hb_reg hM_sm,
+    contDiffOn_collarEi_on_dom hS2_O hσ hb_reg hMinv_sm⟩
+
+/-- Joint `C^∞` smoothness of the `256` wave profiles `FW`, `480` transport profiles `FU`, and
+zero-`S¹`-mean property of `FW` on `Iio b_ext ×ˢ (openSphereShell3 ×ˢ univ)` (`0 sorry`). -/
+theorem collarWaveTransportProfiles_smooth_and_zero_mean
+    {U : Set Vec4} (hOpenU : IsOpen U)
+    {g A_aux : Sym2Field4} {T Z L₀ : VecField4}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 O_reg : Set Vec3}
+    (hO_sub : O_reg ⊆ O_S2) (hS2_O : unitSphere2 ⊆ O_reg)
+    {σ_side Ω_rot r₀ r_reg b_ext : ℝ}
+    (hσ : σ_side ^ 2 = 1) (hr_lt : r_reg ≤ r₀) (hb_reg : Real.exp b_ext ≤ r_reg)
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    (hZ : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
+    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hA : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U)
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hM_sm : ∀ μ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 => collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ p.1 p.2 μ a)
+      (Ioo (-r_reg) r_reg ×ˢ O_reg))
+    (hMinv_sm : ∀ a μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 => (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ p.1 p.2)⁻¹ a μ)
+      (Ioo (-r_reg) r_reg ×ˢ O_reg)) :
+    let Dom := Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))
+    (∀ idx : WaveIdx4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx
+          (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1) p.2.2)
+      Dom) ∧
+    (∀ i : Fin 256, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarWaveProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side i p.1 p.2.1 p.2.2)
+      Dom) ∧
+    (∀ j : Fin 480, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarTransportProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side j p.1 p.2.1 p.2.2)
+      Dom) ∧
+    (∀ i : Fin 256, ∀ t < b_ext, ∀ q ∈ openSphereShell3,
+      (∫ ψ in (0 : ℝ)..(2 * Real.pi),
+        collarWaveProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side i t q ψ) = 0) := by
+  intro Dom
+  rcases contDiffOn_ikSystem_on_open hOpenU hg hdet_g hZ hL₀_sm hA with
+    ⟨hB_sm, hcovB_sm, hBdot_sm, hcovBdot_sm, hP_sm, hcovP_sm, hW_sm⟩
+  rcases contDiffOn_collarPhaseFrame_and_xMap_on_dom hO_sub hS2_O hσ hr_lt hb_reg
+      hΨ₀_sm hΨ₀_U hM_sm hMinv_sm with
+    ⟨hrMap_sm, hxMap_sm, hxMap_maps, hE_sm, hEi_sm⟩
+  have hWraw_sm : ∀ idx : WaveIdx4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx
+          (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1) p.2.2) Dom := by
+    intro idx
+    unfold collarWeylRaw4 tensorFrame13
+    refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun ρ =>
+      contDiffOn_sum_fin4 fun μ => contDiffOn_sum_fin4 fun ν => ?_
+    exact (((((hEi_sm idx.1 σ).mul ((hW_sm σ ρ μ ν).comp hxMap_sm hxMap_maps)).mul
+      (hE_sm ρ idx.2.1)).mul (hE_sm μ idx.2.2.1)).mul (hE_sm ν idx.2.2.2)).congr fun _ _ => by
+      simp only [Function.comp_apply]
+  have hFW_raw_sm : ∀ idx : WaveIdx4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        circleFluct
+          (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx
+            (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1)) p.2.2) Dom := by
+    intro idx
+    let S_tq := Iio b_ext ×ˢ openSphereShell3
+    have hOpen_tq : IsOpen S_tq := isOpen_Iio.prod isOpen_openSphereShell3
+    let reord : (ℝ × Vec3) × ℝ → ℝ × Vec3 × ℝ := fun p_α => (p_α.1.1, p_α.1.2, p_α.2)
+    have hreord_sm : ContDiff ℝ (⊤ : ℕ∞) reord :=
+      (contDiff_fst.comp contDiff_fst).prodMk
+        ((contDiff_snd.comp contDiff_fst).prodMk contDiff_snd)
+    have hint_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun p_α : (ℝ × Vec3) × ℝ =>
+          collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx
+            (σ_side * Real.exp p_α.1.1) (unitSphereProj3 p_α.1.2) p_α.2)
+        (S_tq ×ˢ Ioo ((0 : ℝ) - 1) (2 * Real.pi + 1)) :=
+      ((hWraw_sm idx).comp hreord_sm.contDiffOn
+        (fun p_α hp_α => ⟨hp_α.1.1, hp_α.1.2, Set.mem_univ _⟩)).congr fun _ _ => by
+        simp only [Function.comp_apply, reord]
+    have havg_tq : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun pq : ℝ × Vec3 =>
+          circleAvg (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx
+            (σ_side * Real.exp pq.1) (unitSphereProj3 pq.2))) S_tq :=
+      contDiffOn_const (c := (1 / (2 * Real.pi) : ℝ)).mul
+        (contDiffOn_intervalIntegral_r_vec3 hOpen_tq (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
+          hint_sm)
+    let proj12 : ℝ × Vec3 × ℝ → ℝ × Vec3 := fun p => (p.1, p.2.1)
+    have hp12_sm : ContDiff ℝ (⊤ : ℕ∞) proj12 :=
+      contDiff_fst.prodMk (contDiff_fst.comp contDiff_snd)
+    have havg_Dom : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun p : ℝ × Vec3 × ℝ =>
+          circleAvg (collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx
+            (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1))) Dom :=
+      (havg_tq.comp hp12_sm.contDiffOn (fun p hp => ⟨hp.1, hp.2.1⟩)).congr fun _ _ => by
+        simp only [Function.comp_apply, proj12]
+    exact (hWraw_sm idx).sub havg_Dom
+  have hFW_sm : ∀ i : Fin 256, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarWaveProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side i p.1 p.2.1 p.2.2) Dom :=
+    fun i => hFW_raw_sm (waveIdxEquiv.symm i)
+  have hFU_raw_sm : ∀ idx : TransportIdx4, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarTransportRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ idx
+          (σ_side * Real.exp p.1) (unitSphereProj3 p.2.1) p.2.2) Dom := by
+    rintro (⟨A, B⟩ | ⟨C, A, B⟩ | ⟨A, B⟩ | ⟨C, A, B⟩ | ⟨A, B, C⟩ | ⟨F, A, B, C⟩)
+    · dsimp only [collarTransportRaw4, tensorFrame11]
+      refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun b => ?_
+      exact (((hEi_sm A σ).mul ((hB_sm σ b).comp hxMap_sm hxMap_maps)).mul (hE_sm b B)).congr
+        fun _ _ => by simp only [Function.comp_apply]
+    · dsimp only [collarTransportRaw4, tensorFrame12]
+      refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun c => contDiffOn_sum_fin4 fun b => ?_
+      exact ((((hEi_sm A σ).mul ((hcovB_sm c σ b).comp hxMap_sm hxMap_maps)).mul
+        (hE_sm c C)).mul (hE_sm b B)).congr fun _ _ => by
+        simp only [Function.comp_apply]
+    · dsimp only [collarTransportRaw4, tensorFrame11]
+      refine hrMap_sm.mul (contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun b => ?_)
+      exact (((hEi_sm A σ).mul ((hBdot_sm σ b).comp hxMap_sm hxMap_maps)).mul (hE_sm b B)).congr
+        fun _ _ => by simp only [Function.comp_apply]
+    · dsimp only [collarTransportRaw4, tensorFrame12]
+      refine hrMap_sm.mul (contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun c =>
+        contDiffOn_sum_fin4 fun b => ?_)
+      exact ((((hEi_sm A σ).mul ((hcovBdot_sm c σ b).comp hxMap_sm hxMap_maps)).mul
+        (hE_sm c C)).mul (hE_sm b B)).congr fun _ _ => by
+        simp only [Function.comp_apply]
+    · dsimp only [collarTransportRaw4, tensorFrame12]
+      refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun b => contDiffOn_sum_fin4 fun c => ?_
+      exact ((((hEi_sm A σ).mul ((hP_sm σ b c).comp hxMap_sm hxMap_maps)).mul
+        (hE_sm b B)).mul (hE_sm c C)).congr fun _ _ => by
+        simp only [Function.comp_apply]
+    · dsimp only [collarTransportRaw4, tensorFrame13]
+      refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun f =>
+        contDiffOn_sum_fin4 fun b => contDiffOn_sum_fin4 fun c => ?_
+      exact (((((hEi_sm A σ).mul ((hcovP_sm f σ b c).comp hxMap_sm hxMap_maps)).mul
+        (hE_sm f F)).mul (hE_sm b B)).mul (hE_sm c C)).congr fun _ _ => by
+        simp only [Function.comp_apply]
+  have hFU_sm : ∀ j : Fin 480, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun p : ℝ × Vec3 × ℝ =>
+        collarTransportProfile4 g T Z L₀ A_aux Ω_rot Ψ₀ σ_side j p.1 p.2.1 p.2.2) Dom :=
+    fun j => hFU_raw_sm (transportIdxEquiv.symm j)
+  refine ⟨hWraw_sm, hFW_sm, hFU_sm, fun i t ht q hq => ?_⟩
+  have hcont : Continuous (fun ψ : ℝ =>
+      collarWeylRaw4 g T Z L₀ A_aux Ω_rot Ψ₀ (waveIdxEquiv.symm i)
+        (σ_side * Real.exp t) (unitSphereProj3 q) ψ) := by
+    have hmap : Continuous (fun ψ : ℝ => (t, q, ψ)) :=
+      continuous_const.prodMk (continuous_const.prodMk continuous_id)
+    exact ((hWraw_sm (waveIdxEquiv.symm i)).continuousOn.comp_continuous hmap
+      fun ψ => ⟨ht, hq, Set.mem_univ ψ⟩).congr fun _ => by simp only [Function.comp_apply]
+  exact circleFluct_integral_eq_zero hcont
+
+/-- Operator-norm bound `‖fderiv ℝ f z‖ ≤ ∑ α : Fin 4, |pderiv4 α f z|` on `Vec4`. -/
+lemma vec4_opNorm_fderiv_le_sum_pderiv4 {f : Vec4 → ℝ} {z : Vec4} :
+    ‖fderiv ℝ f z‖ ≤ ∑ α : Fin 4, |pderiv4 α f z| := by
+  refine ContinuousLinearMap.opNorm_le_bound _
+    (Finset.sum_nonneg fun α _ => abs_nonneg _) fun v => ?_
+  have hv : v = ∑ α : Fin 4, (v α) • (EuclideanSpace.single α (1 : ℝ) : Vec4) := by
+    ext β
+    simp only [Fin.sum_univ_four]
+    fin_cases β <;> simp [EuclideanSpace.single]
+  have hval : fderiv ℝ f z v = ∑ α : Fin 4, v α * pderiv4 α f z := by
+    conv_lhs => rw [hv]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    rw [map_smul, smul_eq_mul]
+    rfl
+  rw [Real.norm_eq_abs, hval]
+  calc |∑ α : Fin 4, v α * pderiv4 α f z|
+      ≤ ∑ α : Fin 4, |v α * pderiv4 α f z| := Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ α : Fin 4, |v α| * |pderiv4 α f z| :=
+        Finset.sum_congr rfl fun α _ => abs_mul _ _
+    _ ≤ ∑ α : Fin 4, ‖v‖ * |pderiv4 α f z| := by
+        refine Finset.sum_le_sum fun α _ =>
+          mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+        simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v α
+    _ = (∑ α : Fin 4, |pderiv4 α f z|) * ‖v‖ := by
+        rw [← Finset.mul_sum, mul_comm]
+
+/-- Second operator-norm bound `‖fderiv ℝ (fderiv ℝ f) z‖ ≤ ∑ α, ∑ β, |pderiv4 β (pderiv4 α f) z|`
+for any `C²` scalar function `f` on an open neighborhood of `z ∈ U`. -/
+lemma vec4_opNorm_fderiv2_le_sum_pderiv4 {U : Set Vec4} (hOpen : IsOpen U)
+    {f : Vec4 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {z : Vec4} (hz : z ∈ U) :
+    ‖fderiv ℝ (fderiv ℝ f) z‖ ≤
+      ∑ α : Fin 4, ∑ β : Fin 4, |pderiv4 β (pderiv4 α f) z| := by
+  refine ContinuousLinearMap.opNorm_le_bound _
+    (Finset.sum_nonneg fun α _ => Finset.sum_nonneg fun β _ => abs_nonneg _) fun u => ?_
+  rw [mul_comm]
+  refine ContinuousLinearMap.opNorm_le_bound _
+    (mul_nonneg (norm_nonneg u)
+      (Finset.sum_nonneg fun α _ => Finset.sum_nonneg fun β _ => abs_nonneg _)) fun v => ?_
+  have hv : v = ∑ α : Fin 4, (v α) • (EuclideanSpace.single α (1 : ℝ) : Vec4) := by
+    ext β; simp only [Fin.sum_univ_four]; fin_cases β <;> simp [EuclideanSpace.single]
+  have hu : u = ∑ β : Fin 4, (u β) • (EuclideanSpace.single β (1 : ℝ) : Vec4) := by
+    ext γ; simp only [Fin.sum_univ_four]; fin_cases γ <;> simp [EuclideanSpace.single]
+  have hf_nhds : ContDiffAt ℝ (⊤ : ℕ∞) f z := hf.contDiffAt (hOpen.mem_nhds hz)
+  have hdfd : DifferentiableAt ℝ (fderiv ℝ f) z :=
+    (hf_nhds.fderiv_right (m := 2) (by simp)).differentiableAt (by simp)
+  have happly_v : ∀ α : Fin 4,
+      (fderiv ℝ (fderiv ℝ f) z u) (EuclideanSpace.single α (1 : ℝ)) =
+        fderiv ℝ (pderiv4 α f) z u := by
+    intro α
+    let evα : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ :=
+      ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single α (1 : ℝ))
+    have hcomp : pderiv4 α f = evα ∘ fderiv ℝ f := rfl
+    rw [hcomp, fderiv_comp z evα.differentiableAt hdfd]
+    simp [evα, ContinuousLinearMap.fderiv]
+  have hval : (fderiv ℝ (fderiv ℝ f) z u) v =
+      ∑ α : Fin 4, v α * ∑ β : Fin 4, u β * pderiv4 β (pderiv4 α f) z := by
+    conv_lhs => rw [hv]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    rw [map_smul, smul_eq_mul, happly_v α]
+    congr 1
+    conv_lhs => rw [hu]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun β _ => ?_
+    rw [map_smul, smul_eq_mul]
+    rfl
+  rw [Real.norm_eq_abs, hval]
+  calc |∑ α : Fin 4, v α * ∑ β : Fin 4, u β * pderiv4 β (pderiv4 α f) z|
+      ≤ ∑ α : Fin 4, |v α| * |∑ β : Fin 4, u β * pderiv4 β (pderiv4 α f) z| := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun α _ => ?_)
+        rw [abs_mul]
+    _ ≤ ∑ α : Fin 4, ‖v‖ * (∑ β : Fin 4, ‖u‖ * |pderiv4 β (pderiv4 α f) z|) := by
+        refine Finset.sum_le_sum fun α _ => ?_
+        have hv_le : |v α| ≤ ‖v‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v α
+        have hsum_u : |∑ β : Fin 4, u β * pderiv4 β (pderiv4 α f) z| ≤
+            ∑ β : Fin 4, ‖u‖ * |pderiv4 β (pderiv4 α f) z| := by
+          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun β _ => ?_)
+          rw [abs_mul]
+          refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+          simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u β
+        exact mul_le_mul hv_le hsum_u (abs_nonneg _) (norm_nonneg v)
+    _ = ‖u‖ * (∑ α : Fin 4, ∑ β : Fin 4, |pderiv4 β (pderiv4 α f) z|) * ‖v‖ := by
+        simp_rw [← Finset.mul_sum]; ring
+
+/-- General `C²` product-composition operator-norm bound for `x ↦ A x * f (X x)`. -/
+lemma c2_mul_comp_opNorm_bounds
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {V : Set E} {U : Set Vec4} (hOpenV : IsOpen V) (hOpenU : IsOpen U)
+    {A : E → ℝ} {f : Vec4 → ℝ} {X : E → Vec4}
+    (hA : ContDiffOn ℝ (⊤ : ℕ∞) A V)
+    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U)
+    (hX : ContDiffOn ℝ (⊤ : ℕ∞) X V)
+    (hMaps : MapsTo X V U)
+    {x : E} (hx : x ∈ V) :
+    |A x * f (X x)| ≤ |A x| * |f (X x)| ∧
+    ‖fderiv ℝ (fun y => A y * f (X y)) x‖ ≤
+      ‖fderiv ℝ A x‖ * |f (X x)| + |A x| * ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖ ∧
+    ‖fderiv ℝ (fderiv ℝ (fun y => A y * f (X y))) x‖ ≤
+      ‖fderiv ℝ (fderiv ℝ A) x‖ * |f (X x)| +
+      2 * ‖fderiv ℝ A x‖ * (‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖) +
+      |A x| * (‖fderiv ℝ (fderiv ℝ f) (X x)‖ * ‖fderiv ℝ X x‖ ^ 2 +
+        ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ (fderiv ℝ X) x‖) := by
+  have hxU : X x ∈ U := hMaps hx
+  have hA_at : ContDiffAt ℝ (⊤ : ℕ∞) A x := hA.contDiffAt (hOpenV.mem_nhds hx)
+  have hX_at : ContDiffAt ℝ (⊤ : ℕ∞) X x := hX.contDiffAt (hOpenV.mem_nhds hx)
+  have hf_at : ContDiffAt ℝ (⊤ : ℕ∞) f (X x) := hf.contDiffAt (hOpenU.mem_nhds hxU)
+  let g : E → ℝ := f ∘ X
+  have hg_on : ContDiffOn ℝ (⊤ : ℕ∞) g V := hf.comp hX hMaps
+  have hg_at : ContDiffAt ℝ (⊤ : ℕ∞) g x := hg_on.contDiffAt (hOpenV.mem_nhds hx)
+  have hAd : DifferentiableAt ℝ A x := hA_at.differentiableAt (by simp)
+  have hXd : DifferentiableAt ℝ X x := hX_at.differentiableAt (by simp)
+  have hfd : DifferentiableAt ℝ f (X x) := hf_at.differentiableAt (by simp)
+  have hgd : DifferentiableAt ℝ g x := hg_at.differentiableAt (by simp)
+  have hdA_d : DifferentiableAt ℝ (fderiv ℝ A) x :=
+    (hA_at.fderiv_right (m := 2) (by simp)).differentiableAt (by simp)
+  have hdX_d : DifferentiableAt ℝ (fderiv ℝ X) x :=
+    (hX_at.fderiv_right (m := 2) (by simp)).differentiableAt (by simp)
+  have hdf_d : DifferentiableAt ℝ (fderiv ℝ f) (X x) :=
+    (hf_at.fderiv_right (m := 2) (by simp)).differentiableAt (by simp)
+  have hdg_d : DifferentiableAt ℝ (fderiv ℝ g) x :=
+    (hg_at.fderiv_right (m := 2) (by simp)).differentiableAt (by simp)
+  have hfg_eq : fderiv ℝ g x = (fderiv ℝ f (X x)).comp (fderiv ℝ X x) :=
+    fderiv_comp x hfd hXd
+  have hfg_norm : ‖fderiv ℝ g x‖ ≤ ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖ := by
+    rw [hfg_eq]; exact ContinuousLinearMap.opNorm_comp_le _ _
+  have hprod1 : fderiv ℝ (fun y => A y * g y) x =
+      A x • fderiv ℝ g x + g x • fderiv ℝ A x := by
+    change fderiv ℝ (A * g) x = _
+    rw [fderiv_mul hAd hgd, add_comm]
+  have h1 : ‖fderiv ℝ (fun y => A y * g y) x‖ ≤
+      ‖fderiv ℝ A x‖ * |f (X x)| + |A x| * ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖ := by
+    rw [hprod1]
+    calc ‖A x • fderiv ℝ g x + g x • fderiv ℝ A x‖
+        ≤ ‖A x • fderiv ℝ g x‖ + ‖g x • fderiv ℝ A x‖ := norm_add_le _ _
+      _ = |A x| * ‖fderiv ℝ g x‖ + |f (X x)| * ‖fderiv ℝ A x‖ := by
+          simp [g, norm_smul, Real.norm_eq_abs]
+      _ ≤ |A x| * (‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖) + |f (X x)| * ‖fderiv ℝ A x‖ :=
+          add_le_add (mul_le_mul_of_nonneg_left hfg_norm (abs_nonneg _)) le_rfl
+      _ = ‖fderiv ℝ A x‖ * |f (X x)| + |A x| * ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖ := by ring
+  -- Second derivative bound
+  have hprod1_ev : (fun y => fderiv ℝ (fun z => A z * g z) y) =ᶠ[nhds x]
+      fun y => A y • fderiv ℝ g y + g y • fderiv ℝ A y := by
+    filter_upwards [hOpenV.mem_nhds hx] with y hy
+    have hAy := (hA.contDiffAt (hOpenV.mem_nhds hy)).differentiableAt (by simp)
+    have hgy := (hg_on.contDiffAt (hOpenV.mem_nhds hy)).differentiableAt (by simp)
+    change fderiv ℝ (A * g) y = _
+    rw [fderiv_mul hAy hgy, add_comm]
+  have hfg_ev : fderiv ℝ g =ᶠ[nhds x]
+      fun y => (fderiv ℝ f (X y)).comp (fderiv ℝ X y) := by
+    filter_upwards [hOpenV.mem_nhds hx] with y hy
+    have hXy := (hX.contDiffAt (hOpenV.mem_nhds hy)).differentiableAt (by simp)
+    have hfy := (hf.contDiffAt (hOpenU.mem_nhds (hMaps hy))).differentiableAt (by simp)
+    exact fderiv_comp y hfy hXy
+  have hd2g_bound : ‖fderiv ℝ (fderiv ℝ g) x‖ ≤
+      ‖fderiv ℝ (fderiv ℝ f) (X x)‖ * ‖fderiv ℝ X x‖ ^ 2 +
+      ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ (fderiv ℝ X) x‖ := by
+    rw [hfg_ev.fderiv_eq]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => ?_
+    have hdfX_u : HasFDerivAt (fun y => fderiv ℝ f (X y))
+        ((fderiv ℝ (fderiv ℝ f) (X x)).comp (fderiv ℝ X x)) x :=
+      hdf_d.hasFDerivAt.comp x hXd.hasFDerivAt
+    have hbil_eq := hdfX_u.clm_comp hdX_d.hasFDerivAt
+    rw [hbil_eq.fderiv]
+    change ‖(fderiv ℝ f (X x)).comp (fderiv ℝ (fderiv ℝ X) x u) +
+        (fderiv ℝ (fderiv ℝ f) (X x) (fderiv ℝ X x u)).comp (fderiv ℝ X x)‖ ≤ _
+    calc ‖(fderiv ℝ f (X x)).comp (fderiv ℝ (fderiv ℝ X) x u) +
+            (fderiv ℝ (fderiv ℝ f) (X x) (fderiv ℝ X x u)).comp (fderiv ℝ X x)‖
+        ≤ ‖(fderiv ℝ f (X x)).comp (fderiv ℝ (fderiv ℝ X) x u)‖ +
+            ‖(fderiv ℝ (fderiv ℝ f) (X x) (fderiv ℝ X x u)).comp (fderiv ℝ X x)‖ :=
+          norm_add_le _ _
+      _ ≤ ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ (fderiv ℝ X) x u‖ +
+            ‖fderiv ℝ (fderiv ℝ f) (X x) (fderiv ℝ X x u)‖ * ‖fderiv ℝ X x‖ :=
+          add_le_add (ContinuousLinearMap.opNorm_comp_le _ _)
+            (ContinuousLinearMap.opNorm_comp_le _ _)
+      _ ≤ ‖fderiv ℝ f (X x)‖ * (‖fderiv ℝ (fderiv ℝ X) x‖ * ‖u‖) +
+            (‖fderiv ℝ (fderiv ℝ f) (X x)‖ * (‖fderiv ℝ X x‖ * ‖u‖)) * ‖fderiv ℝ X x‖ := by
+          refine add_le_add
+            (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ u) (norm_nonneg _))
+            (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+          exact (ContinuousLinearMap.le_opNorm _ _).trans
+            (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ u) (norm_nonneg _))
+      _ = (‖fderiv ℝ (fderiv ℝ f) (X x)‖ * ‖fderiv ℝ X x‖ ^ 2 +
+            ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ (fderiv ℝ X) x‖) * ‖u‖ := by ring
+  have h2 : ‖fderiv ℝ (fderiv ℝ (fun y => A y * g y)) x‖ ≤
+      ‖fderiv ℝ (fderiv ℝ A) x‖ * |f (X x)| +
+      2 * ‖fderiv ℝ A x‖ * (‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖) +
+      |A x| * (‖fderiv ℝ (fderiv ℝ f) (X x)‖ * ‖fderiv ℝ X x‖ ^ 2 +
+        ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ (fderiv ℝ X) x‖) := by
+    rw [hprod1_ev.fderiv_eq]
+    have hsm1 := hAd.hasFDerivAt.smul hdg_d.hasFDerivAt
+    have hsm2 := hgd.hasFDerivAt.smul hdA_d.hasFDerivAt
+    have hsm12 : HasFDerivAt (fun y => A y • fderiv ℝ g y + g y • fderiv ℝ A y) _ x :=
+      hsm1.add hsm2
+    rw [hsm12.fderiv]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => ?_
+    simp only [_root_.add_apply, ContinuousLinearMap.smulRight_apply]
+    calc ‖(A x • fderiv ℝ (fderiv ℝ g) x u + fderiv ℝ A x u • fderiv ℝ g x) +
+            (g x • fderiv ℝ (fderiv ℝ A) x u + fderiv ℝ g x u • fderiv ℝ A x)‖
+        ≤ (‖A x • fderiv ℝ (fderiv ℝ g) x u‖ + ‖fderiv ℝ A x u • fderiv ℝ g x‖) +
+            (‖g x • fderiv ℝ (fderiv ℝ A) x u‖ + ‖fderiv ℝ g x u • fderiv ℝ A x‖) :=
+          (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) (norm_add_le _ _))
+      _ = |A x| * ‖fderiv ℝ (fderiv ℝ g) x u‖ + |fderiv ℝ A x u| * ‖fderiv ℝ g x‖ +
+            (|f (X x)| * ‖fderiv ℝ (fderiv ℝ A) x u‖ + |fderiv ℝ g x u| * ‖fderiv ℝ A x‖) := by
+          simp [g, norm_smul, Real.norm_eq_abs]
+      _ ≤ |A x| * (‖fderiv ℝ (fderiv ℝ g) x‖ * ‖u‖) +
+            (‖fderiv ℝ A x‖ * ‖u‖) * ‖fderiv ℝ g x‖ +
+            (|f (X x)| * (‖fderiv ℝ (fderiv ℝ A) x‖ * ‖u‖) +
+              (‖fderiv ℝ g x‖ * ‖u‖) * ‖fderiv ℝ A x‖) := by
+          have ha_u : |fderiv ℝ A x u| ≤ ‖fderiv ℝ A x‖ * ‖u‖ := by
+            simpa [Real.norm_eq_abs] using ContinuousLinearMap.le_opNorm (fderiv ℝ A x) u
+          have hg_u : |fderiv ℝ g x u| ≤ ‖fderiv ℝ g x‖ * ‖u‖ := by
+            simpa [Real.norm_eq_abs] using ContinuousLinearMap.le_opNorm (fderiv ℝ g x) u
+          refine add_le_add
+            (add_le_add
+              (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ u) (abs_nonneg _))
+              (mul_le_mul_of_nonneg_right ha_u (norm_nonneg _)))
+            (add_le_add
+              (mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ u) (abs_nonneg _))
+              (mul_le_mul_of_nonneg_right hg_u (norm_nonneg _)))
+      _ = (|A x| * ‖fderiv ℝ (fderiv ℝ g) x‖ +
+            2 * ‖fderiv ℝ A x‖ * ‖fderiv ℝ g x‖ +
+            ‖fderiv ℝ (fderiv ℝ A) x‖ * |f (X x)|) * ‖u‖ := by ring
+      _ ≤ (‖fderiv ℝ (fderiv ℝ A) x‖ * |f (X x)| +
+            2 * ‖fderiv ℝ A x‖ * (‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ X x‖) +
+            |A x| * (‖fderiv ℝ (fderiv ℝ f) (X x)‖ * ‖fderiv ℝ X x‖ ^ 2 +
+              ‖fderiv ℝ f (X x)‖ * ‖fderiv ℝ (fderiv ℝ X) x‖)) * ‖u‖ := by
+          refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg u)
+          have hm1 := mul_le_mul_of_nonneg_left hd2g_bound (abs_nonneg (A x))
+          have hm2 := mul_le_mul_of_nonneg_left hfg_norm (by positivity : 0 ≤ 2 * ‖fderiv ℝ A x‖)
+          linarith
+  exact ⟨by rw [abs_mul], h1, h2⟩
+
+private lemma uniform_fintype_jet_flatness_on_sphere
+    {ι : Type*} [Fintype ι]
+    {U H : Set Vec4} (hOpen : IsOpen U)
+    {L₀ : VecField4} {Γ_DL : Vec4 → ℝ} {F : ι → Vec4 → ℝ}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3}
+    {a₀ r₀ r_max : ℝ} (ha₀ : 0 < a₀) (hr_max_nn : 0 ≤ r_max) (hr_max_lt : r_max < r₀)
+    (hS2_O : unitSphere2 ⊆ O_S2)
+    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hF_sm : ∀ a : ι, ContDiffOn ℝ (⊤ : ℕ∞) (F a) U)
+    (hΨ₀_cont : ContinuousOn (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_H : ∀ q ∈ unitSphere2, Ψ₀ 0 q ∈ H)
+    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ unitSphere2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
+    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
+    (hjets : ∀ a : ι, ∀ m : ℕ, ∀ x ∈ H, iterLieScalar4 m L₀ (F a) x = 0)
+    (N : ℕ) :
+    ∃ C_N : ℝ, 0 ≤ C_N ∧
+      ∀ (a : ι), ∀ r ∈ Icc (-r_max) r_max, ∀ q ∈ unitSphere2,
+        |F a (Ψ₀ r q)| ≤ C_N * |r| ^ N := by
+  have hex : ∀ a : ι, ∃ c : ℝ, 0 ≤ c ∧
+      ∀ r ∈ Icc (-r_max) r_max, ∀ q ∈ unitSphere2, |F a (Ψ₀ r q)| ≤ c * |r| ^ N :=
+    fun a => uniform_collar_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (hF_sm a) hΨ₀_cont hΨ₀_U hΨ₀_H hΨ₀_deriv hΓ_bds (hjets a) N
+  choose c hc_nn hc_bd using hex
+  refine ⟨∑ a : ι, c a, Finset.sum_nonneg fun a _ => hc_nn a, fun a r hr q hq => ?_⟩
+  exact (hc_bd a r hr q hq).trans
+    (mul_le_mul_of_nonneg_right
+      (Finset.single_le_sum (fun b _ => hc_nn b) (Finset.mem_univ a))
+      (pow_nonneg (abs_nonneg r) N))
+
+/-- Simultaneous all-order `O(|r|^N)` horizon decay across `[-r_max, r_max] × unitSphere2` for
+`B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK, ∂W_IK, ∂²W_IK` (`0 sorry`). -/
+theorem ikSystem_all_order_sphere_flatness
+    {U H : Set Vec4} (hOpen : IsOpen U)
+    {g A_aux : Sym2Field4} {Z L₀ : VecField4} {r_aff Γ_DL : Vec4 → ℝ}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3}
+    {a₀ r₀ r_max : ℝ} (ha₀ : 0 < a₀) (hr_max_nn : 0 ≤ r_max) (hr_max_lt : r_max < r₀)
+    (hS2_O : unitSphere2 ⊆ O_S2)
+    (hH_ra : H = {z ∈ U | r_aff z = 0})
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm)
+    (hdet : ∀ z ∈ U, (g z).det ≠ 0)
+    (hZ : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
+    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hA : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U)
+    (hra_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_aff U)
+    (hL₀_cal : ∀ x ∈ H, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ r_aff x = 1)
+    (hA_H : ∀ x ∈ H, ∀ ν τ : Fin 4, A_aux x ν τ = 0)
+    (hA_ode : ∀ z ∈ U, ∀ ν τ : Fin 4,
+      ∑ μ : Fin 4, L₀ z μ * covDerivSym2_4 g A_aux z μ ν τ =
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z τ μ * lieDerivMetric4 Z g z ν μ) -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z ν μ * lieDerivMetric4 Z g z τ μ))
+    (hjets : ∀ m : ℕ, ∀ x ∈ H, ∀ μ ν : Fin 4,
+      iterLieScalar4 m L₀ (fun z => lieDerivMetric4 Z g z μ ν) x = 0)
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_H : ∀ q ∈ O_S2, Ψ₀ 0 q ∈ H)
+    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
+    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
+    (N : ℕ) :
+    ∃ C_N : ℝ, 0 ≤ C_N ∧
+      ∀ r ∈ Icc (-r_max) r_max, ∀ q ∈ unitSphere2,
+        let x := Ψ₀ r q
+        (∀ σ b : Fin 4, |ikDeformB4 g Z A_aux x σ b| ≤ C_N * |r| ^ N) ∧
+        (∀ c σ b : Fin 4, |covDeriv11_4 g (ikDeformB4 g Z A_aux) x c σ b| ≤ C_N * |r| ^ N) ∧
+        (∀ σ b : Fin 4, |ikDeformBdot4 g Z L₀ A_aux x σ b| ≤ C_N * |r| ^ N) ∧
+        (∀ c σ b : Fin 4, |covDeriv11_4 g (ikDeformBdot4 g Z L₀ A_aux) x c σ b| ≤ C_N * |r| ^ N) ∧
+        (∀ σ b α : Fin 4, |ikCurlP4 g Z A_aux x σ b α| ≤ C_N * |r| ^ N) ∧
+        (∀ f σ b α : Fin 4, |covDeriv12_4 g (ikCurlP4 g Z A_aux) x f σ b α| ≤ C_N * |r| ^ N) ∧
+        (∀ σ ρ μ ν : Fin 4, |ikModifiedCurvature4 g Z A_aux x σ ρ μ ν| ≤ C_N * |r| ^ N) ∧
+        (∀ α σ ρ μ ν : Fin 4,
+          |pderiv4 α (fun z => ikModifiedCurvature4 g Z A_aux z σ ρ μ ν) x| ≤ C_N * |r| ^ N) ∧
+        (∀ β α σ ρ μ ν : Fin 4,
+          |pderiv4 β (pderiv4 α (fun z => ikModifiedCurvature4 g Z A_aux z σ ρ μ ν)) x| ≤
+            C_N * |r| ^ N) := by
+  rcases contDiffOn_ikSystem_on_open hOpen hg hdet hZ hL₀_sm hA with
+    ⟨hB_sm, hcovB_sm, hBdot_sm, hcovBdot_sm, hP_sm, hcovP_sm, hW_sm⟩
+  rcases all_transverse_jets_ikSystem_of_metric_jets hOpen hH_ra hg hZ hL₀_sm hA hra_sm
+      hSymm hdet hL₀_cal hA_H hA_ode hjets with
+    ⟨_, hB_j, hcovB_j, hBdot_j, hcovBdot_j, hP_j, hcovP_j, hW_j, hpW_j⟩
+  have hpW_sm : ∀ α σ ρ μ ν : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 α (fun z => ikModifiedCurvature4 g Z A_aux z σ ρ μ ν)) U :=
+    fun α σ ρ μ ν => contDiffOn_pderiv4_of_isOpen hOpen (hW_sm σ ρ μ ν) α
+  have hp2W_sm : ∀ β α σ ρ μ ν : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞)
+        (pderiv4 β (pderiv4 α (fun z => ikModifiedCurvature4 g Z A_aux z σ ρ μ ν))) U :=
+    fun β α σ ρ μ ν => contDiffOn_pderiv4_of_isOpen hOpen (hpW_sm α σ ρ μ ν) β
+  have hp2W_j : ∀ β α σ ρ μ ν : Fin 4, ∀ m : ℕ, ∀ x ∈ H,
+      iterLieScalar4 m L₀
+        (pderiv4 β (pderiv4 α (fun z => ikModifiedCurvature4 g Z A_aux z σ ρ μ ν))) x = 0 :=
+    fun β α σ ρ μ ν m x hxH =>
+      all_transverse_jets_pderiv4_eq_zero hOpen hH_ra hL₀_sm hra_sm hL₀_cal
+        (hpW_sm α σ ρ μ ν) (fun k y hyH => hpW_j k y hyH α σ ρ μ ν) m β x hxH
+  have hΨ_c := hΨ₀_sm.continuousOn
+  have hΨ_H' : ∀ q ∈ unitSphere2, Ψ₀ 0 q ∈ H := fun q hq => hΨ₀_H q (hS2_O hq)
+  have hΨ_d' : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ unitSphere2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r :=
+    fun r hr q hq => hΨ₀_deriv r hr q (hS2_O hq)
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : Fin 4 × Fin 4 => hB_sm p.1 p.2) hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hB_j m x hx p.1 p.2) N with ⟨C1, hC1, hB1⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : Fin 4 × Fin 4 × Fin 4 => hcovB_sm p.1 p.2.1 p.2.2) hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hcovB_j m x hx p.1 p.2.1 p.2.2) N with ⟨C2, hC2, hB2⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : Fin 4 × Fin 4 => hBdot_sm p.1 p.2) hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hBdot_j m x hx p.1 p.2) N with ⟨C3, hC3, hB3⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : Fin 4 × Fin 4 × Fin 4 => hcovBdot_sm p.1 p.2.1 p.2.2) hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hcovBdot_j m x hx p.1 p.2.1 p.2.2) N with ⟨C4, hC4, hB4⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : Fin 4 × Fin 4 × Fin 4 => hP_sm p.1 p.2.1 p.2.2) hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hP_j m x hx p.1 p.2.1 p.2.2) N with ⟨C5, hC5, hB5⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : WaveIdx4 => hcovP_sm p.1 p.2.1 p.2.2.1 p.2.2.2) hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hcovP_j m x hx p.1 p.2.1 p.2.2.1 p.2.2.2) N with ⟨C6, hC6, hB6⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : WaveIdx4 => hW_sm p.1 p.2.1 p.2.2.1 p.2.2.2) hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hW_j m x hx p.1 p.2.1 p.2.2.1 p.2.2.2) N with ⟨C7, hC7, hB7⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : Fin 4 × WaveIdx4 => hpW_sm p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
+      hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hpW_j m x hx p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2) N with ⟨C8, hC8, hB8⟩
+  rcases uniform_fintype_jet_flatness_on_sphere hOpen ha₀ hr_max_nn hr_max_lt hS2_O hL₀_sm
+      (fun p : Fin 4 × Fin 4 × WaveIdx4 =>
+        hp2W_sm p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2)
+      hΨ_c hΨ₀_U hΨ_H' hΨ_d' hΓ_bds
+      (fun p m x hx => hp2W_j p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2 m x hx) N
+    with ⟨C9, hC9, hB9⟩
+  let C_tot := C1 + C2 + C3 + C4 + C5 + C6 + C7 + C8 + C9
+  have hCtot : 0 ≤ C_tot := by dsimp [C_tot]; positivity
+  refine ⟨C_tot, hCtot, fun r hr q hq => ?_⟩
+  have hpow : 0 ≤ |r| ^ N := pow_nonneg (abs_nonneg r) N
+  have hle : ∀ {c : ℝ}, c ≤ C_tot → c * |r| ^ N ≤ C_tot * |r| ^ N :=
+    fun hc => mul_le_mul_of_nonneg_right hc hpow
+  refine ⟨fun σ b => (hB1 (σ, b) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun c σ b => (hB2 (c, σ, b) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun σ b => (hB3 (σ, b) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun c σ b => (hB4 (c, σ, b) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun σ b α => (hB5 (σ, b, α) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun f σ b α => (hB6 (f, σ, b, α) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun σ ρ μ ν => (hB7 (σ, ρ, μ, ν) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun α σ ρ μ ν => (hB8 (α, σ, ρ, μ, ν) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
+    fun β α σ ρ μ ν =>
+      (hB9 (β, α, σ, ρ, μ, ν) r hr q hq).trans (hle (by dsimp [C_tot]; linarith))⟩
+
 end TruthMines.RotatingDegenerateHawkingRigidity
