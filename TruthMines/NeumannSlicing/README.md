@@ -1,12 +1,14 @@
 # Universal Neumann counting bound by slicing
 
-For every bounded measurable set `Ω ⊂ R^d`, `d ≥ 2`, and every energy `Λ > 0`, the
-Neumann counting function below `Λ` is at least
+Pólya's Neumann conjecture concerns nonempty bounded open sets `Ω ⊂ R^d` with discrete
+Neumann spectrum. It says that for every `Λ > 0` the number of eigenvalues below `Λ`, with
+multiplicity, is at least the Weyl term `ω_d |Ω| (√Λ / 2π)^d`, where `ω_d` is the volume of
+the unit ball. This package proves, for all `d ≥ 2`, the lower bound
 
 `4 ω_{d-1} / ((d+1) ω_d)`
 
-times the Weyl term `ω_d |Ω| (√Λ / 2π)^d`, where `ω_d` is the volume of the unit ball.
-Pólya's Neumann conjecture asks for the fraction one.
+times the Weyl term. The count is variational, so the theorem makes sense and is proved for
+every bounded measurable set. It gives eigenvalues when the spectrum is discrete.
 
 | `d` | here | Kröger, `2/(d+2)` |
 | :-- | :-- | :-- |
@@ -20,16 +22,19 @@ The fraction exceeds Kröger's in every dimension (`kroger_lt_slicingFraction`).
 like `1.6/√d`. The bound `1/4` of `NeumannCount.neumann_quarter` holds for all sets of
 finite volume and is larger from dimension 40 on.
 
-In the plane, with `0 = μ_0 ≤ μ_1 ≤ …`, the bound reads `μ_k |Ω| ≤ (3π²/2) k`, that is
-`14.81 k`. Kröger gives `8πk = 25.14 k` and the conjecture is `4πk = 12.57 k`.
+For a bounded open planar set with discrete Neumann spectrum `0 = μ_0 ≤ μ_1 ≤ …`, the
+min-max principle turns the bound into `μ_k |Ω| ≤ (3π²/2) k`, that is `14.81 k`. Kröger
+gives `8πk = 25.14 k` and the conjecture is `4πk = 12.57 k`. This last translation is not a
+separate Lean theorem.
 
 ## Statement
 
 `neumann_slicing` (all `d ≥ 2`) and `neumann_planar` conclude `ManyBelow Ω Λ k`: there are
 `k+1` smooth functions such that every nonzero combination has positive mass on `Ω` and
-Dirichlet energy strictly below `Λ` times its mass. For a domain with discrete Neumann
-spectrum this is the usual count with multiplicity. No boundary regularity, compact
-embedding or spectral input is assumed.
+Dirichlet energy strictly below `Λ` times its mass. For an open set with discrete Neumann
+spectrum this says that at least `k+1` eigenvalues lie below `Λ`. Without discreteness it
+does not provide eigenvalues. No boundary regularity, compact embedding or spectral input
+is assumed.
 
 ## Proof
 
@@ -49,6 +54,15 @@ Take `Λ = 1` and write points as `(x, y)` with `x` the first coordinate.
    copies of `Ω` makes it negligible (`Copies`, `Counting`).
 4. The lattice sum tends to the integral of `1 - |q|²` over the unit ball of dimension
    `d-1`, which gives the constant (`Lattice`).
+
+## Nearby results
+
+- Kröger's bound is still the one quoted for individual eigenvalues of arbitrary domains by
+  Ji, [arXiv:2612.21744](https://arxiv.org/abs/2612.21744), who proves the sharp bound on an
+  initial range of indices for `d ≥ 6`.
+- Tang and Wang, [arXiv:2612.14211](https://arxiv.org/abs/2612.14211), prove the full
+  conjecture for simply connected planar Lipschitz domains. Balls, annuli and other special
+  classes are also settled.
 
 ## Sources
 

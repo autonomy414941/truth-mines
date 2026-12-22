@@ -10,7 +10,8 @@ For every bounded measurable set in dimension `d ≥ 2` and every positive energ
 variational Neumann count is at least `4 ω_{d-1} / ((d+1) ω_d)` times the Weyl term, where
 `ω_d` is the volume of the unit ball. In the plane the fraction is `8/(3π) = 0.848…`, in
 dimension three it is `3/4`. Kröger's bound (J. Funct. Anal. 106 (1992), 353–357) gives
-`2/(d+2)`. Pólya conjectured the fraction one.
+`2/(d+2)`. For bounded open sets with discrete Neumann spectrum Pólya conjectured the
+fraction one.
 -/
 
 open MeasureTheory Finset Module Filter Topology
@@ -22,7 +23,7 @@ namespace TruthMines.NeumannSlicing
 open NeumannCount
 
 /-- There are `k+1` smooth functions on `Ω` such that every nonzero combination has
-positive mass and Dirichlet energy strictly below `Λ` times its mass. For a domain with
+positive mass and Dirichlet energy strictly below `Λ` times its mass. For an open set with
 discrete Neumann spectrum this says that at least `k+1` eigenvalues, with multiplicity,
 lie strictly below `Λ`. -/
 def ManyBelow {d : ℕ} (Ω : Set (Space d)) (Λ : ℝ) (k : ℕ) : Prop :=

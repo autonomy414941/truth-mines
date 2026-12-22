@@ -81,7 +81,6 @@ private lemma ball_ratio : ∀ n : ℕ, ballMass (n+1) 1 ≤ 2 * ballMass n 1
     have h : 2 * π / (((n+1 : ℕ):ℝ) + 2) ≤ 2 * π / ((n:ℝ) + 2) := by
       have := Real.pi_pos
       gcongr
-      push_cast
       linarith
     have h0 : 0 ≤ 2 * π / (((n+1 : ℕ):ℝ) + 2) := by have := Real.pi_pos; positivity
     calc _ ≤ 2 * ballMass n 1 * (2 * π / ((n:ℝ) + 2)) :=
@@ -98,8 +97,8 @@ theorem kroger_lt_slicingFraction {d : ℕ} (hd : 1 ≤ d) : 2 / ((d:ℝ) + 2) <
   have hn : (0:ℝ) ≤ n := Nat.cast_nonneg n
   nlinarith [mul_nonneg hn hb.le, mul_le_mul_of_nonneg_left h (show (0:ℝ) ≤ n + 1 + 2 by positivity)]
 
-/-- Planar form. Eigenvalues `0 = μ₀ ≤ μ₁ ≤ …` of a bounded domain with discrete Neumann
-spectrum satisfy `μ_k |Ω| ≤ (3π²/2) k`. Kröger's bound is `8πk`, and `4πk` is conjectured. -/
+/-- Planar form. By min-max, the eigenvalues `0 = μ₀ ≤ μ₁ ≤ …` of a bounded open set with
+discrete Neumann spectrum satisfy `μ_k |Ω| ≤ (3π²/2) k`. Kröger's bound is `8πk`, and `4πk` is conjectured. -/
 theorem neumann_planar {k : ℕ} {Ω : Set (Space 2)} (hm : MeasurableSet Ω)
     (hΩ : Bornology.IsBounded Ω) {Λ : ℝ} (hΛ : 0 < Λ)
     (hk : (3 * π^2 / 2) * k < Λ * volume.real Ω) : ManyBelow Ω Λ k := by
