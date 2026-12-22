@@ -44,11 +44,6 @@ def localizedSelfTensor (t : T) [IsLocalization.Away t U]
       exists_of_eq := fun h => ⟨1, by simpa using h⟩ }
   exact (IsLocalizedModule.isBaseChange S U (LinearMap.id : B →ₗ[T] B)).equiv
 
-@[simp] theorem localizedSelfTensor_tmul (t : T) [IsLocalization.Away t U]
-    (ht : IsUnit (algebraMap T B t)) (x : U) (y : B) :
-    localizedSelfTensor t ht (x ⊗ₜ[T] y) = x • y := by
-  simp [localizedSelfTensor, IsBaseChange.equiv_tmul]
-
 /-- The same comparison for the native scalar-extension functor. -/
 def extendLocalizedSelf (t : T) [IsLocalization.Away t U]
     (ht : IsUnit (algebraMap T B t)) :

@@ -171,7 +171,8 @@ theorem smoothAffineHKR_on_wedge (n : ℕ) (w : Fin n → Ω[A⁄R]) :
         ((extendScalarsTensorIso (B := A) (ModuleCat.of U (⋀[U]^n V))).hom z)) = _
   let wU : Fin n → V := fun i => (1 : U) ⊗ₜ[Envelope R A] ((1 : Envelope R A) ⊗ₜ[A] w i)
   have ht : (extendScalarsTensorIso (B := A) (ModuleCat.of U (⋀[U]^n V))).hom z =
-      (1 : A) ⊗ₜ[U] exteriorPower.ιMulti U n wU := rfl
+      (1 : A) ⊗ₜ[U] exteriorPower.ιMulti U n wU :=
+    extendScalarsTensorIso_tmul (ModuleCat.of U (⋀[U]^n V)) 1 (exteriorPower.ιMulti U n wU)
   rw [ht, exteriorBaseChange_tmul_ιMulti, one_smul]
   change exteriorPower.map n (smoothGeneratorReduction R A).toLinearMap
       (exteriorPower.ιMulti A n _) = _

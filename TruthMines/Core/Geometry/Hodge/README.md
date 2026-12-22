@@ -362,6 +362,8 @@ factors, giving the displayed comparison in all degrees.
 This is the affine homological theorem in
 [Loday, *Cyclic Homology*, 2nd ed., §§3.4.4–3.4.9](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf#page=119).
 It reuses the existing polynomial diagonal resolution and the affine
-étale-diagonal localization. No bar-chain comparison, product
-comparison, scheme-level decomposition, or Hochschild contraction on
-Hodge cohomology is asserted.
+étale-diagonal localization. The comparison uses a choice of
+projective lift and denominator; we do not assert independence of
+these choices or naturality in the algebra here. No bar-chain
+comparison, product comparison, scheme-level decomposition, or
+Hochschild contraction on Hodge cohomology is asserted.
