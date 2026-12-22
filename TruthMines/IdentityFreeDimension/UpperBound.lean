@@ -37,7 +37,8 @@ theorem rep_rep {α : Type*} (w : FreeMagma α) : rep (rep w) = rep w := rep_eq 
 
 /-- Group a sum by commutativity classes. -/
 theorem sum_by_class {α N : Type*} [AddCommGroup N] [Module R N] [DecidableEq (FreeMagma α)]
-    [DecidableRel (CommRel (α := α))] (S : Finset (FreeMagma α)) (c : FreeMagma α → R) (φ : FreeMagma α → N)
+    [DecidableRel (CommRel (α := α))] (S : Finset (FreeMagma α)) (c : FreeMagma α → R)
+    (φ : FreeMagma α → N)
     (hφ : ∀ w w', CommRel w w' → φ w = φ w') :
     ∑ w ∈ S, c w • φ w = ∑ r ∈ S.image rep, (∑ w ∈ S with CommRel w r, c w) • φ r := by
   rw [← Finset.sum_fiberwise_of_maps_to (g := rep) (t := S.image rep)
@@ -162,7 +163,8 @@ theorem sum_sc_eq_zero (hk : 0 < k) (hn : 2 ≤ n) (hf : IsMultilinear f)
     _ = 0 := by rw [h0, mul_zero]
 
 /-- The coefficients of every commutativity class sum to zero. -/
-theorem classSum_eq_zero [DecidableRel (CommRel (α := Fin n))] (hk : 0 < k) (hn : 2 ≤ n) (hnk : n ≤ k + 1) (hf : IsMultilinear f)
+theorem classSum_eq_zero [DecidableRel (CommRel (α := Fin n))] (hk : 0 < k) (hn : 2 ≤ n)
+    (hnk : n ≤ k + 1) (hf : IsMultilinear f)
     (hW : ∀ x : Fin n → W k R, FreeNonUnitalNonAssocAlgebra.lift R x f = 0) :
     ∀ T : FreeMagma (Fin n), leaves T = (Finset.univ : Finset (Fin n)).val →
       ∑ w ∈ f.coeff.support with CommRel w T, f.coeff w = 0 := by

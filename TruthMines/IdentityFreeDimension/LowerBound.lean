@@ -150,20 +150,26 @@ theorem lprodMultilinear_apply (a : A) :
 
 end multilinear
 
+/-- The value of the alternating caterpillar is the alternatization of the left-normed product
+in its last `k + 1` arguments. -/
+theorem lift_altCaterpillar_eq_alternatization (K : Type*) [Field K] (k : ℕ) (A : Type*)
+    [NonUnitalNonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
+    (x : Fin (k + 2) → A) :
+    FreeNonUnitalNonAssocAlgebra.lift K x (altCaterpillar K k)
+      = MultilinearMap.alternatization (lprodMultilinear K (x 0) (k + 1))
+          (fun i => x i.succ) := by
+  rw [lift_altCaterpillar, MultilinearMap.alternatization_apply]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [MultilinearMap.domDomCongr_apply, lprodMultilinear_apply, Units.smul_def,
+    Int.cast_smul_eq_zsmul]
+
 /-- **The alternating caterpillar is an identity of every algebra of dimension at most `k`.**
 No commutativity or associativity is assumed. -/
 theorem altCaterpillar_eq_zero (K : Type*) [Field K] (k : ℕ) (A : Type*)
     [NonUnitalNonAssocRing A] [Module K A] [IsScalarTower K A A] [SMulCommClass K A A]
     [FiniteDimensional K A] (hA : Module.finrank K A ≤ k) (x : Fin (k + 2) → A) :
     FreeNonUnitalNonAssocAlgebra.lift K x (altCaterpillar K k) = 0 := by
-  have h1 : FreeNonUnitalNonAssocAlgebra.lift K x (altCaterpillar K k)
-      = MultilinearMap.alternatization (lprodMultilinear K (x 0) (k + 1))
-          (fun i => x i.succ) := by
-    rw [lift_altCaterpillar, MultilinearMap.alternatization_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [MultilinearMap.domDomCongr_apply, lprodMultilinear_apply, Units.smul_def,
-      Int.cast_smul_eq_zsmul]
-  rw [h1]
+  rw [lift_altCaterpillar_eq_alternatization]
   refine AlternatingMap.map_linearDependent _ _ fun hli => ?_
   have h2 := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at h2

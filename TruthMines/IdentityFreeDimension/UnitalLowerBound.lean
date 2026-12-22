@@ -206,14 +206,7 @@ theorem altCaterpillar_eq_zero_of_unital (K : Type*) [Field K] (k : ℕ) (hk : O
   by_cases hA' : Module.finrank K A ≤ k
   · exact altCaterpillar_eq_zero K k A hA' x
   have hfin : Module.finrank K A = k + 1 := by omega
-  have h1 : FreeNonUnitalNonAssocAlgebra.lift K x (altCaterpillar K k)
-      = MultilinearMap.alternatization (lprodMultilinear K (x 0) (k + 1))
-          (fun i => x i.succ) := by
-    rw [lift_altCaterpillar, MultilinearMap.alternatization_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [MultilinearMap.domDomCongr_apply, lprodMultilinear_apply, Units.smul_def,
-      Int.cast_smul_eq_zsmul]
-  rw [h1]
+  rw [lift_altCaterpillar_eq_alternatization]
   generalize hy : (fun i : Fin (k + 1) => x i.succ) = y
   by_contra hne
   -- the arguments `y` form a basis of `A`

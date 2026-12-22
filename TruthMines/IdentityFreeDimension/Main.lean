@@ -20,6 +20,31 @@ non-associative algebra), whereas the polynomials of the paper may have one.  Fo
 this makes no difference: evaluating at zero shows that the constant term of an identity
 vanishes.
 
+## Earlier results on evolution algebras
+
+The algebra `W k R` below is an evolution algebra.  The closest earlier statements are those
+announced by A. Fernández Ouaridi in the talk *Some recent results on evolution algebras*
+(Categorical, homological and computational methods in Algebra, Santiago de Compostela,
+24–26 June 2026), from joint work with Y. Cabrera Casado, D. Martín Barquero and C. Martín
+González (*Polynomial identities in evolution algebras*, in preparation):
+
+* for every non-zero multilinear commutative polynomial `p` of degree `d ≥ 2` there is an
+  evolution algebra of dimension `d - 1` which does not satisfy `p`; the algebra is built from
+  the tree of internal nodes of one chosen monomial of `p`, so it depends on `p`;
+* the class of all `n`-dimensional evolution algebras satisfies no identity of degree
+  `≤ n + 1`, and the smallest degree of an identity of this class is `n + 2`;
+* every `n`-dimensional algebra satisfies the non-associative standard identity `st_k` for
+  `k ≥ n + 2`.  Up to the names of the variables and a sign, `st_{k + 2}` is the alternating
+  caterpillar `altCaterpillar` used here, so the lower bound
+  `exists_multilinear_identity_of_finrank_le` is the statement of that remark.
+
+Thus the threshold `d - 1` was known one polynomial at a time, together with the lower bound.
+What is proved here in addition is that a single algebra, `W (d - 1) K`, has no non-trivial
+identity of degree `≤ d` at all, which is what the minimal dimension asked for in Question 2
+requires (an algebra for each polynomial does not provide one algebra for all polynomials);
+that this holds for arbitrary, not only multilinear, identities over infinite fields of
+characteristic different from two; and the statements for unital algebras.
+
 A polynomial is a *consequence of commutativity* when it vanishes on every commutative
 non-associative algebra, equivalently when its image in the free commutative non-associative
 algebra is zero.  The theorems below spell this out instead of introducing a definition.  A
@@ -29,13 +54,15 @@ its monomials `w ∈ f.coeff.support` are binary trees whose degree is the numbe
 
 * `minimal_dimension_of_char_ne_two`: over an infinite field of characteristic different from
   two the smallest dimension of a commutative non-associative algebra without non-trivial
-  identities of degree `≤ d` is exactly `d - 1`.  It is attained by the suffix-sum algebra `W (d - 1) K` (`identity_of_W`), and every
-  algebra of dimension `≤ d - 2`, commutative or not, satisfies a multilinear identity of degree
-  `d` that fails in `W (d - 1) K` (`exists_multilinear_identity_of_finrank_le`: the alternating
-  caterpillar, an instance of the classical fact that a multilinear polynomial which is
-  alternating in more variables than the dimension vanishes).
-* `unital_dimension_of_char_ne_two`: the unital hull `Unitization K (W (d - 1) K)` has dimension `d`
-  and the same property, so for unital algebras the answer is `d - 1` or `d`.
+  identities of degree `≤ d` is exactly `d - 1`.  It is attained by the suffix-sum algebra
+  `W (d - 1) K` (`identity_of_W`), and every algebra of dimension `≤ d - 2`, commutative or not,
+  satisfies a multilinear identity of degree `d` that fails in `W (d - 1) K`
+  (`exists_multilinear_identity_of_finrank_le`: the alternating caterpillar, that is the
+  non-associative standard identity of the announcement quoted above, an instance of the
+  classical fact that a multilinear polynomial which is alternating in more variables than the
+  dimension vanishes).
+* `unital_dimension_of_char_ne_two`: the unital hull `Unitization K (W (d - 1) K)` has
+  dimension `d` and the same property, so for unital algebras the answer is `d - 1` or `d`.
 * `unital_minimal_dimension_odd`: for odd `d` the answer for unital algebras is exactly `d`,
   because a unital algebra of even dimension `d - 1` satisfies the alternating caterpillar of
   degree `d` (`exists_multilinear_identity_of_unital`).  For even `d ≥ 4` the unital case
@@ -86,9 +113,10 @@ theorem exists_multilinear_identity_of_finrank_le (K : Type*) [Field K] (k : ℕ
 
 /-- **The minimal dimension is exactly `d - 1`**, where `d = k + 2`.
 
-Let `K` be an infinite field of characteristic different from two.  The commutative non-associative algebra `W (k + 1) K`
-has dimension `k + 1`, and every polynomial identity of `W (k + 1) K` whose monomials have degree
-at most `k + 2` holds in all commutative non-associative `K`-algebras.  On the other hand, every
+Let `K` be an infinite field of characteristic different from two.  The commutative
+non-associative algebra `W (k + 1) K` has dimension `k + 1`, and every polynomial identity of
+`W (k + 1) K` whose monomials have degree at most `k + 2` holds in all commutative
+non-associative `K`-algebras.  On the other hand, every
 `K`-algebra of dimension at most `k` satisfies a multilinear identity of degree `k + 2` that
 fails in the commutative algebra `W (k + 1) K`. -/
 theorem minimal_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite K] (h2 : (2 : K) ≠ 0)
@@ -111,9 +139,9 @@ theorem minimal_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite K] (h2
       exact ⟨f, hf, fun t ht => hf.card_leaves ht, h0, h1⟩⟩
 
 /-- **Unital version of the upper bound.**  Let `K` be an infinite field of characteristic
-different from two.  The unital commutative non-associative algebra `Unitization K (W (k + 1) K)` has dimension `k + 2`, and each of its
-polynomial identities whose monomials have degree at most `k + 2` holds in all commutative
-non-associative `K`-algebras. -/
+different from two.  The unital commutative non-associative algebra
+`Unitization K (W (k + 1) K)` has dimension `k + 2`, and each of its polynomial identities whose
+monomials have degree at most `k + 2` holds in all commutative non-associative `K`-algebras. -/
 theorem unital_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite K] (h2 : (2 : K) ≠ 0)
     (k : ℕ) :
     Module.finrank K (Unitization K (W (k + 1) K)) = k + 2 ∧
@@ -141,8 +169,9 @@ theorem exists_multilinear_identity_of_unital (K : Type*) [Field K] (k : ℕ) (h
     altCaterpillar_eq_zero_of_unital K k hk A 1 mul_one hA, altCaterpillar_ne_zero K k⟩
 
 /-- **Unital algebras, odd `d`.**  Let `K` be an infinite field of characteristic different from
-two and let `d = k + 2` be odd.  The unital commutative non-associative algebra `Unitization K (W (k + 1) K)` of
-dimension `d` satisfies no identity of degree at most `d` beyond the consequences of
+two and let `d = k + 2` be odd.  The unital commutative non-associative algebra
+`Unitization K (W (k + 1) K)` of dimension `d` satisfies no identity of degree at most `d`
+beyond the consequences of
 commutativity, and every unital `K`-algebra of dimension at most `d - 1` satisfies a multilinear
 identity of degree `d` that fails in the commutative algebra `W (k + 1) K`.  So the smallest
 dimension of a unital commutative non-associative algebra without non-trivial identities of
