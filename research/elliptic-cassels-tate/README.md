@@ -79,3 +79,46 @@ absolute continuous H³ class of a locally constant three-cocycle.
 that native class gives a locally constant two-cochain whose
 inhomogeneous differential is the original cocycle. It does not
 assert that absolute global H³ vanishes.
+
+## Actual torsion and change of theta lifts
+
+The doubled-level multiplication map has the exact lower-torsion kernel
+and is surjective on geometric points by the existing Core multiplication
+theorem. `CasselsTorsionKummerTransitionScratch.lean` checks the all-level
+projection of an indicated Kummer cocycle and its native H¹ class,
+so enlarging a common level is compatible with the actual connecting map.
+The four points of geometric E[2] are counted in
+`CasselsWeierstrassTwoTorsionCardScratch.lean`, using the Weierstrass
+two-torsion cubic and the nonvanishing discriminant.
+
+`CasselsBicharacterCoverScratch.lean`,
+`CasselsBicharacterQuotientScratch.lean`,
+`CasselsFourPointRefinementScratch.lean` and
+`CasselsThetaQuotientSplitScratch.lean` verify the central cover, exact
+quotient, commutator comparison and equivariant splitting from the
+specified bicharacter. They do not yet construct the geometric Weil pairing.
+`CasselsActualRightDefectScratch.lean` gives the genuine locally constant
+defect in an exact extension and proves that changing lifts changes it by
+an actual scalar coboundary.
+
+## Global class-formation entry point
+
+`lake build TruthMines.Core.NumberTheory.Arith.CFT.HasseNorm` verifies
+the Core Hasse norm theorem (all places, including the real sign and
+complex cases, all finite cyclic extensions of number fields). The proof
+uses the exact idele norm index and strengthens Core's existing S-unit
+index comparison in `CFT/Lower.lean`; it does not invoke the global
+Brauer exact sequence. The axiom audit of `cyclic_hasse_norm_iff` lists
+only propext, Classical.choice and Quot.sound. A mathematically
+equivalent Lean theorem already exists in
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti/blob/cd41bffcb343151b3e58c89392e206b11fe78c1c/TauCeti/NumberTheory/ClassFieldTheory/Global/HasseNorm/Basic.lean#L158).
+The point of this internal step is the connection to the existing Core
+types and proof of the norm index, not a stand-alone result claim.
+
+The next application is the norm-one representative of an idele class,
+Hilbert 90 on the actual restricted product, and the class-formation
+computation. For a general finite Galois extension, the lcm of the
+local degrees need not equal the global degree; compare Milne, CFT,
+VIII §4, Example 4.5. Do not replace the absolute argument by finite-stage
+surjectivity. Global Brauer reciprocity and absolute H³ vanishing are not
+established in this snapshot.

@@ -276,6 +276,15 @@ public lemma index_pi_dep {ι : Type*} [Fintype ι] {A : ι → Type*} [∀ i, G
   intro x y
   rw [QuotientGroup.leftRel_pi]
 
+private lemma norm_range_eq_chosen_box (z : ∀ v, Above (algebraMap K L) v) :
+    (Idele.normMap (algebraMap K L)).range =
+      Idele.box (fun v ↦ (normMap (z v).property).range) := by
+  ext x
+  rw [mem_norm_id, Idele.mem_box]
+  refine ⟨fun h v ↦ h _ _ (z v).property, fun h v w hv ↦ ?_⟩
+  rw [range_normMap_eq hv (z v).property]
+  exact h v
+
 omit [IsGalois K L] in
 private lemma diag_norm (x : Lˣ) :
     Idele.normMap (algebraMap K L) (Idele.diag x) =
@@ -292,7 +301,10 @@ private lemma global_index [IsCyclic Gal(L/K)] (hs : s.Finite)
     (ho : ∀ v ∉ places K s, v.subgroup ≤ U v) :
     let k := ((Idele.diag (K := K)).range ⊔
       (Idele.normMap (algebraMap K L)).range).index
-    k ≠ 0 ∧ Module.finrank K L ∣ k := by
+    k ≠ 0 ∧ Module.finrank K L ∣ k ∧
+      (k = Module.finrank K L → ∀ a : SUnits K s,
+        Idele.diag a.val ∈ (Idele.normMap (algebraMap K L)).range →
+        a ∈ (SUnits.norm (S := s) (L := L) K).range) := by
   let H := (Idele.normMap (algebraMap K L)).range ⊓ Idele.restricted K s
   have hrepl : Idele.diag.range ⊔ (Idele.normMap (algebraMap K L)).range =
       H ⊔ Idele.diag.range := by
@@ -329,20 +341,24 @@ private lemma global_index [IsCyclic Gal(L/K)] (hs : s.Finite)
         exact h ⟨_,hv⟩ trivial
       · rw [Idele.packs_of_notMem _ _ hv]
         exact one_mem _
-  rw [hrepl, hc.ray_index hs ht inf_le_right, hp]
+  let k := (Idele.diag.range ⊔ (Idele.normMap (algebraMap K L)).range).index
   let D := (Idele.block (places K s)).comp Idele.diag
   let W := (SUnits K s).map D
   let j := D.comp (SUnits K s).subtype
   have hW : j.range = W := by
     simp [j, W, MonoidHom.range_comp]
-  have hd : V.relIndex W ∣ (SUnits.norm (S := s) (L := L) K).range.index := by
-    rw [← hW, ← index_comap]
-    apply index_dvd_of_le
+  have hk : k = (V ⊔ W).index := by
+    rw [show k = (Idele.diag.range ⊔ (Idele.normMap (algebraMap K L)).range).index from rfl,
+      hrepl, hc.ray_index hs ht inf_le_right, hp]
+  let N := (SUnits.norm (S := s) (L := L) K).range
+  have hN : N ≤ V.comap j := by
     rintro _ ⟨a,rfl⟩ v _
     have : Idele.diag (SUnits.norm K a).val ∈ Idele.box U := by
       rw [← hu]
       exact ⟨_, diag_norm a.val⟩
     exact (Idele.mem_box.mp this) v.val
+  have hidx : (V.comap j).index = V.relIndex W := by rw [index_comap, hW]
+  have hd : V.relIndex W ∣ N.index := hidx ▸ index_dvd_of_le hN
   let := hf.fintype
   have hv : V.index = ∏ v : places K s, (z v.val).val.relDeg (algebraMap K L) := by
     simp [V, index_pi_dep, hi]
@@ -350,11 +366,30 @@ private lemma global_index [IsCyclic Gal(L/K)] (hs : s.Finite)
   rw [relIndex_sup_left, hv] at e
   have nz : V.relIndex W ≠ 0 ∧ (V ⊔ W).index ≠ 0 :=
     mul_ne_zero_iff.mp (e.symm ▸ Finset.prod_ne_zero_iff.mpr (fun _ _ ↦ (relDeg_pos _ _).ne'))
-  refine ⟨nz.2, ?_⟩
-  change _ ∣ (V ⊔ W).index
-  apply (mul_dvd_mul_iff_left nz.1).mp
-  rw [e, ← index_sunits hs hc he (fun v ↦ z v.val)]
-  exact mul_dvd_mul_right hd _
+  have hsIndex : N.index * Module.finrank K L = ∏ v : places K s,
+      (z v.val).val.relDeg (algebraMap K L) := index_sunits hs hc he (fun v ↦ z v.val)
+  change k ≠ 0 ∧ Module.finrank K L ∣ k ∧ _
+  rw [hk]
+  refine ⟨nz.2, ?_, ?_⟩
+  · apply (mul_dvd_mul_iff_left nz.1).mp
+    rw [e, ← hsIndex]
+    exact mul_dvd_mul_right hd _
+  · intro hDegree a ha
+    have hVW : (V ⊔ W).index = Module.finrank K L := hk.symm.trans hDegree
+    have heq : V.relIndex W * Module.finrank K L = N.index * Module.finrank K L :=
+      (congrArg (V.relIndex W * ·) hVW.symm).trans (e.trans hsIndex.symm)
+    have hSame : V.relIndex W = N.index :=
+      Nat.eq_of_mul_eq_mul_right Module.finrank_pos heq
+    have hn : N.index ≠ 0 := fun hzero => nz.1 (hSame.trans hzero)
+    letI : N.FiniteIndex := ⟨hn⟩
+    have hSat : V.comap j = N := by
+      apply le_antisymm ?_ hN
+      by_contra! hh
+      exact (index_strictAnti (lt_of_le_not_ge hN hh)).ne (hidx.trans hSame)
+    change a ∈ N
+    rw [← hSat]
+    have hb : Idele.diag a.val ∈ Idele.box U := hu ▸ ha
+    exact fun v _ => (Idele.mem_box.mp hb) v.val
 
 /-- Assembly from local inputs. -/
 public lemma lower_of_local
@@ -380,12 +415,8 @@ public lemma lower_of_local
     by_contra fun h ↦ hw (.inr ⟨w,h,rfl⟩)
   let z (v) : Above (algebraMap K L) v := Classical.ofNonempty
   let U v := (normMap (z v).property).range
-  have hu : (Idele.normMap (algebraMap K L)).range = Idele.box U := by
-    ext x
-    rw [mem_norm_id, Idele.mem_box]
-    refine ⟨fun h v ↦ h _ _ (z v).property, fun h v w hv ↦ ?_⟩
-    rw [range_normMap_eq hv (z v).property]
-    exact h v
+  have hu : (Idele.normMap (algebraMap K L)).range = Idele.box U :=
+    norm_range_eq_chosen_box z
   have ho (v) (hv : v ∉ places K s) : v.subgroup ≤ U v := by
     obtain (_|v) := v
     · exact (hv trivial).elim
@@ -400,8 +431,9 @@ public lemma lower_of_local
     exact Idele.isOpen_box (fun v ↦ open_local _ _ _)
       ((places_finite hs).eventually_cofinite_notMem.mono ho)
   intro _
-  exact global_index hs (hck.mono (fun _ h ↦ .inl (.inl h)))
+  obtain ⟨hne, hdvd, _⟩ := global_index hs (hck.mono (fun _ h ↦ .inl (.inl h)))
     (hcl.mono (fun _ h ↦ .inl (.inr h))) he z U hu (fun v ↦ index_local _ _ _) ho
+  exact ⟨hne, hdvd⟩
 
 
 public theorem NormBound.assemblyStep : NormBound := by
@@ -417,5 +449,49 @@ public theorem NormBound.assemblyStep : NormBound := by
     have := FinPlace.isCyclic_stabilizer he
     rw [norm_iff_unram_of_isCyclic h he x, Idele.mem_subgroup_ord.mpr hx]
     exact dvd_zero _
+
+/-- The cyclic Hasse norm implication from the exact idele index.
+The two inequalities giving that index are assembled separately, so
+this module remains below the analytic upper-bound module. -/
+public theorem cyclic_hasse_norm_of_idele_index [IsCyclic Gal(L/K)]
+    (hIndex : (Idele.diag.range ⊔ (Idele.normMap (algebraMap K L)).range).index =
+      Module.finrank K L)
+    (a : Kˣ) (ha : Idele.diag a ∈ (Idele.normMap (algebraMap K L)).range) :
+    a ∈ (Units.map (Algebra.norm K : L →* K)).range := by
+  obtain ⟨k, hfk, hck⟩ := Idele.exists_clears K
+  obtain ⟨l, hfl, hcl⟩ := Idele.exists_clears L
+  obtain ⟨t, hft, ht⟩ := Idele.exists_restricted (Idele.diag a)
+  let r := {w : FinPlace L | w.relE (algebraMap K L) ≠ 1}
+  have hr : r.Finite := FinPlace.eventually_relE _
+  let s := (k ∪ l ∪ t) ∪ FinPlace.resPrime '' r
+  have hs : s.Finite := ((hfk.union hfl).union hft).union (hr.image FinPlace.resPrime)
+  have he (w : FinPlace L) (hw : w.resPrime ∉ s) : w.relE (algebraMap K L) = 1 :=
+    by_contra fun h ↦ hw (.inr ⟨w,h,rfl⟩)
+  let z (v : Place K) : Above (algebraMap K L) v := Classical.ofNonempty
+  let U v := (normMap (z v).property).range
+  have hu : (Idele.normMap (algebraMap K L)).range = Idele.box U :=
+    norm_range_eq_chosen_box z
+  have ho (v) (hv : v ∉ places K s) : v.subgroup ≤ U v := by
+    obtain (_|v) := v
+    · exact (hv trivial).elim
+    unfold U
+    obtain ⟨w,hw⟩ := FinPlace.comap_surjective (algebraMap K L) v
+    rw [range_normMap_eq (z (fin v)).property (FinPlace.over hw)]
+    have hwe : w.relE (algebraMap K L) = 1 := he w (by
+      rw [← FinPlace.resPrime_comap (algebraMap K L), hw]
+      exact hv)
+    have := FinPlace.isCyclic_stabilizer hwe
+    intro x hx
+    rw [norm_iff_unram_of_isCyclic (FinPlace.over hw) hwe x, Idele.mem_subgroup_ord.mpr hx]
+    exact dvd_zero _
+  have hi (v) : (U v).index = (z v).val.relDeg (algebraMap K L) :=
+    (NormBound.assemblyStep K L).localIndex _ _ (z v).property
+  have hS₁ : Idele.Clears K s := hck.mono (fun _ h ↦ .inl (.inl (.inl h)))
+  have hS₂ : Idele.Clears L s := hcl.mono (fun _ h ↦ .inl (.inl (.inr h)))
+  have hAS : a ∈ SUnits K s := (Idele.diag_mem_restricted s a).1
+    (Idele.restricted_mono (show t ⊆ s from fun _ h ↦ .inl (.inr h)) ht)
+  obtain ⟨_, _, hnorm⟩ := global_index hs hS₁ hS₂ he z U hu hi ho
+  obtain ⟨b,hb⟩ := hnorm hIndex ⟨a,hAS⟩ ha
+  exact ⟨b.val, congrArg Subtype.val hb⟩
 
 end TruthMines.Core.NumberTheory.Arith.CFT
