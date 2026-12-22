@@ -47,7 +47,7 @@ Section 1.4, "Open Questions":
 
 Arad, Landau and Vazirani, [*An improved 1D area law for frustration-free
 systems*](https://arxiv.org/abs/1111.2970) (Phys. Rev. B 85, 195145, 2012), prove the bound
-$O(1)\,X^3\log^8X$ with $X=J\log(d)/\varepsilon$ for frustration-free chains with
+$O(1)\cdot X^3\log^8X$ with $X=J\log(d)/\varepsilon$ for frustration-free chains with
 nearest-neighbour terms of norm at most $J$, a unique ground state and gap $\varepsilon$ (their
 Eq. (3)). They write in the conclusion:
 
@@ -68,6 +68,11 @@ columns. Then $\log d$ is of order $h$, so a bound of order $(\log d)^\kappa$ fo
 $h^\kappa$. The volume is $h^2$. So an exponent $\kappa<2$ would give a subvolume law, and the
 theorem says that there is no such exponent. A bound for chains that uses only the gap, the norm of
 the terms and $d$ cannot give a subvolume law for the square.
+
+The terms between two neighbouring columns add up to an operator whose norm grows with $h$. In the
+frustration-free case this does no harm. Replace their sum by the projection onto the orthogonal
+complement of their common kernel. The ground state stays the same, and by the detectability lemma
+and the quantum union bound the gap changes by at most a constant factor.
 
 **The step from $D$ to $D+1$.** Parallel copies of the chains fill a box in $\mathbb Z^D$, with the
 same gap and with entropy $(\log d)^2/(16\log257)$ per boundary edge of the half box. So the
@@ -130,10 +135,10 @@ matrix $E=I-J-UY$, which compares the two halves of the chain, has $n^2$ entries
 
 **Moves.** Three kinds of moves act on the configurations, and all of them preserve $E$:
 
-- shears $U\mapsto UM$, $V\mapsto VM$, $Y\mapsto M^{-1}Y$ with $M=1-s\,e_{t,t+1}$;
+- shears $U\mapsto UM$, $V\mapsto VM$, $Y\mapsto M^{-1}Y$ with $M=1-s\cdot e_{t,t+1}$;
 - translations of $(U_{aa},V_{aa})$ by $(x,x')$, with $xY_{ab}$ added to $I_{ab}$ for all $b$;
-- translations of $Y_{n+b,b}$ by $y$, with $U_{a,n+b}\,y$ subtracted from $J_{ab}$ for all $a$, and
-  with the scalar $\psi(-y\sum_aV_{a,n+b}E_{ab})$.
+- translations of $Y_{n+b,b}$ by $y$, with $U_{a,n+b}\cdot y$ subtracted from $J_{ab}$ for all $a$,
+  and with the scalar $\psi(-y\sum_aV_{a,n+b}E_{ab})$.
 
 **Locality** ([Gauge.lean](Gauge.lean), [Locality.lean](Locality.lean)). The scalar depends on
 $E$, hence on all sites. Conjugation by $\psi(\varphi)$ with the cubic phase
