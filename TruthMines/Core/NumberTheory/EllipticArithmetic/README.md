@@ -127,8 +127,9 @@ a finite logarithmic remainder there, and duplication at points with
 nonzero double uniquely characterize the existing normalized height. The
 remainder for this normalization is $-\log |\Delta|/12$. The existing
 weighted all-place height sum can be evaluated using any family of local
-functions satisfying these clauses. This proof uses duplication, rather
-than the alternate quasi-parallelogram condition.
+functions satisfying these clauses. The alternate quasi-parallelogram
+condition is treated in
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean).
 [LocalReduction/CompactifiedAffineX.lean](LocalReduction/CompactifiedAffineX.lean)
 controls the reciprocal x-coordinate through properness of the affine projection;
 [LocalReduction/LocalPointArcs.lean](LocalReduction/LocalPointArcs.lean)
@@ -156,7 +157,8 @@ the duplication characterization. The difference of candidates extends
 continuously over the identity; along suitable translates or multiples of a
 point its constant second difference vanishes by compact boundedness.
 The result applies over every finite and infinite number-field completion,
-without a model restriction, and preserves the existing weighted global sum.
+without a model restriction. The equivalence lets the existing weighted
+all-place height formula use the same functions through either characterization.
 The explicit local formulas of Theorem 18.3 are separate.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the

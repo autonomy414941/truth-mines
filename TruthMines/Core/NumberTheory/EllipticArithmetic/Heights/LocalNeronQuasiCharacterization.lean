@@ -29,9 +29,6 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
 open LocalReduction
 
-private theorem abs_sub_bound (a b : ℝ) : |a - b| ≤ |a| + |b| := by
-  simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
-
 private theorem eq_zero_of_second_diff_bounded (a : ℕ → ℝ) {c : ℝ}
     (hB : ∃ B : ℝ, ∀ n, |a n| ≤ B)
     (hStep : ∀ n, a (n + 2) - 2 * a (n + 1) + a n = c) : c = 0 := by
@@ -48,8 +45,8 @@ private theorem eq_zero_of_second_diff_bounded (a : ℕ → ℝ) {c : ℝ}
     rw [← abs_of_nonneg (show (0 : ℝ) ≤ (n : ℝ) from Nat.cast_nonneg n), ← abs_mul]
     have hEq : (n : ℝ) * c = (a (n + 1) - a n) - (a 1 - a 0) := by linarith [hi n]
     rw [hEq]
-    exact (abs_sub_bound _ _).trans (by
-      linarith [abs_sub_bound (a (n + 1)) (a n), abs_sub_bound (a 1) (a 0),
+    exact (abs_sub _ _).trans (by
+      linarith [abs_sub (a (n + 1)) (a n), abs_sub (a 1) (a 0),
         hB (n + 1), hB n, hB 1, hB 0])
   by_contra hc
   have hp : 0 < |c| := abs_pos.mpr hc
@@ -197,20 +194,6 @@ theorem completionLocalNeronQuasiFunction_existsUnique (v : Place K)
   obtain ⟨f, hf, hu⟩ := completionLocalNeronFunction_existsUnique v W
   refine ⟨f, (isLocalNeronQuasiFunction_iff_isLocalNeronFunction W f).mpr hf, ?_⟩
   exact fun g hg ↦ hu g ((isLocalNeronQuasiFunction_iff_isLocalNeronFunction W g).mp hg)
-
-/-- The weighted global decomposition with the same native place summands,
-identified instead through the quasi-parallelogram characterization. -/
-theorem numberFieldNeronTateHeight_eq_sum_neronQuasiFunctions
-    (W : WeierstrassCurve K) [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0})
-    (f : ∀ v : Place K, {Q : (W.baseChange v.Completion).toAffine.Point // Q ≠ 0} → ℝ)
-    (hf : ∀ v : Place K, IsLocalNeronQuasiFunction (W.baseChange v.Completion) (f v)) :
-    numberFieldNeronTateHeight W P.1 / (Module.finrank ℚ K : ℝ) =
-      ∑ᶠ v : Place K, v.weight * f v
-        ⟨baseChangePointHom v.Completion W P.1, fun h ↦
-          P.2 (baseChangePointHom_injective _ W
-            (h.trans (map_zero (baseChangePointHom v.Completion W)).symm))⟩ := by
-  exact numberFieldNeronTateHeight_eq_sum_neronFunctions W P f (fun v ↦
-    (isLocalNeronQuasiFunction_iff_isLocalNeronFunction (W.baseChange v.Completion) (f v)).mp (hf v))
 
 end AllCompletions
 

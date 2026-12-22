@@ -26,6 +26,8 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
 variable {K : Type*} [Field K]
 
+-- The formula of Point.sym2x on arbitrary homogeneous representatives,
+-- needed because doubling iterates expose scaled coordinates, not native points.
 private def pairRep (X Y : Fin 2 → K) : Fin 3 → K :=
   ![X 0 * Y 0, X 0 * Y 1 + X 1 * Y 0, X 1 * Y 1]
 
@@ -127,12 +129,6 @@ private theorem pairRep_eq_sym2x (W : WeierstrassCurve K) (P Q : W.toAffine.Poin
   rw [Affine.Point.sym2x_eq]
   rfl
 
-private theorem xRep_one_eq_one (W : WeierstrassCurve K) {P : W.toAffine.Point} (hP : P ≠ 0) :
-    P.xRep 1 = 1 := by
-  cases P with
-  | zero => exact (hP rfl).elim
-  | some => rfl
-
 private theorem addSubEval_exact_some (W : WeierstrassCurve K) [DecidableEq K]
     {x y z w : K} (hP : W.toAffine.Nonsingular x y) (hQ : W.toAffine.Nonsingular z w)
     (hAdd : Affine.Point.some x y hP + Affine.Point.some z w hQ ≠ 0)
@@ -154,7 +150,7 @@ private theorem addSubEval_exact_some (W : WeierstrassCurve K) [DecidableEq K]
   have hs : ((P + Q).sym2x (P - Q)) 2 = 1 := by
     rw [← pairRep_eq_sym2x]
     change (P + Q).xRep 1 * (P - Q).xRep 1 = 1
-    rw [xRep_one_eq_one W hAdd, xRep_one_eq_one W hSub, mul_one]
+    rw [xRep_snd_of_ne_zero hAdd, xRep_snd_of_ne_zero hSub, mul_one]
   have hsc := congrFun he (2 : Fin 3)
   change a * ((P + Q).sym2x (P - Q)) 2 = (addSubEval W (P.sym2x Q)) 2 at hsc
   rw [hs, hc, mul_one] at hsc
@@ -166,12 +162,9 @@ private theorem iterate_duplicationLift_eq_smul {W : WeierstrassCurve K} [Decida
   induction n with
   | zero => exact ⟨1, one_ne_zero, by simp⟩
   | succ n ih =>
-    obtain ⟨a, ha, haEq⟩ := ih
-    obtain ⟨b, hb, hbEq⟩ := duplicationLift_eq_smul_xRep ((2 ^ n : ℕ) • P)
-    refine ⟨a ^ 4 * b, mul_ne_zero (pow_ne_zero 4 ha) hb, ?_⟩
-    rw [Function.iterate_succ_apply', haEq, duplicationLift_smul, hbEq, smul_smul]
-    rw [show ((2 : ℕ) • ((2 ^ n : ℕ) • P)) = (2 ^ (n + 1) : ℕ) • P by
-      rw [smul_smul, pow_succ']]
+    rw [Function.iterate_succ_apply']
+    simpa only [smul_smul, ← pow_succ'] using
+      duplicationLift_eq_smul_of_rep W (P := (2 ^ n : ℕ) • P) ih
 
 private def orbitFactor (n : ℕ) : ℝ := (1 / 4 : ℝ) ^ n
 

@@ -125,10 +125,6 @@ private theorem iSup_eval_le_of_nonarch {ι ι' : Type*} [Finite ι] [Finite ι'
   exact (hv.eval_mvPolynomial_le (hp j) x).trans
     (mul_le_of_le_one_left (pow_nonneg (radius_nonneg _ _) _) (ciSup_le fun s ↦ hunit j s))
 
-/-- The genuine Mathlib addition–subtraction map evaluated on homogeneous coordinates. -/
-def addSubEval (W : WeierstrassCurve K) (x : Fin 3 → K) : Fin 3 → K :=
-  fun i ↦ (W.addSubMap i).eval x
-
 private def inversePolynomials (W : WeierstrassCurve K) [W.IsElliptic] :
     Fin 3 × Fin 3 → MvPolynomial (Fin 3) K :=
   fun ij ↦ C (↑W.Δ'⁻¹ : K) * W.addSubMapCoeff ij
