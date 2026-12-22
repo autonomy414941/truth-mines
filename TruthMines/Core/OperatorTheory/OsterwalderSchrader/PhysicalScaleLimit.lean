@@ -419,3 +419,33 @@ theorem energy_form_bound_of_all_time_spectrum
 
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
+open Filter
+open scoped Topology NNReal
+namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+
+theorem norm_defect_of_three_gram_limits {I : Type*} {l : Filter I}
+    {G : I → Type*} [∀ i, NormedAddCommGroup (G i)] [∀ i, InnerProductSpace ℂ (G i)]
+    (z w : ∀ i, G i) (c : ℝ)
+    (hz : Tendsto (fun i => inner ℂ (z i) (z i)) l (𝓝 (c : ℂ)))
+    (hw : Tendsto (fun i => inner ℂ (w i) (w i)) l (𝓝 (c : ℂ)))
+    (hm : Tendsto (fun i => inner ℂ (w i) (z i)) l (𝓝 (c : ℂ))) :
+    Tendsto (fun i => ‖z i - w i‖) l (𝓝 0) := by
+  have hc : Tendsto (fun i => inner ℂ (z i) (w i)) l (𝓝 (c : ℂ)) := by
+    have ht := (continuous_star.tendsto (c : ℂ)).comp hm
+    change Tendsto (fun i => star (inner ℂ (w i) (z i))) l (𝓝 (star (c : ℂ))) at ht
+    simpa only [inner_conj_symm, Complex.star_def, Complex.conj_ofReal] using ht
+  have hh : Tendsto (fun i => inner ℂ (z i - w i) (z i - w i)) l (𝓝 0) := by
+    simpa only [inner_sub_left, inner_sub_right, sub_self] using (hz.sub hm).sub (hc.sub hw)
+  have h := (Real.continuous_sqrt.tendsto 0).comp ((Complex.continuous_re.tendsto 0).comp hh)
+  change Tendsto (fun i => Real.sqrt (inner ℂ (z i - w i) (z i - w i)).re) l
+    (𝓝 (Real.sqrt (0 : ℂ).re)) at h
+  have hf : (fun i => Real.sqrt (inner ℂ (z i - w i) (z i - w i)).re) =
+      fun i => ‖z i - w i‖ := by
+    funext i
+    have hsq := inner_self_eq_norm_sq (𝕜 := ℂ) (z i - w i)
+    change (inner ℂ (z i - w i) (z i - w i)).re = ‖z i - w i‖ ^ 2 at hsq
+    rw [hsq, Real.sqrt_sq (norm_nonneg _)]
+  simpa only [hf, Complex.zero_re, Real.sqrt_zero] using h
+
+end TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit

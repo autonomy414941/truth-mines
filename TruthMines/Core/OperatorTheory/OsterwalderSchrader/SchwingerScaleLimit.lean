@@ -1,26 +1,18 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
-public import Mathlib.Analysis.Distribution.TemperedDistribution
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Topology.Algebra.Module.Equiv.Pi
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
-public import Mathlib.Analysis.Normed.Operator.Prod
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Ring
 
 /-!
 # Scalar Schwinger functions in a scaling limit
 
-Use the ordinary Mathlib Schwartz tests and tempered dual. The proper Euclidean
-group, labelled permutations and the time reflection act on the test arguments.
 The growth weight and derivative order are those of Osterwalder--Schrader II,
-(2.1) and (4.1). The physical test space uses the existing OS radical
-completion; no Wightman reconstruction is asserted in this module.
+(2.1) and (4.1). Reflection positivity specifies a genuine Hermitian
+semidefinite form; the physical test space uses the existing OS radical
+completion independently of a measured realization. No Wightman
+reconstruction is asserted in this module.
 -/
 
 @[expose] public section
@@ -30,271 +22,6 @@ set_option autoImplicit false
 open Filter
 open scoped Topology ContDiff SchwartzMap
 
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-/-- No new distribution space: use the ordinary four-dimensional Euclidean
-coordinate space and Mathlib's genuine pointwise tempered dual. -/
-abbrev Euclidean4 := EuclideanSpace ℝ (Fin 4)
-abbrev Test (n : ℕ) := 𝓢(Fin n → Euclidean4, ℂ)
-abbrev Family (Label : Type*) :=
-  (n : ℕ) → (Fin n → Label) → 𝓢'(Fin n → Euclidean4, ℂ)
-
-variable {I Label : Type*} {l : Filter I}
-variable {cut : I → Family Label} {limit : Family Label}
-
-def PointwiseScaleConvergence (cut : I → Family Label) (l : Filter I)
-    (limit : Family Label) : Prop :=
-  ∀ (n : ℕ) (w : Fin n → Label), Tendsto (fun i => cut i n w) l (𝓝 (limit n w))
-
-/-- Fixed-test evaluation is continuous in the selected, genuine
-tempered-distribution topology. -/
-
-theorem eval_limit (h : PointwiseScaleConvergence cut l limit)
-    (n : ℕ) (w : Fin n → Label) (f : Test n) :
-    Tendsto (fun i => cut i n w f) l (𝓝 (limit n w f)) :=
-  PointwiseConvergenceCLM.tendsto_iff_forall_tendsto.mp (h n w) f
-
-variable [l.NeBot]
-
-/-- Geometry is supplied by the actual transformed Schwartz tests. In
-particular, vanishing cutoff defects must be proved for each desired
-continuum symmetry, not just the lattice-preserving transformations. -/
-theorem symmetry_defect_passes (h : PointwiseScaleConvergence cut l limit)
-    {n : ℕ} (v w : Fin n → Label) (f g : Test n)
-    (hd : Tendsto (fun i => cut i n v f - cut i n w g) l (𝓝 0)) :
-    limit n v f = limit n w g :=
-  sub_eq_zero.mp (tendsto_nhds_unique ((eval_limit h n v f).sub (eval_limit h n w g)) hd)
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-variable {I Label : Type*} {l : Filter I} [l.NeBot]
-variable {cut : I → Family Label} {limit : Family Label}
-
-/-- Actual pullback by the same Euclidean rotation on every argument. -/
-noncomputable def rotateTest (n : ℕ) (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4) :
-    Test n →L[ℂ] Test n :=
-  SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
-    (ContinuousLinearEquiv.piCongrRight fun _ : Fin n => R.toContinuousLinearEquiv)
-
-@[simp] theorem rotateTest_apply (n : ℕ) (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
-    (f : Test n) (x : Fin n → Euclidean4) :
-    rotateTest n R f x = f (fun j => R (x j)) := by
-  simp only [rotateTest, SchwartzMap.compCLMOfContinuousLinearEquiv_apply]
-  apply congrArg f
-  funext j
-  rfl
-
-/-- Permute the spacetime arguments of an existing genuine Schwartz test. -/
-noncomputable def permutationTest (n : ℕ) (p : Equiv.Perm (Fin n)) : Test n →L[ℂ] Test n :=
-  SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
-    (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : Fin n => Euclidean4) p)
-
-@[simp] theorem permutationTest_apply (n : ℕ) (p : Equiv.Perm (Fin n))
-    (f : Test n) (x : Fin n → Euclidean4) :
-    permutationTest n p f x = f (fun j => x (p.symm j)) := by
-  simp only [permutationTest, SchwartzMap.compCLMOfContinuousLinearEquiv_apply]
-  apply congrArg f
-  funext j
-  simp [ContinuousLinearEquiv.piCongrLeft, Equiv.piCongrLeft]
-
-theorem manifestPermutation_passes (h : PointwiseScaleConvergence cut l limit)
-    (hperm : ∀ n (w : Fin n → Label) (f : Test n) (p : Equiv.Perm (Fin n)),
-      ∀ᶠ i in l, cut i n w f = cut i n (w ∘ p) (permutationTest n p f)) :
-    ∀ n (w : Fin n → Label) (f : Test n) (p : Equiv.Perm (Fin n)),
-      limit n w f = limit n (w ∘ p) (permutationTest n p f) := by
-  intro n w f p
-  apply symmetry_defect_passes h w (w ∘ p) f (permutationTest n p f)
-  have hd : (fun i => cut i n w f - cut i n (w ∘ p) (permutationTest n p f)) =ᶠ[l]
-      (fun _ => (0 : ℂ)) := (hperm n w f p).mono fun _ hi => sub_eq_zero.mpr hi
-  exact tendsto_const_nhds.congr' hd.symm
-
-/-- Actual simultaneous translation of every Euclidean field argument. -/
-noncomputable def translationTest (n : ℕ) (a : Euclidean4) : Test n →L[ℂ] Test n :=
-  SchwartzMap.compCLMOfAntilipschitz ℂ
-    ((Function.HasTemperateGrowth.id :
-      Function.HasTemperateGrowth (id : (Fin n → Euclidean4) → (Fin n → Euclidean4))).add
-      (Function.HasTemperateGrowth.const (fun _ : Fin n => a)))
-    (isometry_add_right (fun _ : Fin n => a)).antilipschitzWith
-
-@[simp] theorem translationTest_apply (n : ℕ) (a : Euclidean4)
-    (f : Test n) (x : Fin n → Euclidean4) :
-    translationTest n a f x = f (fun j => x j + a) := by
-  simp only [translationTest, SchwartzMap.compCLMOfAntilipschitz_apply]
-  apply congrArg f
-  funext j
-  rfl
-
-theorem translation_recovery (h : PointwiseScaleConvergence cut l limit)
-    (htr : ∀ n (w : Fin n → Label) (f : Test n) (a : Euclidean4), Tendsto
-        (fun i => cut i n w f - cut i n w (translationTest n a f)) l (𝓝 0)) :
-    ∀ n (w : Fin n → Label) (f : Test n) (a : Euclidean4),
-      limit n w f = limit n w (translationTest n a f) :=
-  fun n w f a => symmetry_defect_passes h w w f _ (htr n w f a)
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-open scoped SchwartzMap ContDiff
-open ContinuousLinearMap
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-private theorem norm_iterated_comp_contraction {V : Type*}
-    [NormedAddCommGroup V] [NormedSpace ℝ V] (L : V →L[ℝ] E)
-    (hL : ‖L‖ ≤ 1) (f : 𝓢(E, ℂ)) (n : ℕ) (x : V) :
-    ‖iteratedFDeriv ℝ n (f ∘ L) x‖ ≤ ‖iteratedFDeriv ℝ n f (L x)‖ := by
-  have hS : ContDiff ℝ ∞ (f : E → ℂ) := f.smooth'
-  rw [L.iteratedFDeriv_comp_right (f := (f : E → ℂ)) hS x (i := n) (by simp)]
-  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hL)
-
-omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
-private theorem prod_pow_le_sum (x : E × F) (k : ℕ) :
-    ‖x‖ ^ k ≤ ‖x.1‖ ^ k + ‖x.2‖ ^ k := by
-  change max ‖x.1‖ ‖x.2‖ ^ k ≤ _
-  rcases le_total ‖x.1‖ ‖x.2‖ with h | h
-  · rw [max_eq_right h]
-    exact le_add_of_nonneg_left (pow_nonneg (norm_nonneg _) _)
-  · rw [max_eq_left h]
-    exact le_add_of_nonneg_right (pow_nonneg (norm_nonneg _) _)
-
-/-- Actual separated Schwartz tests on the product Euclidean space, before
-permuting the arguments into a single all-time Schwinger test. This does not
-use a compact-support restriction on either variable. -/
-noncomputable def outerTest (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) : 𝓢(E × F, ℂ) where
-  toFun x := f x.1 * g x.2
-  smooth' := (f.smooth'.comp contDiff_fst).mul (g.smooth'.comp contDiff_snd)
-  decay' k n := by
-    let L := ContinuousLinearMap.fst ℝ E F
-    let R := ContinuousLinearMap.snd ℝ E F
-    let pf := fun a b => SchwartzMap.seminorm ℂ a b f
-    let pg := fun a b => SchwartzMap.seminorm ℂ a b g
-    refine ⟨∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-      (pf k i * pg 0 (n - i) + pf 0 i * pg k (n - i)), fun x => ?_⟩
-    have hf₀ : ContDiff ℝ ∞ (f : E → ℂ) := f.smooth'
-    have hg₀ : ContDiff ℝ ∞ (g : F → ℂ) := g.smooth'
-    have hmul := norm_iteratedFDeriv_mul_le (f := (f : E → ℂ) ∘ L)
-      (g := (g : F → ℂ) ∘ R) (hf₀.comp L.contDiff) (hg₀.comp R.contDiff) x (n := n) (by simp)
-    refine (mul_le_mul_of_nonneg_left hmul (pow_nonneg (norm_nonneg _) _)).trans ?_
-    rw [Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro i _
-    let df := ‖iteratedFDeriv ℝ i f x.1‖
-    let dg := ‖iteratedFDeriv ℝ (n - i) g x.2‖
-    have hf : ‖iteratedFDeriv ℝ i (f ∘ L) x‖ ≤ df :=
-      norm_iterated_comp_contraction L (ContinuousLinearMap.norm_fst_le _ _ _) f i x
-    have hg : ‖iteratedFDeriv ℝ (n - i) (g ∘ R) x‖ ≤ dg :=
-      norm_iterated_comp_contraction R (ContinuousLinearMap.norm_snd_le _ _ _) g _ x
-    calc
-      _ =
-          (n.choose i : ℝ) * (‖x‖ ^ k * (‖iteratedFDeriv ℝ i (f ∘ L) x‖ *
-            ‖iteratedFDeriv ℝ (n - i) (g ∘ R) x‖)) := by ring
-      _ ≤ (n.choose i : ℝ) * ((‖x.1‖ ^ k + ‖x.2‖ ^ k) * (df * dg)) := by
-        gcongr
-        exact prod_pow_le_sum x k
-      _ = (n.choose i : ℝ) * ((‖x.1‖ ^ k * df) * dg + df * (‖x.2‖ ^ k * dg)) := by ring
-      _ ≤ _ := by
-        gcongr
-        · exact SchwartzMap.le_seminorm ℂ k i f x.1
-        · exact SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ g (n - i) x.2
-        · exact SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ f i x.1
-        · exact SchwartzMap.le_seminorm ℂ k (n - i) g x.2
-
-@[simp] theorem outerTest_apply (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) (e : E) (x : F) :
-    outerTest f g (e, x) = f e * g x := rfl
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-
-noncomputable def splitArguments (m n : ℕ) :
-    (Fin (m + n) → Euclidean4) ≃L[ℝ] ((Fin m → Euclidean4) × (Fin n → Euclidean4)) :=
-  (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : Fin m ⊕ Fin n => Euclidean4)
-    finSumFinEquiv.symm).trans
-      (ContinuousLinearEquiv.sumPiEquivProdPi ℝ (Fin m) (Fin n) (fun _ => Euclidean4))
-
-/-- The genuine Schwartz product $(f\otimes g)$ on all the combined
-spacetime coordinates. -/
-noncomputable def combineTests {m n : ℕ} (f : Test m) (g : Test n) : Test (m + n) :=
-  SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (splitArguments m n) (outerTest f g)
-
-theorem combineTests_apply {m n : ℕ} (f : Test m) (g : Test n)
-    (x : Fin (m + n) → Euclidean4) :
-    combineTests f g x =
-      f (fun i => x (Fin.castAdd n i)) * g (fun j => x (Fin.natAdd m j)) := by
-  simp only [combineTests, SchwartzMap.compCLMOfContinuousLinearEquiv_apply]
-  let y := splitArguments m n x
-  change f y.1 * g y.2 = _
-  have h₁ : y.1 = fun i => x (Fin.castAdd n i) := by
-    funext i
-    simp [y, splitArguments, ContinuousLinearEquiv.piCongrLeft,
-      ContinuousLinearEquiv.sumPiEquivProdPi, Equiv.piCongrLeft, Equiv.piCongrLeft',
-      LinearEquiv.sumPiEquivProdPi, Equiv.sumPiEquivProdPi]
-  have h₂ : y.2 = fun j => x (Fin.natAdd m j) := by
-    funext j
-    simp [y, splitArguments, ContinuousLinearEquiv.piCongrLeft,
-      ContinuousLinearEquiv.sumPiEquivProdPi, Equiv.piCongrLeft, Equiv.piCongrLeft',
-      LinearEquiv.sumPiEquivProdPi, Equiv.sumPiEquivProdPi]
-  rw [h₁, h₂]
-
-/-- Reflect the first block of time arguments and apply its complex adjoint,
-then take the actual Schwartz tensor product with the second block. -/
-noncomputable def reflectedTestPair {m n : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
-    (f : Test m) (g : Test n) : Test (m + n) :=
-  combineTests ((rotateTest m θ f).postcompCLM Complex.conjCLE.toContinuousLinearMap) g
-
-theorem reflectedTestPair_apply {m n : ℕ} (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
-    (f : Test m) (g : Test n) (x : Fin (m + n) → Euclidean4) :
-    reflectedTestPair θ f g x =
-      star (f (fun i => θ (x (Fin.castAdd n i)))) * g (fun j => x (Fin.natAdd m j)) := by
-  simp [reflectedTestPair, combineTests_apply, SchwartzMap.postcompCLM_apply]
-
-/-- Test functions with support in the strictly positive ordered time
-chamber, including the degree-zero scalar term. -/
-def PositiveOrdered {n : ℕ} (f : Test n) : Prop :=
-  ∀ x ∈ tsupport (f : (Fin n → Euclidean4) → ℂ),
-    (∀ k, 0 < (x k) 0) ∧ StrictMono (fun k => (x k) 0)
-
-/-- Finite Schwinger Gram sums with all real spacetime arguments and all
-orders. The same geometric time reflection is used for the whole family. -/
-noncomputable def reflectedQuadratic {L : Type*} (S : Family L)
-    (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4) {d : ℕ} (ord : Fin d → ℕ)
-    (w : ∀ j, Fin (ord j) → L) (f : ∀ j, Test (ord j)) (c : Fin d → ℂ) : ℂ :=
-  ∑ j : Fin d, ∑ k : Fin d, star (c j) * c k *
-    S (ord j + ord k) (Fin.append (w j) (w k)) (reflectedTestPair θ (f j) (f k))
-
-def ReflectionPositiveSchwinger {L : Type*} (S : Family L)
-    (θ : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4) : Prop :=
-  ∀ d (ord : Fin d → ℕ) (w : ∀ j, Fin (ord j) → L) (f : ∀ j, Test (ord j)),
-    (∀ j, PositiveOrdered (f j)) → ∀ c, 0 ≤ (reflectedQuadratic S θ ord w f c).re
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
-
-/-- The physical time reflection is an actual Euclidean linear isometry:
-reverse coordinate zero and leave the other three coordinates fixed. -/
-noncomputable def timeFlip : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4 :=
-  LinearIsometryEquiv.piLpCongrRight 2 (fun j : Fin 4 =>
-    if j = 0 then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ)
-
-@[simp] theorem timeFlip_apply (x : Euclidean4) (j : Fin 4) :
-    timeFlip x j = if j = 0 then -x j else x j := by
-  simp only [timeFlip, LinearIsometryEquiv.piLpCongrRight_apply]
-  split <;> simp
-
-theorem timeFlip_involutive : Function.Involutive timeFlip := by
-  intro x
-  ext j
-  simp only [timeFlip_apply]
-  by_cases h : j = 0 <;> simp [h]
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 variable {I L : Type*} {l : Filter I} [l.NeBot]
 variable {S : I → Family L} {F : Family L}
@@ -469,9 +196,36 @@ noncomputable def schwingerKernel {L : Type*} (F : Family L)
     (x y : PositiveWord L) : ℂ :=
   F (x.degree + y.degree) (Fin.append x.labels y.labels) (reflectedTestPair timeFlip x.test y.test)
 
-noncomputable def schwingerPair {L : Type*} (F : Family L)
-    (p q : TestPolynomial L) : ℂ :=
-  p.sum (fun x a => q.sum (fun y b => star a * b * schwingerKernel F x y))
+/-- The Schwinger form is conjugate linear in its first test polynomial and
+linear in the second. Its entries are actual reflected Schwartz products. -/
+noncomputable def schwingerPair {L : Type*} (F : Family L) (p q : TestPolynomial L) : ℂ :=
+  star (realizePolynomial (fun x => star (realizePolynomial (schwingerKernel F x) q)) p)
+
+theorem schwingerPair_eq_sum {L : Type*} (F : Family L) (p q : TestPolynomial L) :
+    schwingerPair F p q =
+      p.sum (fun x a => q.sum (fun y b => star a * b * schwingerKernel F x y)) := by
+  classical
+  simp only [schwingerPair, realizePolynomial, Finsupp.linearCombination_apply,
+    Finsupp.sum, smul_eq_mul, star_sum, star_mul, star_star, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro x hx
+  apply Finset.sum_congr rfl
+  intro y hy
+  ring
+
+/-- OS reflection positivity on the full positive-time test algebra.
+Hermiticity is explicit: nonnegativity of real parts alone would not
+exclude a nonreal diagonal, such as 1+i. -/
+structure ReflectionPositiveSchwinger {L : Type*} (F : Family L) : Prop where
+  hermitian : ∀ p q : TestPolynomial L, star (schwingerPair F q p) = schwingerPair F p q
+  nonnegative : ∀ p : TestPolynomial L, 0 ≤ (schwingerPair F p p).re
+
+theorem ReflectionPositiveSchwinger.real_diagonal {L : Type*} {F : Family L}
+    (h : ReflectionPositiveSchwinger F) (p : TestPolynomial L) :
+    (schwingerPair F p p).im = 0 := by
+  have he := congrArg Complex.im (h.hermitian p p)
+  rw [Complex.star_def, Complex.conj_im] at he
+  linarith
 
 theorem schwingerKernel_tendsto {I L : Type*} {l : Filter I}
     {S : I → Family L} {F : Family L} (h : PointwiseScaleConvergence S l F)
@@ -483,7 +237,7 @@ theorem schwingerPair_tendsto {I L : Type*} {l : Filter I}
     {S : I → Family L} {F : Family L} (h : PointwiseScaleConvergence S l F)
     (p q : TestPolynomial L) :
     Tendsto (fun i => schwingerPair (S i) p q) l (𝓝 (schwingerPair F p q)) := by
-  unfold schwingerPair Finsupp.sum
+  simp only [schwingerPair_eq_sum, Finsupp.sum]
   apply tendsto_finsetSum
   intro x hx
   apply tendsto_finsetSum
@@ -513,7 +267,7 @@ theorem schwingerPair_eq_inner {L H : Type*} [NormedAddCommGroup H] [InnerProduc
     (h : ∀ x y, schwingerKernel F x y = inner ℂ (v x) (v y))
     (p q : TestPolynomial L) :
     schwingerPair F p q = inner ℂ (realizePolynomial v p) (realizePolynomial v q) := by
-  simp only [schwingerPair, realizePolynomial_inner_sum, h]
+  simp only [schwingerPair_eq_sum, realizePolynomial_inner_sum, h]
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -615,22 +369,20 @@ theorem realizePolynomial_advance {L V : Type*} [AddCommMonoid V] [Module ℂ V]
   rw [advancePolynomial, realizePolynomial_map]
   simp_rw [realizePolynomial_single, one_smul]
 
-/-- The Schwinger form, using the standard OS Hilbert completion of a
-semidefinite inner product rather than a separate quotient implementation. -/
-@[instance_reducible] noncomputable def schwingerFormOfAgreement {L H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    {F : Family L} (v : PositiveWord L → H)
-    (h : ∀ x y, schwingerKernel F x y = inner ℂ (v x) (v y)) :
-    PreInnerProductSpace.Core ℂ (TestPolynomial L) where
+/-- The canonical Schwinger form does not require a measured realization.
+Use `FormDomain.PhysicalHilbert` for the completed radical quotient. -/
+@[instance_reducible] noncomputable def schwingerForm {L : Type*} (F : Family L)
+    (h : ReflectionPositiveSchwinger F) : PreInnerProductSpace.Core ℂ (TestPolynomial L) where
   inner := schwingerPair F
-  conj_inner_symm p q := by
-    simp only [schwingerPair_eq_inner v h]
-    exact inner_conj_symm _ _
-  re_inner_nonneg p := by
-    simpa only [schwingerPair_eq_inner v h] using
-      inner_self_nonneg (𝕜 := ℂ) (x := realizePolynomial v p)
+  conj_inner_symm p q := h.hermitian p q
+  re_inner_nonneg p := h.nonnegative p
   add_left p q r := by
-    simp only [schwingerPair_eq_inner v h, map_add, inner_add_left]
-  smul_left p q a := by simp only [schwingerPair_eq_inner v h, map_smul, inner_smul_left]
+    simp only [schwingerPair, map_add, star_add]
+  smul_left p q c := by
+    simp only [schwingerPair, map_smul, smul_eq_mul, star_mul]
+    change star (realizePolynomial (fun x => star (realizePolynomial (schwingerKernel F x) q)) p) *
+      star c = star c * _
+    ring
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -667,7 +419,7 @@ structure ScalarOsterwalderSchrader {L : Type*} (F : Family L) : Prop where
     F n w f = F n w (translationTest n a f)
   rotations : ∀ n (w : Fin n → L) (f : Test n) (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4),
     LinearMap.det R.toLinearEquiv.toLinearMap = 1 → F n w f = F n w (rotateTest n R f)
-  reflected : ReflectionPositiveSchwinger F timeFlip
+  reflected : ReflectionPositiveSchwinger F
   permutations : ∀ n (w : Fin n → L) (f : Test n) (p : Equiv.Perm (Fin n)),
     F n w f = F n (w ∘ p) (permutationTest n p f)
   clustering : ∀ {n k : ℕ} (v : Fin n → L) (w : Fin k → L) (f : Test n) (g : Test k),
@@ -698,7 +450,7 @@ structure ScalarSchwingerScaleEstimates {I L : Type*} (l : Filter I)
 positivity is supplied independently by the actual reflected lattice tests. -/
 theorem scalar_OS_of_scale_estimates {I L : Type*} {l : Filter I} [l.NeBot]
     {S : I → Family L} {F : Family L} (hlim : PointwiseScaleConvergence S l F)
-    (h : ScalarSchwingerScaleEstimates l S) (hpos : ReflectionPositiveSchwinger F timeFlip) :
+    (h : ScalarSchwingerScaleEstimates l S) (hpos : ReflectionPositiveSchwinger F) :
     ScalarOsterwalderSchrader F where
   normalized := vacuum_normalization_passes hlim h.normalized
   linear_growth := by
@@ -721,11 +473,11 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
 variable {L H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable {F : Family L} (v : PositiveWord L → H)
+variable {F : Family L} (hp : ReflectionPositiveSchwinger F) (v : PositiveWord L → H)
 variable (h : ∀ x y, schwingerKernel F x y = inner ℂ (v x) (v y))
 
 /-- Isometric realization of the genuine Schwinger semidefinite form. -/
-noncomputable def schwingerDomainIsometry : FormDomain (schwingerFormOfAgreement v h) →ₗᵢ[ℂ] H where
+noncomputable def schwingerDomainIsometry : FormDomain (schwingerForm F hp) →ₗᵢ[ℂ] H where
   toLinearMap := realizePolynomial v
   norm_map' x := by
     let p : TestPolynomial L := x
@@ -740,31 +492,31 @@ noncomputable def schwingerDomainIsometry : FormDomain (schwingerFormOfAgreement
 variable [CompleteSpace H]
 
 noncomputable def schwingerEmbedding :
-    FormDomain.PhysicalHilbert (schwingerFormOfAgreement v h) →ₗᵢ[ℂ] H :=
-  (schwingerDomainIsometry v h).fromCompletion
+    FormDomain.PhysicalHilbert (schwingerForm F hp) →ₗᵢ[ℂ] H :=
+  (schwingerDomainIsometry hp v h).fromCompletion
 
 theorem schwingerEmbedding_q (p : TestPolynomial L) :
-    schwingerEmbedding v h (FormDomain.quantize (schwingerFormOfAgreement v h) p) =
+    schwingerEmbedding hp v h (FormDomain.quantize (schwingerForm F hp) p) =
       realizePolynomial v p :=
-  LinearIsometry.fromCompletion_apply_coe _ (show FormDomain (schwingerFormOfAgreement v h) from p)
+  LinearIsometry.fromCompletion_apply_coe _ (show FormDomain (schwingerForm F hp) from p)
 
 /-- If the sampled Schwinger polynomials are dense, their OS completion
 is the entire measured physical Hilbert space, not a selected cyclic subspace. -/
 noncomputable def schwingerCompletionEquiv (hDense : DenseRange (realizePolynomial v)) :
-    FormDomain.PhysicalHilbert (schwingerFormOfAgreement v h) ≃ₗᵢ[ℂ] H :=
-  LinearIsometryEquiv.ofSurjective (schwingerEmbedding v h) (by
-    have hClosed := (schwingerEmbedding v h).isometry.isClosedEmbedding.isClosed_range
-    have hs : Set.range (realizePolynomial v) ⊆ Set.range (schwingerEmbedding v h) := by
+    FormDomain.PhysicalHilbert (schwingerForm F hp) ≃ₗᵢ[ℂ] H :=
+  LinearIsometryEquiv.ofSurjective (schwingerEmbedding hp v h) (by
+    have hClosed := (schwingerEmbedding hp v h).isometry.isClosedEmbedding.isClosed_range
+    have hs : Set.range (realizePolynomial v) ⊆ Set.range (schwingerEmbedding hp v h) := by
       rintro x ⟨p, rfl⟩
-      exact ⟨FormDomain.quantize (schwingerFormOfAgreement v h) p, schwingerEmbedding_q v h p⟩
+      exact ⟨FormDomain.quantize (schwingerForm F hp) p, schwingerEmbedding_q hp v h p⟩
     have hd := Dense.mono hs hDense
     intro x
     have hx := hd x
     rwa [hClosed.closure_eq] at hx)
 
 theorem schwingerCompletionEquiv_q (hDense : DenseRange (realizePolynomial v)) (p : TestPolynomial L) :
-    schwingerCompletionEquiv v h hDense (FormDomain.quantize (schwingerFormOfAgreement v h) p) =
+    schwingerCompletionEquiv hp v h hDense (FormDomain.quantize (schwingerForm F hp) p) =
       realizePolynomial v p :=
-  schwingerEmbedding_q v h p
+  schwingerEmbedding_q hp v h p
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger

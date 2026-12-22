@@ -28,23 +28,6 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 variable {I L X : Type*} [MeasurableSpace X] {l : Filter I} [l.NeBot] {N : ℕ}
 variable {S : I → Family L} {F : Family L} {μc : Measure X}
 
-private theorem physical_gram_nonneg {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] {d : ℕ} (q : Fin d → H) (c : Fin d → ℂ) :
-    0 ≤ (∑ j : Fin d, ∑ k : Fin d, star (c j) * c k * inner ℂ (q j) (q k)).re := by
-  let x := ∑ j : Fin d, c j • q j
-  have h : 0 ≤ (inner ℂ x x).re := inner_self_nonneg (𝕜 := ℂ) (x := x)
-  have he : inner ℂ x x =
-      ∑ j : Fin d, ∑ k : Fin d, star (c j) * c k * inner ℂ (q j) (q k) := by
-    simp only [x, inner_sum, sum_inner, inner_smul_left, inner_smul_right, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j hj
-    apply Finset.sum_congr rfl
-    intro k hk
-    change c k * (star (c j) * inner ℂ (q j) (q k)) = _
-    ring
-  rwa [he] at h
-
 theorem schwinger_kernel_of_wilson_and_limit_measure
     (hlim : PointwiseScaleConvergence S l F)
     (D : ReflectionPositiveMeasure μc) (state : PositiveWord L → D.space.positive)
@@ -79,23 +62,31 @@ theorem wilson_reflection_positive_schwinger_limit
     (hSample : ∀ x y, Tendsto (fun i => schwingerKernel (S i) x y -
       MeasureTheory.integral (μ i : Measure _) (fun conf =>
         star ((s i x).val (reflection conf)) * (s i y).val conf)) l (𝓝 0)) :
-    ReflectionPositiveSchwinger F timeFlip := by
-  intro d deg w f hPos c
-  let x : Fin d → PositiveWord L := fun j => ⟨deg j, w j, f j, hPos j⟩
-  have hK (j k : Fin d) : Tendsto (fun i => inner ℂ (localQ (law i) (s i (x j)))
-      (localQ (law i) (s i (x k)))) l (𝓝 (schwingerKernel F (x j) (x k))) := by
+    ReflectionPositiveSchwinger F := by
+  let q (i : I) (f : TestPolynomial L) := realizePolynomial (fun x => localQ (law i) (s i x)) f
+  have hK (x y : PositiveWord L) :
+      Tendsto (fun i => inner ℂ (localQ (law i) (s i x)) (localQ (law i) (s i y)))
+        l (𝓝 (schwingerKernel F x y)) := by
     simp only [localQ_inner]
     simpa only [sub_sub_cancel, sub_zero] using
-      ((schwingerKernel_tendsto hlim (x j) (x k)).sub (hSample (x j) (x k)))
-  have hsum : Tendsto (fun i => ∑ j : Fin d, ∑ k : Fin d, star (c j) * c k *
-      inner ℂ (localQ (law i) (s i (x j))) (localQ (law i) (s i (x k))))
-      l (𝓝 (reflectedQuadratic F timeFlip deg w f c)) := by
-    change Tendsto _ l (𝓝 (∑ j : Fin d, ∑ k : Fin d, star (c j) * c k *
-      schwingerKernel F (x j) (x k)))
-    exact tendsto_finsetSum _ fun j _ => tendsto_finsetSum _ fun k _ => tendsto_const_nhds.mul (hK j k)
-  exact le_of_tendsto_of_tendsto tendsto_const_nhds
-    ((Complex.continuous_re.tendsto _).comp hsum)
-    (Eventually.of_forall fun i => physical_gram_nonneg (fun j => localQ (law i) (s i (x j))) c)
+      ((schwingerKernel_tendsto hlim x y).sub (hSample x y))
+  have hP (p r : TestPolynomial L) :
+      Tendsto (fun i => inner ℂ (q i p) (q i r)) l (𝓝 (schwingerPair F p r)) := by
+    simp only [q, realizePolynomial_inner_sum, schwingerPair_eq_sum, Finsupp.sum]
+    exact tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ => tendsto_const_nhds.mul (hK x y)
+  refine ⟨?_, ?_⟩
+  · intro p r
+    have hC := (continuous_star.tendsto (schwingerPair F r p)).comp (hP r p)
+    change Tendsto (fun i => star (inner ℂ (q i r) (q i p))) l
+      (𝓝 (star (schwingerPair F r p))) at hC
+    have hE : (fun i => star (inner ℂ (q i r) (q i p))) =ᶠ[l]
+        (fun i => inner ℂ (q i p) (q i r)) :=
+      Eventually.of_forall fun i => inner_conj_symm (q i p) (q i r)
+    exact tendsto_nhds_unique (hC.congr' hE) (hP p r)
+  · intro p
+    exact le_of_tendsto_of_tendsto tendsto_const_nhds
+      ((Complex.continuous_re.tendsto _).comp (hP p p))
+      (Eventually.of_forall fun i => inner_self_nonneg (𝕜 := ℂ) (x := q i p))
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 
@@ -241,8 +232,8 @@ structure WilsonContinuumOSResult {L X : Type*} [MeasurableSpace X] {μc : Measu
   axioms : ScalarOsterwalderSchrader F
   kernel : ∀ x y, schwingerKernel F x y = inner ℂ (D.space.q (v x)) (D.space.q (v y))
   completion : ∃ e : FormDomain.PhysicalHilbert
-      (schwingerFormOfAgreement (fun x => D.space.q (v x)) kernel) ≃ₗᵢ[ℂ] D.space.PhysicalHilbert,
-    ∀ p, e (FormDomain.quantize (schwingerFormOfAgreement (fun x => D.space.q (v x)) kernel) p) =
+      (schwingerForm F axioms.reflected) ≃ₗᵢ[ℂ] D.space.PhysicalHilbert,
+    ∀ p, e (FormDomain.quantize (schwingerForm F axioms.reflected) p) =
       D.space.q (realizePolynomial v p)
   vacuum_norm : ‖D.space.q (v (vacuumWord L))‖ = 1
   vacuum_fixed : ∀ t, A.flow.timeTransfer t (D.space.q (v (vacuumWord L))) = D.space.q (v (vacuumWord L))
@@ -315,8 +306,8 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
         (congrArg v (advanceWord_vacuum t))))
   refine ⟨⟨hOS, hK, ?_, hUnit, hFixed, hm, ?_, fun t => PhysicalScaleLimit.timeTransfer_injective A.flow t⟩,
     hCompare⟩
-  · exact ⟨schwingerCompletionEquiv q hK hDense', fun p =>
-      (schwingerCompletionEquiv_q q hK hDense' p).trans (hq p)⟩
+  · exact ⟨schwingerCompletionEquiv hOS.reflected q hK hDense', fun p =>
+      (schwingerCompletionEquiv_q hOS.reflected q hK hDense' p).trans (hq p)⟩
   · exact schwinger_continuum_gap_same_physical_rate D A v hDense hMove hUnit β μ law a ha ha0
       s hCompare m hDecay
 
@@ -334,5 +325,51 @@ theorem WilsonContinuumOSResult.energy_form_lower_bound
     m * ‖(x : D.space.PhysicalHilbert)‖ ^ 2 ≤ (inner ℂ (x : D.space.PhysicalHilbert) y).re :=
   PhysicalScaleLimit.energy_form_bound_of_all_time_spectrum A.flow.timeTransfer A.flow.timeTransfer_isPositive
     (D.space.q (v (vacuumWord L))) h.vacuum_fixed m h.physical_gap x y hd
+
+end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
+
+namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
+
+open MeasureTheory
+open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader
+
+private theorem selfInner_pow_of_symmetric {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] {T : H →L[ℂ] H} (n : ℕ)
+    (hs : (T ^ n).IsSymmetric) (x : H) :
+    inner ℂ ((T ^ n) x) ((T ^ n) x) = inner ℂ x ((T ^ (n + n)) x) := by
+  rw [pow_add]
+  exact hs x ((T ^ n) x)
+
+set_option maxHeartbeats 800000 in
+/-- A sufficient check for the physical norm transport input using three
+actual reflected lattice integrals. The two shifted integrals use exactly
+the given integer lag and its double, not separately rounded real times. -/
+theorem wilson_norm_transport_of_reflected_triple {I : Type*} {l : Filter I} {N : ℕ}
+    (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
+    (n : I → ℕ) (F G : I → futureObservables (SUN N)) (c : ℝ)
+    (hDouble : Tendsto (fun i => ∫ u, star ((F i).val (reflection u)) *
+      (F i).val (translate (n i + n i : ℕ) u) ∂(μ i : Measure _)) l (𝓝 (c : ℂ)))
+    (hUnshifted : Tendsto (fun i => ∫ u, star ((G i).val (reflection u)) *
+      (G i).val u ∂(μ i : Measure _)) l (𝓝 (c : ℂ)))
+    (hMixed : Tendsto (fun i => ∫ u, star ((G i).val (reflection u)) *
+      (F i).val (translate (n i) u) ∂(μ i : Measure _)) l (𝓝 (c : ℂ))) :
+    Tendsto (fun i =>
+      ‖((measureStep (law i)).forward.transfer ^ n i) (localQ (law i) (F i)) -
+        localQ (law i) (G i)‖) l (𝓝 0) := by
+  let z i := ((measureStep (law i)).forward.transfer ^ n i) (localQ (law i) (F i))
+  let w i := localQ (law i) (G i)
+  apply PhysicalScaleLimit.norm_defect_of_three_gram_limits z w c
+  · have h (i : I) : inner ℂ (z i) (z i) =
+        inner ℂ (localQ (law i) (F i))
+          (((measureStep (law i)).forward.transfer ^ (n i + n i)) (localQ (law i) (F i))) := by
+      exact selfInner_pow_of_symmetric (n i)
+        (((measureStep (law i)).forward.isSelfAdjoint_transfer.pow (n i)).isSymmetric)
+        (localQ (law i) (F i))
+    simpa only [h, localQ_temporal_inner] using hDouble
+  · simpa only [w, localQ_inner] using hUnshifted
+  · simpa only [w, z, localQ_temporal_inner] using hMixed
+
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
