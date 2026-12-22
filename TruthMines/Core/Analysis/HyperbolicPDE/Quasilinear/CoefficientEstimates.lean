@@ -319,7 +319,7 @@ theorem coefficient_phase_low {K:Set X} (ck:IsCompact K) (b:OrthonormalBasis (Fi
 
 /-- The compact L² tame estimate for a single actual spatial derivative of the source. -/
 theorem coefficient_phase_energy {K:Set X} (ck:IsCompact K) (b:OrthonormalBasis (Fin 3) ℝ X)
-    (k l:ℕ) (sharp:k<2*(l+1)) (_:l≤k) (T D B:ℝ) (_:0≤D) :
+    (k l:ℕ) (sharp:k<2*(l+1)) (T D B:ℝ) :
     ∃C:ℝ,0≤C ∧ ∀(t:ℝ),|t|≤T→∀(u:X→V) (g:((ℝ×X)×V)→W),
       ContDiff ℝ k u→ContDiff ℝ k g→PhaseSymbolBound K t u g k D→
       FrameBoundOn K b u l B→∀E:ℝ,0≤E→

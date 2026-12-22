@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 public import Mathlib.Analysis.Fourier.FourierTransform
 
 /-!
-# Native spatial Sobolev products and continuous coefficient representatives for the Cauchy problem
+# Physical realization, Schwartz density and ordered jets of native Sobolev spaces
 -/
 
 @[expose] public section

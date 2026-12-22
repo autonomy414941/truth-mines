@@ -133,7 +133,7 @@ theorem physical_commutator_source {Y:Type*} [NormedAddCommGroup Y] [InnerProduc
 energy. -/
 theorem physical_lower_order_source {Y:Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     {K:Set X} (ck:IsCompact K) (b:OrthonormalBasis (Fin 3) ℝ X)
-    (k l:ℕ) (lk:l≤k) (sharp:k<2*(l+1)) (T D B:ℝ) (d0:0≤D) :
+    (k l:ℕ) (sharp:k<2*(l+1)) (T D B:ℝ) :
     ∃C:ℝ,0≤C ∧ ∀(t:ℝ),|t|≤T→∀(f:X→V) (g:((ℝ×X)×V)→Y),
       ContDiff ℝ k f→ContDiff ℝ k g→PhaseSymbolBound K t f g k D→
       FrameBoundOn K b f l B→∀E:ℝ,0≤E→
@@ -141,7 +141,7 @@ theorem physical_lower_order_source {Y:Type*} [NormedAddCommGroup Y] [InnerProdu
       (∀x∉K,g (coefficientPhase t f x)=0)→∀a:Fin k→Fin 3,
       ∃R:Lp Y 2 volX,⇑R=ᵐ[volX] (fun x=>frameJet b (g ∘ coefficientPhase t f) x a) ∧
         ‖R‖^2≤C*(1+E) := by
-  obtain ⟨C,c0,bound⟩:=coefficient_phase_energy (V:=V) (W:=Y) ck b k l sharp lk T D B d0
+  obtain ⟨C,c0,bound⟩:=coefficient_phase_energy (V:=V) (W:=Y) ck b k l sharp T D B
   refine ⟨C,c0,fun t ht f g sf sg out low E e0 high off a=>?_⟩
   let Bf:=g ∘ coefficientPhase t f
   let F:=fun x=>frameJet b Bf x a
@@ -163,7 +163,7 @@ theorem physical_lower_order_source {Y:Type*} [NormedAddCommGroup Y] [InnerProdu
 global L² remainder. -/
 theorem transport_source_decomposition {Y:Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     {K:Set X} (ck:IsCompact K) (b:OrthonormalBasis (Fin 3) ℝ X)
-    (k l:ℕ) (lk:l≤k) (sp:k≤2*l) (T D B:ℝ) (d0:0≤D) (b0:0≤B) :
+    (k l:ℕ) (lk:l≤k) (sp:k≤2*l) (T D B:ℝ) (b0:0≤B) :
     ∃C:ℝ,0≤C ∧ ∀(t:ℝ),|t|≤T→∀(f:X→V) (G:Fin 3→((ℝ×X)×V)→V→L[ℝ]Y) (g:((ℝ×X)×V)→Y),
     ContDiff ℝ (k+1:ℕ) f→(∀d,ContDiff ℝ k (G d))→ContDiff ℝ k g→
     (∀x∈K,∀j≤k,(∀d,‖iteratedFDeriv ℝ j (G d) (coefficientPhase t f x)‖≤D) ∧
@@ -178,7 +178,7 @@ theorem transport_source_decomposition {Y:Type*} [NormedAddCommGroup Y] [InnerPr
                       ∑d:Fin 3,A d x (fderiv ℝ w x (b d))) ∧ ‖R‖^2≤C*(1+E) := by
   classical
   obtain ⟨C,c0,tr⟩:=physical_commutator_source (V:=V) (Y:=Y) ck b k l lk sp T D B b0
-  obtain ⟨C',c0',so⟩:=physical_lower_order_source (V:=V) (Y:=Y) ck b k l lk (by omega) T D B d0
+  obtain ⟨C',c0',so⟩:=physical_lower_order_source (V:=V) (Y:=Y) ck b k l (by omega) T D B
   refine ⟨2*(9*C+C'),by positivity,fun t ht f G g sf sG sg out low E e0 high A₀ off a=>?_⟩
   let A:=fun d=>G d ∘ coefficientPhase t f
   let v:=fun (d:Fin 3) y=>fderiv ℝ f y (b d)

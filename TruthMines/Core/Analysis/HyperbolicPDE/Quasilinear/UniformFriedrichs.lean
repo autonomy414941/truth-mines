@@ -202,7 +202,7 @@ def HasFriedrichsPath (b:OrthonormalBasis (Fin 3) ℝ X) {N:ℕ} {ε:ℝ}
           ∀i,physical (N+2) (H t i)=coordL2 i (U t) ∧
             HasDerivAt (fun s=>H s i) (R.gain (coordinate i (G t))) t) ∧
         ∀j:ℕ,5+j+1≤N→∀t,|t|≤δ→∃f:X→Val,ContDiff ℝ N f ∧ ⇑(U t)=ᵐ[volX] f ∧
-          (frameEnergy b f (5+j))≤bound j
+          SquareIntegrableJets b f N ∧ frameEnergy b f (5+j)≤bound j
 
 set_option maxHeartbeats 1000000 in
 /-- Propagate one further energy of the same approximation; the previous order already controls
@@ -298,6 +298,12 @@ theorem constructed_friedrichs_all_orders (b:OrthonormalBasis (Fin 3) ℝ X):
   refine ⟨frame,fun u₀ w f₀ cf₀ r₀ h₀ i₅ upper=>?_⟩
   obtain ⟨U,G,H,iv,sh,hiv,cu,cg,act⟩:=run u₀ w f₀ cf₀ r₀ h₀ i₅
   refine ⟨U,G,H,iv,sh,hiv,cu,cg,fun t tr=>⟨(act t tr).1,(act t tr).2.1,(act t tr).2.2.1⟩,?_⟩
+  suffices bounded : ∀ j:ℕ,5+j+1≤N→∀t,|t|≤δ→∃f:X→Val,
+      ContDiff ℝ N f ∧ ⇑(U t)=ᵐ[volX] f ∧ frameEnergy b f (5+j)≤cap j by
+    intro j hj t ht
+    obtain ⟨f,sf,rf,e⟩:=bounded j hj t ht
+    exact ⟨f,sf,rf,(physical_graph_of_high_lift b N (U t) (H t) f sf.continuous rf
+      (fun i=>((act t ht).2.2.1 i).1)).2,e⟩
   intro j
   induction j with
   | zero =>
@@ -329,8 +335,8 @@ theorem compact_smooth_initial_lifts (b:OrthonormalBasis (Fin 3) ℝ X)
 /-- Uniform nonlinear Friedrichs lifespan and all fixed high-order energies on ℝ³
 for arbitrary smooth compactly supported real data. Only the H⁵ ball chooses the time.
 The actual operator is chosen before the datum; no existence or Sobolev lifting is assumed.
-This is the smooth three-dimensional physical approximation estimate of Taylor, §5.1,
-Lemma 5.1.A, not existence of an unregularized solution. -/
+Taylor §5.1, Lemma 5.1.A gives the base approximation estimate. Here a tame induction
+propagates the higher energies on ℝ³. No unsmoothed solution is asserted. -/
 theorem smooth_data_uniform_friedrichs (b:OrthonormalBasis (Fin 3) ℝ X):
     ∃K:ℝ,0≤K ∧ ∀(T:ℝ≥0),0<T→∀D:ℝ,0≤D→
     ∀(A:Fin 3→((ℝ×X)×Val)→Val→L[ℝ]Val) (g:((ℝ×X)×Val)→Val) (a₀:Fin 3→Val→L[ℝ]Val)
