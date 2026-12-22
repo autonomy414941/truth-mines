@@ -354,11 +354,6 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.HeckeMatrix
 open ModularGroup
 open scoped Pointwise
 
-/-- A rational point as a cusp in the existing real projective model. -/
-def rationalCusp (q : ℚ) : ManinCusps :=
-  ⟨((q : ℝ) : OnePoint ℝ), isCusp_SL2Z_iff.mpr
-    ⟨(q : OnePoint ℚ), by simp⟩⟩
-
 private theorem maninCuspAt_one_val : (maninCuspAt 1).val = (OnePoint.infty : OnePoint ℝ) := by
   rw [← map_one projectiveModularQuotient, maninCuspAt_integral_val]
   simp
@@ -370,17 +365,17 @@ private theorem primeHeckeCusp_infty (i : Option (ZMod p)) :
   rfl
 
 private theorem primeHeckeCusp_rational (i : Option (ZMod p)) (q : ℚ) :
-    primeHeckeCusp p i (rationalCusp q) =
-      rationalCusp (match i with | none => (p : ℚ) * q | some b => (q + b.val) / p) := by
+    primeHeckeCusp p i (rationalManinCusp q) =
+      rationalManinCusp (match i with | none => (p : ℚ) * q | some b => (q + b.val) / p) := by
   apply Subtype.ext
   rw [primeHeckeCusp_val]
-  cases i <;> simp only [rationalCusp, OnePoint.map_some, Rat.cast_mul, Rat.cast_add,
+  cases i <;> simp only [rationalManinCusp_val, OnePoint.map_some, Rat.cast_mul, Rat.cast_add,
     Rat.cast_div, Rat.cast_natCast]
 
 /-- Evaluate a weight-two integral symbol from infinity to a rational cusp. -/
 def symbolAt {R : Type*} [AddCommGroup R] (N : ℕ)
     (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (q : ℚ) : R :=
-  φ (weightTwoCuspEdge N (maninCuspAt 1) (rationalCusp q))
+  φ (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp q))
 
 /-- The unramified prime eigenrelation on rational cusp values, with no
 ordinarity or topological hypothesis on the coefficient ring. -/
@@ -390,7 +385,7 @@ theorem symbolAt_Hecke_eigenrelation {R : Type*} [Ring R] {N : ℕ} (hcop : Nat.
     (q : ℚ) :
     a * symbolAt N φ q = symbolAt N φ ((p : ℚ) * q) +
       ∑ b : ZMod p, symbolAt N φ ((q + b.val) / p) := by
-  have h := hφ (weightTwoCuspEdge N (maninCuspAt 1) (rationalCusp q))
+  have h := hφ (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp q))
   rw [weightTwoHecke_prime, weightTwoHeckePrime_edge, map_sum, Fintype.sum_option] at h
   simpa only [symbolAt, primeHeckeCusp_infty, primeHeckeCusp_rational] using h.symm
 
@@ -423,11 +418,11 @@ private theorem translationCusp_val (k : ℤ) (x : ManinCusps) :
     (upperCusp_val 1 k 1 one_ne_zero (translation_det_ne_zero k) x)
 
 private theorem translationCusp_rational (k : ℤ) (q : ℚ) :
-    rationalCuspTranslate (ratGL (translationMatrix k) (translation_det_ne_zero k)) (rationalCusp q) =
-      rationalCusp (q + k) := by
+    rationalCuspTranslate (ratGL (translationMatrix k) (translation_det_ne_zero k)) (rationalManinCusp q) =
+      rationalManinCusp (q + k) := by
   apply Subtype.ext
   rw [translationCusp_val]
-  simp only [rationalCusp, OnePoint.map_some, Rat.cast_add, Rat.cast_intCast]
+  simp only [rationalManinCusp_val, OnePoint.map_some, Rat.cast_add, Rat.cast_intCast]
 
 private theorem translationCusp_infty (k : ℤ) :
     rationalCuspTranslate (ratGL (translationMatrix k) (translation_det_ne_zero k)) (maninCuspAt 1) =
@@ -441,12 +436,12 @@ theorem symbolAt_add_int {R : Type*} [AddCommGroup R] (N : ℕ)
     (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (q : ℚ) (k : ℤ) : symbolAt N φ (q + k) = symbolAt N φ q := by
   have h := cuspQ_translAct N k
-    (cuspDivisorFromInfty (rationalCusp q) - cuspDivisorFromInfty (maninCuspAt 1))
+    (cuspDivisorFromInfty (rationalManinCusp q) - cuspDivisorFromInfty (maninCuspAt 1))
   unfold translAct matrixAct at h
   rw [rationalDegreeZeroRep_edge, translationCusp_rational, translationCusp_infty] at h
-  change φ (cuspQ N (cuspDivisorFromInfty (rationalCusp (q+k)) -
+  change φ (cuspQ N (cuspDivisorFromInfty (rationalManinCusp (q+k)) -
     cuspDivisorFromInfty (maninCuspAt 1))) =
-      φ (cuspQ N (cuspDivisorFromInfty (rationalCusp q) -
+      φ (cuspQ N (cuspDivisorFromInfty (rationalManinCusp q) -
         cuspDivisorFromInfty (maninCuspAt 1)))
   exact congrArg φ h
 

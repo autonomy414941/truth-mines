@@ -128,7 +128,7 @@ set_option maxHeartbeats 1500000 in
 /-- Passing to the actual equation: the physical pivot limit has a single smooth
 spatial representative at each time, and its genuine strong time derivative is
 given by the unsmoothed nonlinear transport velocity at all interior times. -/
-theorem limiting_transport_equation (b:OrthonormalBasis (Fin 3) ℝ X) (δ B:ℝ) (b0:0≤B)
+private theorem limiting_transport_equation (b:OrthonormalBasis (Fin 3) ℝ X) (δ B:ℝ) (b0:0≤B)
     (A:Fin 3→((ℝ×X)×Val)→Val→L[ℝ]Val) (g:((ℝ×X)×Val)→Val)
     (a₀:Fin 3→Val→L[ℝ]Val) (Q:Set ((ℝ×X)×Val)) (cq:IsCompact Q) (off:∀p∉Q,(∀d,A d p=a₀ d) ∧ g p=0)
     (sa:∀d,ContDiff ℝ 1 (A d)) (sg:ContDiff ℝ 1 g) (cap:ℕ→ℝ≥0) (η:ℕ→ℝ)
@@ -137,8 +137,7 @@ theorem limiting_transport_equation (b:OrthonormalBasis (Fin 3) ℝ X) (δ B:ℝ
     (uc:UniformCauchySeqOn U atTop (Icc (-δ) δ)) (un:TendstoUniformlyOn U F atTop (Icc (-δ) δ)):
     ∃(f:ℝ→X→Val)(W:ℝ→Piv),
       (∀t∈Icc (-δ) δ,ContDiff ℝ ∞ (f t) ∧ ⇑(F t)=ᵐ[volX] f t ∧ ⇑(W t)=ᵐ[volX] physicalTransport b A g t (f t)) ∧
-      (∀t∈Ioo (-δ) δ,HasDerivAt F (W t) t) ∧
-      TendstoUniformlyOn (fun n=>deriv (U (n+3))) W atTop (Icc (-δ) δ) := by
+      (∀t∈Ioo (-δ) δ,HasDerivAt F (W t) t) := by
   classical
   let I:=Icc (-δ) δ
   have hs(t:ℝ)(ti:t∈I):∃f:X→Val,ContDiff ℝ ∞ f ∧ ⇑(F t)=ᵐ[volX] f:=by
@@ -193,7 +192,7 @@ theorem limiting_transport_equation (b:OrthonormalBasis (Fin 3) ℝ X) (δ B:ℝ
     obtain ⟨e,re,bound⟩:=pair n t ti
     have eq:e=W t:=Lp.ext (re.trans (wr t ti).symm)
     rwa [←eq]
-  refine ⟨f,W,(fun t ti=>⟨sf t ti,rf t ti,wr t ti⟩),fun t ti=>?_,all'⟩
+  refine ⟨f,W,(fun t ti=>⟨sf t ti,rf t ti,wr t ti⟩),fun t ti=>?_⟩
   apply hasDerivAt_of_tendstoUniformlyOn isOpen_Ioo (all'.mono Ioo_subset_Icc_self) (.of_forall fun n x hx=>?_)
     (fun x hx=>low.tendsto_at (Ioo_subset_Icc_self hx)) ti
   obtain ⟨_,_,_,_,_,_,_,_,hd,_⟩:=(pert (n+3)).2 x (abs_le.2 (Ioo_subset_Icc_self hx))
@@ -326,7 +325,7 @@ theorem constructed_symmetric_transport_solution (b:OrthonormalBasis (Fin 3) ℝ
   choose u₀ cap U F cap0 rep st uc un cf at0 using one
   have sa1(d:Fin 3):ContDiff ℝ 1 (A d):=(sa d).of_le (by simp)
   have sg1:ContDiff ℝ 1 g:=sg.of_le (by simp)
-  choose f W cg eq _ using (fun a=>limiting_transport_equation b δ B b0 A g a₀ Q cq off sa1 sg1 (cap a)
+  choose f W cg eq using (fun a=>limiting_transport_equation b δ B b0 A g a₀ Q cq off sa1 sg1 (cap a)
     η ηp ηv (U a) (F a) (fun n=>(st a n).2.1) (fun n=>(st a n).2.2) (uc a) (un a))
   obtain ⟨M,m0,stable⟩:=perturbed_stability_on_slab b δ B dp b0 A g a₀ Q cq off sa1 sg1 symA
   have compare (V Z:ℕ→ℝ→Piv) (v z:ℝ→Piv) (v₀ z₀:Piv)

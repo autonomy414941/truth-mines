@@ -1,0 +1,808 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Isometry Groups of Complex Hereditarily Indecomposable Banach Spaces Act Nearly Trivially: Resolution of the Ferenczi-Rosendal Conjecture},
+  pdfauthor={},
+  pdfsubject={math.FA; MSC 46B04, 46B03, 46B20, 68V20}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Gcal}{\mathcal{G}}
+\newcommand{\Kcal}{\mathcal{K}}
+\newcommand{\Ucal}{\mathcal{U}}
+\newcommand{\Rcal}{\mathcal{R}}
+\newcommand{\Isom}{\operatorname{Isom}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\clco}{\overline{\operatorname{co}}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\vspan}{\operatorname{span}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Isometry Groups of Complex Hereditarily\\
+Indecomposable Banach Spaces Act Nearly Trivially:\\
+Resolution of the Ferenczi--Rosendal Conjecture}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Anthropic Claude, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+    The principal theorems and supporting constructions are machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.35.0}, Mathlib \texttt{v4.35.0}) against the pinned repository snapshot \nolinkurl{97160d8618f0ef0e8afdd521dcb01ec3ad5a3c45} at \url{https://github.com/tomato414941/truth-mines/tree/97160d8618f0ef0e8afdd521dcb01ec3ad5a3c45/TruthMines/HereditarilyIndecomposableIsometries} using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero external certificates, zero \texttt{native\_decide}, and zero \texttt{sorry}; Section~\ref{sec:formalization} documents the exact formal scope, internal repository dependency, and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We prove that the surjective linear isometry group of every complex hereditarily indecomposable (HI) Banach space $X$ acts nearly trivially on $X$: there exists a direct sum decomposition $X = F \oplus H$, where $F$ is finite-dimensional and $H$ is closed, both invariant under $\Isom_\C(X)$, such that every surjective $\C$-linear isometry of $X$ acts on $H$ as multiplication by a unimodular scalar. Neither separability, reflexivity, nor the absence of a Schauder basis is assumed. This resolves Conjecture~8.1 of Ferenczi and Rosendal (\emph{Duke Math.\ J.}\ 162, 2013) and Problem~5.10 of Cabello S\'anchez, Ferenczi, and Randrianantoanina (\emph{S\~ao Paulo J.\ Math.\ Sci.}\ 16, 2022). Combined with Proposition~7.4 of Ferenczi and Rosendal, it follows that no complex HI Banach space admits an equivalent maximal, convex-transitive, or almost transitive norm.
+
+The proof is self-contained and proceeds without relying on the Gowers--Maurey $\lambda I + S$ theorem, reflexivity, or separability. First, we establish directly via Gelfand's theorem, essential-scalar uniqueness, and lacunary sign approximation that every individual isometry of a complex HI space is a unimodular scalar plus a finite-rank operator. Second, for a group $\Gcal$ of finite-rank perturbations of the identity, we show by trace averaging of moving projections inside quantitative Auerbach Euclidean models that if all nonzero vectors in the range of a moving projection $P$ had infinite-dimensional $\Gcal$-orbits, then $P$ would admit arbitrarily large families of pairwise almost orthogonal conjugates; products of the contractions $I - Q_k$ would then separate a normalized sequence, contradicting hereditary indecomposability. Hence every nontrivial finitary group possesses a nonzero finite-dimensional orbit. Third, on the closure of the sum $V$ of all finite-dimensional $\Gcal$-invariant subspaces inside the moved space $F(\Gcal) = \vspan\{gy - y : g \in \Gcal,\, y \in X\}$, pointwise compactness and the Baire category theorem yield a uniform bound on $\operatorname{rank}(g - I)$, whereas finite-dimensional trace averaging forces $\dim U \le 2\operatorname{rank}((g - I)|_U)$ for some $g \in \Gcal$ on every finite-dimensional invariant $U \subseteq F(\Gcal)$; consequently $V$ is finite-dimensional. Passing to the HI quotient $X / V$ forces $F(\Gcal) = V$, and a finite-dimensional affine fixed-point argument yields $X = F(\Gcal) \oplus H(\Gcal)$. The complete proof of the main theorem (Theorem~\ref{thm:main}) is formally verified in Lean~4 across 17 modules (3,636 lines), subject to the exact scope conventions in Section~\ref{sec:formalization}.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} hereditarily indecomposable Banach space, isometry group, nearly trivial action, finite-rank isometry, maximal norm, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 46B04 (primary); 46B03, 46B20, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+A complex Banach space $X$ is \emph{hereditarily indecomposable} (HI) if it is infinite-dimensional and no closed subspace of $X$ decomposes as the topological direct sum of two infinite-dimensional closed subspaces. Introduced by Gowers and Maurey~\cite{GowersMaurey1993} to resolve the unconditional basic sequence problem, complex HI spaces are famous for having extraordinarily rigid operator algebras: Gowers and Maurey proved that every bounded linear operator on a complex HI space is of the form $\lambda I + S$ with $\lambda \in \C$ and $S$ strictly singular, and Argyros and Haydon~\cite{ArgyrosHaydon2011} later constructed an HI $\mathcal{L}_\infty$-space on which every bounded operator is a scalar plus a compact operator.
+
+In the isometric theory of Banach spaces, this operator rigidity raises a natural question: how small must the group $\Isom_\C(X)$ of surjective $\C$-linear isometries of a complex HI space be? Allowing for renormings that introduce nontrivial isometries on a finite-dimensional summand while acting only by scalars on a closed complement, Ferenczi and Rosendal~\cite[Definition~1.5]{FerencziRosendal2013} defined a bounded subgroup $G \le \operatorname{GL}(X)$ to \emph{act nearly trivially} on $X$ if there exists a $G$-invariant direct sum decomposition $X = F \oplus H$, where $F$ is finite-dimensional and $H$ is closed, such that every $T \in G$ acts on $H$ as multiplication by a unimodular scalar.
+
+An early result of R\"abiger and Ricker~\cite{RabigerRicker1996,RabigerRicker1998} showed that every surjective linear isometry of a complex HI space is a scalar plus a compact operator. Ferenczi and Rosendal~\cite[Theorems~1.6 and~6.6]{FerencziRosendal2013} sharpened this to individual isometries: every single $T \in \Isom_\C(X)$ on a complex HI space (and more generally on any space with the $\lambda I + S$-property and no unconditional basic sequence) is a unimodular scalar plus a finite-rank operator, hence acts nearly trivially on $X$. Passing from individual isometries to the \emph{global} group $\Isom_\C(X)$ proved far subtler, however. Under the additional assumptions that $X$ is separable and reflexive, Ferenczi and Rosendal~\cite[Theorem~6.9]{FerencziRosendal2013} proved a dichotomy: either $\Isom_\C(X)$ acts nearly trivially on $X$, or there is an invariant decomposition $X = F \oplus H$ ($\dim F < \infty$) such that the restricted finitary group $\Isom_f(X)|_H$ is a countable, strong-operator-discrete, locally finite subgroup with no relatively compact nonzero orbits, forcing $X$ to possess a Schauder basis. Consequently, they obtained the global result only under three extra hypotheses~\cite[Theorem~1.8 and Corollary~6.8]{FerencziRosendal2013}: $X$ must be separable, reflexive, and \emph{without a Schauder basis}. Believing these hypotheses to be artifacts of the method, they formulated the following conjecture~\cite[Conjecture~8.1]{FerencziRosendal2013}:
+\begin{quote}
+  \emph{``Let $X$ be a complex HI space. Then the group of isometries acts nearly trivially on $X$.''}
+\end{quote}
+The same question was restated as Problem~5.10 in the survey of Cabello S\'anchez, Ferenczi, and Randrianantoanina~\cite{CabelloFerencziRandrianantoanina2022}: for a complex HI space $X$, show that $X$ does not admit an almost transitive norm, or even that the isometry group acts almost trivially (in the terminology of~\cite{FerencziRosendal2013}, nearly trivially) on $X$. Relatedly, Antunes, Ferenczi, Grivaux, and Rosendal~\cite[Question~8.4]{AntunesFerencziGrivauxRosendal2019} observed that a negative answer to whether a reflexive space can support an SOT-discrete infinite bounded group of finite-rank perturbations of the identity would settle the separable reflexive case of Conjecture~8.1 via~\cite[Theorem~6.9]{FerencziRosendal2013}.
+
+In this paper we resolve Conjecture~8.1 of~\cite{FerencziRosendal2013} and Problem~5.10 of~\cite{CabelloFerencziRandrianantoanina2022} in full generality, removing all separability, reflexivity, and basis-free assumptions simultaneously, and bypassing Question~8.4 of~\cite{AntunesFerencziGrivauxRosendal2019}.
+
+\subsection{Main Results}
+\label{sec:main-results}
+
+Let $\T = \{c \in \C : |c| = 1\}$ denote the unit circle, and let $\Isom_\C(X)$ denote the group of surjective $\C$-linear isometries of a complex Banach space $X$.
+
+\begin{theorem}[Ferenczi--Rosendal Conjecture]
+\label{thm:main}
+Let $X$ be a complex hereditarily indecomposable Banach space. Then there exist subspaces $F, H \subseteq X$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $F$ is finite-dimensional, $H$ is closed, and $X = F \oplus H$;
+  \item $T(F) \subseteq F$ for every $T \in \Isom_\C(X)$;
+  \item for every $T \in \Isom_\C(X)$, there exists $c \in \T$ such that $Tx = cx$ for all $x \in H$.
+\end{enumerate}
+\end{theorem}
+
+Note that in Theorem~\ref{thm:main}, since $T \in \Isom_\C(X)$ is a surjective linear isometry and $T(F) \subseteq F$ with $\dim_\C F < \infty$, one automatically has $T(F) = F$ and $T(H) = H$; moreover, the specific decomposition $(F, H)$ constructed in our proof is given by the moved space and fixed space of the subgroup $\Gcal = \Isom_f(X)$ of finitary isometries (finite-rank perturbations of the identity).
+
+Recall that an equivalent norm $\|\cdot\|$ on a Banach space $X$ is \emph{maximal} if no strictly larger group of surjective linear isometries is realized by an equivalent norm on $X$; every transitive, almost transitive, or convex-transitive norm is maximal~\cite{FerencziRosendal2013,CabelloFerencziRandrianantoanina2022}. Combining Theorem~\ref{thm:main} with Proposition~7.4 of Ferenczi and Rosendal~\cite{FerencziRosendal2013} (Proposition~7.5 in the preprint \texttt{arXiv:1106.5020}) yields the following immediate consequence, settling the first part of~\cite[Problem~5.10]{CabelloFerencziRandrianantoanina2022} as well.
+
+\begin{corollary}[No Equivalent Maximal Norm]
+\label{cor:no-maximal}
+No complex hereditarily indecomposable Banach space admits an equivalent maximal norm. In particular, no complex HI Banach space admits an equivalent convex-transitive or almost transitive norm.
+\end{corollary}
+
+\begin{proof}
+Since hereditary indecomposability is an isomorphic invariant, Theorem~\ref{thm:main} applies to every equivalent norm $\|\cdot\|$ on $X$, giving a decomposition $X = F \oplus H$ with $\dim_\C F < \infty$, $H$ closed (hence infinite-dimensional, since $\dim_\C X = \infty$ and $\dim_\C F < \infty$), $T(F) \subseteq F$, and $T|_H = c_T I_H$ ($|c_T| = 1$) for all $T \in \Isom_\C(X, \|\cdot\|)$. Following~\cite[Proposition~7.4]{FerencziRosendal2013}, pick a unit vector $x_0 \in H$ and a closed hyperplane $M \subseteq H$ such that $H = \C x_0 \oplus M$, and define an equivalent norm $|\!|\!|f + \alpha x_0 + m|\!|\!| = \|f\| + |\alpha| + \|m\|$ for $f \in F$, $\alpha \in \C$, $m \in M$. Every $T \in \Isom_\C(X, \|\cdot\|)$ preserves $|\!|\!|\cdot|\!|\!|$, while the involution $f + \alpha x_0 + m \mapsto f - \alpha x_0 + m$ is an isometry for $|\!|\!|\cdot|\!|\!|$ that does not act as a scalar on $H$ (since $M \neq \{0\}$), hence does not belong to $\Isom_\C(X, \|\cdot\|)$. Thus $\|\cdot\|$ is not maximal.
+\end{proof}
+
+\begin{remark}[Scope and Open Problems]
+\label{rem:scope}
+Three boundaries of Theorem~\ref{thm:main} should be noted explicitly. First, Theorem~\ref{thm:main} holds over $\C$, and its naive analogue over $\R$ (asserting that every real linear isometry acts as $\pm I_H$ on a finite-codimensional subspace $H$) is \emph{false}: Ferenczi~\cite{Ferenczi2007} constructed a real HI Banach space $X$ admitting a bounded complex structure $J \in \mathcal{B}(X)$ ($J^2 = -I$), and under the equivalent norm $\|x\|' = (\|x\|^2 + \|Jx\|^2)^{1/2}$ the operator $J$ becomes a surjective real linear isometry that cannot act as $\pm I_H$ on any nonzero subspace $H$. Any real-scalar analogue therefore requires either permitting larger finite-dimensional division-algebra actions on $H$ (see~\cite[\S6.2]{FerencziRosendal2013}) or imposing additional hypotheses ruling out complex structures. Second, Question~8.4 of Antunes, Ferenczi, Grivaux, and Rosendal~\cite{AntunesFerencziGrivauxRosendal2019} (whether a general reflexive Banach space can admit an SOT-discrete infinite bounded group of finitary automorphisms) remains open; our proof establishes Theorem~\ref{thm:main} directly from hereditary indecomposability without answering that question. Third, Corollary~\ref{cor:no-maximal} is presented here as a paper-level consequence of Theorem~\ref{thm:main} via~\cite[Proposition~7.4]{FerencziRosendal2013} and is not separately formalized in Lean~4; likewise, the existence of HI spaces~\cite{GowersMaurey1993,ArgyrosHaydon2011} is neither used nor formalized (see Section~\ref{sec:formalization}).
+\end{remark}
+
+\subsection{Proof Architecture}
+\label{sec:architecture}
+
+Rather than using the Gowers--Maurey $\lambda I + S$ theorem or the separable reflexive SOT-discreteness machinery of~\cite{FerencziRosendal2013}, our proof builds a self-contained six-stage pipeline from the definition of hereditary indecomposability alone:
+\begin{enumerate}[label=\textbf{Stage~\arabic*.},leftmargin=4.8em,itemsep=2pt]
+  \item \emph{Single isometries are scalar plus finite rank} (Section~\ref{sec:single}): using Gelfand's theorem for isometries with one-point spectrum, uniqueness of essential scalars on HI spaces, Riesz splitting via resolvents $(T - (1+t)I)^{-1}$, and lacunary sign approximation of eigenvalues, we prove directly that every $T \in \Isom_\C(X)$ has the form $\omega I + \text{finite rank}$ with $|\omega| = 1$ (Theorem~\ref{thm:single-isometry}).
+  \item \emph{Almost orthogonal conjugates of moving projections} (Section~\ref{sec:conjugates}): for any finitary isometry $T$ in a real finitary group $\Gcal$, we form the projection $P$ onto $\ran(T - I)$ along $\ker(T - I)$, which satisfies $\|I - P\| \le 1$ and is orthogonal in every $T$-invariant Euclidean model. Assuming every nonzero vector in $\ran(P)$ has an infinite-dimensional $\Gcal$-orbit, trace averaging in a large Auerbach Euclidean model $L$ makes $\tr(hPh^{-1}gPg^{-1})$ arbitrarily small simultaneously over a finite set $s \subseteq \Gcal$, and subspace-independence of the trace transfers this bound to the fixed-dimension space $\ran(hPh^{-1}) + \ran(gPg^{-1})$ of dimension at most $2\operatorname{rank}(P)$, yielding operator-norm almost orthogonality (Theorem~\ref{thm:almost-orth}).
+  \item \emph{Existence of finite-dimensional orbits} (Section~\ref{sec:orbits}): if a nontrivial finitary group $\Gcal \le \Isom_\C(X)$ on a complex HI space had no nonzero vector in $\ran(T - I)$ with finite-dimensional orbit, Stage~2 would produce pairwise almost orthogonal conjugates $Q_n = g_n P g_n^{-1}$ and unit vectors $x_n \in \ran(Q_n)$; products of the contractions $I - Q_k$ would then approximate all finite coordinate projections on $(x_n)$, contradicting hereditary indecomposability (Theorem~\ref{thm:finite-orbit}).
+  \item \emph{Uniform rank bound via compactness and Baire category} (Section~\ref{sec:rank-bound}): if a finitary group $\Gcal$ on a complex HI space $Y$ has a dense set of vectors with finite-dimensional $\Gcal$-invariant spans, then the SOT closure $\Kcal = \overline{\Gcal}$ is compact and consists of surjective linear isometries. By Stage~1, $\Kcal$ is covered by the countably many SOT-closed rank sets $\Rcal_R$; Baire category and finite compactness covering yield a uniform bound on $\operatorname{rank}_\C(g - I)$ for $g \in \Gcal$ (Theorem~\ref{thm:rank-bound}).
+  \item \emph{Finite-dimensionality of the moved space} (Section~\ref{sec:moved-space}): the moved space $F(\Gcal) = \vspan_\C\{gy - y : g \in \Gcal,\, y \in X\}$ meets the fixed space $H(\Gcal)$ only at $0$ (by orthogonality in Auerbach models). If the union $V$ of finite-dimensional $\Gcal$-invariant subspaces of $F(\Gcal)$ were infinite-dimensional, Stage~4 on $Y = \overline{V}$ would bound $\operatorname{rank}_\C((g - I)|_Y) \le R$, whereas finite-dimensional trace averaging on an invariant $U \subseteq V$ of dimension $\ge 2R + 1$ produces $g \in \Gcal$ with $\dim_\C U \le 2\operatorname{rank}_\C((g - I)|_U)$. Hence $\dim_\C V < \infty$. Passing to the HI quotient $X/V$ and applying Stage~3 forces $F(\Gcal) = V$ (Theorem~\ref{thm:finite-moved}).
+  \item \emph{Global decomposition} (Section~\ref{sec:moved-space}): since $\dim_\C F(\Gcal) < \infty$, the minimal-Euclidean-norm point in $\clco(\Gcal x)$ inside $\C x + F(\Gcal)$ splits every $x \in X$ into $F(\Gcal) + H(\Gcal)$ (Proposition~\ref{prop:codisjoint}), completing the proof of Theorem~\ref{thm:main}.
+\end{enumerate}
+
+%======================================================================
+\section{Single Isometries of Complex HI Spaces}
+\label{sec:single}
+%======================================================================
+
+In this section we establish directly---without invoking the Gowers--Maurey $\lambda I + S$ theorem or Riesz functional calculus---that every surjective $\C$-linear isometry of a complex HI Banach space is a unimodular scalar multiple of a finite-rank perturbation of the identity.
+
+\subsection{Hereditary Indecomposability and Contraction Separation}
+\label{sec:hi-sep}
+
+\begin{definition}[Hereditarily Indecomposable Space]
+\label{def:hi}
+A complex normed space $X$ is \emph{hereditarily indecomposable} (HI) if $\dim_\C X = \infty$ and whenever $Y, Z \subseteq X$ are closed subspaces with $Y \cap Z = \{0\}$ and $Y + Z$ closed, at least one of $Y, Z$ is finite-dimensional.
+\end{definition}
+
+In a Banach space, two closed subspaces $Y, Z$ with $Y \cap Z = \{0\}$ form a topological direct sum precisely when $Y + Z$ is closed. The following three basic properties are immediate from Definition~\ref{def:hi}.
+
+\begin{lemma}[Distance Criterion and Stability]
+\label{lem:hi-basic}
+Let $X$ be a complex HI Banach space.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item If $Y, Z \subseteq X$ are subspaces and $C \in \R$ satisfies $\|y\| \le C\|y + z\|$ for all $y \in Y$ and $z \in Z$, then either $Y$ or $Z$ is finite-dimensional.
+  \item Every infinite-dimensional closed subspace of $X$ is HI.
+  \item For every finite-dimensional subspace $U \subseteq X$, the quotient $X / U$ is HI.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), continuity extends the inequality $\|y\| \le C\|y + z\|$ to $\overline{Y} \times \overline{Z}$. Taking $z = -y$ shows $\overline{Y} \cap \overline{Z} = \{0\}$, and for $(y,z) \in \overline{Y} \times \overline{Z}$ we have $\|y\| \le |C|\,\|y+z\|$ and $\|z\| \le (|C|+1)\|y+z\|$, so the addition map $\overline{Y} \times \overline{Z} \to X$ is bounded below with constant $(|C|+1)^{-1}$. Since $\overline{Y} \times \overline{Z}$ is complete, its range $\overline{Y} + \overline{Z}$ is closed, so one of $\overline{Y}, \overline{Z}$ (hence one of $Y, Z$) is finite-dimensional.
+
+Statement (ii) follows because closed subspaces of a closed subspace $M \subseteq X$ remain closed in $X$. For (iii), let $q : X \to X/U$ be the quotient map and pick a bounded linear projection $\pi : X \to U$ onto the finite-dimensional subspace $U$. Clearly $\dim_\C(X/U) = \infty$. If $Y, Z \subseteq X/U$ are closed with $Y \cap Z = \{0\}$ and $Y + Z$ closed, set $Y' = q^{-1}(Y) \cap \ker(\pi)$ and $Z' = q^{-1}(Z)$. Both are closed in $X$, $Y' \cap Z' = \{0\}$ (if $x \in Y' \cap Z'$ then $q(x) \in Y \cap Z = \{0\}$, so $x \in U$ and $\pi x = x = 0$), and $Y' + Z' = q^{-1}(Y + Z)$ is closed (since $U \subseteq Z'$ and $q^{-1}(Y) \subseteq Y' + U$). By Definition~\ref{def:hi}, either $Y'$ or $Z'$ is finite-dimensional; since $q^{-1}(Y) \subseteq Y' + U$ and $q$ is surjective, either $Y$ or $Z$ is finite-dimensional.
+\end{proof}
+
+Our sole mechanism for deriving contradictions from hereditary indecomposability (used both in Stage~1 for eigenvalues and in Stage~3 for almost orthogonal projections) is the following elementary separation criterion, which captures the impossibility of an approximate unconditional basic sequence without constructing a basic sequence explicitly.
+
+\begin{proposition}[Separation by Contractions]
+\label{prop:false-contractions}
+Let $X$ be a complex HI Banach space. There do not exist a sequence $(x_n)_{n \ge 0}$ of unit vectors in $X$ and a sequence $(\delta_n)_{n \ge 0}$ of real numbers with $\sum_{j \in s} \delta_j \le \frac{1}{2}$ for every finite $s \subset \N$ such that for every finite $s \subset \N$ and every predicate $p : \N \to \{\mathrm{true}, \mathrm{false}\}$, there exists a linear contraction $\Phi : X \to X$ ($\|\Phi\| \le 1$) satisfying
+\[
+  \|\Phi x_j - x_j\| \le \delta_j \quad \text{if } p(j),
+  \qquad\text{and}\qquad
+  \|\Phi x_j\| \le \delta_j \quad \text{if } \neg p(j),
+\]
+for all $j \in s$.
+\end{proposition}
+
+\begin{proof}
+Suppose toward a contradiction that such $(x_n)$ and $(\delta_n)$ exist. For any finite $s \subset \N$, any predicate $p$, any coefficients $(c_j)_{j \in s} \subset \C$, and any $M \ge 0$ with $|c_j| \le M$ for all $j \in s$, pick the corresponding contraction $\Phi$. Writing $u = \sum_{j \in s} c_j x_j$ and $u_p = \sum_{j \in s,\, p(j)} c_j x_j$, we have
+\[
+  u_p = \Phi(u) - \sum_{j \in s} c_j\bigl(\Phi x_j - \mathbf{1}_{p(j)} x_j\bigr),
+\]
+so by the triangle inequality and $\|\Phi\| \le 1$,
+\begin{equation}
+\label{eq:contraction-err}
+  \|u_p\| \le \|u\| + \sum_{j \in s} M \delta_j \le \|u\| + \frac{M}{2}.
+\end{equation}
+For any nonempty finite $s \subset \N$ and any $j \in s$, applying~\eqref{eq:contraction-err} with $M = \max_{i \in s} |c_i| = |c_{i_0}|$ and the singleton predicate $p(i) \iff (i = i_0)$ gives $|c_{i_0}| = \|c_{i_0} x_{i_0}\| \le \|u\| + \frac{1}{2}|c_{i_0}|$, whence $|c_j| \le |c_{i_0}| \le 2\|u\|$. In particular, the vectors $(x_n)_{n \ge 0}$ are linearly independent, so both $Y = \vspan_\C\{x_{2k} : k \ge 0\}$ and $Z = \vspan_\C\{x_{2k+1} : k \ge 0\}$ are infinite-dimensional. Given $y \in Y$ and $z \in Z$, write $y + z = \sum_{j=0}^{2N-1} c_j x_j$ with $y = \sum_{k=0}^{N-1} c_{2k} x_{2k}$. Taking $M = 2\|y + z\|$ and $p(j) \iff (j \text{ is even})$ in~\eqref{eq:contraction-err} yields $\|y\| \le \|y + z\| + \frac{1}{2}(2\|y + z\|) = 2\|y + z\|$, contradicting Lemma~\ref{lem:hi-basic}(i).
+\end{proof}
+
+\subsection{Gelfand's Theorem and Essential Scalars}
+\label{sec:gelfand-essential}
+
+We next recall an elementary, completely self-contained proof of Gelfand's theorem~\cite{Gelfand1941} for surjective linear isometries with spectrum $\{1\}$.
+
+\begin{proposition}[Gelfand's Theorem for Isometries]
+\label{prop:gelfand}
+Let $X$ be a complex Banach space and $T \in \Isom_\C(X)$. If $T - \mu I$ is bijective for every $\mu \in \C \setminus \{1\}$, then $T = I$.
+\end{proposition}
+
+\begin{proof}
+Set $N = T - I \in \mathcal{B}(X)$ and $F(w) = I - w N = (1 + w)I - wT$ for $w \in \C$. For $w = 0$, $F(0) = I$ is invertible; for $w \neq 0$, $F(w) = -w\bigl(T - \frac{1+w}{w} I\bigr)$ is bijective since $\frac{1+w}{w} \neq 1$, hence invertible in $\mathcal{B}(X)$ by the bounded inverse theorem. Thus $E(w) = F(w)^{-1}$ defines an entire $\mathcal{B}(X)$-valued function. Because $T$ is isometric, for every $w \in \C$ and $x \in X$,
+\[
+  \bigl||1+w| - |w|\bigr|\,\|E(w)x\|
+  = \bigl|\|(1+w)E(w)x\| - \|wTE(w)x\|\bigr|
+  \le \|F(w)E(w)x\| = \|x\|,
+\]
+so $\bigl||1+w| - |w|\bigr|\,\|E(w)\| \le 1$. Since $|1+w|^2 - |w|^2 = 1 + 2\operatorname{Re} w$, multiplying by $|1+w| + |w|$ gives
+\begin{equation}
+\label{eq:gelfand-strip}
+  |1 + 2\operatorname{Re} w|\,\|E(w)\| \le |1+w| + |w|.
+\end{equation}
+Fix any $\rho > 0$ and consider the entire function $g(\zeta) = (\zeta^2 + \rho^2)E(\zeta - \frac{1}{2})$. On the circle $|\zeta| = \rho$, we have $\rho^2 = \zeta\bar{\zeta}$, so $|\zeta^2 + \rho^2| = |\zeta(\zeta + \bar{\zeta})| = 2\rho|\operatorname{Re}\zeta|$. Setting $w = \zeta - \frac{1}{2}$ yields $1 + 2\operatorname{Re} w = 2\operatorname{Re}\zeta$ and $|1+w| + |w| = |\zeta + \frac{1}{2}| + |\zeta - \frac{1}{2}| \le 2\rho + 1$, so by~\eqref{eq:gelfand-strip},
+\[
+  \|g(\zeta)\| = \rho \cdot 2|\operatorname{Re}\zeta|\,\|E(w)\| \le \rho(2\rho + 1)
+  \qquad (|\zeta| = \rho).
+\]
+By the maximum modulus principle, $\|g(\zeta)\| \le \rho(2\rho + 1)$ for all $|\zeta| \le \rho$. Given any $w \in \C$, put $\zeta = w + \frac{1}{2}$ and $\rho = 2|\zeta| + 1 \ge 1$. Then $|\zeta| \le \rho/2$, so $|\zeta^2 + \rho^2| \ge \rho^2 - |\zeta|^2 \ge \frac{3}{4}\rho^2$, whence
+\[
+  \frac{3}{4}\rho^2 \|E(w)\| \le \|g(\zeta)\| \le \rho(2\rho + 1) \le 3\rho^2,
+\]
+giving $\|E(w)\| \le 4$ for all $w \in \C$. By Liouville's theorem, $E$ is constant, so $E(1) = E(0) = I$, hence $F(1) = I$, which means $2x - Tx = x$, i.e., $T = I$.
+\end{proof}
+
+\begin{definition}[Cofinite Boundedness Below]
+\label{def:bbc}
+A bounded linear operator $A \in \mathcal{B}(X)$ is \emph{bounded below on a finite-codimensional closed subspace} (written $\mathrm{BBC}(A)$) if there exist a closed subspace $W \subseteq X$ with $\dim_\C(X/W) < \infty$ and a constant $c > 0$ such that $c\|x\| \le \|Ax\|$ for all $x \in W$.
+\end{definition}
+
+\begin{lemma}[Fredholm and Riesz Properties under $\mathrm{BBC}$]
+\label{lem:bbc-decomp}
+Let $X$ be a complex Banach space.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item If $A \in \mathcal{B}(X)$ satisfies $\mathrm{BBC}(A)$, then every bounded sequence $(u_n)$ in $X$ for which $(Au_n)$ converges has a convergent subsequence.
+  \item If $A \in \mathcal{B}(X)$ satisfies $\mathrm{BBC}(A)$, then $\dim_\C\ker(A) < \infty$ and $\ran(A)$ is closed in $X$.
+  \item If $T \in \Isom_\C(X)$ and $|\mu| \neq 1$, then $T - \mu I$ is bijective.
+  \item If $T \in \Isom_\C(X)$, $|\mu| = 1$, and $\mathrm{BBC}(T - \mu I)$, then $X = \ker(T - \mu I) \oplus \ran(T - \mu I)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i) and (ii), let $W \subseteq X$ be closed of finite codimension with $c\|w\| \le \|Aw\|$ ($w \in W$). Choose a bounded projection $\pi : X \to W$; then $K = \ker(\pi)$ is finite-dimensional. For (i), if $\|u_n\| \le R$ and $Au_n \to v$, then $(u_n - \pi u_n)$ is bounded in $K$, so along a subsequence $u_{\varphi(n)} - \pi u_{\varphi(n)} \to k \in K$. Then $A(\pi u_{\varphi(n)}) \to v - Ak$, so $(\pi u_{\varphi(n)})$ is Cauchy in $W$ by boundedness below, hence converges to some $w \in W$, giving $u_{\varphi(n)} \to k + w$.
+
+For (ii), the restriction of the quotient map $X \to X/W$ to $\ker(A)$ is injective (since $W \cap \ker(A) = \{0\}$), so $\dim_\C\ker(A) \le \dim_\C(X/W) < \infty$. Since $A|_W$ is bounded below on the complete space $W$, $A(W)$ is closed in $X$; because $X/W$ is finite-dimensional, $\ran(A) = A(W) + A(K)$ is closed in $X$.
+
+For (iii), when $|\mu| < 1$ we write $T - \mu I = T(I - \mu T^{-1})$ and invert by Neumann series; when $|\mu| > 1$ we write $T - \mu I = -\mu(I - \mu^{-1}T)$.
+
+For (iv), by replacing $T$ with $\mu^{-1}T$ we may assume $\mu = 1$. If $z \in \ker(T - I) \cap \ran(T - I)$, say $Tz = z$ and $Ty - y = z$, then by induction $T^n y = y + nz$, so $n\|z\| = \|T^n y - y\| \le 2\|y\|$ for all $n \in \N$, forcing $z = 0$. To see that $X = \ker(T - I) + \ran(T - I)$, fix $x \in X$ and put $t_n = \frac{1}{n+1}$. By (iii) there exists $y_n \in X$ with $Ty_n - (1 + t_n)y_n = x$. Set $z_n = t_n y_n$. Since
+\[
+  (1 + t_n)\|y_n\| - \|y_n\| = \|(1 + t_n)y_n\| - \|Ty_n\| \le \|Ty_n - (1 + t_n)y_n\| = \|x\|,
+\]
+we have $\|z_n\| \le \|x\|$. Moreover $(T - I)y_n = x + z_n$, so $(T - I)z_n = t_n(x + z_n) \to 0$ as $n \to \infty$. By (i), a subsequence $z_{\varphi(n)}$ converges to some $w \in X$; then $(T - I)w = 0$, and $x + w = \lim_n (T - I)y_{\varphi(n)} \in \ran(T - I)$ by (ii). Writing $x = (-w) + (x + w)$ gives the decomposition.
+\end{proof}
+
+\begin{lemma}[Uniqueness of Essential Scalars]
+\label{lem:essential}
+Let $X$ be a complex Banach space and $A \in \mathcal{B}(X)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item If $\mathrm{BBC}(A)$ fails, then for every $\varepsilon > 0$ there exists an infinite-dimensional subspace $Y \subseteq X$ such that $\|Ay\| \le \varepsilon\|y\|$ for all $y \in Y$.
+  \item If $X$ is HI, then there is at most one scalar $\mu \in \C$ for which $\mathrm{BBC}(A - \mu I)$ fails.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), failure of $\mathrm{BBC}(A)$ implies that for every finite family $s \subset X^*$ and every $\eta > 0$, since $\bigcap_{f \in s}\ker(f)$ is closed of finite codimension, there is a unit vector $x \in \bigcap_{f \in s}\ker(f)$ with $\|Ax\| \le \eta$. Inductively construct unit vectors $x_n \in X$ and functionals $f_n \in X^*$ with $\|f_n\| \le 1$, $f_n(x_n) = 1$, $f_i(x_j) = 0$ for $i < j$, and $\|Ax_n\| \le \varepsilon 4^{-(n+1)}$. For any finite combination $y = \sum_{i=0}^{N-1} c_i x_i$, strong induction on $j < N$ using $c_j = f_j(y) - \sum_{i < j} c_i f_j(x_i)$ yields $|c_j| \le 2^j\|y\|$: indeed,
+\[
+  |c_j| \le \|y\| + \sum_{i=0}^{j-1} 2^i \|y\| = 2^j \|y\|.
+\]
+Hence $(x_n)$ is linearly independent, $Y = \vspan_\C\{x_n : n \ge 0\}$ is infinite-dimensional, and for $y = \sum_{i=0}^{N-1} c_i x_i \in Y$,
+\[
+  \|Ay\| \le \sum_{i=0}^{N-1} |c_i|\,\|Ax_i\|
+  \le \sum_{i=0}^{N-1} 2^i \|y\| \cdot \varepsilon 4^{-(i+1)}
+  = \frac{\varepsilon}{4}\|y\| \sum_{i=0}^{N-1} 2^{-i}
+  \le \frac{\varepsilon}{2}\|y\| \le \varepsilon\|y\|.
+\]
+For (ii), suppose $\mu \neq \nu$ both fail $\mathrm{BBC}$. Put $\varepsilon = |\nu - \mu|/4 > 0$ and apply (i) to $A - \mu I$ and $A - \nu I$ to obtain infinite-dimensional subspaces $Y, Z \subseteq X$ with $\|(A - \mu I)y\| \le \varepsilon\|y\|$ ($y \in Y$) and $\|(A - \nu I)z\| \le \varepsilon\|z\|$ ($z \in Z$). Put $M = \|A - \nu I\|$. For $y \in Y$ and $z \in Z$, the identity
+\[
+  (\nu - \mu)y = (A - \mu I)y - \bigl((A - \nu I)(y + z) - (A - \nu I)z\bigr)
+\]
+and the bound $\|z\| \le \|y + z\| + \|y\|$ yield
+\[
+  4\varepsilon\|y\| \le \varepsilon\|y\| + M\|y + z\| + \varepsilon(\|y + z\| + \|y\|),
+\]
+so $\|y\| \le \frac{M + \varepsilon}{2\varepsilon}\|y + z\|$, contradicting Lemma~\ref{lem:hi-basic}(i).
+\end{proof}
+
+\subsection{Finiteness of Eigenvalues and Scalar-Plus-Finite-Rank Decomposition}
+\label{sec:single-thm}
+
+To show that an isometry on a complex HI space has only finitely many eigenvalues, we use a direct nested-interval simultaneous approximation lemma for rapidly decaying angles (compare the nested-interval phase-approximation method of~\cite[\S6.1]{FerencziRosendal2013}, adapted here to feed directly into Proposition~\ref{prop:false-contractions}).
+
+\begin{lemma}[Lacunary Sign Approximation]
+\label{lem:lacunary}
+Let $(\theta_n)_{n \ge 0}$ and $(\delta_n)_{n \ge 0}$ be real sequences such that $0 < |\theta_n| \le \delta_n \le 1$ and $8|\theta_{n+1}| \le \delta_{n+1}|\theta_n|$ for all $n \ge 0$. Then for every predicate $p : \N \to \{\mathrm{true}, \mathrm{false}\}$ and every $N \in \N$, there exists $m \in \N$ such that for all $k < N$,
+\[
+  |e^{im\theta_k} - 1| \le \delta_k \quad \text{if } p(k),
+  \qquad\text{and}\qquad
+  |e^{im\theta_k} + 1| \le \delta_k \quad \text{if } \neg p(k).
+\]
+\end{lemma}
+
+\begin{proof}
+We prove by induction on $N$ that for any reals $u \ge 0$ and $L \ge 1$ such that $L \ge 8/|\theta_{N-1}|$ whenever $N \ge 1$, there exists an integer $m \in [u, u + L]$ satisfying the desired inequalities for all $k < N$. For $N = 0$, take $m = \lceil u \rceil$. For the step $N \to N + 1$, let $\tau = 0$ if $p(N)$ and $\tau = \pi$ otherwise. Set $j = \lceil (|\theta_N| u - \tau)/(2\pi) \rceil \in \Z$ and $t = (\tau + 2\pi j)/|\theta_N|$. Then $u \le t$ and $|\theta_N| t \le |\theta_N| u + 2\pi$. Put $L' = \delta_N / |\theta_N| \ge 1$. If $N = n + 1$, then $L' = \delta_{n+1}/|\theta_{n+1}| \ge 8/|\theta_n|$ by hypothesis. Applying the induction hypothesis to $(t, L')$ gives $m \in \N$ with $t \le m \le t + \delta_N/|\theta_N|$ satisfying the condition for all $k < N$. Then $u \le m$ and, since $2\pi + \delta_N \le 2\pi + 1 < 8 \le L|\theta_N|$,
+\[
+  |\theta_N| m \le |\theta_N| t + \delta_N \le |\theta_N| u + 2\pi + \delta_N \le |\theta_N|(u + L),
+\]
+so $m \le u + L$. Finally, putting $e = |\theta_N| m - |\theta_N| t \in [0, \delta_N]$, we have $m|\theta_N| = \tau + 2\pi j + e$; accounting for the sign of $\theta_N$ and using $|e^{i(\pm\tau + 2\pi k \pm e)} - e^{\pm i\tau}| = |e^{\pm ie} - 1| \le |e| \le \delta_N$ yields $|e^{im\theta_N} - 1| \le \delta_N$ when $p(N)$ and $|e^{im\theta_N} + 1| \le \delta_N$ when $\neg p(N)$. Applying the claim with $u = 0$ and $L = 1 + \sum_{n=0}^{N-1} 8/|\theta_n|$ proves the lemma.
+\end{proof}
+
+\begin{proposition}[Finitely Many Eigenvalues]
+\label{prop:finite-eigs}
+Every surjective $\C$-linear isometry $T$ of a complex HI Banach space $X$ has only finitely many eigenvalues.
+\end{proposition}
+
+\begin{proof}
+Suppose the set of eigenvalues of $T$ is infinite. Every eigenvalue lies on the compact circle $\T$, so there is an accumulation point $\omega \in \T$. Using continuity of $\arg(\mu/\omega)$ at $\mu = \omega$, we can find eigenvalues $\mu = \omega e^{i\theta}$ with arbitrarily small nonzero $\theta \in \R$ and unit eigenvectors $x$. Setting $\delta_n = 4^{-(n+1)}$, recursively pick nonzero angles $\theta_n$ and unit eigenvectors $x_n$ ($T x_n = \omega e^{i\theta_n} x_n$) such that $|\theta_0| < \delta_0$ and $|\theta_{n+1}| < \min\bigl(\delta_{n+1}, \frac{1}{8}\delta_{n+1}|\theta_n|\bigr)$. Then $\sum_{j \in s} \delta_j \le \frac{1}{3} \le \frac{1}{2}$ for every finite $s \subset \N$. Given any finite $s \subset \N$ and predicate $p$, the case $s = \emptyset$ is vacuous (take $\Phi = I$); for nonempty $s$, Lemma~\ref{lem:lacunary} with $N = \max(s) + 1$ yields $m \in \N$ with $|e^{im\theta_j} \mp 1| \le \delta_j$ for all $j \in s$. The operator
+\[
+  \Phi = \frac{1}{2}\bigl(I + \omega^{-m} T^m\bigr)
+\]
+is a linear contraction satisfying $\Phi x_j = \frac{1}{2}(1 + e^{im\theta_j}) x_j$, so $\|\Phi x_j - x_j\| = \frac{1}{2}|e^{im\theta_j} - 1| \le \delta_j$ when $p(j)$ and $\|\Phi x_j\| = \frac{1}{2}|e^{im\theta_j} + 1| \le \delta_j$ when $\neg p(j)$, contradicting Proposition~\ref{prop:false-contractions}.
+\end{proof}
+
+\begin{theorem}[Single Isometries on Complex HI Spaces {\cite[Theorem~6.6]{FerencziRosendal2013}}]
+\label{thm:single-isometry}
+Let $X$ be a complex HI Banach space and $T \in \Isom_\C(X)$. Then there exist $\omega \in \T$ and a finite-dimensional subspace $M \subseteq X$ such that $Tx - \omega x \in M$ for all $x \in X$.
+\end{theorem}
+
+\begin{proof}
+Let $\Lambda$ be the set of eigenvalues $\mu$ of $T$ for which $\mathrm{BBC}(T - \mu I)$ holds. By Proposition~\ref{prop:finite-eigs}, $\Lambda$ is finite. For each $\mu \in \Lambda$, Lemma~\ref{lem:bbc-decomp}(ii) and~(iv) show that $\ran(T - \mu I)$ is closed and finite-codimensional (complemented by the finite-dimensional eigenspace $\ker(T - \mu I)$). Hence
+\[
+  X_0 = \bigcap_{\mu \in \Lambda} \ran(T - \mu I)
+\]
+is a closed, finite-codimensional subspace of $X$ invariant under both $T$ and $T^{-1}$. Let $T_0 = T|_{X_0} \in \Isom_\C(X_0)$.
+
+We claim that $T_0 - \mu I$ is bijective on $X_0$ whenever $\mathrm{BBC}(T - \mu I)$ holds. If $|\mu| \neq 1$, this is Lemma~\ref{lem:bbc-decomp}(iii). If $|\mu| = 1$, suppose $z \in X_0$ satisfies $T_0 z = \mu z$ and $z \neq 0$; then $\mu \in \Lambda$, so $z \in \ran(T - \mu I)$, contradicting $\ker(T - \mu I) \cap \ran(T - \mu I) = \{0\}$ (Lemma~\ref{lem:bbc-decomp}(iv)). Thus $T_0 - \mu I$ is injective. Since $\mathrm{BBC}(T - \mu I)$ restricts to $\mathrm{BBC}(T_0 - \mu I)$ on $X_0$, Lemma~\ref{lem:bbc-decomp}(iv) gives $X_0 = \ker(T_0 - \mu I) \oplus \ran(T_0 - \mu I) = \ran(T_0 - \mu I)$, proving bijectivity.
+
+Consequently, if $\omega \in \T$ has the property that $\mathrm{BBC}(T - \mu I)$ holds for all $\mu \neq \omega$, then $\omega^{-1}T_0 - \nu I = \omega^{-1}(T_0 - \omega\nu I)$ is bijective for every $\nu \neq 1$, so Proposition~\ref{prop:gelfand} gives $T_0 = \omega I_{X_0}$. Now if $\mathrm{BBC}(T - \mu I)$ held for \emph{every} $\mu \in \C$, this would give $T_0 = I_{X_0}$ and $T_0 = -I_{X_0}$, hence $X_0 = \{0\}$, contradicting $\dim_\C(X/X_0) < \infty$ and $\dim_\C X = \infty$. Therefore there exists at least one scalar $\omega \in \C$ where $\mathrm{BBC}(T - \omega I)$ fails. Since $\|Tx - \omega x\| \ge |1 - |\omega||\,\|x\|$, we must have $|\omega| = 1$. By Lemma~\ref{lem:essential}(ii), $\omega$ is unique, so $\mathrm{BBC}(T - \mu I)$ holds for all $\mu \neq \omega$. Thus $T_0 = \omega I_{X_0}$, i.e., $X_0 \subseteq \ker(T - \omega I)$. Since $X_0$ has finite codimension in $X$, $M = \ran(T - \omega I)$ is finite-dimensional.
+\end{proof}
+
+%======================================================================
+\section{Almost Orthogonal Conjugates of Moving Projections}
+\label{sec:conjugates}
+%======================================================================
+
+In this section we work over $\R$ (complex spaces are handled by restricting scalars to $\R$ in Section~\ref{sec:orbits}). Our goal is Theorem~\ref{thm:almost-orth}: if a group $\Gcal$ of finite-rank isometries has no nonzero vector with finite-dimensional orbit in the range of a moving projection $P$, then $P$ admits conjugates that are arbitrarily close to orthogonal to any finite list of prior conjugates.
+
+\subsection{Euclidean Models and Finite-Dimensional Averaging}
+\label{sec:averaging}
+
+We use a quantitative form of Auerbach's theorem~\cite{Auerbach1933I,Auerbach1933II,Auerbach1934III} (see Section~\ref{sec:formalization} for its Lean~4 formalization): setting $c_d = 4^{-(d+2)} > 0$ (which is positive and non-increasing in $d \in \N$), every $d$-dimensional real normed space $M$ admits a linear isomorphism $\varphi : M \xrightarrow{\sim} \ell_2^d(\R)$ satisfying
+\begin{equation}
+\label{eq:auerbach}
+  c_d \|x\|^2 \le \|\varphi x\|^2 \le \|x\|^2 \quad (x \in M),
+  \qquad\text{and}\qquad
+  \|\varphi(gx)\| = \|\varphi x\| \quad (g \in \Isom_\R(M),\, x \in M).
+\end{equation}
+The dependence of $c_d$ solely on $d$ (and not on the geometry of $M$) is crucial in Theorem~\ref{thm:almost-orth} below.
+
+\begin{lemma}[Minimal-Norm Fixed Point]
+\label{lem:fixed-clco}
+Let $V$ be a finite-dimensional real normed space and let $O \subseteq V$ be nonempty and bounded. Then $\clco(O)$ contains a point $Z$ fixed by every $g \in \Isom_\R(V)$ that satisfies $g(O) \subseteq O$.
+\end{lemma}
+
+\begin{proof}
+Let $\varphi : V \to \ell_2^d(\R)$ satisfy~\eqref{eq:auerbach}. The set $K = \clco(O)$ is nonempty, compact, and convex, so the continuous function $z \mapsto \|\varphi z\|$ attains its minimum on $K$ at some point $Z \in K$. If $g \in \Isom_\R(V)$ maps $O$ into $O$, then by linearity and continuity $g(K) \subseteq K$, so $\frac{1}{2}(Z + gZ) \in K$ and hence $\|\varphi Z\| \le \frac{1}{2}\|\varphi Z + \varphi(gZ)\|$. Since $\|\varphi(gZ)\| = \|\varphi Z\|$, the parallelogram law in $\ell_2^d(\R)$ gives
+\[
+  \|\varphi Z - \varphi(gZ)\|^2 = 2\|\varphi Z\|^2 + 2\|\varphi(gZ)\|^2 - \|\varphi Z + \varphi(gZ)\|^2 \le 0,
+\]
+whence $\varphi Z = \varphi(gZ)$ and $gZ = Z$.
+\end{proof}
+
+\begin{lemma}[Large-Rank Element in a Semigroup Without Fixed Vectors]
+\label{lem:rank-half}
+Let $M$ be a finite-dimensional real normed space and let $\Gcal \subseteq \Isom_\R(M)$ be a nonempty set closed under composition. If $0$ is the only vector in $M$ fixed by all $g \in \Gcal$, then there exists $g \in \Gcal$ such that $\dim_\R M \le 2\operatorname{rank}_\R(g - I)$.
+\end{lemma}
+
+\begin{proof}
+Inside the finite-dimensional operator space $\mathcal{B}(M)$, the set $O = \Gcal$ is nonempty and bounded in operator norm by $1$. By Lemma~\ref{lem:fixed-clco}, there exists $Z \in \clco(O)$ fixed by every left-multiplication isometry $A \mapsto hA$ ($h \in \Gcal$), because $hO \subseteq O$. Thus $h(Zx) = Zx$ for every $h \in \Gcal$ and $x \in M$, forcing $Zx = 0$ by hypothesis, i.e., $Z = 0$.
+
+Since the trace $\tr : \mathcal{B}(M) \to \R$ is continuous and linear with $\tr(Z) = 0$, the closed half-space $\{A : \tr(A) \ge \frac{1}{2}\}$ cannot contain $O$; thus there exists $g \in \Gcal$ with $\tr(g) < \frac{1}{2}$. Choose a Euclidean model $\varphi : M \to \ell_2^d(\R)$ as in~\eqref{eq:auerbach}, and put $D = I - g$ and $\tilde{D} = \varphi D \varphi^{-1}$. Since $\varphi g \varphi^{-1}$ is orthogonal, $\|\tilde{D}\xi\| \le 2\|\xi\|$ for all $\xi \in \ell_2^d(\R)$. Computing $\tr(\tilde{D})$ on an orthonormal basis of $\ran(\tilde{D})$ gives $\tr(D) = \tr(\tilde{D}) \le 2\operatorname{rank}_\R(\tilde{D}) = 2\operatorname{rank}_\R(g - I)$. On the other hand, $\tr(D) = \dim_\R M - \tr(g) > \dim_\R M - \frac{1}{2}$. Hence $\dim_\R M < 2\operatorname{rank}_\R(g - I) + 1$, and because both sides are integers, $\dim_\R M \le 2\operatorname{rank}_\R(g - I)$.
+\end{proof}
+
+\subsection{Moving Projections and Trace Averaging}
+\label{sec:trace-avg}
+
+Let $E$ be a normed space over $\mathbb{K} \in \{\R, \C\}$. An isometry $T \in \Isom_\mathbb{K}(E)$ is \emph{finitary} (a \emph{finite-rank isometry}) if there is a finite-dimensional subspace $M \subseteq E$ such that $Tx - x \in M$ for all $x \in E$.
+
+\begin{lemma}[Moving Projection]
+\label{lem:moving-proj}
+Let $T \in \Isom_\mathbb{K}(E)$ be finitary. Then there exists a bounded linear operator $P \in \mathcal{B}(E)$ (called the \emph{moving projection} of $T$) such that $\ran(P) \subseteq \ran(T - I)$ and $T(x - Px) = x - Px$ for all $x \in E$. Any such $P$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $P^2 = P$, $\ran(P) = \ran(T - I)$, $\ker(P) = \ker(T - I)$, and $T(Px) - Px = Tx - x$;
+  \item $\|I - P\| \le 1$ and $\|P\| \le 2$;
+  \item for every $g \in \Isom_\mathbb{K}(E)$, $gPg^{-1}$ is the moving projection of $gTg^{-1}$;
+  \item every $Z \in \mathcal{B}(E)$ commuting with $T$ also commutes with $P$;
+  \item if $\mathbb{K} = \R$ and $E$ is a real inner product space, then $P$ is symmetric (an orthogonal projection).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First note that for any $z \in \ker(T - I)$ and any $y \in E$, induction on $n \in \N$ gives
+\[
+  nz + (T^n y - y) = \sum_{k=0}^{n-1} T^k\bigl(z + (Ty - y)\bigr),
+\]
+so $n\|z\| \le n\|z + (Ty - y)\| + 2\|y\|$, and dividing by $n \to \infty$ yields
+\begin{equation}
+\label{eq:fixed-ergodic}
+  \|z\| \le \|z + (Ty - y)\|.
+\end{equation}
+Taking $z = -(Ty - y)$ shows that $A = (T - I)|_{\ran(T - I)}$ is injective on the finite-dimensional subspace $F = \ran(T - I)$, hence a linear automorphism of $F$. Setting $P = A^{-1} \circ (T - I) \in \mathcal{B}(E)$ yields a bounded operator with $\ran(P) \subseteq F$ and $(T - I)(x - Px) = 0$.
+
+For any operator $P$ with these two properties, if $Tz = z$ then $T(Pz) = Pz$ and $Pz = Ty - y$ for some $y$, so~\eqref{eq:fixed-ergodic} with $-y$ gives $\|Pz\| \le 0$, i.e., $Pz = 0$. Similarly, for any $y \in E$, writing $P(Ty - y) = Ta - a$, applying~\eqref{eq:fixed-ergodic} to $z = (Ty - y) - P(Ty - y)$ and $a - y$ gives $P(Ty - y) = Ty - y$, which proves~(i). Property~(ii) follows directly from~\eqref{eq:fixed-ergodic} applied to $z = x - Px$ and $Px = Ty - y$: $\|x - Px\| \le \|x\|$, whence $\|Px\| \le 2\|x\|$. Properties~(iii) and~(iv) are immediate verifications from~(i). For~(v), if $E$ is a real inner product space, then $\langle Ta - a, z \rangle = \langle Ta, Tz \rangle - \langle a, z \rangle = 0$ for all $a \in E$ and $z \in \ker(T - I)$, so $\langle Px, y - Py \rangle = 0$ for all $x, y$, whence $\langle Px, y \rangle = \langle Px, Py \rangle = \langle x, Py \rangle$.
+\end{proof}
+
+\begin{proposition}[Trace Averaging of an Orthogonal Projection]
+\label{prop:avg-proj}
+Let $H$ be a finite-dimensional real Hilbert space, let $\Ucal \subseteq \Isom_\R(H)$ be a nonempty set closed under composition, and let $p \in \mathcal{B}(H)$ be an orthogonal projection of rank $r$ that commutes with every $Z \in \mathcal{B}(H)$ commuting with $\Ucal$. Suppose $N \in \N$ is such that
+\[
+  \dim_\R \vspan_\R(\Ucal x) \ge N \qquad \text{for every nonzero } x \in \ran(p).
+\]
+Then for every finite family $(v_i)_{i \in s}$ in $\Ucal$ and every $\kappa > 0$ satisfying $|s|\, r^2 < \kappa N$, there exists $u \in \Ucal$ such that
+\[
+  \sum_{i \in s} \tr\bigl((v_i p v_i^{-1})(u p u^{-1})\bigr) < \kappa.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $O = \{u p u^{-1} : u \in \Ucal\} \subseteq \mathcal{B}(H)$. Because conjugation by $u \in \Ucal$ is an isometry of $\mathcal{B}(H)$, $O$ is bounded and preserved by conjugation by every $u \in \Ucal$. By Lemma~\ref{lem:fixed-clco}, there exists $Z \in \clco(O)$ such that $u Z u^{-1} = Z$ for all $u \in \Ucal$. Since the linear functionals $A \mapsto \langle Ax, y \rangle - \langle x, Ay \rangle$, $A \mapsto \langle Ax, x \rangle$, and $\tr$ are continuous on $\mathcal{B}(H)$, the properties of symmetry, positivity ($\langle Ax, x \rangle = \|p u^{-1}x\|^2 \ge 0$), and constant trace $\tr(A) = \tr(p) = r$ pass from $O$ to $Z \in \clco(O)$.
+
+By hypothesis, $Z$ commutes with $p$, so $Z$ preserves $R = \ran(p)$ and restricts to a symmetric operator $Z_R$ on $R$. Let $(b_1, \dots, b_r)$ be an orthonormal eigenbasis of $Z_R$ with eigenvalues $c_1, \dots, c_r$. Then $\tr(Zp) = \sum_{j=1}^r c_j$ and each $c_j = \langle Z b_j, b_j \rangle \ge 0$. For each $j$, because $Z$ commutes with $\Ucal$, the subspace $W_j = \vspan_\R(\Ucal b_j)$ is contained in the $c_j$-eigenspace of $Z$. Letting $q_j$ be the orthogonal projection onto $W_j$, we have $(Z - c_j q_j)x = Z(x - q_j x)$ and $\langle q_j x, Z(x - q_j x) \rangle = c_j \langle q_j x, x - q_j x \rangle = 0$, so $Z - c_j q_j$ is positive semidefinite and therefore $\tr(Z) - c_j \dim_\R W_j = \tr(Z - c_j q_j) \ge 0$. Since $\dim_\R W_j \ge N$ and $c_j \ge 0$, we obtain $N c_j \le \tr(Z) = r$, and summing over $j = 1, \dots, r$ yields
+\[
+  N \tr(Zp) = \sum_{j=1}^r N c_j \le r^2.
+\]
+Now consider the linear functional $f(A) = \sum_{i \in s} \tr\bigl((v_i p v_i^{-1})A\bigr)$ on $\mathcal{B}(H)$. Because $Z$ commutes with each $v_i \in \Ucal$, we have $(v_i p v_i^{-1})Z = v_i (pZ) v_i^{-1}$, whose trace equals $\tr(pZ) = \tr(Zp)$. Hence
+\[
+  N f(Z) = |s|\, N \tr(Zp) \le |s|\, r^2 < \kappa N.
+\]
+If $f(A) \ge \kappa$ held for all $A \in O$, then $f(Z) \ge \kappa$ would hold on $\clco(O)$, yielding $\kappa N \le N f(Z) < \kappa N$, a contradiction. Thus some $u \in \Ucal$ satisfies $f(u p u^{-1}) < \kappa$.
+\end{proof}
+
+\subsection{Passage from Trace Bounds to Operator Norm}
+\label{sec:trace-to-norm}
+
+To pass from Proposition~\ref{prop:avg-proj} to a Banach space $E$, we need two finite-dimensional bridges: a compactness upgrade from infinite-dimensional orbits to uniform finite-subset orbit dimension, and a subspace-independent comparison between trace inner products and operator norms.
+
+\begin{lemma}[Uniform Finite-Subset Orbit Dimension]
+\label{lem:finset-orbit}
+Let $E$ be a real normed space, $\Gcal \subseteq \Isom_\R(E)$, and $F \subseteq E$ a finite-dimensional subspace. If $\dim_\R \vspan_\R(\Gcal x) = \infty$ for every nonzero $x \in F$, then for every $N \in \N$ there exists a finite subset $t \subseteq \Gcal$ such that $\dim_\R \vspan_\R(t \cdot x) \ge N$ for every nonzero $x \in F$.
+\end{lemma}
+
+\begin{proof}
+For each unit vector $x \in S_F$, pick $g_{x,1}, \dots, g_{x,N} \in \Gcal$ such that the vectors $g_{x,1}x, \dots, g_{x,N}x$ are linearly independent. Because linear independence of an $N$-tuple of vectors in $E$ is an open condition in $E^N$, the set $U_x = \{y \in F : (g_{x,1}y, \dots, g_{x,N}y) \text{ is linearly independent}\}$ is an open neighborhood of $x$ in $F$. Compactness of $S_F$ yields a finite subcover $\{U_{x_1}, \dots, U_{x_m}\}$, and the finite union $t = \{g_{x_a, i} : 1 \le a \le m,\, 1 \le i \le N\} \subseteq \Gcal$ works by homogeneity.
+\end{proof}
+
+\begin{lemma}[Trace Control of Products of Moving Projections]
+\label{lem:trace-norm}
+Let $E$ be a real normed space, and let $P_1, P_2 \in \mathcal{B}(E)$ be the moving projections of finitary isometries $T_1, T_2 \in \Isom_\R(E)$. Let $M \subseteq E$ be a finite-dimensional subspace containing $\ran(P_1) + \ran(P_2)$, and write $\tr_M(P_1 P_2) = \tr\bigl((P_1 P_2)|_M\bigr)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $\tr_L(P_1 P_2) = \tr_M(P_1 P_2)$ for every finite-dimensional subspace $L \supseteq M$;
+  \item $\tr_M(P_1 P_2) \ge 0$, and $c_{\dim_\R M} \|P_1 P_2 x\|^2 \le \tr_M(P_1 P_2)\,\|P_2 x\|^2$ for all $x \in E$, where $c_d > 0$ is the Auerbach constant from~\eqref{eq:auerbach}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\ran(P_1 P_2) \subseteq M \subseteq L$, statement~(i) is the elementary invariance of trace under restriction to a subspace containing the range. For~(ii), first note that on any finite-dimensional real Hilbert space $H$, two orthogonal projections $p, q$ satisfy
+\[
+  \tr(pq) = \tr(qpq) = \sum_i \langle b_i, qpq b_i \rangle = \sum_i \|p q b_i\|^2 \ge 0
+\]
+for an orthonormal basis $(b_i)$ of $H$, and for any $\xi \in H$, expanding $q\xi = \sum_i \langle b_i, q\xi \rangle b_i$ and applying Cauchy--Schwarz gives
+\begin{equation}
+\label{eq:hilb-pq}
+  \|pq\xi\|^2 \le \Bigl(\sum_i |\langle b_i, q\xi \rangle|\,\|pq b_i\|\Bigr)^2
+  \le \Bigl(\sum_i |\langle b_i, q\xi \rangle|^2\Bigr)\Bigl(\sum_i \|pq b_i\|^2\Bigr)
+  = \tr(pq)\,\|q\xi\|^2.
+\end{equation}
+Now choose a Euclidean model $\varphi : M \xrightarrow{\sim} H = \ell_2^d(\R)$ ($d = \dim_\R M$) satisfying~\eqref{eq:auerbach}. Because $T_k x - x = P_k(T_k x - x) \in M$ for $k = 1, 2$, both $T_1$ and $T_2$ preserve $M$ and induce orthogonal maps $u_1, u_2$ on $H$ via $\varphi$. Transporting $P_1|_M$ and $P_2|_M$ via $\varphi$ yields the moving projections $p = \varphi P_1|_M \varphi^{-1}$ and $q = \varphi P_2|_M \varphi^{-1}$ of $u_1$ and $u_2$ (indeed, if $P_k x = T_k y - y$, then $P_k x = T_k(P_k y) - P_k y$ with $P_k y \in M$). By Lemma~\ref{lem:moving-proj}(v), $p$ and $q$ are orthogonal projections on $H$, and $\tr(pq) = \tr_M(P_1 P_2)$. Applying~\eqref{eq:hilb-pq} to $\xi = \varphi(P_2 x)$ (using $q\xi = \xi$ and $pq\xi = \varphi(P_1 P_2 x)$) together with~\eqref{eq:auerbach} yields
+\[
+  c_d \|P_1 P_2 x\|^2 \le \|\varphi(P_1 P_2 x)\|^2 \le \tr_M(P_1 P_2)\,\|\varphi(P_2 x)\|^2 \le \tr_M(P_1 P_2)\,\|P_2 x\|^2.
+\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Almost Orthogonal Conjugates]
+\label{thm:almost-orth}
+Let $E$ be a real normed space, $\Gcal \le \Isom_\R(E)$ a subgroup consisting of finitary isometries, $T \in \Gcal$, and $P$ the moving projection of $T$. Assume that $\dim_\R \vspan_\R(\Gcal x) = \infty$ for every nonzero $x \in \ran(P)$. Then for every finite subset $s \subseteq \Gcal$ and every $\eta > 0$, there exists $g \in \Gcal$ such that
+\[
+  \|(hPh^{-1})(gPg^{-1})\| \le \eta
+  \qquad\text{and}\qquad
+  \|(gPg^{-1})(hPh^{-1})\| \le \eta
+  \qquad \text{for all } h \in s.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $F = \ran(P)$ and $r = \dim_\R F < \infty$. Put $c = c_{2r} > 0$ from~\eqref{eq:auerbach} and $\kappa = c(\eta/2)^2 > 0$. Choose $N \in \N$ with $|s|\, r^2 < \kappa N$. By Lemma~\ref{lem:finset-orbit}, there is a finite subset $t \subseteq \Gcal$ such that $\dim_\R \vspan_\R(t \cdot x) \ge N$ for every nonzero $x \in F$.
+
+Because each element of the finite set $K = \{T\} \cup t \cup s$ is finitary, the sum of their ranges $\ran(h - I)$ ($h \in K$) is a finite-dimensional subspace $L \subseteq E$ such that $h x - x \in L$ for all $h \in K$ and $x \in E$. Consider the subgroup
+\[
+  \Gamma_0 = \{g \in \Gcal : \forall x \in E,\ gx - x \in L\} \le \Gcal,
+\]
+which contains $K$. Every $g \in \Gamma_0$ preserves $L$ and satisfies $\ran(gPg^{-1}) \subseteq L$. Pick a Euclidean model $\varphi : L \xrightarrow{\sim} H = \ell_2^{\dim L}(\R)$ satisfying~\eqref{eq:auerbach}, let $w(g) = \varphi g|_L \varphi^{-1} \in \Isom_\R(H)$ for $g \in \Gamma_0$, set $\Ucal = w(\Gamma_0)$, and let $p = \varphi P|_L \varphi^{-1}$. Then $p$ is the moving projection of $w(T) \in \Ucal$, hence an orthogonal projection of rank $r$ (since $\ran(P) \subseteq L$ and $\varphi$ is a linear isomorphism, so $\ran(p) = \varphi(\ran(P))$) that commutes with the commutant of $\Ucal$ by Lemma~\ref{lem:moving-proj}(iv)--(v). Moreover, for every nonzero $\xi = \varphi x \in \ran(p)$ we have $x \in F \setminus \{0\}$ and $\vspan_\R(t \cdot x) \subseteq \varphi^{-1}\bigl(\vspan_\R(\Ucal \xi)\bigr)$, so $\dim_\R \vspan_\R(\Ucal \xi) \ge N$.
+
+Applying Proposition~\ref{prop:avg-proj} to $(H, \Ucal, p, N, (w(h))_{h \in s}, \kappa)$ produces $g \in \Gamma_0 \subseteq \Gcal$ such that
+\[
+  \sum_{h \in s} \tr\bigl((w(h) p w(h)^{-1})(w(g) p w(g)^{-1})\bigr) < \kappa.
+\]
+Since each summand is nonnegative (Lemma~\ref{lem:trace-norm}(ii)) and $\tr(AB) = \tr(BA)$, for every $h \in s$ both $\tr\bigl((w(h)pw(h)^{-1})(w(g)pw(g)^{-1})\bigr)$ and $\tr\bigl((w(g)pw(g)^{-1})(w(h)pw(h)^{-1})\bigr)$ are strictly less than $\kappa$.
+
+Now let $h_1, h_2 \in \Gamma_0$ satisfy $\tr\bigl((w(h_1)pw(h_1)^{-1})(w(h_2)pw(h_2)^{-1})\bigr) < \kappa$, and put $P_k = h_k P h_k^{-1}$ ($k = 1, 2$). Set $M = \ran(P_1) + \ran(P_2) \subseteq L$. Then $\dim_\R M \le r + r = 2r$, so $c = c_{2r} \le c_{\dim_\R M}$. By Lemma~\ref{lem:trace-norm}(i),
+\[
+  \tr_M(P_1 P_2) = \tr_L(P_1 P_2) = \tr\bigl((w(h_1)pw(h_1)^{-1})(w(h_2)pw(h_2)^{-1})\bigr) < \kappa.
+\]
+Therefore, by Lemma~\ref{lem:trace-norm}(ii) and the bound $\|P_2 x\| \le 2\|x\|$ (Lemma~\ref{lem:moving-proj}(ii)), for every $x \in E$,
+\[
+  c\|P_1 P_2 x\|^2 \le c_{\dim_\R M} \|P_1 P_2 x\|^2 \le \kappa \|P_2 x\|^2 \le \kappa (2\|x\|)^2 = c(\eta\|x\|)^2.
+\]
+Dividing by $c > 0$ and taking square roots gives $\|P_1 P_2\| \le \eta$. Applying this to $(h, g)$ and $(g, h)$ for each $h \in s$ completes the proof.
+\end{proof}
+
+%======================================================================
+\section{Existence of Finite-Dimensional Orbits}
+\label{sec:orbits}
+%======================================================================
+
+We now combine Theorem~\ref{thm:almost-orth} with Proposition~\ref{prop:false-contractions} to show that every nontrivial group of finitary isometries of a complex HI Banach space admits a nonzero vector with a finite-dimensional orbit.
+
+\begin{lemma}[Products of Almost Orthogonal Contractions]
+\label{lem:prod-contractions}
+Let $X$ be a complex normed space, $(Q_k)_{k \ge 0}$ a sequence in $\mathcal{B}(X)$, $(x_k)_{k \ge 0}$ a sequence in $X$, and $(\varepsilon_k)_{k \ge 0}$ a sequence of nonnegative reals such that $\|I - Q_k\| \le 1$, $Q_k x_k = x_k$, and $\|Q_k x_j\| \le \varepsilon_k \varepsilon_j$ for all $k \neq j$. Then for every finite set $q \subset \N$, there exists a linear contraction $\Phi \in \mathcal{B}(X)$ such that
+\[
+  \|\Phi x_j - x_j\| \le \Bigl(\sum_{k \in q} \varepsilon_k\Bigr)\varepsilon_j \quad (j \notin q),
+  \qquad\text{and}\qquad
+  \|\Phi x_j\| \le \Bigl(\sum_{k \in q} \varepsilon_k\Bigr)\varepsilon_j \quad (j \in q).
+\]
+\end{lemma}
+
+\begin{proof}
+We induct on $|q|$. For $q = \emptyset$, take $\Phi = I$. For $q \cup \{k\}$ with $k \notin q$, let $\Phi$ be the contraction for $q$ and set $\Psi = \Phi \circ (I - Q_k)$. Clearly $\|\Psi\| \le \|\Phi\|\,\|I - Q_k\| \le 1$. If $j \notin q \cup \{k\}$, then $\Psi x_j - x_j = (\Phi x_j - x_j) - \Phi(Q_k x_j)$, so
+\[
+  \|\Psi x_j - x_j\| \le \Bigl(\sum_{i \in q} \varepsilon_i\Bigr)\varepsilon_j + \|Q_k x_j\|
+  \le \Bigl(\sum_{i \in q \cup \{k\}} \varepsilon_i\Bigr)\varepsilon_j.
+\]
+If $j = k$, then $\Psi x_k = \Phi(x_k - Q_k x_k) = 0$. If $j \in q$, then $\Psi x_j = \Phi x_j - \Phi(Q_k x_j)$, giving the same bound $\|\Psi x_j\| \le \bigl(\sum_{i \in q \cup \{k\}} \varepsilon_i\bigr)\varepsilon_j$.
+\end{proof}
+
+\begin{theorem}[Existence of Finite-Dimensional Orbits]
+\label{thm:finite-orbit}
+Let $X$ be a complex HI Banach space, $\Gcal \le \Isom_\C(X)$ a subgroup consisting of finitary isometries, and $T \in \Gcal$ with $T \neq I$. Then there exists $y \in X$ such that $Ty - y \neq 0$ and $\vspan_\C(\Gcal \cdot (Ty - y))$ is finite-dimensional.
+\end{theorem}
+
+\begin{proof}
+Suppose toward a contradiction that $\dim_\C \vspan_\C(\Gcal \cdot (Ty - y)) = \infty$ for every $y \in X$ with $Ty - y \neq 0$. Let $P \in \mathcal{B}(X)$ be the moving projection of $T$ (Lemma~\ref{lem:moving-proj}). Because $\ran(P) = \ran(T - I)$, every nonzero $x \in \ran(P)$ has $\dim_\C \vspan_\C(\Gcal x) = \infty$, hence also $\dim_\R \vspan_\R(\Gcal x) = \infty$ (a finite real spanning set would span the same complex subspace over $\C$). Since $T \neq I$, pick a unit vector $u \in \ran(P)$ (so $P u = u$).
+
+Set $\varepsilon_n = 4^{-(n+1)}$. Restricting scalars of $X$, $\Gcal$, $T$, and $P$ from $\C$ to $\R$ and applying Theorem~\ref{thm:almost-orth} recursively produces a sequence $(g_n)_{n \ge 0}$ in $\Gcal$ such that the $\C$-linear projections $Q_n = g_n P g_n^{-1}$ satisfy
+\[
+  \|Q_m Q_n\| \le \varepsilon_n^2 \qquad\text{and}\qquad \|Q_n Q_m\| \le \varepsilon_n^2
+  \qquad\text{for all } m < n.
+\]
+Put $x_n = g_n u$. Then $\|x_n\| = 1$, $Q_n x_n = x_n$, $\|I - Q_n\| \le 1$ by Lemma~\ref{lem:moving-proj}(ii)--(iii), and for $k \neq j$, since $\varepsilon_n$ is decreasing,
+\[
+  \|Q_k x_j\| = \|Q_k Q_j x_j\| \le \varepsilon_{\max(k,j)}^2 \le \varepsilon_k \varepsilon_j.
+\]
+Notice also that $\sum_{j \in s} \varepsilon_j \le \frac{1}{3} \le \frac{1}{2}$ for every finite $s \subset \N$. Given any finite $s \subset \N$ and predicate $p$, apply Lemma~\ref{lem:prod-contractions} to $q = \{k \in s : \neg p(k)\}$ to obtain a contraction $\Phi \in \mathcal{B}(X)$ satisfying
+\[
+  \|\Phi x_j - x_j\| \le \Bigl(\sum_{k \in q} \varepsilon_k\Bigr)\varepsilon_j \le \varepsilon_j \quad (j \in s,\, p(j)),
+  \qquad
+  \|\Phi x_j\| \le \Bigl(\sum_{k \in q} \varepsilon_k\Bigr)\varepsilon_j \le \varepsilon_j \quad (j \in s,\, \neg p(j)),
+\]
+contradicting Proposition~\ref{prop:false-contractions}.
+\end{proof}
+
+%======================================================================
+\section{Compactness, Baire Category, and Uniform Rank Bounds}
+\label{sec:rank-bound}
+%======================================================================
+
+Theorem~\ref{thm:finite-orbit} furnishes finite-dimensional invariant subspaces; to prove that their sum cannot be infinite-dimensional, we show that whenever vectors with finite-dimensional orbits are dense in a complex HI space $Y$, the ranks of $g - I$ ($g \in \Gcal$) are uniformly bounded.
+
+Given a subgroup $\Gcal \le \Isom_\C(Y)$, say that $y \in Y$ \emph{has a finite-dimensional orbit} if $y$ belongs to a finite-dimensional $\Gcal$-invariant subspace $U \subseteq Y$. Equip the function space $Y^Y$ with the product topology (i.e., the topology of pointwise convergence, which coincides with the strong operator topology on $\mathcal{B}(Y)$), and identify $\Gcal$ with its image in $Y^Y$.
+
+\begin{lemma}[SOT Compactness and Surjectivity of Limits]
+\label{lem:sot-compact}
+Let $Y$ be a complex Banach space and $\Gcal \le \Isom_\C(Y)$. Suppose that the set $D \subseteq Y$ of vectors with finite-dimensional orbits is dense in $Y$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item for every $y \in Y$, the orbit $\Gcal y$ is totally bounded in $Y$;
+  \item the closure $\Kcal = \overline{\Gcal}$ in $Y^Y$ is compact;
+  \item every $f \in \Kcal$ is a surjective $\C$-linear isometry of $Y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), given $y \in Y$ and $\varepsilon > 0$, choose $d \in D$ with $\|y - d\| < \varepsilon/2$, and let $U \subseteq Y$ be a finite-dimensional $\Gcal$-invariant subspace containing $d$. The closed ball $\{u \in U : \|u\| \le \|d\|\}$ is compact and contains $\Gcal d$, so it can be covered by finitely many balls of radius $\varepsilon/2$. Since $\|gy - gd\| = \|y - d\| < \varepsilon/2$ for all $g \in \Gcal$, the same centers cover $\Gcal y$ with balls of radius $\varepsilon$.
+
+For (ii), since $Y$ is complete, each $\overline{\Gcal y}$ is compact, so $\prod_{y \in Y} \overline{\Gcal y}$ is compact by Tychonoff's theorem, and $\Kcal$ is a closed subset of this product.
+
+For (iii), linearity and norm preservation are closed conditions in the product topology on $Y^Y$, so any $f \in \Kcal$ is an isometric $\C$-linear map $Y \to Y$. Hence $\ran(f)$ is closed in $Y$. For every $d \in D$ lying in a finite-dimensional $\Gcal$-invariant subspace $U$, the closed condition $f(u) \in U$ ($u \in U$) shows $f(U) \subseteq U$. Since $f|_U : U \to U$ is an injective linear map on a finite-dimensional space, it is surjective, so $d \in f(U) \subseteq \ran(f)$. Thus $D \subseteq \ran(f)$, and because $D$ is dense and $\ran(f)$ is closed, $\ran(f) = Y$.
+\end{proof}
+
+For each $R \in \N$, define
+\[
+  \Rcal_R = \bigl\{f \in Y^Y : \exists c \in \T,\ \forall v_0, \dots, v_R \in Y,\ (f(v_i) - c v_i)_{i=0}^R \text{ is } \C\text{-linearly dependent}\bigr\}.
+\]
+
+\begin{lemma}[Closedness of Rank Sets]
+\label{lem:rank-set}
+For every $R \in \N$, the set $\Rcal_R$ is closed in $Y^Y$. Moreover, if $\dim_\C Y = \infty$ and $g \in \Isom_\C(Y)$ is finitary with $g \in \Rcal_R$, then $\operatorname{rank}_\C(g - I) \le R$.
+\end{lemma}
+
+\begin{proof}
+For each tuple $(v_0, \dots, v_R) \in Y^{R+1}$, the map $(c, f) \mapsto (f(v_i) - c v_i)_{i=0}^R$ from $\T \times Y^Y$ to $Y^{R+1}$ is continuous. Since the set of linearly independent $(R+1)$-tuples in $Y^{R+1}$ is open, its complement is closed, so the set
+\[
+  C_R = \bigl\{(c, f) \in \T \times Y^Y : \forall v_0, \dots, v_R \in Y,\ (f(v_i) - c v_i)_{i=0}^R \text{ is linearly dependent}\bigr\}
+\]
+is closed in $\T \times Y^Y$. Because $\T$ is compact, the projection $\T \times Y^Y \to Y^Y$ is a closed map, hence $\Rcal_R = \operatorname{pr}_2(C_R)$ is closed in $Y^Y$.
+
+Now suppose $\dim_\C Y = \infty$, $g$ is finitary (say $\ran(g - I) \subseteq M$ with $\dim_\C M < \infty$), and $g \in \Rcal_R$ with witness $c \in \T$. Then the linear map $A = g - cI$ has no $R + 1$ linearly independent values, so $\operatorname{rank}_\C(A) \le R$. If $c \neq 1$, then $(1 - c)y = Ay - (gy - y) \in \ran(A) + M$ for every $y \in Y$, forcing $Y = \ran(A) + M$ to be finite-dimensional, a contradiction. Hence $c = 1$ and $\operatorname{rank}_\C(g - I) = \operatorname{rank}_\C(A) \le R$.
+\end{proof}
+
+\begin{theorem}[Uniform Rank Bound]
+\label{thm:rank-bound}
+Let $Y$ be a complex HI Banach space and $\Gcal \le \Isom_\C(Y)$ a subgroup of finitary isometries. If the vectors with finite-dimensional orbits are dense in $Y$, then there exists $R_0 \in \N$ such that $\operatorname{rank}_\C(g - I) \le R_0$ for all $g \in \Gcal$.
+\end{theorem}
+
+\begin{proof}
+Let $\Kcal = \overline{\Gcal} \subseteq Y^Y$. By Lemma~\ref{lem:sot-compact}(ii)--(iii), $\Kcal$ is a nonempty compact Hausdorff space whose elements are all surjective $\C$-linear isometries of $Y$. By Theorem~\ref{thm:single-isometry}, every $S \in \Kcal$ differs from a unimodular scalar by a finite-rank operator, so $\Kcal = \bigcup_{R=0}^\infty (\Kcal \cap \Rcal_R)$. Since each $\Kcal \cap \Rcal_R$ is closed in $\Kcal$ (Lemma~\ref{lem:rank-set}), the Baire category theorem for compact Hausdorff spaces yields $R \in \N$ and a nonempty open set $V \subseteq Y^Y$ such that $\emptyset \neq V \cap \Kcal \subseteq \Rcal_R$.
+
+Because $\Gcal$ is dense in $\Kcal$, pick $g_0 \in \Gcal \cap V$. By definition of the product topology, there exist a finite set $I \subseteq Y$ and $\varepsilon > 0$ such that
+\[
+  \bigl\{f \in Y^Y : \forall y \in I,\ \|f(y) - g_0(y)\| < \varepsilon\bigr\} \subseteq V.
+\]
+For each $f' \in Y^Y$, let $W(f') = \{f \in Y^Y : \forall y \in I,\ \|f(y) - f'(y)\| < \varepsilon\}$. These sets are open, and $\{W(g) : g \in \Gcal\}$ covers $\Kcal$ (every $f \in \Kcal$ has some $g \in \Gcal \cap W(f)$, whence $f \in W(g)$). By compactness of $\Kcal$, there exists a finite subset $t \subseteq \Gcal$ such that $\Kcal \subseteq \bigcup_{g \in t} W(g)$.
+
+Set $R_0 = R + \sum_{g \in t} \operatorname{rank}_\C(g g_0^{-1} - I)$. Given any $k \in \Gcal$, choose $g \in t$ with $k \in W(g)$, and put $a = g_0 g^{-1} \in \Gcal$. For every $y \in I$, because $g_0$ and $g$ are isometries,
+\[
+  \|(ak)(y) - g_0(y)\| = \|g_0 g^{-1} k(y) - g_0(y)\| = \|g^{-1} k(y) - y\| = \|k(y) - g(y)\| < \varepsilon,
+\]
+so $ak \in V \cap \Kcal \subseteq \Rcal_R$. By Lemma~\ref{lem:rank-set}, $\operatorname{rank}_\C(ak - I) \le R$. Using the identity
+\[
+  k y - y = (a^{-1} y - y) + a^{-1}\bigl((ak)y - y\bigr)
+\]
+and $a^{-1} = g g_0^{-1}$, we conclude that $\ran(k - I) \subseteq \ran(a^{-1} - I) + a^{-1}\bigl(\ran(ak - I)\bigr)$, whence
+\[
+  \operatorname{rank}_\C(k - I) \le \operatorname{rank}_\C(g g_0^{-1} - I) + \operatorname{rank}_\C(ak - I) \le R_0.
+\qedhere
+\]
+\end{proof}
+
+%======================================================================
+\section{The Moved Space and the Global Decomposition}
+\label{sec:moved-space}
+%======================================================================
+
+For any subgroup $\Gcal \le \Isom_\C(X)$, define the \emph{moved space} and \emph{fixed space} of $\Gcal$ by
+\[
+  F(\Gcal) = \vspan_\C\{gy - y : g \in \Gcal,\, y \in X\},
+  \qquad
+  H(\Gcal) = \{x \in X : \forall g \in \Gcal,\ gx = x\}.
+\]
+Clearly $F(\Gcal)$ is $\Gcal$-invariant (since $g x = (gx - x) + x$) and $H(\Gcal)$ is a closed $\Gcal$-invariant subspace.
+
+\begin{lemma}[Disjointness of Moved and Fixed Spaces]
+\label{lem:disjoint}
+Let $X$ be a complex normed space and $\Gcal \le \Isom_\C(X)$ a subgroup of finitary isometries. Then $F(\Gcal) \cap H(\Gcal) = \{0\}$.
+\end{lemma}
+
+\begin{proof}
+Let $x \in F(\Gcal) \cap H(\Gcal)$. Write $x$ as a finite $\C$-linear combination of vectors $z_1, \dots, z_m$ with $z_i = g_i y_i - y_i$ ($g_i \in \Gcal$, $y_i \in X$). Since each $g_i$ is finitary, there is a finite-dimensional complex subspace $L \subseteq X$ such that $g_i w - w \in L$ for all $w \in X$ and $1 \le i \le m$. Then $x \in L$. View $L$ as a finite-dimensional real normed space and choose a Euclidean model $\varphi : L \xrightarrow{\sim} \ell_2^d(\R)$ as in~\eqref{eq:auerbach}, inducing orthogonal maps $w(g_i) = \varphi g_i|_L \varphi^{-1}$.
+
+For each $i$ and any $c \in \C$, let $P_i$ be the moving projection of $g_i$ (Lemma~\ref{lem:moving-proj}); then $P_i(c y_i) \in \ran(g_i - I) \subseteq L$ and $c z_i = g_i(c y_i) - c y_i = g_i(P_i(c y_i)) - P_i(c y_i)$. Hence
+\[
+  \varphi(c z_i) = w(g_i)\bigl(\varphi(P_i(c y_i))\bigr) - \varphi(P_i(c y_i)).
+\]
+Because $x \in H(\Gcal)$, the vector $\varphi(x)$ is fixed by the orthogonal map $w(g_i)$, so $\langle \varphi(c z_i), \varphi(x) \rangle = 0$. Summing over $i$ gives $\langle \varphi(x), \varphi(x) \rangle = 0$, whence $\varphi(x) = 0$ and $x = 0$.
+\end{proof}
+
+Define the \emph{finite moved space} $V(\Gcal)$ to be the union of all finite-dimensional $\Gcal$-invariant subspaces contained in $F(\Gcal)$:
+\[
+  V(\Gcal) = \bigl\{x \in X : \exists U \subseteq F(\Gcal) \text{ finite-dimensional }\Gcal\text{-invariant with } x \in U\bigr\}.
+\]
+Since the sum of two finite-dimensional $\Gcal$-invariant subspaces of $F(\Gcal)$ is again finite-dimensional, $\Gcal$-invariant, and contained in $F(\Gcal)$, the set $V(\Gcal)$ is a $\Gcal$-invariant complex subspace of $F(\Gcal)$, and every finite subset of $V(\Gcal)$ lies inside a single finite-dimensional $\Gcal$-invariant subspace $U \subseteq F(\Gcal)$.
+
+\begin{lemma}[Finite-Dimensionality of $V(\Gcal)$]
+\label{lem:finite-V}
+Let $X$ be a complex HI Banach space and $\Gcal \le \Isom_\C(X)$ a subgroup of finitary isometries. Then $V(\Gcal)$ is finite-dimensional.
+\end{lemma}
+
+\begin{proof}
+Suppose toward a contradiction that $\dim_\C V(\Gcal) = \infty$, and put $Y = \overline{V(\Gcal)}$. Then $Y$ is an infinite-dimensional closed $\Gcal$-invariant subspace of $X$, hence a complex HI Banach space by Lemma~\ref{lem:hi-basic}(ii). The induced restriction group $\Gcal|_Y \le \Isom_\C(Y)$ consists of finitary isometries, and every vector in the dense subset $V(\Gcal) \subseteq Y$ has a finite-dimensional $\Gcal|_Y$-orbit. By Theorem~\ref{thm:rank-bound}, there exists $R \in \N$ such that $\operatorname{rank}_\C((g - I)|_Y) \le R$ for every $g \in \Gcal$.
+
+On the other hand, since $\dim_\C V(\Gcal) = \infty$, we can pick $2R + 1$ linearly independent vectors in $V(\Gcal)$, which lie in a single finite-dimensional $\Gcal$-invariant subspace $U \subseteq F(\Gcal)$ with $\dim_\C U \ge 2R + 1$. By Lemma~\ref{lem:disjoint}, $0$ is the only vector in $U$ fixed by $\Gcal$. Applying Lemma~\ref{lem:rank-half} to the restriction of $\Gcal$ to $U$ (viewed as a real space of dimension $\dim_\R U = 2\dim_\C U$) yields $g \in \Gcal$ such that
+\[
+  2\dim_\C U = \dim_\R U \le 2\operatorname{rank}_\R\bigl((g - I)|_U\bigr) = 4\operatorname{rank}_\C\bigl((g - I)|_U\bigr),
+\]
+and therefore $2R + 1 \le \dim_\C U \le 2\operatorname{rank}_\C((g - I)|_U) \le 2\operatorname{rank}_\C((g - I)|_Y) \le 2R$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Finite-Dimensionality of the Moved Space]
+\label{thm:finite-moved}
+Let $X$ be a complex HI Banach space and $\Gcal \le \Isom_\C(X)$ a subgroup of finitary isometries. Then $F(\Gcal)$ is finite-dimensional (in fact, $F(\Gcal) = V(\Gcal)$).
+\end{theorem}
+
+\begin{proof}
+Write $V = V(\Gcal)$. By Lemma~\ref{lem:finite-V}, $V$ is finite-dimensional (hence closed) and $\Gcal$-invariant. We show that $gy - y \in V$ for every $g \in \Gcal$ and $y \in X$, which implies $F(\Gcal) \subseteq V$ and proves the theorem.
+
+Suppose toward a contradiction that $gy - y \notin V$ for some $g \in \Gcal$ and $y \in X$. Because $V$ is $\Gcal$-invariant and closed, each $h \in \Gcal$ induces a surjective $\C$-linear isometry $\bar{h}$ of the quotient $X/V$ (the quotient norm is preserved by both $h$ and $h^{-1}$), forming a subgroup $\overline{\Gcal} \le \Isom_\C(X/V)$ of finitary isometries. Moreover, $X/V$ is a complex HI Banach space by Lemma~\ref{lem:hi-basic}(iii), and $\bar{g} \neq I$ since $\bar{g}(y + V) - (y + V) = (gy - y) + V \neq 0$.
+
+By Theorem~\ref{thm:finite-orbit} applied to $(X/V, \overline{\Gcal}, \bar{g})$, there exists $z \in X$ such that $x := gz - z \notin V$ and $\vspan_\C(\overline{\Gcal} \cdot (x + V))$ is finite-dimensional. Set $O = \vspan_\C(\Gcal x) \subseteq F(\Gcal)$. Then $O + V$ is $\Gcal$-invariant and contained in $F(\Gcal)$; its image $(O + V)/V$ in $X/V$ is contained in $\vspan_\C(\overline{\Gcal} \cdot (x + V))$, hence is finite-dimensional. Because $V$ is also finite-dimensional, $O + V$ is finite-dimensional. By definition of $V = V(\Gcal)$, this forces $x \in O + V \subseteq V$, contradicting $x \notin V$.
+\end{proof}
+
+\begin{proposition}[Splitting into Moved and Fixed Spaces]
+\label{prop:codisjoint}
+Let $X$ be a complex normed space and $\Gcal \le \Isom_\C(X)$ a subgroup whose moved space $F(\Gcal)$ is finite-dimensional. Then $X = F(\Gcal) + H(\Gcal)$.
+\end{proposition}
+
+\begin{proof}
+Fix $x \in X$ and consider the finite-dimensional real subspace $L = \C x + F(\Gcal)$ of $X$. Since $gy - y \in F(\Gcal) \subseteq L$ for all $g \in \Gcal$ and $y \in X$, every $g \in \Gcal$ restricts to a real linear isometry of $L$ preserving the bounded nonempty orbit $O = \{gx : g \in \Gcal\} \subseteq L$. By Lemma~\ref{lem:fixed-clco}, there exists $Z \in \clco(O)$ fixed by all $g \in \Gcal$, so $Z \in H(\Gcal)$. On the other hand, the affine subspace $x + F(\Gcal)$ is closed (as $\dim_\C F(\Gcal) < \infty$) and convex, and contains $O$ since $gx - x \in F(\Gcal)$ for all $g \in \Gcal$. Therefore $Z \in x + F(\Gcal)$, i.e., $Z - x \in F(\Gcal)$, and writing $x = -(Z - x) + Z$ yields $x \in F(\Gcal) + H(\Gcal)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\Gcal = \Isom_f(X) \le \Isom_\C(X)$ be the subgroup of all finitary surjective $\C$-linear isometries of $X$, and set $F = F(\Gcal)$ and $H = H(\Gcal)$. By Theorem~\ref{thm:finite-moved}, $F$ is finite-dimensional; $H = \bigcap_{g \in \Gcal} \ker(g - I)$ is closed; and by Lemma~\ref{lem:disjoint} and Proposition~\ref{prop:codisjoint}, $X = F \oplus H$.
+
+Now let $T \in \Isom_\C(X)$ be arbitrary. By Theorem~\ref{thm:single-isometry}, there exist $c \in \T$ and a finite-dimensional subspace $M \subseteq X$ such that $Tx - cx \in M$ for all $x \in X$. Define $S = c^{-1} T \in \Isom_\C(X)$. Then $Sx - x = c^{-1}(Tx - cx) \in M$ for all $x \in X$, so $S \in \Gcal$. Consequently, for every $x \in F$ we have $Tx = c(Sx) \in F$ (since $F$ is $\Gcal$-invariant and a complex subspace), and for every $x \in H$ we have $Tx = c(Sx) = cx$.
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean~4}
+\label{sec:formalization}
+%======================================================================
+
+The complete proof of Theorem~\ref{thm:main} and all supporting results in Sections~\ref{sec:single}--\ref{sec:moved-space} are machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.35.0}) against Mathlib \texttt{v4.35.0} (revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}). The formalization resides in the package \code{TruthMines/HereditarilyIndecomposableIsometries} (17 modules, 3,636 lines total) at the pinned repository snapshot
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/97160d8618f0ef0e8afdd521dcb01ec3ad5a3c45/TruthMines/HereditarilyIndecomposableIsometries}
+\end{center}
+(commit SHA \nolinkurl{97160d8618f0ef0e8afdd521dcb01ec3ad5a3c45}, directory tree SHA \nolinkurl{96e9a307aeef1ee08fb5d078501426439189a499}).
+
+\paragraph{Internal repository dependency and exact scope.}
+Within the repository, \code{Averaging.lean} directly imports \code{TruthMines.MazurRotationFiniteRankIsometry.InvariantForm} (supplying the quantitative Auerbach invariant form \code{exists_isometryInvariant_form} and the dimension-only constant \code{auerbachConst} $c_d = 4^{-(d+2)}$, as well as \code{restrictIsometry}, which is used downstream in \code{OrthogonalConjugates.lean} and \code{Main.lean}), and \code{OrthogonalConjugates.lean} directly imports \code{TruthMines.MazurRotationFiniteRankIsometry.AdjointPairs} (supplying the real finite-rank isometry predicate \code{IsFiniteRankIsometry}); outside those two modules from the same pinned snapshot, the package depends solely on Mathlib. The main Lean theorem \lean{IsHereditarilyIndecomposable.isometryGroup_acts_nearly_trivially} directly formalizes Theorem~\ref{thm:main} for arbitrary complex HI Banach spaces (\texttt{[NormedAddCommGroup X]}, \texttt{[NormedSpace} $\C$ \texttt{X]}, \texttt{[CompleteSpace X]}). As noted in Remark~\ref{rem:scope}, Corollary~\ref{cor:no-maximal} is a paper-level deduction from Theorem~\ref{thm:main} via Proposition~7.4 of~\cite{FerencziRosendal2013} and is not separately formalized in Lean~4, nor is the existence of HI spaces~\cite{GowersMaurey1993,ArgyrosHaydon2011}.
+
+\paragraph{Axiom and kernel audit.}
+All 17 modules compile cleanly with \texttt{lake build} \code{TruthMines.HereditarilyIndecomposableIsometries.Main} and pass the repository's compiled-artifact verifier (\texttt{python3} \code{tools/verify_lean.py} \texttt{-\/-compiled -\/-require-compiled} on all 17 module files and the two imported \code{MazurRotationFiniteRankIsometry} modules) with zero \code{sorry}, zero \code{admit}, zero custom axioms, zero \code{native_decide}, and zero external proof certificates. Running \texttt{\#print axioms} on the principal declarations confirms that the formalization depends solely on Lean's three standard axioms: \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+\paragraph{Reproducing the verification.}
+Starting from a checkout of commit \nolinkurl{97160d8618f0ef0e8afdd521dcb01ec3ad5a3c45} with Lean \texttt{v4.35.0} installed, run:
+\begin{verbatim}
+lake build TruthMines.HereditarilyIndecomposableIsometries.Main
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/HereditarilyIndecomposableIsometries/*.lean \
+  TruthMines/MazurRotationFiniteRankIsometry/InvariantForm.lean \
+  TruthMines/MazurRotationFiniteRankIsometry/AdjointPairs.lean
+\end{verbatim}
+
+Table~\ref{tab:correspondence} records the correspondence between the results in this paper and the principal machine-checked declarations across all 17 Lean modules (all under the namespace \code{TruthMines.HereditarilyIndecomposableIsometries}). In Theorem~\ref{thm:finite-moved}, the equality $F(\Gcal) = V(\Gcal)$ is established inside the proof of \lean{finiteDimensional_movedSpace} together with \lean{finiteMovedSpace_le}, while the exported statement records finite-dimensionality of $F(\Gcal)$.
+
+\clearpage
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.48\textwidth}}
+\caption{Correspondence between paper results and principal verified Lean~4 declarations (17 modules, 3,636 lines).}
+\label{tab:correspondence}\\
+\toprule
+\textbf{Paper result} & \textbf{Module (lines)} & \textbf{Principal Lean~4 declarations} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paper result} & \textbf{Module (lines)} & \textbf{Principal Lean~4 declarations} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Def.~\ref{def:hi}, Lem.~\ref{lem:hi-basic} & \lean{Basic.lean} (172) & \lean{IsHereditarilyIndecomposable}, \lean{IsHereditarilyIndecomposable.}\newline\lean{finiteDimensional_or_of_norm_le}, \lean{IsHereditarilyIndecomposable.subspace}, \lean{IsHereditarilyIndecomposable.quotient} \\
+Prop.~\ref{prop:false-contractions} & \lean{Separation.lean} (131) & \lean{IsHereditarilyIndecomposable.}\newline\lean{false_of_contractions} \\
+Prop.~\ref{prop:gelfand} & \lean{Gelfand.lean} (170) & \lean{eq_one_of_forall_bijective} \\
+Def.~\ref{def:bbc}, Lem.~\ref{lem:bbc-decomp} & \lean{Decomposition.lean} (234) & \lean{BoundedBelowCofinite}, \lean{BoundedBelowCofinite.exists_subseq}, \lean{BoundedBelowCofinite.finiteDimensional_ker}, \lean{BoundedBelowCofinite.isClosed_range}, \lean{eq_zero_of_mem_ker_of_mem_range}, \lean{bijective_sub_smul_of_norm_ne_one}, \lean{exists_fixed_add} \\
+Lem.~\ref{lem:essential} & \lean{Essential.lean} (186) & \lean{exists_infinite_subspace_norm_le}, \lean{IsHereditarilyIndecomposable.}\newline\lean{eq_of_not_boundedBelowCofinite} \\
+Lem.~\ref{lem:lacunary}, Prop.~\ref{prop:finite-eigs} & \lean{Lacunary.lean} (255) & \lean{exists_nat_forall_norm_exp_le}, \lean{IsHereditarilyIndecomposable.}\newline\lean{finite_eigenvalues} \\
+Lem.~\ref{lem:bbc-decomp}(iv), Thm.~\ref{thm:single-isometry} & \lean{SingleIsometry.lean} (223) & \lean{BoundedBelowCofinite.exists_eigenvector_add}, \lean{eq_zero_of_eigenvector_of_mem_range}, \lean{IsHereditarilyIndecomposable.}\newline\lean{exists_scalar_add_finiteRank} \\
+Eq.~\eqref{eq:auerbach}, Lem.~\ref{lem:fixed-clco}, Lem.~\ref{lem:rank-half} & \lean{Averaging.lean} (202) & \lean{exists_euclidean_model}, \lean{exists_fixed_mem_closure_convexHull}, \lean{exists_finrank_le_two_mul_finrank_range} \\
+Lem.~\ref{lem:moving-proj} & \lean{MovingProjection.lean} (220) & \lean{IsMovingProjection}, \lean{exists_isMovingProjection}, \lean{IsMovingProjection.idem}, \lean{IsMovingProjection.norm_sub_le}, \lean{IsMovingProjection.norm_apply_le}, \lean{IsMovingProjection.conj}, \lean{IsMovingProjection.inner_eq}, \lean{IsMovingProjection.commute} \\
+Prop.~\ref{prop:avg-proj} & \lean{AverageProjection.lean} (261) & \lean{mul_opTrace_comp_le}, \lean{exists_sum_opTrace_conj_lt} \\
+Lem.~\ref{lem:finset-orbit}, Lem.~\ref{lem:trace-norm}, Thm.~\ref{thm:almost-orth} & \lean{OrthogonalConjugates.lean} (464) & \lean{exists_finset_orbit_finrank}, \lean{traceOn_eq_of_le}, \lean{norm_sq_le_traceOn_mul}, \lean{exists_almost_orthogonal_conjugate} \\
+Lem.~\ref{lem:prod-contractions}, Thm.~\ref{thm:finite-orbit} & \lean{InvariantSubspace.lean} (199) & \lean{IsFinitary}, \lean{exists_almost_orthogonal_conjugate_complex}, \lean{exists_contraction_of_almost_orthogonal}, \lean{IsHereditarilyIndecomposable.}\newline\lean{exists_finiteDimensional_orbit} \\
+Lem.~\ref{lem:sot-compact}, Lem.~\ref{lem:rank-set}, Thm.~\ref{thm:rank-bound} & \lean{RankBound.lean} (303) & \lean{totallyBounded_orbit}, \lean{isCompact_closure_functionSet}, \lean{exists_isometryEquiv_of_mem_closure}, \lean{isClosed_rankSet}, \lean{finrank_range_le_of_mem_rankSet}, \lean{IsHereditarilyIndecomposable.}\newline\lean{exists_finrank_range_le} \\
+Lem.~\ref{lem:disjoint} & \lean{MovedSpace.lean} (121) & \lean{movedSpace}, \lean{eq_zero_of_mem_movedSpace_of_fixed} \\
+Induced actions (Sec.~\ref{sec:moved-space}) & \lean{InducedActions.lean} (125) & \lean{restrictGroup}, \lean{quotientIsometry}, \lean{quotientGroup} \\
+Lem.~\ref{lem:finite-V}, Thm.~\ref{thm:finite-moved} & \lean{FiniteMovedSpace.lean} (228) & \lean{finiteMovedSpace}, \lean{finiteMovedSpace_le}, \lean{IsHereditarilyIndecomposable.}\newline\lean{finiteDimensional_finiteMovedSpace}, \lean{IsHereditarilyIndecomposable.}\newline\lean{finiteDimensional_movedSpace} \\
+Prop.~\ref{prop:codisjoint}, Thm.~\ref{thm:main} & \lean{Main.lean} (142) & \lean{finitaryGroup}, \lean{fixedSpace}, \lean{codisjoint_movedSpace_fixedSpace}, \lean{IsHereditarilyIndecomposable.}\newline\lean{isometryGroup_acts_nearly_trivially} \\
+\end{longtable}
+\end{center}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

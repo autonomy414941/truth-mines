@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.ProjectorChern
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.PolynomialTransgression
-import TruthMines.Core.Geometry.Hodge.ChernWeil.ExteriorDifferential
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.ExteriorDifferential
 
 /-!
 # Homotopy invariance and block sums of projector Chern–Weil classes
@@ -27,7 +27,9 @@ private local instance exactClosedFormsAddCommGroup (k : ℕ) :
   Submodule.addCommGroup (R := ℝ) (M := SmoothForm E M k)
     (closedForms (E := E) (M := M) k)
 
-private theorem deRhamClass_eq_of_exterior_exact {k : ℕ}
+/-- Homogeneous forms with exterior-exact difference represent the same
+geometric de Rham class. -/
+public theorem deRhamClass_eq_of_exterior_exact {k : ℕ}
     (a b : ↥(closedForms (E := E) (M := M) k)) (x : SmoothExteriorRing E M)
     (h : DirectSum.of (SmoothForm E M) k a.val - DirectSum.of (SmoothForm E M) k b.val =
         smoothExteriorDifferential x) :
@@ -64,7 +66,9 @@ namespace SmoothFormMatrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem map_smoothExteriorDifferentialLinear_ofHomogeneous (p : Matrix ι ι (SmoothForm E M 0)) :
+/-- The geometric exterior differential commutes with homogeneous matrix insertion. -/
+public theorem map_smoothExteriorDifferentialLinear_ofHomogeneous
+    {k : ℕ} (p : Matrix ι ι (SmoothForm E M k)) :
     (ofHomogeneous p).map (smoothExteriorDifferentialLinear (E := E) (M := M)) =
       ofHomogeneous (exteriorDerivative p) := by
   ext1 i j

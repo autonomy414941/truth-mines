@@ -12,9 +12,11 @@ multiplicativity. Smooth complex bundles with finite coordinate model
 fiber on compact Hausdorff bases admit genuine finite projector
 presentations. Their classes are invariant under smooth complex bundle
 isomorphisms, their degree-zero component is the rank, and their native
-tensor bundles satisfy the same character formula in every degree. It uses the same shuffle product
-as the complex-torus modules below; the statements are not restricted to
-tori.
+tensor bundles satisfy the same character formula in every degree.
+For a native holomorphic bundle on a compact complex manifold, its
+degree-`2n` character has a genuine closed `(n,n)` representative.
+These results use the same covector exterior product as the
+complex-torus modules below and are not restricted to tori.
 
 ## Complex tori
 

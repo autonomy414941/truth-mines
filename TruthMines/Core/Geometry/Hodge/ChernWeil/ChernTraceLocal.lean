@@ -202,7 +202,7 @@ theorem chernConnectionOneForm_apply (H Hi : E → Matrix κ κ ℂ) (x u : E) :
   rfl
 
 omit [DecidableEq κ] in
-private theorem contDiffAt_chernConnectionOneForm
+theorem contDiffAt_chernConnectionOneForm
     {H Hi : E → Matrix κ κ ℂ} {x : E}
     (hH : ContDiffAt ℝ ∞ H x) (hHi : ContDiffAt ℝ ∞ Hi x) :
     ContDiffAt ℝ ∞ (chernConnectionOneForm H Hi) x := by
@@ -214,6 +214,25 @@ private theorem contDiffAt_chernConnectionOneForm
 def matrixTraceRealCLM : Matrix κ κ ℂ →L[ℝ] ℂ :=
   (Matrix.traceLinearMap κ ℝ ℂ).toContinuousLinearMap
 
+private def connectionDifference (U : E → Matrix ι κ ℂ) (V : E → Matrix κ ι ℂ)
+    (H Hi : E → Matrix κ κ ℂ) (x : E) : E →L[ℝ] Matrix κ κ ℂ :=
+  chernConnectionOneForm H Hi x - grassmannConnectionCoeff U V x
+
+private theorem connectionDifference_apply (U : E → Matrix ι κ ℂ) (V : E → Matrix κ ι ℂ)
+    (H Hi : E → Matrix κ κ ℂ) (x u : E) :
+    connectionDifference U V H Hi x u =
+      chernConnectionCoeff H Hi x u - V x * fderiv ℝ U x u := by
+  change chernConnectionOneForm H Hi x u - grassmannConnectionCoeff U V x u = _
+  rw [chernConnectionOneForm_apply, grassmannConnectionCoeff_apply]
+
+omit [DecidableEq κ] in
+private theorem contDiffAt_connectionDifference
+    {U : E → Matrix ι κ ℂ} {V : E → Matrix κ ι ℂ} {H Hi : E → Matrix κ κ ℂ} {x : E}
+    (hU : ContDiffAt ℝ ∞ U x) (hV : ContDiffAt ℝ ∞ V x)
+    (hH : ContDiffAt ℝ ∞ H x) (hHi : ContDiffAt ℝ ∞ Hi x) :
+    ContDiffAt ℝ ∞ (connectionDifference U V H Hi) x :=
+  (contDiffAt_chernConnectionOneForm hH hHi).sub (contDiffAt_grassmannConnectionCoeff hU hV)
+
 /-- In a frame, the one-form comparing the Chern and Grassmann traces. -/
 def connectionTraceDifference (U : E → Matrix ι κ ℂ) (V : E → Matrix κ ι ℂ)
     (H Hi : E → Matrix κ κ ℂ) (x : E) : E →L[ℝ] ℂ :=
@@ -224,8 +243,8 @@ theorem connectionTraceDifference_apply (U : E → Matrix ι κ ℂ) (V : E → 
     (H Hi : E → Matrix κ κ ℂ) (x u : E) :
     connectionTraceDifference U V H Hi x u =
       Matrix.trace (chernConnectionCoeff H Hi x u - V x * fderiv ℝ U x u) := by
-  change Matrix.trace (chernConnectionOneForm H Hi x u - grassmannConnectionCoeff U V x u) = _
-  rw [chernConnectionOneForm_apply, grassmannConnectionCoeff_apply]
+  change Matrix.trace (connectionDifference U V H Hi x u) = _
+  rw [connectionDifference_apply]
 
 omit [DecidableEq κ] in
 theorem contDiffAt_connectionTraceDifference
@@ -233,8 +252,34 @@ theorem contDiffAt_connectionTraceDifference
     (hU : ContDiffAt ℝ ∞ U x) (hV : ContDiffAt ℝ ∞ V x)
     (hH : ContDiffAt ℝ ∞ H x) (hHi : ContDiffAt ℝ ∞ Hi x) :
     ContDiffAt ℝ ∞ (connectionTraceDifference U V H Hi) x :=
-  contDiffAt_const.clm_comp
-    ((contDiffAt_chernConnectionOneForm hH hHi).sub (contDiffAt_grassmannConnectionCoeff hU hV))
+  contDiffAt_const.clm_comp (contDiffAt_connectionDifference hU hV hH hHi)
+
+/-- Extend the image-valued correction by zero to the ambient trivial bundle. -/
+def ambientConnectionCorrection (U : E → Matrix ι κ ℂ) (V : E → Matrix κ ι ℂ)
+    (H Hi : E → Matrix κ κ ℂ) (x : E) : E →L[ℝ] Matrix ι ι ℂ :=
+  ((matrixMulRealCLM (ι := ι) (κ := κ) (τ := ι)).flip (V x)).comp
+    ((matrixMulRealCLM (ι := ι) (κ := κ) (τ := κ) (U x)).comp
+      (chernConnectionOneForm H Hi x - grassmannConnectionCoeff U V x))
+
+/-- Its evaluation is the split-frame endomorphism extended by zero. -/
+theorem ambientConnectionCorrection_apply (U : E → Matrix ι κ ℂ) (V : E → Matrix κ ι ℂ)
+    (H Hi : E → Matrix κ κ ℂ) (x u : E) :
+    ambientConnectionCorrection U V H Hi x u =
+      U x * (chernConnectionCoeff H Hi x u - V x * fderiv ℝ U x u) * V x := by
+  change U x * connectionDifference U V H Hi x u * V x = _
+  rw [connectionDifference_apply]
+
+omit [DecidableEq κ] in
+/-- Smoothness of the full correction, not just its trace. -/
+theorem contDiffAt_ambientConnectionCorrection
+    {U : E → Matrix ι κ ℂ} {V : E → Matrix κ ι ℂ} {H Hi : E → Matrix κ κ ℂ} {x : E}
+    (hU : ContDiffAt ℝ ∞ U x) (hV : ContDiffAt ℝ ∞ V x)
+    (hH : ContDiffAt ℝ ∞ H x) (hHi : ContDiffAt ℝ ∞ Hi x) :
+    ContDiffAt ℝ ∞ (ambientConnectionCorrection U V H Hi) x := by
+  let L := matrixMulRealCLM (ι := ι) (κ := κ) (τ := κ)
+  let R := (matrixMulRealCLM (ι := ι) (κ := κ) (τ := ι)).flip
+  exact (R.contDiff.contDiffAt.comp x hV).clm_comp
+    ((L.contDiff.contDiffAt.comp x hU).clm_comp (contDiffAt_connectionDifference hU hV hH hHi))
 
 omit [DecidableEq κ] in
 theorem partialFDeriv_matrix_conjTranspose_of_complexDifferentiable
@@ -262,16 +307,15 @@ theorem partialFDeriv_matrix_conjTranspose_of_complexDifferentiable
   rw [hd, hd]
   exact hh
 
-/-- Compatibility of the trace transgression with holomorphic changes of frame. -/
-theorem connectionTraceDifference_frameChange
+private theorem connectionDifference_frameChange
     {U : E → Matrix ι κ ℂ} {V : E → Matrix κ ι ℂ}
     {H Hi G Gi : E → Matrix κ κ ℂ} {x u : E}
     (hU : DifferentiableAt ℝ U x) (hH : DifferentiableAt ℝ H x)
     (hG : DifferentiableAt ℂ G x) (hHi : Hi x * H x = 1)
     (hGGi : G x * Gi x = 1) (hVU : V x * U x = 1) :
-    connectionTraceDifference (fun y => U y * G y) (fun y => Gi y * V y)
+    connectionDifference (fun y => U y * G y) (fun y => Gi y * V y)
       (fun y => (G y)ᴴ * H y * G y) (fun y => Gi y * Hi y * (Gi y)ᴴ) x u =
-    connectionTraceDifference U V H Hi x u := by
+    Gi x * connectionDifference U V H Hi x u * G x := by
   have hGs : DifferentiableAt ℝ (fun y => (G y)ᴴ) x :=
     (matrixConjTransposeRealCLM (ι := κ) (κ := κ)).differentiableAt.comp x (hG.restrictScalars ℝ)
   have hback : (Gi x)ᴴ * (G x)ᴴ = 1 := by
@@ -279,7 +323,7 @@ theorem connectionTraceDifference_frameChange
   have hgauge := chernConnectionCoeff_gauge (Gstar := fun y => (G y)ᴴ)
     (GstarInv := fun y => (Gi y)ᴴ) (Gi := Gi) (u := u) hH hG hGs
     (partialFDeriv_matrix_conjTranspose_of_complexDifferentiable (u := u) hG) hHi hback
-  simp only [connectionTraceDifference_apply, hgauge,
+  simp only [connectionDifference_apply, hgauge,
     fderiv_rectangularMatrix_mul hU (hG.restrictScalars ℝ)]
   have hB :
       (Gi x * V x) * (fderiv ℝ U x u * G x + U x * fderiv ℝ G x u) =
@@ -290,39 +334,81 @@ theorem connectionTraceDifference_frameChange
   let A := chernConnectionCoeff H Hi x u
   let B := V x * fderiv ℝ U x u
   let Z := Gi x * fderiv ℝ G x u
-  change Matrix.trace ((Gi x * A * G x + Z) - (Gi x * B * G x + Z)) = Matrix.trace (A - B)
-  rw [add_sub_add_right_eq_sub, ← Matrix.sub_mul, ← Matrix.mul_sub, Matrix.trace_mul_cycle, hGGi,
-    Matrix.one_mul]
+  change (Gi x * A * G x + Z) - (Gi x * B * G x + Z) = Gi x * (A-B) * G x
+  rw [add_sub_add_right_eq_sub, ← Matrix.sub_mul, ← Matrix.mul_sub]
 
-/-- The local trace comparison is unchanged by equality of coefficient germs. -/
-theorem connectionTraceDifference_congr
+
+private theorem connectionDifference_congr
     {U U' : E → Matrix ι κ ℂ} {V V' : E → Matrix κ ι ℂ}
     {H H' Hi Hi' : E → Matrix κ κ ℂ} {x u : E}
     (hU : U =ᶠ[𝓝 x] U') (hV : V =ᶠ[𝓝 x] V')
     (hH : H =ᶠ[𝓝 x] H') (hHi : Hi =ᶠ[𝓝 x] Hi') :
-    connectionTraceDifference U V H Hi x u = connectionTraceDifference U' V' H' Hi' x u := by
-  simp only [connectionTraceDifference_apply, chernConnectionCoeff, partialFDeriv_formula]
+    connectionDifference U V H Hi x u = connectionDifference U' V' H' Hi' x u := by
+  simp only [connectionDifference_apply, chernConnectionCoeff, partialFDeriv_formula]
   rw [hHi.eq_of_nhds, hV.eq_of_nhds, hU.fderiv_eq (𝕜 := ℝ)]
   erw [hH.fderiv_eq (𝕜 := ℝ)]
   rfl
 
-/-- The local trace comparison commutes with pullback by a holomorphic
-change of base coordinates. -/
-theorem connectionTraceDifference_comp {D : Type*} [NormedAddCommGroup D]
+
+private theorem connectionDifference_comp {D : Type*} [NormedAddCommGroup D]
     [NormedSpace ℝ D] [NormedSpace ℂ D] [IsScalarTower ℝ ℂ D]
     {f : D → E} {U : E → Matrix ι κ ℂ} {V : E → Matrix κ ι ℂ}
     {H Hi : E → Matrix κ κ ℂ} {x u : D}
     (hf : DifferentiableAt ℂ f x) (hU : DifferentiableAt ℝ U (f x)) (hH : DifferentiableAt ℝ H (f x)) :
-    connectionTraceDifference (U ∘ f) (V ∘ f) (H ∘ f) (Hi ∘ f) x u =
-      connectionTraceDifference U V H Hi (f x) (fderiv ℝ f x u) := by
+    connectionDifference (U ∘ f) (V ∘ f) (H ∘ f) (Hi ∘ f) x u =
+      connectionDifference U V H Hi (f x) (fderiv ℝ f x u) := by
   have hI : fderiv ℝ f x (Complex.I • u) = Complex.I • fderiv ℝ f x u := by
     rw [hf.fderiv_restrictScalars (𝕜 := ℝ)]
     exact (fderiv ℂ f x).map_smul Complex.I u
-  simp only [connectionTraceDifference_apply, chernConnectionCoeff, partialFDeriv_formula, Function.comp_apply,
+  simp only [connectionDifference_apply, chernConnectionCoeff, partialFDeriv_formula, Function.comp_apply,
     fderiv_comp x hH (hf.restrictScalars ℝ),
     ContinuousLinearMap.comp_apply, hI]
   erw [fderiv_comp x hU (hf.restrictScalars ℝ)]
   rfl
+
+
+/-- The actual ambient correction is frame invariant before taking any trace. -/
+theorem ambientConnectionCorrection_frameChange
+    {U : E → Matrix ι κ ℂ} {V : E → Matrix κ ι ℂ}
+    {H Hi G Gi : E → Matrix κ κ ℂ} {x u : E}
+    (hU : DifferentiableAt ℝ U x) (hH : DifferentiableAt ℝ H x)
+    (hG : DifferentiableAt ℂ G x) (hHi : Hi x * H x = 1)
+    (hGGi : G x * Gi x = 1) (hVU : V x * U x = 1) :
+    ambientConnectionCorrection (fun y => U y * G y) (fun y => Gi y * V y)
+      (fun y => (G y)ᴴ * H y * G y) (fun y => Gi y * Hi y * (Gi y)ᴴ) x u =
+    ambientConnectionCorrection U V H Hi x u := by
+  change (U x * G x) * connectionDifference (fun y => U y * G y) (fun y => Gi y * V y)
+    (fun y => (G y)ᴴ * H y * G y) (fun y => Gi y * Hi y * (Gi y)ᴴ) x u * (Gi x * V x) =
+    U x * connectionDifference U V H Hi x u * V x
+  rw [connectionDifference_frameChange hU hH hG hHi hGGi hVU]
+  let D := connectionDifference U V H Hi x u
+  calc
+    _ = U x * (G x * Gi x) * D * (G x * Gi x) * V x := by simp only [D, Matrix.mul_assoc]
+    _ = _ := by rw [hGGi, Matrix.mul_one, Matrix.mul_one]
+
+/-- The ambient correction depends only on the germs of the input matrices. -/
+theorem ambientConnectionCorrection_congr
+    {U U' : E → Matrix ι κ ℂ} {V V' : E → Matrix κ ι ℂ}
+    {H H' Hi Hi' : E → Matrix κ κ ℂ} {x u : E}
+    (hU : U =ᶠ[𝓝 x] U') (hV : V =ᶠ[𝓝 x] V')
+    (hH : H =ᶠ[𝓝 x] H') (hHi : Hi =ᶠ[𝓝 x] Hi') :
+    ambientConnectionCorrection U V H Hi x u = ambientConnectionCorrection U' V' H' Hi' x u := by
+  change U x * connectionDifference U V H Hi x u * V x =
+    U' x * connectionDifference U' V' H' Hi' x u * V' x
+  rw [connectionDifference_congr hU hV hH hHi, hU.eq_of_nhds, hV.eq_of_nhds]
+
+/-- The ambient correction pulls back under actual holomorphic coordinate
+changes by the ordinary derivative. -/
+theorem ambientConnectionCorrection_comp {D : Type*} [NormedAddCommGroup D]
+    [NormedSpace ℝ D] [NormedSpace ℂ D] [IsScalarTower ℝ ℂ D]
+    {f : D → E} {U : E → Matrix ι κ ℂ} {V : E → Matrix κ ι ℂ}
+    {H Hi : E → Matrix κ κ ℂ} {x u : D}
+    (hf : DifferentiableAt ℂ f x) (hU : DifferentiableAt ℝ U (f x)) (hH : DifferentiableAt ℝ H (f x)) :
+    ambientConnectionCorrection (U ∘ f) (V ∘ f) (H ∘ f) (Hi ∘ f) x u =
+      ambientConnectionCorrection U V H Hi (f x) (fderiv ℝ f x u) := by
+  change U (f x) * connectionDifference (U ∘ f) (V ∘ f) (H ∘ f) (Hi ∘ f) x u * V (f x) =
+    U (f x) * connectionDifference U V H Hi (f x) (fderiv ℝ f x u) * V (f x)
+  rw [connectionDifference_comp hf hU hH]
 
 /-- The degree-two Chern--Weil transgression in local coordinates for a
 split frame. Taking the trace cancels the square of each connection

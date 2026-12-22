@@ -408,7 +408,7 @@ omit [MeasurableSpace X] [BorelSpace X] in
 private theorem compact_extension {U : Set ST} (ou : IsOpen U) {p : ST} (hp : p ∈ U)
     {f : ST → V} (sf : ContDiffOn ℝ ∞ f U) :
     ∃ h : ST → V, ContDiff ℝ ∞ h ∧ HasCompactSupport h ∧ h =ᶠ[𝓝 p] f := by
-  obtain ⟨O,K,h,oO,ho,_,ck,_,sh,agree,off,_,_⟩ :=
+  obtain ⟨O,K,h,oO,ho,_,ck,_,sh,agree,off,_⟩ :=
     localize_constrained_coefficient ou hp sf (⊤ : Submodule ℝ V) 0 (by simp) (by simp)
   refine ⟨h,sh,HasCompactSupport.intro ck off,?_⟩
   filter_upwards [oO.mem_nhds ho] with x hx
@@ -545,9 +545,9 @@ theorem smooth_local_symmetric_cauchy (b : OrthonormalBasis (Fin 3) ℝ Space)
         u =ᶠ[𝓝 ((0:ℝ),p₀)] v := by
   classical
   let o : TimeSpace := (0,p₀)
-  obtain ⟨O,K,B,G,oO,ho,OW,ck,_,sB,sG,same,off,sBsym,_⟩ :=
+  obtain ⟨O,K,B,G,oO,ho,OW,ck,_,sB,sG,same,off,sBsym⟩ :=
     localize_symmetric_transport oW hg A g sa sg sym
-  obtain ⟨S,K₀,d,oS,hs,SΩ,c₀,_,sd,agree,out,_,_⟩ :=
+  obtain ⟨S,K₀,d,oS,hs,SΩ,c₀,_,sd,agree,out,_⟩ :=
     localize_constrained_coefficient oΩ hΩ s₀ (⊤ : Submodule ℝ Value) 0 (by simp) (by simp)
   let D := max 0 (frameEnergy b d 5)
   let datum : SmoothCauchyBall b D := ⟨d,sd,HasCompactSupport.intro c₀ out,le_max_right _ _⟩

@@ -147,26 +147,4 @@ theorem constructed_pivot_envelope (b:OrthonormalBasis (Fin 3) ℝ X) (T:ℝ≥0
   have oz:Tendsto (fun n=>U n 0) atTop (nhds u₀):=by simpa only [init] using (tendsto_const_nhds: Tendsto (fun _:ℕ=>u₀) atTop (nhds u₀))
   exact ⟨u₀,U,F,ru₀,(fun n=>⟨init n,pert n,native n⟩),uc,un,cf,tendsto_nhds_unique (un.tendsto_at z) oz⟩
 
-set_option maxHeartbeats 1200000 in
-/-- The genuine nonlinear Friedrichs sequence converges uniformly in the
-physical Hilbert pivot on one closed interval. The interval, slope bound and
-squared-velocity error sequence are uniform on the initial physical H⁵ ball.
-No subsequences, preassigned limiting solution or compactness at infinity. -/
-theorem constructed_common_pivot_limit (b:OrthonormalBasis (Fin 3) ℝ X) (T:ℝ≥0) (ht:0<T)
-    (D:ℝ) (d0:0≤D) (A:Fin 3→((ℝ×X)×Val)→Val→L[ℝ]Val) (g:((ℝ×X)×Val)→Val)
-    (a₀:Fin 3→Val→L[ℝ]Val) (Q:Set ((ℝ×X)×Val)) (cq:IsCompact Q)
-    (off:∀p∉Q,(∀j,A j p=a₀ j) ∧ g p=0) (sa:∀j,ContDiff ℝ ∞ (A j)) (sg:ContDiff ℝ ∞ g)
-    (symA:∀j p,(A j p).toLinearMap.IsSymmetric):
-    ∃δ B:ℝ,∃η:ℕ→ℝ,0<δ ∧ δ<(T:ℝ) ∧ 0≤B ∧ (∀n,0≤η n) ∧ Tendsto η atTop (nhds 0) ∧
-    ∀f₀:X→Val,ContDiff ℝ ∞ f₀→HasCompactSupport f₀→frameEnergy b f₀ 5≤D→
-    ∃(u₀:Piv) (cap:ℕ→ℝ≥0) (U:ℕ→ℝ→Piv) (F:ℝ→Piv),⇑u₀=ᵐ[volX] f₀ ∧ (cap 0:ℝ)=D+3/4 ∧
-      (∀n,U n 0=u₀ ∧ IsPerturbedTransport b A g δ B (η n) (U n) ∧ HasStageGraph b δ cap (n+6) (U n)) ∧
-      UniformCauchySeqOn U atTop (Icc (-δ) δ) ∧ TendstoUniformlyOn U F atTop (Icc (-δ) δ) ∧
-      ContinuousOn F (Icc (-δ) δ) ∧ F 0=u₀ := by
-  obtain ⟨δ,B,η,dp,dt,b0,ηp,ηv,find⟩ := constructed_pivot_envelope b T ht D d0 A g a₀ Q cq off sa sg symA
-  refine ⟨δ,B,η,dp,dt,b0,ηp,ηv,fun f₀ sf hf low=>?_⟩
-  obtain ⟨cap,cap0,build⟩ := find (fun j=>frameEnergy b f₀ (5+j+1))
-  obtain ⟨u₀,U,F,rep,st,uc,un,cf,at0⟩ := build f₀ sf hf low (fun _=>le_rfl)
-  exact ⟨u₀,cap,U,F,rep,cap0,st,uc,un,cf,at0⟩
-
 end TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear

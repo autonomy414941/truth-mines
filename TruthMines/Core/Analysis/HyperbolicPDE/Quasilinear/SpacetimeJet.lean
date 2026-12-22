@@ -186,8 +186,6 @@ theorem Reads.differential {σ:SpatialSymbol ι k V} {R:SpatialSymbol ι 1 Val} 
     exact h.symm.trans (rep.spatial sf i t ti x)
   exact assemble_from_directions b L _ _ time space
 
-/-- All actual spacetime Fréchet derivatives can be read from finite spatial
-jets through symbols that only depend on the original evolution law. -/
 def composeCLM {W:Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] (L:V→L[ℝ]W) (σ:SpatialSymbol ι k V) :
     SpatialSymbol ι k W := ⟨L ∘ σ.eval,L.contDiff.comp σ.smooth⟩
 def value : SpatialSymbol ι 0 Val := by
@@ -199,6 +197,8 @@ def classicalJet (b:OrthonormalBasis (Fin 3) ℝ X) (R:SpatialSymbol ι 1 Val) :
   | n+1=>composeCLM (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n+1)=>(ℝ×X)) Val).symm.toContinuousLinearEquiv.toContinuousLinearMap
       (differential b R (classicalJet b R n))
 
+/-- All actual spacetime Fréchet derivatives can be read from finite spatial
+jets through symbols that only depend on the original evolution law. -/
 theorem classicalJet_reads (b:OrthonormalBasis (Fin 3) ℝ X) (I:Set ℝ) (op:IsOpen I) (f:ℝ→X→Val)
     (R:SpatialSymbol ι 1 Val) (ev:Evolves b I f R) (sf:∀t∈I,ContDiff ℝ ∞ (f t))
     (jf:ContDiffOn ℝ ∞ (fun p:ℝ×X=>f p.1 p.2) (I×ˢ(Set.univ:Set X))) (n:ℕ):

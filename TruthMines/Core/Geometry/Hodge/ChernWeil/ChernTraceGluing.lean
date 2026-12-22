@@ -5,6 +5,8 @@ public import TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceLocal
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.HolomorphicBundleCharts
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleCovectorGluing
+
 /-!
 # Descent of the first Chern trace transgression
 
@@ -30,6 +32,15 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace �
   [∀ x, AddCommMonoid (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
   [FiberBundle (κ → ℂ) V] [VectorBundle ℝ (κ → ℂ) V] [VectorBundle ℂ (κ → ℂ) V]
   [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ,E)] [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℂ,E)]
+
+
+local instance {a b : Type*} [Fintype a] [Fintype b] :
+    NormedAddCommGroup (E →L[ℝ] Matrix a b ℂ) :=
+  @ContinuousLinearMap.toNormedAddCommGroup ℝ ℝ E (Matrix a b ℂ) _ _ _ _ _ _ (RingHom.id ℝ) _
+
+local instance {a b : Type*} [Fintype a] [Fintype b] :
+    NormedSpace ℝ (E →L[ℝ] Matrix a b ℂ) :=
+  @ContinuousLinearMap.toNormedSpace ℝ ℝ E (Matrix a b ℂ) _ _ _ _ _ _ (RingHom.id ℝ) _ ℝ _ _ _
 
 local notation "Charts" => WeightedBundleCharts (E := E) (κ := κ) V
 local notation "Frame" => Trivialization (κ → ℂ) (π (κ → ℂ) V)
@@ -58,6 +69,33 @@ private theorem chartTraceDifference_smooth {y : E} (hy : y ∈ (chartAt E z).ta
   have hH := contDiffAt_gram hU
   have hHi := contDiffAt_gram_inverse hU _ (c.frameRetraction_mul_frameInclusion e hx)
   exact contDiffAt_connectionTraceDifference hU hV hH hHi
+
+
+/-- The full image-valued correction in an actual frame and base chart. -/
+def chartAmbientDifference : E → E →L[ℝ] Matrix (ι × κ) (ι × κ) ℂ :=
+  ambientConnectionCorrection (c.frameInclusion e ∘ (chartAt E z).symm)
+    (c.frameRetraction e ∘ (chartAt E z).symm)
+    (c.chartGram e z) (fun y => (c.chartGram e z y)⁻¹)
+
+omit [IsManifold 𝓘(ℂ,E) ∞ M] [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℂ,E)] in
+/-- The full ambient correction is smooth in the actual frame and chart. -/
+theorem chartAmbientDifference_smooth {y : E} (hy : y ∈ (chartAt E z).target)
+    (hx : (chartAt E z).symm y ∈ e.baseSet) :
+    ContDiffAt ℝ ∞ (c.chartAmbientDifference e z) y := by
+  have hU := c.contDiffAt_chartFrameInclusion e hy hx
+  have hV := c.contDiffAt_chartFrameRetraction e hy hx
+  exact contDiffAt_ambientConnectionCorrection hU hV (contDiffAt_gram hU)
+    (contDiffAt_gram_inverse hU _ (c.frameRetraction_mul_frameInclusion e hx))
+
+omit [IsManifold 𝓘(ℂ,E) ∞ M] [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℂ,E)]
+  [IsManifold 𝓘(ℝ,E) ∞ M] [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ,E)]
+  [∀ x, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V] in
+private theorem trace_chartAmbientDifference {y u : E} (hx : (chartAt E z).symm y ∈ e.baseSet) :
+    Matrix.trace (c.chartAmbientDifference e z y u) = c.chartTraceDifference e z y u := by
+  simp only [chartAmbientDifference, chartTraceDifference, ambientConnectionCorrection_apply,
+    connectionTraceDifference_apply, Function.comp_apply]
+  rw [Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc,
+    c.frameRetraction_mul_frameInclusion e hx, Matrix.mul_one]
 
 end ChartLocal
 
@@ -116,11 +154,11 @@ private theorem inv_gram_frameChange {H G Gi : Matrix κ κ ℂ}
     _ = Gᴴ * (H * (G * Gi) * H⁻¹) * Giᴴ := by noncomm_ring
     _ = 1 := by rw [hGGi, Matrix.mul_one, hH', Matrix.mul_one, hback]
 
-/-- The trace correction takes the same value in two native bundle frames. -/
-theorem chartTraceDifference_frameChange (c : Charts ι) {z : M} {y u : E}
+/-- The full correction takes the same value in two native bundle frames. -/
+private theorem chartAmbientDifference_frameChange (c : Charts ι) {z : M} {y u : E}
     (hy : y ∈ (chartAt E z).target)
     (hx : (chartAt E z).symm y ∈ e.baseSet ∩ e'.baseSet) :
-    c.chartTraceDifference e' z y u = c.chartTraceDifference e z y u := by
+    c.chartAmbientDifference e' z y u = c.chartAmbientDifference e z y u := by
   let base := ((chartAt E z).symm : E → M)
   let U := c.frameInclusion e ∘ base
   let W := c.frameRetraction e ∘ base
@@ -151,9 +189,17 @@ theorem chartTraceDifference_frameChange (c : Charts ι) {z : M} {y u : E}
     rw [chartGram_frameChange e e' c ht.1]
     exact inv_gram_frameChange hh (frameChange_mul_reverse e e' ht)
       (frameChange_mul_reverse e' e ⟨ht.2,ht.1⟩)
-  exact (connectionTraceDifference_congr hUeq hVeq hHeq hHieq).trans
-    (connectionTraceDifference_frameChange (hU.differentiableAt (by simp))
+  exact (ambientConnectionCorrection_congr hUeq hVeq hHeq hHieq).trans
+    (ambientConnectionCorrection_frameChange (hU.differentiableAt (by simp))
       (hH.differentiableAt (by simp)) hG hHi hGGi hVU)
+
+/-- The trace correction takes the same value in two native bundle frames. -/
+theorem chartTraceDifference_frameChange (c : Charts ι) {z : M} {y u : E}
+    (hy : y ∈ (chartAt E z).target)
+    (hx : (chartAt E z).symm y ∈ e.baseSet ∩ e'.baseSet) :
+    c.chartTraceDifference e' z y u = c.chartTraceDifference e z y u := by
+  rw [← c.trace_chartAmbientDifference e' z hx.2, ← c.trace_chartAmbientDifference e z hx.1,
+    c.chartAmbientDifference_frameChange e e' hy hx]
 
 end FrameChange
 
@@ -171,12 +217,12 @@ private theorem chartTransition_holomorphic {x z : M} {y : E}
   exact (contMDiffAt_iff_contDiffAt.mp (h₁.comp y h₂)).differentiableAt (by simp)
 
 omit [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℂ,E)] in
-/-- The trace correction pulls back under the actual holomorphic coordinate change. -/
-theorem chartTraceDifference_baseChange (c : Charts ι) (e : Frame) [MemTrivializationAtlas e]
+/-- The full correction pulls back under the actual holomorphic coordinate change. -/
+private theorem chartAmbientDifference_baseChange (c : Charts ι) (e : Frame) [MemTrivializationAtlas e]
     {x z : M} {y u : E} (hy : y ∈ (chartTransition (E := E) x z).source)
     (hx : (chartAt E z).symm y ∈ e.baseSet) :
-    c.chartTraceDifference e z y u =
-      c.chartTraceDifference e x (chartTransition (E := E) x z y)
+    c.chartAmbientDifference e z y u =
+      c.chartAmbientDifference e x (chartTransition (E := E) x z y)
         (fderiv ℝ (chartTransition (E := E) x z : E → E) y u) := by
   let g : E → E := chartTransition (E := E) x z
   have heq : (chartAt E z).symm =ᶠ[𝓝 y] ((chartAt E x).symm : E → M) ∘ g := by
@@ -199,81 +245,115 @@ theorem chartTraceDifference_baseChange (c : Charts ι) (e : Frame) [MemTriviali
     exact congrArg (fun p => (c.frameInclusion e p)ᴴ * c.frameInclusion e p) hw
   have hHieq : (fun t => (c.chartGram e z t)⁻¹) =ᶠ[𝓝 y] (fun t => (c.chartGram e x t)⁻¹) ∘ g :=
     hHeq.mono (fun _ hh => congrArg Inv.inv hh)
-  exact (connectionTraceDifference_congr hUeq hVeq hHeq hHieq).trans
-    (connectionTraceDifference_comp (chartTransition_holomorphic hy)
+  exact (ambientConnectionCorrection_congr hUeq hVeq hHeq hHieq).trans
+    (ambientConnectionCorrection_comp (chartTransition_holomorphic hy)
       (hU.differentiableAt (by simp)) (hH.differentiableAt (by simp)))
+
+omit [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℂ,E)] in
+/-- The trace correction pulls back under the actual holomorphic coordinate change. -/
+theorem chartTraceDifference_baseChange (c : Charts ι) (e : Frame) [MemTrivializationAtlas e]
+    {x z : M} {y u : E} (hy : y ∈ (chartTransition (E := E) x z).source)
+    (hx : (chartAt E z).symm y ∈ e.baseSet) :
+    c.chartTraceDifference e z y u =
+      c.chartTraceDifference e x (chartTransition (E := E) x z y)
+        (fderiv ℝ (chartTransition (E := E) x z : E → E) y u) := by
+  have h : (chartAt E x).symm (chartTransition (E := E) x z y) = (chartAt E z).symm y :=
+    (chartAt E x).left_inv (chartTransition_source hy).2
+  have h' : (chartAt E x).symm (chartTransition (E := E) x z y) ∈ e.baseSet := h ▸ hx
+  rw [← c.trace_chartAmbientDifference e z hx, ← c.trace_chartAmbientDifference e x h',
+    c.chartAmbientDifference_baseChange e hy hx]
 
 end BaseChange
 
 section Global
 
-/-- The native conversion from a degree-one continuous covector to an alternating form. -/
-def oneCovector :
-    (E →L[ℝ] ℂ) ≃ₗᵢ[ℝ] (E [⋀^Fin 1]→L[ℝ] ℂ) :=
-  ContinuousAlternatingMap.ofSubsingletonLIE (0 : Fin 1)
-
 /-- The trace correction field, defined using the native choices at each point. -/
-def traceDifferenceField (c : Charts ι) : FormField E M 1 := fun x => by
-  change E [⋀^Fin 1]→L[ℝ] ℂ
-  exact oneCovector (c.chartTraceDifference (trivializationAt (κ → ℂ) V x) x (chartAt E x x))
-
-private theorem chartForm_traceDifferenceField (c : Charts ι)
-    (e : Frame) [MemTrivializationAtlas e] {z : M} {y : E}
-    (hy : y ∈ (chartAt E z).target) (he : (chartAt E z).symm y ∈ e.baseSet) :
-    chartForm (c.traceDifferenceField) z y = oneCovector (c.chartTraceDifference e z y) := by
-  let x := (chartAt E z).symm y
-  let ex := trivializationAt (κ → ℂ) V x
-  let _ : MemTrivializationAtlas ex := inferInstanceAs (MemTrivializationAtlas (trivializationAt (κ → ℂ) V x))
-  have hx : x ∈ (chartAt E x).source := mem_chart_source E x
-  have htr : y ∈ (chartTransition (E := E) x z).source :=
-    ⟨hy, hx⟩
-  have hcenter : mfderiv 𝓘(ℝ,E) 𝓘(ℝ,E) (chartAt E x : M → E) x = ContinuousLinearMap.id ℝ E :=
-    mfderiv_extChartAt_self (I := 𝓘(ℝ,E)) (x := x)
-  have hi : ContMDiffAt 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ ((chartAt E z).symm : E → M) y :=
-    contMDiffAt_symm_of_mem_maximalAtlas (chart_mem_maximalAtlas z) hy
-  have ho : ContMDiffAt 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ (chartAt E x : M → E) x :=
-    contMDiffAt_of_mem_maximalAtlas (chart_mem_maximalAtlas x) hx
-  have hd : fderiv ℝ (chartTransition (E := E) x z : E → E) y =
-      mfderiv 𝓘(ℝ,E) 𝓘(ℝ,E) ((chartAt E z).symm : E → M) y := by
-    have hh := mfderiv_comp y (ho.mdifferentiableAt (by simp)) (hi.mdifferentiableAt (by simp))
-    change mfderiv 𝓘(ℝ,E) 𝓘(ℝ,E) (chartTransition (E := E) x z : E → E) y =
-      (mfderiv 𝓘(ℝ,E) 𝓘(ℝ,E) (chartAt E x : M → E) x).comp
-        (mfderiv 𝓘(ℝ,E) 𝓘(ℝ,E) ((chartAt E z).symm : E → M) y) at hh
-    rw [hcenter] at hh
-    erw [ContinuousLinearMap.id_comp] at hh
-    exact (mfderiv_eq_fderiv (f := (chartTransition (E := E) x z : E → E)) (x := y)).symm.trans hh
-  have hb : x ∈ ex.baseSet := mem_baseSet_trivializationAt (κ → ℂ) V x
-  refine ContinuousAlternatingMap.ext fun v => ?_
-  rw [chartForm_apply]
-  change c.chartTraceDifference ex x (chartAt E x x)
-      (mfderiv 𝓘(ℝ,E) 𝓘(ℝ,E) ((chartAt E z).symm : E → M) y (v 0)) =
-    c.chartTraceDifference e z y (v 0)
-  rw [← hd]
-  exact (c.chartTraceDifference_baseChange ex htr hb).symm.trans
-    (c.chartTraceDifference_frameChange e ex hy ⟨he,hb⟩)
+def traceDifferenceField (c : Charts ι) : FormField E M 1 :=
+  glueField (fun e _ z => c.chartTraceDifference e z)
 
 /-- The actual global trace correction, with smoothness witnessed in every
 native base chart. -/
 def globalChernTraceDifference (c : Charts ι) : SmoothForm E M 1 :=
-  ⟨c.traceDifferenceField, fun z y hy => by
-    let x := (chartAt E z).symm y
-    let e := trivializationAt (κ → ℂ) V x
-    let _ : MemTrivializationAtlas e :=
-      inferInstanceAs (MemTrivializationAtlas (trivializationAt (κ → ℂ) V x))
-    have he : x ∈ e.baseSet := mem_baseSet_trivializationAt (κ → ℂ) V x
-    have h : ContDiffAt ℝ ∞ (fun w => oneCovector (c.chartTraceDifference e z w)) y :=
-      (oneCovector (E := E)).toContinuousLinearEquiv.contDiff.contDiffAt.comp y
-        (c.chartTraceDifference_smooth e z hy he)
-    refine (h.congr_of_eventuallyEq ?_).contDiffWithinAt
-    filter_upwards [(chartAt E z).open_target.mem_nhds hy,
-      (chartAt E z).continuousAt_symm hy (e.open_baseSet.mem_nhds he)] with w hw hw'
-    exact c.chartForm_traceDifferenceField e hw hw'⟩
+  ⟨c.traceDifferenceField,
+    (glueCovector (fun e _ z => c.chartTraceDifference e z)
+      (fun e e' _ _ _ _ _ hy he => c.chartTraceDifference_frameChange e e' hy he)
+      (fun e _ _ _ _ _ hy he => c.chartTraceDifference_baseChange e hy he)
+      (by
+        intro e _ z _ hy he
+        exact chartTraceDifference_smooth c e z hy he)).property⟩
 
 theorem chartForm_globalChernTraceDifference (c : Charts ι)
     (e : Frame) [MemTrivializationAtlas e] {z : M} {y : E}
     (hy : y ∈ (chartAt E z).target) (he : (chartAt E z).symm y ∈ e.baseSet) :
     chartForm (c.globalChernTraceDifference).field z y = oneCovector (c.chartTraceDifference e z y) :=
-  c.chartForm_traceDifferenceField e hy he
+  chartForm_glueCovector (fun e _ z => c.chartTraceDifference e z)
+    (fun e e' _ _ _ _ _ hy he => c.chartTraceDifference_frameChange e e' hy he)
+    (fun e _ _ _ _ _ hy he => c.chartTraceDifference_baseChange e hy he)
+    (fun e _ z _ hy he => c.chartTraceDifference_smooth e z hy he) e hy he
+
+
+/-- The scalar covector at one ambient matrix entry, in the native chart. -/
+def ambientEntry (c : Charts ι) (i j : ι × κ)
+    (e : Frame) [MemTrivializationAtlas e] (z : M) (y : E) : E →L[ℝ] ℂ :=
+  let ev : Matrix (ι × κ) (ι × κ) ℂ →L[ℝ] ℂ :=
+    ({toFun := fun A => A i j, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl} :
+      Matrix (ι × κ) (ι × κ) ℂ →ₗ[ℝ] ℂ).toContinuousLinearMap
+  ev.comp (c.chartAmbientDifference e z y)
+
+private theorem ambientEntry_frame (c : Charts ι) (i j : ι × κ)
+    (e e' : Frame) [MemTrivializationAtlas e] [MemTrivializationAtlas e']
+    {z : M} {y u : E} (hy : y ∈ (chartAt E z).target)
+    (he : (chartAt E z).symm y ∈ e.baseSet ∩ e'.baseSet) :
+    c.ambientEntry i j e' z y u = c.ambientEntry i j e z y u :=
+  congrArg (fun A : Matrix (ι × κ) (ι × κ) ℂ => A i j)
+      (c.chartAmbientDifference_frameChange e e' hy he)
+
+omit [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℂ,E)] in
+private theorem ambientEntry_base (c : Charts ι) (i j : ι × κ)
+    (e : Frame) [MemTrivializationAtlas e] {x z : M} {y u : E}
+    (hy : y ∈ (chartTransition (E := E) x z).source) (he : (chartAt E z).symm y ∈ e.baseSet) :
+    c.ambientEntry i j e z y u =
+      c.ambientEntry i j e x (chartTransition (E := E) x z y)
+        (fderiv ℝ (chartTransition (E := E) x z : E → E) y u) :=
+  congrArg (fun A : Matrix (ι × κ) (ι × κ) ℂ => A i j)
+      (c.chartAmbientDifference_baseChange e hy he)
+
+omit [IsManifold 𝓘(ℂ,E) ∞ M] [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℂ,E)] in
+private theorem ambientEntry_smooth (c : Charts ι) (i j : ι × κ)
+    (e : Frame) [MemTrivializationAtlas e] {z : M} {y : E}
+    (hy : y ∈ (chartAt E z).target) (he : (chartAt E z).symm y ∈ e.baseSet) :
+    ContDiffAt ℝ ∞ (c.ambientEntry i j e z) y :=
+  contDiffAt_const.clm_comp (c.chartAmbientDifference_smooth e z hy he)
+
+/-- The ambient connection correction is a matrix of genuine global
+one-forms, constructed by the same scalar descent as the first Chern trace. -/
+def globalChernAmbientDifference (c : Charts ι) :
+    Matrix (ι × κ) (ι × κ) (SmoothForm E M 1) :=
+  Matrix.of fun i j =>
+    glueCovector (fun e _ z => c.ambientEntry i j e z)
+      (by
+        intro e e' _ _ _ _ _ hy he
+        exact ambientEntry_frame c i j e e' hy he)
+      (by
+        intro e _ _ _ _ _ hy he
+        exact ambientEntry_base c i j e hy he)
+      (by
+        intro e _ _ _ hy he
+        exact ambientEntry_smooth c i j e hy he)
+
+/-- The genuine global ambient correction has exactly its local coefficient
+in every actual holomorphic trivialization. -/
+theorem chartForm_globalChernAmbientDifference (c : Charts ι)
+    (e : Frame) [MemTrivializationAtlas e] (i j : ι × κ) {z : M} {y : E}
+    (hy : y ∈ (chartAt E z).target) (he : (chartAt E z).symm y ∈ e.baseSet) :
+    ∀ u : E, chartForm (c.globalChernAmbientDifference i j).field z y (fun _ : Fin 1 => u) =
+      c.chartAmbientDifference e z y u i j := by
+  intro u
+  have h := chartForm_glueCovector (fun e _ z => c.ambientEntry i j e z)
+    (fun e e' _ _ _ _ _ hy he => c.ambientEntry_frame i j e e' hy he)
+    (fun e _ _ _ _ _ hy he => c.ambientEntry_base i j e hy he)
+    (fun e _ _ _ hy he => c.ambientEntry_smooth i j e hy he) e hy he
+  exact DFunLike.congr_fun h (fun _ : Fin 1 => u)
 
 end Global
 
