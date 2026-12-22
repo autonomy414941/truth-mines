@@ -30,11 +30,6 @@ variable {N : ℕ} {L b : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {β : ℝ} {ι 
 def windowEnergy (β : ℝ) (p : ι → BoxPlaquette b) (U : GaugeConfig N L) (i : ι) : ℝ :=
   torusPlaqDefect β (onTorus L (p i)) U
 
-omit [∀ ν, NeZero (L ν)] in
-theorem continuous_windowEnergy (β : ℝ) (p : ι → BoxPlaquette b) :
-    Continuous (windowEnergy (L := L) (N := N) β p) :=
-  continuous_pi fun _ => continuous_torusPlaqDefect _ _
-
 /-- Energy of a scaled matrix in a local frame. -/
 def energy (U : Matrix (Fin N) (Fin N) ℂ) : ℝ := 1 / (2 * (N : ℝ)) * hsNormSq U
 
@@ -65,9 +60,6 @@ variable {p : ι → BoxPlaquette b}
 
 def Window.cost (W : Window N L β p) (i : ι) :=
   matrixError W.P W.Z (suLinearPlaquetteMap N) (W.u i) (W.v i)
-
-theorem Window.cost_nonneg (W : Window N L β p) (i : ι) : 0 ≤ W.cost i :=
-  matrixError_nonneg
 
 theorem Window.row_norm (W : Window N L β p) (i : ι) : ∑ k, (W.v i k) ^ 2 ≤ 1 := by
   simp_rw [sq, W.gram, maxwell_entry_diag]
