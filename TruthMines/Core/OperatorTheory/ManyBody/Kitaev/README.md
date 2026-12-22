@@ -30,6 +30,10 @@ adiabatic interpolation.
 For arbitrary witness amplitudes, selected initialized ancillas, and a final
 output test, see the [physical verifier reduction](Verifier.md).
 
+The [Kempe–Regev construction](KempeRegev/README.md) obtains genuine
+three-qubit terms by using unguarded propagation and an explicit
+clock penalty for the resulting legal–illegal couplings.
+
 ## Proof
 
 1. A legal word has no adjacent 01, so it is uniquely a prefix of ones followed

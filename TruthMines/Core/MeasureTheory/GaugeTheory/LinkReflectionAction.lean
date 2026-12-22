@@ -520,4 +520,181 @@ noncomputable def linkBaseWt {N : ℕ}
     (β : ℝ) (F : GaugeConfig N L → ℂ) (uP : LinkPosSub M L → SUN N) : ℂ :=
   (Real.exp (-actionLinkPos heven hM2 β uP) : ℂ) * F (pairLinkCfg heven hM2 uP (fun _ => 1))
 
+/-! ### Four-Dimensional Hypercubic Coordinate-Permutation Transport (`S₄`) -/
+
+/-- Permuted 4D torus extents `(σ · L)_μ = L (σ⁻¹ μ)`. -/
+abbrev spacetimePermDim (σ : Equiv.Perm (Fin 4)) (L : Fin 4 → ℕ) : Fin 4 → ℕ :=
+  fun μ => L (σ.symm μ)
+
+scoped instance instNeZeroSpacetimePermDim (σ : Equiv.Perm (Fin 4)) {L : Fin 4 → ℕ}
+    [h : ∀ μ, NeZero (L μ)] (μ : Fin 4) : NeZero (spacetimePermDim σ L μ) :=
+  h (σ.symm μ)
+
+/-- Site equivalence `Site4D L ≃ Site4D (spacetimePermDim σ L)` transporting coordinates along `σ`. -/
+def spacetimePermSiteEquiv (σ : Equiv.Perm (Fin 4)) (L : Fin 4 → ℕ) :
+    Site4D L ≃ Site4D (spacetimePermDim σ L) :=
+  Equiv.piCongrLeft' (fun μ : Fin 4 => ZMod (L μ)) σ
+
+theorem spacetimePermSiteEquiv_shiftSite (σ : Equiv.Perm (Fin 4)) {L : Fin 4 → ℕ}
+    (x : Site4D L) (μ : Fin 4) :
+    spacetimePermSiteEquiv σ L (shiftSite x μ) =
+      shiftSite (spacetimePermSiteEquiv σ L x) (σ μ) := by
+  ext ρ
+  change shiftSite x μ (σ.symm ρ) = shiftSite (spacetimePermSiteEquiv σ L x) (σ μ) ρ
+  unfold shiftSite
+  by_cases h : σ.symm ρ = μ
+  · subst h
+    rw [Equiv.apply_symm_apply, Function.update_self, Function.update_self]
+    rfl
+  · have h' : ρ ≠ σ μ := fun heq => h ((Equiv.symm_apply_eq σ).mpr heq)
+    rw [Function.update_of_ne h, Function.update_of_ne h']
+    rfl
+
+/-- Link equivalence `Link4D L ≃ Link4D (spacetimePermDim σ L)` induced by `σ`. -/
+def spacetimePermLinkEquiv (σ : Equiv.Perm (Fin 4)) (L : Fin 4 → ℕ) :
+    Link4D L ≃ Link4D (spacetimePermDim σ L) :=
+  Equiv.prodCongr (spacetimePermSiteEquiv σ L) σ
+
+/-- Measurable configuration pullback along an `S₄` coordinate permutation `σ`. -/
+noncomputable def pullSpacetimePerm (N : ℕ) (σ : Equiv.Perm (Fin 4)) (L : Fin 4 → ℕ) :
+    GaugeConfig N (spacetimePermDim σ L) ≃ᵐ GaugeConfig N L :=
+  MeasurableEquiv.piCongrLeft (fun _ : Link4D L => SUN N) (spacetimePermLinkEquiv σ L).symm
+
+theorem pullSpacetimePerm_apply {N : ℕ} (σ : Equiv.Perm (Fin 4)) {L : Fin 4 → ℕ}
+    (U' : GaugeConfig N (spacetimePermDim σ L)) (x : Site4D L) (μ : Fin 4) :
+    pullSpacetimePerm N σ L U' (x, μ) =
+      U' (spacetimePermSiteEquiv σ L x, σ μ) := by
+  simp only [pullSpacetimePerm, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply,
+    Equiv.symm_symm, spacetimePermLinkEquiv, Equiv.prodCongr_apply, Prod.map_apply, eqRec_eq_cast,
+    cast_eq]
+
+/-- Bijection on oriented coordinate planes `{ q : Fin 4 × Fin 4 // q.1 < q.2 }` induced by `σ`. -/
+def permOrientedPair4D (σ : Equiv.Perm (Fin 4)) :
+    { q : Fin 4 × Fin 4 // q.1 < q.2 } ≃ { q : Fin 4 × Fin 4 // q.1 < q.2 } where
+  toFun q :=
+    ⟨(min (σ q.1.1) (σ q.1.2), max (σ q.1.1) (σ q.1.2)),
+      min_lt_max.mpr (σ.injective.ne (ne_of_lt q.2))⟩
+  invFun q' :=
+    ⟨(min (σ.symm q'.1.1) (σ.symm q'.1.2), max (σ.symm q'.1.1) (σ.symm q'.1.2)),
+      min_lt_max.mpr (σ.symm.injective.ne (ne_of_lt q'.2))⟩
+  left_inv q := by
+    rcases q with ⟨⟨a, b⟩, hab⟩
+    ext1; dsimp only
+    rcases lt_trichotomy (σ a) (σ b) with hlt | heq | hgt
+    · rw [min_eq_left (le_of_lt hlt), max_eq_right (le_of_lt hlt),
+        σ.symm_apply_apply, σ.symm_apply_apply,
+        min_eq_left (le_of_lt hab), max_eq_right (le_of_lt hab)]
+    · exact absurd (σ.injective heq) (ne_of_lt hab)
+    · rw [min_eq_right (le_of_lt hgt), max_eq_left (le_of_lt hgt),
+        σ.symm_apply_apply, σ.symm_apply_apply,
+        min_eq_right (le_of_lt hab), max_eq_left (le_of_lt hab)]
+  right_inv q' := by
+    rcases q' with ⟨⟨a, b⟩, hab⟩
+    ext1; dsimp only
+    rcases lt_trichotomy (σ.symm a) (σ.symm b) with hlt | heq | hgt
+    · rw [min_eq_left (le_of_lt hlt), max_eq_right (le_of_lt hlt),
+        σ.apply_symm_apply, σ.apply_symm_apply,
+        min_eq_left (le_of_lt hab), max_eq_right (le_of_lt hab)]
+    · exact absurd (σ.symm.injective heq) (ne_of_lt hab)
+    · rw [min_eq_right (le_of_lt hgt), max_eq_left (le_of_lt hgt),
+        σ.apply_symm_apply, σ.apply_symm_apply,
+        min_eq_right (le_of_lt hab), max_eq_left (le_of_lt hab)]
+
+/-- Plaquette bijection `Plaquette4D L ≃ Plaquette4D (spacetimePermDim σ L)` sorting oriented planes. -/
+def spacetimePlaquetteEquiv (σ : Equiv.Perm (Fin 4)) (L : Fin 4 → ℕ) :
+    Plaquette4D L ≃ Plaquette4D (spacetimePermDim σ L) where
+  toFun p :=
+    let q' := permOrientedPair4D σ ⟨p.1.2, p.2⟩
+    ⟨(spacetimePermSiteEquiv σ L p.1.1, q'.1), q'.2⟩
+  invFun p' :=
+    let q := (permOrientedPair4D σ).symm ⟨p'.1.2, p'.2⟩
+    ⟨((spacetimePermSiteEquiv σ L).symm p'.1.1, q.1), q.2⟩
+  left_inv p := by
+    rcases p with ⟨⟨x, pair⟩, h⟩
+    ext1
+    simp only [Prod.mk.injEq, Equiv.symm_apply_apply, true_and]
+    exact congrArg Subtype.val ((permOrientedPair4D σ).left_inv ⟨pair, h⟩)
+  right_inv p' := by
+    rcases p' with ⟨⟨x', pair'⟩, h'⟩
+    ext1
+    simp only [Prod.mk.injEq, Equiv.apply_symm_apply, true_and]
+    exact congrArg Subtype.val ((permOrientedPair4D σ).right_inv ⟨pair', h'⟩)
+
+theorem plaquetteHolonomy_pullSpacetimePerm_re_trace {N : ℕ} (σ : Equiv.Perm (Fin 4))
+    {L : Fin 4 → ℕ} (U' : GaugeConfig N (spacetimePermDim σ L)) (p : Plaquette4D L) :
+    (plaquetteHolonomy (pullSpacetimePerm N σ L U') p).1.trace.re =
+      (plaquetteHolonomy U' (spacetimePlaquetteEquiv σ L p)).1.trace.re := by
+  rcases p with ⟨⟨x, ⟨μ, ν⟩⟩, hμν⟩
+  rcases lt_trichotomy (σ μ) (σ ν) with hlt | heq | hgt
+  · have hhol : plaquetteHolonomy (pullSpacetimePerm N σ L U') ⟨(x, (μ, ν)), hμν⟩ =
+        plaquetteHolonomy U' (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩) := by
+      unfold plaquetteHolonomy
+      rw [pullSpacetimePerm_apply, pullSpacetimePerm_apply,
+        pullSpacetimePerm_apply, pullSpacetimePerm_apply,
+        spacetimePermSiteEquiv_shiftSite, spacetimePermSiteEquiv_shiftSite]
+      have hp1 : (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩).1.1 =
+          spacetimePermSiteEquiv σ L x := rfl
+      have hp2 : (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩).1.2.1 = σ μ :=
+        min_eq_left (le_of_lt hlt)
+      have hp3 : (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩).1.2.2 = σ ν :=
+        max_eq_right (le_of_lt hlt)
+      rw [hp1, hp2, hp3]
+    rw [hhol]
+  · exact absurd (σ.injective heq) (ne_of_lt hμν)
+  · have hhol : plaquetteHolonomy (pullSpacetimePerm N σ L U') ⟨(x, (μ, ν)), hμν⟩ =
+        (plaquetteHolonomy U' (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩))⁻¹ := by
+      unfold plaquetteHolonomy
+      rw [pullSpacetimePerm_apply, pullSpacetimePerm_apply,
+        pullSpacetimePerm_apply, pullSpacetimePerm_apply,
+        spacetimePermSiteEquiv_shiftSite, spacetimePermSiteEquiv_shiftSite]
+      have hp1 : (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩).1.1 =
+          spacetimePermSiteEquiv σ L x := rfl
+      have hp2 : (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩).1.2.1 = σ ν :=
+        min_eq_right (le_of_lt hgt)
+      have hp3 : (spacetimePlaquetteEquiv σ L ⟨(x, (μ, ν)), hμν⟩).1.2.2 = σ μ :=
+        max_eq_left (le_of_lt hgt)
+      rw [hp1, hp2, hp3]
+      group
+    rw [hhol, re_trace_sun_inv]
+
+theorem wilsonAction_pullSpacetimePerm {N : ℕ} (σ : Equiv.Perm (Fin 4))
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ)
+    (U' : GaugeConfig N (spacetimePermDim σ L)) :
+    wilsonAction β (pullSpacetimePerm N σ L U') = wilsonAction β U' := by
+  unfold wilsonAction
+  apply congrArg (β * ·)
+  simp_rw [plaquetteHolonomy_pullSpacetimePerm_re_trace]
+  exact Fintype.sum_equiv (spacetimePlaquetteEquiv σ L) _ _ (fun _ => rfl)
+
+theorem partitionFunction_spacetimePerm (N : ℕ) (σ : Equiv.Perm (Fin 4))
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ) :
+    partitionFunction N L β = partitionFunction N (spacetimePermDim σ L) β := by
+  have hmp : MeasurePreserving (pullSpacetimePerm N σ L)
+      (configHaar N (spacetimePermDim σ L)) (configHaar N L) :=
+    measurePreserving_piCongrLeft (fun _ : Link4D L => sunHaar N)
+      (spacetimePermLinkEquiv σ L).symm
+  unfold partitionFunction
+  rw [← hmp.integral_comp' (boltzmannWeight β)]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun U' => ?_)
+  dsimp only
+  unfold boltzmannWeight
+  rw [wilsonAction_pullSpacetimePerm]
+
+theorem wilsonExpectation_pullSpacetimePerm (N : ℕ) (σ : Equiv.Perm (Fin 4))
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ) (F : GaugeConfig N L → ℝ) :
+    wilsonExpectation N (spacetimePermDim σ L) β (fun U' => F (pullSpacetimePerm N σ L U')) =
+      wilsonExpectation N L β F := by
+  have hmp : MeasurePreserving (pullSpacetimePerm N σ L)
+      (configHaar N (spacetimePermDim σ L)) (configHaar N L) :=
+    measurePreserving_piCongrLeft (fun _ : Link4D L => sunHaar N)
+      (spacetimePermLinkEquiv σ L).symm
+  unfold wilsonExpectation
+  rw [partitionFunction_spacetimePerm N σ L β]
+  congr 1
+  rw [← hmp.integral_comp' (fun U => F U * boltzmannWeight β U)]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun U' => ?_)
+  dsimp only
+  unfold boltzmannWeight
+  rw [wilsonAction_pullSpacetimePerm]
+
 end TruthMines.Core.MeasureTheory.GaugeTheory
