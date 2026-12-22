@@ -236,7 +236,7 @@ theorem exists_positive {T : ℕ → StarSubalgebra ℂ A} (hT : ∀ n, FiniteDi
     have h2 : cls (c.fc f * c.fc f) = c.hom (f * f) := by rw [map_mul, map_mul]; rfl
     rw [h2, h1, ← SA.hom_id]
     refine congrArg cls (Subtype.ext (funext fun n => cfc_congr fun t ht => ?_))
-    have ht1 : t ≤ 1 := (abs_le.1 (norm_le_one_of_mem_spectrum (h.le n) ht)).2
+    have ht1 : t ≤ 1 := (norm_le_one_of_mem_spectrum (h.le n) ht).2
     have ht0 : 0 ≤ t := by
       obtain ⟨k, hk⟩ := hpos n
       rw [hk] at ht
