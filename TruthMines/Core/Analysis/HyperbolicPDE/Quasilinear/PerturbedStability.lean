@@ -157,22 +157,4 @@ theorem perturbed_stability_on_slab (b:OrthonormalBasis (Fin 3) ℝ X) (δ B:ℝ
   intro t tr
   exact (bound t tr).trans (by change M*(Y 0+3*(ε+η))≤3*M*(Y 0+ε+η);have eY:0≤Y 0:=sq_nonneg _;nlinarith [mul_nonneg m0 eY])
 
-
-/-- Every smooth compactly supported initial field supplies every high native
-data lift used to construct the approximation sequence. -/
-theorem compact_smooth_initial_lifts (b:OrthonormalBasis (Fin 3) ℝ X)
-    (f:X→Val) (sf:ContDiff ℝ ∞ f) (supp:HasCompactSupport f):
-    ∃u:Piv,⇑u=ᵐ[volX] f ∧ ∀k:ℕ,∃h:ι→H^{(k:ℝ)}(X),∀i,physical k (h i)=embed (coordinate i u) := by
-  have m:MemLp f 2 volX:=sf.continuous.memLp_of_hasCompactSupport supp
-  let u:=m.toLp f
-  have rf:⇑u=ᵐ[volX] f:=m.coeFn_toLp
-  refine ⟨u,rf,fun k=>?_⟩
-  have jets(q:ℕ)(a:Fin q→Fin 3):MemLp (fun x=>frameJet b f x a) 2 volX:=by
-    let ev:=ContinuousMultilinearMap.apply ℝ (fun _:Fin q=>X) Val (fun i=>b (a i))
-    have cont:Continuous (iteratedFDeriv ℝ q f):=sf.continuous_iteratedFDeriv (by simp)
-    have mg:MemLp (iteratedFDeriv ℝ q f) 2 volX:=cont.memLp_of_hasCompactSupport (supp.iteratedFDeriv q)
-    exact ev.comp_memLp' mg
-  obtain ⟨_,_,cap⟩:=native_energy_cap_of_physical_jets (ι:=ι) b k
-  obtain ⟨h,lift,_⟩:=cap u f (sf.of_le (by simp)) rf (fun q _=>jets q)
-  exact ⟨h,lift⟩
 end TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
