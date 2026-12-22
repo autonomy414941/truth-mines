@@ -367,13 +367,22 @@ the native affine Weierstrass chart and its complement at infinity with
 their ambient Borel structure. It proves measurability of native
 translations and identifies the measurable smooth residue atlas with
 the induced ambient measurable subspace.
+[LocalReduction/FinitePlacePointTopology.lean](LocalReduction/FinitePlacePointTopology.lean)
+uses the norm of the formal parameter at the identity to give the actual
+point group at each finite completion a compact group metric. Its Borel
+structure agrees with the affine-coordinate Borel structure above.
+
 [LocalReduction/TamagawaMeasureComparison.lean](LocalReduction/TamagawaMeasureComparison.lean)
-proves `padicTamagawaHaarNormalization` over every `ℚ_[p]` for a chosen
-minimal elliptic Weierstrass equation. The resulting finite invariant
-measure restricts to the existing smooth gauge, gives the identity
-residue fiber mass 1/p, and gives the whole group mass equal to the
-genuine smooth-reduction subgroup index times the existing local Euler
-polynomial at 1/p. Isometric residue-chart transport gives invariance on
-the smooth subgroup; the finite coset partition gives the extension.
-This is the local normalizing factor, not a Tamagawa-index algorithm or
-the global BSD leading-coefficient formula.
+proves the local gauge-volume formula, the elliptic-curve case of
+[Tate, Bourbaki exposé 306, §1, (1.4) and the bad-place correction](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4).
+For a chosen minimal model over any finite completion $K_v$ of any
+number field, let $q$ be the actual residue-field cardinality and
+$c_v=[E(K_v):E_0(K_v)]$ the positive index of the actual smooth reduction
+subgroup. The theorem gives an additive Haar measure on the compact point
+group with $\mu(E_1(K_v))=1/q$, restriction to the existing smooth gauge,
+and $\mu(E(K_v))=c_v P_v(1/q)$ for the existing local Euler polynomial
+$P_v$. Isometric residue-chart transport gives invariance on the smooth
+subgroup, and the finite coset partition extends it to the whole group.
+The same proof supplies the existing rational $p$-adic interface.
+Neither an algorithm for the index, a separate scheme-theoretic component
+group identification, nor a global BSD leading-coefficient claim is made.
