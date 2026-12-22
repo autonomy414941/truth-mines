@@ -100,3 +100,39 @@ automorphic induction and its `Gal(L/F)`-orbit fiber at the level of local
 unramified `SatakeParameter` families and `CFT.Hecke` characters (distinct from
 the base-change character-twist descent fiber); it does not construct global
 cuspidal `GL_n(𝔸_F)` representations or prove the Satake isomorphism.
+
+## Unramified local base change, Mackey projection formulas, and Hecke base-change fibers
+
+[BaseChange.lean](BaseChange.lean) adds local unramified base change
+`SatakeParameter.baseChange` (raising Satake eigenvalues to the relative
+residue degree `w.relF i`), character twists `twist` / `twistHecke`, finite
+isobaric direct sums `finsetDirectSum`, complex conjugation `conj`,
+Rankin–Selberg tensor products `tensor` (bridged to
+`RankinSelberg.eigenProducts` via `complexEigenvalues_tensor_conj`), and
+all-rank unramified automorphic induction `SatakeParameter.induce` (recovering
+`induceUnramifiedHecke` at rank one). It proves all-rank Galois Mackey
+restriction `baseChange_induce_eq_finsetDirectSum` (with rank-one Hecke
+specialization `baseChange_induceUnramifiedHecke_eq_finsetDirectSum`), the
+Artin-reciprocity base-change kernel isomorphism
+`galCharEquivHeckeBaseChangeKer : (Gal(L/F) →* (↥qbar)ˣ) ≃* heckeBaseChangeKer e`
+(agreeing with `CFT.Descent.ann χ` when `L = χ.H`,
+`heckeBaseChangeKer_eq_descentAnn`), exact cardinality
+`card_heckeBaseChangeKer` (`Nat.card (Abelianization Gal(L/F))` for arbitrary
+finite Galois extensions, and `Module.finrank F L` when abelian),
+unramifiedness at base places unramified in `L / F`
+(`unramified_of_mem_heckeBaseChangeKer`), the all-rank
+principal-series global base-change fiber equivalences for finite-order Hecke
+character families (`Fin n → CFT.Hecke F`)
+`finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff` and
+`finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff_galChar`
+(`Equiv.Perm (Fin n) ⋉ (heckeBaseChangeKer e)^n`, specializing at `n = 1` to
+`ofUnramifiedHecke_baseChange_eventually_eq_iff`), and the all-rank abelian
+projection formula `induce_baseChange_eq_finsetDirectSum_twists` with local
+`L`-factor and Rankin–Selberg corollaries
+`eulerDen_baseChange_prod_above_eq_prod_twists` and
+`rankinSelberg_eulerDen_baseChange_prod_above_eq_prod_twists`. As in
+`Spherical.lean` and `HeckeInduction.lean`, these results cover the unramified
+local `SatakeParameter` side and global finite-order `CFT.Hecke`
+principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations, Strong
+Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
+lift remain separate work.
