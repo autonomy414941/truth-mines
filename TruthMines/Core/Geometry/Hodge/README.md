@@ -8,9 +8,11 @@ Maintainer-approved Core foundation track: `hodge-abelian-geometry`.
 forms and cohomology on finite-dimensional real manifolds. It proves the
 degreewise Chern-character formula for smooth idempotents, including
 invariance under algebraic equivalence, block additivity, and tensor
-multiplicativity. Compact smooth complex bundles admit genuine finite
-projector presentations, and their native tensor bundles satisfy the
-same character formula in every degree. It uses the same shuffle product
+multiplicativity. Smooth complex bundles with finite coordinate model
+fiber on compact Hausdorff bases admit genuine finite projector
+presentations. Their classes are invariant under smooth complex bundle
+isomorphisms, their degree-zero component is the rank, and their native
+tensor bundles satisfy the same character formula in every degree. It uses the same shuffle product
 as the complex-torus modules below; the statements are not restricted to
 tori.
 

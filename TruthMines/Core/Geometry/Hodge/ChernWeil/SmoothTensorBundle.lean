@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleSplitting
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleIsomorphism
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.TensorCurvature
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Matrix.Reindex
@@ -150,10 +150,6 @@ variable {E M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   continuousOn_coordChange i j :=
     (ContinuousLinearMap.restrictScalarsIsometry ℂ F F ℝ ℝ).continuous.comp_continuousOn
       (C.continuousOn_coordChange i j)
-
-public theorem restrictComplexBundleCore_toFiberBundleCore (C : VectorBundleCore ℂ M F ι) :
-    (restrictComplexBundleCore C).toFiberBundleCore = C.toFiberBundleCore := by
-  rfl
 
 /-- A complex vector bundle with real-smooth complex transition operators
 is a native real smooth vector bundle after scalar restriction. -/
@@ -356,7 +352,6 @@ variable {κ' : Type*} [Fintype κ'] [DecidableEq κ'] {W : M → Type*}
   [FiberBundle (κ' → ℂ) W] [VectorBundle ℝ (κ' → ℂ) W] [VectorBundle ℂ (κ' → ℂ) W]
   [ContMDiffVectorBundle ∞ (κ' → ℂ) W 𝓘(ℝ, E)]
 
-
 variable {ι ι' : Type*} [Fintype ι] [Fintype ι']
   (c : WeightedBundleCharts (E := E) (κ := κ) V ι)
   (d : WeightedBundleCharts (E := E) (κ := κ') W ι')
@@ -431,6 +426,24 @@ public def weightedTensorComplexCore : VectorBundleCore ℂ M ((κ × κ') → �
   continuousOn_coordChange i j := (tensorCoreMatrix_action_smooth c d i j).continuousOn
 
 omit [Fintype ι] [Fintype ι'] in
+/-- The native tensor charts are the intersections of the factor charts. -/
+public theorem weightedTensorComplexCore_baseSet (i : ι × ι') :
+    (weightedTensorComplexCore c d).baseSet i = (c.triv i.1).baseSet ∩ (d.triv i.2).baseSet := by
+  unfold weightedTensorComplexCore tensorCoreBaseSet
+  rfl
+
+omit [Fintype ι] [Fintype ι'] in
+/-- The actual tensor transition in finite coordinates is the Kronecker
+product of the actual factor transitions. -/
+public theorem weightedTensorComplexCore_coordChange (i j : ι × ι') (x : M) :
+    (weightedTensorComplexCore c d).coordChange i j x =
+      matrixComplexAction
+        (LinearMap.toMatrix' ((c.triv i.1).coordChangeL ℂ (c.triv j.1) x).toLinearMap ⊗ₖ
+         LinearMap.toMatrix' ((d.triv i.2).coordChangeL ℂ (d.triv j.2) x).toLinearMap) := by
+  unfold weightedTensorComplexCore tensorCoreMatrix chartChangeMatrix
+  rfl
+
+omit [Fintype ι] [Fintype ι'] in
 public theorem weightedTensorComplexCore_restrict_smooth :
     (restrictComplexBundleCore (weightedTensorComplexCore c d)).IsContMDiff 𝓘(ℝ, E) ∞ :=
   restrictComplexBundleCore_isContMDiff _ (tensorCoreMatrix_action_smooth c d)
@@ -466,6 +479,19 @@ public def weightedTensorCore_atlas :
   subordinate := productSmoothPartition_subordinate c.subordinate d.subordinate
 
 
+/-- The weighted atlas uses the actual local trivializations of the core. -/
+public theorem weightedTensorCore_atlas_triv (p : ι × ι') :
+    (weightedTensorCore_atlas c d).triv p = (weightedTensorComplexCore c d).localTriv p := by
+  unfold weightedTensorCore_atlas
+  rfl
+
+/-- Each tensor weight is the product of the corresponding factor weights. -/
+public theorem weightedTensorCore_atlas_weight (p : ι × ι') (x : M) :
+    (weightedTensorCore_atlas c d).weight p x = c.weight p.1 x * d.weight p.2 x := by
+  unfold weightedTensorCore_atlas
+  exact productSmoothPartition_apply c.weight d.weight p x
+
+
 omit [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V] in
 private theorem chartChangeMatrix_apply_of_mem
     (e e' : Trivialization (κ → ℂ) (π (κ → ℂ) V))
@@ -493,7 +519,10 @@ private theorem weightedTensorCore_entry
       ((c.triv row.1).continuousLinearMapAt ℂ x ((c.triv col.1).symmL ℂ x (Pi.single b.1 1))) a.1 *
       ((d.triv row.2).continuousLinearMapAt ℂ x ((d.triv col.2).symmL ℂ x (Pi.single b.2 1))) a.2 := by
   let Z := weightedTensorComplexCore c d
-  have hcol : x ∈ (Z.localTriv col).baseSet := hy
+  have hcol : x ∈ (Z.localTriv col).baseSet := by
+    change x ∈ (weightedTensorComplexCore c d).baseSet col
+    rw [weightedTensorComplexCore_baseSet]
+    exact hy
   have hrow : x ∈ (Z.localTriv row).baseSet := hx
   change ((Z.localTriv row).continuousLinearMapAt ℂ x
     ((Z.localTriv col).symmL ℂ x (Pi.single b 1))) a = _
@@ -508,9 +537,6 @@ private theorem weightedTensorCore_entry
   unfold tensorCoreMatrix
   simp only [Matrix.kroneckerMap_apply, chartChangeMatrix_apply_of_mem _ _ hy.1 hx.1,
     chartChangeMatrix_apply_of_mem _ _ hy.2 hx.2]
-
-
-
 
 
 omit [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V] in
@@ -574,7 +600,6 @@ public theorem weightedTensorCore_fiberEquiv_tmul (row : ι × ι') {x : M}
     chartChangeMatrix_action_comp _ _ hi.1 hx, chartChangeMatrix_action_comp _ _ hi.2 hy]
 
 
-
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
   [DecidableEq ι] [DecidableEq ι']
 
@@ -585,22 +610,20 @@ public theorem weightedTensorCore_projector_eq :
     (weightedTensorCore_atlas c d).projector =
       Matrix.reindex (Equiv.prodProdProdComm ι κ ι' κ') (Equiv.prodProdProdComm ι κ ι' κ')
         (SmoothFormMatrix.wedgeKronecker c.projector d.projector) := by
-  apply WeightedBundleCharts.matrix_eval_injective
+  apply SmoothFormMatrix.matrix_eval_injective
   intro x
   ext1 row col
   rcases row with ⟨⟨i, j⟩, ⟨a, b⟩⟩
   rcases col with ⟨⟨k, l⟩, ⟨u, v⟩⟩
   simp only [Matrix.map_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.prodProdProdComm_symm, Equiv.prodProdProdComm_apply,
-    SmoothFormMatrix.wedgeKronecker_apply, WeightedBundleCharts.evalDegreeZero_wedge,
+    SmoothFormMatrix.wedgeKronecker_apply, evalDegreeZero_wedge,
     WeightedBundleCharts.projector_apply_weighted]
-  have hp : ∀ p : ι × ι', (weightedTensorCore_atlas c d).weight p x = c.weight p.1 x * d.weight p.2 x :=
-    fun p => productSmoothPartition_apply c.weight d.weight p x
   have hd : squareWeightSum (fun p => (weightedTensorCore_atlas c d).weight p x) =
       squareWeightSum (fun p => c.weight p x) * squareWeightSum (fun p => d.weight p x) :=
     by simpa only [squareWeightSum_eq_sum, weightedTensorCore_atlas] using
       productSmoothPartition_squareWeightSum c.weight d.weight x
-  rw [hd, hp, hp]
+  rw [hd, weightedTensorCore_atlas_weight, weightedTensorCore_atlas_weight]
   by_cases hi : c.weight i x = 0
   · simp [hi]
   by_cases hj : d.weight j x = 0
@@ -670,6 +693,40 @@ public theorem bundleChernCharacterComponent_tensor [T2Space M] [CompactSpace M]
             (bundleChernCharacterComponent (E := E) (κ := κ') (V := W) m.val.2)) := by
   classical
   exact weightedTensorCore_bundleChernCharacterComponent_eq _ _ n
+
+
+section IntrinsicTensor
+
+variable {τ : Type*} [Fintype τ] [DecidableEq τ] {T : M → Type*}
+  [TopologicalSpace (TotalSpace (τ → ℂ) T)] [∀ x, TopologicalSpace (T x)]
+  [∀ x, AddCommMonoid (T x)] [∀ x, Module ℝ (T x)] [∀ x, Module ℂ (T x)]
+  [FiberBundle (τ → ℂ) T] [VectorBundle ℝ (τ → ℂ) T] [VectorBundle ℂ (τ → ℂ) T]
+  [ContMDiffVectorBundle ∞ (τ → ℂ) T 𝓘(ℝ,E)]
+
+local notation "Iτ" => (ModelWithCorners.prod 𝓘(ℝ,E) 𝓘(ℝ,τ → ℂ))
+local notation "It" => (ModelWithCorners.prod 𝓘(ℝ,E) 𝓘(ℝ,(κ × κ') → ℂ))
+
+/-- The same tensor-product formula holds for any native tensor-bundle
+model, as long as the chosen identification of its fibres with the actual
+complex tensor products and its inverse are smooth on total spaces.
+The conclusion has no dependence on either weighted atlas. -/
+public theorem bundleChernCharacterComponent_tensor_of_smoothIso [T2Space M] [CompactSpace M]
+    (φ : ∀ x, T x ≃ₗ[ℂ] (V x ⊗[ℂ] W x))
+    (hφ : ContMDiff Iτ It ∞ (complexBundleMapTotal (κ := τ) (η := κ × κ') (fun x =>
+      ((φ x).trans (weightedTensorCore_fiberEquiv c d x)).toLinearMap)))
+    (hψ : ContMDiff It Iτ ∞ (complexBundleMapTotal (κ := κ × κ') (η := τ) (fun x =>
+      ((φ x).trans (weightedTensorCore_fiberEquiv c d x)).symm.toLinearMap))) (n : ℕ) :
+    bundleChernCharacterComponent (E := E) (κ := τ) (V := T) n =
+      ∑ m : ↥(Finset.antidiagonal n),
+        cast (congrArg (SmoothDeRhamCohomology (E := E) (M := M)) (SmoothFormMatrix.chernTensorDegree m))
+          (deRhamCup
+            (bundleChernCharacterComponent (E := E) (κ := κ) (V := V) m.val.1)
+            (bundleChernCharacterComponent (E := E) (κ := κ') (V := W) m.val.2)) :=
+  (bundleChernCharacterComponent_eq_of_smoothIso
+    (fun x => (φ x).trans (weightedTensorCore_fiberEquiv c d x)) hφ hψ n).trans
+      (weightedTensorCore_bundleChernCharacterComponent_eq c d n)
+
+end IntrinsicTensor
 
 
 end

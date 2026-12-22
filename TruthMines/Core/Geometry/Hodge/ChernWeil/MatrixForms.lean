@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRham
-public import TruthMines.Core.Geometry.Hodge.ChernWeil.WedgeLeibniz
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRhamCup
 public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
@@ -33,6 +32,26 @@ public def wedge {k l : ℕ} [Fintype κ]
     (a : Matrix ι κ (SmoothForm E M k)) (b : Matrix κ ν (SmoothForm E M l)) (i : ι) (j : ν) :
     wedge a b i j = ∑ h, (a i h).wedge (b h j) := by
   simp [wedge]
+
+omit [FiniteDimensional ℝ E] in
+/-- Genuine zero-form matrices agree if their scalar evaluations agree at every point. -/
+public theorem matrix_eval_injective {m n : Type*} {P Q : Matrix m n (SmoothForm E M 0)}
+    (h : ∀ x : M, P.map (evalDegreeZero x) = Q.map (evalDegreeZero x)) : P = Q := by
+  apply Matrix.ext
+  intro i j
+  apply SmoothForm.ext
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro u
+  rw [show u = Fin.elim0 from Subsingleton.elim _ _]
+  simpa only [Matrix.map_apply,evalDegreeZero_apply] using congrArg (fun R => R i j) (h x)
+
+/-- Zero-form matrix multiplication evaluates to ordinary matrix multiplication. -/
+public theorem matrix_eval_wedge {l m n : Type*} [Fintype m] (x : M)
+    (A : Matrix l m (SmoothForm E M 0)) (B : Matrix m n (SmoothForm E M 0)) :
+    (SmoothFormMatrix.wedge A B).map (evalDegreeZero x) = A.map (evalDegreeZero x) * B.map (evalDegreeZero x) := by
+  ext1 i j
+  simp only [Matrix.map_apply, SmoothFormMatrix.wedge_apply, Matrix.mul_apply, map_sum, evalDegreeZero_wedge]
 
 omit [FiniteDimensional ℝ E] in
 private theorem cast_form_sum {k l : ℕ} (h : k = l) (s : Finset ι) (a : ι → SmoothForm E M k) :

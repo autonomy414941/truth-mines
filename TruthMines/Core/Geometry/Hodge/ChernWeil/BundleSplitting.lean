@@ -6,7 +6,6 @@ public import TruthMines.Core.Geometry.Hodge.ChernWeil.ProjectorHomotopy
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Algebra.Module.Submodule.Equiv
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
@@ -29,32 +28,6 @@ noncomputable section
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [FiniteDimensional ℝ E]
   [IsManifold 𝓘(ℝ, E) ∞ M]
-
-/-- A native manifold-smooth complex scalar function is a smooth zero-form. -/
-public def smoothZeroFormOfFunction (f : M → ℂ) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ f) :
-    SmoothForm E M 0 := by
-  let α : FormField E M 0 :=
-    fun x => ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) (f x)
-  refine ⟨α, ?_⟩
-  intro x
-  have hc : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (chartAt E x).symm (chartAt E x).target :=
-    contMDiffOn_chart_symm (I := 𝓘(ℝ, E)) (x := x)
-  have hs : ContDiffOn ℝ ∞ (f ∘ (chartAt E x).symm) (chartAt E x).target :=
-    contMDiffOn_iff_contDiffOn.mp ((hf.contMDiffOn (s := Set.univ)).comp hc (fun _ _ => Set.mem_univ _))
-  let L : ℂ →L[ℝ] (E [⋀^Fin 0]→L[ℝ] ℂ) :=
-    (ContinuousAlternatingMap.constOfIsEmptyLIE ℝ E ℂ (Fin 0)).toContinuousLinearEquiv.toContinuousLinearMap
-  have hL : chartForm α x = L ∘ (f ∘ (chartAt E x).symm) := by
-    funext y
-    exact ContinuousAlternatingMap.ext (fun _ => rfl)
-  rw [hL]
-  exact (L.contDiff.contDiffOn (s := Set.univ)).comp hs (fun _ _ => Set.mem_univ _)
-
-omit [FiniteDimensional ℝ E] in
-@[simp] public theorem smoothZeroFormOfFunction_apply (f : M → ℂ)
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ f) (x : M) (v : Fin 0 → TangentSpace 𝓘(ℝ, E) x) :
-    (smoothZeroFormOfFunction f hf).field x v = f x := by
-  unfold smoothZeroFormOfFunction
-  rfl
 
 section FiniteCover
 
@@ -233,7 +206,7 @@ omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
 /-- Weighting a transition entry extends it smoothly across the complement
 of the two charts; only its actual smoothness on the intersection of the
 supports is needed. -/
-theorem contMDiff_weighted_transition
+public theorem contMDiff_weighted_transition
     (ρ : SmoothPartitionOfUnity ι 𝓘(ℝ, E) M (univ : Set M))
     (σ : SmoothPartitionOfUnity ι' 𝓘(ℝ, E) M (univ : Set M))
     (i : ι') (j : ι) (D : M → ℝ) (hD : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ D)
@@ -331,25 +304,6 @@ public def retraction (c : Charts ι) (x : M) : ((ι × κ) → ℂ) →ₗ[ℂ]
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
   [DecidableEq κ] [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V]
-  [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ, E)] [Fintype ι] [DecidableEq ι] in
-/-- Each inclusion coordinate is the chart coordinate times its weight. -/
-public theorem inclusion_apply (c : Charts ι) (x : M) (v : V x) (i : ι × κ) :
-    c.inclusion x v i = (c.weight i.1 x : ℂ) * ((c.triv i.1).continuousLinearMapAt ℂ x v) i.2 := by
-  unfold inclusion weightedInclusion
-  rfl
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
-  [DecidableEq κ] [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V]
-  [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ, E)] [DecidableEq ι] in
-/-- The retraction is the sum of the normalized weighted inverse charts. -/
-public theorem retraction_apply (c : Charts ι) (x : M) (v : (ι × κ) → ℂ) :
-    c.retraction x v = ∑ i, ((c.weight i x / squareWeightSum (fun j => c.weight j x) : ℝ) : ℂ) •
-      ((c.triv i).symmL ℂ x (fun j => v (i,j))) := by
-  unfold retraction
-  exact weightedRetraction_apply _ _ _
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M]
-  [DecidableEq κ] [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V]
   [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ, E)] [DecidableEq ι] in
 public theorem retraction_inclusion (c : Charts ι) (x : M) :
     (c.retraction x).comp (c.inclusion x) = LinearMap.id := by
@@ -362,24 +316,36 @@ public theorem retraction_inclusion (c : Charts ι) (x : M) :
       c.subordinate i (subset_tsupport _ hi)
     exact (c.triv i).symmL_continuousLinearMapAt hx v
 
-/-- Each complex fiber is canonically linearly equivalent to the image
-of its weighted projector in the finite trivial power. -/
-public def fiberEquivProjectorRange (c : Charts ι) (x : M) :
-    V x ≃ₗ[ℂ] LinearMap.range ((c.inclusion x).comp (c.retraction x)) := by
-  have hsplit (v : V x) : c.retraction x (c.inclusion x v) = v :=
-    congrArg (fun T : V x →ₗ[ℂ] V x => T v) (c.retraction_inclusion x)
-  have hinj : Function.Injective (c.inclusion x) := Function.LeftInverse.injective hsplit
-  have hr : LinearMap.range ((c.inclusion x).comp (c.retraction x)) =
-      LinearMap.range (c.inclusion x) := by
-    ext v
-    constructor
-    · rintro ⟨w, hw⟩
-      exact ⟨c.retraction x w, hw⟩
-    · rintro ⟨w, hw⟩
-      refine ⟨c.inclusion x w, ?_⟩
-      change c.inclusion x (c.retraction x (c.inclusion x w)) = v
-      rw [hsplit, hw]
-  exact (LinearEquiv.ofInjective (c.inclusion x) hinj).trans (LinearEquiv.ofEq _ _ hr.symm)
+section CrossBundleCoordinates
+
+variable {η : Type*} [Fintype η] [DecidableEq η]
+  {W : M → Type*} [TopologicalSpace (TotalSpace (η → ℂ) W)] [∀ x, TopologicalSpace (W x)]
+  [∀ x, AddCommMonoid (W x)] [∀ x, Module ℂ (W x)]
+  [FiberBundle (η → ℂ) W] [VectorBundle ℂ (η → ℂ) W]
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ,E) ∞ M]
+  [∀ x : M, Module ℝ (V x)] [VectorBundle ℝ (κ → ℂ) V]
+  [ContMDiffVectorBundle ∞ (κ → ℂ) V 𝓘(ℝ,E)] [Fintype ι'] [DecidableEq ι'] [DecidableEq η] in
+/-- The scalar entry of an actual fiber map sandwiched between the two
+native weighted bundle presentations, using the source denominator. -/
+public theorem weightedBundleMap_entry (c : Charts ι)
+    (d : WeightedBundleCharts (E := E) (κ := η) W ι') (x : M) (φ : V x →ₗ[ℂ] W x)
+    (i : ι' × η) (j : ι × κ) :
+    LinearMap.toMatrix' ((d.inclusion x).comp (φ.comp (c.retraction x))) i j =
+      (d.weight i.1 x : ℂ) *
+        ((c.weight j.1 x / (∑ k, c.weight k x ^ 2) : ℝ) : ℂ) *
+        ((d.triv i.1).continuousLinearMapAt ℂ x
+          (φ ((c.triv j.1).symmL ℂ x (Pi.single j.2 1)))) i.2 := by
+  rcases i with ⟨i,a⟩
+  rcases j with ⟨j,b⟩
+  simpa only [inclusion,retraction,squareWeightSum,ContinuousLinearMap.coe_coe] using
+    weightedCoordinateMap_entry
+      (fun k => c.weight k x) (fun k => d.weight k x)
+      (fun k => ((c.triv k).symmL ℂ x).toLinearMap)
+      (fun k => ((d.triv k).continuousLinearMapAt ℂ x).toLinearMap)
+      φ i a j b
+
+end CrossBundleCoordinates
 
 private def crossAt (c : Charts ι) (d : Charts ι') (x : M) :
     Matrix (ι' × κ) (ι × κ) ℂ :=
@@ -424,68 +390,20 @@ finite presentations of the same smooth bundle. -/
 public def crossMatrix (c : Charts ι) (d : Charts ι') : Matrix (ι' × κ) (ι × κ) (SmoothForm E M 0) :=
   Matrix.of fun i j => smoothZeroFormOfFunction (fun x => c.crossAt d x i j) (c.crossAt_entry_smooth d i j)
 
-/-- Evaluate a genuine smooth zero-form at a point of the base. -/
-public def evalDegreeZero (x : M) : SmoothForm E M 0 →+ ℂ where
-  toFun a := a.field x Fin.elim0
-  map_zero' := rfl
-  map_add' _ _ := rfl
-
-omit [IsManifold 𝓘(ℝ, E) ∞ M] [FiniteDimensional ℝ E] in
-@[simp] public theorem evalDegreeZero_apply (x : M) (a : SmoothForm E M 0) :
-    evalDegreeZero x a = a.field x Fin.elim0 := by
-  unfold evalDegreeZero
-  rfl
-
-omit [IsManifold 𝓘(ℝ, E) ∞ M] in
-/-- The exterior product of zero-forms is multiplication of their values. -/
-public theorem evalDegreeZero_wedge (x : M) (a b : SmoothForm E M 0) :
-    evalDegreeZero x (a.wedge b) = evalDegreeZero x a * evalDegreeZero x b := by
-  have h := wedgeCovector_degreeZero_eval (a.field x) (b.field x) (Fin.elim0 : Fin 0 → TangentSpace 𝓘(ℝ, E) x)
-  have hv : (Fin.elim0 : Fin 0 → TangentSpace 𝓘(ℝ, E) x) ∘ finCongr (Nat.zero_add 0) =
-      (Fin.elim0 : Fin 0 → TangentSpace 𝓘(ℝ, E) x) := by
-    funext i
-    exact Fin.elim0 (show Fin 0 from i)
-  rw [hv] at h
-  change (a.wedge b).field x Fin.elim0 = _
-  rw [SmoothForm.wedge_field]
-  exact h
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-/-- Genuine zero-form matrices agree if their scalar evaluations agree at every point. -/
-public theorem matrix_eval_injective {m n : Type*} {P Q : Matrix m n (SmoothForm E M 0)}
-    (h : ∀ x : M, P.map (evalDegreeZero x) = Q.map (evalDegreeZero x)) : P = Q := by
-  apply Matrix.ext
-  intro i j
-  apply SmoothForm.ext
-  funext x
-  apply ContinuousAlternatingMap.ext
-  intro u
-  rw [show u = Fin.elim0 from Subsingleton.elim _ _]
-  exact congrArg (fun R => R i j) (h x)
-
-omit [IsManifold 𝓘(ℝ, E) ∞ M] in
-private theorem matrix_eval_wedge {l m n : Type*} [Fintype m] (x : M)
-    (A : Matrix l m (SmoothForm E M 0)) (B : Matrix m n (SmoothForm E M 0)) :
-    (SmoothFormMatrix.wedge A B).map (evalDegreeZero x) = A.map (evalDegreeZero x) * B.map (evalDegreeZero x) := by
-  ext1 i j
-  simp only [Matrix.map_apply, SmoothFormMatrix.wedge_apply, Matrix.mul_apply, map_sum, evalDegreeZero_wedge]
-
 omit [FiniteDimensional ℝ E] [Fintype ι'] [DecidableEq ι'] in
 private theorem crossMatrix_eval (c : Charts ι) (d : Charts ι') (x : M) :
     (c.crossMatrix d).map (evalDegreeZero x) = c.crossAt d x := by
   ext1 i j
-  change (smoothZeroFormOfFunction (fun y => c.crossAt d y i j) (c.crossAt_entry_smooth d i j)).field x
-    Fin.elim0 = _
-  exact smoothZeroFormOfFunction_apply _ _ _ _
+  simp only [Matrix.map_apply,evalDegreeZero_apply,crossMatrix,Matrix.of_apply,smoothZeroFormOfFunction_apply]
 
 omit [Fintype ι''] [DecidableEq ι''] in
 /-- Switching between weighted presentations composes as the actual
 smooth fiber maps do, in degree-zero exterior multiplication. -/
 public theorem wedge_crossMatrix (c : Charts ι) (d : Charts ι') (e : Charts ι'') :
     SmoothFormMatrix.wedge (d.crossMatrix e) (c.crossMatrix d) = c.crossMatrix e := by
-  apply matrix_eval_injective
+  apply SmoothFormMatrix.matrix_eval_injective
   intro x
-  rw [matrix_eval_wedge, crossMatrix_eval, crossMatrix_eval, crossMatrix_eval]
+  rw [SmoothFormMatrix.matrix_eval_wedge, crossMatrix_eval, crossMatrix_eval, crossMatrix_eval]
   unfold crossAt
   rw [← LinearMap.toMatrix'_comp]
   apply congrArg LinearMap.toMatrix'
@@ -500,19 +418,14 @@ public theorem wedge_crossMatrix (c : Charts ι) (d : Charts ι') (e : Charts ι
 public def projector (c : Charts ι) : Matrix (ι × κ) (ι × κ) (SmoothForm E M 0) := c.crossMatrix c
 
 omit [FiniteDimensional ℝ E] in
-/-- The chart projector is the cross matrix from the weighted atlas to itself. -/
-public theorem projector_eq_crossMatrix (c : Charts ι) : c.projector = c.crossMatrix c := by
-  unfold projector
-  rfl
-
-omit [FiniteDimensional ℝ E] in
 /-- The actual projector matrix in each fiber is inclusion composed
 with retraction, expressed in Mathlib's matrix coordinates. -/
 public theorem projector_apply_eval (c : Charts ι) (x : M) (i j : ι × κ) :
     (c.projector i j).field x Fin.elim0 =
       LinearMap.toMatrix' ((c.inclusion x).comp (c.retraction x)) i j := by
   unfold projector
-  exact congrArg (fun X => X i j) (crossMatrix_eval c c x)
+  simpa only [Matrix.map_apply,evalDegreeZero_apply,crossAt] using
+    congrArg (fun X => X i j) (crossMatrix_eval c c x)
 
 omit [FiniteDimensional ℝ E] in
 /-- The chartwise matrix entry is the actual coordinate transition,
