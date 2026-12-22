@@ -24,8 +24,20 @@ namespace TruthMines.HereditarilyIndecomposableIsometries
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
-/-- A complex linear isometry as a real linear isometry. -/
-noncomputable def realIsometry : (X ≃ₗᵢ[ℂ] X) →* (X ≃ₗᵢ[ℝ] X) where
+/-- Scalar multiplication on a real or complex space is compatible with its restriction to the real
+numbers. -/
+theorem isScalarTower_restrictScalars (𝕜 X : Type*) [RCLike 𝕜] [NormedAddCommGroup X]
+    [NormedSpace 𝕜 X] :
+    let : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
+    IsScalarTower ℝ 𝕜 X :=
+  let : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
+  ⟨fun r c x => by
+    change (r • c : 𝕜) • x = algebraMap ℝ 𝕜 r • c • x
+    rw [Algebra.smul_def, mul_smul]⟩
+
+/-- A linear isometry of a real or complex space as a real linear isometry. -/
+noncomputable def realIsometry {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+    [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] : (X ≃ₗᵢ[𝕜] X) →* (X ≃ₗᵢ[ℝ] X) where
   toFun S := { S.toLinearEquiv.restrictScalars ℝ with norm_map' := S.norm_map }
   map_one' := by ext; rfl
   map_mul' S T := by ext; rfl

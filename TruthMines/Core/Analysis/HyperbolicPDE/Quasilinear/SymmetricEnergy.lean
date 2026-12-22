@@ -188,7 +188,7 @@ theorem common_energy_lifespan {ι:Type*} (T D C:ℝ) (ht:0<T) (c0:0≤C)
   simpa only [f,one_mul,B] using (h.trans_eq (by dsimp [B];ring : B 1=D+3/4))
 
 open Set Filter in
-/-- Two-sided Grönwall estimate with one constant on the entire closed slab. -/
+/-- Two-sided Grönwall estimate with one uniform constant throughout the open time interval. -/
 theorem common_energy_gronwall {H:Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     (T K ε D:ℝ) (ht:0<T) (f df:ℝ→H)
     (der:∀t,|t|<T→HasDerivAt f (df t) t) (init:‖f 0‖≤D)

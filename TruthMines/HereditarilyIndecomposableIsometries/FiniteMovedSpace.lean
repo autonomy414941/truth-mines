@@ -1,8 +1,6 @@
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import TruthMines.HereditarilyIndecomposableIsometries.InducedActions
-public import TruthMines.HereditarilyIndecomposableIsometries.MovedSpace
+public import TruthMines.HereditarilyIndecomposableIsometries.MovedSpaceDimension
 
 /-!
 # The moved space is finite-dimensional
@@ -67,43 +65,6 @@ theorem exists_common_subspace {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)} {n : ℕ} 
     iSup_le fun i u hu => Submodule.mem_iSup_of_mem i (hU i g hg u hu)
   exact fun u hu => h1 hu
 
-/-- On a finite-dimensional invariant subspace `U` without nonzero fixed vectors, some element `g`
-of the group satisfies `dim U ≤ 2 * rank (g - 1)`. -/
-theorem exists_finrank_le_two_mul (𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)) (U : Submodule ℂ X)
-    [FiniteDimensional ℂ U] (hU : ∀ g ∈ 𝒢, ∀ u ∈ U, g u ∈ U)
-    (hfix : ∀ u ∈ U, (∀ g ∈ 𝒢, g u = u) → u = 0) :
-    ∃ g ∈ 𝒢, finrank ℂ U ≤ 2 * finrank ℂ (U.map ((subOne g : X →L[ℂ] X) : X →ₗ[ℂ] X)) := by
-  have hUR : FiniteDimensional ℝ U := Module.Finite.trans (R := ℝ) ℂ U
-  obtain ⟨_, ⟨h, ⟨g, hg, hh⟩, rfl⟩, h1⟩ := exists_finrank_le_two_mul_finrank_range (M := U)
-    (realIsometry '' (restrictGroup 𝒢 U : Set (U ≃ₗᵢ[ℂ] U))) ⟨_, 1, Subgroup.one_mem _, rfl⟩ (by
-      rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      exact ⟨a * b, Subgroup.mul_mem _ ha hb, map_mul _ _ _⟩) (by
-      intro u hu
-      refine Subtype.ext (hfix u u.2 fun g hg => ?_)
-      obtain ⟨h, hh, hhg⟩ := exists_mem_restrictGroup hU hg
-      rw [← hhg]
-      exact congrArg Subtype.val (hu _ ⟨h, hh, rfl⟩))
-  refine ⟨g, hg, ?_⟩
-  let D : U →ₗ[ℂ] U := (h.toLinearEquiv : U →ₗ[ℂ] U) - LinearMap.id
-  have h2 : (((realIsometry h).toLinearEquiv : U →ₗ[ℝ] U) - LinearMap.id).range =
-      D.range.restrictScalars ℝ := rfl
-  have h3 : finrank ℝ (D.range.restrictScalars ℝ) = 2 * finrank ℂ D.range :=
-    finrank_real_of_complex D.range
-  have h4 : finrank ℝ U = 2 * finrank ℂ U := finrank_real_of_complex U
-  have h5 : D.range.map U.subtype = U.map ((subOne g : X →L[ℂ] X) : X →ₗ[ℂ] X) := by
-    ext x
-    constructor
-    · rintro ⟨_, ⟨u, rfl⟩, rfl⟩
-      refine ⟨u, u.2, ?_⟩
-      change g u - u = (h u : X) - u
-      rw [hh]
-    · rintro ⟨u, hu, rfl⟩
-      refine ⟨_, ⟨⟨u, hu⟩, rfl⟩, ?_⟩
-      change (h ⟨u, hu⟩ : X) - u = g u - u
-      rw [hh]
-  rw [h2, h3, h4, ← Submodule.finrank_map_subtype_eq U D.range, h5] at h1
-  omega
-
 /-- The finite-dimensional invariant subspaces of the moved space span a finite-dimensional
 subspace. -/
 theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [CompleteSpace X]
@@ -155,7 +116,7 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [Complet
   obtain ⟨h, hh, hhg⟩ := exists_mem_restrictGroup hYinv hg
   have h5 := hR h hh
   have h6 := (isFinitary_of_mem_restrictGroup hfin h hh).finiteDimensional_range
-  have h7 : U.map ((subOne g : X →L[ℂ] X) : X →ₗ[ℂ] X) ≤
+  have h7 : U.map ((g.toLinearEquiv : X →ₗ[ℂ] X) - LinearMap.id) ≤
       ((subOne h : Y →L[ℂ] Y) : Y →ₗ[ℂ] Y).range.map Y.subtype := by
     rintro _ ⟨u, hu, rfl⟩
     have huY : u ∈ Y := V.le_topologicalClosure (hUV hu)

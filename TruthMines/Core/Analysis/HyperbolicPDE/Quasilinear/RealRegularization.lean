@@ -318,31 +318,27 @@ theorem real_finite_system_contraction (J:RC→L[ℝ]RC)
     intro i _
     exact (sym _ _).trans (real_inner_comm _ _)
 
-/-- Powers of one physical regularizer, including the identity at order zero. -/
-def repeated {H:Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] (J:H→L[ℝ]H) :
-    ℕ→H→L[ℝ]H
-  | 0 => ContinuousLinearMap.id ℝ H
-  | n+1 => J.comp (repeated J n)
-
-private theorem repeated_laws {H:Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+private theorem pow_contraction_estimates {H:Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (J:H→L[ℝ]H) (hc:∀u,‖J u‖≤‖u‖) (sym:∀u v,⟪J u,v⟫_ℝ=⟪u,J v⟫_ℝ) (n:ℕ) :
-    (∀u,‖repeated J n u‖≤‖u‖) ∧ (∀u v,⟪repeated J n u,v⟫_ℝ=⟪u,repeated J n v⟫_ℝ) ∧
-      (∀u,‖u-repeated J n u‖≤(n:ℝ)*‖u-J u‖) ∧ ∀u,repeated J n (J u)=J (repeated J n u) := by
+    (∀u,‖(J ^ n) u‖≤‖u‖) ∧ (∀u v,⟪(J ^ n) u,v⟫_ℝ=⟪u,(J ^ n) v⟫_ℝ) ∧
+      (∀u,‖u-(J ^ n) u‖≤(n:ℝ)*‖u-J u‖) := by
   induction n with
-  | zero => simp [repeated]
+  | zero => simp
   | succ n ih =>
-    obtain ⟨c,s,e,comm⟩:=ih
-    have ev (u:H):repeated J (n+1) u=J (repeated J n u):=rfl
-    refine ⟨fun u=>(hc _).trans (c u),fun u v=>?_,fun u=>?_,fun u=>?_⟩
+    obtain ⟨c,s,e⟩:=ih
+    have comm (u:H) : (J ^ n) (J u)=J ((J ^ n) u) := by
+      change ((J ^ n) * J) u = (J * J ^ n) u
+      rw [←pow_succ,←pow_succ']
+    have ev (u:H):(J ^ (n+1)) u=J ((J ^ n) u):=by rw [pow_succ']; rfl
+    refine ⟨fun u=>by rw [ev]; exact (hc _).trans (c u),fun u v=>?_,fun u=>?_⟩
     · rw [ev,ev,sym,s,comm]
     · rw [ev]
-      have eq : u-J (repeated J n u)=(u-J u)+J (u-repeated J n u):=by rw [map_sub]; abel
+      have eq : u-J ((J ^ n) u)=(u-J u)+J (u-(J ^ n) u):=by rw [map_sub]; abel
       calc
-        _ = ‖(u-J u)+J (u-repeated J n u)‖:=congrArg norm eq
-        _ ≤ ‖u-J u‖+‖J (u-repeated J n u)‖:=norm_add_le _ _
+        _ = ‖(u-J u)+J (u-(J ^ n) u)‖:=congrArg norm eq
+        _ ≤ ‖u-J u‖+‖J (u-(J ^ n) u)‖:=norm_add_le _ _
         _ ≤ ‖u-J u‖+(n:ℝ)*‖u-J u‖:=add_le_add_right ((hc _).trans (e u)) _
         _ = ((n+1:ℕ):ℝ)*‖u-J u‖:=by push_cast; ring
-    · rw [ev,ev,comm]
 
 /-- Native zero-order Sobolev realization of a real physical L² field. -/
 def liftRealZero : RC→L[ℝ]Native 0 :=
@@ -377,7 +373,7 @@ private theorem commute_real_powers (J:RC→L[ℝ]RC)
         ∀u,∂_{e} (G 1 u).toDistr=(G 0 (D u)).toDistr)
     (n:ℕ) (e:X) (a b:RC) (w:Native 1) (hw:physical 1 w=embed a)
     (hb:∂_{e} (embed a:𝓢'(X,ℂ))=(embed b:𝓢'(X,ℂ))) :
-    ∂_{e} (embed (repeated J n a):𝓢'(X,ℂ))=(embed (repeated J n b):𝓢'(X,ℂ)) := by
+    ∂_{e} (embed ((J ^ n) a):𝓢'(X,ℂ))=(embed ((J ^ n) b):𝓢'(X,ℂ)) := by
   obtain ⟨D,der,step⟩:=comm e
   have once (x y:RC) (v:Native 1) (hv:physical 1 v=embed x)
       (hy:∂_{e} (embed x:𝓢'(X,ℂ))=(embed y:𝓢'(X,ℂ))) :
@@ -392,15 +388,16 @@ private theorem commute_real_powers (J:RC→L[ℝ]RC)
     have right:(G 0 (D v)).toDistr=(embed (J y):𝓢'(X,ℂ)):=by
       rw [←physical_toDistr,g,dy,take_embed]
     rw [←left,step,right]
-  have all (m:ℕ):∃v:Native 1,physical 1 v=embed (repeated J m a) ∧
-      ∂_{e} (embed (repeated J m a):𝓢'(X,ℂ))=(embed (repeated J m b):𝓢'(X,ℂ)) := by
+  have all (m:ℕ):∃v:Native 1,physical 1 v=embed ((J ^ m) a) ∧
+      ∂_{e} (embed ((J ^ m) a):𝓢'(X,ℂ))=(embed ((J ^ m) b):𝓢'(X,ℂ)) := by
     induction m with
-    | zero => exact ⟨w,hw,hb⟩
+    | zero => simpa using (show ∃v:Native 1, physical 1 v=embed a ∧ ∂_{e} (embed a:𝓢'(X,ℂ))=(embed b:𝓢'(X,ℂ)) from ⟨w,hw,hb⟩)
     | succ m ih =>
+      simp only [pow_succ']
       obtain ⟨v,hv,hy⟩:=ih
-      refine ⟨G 0 (liftRealZero (repeated J m a)),?_,once _ _ v hv hy⟩
+      refine ⟨G 0 (liftRealZero ((J ^ m) a)),?_,once _ _ v hv hy⟩
       rw [g,physical_liftRealZero,take_embed]
-      rfl
+      all_goals rfl
   exact (all n).choose_spec.2
 
 set_option maxHeartbeats 550000 in
@@ -408,25 +405,26 @@ set_option maxHeartbeats 550000 in
 L² error on H¹. -/
 theorem real_friedrichs_powers :
     ∃K:ℝ,0≤K ∧ ∀h:ℝ,0<h→∃ (J:RC→L[ℝ]RC) (L:∀n:ℕ,RC→L[ℝ]Native n),
-      (∀n u,physical n (L n u)=embed (repeated J n u)) ∧
-      (∀n u,‖repeated J n u‖≤‖u‖ ∧ ∀v,⟪repeated J n u,v⟫_ℝ=⟪u,repeated J n v⟫_ℝ) ∧
-      (∀n (u:Native 1), ‖takeReal (physical 1 u)-repeated J n (takeReal (physical 1 u))‖≤
+      (∀(n:ℕ) u,physical n (L n u)=embed ((J ^ n) u)) ∧
+      (∀(n:ℕ) u,‖(J ^ n) u‖≤‖u‖ ∧ ∀v,⟪(J ^ n) u,v⟫_ℝ=⟪u,(J ^ n) v⟫_ℝ) ∧
+      (∀(n:ℕ) (u:Native 1), ‖takeReal (physical 1 u)-(J ^ n) (takeReal (physical 1 u))‖≤
         (n:ℝ)*h*K*‖u‖) ∧
       ∀ (n:ℕ) (e:X) (a b:RC) (w:Native 1),physical 1 w=embed a→
         ∂_{e} (embed a:𝓢'(X,ℂ))=(embed b:𝓢'(X,ℂ))→
-        ∂_{e} (embed (repeated J n a):𝓢'(X,ℂ))=(embed (repeated J n b):𝓢'(X,ℂ)) := by
+        ∂_{e} (embed ((J ^ n) a):𝓢'(X,ℂ))=(embed ((J ^ n) b):𝓢'(X,ℂ)) := by
   let K:=‖physical 0‖*‖project 0‖*‖project 1‖/2
   refine ⟨K,by dsimp [K];positivity,fun h hh=>?_⟩
   obtain ⟨J,G,j,g,z,comm⟩:=real_friedrichs_scale h hh
-  have laws (n:ℕ):=repeated_laws J (fun w=>(j w).1) (fun w=>(j w).2) n
+  have laws (n:ℕ):=pow_contraction_estimates J (fun w=>(j w).1) (fun w=>(j w).2) n
   refine ⟨J,repeatGain G,?_,fun n u=>⟨(laws n).1 u,(laws n).2.1 u⟩,(fun n u=>?_),
     commute_real_powers J G g (fun e=>comm 0 e)⟩
   · intro n
     induction n with
-    | zero => intro u; exact physical_liftRealZero u
+    | zero => intro u; simpa [repeatGain] using physical_liftRealZero u
     | succ n ih =>
       intro u
-      change physical (n+1) (G n (repeatGain G n u))=embed (J (repeated J n u))
+      rw [pow_succ']
+      change physical (n+1) (G n (repeatGain G n u))=embed (J ((J ^ n) u))
       rw [g,ih,take_embed]
   · obtain ⟨Z,z0⟩:=z 0
     let a:=takeReal (physical 1 u)
@@ -438,7 +436,7 @@ theorem real_friedrichs_powers :
       _ ≤ ‖physical 0‖*(‖project 0‖*(h/2)*‖project 1‖*‖u‖):=
         mul_le_mul_of_nonneg_left (z0 u).2 (norm_nonneg _)
       _ = _:=by dsimp only [K];ring
-    exact ((laws n).2.2.1 a).trans ((mul_le_mul_of_nonneg_left one (Nat.cast_nonneg n)).trans_eq (by ring))
+    exact ((laws n).2.2 a).trans ((mul_le_mul_of_nonneg_left one (Nat.cast_nonneg n)).trans_eq (by ring))
 
 open Function
 open scoped ENNReal BoundedContinuousFunction ContDiff
@@ -573,7 +571,7 @@ theorem coupled_friedrichs_jet :
   obtain ⟨K,k0,power⟩:=real_friedrichs_powers
   refine ⟨K,k0,fun k hk h hh e=>?_⟩
   obtain ⟨J,L,rep,sym,err,weak⟩:=power h hh
-  let S:=repeated J (k+1)
+  let S:=J ^ (k+1)
   obtain ⟨T,tc,tcon,ts⟩:=real_finite_system_contraction (ι:=ι) S (fun u=>(sym _ u).1) (fun u=>(sym _ u).2)
   choose D B b0 der using (fun j:Fin 3=>smoothed_first_jet k hk (e j) S (L (k+1)) (rep (k+1)))
   let slopes:Option (Fin 3)→RC→L[ℝ]RC := fun q=>q.elim S D
