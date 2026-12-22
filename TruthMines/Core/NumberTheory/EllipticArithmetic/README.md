@@ -62,6 +62,22 @@ Mathlib's Weierstrass points over number fields. The previous BSD regulator
 package now uses these same Core declarations. We retain its relative
 normalization and the factor of one half in the canonical height.
 
+[Heights/LocalTateHeight.lean](Heights/LocalTateHeight.lean) identifies that
+same relative canonical height and its BSD polarization with the sum of their
+local terms over all places of the number field. It uses Tate's geometric
+duplication series in the Weierstrass normalization of
+[Müller–Stoll, §3](https://arxiv.org/abs/1509.08748). Mathlib's symmetric-square
+map gives the actual Kummer quartics and a homogeneous inverse certificate.
+It supplies a uniform local bound and a finite exceptional set depending only
+on the curve. Infinite places use their usual multiplicities and the finite
+absolute values already incorporate the local weight. Each local term is
+halved to match the relative height above; the extension at the identity is
+zero, not a continuity claim at the pole. The normalized theorem
+`numberFieldNeronTateHeight_div_degree_eq_sum_places` uses Core's `Place.abv`,
+`Place.weight` and product formula directly. In its finite terms the degree
+is carried by the weight, rather than being applied a second time to the
+Mathlib finite-place absolute value.
+
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
 the regulator of the smaller lattice is the actual subgroup index squared
