@@ -6,6 +6,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import TruthMines.Core.Complexity.ACC.Approximation
+public import TruthMines.Core.Complexity.ACC.NormalForm
 
 /-!
 # The Razborov–Smolensky lower bound: majority is not in `AC⁰[p]`
@@ -24,7 +25,9 @@ a set `S` therefore turns every function on `S` into a multilinear polynomial of
 * `probPoly_majority_bound`: probabilistic polynomials for majority over `ZMod p` have degree
   `Ω(√n)`;
 * `Circuit.majority_size_lower_bound`, `Circuit.majority_exponential_size`: the circuit lower
-  bound.
+  bound;
+* `exists_majority_depth_two_circuit`: the bound applies to the disjunctive normal form of
+  majority, so its hypotheses are satisfiable for every `n`.
 
 ## References
 
@@ -354,5 +357,13 @@ theorem Circuit.majority_exponential_size [Fact p.Prime] (C : Circuit p n)
         Nat.mul_le_mul_left _ hsq
     _ = 64 * ((p - 1) * ℓ) ^ (2 * d) := by ring
     _ ≤ n + 1 := hn.trans (Nat.le_succ n)
+
+/-- Majority has circuits of depth two (its disjunctive normal form), and every one of them has
+at least `2 ^ ℓ / 4` gates once `n ≥ 64 * ((p - 1) * ℓ) ^ 4`. -/
+theorem exists_majority_depth_two_circuit [Fact p.Prime] (n ℓ : ℕ) (hℓ : 1 ≤ ℓ)
+    (hn : 64 * ((p - 1) * ℓ) ^ 4 ≤ n) :
+    ∃ C : Circuit p n, C.depth ≤ 2 ∧ (∀ x, C.eval x = majority x) ∧ 2 ^ ℓ ≤ 4 * C.size := by
+  obtain ⟨C, hdepth, hC⟩ := Circuit.exists_eval_eq p (majority (n := n))
+  exact ⟨C, hdepth, hC, C.majority_exponential_size hC 2 ℓ hdepth hℓ hn⟩
 
 end TruthMines.Core.Complexity.ACC
