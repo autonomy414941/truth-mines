@@ -93,6 +93,11 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   complementary pure-state marginal entropies. Both inequalities also hold for arbitrary
   positive semidefinite matrices, without trace normalization
   (`matrixVonNeumannTraceEntropy_liebRuskai`).
+- **`RelativeEntropyDataProcessing.lean`**: extended-real Umegaki relative entropy for
+  arbitrary positive semidefinite matrices, with a finite trace-log branch on supported
+  pairs and positive infinity otherwise (`matrixUmegakiRelativeEntropy`). Lindblad's
+  data processing holds under any native CPTP channel
+  (`QuantumChannel.matrixUmegakiRelativeEntropy_le`).
 
 ## Mathematical References
 
@@ -124,6 +129,8 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
 - Tsuyoshi Ando, *"Concavity of certain maps on positive definite matrices and applications
   to Hadamard products"*, Linear Algebra and its Applications **26** (1979), 203–241,
   <https://doi.org/10.1016/0024-3795(79)90179-4>.
+- Göran Lindblad, *"Completely positive maps and entropy inequalities"*, Communications in
+  Mathematical Physics **40** (1975), 147–151, <https://doi.org/10.1007/BF01609396>.
 - Hisaharu Umegaki, *"Conditional expectation in an operator algebra. IV. Entropy and
   information"*, Kodai Mathematical Seminar Reports **14** (1962), 59–85,
   <https://doi.org/10.2996/kmj/1138844604>.

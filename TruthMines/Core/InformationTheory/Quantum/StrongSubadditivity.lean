@@ -282,27 +282,10 @@ private theorem extendTripartiteEntropyFromFaithful [DecidableEq A] [DecidableEq
   exact le_of_tendsto_of_tendsto (hABC.add hB) (hAB.add hBC) <|
     Filter.Eventually.of_forall fun n => hfaith (σ n) (affineUniform_faithful ρ (ht0 n) (ht1 n))
 
-private theorem trace_realCfc_spectrum [DecidableEq ι] {M : Matrix ι ι ℂ}
-    (hM : M.IsHermitian) (g : ℝ → ℝ) :
-    (cfc g M).trace.re = ∑ i, g (hM.eigenvalues i) := by
-  rw [hM.cfc_eq, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-  let U : Matrix ι ι ℂ := ↑hM.eigenvectorUnitary
-  have hUU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hM.eigenvectorUnitary.2
-  have hstar : (star hM.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
-  rw [hstar, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal,
-    Complex.re_sum]
-  simp [Function.comp_apply]
-
 private theorem entropy_trace_using_mathlib [DecidableEq ι] (ρ : DensityMatrix ι) :
     (ρ.mat * CFC.log ρ.mat).trace.re = -ρ.vonNeumannEntropy := by
-  have hlogCont : ContinuousOn Real.log (spectrum ℝ ρ.mat) :=
-    ρ.mat.finite_real_spectrum.continuousOn _
-  have hprod : cfc (fun x : ℝ => x * Real.log x) ρ.mat = ρ.mat * CFC.log ρ.mat := by
-    rw [cfc_mul (f := fun x : ℝ => x) (g := Real.log) ρ.mat continuous_id.continuousOn hlogCont,
-      cfc_id' ℝ ρ.mat ρ.isHermitian.isSelfAdjoint]
-    rfl
-  rw [← hprod, trace_realCfc_spectrum ρ.isHermitian, ρ.vonNeumannEntropy_eq_sum_negMulLog]
-  simp [Real.negMulLog_def]
+  rw [mul_cfc_log_eq_neg_cfc_negMulLog ρ.isHermitian, Matrix.trace_neg, Complex.neg_re,
+    trace_realCfc_spectrum ρ.isHermitian, ρ.vonNeumannEntropy_eq_sum_negMulLog]
 
 /-- Changing the index labels of a density matrix preserves its von Neumann entropy. -/
 theorem DensityMatrix.vonNeumannEntropy_reindex [DecidableEq ι] [DecidableEq κ]
