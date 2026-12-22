@@ -379,7 +379,9 @@ theorem ten_vacuum_of_normal_constraints {O : Set Vec4} (op : IsOpen O) (u : Vec
       let h := fun z=>metricMatrix (u z)
       2*(∑i,((h x)⁻¹) 0 i * ricci4 h x i j) -
         (if j=0 then ∑a,∑b,((h x)⁻¹) a b * ricci4 h x a b else 0)=0) :
-    ∀ᶠ x in 𝓝 (initialSlice p),∀i j,ricci4 (fun z=>metricMatrix (u z)) x i j =0 := by
+    ∀ᶠ x in 𝓝 (initialSlice p),
+      (∀ j,HarmonicReduced.gauge (fun z=>metricMatrix (u z)) j x=0) ∧
+      ∀i j,ricci4 (fun z=>metricMatrix (u z)) x i j =0 := by
   let h:=fun z=>metricMatrix (u z)
   have sm (a b : Fin 4) : ContDiffOn ℝ ∞ (fun x=>h x a b) O :=
     (EuclideanSpace.proj (metricSlot a b):MetricValues→L[ℝ]ℝ).contDiff.comp_contDiffOn regular
@@ -393,7 +395,8 @@ theorem ten_vacuum_of_normal_constraints {O : Set Vec4} (op : IsOpen O) (u : Vec
     c.mono fun x ex=>congrArg (fun v:Cov4=>v j) ex
   have df (j : Fin 4) : ∀ᶠ x in 𝓝 (initialSlice p), fderiv ℝ (HarmonicReduced.gauge h j) x=0 := by
     exact ((cj j).fderiv (𝕜:=ℝ)).mono (fun x ex=>by simpa using ex)
-  filter_upwards [Filter.eventually_all.2 df,op.mem_nhds ip] with x d hx i j
+  filter_upwards [Filter.eventually_all.2 cj,Filter.eventually_all.2 df,op.mem_nhds ip] with x cx d hx
+  refine ⟨cx,fun i j=>?_⟩
   have rr:=red x hx i j
   change 2*ricci4 h x i j = pderiv4 i (HarmonicReduced.gauge h j) x+pderiv4 j (HarmonicReduced.gauge h i) x at rr
   simp only [pderiv4,d i,d j,zero_apply,zero_add] at rr
