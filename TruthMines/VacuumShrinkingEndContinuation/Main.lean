@@ -10,6 +10,12 @@ public import TruthMines.VacuumShrinkingEndContinuation.CommutedEnergy
 public import TruthMines.VacuumShrinkingEndContinuation.LowOrderClosure
 public import TruthMines.VacuumShrinkingEndContinuation.SpikeSubdivision
 public import TruthMines.VacuumShrinkingEndContinuation.PointwiseBootstrap
+public import TruthMines.VacuumShrinkingEndContinuation.NormalFrameExtension
+public import TruthMines.VacuumShrinkingEndContinuation.NormalChartCoverage
+public import TruthMines.VacuumShrinkingEndContinuation.SeeleyExtension
+public import TruthMines.VacuumShrinkingEndContinuation.ReducedWaveExistence
+public import TruthMines.VacuumShrinkingEndContinuation.ThickenedSyncPatch
+public import TruthMines.VacuumShrinkingEndContinuation.MaximalityTransfer
 
 /-!
 # Scale-Invariant Continuation at a Shrinking Four-Dimensional Vacuum End
@@ -111,7 +117,7 @@ theorem shrinking_vacuum_end_continuation.{u} (Λ : ℝ) (hΛ : (2 : ℝ) ≤ Λ
           ∃ p : M, ∀ O ∈ nhds p, ∃ a : ℝ, 0 < a ∧
             ∀ q ∈ shrinkingCone4 R, -a < q 0 → Φ q ∈ O := by
   apply shrinking_window_reduces_to_strictly_outflowing Λ hΛ
-  sorry
+  exact strictly_outflowing_end_continuation (by linarith)
 
 end TruthMines.VacuumShrinkingEndContinuation
 end
