@@ -219,11 +219,11 @@ on the parameter disks.
 specializes the construction to Mathlib’s p-adic field and its integer
 ring; the residue cardinality there is $p$.
 
-The measurable structure is the one transported from the residue atlas.
-The results do not compare it to an independently constructed ambient
-Borel structure on the full local elliptic point group, identify its
-translation-invariant Haar measure, or compute the Tamagawa subgroup
-index.
+The gauge module uses the measurable structure transported from the residue
+atlas. For the comparison with the independently constructed ambient
+Borel structure and the invariant measure formula in terms of the genuine
+Tamagawa subgroup index over `ℚ_[p]`, see
+[Native translations and the local Haar comparison](#native-translations-and-the-local-haar-comparison).
 
 ## Finite-character interpolation of the ordinary symbol measure
 

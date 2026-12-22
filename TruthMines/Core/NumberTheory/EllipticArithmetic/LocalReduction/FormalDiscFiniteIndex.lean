@@ -30,24 +30,6 @@ open scoped Classical
 
 variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
 
-private theorem norm_eq_of_sub_lt {x y : K} (h : ‖x - y‖ < ‖y‖) : ‖x‖ = ‖y‖ := by
-  apply le_antisymm
-  · simpa only [sub_add_cancel] using add_norm_bound h.le (le_refl ‖y‖)
-  · by_contra h'
-    have hx : ‖x‖ < ‖y‖ := lt_of_not_ge h'
-    have hy : ‖y - x‖ < ‖y‖ := by rw [norm_sub_rev]; exact h
-    have hz := (IsUltrametricDist.norm_add_le_max (y - x) x).trans_lt (max_lt hy hx)
-    exact (lt_irrefl ‖y‖) (by simpa only [sub_add_cancel] using hz)
-
-private theorem norm_add_lt_of_lt {u v : K} {R : ℝ}
-    (hu : ‖u‖ < R) (hv : ‖v‖ < R) : ‖u + v‖ < R :=
-  (IsUltrametricDist.norm_add_le_max u v).trans_lt (max_lt hu hv)
-
-private theorem norm_sub_lt_of_lt {u v : K} {R : ℝ}
-    (hu : ‖u‖ < R) (hv : ‖v‖ < R) : ‖u - v‖ < R := by
-  rw [sub_eq_add_neg]
-  exact norm_add_lt_of_lt hu (by simpa only [norm_neg] using hv)
-
 private theorem norm_sub_bound {u v : K} {R : ℝ}
     (hu : ‖u‖ ≤ R) (hv : ‖v‖ ≤ R) : ‖u - v‖ ≤ R := by
   rw [sub_eq_add_neg]
@@ -57,11 +39,6 @@ private theorem norm_le_one_of_near {u v : K}
     (hu : ‖u - v‖ < 1) (hv : ‖v‖ ≤ 1) : ‖u‖ ≤ 1 := by
   rw [← sub_add_cancel u v]
   exact add_norm_bound hu.le hv
-
-private theorem norm_add_eq_of_right_smaller {u v : K}
-    (h : ‖v‖ < ‖u‖) : ‖u + v‖ = ‖u‖ := by
-  apply norm_eq_of_sub_lt (x := u + v)
-  simpa only [show u + v - u = v by abel] using h
 
 private theorem affine_add_specializesInfinity_of_large_slope (W : WeierstrassCurve K)
     (hW : NormIntegral W) {x₁ y₁ x₂ y₂ : K}
@@ -86,8 +63,11 @@ private theorem affine_add_specializesInfinity_of_large_slope (W : WeierstrassCu
     have eq : X = L^2 + (W.a₁ * L - W.a₂ - x₁ - x₂) := by
       dsimp only [X, Affine.addX]
       ring
-    rw [eq, norm_add_eq_of_right_smaller, norm_pow]
-    exact hErrX.trans_lt (by rwa [norm_pow])
+    have hsmall : ‖W.a₁ * L - W.a₂ - x₁ - x₂‖ < ‖L^2‖ := by
+      rw [norm_pow]
+      exact hErrX.trans_lt hs
+    rw [eq, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hsmall.ne.symm,
+      max_eq_left hsmall.le, norm_pow]
   have hErrY₁ : ‖L*x₁‖ ≤ ‖L‖ ^ 2 := by
     rw [norm_mul]
     exact (mul_le_of_le_one_right hpos.le hx₁).trans hs.le
@@ -101,8 +81,11 @@ private theorem affine_add_specializesInfinity_of_large_slope (W : WeierstrassCu
     have eq : Y = -(L*X) + (L*x₁ - y₁ - W.a₁*X - W.a₃) := by
       dsimp only [Y, Affine.addY, Affine.negY, Affine.negAddY, X]
       ring
-    rw [eq, norm_add_eq_of_right_smaller, norm_neg, norm_mul, hXn]
-    exact hErrY.trans_lt (by rwa [norm_neg, norm_mul, hXn])
+    have hsmall : ‖L*x₁ - y₁ - W.a₁*X - W.a₃‖ < ‖-(L*X)‖ := by
+      rw [norm_neg, norm_mul, hXn]
+      exact hErrY.trans_lt hs'
+    rw [eq, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hsmall.ne.symm,
+      max_eq_left hsmall.le, norm_neg, norm_mul, hXn]
   rw [Affine.Point.add_some (fun h => hX h.1)]
   apply (nativeProjectiveSpecializesInfinity_iff W _).mpr
   exact reduces_infinity_affine_iff.mpr ⟨by rw [hYn]; exact hL.trans (hs.trans hs'),
@@ -126,8 +109,12 @@ private theorem nativeAffine_nonintegral_to_infinity (W : WeierstrassCurve K)
       rw [norm_mul]
       exact mul_le_of_le_one_left (norm_nonneg _) hcoef
     have hy₂ : ‖y‖ < ‖y‖ ^ 2 := by nlinarith
-    have hb : ‖y^2 + (W.a₁*x + W.a₃)*y‖ = ‖y‖ ^ 2 :=
-      (norm_add_eq_of_right_smaller (by rw [norm_pow]; exact hL.trans_lt hy₂)).trans (norm_pow _ _)
+    have hsmall : ‖(W.a₁*x + W.a₃)*y‖ < ‖y^2‖ := by
+      rw [norm_pow]
+      exact hL.trans_lt hy₂
+    have hb : ‖y^2 + (W.a₁*x + W.a₃)*y‖ = ‖y‖ ^ 2 := by
+      rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hsmall.ne.symm,
+        max_eq_left hsmall.le, norm_pow]
     have hR : ‖x^3 + (W.a₂*x^2 + W.a₄*x + W.a₆)‖ ≤ 1 := by
       apply add_norm_bound (by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hx)
       apply add_norm_bound _ hW.norm_a₆
@@ -151,8 +138,12 @@ private theorem nativeAffine_nonintegral_to_infinity (W : WeierstrassCurve K)
         exact mul_le_of_le_one_left (by positivity) hW.norm_a₂
       · rw [norm_mul]
         exact (mul_le_of_le_one_left xp.le hW.norm_a₄).trans hx₂
-    have hR : ‖x^3 + (W.a₂*x^2 + W.a₄*x + W.a₆)‖ = ‖x‖ ^ 3 :=
-      (norm_add_eq_of_right_smaller (by rw [norm_pow]; exact hR₀.trans_lt hx₃)).trans (norm_pow _ _)
+    have hsmall : ‖W.a₂*x^2 + W.a₄*x + W.a₆‖ < ‖x^3‖ := by
+      rw [norm_pow]
+      exact hR₀.trans_lt hx₃
+    have hR : ‖x^3 + (W.a₂*x^2 + W.a₄*x + W.a₆)‖ = ‖x‖ ^ 3 := by
+      rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hsmall.ne.symm,
+        max_eq_left hsmall.le, norm_pow]
     have hxy : ‖x‖ < ‖y‖ := by
       by_contra! h
       have hL : ‖y^2 + (W.a₁*x + W.a₃)*y‖ ≤ ‖x‖ ^ 2 := by
@@ -176,14 +167,6 @@ open WeierstrassCurve Set
 open scoped Classical
 
 variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
-
-private theorem nativeAffine_negY_norm (W : WeierstrassCurve K) (hW : NormIntegral W)
-    {x y : K} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) : ‖W.toAffine.negY x y‖ ≤ 1 := by
-  unfold Affine.negY
-  apply norm_sub_bound _ hW.norm_a₃
-  apply norm_sub_bound (by rwa [norm_neg])
-  rw [norm_mul]
-  exact (mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₁).trans hx
 
 /-- Close integral affine points lie in the same coset of the identity
 residue disk, including when their reduced point is singular. -/
@@ -233,20 +216,22 @@ private theorem nativeIntegralAffine_locally_in_infinity_coset (W : WeierstrassC
       · have hra : r ≤ ‖a‖ := by rw [show r = min 1 ‖a‖ from ite_eq_left hd₀]; exact min_le_right _ _
         let A := W.a₁*y - (u^2 + u*x + x^2) - W.a₂*(u+x) - W.a₄
         let B := v + y + W.a₁*u + W.a₃
-        have hA : ‖A‖ = ‖a‖ := by
-          apply norm_eq_of_sub_lt
+        have hnear : ‖A - a‖ < ‖a‖ := by
           have E : A - a = -(u-x) * (u + x + x + W.a₂) := by
             dsimp only [A,a,affineGradientX]
             ring
           rw [E,norm_mul,norm_neg]
           exact (mul_le_of_le_one_right (norm_nonneg _) (add_norm_bound
             (add_norm_bound (add_norm_bound hu₁ hx) hx) hW.norm_a₂)).trans_lt (hu.trans_le hra)
+        have hA : ‖A‖ = ‖a‖ := by
+          simpa only [sub_add_cancel, max_eq_right hnear.le] using
+            IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hnear.ne
         have hB : ‖B‖ < ‖a‖ := by
           have E : B = (v-y) + W.a₁*(u-x) + d := by
             dsimp only [B,d,Affine.negY]
             ring
           rw [E, hd₀, add_zero]
-          apply norm_add_lt_of_lt (hv.trans_le hra)
+          refine (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt (hv.trans_le hra) ?_)
           rw [norm_mul]
           exact (mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₁).trans_lt (hu.trans_le hra)
         have hEq₁ := (affineError_zero_iff W u v).mpr hQ.1
@@ -266,10 +251,12 @@ private theorem nativeIntegralAffine_locally_in_infinity_coset (W : WeierstrassC
           exact mul_lt_mul_of_pos_right hB (norm_pos_iff.mpr (sub_ne_zero.mpr hux))
         exact (not_lt_of_ge hprod.le) hbad
       · have hrd : r ≤ ‖d‖ := by rw [show r = min 1 ‖d‖ from ite_eq_right hd₀]; exact min_le_right _ _
-        have hE : ‖v - W.toAffine.negY x y‖ = ‖d‖ := by
-          apply norm_eq_of_sub_lt
+        have hnear : ‖v - W.toAffine.negY x y - d‖ < ‖d‖ := by
           rw [show v - W.toAffine.negY x y - d = v-y by dsimp only [d]; ring]
           exact hv.trans_le hrd
+        have hE : ‖v - W.toAffine.negY x y‖ = ‖d‖ := by
+          simpa only [sub_add_cancel, max_eq_right hnear.le] using
+            IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hnear.ne
         exact (hu.trans_le hrd).trans_eq hE.symm
     have hs : 1 < ‖W.toAffine.slope u x v (W.toAffine.negY x y)‖ := by
       rw [Affine.slope_of_X_ne hux, norm_div]

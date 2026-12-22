@@ -239,15 +239,6 @@ private theorem IntegralLip.inv_unit {f : K → K} (hf : IntegralLip f)
     rw [he, norm_div, norm_mul, hunit t ht, hunit s hs, mul_one, div_one, norm_sub_rev]
     exact hf.norm_diff t ht s hs
 
-private theorem norm_eq_of_sub_lt {x y : K} (h : ‖x - y‖ < ‖y‖) : ‖x‖ = ‖y‖ := by
-  apply le_antisymm
-  · simpa only [sub_add_cancel] using add_norm_bound h.le (le_refl ‖y‖)
-  · by_contra h'
-    have hx : ‖x‖ < ‖y‖ := lt_of_not_ge h'
-    have hy : ‖y - x‖ < ‖y‖ := by rw [norm_sub_rev]; exact h
-    have hz := (IsUltrametricDist.norm_add_le_max (y - x) x).trans_lt (max_lt hy hx)
-    exact (lt_irrefl ‖y‖) (by simpa only [sub_add_cancel] using hz)
-
 private theorem isometry_of_integralLip_unit_at_zero {f : K → K} (hf : IntegralLip f)
     (hf0 : ‖f 0‖ = 1) (a : K) :
     ∀ t ∈ SmallDisc, ∀ s ∈ SmallDisc,
@@ -257,10 +248,11 @@ private theorem isometry_of_integralLip_unit_at_zero {f : K → K} (hf : Integra
   · simp [he]
   have h0 : (0 : K) ∈ SmallDisc := by simp [SmallDisc]
   have hft : ‖f t‖ = 1 := by
-    rw [← hf0]
-    apply norm_eq_of_sub_lt
-    rw [hf0]
-    exact (hf.norm_diff t ht 0 h0).trans_lt (by simpa only [sub_zero] using (show ‖t‖ < 1 from ht))
+    have hn : ‖f t - f 0‖ < ‖f 0‖ := by
+      rw [hf0]
+      exact (hf.norm_diff t ht 0 h0).trans_lt (by simpa only [sub_zero] using (show ‖t‖ < 1 from ht))
+    have hnorm := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hn.ne
+    rwa [sub_add_cancel, max_eq_right hn.le, hf0] at hnorm
   let v := (t - s) * f t
   let r := s * (f t - f s)
   have hv : ‖v‖ = ‖t - s‖ := by dsimp only [v]; rw [norm_mul, hft, mul_one]
@@ -269,8 +261,9 @@ private theorem isometry_of_integralLip_unit_at_zero {f : K → K} (hf : Integra
     rw [norm_mul, hv]
     refine (mul_le_mul_of_nonneg_left (hf.norm_diff t ht s hs) (norm_nonneg s)).trans_lt ?_
     exact mul_lt_of_lt_one_left (norm_pos_iff.mpr (sub_ne_zero.mpr he)) hs
-  have hsub : ‖v + r - v‖ = ‖r‖ := by rw [show v + r - v = r by abel]
-  have hh := norm_eq_of_sub_lt (x := v + r) (y := v) (by simpa only [hsub] using hr)
+  have hh : ‖v + r‖ = ‖v‖ := by
+    simpa only [max_eq_left hr.le] using
+      IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hr.ne.symm
   rw [show (a + t * f t) - (a + s * f s) = v + r by dsimp only [v, r]; ring]
   exact hh.trans hv
 
@@ -400,7 +393,9 @@ private theorem formalDiscUnit_norm (W : WeierstrassCurve K) (hW : NormIntegral 
   have hzero : U 0 = 1 := formalDiscUnit_zero W hW
   change ‖U t - U 0‖ ≤ ‖t - 0‖ at h
   rw [hzero, sub_zero] at h
-  simpa using (norm_eq_of_sub_lt (x := U t) (y := 1) (by simpa using h.trans_lt ht))
+  have hn : ‖U t - 1‖ < ‖(1 : K)‖ := by simpa only [norm_one] using h.trans_lt ht
+  have hnorm := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hn.ne
+  rwa [sub_add_cancel, max_eq_right hn.le, norm_one] at hnorm
 
 private theorem formalDiscW_eq_t_cube_mul_formalDiscUnit (W : WeierstrassCurve K)
     (hW : NormIntegral W) {t : K} (ht : t ∈ SmallDisc) :
@@ -430,7 +425,8 @@ private theorem secantDen_norm_one {x t u : K}
     unfold secantDen
     rw [show 1 - x * t ^ 2 * u - 1 = -(x * t ^ 2 * u) by abel, norm_neg, norm_one]
     exact hsmall
-  exact (norm_eq_of_sub_lt hnear).trans norm_one
+  have hnorm := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hnear.ne
+  rwa [sub_add_cancel, max_eq_right hnear.le, norm_one] at hnorm
 
 omit [CompleteSpace K] in
 private theorem secantSteps_integralLip (W : WeierstrassCurve K) (hW : NormIntegral W)
