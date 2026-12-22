@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.ChartJet
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
@@ -27,11 +28,6 @@ local notation "Field" => EuclideanSpace ℝ
 
 /-- Embed the initial spatial slice at time zero. -/
 def initialSlice (y : Slice) : Spacetime := WithLp.toLp 2 (Fin.cons 0 y.ofLp)
-
-/-- All first coordinate derivatives of a field, using the genuine Fréchet derivative. -/
-def chartJet {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (u : Spacetime → F) (x : Spacetime) (a : Fin 4) : F :=
-  fderiv ℝ u x (EuclideanSpace.single a (1 : ℝ))
 
 /-- The scalar component of the nondivergence-form principal operator. -/
 def principalValue (A : Matrix (Fin 4) (Fin 4) ℝ) (v : Spacetime → ℝ) (x : Spacetime) : ℝ :=
@@ -64,18 +60,47 @@ def ConvergesSmoothlyOn {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   ∀ k : ℕ, TendstoLocallyUniformlyOn (fun i => iteratedFDeriv ℝ k (v i))
     (iteratedFDeriv ℝ k u) atTop Ω
 
-/-- Smooth dependence as germs: every smoothly converging sequence of smooth Cauchy data
-has solutions on one common smaller neighborhood, eventually, converging there locally
-in every derivative. The neighborhood may shrink; no global uniqueness is asserted. -/
+
+/-- A finite-jet neighborhood of one datum on a compact subset of the initial slice.
+Using one radius for finitely many seminorms gives a basic smooth compact-open neighborhood. -/
+def JetClose {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (K : Set E) (r : ℕ) (ε : ℝ)
+    (base other : E → F) : Prop :=
+  ∀ k ∈ Finset.range (r+1), ∀ x ∈ K,
+    dist (iteratedFDeriv ℝ k base x) (iteratedFDeriv ℝ k other x) < ε
+
+/-- Smooth local convergence eventually enters every specified finite-jet neighborhood
+on every compact subset of the domain, even though the convergence assumption is local. -/
+theorem ConvergesSmoothlyOn.eventually_jetClose {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {Ω K : Set E} {v : ℕ → E → F} {u : E → F} (h : ConvergesSmoothlyOn Ω v u)
+    (hK : IsCompact K) (sub : K ⊆ Ω) (r : ℕ) {ε : ℝ} (pos : 0 < ε) :
+    ∀ᶠ i in atTop, JetClose K r ε u (v i) := by
+  apply (eventually_all_finset (Finset.range (r+1))).2
+  intro k _
+  exact Metric.tendstoUniformlyOn_iff.mp
+    ((tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact hK).mp ((h k).mono sub)) ε pos
+
+/-- One common open spacetime neighborhood and one solution map on a bona fide finite-jet
+neighborhood of the initial data. Every nearby smooth datum has a solution on this *same*
+domain, and the solution map is sequentially continuous in all derivatives at every such
+datum. Neither the domain nor the map may depend on the sequence. -/
 def DataDependence {m : ℕ} (A : Principal m) (F : Source m) (Ω : Set Slice)
     (W : Set (Spacetime × Field (Fin m))) (p : Slice) (u₀ u₁ : Slice → Field (Fin m))
     (N : Set Spacetime) (u : Spacetime → Field (Fin m)) : Prop :=
-  ∀ (d₀ d₁ : ℕ → Slice → Field (Fin m)),
-    (∀ n, ContDiffOn ℝ ∞ (d₀ n) Ω ∧ ContDiffOn ℝ ∞ (d₁ n) Ω) →
-    ConvergesSmoothlyOn Ω d₀ u₀ → ConvergesSmoothlyOn Ω d₁ u₁ →
-    ∃ (O : Set Spacetime) (v : ℕ → Spacetime → Field (Fin m)),
-      IsOpen O ∧ initialSlice p ∈ O ∧ O ⊆ N ∧
-      (∀ᶠ n in atTop, IsSolution A F Ω W (d₀ n) (d₁ n) O (v n)) ∧ ConvergesSmoothlyOn O v u
+  ∃ (K : Set Slice) (r : ℕ) (ε : ℝ) (O : Set Spacetime)
+      (S : (Slice → Field (Fin m)) → (Slice → Field (Fin m)) → Spacetime → Field (Fin m)),
+    IsCompact K ∧ K ⊆ Ω ∧ p ∈ interior K ∧ 0 < ε ∧ IsOpen O ∧ initialSlice p ∈ O ∧ O ⊆ N ∧
+    EqOn (S u₀ u₁) u O ∧
+    ∀ (b₀ b₁ : Slice → Field (Fin m)),
+      ContDiffOn ℝ ∞ b₀ Ω → ContDiffOn ℝ ∞ b₁ Ω →
+      JetClose K r ε u₀ b₀ → JetClose K r ε u₁ b₁ →
+      IsSolution A F Ω W b₀ b₁ O (S b₀ b₁) ∧
+      ∀ (d₀ d₁ : ℕ → Slice → Field (Fin m)),
+        (∀ n, ContDiffOn ℝ ∞ (d₀ n) Ω ∧ ContDiffOn ℝ ∞ (d₁ n) Ω) →
+        ConvergesSmoothlyOn Ω d₀ b₀ → ConvergesSmoothlyOn Ω d₁ b₁ →
+        ConvergesSmoothlyOn O (fun n => S (d₀ n) (d₁ n)) (S b₀ b₁)
+
 
 /-- Full target of the local Cauchy package: existence, germ uniqueness against any smooth
 solution, and smooth continuous dependence. At the actual initial state the time-time

@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.MeasureTheory.Function.Holder
+
 public import TruthMines.Core.Analysis.HyperbolicPDE.EuclideanSobolevGraph
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyClosedGraph
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
@@ -70,15 +72,22 @@ private theorem invFourier_distribution (g : Lp ℂ 1 (volume:Measure E)) :
   exact (congrArg S agree).trans (h₁.trans ((TemperedDistribution.fourierInv_toTemperedDistributionCLM_eq φ).symm.trans
     (congrArg (fun v : 𝓢'(E,ℂ) => 𝓕⁻ v) h₂.symm)))
 
+/-- The native Bessel distribution, continuous under the native Bessel norm. -/
+private def physicalDist (s : ℝ) : BesselPotentialSpace E ℂ s 2 →L[ℂ] 𝓢'(E,ℂ) :=
+  (besselPotential E ℂ (-s)).comp ((Lp.toTemperedDistributionCLM ℂ (volume:Measure E) 2).comp
+    (BesselPotentialSpace.toLpₗᵢ E ℂ s 2).toContinuousLinearEquiv.toContinuousLinearMap)
+
+private theorem physicalDist_apply (s : ℝ) (u : BesselPotentialSpace E ℂ s 2) :
+    physicalDist s u=u.toDistr := by
+  simp [physicalDist,BesselPotentialSpace.besselPotential_neg_toLp_eq]
+
 /-- Native supercritical Bessel data have a bounded linear continuous physical
 representative.  It represents *the original distribution*, not its Bessel transform. -/
 theorem supercritical_continuous_physical {s : ℝ} (hs : Module.finrank ℝ E < 2*s) :
     ∃ U : BesselPotentialSpace E ℂ s 2 →L[ℂ] (E→ᵇℂ),
       ∀ u, (boundedToEssSup (U u) : 𝓢'(E,ℂ))=u.toDistr := by
-  let base := (besselPotential E ℂ (-s)).comp ((Lp.toTemperedDistributionCLM ℂ (volume:Measure E) 2).comp
-    (BesselPotentialSpace.toLpₗᵢ E ℂ s 2).toContinuousLinearEquiv.toContinuousLinearMap)
-  have be (u : BesselPotentialSpace E ℂ s 2) : base u=u.toDistr := by
-    simp [base,BesselPotentialSpace.besselPotential_neg_toLp_eq]
+  let base := physicalDist (E:=E) s
+  have be (u : BesselPotentialSpace E ℂ s 2) : base u=u.toDistr := physicalDist_apply _ _
   let A := (fourierCLM ℂ 𝓢'(E,ℂ)).comp base
   let B := Lp.toTemperedDistributionCLM ℂ (volume:Measure E) 1
   have iB : Function.Injective B := LinearMap.ker_eq_bot.mp Lp.ker_toTemperedDistributionCLM_eq_bot
@@ -91,15 +100,6 @@ theorem supercritical_continuous_physical {s : ℝ} (hs : Module.finrank ℝ E <
     (hL u).trans (congrArg (fun d : 𝓢'(E,ℂ) => 𝓕 d) (be u))
   change (boundedToEssSup (Real.Lp.fourierTransformInvCLM E ℂ (L u)) : 𝓢'(E,ℂ))=u.toDistr
   rw [invFourier_distribution,eq,fourierInv_fourier_eq]
-
-/-- The native Bessel distribution, continuous under the native Bessel norm. -/
-private def physicalDist (s : ℝ) : BesselPotentialSpace E ℂ s 2 →L[ℂ] 𝓢'(E,ℂ) :=
-  (besselPotential E ℂ (-s)).comp ((Lp.toTemperedDistributionCLM ℂ (volume:Measure E) 2).comp
-    (BesselPotentialSpace.toLpₗᵢ E ℂ s 2).toContinuousLinearEquiv.toContinuousLinearMap)
-
-private theorem physicalDist_apply (s : ℝ) (u : BesselPotentialSpace E ℂ s 2) :
-    physicalDist s u=u.toDistr := by
-  simp [physicalDist,BesselPotentialSpace.besselPotential_neg_toLp_eq]
 
 private theorem memJet {n : ℕ} {s : ℝ} {u : 𝓢'(E,ℂ)} (hu : u.MemSobolev s 2) (v : Fin n→E) :
     (∂^{v} u).MemSobolev (s-(n:ℝ)) 2 := by
@@ -228,24 +228,41 @@ private theorem schH_spec (s : ℝ) (φ : 𝓢(E,ℂ)) : (schH s φ).toDistr = �
 private def schNorm (s : ℝ) (φ : 𝓢(E,ℂ)) := ‖schH s φ‖
 private def SN (k : ℕ) (φ : 𝓢(E,ℂ)) := schNorm (k:ℝ) φ
 
+
+private theorem lower_native {s t : ℝ} (ts:t≤s) :
+    ∃ I:H^{s}(E)→L[ℂ]H^{t}(E), ∀u,(I u).toDistr=u.toDistr := by
+  let P:=physicalDist (E:=E) s
+  let Q:=physicalDist (E:=E) t
+  have iq : Function.Injective Q := fun x y h=>BesselPotentialSpace.ext
+    ((physicalDist_apply _ x).symm.trans (h.trans (physicalDist_apply _ y)))
+  have ex (u:H^{s}(E)) : ∃ v,Q v=P u := by
+    have h := u.memSobolev_toDistr.mono ts
+    exact ⟨h.toBesselPotentialSpace,(physicalDist_apply _ _).trans
+      (h.toBesselPotentialSpace_toDistr.trans (physicalDist_apply _ _).symm)⟩
+  obtain ⟨I,hI⟩ := boundedLift P Q iq ex
+  exact ⟨I,fun u=>(physicalDist_apply _ _).symm.trans ((hI u).trans (physicalDist_apply _ _))⟩
+
+private theorem physicalL2 {s:ℝ} (s0:0≤s) :
+    ∃ R:H^{s}(E)→L[ℂ]Lp ℂ 2 (volume:Measure E), ∀u,(R u:𝓢'(E,ℂ))=u.toDistr := by
+  obtain ⟨I,e⟩ := lower_native (E:=E) s0
+  let A:=BesselPotentialSpace.toLpₗᵢ E ℂ 0 2
+  refine ⟨A.toContinuousLinearEquiv.toContinuousLinearMap.comp I, fun u=>?_⟩
+  change ((A (I u):Lp ℂ 2 (volume:Measure E)):𝓢'(E,ℂ))=_
+  rw [show A (I u)=(I u).toLp from BesselPotentialSpace.toLpₗᵢ_apply _,
+    ←(I u).bessel_toDistr_eq_toLp,besselPotential_zero]
+  exact e u
+
 private theorem order_bound {b a : ℕ} (ba : b≤a) :
     ∃ C : ℝ, 0≤C ∧ ∀ φ : 𝓢(E,ℂ), SN b φ≤C*SN a φ := by
-  let P := physicalDist (E:=E) (a:ℝ)
-  let Q := physicalDist (E:=E) (b:ℝ)
-  have IQ : Function.Injective Q := fun x y h => BesselPotentialSpace.ext
-    ((physicalDist_apply _ x).symm.trans (h.trans (physicalDist_apply _ y)))
-  have ex (u : H^{(a:ℝ)}(E)) : ∃ g, Q g=P u := by
-    have h := u.memSobolev_toDistr.mono (show (b:ℝ)≤(a:ℝ) by exact_mod_cast ba)
-    exact ⟨h.toBesselPotentialSpace,(physicalDist_apply _ _).trans (h.toBesselPotentialSpace_toDistr.trans (physicalDist_apply _ _).symm)⟩
-  obtain ⟨L,eq⟩ := boundedLift P Q IQ ex
+  obtain ⟨L,eq⟩ := lower_native (E:=E) (show (b:ℝ)≤(a:ℝ) by exact_mod_cast ba)
   refine ⟨‖L‖,norm_nonneg _,fun φ => ?_⟩
   have g : L (schH (a:ℝ) φ)=schH (b:ℝ) φ := by
-    apply IQ
-    exact (eq _).trans ((physicalDist_apply _ _).trans ((schH_spec _ _).trans
-      ((schH_spec _ _).symm.trans (physicalDist_apply _ _).symm)))
+    apply BesselPotentialSpace.ext
+    rw [eq,schH_spec,schH_spec]
   unfold SN schNorm
   rw [←g]
   exact L.le_opNorm _
+
 
 private theorem zero_norm (φ : 𝓢(E,ℂ)) : SN 0 φ = ‖φ.toLp 2 (volume:Measure E)‖ := by
   have eq : (schH 0 φ).toLp=φ.toLp 2 volume := by
@@ -434,6 +451,58 @@ private theorem native_product (k a b : ℕ) (ka : k≤a) (kb : k≤b) (ab : k+3
   refine ⟨R.extendOfNorm ea,fun φ ψ => ?_⟩
   have e : R.extendOfNorm ea (ea φ) = R φ := LinearMap.extendOfNorm_eq da ⟨C,lbound⟩ φ
   exact (congrArg (fun z : H^{(b:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3) => z (eb ψ)) e).trans (eL φ ψ)
+
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 500000 in
+/-- Mixed-order physical multiplication in dimension three. The actual distribution of
+the product is the L¹ product of the two physical L² representatives, even when one
+factor has no continuous representative. No dense test map occurs in the statement. -/
+theorem mixed_native_physical_product (k a b:ℕ) (ka:k≤a) (kb:k≤b) (ab:k+3≤a+b) :
+    ∃ (Ra:H^{(a:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
+      (Rb:H^{(b:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
+      (L:H^{(a:ℝ)}(Space3)→L[ℂ]H^{(b:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3)),
+      (∀u,(Ra u:𝓢'(Space3,ℂ))=u.toDistr) ∧ (∀v,(Rb v:𝓢'(Space3,ℂ))=v.toDistr) ∧
+      ∀u v,(L u v).toDistr=
+        (((ContinuousLinearMap.mul ℂ ℂ).holderL volume 2 2 1 (Ra u) (Rb v):
+          Lp ℂ 1 (volume:Measure Space3)):𝓢'(Space3,ℂ)) := by
+  obtain ⟨Ra,ha⟩:=physicalL2 (E:=Space3) (show (0:ℝ)≤a by positivity)
+  obtain ⟨Rb,hb⟩:=physicalL2 (E:=Space3) (show (0:ℝ)≤b by positivity)
+  obtain ⟨L,hl⟩:=native_product k a b ka kb ab
+  let A:=physicalDist (E:=Space3) (k:ℝ)
+  let T:=Lp.toTemperedDistributionCLM ℂ (volume:Measure Space3) 1
+  let B:=(ContinuousLinearMap.mul ℂ ℂ).holderL (volume:Measure Space3) 2 2 1
+  have ti : Function.Injective (Lp.toTemperedDistributionCLM ℂ (volume:Measure Space3) 2) :=
+    LinearMap.ker_eq_bot.mp Lp.ker_toTemperedDistributionCLM_eq_bot
+  have repr {r:ℝ} (R:H^{r}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
+      (h:∀u,(R u:𝓢'(Space3,ℂ))=u.toDistr) (φ:𝓢(Space3,ℂ)) :
+      R (schH r φ)=φ.toLp 2 volume := by
+    apply ti
+    exact (h _).trans ((schH_spec _ _).trans (Lp.toTemperedDistribution_toLp_eq _).symm)
+  have action (φ ψ:𝓢(Space3,ℂ)) : B (φ.toLp 2 volume) (ψ.toLp 2 volume)=(testProd φ ψ).toLp 1 volume := by
+    apply Lp.ext
+    filter_upwards [(ContinuousLinearMap.mul ℂ ℂ).coeFn_holder (r:=1) (φ.toLp 2 volume) (ψ.toLp 2 volume),
+      φ.coeFn_toLp 2 volume,ψ.coeFn_toLp 2 volume,(testProd φ ψ).coeFn_toLp 1 volume] with x h hx hy hz
+    change (B (φ.toLp 2 volume) (ψ.toLp 2 volume)) x=(φ.toLp 2 volume) x*(ψ.toLp 2 volume) x at h
+    rw [h,hx,hy,hz,testProd_val]
+  have test (φ ψ:𝓢(Space3,ℂ)) :
+      A (L (schH _ φ) (schH _ ψ))=T (B (Ra (schH _ φ)) (Rb (schH _ ψ))) := by
+    have q : B (Ra (schH _ φ)) (Rb (schH _ ψ))=B (φ.toLp 2 volume) (ψ.toLp 2 volume) :=
+      congrArg₂ (fun x y=>B x y) (repr Ra ha φ) (repr Rb hb ψ)
+    have val : (testProd φ ψ:𝓢'(Space3,ℂ))=T ((testProd φ ψ).toLp 1 volume) :=
+      (Lp.toTemperedDistribution_toLp_eq _).symm
+    exact (congrArg A (hl φ ψ)).trans ((physicalDist_apply _ _).trans ((schH_spec _ _).trans
+      (val.trans (congrArg T ((action φ ψ).symm.trans q.symm)))))
+  have da := (schwartz_dense_native (E:=Space3) (a:ℝ)).choose_spec.1
+  have db := (schwartz_dense_native (E:=Space3) (b:ℝ)).choose_spec.1
+  have one (φ:𝓢(Space3,ℂ)) (v:H^{(b:ℝ)}(Space3)) :
+      A (L (schH _ φ) v)=T (B (Ra (schH _ φ)) (Rb v)) :=
+    db.induction_on v (isClosed_eq (A.continuous.comp (L _).continuous)
+      (T.continuous.comp ((B _).continuous.comp Rb.continuous))) (test φ)
+  refine ⟨Ra,Rb,L,ha,hb,fun u v=>?_⟩
+  rw [←physicalDist_apply _ (L u v)]
+  exact da.induction_on u (isClosed_eq (A.continuous.comp (L.continuous.clm_apply continuous_const))
+    (T.continuous.comp ((B.continuous.comp Ra.continuous).clm_apply continuous_const))) (fun φ=>one φ v)
 
 /-- Pointwise Hᵏ multiplication and a faithful bounded continuous physical
 representative on ℝ³. In particular the product is not a product of abstractly
