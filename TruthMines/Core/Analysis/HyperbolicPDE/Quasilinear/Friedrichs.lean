@@ -189,9 +189,8 @@ private theorem error_physical (h:ℝ) (u:𝓢'(E,V)) :
   rw [fourierInv_fourier_eq]
   rfl
 
-/-- A self-adjoint contraction on H^s, gaining one derivative with an explicit h-dependent
-norm, with O(h) error after losing one derivative. The distributions and Bessel spaces
-are the genuine Mathlib objects; all h>0, without a low-frequency or data restriction. -/
+/-- On each native Hˢ, the resolvent is a self-adjoint contraction gaining one derivative, with
+O(h) error into Hˢ⁻¹. -/
 theorem resolvent_regularization (s h:ℝ) (hh:0<h) :
     ∃ (J:H^{s}(E, V)→L[ℂ]H^{s}(E, V)) (G:H^{s}(E, V)→L[ℂ]H^{s+1}(E, V))
       (R:H^{s}(E, V)→L[ℂ]H^{s-1}(E, V)), ∀ u,
@@ -233,8 +232,7 @@ theorem resolvent_regularization (s h:ℝ) (hh:0<h) :
 
 omit [CompleteSpace V] in
 open scoped LineDeriv in
-/-- The exact distributional operator commutes with spatial directional derivatives,
-including for distributions with no classical pointwise derivatives. -/
+/-- Spatial distributional derivatives commute with the resolvent multiplier. -/
 theorem resolvent_commutes_derivative (h:ℝ) (v:E) (u:𝓢'(E,V)) :
     ∂_{v} (fourierMultiplierCLM V (resolventSymbol h) u)=
       fourierMultiplierCLM V (resolventSymbol h) (∂_{v} u) := by
@@ -244,10 +242,7 @@ theorem resolvent_commutes_derivative (h:ℝ) (v:E) (u:𝓢'(E,V)) :
     fourierMultiplierCLM_fourierMultiplierCLM_apply (by fun_prop) (symbol_growth h),
     mul_comm (resolventSymbol h) (fun x : E => (⟪x,v⟫_ℝ : ℂ))]
 
-
-/-- The same resolvent acts on physical-space L².  Conjugation by the native H⁰
-isometry does not change the distribution: this lets the Sobolev approximants
-be tested using an unweighted spatial integral. -/
+/-- The H⁰ isometry transfers the same distributional multiplier to physical L². -/
 theorem physical_resolvent (h : ℝ) (hh : 0 < h) :
     ∃ J : Lp V 2 (volume:Measure E) →L[ℂ] Lp V 2 (volume:Measure E), ∀ u,
       ((J u : Lp V 2 (volume:Measure E)) : 𝓢'(E,V)) =

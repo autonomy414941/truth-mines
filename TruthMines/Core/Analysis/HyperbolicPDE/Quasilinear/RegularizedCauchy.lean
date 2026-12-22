@@ -5,6 +5,8 @@ public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 
 /-! # Nonautonomous nonlinear coefficient substitution on the physical Euclidean pivot -/
 @[expose] public section
@@ -17,10 +19,8 @@ local notation "X" => EuclideanSpace ℝ (Fin 3)
 local notation "μ" => (volume:Measure X)
 variable {V W:Type*} [NormedAddCommGroup V] [NormedAddCommGroup W]
 
-/-- The genuine space-dependent nonlinear substitution on physical L². In particular
-the zero-state forcing need not vanish identically; it is enough for it to be L² at
-one time and for the time variation to have an L² spatial envelope. The norm constants
-remain the actual spatial Lipschitz constant and the norm of that envelope. -/
+/-- The inhomogeneous substitution on L² is Lipschitz in state and in time. A single initial L²
+anchor and a time envelope suffice. -/
 theorem physical_nonlinear_substitution (F:ℝ→X→V→W) (K:ℝ≥0)
     (joint:∀t,Continuous (uncurry (F t))) (lip:∀t x,LipschitzWith K (F t x))
     (anchor:MemLp (fun x=>F 0 x 0) 2 μ) (weight:Lp ℝ 2 μ)
@@ -56,8 +56,7 @@ theorem physical_nonlinear_substitution (F:ℝ→X→V→W) (K:ℝ≥0)
 
 variable {H:Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 
-/-- A Lipschitz state cutoff equals the identity on the prescribed closed ball
-and has bounded image without any finite-dimensional hypothesis on the state. -/
+/-- Bounded Lipschitz cutoff fixing the closed ball in an arbitrary normed state space. -/
 private theorem bounded_state_cutoff (R:ℝ≥0) :
     ∃Q:H→H,LipschitzWith (R+2) Q ∧ (∀u,‖u‖≤R→Q u=u) ∧ ∀u,‖Q u‖≤(R:ℝ)+1 := by
   let c:=fun u:H=>min (max (0:ℝ) ((R:ℝ)+1-‖u‖)) 1
@@ -106,20 +105,18 @@ private theorem bounded_state_cutoff (R:ℝ≥0) :
 variable {Z:Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
   [NormedSpace ℝ V] [CompleteSpace V] [NormedSpace ℝ W]
 
-/-- Banach ODE construction for a sandwiched inhomogeneous finite-jet substitution
-on real physical L². The prescribed slab does not shrink with the (possibly very
-large) smoothing norms. A cutoff outside the requested state ball guarantees existence
-on the entire closed slab; wherever the trajectory remains inside that ball the
-displayed time derivative uses the original, uncut, pointwise coefficient. -/
-theorem regularized_physical_slab
+/-- A state cutoff gives the sandwiched Banach ODE on a prescribed closed slab. Its physical
+source is uncut inside the requested ball. -/
+theorem regularized_physical_slab_with_source
     (J:Lp V 2 μ→L[ℝ]Lp Z 2 μ) (S:Lp W 2 μ→L[ℝ]Lp V 2 μ)
     (F:ℝ→X→Z→W) (K:ℝ≥0) (joint:∀t,Continuous (uncurry (F t)))
     (lip:∀t x,LipschitzWith K (F t x)) (anchor:MemLp (fun x=>F 0 x 0) 2 μ)
     (weight:Lp ℝ 2 μ) (time:∀t s:ℝ,∀ᵐ x ∂μ,∀z,‖F t x z-F s x z‖≤|t-s| *‖weight x‖)
     (R T:ℝ≥0) (u₀:Lp V 2 μ) :
-    ∃U:ℝ→Lp V 2 μ,U 0=u₀ ∧ ContinuousOn U (Icc (-(T:ℝ)) T) ∧
-      ∀t∈Icc (-(T:ℝ)) T,‖U t‖≤R→∃w:Lp W 2 μ,
-        ⇑w=ᵐ[μ] (fun x=>F t x (J (U t) x)) ∧ HasDerivWithinAt U (S w) (Icc (-(T:ℝ)) T) t := by
+    ∃ (U:ℝ→Lp V 2 μ) (G:ℝ→Lp W 2 μ),U 0=u₀ ∧ ContinuousOn U (Icc (-(T:ℝ)) T) ∧
+      ContinuousOn G (Icc (-(T:ℝ)) T) ∧
+      (∀t∈Icc (-(T:ℝ)) T,HasDerivWithinAt U (S (G t)) (Icc (-(T:ℝ)) T) t) ∧
+      ∀t∈Icc (-(T:ℝ)) T,‖U t‖≤R→⇑(G t)=ᵐ[μ] (fun x=>F t x (J (U t) x)) := by
   obtain ⟨N,repr,state,clock⟩:=physical_nonlinear_substitution F K joint lip anchor weight time
   obtain ⟨Q,lq,fixed,size⟩:=bounded_state_cutoff (H:=Lp V 2 μ) R
   let f:=fun t (u:Lp V 2 μ)=>S (N t (J (Q u)))
@@ -152,15 +149,17 @@ theorem regularized_physical_slab
       change (L:ℝ)*max ((T:ℝ)-0) (0-(-(T:ℝ)))≤((L*T:ℝ≥0):ℝ)-(0:ℝ≥0)
       simp }
   obtain ⟨U,initial,du⟩:=pr.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
-  refine ⟨U,initial,fun t ht=>(du t ht).continuousWithinAt,fun t ht hR=>⟨N t (J (U t)),repr t _,?_⟩⟩
-  simpa only [f,fixed _ hR] using du t ht
+  have uc:ContinuousOn U (Icc (-(T:ℝ)) T):=fun t ht=>(du t ht).continuousWithinAt
+  have nc:Continuous (uncurry N):=continuous_prod_of_continuous_lipschitzWith' _ K state (fun u=>(clock u).continuous)
+  let G:=fun t=>N t (J (Q (U t)))
+  have gc:ContinuousOn G (Icc (-(T:ℝ)) T):=nc.comp_continuousOn
+    (continuousOn_id.prodMk (J.continuous.comp_continuousOn (lq.continuous.comp_continuousOn uc)))
+  refine ⟨U,G,initial,uc,gc,du,fun t _ hR=>?_⟩
+  simpa only [G,fixed _ hR] using repr t (J (Q (U t)))
 
-/-- The actual nonlinear coefficient need only be Lipschitz on the smoothed jet
-range of the chosen state ball. In particular the transport nonlinearity A(w)∂w
-need not be globally Lipschitz in (w,∂w). Outside this range no equation for the
-uncut coefficient is assumed. The jet is a bounded linear operator on the pivot
-with the explicit spatial supremum estimate supplied by Sobolev smoothing. -/
-theorem regularized_physical_jet_cauchy
+/-- It suffices for the physical nonlinearity to be Lipschitz on the pointwise smoothed-jet range
+of the state ball. -/
+theorem regularized_jet_with_source
     (J:Lp V 2 μ→L[ℝ]Lp Z 2 μ) (S:Lp W 2 μ→L[ℝ]Lp V 2 μ)
     (D:ℝ≥0) (supJ:∀u,∀ᵐ x ∂μ,‖J u x‖≤(D:ℝ)*‖u‖) (R T:ℝ≥0)
     (F:ℝ→X→Z→W) (K:ℝ≥0) (joint:∀t,Continuous (uncurry (F t)))
@@ -169,9 +168,10 @@ theorem regularized_physical_jet_cauchy
     (time:∀t s:ℝ,∀ᵐ x ∂μ,∀z∈Metric.closedBall 0 ((D:ℝ)*R+1),
       ‖F t x z-F s x z‖≤|t-s| *‖weight x‖)
     (u₀:Lp V 2 μ) :
-    ∃U:ℝ→Lp V 2 μ,U 0=u₀ ∧ ContinuousOn U (Icc (-(T:ℝ)) T) ∧
-      ∀t∈Icc (-(T:ℝ)) T,‖U t‖≤R→∃w:Lp W 2 μ,
-        ⇑w=ᵐ[μ] (fun x=>F t x (J (U t) x)) ∧ HasDerivWithinAt U (S w) (Icc (-(T:ℝ)) T) t := by
+    ∃ (U:ℝ→Lp V 2 μ) (G:ℝ→Lp W 2 μ),U 0=u₀ ∧ ContinuousOn U (Icc (-(T:ℝ)) T) ∧
+      ContinuousOn G (Icc (-(T:ℝ)) T) ∧
+      (∀t∈Icc (-(T:ℝ)) T,HasDerivWithinAt U (S (G t)) (Icc (-(T:ℝ)) T) t) ∧
+      ∀t∈Icc (-(T:ℝ)) T,‖U t‖≤R→⇑(G t)=ᵐ[μ] (fun x=>F t x (J (U t) x)) := by
   obtain ⟨Q,lq,fixed,size⟩:=bounded_state_cutoff (H:=Z) (D*R)
   let G:=fun t x (z:Z)=>F t x (Q z)
   have q0: Q 0=0:=fixed _ (by rw [norm_zero]; exact (D*R).coe_nonneg)
@@ -187,11 +187,104 @@ theorem regularized_physical_jet_cauchy
   have ga:MemLp (fun x=>G 0 x 0) 2 μ:=by simpa only [G,q0] using anchor
   have gt (t s:ℝ):∀ᵐ x ∂μ,∀z,‖G t x z-G s x z‖≤|t-s| *‖weight x‖ := by
     filter_upwards [time t s] with x hx using fun z=>hx (Q z) (range z)
-  obtain ⟨U,iv,cont,ode⟩:=regularized_physical_slab J S G _ cg gl ga weight gt R T u₀
-  refine ⟨U,iv,cont,fun t ht hR=>?_⟩
-  obtain ⟨w,repr,du⟩:=ode t ht hR
-  refine ⟨w,?_,du⟩
-  filter_upwards [repr,supJ (U t)] with x hx hu
+  obtain ⟨U,Wt,iv,cont,sc,du,ode⟩:=regularized_physical_slab_with_source J S G _ cg gl ga weight gt R T u₀
+  refine ⟨U,Wt,iv,cont,sc,du,fun t ht hR=>?_⟩
+  filter_upwards [ode t ht hR,supJ (U t)] with x hx hu
   exact hx.trans (congrArg (F t x) (fixed _ (hu.trans (mul_le_mul_of_nonneg_left hR D.coe_nonneg))))
+
+open scoped ContDiff Topology
+
+/-- A smooth compact perturbation of a linear principal rate has local jet Lipschitz bounds and an
+L² time envelope. -/
+theorem localized_jet_bounds [FiniteDimensional ℝ Z] (F:((ℝ×X)×Z)→W) (sf:ContDiff ℝ 1 F)
+    (L:Z→L[ℝ]W) (Q:Set (ℝ×X)) (cq:IsCompact Q)
+    (off:∀p∉Q,∀z,F (p,z)=L z) :
+    MemLp (fun x:X=>F ((0,x),0)) 2 μ ∧
+      ∀r:ℝ,∃ (K:ℝ≥0) (w:Lp ℝ 2 μ),
+        (∀t x,LipschitzOnWith K (fun z=>F ((t,x),z)) (Metric.closedBall 0 r)) ∧
+        ∀t s:ℝ,∀ᵐ x ∂μ,∀z∈Metric.closedBall 0 r,
+          ‖F ((t,x),z)-F ((s,x),z)‖≤|t-s| * ‖w x‖ := by
+  classical
+  let D:Set X:=Prod.snd '' Q
+  have cd:IsCompact D:=cq.image continuous_snd
+  have hD {t:ℝ} {x:X} (h:(t,x)∈Q):x∈D:=⟨(t,x),h,rfl⟩
+  have h0:HasCompactSupport (fun x:X=>F ((0,x),0)) := by
+    apply cd.of_isClosed_subset (isClosed_tsupport _)
+    apply closure_minimal _ cd.isClosed
+    intro x hx
+    by_contra hn
+    have nx:(0,x)∉Q:=fun a=>hn (hD a)
+    exact hx (by change F ((0,x),0)=0;rw [off _ nx,map_zero])
+  have c0:Continuous (fun x:X=>F ((0,x),0)):=sf.continuous.comp ((continuous_const.prodMk continuous_id).prodMk continuous_const)
+  refine ⟨c0.memLp_of_hasCompactSupport h0,fun r=>?_⟩
+  let P:((ℝ×X)×Z)→L[ℝ]W:=L.comp (ContinuousLinearMap.snd ℝ (ℝ×X) Z)
+  obtain ⟨m,hm⟩:= (cq.prod (isCompact_closedBall (0:Z) r)).bddAbove_image
+    (sf.continuous_fderiv (by norm_num)).norm.continuousOn
+  let K:ℝ≥0:=⟨max 0 (max m ‖P‖),le_max_left _ _⟩
+  let C:Set ((ℝ×X)×Z):=univ ×ˢ Metric.closedBall 0 r
+  have bc (p:(ℝ×X)×Z) (hp:p∈C):‖fderiv ℝ F p‖₊≤K := by
+    change ‖fderiv ℝ F p‖ ≤ max 0 (max m ‖P‖)
+    apply le_max_of_le_right
+    by_cases h:p.1∈Q
+    · exact le_max_of_le_left (hm ⟨p,⟨h,hp.2⟩,rfl⟩)
+    · have outside:∀ᶠ q in 𝓝 p,q.1∉Q:=
+        continuousAt_fst.eventually (cq.isClosed.isOpen_compl.mem_nhds h)
+      have near:F=ᶠ[𝓝 p] ⇑P:=by
+        filter_upwards [outside] with q hq using off q.1 hq q.2
+      rw [near.fderiv_eq,P.fderiv]
+      exact le_max_right _ _
+  have lips:LipschitzOnWith K F C:=Convex.lipschitzOnWith_of_nnnorm_fderiv_le
+    (fun p _=>(sf.differentiable (by norm_num) p)) bc (convex_univ.prod (convex_closedBall 0 r))
+  let w:Lp ℝ 2 μ:=indicatorConstLp 2 cd.measurableSet (cd.measure_lt_top.ne) (K:ℝ)
+  refine ⟨K,w,fun t x=>LipschitzOnWith.of_dist_le_mul (fun v hv z hz=>?_),fun t s=>?_⟩
+  · have a:=lips.dist_le_mul _ ((show ((t,x),v)∈C from ⟨mem_univ _,hv⟩))
+        _ ((show ((t,x),z)∈C from ⟨mem_univ _,hz⟩))
+    simpa [Prod.dist_eq] using a
+  · have ww:⇑w=ᵐ[μ] D.indicator (fun _=>(K:ℝ)):=indicatorConstLp_coeFn
+    filter_upwards [ww] with x hx
+    intro z hz
+    by_cases hd:x∈D
+    · rw [hx,indicator_of_mem hd,Real.norm_eq_abs,abs_of_nonneg K.coe_nonneg,mul_comm]
+      have a:=lips.dist_le_mul _ (show ((t,x),z)∈C from ⟨mem_univ _,hz⟩)
+        _ (show ((s,x),z)∈C from ⟨mem_univ _,hz⟩)
+      simpa [Prod.dist_eq,dist_eq_norm,Real.norm_eq_abs] using a
+    · rw [off (t,x) (fun ht=>hd (hD ht)),off (s,x) (fun hs=>hd (hD hs)),sub_self,norm_zero]
+      positivity
+
+section CurveLifting
+variable {A B C:Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
+  [NormedAddCommGroup B] [NormedSpace ℝ B] [CompleteSpace B]
+  [NormedAddCommGroup C] [NormedSpace ℝ C]
+
+/-- Integrate a lifted velocity in the stronger space; no bounded inverse of the physical
+realization is required. -/
+theorem lift_regularized_curve (J:A→L[ℝ]B) (P:B→L[ℝ]C) (U:ℝ→C) (G:ℝ→A)
+    (T:ℝ) (ht:0<T) (gc:ContinuousOn G (Icc (-T) T)) (z:B) (init:P z=U 0)
+    (rate:∀t∈Icc (-T) T,HasDerivWithinAt U (P (J (G t))) (Icc (-T) T) t) :
+    ∃V:ℝ→B,ContDiff ℝ 1 V ∧ V 0=z ∧ ∀t∈Icc (-T) T,
+      P (V t)=U t ∧ HasDerivAt V (J (G t)) t := by
+  have ab:-T<T:=by linarith
+  let g:=IccExtend ab.le (fun x:Icc (-T) T=>J (G x))
+  have cg:Continuous g:=(continuous_IccExtend_iff (h:=ab.le)).2
+    (continuousOn_iff_continuous_domRestrict.mp (J.continuous.comp_continuousOn gc))
+  have eg (r:ℝ) (hr:r∈Icc (-T) T):g r=J (G r):=IccExtend_of_mem _ _ hr
+  let V:=fun r:ℝ=>z+∫s in (0:ℝ)..r,g s
+  have dv (r:ℝ):HasDerivAt V (g r) r:=(intervalIntegral.integral_hasDerivAt_right
+    (cg.intervalIntegrable 0 r) cg.aestronglyMeasurable.stronglyMeasurableAtFilter cg.continuousAt).const_add _
+  have v0:V 0=z:=by simp [V]
+  have dr:deriv V=g:=funext fun r=>(dv r).deriv
+  have inside (r:ℝ) (hr:r∈Icc (-T) T):HasDerivAt V (J (G r)) r:=(eg r hr) ▸ dv r
+  have pc (r:ℝ) (hr:r∈Icc (-T) T):HasDerivWithinAt (P ∘ V) (P (J (G r))) (Icc (-T) T) r:=
+    (P.hasFDerivAt.comp_hasDerivAt r (inside r hr)).hasDerivWithinAt
+  have eq:EqOn (P ∘ V) U (Icc (-T) T):=by
+    apply (convex_Icc (-T) T).eqOn_of_fderivWithin_eq (𝕜:=ℝ) (x:=0)
+      (fun r hr=>(pc r hr).differentiableWithinAt) (fun r hr=>(rate r hr).differentiableWithinAt)
+      (uniqueDiffOn_Icc ab) _ ⟨by linarith,ht.le⟩ (by simpa only [Function.comp_apply,v0] using init)
+    intro r hr
+    exact ((pc r hr).hasFDerivWithinAt.fderivWithin (uniqueDiffOn_Icc ab r hr)).trans
+      ((rate r hr).hasFDerivWithinAt.fderivWithin (uniqueDiffOn_Icc ab r hr)).symm
+  exact ⟨V,contDiff_one_iff_deriv.mpr ⟨fun r=>(dv r).differentiableAt,dr ▸ cg⟩,
+    v0,fun r hr=>⟨eq hr,inside r hr⟩⟩
+end CurveLifting
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear

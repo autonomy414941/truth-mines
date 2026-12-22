@@ -330,6 +330,6 @@ smoothness and norm-C¹ time dependence; it is not a formalization of their
 general metric theorem. This is a **frozen linear** solver, not quasilinear
 local existence, propagation of the Einstein constraints, or maximal development.
 
-## Smooth local quasilinear Cauchy package (in progress)
+## Nonlinear Friedrichs approximation
 
-The [quasilinear chart package](Quasilinear/README.md) targets local existence, germ uniqueness and smooth data dependence for vector-valued systems with mixed spacetime coefficients. It is not a proof of that theorem yet.
+The [quasilinear package](Quasilinear/README.md) constructs real physical approximations on ℝ³ with one H⁵ lifespan and uniform bounds at every fixed higher order.

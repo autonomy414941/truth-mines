@@ -21,8 +21,7 @@ namespace TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.Sobolev
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- A bounded continuous physical coefficient on the full Euclidean slice,
-as an actual Lebesgue essential-supremum class. No finite measure assumption. -/
+/-- Realize a bounded continuous coefficient in L∞, without assuming finite measure. -/
 def boundedToEssSup : (E →ᵇ ℂ) →L[ℂ] Lp ℂ ⊤ (volume : Measure E) := by
   let v := fun u : E →ᵇ ℂ => (u.memLp_top (μ:=volume)).toLp (u:E→ℂ)
   have val (u : E →ᵇ ℂ) : ⇑(v u)=ᵐ[volume] u := (u.memLp_top (μ:=volume)).coeFn_toLp
@@ -81,8 +80,8 @@ private theorem physicalDist_apply (s : ℝ) (u : BesselPotentialSpace E ℂ s 2
     physicalDist s u=u.toDistr := by
   simp [physicalDist,BesselPotentialSpace.besselPotential_neg_toLp_eq]
 
-/-- Native supercritical Bessel data have a bounded linear continuous physical
-representative.  It represents *the original distribution*, not its Bessel transform. -/
+/-- Bounded continuous realization of the original supercritical Bessel distribution, not its
+Bessel transform. -/
 theorem supercritical_continuous_physical {s : ℝ} (hs : Module.finrank ℝ E < 2*s) :
     ∃ U : BesselPotentialSpace E ℂ s 2 →L[ℂ] (E→ᵇℂ),
       ∀ u, (boundedToEssSup (U u) : 𝓢'(E,ℂ))=u.toDistr := by
@@ -124,15 +123,6 @@ theorem bounded_native_jet {n : ℕ} (s : ℝ) (v : Fin n→E) :
   obtain ⟨D,d⟩ := boundedLift A B iB ex
   exact ⟨D,fun u => (physicalDist_apply _ _).symm.trans ((d u).trans (ev u))⟩
 
-/-- Physical, bounded continuous representatives of every supercritical derivative. -/
-theorem continuous_coefficient_jet {n : ℕ} {s : ℝ}
-    (hs : Module.finrank ℝ E < 2*(s-(n:ℝ))) (v : Fin n→E) :
-    ∃ J : H^{s}(E) →L[ℂ] (E→ᵇℂ), ∀ u, (boundedToEssSup (J u) : 𝓢'(E,ℂ))=∂^{v} u.toDistr := by
-  obtain ⟨D,d⟩ := bounded_native_jet s v
-  obtain ⟨U,hU⟩ := supercritical_continuous_physical hs
-  exact ⟨U.comp D,fun u => (hU (D u)).trans (d u)⟩
-
-
 open TruthMines.Core.Analysis.HyperbolicPDE.Variational.EuclideanWave
 attribute [local instance] EuclideanWave.realBessel EuclideanWave.realBesselTower
 
@@ -145,8 +135,7 @@ private theorem bessel_comm_partial (s : ℝ) (e : E) (f : 𝓢'(E,ℂ)) :
     TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply (by fun_prop) (by fun_prop)]
   simp only [mul_comm]
 
-/-- Raise the *actual* H¹ graph to any Bessel order without introducing a
-second jet graph. Its two frame constants work simultaneously for every order. -/
+/-- The two constants of the physical H¹ graph estimate work at every Bessel order. -/
 theorem scale_graph_comparison {n : ℕ} (b : OrthonormalBasis (Fin n) ℝ E) :
     ∃ A B : ℝ, 0≤A ∧ 0≤B ∧
     ∀ (s : ℝ) (f : H^{s+1}(E)) (u : H^{s}(E)) (d : Fin n→H^{s}(E)),
@@ -191,11 +180,8 @@ theorem scale_graph_comparison {n : ℕ} (b : OrthonormalBasis (Fin n) ℝ E) :
   rw [mul_pow,zp,wn] at lo
   exact ⟨up,lo⟩
 
-
-/-- Smooth rapidly decaying data are genuinely dense in the native energy
-space, not only in the physical L² pivot. The proof conjugates the dense L²
-Schwartz map by Mathlib's Bessel isometry. -/
-private theorem schwartz_dense_native (s : ℝ) :
+/-- The Bessel isometry transfers Schwartz density from L² to the native Sobolev space. -/
+theorem schwartz_dense_native (s : ℝ) :
     ∃ J : 𝓢(E,ℂ) →L[ℂ] H^{s}(E), DenseRange J ∧ ∀ φ, (J φ).toDistr=(φ : 𝓢'(E,ℂ)) := by
   let w := fun (r : ℝ) (x : E) => Complex.ofReal ((1+‖x‖^2)^(r/2))
   let B := fun (r:ℝ) => SchwartzMap.fourierMultiplierCLM ℂ (w r)
@@ -228,8 +214,8 @@ private theorem schH_spec (s : ℝ) (φ : 𝓢(E,ℂ)) : (schH s φ).toDistr = �
 private def schNorm (s : ℝ) (φ : 𝓢(E,ℂ)) := ‖schH s φ‖
 private def SN (k : ℕ) (φ : 𝓢(E,ℂ)) := schNorm (k:ℝ) φ
 
-
-private theorem lower_native {s t : ℝ} (ts:t≤s) :
+/-- Lowering the native Sobolev order preserves the underlying distribution. -/
+theorem lower_native {s t : ℝ} (ts:t≤s) :
     ∃ I:H^{s}(E)→L[ℂ]H^{t}(E), ∀u,(I u).toDistr=u.toDistr := by
   let P:=physicalDist (E:=E) s
   let Q:=physicalDist (E:=E) t
@@ -263,7 +249,6 @@ private theorem order_bound {b a : ℕ} (ba : b≤a) :
   rw [←g]
   exact L.le_opNorm _
 
-
 private theorem zero_norm (φ : 𝓢(E,ℂ)) : SN 0 φ = ‖φ.toLp 2 (volume:Measure E)‖ := by
   have eq : (schH 0 φ).toLp=φ.toLp 2 volume := by
     apply (LinearMap.ker_eq_bot.mp Lp.ker_toTemperedDistributionCLM_eq_bot :
@@ -274,49 +259,6 @@ private theorem zero_norm (φ : 𝓢(E,ℂ)) : SN 0 φ = ‖φ.toLp 2 (volume:Me
   unfold SN
   rw [Nat.cast_zero]
   exact (BesselPotentialSpace.norm_toLp_eq (schH 0 φ)).symm.trans (congrArg norm eq)
-
-private def testProd (φ ψ : 𝓢(E,ℂ)) : 𝓢(E,ℂ) := SchwartzMap.smulLeftCLM ℂ (φ:E→ℂ) ψ
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem testProd_val (φ ψ : 𝓢(E,ℂ)) (x:E) : testProd φ ψ x=φ x*ψ x :=
-  SchwartzMap.smulLeftCLM_apply_apply (by fun_prop) ψ x
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem testProd_swap (φ ψ : 𝓢(E,ℂ)) : testProd φ ψ=testProd ψ φ :=
-  DFunLike.ext _ _ (fun x => by rw [testProd_val,testProd_val,mul_comm])
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem testProd_der (φ ψ : 𝓢(E,ℂ)) (e:E) :
-    ∂_{e} (testProd φ ψ)=testProd (∂_{e} φ) ψ+testProd φ (∂_{e} ψ) := by
-  ext x
-  simp only [SchwartzMap.lineDerivOp_apply_eq_fderiv,add_apply,testProd_val]
-  have h : ⇑(testProd φ ψ)=(fun y => φ y * ψ y) := funext (testProd_val φ ψ)
-  rw [h]
-  change (fderiv ℝ (⇑φ * ⇑ψ) x) e=_
-  rw [fderiv_mul φ.differentiableAt ψ.differentiableAt]
-  simp [mul_comm,add_comm]
-
-private theorem schH_repr (a : ℕ) (U : H^{(a:ℝ)}(E)→L[ℂ] (E→ᵇℂ))
-    (hU : ∀u, (boundedToEssSup (U u) : 𝓢'(E,ℂ))=u.toDistr) (φ:𝓢(E,ℂ)) :
-    (fun x => U (schH (a:ℝ) φ) x)=(φ:E→ℂ) := by
-  have eq : boundedToEssSup (U (schH (a:ℝ) φ))=φ.toLp ⊤ volume := by
-    apply (LinearMap.ker_eq_bot.mp Lp.ker_toTemperedDistributionCLM_eq_bot :
-      Function.Injective (Lp.toTemperedDistributionCLM ℂ (volume:Measure E) ⊤))
-    exact (hU _).trans ((schH_spec _ _).trans (Lp.toTemperedDistribution_toLp_eq φ).symm)
-  have ae : (fun x => U (schH (a:ℝ) φ) x)=ᵐ[volume] φ := by
-    calc
-      (fun x => U (schH (a:ℝ) φ) x) =ᵐ[volume] ⇑(boundedToEssSup (U (schH (a:ℝ) φ))) := (boundedToEssSup_ae _).symm
-      _ =ᵐ[volume] φ := by rw [eq]; exact φ.coeFn_toLp ⊤ volume
-  exact Measure.eq_of_ae_eq ae (U _).continuous φ.continuous
-
-private theorem schH_sup {a : ℕ} (ha : (Module.finrank ℝ E : ℝ)<2*(a:ℝ)) :
-    ∃ C : ℝ,0≤C ∧ ∀ (φ : 𝓢(E,ℂ)) (x:E), ‖φ x‖≤C*SN a φ := by
-  obtain ⟨U,hU⟩ := supercritical_continuous_physical ha
-  refine ⟨‖U‖,norm_nonneg _,fun φ x => ?_⟩
-  have everywhere := schH_repr a U hU φ
-  change ‖φ x‖≤‖U‖*‖schH _ φ‖
-  rw [←congrFun everywhere x]
-  exact ((U _).norm_coe_le_norm x).trans (U.le_opNorm _)
 
 private theorem test_frame {n : ℕ} (b : OrthonormalBasis (Fin n) ℝ E) :
     ∃ A B : ℝ, 0≤A ∧ 0≤B ∧ ∀ (k:ℕ) (φ:𝓢(E,ℂ)),
@@ -346,191 +288,7 @@ private theorem test_frame {n : ℕ} (b : OrthonormalBasis (Fin n) ℝ E) :
     simp only [SN,schNorm] at Hs cross ⊢
     nlinarith only [Hs,cross]
 
-private theorem mul_base_left {a b : ℕ} (ha : (Module.finrank ℝ E:ℝ) < 2*(a:ℝ)) :
-    ∃ C : ℝ, 0≤C ∧ ∀ (φ ψ : 𝓢(E,ℂ)), SN 0 (testProd φ ψ)≤C*SN a φ*SN b ψ := by
-  obtain ⟨A,a0,point⟩ := schH_sup ha
-  obtain ⟨B,b0,down⟩ := order_bound (E:=E) (Nat.zero_le b)
-  refine ⟨A*B,mul_nonneg a0 b0,fun φ ψ => ?_⟩
-  have e : SN 0 (testProd φ ψ)≤(A*SN a φ)*SN 0 ψ := by
-    rw [zero_norm,zero_norm]
-    apply Lp.norm_le_mul_norm_of_ae_le_mul
-    filter_upwards [(testProd φ ψ).coeFn_toLp 2 volume,ψ.coeFn_toLp 2 volume] with x hx hy
-    rw [hx,hy,testProd_val,norm_mul]
-    exact mul_le_mul_of_nonneg_right (point φ x) (norm_nonneg _)
-  exact e.trans ((mul_le_mul_of_nonneg_left (down ψ) (mul_nonneg a0 (norm_nonneg _))).trans_eq (by dsimp only [SN,schNorm]; ring))
-
 local notation "Space3" => EuclideanSpace ℝ (Fin 3)
-
-/-- The Leibniz energy estimate on the native Bessel norm. The three units
-of combined spare integer regularity in three dimensions guarantee that at
-every leaf of Leibniz' rule one factor is in physical L-infinity. -/
-private theorem schwartz_product_bound (k a b : ℕ) (ka : k≤a) (kb : k≤b) (ab : k+3≤a+b) :
-    ∃ C : ℝ, 0≤C ∧ ∀ (φ ψ : 𝓢(Space3,ℂ)), SN k (testProd φ ψ)≤C*SN a φ*SN b ψ := by
-  let e := EuclideanSpace.basisFun (Fin 3) ℝ
-  obtain ⟨L,G,l0,g0,frame⟩ := test_frame e
-  induction k generalizing a b with
-  | zero =>
-    have dim3 : Module.finrank ℝ Space3=3 := by simp []
-    have hi : 2≤a ∨ 2≤b := by omega
-    rcases hi with ha|hb
-    · apply mul_base_left
-      rw [dim3]
-      exact_mod_cast (show 3<2*a by omega)
-    · obtain ⟨C,hC,shared⟩ := mul_base_left (E:=Space3) (a:=b) (b:=a) (by rw [dim3]; exact_mod_cast (show 3<2*b by omega))
-      refine ⟨C,hC,fun φ ψ => ?_⟩
-      rw [testProd_swap]
-      exact (shared ψ φ).trans_eq (by dsimp only [SN,schNorm]; ring)
-  | succ k ih =>
-    cases a with
-    | zero => omega
-    | succ a =>
-      cases b with
-      | zero => omega
-      | succ b =>
-        obtain ⟨C,c0,t0⟩ := ih (a+1) (b+1) (by omega) (by omega) (by omega)
-        obtain ⟨D,d0,t1⟩ := ih a (b+1) (by omega) (by omega) (by omega)
-        obtain ⟨F,f0,t2⟩ := ih (a+1) b (by omega) (by omega) (by omega)
-        refine ⟨G*(C+3*(D*L+F*L)),by positivity,fun φ ψ => ?_⟩
-        let X := SN (a+1) φ
-        let Y := SN (b+1) ψ
-        have x0 : 0≤X := norm_nonneg _
-        have y0 : 0≤Y := norm_nonneg _
-        have deriv (i:Fin 3) :
-            SN k (∂_{e i} (testProd φ ψ)) ≤ (D*L+F*L)*X*Y := by
-          have d1 := (frame a φ).1 i
-          have d2 := (frame b ψ).1 i
-          have a1 := (t1 (∂_{e i} φ) ψ).trans
-            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left d1 d0) y0)
-          have a2 := (t2 φ (∂_{e i} ψ)).trans
-            (mul_le_mul_of_nonneg_left d2 (mul_nonneg f0 x0))
-          rw [testProd_der]
-          calc
-            _ ≤ SN k (testProd (∂_{e i} φ) ψ)+SN k (testProd φ (∂_{e i} ψ)) := by
-              unfold SN schNorm; rw [map_add]; exact norm_add_le _ _
-            _ ≤ _ := (add_le_add a1 a2).trans_eq (by dsimp only [X,Y,SN,schNorm]; ring)
-        have sum := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => deriv i)
-        simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at sum
-        exact ((frame k (testProd φ ψ)).2.trans
-          (mul_le_mul_of_nonneg_left (add_le_add (t0 φ ψ) sum) g0)).trans_eq (by dsimp only [X,Y,SN,schNorm];ring)
-
-/-- Bounded multiplication on physical native data. The dense-class identity
-specifies the extension uniquely, including nonsymmetric input Sobolev orders. -/
-private theorem native_product (k a b : ℕ) (ka : k≤a) (kb : k≤b) (ab : k+3≤a+b) :
-    ∃ L : H^{(a:ℝ)}(Space3) →L[ℂ] H^{(b:ℝ)}(Space3) →L[ℂ] H^{(k:ℝ)}(Space3),
-      ∀ (φ ψ : 𝓢(Space3,ℂ)), L (schH (a:ℝ) φ) (schH (b:ℝ) ψ) = schH (k:ℝ) (testProd φ ψ) := by
-  obtain ⟨C,c0,hC⟩ := schwartz_product_bound k a b ka kb ab
-  let ea := (schH (E:=Space3) (a:ℝ)).toLinearMap
-  let eb := (schH (E:=Space3) (b:ℝ)).toLinearMap
-  have da : DenseRange ea := (schwartz_dense_native (E:=Space3) (a:ℝ)).choose_spec.1
-  have db : DenseRange eb := (schwartz_dense_native (E:=Space3) (b:ℝ)).choose_spec.1
-  let P := fun (φ:𝓢(Space3,ℂ)) => (schH (k:ℝ)).toLinearMap.comp
-    (SchwartzMap.smulLeftCLM ℂ (φ:Space3→ℂ)).toLinearMap
-  have bound (φ ψ : 𝓢(Space3,ℂ)) : ‖P φ ψ‖≤(C*‖ea φ‖)*‖eb ψ‖ := hC φ ψ
-  let L := fun (φ:𝓢(Space3,ℂ)) => (P φ).extendOfNorm eb
-  have eL (φ ψ : 𝓢(Space3,ℂ)) : L φ (eb ψ)=schH (k:ℝ) (testProd φ ψ) :=
-    LinearMap.extendOfNorm_eq db ⟨_,bound φ⟩ ψ
-  have lbound (φ:𝓢(Space3,ℂ)) : ‖L φ‖≤C*‖ea φ‖ :=
-    LinearMap.opNorm_extendOfNorm_le db (mul_nonneg c0 (norm_nonneg _)) (bound φ)
-  have extD (K L' : H^{(b:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3))
-      (h:∀φ,K (eb φ)=L' (eb φ)) : K=L' := by
-    ext1 y
-    exact db.induction_on y (isClosed_eq K.continuous L'.continuous) h
-  let R : 𝓢(Space3,ℂ) →ₗ[ℂ] H^{(b:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3) := {
-    toFun := L
-    map_add' := fun φ ψ => extD _ _ (fun χ => by
-      rw [add_apply,eL,eL,eL,←map_add]
-      apply congrArg (schH (k:ℝ))
-      ext1 x
-      simp [testProd_val,add_mul])
-    map_smul' := fun c φ => extD _ _ (fun χ => by
-      change L (c • φ) (eb χ)=c • L φ (eb χ)
-      rw [eL,eL,←map_smul]
-      apply congrArg (schH (k:ℝ))
-      ext1 x
-      simp [testProd_val,mul_assoc]) }
-  refine ⟨R.extendOfNorm ea,fun φ ψ => ?_⟩
-  have e : R.extendOfNorm ea (ea φ) = R φ := LinearMap.extendOfNorm_eq da ⟨C,lbound⟩ φ
-  exact (congrArg (fun z : H^{(b:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3) => z (eb ψ)) e).trans (eL φ ψ)
-
-
-set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 500000 in
-/-- Mixed-order physical multiplication in dimension three. The actual distribution of
-the product is the L¹ product of the two physical L² representatives, even when one
-factor has no continuous representative. No dense test map occurs in the statement. -/
-theorem mixed_native_physical_product (k a b:ℕ) (ka:k≤a) (kb:k≤b) (ab:k+3≤a+b) :
-    ∃ (Ra:H^{(a:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
-      (Rb:H^{(b:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
-      (L:H^{(a:ℝ)}(Space3)→L[ℂ]H^{(b:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3)),
-      (∀u,(Ra u:𝓢'(Space3,ℂ))=u.toDistr) ∧ (∀v,(Rb v:𝓢'(Space3,ℂ))=v.toDistr) ∧
-      ∀u v,(L u v).toDistr=
-        (((ContinuousLinearMap.mul ℂ ℂ).holderL volume 2 2 1 (Ra u) (Rb v):
-          Lp ℂ 1 (volume:Measure Space3)):𝓢'(Space3,ℂ)) := by
-  obtain ⟨Ra,ha⟩:=physicalL2 (E:=Space3) (show (0:ℝ)≤a by positivity)
-  obtain ⟨Rb,hb⟩:=physicalL2 (E:=Space3) (show (0:ℝ)≤b by positivity)
-  obtain ⟨L,hl⟩:=native_product k a b ka kb ab
-  let A:=physicalDist (E:=Space3) (k:ℝ)
-  let T:=Lp.toTemperedDistributionCLM ℂ (volume:Measure Space3) 1
-  let B:=(ContinuousLinearMap.mul ℂ ℂ).holderL (volume:Measure Space3) 2 2 1
-  have ti : Function.Injective (Lp.toTemperedDistributionCLM ℂ (volume:Measure Space3) 2) :=
-    LinearMap.ker_eq_bot.mp Lp.ker_toTemperedDistributionCLM_eq_bot
-  have repr {r:ℝ} (R:H^{r}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
-      (h:∀u,(R u:𝓢'(Space3,ℂ))=u.toDistr) (φ:𝓢(Space3,ℂ)) :
-      R (schH r φ)=φ.toLp 2 volume := by
-    apply ti
-    exact (h _).trans ((schH_spec _ _).trans (Lp.toTemperedDistribution_toLp_eq _).symm)
-  have action (φ ψ:𝓢(Space3,ℂ)) : B (φ.toLp 2 volume) (ψ.toLp 2 volume)=(testProd φ ψ).toLp 1 volume := by
-    apply Lp.ext
-    filter_upwards [(ContinuousLinearMap.mul ℂ ℂ).coeFn_holder (r:=1) (φ.toLp 2 volume) (ψ.toLp 2 volume),
-      φ.coeFn_toLp 2 volume,ψ.coeFn_toLp 2 volume,(testProd φ ψ).coeFn_toLp 1 volume] with x h hx hy hz
-    change (B (φ.toLp 2 volume) (ψ.toLp 2 volume)) x=(φ.toLp 2 volume) x*(ψ.toLp 2 volume) x at h
-    rw [h,hx,hy,hz,testProd_val]
-  have test (φ ψ:𝓢(Space3,ℂ)) :
-      A (L (schH _ φ) (schH _ ψ))=T (B (Ra (schH _ φ)) (Rb (schH _ ψ))) := by
-    have q : B (Ra (schH _ φ)) (Rb (schH _ ψ))=B (φ.toLp 2 volume) (ψ.toLp 2 volume) :=
-      congrArg₂ (fun x y=>B x y) (repr Ra ha φ) (repr Rb hb ψ)
-    have val : (testProd φ ψ:𝓢'(Space3,ℂ))=T ((testProd φ ψ).toLp 1 volume) :=
-      (Lp.toTemperedDistribution_toLp_eq _).symm
-    exact (congrArg A (hl φ ψ)).trans ((physicalDist_apply _ _).trans ((schH_spec _ _).trans
-      (val.trans (congrArg T ((action φ ψ).symm.trans q.symm)))))
-  have da := (schwartz_dense_native (E:=Space3) (a:ℝ)).choose_spec.1
-  have db := (schwartz_dense_native (E:=Space3) (b:ℝ)).choose_spec.1
-  have one (φ:𝓢(Space3,ℂ)) (v:H^{(b:ℝ)}(Space3)) :
-      A (L (schH _ φ) v)=T (B (Ra (schH _ φ)) (Rb v)) :=
-    db.induction_on v (isClosed_eq (A.continuous.comp (L _).continuous)
-      (T.continuous.comp ((B _).continuous.comp Rb.continuous))) (test φ)
-  refine ⟨Ra,Rb,L,ha,hb,fun u v=>?_⟩
-  rw [←physicalDist_apply _ (L u v)]
-  exact da.induction_on u (isClosed_eq (A.continuous.comp (L.continuous.clm_apply continuous_const))
-    (T.continuous.comp ((B.continuous.comp Ra.continuous).clm_apply continuous_const))) (fun φ=>one φ v)
-
-/-- Pointwise Hᵏ multiplication and a faithful bounded continuous physical
-representative on ℝ³. In particular the product is not a product of abstractly
-chosen Bessel transforms. -/
-theorem supercritical_native_algebra (k:ℕ) (hk:3≤k) :
-    ∃ (U : H^{(k:ℝ)}(Space3)→L[ℂ](Space3→ᵇℂ))
-      (L : H^{(k:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3)),
-      (∀u, (boundedToEssSup (U u) : 𝓢'(Space3,ℂ))=u.toDistr) ∧ ∀u v,U (L u v)=U u*U v := by
-  have d : (Module.finrank ℝ Space3:ℝ)<2*(k:ℝ) := by
-    rw [show Module.finrank ℝ Space3=3 by simp []]
-    exact_mod_cast (show 3<2*k by omega)
-  obtain ⟨U,hU⟩ := supercritical_continuous_physical d
-  obtain ⟨L,hL⟩ := native_product k k k le_rfl le_rfl (by omega)
-  refine ⟨U,L,hU,?_⟩
-  let J := schH (E:=Space3) (k:ℝ)
-  have dense : DenseRange J := (schwartz_dense_native (E:=Space3) (k:ℝ)).choose_spec.1
-  have test (φ ψ : 𝓢(Space3,ℂ)) : U (L (J φ) (J ψ))=U (J φ)*U (J ψ) := by
-    rw [show L (J φ) (J ψ)=J (testProd φ ψ) from hL φ ψ]
-    ext1 x
-    change U (J (testProd φ ψ)) x=U (J φ) x*U (J ψ) x
-    rw [congrFun (schH_repr k U hU (testProd φ ψ)) x,congrFun (schH_repr k U hU φ) x,
-      congrFun (schH_repr k U hU ψ) x,testProd_val]
-  have one (φ : 𝓢(Space3,ℂ)) (v : H^{(k:ℝ)}(Space3)) : U (L (J φ) v)=U (J φ)*U v :=
-    dense.induction_on v (isClosed_eq (U.continuous.comp (L _).continuous)
-      (continuous_const.mul U.continuous)) (test φ)
-  intro u v
-  exact dense.induction_on u (isClosed_eq (U.continuous.comp (L.continuous.clm_apply continuous_const))
-    (U.continuous.mul continuous_const)) (fun φ => one φ v)
 
 private theorem realPost_sch_der (T:ℂ→L[ℝ]ℂ) (φ:𝓢(Space3,ℂ)) (e:Space3) :
     ∂_{e} (SchwartzMap.postcompCLM T φ)=SchwartzMap.postcompCLM T (∂_{e} φ) := by
@@ -570,10 +328,8 @@ private theorem sch_realPost_bound (T:ℂ→L[ℝ]ℂ) (k:ℕ) :
     exact ((frame k _).2.trans (mul_le_mul_of_nonneg_left (add_le_add lo su) b0)).trans_eq (by ring)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A real-linear operation on the real and imaginary components induces a bounded
-real-linear map on every native nonnegative integer Sobolev space. The output is specified
-by its action on the genuine spatial L² function. In particular one may project onto
-real data without presuming that arbitrary complex-linear Fourier operators preserve them. -/
+/-- A real-linear operation on the complex values acts boundedly on every nonnegative integer
+Sobolev space and agrees with its physical L² action. -/
 theorem integer_real_linear_action (k:ℕ) (T:ℂ→L[ℝ]ℂ) :
     ∃ (R:H^{(k:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3))
       (S:H^{(k:ℝ)}(Space3)→L[ℝ]H^{(k:ℝ)}(Space3)),
@@ -600,8 +356,7 @@ theorem integer_real_linear_action (k:ℕ) (T:ℂ→L[ℝ]ℂ) :
   change R (S (e φ))=T.compLpL 2 volume (R (e φ))
   rw [eq,rv,rv,realPost_sch_L2]
 
-/-- The chosen pair records the genuine physical L² injection and the value operation
-on one native Sobolev level, as furnished by the proved existence theorem above. -/
+/-- The native physical realization paired with the chosen bounded value operation. -/
 def integerAction (k:ℕ) (T:ℂ→L[ℝ]ℂ) :
     (H^{(k:ℝ)}(Space3)→L[ℂ]Lp ℂ 2 (volume:Measure Space3)) ×
       (H^{(k:ℝ)}(Space3)→L[ℝ]H^{(k:ℝ)}(Space3)) :=
@@ -626,8 +381,8 @@ private theorem integerAction_test (k:ℕ) (T:ℂ→L[ℝ]ℂ) (φ:𝓢(Space3,�
     (R (schH (k:ℝ) (SchwartzMap.postcompCLM T φ)):𝓢'(Space3,ℂ))
   rw [pj,pj,realPost_sch_L2]
 
-/-- Real-linear physical value operations commute with each genuine weak spatial
-derivative between consecutive integer-order Sobolev spaces. -/
+/-- Real-linear pointwise operations commute with the weak derivative between adjacent native
+orders. -/
 theorem integerAction_first_derivative (k:ℕ) (v:Space3) :
     ∃ D:H^{((k+1:ℕ):ℝ)}(Space3)→L[ℂ]H^{(k:ℝ)}(Space3),
       (∀u,(D u).toDistr=∂_{v} u.toDistr) ∧
@@ -650,35 +405,9 @@ theorem integerAction_first_derivative (k:ℕ) (v:Space3) :
   change D ((integerAction (k+1) T).2 (schH _ φ))=(integerAction k T).2 (D (schH _ φ))
   rw [integerAction_test,test,test,integerAction_test,realPost_sch_der]
 
-
-/-- The ordinary ordered spatial derivative of a Schwartz representative in a specified
-orthonormal frame. Its values are the corresponding Fréchet differential evaluations. -/
+/-- Ordered spatial derivative of a Schwartz test in the prescribed orthonormal frame. -/
 def frameTestDerivative {j:ℕ} (b:OrthonormalBasis (Fin 3) ℝ Space3)
     (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)) : 𝓢(Space3,ℂ) := ∂^{fun i=>b (a i)} φ
-
-theorem frameTestDerivative_apply {j:ℕ} (b:OrthonormalBasis (Fin 3) ℝ Space3)
-    (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)) (x:Space3) :
-    frameTestDerivative b a φ x=iteratedFDeriv ℝ j (φ:Space3→ℂ) x (fun i=>b (a i)) :=
-  SchwartzMap.iteratedLineDerivOp_eq_iteratedFDeriv
-
-private theorem orderedGraph_up (b:OrthonormalBasis (Fin 3) ℝ Space3) :
-    ∃A:ℝ,0≤A ∧ ∀ j l:ℕ,∀ (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)),
-        SN l (frameTestDerivative b a φ)≤A^j*SN (l+j) φ := by
-  obtain ⟨A,_,a0,_,fr⟩:=test_frame b
-  refine ⟨A,a0,?_⟩
-  intro j
-  induction j with
-  | zero => intro l a φ; simp [frameTestDerivative]
-  | succ j ih =>
-    intro l a φ
-    have h:frameTestDerivative b a φ=∂_{b (a 0)} (frameTestDerivative b (Fin.tail a) φ):=rfl
-    rw [h]
-    have v:=(fr l (frameTestDerivative b (Fin.tail a) φ)).1 (a 0)
-    have w:=ih (l+1) (Fin.tail a) φ
-    calc
-      _ ≤ A*SN (l+1) (frameTestDerivative b (Fin.tail a) φ) := v
-      _ ≤ A*(A^j*SN ((l+1)+j) φ) := mul_le_mul_of_nonneg_left w a0
-      _ = A^(j+1)*SN (l+(j+1)) φ := by rw [show l+1+j=l+(j+1) by omega,pow_succ];ring
 
 private theorem orderedGraph_down (b:OrthonormalBasis (Fin 3) ℝ Space3) (k:ℕ) :
     ∃A:ℝ,0≤A ∧ ∀ (φ:𝓢(Space3,ℂ)) (M:ℝ),0≤M→
@@ -707,34 +436,11 @@ private theorem orderedGraph_down (b:OrthonormalBasis (Fin 3) ℝ Space3) (k:ℕ
     simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at su
     exact ((fr k φ).2.trans (mul_le_mul_of_nonneg_left (add_le_add first su) b0)).trans_eq (by ring)
 
-/-- The native Sobolev norm of a physical Schwartz function is controlled by its
-finitely many ordinary L² jets. Conversely each such jet is bounded by that native
-norm, and jets at least two orders lower are pointwise bounded on the whole slice.
-The constants are independent of the Schwartz representative and its support. -/
-theorem native_schwartz_frame_estimates (b:OrthonormalBasis (Fin 3) ℝ Space3) (k:ℕ) :
+/-- The L² frame jets control the native norm of the dense Schwartz representative. -/
+theorem native_schwartz_frame_control (b:OrthonormalBasis (Fin 3) ℝ Space3) (k:ℕ) :
     ∃J:𝓢(Space3,ℂ)→L[ℂ]H^{(k:ℝ)}(Space3), DenseRange J ∧ (∀φ,(J φ).toDistr=φ) ∧
-      (∃C:ℝ,0≤C ∧ ∀ (φ:𝓢(Space3,ℂ)) (M:ℝ),0≤M→
-        (∀j≤k,∀a:Fin j→Fin 3,‖(frameTestDerivative b a φ).toLp 2 volume‖≤M)→‖J φ‖≤C*M) ∧
-      (∀j≤k,∃C:ℝ,0≤C ∧ ∀ (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)),
-        ‖(frameTestDerivative b a φ).toLp 2 volume‖≤C*‖J φ‖) ∧
-      ∀j,j+2≤k→∃C:ℝ,0≤C ∧ ∀ (a:Fin j→Fin 3) (φ:𝓢(Space3,ℂ)) (x:Space3),
-        ‖frameTestDerivative b a φ x‖≤C*‖J φ‖ := by
-  obtain ⟨A,a0,upper⟩:=orderedGraph_up b
-  refine ⟨schH k,(schwartz_dense_native (E:=Space3) _).choose_spec.1,schH_spec _,
-    orderedGraph_down b k,?_,?_⟩
-  · intro j hj
-    obtain ⟨C,c0,bc⟩:=order_bound (E:=Space3) hj
-    refine ⟨A^j*C,by positivity,fun α φ=>?_⟩
-    rw [←zero_norm]
-    have h:=upper j 0 α φ
-    rw [zero_add] at h
-    exact (h.trans (mul_le_mul_of_nonneg_left (bc _) (pow_nonneg a0 _))).trans_eq (by unfold SN schNorm;ring)
-  · intro j hj
-    obtain ⟨C,c0,bc⟩:=order_bound (E:=Space3) (show 2+j≤k by omega)
-    obtain ⟨D,d0,bd⟩:=schH_sup (E:=Space3) (a:=2) (by norm_num [])
-    refine ⟨D*(A^j*C),by positivity,fun α φ x=>?_⟩
-    have z:=(upper j 2 α φ).trans (mul_le_mul_of_nonneg_left (bc _) (pow_nonneg a0 _))
-    exact ((bd _ x).trans (mul_le_mul_of_nonneg_left z d0)).trans_eq (by unfold SN schNorm;ring)
-
+      ∃C:ℝ,0≤C ∧ ∀ (φ:𝓢(Space3,ℂ)) (M:ℝ),0≤M→
+          (∀j≤k,∀a:Fin j→Fin 3,‖(frameTestDerivative b a φ).toLp 2 volume‖≤M)→‖J φ‖≤C*M :=
+  ⟨schH k,(schwartz_dense_native (E:=Space3) _).choose_spec.1,schH_spec _,orderedGraph_down b k⟩
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.Sobolev
