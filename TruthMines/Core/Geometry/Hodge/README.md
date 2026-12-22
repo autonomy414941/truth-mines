@@ -367,3 +367,52 @@ projective lift and denominator; we do not assert independence of
 these choices or naturality in the algebra here. No bar-chain
 comparison, product comparison, scheme-level decomposition, or
 Hochschild contraction on Hodge cohomology is asserted.
+
+## Smooth affine cohomological Hochschild–Kostant–Rosenberg
+
+Import [`HKR/SmoothAffineCohomology.lean`](HKR/SmoothAffineCohomology.lean).
+For a smooth commutative `R`-algebra `A`, the coefficient `M` is an
+arbitrary `A`-module restricted along multiplication
+`A ⊗[R] A → A`. In every degree, `Hochschild.relativeCohomology` is
+Mathlib's derived-category `Ext` from the actual diagonal to this
+symmetric bimodule. The two comparison forms give
+$$
+  \operatorname{Ext}^n_{A\otimes_R A}(A,M)
+    \cong \operatorname{Hom}_A\bigl(\wedge_A^n\Omega_{A/R},M\bigr)
+    \cong \bigl(\wedge_A^n\Omega_{A/R}^{\vee}\bigr)\otimes_A M.
+$$
+`Hochschild.smoothCohomologicalHKRHomIso` is natural in the coefficient
+module. The comparison on actual Ext classes is specified by
+`Hochschild.smoothCohomologicalHKRHom_on_class`: the input represented
+by `ProjectiveResolution.extMk` on the localized Koszul resolution,
+then transported by the derived scalar adjunction, returns the given
+form-coordinate map.
+`Hochschild.smoothCohomologicalHKR` is the polyvector form, with
+explicit naturality. The determinant evaluation
+`smoothCohomologicalHKR_inverse_wedge` describes duality between the
+native exterior coordinates, and no factorial is inverted.
+With coefficient `A` itself, `Hochschild.smoothAffineHKRDerivations`
+gives the exterior power of Mathlib's relative derivation module.
+When restating the linear equivalences, enable the
+`ModuleCat.Algebra` scope for the restricted scalar action.
+
+The proof uses the same projective diagonal resolution as the homological
+comparison. Derived scalar adjunction localizes the enveloping Ext at
+the chosen open containing the entire diagonal. Ordinary scalar
+adjunction then sends the differentials on the localized Hom complex
+to the zero differentials of its reduction. Mathlib's native
+projective-resolution Ext classes compute the cohomology, and the
+determinant pairing on exterior powers is perfect by finite projectivity.
+No ground-module projectivity or characteristic restriction is imposed.
+
+For the field case with diagonal coefficients and its Koszul proof, see
+[D. Kaledin, Theorem 1.2](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf#page=6)
+and the Ext statement of [Hochschild–Kostant–Rosenberg (1962),
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf#page=14).
+For the general-base regularity of the smooth diagonal underlying the
+argument, see [Stacks, Lemma 31.23.8](https://stacks.math.columbia.edu/tag/067R).
+The comparison uses the chosen smooth diagonal data from the previous
+section. The standard comparison with bar cochain cohomology under
+ground-module projectivity is not asserted here for the general smooth
+case. Nor are choice independence, Yoneda product compatibility,
+global HKR, or a contraction action asserted.
