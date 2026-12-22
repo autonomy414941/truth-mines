@@ -26,6 +26,30 @@ variable {V H M X : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 def CausalDiamond.region (center : X) (c r : ℝ) : Set (ℝ × X) :=
   {z | ‖z.2 - center‖ + c * |z.1| < r}
 
+omit [NormedSpace ℝ X] [CompleteSpace X] in
+theorem CausalDiamond.isOpen_region (center : X) (c r : ℝ) : IsOpen (region center c r) :=
+  isOpen_lt (((continuous_snd.sub continuous_const).norm).add
+    (continuous_const.mul continuous_fst.abs)) continuous_const
+
+omit [NormedSpace ℝ X] [CompleteSpace X] in
+/-- Diamonds of positive slope form a neighborhood basis at the central time-zero point. -/
+theorem CausalDiamond.region_basis (center : X) (c : ℝ) (hc : 0 < c)
+    {U : Set (ℝ × X)} (hu : U ∈ 𝓝 (0,center)) :
+    ∃ r : ℝ, 0 < r ∧ region center c r ⊆ U := by
+  obtain ⟨ε,he,ball⟩ := Metric.mem_nhds_iff.1 hu
+  refine ⟨min ε (c * ε), lt_min he (mul_pos hc he),?_⟩
+  rintro ⟨t,y⟩ h
+  change ‖y - center‖ + c * |t| < min ε (c * ε) at h
+  have sp : ‖y - center‖ < ε :=
+    (le_add_of_nonneg_right (mul_nonneg hc.le (abs_nonneg t))).trans_lt
+      (h.trans_le (min_le_left _ _))
+  have tm : |t| < ε := (mul_lt_mul_iff_right₀ hc).1 <|
+    (le_add_of_nonneg_left (norm_nonneg _)).trans_lt (h.trans_le (min_le_right _ _))
+  apply ball
+  change dist (t,y) ((0:ℝ),center) < ε
+  rw [Prod.dist_eq,Real.dist_eq,sub_zero,dist_eq_norm,max_lt_iff]
+  exact ⟨tm,sp⟩
+
 /-- A diamond cut out by a chart of an actual time-oriented manifold is Cauchy
 when the chart bounds its native future timelike vectors. No assumption on
 endpoint behavior or crossings of the curves is necessary. -/

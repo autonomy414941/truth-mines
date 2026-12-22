@@ -1,0 +1,98 @@
+module
+
+public import TruthMines.Core.Geometry.Lorentzian.SpacelikeMarking
+public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+
+/-!
+# Normal product coordinates on an embedded spacelike hypersurface
+
+The product model may differ from the native model of the ambient manifold.
+The inverse differential on the whole local initial slice is computed explicitly,
+so that the signed normal covector and the chart time covector can be compared.
+-/
+@[expose] public section
+open Set Filter Bundle
+open scoped Topology Manifold ContDiff
+namespace TruthMines.Core.Geometry.Lorentzian
+noncomputable section
+set_option autoImplicit false
+variable {X V : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] [FiniteDimensional ℝ X]
+  [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
+  {S M : Type*} [TopologicalSpace S] [ChartedSpace X S] [IsManifold 𝓘(ℝ,X) ∞ S]
+  [TopologicalSpace M] [ChartedSpace V M] [IsManifold 𝓘(ℝ,V) ∞ M]
+  {G : LorentzianMetric 𝓘(ℝ,V) M}
+local notation "Iₛ" => 𝓘(ℝ,X)
+local notation "Iₘ" => 𝓘(ℝ,V)
+local notation "Iₚ" => 𝓘(ℝ,ℝ × X)
+
+/-- Product coordinates adapted to a genuine embedding with the complete inverse
+Jacobian on the initial slice: its spatial part is the true derivative of the
+marking, and its time direction is the chosen unit normal. -/
+structure SpacelikeMarking.NormalCoordinatesOn (m : SpacelikeMarking G X S)
+    (u : OpenPartialHomeomorph S X) (e : OpenPartialHomeomorph M (ℝ × X)) (D : Set X) : Prop where
+  spatial : IsOpen D
+  smooth : ContMDiffOn Iₘ Iₚ ∞ (e : M → ℝ × X) e.source
+  inverse : ContMDiffOn Iₚ Iₘ ∞ (e.symm : ℝ × X → M) e.target
+  slice : ∀ y ∈ D, y ∈ u.target ∧ (0,y) ∈ e.target ∧ e.symm (0,y) = m.map (u.symm y) ∧
+    ∀ v : ℝ × X, mfderiv Iₚ Iₘ e.symm (0,y) v =
+      mfderiv Iₛ Iₘ m.map (u.symm y) (mfderiv Iₛ Iₛ u.symm y v.2) + v.1 • m.normal (u.symm y)
+
+/-- Construct adapted coordinates from the genuine spacelike collar, without
+assuming Gaussian coordinates, a temporal function or a prescribed light speed. -/
+theorem SpacelikeMarking.exists_normalCoordinatesOn (m : SpacelikeMarking G X S)
+    (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
+    (u : OpenPartialHomeomorph S X) (hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S)
+    {p : S} (hp : p ∈ u.source) :
+    ∃ (e : OpenPartialHomeomorph M (ℝ × X)) (D : Set X), u p ∈ D ∧ m.NormalCoordinatesOn u e D := by
+  let c := chartAt V (m.map p)
+  have hc : c ∈ IsManifold.maximalAtlas Iₘ ∞ M := IsManifold.chart_mem_maximalAtlas _
+  have pc : m.map p ∈ c.source := mem_chart_source V (m.map p)
+  obtain ⟨W,k,oW,py,bounds,_,k0,_,_,sk,si,j⟩ := m.local_collar dim u c hu hc hp pc
+  let e := c.trans k.symm
+  let D := W ∩ (fun y : X => ((0:ℝ),y)) ⁻¹' k.source
+  refine ⟨e,D,⟨py,k0⟩,oW.inter (k.open_source.preimage (continuous_const.prodMk continuous_id)),?_,?_,?_⟩
+  · intro x hx
+    have hx1 : x ∈ c.source := hx.1
+    have hx2 : c x ∈ k.target := hx.2
+    exact (((si.contDiffAt (k.open_target.mem_nhds hx2)).contMDiffAt).comp x
+      (contMDiffAt_of_mem_maximalAtlas hc hx1)).contMDiffWithinAt
+  · intro z hz
+    have hz1 : z ∈ k.source := hz.1
+    have hz2 : k z ∈ c.target := hz.2
+    exact ((contMDiffAt_symm_of_mem_maximalAtlas hc hz2).comp z
+      (sk.contDiffAt (k.open_source.mem_nhds hz1)).contMDiffAt).contMDiffWithinAt
+  intro y hy
+  have uy : y ∈ u.target := (bounds y hy.1).1
+  have mc := (bounds y hy.1).2
+  have ky : k (0,y) = c (m.map (u.symm y)) := (j y hy.1).1
+  have cy : k (0,y) ∈ c.target := ky ▸ c.map_source mc
+  refine ⟨uy,⟨hy.2,cy⟩,?_,?_⟩
+  · change c.symm (k (0,y)) = _
+    rw [ky,c.left_inv mc]
+  intro v
+  let z := m.map (u.symm y)
+  let d := mvfderiv Iₘ c z
+  let b := mfderiv Iₛ Iₘ m.map (u.symm y) (mfderiv Iₛ Iₛ u.symm y v.2)
+  let n := m.normal (u.symm y)
+  have kk : mfderiv Iₚ Iₘ k (0,y) v = d b + v.1 • d n := by
+    rw [mfderiv_eq_fderiv]
+    change fderiv ℝ k (0,y) v = d b + v.1 • d n
+    rw [(j y hy.1).2]
+    change fderiv ℝ (m.parameter u c) y v.2 + v.1 • m.normalCoordinates u c y = _
+    rw [(m.coordinates_smooth u c hu hc uy mc).2.2]
+    rfl
+  have cc : c.MDifferentiable Iₘ Iₘ := mdifferentiable_chart (m.map p)
+  have cancel (w : TangentSpace Iₘ z) : mfderiv Iₘ Iₘ c.symm (c z) (d w) = w :=
+    (cc.mfderiv mc).left_inv w
+  have chain := mfderiv_comp_apply (g := (c.symm : V → M)) (f := (k : ℝ × X → V)) (0,y)
+    ((contMDiffAt_symm_of_mem_maximalAtlas hc cy).mdifferentiableAt (by simp))
+    ((sk.contDiffAt (k.open_source.mem_nhds hy.2)).differentiableAt (by simp)).mdifferentiableAt v
+  change mfderiv Iₚ Iₘ ((c.symm : V → M) ∘ (k : ℝ × X → V)) (0,y) v = b + v.1 • n
+  let back : V →L[ℝ] V := mfderiv Iₘ Iₘ c.symm (c z)
+  rw [chain,kk,ky]
+  change back (d b + v.1 • d n) = _
+  rw [map_add,map_smul]
+  exact congrArg₂ (· + ·) (cancel b) (congrArg (v.1 • ·) (cancel n))
+
+end
+end TruthMines.Core.Geometry.Lorentzian

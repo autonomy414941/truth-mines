@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
 public import TruthMines.Core.Geometry.Lorentzian.LocalIsometry
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 
 /-!
 # Cauchy surfaces under genuine time-oriented local isometries
@@ -31,13 +32,9 @@ def TimeOrientation.Preserves (T : TimeOrientation G) (S : TimeOrientation H')
 private theorem inverseTangent {e : OpenPartialHomeomorph M N} (h : G.IsLocalIsometry H' e)
     {y : N} (hy : y ∈ e.target) (w : TangentSpace L y) :
     mfderiv I L e (e.symm y) (mfderiv L I e.symm y w) = w := by
-  have df := (h.1.contMDiffAt (e.open_source.mem_nhds (e.map_target hy))).mdifferentiableAt (by simp)
-  have dg := (h.2.1.contMDiffAt (e.open_target.mem_nhds hy)).mdifferentiableAt (by simp)
-  have eq : (e : M → N) ∘ (e.symm : N → M) =ᶠ[𝓝 y] id :=
-    Filter.mem_of_superset (e.open_target.mem_nhds hy) fun z hz => e.right_inv hz
-  rw [← mfderiv_comp_apply (g := (e : M → N)) (f := (e.symm : N → M)) y df dg w,
-    eq.mfderiv_eq (I := L) (I' := L), mfderiv_id]
-  rfl
+  have hd : e.MDifferentiable I L :=
+    ⟨h.1.mdifferentiableOn (by simp),h.2.1.mdifferentiableOn (by simp)⟩
+  exact (hd.symm.mfderiv hy).left_inv w
 
 theorem LorentzianMetric.IsLocalIsometry.inverse {e : OpenPartialHomeomorph M N}
     (h : G.IsLocalIsometry H' e) : H'.IsLocalIsometry G e.symm := by

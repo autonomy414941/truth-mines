@@ -184,32 +184,26 @@ variable {X V : Type*} [TopologicalSpace X] [NormedAddCommGroup V]
 gives a uniform, correctly oriented speed bound on all nearby future vectors. Compactness concerns only the unit sphere of one finite-dimensional
 coordinate model, never the Cauchy surface or the spacetime. -/
 theorem cone_speed_near_future
-    (B : X → V →L[ℝ] V →L[ℝ] ℝ) (cont : Continuous B)
-    (T : X → V) (ct : Continuous T) (l : V →L[ℝ] ℝ) (p : X)
-    (pos : ∀ v : V, ‖v‖ = 1 → B p v v ≤ 0 → B p (T p) v ≤ 0 → 0 < l v) :
-    ∃ U ∈ 𝓝 p, ∃ c : ℝ, 0 < c ∧ ∀ q ∈ U, ∀ v : V, B q v v ≤ 0 → B q (T q) v ≤ 0 → ‖v‖ ≤ c * l v := by
+    (C : Set (X × V)) (closedCone : IsClosed C)
+    (scale : ∀ q v, (q,v) ∈ C → ∀ a : ℝ, 0 < a → (q,a • v) ∈ C)
+    (l : V →L[ℝ] ℝ) (p : X) (pos : ∀ v : V, ‖v‖ = 1 → (p,v) ∈ C → 0 < l v) :
+    ∃ U ∈ 𝓝 p, ∃ c : ℝ, 0 < c ∧ ∀ q ∈ U, ∀ v : V, (q,v) ∈ C → ‖v‖ ≤ c * l v := by
   classical
   let K : Set V := Metric.sphere 0 1
   let _ : CompactSpace K := isCompact_iff_compactSpace.1 (isCompact_sphere 0 1)
-  let bad : Set ((X × ℝ) × K) := {z | B z.1.1 (z.2 : V) (z.2 : V) ≤ 0 ∧ B z.1.1 (T z.1.1) (z.2 : V) ≤ 0 ∧ l (z.2 : V) ≤ z.1.2}
+  let bad : Set ((X × ℝ) × K) := {z | (z.1.1,(z.2 : V)) ∈ C ∧ l (z.2 : V) ≤ z.1.2}
   have hvcont : Continuous (fun z : (X × ℝ) × K => (z.2 : V)) :=
     continuous_subtype_val.comp continuous_snd
-  have hB : Continuous (fun z : (X × ℝ) × K => B z.1.1) :=
-    cont.comp (continuous_fst.comp continuous_fst)
-  have hcB : Continuous (fun z : (X × ℝ) × K => B z.1.1 (z.2 : V) (z.2 : V)) :=
-    (hB.clm_apply hvcont).clm_apply hvcont
-  have hcT : Continuous (fun z : (X × ℝ) × K => B z.1.1 (T z.1.1) (z.2 : V)) :=
-    (hB.clm_apply (ct.comp (continuous_fst.comp continuous_fst))).clm_apply hvcont
-  have hcl : Continuous (fun z : (X × ℝ) × K => l (z.2 : V)) := l.continuous.comp hvcont
-  have closed : IsClosed bad := (isClosed_le hcB continuous_const).inter
-    ((isClosed_le hcT continuous_const).inter (isClosed_le hcl (continuous_snd.comp continuous_fst)))
+  have closed : IsClosed bad :=
+    (closedCone.preimage ((continuous_fst.comp continuous_fst).prodMk hvcont)).inter
+      (isClosed_le (l.continuous.comp hvcont) (continuous_snd.comp continuous_fst))
   have project : IsClosed (Prod.fst '' bad) := isClosedMap_fst_of_compactSpace _ closed
   have good : (p, (0 : ℝ)) ∉ Prod.fst '' bad := by
     rintro ⟨⟨⟨x, δ⟩, w⟩, hw, eq⟩
     obtain rfl : x = p := congrArg Prod.fst eq
     obtain rfl : δ = 0 := congrArg Prod.snd eq
     have nw : ‖(w : V)‖ = 1 := by simp [K]
-    exact (pos _ nw hw.1 hw.2.1).not_ge hw.2.2
+    exact (pos _ nw hw.1).not_ge hw.2
   obtain ⟨U, hU, Z, hT, product⟩ := mem_nhds_prod_iff.mp (project.isOpen_compl.mem_nhds good)
   obtain ⟨r, hr, ball⟩ := Metric.mem_nhds_iff.1 hT
   let δ := r / 2
@@ -217,7 +211,7 @@ theorem cone_speed_near_future
   have dr : δ < r := by dsimp [δ]; linarith
   have dT : δ ∈ Z := ball (by simpa [Metric.mem_ball, Real.dist_eq, abs_of_pos dp] using dr)
   refine ⟨U, hU, δ⁻¹, inv_pos.2 dp, ?_⟩
-  intro q hq v hv hfuture
+  intro q hq v hv
   by_cases zero : v = 0
   · simp [zero]
   have nv : 0 < ‖v‖ := norm_pos_iff.2 zero
@@ -225,17 +219,11 @@ theorem cone_speed_near_future
   have ap : 0 < a := inv_pos.2 nv
   have normOne : ‖a • v‖ = 1 := by simp [a, norm_smul, nv.ne']
   let w : K := ⟨a • v, by simpa [K, Metric.mem_sphere, dist_zero_right] using normOne⟩
-  have bw : B q (w : V) (w : V) ≤ 0 := by
-    change B q (a • v) (a • v) ≤ 0
-    simpa only [map_smul, smul_apply, smul_eq_mul] using
-      (mul_nonpos_of_nonneg_of_nonpos ap.le (mul_nonpos_of_nonneg_of_nonpos ap.le hv))
-  have ft : B q (T q) (w : V) ≤ 0 := by
-    change B q (T q) (a • v) ≤ 0
-    simpa only [map_smul, smul_eq_mul] using mul_nonpos_of_nonneg_of_nonpos ap.le hfuture
+  have bw : (q,(w : V)) ∈ C := scale q v hv a ap
   have sep : δ < l (w : V) := by
     by_contra! contra
     exact product (show (q, δ) ∈ U ×ˢ Z from ⟨hq, dT⟩)
-      ⟨((q, δ), w), (show ((q, δ), w) ∈ bad from ⟨bw,ft,contra⟩), rfl⟩
+      ⟨((q, δ), w), (show ((q, δ), w) ∈ bad from ⟨bw,contra⟩), rfl⟩
   have sep' : δ < ‖v‖⁻¹ * l v := by
     simpa only [w, map_smul, smul_eq_mul, a] using sep
   have mul : δ * ‖v‖ ≤ l v := by
