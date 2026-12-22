@@ -72,6 +72,12 @@ theorem finrank_eq [Nontrivial R] : Module.finrank R (W k R) = k := by
   show Module.finrank R (Fin k → R) = k
   simp
 
+theorem sum_apply {ι : Type*} (s : Finset ι) (f : ι → W k R) (ρ : Fin k) :
+    (∑ i ∈ s, f i) ρ = ∑ i ∈ s, f i ρ := by
+  induction s using Finset.cons_induction_on with
+  | empty => rw [Finset.sum_empty, Finset.sum_empty, zero_apply]
+  | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, add_apply, ih]
+
 /-- Standard basis vector. -/
 def e (i : Fin k) : W k R := (Pi.single i (1 : R) : Fin k → R)
 

@@ -1,4 +1,4 @@
-import TruthMines.IdentityFreeDimension.Main
+import TruthMines.IdentityFreeDimension.UpperBound
 import Mathlib.Algebra.Algebra.Unitization
 import Mathlib.LinearAlgebra.Dimension.Constructions
 
