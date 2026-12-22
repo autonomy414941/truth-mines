@@ -209,6 +209,13 @@ theorem nrRealPlaces_cyclicCubicField (p : ℕ) [hp : Fact p.Prime] (hp3 : p % 3
   rw [← NumberField.IsTotallyReal.finrank (CyclicCubicField p),
     finrank_cyclicCubicField p hp3]
 
+theorem card_infinitePlace_cyclicCubicField (p : ℕ) [hp : Fact p.Prime] (hp3 : p % 3 = 1) :
+    letI : NeZero p := ⟨hp.out.ne_zero⟩
+    Fintype.card (NumberField.InfinitePlace (CyclicCubicField p)) = 3 := by
+  have : NeZero p := ⟨hp.out.ne_zero⟩
+  rw [NumberField.InfinitePlace.card_eq_nrRealPlaces_add_nrComplexPlaces,
+    nrRealPlaces_cyclicCubicField p hp3, nrComplexPlaces_cyclicCubicField p hp3]
+
 end GaloisAndTotallyReal
 
 /-! ## Section 2: Gauss-Period Normal Integral Basis `(η₀, η₁, η₂)` and `discr = p²` -/

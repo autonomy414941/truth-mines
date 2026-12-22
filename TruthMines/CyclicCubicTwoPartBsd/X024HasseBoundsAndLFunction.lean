@@ -4464,10 +4464,6 @@ theorem ratLFunction_isMultiplicative (W : WeierstrassCurve ℚ) :
   exact (Rat.HeightOneSpectrum.primesEquiv v).2.isPrimePow
 
 @[simp]
-theorem ratLFunction_zero (W : WeierstrassCurve ℚ) : W.LFunction 0 = 0 :=
-  W.LFunction.map_zero
-
-@[simp]
 theorem ratLFunction_one (W : WeierstrassCurve ℚ) : W.LFunction 1 = 1 :=
   (ratLFunction_isMultiplicative W).1
 

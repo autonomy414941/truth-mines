@@ -1691,12 +1691,6 @@ private instance {K : Type} [Field K] [NumberField K] (v : HeightOneSpectrum (�
     CharZero (v.adicCompletion K) :=
   charZero_of_injective_algebraMap (RingHom.injective (algebraMap K (v.adicCompletion K)))
 
-private theorem adic_val_eq_valuation
-    {K : Type} [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K)) (x : K) :
-    (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰) (algebraMap K (v.adicCompletion K) x) =
-      v.valuation K x :=
-  v.valuedAdicCompletion_eq_valuation' x
-
 private theorem adic_val_natCast_eq
     {K : Type} [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K)) (n : ℕ) :
     (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰) (n : v.adicCompletion K) =

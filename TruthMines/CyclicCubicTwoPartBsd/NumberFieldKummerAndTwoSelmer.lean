@@ -996,61 +996,6 @@ theorem mem_range_torsionInclCohomology_iff.{u} {G V V_m : Type u}
     change ρ g y - y = -(ι_rep.hom (fn g)) + c.1 g
     rw [hfn g]; abel
 
-theorem abstractKummerHom_res.{u} {G H V V_m : Type u}
-    [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
-    [AddCommGroup V] [TopologicalSpace V] [DiscreteTopology V] [IsTopologicalAddGroup V]
-    [AddCommGroup V_m] [TopologicalSpace V_m] [DiscreteTopology V_m] [IsTopologicalAddGroup V_m]
-    {ρ : ContRepresentation ℤ G V} {ρ_m : ContRepresentation ℤ G V_m}
-    (hρ : HasOpenStabilizers ρ) (hρ_m : HasOpenStabilizers ρ_m)
-    (ι_rep : TopRep.of ρ_m ⟶ TopRep.of ρ)
-    (hι_inj : Function.Injective ι_rep.hom)
-    {m : ℕ} (hι_range : ∀ v : V, (∃ t : V_m, ι_rep.hom t = v) ↔ m • v = 0)
-    (hdiv : Function.Surjective fun v : V ↦ m • v)
-    (φ : H →ₜ* G) (x : ρ.invariants) :
-    let ρ_H := (TopRep.res φ.toMonoidHom (TopRep.of ρ)).ρ
-    let ρ_mH := (TopRep.res φ.toMonoidHom (TopRep.of ρ_m)).ρ
-    let ι_H : TopRep.of ρ_mH ⟶ TopRep.of ρ_H :=
-      (TopRep.resFunctor φ.toMonoidHom).map ι_rep
-    let x_H : ρ_H.invariants := ⟨x.1, fun h ↦ x.2 (φ h)⟩
-    (ContinuousCohomology.map φ (𝟙 (TopRep.res φ.toMonoidHom (TopRep.of ρ_m))) 1).hom
-        (abstractKummerHom hρ hρ_m ι_rep hι_inj hι_range hdiv x) =
-      abstractKummerHom (hasOpenStabilizers_of_res hρ φ) (hasOpenStabilizers_of_res hρ_m φ)
-        ι_H hι_inj hι_range hdiv x_H := by
-  intro ρ_H ρ_mH ι_H x_H
-  let hρ_H := hasOpenStabilizers_of_res hρ φ
-  let hρ_mH := hasOpenStabilizers_of_res hρ_m φ
-  let y := Classical.choose (hdiv x.1)
-  have hy : m • y = x.1 := Classical.choose_spec (hdiv x.1)
-  have hy_H : m • y = x_H.1 := hy
-  apply (continuousCohomologyOneEquiv hρ_mH).injective
-  have hnat := continuousCohomologyOneEquiv_map hρ_m hρ_mH φ
-    (𝟙 (TopRep.res φ.toMonoidHom (TopRep.of ρ_m)))
-    (abstractKummerHom hρ hρ_m ι_rep hι_inj hι_range hdiv x)
-  change continuousCohomologyOneEquiv hρ_mH
-      ((ContinuousCohomology.map φ (𝟙 (TopRep.res φ.toMonoidHom (TopRep.of ρ_m))) 1).hom _) = _
-  rw [hnat, abstractKummerHom_apply_of_nsmul hρ hρ_m ι_rep hι_inj hι_range hdiv x hy,
-    abstractKummerHom_apply_of_nsmul hρ_H hρ_mH ι_H hι_inj hι_range hdiv x_H hy_H]
-  refine congrArg QuotientAddGroup.mk ?_
-  apply Subtype.ext; ext h
-  apply hι_inj
-  have hlhs :
-      ι_rep.hom
-        ((mapContinuousOneCocycleHom φ (𝟙 (TopRep.res φ.toMonoidHom (TopRep.of ρ_m)))
-          (abstractKummerCocycleOfDiv hρ ι_rep hι_inj hι_range y
-            (nsmul_orbit_sub_eq_zero_of_invariant x hy))).1 h) =
-      ρ (φ h) y - y :=
-    abstractKummerCocycleOfDiv_spec hρ ι_rep hι_inj hι_range y
-      (nsmul_orbit_sub_eq_zero_of_invariant x hy) (φ h)
-  have hrhs :
-      ι_rep.hom
-        ((abstractKummerCocycleOfDiv hρ_H ι_H hι_inj hι_range y
-          (nsmul_orbit_sub_eq_zero_of_invariant x_H hy_H)).1 h) =
-      ρ (φ h) y - y :=
-    abstractKummerCocycleOfDiv_spec hρ_H ι_H hι_inj hι_range y
-      (nsmul_orbit_sub_eq_zero_of_invariant x_H hy_H) h
-  exact hlhs.trans hrhs.symm
-
 theorem isOpen_galois_fix_singleton {F : Type*} [Field F] (x : AlgebraicClosure F) :
     IsOpen {σ : Field.absoluteGaloisGroup F | σ.toAlgHom x = x} := by
   let S : Subgroup Gal(AlgebraicClosure F / F) :=
@@ -1151,10 +1096,6 @@ instance instSubFieldSquareClass (F : Type*) [Field F] : Sub (FieldSquareClass F
     (0 : FieldSquareClass F).toQuot = 1 := rfl
 @[simp] theorem FieldSquareClass.toQuot_add {F : Type*} [Field F] (x y : FieldSquareClass F) :
     (x + y).toQuot = x.toQuot * y.toQuot := rfl
-@[simp] theorem FieldSquareClass.toQuot_neg {F : Type*} [Field F] (x : FieldSquareClass F) :
-    (-x).toQuot = x.toQuot⁻¹ := rfl
-@[simp] theorem FieldSquareClass.toQuot_sub {F : Type*} [Field F] (x y : FieldSquareClass F) :
-    (x - y).toQuot = x.toQuot / y.toQuot := rfl
 
 instance instAddCommGroupFieldSquareClass (F : Type*) [Field F] :
     AddCommGroup (FieldSquareClass F) where

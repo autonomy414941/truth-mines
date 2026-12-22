@@ -69,8 +69,9 @@ prime-conductor totally real cyclic cubic number fields `CyclicCubicField p ⊂ 
    `S_p = {q | q.Prime ∧ q ≠ p ∧ q % 24 = 5 ∧ IsInertPrimeInNumberField K_p q}`, together with
    complete hypothesis-free `NumberFieldStrongBsdAtPrimeFor · 2` on the finite explicit family of
    `3` untwisted base curves (`p ∈ {7, 13, 19}`, where `[K_p : ℚ] = 3`, `h(K_p) = 1`, `2, 3` inert,
-   `(N_7, N_{13}, N_{19}) = (1, 1, 9)`) and the `9` inert twisted pairs `(p, q)` with
-   `p ∈ {7, 13, 19}` and `q ∈ S_p ∩ {5, 29, 53, 101}` (`M_q ∈ {1, 9} > 0`, `12` curves in total).
+   `(N_7, N_{13}, N_{19}) = (1, 1, 9)`) and all `9` explicit inert twisted pairs
+   `(p, q) ∈ {(7, 5), (7, 53), (7, 101), (13, 29), (13, 101), (19, 5), (19, 29), (19, 53), (19, 101)}`
+   (`M_q ∈ {1, 9} > 0`, `12` curves in total).
 -/
 
 @[expose] public section
@@ -416,10 +417,13 @@ Over `K_7, K_{13}, K_{19}`)**:
    `Module.finrank ℚ (CyclicCubicField p) = 3`, `2` and `3` inert in `CyclicCubicField p`,
    `NumberField.classNumber (CyclicCubicField p) = 1`, and `¬ (2 ∣ x024CyclicCubicFactor p _)`,
    giving completely hypothesis-free `NumberFieldWeakBsdFor` and `NumberFieldStrongBsdAtPrimeFor · 2`
-   for `x024Curve.baseChange (CyclicCubicField p)`, infinitude of `S_p`, and completely
-   hypothesis-free `NumberFieldWeakBsdFor` and `NumberFieldStrongBsdAtPrimeFor · 2` for
-   `(x024Twist q).baseChange (CyclicCubicField p)` for every `q ∈ ({5, 29, 53, 101} : Set ℕ)`
-   inert in `CyclicCubicField p`. -/
+   for the `3` untwisted base curves `x024Curve.baseChange (CyclicCubicField p)` and infinitude of
+   `S_p`, and every `(p, q)` in the explicit `9`-pair set
+   `{(7, 5), (7, 53), (7, 101), (13, 29), (13, 101), (19, 5), (19, 29), (19, 53), (19, 101)}`
+   unconditionally satisfies `IsInertPrimeInNumberField (CyclicCubicField p) q`,
+   `NumberFieldWeakBsdFor ((x024Twist q).baseChange (CyclicCubicField p))`, and
+   `NumberFieldStrongBsdAtPrimeFor ((x024Twist q).baseChange (CyclicCubicField p)) 2` (`12`
+   completely hypothesis-free curves in total). -/
 theorem infinite_nonIsomorphic_nonCm_bsd_over_cyclicCubic :
     (∀ (p : ℕ) [hp : Fact p.Prime] (hp3 : p % 3 = 1),
       letI : NeZero p := ⟨hp.out.ne_zero⟩
@@ -461,30 +465,38 @@ theorem infinite_nonIsomorphic_nonCm_bsd_over_cyclicCubic :
         NumberFieldWeakBsdFor (x024Curve.baseChange (CyclicCubicField p)) ∧
         NumberFieldStrongBsdAtPrimeFor (x024Curve.baseChange (CyclicCubicField p)) 2 ∧
         {q : ℕ | q.Prime ∧ q ≠ p ∧ q % 24 = 5 ∧
-          IsInertPrimeInNumberField (CyclicCubicField p) q}.Infinite ∧
-        (∀ q ∈ ({5, 29, 53, 101} : Set ℕ),
-          IsInertPrimeInNumberField (CyclicCubicField p) q →
-          ∃ hq : Fact q.Prime,
-            letI : NeZero q := ⟨hq.out.ne_zero⟩
-            NumberFieldWeakBsdFor ((x024Twist q).baseChange (CyclicCubicField p)) ∧
-            NumberFieldStrongBsdAtPrimeFor ((x024Twist q).baseChange (CyclicCubicField p)) 2)) := by
-  refine ⟨?_, ?_⟩
-  · intro p hp hp3 h2 h3 hh hN_odd
-    let _ : NeZero p := ⟨hp.out.ne_zero⟩
-    have hmain3 :=
-      (cyclicCubic_twoDescent_classNumber_equiv_and_twoPartStrongBsd p hp3 h2 h3).2 hh hN_odd
-    refine ⟨infinite_inert_primes_mod24_eq_five p hp3, ?_, ?_⟩
-    · intro q hqS
-      let _ : Fact q.Prime := ⟨hqS.1⟩
-      let _ : NeZero q := ⟨hqS.1.ne_zero⟩
-      exact ⟨x024Twist_j_not_integral_cyclicCubic p hp3 q,
-        hmain3.2 q hqS.2.1 hqS.2.2.1 hqS.2.2.2⟩
-    · intro q₁ hq₁S q₂ hq₂S hne
-      let _ : Fact q₁.Prime := ⟨hq₁S.1⟩
-      let _ : Fact q₂.Prime := ⟨hq₂S.1⟩
-      exact x024Twist_not_isomorphic_cyclicCubic p q₁ q₂ hp3
-        hq₁S.2.1 hq₂S.2.1 hq₁S.2.2.1 hq₂S.2.2.1 hne
-  · intro p hp_mem
+          IsInertPrimeInNumberField (CyclicCubicField p) q}.Infinite) ∧
+    (∀ pq ∈ ({(7, 5), (7, 53), (7, 101), (13, 29), (13, 101),
+        (19, 5), (19, 29), (19, 53), (19, 101)} : Set (ℕ × ℕ)),
+      ∃ (hp : Fact pq.1.Prime) (hq : Fact pq.2.Prime),
+        letI : NeZero pq.1 := ⟨hp.out.ne_zero⟩
+        letI : NeZero pq.2 := ⟨hq.out.ne_zero⟩
+        pq.1 % 3 = 1 ∧
+        pq.2 ≠ pq.1 ∧
+        pq.2 % 24 = 5 ∧
+        IsInertPrimeInNumberField (CyclicCubicField pq.1) pq.2 ∧
+        NumberFieldWeakBsdFor ((x024Twist pq.2).baseChange (CyclicCubicField pq.1)) ∧
+        NumberFieldStrongBsdAtPrimeFor ((x024Twist pq.2).baseChange (CyclicCubicField pq.1)) 2) := by
+  have hbase :
+      ∀ p ∈ ({7, 13, 19} : Set ℕ),
+        ∃ (hp : Fact p.Prime) (hp3 : p % 3 = 1),
+          letI : NeZero p := ⟨hp.out.ne_zero⟩
+          Module.finrank ℚ (CyclicCubicField p) = 3 ∧
+          IsInertPrimeInNumberField (CyclicCubicField p) 2 ∧
+          IsInertPrimeInNumberField (CyclicCubicField p) 3 ∧
+          NumberField.classNumber (CyclicCubicField p) = 1 ∧
+          ¬ (2 ∣ x024CyclicCubicFactor p hp3) ∧
+          NumberFieldWeakBsdFor (x024Curve.baseChange (CyclicCubicField p)) ∧
+          NumberFieldStrongBsdAtPrimeFor (x024Curve.baseChange (CyclicCubicField p)) 2 ∧
+          {q : ℕ | q.Prime ∧ q ≠ p ∧ q % 24 = 5 ∧
+            IsInertPrimeInNumberField (CyclicCubicField p) q}.Infinite ∧
+          (∀ q ∈ ({5, 29, 53, 101} : Set ℕ),
+            IsInertPrimeInNumberField (CyclicCubicField p) q →
+            ∃ hq : Fact q.Prime,
+              letI : NeZero q := ⟨hq.out.ne_zero⟩
+              NumberFieldWeakBsdFor ((x024Twist q).baseChange (CyclicCubicField p)) ∧
+              NumberFieldStrongBsdAtPrimeFor ((x024Twist q).baseChange (CyclicCubicField p)) 2) := by
+    intro p hp_mem
     obtain ⟨hp, hp3, hdeg, h2, h3, hh1⟩ := cyclicCubicField_seven_thirteen_nineteen p hp_mem
     let _ : Fact p.Prime := hp
     let _ : NeZero p := ⟨hp.out.ne_zero⟩
@@ -522,6 +534,56 @@ theorem infinite_nonIsomorphic_nonCm_bsd_over_cyclicCubic :
     · have hqp : (101 : ℕ) ≠ p := by rcases hp_mem with rfl | rfl | rfl <;> decide
       have hq_bsd := hbsd.2 101 hqp (by decide) hq_in
       exact ⟨⟨by decide⟩, hq_bsd.2.2.2.1, hq_bsd.2.2.2.2.2 (by rw [hM_exp.2.2.2]; norm_num)⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro p hp hp3 h2 h3 hh hN_odd
+    let _ : NeZero p := ⟨hp.out.ne_zero⟩
+    have hmain3 :=
+      (cyclicCubic_twoDescent_classNumber_equiv_and_twoPartStrongBsd p hp3 h2 h3).2 hh hN_odd
+    refine ⟨infinite_inert_primes_mod24_eq_five p hp3, ?_, ?_⟩
+    · intro q hqS
+      let _ : Fact q.Prime := ⟨hqS.1⟩
+      let _ : NeZero q := ⟨hqS.1.ne_zero⟩
+      exact ⟨x024Twist_j_not_integral_cyclicCubic p hp3 q,
+        hmain3.2 q hqS.2.1 hqS.2.2.1 hqS.2.2.2⟩
+    · intro q₁ hq₁S q₂ hq₂S hne
+      let _ : Fact q₁.Prime := ⟨hq₁S.1⟩
+      let _ : Fact q₂.Prime := ⟨hq₂S.1⟩
+      exact x024Twist_not_isomorphic_cyclicCubic p q₁ q₂ hp3
+        hq₁S.2.1 hq₂S.2.1 hq₁S.2.2.1 hq₂S.2.2.1 hne
+  · intro p hp_mem
+    obtain ⟨hp, hp3, hdeg, h2, h3, hh1, hN_odd, hw, hs, hinf, _⟩ := hbase p hp_mem
+    exact ⟨hp, hp3, hdeg, h2, h3, hh1, hN_odd, hw, hs, hinf⟩
+  · have hpair : ∀ (p q : ℕ), p ∈ ({7, 13, 19} : Set ℕ) → q ∈ ({5, 29, 53, 101} : Set ℕ) →
+        (hp : Fact p.Prime) → (hq : Fact q.Prime) → (hp3 : p % 3 = 1) →
+        (hqp : q ≠ p) → q % 24 = 5 → (q : ZMod p) ^ ((p - 1) / 3) ≠ 1 →
+        ∃ (hp' : Fact p.Prime) (hq' : Fact q.Prime),
+          letI : NeZero p := ⟨hp'.out.ne_zero⟩
+          letI : NeZero q := ⟨hq'.out.ne_zero⟩
+          p % 3 = 1 ∧ q ≠ p ∧ q % 24 = 5 ∧
+          IsInertPrimeInNumberField (CyclicCubicField p) q ∧
+          NumberFieldWeakBsdFor ((x024Twist q).baseChange (CyclicCubicField p)) ∧
+          NumberFieldStrongBsdAtPrimeFor ((x024Twist q).baseChange (CyclicCubicField p)) 2 := by
+      intro p q hp_mem hq_mem hp hq hp3 hqp hq24 hpow
+      let _ : Fact p.Prime := hp
+      let _ : Fact q.Prime := hq
+      let _ : NeZero p := ⟨hp.out.ne_zero⟩
+      let _ : NeZero q := ⟨hq.out.ne_zero⟩
+      have hin : IsInertPrimeInNumberField (CyclicCubicField p) q :=
+        (isInertPrimeInNumberField_cyclicCubic_iff p hp3 hqp).mpr ⟨hq.out, hpow⟩
+      obtain ⟨_, _, _, _, _, _, _, _, _, _, htw⟩ := hbase p hp_mem
+      obtain ⟨_, hweak, hstrong⟩ := htw q hq_mem hin
+      exact ⟨hp, hq, hp3, hqp, hq24, hin, hweak, hstrong⟩
+    intro pq hpq
+    rcases hpq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact hpair 7 5 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 7 53 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 7 101 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 13 29 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 13 101 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 19 5 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 19 29 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 19 53 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
+    · exact hpair 19 101 (by simp) (by simp) ⟨by decide⟩ ⟨by decide⟩ (by decide) (by decide) (by decide) (by decide)
 
 end TruthMines.CyclicCubicTwoPartBsd
 

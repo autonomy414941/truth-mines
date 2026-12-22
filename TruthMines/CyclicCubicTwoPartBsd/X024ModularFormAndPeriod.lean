@@ -25,7 +25,8 @@ Establishes (`0 sorry`):
    and the Fricke involution eigenrelation predicate (`IsFrickeEigenAlongImagAxis`).
 2. Construction of `x024CuspForm : CuspForm (gamma0GL 24) 2`
    (`f₂₄(z) = (1 / 4)(θ(2z)² θ(12z)² - θ(4z)² θ(6z)²) = η(2z) η(4z) η(6z) η(12z)`),
-   `(qExpansion 1 x024CuspForm).coeff n = (x024An n : ℂ)`, and Fricke eigenvalue `w = +1`.
+   `(qExpansion 1 x024CuspForm).coeff n = (x024An n : ℂ)`, and Fricke eigenvalue `ε₂₄ = -1`
+   (analytic root number `w(X₀(24)) = -ε₂₄ = +1`, i.e. `f₂₄(i / (24 t)) = +24 t² f₂₄(i t)`).
 3. General-level `Γ₀(24)` Sturm bound, weight-`12` Serre-derivative Wronskian identity, and
    formal power-series Cartier–Frobenius mod-`p` congruence proving `x024Curve.LFunction n = x024An n`
    unconditionally for every `n : ℕ` (and `(x024Twist q).LFunction n = legendreSym q n * x024An n`

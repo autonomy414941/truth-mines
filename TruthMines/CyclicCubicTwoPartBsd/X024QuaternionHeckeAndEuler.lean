@@ -885,11 +885,6 @@ instance : Mul QuatMax := ⟨mul⟩
 @[simp] theorem neg_y1 (z : QuatMax) : (-z).y1 = -z.y1 := rfl
 @[simp] theorem neg_y2 (z : QuatMax) : (-z).y2 = -z.y2 := rfl
 
-@[simp] theorem sub_x1 (z w : QuatMax) : (z - w).x1 = z.x1 - w.x1 := by change z.x1 + -w.x1 = z.x1 - w.x1; ring
-@[simp] theorem sub_x2 (z w : QuatMax) : (z - w).x2 = z.x2 - w.x2 := by change z.x2 + -w.x2 = z.x2 - w.x2; ring
-@[simp] theorem sub_y1 (z w : QuatMax) : (z - w).y1 = z.y1 - w.y1 := by change z.y1 + -w.y1 = z.y1 - w.y1; ring
-@[simp] theorem sub_y2 (z w : QuatMax) : (z - w).y2 = z.y2 - w.y2 := by change z.y2 + -w.y2 = z.y2 - w.y2; ring
-
 theorem two_mul_coords (z w : QuatMax) :
     2 * (z * w).x1 = rawM1 z w ∧ 2 * (z * w).x2 = rawM2 z w ∧
       2 * (z * w).y1 = rawN1 z w ∧ 2 * (z * w).y2 = rawN2 z w := by
@@ -4302,30 +4297,6 @@ theorem realWeierstrassPeriod_map_rat_eq_realPeriod (W : WeierstrassCurve ℚ) :
     realWeierstrassPeriod (W.map (algebraMap ℚ ℝ)) = realPeriod W := by
   unfold realWeierstrassPeriod realPeriod realPosLocus
   simp only [weierstrassFourCubic_map_rat_eq_realCubic]
-
-/-- Every prime `p` with `p % 3 = 1` gives `Fintype.card (InfinitePlace (CyclicCubicField p)) = 3`. -/
-theorem card_infinitePlace_cyclicCubicField (p : ℕ) [hp : Fact p.Prime] (hp3 : p % 3 = 1) :
-    letI : NeZero p := ⟨hp.out.ne_zero⟩
-    Fintype.card (InfinitePlace (CyclicCubicField p)) = 3 := by
-  let _ : NeZero p := ⟨hp.out.ne_zero⟩
-  let K := CyclicCubicField p
-  have htot := isTotallyReal_cyclicCubicField p hp3
-  have hdeg : Module.finrank ℚ K = 3 := finrank_cyclicCubicField p hp3
-  have hsum := InfinitePlace.card_add_two_mul_card_eq_rank K
-  have hr2 : InfinitePlace.nrComplexPlaces K = 0 := by
-    unfold InfinitePlace.nrComplexPlaces
-    rw [Fintype.card_eq_zero_iff]
-    refine ⟨fun ⟨w, hw⟩ ↦ ?_⟩
-    exact (InfinitePlace.not_isReal_iff_isComplex.mpr hw) (htot.isReal w)
-  have hr1 : InfinitePlace.nrRealPlaces K = Fintype.card (InfinitePlace K) := by
-    unfold InfinitePlace.nrRealPlaces
-    exact Fintype.card_congr
-      { toFun := fun w ↦ w.1
-        invFun := fun w ↦ ⟨w, htot.isReal w⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl }
-  rw [hr1, hr2, hdeg] at hsum
-  omega
 
 /-- **Exact Archimedean Global Period Formula for Base-Changed Rational Curves Over `CyclicCubicField p`**:
 For every rational Weierstrass curve `W : WeierstrassCurve ℚ` and every prime `p` with `p % 3 = 1`,

@@ -4,10 +4,11 @@ public import TruthMines.CyclicCubicTwoPartBsd.NumberFieldKummerAndTwoSelmer
 public import TruthMines.Core.NumberTheory.Arith.Place.Residue
 
 /-!
-# Totally Positive Units, `2`-Selmer Descent, and Class-Number Parity Equivalence Over `CyclicCubicField p`
+# Totally Positive Units and Odd-Class-Number `2`-Selmer Vanishing Over `CyclicCubicField p`
 
-Completes the bidirectional `2`-descent / odd-class-number equivalence over
-`K_p = CyclicCubicField p` (`p` prime, `p % 3 = 1`):
+Establishes the odd-class-number forward direction of `2`-Selmer descent over
+`K_p = CyclicCubicField p` (`p` prime, `p % 3 = 1`), with the converse even-class-number Kummer
+obstruction and bidirectional equivalence proved in `NumberFieldTwoDescentEquivalence.lean`:
 
 1. **Section 1 (`TotPosUnitsSquareInCyclicCubicField`)**:
    - Proves `totpos_unit_isSquare_cyclicCubicField`: when `2` and `3` are inert in `K_p` and
@@ -16,10 +17,6 @@ Completes the bidirectional `2`-descent / odd-class-number equivalence over
 2. **Section 2 (`OddClassNumberImpliesRankZeroAndShaTwoZero`)**:
    - Proves `x024Curve_rank_zero_and_shaTwo_of_odd_classNumber` and
      `x024Twist_rank_zero_and_shaTwo_of_odd_classNumber`.
-3. **Section 3 (`EvenClassNumberImpliesNontrivialTwoSelmerAndEquivalence`)**:
-   - Proves Lang–Frobenius finite-field Kummer surjectivity, Hensel lifting at good odd primes,
-     and the exact bidirectional equivalences `x024Curve_twoDescent_iff_odd_classNumber` and
-     `x024Twist_twoDescent_iff_odd_classNumber`.
 -/
 
 @[expose] public section
@@ -42,14 +39,6 @@ namespace TruthMines.CyclicCubicTwoPartBsd
 /-! ## Section 1: Totally Positive Units Are Squares When `2, 3` Are Inert and `2 ∤ h(K_p)` -/
 
 section TotPosUnitsSquareInCyclicCubicField
-
-theorem card_infinitePlace_cyclicCubicField
-    (p : ℕ) [hp : Fact p.Prime] (hp3 : p % 3 = 1) :
-    letI : NeZero p := ⟨hp.out.ne_zero⟩
-    Fintype.card (InfinitePlace (CyclicCubicField p)) = 3 := by
-  have : NeZero p := ⟨hp.out.ne_zero⟩
-  rw [InfinitePlace.card_eq_nrRealPlaces_add_nrComplexPlaces,
-    nrRealPlaces_cyclicCubicField p hp3, nrComplexPlaces_cyclicCubicField p hp3]
 
 theorem units_rank_cyclicCubicField
     (p : ℕ) [hp : Fact p.Prime] (hp3 : p % 3 = 1) :
