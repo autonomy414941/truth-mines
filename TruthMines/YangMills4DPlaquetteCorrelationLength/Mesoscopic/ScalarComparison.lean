@@ -71,11 +71,11 @@ private theorem projected_mean_product {a b x y D s : ℝ} (ha : 0 ≤ a) (hb : 
     (by norm_num : (0 : ℝ) ≤ 1))) he, mul_le_mul_of_nonneg_left
       (hbD.trans (le_add_of_nonneg_right (by norm_num : (0 : ℝ) ≤ 1))) he]
 
-/-- A coupled pair of errors in the Young bounds, with expected size at most s,
+/-- A coupled pair of errors in the Young bounds, with expected size at most t ≤ s,
 controls the upper connected expectation. K is the energy cutoff. -/
 theorem covariance_upper
-    {X Y A B d e : Ω → ℝ} {s K M H D : ℝ}
-    (hs : 0 ≤ s) (hs1 : s ≤ 1) (hK : 0 ≤ K) (hD : 0 ≤ D)
+    {X Y A B d e : Ω → ℝ} {s t K M H D : ℝ}
+    (hs : 0 ≤ s) (hs1 : s ≤ 1) (ht : t ≤ s) (hK : 0 ≤ K) (hD : 0 ≤ D)
     (hX : Integrable X P) (hY : Integrable Y P) (hXY : Integrable (fun ω => X ω * Y ω) P)
     (hA : Integrable A P) (hB : Integrable B P) (hAB : Integrable (fun ω => A ω * B ω) P)
     (hd : Integrable d P) (he : Integrable e P)
@@ -88,14 +88,14 @@ theorem covariance_upper
     (hAX : ∀ ω, A ω ≤ X ω + s * A ω + d ω) (hBY : ∀ ω, B ω ≤ Y ω + s * B ω + e ω)
     (hAd : (∫ ω, A ω ∂P) ≤ D) (hBd : (∫ ω, B ω ∂P) ≤ D)
     (hABd : (∫ ω, A ω * B ω ∂P) ≤ (D + 1) ^ 2)
-    (hds : (∫ ω, d ω ∂P) ≤ s) (hes : (∫ ω, e ω ∂P) ≤ s)
+    (hds : (∫ ω, d ω ∂P) ≤ t) (hes : (∫ ω, e ω ∂P) ≤ t)
     (hHX : (∫ ω, Real.exp (X ω) ∂P) ≤ H) (hHY : (∫ ω, Real.exp (Y ω) ∂P) ≤ H) :
     (∫ ω, X ω * Y ω ∂P) - (∫ ω, X ω ∂P) * (∫ ω, Y ω ∂P) ≤
       (∫ ω, A ω * B ω ∂P) - (∫ ω, A ω ∂P) * (∫ ω, B ω ∂P) +
-        (5 * (D + 1) ^ 2 + 2 * K) * s + M ^ 2 * Real.exp (-K) * (2 * H) := by
+        5 * (D + 1) ^ 2 * s + 2 * K * t + M ^ 2 * Real.exp (-K) * (2 * H) := by
   have hmean := projected_mean_product (integral_nonneg hA₀) (integral_nonneg hB₀)
     hD hs hAd hBd (integral_nonneg hX₀) (integral_nonneg hY₀)
-    (mean_lower hX hA hd hs hAd hds hAX) (mean_lower hY hB he hs hBd hes hBY)
+    (mean_lower hX hA hd hs hAd (hds.trans ht) hAX) (mean_lower hY hB he hs hBd (hes.trans ht) hBY)
   have hi := hAB.const_mul ((1 + s) ^ 2)
   have hj := (hd.add he).const_mul K
   have hl := (hmX.add hmY).const_mul (M ^ 2 * Real.exp (-K))
