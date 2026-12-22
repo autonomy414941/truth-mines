@@ -100,7 +100,8 @@ Quotients do not increase the rank ([Vanishing.lean](Vanishing.lean)). By induct
 algebras in $\mathcal D_n$ have the property for an index set with $2^{n+1}-1$ elements.
 
 **Examples.** Let $C^*_u(\mathbb N^\iota)$ be the norm closure of the operators of finite
-propagation on $\ell^2(\mathbb N^\iota)$ ([Kernel.lean](Kernel.lean), [Roe.lean](Roe.lean)).
+propagation on $\ell^2(\mathbb N^\iota)$ ([Kernel.lean](Kernel.lean), [Roe.lean](Roe.lean)). The
+Lean files treat every set with a notion of distance and uniformly finite balls.
 
 - Its rank is at most $|\iota|$ ([RoeDecomposition.lean](RoeDecomposition.lean),
   [RoeLocal.lean](RoeLocal.lean)). Cutting one coordinate into long intervals decomposes the
