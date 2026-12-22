@@ -378,6 +378,42 @@ conjugation-equivariant balancing map. These are exact finite-volume
 change-of-variables identities rather than multiscale renormalization or
 UV-stability bounds.
 
+## Signed coordinate-permutation axial gauge and finite Wilson disintegration
+
+[`BlockAxialGauge.lean`](BlockAxialGauge.lean) implements real SU(N) averaging
+over all orders of the nonzero signed coordinate runs from a block center to
+its site. A negative run uses inverse links in reverse order. Swapping adjacent
+runs gives a transported rectangle, so at most six interchanges give a
+common trace-zero chart on the all-plaquette small-curvature set. There are
+site-dependent weights, including the uniform weights on exactly the active
+axes. `BlockContourData.ofCenters` uses the actual shortest signed periodic
+displacements (with the native tie choice) and `maximalCombContourData`
+provides the existing maximal axial comb as a concrete rooted instance.
+These convenience constructors use the global half-period bound. For fixed
+blocks, `BlockContourData.rectangle_area` allows a volume-independent
+threshold using the actual within-block run lengths.
+This is the real contour family and its mean in [Bałaban, CMP 109 (1987),
+pp. 252–254, (0.10)–(0.11)](https://projecteuclid.org/euclid.cmp/1104116842),
+not the complex analytic continuation or the regularized gauge-fixing
+kernel of (0.14)–(0.16).
+
+`permutationAxialGaugeHomeomorph` gives exact coordinates on the actual
+restricted Wilson space, with inverse `(g,v) ↦ g⁻¹ • v`.
+`forestSlice_law_eq_map_chordWilsonLaw` identifies the ordinary pinned-forest
+law as the pushforward of the normalized Wilson Boltzmann density on chord
+Haar, restricted to the same curvature condition, via the existing
+`forestChordEmbed`. The theorem `basedForestCoordinate_eq_one_iff` identifies
+the forest identity slice with literal unit holonomies on every forest edge.
+The forest and averaged slices are homeomorphic and
+their induced Wilson laws are transported exactly.
+`measurePreserving_permutationAxialGaugeHomeomorph` gives independent Haar on
+the non-root site factors times the explicit averaged image of that chord law.
+`measurePreserving_smallChordWilsonReconstruction` and
+`integral_smallFieldMeasure_permutationAxial` recover the restricted source
+law and its Banach-valued integrals, even for gauge-dependent observables.
+The restriction is not normalized a second time. These are finite-volume
+measure identities, not effective-action or continuum estimates.
+
 ## Periodic chessboard inequalities and multi-slab large-field bounds
 
 [`WilsonChessboard.lean`](WilsonChessboard.lean) proves the real-valued periodic

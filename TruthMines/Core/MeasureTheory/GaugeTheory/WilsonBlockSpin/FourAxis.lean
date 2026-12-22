@@ -93,12 +93,6 @@ theorem straightBlockConfig_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ
   simp only [straightBlockConfig, straightHolonomy_gaugeTransform, gaugeTransform,
     straightBlockBase_shift, shiftSiteN_add_translate]
 
-private theorem continuous_straightHolonomy {N : ℕ} {L : Fin 4 → ℕ} (μ : Fin 4)
-    (n : ℕ) (x : Site4D L) : Continuous (fun U : GaugeConfig N L => straightHolonomy U μ n x) := by
-  induction n generalizing x with
-  | zero => exact continuous_const
-  | succ n ih => exact (continuous_apply (x,μ)).mul (ih (shiftSite x μ))
-
 theorem continuous_straightBlockConfig {N : ℕ} {L : Fin 4 → ℕ} (b : ℕ)
     (s : Site4D (straightBlockFineDim b L)) :
     Continuous (straightBlockConfig (N := N) b s) :=

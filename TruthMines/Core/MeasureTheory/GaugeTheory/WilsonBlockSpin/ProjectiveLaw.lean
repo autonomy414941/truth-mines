@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.GaugeTransform
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.BlockedLaw
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -302,16 +303,12 @@ def straightBlockHistoryGauge {N b : ℕ} [NeZero b] {L : Fin 4 → ℕ}
     rw [straightBlockConfig_gaugeTransform]
     simp only [add_zero, hg, U.2]⟩
 
-private theorem continuous_gaugeTransform_for_history {N : ℕ} {L : Fin 4 → ℕ}
-    (g : Site4D L → SUN N) : Continuous (gaugeTransform g) :=
-  continuous_pi fun e => (continuous_const.mul (continuous_apply e)).mul continuous_const
-
 private theorem measurable_straightBlockHistoryGauge {N b : ℕ} [NeZero b] {L : Fin 4 → ℕ}
     [∀ i, NeZero (L i)] (g : (n : ℕ) → Site4D (straightBlockTowerDim b L n) → SUN N)
     (hg : ∀ n x, g (n+1) (straightBlockBase b x) = g n x) :
     Measurable (straightBlockHistoryGauge g hg) :=
   (Measurable.of_eval fun j =>
-    (continuous_gaugeTransform_for_history (g j)).measurable.comp
+    (continuous_gaugeTransform (g j)).measurable.comp
       ((measurable_pi_apply j).comp measurable_subtype_coe)).subtype_mk
 
 private theorem straightBlockFiniteFields_gauge_of_le {N b : ℕ} [NeZero b] {L : Fin 4 → ℕ}
@@ -362,7 +359,7 @@ theorem exists_wilson_straightBlockHistory_clusterLaw {N b : ℕ} [NeZero b]
   let G := gaugeTransform (g j)
   let Q n (U : GaugeConfig N (straightBlockTowerDim b L n)) :=
     straightBlockFiniteFields N b L n U j
-  have hc : Continuous G := continuous_gaugeTransform_for_history (g j)
+  have hc : Continuous G := continuous_gaugeTransform (g j)
   have hA : Measurable atJ := (measurable_pi_apply j).comp measurable_subtype_coe
   have hQ n : Measurable (Q n) :=
     ((continuous_apply j).comp (continuous_straightBlockFiniteFields N b L n)).measurable
