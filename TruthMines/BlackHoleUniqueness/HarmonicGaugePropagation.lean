@@ -22,44 +22,6 @@ open Finset Filter Set
 open scoped ContDiff Topology
 open DifferentialBianchi4 HarmonicReduced
 
-private theorem trace_symmetric_gradient {ι : Type*} [Fintype ι]
-    (k : ι → ι → ℝ) (sy : ∀ a b, k a b = k b a)
-    (K D : ι → ι → ι → ℝ) (sk : ∀ a b j, K a b j = K b a j)
-    (jet : ∀ b i j, 2 * D b i j = K i b j + K i j b) (j : ι)
-    (bianchi : 2 * (∑ b, ∑ i, k b i * D b i j) = ∑ b, ∑ i, k b i * D b j i) :
-    (∑ b, ∑ i, k b i * K b i j) = 0 := by
-  classical
-  let T (F : ι → ι → ℝ) := ∑ b, ∑ i, k b i * F b i
-  have scalar (F A B : ι → ι → ℝ) (h : ∀ b i, 2 * F b i = A b i + B b i) :
-      2 * T F = T A + T B := by
-    dsimp only [T]
-    simp_rw [Finset.mul_sum]
-    rw [←Finset.sum_add_distrib]
-    refine sum_congr rfl fun b _ => ?_
-    rw [←Finset.sum_add_distrib]
-    refine sum_congr rfl fun i _ => ?_
-    calc
-      2 * (k b i * F b i) = k b i * (2 * F b i) := by ring
-      _ = _ := by rw [h,mul_add]
-  let R := T (fun b i => K i j b)
-  have one := scalar (fun b i=>D b i j) (fun b i=>K b i j) (fun b i=>K i j b)
-    (fun b i=> (jet b i j).trans (by rw [sk i b j]))
-  have two := scalar (fun b i=>D b j i) (fun b i=>K j b i) (fun b i=>K j i b)
-    (fun b i=>jet b j i)
-  have first : T (fun b i => K j b i) = R := by
-    dsimp only [T,R]
-    rw [Finset.sum_comm (f:=fun b i=>k b i * K j b i)]
-    refine sum_congr rfl fun b _=>sum_congr rfl fun i _=>?_
-    rw [sy i b,sk j i b]
-  have second : T (fun b i => K j i b) = R := by
-    apply congrArg T
-    funext b i; exact sk j i b
-  rw [first,second] at two
-  change 2 * T (fun b i=>D b i j) = T (fun b i=>D b j i) at bianchi
-  change 2 * T (fun b i=>D b i j) = T (fun b i=>K b i j) + R at one
-  change T (fun b i=>K b i j) = 0
-  linarith
-
 /-- For a reduced metric, the twice-contracted identity forces a homogeneous
 linear wave system for the lowered gauge covector. No vacuum or harmonic
 condition is needed. All coefficients are taken from the metric itself. -/
@@ -107,7 +69,7 @@ theorem subsidiary_native {h : Sym2Field4} {O : Set Vec4} (op : IsOpen O)
       dsimp only [G]; rw [christoffel4_symm_on op sy hx s a b]
     exact congrArg₂ (·-·) eq lc
   let k : Matrix (Fin 4) (Fin 4) ℝ := (h x)⁻¹
-  have tr := trace_symmetric_gradient (fun a b=>k a b) (fun a b=>(sy x hx).inv.apply b a)
+  have tr := TruthMines.Core.Geometry.Lorentzian.HarmonicGaugeAlgebra.trace_symmetric_gradient (fun a b=>k a b) (fun a b=>(sy x hx).inv.apply b a)
     K (ricciDerivative h x) sk jet j (twice_contracted_native op sm sy det hx j)
   change (∑ a,∑ b,k a b*(H a b j-L a b j))=0 at tr
   simp_rw [mul_sub,Finset.sum_sub_distrib] at tr
@@ -270,46 +232,7 @@ theorem gaugeVector_vanishes {h : Sym2Field4} {O : Set Vec4} (op : IsOpen O)
 end
 end TruthMines.BlackHoleUniqueness.HarmonicGauge
 
-open Finset
-namespace TruthMines.BlackHoleUniqueness.HarmonicReduced
-/-- On an initial slice where the harmonic gauge vanishes, the symmetric reduced
-Ricci tensor has only normal gauge derivatives. The normal Einstein constraints
-then kill *all* these derivatives, without a zero-shift assumption. -/
-theorem normal_constraints_force_gauge_velocity {I : Type*} [Fintype I] [DecidableEq I]
-    (n : I) (k R : I → I → ℝ) (v : I → ℝ)
-    (sym : ∀ a b, k a b = k b a) (timelike : k n n ≠ 0)
-    (red : ∀ i j, 2 * R i j = (if i = n then v j else 0) + (if j = n then v i else 0))
-    (constraint : ∀ j, 2 * (∑ i, k n i * R i j) -
-      (if j = n then ∑ a, ∑ b, k a b * R a b else 0) = 0) : ∀ j, v j = 0 := by
-  classical
-  have row (j : I) : 2 * (∑ i, k n i * R i j) =
-      k n n * v j + (if j = n then ∑ i, k n i * v i else 0) := by
-    calc
-      _ = ∑ i, k n i * (2 * R i j) := by rw [mul_sum]; exact sum_congr rfl (fun _ _ => by ring)
-      _ = _ := by
-        simp_rw [red, mul_add, sum_add_distrib]
-        by_cases e : j = n <;> simp [e, mul_ite]
-  have trL : (∑ a, ∑ b, k a b * (if a = n then v b else 0)) = ∑ b, k n b * v b := by
-    rw [sum_comm]
-    simp [mul_ite]
-  have trR : (∑ a, ∑ b, k a b * (if b = n then v a else 0)) = ∑ a, k n a * v a := by
-    simp only [mul_ite, mul_zero, sum_ite_eq']
-    refine sum_congr rfl fun a _ => ?_
-    simp [sym a n]
-  have tr : (∑ a, ∑ b, k a b * R a b) = ∑ a, k n a * v a := by
-    have twice : 2 * (∑ a, ∑ b, k a b * R a b) =
-        (∑ b, k n b * v b) + ∑ a, k n a * v a := by
-      calc
-        _ = ∑ a, ∑ b, k a b * (2 * R a b) := by
-          simp only [mul_sum]
-          exact sum_congr rfl (fun _ _ => sum_congr rfl (fun _ _ => by ring))
-        _ = _ := by simp_rw [red, mul_add, sum_add_distrib]; rw [trL, trR]
-    linarith
-  intro j
-  have h := constraint j
-  rw [row, tr] at h
-  exact (mul_eq_zero.mp (by linarith : k n n * v j = 0)).resolve_left timelike
-end TruthMines.BlackHoleUniqueness.HarmonicReduced
+
 
 
 
@@ -354,7 +277,7 @@ theorem velocity_of_constraints {h : Sym2Field4} {O : Set Vec4} (op : IsOpen O)
     refine Fin.cases ?_ (fun b=>?_) a
     · simp
     · simpa using tangent b j
-  have v := normal_constraints_force_gauge_velocity (0 : Fin 4) (fun a b=>k a b)
+  have v := TruthMines.Core.Geometry.Lorentzian.HarmonicGaugeAlgebra.normal_constraints_force_gauge_velocity (0 : Fin 4) (fun a b=>k a b)
     (ricci4 h x) (fun j=>pderiv4 0 (C j) x) (fun a b=>(sy x iO).inv.apply b a) normal
     (fun i j=>(red x iO i j).trans (congrArg₂ (·+·) (rate i j) (rate j i))) ec
   constructor

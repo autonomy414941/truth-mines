@@ -83,20 +83,6 @@ theorem solution (sym:∀z∈W,(A z).IsSymm) (oΩ:IsOpen Ω) {v₀ v₁:X→V (F
 
 end CauchyConstruction
 
-/-- Smooth local existence for common-principal quasilinear wave systems,
-including arbitrary mixed time-space entries and smooth first-jet forcing, for
-arbitrary smooth local initial data. This theorem does not stop at the first-order
-reduction, nor does it assume that the reduction is solvable. -/
-theorem smooth_wave_exists {m:ℕ} (A:Principal m) (F:Source m) (Ω:Set X)
-    (W:Set (ST × V (Fin m))) (p:X) (u₀ u₁:X→V (Fin m)) (oΩ:IsOpen Ω) (hp:p∈Ω)
-    (oW:IsOpen W) (hW:(initialSlice p,u₀ p)∈W) (s₀:ContDiffOn ℝ ∞ u₀ Ω) (s₁:ContDiffOn ℝ ∞ u₁ Ω)
-    (sA:∀i j,ContDiffOn ℝ ∞ (fun q=>A q i j) W) (sF:ContDiffOn ℝ ∞ F {q|(q.1,q.2.1)∈W})
-    (sym:∀z∈W,(A z).IsSymm) (time:A (initialSlice p,u₀ p) 0 0<0)
-    (space:∀ v:Fin 3→ℝ,v≠0 → 0<∑i,∑j,A (initialSlice p,u₀ p) i.succ j.succ*v i*v j) :
-    ∃N:Set ST,∃u:ST→V (Fin m),initialSlice p∈N ∧ IsSolution A F Ω W u₀ u₁ N u := by
-  obtain ⟨c⟩:=construction_exists A F Ω W p u₀ u₁ oΩ hp oW hW s₀ s₁ sA sF sym time space
-  exact ⟨c.domain,c.field u₀ u₁,c.mem_domain,c.solution sym oΩ s₀ s₁ (fun _ _ _ _=>by simpa only [dist_self] using c.raw.positive)⟩
-
 /-- The compatible packed first-order state of an arbitrary smooth wave field.
 This is used for comparison; a competitor is never required to be constructed
 by the symmetric evolution solver. -/
@@ -108,10 +94,6 @@ def frameLift {m:ℕ} (K:ST × V (Fin m)→SpatialFrame.Mat 3) (u:ST→V (Fin m)
 
 @[simp] theorem read_frameLift {m:ℕ} (K:ST × V (Fin m)→SpatialFrame.Mat 3)
     (u:ST→V (Fin m)) (x:ST) : readSlot none (frameLift K u x)=u x := rfl
-
-@[simp] theorem read_frameLift_framed {m:ℕ} (K:ST × V (Fin m)→SpatialFrame.Mat 3)
-    (u:ST→V (Fin m)) (x:ST) (a:Option (Fin 3)) :
-    readSlot (some a) (frameLift K u x)=waveFrame K u a x := rfl
 
 theorem frameLift_smooth {m:ℕ} (K:ST × V (Fin m)→SpatialFrame.Mat 3) (u:ST→V (Fin m))
     {N:Set ST} (oN:IsOpen N) (su:ContDiffOn ℝ ∞ u N) (sK:ContDiff ℝ ∞ K) :

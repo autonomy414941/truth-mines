@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.BlackHoleUniqueness.DifferentialBianchi4
+public import TruthMines.Core.Geometry.Lorentzian.HarmonicGaugeAlgebra
 public import TruthMines.BlackHoleUniqueness.ManifoldNormalFrame
 public import TruthMines.BlackHoleUniqueness.NormalCurvatureTwoForms
 public import TruthMines.BlackHoleUniqueness.OpenMetricRealization
@@ -16,59 +17,7 @@ The Ricci-flat hypothesis is neither needed nor assumed.
 set_option autoImplicit false
 
 open Finset
-namespace TruthMines.BlackHoleUniqueness.HarmonicGauge
 
-/-- The second contraction, with the index convention of the chart Ricci tensor.
-The inputs are the once-contracted Bianchi identity, trace commutation, and
-antisymmetry in the first lowered pair of the covariant curvature derivative. -/
-private theorem contract_second_bianchi {ι : Type*} [Fintype ι]
-    (k : ι → ι → ℝ) (sym : ∀ a b, k a b = k b a)
-    (dR L : ι → ι → ι → ι → ι → ℝ) (dRic : ι → ι → ι → ℝ)
-    (raised : ∀ t a b i j, dR t a b i j = ∑ e, k a e * L t e b i j)
-    (skew : ∀ t e b i j, L t e b i j = - L t b e i j)
-    (trace : ∀ t e j, (∑ i, dR t i e i j) = dRic e t j)
-    (once : ∀ b i j, (∑ t, dR t t b i j) = dRic b i j - dRic b j i) (j : ι) :
-    2 * (∑ b, ∑ i, k b i * dRic b i j) = ∑ b, ∑ i, k b i * dRic b j i := by
-  classical
-  have reverse (F : ι → ι → ι → ℝ) :
-      (∑ a, ∑ b, ∑ c, F a b c) = ∑ c, ∑ b, ∑ a, F a b c := by
-    calc
-      _ = ∑ a, ∑ c, ∑ b, F a b c := sum_congr rfl (fun _ _ => sum_comm)
-      _ = ∑ c, ∑ a, ∑ b, F a b c := sum_comm
-      _ = _ := sum_congr rfl (fun _ _ => sum_comm)
-  have switch (t i : ι) : (∑ b, k b i * dR t t b i j) = -(∑ e, k t e * dR t i e i j) := by
-    simp_rw [raised, mul_sum]
-    rw [sum_comm]
-    rw [← sum_neg_distrib]
-    apply sum_congr rfl
-    intro e _
-    rw [← sum_neg_distrib]
-    apply sum_congr rfl
-    intro b _
-    rw [skew t e b i j, sym b i]
-    ring
-  have row (t : ι) : (∑ i, ∑ b, k b i * dR t t b i j) = -(∑ e, k t e * dRic e t j) := by
-    simp_rw [switch t]
-    rw [sum_neg_distrib]
-    congr 1
-    rw [sum_comm]
-    apply sum_congr rfl
-    intro e _
-    rw [← mul_sum, trace]
-  have lhs : (∑ b, ∑ i, k b i * ∑ t, dR t t b i j) = -(∑ t, ∑ e, k t e * dRic e t j) := by
-    simp_rw [mul_sum]
-    rw [reverse]
-    simpa only [sum_neg_distrib] using sum_congr (rfl : (univ : Finset ι) = univ) (fun t _ => row t)
-  have rhs : (∑ b, ∑ i, k b i * ∑ t, dR t t b i j) =
-      (∑ b, ∑ i, k b i * dRic b i j) - ∑ b, ∑ i, k b i * dRic b j i := by
-    simp_rw [once, mul_sub,sum_sub_distrib]
-  have perm : (∑ t, ∑ e, k t e * dRic e t j) = ∑ b, ∑ i, k b i * dRic b i j := by
-    rw [sum_comm]
-    exact sum_congr rfl (fun b _ => sum_congr rfl (fun i _ => by rw [sym i b]))
-  rw [rhs,perm] at lhs
-  linarith
-
-end TruthMines.BlackHoleUniqueness.HarmonicGauge
 
 open Set Bundle FiberBundle
 open scoped Manifold ContDiff Topology
@@ -166,7 +115,7 @@ theorem twice_contracted_in_chart (g : PseudoRiemannianMetric I₄ M)
   have det (y : Vec4) (hy : y∈c.target) : (h y).det ≠ 0 :=
     isUnit_iff_ne_zero.mp (metricInChart4_isUnit_det g c hc hy)
   let invH : Matrix (Fin 4) (Fin 4) ℝ := (h z)⁻¹
-  exact contract_second_bianchi (fun a b => invH a b) (fun a b => (sy z).inv.apply b a) dR L (ricciDerivative h z) raised skew
+  exact HarmonicGaugeAlgebra.contract_second_bianchi (fun a b => invH a b) (fun a b => (sy z).inv.apply b a) dR L (ricciDerivative h z) raised skew
     (fun t e l => curvatureDerivative_trace c.open_target sm det (c.map_source hp) e t l)
     (fun b i l => contractedBianchi c.open_target sm (fun y _=>sy y) det (c.map_source hp) b i l) j
 

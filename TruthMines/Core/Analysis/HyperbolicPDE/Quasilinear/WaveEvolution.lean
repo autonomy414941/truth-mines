@@ -70,9 +70,6 @@ def readSlot {m:ℕ} (a:Option (Option (Fin 3))) : EuclideanSpace ℝ (StateInde
   (PiLp.continuousLinearEquiv 2 ℝ (fun _:Fin m=>ℝ)).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi (fun i=>EuclideanSpace.proj (a,i)))
 
-@[simp] theorem readSlot_apply {m:ℕ} (a:Option (Option (Fin 3))) (v:EuclideanSpace ℝ (StateIndex m)) (i:Fin m) :
-    readSlot a v i=v (a,i) := rfl
-
 /-- Block-copy of the *same* four-component symmetric flux for each physical
 field component, and zero derivative in the position row. -/
 def packedMatrix {m:ℕ} (M:Matrix (Option (Fin 3)) (Option (Fin 3)) ℝ) :

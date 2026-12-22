@@ -202,6 +202,14 @@ theorem coordinates_metricMatrix (v:MetricValues) :
   change metricMatrix (metricCoordinates (metricMatrix v) (metricMatrix_symmetric v)) i j = metricMatrix v i j
   rw [metricMatrix_coordinates]
 
+/-- The state space is equivalent to all symmetric four-dimensional matrices.
+The inverse packs the independently prescribed Cauchy metric and velocity. -/
+def metricStateEquiv : MetricValues ≃ {m : Matrix I I ℝ // m.IsSymm} where
+  toFun := fun v => ⟨metricMatrix v, metricMatrix_symmetric v⟩
+  invFun := fun m => metricCoordinates m.val m.prop
+  left_inv := coordinates_metricMatrix
+  right_inv := fun m => Subtype.ext (metricMatrix_coordinates m.val m.prop)
+
 /-- The entire ten-dimensional coefficient and source package is smooth on an open
 set of independent metric states, and the common inverse is symmetric there. -/
 theorem reducedCoefficients_regular :

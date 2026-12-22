@@ -3,6 +3,7 @@ module
 public import TruthMines.VacuumTrappedSurfaces.GaussianConstraints
 public import TruthMines.BlackHoleUniqueness.HarmonicGaugePropagation
 public import TruthMines.BlackHoleUniqueness.IntrinsicVacuumRealization
+public import TruthMines.BlackHoleUniqueness.ManifoldCurvatureDerivative
 
 /-!
 # A genuine local vacuum spacetime for smooth constrained initial data
@@ -25,6 +26,7 @@ namespace TruthMines.VacuumTrappedSurfaces.GaussianData
 
 open scoped Matrix.Norms.Operator Manifold
 open TruthMines.Core.Geometry.Lorentzian ManifoldConnection
+local notation "I₄" => 𝓘(ℝ,Vec4)
 
 private theorem gaussian_det {m:Mat3} : (border (-1) 0 m).det= -m.det := by
   rw [Matrix.det_succ_row_zero,split_time]
@@ -86,7 +88,9 @@ theorem local_ricci_flat_from_initial_data {g k:Sym2Field3} {Ω:Set Vec3} (oΩ:I
       IsSolution reducedPrincipal reducedSource Ω metricDomain
         (fun y=>pack (border (-1) 0 (g y))) (fun y=>pack (velocityMatrix g k y)) O u ∧
       (∀ᶠ z in 𝓝 (initialSlice p), (∀j,HarmonicReduced.gauge (fun y=>metricMatrix (u y)) j z=0) ∧
-        ∀i j,ricci4 (fun y=>metricMatrix (u y)) z i j=0) := by
+        ∀i j,ricci4 (fun y=>metricMatrix (u y)) z i j=0) ∧
+      ∀y∈Ω,initialSlice y∈O→metricMatrix (u (initialSlice y))=border (-1) 0 (g y) ∧
+        ∀i j:Fin 3,-christoffel4 (fun z=>metricMatrix (u z)) (initialSlice y) 0 i.succ j.succ=k y i j := by
   let u₀:=fun x=>pack (border (-1) 0 (g x))
   let u₁:=fun x=>pack (velocityMatrix g k x)
   have bval (x) (hx:x∈Ω) : metricMatrix (u₀ x)=border (-1) 0 (g x) := by
@@ -108,7 +112,6 @@ theorem local_ricci_flat_from_initial_data {g k:Sym2Field3} {Ω:Set Vec3} (oΩ:I
     rw [bval p hp,gaussian_det];exact neg_ne_zero.mpr (ne_of_gt (constraint.riemannian p hp).det_pos)
   obtain ⟨r₀,r₁⟩:=initial_regularity oΩ sg sk constraint.riemannian constraint.symExtrinsic
   obtain ⟨O,u,ip,sol,_⟩:=reducedVacuumCauchy Ω p u₀ u₁ oΩ hp dom r₀ r₁ (time p hp) space
-  refine ⟨O,u,ip,sol,?_⟩
   let h:=fun z=>metricMatrix (u z)
   let D:=Ω∩initialSlice ⁻¹' O
   have oD:IsOpen D:=oΩ.inter (sol.1.preimage WaveEvolution.initialSlice_smooth.continuous)
@@ -126,6 +129,10 @@ theorem local_ricci_flat_from_initial_data {g k:Sym2Field3} {Ω:Set Vec3} (oΩ:I
   have sp (y) (hy:y∈D) := gaussian_spatial_jet
     (fun i j=>((sm i j).contDiffAt (sol.1.mem_nhds hy.2)).differentiableAt (by simp))
     (Filter.mem_of_superset (oD.mem_nhds hy) (fun z hz=>sv z hz))
+  have forms (y) (hy:y∈D) : ∀i j:Fin 3,-christoffel4 h (initialSlice y) 0 i.succ j.succ=k y i j := by
+    intro i j
+    rw [(gaussian_christoffels (constraint.riemannian y hy.1) (sv y hy) (tv y hy) (sp y hy)).1,neg_neg]
+  refine ⟨O,u,ip,sol,?_,fun y hy yo=>⟨sv y ⟨hy,yo⟩,forms y ⟨hy,yo⟩⟩⟩
   apply HarmonicGauge.ten_vacuum_of_normal_constraints sol.1 u sol.2.1
     (fun z hz=>(sol.2.2.1 z hz).1) (fun z hz=>(sol.2.2.1 z hz).2) Ω oΩ p hp ip
   · intro y hy hyO j
@@ -188,6 +195,51 @@ private theorem lorentzian_near_initial {h:Sym2Field4} {z₀:Vec4} {m:Mat3} (pos
     simp only [dotProduct,Matrix.mulVec,Pi.star_apply,star_trivial,Finset.mul_sum] at hp
     simpa only [A,Matrix.of_apply,mul_left_comm,mul_comm,mul_assoc] using hp
 
+/-- The normal coordinate vector is unit timelike and orthogonal to the initial slice.
+The induced metric is its spatial Gram matrix, and with sign convention
+`K(X,Y)=G(n,∇_X Y)` the second fundamental form is evaluated on the actual
+Levi-Civita connection of the Lorentzian metric. -/
+def HasInitialFormsAt {U:TopologicalSpace.Opens Vec4}
+    (G:LorentzianMetric I₄ U) (q:U) (m k:Mat3) : Prop :=
+    let c:=chartAt Vec4 q
+    let e:=fun i:Fin 4=>AtlasChart.field c (basisVec4 i) q
+    G.form q (e 0) (e 0)= -1 ∧ (∀i:Fin 3,G.form q (e 0) (e i.succ)=0) ∧
+    (∀i j:Fin 3,G.form q (e i.succ) (e j.succ)=m i j) ∧
+    ∀D:CovariantDerivative I₄ Vec4 (TangentSpace I₄ : U→Type _),
+      G.toPseudoRiemannianMetric.Compatible D → D.torsion=0 →
+      ∀i j:Fin 3,G.form q (e 0) (D (AtlasChart.field c (basisVec4 j.succ)) q (e i.succ))=k i j
+
+private theorem initial_native_pairing {U:TopologicalSpace.Opens Vec4}
+    (h:Sym2Field4) (G:LorentzianMetric I₄ U) (q:U) (m k:Mat3)
+    (rep:∀z∈U,metricInChart4 G.toPseudoRiemannianMetric (chartAt Vec4 q) z=h z)
+    (value:h q=border (-1) 0 m)
+    (second:∀i j:Fin 3,-christoffel4 h q 0 i.succ j.succ=k i j) :
+    HasInitialFormsAt G q m k := by
+  let c:=chartAt Vec4 q
+  let e:=fun i:Fin 4=>AtlasChart.field c (basisVec4 i) q
+  have hp:q∈c.source:=mem_chart_source Vec4 q
+  have hc:c∈IsManifold.maximalAtlas I₄ ∞ U:=IsManifold.chart_mem_maximalAtlas q
+  have cq:c q=q.val:=rfl
+  have component (i j:Fin 4) : metricInChart4 G.toPseudoRiemannianMetric c (c q) i j=G.form q (e i) (e j) := by
+    unfold metricInChart4
+    rw [c.left_inv hp]
+  have pair (i j:Fin 4) : G.form q (e i) (e j)=border (-1) 0 m i j := by
+    rw [←component,cq,rep q q.property,value]
+  refine ⟨pair 0 0,fun i=>pair 0 i.succ,fun i j=>pair i.succ j.succ,?_⟩
+  intro D hg ht i j
+  let v:=D (AtlasChart.field c (basisVec4 j.succ)) q (e i.succ)
+  have normal (v:TangentSpace I₄ q) : G.form q (e 0) v = -(mvfderiv I₄ c q v) 0 := by
+    calc
+      _ = G.form q (e 0) (∑a:Fin 4,(mvfderiv I₄ c q v) a • e a) :=
+        congrArg (G.form q (e 0)) (ManifoldCurvatureDerivative.chartFrameExpansion c hc hp v)
+      _ = _ := by simp [map_sum,split_time,pair]
+  change G.form q (e 0) v=k i j
+  rw [normal]
+  change -connectionComponent4 D c q 0 i.succ j.succ=k i j
+  rw [connectionComponent4_eq_christoffel4 G.toPseudoRiemannianMetric D hg ht c hc hp,cq,
+    christoffel4_congr_open U.isOpen rep q.property]
+  exact second i j
+
 /-- A genuine smooth intrinsic four-dimensional vacuum Lorentzian metric on an
 open spacetime around any point of smooth vacuum initial data. In these
 normalized harmonic coordinates the initial unit normal is the time coordinate
@@ -203,19 +255,13 @@ theorem local_vacuum_development {g k:Sym2Field3} {Ω:Set Vec3} (oΩ:IsOpen Ω)
       initialSlice p∈U ∧ G.IsVacuum ∧ SatisfiesEinsteinVacuum4 h U ∧
       (∀q:U,∀z∈U,metricInChart4 G.toPseudoRiemannianMetric (chartAt Vec4 q) z=h z) ∧
       (∀z∈U,∀j,HarmonicReduced.gauge h j z=0) ∧
-      ∀y∈Ω,initialSlice y∈U→h (initialSlice y)=border (-1) 0 (g y) ∧
-        ∀i j:Fin 3,-christoffel4 h (initialSlice y) 0 i.succ j.succ=k y i j := by
-  obtain ⟨O,u,ip,sol,vac⟩:=local_ricci_flat_from_initial_data oΩ sg sk constraint hp
+      ∀y∈Ω,∀hy:initialSlice y∈U,h (initialSlice y)=border (-1) 0 (g y) ∧
+        HasInitialFormsAt G ⟨initialSlice y,hy⟩ (g y) (k y) := by
+  obtain ⟨O,u,ip,sol,vac,initial⟩:=local_ricci_flat_from_initial_data oΩ sg sk constraint hp
   let h:Sym2Field4:=fun z=>metricMatrix (u z)
   have sm(i j:Fin 4):ContDiffOn ℝ ∞ (fun z=>h z i j) O :=
     (EuclideanSpace.proj (metricSlot i j):MetricValues→L[ℝ]ℝ).contDiff.comp_contDiffOn sol.2.1
-  let D:=Ω∩initialSlice ⁻¹' O
-  have oD:IsOpen D:=oΩ.inter (sol.1.preimage WaveEvolution.initialSlice_smooth.continuous)
-  have sv (y) (hy:y∈D) : h (initialSlice y)=border (-1) 0 (g y) :=
-    (congrArg metricMatrix (sol.2.2.2 y hy.1 hy.2).1).trans
-      (matrix_pack (border_symmetric _ _ (constraint.riemannian y hy.1).isHermitian.isSymm))
-  have hpD:p∈D := ⟨hp,ip⟩
-  have lor := lorentzian_near_initial (constraint.riemannian p hp) (sv p hpD)
+  have lor := lorentzian_near_initial (constraint.riemannian p hp) (initial p hp ip).1
     (fun z=>metricMatrix_symmetric (u z)) (fun i j=>(sm i j).contDiffAt (sol.1.mem_nhds ip))
   obtain ⟨V,sub,ov,pV⟩:=mem_nhds_iff.mp (inter_mem (sol.1.mem_nhds ip) (inter_mem lor vac))
   let U:TopologicalSpace.Opens Vec4:=⟨V,ov⟩
@@ -224,21 +270,7 @@ theorem local_vacuum_development {g k:Sym2Field3} {Ω:Set Vec3} (oΩ:IsOpen Ω)
   obtain ⟨G,rep,hG⟩:=(ManifoldVacuum.signedVacuumRealization4_holds U h).1 hU
   refine ⟨U,h,G,pV,hG,hU,rep,fun z hz=>(sub hz).2.2.1,?_⟩
   intro y hy yU
-  let hyD : y∈D := ⟨hy,(sub yU).1⟩
-  refine ⟨sv y hyD,?_⟩
-  have smy := (sol.2.1.contDiffAt (sol.1.mem_nhds hyD.2)).differentiableAt (by simp)
-  have vel(i j:Fin 4):DG h (initialSlice y) 0 i j=velocityMatrix g k y i j := by
-    rw [show DG h (initialSlice y)=_ from metricMatrix_chartJet smy]
-    change metricMatrix (chartJet u (initialSlice y) 0) i j=_
-    rw [(sol.2.2.2 y hy hyD.2).2]
-    apply congrArg (fun m:Mat4=>m i j)
-    apply matrix_pack
-    refine border_symmetric _ _ ?_
-    ext a b
-    exact congrArg (fun t:ℝ=> -2*t) ((constraint.symExtrinsic y hy).apply a b)
-  have space:=gaussian_spatial_jet (fun i j=>((sm i j).contDiffAt (sol.1.mem_nhds hyD.2)).differentiableAt (by simp))
-    (Filter.mem_of_superset (oD.mem_nhds hyD) (fun z hz=>sv z hz))
-  have c:=(gaussian_christoffels (constraint.riemannian y hy) (sv y hyD) vel space).1
-  intro i j
-  rw [c,neg_neg]
+  obtain ⟨value,second⟩:=initial y hy (sub yU).1
+  exact ⟨value,initial_native_pairing h G ⟨initialSlice y,yU⟩ (g y) (k y) (rep _) value second⟩
+
 end TruthMines.VacuumTrappedSurfaces.GaussianData

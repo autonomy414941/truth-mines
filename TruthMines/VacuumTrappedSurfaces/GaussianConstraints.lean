@@ -80,10 +80,11 @@ def velocityMatrix (g k : Sym2Field3) (x : Vec3) : Mat4 :=
 
 noncomputable def pack (A : Mat4) : MetricValues := by
   classical
-  exact if h:A.IsSymm then metricCoordinates A h else 0
+  exact if h:A.IsSymm then metricStateEquiv.symm ⟨A,h⟩ else 0
 
 theorem matrix_pack {A : Mat4} (h : A.IsSymm) : metricMatrix (pack A)=A := by
-  simp only [pack,dite_eq_left h,metricMatrix_coordinates]
+  simp only [pack,dite_eq_left h]
+  exact congrArg Subtype.val (metricStateEquiv.apply_symm_apply ⟨A,h⟩)
 
 theorem pack_smoothOn {A : Vec3 → Mat4} {Ω : Set Vec3}
     (s : ∀i j,ContDiffOn ℝ ∞ (fun x=>A x i j) Ω) (h : ∀x∈Ω,(A x).IsSymm) :
