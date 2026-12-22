@@ -91,17 +91,11 @@ theorem finitePlaceNativeZ_continuousAt_zero :
   rw [dist_zero_right, ← hEq]
   exact (lt_min_iff.mp hd).2
 
-/-- The native affine coordinates, with an arbitrary zero pair at infinity.
-The pair is used only away from infinity in the affine chart. -/
-def finitePlaceAffineCoordinates (P : G) : K × K := match P with
-  | .zero => (0, 0)
-  | .some x y _ => (x, y)
-
 /-- The usual affine coordinate pair is continuous away from the identity.
 The proof applies to singular reduction as well as the smooth subgroup. -/
 theorem finitePlaceAffineCoordinates_continuousOn :
     letI : MetricSpace G := finitePlacePointMetric v W
-    ContinuousOn (finitePlaceAffineCoordinates v W) ({0}ᶜ : Set G) := by
+    ContinuousOn (nativeAffineCoordinates W) ({0}ᶜ : Set G) := by
   intro P hP
   cases P with
   | zero => exact (hP rfl).elim
@@ -123,11 +117,103 @@ theorem finitePlaceAffineCoordinates_continuousOn :
       change P + (R - P) = R
       abel
     simp_rw [hEq] at hLimit
-    have hT : Tendsto (finitePlaceAffineCoordinates v W) (𝓝 P) (𝓝 (x, y)) := by
-      refine hLimit.congr' (Eventually.of_forall ?_)
-      intro R
-      cases R <;> rfl
-    exact hT
+    exact hLimit
+
+private theorem finitePlacePointAffineCompactification_continuousAt_zero :
+    ContinuousAt (nativePointAffineCompactificationEquiv W) 0 := by
+  change Tendsto (nativePointAffineCompactificationEquiv W) (𝓝 (0 : G))
+    (𝓝 (OnePoint.infty : OnePoint (NativeAffineLocus W)))
+  refine OnePoint.hasBasis_nhds_infty.tendsto_right_iff.mpr ?_
+  intro s hs
+  let yNorm (P : NativeAffineLocus W) : ℝ := ‖P.val.2‖
+  have hyNorm : Continuous yNorm := by unfold yNorm; fun_prop
+  obtain ⟨C, hC⟩ := hs.2.bddAbove_image hyNorm.continuousOn
+  have hCpos : 0 < max C 1 := zero_lt_one.trans_le (le_max_right _ _)
+  have hSmall : ∀ᶠ P in 𝓝 (0 : G), ‖nativeZ W P‖ ^ 3 < (max C 1)⁻¹ := by
+    have hZ : Tendsto (fun P : G ↦ ‖nativeZ W P‖ ^ 3) (𝓝 0) (𝓝 0) := by
+      have hc : ContinuousAt (fun t : K ↦ ‖t‖ ^ 3) 0 := by fun_prop
+      have ht : Tendsto (nativeZ W) (𝓝 (0 : G)) (𝓝 (0 : K)) := by
+        simpa only [nativeZ] using (finitePlaceNativeZ_continuousAt_zero v W).tendsto
+      simpa [Function.comp_def] using hc.tendsto.comp ht
+    exact hZ.eventually (Iio_mem_nhds (inv_pos.mpr hCpos))
+  filter_upwards [Metric.ball_mem_nhds (0 : G) one_pos, hSmall] with P hP hnear
+  have hDisc : P ∈ placeNativeFormalDisc v W := by
+    change P ∈ (placeNativeFormalDisc v W : Set G)
+    rwa [finitePlaceFormalDisc_eq_ball]
+  cases P with
+  | zero => exact Or.inr rfl
+  | some x y h =>
+    let Q : NativeAffineLocus W := ⟨(x, y), h.1⟩
+    have hS : nativeProjectiveSpecializesInfinity W (Affine.Point.some x y h) := hDisc
+    have hR := (nativeProjectiveSpecializesInfinity_iff W _).mp hS
+    have hyPos : 0 < ‖y‖ := zero_lt_one.trans (reduces_infinity_affine_iff.mp hR).1
+    have hNorm : ‖y‖⁻¹ = ‖nativeZ W (Affine.Point.some x y h)‖ ^ 3 := by
+      simpa only [nativeW, norm_neg, norm_inv] using
+        nativeW_norm_of_reducesInfinity W (normIntegral_of_isIntegral W) hR
+    have hOut : Q ∉ s := by
+      intro hQ
+      have hYC' : ‖y‖ ≤ C := hC (Set.mem_image_of_mem yNorm hQ)
+      have hYC : ‖y‖ ≤ max C 1 := hYC'.trans (le_max_left _ _)
+      rw [← hNorm] at hnear
+      exact (not_lt_of_ge (inv_anti₀ hyPos hYC)) hnear
+    exact Or.inl ⟨Q, hOut, rfl⟩
+
+private theorem finitePlacePointAffineCompactification_continuousOn :
+    ContinuousOn (nativePointAffineCompactificationEquiv W) ({0}ᶜ : Set G) := by
+  have hAffine (P : {P : G // P ≠ 0}) :
+      W.toAffine.Equation (nativeAffineCoordinates W P.val).1 (nativeAffineCoordinates W P.val).2 := by
+    obtain ⟨P, hP⟩ := P
+    cases P with
+    | zero => exact (hP rfl).elim
+    | some x y h => exact h.1
+  let a (P : {P : G // P ≠ 0}) : NativeAffineLocus W := ⟨_, hAffine P⟩
+  have hc : Continuous (fun P : {P : G // P ≠ 0} ↦ nativeAffineCoordinates W P.val) :=
+    continuousOn_iff_continuous_domRestrict.mp (finitePlaceAffineCoordinates_continuousOn v W)
+  have ha : Continuous a := hc.subtype_mk _
+  rw [continuousOn_iff_continuous_domRestrict]
+  change Continuous (fun P : {P : G // P ≠ 0} ↦ nativePointAffineCompactificationEquiv W P.val)
+  convert OnePoint.continuous_coe.comp ha using 1
+  funext P
+  obtain ⟨P, hP⟩ := P
+  cases P with
+  | zero => exact (hP rfl).elim
+  | some x y h => rfl
+
+/-- The actual coordinate map is continuous on the full finite-place curve. -/
+theorem finitePlacePointAffineCompactification_continuous :
+    letI : MetricSpace G := finitePlacePointMetric v W
+    Continuous (nativePointAffineCompactificationEquiv W) := by
+  refine continuous_iff_continuousAt.2 (fun P ↦ ?_)
+  by_cases hP : P = 0
+  · rw [hP]
+    exact finitePlacePointAffineCompactification_continuousAt_zero v W
+  · exact (finitePlacePointAffineCompactification_continuousOn v W).continuousAt
+      (isOpen_compl_singleton.mem_nhds hP)
+
+/-- The compact metric is the ordinary coordinate topology on the actual
+finite-place Weierstrass curve: the closed affine locus carries the
+subspace topology, and its one-point compactification adds the identity.
+The homeomorphism is exactly the affine-coordinate/identity equivalence. -/
+def finitePlacePointAffineHomeomorph :
+    letI : MetricSpace G := finitePlacePointMetric v W
+    G ≃ₜ OnePoint (NativeAffineLocus W) := by
+  let : CompactSpace G := finitePlacePointMetric_compact v W
+  let : LocallyCompactSpace (NativeAffineLocus W) := (nativeAffineLocus_isClosed W).locallyCompactSpace
+  exact Continuous.homeoOfEquivCompactToT2 (finitePlacePointAffineCompactification_continuous v W)
+
+@[simp]
+theorem finitePlacePointAffineHomeomorph_toEquiv :
+    (finitePlacePointAffineHomeomorph v W).toEquiv = nativePointAffineCompactificationEquiv W :=
+  rfl
+
+/-- The intrinsic finite-place point metric induces the ordinary topology
+of the local Weierstrass curve. -/
+theorem finitePlacePointTopology_eq_affineCompactification :
+    letI : MetricSpace G := finitePlacePointMetric v W
+    (inferInstance : TopologicalSpace G) = nativePointAffineCompactificationTopology W := by
+  unfold nativePointAffineCompactificationTopology
+  rw [← finitePlacePointAffineHomeomorph_toEquiv v W]
+  exact (finitePlacePointAffineHomeomorph v W).isInducing.eq_induced
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 

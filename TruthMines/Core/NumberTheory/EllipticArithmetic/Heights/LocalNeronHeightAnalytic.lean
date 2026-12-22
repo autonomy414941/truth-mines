@@ -104,21 +104,14 @@ private theorem finitePlace_duplicationRatio_continuous :
 private theorem finitePlaceTate_correction_continuous :
     Continuous (fun P : G ↦ ∑' n, localTateSeriesTerm (NormedField.toAbsoluteValue K) W P n) := by
   have hδ := finitePlace_duplicationRatio_continuous v W
-  obtain ⟨C, hC, hC'⟩ := logDuplicationRatio_bounded (NormedField.toAbsoluteValue K) W
-  have hs : Summable (fun n : ℕ ↦ (1 / 4 : ℝ) ^ (n + 1) * C) := by
-    simpa only [pow_succ, mul_assoc] using
-      (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
-        (by norm_num : (1 / 4 : ℝ) < 1)).mul_right ((1 / 4 : ℝ) * C)
-  refine continuous_tsum ?_ hs (fun n P ↦ ?_)
+  obtain ⟨b, hb, hBound⟩ := exists_summable_bound_localTateSeriesTerm (NormedField.toAbsoluteValue K) W
+  refine continuous_tsum ?_ hb hBound
   · intro n
     have hsmul : Continuous (fun P : G ↦ (2 ^ n : ℕ) • P) := continuous_const_smul _
     have hc : Continuous (fun P : G ↦ logDuplicationRatio (NormedField.toAbsoluteValue K) W
         ((2 ^ n : ℕ) • P)) := hδ.comp hsmul
     unfold localTateSeriesTerm
     fun_prop
-  · rw [localTateSeriesTerm, norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
-      Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_left (hC' _) (by positivity)
 
 
 /-- Silverman C.18.1(i) for a minimal model at a finite place: the existing

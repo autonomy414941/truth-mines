@@ -174,7 +174,7 @@ private theorem eq_zero_of_continuous_doubling {G₀ : Type*} [AddCommGroup G₀
 /-- The conditions in Silverman C.18.1(i)–(iii) in the discriminant
 normalization, on the actual finite-place punctured point group. -/
 def IsFinitePlaceNeronFunction (f : {P : G // P ≠ 0} → ℝ) : Prop :=
-  letI : MetricSpace G := finitePlacePointMetric v W
+  letI : TopologicalSpace G := nativePointAffineCompactificationTopology W
   Continuous f ∧
   (∃ c : ℝ, Tendsto (fun P : {P : G // P ≠ 0} ↦ f P - (1 / 2 : ℝ) * Real.log ‖P.val.xRep 0‖)
     (comap (Subtype.val : {P : G // P ≠ 0} → G) (𝓝 0)) (𝓝 c)) ∧
@@ -188,6 +188,8 @@ private theorem finitePlaceNeronFunction_eq {f g : {P : G // P ≠ 0} → ℝ}
     (hf : IsFinitePlaceNeronFunction v W f) (hg : IsFinitePlaceNeronFunction v W g) :
     f = g := by
   let : CompactSpace G := finitePlacePointMetric_compact v W
+  unfold IsFinitePlaceNeronFunction at hf hg
+  rw [← finitePlacePointTopology_eq_affineCompactification v W] at hf hg
   obtain ⟨hfC, ⟨cf, hfLim⟩, hfDouble⟩ := hf
   obtain ⟨hgC, ⟨cg, hgLim⟩, hgDouble⟩ := hg
   let d (P : G) : ℝ := if hp : P ≠ 0 then f ⟨P,hp⟩ - g ⟨P,hp⟩ else cf - cg
@@ -238,19 +240,27 @@ private theorem finitePlaceNeronFunction_eq {f g : {P : G // P ≠ 0} → ℝ}
   have hp : d P.val = 0 := congrFun he P.val
   simpa only [d, dite_eq_left P.property, sub_eq_zero] using hp
 
+/-- The three classical clauses identify the existing normalized local Néron
+height on the actual point group, in the finite-place minimal-model case. -/
+theorem isFinitePlaceNeronFunction_iff_eq_localNeronHeight (f : {P : G // P ≠ 0} → ℝ) :
+    IsFinitePlaceNeronFunction v W f ↔ f = localNeronHeight (NormedField.toAbsoluteValue K) W := by
+  have hCanonical : IsFinitePlaceNeronFunction v W (localNeronHeight (NormedField.toAbsoluteValue K) W) := by
+    unfold IsFinitePlaceNeronFunction
+    rw [← finitePlacePointTopology_eq_affineCompactification v W]
+    refine ⟨finitePlaceNeronHeight_continuous v W,
+      ⟨_, finitePlaceNeronHeight_logarithmic_remainder v W⟩, ?_⟩
+    intro x y h h₂
+    exact localNeronHeight_double_affine (NormedField.toAbsoluteValue K) W h h₂
+  exact ⟨fun hf ↦ finitePlaceNeronFunction_eq v W hf hCanonical, fun hf ↦ hf.symm ▸ hCanonical⟩
+
 /-- The finite-place local-height characterization of Silverman, *The
 Arithmetic of Elliptic Curves*, C.18, Proposition 18.1(i)–(iii), for the
 actual point group of a minimal model. The witness is the existing
 discriminant-normalized Néron local height. -/
 theorem finitePlaceNeronFunction_existsUnique :
     ∃! f, IsFinitePlaceNeronFunction v W f := by
-  let f := localNeronHeight (NormedField.toAbsoluteValue K) W
-  have hf : IsFinitePlaceNeronFunction v W f := by
-    refine ⟨finitePlaceNeronHeight_continuous v W,
-      ⟨_, finitePlaceNeronHeight_logarithmic_remainder v W⟩, ?_⟩
-    intro x y h h₂
-    exact localNeronHeight_double_affine (NormedField.toAbsoluteValue K) W h h₂
-  exact ⟨f, hf, fun g hg ↦ finitePlaceNeronFunction_eq v W hg hf⟩
+  exact ⟨_, (isFinitePlaceNeronFunction_iff_eq_localNeronHeight v W _).mpr rfl,
+    fun f hf ↦ (isFinitePlaceNeronFunction_iff_eq_localNeronHeight v W f).mp hf⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic
 

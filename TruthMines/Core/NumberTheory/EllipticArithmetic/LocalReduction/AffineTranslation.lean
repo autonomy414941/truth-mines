@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.AffinePointCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.InfinityChart
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.FieldSimp
@@ -496,8 +497,8 @@ private theorem translatedAffineSteps_isometries (W : WeierstrassCurve K) (hW : 
       unfold affineGradientX; ring, norm_neg]
     exact h
 
-/-- The unit-coordinate formulas evaluate Mathlib's actual translation by an
-integral affine point, including the origin in the parameter domain. -/
+/-- The unit-coordinate formulas evaluate actual translation by an affine
+point when the product of its x norm and the squared parameter norm is below one. -/
 private theorem native_add_formal_unit_coordinates_of_small (W : WeierstrassCurve K) [W.IsElliptic]
     [DecidableEq K] (hW : NormIntegral W) {x y : K}
     (hP : W.toAffine.Nonsingular x y) (Q : W.toAffine.Point)
@@ -579,6 +580,7 @@ private theorem native_add_formal_unit_coordinates_of_small (W : WeierstrassCurv
     simp only [Affine.Point.some.injEq]
     exact ⟨hX, hY⟩
 
+/-- Integral affine points satisfy the smallness condition on the entire formal disc. -/
 private theorem native_add_formal_unit_coordinates (W : WeierstrassCurve K) [W.IsElliptic]
     [DecidableEq K] (hW : NormIntegral W) {x y : K} (hx : ‖x‖ ≤ 1)
     (hP : W.toAffine.Nonsingular x y) (Q : W.toAffine.Point)
@@ -773,9 +775,7 @@ theorem tendsto_nativeAffineCoords_add_of_nativeZ_tendsto_zero (W : WeierstrassC
     {α : Type*} {l : Filter α} {Q : α → W.toAffine.Point}
     (hQ : ∀ᶠ i in l, nativeProjectiveSpecializesInfinity W (Q i))
     (hZ : Tendsto (fun i ↦ nativeZ W (Q i)) l (𝓝 0)) :
-    Tendsto (fun i ↦ match Affine.Point.some x y hP + Q i with
-      | .zero => (0, 0)
-      | .some a b _ => (a, b)) l (𝓝 (x, y)) := by
+    Tendsto (fun i ↦ nativeAffineCoordinates W (Affine.Point.some x y hP + Q i)) l (𝓝 (x, y)) := by
   classical
   let hW := normIntegral_of_isIntegral W
   let T (t : K) : K × K :=
@@ -793,6 +793,7 @@ theorem tendsto_nativeAffineCoords_add_of_nativeZ_tendsto_zero (W : WeierstrassC
   filter_upwards [hQ, hsmall] with i hi hd
   obtain ⟨hR, hEq⟩ := native_add_formal_unit_coordinates_of_small W hW hP (Q i) hi hd
   rw [hEq]
+  rfl
 
 end Metric
 

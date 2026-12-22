@@ -91,8 +91,8 @@ proves Silverman's smooth-reduction formula for the actual subgroup
 connects it to finite-place terms of the all-place sum over \`ℚ\`. Smooth
 affine specialization keeps at least one duplication quartic nonzero; at
 infinity the normalized numerator is a unit. These formulas cover smooth
-points at bad reduction, not only good reduction. The analytic continuity,
-pole asymptotic, and uniqueness of the local function are not proved here.
+points at bad reduction, not only good reduction. The local-function
+characterization is proved in the analytic modules below.
 
 [LocalReduction/NumberFieldSmoothReduction.lean](LocalReduction/NumberFieldSmoothReduction.lean)
 gives the actual short exact sequence E₁ → E₀ → Ẽₙₛ(k) at every finite
@@ -107,9 +107,10 @@ specified change to a minimal local equation. In the global sum this
 local value is multiplied by the existing place weight.
 
 [LocalReduction/FinitePlacePointCharts.lean](LocalReduction/FinitePlacePointCharts.lean)
-identifies the identity residue subgroup with the open unit ball of the
-formal-parameter metric and proves continuity of the affine coordinates
-away from the identity, including at singular reduction.
+identifies the formal disc isometrically with the open unit ball of the
+completion, and the full point metric with the one-point compactification
+of the closed affine equation locus. This is the usual local coordinate
+topology, including at points with singular reduction.
 [Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
 uses the continuous duplication error and a summable uniform majorant to
 prove continuity of the actual local Néron function. Its logarithmic
@@ -119,9 +120,10 @@ proves the finite-place minimal-model form of
 [Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465).
 The logarithmic limit and the duplication relation characterize the local
 function uniquely: a difference extends continuously across the origin,
-and compact boundedness and doubling force it to vanish. These statements
-concern the local point group and its formal-disc topology, not only
-global points; they do not cover the archimedean case.
+and compact boundedness and doubling force it to vanish. The identifying
+equivalence gives equality with the same local summand used in the global
+height formula. The result covers all local points of a minimal model, not
+only global points; it does not cover the archimedean case.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
@@ -420,8 +422,8 @@ and $\mu(E(K_v))=c_v P_v(1/q)$ for the existing local Euler polynomial
 $P_v$. Isometric residue-chart transport gives invariance on the smooth
 subgroup, and the finite coset partition extends it to the whole group.
 The same proof supplies the existing rational $p$-adic interface.
-The comparison here is an equality of Borel structures, not a comparison
-to a separately defined projective topology. [Tate, Bourbaki exposé 306,
+The Haar theorem compares Borel structures. The independent comparison
+of topologies uses the affine-coordinate compactification above. [Tate, Bourbaki exposé 306,
 §1 (1.4)](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4)
 instead counts the whole special fiber of the Néron model. We do not formalize
 that component-group comparison, an index algorithm, or the global BSD formula.
