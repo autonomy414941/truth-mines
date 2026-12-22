@@ -41,4 +41,3 @@ theorem reflected_sum {ι : Type*} [Fintype ι] (c : ι → ℂ) (A : ι → H �
   rw [star_smul, smul_mul_assoc, smul_mul_smul_comm]
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

@@ -83,4 +83,3 @@ theorem omitted_pair_le {p w n : ℕ} (hw : 4*w < p) (hn : 2*w+2*n < p)
     (mul_le_mul_of_nonneg_right (T.omitted_diagonal_le hw A i) (norm_nonneg _)))
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

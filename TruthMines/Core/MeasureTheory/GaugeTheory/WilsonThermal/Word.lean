@@ -18,7 +18,6 @@ open scoped InnerProductSpace
 open WilsonTransfer
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
-
 /-- A width-`w` word has `w` entries before its terminal multiplier.
 Thus both boundary slices are included, also when they coincide. -/
 structure Word (S : Fin 3 → ℕ) [∀ j, NeZero (S j)] (N : ℕ) where
@@ -106,4 +105,3 @@ theorem op_reflectedPair (hβ : 0 ≤ β) (x : Word S N) (n : ℕ) :
 end Word
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonThermal
-

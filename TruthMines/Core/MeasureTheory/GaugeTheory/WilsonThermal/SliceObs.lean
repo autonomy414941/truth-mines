@@ -18,7 +18,6 @@ open scoped InnerProductSpace
 open WilsonTransfer
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
-
 /-- Continuous gauge-invariant function of one spatial slice. -/
 def SliceObs (S : Fin 3 → ℕ) [∀ j, NeZero (S j)] (N : ℕ) :=
   {F : C(SliceSpace S N, ℂ) // ∀ g U, F (sliceGauge g U) = F U}
@@ -86,4 +85,3 @@ def steps (β : ℝ) (l : List (SliceObs S N)) :
 end SliceObs
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonThermal
-

@@ -60,4 +60,3 @@ theorem defect_eq (p : ℕ) [NeZero p] :
   rw [ThermalTransfer.defect, Z_eq, Z_eq]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonThermal
-

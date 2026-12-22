@@ -117,6 +117,50 @@ Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure 
 
 **Kernel-checked route.** `SpectralGap` identifies even moments with squared orbit norms; after rescaling by 1/r, the pointwise bounded-orbit argument gives ‖Tx‖ ≤ r‖x‖. `DenseSpectrum` passes to every vector by closedness and applies Mathlib's C*-norm/spectrum theorem. `VacuumSpectrum` projects to the actual vacuum complement. The Wilson specialization uses the single previously constructed Hilbert space, T, Ω, and exact measure correlations. No second Haar law, state space, transfer or approximation is introduced. The [finite-channel algebraic construction in #504](https://github.com/tomato414941/truth-mines/pull/504) is not used as a surrogate for this dense infinite-volume space.
 
+## Periodic traces and the zero-temperature limit
+
+[Thermal](Thermal/Data.lean) uses a positive operator with a Hilbert
+eigenbasis and nonzero, finite power traces. For period $p$, denote the
+power trace by $Z(p)$. A width-$w$ bounded insertion $A$ has mean
+$\mu=\operatorname{Tr}(T^{p-w}A)/Z(p)$. Put $B=A-\mu T^w$. Then
+
+$$C(n)=\operatorname{Tr}(T^{p-2w-n}B^*T^n B)/Z(p)$$
+
+equals the uncentered reflected pair minus $|\mu|^2$ when $2w+n<p$.
+[Connected](Thermal/Connected.lean) also proves that centering has zero
+mean and commutes with adjoints. [Lehmann](Thermal/Lehmann.lean)
+establishes the unconditional double sum over transfer eigenstates,
+with terms $\lambda_i^{p-2w-n}\lambda_j^n |B_{ji}|^2/Z(p)$. Each term
+is monotone in one of the two directions as $n$ changes. This controls
+the rounding error between twice a discrete delay and the discrete
+delay for twice the physical time.
+
+[Vacuum](Thermal/Vacuum.lean) gives
+$|\mu-\langle e_i,Ae_i\rangle/\lambda_i^w|^2
+\le (Z(p)/\lambda_i^p-1) C(0)$ for $2w<p$ and $\lambda_i>0$.
+[Zero](Thermal/Zero.lean) proves the zero-temperature projection formula
+at a simple maximal eigenvalue. Compare [Bulava et al., Eqs. (6)–(11)](https://arxiv.org/pdf/0708.2072#page=4)
+for the thermal trace, vacuum projection and spectral representation.
+The quantitative comparison is the operator estimate in
+[Bhattacharjee et al., version 1, §7.7, Lemma 14 and Proposition 4](https://doi.org/10.20944/preprints202611.1282.v1).
+Here $C(0)$ is real and nonnegative.
+
+[Covariance](Thermal/Covariance.lean) controls the approach to vacuum
+decay even when the operators vary with the mesh. Write
+$D=\operatorname{Tr}(T^{p-4w}(B^*B)^2)/Z(p)$ and
+$\eta=Z(p)^2/Z(2p)-1$. If $4w<p$, $2w+2n<p$, $b\ge0$ and
+$\eta\le b^p$, the estimate is
+
+$$|C(n)|\le (\eta+b^n)|C(0)|+\sqrt{\sqrt{\eta D}\,|C(2n)|}.$$
+
+[Spectrum](Thermal/Spectrum.lean) passes it to a given physical
+semigroup using $b=\exp(-ma)$, $m>0$, mesh $a\to0$, $ap\to\infty$,
+bounded physical widths and $\eta D\to0$ for each test. Convergence at
+$\lfloor t/a\rfloor$ for each fixed physical time on a dense family
+then gives the spectral interval $[0,\exp(-mt)]$ on the vacuum
+complement. The [periodic Wilson instance](../../MeasureTheory/GaugeTheory/README.md#finite-volume-vacuum-and-thermal-correlations)
+supplies the actual finite-volume transfer, vacuum and integrals.
+
 ## The logarithmic Hamiltonian and real time
 
 [`nonnegative_selfAdjoint_stone`](StoneHamiltonian.lean) constructs the unique strongly continuous real-time unitary group for any nonnegative self-adjoint partial Hilbert operator. Its strong derivative exists exactly on the original maximal domain, and the group preserves the full graph. [`StoneLogarithm`](StoneLogarithm.lean) applies this to the logarithm of any positive contractive transfer on the orthogonal complement of its kernel. The [Wilson application and derivation](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StoneDynamics.md) use the actual lattice Hilbert space; no eigenbasis, continuum limit, or positive mass gap is assumed.

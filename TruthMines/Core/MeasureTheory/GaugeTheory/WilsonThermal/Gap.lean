@@ -22,7 +22,6 @@ open Filter
 open scoped Topology NNReal
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
 
-
 variable {I J : Type*} {l : Filter I} [l.NeBot]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -71,4 +70,3 @@ theorem physical_gap_of_periodic_wilson_purity
     exact ((X i j).covariance_eq (hβ i) (fit _ _ _ hi.2)).symm
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonThermal
-

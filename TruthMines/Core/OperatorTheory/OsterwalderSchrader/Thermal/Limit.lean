@@ -99,4 +99,3 @@ theorem pass_covariance (ha : ∀ i, 0 < a i) (hm : 0 < m)
     ((T i).pair_le_endpoints hki.1 hki.2 _) (Real.sqrt_nonneg _)))
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

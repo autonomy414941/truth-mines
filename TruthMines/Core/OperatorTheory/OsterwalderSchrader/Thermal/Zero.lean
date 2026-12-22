@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Thermal.Vacuum
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Thermal.Connected
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Thermal.Lehmann
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Thermal.Period
 public import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
@@ -94,10 +95,7 @@ theorem mean_tendsto_vacuum {i : T.Index} (hi : 0 < T.value i)
     (Eventually.of_forall (fun _ => norm_nonneg _)) ?_
   filter_upwards [eventually_gt_atTop (2*w)] with p hp
   have hz := T.pos p (by omega)
-  have hx : 0 ≤ T.Z p / T.value i ^ p - 1 := by
-    apply sub_nonneg.mpr
-    apply (one_le_div (pow_pos hi _)).mpr
-    exact term_le_sum (T.powers p (by omega)) (fun j => pow_nonneg (T.nonneg j) p) i
+  have hx : 0 ≤ T.Z p / T.value i ^ p - 1 := T.excess_nonneg hi (by omega)
   have hrp : T.Z (p-2*w) / T.value i ^ (p-2*w) /
       (T.Z p / T.value i ^ p * T.value i ^ (2*w)) = T.Z (p-2*w) / T.Z p := by
     have he : T.value i ^ p = T.value i ^ (p-2*w) * T.value i ^ (2*w) := by
@@ -113,4 +111,3 @@ theorem mean_tendsto_vacuum {i : T.Index} (hi : 0 < T.value i)
     (mul_le_mul_of_nonneg_left (T.covariance_zero_le hp A) hx)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

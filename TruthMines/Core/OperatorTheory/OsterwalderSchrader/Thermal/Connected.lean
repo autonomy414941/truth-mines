@@ -40,8 +40,8 @@ theorem mean_center {p w : ℕ} (h : w < p) (A : H →L[ℂ] H) :
 
 theorem mean_star {p w : ℕ} (h : w < p) (A : H →L[ℂ] H) :
     T.mean p w (star A) = star (T.mean p w A) := by
-  refine (T.hasSum_mean h _).unique ((Complex.conjCLE.toContinuousLinearMap.hasSum (T.hasSum_mean h A)).congr_fun
-    fun i => ?_)
+  refine (T.hasSum_mean h _).unique
+    ((Complex.conjCLE.toContinuousLinearMap.hasSum (T.hasSum_mean h A)).congr_fun fun i => ?_)
   simp only [ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply, map_mul, Complex.conj_ofReal,
     ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right, inner_conj_symm]
 
@@ -60,7 +60,8 @@ theorem covariance_eq {p w n : ℕ} (h : 2*w+n < p) (A : H →L[ℂ] H) :
       Complex.ofRealCLM.hasSum (T.hasSum_mass (show 0 < p by omega))
   let m := T.mean p w A
   have hs := (((T.hasSum_pair p w n h A).sub (hmean.mul_left (starRingEnd ℂ m))).sub
-    ((Complex.conjCLE.toContinuousLinearMap.hasSum hmean).mul_left m)).add (hmass.mul_left ((starRingEnd ℂ m) * m))
+    ((Complex.conjCLE.toContinuousLinearMap.hasSum hmean).mul_left m)).add
+      (hmass.mul_left ((starRingEnd ℂ m) * m))
   have he : T.pair p w n A - (starRingEnd ℂ m) * T.mean p w A -
       m * Complex.conjCLE.toContinuousLinearMap (T.mean p w A) + (starRingEnd ℂ m * m) * 1 =
       T.pair p w n A - (‖T.mean p w A‖ : ℂ)^2 := by
@@ -80,9 +81,9 @@ theorem covariance_eq {p w n : ℕ} (h : 2*w+n < p) (A : H →L[ℂ] H) :
   simp only [row, center, sub_apply, smul_apply, T.op_pow_basis, map_sub, map_smul,
     inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, hinner,
     inner_self_eq_norm_sq_to_K, T.basis.orthonormal.1 i, RCLike.ofReal_one, one_pow,
-    ← inner_conj_symm (A (T.basis i)) (T.basis i), mass, hep, hex, ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply,
+    ← inner_conj_symm (A (T.basis i)) (T.basis i), mass, hep, hex,
+    ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply,
     Complex.ofReal_div, Complex.ofReal_mul, map_mul, map_div₀, Complex.conj_ofReal, m]
   ring
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

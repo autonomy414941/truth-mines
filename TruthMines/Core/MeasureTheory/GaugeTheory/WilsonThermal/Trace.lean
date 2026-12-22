@@ -111,4 +111,3 @@ theorem lehmann (hβ : 0 ≤ β) (x : Word S N) {n : ℕ} (h : 2*x.width+n < p) 
 end Word
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonThermal
-

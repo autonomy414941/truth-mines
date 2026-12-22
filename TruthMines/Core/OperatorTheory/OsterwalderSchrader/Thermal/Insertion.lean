@@ -115,4 +115,3 @@ theorem hasSum_diagonal_zero (p w : ℕ) (h : 2*w < p) (A : H →L[ℂ] H) :
   simpa using T.hasSum_diagonal p w 0 (by omega) A
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

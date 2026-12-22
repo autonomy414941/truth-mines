@@ -105,4 +105,3 @@ theorem pair_le_endpoints {p w n k : ℕ} (hn : n ≤ k) (hk : 2*w+k < p)
   exact div_le_div_of_nonneg_right (power_step (T.nonneg _) (T.nonneg _) hn (by omega)) hz.le
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

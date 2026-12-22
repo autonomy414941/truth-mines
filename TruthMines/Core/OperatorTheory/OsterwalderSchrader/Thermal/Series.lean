@@ -94,4 +94,3 @@ theorem exists_mode_of_sq_sum {p : ι → ℝ} {z z₂ : ℝ}
   exact lt_irrefl _ strict
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

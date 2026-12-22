@@ -89,4 +89,3 @@ theorem covariance_bound {p w n : ℕ} (hw : 4*w < p) (hn : 2*w + 2*n < p)
     (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right he' (norm_nonneg _))) (norm_nonneg _))
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

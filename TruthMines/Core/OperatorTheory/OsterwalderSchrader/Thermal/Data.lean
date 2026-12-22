@@ -86,4 +86,3 @@ def defect (p : ℕ) : ℝ := T.Z p ^ 2 / T.Z (2 * p) - 1
 
 end ThermalTransfer
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader
-

@@ -96,4 +96,3 @@ theorem vacuum_mean_le {p w : ℕ} (hp : 2*w < p) (A : H →L[ℂ] H)
     field_simp
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

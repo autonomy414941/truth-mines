@@ -82,4 +82,3 @@ theorem suppress_other {p : ℕ} (hp : 0 < p) {b : ℝ} (hb : 0 ≤ b)
   exact (div_le_div_iff_of_pos_right (T.pos p hp)).mp hle
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-

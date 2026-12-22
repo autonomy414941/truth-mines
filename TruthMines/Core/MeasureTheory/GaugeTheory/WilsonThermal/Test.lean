@@ -19,7 +19,6 @@ open scoped InnerProductSpace
 open WilsonTransfer
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
-
 /-- A finite combination of words on the same interval. This includes
 linear combinations of products, such as thermally centered words. -/
 structure SpatialTest (S : Fin 3 → ℕ) [∀ j, NeZero (S j)] (N w : ℕ) where
@@ -111,4 +110,3 @@ theorem fourth_eq (hβ : 0 ≤ β) (X : SpatialTest S N w) (h : 4*w < p) :
 end SpatialTest
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonThermal
-

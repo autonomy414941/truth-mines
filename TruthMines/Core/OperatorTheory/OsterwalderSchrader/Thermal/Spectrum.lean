@@ -82,4 +82,3 @@ theorem physical_gap_of_purity
   exact h
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer
-
