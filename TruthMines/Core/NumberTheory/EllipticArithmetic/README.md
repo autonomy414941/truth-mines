@@ -385,13 +385,26 @@ the native affine Weierstrass chart and its complement at infinity with
 their ambient Borel structure. It proves measurability of native
 translations and identifies the measurable smooth residue atlas with
 the induced ambient measurable subspace.
+[LocalReduction/FinitePlacePointTopology.lean](LocalReduction/FinitePlacePointTopology.lean)
+uses the norm of the formal parameter at the identity to give the actual
+point group at each finite completion a compact group metric. Its Borel
+structure agrees with the affine-coordinate Borel structure above.
+
 [LocalReduction/TamagawaMeasureComparison.lean](LocalReduction/TamagawaMeasureComparison.lean)
-proves `padicTamagawaHaarNormalization` over every `ℚ_[p]` for a chosen
-minimal elliptic Weierstrass equation. The resulting finite invariant
-measure restricts to the existing smooth gauge, gives the identity
-residue fiber mass 1/p, and gives the whole group mass equal to the
-genuine smooth-reduction subgroup index times the existing local Euler
-polynomial at 1/p. Isometric residue-chart transport gives invariance on
-the smooth subgroup; the finite coset partition gives the extension.
-This is the local normalizing factor, not a Tamagawa-index algorithm or
-the global BSD leading-coefficient formula.
+proves the minimal Weierstrass gauge-volume formula of
+[Morgan, *BSD and L-functions*, Lemma 1.5](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=5)
+and [(2.6)](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=13).
+For a chosen minimal model over any finite completion $K_v$ of any
+number field, let $q$ be the actual residue-field cardinality and
+$c_v=[E(K_v):E_0(K_v)]$ the positive index of the actual smooth reduction
+subgroup. The theorem gives an additive Haar measure for the compact
+formal-parameter metric, with $\mu(E_1(K_v))=1/q$, restriction to the existing smooth gauge,
+and $\mu(E(K_v))=c_v P_v(1/q)$ for the existing local Euler polynomial
+$P_v$. Isometric residue-chart transport gives invariance on the smooth
+subgroup, and the finite coset partition extends it to the whole group.
+The same proof supplies the existing rational $p$-adic interface.
+The comparison here is an equality of Borel structures, not a comparison
+to a separately defined projective topology. [Tate, Bourbaki exposé 306,
+§1 (1.4)](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4)
+instead counts the whole special fiber of the Néron model. We do not formalize
+that component-group comparison, an index algorithm, or the global BSD formula.
