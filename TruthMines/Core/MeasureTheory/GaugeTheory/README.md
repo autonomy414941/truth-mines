@@ -633,3 +633,12 @@ have gauge-invariant cluster laws on compatible lattice holonomies.
 The full Borel rectangular chessboard/contour inequality is preserved
 under straight blocking at every depth by exact aligned reflection and
 closed fine-block support.
+
+### Small-field logarithmic means and Wilson contours
+
+[`SmallField/LogMean/`](SmallField/LogMean/README.md) gives the
+intrinsic local Federbush mean on the actual SU(N) group, with an explicit
+trace-zero chart, cubic log-linear error, chart independence, and
+two-sided equivariance. The native Wilson rectangular Stokes word gives
+the small-curvature condition for its averaged contours and proves
+covariance under the existing site gauge transformation.
