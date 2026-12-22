@@ -33,6 +33,7 @@ public import TruthMines.YangMills4DMassGap.SingleTorusExteriorSquareAndQuadrati
 public import TruthMines.YangMills4DMassGap.SingleTorusElectricFluxFourierAndFourAxisBootstrap
 public import TruthMines.YangMills4DMassGap.SingleTorusAnisoTransferAndFourAxisBootstrap
 public import TruthMines.YangMills4DMassGap.SingleTorusOddSliceSubmersionAndWeingartenBridge
+public import TruthMines.YangMills4DMassGap.SingleTorusBalancedTubeUrsellAndBesselBridge
 
 /-!
 # Four-Dimensional `SU(N)` Lattice Yang–Mills Theory and Active Two-Scale `(J)_{d_blk} + (U)_δ` Continuum Architecture (Draft)
@@ -75,7 +76,15 @@ audit verification.
   (`osCorrelator_smoothedMarginalRankWitness_ge_of_rescaled_coupling`), and
   `ConcreteGaussianChiSqRankPositivityAndOpenBoxLinearization`
   (`twoBoxSmoothedRankFunctional_chiSqCorrelated_ge`,
-  `abs_unitaryExp_plaquetteDefect_sub_quadratic_le`).
+  `abs_unitaryExp_plaquetteDefect_sub_quadratic_le`), and zero-slice spectral chord reductions
+  (`ZeroSliceSpectralChordAndPeeling`, `ZeroSliceSpatialFlowAndContinuumBridge`).
+- **Boundary-Pin-Free Single-Torus Partition-Defect Cascade & Multi-Octave Balanced-Tube Coarsening**:
+  `SingleTorusPartitionDefectAndHolonomyContraction` through
+  `SingleTorusBalancedTubeUrsellAndBesselBridge` (`su2GeodesicMidpoint_inv`,
+  `isBalancedRGWeight_and_integral_iterFourAxisOctaveWeight`,
+  `singleTorusPartitionDefect_su2_pow_two_mul_eq_iterFourAxisOctave`,
+  `nonWrappingUrsell_singleTorus_cancel`, `modifiedBesselRatio_su2_le_rational`, and
+  `singleTorusPartitionDefect_su2_macroscopic_cascade_of_iterOctave_wrapping`).
 
 ## 3. Remaining Unproved Gaps (Why the Millennium Problem Remains Open Here)
 The continuum master bridges (`exists_continuum_osQuotient_twoSidedMassGap_of_overlappingDetectability_and_unitVarWitness`,

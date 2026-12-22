@@ -152,6 +152,22 @@ Wilson measure into two physical-scale mechanisms:
   smaller width), together with the non-asymptotic fourth-order $\mathfrak{su}(N)$ Lie-exponential
   plaquette-defect quadratic approximation `abs_unitaryExp_plaquetteDefect_sub_quadratic_le`.
 
+### Unconditionally Proved Boundary-Pin-Free Single-Torus Partition-Defect & Multi-Octave Balanced-Tube Components
+- **[SingleTorusPartitionDefectAndHolonomyContraction.lean](SingleTorusPartitionDefectAndHolonomyContraction.lean)** through
+  **[SingleTorusBalancedTubeUrsellAndBesselBridge.lean](SingleTorusBalancedTubeUrsellAndBesselBridge.lean)**:
+  Boundary-pin-free periodic single-torus Rényi-2 partition defect
+  $a_N(L; \beta) = \log Z_N(L, 2L, 2L, 2L; \beta) - \frac{1}{2}\log Z_N([2L]^4; \beta)$, four-axis
+  quadratic doubling cascade $a_N(2L; \beta) \le 88\,a_N(L; \beta)^2$ once $a_N(L; \beta) \le 1/100$,
+  everywhere inversion equivariance `su2GeodesicMidpoint_inv` on `SUN 2`, weight-inductive
+  $K$-octave four-axis balanced-tube coarsening `iterFourAxisOctaveWeight` preserving positivity,
+  measurability, local `SU(N)` gauge invariance, and exact product-Haar integrals with zero bulk
+  free-energy shift (`singleTorusPartitionDefect_su2_pow_two_mul_eq_iterFourAxisOctave`), exact
+  $8 b_0^4 - \frac{1}{2}\cdot 16 b_0^4 = 0$ cancellation of arbitrary signed translation-invariant
+  non-wrapping multi-plaquette Ursell clusters (`nonWrappingUrsell_singleTorus_cancel`), and the
+  universal rational modified-Bessel bound
+  $I_2(\beta)/I_1(\beta) \le \frac{\beta(12 + \beta^2)}{6(8 + \beta^2)}$ for all $\beta > 0$
+  (`modifiedBesselRatio_su2_le_rational`).
+
 ---
 
 ## 3. Explicit Specification of Remaining Unproved Gaps
