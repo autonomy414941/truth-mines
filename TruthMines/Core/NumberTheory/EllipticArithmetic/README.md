@@ -146,3 +146,18 @@ moments. Thus the measure supported on the units is uniquely determined
 by the symbolic interpolation identities, without fixing any cylinder
 masses in its uniqueness statement. See
 [Pollack–Stevens, §6.2](https://math.bu.edu/people/rpollack/Papers/Overconvergent_modular_symbols_and_padic_Lfunctions.pdf) for the classical uniqueness context.
+
+## Forward primitive Dirichlet twists
+
+**LFunction/WeightTwoPrimitiveTwist.lean** constructs the existing
+`WeilConverse.PairedTwists` data directly from a native weight-two cusp form
+on Gamma0(N) and its normalized Fricke companion. At all primitive character
+conductors coprime to N it supplies entire completions, vertical-strip
+bounds and the exact Gauss-sum root factor. The explicitly certified
+series range is `Re(s) > 2` in `normalizedCompletion_eq_dirichletCompletion`;
+`normalizedCompletion_functionalEquation` states the exact reflection
+without unpacking `PairedTwists`. The scale `N*q²` in that reflection
+does not assert a least conductor. The weighted reflection works for
+arbitrary characters prime to the level; dividing by the Gauss sum
+to normalize the series uses primitivity. The proof reuses the
+determinant-one Fricke factorization and the completed rational additive twists.
