@@ -418,7 +418,7 @@ private theorem four_mul_imagQuadNormQ_intBasis {d : ℤ} (hd : d < 0) :
 
 /-- Every algebraic integer in `𝓞 (ImagQuadField d)` (`d < 0` squarefree) has nonnegative integer
 norm `N(z) ∈ ℤ_{\ge 0}`. -/
-private theorem exists_nat_imagQuadNormQ {d : ℤ} (hd : d < 0) (hsf : Squarefree d) :
+theorem exists_nat_imagQuadNormQ {d : ℤ} (hd : d < 0) (hsf : Squarefree d) :
     letI := imagQuadField_fact hd
     letI := imagQuadField_numberField hd
     ∀ z : NumberField.RingOfIntegers (ImagQuadField d),

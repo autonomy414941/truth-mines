@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.CohenLenstraImaginaryQuadratic.EulerProduct
+public import TruthMines.CohenLenstraImaginaryQuadratic.GaussReducedForms
 public import TruthMines.CohenLenstraImaginaryQuadratic.MomentInversion
 public import TruthMines.CohenLenstraImaginaryQuadratic.PSylowSurjections
 public import TruthMines.CohenLenstraImaginaryQuadratic.QBonferroni
@@ -36,6 +37,11 @@ Unconditional (`0` `sorry`) reduction chain established across the package:
    `HomMomentsConjecture` (`imagQuadHomMoment H X → |Subgroup H|`), unit-group identification
    `|(𝓞 (ℚ(√d)))ˣ| = 2` for `d ∉ {-1, -3}`, and the `2 ^ N` principal-ideal relation-lattice
    parametrization with explicit degree-`3` (Bhargava-cube) relation bases.
+5. `gaussReducedFormEquivClassGroup`, `gaussClassSection`, `mk_gaussClassSection`, and
+   `gaussReducedForm_a_eq_one_iff` (`GaussReducedForms.lean`): proves the exact Gauss bijection
+   `GaussReducedForm d ≃ ClassGroup (𝓞 (ℚ(√d)))`, height bound `3 * f.a ^ 2 ≤ imagQuadAbsDiscr d`,
+   canonical reduced-ideal cross-section `gaussClassSection`, and characterization of the trivial
+   class (`f.a = 1 ↔ f = principalGaussReducedForm hd`).
 -/
 
 @[expose] public section
