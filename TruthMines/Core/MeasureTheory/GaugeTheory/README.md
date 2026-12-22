@@ -584,3 +584,12 @@ transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
 canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
 does not identify those polynomials with traces in an abstract
 representation-theory API.
+
+### Wilson boundary Schwinger sampling
+
+[`BoundarySchwingerSample.lean`](BoundarySchwingerSample.lean) and
+[`BoundarySchwingerFamily.lean`](BoundarySchwingerFamily.lean) sample the existing
+time-zero field algebra with genuine Schwartz tests. They give an exact
+reflected integral and finite positive-time-window approximation; the
+[Wilson comparison](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
+uses the original thermodynamic Wilson law.
