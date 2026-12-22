@@ -133,6 +133,50 @@ def smv (t t' : Fin (2 * n)) (s : ZMod q) : Arr q n → Arr q n :=
 def rres (t : Fin (2 * n)) (b : Fin n) (w : ZMod q) : Arr q n → ZMod q :=
   res (Matrix.single t b w)
 
+theorem lmv_U (a : Fin n) (t : Fin (2 * n)) (w : ZMod q × ZMod q) (r : Arr q n) (a' : Fin n)
+    (t' : Fin (2 * n)) :
+    (lmv a t w r).U a' t' = r.U a' t' + if a = a' ∧ t = t' then w.1 else 0 := by
+  simp [lmv, left, Matrix.single_apply]
+
+theorem lmv_V (a : Fin n) (t : Fin (2 * n)) (w : ZMod q × ZMod q) (r : Arr q n) (a' : Fin n)
+    (t' : Fin (2 * n)) :
+    (lmv a t w r).V a' t' = r.V a' t' + if a = a' ∧ t = t' then w.2 else 0 := by
+  simp [lmv, left, Matrix.single_apply]
+
+theorem lmv_I (a : Fin n) (t : Fin (2 * n)) (w : ZMod q × ZMod q) (r : Arr q n) (a' b : Fin n) :
+    (lmv a t w r).I a' b = r.I a' b + if a = a' then w.1 * r.Y t b else 0 := by
+  by_cases h : a = a'
+  · subst h; simp [lmv, left]
+  · simp [lmv, left, Matrix.single_mul_apply_of_ne _ _ _ _ _ (Ne.symm h), h]
+
+theorem rmv_Y (t : Fin (2 * n)) (b : Fin n) (w : ZMod q) (r : Arr q n) (t' : Fin (2 * n))
+    (b' : Fin n) : (rmv t b w r).Y t' b' = r.Y t' b' + if t = t' ∧ b = b' then w else 0 := by
+  simp [rmv, right, Matrix.single_apply]
+
+theorem rmv_J (t : Fin (2 * n)) (b : Fin n) (w : ZMod q) (r : Arr q n) (a b' : Fin n) :
+    (rmv t b w r).J a b' = r.J a b' - if b = b' then r.U a t * w else 0 := by
+  by_cases h : b = b'
+  · subst h; simp [rmv, right]
+  · simp [rmv, right, Matrix.mul_single_apply_of_ne _ _ _ _ _ (Ne.symm h), h]
+
+theorem smv_U (t t' : Fin (2 * n)) (s : ZMod q) (r : Arr q n) (a : Fin n) (u : Fin (2 * n)) :
+    (smv t t' s r).U a u = r.U a u - if t' = u then r.U a t * s else 0 := by
+  by_cases h : t' = u
+  · subst h; simp [smv, shear, Matrix.mul_sub]
+  · simp [smv, shear, Matrix.mul_sub, Matrix.mul_single_apply_of_ne _ _ _ _ _ (Ne.symm h), h]
+
+theorem smv_V (t t' : Fin (2 * n)) (s : ZMod q) (r : Arr q n) (a : Fin n) (u : Fin (2 * n)) :
+    (smv t t' s r).V a u = r.V a u - if t' = u then r.V a t * s else 0 := by
+  by_cases h : t' = u
+  · subst h; simp [smv, shear, Matrix.mul_sub]
+  · simp [smv, shear, Matrix.mul_sub, Matrix.mul_single_apply_of_ne _ _ _ _ _ (Ne.symm h), h]
+
+theorem smv_Y (t t' : Fin (2 * n)) (s : ZMod q) (r : Arr q n) (u : Fin (2 * n)) (b : Fin n) :
+    (smv t t' s r).Y u b = r.Y u b + if t = u then s * r.Y t' b else 0 := by
+  by_cases h : t = u
+  · subst h; simp [smv, shear, Matrix.add_mul]
+  · simp [smv, shear, Matrix.add_mul, Matrix.single_mul_apply_of_ne _ _ _ _ _ (Ne.symm h), h]
+
 theorem elem_mul {t t' : Fin (2 * n)} (h : t ≠ t') (s : ZMod q) :
     (1 + Matrix.single t t' s) * (1 - Matrix.single t t' s) = 1 := by
   rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.single_mul_single_of_ne _ _ _ _ h.symm]
