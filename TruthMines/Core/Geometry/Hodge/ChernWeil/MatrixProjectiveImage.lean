@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RingTheory.Finiteness.Projective
 public import Mathlib.Algebra.Module.Submodule.Equiv
+import Mathlib.LinearAlgebra.Projection
 
 /-!
 # Finite projective images of idempotent matrices
@@ -25,10 +26,14 @@ variable {a b c : ℕ}
 matrix is its image inside the finite free module. -/
 abbrev matrixImage (p : Matrix (Fin a) (Fin a) R) := (Matrix.toLin' p).range
 
-private theorem image_fixed {p : Matrix (Fin a) (Fin a) R} (hp : p * p = p) (x : matrixImage p) :
+/-- An idempotent matrix fixes the elements of its image. -/
+theorem matrixImage_fixed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {p : Matrix ι ι R} (hp : p * p = p) (x : (Matrix.toLin' p).range) :
     Matrix.toLin' p x.val = x.val := by
-  obtain ⟨z, hz⟩ := x.property
-  rw [← hz, ← LinearMap.comp_apply, ← Matrix.toLin'_mul, hp]
+  have h : IsIdempotentElem (Matrix.toLin' p) := by
+    change (Matrix.toLin' p).comp (Matrix.toLin' p) = Matrix.toLin' p
+    rw [← Matrix.toLin'_mul, hp]
+  exact (LinearMap.IsIdempotentElem.mem_range_iff h).mp x.property
 
 theorem matrixImage_finite (p : Matrix (Fin a) (Fin a) R) :
     Module.Finite R (matrixImage p) := inferInstance
@@ -40,7 +45,7 @@ theorem matrixImage_projective {p : Matrix (Fin a) (Fin a) R} (hp : p * p = p) :
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  exact image_fixed hp x
+  exact matrixImage_fixed hp x
 
 /-- Every genuine finite projective module is the image of a finite
 idempotent matrix over the base ring. -/
@@ -89,14 +94,14 @@ genuine finite projective modules. -/
     apply Subtype.ext
     change Matrix.toLin' u (Matrix.toLin' v x.val) = x.val
     rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, huv]
-    exact image_fixed hq x
+    exact matrixImage_fixed hq x
   have hg : g.comp f = LinearMap.id := by
     apply LinearMap.ext
     intro x
     apply Subtype.ext
     change Matrix.toLin' v (Matrix.toLin' u x.val) = x.val
     rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, hvu]
-    exact image_fixed hp x
+    exact matrixImage_fixed hp x
   exact LinearEquiv.ofLinearMap f g hf hg
 
 /-- Conversely, an isomorphism of the two genuine projective images
@@ -111,8 +116,8 @@ theorem rects_of_matrixImage_equiv
   let uL := (matrixImage q).subtype.comp (e.toLinearMap.comp pL.rangeRestrict)
   let vL := (matrixImage p).subtype.comp (e.symm.toLinearMap.comp qL.rangeRestrict)
   refine ⟨LinearMap.toMatrix' uL, LinearMap.toMatrix' vL, ?_⟩
-  have hs (x : matrixImage p) : pL.rangeRestrict x.val = x := Subtype.ext (image_fixed hp x)
-  have ht (x : matrixImage q) : qL.rangeRestrict x.val = x := Subtype.ext (image_fixed hq x)
+  have hs (x : matrixImage p) : pL.rangeRestrict x.val = x := Subtype.ext (matrixImage_fixed hp x)
+  have ht (x : matrixImage q) : qL.rangeRestrict x.val = x := Subtype.ext (matrixImage_fixed hq x)
   have h₁ : uL.comp pL = uL := by
     apply LinearMap.ext
     intro x
@@ -121,11 +126,11 @@ theorem rects_of_matrixImage_equiv
   have h₂ : qL.comp uL = uL := by
     apply LinearMap.ext
     intro x
-    exact image_fixed hq (e (pL.rangeRestrict x))
+    exact matrixImage_fixed hq (e (pL.rangeRestrict x))
   have h₃ : pL.comp vL = vL := by
     apply LinearMap.ext
     intro x
-    exact image_fixed hp (e.symm (qL.rangeRestrict x))
+    exact matrixImage_fixed hp (e.symm (qL.rangeRestrict x))
   have h₄ : vL.comp qL = vL := by
     apply LinearMap.ext
     intro x

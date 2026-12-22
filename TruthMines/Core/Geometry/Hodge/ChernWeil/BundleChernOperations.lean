@@ -16,7 +16,7 @@ module direct sum on sections, giving the additive de Rham Chern formula.
 namespace TruthMines.Core.Geometry.Hodge
 
 open Bundle
-open scoped ContDiff Manifold
+open scoped ContDiff Manifold TensorProduct
 
 noncomputable section
 
@@ -107,7 +107,6 @@ theorem finite_projective_nativeDirectSumSections :
   let _ : Module.Projective S Γ₁ := h₁.2
   let _ : Module.Finite S Γ₂ := h₂.1
   let _ : Module.Projective S Γ₂ := h₂.2
-  let _ : Module.Projective S (Γ₁ × Γ₂) := SmoothProjectorRep.projectiveModule_prod Γ₁ Γ₂
   let e : Γ⊕ ≃ₗ[S] Γ₁ × Γ₂ := nativeProdSectionsLinearEquiv
   exact ⟨Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective, Module.Projective.of_equiv' e.symm⟩
 
@@ -127,7 +126,6 @@ theorem ofProjectiveModule_nativeDirectSum :
   let _ : Module.Projective S Γ₂ := h₂.2
   let _ : Module.Finite S Γ⊕ := h.1
   let _ : Module.Projective S Γ⊕ := h.2
-  let _ : Module.Projective S (Γ₁ × Γ₂) := SmoothProjectorRep.projectiveModule_prod Γ₁ Γ₂
   have hIso := SmoothProjectorRep.ofProjectiveModule_eq_of_iso Γ⊕ (Γ₁ × Γ₂) nativeProdSectionsLinearEquiv
   change SmoothProjectorRep.ofProjectiveModule (E := E) (M := M) Γ⊕ h.1 h.2 = _
   rw [hIso, SmoothProjectorRep.ofProjectiveModule_add Γ₁ Γ₂,
@@ -144,6 +142,55 @@ theorem grothendieckChernCharacter_nativeDirectSum :
   dsimp only
   rw [ofProjectiveModule_nativeDirectSum, map_add, grothendieckChernCharacter_bundle,
     grothendieckChernCharacter_bundle]
+
+section IntrinsicTensor
+
+variable {ι ι' τ : Type*} [Fintype ι] [DecidableEq ι] [Fintype ι'] [DecidableEq ι']
+  [Fintype τ] [DecidableEq τ] {T : M → Type*}
+  [TopologicalSpace (TotalSpace (τ → ℂ) T)] [∀ x, TopologicalSpace (T x)]
+  [∀ x, AddCommGroup (T x)] [∀ x, Module ℝ (T x)] [∀ x, Module ℂ (T x)]
+  [FiberBundle (τ → ℂ) T] [VectorBundle ℝ (τ → ℂ) T] [VectorBundle ℂ (τ → ℂ) T]
+  [ContMDiffVectorBundle ∞ (τ → ℂ) T 𝓘(ℝ,E)]
+
+local notation "IT" => (ModelWithCorners.prod 𝓘(ℝ,E) 𝓘(ℝ,τ → ℂ))
+local notation "IP" => (ModelWithCorners.prod 𝓘(ℝ,E) 𝓘(ℝ,(κ × η) → ℂ))
+
+/-- The class of any smoothly identified native tensor bundle is the
+product of classes of its two factors. The weighted charts only express
+smoothness of the given identification and do not occur in the equality. -/
+theorem bundleGrothendieckClass_tensor_of_smoothIso
+    (c : WeightedBundleCharts (E := E) (κ := κ) V ι)
+    (d : WeightedBundleCharts (E := E) (κ := η) W ι')
+    (φ : ∀ x, T x ≃ₗ[ℂ] (V x ⊗[ℂ] W x))
+    (hφ : ContMDiff IT IP ∞ (complexBundleMapTotal (κ := τ) (η := κ × η) (fun x =>
+      ((φ x).trans (weightedTensorCore_fiberEquiv c d x)).toLinearMap)))
+    (hψ : ContMDiff IP IT ∞ (complexBundleMapTotal (κ := κ × η) (η := τ) (fun x =>
+      ((φ x).trans (weightedTensorCore_fiberEquiv c d x)).symm.toLinearMap))) :
+    bundleGrothendieckClass (E := E) (κ := τ) (V := T) =
+      bundleGrothendieckClass (E := E) (κ := κ) (V := V) *
+        bundleGrothendieckClass (E := E) (κ := η) (V := W) := by
+  exact (bundleGrothendieckClass_eq_of_smoothIso
+    (fun x => (φ x).trans (weightedTensorCore_fiberEquiv c d x)) hφ hψ).trans
+      (weightedTensorCore_bundleGrothendieckClass c d)
+
+/-- The total Chern character of a smoothly identified native tensor
+bundle is multiplicative in the genuine even de Rham ring. -/
+theorem bundleTotalChernCharacter_tensor_of_smoothIso
+    (c : WeightedBundleCharts (E := E) (κ := κ) V ι)
+    (d : WeightedBundleCharts (E := E) (κ := η) W ι')
+    (φ : ∀ x, T x ≃ₗ[ℂ] (V x ⊗[ℂ] W x))
+    (hφ : ContMDiff IT IP ∞ (complexBundleMapTotal (κ := τ) (η := κ × η) (fun x =>
+      ((φ x).trans (weightedTensorCore_fiberEquiv c d x)).toLinearMap)))
+    (hψ : ContMDiff IP IT ∞ (complexBundleMapTotal (κ := κ × η) (η := τ) (fun x =>
+      ((φ x).trans (weightedTensorCore_fiberEquiv c d x)).symm.toLinearMap))) :
+    bundleTotalChernCharacter (E := E) (κ := τ) (V := T) =
+      bundleTotalChernCharacter (E := E) (κ := κ) (V := V) *
+        bundleTotalChernCharacter (E := E) (κ := η) (V := W) := by
+  rw [← grothendieckChernCharacter_bundle (E := E) (κ := τ) (V := T),
+    bundleGrothendieckClass_tensor_of_smoothIso c d φ hφ hψ, map_mul,
+    grothendieckChernCharacter_bundle, grothendieckChernCharacter_bundle]
+
+end IntrinsicTensor
 
 end
 end TruthMines.Core.Geometry.Hodge

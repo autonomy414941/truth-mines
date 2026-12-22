@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.TotalCharacter
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
+import Mathlib.Tactic.Ring
 
 /-!
 # Grothendieck ring and Chern character of smooth projectors
@@ -132,6 +133,60 @@ theorem toGrothendieckClass_tensor (p q : SmoothProjectorRep E M) :
   rw [← map_mul, ← map_sub, Ideal.Quotient.eq_zero_iff_mem]
   exact (GrothendieckRelation.prod p q).mem_ideal
 
+
+/-- The zero projector represents the zero class. -/
+theorem toGrothendieckClass_zero :
+    (zero (E := E) (M := M)).toGrothendieckClass = 0 := by
+  rw [toGrothendieckClass, Ideal.Quotient.eq_zero_iff_mem]
+  exact (GrothendieckRelation.zero (E := E) (M := M)).mem_ideal
+
+/-- The trivial line represents the unit class. -/
+theorem toGrothendieckClass_trivialLine :
+    (trivialLine (E := E) (M := M)).toGrothendieckClass = 1 := by
+  apply sub_eq_zero.mp
+  unfold toGrothendieckClass
+  rw [← map_one (Ideal.Quotient.mk (grothendieckIdeal (E := E) (M := M))), ← map_sub,
+    Ideal.Quotient.eq_zero_iff_mem]
+  exact (GrothendieckRelation.one (E := E) (M := M)).mem_ideal
+
+private def projectorDifferenceSubring : Subring (GrothendieckRing (E := E) (M := M)) where
+  carrier := {z | ∃ p q : Rep, z = p.toGrothendieckClass - q.toGrothendieckClass}
+  zero_mem' := ⟨zero, zero, (sub_self _).symm⟩
+  one_mem' := ⟨trivialLine, zero, by rw [toGrothendieckClass_trivialLine, toGrothendieckClass_zero, sub_zero]⟩
+  add_mem' := by
+    rintro _ _ ⟨p, q, rfl⟩ ⟨r, s, rfl⟩
+    refine ⟨p.directSum r, q.directSum s, ?_⟩
+    rw [toGrothendieckClass_directSum, toGrothendieckClass_directSum]
+    ring
+  neg_mem' := by
+    rintro _ ⟨p, q, rfl⟩
+    exact ⟨q, p, neg_sub ..⟩
+  mul_mem' := by
+    rintro _ _ ⟨p, q, rfl⟩ ⟨r, s, rfl⟩
+    refine ⟨(p.tensor r).directSum (q.tensor s), (p.tensor s).directSum (q.tensor r), ?_⟩
+    simp only [toGrothendieckClass_directSum, toGrothendieckClass_tensor]
+    ring
+
+/-- Every virtual class in the ring presentation is a difference of
+two genuine projector classes, not a new kind of projective object. -/
+theorem exists_projector_difference (z : GrothendieckRing (E := E) (M := M)) :
+    ∃ p q : Rep, z = p.toGrothendieckClass - q.toGrothendieckClass := by
+  let S := projectorDifferenceSubring (E := E) (M := M)
+  let mk := Ideal.Quotient.mk (grothendieckIdeal (E := E) (M := M))
+  obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective z
+  change mk w ∈ S
+  induction w using MvPolynomial.induction_on with
+  | C a =>
+      rw [show C a = (a : P) from map_intCast C a, map_intCast]
+      exact intCast_mem S a
+  | add p q hp hq =>
+      rw [map_add]
+      exact S.add_mem hp hq
+  | mul_X p q hp =>
+      rw [map_mul]
+      refine S.mul_mem hp ⟨q, zero, ?_⟩
+      change q.toGrothendieckClass = q.toGrothendieckClass - zero.toGrothendieckClass
+      rw [toGrothendieckClass_zero, sub_zero]
 
 variable {A : Type*} [CommRing A]
 

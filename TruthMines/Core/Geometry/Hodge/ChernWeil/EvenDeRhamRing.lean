@@ -112,6 +112,16 @@ abbrev EvenDeRhamGrade (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] (n : ℕ) :=
   SmoothDeRhamCohomology (E := E) (M := M) (2 * n)
 
+/-- Expose the native quotient additive group for the indexed family of
+even grades: instance search for the dependent family required by
+`DirectSum` does not find it from the quotient abbreviation alone. -/
+@[instance_reducible] instance evenDeRhamGradeAddCommGroup (k : ℕ) :
+    AddCommGroup (EvenDeRhamGrade E M k) := by
+  letI : AddCommGroup ↥(closedForms (E := E) (M := M) (2 * k)) :=
+    Submodule.addCommGroup (R := ℝ) (M := SmoothForm E M (2 * k))
+      (closedForms (E := E) (M := M) (2 * k))
+  exact Submodule.Quotient.addCommGroup (exactForms (E := E) (M := M) (2 * k))
+
 /-- The homogeneous cup product, transported from degree `2i + 2j` to
 degree `2(i+j)`. -/
 @[no_expose] def evenCup {i j : ℕ} (a : EvenDeRhamGrade E M i) (b : EvenDeRhamGrade E M j) :

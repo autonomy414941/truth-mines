@@ -6,7 +6,6 @@ public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.Tactic.Ring
 
 /-!
 # Direct sums and tensors of projective matrix images
@@ -74,18 +73,6 @@ private theorem tensorCoordinates_pure (u : ι → R) (v : κ → R) :
   rcases p with ⟨i, j⟩
   exact tensorCoordinates_tmul u v i j
 
-omit [DecidableEq ι] [DecidableEq κ] in
-private theorem kronecker_mulVec_pure (p : Matrix ι ι R) (q : Matrix κ κ R) (u : ι → R) (v : κ → R) :
-    (p ⊗ₖ q) *ᵥ (fun t => u t.1 * v t.2) = fun t => (p *ᵥ u) t.1 * (q *ᵥ v) t.2 := by
-  funext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type, Finset.sum_mul, Finset.mul_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro b _
-  ring
-
 private theorem tCoords_intertwines (p : Matrix ι ι R) (q : Matrix κ κ R) :
     (tensorCoordinates (R := R) ι κ).toLinearMap.comp (TensorProduct.map (Matrix.toLin' p) (Matrix.toLin' q)) =
       (Matrix.toLin' (p ⊗ₖ q)).comp (tensorCoordinates (R := R) ι κ).toLinearMap := by
@@ -94,7 +81,7 @@ private theorem tCoords_intertwines (p : Matrix ι ι R) (q : Matrix κ κ R) :
   change tensorCoordinates ι κ (TensorProduct.map (Matrix.toLin' p) (Matrix.toLin' q) (u ⊗ₜ[R] v)) =
     Matrix.toLin' (p ⊗ₖ q) (tensorCoordinates ι κ (u ⊗ₜ[R] v))
   rw [TensorProduct.map_tmul, tensorCoordinates_pure, tensorCoordinates_pure]
-  simpa only [Matrix.toLin'_apply] using (kronecker_mulVec_pure p q u v).symm
+  simpa only [Matrix.toLin'_apply] using (kronecker_mulVec_product p q u v).symm
 
 private theorem splitImage_id {ι : Type*} [Fintype ι] [DecidableEq ι]
     {p : Matrix ι ι R} (hp : p * p = p) :
@@ -102,9 +89,7 @@ private theorem splitImage_id {ι : Type*} [Fintype ι] [DecidableEq ι]
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  obtain ⟨y, hy⟩ := x.property
-  change Matrix.toLin' p x.val = x.val
-  rw [← hy, ← LinearMap.comp_apply, ← Matrix.toLin'_mul, hp]
+  exact matrixImage_fixed hp x
 
 /-- The image of the Kronecker idempotent is the actual tensor of its
 finite projective images. -/

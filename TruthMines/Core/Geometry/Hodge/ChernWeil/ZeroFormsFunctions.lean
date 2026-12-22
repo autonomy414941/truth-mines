@@ -76,13 +76,13 @@ def smoothZeroFormEquiv :
 
 /-- Multiplication and addition on complex values are smooth over the
 underlying real model. -/
-instance contMDiffRingComplexReal : ContMDiffRing 𝓘(ℝ, ℂ) ∞ ℂ where
+instance contMDiffRingComplexReal (n : ℕ∞ω) : ContMDiffRing 𝓘(ℝ, ℂ) n ℂ where
   contMDiff_add := by
     rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
-    exact (show ContDiff ℝ ∞ (fun p : ℂ × ℂ => p.1 + p.2) from contDiff_fst.add contDiff_snd).contMDiff
+    exact (show ContDiff ℝ n (fun p : ℂ × ℂ => p.1 + p.2) from contDiff_fst.add contDiff_snd).contMDiff
   contMDiff_mul := by
     rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
-    exact (show ContDiff ℝ ∞ (fun p : ℂ × ℂ => p.1 * p.2) from contDiff_fst.mul contDiff_snd).contMDiff
+    exact (show ContDiff ℝ n (fun p : ℂ × ℂ => p.1 * p.2) from contDiff_fst.mul contDiff_snd).contMDiff
 
 /-- Pointwise addition is addition of zero-form fields. -/
 theorem smoothZeroFormEquiv_add (a b : SmoothForm E M 0) :

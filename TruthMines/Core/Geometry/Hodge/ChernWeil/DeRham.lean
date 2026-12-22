@@ -83,11 +83,6 @@ def exactForms : (k : ℕ) → Submodule ℝ ↥(closedForms (E := E) (M := M) k
 abbrev SmoothDeRhamCohomology (k : ℕ) : Type _ := by
   exact (↥(closedForms (E := E) (M := M) k)) ⧸ exactForms (E := E) (M := M) k
 
-/-- The canonical additive group of the native cohomology quotient. -/
-@[instance_reducible] instance smoothDeRhamAddCommGroup (k : ℕ) :
-    AddCommGroup (SmoothDeRhamCohomology (E := E) (M := M) k) :=
-  Submodule.Quotient.addCommGroup (exactForms (E := E) (M := M) k)
-
 /-- The de Rham class represented by a closed form. -/
 def deRhamClass {k : ℕ} (alpha : ↥(closedForms (E := E) (M := M) k)) :
     SmoothDeRhamCohomology (E := E) (M := M) k := by

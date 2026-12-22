@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleKZero
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothProjectiveImage
 public import Mathlib.RingTheory.Finiteness.Prod
+public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Classes of actual finite projective smooth-function modules
@@ -52,11 +53,7 @@ multiplicative unit in the actual projective Grothendieck ring. -/
 theorem ofProjectiveModule_one :
     ofProjectiveModule (E := E) (M := M) S inferInstance inferInstance = (1 : K₀) := by
   rw [ofProjectiveModule_eq S _ _ (trivialLine (E := E) (M := M)) projectiveImage_trivialLine]
-  apply sub_eq_zero.mp
-  unfold toGrothendieckClass
-  rw [← map_one (Ideal.Quotient.mk (grothendieckIdeal (E := E) (M := M))), ← map_sub,
-    Ideal.Quotient.eq_zero_iff_mem]
-  exact (GrothendieckRelation.one (E := E) (M := M)).mem_ideal
+  exact toGrothendieckClass_trivialLine
 
 /-- On any finite projective smooth-function module, the universal Chern
 character recovers the genuine curvature-trace class in each degree
@@ -68,6 +65,17 @@ theorem grothendieckChernCharacter_ofProjectiveModule_apply
       SmoothFormMatrix.projectorChernClass p.mat p.idem n := by
   rw [ofProjectiveModule_eq P hP hP' p e, grothendieckChernCharacter_class, cch,
     SmoothFormMatrix.projectorTotalChernCharacter_apply]
+
+/-- Every virtual class is a difference of the classes of actual finite
+projective smooth-function modules, using their genuine image modules. -/
+theorem exists_projectiveModule_difference (z : K₀) :
+    ∃ p q : SmoothProjectorRep E M,
+      z = ofProjectiveModule p.projectiveImage p.projectiveImage_finite p.projectiveImage_projective -
+        ofProjectiveModule q.projectiveImage q.projectiveImage_finite q.projectiveImage_projective := by
+  obtain ⟨p, q, h⟩ := exists_projector_difference z
+  exact ⟨p, q, by
+    rw [ofProjectiveModule_eq _ _ _ p (LinearEquiv.refl _ _),
+      ofProjectiveModule_eq _ _ _ q (LinearEquiv.refl _ _), ← h]⟩
 
 variable (P Q : Type*) [AddCommGroup P] [Module (SmoothScalarRing E M) P]
   [Module.Finite (SmoothScalarRing E M) P] [Module.Projective (SmoothScalarRing E M) P]
@@ -81,17 +89,10 @@ theorem ofProjectiveModule_eq_of_iso (e : P ≃ₗ[S] Q) :
   obtain ⟨p,⟨f⟩⟩ := exists_projectiveImage (E := E) (M := M) P
   exact (ofProjectiveModule_eq P _ _ p f).trans (ofProjectiveModule_eq Q _ _ p (f.trans e)).symm
 
-/-- The product of two actual finite projective modules is projective. -/
-theorem projectiveModule_prod : Module.Projective S (P × Q) := by
-  obtain ⟨p,⟨f⟩⟩ := exists_projectiveImage (E := E) (M := M) P
-  obtain ⟨q,⟨g⟩⟩ := exists_projectiveImage (E := E) (M := M) Q
-  let _ : Module.Projective S (p.directSum q).projectiveImage := projectiveImage_projective _
-  exact Module.Projective.of_equiv' ((projectiveImage_directSum p q).trans (f.prodCongr g))
-
 /-- Addition is induced by the actual direct sum of finite projective
 smooth-function modules. -/
 theorem ofProjectiveModule_add :
-    ofProjectiveModule (E := E) (M := M) (P × Q) inferInstance (projectiveModule_prod (E := E) (M := M) P Q) =
+    ofProjectiveModule (E := E) (M := M) (P × Q) inferInstance inferInstance =
       ofProjectiveModule (E := E) (M := M) P inferInstance inferInstance +
         ofProjectiveModule (E := E) (M := M) Q inferInstance inferInstance := by
   obtain ⟨p,⟨f⟩⟩ := exists_projectiveImage (E := E) (M := M) P
@@ -100,21 +101,10 @@ theorem ofProjectiveModule_add :
       ((projectiveImage_directSum p q).trans (f.prodCongr g)),
     toGrothendieckClass_directSum, ofProjectiveModule_eq P _ _ p f, ofProjectiveModule_eq Q _ _ q g]
 
-/-- The tensor product of two actual finite projective modules is again
-finite projective, by the Kronecker presentation. -/
-theorem finiteProjectiveModule_tensor :
-    Module.Finite S (P ⊗[S] Q) ∧ Module.Projective S (P ⊗[S] Q) := by
-  obtain ⟨p,⟨f⟩⟩ := exists_projectiveImage (E := E) (M := M) P
-  obtain ⟨q,⟨g⟩⟩ := exists_projectiveImage (E := E) (M := M) Q
-  let e := (projectiveImage_tensor p q).trans (TensorProduct.congr f g)
-  let _ : Module.Finite S (p.tensor q).projectiveImage := projectiveImage_finite _
-  let _ : Module.Projective S (p.tensor q).projectiveImage := projectiveImage_projective _
-  exact ⟨Module.Finite.of_surjective e.toLinearMap e.surjective, Module.Projective.of_equiv' e⟩
-
 /-- Multiplication is induced by the actual tensor product of finite
 projective smooth-function modules. -/
 theorem ofProjectiveModule_mul :
-    ofProjectiveModule (E := E) (M := M) (P ⊗[S] Q) (finiteProjectiveModule_tensor (E := E) (M := M) P Q).1 (finiteProjectiveModule_tensor (E := E) (M := M) P Q).2 =
+    ofProjectiveModule (E := E) (M := M) (P ⊗[S] Q) inferInstance inferInstance =
       ofProjectiveModule (E := E) (M := M) P inferInstance inferInstance *
         ofProjectiveModule (E := E) (M := M) Q inferInstance inferInstance := by
   obtain ⟨p,⟨f⟩⟩ := exists_projectiveImage (E := E) (M := M) P
