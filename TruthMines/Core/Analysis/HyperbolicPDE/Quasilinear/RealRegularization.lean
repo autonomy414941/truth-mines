@@ -54,6 +54,11 @@ private theorem take_contract (u:CC) : ‖takeReal u‖≤‖u‖ := by
   rw [h]
   exact Complex.abs_re_le_norm _
 
+/-- Complexification of a real physical L² field preserves the exact norm. -/
+theorem norm_embed (u:RC):‖embed u‖=‖u‖:=le_antisymm (embed_contract _) (by
+  have h:=take_contract (embed u)
+  simpa only [take_embed] using h)
+
 private theorem real_pair (u:CC) (v:RC) : ⟪takeReal u,v⟫_ℝ=(⟪u,embed v⟫_ℂ).re := by
   rw [L2.inner_def,L2.inner_def]
   change _=RCLike.re (∫x,⟪u x,embed v x⟫_ℂ ∂μ)
@@ -423,10 +428,9 @@ theorem real_friedrichs_powers :
       rw [g,ih,take_embed]
   · obtain ⟨Z,z0⟩:=z 0
     let a:=takeReal (physical 1 u)
-    have isom (y:RC):‖embed y‖=‖y‖:=le_antisymm (embed_contract _) (by simpa only [take_embed] using take_contract (embed y))
     have recZ : physical 0 (Z u)=embed (a-J a):=(z0 u).1
     have one : ‖a-J a‖≤h*K*‖u‖ := calc
-      _ = ‖physical 0 (Z u)‖:=by rw [recZ,isom]
+      _ = ‖physical 0 (Z u)‖:=by rw [recZ,norm_embed]
       _ ≤ ‖physical 0‖*‖Z u‖:=(physical 0).le_opNorm _
       _ ≤ ‖physical 0‖*(‖project 0‖*(h/2)*‖project 1‖*‖u‖):=
         mul_le_mul_of_nonneg_left (z0 u).2 (norm_nonneg _)

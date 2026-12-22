@@ -332,4 +332,4 @@ local existence, propagation of the Einstein constraints, or maximal development
 
 ## Nonlinear Friedrichs approximation
 
-The [quasilinear package](Quasilinear/README.md) constructs real physical approximations on ℝ³ with one H⁵ lifespan and uniform bounds at every fixed higher order.
+The [quasilinear package](Quasilinear/README.md) constructs real physical approximations on ℝ³ with one H⁵ lifespan and uniform bounds at every fixed higher order. Its [local Cauchy theorem](Quasilinear/LocalTransportData.lean) constructs the unsmoothed first-order solution, proves uniqueness against arbitrary smooth germs, and gives common-domain continuous dependence of every spacetime derivative.
