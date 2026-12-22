@@ -32,8 +32,8 @@ variable (W : WeierstrassCurve v.place.Completion)
   [W.IsElliptic] [W.IsMinimal (integers v.place.Completion)]
 local notation "G" => W.toAffine.Point
 
-local instance gMetric : MetricSpace G := finitePlacePointMetric v W
-local instance gAddTopology : IsTopologicalAddGroup G :=
+local instance : MetricSpace G := finitePlacePointMetric v W
+local instance : IsTopologicalAddGroup G :=
   finitePlacePointMetric_topologicalGroup v W
 
 /-- The native formal disc is the open unit ball in the compact point metric. -/

@@ -106,11 +106,15 @@ completion, including the unweighted local term of a global model after a
 specified change to a minimal local equation. In the global sum this
 local value is multiplied by the existing place weight.
 
+[LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
+defines the topology from the affine equation locus with the identity
+adjoined as the point at infinity.
+[LocalReduction/FinitePlacePointTopology.lean](LocalReduction/FinitePlacePointTopology.lean)
+proves that the formal parameter is an isometry on the identity disc.
 [LocalReduction/FinitePlacePointCharts.lean](LocalReduction/FinitePlacePointCharts.lean)
-identifies the formal disc isometrically with the open unit ball of the
-completion, and the full point metric with the one-point compactification
-of the closed affine equation locus. This is the usual local coordinate
-topology, including at points with singular reduction.
+identifies its range with the open unit ball of the completion and
+compares the full metric topology with the affine-coordinate
+compactification, including at points with singular reduction.
 [Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
 uses the continuous duplication error and a summable uniform majorant to
 prove continuity of the actual local Néron function. Its logarithmic
@@ -118,9 +122,11 @@ remainder tends to the discriminant normalization constant.
 [Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
 proves the finite-place minimal-model form of
 [Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465).
-The logarithmic limit and the duplication relation characterize the local
-function uniquely: a difference extends continuously across the origin,
-and compact boundedness and doubling force it to vanish. The identifying
+Continuity away from the identity, existence of a finite logarithmic
+remainder at the identity, and the duplication relation wherever the double is
+nonzero together characterize the local function uniquely. A difference
+of two such functions extends continuously across the identity, then
+compact boundedness and doubling force it to vanish. The identifying
 equivalence gives equality with the same local summand used in the global
 height formula. The result covers all local points of a minimal model, not
 only global points; it does not cover the archimedean case.

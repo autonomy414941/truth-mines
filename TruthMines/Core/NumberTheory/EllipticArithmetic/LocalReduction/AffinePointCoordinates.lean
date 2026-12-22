@@ -53,8 +53,10 @@ def nativePointAffineCompactificationEquiv {F : Type*} [Field F]
   left_inv := by rintro (_ | ⟨x, y, h⟩) <;> rfl
   right_inv := by intro P; cases P <;> rfl
 
-/-- The ordinary topology of a local Weierstrass curve in its affine chart
-with the identity adjoined as the point at infinity. -/
+/-- The topology pulled back from the one-point compactification of the
+affine Weierstrass locus. Here this is just a construction on a normed
+field; the finite-place comparison identifies it with the topology of
+the native compact point metric at finite completions. -/
 @[instance_reducible]
 def nativePointAffineCompactificationTopology {F : Type*} [NormedField F]
     (W : WeierstrassCurve F) [W.IsElliptic] : TopologicalSpace W.toAffine.Point :=
