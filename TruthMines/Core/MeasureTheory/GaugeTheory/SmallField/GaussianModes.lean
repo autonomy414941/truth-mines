@@ -5,6 +5,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
+import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.ProductChart
 
 /-!
 # Gaussian mode integration with explicitly retained zero modes
@@ -78,27 +79,6 @@ private theorem one_gaussian_mode {a : ℝ} (ha : 0 ≤ a) :
     subst a
     simp [normalModeMass, normalModeMeasure]
 
-private theorem lintegral_product_weights_fin {n : ℕ} {X : Type*} [MeasurableSpace X]
-    (μ : Measure X) [SigmaFinite μ] (f : Fin n → X → ℝ≥0∞) (hf : ∀ i, Measurable (f i)) :
-    (∫⁻ x : Fin n → X, (∏ i, f i (x i)) ∂Measure.pi (fun _ : Fin n => μ)) =
-      ∏ i, ∫⁻ x, f i x ∂μ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have fprod : Measurable (fun x : Fin (n + 1) → X => ∏ i, f i (x i)) :=
-      Finset.measurable_prod _ fun i _ => (hf i).comp (measurable_pi_apply i)
-    have hrest : Measurable (fun x : Fin n → X => ∏ i : Fin n, f i.succ (x i)) :=
-      Finset.measurable_prod _ fun i _ => (hf i.succ).comp (measurable_pi_apply i)
-    calc
-      _ = ∫⁻ x : X × (Fin n → X), f 0 x.1 * ∏ i : Fin n, f i.succ (x.2 i)
-            ∂(μ.prod (Measure.pi fun _ : Fin n => μ)) := by
-        rw [← ((measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => μ) 0).symm).lintegral_comp fprod]
-        simp only [MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv,
-          Fin.prod_univ_succ, Fin.insertNth_zero, Equiv.coe_fn_mk, Fin.cons_succ, Fin.zero_succAbove, cast_eq, Fin.cons_zero]
-      _ = (∫⁻ x, f 0 x ∂μ) * ∏ i : Fin n, ∫⁻ x, f i.succ x ∂μ := by
-        rw [lintegral_prod_mul (hf 0).aemeasurable hrest.aemeasurable, ih _ (fun i => hf i.succ)]
-      _ = _ := by rw [Fin.prod_univ_succ]
-
 private theorem diagonal_gaussian_measure {n : ℕ} (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a i) :
     (volume : Measure (Fin n → ℝ)).withDensity
         (fun x => ENNReal.ofReal (Real.exp (-∑ i, a i * (x i) ^ 2))) =
@@ -122,26 +102,8 @@ private theorem diagonal_gaussian_measure {n : ℕ} (a : Fin n → ℝ) (ha : �
       simpa [f, hz] using (inferInstance : SigmaFinite (volume : Measure ℝ))
   let : ∀ i : Fin n, SigmaFinite ((volume : Measure ℝ).withDensity (f i)) := hs
   have hπ : Measure.pi (fun i => (volume : Measure ℝ).withDensity (f i)) =
-        (volume : Measure (Fin n → ℝ)).withDensity (fun x => ∏ i, f i (x i)) := by
-    refine Measure.pi_eq fun s hs₁ => ?_
-    rw [withDensity_apply _ (.univ_pi hs₁), ← lintegral_indicator (.univ_pi hs₁)]
-    have hind (x : Fin n → ℝ) :
-        (Set.univ.pi s).indicator (fun x => ∏ i, f i (x i)) x =
-          ∏ i, (s i).indicator (f i) (x i) := by
-      by_cases hx : x ∈ Set.univ.pi s
-      · rw [Set.indicator_of_mem hx]
-        exact Finset.prod_congr rfl fun i _ => (Set.indicator_of_mem (Set.mem_univ_pi.mp hx i) _).symm
-      · rw [Set.indicator_of_notMem hx]
-        have hh : ∃ i, x i ∉ s i := by simpa [Set.mem_univ_pi, not_forall] using hx
-        obtain ⟨i, hi⟩ := hh
-        exact (Finset.prod_eq_zero (Finset.mem_univ i) (Set.indicator_of_notMem hi _)).symm
-    simp_rw [hind]
-    change (∫⁻ x, (∏ i, (s i).indicator (f i) (x i)) ∂Measure.pi
-      (fun _ : Fin n => (volume : Measure ℝ))) = _
-    rw [lintegral_product_weights_fin _ _ (fun i => (hf i).indicator (hs₁ i))]
-    apply Finset.prod_congr rfl
-    intro i _
-    rw [withDensity_apply _ (hs₁ i), lintegral_indicator (hs₁ i)]
+        (volume : Measure (Fin n → ℝ)).withDensity (fun x => ∏ i, f i (x i)) :=
+    finite_pi_withDensity (volume : Measure ℝ) f hf
   have hp (x : Fin n → ℝ) : ENNReal.ofReal (Real.exp (-∑ i, a i * (x i) ^ 2)) =
       ∏ i : Fin n, f i (x i) := by
     rw [← Finset.sum_neg_distrib, Real.exp_sum, ENNReal.ofReal_prod_of_nonneg]

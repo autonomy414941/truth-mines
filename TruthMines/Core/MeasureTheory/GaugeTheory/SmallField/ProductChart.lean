@@ -5,11 +5,11 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
-# Finite periodic products of the existing `SU(N)` Haar chart
+# Finite product densities and measured charts
 
-The one-link chart in `SUNLieChartAndHaar` already supplies the actual Haar
-density.  This file tensors that identity without an independent chart or
-any assumption of independence for the interacting Wilson weight.
+Shared product-measure currying, products of one-coordinate densities, and
+change of variables for a measurable cutoff and an arbitrary nonnegative
+observable. Periodic transfer and Haar-chart integration use the same product API.
 -/
 
 @[expose] public section
@@ -21,42 +21,119 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory
 open _root_.MeasureTheory Finset Set
 open scoped ENNReal BigOperators
 
+/-- Currying a finite product of sigma-finite measures preserves the
+iterated product measure, including for nonconstant coordinate measures. -/
+theorem measurePreserving_curry_pi {ι κ X : Type*} [Fintype ι] [Fintype κ]
+    [MeasurableSpace X] (ν : ι × κ → Measure X) [∀ p, SigmaFinite (ν p)] :
+    MeasurePreserving (MeasurableEquiv.curry ι κ X) (Measure.pi ν)
+      (Measure.pi fun i => Measure.pi fun j => ν (i, j)) := by
+  let e := MeasurableEquiv.curry ι κ X
+  suffices h : MeasurePreserving e.symm (Measure.pi fun i => Measure.pi fun j => ν (i, j))
+      (Measure.pi ν) from h.symm
+  refine ⟨e.symm.measurable, ?_⟩
+  symm
+  apply Measure.pi_eq
+  intro sets hsets
+  rw [Measure.map_apply e.symm.measurable (MeasurableSet.pi Set.countable_univ (fun i _ => hsets i))]
+  have hpre : e.symm ⁻¹' (Set.pi Set.univ sets) =
+      Set.pi Set.univ (fun i => Set.pi Set.univ fun j => sets (i, j)) := by
+    ext f
+    simp [e, MeasurableEquiv.coe_curry_symm, Function.uncurry]
+  rw [hpre]
+  simp only [Measure.pi_pi, Fintype.prod_prod_type]
+
+private theorem lintegral_product_weights_fin {n : ℕ} {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [SigmaFinite μ] (f : Fin n → X → ℝ≥0∞) (hf : ∀ i, Measurable (f i)) :
+    (∫⁻ x : Fin n → X, (∏ i, f i (x i)) ∂Measure.pi (fun _ : Fin n => μ)) =
+      ∏ i, ∫⁻ x, f i x ∂μ := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have fprod : Measurable (fun x : Fin (n + 1) → X => ∏ i, f i (x i)) :=
+      Finset.measurable_prod _ fun i _ => (hf i).comp (measurable_pi_apply i)
+    have hrest : Measurable (fun x : Fin n → X => ∏ i : Fin n, f i.succ (x i)) :=
+      Finset.measurable_prod _ fun i _ => (hf i.succ).comp (measurable_pi_apply i)
+    calc
+      _ = ∫⁻ x : X × (Fin n → X), f 0 x.1 * ∏ i : Fin n, f i.succ (x.2 i)
+            ∂(μ.prod (Measure.pi fun _ : Fin n => μ)) := by
+        rw [← ((measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => μ) 0).symm).lintegral_comp fprod]
+        simp only [MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv,
+          Fin.prod_univ_succ, Fin.insertNth_zero, Equiv.coe_fn_mk, Fin.cons_succ, Fin.zero_succAbove, cast_eq, Fin.cons_zero]
+      _ = (∫⁻ x, f 0 x ∂μ) * ∏ i : Fin n, ∫⁻ x, f i.succ x ∂μ := by
+        rw [lintegral_prod_mul (hf 0).aemeasurable hrest.aemeasurable, ih _ (fun i => hf i.succ)]
+      _ = _ := by rw [Fin.prod_univ_succ]
+
+private theorem lintegral_product_weights {ι X : Type*} [Fintype ι] [MeasurableSpace X]
+    (μ : Measure X) [SigmaFinite μ] (f : ι → X → ℝ≥0∞) (hf : ∀ i, Measurable (f i)) :
+    (∫⁻ x : ι → X, (∏ i, f i (x i)) ∂Measure.pi (fun _ : ι => μ)) =
+      ∏ i, ∫⁻ x, f i x ∂μ := by
+  classical
+  let e := (Fintype.equivFin ι).symm
+  have hprod : Measurable (fun x : ι → X => ∏ i, f i (x i)) :=
+    Finset.measurable_prod _ fun i _ => (hf i).comp (measurable_pi_apply i)
+  rw [← (measurePreserving_piCongrLeft (fun _ : ι => μ) e).lintegral_comp hprod]
+  simp_rw [← e.prod_comp, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply_apply]
+  exact lintegral_product_weights_fin μ (fun i => f (e i)) (fun i => hf (e i))
+
+/-- A product of one-coordinate densities relative to a sigma-finite
+measure is the density of the finite product of the tilted measures.
+The individual tilts may have infinite total mass. -/
+theorem finite_pi_withDensity {ι X : Type*} [Fintype ι] [MeasurableSpace X]
+    (μ : Measure X) [SigmaFinite μ] (f : ι → X → ℝ≥0∞) (hf : ∀ i, Measurable (f i))
+    [∀ i, SigmaFinite (μ.withDensity (f i))] :
+    Measure.pi (fun i => μ.withDensity (f i)) =
+      (Measure.pi (fun _ : ι => μ)).withDensity (fun x => ∏ i, f i (x i)) := by
+  classical
+  refine Measure.pi_eq fun s hs => ?_
+  rw [withDensity_apply _ (.univ_pi hs), ← lintegral_indicator (.univ_pi hs)]
+  have hind (x : ι → X) :
+      (Set.univ.pi s).indicator (fun x => ∏ i, f i (x i)) x =
+        ∏ i, (s i).indicator (f i) (x i) := by
+    by_cases hx : x ∈ Set.univ.pi s
+    · rw [Set.indicator_of_mem hx]
+      exact Finset.prod_congr rfl fun i _ => (Set.indicator_of_mem (Set.mem_univ_pi.mp hx i) _).symm
+    · rw [Set.indicator_of_notMem hx]
+      have hh : ∃ i, x i ∉ s i := by simpa [Set.mem_univ_pi, not_forall] using hx
+      obtain ⟨i, hi⟩ := hh
+      exact (Finset.prod_eq_zero (Finset.mem_univ i) (Set.indicator_of_notMem hi _)).symm
+  simp_rw [hind]
+  rw [lintegral_product_weights μ _ (fun i => (hf i).indicator (hs i))]
+  apply Finset.prod_congr rfl
+  intro i _
+  rw [withDensity_apply _ (hs i), lintegral_indicator (hs i)]
+
 private theorem pi_withDensity_nonneg {ι X : Type*} [Fintype ι] [MeasurableSpace X]
     (μ : Measure X) [SigmaFinite μ] (j : X → ℝ)
-    (hj : ∀ x, 0 ≤ j x) (hi : Integrable j μ) :
+    (hj : ∀ x, 0 ≤ j x) (hjm : Measurable j) (hi : Integrable j μ) :
     Measure.pi (fun _ : ι => μ.withDensity (fun x => ENNReal.ofReal (j x))) =
       (Measure.pi (fun _ : ι => μ)).withDensity
         (fun x => ENNReal.ofReal (∏ i : ι, j (x i))) := by
-  classical
   let : IsFiniteMeasure (μ.withDensity (fun x => ENNReal.ofReal (j x))) :=
     isFiniteMeasure_withDensity_ofReal hi.hasFiniteIntegral
-  refine Measure.pi_eq fun s hs => ?_
-  rw [withDensity_apply _ (.univ_pi hs), Measure.restrict_pi_pi]
-  have hsI (i : ι) : Integrable j (μ.restrict (s i)) := hi.integrableOn
-  rw [← ofReal_integral_eq_lintegral_ofReal
-    (Integrable.fintype_prod (fun i : ι => hsI i))
-    (Filter.Eventually.of_forall fun x => Finset.prod_nonneg fun i _ => hj (x i))]
-  rw [integral_fintype_prod_eq_prod, ENNReal.ofReal_prod_of_nonneg]
-  · exact Finset.prod_congr rfl fun i _ => by
-      rw [withDensity_apply _ (hs i), ofReal_integral_eq_lintegral_ofReal
-        (hsI i) (Filter.Eventually.of_forall hj)]
-  · intro i _
-    exact integral_nonneg hj
+  rw [finite_pi_withDensity μ (fun _ : ι => fun x => ENNReal.ofReal (j x))
+    (fun _ => hjm.ennreal_ofReal)]
+  congr 1
+  funext x
+  rw [ENNReal.ofReal_prod_of_nonneg fun i _ => hj (x i)]
 
+/-- Tensoring a measured chart carries the finite product of the source
+densities to the genuine product target measure. -/
 theorem chart_product_image {ι X Y : Type*} [Fintype ι] [MeasurableSpace X]
     [MeasurableSpace Y] (μ : Measure X) [SigmaFinite μ]
     (ν : Measure Y) [SigmaFinite ν] (Ψ : X → Y) (hΨ : Measurable Ψ)
-    (j : X → ℝ) (hj : ∀ x, 0 ≤ j x) (hi : Integrable j μ)
+    (j : X → ℝ) (hj : ∀ x, 0 ≤ j x) (hjm : Measurable j) (hi : Integrable j μ)
     (hmap : (μ.withDensity (fun x => ENNReal.ofReal (j x))).map Ψ = ν) :
     ((Measure.pi (fun _ : ι => μ)).withDensity
         (fun x => ENNReal.ofReal (∏ i : ι, j (x i)))).map
         (fun x i => Ψ (x i)) = Measure.pi (fun _ : ι => ν) := by
-  rw [← pi_withDensity_nonneg μ j hj hi]
+  rw [← pi_withDensity_nonneg μ j hj hjm hi]
   have hs : SigmaFinite ((μ.withDensity (fun x => ENNReal.ofReal (j x))).map Ψ) := by
     rw [hmap]
     infer_instance
   rw [Measure.pi_map_pi (hμ := fun _ => hs) (fun _ => hΨ.aemeasurable), hmap]
 
+/-- An integral chart identity against all nonnegative measurable tests
+identifies the underlying restricted pushforward measure. -/
 theorem one_link_chart_map {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) (Ψ : X → Y) (hΨ : Measurable Ψ)
     (j J : X → ℝ) (hJm : Measurable J) (c : ℝ) (hc : 0 ≤ c) (B : Set X) (hB : MeasurableSet B) (V : Set Y)
@@ -121,7 +198,7 @@ theorem finite_product_chart_lintegral {ι X Y : Type*} [Fintype ι]
   have hf : Measurable f := hW.indicator hcutmeas
   have hη : η.map chart = (Measure.pi fun _ : ι => ν).restrict (Set.univ.pi fun _ => V) := by
     rw [Measure.restrict_pi_pi]
-    exact chart_product_image (μ.restrict B) (ν.restrict V) Ψ hΨ j hj hi hmap
+    exact chart_product_image (μ.restrict B) (ν.restrict V) Ψ hΨ j hj hjm hi hmap
   have hJprod : Measurable jprod :=
     (Finset.measurable_prod _ fun i _ => hjm.comp (measurable_pi_apply i)).ennreal_ofReal
   change (∫⁻ u in (inv ⁻¹' D) ∩ Set.univ.pi (fun _ => V), W u

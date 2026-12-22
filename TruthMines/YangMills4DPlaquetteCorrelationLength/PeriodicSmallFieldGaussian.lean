@@ -65,9 +65,6 @@ noncomputable def periodicExpChart {N : ℕ} {L : Fin 4 → ℕ} (hN1 : 1 ≤ N)
     (x : PeriodicChartField N L) : GaugeConfig N L :=
   fun e => sunExpCoord hN1 (x e)
 
-private theorem chartSq_nonneg {N : ℕ} (x : SUNChartVector N) : 0 ≤ chartSq x :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
-
 private theorem curvature_chartSq {N : ℕ} (hN1 : 1 ≤ N) {L : Fin 4 → ℕ}
     (x : PeriodicChartField N L) (p : Plaquette4D L) :
     TruthMines.Core.hsNormSq (plaquetteLinearCurvature (fun e => suAlgOfCoord N (x e)) p) =

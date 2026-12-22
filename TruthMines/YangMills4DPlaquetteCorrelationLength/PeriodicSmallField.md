@@ -34,8 +34,8 @@ the prefactor is one. Constant direction fields are explicitly proved to
 be zero modes. Thus the theorem does not normalize the uncut periodic form,
 discard flat modes, assume a gauge slice is injective, or claim a
 continuum limit. In particular the result remains valid on period-one tori.
-The positive, finite partition integral assertion uses a window of positive
-Lebesgue measure and the same chart-bound assumption.
+For the constant observable one and a window of positive Lebesgue measure,
+the same theorem proves that its mixed reference integral is positive and finite.
 
 ## Existing work and references
 
@@ -45,14 +45,14 @@ Lebesgue measure and the same chart-bound assumption.
   [the small-field normal form](../Core/MeasureTheory/GaugeTheory/SmallField/README.md).
   This package does not move or reimplement either API.
 * The classical positive-mode normalization is
-  [Chalker, *Statistical Field Theory*, §1.1, equations (1.25) and
+  [Chalker and Lukas, *M.Phys Option in Theoretical Physics: C6*, §1.1, equations (1.25) and
   (1.28)–(1.31)](https://www-thphys.physics.ox.ac.uk/people/JohnChalker/theory/lecture-notes.pdf#page=7),
   or [Chatterjee, equations (12.3)–(12.5)](https://arxiv.org/pdf/1602.01222#page=28).
   On a zero axis the density is identically one, so the same exact product
   argument uses Lebesgue on that axis rather than pretending the above
   positive-definite normalization applies there.
 * [Chatterjee, *The leading term of the Yang–Mills free energy*,
-  §§11 and 16–17](https://arxiv.org/abs/1602.01222) develops the weak-coupling
+  Theorem 11.1, the proof of Lemma 17.2, and equation (17.7)](https://arxiv.org/abs/1602.01222) develops the weak-coupling
   Wilson-to-Gaussian comparison on gauge-fixed open boxes with U(N). Our
   module treats the cutoff comparison and physical flat directions on
   the finite SU(N) torus, not that paper's free-energy limit.
