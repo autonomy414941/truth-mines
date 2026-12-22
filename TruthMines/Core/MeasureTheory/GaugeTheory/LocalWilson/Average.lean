@@ -42,9 +42,10 @@ namespace Edge
 variable (e : Edge) (β : ℝ)
 
 /-- Resample Y against the local weight and divide by the original weight.
-This linear operator preserves integration under a Wilson law. It need not
-preserve constants pointwise. -/
-def resample (W : C(LinkField (SUN N), ℂ)) (hn : ∀ ω, W ω ≠ 0) (F : C(LinkField (SUN N), ℂ)) : C(LinkField (SUN N), ℂ) where
+This linear operator preserves pairings against functions independent
+of Y under a Wilson law. It need not preserve constants pointwise. -/
+def resample (W : C(LinkField (SUN N), ℂ)) (hn : ∀ ω, W ω ≠ 0)
+    (F : C(LinkField (SUN N), ℂ)) : C(LinkField (SUN N), ℂ) where
   toFun ω := (W ω)⁻¹ * ∫ v, W (Function.update ω e.upper v) *
     F (Function.update ω e.upper v) ∂sunHaar N
   continuous_toFun := by
@@ -71,7 +72,8 @@ private theorem continuous_profile (F : C(LinkField (SUN N), ℂ)) {X : Type*}
   exact ((continuous_kinetic β (hz.comp continuous_fst) continuous_snd).mul
     (D.continuous.comp hu)).mul (F.continuous.comp (e.continuous_put hu (hz.comp continuous_fst)))
 
-private def later (hD : ∀ ω, D ω ≠ 0) (F : C(LinkField (SUN N), ℂ)) (u : SUN N) : C(LinkField (SUN N), ℂ) :=
+private def later (hD : ∀ ω, D ω ≠ 0) (F : C(LinkField (SUN N), ℂ)) (u : SUN N) :
+    C(LinkField (SUN N), ℂ) :=
   ⟨fun ω => (D ω)⁻¹ * e.profile β D F (u⁻¹ * ω e.upper) ω,
     (D.continuous.inv₀ hD).mul (e.continuous_profile β D F
       (continuous_const.mul (continuous_apply e.upper)) continuous_id)⟩
@@ -107,7 +109,8 @@ private theorem later_reads (hD : ∀ ω, D ω ≠ 0) {b : ℕ} (hb : 1 ≤ b)
 variable (W : C(LinkField (SUN N), ℂ))
 
 /-- Rotate the fixed lower link before taking the averaged insertion. -/
-private def response (hn : ∀ ω, W ω ≠ 0) (F : C(LinkField (SUN N), ℂ)) : C(SUN N, C(LinkField (SUN N), ℂ)) :=
+private def response (hn : ∀ ω, W ω ≠ 0) (F : C(LinkField (SUN N), ℂ)) :
+    C(SUN N, C(LinkField (SUN N), ℂ)) :=
   ContinuousMap.curry ⟨fun p : SUN N × (LinkField (SUN N)) =>
     (W p.2)⁻¹ * e.profile β D F (p.1⁻¹ * e.carried p.2) p.2,
     ((W.continuous.comp continuous_snd).inv₀ fun p => hn p.2).mul

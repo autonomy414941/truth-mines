@@ -1,6 +1,6 @@
 # Global logarithmic Wilson Hamiltonian
 
-**Foundation track:** `yang-mills-gauge-qft`. Fix lattice spacing one. The input is the existing positive, self-adjoint contraction T on the physical OS Hilbert space of an actual even-time periodic infinite-volume Wilson weak limit with nonnegative coupling. There is no discreteness assumption on the spectrum and no strict positivity or unique-vacuum assumption.
+This is part of the `yang-mills-gauge-qft` foundation track at lattice spacing one. The input is the positive self-adjoint contraction T on the physical OS Hilbert space of an actual even-time periodic infinite-volume Wilson weak limit at nonnegative coupling. No discreteness of the spectrum, strict positivity or vacuum uniqueness is assumed. For β > 0 and N ≥ 1, [strict positivity](Injectivity.md) shows that the support S below is the full physical Hilbert space. The domain of the Hamiltonian can still be proper.
 
 ## Target and standard interpretation
 

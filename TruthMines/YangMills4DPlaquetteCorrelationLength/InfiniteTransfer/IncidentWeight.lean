@@ -75,12 +75,8 @@ def cost (a : Face e) (ω : InfiniteGaugeConfig N) : ℝ :=
   1 - (infinitePlaquetteHolonomy ω (anchor e a) (lo e a) (hi e a)).1.trace.re / N
 
 theorem continuous_cost (a : Face e) : Continuous (cost (N := N) e a) := by
-  have ht : Continuous fun ω : InfiniteGaugeConfig N =>
-      (infinitePlaquetteHolonomy ω (anchor e a) (lo e a) (hi e a)).1.trace := by
-    unfold Matrix.trace
-    exact continuous_finsetSum _ fun i _ => (continuous_apply i).comp
-      ((continuous_apply i).comp (continuous_infinitePlaquetteHolonomy _ _ _).subtype_val)
-  exact continuous_const.sub ((Complex.continuous_re.comp ht).div_const _)
+  exact continuous_const.sub ((WilsonTransfer.continuous_sun_trace_re.comp
+    (continuous_infinitePlaquetteHolonomy _ _ _)).div_const _)
 
 private theorem shift_comm (x : SiteZ4) (i j : Fin 4) :
     shiftSiteZ4 (shiftSiteZ4 x i) j = shiftSiteZ4 (shiftSiteZ4 x j) i := by

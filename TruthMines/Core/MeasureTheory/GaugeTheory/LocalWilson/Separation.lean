@@ -29,6 +29,11 @@ open WilsonTransfer
 def kinetic (β : ℝ) (x y : SUN N) : ℂ :=
   Real.exp (-β * (1 - (x * y⁻¹).1.trace.re / N))
 
+/-- The kinetic weight is the product-Haar kernel on a singleton. -/
+theorem kinetic_singleton (β : ℝ) (U V : Unit → SUN N) :
+    kinetic β (U ()) (V ()) = (Real.exp (-β * wilsonKernelEnergy U V) : ℂ) := by
+  simp [kinetic, wilsonKernelEnergy]
+
 theorem kinetic_ne_zero (β : ℝ) (x y : SUN N) : kinetic β x y ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'
 
@@ -39,12 +44,9 @@ theorem kinetic_symm (β : ℝ) (x y : SUN N) : kinetic β x y = kinetic β y x 
 theorem continuous_kinetic {X : Type*} [TopologicalSpace X] (β : ℝ)
     {x y : X → SUN N} (hx : Continuous x) (hy : Continuous y) :
     Continuous fun a => kinetic β (x a) (y a) := by
-  have ht : Continuous fun a => (x a * (y a)⁻¹).1.trace := by
-    unfold Matrix.trace
-    exact continuous_finsetSum _ fun i _ => (continuous_apply i).comp
-      ((continuous_apply i).comp (hx.mul hy.inv).subtype_val)
   exact Complex.continuous_ofReal.comp (Real.continuous_exp.comp
-    (continuous_const.mul (continuous_const.sub ((Complex.continuous_re.comp ht).div_const _))))
+    (continuous_const.mul (continuous_const.sub
+      ((continuous_sun_trace_re.comp (hx.mul hy.inv)).div_const _))))
 
 /-- The convolution has trivial nullspace even if tested only at the points of
 the group. There is no uniform lower bound on its eigenvalues here. -/
@@ -69,7 +71,7 @@ theorem kinetic_separates [NeZero N] {β : ℝ} (hβ : 0 < β)
     change (Real.exp (-β * wilsonKernelEnergy U V) : ℂ) * ((1 : ℂ) * star 1 *
       (J F) V) = kinetic β (V ()) (U ()) * f (V ())
     rw [show (J F) V = f (V ()) from hV, kinetic_symm β (V ()) (U ())]
-    simp [wilsonKernelEnergy, kinetic]
+    rw [kinetic_singleton β U V, star_one, mul_one, one_mul]
   have hz : J F = 0 := by
     by_contra hn
     have hp := wilsonTransferL2_quadratic_pos hβ 1 (fun _ => one_ne_zero) hn
