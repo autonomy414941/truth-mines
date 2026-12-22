@@ -45,11 +45,18 @@ consequence is not formalized here.
 
 - Ferenczi and Rosendal proved the statement for complex HI spaces that are
   separable, reflexive and have no Schauder basis (Theorem 1.8 and Corollary
-  6.8). If a basis is allowed, their Theorem 6.9 leaves one alternative:
-  $X=F\oplus H$ with $F$ finite-dimensional, where the group acts on $H$ as a
-  countable, discrete, locally finite group and no nonzero vector of $H$ has a
-  relatively compact orbit. Steps 2 and 3 below exclude it. For non-reflexive
-  examples, such as the Argyros–Haydon space, they write in Section 8.1 that
+  6.8). If a basis is allowed, their Theorem 6.9 applies to the subgroup
+  $\mathcal G=\mathrm{Isom}_f(X)$ of the isometries $g$ for which $g-1$ has
+  finite rank. Either $\mathcal G$ acts nearly trivially, or there is a
+  $\mathcal G$-invariant decomposition $X=F\oplus H$ with $F$ finite-dimensional
+  such that $\mathcal G$ acts on $H$ as a countable, discrete, locally finite
+  group and no nonzero vector of $H$ has a relatively compact $\mathcal G$-orbit.
+  The scalars are treated separately: every isometry of $X$ is a unimodular
+  scalar times an element of $\mathcal G$, so the full isometry group acts on $H$
+  by unimodular multiples of the elements of $\mathcal G$ and is itself neither
+  countable nor discrete there. Steps 2 and 3 below exclude the second case for
+  $\mathcal G$, and step 6 restores the scalars. For non-reflexive examples, such
+  as the Argyros–Haydon space, Ferenczi and Rosendal write in Section 8.1 that
   "nothing is known about the global behaviour of $\mathrm{Isom}(X)$".
 - They also proved that each single isometry of a complex HI space acts nearly
   trivially (Theorem 6.6), improving a result of Räbiger and Ricker. This is
@@ -84,14 +91,26 @@ be the group of finitary isometries.
    $P$ be the projection onto the range of $T-1$ along the fixed space of $T$.
    Suppose that the orbits of all nonzero vectors in the range of $P$ span
    infinite-dimensional subspaces. Then some conjugate $gPg^{-1}$ is almost
-   orthogonal to any finite number of given conjugates. To see this, one works
-   in a large finite-dimensional subspace with an invariant inner product, where
-   $P$ is an orthogonal projection of rank $r$. The closed convex hull of its
-   conjugates contains a positive operator $Z$ commuting with the group. Its
-   eigenvalues on the range of $P$ have multiplicity at least $N$, so they are
-   at most $r/N$, and hence some $gPg^{-1}$ has small trace against the given
-   conjugates. By Auerbach's theorem in dimension $2r$, small traces give small
-   norms, with constants depending only on $r$.
+   orthogonal to any finite number of given conjugates $hPh^{-1}$, $h\in s$.
+
+   Let $r$ be the rank of $P$, and choose $N$ so large that $|s|\,r^2/N$ is
+   smaller than a bound $\kappa$ that depends only on $r$ and on the required
+   precision. By compactness of the unit sphere in the range of $P$, there is a
+   finite set $t\subseteq\Gamma$ such that, for every nonzero $x$ in this range,
+   the vectors $gx$ with $g\in t$ span a subspace of dimension at least $N$.
+   Choose a finite-dimensional subspace $L$ containing the ranges of $g-1$ for
+   all $g\in s\cup t\cup\{T\}$, and let $\Gamma_0$ be the subgroup of all
+   $g\in\Gamma$ for which the range of $g-1$ is contained in $L$. Then $L$ is
+   invariant under $\Gamma_0$ and has a $\Gamma_0$-invariant inner product, for
+   which $P$ restricts to an orthogonal projection of rank $r$.
+
+   The closed convex hull of the conjugates of this projection under $\Gamma_0$
+   contains a positive operator $Z$ commuting with $\Gamma_0$. Its eigenvalues on
+   the range of $P$ have multiplicity at least $N$, so they are at most $r/N$.
+   Hence there is $g\in\Gamma_0$ for which the traces of $gPg^{-1}$ against the
+   given conjugates have sum less than $\kappa$. By Auerbach's theorem in
+   dimension $2r$, small traces give small norms, with constants depending only
+   on $r$.
 3. **Finite-dimensional orbits**
    ([InvariantSubspace.lean](InvariantSubspace.lean)). If $\Gamma$ acts on an HI
    space, the assumption in step 2 fails. Otherwise there are conjugates

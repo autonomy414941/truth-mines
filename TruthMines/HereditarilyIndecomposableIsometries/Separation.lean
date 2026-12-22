@@ -1,16 +1,14 @@
 module
 
 public import TruthMines.HereditarilyIndecomposableIsometries.Basic
-public import TruthMines.HereditarilyIndecomposableIsometries.Decomposition
 
 /-!
-# Two ways to contradict hereditary indecomposability
+# Sequences separated by contractions
 
-* `IsHereditarilyIndecomposable.false_of_contractions`: a normalised sequence `x` for which, up to a
-  summable error, every finite coordinate projection is induced by a contraction of the whole space.
-  Such a sequence is close to an unconditional basic sequence.
-* `IsHereditarilyIndecomposable.eq_of_not_boundedBelowCofinite`: at most one scalar `μ` has the
-  property that `A - μ` is not bounded below on any closed subspace of finite codimension.
+A hereditarily indecomposable space contains no normalised sequence `x` for which, up to a summable
+error, every finite coordinate projection is induced by a contraction of the whole space
+(`IsHereditarilyIndecomposable.false_of_contractions`). Such a sequence would be close to an
+unconditional basic sequence.
 -/
 
 @[expose] public section

@@ -9,14 +9,16 @@ public import TruthMines.HereditarilyIndecomposableIsometries.MovingProjection
 # Averaging a projection over a group of orthogonal maps
 
 Let `p` be an orthogonal projection of rank `r` on a finite-dimensional real Hilbert space, and `𝒰`
-a family of orthogonal maps closed under multiplication whose commutant commutes with `p`. If every
-nonzero vector of the range of `p` has an orbit spanning a subspace of dimension at least `N`, then
-the traces `tr (v p v⁻¹ u p u⁻¹)`, for `v` in a finite subset of `𝒰`, can be made as small as
-`r ^ 2 / N` simultaneously by a suitable `u ∈ 𝒰`.
+a family of orthogonal maps closed under multiplication whose commutant commutes with `p`. Suppose
+that every nonzero vector of the range of `p` has an orbit spanning a subspace of dimension at least
+`N`, and let `s` be a finite family of elements of `𝒰`. If `|s| * r ^ 2 < κ * N`, then there is
+`u ∈ 𝒰` such that the sum of the traces `tr (v p v⁻¹ u p u⁻¹)` over `v ∈ s` is less than `κ`.
 
 The closed convex hull of the conjugates `u p u⁻¹` contains an operator `Z` commuting with `𝒰`. It
 is positive with trace `r`, and an eigenvalue of `Z` on the range of `p` occurs with multiplicity at
-least `N`, so it is at most `r / N`.
+least `N`, so it is at most `r / N`. Hence the traces `tr (v p v⁻¹ Z)` are at most `r ^ 2 / N`, and
+their sum over `v ∈ s` is at most `|s| * r ^ 2 / N`. The bound for the sum passes from `Z` to one of
+the conjugates.
 -/
 
 @[expose] public section
