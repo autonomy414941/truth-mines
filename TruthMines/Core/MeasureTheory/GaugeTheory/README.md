@@ -132,3 +132,28 @@ identity for arbitrary complex families, not just the displayed example.
 It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
+
+## Ranked-forest gauge fixing and periodic one-axis coarsening
+
+[`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) reduces Banach-valued product-Haar
+integrals, the Wilson partition function, and real and complex Gibbs expectations
+of gauge-invariant observables on the periodic four-dimensional torus to the
+chord variables outside any ranked acyclic forest of links. It provides two
+concrete ranked forests: an explicit coordinate-ordered maximal axial spanning
+comb tree of cardinality `|Λ| - 1` (classical finite-lattice maximal-tree gauge
+fixing) and a periodic even-slice intra-pair matching forest along any
+even-length axis. The finite-tile forest gauge in the four-dimensional
+plaquette-correlation package specializes this shared reduction.
+
+[`BalancedTubeBlockSpin.lean`](BalancedTubeBlockSpin.lean) combines the
+even-slice matching forest with a product-Haar skew-product change of variables
+(`MeasurePreserving.skew_product`) to express the periodic partition function as
+a coarse product-Haar integral of a strictly positive one-axis coarse weight on
+the halved torus, invariant under coarse local `SU(N)` gauge transformations
+whenever the balancing map is conjugation-equivariant. General gauge-invariant
+observables reduce to iterated coarse-plus-detail Haar integrals, and
+two-step longitudinal holonomy observables factor out against the coarse weight.
+For `SU(2)`, the closed-form matrix square root `(2 + Re Tr Ξ)^{-1/2} (I₂ + Ξ)`
+(`I₂` at `-I₂`) supplies a Borel-measurable conjugation-equivariant balancing
+map. These are exact finite-volume change-of-variables identities rather than
+multiscale renormalization or UV-stability bounds.
