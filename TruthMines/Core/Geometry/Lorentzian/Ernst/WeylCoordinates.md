@@ -6,7 +6,10 @@ chart and its actual compatible, torsion-free, smooth connection.
 In the supplied chart, the two orbit coordinates are orthogonal to the
 two cyclic coordinates, the positive orbit metric is `q`, and the
 Lorentzian Gram block is `G`. Both blocks depend only on the orbit
-coordinates.
+coordinates. The model is the standard `EuclideanSpace ℝ (Fin 4)`
+used by the existing Lorentzian chart API, with standard coordinate
+order (stationary, orbit₀, orbit₁, axial). The sum type is only the
+indexing of the displayed block matrices.
 
 ## What is proved
 
@@ -22,23 +25,31 @@ coordinates.
   zero Laplace–Beltrami operator for the orbit metric. The same
   operator is expressed both by the covariant Hessian and by volume
   density divergence.
-* [WeylCoordinates.lean](WeylCoordinates.lean) identifies $\rho$ with
-  the actual Killing Gram radius and constructs $z$ on a convex local
-  patch with $dz=*_{q}d\rho$. At any point with $d\rho\ne0$,
-  $(\rho,z)$ is an actual Mathlib `OpenPartialHomeomorph` between
-  open subsets of the orbit plane. The proof uses the positive Jacobian
-  at the chosen point. The original orbit metric has the form
-  $q=\lambda(d\rho\otimes d\rho+dz\otimes dz)$ for $\lambda>0$.
-  The local chart is shrunk so that this holds throughout its source.
+* [WeylOrbitChart.lean](WeylOrbitChart.lean) supplies the smooth
+  conjugate and conformal orbit-plane chart. Its named positive
+  conformal factor is smooth, as are the chart and its inverse.
+* [WeylCoordinates.lean](WeylCoordinates.lean) proves the two cyclic
+  fields are intrinsic Killing fields and identifies the actual radius
+  with their Gram radius. On a convex orbit patch the real Hodge
+  conjugate satisfies $dz=*_{q}d\rho$. At each noncritical point the
+  actual local chart $(\rho,z)$ has
+  $q=\lambda(d\rho\otimes d\rho+dz\otimes dz)$ with $\lambda>0$.
+  The fields and coefficient smoothness are derived from the supplied
+  spacetime metric, not asserted as independent data.
+* [OrbitChartLift.lean](OrbitChartLift.lean) changes the two orbit
+  coordinates and leaves the cyclic pair fixed. This gives a smooth
+  chart in the same four-dimensional maximal atlas. Its actual metric
+  has the unchanged cyclic Gram block and scalar Euclidean orbit
+  block on a full coordinate neighborhood of each lifted slice point.
 
 The entry point is
 `TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative.vacuum_circle_chart_has_local_weyl_coordinates`.
-`native_killing_area_eq` supplies the radius identification.
-This is the local coordinate input to the existing
-[Ernst–Mazur reduction](README.md). It does not construct the given
-circular chart from Killing fields, establish that the radius has no
-critical points, extend it across rods or to infinity, or give a
-global uniqueness theorem.
+It is a local step toward the [Ernst–Mazur reduction](README.md), not a
+direct construction of its full input. The further $(r,y)$ change of
+variables, the positive axial-norm and potential form in that chart,
+and the actual twist potential are separate. No claim is made about
+constructing initial circular charts, ruling out critical points,
+extending charts across rods or to infinity, or global uniqueness.
 
 ## Native Minkowski instance
 

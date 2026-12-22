@@ -69,5 +69,8 @@ new theorem about rotating black holes.
 
 Regular nondegenerate horizon-axis junctions: [local geometric Ernst estimates](RodCorner.md).
 
-The noncritical regular interior chart can also be obtained from a
-supplied circular vacuum chart by the [local Weyl construction](WeylCoordinates.md).
+The [local Weyl construction](WeylCoordinates.md) gives the smooth
+noncritical orbit coordinates from a supplied circular vacuum chart,
+and their lift to the same spacetime atlas. The $(r,y)$ parameters and
+the twist potential required by the existing Ernst–Mazur comparison
+are not supplied by that construction.

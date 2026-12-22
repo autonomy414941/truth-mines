@@ -31,7 +31,7 @@ namespace TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 
 noncomputable section
 
-def cof2 (a b c : ℝ) : BMat := !![c,-b;-b,a]
+def cof2 (a b c : ℝ) : OrbitMatrix := !![c,-b;-b,a]
 
 theorem sym2_inverse (a b c : ℝ) :
     (sym2 a b c)⁻¹ = (a*c-b^2)⁻¹ • cof2 a b c := by
@@ -54,22 +54,22 @@ private theorem trace_mix_of_sym2 (a b c α β γ A B C d e f : ℝ) (hd : a*c-b
   field_simp [hd]
   ring
 
-private theorem trace_covHess (iq ig : BMat) (dq dG : S → BMat) (ddG : S → S → BMat) (a b : S) :
+private theorem trace_covHess (iq ig : OrbitMatrix) (dq dG : OrbitSlot → OrbitMatrix) (ddG : OrbitSlot → OrbitSlot → OrbitMatrix) (a b : OrbitSlot) :
     (ig * covHess iq dq dG ddG a b).trace =
       (ig * ddG a b).trace - ∑ c, baseΓ iq dq c a b * (ig*dG c).trace := by
   unfold covHess
   rw [Matrix.mul_sub,Matrix.trace_sub,Matrix.mul_sum,Matrix.trace_sum]
   simp [Matrix.trace_smul]
 
-def scalarCovariantLaplace (iq : BMat) (dq : S → BMat) (dr : S → ℝ) (ddr : S → S → ℝ) : ℝ :=
+def scalarCovariantLaplace (iq : OrbitMatrix) (dq : OrbitSlot → OrbitMatrix) (dr : OrbitSlot → ℝ) (ddr : OrbitSlot → OrbitSlot → ℝ) : ℝ :=
   ∑ a, ∑ b, iq a b * (ddr a b - ∑ c, baseΓ iq dq c a b * dr c)
 
 /-- Once the area density's squared identity is differentiated twice, the
 Killing Ricci trace is minus its true covariant scalar Laplacian divided by
 the density. This is the exact algebra at any nonzero area density. -/
-private theorem density_jet_trace (iq : BMat) (dq : S → BMat)
+private theorem density_jet_trace (iq : OrbitMatrix) (dq : OrbitSlot → OrbitMatrix)
     (a b c ρ : ℝ) (ρnz : ρ ≠ 0)
-    (dA dB dC dr : S → ℝ) (ddA ddB ddC ddr : S → S → ℝ)
+    (dA dB dC dr : OrbitSlot → ℝ) (ddA ddB ddC ddr : OrbitSlot → OrbitSlot → ℝ)
     (h0 : a*c-b^2 = -ρ^2)
     (h1 : ∀ k, dA k*c+a*dC k-2*b*dB k = -2*ρ*dr k)
     (h2 : ∀ k l, ddA k l*c+a*ddC k l-2*b*ddB k l+
@@ -114,14 +114,14 @@ private theorem density_jet_trace (iq : BMat) (dq : S → BMat)
   field_simp [ρnz]
   ring
 
-def raisedFluxNumerator (a b c : ℝ) (dρ : S → ℝ) : S → ℝ :=
+def raisedFluxNumerator (a b c : ℝ) (dρ : OrbitSlot → ℝ) : OrbitSlot → ℝ :=
   ![c*dρ 0-b*dρ 1,a*dρ 1-b*dρ 0]
 
-def determinantFirst (a b c : ℝ) (dA dB dC : S → ℝ) (k : S) : ℝ :=
+def determinantFirst (a b c : ℝ) (dA dB dC : OrbitSlot → ℝ) (k : OrbitSlot) : ℝ :=
   dA k*c+a*dC k-2*b*dB k
 
 def raisedFluxNumeratorDivergence (a b c : ℝ)
-    (dA dB dC dρ : S → ℝ) (ddρ : S → S → ℝ) : ℝ :=
+    (dA dB dC dρ : OrbitSlot → ℝ) (ddρ : OrbitSlot → OrbitSlot → ℝ) : ℝ :=
   dC 0*dρ 0+c*ddρ 0 0-dB 0*dρ 1-b*ddρ 0 1+
     (dA 1*dρ 1+a*ddρ 1 1-dB 1*dρ 0-b*ddρ 1 0)
 
@@ -129,7 +129,7 @@ def raisedFluxNumeratorDivergence (a b c : ℝ)
 differential divided by the density is the contraction of the covariant
 Hessian. Here both sides are written out in the same metric first jets. -/
 theorem laplace_divergence_jet (a b c : ℝ) (hdet : a*c-b^2 ≠ 0)
-    (dA dB dC dρ : S → ℝ) (ddρ : S → S → ℝ) :
+    (dA dB dC dρ : OrbitSlot → ℝ) (ddρ : OrbitSlot → OrbitSlot → ℝ) :
     let det := a*c-b^2
     scalarCovariantLaplace (sym2 a b c)⁻¹ (fun k => sym2 (dA k) (dB k) (dC k)) dρ ddρ =
       raisedFluxNumeratorDivergence a b c dA dB dC dρ ddρ/det -
@@ -152,78 +152,47 @@ open scoped Topology
 set_option backward.isDefEq.respectTransparency false
 
 namespace TruthMines.Core.Geometry.Lorentzian.Ernst.WeylAreaDerivatives
-open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative (Plane S BMat)
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative (OrbitPlane OrbitSlot OrbitMatrix planarBasis)
 
 noncomputable section
 
-abbrev E : S → Plane := TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative.planarBasis
+abbrev first (f : OrbitPlane → ℝ) (a : OrbitSlot) (p : OrbitPlane) : ℝ :=
+  TruthMines.Core.Geometry.Lorentzian.Ernst.directional (planarBasis a) f p
 
-abbrev first (f : Plane → ℝ) (a : S) (p : Plane) : ℝ :=
-  TruthMines.Core.Geometry.Lorentzian.Ernst.directional (E a) f p
-
-def second (f : Plane → ℝ) (a b : S) (p : Plane) : ℝ :=
+def second (f : OrbitPlane → ℝ) (a b : OrbitSlot) (p : OrbitPlane) : ℝ :=
   first (first f b) a p
 
-theorem first_contDiffAt {f : Plane → ℝ} {p : Plane} (hf : ContDiffAt ℝ 2 f p) (a : S) :
-    ContDiffAt ℝ 1 (first f a) p := by
-  let ev : (Plane →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (E a)
-  exact ev.contDiff.contDiffAt.comp p (hf.fderiv_right (m := 1) (by norm_num))
-
-theorem first_eq {f g : Plane → ℝ} {p : Plane} (h : f =ᶠ[𝓝 p] g) (a : S) :
-    first f a p = first g a p := congrArg (fun F : Plane →L[ℝ] ℝ => F (E a)) h.fderiv_eq
-
-theorem first_mul {f g : Plane → ℝ} {p : Plane}
-    (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) (a : S) :
-    first (fun y => f y*g y) a p = first f a p*g p + f p*first g a p := by
-  unfold first TruthMines.Core.Geometry.Lorentzian.Ernst.directional
-  rw [fderiv_fun_mul hf hg]
-  simp [mul_comm,add_comm]
-
-theorem first_sub {f g : Plane → ℝ} {p : Plane}
-    (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) (a : S) :
-    first (fun y => f y-g y) a p = first f a p-first g a p := by
-  unfold first TruthMines.Core.Geometry.Lorentzian.Ernst.directional
-  rw [fderiv_fun_sub hf hg]
-  rfl
-
-theorem first_add {f g : Plane → ℝ} {p : Plane}
-    (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) (a : S) :
-    first (fun y => f y+g y) a p = first f a p+first g a p := by
-  unfold first TruthMines.Core.Geometry.Lorentzian.Ernst.directional
-  rw [fderiv_fun_add hf hg]
-  rfl
-
-theorem first_const_mul {f : Plane → ℝ} {p : Plane}
-    (hf : DifferentiableAt ℝ f p) (c : ℝ) (a : S) :
-    first (fun y => c*f y) a p = c*first f a p := by
-  unfold first TruthMines.Core.Geometry.Lorentzian.Ernst.directional
+private theorem first_const_mul {f : OrbitPlane → ℝ} {p : OrbitPlane}
+    (hf : DifferentiableAt ℝ f p) (c : ℝ) (a : OrbitSlot) :
+    directional (planarBasis a) (fun y => c*f y) p = c*directional (planarBasis a) f p := by
+  unfold directional
   rw [(hf.hasFDerivAt.const_mul c).fderiv]
   rfl
 
-private theorem first_neg (f : Plane → ℝ) (p : Plane) (a : S) :
-    first (fun y => -f y) a p = -first f a p := by
-  unfold first TruthMines.Core.Geometry.Lorentzian.Ernst.directional
+private theorem first_neg (f : OrbitPlane → ℝ) (p : OrbitPlane) (a : OrbitSlot) :
+    directional (planarBasis a) (fun y => -f y) p = -directional (planarBasis a) f p := by
+  unfold directional
   rw [fderiv_fun_neg]
   rfl
 
-def radius (G : Plane → BMat) (p : Plane) : ℝ := √(-(G p).det)
+def radius (G : OrbitPlane → OrbitMatrix) (p : OrbitPlane) : ℝ := √(-(G p).det)
 
-private def W (G : Plane → BMat) (p : Plane) : ℝ :=
+private def W (G : OrbitPlane → OrbitMatrix) (p : OrbitPlane) : ℝ :=
   G p 0 0 * G p 1 1 - G p 0 1 * G p 0 1
 
-private theorem determinant_eq (G : Plane → BMat) (p : Plane) (hs : G p 0 1 = G p 1 0) :
+private theorem determinant_eq (G : OrbitPlane → OrbitMatrix) (p : OrbitPlane) (hs : G p 0 1 = G p 1 0) :
     (G p).det = W G p := by
   rw [Matrix.det_fin_two]
   simp [W,hs]
 
-private theorem square_relation (G : Plane → BMat) (p : Plane)
+private theorem square_relation (G : OrbitPlane → OrbitMatrix) (p : OrbitPlane)
     (hs : G p 0 1 = G p 1 0) (hd : (G p).det < 0) :
     W G p = -(radius G p * radius G p) := by
   rw [← determinant_eq G p hs,radius,← pow_two,Real.sq_sqrt (neg_nonneg.mpr hd.le),neg_neg]
 
-theorem radius_contDiffAt {n : ℕ∞ω} {G : Plane → BMat} {U : Set Plane} (ho : IsOpen U) {p : Plane} (hp : p ∈ U)
+theorem radius_contDiffAt {n : ℕ∞ω} {G : OrbitPlane → OrbitMatrix} {U : Set OrbitPlane} (ho : IsOpen U) {p : OrbitPlane} (hp : p ∈ U)
     (hs : ∀ y ∈ U, G y 0 1 = G y 1 0) (hd : (G p).det < 0)
-    (hc : ∀ i j : S, ContDiffAt ℝ n (fun y => G y i j) p) :
+    (hc : ∀ i j : OrbitSlot, ContDiffAt ℝ n (fun y => G y i j) p) :
     ContDiffAt ℝ n (radius G) p := by
   have hw : ContDiffAt ℝ n (W G) p :=
     ((hc 0 0).mul (hc 1 1)).sub ((hc 0 1).mul (hc 0 1))
@@ -233,10 +202,10 @@ theorem radius_contDiffAt {n : ℕ∞ω} {G : Plane → BMat} {U : Set Plane} (h
     rw [determinant_eq G y (hs y hy)]
   exact hneg.sqrt (neg_ne_zero.mpr hd.ne)
 
-private theorem first_relation {G : Plane → BMat} {U : Set Plane} (ho : IsOpen U)
+private theorem first_relation {G : OrbitPlane → OrbitMatrix} {U : Set OrbitPlane} (ho : IsOpen U)
     (hs : ∀ y ∈ U, G y 0 1 = G y 1 0) (hd : ∀ y ∈ U, (G y).det < 0)
-    (hc : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun z => G z i j) y)
-    {p : Plane} (hp : p ∈ U) (k : S) :
+    (hc : ∀ y ∈ U, ∀ i j : OrbitSlot, ContDiffAt ℝ 2 (fun z => G z i j) y)
+    {p : OrbitPlane} (hp : p ∈ U) (k : OrbitSlot) :
     first (fun y => G y 0 0) k p * G p 1 1 + G p 0 0 * first (fun y => G y 1 1) k p -
        2*G p 0 1*first (fun y => G y 0 1) k p = -2*radius G p*first (radius G) k p := by
   let a := fun y => G y 0 0
@@ -249,16 +218,16 @@ private theorem first_relation {G : Plane → BMat} {U : Set Plane} (ho : IsOpen
   have hr : DifferentiableAt ℝ r p := (radius_contDiffAt ho hp hs (hd p hp) (hc p hp)).differentiableAt (by norm_num)
   have eq : (fun y => a y*c y-b y*b y) =ᶠ[𝓝 p] fun y => -(r y*r y) := by
     filter_upwards [ho.mem_nhds hp] with y hy using square_relation G y (hs y hy) (hd y hy)
-  have he := first_eq eq k
-  rw [first_sub (f := fun y => a y*c y) (g := fun y => b y*b y) (ha.mul hh) (hb.mul hb),
-    first_neg (fun y => r y*r y),first_mul ha hh,first_mul hb hb,first_mul hr hr] at he
+  have he := directional_congr (planarBasis k) eq
+  rw [directional_sub_real (planarBasis k) (a := fun y => a y*c y) (b := fun y => b y*b y) (ha.mul hh) (hb.mul hb),
+    first_neg (fun y => r y*r y),directional_mul_real (planarBasis k) ha hh,directional_mul_real (planarBasis k) hb hb,directional_mul_real (planarBasis k) hr hr] at he
   change first a k p*c p + a p*first c k p - 2*b p*first b k p = -2*r p*first r k p
   linarith only [he]
 
-theorem mixed_relation {G : Plane → BMat} {U : Set Plane} (ho : IsOpen U)
+theorem mixed_relation {G : OrbitPlane → OrbitMatrix} {U : Set OrbitPlane} (ho : IsOpen U)
     (hs : ∀ y ∈ U, G y 0 1 = G y 1 0) (hd : ∀ y ∈ U, (G y).det < 0)
-    (hc : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun z => G z i j) y)
-    {p : Plane} (hp : p ∈ U) (k l : S) :
+    (hc : ∀ y ∈ U, ∀ i j : OrbitSlot, ContDiffAt ℝ 2 (fun z => G z i j) y)
+    {p : OrbitPlane} (hp : p ∈ U) (k l : OrbitSlot) :
     second (fun y => G y 0 0) k l p * G p 1 1 + G p 0 0 * second (fun y => G y 1 1) k l p -
       2*G p 0 1*second (fun y => G y 0 1) k l p +
       first (fun y => G y 0 0) k p * first (fun y => G y 1 1) l p +
@@ -274,24 +243,24 @@ theorem mixed_relation {G : Plane → BMat} {U : Set Plane} (ho : IsOpen U)
   have hh : DifferentiableAt ℝ c p := (hc p hp 1 1).differentiableAt (by norm_num)
   have hrC := radius_contDiffAt ho hp hs (hd p hp) (hc p hp)
   have hr : DifferentiableAt ℝ r p := hrC.differentiableAt (by norm_num)
-  have ha' : DifferentiableAt ℝ (first a l) p := (first_contDiffAt (hc p hp 0 0) l).differentiableAt (by norm_num)
-  have hb' : DifferentiableAt ℝ (first b l) p := (first_contDiffAt (hc p hp 0 1) l).differentiableAt (by norm_num)
-  have hc' : DifferentiableAt ℝ (first c l) p := (first_contDiffAt (hc p hp 1 1) l).differentiableAt (by norm_num)
-  have hr' : DifferentiableAt ℝ (first r l) p := (first_contDiffAt hrC l).differentiableAt (by norm_num)
+  have ha' : DifferentiableAt ℝ (first a l) p := (directional_contDiffAt (n := 1) (planarBasis l) (hc p hp 0 0)).differentiableAt (by norm_num)
+  have hb' : DifferentiableAt ℝ (first b l) p := (directional_contDiffAt (n := 1) (planarBasis l) (hc p hp 0 1)).differentiableAt (by norm_num)
+  have hc' : DifferentiableAt ℝ (first c l) p := (directional_contDiffAt (n := 1) (planarBasis l) (hc p hp 1 1)).differentiableAt (by norm_num)
+  have hr' : DifferentiableAt ℝ (first r l) p := (directional_contDiffAt (n := 1) (planarBasis l) hrC).differentiableAt (by norm_num)
   have eq : (fun y => first a l y*c y+a y*first c l y-(2:ℝ)*(b y*first b l y)) =ᶠ[𝓝 p]
       fun y => (-2:ℝ)*(r y*first r l y) := by
     filter_upwards [ho.mem_nhds hp] with y hy
     have hl := first_relation ho hs hd hc hy l
     change first a l y*c y+a y*first c l y-2*b y*first b l y = -2*r y*first r l y at hl
     linear_combination hl
-  have hd2 := first_eq eq k
-  rw [first_sub (f := fun y => first a l y*c y+a y*first c l y)
-      (g := fun y => (2:ℝ)*(b y*first b l y)) ((ha'.mul hh).add (ha.mul hc')) ((hb.mul hb').const_mul 2),
-    first_add (f := fun y => first a l y*c y) (g := fun y => a y*first c l y)
+  have hd2 := directional_congr (planarBasis k) eq
+  rw [directional_sub_real (planarBasis k) (a := fun y => first a l y*c y+a y*first c l y)
+      (b := fun y => (2:ℝ)*(b y*first b l y)) ((ha'.mul hh).add (ha.mul hc')) ((hb.mul hb').const_mul 2),
+    directional_add_real (planarBasis k) (a := fun y => first a l y*c y) (b := fun y => a y*first c l y)
       (ha'.mul hh) (ha.mul hc'),
-    first_mul ha' hh,first_mul ha hc',
-    first_const_mul (f := fun y => b y*first b l y) (hb.mul hb'),first_mul hb hb',
-    first_const_mul (f := fun y => r y*first r l y) (hr.mul hr'),first_mul hr hr'] at hd2
+    directional_mul_real (planarBasis k) ha' hh,directional_mul_real (planarBasis k) ha hc',
+    first_const_mul (f := fun y => b y*first b l y) (hb.mul hb'),directional_mul_real (planarBasis k) hb hb',
+    first_const_mul (f := fun y => r y*first r l y) (hr.mul hr'),directional_mul_real (planarBasis k) hr hr'] at hd2
   change first (first a l) k p * c p + a p*first (first c l) k p -
       2*b p*first (first b l) k p + first a k p*first c l p + first a l p*first c k p -
       2*first b k p*first b l p = -2*(first r k p*first r l p + r p*first (first r l) k p)
@@ -306,24 +275,24 @@ namespace TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 noncomputable section
 open TruthMines.Core.Geometry.Lorentzian.Ernst.WeylAreaDerivatives
 
-theorem repr_sym2 (A : BMat) (h : A 0 1 = A 1 0) :
+theorem repr_sym2 (A : OrbitMatrix) (h : A 0 1 = A 1 0) :
     sym2 (A 0 0) (A 0 1) (A 1 1) = A := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sym2,h]
 
-private theorem repr_sym_pair (P : S → BMat) (h : ∀ a, P a 0 1 = P a 1 0) :
+private theorem repr_sym_pair (P : OrbitSlot → OrbitMatrix) (h : ∀ a, P a 0 1 = P a 1 0) :
     ![sym2 (P 0 0 0) (P 0 0 1) (P 0 1 1),sym2 (P 1 0 0) (P 1 0 1) (P 1 1 1)] = P := by
   funext a
   fin_cases a
   · exact repr_sym2 (P 0) (h 0)
   · exact repr_sym2 (P 1) (h 1)
 
-private theorem sym_inv_offdiag (A : BMat) (h : A 0 1 = A 1 0) :
+private theorem sym_inv_offdiag (A : OrbitMatrix) (h : A 0 1 = A 1 0) :
     A⁻¹ 0 1 = A⁻¹ 1 0 := by
   rw [← repr_sym2 A h,sym2_inverse]
   simp [cof2]
 
-private theorem generic_trace_reduction (iq ig : BMat) (dq dG : S → BMat) (ddG : S → S → BMat)
+private theorem generic_trace_reduction (iq ig : OrbitMatrix) (dq dG : OrbitSlot → OrbitMatrix) (ddG : OrbitSlot → OrbitSlot → OrbitMatrix)
     (hq : iq 0 1 = iq 1 0) (hg : ig 0 1 = ig 1 0)
     (hq' : ∀ a, dq a 0 1 = dq a 1 0) (hg' : ∀ a, dG a 0 1 = dG a 1 0) :
     (ig * Matrix.of (ricCyclic iq ig dq dG ddG)).trace = traceFormula iq ig dq dG ddG := by
@@ -334,8 +303,8 @@ private theorem generic_trace_reduction (iq ig : BMat) (dq dG : S → BMat) (ddG
   rw [repr_sym2 iq hq,repr_sym2 ig hg,repr_sym_pair dq hq',repr_sym_pair dG hg'] at ht
   exact ht
 
-theorem firstBlock_offdiag {q : Plane → BMat} {U : Set Plane}
-    (ho : IsOpen U) {p : Plane} (hp : p ∈ U) (hs : ∀ y ∈ U, q y 0 1 = q y 1 0) (a : S) :
+theorem firstBlock_offdiag {q : OrbitPlane → OrbitMatrix} {U : Set OrbitPlane}
+    (ho : IsOpen U) {p : OrbitPlane} (hp : p ∈ U) (hs : ∀ y ∈ U, q y 0 1 = q y 1 0) (a : OrbitSlot) :
     firstBlock q p a 0 1 = firstBlock q p a 1 0 := by
   have he : (fun y => q y 0 1) =ᶠ[𝓝 p] fun y => q y 1 0 := by
     filter_upwards [ho.mem_nhds hp] with y hy using hs y hy
@@ -343,11 +312,11 @@ theorem firstBlock_offdiag {q : Plane → BMat} {U : Set Plane}
   rw [he.fderiv_eq]
   rfl
 
-private theorem trace_native_area_formula {q G : Plane → BMat} {U : Set Plane} (ho : IsOpen U)
-    (hGsym : ∀ y ∈ U, ∀ i j : S, G y i j = G y j i)
+private theorem trace_native_area_formula {q G : OrbitPlane → OrbitMatrix} {U : Set OrbitPlane} (ho : IsOpen U)
+    (hGsym : ∀ y ∈ U, ∀ i j : OrbitSlot, G y i j = G y j i)
     (hGdet : ∀ y ∈ U, (G y).det < 0)
-    (hGcd : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun z => G z i j) y)
-    {p : Plane} (hp : p ∈ U) :
+    (hGcd : ∀ y ∈ U, ∀ i j : OrbitSlot, ContDiffAt ℝ 2 (fun z => G z i j) y)
+    {p : OrbitPlane} (hp : p ∈ U) :
     traceFormula (q p)⁻¹ (G p)⁻¹ (firstBlock q p) (firstBlock G p) (secondBlock G p) =
       -(scalarCovariantLaplace (q p)⁻¹ (firstBlock q p)
         (fun k => first (radius G) k p) (fun k l => second (radius G) k l p))/(radius G p) := by
@@ -362,13 +331,13 @@ private theorem trace_native_area_formula {q G : Plane → BMat} {U : Set Plane}
     (fun a b => second (fun y => G y 0 0) a b p) (fun a b => second (fun y => G y 0 1) a b p)
     (fun a b => second (fun y => G y 1 1) a b p) (fun a b => second (radius G) a b p)
     (by simpa only [pow_two] using h0) hd1 hd2
-  have hGcd' (y) (hy : y ∈ U) (i j : S) : DifferentiableAt ℝ (fun z => G z i j) y :=
+  have hGcd' (y) (hy : y ∈ U) (i j : OrbitSlot) : DifferentiableAt ℝ (fun z => G z i j) y :=
     (hGcd y hy i j).differentiableAt (by norm_num)
   have eP : (fun m => sym2 (first (fun y => G y 0 0) m p) (first (fun y => G y 0 1) m p)
       (first (fun y => G y 1 1) m p)) = firstBlock G p := by
     funext m
     exact repr_sym2 (firstBlock G p m) (firstBlock_offdiag ho hp (fun y hy => hGsym y hy 0 1) m)
-  have eS (a b : S) : secondBlock G p a b 0 1 = secondBlock G p a b 1 0 := by
+  have eS (a b : OrbitSlot) : secondBlock G p a b 0 1 = secondBlock G p a b 1 0 := by
     have ex : (fun z => firstBlock G z b 0 1) =ᶠ[𝓝 p] fun z => firstBlock G z b 1 0 := by
       filter_upwards [ho.mem_nhds hp] with z hz
       exact firstBlock_offdiag ho hz (fun y hy => hGsym y hy 0 1) b
@@ -389,19 +358,19 @@ open scoped Manifold ContDiff Topology
 Killing Gram determinant is harmonic for the orbit metric in a regular
 locally circular vacuum chart. This is the covariant-Hessian presentation
 of the scalar Laplace–Beltrami operator. -/
-theorem intrinsic_vacuum_area_covariant_harmonic {X : Type*} [TopologicalSpace X] [ChartedSpace V X]
-    [IsManifold 𝓘(ℝ,V) ∞ X]
-    (g : PseudoRiemannianMetric 𝓘(ℝ,V) X)
-    (D : CovariantDerivative 𝓘(ℝ,V) V (TangentSpace 𝓘(ℝ,V) : X → Type _))
+theorem intrinsic_vacuum_area_covariant_harmonic {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X]
+    [IsManifold 𝓘(ℝ,SpacetimeModel) ∞ X]
+    (g : PseudoRiemannianMetric 𝓘(ℝ,SpacetimeModel) X)
+    (D : CovariantDerivative 𝓘(ℝ,SpacetimeModel) SpacetimeModel (TangentSpace 𝓘(ℝ,SpacetimeModel) : X → Type _))
     (hg : g.Compatible D) (ht : D.torsion = 0)
-    (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U)
-    (c : OpenPartialHomeomorph X V) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,V) ∞ X)
-    {p : X} (hp : p ∈ c.source) (q G : Plane → BMat) {U : Set Plane} (ho : IsOpen U) (hx : proj (c p) ∈ U)
+    (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn SpacetimeModel ∞ D.toFun U)
+    (c : OpenPartialHomeomorph X SpacetimeModel) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,SpacetimeModel) ∞ X)
+    {p : X} (hp : p ∈ c.source) (q G : OrbitPlane → OrbitMatrix) {U : Set OrbitPlane} (ho : IsOpen U) (hx : proj (c p) ∈ U)
     (hqs : ∀ y ∈ U, q y 0 1 = q y 1 0)
-    (hGs : ∀ y ∈ U, ∀ i j : S, G y i j = G y j i)
+    (hGs : ∀ y ∈ U, ∀ i j : OrbitSlot, G y i j = G y j i)
     (hqd : ∀ y ∈ U, 0 < (q y).det) (hGd : ∀ y ∈ U, (G y).det < 0)
-    (hqc : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun z => q z i j) y)
-    (hGc : ∀ y ∈ U, ∀ i j : S, ContDiffAt ℝ 2 (fun z => G z i j) y)
+    (hqc : ∀ y ∈ U, ∀ i j : OrbitSlot, ContDiffAt ℝ 2 (fun z => q z i j) y)
+    (hGc : ∀ y ∈ U, ∀ i j : OrbitSlot, ContDiffAt ℝ 2 (fun z => G z i j) y)
     (hrep : blockMetric g c =ᶠ[𝓝 (c p)] blockRepresentative q G)
     (hVac : ricciTensor D (hreg) ht p = 0) :
     let y := proj (c p)
@@ -413,8 +382,8 @@ theorem intrinsic_vacuum_area_covariant_harmonic {X : Type*} [TopologicalSpace X
     fun z hz => isUnit_iff_ne_zero.mpr (hGd z hz).ne,
     fun z hz i j => (hqc z hz i j).differentiableAt (by norm_num),
     fun z hz i j => (hGc z hz i j).differentiableAt (by norm_num)⟩
-  have hda (a i j : S) : DifferentiableAt ℝ (fun z => firstBlock G z a i j) y :=
-    (first_contDiffAt (hGc y hx i j) a).differentiableAt (by norm_num)
+  have hda (a i j : OrbitSlot) : DifferentiableAt ℝ (fun z => firstBlock G z a i j) y :=
+    (directional_contDiffAt (n := 1) (planarBasis a) (hGc y hx i j)).differentiableAt (by norm_num)
   have hzero : Matrix.of (ricCyclic (q y)⁻¹ (G y)⁻¹ (firstBlock q y) (firstBlock G y) (secondBlock G y)) = 0 := by
     ext i j
     change ricCyclic (q y)⁻¹ (G y)⁻¹ (firstBlock q y) (firstBlock G y)
