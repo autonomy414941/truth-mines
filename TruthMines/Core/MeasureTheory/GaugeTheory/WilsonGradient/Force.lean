@@ -50,19 +50,6 @@ theorem ambientWilsonAction_on_SUN {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero
     ambientWilsonAction β (fun e => (U e).1) = wilsonAction β U := rfl
 
 
-private theorem contDiff_finite_sum {ι E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {n : ℕ∞ω} {f : ι → E → F} (s : Finset ι) (h : ∀ k ∈ s, ContDiff ℝ n (f k)) :
-    ContDiff ℝ n (fun u => ∑ k ∈ s, f k u) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using (contDiff_const (c := (0 : F)))
-  | insert e s he ih =>
-    simp only [Finset.sum_insert he]
-    exact (h e (Finset.mem_insert_self _ _)).add
-      (ih (fun k hk => h k (Finset.mem_insert_of_mem hk)))
-
 private theorem contDiff_matrix_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {N : ℕ} {n : ℕ∞ω} {f g : E → Matrix (Fin N) (Fin N) ℂ}
     (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) :
@@ -72,7 +59,7 @@ private theorem contDiff_matrix_mul {E : Type*} [NormedAddCommGroup E] [NormedSp
   apply contDiff_pi.2
   intro j
   simp only [Matrix.mul_apply]
-  exact contDiff_finite_sum _ (fun k _ =>
+  exact ContDiff.sum (fun k _ =>
     (contDiff_pi.1 (contDiff_pi.1 hf i) k).mul (contDiff_pi.1 (contDiff_pi.1 hg k) j))
 
 private theorem contDiff_matrix_conjTranspose {E : Type*}
@@ -99,13 +86,13 @@ theorem contDiff_ambientWilsonAction {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZe
     (β : ℝ) : ContDiff ℝ ⊤ (ambientWilsonAction (N := N) (L := L) β) := by
   unfold ambientWilsonAction
   apply contDiff_const.mul
-  apply contDiff_finite_sum
+  apply ContDiff.sum
   intro p _
   apply contDiff_const.sub
   apply ContDiff.div_const
   apply Complex.reCLM.contDiff.comp
   simp only [Matrix.trace, Matrix.diag]
-  exact contDiff_finite_sum _ (fun i _ =>
+  exact ContDiff.sum (fun i _ =>
     contDiff_pi.1 (contDiff_pi.1 (contDiff_ambientPlaquetteWord p) i) i)
 
 /-- Orthogonal real-trace projection onto traceless skew-Hermitian matrices. -/
@@ -132,13 +119,14 @@ theorem lieProjection_conjTranspose {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
     simp [sub_eq_add_neg, add_comm]
   rw [he, smul_neg]
 
-private theorem lieProjection_trace {N : ℕ} (hN : 0 < N) (A : Matrix (Fin N) (Fin N) ℂ) :
+theorem lieProjection_trace {N : ℕ} (hN : 0 < N) (A : Matrix (Fin N) (Fin N) ℂ) :
     (lieProjection A).trace = 0 := by
   have hn : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
   simp [lieProjection, Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_one, div_mul_cancel₀ _ hn]
 
 
-private theorem lieProjection_realTrace_pairing {N : ℕ} (A X : Matrix (Fin N) (Fin N) ℂ)
+/-- The real trace pairing with a Lie algebra vector is unchanged by projection. -/
+theorem lieProjection_realTrace_pairing {N : ℕ} (A X : Matrix (Fin N) (Fin N) ℂ)
     (hs : Xᴴ = -X) (ht : X.trace = 0) :
     (((lieProjection A)ᴴ * X).trace).re = ((Aᴴ * X).trace).re := by
   have hstar : star (A * X).trace = - (Aᴴ * X).trace := by
@@ -158,8 +146,10 @@ private theorem lieProjection_realTrace_pairing {N : ℕ} (A X : Matrix (Fin N) 
 
 
 
+/-- Coordinates of the finite matrix-link tangent space. -/
 abbrev EntryIndex (N : ℕ) (L : Fin 4 → ℕ) := Link4D L × (Fin N × Fin N)
 
+/-- Tangent field supported at one real or imaginary matrix coordinate. -/
 def bumpEntry {N : ℕ} {L : Fin 4 → ℕ} (k : EntryIndex N L) (z : ℂ) :
     WilsonMatrixConfig N L := fun e i j => if (e, (i,j)) = k then z else 0
 
@@ -181,6 +171,7 @@ private theorem ambientEntryExpansion {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZ
   · exact Finset.sum_congr rfl (fun k _ => h k)
   · simp
 
+/-- Ambient real Wilson gradient in the real and imaginary link coordinates. -/
 def ambientWilsonGradient {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (U : WilsonMatrixConfig N L) : WilsonMatrixConfig N L := fun e i j =>
   let D := fderiv ℝ (ambientWilsonAction β) U
@@ -274,7 +265,7 @@ private theorem contDiff_lieProjection_comp {E : Type*} [NormedAddCommGroup E]
   let H x := f x - (f x)ᴴ
   have hH : ContDiff ℝ n H := hf.sub (contDiff_matrix_conjTranspose hf)
   have hT : ContDiff ℝ n (fun x => (H x).trace) :=
-    contDiff_finite_sum _ (fun i _ => contDiff_pi.1 (contDiff_pi.1 hH i) i)
+    ContDiff.sum (fun i _ => contDiff_pi.1 (contDiff_pi.1 hH i) i)
   exact (hH.sub ((hT.div_const (N : ℂ)).smul contDiff_const)).const_smul (1 / 2 : ℂ)
 
 /-- The ambient Wilson gradient vector field used in the link ODE. -/

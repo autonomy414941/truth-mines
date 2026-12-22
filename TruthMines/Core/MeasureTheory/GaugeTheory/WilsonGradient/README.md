@@ -1,58 +1,70 @@
-# The finite Wilson gradient flow and its site-reflecting half
+# Complete Wilson gradient flow, site-positive half, and local energy transport
 
-This package acts on the existing `GaugeConfig N L`. It uses the existing
-plaquette holonomy, Wilson action, native local gauge change, site reflection,
-and Wilson expectation. No auxiliary configuration law or reflection-positive
-measure is introduced.
+This package implements the classical finite-volume Wilson flow on the
+existing `GaugeConfig N L`, native plaquette holonomy and local gauge
+change. It provides the exact finite-cutoff construction and a
+volume-independent UV localization estimate (Foundation track 5, target 3),
+with an application to the existing site reflection positivity (target 2).
 
-- [`Force.lean`](Force.lean) extends the Wilson action to the finite matrix
-  link space. Its negative left logarithmic force is the traceless
-  skew-Hermitian projection of the ambient real trace gradient. The exact
-  first variation is proved for all Lie-algebra directions.
-- [`LocalFlow.lean`](LocalFlow.lean) supplies existence on every finite
-  symmetric flow-time interval and uniqueness on special-unitary trajectories.
-  A globally Lipschitz cutoff produces the ODE solution. Orthogonality and
-  determinant one are preserved by the true logarithmic evolution, so the
-  cutoff is exactly inactive on these trajectories.
-- [`Symmetry.lean`](Symmetry.lean) treats site reflection, including temporal
-  link reversal, and local gauge covariance of the ambient Wilson gradient.
-- [`GlobalFlow.lean`](GlobalFlow.lean) patches the compatible intervals.
-  `exists_globalWilsonGradientFlow` gives the true autonomous link flow,
-  continuous dependence on initial data at each flow time, the composition
-  law, and compatibility with native site reflection.
-- [`SiteHalf.lean`](SiteHalf.lean) has the exact weighted first variation
-  of the reflected half action and
-  `exists_globalGaugeCovariantWeightedSiteHalfWilsonFlow`. Starting from the
-  closed positive half, mirror the field across both fixed site slices.
-  Boundary plaquettes have one half the action weight and boundary spatial
-  links have one half the metric mass. The complete flow stays fixed by
-  reflection and depends only on the original positive-half links. Gauge
-  changes on that half are mirrored on sites. Every continuous observable
-  pulled back through this deterministic operation has the original
-  Wilson site-reflection-positive quadratic form.
+- [`Force.lean`](Force.lean) differentiates the native Wilson action on its
+  finite matrix-link extension. The negative left logarithmic force is the
+  traceless skew-Hermitian projection of the real trace gradient.
+- [`LocalFlow.lean`](LocalFlow.lean) constructs solutions on every compact
+  symmetric flow-time interval. Picard iteration uses a Lipschitz cutoff.
+  Unitarity and determinant one are exactly preserved, hence the cutoff
+  is inactive on the special-unitary trajectories.
+- [`GlobalFlow.lean`](GlobalFlow.lean) and [`Symmetry.lean`](Symmetry.lean)
+  give the named complete `wilsonGradientFlow`, its uniqueness,
+  autonomous composition law, joint continuity and gauge and site-reflection covariance.
+  The coefficient-one version is normalized by the real trace metric and
+  the action with normalized plaquette traces. It is independent of the
+  probability coupling.
+- [`SiteHalf.lean`](SiteHalf.lean) derives the weighted first variation and
+  dissipative evolution from the mirror across **both** fixed site
+  slices. The half action is `S₊ + S_boundary/2`; positive interior links
+  have metric mass one and fixed spatial links have metric mass one half.
+  `closedSiteHalfFlow_hasDerivAt` and `closedSiteHalfFlow_unique` give
+  the intrinsic ODE on the closed positive-half link coordinates.
+  `wilsonSiteHalfFlow_spec` gives the lifted flow, gauge covariance and
+  exact site reflection positivity of its continuous observable
+  pullbacks for the original Wilson law at any real coupling. The last
+  step uses continuity and half support to invoke the existing native
+  positivity; it is not a separate positivity proof for the dynamics.
+- [`EnergyTransport.lean`](EnergyTransport.lean) proves weighted energy
+  growth quadratic in the local log-weight oscillation, with a
+  volume-independent constant `48/N` in this normalization. Every oriented
+  plaquette-edge occurrence is counted, even for positive thin periods
+  with repeated links. The proof uses a finite-degree Frobenius
+  complete-the-square estimate, factored in
+  [`TransportAlgebra.lean`](TransportAlgebra.lean).
+  `wilsonGradientFlow_diffusiveEnergy_le` separates near and far initial
+  energy with Gaussian factors `exp(k)` and `exp(-k)`, where
+  `k = r²/(16(48/N)t)` for buffer size `r ≤ 8(48/N)t`. The observable
+  profile has differences at most one across plaquettes sharing a link.
+  The same estimate applies to the reflected preparation by taking its
+  initial field to be the mirror of the closed positive half.
 
-The underlying link ODE is the Wilson gradient of
-[Lüscher, Eq. (1.4)](https://arxiv.org/abs/1006.4518), with the global factor
-of gradient-flow time fixed here by the real trace pairing. The weighted
-half-space mirror construction and reflected-observable argument are the
-finite periodic version of
-[Liu, Lemma 2.4 and Propositions 2.7–2.8](https://zenodo.org/records/23970365).
-Both fixed time slices of the even torus are treated with that boundary
-weight. The site-reflection positivity theorem is the existing project
-formalization of the classical Wilson property; it is reused, not reproved.
+The classical flow is
+[Martin Lüscher, *Properties and uses of the Wilson flow in lattice QCD*, Eq. (1.4)](https://arxiv.org/pdf/1006.4518),
+up to the finite-action metric/time normalization specified above. The
+weighted site-half construction adapts
+[Dylan Z. Liu, Lemma 2.4 and Propositions 2.7–2.8](https://zenodo.org/records/23970365):
+both fixed time slices carry the boundary weights on an even torus.
+The energy argument is the weighted-transport method of
+[Orson Mengara, *The Art of Quantum Computing–2*, November 24, 2026, Theorem 38 and Corollary 22](https://www.alphaxiv.org/abs/2610.yang-mills-mass-gap-problem.pdf#page=39).
+Our incidence estimate uses a conservative constant and handles repeated
+link occurrences; no novelty or optimal constant is asserted.
 
-Related constructions are distinguished by the dynamics and the domain.
-[Eriksson, AIRR v2](https://airr.science/papers/ARR-2026-6GVNY9YDSY8V9B86/versions/v2/)
-formalizes linear discrete heat kernels, and its revision explicitly
-withdraws the original nonlinear Wilson-flow claims. The
-[Dirichlet-flow construction, Theorem 39](https://www.alphaxiv.org/abs/2610.yang-mills-mass-gap-problem.pdf#page=40)
-uses an unweighted action on a strictly positive infinite half-space. The
-theorem here implements the reflected closed half of the finite even
-periodic Wilson lattice, with the metric and action weights dictated by the
-two fixed slices.
+[Eriksson's finite heat-flow revision](https://airr.science/papers/ARR-2026-6GVNY9YDSY8V9B86/versions/v2/)
+formalizes linear kernels, not the nonlinear Wilson ODE.
+His [global energy/Hessian estimates](https://airr.science/papers/ARR-2026-1WPNN388AB912SKV/)
+are different conclusions from the buffered local energy bound; their
+included Lean benchmark source verifies the numerical comparisons.
+Mengara's Theorem 39 uses an unweighted strictly positive infinite
+half-space Dirichlet flow, not the folded periodic site-half flow here.
 
-Flow time is not Euclidean lattice time or physical Minkowski time. The
-Wilson probability is not asserted to be invariant under gradient flow.
-In particular the unmodified full-space flow is not assumed to preserve
-positive-half dependence. There is no continuum or infinite-volume flow
-claim, no non-vacuum limit, and no mass-gap assertion.
+Flow time is not Euclidean lattice time or physical Minkowski time.
+The underlying Wilson probability is not asserted to be invariant under
+flow. The ordinary unreflected flow is not assumed to preserve positive-half
+support. The transport estimate is for **sums** of energy; it does not give
+a sitewise curvature bound, a continuum flow or mass gap.

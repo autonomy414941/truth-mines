@@ -24,7 +24,8 @@ open scoped Matrix.Norms.Elementwise ContDiff Topology NNReal
 
 noncomputable section
 
-private theorem fullWilsonFlow_eq_of_same_initial {N : ℕ} {L : Fin 4 → ℕ}
+/-- Complete special-unitary Wilson trajectories with the same initial value agree. -/
+theorem fullWilsonFlow_eq_of_same_initial {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) {F G : ℝ → WilsonMatrixConfig N L}
     (hF : ∀ t, (∀ e, F t e ∈ SUN N) ∧ HasDerivAt F (wilsonFlowVectorField β (F t)) t)
     (hG : ∀ t, (∀ e, G t e ∈ SUN N) ∧ HasDerivAt G (wilsonFlowVectorField β (G t)) t)
@@ -38,8 +39,7 @@ private theorem fullWilsonFlow_eq_of_same_initial {N : ℕ} {L : Fin 4 → ℕ}
     (fun q _ => ⟨(hF q).1, (hF q).2.hasDerivWithinAt⟩)
     (fun q _ => ⟨(hG q).1, (hG q).2.hasDerivWithinAt⟩) h0 ht
 
-/-- The actual real-time mathematical flow of the finite Euclidean Wilson
-gradient (the time here is gradient-flow time, not lattice or physical time).
+/-- The complete flow of the finite Euclidean Wilson gradient (the time here is gradient-flow time, not lattice or physical time).
 It is a complete autonomous flow on the existing special-unitary link space. -/
 theorem exists_globalWilsonGradientFlow {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (hN : 0 < N) (β : ℝ) :
@@ -167,6 +167,111 @@ theorem globalWilsonFlow_gauge_of_derivative {N : ℕ} {L : Fin 4 → ℕ}
     (by rw [hYeq]; simp only [X, h₀])
   funext e
   exact Subtype.ext ((congrFun (congrFun hEq t) e).trans (congrFun (hYeq t) e))
+
+/-- The uniquely determined complete Wilson gradient flow of the action with
+coefficient `c`. The canonical beta-independent Wilson flow uses `c = 1`. -/
+@[no_expose] def wilsonGradientFlow {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hN : 0 < N) (c : ℝ) : GaugeConfig N L → ℝ → GaugeConfig N L :=
+  Classical.choose (exists_globalWilsonGradientFlow hN c)
+
+theorem wilsonGradientFlow_zero {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) (c : ℝ) (U : GaugeConfig N L) : wilsonGradientFlow hN c U 0 = U :=
+  (Classical.choose_spec (exists_globalWilsonGradientFlow hN c)).1 U
+
+theorem wilsonGradientFlow_hasDerivAt {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) (c : ℝ) (U : GaugeConfig N L) (t : ℝ) :
+    HasDerivAt (fun q => rawGaugeConfig (wilsonGradientFlow hN c U q))
+      (wilsonFlowVectorField c (rawGaugeConfig (wilsonGradientFlow hN c U t))) t :=
+  (Classical.choose_spec (exists_globalWilsonGradientFlow hN c)).2.1 U t
+
+theorem continuous_wilsonGradientFlow {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) (c t : ℝ) : Continuous (fun U : GaugeConfig N L => wilsonGradientFlow hN c U t) :=
+  (Classical.choose_spec (exists_globalWilsonGradientFlow hN c)).2.2.1 t
+
+theorem wilsonGradientFlow_comp {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) (c : ℝ) (U : GaugeConfig N L) (s t : ℝ) :
+    wilsonGradientFlow hN c (wilsonGradientFlow hN c U s) t = wilsonGradientFlow hN c U (t+s) :=
+  (Classical.choose_spec (exists_globalWilsonGradientFlow hN c)).2.2.2.1 U s t
+
+theorem wilsonGradientFlow_siteReflect {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) (c : ℝ) (U : GaugeConfig N L) (t : ℝ) :
+    wilsonGradientFlow hN c (siteReflectConfig U) t =
+      siteReflectConfig (wilsonGradientFlow hN c U t) :=
+  (Classical.choose_spec (exists_globalWilsonGradientFlow hN c)).2.2.2.2 U t
+
+theorem wilsonGradientFlow_gauge {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) (c : ℝ) (g : Site4D L → SUN N) (U : GaugeConfig N L) (t : ℝ) :
+    wilsonGradientFlow hN c (gaugeTransform g U) t = gaugeTransform g (wilsonGradientFlow hN c U t) :=
+  globalWilsonFlow_gauge_of_derivative c (wilsonGradientFlow hN c)
+    (wilsonGradientFlow_zero hN c) (wilsonGradientFlow_hasDerivAt hN c) g U t
+
+/-- Joint continuity in the initial link field and flow time. The same
+Lipschitz constant controls the field argument throughout a finite window. -/
+theorem continuous_wilsonGradientFlow_uncurry {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hN : 0 < N) (c : ℝ) :
+    Continuous (fun p : GaugeConfig N L × ℝ => wilsonGradientFlow hN c p.1 p.2) := by
+  let F (p : GaugeConfig N L × ℝ) := rawGaugeConfig (wilsonGradientFlow hN c p.1 p.2)
+  have hraw : Continuous (rawGaugeConfig (N := N) (L := L)) :=
+    continuous_pi fun e => continuous_subtype_val.comp (continuous_apply e)
+  have hF : Continuous F := by
+    apply continuous_iff_continuousAt.2
+    intro p
+    let T : ℝ≥0 := ⟨|p.2|+1, by positivity⟩
+    have hTR : 0 < (T : ℝ) := by
+      change 0 < |p.2| + 1
+      positivity
+    have hT : 0 < T := by exact_mod_cast hTR
+    let B : Set ℝ := Icc (-(T : ℝ)) (T : ℝ)
+    have htp : |p.2| < (T : ℝ) := by
+      change |p.2| < |p.2| + 1
+      linarith
+    have hB : B ∈ 𝓝 p.2 := Icc_mem_nhds (abs_lt.mp htp).1 (abs_lt.mp htp).2
+    have hp : p.2 ∈ B := mem_of_mem_nhds hB
+    obtain ⟨W, hW, K, hK⟩ := exists_actualWilsonFlow_on_timeBox (L := L) hN c T hT
+    have hBall (U : GaugeConfig N L) : rawGaugeConfig U ∈ closedBall 0 1 := by
+      rw [mem_closedBall_zero_iff]
+      exact unitaryMatrixConfig_norm_le_one _
+        (fun e => (Matrix.mem_specialUnitaryGroup_iff.mp (U e).2).1)
+    have hEq (U : GaugeConfig N L) (t : ℝ) (ht : t ∈ B) :
+        rawGaugeConfig (wilsonGradientFlow hN c U t) = W (rawGaugeConfig U) t :=
+      wilsonFlow_unique_on_timeBox c hTR
+        (fun r _ => ⟨fun e => (wilsonGradientFlow hN c U r e).2,
+          (wilsonGradientFlow_hasDerivAt hN c U r).hasDerivWithinAt⟩)
+        (hW U).2
+        (by exact congrArg rawGaugeConfig (wilsonGradientFlow_zero hN c U) |>.trans (hW U).1.symm) ht
+    apply Metric.tendsto_nhds.2
+    intro ε hε
+    have h₁ := Metric.tendsto_nhds.1 ((hraw.comp continuous_fst).continuousAt (x := p))
+      (ε / (2 * ((K : ℝ)+1))) (by positivity)
+    have h₂ := Metric.tendsto_nhds.1
+      (((wilsonGradientFlow_hasDerivAt hN c p.1 p.2).continuousAt).comp
+        (continuous_snd.continuousAt (x := p))) (ε / 2) (by positivity)
+    have h₃ : ∀ᶠ z in 𝓝 p, z.2 ∈ B := continuous_snd.continuousAt.preimage_mem_nhds hB
+    filter_upwards [h₁, h₂, h₃] with z hz₁ hz₂ hz₃
+    change dist (rawGaugeConfig (wilsonGradientFlow hN c z.1 z.2))
+      (rawGaugeConfig (wilsonGradientFlow hN c p.1 p.2)) < ε
+    have hdist : dist (rawGaugeConfig (wilsonGradientFlow hN c z.1 z.2))
+        (rawGaugeConfig (wilsonGradientFlow hN c p.1 z.2)) ≤
+          (K : ℝ) * dist (rawGaugeConfig z.1) (rawGaugeConfig p.1) := by
+      rw [hEq _ _ hz₃, hEq _ _ hz₃]
+      exact (hK _ hz₃).dist_le_mul _ (hBall _) _ (hBall _)
+    change dist (rawGaugeConfig z.1) (rawGaugeConfig p.1) < ε / (2*((K : ℝ)+1)) at hz₁
+    change dist (rawGaugeConfig (wilsonGradientFlow hN c p.1 z.2))
+      (rawGaugeConfig (wilsonGradientFlow hN c p.1 p.2)) < ε / 2 at hz₂
+    have hsmall : (K : ℝ) * dist (rawGaugeConfig z.1) (rawGaugeConfig p.1) < ε / 2 := by
+      have hi := (lt_div_iff₀ (show 0 < 2*((K : ℝ)+1) by positivity)).mp hz₁
+      calc
+        _ ≤ ((K : ℝ)+1) * dist (rawGaugeConfig z.1) (rawGaugeConfig p.1) :=
+          mul_le_mul_of_nonneg_right (by linarith) dist_nonneg
+        _ = (dist (rawGaugeConfig z.1) (rawGaugeConfig p.1) * (2*((K : ℝ)+1))) / 2 := by ring
+        _ < _ := div_lt_div_of_pos_right hi zero_lt_two
+    calc
+      _ ≤ dist (rawGaugeConfig (wilsonGradientFlow hN c z.1 z.2))
+              (rawGaugeConfig (wilsonGradientFlow hN c p.1 z.2)) +
+            dist (rawGaugeConfig (wilsonGradientFlow hN c p.1 z.2))
+              (rawGaugeConfig (wilsonGradientFlow hN c p.1 p.2)) := dist_triangle _ _ _
+      _ < _ := (add_lt_add (hdist.trans_lt hsmall) hz₂).trans_eq (by ring)
+  exact continuous_pi fun e => Continuous.subtype_mk ((continuous_apply e).comp hF) _
 
 end
 

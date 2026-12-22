@@ -203,7 +203,7 @@ private theorem hasDerivWithinAt_det_mul_curve
 
 
 omit [DecidableEq ι] in
-private theorem hasDerivWithinAt_matrix_conjTranspose
+theorem hasDerivWithinAt_matrix_conjTranspose
     {U : ℝ → Matrix ι ι ℂ} {s : Set ℝ} {t : ℝ} {V : Matrix ι ι ℂ}
     (hU : HasDerivWithinAt U V s t) :
     HasDerivWithinAt (fun r => (U r)ᴴ) Vᴴ s t := by
@@ -216,7 +216,7 @@ private theorem hasDerivWithinAt_matrix_conjTranspose
   exact (Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp_hasDerivWithinAt t h
 
 omit [DecidableEq ι] in
-private theorem hasDerivWithinAt_matrix_mul
+theorem hasDerivWithinAt_matrix_mul
     {U V : ℝ → Matrix ι ι ℂ} {s : Set ℝ} {t : ℝ} {U' V' : Matrix ι ι ℂ}
     (hU : HasDerivWithinAt U U' s t) (hV : HasDerivWithinAt V V' s t) :
     HasDerivWithinAt (fun r => U r * V r) (U' * V t + U t * V') s t := by

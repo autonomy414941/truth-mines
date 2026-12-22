@@ -213,6 +213,65 @@ theorem reflectPlaquette_involutive {L : Fin 4 → ℕ} (p : Plaquette4D L) :
     simp [reflectPlaquette, siteReflectShift_involutive]
   · simp [reflectPlaquette, h, siteReflect_involutive]
 
+/-- A positive time step becomes the reflected time step with its base reversed. -/
+theorem siteReflect_shiftSite_time {L : Fin 4 → ℕ} (x : Site4D L) :
+    siteReflect (shiftSite x 0) = siteReflectShift x := by
+  ext τ
+  by_cases hτ : τ = 0
+  · subst hτ
+    simp only [siteReflect, shiftSite, siteReflectShift, Function.update_self]
+    ring
+  · simp [siteReflect, shiftSite, siteReflectShift, Function.update_of_ne hτ]
+
+/-- Recover the reflected base from the reversed oriented time edge. -/
+theorem shiftSite_siteReflectShift_time {L : Fin 4 → ℕ} (x : Site4D L) :
+    shiftSite (siteReflectShift x) 0 = siteReflect x := by
+  ext τ
+  by_cases hτ : τ = 0
+  · subst hτ
+    simp only [siteReflect, shiftSite, siteReflectShift, Function.update_self]
+    ring
+  · simp [siteReflect, shiftSite, siteReflectShift, Function.update_of_ne hτ]
+
+/-- Site reflection commutes with spatial shifts. -/
+theorem siteReflect_shiftSite_spatial {L : Fin 4 → ℕ} (x : Site4D L) {μ : Fin 4} (hμ : μ ≠ 0) :
+    siteReflect (shiftSite x μ) = shiftSite (siteReflect x) μ := by
+  ext τ
+  by_cases hτ0 : τ = 0
+  · subst hτ0
+    simp [siteReflect, shiftSite, Function.update_of_ne (Ne.symm hμ)]
+  · by_cases hτμ : τ = μ
+    · subst hτμ
+      simp [siteReflect, shiftSite, Function.update_of_ne hμ]
+    · simp [siteReflect, shiftSite, Function.update_of_ne hτ0, Function.update_of_ne hτμ]
+
+/-- Time-edge base reflection commutes with spatial shifts. -/
+theorem siteReflectShift_shiftSite_spatial {L : Fin 4 → ℕ} (x : Site4D L)
+    {μ : Fin 4} (hμ : μ ≠ 0) :
+    siteReflectShift (shiftSite x μ) = shiftSite (siteReflectShift x) μ := by
+  ext τ
+  by_cases hτ0 : τ = 0
+  · subst hτ0
+    simp [siteReflectShift, shiftSite, Function.update_of_ne (Ne.symm hμ)]
+  · by_cases hτμ : τ = μ
+    · subst hτμ
+      simp [siteReflectShift, shiftSite, Function.update_of_ne hμ]
+    · simp [siteReflectShift, shiftSite, Function.update_of_ne hτ0, Function.update_of_ne hτμ]
+
+/-- Site reflection intertwines local gauge change with its reflected site field. -/
+theorem siteReflectConfig_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
+    (g : Site4D L → SUN N) (U : GaugeConfig N L) :
+    siteReflectConfig (gaugeTransform g U) =
+      gaugeTransform (fun x => g (siteReflect x)) (siteReflectConfig U) := by
+  funext ⟨x,i⟩
+  by_cases hi : i = 0
+  · subst i
+    simp only [siteReflectConfig, reflectPartnerLink, ↓reduceIte, gaugeTransform,
+      siteReflect_shiftSite_time, shiftSite_siteReflectShift_time, _root_.mul_inv_rev, inv_inv]
+    group
+  · simp only [siteReflectConfig, reflectPartnerLink, hi, ↓reduceIte, gaugeTransform,
+      siteReflect_shiftSite_spatial _ hi]
+
 private theorem re_trace_conj_inv_eq {N : ℕ} (g W : SUN N) :
     (((g⁻¹ * W⁻¹ * g).1).trace).re = (W.1.trace).re := by
   have htr : ((g⁻¹ * W⁻¹ * g).1).trace = (W⁻¹).1.trace := by
@@ -235,30 +294,10 @@ theorem plaquetteHolonomy_siteReflectConfig_re_trace {N : ℕ} {L : Fin 4 → �
   · subst hμ
     have hν : ν ≠ 0 := ne_of_gt hlt
     let y : Site4D L := siteReflectShift x
-    have hy1 : siteReflect (shiftSite x 0) = y := by
-      ext τ
-      by_cases hτ : τ = 0
-      · subst hτ
-        simp only [siteReflect, shiftSite, siteReflectShift, Function.update_self, y]
-        ring
-      · simp [siteReflect, shiftSite, siteReflectShift, Function.update_of_ne hτ, y]
-    have hy2 : siteReflectShift (shiftSite x ν) = shiftSite y ν := by
-      ext τ
-      by_cases hτ0 : τ = 0
-      · subst hτ0
-        simp [siteReflectShift, shiftSite, Function.update_of_ne (Ne.symm hν), y]
-      · by_cases hτν : τ = ν
-        · subst hτν
-          simp [siteReflectShift, shiftSite, Function.update_of_ne hν, y]
-        · simp [siteReflectShift, shiftSite, Function.update_of_ne hτ0,
-            Function.update_of_ne hτν, y]
-    have hy3 : siteReflect x = shiftSite y 0 := by
-      ext τ
-      by_cases hτ : τ = 0
-      · subst hτ
-        simp only [siteReflect, shiftSite, siteReflectShift, Function.update_self, y]
-        ring
-      · simp [siteReflect, shiftSite, siteReflectShift, Function.update_of_ne hτ, y]
+    have hy1 : siteReflect (shiftSite x 0) = y := siteReflect_shiftSite_time x
+    have hy2 : siteReflectShift (shiftSite x ν) = shiftSite y ν :=
+      siteReflectShift_shiftSite_spatial x hν
+    have hy3 : siteReflect x = shiftSite y 0 := (shiftSite_siteReflectShift_time x).symm
     have hhol : plaquetteHolonomy (siteReflectConfig U) ⟨(x, 0, ν), hlt⟩ =
         (U (y, 0))⁻¹ * (plaquetteHolonomy U ⟨(y, 0, ν), hlt⟩)⁻¹ * U (y, 0) := by
       unfold plaquetteHolonomy siteReflectConfig reflectPartnerLink
@@ -271,24 +310,8 @@ theorem plaquetteHolonomy_siteReflectConfig_re_trace {N : ℕ} {L : Fin 4 → �
     rw [hhol, href, re_trace_conj_inv_eq]
   · have hμ' : μ ≠ 0 := hμ
     have hν : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) hlt)
-    have hsμ : siteReflect (shiftSite x μ) = shiftSite (siteReflect x) μ := by
-      ext τ
-      by_cases hτ0 : τ = 0
-      · subst hτ0
-        simp [siteReflect, shiftSite, Function.update_of_ne (Ne.symm hμ')]
-      · by_cases hτμ : τ = μ
-        · subst hτμ
-          simp [siteReflect, shiftSite, Function.update_of_ne hμ']
-        · simp [siteReflect, shiftSite, Function.update_of_ne hτ0, Function.update_of_ne hτμ]
-    have hsν : siteReflect (shiftSite x ν) = shiftSite (siteReflect x) ν := by
-      ext τ
-      by_cases hτ0 : τ = 0
-      · subst hτ0
-        simp [siteReflect, shiftSite, Function.update_of_ne (Ne.symm hν)]
-      · by_cases hτν : τ = ν
-        · subst hτν
-          simp [siteReflect, shiftSite, Function.update_of_ne hν]
-        · simp [siteReflect, shiftSite, Function.update_of_ne hτ0, Function.update_of_ne hτν]
+    have hsμ := siteReflect_shiftSite_spatial x hμ'
+    have hsν := siteReflect_shiftSite_spatial x hν
     have hhol : plaquetteHolonomy (siteReflectConfig U) ⟨(x, μ, ν), hlt⟩ =
         plaquetteHolonomy U (reflectPlaquette ⟨(x, μ, ν), hlt⟩) := by
       unfold plaquetteHolonomy siteReflectConfig reflectPartnerLink reflectPlaquette

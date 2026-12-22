@@ -71,47 +71,6 @@ def reflectMatrixConfigCLM {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
        WilsonMatrixConfig N L →ₗ[ℝ] WilsonMatrixConfig N L).mkContinuous 1
     (fun U => by simpa only [LinearMap.coe_mk, AddHom.coe_mk, one_mul] using norm_reflectMatrixConfig_le U)
 
-theorem reflect_time_shift {L : Fin 4 → ℕ} (x : Site4D L) :
-    siteReflect (shiftSite x 0) = siteReflectShift x := by
-  ext τ
-  by_cases hτ : τ = 0
-  · subst hτ
-    simp only [siteReflect, shiftSite, siteReflectShift, Function.update_self]
-    ring
-  · simp [siteReflect, shiftSite, siteReflectShift, Function.update_of_ne hτ]
-
-theorem shift_reflect_time {L : Fin 4 → ℕ} (x : Site4D L) :
-    shiftSite (siteReflectShift x) 0 = siteReflect x := by
-  ext τ
-  by_cases hτ : τ = 0
-  · subst hτ
-    simp only [siteReflect, shiftSite, siteReflectShift, Function.update_self]
-    ring
-  · simp [siteReflect, shiftSite, siteReflectShift, Function.update_of_ne hτ]
-
-theorem reflect_spatial_shift {L : Fin 4 → ℕ} (x : Site4D L) {μ : Fin 4} (hμ : μ ≠ 0) :
-    siteReflect (shiftSite x μ) = shiftSite (siteReflect x) μ := by
-  ext τ
-  by_cases hτ0 : τ = 0
-  · subst hτ0
-    simp [siteReflect, shiftSite, Function.update_of_ne (Ne.symm hμ)]
-  · by_cases hτμ : τ = μ
-    · subst hτμ
-      simp [siteReflect, shiftSite, Function.update_of_ne hμ]
-    · simp [siteReflect, shiftSite, Function.update_of_ne hτ0, Function.update_of_ne hτμ]
-
-private theorem reflectShift_spatial_shift {L : Fin 4 → ℕ} (x : Site4D L)
-    {μ : Fin 4} (hμ : μ ≠ 0) :
-    siteReflectShift (shiftSite x μ) = shiftSite (siteReflectShift x) μ := by
-  ext τ
-  by_cases hτ0 : τ = 0
-  · subst hτ0
-    simp [siteReflectShift, shiftSite, Function.update_of_ne (Ne.symm hμ)]
-  · by_cases hτμ : τ = μ
-    · subst hτμ
-      simp [siteReflectShift, shiftSite, Function.update_of_ne hμ]
-    · simp [siteReflectShift, shiftSite, Function.update_of_ne hτ0, Function.update_of_ne hτμ]
-
 private theorem trace_re_temporalPlaquette_mirror {N : ℕ}
     (A B C D : Matrix (Fin N) (Fin N) ℂ) :
     (Aᴴ * B * C * Dᴴ).trace.re = (A * D * Cᴴ * Bᴴ).trace.re := by
@@ -131,13 +90,13 @@ private theorem ambientPlaquetteWord_reflect_re_trace {N : ℕ} {L : Fin 4 → �
     have hν : ν ≠ 0 := ne_of_gt hlt
     unfold ambientPlaquetteWord reflectMatrixConfig reflectPartnerLink reflectPlaquette
     dsimp only
-    simp only [↓reduceIte, hν, reflect_time_shift, reflectShift_spatial_shift _ hν,
-      ← shift_reflect_time x, conjTranspose_conjTranspose]
+    simp only [↓reduceIte, hν, siteReflect_shiftSite_time, siteReflectShift_shiftSite_spatial _ hν,
+      ← shiftSite_siteReflectShift_time x, conjTranspose_conjTranspose]
     exact trace_re_temporalPlaquette_mirror _ _ _ _
   · have hν : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) hlt)
     unfold ambientPlaquetteWord reflectMatrixConfig reflectPartnerLink reflectPlaquette
     dsimp only
-    simp only [hμ, hν, ↓reduceIte, reflect_spatial_shift _ hμ, reflect_spatial_shift _ hν]
+    simp only [hμ, hν, ↓reduceIte, siteReflect_shiftSite_spatial _ hμ, siteReflect_shiftSite_spatial _ hν]
 
 private theorem ambientWilsonAction_reflectMatrixConfig {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) (U : WilsonMatrixConfig N L) :

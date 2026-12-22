@@ -414,20 +414,6 @@ private theorem differentiableAt_ambientHalfWilsonAction {N : ℕ} {L : Fin 4 �
   rw [← heq]
   exact hd.differentiableAt
 
-private theorem siteReflectConfig_gaugeTransform_forFlow {N : ℕ} {L : Fin 4 → ℕ}
-    (g : Site4D L → SUN N) (U : GaugeConfig N L) :
-    siteReflectConfig (gaugeTransform g U) =
-      gaugeTransform (g ∘ siteReflect) (siteReflectConfig U) := by
-  funext e
-  rcases e with ⟨x,i⟩
-  by_cases hi : i = 0
-  · subst i
-    simp only [siteReflectConfig, reflectPartnerLink, ↓reduceIte, gaugeTransform,
-      Function.comp_apply, reflect_time_shift, shift_reflect_time, _root_.mul_inv_rev, inv_inv]
-    group
-  · simp only [siteReflectConfig, reflectPartnerLink, hi, ↓reduceIte, gaugeTransform,
-      Function.comp_apply, reflect_spatial_shift _ hi]
-
 /-- Mirror the gauge change from the closed positive half of the sites. -/
 def mirrorGaugeSites {N : ℕ} {L : Fin 4 → ℕ}
     (M : ℕ) (g : Site4D L → SUN N) : Site4D L → SUN N :=
@@ -470,24 +456,40 @@ theorem mirrorPositiveHalf_gaugeTransform_forFlow {N : ℕ} {L : Fin 4 → ℕ}
   let V := gaugeTransform (mirrorGaugeSites M g) (mirrorPositiveHalf M U)
   have hV : siteReflectConfig V = V := by
     dsimp only [V]
-    rw [siteReflectConfig_gaugeTransform_forFlow, mirrorGaugeSites_reflect heven,
-      mirrorPositiveHalf_fixed heven]
+    rw [siteReflectConfig_gaugeTransform]
+    change gaugeTransform (mirrorGaugeSites M g ∘ siteReflect)
+      (siteReflectConfig (mirrorPositiveHalf M U)) = _
+    rw [mirrorGaugeSites_reflect heven, mirrorPositiveHalf_fixed heven]
   have hmatch (e : Link4D L) (hp : IsClosedPosHalfLink M e) : gaugeTransform g U e = V e := by
     obtain ⟨h₁,h₂⟩ := edge_end_closedHalf heven hp
     simp only [V, gaugeTransform, mirrorGaugeSites, mirrorPositiveHalf, hp, h₁, h₂, ↓reduceIte]
   exact (mirrorPositiveHalf_supported heven _ V hmatch).trans (mirrorPositiveHalf_of_fixed M V hV)
 
+/-- The lifted closed positive-half evolution, with the two fixed site
+slices counted at half weight. The flow coefficient is normalized to one,
+independently of the coupling used in a subsequent Wilson expectation. -/
+def wilsonSiteHalfFlow {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) (M : ℕ) (U : GaugeConfig N L) (t : ℝ) : GaugeConfig N L :=
+  wilsonGradientFlow hN 1 (mirrorPositiveHalf M U) t
+
+theorem continuous_wilsonSiteHalfFlow_uncurry {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hN : 0 < N) (M : ℕ) :
+    Continuous (fun p : GaugeConfig N L × ℝ => wilsonSiteHalfFlow hN M p.1 p.2) :=
+  (continuous_wilsonGradientFlow_uncurry hN 1).comp
+    (((continuous_mirrorPositiveHalf M).comp continuous_fst).prodMk continuous_snd)
+
 /-- Complete weighted half-space Wilson dynamics on a lattice torus reflected
-at both fixed time slices. The time parameter is flow time. On the
+at both fixed time slices. The time parameter is flow time for the coupling-one action;
+the law coupling below is independent of it. On the
 reflection-fixed fields the composition law is the actual autonomous flow
 law; for a general input the initial operation is mirror preparation.
 
 Reflection positivity refers to the induced observable on the original
 Wilson measure, not to conservation of that measure along the flow. -/
-theorem exists_globalGaugeCovariantWeightedSiteHalfWilsonFlow {N : ℕ} {L : Fin 4 → ℕ}
+theorem wilsonSiteHalfFlow_spec {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (hN : 0 < N) {M : ℕ} (heven : L 0 = 2*M)
     (β : ℝ) :
-    ∃ Γ : GaugeConfig N L → ℝ → GaugeConfig N L,
+    let Γ := wilsonSiteHalfFlow (L := L) hN M;
       (∀ U, Γ U 0 = mirrorPositiveHalf M U) ∧
       (∀ U V : GaugeConfig N L, (∀ e, IsClosedPosHalfLink M e → U e = V e) → Γ U = Γ V) ∧
       (∀ t, Continuous (fun U => Γ U t)) ∧
@@ -496,28 +498,35 @@ theorem exists_globalGaugeCovariantWeightedSiteHalfWilsonFlow {N : ℕ} {L : Fin
       (∀ (U : GaugeConfig N L) s t, Γ (Γ U s) t = Γ U (t+s)) ∧
       (∀ (U : GaugeConfig N L) t, let A := rawGaugeConfig (Γ U t)
         siteReflectConfig (Γ U t) = Γ U t ∧
-          HasDerivAt (fun s => rawGaugeConfig (Γ U s)) (wilsonFlowVectorField β A) t ∧
-          HasDerivAt (fun s => actionPosHalf M β (Γ U s) + actionBoundary M β (Γ U s) / 2)
+          HasDerivAt (fun s => rawGaugeConfig (Γ U s)) (wilsonFlowVectorField 1 A) t ∧
+          HasDerivAt (fun s => actionPosHalf M 1 (Γ U s) + actionBoundary M 1 (Γ U s) / 2)
             (-∑ e, halfLinkWeight M e *
-              ((wilsonLeftLogForce β A e)ᴴ * wilsonLeftLogForce β A e).trace.re) t) ∧
+              ((wilsonLeftLogForce 1 A e)ᴴ * wilsonLeftLogForce 1 A e).trace.re) t) ∧
       (∀ t, ∀ (f : GaugeConfig N L → ℂ), Continuous f →
         let g U := f (Γ U t)
         (wilsonExpectationC N L β (fun U => star (g (siteReflectConfig U)) * g U)).im = 0 ∧
           0 ≤ (wilsonExpectationC N L β (fun U => star (g (siteReflectConfig U)) * g U)).re) := by
-  obtain ⟨Φ, hΦ0, hΦder, hΦcont, hΦflow, hΦR⟩ := exists_globalWilsonGradientFlow (L := L) hN β
-  let Γ (U : GaugeConfig N L) (t : ℝ) := Φ (mirrorPositiveHalf M U) t
+  let Φ := wilsonGradientFlow (L := L) hN 1
+  let Γ := wilsonSiteHalfFlow (L := L) hN M
+  have hΦ0 := wilsonGradientFlow_zero (L := L) hN 1
+  have hΦder := wilsonGradientFlow_hasDerivAt (L := L) hN 1
+  have hΦcont := continuous_wilsonGradientFlow (L := L) hN 1
+  have hΦflow := wilsonGradientFlow_comp (L := L) hN 1
+  have hΦR := wilsonGradientFlow_siteReflect (L := L) hN 1
   have hR (U : GaugeConfig N L) (t : ℝ) : siteReflectConfig (Γ U t) = Γ U t := by
-    dsimp [Γ]
-    rw [← hΦR, mirrorPositiveHalf_fixed heven]
+    change siteReflectConfig (Φ (mirrorPositiveHalf M U) t) = Φ (mirrorPositiveHalf M U) t
+    calc
+      _ = Φ (siteReflectConfig (mirrorPositiveHalf M U)) t := (hΦR _ _).symm
+      _ = _ := by rw [mirrorPositiveHalf_fixed heven]
   have hCont (t : ℝ) : Continuous (fun U => Γ U t) :=
     (hΦcont t).comp (continuous_mirrorPositiveHalf M)
   have hSupp (U V : GaugeConfig N L) (h : ∀ e, IsClosedPosHalfLink M e → U e = V e) :
       Γ U = Γ V := congrArg Φ (mirrorPositiveHalf_supported heven U V h)
-  refine ⟨Γ, fun U => hΦ0 _, hSupp, hCont, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun U => hΦ0 _, hSupp, hCont, ?_, ?_, ?_, ?_⟩
   · intro g U t
     change Φ (mirrorPositiveHalf M (gaugeTransform g U)) t = _
     rw [mirrorPositiveHalf_gaugeTransform_forFlow heven]
-    exact globalWilsonFlow_gauge_of_derivative β Φ hΦ0 hΦder _ _ _
+    exact wilsonGradientFlow_gauge hN 1 _ _ _
   · intro U s t
     change Φ (mirrorPositiveHalf M (Γ U s)) t = Γ U (t+s)
     rw [mirrorPositiveHalf_of_fixed M _ (hR U s)]
@@ -530,14 +539,152 @@ theorem exists_globalGaugeCovariantWeightedSiteHalfWilsonFlow {N : ℕ} {L : Fin
       rw [show reflectMatrixConfig (rawGaugeConfig (Γ U t)) = rawGaugeConfig (siteReflectConfig (Γ U t))
         from reflectMatrixConfig_on_SUN _, hR]
     refine ⟨hR U t, hd, ?_⟩
-    have hE := (differentiableAt_ambientHalfWilsonAction M β A).hasFDerivAt.comp_hasDerivAt t hd
-    change HasDerivAt _ (fderiv ℝ (ambientHalfWilsonAction M β) A (wilsonFlowVectorField β A)) t at hE
-    rw [ambientHalfWilsonAction_descent_at_fixed hN heven β (Γ U t) hr] at hE
+    have hE := (differentiableAt_ambientHalfWilsonAction M 1 A).hasFDerivAt.comp_hasDerivAt t hd
+    change HasDerivAt _ (fderiv ℝ (ambientHalfWilsonAction M 1) A (wilsonFlowVectorField 1 A)) t at hE
+    rw [ambientHalfWilsonAction_descent_at_fixed hN heven 1 (Γ U t) hr] at hE
     apply hE.congr_of_eventuallyEq
-    exact Filter.Eventually.of_forall fun q => (ambientHalfWilsonAction_on_SUN heven β (Γ U q)).symm
+    exact Filter.Eventually.of_forall fun q => (ambientHalfWilsonAction_on_SUN heven 1 (Γ U q)).symm
   · intro t f hf
     exact wilsonExpectationC_siteReflect_pos heven β (hf.comp (hCont t))
       (fun U V huv => congrArg (fun P : ℝ → GaugeConfig N L => f (P t)) (hSupp U V huv))
+
+/-- Native link configurations on the closed positive site half. -/
+abbrev ClosedSiteHalfConfig (N : ℕ) (L : Fin 4 → ℕ) (M : ℕ) :=
+  {e : Link4D L // IsClosedPosHalfLink M e} → SUN N
+
+/-- Ambient matrix links on the same closed half. -/
+abbrev ClosedSiteHalfMatrix (N : ℕ) (L : Fin 4 → ℕ) (M : ℕ) :=
+  {e : Link4D L // IsClosedPosHalfLink M e} → Matrix (Fin N) (Fin N) ℂ
+
+/-- Extend a half field by its actual site reflection. The dummy fill is
+erased by the mirror on an even temporal torus. -/
+def extendClosedSiteHalf {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
+    (V : ClosedSiteHalfConfig N L M) : GaugeConfig N L :=
+  mirrorPositiveHalf M (fun e => if hp : IsClosedPosHalfLink M e then V ⟨e,hp⟩ else 1)
+
+private theorem reflectPartner_mem_of_not_mem_closedHalf {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2*M) {e : Link4D L}
+    (he : ¬ IsClosedPosHalfLink M e) : IsClosedPosHalfLink M (reflectPartnerLink e) :=
+  (reflectPartner_closedPosHalf_iff_not_of_nonBoundary heven
+    (fun hb => he (closedPosHalf_of_isBoundaryLink hb))).2 he
+
+private def extendHalfMatrixCLM {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (M : ℕ) : ClosedSiteHalfMatrix N L M →L[ℝ] WilsonMatrixConfig N L :=
+  (mirrorMatrixPositiveHalfCLM M).comp
+    (ContinuousLinearMap.pi fun e => if hp : IsClosedPosHalfLink M e then
+      ContinuousLinearMap.proj ⟨e,hp⟩ else 0)
+
+private theorem extendHalfMatrixCLM_apply {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (M : ℕ) (V : ClosedSiteHalfMatrix N L M) :
+    extendHalfMatrixCLM M V =
+      mirrorMatrixPositiveHalf M (fun e => if hp : IsClosedPosHalfLink M e then V ⟨e,hp⟩ else 0) := by
+  let f (e : Link4D L) : ClosedSiteHalfMatrix N L M →L[ℝ] Matrix (Fin N) (Fin N) ℂ :=
+    if hp : IsClosedPosHalfLink M e then ContinuousLinearMap.proj ⟨e,hp⟩ else 0
+  change mirrorMatrixPositiveHalf M ((ContinuousLinearMap.pi f) V) = _
+  apply congrArg (mirrorMatrixPositiveHalf M)
+  funext e
+  by_cases hp : IsClosedPosHalfLink M e <;> simp [f, hp]
+
+private theorem extendHalfMatrixCLM_on_SUN {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2*M) (V : ClosedSiteHalfConfig N L M) :
+    extendHalfMatrixCLM M (fun e => (V e).1) = rawGaugeConfig (extendClosedSiteHalf V) := by
+  let U (e : Link4D L) : SUN N := if hp : IsClosedPosHalfLink M e then V ⟨e,hp⟩ else 1
+  rw [extendHalfMatrixCLM_apply]
+  change _ = (fun e => (mirrorPositiveHalf M U e).1)
+  rw [← mirrorMatrixPositiveHalf_on_SUN]
+  funext e
+  by_cases he : IsClosedPosHalfLink M e
+  · simp [mirrorMatrixPositiveHalf, U, he]
+  · have hp := reflectPartner_mem_of_not_mem_closedHalf heven he
+    simp [mirrorMatrixPositiveHalf, reflectMatrixConfig, U, he, hp]
+
+private theorem extendHalfMatrixCLM_of_fixed {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2*M) {A : WilsonMatrixConfig N L}
+    (hA : reflectMatrixConfig A = A) :
+    extendHalfMatrixCLM M (fun e => A e.1) = A := by
+  rw [extendHalfMatrixCLM_apply]
+  funext e
+  by_cases he : IsClosedPosHalfLink M e
+  · simp [mirrorMatrixPositiveHalf, he]
+  · have hp := reflectPartner_mem_of_not_mem_closedHalf heven he
+    simpa [mirrorMatrixPositiveHalf, he, reflectMatrixConfig, hp] using congrFun hA e
+
+private theorem extendClosedSiteHalf_restrict {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2*M) {U : GaugeConfig N L}
+    (hU : siteReflectConfig U = U) :
+    extendClosedSiteHalf (M := M) (fun e => U e.1) = U := by
+  unfold extendClosedSiteHalf
+  calc
+    _ = mirrorPositiveHalf M U := mirrorPositiveHalf_supported heven _ U fun e he => by simp [he]
+    _ = _ := mirrorPositiveHalf_of_fixed M U hU
+
+/-- The intrinsic reduced gradient ODE on the positive links. Its
+metric is exactly the half-weighted metric in
+`weightedHalfWilson_exact_firstVariation`; it is not the unrestricted
+flow of the original field. -/
+def closedSiteHalfVectorField {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ}
+    (V : ClosedSiteHalfConfig N L M) : ClosedSiteHalfMatrix N L M :=
+  fun e => wilsonFlowVectorField 1 (rawGaugeConfig (extendClosedSiteHalf V)) e.1
+
+/-- The complete site-half flow in its intrinsic half-link coordinates. -/
+def closedSiteHalfFlow {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ}
+    (hN : 0 < N) (V : ClosedSiteHalfConfig N L M) (t : ℝ) : ClosedSiteHalfConfig N L M :=
+  fun e => wilsonGradientFlow hN 1 (extendClosedSiteHalf V) t e.1
+
+theorem closedSiteHalfFlow_zero {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ}
+    (hN : 0 < N) (V : ClosedSiteHalfConfig N L M) : closedSiteHalfFlow hN V 0 = V := by
+  funext e
+  simp [closedSiteHalfFlow, wilsonGradientFlow_zero, extendClosedSiteHalf, mirrorPositiveHalf, e.2]
+
+theorem closedSiteHalfFlow_hasDerivAt {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) {M : ℕ} (heven : L 0 = 2*M)
+    (V : ClosedSiteHalfConfig N L M) (t : ℝ) :
+    HasDerivAt (fun s e => (closedSiteHalfFlow hN V s e).1)
+      (closedSiteHalfVectorField (closedSiteHalfFlow hN V t)) t := by
+  let U := extendClosedSiteHalf V
+  have hR : siteReflectConfig (wilsonGradientFlow hN 1 U t) = wilsonGradientFlow hN 1 U t := by
+    rw [← wilsonGradientFlow_siteReflect, show siteReflectConfig U = U from mirrorPositiveHalf_fixed heven _]
+  apply hasDerivAt_pi.2
+  intro e
+  change HasDerivAt _ (wilsonFlowVectorField 1
+    (rawGaugeConfig (extendClosedSiteHalf (M := M) (fun e => wilsonGradientFlow hN 1 U t e.1))) e.1) t
+  rw [extendClosedSiteHalf_restrict heven hR]
+  exact hasDerivAt_pi.1 (wilsonGradientFlow_hasDerivAt hN 1 U t) e.1
+
+/-- The mirror trajectory is the unique complete solution of the ODE on
+closed positive links themselves. Lift any alternative half trajectory
+by the real-linear mirror and use full-flow uniqueness. -/
+theorem closedSiteHalfFlow_unique {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hN : 0 < N) {M : ℕ} (heven : L 0 = 2*M) {V : ClosedSiteHalfConfig N L M}
+    {F : ℝ → ClosedSiteHalfConfig N L M} (h₀ : F 0 = V)
+    (hF : ∀ t, HasDerivAt (fun s e => (F s e).1) (closedSiteHalfVectorField (F t)) t) :
+    F = closedSiteHalfFlow hN V := by
+  let U := extendClosedSiteHalf V
+  let X (t : ℝ) := rawGaugeConfig (extendClosedSiteHalf (F t))
+  let Y (t : ℝ) := rawGaugeConfig (wilsonGradientFlow hN 1 U t)
+  have hXs (t : ℝ) : ∀ e, X t e ∈ SUN N := fun e => (extendClosedSiteHalf (F t) e).2
+  have hXf (t : ℝ) : reflectMatrixConfig (X t) = X t := by
+    dsimp only [X]
+    rw [reflectMatrixConfig_on_SUN, show siteReflectConfig (extendClosedSiteHalf (F t)) =
+      extendClosedSiteHalf (F t) from mirrorPositiveHalf_fixed heven _]
+  have hXd (t : ℝ) : HasDerivAt X (wilsonFlowVectorField 1 (X t)) t := by
+    have h := (extendHalfMatrixCLM (N := N) (L := L) M).hasFDerivAt.comp_hasDerivAt t (hF t)
+    have hR : reflectMatrixConfig (wilsonFlowVectorField 1 (X t)) =
+        wilsonFlowVectorField 1 (X t) := by
+      rw [← wilsonFlowVectorField_reflect 1 _ (fun e => (Matrix.mem_specialUnitaryGroup_iff.mp (hXs t e)).1),
+        hXf t]
+    change HasDerivAt (fun s => extendHalfMatrixCLM M (fun e => (F s e).1))
+      (extendHalfMatrixCLM M (fun e => wilsonFlowVectorField 1 (X t) e.1)) t at h
+    simp_rw [extendHalfMatrixCLM_of_fixed heven hR, extendHalfMatrixCLM_on_SUN heven] at h
+    exact h
+  have hXY : X = Y := fullWilsonFlow_eq_of_same_initial 1
+    (fun t => ⟨hXs t, hXd t⟩)
+    (fun t => ⟨fun e => (wilsonGradientFlow hN 1 U t e).2, wilsonGradientFlow_hasDerivAt hN 1 U t⟩)
+    (by simp [X, Y, U, h₀, wilsonGradientFlow_zero])
+  funext t e
+  apply Subtype.ext
+  have h := congrFun (congrFun hXY t) e.1
+  simpa [X, Y, U, extendClosedSiteHalf, mirrorPositiveHalf, e.2, closedSiteHalfFlow] using h
 
 end
 
