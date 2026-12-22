@@ -7,13 +7,14 @@ import Mathlib.GroupTheory.Index
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
-# Target statement: p-adic Tamagawa Haar normalization
+# Ambient Borel compatibility for p-adic Tamagawa normalization
 
 The target is comparison of the existing residue-atlas gauge measure with
 a finite translation-invariant measure on the ambient Weierstrass Borel space.
 The normalization uses the actual smooth reduction subgroup and index, and the
 existing local Euler polynomial. The ambient Borel comparison and measurability of translations are proved
-below. The final measure comparison remains a target proposition.
+below. The measure comparison specified here is proved in
+`TamagawaMeasureComparison`.
 -/
 
 @[expose] public section
@@ -55,7 +56,7 @@ def nativePointAmbientBorel {K : Type*} [Field K] [TopologicalSpace K]
   letI : MeasurableSpace K := borel K
   .comap (nativePointAffineBorelCoordinates W) inferInstance
 
-/-- The local Tamagawa measure assertion on the native p-adic curve.
+/-- The local Tamagawa measure assertion, proved in `TamagawaMeasureComparison` on the native p-adic curve.
 All existence, subgroup, invariance and atlas comparison requirements
 are included in the assertion rather than taken as assumptions. -/
 def PadicTamagawaHaarNormalization (p : ℕ) [Fact p.Prime]

@@ -318,14 +318,18 @@ actual smooth reduction subgroup.
 proves finiteness of the quotient by the identity residue subgroup using the
 compact integral affine locus, including lifts of singular special points.
 
-[LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) specifies
-the remaining local comparison over all `ℚ_[p]`. The ambient Borel structure
-comes from the native affine chart and the Borel singleton at infinity, not
-from the integral residue atlas. The target asks for a finite invariant
-measure whose restriction is the existing atlas gauge, and for the total
-mass to be the actual smooth-reduction subgroup index times the local Euler
-value. Measurability of all translations and the measurable embedding of
-the full smooth residue atlas into the ambient point space are proved.
-`PadicTamagawaHaarNormalization` is an **unproved target proposition**,
-not a theorem. This does not claim the Tamagawa index algorithm or the BSD
-leading-coefficient formula.
+[LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) equips
+the native affine Weierstrass chart and its complement at infinity with
+their ambient Borel structure. It proves measurability of native
+translations and identifies the measurable smooth residue atlas with
+the induced ambient measurable subspace.
+[LocalReduction/TamagawaMeasureComparison.lean](LocalReduction/TamagawaMeasureComparison.lean)
+proves `padicTamagawaHaarNormalization` over every `ℚ_[p]` for a chosen
+minimal elliptic Weierstrass equation. The resulting finite invariant
+measure restricts to the existing smooth gauge, gives the identity
+residue fiber mass 1/p, and gives the whole group mass equal to the
+genuine smooth-reduction subgroup index times the existing local Euler
+polynomial at 1/p. Isometric residue-chart transport gives invariance on
+the smooth subgroup; the finite coset partition gives the extension.
+This is the local normalizing factor, not a Tamagawa-index algorithm or
+the global BSD leading-coefficient formula.

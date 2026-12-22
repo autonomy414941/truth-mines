@@ -224,4 +224,47 @@ theorem affineChartCoordinateTransition_measurePreserving (V : WeierstrassCurve 
   residueChart_measurePreserving_of_isometricEquiv μ hμ _
     (affineChartCoordinateTransition_isometry V he hx hy)
 
+section AllSmoothResidueCharts
+open Set IsLocalRing WeierstrassCurve
+open scoped Classical
+
+variable [IsDiscreteValuationRing (integers K)]
+
+omit [CompleteSpace K] in
+private theorem nativeChartSet_is_residueFiber (W : WeierstrassCurve K) [W.IsMinimal O]
+    (q : (W.reduction O).toAffine.Point) :
+    ∃ r : ResidueField O, nativeSmoothFiberChartSet W q = residueFiber r := by
+  cases q with
+  | zero =>
+    refine ⟨0, ?_⟩
+    ext t
+    exact (IsLocalRing.residue_eq_zero_iff t).symm
+  | some x y h =>
+    by_cases hY : affineGradientY (W.reduction O) x y ≠ 0
+    · exact ⟨x,ite_eq_left hY⟩
+    · exact ⟨y,ite_eq_right hY⟩
+
+omit [CompleteSpace K] in
+/-- A surjective isometry between two genuine smooth residue charts also
+preserves their restricted chart measures. This includes the maximal ideal
+as the identity chart and uses the existing residue-ball Haar proof. -/
+theorem nativeChart_measurePreserving_of_isometricEquiv
+    [MeasurableSpace O] [BorelSpace O] [SecondCountableTopology O] [MeasurableAdd O]
+    (μ : Measure O) [Measure.IsAddLeftInvariant μ] (hμ : μ Set.univ = 1)
+    (W : WeierstrassCurve K) [W.IsMinimal O] (q r : (W.reduction O).toAffine.Point)
+    (e : {t : O // t ∈ nativeSmoothFiberChartSet W q} ≃ {t : O // t ∈ nativeSmoothFiberChartSet W r})
+    (hIso : Isometry e) :
+    MeasurePreserving e (Measure.comap Subtype.val μ) (Measure.comap Subtype.val μ) := by
+  obtain ⟨a,ha⟩ := nativeChartSet_is_residueFiber W q
+  obtain ⟨b,hb⟩ := nativeChartSet_is_residueFiber W r
+  have aux {A B : Set O} (hA : A = residueFiber a) (hB : B = residueFiber b)
+      (f : A ≃ B) (hf : Isometry f) :
+      MeasurePreserving f (Measure.comap Subtype.val μ) (Measure.comap Subtype.val μ) := by
+    subst A
+    subst B
+    exact residueChart_measurePreserving_of_isometricEquiv μ hμ f hf
+  exact aux ha hb e hIso
+
+end AllSmoothResidueCharts
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
