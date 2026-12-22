@@ -10,9 +10,10 @@ import Mathlib.Tactic.FunProp
 # Actual affine Weierstrass coordinates
 
 The full point group is identified set-theoretically with the one-point
-compactification of the affine equation locus. This does not impose that
-topology on the point group: the finite-place comparison proves agreement
-with the compact metric constructed independently from the formal disc.
+compactification of the affine equation locus. The projective chart
+comparison identifies the resulting topology with the ordinary one; the
+finite-place comparison also identifies it with the independently constructed
+formal-disc point metric.
 -/
 
 @[expose] public section
@@ -54,9 +55,8 @@ def nativePointAffineCompactificationEquiv {F : Type*} [Field F]
   right_inv := by intro P; cases P <;> rfl
 
 /-- The topology pulled back from the one-point compactification of the
-affine Weierstrass locus. Here this is just a construction on a normed
-field; the finite-place comparison identifies it with the topology of
-the native compact point metric at finite completions. -/
+affine Weierstrass locus. No topology is required on the point group
+before this construction. -/
 @[instance_reducible]
 def nativePointAffineCompactificationTopology {F : Type*} [NormedField F]
     (W : WeierstrassCurve F) [W.IsElliptic] : TopologicalSpace W.toAffine.Point :=
