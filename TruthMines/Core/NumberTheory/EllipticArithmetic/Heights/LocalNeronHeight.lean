@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateHeight
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
+import Mathlib.Analysis.Normed.Ring.Ultra
 
 /-!
 # Discriminant normalization of the local Néron height
@@ -256,6 +257,39 @@ private theorem tateSeries_variableChange (v : AbsoluteValue K ℝ) (C : Variabl
   have hfinal := tendsto_nhds_unique hL hR
   simpa only [B, l, Q, pow_zero, one_mul, one_nsmul, zero_sub, zero_add, sub_eq_add_neg] using hfinal
 
+/-- Unit scale with an integral horizontal translation preserves the
+one-step Kummer radius defect at a nonarchimedean place. -/
+theorem logDuplicationRatio_eq_of_unitScaleTranslation {F : Type*}
+    [NontriviallyNormedField F] [IsUltrametricDist F]
+    (C : VariableChange F) (W : WeierstrassCurve F) [DecidableEq F]
+    (hU : (C.u : F) = 1) (hR : ‖C.r‖ ≤ 1) (P : (C • W).toAffine.Point) :
+    logDuplicationRatio (NormedField.toAbsoluteValue F) W (variableChangePointEquiv C W P) =
+      logDuplicationRatio (NormedField.toAbsoluteValue F) (C • W) P := by
+  let v := NormedField.toAbsoluteValue F
+  have hRad (x y : F) : max ‖x+C.r*y‖ ‖y‖ = max ‖x‖ ‖y‖ := by
+    have hrY : ‖C.r*y‖ ≤ ‖y‖ := by
+      rw [norm_mul]
+      exact mul_le_of_le_one_left (norm_nonneg _) hR
+    refine le_antisymm ?_ ?_
+    · apply max_le _ (le_max_right _ _)
+      exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le
+        (le_max_left _ _) (hrY.trans (le_max_right _ _)))
+    · apply max_le _ (le_max_right _ _)
+      calc
+        ‖x‖ = ‖(x+C.r*y) + -(C.r*y)‖ := by simp
+        _ ≤ max ‖x+C.r*y‖ ‖-(C.r*y)‖ := IsUltrametricDist.norm_add_le_max _ _
+        _ ≤ max ‖x+C.r*y‖ ‖y‖ := max_le_max_left _ (by simpa only [norm_neg] using hrY)
+  have hL (X : Fin 2 → F) : changeLog v C X = 0 := by
+    rw [changeLog, radius_fin_two, radius_fin_two]
+    change Real.log (max ‖(C.u : F)^2 * X 0 + C.r*X 1‖ ‖X 1‖) -
+      Real.log (max ‖X 0‖ ‖X 1‖) = 0
+    rw [hU,one_pow,one_mul,hRad,sub_self]
+  change logDuplicationRatio v W (variableChangePointEquiv C W P) =
+    logDuplicationRatio v (C • W) P
+  have huv : v (C.u : F) = 1 := by rw [hU,map_one]
+  rw [logDuplicationRatio_variableChange,huv,Real.log_one,hL,hL]
+  simp
+
 /-- The Weierstrass-normalized Tate series changes by `log |u|` under the
 actual change of point coordinates. -/
 theorem localTateHeight_variableChange (v : AbsoluteValue K ℝ) (C : VariableChange K)
@@ -303,7 +337,9 @@ theorem localNeronHeight_variableChange (v : AbsoluteValue K ℝ) (C : VariableC
       localNeronHeight v (C • W) P :=
   localNeronHeight_discriminant_normalization_invariant v C W P.val P.property
 
-private theorem localTateSeries_sum_double (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+/-- Removing the first duplication term shifts the local Tate correction
+to the double, including when the double is the identity. -/
+theorem localTateSeries_sum_double (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     [W.IsElliptic] [DecidableEq K] (P : W.toAffine.Point) :
     (∑' n, localTateSeriesTerm v W ((2 : ℕ) • P) n) =
       4 * (∑' n, localTateSeriesTerm v W P n) - logDuplicationRatio v W P := by

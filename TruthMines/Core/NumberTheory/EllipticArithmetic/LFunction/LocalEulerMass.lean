@@ -2,7 +2,6 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalMinimalPolynomials
 import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SingularWeierstrass
 import Mathlib.SetTheory.Cardinal.NatCard
-import Mathlib.FieldTheory.Perfect
 import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 
 /-!
@@ -124,13 +123,6 @@ private theorem card_normalizedSingularPoint_add_tangentRoots [Finite F] (a b : 
     Nat.card {t : F // tangentValue a b t ≠ 0} = Nat.card F at hsplit
   omega
 
-private theorem prime_power_surj_of_natCast_eq_zero [Finite F] {p : ℕ}
-    (hp : p.Prime) (hzero : (p : F) = 0) :
-    Function.Surjective (fun x : F ↦ x ^ p) := by
-  have : CharP F p := (CharP.charP_iff_prime_eq_zero (R := F) hp).mpr hzero
-  have : Fact p.Prime := ⟨hp⟩
-  exact surjective_frobenius F p
-
 private theorem tangent_roots_eq_pair {a b t : F} (ht : tangentValue a b t = 0) :
     ({x : F | tangentValue a b x = 0} : Set F) = {t, -a - t} := by
   ext x
@@ -146,24 +138,6 @@ private theorem tangent_discr_eq_zero_of_double {a b t : F} (ht : tangentValue a
   unfold tangentValue at ht
   linear_combination -4 * ht
 
-private theorem tangent_exists_double_of_discr_eq_zero [Finite F] {a b : F}
-    (hd : a ^ 2 + 4 * b = 0) : ∃ t, tangentValue a b t = 0 ∧ -a - t = t := by
-  by_cases h2 : (2 : F) = 0
-  · have ha2 : a ^ 2 = 0 := by linear_combination hd - 2 * b * h2
-    have ha : a = 0 := by by_contra h; exact pow_ne_zero 2 h ha2
-    obtain ⟨t, ht⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two h2 b
-    refine ⟨t, ?_, ?_⟩
-    · change t ^ 2 = b at ht
-      simp [tangentValue, ha, ht]
-    · rw [ha]
-      linear_combination -t * h2
-  · refine ⟨-a / 2, ?_, ?_⟩
-    · unfold tangentValue
-      field_simp
-      linear_combination -hd
-    · field_simp
-      ring
-
 private theorem card_singular_tangent_roots [Finite F] (a b : F) :
     Nat.card {t : F // tangentValue a b t = 0} =
       if a ^ 2 + 4 * b = 0 then 1
@@ -172,8 +146,10 @@ private theorem card_singular_tangent_roots [Finite F] (a b : F) :
   change Nat.card (({t : F | tangentValue a b t = 0} : Set F)) = _
   rw [Nat.card_coe_set_eq]
   by_cases hd : a ^ 2 + 4 * b = 0
-  · obtain ⟨t, ht, hdouble⟩ := tangent_exists_double_of_discr_eq_zero hd
-    rw [ite_eq_left hd, tangent_roots_eq_pair ht, hdouble, Set.pair_eq_singleton, Set.ncard_singleton]
+  · obtain ⟨t, ht, hdouble⟩ := LocalReduction.exists_repeated_tangent_root hd
+    have hroot : tangentValue a b t = 0 := ht
+    rw [ite_eq_left hd, tangent_roots_eq_pair hroot, hdouble, Set.pair_eq_singleton,
+      Set.ncard_singleton]
   · rw [ite_eq_right hd]
     by_cases hex : ∃ t, tangentValue a b t = 0
     · obtain ⟨t, ht⟩ := hex
@@ -212,8 +188,8 @@ private theorem exists_affine_singular_of_discr_eq_zero [Finite F]
     by_cases ha : V.a₁ = 0
     · have ha3pow : V.a₃ ^ 4 = 0 := by simpa [V.Δ_of_char_two, ha] using hΔ
       have ha₃ : V.a₃ = 0 := by by_contra hn; exact pow_ne_zero 4 hn ha3pow
-      obtain ⟨x, hx⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two htwo V.a₄
-      obtain ⟨y, hy⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two htwo
+      obtain ⟨x, hx⟩ := LocalReduction.surjective_pow_of_prime_cast_zero Nat.prime_two htwo V.a₄
+      obtain ⟨y, hy⟩ := LocalReduction.surjective_pow_of_prime_cast_zero Nat.prime_two htwo
         (x ^ 3 + V.a₂ * x ^ 2 + V.a₄ * x + V.a₆)
       change x ^ 2 = V.a₄ at hx
       change y ^ 2 = x ^ 3 + V.a₂ * x ^ 2 + V.a₄ * x + V.a₆ at hy
@@ -269,7 +245,7 @@ private theorem exists_affine_singular_of_discr_eq_zero [Finite F]
       by_cases hA : A = 0
       · have hB3 : B ^ 3 = 0 := by simpa [hA] using hd
         have hB : B = 0 := by by_contra hn; exact pow_ne_zero 3 hn hB3
-        obtain ⟨r, hr⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_three hthree (-C)
+        obtain ⟨r, hr⟩ := LocalReduction.surjective_pow_of_prime_cast_zero Nat.prime_three hthree (-C)
         change r ^ 3 = -C at hr
         exact sendBack T r 0 (singularPoint_of_charNeTwoNF W r
           (by change r ^ 3 + A * r ^ 2 + B * r + C = 0; simp [hA,hB,hr])
