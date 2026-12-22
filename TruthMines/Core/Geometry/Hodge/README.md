@@ -382,10 +382,15 @@ $$
     \cong \bigl(\wedge_A^n\Omega_{A/R}^{\vee}\bigr)\otimes_A M.
 $$
 `Hochschild.smoothCohomologicalHKRHomIso` is natural in the coefficient
-module. `Hochschild.smoothCohomologicalHKR` is its polyvector form,
-with explicit naturality and the determinant evaluation
-`smoothCohomologicalHKR_inverse_wedge`. The evaluation is between the
-native exterior powers, and no factorial is inverted.
+module. The comparison on actual Ext classes is specified by
+`Hochschild.smoothCohomologicalHKRHom_on_class`: the input represented
+by `ProjectiveResolution.extMk` on the localized Koszul resolution,
+then transported by the derived scalar adjunction, returns the given
+form-coordinate map.
+`Hochschild.smoothCohomologicalHKR` is the polyvector form, with
+explicit naturality. The determinant evaluation
+`smoothCohomologicalHKR_inverse_wedge` describes duality between the
+native exterior coordinates, and no factorial is inverted.
 With coefficient `A` itself, `Hochschild.smoothAffineHKRDerivations`
 gives the exterior power of Mathlib's relative derivation module.
 When restating the linear equivalences, enable the
@@ -400,9 +405,14 @@ projective-resolution Ext classes compute the cohomology, and the
 determinant pairing on exterior powers is perfect by finite projectivity.
 No ground-module projectivity or characteristic restriction is imposed.
 
-Reference: D. Kaledin, [*Homological methods in Non-commutative Geometry*,
-Theorem 1.2 and its proof](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf#page=6),
-for the affine cohomological computation. The module comparison uses the
-chosen smooth diagonal data from the previous section. It asserts no
-independence of those choices, normalized bar comparison, Yoneda
-product compatibility, global HKR, or contraction action.
+For the field case with diagonal coefficients and its Koszul proof, see
+[D. Kaledin, Theorem 1.2](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf#page=6)
+and the Ext statement of [Hochschild–Kostant–Rosenberg (1962),
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf#page=14).
+For the general-base regularity of the smooth diagonal underlying the
+argument, see [Stacks, Lemma 31.23.8](https://stacks.math.columbia.edu/tag/067R).
+The comparison uses the chosen smooth diagonal data from the previous
+section. The standard comparison with bar cochain cohomology under
+ground-module projectivity is not asserted here for the general smooth
+case. Nor are choice independence, Yoneda product compatibility,
+global HKR, or a contraction action asserted.
