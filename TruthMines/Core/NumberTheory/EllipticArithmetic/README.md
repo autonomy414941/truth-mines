@@ -72,7 +72,11 @@ It supplies a uniform local bound and a finite exceptional set depending only
 on the curve. Infinite places use their usual multiplicities and the finite
 absolute values already incorporate the local weight. Each local term is
 halved to match the relative height above; the extension at the identity is
-zero, not a continuity claim at the pole.
+zero, not a continuity claim at the pole. The normalized theorem
+`numberFieldNeronTateHeight_div_degree_eq_sum_places` uses Core's `Place.abv`,
+`Place.weight` and product formula directly. In its finite terms the degree
+is carried by the weight, rather than being applied a second time to the
+Mathlib finite-place absolute value.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:

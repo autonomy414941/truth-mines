@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalHeight
-import Mathlib.Algebra.FiniteSupport.Basic
+public import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-!
 # Local decomposition of the number-field Néron–Tate height
@@ -16,7 +16,11 @@ The quartic duplication lift is the diagonal of Mathlib's `addSubMap`.
 Its existing homogeneous reconstruction identity bounds the local logarithmic
 distortion uniformly and gives exact equality away from finitely many finite
 places. Telescope using the product formula and pass to the limit only over
-the resulting finite set and the archimedean places.
+the resulting finite set and the archimedean places. The public
+`logDuplicationRatio_some` declaration verifies the quartics in §2, and the
+bounds and finite-support theorems are the local interface for later height
+calculations. The normalization theorem uses Core's `Place.abv`, `Place.weight`,
+and `Place.product_formula`.
 -/
 
 @[expose] public section
@@ -24,6 +28,7 @@ the resulting finite set and the archimedean places.
 set_option autoImplicit false
 
 open WeierstrassCurve.Affine MvPolynomial
+open TruthMines.Core.NumberTheory.Arith
 open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
@@ -241,7 +246,6 @@ private theorem radius_addSubEval_eq_of_unit_coeffs {v : AbsoluteValue K ℝ}
     (by simpa only [one_mul] using hh)
   simpa only [div_one] using hl
 
-
 /-- Logarithm of the ratio between the actual quartic duplication vector's radius
 and the fourth power of the input radius.  Both radii are positive. -/
 def logDuplicationRatio (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
@@ -322,7 +326,6 @@ private theorem logDuplicationRatio_zero (v : AbsoluteValue K ℝ) (W : Weierstr
   rw [h3, h2, hr, hr, Real.log_one]
   ring
 
-
 section FinitePlaces
 
 variable [NumberField K]
@@ -395,10 +398,14 @@ private theorem localCorrection_eq_zero_of_logDuplicationRatio_eq_zero
     localCorrection v W P = 0 := by
   simp [localCorrection, doublingOrbitTerm, h]
 
-/-- The model-dependent local summand of the relative Néron–Tate height, with
-the quadratic height halved as in `numberFieldNeronTateHeight`.  The value at
-the identity is set to zero by the Kummer coordinates; it is not a continuity
-statement at the pole of the Néron function. -/
+/-- The model-dependent local summand of the relative Néron–Tate height,
+halved as in `numberFieldNeronTateHeight`. For Core's normalized `Place.abv`
+this is half of Müller–Stoll's local height, before multiplying by the place
+weight. For a Mathlib finite-place absolute value the local degree is already
+absorbed: that value is the local degree times the normalized summand.
+By Müller–Stoll Remark 3.1, the normalized summand away from the identity is
+Silverman's local height plus `log |Δ|_v / 12`. The value at the identity is
+the zero convention, not an assertion of continuity at the pole. -/
 def localNumberFieldNeronTateHeight (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (P : W.toAffine.Point) : ℝ :=
   (1 / 2 : ℝ) * (Real.log (⨆ j, v (P.xRep j)) +
@@ -410,6 +417,34 @@ private theorem localNumberFieldNeronTateHeight_eq (v : AbsoluteValue K ℝ)
       (1 / 2 : ℝ) * (Real.log (radius v P.xRep) + localCorrection v W P) := rfl
 
 end Iteration
+
+private theorem radius_abv_pow {ι : Type*} [Fintype ι] [Nonempty ι]
+    (v w : AbsoluteValue K ℝ) (d : ℕ) (h : ∀ x, v x ^ d = w x) (X : ι → K) :
+    radius w X = radius v X ^ d := by
+  calc
+    radius w X = radius v (fun i ↦ X i ^ d) := by simp only [radius, v.map_pow, h]
+    _ = radius v X ^ d := radius_pow v X d
+
+private theorem logDuplicationRatio_abv_pow (v w : AbsoluteValue K ℝ) (d : ℕ)
+    (h : ∀ x, v x ^ d = w x) (W : WeierstrassCurve K) (P : W.toAffine.Point) :
+    (d : ℝ) * logDuplicationRatio v W P = logDuplicationRatio w W P := by
+  simp only [logDuplicationRatio_eq, radius_abv_pow v w d h, Real.log_pow]
+  ring
+
+/-- Raising an absolute value to an integral power scales its local height by that power.
+The hypothesis requires that the resulting function is itself an absolute value. -/
+theorem localNumberFieldNeronTateHeight_abv_pow [DecidableEq K] (v w : AbsoluteValue K ℝ) (d : ℕ)
+    (h : ∀ x, v x ^ d = w x) (W : WeierstrassCurve K) (P : W.toAffine.Point) :
+    (d : ℝ) * localNumberFieldNeronTateHeight v W P = localNumberFieldNeronTateHeight w W P := by
+  have hc : localCorrection w W P = (d : ℝ) * localCorrection v W P := by
+    unfold localCorrection
+    rw [← tsum_mul_left]
+    apply tsum_congr
+    intro n
+    simp only [doublingOrbitTerm, ← logDuplicationRatio_abv_pow v w d h]
+    ring
+  simp only [localNumberFieldNeronTateHeight_eq, hc, radius_abv_pow v w d h, Real.log_pow]
+  ring
 
 private theorem radius_fin_two (v : AbsoluteValue K ℝ) (x : Fin 2 → K) :
     radius v x = max (v (x 0)) (v (x 1)) := by
@@ -481,7 +516,6 @@ private theorem logDuplicationRatio_eq_double_sub {W : WeierstrassCurve K} [Deci
   rw [logDuplicationRatio_eq, ← h, radius_smul, radius_sym2x_zero, Real.log_mul hv hr.ne']
 
 
-
 section NumberField
 
 variable [NumberField K]
@@ -518,26 +552,39 @@ private theorem placeSum_mul (a : ℝ) (f : AbsoluteValue K ℝ → ℝ) :
 
 private theorem finiteSupport_mul_left (a : ℝ) {f : FinitePlace K → ℝ}
     (hf : f.HasFiniteSupport) : (fun v ↦ a * f v).HasFiniteSupport :=
-  hf.subset (fun v h ↦ fun hf0 ↦ h (by simp [hf0]))
+  hf.fun_comp (g := fun x ↦ a * x) (mul_zero a)
 
 private theorem finiteSupport_logAbs {a : K} (ha : a ≠ 0) :
     (fun v : FinitePlace K ↦ Real.log (v a)).HasFiniteSupport :=
   (FinitePlace.hasFiniteMulSupport ha).subset (fun v h ↦ fun hv ↦ h (by simp [hv]))
 
-private theorem placeSum_logAbs {a : K} (ha : a ≠ 0) :
+private theorem placeSum_eq_coreWeighted (f : AbsoluteValue K ℝ → ℝ)
+    (hs : Function.HasFiniteSupport (fun v : Place K ↦ f v.abv))
+    (hd : ∀ v : FinPlace K, (v.deg : ℝ) * f v.abv = f v.mathlib.val) :
+    placeSum f = (Module.finrank ℚ K : ℝ) * ∑ᶠ v : Place K, v.weight * f v.abv := by
+  have hprod : Function.HasFiniteSupport (fun v : Place K ↦ (v.deg : ℝ) * f v.abv) :=
+    hs.subset (fun v hv h ↦ hv (by simp [h]))
+  have hfin : (∑ᶠ v : FinPlace K, f v.mathlib.val) = ∑ᶠ v : FinitePlace K, f v.val :=
+    finsum_comp_equiv FinitePlace.equivHeightOneSpectrum.symm (f := fun v ↦ f v.val)
+  have hn : (Module.finrank ℚ K : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Module.finrank_pos (R := ℚ) (M := K)).ne'
+  calc
+    placeSum f = ∑ᶠ v : Place K, (v.deg : ℝ) * f v.abv := by
+      rw [Place.finsum_split hprod]
+      simp only [placeSum, Place.deg_inf, Place.abv_inf, Place.deg_fin, Place.abv_fin, hd, hfin]
+    _ = (Module.finrank ℚ K : ℝ) * ∑ᶠ v : Place K, v.weight * f v.abv := by
+      rw [mul_finsum]
+      apply finsum_congr
+      intro v
+      rw [Place.weight]
+      field_simp [hn]
+
+private theorem placeSum_logAbs (a : K) :
     placeSum (fun v : AbsoluteValue K ℝ ↦ Real.log (v a)) = 0 := by
-  have hInf (v : InfinitePlace K) : 0 < v a ^ v.mult :=
-    pow_pos (v.val.pos_iff.mpr ha) _
-  have h₀ (v : FinitePlace K) : 0 < v a := v.val.pos_iff.mpr ha
-  have heq := NumberField.prod_abs_eq_one ha
-  have hf : (∏ᶠ v : FinitePlace K, v a) ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at heq
-    exact zero_ne_one heq
-  have hlog := congrArg Real.log heq
-  rw [Real.log_mul (Finset.prod_pos (fun v _ ↦ hInf v)).ne' hf,
-    Real.log_prod (fun v _ ↦ (hInf v).ne'), Real.log_finprod h₀, Real.log_one] at hlog
-  simpa only [placeSum, Real.log_pow, InfinitePlace.coe_apply, FinitePlace.coe_apply] using hlog
+  rw [placeSum_eq_coreWeighted _ (Place.hasFiniteSupport_log a), Place.product_formula, mul_zero]
+  intro v
+  change (v.deg : ℝ) * Real.log (v.abv a) = Real.log (v.mathlib a)
+  rw [← v.abv_pow_deg a, Real.log_pow]
 
 private theorem finiteSupport_logRadius_xRep {W : WeierstrassCurve K} (P : W.toAffine.Point) :
     (fun v : FinitePlace K ↦ Real.log (radius v.val P.xRep)).HasFiniteSupport := by
@@ -567,7 +614,7 @@ private theorem placeSum_logDuplicationRatio {W : WeierstrassCurve K} (P : W.toA
       (finiteSupport_logRadius_xRep ((2 : ℕ) • P)))
       (finiteSupport_mul_left _ (finiteSupport_logRadius_xRep P)),
     placeSum_add _ _ (finiteSupport_logAbs ht) (finiteSupport_logRadius_xRep ((2 : ℕ) • P)),
-    placeSum_mul, placeSum_logAbs ht, zero_add, placeSum_logRadius_xRep, placeSum_logRadius_xRep]
+    placeSum_mul, placeSum_logAbs t, zero_add, placeSum_logRadius_xRep, placeSum_logRadius_xRep]
 
 private theorem localCorrection_support {W : WeierstrassCurve K} [W.IsElliptic]
     (P : W.toAffine.Point) :
@@ -581,7 +628,8 @@ private theorem localCorrection_support {W : WeierstrassCurve K} [W.IsElliptic]
 theorem hasFiniteSupport_localNumberFieldNeronTateHeight {W : WeierstrassCurve K} [W.IsElliptic]
     (P : W.toAffine.Point) :
     (fun v : FinitePlace K ↦ localNumberFieldNeronTateHeight v.val W P).HasFiniteSupport :=
-  finiteSupport_mul_left _ (Function.HasFiniteSupport.add (finiteSupport_logRadius_xRep P) (localCorrection_support P))
+  finiteSupport_mul_left _
+    (Function.HasFiniteSupport.add (finiteSupport_logRadius_xRep P) (localCorrection_support P))
 
 omit [DecidableEq K] in
 private theorem placeSum_eq_of_zero_outside (f : AbsoluteValue K ℝ → ℝ)
@@ -592,16 +640,6 @@ private theorem placeSum_eq_of_zero_outside (f : AbsoluteValue K ℝ → ℝ)
   intro v hv
   by_contra hn
   exact hv (h v hn)
-
-end NumberField
-
-
-
-section GlobalTateSeries
-
-variable [NumberField K] [DecidableEq K]
-
-open NumberField Filter Topology
 
 private def scaledNaive {W : WeierstrassCurve K} (P : W.toAffine.Point) (n : ℕ) : ℝ :=
   (1 / 4 : ℝ) ^ n * ((2 ^ n) • P).naiveHeight
@@ -687,13 +725,53 @@ theorem numberFieldNeronTateHeight_eq_sum_local (W : WeierstrassCurve K) [W.IsEl
         ∑ᶠ v : FinitePlace K, localNumberFieldNeronTateHeight v.val W P :=
   numberFieldNeronTateHeight_eq_placeSum W P
 
-/-- The polarization actually consumed by the number-field BSD height matrix. -/
+private theorem localHeight_finDegree (W : WeierstrassCurve K) (P : W.toAffine.Point)
+    (v : FinPlace K) :
+    (v.deg : ℝ) * localNumberFieldNeronTateHeight v.abv W P =
+      localNumberFieldNeronTateHeight v.mathlib.val W P :=
+  localNumberFieldNeronTateHeight_abv_pow v.abv v.mathlib.val v.deg v.abv_pow_deg W P
+
+/-- The model-dependent local height has finite support on Core's normalized places. -/
+theorem hasFiniteSupport_localNumberFieldNeronTateHeight_places {W : WeierstrassCurve K}
+    [W.IsElliptic] (P : W.toAffine.Point) :
+    (fun v : Place K ↦ localNumberFieldNeronTateHeight v.abv W P).HasFiniteSupport := by
+  apply Filter.eventually_cofinite.mp
+  rw [Place.eventually_iff_fin, Filter.eventually_cofinite]
+  have hbase : {v : FinitePlace K | localNumberFieldNeronTateHeight v.val W P ≠ 0}.Finite :=
+    hasFiniteSupport_localNumberFieldNeronTateHeight P
+  refine (hbase.preimage FinitePlace.equivHeightOneSpectrum.symm.injective.injOn).subset ?_
+  intro v hv h
+  change localNumberFieldNeronTateHeight (FinPlace.abv v) W P ≠ 0 at hv
+  change localNumberFieldNeronTateHeight (FinPlace.mathlib v).val W P = 0 at h
+  apply hv
+  have hd : (FinPlace.deg v : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (FinPlace.deg_pos v).ne'
+  exact (mul_eq_zero.mp ((localHeight_finDegree W P v).trans h)).resolve_left hd
+
+/-- Equation (3.2) of Müller–Stoll in their place normalization, divided by
+two to match Core's canonical height for the divisor `(O)`. -/
+theorem numberFieldNeronTateHeight_div_degree_eq_sum_places (W : WeierstrassCurve K)
+    [W.IsElliptic] (P : W.toAffine.Point) :
+    numberFieldNeronTateHeight W P / (Module.finrank ℚ K : ℝ) =
+      ∑ᶠ v : Place K, v.weight * localNumberFieldNeronTateHeight v.abv W P := by
+  rw [numberFieldNeronTateHeight_eq_placeSum,
+    placeSum_eq_coreWeighted _ (hasFiniteSupport_localNumberFieldNeronTateHeight_places P)
+      (localHeight_finDegree W P)]
+  have hn : (Module.finrank ℚ K : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Module.finrank_pos (R := ℚ) (M := K)).ne'
+  field_simp [hn]
+
+/-- Local expansion of the polarization used by the BSD height matrix.
+The summands polarize the model-dependent local heights with their zero
+extension at the identity; they are not independently normalized local
+Néron pairings. -/
 theorem numberFieldNeronTatePairing_eq_sum_local (W : WeierstrassCurve K) [W.IsElliptic]
     (P Q : W.toAffine.Point) :
-    let l := fun v : AbsoluteValue K ℝ ↦ localNumberFieldNeronTateHeight v W
     numberFieldNeronTatePairing W P Q =
-      (∑ v : InfinitePlace K, (v.mult : ℝ) * (l v.val (P + Q) - l v.val P - l v.val Q)) +
-        ∑ᶠ v : FinitePlace K, (l v.val (P + Q) - l v.val P - l v.val Q) := by
+      (∑ v : InfinitePlace K, (v.mult : ℝ) *
+        (localNumberFieldNeronTateHeight v.val W (P + Q) -
+          localNumberFieldNeronTateHeight v.val W P - localNumberFieldNeronTateHeight v.val W Q)) +
+      ∑ᶠ v : FinitePlace K, (localNumberFieldNeronTateHeight v.val W (P + Q) -
+        localNumberFieldNeronTateHeight v.val W P - localNumberFieldNeronTateHeight v.val W Q) := by
   change numberFieldNeronTatePairing W P Q = placeSum (fun v ↦
     localNumberFieldNeronTateHeight v W (P + Q) - localNumberFieldNeronTateHeight v W P -
       localNumberFieldNeronTateHeight v W Q)
@@ -702,10 +780,10 @@ theorem numberFieldNeronTatePairing_eq_sum_local (W : WeierstrassCurve K) [W.IsE
     placeSum_sub _ _ (Function.HasFiniteSupport.sub (hasFiniteSupport_localNumberFieldNeronTateHeight (P + Q))
       (hasFiniteSupport_localNumberFieldNeronTateHeight P))
       (hasFiniteSupport_localNumberFieldNeronTateHeight Q),
-    placeSum_sub _ _ (hasFiniteSupport_localNumberFieldNeronTateHeight (P + Q)) (hasFiniteSupport_localNumberFieldNeronTateHeight P)]
+    placeSum_sub _ _ (hasFiniteSupport_localNumberFieldNeronTateHeight (P + Q))
+      (hasFiniteSupport_localNumberFieldNeronTateHeight P)]
 
-end GlobalTateSeries
-
+end NumberField
 
 end
 
