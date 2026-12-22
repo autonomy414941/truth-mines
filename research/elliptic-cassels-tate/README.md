@@ -207,3 +207,41 @@ These files were author-checked in Lean with only the standard axioms.
 The identification with the analytic character at every place and the
 absolute global sum and degree-three vanishing are still open in this
 branch. This checkpoint is not a submission or an independent audit.
+
+### Function field and coefficient transport checkpoint
+
+The generic x-coordinate in Mathlib's actual Weierstrass function
+field is transcendental. Evaluation at a point with transcendental
+x-coordinate is an algebra homomorphism of the actual function fields,
+and the two coordinates determine this map. Over an algebraically
+closed field the generic point translated by any point still has
+transcendental x-coordinate. This constructs pullback by translation
+as an algebra automorphism, with composition and inverse matching
+the native point group law.
+
+The order valuation on the same function field is obtained from the
+degree of the actual norm of the rank-two affine coordinate ring
+over the x-line. Its values on x and y have exponents 2 and 3 in the
+multiplicative-integer convention, so x/y has exponent -1. Every
+maximal ideal of the smooth affine coordinate ring over an
+algebraically closed field is the (x-a,y-b) ideal of an actual point.
+The two native secant-coordinate identities cancel the apparent poles
+after translation by an affine point. The valuation-to-local-ideal
+comparison and the principal divisor exact sequence are not asserted.
+
+At finite stages the bar invariant of a Bockstein scalar class is the
+coefficient's additive valuation times the character on the chosen
+group element. The cyclic norm-kernel formula uses the norm on the
+entire finite group. The relative H² scalar class is transported by
+commuting base-field and coefficient-field isomorphisms, including
+the semilinear changes used in completion models.
+
+These eight files passed author-side Lean checks with the standard
+kernel axioms only. This is not independent verification or a
+submission. Both the real Cassels–Tate pairing and its alternation
+remain open here. For the divisor route and the obstruction attached
+to the rational origin, see Poonen–Stoll, §3.1 and Theorem 5. For the
+alternative finite-level theta-group route and the four-point quadratic
+refinement, see Morgan–Smith, §§5.2–5.4. Neither route removes the need
+to match actual normalized local Brauer invariants, global
+reciprocity and continuous degree-three vanishing.
