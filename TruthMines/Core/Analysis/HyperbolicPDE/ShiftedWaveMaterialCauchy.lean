@@ -6,6 +6,8 @@ import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongEndpointBalance
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyMomentum
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongWellPosedness
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyClosedGraph
+import TruthMines.Core.Analysis.HyperbolicPDE.CauchyObservability
+import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongEnergyLaw
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
@@ -23,14 +25,6 @@ open TruthMines.Core.Analysis.HyperbolicPDE.Variational
 open TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave
 namespace TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
-
-omit [CompleteSpace X] in
-private theorem paired_integral {s t : ℝ} (x : TimeL2 X s t) (v : C(ℝ,X)) :
-    inner ℝ x (timeLpLinear X s t v) = ∫ r, inner ℝ (x r) (v r) ∂slab s t := by
-  rw [L2.inner_def]
-  apply integral_congr_ae
-  filter_upwards [timeLpLinear_ae s t v] with r hr
-  rw [hr]
 
 omit [CompleteSpace X] in
 theorem integrable_inner_slab_test {s t : ℝ} {x v : ℝ → X} (hx : Integrable x (slab s t))
@@ -65,7 +59,7 @@ theorem transpose_to_primitive (R : X →L[ℝ] X) (B Q : ℝ → X →L[ℝ] X)
   let j := pivotValues R t φ
   have eq := h φ
   change inner ℝ u (timeLpLinear X s t A) = inner ℝ f (timeLpLinear X s t j) + inner ℝ y (R (v s)) at eq
-  rw [paired_integral,paired_integral] at eq
+  rw [(continuousL2Profile_pair u A).2,(continuousL2Profile_pair f j).2] at eq
   have ie := integrable_inner_slab_test id cv.continuous
   have iw := integrable_inner_slab_test ip (contDiff_one_iff_deriv.mp cv).2
   have iff' := integrable_inner_slab_test ifc (R.continuous.comp cv.continuous)
@@ -170,19 +164,6 @@ theorem trace_work_of_primitive (R : X →L[ℝ] X) (B : ℝ → X →L[ℝ] X)
     filter_upwards [gf,dval] with r hr hd
     rw [show g r=f r from hr,show D r=deriv B r from hd]
 
-/-- A continuous-in-time bounded operator on a compact physical slab preserves
-strong time-L² even for nonseparable target Hilbert spaces. -/
-theorem memLp_apply_slab {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] (Q : ℝ → E →L[ℝ] F) (hc : Continuous Q)
-    {s t : ℝ} (u : TimeL2 E s t) : MemLp (fun r => Q r (u r)) 2 (slab s t) := by
-  obtain ⟨K,bd⟩ : ∃ K : ℝ, ∀ r ∈ Icc s t, ‖Q r‖ ≤ K :=
-    isCompact_Icc.exists_bound_of_continuousOn hc.continuousOn
-  refine MemLp.of_le_mul (c:=K) (Lp.memLp u)
-    ((continuous_fst.clm_apply continuous_snd).comp_aestronglyMeasurable
-      (hc.aestronglyMeasurable.prodMk (Lp.memLp u).aestronglyMeasurable)) ?_
-  filter_upwards [ae_restrict_mem (μ:=volume) measurableSet_Ioc] with r hr
-  exact ((Q r).le_opNorm _).trans (mul_le_mul_of_nonneg_right (bd r (Ioc_subset_Icc_self hr)) (norm_nonneg _))
-
 /-- Incorporate the actual bounded lower-order forcing without assuming a trace. -/
 theorem trace_work_of_forced_primitive (R : X →L[ℝ] X) (B Q : ℝ → X →L[ℝ] X) {s t c : ℝ}
     (st : s<t) (c0 : 0<c) (sk : ∀ x y, inner ℝ (R x) y = -inner ℝ x (R y))
@@ -197,7 +178,7 @@ theorem trace_work_of_forced_primitive (R : X →L[ℝ] X) (B Q : ℝ → X →L
         ∫ r in a..b, 2*inner ℝ (f r+(Q r).adjoint (W r)) (W r)-inner ℝ (deriv B r (W r)) (W r) := by
   let F := fun r => f r+(Q r).adjoint (u r)
   have mF : MemLp F 2 (slab s t) := (Lp.memLp f).add
-    (memLp_apply_slab (fun r => (Q r).adjoint) (ContinuousLinearMap.adjoint.continuous.comp cQ) u)
+    (slab_eval_memLp (fun r => (Q r).adjoint) (ContinuousLinearMap.adjoint.continuous.comp cQ) (Lp.memLp u))
   let g := mF.toLp F
   have gf : ⇑g=ᵐ[slab s t] F := mF.coeFn_toLp
   have prim : (fun q => R (B q (u q))) =ᵐ[slab s t] fun q => R y+∫ v in s..q, u v+R (g v) := by

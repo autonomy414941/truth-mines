@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.ShiftedWavePhysicalMaterial
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongClosedSlab
+import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongEnergyLaw
 
 /-!
 # Transport between the physical wave primitives and the skew material law
@@ -147,7 +148,7 @@ theorem joinedLp_ae {s t : ℝ} (u : TimeL2 V s t) (w : TimeL2 H s t) :
 def actLp {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] {s t : ℝ}
     (A : ℝ → X →L[ℝ] Y) (cA : Continuous A) (u : TimeL2 X s t) : TimeL2 Y s t :=
-  (memLp_apply_slab A cA u).toLp (fun r => A r (u r))
+  (slab_eval_memLp A cA (Lp.memLp u)).toLp (fun r => A r (u r))
 
 theorem actLp_ae {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] {s t : ℝ}
