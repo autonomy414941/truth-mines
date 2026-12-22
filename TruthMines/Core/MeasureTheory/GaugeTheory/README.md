@@ -15,6 +15,35 @@ packages use this same implementation. The latter takes
 `sunHaar 3`; the previous specialized construction was definitionally
 equal to that specialization.
 
+## Finite-graph spin networks
+
+[`CompactGraphHaar.lean`](CompactGraphHaar.lean) identifies the original
+vertex Haar average with the orthogonal projection in link-field L².
+[`CompactGraphSpinNetworks.lean`](CompactGraphSpinNetworks.lean) proves
+the tensor-word form of the finite-graph spanning result of
+[Baez, Section 2, Lemma 3](https://arxiv.org/pdf/gr-qc/9411007#page=5).
+For a continuous faithful finite-dimensional unitary representation of
+a compact matrix group, link matrix entries and their conjugates separate
+configurations. The corresponding words are uniformly dense after linear
+combination, and their vertex projections have dense **linear span** in
+the Gauss-fixed Haar-L² space. Each projection is exactly the contraction
+of the individual vertex Haar tensors, with outgoing representation
+legs and incoming dual legs, including both legs of a loop. The public
+`vertexTensorEntry_apply` formula gives both products in matrix entries.
+The Wilson convention takes `U(e) = A(e)⁻¹` in Baez's target-first
+configuration action; `edgeAction_inv_swap` checks this orientation
+change. Direct pullback on functions reverses composition.
+
+[`WilsonSpinNetworks.lean`](WilsonSpinNetworks.lean) identifies this
+space and projection with the existing special-unitary Wilson ones.
+The Wilson Gauss projection itself now specializes the shared graph
+projection identity, with the identification exposed as
+`graphProjection_eq_WilsonGaussProjection`. The result is a dense span on
+any finite oriented graph. It does not assert a choice of irreducible orthonormal basis, a continuum limit,
+or a volume-uniform gap.
+
+## Periodic Wilson lattice
+
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
 periodic geometry, Wilson action, and real and complex expectations.
 [`FiniteVolumeWilsonMeasure.lean`](FiniteVolumeWilsonMeasure.lean) contains
