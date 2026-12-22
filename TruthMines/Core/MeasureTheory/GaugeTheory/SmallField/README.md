@@ -76,7 +76,11 @@ formalization or continuum/mass-gap claim is made.
 The periodic quadratic form can have zero modes. A normalized Gaussian
 on the entire field space therefore cannot be inferred: one can keep a
 finite cutoff in the zero modes or pass to a complementary sector.
-No Gaussian integral or normalization is asserted by this package.
+The normal-form theorem alone asserts no Gaussian integral. The follow-on
+[periodic Haar and Gaussian comparison](../../../../YangMills4DPlaquetteCorrelationLength/PeriodicSmallField.md)
+uses the shared [product-chart identities](ProductChart.lean) and
+[Gaussian mode normalization](GaussianModes.lean), keeping flat
+coordinates in the cutoff rather than giving them a probability law.
 
 Build the theorem and its Pauli regression with:
 ```sh
