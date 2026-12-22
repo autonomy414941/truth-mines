@@ -59,10 +59,11 @@ theorem isFinitary_of_mem_restrictGroup {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)} {
 
 section Quotient
 
-variable (V : Submodule ℂ X) [hV : IsClosed (V : Set X)]
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  (V : Submodule 𝕜 E) [hV : IsClosed (V : Set E)]
 
-theorem norm_mk_apply_le {g : X ≃ₗᵢ[ℂ] X} (hg : ∀ v ∈ V, g v ∈ V) (x : X) :
-    ‖(V.mkQ (g x) : X ⧸ V)‖ ≤ ‖(V.mkQ x : X ⧸ V)‖ := by
+theorem norm_mk_apply_le {g : E ≃ₗᵢ[𝕜] E} (hg : ∀ v ∈ V, g v ∈ V) (x : E) :
+    ‖(V.mkQ (g x) : E ⧸ V)‖ ≤ ‖(V.mkQ x : E ⧸ V)‖ := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨m, hm, hmn⟩ := Submodule.Quotient.norm_mk_lt (V.mkQ x) hε
   have h1 : V.mkQ (g x) = V.mkQ (g m) := by
@@ -75,22 +76,22 @@ theorem norm_mk_apply_le {g : X ≃ₗᵢ[ℂ] X} (hg : ∀ v ∈ V, g v ∈ V) 
   exact hmn.le
 
 /-- The isometry of the quotient by an invariant subspace. -/
-noncomputable def quotientIsometry (g : X ≃ₗᵢ[ℂ] X) (hg : ∀ v ∈ V, g v ∈ V)
-    (hg' : ∀ v ∈ V, g.symm v ∈ V) : (X ⧸ V) ≃ₗᵢ[ℂ] (X ⧸ V) where
+noncomputable def quotientIsometry (g : E ≃ₗᵢ[𝕜] E) (hg : ∀ v ∈ V, g v ∈ V)
+    (hg' : ∀ v ∈ V, g.symm v ∈ V) : (E ⧸ V) ≃ₗᵢ[𝕜] (E ⧸ V) where
   toLinearEquiv := Submodule.Quotient.equiv V V g.toLinearEquiv (by
     refine le_antisymm ?_ fun v hv => ⟨g.symm v, hg' v hv, g.apply_symm_apply v⟩
     rintro _ ⟨v, hv, rfl⟩
     exact hg v hv)
   norm_map' q := by
     obtain ⟨x, rfl⟩ := V.mkQ_surjective q
-    change ‖(V.mkQ (g x) : X ⧸ V)‖ = ‖(V.mkQ x : X ⧸ V)‖
+    change ‖(V.mkQ (g x) : E ⧸ V)‖ = ‖(V.mkQ x : E ⧸ V)‖
     refine le_antisymm (norm_mk_apply_le V hg x) ?_
     have h1 := norm_mk_apply_le V hg' (g x)
     rwa [g.symm_apply_apply] at h1
 
-/-- The isometries of the quotient `X ⧸ V` induced by elements of `𝒢`. -/
-def quotientGroup (𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)) : Subgroup ((X ⧸ V) ≃ₗᵢ[ℂ] (X ⧸ V)) where
-  carrier := {h | ∃ g ∈ 𝒢, ∀ x : X, h (V.mkQ x) = V.mkQ (g x)}
+/-- The isometries of the quotient `E ⧸ V` induced by elements of `𝒢`. -/
+def quotientGroup (𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)) : Subgroup ((E ⧸ V) ≃ₗᵢ[𝕜] (E ⧸ V)) where
+  carrier := {h | ∃ g ∈ 𝒢, ∀ x : E, h (V.mkQ x) = V.mkQ (g x)}
   one_mem' := ⟨1, 𝒢.one_mem, fun y => rfl⟩
   mul_mem' := by
     rintro h h' ⟨g, hg, hh⟩ ⟨g', hg', hh'⟩
@@ -106,13 +107,14 @@ def quotientGroup (𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)) : Subgroup ((X ⧸ V) �
 variable {V}
 
 /-- Every element of `𝒢` induces an isometry of the quotient by an invariant subspace. -/
-theorem exists_mem_quotientGroup {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)} (hinv : ∀ g ∈ 𝒢, ∀ v ∈ V, g v ∈ V)
-    {g : X ≃ₗᵢ[ℂ] X} (hg : g ∈ 𝒢) :
-    ∃ h ∈ quotientGroup V 𝒢, ∀ x : X, h (V.mkQ x) = V.mkQ (g x) :=
+theorem exists_mem_quotientGroup {𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)} (hinv : ∀ g ∈ 𝒢, ∀ v ∈ V, g v ∈ V)
+    {g : E ≃ₗᵢ[𝕜] E} (hg : g ∈ 𝒢) :
+    ∃ h ∈ quotientGroup V 𝒢, ∀ x : E, h (V.mkQ x) = V.mkQ (g x) :=
   ⟨quotientIsometry V g (hinv g hg) (hinv g⁻¹ (𝒢.inv_mem hg)), ⟨g, hg, fun _ => rfl⟩, fun _ => rfl⟩
 
-theorem isFinitary_of_mem_quotientGroup {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)}
-    (hfin : ∀ g ∈ 𝒢, IsFinitary g) : ∀ h ∈ quotientGroup V 𝒢, IsFinitary h := by
+theorem isFinitary_of_mem_quotientGroup {V : Submodule ℂ X} [IsClosed (V : Set X)]
+    {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)} (hfin : ∀ g ∈ 𝒢, IsFinitary g) :
+    ∀ h ∈ quotientGroup V 𝒢, IsFinitary h := by
   rintro h ⟨g, hg, hh⟩
   obtain ⟨N, hNfin, hN⟩ := hfin g hg
   refine ⟨N.map V.mkQ, inferInstance, fun q => ?_⟩

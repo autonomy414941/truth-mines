@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Normed.Algebra.Spectrum
 # Isometries with one-point spectrum
 
 Gelfand's theorem for isometries: a surjective linear isometry `T` of a complex Banach space for
-which `T - μ` is bijective for every unimodular `μ ≠ 1` is the identity.
+which `T - μ` is bijective for every `μ ≠ 1` is the identity.
 
 Write `N = T - 1`. The function `E w = (1 - w N)⁻¹` is entire. Since
 `(1 - w N) x = (1 + w) x - w T x`
@@ -36,7 +36,7 @@ theorem norm_sq_add_sq_of_norm_eq {ζ : ℂ} {ρ : ℝ} (h : ‖ζ‖ = ρ) :
   rw [h2, norm_mul, h, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_two]
   ring
 
-/-- The elementary lower bound `|1 + 2 re w| ≤ |‖1 + w‖ - ‖w‖| * (‖1 + w‖ + ‖w‖)`. -/
+/-- The elementary identity `|1 + 2 re w| = |‖1 + w‖ - ‖w‖| * (‖1 + w‖ + ‖w‖)`. -/
 theorem abs_one_add_two_re (w : ℂ) :
     |1 + 2 * w.re| = |‖1 + w‖ - ‖w‖| * (‖1 + w‖ + ‖w‖) := by
   have h1 : ‖1 + w‖ ^ 2 - ‖w‖ ^ 2 = 1 + 2 * w.re := by

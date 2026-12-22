@@ -5,9 +5,9 @@ public import TruthMines.HereditarilyIndecomposableIsometries.Basic
 /-!
 # Sequences separated by contractions
 
-A hereditarily indecomposable space contains no normalised sequence `x` for which, up to a summable
-error, every finite coordinate projection is induced by a contraction of the whole space
-(`IsHereditarilyIndecomposable.false_of_contractions`). Such a sequence would be close to an
+A hereditarily indecomposable space contains no normalised sequence `x` for which every finite
+coordinate projection is induced by a contraction of the whole space, up to errors with sum at most
+`1 / 2` (`IsHereditarilyIndecomposable.false_of_contractions`). Such a sequence would be close to an
 unconditional basic sequence.
 -/
 
@@ -29,8 +29,8 @@ theorem sum_range_two_mul (f : ℕ → X) (N : ℕ) : ∑ j ∈ Finset.range (2 
       Finset.sum_range_succ, Finset.sum_range_succ]
     abel
 
-/-- A normalised sequence whose finite coordinate projections are induced, up to a summable error,
-by contractions of `X` cannot exist in a hereditarily indecomposable space. -/
+/-- A normalised sequence whose finite coordinate projections are induced by contractions of `X`, up
+to errors with sum at most `1 / 2`, cannot exist in a hereditarily indecomposable space. -/
 theorem IsHereditarilyIndecomposable.false_of_contractions [CompleteSpace X]
     (hX : IsHereditarilyIndecomposable X) (x : ℕ → X) (hx : ∀ n, ‖x n‖ = 1) (δ : ℕ → ℝ)
     (hδ : ∀ s : Finset ℕ, ∑ j ∈ s, δ j ≤ 1 / 2)
