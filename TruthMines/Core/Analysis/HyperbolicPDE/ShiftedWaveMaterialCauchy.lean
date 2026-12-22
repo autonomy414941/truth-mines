@@ -8,7 +8,8 @@ import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongWellPosedness
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyClosedGraph
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyObservability
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongEnergyLaw
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongClosedSlab
+import TruthMines.Core.Analysis.HyperbolicPDE.WaveEnergy
 
 /-!
 # The Cauchy law for the original weak material equation
@@ -91,8 +92,7 @@ open Steklov
 /-- Restriction to the physical slab is the original class; no unknown boundary
 flux or continuation beyond the slab is used to regularize the weak equation. -/
 private def zeroLift {s t : ℝ} (u : TimeL2 X s t) : GlobalL2 X :=
-  ((memLp_indicator_iff_restrict (μ:=volume) measurableSet_Ioc.nullMeasurableSet).mpr
-    (Lp.memLp u)).toLp ((Ioc s t).indicator (u : ℝ → X))
+  (subslab_truncate_memLp (le_refl s) (le_refl t) (Lp.memLp u)).toLp ((Ioc s t).indicator (u : ℝ → X))
 
 omit [InnerProductSpace ℝ X] [CompleteSpace X] in
 private theorem zeroLift_on {s t : ℝ} (u : TimeL2 X s t) : ⇑(zeroLift u) =ᵐ[slab s t] ⇑u := by
@@ -199,9 +199,9 @@ theorem trace_work_of_forced_primitive (R : X →L[ℝ] X) (B Q : ℝ → X →L
     filter_upwards [gw] with v hv; rw [hv]
 
 
-/-- Scalar integral Grönwall for a zero initial energy. The integrating factor is
-applied to the real work primitive, so only the work density has to be continuous. -/
-private theorem zero_energy_comparison {s t k : ℝ} (st : s≤t) (E G : ℝ→ℝ)
+/-- Apply the existing differential energy comparison to the work primitive;
+the original energy only needs to agree with that primitive on the slab. -/
+private theorem zero_energy_comparison {s t k : ℝ} (E G : ℝ→ℝ)
     (cG : Continuous G)
     (en : ∀ r ∈ Icc s t, 0 ≤ E r)
     (ep : ∀ r ∈ Icc s t, E r=∫ x in s..r, G x)
@@ -210,25 +210,13 @@ private theorem zero_energy_comparison {s t k : ℝ} (st : s≤t) (E G : ℝ→�
   have d (x : ℝ) : HasDerivAt H (G x) x :=
     intervalIntegral.integral_hasDerivAt_right (cG.intervalIntegrable _ _)
       cG.aestronglyMeasurable.stronglyMeasurableAtFilter cG.continuousAt
-  have cH : Continuous H := continuous_iff_continuousAt.mpr (fun x => (d x).continuousAt)
-  let V := fun r : ℝ => Real.exp (-k*r)*H r
-  let P := fun r : ℝ => Real.exp (-k*r)*(G r-k*H r)
-  have dv (x : ℝ) : HasDerivAt V (P x) x := by
-    have e : HasDerivAt (fun r : ℝ => -k*r) (-k) x := by simpa using (hasDerivAt_id x).const_mul (-k)
-    convert e.exp.mul (d x) using 1; simp [P]; ring
-  have cv : Continuous V := continuous_iff_continuousAt.mpr fun x => (dv x).continuousAt
-  have ant : AntitoneOn V (Icc s t) := by
-    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc _ _) cv.continuousOn (f':=P)
-    · intro x _; exact (dv x).hasDerivWithinAt
-    · intro x hx
-      have xc : x∈Icc s t := interior_subset hx
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
-        (sub_nonpos.mpr (by simpa only [H,←ep x xc] using gr x xc))
   intro r hr
-  have b := ant (show s∈Icc s t from ⟨le_rfl,st⟩) hr hr.1
-  have er : Real.exp (-k*r)*E r≤0 := by
-    simpa only [V,H,intervalIntegral.integral_same,mul_zero,←ep r hr] using b
-  exact le_antisymm (nonpos_of_mul_nonpos_right er (Real.exp_pos _)) (en r hr)
+  have sub : Icc s r ⊆ Icc s t := Icc_subset_Icc_right hr.2
+  have bound := energy_le_of_derivative_bound (T := Icc s t) H G k s r (fun x _ => d x)
+    (fun x hx => by simpa only [H,←ep x (sub hx)] using gr x (sub hx)) hr.1 sub
+  have hs : H s=0 := by simp [H]
+  rw [hs,mul_zero] at bound
+  exact le_antisymm ((ep r hr).le.trans bound) (en r hr)
 
 /-- Homogeneous uniqueness on the full energy space, with no regularity of the
 weak state or of an inverse skew generator. -/
@@ -267,7 +255,7 @@ theorem homogeneous_primitive_zero (R : X →L[ℝ] X) (inj : Function.Injective
     have k₀ := (norm_nonneg ((Q s).adjoint)).trans (hK s sm)
     have d₀ := (norm_nonneg (deriv B s)).trans (hD s sm)
     exact div_nonneg (by positivity) c0.le
-  have ker := zero_energy_comparison st.le En G cG (fun r hr =>
+  have ker := zero_energy_comparison En G cG (fun r hr =>
     (mul_nonneg c0.le (sq_nonneg _)).trans (co r hr (W r))) (fun r hr => ?_) (k:=k) (fun r hr => ?_)
   · apply Lp.ext
     filter_upwards [uw,zf,ae_restrict_mem (μ:=volume) measurableSet_Ioc] with r hu hf hr

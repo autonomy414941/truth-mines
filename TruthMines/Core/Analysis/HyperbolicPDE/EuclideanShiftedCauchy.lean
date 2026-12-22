@@ -14,7 +14,7 @@ two endpoint velocities, and obeys the signed, non-augmented physical energy law
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set MeasureTheory TemperedDistribution
+open Set MeasureTheory TemperedDistribution InnerProductSpace
 open scoped SchwartzMap BesselPotentialSpace
 open TruthMines.Core.Analysis.HyperbolicPDE.Variational
 open TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave
@@ -25,33 +25,27 @@ attribute [local instance] Variational.weakDualNorm Variational.weakDualSpace
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-theorem realize_deriv {a : ℝ → Form V} (ca : ContDiff ℝ 1 a) (r : ℝ) :
-    deriv (fun q => realize (a q)) r=realize (deriv a r) := by
+theorem deriv_bilinOperator {a : ℝ → Form V} (ca : ContDiff ℝ 1 a) (r : ℝ) :
+    deriv (fun q => continuousLinearMapOfBilin (𝕜 := ℝ) (a q)) r=continuousLinearMapOfBilin (𝕜 := ℝ) (deriv a r) := by
   let R := (InnerProductSpace.toDual ℝ V).symm.toContinuousLinearEquiv.toContinuousLinearMap
   let T := (ContinuousLinearMap.compL ℝ V (V→L[ℝ]ℝ) V) R
   change deriv (fun q => T (a q)) r=T (deriv a r)
   exact (T.hasFDerivAt.comp_hasDerivAt r ((contDiff_one_iff_deriv.mp ca).1 r).hasDerivAt).deriv
 
-theorem realize_inner_comp (L : V →L[ℝ] V) : realize ((innerSL ℝ).comp L)=L := by
-  ext x
-  apply ext_inner_right ℝ
-  intro y
-  exact realize_pair _ _ _
-
 theorem realized_coefficients {J : V →L[ℝ] H} {s t : ℝ} (G : PrincipalForms J s t) :
-    (∀ r∈Icc s t,∀ u v,inner ℝ (realize (G.stiffness r) u) v=inner ℝ (realize (G.stiffness r) v) u) ∧
-    (∀ r∈Icc s t,∀ w v,inner ℝ (realize (G.mass r) w) v=inner ℝ (realize (G.mass r) v) w) ∧
-    (∃ k : ℝ,0<k ∧ ∀ r∈Icc s t,∀ v,k*‖v‖^2 ≤ inner ℝ (realize (G.stiffness r) v) v+‖J v‖^2) ∧
-    (∃ m : ℝ,0<m ∧ ∀ r∈Icc s t,∀ w,m*‖w‖^2 ≤ inner ℝ (realize (G.mass r) w) w) := by
-  simp only [realize_pair]
+    (∀ r∈Icc s t,∀ u v,inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.stiffness r) u) v=inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.stiffness r) v) u) ∧
+    (∀ r∈Icc s t,∀ w v,inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.mass r) w) v=inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.mass r) v) w) ∧
+    (∃ k : ℝ,0<k ∧ ∀ r∈Icc s t,∀ v,k*‖v‖^2 ≤ inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.stiffness r) v) v+‖J v‖^2) ∧
+    (∃ m : ℝ,0<m ∧ ∀ r∈Icc s t,∀ w,m*‖w‖^2 ≤ inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.mass r) w) w) := by
+  simp only [continuousLinearMapOfBilin_apply]
   exact ⟨G.stiffness_symmetric,G.mass_symmetric,G.elliptic,G.mass_coercive⟩
 
 private theorem principal_graph {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
     {J : V →L[ℝ] H} (L : D ≃L[ℝ] V) (inj : Function.Injective J) (den : DenseRange J)
     {s t : ℝ} (st : s<t) (G : PrincipalForms J s t) (C : ℝ → V →L[ℝ] H) (cC : ContDiff ℝ 1 C) :
-    GraphSolutionSpec L J (fun r => realize (G.stiffness r)) (fun r => realize (G.mass r)) C st := by
+    GraphSolutionSpec L J (fun r => continuousLinearMapOfBilin (𝕜 := ℝ) (G.stiffness r)) (fun r => continuousLinearMapOfBilin (𝕜 := ℝ) (G.mass r)) C st := by
   obtain ⟨sk,sm,ell,dens⟩ := realized_coefficients G
-  exact on_energy_graph L J inj den _ _ C st (realize_c1 G.stiffness_c1) (realize_c1 G.mass_c1)
+  exact on_energy_graph L J inj den _ _ C st (contDiff_bilinOperator G.stiffness_c1) (contDiff_bilinOperator G.mass_c1)
     cC sk sm ell dens
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave.Mixed
@@ -116,8 +110,8 @@ theorem shiftedEuclideanWaveCauchy_holds : shiftedEuclideanWaveCauchy E := by
   let e := fun i : Fin n => b i
   let L := besselEnergyGraph b
   let G := M.toMedium.forms e
-  let K := fun r => realize (G.stiffness r)
-  let N := fun r => realize (G.mass r)
+  let K := fun r => continuousLinearMapOfBilin (𝕜 := ℝ) (G.stiffness r)
+  let N := fun r => continuousLinearMapOfBilin (𝕜 := ℝ) (G.mass r)
   let C := fun r => cross e (M.sigma r)
   have result := @principal_graph (energyDomain e) (Pivot E)
     (inferInstanceAs (NormedAddCommGroup (energyDomain e))) (inferInstanceAs (InnerProductSpace ℝ (energyDomain e)))
@@ -127,23 +121,31 @@ theorem shiftedEuclideanWaveCauchy_holds : shiftedEuclideanWaveCauchy E := by
     (inferInstanceAs (NormedSpace ℝ (BesselPotentialSpace E ℂ 1 2))) (value e) L
     (value_injective e) (value_dense e) s t st G C (cross_c1 M e)
   obtain ⟨S,h⟩ := result
-  have nval (r : ℝ) : N r=scale (M.rho r) := realize_inner_comp (scale (M.rho r))
-  have valK (r : ℝ) : deriv K r=realize (deriv G.stiffness r) := realize_deriv G.stiffness_c1 r
-  have valN (r : ℝ) : deriv N r=realize (deriv G.mass r) := realize_deriv G.mass_c1 r
+  have nval (r : ℝ) : N r=scale (M.rho r) := by
+    apply ContinuousLinearMap.ext
+    intro w
+    exact (unique_continuousLinearMapOfBilin (𝕜 := ℝ) (G.mass r) (v := w) (fun _ => rfl)).symm
+  have valK (r : ℝ) : deriv K r=continuousLinearMapOfBilin (𝕜 := ℝ) (deriv G.stiffness r) := deriv_bilinOperator G.stiffness_c1 r
+  have valN (r : ℝ) : deriv N r=continuousLinearMapOfBilin (𝕜 := ℝ) (deriv G.mass r) := deriv_bilinOperator G.mass_c1 r
   have valC (r : ℝ) : deriv C r=cross e (fun i => deriv (fun y => M.sigma y i) r) := cross_derivative M e r
   have eEq (r : ℝ) (u : energyDomain e) (w : Pivot E) :
       mixedEnergy (K r) (N r) (joined u w)=physicalEnergy M.toMedium e r u w := by
-    change (inner ℝ (realize (G.mass r) w) w+inner ℝ (realize (G.stiffness r) u) u)/2=_
-    simp only [realize_pair,G,mass_pair,stiffness_pair,physicalEnergy]
+    change (inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.mass r) w) w+inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (G.stiffness r) u) u)/2=_
+    rw [continuousLinearMapOfBilin_apply (G.mass r) w w,
+      continuousLinearMapOfBilin_apply (G.stiffness r) u u]
+    exact congrArg₂ (fun m k : ℝ => (m+k)/2) (mass_pair M.toMedium e r w) (stiffness_pair M.toMedium e r u)
   have wEq (r : ℝ) (u : energyDomain e) (w g : Pivot E) :
       mixedPower (deriv K r) (deriv N r) (deriv C r) (joined u w) g=workRate M e r u w g := by
     rw [valK,valN,valC]
-    change inner ℝ g w+(inner ℝ (realize (deriv G.stiffness r) u) u-
-      inner ℝ (realize (deriv G.mass r) w) w)/2-
+    change inner ℝ g w+(inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (deriv G.stiffness r) u) u-
+      inner ℝ (continuousLinearMapOfBilin (𝕜 := ℝ) (deriv G.mass r) w) w)/2-
         inner ℝ (cross e (fun i => deriv (fun y => M.sigma y i) r) u) w=_
-    rw [realize_pair (deriv G.mass r) w w,realize_pair (deriv G.stiffness r) u u]
+    rw [continuousLinearMapOfBilin_apply (deriv G.mass r) w w,continuousLinearMapOfBilin_apply (deriv G.stiffness r) u u]
     rw [cross_pairing e (fun i => deriv (fun y => M.sigma y i) r) u w]
-    simp only [G,massRate_pair,stiffnessRate_pair,workRate,physicalPower,L2.inner_def]
+    change inner ℝ g w+((deriv (M.toMedium.forms e).stiffness r) u u-
+      (deriv (M.toMedium.forms e).mass r) w w)/2-_ = _
+    rw [massRate_pair M.toMedium e r w,stiffnessRate_pair M.toMedium e r u]
+    rfl
   refine ⟨S,?_⟩
   intro u₀ w₀ f
   obtain ⟨us,ws,cls,vel,work⟩ := h u₀ w₀ f

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.ShiftedWavePhaseTransport
 public import TruthMines.Core.Analysis.HyperbolicPDE.EuclideanShiftedWave
+public import Mathlib.Analysis.InnerProductSpace.Dual
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyUniqueness
 
 /-!
@@ -14,7 +15,7 @@ absolutely-continuous Green identity, including the incoming physical momentum.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set MeasureTheory Filter
+open Set MeasureTheory Filter InnerProductSpace
 open scoped Interval Topology
 open TruthMines.Core.Analysis.HyperbolicPDE.Variational
 open TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave
@@ -161,15 +162,8 @@ attribute [local instance] Variational.weakDualNorm Variational.weakDualSpace
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Riesz realization of the original spatial form, as an operator on the energy space. -/
-def realize (a : Form V) : V →L[ℝ] V :=
-  (InnerProductSpace.toDual ℝ V).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp a
-
-theorem realize_pair (a : Form V) (u v : V) : inner ℝ (realize a u) v = a u v :=
-  InnerProductSpace.toDual_symm_apply
-
-theorem realize_c1 {a : ℝ → Form V} (ca : ContDiff ℝ 1 a) :
-    ContDiff ℝ 1 (fun r => realize (a r)) :=
+theorem contDiff_bilinOperator {a : ℝ → Form V} (ca : ContDiff ℝ 1 a) :
+    ContDiff ℝ 1 (fun r => continuousLinearMapOfBilin (𝕜 := ℝ) (a r)) :=
   contDiff_const.clm_comp ca
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational.MaterialWave.Mixed
@@ -191,13 +185,13 @@ theorem weak_iff_physical_primitives (M : Medium E n s t) (e : Fin n → E) (st 
     (u₀ : energyDomain e) (w₀ : Pivot E) (f : TimeL2 (Pivot E) s t)
     (u : TimeL2 (energyDomain e) s t) (w : TimeL2 (Pivot E) s t) :
     IsWeak M e u₀ w₀ f u w ↔
-      PhysicalPrimitive (value e) (fun r => realize ((M.toMedium.forms e).stiffness r))
+      PhysicalPrimitive (value e) (fun r => continuousLinearMapOfBilin (𝕜 := ℝ) ((M.toMedium.forms e).stiffness r))
         (fun r => scale (M.rho r)) (fun r => cross e (M.sigma r)) (joined u₀ w₀) f u w := by
   have eq := physical_tests_iff (V:=energyDomain e) (H:=Pivot E) (value e)
-    (fun r => realize ((M.toMedium.forms e).stiffness r)) (fun r => scale (M.rho r))
-    (fun r => cross e (M.sigma r)) st (realize_c1 (M.toMedium.forms e).stiffness_c1).continuous
+    (fun r => continuousLinearMapOfBilin (𝕜 := ℝ) ((M.toMedium.forms e).stiffness r)) (fun r => scale (M.rho r))
+    (fun r => cross e (M.sigma r)) st (contDiff_bilinOperator (M.toMedium.forms e).stiffness_c1).continuous
     (scale.continuous.comp M.trho.continuous) (cross_c1 M e).continuous (joined u₀ w₀) f u w
   refine Iff.trans ?_ eq
   unfold IsWeak PhysicalTests
-  simp only [momentum,fluxPair,realize_pair]
+  simp only [momentum,fluxPair,continuousLinearMapOfBilin_apply]
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational.EuclideanWave.Shifted
