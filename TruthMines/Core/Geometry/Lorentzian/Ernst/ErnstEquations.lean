@@ -43,32 +43,6 @@ variable {ι : Type*} [Fintype ι]
 private def logFlux (e : ι → E) (f : E → ℝ) (i : ι) (x : E) : ℝ :=
   directional (e i) f x / f x
 
-private theorem dr_add (v : E) {a b : E → ℝ} {x : E}
-    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
-    directional v (fun y => a y + b y) x = directional v a x + directional v b x := by
-  rw [directional, fderiv_fun_add ha hb]
-  rfl
-
-private theorem dr_sub (v : E) {a b : E → ℝ} {x : E}
-    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
-    directional v (fun y => a y - b y) x = directional v a x - directional v b x := by
-  rw [directional, fderiv_fun_sub ha hb]
-  rfl
-
-private theorem dr_mul (v : E) {a b : E → ℝ} {x : E}
-    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
-    directional v (fun y => a y * b y) x = directional v a x * b x + a x * directional v b x := by
-  unfold directional
-  rw [fderiv_fun_mul ha hb]
-  change a x * (fderiv ℝ b x) v + b x * (fderiv ℝ a x) v = _
-  ring
-
-private theorem dr_sq (v : E) {a : E → ℝ} {x : E} (ha : DifferentiableAt ℝ a x) :
-    directional v (fun y => (a y) ^ 2) x = 2 * a x * directional v a x := by
-  simp_rw [pow_two]
-  rw [dr_mul v ha ha]
-  ring
-
 private theorem dr_inv (v : E) {a : E → ℝ} {x : E}
     (ha : DifferentiableAt ℝ a x) (h : a x ≠ 0) :
     directional v (fun y => (a y)⁻¹) x = -(directional v a x) / (a x) ^ 2 := by
@@ -90,7 +64,7 @@ private theorem dr_div (v : E) {a b : E → ℝ} {x : E}
       (directional v a x * b x - a x * directional v b x) / (b x) ^ 2 := by
   simp_rw [div_eq_mul_inv]
   have hb' : DifferentiableAt ℝ (fun y => (b y)⁻¹) x := (differentiableAt_inv (𝕜 := ℝ) h).comp x hb
-  rw [dr_mul v ha hb', dr_inv v hb h]
+  rw [directional_mul_real v ha hb', dr_inv v hb h]
   field_simp
   ring
 
@@ -146,7 +120,7 @@ private theorem current_formula (e : ι → E) {f u : E → ℝ} {x : E} (i : ι
     change directional (e i) (fun y => f y + (u y)^2 / f y) x = _
     have hu₂ : DifferentiableAt ℝ (fun y => (u y)^2) x := hu.pow 2
     have hud : DifferentiableAt ℝ (fun y => (u y)^2 / f y) x := diff_div hu₂ hf h
-    rw [dr_add (e i) hf hud, dr_div (e i) hu₂ hf h, dr_sq (e i) hu]
+    rw [directional_add_real (e i) hf hud, dr_div (e i) hu₂ hf h, directional_sq_real (e i) hu]
   unfold current
   change inversePotential (f x) (u x) * directional (e i) P x = _
   ext a b
@@ -177,7 +151,7 @@ private theorem div_add (e : ι → E) (w : ι → E → ℝ) {A B : ι → E �
   apply Finset.sum_congr rfl
   intro i _
   simp only [smul_add]
-  exact dr_add (e i) ((hw i).mul (hA i)) ((hw i).mul (hB i))
+  exact directional_add_real (e i) ((hw i).mul (hA i)) ((hw i).mul (hB i))
 
 private theorem div_sub (e : ι → E) (w : ι → E → ℝ) {A B : ι → E → ℝ} {x : E}
     (hw : ∀ i, DifferentiableAt ℝ (w i) x) (hA : ∀ i, DifferentiableAt ℝ (A i) x)
@@ -189,7 +163,7 @@ private theorem div_sub (e : ι → E) (w : ι → E → ℝ) {A B : ι → E �
   apply Finset.sum_congr rfl
   intro i _
   simp only [smul_sub]
-  exact dr_sub (e i) ((hw i).mul (hA i)) ((hw i).mul (hB i))
+  exact directional_sub_real (e i) ((hw i).mul (hA i)) ((hw i).mul (hB i))
 
 private theorem div_mul (e : ι → E) (w : ι → E → ℝ) {a : E → ℝ} {J : ι → E → ℝ} {x : E}
     (hw : ∀ i, DifferentiableAt ℝ (w i) x) (ha : DifferentiableAt ℝ a x)
@@ -202,7 +176,7 @@ private theorem div_mul (e : ι → E) (w : ι → E → ℝ) {a : E → ℝ} {J
   intro i _
   simp only [smul_eq_mul, mul_left_comm (w i _) (a _)]
   have h : DifferentiableAt ℝ (fun y => w i y * J i y) x := (hw i).mul (hJ i)
-  rw [dr_mul (e i) ha h]
+  rw [directional_mul_real (e i) ha h]
   ring
 
 private theorem div_log_add_twist (e : ι → E) (w : ι → E → ℝ) {f u : E → ℝ} {x : E}
@@ -305,10 +279,10 @@ public theorem current_conservation_iff (e : ι → E) (w : ι → E → ℝ) {U
     unfold a
     have hf₂ : DifferentiableAt ℝ (fun y => (f y)^2) x := hfd.pow 2
     have hu₂ : DifferentiableAt ℝ (fun y => (u y)^2) x := hud.pow 2
-    rw [dr_sub (e i) hf₂ hu₂, dr_sq (e i) hfd, dr_sq (e i) hud]
+    rw [directional_sub_real (e i) hf₂ hu₂, directional_sq_real (e i) hfd, directional_sq_real (e i) hud]
   have hdb (i : ι) : directional (e i) b x = 2 * directional (e i) u x := by
     unfold b
-    rw [dr_mul (e i) (differentiableAt_const _) hud]
+    rw [directional_mul_real (e i) (differentiableAt_const _) hud]
     simp [directional]
   have hCross :
       (∑ i, w i x * directional (e i) a x * K i x) -
