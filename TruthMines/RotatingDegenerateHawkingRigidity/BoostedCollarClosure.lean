@@ -6263,4 +6263,1326 @@ theorem collarWaveTransport_all_order_flatness
         Nat.cast_ofNat]; exact le_rfl)
   dsimp only [C_tot]; linarith
 
+/-! ### Part 4C-1: Boosted-Dilation Radial Derivative Operator Bounds for `(1, 1)`, `(1, 2)`, and `(1, 3)` Phase-Frame Tensors -/
+
+lemma tensorFrame11_mul_eq
+    (P Q R S : Matrix (Fin 4) (Fin 4) ℝ)
+    (M : Fin 4 → Fin 4 → ℝ) (A B : Fin 4) :
+    tensorFrame11 (P * Q) (R * S) M A B =
+      tensorFrame11 Q R (fun a b => tensorFrame11 P S M a b) A B := by
+  unfold tensorFrame11
+  simp only [Matrix.mul_apply]
+  have h1 :
+      (∑ σ, ∑ ν, (∑ a, R A a * S a σ) * M σ ν * (∑ b, P ν b * Q b B)) =
+      ∑ σ, ∑ ν, ∑ a, ∑ b, R A a * (S a σ * M σ ν * P ν b) * Q b B := by
+    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => ?_
+    rw [show (∑ a, R A a * S a σ) * M σ ν * (∑ b, P ν b * Q b B) =
+        (∑ a, R A a * S a σ) * (M σ ν * (∑ b, P ν b * Q b B)) by ring, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [show (R A a * S a σ) * (M σ ν * (∑ b, P ν b * Q b B)) =
+        (∑ b, P ν b * Q b B) * (R A a * S a σ * M σ ν) by ring, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun b _ => by ring
+  rw [h1]
+  have hswap2 : ∀ (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ),
+      (∑ σ, ∑ ν, ∑ a, ∑ b, f σ ν a b) = ∑ a, ∑ b, ∑ σ, ∑ ν, f σ ν a b := by
+    intro f
+    trans (∑ σ, ∑ a, ∑ b, ∑ ν, f σ ν a b)
+    · refine Finset.sum_congr rfl fun σ _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_comm
+    · rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_comm
+  rw [hswap2]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+  rw [Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Finset.mul_sum, Finset.sum_mul]
+
+lemma tensorFrame12_mul_eq
+    (P Q R S : Matrix (Fin 4) (Fin 4) ℝ)
+    (T : Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) :
+    tensorFrame12 (P * Q) (R * S) T A B C =
+      tensorFrame12 Q R (fun a b c => tensorFrame12 P S T a b c) A B C := by
+  unfold tensorFrame12
+  simp only [Matrix.mul_apply]
+  have h1 :
+      (∑ σ, ∑ ρ, ∑ ν,
+        (∑ a, R A a * S a σ) * T σ ρ ν * (∑ b, P ρ b * Q b B) * (∑ c, P ν c * Q c C)) =
+      ∑ σ, ∑ ρ, ∑ ν, ∑ a, ∑ b, ∑ c,
+        R A a * (S a σ * T σ ρ ν * P ρ b * P ν c) * Q b B * Q c C := by
+    refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ρ _ =>
+      Finset.sum_congr rfl fun ν _ => ?_
+    rw [show (∑ a, R A a * S a σ) * T σ ρ ν * (∑ b, P ρ b * Q b B) * (∑ c, P ν c * Q c C) =
+        (∑ a, R A a * S a σ) * (T σ ρ ν * (∑ b, P ρ b * Q b B) * (∑ c, P ν c * Q c C)) by ring,
+      Finset.sum_mul]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [show (R A a * S a σ) * (T σ ρ ν * (∑ b, P ρ b * Q b B) * (∑ c, P ν c * Q c C)) =
+        (∑ b, P ρ b * Q b B) * (R A a * S a σ * T σ ρ ν * (∑ c, P ν c * Q c C)) by ring,
+      Finset.sum_mul]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [show (P ρ b * Q b B) * (R A a * S a σ * T σ ρ ν * (∑ c, P ν c * Q c C)) =
+        (∑ c, P ν c * Q c C) * (R A a * S a σ * T σ ρ ν * P ρ b * Q b B) by ring,
+      Finset.sum_mul]
+    refine Finset.sum_congr rfl fun c _ => by ring
+  rw [h1]
+  have hswap3 : ∀ (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ),
+      (∑ σ, ∑ ρ, ∑ ν, ∑ a, ∑ b, ∑ c, f σ ρ ν a b c) =
+      ∑ a, ∑ b, ∑ c, ∑ σ, ∑ ρ, ∑ ν, f σ ρ ν a b c := by
+    intro f
+    trans (∑ σ, ∑ ρ, ∑ a, ∑ b, ∑ c, ∑ ν, f σ ρ ν a b c)
+    · refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ρ _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun a _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => Finset.sum_comm
+    trans (∑ σ, ∑ a, ∑ b, ∑ c, ∑ ρ, ∑ ν, f σ ρ ν a b c)
+    · refine Finset.sum_congr rfl fun σ _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun a _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => Finset.sum_comm
+    · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun a _ => ?_
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => Finset.sum_comm
+  rw [hswap3]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+    Finset.sum_congr rfl fun c _ => ?_
+  simp only [Finset.mul_sum, Finset.sum_mul]
+
+lemma tensorFrame11_one_eq (M : Fin 4 → Fin 4 → ℝ) (A B : Fin 4) :
+    tensorFrame11 (1 : Matrix (Fin 4) (Fin 4) ℝ) 1 M A B = M A B := by
+  simp [tensorFrame11, Matrix.one_apply]
+
+lemma tensorFrame12_one_eq (T : Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) :
+    tensorFrame12 (1 : Matrix (Fin 4) (Fin 4) ℝ) 1 T A B C = T A B C := by
+  simp [tensorFrame12, Matrix.one_apply]
+
+lemma tensorFrame13_one_eq (R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C D : Fin 4) :
+    tensorFrame13 (1 : Matrix (Fin 4) (Fin 4) ℝ) 1 R A B C D = R A B C D := by
+  simp [tensorFrame13, Matrix.one_apply]
+
+private lemma abs_tensorFrame11_le_sum
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ} {K : ℝ} (hK : 0 ≤ K)
+    (hE : ∀ a b, |E a b| ≤ K) (hEi : ∀ a b, |Ei a b| ≤ K)
+    (M : Fin 4 → Fin 4 → ℝ) (A B : Fin 4) :
+    |tensorFrame11 E Ei M A B| ≤ K ^ 2 * ∑ σ : Fin 4, ∑ ν : Fin 4, |M σ ν| := by
+  unfold tensorFrame11
+  rw [Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun σ _ => ?_)
+  rw [Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ν _ => ?_)
+  rw [abs_mul, abs_mul]
+  calc |Ei A σ| * |M σ ν| * |E ν B|
+      = (|Ei A σ| * |E ν B|) * |M σ ν| := by ring
+    _ ≤ (K * K) * |M σ ν| :=
+        mul_le_mul_of_nonneg_right (mul_le_mul (hEi A σ) (hE ν B) (abs_nonneg _) hK)
+          (abs_nonneg _)
+    _ = K ^ 2 * |M σ ν| := by ring
+
+private lemma abs_tensorFrame12_le_sum
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ} {K : ℝ} (hK : 0 ≤ K)
+    (hE : ∀ a b, |E a b| ≤ K) (hEi : ∀ a b, |Ei a b| ≤ K)
+    (T : Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) :
+    |tensorFrame12 E Ei T A B C| ≤
+      K ^ 3 * ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ ν : Fin 4, |T σ ρ ν| := by
+  unfold tensorFrame12
+  simp only [Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun σ _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ρ _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ν _ => ?_)
+  rw [abs_mul, abs_mul, abs_mul]
+  have p1 := mul_le_mul (hEi A σ) (hE ρ B) (abs_nonneg _) hK
+  have p2 := mul_le_mul p1 (hE ν C) (abs_nonneg _) (by positivity)
+  calc |Ei A σ| * |T σ ρ ν| * |E ρ B| * |E ν C|
+      = (|Ei A σ| * |E ρ B| * |E ν C|) * |T σ ρ ν| := by ring
+    _ ≤ (K * K * K) * |T σ ρ ν| := mul_le_mul_of_nonneg_right p2 (abs_nonneg _)
+    _ = K ^ 3 * |T σ ρ ν| := by ring
+
+private lemma abs_tensorFrame13_le_sum
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ} {K : ℝ} (hK : 0 ≤ K)
+    (hE : ∀ a b, |E a b| ≤ K) (hEi : ∀ a b, |Ei a b| ≤ K)
+    (R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C D : Fin 4) :
+    |tensorFrame13 E Ei R A B C D| ≤
+      K ^ 4 * ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, |R σ ρ μ ν| := by
+  unfold tensorFrame13
+  simp only [Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun σ _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ρ _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun μ _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ν _ => ?_)
+  rw [abs_mul, abs_mul, abs_mul, abs_mul]
+  have p1 := mul_le_mul (hEi A σ) (hE ρ B) (abs_nonneg _) hK
+  have p2 := mul_le_mul p1 (hE μ C) (abs_nonneg _) (by positivity)
+  have p3 := mul_le_mul p2 (hE ν D) (abs_nonneg _) (by positivity)
+  calc |Ei A σ| * |R σ ρ μ ν| * |E ρ B| * |E μ C| * |E ν D|
+      = (|Ei A σ| * |E ρ B| * |E μ C| * |E ν D|) * |R σ ρ μ ν| := by ring
+    _ ≤ (K * K * K * K) * |R σ ρ μ ν| := mul_le_mul_of_nonneg_right p3 (abs_nonneg _)
+    _ = K ^ 4 * |R σ ρ μ ν| := by ring
+
+private lemma exp_mem_half_three_halves_of_abs_lt_quarter
+    {s : ℝ} (hs : s ∈ Ioo (-1 / 4 : ℝ) (1 / 4)) :
+    Real.exp s ∈ Ioo (1 / 2 : ℝ) (3 / 2) := by
+  have h1 : (3 / 4 : ℝ) < Real.exp s := by
+    have ha := Real.add_one_le_exp s
+    linarith [hs.1]
+  have h2 : Real.exp s < 3 / 2 := by
+    have hb := Real.add_one_le_exp (-s)
+    have hpos : (3 / 4 : ℝ) < Real.exp (-s) := by linarith [hs.2]
+    have hmul : Real.exp s * (3 / 4) < Real.exp s * Real.exp (-s) :=
+      mul_lt_mul_of_pos_left hpos (Real.exp_pos s)
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hmul
+    linarith
+  exact ⟨by linarith, h2⟩
+
+private lemma fderiv_et_eq_pderiv4_one_of_exp_curve
+    {b_ext : ℝ} {G : DomVec3Phase → ℝ} {H : Vec4 → ℝ}
+    (hG : ContDiffOn ℝ 1 G (Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))))
+    (hH : ContDiffOn ℝ 1 H dilationBox4)
+    {t : ℝ} (ht : t < b_ext) {q : Vec3} (hq : q ∈ openSphereShell3) (ψ : ℝ)
+    {ξ₁ ξ₂ : ℝ} (hξ : ξ₁ ^ 2 + ξ₂ ^ 2 < 7 / 8)
+    (heq : ∀ s ∈ Ioo (-1 / 4 : ℝ) (1 / 4), t + s < b_ext →
+      G (t + s, q, ψ) = H (mkVec4 0 (Real.exp s) ξ₁ ξ₂)) :
+    fderiv ℝ G (t, q, ψ) ((1 : ℝ), (0 : Vec3), (0 : ℝ)) =
+      pderiv4 1 H (mkVec4 0 1 ξ₁ ξ₂) := by
+  let Dom : Set DomVec3Phase := Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))
+  have hOpenDom : IsOpen Dom := isOpen_Iio.prod (isOpen_openSphereShell3.prod isOpen_univ)
+  have hp0 : (t, q, ψ) ∈ Dom := ⟨ht, hq, trivial⟩
+  have hGd : DifferentiableAt ℝ G (t, q, ψ) :=
+    (hG.contDiffAt (hOpenDom.mem_nhds hp0)).differentiableAt one_ne_zero
+  have hzb : mkVec4 0 1 ξ₁ ξ₂ ∈ dilationBox4 :=
+    ⟨by simp [mkVec4], by norm_num [mkVec4], by simpa [mkVec4] using hξ⟩
+  have hHd : DifferentiableAt ℝ H (mkVec4 0 1 ξ₁ ξ₂) :=
+    (hH.contDiffAt (isOpen_dilationBox4.mem_nhds hzb)).differentiableAt one_ne_zero
+  have hγ1 : HasDerivAt (fun s : ℝ => (t + s, q, ψ)) ((1 : ℝ), (0 : Vec3), (0 : ℝ)) 0 := by
+    have hts : HasDerivAt (fun s : ℝ => t + s) 1 0 := by
+      have h0 := (hasDerivAt_const (0 : ℝ) t).fun_add (hasDerivAt_id' (0 : ℝ))
+      rwa [zero_add] at h0
+    exact hasDerivAt_geom_pair hts
+      (hasDerivAt_geom_pair (hasDerivAt_const (0 : ℝ) q) (hasDerivAt_const (0 : ℝ) ψ))
+  have hd1 : HasDerivAt (fun s : ℝ => G (t + s, q, ψ))
+      (fderiv ℝ G (t, q, ψ) ((1 : ℝ), (0 : Vec3), (0 : ℝ))) 0 := by
+    have ht0 : (t + (0 : ℝ), q, ψ) = (t, q, ψ) := by simp
+    have hGd' : HasFDerivAt G (fderiv ℝ G (t, q, ψ)) (t + (0 : ℝ), q, ψ) := by
+      rw [ht0]; exact hGd.hasFDerivAt
+    exact hGd'.comp_hasDerivAt 0 hγ1
+  have hγ2 : HasDerivAt (fun s : ℝ => mkVec4 0 (Real.exp s) ξ₁ ξ₂) (basisVec4 1) 0 := by
+    have hrew : (fun s : ℝ => mkVec4 0 (Real.exp s) ξ₁ ξ₂) =
+        fun s : ℝ => (Real.exp s) • basisVec4 1 + (ξ₁ • basisVec4 2 + ξ₂ • basisVec4 3) := by
+      ext s i; fin_cases i <;> simp [mkVec4, basisVec4, EuclideanSpace.single]
+    rw [hrew]
+    have hexp0 : HasDerivAt (fun s : ℝ => (Real.exp s) • basisVec4 1) (basisVec4 1) 0 := by
+      have h0 := (Real.hasDerivAt_exp 0).smul_const (basisVec4 1)
+      rwa [Real.exp_zero, one_smul] at h0
+    have hsum := hexp0.fun_add
+      (hasDerivAt_const (0 : ℝ) (ξ₁ • basisVec4 2 + ξ₂ • basisVec4 3))
+    rwa [add_zero] at hsum
+  have hd2 : HasDerivAt (fun s : ℝ => H (mkVec4 0 (Real.exp s) ξ₁ ξ₂))
+      (pderiv4 1 H (mkVec4 0 1 ξ₁ ξ₂)) 0 := by
+    have h0 : mkVec4 0 (Real.exp 0) ξ₁ ξ₂ = mkVec4 0 1 ξ₁ ξ₂ := by simp [Real.exp_zero]
+    have hHd' : HasFDerivAt H (fderiv ℝ H (mkVec4 0 1 ξ₁ ξ₂)) (mkVec4 0 (Real.exp 0) ξ₁ ξ₂) := by
+      rw [h0]; exact hHd.hasFDerivAt
+    exact hHd'.comp_hasDerivAt 0 hγ2
+  have hev : (fun s : ℝ => G (t + s, q, ψ)) =ᶠ[nhds 0]
+      fun s : ℝ => H (mkVec4 0 (Real.exp s) ξ₁ ξ₂) := by
+    have hI1 : Ioo (-1 / 4 : ℝ) (1 / 4) ∈ nhds (0 : ℝ) :=
+      Ioo_mem_nhds (by norm_num) (by norm_num)
+    have hI2 : Iio (b_ext - t) ∈ nhds (0 : ℝ) :=
+      Iio_mem_nhds (by linarith)
+    filter_upwards [hI1, hI2] with s hs1 hs2
+    exact heq s hs1 (by linarith [mem_Iio.mp hs2])
+  exact hd1.unique (hd2.congr_of_eventuallyEq hev)
+
+/-- Exact boosted-dilation Jacobian and frame identity on the `w₀ = 0` hyperplane of
+`dilationBox4` (`0 sorry`, needing no `ΦT`-invariance of the target tensor). -/
+lemma boostDilation_z0_zero_frame_eq
+    {U : Set Vec4} (hOpenU : IsOpen U)
+    {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 O_reg : Set Vec3}
+    (hOpen_S2 : IsOpen O_S2) (hO_sub : O_reg ⊆ O_S2) (hS2_O : unitSphere2 ⊆ O_reg)
+    (hrot_S2 : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
+    (hrot_O : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_reg O_reg)
+    {Ω_rot a₀ r₀ r_reg : ℝ} (ha₀ : 0 < a₀) (hr₀ : 0 < r₀) (hr_lt : r_reg ≤ r₀)
+    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
+    (hL₀_T : ∀ x ∈ U, lieBracket4 L₀ T x = 0)
+    (hΦT_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦT) ((Set.univ : Set ℝ) ×ˢ U))
+    (hΦT_U : ∀ s : ℝ, MapsTo (ΦT s) U U)
+    (hΦT_zero : ∀ z ∈ U, ΦT 0 z = z)
+    (hΦT_add : ∀ s₁ s₂ : ℝ, ∀ z ∈ U, ΦT (s₁ + s₂) z = ΦT s₁ (ΦT s₂ z))
+    (hΦT_gen : ∀ z ∈ U, ∀ σ : Fin 4, HasDerivAt (fun s => ΦT s z σ) (T z σ) 0)
+    (hΦZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦZ) ((Set.univ : Set ℝ) ×ˢ U))
+    (hΦZ_U : ∀ θ : ℝ, MapsTo (ΦZ θ) U U)
+    (hΦZ_zero : ∀ z ∈ U, ΦZ 0 z = z)
+    (hΦZ_add : ∀ θ₁ θ₂ : ℝ, ∀ z ∈ U, ΦZ (θ₁ + θ₂) z = ΦZ θ₁ (ΦZ θ₂ z))
+    (hΦZ_gen : ∀ z ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ θ z σ) (Z z σ) 0)
+    (hFlows : ∀ s θ : ℝ, ∀ z ∈ U, ΦT s (ΦZ θ z) = ΦZ θ (ΦT s z))
+    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
+    (hΓ_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x)
+    (hΓ_nhek : ∀ q ∈ unitSphere2, Γ_DL (Ψ₀ 0 q) = a₀ ^ 2 * (1 + (q 2) ^ 2))
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    (hdet_M : ∀ r ∈ Ioo (-r_reg) r_reg, ∀ q ∈ O_reg,
+      (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q).det ≠ 0)
+    (k : Fin 3) (σ_s : Bool) (ψ : ℝ) {r_star : ℝ}
+    (hr_ne : r_star ≠ 0) (hr_le : |r_star| ≤ r_reg / 3)
+    {w : Vec4} (hw : w ∈ dilationBox4) (hw0 : w 0 = 0) :
+    let Ξ := collarBoostDilation4 ΦT ΦZ Ψ₀ Ω_rot k σ_s ψ r_star
+    let D := sphereGraphAdapterMat4 a₀ k σ_s w
+    let r := r_star * w 1
+    let q := sphereGraphChart k σ_s (w 2) (w 3)
+    Ξ w = Ψ₀ r (rotZ3 ψ q) ∧
+    jacobianMat4 Ξ w = collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ * D ∧
+    (jacobianMat4 Ξ w)⁻¹ = D⁻¹ * collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q ψ := by
+  intro Ξ D r q
+  have hS2_S2 : unitSphere2 ⊆ O_S2 := Subset.trans hS2_O hO_sub
+  have hr_le_r0 : |r_star| ≤ r₀ / 2 := le_trans hr_le (by linarith)
+  have hJac := (jacobianMat4_and_pullbackVec4_collarBoostDilation4_eq (Ω_rot := Ω_rot)
+    hOpenU hOpen_S2 hS2_S2 ha₀ hr₀ hL₀_sm hL₀_T hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen
+    hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows hΓ_bds hΓ_ΦZ hΓ_nhek
+    hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_S2 k σ_s ψ hr_ne hr_le_r0).1 w hw
+  have hq_S2 : q ∈ unitSphere2 := sphereGraphChart_mem_unitSphere2 k σ_s (by linarith [hw.2.2])
+  have hw1_pos : 0 < w 1 := by linarith [hw.2.1.1]
+  have hr_ne' : r ≠ 0 := mul_ne_zero hr_ne hw1_pos.ne'
+  have hr_reg_pos : 0 < r_reg := by
+    have h1 : 0 < |r_star| := abs_pos.mpr hr_ne
+    linarith
+  have hr_reg_mem : r ∈ Ioo (-r_reg) r_reg := by
+    have hw1_abs : |w 1| < 3 / 2 := abs_lt.mpr ⟨by linarith [hw.2.1.1], hw.2.1.2⟩
+    have hp : |r_star * w 1| < r_reg := by
+      rw [abs_mul]
+      calc |r_star| * |w 1| ≤ (r_reg / 3) * (3 / 2) :=
+            mul_le_mul hr_le hw1_abs.le (abs_nonneg _) (by linarith)
+        _ < r_reg := by linarith
+    exact abs_lt.mp hp
+  have hr_r0_mem : r ∈ Ioo (-r₀) r₀ := ⟨by linarith [hr_reg_mem.1], by linarith [hr_reg_mem.2]⟩
+  have hp1_U : ΦZ ψ (Ψ₀ r q) ∈ U := hΦZ_U ψ (hΨ₀_U r hr_r0_mem q (hS2_S2 hq_S2))
+  have hs0 : r_star⁻¹ * w 0 = 0 := by rw [hw0, mul_zero]
+  have hθ0 : ψ - Ω_rot * r_star⁻¹ * w 0 = ψ := by rw [hw0]; ring
+  have hΞ_eq : Ξ w = Ψ₀ r (rotZ3 ψ q) := by
+    dsimp only [Ξ, collarBoostDilation4]
+    rw [hs0, hθ0, hΦT_zero _ hp1_U, hΨ₀_eq ψ r hr_r0_mem q (hS2_S2 hq_S2)]
+  have hJT0 : jacobianMat4 (ΦT 0) (ΦZ ψ (Ψ₀ r q)) = 1 :=
+    (hasDerivAt_flow_jacobian_and_inv_zero hOpenU hΦT_sm hΦT_U hΦT_zero hΦT_add hΦT_gen hp1_U).1
+  have hE_eq : jacobianMat4 (ΦZ ψ) (Ψ₀ r q) * boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r q =
+      collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ := by
+    rw [boostFrameMat4_rotZ3_equivariant (Ω_rot := Ω_rot) hOpenU hOpen_S2 ha₀ hr₀
+      hΦT_zero hΦT_gen hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows hΓ_bds hΓ_ΦZ
+      hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_S2 ψ hr_r0_mem (hS2_S2 hq_S2)]
+    rfl
+  have hJ_eq : jacobianMat4 Ξ w = collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ * D := by
+    have hj : jacobianMat4 Ξ w =
+        jacobianMat4 (ΦT (r_star⁻¹ * w 0)) (ΦZ (ψ - Ω_rot * r_star⁻¹ * w 0) (Ψ₀ r q)) *
+          (jacobianMat4 (ΦZ (ψ - Ω_rot * r_star⁻¹ * w 0)) (Ψ₀ r q) *
+            boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r q) * D := by
+      simpa only [Matrix.mul_assoc] using hJac
+    rw [hj, hs0, hθ0, hJT0, Matrix.one_mul, hE_eq]
+  have hq_nsq : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 ≠ 0 := by
+    rw [unitSphere2_sq_sum hq_S2]; exact one_ne_zero
+  have hmulE := collarPhaseFrameMat4_mul_inv (T := T) (Z := Z) (L₀ := L₀) (Ω_rot := Ω_rot)
+    (Ψ₀ := Ψ₀) ψ hr_ne' hq_nsq (hdet_M r hr_reg_mem _ (hrot_O ψ (hS2_O hq_S2)))
+  have hD_det : D.det ≠ 0 := sphereGraphAdapterMat4_det_ne_zero ha₀ k σ_s hw
+  have hJ_inv : (jacobianMat4 Ξ w)⁻¹ = D⁻¹ * collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q ψ := by
+    rw [hJ_eq]
+    refine Matrix.inv_eq_right_inv ?_
+    have hD_mul : D * D⁻¹ = 1 := Matrix.mul_nonsing_inv D (isUnit_iff_ne_zero.mpr hD_det)
+    calc collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ * D *
+          (D⁻¹ * collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q ψ)
+        = collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r q ψ * (D * D⁻¹) *
+            collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q ψ := by simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [hD_mul, Matrix.mul_one, hmulE.1]
+  exact ⟨hΞ_eq, hJ_eq, hJ_inv⟩
+
+private lemma jacobian_col1_eq_gamma_r_L0
+    {Ξ : Vec4 → Vec4} {L₀ : VecField4} {z : Vec4} {r_star Γ₀ : ℝ}
+    (hΓ₀ : Γ₀ ≠ 0) (hJ_det : (jacobianMat4 Ξ z).det ≠ 0)
+    (hLpb : pullbackVec4 Ξ (fun y => r_star • L₀ y) z = mkVec4 0 (Γ₀⁻¹) 0 0) :
+    ∀ α : Fin 4, jacobianMat4 Ξ z α 1 = Γ₀ * (r_star * L₀ (Ξ z) α) := by
+  intro α
+  have hpe : ∀ e : Fin 4,
+      (∑ σ : Fin 4, (jacobianMat4 Ξ z)⁻¹ e σ * (r_star * L₀ (Ξ z) σ)) =
+        mkVec4 0 (Γ₀⁻¹) 0 0 e := by
+    intro e
+    have hc := congr_arg (fun v : Vec4 => v e) hLpb
+    simpa [pullbackVec4, PiLp.smul_apply, smul_eq_mul] using hc
+  have hJ_mul : jacobianMat4 Ξ z * (jacobianMat4 Ξ z)⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hJ_det)
+  have hsum : (∑ e : Fin 4, jacobianMat4 Ξ z α e *
+      (∑ σ : Fin 4, (jacobianMat4 Ξ z)⁻¹ e σ * (r_star * L₀ (Ξ z) σ))) =
+      r_star * L₀ (Ξ z) α := by
+    trans (∑ σ : Fin 4, (∑ e : Fin 4, jacobianMat4 Ξ z α e * (jacobianMat4 Ξ z)⁻¹ e σ) *
+      (r_star * L₀ (Ξ z) σ))
+    · simp_rw [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+      exact Finset.sum_comm
+    · have hrow : ∀ σ : Fin 4,
+          (∑ e : Fin 4, jacobianMat4 Ξ z α e * (jacobianMat4 Ξ z)⁻¹ e σ) =
+            (1 : Matrix (Fin 4) (Fin 4) ℝ) α σ :=
+        fun σ => by rw [← Matrix.mul_apply, hJ_mul]
+      simp_rw [hrow, Matrix.one_apply]; simp
+  have hrhs : (∑ e : Fin 4, jacobianMat4 Ξ z α e * mkVec4 0 (Γ₀⁻¹) 0 0 e) =
+      jacobianMat4 Ξ z α 1 * Γ₀⁻¹ := by
+    simp [Fin.sum_univ_four, mkVec4]
+  simp_rw [hpe] at hsum
+  rw [hrhs] at hsum
+  calc jacobianMat4 Ξ z α 1 = Γ₀ * (jacobianMat4 Ξ z α 1 * Γ₀⁻¹) := by field_simp [hΓ₀]
+    _ = Γ₀ * (r_star * L₀ (Ξ z) α) := by rw [hsum]
+
+private noncomputable def pullbackTensor11
+    (Ξ : Vec4 → Vec4) (M : Vec4 → Fin 4 → Fin 4 → ℝ) (w : Vec4) (e b : Fin 4) : ℝ :=
+  tensorFrame11 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (M (Ξ w)) e b
+
+private noncomputable def pullbackTensor12
+    (Ξ : Vec4 → Vec4) (S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (w : Vec4) (e a b : Fin 4) : ℝ :=
+  tensorFrame12 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (S (Ξ w)) e a b
+
+private noncomputable def pullbackTensor13
+    (Ξ : Vec4 → Vec4) (R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (w : Vec4) (e a b d : Fin 4) : ℝ :=
+  tensorFrame13 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (R (Ξ w)) e a b d
+
+private noncomputable def adapterPullback11
+    (a₀ : ℝ) (k : Fin 3) (σ_s : Bool) (Ξ : Vec4 → Vec4)
+    (M : Vec4 → Fin 4 → Fin 4 → ℝ) (A B : Fin 4) (w : Vec4) : ℝ :=
+  tensorFrame11 (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ (sphereGraphAdapterMat4 a₀ k σ_s w)
+    (pullbackTensor11 Ξ M w) A B
+
+private noncomputable def adapterPullback12
+    (a₀ : ℝ) (k : Fin 3) (σ_s : Bool) (Ξ : Vec4 → Vec4)
+    (S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4) (w : Vec4) : ℝ :=
+  tensorFrame12 (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ (sphereGraphAdapterMat4 a₀ k σ_s w)
+    (pullbackTensor12 Ξ S w) A B C
+
+private noncomputable def adapterPullback13
+    (a₀ : ℝ) (k : Fin 3) (σ_s : Bool) (Ξ : Vec4 → Vec4)
+    (R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C F : Fin 4) (w : Vec4) : ℝ :=
+  tensorFrame13 (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ (sphereGraphAdapterMat4 a₀ k σ_s w)
+    (pullbackTensor13 Ξ R w) A B C F
+
+private lemma contDiffOn_pullbackTensor11
+    {U : Set Vec4} {Ξ : Vec4 → Vec4}
+    (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4) (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {M : Vec4 → Fin 4 → Fin 4 → ℝ}
+    (hM : ∀ σ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => M z σ ν) U) :
+    ∀ e b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => pullbackTensor11 Ξ M w e b) dilationBox4 := by
+  have hJ_sm := contDiffOn_jacobianMat4 isOpen_dilationBox4 hΞ_sm
+  have hJi_sm : ∀ i j, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => (jacobianMat4 Ξ w)⁻¹ i j) dilationBox4 :=
+    fun i j => contDiffOn_matrix4_inv hJ_sm hJ_det i j
+  intro e b; unfold pullbackTensor11 tensorFrame11
+  refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun ν => ?_
+  exact ((hJi_sm e σ).mul (((hM σ ν).comp hΞ_sm hΞ_maps).congr fun _ _ => rfl)).mul (hJ_sm ν b)
+
+private lemma contDiffOn_pullbackTensor12
+    {U : Set Vec4} {Ξ : Vec4 → Vec4}
+    (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4) (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hS : ∀ σ ρ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => S z σ ρ ν) U) :
+    ∀ e a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => pullbackTensor12 Ξ S w e a b) dilationBox4 := by
+  have hJ_sm := contDiffOn_jacobianMat4 isOpen_dilationBox4 hΞ_sm
+  have hJi_sm : ∀ i j, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => (jacobianMat4 Ξ w)⁻¹ i j) dilationBox4 :=
+    fun i j => contDiffOn_matrix4_inv hJ_sm hJ_det i j
+  intro e a b; unfold pullbackTensor12 tensorFrame12
+  refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun ρ => contDiffOn_sum_fin4 fun ν => ?_
+  exact (((hJi_sm e σ).mul (((hS σ ρ ν).comp hΞ_sm hΞ_maps).congr fun _ _ => rfl)).mul
+    (hJ_sm ρ a)).mul (hJ_sm ν b)
+
+private lemma contDiffOn_pullbackTensor13
+    {U : Set Vec4} {Ξ : Vec4 → Vec4}
+    (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4) (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hR : ∀ σ ρ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => R z σ ρ μ ν) U) :
+    ∀ e a b d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun w => pullbackTensor13 Ξ R w e a b d) dilationBox4 := by
+  have hJ_sm := contDiffOn_jacobianMat4 isOpen_dilationBox4 hΞ_sm
+  have hJi_sm : ∀ i j, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => (jacobianMat4 Ξ w)⁻¹ i j) dilationBox4 :=
+    fun i j => contDiffOn_matrix4_inv hJ_sm hJ_det i j
+  intro e a b d; unfold pullbackTensor13 tensorFrame13
+  refine contDiffOn_sum_fin4 fun σ => contDiffOn_sum_fin4 fun ρ =>
+    contDiffOn_sum_fin4 fun μ => contDiffOn_sum_fin4 fun ν => ?_
+  exact ((((hJi_sm e σ).mul (((hR σ ρ μ ν).comp hΞ_sm hΞ_maps).congr fun _ _ => rfl)).mul
+    (hJ_sm ρ a)).mul (hJ_sm μ b)).mul (hJ_sm ν d)
+
+private lemma contDiffOn_adapterPullback11
+    {U : Set Vec4} {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
+    {Ξ : Vec4 → Vec4} (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
+    (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {M : Vec4 → Fin 4 → Fin 4 → ℝ}
+    (hM : ∀ σ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => M z σ ν) U) (A B : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (adapterPullback11 a₀ k σ_s Ξ M A B) dilationBox4 := by
+  rcases contDiffOn_sphereGraphAdapterMat4 ha₀ k σ_s with ⟨hD, hDi⟩
+  have hpb := contDiffOn_pullbackTensor11 hΞ_sm hΞ_maps hJ_det hM
+  unfold adapterPullback11 tensorFrame11
+  exact contDiffOn_sum_fin4 fun e => contDiffOn_sum_fin4 fun b =>
+    ((hD A e).mul (hpb e b)).mul (hDi b B)
+
+private lemma contDiffOn_adapterPullback12
+    {U : Set Vec4} {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
+    {Ξ : Vec4 → Vec4} (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
+    (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hS : ∀ σ ρ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => S z σ ρ ν) U) (A B C : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (adapterPullback12 a₀ k σ_s Ξ S A B C) dilationBox4 := by
+  rcases contDiffOn_sphereGraphAdapterMat4 ha₀ k σ_s with ⟨hD, hDi⟩
+  have hpb := contDiffOn_pullbackTensor12 hΞ_sm hΞ_maps hJ_det hS
+  unfold adapterPullback12 tensorFrame12
+  exact contDiffOn_sum_fin4 fun e => contDiffOn_sum_fin4 fun a => contDiffOn_sum_fin4 fun b =>
+    (((hD A e).mul (hpb e a b)).mul (hDi a B)).mul (hDi b C)
+
+private lemma contDiffOn_adapterPullback13
+    {U : Set Vec4} {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
+    {Ξ : Vec4 → Vec4} (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
+    (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hR : ∀ σ ρ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => R z σ ρ μ ν) U) (A B C F : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (adapterPullback13 a₀ k σ_s Ξ R A B C F) dilationBox4 := by
+  rcases contDiffOn_sphereGraphAdapterMat4 ha₀ k σ_s with ⟨hD, hDi⟩
+  have hpb := contDiffOn_pullbackTensor13 hΞ_sm hΞ_maps hJ_det hR
+  unfold adapterPullback13 tensorFrame13
+  exact contDiffOn_sum_fin4 fun e => contDiffOn_sum_fin4 fun a =>
+    contDiffOn_sum_fin4 fun b => contDiffOn_sum_fin4 fun d =>
+      ((((hD A e).mul (hpb e a b d)).mul (hDi a B)).mul (hDi b C)).mul (hDi d F)
+
+private lemma adapterPullback_eq_phaseFrame_of_fact
+    {a₀ : ℝ} (ha₀ : 0 < a₀) (k : Fin 3) (σ_s : Bool)
+    {Ξ : Vec4 → Vec4} {w : Vec4} (hw : w ∈ dilationBox4)
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
+    (hJ : jacobianMat4 Ξ w = E * sphereGraphAdapterMat4 a₀ k σ_s w)
+    (hJi : (jacobianMat4 Ξ w)⁻¹ = (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ * Ei) :
+    (∀ (M : Vec4 → Fin 4 → Fin 4 → ℝ) (A B : Fin 4),
+      adapterPullback11 a₀ k σ_s Ξ M A B w = tensorFrame11 E Ei (M (Ξ w)) A B) ∧
+    (∀ (S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C : Fin 4),
+      adapterPullback12 a₀ k σ_s Ξ S A B C w = tensorFrame12 E Ei (S (Ξ w)) A B C) ∧
+    (∀ (R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (A B C F : Fin 4),
+      adapterPullback13 a₀ k σ_s Ξ R A B C F w = tensorFrame13 E Ei (R (Ξ w)) A B C F) := by
+  have hD_det := sphereGraphAdapterMat4_det_ne_zero ha₀ k σ_s hw
+  have hDDi : sphereGraphAdapterMat4 a₀ k σ_s w * (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hD_det)
+  refine ⟨fun M A B => ?_, fun S A B C => ?_, fun R A B C F => ?_⟩
+  · unfold adapterPullback11 pullbackTensor11
+    have h1 : (fun e b => tensorFrame11 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (M (Ξ w)) e b) =
+        fun e b => tensorFrame11 (sphereGraphAdapterMat4 a₀ k σ_s w)
+          (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹
+          (fun p q => tensorFrame11 E Ei (M (Ξ w)) p q) e b := by
+      ext e b; rw [hJi, hJ, tensorFrame11_mul_eq]
+    rw [h1, ← tensorFrame11_mul_eq, hDDi, tensorFrame11_one_eq]
+  · unfold adapterPullback12 pullbackTensor12
+    have h1 : (fun e a b => tensorFrame12 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (S (Ξ w)) e a b) =
+        fun e a b => tensorFrame12 (sphereGraphAdapterMat4 a₀ k σ_s w)
+          (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹
+          (fun p q r => tensorFrame12 E Ei (S (Ξ w)) p q r) e a b := by
+      ext e a b; rw [hJi, hJ, tensorFrame12_mul_eq]
+    rw [h1, ← tensorFrame12_mul_eq, hDDi, tensorFrame12_one_eq]
+  · unfold adapterPullback13 pullbackTensor13
+    have h1 : (fun e a b d =>
+        tensorFrame13 (jacobianMat4 Ξ w) (jacobianMat4 Ξ w)⁻¹ (R (Ξ w)) e a b d) =
+        fun e a b d => tensorFrame13 (sphereGraphAdapterMat4 a₀ k σ_s w)
+          (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹
+          (fun p q r s => tensorFrame13 E Ei (R (Ξ w)) p q r s) e a b d := by
+      ext e a b d; rw [hJi, hJ, tensorFrame13_mul_eq]
+    rw [h1, ← tensorFrame13_mul_eq, hDDi, tensorFrame13_one_eq]
+
+private lemma pderiv4_one_adapterPullback11_le
+    {U : Set Vec4} (hOpenU : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm) (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    {a₀ C_chart r_star : ℝ} (ha₀ : 0 < a₀) (hCc : 1 ≤ C_chart)
+    (k : Fin 3) (σ_s : Bool) {Ξ : Vec4 → Vec4} {z_base : Vec4}
+    (hzb : z_base ∈ dilationBaseSlice4)
+    (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
+    (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
+    (hJ_zb : jacobianMat4 Ξ z_base = E * sphereGraphAdapterMat4 a₀ k σ_s z_base)
+    (hE_mul : E * Ei = 1 ∧ Ei * E = 1)
+    (hLpb_zb : pullbackVec4 Ξ (fun y => r_star • L₀ y) z_base =
+      mkVec4 0 ((a₀ ^ 2 * (1 + (sphereGraphChart k σ_s (z_base 2) (z_base 3) 2) ^ 2))⁻¹) 0 0)
+    (hD_bd : ∀ a b : Fin 4,
+      |sphereGraphAdapterMat4 a₀ k σ_s z_base a b| ≤ C_chart ∧
+      |(sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a b| ≤ C_chart ∧
+      |pderiv4 1 (fun w => sphereGraphAdapterMat4 a₀ k σ_s w a b) z_base| ≤ C_chart ∧
+      |pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a b) z_base| ≤ C_chart)
+    (hΓ_bd : ∀ s a b : Fin 4, |christoffel4 (pullbackSym2_4 Ξ g) z_base s a b| ≤ C_chart)
+    {M : Vec4 → Fin 4 → Fin 4 → ℝ}
+    (hM : ∀ σ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => M z σ ν) U) (A B : Fin 4) :
+    |pderiv4 1 (adapterPullback11 a₀ k σ_s Ξ M A B) z_base| ≤
+      (160 * C_chart ^ 5 * (1 + 2 * a₀ ^ 2)) *
+        ((∑ P : Fin 4, ∑ Q : Fin 4, |tensorFrame11 E Ei (M (Ξ z_base)) P Q|) +
+         (∑ P : Fin 4, ∑ Q : Fin 4,
+           |tensorFrame11 E Ei
+             (fun σ ν => r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv11_4 g M (Ξ z_base) α σ ν)
+             P Q|)) := by
+  have hzb_box : z_base ∈ dilationBox4 := dilationBaseSlice4_subset_dilationBox4 hzb
+  have hCc_nn : 0 ≤ C_chart := by linarith
+  have hD_det := sphereGraphAdapterMat4_det_ne_zero ha₀ k σ_s hzb_box
+  have hJi_zb : (jacobianMat4 Ξ z_base)⁻¹ =
+      (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ * Ei := by
+    rw [hJ_zb]
+    refine Matrix.inv_eq_right_inv ?_
+    calc E * sphereGraphAdapterMat4 a₀ k σ_s z_base *
+          ((sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ * Ei)
+        = E * (sphereGraphAdapterMat4 a₀ k σ_s z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹) * Ei := by simp only [Matrix.mul_assoc]
+      _ = 1 := by
+          rw [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hD_det), Matrix.mul_one, hE_mul.1]
+  rcases (⟨_, rfl⟩ : ∃ S₀, S₀ = ∑ P : Fin 4, ∑ Q : Fin 4, |tensorFrame11 E Ei (M (Ξ z_base)) P Q|) with
+    ⟨S₀, hS₀_def⟩
+  rcases (⟨_, rfl⟩ : ∃ S₁, S₁ = ∑ P : Fin 4, ∑ Q : Fin 4,
+    |tensorFrame11 E Ei
+      (fun σ ν => r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv11_4 g M (Ξ z_base) α σ ν) P Q|) with
+    ⟨S₁, hS₁_def⟩
+  rw [← hS₀_def, ← hS₁_def]
+  have hS0_nn : 0 ≤ S₀ := by
+    rw [hS₀_def]; exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hS1_nn : 0 ≤ S₁ := by
+    rw [hS₁_def]; exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hMpb_le : ∀ e b : Fin 4, |pullbackTensor11 Ξ M z_base e b| ≤ C_chart ^ 2 * S₀ := by
+    intro e b
+    have h1 : pullbackTensor11 Ξ M z_base e b =
+        tensorFrame11 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+          (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹
+          (fun P Q => tensorFrame11 E Ei (M (Ξ z_base)) P Q) e b := by
+      unfold pullbackTensor11; rw [hJi_zb, hJ_zb, tensorFrame11_mul_eq]
+    rw [h1, hS₀_def]
+    exact abs_tensorFrame11_le_sum hCc_nn (fun a c => (hD_bd a c).1) (fun a c => (hD_bd a c).2.1) _ e b
+  let q_zb := sphereGraphChart k σ_s (z_base 2) (z_base 3)
+  have hq_S2 : q_zb ∈ unitSphere2 := sphereGraphChart_mem_unitSphere2 k σ_s (by linarith [hzb.2.2])
+  have hq2_le1 : (q_zb 2) ^ 2 ≤ 1 := by
+    have hsum := unitSphere2_sq_sum hq_S2
+    nlinarith [sq_nonneg (q_zb 0), sq_nonneg (q_zb 1)]
+  let Γ₀ : ℝ := a₀ ^ 2 * (1 + (q_zb 2) ^ 2)
+  have hΓ0_pos : 0 < Γ₀ := by dsimp [Γ₀]; positivity
+  have hΓ0_le : Γ₀ ≤ 2 * a₀ ^ 2 := by dsimp [Γ₀]; nlinarith
+  have hJ_col1 := jacobian_col1_eq_gamma_r_L0 hΓ0_pos.ne' (hJ_det z_base hzb_box) hLpb_zb
+  have hcov_le : ∀ e b : Fin 4,
+      |covDeriv11_4 (pullbackSym2_4 Ξ g) (pullbackTensor11 Ξ M) z_base 1 e b| ≤
+        2 * a₀ ^ 2 * C_chart ^ 2 * S₁ := by
+    intro e b
+    have hpb : covDeriv11_4 (pullbackSym2_4 Ξ g) (pullbackTensor11 Ξ M) z_base 1 e b =
+        ∑ α : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
+          jacobianMat4 Ξ z_base α 1 * (jacobianMat4 Ξ z_base)⁻¹ e σ *
+            covDeriv11_4 g M (Ξ z_base) α σ ν * jacobianMat4 Ξ z_base ν b :=
+      covDeriv11_pullbackSym2_4_eq isOpen_dilationBox4 hOpenU hΞ_sm hΞ_maps
+        hg hSymm hdet_g hM hzb_box (hJ_det z_base hzb_box) 1 e b
+    rw [hpb]
+    have hrew : (∑ α : Fin 4, ∑ σ : Fin 4, ∑ ν : Fin 4,
+        jacobianMat4 Ξ z_base α 1 * (jacobianMat4 Ξ z_base)⁻¹ e σ *
+          covDeriv11_4 g M (Ξ z_base) α σ ν * jacobianMat4 Ξ z_base ν b) =
+        Γ₀ * tensorFrame11 (jacobianMat4 Ξ z_base) (jacobianMat4 Ξ z_base)⁻¹
+          (fun σ ν => r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv11_4 g M (Ξ z_base) α σ ν)
+          e b := by
+      simp_rw [hJ_col1]
+      unfold tensorFrame11
+      trans (∑ σ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
+          Γ₀ * ((jacobianMat4 Ξ z_base)⁻¹ e σ *
+            (r_star * (L₀ (Ξ z_base) α * covDeriv11_4 g M (Ξ z_base) α σ ν)) *
+            jacobianMat4 Ξ z_base ν b))
+      · rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun σ _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun α _ => by ring
+      · simp only [Finset.mul_sum, Finset.sum_mul]
+    rw [hrew, abs_mul, abs_of_pos hΓ0_pos, hJi_zb, hJ_zb, tensorFrame11_mul_eq]
+    have htf : |tensorFrame11 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+        (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹
+        (fun P Q => tensorFrame11 E Ei
+          (fun σ ν => r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv11_4 g M (Ξ z_base) α σ ν) P Q)
+        e b| ≤ C_chart ^ 2 * S₁ := by
+      rw [hS₁_def]
+      exact abs_tensorFrame11_le_sum hCc_nn (fun a c => (hD_bd a c).1)
+        (fun a c => (hD_bd a c).2.1) _ e b
+    calc Γ₀ * |tensorFrame11 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ _ e b|
+        ≤ (2 * a₀ ^ 2) * (C_chart ^ 2 * S₁) :=
+          mul_le_mul hΓ0_le htf (abs_nonneg _) (by positivity)
+      _ = 2 * a₀ ^ 2 * C_chart ^ 2 * S₁ := by ring
+  have hpd_Mpb : ∀ e b : Fin 4,
+      |pderiv4 1 (fun w => pullbackTensor11 Ξ M w e b) z_base| ≤
+        2 * a₀ ^ 2 * C_chart ^ 2 * S₁ + 8 * C_chart ^ 3 * S₀ := by
+    intro e b
+    have hdef : pderiv4 1 (fun w => pullbackTensor11 Ξ M w e b) z_base =
+        covDeriv11_4 (pullbackSym2_4 Ξ g) (pullbackTensor11 Ξ M) z_base 1 e b -
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base e 1 l *
+          pullbackTensor11 Ξ M z_base l b) +
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 b *
+          pullbackTensor11 Ξ M z_base e l) := by
+      unfold covDeriv11_4; ring
+    rw [hdef]
+    have hg1 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base e 1 l *
+        pullbackTensor11 Ξ M z_base l b| ≤ 4 * C_chart ^ 3 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 2 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd e 1 l) (hMpb_le l b) (abs_nonneg _) hCc_nn
+    have hg2 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 b *
+        pullbackTensor11 Ξ M z_base e l| ≤ 4 * C_chart ^ 3 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 2 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd l 1 b) (hMpb_le e l) (abs_nonneg _) hCc_nn
+    have hc := hcov_le e b
+    refine (abs_add_le _ _).trans ((add_le_add (abs_sub _ _) le_rfl).trans ?_)
+    linarith
+  rcases contDiffOn_sphereGraphAdapterMat4 ha₀ k σ_s with ⟨hD_sm, hDi_sm⟩
+  have hMpb_sm := contDiffOn_pullbackTensor11 hΞ_sm hΞ_maps hJ_det hM
+  have hdD : ∀ a c, DifferentiableAt ℝ (fun w => sphereGraphAdapterMat4 a₀ k σ_s w a c) z_base :=
+    fun a c => ((hD_sm a c).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  have hdDi : ∀ a c,
+      DifferentiableAt ℝ (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a c) z_base :=
+    fun a c => ((hDi_sm a c).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  have hdM : ∀ e b, DifferentiableAt ℝ (fun w => pullbackTensor11 Ξ M w e b) z_base :=
+    fun e b => ((hMpb_sm e b).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  unfold adapterPullback11 tensorFrame11
+  rw [pderiv4_sum_cl Finset.univ
+    (fun e _ => DifferentiableAt.fun_sum fun b _ => ((hdD A e).fun_mul (hdM e b)).fun_mul (hdDi b B)) 1]
+  calc |∑ e : Fin 4, pderiv4 1 (fun w => ∑ b : Fin 4,
+          sphereGraphAdapterMat4 a₀ k σ_s w A e * pullbackTensor11 Ξ M w e b *
+            (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ b B) z_base|
+      ≤ ∑ _e : Fin 4, ∑ _b : Fin 4,
+          (C_chart * (C_chart ^ 2 * S₀) * C_chart +
+           C_chart * (2 * a₀ ^ 2 * C_chart ^ 2 * S₁ + 8 * C_chart ^ 3 * S₀) * C_chart +
+           C_chart * (C_chart ^ 2 * S₀) * C_chart) := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ => ?_)
+        rw [pderiv4_sum_cl Finset.univ
+          (fun b _ => ((hdD A e).fun_mul (hdM e b)).fun_mul (hdDi b B)) 1]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+        rw [pderiv4_mul_cl ((hdD A e).fun_mul (hdM e b)) (hdDi b B) 1,
+          pderiv4_mul_cl (hdD A e) (hdM e b) 1]
+        have t1 : |pderiv4 1 (fun w => sphereGraphAdapterMat4 a₀ k σ_s w A e) z_base *
+            pullbackTensor11 Ξ M z_base e b *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b B| ≤
+            C_chart * (C_chart ^ 2 * S₀) * C_chart := by
+          rw [abs_mul, abs_mul]
+          exact mul_le_mul
+            (mul_le_mul (hD_bd A e).2.2.1 (hMpb_le e b) (abs_nonneg _) hCc_nn)
+            (hD_bd b B).2.1 (abs_nonneg _) (by positivity)
+        have t2 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pderiv4 1 (fun w => pullbackTensor11 Ξ M w e b) z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b B| ≤
+            C_chart * (2 * a₀ ^ 2 * C_chart ^ 2 * S₁ + 8 * C_chart ^ 3 * S₀) * C_chart := by
+          rw [abs_mul, abs_mul]
+          exact mul_le_mul
+            (mul_le_mul (hD_bd A e).1 (hpd_Mpb e b) (abs_nonneg _) hCc_nn)
+            (hD_bd b B).2.1 (abs_nonneg _) (by positivity)
+        have t3 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pullbackTensor11 Ξ M z_base e b *
+            pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ b B) z_base| ≤
+            C_chart * (C_chart ^ 2 * S₀) * C_chart := by
+          rw [abs_mul, abs_mul]
+          exact mul_le_mul
+            (mul_le_mul (hD_bd A e).1 (hMpb_le e b) (abs_nonneg _) hCc_nn)
+            (hD_bd b B).2.2.2 (abs_nonneg _) (by positivity)
+        rw [add_mul]
+        refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
+        linarith
+    _ ≤ (160 * C_chart ^ 5 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          Nat.cast_ofNat]
+        have hC45 : C_chart ^ 4 ≤ C_chart ^ 5 := pow_le_pow_right₀ hCc (by omega)
+        have hsub : 0 ≤ (160 * C_chart ^ 5 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) -
+            4 * (4 * (C_chart * (C_chart ^ 2 * S₀) * C_chart +
+              C_chart * (2 * a₀ ^ 2 * C_chart ^ 2 * S₁ + 8 * C_chart ^ 3 * S₀) * C_chart +
+              C_chart * (C_chart ^ 2 * S₀) * C_chart)) := by
+          rw [show (160 * C_chart ^ 5 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) -
+              4 * (4 * (C_chart * (C_chart ^ 2 * S₀) * C_chart +
+                C_chart * (2 * a₀ ^ 2 * C_chart ^ 2 * S₁ + 8 * C_chart ^ 3 * S₀) * C_chart +
+                C_chart * (C_chart ^ 2 * S₀) * C_chart)) =
+            32 * (C_chart ^ 5 - C_chart ^ 4) * S₀ +
+            (160 * C_chart ^ 5 * (2 * a₀ ^ 2) * S₀) +
+            160 * C_chart ^ 5 * S₁ +
+            16 * (10 * C_chart ^ 5 - C_chart ^ 4) * (2 * a₀ ^ 2) * S₁ by ring]
+          have h1 : 0 ≤ C_chart ^ 5 - C_chart ^ 4 := by linarith
+          have h2 : 0 ≤ 10 * C_chart ^ 5 - C_chart ^ 4 := by
+            have hnn : 0 ≤ C_chart ^ 5 := by positivity
+            linarith
+          positivity
+        linarith
+
+private lemma pderiv4_one_adapterPullback12_le
+    {U : Set Vec4} (hOpenU : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm) (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    {a₀ C_chart r_star : ℝ} (ha₀ : 0 < a₀) (hCc : 1 ≤ C_chart)
+    (k : Fin 3) (σ_s : Bool) {Ξ : Vec4 → Vec4} {z_base : Vec4}
+    (hzb : z_base ∈ dilationBaseSlice4)
+    (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
+    (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
+    (hJ_zb : jacobianMat4 Ξ z_base = E * sphereGraphAdapterMat4 a₀ k σ_s z_base)
+    (hE_mul : E * Ei = 1 ∧ Ei * E = 1)
+    (hLpb_zb : pullbackVec4 Ξ (fun y => r_star • L₀ y) z_base =
+      mkVec4 0 ((a₀ ^ 2 * (1 + (sphereGraphChart k σ_s (z_base 2) (z_base 3) 2) ^ 2))⁻¹) 0 0)
+    (hD_bd : ∀ a b : Fin 4,
+      |sphereGraphAdapterMat4 a₀ k σ_s z_base a b| ≤ C_chart ∧
+      |(sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a b| ≤ C_chart ∧
+      |pderiv4 1 (fun w => sphereGraphAdapterMat4 a₀ k σ_s w a b) z_base| ≤ C_chart ∧
+      |pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a b) z_base| ≤ C_chart)
+    (hΓ_bd : ∀ s a b : Fin 4, |christoffel4 (pullbackSym2_4 Ξ g) z_base s a b| ≤ C_chart)
+    {S : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hS : ∀ σ ρ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => S z σ ρ ν) U) (A B C : Fin 4) :
+    |pderiv4 1 (adapterPullback12 a₀ k σ_s Ξ S A B C) z_base| ≤
+      (1024 * C_chart ^ 7 * (1 + 2 * a₀ ^ 2)) *
+        ((∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4, |tensorFrame12 E Ei (S (Ξ z_base)) P Q R'|) +
+         (∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4,
+           |tensorFrame12 E Ei
+             (fun σ ρ ν =>
+               r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv12_4 g S (Ξ z_base) α σ ρ ν)
+             P Q R'|)) := by
+  have hzb_box : z_base ∈ dilationBox4 := dilationBaseSlice4_subset_dilationBox4 hzb
+  have hCc_nn : 0 ≤ C_chart := by linarith
+  have hD_det := sphereGraphAdapterMat4_det_ne_zero ha₀ k σ_s hzb_box
+  have hJi_zb : (jacobianMat4 Ξ z_base)⁻¹ =
+      (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ * Ei := by
+    rw [hJ_zb]
+    refine Matrix.inv_eq_right_inv ?_
+    calc E * sphereGraphAdapterMat4 a₀ k σ_s z_base *
+          ((sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ * Ei)
+        = E * (sphereGraphAdapterMat4 a₀ k σ_s z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹) * Ei := by simp only [Matrix.mul_assoc]
+      _ = 1 := by
+          rw [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hD_det), Matrix.mul_one, hE_mul.1]
+  rcases (⟨_, rfl⟩ : ∃ S₀, S₀ =
+    ∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4, |tensorFrame12 E Ei (S (Ξ z_base)) P Q R'|) with
+    ⟨S₀, hS₀_def⟩
+  rcases (⟨_, rfl⟩ : ∃ S₁, S₁ =
+    ∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4,
+      |tensorFrame12 E Ei
+        (fun σ ρ ν => r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv12_4 g S (Ξ z_base) α σ ρ ν)
+        P Q R'|) with
+    ⟨S₁, hS₁_def⟩
+  rw [← hS₀_def, ← hS₁_def]
+  have hS0_nn : 0 ≤ S₀ := by
+    rw [hS₀_def]
+    exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hS1_nn : 0 ≤ S₁ := by
+    rw [hS₁_def]
+    exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hSpb_le : ∀ e a b : Fin 4, |pullbackTensor12 Ξ S z_base e a b| ≤ C_chart ^ 3 * S₀ := by
+    intro e a b
+    have h1 : pullbackTensor12 Ξ S z_base e a b =
+        tensorFrame12 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+          (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹
+          (fun P Q R' => tensorFrame12 E Ei (S (Ξ z_base)) P Q R') e a b := by
+      unfold pullbackTensor12; rw [hJi_zb, hJ_zb, tensorFrame12_mul_eq]
+    rw [h1, hS₀_def]
+    exact abs_tensorFrame12_le_sum hCc_nn (fun i j => (hD_bd i j).1)
+      (fun i j => (hD_bd i j).2.1) _ e a b
+  let q_zb := sphereGraphChart k σ_s (z_base 2) (z_base 3)
+  have hq_S2 : q_zb ∈ unitSphere2 := sphereGraphChart_mem_unitSphere2 k σ_s (by linarith [hzb.2.2])
+  have hq2_le1 : (q_zb 2) ^ 2 ≤ 1 := by
+    have hsum := unitSphere2_sq_sum hq_S2
+    nlinarith [sq_nonneg (q_zb 0), sq_nonneg (q_zb 1)]
+  let Γ₀ : ℝ := a₀ ^ 2 * (1 + (q_zb 2) ^ 2)
+  have hΓ0_pos : 0 < Γ₀ := by dsimp [Γ₀]; positivity
+  have hΓ0_le : Γ₀ ≤ 2 * a₀ ^ 2 := by dsimp [Γ₀]; nlinarith
+  have hJ_col1 := jacobian_col1_eq_gamma_r_L0 hΓ0_pos.ne' (hJ_det z_base hzb_box) hLpb_zb
+  have hcov_le : ∀ e a b : Fin 4,
+      |covDeriv12_4 (pullbackSym2_4 Ξ g) (pullbackTensor12 Ξ S) z_base 1 e a b| ≤
+        2 * a₀ ^ 2 * C_chart ^ 3 * S₁ := by
+    intro e a b
+    have hpb : covDeriv12_4 (pullbackSym2_4 Ξ g) (pullbackTensor12 Ξ S) z_base 1 e a b =
+        ∑ β : Fin 4, ∑ σ : Fin 4, ∑ α : Fin 4, ∑ ν : Fin 4,
+          jacobianMat4 Ξ z_base β 1 * (jacobianMat4 Ξ z_base)⁻¹ e σ *
+            covDeriv12_4 g S (Ξ z_base) β σ α ν *
+            jacobianMat4 Ξ z_base α a * jacobianMat4 Ξ z_base ν b :=
+      covDeriv12_pullbackSym2_4_eq isOpen_dilationBox4 hOpenU hΞ_sm hΞ_maps
+        hg hSymm hdet_g hS hzb_box (hJ_det z_base hzb_box) 1 e a b
+    rw [hpb]
+    have hrew : (∑ β : Fin 4, ∑ σ : Fin 4, ∑ α : Fin 4, ∑ ν : Fin 4,
+        jacobianMat4 Ξ z_base β 1 * (jacobianMat4 Ξ z_base)⁻¹ e σ *
+          covDeriv12_4 g S (Ξ z_base) β σ α ν *
+          jacobianMat4 Ξ z_base α a * jacobianMat4 Ξ z_base ν b) =
+        Γ₀ * tensorFrame12 (jacobianMat4 Ξ z_base) (jacobianMat4 Ξ z_base)⁻¹
+          (fun σ α ν =>
+            r_star * ∑ β : Fin 4, L₀ (Ξ z_base) β * covDeriv12_4 g S (Ξ z_base) β σ α ν)
+          e a b := by
+      simp_rw [hJ_col1]
+      unfold tensorFrame12
+      trans (∑ σ : Fin 4, ∑ α : Fin 4, ∑ ν : Fin 4, ∑ β : Fin 4,
+          Γ₀ * ((jacobianMat4 Ξ z_base)⁻¹ e σ *
+            (r_star * (L₀ (Ξ z_base) β * covDeriv12_4 g S (Ξ z_base) β σ α ν)) *
+            jacobianMat4 Ξ z_base α a * jacobianMat4 Ξ z_base ν b))
+      · rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun σ _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun α _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun β _ => by ring
+      · simp only [Finset.mul_sum, Finset.sum_mul]
+    rw [hrew, abs_mul, abs_of_pos hΓ0_pos, hJi_zb, hJ_zb, tensorFrame12_mul_eq]
+    have htf : |tensorFrame12 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+        (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹
+        (fun P Q R' => tensorFrame12 E Ei
+          (fun σ α ν => r_star * ∑ β : Fin 4, L₀ (Ξ z_base) β * covDeriv12_4 g S (Ξ z_base) β σ α ν)
+          P Q R') e a b| ≤ C_chart ^ 3 * S₁ := by
+      rw [hS₁_def]
+      exact abs_tensorFrame12_le_sum hCc_nn (fun i j => (hD_bd i j).1)
+        (fun i j => (hD_bd i j).2.1) _ e a b
+    calc Γ₀ * |tensorFrame12 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ _ e a b|
+        ≤ (2 * a₀ ^ 2) * (C_chart ^ 3 * S₁) :=
+          mul_le_mul hΓ0_le htf (abs_nonneg _) (by positivity)
+      _ = 2 * a₀ ^ 2 * C_chart ^ 3 * S₁ := by ring
+  have hpd_Spb : ∀ e a b : Fin 4,
+      |pderiv4 1 (fun w => pullbackTensor12 Ξ S w e a b) z_base| ≤
+        2 * a₀ ^ 2 * C_chart ^ 3 * S₁ + 12 * C_chart ^ 4 * S₀ := by
+    intro e a b
+    have hdef : pderiv4 1 (fun w => pullbackTensor12 Ξ S w e a b) z_base =
+        covDeriv12_4 (pullbackSym2_4 Ξ g) (pullbackTensor12 Ξ S) z_base 1 e a b -
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base e 1 l *
+          pullbackTensor12 Ξ S z_base l a b) +
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 a *
+          pullbackTensor12 Ξ S z_base e l b) +
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 b *
+          pullbackTensor12 Ξ S z_base e a l) := by
+      unfold covDeriv12_4; ring
+    rw [hdef]
+    have hg1 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base e 1 l *
+        pullbackTensor12 Ξ S z_base l a b| ≤ 4 * C_chart ^ 4 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 3 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd e 1 l) (hSpb_le l a b) (abs_nonneg _) hCc_nn
+    have hg2 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 a *
+        pullbackTensor12 Ξ S z_base e l b| ≤ 4 * C_chart ^ 4 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 3 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd l 1 a) (hSpb_le e l b) (abs_nonneg _) hCc_nn
+    have hg3 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 b *
+        pullbackTensor12 Ξ S z_base e a l| ≤ 4 * C_chart ^ 4 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 3 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd l 1 b) (hSpb_le e a l) (abs_nonneg _) hCc_nn
+    have hc := hcov_le e a b
+    refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
+    refine (add_le_add (add_le_add (abs_sub _ _) le_rfl) le_rfl).trans ?_
+    linarith
+  rcases contDiffOn_sphereGraphAdapterMat4 ha₀ k σ_s with ⟨hD_sm, hDi_sm⟩
+  have hSpb_sm := contDiffOn_pullbackTensor12 hΞ_sm hΞ_maps hJ_det hS
+  have hdD : ∀ i j, DifferentiableAt ℝ (fun w => sphereGraphAdapterMat4 a₀ k σ_s w i j) z_base :=
+    fun i j => ((hD_sm i j).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  have hdDi : ∀ i j,
+      DifferentiableAt ℝ (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ i j) z_base :=
+    fun i j => ((hDi_sm i j).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  have hdS : ∀ e a b, DifferentiableAt ℝ (fun w => pullbackTensor12 Ξ S w e a b) z_base :=
+    fun e a b => ((hSpb_sm e a b).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  unfold adapterPullback12 tensorFrame12
+  rw [pderiv4_sum_cl Finset.univ
+    (fun e _ => DifferentiableAt.fun_sum fun a _ =>
+      DifferentiableAt.fun_sum fun b _ =>
+        (((hdD A e).fun_mul (hdS e a b)).fun_mul (hdDi a B)).fun_mul (hdDi b C)) 1]
+  have heq3 : ((C_chart * (C_chart ^ 3 * S₀)) * C_chart) * C_chart = C_chart ^ 6 * S₀ := by ring
+  have heq_pd2 : ((C_chart * (2 * a₀ ^ 2 * C_chart ^ 3 * S₁ + 12 * C_chart ^ 4 * S₀)) * C_chart) *
+      C_chart = C_chart ^ 3 * (2 * a₀ ^ 2 * C_chart ^ 3 * S₁ + 12 * C_chart ^ 4 * S₀) := by ring
+  calc |∑ e : Fin 4, pderiv4 1 (fun w => ∑ a : Fin 4, ∑ b : Fin 4,
+          sphereGraphAdapterMat4 a₀ k σ_s w A e * pullbackTensor12 Ξ S w e a b *
+            (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a B *
+            (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ b C) z_base|
+      ≤ ∑ _e : Fin 4, ∑ _a : Fin 4, ∑ _b : Fin 4,
+          (3 * (C_chart ^ 6 * S₀) +
+           C_chart ^ 3 * (2 * a₀ ^ 2 * C_chart ^ 3 * S₁ + 12 * C_chart ^ 4 * S₀)) := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ => ?_)
+        rw [pderiv4_sum_cl Finset.univ
+          (fun a _ => DifferentiableAt.fun_sum fun b _ =>
+            (((hdD A e).fun_mul (hdS e a b)).fun_mul (hdDi a B)).fun_mul (hdDi b C)) 1]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+        rw [pderiv4_sum_cl Finset.univ
+          (fun b _ =>
+            (((hdD A e).fun_mul (hdS e a b)).fun_mul (hdDi a B)).fun_mul (hdDi b C)) 1]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+        rw [pderiv4_mul_cl (((hdD A e).fun_mul (hdS e a b)).fun_mul (hdDi a B)) (hdDi b C) 1,
+          pderiv4_mul_cl ((hdD A e).fun_mul (hdS e a b)) (hdDi a B) 1,
+          pderiv4_mul_cl (hdD A e) (hdS e a b) 1]
+        have t1 : |pderiv4 1 (fun w => sphereGraphAdapterMat4 a₀ k σ_s w A e) z_base *
+            pullbackTensor12 Ξ S z_base e a b *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a B *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b C| ≤ C_chart ^ 6 * S₀ := by
+          rw [abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).2.2.1 (hSpb_le e a b) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.1 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.1 (abs_nonneg _) (by positivity)
+          rwa [heq3] at p3
+        have t2 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pderiv4 1 (fun w => pullbackTensor12 Ξ S w e a b) z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a B *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b C| ≤
+            C_chart ^ 3 * (2 * a₀ ^ 2 * C_chart ^ 3 * S₁ + 12 * C_chart ^ 4 * S₀) := by
+          rw [abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).1 (hpd_Spb e a b) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.1 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.1 (abs_nonneg _) (by positivity)
+          rwa [heq_pd2] at p3
+        have t3 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pullbackTensor12 Ξ S z_base e a b *
+            pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a B) z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b C| ≤ C_chart ^ 6 * S₀ := by
+          rw [abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).1 (hSpb_le e a b) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.2.2 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.1 (abs_nonneg _) (by positivity)
+          rwa [heq3] at p3
+        have t4 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pullbackTensor12 Ξ S z_base e a b *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a B *
+            pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ b C) z_base| ≤
+            C_chart ^ 6 * S₀ := by
+          rw [abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).1 (hSpb_le e a b) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.1 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.2.2 (abs_nonneg _) (by positivity)
+          rwa [heq3] at p3
+        iterate 3 rw [add_mul]
+        refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
+        refine (add_le_add (add_le_add (abs_add_le _ _) le_rfl) le_rfl).trans ?_
+        linarith
+    _ ≤ (1024 * C_chart ^ 7 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          Nat.cast_ofNat]
+        have hC67 : C_chart ^ 6 ≤ C_chart ^ 7 := pow_le_pow_right₀ hCc (by omega)
+        have hsub : 0 ≤ (1024 * C_chart ^ 7 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) -
+            4 * (4 * (4 * (3 * (C_chart ^ 6 * S₀) +
+              C_chart ^ 3 * (2 * a₀ ^ 2 * C_chart ^ 3 * S₁ + 12 * C_chart ^ 4 * S₀)))) := by
+          rw [show (1024 * C_chart ^ 7 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) -
+              4 * (4 * (4 * (3 * (C_chart ^ 6 * S₀) +
+                C_chart ^ 3 * (2 * a₀ ^ 2 * C_chart ^ 3 * S₁ + 12 * C_chart ^ 4 * S₀)))) =
+            (256 * C_chart ^ 7 - 192 * C_chart ^ 6) * S₀ +
+            (1024 * C_chart ^ 7 * (2 * a₀ ^ 2) * S₀) +
+            1024 * C_chart ^ 7 * S₁ +
+            64 * (16 * C_chart ^ 7 - C_chart ^ 6) * (2 * a₀ ^ 2) * S₁ by ring]
+          have hnn : 0 ≤ C_chart ^ 7 := by positivity
+          have h1 : 0 ≤ 256 * C_chart ^ 7 - 192 * C_chart ^ 6 := by linarith
+          have h2 : 0 ≤ 16 * C_chart ^ 7 - C_chart ^ 6 := by linarith
+          positivity
+        linarith
+
+private lemma pderiv4_one_adapterPullback13_le
+    {U : Set Vec4} (hOpenU : IsOpen U) {g : Sym2Field4} {L₀ : VecField4}
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) U)
+    (hSymm : ∀ z ∈ U, (g z).IsSymm) (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    {a₀ C_chart r_star : ℝ} (ha₀ : 0 < a₀) (hCc : 1 ≤ C_chart)
+    (k : Fin 3) (σ_s : Bool) {Ξ : Vec4 → Vec4} {z_base : Vec4}
+    (hzb : z_base ∈ dilationBaseSlice4)
+    (hΞ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
+    (hΞ_maps : MapsTo Ξ dilationBox4 U)
+    (hJ_det : ∀ w ∈ dilationBox4, (jacobianMat4 Ξ w).det ≠ 0)
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
+    (hJ_zb : jacobianMat4 Ξ z_base = E * sphereGraphAdapterMat4 a₀ k σ_s z_base)
+    (hE_mul : E * Ei = 1 ∧ Ei * E = 1)
+    (hLpb_zb : pullbackVec4 Ξ (fun y => r_star • L₀ y) z_base =
+      mkVec4 0 ((a₀ ^ 2 * (1 + (sphereGraphChart k σ_s (z_base 2) (z_base 3) 2) ^ 2))⁻¹) 0 0)
+    (hD_bd : ∀ a b : Fin 4,
+      |sphereGraphAdapterMat4 a₀ k σ_s z_base a b| ≤ C_chart ∧
+      |(sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a b| ≤ C_chart ∧
+      |pderiv4 1 (fun w => sphereGraphAdapterMat4 a₀ k σ_s w a b) z_base| ≤ C_chart ∧
+      |pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a b) z_base| ≤ C_chart)
+    (hΓ_bd : ∀ s a b : Fin 4, |christoffel4 (pullbackSym2_4 Ξ g) z_base s a b| ≤ C_chart)
+    {R : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
+    (hR : ∀ σ ρ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => R z σ ρ μ ν) U) (A B C F : Fin 4) :
+    |pderiv4 1 (adapterPullback13 a₀ k σ_s Ξ R A B C F) z_base| ≤
+      (5120 * C_chart ^ 9 * (1 + 2 * a₀ ^ 2)) *
+        ((∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4, ∑ T' : Fin 4,
+            |tensorFrame13 E Ei (R (Ξ z_base)) P Q R' T'|) +
+         (∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4, ∑ T' : Fin 4,
+           |tensorFrame13 E Ei
+             (fun σ ρ μ ν =>
+               r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv13_4 g R (Ξ z_base) α σ ρ μ ν)
+             P Q R' T'|)) := by
+  have hzb_box : z_base ∈ dilationBox4 := dilationBaseSlice4_subset_dilationBox4 hzb
+  have hCc_nn : 0 ≤ C_chart := by linarith
+  have hD_det := sphereGraphAdapterMat4_det_ne_zero ha₀ k σ_s hzb_box
+  have hJi_zb : (jacobianMat4 Ξ z_base)⁻¹ =
+      (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ * Ei := by
+    rw [hJ_zb]
+    refine Matrix.inv_eq_right_inv ?_
+    calc E * sphereGraphAdapterMat4 a₀ k σ_s z_base *
+          ((sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ * Ei)
+        = E * (sphereGraphAdapterMat4 a₀ k σ_s z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹) * Ei := by simp only [Matrix.mul_assoc]
+      _ = 1 := by
+          rw [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hD_det), Matrix.mul_one, hE_mul.1]
+  rcases (⟨_, rfl⟩ : ∃ S₀, S₀ =
+    ∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4, ∑ T' : Fin 4,
+      |tensorFrame13 E Ei (R (Ξ z_base)) P Q R' T'|) with ⟨S₀, hS₀_def⟩
+  rcases (⟨_, rfl⟩ : ∃ S₁, S₁ =
+    ∑ P : Fin 4, ∑ Q : Fin 4, ∑ R' : Fin 4, ∑ T' : Fin 4,
+      |tensorFrame13 E Ei
+        (fun σ ρ μ ν =>
+          r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv13_4 g R (Ξ z_base) α σ ρ μ ν)
+        P Q R' T'|) with ⟨S₁, hS₁_def⟩
+  rw [← hS₀_def, ← hS₁_def]
+  have hS0_nn : 0 ≤ S₀ := by
+    rw [hS₀_def]
+    exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hS1_nn : 0 ≤ S₁ := by
+    rw [hS₁_def]
+    exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hRpb_le : ∀ e a b d : Fin 4, |pullbackTensor13 Ξ R z_base e a b d| ≤ C_chart ^ 4 * S₀ := by
+    intro e a b d
+    have h1 : pullbackTensor13 Ξ R z_base e a b d =
+        tensorFrame13 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+          (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹
+          (fun P Q R' T' => tensorFrame13 E Ei (R (Ξ z_base)) P Q R' T') e a b d := by
+      unfold pullbackTensor13; rw [hJi_zb, hJ_zb, tensorFrame13_mul_eq]
+    rw [h1, hS₀_def]
+    exact abs_tensorFrame13_le_sum hCc_nn (fun i j => (hD_bd i j).1)
+      (fun i j => (hD_bd i j).2.1) _ e a b d
+  let q_zb := sphereGraphChart k σ_s (z_base 2) (z_base 3)
+  have hq_S2 : q_zb ∈ unitSphere2 := sphereGraphChart_mem_unitSphere2 k σ_s (by linarith [hzb.2.2])
+  have hq2_le1 : (q_zb 2) ^ 2 ≤ 1 := by
+    have hsum := unitSphere2_sq_sum hq_S2
+    nlinarith [sq_nonneg (q_zb 0), sq_nonneg (q_zb 1)]
+  let Γ₀ : ℝ := a₀ ^ 2 * (1 + (q_zb 2) ^ 2)
+  have hΓ0_pos : 0 < Γ₀ := by dsimp [Γ₀]; positivity
+  have hΓ0_le : Γ₀ ≤ 2 * a₀ ^ 2 := by dsimp [Γ₀]; nlinarith
+  have hJ_col1 := jacobian_col1_eq_gamma_r_L0 hΓ0_pos.ne' (hJ_det z_base hzb_box) hLpb_zb
+  have hcov_le : ∀ e a b d : Fin 4,
+      |covDeriv13_4 (pullbackSym2_4 Ξ g) (pullbackTensor13 Ξ R) z_base 1 e a b d| ≤
+        2 * a₀ ^ 2 * C_chart ^ 4 * S₁ := by
+    intro e a b d
+    have hpb : covDeriv13_4 (pullbackSym2_4 Ξ g) (pullbackTensor13 Ξ R) z_base 1 e a b d =
+        ∑ α : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+          jacobianMat4 Ξ z_base α 1 * (jacobianMat4 Ξ z_base)⁻¹ e σ *
+            covDeriv13_4 g R (Ξ z_base) α σ ρ μ ν *
+            jacobianMat4 Ξ z_base ρ a * jacobianMat4 Ξ z_base μ b * jacobianMat4 Ξ z_base ν d :=
+      covDeriv13_pullbackSym2_4_eq isOpen_dilationBox4 hOpenU hΞ_sm hΞ_maps
+        hg hSymm hdet_g hR hzb_box (hJ_det z_base hzb_box) 1 e a b d
+    rw [hpb]
+    have hrew : (∑ α : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
+        jacobianMat4 Ξ z_base α 1 * (jacobianMat4 Ξ z_base)⁻¹ e σ *
+          covDeriv13_4 g R (Ξ z_base) α σ ρ μ ν *
+          jacobianMat4 Ξ z_base ρ a * jacobianMat4 Ξ z_base μ b * jacobianMat4 Ξ z_base ν d) =
+        Γ₀ * tensorFrame13 (jacobianMat4 Ξ z_base) (jacobianMat4 Ξ z_base)⁻¹
+          (fun σ ρ μ ν =>
+            r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv13_4 g R (Ξ z_base) α σ ρ μ ν)
+          e a b d := by
+      simp_rw [hJ_col1]
+      unfold tensorFrame13
+      trans (∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
+          Γ₀ * ((jacobianMat4 Ξ z_base)⁻¹ e σ *
+            (r_star * (L₀ (Ξ z_base) α * covDeriv13_4 g R (Ξ z_base) α σ ρ μ ν)) *
+            jacobianMat4 Ξ z_base ρ a * jacobianMat4 Ξ z_base μ b * jacobianMat4 Ξ z_base ν d))
+      · rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun σ _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun ρ _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun μ _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun α _ => by ring
+      · simp only [Finset.mul_sum, Finset.sum_mul]
+    rw [hrew, abs_mul, abs_of_pos hΓ0_pos, hJi_zb, hJ_zb, tensorFrame13_mul_eq]
+    have htf : |tensorFrame13 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+        (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹
+        (fun P Q R' T' => tensorFrame13 E Ei
+          (fun σ ρ μ ν => r_star * ∑ α : Fin 4, L₀ (Ξ z_base) α * covDeriv13_4 g R (Ξ z_base) α σ ρ μ ν)
+          P Q R' T') e a b d| ≤ C_chart ^ 4 * S₁ := by
+      rw [hS₁_def]
+      exact abs_tensorFrame13_le_sum hCc_nn (fun i j => (hD_bd i j).1)
+        (fun i j => (hD_bd i j).2.1) _ e a b d
+    calc Γ₀ * |tensorFrame13 (sphereGraphAdapterMat4 a₀ k σ_s z_base)
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ _ e a b d|
+        ≤ (2 * a₀ ^ 2) * (C_chart ^ 4 * S₁) :=
+          mul_le_mul hΓ0_le htf (abs_nonneg _) (by positivity)
+      _ = 2 * a₀ ^ 2 * C_chart ^ 4 * S₁ := by ring
+  have hpd_Rpb : ∀ e a b d : Fin 4,
+      |pderiv4 1 (fun w => pullbackTensor13 Ξ R w e a b d) z_base| ≤
+        2 * a₀ ^ 2 * C_chart ^ 4 * S₁ + 16 * C_chart ^ 5 * S₀ := by
+    intro e a b d
+    have hdef : pderiv4 1 (fun w => pullbackTensor13 Ξ R w e a b d) z_base =
+        covDeriv13_4 (pullbackSym2_4 Ξ g) (pullbackTensor13 Ξ R) z_base 1 e a b d -
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base e 1 l *
+          pullbackTensor13 Ξ R z_base l a b d) +
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 a *
+          pullbackTensor13 Ξ R z_base e l b d) +
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 b *
+          pullbackTensor13 Ξ R z_base e a l d) +
+        (∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 d *
+          pullbackTensor13 Ξ R z_base e a b l) := by
+      unfold covDeriv13_4; ring
+    rw [hdef]
+    have hg1 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base e 1 l *
+        pullbackTensor13 Ξ R z_base l a b d| ≤ 4 * C_chart ^ 5 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 4 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd e 1 l) (hRpb_le l a b d) (abs_nonneg _) hCc_nn
+    have hg2 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 a *
+        pullbackTensor13 Ξ R z_base e l b d| ≤ 4 * C_chart ^ 5 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 4 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd l 1 a) (hRpb_le e l b d) (abs_nonneg _) hCc_nn
+    have hg3 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 b *
+        pullbackTensor13 Ξ R z_base e a l d| ≤ 4 * C_chart ^ 5 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 4 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd l 1 b) (hRpb_le e a l d) (abs_nonneg _) hCc_nn
+    have hg4 : |∑ l : Fin 4, christoffel4 (pullbackSym2_4 Ξ g) z_base l 1 d *
+        pullbackTensor13 Ξ R z_base e a b l| ≤ 4 * C_chart ^ 5 * S₀ := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum (g := fun _ : Fin 4 => C_chart * (C_chart ^ 4 * S₀)) fun l _ => ?_).trans
+        (by simp; ring_nf; exact le_rfl)
+      rw [abs_mul]; exact mul_le_mul (hΓ_bd l 1 d) (hRpb_le e a b l) (abs_nonneg _) hCc_nn
+    have hc := hcov_le e a b d
+    refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
+    refine (add_le_add (add_le_add (abs_add_le _ _) le_rfl) le_rfl).trans ?_
+    refine (add_le_add (add_le_add (add_le_add (abs_sub _ _) le_rfl) le_rfl) le_rfl).trans ?_
+    linarith
+  rcases contDiffOn_sphereGraphAdapterMat4 ha₀ k σ_s with ⟨hD_sm, hDi_sm⟩
+  have hRpb_sm := contDiffOn_pullbackTensor13 hΞ_sm hΞ_maps hJ_det hR
+  have hdD : ∀ i j, DifferentiableAt ℝ (fun w => sphereGraphAdapterMat4 a₀ k σ_s w i j) z_base :=
+    fun i j => ((hD_sm i j).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  have hdDi : ∀ i j,
+      DifferentiableAt ℝ (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ i j) z_base :=
+    fun i j => ((hDi_sm i j).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  have hdR : ∀ e a b d, DifferentiableAt ℝ (fun w => pullbackTensor13 Ξ R w e a b d) z_base :=
+    fun e a b d =>
+      ((hRpb_sm e a b d).contDiffAt (isOpen_dilationBox4.mem_nhds hzb_box)).differentiableAt (by simp)
+  unfold adapterPullback13 tensorFrame13
+  rw [pderiv4_sum_cl Finset.univ
+    (fun e _ => DifferentiableAt.fun_sum fun a _ =>
+      DifferentiableAt.fun_sum fun b _ =>
+        DifferentiableAt.fun_sum fun d _ =>
+          ((((hdD A e).fun_mul (hdR e a b d)).fun_mul (hdDi a B)).fun_mul (hdDi b C)).fun_mul
+            (hdDi d F)) 1]
+  have heq4 : (((C_chart * (C_chart ^ 4 * S₀)) * C_chart) * C_chart) * C_chart =
+      C_chart ^ 8 * S₀ := by ring
+  have heq_pd3 :
+      (((C_chart * (2 * a₀ ^ 2 * C_chart ^ 4 * S₁ + 16 * C_chart ^ 5 * S₀)) * C_chart) * C_chart) *
+        C_chart =
+      C_chart ^ 4 * (2 * a₀ ^ 2 * C_chart ^ 4 * S₁ + 16 * C_chart ^ 5 * S₀) := by ring
+  calc |∑ e : Fin 4, pderiv4 1 (fun w => ∑ a : Fin 4, ∑ b : Fin 4, ∑ d : Fin 4,
+          sphereGraphAdapterMat4 a₀ k σ_s w A e * pullbackTensor13 Ξ R w e a b d *
+            (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a B *
+            (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ b C *
+            (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ d F) z_base|
+      ≤ ∑ _e : Fin 4, ∑ _a : Fin 4, ∑ _b : Fin 4, ∑ _d : Fin 4,
+          (4 * (C_chart ^ 8 * S₀) +
+           C_chart ^ 4 * (2 * a₀ ^ 2 * C_chart ^ 4 * S₁ + 16 * C_chart ^ 5 * S₀)) := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ => ?_)
+        rw [pderiv4_sum_cl Finset.univ
+          (fun a _ => DifferentiableAt.fun_sum fun b _ =>
+            DifferentiableAt.fun_sum fun d _ =>
+              ((((hdD A e).fun_mul (hdR e a b d)).fun_mul (hdDi a B)).fun_mul (hdDi b C)).fun_mul
+                (hdDi d F)) 1]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+        rw [pderiv4_sum_cl Finset.univ
+          (fun b _ => DifferentiableAt.fun_sum fun d _ =>
+            ((((hdD A e).fun_mul (hdR e a b d)).fun_mul (hdDi a B)).fun_mul (hdDi b C)).fun_mul
+              (hdDi d F)) 1]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+        rw [pderiv4_sum_cl Finset.univ
+          (fun d _ =>
+            ((((hdD A e).fun_mul (hdR e a b d)).fun_mul (hdDi a B)).fun_mul (hdDi b C)).fun_mul
+              (hdDi d F)) 1]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d _ => ?_)
+        rw [pderiv4_mul_cl
+              ((((hdD A e).fun_mul (hdR e a b d)).fun_mul (hdDi a B)).fun_mul (hdDi b C))
+              (hdDi d F) 1,
+          pderiv4_mul_cl (((hdD A e).fun_mul (hdR e a b d)).fun_mul (hdDi a B)) (hdDi b C) 1,
+          pderiv4_mul_cl ((hdD A e).fun_mul (hdR e a b d)) (hdDi a B) 1,
+          pderiv4_mul_cl (hdD A e) (hdR e a b d) 1]
+        have t1 : |pderiv4 1 (fun w => sphereGraphAdapterMat4 a₀ k σ_s w A e) z_base *
+            pullbackTensor13 Ξ R z_base e a b d *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a B *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b C *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ d F| ≤ C_chart ^ 8 * S₀ := by
+          rw [abs_mul, abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).2.2.1 (hRpb_le e a b d) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.1 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.1 (abs_nonneg _) (by positivity)
+          have p4 := mul_le_mul p3 (hD_bd d F).2.1 (abs_nonneg _) (by positivity)
+          rwa [heq4] at p4
+        have t2 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pderiv4 1 (fun w => pullbackTensor13 Ξ R w e a b d) z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a B *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b C *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ d F| ≤
+            C_chart ^ 4 * (2 * a₀ ^ 2 * C_chart ^ 4 * S₁ + 16 * C_chart ^ 5 * S₀) := by
+          rw [abs_mul, abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).1 (hpd_Rpb e a b d) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.1 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.1 (abs_nonneg _) (by positivity)
+          have p4 := mul_le_mul p3 (hD_bd d F).2.1 (abs_nonneg _) (by positivity)
+          rwa [heq_pd3] at p4
+        have t3 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pullbackTensor13 Ξ R z_base e a b d *
+            pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ a B) z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b C *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ d F| ≤ C_chart ^ 8 * S₀ := by
+          rw [abs_mul, abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).1 (hRpb_le e a b d) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.2.2 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.1 (abs_nonneg _) (by positivity)
+          have p4 := mul_le_mul p3 (hD_bd d F).2.1 (abs_nonneg _) (by positivity)
+          rwa [heq4] at p4
+        have t4 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pullbackTensor13 Ξ R z_base e a b d *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a B *
+            pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ b C) z_base *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ d F| ≤ C_chart ^ 8 * S₀ := by
+          rw [abs_mul, abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).1 (hRpb_le e a b d) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.1 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.2.2 (abs_nonneg _) (by positivity)
+          have p4 := mul_le_mul p3 (hD_bd d F).2.1 (abs_nonneg _) (by positivity)
+          rwa [heq4] at p4
+        have t5 : |sphereGraphAdapterMat4 a₀ k σ_s z_base A e *
+            pullbackTensor13 Ξ R z_base e a b d *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ a B *
+            (sphereGraphAdapterMat4 a₀ k σ_s z_base)⁻¹ b C *
+            pderiv4 1 (fun w => (sphereGraphAdapterMat4 a₀ k σ_s w)⁻¹ d F) z_base| ≤
+            C_chart ^ 8 * S₀ := by
+          rw [abs_mul, abs_mul, abs_mul, abs_mul]
+          have p1 := mul_le_mul (hD_bd A e).1 (hRpb_le e a b d) (abs_nonneg _) hCc_nn
+          have p2 := mul_le_mul p1 (hD_bd a B).2.1 (abs_nonneg _) (by positivity)
+          have p3 := mul_le_mul p2 (hD_bd b C).2.1 (abs_nonneg _) (by positivity)
+          have p4 := mul_le_mul p3 (hD_bd d F).2.2.2 (abs_nonneg _) (by positivity)
+          rwa [heq4] at p4
+        iterate 6 rw [add_mul]
+        refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
+        refine (add_le_add (add_le_add (abs_add_le _ _) le_rfl) le_rfl).trans ?_
+        refine (add_le_add (add_le_add (add_le_add (abs_add_le _ _) le_rfl) le_rfl) le_rfl).trans ?_
+        linarith
+    _ ≤ (5120 * C_chart ^ 9 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          Nat.cast_ofNat]
+        have hC89 : C_chart ^ 8 ≤ C_chart ^ 9 := pow_le_pow_right₀ hCc (by omega)
+        have hsub : 0 ≤ (5120 * C_chart ^ 9 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) -
+            4 * (4 * (4 * (4 * (4 * (C_chart ^ 8 * S₀) +
+              C_chart ^ 4 * (2 * a₀ ^ 2 * C_chart ^ 4 * S₁ + 16 * C_chart ^ 5 * S₀))))) := by
+          rw [show (5120 * C_chart ^ 9 * (1 + 2 * a₀ ^ 2)) * (S₀ + S₁) -
+              4 * (4 * (4 * (4 * (4 * (C_chart ^ 8 * S₀) +
+                C_chart ^ 4 * (2 * a₀ ^ 2 * C_chart ^ 4 * S₁ + 16 * C_chart ^ 5 * S₀))))) =
+            1024 * (C_chart ^ 9 - C_chart ^ 8) * S₀ +
+            (5120 * C_chart ^ 9 * (2 * a₀ ^ 2) * S₀) +
+            5120 * C_chart ^ 9 * S₁ +
+            256 * (20 * C_chart ^ 9 - C_chart ^ 8) * (2 * a₀ ^ 2) * S₁ by ring]
+          have hnn : 0 ≤ C_chart ^ 9 := by positivity
+          have h1 : 0 ≤ C_chart ^ 9 - C_chart ^ 8 := by linarith
+          have h2 : 0 ≤ 20 * C_chart ^ 9 - C_chart ^ 8 := by linarith
+          positivity
+        linarith
+
+private lemma pderiv4_one_w1_mul_eq
+    {H : Vec4 → ℝ} {z_base : Vec4} (hzb : z_base ∈ dilationBaseSlice4)
+    (hHd : DifferentiableAt ℝ H z_base) :
+    pderiv4 1 (fun w : Vec4 => w 1 * H w) z_base = H z_base + pderiv4 1 H z_base := by
+  have hw1_d : DifferentiableAt ℝ (fun w : Vec4 => w 1) z_base :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 4)).differentiableAt
+  rw [pderiv4_mul_cl hw1_d hHd 1]
+  have hp1 : pderiv4 1 (fun w : Vec4 => w 1) z_base = 1 := by
+    change fderiv ℝ (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 4)) z_base (basisVec4 1) = 1
+    rw [(EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 4)).fderiv]
+    simp [basisVec4, EuclideanSpace.single]
+  rw [hp1, hzb.2.1, one_mul, one_mul]
+
 end TruthMines.RotatingDegenerateHawkingRigidity
