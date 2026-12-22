@@ -55,6 +55,17 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   Data-Processing Monotonicity of Uhlmann Fidelity** (`QuantumChannel.rootFidelity_le`,
   `QuantumChannel.uhlmannFidelity_le`), and the **Fuchs–van de Graaf Upper Inequality**
   (`traceDistance_sq_add_uhlmannFidelity_le_one`, `traceDistance_le_sqrt_one_sub_uhlmannFidelity`).
+- **`SchmidtDecomposition.lean`**: Matrix singular value decomposition
+  (`Matrix.exists_svd`: `A = W * diagonal s * Uᴴ` with `U` unitary, `s ≥ 0`,
+  `Wᴴ * W` the diagonal support projection of `s`, and
+  `Aᴴ * A = U * diagonal (s ^ 2) * Uᴴ`), the **Schmidt Decomposition** of a
+  bipartite vector (`exists_schmidt_decomposition`), identification of the
+  marginals of a pure bipartite state with the Gram matrices of its coefficient
+  matrix (`DensityMatrix.marginalLeft_pureVec`, `DensityMatrix.marginalRight_pureVec`),
+  equality of their nonzero eigenvalues with multiplicity
+  (`DensityMatrix.filter_ne_zero_roots_marginalLeft_pureVec`), and equality of
+  their von Neumann entropies (`DensityMatrix.vonNeumannEntropy_marginalLeft_pureVec`),
+  so the entanglement entropy of a pure bipartite state is well defined.
 
 ## Mathematical References
 
@@ -74,3 +85,7 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
 - Christopher A. Fuchs and Jeroen van de Graaf, *"Cryptographic distinguishability measures for
   quantum-mechanical states"*, IEEE Transactions on Information Theory **45** (1999), 1216–1227,
   <https://doi.org/10.1109/18.761271>.
+- Erhard Schmidt, *"Zur Theorie der linearen und nichtlinearen Integralgleichungen"*,
+  Mathematische Annalen **63** (1907), 433–476.
+- Michael A. Nielsen and Isaac L. Chuang, *Quantum Computation and Quantum Information*,
+  Cambridge University Press (2010), Theorem 2.5 and §2.5.
