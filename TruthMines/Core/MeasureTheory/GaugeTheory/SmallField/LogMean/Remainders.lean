@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.UnitaryLog
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.FourFactorBCH
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -265,6 +266,51 @@ theorem cfc_log_exp_of_skew {A : Type*} [CStarAlgebra A]
       exact Complex.log_exp (abs_lt.mp (him z hz)).1 (abs_lt.mp (him z hz)).2.le
     _ = X := cfc_id ℂ X hnormal
 
+
+/-- Operator-norm Lipschitz bound for the principal log on a small unitary ball. -/
+theorem norm_log_sub_le_geometric {A : Type*} [CStarAlgebra A]
+    (u v : unitary A) {r : ℝ} (hr : r < 1) (hu : ‖(u : A)-1‖ ≤ r)
+    (hv : ‖(v : A)-1‖ ≤ r) :
+    ‖cfc Complex.log (u : A) - cfc Complex.log (v : A)‖ ≤ (1-r)⁻¹*‖(u : A)-(v : A)‖ := by
+  have he := norm_log_sub_log_sub_linear_le u v hr hu hv
+  calc
+    _ = ‖(cfc Complex.log (u : A) - cfc Complex.log (v : A) - ((u : A)-(v : A))) +
+      ((u : A)-(v : A))‖ := by rw [sub_add_cancel]
+    _ ≤ ‖cfc Complex.log (u : A) - cfc Complex.log (v : A) - ((u : A)-(v : A))‖ +
+      ‖(u : A)-(v : A)‖ := norm_add_le _ _
+    _ ≤ (r/(1-r))*‖(u : A)-(v : A)‖+‖(u : A)-(v : A)‖ := add_le_add he le_rfl
+    _ = _ := by field_simp; ring
+
+/-- Scalar geometric majorant for the norm of the principal unitary log. -/
+theorem norm_unitary_log_le_geometric {A : Type*} [CStarAlgebra A]
+    (u : unitary A) {r : ℝ} (hr : r < 1) (hu : ‖(u : A)-1‖ ≤ r) :
+    ‖cfc Complex.log (u : A)‖ ≤ r/(1-r) := by
+  have hp : (0:ℝ) ≤ r := (norm_nonneg _).trans hu
+  have hl : cfc Complex.log (1 : A) = 0 := by simp
+  have h := norm_log_sub_le_geometric u (1 : unitary A) hr hu (by simpa using hp)
+  change ‖cfc Complex.log (u : A)-cfc Complex.log (1 : A)‖ ≤ (1-r)⁻¹*‖(u : A)-1‖ at h
+  rw [hl,sub_zero] at h
+  calc
+    _ ≤ (1-r)⁻¹*‖(u : A)-1‖ := h
+    _ ≤ (1-r)⁻¹*r := mul_le_mul_of_nonneg_left hu (by positivity)
+    _ = _ := by rw [div_eq_mul_inv,mul_comm]
+
+/-- Two-factor specialization of the existing four-factor cubic BCH estimate. -/
+theorem two_factor_log_bch_of_skew {A : Type*} [CStarAlgebra A] [Nontrivial A]
+    (X Y : A) (hx : star X = -X) (hy : star Y = -Y)
+    (hs : ‖X‖+‖Y‖ ≤ 1/2) :
+    ‖cfc Complex.log (exp X * exp Y) - (X+Y) - (1/2 : ℝ) • (X*Y-Y*X)‖ ≤
+      3*(‖X‖+‖Y‖)^3 := by
+  let BX : selfAdjoint A := ⟨(-Complex.I) • X, by change star ((-Complex.I) • X) = (-Complex.I) • X; rw [star_smul,hx]; simp⟩
+  let BY : selfAdjoint A := ⟨(-Complex.I) • Y, by change star ((-Complex.I) • Y) = (-Complex.I) • Y; rw [star_smul,hy]; simp⟩
+  have hX : Complex.I • (BX : A) = X := by simp [BX,smul_smul]
+  have hY : Complex.I • (BY : A) = Y := by simp [BY,smul_smul]
+  have hnX : ‖(BX : A)‖ = ‖X‖ := by simp [BX,norm_smul]
+  have hnY : ‖(BY : A)‖ = ‖Y‖ := by simp [BY,norm_smul]
+  have hB : ‖(BX : A)‖ + ‖(BY : A)‖ + ‖((0 : selfAdjoint A) : A)‖ +
+      ‖((0 : selfAdjoint A) : A)‖ ≤ 1/2 := by simpa [hnX,hnY] using hs
+  simpa [commutatorQuadraticFour,selfAdjoint.expUnitary_coe,hX,hY,hnX,hnY] using
+    (four_factor_principal_log_bch BX BY 0 0 hB).2
 
 end
 

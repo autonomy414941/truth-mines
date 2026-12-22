@@ -8,16 +8,15 @@ import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.Group
 
 /-!
-# The quantitative local Federbush logarithmic mean on SU(N)
+# Quantitative local exponential barycenters on SU(N)
 
-The local group equation is (0.10) in Bałaban, *Communications in
-Mathematical Physics* 109 (1987), 249–301 (DOI 10.1007/BF01215223),
-written in the left-translated chart. Equal weights recover the published
-equation; probability weights are allowed here. A Banach fixed point gives
-existence, uniqueness in a larger chart, and a dimension-free linearization error.
-
-One must keep the small trace-zero chart: in high rank a fixed operator-norm
-ball around the identity can contain SU(N) elements with nonzero log trace.
+Here the canonical principal logarithm is used in the trace-zero chart.
+The local group equation is Bałaban (1987), (0.10), due to Federbush;
+compare Pennec–Arsigny, Theorem 12, for the general local exponential
+barycenter. The proof contracts in the actual operator norm. The existing
+small-field BCH gives the cubic error after the weighted quadratic
+commutator cancels. No second matrix logarithm or alternate gauge space
+is introduced.
 -/
 
 @[expose] public section
@@ -30,8 +29,11 @@ open scoped Matrix.Norms.L2Operator Real Matrix BigOperators ContinuousFunctiona
 open NormedSpace Set Matrix
 
 local notation "Mat" => (fun N : ℕ => Matrix (Fin N) (Fin N) ℂ)
+local notation "sunUnitary" => CompactGraph.sunUnitaryInclusion _
 
-private noncomputable def sunOfSkew {N : ℕ} (X : Mat N) (hX : star X = -X)
+
+/-- The existing special-unitary exponential in skew-adjoint coordinates. -/
+noncomputable def sunOfSkew {N : ℕ} (X : Mat N) (hX : star X = -X)
     (htr : X.trace = 0) (t : ℝ) : SUN N :=
   sunExp ((-Complex.I) • X)
     (by
@@ -40,13 +42,13 @@ private noncomputable def sunOfSkew {N : ℕ} (X : Mat N) (hX : star X = -X)
       simp)
     (by simp [Matrix.trace_smul,htr]) t
 
-private theorem sunOfSkew_val {N : ℕ} (X : Mat N) (hX : star X = -X)
+theorem sunOfSkew_val {N : ℕ} (X : Mat N) (hX : star X = -X)
     (htr : X.trace = 0) (t : ℝ) :
     (sunOfSkew X hX htr t : Mat N) = exp (t • X) := by
   change exp (t • (Complex.I • ((-Complex.I) • X))) = _
   simp [smul_smul]
 
-private theorem continuous_sunOfSkew {N : ℕ} (X : Mat N) (hX : star X = -X)
+theorem continuous_sunOfSkew {N : ℕ} (X : Mat N) (hX : star X = -X)
     (htr : X.trace = 0) : Continuous (sunOfSkew X hX htr) := by
   rw [Topology.IsInducing.subtypeVal.continuous_iff]
   change Continuous (fun t : ℝ => (sunOfSkew X hX htr t : Mat N))
@@ -56,10 +58,7 @@ private theorem continuous_sunOfSkew {N : ℕ} (X : Mat N) (hX : star X = -X)
   ext t
   simp [TruthMines.Core.unitaryExpCurve]
 
-private def sunUnitary {N : ℕ} (u : SUN N) : unitary (Mat N) :=
-  ⟨(u : Mat N), (Matrix.mem_specialUnitaryGroup_iff.mp u.2).1⟩
-
-private theorem local_constants {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128) :
+theorem local_constants {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128) :
     4*ρ < 1 ∧ 7*ρ < 1 ∧ ρ/(1-ρ) ≤ 2*ρ ∧
     (4*ρ)/(1-4*ρ) ≤ (9/2)*ρ ∧
     (7*ρ)/(1-7*ρ)*(1-4*ρ)⁻¹ ≤ 8*ρ := by
@@ -146,14 +145,15 @@ private theorem correction_le {A : Type*} [CStarAlgebra A] (u p q : unitary A)
     _ ≤ _ := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (by norm_num) hρ) (norm_nonneg _)
 
-private def isSkewTraceless {N : ℕ} (X : Mat N) : Prop :=
+/-- The skew-adjoint trace-zero matrix condition used by the chart proof. -/
+def isSkewTraceless {N : ℕ} (X : Mat N) : Prop :=
   star X = -X ∧ X.trace = 0
 
-private noncomputable def sunExpPair {N : ℕ} (X Y : Mat N)
+noncomputable def sunExpPair {N : ℕ} (X Y : Mat N)
     (hX : isSkewTraceless X) (hY : isSkewTraceless Y) (t : ℝ) : SUN N :=
   sunOfSkew X hX.1 hX.2 t * sunOfSkew Y hY.1 hY.2 t
 
-private theorem sunExpPair_val {N : ℕ} (X Y : Mat N)
+theorem sunExpPair_val {N : ℕ} (X Y : Mat N)
     (hX : isSkewTraceless X) (hY : isSkewTraceless Y) (t : ℝ) :
     (sunExpPair X Y hX hY t : Mat N) = exp (t • X) * exp (t • Y) := by
   change (sunOfSkew X hX.1 hX.2 t : Mat N) * (sunOfSkew Y hY.1 hY.2 t : Mat N) = _
@@ -164,12 +164,12 @@ private theorem continuous_sunExpPair {N : ℕ} (X Y : Mat N)
     Continuous (sunExpPair X Y hX hY) :=
   (continuous_sunOfSkew X hX.1 hX.2).mul (continuous_sunOfSkew Y hY.1 hY.2)
 
-private theorem norm_time_smul_le {N : ℕ} (X : Mat N) {r t : ℝ} (hx : ‖X‖ ≤ r)
+theorem norm_time_smul_le {N : ℕ} (X : Mat N) {r t : ℝ} (hx : ‖X‖ ≤ r)
     (ht : t ∈ Icc 0 1) : ‖t • X‖ ≤ r := by
   rw [norm_smul, Real.norm_of_nonneg ht.1]
   exact (mul_le_of_le_one_left (norm_nonneg X) ht.2).trans hx
 
-private theorem sunExpPair_near {N : ℕ} {X Y : Mat N}
+theorem sunExpPair_near {N : ℕ} {X Y : Mat N}
     (hX : isSkewTraceless X) (hY : isSkewTraceless Y) {r s : ℝ} (hr : r < 1) (hs : s < 1)
     (hx : ‖X‖ ≤ r) (hy : ‖Y‖ ≤ s) {t : ℝ} (ht : t ∈ Icc 0 1) :
     ‖(sunExpPair X Y hX hY t : Mat N)-1‖ ≤ r/(1-r)+s/(1-s) := by
@@ -199,7 +199,7 @@ private theorem expPair_log_isSkewTraceless {N : ℕ} {X Y : Mat N}
   rw [hval] at hu ht
   exact ⟨hu,ht⟩
 
-private theorem isSkewTraceless_neg {N : ℕ} {X : Mat N} (hX : isSkewTraceless X) :
+theorem isSkewTraceless_neg {N : ℕ} {X : Mat N} (hX : isSkewTraceless X) :
     isSkewTraceless (-X) := by
   rcases hX with ⟨hstar,htr⟩
   exact ⟨by rw [star_neg,hstar], by rw [Matrix.trace_neg,htr,neg_zero]⟩
@@ -295,6 +295,61 @@ private theorem norm_weighted_sum_le {N : ℕ} {ι : Type*} [Fintype ι]
       exact mul_le_mul_of_nonneg_left (har i) (hw i)
     _ = ρ := by rw [← Finset.sum_mul,hwsum,one_mul]
 
+
+private theorem root_norm_logMean_cubic {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
+    {ρ : ℝ} (hsmall : ρ ≤ 1/128) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (hwsum : ∑ i, w i = 1) (a : ι → Mat N) (ha : ∀ i, isSkewTraceless (a i))
+    (har : ∀ i, ‖a i‖ ≤ ρ) {x : Mat N} (hx : isSkewTraceless x) (hx2 : ‖x‖ ≤ 2*ρ)
+    (hzero : residual w a x = 0) (hquad : ‖x - ∑ i, w i • a i‖ ≤ 30*ρ^2) :
+    ‖x - ∑ i, w i • a i‖ ≤ 111*ρ^3 := by
+  let m := ∑ i, w i • a i
+  have hm : ‖m‖ ≤ ρ := norm_weighted_sum_le w hw hwsum a har
+  let L (i : ι) := cfc Complex.log (exp (-x) * exp (a i))
+  let K (U : Mat N) := (-x)*U - U*(-x)
+  let r (i : ι) := L i - (-x+a i) - (1/2 : ℝ) • K (a i)
+  have hr (i : ι) : ‖r i‖ ≤ 81*ρ^3 := by
+    have hn : ‖-x‖ + ‖a i‖ ≤ 3*ρ := by rw [norm_neg]; linarith [har i]
+    have hb := two_factor_log_bch_of_skew (-x) (a i) (isSkewTraceless_neg hx).1 (ha i).1
+      (hn.trans (by linarith))
+    change ‖r i‖ ≤ _ at hb
+    calc
+      _ ≤ 3*(‖-x‖ + ‖a i‖)^3 := hb
+      _ ≤ 3*(3*ρ)^3 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hn _) (by norm_num)
+      _ = 81*ρ^3 := by ring
+  have hL : ∑ i, w i • L i = 0 := hzero
+  have hlin : ∑ i, w i • (-x+a i) = -x+m := by
+    simp only [smul_add,Finset.sum_add_distrib,← Finset.sum_smul,hwsum,one_smul,m]
+  have hK : ∑ i, w i • K (a i) = K m := by
+    simp only [K,m,smul_sub,Finset.sum_sub_distrib,Finset.mul_sum,Finset.sum_mul,
+      mul_smul_comm,smul_mul_assoc]
+  have hKhalf : ∑ i, w i • ((1/2 : ℝ) • K (a i)) = (1/2 : ℝ) • K m := by
+    rw [← hK,Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ => smul_comm (w i) (1/2 : ℝ) (K (a i))
+  have hRad : ∑ i, w i • r i = -( -x+m ) - (1/2 : ℝ) • K m := by
+    simp only [r,smul_sub,Finset.sum_sub_distrib,hL,hlin,hKhalf,zero_sub]
+  have hDe : x-m = (1/2 : ℝ) • K m + ∑ i, w i • r i := by
+    rw [hRad]
+    abel
+  have hKm : K m = (-(x-m))*m - m*(-(x-m)) := by
+    dsimp only [K]
+    noncomm_ring
+  have hnormK : ‖K m‖ ≤ 2*‖x-m‖*‖m‖ := by
+    rw [hKm]
+    calc
+      _ ≤ ‖(-(x-m))*m‖ + ‖m*(-(x-m))‖ := norm_sub_le _ _
+      _ ≤ ‖-(x-m)‖*‖m‖ + ‖m‖*‖-(x-m)‖ := add_le_add (norm_mul_le ..) (norm_mul_le ..)
+      _ = _ := by rw [norm_neg]; ring
+  have hqK : ‖(1/2 : ℝ) • K m‖ ≤ 30*ρ^3 := by
+    rw [norm_smul,Real.norm_of_nonneg (by norm_num : (0:ℝ)≤1/2)]
+    calc
+      _ ≤ (1/2)*(2*‖x-m‖*‖m‖) := mul_le_mul_of_nonneg_left hnormK (by norm_num)
+      _ = ‖x-m‖*‖m‖ := by ring
+      _ ≤ (30*ρ^2)*ρ := mul_le_mul hquad hm (norm_nonneg _) (by positivity)
+      _ = _ := by ring
+  have hqR := norm_weighted_sum_le w hw hwsum r hr
+  rw [show (∑ i, w i • a i) = m from rfl,hDe]
+  exact (norm_add_le _ _).trans ((add_le_add hqK hqR).trans (by ring_nf; rfl))
+
 /-- Quantitative local existence and uniqueness for the Federbush equation.
 The norm is the actual matrix operator norm. The solution lies in the
 trace-zero skew-adjoint chart, and no branch beyond the principal log is used. -/
@@ -302,7 +357,7 @@ private theorem existsUnique_federbush_in_chart {N : ℕ} [NeZero N] {ι : Type*
     {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hwsum : ∑ i, w i = 1) (a : ι → Mat N) (ha : ∀ i, isSkewTraceless (a i))
     (har : ∀ i, ‖a i‖ ≤ ρ) :
-    ∃ x : Mat N, isSkewTraceless x ∧ ‖x‖ ≤ 2*ρ ∧ ‖x-∑ i, w i • a i‖ ≤ 30*ρ^2 ∧
+    ∃ x : Mat N, isSkewTraceless x ∧ ‖x‖ ≤ (5/4)*ρ ∧ ‖x-∑ i, w i • a i‖ ≤ 111*ρ^3 ∧
       residual w a x = 0 ∧
       ∀ y : Mat N, isSkewTraceless y → ‖y‖ ≤ 4*ρ → residual w a y = 0 → y = x := by
   let F := meanIter w a
@@ -347,9 +402,18 @@ private theorem existsUnique_federbush_in_chart {N : ℕ} [NeZero N] {ι : Type*
       _ ≤ 15*ρ*‖x‖ := he
       _ ≤ 15*ρ*(2*ρ) := mul_le_mul_of_nonneg_left hX2 (by positivity)
       _ = _ := by ring
-  refine ⟨x,hx.1,hX2,hErr,?_,?_⟩
-  · change x + residual w a x = x at hFx
-    exact add_left_cancel (hFx.trans (add_zero x).symm)
+  have hzero : residual w a x = 0 := by
+    have he : x + residual w a x = x := hFx
+    exact add_left_cancel (he.trans (add_zero x).symm)
+  have hsharp : ‖x‖ ≤ (5/4)*ρ := by
+    let m := ∑ i, w i • a i
+    have hm : ‖m‖ ≤ ρ := norm_weighted_sum_le w hw hwsum a har
+    calc
+      ‖x‖ = ‖(x-m)+m‖ := by rw [sub_add_cancel]
+      _ ≤ ‖x-m‖ + ‖m‖ := norm_add_le _ _
+      _ ≤ 30*ρ^2+ρ := add_le_add hErr hm
+      _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_right (show 30*ρ ≤ 1/4 by linarith) hρ]
+  refine ⟨x,hx.1,hsharp,root_norm_logMean_cubic hsmall w hw hwsum a ha har hx.1 hX2 hzero hErr,hzero,?_⟩
   · intro y hy hYr hRes
     have hFy : F y = y := by change y + residual w a y = y; rw [hRes,add_zero]
     have he := hDist (show y ∈ B from ⟨hy,hYr⟩) hx
@@ -359,20 +423,11 @@ private theorem existsUnique_federbush_in_chart {N : ℕ} [NeZero N] {ι : Type*
     have hle := mul_le_mul_of_nonneg_right (show 15*ρ ≤ (1/8:ℝ) by linarith) (norm_nonneg (y-x))
     exact le_antisymm (by linarith) (norm_nonneg _)
 
-private theorem sunOfSkew_inv_val {N : ℕ} (X : Mat N)
-    (hX : isSkewTraceless X) :
+theorem sunOfSkew_inv_val {N : ℕ} (X : Mat N) (hX : isSkewTraceless X) :
     ((sunOfSkew X hX.1 hX.2 1)⁻¹ : SUN N).1 = exp (-X) := by
-  have h : sunOfSkew X hX.1 hX.2 (-1) * sunOfSkew X hX.1 hX.2 1 = 1 := by
-    apply Subtype.ext
-    change (sunOfSkew X hX.1 hX.2 (-1) : Mat N) * (sunOfSkew X hX.1 hX.2 1 : Mat N) = 1
-    simp only [sunOfSkew_val,neg_one_smul,one_smul]
-    rw [← Matrix.exp_add_of_commute (-X) X (Commute.refl X).neg_left,neg_add_cancel,exp_zero]
-  have h' : (sunOfSkew X hX.1 hX.2 1)⁻¹ = sunOfSkew X hX.1 hX.2 (-1) := by
-    calc
-      _ = (sunOfSkew X hX.1 hX.2 (-1) * sunOfSkew X hX.1 hX.2 1) *
-          (sunOfSkew X hX.1 hX.2 1)⁻¹ := by rw [h,one_mul]
-      _ = _ := by group
-  rw [h',sunOfSkew_val,neg_one_smul]
+  change star (sunOfSkew X hX.1 hX.2 1 : Mat N) = exp (-X)
+  rw [sunOfSkew_val,one_smul]
+  exact (Matrix.exp_conjTranspose X).symm.trans (congrArg exp hX.1)
 
 /-- The radius-ρ identity-component chart translated by C. This avoids
 the nonzero log-trace sectors which occur in large rank arbitrarily near 1
@@ -386,7 +441,7 @@ noncomputable def sunFederbushResidual {N : ℕ} {ι : Type*} [Fintype ι]
     (w : ι → ℝ) (u : ι → SUN N) (v : SUN N) : Mat N :=
   ∑ i, w i • cfc Complex.log ((v⁻¹ * u i : SUN N) : Mat N)
 
-private theorem group_relative_exp {N : ℕ} {C v u : SUN N} {X A : Mat N}
+theorem group_relative_exp {N : ℕ} {C v u : SUN N} {X A : Mat N}
     (hx : isSkewTraceless X) (ha : isSkewTraceless A)
     (hv : ((C⁻¹ * v : SUN N) : Mat N) = exp X)
     (hu : ((C⁻¹ * u : SUN N) : Mat N) = exp A) :
@@ -399,15 +454,15 @@ private theorem group_relative_exp {N : ℕ} {C v u : SUN N} {X A : Mat N}
   rw [sunOfSkew_inv_val X hx,sunOfSkew_val,one_smul]
 
 /-- A genuine local SU(N)-valued logarithmic mean, unique in the
-radius-4ρ translated chart. Its log is within 30ρ² of the weighted
-linear mean. -/
+radius-4ρ translated chart. Its chart radius is at most 5ρ/4 and
+its logarithm is within 111ρ³ of the weighted linear mean. -/
 theorem existsUnique_sunLogMeanWithin {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
     {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128)
     (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hwsum : ∑ i, w i = 1) (C : SUN N) (u : ι → SUN N)
     (hcharts : ∀ i, sunLogWithin ρ C (u i)) :
-    ∃ v : SUN N, sunLogWithin (2*ρ) C v ∧ sunFederbushResidual w u v = 0 ∧
+    ∃ v : SUN N, sunLogWithin ((5/4)*ρ) C v ∧ sunFederbushResidual w u v = 0 ∧
       ‖cfc Complex.log ((C⁻¹ * v : SUN N) : Mat N) -
-        ∑ i, w i • cfc Complex.log ((C⁻¹ * u i : SUN N) : Mat N)‖ ≤ 30*ρ^2 ∧
+        ∑ i, w i • cfc Complex.log ((C⁻¹ * u i : SUN N) : Mat N)‖ ≤ 111*ρ^3 ∧
       (∀ z : SUN N, sunLogWithin (4*ρ) C z → sunFederbushResidual w u z = 0 → z = v) := by
   classical
   unfold sunLogWithin at hcharts
@@ -436,5 +491,151 @@ theorem existsUnique_sunLogMeanWithin {N : ℕ} [NeZero N] {ι : Type*} [Fintype
     have hC : (C⁻¹*z) = (C⁻¹*v) := Subtype.ext (by rw [hyz,hv,he])
     exact mul_left_cancel hC
 
+/-- The unique local mean, a direct group-valued API for averaging link
+or contour variables. The proof arguments encode the translated chart. -/
+noncomputable def sunLogMean {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
+    {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128)
+    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1) (C : SUN N)
+    (u : ι → SUN N) (hu : ∀ i, sunLogWithin ρ C (u i)) : SUN N :=
+  Classical.choose (existsUnique_sunLogMeanWithin hρ hsmall w hw hsum C u hu)
+
+theorem sunLogMean_spec {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
+    {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128)
+    (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i, w i = 1) (C : SUN N)
+    (u : ι → SUN N) (hu : ∀ i, sunLogWithin ρ C (u i)) :
+    let v := sunLogMean hρ hsmall w hw hsum C u hu
+    sunLogWithin ((5/4)*ρ) C v ∧ sunFederbushResidual w u v = 0 ∧
+      ‖cfc Complex.log ((C⁻¹ * v : SUN N) : Mat N) -
+        ∑ i, w i • cfc Complex.log ((C⁻¹ * u i : SUN N) : Mat N)‖ ≤ 111*ρ^3 ∧
+      (∀ z : SUN N, sunLogWithin (4*ρ) C z → sunFederbushResidual w u z = 0 → z = v) :=
+  Classical.choose_spec (existsUnique_sunLogMeanWithin hρ hsmall w hw hsum C u hu)
+
+private theorem meanIter_cloud_sub_le {N : ℕ} {ι : Type*} [Fintype ι]
+    {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (a b : ι → Mat N) (ha : ∀ i, isSkewTraceless (a i)) (hb : ∀ i, isSkewTraceless (b i))
+    (han : ∀ i, ‖a i‖ ≤ ρ) (hbn : ∀ i, ‖b i‖ ≤ ρ) (x : Mat N)
+    (hx : isSkewTraceless x) (hxn : ‖x‖ ≤ 4*ρ) :
+    ‖meanIter w a x - meanIter w b x‖ ≤ 2*∑ i, w i*‖exp (a i)-exp (b i)‖ := by
+  have hρ1 : ρ < 1 := by linarith
+  obtain ⟨hR,hr,hinc,hden,_⟩ := local_constants hρ hsmall
+  have hInv : (1-7*ρ)⁻¹ ≤ (2:ℝ) := by
+    rw [← one_div]
+    exact (div_le_iff₀ (by linarith)).2 (by linarith)
+  have hx' : isSkewTraceless (-x) := isSkewTraceless_neg hx
+  have hxn' : ‖-x‖ ≤ 4*ρ := by simpa using hxn
+  let u := sunUnitary (sunOfSkew x hx.1 hx.2 (-1))
+  have hu : (u : Mat N) = exp (-x) := by
+    change (sunOfSkew x hx.1 hx.2 (-1) : Mat N) = _
+    rw [sunOfSkew_val,neg_one_smul]
+  have hLip i : ‖cfc Complex.log (exp (-x)*exp (a i)) -
+      cfc Complex.log (exp (-x)*exp (b i))‖ ≤ 2*‖exp (a i)-exp (b i)‖ := by
+    let v := sunUnitary (sunExpPair (-x) (a i) hx' (ha i) 1)
+    let z := sunUnitary (sunExpPair (-x) (b i) hx' (hb i) 1)
+    have hv : (v : Mat N) = exp (-x)*exp (a i) := by
+      change (sunExpPair (-x) (a i) hx' (ha i) 1 : Mat N) = _
+      rw [sunExpPair_val,one_smul,one_smul]
+    have hz : (z : Mat N) = exp (-x)*exp (b i) := by
+      change (sunExpPair (-x) (b i) hx' (hb i) 1 : Mat N) = _
+      rw [sunExpPair_val,one_smul,one_smul]
+    have hvn : ‖(v : Mat N)-1‖ ≤ 7*ρ := by
+      rw [hv]
+      have hp := sunExpPair_near hx' (ha i) hR hρ1 hxn' (han i) (t := 1) (by norm_num)
+      rw [sunExpPair_val,one_smul,one_smul] at hp
+      linarith
+    have hzn : ‖(z : Mat N)-1‖ ≤ 7*ρ := by
+      rw [hz]
+      have hp := sunExpPair_near hx' (hb i) hR hρ1 hxn' (hbn i) (t := 1) (by norm_num)
+      rw [sunExpPair_val,one_smul,one_smul] at hp
+      linarith
+    have hdiff : ‖(v : Mat N)-(z : Mat N)‖ = ‖exp (a i)-exp (b i)‖ := by
+      rw [hv,hz,← mul_sub,← hu,CStarRing.norm_coe_unitary_mul]
+    have hc := norm_log_sub_le_geometric v z hr hvn hzn
+    rw [hdiff,hv,hz] at hc
+    exact hc.trans (mul_le_mul_of_nonneg_right hInv (norm_nonneg _))
+  unfold meanIter residual
+  rw [add_sub_add_left_eq_sub,← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ?_
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i hi
+  rw [← smul_sub,norm_smul,Real.norm_of_nonneg (hw i),mul_left_comm (2:ℝ)]
+  exact mul_le_mul_of_nonneg_left (hLip i) (hw i)
+
+/-- Stability of the actual group-valued mean as the cloud varies in a
+common small chart, with no dimensional or cardinality factor. -/
+theorem sunLogMean_lipschitz {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
+    {ρ : ℝ} (hρ : 0 ≤ ρ) (hsmall : ρ ≤ 1/128) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (hwsum : ∑ i, w i = 1) (C : SUN N) (u v : ι → SUN N)
+    (hu : ∀ i, sunLogWithin ρ C (u i)) (hv : ∀ i, sunLogWithin ρ C (v i)) :
+    ‖(sunLogMean hρ hsmall w hw hwsum C u hu : Mat N) -
+        (sunLogMean hρ hsmall w hw hwsum C v hv : Mat N)‖ ≤
+      6*∑ i, w i*‖(u i : Mat N)-(v i : Mat N)‖ := by
+  classical
+  let M := sunLogMean hρ hsmall w hw hwsum C u hu
+  let V := sunLogMean hρ hsmall w hw hwsum C v hv
+  let S := ∑ i, w i*‖(u i : Mat N)-(v i : Mat N)‖
+  have hS : 0 ≤ S := Finset.sum_nonneg fun i _ => mul_nonneg (hw i) (norm_nonneg _)
+  have hM := sunLogMean_spec hρ hsmall w hw hwsum C u hu
+  have hV := sunLogMean_spec hρ hsmall w hw hwsum C v hv
+  obtain ⟨x,hxs,hxt,hxn,hxv⟩ := hM.1
+  obtain ⟨y,hys,hyt,hyn,hyv⟩ := hV.1
+  have hx : isSkewTraceless x := ⟨hxs,hxt⟩
+  have hy : isSkewTraceless y := ⟨hys,hyt⟩
+  have hau := hu
+  have hbv := hv
+  unfold sunLogWithin at hau hbv
+  choose a hAs hAt hAn hAv using hau
+  choose b hBs hBt hBn hBv using hbv
+  have hA (i : ι) : isSkewTraceless (a i) := ⟨hAs i,hAt i⟩
+  have hB (i : ι) : isSkewTraceless (b i) := ⟨hBs i,hBt i⟩
+  have hFixx : meanIter w a x = x := by
+    have hEq : sunFederbushResidual w u M = residual w a x := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [group_relative_exp hx (hA i) hxv (hAv i)]
+    have hz : sunFederbushResidual w u M = 0 := hM.2.1
+    rw [hEq] at hz
+    simp only [meanIter,hz,add_zero]
+  have hFixy : meanIter w b y = y := by
+    have hEq : sunFederbushResidual w v V = residual w b y := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [group_relative_exp hy (hB i) hyv (hBv i)]
+    have hz : sunFederbushResidual w v V = 0 := hV.2.1
+    rw [hEq] at hz
+    simp only [meanIter,hz,add_zero]
+  have hxn4 : ‖x‖ ≤ 4*ρ := hxn.trans (by linarith)
+  have hyn4 : ‖y‖ ≤ 4*ρ := hyn.trans (by linarith)
+  have hdist (i : ι) : ‖exp (a i)-exp (b i)‖ = ‖(u i : Mat N)-(v i : Mat N)‖ := by
+    rw [← hAv i, ← hBv i]
+    change ‖(sunUnitary (C⁻¹) : Mat N)*(u i : Mat N) -
+      (sunUnitary (C⁻¹) : Mat N)*(v i : Mat N)‖ = _
+    rw [← mul_sub,CStarRing.norm_coe_unitary_mul]
+  have h1 : ‖meanIter w a x - meanIter w a y‖ ≤ (1/8)*‖x-y‖ :=
+    (meanIter_norm_sub_le hρ hsmall w hw hwsum a hA hAn hx hy hxn4 hyn4).trans
+      (mul_le_mul_of_nonneg_right (show 15*ρ ≤ (1/8:ℝ) by linarith) (norm_nonneg _))
+  have h2 : ‖meanIter w a y - meanIter w b y‖ ≤ 2*S := by
+    simpa only [S,hdist] using meanIter_cloud_sub_le hρ hsmall w hw a b hA hB hAn hBn y hy hyn4
+  have hxy : ‖x-y‖ ≤ 3*S := by
+    have he : x-y = (meanIter w a x - meanIter w a y) + (meanIter w a y - meanIter w b y) := by
+      rw [hFixx,hFixy]
+      abel
+    have h := (congrArg norm he).le.trans ((norm_add_le _ _).trans (add_le_add h1 h2))
+    linarith
+  have hnd : ‖(M : Mat N)-(V : Mat N)‖ = ‖exp x-exp y‖ := by
+    rw [← hxv,← hyv]
+    change ‖(M : Mat N)-(V : Mat N)‖ =
+      ‖(sunUnitary (C⁻¹) : Mat N)*(M : Mat N)-(sunUnitary (C⁻¹) : Mat N)*(V : Mat N)‖
+    rw [← mul_sub,CStarRing.norm_coe_unitary_mul]
+  change ‖(M : Mat N)-(V : Mat N)‖ ≤ 6*S
+  rw [hnd]
+  have hInv : (1-2*ρ)⁻¹ ≤ (2:ℝ) := by
+    rw [← one_div]
+    exact (div_le_iff₀ (by linarith)).2 (by linarith)
+  calc
+    _ ≤ (1-2*ρ)⁻¹*‖x-y‖ := norm_exp_sub_exp_le_geometric (by linarith) (hxn.trans (by linarith)) (hyn.trans (by linarith))
+    _ ≤ 2*‖x-y‖ := mul_le_mul_of_nonneg_right hInv (norm_nonneg _)
+    _ ≤ 2*(3*S) := mul_le_mul_of_nonneg_left hxy (by norm_num)
+    _ = _ := by ring
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.LogMean
