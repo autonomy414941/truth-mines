@@ -61,11 +61,6 @@ private lemma box_eq (N s t : ℝ) :
     Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ]
   rfl
 
-theorem box_measurable (N s t : ℝ) : MeasurableSet (box n N s t) := by
-  rw [box_eq]
-  refine (MeasurableEquiv.measurable _) (MeasurableSet.univ_pi fun i => ?_)
-  refine Fin.cases measurableSet_Ioc (fun _ => measurableSet_Ioc) i
-
 private lemma box_prod (N s t : ℝ) (f : Fin (n+1) → ℝ → ℂ) :
     ∫ x in box n N s t, ∏ i, f i (x i) =
       (∫ y in Set.Ioc s t, f 0 y) *
@@ -177,12 +172,6 @@ private lemma field_sq (q : ι → Fin n → ℝ) (z : EuclideanSpace ℂ ι) (x
   refine sum_congr rfl fun c _ => sum_congr rfl fun d _ => ?_
   rw [map_mul]
   ring
-
-private lemma box_finite (N s t : ℝ) : volume (box n N s t) < ⊤ := by
-  have h := EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin (n+1))
-  rw [box_eq, h.measure_preimage_equiv, volume_pi, Measure.pi_pi]
-  refine ENNReal.prod_lt_top fun i _ => ?_
-  refine Fin.cases ?_ (fun i => ?_) i <;> simp [sides]
 
 theorem box_integrable (N s t : ℝ) {f : Space (n+1) → ℂ} (hf : Continuous f) :
     IntegrableOn f (box n N s t) := by

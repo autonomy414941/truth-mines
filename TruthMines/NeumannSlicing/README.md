@@ -44,14 +44,18 @@ Take `Λ = 1` and write points as `(x, y)` with `x` the first coordinate.
    exponentials with frequencies `|q| < 1` in a fine lattice. Replacing `Ω` by a box bounds
    the `x`-energy by `∫ |W'|²` (`Box`, `Cell`). The rest of the form is `-∫ W* M W`, where
    `M ≤ 1` and `∫ tr M` is `|Ω|` times the normalised sum of `1 - |q|²` (`Level`).
-2. For any path of Hermitian matrices `M ≤ 1` of size `r`, possibly indefinite, the form
-   `∫ |W'|² - W* M W` with free ends has at least `π⁻¹ ∫ tr M - r` negative directions
-   (`Riccati`, discrete version `path_index`). The proof eliminates the last node. The
-   boundary matrix follows a Riccati step, and the sum of the arctangents of its
-   eigenvalues loses at least `tr M` per unit length, apart from half turns that count
-   negative directions. The needed trace inequality is of Klein type (`Angle`).
+2. On a mesh of step `h` this form is dominated by `∑ (h⁻¹ |a_{j+1} - a_j|² - ⟨a_j, P_j a_j⟩)`
+   over `m` steps with free ends, where the `P_j` are Hermitian matrices of size `r` with
+   `P_j ≤ h` and `‖P_j‖ ≤ 2h`, possibly indefinite. Its index is at least
+   `π⁻¹ (∑ tr P_j - 15 h² r m) - r` (`Riccati`, theorem `path_index`). Both hypotheses on `P_j`
+   are proved for the sliced potential (`cellOp_upper`, `cellOp_norm`). The proof eliminates
+   the last node. The boundary matrix follows a Riccati step, and the sum of the arctangents
+   of its eigenvalues loses about `tr P_j` per step, apart from half turns that count negative
+   directions. The needed trace inequality is of Klein type (`Angle`). Only this discrete
+   estimate is formalised, not a statement for continuous matrix paths.
 3. The loss `r` does not depend on the length of the path. One long path through many
-   copies of `Ω` makes it negligible (`Copies`, `Counting`).
+   copies of `Ω` makes it negligible (`Copies`), and the error of second order in `h`
+   disappears for a fine mesh (`Counting`).
 4. The lattice sum tends to the integral of `1 - |q|²` over the unit ball of dimension
    `d-1`, which gives the constant (`Lattice`).
 
@@ -69,7 +73,7 @@ Take `Λ = 1` and write points as `(x, y)` with `x` the first coordinate.
 - P. Kröger, *Upper bounds for the Neumann eigenvalues on a bounded domain in Euclidean
   space*, J. Funct. Anal. 106 (1992), 353–357.
 - L. Blanchi, *Lower bounds for Dirichlet eigenvalues by transverse Fourier multipliers*,
-  [hexagon:2612.03994v1](https://hexagonmath.org/abs/2612.03994v1). The idea of following
+  [hexagon:2612.03994](https://hexagonmath.org/abs/2612.03994). The idea of following
   transverse Fourier coefficients along one coordinate and counting by a matrix phase comes
   from this paper, which treats Dirichlet conditions. The Neumann trial space, the bound
   `M ≤ 1`, the copies argument and the discrete proof of the index bound are different.

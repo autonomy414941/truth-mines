@@ -6,9 +6,11 @@ import TruthMines.NeumannSlicing.Copies
 
 For a path `a₀, a₁, …` in a finite dimensional complex space consider
 `∑ (h⁻¹ ‖a_{j+1} - a_j‖² - ⟨a_j, P_j a_j⟩)` over `m` steps with free endpoints.
-If every `P_j` is at most `h`, the index is at least `π⁻¹ ∑ tr P_j` minus the dimension,
-up to an error of second order in `h`. The operators may be indefinite and need not
-commute. The proof eliminates the last node. This is a Riccati step for the boundary
+Let `r` be the dimension of the space and `0 < h ≤ 1`. If every `P_j` is symmetric, satisfies
+`⟨v, P_j v⟩ ≤ h ‖v‖²` and has norm at most `2 h`, then the index is at least
+`π⁻¹ (∑ tr P_j - 15 h² r m) - r` (`path_index`). The norm bound is a separate hypothesis for
+indefinite operators and controls the second order error. The operators need not commute.
+The proof eliminates the last node. This is a Riccati step for the boundary
 operator, whose angle controls the number of negative directions gained.
 -/
 

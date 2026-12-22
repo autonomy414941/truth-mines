@@ -187,12 +187,6 @@ theorem height_le : M.height ≤ M.step := by
   rw [height_eq, div_le_iff₀ (by positivity)]
   nlinarith
 
-theorem shift_nonneg : 0 ≤ M.shift := by
-  have := M.height_le
-  have := sq_nonneg M.step
-  unfold shift
-  linarith
-
 theorem shift_le : M.shift ≤ 6 * M.step^2 := by
   have := M.step_pos
   have h : M.step - M.height ≤ 4 * M.step^2 := by
