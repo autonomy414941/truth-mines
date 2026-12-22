@@ -100,7 +100,7 @@ theorem transverse_collar_chart {n:Vec3→Vec4} {D:Set Vec3} (oD:IsOpen D)
   have j:IsUnit (jacobianMat4 (normalCollar n) (initialSlice p)).det:=by
     rw [collar_jacobian oD sn hp,det_normalJac];exact isUnit_iff_ne_zero.2 (ne_of_gt positive)
   obtain ⟨L,d⟩:=isomorphism_of_jacobian (sp.differentiableAt (by simp)) j
-  obtain ⟨e,he,zs,inc,se,si⟩:=smoothInverseOn oW ((collar_reg sn).mono (fun _ hx=>(S hx).1)) w L d
+  obtain ⟨e,he,zs,inc,se,si⟩:=TruthMines.Core.Geometry.Lorentzian.SpacelikeCollar.smoothInverseOn oW ((collar_reg sn).mono (fun _ hx=>(S hx).1)) w L d
   have target:e.target⊆O:=fun q hq=>by
     have h:= (S (inc (e.map_target hq))).2
     change normalCollar n (e.symm q)∈O at h

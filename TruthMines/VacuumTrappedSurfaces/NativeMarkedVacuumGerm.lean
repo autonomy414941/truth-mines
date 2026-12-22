@@ -66,7 +66,7 @@ manifold's own tangent and covariant-derivative objects. There is no coordinate
 Ricci, contracted-Gamma, harmonic-chart, or component-jet hypothesis. -/
 def HasNativeChartData (G:LorentzianMetric I₄ M) (c:OpenPartialHomeomorph M Vec4)
     (g k:Sym2Field3) (Ω:Set Vec3) : Prop :=
-  ∀y∈Ω,∀hz:initialSlice y∈c.target,
+  ∀y∈Ω,∀_hz:initialSlice y∈c.target,
     let x:=c.symm (initialSlice y)
     let e:=fun i:Fin 3=>AtlasChart.field c (basisVec4 i.succ)
     let n:=AtlasChart.field c (markedNormal (metricInChart4 G.toPseudoRiemannianMetric c (initialSlice y))) x
@@ -165,7 +165,7 @@ theorem native_marked_vacuum_germ (G:LorentzianMetric I₄ M) (H:LorentzianMetri
     (dG:HasNativeChartData G c g k Ω) (dH:HasNativeChartData H d g k Ω) :
     ∃F:OpenPartialHomeomorph M N,c.symm (initialSlice p)∈F.source ∧ F.source⊆c.source ∧
       F.target⊆d.source ∧ G.IsLocalIsometry H F ∧
-      ∀y∈Ω,∀cy:initialSlice y∈c.target,c.symm (initialSlice y)∈F.source→
+      ∀y∈Ω,∀_cy:initialSlice y∈c.target,c.symm (initialSlice y)∈F.source→
         initialSlice y∈d.target ∧ F (c.symm (initialSlice y))=d.symm (initialSlice y) ∧
         mfderiv I₄ I₄ F (c.symm (initialSlice y))
           (AtlasChart.field c (markedNormal (metricInChart4 G.toPseudoRiemannianMetric c (initialSlice y)))

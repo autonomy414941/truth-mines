@@ -3,7 +3,7 @@ module
 public import TruthMines.BlackHoleUniqueness.ChartPullback4
 
 public import TruthMines.VacuumTrappedSurfaces.LocalVacuumDevelopment
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import TruthMines.Core.Geometry.Lorentzian.SpacelikeCollar
 
 /-!
 # Marked geometric uniqueness through smooth wave coordinates
@@ -52,31 +52,6 @@ private theorem initial_tangent {N:Set Vec4} {Ω:Set X} {φ:Vec4→Vec4}
   simp only [map_sum,map_smul,linear,ContinuousLinearMap.id_apply]
   exact (vec4_eq_sum_basisVec4 v).symm
 
-theorem smoothInverseOn {N:Set Vec4} (oN:IsOpen N) {f:Vec4→Vec4}
-    (sf:ContDiffOn ℝ ∞ f N) {a:Vec4} (ha:a∈N) (L:Vec4≃L[ℝ]Vec4)
-    (d:HasFDerivAt f (L:Vec4→L[ℝ]Vec4) a) :
-    ∃e:OpenPartialHomeomorph Vec4 Vec4,(e:Vec4→Vec4)=f ∧ a∈e.source ∧ e.source⊆N ∧
-      ContDiffOn ℝ ∞ (e:Vec4→Vec4) e.source ∧ ContDiffOn ℝ ∞ (e.symm:Vec4→Vec4) e.target := by
-  have s:=sf.contDiffAt (oN.mem_nhds ha)
-  let e:=s.toOpenPartialHomeomorph f d (by simp)
-  have i:fderiv ℝ f a=L:=d.fderiv
-  have good : (fderiv ℝ f a).IsInvertible := ⟨L,i.symm⟩
-  have ev:∀ᶠ x in 𝓝 a,(fderiv ℝ f x).IsInvertible :=
-    (s.fderiv_right (m:=1) (by simp)).continuousAt.tendsto.eventually good.eventually_nhds
-  obtain ⟨V,sub,ov,aV⟩:=mem_nhds_iff.mp (inter_mem (oN.mem_nhds ha) ev)
-  let E:=e.restrOpen V ov
-  have ae:a∈E.source:=⟨s.mem_toOpenPartialHomeomorph_source d (by simp),aV⟩
-  have Esub:E.source⊆N:=fun x h=>(sub h.2).1
-  have Ereg:ContDiffOn ℝ ∞ (E:Vec4→Vec4) E.source:=sf.mono Esub
-  refine ⟨E,rfl,ae,Esub,Ereg,?_⟩
-  intro q hq
-  have hy:E.symm q∈E.source := E.map_target hq
-  have sy:=Ereg.contDiffAt (E.open_source.mem_nhds hy)
-  obtain ⟨P,hP⟩:=(sub hy.2).2
-  have dy:HasFDerivAt E (P:Vec4→L[ℝ]Vec4) (E.symm q) := by
-    rw [hP]; exact (sy.differentiableAt (by simp)).hasFDerivAt
-  exact (E.contDiffAt_symm hq dy sy).contDiffWithinAt
-
 /-- Smooth wave coordinates fixing the initial slice to first order. The
 coordinates are genuine local diffeomorphisms and solve four metric waves. -/
 theorem harmonic_coordinates {h:Sym2Field4} {O:Set Vec4} (o:IsOpen O)
@@ -100,7 +75,7 @@ theorem harmonic_coordinates {h:Sym2Field4} {O:Set Vec4} (o:IsOpen O)
   have d:HasFDerivAt φ ((ContinuousLinearEquiv.refl ℝ Vec4):Vec4→L[ℝ]Vec4) (initialSlice p) := by
     rw [show ((ContinuousLinearEquiv.refl ℝ Vec4):Vec4→L[ℝ]Vec4)=fderiv ℝ φ (initialSlice p) from (der p hp pN).symm]
     exact ((sol.2.1.contDiffAt (sol.1.mem_nhds pN)).differentiableAt (by simp)).hasFDerivAt
-  obtain ⟨e,he,hpE,sub,se,si⟩:=smoothInverseOn sol.1 sol.2.1 pN _ d
+  obtain ⟨e,he,hpE,sub,se,si⟩:=TruthMines.Core.Geometry.Lorentzian.SpacelikeCollar.smoothInverseOn sol.1 sol.2.1 pN _ d
   exact ⟨e,hpE,fun z hz=>(sol.2.2.1 z (sub hz)).1,se,si,fun z hz=>by rw [he];exact (sol.2.2.1 z (sub hz)).2,
     fun y hy heN=>by rw [he];exact ⟨(sol.2.2.2 y hy (sub heN)).1,der y hy (sub heN)⟩⟩
 end
