@@ -3,13 +3,15 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerScaleLimit
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.BoundedOrbit
 public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Intrinsic scalar Osterwalder--Schrader time semigroup
 
 From scalar Schwinger data, advance actual positive-time test polynomials.
-Translation covariance yields symmetry; clustering bounds every forward orbit.
-The existing bounded-orbit theorem yields contractivity on the semidefinite
+Translation covariance yields symmetry. Tempered polynomial bounds make every
+damped orbit bounded, giving contractivity by the existing bounded-orbit theorem
+on the semidefinite
 form domain, and the same radical completion gives the self-adjoint,
 positive, strongly continuous semigroup. No limiting classical probability
 measure or a pre-existing physical time action is assumed.
@@ -32,7 +34,7 @@ theorem timeFlip_add_timeVector (x : Euclidean4) (t : ℝ) :
   · simp [timeFlip_apply, timeVector, EuclideanSpace.single, hj, sub_eq_add_neg]
 
 theorem schwingerKernel_advance_symmetric {L : Type*} (F : Family L)
-    (h : ScalarOsterwalderSchrader F) (t : ℝ≥0) (p q : PositiveWord L) :
+    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L) :
     schwingerKernel F (advanceWord t p) q = schwingerKernel F p (advanceWord t q) := by
   have hTest :
       reflectedTestPair timeFlip (translationTest p.degree (-timeVector t) p.test) q.test =
@@ -74,7 +76,7 @@ theorem advanceWord_add {L : Type*} (s t : ℝ≥0) (p : PositiveWord L) :
   rw [translationTest_add, timeVector_add, neg_add]
 
 theorem schwingerPair_advance_symmetric {L : Type*} (F : Family L)
-    (h : ScalarOsterwalderSchrader F) (t : ℝ≥0) (p q : TestPolynomial L) :
+    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : TestPolynomial L) :
     schwingerPair F (advancePolynomial t p) q = schwingerPair F p (advancePolynomial t q) := by
   have hRw (x : PositiveWord L) :
       realizePolynomial (schwingerKernel F x) (advancePolynomial t q) =
@@ -95,41 +97,88 @@ theorem schwingerPair_advance_symmetric {L : Type*} (F : Family L)
 theorem timeVector_norm (t : ℝ) : ‖timeVector t‖ = |t| := by
   simp [timeVector, EuclideanSpace.single, PiLp.norm_single, Real.norm_eq_abs]
 
-private theorem time_ray_escapes {t : ℝ≥0} (ht : 0 < t) :
-    Tendsto (fun n : ℕ => -timeVector ((n • t : ℝ≥0) : ℝ)) atTop
-      (Filter.comap (fun a : Euclidean4 => ‖a‖) atTop) := by
-  apply tendsto_comap_iff.mpr
-  change Tendsto (fun n : ℕ => ‖-timeVector ((n • t : ℝ≥0) : ℝ)‖) atTop atTop
-  simp only [norm_neg, timeVector_norm, abs_of_nonneg (NNReal.coe_nonneg _)]
-  have ht' : 0 < (t : ℝ) := ht
-  refine tendsto_atTop.2 fun b => ?_
-  filter_upwards [(tendsto_atTop.1 (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop))
-    (b / (t : ℝ))] with n hn
-  simpa [nsmul_eq_mul] using (div_le_iff₀ ht').mp hn
+private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
+    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L) :
+    ∃ C : ℝ, ∃ k : ℕ, 0 ≤ C ∧
+      ∀ n : ℕ, ‖schwingerKernel F p (advanceWord (n • t) q)‖ ≤ C * (1 + (n : ℝ)) ^ k := by
+  let d := p.degree + q.degree
+  let f := reflectedTestPair timeFlip p.test q.test
+  obtain ⟨k, C, hC, hB⟩ := h.order_bound d (Fin.append p.labels q.labels)
+  refine ⟨C * ((1 + (d : ℝ)) ^ k * (1 + (t : ℝ)) ^ k) * osGrowthNorm k f,
+    k, ?_, fun n => ?_⟩
+  · exact mul_nonneg (mul_nonneg hC (by positivity)) (osGrowthNorm_nonneg _ _)
+  let u := timeVector ((n • t : ℝ≥0) : ℝ)
+  let a : Fin d → Euclidean4 := Fin.append (0 : Fin p.degree → Euclidean4)
+    (fun _ : Fin q.degree => u)
+  have ht : reflectedTestPair timeFlip p.test (translationTest q.degree (-u) q.test) =
+      f.compSubConstCLM ℂ a := by
+    ext z
+    rw [reflectedTestPair_apply]
+    change star (p.test (fun i => timeFlip (z (Fin.castAdd q.degree i)))) *
+      translationTest q.degree (-u) q.test (fun j => z (Fin.natAdd p.degree j)) = f (z - a)
+    rw [translationTest_apply]
+    dsimp only [f]
+    rw [reflectedTestPair_apply]
+    have e₁ : (fun i => timeFlip ((z - a) (Fin.castAdd q.degree i))) =
+        (fun i => timeFlip (z (Fin.castAdd q.degree i))) := by
+      funext i
+      apply congrArg timeFlip
+      change z (Fin.castAdd q.degree i) - a (Fin.castAdd q.degree i) = _
+      simp [a, Fin.append_left]
+    have e₂ : (fun j => (z-a) (Fin.natAdd p.degree j)) =
+        (fun j => z (Fin.natAdd p.degree j) + -u) := by
+      funext j
+      change z (Fin.natAdd p.degree j) - a (Fin.natAdd p.degree j) = _
+      simp [a, Fin.append_right, sub_eq_add_neg]
+    rw [e₁, e₂]
+  have hu : ‖u‖ = (n : ℝ) * (t : ℝ) := by
+    rw [show ‖u‖ = ‖timeVector ((n • t : ℝ≥0) : ℝ)‖ from rfl, timeVector_norm,
+      abs_of_nonneg (NNReal.coe_nonneg _)]
+    simp [nsmul_eq_mul]
+  have ha : ‖a‖ ≤ (n : ℝ) * (t : ℝ) := by
+    rw [pi_norm_le_iff_of_nonneg (by positivity)]
+    apply Fin.addCases
+    · intro j
+      simpa only [a, Fin.append_left, Pi.zero_apply, norm_zero] using
+        (show 0 ≤ (n : ℝ) * (t : ℝ) by positivity)
+    · intro j
+      simpa only [a, Fin.append_right, hu] using (show (n : ℝ) * (t : ℝ) ≤ _ from le_rfl)
+  have hpow : (1 + ‖a‖) ^ k ≤ ((1 + (t : ℝ)) * (1 + (n : ℝ))) ^ k := by
+    apply pow_le_pow_left₀ (by positivity) _ _
+    nlinarith [ha, NNReal.coe_nonneg t, (Nat.cast_nonneg n : 0 ≤ (n : ℝ))]
+  calc
+    _ = ‖F d (Fin.append p.labels q.labels) (f.compSubConstCLM ℂ a)‖ := by
+      change ‖F d (Fin.append p.labels q.labels)
+        (reflectedTestPair timeFlip p.test (translationTest q.degree (-u) q.test))‖ = _
+      exact congrArg (fun g : Test d => ‖F d (Fin.append p.labels q.labels) g‖) ht
+    _ ≤ C * osGrowthNorm k (f.compSubConstCLM ℂ a) := hB _
+    _ ≤ C * (((1 + (d : ℝ)) ^ k * (1 + ‖a‖) ^ k) * osGrowthNorm k f) :=
+      mul_le_mul_of_nonneg_left (osGrowthNorm_translate_le k f a) hC
+    _ ≤ C * (((1 + (d : ℝ)) ^ k * ((1 + (t : ℝ)) * (1 + (n : ℝ))) ^ k) * osGrowthNorm k f) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hpow (by positivity)) (osGrowthNorm_nonneg _ _)) hC
+    _ = _ := by rw [mul_pow]; ring
 
-private noncomputable def starReflectedTest {L : Type*} (p : PositiveWord L) : Test p.degree :=
-  (rotateTest p.degree timeFlip p.test).postcompCLM Complex.conjCLE.toContinuousLinearMap
-
-private noncomputable def wordClusterTarget {L : Type*} (F : Family L) (p q : PositiveWord L) : ℂ :=
-  F p.degree p.labels (starReflectedTest p) * F q.degree q.labels q.test
-
-private theorem word_advance_kernel_tendsto {L : Type*} (F : Family L) (h : ScalarOsterwalderSchrader F)
-    {t : ℝ≥0} (ht : 0 < t) (p q : PositiveWord L) :
-    Tendsto (fun n : ℕ => schwingerKernel F p (advanceWord (n • t) q)) atTop
-      (𝓝 (wordClusterTarget F p q)) := by
-  have hc := (h.clustering p.labels q.labels (starReflectedTest p) q.test).comp
-    (time_ray_escapes ht)
-  have hh := hc.add (tendsto_const_nhds (x := wordClusterTarget F p q))
-  have he (n : ℕ) :
-      separatedMoment F p.labels q.labels (starReflectedTest p) q.test
-          (-timeVector ((n • t : ℝ≥0) : ℝ)) + wordClusterTarget F p q =
-        schwingerKernel F p (advanceWord (n • t) q) := by
-    simp only [separatedMoment, wordClusterTarget, sub_add_cancel]
-    rfl
-  change Tendsto (fun n : ℕ =>
-      separatedMoment F p.labels q.labels (starReflectedTest p) q.test
-        (-timeVector ((n • t : ℝ≥0) : ℝ)) + wordClusterTarget F p q) atTop _ at hh
-  simpa only [he, zero_add] using hh
+private theorem damped_word_tendsto {L : Type*} {F : Family L}
+    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L)
+    {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
+    Tendsto (fun n : ℕ => (↑(r ^ n) : ℂ) * schwingerKernel F p (advanceWord (n • t) q))
+      atTop (𝓝 0) := by
+  obtain ⟨C, k, hC, hbound⟩ := word_advance_polynomial_bound h t p q
+  have hlim : Tendsto (fun n : ℕ => (C * 2 ^ k) * ((n : ℝ) ^ k * r ^ n)) atTop (𝓝 0) := by
+    simpa only [mul_zero] using (tendsto_pow_const_mul_const_pow_of_lt_one k hr hr₁).const_mul (C * 2 ^ k)
+  rw [Metric.tendsto_nhds] at hlim ⊢
+  intro ε hε
+  filter_upwards [eventually_ge_atTop (1 : ℕ), hlim ε hε] with n hn hl
+  have hn' : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  rw [dist_eq_norm, sub_zero, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hr _)]
+  rw [Real.dist_eq, sub_zero] at hl
+  calc
+    _ ≤ r ^ n * (C * (1 + (n : ℝ)) ^ k) := mul_le_mul_of_nonneg_left (hbound n) (pow_nonneg hr _)
+    _ ≤ r ^ n * (C * (2 * (n : ℝ)) ^ k) := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) k) hC) (pow_nonneg hr _)
+    _ = (C * 2 ^ k) * ((n : ℝ) ^ k * r ^ n) := by rw [mul_pow]; ring
+    _ < ε := (le_abs_self _).trans_lt hl
 
 theorem schwingerPair_advance_sum {L : Type*} (F : Family L)
     (t : ℝ≥0) (p q : TestPolynomial L) :
@@ -150,13 +199,26 @@ theorem schwingerPair_advance_sum {L : Type*} (F : Family L)
   intro y hy
   ring
 
-theorem polynomial_advance_pair_tendsto {L : Type*} (F : Family L) (h : ScalarOsterwalderSchrader F)
-    {t : ℝ≥0} (ht : 0 < t) (p q : TestPolynomial L) :
-    ∃ z, Tendsto (fun n : ℕ => schwingerPair F p (advancePolynomial (n • t) q)) atTop (𝓝 z) := by
-  refine ⟨p.sum (fun x a => q.sum (fun y b => star a * b * wordClusterTarget F x y)), ?_⟩
-  simp only [schwingerPair_advance_sum, Finsupp.sum]
-  exact tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ =>
-    tendsto_const_nhds.mul (word_advance_kernel_tendsto F h ht x y)
+private theorem damped_polynomial_pair_tendsto {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
+    (t : ℝ≥0) (p q : TestPolynomial L) {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
+    Tendsto (fun n : ℕ => (↑(r ^ n) : ℂ) * schwingerPair F p (advancePolynomial (n • t) q))
+      atTop (𝓝 0) := by
+  have hc : Tendsto (fun n : ℕ =>
+      ∑ x ∈ p.support, ∑ y ∈ q.support,
+        star (p x) * q y * ((↑(r ^ n) : ℂ) * schwingerKernel F x (advanceWord (n • t) y)))
+      atTop (𝓝 (∑ x ∈ p.support, ∑ _y ∈ q.support, (0 : ℂ))) :=
+    tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ => by
+      simpa only [mul_zero] using
+        (damped_word_tendsto h t x y hr hr₁).const_mul (star (p x) * q y)
+  rw [Finset.sum_const_zero, Finset.sum_const_zero] at hc
+  apply hc.congr'
+  refine Eventually.of_forall fun n => ?_
+  simp only [schwingerPair_advance_sum, Finsupp.sum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  apply Finset.sum_congr rfl
+  intro y _
+  ring
 
 theorem timeVector_zero : timeVector 0 = 0 := by
   ext j
@@ -196,70 +258,104 @@ theorem iterate_advancePolynomial {L : Type*} (t : ℝ≥0) (p : TestPolynomial 
 
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
-noncomputable def intrinsicShift {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+noncomputable def intrinsicShift {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) : FormDomain (schwingerForm F h.reflected) →ₗ[ℂ] FormDomain (schwingerForm F h.reflected) :=
   advancePolynomial t
 
-theorem intrinsicShift_contracts {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+theorem intrinsicShift_contracts {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) (x : FormDomain (schwingerForm F h.reflected)) :
     ‖intrinsicShift h t x‖ ≤ ‖x‖ := by
-  by_cases ht : t = 0
-  · subst t
-    have h0 : intrinsicShift h 0 x = x := advancePolynomial_zero x
-    rw [h0]
-  have ht : 0 < t := pos_of_ne_zero ht
   let T := intrinsicShift h t
   let p : TestPolynomial L := x
-  have hSym : T.IsSymmetric :=
-    fun u v => schwingerPair_advance_symmetric F h t u v
+  have hSym : T.IsSymmetric := fun u v => schwingerPair_advance_symmetric F h t u v
   change ‖T x‖ ≤ ‖x‖
-  apply norm_apply_le_of_symmetric_bounded_orbit T hSym x
-  obtain ⟨c, hc⟩ := polynomial_advance_pair_tendsto F h (add_pos ht ht) p p
-  let b (n : ℕ) := ‖schwingerPair F p (advancePolynomial (n • (t + t)) p)‖
-  have hb : Tendsto b atTop (𝓝 ‖c‖) := hc.norm
-  have hEv : ∀ᶠ n : ℕ in atTop, b n < ‖c‖ + 1 := hb.eventually (Iio_mem_nhds (by linarith))
+  apply le_of_not_gt
+  intro hx
+  have hTx : 0 < ‖T x‖ := (norm_nonneg x).trans_lt hx
+  let r : ℝ := (1 + ‖x‖ / ‖T x‖) / 2
+  have rr : r * ‖T x‖ = (‖T x‖ + ‖x‖) / 2 := by
+    dsimp [r]
+    field_simp
+  have hr : 0 ≤ r := by dsimp [r]; positivity
+  have hr₁ : r < 1 := by
+    have hd : ‖x‖ / ‖T x‖ < 1 := (div_lt_one hTx).2 hx
+    dsimp [r]
+    linarith
+  let R := (r : ℂ) • T
+  have hR : R.IsSymmetric := by
+    intro u v
+    change inner ℂ ((r : ℂ) • T u) v = inner ℂ u ((r : ℂ) • T v)
+    rw [inner_smul_left, inner_smul_right, hSym u v]
+    simp
+  have hIter (n : ℕ) : R^[n] x = (r : ℂ) ^ n • T^[n] x := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply', pow_succ']
+      change (r : ℂ) • T ((r : ℂ) ^ n • T^[n] x) = _
+      rw [map_smul, mul_smul]
+  let b (n : ℕ) := ‖(↑((r ^ 2) ^ n) : ℂ) *
+    schwingerPair F p (advancePolynomial (n • (t + t)) p)‖
+  have hbn : Tendsto b atTop (𝓝 0) := by
+    have hc := (damped_polynomial_pair_tendsto h (t+t) p p (sq_nonneg r)
+      ((sq_lt_one_iff_abs_lt_one r).2 (by simpa [abs_of_nonneg hr] using hr₁))).norm
+    simpa only [b, norm_zero] using hc
+  have hEv : ∀ᶠ n : ℕ in atTop, b n < 1 := hbn.eventually (Iio_mem_nhds zero_lt_one)
   obtain ⟨M, hM⟩ := eventually_atTop.1 hEv
-  let C := (‖c‖ + 1) + ∑ n ∈ Finset.range M, b n
-  have hbNonneg (j : ℕ) : 0 ≤ b j := norm_nonneg _
-  have hcNonneg : 0 ≤ ‖c‖ + 1 := add_nonneg (norm_nonneg _) zero_le_one
-  have hSumNonneg : 0 ≤ ∑ n ∈ Finset.range M, b n := Finset.sum_nonneg fun j _ => hbNonneg j
+  let C := 1 + ∑ n ∈ Finset.range M, b n
   have hbC (n : ℕ) : b n ≤ C := by
     by_cases hn : n < M
-    · have hsum : b n ≤ ∑ j ∈ Finset.range M, b j :=
-        Finset.single_le_sum (fun j _ => hbNonneg j) (Finset.mem_range.mpr hn)
-      exact hsum.trans (le_add_of_nonneg_left hcNonneg)
-    · exact (hM n (le_of_not_gt hn)).le.trans (le_add_of_nonneg_right hSumNonneg)
-  refine ⟨Real.sqrt C, fun n => ?_⟩
-  have hsq : ‖T^[n] x‖ ^ 2 = (schwingerPair F p (advancePolynomial (n • (t + t)) p)).re := by
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]
-    change (schwingerPair F ((advancePolynomial t)^[n] p) ((advancePolynomial t)^[n] p)).re = _
-    rw [iterate_advancePolynomial, schwingerPair_advance_symmetric F h,
-      advancePolynomial_add, ← nsmul_add]
-  calc
-    _ = Real.sqrt (‖T^[n] x‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
-    _ ≤ _ := Real.sqrt_le_sqrt ((le_of_eq hsq).trans ((Complex.re_le_norm _).trans (hbC n)))
+    · have hn' : b n ≤ ∑ j ∈ Finset.range M, b j :=
+        Finset.single_le_sum (fun j _ => (show 0 ≤ b j from norm_nonneg _)) (Finset.mem_range.mpr hn)
+      exact hn'.trans (le_add_of_nonneg_left zero_le_one)
+    · exact (hM n (le_of_not_gt hn)).le.trans
+        (le_add_of_nonneg_right (Finset.sum_nonneg fun j _ => norm_nonneg _))
+  have hB : ∃ B : ℝ, ∀ n : ℕ, ‖R^[n] x‖ ≤ B := by
+    refine ⟨Real.sqrt C, fun n => ?_⟩
+    have hsq : ‖T^[n] x‖ ^ 2 = (schwingerPair F p (advancePolynomial (n • (t + t)) p)).re := by
+      rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]
+      change (schwingerPair F ((advancePolynomial t)^[n] p)
+        ((advancePolynomial t)^[n] p)).re = _
+      rw [iterate_advancePolynomial, schwingerPair_advance_symmetric F h,
+        advancePolynomial_add, ← nsmul_add]
+    have hsq' : ‖R^[n] x‖ ^ 2 ≤ b n := by
+      rw [hIter, norm_smul, mul_pow, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr,
+        ← pow_mul, Nat.mul_comm n 2, pow_mul, hsq]
+      simpa only [b, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (pow_nonneg (sq_nonneg r) _)] using
+        mul_le_mul_of_nonneg_left (Complex.re_le_norm
+          (schwingerPair F p (advancePolynomial (n • (t+t)) p))) (pow_nonneg (sq_nonneg r) n)
+    calc
+      _ = Real.sqrt (‖R^[n] x‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
+      _ ≤ _ := Real.sqrt_le_sqrt (hsq'.trans (hbC n))
+  have hbound := norm_apply_le_of_symmetric_bounded_orbit R hR x hB
+  have hbound' : r * ‖T x‖ ≤ ‖x‖ := by
+    simpa only [R, LinearMap.smul_apply, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr]
+      using hbound
+  linarith [rr]
+
 
 open UniformSpace
 
-noncomputable def intrinsicRestriction {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+noncomputable def intrinsicRestriction {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) : FormDomain (schwingerForm F h.reflected) →L[ℂ] FormDomain (schwingerForm F h.reflected) :=
   (intrinsicShift h t).mkContinuous 1 fun x => by
     rw [one_mul]
     exact intrinsicShift_contracts h t x
 
-noncomputable def intrinsicT {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+noncomputable def intrinsicT {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) : FormDomain.PhysicalHilbert (schwingerForm F h.reflected) →L[ℂ]
       FormDomain.PhysicalHilbert (schwingerForm F h.reflected) :=
   (intrinsicRestriction h t).completion
 
-theorem intrinsicT_q {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+theorem intrinsicT_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) (p : TestPolynomial L) :
     intrinsicT h t (FormDomain.quantize (schwingerForm F h.reflected) p) =
       FormDomain.quantize (schwingerForm F h.reflected) (advancePolynomial t p) :=
   ContinuousLinearMap.completion_apply_coe (intrinsicRestriction h t)
     (show FormDomain (schwingerForm F h.reflected) from p)
 
-theorem intrinsicT_zero {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F) :
+theorem intrinsicT_zero {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
     intrinsicT h 0 = 1 := by
   ext v
   induction v using Completion.induction_on with
@@ -270,7 +366,7 @@ theorem intrinsicT_zero {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrade
     rw [intrinsicT_q, advancePolynomial_zero]
     rfl
 
-theorem intrinsicT_add {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F) (s t : ℝ≥0) :
+theorem intrinsicT_add {L : Type*} {F : Family L} (h : ScalarOSTimeData F) (s t : ℝ≥0) :
     intrinsicT h (s + t) = intrinsicT h s * intrinsicT h t := by
   ext v
   induction v using Completion.induction_on with
@@ -283,7 +379,7 @@ theorem intrinsicT_add {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader
     simp only [intrinsicT_q, advancePolynomial_add]
 
 theorem intrinsicT_isSelfAdjoint {L : Type*} {F : Family L}
-    (h : ScalarOsterwalderSchrader F) (t : ℝ≥0) : IsSelfAdjoint (intrinsicT h t) := by
+    (h : ScalarOSTimeData F) (t : ℝ≥0) : IsSelfAdjoint (intrinsicT h t) := by
   apply ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
   intro v w
   induction v, w using Completion.induction_on₂ with
@@ -299,7 +395,7 @@ theorem intrinsicT_isSelfAdjoint {L : Type*} {F : Family L}
     exact schwingerPair_advance_symmetric F h t p q
 
 theorem intrinsicT_norm {L : Type*} {F : Family L}
-    (h : ScalarOsterwalderSchrader F) (t : ℝ≥0) : ‖intrinsicT h t‖ ≤ 1 := by
+    (h : ScalarOSTimeData F) (t : ℝ≥0) : ‖intrinsicT h t‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound (intrinsicT h t) zero_le_one
   intro x
   rw [one_mul]
@@ -319,7 +415,7 @@ open Filter ContinuousLinearMap TruthMines.Core.OperatorTheory.OsterwalderSchrad
 open scoped NNReal Topology SchwartzMap
 
 theorem intrinsicT_isPositive {L : Type*} {F : Family L}
-    (h : ScalarOsterwalderSchrader F) (t : ℝ≥0) : (intrinsicT h t).IsPositive := by
+    (h : ScalarOSTimeData F) (t : ℝ≥0) : (intrinsicT h t).IsPositive := by
   let s : ℝ≥0 := t / 2
   have hs : s + s = t := add_halves _
   refine ⟨(intrinsicT_isSelfAdjoint h t).isSymmetric, fun x => ?_⟩
@@ -393,7 +489,7 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 open Filter TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped NNReal Topology
 
-theorem intrinsicT_cross_q {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+theorem intrinsicT_cross_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (s t : ℝ≥0) (p : TestPolynomial L) :
     let Q := FormDomain.quantize (schwingerForm F h.reflected) p
     inner ℂ (intrinsicT h s Q) (intrinsicT h t Q) =
@@ -411,7 +507,7 @@ theorem intrinsicT_cross_q {L : Type*} {F : Family L} (h : ScalarOsterwalderSchr
   rw [intrinsicT_q, FormDomain.inner_quantize]
   rfl
 
-theorem intrinsicT_dist_sq_q {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+theorem intrinsicT_dist_sq_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (s t : ℝ≥0) (p : TestPolynomial L) :
     let Q := FormDomain.quantize (schwingerForm F h.reflected) p
     let v (r : ℝ≥0) := schwingerPair F p (advancePolynomial r p)
@@ -426,7 +522,7 @@ theorem intrinsicT_dist_sq_q {L : Type*} {F : Family L} (h : ScalarOsterwalderSc
   congr 1
   ring
 
-theorem intrinsicT_q_continuous {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+theorem intrinsicT_q_continuous {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (p : TestPolynomial L) :
     Continuous (fun t : ℝ≥0 => intrinsicT h t (FormDomain.quantize (schwingerForm F h.reflected) p)) := by
   let Q := FormDomain.quantize (schwingerForm F h.reflected) p
@@ -456,14 +552,14 @@ theorem intrinsicT_q_continuous {L : Type*} {F : Family L} (h : ScalarOsterwalde
   filter_upwards [hd ε hε] with t ht
   simpa only [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg] using ht
 
-private theorem intrinsicT_dist_le {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+private theorem intrinsicT_dist_le {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) (x y : FormDomain.PhysicalHilbert (schwingerForm F h.reflected)) :
     dist (intrinsicT h t x) (intrinsicT h t y) ≤ dist x y := by
   rw [dist_eq_norm, dist_eq_norm, ← map_sub]
   exact ((intrinsicT h t).le_opNorm (x-y)).trans
     (mul_le_of_le_one_left (norm_nonneg _) (intrinsicT_norm h t))
 
-theorem intrinsicT_continuous {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+theorem intrinsicT_continuous {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (x : FormDomain.PhysicalHilbert (schwingerForm F h.reflected)) :
     Continuous (fun t : ℝ≥0 => intrinsicT h t x) := by
   apply Metric.continuous_iff.mpr
@@ -483,15 +579,6 @@ theorem intrinsicT_continuous {L : Type*} {F : Family L} (h : ScalarOsterwalderS
   rw [dist_comm Q x] at h2
   linarith
 
-theorem intrinsic_time_semigroup_quantization {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F) :
-    intrinsicT h 0 = 1 ∧
-    (∀ s t, intrinsicT h (s+t) = intrinsicT h s * intrinsicT h t) ∧
-    (∀ t, (intrinsicT h t).IsPositive ∧ IsSelfAdjoint (intrinsicT h t) ∧ ‖intrinsicT h t‖ ≤ 1) ∧
-    (∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h t x)) :=
-  ⟨intrinsicT_zero h, intrinsicT_add h,
-    fun t => ⟨intrinsicT_isPositive h t, intrinsicT_isSelfAdjoint h t, intrinsicT_norm h t⟩,
-    intrinsicT_continuous h⟩
-
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
@@ -500,16 +587,16 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped NNReal
 
 /-- The physical class of the degree-zero unit test. -/
-noncomputable def intrinsicVacuum {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F) :
+noncomputable def intrinsicVacuum {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
     FormDomain.PhysicalHilbert (schwingerForm F h.reflected) :=
   FormDomain.quantize (schwingerForm F h.reflected) (Finsupp.single (vacuumWord L) 1)
 
-theorem intrinsicT_vacuum {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+theorem intrinsicT_vacuum {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) : intrinsicT h t (intrinsicVacuum h) = intrinsicVacuum h := by
   simp only [intrinsicVacuum, intrinsicT_q, advancePolynomial, realizePolynomial_single,
     one_smul, advanceWord_vacuum]
 
-theorem intrinsicVacuum_norm {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F) :
+theorem intrinsicVacuum_norm {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
     ‖intrinsicVacuum h‖ = 1 := by
   have hi : inner ℂ (intrinsicVacuum h) (intrinsicVacuum h) = 1 := by
     rw [intrinsicVacuum, FormDomain.inner_quantize]
@@ -520,5 +607,19 @@ theorem intrinsicVacuum_norm {L : Type*} {F : Family L} (h : ScalarOsterwalderSc
   change (inner ℂ (intrinsicVacuum h) (intrinsicVacuum h)).re = ‖intrinsicVacuum h‖ ^ 2 at hn
   rw [hi, Complex.one_re] at hn
   nlinarith [norm_nonneg (intrinsicVacuum h)]
+
+/-- OS I, §4.1: the normalized intrinsic Schwinger completion carries
+a strongly continuous semigroup of positive self-adjoint contractions.
+Spatial E4 is not needed in this theorem. -/
+theorem intrinsic_time_semigroup_quantization {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
+    intrinsicT h 0 = 1 ∧
+    (∀ s t, intrinsicT h (s+t) = intrinsicT h s * intrinsicT h t) ∧
+    (∀ t, (intrinsicT h t).IsPositive ∧ IsSelfAdjoint (intrinsicT h t) ∧ ‖intrinsicT h t‖ ≤ 1) ∧
+    (∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h t x)) ∧
+    ‖intrinsicVacuum h‖ = 1 ∧
+    (∀ t, intrinsicT h t (intrinsicVacuum h) = intrinsicVacuum h) :=
+  ⟨intrinsicT_zero h, intrinsicT_add h,
+    fun t => ⟨intrinsicT_isPositive h t, intrinsicT_isSelfAdjoint h t, intrinsicT_norm h t⟩,
+    intrinsicT_continuous h, intrinsicVacuum_norm h, intrinsicT_vacuum h⟩
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger

@@ -222,7 +222,8 @@ theorem combineTests_apply {m n : ℕ} (f : Test m) (g : Test n)
       f (fun i => x (Fin.castAdd n i)) * g (fun j => x (Fin.natAdd m j)) := by
   simp only [combineTests, SchwartzMap.compCLMOfContinuousLinearEquiv_apply]
   let y := splitArguments m n x
-  change f y.1 * g y.2 = _
+  change outerTest f g (y.1, y.2) = _
+  rw [outerTest_apply]
   have h₁ : y.1 = fun i => x (Fin.castAdd n i) := by
     funext i
     simp [y, splitArguments, ContinuousLinearEquiv.piCongrLeft,

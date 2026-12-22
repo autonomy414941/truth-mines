@@ -32,33 +32,6 @@ theorem vacuum_normalization_passes (h : PointwiseScaleConvergence S l F)
   fun w f => tendsto_nhds_unique (eval_limit h 0 w f)
     (tendsto_const_nhds.congr' ((h0 w f).mono fun _ hi => hi.symm))
 
-/-- The actual separated, connected pair of whole smeared Schwinger blocks. -/
-noncomputable def separatedMoment (S : Family L)
-    {n k : ℕ} (v : Fin n → L) (w : Fin k → L) (f : Test n) (g : Test k)
-    (a : Euclidean4) : ℂ :=
-  S (n + k) (Fin.append v w) (combineTests f (translationTest k a g)) - S n v f * S k w g
-
-/-- All-order clustering passes with a common vanishing envelope for each
-pair of tests. No exponential envelope for arbitrary Schwartz tails is
-required, and no temporal-only estimate is silently used for spacetime clustering. -/
-theorem clustering_passes (h : PointwiseScaleConvergence S l F)
-    {n k : ℕ} (v : Fin n → L) (w : Fin k → L) (f : Test n) (g : Test k)
-    (bound : Euclidean4 → ℝ)
-    (hbound₀ : Tendsto bound (Filter.comap (fun a : Euclidean4 => ‖a‖) atTop) (𝓝 0))
-    (hbd : ∀ a : Euclidean4, ∀ᶠ i in l, ‖separatedMoment (S i) v w f g a‖ ≤ bound a) :
-    Tendsto (separatedMoment F v w f g) (Filter.comap (fun a : Euclidean4 => ‖a‖) atTop) (𝓝 0) := by
-  have hFinal (a : Euclidean4) : ‖separatedMoment F v w f g a‖ ≤ bound a := by
-    have hh : Tendsto (fun i => separatedMoment (S i) v w f g a) l
-        (𝓝 (separatedMoment F v w f g a)) :=
-      (eval_limit h (n + k) (Fin.append v w) (combineTests f (translationTest k a g))).sub
-        ((eval_limit h n v f).mul (eval_limit h k w g))
-    exact le_of_tendsto_of_tendsto ((continuous_norm.tendsto _).comp hh) tendsto_const_nhds (hbd a)
-  rw [Metric.tendsto_nhds]
-  intro ε heps
-  filter_upwards [(Metric.tendsto_nhds.mp hbound₀) ε heps] with a hε
-  rw [Real.dist_eq, sub_zero] at hε
-  rw [dist_eq_norm, sub_zero]
-  exact (hFinal a).trans_lt ((le_abs_self _).trans_lt hε)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -159,7 +132,79 @@ theorem osGrowthNorm_ge_weightedDerivative {n j k : ℕ} (f : Test n)
       (fun i => coordinateAxis (w i))‖ ≤ osGrowthNorm k f :=
   le_csSup (osGrowthValues_bdd k f) ⟨j, hj, x, w, rfl⟩
 
-theorem exact_os75_growth_passes {I L : Type*} {l : Filter I} [l.NeBot]
+private theorem max_one_norm_pow_le_osWeight {n : ℕ} (k : ℕ) (x : Fin n → Euclidean4) :
+    (max 1 ‖x‖) ^ k ≤ osWeight k x := by
+  let u := 1 + ∑ j : Fin n, ‖x j‖ ^ 2
+  have hu : 0 ≤ u := by dsimp [u]; positivity
+  have h₁ : 1 ≤ Real.sqrt u := by
+    apply le_of_sq_le_sq _ (Real.sqrt_nonneg _)
+    rw [Real.sq_sqrt hu]
+    have hp : 0 ≤ ∑ j : Fin n, ‖x j‖ ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+    dsimp only [u]
+    nlinarith
+  have h₂ : ‖x‖ ≤ Real.sqrt u := by
+    rw [pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)]
+    intro j
+    apply le_of_sq_le_sq _ (Real.sqrt_nonneg _)
+    rw [Real.sq_sqrt hu]
+    have hj : ‖x j‖ ^ 2 ≤ ∑ k : Fin n, ‖x k‖ ^ 2 :=
+      Finset.single_le_sum (fun k _ => sq_nonneg ‖x k‖) (Finset.mem_univ j)
+    dsimp [u]
+    linarith
+  exact pow_le_pow_left₀ (zero_le_one.trans (le_max_left _ _)) (max_le h₁ h₂) _
+
+private theorem osWeight_displaced_le {n : ℕ} (k : ℕ) (x a : Fin n → Euclidean4) :
+    osWeight k x ≤ ((1 + (n : ℝ)) ^ k * (1 + ‖a‖) ^ k) *
+      osWeight k (x - a) := by
+  let r := max (1 : ℝ) ‖x - a‖
+  have hr : 1 ≤ r := le_max_left _ _
+  have hr₀ : 0 ≤ r := zero_le_one.trans hr
+  have ha₀ : 0 ≤ ‖a‖ := norm_nonneg _
+  have hA : 1 ≤ (1 + ‖a‖) * r := by nlinarith [mul_nonneg ha₀ hr₀]
+  have hB : ‖x‖ ≤ (1 + ‖a‖) * r := by
+    have hx : ‖x‖ ≤ ‖x - a‖ + ‖a‖ := by
+      simpa only [sub_add_cancel] using norm_add_le (x - a) a
+    calc
+      _ ≤ ‖x - a‖ + ‖a‖ := hx
+      _ ≤ r + ‖a‖ := add_le_add (show ‖x - a‖ ≤ r from le_max_right _ _) le_rfl
+      _ ≤ (1 + ‖a‖) * r := by
+        have hmul : 0 ≤ ‖a‖ * (r - 1) := mul_nonneg ha₀ (sub_nonneg.mpr hr)
+        nlinarith only [hmul]
+  have hh := pow_le_pow_left₀ (zero_le_one.trans (le_max_left 1 ‖x‖)) (max_le hA hB) k
+  calc
+    _ ≤ (1 + (n : ℝ)) ^ k * (max 1 ‖x‖) ^ k := osWeight_le k x
+    _ ≤ (1 + (n : ℝ)) ^ k * ((1 + ‖a‖) * r) ^ k := mul_le_mul_of_nonneg_left hh (by positivity)
+    _ = ((1 + (n : ℝ)) ^ k * (1 + ‖a‖) ^ k) * r ^ k := by rw [mul_pow, mul_assoc]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (max_one_norm_pow_le_osWeight k (x-a)) (by positivity)
+
+/-- The same OS II coordinate norm grows at most polynomially under an
+arbitrary translation of the joint Schwartz argument. -/
+theorem osGrowthNorm_translate_le {n : ℕ} (k : ℕ) (f : Test n) (a : Fin n → Euclidean4) :
+    osGrowthNorm k (f.compSubConstCLM ℂ a) ≤
+      ((1 + (n : ℝ)) ^ k * (1 + ‖a‖) ^ k) * osGrowthNorm k f := by
+  change sSup _ ≤ _
+  apply csSup_le
+  · exact ⟨_, 0, Nat.zero_le k, 0, Fin.elim0, rfl⟩
+  · rintro v ⟨j, hj, x, w, rfl⟩
+    have he : (f.compSubConstCLM ℂ a : (Fin n → Euclidean4) → ℂ) =
+        fun z => f (z - a) := by
+      funext z
+      rfl
+    rw [he, iteratedFDeriv_comp_sub]
+    calc
+      _ ≤ (((1 + (n : ℝ)) ^ k * (1 + ‖a‖) ^ k) * osWeight k (x-a)) *
+          ‖iteratedFDeriv ℝ j (f : (Fin n → Euclidean4) → ℂ) (x - a)
+            (fun i => coordinateAxis (w i))‖ :=
+        mul_le_mul_of_nonneg_right (osWeight_displaced_le k x a) (norm_nonneg _)
+      _ ≤ _ := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left (osGrowthNorm_ge_weightedDerivative f hj (x-a) w) (by positivity)
+
+theorem osGrowthNorm_nonneg {n : ℕ} (k : ℕ) (f : Test n) : 0 ≤ osGrowthNorm k f := by
+  apply le_trans _ (osGrowthNorm_ge_weightedDerivative f (Nat.zero_le k) 0 Fin.elim0)
+  exact mul_nonneg (pow_nonneg (Real.sqrt_nonneg _) _) (norm_nonneg _)
+
+theorem linear_growth_passes {I L : Type*} {l : Filter I} [l.NeBot]
     {S : I → Family L} {F : Family L} (h : PointwiseScaleConvergence S l F)
     (s : ℕ) (A b : ℝ)
     (hbd : ∀ n w (f : Test n), ∀ᶠ i in l, ‖S i n w f‖ ≤
@@ -180,6 +225,38 @@ structure PositiveWord (L : Type*) where
   labels : Fin degree → L
   test : Test degree
   future : PositiveOrdered test
+
+/-- The connected reflected Schwinger pair in E4 of OS I, evaluated at
+a whole-block displacement. The axiom takes a fixed nonzero spatial ray. -/
+noncomputable def reflectedSpatialClusterMoment {L : Type*} (F : Family L)
+    (x y : PositiveWord L) (a : Euclidean4) : ℂ :=
+  F (x.degree + y.degree) (Fin.append x.labels y.labels)
+      (reflectedTestPair timeFlip x.test (translationTest y.degree a y.test)) -
+    F x.degree x.labels ((rotateTest x.degree timeFlip x.test).postcompCLM
+      Complex.conjCLE.toContinuousLinearMap) * F y.degree y.labels y.test
+
+/-- Spatial E4 passes on each nonzero ray under the corresponding common
+vanishing envelope for the pair of reflected cutoff tests. -/
+theorem spatial_clustering_passes {I L : Type*} {l : Filter I} [l.NeBot]
+    {S : I → Family L} {F : Family L} (h : PointwiseScaleConvergence S l F)
+    (x y : PositiveWord L) (a : Euclidean4) (bound : ℝ → ℝ)
+    (hbound₀ : Tendsto bound atTop (𝓝 0))
+    (hbd : ∀ r : ℝ, ∀ᶠ i in l, ‖reflectedSpatialClusterMoment (S i) x y (r • a)‖ ≤ bound r) :
+    Tendsto (fun r : ℝ => reflectedSpatialClusterMoment F x y (r • a)) atTop (𝓝 0) := by
+  have hFinal (r : ℝ) : ‖reflectedSpatialClusterMoment F x y (r • a)‖ ≤ bound r := by
+    have hh : Tendsto (fun i => reflectedSpatialClusterMoment (S i) x y (r • a)) l
+        (𝓝 (reflectedSpatialClusterMoment F x y (r • a))) :=
+      (eval_limit h (x.degree + y.degree) (Fin.append x.labels y.labels)
+        (reflectedTestPair timeFlip x.test (translationTest y.degree (r • a) y.test))).sub
+        ((eval_limit h x.degree x.labels ((rotateTest x.degree timeFlip x.test).postcompCLM
+          Complex.conjCLE.toContinuousLinearMap)).mul (eval_limit h y.degree y.labels y.test))
+    exact le_of_tendsto_of_tendsto ((continuous_norm.tendsto _).comp hh) tendsto_const_nhds (hbd r)
+  rw [Metric.tendsto_nhds]
+  intro ε heps
+  filter_upwards [(Metric.tendsto_nhds.mp hbound₀) ε heps] with r hε
+  rw [Real.dist_eq, sub_zero] at hε
+  rw [dist_eq_norm, sub_zero]
+  exact (hFinal r).trans_lt ((le_abs_self _).trans_lt hε)
 
 /-- Finite formal sums of such test generators. Linearity relations among
 tests are annihilated by the physical form and hence by OS quantization. -/
@@ -393,8 +470,33 @@ structure ScalarOsterwalderSchrader {L : Type*} (F : Family L) : Prop where
   reflected : ReflectionPositiveSchwinger F
   permutations : ∀ n (w : Fin n → L) (f : Test n) (p : Equiv.Perm (Fin n)),
     F n w f = F n (w ∘ p) (permutationTest n p f)
-  clustering : ∀ {n k : ℕ} (v : Fin n → L) (w : Fin k → L) (f : Test n) (g : Test k),
-    Tendsto (separatedMoment F v w f g) (Filter.comap (fun a : Euclidean4 => ‖a‖) atTop) (𝓝 0)
+  clustering : ∀ (x y : PositiveWord L) (a : Euclidean4), a 0 = 0 → a ≠ 0 →
+    Tendsto (fun r : ℝ => reflectedSpatialClusterMoment F x y (r • a)) atTop (𝓝 0)
+
+/-- The data needed for the classical OS time construction: normalization,
+one finite-order Schwartz bound for each tempered Schwinger distribution,
+translation covariance and reflection positivity. Neither the cluster
+axiom E4 nor a measured realization is part of this interface. -/
+structure ScalarOSTimeData {L : Type*} (F : Family L) : Prop where
+  normalized : ∀ (w : Fin 0 → L) (f : Test 0), F 0 w f = f 0
+  order_bound : ∀ n (w : Fin n → L), ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧
+    ∀ f : Test n, ‖F n w f‖ ≤ C * osGrowthNorm k f
+  translations : ∀ n (w : Fin n → L) (f : Test n) (a : Euclidean4),
+    F n w f = F n w (translationTest n a f)
+  reflected : ReflectionPositiveSchwinger F
+
+/-- OS II linear growth provides the fixed-order bounds for OS time
+quantization, without using clustering or rotations. -/
+theorem ScalarOsterwalderSchrader.timeData {L : Type*} {F : Family L}
+    (h : ScalarOsterwalderSchrader F) : ScalarOSTimeData F where
+  normalized := h.normalized
+  order_bound := by
+    intro n w
+    obtain ⟨s, A, b, _, hA, _, hb⟩ := h.linear_growth
+    exact ⟨n * s, A * (n.factorial : ℝ) ^ b,
+      mul_nonneg hA.le (Real.rpow_nonneg (Nat.cast_nonneg _) _), hb n w⟩
+  translations := h.translations
+  reflected := h.reflected
 
 /-- Exact uniform estimates and asymptotically restored symmetries of the
 cutoffs. Pointwise distributional convergence itself is not asserted to
@@ -412,10 +514,9 @@ structure ScalarSchwingerScaleEstimates {I L : Type*} (l : Filter I)
       Tendsto (fun i => S i n w f - S i n w (rotateTest n R f)) l (𝓝 0)
   permutations : ∀ n (w : Fin n → L) (f : Test n) (p : Equiv.Perm (Fin n)),
     ∀ᶠ i in l, S i n w f = S i n (w ∘ p) (permutationTest n p f)
-  clustering : ∀ {n k : ℕ} (v : Fin n → L) (w : Fin k → L) (f : Test n) (g : Test k),
-    ∃ bound : Euclidean4 → ℝ,
-      Tendsto bound (Filter.comap (fun a : Euclidean4 => ‖a‖) atTop) (𝓝 0) ∧
-      ∀ a : Euclidean4, ∀ᶠ i in l, ‖separatedMoment (S i) v w f g a‖ ≤ bound a
+  clustering : ∀ (x y : PositiveWord L) (a : Euclidean4), a 0 = 0 → a ≠ 0 →
+    ∃ bound : ℝ → ℝ, Tendsto bound atTop (𝓝 0) ∧
+      ∀ r : ℝ, ∀ᶠ i in l, ‖reflectedSpatialClusterMoment (S i) x y (r • a)‖ ≤ bound r
 
 /-- Full scalar Schwinger axioms on the limiting distributions. Reflection
 positivity is supplied independently by the actual reflected lattice tests. -/
@@ -426,15 +527,15 @@ theorem scalar_OS_of_scale_estimates {I L : Type*} {l : Filter I} [l.NeBot]
   normalized := vacuum_normalization_passes hlim h.normalized
   linear_growth := by
     obtain ⟨s, A, b, hs, hA, hb, hbd⟩ := h.linear_growth
-    exact ⟨s, A, b, hs, hA, hb, exact_os75_growth_passes hlim s A b hbd⟩
+    exact ⟨s, A, b, hs, hA, hb, linear_growth_passes hlim s A b hbd⟩
   translations := translation_recovery hlim h.translations
   rotations := fun n w f R hR => symmetry_defect_passes hlim w w f _
     (h.rotations n w f R hR)
   reflected := hpos
   permutations := manifestPermutation_passes hlim h.permutations
   clustering := by
-    intro n k v w f g
-    obtain ⟨bound, h₀, hbd⟩ := h.clustering v w f g
-    exact clustering_passes hlim v w f g bound h₀ hbd
+    intro x y a ha ha'
+    obtain ⟨bound, h₀, hbd⟩ := h.clustering x y a ha ha'
+    exact spatial_clustering_passes hlim x y a bound h₀ hbd
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger

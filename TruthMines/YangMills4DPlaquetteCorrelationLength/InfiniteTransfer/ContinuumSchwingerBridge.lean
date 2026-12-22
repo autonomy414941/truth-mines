@@ -159,14 +159,14 @@ structure WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
     (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i)) (a : I → ℝ)
     (s : I → PositiveWord L → futureObservables (SUN N)) : Prop where
   coefficients : ∀ (p r : TestPolynomial L) (t : ℝ≥0),
-    let q := FormDomain.quantize (schwingerForm F h.reflected)
-    let Ω := intrinsicVacuum h
+    let q := FormDomain.quantize (schwingerForm F h.timeData.reflected)
+    let Ω := intrinsicVacuum h.timeData
     Tendsto (fun i => connectedCorrelation (μ i) ⌊(t : ℝ) / a i⌋₊
       (realizePolynomial (s i) p) (realizePolynomial (s i) r)) l
-      (𝓝 (inner ℂ (q p) (intrinsicT h t (q r)) - star (inner ℂ Ω (q p)) * inner ℂ Ω (q r)))
+      (𝓝 (inner ℂ (q p) (intrinsicT h.timeData t (q r)) - star (inner ℂ Ω (q p)) * inner ℂ Ω (q r)))
   centered_norms : ∀ (p : TestPolynomial L),
-    let q := FormDomain.quantize (schwingerForm F h.reflected) p
-    let vac := intrinsicVacuum h
+    let q := FormDomain.quantize (schwingerForm F h.timeData.reflected) p
+    let vac := intrinsicVacuum h.timeData
     Tendsto (fun i =>
       let x := localQ (law i) (realizePolynomial (s i) p)
       let Ω := localQ (law i) (vacuumObservable (SUN N))
@@ -183,7 +183,7 @@ private theorem wilson_intrinsic_comparison
     (hMoment : WilsonAdvancingMomentLimits l F μ a s) :
     WilsonIntrinsicComparison l h β μ law a s := by
   let Q (i : I) (f : TestPolynomial L) := localQ (law i) (realizePolynomial (s i) f)
-  let q := FormDomain.quantize (schwingerForm F h.reflected)
+  let q := FormDomain.quantize (schwingerForm F h.timeData.reflected)
   let Ω : TestPolynomial L := Finsupp.single (vacuumWord L) 1
   have hP (p r : TestPolynomial L) :
       Tendsto (fun i => inner ℂ (Q i p) (Q i r)) l (𝓝 (schwingerPair F p r)) :=
@@ -226,7 +226,7 @@ private theorem wilson_intrinsic_comparison
       rw [hVac' i]
       exact localQ_connectedCoefficient (law i) (realizePolynomial (s i) f)
         (realizePolynomial (s i) g) ⌊(t : ℝ) / a i⌋₊
-    have hTime : q (advancePolynomial t g) = intrinsicT h t (q g) := (intrinsicT_q h t g).symm
+    have hTime : q (advancePolynomial t g) = intrinsicT h.timeData t (q g) := (intrinsicT_q h.timeData t g).symm
     rw [hLeft, hTime] at hc
     exact hc
   · intro f
@@ -237,13 +237,13 @@ private theorem wilson_intrinsic_comparison
 strongly continuous quantum time semigroup built from the Schwinger data. -/
 structure WilsonIntrinsicOSResult {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
     (m : ℝ) : Prop where
-  strongly_continuous : ∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h t x)
+  strongly_continuous : ∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h.timeData t x)
   physical_gap : ∀ t : ℝ≥0,
-    spectrum ℝ (vacuumRestriction (intrinsicT h t) (intrinsicVacuum h)) ⊆
+    spectrum ℝ (vacuumRestriction (intrinsicT h.timeData t) (intrinsicVacuum h.timeData)) ⊆
       Set.Icc 0 (Real.exp (-m * (t : ℝ)))
   strict_transfer_bound : ∀ t : ℝ≥0, 0 < t →
-    ‖vacuumRestriction (intrinsicT h t) (intrinsicVacuum h)‖ < 1
-  no_zero_eigenvalue : ∀ t, Function.Injective (intrinsicT h t)
+    ‖vacuumRestriction (intrinsicT h.timeData t) (intrinsicVacuum h.timeData)‖ < 1
+  no_zero_eigenvalue : ∀ t, Function.Injective (intrinsicT h.timeData t)
 
 /-- Scalar OS and the same positive physical gap under genuine all-order
 tempered convergence, actual reflected approximations, the two moving
@@ -271,21 +271,21 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
   let h : ScalarOsterwalderSchrader F := scalar_OS_of_scale_estimates hlim hSchwinger
     (wilson_reflection_positive_schwinger_limit hlim β μ law s hSample)
   have hCompare := wilson_intrinsic_comparison h hlim β μ law a s hVac hSample hMoment
-  obtain ⟨h₀, hAdd, hPos, hCont⟩ := intrinsic_time_semigroup_quantization h
+  obtain ⟨h₀, hAdd, hPos, hCont, hΩunit, hΩ⟩ := intrinsic_time_semigroup_quantization h.timeData
   have hGap (t : ℝ≥0) :
-      spectrum ℝ (vacuumRestriction (intrinsicT h t) (intrinsicVacuum h)) ⊆
+      spectrum ℝ (vacuumRestriction (intrinsicT h.timeData t) (intrinsicVacuum h.timeData)) ⊆
         Set.Icc 0 (Real.exp (-m * (t : ℝ))) :=
-    PhysicalScaleLimit.physical_gap_of_uniform_samples (intrinsicT h) h₀ hAdd
-      (fun t => (hPos t).1) (intrinsicVacuum h) (intrinsicVacuum_norm h) (intrinsicT_vacuum h)
-      (FormDomain.quantize (schwingerForm F h.reflected))
-      (FormDomain.denseRange_quantize (schwingerForm F h.reflected)) a ha ha0
+    PhysicalScaleLimit.physical_gap_of_uniform_samples (intrinsicT h.timeData) h₀ hAdd
+      (fun t => (hPos t).1) (intrinsicVacuum h.timeData) hΩunit hΩ
+      (FormDomain.quantize (schwingerForm F h.timeData.reflected))
+      (FormDomain.denseRange_quantize (schwingerForm F h.timeData.reflected)) a ha ha0
       (fun i f n => connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f))
       m (fun f t => hCompare.coefficients f f t) hDecay t
   refine ⟨h, ⟨hCont, hGap, ?_, PhysicalScaleLimit.positive_time_semigroup_injective
-    (intrinsicT h) h₀ hAdd (fun t => (hPos t).1) hCont⟩, hCompare⟩
+    (intrinsicT h.timeData) h₀ hAdd (fun t => (hPos t).1) hCont⟩, hCompare⟩
   intro t ht
-  let Ω := intrinsicVacuum h
-  have hb := (real_spectrum_subset_iff_norm_le (vacuumRestriction (intrinsicT h t) Ω)
+  let Ω := intrinsicVacuum h.timeData
+  have hb := (real_spectrum_subset_iff_norm_le (vacuumRestriction (intrinsicT h.timeData t) Ω)
     ((hPos t).1.orthogonalProjectionOnto_comp (vacuumOrthogonal Ω))
     (Real.exp_pos _).le).mp (hGap t)
   have hneg : -m * (t : ℝ) < 0 := mul_neg_of_neg_of_pos (neg_neg_of_pos hm) ht
@@ -296,13 +296,13 @@ complement, with the derivative in the full physical Hilbert norm. -/
 theorem WilsonIntrinsicOSResult.energy_form_lower_bound
     {L : Type*} {F : Family L} {h : ScalarOsterwalderSchrader F} {m : ℝ}
     (hGap : WilsonIntrinsicOSResult h m)
-    (x : vacuumOrthogonal (intrinsicVacuum h)) (y : FormDomain.PhysicalHilbert (schwingerForm F h.reflected))
+    (x : vacuumOrthogonal (intrinsicVacuum h.timeData)) (y : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected))
     (hd : Tendsto (fun t : ℝ =>
-      ((t⁻¹ : ℝ) : ℂ) • ((x : FormDomain.PhysicalHilbert (schwingerForm F h.reflected)) -
-        intrinsicT h t.toNNReal x)) (𝓝[>] 0) (𝓝 y)) :
-    m * ‖(x : FormDomain.PhysicalHilbert (schwingerForm F h.reflected))‖ ^ 2 ≤
-      (inner ℂ (x : FormDomain.PhysicalHilbert (schwingerForm F h.reflected)) y).re :=
-  PhysicalScaleLimit.energy_form_bound_of_all_time_spectrum (intrinsicT h) (intrinsicT_isPositive h)
-    (intrinsicVacuum h) (intrinsicT_vacuum h) m hGap.physical_gap x y hd
+      ((t⁻¹ : ℝ) : ℂ) • ((x : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected)) -
+        intrinsicT h.timeData t.toNNReal x)) (𝓝[>] 0) (𝓝 y)) :
+    m * ‖(x : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected))‖ ^ 2 ≤
+      (inner ℂ (x : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected)) y).re :=
+  PhysicalScaleLimit.energy_form_bound_of_all_time_spectrum (intrinsicT h.timeData) (intrinsicT_isPositive h.timeData)
+    (intrinsicVacuum h.timeData) (intrinsicT_vacuum h.timeData) m hGap.physical_gap x y hd
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
