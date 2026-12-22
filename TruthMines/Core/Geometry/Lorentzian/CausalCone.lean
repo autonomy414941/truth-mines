@@ -107,15 +107,4 @@ theorem pair_neg_of_future (g : LorentzianMetric I M) {t u v : V}
   lt_of_le_of_ne (g.future_pair_nonpos (g.positive_on_orthogonal tt) ⟨ut.le,tu.le⟩ hv)
     (fun zero => (g.positive_on_orthogonal ut v zero nz).not_ge hv.1)
 
-/-- Different future timelike observers select exactly the same closed
-tangent cone, including the zero vector. -/
-theorem futureCausalAt_iff_of_observers (g : LorentzianMetric I M) {t u : V}
-    (tt : g.form x t t < 0) (ut : g.form x u u < 0) (tu : g.form x t u < 0) (v : V) :
-    g.FutureCausalAt t v ↔ g.FutureCausalAt u v := by
-  by_cases z : v = 0
-  · simp [z,FutureCausalAt]
-  have other : g.form x u t < 0 := (g.symmetric x t u) ▸ tu
-  exact ⟨fun h => ⟨h.1,(g.pair_neg_of_future tt ut tu h z).le⟩,
-    fun h => ⟨h.1,(g.pair_neg_of_future ut tt other h z).le⟩⟩
-
 end TruthMines.Core.Geometry.Lorentzian.LorentzianMetric

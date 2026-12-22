@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
 public import TruthMines.Core.Geometry.Lorentzian.CausalDiamond
+public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -31,6 +32,35 @@ theorem CausalDiamond.isOpen_region (center : X) (c r : ℝ) : IsOpen (region ce
   isOpen_lt (((continuous_snd.sub continuous_const).norm).add
     (continuous_const.mul continuous_fst.abs)) continuous_const
 
+omit [CompleteSpace X] in
+/-- Coordinate diamonds with nonnegative slope are convex; in particular,
+their homeomorphic spacetime images are connected when nonempty. -/
+theorem CausalDiamond.convex_region (center : X) (c r : ℝ) (hc : 0 ≤ c) :
+    Convex ℝ (region center c r) := by
+  rintro ⟨t,x⟩ hx ⟨s,y⟩ hy a b ha hb ab
+  change ‖x - center‖ + c * |t| < r at hx
+  change ‖y - center‖ + c * |s| < r at hy
+  change ‖(a • x + b • y) - center‖ + c * |a * t + b * s| < r
+  by_cases az : a = 0
+  · have bo : b = 1 := by simpa [az] using ab
+    simpa [az,bo] using hy
+  have ap : 0 < a := lt_of_le_of_ne ha (Ne.symm az)
+  have eq : (a • x + b • y) - center = a • (x - center) + b • (y - center) := by
+    calc
+      _ = (a • x + b • y) - (a • center + b • center) := by rw [← add_smul,ab,one_smul]
+      _ = _ := by rw [smul_sub,smul_sub]; abel
+  have sp : ‖(a • x + b • y) - center‖ ≤ a * ‖x - center‖ + b * ‖y - center‖ := by
+    rw [eq]
+    simpa [norm_smul,Real.norm_eq_abs,abs_of_nonneg ha,abs_of_nonneg hb] using
+      norm_add_le (a • (x - center)) (b • (y - center))
+  have tm : c * |a*t+b*s| ≤ a*(c*|t|)+b*(c*|s|) := by
+    calc
+      _ ≤ c * (|a*t|+|b*s|) := mul_le_mul_of_nonneg_left (abs_add_le _ _) hc
+      _ = _ := by rw [abs_mul,abs_mul,abs_of_nonneg ha,abs_of_nonneg hb]; ring
+  have av := add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left hx ap) (mul_le_mul_of_nonneg_left hy.le hb)
+  rw [← add_mul,ab,one_mul] at av
+  linarith only [sp,tm,av]
+
 omit [NormedSpace ℝ X] [CompleteSpace X] in
 /-- Diamonds of positive slope form a neighborhood basis at the central time-zero point. -/
 theorem CausalDiamond.region_basis (center : X) (c : ℝ) (hc : 0 < c)
@@ -50,7 +80,7 @@ theorem CausalDiamond.region_basis (center : X) (c : ℝ) (hc : 0 < c)
   rw [Prod.dist_eq,Real.dist_eq,sub_zero,dist_eq_norm,max_lt_iff]
   exact ⟨tm,sp⟩
 
-omit [CompleteSpace X] in
+omit [CompleteSpace X] [IsManifold I ∞ M] in
 /-- A smooth chart applied to a genuine manifold curve differentiates to its
 actual tangent velocity, viewed in the model vector space. -/
 theorem chart_curve_hasDerivAt {γ : ℝ → M} {f : M → X} {s : ℝ}

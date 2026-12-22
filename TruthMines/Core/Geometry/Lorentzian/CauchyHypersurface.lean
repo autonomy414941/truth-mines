@@ -147,7 +147,8 @@ theorem SpacelikeMarking.exists_cauchy_neighborhood
     (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     (orient : ∀ s : S, G.form (m.map s) (T.field (m.map s)) (m.normal s) < 0)
     {P : Set M} (op : IsOpen P) (allP : range m.map ⊆ P) :
-    ∃ W : Set M, IsOpen W ∧ range m.map ⊆ W ∧ W ⊆ P ∧ T.IsCauchyOn (range m.map) W := by
+    ∃ W : Set M, IsOpen W ∧ range m.map ⊆ W ∧ W ⊆ P ∧ (ConnectedSpace S → IsConnected W) ∧
+      T.IsCauchyOn (range m.map) W := by
   classical
   let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace V M
   let : LocallyCompactSpace S := ChartedSpace.locallyCompactSpace X S
@@ -164,11 +165,29 @@ theorem SpacelikeMarking.exists_cauchy_neighborhood
   have sub {x : M} (hx : x ∈ W) : x ∈ N ∩ P := by
     obtain ⟨s,hs⟩ := mem_iUnion.1 hx
     exact dP s hs
+  have connectedW (cs : ConnectedSpace S) : IsConnected W := by
+    let s₀ : S := Classical.choice inferInstance
+    have cA : IsPreconnected (range m.map) := isPreconnected_range m.embedded.contMDiff.continuous
+    let E (i : S) := range m.map ∪ (D i).domain
+    have cv (i : S) : IsPreconnected (E i) :=
+      cA.union (m.map i) (mem_range_self i) (atD i) (D i).preconnected
+    have pt : (⋂ i : S, E i).Nonempty :=
+      ⟨m.map s₀,mem_iInter.2 (fun _ => Or.inl (mem_range_self s₀))⟩
+    have eq : (⋃ i : S, E i) = W := by
+      ext x
+      constructor
+      · intro hx
+        obtain ⟨i,hi⟩ := mem_iUnion.1 hx
+        exact hi.elim (fun h => allW h) (fun h => mem_iUnion.2 ⟨i,h⟩)
+      · intro hx
+        obtain ⟨i,hi⟩ := mem_iUnion.1 hx
+        exact mem_iUnion.2 ⟨i,Or.inr hi⟩
+    exact ⟨⟨m.map s₀,allW (mem_range_self _)⟩,eq ▸ isPreconnected_iUnion pt cv⟩
   have zero {x : M} (hx : x ∈ W) : label x = 0 ↔ x ∈ range m.map := by
     obtain ⟨i,hi,eq⟩ := loc x (sub hx).1
     rw [eq.self_of_nhds]
     exact sign_eq_zero_iff.trans ((B i).locus x hi).symm
-  refine ⟨W,isOpen_iUnion fun i => (D i).open_domain,allW,fun _ hx => (sub hx).2,allW,?_⟩
+  refine ⟨W,isOpen_iUnion fun i => (D i).open_domain,allW,fun _ hx => (sub hx).2,connectedW,allW,?_⟩
   intro J nj oj ord γ future into free
   obtain ⟨r,hr,hit⟩ := T.exists_hit_of_cauchy_cover (fun i : S => (D i).domain)
     (fun i => (D i).open_domain) (range m.map) (fun i => (D i).cauchy) nj oj ord future into free

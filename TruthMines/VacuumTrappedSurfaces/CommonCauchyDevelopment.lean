@@ -53,6 +53,7 @@ theorem common_marked_vacuum_cauchy_development
     {Q : Set N} (oq : IsOpen Q) (qn : range n.map ⊆ Q) :
     ∃ F : OpenPartialHomeomorph M N, F.source ⊆ P ∧ F.target ⊆ Q ∧
       G.IsLocalIsometry H F ∧ tg.Preserves th F ∧ (∀ p, PreservesMarkingAt m n F p) ∧
+      (ConnectedSpace S → IsConnected F.source ∧ IsConnected F.target) ∧
       tg.IsCauchyOn (range m.map) F.source ∧ th.IsCauchyOn (range n.map) F.target ∧
       ∀ D : OpenPartialHomeomorph M N, range m.map ⊆ D.source → G.IsLocalIsometry H D →
         (∀ p, PreservesMarkingAt m n D p) → ∃ U : Set M, IsOpen U ∧ range m.map ⊆ U ∧
@@ -80,7 +81,7 @@ theorem common_marked_vacuum_cauchy_development
     rintro _ ⟨s,rfl⟩
     exact ⟨⟨mo (mem_range_self s),pm (mem_range_self s)⟩,ms (mem_range_self s),
       by change E (m.map s) ∈ Q; rw [point]; exact qn (mem_range_self s)⟩
-  obtain ⟨W,oW,mW,wB,cauchy⟩ := m.exists_cauchy_neighborhood tg
+  obtain ⟨W,oW,mW,wB,conW,cauchy⟩ := m.exists_cauchy_neighborhood tg
     splitChart.symm.toLinearEquiv.finrank_eq fm oB bm
   let F := E.restrOpen W oW
   have domain : F.source = W := inter_eq_right.2 fun x hx => (wB hx).2.1
@@ -95,7 +96,10 @@ theorem common_marked_vacuum_cauchy_development
     · rintro ⟨s,rfl⟩
       exact ⟨m.map s,mem_range_self _,point s⟩
   have dest : th.IsCauchyOn (range n.map) F.target := images ▸ fc.image_isometry fs orientation
-  refine ⟨F,fun _ hx => (wB hx.2).1.2,?_,fs,orientation,mark,fc,dest,?_⟩
+  have conn (cs : ConnectedSpace S) : IsConnected F.source ∧ IsConnected F.target := by
+    have sc : IsConnected F.source := domain.symm ▸ conW cs
+    exact ⟨sc,F.image_source_eq_target ▸ sc.image F F.continuousOn⟩
+  refine ⟨F,fun _ hx => (wB hx.2).1.2,?_,fs,orientation,mark,conn,fc,dest,?_⟩
   · intro y hy
     have em : E.symm y ∈ W := hy.2
     exact (E.right_inv hy.1) ▸ (wB em).2.2

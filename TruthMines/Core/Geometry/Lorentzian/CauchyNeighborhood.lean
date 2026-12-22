@@ -32,6 +32,7 @@ structure SpacelikeMarking.CausalPatch (m : SpacelikeMarking G X S) (T : TimeOri
   domain : Set M
   chart : OpenPartialHomeomorph M (ℝ × X)
   open_domain : IsOpen domain
+  preconnected : IsPreconnected domain
   inside : domain ⊆ chart.source
   smooth : ContMDiffOn Iₘ Iₚ ∞ (chart : M → ℝ × X) chart.source
   inverse : ContMDiffOn Iₚ Iₘ ∞ (chart.symm : ℝ × X → M) chart.target
@@ -77,8 +78,19 @@ theorem SpacelikeMarking.exists_causalPatch (m : SpacelikeMarking G X S) (T : Ti
     ext x
     exact ⟨fun q => ⟨(mark x (wsub q.1).1).2 q.2,q.1⟩,
       fun q => ⟨q.2,(mark x (wsub q.2).1).1 q.1⟩⟩
+  have pre : IsPreconnected W := by
+    have sub : Dm ⊆ e.target := fun _ hv => ut (small hv).1
+    have eq : e.symm '' Dm = W := by
+      ext x
+      constructor
+      · rintro ⟨z,hz,rfl⟩
+        exact ⟨e.map_target (sub hz),by change e (e.symm z) ∈ Dm; rwa [e.right_inv (sub hz)]⟩
+      · intro hx
+        exact ⟨e x,hx.2,e.left_inv hx.1⟩
+    exact eq ▸ (CausalDiamond.convex_region (u p) c r hc.le).isPreconnected.image e.symm
+      (e.symm.continuousOn.mono sub)
   refine ⟨⟨W,e,e.continuousOn.isOpen_inter_preimage e.open_source (CausalDiamond.isOpen_region _ _ _),
-    fun _ hx => hx.1,h.smooth,h.inverse,fun x hx => mark x (wsub hx).1,
+    pre,fun _ hx => hx.1,h.smooth,h.inverse,fun x hx => mark x (wsub hx).1,
     fun s hs => (norm s (wsub hs).1).2,
     fun x hx v vt vf => (vel x hx.1 (small hx.2).1 v vt vf).1,zero ▸ cd⟩,?_,fun _ hx => (wsub hx).2⟩
   have center : z ∈ Dm := by
