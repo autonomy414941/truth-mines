@@ -77,7 +77,7 @@ private lemma energy_of_negative {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1
   · rw [he, one_mul]
     exact sub_neg.mp hneg
 
-private lemma many_of_negative {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1))} {M : Mesh}
+theorem many_of_negative {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1))} {M : Mesh}
     {N : ℝ} {m : ℕ} {q : ι → Fin n → ℝ} (hΩ : M.Covers N m Ω)
     {S : Submodule ℂ (ℕ → EuclideanSpace ℂ ι)}
     (hS : Negative (fun a => (Mesh.form hΩ q a a).re) S) (hk : k < finrank ℂ S) :
@@ -102,6 +102,37 @@ private lemma many_of_negative {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1))
   rw [← hu] at h
   exact h
 
+/-- Errors from the number of copies and from the mesh disappear in the limit. -/
+theorem le_of_errors {A a r D m₀ : ℝ}
+    (key : ∀ m J : ℕ, m₀ ≤ m → 0 < J → A ≤ a + r / J + D / m) : A ≤ a := by
+  have hlim (m : ℕ) (hm : m₀ ≤ m) : A ≤ a + D / m := by
+    have ht : Tendsto (fun J : ℕ => a + r / J + D / m) atTop (𝓝 (a + 0 + D / m)) :=
+      (tendsto_const_nhds.add (tendsto_const_div_atTop_nhds_zero_nat _)).add tendsto_const_nhds
+    rw [add_zero] at ht
+    exact ge_of_tendsto ht (eventually_atTop.mpr ⟨1, fun J hJ => key m J hm hJ⟩)
+  have ht : Tendsto (fun m : ℕ => a + D / m) atTop (𝓝 (a + 0)) :=
+    tendsto_const_nhds.add (tendsto_const_div_atTop_nhds_zero_nat _)
+  rw [add_zero] at ht
+  refine ge_of_tendsto ht ?_
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop m₀] with m hm
+  exact hlim m hm
+
+/-- A mesh with `m` cells for a set in a box of length `T`. -/
+theorem exists_mesh {Ω : Set (Space (n+1))} {N o T : ℝ} (hT : 0 < T)
+    (hbox : ∀ x ∈ Ω, (o < x 0 ∧ x 0 ≤ o + T) ∧
+      ∀ i : Fin n, -(π * N) < x i.succ ∧ x i.succ ≤ π * N) {m : ℕ} (hm : (0:ℝ) < m) :
+    ∃ M : Mesh, M.step = T / m ∧ (∫ t in (0:ℝ)..1, M.θ.slope t ^ 2 ≤ 1 + M.step) ∧
+      M.Covers N m Ω := by
+  have hstep : 0 < T / m := by positivity
+  obtain ⟨θ, hθ⟩ := exists_transition hstep
+  refine ⟨⟨θ, o, T / m, hstep⟩, rfl, hθ, fun x hx => ?_⟩
+  have h := hbox x hx
+  have h' : (m:ℝ) * (T / m) = T := by field_simp
+  refine ⟨⟨h.1.1, ?_⟩, h.2⟩
+  change x 0 ≤ o + m * (T / m)
+  rw [h']
+  exact h.1.2
+
 /-- The bound for a fixed set of frequencies, after removing copies and mesh. -/
 private lemma fixed_frequencies {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1))}
     (hm : MeasurableSet Ω) {N : ℝ} (hN : 0 < N) {q : ι → Fin n → ℝ} (hq : OnLattice N q)
@@ -111,44 +142,21 @@ private lemma fixed_frequencies {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1)
     ((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2)) ≤ π * k := by
   set A := ((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2))
   set r : ℝ := (Fintype.card ι : ℝ)
-  have hr : 0 ≤ r := Nat.cast_nonneg _
-  have key (m J : ℕ) (hm1 : 12 * T ≤ m) (hJ : 0 < J) :
-      A ≤ π * k + π * r / J + 21 * T^2 * r / m := by
-    have hm0 : (0:ℝ) < m := by linarith
-    have hJ0 : (0:ℝ) < J := by exact_mod_cast hJ
-    have hstep : 0 < T / m := by positivity
-    obtain ⟨θ, hθ⟩ := exists_transition hstep
-    let M : Mesh := ⟨θ, o, T / m, hstep⟩
-    have hc : M.Covers N m Ω := by
-      intro x hx
-      have h := hbox x hx
-      have h' : (m:ℝ) * (T / m) = T := by field_simp
-      refine ⟨⟨h.1.1, ?_⟩, h.2⟩
-      change x 0 ≤ o + m * (T / m)
-      rw [h']
-      exact h.1.2
-    have h := copies_level (k := k) hN hq hb hm hc hθ
-      (show T / m ≤ 1/12 by rw [div_le_iff₀ hm0]; linarith)
-      (fun S hS => by
-        by_contra hcon
-        exact hk (many_of_negative hc hS (not_le.mp hcon))) J
-    change J * A ≤ π * (J * k + r) + 21 * (T / m)^2 * r * (J * m) at h
-    have h2 : J * (π * k + π * r / J + 21 * T^2 * r / m) =
-        π * (J * k + r) + 21 * (T / m)^2 * r * (J * m) := by
-      field_simp
-    exact le_of_mul_le_mul_left (h.trans_eq h2.symm) hJ0
-  have hlim (m : ℕ) (hm1 : 12 * T ≤ m) : A ≤ π * k + 21 * T^2 * r / m := by
-    have ht : Tendsto (fun J : ℕ => π * k + π * r / J + 21 * T^2 * r / m) atTop
-        (𝓝 (π * k + 0 + 21 * T^2 * r / m)) :=
-      (tendsto_const_nhds.add (tendsto_const_div_atTop_nhds_zero_nat _)).add tendsto_const_nhds
-    rw [add_zero] at ht
-    exact ge_of_tendsto ht (eventually_atTop.mpr ⟨1, fun J hJ => key m J hm1 hJ⟩)
-  have ht : Tendsto (fun m : ℕ => π * k + 21 * T^2 * r / m) atTop (𝓝 (π * k + 0)) :=
-    tendsto_const_nhds.add (tendsto_const_div_atTop_nhds_zero_nat _)
-  rw [add_zero] at ht
-  refine ge_of_tendsto ht ?_
-  filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (12 * T)] with m hm1
-  exact hlim m hm1
+  refine le_of_errors (r := π * r) (D := 21 * T^2 * r) (m₀ := 12 * T) fun m J hm1 hJ => ?_
+  have hm0 : (0:ℝ) < m := by linarith
+  have hJ0 : (0:ℝ) < J := by exact_mod_cast hJ
+  obtain ⟨M, hs, hθ, hc⟩ := exists_mesh hT hbox hm0
+  have h := copies_level (k := k) hN hq hb hm hc hθ
+    (by rw [hs, div_le_iff₀ hm0]; linarith)
+    (fun S hS => by
+      by_contra hcon
+      exact hk (many_of_negative hc hS (not_le.mp hcon))) J
+  rw [hs] at h
+  change J * A ≤ π * (J * k + r) + 21 * (T / m)^2 * r * (J * m) at h
+  have h2 : J * (π * k + π * r / J + 21 * T^2 * r / m) =
+      π * (J * k + r) + 21 * (T / m)^2 * r * (J * m) := by
+    field_simp
+  exact le_of_mul_le_mul_left (h.trans_eq h2.symm) hJ0
 
 private lemma unit_energy [NeZero n] {Ω : Set (Space (n+1))} (hm : MeasurableSet Ω)
     (hΩ : Bornology.IsBounded Ω)
@@ -183,7 +191,7 @@ private lemma unit_energy [NeZero n] {Ω : Set (Space (n+1))} (hm : MeasurableSe
   rw [mul_pow (2 * π) (N:ℝ) n]
   field_simp
 
-private lemma scale {d : ℕ} {Ω : Set (Space d)} (hΩ : Bornology.IsBounded Ω) {s : ℝ} (hs : 0 < s)
+theorem many_scale {d : ℕ} {Ω : Set (Space d)} (hΩ : Bornology.IsBounded Ω) {s : ℝ} (hs : 0 < s)
     (h : ManyBelow (s • Ω) 1 k) : ManyBelow Ω (s^2) k := by
   obtain ⟨f, hf, hc⟩ := h
   refine ⟨fun i x => f i (s • x), fun i => (hf i).comp (contDiff_const_smul s), fun c h0 => ?_⟩
@@ -240,7 +248,7 @@ theorem neumann_slicing {d : ℕ} (hd : 2 ≤ d) {Ω : Set (Space d)} (hm : Meas
   have : NeZero n := ⟨by omega⟩
   have hs : 0 < √Λ := Real.sqrt_pos.mpr hΛ
   rw [← Real.sq_sqrt hΛ.le]
-  refine scale hΩ hs (unit_energy (hm.const_smul₀ _) (hΩ.smul₀ _) ?_)
+  refine many_scale hΩ hs (unit_energy (hm.const_smul₀ _) (hΩ.smul₀ _) ?_)
   have hvol : volume.real (√Λ • Ω) = √Λ^(n+1) * volume.real Ω := by
     rw [Measure.real, Measure.addHaar_smul, finrank_euclideanSpace_fin, ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (abs_nonneg _), abs_of_pos (by positivity)]
