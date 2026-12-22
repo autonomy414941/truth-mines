@@ -31,7 +31,7 @@ variable (e : Edge)
 /-- Transverse direction together with the choice of a plaquette on either side. -/
 abbrev Face := {j : Fin 4 // j ≠ e.val.2} × Bool
 
-def crossing : Face e := (⟨0, Ne.symm e.property.2⟩, true)
+def crossing : Face e := (⟨0, Ne.symm e.property.1⟩, true)
 
 def anchor (a : Face e) : SiteZ4 :=
   if a.2 then Function.update e.upper.1 a.1.val (e.upper.1 a.1.val - 1) else e.upper.1

@@ -9,7 +9,7 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.
 
 This is the fixed-spacing strict-positivity theorem of Fredenhagen (1985)
 for even-time periodic Wilson limits. The conclusion is on the original OS
-completion. There is no lower bound uniform in the vector or the coupling.
+completion. No uniform positive spectral lower bound is asserted.
 -/
 
 @[expose] public section

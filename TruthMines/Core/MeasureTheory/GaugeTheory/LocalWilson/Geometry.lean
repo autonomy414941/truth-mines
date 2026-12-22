@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.FutureObservables
+public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeZeroAlgebra
 public import TruthMines.Core.MeasureTheory.GaugeTheory.LocalWilson.Separation
 
 /-!
@@ -24,7 +24,7 @@ open scoped Matrix
 variable {N : ℕ}
 
 /-- Spatial edges based on the initial slice. -/
-abbrev Edge := {e : LinkZ4 // e.1 0 = 0 ∧ e.2 ≠ 0}
+abbrev Edge := ↥TimeZero.spatialLinks
 
 namespace Edge
 
@@ -34,9 +34,9 @@ def tip : SiteZ4 := shiftSiteZ4 e.val.1 e.val.2
 
 def upper : LinkZ4 := (shiftSiteZ4 e.val.1 0, e.val.2)
 
-@[simp] theorem base_time : e.val.1 0 = 0 := e.property.1
+@[simp] theorem base_time : e.val.1 0 = 0 := e.property.2
 @[simp] theorem tip_time : e.tip 0 = 0 := by
-  simp [tip, shiftSiteZ4, Function.update_of_ne (Ne.symm e.property.2)]
+  simp [tip, shiftSiteZ4, Function.update_of_ne (Ne.symm e.property.1)]
 
 @[simp] theorem upper_time : e.upper.1 0 = 1 := by simp [upper, shiftSiteZ4]
 @[simp] theorem upper_dir : e.upper.2 = e.val.2 := rfl
@@ -52,8 +52,8 @@ def put (ω : LinkField G) (z : G) : LinkField G :=
   Function.update ω e.val (ω (e.val.1, 0) * z * (ω (e.tip, 0))⁻¹)
 
 theorem carried_put (ω : LinkField G) (z : G) : e.carried (e.put ω z) = z := by
-  have h₁ : (e.val.1, (0 : Fin 4)) ≠ e.val := fun h => e.property.2 (congrArg Prod.snd h.symm)
-  have h₂ : (e.tip, (0 : Fin 4)) ≠ e.val := fun h => e.property.2 (congrArg Prod.snd h.symm)
+  have h₁ : (e.val.1, (0 : Fin 4)) ≠ e.val := fun h => e.property.1 (congrArg Prod.snd h.symm)
+  have h₂ : (e.tip, (0 : Fin 4)) ≠ e.val := fun h => e.property.1 (congrArg Prod.snd h.symm)
   simp [carried, put, Function.update_of_ne h₁, Function.update_of_ne h₂, mul_assoc]
 
 theorem put_carried (ω : LinkField G) : e.put ω (e.carried ω) = ω := by
@@ -61,8 +61,8 @@ theorem put_carried (ω : LinkField G) : e.put ω (e.carried ω) = ω := by
 
 theorem carried_other_put {d : Edge} (hne : d ≠ e) (ω : LinkField G) (z : G) :
     d.carried (e.put ω z) = d.carried ω := by
-  have h₁ : (d.val.1, (0 : Fin 4)) ≠ e.val := fun h => e.property.2 (congrArg Prod.snd h.symm)
-  have h₂ : (d.tip, (0 : Fin 4)) ≠ e.val := fun h => e.property.2 (congrArg Prod.snd h.symm)
+  have h₁ : (d.val.1, (0 : Fin 4)) ≠ e.val := fun h => e.property.1 (congrArg Prod.snd h.symm)
+  have h₂ : (d.tip, (0 : Fin 4)) ≠ e.val := fun h => e.property.1 (congrArg Prod.snd h.symm)
   have h₃ : d.val ≠ e.val := fun h => hne (Subtype.ext h)
   simp [carried, put, Function.update_of_ne h₁, Function.update_of_ne h₂, Function.update_of_ne h₃]
 
@@ -145,8 +145,9 @@ theorem finite_control {X : Type*} [TopologicalSpace X] [CompactSpace X] [T2Spac
 private def fixBottom (ω : LinkField G) (x : SiteZ4) : G :=
   if x 0 = 0 then (ω (x, 0))⁻¹ else 1
 
+open scoped Classical in
 private def restrictBottom (S : Finset Edge) (ω : LinkField G) : LinkField G :=
-  fun a => if h : a.1 0 = 0 ∧ a.2 ≠ 0 then
+  fun a => if h : a ∈ TimeZero.spatialLinks then
       if (⟨a,h⟩ : Edge) ∈ S then Edge.carried ⟨a,h⟩ ω else 1
     else if a.1 0 = 0 then 1 else ω a
 
@@ -155,16 +156,16 @@ private theorem restrictBottom_eq (S : Finset Edge) (ω : LinkField G)
     restrictBottom S ω a = gaugeTransformZ4 (fixBottom ω) ω a := by
   by_cases hi : a.2 = 0
   · by_cases ht : a.1 0 = 0
-    · simp [restrictBottom, gaugeTransformZ4, fixBottom, shiftSiteZ4, hi, ht]
+    · simp [restrictBottom, TimeZero.spatialLinks, gaugeTransformZ4, fixBottom, shiftSiteZ4, hi, ht]
       rw [show (a.1, (0 : Fin 4)) = a from Prod.ext rfl hi.symm, inv_mul_cancel]
     · have hp : a.1 0 + 1 ≠ 0 := by omega
-      simp [restrictBottom, gaugeTransformZ4, fixBottom, shiftSiteZ4, hi, ht, hp]
+      simp [restrictBottom, TimeZero.spatialLinks, gaugeTransformZ4, fixBottom, shiftSiteZ4, hi, ht, hp]
   · by_cases ht : a.1 0 = 0
-    · have h : a.1 0 = 0 ∧ a.2 ≠ 0 := ⟨ht, hi⟩
+    · have h : a ∈ TimeZero.spatialLinks := ⟨hi, ht⟩
       rw [restrictBottom, dite_eq_left h, ite_eq_left (hs h)]
       simp [gaugeTransformZ4, fixBottom, Edge.carried, Edge.tip, shiftSiteZ4,
         Function.update_of_ne (Ne.symm hi), ht]
-    · simp [restrictBottom, gaugeTransformZ4, fixBottom, shiftSiteZ4,
+    · simp [restrictBottom, TimeZero.spatialLinks, gaugeTransformZ4, fixBottom, shiftSiteZ4,
         Function.update_of_ne (Ne.symm hi), ht]
 
 variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
@@ -174,11 +175,12 @@ spatial truncation of the later layers. The approximant need not be invariant. -
 theorem exists_reads_approx (F : C(LinkField G, ℂ)) (hg : GaugeInvariant F)
     {b : ℕ} (hb : DependsOnWindow 0 b F) {ε : ℝ} (hε : 0 < ε) :
     ∃ (S : Finset Edge) (B : C(LinkField G, ℂ)), Reads S b B ∧ ‖F - B‖ < ε := by
+  classical
   obtain ⟨T, hT⟩ := finite_control F hε
-  let S : Finset Edge := T.subtype (fun a => a.1 0 = 0 ∧ a.2 ≠ 0)
+  let S : Finset Edge := T.subtype (fun a => a ∈ TimeZero.spatialLinks)
   have hc : Continuous (restrictBottom (G := G) S) := by
     refine continuous_pi fun a => ?_
-    by_cases h : a.1 0 = 0 ∧ a.2 ≠ 0
+    by_cases h : a ∈ TimeZero.spatialLinks
     · simp only [restrictBottom, dite_eq_left h]
       split
       · exact Edge.continuous_carried (G := G) ⟨a,h⟩
@@ -192,7 +194,7 @@ theorem exists_reads_approx (F : C(LinkField G, ℂ)) (hg : GaugeInvariant F)
     change F (restrictBottom S u) = F (restrictBottom S v)
     apply hb
     intro a ha ha'
-    by_cases h : a.1 0 = 0 ∧ a.2 ≠ 0
+    by_cases h : a ∈ TimeZero.spatialLinks
     · simp only [restrictBottom, dite_eq_left h]
       split
       · exact h0 _ (by assumption)

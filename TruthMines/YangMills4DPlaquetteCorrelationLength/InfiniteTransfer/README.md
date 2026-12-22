@@ -4,7 +4,7 @@ For every existing `IsEvenTimePeriodicLimit N β μ` at **β ≥ 0**, the OS Hil
 
 `⟨qF, Tⁿ qG⟩ = ∫ conjugate(F(θω)) G(τₙω) dμ(ω).`
 
-The local image is dense, and the constant state is fixed and has physical norm one. Every rank and nonnegative coupling admits at least one such actual Wilson limit. For **β > 0 and N ≥ 1**, [strict positivity](Injectivity.md) on the entire OS completion gives ker T = {0}. For β = 0 and N ≥ 2 there are nonzero states killed by T. No uniform lower spectral bound, vacuum spectral gap, uniqueness of the Gibbs limit, or continuum limit is asserted.
+The local image is dense, and the constant state is fixed and has physical norm one. Every rank and nonnegative coupling admits at least one such actual Wilson limit. For **β > 0 and N ≥ 1**, [strict positivity](Injectivity.md) on the entire OS completion gives ker T = {0}. For β = 0 and N ≥ 2 the same guide gives an informal example of a nonzero state killed by T. No uniform lower spectral bound, vacuum spectral gap, uniqueness of the Gibbs limit, or continuum limit is asserted.
 
 ## What lives where
 
