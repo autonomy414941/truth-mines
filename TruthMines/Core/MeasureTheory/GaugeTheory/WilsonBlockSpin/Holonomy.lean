@@ -210,19 +210,45 @@ private theorem rectanglePlaquetteFactors_sum {N : ℕ} {L : Fin 4 → ℕ}
     simp [rectanglePlaquetteFactors, List.map_map, Function.comp_def, prefixPlaquetteFactor,
       stripPlaquetteFactors_sum, ih, Finset.sum_range_succ, add_comm]
 
-/-- Discrete non-Abelian Stokes theorem for a periodic Wilson rectangle:
-the ordered conjugated plaquettes fill every elementary occurrence exactly. -/
+private theorem stripPlaquetteFactors_eq_range {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (b : ℕ) :
+    stripPlaquetteFactors U x h b =
+      (List.range b).map (fun j =>
+        (straightHolonomy U ν j x, ⟨(shiftSiteN x ν j,μ,ν), h⟩)) := by
+  induction b with
+  | zero => rfl
+  | succ b ih => simp only [stripPlaquetteFactors, ih, List.range_succ, List.map_append,
+      List.map_cons, List.map_nil]
+
+private theorem rectanglePlaquetteFactors_eq_range {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (a b : ℕ) :
+    rectanglePlaquetteFactors U x h b a = ((List.range a).reverse).flatMap (fun i =>
+      (List.range b).map (fun j =>
+        (straightHolonomy U μ i x * straightHolonomy U ν j (shiftSiteN x μ i),
+         ⟨(shiftSiteN (shiftSiteN x μ i) ν j,μ,ν), h⟩))) := by
+  induction a with
+  | zero => rfl
+  | succ a ih =>
+    simp only [rectanglePlaquetteFactors, ih, stripPlaquetteFactors_eq_range,
+      List.range_succ, List.reverse_append, List.reverse_cons, List.reverse_nil,
+      List.nil_append, List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil, List.map_map, Function.comp_def, prefixPlaquetteFactor]
+
+/-- Discrete non-Abelian Stokes theorem. Columns are visited from right
+to left, rows from bottom to top. The conjugating transporter goes first
+along the bottom edge and then vertically to the cell's base. All
+occurrences are retained on wrapping or thin periodic lattices. -/
 theorem rectangleHolonomy_eq_ordered_surface_product {N : ℕ} {L : Fin 4 → ℕ}
     (U : GaugeConfig N L) (x : Site4D L) {μ ν : Fin 4} (h : μ < ν) (a b : ℕ) :
-    ∃ F : List (SUN N × Plaquette4D L),
-      F.length = a*b ∧
-      ((F.map fun f => f.1 * plaquetteHolonomy U f.2 * f.1⁻¹).prod =
-        rectangleHolonomy U x μ ν a b) ∧
-      (∀ w : Plaquette4D L → ℝ, (F.map fun f => w f.2).sum =
-        ∑ i ∈ Finset.range a, ∑ j ∈ Finset.range b,
-          w ⟨(shiftSiteN (shiftSiteN x μ i) ν j,μ,ν), h⟩) :=
-  ⟨rectanglePlaquetteFactors U x h b a, rectanglePlaquetteFactors_length U x h a b,
-    prod_rectanglePlaquetteFactors U x h a b, rectanglePlaquetteFactors_sum U x h a b⟩
+    rectangleHolonomy U x μ ν a b =
+      (((List.range a).reverse).flatMap (fun i =>
+        (List.range b).map (fun j =>
+          let z := shiftSiteN x μ i
+          let G := straightHolonomy U μ i x * straightHolonomy U ν j z
+          G * plaquetteHolonomy U ⟨(shiftSiteN z ν j, μ, ν), h⟩ * G⁻¹))).prod := by
+  have hp := prod_rectanglePlaquetteFactors U x h a b
+  rw [rectanglePlaquetteFactors_eq_range, List.map_flatMap] at hp
+  simpa only [List.map_map, Function.comp_def, evalPlaquetteFactor] using hp.symm
 
 /-- Normalized Wilson defect of a special-unitary holonomy. -/
 def holonomyWilsonDefect {N : ℕ} (W : SUN N) : ℝ :=

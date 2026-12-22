@@ -59,18 +59,6 @@ theorem straightBlockConfig_intertwines_translation {N : ℕ} {L : Fin 4 → ℕ
   funext e
   simp [translateConfig, straightBlockConfig, straightBlockBase_add]
 
-/-- Positivity and the exact offset average imply one good deterministic
-origin. The stationary-law theorem below instead uses a fixed origin. -/
-theorem exists_straightBlockConfig_wilsonAction_le {N : ℕ} {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (hN : 0 < N) (b : ℕ) [NeZero b]
-    (U : GaugeConfig N (straightBlockFineDim b L)) :
-    ∃ s : Site4D (straightBlockFineDim b L), wilsonAction 1 (straightBlockConfig b s U) ≤ wilsonAction 1 U := by
-  by_contra! hn
-  have hbig := Finset.sum_lt_sum_of_nonempty (s := Finset.univ) Finset.univ_nonempty
-    (fun s _ => hn s)
-  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hbig
-  exact (not_lt_of_ge (wilsonAction_straightBlockConfig_average_le hN b U)) hbig
-
 /-- A translation-invariant finite law preserves the action bound at the
 aligned origin. This is a statement about the exact pushforward of the
 given law, not an assumption that its effective action is a Wilson action. -/
@@ -103,32 +91,6 @@ theorem integral_wilsonAction_straightBlockConfig_le {N : ℕ} {L : Fin 4 → �
   simp only [hMean, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hAvg
   exact le_of_mul_le_mul_left hAvg (Nat.cast_pos.2 Fintype.card_pos)
 
-theorem measurePreserving_translateConfig_wilsonMeasure {N : ℕ} {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (β : ℝ) (a : Site4D L) :
-    MeasurePreserving (translateConfig a) (wilsonMeasure N L β) (wilsonMeasure N L β) := by
-  let μ := wilsonMeasure N L β
-  have hm := (continuous_translateConfig (N := N) a).measurable
-  refine ⟨hm, ?_⟩
-  have he : (⟨Measure.map (translateConfig a) μ, inferInstance⟩ : FiniteMeasure _) =
-      ⟨μ, inferInstance⟩ := by
-    apply FiniteMeasure.ext_of_forall_integral_eq
-    intro f
-    change (∫ U, f U ∂(Measure.map (translateConfig a) μ)) = ∫ U, f U ∂μ
-    rw [integral_map hm.aemeasurable f.continuous.aestronglyMeasurable]
-    simpa only [μ, integral_wilsonMeasure] using wilsonExpectation_translateConfig β a f.continuous
-  exact congrArg FiniteMeasure.toMeasure he
-
-/-- Genuine finite Wilson Gibbs law is a concrete input to the stationary
-coarse-energy theorem, at any real law coupling. -/
-theorem wilsonExpectation_straightBlockConfig_action_le {N : ℕ} {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (hN : 0 < N) (b : ℕ) [NeZero b] (β : ℝ) :
-    wilsonExpectation N (straightBlockFineDim b L) β (fun U => wilsonAction 1 (straightBlockConfig b 0 U)) ≤
-      wilsonExpectation N (straightBlockFineDim b L) β (wilsonAction 1) := by
-  simpa only [integral_wilsonMeasure] using
-    integral_wilsonAction_straightBlockConfig_le hN b (wilsonMeasure N (straightBlockFineDim b L) β)
-      (measurePreserving_translateConfig_wilsonMeasure β)
-
-
 /-- The exact pushforward of a fine law by the aligned straight-link block. -/
 def straightBlockedLaw {N : ℕ} {L : Fin 4 → ℕ} (b : ℕ)
     (μ : Measure (GaugeConfig N (straightBlockFineDim b L))) : Measure (GaugeConfig N L) :=
@@ -149,7 +111,7 @@ theorem measurePreserving_translateConfig_straightBlockedLaw {N : ℕ} {L : Fin 
     (hμ (straightBlockBase b s)).map_eq]
 
 /-- Fine torus after `n` equal four-axis refinements. -/
-def straightBlockTowerDim (b : ℕ) (L : Fin 4 → ℕ) : ℕ → Fin 4 → ℕ
+@[reducible] def straightBlockTowerDim (b : ℕ) (L : Fin 4 → ℕ) : ℕ → Fin 4 → ℕ
   | 0 => L
   | n+1 => straightBlockFineDim b (straightBlockTowerDim b L n)
 
@@ -173,7 +135,7 @@ theorem continuous_straightBlockTower (N b : ℕ) (L : Fin 4 → ℕ) (n : ℕ) 
   | zero => exact continuous_id
   | succ n ih => exact ih.comp (continuous_straightBlockConfig b 0)
 
-private theorem measure_lt_translate_straightBlockTower {N b : ℕ} [NeZero b] {L : Fin 4 → ℕ}
+private theorem integral_wilsonAction_straightBlockTower_le {N b : ℕ} [NeZero b] {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (hN : 0 < N) (n : ℕ) (μ : Measure (GaugeConfig N (straightBlockTowerDim b L n)))
     [IsFiniteMeasure μ] (hμ : ∀ a, MeasurePreserving (translateConfig a) μ μ) :
     (∫ U, wilsonAction 1 (straightBlockTower N b L n U) ∂μ) ≤ ∫ U, wilsonAction 1 U ∂μ := by
@@ -208,7 +170,7 @@ theorem wilsonExpectation_straightBlockTower_action_le {N b : ℕ} [NeZero b]
         (fun U => wilsonAction 1 (straightBlockTower N b L n U)) ≤
       wilsonExpectation N (straightBlockTowerDim b L n) β (wilsonAction 1) := by
   simpa only [integral_wilsonMeasure] using
-    measure_lt_translate_straightBlockTower hN n (wilsonMeasure N (straightBlockTowerDim b L n) β)
+    integral_wilsonAction_straightBlockTower_le hN n (wilsonMeasure N (straightBlockTowerDim b L n) β)
       (measurePreserving_translateConfig_wilsonMeasure β)
 
 end

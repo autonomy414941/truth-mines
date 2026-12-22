@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 
 /-!
 # Translation invariance of the finite periodic Wilson law
@@ -129,5 +129,13 @@ theorem wilsonExpectation_translateConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ ν,
   rw [hrew, ← hmp.map_eq,
     integral_map hmp.measurable.aemeasurable hG_cont.aestronglyMeasurable,
     hmp.map_eq]
+
+/-- The periodic translation symmetry preserves the normalized Wilson law,
+not just its expectation on a single observable class. -/
+theorem measurePreserving_translateConfig_wilsonMeasure {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) (a : Site4D L) :
+    MeasurePreserving (translateConfig a) (wilsonMeasure N L β) (wilsonMeasure N L β) :=
+  measurePreserving_wilsonMeasure_of_configHaar β (measurePreserving_translateConfig a)
+    (wilsonAction_translateConfig β a)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

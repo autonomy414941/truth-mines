@@ -594,7 +594,10 @@ reflected integral and finite positive-time-window approximation; the
 [Wilson comparison](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
 uses the original thermodynamic Wilson law.
 
-[`WilsonBlockSpin/`](WilsonBlockSpin/README.md) gives the ordered lattice
-non-Abelian Stokes theorem and multi-scale action nonincrease for actual
-four-axis straight-link Wilson pushforwards, without assuming the
-effective law stays of Wilson form.
+### Straight Wilson blocking and projective gauge laws
+
+[`WilsonBlockSpin/`](WilsonBlockSpin/README.md) gives the explicit lattice
+Stokes formula, exact Haar and four-axis action estimates, and the
+Ashtekar–Lewandowski projective probability theorem for the straight
+holonomy maps. Actual periodic Wilson laws at any sequence of couplings
+have gauge-invariant cluster laws on compatible lattice holonomies.
