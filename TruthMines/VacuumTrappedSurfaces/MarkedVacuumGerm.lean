@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.BlackHoleUniqueness.ChartPullback4
+
 public import TruthMines.VacuumTrappedSurfaces.LocalVacuumDevelopment
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
@@ -159,21 +161,9 @@ open TruthMines.BlackHoleUniqueness.HarmonicGauge
 set_option autoImplicit false
 local notation "M" => Matrix (Fin 4) (Fin 4) ℝ
 
-private theorem inverse_under_push (J B H:M) (j:IsUnit J.det) (eq:H=J.transpose*B*J) :
-    J*H⁻¹*J.transpose=B⁻¹ := by
-  have jt:IsUnit J.transpose.det:=by simpa using j
-  rw [eq,Matrix.mul_inv_rev,Matrix.mul_inv_rev]
-  calc
-    _=(J*J⁻¹)*B⁻¹*(J.transpose⁻¹*J.transpose) := by simp only [Matrix.mul_assoc]
-    _=_ := by rw [Matrix.mul_nonsing_inv _ j,Matrix.nonsing_inv_mul _ jt,Matrix.one_mul,Matrix.mul_one]
-
 theorem jet_component {Φ:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt ℝ Φ x) (k a:Fin 4) :
-    chartJet Φ x a k=jacobianMat4 Φ x k a := by
-  let p:Vec4→L[ℝ]ℝ:=EuclideanSpace.proj k
-  have e:(fun z=>Φ z k)=p ∘ Φ:=rfl
-  change (fderiv ℝ Φ x (basisVec4 a)) k=fderiv ℝ (fun z=>Φ z k) x (basisVec4 a)
-  rw [e,fderiv_comp x p.differentiableAt d,p.fderiv]
-  rfl
+    chartJet Φ x a k=jacobianMat4 Φ x k a :=
+  (jacobianMat4_eq_fderiv_apply d k a).symm
 
 /-- The scalar covariant wave equations defining a coordinate chart imply that
 the original upper harmonic gauge vanishes for its transformed metric.
@@ -204,7 +194,13 @@ theorem harmonic_gauge_in_wave_coordinates {Φ:Vec4→Vec4} {h B:Sym2Field4} {U 
         change (EuclideanSpace.proj k:Vec4→L[ℝ]ℝ) (∑s:Fin 4,contractedGamma h x s • chartJet Φ x s)=_
         simp [map_sum,map_smul,smul_eq_mul]
       _ = _ := sum_congr rfl fun s _=>congrArg (fun t:ℝ=>contractedGamma h x s*t) (jet_component d k s)
-  have inv := inverse_under_push J (B (Φ x)) (h x) j (pb x hx)
+  have inv : J*(h x)⁻¹*J.transpose=(B (Φ x))⁻¹ := by
+    rw [pb x hx,inv_pullbackSym2_4 j (isUnit_iff_ne_zero.2 (bdet _ (maps hx)))]
+    change J*(J⁻¹*(B (Φ x))⁻¹*J⁻¹.transpose)*J.transpose=(B (Φ x))⁻¹
+    have tr : J⁻¹.transpose*J.transpose=1 := by rw [←Matrix.transpose_mul,Matrix.mul_nonsing_inv _ j,Matrix.transpose_one]
+    calc
+      _=(J*J⁻¹)*(B (Φ x))⁻¹*(J⁻¹.transpose*J.transpose):=by simp only [Matrix.mul_assoc]
+      _=_:=by rw [Matrix.mul_nonsing_inv _ j,tr,Matrix.one_mul,Matrix.mul_one]
   have z:=harmonic_coordinate_contraction A J j (christoffel4 h x) (christoffel4 B (Φ x)) H pull expanded
   intro k
   unfold contractedGamma
@@ -227,18 +223,6 @@ theorem jacobian_action {Φ:Vec4→Vec4} {x:Vec4} (d:DifferentiableAt ℝ Φ x) 
     _ = ∑i:Fin 4,v i*(chartJet Φ x i) k := by simp only [map_sum,map_smul,smul_eq_mul];rfl
     _ = ∑i:Fin 4,jacobianMat4 Φ x k i*v i :=sum_congr rfl fun a _=>by rw [jet_component d k a,mul_comm]
     _ = _ := rfl
-
-theorem jacobian_chain {Φ Ψ:Vec4→Vec4} {x:Vec4}
-    (d:DifferentiableAt ℝ Φ x) (e:DifferentiableAt ℝ Ψ (Φ x)) :
-    jacobianMat4 (Ψ ∘ Φ) x=(jacobianMat4 Ψ (Φ x))*(jacobianMat4 Φ x) := by
-  ext i j
-  rw [←jet_component (e.comp x d)]
-  have act:=congrFun (jacobian_action e (chartJet Φ x j)) i
-  change (fderiv ℝ (Ψ∘Φ) x (basisVec4 j)) i=_
-  rw [fderiv_comp x e d]
-  apply act.trans
-  simp only [Matrix.mulVec,Matrix.mul_apply,dotProduct]
-  exact sum_congr rfl fun k _=>congrArg (fun t:ℝ=>jacobianMat4 Ψ (Φ x) i k*t) (jet_component d k j)
 
 private theorem jacobian_ident (x:Vec4) : jacobianMat4 id x=1 := by
   ext i j
@@ -266,10 +250,10 @@ theorem jacobian_inverse (e:OpenPartialHomeomorph Vec4 Vec4)
   have s: DifferentiableAt ℝ (e.symm:Vec4→Vec4) (e x) := (si.contDiffAt (e.open_target.mem_nhds hy)).differentiableAt (by simp)
   have hw:(e.symm:Vec4→Vec4)∘e=ᶠ[𝓝 x] id:=Filter.mem_of_superset (e.open_source.mem_nhds hx) (fun y hy=>e.left_inv hy)
   have hv:(e:Vec4→Vec4)∘e.symm=ᶠ[𝓝 (e x)] id:=Filter.mem_of_superset (e.open_target.mem_nhds hy) (fun z hz=>e.right_inv hz)
-  have left:K*J=1:=(jacobian_chain d s).symm.trans ((jacobian_agree hw).trans (jacobian_ident x))
+  have left:K*J=1:=(jacobianMat4_comp s d).symm.trans ((jacobian_agree hw).trans (jacobian_ident x))
   have ex:=e.left_inv hx
   have d':DifferentiableAt ℝ (e:Vec4→Vec4) (e.symm (e x)):=by rw [ex];exact d
-  have right:= (jacobian_chain s d').symm.trans ((jacobian_agree hv).trans (jacobian_ident (e x)))
+  have right:= (jacobianMat4_comp d' s).symm.trans ((jacobian_agree hv).trans (jacobian_ident (e x)))
   rw [ex] at right
   have det:=congrArg Matrix.det left
   rw [Matrix.det_mul,Matrix.det_one] at det
@@ -298,41 +282,6 @@ namespace TruthMines.VacuumTrappedSurfaces.WaveCoordinates
 set_option autoImplicit false
 local notation "M" => Matrix (Fin 4) (Fin 4) ℝ
 
-private theorem quad_as_dot (A:M) (v:Vec4) :
-    quadForm4 A v=dotProduct v.ofLp (A.mulVec v.ofLp) := by
-  unfold quadForm4 bilinForm4 dotProduct Matrix.mulVec
-  refine sum_congr rfl fun i _=>?_
-  change (∑j,A i j*v i*v j)=v i*(∑j,A i j*v j)
-  rw [Finset.mul_sum];exact sum_congr rfl fun j _=>by ring
-
-private theorem quad_congruence (A J:M) (v:Vec4) :
-    quadForm4 (J.transpose*A*J) v=quadForm4 A (J.toEuclideanLin v) := by
-  rw [quad_as_dot,quad_as_dot]
-  change dotProduct v.ofLp ((J.transpose*A*J).mulVec v.ofLp)=dotProduct (J.mulVec v.ofLp) (A.mulVec (J.mulVec v.ofLp))
-  rw [←Matrix.mulVec_mulVec,←Matrix.mulVec_mulVec,Matrix.dotProduct_mulVec,Matrix.vecMul_transpose]
-
-/-- Lorentzian signature in the repository's exact (1,3) convention is
-invariant under any nonsingular change of real tangent basis. -/
-theorem lorentzian_congruence (A J:M) (L:IsLorentzianMatrix4 A) (j:IsUnit J.det) :
-    IsLorentzianMatrix4 (J.transpose*A*J) := by
-  have right(v:Vec4):J.toEuclideanLin (J⁻¹.toEuclideanLin v)=v:=by
-    apply WithLp.ofLp_injective
-    change J.mulVec (J⁻¹.mulVec v.ofLp)=v.ofLp
-    rw [Matrix.mulVec_mulVec,Matrix.mul_nonsing_inv _ j,Matrix.one_mulVec]
-  refine ⟨?_,?_,?_,?_⟩
-  · change (J.transpose*A*J).transpose=J.transpose*A*J
-    simp [Matrix.transpose_mul,L.isSymm.eq,Matrix.mul_assoc]
-  · rw [Matrix.det_mul,Matrix.det_mul,Matrix.det_transpose]
-    calc
-      J.det*A.det*J.det = A.det*J.det^2 := by ring
-      _ < 0 := mul_neg_of_neg_of_pos L.det_neg (sq_pos_of_ne_zero (isUnit_iff_ne_zero.1 j))
-  · obtain ⟨t,ht⟩:=L.timelike_exists
-    exact ⟨J⁻¹.toEuclideanLin t,by rw [quad_congruence,right];exact ht⟩
-  · obtain ⟨t,u,v,h⟩:=L.spacelike3_exists
-    refine ⟨J⁻¹.toEuclideanLin t,J⁻¹.toEuclideanLin u,J⁻¹.toEuclideanLin v,?_⟩
-    intro a b c ne
-    rw [quad_congruence];simpa only [map_add,map_smul,right] using h a b c ne
-
 /-- The standard smooth vacuum Einstein predicate on a chart, not just an
 algebraic scalar model, is preserved under smooth local coordinate changes. -/
 theorem vacuum_pullback {h:Sym2Field4} {Φ:Vec4→Vec4} {U V:Set Vec4}
@@ -345,7 +294,7 @@ theorem vacuum_pullback {h:Sym2Field4} {Φ:Vec4→Vec4} {U V:Set Vec4}
       ((component.contDiffAt (oU.mem_nhds hx)).fderiv_right (by simp)).contDiffWithinAt
     exact reg.clm_apply contDiffOn_const
   have H i j:ContDiffOn ℝ ∞ (fun x=>h (Φ x) i j) U:=(vac.smooth i j).comp sm maps
-  refine ⟨oU,?_,fun x hx=>lorentzian_congruence _ _ (vac.lorentzian _ (maps hx)) (isUnit_iff_ne_zero.2 (jd x hx)),?_⟩
+  refine ⟨oU,?_,fun x hx=>isLorentzianMatrix4_conj (vac.lorentzian _ (maps hx)) (isUnit_iff_ne_zero.2 (jd x hx)),?_⟩
   · intro i j
     simp only [pullbackSym2_4,Matrix.mul_apply,Matrix.transpose_apply]
     exact ContDiffOn.sum fun k _=>(ContDiffOn.sum fun l _=>(J l i).mul (H l k)).mul (J k j)
@@ -675,8 +624,8 @@ theorem slice_normalized_geometric_uniqueness {Ω:Set Vec3} (oΩ:IsOpen Ω) {p:V
   have cs:ContDiffOn ℝ ∞ (F:Vec4→Vec4) F.source:=rb.comp (sa.mono (fun x hx=>(src x hx).1)) (fun x hx=>(src x hx).2.1)
   have ct:ContDiffOn ℝ ∞ (F.symm:Vec4→Vec4) F.target:=ra.comp (sb.mono (fun x hx=>(tgt x hx).1)) (fun x hx=>(tgt x hx).2)
   have chain(x)(hx:x∈F.source):jacobianMat4 F x=jacobianMat4 b.symm (a x)*jacobianMat4 a x:=
-    jacobian_chain ((sa.contDiffAt (a.open_source.mem_nhds (src x hx).1)).differentiableAt (by simp))
-      ((rb.contDiffAt (b.open_target.mem_nhds (src x hx).2.1)).differentiableAt (by simp))
+    jacobianMat4_comp ((rb.contDiffAt (b.open_target.mem_nhds (src x hx).2.1)).differentiableAt (by simp))
+      ((sa.contDiffAt (a.open_source.mem_nhds (src x hx).1)).differentiableAt (by simp))
   have fp:initialSlice p∈F.source:=by
     change initialSlice p∈a.source ∧ a (initialSlice p)∈b.target ∧ a (initialSlice p)∈W
     rw [(fixA p hp pA).1];exact ⟨pA,bp.2,zW⟩

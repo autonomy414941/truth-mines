@@ -241,13 +241,6 @@ open TruthMines.VacuumTrappedSurfaces TruthMines.VacuumTrappedSurfaces.GaussianD
 set_option autoImplicit false
 local notation "M" => Matrix (Fin 4) (Fin 4) ℝ
 
-private theorem pullback_comp_at {Φ Ψ:Vec4→Vec4} (h:Sym2Field4) {x:Vec4}
-    (d:DifferentiableAt ℝ Φ x) (e:DifferentiableAt ℝ Ψ (Φ x)) :
-    pullbackSym2_4 (Ψ∘Φ) h x=pullbackSym2_4 Φ (pullbackSym2_4 Ψ h) x:=by
-  unfold pullbackSym2_4
-  rw [jacobian_chain d e,Matrix.transpose_mul]
-  simp only [Function.comp_apply,Matrix.mul_assoc]
-
 private theorem normalJac_time (n:Vec4): (normalJac n).mulVec (basisVec4 0).ofLp=n.ofLp:=by
   funext k
   change (∑a,normalJac n k a*basisVec4 0 a)=n k
@@ -296,9 +289,9 @@ theorem local_geometric_uniqueness : MarkedSpacelikeVacuumGermUniqueness := by
   · intro x hx
     have s:=ss x hx
     have bT:pullbackSym2_4 ((b:Vec4→Vec4)∘T) h₂ (a.symm x)=pullbackSym2_4 a h₁ (a.symm x) :=
-      (pullback_comp_at h₂ (d₂ x hx) (d₃ x hx)).trans (iso.pullback_metric _ s.2.2.1)
+      (pullbackSym2_4_comp (T:=h₂) (d₃ x hx) (d₂ x hx)).trans (iso.pullback_metric _ s.2.2.1)
     change pullbackSym2_4 (((b:Vec4→Vec4)∘T)∘a.symm) h₂ x=h₁ x
-    rw [pullback_comp_at h₂ (d₁ x hx) ((d₃ x hx).comp _ (d₂ x hx))]
+    rw [pullbackSym2_4_comp (T:=h₂) ((d₃ x hx).comp _ (d₂ x hx)) (d₁ x hx)]
     change (jacobianMat4 a.symm x).transpose*pullbackSym2_4 ((b:Vec4→Vec4)∘T) h₂ (a.symm x)*jacobianMat4 a.symm x=h₁ x
     rw [bT]
     exact pullback_inverse_chart h₁ a.symm ra sa s.1
@@ -317,7 +310,7 @@ theorem local_geometric_uniqueness : MarkedSpacelikeVacuumGermUniqueness := by
       by simpa only [A.1,A.2] using (jacobian_inverse a sa ra s.2.1.1).1
     have j:jacobianMat4 F z=(normalJac n₂)*jacobianMat4 a.symm z:=by
       change jacobianMat4 (((b:Vec4→Vec4)∘T)∘a.symm) (initialSlice y)=_
-      rw [jacobian_chain (d₁ _ zy) ((d₃ _ zy).comp _ (d₂ _ zy)),jacobian_chain (d₂ _ zy) (d₃ _ zy),
+      rw [jacobianMat4_comp ((d₃ _ zy).comp _ (d₂ _ zy)) (d₁ _ zy),jacobianMat4_comp (d₃ _ zy) (d₂ _ zy),
         aInv,t.1,t.2,B.2,Matrix.mul_one]
     refine ⟨by change b (T (a.symm (initialSlice y)))=initialSlice y;rw [aInv,t.1,B.1],?_⟩
     have d: DifferentiableAt ℝ (F:Vec4→Vec4) z:=(sF.contDiffAt (F.open_source.mem_nhds zy)).differentiableAt (by simp)
