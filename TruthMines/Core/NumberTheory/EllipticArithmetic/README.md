@@ -91,8 +91,8 @@ proves Silverman's smooth-reduction formula for the actual subgroup
 connects it to finite-place terms of the all-place sum over \`ℚ\`. Smooth
 affine specialization keeps at least one duplication quartic nonzero; at
 infinity the normalized numerator is a unit. These formulas cover smooth
-points at bad reduction, not only good reduction. The analytic continuity,
-pole asymptotic, and uniqueness of the local function are not proved here.
+points at bad reduction, not only good reduction. The local-function
+characterization is proved in the analytic modules below.
 
 [LocalReduction/NumberFieldSmoothReduction.lean](LocalReduction/NumberFieldSmoothReduction.lean)
 gives the actual short exact sequence E₁ → E₀ → Ẽₙₛ(k) at every finite
@@ -105,6 +105,44 @@ uses it to compute the normalized local height on E₀ over any finite
 completion, including the unweighted local term of a global model after a
 specified change to a minimal local equation. In the global sum this
 local value is multiplied by the existing place weight.
+
+[LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
+defines the topology from the affine equation locus with the identity
+adjoined as the point at infinity.
+[LocalReduction/FinitePlacePointTopology.lean](LocalReduction/FinitePlacePointTopology.lean)
+proves that the formal parameter is an isometry on the identity disc.
+[LocalReduction/FinitePlacePointCharts.lean](LocalReduction/FinitePlacePointCharts.lean)
+identifies its range with the open unit ball of the completion and
+compares the full metric topology with the affine-coordinate
+compactification, including at points with singular reduction.
+[LocalReduction/ProjectivePointChart.lean](LocalReduction/ProjectivePointChart.lean)
+identifies the infinity neighborhood filter with the usual projective
+coordinates $z=-x/y$, $w=-1/y$, on the chart containing the identity.
+[Heights/LocalNeronFunction.lean](Heights/LocalNeronFunction.lean) proves the
+duplication characterization of
+[Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465)
+over every completion of a number field, for every elliptic Weierstrass
+equation, with no minimality assumption. Continuity away from the identity,
+a finite logarithmic remainder there, and duplication at points with
+nonzero double uniquely characterize the existing normalized height. The
+remainder for this normalization is $-\log |\Delta|/12$. The existing
+weighted all-place height sum can be evaluated using any family of local
+functions satisfying these clauses. The quasi-parallelogram alternative
+(iii′) and the explicit local formulas of Theorem 18.3 are not asserted here.
+[LocalReduction/CompactifiedAffineX.lean](LocalReduction/CompactifiedAffineX.lean)
+controls the reciprocal x-coordinate through properness of the affine projection;
+[LocalReduction/LocalPointArcs.lean](LocalReduction/LocalPointArcs.lean)
+uses the ordinary projective chart to approach the exceptional points.
+[Heights/LocalNeronDoubling.lean](Heights/LocalNeronDoubling.lean) proves doubling
+is continuous there as well, and
+[Heights/LocalNeronAnalytic.lean](Heights/LocalNeronAnalytic.lean) controls the
+uniformly summable correction.
+The finite-place compatibility interfaces
+[Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
+and [Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
+use the proven metric comparison. Independently, the finite-place formal
+parameter is an isometry onto the open unit ball, as recorded by the chart
+modules above; those are geometric interfaces rather than height estimates.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
@@ -303,6 +341,24 @@ arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
 
+## Complex periods of weight-two cusp forms
+
+[WeightTwoComplexPeriods.lean](LFunction/WeightTwoComplexPeriods.lean)
+constructs the unique integral-symbol functional of a native weight-two
+cusp form at each positive Gamma0 level. On an oriented edge it is the
+difference of the endpoint periods; from infinity to a finite rational
+cusp it gives the analytically continued additive L-value at one. The map
+is complex-linear and injective. The proof uses the Mathlib constancy
+theorem for weight-zero modular forms when all endpoint periods vanish.
+The source of the functional is the existing integral coinvariant module,
+not a torsion-free replacement.
+
+[WeightTwoPrimitiveTransport.lean](LFunction/WeightTwoPrimitiveTransport.lean)
+shares the primitive-transport calculation with the existing Sprung proof.
+The ordinary p-adic modules use the same rational cusp embedding. No
+algebraic period comparison, modularity, or p-adic interpolation of
+complex values is asserted here.
+
 ## Mazur–Tate elements over the full finite unit groups
 
 [MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native
@@ -367,13 +423,26 @@ the native affine Weierstrass chart and its complement at infinity with
 their ambient Borel structure. It proves measurability of native
 translations and identifies the measurable smooth residue atlas with
 the induced ambient measurable subspace.
+[LocalReduction/FinitePlacePointTopology.lean](LocalReduction/FinitePlacePointTopology.lean)
+uses the norm of the formal parameter at the identity to give the actual
+point group at each finite completion a compact group metric. Its Borel
+structure agrees with the affine-coordinate Borel structure above.
+
 [LocalReduction/TamagawaMeasureComparison.lean](LocalReduction/TamagawaMeasureComparison.lean)
-proves `padicTamagawaHaarNormalization` over every `ℚ_[p]` for a chosen
-minimal elliptic Weierstrass equation. The resulting finite invariant
-measure restricts to the existing smooth gauge, gives the identity
-residue fiber mass 1/p, and gives the whole group mass equal to the
-genuine smooth-reduction subgroup index times the existing local Euler
-polynomial at 1/p. Isometric residue-chart transport gives invariance on
-the smooth subgroup; the finite coset partition gives the extension.
-This is the local normalizing factor, not a Tamagawa-index algorithm or
-the global BSD leading-coefficient formula.
+proves the minimal Weierstrass gauge-volume formula of
+[Morgan, *BSD and L-functions*, Lemma 1.5](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=5)
+and [(2.6)](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=13).
+For a chosen minimal model over any finite completion $K_v$ of any
+number field, let $q$ be the actual residue-field cardinality and
+$c_v=[E(K_v):E_0(K_v)]$ the positive index of the actual smooth reduction
+subgroup. The theorem gives an additive Haar measure for the compact
+formal-parameter metric, with $\mu(E_1(K_v))=1/q$, restriction to the existing smooth gauge,
+and $\mu(E(K_v))=c_v P_v(1/q)$ for the existing local Euler polynomial
+$P_v$. Isometric residue-chart transport gives invariance on the smooth
+subgroup, and the finite coset partition extends it to the whole group.
+The same proof supplies the existing rational $p$-adic interface.
+The Haar theorem compares Borel structures. The independent comparison
+of topologies uses the affine-coordinate compactification above. [Tate, Bourbaki exposé 306,
+§1 (1.4)](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4)
+instead counts the whole special fiber of the Néron model. We do not formalize
+that component-group comparison, an index algorithm, or the global BSD formula.

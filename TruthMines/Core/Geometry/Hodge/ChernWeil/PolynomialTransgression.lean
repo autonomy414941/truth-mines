@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Data.Matrix.Block
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NoncommRing
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Positivity
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -445,6 +446,280 @@ public theorem trace_endpoints_exact [Module ℝ R] (σ : R →+* R) (δ : R →
     change Matrix.trace (f.mapMatrix (P * (P.map (coeffMap δ.toAddMonoidHom)) ^ (2 * n))) = _
     rw [map_mul, map_pow, hleft, hright]
   exact (congrArg₂ (· - ·) (heval true P₁ h₁).symm (heval false P₀ h₀).symm).trans hT
+
+/-- Formal integration of the left dt-part works for every closed cylinder
+element, not just the trace attached to a polynomial projector. -/
+private theorem closedCylinder_endpoints_exact {R : Type*} [Ring R] [Module ℝ R]
+    (σ : R →+* R) (d : R →ₗ[ℝ] R) (X : cylinder (mapRingHom σ))
+    (hX : cylinder.diff (mapRingHom σ) (coeffMap d.toAddMonoidHom)
+      (derivative (R := R)).toAddMonoidHom X = 0) :
+    (cylinder.body (mapRingHom σ) X).eval 1 - (cylinder.body (mapRingHom σ) X).eval 0 =
+      d (integral (cylinder.dtPart (mapRingHom σ) X)) := by
+  have h := congrArg (cylinder.dtPart (mapRingHom σ)) hX
+  rw [cylinder.dtPart_diff, map_zero, sub_eq_zero] at h
+  change derivative (cylinder.body (mapRingHom σ) X) =
+    coeffMap d.toAddMonoidHom (cylinder.dtPart (mapRingHom σ) X) at h
+  rw [← integral_derivative, h, integral_coeffMap]
+
+private theorem diff_parity_anti {A : Type*} [Ring A] (σ : A →+* A)
+    (δ dt : A →+ A) (hδ : ∀ x, δ (σ x) = -(σ (δ x)))
+    (hdt : ∀ x, dt (σ x) = σ (dt x)) (X : cylinder σ) :
+    cylinder.diff σ δ dt (cylinder.parity σ X) =
+      -(cylinder.parity σ (cylinder.diff σ δ dt X)) := by
+  apply cylinder.ext σ
+  · simp only [cylinder.body_diff, cylinder.body_parity, map_neg, hδ]
+  · simp only [cylinder.dtPart_diff, cylinder.dtPart_parity, cylinder.body_parity,
+      map_neg, hδ, hdt, neg_neg, map_sub]
+private theorem commuteTwisted_of_coeff {R : Type*} [Ring R] (σ : R →+* R)
+    {p : R[X]} (hp : ∀ k x, p.coeff k * x = σ x * p.coeff k) (q : R[X]) :
+    p * q = q.map σ * p := by
+  ext n
+  simp only [coeff_mul, coeff_map]
+  rw [← Finset.Nat.sum_antidiagonal_swap]
+  apply Finset.sum_congr rfl
+  intro ik _
+  exact hp ik.2 (q.coeff ik.1)
+private theorem evenCylinder_commutes {R : Type*} [Ring R] (σ : R →+* R)
+    (hEven : ∀ a b, σ a = a → Commute a b)
+    (hOdd : ∀ a b, σ a = -a → a * b = σ b * a)
+    (X Y : cylinder (mapRingHom σ)) (hX : cylinder.parity (mapRingHom σ) X = X) :
+    Commute X Y := by
+  let s := mapRingHom σ
+  have he : s (cylinder.body s X) = cylinder.body s X := congrArg (cylinder.body s) hX
+  have ho : s (cylinder.dtPart s X) = -(cylinder.dtPart s X) := by
+    have h : -(s (cylinder.dtPart s X)) = cylinder.dtPart s X :=
+      congrArg (cylinder.dtPart s) hX
+    exact neg_eq_iff_eq_neg.mp h
+  have hE (q : R[X]) : Commute (cylinder.body s X) q :=
+    commute_of_coeff (fun k a => hEven _ a (by
+      have h := congrArg (fun p : R[X] => p.coeff k) he
+      change ((cylinder.body s X).map σ).coeff k = (cylinder.body s X).coeff k at h
+      rw [coeff_map] at h
+      exact h)) q
+  have hO (q : R[X]) : cylinder.dtPart s X * q = s q * cylinder.dtPart s X :=
+    commuteTwisted_of_coeff σ (fun k a => hOdd _ a (by
+      have h := congrArg (fun p : R[X] => p.coeff k) ho
+      change ((cylinder.dtPart s X).map σ).coeff k = (-(cylinder.dtPart s X)).coeff k at h
+      rw [coeff_map, coeff_neg] at h
+      exact h)) q
+  apply cylinder.ext s
+  · simp only [map_mul]
+    exact (hE _).eq
+  · rw [cylinder.dtPart_mul, cylinder.dtPart_mul, he, (hE _).eq, hO, add_comm]
+private theorem projectedPowerBianchi {A : Type*} [Ring A] (σ : A →+* A) (d : A →+ A)
+    (hd : ∀ a b, d (a * b) = d a * b + σ a * d b)
+    (hdd : ∀ a, d (d a) = 0) (P C : A) (hP : σ P = P) (hC : σ C = -C)
+    (hp : d P = P * C - C * P) (hF : σ (d C + C*C) = d C + C*C) (n : ℕ) :
+    d (P * (d C + C*C) ^ n) = P * (d C + C*C) ^ n * C - C * (P * (d C + C*C) ^ n) := by
+  let F := d C + C*C
+  have hb : d F = F * C - C * F := by
+    dsimp only [F]
+    rw [map_add, hdd, zero_add, hd, hC, neg_mul]
+    noncomm_ring
+  have h₁ : d 1 = 0 := by
+    have h := hd 1 1
+    simp only [mul_one, map_one, one_mul] at h
+    exact add_left_cancel (h.symm.trans (add_zero _).symm)
+  have hPow (k : ℕ) : d (F ^ k) = F ^ k * C - C * F ^ k := by
+    induction k with
+    | zero => simp [h₁]
+    | succ k ih =>
+      have hF' : σ F = F := hF
+      rw [pow_succ', hd, hF', hb, ih]
+      noncomm_ring
+  change d (P * F ^ n) = _
+  rw [hd, hP, hp, hPow]
+  noncomm_ring
+variable [Module ℝ R]
+
+private theorem trace_of_projectedPolynomialConnection_endpoints
+    (σ : R →+* R) (δ : R →ₗ[ℝ] R)
+    (hinv : ∀ x, σ (σ x) = x)
+    (hδ : ∀ x y, δ (x * y) = δ x * y + σ x * δ y)
+    (hsq : ∀ x, δ (δ x) = 0) (hanti : ∀ x, δ (σ x) = -(σ (δ x)))
+    (hEven : ∀ a b, σ a = a → Commute a b)
+    (hOdd : ∀ a b, σ a = -a → a * b = σ b * a)
+    (P : Matrix ι ι R) (A : Matrix ι ι R[X])
+    (hP : σ.mapMatrix P = P) (hA : (mapRingHom σ).mapMatrix A = -A)
+    (hpar : (C : R →+* R[X]).mapMatrix (δ.toAddMonoidHom.mapMatrix P) =
+      (C : R →+* R[X]).mapMatrix P * A - A * (C : R →+* R[X]).mapMatrix P)
+    (n : ℕ) :
+    let A₀ := (evalEndpoint (R := R) false).mapMatrix A
+    let A₁ := (evalEndpoint (R := R) true).mapMatrix A
+    ∃ b : R,
+      Matrix.trace (P * (δ.toAddMonoidHom.mapMatrix A₁ + A₁*A₁)^n) -
+        Matrix.trace (P * (δ.toAddMonoidHom.mapMatrix A₀ + A₀*A₀)^n) = δ b := by
+  dsimp only
+  let s := mapRingHom σ
+  let d := coeffMap δ.toAddMonoidHom
+  let dt := (derivative (R := R)).toAddMonoidHom
+  let j := cylinder.incl s
+  let S := cylinder.parity s
+  let D := cylinder.diff s d dt
+  let Q := j.mapMatrix ((C : R →+* R[X]).mapMatrix P)
+  let G := j.mapMatrix A
+  let F := D.mapMatrix G + G*G
+  let Z := Q * F ^ n
+  have hDm := cylinder.diff_mul s d dt (map_involutive σ hinv) (coeffMap_mul σ δ.toAddMonoidHom hδ)
+    (fun _ _ => derivative_mul) (coeffMap_map_anti σ δ.toAddMonoidHom hanti)
+  have hDs := cylinder.diff_sq s d dt (coeffMap_sq δ.toAddMonoidHom hsq)
+    (coeffMap_derivative δ.toAddMonoidHom)
+  have hDanti := diff_parity_anti s d dt (coeffMap_map_anti σ δ.toAddMonoidHom hanti)
+    (fun p => derivative_map p σ)
+  have hDmatAnti (L : Matrix ι ι (cylinder s)) :
+      D.mapMatrix (S.mapMatrix L) = -(S.mapMatrix (D.mapMatrix L)) := by
+    ext1 i j
+    exact hDanti (L i j)
+  have hQ : S.mapMatrix Q = Q := by
+    ext1 i j
+    apply cylinder.parity_incl s
+    change (C (P i j)).map σ = C (P i j)
+    rw [Polynomial.map_C]
+    exact congrArg (fun M : Matrix ι ι R => C (M i j)) hP
+  have hG : S.mapMatrix G = -G := by
+    ext1 i k
+    apply cylinder.ext s
+    · change s (A i k) = -(A i k)
+      exact congrArg (fun M : Matrix ι ι R[X] => M i k) hA
+    · change -(s 0) = -0
+      rw [map_zero]
+  have hF : S.mapMatrix F = F := by
+    have h : S.mapMatrix (D.mapMatrix G) = D.mapMatrix G := by
+      have he := hDmatAnti G
+      rw [hG, map_neg] at he
+      exact (neg_injective he).symm
+    change S.mapMatrix (D.mapMatrix G + G*G) = _
+    rw [map_add, h, map_mul, hG, neg_mul_neg]
+  have hparallel : D.mapMatrix Q = Q * G - G * Q := by
+    have hdQ : D.mapMatrix Q =
+        j.mapMatrix ((C : R →+* R[X]).mapMatrix (δ.toAddMonoidHom.mapMatrix P)) := by
+      ext1 i k
+      apply cylinder.ext s
+      · change coeffMap δ.toAddMonoidHom (C (P i k)) = C (δ (P i k))
+        simp only [← monomial_zero_left, coeffMap_monomial]
+        rfl
+      · change derivative (C (P i k)) - (d 0) = 0
+        simp [d]
+    rw [hdQ, hpar, map_sub, map_mul, map_mul]
+  have hz : D.mapMatrix Z = Z * G - G * Z :=
+    projectedPowerBianchi S.mapMatrix D.mapMatrix (matrixMap_diff_mul S D hDm)
+      (fun L => Matrix.ext fun i j => hDs (L i j)) Q G hQ hG hparallel hF n
+  have hZ : S.mapMatrix Z = Z := by
+    change S.mapMatrix (Q * F^n) = _
+    rw [map_mul, map_pow, hQ, hF]
+  have htr : D (Matrix.trace Z) = 0 := by
+    rw [AddMonoidHom.map_trace]
+    change Matrix.trace (D.mapMatrix Z) = 0
+    rw [hz, Matrix.trace_sub,
+      trace_mul_comm_of_entries Z G (fun i k X => evenCylinder_commutes σ hEven hOdd
+        (Z i k) X (congrArg (fun M : Matrix ι ι (cylinder s) => M i k) hZ)), sub_self]
+  let b := integral (cylinder.dtPart s (Matrix.trace Z))
+  have hexact := closedCylinder_endpoints_exact σ δ (Matrix.trace Z) htr
+  refine ⟨b, ?_⟩
+  have e (t : Bool) :
+      evalEndpoint t (cylinder.body s (Matrix.trace Z)) =
+        Matrix.trace (P * (δ.toAddMonoidHom.mapMatrix ((evalEndpoint t).mapMatrix A) +
+          (evalEndpoint t).mapMatrix A * (evalEndpoint t).mapMatrix A)^n) := by
+    let e := (evalEndpoint (R := R) t).comp (cylinder.body s)
+    change e (Matrix.trace Z) = _
+    rw [AddMonoidHom.map_trace]
+    change Matrix.trace (e.mapMatrix (Q * F^n)) = _
+    have eQ : e.mapMatrix Q = P := by
+      ext1 i k
+      change evalEndpoint t (C (P i k)) = P i k
+      rw [evalEndpoint_apply, eval_C]
+    have eG : e.mapMatrix G = (evalEndpoint t).mapMatrix A := rfl
+    have eDG : e.mapMatrix (D.mapMatrix G) =
+        δ.toAddMonoidHom.mapMatrix ((evalEndpoint t).mapMatrix A) := by
+      ext1 i k
+      exact evalEndpoint_coeffMap δ.toAddMonoidHom t (A i k)
+    rw [map_mul, map_pow, eQ, show e.mapMatrix F =
+      e.mapMatrix (D.mapMatrix G + G*G) from rfl, map_add, map_mul, eDG, eG]
+  have ha := e true
+  have hb := e false
+  rw [evalEndpoint_apply] at ha hb
+  exact (congrArg₂ (· - ·) ha.symm hb.symm).trans hexact
+
+
+/-- The trace powers of two connections preserving the same even projector
+differ by an exact element, by polynomial interpolation of the connections. -/
+public theorem projectedConnection_trace_endpoints_exact
+    (σ : R →+* R) (δ : R →ₗ[ℝ] R)
+    (hinv : ∀ x, σ (σ x) = x)
+    (hδ : ∀ x y, δ (x * y) = δ x * y + σ x * δ y)
+    (hsq : ∀ x, δ (δ x) = 0) (hanti : ∀ x, δ (σ x) = -(σ (δ x)))
+    (hEven : ∀ a b, σ a = a → Commute a b)
+    (hOdd : ∀ a b, σ a = -a → a * b = σ b * a)
+    (P A₀ A₁ : Matrix ι ι R) (hP : σ.mapMatrix P = P)
+    (hA₀ : σ.mapMatrix A₀ = -A₀) (hA₁ : σ.mapMatrix A₁ = -A₁)
+    (hpar₀ : δ.toAddMonoidHom.mapMatrix P = P*A₀ - A₀*P)
+    (hpar₁ : δ.toAddMonoidHom.mapMatrix P = P*A₁ - A₁*P)
+    (n : ℕ) :
+    ∃ b : R, Matrix.trace (P * (δ.toAddMonoidHom.mapMatrix A₁ + A₁ * A₁)^n) -
+      Matrix.trace (P * (δ.toAddMonoidHom.mapMatrix A₀ + A₀ * A₀)^n) = δ b := by
+  let lift : Matrix ι ι R →+* Matrix ι ι R[X] := (C : R →+* R[X]).mapMatrix
+  let Z : Matrix ι ι R[X] := diagonal (fun _ => X)
+  let A := lift A₀ + Z * lift (A₁ - A₀)
+  have hc : Commute (lift P) Z := by
+    show lift P * Z = Z * lift P
+    ext1 i j
+    simp only [Z, Matrix.mul_diagonal, Matrix.diagonal_mul]
+    exact (X_mul_C (P i j)).symm
+  have hdiff : P*(A₁ - A₀) = (A₁ - A₀)*P := by
+    apply sub_eq_zero.mp
+    calc
+      _ = (P*A₁ - A₁*P) - (P*A₀ - A₀*P) := by noncomm_ring
+      _ = 0 := by rw [← hpar₀, ← hpar₁, sub_self]
+  have hpar : lift (δ.toAddMonoidHom.mapMatrix P) = lift P * A - A * lift P := by
+    have h := congrArg lift hdiff
+    rw [map_mul, map_mul] at h
+    symm
+    calc
+      _ = lift P * lift A₀ - lift A₀ * lift P +
+          (lift P * Z) * lift (A₁ - A₀) - Z * (lift (A₁ - A₀) * lift P) := by
+        dsimp only [A]
+        noncomm_ring
+      _ = lift (P*A₀ - A₀*P) := by
+        rw [hc.eq, mul_assoc Z, h, add_sub_cancel_right, map_sub, map_mul, map_mul]
+      _ = _ := congrArg lift hpar₀.symm
+  let S : Matrix ι ι R[X] →+* Matrix ι ι R[X] := (mapRingHom σ).mapMatrix
+  have hZ : S Z = Z := by
+    ext1 i j
+    by_cases hij : i = j
+    · subst j
+      change (Z i i).map σ = Z i i
+      simp [Z]
+    · change (Z i j).map σ = Z i j
+      simp [Z, hij]
+  have hS_lift (W : Matrix ι ι R) : S (lift W) = lift (σ.mapMatrix W) := by
+    ext1 i j
+    change (C (W i j)).map σ = C (σ (W i j))
+    rw [Polynomial.map_C]
+  have hA : S A = -A := by
+    have hn : -A₁ - -A₀ = -(A₁ - A₀) := by abel
+    change S (lift A₀ + Z * lift (A₁-A₀)) = -(lift A₀ + Z * lift (A₁-A₀))
+    rw [map_add, map_mul, hZ, hS_lift, hS_lift, map_sub, hA₁, hA₀,
+      hn, map_neg, map_neg, mul_neg, ← neg_add]
+  have eLift (t : Bool) (W : Matrix ι ι R) :
+      (evalEndpoint t).mapMatrix (lift W) = W := by
+    ext1 i j
+    change evalEndpoint t (C (W i j)) = W i j
+    rw [evalEndpoint_apply, eval_C]
+  have eZ (t : Bool) : (evalEndpoint t).mapMatrix Z = if t then 1 else 0 := by
+    ext1 i j
+    by_cases h : i = j <;> cases t <;>
+      simp [Z, Matrix.one_apply, h, evalEndpoint_apply, eval_X]
+  have e₀ : (evalEndpoint false).mapMatrix A = A₀ := by
+    dsimp only [A]
+    rw [map_add, map_mul, eLift, eLift, eZ]
+    simp
+  have e₁ : (evalEndpoint true).mapMatrix A = A₁ := by
+    dsimp only [A]
+    rw [map_add, map_mul, eLift, eLift, eZ]
+    simp
+  have h := trace_of_projectedPolynomialConnection_endpoints σ δ hinv hδ hsq hanti hEven hOdd P A hP hA hpar n
+  dsimp only at h
+  simpa only [e₀, e₁] using h
 
 end PolynomialTrace
 

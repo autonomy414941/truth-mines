@@ -330,6 +330,8 @@ smoothness and norm-C¹ time dependence; it is not a formalization of their
 general metric theorem. This is a **frozen linear** solver, not quasilinear
 local existence, propagation of the Einstein constraints, or maximal development.
 
-## Nonlinear Friedrichs approximation
+## Nonlinear Friedrichs approximation and the local vacuum Cauchy construction
 
-The [quasilinear package](Quasilinear/README.md) constructs real physical approximations on ℝ³ with one H⁵ lifespan and uniform bounds at every fixed higher order.
+The [quasilinear package](Quasilinear/README.md) constructs real physical approximations on ℝ³ with one H⁵ lifespan and uniform bounds at every fixed higher order. Its [local Cauchy theorem](Quasilinear/LocalTransportData.lean) constructs the unsmoothed first-order solution, proves uniqueness against arbitrary smooth germs, and gives common-domain continuous dependence of every spacetime derivative.
+
+The [second-order wave theorem](Quasilinear/WaveWellPosed.lean) handles mixed time–space terms, a common state-dependent symmetric principal symbol and full first-jet forcing. Its [local vacuum application](../../../VacuumTrappedSurfaces/LocalVacuumDevelopment.lean) constructs an intrinsic smooth Ricci-flat Lorentzian metric from the actual three-dimensional constrained data, without assuming a spacetime gauge constraint. It does not claim the maximal development.

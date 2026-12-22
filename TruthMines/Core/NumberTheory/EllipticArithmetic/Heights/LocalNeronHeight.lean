@@ -92,6 +92,17 @@ private theorem deltaLog_smul (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
   push_cast
   ring
 
+/-- The distortion of a point is computed by any nonzero rescaling of its
+native homogeneous x-representative. -/
+theorem logDuplicationRatio_eq_of_scaled_representative (v : AbsoluteValue K ℝ)
+    (W : WeierstrassCurve K) (P : W.toAffine.Point) {X : Fin 2 → K}
+    (hX : ∃ a : K, a ≠ 0 ∧ X = a • P.xRep) :
+    logDuplicationRatio v W P = Real.log (radius v (duplicationLift W X)) -
+      4 * Real.log (radius v X) := by
+  obtain ⟨a, ha, rfl⟩ := hX
+  rw [logDuplicationRatio_eq_log_radius_duplicationLift]
+  exact (deltaLog_smul v W ha P.xRep_ne_zero (duplicationLift_xRep_ne_zero P)).symm
+
 private theorem deltaLog_variableChange (v : AbsoluteValue K ℝ) (C : VariableChange K)
     (W : WeierstrassCurve K) (X : Fin 2 → K) (hδ : duplicationLift (C • W) X ≠ 0) :
     deltaLog v W (actionOnRep C X) =
@@ -108,12 +119,6 @@ private theorem deltaLog_eq_logDuplicationRatio (v : AbsoluteValue K ℝ)
     deltaLog v W P.xRep = logDuplicationRatio v W P :=
   (logDuplicationRatio_eq_log_radius_duplicationLift v W P).symm
 
-private theorem delta_xRep_ne_zero {W : WeierstrassCurve K} [DecidableEq K] (P : W.toAffine.Point) :
-    duplicationLift W P.xRep ≠ 0 := by
-  obtain ⟨a, ha, h⟩ := duplicationLift_eq_smul_xRep P
-  rw [h]
-  exact smul_ne_zero ha ((2 : ℕ) • P).xRep_ne_zero
-
 private theorem logDuplicationRatio_variableChange (v : AbsoluteValue K ℝ) (C : VariableChange K)
     (W : WeierstrassCurve K) [DecidableEq K] (P : (C • W).toAffine.Point) :
     logDuplicationRatio v W (variableChangePointEquiv C W P) =
@@ -121,12 +126,12 @@ private theorem logDuplicationRatio_variableChange (v : AbsoluteValue K ℝ) (C 
         changeLog v C (((2 : ℕ) • P).xRep) - 4 * changeLog v C P.xRep := by
   let Q := variableChangePointEquiv C W P
   obtain ⟨a, ha, hQ⟩ := pointChange_scalar C W P
-  have hR := deltaLog_smul v W ha Q.xRep_ne_zero (delta_xRep_ne_zero Q)
+  have hR := deltaLog_smul v W ha Q.xRep_ne_zero (duplicationLift_xRep_ne_zero Q)
   obtain ⟨b, hb, hP⟩ := duplicationLift_eq_smul_xRep P
   have hG := changeLog_smul v C hb ((2 : ℕ) • P).xRep_ne_zero
   change actionOnRep C P.xRep = a • Q.xRep at hQ
   rw [← deltaLog_eq_logDuplicationRatio, ← deltaLog_eq_logDuplicationRatio, ← hR, ← hQ,
-    deltaLog_variableChange v C W P.xRep (delta_xRep_ne_zero P)]
+    deltaLog_variableChange v C W P.xRep (duplicationLift_xRep_ne_zero P)]
   rw [hP, hG]
 
 

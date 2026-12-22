@@ -136,10 +136,9 @@ This is the smooth projector route to
 [Melrose, Proposition 45 and (L20.32)](https://math.mit.edu/~rbm/18.157-F05-Chapter20.pdf#page=4)
 with the complex normalization stated above. It does not claim a
 comparison to rational or singular cohomology, an Atiyah–Hirzebruch
-isomorphism, or a statement about algebraic cycles. The next section
-proves the degree-two Hodge type comparison for holomorphic bundles;
-identifying the higher components with type `(k,k)` representatives
-remains separate.
+isomorphism, or a statement about algebraic cycles. The next sections
+describe the Hodge type comparison for holomorphic bundles, first in
+degree two and then in every even degree.
 
 ## Holomorphic first Chern type
 
@@ -165,6 +164,33 @@ This is the degree-two case. It does not identify de Rham with rational
 or singular cohomology, construct algebraic cycle classes, or address
 the Hodge conjecture.
 
+## Holomorphic Chern character in every degree
+
+[HolomorphicChernTypes.lean](HolomorphicChernTypes.lean) proves that the
+existing character component in every degree `2n` has a closed
+representative of pointwise Hodge type `(n,n)` on the same compact
+complex manifold and native holomorphic bundle. The normalization and
+underlying smooth realification are those of the existing character.
+
+The common native-frame and coordinate gluing now retains the complete
+endomorphism correction `D = U(A - B)V`, where `A` and `B` are the
+Hermitian Chern and Grassmann coefficients. The two ambient connections
+with coefficients `[P,dP]` and `[P,dP] + D` both preserve `P`. Their
+projected curvature traces are compared by the polynomial cylinder for
+geometric exterior forms. The ambient curvature may have an additional
+complementary block: only the projection to the split image is shown
+to have type `(1,1)`. The genuine wedge preserves the full circle
+character, giving the higher balanced types. Formal parameter
+integration identifies the classes in the existing de Rham quotient,
+including degree zero.
+
+The classical inputs are
+[Demailly, Chapter V, Theorem 12.4](https://people.math.harvard.edu/~demarco/Math274/Demailly_ComplexAnalyticDiffGeom.pdf#page=269)
+and
+[Melrose, Proposition 45](https://math.mit.edu/~rbm/18.157-F05-Chapter20.pdf#page=4).
+The theorem asserts neither rationality of the class in a singular
+comparison nor algebraic-cycle surjectivity.
+
 ## Related mechanization
 
 The [XuGo projection Chern–Weil family](https://github.com/euc-ai/xugo/tree/1f568911d77e/library/proofs/manifold/chern_weil)
@@ -188,3 +214,9 @@ ring Chern character. The related
 describes its Chern-character layer at `065d36b` as formal polynomials,
 not yet classes of actual bundles; the project also has a separate
 topological first Chern class.
+For holomorphic bundles,
+[O'Desky, AG.0368](https://andrewodesky.com/rh/lean/GlobalTheory.ChernCalc.dbarCoh_chernFld/)
+compares Dolbeault classes of determinant Chern forms of compatible
+local matrix families. The statement here instead compares every trace
+power with the existing geometric bundle character in the ordinary
+smooth de Rham quotient over the same manifold.

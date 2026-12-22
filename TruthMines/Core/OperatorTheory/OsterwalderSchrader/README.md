@@ -10,6 +10,57 @@ This module formalizes classical operator quantization, not the Yang–Mills mas
 * `EuclideanMeasure` builds actual Koopman pullbacks on Mathlib `L²(μ)` and identifies every shifted correlation `∫ conjugate(F(θx)) G(τ_t x) dμ` with a matrix coefficient of the completed transfer. Here measure preservation, the original integral site positivity, invariance of the positive-time subspace forward, and strong continuity on ambient `L²` are inputs; none of the conclusions about the physical semigroup is assumed.
 * The downstream `YangMills4DPlaquetteCorrelationLength.SitePhysicalHilbert` constructs the completed Hilbert space of the actual SU(N) Wilson site reflection for all even temporal extents and real couplings, including a unit vacuum. It makes no translation-invariance claim for the positive half of a finite circle.
 
+### Minimal Euclidean dilation of the physical transfer
+
+[Existence](EuclideanDilation/Existence.lean) and
+[uniqueness](EuclideanDilation/Uniqueness.lean) prove the converse to
+semigroup quantization in
+[Neeb–Ólafsson, Proposition 4.1](https://arxiv.org/pdf/1312.6161#page=20)
+([published version](https://doi.org/10.1007/s11785-014-0402-2)).
+Given a strongly continuous Hermitian contraction semigroup $C$ on a
+complex Hilbert space $H$, they construct a complete Euclidean Hilbert
+space $E$, a strongly continuous unitary translation group $U$ and a
+reflection-positive future $E_+$. The embedded slice $JH$ is the entire
+reflection-fixed part of $E_+$. Translations of $JH$ span a dense subspace
+of $E$. On the genuine OS completion, $qJ$ is a unitary from $H$ and
+intertwines $C$ with the physical transfer at every nonnegative time.
+
+The characterization of the slice makes the unitary between two such
+realizations unique once it must send $Jx$ to $J'x$ for every $x$.
+It intertwines the ambient groups and reflections and identifies the
+closed futures. This is a dilation in Euclidean time. The unitary group
+of real-time Hamiltonian evolution acts on the physical space itself.
+
+The proof uses the following identity.
+
+$$
+ \langle U_s Jx, U_t Jy\rangle_E=\langle x,C_{|s-t|}y\rangle_H.
+$$
+
+* [Kernel positivity](EuclideanDilation/Kernel.lean) follows by removing
+  the earliest time in a finite sum and completing a square. Mathlib's
+  vector-valued reproducing kernel space then gives $E$. Strong continuity
+  passes from individual kernel vectors to their closed span by isometry.
+* For $f\in E_+$ one has $f(-t)=C_t f(0)$ when $t\ge0$. The
+  [reflected form](EuclideanDilation/Future.lean) is exactly the inner
+  product of the values at zero. This proves the
+  [quotient identification](EuclideanDilation/Quantization.lean).
+* In any such realization a future vector orthogonal to all future
+  translates of the slice has zero physical image, so is also orthogonal
+  to all past translates. Cyclicity forces it to vanish. This
+  [minimality argument](EuclideanDilation/Minimal.lean) and the orbit
+  identity give uniqueness.
+
+The [measure version](EuclideanDilation/Measure.lean) recovers all
+reflected integrals of the original time action. The
+[Schwinger version](EuclideanDilation/Schwinger.lean) realizes every
+shifted polynomial pair of the existing intrinsic transfer and keeps the
+normalized vacuum fixed. In particular this applies to the scalar OS
+time data obtained from
+[bounded Wilson slice fields](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.lean).
+It does not recover an original Euclidean field measure, rotation
+covariance, a non-vacuum excitation or a mass gap.
+
 ### Time-zero multiplication and ordered fields
 
 [TimeZeroSharp](TimeZeroSharp.lean) constructs the unique unital star
@@ -58,7 +109,7 @@ Let T be the positive one-step transfer for any [actual even-periodic infinite-v
 * for every continuous gauge-invariant observable F of a bounded future time window there is C_F with |C(F,F;n)| ≤ C_F rⁿ for every n ≥ 0;
 * for every two such F,G there is C_F,G with |C(F,G;n)| ≤ C_F,G rⁿ for every n ≥ 0.
 
-Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure minus the conjugate of the mean of F times the mean of G. The rate r is common but the prefactors may vary. For r < 1 the spectral interval is a genuine gap above the chosen vacuum. The theorem does **not** show that any r < 1 exists, promote one empirical channel to all states, or take a continuum limit.
+Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure minus the conjugate of the mean of F times the mean of G. The rate r is common but the prefactors may vary. For r < 1 the spectral interval is a genuine gap above the chosen vacuum. The theorem does **not** show that any r < 1 exists, promote one empirical channel to all states, or take a continuum limit. A rate is proved at [strong coupling](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md).
 
 **Why these are the right test vectors.** The [actual observables](../../MeasureTheory/GaugeTheory/FutureObservables.lean) form a complex submodule: the sum of two time windows has the larger width, and scalar multiplication preserves a window. The existing [`denseRange_localQ`](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Physical.lean) proves density of the **image itself**, not just its span. Projection onto Ω-perp is continuous and onto, so the centered images are dense there. `vacuumRestriction_apply_coe` shows that compression agrees with the true restricted dynamics. `localQ_connectedCoefficient` identifies the vacuum subtraction with the actual integrals, also at n = 0.
 

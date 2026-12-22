@@ -29,38 +29,7 @@ open scoped ContDiff Topology
 
 namespace TruthMines.BlackHoleUniqueness
 
-/-! ### 1. Congruence of `ricci4` on open sets and `liftRY4` derivative bridge -/
-
-lemma ricci4_congr_open {g₁ g₂ : Sym2Field4} {U : Set Vec4}
-    (hU : IsOpen U) (heq : ∀ y ∈ U, g₁ y = g₂ y) {x : Vec4} (hx : x ∈ U)
-    (μ ν : Fin 4) :
-    ricci4 g₁ x μ ν = ricci4 g₂ x μ ν := by
-  have hchris : ∀ y ∈ U, ∀ σ a b : Fin 4, christoffel4 g₁ y σ a b = christoffel4 g₂ y σ a b := by
-    intro y hy σ a b
-    have hev_entry : ∀ p q : Fin 4,
-        (fun w => g₁ w p q) =ᶠ[𝓝 y] (fun w => g₂ w p q) := by
-      intro p q
-      filter_upwards [hU.mem_nhds hy] with w hw
-      rw [heq w hw]
-    unfold christoffel4
-    rw [heq y hy]
-    congr 1
-    refine Finset.sum_congr rfl fun ρ _ => ?_
-    rw [pderiv4_eq_of_eventuallyEq (hev_entry a ρ) b,
-      pderiv4_eq_of_eventuallyEq (hev_entry b ρ) a,
-      pderiv4_eq_of_eventuallyEq (hev_entry a b) ρ]
-  have hev_c : ∀ σ a b : Fin 4,
-      (fun w => christoffel4 g₁ w σ a b) =ᶠ[𝓝 x] (fun w => christoffel4 g₂ w σ a b) := by
-    intro σ a b
-    filter_upwards [hU.mem_nhds hx] with w hw
-    exact hchris w hw σ a b
-  unfold ricci4 riemann4
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [pderiv4_eq_of_eventuallyEq (hev_c σ ν μ) σ,
-    pderiv4_eq_of_eventuallyEq (hev_c σ σ μ) ν]
-  congr 1
-  refine Finset.sum_congr rfl fun lam _ => ?_
-  rw [hchris x hx σ σ lam, hchris x hx lam ν μ, hchris x hx σ ν lam, hchris x hx lam σ μ]
+/-! ### 1. The `liftRY4` derivative bridge -/
 
 lemma pderiv4_one_liftRY4 {F : ℝ → ℝ → ℝ} {z : Vec4}
     (hd : DifferentiableAt ℝ (liftRY4 F) z) :

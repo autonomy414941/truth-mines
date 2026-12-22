@@ -292,8 +292,19 @@ coordinate-permutation transport (`spacetimePermDim`, `pullSpacetimePerm`,
 [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
 gives the original finite link-reflection positivity at even time extent
 `2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
-observables supported on the link-positive half. The finite shifted-Hankel
-corollaries and the actual infinite Wilson limit remain downstream.
+observables supported on the link-positive half. It is a case of
+`wilsonExpectationC_linkReflect_sum_pos`, where the half observables may be
+matrix entries of open lines and only the paired observable is gauge invariant,
+and where the couplings of crossing plaquettes may be lowered separately to any
+nonnegative values. The finite shifted-Hankel corollaries and the actual
+infinite Wilson limit remain downstream.
+
+[`WilsonLoopReflection.lean`](WilsonLoopReflection.lean) applies both reflections
+to rectangular Wilson loops on the torus. In every coordinate plane the mean of
+`Re tr U` is nonnegative and log-convex in each side of even torus length, for
+loops short compared with the torus. The mean of a plaquette remains nonnegative
+when its own coupling is switched off. The infinite-volume static potential and
+string tension are downstream.
 
 [`WilsonTransferKernel.lean`](WilsonTransferKernel.lean) proves compactness
 and positivity of the actual Wilson link kernel on finite product Haar L².
@@ -304,6 +315,12 @@ against normalized Haar, and the operator is strictly positive at positive
 coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
 and temporal actions, the Haar-L² pullback, and the Gauss projection.
 A gauge-invariant continuous function represents a physical vector.
+
+[`LocalWilson/StrictTransfer.lean`](LocalWilson/StrictTransfer.lean) uses
+the one-link specialization of the same kernel to prove injectivity on
+completed spaces of gauge-invariant windows satisfying local Wilson
+resampling. The [infinite-volume application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
+derives the resampling identity from the original periodic laws.
 
 [`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
 summable Wilson rank-one expansion into a closed-path Hilbert trace.
@@ -351,6 +368,30 @@ identity for arbitrary complex families, not just the displayed example.
 It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
+
+## Dobrushin uniqueness and finite-range observables
+
+[`DobrushinComparison.lean`](DobrushinComparison.lean) proves a finite-range form
+of Dobrushin's comparison theorem, for two laws with the same single-site
+specification on a countable product of compact metrizable spaces, with finitely
+many neighbours per site. If a change
+of one neighbour moves the log-density by at most `2 b` and there are `k`
+neighbours with multiplicity, then `k tanh b < 1` gives uniqueness of the Gibbs
+law and decay of covariances at the rate `k tanh b` per step
+(Dobrushin, *Theory Probab. Appl.* 15 (1970) 458–486; Georgii, *Gibbs Measures
+and Phase Transitions*, Theorems 8.7 and 8.20). No gauge structure is used, so
+other lattice models can use the same file. The underlying estimate
+`FiniteRangeInteraction.exists_resampling` holds for Banach-valued functions and
+for averages inside a set of sites, uniformly in the coordinates outside it. The
+[strong-coupling area law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
+applies it to one layer of parallel links at a time, with the rectangular loops on
+`ℤ⁴` of [`InfiniteWilsonLoop.lean`](InfiniteWilsonLoop.lean).
+
+[`LocalObservables.lean`](LocalObservables.lean) proves that continuous
+gauge-invariant observables of finitely many links are uniformly dense among
+those of a bounded time window, for any compact metrizable gauge group. The
+[strong-coupling Wilson gap](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
+combines the two.
 
 ## Ranked-forest gauge fixing and periodic one-axis coarsening
 
