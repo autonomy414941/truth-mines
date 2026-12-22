@@ -10,8 +10,12 @@ If a Banach space contains a subspace isomorphic to `c₀`, then it has an infin
 finite-rank perturbations of the identity that is discrete in the strong operator topology. The
 group consists of the finite sign changes of the coordinates in a subspace isomorphic to the space
 `c` of convergent sequences, extended to the whole space by the Hahn–Banach theorem. A vector whose
-coordinates are all equal to `1` distinguishes its elements. Sign changes on the space `c` are the
-example of Antunes, Ferenczi, Grivaux and Rosendal.
+coordinates are all equal to `1` distinguishes its elements.
+
+Antunes, Ferenczi, Grivaux and Rosendal showed that the sign changes on `c` with eventually constant
+signs form a discrete group. The group used here corresponds to its subgroup of index two in which
+the signs are eventually `+1`. The other sign changes, for example `-1`, are not finite-rank
+perturbations of the identity.
 -/
 
 @[expose] public section
@@ -23,8 +27,9 @@ namespace TruthMines.DiscreteGroupsOfFiniteRankPerturbations
 
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-/-- The projection onto the span of the vectors `v n` with `n ∈ A`, along the common kernel of the
-functionals `φ n`. -/
+/-- The operator `x ↦ ∑ n ∈ A, φ n x • v n`. If the functionals `φ n` are biorthogonal to the
+vectors `v n`, then it is the projection onto the span of the vectors `v n` with `n ∈ A`, along the
+common kernel of the functionals `φ n` with `n ∈ A`. -/
 def coordProj (φ : ℕ → StrongDual 𝕜 X) (v : ℕ → X) (A : Finset ℕ) : X →L[𝕜] X :=
   ∑ n ∈ A, (φ n).smulRight (v n)
 

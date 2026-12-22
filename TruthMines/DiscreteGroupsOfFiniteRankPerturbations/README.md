@@ -27,11 +27,11 @@ Separability is not assumed.
    (Pacific J. Math. 301, 2019): "Does there exist a reflexive space $X$ with an
    SOT-discrete infinite bounded group $G\leqslant GL(X)$ such that all elements
    of $G$ are finite rank perturbations of the identity?" By the corollary, there
-   is no such space. Their paper constructs two infinite bounded SOT-discrete
-   groups of finite-rank perturbations of the identity, on $c$ (Proposition 4.3)
-   and on $c_0$ (Proposition 6.1), and says of the second: "One may wonder about
-   the role of the space $c_0$ in this construction." By the theorem, a space
-   without a copy of $c_0$ has no such groups.
+   is no such space. Their Proposition 6.1 constructs infinite bounded
+   SOT-discrete groups of finite-rank perturbations of the identity on $c_0$, and
+   they write about this example: "One may wonder about the role of the space
+   $c_0$ in this construction." By the theorem, a space without a copy of $c_0$
+   has no such groups.
 2. **Problem 5.6** in the survey of Cabello Sánchez, Ferenczi and
    Randrianantoanina,
    [*On Mazur rotations problem and its multidimensional versions*](https://arxiv.org/abs/2012.08344):
@@ -50,9 +50,16 @@ Separability is not assumed.
   [*On isometry groups and maximal symmetry*](https://arxiv.org/abs/1106.5020)
   (Duke Math. J. 162, 2013), asked in Problem 8.11 for a separable space $X$ and
   an infinite bounded SOT-discrete subgroup of $GL_f(X)$. Antunes, Ferenczi,
-  Grivaux and Rosendal found one on the space $c$ of convergent sequences, which
-  is isomorphic to $c_0$. Its elements change signs of coordinates (Proposition
-  4.3 and Remark 4.4). If $X$ is separable and contains $c_0$, then $c_0$ is
+  Grivaux and Rosendal answered this with sign changes on the space $c$ of
+  convergent sequences, which is isomorphic to $c_0$. Their Proposition 4.3
+  shows that the isometries $(x_k)\mapsto(\varepsilon_kx_k)$ of $c$, with signs
+  $\varepsilon_k=\pm1$ that are eventually constant, form an SOT-discrete group.
+  The example is the subgroup of index two in which the signs are eventually
+  $+1$, that is, the group of the sign changes of finitely many coordinates.
+  Only this subgroup is contained in $GL_f(c)$: if the signs are eventually
+  $-1$, as for $-1$ itself, then the isometry minus the identity has infinite
+  rank. (Remark 4.4 of their paper attributes the finite-rank property to the
+  whole group.) If $X$ is separable and contains $c_0$, then $c_0$ is
   complemented in $X$ by Sobczyk's theorem, so the example extends to $X$, as in
   their Theorem 4.6 on cyclic groups. The new part of the theorem is the
   converse: such a group can exist only if $X$ contains $c_0$.
