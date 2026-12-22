@@ -152,8 +152,6 @@ def ends (W : Equiv.Perm K) : C(I, Mat K) →⋆ₐ[ℂ] Mat K × Mat K where
     refine Prod.ext rfl ?_
     exact map_star (tw W) (g 1)
 
-theorem ends_apply (W : Equiv.Perm K) (g : C(I, Mat K)) : ends W g = (g 0, tw W (g 1)) := rfl
-
 /-- The paths whose ends are block diagonal for `K = P ⊔ Pᶜ` with a common block on `Pᶜ`. -/
 def intervalAlgebra (W : Equiv.Perm K) (P : K → Bool) : StarSubalgebra ℂ C(I, Mat K) :=
   (endAlgebra P).comap (ends W)
@@ -301,8 +299,6 @@ theorem mem_endAlgebra_false {M : Mat K} : (M, M) ∈ endAlgebra (fun _ : K => f
 theorem tw_inv_tw (W : Equiv.Perm K) (M : Mat K) : tw W⁻¹ (tw W M) = M := by
   ext i j; simp [tw_apply]
 
-theorem tw_one (M : Mat K) : tw 1 M = M := rfl
-
 /-- Swapping the two ends of a pair and transporting back by `W`. -/
 theorem swap_mem_endAlgebra {W : Equiv.Perm K} {P : K → Bool} {M N : Mat K}
     (h : (M, tw W N) ∈ endAlgebra P) :
@@ -361,7 +357,8 @@ theorem connect_mem {W : Equiv.Perm K} {P : K → Bool} (v : ℕ) {g : C(I, Mat 
     simp [slotPath]
     try norm_num
 
-/-- The connecting map halves the scale on which a path oscillates. -/
+/-- If `g` varies by at most `δ` over distances at most `η`, then its image under the connecting map
+varies by at most `δ` over distances at most `2 * η`. -/
 theorem connect_osc (v : ℕ) {g : C(I, Mat K)} {η δ : ℝ} (hδ : 0 ≤ δ)
     (hg : ∀ s t, dist s t ≤ η → ‖g s - g t‖ ≤ δ) (s t : I) (hst : dist s t ≤ 2 * η) :
     ‖connect v g s - connect v g t‖ ≤ δ := by

@@ -36,10 +36,12 @@ Willett.
 
 - Jaime and Willett proved that weak complexity rank at most one implies real
   rank zero for *simple* separable unital C\*-algebras (Proposition 3.9). The
-  algebra constructed here is not simple, so simplicity cannot be dropped.
+  theorem above shows that simplicity cannot be dropped. In particular, the algebra
+  constructed here is not simple; this consequence is not formalized.
 - Conversely, a separable unital C\*-algebra of real rank zero and nuclear
   dimension at most one has weak complexity rank at most one (Theorem 3.2 there).
-  By the theorem above, the assumption of real rank zero is not necessary.
+  By the theorem above, real rank zero is not a necessary condition for weak
+  complexity rank at most one.
 
 ## Relation to the UCT problem
 
@@ -70,7 +72,8 @@ $$g\!\left(\tfrac{s}{2}\right),\ g\!\left(\tfrac{1+s}{2}\right)\quad(0\le i\le v
 that is, $v+1$ forward and $v$ backward copies of $g$, each cut into two halves.
 The ends are matched so that the image lies in an algebra of the same kind, with
 $\alpha'=\alpha^{v+1}\oplus\beta^{v}$ and $\beta'=\beta^{v+1}\oplus\alpha^{v}$ up
-to permutations. Each connecting map halves the scale of oscillation.
+to permutations. If $g$ varies by at most $\delta$ over distances at most $\eta$, then
+its image varies by at most $\delta$ over distances at most $2\eta$.
 
 **The obstruction** ([Sign.lean](Sign.lean)). If $g\in A(W,P)$ is self-adjoint and
 all $g(s)$ are invertible, then $\det g(0)$ and $\det g(1)$ have the same sign.
@@ -84,7 +87,7 @@ of invertible matrices.
 **The decomposition** ([Decomposition.lean](Decomposition.lean)). Give the
 $i$-th forward and the $i$-th backward copy the weight $i/v$, and let $h$ be the
 corresponding constant diagonal path. It commutes with the image of $g$. Let $g$
-have oscillation at most $\delta$.
+vary by at most $\delta$ on $[0,1]$.
 
 - $h\cdot(\text{image of }g)$ is within $\delta$ of a constant path in the next
   algebra: the weights of the $i$-th forward and backward copies agree, and the
@@ -103,7 +106,8 @@ finite-dimensional subalgebras.
 $C[0,1]$ and use the multiplicity $v=n+1$ at the stage $n$. Let $A$ be the closure
 in $\prod_n(M_{K_n}\oplus M_{K_n})$ of the bounded sequences that eventually have
 the form $(g_n(0),\tilde g_n(1))$, where $g_{n+1}$ is the image of $g_n$. The
-oscillation of $g_n$ tends to zero and $v$ tends to infinity, so the decomposition
+paths $g_n$ are uniformly continuous, so by the estimate for the connecting maps the
+oscillation of $g_n$ on $[0,1]$ tends to zero. Also $v$ tends to infinity, so the decomposition
 gives weak complexity rank at most one. The first finitely many coordinates only
 contribute finite-dimensional summands. If $A$ had real rank zero, then the
 element defined by $2t-1$ would be close to an invertible self-adjoint element,
