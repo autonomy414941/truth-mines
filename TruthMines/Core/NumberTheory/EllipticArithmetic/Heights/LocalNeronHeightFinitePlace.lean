@@ -1,0 +1,69 @@
+module
+
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronHeightSmooth
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.NumberFieldSmoothReduction
+
+/-!
+# Smooth-reduction Néron heights at finite places
+
+Silverman's Appendix C.18, Theorem 18.3(b), is applied to the genuine
+smooth-reduction subgroup at every finite completion of every number field.
+Core's place norm and the existing base-change theorem identify this with
+the corresponding finite term in the global Néron–Tate height decomposition.
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic
+
+open WeierstrassCurve TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
+open TruthMines.Core.NumberTheory.Arith.Local (integers)
+open scoped Padic Classical
+
+section FinitePlace
+variable {A : Type*} [Field A] [NumberField A] {p : ℕ} [Fact p.Prime] (v : PPlace A p)
+local notation "Kᵥ" => v.place.Completion
+
+/-- Silverman C.18.3(b) on every finite number-field completion, including
+nonsingular specializations at bad reduction. -/
+theorem finitePlace_localNeronHeight_eq_of_smooth (W : WeierstrassCurve Kᵥ)
+    [W.IsElliptic] [W.IsMinimal (integers Kᵥ)] {x y : Kᵥ} (h : W.toAffine.Nonsingular x y)
+    (hP : Affine.Point.some x y h ∈ placeNativeSmoothReductionSubgroup v W) :
+    localNeronHeight (NormedField.toAbsoluteValue Kᵥ) W ⟨Affine.Point.some x y h, by simp⟩ =
+      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 :=
+  localNeronHeight_eq_of_smoothSubgroup W (placeNativeSmoothReductionSubgroup v W)
+    (fun _ h' ↦ h') h hP
+
+/-- The global finite term can be evaluated on any explicitly chosen minimal
+model after the actual Weierstrass variable change, without assuming the global
+equation was already minimal at the place. -/
+theorem numberField_localNeronHeight_eq_of_finitePlace_minimalChange
+    (W : WeierstrassCurve A) [W.IsElliptic] (C : VariableChange Kᵥ)
+    [(C • W.baseChange Kᵥ).IsMinimal (integers Kᵥ)]
+    {P : W.toAffine.Point} (h₀ : P ≠ 0) {x y : Kᵥ}
+    (h : (C • W.baseChange Kᵥ).toAffine.Nonsingular x y)
+    (he : variableChangePointEquiv C (W.baseChange Kᵥ) (Affine.Point.some x y h) =
+      baseChangePointHom Kᵥ W P)
+    (hs : Affine.Point.some x y h ∈ placeNativeSmoothReductionSubgroup v (C • W.baseChange Kᵥ)) :
+    localNeronHeight v.place.abv W ⟨P, h₀⟩ =
+      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖(C • W.baseChange Kᵥ).Δ‖ / 12 := by
+  rw [← localNeronHeight_baseChange_eq v.place.abv (NormedField.toAbsoluteValue Kᵥ)
+    (fun t ↦ v.place.norm_algebraMap t)]
+  calc
+    _ = localNeronHeight (NormedField.toAbsoluteValue Kᵥ) (C • W.baseChange Kᵥ)
+          ⟨Affine.Point.some x y h, by simp⟩ := by
+        rw [← localNeronHeight_variableChange (NormedField.toAbsoluteValue Kᵥ) C (W.baseChange Kᵥ)]
+        congr 1
+        exact Subtype.ext he.symm
+    _ = _ := finitePlace_localNeronHeight_eq_of_smooth v _ h hs
+
+end FinitePlace
+
+end TruthMines.Core.NumberTheory.EllipticArithmetic
+
+end

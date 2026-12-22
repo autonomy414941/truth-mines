@@ -2,13 +2,14 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.AffineTranslation
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.GaugeMeasure
+import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 import Mathlib.NumberTheory.Padics.Complex
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# The native identity reduction subgroup over the p-adic numbers
+# The native identity reduction subgroup and isometric descent
 
 An integral smooth affine residue disk is exactly a translate of the
 identity residue disk. Over the completed algebraic closure two elementary
@@ -356,15 +357,13 @@ open WeierstrassCurve
 open scoped Padic Classical
 open TruthMines.Core.NumberTheory.Arith.Local (integers mem_integers)
 
-variable (p : ℕ) [Fact p.Prime]
-
-/-- The actual identity reduction disk is a subgroup over every p-adic
-field of rational numbers, and translation in it preserves the native
-parameter metric. The auxiliary smooth affine point is only used after
-isometric base change, so it need not exist over the original residue
-field. -/
-theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
-    [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] :
+/-- The native formal disc over a field with an isometric embedding into an
+algebraically closed complete field of characteristic zero. -/
+theorem nativeFormalDisc_add_isometry_of_algClosed
+    {K F : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
+    [NontriviallyNormedField F] [IsUltrametricDist F] [CompleteSpace F] [IsAlgClosed F] [CharZero F]
+    (f : K →+* F) (hnorm : ∀ x, ‖f x‖ = ‖x‖) (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral (integers K)] :
     (∀ A B : W.toAffine.Point, nativeProjectiveSpecializesInfinity W A →
       nativeProjectiveSpecializesInfinity W B → nativeProjectiveSpecializesInfinity W (A + B)) ∧
     (∀ A : W.toAffine.Point, nativeProjectiveSpecializesInfinity W A →
@@ -373,26 +372,25 @@ theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
       nativeProjectiveSpecializesInfinity W A → nativeProjectiveSpecializesInfinity W B →
       ‖nativeZ W (T + A) - nativeZ W (T + B)‖ = ‖nativeZ W A - nativeZ W B‖) := by
   classical
-  let f : ℚ_[p] →ₐ[ℚ_[p]] ℂ_[p] := Algebra.ofId _ _
-  let V := W.map f.toRingHom
+  let : Algebra K F := f.toAlgebra
+  let V := W.baseChange F
   have : V.IsElliptic := by
     dsimp only [V]
     infer_instance
-  let φ : W.toAffine.Point →+ V.toAffine.Point := Affine.Point.map (W' := W.toAffine) f
-  have hnorm (x : ℚ_[p]) : ‖f x‖ = ‖x‖ := PadicComplex.norm_extends' p x
-  let O := integers ℂ_[p]
-  have lift_coeff (x : ℚ_[p]) (hx : ‖x‖ ≤ 1) : ∃ r : O, algebraMap O ℂ_[p] r = f x :=
+  let φ : W.toAffine.Point →+ V.toAffine.Point := baseChangePointHom F W
+  let O := integers F
+  have lift_coeff (x : K) (hx : ‖x‖ ≤ 1) : ∃ r : O, algebraMap O F r = f x :=
     ⟨⟨f x, mem_integers.mpr ((hnorm x).trans_le hx)⟩, rfl⟩
   have hW := normIntegral_of_isIntegral W
   have : V.IsIntegral O :=
     isIntegral_of_exists_lift O (lift_coeff W.a₁ hW.norm_a₁) (lift_coeff W.a₂ hW.norm_a₂)
       (lift_coeff W.a₃ hW.norm_a₃) (lift_coeff W.a₄ hW.norm_a₄) (lift_coeff W.a₆ hW.norm_a₆)
   let V₀ := V.integralModel O
-  have hV : V₀.map (algebraMap O ℂ_[p]) = V := baseChange_integralModel_eq O V
+  have hV : V₀.map (algebraMap O F) = V := baseChange_integralModel_eq O V
   obtain ⟨X,Y,hQ,hU⟩ := exists_integral_smooth_affinePoint_of_algClosed V₀
   rw [hV] at hQ hU
   have hn := (V.toAffine.equation_iff_nonsingular).mp hQ
-  have hu : ∃ useX : Bool, affineComplementaryUnit V (X : ℂ_[p]) (Y : ℂ_[p]) useX := by
+  have hu : ∃ useX : Bool, affineComplementaryUnit V (X : F) (Y : F) useX := by
     rcases hU with hx | hy
     · exact ⟨false,hx⟩
     · exact ⟨true,hy⟩
@@ -402,18 +400,28 @@ theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
       nativeProjectiveSpecializesInfinity W A := by
     rw [nativeProjectiveSpecializesInfinity_iff, nativeProjectiveSpecializesInfinity_iff]
     cases A with
-    | zero => rfl
+    | zero =>
+      change nativeReducesInfinity V (φ 0) ↔ nativeReducesInfinity W 0
+      rw [map_zero]
+      rfl
     | some x y ha =>
-      have ha' := (W.toAffine.baseChange_nonsingular f.injective x y).mpr ha
-      change nativeReducesInfinity V (.some (f x) (f y) ha') ↔ nativeReducesInfinity W (.some x y ha)
+      obtain ⟨ha', hφ⟩ := baseChangePointHom_some F W ha
+      change φ (Affine.Point.some x y ha) = Affine.Point.some (f x) (f y) ha' at hφ
+      rw [hφ]
       calc
         _ ↔ (1 < ‖f y‖ ∧ ‖f x‖ < ‖f y‖) := reduces_infinity_affine_iff
         _ ↔ (1 < ‖y‖ ∧ ‖x‖ < ‖y‖) := by rw [hnorm x, hnorm y]
         _ ↔ _ := reduces_infinity_affine_iff.symm
   have hparam (A : W.toAffine.Point) : nativeZ V (φ A) = f (nativeZ W A) := by
     cases A with
-    | zero => exact (map_zero f).symm
+    | zero =>
+      change nativeZ V (φ 0) = f (nativeZ W 0)
+      rw [map_zero]
+      exact (map_zero f).symm
     | some x y ha =>
+      obtain ⟨ha', hφ⟩ := baseChangePointHom_some F W ha
+      change φ (Affine.Point.some x y ha) = Affine.Point.some (f x) (f y) ha' at hφ
+      rw [hφ]
       change -(f x / f y) = f (-(x / y))
       rw [map_neg, map_div₀]
   refine ⟨?_, ?_, ?_⟩
@@ -429,6 +437,20 @@ theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
     have hm := h.2.2 (φ T) (φ A) (φ B)
       ((hcompat T).mpr hT) ((hcompat A).mpr hA) ((hcompat B).mpr hB)
     simpa only [← map_add, hparam, ← map_sub, hnorm] using hm
+
+variable (p : ℕ) [Fact p.Prime]
+
+theorem padicNativeFormalDisc_add_isometry (W : WeierstrassCurve ℚ_[p])
+    [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] :
+    (∀ A B : W.toAffine.Point, nativeProjectiveSpecializesInfinity W A →
+      nativeProjectiveSpecializesInfinity W B → nativeProjectiveSpecializesInfinity W (A + B)) ∧
+    (∀ A : W.toAffine.Point, nativeProjectiveSpecializesInfinity W A →
+      nativeProjectiveSpecializesInfinity W (-A)) ∧
+    (∀ T A B : W.toAffine.Point, nativeProjectiveSpecializesInfinity W T →
+      nativeProjectiveSpecializesInfinity W A → nativeProjectiveSpecializesInfinity W B →
+      ‖nativeZ W (T + A) - nativeZ W (T + B)‖ = ‖nativeZ W A - nativeZ W B‖) :=
+  nativeFormalDisc_add_isometry_of_algClosed
+    (algebraMap ℚ_[p] ℂ_[p]) (PadicComplex.norm_extends' p) W
 
 def padicNativeFormalDisc (W : WeierstrassCurve ℚ_[p])
     [W.IsElliptic] [W.IsIntegral (integers ℚ_[p])] : AddSubgroup W.toAffine.Point where
