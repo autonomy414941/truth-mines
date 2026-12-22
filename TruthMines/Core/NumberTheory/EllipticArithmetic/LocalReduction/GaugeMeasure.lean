@@ -398,7 +398,6 @@ private theorem nativeSmoothChartVolume_eq_localEuler (W : WeierstrassCurve K) [
   simp only [Rat.cast_div, Rat.cast_natCast, ENNReal.ofReal_div_of_pos hq, ENNReal.ofReal_natCast]
 
 
-
 abbrev NativeAtlas (W : WeierstrassCurve K) [W.IsMinimal O] :=
   Σ q : (W.reduction O).toAffine.Point, {t : O // t ∈ nativeSmoothFiberChartSet W q}
 
@@ -662,13 +661,14 @@ variable [IsTopologicalAddGroup (integers K)]
 def valuationIntegerHaar : Measure O :=
   Measure.addHaarMeasure (⊤ : PositiveCompacts O)
 
-private instance : Measure.IsAddLeftInvariant (valuationIntegerHaar (K := K)) := by
+instance : Measure.IsAddLeftInvariant (valuationIntegerHaar (K := K)) := by
   unfold valuationIntegerHaar
   infer_instance
 
 omit [IsDiscreteValuationRing (integers K)] [CompleteSpace K]
     [MeasurableAdd (integers K)] [Finite (ResidueField (integers K))] in
-private theorem valuationIntegerHaar_univ : valuationIntegerHaar (K := K) Set.univ = 1 := by
+/-- The canonical additive Haar measure gives the whole valuation-integer ring mass one. -/
+theorem valuationIntegerHaar_univ : valuationIntegerHaar (K := K) Set.univ = 1 := by
   unfold valuationIntegerHaar
   rw [← PositiveCompacts.coe_top]
   exact Measure.addHaarMeasure_self

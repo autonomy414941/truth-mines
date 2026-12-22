@@ -150,7 +150,9 @@ private theorem ofHomogeneous_blockDiagonal {k : ℕ} (p : Matrix ι ι (SmoothF
   ext1 i j
   cases i <;> cases j <;> simp [ofHomogeneous_apply, Matrix.fromBlocks]
 
-private theorem ofHomogeneous_zero {k : ℕ} :
+/-- A homogeneous matrix with all entries zero inserts as the zero matrix
+in the genuine exterior ring. -/
+public theorem ofHomogeneous_zero {k : ℕ} :
     ofHomogeneous (0 : Matrix ι κ (SmoothForm E M k)) = 0 := by
   ext1 i j
   simp [ofHomogeneous_apply]

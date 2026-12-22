@@ -88,6 +88,16 @@ def deRhamClass {k : ℕ} (alpha : ↥(closedForms (E := E) (M := M) k)) :
     SmoothDeRhamCohomology (E := E) (M := M) k := by
   exact Submodule.Quotient.mk (p := exactForms (E := E) (M := M) k) alpha
 
+/-- Taking the quotient class preserves addition. -/
+theorem deRhamClass_add {k : ℕ} (a b : ↥(closedForms (E := E) (M := M) k)) :
+    deRhamClass (a + b) = deRhamClass a + deRhamClass b :=
+  Submodule.Quotient.mk_add (p := exactForms (E := E) (M := M) k)
+
+/-- The zero form represents the zero class. -/
+theorem deRhamClass_zero (k : ℕ) :
+    deRhamClass (0 : ↥(closedForms (E := E) (M := M) k)) = 0 :=
+  Submodule.Quotient.mk_zero (p := exactForms (E := E) (M := M) k)
+
 /-- Two closed forms represent the same class precisely when their difference
 is exact, in the actual quotient by the image of the exterior derivative. -/
 theorem deRhamClass_eq_iff {k : ℕ} (alpha beta : ↥(closedForms (E := E) (M := M) k)) :

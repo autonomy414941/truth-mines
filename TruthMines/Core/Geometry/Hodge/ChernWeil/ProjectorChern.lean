@@ -349,6 +349,17 @@ public theorem of_projectorChernClosedForm [Fintype ι] [DecidableEq ι]
     closedWedge_val, closedConstantZeroForm_val, ← smoothExterior_of_mul,
     ← smoothExteriorConstants_apply, of_projectorCurvatureForm hp n]
 
+/-- In degree zero the normalized curvature trace is the trace of
+the original projector. -/
+public theorem projectorChernClosedForm_zero [Fintype ι] [DecidableEq ι]
+    (p : Matrix ι ι (SmoothForm E M 0)) (hp : wedge p p = p) :
+    (projectorChernClosedForm p hp 0).val = Matrix.trace p := by
+  apply DirectSum.of_injective (β := SmoothForm E M) 0
+  have h := of_projectorChernClosedForm p hp 0
+  have hnorm : chernNormalization 0 = 1 := by norm_num [chernNormalization]
+  simpa only [hnorm, Nat.mul_zero, pow_zero, mul_one, map_one, one_mul,
+    Matrix.trace, Matrix.diag, ofHomogeneous_apply, ← map_sum] using h
+
 /-- The normalized Chern–Weil class of a smooth projector in genuine de Rham cohomology. -/
 public def projectorChernClass [Fintype ι] [DecidableEq ι]
     (p : Matrix ι ι (SmoothForm E M 0)) (hp : wedge p p = p) (n : ℕ) :

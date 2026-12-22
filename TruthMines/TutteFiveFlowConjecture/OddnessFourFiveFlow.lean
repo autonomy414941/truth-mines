@@ -34,7 +34,7 @@ private lemma cutEdges_compl_symm {V E : Type} [Fintype V] [Fintype E]
   simp only [mem_cutEdges_iff, CrossesCut, Finset.mem_sdiff, Finset.mem_univ, true_and, not_not]
   exact or_comm
 
-private lemma card_cutEdges_inter_compl_add_le
+lemma card_cutEdges_inter_compl_add_le
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : OrientedGraph V E) (X X₀ : Finset V) :
     (cutEdges G (X ∩ X₀)).card +
@@ -49,7 +49,7 @@ private lemma card_cutEdges_inter_compl_add_le
     by_cases hdX : G.dst e ∈ X <;> by_cases hdX0 : G.dst e ∈ X₀ <;>
     simp [mem_cutEdges_iff, CrossesCut, hsX, hsX0, hdX, hdX0]
 
-private lemma card_cutEdges_sdiff_add_le
+lemma card_cutEdges_sdiff_add_le
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : OrientedGraph V E) (X X₀ : Finset V) :
     (cutEdges G (X \ X₀)).card + (cutEdges G (X₀ \ X)).card ≤

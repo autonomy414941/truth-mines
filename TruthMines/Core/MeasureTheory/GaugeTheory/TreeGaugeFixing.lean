@@ -268,16 +268,16 @@ theorem gaugeTransform_forestGauge_eq {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZ
 
 /-! ## Section 2: Product-Haar and 4D Wilson Gibbs Reduction to the Chord Space -/
 
-/-- **Ranked-Forest Gauge-Fixing Theorem for Banach-Valued Product-Haar Integrals**:
-For any ranked acyclic forest `T` on `Site4D L` and any integrable gauge-invariant observable
-`G : GaugeConfig N L → E`, integrating `G` against `configHaar N L` equals integrating
-`G (forestChordEmbed T uC)` against `chordHaar N T` (with all links in `T` pinned to `1`). -/
-theorem integral_configHaar_eq_chordHaar {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- The chord reduction needs invariance only under the chosen forest
+normalization on each original forest/chord configuration. -/
+theorem integral_configHaar_eq_chordHaar_of_forestInvariant {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E]
     {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {T : Finset (Link4D L)} {rank : Site4D L → ℕ} (hT : IsRankedForest T rank)
     {G : GaugeConfig N L → E} (hG_int : Integrable G (configHaar N L))
-    (hG_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), G (gaugeTransform g U) = G U) :
+    (hG_gauge : ∀ (uT : ForestLinkSub T → SUN N) (uC : ChordLinkSub T → SUN N),
+      G (gaugeTransform (forestGauge T rank uT) (assembleForestChordCfg T uT uC)) =
+        G (assembleForestChordCfg T uT uC)) :
     (∫ U : GaugeConfig N L, G U ∂(configHaar N L)) =
       ∫ uC : ChordLinkSub T → SUN N, G (forestChordEmbed T uC) ∂(chordHaar N T) := by
   let eSplit := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Link4D L => SUN N) (InForest T)
@@ -313,7 +313,7 @@ theorem integral_configHaar_eq_chordHaar {E : Type*} [NormedAddCommGroup E] [Nor
     have hpt : ∀ uC : ChordLinkSub T → SUN N,
         G (eSplit.symm (uT, uC)) = G (forestChordEmbed T (eqC uC)) := by
       intro uC
-      rw [hsymm_eq (uT, uC), ← hG_gauge gT (assembleForestChordCfg T uT uC),
+      rw [hsymm_eq (uT, uC), ← hG_gauge uT uC,
         gaugeTransform_forestGauge_eq hT uT uC]
       rfl
     simp_rw [hpt]
@@ -322,6 +322,21 @@ theorem integral_configHaar_eq_chordHaar {E : Type*} [NormedAddCommGroup E] [Nor
   rw [integral_const]
   have huniv : (forestHaar N T).real Set.univ = 1 := by simp [Measure.real, measure_univ]
   rw [huniv, one_smul]
+
+/-- **Ranked-Forest Gauge-Fixing Theorem for Banach-Valued Product-Haar Integrals**:
+For any ranked acyclic forest `T` on `Site4D L` and any integrable gauge-invariant observable
+`G : GaugeConfig N L → E`, integrating `G` against `configHaar N L` equals integrating
+`G (forestChordEmbed T uC)` against `chordHaar N T` (with all links in `T` pinned to `1`). -/
+theorem integral_configHaar_eq_chordHaar {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E]
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {T : Finset (Link4D L)} {rank : Site4D L → ℕ} (hT : IsRankedForest T rank)
+    {G : GaugeConfig N L → E} (hG_int : Integrable G (configHaar N L))
+    (hG_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), G (gaugeTransform g U) = G U) :
+    (∫ U : GaugeConfig N L, G U ∂(configHaar N L)) =
+      ∫ uC : ChordLinkSub T → SUN N, G (forestChordEmbed T uC) ∂(chordHaar N T) :=
+  integral_configHaar_eq_chordHaar_of_forestInvariant hT hG_int fun uT uC =>
+    hG_gauge (forestGauge T rank uT) (assembleForestChordCfg T uT uC)
 
 /-- **Exact Partition-Function Invariance Under Ranked-Forest Gauge Fixing**:
 Pinning all links in a ranked acyclic forest `T` to `1 : SUN N` leaves the 4D `SU(N)` Wilson

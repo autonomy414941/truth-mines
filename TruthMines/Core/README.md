@@ -2,6 +2,10 @@
 
 `TruthMines/Core/` is the shared Mathlib+ mathematical and pure-kernel verification foundation layer of Truth Mines. Import from here before re-proving reusable theorems or writing new pure-kernel certificate checkers.
 
+The [Schwinger weak compactness](OperatorTheory/OsterwalderSchrader/SchwingerWeakCompactness.lean)
+and [boundary Schwinger families](MeasureTheory/GaugeTheory/BoundarySchwingerFamily.lean)
+connect ordered Schwartz tests to the existing Wilson boundary and future observables.
+
 ## Conventions
 
 * **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Complexity/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
@@ -68,6 +72,7 @@
 | [Combinatorics/AntipodalShattering.lean](Combinatorics/AntipodalShattering.lean) | MIT | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |
 | [Combinatorics/BinomialMode.lean](Combinatorics/BinomialMode.lean) | MIT | Largest term of an integer binomial expansion |
 | [Combinatorics/BipartiteListColoring.lean](Combinatorics/BipartiteListColoring.lean) | MIT | König's edge-coloring theorem, Gale–Shapley stable matching on parallel-edge contracts, and Galvin's bipartite multigraph list-chromatic index theorem |
+| [Combinatorics/CentralBinomialBound.lean](Combinatorics/CentralBinomialBound.lean) | MIT | Middle binomial coefficient upper bound $\binom{n}{\lfloor n/2 \rfloor}^2 (n + 1) \le 4^n$ |
 | [Combinatorics/ChvatalHanson.lean](Combinatorics/ChvatalHanson.lean) | MIT | Chvátal–Hanson maximum edge bound under bounded maximum degree and matching number |
 | [Combinatorics/DifferencePacking.lean](Combinatorics/DifferencePacking.lean) | MIT | Bit-packed $O(n k)$ mirror-shift `Nat` bitmask verifier and soundness for Difference Triangle Sets, OOCs, and cyclic difference families |
 | [Combinatorics/GraphDegeneracy.lean](Combinatorics/GraphDegeneracy.lean) | MIT | Strict time-ordered predecessor layers (`OrderData`), `SimpleGraph` $d$-degeneracy (`Degenerate`), edge-strict bounded-backward-degree vertex rankings, and greedy coloring constructions |
@@ -87,6 +92,7 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
+| [Complexity/ACC/](Complexity/ACC/README.md) | MIT | Unbounded fan-in `NOT`/`AND`/`OR`/`MOD_m^A` circuit DAGs (`AC⁰[m]`) with size and depth; depth-two disjunctive normal form; Razborov's probabilistic-polynomial approximation of `AC⁰[p]` circuits; Smolensky's `Ω(√n)` probabilistic degree bound for majority over `ZMod p`; the Razborov–Smolensky bound `2 ^ Ω(n ^ (1 / (2d)))` on the number of `AND`/`OR` gates of depth-`d` `AC⁰[p]` circuits for majority, `p` prime |
 | [Complexity/ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) | MIT | Shared arithmetic gate DAGs; Brent’s finite-processor evaluation on supplied inputs in 4 log₂ n + 2(n−1)/p ticks without division and 4 log₂ n + 10(n−1)/p ticks for a field expression on its original domain; [Ladner–Fischer parallel prefixes](Complexity/ArithmeticCircuit/Prefix/README.md) on supplied semigroup values, with fewer than 4n gates and exact depth ⌈log₂ n⌉; [binary addition](Complexity/ArithmeticCircuit/BinaryAddition/README.md) including final carry on ≤14n XOR/AND gates and depth ≤2⌈log₂ n⌉+2; [carry-free signed-digit addition](Complexity/ArithmeticCircuit/SignedDigitAddition/README.md) with exact applicability and width-independent arithmetic depth; [Wallace carry-save multiplication](Complexity/ArithmeticCircuit/WallaceProduct/README.md) for supplied unsigned words with quadratic work and logarithmic physical depth |
 | [Complexity/FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) | MIT | Existing finite-stack machine simulation, polynomial-time composition, symbol mapping and encoding transport on Mathlib's `Turing.FinTM2` and `Turing.TM2ComputableInPolyTime` |
 
@@ -168,7 +174,7 @@
 | --- | --- | --- |
 | [MeasureTheory/WeakLimit.lean](MeasureTheory/WeakLimit.lean) | Apache-2.0 | Ultralimits of probability laws on varying spaces |
 | [MeasureTheory/OrthogonalHaar.lean](MeasureTheory/OrthogonalHaar.lean) | MIT | Haar probability measure and the orthogonal group action on Euclidean space |
-| [MeasureTheory/GaugeTheory/](MeasureTheory/GaugeTheory/README.md) | MIT | Compact special unitary groups `SU(N)` with bi-invariant Haar probability measures, [compact matrix-group Fourier and c₀ convolution algebras](MeasureTheory/GaugeTheory/CompactGroupConvolutionCompleteness.lean), fundamental `SU(N)` Schur–Weingarten Haar moments, 4D finite-volume Wilson lattice geometry, Gibbs measures, and physical transfer eigenvalue series, infinite-volume lattice coordinates, and bounded-future gauge-invariant observables |
+| [MeasureTheory/GaugeTheory/](MeasureTheory/GaugeTheory/README.md) | MIT | Compact special unitary groups `SU(N)` with bi-invariant Haar probability measures, [compact matrix-group Fourier and c₀ convolution algebras](MeasureTheory/GaugeTheory/CompactGroupConvolutionCompleteness.lean), fundamental `SU(N)` Schur–Weingarten Haar moments, 4D finite-volume Wilson lattice geometry, Gibbs measures, [weighted site-half Wilson gradient flow](MeasureTheory/GaugeTheory/WilsonGradient/README.md), physical transfer eigenvalue series, infinite-volume lattice coordinates, and bounded-future gauge-invariant observables |
 | [Probability/ProbabilityMixtures.lean](Probability/ProbabilityMixtures.lean) | MIT | Equal mixtures of probability measures |
 | [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
@@ -254,7 +260,7 @@
 | [NumberTheory/TotallyPadic/Frobenius.lean](NumberTheory/TotallyPadic/Frobenius.lean) | Prime norm (`norm_prime`) and iterated Frobenius vanishing congruences for $\mathbb{Q}_p$-linear relations inside `PadicAlgCl p` (`linear_iterate`, `linear_frobenius`) |
 | [NumberTheory/TotallyPadic/Hensel.lean](NumberTheory/TotallyPadic/Hensel.lean) | Hensel residue lifting for the Petsche–Stacy fiber polynomial $X^p - X - pb$ (`fiberPoly`, `fiber_degree`, `fiber_ne`, `norm_lt_one_iff_residue_zero`, `norm_one_of_residue`, `lift_residue`, `includeInt`, `norm_includeInt`, `split_fiber`) |
 | [NumberTheory/TotallyPadic/Local.lean](NumberTheory/TotallyPadic/Local.lean) | Single-point local Weil height (`localHeight`, `mean_local`, `local_high`, `local_low`, `local_eq`), non-archimedean Frobenius gain and relative height lower bound (`coeff_le`, `scale_powers`, `local_gain_iterate`, `relative_lower`), and $p$-adic chordal metric with power amplification (`chord`, `chord_nonneg`, `chord_le`, `normalize`, `max_power`, `truncate`, `amplify`) |
-| [NumberTheory/Automorphic/](NumberTheory/Automorphic/README.md) | Local and adelic matrix groups, Iwasawa decomposition over valuation rings (`iwasawaDecomposition`, `finitePlace_iwasawa`), spherical fixed vectors, Satake parameter data, and rank-one compatibility with Core Hecke Euler factors. |
+| [NumberTheory/Automorphic/](NumberTheory/Automorphic/README.md) | Local and adelic matrix groups, Iwasawa decomposition over valuation rings (`iwasawaDecomposition`, `finitePlace_iwasawa`), spherical fixed vectors, normalized unramified principal series, Satake parameter data, rank-one compatibility with Core Hecke Euler factors, and unramified Hecke automorphic induction with unconditional Galois-orbit fiber characterization at the Satake-parameter level (`SatakeParameter.induceUnramifiedHecke`, `induceUnramifiedHecke_eventually_eq_iff`). |
 | [NumberTheory/EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) | Continuous `H¹` inflation–restriction and Galois descent on elliptic Weierstrass points, canonical Kummer exact sequence, invariant rational local Euler factors, `Γ₀(N)` cusp orbits and widths, and weight-2 Manin symbols, integral cuspidal boundary, and unramified Hecke operators and relations |
 
 #### Public Entry-Point Map for Large Apache-2.0 Number Theory Libraries (~2,180 files)

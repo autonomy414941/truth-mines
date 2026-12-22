@@ -33,14 +33,13 @@ set_option backward.isDefEq.respectTransparency false
 attribute [local instance] weakDualNorm weakDualSpace waveFormNorm waveFormSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Restrict the two coefficient curves to their physical interval and hold
-them constant outside; no Banach-valued Rademacher theorem is needed. -/
-theorem clamped_time_form_regular {a b : ℝ} (hab : a < b) (A : ℝ → Form E)
-    (hc : ContDiff ℝ 1 A) (sym : ∀ r ∈ Icc a b, ∀ x y, A r x y = A r y x) :
+/-- Constant endpoint extension of a C¹ Banach-valued time coefficient. This
+single curve result applies to both bilinear forms and material operators. -/
+theorem clamped_time_curve_regular {a b : ℝ} (hab : a < b) (A : ℝ → E)
+    (hc : ContDiff ℝ 1 A) :
     let C := fun r : ℝ => A (projIcc a b hab.le r)
     (∃ k : ℝ, ∀ r, ‖C r‖ ≤ k) ∧ (∃ k : ℝ≥0, LipschitzWith k C) ∧
-      (∀ᵐ r : ℝ, HasDerivAt C ((Ioo a b).indicator (deriv A) r) r) ∧
-      (∀ r x y, C r x y = C r y x) := by
+      ∀ᵐ r : ℝ, HasDerivAt C ((Ioo a b).indicator (deriv A) r) r := by
   dsimp only
   obtain ⟨c,hc'⟩ : ∃ c : ℝ, ∀ r ∈ Icc a b, ‖A r‖ ≤ c := (isCompact_Icc (a:=a) (b:=b)).exists_bound_of_continuousOn hc.continuous.continuousOn
   obtain ⟨d,hd⟩ : ∃ d : ℝ, ∀ r ∈ Icc a b, ‖deriv A r‖ ≤ d := (isCompact_Icc (a:=a) (b:=b)).exists_bound_of_continuousOn
@@ -51,8 +50,7 @@ theorem clamped_time_form_regular {a b : ℝ} (hab : a < b) (A : ℝ → Form E)
       (fun r _ => (contDiff_one_iff_deriv.mp hc).1 r) (fun r hr => by
         change ‖deriv A r‖ ≤ max 0 d
         exact (hd r hr).trans (le_max_right _ _))
-  refine ⟨⟨c,fun r => hc' _ (projIcc a b hab.le r).property⟩,⟨K,?_⟩,?_,
-    fun r x y => sym _ (projIcc a b hab.le r).property x y⟩
+  refine ⟨⟨c,fun r => hc' _ (projIcc a b hab.le r).property⟩,⟨K,?_⟩,?_⟩
   · simpa [Function.comp_def,Set.domRestrict] using localLip.to_restrict.comp (LipschitzWith.projIcc hab.le)
   · filter_upwards [(volume : Measure ℝ).ae_ne a,(volume : Measure ℝ).ae_ne b] with r ha hb
     rcases lt_or_gt_of_ne ha with left | right
@@ -76,6 +74,18 @@ theorem clamped_time_form_regular {a b : ℝ} (hab : a < b) (A : ℝ → Form E)
           rw [min_eq_left (le_of_lt hq),max_eq_right hab.le]
         rw [indicator_of_notMem (fun (h : r ∈ Ioo a b) => (not_lt_of_ge past.le) h.2)]
         exact (hasDerivAt_const r (A b)).congr_of_eventuallyEq e
+
+/-- Restrict the two coefficient curves to their physical interval and hold
+them constant outside; no Banach-valued Rademacher theorem is needed. -/
+theorem clamped_time_form_regular {a b : ℝ} (hab : a < b) (A : ℝ → Form E)
+    (hc : ContDiff ℝ 1 A) (sym : ∀ r ∈ Icc a b, ∀ x y, A r x y = A r y x) :
+    let C := fun r : ℝ => A (projIcc a b hab.le r)
+    (∃ k : ℝ, ∀ r, ‖C r‖ ≤ k) ∧ (∃ k : ℝ≥0, LipschitzWith k C) ∧
+      (∀ᵐ r : ℝ, HasDerivAt C ((Ioo a b).indicator (deriv A) r) r) ∧
+      (∀ r x y, C r x y = C r y x) := by
+  obtain ⟨bounded,lipschitz,derivative⟩ := clamped_time_curve_regular hab A hc
+  exact ⟨bounded,lipschitz,derivative,fun r x y => sym _ (projIcc a b hab.le r).property x y⟩
+
 end
 
 section
