@@ -1,4 +1,16 @@
-import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarBase
+module
+
+public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarBase
+
+/-!
+# Step 4B: Boost-Invariant Regular Collar Frame and `SO(2)` Equivariance
+
+Constructs the two-sided regular collar frame `collarRegFrameMat4`, the unit-determinant Lorentz
+boost scaling matrix `boostScaleMat4`, and the boosted frame `boostFrameMat4` with exact `SO(2)`
+equivariance (`rotZ3` / `rotZMat4`) and uniform `O(1/|r|)` entry bounds across `r = 0`.
+-/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
