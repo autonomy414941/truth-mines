@@ -284,3 +284,25 @@ The spatial graph and the mixed pairings identify all these statements on the
 whole Euclidean space; none of the cited sources is asserted to state this exact
 combination verbatim. This is a concrete linear principal-part theorem, not a
 new analytic result or a quasilinear or nonlinear Einstein theorem.
+
+## Mixed spacetime coefficients (early draft)
+
+[EuclideanShiftedWave](EuclideanShiftedWave.lean) specifies Cauchy evolution for
+`∂ₜ(ρ uₜ + σ·∇u) − div(A∇u − σ uₜ) = f`. Its test formulation uses the
+actual momentum `ρ uₜ + σ·∇u`; the integrated physical work includes
+`−Re⟨σ′·∇u,uₜ⟩`. Like the unshifted result, the proposed theorem has
+bounded-measurable coefficients in space and a uniformly positive spatial
+energy block. For ADM data this is a timelike-coordinate condition; it does
+not assert a positive coordinate energy for an arbitrary coordinate shift.
+
+[Material rotation](ShiftedWaveMaterial.lean) and [weak material
+existence](ShiftedWaveExistence.lean) prove the terminal observation and a weak
+first-order solution for a continuously varying coercive material operator, on
+the actual time L² space. The Riesz representation theorem is applied to the
+test image rather than postulating that an evolution operator exists.
+[Picard, Trostorff, Waurick and Wehowski, Theorem 2.13](https://arxiv.org/abs/1302.1304)
+is a related whole-line material-law theorem; it does not by itself give the
+finite-slab traces asserted here. `shiftedEuclideanWaveCauchy` is presently a
+**target, not a proved theorem**: physical material identification, equivalence
+for every weak solution, closed-slab strong traces and the final work law
+remain to be proved.
