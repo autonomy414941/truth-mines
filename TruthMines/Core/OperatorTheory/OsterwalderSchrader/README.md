@@ -78,6 +78,10 @@ Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure 
 
 [WickEnergySpectrum](WickEnergySpectrum.lean) constructs the unique tempered distribution of arbitrary bounded ordered field coefficients of the positive transfer and proves that its inverse Fourier support is contained in the closed positive orthant. The [Wilson specialization](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/TemporalSpectralCondition.md) starts from the original periodic-limit measurements and removes the absolute vacuum time before treating all remaining time differences jointly. This states time-energy positivity only, not a relativistic momentum cone or a mass gap.
 
+### Compact positive operator eigenbases
+
+[CompactPositiveEigenbasis](CompactPositiveEigenbasis.lean) constructs an orthonormal `HilbertBasis` of eigenvectors with real nonnegative eigenvalues for any compact positive continuous linear operator on a complex Hilbert space by choosing orthonormal bases on all eigenspaces and applying `ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot` (Reed–Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, 1980, Theorem VI.16). It is used in [WilsonPeriodicTransferSpectrum](../../MeasureTheory/GaugeTheory/WilsonPeriodicTransferSpectrum.lean) for the nonnegative eigenvalue trace expansion of the finite-volume physical Wilson transfer operator.
+
 ### Poisson inversion of measured real-time values
 
 [WickPoissonTransfer](WickPoissonTransfer.lean) recovers the actual supported complex-time action on every vector by integrating the real-time boundary against Mathlib’s Cauchy probability; [WickPoissonWords](WickPoissonWords.lean) proves the joint formula for ordered noncommuting fields and uniform contraction of the inverse averaging step. The [Wilson application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/PoissonReconstruction.md) recovers the original lattice measurements and their observable unitary equivalence from all real-time correlations.
