@@ -38,6 +38,25 @@ abbrev smoothReducedComplex : ChainComplex (ModuleCat.{u} A) ℕ :=
   ((ModuleCat.extendScalars (smoothDiagonalMultiplication R A)).mapHomologicalComplex _).obj
     (smoothDiagonalResolution R A).complex
 
+/-- Flat localization away from the chosen denominator extends the actual
+diagonal to the quotient module of the localized multiplication. -/
+def smoothDiagonalExtensionIso :
+    (ModuleCat.extendScalars
+      (algebraMap (Envelope R A) (smoothDiagonalEnvelope R A))).obj (diagonal R A) ≅
+      quotientModule (smoothDiagonalMultiplication R A) := by
+  let D := Envelope R A
+  let d := smoothDiagonalDenominator R A
+  let U := smoothDiagonalEnvelope R A
+  let β := smoothDiagonalMultiplication R A
+  letI : Algebra D A := diagonalAlgebra R A
+  letI : Algebra U A := β.toAlgebra
+  letI : IsScalarTower D U A := IsScalarTower.of_algebraMap_eq'
+    (liftedMultiplication_comp R A d (smoothDiagonalDenominator_mem R A)).symm
+  have hβ : IsUnit (multiplication R A d) := by
+    rw [diagonalDenominator_maps_one R A (smoothDiagonalDenominator_mem R A)]
+    exact isUnit_one
+  exact extendLocalizedSelf (U := U) d hβ
+
 /-- Derived scalar extension over the original envelope computed with
 the actual resolution on the open that contains the diagonal. -/
 def relativeToSmoothDiagonalHomology (n : ℕ) :
@@ -49,24 +68,17 @@ def relativeToSmoothDiagonalHomology (n : ℕ) :
   let β := smoothDiagonalMultiplication R A
   have hαβ : β.comp α = multiplication R A :=
     liftedMultiplication_comp R A d (smoothDiagonalDenominator_mem R A)
-  letI : Algebra D A := diagonalAlgebra R A
-  letI : Algebra U A := β.toAlgebra
-  letI : IsScalarTower D U A := IsScalarTower.of_algebraMap_eq' hαβ.symm
   have hα : α.Flat := RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat U (Submonoid.powers d))
-  have hβ : IsUnit (multiplication R A d) := by
-    rw [diagonalDenominator_maps_one R A (smoothDiagonalDenominator_mem R A)]
-    exact isUnit_one
   let E := ModuleCat.extendScalars β
   let P := smoothDiagonalResolution R A
-  let e₀ : (ModuleCat.extendScalars α).obj (diagonal R A) ≅ quotientModule β :=
-    extendLocalizedSelf (U := U) d hβ
   let eFlat : relative R A n ≅
       (E.leftDerived n).obj ((ModuleCat.extendScalars α).obj (diagonal R A)) := by
     have e := flatExtensionComposition α β hα (diagonal R A) n
     change ((ModuleCat.extendScalars (β.comp α)).leftDerived n).obj _ ≅ _ at e
     rw [hαβ] at e
     exact e
-  exact eFlat ≪≫ (E.leftDerived n).mapIso e₀ ≪≫ P.isoLeftDerivedObj E n
+  exact eFlat ≪≫ (E.leftDerived n).mapIso (smoothDiagonalExtensionIso R A) ≪≫
+    P.isoLeftDerivedObj E n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- After multiplication of the two factors, the Koszul differentials vanish. -/
