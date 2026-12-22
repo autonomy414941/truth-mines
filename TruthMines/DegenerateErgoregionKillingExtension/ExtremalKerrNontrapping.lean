@@ -2395,6 +2395,32 @@ def extremalKerrRotatingDegenerateExterior4
     vacuum := hp.2.2.2.2.2.2.2.2.2.1
     stationary_killing := hp.2.2.2.2.2.2.2.2.2.2.1
     asymptotically_timelike := hp.2.2.2.2.2.2.2.2.2.2.2.1
+    temporal_function := by
+      refine ⟨fun x => x 0, (contDiff_coord4 0).contDiffOn, ?_, ?_⟩
+      · intro x _
+        unfold dirDeriv4 stationaryVec4
+        simp [basisVec4, pderiv4_coord]
+      · intro x hx
+        have hsub : extremalKerrExterior3 M ⊆ extremalKerrAmbient3 M := fun q hq => by
+          change (1 : ℝ) < ((q 0) ^ 2 + (q 1) ^ 2) / (2 * M ^ 2) + (q 2) ^ 2 / M ^ 2 at hq
+          change (3 / 4 : ℝ) < ((q 0) ^ 2 + (q 1) ^ 2) / (2 * M ^ 2) + (q 2) ^ 2 / M ^ 2
+          linarith only [hq]
+        have hx_reg : x ∈ kerrSchildRegDomain4 a :=
+          (extremalKerrAmbient_sub_kerrSchildRegDomain4 hM ha (hsub hx)).1
+        simp only [pderiv4_coord, Fin.sum_univ_four, Fin.isValue, ↓reduceIte,
+          Fin.reduceEq, mul_one, mul_zero, add_zero]
+        rw [inv_kerrSchildKerrMetric4 hx_reg]
+        dsimp only [kerrSchildInvMat4, kerrSchildNullVec4, kerrSchildNullCov4]
+        simp only [Matrix.of_apply, mkVec4_zero]
+        have hm0 : minkowskiMat4 0 0 = -1 := rfl
+        rw [hm0]
+        have hr_pos : 0 < kerrSchildRadius4 a x := kerrSchildRadius4_pos hx_reg
+        have hden_pos : 0 < (kerrSchildRadius4 a x) ^ 4 + a ^ 2 * (x 3) ^ 2 :=
+          add_pos_of_pos_of_nonneg (pow_pos hr_pos 4) (by positivity)
+        have hH_pos : 0 < kerrSchildProfile4 M a x := by
+          unfold kerrSchildProfile4
+          exact div_pos (mul_pos (mul_pos two_pos hM) (pow_pos hr_pos 3)) hden_pos
+        linarith only [hH_pos]
     orthogonal_nontrapping := hp.2.2.2.2.2.2.2.2.2.2.2.2.1
     W_col := extremalKerrAmbient3 M
     W_col_open := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.1

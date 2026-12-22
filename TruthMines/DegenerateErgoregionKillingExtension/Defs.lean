@@ -328,6 +328,12 @@ structure RotatingDegenerateVacuumExterior4 where
     ∃ R_ergo > 1, ∀ x ∈ stationaryCylinder4 Q,
       R_ergo < euclidNorm3 (Ψ₃_inv (spatialProj4 x)) →
       killingNorm4 stationaryVec4 g x < 0
+  temporal_function :
+    ∃ ϑ : Vec4 → ℝ,
+      ContDiffOn ℝ (⊤ : ℕ∞) ϑ (stationaryCylinder4 Q) ∧
+      (∀ x ∈ stationaryCylinder4 Q, dirDeriv4 ϑ x (stationaryVec4 x) = 1) ∧
+      (∀ x ∈ stationaryCylinder4 Q,
+        ∑ μ : Fin 4, ∑ ν : Fin 4, (g x)⁻¹ μ ν * pderiv4 μ ϑ x * pderiv4 ν ϑ x < 0)
   orthogonal_nontrapping : SatisfiesOrthogonalNontrapping4 g Q
   W_col : Set Vec3
   W_col_open : IsOpen W_col
