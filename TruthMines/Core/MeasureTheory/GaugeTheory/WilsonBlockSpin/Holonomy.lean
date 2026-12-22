@@ -56,6 +56,12 @@ def straightHolonomy {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) (μ : F
   | 0, _ => 1
   | n+1, x => U (x,μ) * straightHolonomy U μ n (shiftSite x μ)
 
+theorem continuous_straightHolonomy {N : ℕ} {L : Fin 4 → ℕ} (μ : Fin 4)
+    (n : ℕ) (x : Site4D L) : Continuous (fun U : GaugeConfig N L => straightHolonomy U μ n x) := by
+  induction n generalizing x with
+  | zero => exact continuous_const
+  | succ n ih => exact (continuous_apply (x,μ)).mul (ih (shiftSite x μ))
+
 theorem straightHolonomy_add {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) (μ : Fin 4)
     (n m : ℕ) (x : Site4D L) :
     straightHolonomy U μ (n+m) x =
@@ -97,6 +103,15 @@ def rectangleHolonomy {N : ℕ} {L : Fin 4 → ℕ}
     straightHolonomy U ν b (shiftSiteN x μ a) *
     (straightHolonomy U μ a (shiftSiteN x ν b))⁻¹ *
     (straightHolonomy U ν b x)⁻¹
+
+/-- Continuity of the native four-edge rectangle holonomy in the link field. -/
+theorem continuous_rectangleHolonomy {N : ℕ} {L : Fin 4 → ℕ}
+    (x : Site4D L) (μ ν : Fin 4) (a b : ℕ) :
+    Continuous (fun U : GaugeConfig N L => rectangleHolonomy U x μ ν a b) := by
+  exact (((continuous_straightHolonomy μ a x).mul
+    (continuous_straightHolonomy ν b (shiftSiteN x μ a))).mul
+    (continuous_straightHolonomy μ a (shiftSiteN x ν b)).inv).mul
+    (continuous_straightHolonomy ν b x).inv
 
 theorem rectangleHolonomy_width_zero {N : ℕ} {L : Fin 4 → ℕ}
     (U : GaugeConfig N L) (x : Site4D L) (μ ν : Fin 4) (b : ℕ) :
