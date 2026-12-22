@@ -40,15 +40,6 @@ section Superoperators
 
 variable {ι κ μ : Type*}
 
-/-- The `(a₁, a₂)`-block of a bipartite matrix `M : Matrix (α × ι) (α × ι) ℂ`. -/
-def blockSlice {α : Type*} (M : Matrix (α × ι) (α × ι) ℂ) (a₁ a₂ : α) : Matrix ι ι ℂ :=
-  Matrix.of fun i₁ i₂ => M (a₁, i₁) (a₂, i₂)
-
-@[simp]
-theorem blockSlice_apply {α : Type*} (M : Matrix (α × ι) (α × ι) ℂ)
-    (a₁ a₂ : α) (i₁ i₂ : ι) :
-    blockSlice M a₁ a₂ i₁ i₂ = M (a₁, i₁) (a₂, i₂) := rfl
-
 @[simp]
 theorem blockSlice_add {α : Type*} (M N : Matrix (α × ι) (α × ι) ℂ) (a₁ a₂ : α) :
     blockSlice (M + N) a₁ a₂ = blockSlice M a₁ a₂ + blockSlice N a₁ a₂ := rfl

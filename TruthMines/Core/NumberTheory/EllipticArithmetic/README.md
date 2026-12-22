@@ -44,6 +44,62 @@ number-field theorem. The classical reference is Silverman,
 The theorem does not identify completions, impose Selmer local conditions,
 or assert finiteness of Selmer or Tate–Shafarevich groups.
 
+## Changes of Weierstrass point coordinates
+
+[AffinePointChange.lean](AffinePointChange.lean) supplies the actual
+additive equivalence on nonsingular Weierstrass points under a change of
+variables, the equality transport for affine equations, and the short model
+constructor. The original multiplicative BSD module re-exports these
+declarations and continues to use them. The minimal local polynomial module
+uses and re-exports the same coordinate proofs and field-only point
+bijection, so its point count requires no extra decidable equality.
+
+## Néron–Tate heights and regulator lattices
+
+[Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the
+existing relative Néron–Tate height and positive definite Gram matrices on
+Mathlib's Weierstrass points over number fields. The previous BSD regulator
+package now uses these same Core declarations. We retain its relative
+normalization and the factor of one half in the canonical height.
+
+[Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
+square-index comparison for two same-rank lattices of points modulo torsion:
+the regulator of the smaller lattice is the actual subgroup index squared
+times the regulator of the larger lattice. The main statement needs only
+independent generating families and the inclusion of their generated
+lattices; it constructs the integer coordinate matrix and uses the same
+independence hypothesis as the height positivity theorem. Equal lattices
+therefore have the same regulator regardless of basis or of the torsion
+representatives chosen. The proof uses the native height pairing and
+Mathlib's determinant-index theorem.
+
+References: [Silverman, *The Arithmetic of Elliptic Curves*, VIII.9](https://www.pdmi.ras.ru/~lowdimma/BSD/Silverman-Arithmetic_of_EC.pdf#page=268)
+and [Connell, *Elliptic Curve Handbook*, Proposition 3.5.2(d), p. 327](https://www.math.rug.nl/~top/ian.pdf).
+This does not assert finite generation or the BSD leading-term formula.
+
+## Quadratic extensions and regulators
+
+[AffinePointBaseChange.lean](AffinePointBaseChange.lean) supplies the
+existing native point-group map under base extension. The scalar
+[relative Weil height comparison](../Arith/AlgHeight/NumberFieldExtension.lean)
+is obtained by clearing denominators in Core's normalized-height
+embedding invariance. The comparison and
+[canonical height transport](Heights/Transport.lean) retain their
+existing number-field BSD callers.
+
+[QuadraticTwistPoints.lean](QuadraticTwistPoints.lean) identifies the
+fixed and anti-fixed point images and proves that their full-image
+quotient is annihilated by two. For specified nested lattices,
+[Heights/QuadraticRegulator.lean](Heights/QuadraticRegulator.lean) gives the
+exact regulator comparison. On each of the two orthogonal Gram blocks
+the relative Néron–Tate pairing is multiplied by the extension degree
+(two), giving the determinant factor 2^(r+n) for block sizes r and n.
+Separately, passing from the joined lattice to the ambient lattice
+divides its regulator by the square of the actual subgroup index.
+See [Dokchitser–Evans–Wiersema, Lemma 36(2)–(3)](https://doi.org/10.1515/crelle-2020-0036)
+for the relative pairing and index correction. This does not assert
+finite generation or the BSD leading-term formula.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;
@@ -107,6 +163,16 @@ Core entry point now has one repository dependency,
 coefficient proof still uses these theorems, but changes to signed
 interpolation no longer invalidate their separate Lean modules.
 
+### Smooth reduction mass
+
+[LocalEulerMass.lean](LFunction/LocalEulerMass.lean) identifies the local
+Euler polynomial evaluated at the inverse residue cardinality with the
+number of nonsingular points of the actual reduced minimal curve divided
+by that cardinality. The theorem covers every finite residue field and
+all four reduction types. This is the geometric factor in the normalized
+local Tamagawa measure, separate from the index of the nonsingular
+reduction subgroup in the local point group.
+
 ### Rational Euler-product coefficients
 
 `LFunction/RationalEulerCoefficients.lean` consolidates the existing
@@ -127,6 +193,37 @@ These coefficient results are unconditional and import no Sprung module.
 They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
+
+### Gauge measure on the smooth specialization locus
+
+[LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves
+the formal residue chart and its differential on the native points.
+[LocalReduction/SmoothSpecialization.lean](LocalReduction/SmoothSpecialization.lean)
+constructs the actual specialization map onto the smooth points of the
+minimal reduction. Its two finite charts use the existing Core simple-root
+Hensel lifting and uniqueness; the non-monic infinity equation is handled
+by the formal disk contraction.
+[LocalReduction/GaugeMeasure.lean](LocalReduction/GaugeMeasure.lean)
+uses the charts to transport normalized additive Haar to that domain. On
+every measurable chart subset, the measure of its image is the integral
+of the invariant differential density in those coordinates. Each smooth
+specialization fiber has mass $1/q$ and the total mass is the existing
+local Euler polynomial at $1/q$, for every reduction type.
+
+[LocalReduction/AffineChartTransition.lean](LocalReduction/AffineChartTransition.lean)
+proves that the two affine chart choices, where both partial derivatives
+are units, are isometric and preserve the normalized additive measures
+on the parameter disks.
+
+[LocalReduction/PadicGaugeMeasure.lean](LocalReduction/PadicGaugeMeasure.lean)
+specializes the construction to Mathlib’s p-adic field and its integer
+ring; the residue cardinality there is $p$.
+
+The measurable structure is the one transported from the residue atlas.
+The results do not compare it to an independently constructed ambient
+Borel structure on the full local elliptic point group, identify its
+translation-invariant Haar measure, or compute the Tamagawa subgroup
+index.
 
 ## Finite-character interpolation of the ordinary symbol measure
 
@@ -161,3 +258,31 @@ does not assert a least conductor. The weighted reflection works for
 arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
+
+## Mazur–Tate elements over the full finite unit groups
+
+[MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native
+group ring over the units of the residue ring modulo each power of p.
+For a weight-two integral eigensymbol its coefficient at a unit is the
+symbol from infinity to the corresponding rational cusp. Projection
+sums coefficients over a reduction fiber. Corestriction pulls coefficients
+back, equivalently sending each basis unit to the sum of its lifts.
+
+At an unramified prime, projection of the higher theta element equals the
+Hecke eigenvalue times the middle theta element minus corestriction of
+the lower theta element. This is the weight-two case of
+[Pollack–Weston, Proposition 2.5](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8)
+before decomposition into tame characters. No ordinarity is needed for
+this relation. Both the prime p = 2 and the n = 0 relation with lower
+conductor one are extensions of the cited statement proved here. The
+finite norm uses the same rational cusp reduction as character interpolation
+and the same finite Hecke digit sum as the ordinary measure. We use the reverse
+overall orientation for symbols, which leaves the relation unchanged.
+
+The bottom projection has the factor a_p − 2 and a fiber of size p − 1.
+Unit-root stabilization is compatible at every positive conductor, gives
+the two trivial-character Euler factors at the bottom, and recovers
+exactly the cylinder masses of the existing ordinary-symbol measure on
+the units. This is a comparison of a finite group ring and a p-adic
+measure of the same eigensymbol. There is no comparison to complex
+periods or claim about a Selmer group.

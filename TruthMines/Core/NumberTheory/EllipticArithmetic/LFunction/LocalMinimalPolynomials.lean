@@ -2,6 +2,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
 public import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 
@@ -28,158 +29,41 @@ open IsDiscreteValuationRing IsLocalRing IsDedekindDomain IsDedekindDomain.Heigh
 open WithZero Multiplicative
 open scoped Classical BigOperators
 
-section FieldVariableChangeBijection
+export TruthMines.Core.NumberTheory.EllipticArithmetic (
+  variableChangeX
+  variableChangeY
+  variableChangeXInv
+  variableChangeYInv
+  variableChangeX_left_inv
+  variableChangeX_right_inv
+  variableChangeY_left_inv
+  variableChangeY_right_inv
+  variableChange_equation_iff
+  variableChange_nonsingular_iff
+  variableChangeAffinePointEquiv
+)
 
-variable {F : Type*} [Field F]
+/-- Constant subtracted in the tangent-direction polynomial used by Mathlib's split
+multiplicative reduction test. -/
+def localNodeConstant {S : Type*} [CommRing S] (V : WeierstrassCurve S) : S :=
+  54 * V.b₆ - 3 * V.b₂ * V.b₄ + V.a₂ * V.c₄
 
-/-- Forward affine `x`-coordinate map `(x', y') ↦ u² x' + r` from `C • W` to `W`. -/
-def variableChangeX (C : VariableChange F) (x' : F) : F :=
-  (C.u : F) ^ 2 * x' + C.r
+/-- The polynomial whose image in the residue field is Mathlib's split reduction test. -/
+def localNodePolynomial {S : Type*} [CommRing S] (V : WeierstrassCurve S) : S[X] :=
+  C V.c₄ * X ^ 2 + C (V.a₁ * V.c₄) * X - C (localNodeConstant V)
 
-/-- Forward affine `y`-coordinate map `(x', y') ↦ u³ y' + u² s x' + t` from `C • W` to `W`. -/
-def variableChangeY (C : VariableChange F) (x' y' : F) : F :=
-  (C.u : F) ^ 3 * y' + (C.u : F) ^ 2 * C.s * x' + C.t
+theorem map_localNodePolynomial_coefficients {S T : Type*} [CommRing S] [CommRing T]
+    (f : S →+* T) (V : WeierstrassCurve S) :
+    (localNodePolynomial V).map f =
+      C (f V.c₄) * X ^ 2 + C (f (V.a₁ * V.c₄)) * X - C (f (localNodeConstant V)) := by
+  simp only [localNodePolynomial, Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul,
+    Polynomial.map_pow, Polynomial.map_C, Polynomial.map_X]
 
-/-- Inverse affine `x`-coordinate map `x ↦ u⁻² (x - r)` from `W` to `C • W`. -/
-def variableChangeXInv (C : VariableChange F) (x : F) : F :=
-  (C.u : F)⁻¹ ^ 2 * (x - C.r)
-
-/-- Inverse affine `y`-coordinate map `(x, y) ↦ u⁻³ (y - s (x - r) - t)` from `W` to `C • W`. -/
-def variableChangeYInv (C : VariableChange F) (x y : F) : F :=
-  (C.u : F)⁻¹ ^ 3 * (y - C.s * (x - C.r) - C.t)
-
-lemma variableChangeX_left_inv (C : VariableChange F) (x' : F) :
-    variableChangeXInv C (variableChangeX C x') = x' := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeXInv variableChangeX
-  field_simp [hu]
-  ring
-
-lemma variableChangeX_right_inv (C : VariableChange F) (x : F) :
-    variableChangeX C (variableChangeXInv C x) = x := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeX variableChangeXInv
-  field_simp [hu]
-  ring
-
-lemma variableChangeY_left_inv (C : VariableChange F) (x' y' : F) :
-    variableChangeYInv C (variableChangeX C x') (variableChangeY C x' y') = y' := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeYInv variableChangeX variableChangeY
-  field_simp [hu]
-  ring
-
-lemma variableChangeY_right_inv (C : VariableChange F) (x y : F) :
-    variableChangeY C (variableChangeXInv C x) (variableChangeYInv C x y) = y := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  unfold variableChangeY variableChangeXInv variableChangeYInv
-  field_simp [hu]
-  ring
-
-lemma variableChange_equation_iff (C : VariableChange F) (W : WeierstrassCurve F) (x' y' : F) :
-    (C • W).toAffine.Equation x' y' ↔
-      W.toAffine.Equation (variableChangeX C x') (variableChangeY C x' y') := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  have hu_inv : (↑(C.u⁻¹) : F) = (C.u : F)⁻¹ := Units.val_inv_eq_inv_val C.u
-  rw [WeierstrassCurve.Affine.equation_iff, WeierstrassCurve.Affine.equation_iff,
-    variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄, variableChange_a₆,
-    hu_inv]
-  unfold variableChangeX variableChangeY
-  constructor <;> intro h
-  · have h6 : (C.u : F) ^ 6 * (y' ^ 2 + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' * y' +
-        (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t) * y') =
-        (C.u : F) ^ 6 * (x' ^ 3 +
-          (C.u : F)⁻¹ ^ 2 * (W.a₂ - C.s * W.a₁ + 3 * C.r - C.s ^ 2) * x' ^ 2 +
-          (C.u : F)⁻¹ ^ 4 * (W.a₄ - C.s * W.a₃ + 2 * C.r * W.a₂ - (C.t + C.r * C.s) * W.a₁ +
-            3 * C.r ^ 2 - 2 * C.s * C.t) * x' +
-          (C.u : F)⁻¹ ^ 6 * (W.a₆ + C.r * W.a₄ + C.r ^ 2 * W.a₂ + C.r ^ 3 - C.t * W.a₃ -
-            C.t ^ 2 - C.r * C.t * W.a₁)) := by
-      rw [h]
-    field_simp [hu] at h6
-    linear_combination h6
-  · field_simp [hu]
-    linear_combination h
-
-lemma variableChange_nonsingular_iff (C : VariableChange F) (W : WeierstrassCurve F)
-    (x' y' : F) :
-    (C • W).toAffine.Nonsingular x' y' ↔
-      W.toAffine.Nonsingular (variableChangeX C x') (variableChangeY C x' y') := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  have hu_inv : (↑(C.u⁻¹) : F) = (C.u : F)⁻¹ := Units.val_inv_eq_inv_val C.u
-  rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.nonsingular_iff',
-    variableChange_equation_iff, variableChange_a₁, variableChange_a₂, variableChange_a₃,
-    variableChange_a₄, hu_inv]
-  unfold variableChangeX variableChangeY
-  refine and_congr_right fun _ ↦ ?_
-  have hY : (2 * ((C.u : F) ^ 3 * y' + (C.u : F) ^ 2 * C.s * x' + C.t) +
-      W.a₁ * ((C.u : F) ^ 2 * x' + C.r) + W.a₃) =
-      (C.u : F) ^ 3 * (2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-        (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t)) := by
-    field_simp [hu]; ring
-  have hX : (W.a₁ * ((C.u : F) ^ 3 * y' + (C.u : F) ^ 2 * C.s * x' + C.t) -
-      (3 * ((C.u : F) ^ 2 * x' + C.r) ^ 2 + 2 * W.a₂ * ((C.u : F) ^ 2 * x' + C.r) + W.a₄)) =
-      (C.u : F) ^ 4 * ((C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * y' -
-        (3 * x' ^ 2 + 2 * ((C.u : F)⁻¹ ^ 2 * (W.a₂ - C.s * W.a₁ + 3 * C.r - C.s ^ 2)) * x' +
-          (C.u : F)⁻¹ ^ 4 * (W.a₄ - C.s * W.a₃ + 2 * C.r * W.a₂ - (C.t + C.r * C.s) * W.a₁ +
-            3 * C.r ^ 2 - 2 * C.s * C.t))) -
-      (C.u : F) ^ 3 * C.s * (2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-        (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t)) := by
-    field_simp [hu]; ring
-  constructor
-  · rintro (hx | hy)
-    · by_cases hy' : 2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-          (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t) = 0
-      · left
-        rw [hX, hy', mul_zero, sub_zero]
-        exact mul_ne_zero (pow_ne_zero 4 hu) hx
-      · right
-        rw [hY]
-        exact mul_ne_zero (pow_ne_zero 3 hu) hy'
-    · right
-      rw [hY]
-      exact mul_ne_zero (pow_ne_zero 3 hu) hy
-  · rintro (hx | hy)
-    · by_cases hy' : 2 * y' + (C.u : F)⁻¹ * (W.a₁ + 2 * C.s) * x' +
-          (C.u : F)⁻¹ ^ 3 * (W.a₃ + C.r * W.a₁ + 2 * C.t) = 0
-      · left
-        rw [hX, hy', mul_zero, sub_zero] at hx
-        exact right_ne_zero_of_mul hx
-      · right
-        exact hy'
-    · right
-      rw [hY] at hy
-      exact right_ne_zero_of_mul hy
-
-/-- Bijection `(C • W).toAffine.Point ≃ W.toAffine.Point` induced by `C : VariableChange F`. -/
-def variableChangeAffinePointEquiv (C : VariableChange F) (W : WeierstrassCurve F) :
-    (C • W).toAffine.Point ≃ W.toAffine.Point where
-  toFun
-    | 0 => 0
-    | .some x' y' h => .some (variableChangeX C x') (variableChangeY C x' y')
-        ((variableChange_nonsingular_iff C W x' y').mp h)
-  invFun
-    | 0 => 0
-    | .some x y h => .some (variableChangeXInv C x) (variableChangeYInv C x y) (by
-        rw [variableChange_nonsingular_iff, variableChangeX_right_inv, variableChangeY_right_inv]
-        exact h)
-  left_inv P := by
-    cases P with
-    | zero => rfl
-    | some x' y' _ =>
-      dsimp only
-      congr 1
-      · exact variableChangeX_left_inv C x'
-      · exact variableChangeY_left_inv C x' y'
-  right_inv P := by
-    cases P with
-    | zero => rfl
-    | some x y _ =>
-      dsimp only
-      congr 1
-      · exact variableChangeX_right_inv C x
-      · exact variableChangeY_right_inv C x y
-
-end FieldVariableChangeBijection
+theorem map_localNodePolynomial {S T : Type*} [CommRing S] [CommRing T]
+    (f : S →+* T) (V : WeierstrassCurve S) :
+    (localNodePolynomial V).map f = localNodePolynomial (V.map f) := by
+  simp [localNodePolynomial, localNodeConstant, map_c₄, map_a₁, map_a₂, map_b₂, map_b₄,
+    map_b₆, map_ofNat]
 
 theorem quadratic_splits_iff_exists_root {F : Type*} [Field F] {a b d : F} (ha : a ≠ 0) :
     Splits (C a * X ^ 2 + C b * X - C d) ↔ ∃ x : F, a * x ^ 2 + b * x - d = 0 := by
@@ -199,6 +83,18 @@ section MinimalLocalPolynomial
 
 variable (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
   {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+
+/-- For multiplicative reduction, the split condition is the splitting of the shared
+node polynomial on the genuine reduced minimal equation. -/
+theorem hasSplitMultiplicativeReduction_iff_nodePolynomial_splits
+    {W : WeierstrassCurve K} [W.IsMinimal R] (hm : W.HasMultiplicativeReduction R) :
+    W.HasSplitMultiplicativeReduction R ↔ (localNodePolynomial (W.reduction R)).Splits := by
+  have hp : localNodePolynomial (W.reduction R) =
+      (localNodePolynomial (W.integralModel R)).map (algebraMap R (IsLocalRing.ResidueField R)) :=
+    (map_localNodePolynomial _ _).symm
+  rw [hp]
+  have : W.HasMultiplicativeReduction R := hm
+  exact ⟨fun h ↦ h.splitMultiplicativeReduction, fun h ↦ ⟨h⟩⟩
 
 theorem dvr_exists_integral_variableChange_of_isMinimal
     {W₁ W₂ : WeierstrassCurve K} [hmin₁ : WeierstrassCurve.IsMinimal R W₁]
@@ -331,31 +227,21 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
   have hquad_rel : ∀ x : IsLocalRing.ResidueField R,
       u_bar ^ 6 *
         (res I₂.c₄ * x ^ 2 + res (I₂.a₁ * I₂.c₄) * x -
-          res (54 * I₂.b₆ - 3 * I₂.b₂ * I₂.b₄ + I₂.a₂ * I₂.c₄)) =
+          res (localNodeConstant I₂)) =
       res I₁.c₄ * (u_bar * x + s_bar) ^ 2 +
         res (I₁.a₁ * I₁.c₄) * (u_bar * x + s_bar) -
-        res (54 * I₁.b₆ - 3 * I₁.b₂ * I₁.b₄ + I₁.a₂ * I₁.c₄) := by
+        res (localNodeConstant I₁) := by
     intro x
     have hI₂_eq : I₂ = CR • I₁ := hIM
     dsimp [I₂] at hI₂_eq ⊢
     rw [hI₂_eq]
-    simp only [WeierstrassCurve.variableChange_c₄, WeierstrassCurve.variableChange_a₁,
+    simp only [localNodeConstant, WeierstrassCurve.variableChange_c₄, WeierstrassCurve.variableChange_a₁,
       WeierstrassCurve.variableChange_a₂, WeierstrassCurve.variableChange_b₂,
       WeierstrassCurve.variableChange_b₄, WeierstrassCurve.variableChange_b₆,
       map_mul, map_add, map_sub, map_pow, map_ofNat, hu_inv_eq, hc₄_def]
     dsimp [s_bar]
     field_simp [hu_bar_ne]
     ring
-  have hmap_poly' : ∀ (I : WeierstrassCurve R),
-      Polynomial.map (algebraMap R (IsLocalRing.ResidueField R))
-        (C I.c₄ * X ^ 2 + C (I.a₁ * I.c₄) * X -
-          C (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄)) =
-      C (res I.c₄) * X ^ 2 + C (res (I.a₁ * I.c₄)) * X -
-        C (res (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄)) := by
-    intro I
-    change Polynomial.map res _ = _
-    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
-      Polynomial.map_C, Polynomial.map_X]
   constructor
   · rintro ⟨hm₂, hsp₂⟩
     have hm₁ := hmult.mp hm₂
@@ -364,8 +250,10 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
       hc₄_ne (by simpa [I₁, WeierstrassCurve.integralModel_c₄_eq] using hm₁.multiplicativeReduction)
     have hc₂ : res I₂.c₄ ≠ 0 :=
       hc₄_ne (by simpa [I₂, WeierstrassCurve.integralModel_c₄_eq] using hm₂.multiplicativeReduction)
-    rw [hmap_poly' I₂, quadratic_splits_iff_exists_root hc₂] at hsp₂
-    rw [hmap_poly' I₁, quadratic_splits_iff_exists_root hc₁]
+    change ((localNodePolynomial I₂).map res).Splits at hsp₂
+    change ((localNodePolynomial I₁).map res).Splits
+    rw [map_localNodePolynomial_coefficients, quadratic_splits_iff_exists_root hc₂] at hsp₂
+    rw [map_localNodePolynomial_coefficients, quadratic_splits_iff_exists_root hc₁]
     obtain ⟨x₂, hx₂⟩ := hsp₂
     refine ⟨u_bar * x₂ + s_bar, ?_⟩
     rw [← hquad_rel x₂, hx₂, mul_zero]
@@ -376,8 +264,10 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
       hc₄_ne (by simpa [I₁, WeierstrassCurve.integralModel_c₄_eq] using hm₁.multiplicativeReduction)
     have hc₂ : res I₂.c₄ ≠ 0 :=
       hc₄_ne (by simpa [I₂, WeierstrassCurve.integralModel_c₄_eq] using hm₂.multiplicativeReduction)
-    rw [hmap_poly' I₁, quadratic_splits_iff_exists_root hc₁] at hsp₁
-    rw [hmap_poly' I₂, quadratic_splits_iff_exists_root hc₂]
+    change ((localNodePolynomial I₁).map res).Splits at hsp₁
+    change ((localNodePolynomial I₂).map res).Splits
+    rw [map_localNodePolynomial_coefficients, quadratic_splits_iff_exists_root hc₁] at hsp₁
+    rw [map_localNodePolynomial_coefficients, quadratic_splits_iff_exists_root hc₂]
     obtain ⟨x₁, hx₁⟩ := hsp₁
     let x₂ : IsLocalRing.ResidueField R := u_bar⁻¹ * (x₁ - s_bar)
     refine ⟨x₂, ?_⟩
@@ -386,7 +276,7 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
       rw [← mul_assoc, mul_inv_cancel₀ hu_bar_ne, one_mul, sub_add_cancel]
     have hmul0 : u_bar ^ 6 *
         (res I₂.c₄ * x₂ ^ 2 + res (I₂.a₁ * I₂.c₄) * x₂ -
-          res (54 * I₂.b₆ - 3 * I₂.b₂ * I₂.b₄ + I₂.a₂ * I₂.c₄)) = 0 := by
+          res (localNodeConstant I₂)) = 0 := by
       rw [hquad_rel x₂, hx_sub, hx₁]
     exact (mul_eq_zero.mp hmul0).resolve_left (pow_ne_zero 6 hu_bar_ne)
 

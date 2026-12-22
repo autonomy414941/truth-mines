@@ -81,6 +81,16 @@ theorem clock_controls_illegal (ψ : Basis T n → ℂ) :
 /-- The all-zero computational word of the data register. -/
 abbrev zeroWord (n : ℕ) : Data n := fun _ => 0
 
+/-- The data word has zeros on the selected initialized sites. -/
+def initializedOn (ancilla : Finset (Fin n)) (x : Data n) : Prop :=
+  ∀ j ∈ ancilla, x j = 0
+
+/-- Squared gauge-frame mass lying outside the selected input condition. -/
+def selectedInputError (G : Circuit T n) (ψ : Basis T n → ℂ)
+    (ancilla : Finset (Fin n)) : ℝ := by
+  classical
+  exact ∑ y : Data n, if initializedOn ancilla y then 0 else ‖gauge G ψ 0 y‖ ^ 2
+
 /-- The gauge-frame amplitude rejected by the initialized data condition. -/
 def inputError (G : Circuit T n) (ψ : Basis T n → ℂ) : ℝ :=
   ∑ y : Data n, if y = zeroWord n then 0 else ‖gauge G ψ 0 y‖ ^ 2
@@ -100,8 +110,11 @@ theorem stepError_nonneg (G : Circuit T n) (ψ : Basis T n → ℂ) :
     0 ≤ stepError G ψ :=
   sum_nonneg fun _ _ => vectorNormSq_nonneg _
 
-theorem input_controls_anchor (hT : 0 < T) (G : Circuit T n) (ψ : Basis T n → ℂ) :
-    inputError G ψ ≤ ∑ j : Fin n, energy (inputPenalty hT j) ψ := by
+/-- At time zero, every word rejected by the input condition is charged
+at least once by the selected physical input tests. -/
+theorem selected_input_controls_anchor (hT : 0 < T) (G : Circuit T n) (ψ : Basis T n → ℂ)
+    (ancilla : Finset (Fin n)) : selectedInputError G ψ ancilla ≤
+      ∑ j ∈ ancilla, energy (inputPenalty hT j) ψ := by
   classical
   let x : Clock T := unary (0 : Fin (T + 1))
   have hx : x ⟨0, hT⟩ = 0 := by simp [x, unary]
@@ -115,29 +128,39 @@ theorem input_controls_anchor (hT : 0 < T) (G : Circuit T n) (ψ : Basis T n →
         0 ≤ if c ⟨0, hT⟩ = 0 ∧ y j = 1 then ‖ψ (c, y)‖ ^ 2 else 0)) (mem_univ x)
     simpa [hx] using h
   calc
-    inputError G ψ ≤ ∑ y : Data n, ∑ j : Fin n, if y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 := by
-      unfold inputError
+    selectedInputError G ψ ancilla ≤ ∑ y : Data n, ∑ j ∈ ancilla, if y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 := by
+      unfold selectedInputError
       simp only [gauge_zero]
       refine sum_le_sum fun y _ => ?_
       have hn (j : Fin n) : 0 ≤ if y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 := by
         split <;> positivity
-      by_cases hy : y = zeroWord n
+      by_cases hy : initializedOn ancilla y
       · rw [ite_eq_left hy]
         exact sum_nonneg fun j _ => hn j
-      · obtain ⟨j, hj⟩ : ∃ j : Fin n, y j ≠ 0 := by
-          by_contra hn
+      · obtain ⟨j, hjmem, hj⟩ : ∃ j ∈ ancilla, y j ≠ 0 := by
+          by_contra hnone
           apply hy
-          funext j
-          exact not_not.mp fun hj => hn ⟨j, hj⟩
+          intro j hj
+          by_contra h
+          exact hnone ⟨j, hj, h⟩
         have hj1 : y j = 1 := by
           have h₀ : (y j).val ≠ 0 := fun e => hj (Fin.ext e)
           have h₂ := (y j).isLt
           exact Fin.ext (by change (y j).val = 1; omega)
-        have h := single_le_sum (fun j _ => hn j) (mem_univ j)
+        have h := single_le_sum (fun j _ => hn j) hjmem
         simpa [hy, hj1, dataSlice, x] using h
-    _ = ∑ j : Fin n, ∑ y : Data n, if y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 := sum_comm
+    _ = ∑ j ∈ ancilla, ∑ y : Data n, if y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 := sum_comm
     _ ≤ _ := sum_le_sum fun j _ => hnode j
 
+theorem input_controls_anchor (hT : 0 < T) (G : Circuit T n) (ψ : Basis T n → ℂ) :
+    inputError G ψ ≤ ∑ j : Fin n, energy (inputPenalty hT j) ψ := by
+  classical
+  have h (y : Data n) : initializedOn univ y ↔ y = zeroWord n := by
+    simp only [initializedOn, mem_univ, true_implies, funext_iff]
+  simpa only [selectedInputError, h, inputError] using
+    selected_input_controls_anchor hT G ψ univ
+
+/-- The guarded propagation cost contains the actual legal gauge increment. -/
 private theorem step_norm_eq (G : Circuit T n) (ψ : Basis T n → ℂ) (k : Fin T) :
     vectorNormSq (gauge G ψ k.succ - gauge G ψ k.castSucc) =
       vectorNormSq (dataSlice (propagationDifference G k *ᵥ ψ) (unary k.castSucc)) := by
@@ -153,10 +176,18 @@ private theorem step_norm_eq (G : Circuit T n) (ψ : Basis T n → ℂ) (k : Fin
   calc
     vectorNormSq (gauge G ψ k.succ - gauge G ψ k.castSucc) =
         vectorNormSq (gauge G ψ k.castSucc - gauge G ψ k.succ) := by
-      exact sum_congr rfl fun i _ => by
-        rw [Pi.sub_apply, Pi.sub_apply, norm_sub_rev]
+      exact vectorNormSq_sub_rev _ _
     _ = vectorNormSq d := by
       rw [hg, vectorNormSq_unitary (unitary_adjoint (prefix_unitary G k.castSucc))]
+
+/-- The half-weight physical propagation terms control all legal increments. -/
+theorem propagation_controls_steps (G : Circuit T n) (ψ : Basis T n → ℂ) :
+    (1 / 2) * stepError G ψ ≤ ∑ k : Fin T, energy (propagationTerm G k) ψ := by
+  unfold stepError
+  rw [mul_sum]
+  refine sum_le_sum (fun k _ => ?_)
+  rw [propagation_cost, step_norm_eq]
+  exact mul_le_mul_of_nonneg_left (slice_norm_le _ _) (by norm_num)
 
 theorem total_energy_bound (hT : 0 < T) (G : Circuit T n) (ψ : Basis T n → ℂ) :
     illegalMass ψ + inputError G ψ + (1 / 2) * stepError G ψ ≤
@@ -165,12 +196,8 @@ theorem total_energy_bound (hT : 0 < T) (G : Circuit T n) (ψ : Basis T n → �
   rw [energy_sum, Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp only [endpointTerm]
   rw [← add_assoc]
-  refine add_le_add (add_le_add (clock_controls_illegal ψ) (input_controls_anchor hT G ψ)) ?_
-  unfold stepError
-  rw [mul_sum]
-  refine sum_le_sum (fun k _ => ?_)
-  rw [propagation_cost, step_norm_eq]
-  exact mul_le_mul_of_nonneg_left (slice_norm_le _ _) (by norm_num)
+  exact add_le_add (add_le_add (clock_controls_illegal ψ) (input_controls_anchor hT G ψ))
+    (propagation_controls_steps G ψ)
 
 end
 

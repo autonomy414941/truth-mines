@@ -4,7 +4,7 @@ public import Mathlib.MeasureTheory.Group.Circle
 public import Mathlib.Topology.UnitInterval
 public import Mathlib.Analysis.Normed.Module.Span
 public import Mathlib.Analysis.Normed.Operator.Mul
-public import Mathlib.MeasureTheory.Function.Holder
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.ContinuousL2Multiplication
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
@@ -23,6 +23,7 @@ noncomputable section
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
 open MeasureTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier)
 open scoped ENNReal BigOperators
 
 /-- Transfer parameter and three unit-circle momenta. -/
@@ -40,25 +41,6 @@ def character (a : Fin 3 → ℤ) : C(SpectralBox, ℂ) := by
 /-- Fourier in the three spatial coordinates and Hausdorff powers in integer time. -/
 def kernel (n : ℕ) (a : Fin 3 → ℤ) : C(SpectralBox, ℂ) := lambda^n * character a
 
-section MultiplicationOnCompactMetric
-
-variable {K : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]
-
-/-- Multiplication on L² by an actual bounded continuous spectral test function. -/
-def multiplier (ν : Measure K) [IsFiniteMeasure ν] (g : C(K, ℂ)) :
-    Lp ℂ 2 ν →L[ℂ] Lp ℂ 2 ν :=
-  (ContinuousLinearMap.mul ℂ ℂ).holderL ν ∞ 2 2 (ContinuousMap.toLp ∞ ν ℂ g)
-
-theorem multiplier_ae (ν : Measure K) [IsFiniteMeasure ν]
-    (g : C(K, ℂ)) (f : Lp ℂ 2 ν) :
-    multiplier ν g f =ᵐ[ν] (fun p => g p * f p) := by
-  filter_upwards [(ContinuousLinearMap.mul ℂ ℂ).coeFn_holder
-    (r := 2) (ContinuousMap.toLp ∞ ν ℂ g) f, ContinuousMap.coeFn_toLp (p := ∞) ν (𝕜 := ℂ) g]
-    with p hp hg
-  exact hp.trans (congrArg (· * f p) hg)
-
-end MultiplicationOnCompactMetric
-
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The entire joint cyclic sector of one vector, not the whole physical space by fiat. -/
@@ -71,7 +53,7 @@ def HasCyclicModel (T : H →L[ℂ] H) (U : (Fin 3 → ℤ) → H ≃ₗᵢ[ℂ]
   ∃ J : Lp ℂ 2 ν ≃ₗᵢ[ℂ] cyclic T U x,
     (∀ (n : ℕ) (a : Fin 3 → ℤ), (J (ContinuousMap.toLp 2 ν ℂ (kernel n a)) : H) =
       (T^n) (U a x)) ∧
-    (∀ f : Lp ℂ 2 ν, (J (multiplier ν lambda f) : H) = T (J f)) ∧
-    ∀ (a : Fin 3 → ℤ) (f : Lp ℂ 2 ν), (J (multiplier ν (character a) f) : H) = U a (J f)
+    (∀ f : Lp ℂ 2 ν, (J (continuousL2Multiplier ν lambda f) : H) = T (J f)) ∧
+    ∀ (a : Fin 3 → ℤ) (f : Lp ℂ 2 ν), (J (continuousL2Multiplier ν (character a) f) : H) = U a (J f)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum

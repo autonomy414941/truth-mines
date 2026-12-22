@@ -96,16 +96,14 @@ theorem splitKernel (a t : ℝ) (s : unitInterval) :
       ring
     rw [phase',mul_comm]
 
-variable {T hT hn} in
-theorem finiteEvolution_modes (m : ℕ) (a : ℝ) (ha : 0 < a) :
-    ∃ K : Fin (m+1) → H →L[ℂ] H, ∀ t : ℝ,
-      finiteEvolution T hT hn m ((a:ℂ)+(t:ℂ)*Complex.I) (by simpa using ha) =
-        ∑ k : Fin (m+1), energyCharacter t (frequency (bernstein.z k)) • K k := by
+/-- The same Bernstein basis operator for every complex time. -/
+def nodeOperator (m : ℕ) (k : Fin (m+1)) : H →L[ℂ] H :=
+  calculus T hT hn ((bernstein m k).realToRCLike ℂ)
+
+theorem finite_expansion (m : ℕ) (z : ℂ) (hz : 0 < z.re) :
+    finiteEvolution T hT hn m z hz =
+      ∑ k : Fin (m+1), kernel z (bernstein.z k) • nodeOperator T hT hn m k := by
   let wt := fun k : Fin (m+1) => (bernstein m k).realToRCLike ℂ
-  refine ⟨fun k => kernel (a:ℂ) (bernstein.z k) • calculus T hT hn (wt k),?_⟩
-  intro t
-  let z := (a:ℂ)+(t:ℂ)*Complex.I
-  have hz : 0 < z.re := by simpa [z] using ha
   have e : bernsteinApproximation m (interiorPower z hz) =
       ∑ k : Fin (m+1), (interiorPower z hz (bernstein.z k)) • wt k := by
     ext u
@@ -117,8 +115,16 @@ theorem finiteEvolution_modes (m : ℕ) (a : ℝ) (ha : 0 < a) :
     rw [Complex.real_smul,mul_comm]
   change calculus T hT hn (bernsteinApproximation m (interiorPower z hz)) = _
   rw [e,map_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  simp only [map_smul,interiorPower_apply,z,splitKernel,mul_smul]
+  simp only [map_smul,interiorPower_apply,nodeOperator,wt]
+
+variable {T hT hn} in
+theorem finiteEvolution_modes (m : ℕ) (a : ℝ) (ha : 0 < a) :
+    ∃ K : Fin (m+1) → H →L[ℂ] H, ∀ t : ℝ,
+      finiteEvolution T hT hn m ((a:ℂ)+(t:ℂ)*Complex.I) (by simpa using ha) =
+        ∑ k : Fin (m+1), energyCharacter t (frequency (bernstein.z k)) • K k := by
+  refine ⟨fun k => kernel (a:ℂ) (bernstein.z k) • nodeOperator T hT hn m k,?_⟩
+  intro t
+  rw [finite_expansion]
+  simp only [splitKernel,mul_smul]
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick.TemporalSpectrum

@@ -2,6 +2,15 @@
 
 Maintainer-approved Core foundation track: `hodge-abelian-geometry`.
 
+## Smooth Chern–Weil character
+
+[ChernWeil/](ChernWeil/README.md) develops genuine complex-valued de Rham
+forms and cohomology on finite-dimensional real manifolds. It proves the
+degreewise Chern-character formula for smooth idempotents, including
+invariance under algebraic equivalence, block additivity, and tensor
+multiplicativity. It uses the same shuffle product as the complex-torus
+modules below; the statements are not restricted to tori.
+
 ## Complex tori
 
 `ComplexTori/Periods.lean` proves the forward Riemann period relations for
@@ -26,12 +35,34 @@ period lattice with the pair of periods and exponential membership
 criterion used by the BSD regulator. The previous period-set API is the
 carrier of the native integer submodule.
 
+`ComplexTori/Torsion.lean` proves that multiplication by any positive
+integer `n` on the actual quotient is surjective and identifies its
+native Mathlib kernel, `AddSubgroup.torsionBy (ComplexTorus L) n`, with
+`(ZMod n) ^ ι` via the `1/n`-scaled coordinates of any integral basis.
+Every fiber has `n ^ (2 * finrank ℂ V)` points.
+
 This development states the period theorem for a marked lattice. It does
 not assert the algebraicity of the torus, existence of a polarizing line
 bundle, or any Hodge-cohomology theorem.
 
 Reference: Birkenhake and Lange, *Complex Abelian Varieties*, Ch. 4, §2,
 "The Riemann Relations."
+
+## Hermitian polarizations
+
+`ComplexTori/Hermitian.lean` proves that Riemann forms on a lattice
+correspond bijectively to positive definite Hermitian sesquilinear forms
+whose imaginary part is integral on the lattice, via
+`H(u, v) = E(u, iv) + iE(u, v)` and `E(u, v) = Im H(u, v)`.
+Both round trips are the identity
+(`riemannFormEquivHermitianPolarization`). The Hermitian side uses Mathlib
+sesquilinear forms with conjugate-linearity in the first argument.
+On a full discrete lattice this is the Hermitian form attached to its
+complex-torus polarization; the construction does not assert a
+polarizing line bundle.
+
+Reference: Birkenhake and Lange, *Complex Abelian Varieties*,
+Ch. 2, §1 and Ch. 4, §1.
 
 ## Maps and polarized complements
 
@@ -51,6 +82,24 @@ or comparison with scheme or sheaf cohomology.
 
 Reference: Ribet and Stein, *Lectures on Modular Forms and Hecke
 Operators*, Chapter 13, Theorem 13.3.8.
+
+## Dual lattices and polarization isogenies
+
+`ComplexTori/DualLattice.lean` identifies the dual lattice
+`L̂ = {v | E(v, L) ⊆ ℤ}` of a Riemann form using Mathlib's
+`BilinForm.dualSubmodule`. It proves nondegeneracy of the form,
+`L ⊆ L̂`, the discrete full lattice structure on `L̂`, biduality,
+some nonzero integer multiplier `d` with `d • L̂ ⊆ L`, and
+`L̂ = L` for a principal marking. The proof chooses a Gram determinant
+as the multiplier. The identity on the covering complex vector space
+induces a surjective analytic map of the actual torus quotients
+`V ⧸ L → V ⧸ L̂` with finite kernel.
+
+This is the lattice-level polarization isogeny. Neither identification
+with the conjugate-linear-functional dual torus nor with the Picard
+variety is asserted. See Birkenhake and Lange, *Complex Abelian
+Varieties*, Ch. 2, §4 and Ch. 4, §1 (1st ed.), and
+[Snowden's analytic notes](https://public.websites.umich.edu/asnowden/teaching/2013/679/L03.html).
 
 ## The smooth de Rham complex of a compact torus
 
@@ -177,3 +226,39 @@ and vanishing hypotheses below the middle dimension. Here both inputs
 are proved for the genuine smooth de Rham quotient, and the morphisms
 and the high-degree formulas refer to that same quotient. No
 Hodge–Riemann positivity or cohomology comparison is claimed.
+
+## Hodge–Riemann bilinear relations
+
+[ComplexTori/TopIntegration.lean](ComplexTori/TopIntegration.lean) constructs
+oriented top-form integration on the actual smooth quotient as a Haar
+integral times the positive lattice-cell volume. The genuine exterior
+derivative has zero Fourier coefficient at zero frequency, which proves
+the torus Stokes identity. Integration of a top-degree class agrees with
+integration of every closed representative and is independent of both
+the integral lattice basis and the complex frame.
+
+[ComplexTori/HodgeRiemann.lean](ComplexTori/HodgeRiemann.lean) proves
+the Hodge–Riemann relations on the same smooth complex de Rham
+cohomology for every flat Hermitian metric. In each degree k ≤ n,
+the signed geometric bilinear pairing vanishes on noncomplementary
+types. For a nonzero primitive class of type (p,k-p), multiplying
+its conjugate square by the Weil phase i^(2p-k) gives a real, strictly
+positive number. In an orthonormal frame the exact formula is the
+positive lattice-cell volume times (n-k)! times the sum of squared
+absolute values of its invariant real-frame coefficients.
+
+Orthogonality follows from the full rotation characters and the zero
+Hodge weight in top degree. For positivity,
+[ComplexTori/PrimitivePairCoefficients.lean](ComplexTori/PrimitivePairCoefficients.lean)
+computes the complementary Kähler coefficient by lowering and
+inclusion–exclusion, and
+[ComplexTori/ExteriorShuffle.lean](ComplexTori/ExteriorShuffle.lean)
+computes the native wedge and tangent-rotation signs. The sign,
+factorial, conjugation, and Haar normalization all refer to the
+same geometric pairing.
+
+Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
+Theorem 13.1.3, p. 128](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=50),
+specialized to flat compact complex tori. No projectivity or integral
+polarization hypothesis, sheaf comparison, or extension to general
+compact Kähler manifolds is claimed.
