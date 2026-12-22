@@ -44,6 +44,29 @@ number-field theorem. The classical reference is Silverman,
 The theorem does not identify completions, impose Selmer local conditions,
 or assert finiteness of Selmer or Tate–Shafarevich groups.
 
+## Néron–Tate heights and regulator lattices
+
+[Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the
+existing relative Néron–Tate height and positive definite Gram matrices on
+Mathlib's Weierstrass points over number fields. The previous BSD regulator
+package now uses these same Core declarations. We retain its relative
+normalization and the factor of one half in the canonical height.
+
+[Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
+square-index comparison for two same-rank lattices of points modulo torsion:
+the regulator of the smaller lattice is the actual subgroup index squared
+times the regulator of the larger lattice. The main statement needs only
+independent generating families and the inclusion of their generated
+lattices; it constructs the integer coordinate matrix and uses the same
+independence hypothesis as the height positivity theorem. Equal lattices
+therefore have the same regulator regardless of basis or of the torsion
+representatives chosen. The proof uses the native height pairing and
+Mathlib's determinant-index theorem.
+
+References: [Silverman, *The Arithmetic of Elliptic Curves*, VIII.9](https://www.pdmi.ras.ru/~lowdimma/BSD/Silverman-Arithmetic_of_EC.pdf#page=268)
+and [Connell, *Elliptic Curve Handbook*, Proposition 3.5.2(d), p. 327](https://www.math.rug.nl/~top/ian.pdf).
+This does not assert finite generation or the BSD leading-term formula.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;
