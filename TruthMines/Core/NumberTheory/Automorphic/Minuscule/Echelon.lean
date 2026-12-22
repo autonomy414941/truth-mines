@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import TruthMines.Core.LinearAlgebra.CoordinateEchelon
 import Mathlib.Data.Finset.Max
 
 /-!
@@ -22,7 +22,8 @@ open scoped BigOperators
 
 noncomputable section
 
-private theorem exists_last_nonzero {ι k : Type*} [Fintype ι] [LinearOrder ι] [Zero k]
+/-- A nonzero finite coordinate vector has a greatest nonzero coordinate. -/
+theorem exists_last_nonzero_coordinate {ι k : Type*} [Fintype ι] [LinearOrder ι] [Zero k]
     (x : ι → k) (hx : x ≠ 0) : ∃ j, x j ≠ 0 ∧ ∀ i, j < i → x i = 0 := by
   classical
   let s : Finset ι := Finset.univ.filter fun i => x i ≠ 0
@@ -42,89 +43,62 @@ private theorem exists_last_nonzero {ι k : Type*} [Fintype ι] [LinearOrder ι]
 
 variable {k : Type*} [Field k] {n : ℕ}
 
-/-- An index is a pivot when some vector has top nonzero coordinate there.
-The scaling to one is built into the finite index set. -/
+/-- An index is a pivot when some vector has its top nonzero coordinate there.
+Take Core’s echelon coordinate set in the reversed order. -/
 def pivotIndices (W : Submodule k (Fin n → k)) : Finset (Fin n) := by
   classical
-  exact Finset.univ.filter fun j =>
-    ∃ x : W, (x : Fin n → k) j = 1 ∧ ∀ i, j < i → (x : Fin n → k) i = 0
+  exact Finset.univ.filter
+    (fun j => j ∈ Arith.Echelon.poles (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ) W.subtype)
+
+/-- Pivot membership before normalizing the pivot coordinate to one. -/
+theorem mem_pivotIndices_iff_poles {W : Submodule k (Fin n → k)} {j : Fin n} :
+    j ∈ pivotIndices W ↔ j ∈ Arith.Echelon.poles (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ)
+      W.subtype := by
+  classical
+  simp [pivotIndices]
 
 theorem mem_pivotIndices {W : Submodule k (Fin n → k)} {j : Fin n} :
     j ∈ pivotIndices W ↔
       ∃ x : W, (x : Fin n → k) j = 1 ∧ ∀ i, j < i → (x : Fin n → k) i = 0 := by
-  classical
-  simp [pivotIndices]
+  rw [mem_pivotIndices_iff_poles]
+  change (∃ x : W, (x : Fin n → k) j ≠ 0 ∧ ∀ i, j < i → (x : Fin n → k) i = 0) ↔ _
+  constructor
+  · rintro ⟨x,hx,ht⟩
+    refine ⟨((x : Fin n → k) j)⁻¹ • x, ?_, ?_⟩
+    · change ((x : Fin n → k) j)⁻¹ * (x : Fin n → k) j = 1
+      exact inv_mul_cancel₀ hx
+    · intro i hi
+      change ((x : Fin n → k) j)⁻¹ * (x : Fin n → k) i = 0
+      rw [ht i hi,mul_zero]
+  · rintro ⟨x,hx,ht⟩
+    exact ⟨x, hx ▸ one_ne_zero, ht⟩
 
 private theorem last_nonzero_mem_pivots {W : Submodule k (Fin n → k)} (x : W)
     (j : Fin n) (hj : (x : Fin n → k) j ≠ 0)
-    (hx : ∀ i, j < i → (x : Fin n → k) i = 0) : j ∈ pivotIndices W := by
-  refine mem_pivotIndices.mpr ⟨((x : Fin n → k) j)⁻¹ • x, ?_, ?_⟩
-  · change ((x : Fin n → k) j)⁻¹ * (x : Fin n → k) j = 1
-    exact inv_mul_cancel₀ hj
-  · intro i hi
-    change ((x : Fin n → k) j)⁻¹ * (x : Fin n → k) i = 0
-    rw [hx i hi,mul_zero]
+    (hx : ∀ i, j < i → (x : Fin n → k) i = 0) : j ∈ pivotIndices W :=
+  mem_pivotIndices_iff_poles.mpr ⟨x,hj,hx⟩
 
-/-- The restriction to the columns of the reduced echelon chart. -/
+/-- The shared echelon projection, read on the finite pivot index set. -/
 def restrictToPivots (W : Submodule k (Fin n → k)) : W →ₗ[k] ((pivotIndices W) → k) where
   toFun w j := (w : Fin n → k) j.val
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem restrictToPivots_injective (W : Submodule k (Fin n → k)) :
-    Function.Injective (restrictToPivots W) := by
-  apply (injective_iff_map_eq_zero _).mpr
-  intro w h
-  by_contra hw
-  have hw' : (w : Fin n → k) ≠ 0 := fun h0 => hw (Subtype.ext h0)
-  obtain ⟨j,hj,higher⟩ := exists_last_nonzero (w : Fin n → k) hw'
-  let p : pivotIndices W := ⟨j,last_nonzero_mem_pivots w j hj higher⟩
-  exact hj (congrFun h p)
-
-private def pivotWitness (W : Submodule k (Fin n → k)) (j : pivotIndices W) : W :=
-  (mem_pivotIndices.mp j.property).choose
-
-private theorem pivotWitness_at (W : Submodule k (Fin n → k)) (j : pivotIndices W) :
-    (pivotWitness W j : Fin n → k) j.val = 1 :=
-  (mem_pivotIndices.mp j.property).choose_spec.1
-
-private theorem pivotWitness_above (W : Submodule k (Fin n → k)) (j : pivotIndices W)
-    (i : Fin n) (hi : j.val < i) : (pivotWitness W j : Fin n → k) i = 0 :=
-  (mem_pivotIndices.mp j.property).choose_spec.2 _ hi
-
-private def pivotSynthesis (W : Submodule k (Fin n → k)) :
-    ((pivotIndices W) → k) →ₗ[k] W where
-  toFun x := ∑ j, x j • pivotWitness W j
-  map_add' x y := by simp [Pi.add_apply, add_smul, Finset.sum_add_distrib]
-  map_smul' a x := by simp [Finset.smul_sum, smul_smul]
-
-private theorem pivotSynthesis_injective (W : Submodule k (Fin n → k)) :
-    Function.Injective (pivotSynthesis W) := by
-  classical
-  apply (injective_iff_map_eq_zero _).mpr
-  intro x hx
-  by_contra hne
-  obtain ⟨j,hj,higher⟩ := exists_last_nonzero x hne
-  have hEval := congrArg (fun z : W => (z : Fin n → k) j.val) hx
-  change (((∑ i, x i • pivotWitness W i : W) : Fin n → k) j.val) = 0 at hEval
-  simp only [Submodule.coe_sum, Finset.sum_apply, Submodule.coe_smul,
-    Pi.smul_apply, smul_eq_mul] at hEval
-  rw [Finset.sum_eq_single j _ (by simp), pivotWitness_at, mul_one] at hEval
-  · exact hj hEval
-  · intro i _ hij
-    rcases lt_or_gt_of_ne hij with hlo | hhi
-    · rw [pivotWitness_above W i j.val hlo, mul_zero]
-    · rw [higher i hhi, zero_mul]
-
-/-- Every set of pivot coordinates occurs, and determines one vector in the
-subspace. The proof uses triangular independence of the pivot witnesses
-and does not need a supplied echelon decomposition. -/
+/-- Instantiate Core's coordinate echelon theorem with the reversed coordinate
+order; the underlying vector-space projection is not reproved. -/
 theorem restrictToPivots_bijective (W : Submodule k (Fin n → k)) :
     Function.Bijective (restrictToPivots W) := by
-  have hf := restrictToPivots_injective W
-  have hle := LinearMap.finrank_le_finrank_of_injective (pivotSynthesis_injective W)
-  have hdim := le_antisymm (LinearMap.finrank_le_finrank_of_injective hf) hle
-  exact ⟨hf, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mp hf⟩
+  have h := Arith.Echelon.bijective
+    (key := (OrderDual.toDual : Fin n → (Fin n)ᵒᵈ)) (f := W.subtype)
+    (fun _ _ hij => hij) Subtype.val_injective
+  constructor
+  · intro x y hxy
+    apply h.injective
+    funext j
+    exact congrFun hxy ⟨j.val,mem_pivotIndices_iff_poles.mpr j.property⟩
+  · intro a
+    obtain ⟨x,hx⟩ := h.surjective (fun j => a ⟨j.val,mem_pivotIndices_iff_poles.mpr j.property⟩)
+    exact ⟨x,funext fun j => congrFun hx ⟨j.val,mem_pivotIndices_iff_poles.mp j.property⟩⟩
 
 /-- The column echelon pivot coordinates as a linear equivalence. -/
 def pivotCoordinates (W : Submodule k (Fin n → k)) : W ≃ₗ[k] ((pivotIndices W) → k) :=
@@ -144,7 +118,7 @@ theorem normalizedPivotColumn_above (W : Submodule k (Fin n → k)) (j : pivotIn
   by_contra hne
   let x := normalizedPivotColumn W j
   have hx : (x : Fin n → k) ≠ 0 := fun h => hne (congrFun h i)
-  obtain ⟨m,hm,hmTop⟩ := exists_last_nonzero (x : Fin n → k) hx
+  obtain ⟨m,hm,hmTop⟩ := exists_last_nonzero_coordinate (x : Fin n → k) hx
   let m' : pivotIndices W := ⟨m,last_nonzero_mem_pivots x m hm hmTop⟩
   have hmj : m' = j := by
     by_contra hh

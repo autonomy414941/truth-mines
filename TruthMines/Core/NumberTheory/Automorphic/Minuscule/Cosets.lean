@@ -9,7 +9,7 @@ import Mathlib.Topology.Compactness.Compact
 /-!
 # The native finite-place spherical double-coset support
 
-Right cosets in a double coset are taken in the actual finite-place matrix
+The cosets xK in a double coset are taken in the actual finite-place matrix
 group modulo the standard integral subgroup. No transversal or coset
 finiteness is stipulated.
 -/
@@ -26,7 +26,7 @@ noncomputable section
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-/-- The actual right cosets in the double coset on the fixed-vector side. -/
+/-- The actual cosets xK in a double coset, using the quotient by right multiplication. -/
 def sphericalCosetSupport (v : Arith.FinPlace K) (a : FinitePlaceGL n v) :
     Set (FinitePlaceGL n v ⧸ finitePlaceIntegralSubgroup n v) :=
   QuotientGroup.mk '' DoubleCoset.doubleCoset a
@@ -34,7 +34,7 @@ def sphericalCosetSupport (v : Arith.FinPlace K) (a : FinitePlaceGL n v) :
     (finitePlaceIntegralSubgroup n v : Set (FinitePlaceGL n v))
 
 /-- The standard congruence subgroup is compact and open, so the above
-double coset is a finite set of right cosets. -/
+double coset is a finite set of classes under right multiplication by K. -/
 theorem sphericalCosetSupport_finite (v : Arith.FinPlace K) (a : FinitePlaceGL n v) :
     (sphericalCosetSupport v a).Finite := by
   let H := finitePlaceIntegralSubgroup n v
