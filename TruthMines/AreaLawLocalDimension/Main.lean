@@ -22,6 +22,8 @@ all dimensions, the second a subvolume law in low dimensions.  Both are impossib
   `(log d) ^ 2 / (16 log 257)`.
 * `no_subquadratic_area_law`: no bound of order `(log d) ^ (2 - δ)` holds for chains with gap at
   least `1 / 4`.
+
+The file `Lattice.lean` states the bound for the constant of area laws in `ℤ ^ D`.
 -/
 
 @[expose] public section
