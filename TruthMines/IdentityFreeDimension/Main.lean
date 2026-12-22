@@ -72,10 +72,10 @@ its monomials `w ∈ f.coeff.support` are binary trees whose degree is the numbe
   `multilinear_identity_of_unitization` hold over every commutative ring).
 
 The analogous question for the free non-associative algebra without commutativity, asked in the
-same place, is treated in `TruthMines.IdentityFreeDimension.NonCommutativeMain`: there the
-smallest dimension of a unital algebra, which is what the question asks for, lies between
-`2 d - 2 log₂ d - 3` and `3 d - 2`; if no identity element is required the upper bound is
-`3 (d - 1)`.
+same place, is treated in `TruthMines.IdentityFreeDimension.NonCommutativeMain`: there, over
+every infinite field, the smallest dimension of a unital algebra, which is what the question
+asks for, lies between `2 d - 2 log₂ d - 3` and `3 d - 2`; if no identity element is required
+the upper bound is `3 (d - 1)`.  The lower bound holds over every field.
 
 For the commutative algebras of this file, in characteristic two and over finite fields only the
 multilinear statements are proved.

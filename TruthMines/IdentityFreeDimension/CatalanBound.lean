@@ -19,9 +19,10 @@ linearly independent, and each of them induces on an algebra `A` of dimension `m
 * `exists_multilinear_identity_of_two_pow_lt`: this is the case as soon as
   `2 * d ^ 2 * 2 ^ m < 4 ^ (d - 1)`, that is for `m < 2 d - 3 - 2 log₂ d`.
 
-So an algebra without identities of degree `≤ d` has dimension at least `2 d - 2 log₂ d - 3`.
-The first values of the least `m ≥ d` with `m * choose m d ≥ catalan (d - 1)` are
-`1, 2, 3, 5, 6, 7, 9, 10, 12, 14` for `d = 1, …, 10`.
+So an algebra over a field without identities of degree `≤ d` has dimension at least the least
+`m` with `m * choose m d ≥ catalan (d - 1)`, which is `1, 2, 3, 5, 6, 7, 9, 10, 12, 14` for
+`d = 1, …, 10`, and at least `2 d - 2 log₂ d - 3`.  The closed form is weaker: it exceeds `d`
+only from `d = 10` on.  For `m ≤ d - 1` the binomial coefficient vanishes.
 
 Here `d = n + 1`, and shapes are the trees of `BinaryTree.treesOfNumNodesEq n`.
 -/
@@ -311,7 +312,8 @@ theorem exists_multilinear_identity_of_choose_lt_catalan (K : Type*) [Field K] (
 
 /-! ### An explicit form of the bound -/
 
-/-- Up to the middle, binomial coefficients at least double from one row to the next. -/
+/-- For `m ≤ 2 n + 1` the binomial coefficient `choose m (n + 1)` at least doubles when `m`
+increases by one. -/
 theorem two_mul_choose_le (m n : ℕ) (h : m ≤ 2 * n + 1) :
     2 * m.choose (n + 1) ≤ (m + 1).choose (n + 1) := by
   have h1 : m.choose (n + 1) ≤ m.choose n := by
@@ -378,7 +380,7 @@ theorem mul_choose_lt_catalan {m n : ℕ} (h : 2 * (n + 1) ^ 2 * 2 ^ m < 4 ^ n) 
         _ = catalan n * 2 ^ t := mul_comm _ _
     omega
 
-/-- **Dimension at least `2 d - 2 log₂ d - 3`.**  An algebra of dimension `m` with
+/-- **Dimension at least `2 d - 2 log₂ d - 3`.**  An algebra of dimension `m` over a field with
 `2 * d ^ 2 * 2 ^ m < 4 ^ (d - 1)`, where `d = n + 1`, satisfies a non-zero multilinear identity
 of degree `d`. -/
 theorem exists_multilinear_identity_of_two_pow_lt (K : Type*) [Field K] (n : ℕ)

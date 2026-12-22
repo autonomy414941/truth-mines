@@ -1,7 +1,7 @@
 import TruthMines.IdentityFreeDimension.General
 
 /-!
-# A non-commutative algebra of rank `3 k` without identities of degree `≤ k + 1`
+# A non-commutative algebra on `3 k` basis elements without identities of degree `≤ k + 1`
 
 In the free non-associative algebra (no commutativity) a monomial is a *planar* binary tree.
 The algebra `T k R` consists of three copies of the suffix-sum algebra `W k R`, indexed by a
@@ -19,18 +19,24 @@ non-trivial ring `R` it is neither commutative nor associative.
   commutative algebra `W k R` of the tagged tree `ptag t τ`.
 * `ptag_rigid`: two tagged trees that agree up to commutativity are equal.  A swap at the root
   would force `σ' + 1 = σ + 2` and `σ' + 2 = σ + 1`, which is impossible modulo three.
-* `multilinear_identity_of_T`, `identity_of_T`: hence an identity of `T k R` of degree `≤ k + 1`
-  yields identities of `W k R` in which every commutativity class consists of a single monomial,
-  and the theorems on `W k R` show that all coefficients vanish.
+* `multilinear_identity_of_T` (multilinear identities of degree `≤ k + 1`, over every commutative
+  ring `R`, for `k ≥ 1`) and `identity_of_T` (arbitrary identities whose monomials have degree
+  `≤ k + 1`, over every infinite field, for `k ≥ 1`): an identity of `T k R` yields identities
+  of `W k R` in which every commutativity class consists of a single monomial, and the theorems
+  on `W k R` show that all coefficients vanish.
 * `eq_of_commRel_of_tmap_fst`: the classes of tagged trees have no symmetries, so the
   multiplicities that force `2 ≠ 0` in the commutative case are all equal to one here, and
-  `identity_of_T` holds over every infinite field.
+  `identity_of_T` needs no hypothesis on the characteristic of the infinite field.
 
 For `k ≥ 1` and a non-trivial ring `R` the algebra `T k R` has no identity element: if `y` is
 supported on the tag `0`, then every product `x * y` is supported on the tag `1`.  The unital
-statements are about its unital hull `Unitization R (T k R)`.  The rank statements
-(`T.finrank_eq`, `finrank_unitization_T`: ranks `3 k` and `3 k + 1`) assume that `R` is
-non-trivial; the statements on identities hold over every commutative ring.
+statements (`multilinear_identity_of_unitization_T`, `identity_of_unitization_T`, with the same
+hypotheses as their non-unital versions) are about its unital hull `Unitization R (T k R)`.
+
+Scope of the hypotheses on the ring: the statements on multilinear identities hold over every
+commutative ring; the statements on arbitrary identities are proved over infinite fields only;
+the rank statements (`T.finrank_eq`, `finrank_unitization_T`: ranks `3 k` and `3 k + 1`) assume
+that `R` is non-trivial.
 -/
 
 namespace TruthMines.IdentityFreeDimension
@@ -310,7 +316,8 @@ theorem eq_zero_of_coeff_eq_zero {X : Type*} {f : FreeNonUnitalNonAssocAlgebra R
 
 /-- **Multilinear identities of the tagged algebra.**  Let `k ≥ 1` and `n ≤ k + 1`.  A
 multilinear polynomial in `n` variables of the free non-associative algebra (no commutativity)
-that vanishes identically on `T k R`, which is free of rank `3 k`, is zero. -/
+that vanishes identically on `T k R` is zero.  Here `R` is any commutative ring; `T k R` has rank
+`3 k` when `R` is non-trivial (`T.finrank_eq`). -/
 theorem multilinear_identity_of_T {f : FreeNonUnitalNonAssocAlgebra R (Fin n)} (hk : 0 < k)
     (hnk : n ≤ k + 1) (hf : IsMultilinear f)
     (hT : ∀ x : Fin n → T k R, FreeNonUnitalNonAssocAlgebra.lift R x f = 0) : f = 0 := by
@@ -379,7 +386,8 @@ theorem multilinear_identity_of_T {f : FreeNonUnitalNonAssocAlgebra R (Fin n)} (
     rw [sum_commRel_eq_of_rigid g.coeff w0 hrig, hgc] at hcls
     simpa only [hb, ↓reduceIte] using hcls
 
-/-- The same statement for the unital hull `Unitization R (T k R)`, free of rank `3 k + 1`. -/
+/-- The same statement for the unital hull `Unitization R (T k R)`, which has rank `3 k + 1` when
+`R` is non-trivial (`finrank_unitization_T`). -/
 theorem multilinear_identity_of_unitization_T {f : FreeNonUnitalNonAssocAlgebra R (Fin n)}
     (hk : 0 < k) (hnk : n ≤ k + 1) (hf : IsMultilinear f)
     (hU : ∀ x : Fin n → Unitization R (T k R), FreeNonUnitalNonAssocAlgebra.lift R x f = 0) :

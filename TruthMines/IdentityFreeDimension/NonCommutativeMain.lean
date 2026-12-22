@@ -25,12 +25,20 @@ Write `d = k + 2`.  The statements proved here are:
 
 The hypothesis `m * choose m d < catalan (d - 1)` holds for `m ≤ d - 1`, and more generally as
 soon as `2 * d ^ 2 * 2 ^ m < 4 ^ (d - 1)` (`exists_multilinear_identity_of_two_pow_lt`).  So an
-algebra without identities of degree `≤ d`, unital or not, has dimension at least
-`2 d - 2 log₂ d - 3`, and the answer to the question of the source, the smallest dimension of a
-unital algebra without identities of degree `≤ d`, lies between `2 d - 2 log₂ d - 3` and
-`3 d - 2`; if no identity element is required, the upper bound is `3 (d - 1)`.  The least `m`
-with `m * choose m d ≥ catalan (d - 1)` is `1, 2, 3, 5, 6, 7, 9, 10, 12, 14` for
-`d = 1, …, 10`.
+algebra over a field without identities of degree `≤ d`, unital or not, has dimension at least
+L(d), the least `m` with `m * choose m d ≥ catalan (d - 1)`, and L(d) `≥ 2 d - 2 log₂ d - 3`.
+The values of L(d) are `1, 2, 3, 5, 6, 7, 9, 10, 12, 14` for `d = 1, …, 10`; the closed form
+`2 d - 2 log₂ d - 3` is weaker and exceeds `d` only from `d = 10` on.
+
+Hence the answer to the question of the source, the smallest dimension of a unital algebra
+without identities of degree `≤ d`, lies between L(d) and `3 d - 2` over every infinite field;
+if no identity element is required, the upper bound is `3 (d - 1)`.  Over finite fields the
+upper bounds are proved for multilinear identities only.
+
+Before this, the lower bound `d - 1` was available: every algebra of dimension `≤ d - 2`
+satisfies the alternating caterpillar of degree `d`
+(`exists_multilinear_identity_of_finrank_le` in `TruthMines.IdentityFreeDimension.Main`, where
+its source is quoted), which is non-zero in the free non-associative algebra.
 
 The lower bound compares the `catalan (d - 1)` alternating polynomials of degree `d`, one for
 every planar tree shape, with the space of alternating `d`-linear maps `A ^ d → A`, of dimension
@@ -43,9 +51,9 @@ universe u v w x
 
 /-! ### Main statements -/
 
-/-- **Non-commutative identities: the minimal dimension of a unital algebra is between
-`2 d - 2 log₂ d - 3` and `3 d - 2`**, with the upper bound `3 (d - 1)` if no identity element is
-required, where `d = k + 2`.
+/-- **Non-commutative identities over an infinite field: the minimal dimension of a unital
+algebra is between `2 d - 2 log₂ d - 3` and `3 d - 2`**, with the upper bound `3 (d - 1)` if no
+identity element is required, where `d = k + 2`.
 
 Let `K` be an infinite field, of any characteristic.  The non-associative algebra `T (k + 1) K`
 has dimension `3 (k + 1) = 3 (d - 1)`, its unital hull has dimension `3 (k + 1) + 1 = 3 d - 2`
