@@ -23,8 +23,6 @@ def IsCIdeal.toIdeal (hI : IsCIdeal I) : Ideal A where
   zero_mem' := zero_mem I
   smul_mem' a x hx := hI.mul_left a x hx
 
-theorem IsCIdeal.mem_toIdeal (hI : IsCIdeal I) {a : A} : a ∈ hI.toIdeal ↔ a ∈ I := Iff.rfl
-
 /-- The quotient of a C⋆-algebra by a closed ideal. -/
 def IsCIdeal.Quo (hI : IsCIdeal I) : Type _ := A ⧸ hI.toIdeal
 

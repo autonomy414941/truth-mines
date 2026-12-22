@@ -18,6 +18,8 @@ open Topology unitInterval
 
 namespace TruthMines.ComplexityRankValues
 
+universe u
+
 variable {A : Type*} [CStarAlgebra A]
 
 /-- The path `1 + (c - 1) q` of invertible elements for an idempotent `q`. -/
@@ -320,5 +322,117 @@ theorem continuous_iter {X : Type*} [TopologicalSpace X] {c c' : X → ι → �
     fun_prop
 
 end Iteration
+
+/-! ### The function on the cube -/
+
+/-- `exp (i π a t)`. -/
+noncomputable def phase (a : ℝ) (t : I) : ℂ := Complex.exp ((a * Real.pi * (t : ℝ) : ℝ) * Complex.I)
+
+theorem phase_mul (a : ℝ) (t : I) : phase a t * phase (-a) t = 1 := by
+  rw [phase, phase, ← Complex.exp_add, ← add_mul, ← Complex.ofReal_add]
+  have : a * Real.pi * (t : ℝ) + -a * Real.pi * (t : ℝ) = 0 := by ring
+  rw [this]; simp
+
+theorem phase_zero (a : ℝ) : phase a 0 = 1 := by simp [phase]
+
+theorem phase_one_one : phase 1 1 = -1 := by simp [phase, Complex.exp_pi_mul_I]
+
+theorem phase_two_one : phase 2 1 = 1 := by
+  rw [phase, Set.Icc.coe_one, mul_one]
+  push_cast
+  exact Complex.exp_two_pi_mul_I
+
+theorem continuous_phase (a : ℝ) : Continuous (phase a) := by unfold phase; fun_prop
+
+theorem commute_scalar {A : Type*} [CStarAlgebra A] (c : ℂ) (x : A) : Commute x (c • (1 : A)) :=
+  (Commute.one_right x).smul_right c
+
+/-- The function on the cube that is given by commuting switches. -/
+theorem exists_cube {ι : Type} [Finite ι] {A : Type*} [CStarAlgebra A] {S : ι → Switch A}
+    (hS : Disjointed S) {J : ι → NonUnitalStarSubalgebra ℂ A} (hJ : ∀ i, IsCIdeal (J i))
+    (he : ∀ i, (S i).e ∈ J i) :
+    ∃ (l : List ι) (z : C((ι → I) × (I × Unit), A)), (∀ i, i ∈ l) ∧
+      IsUnitSection (cubeField J (loopField fun _ => ⊤)) z ∧
+      ∀ s u, corner z (s, u) = 1 + (l.map fun i => (S i).e).prod * (phase 2 s • 1 - 1) := by
+  classical
+  have := Fintype.ofFinite ι
+  let l : List ι := Finset.univ.toList
+  have hl : l.Nodup := Finset.nodup_toList _
+  have hmem : ∀ i, i ∈ l := fun i => Finset.mem_toList.2 (Finset.mem_univ i)
+  let y : I → A := fun s => phase 2 s • 1
+  let y' : I → A := fun s => phase (-2) s • 1
+  have hy : ∀ s x, Commute x (y s) := fun s x => commute_scalar _ x
+  have hy' : ∀ s x, Commute x (y' s) := fun s x => commute_scalar _ x
+  have hyy : ∀ s, y s * y' s = 1 := fun s => by
+    change (phase 2 s • (1 : A)) * (phase (-2) s • 1) = 1
+    rw [smul_mul_smul_comm, phase_mul, mul_one, one_smul]
+  have hyy' : ∀ s, y' s * y s = 1 := fun s => by rw [(hy s (y' s)).eq, hyy]
+  let c : (ι → I) → ι → ℂ := fun t i => phase 1 (t i)
+  let c' : (ι → I) → ι → ℂ := fun t i => phase (-1) (t i)
+  have hc : ∀ t i, c t i * c' t i = 1 := fun t i => phase_mul 1 (t i)
+  let Z : (ι → I) → I → A × A := fun t s => iter S (c t) (c' t) (y s) (y' s) l
+  have hZ : Continuous fun p : (ι → I) × (I × Unit) => (Z p.1 p.2.1).1 := by
+    have h1 : Continuous fun p : (ι → I) × (I × Unit) => c p.1 :=
+      continuous_pi fun i => (continuous_phase 1).comp (by fun_prop)
+    have h2 : Continuous fun p : (ι → I) × (I × Unit) => c' p.1 :=
+      continuous_pi fun i => (continuous_phase (-1)).comp (by fun_prop)
+    have h3 : Continuous fun p : (ι → I) × (I × Unit) => y p.2.1 :=
+      ((continuous_phase 2).comp (by fun_prop)).smul continuous_const
+    have h4 : Continuous fun p : (ι → I) × (I × Unit) => y' p.2.1 :=
+      ((continuous_phase (-2)).comp (by fun_prop)).smul continuous_const
+    exact (continuous_iter h1 h2 h3 h4 l).fst
+  have hloop : ∀ s : I, s = 0 ∨ s = 1 → phase 2 s = 1 ∧ phase (-2) s = 1 := by
+    rintro s (rfl | rfl)
+    · exact ⟨phase_zero _, phase_zero _⟩
+    · have := phase_mul 2 1
+      rw [phase_two_one, one_mul] at this
+      exact ⟨phase_two_one, this⟩
+  refine ⟨l, ⟨_, hZ⟩, hmem, ⟨fun ⟨t, s, u⟩ => ?_, fun ⟨t, s, u⟩ => ?_⟩, fun s u => ?_⟩
+  · obtain ⟨h1, h2⟩ := iter_mul (c := c t) (c' := c' t) hS (hy s) (hy' s) (hc t)
+      (hyy s) (hyy' s) hl
+    exact ⟨⟨_, _, h1, h2⟩, rfl⟩
+  · refine mem_cubeField.2 ⟨mem_loopField.2 ⟨trivial, fun hs => ?_⟩, fun i hi => ?_,
+      fun ⟨i, hi⟩ => ?_⟩
+    · have h1 : y s = 1 := by
+        change phase 2 s • (1 : A) = 1
+        rw [(hloop s hs).1, one_smul]
+      have h2 : y' s = 1 := by
+        change phase (-2) s • (1 : A) = 1
+        rw [(hloop s hs).2, one_smul]
+      have h3 : Z t s = (1, 1) := by
+        change iter S (c t) (c' t) (y s) (y' s) l = _
+        rw [h1, h2, iter_triv (hc t)]
+      change (Z t s).1 - 1 = 0
+      rw [h3, sub_self]
+    · have h1 : c t i = -1 := by
+        change phase 1 (t i) = -1
+        rw [show t i = 1 from hi, phase_one_one]
+      exact (iter_mem hS (hy s) (hy' s) (hc t) (hyy s) (hyy' s) hl (hJ i) (hmem i) h1 (he i)).1
+    · have h1 : c t i = 1 := by
+        change phase 1 (t i) = 1
+        rw [show t i = 0 from hi, phase_zero]
+      have h3 : Z t s = (1, 1) :=
+        iter_face hS (hy s) (hy' s) (hc t) (hyy s) (hyy' s) hl (hmem i) h1
+      change (Z t s).1 - 1 = 0
+      rw [h3, sub_self]
+  · exact iter_corner hS (hy s) (hy' s) (hc _) (hyy s) (hyy' s) hl fun i => phase_one_one
+
+/-- If the algebra has the vanishing property, then the loop at the corner is null-homotopic. -/
+theorem Ghost.exists_loop_homotopy {ι : Type} [Finite ι] {A : Type u} [CStarAlgebra A]
+    (H : Ghost ι A) {S : ι → Switch A} (hS : Disjointed S) {J : ι → NonUnitalStarSubalgebra ℂ A}
+    (hJ : ∀ i, IsCIdeal (J i)) (he : ∀ i, (S i).e ∈ J i) :
+    ∃ (l : List ι) (V : C(I × I, A)), (∀ i, i ∈ l) ∧ (∀ p, IsUnit (V p)) ∧ (∀ s, V (0, s) = 1) ∧
+      (∀ t, V (t, 0) = 1) ∧ (∀ t, V (t, 1) = 1) ∧ (∀ p i, V p - 1 ∈ J i) ∧
+      ∀ s, V (1, s) = 1 + (l.map fun i => (S i).e).prod * (phase 2 s • 1 - 1) := by
+  obtain ⟨l, z, hl, hz, hcorner⟩ := exists_cube hS hJ he
+  have hL : IsField (loopField fun _ : Unit => (⊤ : NonUnitalStarSubalgebra ℂ A)) :=
+    IsField.loop ⟨fun _ => isCIdeal_top, fun _ => .of_forall fun _ => le_rfl⟩
+  obtain ⟨W, hW, hW0, hW1⟩ := H (I × Unit) _ J hL hJ z hz
+  have hWm := fun p => NonUnitalStarAlgebra.mem_inf.1 (hW.mem p)
+  have hWb : ∀ t s, s = 0 ∨ s = 1 → W (t, (s, ())) = 1 := fun t s hs =>
+    sub_eq_zero.1 ((mem_loopField.1 (hWm (t, (s, ()))).1).2 hs)
+  exact ⟨l, W.comp ⟨fun p => (p.1, (p.2, ())), by fun_prop⟩, hl, fun p => hW.unit _,
+    fun s => hW0 (s, ()), fun t => hWb t 0 (.inl rfl), fun t => hWb t 1 (.inr rfl),
+    fun p i => mem_iInf'.1 (hWm (p.1, (p.2, ()))).2 i, fun s => (hW1 _).trans (hcorner s ())⟩
 
 end TruthMines.ComplexityRankValues

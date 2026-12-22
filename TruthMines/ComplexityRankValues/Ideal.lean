@@ -121,12 +121,6 @@ theorem norm_one_sub_cut_le (a : A) {δ : ℝ} (hδ : 0 < δ) : ‖1 - cut a δ�
   rw [Real.norm_eq_abs, abs_le]
   constructor <;> linarith
 
-theorem norm_cut_le (a : A) {δ : ℝ} (hδ : 0 < δ) : ‖cut a δ‖ ≤ 1 := by
-  refine norm_cfc_le zero_le_one fun t ht => ?_
-  have := cutFun_mem hδ (spectrum_star_mul_self ht).1
-  rw [Real.norm_eq_abs, abs_le]
-  constructor <;> linarith
-
 theorem norm_sub_mul_cut_le (a : A) {δ : ℝ} (hδ : 0 < δ) : ‖a - a * cut a δ‖ ≤ δ := by
   have hc := (continuous_cutFun hδ).continuousOn (s := spectrum ℝ (star a * a))
   set b := star a * a with hb

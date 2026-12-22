@@ -217,6 +217,11 @@ noncomputable def faceIdeal (i : ι) : NonUnitalStarSubalgebra ℂ ↥(roe (⊤ 
 theorem mem_faceIdeal {i : ι} {x : ↥(roe (⊤ : Setoid (ι → ℕ)))} :
     x ∈ faceIdeal i ↔ NearFace i (x : Op (ι → ℕ)) := Iff.rfl
 
+theorem nearFace_sub_one {i : ι} {x : ↥(roe (⊤ : Setoid (ι → ℕ)))} (h : x - 1 ∈ faceIdeal i) :
+    NearFace i ((x : Op (ι → ℕ)) - 1) := by
+  have h' := mem_faceIdeal.1 h
+  rwa [AddSubgroupClass.coe_sub, OneMemClass.coe_one] at h'
+
 theorem isCIdeal_faceIdeal (i : ι) : IsCIdeal (faceIdeal i) where
   isClosed := by
     refine isClosed_of_closure_subset fun x hx => NearFace.of_near fun ε hε => ?_
@@ -387,7 +392,7 @@ theorem exists_box [Finite ι] {Z : Type*} [TopologicalSpace Z] [CompactSpace Z]
   obtain ⟨R, hR⟩ := near_box_uniform (Finset.univ : Finset ι) X (fun z i _ => hX z i) hη
   let b : Finset (ι → ℕ) := Fintype.piFinset fun _ => Finset.range (R + 1)
   have hbox : boxSet (Finset.univ : Finset ι) R = (b : Set (ι → ℕ)) := by
-    ext x; simp [boxSet, b, Nat.lt_succ_iff]
+    ext x; simp [boxSet, b]
   rw [hbox] at hR
   exact ⟨b, by simp [b], hR⟩
 

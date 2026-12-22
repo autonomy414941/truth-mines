@@ -100,8 +100,6 @@ theorem IsField.inf_const {L : Y → NonUnitalStarSubalgebra ℂ A} (hL : IsFiel
 /-- The value of a function on the cube at the corner `(1, …, 1)`. -/
 def corner (z : C((ι → I) × Y, A)) : C(Y, A) := z.comp ⟨fun y => (fun _ => 1, y), by fun_prop⟩
 
-theorem corner_apply (z : C((ι → I) × Y, A)) (y : Y) : corner z y = z (fun _ => 1, y) := rfl
-
 /-- The vanishing property for a family of ideals indexed by `ι`. -/
 def Ghost (ι : Type) (A : Type u) [CStarAlgebra A] : Prop :=
   ∀ (Y : Type) [TopologicalSpace Y] [CompactSpace Y] [T2Space Y]

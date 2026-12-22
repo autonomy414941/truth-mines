@@ -36,7 +36,6 @@ theorem exists_perm {r : Γ → Γ} (hr : ∀ x, r (r x) = x) :
   ext x
   change coef w x y = _
   rw [hw, bas_apply]
-  by_cases h : x = r y <;> simp [h]
 
 open Classical in
 /-- The operator that permutes the basis by the involution `r`. -/
@@ -84,11 +83,29 @@ def swapEven (n : ℕ) : ℕ := if n % 2 = 0 then n + 1 else n - 1
 /-- `2n + 1 ↔ 2n + 2`, and `0` is fixed. -/
 def swapOdd (n : ℕ) : ℕ := if n = 0 then 0 else if n % 2 = 1 then n + 1 else n - 1
 
+theorem swapEven_of_even {n : ℕ} (h : n % 2 = 0) : swapEven n = n + 1 := ite_eq_left h
+
+theorem swapEven_of_odd {n : ℕ} (h : n % 2 = 1) : swapEven n = n - 1 := ite_eq_right (by omega)
+
+theorem swapOdd_zero : swapOdd 0 = 0 := rfl
+
+theorem swapOdd_of_odd {n : ℕ} (h : n % 2 = 1) : swapOdd n = n + 1 := by
+  rw [swapOdd, ite_eq_right (by omega), ite_eq_left h]
+
+theorem swapOdd_of_even {n : ℕ} (h0 : n ≠ 0) (h : n % 2 = 0) : swapOdd n = n - 1 := by
+  rw [swapOdd, ite_eq_right h0, ite_eq_right (by omega)]
+
 theorem swapEven_swapEven (n : ℕ) : swapEven (swapEven n) = n := by
-  unfold swapEven; split_ifs <;> omega
+  rcases Nat.mod_two_eq_zero_or_one n with h | h
+  · rw [swapEven_of_even h, swapEven_of_odd (by omega)]; omega
+  · rw [swapEven_of_odd h, swapEven_of_even (by omega)]; omega
 
 theorem swapOdd_swapOdd (n : ℕ) : swapOdd (swapOdd n) = n := by
-  unfold swapOdd; split_ifs <;> omega
+  by_cases h0 : n = 0
+  · subst h0; rfl
+  rcases Nat.mod_two_eq_zero_or_one n with h | h
+  · rw [swapOdd_of_even h0 h, swapOdd_of_odd (by omega)]; omega
+  · rw [swapOdd_of_odd h, swapOdd_of_even (by omega) (by omega)]; omega
 
 theorem swapEven_near (n : ℕ) : swapEven n ≤ n + 1 ∧ n ≤ swapEven n + 1 := by
   unfold swapEven; split_ifs <;> omega
@@ -98,20 +115,26 @@ theorem swapOdd_near (n : ℕ) : swapOdd n ≤ n + 1 ∧ n ≤ swapOdd n + 1 := 
 
 theorem swap_even {n : ℕ} (h : n % 2 = 0) :
     swapOdd (swapEven n) % 2 = 0 ∧ swapOdd (swapEven n) ≠ 0 := by
-  unfold swapOdd swapEven; split_ifs <;> omega
+  rw [swapEven_of_even h, swapOdd_of_odd (by omega)]; omega
 
 theorem swap_odd {n : ℕ} (h : n % 2 ≠ 0) (h' : swapOdd (swapEven n) % 2 = 0) :
     swapOdd (swapEven n) = 0 := by
-  revert h'
-  unfold swapOdd swapEven; split_ifs <;> omega
+  have h1 : n % 2 = 1 := by omega
+  rw [swapEven_of_odd h1] at h' ⊢
+  by_cases h0 : n - 1 = 0
+  · rw [h0, swapOdd_zero]
+  · rw [swapOdd_of_even h0 (by omega)] at h'
+    omega
 
 open Classical in
 /-- Apply `r` to the coordinate `i`. -/
 noncomputable def act (i : ι) (r : ℕ → ℕ) (x : ι → ℕ) : ι → ℕ := Function.update x i (r (x i))
 
+open Classical in
 theorem act_self (i : ι) (r : ℕ → ℕ) (x : ι → ℕ) : act i r x i = r (x i) :=
   Function.update_self ..
 
+open Classical in
 theorem act_ne {i j : ι} (h : j ≠ i) (r : ℕ → ℕ) (x : ι → ℕ) : act i r x j = x j :=
   Function.update_of_ne h ..
 
@@ -201,11 +224,11 @@ theorem twist_half (w : A) : twist (half w) (-1) = w := by
   rw [twist, half, smul_smul]
   norm_num
 
-theorem Commute.half_right {x w : A} (h : Commute x w) : Commute x (half w) :=
+theorem commute_half_right {x w : A} (h : Commute x w) : Commute x (half w) :=
   ((Commute.one_right x).sub_right h).smul_right _
 
-theorem Commute.half_left {x w : A} (h : Commute w x) : Commute (half w) x :=
-  (Commute.half_right h.symm).symm
+theorem commute_half_left {x w : A} (h : Commute w x) : Commute (half w) x :=
+  (commute_half_right h.symm).symm
 
 end Half
 
@@ -255,15 +278,15 @@ noncomputable def sw (i : ι) : Switch (RoeN ι) where
 
 theorem disjointed_sw : Disjointed (sw (ι := ι)) := by
   intro i j hij
-  have hji := hij.symm
-  exact ⟨⟨cylP_comm _ _ _ _, (actW_cylP hij _ _).symm.half_right, (actW_cylP hij _ _).symm.half_right,
-      cylP_comm _ _ _ _⟩,
-    ⟨(actW_cylP hji _ _).half_left, (actW_comm hji _ _).half_left.half_right,
-      (actW_comm hji _ _).half_left.half_right, (actW_cylP hji _ _).half_left⟩,
-    ⟨(actW_cylP hji _ _).half_left, (actW_comm hji _ _).half_left.half_right,
-      (actW_comm hji _ _).half_left.half_right, (actW_cylP hji _ _).half_left⟩,
-    ⟨cylP_comm _ _ _ _, (actW_cylP hij _ _).symm.half_right, (actW_cylP hij _ _).symm.half_right,
-      cylP_comm _ _ _ _⟩⟩
+  have h1 : ∀ (M : Set ℕ) {r : ℕ → ℕ} (hr : Invol r), Commute (cylP j M) (half (actW i hr)) :=
+    fun M _ hr => commute_half_right (actW_cylP hij hr M).symm
+  have h2 : ∀ (M : Set ℕ) {r : ℕ → ℕ} (hr : Invol r), Commute (half (actW j hr)) (cylP i M) :=
+    fun M _ hr => commute_half_left (actW_cylP hij.symm hr M)
+  have h3 : ∀ {r r' : ℕ → ℕ} (hr : Invol r) (hr' : Invol r'),
+      Commute (half (actW j hr)) (half (actW i hr')) :=
+    fun hr hr' => commute_half_right (commute_half_left (actW_comm hij.symm hr hr'))
+  exact ⟨⟨cylP_comm _ _ _ _, h1 _ _, h1 _ _, cylP_comm _ _ _ _⟩, ⟨h2 _ _, h3 _ _, h3 _ _, h2 _ _⟩,
+    ⟨h2 _ _, h3 _ _, h3 _ _, h2 _ _⟩, ⟨cylP_comm _ _ _ _, h1 _ _, h1 _ _, cylP_comm _ _ _ _⟩⟩
 
 theorem sw_e_mem (i : ι) : (sw i).e ∈ faceIdeal i := by
   refine mem_faceIdeal.2 fun ε hε => ⟨0, proj (cyl i {0}), ?_⟩
@@ -273,10 +296,10 @@ theorem sw_e_mem (i : ι) : (sw i).e ∈ faceIdeal i := by
   change ‖proj (cyl i {0}) - proj (cyl i {0})‖ < ε
   rw [sub_self, norm_zero]; exact hε
 
-theorem prod_e_bas (l : List ι) (y : ι → ℕ) [Decidable (∀ i ∈ l, y i = 0)] :
+open Classical in
+theorem prod_e_bas (l : List ι) (y : ι → ℕ) :
     (((l.map fun i => (sw i).e).prod : RoeN ι) : Op (ι → ℕ)) (bas y) =
       if ∀ i ∈ l, y i = 0 then bas y else 0 := by
-  classical
   induction l with
   | nil => simp
   | cons i l ih =>
@@ -293,138 +316,48 @@ theorem prod_e_bas (l : List ι) (y : ι → ℕ) [Decidable (∀ i ∈ l, y i =
     · rw [ite_eq_right h1, map_zero,
         ite_eq_right fun h => h1 fun j hj => h j (List.mem_cons_of_mem _ hj)]
 
-/-! ### The function on the cube -/
+/-- The corner of the function on the cube is diagonal. -/
+theorem isDiag_corner {l : List ι} (hl : ∀ i, i ∈ l) (c : ℂ) {w : RoeN ι}
+    (hw : w = 1 + (l.map fun i => (sw i).e).prod * (c • 1 - 1)) {g : (ι → ℕ) → ℂ} (h0 : g 0 = c)
+    (hg : ∀ x, x ≠ 0 → g x = 1) : IsDiag (w : Op (ι → ℕ)) g := by
+  classical
+  have h3 : (l.map fun i => (sw i).e).prod * (c • (1 : RoeN ι) - 1) =
+      (c - 1) • (l.map fun i => (sw i).e).prod := by
+    rw [mul_sub, mul_smul_comm, mul_one, sub_smul, one_smul]
+  have h2 : ∀ y, (w : Op (ι → ℕ)) (bas y) = g y • bas y := fun y => by
+    rw [hw, h3]
+    change bas y + (c - 1) •
+      (((l.map fun i => (sw i).e).prod : RoeN ι) : Op (ι → ℕ)) (bas y) = _
+    rw [prod_e_bas]
+    by_cases hy : y = 0
+    · have h4 : ∀ i ∈ l, y i = 0 := fun i _ => congrFun hy i
+      rw [ite_eq_left h4, hy, h0]; module
+    · rw [ite_eq_right fun h => hy (funext fun i => h i (hl i)), smul_zero, add_zero, hg y hy,
+        one_smul]
+  intro x y
+  change ((w : Op (ι → ℕ)) (bas y) : (ι → ℕ) → ℂ) x = _
+  rw [h2]
+  change g y * (bas y : (ι → ℕ) → ℂ) x = _
+  rw [bas_apply]
+  by_cases hxy : x = y
+  · subst hxy; simp
+  · simp [hxy]
 
-/-- `exp (i π a t)`. -/
-noncomputable def phase (a : ℝ) (t : I) : ℂ := Complex.exp ((a * Real.pi * (t : ℝ) : ℝ) * Complex.I)
-
-theorem phase_mul (a : ℝ) (t : I) : phase a t * phase (-a) t = 1 := by
-  rw [phase, phase, ← Complex.exp_add, ← add_mul, ← Complex.ofReal_add]
-  have : a * Real.pi * (t : ℝ) + -a * Real.pi * (t : ℝ) = 0 := by ring
-  rw [this]; simp
-
-theorem phase_zero (a : ℝ) : phase a 0 = 1 := by simp [phase]
-
-theorem phase_one_one : phase 1 1 = -1 := by simp [phase, Complex.exp_pi_mul_I]
-
-theorem phase_two_one : phase 2 1 = 1 := by
-  rw [phase, Set.Icc.coe_one, mul_one]
-  push_cast
-  exact Complex.exp_two_pi_mul_I
-
-theorem continuous_phase (a : ℝ) : Continuous (phase a) := by unfold phase; fun_prop
-
-theorem commute_scalar {A : Type*} [CStarAlgebra A] (c : ℂ) (x : A) : Commute x (c • (1 : A)) :=
-  (Commute.one_right x).smul_right c
+theorem phase_two (s : I) : phase 2 s = Complex.exp (2 * Real.pi * (s : ℝ) * Complex.I) := by
+  rw [phase]; push_cast; rfl
 
 /-- **The uniform Roe algebra of `ℕ^ι` does not have the vanishing property for `ι`.** -/
 theorem not_ghost_roe [Finite ι] : ¬ Ghost ι (RoeN ι) := by
   classical
-  have := Fintype.ofFinite ι
   intro H
-  let l : List ι := Finset.univ.toList
-  have hl : l.Nodup := Finset.nodup_toList _
-  have hmem : ∀ i, i ∈ l := fun i => Finset.mem_toList.2 (Finset.mem_univ i)
-  let y : I → RoeN ι := fun s => phase 2 s • 1
-  let y' : I → RoeN ι := fun s => phase (-2) s • 1
-  have hy : ∀ s x, Commute x (y s) := fun s x => commute_scalar _ x
-  have hy' : ∀ s x, Commute x (y' s) := fun s x => commute_scalar _ x
-  have hyy : ∀ s, y s * y' s = 1 := fun s => by
-    change (phase 2 s • (1 : RoeN ι)) * (phase (-2) s • 1) = 1
-    rw [smul_mul_smul_comm, phase_mul, mul_one, one_smul]
-  have hyy' : ∀ s, y' s * y s = 1 := fun s => by rw [(hy s (y' s)).eq, hyy]
-  let c : (ι → I) → ι → ℂ := fun t i => phase 1 (t i)
-  let c' : (ι → I) → ι → ℂ := fun t i => phase (-1) (t i)
-  have hc : ∀ t i, c t i * c' t i = 1 := fun t i => phase_mul 1 (t i)
-  let Z : (ι → I) → I → RoeN ι × RoeN ι := fun t s => iter sw (c t) (c' t) (y s) (y' s) l
-  let z : C((ι → I) × (I × Unit), RoeN ι) := ⟨fun p => (Z p.1 p.2.1).1, by
-    have h1 : Continuous fun p : (ι → I) × (I × Unit) => c p.1 :=
-      continuous_pi fun i => (continuous_phase 1).comp (by fun_prop)
-    have h2 : Continuous fun p : (ι → I) × (I × Unit) => c' p.1 :=
-      continuous_pi fun i => (continuous_phase (-1)).comp (by fun_prop)
-    have h3 : Continuous fun p : (ι → I) × (I × Unit) => y p.2.1 :=
-      ((continuous_phase 2).comp (by fun_prop)).smul continuous_const
-    have h4 : Continuous fun p : (ι → I) × (I × Unit) => y' p.2.1 :=
-      ((continuous_phase (-2)).comp (by fun_prop)).smul continuous_const
-    exact (continuous_iter h1 h2 h3 h4 l).fst⟩
-  have hz : ∀ t s u, z (t, (s, u)) = (Z t s).1 := fun _ _ _ => rfl
-  have hloop : ∀ s : I, s = 0 ∨ s = 1 → phase 2 s = 1 ∧ phase (-2) s = 1 := by
-    rintro s (rfl | rfl)
-    · exact ⟨phase_zero _, phase_zero _⟩
-    · have := phase_mul 2 1
-      rw [phase_two_one, one_mul] at this
-      exact ⟨phase_two_one, this⟩
-  let L : I × Unit → NonUnitalStarSubalgebra ℂ (RoeN ι) := loopField fun _ => ⊤
-  have hL : IsField L := IsField.loop ⟨fun _ => isCIdeal_top, fun _ => .of_forall fun _ => le_rfl⟩
-  have hzs : IsUnitSection (cubeField faceIdeal L) z := by
-    refine ⟨fun ⟨t, s, u⟩ => ?_, fun ⟨t, s, u⟩ => ?_⟩
-    · obtain ⟨h1, h2⟩ := iter_mul (c := c t) (c' := c' t) disjointed_sw (hy s) (hy' s) (hc t)
-        (hyy s) (hyy' s) hl
-      exact ⟨⟨_, _, h1, h2⟩, rfl⟩
-    · refine mem_cubeField.2 ⟨mem_loopField.2 ⟨trivial, fun hs => ?_⟩, fun i hi => ?_, fun ⟨i, hi⟩ => ?_⟩
-      · have h1 : y s = 1 := by
-          change phase 2 s • (1 : RoeN ι) = 1
-          rw [(hloop s hs).1, one_smul]
-        have h2 : y' s = 1 := by
-          change phase (-2) s • (1 : RoeN ι) = 1
-          rw [(hloop s hs).2, one_smul]
-        have h3 : Z t s = (1, 1) := by
-          change iter sw (c t) (c' t) (y s) (y' s) l = _
-          rw [h1, h2, iter_triv (hc t)]
-        rw [hz, h3, sub_self]
-      · have h1 : c t i = -1 := by
-          change phase 1 (t i) = -1
-          rw [show t i = 1 from hi, phase_one_one]
-        exact (iter_mem disjointed_sw (hy s) (hy' s) (hc t) (hyy s) (hyy' s) hl
-          (isCIdeal_faceIdeal i) (hmem i) h1 (sw_e_mem i)).1
-      · have h1 : c t i = 1 := by
-          change phase 1 (t i) = 1
-          rw [show t i = 0 from hi, phase_zero]
-        have h3 : Z t s = (1, 1) := iter_face disjointed_sw (hy s) (hy' s) (hc t) (hyy s) (hyy' s) hl
-          (hmem i) h1
-        rw [hz, h3, sub_self]
-  obtain ⟨W, hW, hW0, hW1⟩ := H (I × Unit) L faceIdeal hL isCIdeal_faceIdeal z hzs
-  have hWm : ∀ t s, W (t, (s, ())) - 1 ∈ L (s, ()) ∧ ∀ i, W (t, (s, ())) - 1 ∈ faceIdeal i :=
-    fun t s => by
-      obtain ⟨h1, h2⟩ := NonUnitalStarAlgebra.mem_inf.1 (hW.mem (t, (s, ())))
-      exact ⟨h1, mem_iInf'.1 h2⟩
-  have hWb : ∀ t s, s = 0 ∨ s = 1 → (W (t, (s, ())) : Op (ι → ℕ)) = 1 := fun t s hs =>
-    congrArg Subtype.val (sub_eq_zero.1 ((mem_loopField.1 (hWm t s).1).2 hs))
+  obtain ⟨l, V, hl, hVu, hV0, hV1, hV2, hVK, hVd⟩ := H.exists_loop_homotopy disjointed_sw
+    isCIdeal_faceIdeal sw_e_mem
   refine false_of_null_loop (g := fun s x => if x = 0 then phase 2 s else 1)
-    ⟨fun p => (W (p.1, (p.2, ())) : Op (ι → ℕ)), by fun_prop⟩
-    (fun p => (hW.unit _).map (roe (⊤ : Setoid (ι → ℕ))).subtype)
-    (fun s => congrArg Subtype.val (hW0 (s, ()))) (fun t => hWb t 0 (.inl rfl))
-    (fun t => hWb t 1 (.inr rfl)) (fun p i => (hWm p.1 p.2).2 i) (fun s x w => ?_) (fun s => ?_)
-    fun s x hx => ite_eq_right hx
-  · -- the corner
-    have h1 : W (1, (s, ())) = 1 + (l.map fun i => (sw i).e).prod * (y s - 1) := by
-      rw [hW1, corner_apply, hz]
-      exact iter_corner disjointed_sw (hy s) (hy' s) (hc _) (hyy s) (hyy' s) hl
-        fun i => phase_one_one
-    have h2 : (W (1, (s, ())) : Op (ι → ℕ)) (bas w) =
-        (if w = 0 then phase 2 s else 1) • bas w := by
-      have h3 : (l.map fun i => (sw i).e).prod * (y s - 1) =
-          (phase 2 s - 1) • (l.map fun i => (sw i).e).prod := by
-        change _ * (phase 2 s • (1 : RoeN ι) - 1) = _
-        rw [mul_sub, mul_smul_comm, mul_one, sub_smul, one_smul]
-      rw [h1, h3]
-      change bas w + (phase 2 s - 1) •
-        (((l.map fun i => (sw i).e).prod : RoeN ι) : Op (ι → ℕ)) (bas w) = _
-      rw [prod_e_bas]
-      by_cases hw : w = 0
-      · rw [ite_eq_left fun i _ => congrFun hw i, ite_eq_left hw]; module
-      · rw [ite_eq_right fun h => hw (funext fun i => h i (hmem i)), ite_eq_right hw, smul_zero,
-          add_zero, one_smul]
-    change ((W (1, (s, ())) : Op (ι → ℕ)) (bas w) : (ι → ℕ) → ℂ) x = _
-    rw [h2]
-    change (if w = 0 then phase 2 s else 1) * (bas w : (ι → ℕ) → ℂ) x = _
-    rw [bas_apply]
-    by_cases hxw : x = w
-    · subst hxw; simp
-    · simp [hxw]
-  · change (if (0 : ι → ℕ) = 0 then phase 2 s else 1) = _
-    rw [ite_eq_left rfl, phase]
-    push_cast
-    rfl
+    ⟨fun p => (V p : Op (ι → ℕ)), continuous_subtype_val.comp V.continuous⟩
+    (fun p => (hVu p).map (roe (⊤ : Setoid (ι → ℕ))).subtype)
+    (fun s => congrArg Subtype.val (hV0 s)) (fun t => congrArg Subtype.val (hV1 t))
+    (fun t => congrArg Subtype.val (hV2 t)) (fun p i => nearFace_sub_one (hVK p i))
+    (fun s => isDiag_corner hl (phase 2 s) (hVd s) (ite_eq_left rfl) fun x hx => ite_eq_right hx)
+    (fun s => (ite_eq_left rfl).trans (phase_two s)) fun s x hx => ite_eq_right hx
 
 end TruthMines.ComplexityRankValues

@@ -48,11 +48,6 @@ theorem prodSec_map {T : C(Z, A) → C(Z', A)} {z : Z} {z' : Z'} (hT : ∀ v, T 
   rw [prodSec_apply, prodSec_apply, List.map_map]
   exact congrArg List.prod (List.map_congr_left fun v _ => congrArg (1 + ·) (hT v))
 
-theorem cutSec_map {T : C(Z, A) → C(Z', A)} {z : Z} {z' : Z'} (hT : ∀ v, T v z' = v z) (h : A)
-    (b : List C(Z, A)) : cutSec h (b.map T) z' = cutSec h b z := by
-  rw [cutSec, cutSec, prodSec_apply, prodSec_apply, List.map_map, List.map_map, List.map_map]
-  exact congrArg List.prod (List.map_congr_left fun v _ => congrArg (fun x => 1 + h * x) (hT v))
-
 /-- The straight path from `0` to the end point of a path. -/
 noncomputable def ramp (v : C(I × Z, A)) : C(I × Z, A) :=
   ⟨fun p => ((p.1 : ℝ) : ℂ) • v (1, p.2), by fun_prop⟩

@@ -99,16 +99,6 @@ theorem Half.norm_le {b : List C(Z, A)} (hb : Half b) (z : Z) :
 
 variable [CompactSpace Z] {S : 𝓘 → NonUnitalStarSubalgebra ℂ A} {F : 𝓘 → Z → A} {h g : 𝓘 → A}
 
-theorem Asym.cutSec_mul (H : Asym l h S g) (b : List C(Z, A)) (hF : Abs l S F) :
-    Abs l S fun i z => cutSec (h i) b z * F i z := by
-  induction b with
-  | nil => simpa [cutSec, prodSec] using hF
-  | cons v b ih =>
-    have := H.one_add_mul v ih
-    simp only [cutSec_cons]
-    simpa only [ContinuousMap.mul_apply, ContinuousMap.add_apply, ContinuousMap.one_apply,
-      lmul_apply, mul_assoc] using this
-
 theorem Asym.inverse_cutSec_mul (H : Asym l h S g) {b : List C(Z, A)} (hb : Half b)
     (hF : Abs l S F) : Abs l S fun i z => Ring.inverse (cutSec (h i) b z) * F i z := by
   induction b generalizing F with
