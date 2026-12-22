@@ -21,14 +21,105 @@ private def six (s : Fin 210) := minorLabels (headLabel s).succ (tailRow s)
 def forbiddenForm (s : Fin 210) (h : Fin 10 → F9) : F9 :=
   residualHeight (.id F9) (tailRow s) (headLabel s) h
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+theorem forbiddenForm_eq (s : Fin 210) (h : Fin 10 → F9) :
+    forbiddenForm s h =
+      h (Fin.ofNat 10 (GlynnMinorData.sixHead s.val)) -
+        ∑ k : Fin 5,
+          interpolationWeights (Fin.ofNat 252 (GlynnMinorData.sixTail s.val))
+            (Fin.ofNat 10 (GlynnMinorData.sixHead s.val)) k *
+            h (label (Fin.ofNat 252 (GlynnMinorData.sixTail s.val)) k) :=
+  rfl
 
-private theorem injective_six : ∀ s, Function.Injective (six s) := by decide +kernel
+private def checkSix (s : Nat) : Bool :=
+  let h := GlynnMinorData.sixHead s % 10
+  let t := GlynnMinorData.sixTail s % 252
+  let r := GlynnIncidenceData.rowMask t
+  let f := GlynnIncidenceData.faceMask (209 - s)
+  !(r.testBit (h + 1)) && ((2 ^ (h + 1) ||| r) == (2047 ^^^ (1 ||| f)))
+
+private theorem check_six : allRange 0 210 checkSix = true := rfl
+
+private theorem six_props (s : Fin 210) :
+    (GlynnIncidenceData.rowMask (tailRow s).val).testBit (headLabel s).succ.val = false ∧
+    (2 ^ (headLabel s).succ.val ||| GlynnIncidenceData.rowMask (tailRow s).val) =
+      (2047 ^^^ (1 ||| GlynnIncidenceData.faceMask s.rev.val)) := by
+  have h := allRange_sound check_six s.val s.isLt
+  simp only [Nat.zero_add, checkSix, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
+  have hrev : s.rev.val = 209 - s.val := by simp [Fin.val_rev]
+  have hhead : (headLabel s).succ.val = GlynnMinorData.sixHead s.val % 10 + 1 := rfl
+  have htail : (tailRow s).val = GlynnMinorData.sixTail s.val % 252 := rfl
+  rw [hrev, hhead, htail]
+  exact h
+
+private theorem image_minorLabels (u : Fin 11) (d : Fin 252) :
+    univ.image (minorLabels u d) = insert u (row d).val := by
+  ext x
+  simp only [mem_image, mem_univ, true_and, mem_insert]
+  constructor
+  · rintro ⟨i, rfl⟩
+    cases i using Fin.cases with
+    | zero => exact Or.inl rfl
+    | succ j =>
+      right
+      rw [minorLabels, Fin.cons_succ, ← ordered_label]
+      exact (row d).val.orderEmbOfFin_mem (row d).property.1 j
+  · rintro (rfl | hx)
+    · exact ⟨0, rfl⟩
+    · have hm : x ∈ Set.range ((row d).val.orderEmbOfFin (row d).property.1) := by
+        rwa [Finset.range_orderEmbOfFin]
+      obtain ⟨j, hj⟩ := hm
+      exact ⟨j.succ, by rw [minorLabels, Fin.cons_succ, ← ordered_label, hj]⟩
+
+private theorem injective_six : ∀ s, Function.Injective (six s) := by
+  intro s i j hij
+  have hnot : (headLabel s).succ ∉ (row (tailRow s)).val := by
+    rw [mem_row_iff, (six_props s).1]
+    decide
+  cases i using Fin.cases with
+  | zero =>
+    cases j using Fin.cases with
+    | zero => rfl
+    | succ j =>
+      exfalso
+      simp only [six, minorLabels, Fin.cons_zero, Fin.cons_succ] at hij
+      rw [← ordered_label] at hij
+      exact hnot (hij ▸ (row (tailRow s)).val.orderEmbOfFin_mem _ j)
+  | succ i =>
+    cases j using Fin.cases with
+    | zero =>
+      exfalso
+      simp only [six, minorLabels, Fin.cons_zero, Fin.cons_succ] at hij
+      rw [← ordered_label] at hij
+      exact hnot (hij.symm ▸ (row (tailRow s)).val.orderEmbOfFin_mem _ i)
+    | succ j =>
+      simp only [six, minorLabels, Fin.cons_succ] at hij
+      rw [← ordered_label, ← ordered_label] at hij
+      exact congrArg Fin.succ (((row (tailRow s)).val.orderEmbOfFin _).injective hij)
+
 private theorem support_six : ∀ s, univ.image (six s) = univ \ insert 0 (face s.rev).val := by
-  decide +kernel
-private theorem support_center : ∀ d, univ.image (minorLabels 0 d) = insert 0 (row d).val := by
-  decide +kernel
+  intro s
+  rw [six, image_minorLabels]
+  ext x
+  simp only [mem_insert, mem_sdiff, mem_univ, true_and, mem_row_iff, mem_face_iff]
+  have hbit := congrArg (fun n => n.testBit x.val) (six_props s).2
+  have hbit1 : Nat.testBit 1 x.val = decide (0 = x.val) := by
+    cases x.val with
+    | zero => rfl
+    | succ n => simp [Nat.testBit_succ]
+  rw [Nat.testBit_or, Nat.testBit_two_pow, Nat.testBit_xor, Nat.testBit_or,
+      show (2047 : Nat) = 2 ^ 11 - 1 by rfl, Nat.testBit_two_pow_sub_one, hbit1] at hbit
+  simp only [x.isLt, decide_true, Bool.true_xor] at hbit
+  have hEq : x = (headLabel s).succ ↔ (headLabel s).succ.val = x.val := by
+    rw [Fin.ext_iff, eq_comm]
+  have hZero : x = 0 ↔ 0 = x.val := by
+    rw [Fin.ext_iff, eq_comm]; rfl
+  have hb (a b c d : Bool) (h : (a || b) = !(c || d)) :
+      (a = true ∨ b = true) ↔ ¬(c = true ∨ d = true) := by
+    cases a <;> cases b <;> cases c <;> cases d <;> first | exact absurd h (by decide) | decide
+  simpa only [hEq, hZero, decide_eq_true_eq] using hb _ _ _ _ hbit
+
+private theorem support_center : ∀ d, univ.image (minorLabels 0 d) = insert 0 (row d).val :=
+  image_minorLabels 0
 
 private theorem minor_ne_iff (h : Fin 10 → F9) (s : Fin 210) :
     (Matrix.of (fun i => glynnLift (.id F9) h (six s i))).det ≠ 0 ↔ forbiddenForm s h ≠ 0 := by

@@ -42,9 +42,6 @@ namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset GlynnBoundary TruthMines.ArcMatrixKernelRigidity
 
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
-
 def c₀ (d : Fin 252) := fin9ToF9 (Fin.ofNat 9 (MixedData.coeff0 d.val))
 def c₁ (d : Fin 252) := fin9ToF9 (Fin.ofNat 9 (MixedData.coeff1 d.val))
 def c₂ (d : Fin 252) := fin9ToF9 (Fin.ofNat 9 (MixedData.coeff2 d.val))
@@ -52,18 +49,96 @@ def c₂ (d : Fin 252) := fin9ToF9 (Fin.ofNat 9 (MixedData.coeff2 d.val))
 private def a (s : Fin 210) (j : Fin 6) := slope (extn s j) (pivotLabel s) false
 private def b (s : Fin 210) (j : Fin 6) := slope (extn s j) (pivotLabel s) true
 
+private def extnCode (s j : Nat) : Nat := GlynnIncidenceData.extensions (6 * s + j) % 252
+private def pivotCode (s : Nat) : Nat := GlynnMinorData.pivot s % 10
+private def aCode (s j : Nat) : Nat := Data.slopes (20 * extnCode s j + 2 * pivotCode s) % 9
+private def bCode (s j : Nat) : Nat := Data.slopes (20 * extnCode s j + 2 * pivotCode s + 1) % 9
+
+private theorem c0_eq (d : Fin 252) : c₀ d = f9OfNat (MixedData.coeff0 d.val % 9) := by
+  simp only [c₀, fin9ToF9_eq_f9OfNat]; rfl
+private theorem c1_eq (d : Fin 252) : c₁ d = f9OfNat (MixedData.coeff1 d.val % 9) := by
+  simp only [c₁, fin9ToF9_eq_f9OfNat]; rfl
+private theorem c2_eq (d : Fin 252) : c₂ d = f9OfNat (MixedData.coeff2 d.val % 9) := by
+  simp only [c₂, fin9ToF9_eq_f9OfNat]; rfl
+private theorem a_eq (s : Fin 210) (j : Fin 6) : a s j = f9OfNat (aCode s.val j.val) := by
+  simp only [a, slope_eq_f9OfNat, extn, pivotLabel, Fin.val_ofNat, Bool.toNat_false, Nat.add_zero,
+    aCode, extnCode, pivotCode]
+private theorem b_eq (s : Fin 210) (j : Fin 6) : b s j = f9OfNat (bCode s.val j.val) := by
+  simp only [b, slope_eq_f9OfNat, extn, pivotLabel, Fin.val_ofNat, Bool.toNat_true,
+    bCode, extnCode, pivotCode]
+
+private def checkSecantMixed : Bool :=
+  allRange 0 210 fun s =>
+    (f9SumAux (fun j => MixedData.coeff0 (extnCode s j) % 9) 6 == 0) &&
+    (f9SumAux (fun j => MixedData.coeff1 (extnCode s j) % 9) 6 == 0) &&
+    (f9SumAux (fun j => MixedData.coeff2 (extnCode s j) % 9) 6 == 0) &&
+    (f9SumAux (fun j => f9Mul (MixedData.coeff0 (extnCode s j) % 9) (aCode s j)) 6 == 0) &&
+    (f9SumAux (fun j => f9Add
+      (f9Mul (MixedData.coeff0 (extnCode s j) % 9) (bCode s j))
+      (f9Mul (MixedData.coeff1 (extnCode s j) % 9) (aCode s j))) 6 == 0) &&
+    (f9SumAux (fun j => f9Add
+      (f9Mul (MixedData.coeff1 (extnCode s j) % 9) (bCode s j))
+      (f9Mul (MixedData.coeff2 (extnCode s j) % 9) (aCode s j))) 6 == 0) &&
+    (f9SumAux (fun j => f9Mul (MixedData.coeff2 (extnCode s j) % 9) (bCode s j)) 6 == 0)
+
+private theorem checkSecantMixed_ok : checkSecantMixed = true := rfl
+
 private theorem boundary_coefficients : ∀ s : Fin 210,
     (∑ j, c₀ (extn s j)) = 0 ∧ (∑ j, c₁ (extn s j)) = 0 ∧
-    (∑ j, c₂ (extn s j)) = 0 := by decide +kernel
+    (∑ j, c₂ (extn s j)) = 0 := by
+  intro s
+  have hs := allRange_sound checkSecantMixed_ok s.val s.isLt
+  rw [Nat.zero_add] at hs
+  simp only [Bool.and_eq_true, beq_iff_eq] at hs
+  refine ⟨?_, ?_, ?_⟩
+  · rw [f9OfNat_sum_fin _ (fun j => MixedData.coeff0 (extnCode s.val j) % 9)
+      (fun j => by rw [c0_eq]; rfl), hs.1.1.1.1.1.1, f9OfNat_zero]
+  · rw [f9OfNat_sum_fin _ (fun j => MixedData.coeff1 (extnCode s.val j) % 9)
+      (fun j => by rw [c1_eq]; rfl), hs.1.1.1.1.1.2, f9OfNat_zero]
+  · rw [f9OfNat_sum_fin _ (fun j => MixedData.coeff2 (extnCode s.val j) % 9)
+      (fun j => by rw [c2_eq]; rfl), hs.1.1.1.1.2, f9OfNat_zero]
 
 private theorem mixed_constant : ∀ s : Fin 210,
-    (∑ j, c₀ (extn s j) * a s j) = 0 := by decide +kernel
+    (∑ j, c₀ (extn s j) * a s j) = 0 := by
+  intro s
+  have hs := allRange_sound checkSecantMixed_ok s.val s.isLt
+  rw [Nat.zero_add] at hs
+  simp only [Bool.and_eq_true, beq_iff_eq] at hs
+  rw [f9OfNat_sum_fin _ (fun j => f9Mul (MixedData.coeff0 (extnCode s.val j) % 9) (aCode s.val j))
+    (fun j => by rw [c0_eq, a_eq, f9OfNat_mul]; rfl), hs.1.1.1.2, f9OfNat_zero]
+
 private theorem mixed_linear : ∀ s : Fin 210,
-    (∑ j, (c₀ (extn s j) * b s j + c₁ (extn s j) * a s j)) = 0 := by decide +kernel
+    (∑ j, (c₀ (extn s j) * b s j + c₁ (extn s j) * a s j)) = 0 := by
+  intro s
+  have hs := allRange_sound checkSecantMixed_ok s.val s.isLt
+  rw [Nat.zero_add] at hs
+  simp only [Bool.and_eq_true, beq_iff_eq] at hs
+  rw [f9OfNat_sum_fin _ (fun j => f9Add
+      (f9Mul (MixedData.coeff0 (extnCode s.val j) % 9) (bCode s.val j))
+      (f9Mul (MixedData.coeff1 (extnCode s.val j) % 9) (aCode s.val j)))
+    (fun j => by rw [c0_eq, c1_eq, a_eq, b_eq, f9OfNat_mul, f9OfNat_mul, f9OfNat_add]; rfl),
+    hs.1.1.2, f9OfNat_zero]
+
 private theorem mixed_quadratic : ∀ s : Fin 210,
-    (∑ j, (c₁ (extn s j) * b s j + c₂ (extn s j) * a s j)) = 0 := by decide +kernel
+    (∑ j, (c₁ (extn s j) * b s j + c₂ (extn s j) * a s j)) = 0 := by
+  intro s
+  have hs := allRange_sound checkSecantMixed_ok s.val s.isLt
+  rw [Nat.zero_add] at hs
+  simp only [Bool.and_eq_true, beq_iff_eq] at hs
+  rw [f9OfNat_sum_fin _ (fun j => f9Add
+      (f9Mul (MixedData.coeff1 (extnCode s.val j) % 9) (bCode s.val j))
+      (f9Mul (MixedData.coeff2 (extnCode s.val j) % 9) (aCode s.val j)))
+    (fun j => by rw [c1_eq, c2_eq, a_eq, b_eq, f9OfNat_mul, f9OfNat_mul, f9OfNat_add]; rfl),
+    hs.1.2, f9OfNat_zero]
+
 private theorem mixed_cubic : ∀ s : Fin 210,
-    (∑ j, c₂ (extn s j) * b s j) = 0 := by decide +kernel
+    (∑ j, c₂ (extn s j) * b s j) = 0 := by
+  intro s
+  have hs := allRange_sound checkSecantMixed_ok s.val s.isLt
+  rw [Nat.zero_add] at hs
+  simp only [Bool.and_eq_true, beq_iff_eq] at hs
+  rw [f9OfNat_sum_fin _ (fun j => f9Mul (MixedData.coeff2 (extnCode s.val j) % 9) (bCode s.val j))
+    (fun j => by rw [c2_eq, b_eq, f9OfNat_mul]; rfl), hs.2, f9OfNat_zero]
 
 variable {K : Type*} [Field K]
 

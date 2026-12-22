@@ -1,0 +1,74 @@
+module
+
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SmoothReductionGroup
+public import TruthMines.Core.NumberTheory.Arith.Place.Padic
+public import Mathlib.Algebra.Exact.Basic
+
+/-!
+# The smooth reduction exact sequence over number-field completions
+
+Silverman, *The Arithmetic of Elliptic Curves*, VII.2, Proposition 2.1.
+The three groups are the actual identity residue disc, smooth reduction
+subgroup, and nonsingular points of the reduced Weierstrass equation. The
+proof uses the existing isometric completion embedding into the completed
+algebraic closure of the rational p-adic field and the generic reduction
+law, including singular special fibers and residue characteristics 2 and 3.
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
+
+section CompletedNumberField
+open WeierstrassCurve IsLocalRing
+open scoped Classical Padic
+open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Local (integers)
+
+variable {A : Type*} [Field A] [NumberField A] {p : ℕ} [Fact p.Prime] (v : PPlace A p)
+local notation "K" => v.place.Completion
+local notation "O" => integers K
+
+local notation "τ" => (IsAlgClosed.lift : K →ₐ[ℚ_[p]] ℂ_[p])
+
+/-- The genuine smooth reduction subgroup E₀ for any finite completion of a number field. -/
+def placeNativeSmoothReductionSubgroup (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] : AddSubgroup W.toAffine.Point :=
+  nativeSmoothReductionSubgroup_of_algClosed (τ).toRingHom
+    (v.norm_algHom τ) W
+
+/-- The usual reduction on E₀ for any choice of minimal model over the finite completion. -/
+def placeNativeSmoothReductionHom (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    placeNativeSmoothReductionSubgroup v W →+ (W.reduction O).toAffine.Point :=
+  nativeSmoothReductionHom_of_algClosed (τ).toRingHom
+    (v.norm_algHom τ) W
+
+/-- The genuine identity residue disk E₁ as an additive subgroup. -/
+def placeNativeFormalDisc (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral O] : AddSubgroup W.toAffine.Point :=
+  nativeFormalDisc_of_algClosed (τ).toRingHom (v.norm_algHom τ) W
+
+/-- The actual inclusion of E₁ into E₀. -/
+def placeNativeFormalDisc_inclusion (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    placeNativeFormalDisc v W →+ placeNativeSmoothReductionSubgroup v W :=
+  nativeFormalDisc_inclusion_of_algClosed (τ).toRingHom (v.norm_algHom τ) W
+
+/-- Silverman VII.2.1 on every finite completion of every number field:
+the native smooth-reduction sequence is short exact. -/
+theorem placeNativeSmoothReduction_shortExact (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] :
+    Function.Injective (placeNativeFormalDisc_inclusion v W) ∧
+    Function.Exact (placeNativeFormalDisc_inclusion v W) (placeNativeSmoothReductionHom v W) ∧
+    Function.Surjective (placeNativeSmoothReductionHom v W) :=
+  nativeSmoothReduction_shortExact_of_algClosed (τ).toRingHom (v.norm_algHom τ) W
+
+end CompletedNumberField
+end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
+
+end

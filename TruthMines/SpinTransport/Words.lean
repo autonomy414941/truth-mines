@@ -35,7 +35,7 @@ variable {n i j k l : ℕ}
 
 private lemma trace_mixed (a b : Axis) (h : a ≠ b) : (pauli a * pauli b).trace = 0 := by
   cases a <;> cases b <;> first | exact (h rfl).elim |
-    simp [pauli, Matrix.trace, Fin.sum_univ_two]
+    simp [pauli, Core.pauliMatrix_trace_mul]
 
 theorem two_size (n : ℕ) (a b : Axis) (i j : ℕ) :
     size (spin n a i * spin n b j) = 1 := by

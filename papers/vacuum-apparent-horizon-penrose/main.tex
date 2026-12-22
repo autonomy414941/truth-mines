@@ -1,0 +1,808 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Vacuum Failure of the Future-Only Outermost-MOTS Penrose Inequality},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\fr}{\operatorname{fr}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\code}[1]{{\footnotesize\texttt{#1}}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Vacuum Failure of the Future-Only\\ Outermost-MOTS Penrose Inequality}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, interval verifier, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, verifier construction, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This manuscript is released under the CC BY 4.0 license (\url{https://creativecommons.org/licenses/by/4.0/}); the $24$ Lean~4 modules and ancillary interval-verification scripts in the public repository pinned at \url{https://github.com/tomato414941/truth-mines/tree/9ef329dfa7bb9b621df6747d41d3a1dd683ca198/TruthMines/VacuumApparentHorizonPenrose} (commit \nolinkurl{9ef329dfa7bb9b621df6747d41d3a1dd683ca198}) are MIT-licensed. This is a \textbf{mixed proof}: the entire deduction of the headline counterexample (Theorem~\ref{thm:main} and Corollary~\ref{cor:refutation}, covering the vacuum constraints, completeness, two-ended asymptotic flatness, ADM limits, pole-regular smooth MOTS existence, global outermostness, and five-percent area surplus) is machine-checked inside the Lean~4 kernel from the three standard Lean axioms conditional on one explicit finite-chain interval premise (\code{VacuumIntervalCertificate}), which is independently discharged outside the kernel by the ancillary dual-engine interval verifier \code{anc/verify.py} and \code{anc/dyadic.py} (Arb via \code{python-flint} and pure-Python standard-library dyadic integer intervals, together with three negative tamper checks); see Section~\ref{sec:formalization} for the exact formalization boundary.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We construct a smooth, geodesically complete, two-ended asymptotically flat three-dimensional Einstein vacuum initial data set $(\R^3 \setminus \{0\}, g, k)$ whose selected exterior end $\|x\| \to \infty$ has vanishing ADM linear momentum $P_{\mathrm{ADM}} = 0$ and strictly positive ADM mass $m_{\mathrm{ADM}} = E_{\mathrm{ADM}} > 0$, and whose outermost future marginally outer trapped surface $S_H$ is a compact, nonempty, path-connected regular level surface with globally smooth defining function (an axisymmetric radial graph over $S^2$) satisfying
+\[
+  H_g + \tr_{S_H} k = 0, \qquad \tr_{S_H} k > 0, \qquad H_g - \tr_{S_H} k < 0, \qquad |S_H|_g > \frac{21}{20}\, 16\pi m_{\mathrm{ADM}}^2.
+\]
+The surface $S_H$ coincides simultaneously with the relative boundary in $\R^3 \setminus \{0\}$ of three standard future outer trapped regions: the global two-end-separating $C^2$ trapped region, Mars's selected-end trapped region with connected exterior and local $C^2$ boundaries, and the broader union of locally supported weak outer domains, with no symmetry, convexity, connectedness, or graphicality restriction on competing surfaces.
+This refutes the pure-vacuum case of the future-only outermost-MOTS Penrose inequality (Mars, \emph{Classical Quantum Gravity} \textbf{26} (2009), 193001, Section~3, equation~(23)), showing that imposing the nonlinear Einstein vacuum constraints everywhere does not salvage the bound that Ben-Dov previously disproved using dust matter.
+Our construction replaces the matter mechanism with an axisymmetric, latitude-dependent extrinsic curvature $k$ on a conformally flat radial three-metric $g$ governed by a five-state radial ODE system whose vacuum constraints close algebraically.
+The deduction of the main counterexample from one explicit finite-chain polynomial-tube premise is verified inside the Lean~4 kernel, and that premise is independently discharged by two interval-arithmetic engines (Arb and pure-Python dyadic integer intervals) bundled in \texttt{anc/}.
+No claim is made regarding the minimal-area-enclosure Penrose inequality, formulations excluding both future and past marginal surfaces, single-ended realizations, stability eigenvalues, spacetime evolution, or weak cosmic censorship.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 83C57; Secondary 83C05, 53C21, 53C42, 65G20, 68V20.\\
+\noindent\textbf{Keywords:} Penrose inequality, Einstein vacuum constraint equations, marginally outer trapped surface, apparent horizon, axisymmetric initial data, validated interval integration, Lean~4 formalization.
+
+\section{Introduction, Main Results, and Scope}\label{sec:intro}
+
+In his landmark heuristic test of weak cosmic censorship, Penrose~\cite{Penrose1973} argued that a black hole spacetime satisfying the dominant energy condition should obey the mass-area inequality $m_{\mathrm{ADM}} \ge \sqrt{A/(16\pi)}$, where $m_{\mathrm{ADM}}$ is the ADM mass and $A$ is a suitable horizon area determined solely from initial data $(M, g, k)$.
+In the time-symmetric case ($k \equiv 0$, where the dominant energy condition reduces to nonnegative scalar curvature $R(g) \ge 0$), the Riemannian Penrose inequality for the outermost minimal surface was proved by Huisken and Ilmanen~\cite{HuiskenIlmanen2001} for a single horizon component and by Bray~\cite{Bray2001} for multiple components.
+
+For general non-time-symmetric initial data sets $(M, g, k)$, identifying the right initial-data replacement for the event horizon area is delicate.
+In his survey~\cite[Section~3]{Mars2009}, Mars organizes the main candidates for a selected asymptotically flat end:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item the minimal-area-enclosure bound~\cite[Section~3, eq.~(22)]{Mars2009},
+  \[
+    m_{\mathrm{ADM}} \ge \sqrt{\frac{A_{\min}(\partial T_\Sigma^+)}{16\pi}},
+  \]
+  where $T_\Sigma^+$ is the future outer trapped region and $A_{\min}(S)$ is the infimum of areas of surfaces enclosing $S$;
+  \item the stronger future-only apparent-horizon area bound~\cite[Section~3, eq.~(23)]{Mars2009},
+  \begin{equation}\label{eq:future-only-pi}
+    m_{\mathrm{ADM}} \ge \sqrt{\frac{|\partial T_\Sigma^+|}{16\pi}},
+  \end{equation}
+  using the area $|\partial T_\Sigma^+|$ of the outermost future marginally outer trapped surface (MOTS) directly (whose existence and smoothness under broad conditions were established by Andersson and Metzger~\cite{AnderssonMetzger2009}); and
+  \item the combined future-and-past bound~\cite[Section~3, eq.~(25)]{Mars2009}, using $\partial(T_\Sigma^+ \cup T_\Sigma^-)$ (or imposing exterior exclusion of both MOTS and MITS, as discussed in~\cite[Section~3]{CabreraPachecoWolff2024}).
+\end{enumerate}
+Ben-Dov~\cite[Section~1, eq.~(4), and Section~4]{BenDov2004} disproved~\eqref{eq:future-only-pi} in the general dominant-energy-condition class via a spherically symmetric four-region spacetime splicing two dust-filled closed FLRW regions with an intermediate Kruskal region and an exterior vacuum region of smaller mass.
+In a different direction, Carrasco and Mars~\cite{CarrascoMars2010} disproved the Bray--Khuri generalized-apparent-horizon formulation ($H_g = |\tr_S k|$), which carries a different sign condition.
+Meanwhile, numerical investigations of specific vacuum initial data families by Karkowski, Koc, and {\'S}wierczy{\'n}ski~\cite{KarkowskiKocSwierczynski1994} and Karkowski and Malec~\cite[Section~VIII]{KarkowskiMalec2005} found~\eqref{eq:future-only-pi} satisfied in the vacuum families they tested, leaving open whether imposing the nonlinear Einstein vacuum constraints everywhere suffices to enforce~\eqref{eq:future-only-pi}.
+
+In this paper we answer that vacuum question in the negative: even for smooth, geodesically complete, two-ended asymptotically flat \emph{pure vacuum} three-dimensional initial data, the future-only outermost-MOTS bound~\eqref{eq:future-only-pi} fails by more than five percent in area, with strictly positive tangential trace $\tr_{S_H} k > 0$ everywhere on the outermost future MOTS $S_H$.
+
+\subsection{Precise Geometric Setup}\label{sec:setup}
+
+Work on the punctured Euclidean three-space $M := \R^3 \setminus \{0\} \cong \R \times S^2$ with standard Cartesian coordinates $x = (x_1, x_2, x_3)$ and Euclidean norm $\|x\| = (\sum_{i=1}^3 x_i^2)^{1/2}$.
+A pair $(g, k)$ of $3 \times 3$ matrix-valued fields on $\R^3 \setminus \{0\}$ satisfies the \emph{nonlinear three-dimensional Einstein vacuum constraint equations} on $\R^3 \setminus \{0\}$ if $g(x)$ is symmetric positive-definite and $k(x)$ is symmetric at every $x \in \R^3 \setminus \{0\}$, and everywhere on $\R^3 \setminus \{0\}$,
+\begin{equation}\label{eq:vacuum-constraints}
+  R(g) + (\tr_g k)^2 - |k|_g^2 = 0, \qquad
+  (\divg_g k)_i - \partial_i (\tr_g k) = 0 \quad (i = 1, 2, 3),
+\end{equation}
+where $R(g) = g^{ij}\Ric_{ij}(g)$, $\tr_g k = g^{ij} k_{ij}$, $|k|_g^2 = g^{ia} g^{jb} k_{ij} k_{ab}$, and $(\divg_g k)_i = g^{ab}(\nabla_a k)_{bi}$.
+
+Let $d_g(x, y)$ denote the intrinsic Riemannian path distance on $\R^3 \setminus \{0\}$, defined as the infimum of $\int_0^1 \sqrt{g_{ij}(\gamma(t))\dot\gamma^i(t)\dot\gamma^j(t)}\,dt$ over all $C^1$ paths $\gamma : [0, 1] \to \R^3 \setminus \{0\}$ joining $x$ to $y$.
+We say that $(g, k)$ is \emph{geodesically complete} on $\R^3 \setminus \{0\}$ if every $d_g$-Cauchy sequence in $\R^3 \setminus \{0\}$ converges in $d_g$ to a point of $\R^3 \setminus \{0\}$.
+We say that $(g, k)$ has \emph{standard asymptotically flat end decay} ($\tau = 1$) at $\|x\| \to \infty$ if there exist $R_0, C > 0$ such that for all $\|x\| \ge R_0$ and all $i, j, a, b \in \{1, 2, 3\}$,
+\begin{align*}
+  |g_{ij}(x) - \delta_{ij}| &\le C\|x\|^{-1}, &
+  |\partial_a g_{ij}(x)| &\le C\|x\|^{-2}, &
+  |\partial_a \partial_b g_{ij}(x)| &\le C\|x\|^{-3}, \\
+  |k_{ij}(x)| &\le C\|x\|^{-2}, &
+  |\partial_a k_{ij}(x)| &\le C\|x\|^{-3}.
+\end{align*}
+A \emph{complete, smooth, two-ended asymptotically flat vacuum initial data set} on $\R^3 \setminus \{0\}$ with ADM energy $E_{\mathrm{ADM}}$, ADM linear momentum $P_{\mathrm{ADM}} \in \R^3$, and invariant ADM mass $m_{\mathrm{ADM}} = \sqrt{E_{\mathrm{ADM}}^2 - \|P_{\mathrm{ADM}}\|^2}$ (with $\|P_{\mathrm{ADM}}\| \le E_{\mathrm{ADM}}$) in the chosen exterior end $\|x\| \to \infty$ consists of $C^\infty$ fields $(g, k)$ on $\R^3 \setminus \{0\}$ satisfying~\eqref{eq:vacuum-constraints}, completeness of $(\R^3 \setminus \{0\}, d_g)$, standard $\tau = 1$ decay on $\|x\| \to \infty$, standard $\tau = 1$ decay of the pullback $(\Phi_c^* g, \Phi_c^* k)$ under some Kelvin inversion $\Phi_c(x) = (c^2/\|x\|^2)x$ ($c > 0$) on the inner end $\|x\| \to 0$, and the ADM sphere-flux limits
+\begin{align*}
+  E_{\mathrm{ADM}} &= \lim_{R \to \infty} \frac{1}{16\pi} \int_{\|x\| = R} \sum_{i,j=1}^3 (\partial_j g_{ij} - \partial_i g_{jj})\frac{x_i}{R}\, d\mathcal{H}^2_e(x), \\
+  (P_{\mathrm{ADM}})_i &= \lim_{R \to \infty} \frac{1}{8\pi} \int_{\|x\| = R} \sum_{j=1}^3 \bigl(k_{ij} - (\tr_g k) g_{ij}\bigr)\frac{x_j}{R}\, d\mathcal{H}^2_e(x),
+\end{align*}
+where $\mathcal{H}^2_e$ is two-dimensional Euclidean Hausdorff measure on $\R^3$.
+
+For any $C^2$ function $F$ defined near $x \in \R^3 \setminus \{0\}$ with nonvanishing gradient, let $|dF|_g = \sqrt{g^{ab} \partial_a F \partial_b F}$, let $N_g^a = g^{ab} \partial_b F / |dF|_g$ be the unit normal pointing toward increasing $F$, and let $P_g^{ab} = g^{ab} - N_g^a N_g^b$ be the tangential projector onto $\ker dF$.
+The induced Riemannian mean curvature, tangential trace of $k$, and future outer null expansion of the level set $\{F = 0\}$ are
+\[
+  H_g(x) = |dF|_g^{-1} P_g^{ab}(\partial_a \partial_b F - \Gamma_{ab}^c \partial_c F), \qquad
+  \tr_{S,g} k(x) = P_g^{ab} k_{ab}, \qquad
+  \theta_+(x) = H_g(x) + \tr_{S,g} k(x).
+\]
+For a compact embedded $C^2$ surface $S = \{F = 0\} \subset \R^3 \setminus \{0\}$, its intrinsic Riemannian area is
+\[
+  |S|_g = \int_S \frac{\sqrt{\det g(x)}\, |dF(x)|_g}{|\nabla F(x)|_e}\, d\mathcal{H}^2_e(x).
+\]
+
+To ensure that our outermostness conclusion does not depend on a narrow choice of competitor class, we treat three standard trapped-region conventions relative to the selected exterior end $\|x\| \to \infty$, none of which imposes symmetry, convexity, connectedness, or graphicality on competitors:
+
+\begin{definition}[Three future outer trapped regions]\label{def:three-regions}
+Let $(g, k)$ be smooth initial data on $M = \R^3 \setminus \{0\}$.
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item \emph{Global two-end-separating $C^2$ bounding surfaces.} A \emph{bounding surface} $S$ is the regular zero level set of a global $C^2$ function $F : M \to \R$ with nonempty compact carrier $S = \{F = 0\} \subset M$, $F < 0$ on $0 < \|x\| \le r_{\mathrm{in}}$ for some $r_{\mathrm{in}} > 0$, and $F > 0$ on $\|x\| \ge r_{\mathrm{out}}$ for some $r_{\mathrm{out}} > 0$. Write $D^-(S) = \{x \in M : F(x) < 0\}$, $D^+(S) = \{x \in M : F(x) > 0\}$, and $\overline{D}^-(S) = \{x \in M : F(x) \le 0\}$. Call $S$ \emph{weakly future outer trapped} if $\theta_+ \le 0$ on $S$, and a \emph{future MOTS} if $\theta_+ = 0$ on $S$. Define
+  \[
+    T^+_{\mathrm{glob}}(g, k) := \bigcup \{ D^-(S) : S \text{ weakly future outer trapped bounding surface}\}.
+  \]
+  We say $S_H$ is the \emph{outermost future MOTS} if $S_H$ is a future MOTS, every weakly future outer trapped bounding surface $S$ satisfies $S \cap D^+(S_H) = \emptyset$ and $D^-(S) \subseteq \overline{D}^-(S_H)$, $T^+_{\mathrm{glob}}(g, k) = D^-(S_H)$, and $S_H = M \cap \partial T^+_{\mathrm{glob}}(g, k)$.
+
+  \item \emph{Selected-end regions with local $C^2$ weak outer boundaries.} Following~\cite[Section~3]{Mars2009}, a subset $D \subseteq M$ is a \emph{selected-end region} if $M \setminus D$ is open, connected, and contains $\{\|x\| \ge r\}$ for some $r > 0$, the relative boundary $M \cap \partial D$ is nonempty and compact, and at every $x \in M \cap \partial D$ there exists a local $C^2$ defining function $F$ near $x$ with $F(x) = 0$, $\nabla F(x) \ne 0$, $z \in D \iff F(z) \le 0$ near $x$, and $\theta_+(x) \le 0$. No condition is placed on which side contains the inner end $0$. Define $T^+_{\mathrm{sel}}(g, k) := \bigcup \{ D : D \text{ is a selected-end region}\}$.
+
+  \item \emph{General locally supported weak outer domains.} A subset $D \subseteq M$ is a \emph{weak outer domain} if $A \cap D$ is closed for every closed subset $A \subseteq M$ (equivalently, $D$ is relatively closed in $M$), $D$ is bounded away from $\infty$ ($\|x\| < R$ on $D$ for some $R > 0$), and every $x \in D$ either lies in the interior of $D$ or admits a local $C^2$ support function $F$ near $x$ with $\nabla F(x) \ne 0$, $\theta_+(x) \le 0$, and $\{z : F(z) \le F(x)\} \subseteq D$ near $x$. Define $T^+_{\mathrm{loc}}(g, k) := \bigcup \{ D : D \text{ is a weak outer domain}\}$.
+\end{enumerate}
+\end{definition}
+
+Every bounding surface $S$ with $\theta_+ \le 0$ and path-connected exterior has $\overline{D}^-(S)$ as a selected-end region, and every selected-end region is a weak outer domain.
+
+\subsection{Main Results}\label{sec:main-results}
+
+\begin{theorem}[Quantitative pure-vacuum counterexample]\label{thm:main}
+Conditional on the finite-chain polynomial-tube premise of Section~\ref{sec:certificate} (discharged independently by the ancillary dual-engine interval verifier in \texttt{anc/}), there exist a smooth, geodesically complete, two-ended asymptotically flat three-dimensional Einstein vacuum initial data set $(g, k)$ on $\R^3 \setminus \{0\}$, a strictly positive ADM mass $m_{\mathrm{ADM}} > 0$ with $E_{\mathrm{ADM}} = m_{\mathrm{ADM}}$ and $P_{\mathrm{ADM}} = 0$ at the exterior end $\|x\| \to \infty$, and a compact, nonempty regular zero level surface $S_H = \{F_H = 0\} \subset \R^3 \setminus \{0\}$ with globally smooth defining function $F_H \in C^\infty(\R^3 \setminus \{0\})$ such that:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item $S_H$ is path-connected and is the outermost future MOTS of $(g, k)$ in the sense of Definition~\ref{def:three-regions}(a), with $T^+_{\mathrm{glob}}(g, k) = D^-(S_H)$;
+  \item $\overline{D}^-(S_H)$ is a selected-end region and satisfies
+  \[
+    T^+_{\mathrm{sel}}(g, k) = T^+_{\mathrm{loc}}(g, k) = \overline{D}^-(S_H),
+  \]
+  so all three trapped regions have the exact same relative frontier $S_H = (\R^3 \setminus \{0\}) \cap \partial T^+_{\mathrm{glob}} = (\R^3 \setminus \{0\}) \cap \partial T^+_{\mathrm{sel}} = (\R^3 \setminus \{0\}) \cap \partial T^+_{\mathrm{loc}}$;
+  \item everywhere on $S_H$,
+  \[
+    H_g + \tr_{S_H} k = 0, \qquad \tr_{S_H} k > 0, \qquad H_g - \tr_{S_H} k < 0;
+  \]
+  \item the intrinsic Riemannian area of $S_H$ exceeds the Penrose area bound by more than five percent:
+  \[
+    |S_H|_g > \frac{21}{20}\, 16\pi m_{\mathrm{ADM}}^2.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Refutation of the pure-vacuum future-only apparent-horizon inequality]\label{cor:refutation}
+Under the same certified finite-chain interval premise, the universal future-only outermost-MOTS Penrose inequality
+\[
+  \sqrt{\frac{|S_H|_g}{16\pi}} \le m_{\mathrm{ADM}}
+\]
+fails in the class of smooth, geodesically complete, two-ended asymptotically flat three-dimensional Einstein vacuum initial data sets, even when restricted to outermost future MOTS satisfying $\tr_{S_H} k \ge 0$ everywhere.
+\end{corollary}
+
+\begin{proof}
+Immediate from Theorem~\ref{thm:main}, since $\tr_{S_H} k > 0$ implies $\tr_{S_H} k \ge 0$ and $|S_H|_g > \frac{21}{20}\cdot 16\pi m_{\mathrm{ADM}}^2 > 16\pi m_{\mathrm{ADM}}^2$ contradicts $\sqrt{|S_H|_g/(16\pi)} \le m_{\mathrm{ADM}}$ for $m_{\mathrm{ADM}} > 0$.
+\end{proof}
+
+\begin{remark}[Scope and non-claims]\label{rem:scope}
+Theorem~\ref{thm:main} settles the pure-vacuum case of~\cite[Section~3, eq.~(23)]{Mars2009} in the negative.
+It does \emph{not} contradict or address:
+\begin{itemize}[leftmargin=1.8em]
+  \item the minimal-area-enclosure Penrose inequality~\cite[Section~3, eq.~(22)]{Mars2009}, since $A_{\min}(S_H)$ can be strictly smaller than $|S_H|_g$;
+  \item the combined future-and-past formulation~\cite[Section~3, eq.~(25)]{Mars2009} or hypotheses excluding both MOTS and MITS in the exterior~\cite[Section~3]{CabreraPachecoWolff2024} (on our witness, the past outer null expansion $H_g - \tr_{S_H} k = -2\tr_{S_H} k$ is strictly negative while the other future null expansion $\tr_{S_H} k - H_g = 2\tr_{S_H} k$ is strictly positive);
+  \item single-ended asymptotically flat initial data sets (such as~\cite[Assumption~2.10]{Xu2025}), since our manifold $\R^3 \setminus \{0\}$ has two complete asymptotically flat ends;
+  \item the existence of a separate past marginal surface (MITS), the principal MOTS stability eigenvalue, maximal Cauchy spacetime development, or weak cosmic censorship.
+\end{itemize}
+\end{remark}
+
+\subsection{Proof Architecture}\label{sec:architecture}
+
+In Ben-Dov's spherical counterexample~\cite{BenDov2004}, dust energy density in a shell outside an intermediate Kruskal throat lowers the exterior ADM mass relative to the throat area.
+In pure vacuum, Birkhoff's theorem prevents any spherically symmetric mechanism of this kind.
+We break spherical symmetry in the extrinsic curvature $k$ while keeping the three-metric $g$ spherically symmetric and conformally flat: on round spheres of area radius $r(\rho)$, $k$ has an axisymmetric quadratic-in-$\cos\theta$ angular profile whose angular averages and variance satisfy an exact algebraic closure of~\eqref{eq:vacuum-constraints} into a five-state radial ODE system for $Y = (r, p, d, q, B)$ driven by a single smooth scalar control $S(\rho, B)$ (Section~\ref{sec:ansatz}).
+
+The heart of the mass-area separation is a modified Hawking-type mass $M(\rho) = \frac{r}{2}\bigl(1 - p^2 + \frac{r^2}{4}(q + d/3)^2\bigr)$ built from the \emph{square of the angular average} of $\tr_{S_\rho} k$ rather than the angular average of its square (which differs by $r^3 d^2/90$).
+Along the vacuum ODE, $M'(\rho) = \frac{1}{18}(2B^2 + S^2) d^2 r^2 p$.
+Starting from a neck at $\rho = 0$ with $r(0) = 3/20$, $p(0) = 0$, $d(0) = 5$, $q(0) = 15$, $B(0) = -1/2$ where $2M(0) = 123/320 = 0.384375$, we steer $S(\rho, B)$ so that $d$ decays rapidly as $\rho$ increases while remaining large enough near $\rho \approx -0.409$ to create an axisymmetric future MOTS at area radius $r \ge 0.39655$.
+Meanwhile, the outer tail stays inside a forward-invariant tube on $[7/2, \infty)$ that keeps $2m_{\mathrm{ADM}} < 0.38551$ (Section~\ref{sec:global}).
+The axisymmetric MOTS equation $Lf = G(f, u, f')$ ($u = \cos\theta$) is solved smoothly across both coordinate poles $u = \pm 1$ by a Banach contraction around an explicit degree-$6$ even polynomial seed $f_0(u)$ followed by a weighted-power regularity bootstrap (Section~\ref{sec:mots}).
+Global outermostness against arbitrary non-axisymmetric competitors is established by a second-order contact maximum principle using round spheres on $\rho \ge -2/5$ and radial translates of the MOTS graph on $[-0.411, -2/5]$ (Section~\ref{sec:outermost}).
+Finally, a radial-projection lower bound on two-dimensional Hausdorff measure controls $|S_H|_g$ purely from $r \ge 0.39655$ and the narrow shell width $b - a = 0.00142$, yielding $|S_H|_g > \frac{21}{20}\cdot 16\pi m_{\mathrm{ADM}}^2$ without any numerical quadrature (Section~\ref{sec:area}).
+All local trajectory and graph-collar bounds on the compact interval $[-3, 7/2]$ are isolated in one explicit finite-chain polynomial-tube interface (Section~\ref{sec:certificate}), whose soundness is proved in Lean~4 and whose finite inequalities are independently checked by two interval-arithmetic engines (Section~\ref{sec:formalization}).
+
+\section{Axisymmetric Vacuum Ansatz and Five-State Radial System}\label{sec:ansatz}
+
+Let $r : \R \to \R$ be an \emph{admissible radial profile}, meaning that $r \in C^\infty(\R)$ and there exist constants $r_{\mathrm{floor}}, A, B_{\mathrm{lin}} > 0$ such that
+\[
+  r_{\mathrm{floor}} \le r(\rho) \le A + B_{\mathrm{lin}} |\rho| \qquad \text{for all } \rho \in \R.
+\]
+In particular, $r(\rho) > 0$ globally and both improper integrals $\int_0^\infty r(\rho)^{-1}\,d\rho$ and $\int_{-\infty}^0 r(\rho)^{-1}\,d\rho$ diverge.
+For any scale constant $C > 0$, define the isotropic Euclidean radius $R(\rho) := C \exp\bigl(\int_0^\rho r(s)^{-1}\,ds\bigr)$, which maps $\R$ diffeomorphically onto $(0, \infty)$ with $R'(\rho) = R(\rho)/r(\rho)$.
+Denote its inverse by $\rho(R)$ for $R > 0$.
+On $\R^3 \setminus \{0\}$, set $R = \|x\|$, $n = x/R$, $e = (0, 0, 1)$, and $u = n \cdot e = x_3 / \|x\| \in [-1, 1]$.
+Consider the conformally flat three-metric and six-term axisymmetric symmetric $2$-tensor
+\begin{align}
+  g(x) &= \left(\frac{r(\rho)}{R}\right)^2 I, \label{eq:g-ansatz}\\
+  k(x) &= \left(\frac{r(\rho)}{R}\right)^2 \Bigl[(K_0 + K_1 u^2) I + (K_2 + K_3 u^2) n \otimes n + K_4 e \otimes e + K_5 u (n \otimes e + e \otimes n)\Bigr], \label{eq:k-ansatz}
+\end{align}
+where $\rho = \rho(\|x\|)$ and $K_0, \dots, K_5$ are smooth functions of $\rho$ defined algebraically from three radial state variables $(d, q, B)$ and a smooth control function $S(\rho)$ by
+\begin{align}
+  a_2 &:= \frac{S^2 - 4B^2 - 1}{4}, &
+  a_0 &:= \left(-a_2 - \frac{1}{2}\right) q + \left(B^2 - \frac{S^2}{2}\right) d, \label{eq:a2-a0}\\
+  K_0 &:= \frac{q - Sd}{2}, &
+  K_1 &:= \frac{(1 + S)d}{2}, &
+  K_2 &:= a_0 - K_0, \label{eq:K012}\\
+  K_3 &:= \left(a_2 + 2B + \frac{S - 1}{2}\right) d, &
+  K_4 &:= Sd, &
+  K_5 &:= -(S + B)d. \label{eq:K345}
+\end{align}
+Because $u = x_3/R$, $n = x/R$, and $e = e_3$ are smooth on $\R^3 \setminus \{0\}$, the Cartesian components of $g$ and $k$ are globally $C^\infty$ on $\R^3 \setminus \{0\}$ (including along the symmetry axis $x_1 = x_2 = 0$, $x_3 \ne 0$).
+Note that in the radial metric $g = d\rho^2 + r(\rho)^2 d\Omega^2$, the normal-normal, tangential-trace, and mixed radial-polar components of $k$ on each coordinate sphere $\rho = \mathrm{const}$ are
+\[
+  k(\partial_\rho, \partial_\rho) = a_0 + a_2 d u^2, \qquad
+  \tr_{S_\rho, g} k = q + d u^2, \qquad
+  k(\partial_\rho, \partial_\theta) = r B d \sin\theta \cos\theta.
+\]
+Set
+\begin{equation}\label{eq:J0}
+  J := 2 B^2 q(q + d) - \frac{1}{2} S^2 (q + d)^2.
+\end{equation}
+
+\begin{proposition}[Exact algebraic closure of the 3D vacuum constraints]\label{prop:vacuum-ode}
+Let $C > 0$, let $r : \R \to (0, \infty)$ be an admissible radial profile, and let $p, d, q, B, S : \R \to \R$ be smooth functions solving the five-state radial ODE system
+\begin{equation}\label{eq:five-state-ode}
+\begin{aligned}
+  r' &= p, \\
+  p' &= \frac{1 - p^2}{2r} + \frac{r}{4} J, \\
+  d' &= \frac{d}{r}\left(\left(-2B^2 + \frac{S^2}{2} - \frac{3}{2}\right) p + 3B\right), \\
+  q' &= \frac{(2a_0 - q)p - Bd}{r}, \\
+  B' &= \frac{\left(2B^3 - \frac{1}{2} B S^2 - \frac{3}{2} B\right) p - B^2 - \frac{1}{2} S^2 - 2S - \frac{1}{2}}{r}
+\end{aligned}
+\end{equation}
+for all $\rho \in \R$, with $a_2, a_0, J$ given by~\eqref{eq:a2-a0} and~\eqref{eq:J0}.
+Then the tensor fields $(g, k)$ in~\eqref{eq:g-ansatz}--\eqref{eq:k-ansatz} are $C^\infty$ on $\R^3 \setminus \{0\}$, $g$ is Riemannian, $k$ is symmetric, and $(g, k)$ satisfies the exact nonlinear Einstein vacuum constraint equations~\eqref{eq:vacuum-constraints} everywhere on $\R^3 \setminus \{0\}$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For the conformally flat radial metric $g = \Phi(\|x\|) I$ with $\Phi(R) = (r(\rho)/R)^2$, direct coordinate computation of the Christoffel symbols and Ricci tensor yields the spherically symmetric scalar curvature
+\[
+  R(g) = \frac{2(1 - p^2 - 2 r p')}{r^2}.
+\]
+Substituting~\eqref{eq:K012}--\eqref{eq:K345} into $(\tr_g k)^2 - |k|_g^2$ cancels all $u^2$- and $u^4$-dependent terms identically, leaving $(\tr_g k)^2 - |k|_g^2 = J$ independent of latitude $u$; the $p'$ equation in~\eqref{eq:five-state-ode} then gives $R(g) + (\tr_g k)^2 - |k|_g^2 = 0$.
+Similarly, expanding $(\divg_g k)_i - \partial_i(\tr_g k)$ into Cartesian component expressions involving $\{x_i, e_i, u^2 x_i, u e_i\}$ reduces all three components of the momentum constraint to polynomial combinations of the $d'$, $q'$, and $B'$ equations in~\eqref{eq:five-state-ode}, which vanish identically.
+\end{proof}
+
+\begin{proposition}[Modified Hawking-type mass identity]\label{prop:modified-mass}
+Along any smooth solution of~\eqref{eq:five-state-ode}, define
+\begin{equation}\label{eq:modified-mass}
+  M(\rho) := \frac{r(\rho)}{2}\left(1 - p(\rho)^2 + \frac{r(\rho)^2}{4}\left(q(\rho) + \frac{d(\rho)}{3}\right)^2\right).
+\end{equation}
+Then $M$ is smooth on $\R$ and satisfies
+\begin{equation}\label{eq:modified-mass-deriv}
+  M'(\rho) = \frac{(2B(\rho)^2 + S(\rho)^2)\, d(\rho)^2\, r(\rho)^2\, p(\rho)}{18}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Differentiating~\eqref{eq:modified-mass} and substituting~\eqref{eq:five-state-ode} and~\eqref{eq:a2-a0}--\eqref{eq:J0} cancels all terms involving $q^2$, $q d$, and linear factors of $B d$, yielding~\eqref{eq:modified-mass-deriv} as an exact rational identity.
+\end{proof}
+
+Notice why~\eqref{eq:modified-mass} produces a mass-area margin: the angular average of $\tr_{S_\rho} k = q + d u^2$ over the unit sphere is $q + d/3$, whereas the angular average of $(\tr_{S_\rho} k)^2$ is $(q + d/3)^2 + \frac{4}{45} d^2$, so the standard round-sphere Hawking mass exceeds $M(\rho)$ by $r^3 d^2/90$.
+Moreover, because $M'(\rho)$ carries the factor $p(\rho)$, $M(\rho)$ is nonincreasing where $p \le 0$ and nondecreasing where $p \ge 0$, while in the outer asymptotically flat regime $d(\rho) = O(r^{-4})$ forces $M(\rho)$ to converge monotonically to the ADM mass $m_{\mathrm{ADM}}$ with negligible growth beyond $\rho = 7/2$.
+
+\subsection{Explicit Control Law and Initial Condition}\label{sec:control}
+
+Let $\tau : \R \to [0, 1]$ be the standard $C^\infty$ smooth transition function
+\[
+  \tau(t) :=
+  \begin{cases}
+    0, & t \le 0, \\
+    \dfrac{e^{-1/t}}{e^{-1/t} + e^{-1/(1-t)}}, & 0 < t < 1, \\
+    1, & t \ge 1.
+  \end{cases}
+\]
+We specify the smooth control $S(\rho, B)$ via the four affine arguments
+\[
+  g_- := \tau\!\left(\frac{-20 B - 22}{7}\right), \quad
+  w_o := \tau\!\left(\frac{-20 B - 35}{9}\right), \quad
+  t_i := \tau\!\left(\frac{-50 \rho - 7}{4}\right), \quad
+  w_i := \tau\!\left(\frac{20 B - 30}{9}\right),
+\]
+by setting
+\begin{equation}\label{eq:S-ctrl}
+  S(\rho, B) := g_- \left(-\frac{9}{5} B + w_o \left(\frac{36}{25} + \frac{23}{5} B\right)\right)
+  + t_i \left(\frac{13}{10} + w_i \left(\frac{7}{50} - \frac{14}{5} B\right)\right).
+\end{equation}
+Direct evaluation of the transition cutoffs yields two exact affine regimes:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Outer tail regime} ($\rho \ge -7/50$ and $B \le -11/5$): $g_- = w_o = 1$ and $t_i = 0$, so
+  \begin{equation}\label{eq:S-outer}
+    S(\rho, B) = \frac{36}{25} + \frac{14}{5} B.
+  \end{equation}
+  \item \emph{Inner horizon collar and inner tail regime} ($\rho \le -11/50$ and $B \ge 39/20$): $g_- = 0$ and $t_i = w_i = 1$, so
+  \begin{equation}\label{eq:S-inner}
+    S(\rho, B) = \frac{36}{25} - \frac{14}{5} B.
+  \end{equation}
+\end{itemize}
+We initialize the five-state vector $Y = (r, p, d, q, B)$ at $\rho = 0$ by
+\begin{equation}\label{eq:init}
+  Y(0) = \left(\frac{3}{20},\, 0,\, 5,\, 15,\, -\frac{1}{2}\right),
+\end{equation}
+at which $S(0, -1/2) = 0$ and $2M(0) = \frac{3}{20}\bigl(1 + \frac{9}{1600}\cdot\frac{2500}{9}\bigr) = \frac{123}{320} = 0.384375$.
+
+\section{Global Solution, Tail Invariance, Completeness, and ADM Mass}\label{sec:global}
+
+To guarantee global existence of a $C^\infty$ trajectory $Y : \R \to \R^5$ before establishing a priori bounds, we replace $r$ throughout the right-hand side of~\eqref{eq:five-state-ode} with a smooth positive clamp $\mathrm{clamp}_{1/40}(r)$ (bounded below by $1/40$ and equal to $r$ for $r \ge 1/20$) and multiply the right-hand side by a smooth cutoff $\chi(\rho, Y) \in [0, 1]$ that equals $1$ on $[1/10, r_{\mathrm{env}}(\rho)] \times [-4, 4] \times [-15, 15] \times [-30, 30] \times [-10, 10]$ and vanishes outside $(1/20, r_{\mathrm{env}}(\rho) + 2) \times (-5, 5) \times (-20, 20) \times (-40, 40) \times (-12, 12)$, where $r_{\mathrm{env}}(\rho) := 10 + 6\sqrt{1 + \rho^2}$.
+The resulting clamped vector field is globally bounded and globally Lipschitz on each slab $[-N, N] \times \R^5$, so Picard--Lindel\"of produces a unique global $C^\infty$ solution $Y(\rho) = (r(\rho), p(\rho), d(\rho), q(\rho), B(\rho))$ with $Y(0)$ given by~\eqref{eq:init}.
+Because the clamped system satisfies $|r'(\rho)| = |\chi(\rho, Y(\rho)) p(\rho)| \le 5$ everywhere with $r(0) = 3/20$, the trajectory automatically obeys $r(\rho) \le 3/20 + 5|\rho| \le r_{\mathrm{env}}(\rho)$ for all $\rho \in \R$.
+Consequently, at any $\rho \in \R$ where $Y(\rho)$ lies in the core box
+\begin{equation}\label{eq:core-box}
+  \mathcal{B}_{\mathrm{core}} := \left\{Y = (r, p, d, q, B) \in \R^5 : r \ge \frac{7}{50},\ |p| \le 4,\ |d| \le 15,\ |q| \le 30,\ |B| \le 10\right\},
+\end{equation}
+we have $r(\rho) \in [7/50, r_{\mathrm{env}}(\rho)] \subset [1/10, r_{\mathrm{env}}(\rho)]$, so $\chi(\rho, Y(\rho)) = 1$, $\mathrm{clamp}_{1/40}(r(\rho)) = r(\rho)$, and $Y'(\rho) = F(\rho, Y(\rho))$ solves the unclamped ODE~\eqref{eq:five-state-ode}.
+
+Both asymptotic tails ($\rho \ge 7/2$ and $\rho \le -3$) are controlled by a single positive-invariance theorem; for the inner tail we apply it to the reflected variables $(r(-t), -p(-t), -d(-t), -q(-t), -B(-t))$ for $t = -\rho \ge 3$, which satisfy the exact same outer-tail ODE system with affine control $s(b) = \frac{36}{25} + \frac{14}{5} b$ because~\eqref{eq:S-inner} maps under $B \mapsto -B$ to~\eqref{eq:S-outer} while flipping the signs of $p, d, q, B$ leaves $J$ invariant and negates $a_0$.
+
+\begin{proposition}[Unified tail invariant tube]\label{prop:tail-tube}
+Let $t_0 \in \R$, $r_{\min} \ge 2$, $Q_0 \in [1, 12]$, and $M_{\mathrm{cap}} > 0$ satisfy $(9/10)^2 + 1/200 \le 1 - M_{\mathrm{cap}}/r_{\min}$.
+Let $(r_t, v_t, d_t, q_t, b_t) : \R \to \R^5$ be continuous and satisfy the outer-tail ODE with $s = \frac{36}{25} + \frac{14}{5} b_t$ at every $t \ge t_0$ where $r_t \ge 1$, $|v_t| \le 3$, $|d_t| \le 1$, $|q_t| \le 5$, $|b_t| \le 4$, and $b_t \le -11/5$.
+Suppose that at $t = t_0$,
+\begin{align*}
+  r_t(t_0) &> r_{\min}, &
+  \frac{9}{10} < v_t(t_0) &< \frac{21}{20}, &
+  -\frac{59}{20} < b_t(t_0) &< -\frac{9}{4}, \\
+  r_t(t_0)^4 |d_t(t_0)| &< \frac{1}{1000}, &
+  r_t(t_0)^3 |q_t(t_0)| &< Q_0, &
+  2 M(t_0) + \frac{10^{-4}}{r_t(t_0)} &< M_{\mathrm{cap}}.
+\end{align*}
+Then for all $t \ge t_0$,
+\begin{align*}
+  r_t(t) &\ge r_{\min}, &
+  \frac{9}{10} \le v_t(t) &\le \frac{21}{20}, &
+  -\frac{59}{20} \le b_t(t) &\le -\frac{9}{4}, \\
+  r_t(t)^4 |d_t(t)| &\le \frac{1}{1000}, &
+  r_t(t)^3 |q_t(t)| &\le Q_0, &
+  2 M(t) &\le M_{\mathrm{cap}}.
+\end{align*}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For $b \in [-59/20, -9/4]$ and $s = \frac{36}{25} + \frac{14}{5} b$, elementary polynomial inequalities show:
+(i) $s^2/2 - 2b^2 \ge 8/5$, whence $J \le 50 d^2$;
+(ii) the $b$-drift is strictly negative at $b = -9/4$ and strictly positive at $b = -59/20$ for all $v \in [9/10, 21/20]$;
+(iii) $\frac{d}{dt}(r_t^4 d_t)^2 \le -\frac{1}{10 r_t}(r_t^4 d_t)^2 \le 0$;
+(iv) on the face $r_t^3 |q_t| = Q_0$, the leading coefficient satisfies $\frac{1}{2}(4b^2 - s^2 + 3) v_t \le -\frac{9}{100}$ while the $d_t$-dependent perturbation is bounded in magnitude by $\frac{3}{100} Q_0$, giving $\frac{d}{dt}(r_t^3 q_t)^2 \le \frac{2}{r_t}\bigl(-\frac{9}{100} Q_0^2 + \frac{3}{100} Q_0\bigr) < 0$ since $Q_0 \ge 1$;
+(v) $\frac{d}{dt}(2M + 10^{-4}/r_t) = \frac{v_t}{r_t^2}\bigl(\frac{2b^2+s^2}{9} r_t^4 d_t^2 - 10^{-4}\bigr) < 0$ since $(r_t^4 d_t)^2 \le 10^{-6}$ and $r_t \ge 2$;
+and (vi) the upper bound $2M \le M_{\mathrm{cap}}$ with $r_t \ge r_{\min}$ keeps $v_t^2 = 1 - 2M/r_t + \frac{r_t^2}{4}(q_t + d_t/3)^2 \ge 1 - M_{\mathrm{cap}}/r_{\min} > (9/10)^2$, while $J \le 50 d_t^2$ keeps $v_t < 21/20$.
+A first-exit argument from the open tube rules out escape across every boundary face.
+\end{proof}
+
+Applying Proposition~\ref{prop:tail-tube} at $\rho = 7/2$ with $(r_{\min}, Q_0, M_{\mathrm{cap}}) = (9/2, 11, 38551/100000)$ and to the reflected inner tail at $t = -\rho = 3$ with $(r_{\min}, Q_0, M_{\mathrm{cap}}) = (23/10, 1, 2/5)$ yields global control of $Y(\rho)$ on all of $\R$ once the compact core $[-3, 7/2]$ satisfies the core inequalities of Section~\ref{sec:certificate}.
+
+\begin{proposition}[Global vacuum data, completeness, two-ended AF decay, and ADM mass]\label{prop:global-af}
+Assume the trajectory $Y(\rho)$ satisfies $Y(\rho) \in \mathcal{B}_{\mathrm{core}}$ on $[-3, 7/2]$ together with the terminal entry bounds of Table~\ref{tab:core-queries} at $\rho = -3$ and $\rho = 7/2$.
+Then:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item $Y(\rho)$ solves the unclamped vacuum ODE system~\eqref{eq:five-state-ode} for all $\rho \in \R$, with $r(\rho) > 0$ globally and $r(\rho) \ge 9/2 + \frac{9}{10}(\rho - 7/2)$ for $\rho \ge 7/2$ and $r(\rho) \ge 23/10 + \frac{9}{10}(-\rho - 3)$ for $\rho \le -3$;
+  \item there exists an explicit isotropic scale $C > 0$ such that $r(\rho) - R(\rho) = O(1)$ and $r(\rho)/R(\rho) \to 1$ as $\rho \to +\infty$, and the resulting tensor fields $(g, k)$ in~\eqref{eq:g-ansatz}--\eqref{eq:k-ansatz} form a smooth, geodesically complete, two-ended asymptotically flat Einstein vacuum initial data set on $\R^3 \setminus \{0\}$ (with standard $\tau = 1$ decay at $\|x\| \to \infty$ and, after a Kelvin inversion $\Phi_{c_{\mathrm{in}}}$, at $\|x\| \to 0$);
+  \item at the exterior end $\|x\| \to \infty$, the ADM momentum vanishes ($P_{\mathrm{ADM}} = 0$) and the ADM energy and mass equal $m_{\mathrm{ADM}} := \sup_{\rho \ge 7/2} M(\rho) = \lim_{\rho \to +\infty} M(\rho)$, satisfying
+  \begin{equation}\label{eq:adm-bound}
+    0 < m_{\mathrm{ADM}} \qquad\text{and}\qquad 2 m_{\mathrm{ADM}} < \frac{38551}{100000}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Part~(1) combines the core box enclosure on $[-3, 7/2]$ with Proposition~\ref{prop:tail-tube} on both tails, verifying that the clamped field agrees with $F$ everywhere on $\R$.
+Since $\int_0^{\pm\infty} r(\rho)^{-1}\,d\rho$ diverges logarithmically (as $r(\rho) \sim |\rho|$), $R(\rho)$ is a diffeomorphism $\R \to (0, \infty)$; completeness of $(\R^3 \setminus \{0\}, d_g)$ follows from the radial lower bound on path length since $\rho \to \pm\infty$ at the two ends.
+On the outer tail, $M(\rho)$ is nondecreasing (by~\eqref{eq:modified-mass-deriv} since $p \ge 9/10 > 0$), while $2M(\rho) + 10^{-4}/r(\rho)$ is nonincreasing and bounded above by $38551/100000$ at $\rho = 7/2$; hence $m_{\mathrm{ADM}} = \lim_{\rho \to \infty} M(\rho)$ exists and satisfies $2m_{\mathrm{ADM}} < 38551/100000$.
+Positivity $m_{\mathrm{ADM}} > 0$ follows because $p(7/2) < 1$ implies $M(7/2) > 0$.
+The decay bounds $r^4 |d| \le 10^{-3}$ and $r^3 |q| \le 11$ yield $r(\rho) - R(\rho) = O(1)$, $r(\rho)(1 - p(\rho)) \to m_{\mathrm{ADM}}$, and the standard $\tau = 1$ asymptotic estimates $g_{ij} - \delta_{ij} = O(R^{-1})$, $\partial_a g_{ij} = O(R^{-2})$, $\partial_a \partial_b g_{ij} = O(R^{-3})$, $k_{ij} = O(R^{-2})$, and $\partial_a k_{ij} = O(R^{-3})$ (in fact $k$ decays at order $R^{-3}$).
+Integrating the ADM energy and momentum fluxes over Euclidean spheres $\|x\| = R$ gives $E_{\mathrm{ADM}} = m_{\mathrm{ADM}}$ and $P_{\mathrm{ADM}} = 0$.
+The inner end satisfies the same decay bounds after Kelvin inversion $y = (c_{\mathrm{in}}^2/\|x\|^2)x$ with $c_{\mathrm{in}} > 0$ chosen so that $r(\rho) R(\rho) \to c_{\mathrm{in}}^2$ as $\rho \to -\infty$.
+(In Lean~4, the intermediate core hypothesis structure \code{AxisymmetricCoreBounds} bundles the core-box and terminal entry inequalities together with the round-sphere barrier and horizon-band radius bounds used in Sections~\ref{sec:outermost} and~\ref{sec:area}, all discharged together by the interval certificate of Section~\ref{sec:certificate}.)
+\end{proof}
+
+\section{Existence and Smoothness of the Axisymmetric MOTS Through Both Poles}\label{sec:mots}
+
+Consider an axisymmetric surface defined in proper-distance and polar-cosine coordinates $(\rho, u)$ by $\rho = f(u)$, i.e.\ the zero level set of $F_f(x) := \rho(\|x\|) - f(x_3/\|x\|)$ on $\R^3 \setminus \{0\}$.
+Write $v = f'(u)$, $z := (1 - u^2) v^2 / r(\rho)^2$, and define the Legendre-type spherical operator
+\[
+  L f(u) := \bigl((1 - u^2) f'(u)\bigr)' = (1 - u^2) f''(u) - 2 u f'(u).
+\]
+Evaluating $a = a_0 + a_2 d u^2$ and $c = \frac{1}{2}(q + S d + (d - S d)u^2)$ at $\rho$, set
+\begin{align}
+  T(\rho, u, v) &:= q + d u^2 + \frac{z(a - c) - 2(1 - u^2) u v B d / r}{1 + z}, \label{eq:graph-trace}\\
+  G(\rho, u, v) &:= (2 + 3z) p r + u v z + r^2 (1 + z)^{3/2} T(\rho, u, v). \label{eq:graph-rhs}
+\end{align}
+
+\begin{lemma}[Exact scalar graph equation through the poles]\label{lem:graph-eq}
+Let $(g, k)$ be an axisymmetric ansatz~\eqref{eq:g-ansatz}--\eqref{eq:k-ansatz} with admissible radial profile $r$, let $f$ be $C^2$ near $u = x_3/\|x\| \in [-1, 1]$ at $x \in \R^3 \setminus \{0\}$, and set $\rho = \rho(\|x\|)$ and $v = f'(u)$.
+Then $\tr_{S, g} k(x) = T(\rho, u, v)$ and
+\[
+  r(\rho)^2 (1 + z)^{3/2}\, \theta_+(x) = G(\rho, u, v) - L f(u),
+\]
+including at the poles $u = \pm 1$.
+In particular, $\theta_+(x) = 0 \iff L f(u) = G(\rho, u, v)$ and $\theta_+(x) > 0 \iff L f(u) < G(\rho, u, v)$.
+\end{lemma}
+
+Because $L f = ((1 - u^2) f')'$ degenerates at $u = \pm 1$, we invert $L$ on the extended interval $[0, 9/8]$ using a pole-regular integral operator.
+Introduce the explicit degree-$6$ even polynomial seed
+\begin{equation}\label{eq:seed-poly}
+  f_0(u) := 10^{-9}\bigl(-408252279 - 1342443 u^2 + 20443 u^4 - 369 u^6\bigr).
+\end{equation}
+For $h \in C([0, 9/8])$, let $\bar h := \int_0^1 h(t)\,dt$ and define
+\[
+  (Q h)(u) := \frac{\bar h - \int_0^1 h(1 + (u - 1)t)\,dt}{1 + u}, \qquad
+  (B h)(u) := \int_{9/16}^u (Q h)(t)\,dt \qquad (u \in [0, 9/8]).
+\]
+Extend $Q h$ oddly and $B h$ evenly to $\R$ (via the constant extension of $h$ outside $[0, 9/8]$).
+Direct integral estimation yields the uniform operator bounds
+\begin{equation}\label{eq:QB-bounds}
+  \|Q h - Q \tilde h\|_{C([-9/8, 9/8])} \le \|h - \tilde h\|_\infty, \qquad
+  \|B h - B \tilde h\|_{C([0, 9/8])} \le \frac{9}{16} \|h - \tilde h\|_\infty,
+\end{equation}
+and the flux identity
+\begin{equation}\label{eq:flux-id}
+  (1 - u^2) (Q h)(u) = \int_0^u \bigl(h(|t|) - \bar h\bigr)\,dt \qquad \text{for all } u \in (-9/8, 9/8).
+\end{equation}
+Set $f_h := f_0 - \bar h + B h$ and $v_h := f_0' + Q h = f_h'$, and define the shifted update operator $\mathcal{T}$ on the closed ball $\overline{B} := \{h \in C([0, 9/8]) : \|h\|_\infty \le 1/40000\}$ by
+\begin{equation}\label{eq:update-map}
+  (\mathcal{T} h)(u) := G\bigl(f_h(u), u, v_h(u)\bigr) - L f_0(u) + \bar h.
+\end{equation}
+Observe that if $\mathcal{T} h = h$ on $[0, 9/8]$, then $L f_0(u) + h(u) - \bar h = G(f_h(u), u, v_h(u))$, so~\eqref{eq:flux-id} implies $\bigl((1 - u^2) v_h\bigr)'(u) = G(f_h(u), u, v_h(u))$ on $(-9/8, 9/8)$ by evenness of $f_h$ and oddness of $v_h$.
+
+\begin{proposition}[Banach contraction and shell confinement]\label{prop:contraction}
+Suppose that on the graph band $\rho \in [-0.411, -0.407]$, $u \in [0, 9/8]$, and $|v| \le 1/250$, the function $G$ satisfies the derivative bounds
+\[
+  |\partial_\rho G(\rho, u, v) - 1| \le \frac{3}{20}, \qquad
+  |\partial_v G(\rho, u, v)| \le \frac{17}{100},
+\]
+and the polynomial seed satisfies $|G(f_0(u), u, f_0'(u)) - L f_0(u)| \le 1/1500000$ for all $u \in [0, 9/8]$.
+Then $\mathcal{T}$ maps $\overline{B}$ into $\overline{B}$ as a strict contraction with constant $97/100$.
+It admits a fixed point $h^* \in \overline{B}$ (unique by Banach's contraction principle), yielding a $C^1$ even profile $f := f_{h^*}$ with $v := f'$ satisfying $f(u) \in [-0.40962, -0.4082]$ and $|f'(u)| \le 1/250$ for all $u \in [-1, 1]$.
+\end{proposition}
+
+\begin{proof}
+For $h, \tilde h \in \overline{B}$ and $u \in [0, 9/8]$,~\eqref{eq:QB-bounds} gives $|f_h(u) - f_{\tilde h}(u)| \le (1 + 9/16)\|h - \tilde h\|_\infty = \frac{25}{16}\|h - \tilde h\|_\infty$ and $|v_h(u) - v_{\tilde h}(u)| \le \|h - \tilde h\|_\infty$.
+Since $f_0(u) \in [-0.4102, -0.4078]$ and $|f_0'(u)| \le 0.0035$ on $[0, 9/8]$, any $h \in \overline{B}$ stays inside $f_h(u) \in [-0.411, -0.407]$ and $|v_h(u)| \le 1/250$.
+Writing $\mathcal{T} h - \mathcal{T}\tilde h = \bigl[(G(f_h, u, v_h) - f_h) - (G(f_{\tilde h}, u, v_{\tilde h}) - f_{\tilde h})\bigr] + (B h - B \tilde h)$ and applying the mean value theorem to $\rho \mapsto G(\rho, u, v) - \rho$ and $v \mapsto G(\rho, u, v)$ yields
+\[
+  \|\mathcal{T} h - \mathcal{T} \tilde h\|_\infty
+  \le \left(\frac{3}{20}\cdot\frac{25}{16} + \frac{17}{100} + \frac{9}{16}\right) \|h - \tilde h\|_\infty
+  = \frac{1547}{1600} \|h - \tilde h\|_\infty \le \frac{97}{100} \|h - \tilde h\|_\infty.
+\]
+Since $\|\mathcal{T} 0\|_\infty \le 1/1500000$, we have $\|\mathcal{T} h\|_\infty \le \frac{97}{100}\cdot\frac{1}{40000} + \frac{1}{1500000} = \frac{299}{12000000} < \frac{1}{40000}$, so $\mathcal{T}(\overline{B}) \subseteq \overline{B}$.
+Banach's fixed-point theorem yields a unique $h^* \in \overline{B}$.
+On $[-1, 1]$, elementary polynomial estimates give $-0.409575 \le f_0(u) \le -0.408252$, and the displacement is at most $\frac{25}{16 \cdot 40000} = 0.0000390625$, so $-0.40962 \le f(u) \le -0.4082$.
+\end{proof}
+
+\begin{proposition}[Pole regularity bootstrap and smooth MOTS]\label{prop:pole-reg}
+Let $f = f_{h^*}$ and $v = f'$ be the fixed-point profile of Proposition~\ref{prop:contraction}.
+Then $f \in C^\infty((-9/8, 9/8))$, and $L f(u) = G(f(u), u, f'(u))$ holds for all $u \in [-1, 1]$.
+Consequently, $S_H := \{x \in \R^3 \setminus \{0\} : \rho(\|x\|) = f(x_3/\|x\|)\}$ is a compact regular zero level surface with globally smooth defining function $F_H(x) = \rho(\|x\|) - f(x_3/\|x\|)$ and is a future MOTS (as an immediate geometric corollary of the smooth radial graph representation, the mutually inverse smooth maps $w \mapsto R(f(w_3))w$ and $x \mapsto x/\|x\|$ exhibit $S_H$ as a smooth embedded $2$-sphere); if in addition $T(\rho, u, v) > 0$ on the collar $[-0.411, -0.4] \times [-9/8, 9/8] \times [-1/250, 1/250]$, then $\tr_{S_H} k > 0$ everywhere on $S_H$.
+\end{proposition}
+
+\begin{proof}
+We prove $v \in C^n((-9/8, 9/8))$ by induction on $n \ge 0$.
+The base case $n = 0$ holds by construction of $Q h^*$.
+Suppose $v \in C^n((-9/8, 9/8))$, so $f \in C^{n+1}((-9/8, 9/8))$ and the forcing $g_0(u) := G(f(u), u, v(u))$ satisfies $((1 - u^2) v)' = g_0$ on $(-9/8, 9/8)$ with $g_0 \in C^n((-9/8, 9/8))$.
+Consider the weighted powers $w_k(u) := (1 - u^2) v(u)^k$.
+At every $u \in (-9/8, 9/8)$, an elementary difference-quotient identity gives
+\[
+  w_{k+1}'(u) = w_k'(u) v(u) + v(u)^k\bigl(g_0(u) + 2 u v(u)\bigr)
+\]
+without requiring differentiability of $v$ at $u$; by induction on $k$, every $w_k$ belongs to $C^{n+1}((-9/8, 9/8))$.
+In~\eqref{eq:graph-trace}--\eqref{eq:graph-rhs}, every occurrence of $v$ enters solely through $w_1 = (1-u^2)v$, $w_2 = (1-u^2)v^2$, and $w_3 = (1-u^2)v^3$ (with $1 + z > 0$ throughout the band).
+Hence $g_0$ automatically improves to $C^{n+1}((-9/8, 9/8))$.
+Finally, near either pole $c_0 \in \{-1, 1\}$, integrating $((1-t^2)v)' = g_0$ from $c_0$ to $u$ yields the pole-average identity
+\[
+  (u + c_0) v(u) = -\int_0^1 g_0\bigl(c_0 + (u - c_0) t\bigr)\,dt,
+\]
+which holds also at $u = c_0$ by continuity since $g_0(c_0) = -2 c_0 v(c_0)$.
+Because $u + c_0 \ne 0$ near $c_0$ and parametric differentiation under the integral preserves $C^{n+1}$ regularity, $v \in C^{n+1}((-9/8, 9/8))$.
+By induction $f \in C^\infty((-9/8, 9/8))$, so $F_H(x) = \rho(\|x\|) - f(x_3/\|x\|)$ is $C^\infty$ on $\R^3 \setminus \{0\}$ with nonvanishing gradient, and Lemma~\ref{lem:graph-eq} yields $\theta_+ = 0$ and $\tr_{S_H} k > 0$ on $S_H$.
+\end{proof}
+
+\section{Global Outermostness Across All Three Trapped-Region Conventions}\label{sec:outermost}
+
+We now show that $S_H$ encloses every weak outer domain $D \subseteq \R^3 \setminus \{0\}$---with no symmetry, connectedness, convexity, or graphicality assumption on $D$.
+
+\begin{proposition}[Second-order contact maximum principle for conformal barriers]\label{prop:max-principle}
+Let $g = \Psi(\|x\|) I$ be a smooth radial conformal metric on $M = \R^3 \setminus \{0\}$ with $\Psi > 0$, let $k$ be a smooth symmetric $2$-tensor on $M$, and let $D \subseteq M$ be a weak outer domain (Definition~\ref{def:three-regions}(c)).
+Suppose $\phi : M \to \R$ is $C^2$, satisfies $\phi \le 0$ on $\{0 < \|x\| \le r_0\}$ for some $r_0 > 0$, and at every $x \in D$ with $\phi(x) > 0$ satisfies $\nabla \phi(x) \ne 0$ and $\theta_+[\phi](x) > 0$.
+Then $\phi(x) \le 0$ for all $x \in D$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Suppose for contradiction that $\sup_D \phi > 0$.
+Since $D$ is bounded away from $\infty$ ($\|x\| < R$) and $\phi \le 0$ on $\{0 < \|x\| \le r_0\}$, the set $K := D \cap \{r_0 \le \|x\| \le R\}$ is compact and nonempty, so $\phi$ attains a strictly positive maximum $c > 0$ at some $x_* \in D$.
+The point $x_*$ cannot lie in the interior of $D$ (else $\nabla \phi(x_*) = 0$), so by Definition~\ref{def:three-regions}(c) there is a local $C^2$ support function $F$ near $x_*$ with $\nabla F(x_*) \ne 0$, $\theta_+[F](x_*) \le 0$, and $\{F \le F(x_*)\} \subseteq D$ near $x_*$.
+Thus $\phi - c$ attains a local maximum of $0$ on the level set $\{F = F(x_*)\}$ at $x_*$, with outward normals aligned: $\nabla \phi(x_*) = \lambda \nabla F(x_*)$ for some $\lambda > 0$, and the tangential Hessians satisfy $D^2_T \phi(x_*) \le \lambda D^2_T F(x_*)$.
+Because the Christoffel and extrinsic-curvature terms in $\theta_+$ depend only on the unit normal $N_g$, we obtain $\theta_+[\phi](x_*) \le \theta_+[F](x_*) \le 0$, contradicting $\theta_+[\phi](x_*) > 0$.
+\end{proof}
+
+\begin{theorem}[Global outermostness and equality of the three trapped-region frontiers]\label{thm:outermost}
+Suppose in addition to Propositions~\ref{prop:global-af} and~\ref{prop:pole-reg} that:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item on $[-2/5, 7/2]$, the trajectory satisfies $2p/r + q + \min(0, d) \ge 1/50$; and
+  \item on the collar $[-0.411, -2/5] \times [-9/8, 9/8] \times [-1/250, 1/250]$, we have $T(\rho, u, v) > 0$ and $\partial_\rho G(\rho, u, v) > 0$.
+\end{enumerate}
+Then:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item every weak outer domain $D$ satisfies $D \subseteq \overline{D}^-(S_H)$;
+  \item both $S_H$ and its exterior $D^+(S_H)$ are path-connected;
+  \item $S_H$ is the outermost future MOTS in the sense of Definition~\ref{def:three-regions}(a), $\overline{D}^-(S_H)$ is a selected-end region, and
+  \[
+    T^+_{\mathrm{glob}}(g, k) = D^-(S_H), \qquad
+    T^+_{\mathrm{sel}}(g, k) = T^+_{\mathrm{loc}}(g, k) = \overline{D}^-(S_H),
+  \]
+  so all three trapped regions share the exact same relative frontier $S_H$ in $\R^3 \setminus \{0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We apply Proposition~\ref{prop:max-principle} in two stages.
+First, take the round-sphere barrier $\phi_1(x) := \|x\|^2 - R(-2/5)^2$.
+On any round sphere $\rho \ge -2/5$, the future outer expansion satisfies $\theta_+ = 2p/r + q + d u^2 \ge 2p/r + q + \min(0, d)$.
+This quantity is at least $1/50 > 0$ on $[-2/5, 7/2]$ by~(i), and on $[7/2, \infty)$ the outer tail bounds of Proposition~\ref{prop:tail-tube} ($r \ge 9/2$, $p \ge 9/10$, $r^3 |q| \le 11$, $r^4 |d| \le 10^{-3}$) give $2p/r + q + \min(0, d) > 0$ as well.
+Hence Proposition~\ref{prop:max-principle} confines every weak outer domain $D$ to $\{\rho(\|x\|) \le -2/5\}$.
+
+Second, take the MOTS defining function $\phi_2(x) := F_H(x) = \rho(\|x\|) - f(x_3/\|x\|)$.
+At any $x \in D$ with $\phi_2(x) > 0$, Stage~1 gives $f(u) < \rho(\|x\|) \le -2/5$, so both $f(u)$ and $\rho(\|x\|)$ lie in the collar $[-0.411, -2/5]$.
+Since $\partial_\rho G > 0$ on the collar by~(ii), strict monotonicity in $\rho$ yields
+\[
+  L f(u) = G\bigl(f(u), u, f'(u)\bigr) < G\bigl(\rho(\|x\|), u, f'(u)\bigr),
+\]
+so Lemma~\ref{lem:graph-eq} gives $\theta_+[\phi_2](x) > 0$.
+Applying Proposition~\ref{prop:max-principle} yields $\phi_2 \le 0$ on $D$, proving~(1).
+
+For~(2), the continuous radial parametrization $(s, w) \mapsto R(s + f(w_3)) w$ maps $J \times S^2$ onto $\{x \in \R^3 \setminus \{0\} : F_H(x) \in J\}$; taking $J = \{0\}$ and $J = (0, \infty)$ shows that $S_H$ and $D^+(S_H)$ are path-connected.
+Hence $\overline{D}^-(S_H)$ is a selected-end region (and a weak outer domain).
+Since every weak outer domain is contained in $\overline{D}^-(S_H)$, we obtain $T^+_{\mathrm{sel}} = T^+_{\mathrm{loc}} = \overline{D}^-(S_H)$, $T^+_{\mathrm{glob}} = D^-(S_H)$, and $M \cap \partial \overline{D}^-(S_H) = M \cap \partial D^-(S_H) = S_H$, proving~(3).
+\end{proof}
+
+\section{Horizon Area Lower Bound and Five-Percent Surplus}\label{sec:area}
+
+To avoid any numerical surface quadrature, we bound $|S_H|_g$ from below by radial projection onto a Euclidean sphere combined with the uniform radius lower bound on the narrow MOTS shell.
+
+\begin{proposition}[Radial-projection area lower bound]\label{prop:area-proj}
+Let $r$ be an admissible radial profile and let $S = \{x \in \R^3 \setminus \{0\} : \rho(\|x\|) = f(x_3/\|x\|)\}$ be an axisymmetric bounding surface whose profile $f$ is $C^2$ on $(-9/8, 9/8)$ and satisfies $a \le f(u) \le b$ for all $u \in [-1, 1]$, and suppose $r(\rho) \ge r_* > 0$ for all $\rho \in [a, b]$.
+Then the intrinsic Riemannian area of $S$ in the metric $g = (r(\rho)/\|x\|)^2 I$ satisfies
+\begin{equation}\label{eq:area-proj}
+  |S|_g \ge 4\pi r_*^2 \exp\!\left(-2 \int_a^b \frac{d\rho}{r(\rho)}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For every $x \in S$, the Riemannian area Jacobian of $g = (r(\rho)/\|x\|)^2 I$ satisfies
+\[
+  \frac{\sqrt{\det g(x)}\, |dF(x)|_g}{|\nabla F(x)|_e} = \left(\frac{r(\rho(\|x\|))}{\|x\|}\right)^2 \ge \frac{r_*^2}{R(b)^2},
+\]
+since $\|x\| = R(f(u)) \le R(b)$.
+Moreover, radial projection $\pi_{R(a)}(x) := R(a) x / \|x\|$ maps $S$ onto the Euclidean sphere $\partial B(0, R(a))$ and is $1$-Lipschitz on $\{\|x\| \ge R(a)\}$, so $\mathcal{H}^2_e(S) \ge \mathcal{H}^2_e(\partial B(0, R(a))) = 4\pi R(a)^2$.
+Multiplying these two inequalities and using $R(a)/R(b) = \exp\bigl(-\int_a^b r(\rho)^{-1}\,d\rho\bigr)$ yields~\eqref{eq:area-proj}.
+\end{proof}
+
+\begin{theorem}[Five-percent area surplus]\label{thm:area-surplus}
+Assume that $r(\rho) \ge r_* := 39655/100000$ for all $\rho \in [a, b] := [-40962/100000, -4082/10000]$, together with $0 < 2m_{\mathrm{ADM}} < 38551/100000$ from Proposition~\ref{prop:global-af}.
+Then the smooth outermost future MOTS $S_H$ of Theorem~\ref{thm:outermost} satisfies
+\[
+  |S_H|_g > \frac{21}{20}\, 16\pi m_{\mathrm{ADM}}^2.
+\]
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:contraction}, $f(u) \in [a, b]$ for all $u \in [-1, 1]$, where $b - a = 142/100000$.
+Since $r(\rho) \ge r_*$ on $[a, b]$ and $e^{-t} \ge 1 - t$ for all $t \in \R$,
+\[
+  \exp\!\left(-2 \int_a^b \frac{d\rho}{r(\rho)}\right)
+  \ge \exp\!\left(-\frac{2(b - a)}{r_*}\right)
+  \ge 1 - \frac{284}{39655} = \frac{39371}{39655}.
+\]
+Proposition~\ref{prop:area-proj} therefore gives
+\[
+  \frac{|S_H|_g}{4\pi}
+  \ge r_*^2 \cdot \frac{39371}{39655}
+  = \frac{39655 \cdot 39371}{10^{10}}
+  = \frac{1561257005}{10^{10}}.
+\]
+On the other hand,~\eqref{eq:adm-bound} implies
+\[
+  \frac{21}{20}(2 m_{\mathrm{ADM}})^2
+  < \frac{21}{20}\left(\frac{38551}{100000}\right)^2
+  = \frac{156048858105}{10^{12}}
+  < \frac{1561257005}{10^{10}}
+  \le \frac{|S_H|_g}{4\pi}.
+\]
+Multiplying by $4\pi$ yields $|S_H|_g > \frac{21}{20}\cdot 16\pi m_{\mathrm{ADM}}^2$.
+\end{proof}
+
+\section{A Posteriori Polynomial-Tube Certificate and Numerical Obligations}\label{sec:certificate}
+
+The preceding sections reduce the headline counterexample (Theorem~\ref{thm:main} and Corollary~\ref{cor:refutation}) inside Lean~4 to a finite set of compact-domain inequalities on $[-3, 7/2]$ and on the graph collar $[-0.411, -2/5]$.
+To isolate the numerical calculation cleanly from all PDE and geometric reasoning, we formulate an a posteriori polynomial-tube interface whose hypotheses refer solely to explicit polynomials and explicit vector-field evaluations, never to the unknown ODE solution $Y(\rho)$.
+
+\subsection{Affine-Face Polynomial Tubes}\label{sec:tubes}
+
+For a signed step from $a$ to $b$ in $\R$, write $t(s) := a + (b - a)s$ for $s \in [0, 1]$ and $h := b - a$.
+A \emph{segment} $T = (P, A, B, W, R, D, L)$ on $[a, b]$ consists of five polynomials $P_0, \dots, P_4 \in \R[s]$, initial and terminal error radii $A, B \in \R^5$, box widths $W \in \R^5$, defect bounds $R \in \R^5$, signed diagonal Jacobian upper bounds $D \in \R^5$, and off-diagonal Jacobian magnitude bounds $L_{ij} \ge 0$ ($i \ne j$).
+Define the affine error radius $\mathrm{rad}_i(s) := A_i + (B_i - A_i)s$, the scaled field $H_i(s, y) := h F_i(t(s), y)$, and the off-diagonal budget $U_i := R_i + \sum_{j \ne i} L_{ij} W_j$.
+
+Given a pointwise query predicate $Q(\rho, y)$, the segment $T$ is \emph{$Q$-valid} if for all $i \in \{0, \dots, 4\}$:
+\begin{enumerate}[label=(V\arabic*), leftmargin=2.4em]
+  \item $A_i \le W_i$ and $B_i \le W_i$;
+  \item $|H_i(s, P(s)) - P_i'(s)| \le R_i$ for all $s \in [0, 1]$;
+  \item for all $s \in [0, 1]$ and all $y$ with $|y_j - P_j(s)| \le W_j$, the map $y \mapsto H_i(s, y)$ is differentiable with $\partial_{y_i} H_i(s, y) \le D_i$ and $|\partial_{y_j} H_i(s, y)| \le L_{ij}$ ($j \ne i$);
+  \item both strict affine-face inequalities hold:
+  \[
+    D_i A_i + U_i < B_i - A_i, \qquad D_i B_i + U_i < B_i - A_i;
+  \]
+  \item for all $s \in [0, 1]$ and every $y$ satisfying $|y_j - P_j(s)| \le \mathrm{rad}_j(s)$, we have $y \in \mathcal{B}_{\mathrm{core}}$ and $Q(t(s), y)$.
+\end{enumerate}
+
+\begin{proposition}[First-contact propagation of polynomial-tube chains]\label{prop:tube-sound}
+If $T$ is $Q$-valid on $[a, b]$ and $|Y_i(a) - P_i(0)| < A_i$ for all $i$, then $|Y_i(t(s)) - P_i(s)| < \mathrm{rad}_i(s)$ for all $s \in [0, 1]$ and all $i$; in particular, $Y(b)$ lies in the closed terminal box $P(1) + [-B, B]$, and $Y(\rho) \in \mathcal{B}_{\mathrm{core}}$ with $Q(\rho, Y(\rho))$ holds for every $\rho$ between $a$ and $b$.
+Consequently, if two finite chains of $Q$-valid segments start at $Y(0)$ with $|Y_i(0) - P_i^{(1)}(0)| < A_i^{(1)}$, link each closed terminal box strictly inside the next segment's open initial box, and reach $\rho = -3$ and $\rho = 7/2$ respectively, then $Y(\rho) \in \mathcal{B}_{\mathrm{core}}$ and $Q(\rho, Y(\rho))$ hold for every $\rho \in [-3, 7/2]$.
+\end{proposition}
+
+\begin{proof}
+Define the ten face functions $E_{i,\sigma}(s) := \sigma(Y_i(t(s)) - P_i(s)) - \mathrm{rad}_i(s)$ for $i \in \{0, \dots, 4\}$ and $\sigma \in \{-1, +1\}$.
+At $s = 0$, every $E_{i,\sigma}(0) < 0$.
+At any hypothetical first contact $s_* \in (0, 1]$ where all $E_{j,\tau}(s_*) \le 0$ and some $E_{i,\sigma}(s_*) = 0$, the state $y = Y(t(s_*))$ lies in $P(s_*) + [-\mathrm{rad}(s_*), \mathrm{rad}(s_*)] \subseteq \mathcal{B}_{\mathrm{core}}$ by~(V5) and also satisfies the a priori trajectory bound $r(t(s_*)) \le r_{\mathrm{env}}(t(s_*))$, so $\chi(t(s_*), y) = 1$ and the clamped ODE agrees with the unclamped field $F$ at $t(s_*)$.
+Applying the mean value theorem along the segment from $P(s_*)$ to $y$ together with~(V2)--(V3) (retaining the sign of $D_i$ on the active coordinate where $\sigma(y_i - P_i(s_*)) = \mathrm{rad}_i(s_*) \ge 0$) gives
+\[
+  E_{i,\sigma}'(s_*) \le D_i\,\mathrm{rad}_i(s_*) + U_i - (B_i - A_i) < 0
+\]
+by convex interpolation of~(V4).
+A strictly negative derivative at a first zero from below is impossible, so $E_{i,\sigma}(s) < 0$ for all $s \in [0, 1]$.
+Induction over both chains establishes the conclusion on $[-3, 7/2]$.
+\end{proof}
+
+\subsection{Core and Graph Queries}\label{sec:queries}
+
+The single query predicate $Q(\rho, y)$ required by Proposition~\ref{prop:tube-sound} combines two families of algebraic inequalities on free box variables $y = (r, p, d, q, B)$:
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item \emph{Core queries.} At $\rho = -3$ and $\rho = 7/2$, the terminal boxes must satisfy the tail-entry inequalities summarized in Table~\ref{tab:core-queries}; on $[-2/5, 7/2]$, every box point must satisfy $2p/r + q + \min(0, d) \ge 1/50$; and on $[-0.40962, -0.4082]$, every box point must satisfy $r \ge 39655/100000$.
+  \item \emph{Graph queries on the collar $\rho \in [-0.411, -2/5]$.} Every box point must satisfy $B > 39/20$, so that $S(\rho, B) = \frac{36}{25} - \frac{14}{5} B$ holds in a neighborhood of $(\rho, Y(\rho))$ by~\eqref{eq:S-inner}.
+  Writing $T_{\mathrm{loc}}(y, u, v)$ and $G_{\mathrm{loc}}(y, u, v)$ for~\eqref{eq:graph-trace}--\eqref{eq:graph-rhs} with this affine substitution, every box point must satisfy:
+  \begin{itemize}[leftmargin=1.6em]
+    \item for all $u \in [-9/8, 9/8]$ and $|v| \le 1/250$: $T_{\mathrm{loc}}(y, u, v) > 0$ and $D_y G_{\mathrm{loc}}(y, u, v)[F(\rho, y)] > 0$, and on the narrower band $\rho \in [-0.411, -0.407]$ also $|D_y G_{\mathrm{loc}}(y, u, v)[F(\rho, y)] - 1| \le 3/20$;
+    \item for $\rho \in [-0.411, -0.407]$, $u \in [0, 9/8]$, and $|v| \le 1/250$: $|\partial_v G_{\mathrm{loc}}(y, u, v)| \le 17/100$;
+    \item for every $u \in [0, 9/8]$ with $f_0(u) = \rho$: $|G_{\mathrm{loc}}(y, u, f_0'(u)) - L f_0(u)| \le 1/1500000$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Terminal tail-entry inequalities checked on the entire terminal boxes at $\rho = -3$ ($\sigma = -1$) and $\rho = 7/2$ ($\sigma = +1$). Both ends also require $0.9 < \sigma p < 1$, $-2.95 < \sigma B < -2.25$, and $|r^4 d| < 0.001$.}
+\label{tab:core-queries}
+\small
+\begin{tabular}{rrrr}
+\toprule
+Endpoint $\rho$ & Lower bound for $r$ & Upper bound for $|r^3 q|$ & Upper bound for $2M + 10^{-4}/r$ \\
+\midrule
+$-3$ & $2.3$ & $1$ & $0.4$ \\
+$7/2$ & $4.5$ & $11$ & $0.38551$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interval-Jet Implementation in the Ancillary Verifier}\label{sec:verifier-method}
+
+The ancillary verifier \code{anc/verify.py} (paired with the pure-Python standard-library interval engine \code{anc/dyadic.py}) constructs degree-$9$ exact-dyadic center polynomials $P_i(s)$ on adaptive subdivisions of $[0, -3]$ and $[0, 7/2]$ (all endpoints exact multiples of $10^{-6}$) and verifies~(V1)--(V5) rigorously without any floating-point inputs, precomputed trajectories, or unvalidated samples:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Defect via order-$9$ Taylor jets and frozen transition collars.} Evaluating the composed field $H(s) = h F(a + hs, P(s))$ as an order-$9$ Taylor jet at $s = 0$ and over the full shifted polynomial range $P([0, 1])$ bounds $|H_i(s, P(s)) - P_i'(s)|$ by
+  \[
+    R_i := \sum_{j=0}^{8} |H_{i,j}(0) - (j+1) c_{i,j+1}| + \sup_{s \in [0, 1]} |H_{i,9}(s)|.
+  \]
+  When a smooth transition argument $t$ lies in the collar $0 < t \le 1/50$ (or symmetrically $1 - t \le 1/50$), elementary inequalities give $0 \le \tau(t) \le e^{-48} < 10^{-20}$ and $0 \le \tau'(t) \le 2504 e^{-48} < 10^{-16}$.
+  For the pointwise defect at any fixed $s_* \in [0, 1]$, freezing each collar cutoff at its actual constant value $\tau(t(s_*)) \in [0, 10^{-20}]$ (or $[1 - 10^{-20}, 1]$) allows Taylor's theorem to apply with constant parameters across $[0, 1]$, avoiding higher derivatives of $\tau$ near $0$ or $1$.
+  In contrast, the state Jacobian $D_y H$ differentiates the actual field and incorporates the true slope bound $|\tau'| \le 10^{-16}$.
+  \item \emph{Graph bounds and $1024$-cell seed residual.} Each collar segment intersecting $[-0.411, -0.4]$ is subdivided into $32$ time slices paired with $32$ intervals covering $[-9/8, 9/8]$ and the full slope interval $[-1/250, 1/250]$; first-order jets in $y$ (along $F(\rho, y)$) and in $v$ certify $T_{\mathrm{loc}} > 0$, $\partial_\rho G_{\mathrm{loc}}$, and $\partial_v G_{\mathrm{loc}}$.
+  For the seed residual, $[0, 9/8]$ is partitioned into $1024$ dyadic cells $I$; for every intersecting segment and any constant displacement $e \in [-W, W]$, a first-order jet in $u$ encloses $D_e'(u)$ where $D_e(u) = G_{\mathrm{loc}}(P(s(f_0(u))) + e, u, f_0'(u)) - L f_0(u)$, and the mean value theorem from the midpoint $c$ of $I$ certifies $|D_e(u)| \le 1/1500000$ uniformly over $I$.
+  \item \emph{Dual arithmetic engines.} The default mode uses Arb $160$-bit real balls via \code{python-flint}; the \code{-{}-dyadic} mode uses \code{anc/dyadic.py}, which depends solely on the Python standard library (\code{fractions}, \code{functools}, \code{math}) and represents intervals as outward-rounded integer multiples of $2^{-192}$ (computing $e^{-p}$ via range reduction to $[0, 1/8]$, degree-$40$ interval Horner evaluation with verified remainder bound $2^{192} \le 8^{41}\cdot 41!$, and repeated squaring).
+\end{itemize}
+
+\section{Formalization, Independent Certificate Verification, and Trust Boundary}\label{sec:formalization}
+
+\subsection{Lean~4 Formalization and Axiom Audit}\label{sec:lean-audit}
+
+The headline counterexample theorems in \code{Main.lean} (Theorem~\ref{thm:main} and Corollary~\ref{cor:refutation}) and their complete deduction from \code{VacuumIntervalCertificate} (via Theorems~\ref{thm:outermost} and~\ref{thm:area-surplus}) are formally verified in Lean~4 (\code{4.35.0}, commit \nolinkurl{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}) across $24$ modules ($13{,}697$ lines of Lean code) in the public repository pinned at commit \nolinkurl{9ef329dfa7bb9b621df6747d41d3a1dd683ca198}~\cite{TruthMinesPenrose2026} (subdirectory \code{TruthMines/VacuumApparentHorizonPenrose}, Git tree SHA \nolinkurl{43401210f83a05a732976751ae3c52248bfe6db4}).
+Where the exposition notes immediate geometric or analytic consequences not separately packaged into \code{Main.lean}---specifically, that the smooth radial graph parametrization $w \mapsto R(f(w_3))w$ from $S^2$ (used in \code{SelectedEnd.lean} to prove \code{IsPathConnected S\_H.carrier}) is a diffeomorphism with $S^2$, and that Banach's contraction principle gives uniqueness of the fixed point in Proposition~\ref{prop:contraction}---these are standard corollaries outside the formalized theorem statements; likewise, several intermediate Lean lemmas (e.g., in \code{AxisymmetricVacuumODE}, \code{GraphEquation}, \code{GraphFixedPoint}, \code{GraphSolution}, \code{OutermostMOTSFoliation}, \code{SelectedEnd}, and \code{HorizonArea}) are stated directly for our constructed solution under the bundled premise records \code{AxisymmetricCoreBounds} and \code{AxisymmetricGraphBounds} rather than under minimal standalone hypotheses.
+Reproducing the compiled build and audit from the pinned commit:
+\begin{quote}\footnotesize\ttfamily\raggedright
+lake build TruthMines.VacuumApparentHorizonPenrose.Main\\
+python3 tools/verify\_lean.py -{}-compiled -{}-require-compiled \textbackslash\\
+\hspace*{2em}TruthMines/VacuumApparentHorizonPenrose/Main.lean
+\end{quote}
+succeeds with zero errors, zero \code{sorry}, zero \code{native\us decide}, and zero custom axioms.
+Executing \texttt{\#print axioms} on all three headline theorems in \code{Main.lean}---namely \code{exists\us vacuum\us counterexample\us with\us local\us frontier}, \code{exists\us pure\us vacuum\us outermost\us mots\us violating\us penrose\us inequality}, and \code{pure\us vacuum\us apparent\us horizon\us penrose\us conjecture\us false}---reports exclusively the three standard Lean~4 axioms:
+\begin{quote}\footnotesize\ttfamily\raggedright
+[propext, Classical.choice, Quot.sound]
+\end{quote}
+Table~\ref{tab:decl-map} records the correspondence between the numbered results in this paper and the kernel-checked Lean~4 declarations.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between numbered results in this paper and Lean~4 declarations under namespace \code{TruthMines.VacuumApparentHorizonPenrose} at pinned commit \nolinkurl{9ef329dfa7bb9b621df6747d41d3a1dd683ca198}.}
+\label{tab:decl-map}
+\scriptsize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.50\textwidth} @{}}
+\toprule
+Paper result & Lean module & Kernel-checked declaration(s) \\
+\midrule
+Definition~\ref{def:three-regions} & \texttt{Defs}, \texttt{SelectedEnd}, \texttt{MaximumPrinciple}, \texttt{TrappedRegion} & \texttt{IsOutermostFutureMOTSP3}, \texttt{SelectedEndRegion}, \texttt{WeakOuterDomain}, \texttt{futureOuterTrappedRegionP3}, \texttt{selectedTrappedRegion}, \texttt{localTrappedRegion} \\
+Theorem~\ref{thm:main} & \texttt{Main} & \texttt{exists\us vacuum\us counterexample\us with\us local\us frontier}, \texttt{exists\us pure\us vacuum\us outermost\us mots\us violating\us penrose\us inequality} \\
+Corollary~\ref{cor:refutation} & \texttt{Main} & \texttt{pure\us vacuum\us apparent\us horizon\us penrose\us conjecture\us false} \\
+Proposition~\ref{prop:vacuum-ode} & \texttt{AxisymmetricLift} & \texttt{satisfiesVacuumConstraints3\us axisymmetric} \\
+Proposition~\ref{prop:modified-mass} & \texttt{AxisymmetricLift} & \texttt{axHawkingMass}, \texttt{hasDerivAt\us axHawkingMass} \\
+Section~\ref{sec:control} (\eqref{eq:S-outer}--\eqref{eq:S-inner}) & \texttt{AxisymmetricVacuumODE} & \texttt{axSCtrl}, \texttt{axSCtrl\us eq\us outer\us tail}, \texttt{axSCtrl\us eq\us inner\us tail}, \texttt{axState\us zero} \\
+Proposition~\ref{prop:tail-tube} & \texttt{AxisymmetricVacuumODE} & \texttt{unified\us tail\us invariant\us tube} \\
+Proposition~\ref{prop:global-af} & \texttt{AxisymmetricVacuumODE}, \texttt{AxisymmetricSurfaceAndAF}, \texttt{ConformalGeometry} & \texttt{ax\us satisfiesVacuumODE}, \texttt{axADM\us pos\us and\us bound}, \texttt{isCompleteTwoEndedAFVacuumData3\us axisymmetric}, \texttt{ax\us isCompleteTwoEndedAFVacuumData3}, \texttt{isGeodesicallyCompleteP3\us conformalMetric3} \\
+Lemma~\ref{lem:graph-eq} & \texttt{GraphEquation}, \texttt{AxisymmetricSurfaceAndAF} & \texttt{ax\us trace\us formula}, \texttt{ax\us expansion\us test}, \texttt{meanCurvature3\us axisymmetricDefiningFn}, \texttt{surfaceTrace3\us axisymmetricDefiningFn} \\
+Proposition~\ref{prop:contraction} & \texttt{PoleIntegral}, \texttt{GraphFixedPoint} & \texttt{Pole.slopeH\us diff}, \texttt{Pole.shiftH\us diff}, \texttt{Pole.exists\us fixed}, \texttt{Pole.update\us diff}, \texttt{Pole.applyUpdate} \\
+Proposition~\ref{prop:pole-reg} & \texttt{GraphFlux}, \texttt{GraphSmoothMap}, \texttt{PoleAverage}, \texttt{PoleRegularity}, \texttt{GraphSolution} & \texttt{Pole.velocity\us flux\us deriv}, \texttt{Pole.graph\us smooth\us of\us weighted}, \texttt{Pole.avg\us smooth}, \texttt{Pole.weighted\us smooth\us succ}, \texttt{Pole.recover\us slope}, \texttt{Pole.velocity\us smooth}, \texttt{exists\us ax\us graph} \\
+Proposition~\ref{prop:max-principle} & \texttt{MaximumPrinciple} & \texttt{futureOuterExpansion3\us conformal\us le\us of\us local\us max}, \texttt{WeakOuterDomain.le\us of\us barrier} \\
+Theorem~\ref{thm:outermost} & \texttt{OutermostMOTSFoliation}, \texttt{TrappedRegion}, \texttt{SelectedEnd} & \texttt{ax\us round\us confinement}, \texttt{SolvesAxGraph.confinement}, \texttt{SolvesAxGraph.outermost}, \texttt{SolvesAxGraph.selected}, \texttt{outermost\us of\us local\us confinement} \\
+Proposition~\ref{prop:area-proj} & \texttt{SphereMeasure}, \texttt{AxisymmetricSurfaceAndAF} & \texttt{euclideanHausdorffMeasure\us sphere3}, \texttt{euclideanHausdorffMeasure\us boundingSurface\us ge}, \texttt{riemannianSurfaceAreaP3\us axisymmetric\us lower\us bound} \\
+Theorem~\ref{thm:area-surplus} & \texttt{HorizonArea} & \texttt{SolvesAxGraph.area\us lower}, \texttt{SolvesAxGraph.area\us surplus} \\
+Proposition~\ref{prop:tube-sound} & \texttt{IntervalComparison}, \texttt{PolynomialEnclosure}, \texttt{IntervalQueries} & \texttt{Enclosure.no\us first\us contact}, \texttt{Enclosure.signed\us row\us bound}, \texttt{Enclosure.Segment.Valid.propagate}, \texttt{Enclosure.Reaches.sound}, \texttt{Enclosure.Covered.sound}, \texttt{VacuumIntervalCertificate.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Certificate Replay, Cross-Checks, and Trust Boundary}\label{sec:cert-replay}
+
+The ancillary directory \code{anc/} of this submission contains exact byte-for-byte copies of the two verifier scripts from \code{certificates/vacuum-apparent-horizon-penrose/} at commit \nolinkurl{9ef329dfa7bb9b621df6747d41d3a1dd683ca198} (Git tree SHA \nolinkurl{2f4ec3c970dc11f4577bf10a6498ed64ce7e3ed3}; the companion documentation \code{README.md} referenced in the header comment of \code{anc/verify.py} resides in that same pinned repository directory):
+\begin{itemize}[leftmargin=1.8em]
+  \item \code{anc/verify.py} (SHA-256: \nolinkurl{22c7ba2d3e7d5243166c6372bca74e1e3bf5d2aeb061e2cb3ae5508562052d7d}),
+  \item \code{anc/dyadic.py} (SHA-256: \nolinkurl{69a54833253da565d4b262e024ab7aa986362fdf65143cf253a646282b8ad699}).
+\end{itemize}
+Neither script contains any \code{assert} statement or \code{\us\us debug\us\us}-gated check, so all acceptance checks remain active under \code{python3 -E -B -O} and reject invalid certificates with non-zero exit status.
+Running both positive engines and all three negative tamper tests via
+\begin{quote}\footnotesize\ttfamily\raggedright
+python3 -E -B -O tools/verify\_certificates.py \textbackslash\\
+\hspace*{2em}certificates/vacuum-apparent-horizon-penrose -{}-tier all\\
+python3 -E -B -O anc/verify.py -{}-dyadic
+\end{quote}
+produces the verified outcomes summarized below:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Arb $160$-bit ball replay} (\code{python3 -E -B -O anc/verify.py}): accepts $1{,}200$ inward segments ($0 \to -3$, terminal $2M + 10^{-4}/r \in 0.397617145 \pm 4.62 \times 10^{-10} < 0.4$) and $1{,}146$ outward segments ($0 \to 7/2$, terminal $2M + 10^{-4}/r \in 0.38550085 \pm 5.04 \times 10^{-9} < 0.38551$), certifying $\partial_\rho G_{\mathrm{loc}} > 0$ and $T_{\mathrm{loc}} \ge 3.25024 > 0$ across the full collar $[-0.411, -0.4]$, $\partial_\rho G_{\mathrm{loc}} \in [0.92514, 1.14456]$ (within $1 \pm 3/20$) and $|\partial_v G_{\mathrm{loc}}| \le 0.16668 < 17/100$ on the graph band $[-0.411, -0.407]$, and maximum seed residual $\le 5.6626 \times 10^{-7} < 1/1500000$.
+  \item \emph{Pure-Python $2^{-192}$ dyadic integer replay} (\code{python3 -E -B -O anc/verify.py -{}-dyadic}): accepts $1{,}188$ inward segments (terminal $2M + 10^{-4}/r \in [0.3976171445, 0.3976171449] < 0.4$) and $1{,}141$ outward segments (terminal $2M + 10^{-4}/r \in [0.3855008449, 0.3855008475] < 0.38551$), certifying $\partial_\rho G_{\mathrm{loc}} > 0$ and $T_{\mathrm{loc}} \ge 3.25039 > 0$ across the full collar $[-0.411, -0.4]$, $\partial_\rho G_{\mathrm{loc}} \in [0.92555, 1.14448]$ and $|\partial_v G_{\mathrm{loc}}| \le 0.16623 < 17/100$ on the graph band $[-0.411, -0.407]$, and maximum seed residual $\le 5.6626 \times 10^{-7} < 1/1500000$.
+  \item \emph{Negative tamper checks}: \code{-{}-tamper-face} (setting the first component's terminal error radius $B_0 = A_0$) fails with \code{Verification failed: affine face margin}; \code{-{}-tamper-mass} (tightening the outer entry cap to $96/250 = 0.384$) fails with \code{Verification failed: entry mass}; and \code{-{}-tamper-profile} (displacing $f_0$ by $10^{-4}$ while keeping its derivatives fixed) fails with \code{Verification failed: MOTS residual}.
+\end{itemize}
+
+To guard against formula-translation discrepancies between Lean~4 and Python across the ODE right-hand side, the collar graph functions, and the polynomial seed, both \code{spot\us check\us rational\us points()} in \code{anc/verify.py} and the kernel-checked \code{example} at the end of \code{IntervalQueries.lean} independently evaluate the exact rational points listed in Table~\ref{tab:spot-checks}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational cross-check points evaluated as exact rational identities inside the Lean~4 kernel (\code{IntervalQueries.lean}) and interval cross-checked (tolerance $< 10^{-40}$) by \code{spot\us check\us rational\us points()} in \code{anc/verify.py}.}
+\label{tab:spot-checks}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth} @{}}
+\toprule
+Expression & Evaluation point & Exact rational value \\
+\midrule
+$F(\rho, y)$ & $\rho = 0$, $y = (\frac{3}{20}, 0, 5, 15, -\frac{1}{2})$ & $(0,\, \frac{215}{24},\, -50,\, \frac{50}{3},\, -5)$ \\
+$F(\rho, y)$ & $\rho = 1$, $y = (2, \frac{1}{2}, 1, 3, -\frac{5}{2})$ & $(\frac{1}{2},\, -\frac{484669}{10000},\, -\frac{16929}{5000},\, -\frac{837}{125},\, -\frac{27579}{10000})$ \\
+$F(\rho, y)$ & $\rho = -\frac{2}{5}$, $y = (\frac{2}{5}, -\frac{1}{2}, 2, 4, \frac{5}{2})$ & $(-\frac{1}{2},\, -\frac{1235349}{50000},\, \frac{16929}{500},\, \frac{27909}{500},\, -\frac{27579}{2000})$ \\
+$(G_{\mathrm{loc}}, T_{\mathrm{loc}})$ & $y = (\frac{2}{5}, -\frac{1}{2}, 2, 4, \frac{5}{2})$, $u = \frac{4}{5}$, $v = \frac{1}{2}$ & $(-\frac{5816851}{2500000},\, -\frac{4535601}{781250})$ \\
+$(f_0, f_0', L f_0)$ & $u = \frac{1}{2}$ & $(-\frac{26149543541}{64000000000},\, -\frac{21316651}{16000000000},\, -\frac{20348671}{32000000000})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit trust boundary.}
+The Lean~4 kernel verifies the complete deduction from the premise \code{VacuumIntervalCertificate} to the formalized headline counterexample statements in \code{Main.lean} (Theorem~\ref{thm:main} and Corollary~\ref{cor:refutation})---including the vacuum constraints, completeness, two-ended asymptotic flatness, ADM limits, smooth defining function and pole-regular MOTS existence, non-axisymmetric global outermostness, and the five-percent area surplus---without any proof term for \code{VacuumIntervalCertificate} inside Lean.
+The truth of \code{VacuumIntervalCertificate} rests on the ancillary Python implementation (\code{anc/verify.py} and \code{anc/dyadic.py}), its translation of the explicit rational formulas (cross-checked at the five points of Table~\ref{tab:spot-checks}), the Taylor-remainder and mean-value estimates of Section~\ref{sec:verifier-method}, and the Python runtime (and \code{python-flint}/Arb for the first engine).
+Running two independent arithmetic backends guards against arithmetic bugs, while both backends share the high-level translation and subdivision logic in \code{anc/verify.py}, which is compact ($436$ lines) and directly auditable.
+
+\FloatBarrier
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

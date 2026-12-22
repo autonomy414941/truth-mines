@@ -148,22 +148,28 @@ def plaquetteWord {M : ℕ} (p : Plaquette4D M) (fwd : Bool) : List (OrientedLin
 
 theorem loopHolonomy_plaquetteWord_true {M : ℕ} (U : GaugeConfig3 M) (p : Plaquette4D M) :
     loopHolonomy U (plaquetteWord p true) = plaquetteHolonomy U p := by
-  simp [plaquetteWord, loopHolonomy, stepHolonomy, plaquetteHolonomy, mul_assoc]
+  simp [plaquetteWord, loopHolonomy, stepHolonomy, plaquetteHolonomy,
+    Core.MeasureTheory.GaugeTheory.plaquetteHolonomy, mul_assoc]
 
 theorem loopHolonomy_plaquetteWord_false {M : ℕ} (U : GaugeConfig3 M) (p : Plaquette4D M) :
     loopHolonomy U (plaquetteWord p false) = (plaquetteHolonomy U p)⁻¹ := by
   simp only [plaquetteWord, Bool.false_eq_true, ↓reduceIte, loopHolonomy, List.map_cons,
-    List.map_nil, List.prod_cons, List.prod_nil, mul_one, stepHolonomy, plaquetteHolonomy]
+    List.map_nil, List.prod_cons, List.prod_nil, mul_one, stepHolonomy, plaquetteHolonomy,
+    Core.MeasureTheory.GaugeTheory.plaquetteHolonomy]
   group
 
 theorem embedBoxSite_shift (M : ℕ) (a : BoxAddr) {d : ℕ} (hd : d < 4) (newS : ℕ) :
     embedBoxSite M (a.shift d newS) = shiftSite (embedBoxSite M a) ⟨d, hd⟩ := by
   funext ν
   match d with
-  | 0 => fin_cases ν <;> simp [embedBoxSite, shiftSite, BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
-  | 1 => fin_cases ν <;> simp [embedBoxSite, shiftSite, BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
-  | 2 => fin_cases ν <;> simp [embedBoxSite, shiftSite, BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
-  | 3 => fin_cases ν <;> simp [embedBoxSite, shiftSite, BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
+  | 0 => fin_cases ν <;> simp [embedBoxSite, shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite,
+      BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
+  | 1 => fin_cases ν <;> simp [embedBoxSite, shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite,
+      BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
+  | 2 => fin_cases ν <;> simp [embedBoxSite, shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite,
+      BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
+  | 3 => fin_cases ν <;> simp [embedBoxSite, shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite,
+      BoxAddr.shift, BoxAddr.coord, Nat.cast_add]
   | _ + 4 => omega
 
 theorem embedBoxPlaq_word (M : ℕ) (pa : BoxAddr) (fwd : Bool) :
@@ -729,7 +735,7 @@ private theorem clampSiteAddr_shift_of_eq (M : ℕ) (h : Fin 4 → ZMod M)
   match m with
   | 0 | 1 | 2 | 3 =>
     dsimp at heq
-    simp [clampSiteAddr, shiftSite, heq]
+    simp [clampSiteAddr, shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, heq]
   | _ + 4 => omega
 
 private theorem clampSiteAddr_shift_of_succ (M : ℕ) (h : Fin 4 → ZMod M)
@@ -741,7 +747,7 @@ private theorem clampSiteAddr_shift_of_succ (M : ℕ) (h : Fin 4 → ZMod M)
   match m with
   | 0 | 1 | 2 | 3 =>
     dsimp at hsucc
-    simp [clampSiteAddr, shiftSite, BoxAddr.shift, hsucc]
+    simp [clampSiteAddr, shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, BoxAddr.shift, hsucc]
   | _ + 4 => omega
 
 /-- Pushed-forward `ℤ₃` box 2-chain `clamp_♯(S) : BoxAddr → ZMod 3`. -/
@@ -806,9 +812,9 @@ private theorem single_plaq_clamp_boundary {M : ℕ} [NeZero M] (h : Fin 4 → Z
   set ν := p.1.2.2
   have hμ_ne_ν : μ ≠ ν := ne_of_lt p.2
   have hxν_μ : shiftSite x ν μ = x μ := by
-    unfold shiftSite; exact Function.update_of_ne hμ_ne_ν _ _
+    unfold shiftSite Core.MeasureTheory.GaugeTheory.shiftSite; exact Function.update_of_ne hμ_ne_ν _ _
   have hxμ_ν : shiftSite x μ ν = x ν := by
-    unfold shiftSite; exact Function.update_of_ne hμ_ne_ν.symm _ _
+    unfold shiftSite Core.MeasureTheory.GaugeTheory.shiftSite; exact Function.update_of_ne hμ_ne_ν.symm _ _
   rcases clampCoord_step_dichotomy h μ (hh μ) hpμ with ⟨hμ_succ, _⟩ | hμ_eq
   · rcases clampCoord_step_dichotomy h ν (hh ν) hpν with ⟨hν_succ, _⟩ | hν_eq
     · -- Non-degenerate clamped plaquette `clampPlaq M h p = some pa`
@@ -1252,21 +1258,21 @@ private theorem minimal_z3_surface_unique_aux {M : ℕ} [NeZero M] (hM : 63 ≤ 
                   · exact hqz hρ_eq
                   · by_cases hρμ : ρ = q.1.2.1
                     · rw [hρμ] at hρ_eq
-                      simp only [shiftSite, Function.update_self] at hρ_eq
+                      simp only [shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, Function.update_self] at hρ_eq
                       have hcast : q.1.1 q.1.2.1 + 1 = ((k1 + 1 : ℕ) : ZMod M) := by
                         rw [hq1, Nat.cast_add, Nat.cast_one]
                       have hk1_le : k1 + 1 ≤ boxMaxNat ρ.val := by rw [hρμ]; omega
                       exact hz_not (k1 + 1) hk1_le (hρ_eq.symm.trans hcast)
-                    · simp only [shiftSite, Function.update_of_ne hρμ] at hρ_eq
+                    · simp only [shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, Function.update_of_ne hρμ] at hρ_eq
                       exact hqz hρ_eq
                   · by_cases hρν : ρ = q.1.2.2
                     · rw [hρν] at hρ_eq
-                      simp only [shiftSite, Function.update_self] at hρ_eq
+                      simp only [shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, Function.update_self] at hρ_eq
                       have hcast : q.1.1 q.1.2.2 + 1 = ((k2 + 1 : ℕ) : ZMod M) := by
                         rw [hq2, Nat.cast_add, Nat.cast_one]
                       have hk2_le : k2 + 1 ≤ boxMaxNat ρ.val := by rw [hρν]; omega
                       exact hz_not (k2 + 1) hk2_le (hρ_eq.symm.trans hcast)
-                    · simp only [shiftSite, Function.update_of_ne hρν] at hρ_eq
+                    · simp only [shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, Function.update_of_ne hρν] at hρ_eq
                       exact hqz hρ_eq
                   · exact hqz hρ_eq
                 unfold plaqBdryCoeff wordLinkFlux
@@ -1296,9 +1302,9 @@ private theorem minimal_z3_surface_unique_aux {M : ℕ} [NeZero M] (hM : 63 ≤ 
                 simp only [↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hoe
                 rcases hoe with rfl | rfl | rfl | rfl
                 · exact he_z (hρ_eq.symm.trans hqz)
-                · simp only [shiftSite, Function.update_of_ne hρ_ne_μ] at hρ_eq
+                · simp only [shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, Function.update_of_ne hρ_ne_μ] at hρ_eq
                   exact he_z (hρ_eq.symm.trans hqz)
-                · simp only [shiftSite, Function.update_of_ne hρ_ne_ν] at hρ_eq
+                · simp only [shiftSite, Core.MeasureTheory.GaugeTheory.shiftSite, Function.update_of_ne hρ_ne_ν] at hρ_eq
                   exact he_z (hρ_eq.symm.trans hqz)
                 · exact he_z (hρ_eq.symm.trans hqz)
               unfold plaqBdryCoeff wordLinkFlux

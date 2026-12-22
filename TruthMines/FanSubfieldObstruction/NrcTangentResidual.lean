@@ -16,9 +16,6 @@ namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix GlynnBoundary TruthMines.ArcMatrixKernelRigidity
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 private def triple : Finset (Fin 11) := {1, 2, 3}
 private def site : Fin 7 → Fin 11 := ![4, 5, 6, 7, 8, 9, 10]
 private def idx : Fin 7 → Fin 6 → Fin 252 :=
@@ -32,7 +29,10 @@ private theorem inner : ∀ i : Fin 7, univ.image (fun j => site (i.succAbove j)
 private theorem site_inj : Function.Injective site := by decide
 private theorem row_eq : ∀ (i : Fin 7) (j : Fin 6),
     insert (site (i.succAbove j)) (insert (site i) triple) = (row (idx i j)).val := by
-  decide +kernel
+  intro i j
+  ext x
+  rw [mem_row_iff]
+  fin_cases i <;> fin_cases j <;> fin_cases x <;> decide
 
 variable {K : Type*} [Field K]
 
@@ -102,10 +102,60 @@ private def quadTerm (d : Fin 252) : F9 :=
 /-- Nonzero base-field value of the `{1, 2, 3}`, `{4, 5}` second boundary on `tangentMixedWeight`. -/
 def tangentResidualUnit : F9 := ⟨2, 1⟩
 
+private def idxCode (i j : Nat) : Nat :=
+  match i, j with
+  | 0, 0 => 0  | 0, 1 => 1  | 0, 2 => 2  | 0, 3 => 3  | 0, 4 => 4  | 0, 5 => 5
+  | 1, 0 => 0  | 1, 1 => 6  | 1, 2 => 7  | 1, 3 => 8  | 1, 4 => 9  | 1, 5 => 10
+  | 2, 0 => 1  | 2, 1 => 6  | 2, 2 => 11 | 2, 3 => 12 | 2, 4 => 13 | 2, 5 => 14
+  | 3, 0 => 2  | 3, 1 => 7  | 3, 2 => 11 | 3, 3 => 15 | 3, 4 => 16 | 3, 5 => 17
+  | 4, 0 => 3  | 4, 1 => 8  | 4, 2 => 12 | 4, 3 => 15 | 4, 4 => 18 | 4, 5 => 19
+  | 5, 0 => 4  | 5, 1 => 9  | 5, 2 => 13 | 5, 3 => 16 | 5, 4 => 18 | 5, 5 => 20
+  | _, 0 => 5  | _, 1 => 10 | _, 2 => 14 | _, 3 => 17 | _, 4 => 19 | _, _ => 20
+
+private theorem idx_val_eq (i : Fin 7) (j : Fin 6) : (idx i j).val = idxCode i.val j.val := by
+  fin_cases i <;> fin_cases j <;> rfl
+
+private def tSlopeCode (d p b : Nat) : Nat := TangentData.slopes (20 * d + 2 * p + b) % 9
+
+private def constTermCode (d : Nat) : Nat :=
+  f9Mul (TangentData.mixedCoeff d % 9) (f9Mul (tSlopeCode d 3 0) (tSlopeCode d 4 0))
+
+private def linTermCode (d : Nat) : Nat :=
+  f9Mul (TangentData.mixedCoeff d % 9)
+    (f9Add (f9Mul (tSlopeCode d 3 0) (tSlopeCode d 4 1))
+           (f9Mul (tSlopeCode d 3 1) (tSlopeCode d 4 0)))
+
+private def quadTermCode (d : Nat) : Nat :=
+  f9Mul (TangentData.mixedCoeff d % 9) (f9Mul (tSlopeCode d 3 1) (tSlopeCode d 4 1))
+
+private theorem sum_term_eq (term : Fin 252 → F9) (code : Nat → Nat)
+    (h : ∀ d : Fin 252, term d = f9OfNat (code d.val)) :
+    (∑ i : Fin 7, ∑ j : Fin 6, term (idx i j)) =
+      f9OfNat (f9SumAux (fun i => f9SumAux (fun j => code (idxCode i j)) 6) 7) := by
+  refine f9OfNat_sum_fin _ _ fun i => f9OfNat_sum_fin _ _ fun j => ?_
+  rw [h, idx_val_eq]
+
 private theorem sum_constTerm :
-    (∑ i, ∑ j, constTerm (idx i j)) = tangentResidualUnit := by decide +kernel
-private theorem sum_linTerm : (∑ i, ∑ j, linTerm (idx i j)) = 0 := by decide +kernel
-private theorem sum_quadTerm : (∑ i, ∑ j, quadTerm (idx i j)) = 0 := by decide +kernel
+    (∑ i, ∑ j, constTerm (idx i j)) = tangentResidualUnit := by
+  rw [sum_term_eq constTerm constTermCode (fun d => by
+    simp only [constTerm, constTermCode, tSlopeCode, tangentCoeff, tangentSlope,
+      fin9ToF9_eq_f9OfNat, f9OfNat_mul]; rfl)]
+  have h : f9SumAux (fun i => f9SumAux (fun j => constTermCode (idxCode i j)) 6) 7 = 5 := rfl
+  rw [h]; decide
+
+private theorem sum_linTerm : (∑ i, ∑ j, linTerm (idx i j)) = 0 := by
+  rw [sum_term_eq linTerm linTermCode (fun d => by
+    simp only [linTerm, linTermCode, tSlopeCode, tangentCoeff, tangentSlope,
+      fin9ToF9_eq_f9OfNat, f9OfNat_mul, f9OfNat_add]; rfl)]
+  have h : f9SumAux (fun i => f9SumAux (fun j => linTermCode (idxCode i j)) 6) 7 = 0 := rfl
+  rw [h, f9OfNat_zero]
+
+private theorem sum_quadTerm : (∑ i, ∑ j, quadTerm (idx i j)) = 0 := by
+  rw [sum_term_eq quadTerm quadTermCode (fun d => by
+    simp only [quadTerm, quadTermCode, tSlopeCode, tangentCoeff, tangentSlope,
+      fin9ToF9_eq_f9OfNat, f9OfNat_mul]; rfl)]
+  have h : f9SumAux (fun i => f9SumAux (fun j => quadTermCode (idxCode i j)) 6) 7 = 0 := rfl
+  rw [h, f9OfNat_zero]
 
 theorem tangent_residual_mixedWeight (φ : F9 →+* K) (t : K) :
     tangentResidual φ t (tangentMixedWeight φ) = φ tangentResidualUnit := by

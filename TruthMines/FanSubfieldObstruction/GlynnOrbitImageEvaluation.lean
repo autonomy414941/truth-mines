@@ -28,6 +28,9 @@ def unpack (word : Nat) : Row 5 :=
   ((BitVec.ofNat 5 word, BitVec.ofNat 5 (word >>> 5)),
     (BitVec.ofNat 5 (word >>> 10), BitVec.ofNat 5 (word >>> 15)))
 
+private def unpack5 (word : Nat) : NatRow :=
+  (word, word >>> 5, word >>> 10, word >>> 15)
+
 def lowImage (g : Fin 5) (n : Fin 729) : Row 5 :=
   unpack (GlynnOrbitImageData.low (729*g.val+n.val))
 
@@ -37,6 +40,17 @@ def highImage (g : Fin 5) (n : Fin 81) : Row 5 :=
 /-- Generator four is the identity on the quotient coordinates. -/
 def image (g : Fin 5) (n : Nat) : Row 5 :=
   add (lowImage g (Fin.ofNat 729 n)) (highImage g (Fin.ofNat 81 (n/729)))
+
+def image5 (g n : Nat) : NatRow :=
+  addRowW 31 (unpack5 (GlynnOrbitImageData.low (729 * g + n % 729)))
+             (unpack5 (GlynnOrbitImageData.high (81 * g + (n / 729) % 81)))
+
+theorem image_eq_ofNatRow5 (g : Fin 5) (n : Nat) :
+    image g n = ofNatRow 5 (image5 g.val n) := by
+  have h := ofNatRow_addRowW 5
+    (unpack5 (GlynnOrbitImageData.low (729 * g.val + n % 729)))
+    (unpack5 (GlynnOrbitImageData.high (81 * g.val + (n / 729) % 81)))
+  simpa [image, lowImage, highImage, unpack, image5, unpack5, ofNatRow, Fin.ofNat] using h.symm
 
 def predecessor (i : Fin 19272) : Fin 19272 := Fin.ofNat 19272 (GlynnOrbitData.parent i.val)
 def generator (i : Fin 19272) : Fin 4 := Fin.ofNat 4 (GlynnOrbitData.generator i.val)
@@ -73,43 +87,115 @@ def entry (g : Fin 5) (j k : Fin 5) : F9 :=
   if g.val < 4 then fieldDigit (GlynnOrbitData.action (5*g.val+j.val)) k.val
   else if j = k then 1 else 0
 
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
+def digitNat (x j : Nat) : Nat := (x / 9 ^ j) % 9
+
+theorem fieldDigit_eq_f9OfNat (x j : Nat) :
+    fieldDigit x j = f9OfNat (digitNat x j) := by
+  rw [fieldDigit, fin9ToF9_eq_f9OfNat]; rfl
+
+def entryNat (g j k : Nat) : Nat :=
+  if g < 4 then digitNat (GlynnOrbitData.action (5 * g + j)) k
+  else if j == k then 1 else 0
+
+theorem entry_eq_f9OfNat (g j k : Fin 5) :
+    entry g j k = f9OfNat (entryNat g.val j.val k.val) := by
+  unfold entry entryNat
+  by_cases hg : g.val < 4
+  · simp only [hg, ↓reduceIte, fieldDigit_eq_f9OfNat]
+  · simp only [hg, ↓reduceIte]
+    by_cases hjk : j = k
+    · subst hjk; simp [f9OfNat_one]
+    · have hne : (j.val == k.val) = false := beq_false_of_ne (Fin.val_ne_of_ne hjk)
+      simp [hjk, hne, f9OfNat_zero]
+
+private def tritNat (a b k : Nat) : Nat :=
+  if a.testBit k then 1 else if b.testBit k then 2 else 0
+
+private def readUnpackNat (word k : Nat) : Nat :=
+  tritNat word (word >>> 5) k + 3 * tritNat (word >>> 10) (word >>> 15) k
+
+private theorem read_unpack_eq (word : Nat) (k : Fin 5) :
+    read (unpack word) k = f9OfNat (readUnpackNat word k.val) := by
+  unfold GlynnPacked.read GlynnPacked.trit unpack readUnpackNat tritNat f9OfNat
+  simp only [BitVec.getLsbD_ofNat, k.isLt, decide_true, Bool.true_and]
+  cases word.testBit k.val <;> cases (word >>> 5).testBit k.val <;>
+    cases (word >>> 10).testBit k.val <;> cases (word >>> 15).testBit k.val <;> decide
+
+private def checkLowOne (g n : Nat) : Bool :=
+  let w := GlynnOrbitImageData.low (729 * g + n)
+  let d0 := n % 9
+  let d1 := (n / 9) % 9
+  let d2 := (n / 81) % 9
+  allRange 0 5 fun k =>
+    readUnpackNat w k ==
+      f9Add (f9Add (f9Mul d0 (entryNat g 0 k)) (f9Mul d1 (entryNat g 1 k)))
+            (f9Mul d2 (entryNat g 2 k))
+
+private theorem low_check_0 : allRange 0 729 (checkLowOne 0) = true := rfl
+private theorem low_check_1 : allRange 0 729 (checkLowOne 1) = true := rfl
+private theorem low_check_2 : allRange 0 729 (checkLowOne 2) = true := rfl
+private theorem low_check_3 : allRange 0 729 (checkLowOne 3) = true := rfl
+private theorem low_check_4 : allRange 0 729 (checkLowOne 4) = true := rfl
 
 private theorem low_eval : ∀ g (n : Fin 729) k, read (lowImage g n) k =
     fieldDigit n.val 0 * entry g 0 k + fieldDigit n.val 1 * entry g 1 k +
     fieldDigit n.val 2 * entry g 2 k := by
-  suffices h : ∀ (g : Fin 5) (a : Fin 9) (b : Fin 81) (k : Fin 5),
-      let n := Fin.ofNat 729 (81*a.val + b.val)
-      read (lowImage g n) k = fieldDigit n.val 0 * entry g 0 k +
-        fieldDigit n.val 1 * entry g 1 k + fieldDigit n.val 2 * entry g 2 k by
-    intro g n k
-    let a : Fin 9 := ⟨n.val / 81, by have := n.isLt; omega⟩
-    let b : Fin 81 := Fin.ofNat 81 n.val
-    have he : Fin.ofNat 729 (81*a.val + b.val) = n := by
-      apply Fin.ext
-      change (81*(n.val/81)+n.val%81)%729 = n.val
-      rw [Nat.div_add_mod,Nat.mod_eq_of_lt n.isLt]
-    exact he ▸ h g a b k
-  intro g a
-  fin_cases g <;> fin_cases a <;> decide +kernel
+  intro g n k
+  have hrow : checkLowOne g.val n.val = true := by
+    have hchk : allRange 0 729 (checkLowOne g.val) = true := by
+      fin_cases g
+      · exact low_check_0
+      · exact low_check_1
+      · exact low_check_2
+      · exact low_check_3
+      · exact low_check_4
+    have h := allRange_sound hchk n.val n.isLt
+    rw [Nat.zero_add] at h
+    exact h
+  have hk := allRange_sound hrow k.val k.isLt
+  rw [Nat.zero_add] at hk
+  have hk := beq_iff_eq.mp hk
+  rw [lowImage, read_unpack_eq, fieldDigit_eq_f9OfNat, fieldDigit_eq_f9OfNat,
+    fieldDigit_eq_f9OfNat, entry_eq_f9OfNat, entry_eq_f9OfNat, entry_eq_f9OfNat,
+    f9OfNat_mul, f9OfNat_mul, f9OfNat_mul, f9OfNat_add, f9OfNat_add]
+  exact congrArg f9OfNat (by simpa [digitNat] using hk)
+
+private def checkHighOne (g n : Nat) : Bool :=
+  let w := GlynnOrbitImageData.high (81 * g + n)
+  let d0 := n % 9
+  let d1 := (n / 9) % 9
+  allRange 0 5 fun k =>
+    readUnpackNat w k ==
+      f9Add (f9Mul d0 (entryNat g 3 k)) (f9Mul d1 (entryNat g 4 k))
+
+private theorem high_check :
+    allRange 0 5 (fun g => allRange 0 81 (checkHighOne g)) = true := rfl
 
 private theorem high_eval : ∀ g (n : Fin 81) k, read (highImage g n) k =
     fieldDigit n.val 0 * entry g 3 k + fieldDigit n.val 1 * entry g 4 k := by
-  intro g
-  fin_cases g <;> decide +kernel
+  intro g n k
+  have hg := allRange_sound high_check g.val g.isLt
+  rw [Nat.zero_add] at hg
+  have hrow := allRange_sound hg n.val n.isLt
+  rw [Nat.zero_add] at hrow
+  have hk := allRange_sound hrow k.val k.isLt
+  rw [Nat.zero_add] at hk
+  have hk := beq_iff_eq.mp hk
+  rw [highImage, read_unpack_eq, fieldDigit_eq_f9OfNat, fieldDigit_eq_f9OfNat,
+    entry_eq_f9OfNat, entry_eq_f9OfNat, f9OfNat_mul, f9OfNat_mul, f9OfNat_add]
+  exact congrArg f9OfNat (by simpa [digitNat] using hk)
 
 private theorem low_digit (n : Nat) (k : Fin 3) :
     fieldDigit (n%729) k.val = fieldDigit n k.val := by
   apply congrArg fin9ToF9
   apply Fin.ext
-  fin_cases k <;> simp [digit, Fin.ofNat] <;> omega
+  fin_cases k <;> (simp [digit, Fin.ofNat]; try omega)
 
 private theorem high_digit (n : Nat) (k : Fin 2) :
     fieldDigit (n/729%81) k.val = fieldDigit n (k.val+3) := by
   apply congrArg fin9ToF9
   apply Fin.ext
-  fin_cases k <;> simp [digit, Fin.ofNat] <;> omega
+  fin_cases k <;> (simp [digit, Fin.ofNat]; try omega)
 
 theorem read_image (g : Fin 5) (n : Nat) (k : Fin 5) :
     read (image g n) k = ∑ j : Fin 5, fieldDigit n j.val * entry g j k := by

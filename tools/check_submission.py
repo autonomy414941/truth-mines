@@ -5,7 +5,7 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
 - Certificate Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts)
-- Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
+- Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`, `#print axioms`, and `Core/` layout/isolation checks)
 
 Usage:
     python3 tools/check_submission.py certificates/krzyz-eighth-exact
@@ -131,6 +131,9 @@ _UNSOUND_LRAT_CHECK_RE = re.compile(r"(?:\blrat[-_]check\b|\bLRAT_CHECK\b|\bc VE
 _SORRY_RE = re.compile(r"(?<![A-Za-z0-9_'])sorry(?![A-Za-z0-9_'])")
 _NATIVE_DECIDE_RE = re.compile(r"(?<![A-Za-z0-9_'])native_decide(?![A-Za-z0-9_'])")
 _AXIOM_DECL_RE = re.compile(r"^\s*(?:(?:private|protected|noncomputable|unsafe)\s+)*axiom\b")
+_PRINT_AXIOMS_RE = re.compile(r"^\s*#print\s+axioms\b")
+_LEAN_MODULE_LINE_RE = re.compile(r"^\s*module(?:\s|$)")
+_LEAN_PRELUDE_LINE_RE = re.compile(r"^\s*prelude(?:\s|$)")
 
 _NON_NEWLINE_RE = re.compile(r"[^\n]")
 _LEAN_CODE_TOKEN_RE = re.compile(r'--|/-|r#*"|"|\'')
@@ -487,6 +490,20 @@ def _check_local_truthmines_imports_in_header(
     return findings, existing_deps
 
 
+def _is_core_lean_path(rel_path: str) -> bool:
+    return rel_path.startswith("TruthMines/Core/") and rel_path.endswith(".lean")
+
+
+def _has_lean_module_header(stripped: str) -> bool:
+    for line in stripped.splitlines():
+        if not line.strip():
+            continue
+        if _LEAN_PRELUDE_LINE_RE.match(line):
+            continue
+        return _LEAN_MODULE_LINE_RE.match(line) is not None
+    return False
+
+
 def check_lean_static_text(
     text: str,
     rel_path: str,
@@ -496,12 +513,51 @@ def check_lean_static_text(
 ) -> list[Finding]:
     """Run static Lean hygiene checks on a single file's text."""
     findings = _scan_raw_lean_directives(text, rel_path)
+    is_core = _is_core_lean_path(rel_path)
+    header_imports = extract_lean_header_imports(text) if (root is not None or is_core) else []
     if root is not None:
-        local_findings, _ = _check_local_truthmines_imports_in_header(
-            root, rel_path, extract_lean_header_imports(text)
-        )
+        local_findings, _ = _check_local_truthmines_imports_in_header(root, rel_path, header_imports)
         findings.extend(local_findings)
     stripped = strip_lean_comments_and_strings(text) if stripped_text is None else stripped_text
+
+    if is_core:
+        if len(rel_path.split("/")) == 3:
+            findings.append(
+                Finding(
+                    check="lean_static",
+                    severity="error",
+                    path=rel_path,
+                    line=1,
+                    message=(
+                        "Root-level Lean module under `TruthMines/Core/` is disallowed. "
+                        "Place shared modules in a subject subdirectory (e.g., `TruthMines/Core/<Subject>/...`)."
+                    ),
+                )
+            )
+        if not _has_lean_module_header(stripped):
+            findings.append(
+                Finding(
+                    check="lean_static",
+                    severity="error",
+                    path=rel_path,
+                    line=1,
+                    message="Modules under `TruthMines/Core/` must start with a `module` header.",
+                )
+            )
+        for lineno, mod in header_imports:
+            if (mod == "TruthMines" or mod.startswith("TruthMines.")) and not mod.startswith("TruthMines.Core."):
+                findings.append(
+                    Finding(
+                        check="lean_static",
+                        severity="error",
+                        path=rel_path,
+                        line=lineno,
+                        message=(
+                            f"Upward import `{mod}` from `TruthMines/Core/` is disallowed. "
+                            "Core modules may only import `TruthMines.Core.*` locally."
+                        ),
+                    )
+                )
 
     for lineno, line in enumerate(stripped.splitlines(), start=1):
         broad = _BROAD_IMPORT_RE.match(line)
@@ -546,6 +602,19 @@ def check_lean_static_text(
                     path=rel_path,
                     line=lineno,
                     message="Local `axiom` declaration found in Lean source.",
+                )
+            )
+        if _PRINT_AXIOMS_RE.match(line):
+            findings.append(
+                Finding(
+                    check="lean_static",
+                    severity="error",
+                    path=rel_path,
+                    line=lineno,
+                    message=(
+                        "Diagnostic `#print axioms` command found in Lean source. "
+                        "Remove `#print axioms` before committing."
+                    ),
                 )
             )
     return findings

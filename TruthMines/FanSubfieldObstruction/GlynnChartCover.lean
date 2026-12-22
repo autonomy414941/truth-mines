@@ -10,9 +10,6 @@ stored with its first quotient coordinate as the least significant digit.
 
 namespace TruthMines.FanSubfieldObstruction.GlynnChartCover
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
 def origin (p : Fin 3) (a : Fin 729) : Nat :=
   1 + 9 * (a.val % 9^p.val) + 9^(p.val+2) * (a.val / 9^p.val)
 
@@ -26,51 +23,61 @@ def numDirections (p : Fin 3) : Nat := 9^(3-p.val)
 
 private def digit (x : F9) : Fin 9 := Fin.ofNat 9 (x.re.val + 3*x.im.val)
 
-private theorem digit_spec : ∀ x, fin9ToF9 (digit x) = x := by decide +kernel
+private theorem digit_spec : ∀ x, fin9ToF9 (digit x) = x := by decide
 
 private def pack (x y z : Fin 9) : Fin 729 := Fin.ofNat 729 (x.val + 9*y.val + 81*z.val)
 
-private theorem unpack_o_0 : ∀ (x y z : Fin 9) (i : Fin 10),
-    height (origin 0 (pack x y z)) i =
-      (![0,0,0,0,0,1,0,fin9ToF9 x,fin9ToF9 y,fin9ToF9 z] : Fin 10 → F9) i := by decide +kernel
-private theorem unpack_o_1 : ∀ (x y z : Fin 9) (i : Fin 10),
-    height (origin 1 (pack x y z)) i =
-      (![0,0,0,0,0,1,fin9ToF9 x,0,fin9ToF9 y,fin9ToF9 z] : Fin 10 → F9) i := by decide +kernel
-private theorem unpack_o_2 : ∀ (x y z : Fin 9) (i : Fin 10),
-    height (origin 2 (pack x y z)) i =
-      (![0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y,0,fin9ToF9 z] : Fin 10 → F9) i := by decide +kernel
+private theorem unpack_o_at : ∀ (p : Fin 3) (x y z : Fin 9) (i : Fin 10),
+    height (origin p (pack x y z)) i = (![
+      ![0,0,0,0,0,1,0,fin9ToF9 x,fin9ToF9 y,fin9ToF9 z],
+      ![0,0,0,0,0,1,fin9ToF9 x,0,fin9ToF9 y,fin9ToF9 z],
+      ![0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y,0,fin9ToF9 z]] p : Fin 10 → F9) i := by
+  intro p x y z i
+  have hlt : x.val + 9 * y.val + 81 * z.val < 729 := by omega
+  fin_cases p <;> fin_cases i <;>
+    first
+    | rfl
+    | (dsimp [height, origin, pack]
+       try rw [show (0 : F9) = fin9ToF9 0 from rfl]
+       try rw [show (1 : F9) = fin9ToF9 1 from rfl]
+       apply congrArg fin9ToF9
+       ext
+       dsimp [Fin.ofNat]
+       rw [Nat.mod_eq_of_lt hlt]
+       omega)
 
 private theorem unpack_o (p : Fin 3) (x y z : Fin 9) :
     height (origin p (pack x y z)) = ![
       ![0,0,0,0,0,1,0,fin9ToF9 x,fin9ToF9 y,fin9ToF9 z],
       ![0,0,0,0,0,1,fin9ToF9 x,0,fin9ToF9 y,fin9ToF9 z],
-      ![0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y,0,fin9ToF9 z]] p := by
-  funext i
-  fin_cases p
-  · exact unpack_o_0 x y z i
-  · exact unpack_o_1 x y z i
-  · exact unpack_o_2 x y z i
+      ![0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y,0,fin9ToF9 z]] p :=
+  funext (unpack_o_at p x y z)
 
-private theorem unpack_d_0 : ∀ (x y z : Fin 9) (i : Fin 10),
-    height (direction 0 (pack x y z)) i =
-      (![0,0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y,fin9ToF9 z] : Fin 10 → F9) i := by decide +kernel
-private theorem unpack_d_1 : ∀ (x y z : Fin 9) (i : Fin 10),
-    height (direction 1 (pack x y z)) i =
-      (![0,0,0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y] : Fin 10 → F9) i := by decide +kernel
-private theorem unpack_d_2 : ∀ (x y z : Fin 9) (i : Fin 10),
-    height (direction 2 (pack x y z)) i =
-      (![0,0,0,0,0,0,0,0,1,fin9ToF9 x] : Fin 10 → F9) i := by decide +kernel
+private theorem unpack_d_at : ∀ (p : Fin 3) (x y z : Fin 9) (i : Fin 10),
+    height (direction p (pack x y z)) i = (![
+      ![0,0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y,fin9ToF9 z],
+      ![0,0,0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y],
+      ![0,0,0,0,0,0,0,0,1,fin9ToF9 x]] p : Fin 10 → F9) i := by
+  intro p x y z i
+  have hlt : x.val + 9 * y.val + 81 * z.val < 729 := by omega
+  fin_cases p <;> fin_cases i <;>
+    first
+    | rfl
+    | (dsimp [height, direction, pack]
+       try rw [show (0 : F9) = fin9ToF9 0 from rfl]
+       try rw [show (1 : F9) = fin9ToF9 1 from rfl]
+       apply congrArg fin9ToF9
+       ext
+       dsimp [Fin.ofNat]
+       rw [Nat.mod_eq_of_lt hlt]
+       omega)
 
 private theorem unpack_d (p : Fin 3) (x y z : Fin 9) :
     height (direction p (pack x y z)) = ![
       ![0,0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y,fin9ToF9 z],
       ![0,0,0,0,0,0,0,1,fin9ToF9 x,fin9ToF9 y],
-      ![0,0,0,0,0,0,0,0,1,fin9ToF9 x]] p := by
-  funext i
-  fin_cases p
-  · exact unpack_d_0 x y z i
-  · exact unpack_d_1 x y z i
-  · exact unpack_d_2 x y z i
+      ![0,0,0,0,0,0,0,0,1,fin9ToF9 x]] p :=
+  funext (unpack_d_at p x y z)
 
 /-- Every normalized line has a canonical second pivot and two indices in
 its reduced chart. The direction bound removes the unused leading digits. -/

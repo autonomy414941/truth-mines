@@ -18,11 +18,9 @@ namespace NrcSplitInputs
 
 open Finset Matrix GlynnPacked GlynnBoundary GlynnSplitWords GlynnOrbitTable
 open NrcSecant TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
 
 def cached (table : Nat → Nat × Nat) {n : Nat} (i : Fin n) : Row 77 :=
   unpackRow (compact table i.val)
@@ -39,6 +37,20 @@ theorem NrcHeightCheck.read {n : Nat} {a : Nat → Nat × Nat} (h : NrcHeightChe
     (s : Fin 210) (r : Fin 77) :
     GlynnPacked.read (cached a s) r = nrcMixed (decode n) s r := by
   rw [h.mixed_eq, read_nrcChartMixed (decode n) (decode_frame_zero n)]
+
+theorem NrcHeightCheck.of_check {n : Nat} {a : Nat → Nat × Nat}
+    (hm : GlynnSplitInputs.checkMixedBlocks n nrcPencilBasisWord a 27 = true)
+    (hw : GlynnSplitInputs.checkWideBlocks a 27 = true) :
+    NrcHeightCheck n a where
+  mixed_eq := fun s =>
+    GlynnSplitInputs.mixed_eq_of_checkMixedBlocks n nrcPencilBasisWord
+      nrcPencilBasisWord_shift a hm
+      (fun j => decode n (tailLabel j))
+      (fun j => by
+        simp only [decode, tailLabel, digit, show ¬ 5 + j.val < 5 by omega, ↓reduceIte,
+          Nat.add_sub_cancel_left, fin9ToF9_eq_f9OfNat]
+        rfl) s
+  wide_eq := GlynnSplitInputs.wide_eq_of_checkWideBlocks a hw
 
 /-- Column `m` (`r ↦ U_{r, m}`) of the packed `77 × 77` left-inverse `U` of `Q`. -/
 def invCol (undo : Nat → Nat) (m : Fin 77) (r : Fin 77) : F9 :=
@@ -91,7 +103,21 @@ private theorem sb_inner : ∀ i : Fin 7,
 private theorem sb_site_inj : Function.Injective sbSite := by decide
 private theorem sb_row_eq : ∀ (i : Fin 7) (j : Fin 6),
     insert (sbSite (i.succAbove j)) (insert (sbSite i) sbTriple) = (row (sbIdx i j)).val := by
-  decide +kernel
+  have hmask : ∀ (i : Fin 7) (j : Fin 6),
+      GlynnIncidenceData.rowMask (sbIdx i j).val =
+        ((1 <<< (sbSite (i.succAbove j)).val) ||| (1 <<< (sbSite i).val) ||| 14) := by
+    decide
+  have h14 : ∀ x : Fin 11, (14 : Nat).testBit x.val = true ↔ x = 1 ∨ x = 2 ∨ x = 3 := by
+    decide
+  have hbit : ∀ (a : Fin 11) (x : Fin 11), ((1 <<< a.val).testBit x.val = true) ↔ x = a := by
+    intro a x
+    rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
+    simp [Fin.ext_iff, eq_comm]
+  intro i j
+  ext x
+  simp only [mem_row_iff, hmask i j, mem_insert, sbTriple, mem_singleton,
+    Nat.testBit_or, Bool.or_eq_true, hbit, h14]
+  tauto
 
 private theorem sb_link_sum {K : Type*} [Field K] (g : Finset (Fin 11) → K) :
     outsideBoundary 0 (outsideBoundary 0 g) sbTriple =
@@ -782,6 +808,676 @@ theorem nrc_apolar_rep_rigidity (line : NormalChartLine) (q : Fin 3 → F9)
     rw [hlin, hoi, hdi]
     ring
   exact (rational_apolar_height_rigidity φ (line.eval φ t) ha q hq hap).1
+
+/-! ### Pure-`Nat` checkers for block-Bezout, syzygy, and second-boundary certificates -/
+
+private def fastEntry (w j : Nat) : Nat :=
+  (w / GlynnSplitWords.pow2Fast (4 * j)) &&& 15
+
+private theorem fastEntry_eq (w j : Nat) (hj : j < 77) :
+    fastEntry w j = GlynnFast.entry w j := by
+  unfold fastEntry GlynnFast.entry
+  rw [GlynnSplitWords.pow2Fast_eq (4 * j) (by omega), ← Nat.shiftRight_eq_div_pow,
+    show (15 : Nat) = 2 ^ 4 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
+
+private def fastTestBit (w k : Nat) : Bool :=
+  ((w / GlynnSplitWords.pow2Fast k) &&& 1) != 0
+
+private theorem fastTestBit_eq (w k : Nat) (hk : k < 16384) :
+    fastTestBit w k = w.testBit k := by
+  unfold fastTestBit Nat.testBit
+  rw [GlynnSplitWords.pow2Fast_eq k hk, ← Nat.shiftRight_eq_div_pow, Nat.and_comm]
+
+private def m210 : Nat := GlynnSplitWords.pow2Fast 210 - 1
+
+private theorem m210_eq : m210 = (1 <<< 210) - 1 := by
+  unfold m210
+  rw [GlynnSplitWords.pow2Fast_eq 210 (by omega), Nat.shiftLeft_eq, Nat.one_mul]
+
+def readCode77 (w r : Nat) : Nat :=
+  let re := if fastTestBit w r then 1 else if fastTestBit w (77 + r) then 2 else 0
+  let im := if fastTestBit w (154 + r) then 1 else if fastTestBit w (231 + r) then 2 else 0
+  re + 3 * im
+
+private theorem read_unpackRow_eq_f9OfNat (w : Nat) (r : Fin 77) :
+    GlynnPacked.read (unpackRow w) r = f9OfNat (readCode77 w r.val) := by
+  unfold GlynnPacked.read GlynnPacked.trit unpackRow readCode77 f9OfNat
+  have hr := r.isLt
+  rw [fastTestBit_eq w r.val (by omega), fastTestBit_eq w (77 + r.val) (by omega),
+    fastTestBit_eq w (154 + r.val) (by omega), fastTestBit_eq w (231 + r.val) (by omega)]
+  simp only [BitVec.getLsbD, BitVec.toNat_ofNat, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight,
+    hr, decide_true, Bool.true_and]
+  cases w.testBit r.val <;> cases w.testBit (77 + r.val) <;>
+    cases w.testBit (154 + r.val) <;> cases w.testBit (231 + r.val) <;> decide
+
+private def f9SumRangeAux (f : Nat → Nat) : Nat → Nat → Nat → Nat
+  | 0, lo, len => if len == 0 then 0 else f lo % 9
+  | fuel + 1, lo, len =>
+    if len == 0 then 0
+    else if len == 1 then f lo % 9
+    else
+      let h := len / 2
+      f9Add (f9SumRangeAux f fuel lo h) (f9SumRangeAux f fuel (lo + h) (len - h))
+
+private theorem f9OfNat_f9SumRangeAux (f : Nat → Nat) :
+    ∀ fuel lo len, len ≤ 2 ^ fuel →
+      f9OfNat (f9SumRangeAux f fuel lo len) = ∑ j ∈ Finset.Ico lo (lo + len), f9OfNat (f j) := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro lo len hlen
+    unfold f9SumRangeAux
+    by_cases h0 : len = 0
+    · subst h0; simp [f9OfNat_zero]
+    · have h1 : len = 1 := by omega
+      subst h1
+      have hne0 : ((1 : Nat) == 0) = false := rfl
+      simp only [hne0, Bool.false_eq_true, ↓reduceIte, Nat.Ico_succ_singleton, Finset.sum_singleton]
+      exact f9OfNat_mod _
+  | succ fuel ih =>
+    intro lo len hlen
+    unfold f9SumRangeAux
+    by_cases h0 : len = 0
+    · subst h0; simp [f9OfNat_zero]
+    · by_cases h1 : len = 1
+      · subst h1
+        have hne0 : ((1 : Nat) == 0) = false := rfl
+        have heq1 : ((1 : Nat) == 1) = true := rfl
+        simp only [hne0, heq1, Bool.false_eq_true, ↓reduceIte, Nat.Ico_succ_singleton, Finset.sum_singleton]
+        exact f9OfNat_mod _
+      · have hne0 : (len == 0) = false := beq_false_of_ne h0
+        have hne1 : (len == 1) = false := beq_false_of_ne h1
+        simp only [hne0, hne1, Bool.false_eq_true, ↓reduceIte, ← f9OfNat_add]
+        have hpow : 2 ^ (fuel + 1) = 2 * 2 ^ fuel := by ring
+        rw [ih lo (len / 2) (by omega), ih (lo + len / 2) (len - len / 2) (by omega),
+          show lo + len / 2 + (len - len / 2) = lo + len by omega]
+        exact Finset.sum_Ico_consecutive _ (by omega) (by omega)
+
+private theorem f9OfNat_sumRange_fin {n : Nat} (hn : n ≤ 2 ^ 7) (g : Fin n → F9) (f : Nat → Nat)
+    (h : ∀ i : Fin n, g i = f9OfNat (f i.val)) :
+    (∑ i : Fin n, g i) = f9OfNat (f9SumRangeAux f 7 0 n) := by
+  rw [f9OfNat_f9SumRangeAux f 7 0 n hn, Nat.zero_add, Nat.Ico_zero_eq_range,
+    ← Fin.sum_univ_eq_sum_range]
+  exact Finset.sum_congr rfl fun i _ => h i
+
+def bezoutDotCode (bezP : Nat → Nat × Nat) (undo : Nat → Nat) (rowIdx v : Nat) : Nat :=
+  let w := compact bezP rowIdx
+  f9SumRangeAux (fun r => f9Mul (readCode77 w r) (fastEntry (undo r) (73 + v))) 7 0 77
+
+private theorem bezoutDot_eq_f9OfNat (bezP : Nat → Nat × Nat) (undo : Nat → Nat)
+    (rowIdx : Fin 32) (v : Fin 4) :
+    bezoutDot bezP undo rowIdx v = f9OfNat (bezoutDotCode bezP undo rowIdx.val v.val) := by
+  unfold bezoutDot bezoutDotCode
+  refine f9OfNat_sumRange_fin (by omega) _ _ fun r => ?_
+  have hv := v.isLt
+  rw [cached, read_unpackRow_eq_f9OfNat, fastEntry_eq (undo r.val) (73 + v.val) (by omega)]
+  change f9OfNat _ * f9OfNat _ = _
+  exact f9OfNat_mul _ _
+
+def bezoutPolyCode (bezP : Nat → Nat × Nat) (undo : Nat → Nat) (α v deg : Nat) : Nat :=
+  match deg with
+  | 0 => bezoutDotCode bezP undo α v
+  | 1 => f9Add (bezoutDotCode bezP undo (16 + α) v) (bezoutDotCode bezP undo (4 + α) v)
+  | 2 => f9Add (bezoutDotCode bezP undo (20 + α) v) (bezoutDotCode bezP undo (8 + α) v)
+  | 3 => f9Add (bezoutDotCode bezP undo (24 + α) v) (bezoutDotCode bezP undo (12 + α) v)
+  | _ => bezoutDotCode bezP undo (28 + α) v
+
+private theorem bezoutPolyEntry_eq_f9OfNat (bezP : Nat → Nat × Nat) (undo : Nat → Nat)
+    (α v : Fin 4) (deg : Fin 5) :
+    bezoutPolyEntry bezP undo α v deg =
+      f9OfNat (bezoutPolyCode bezP undo α.val v.val deg.val) := by
+  fin_cases deg <;>
+    simp only [bezoutPolyEntry, bezoutPolyCode, bezoutDot_eq_f9OfNat, f9OfNat_add]
+
+def checkBezDiag (bezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
+    (g0 g1 g2 g3 g4 : Nat) : Bool :=
+  allBelow (fun α => if 73 + α < k then true else
+    allBelow (fun v => if 73 + v < k then true else
+      allBelow (fun deg =>
+        let expect := if α == v then
+          (match deg with | 0 => g0 | 1 => g1 | 2 => g2 | 3 => g3 | _ => g4)
+          else 0
+        bezoutPolyCode bezP undo α v deg == expect) 5) 4) 4
+
+theorem bez_diag_of_check (bezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
+    (g : Fin 5 → F9)
+    (hchk : checkBezDiag bezP undo k
+      (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2)) (f9ToNat (g 3)) (f9ToNat (g 4)) = true) :
+    ∀ (α v : Fin 4) (deg : Fin 5), k ≤ 73 + α.val → k ≤ 73 + v.val →
+      bezoutPolyEntry bezP undo α v deg = if α = v then g deg else 0 := by
+  intro α v deg hα hv
+  have h1 := allBelow_spec hchk α.isLt
+  rw [ite_eq_right (by omega : ¬ 73 + α.val < k)] at h1
+  have h2 := allBelow_spec h1 v.isLt
+  rw [ite_eq_right (by omega : ¬ 73 + v.val < k)] at h2
+  have h3B := allBelow_spec h2 deg.isLt
+  have h3 := beq_iff_eq.mp h3B
+  rw [bezoutPolyEntry_eq_f9OfNat, h3]
+  by_cases hav : α = v
+  · subst hav
+    simp only [beq_self_eq_true, ↓reduceIte]
+    fin_cases deg <;> simp [f9OfNat_toNat]
+  · have hne : (α.val == v.val) = false := beq_false_of_ne (fun h => hav (Fin.ext h))
+    simp [hav, hne, f9OfNat_zero]
+
+def augBezoutPolyCode (augBezP : Nat → Nat × Nat) (undo : Nat → Nat) (α v deg : Nat) : Nat :=
+  match deg with
+  | 0 => bezoutDotCode augBezP undo α v
+  | 1 => f9Add (bezoutDotCode augBezP undo (8 + α) v) (bezoutDotCode augBezP undo (4 + α) v)
+  | 2 => bezoutDotCode augBezP undo (12 + α) v
+  | _ => 0
+
+private theorem augBezoutDot_eq_f9OfNat (augBezP : Nat → Nat × Nat) (undo : Nat → Nat)
+    (rowIdx : Fin 16) (v : Fin 4) :
+    augBezoutDot augBezP undo rowIdx v = f9OfNat (bezoutDotCode augBezP undo rowIdx.val v.val) := by
+  unfold augBezoutDot bezoutDotCode
+  refine f9OfNat_sumRange_fin (by omega) _ _ fun r => ?_
+  have hv := v.isLt
+  rw [cached, read_unpackRow_eq_f9OfNat, fastEntry_eq (undo r.val) (73 + v.val) (by omega)]
+  change f9OfNat _ * f9OfNat _ = _
+  exact f9OfNat_mul _ _
+
+private theorem augBezoutPolyEntry_eq_f9OfNat (augBezP : Nat → Nat × Nat) (undo : Nat → Nat)
+    (α v : Fin 4) (deg : Fin 5) :
+    augBezoutPolyEntry augBezP undo α v deg =
+      f9OfNat (augBezoutPolyCode augBezP undo α.val v.val deg.val) := by
+  fin_cases deg <;>
+    simp only [augBezoutPolyEntry, augBezoutPolyCode, augBezoutDot_eq_f9OfNat,
+      f9OfNat_add, f9OfNat_zero]
+
+def checkAugDiag (augBezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
+    (g0 g1 g2 g3 g4 : Nat) : Bool :=
+  allBelow (fun α => if 73 + α < k then true else
+    allBelow (fun v => if 73 + v < k then true else
+      allBelow (fun deg =>
+        let expect := if α == v then
+          (match deg with | 0 => g0 | 1 => g1 | 2 => g2 | 3 => g3 | _ => g4)
+          else 0
+        augBezoutPolyCode augBezP undo α v deg == expect) 5) 3) 3
+
+theorem aug_diag_of_check (augBezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
+    (g : Fin 5 → F9)
+    (hchk : checkAugDiag augBezP undo k
+      (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2)) (f9ToNat (g 3)) (f9ToNat (g 4)) = true) :
+    ∀ (α v : Fin 4) (deg : Fin 5),
+      k ≤ 73 + α.val → α.val < 3 → k ≤ 73 + v.val → v.val < 3 →
+        augBezoutPolyEntry augBezP undo α v deg = if α = v then g deg else 0 := by
+  intro α v deg hα hα3 hv hv3
+  have h1 := allBelow_spec hchk hα3
+  rw [ite_eq_right (by omega : ¬ 73 + α.val < k)] at h1
+  have h2 := allBelow_spec h1 hv3
+  rw [ite_eq_right (by omega : ¬ 73 + v.val < k)] at h2
+  have h3B := allBelow_spec h2 deg.isLt
+  have h3 := beq_iff_eq.mp h3B
+  rw [augBezoutPolyEntry_eq_f9OfNat, h3]
+  by_cases hav : α = v
+  · subst hav
+    simp only [beq_self_eq_true, ↓reduceIte]
+    fin_cases deg <;> simp [f9OfNat_toNat]
+  · have hne : (α.val == v.val) = false := beq_false_of_ne (fun h => hav (Fin.ext h))
+    simp [hav, hne, f9OfNat_zero]
+
+def nrcMulVecCode (u : Nat) (undo : Nat → Nat) (m : Nat) : GlynnPacked.NatRow :=
+  GlynnPacked.productWRange m210
+    (fun j => (u / 9 ^ j) % 9)
+    (fun j =>
+      GlynnPacked.productWRange m210
+        (fun r => fastEntry (undo r) m)
+        (fun r =>
+          let w := nrcPencilTransposeWord j r
+          (w, w / GlynnSplitWords.pow2Fast 210, w / GlynnSplitWords.pow2Fast 420,
+            w / GlynnSplitWords.pow2Fast 630)) 0 77) 0 5
+
+private theorem nrcMulVecCode_eq (u : Nat) (undo : Nat → Nat) (m : Fin 77) :
+    GlynnPacked.ofNatRow 210 (nrcMulVecCode u undo m.val) =
+      nrcMulVecPacked (decode u) (invCol undo m) := by
+  dsimp only [nrcMulVecCode, nrcMulVecPacked]
+  rw [m210_eq]
+  refine GlynnPacked.ofNatRow_productWRange (by omega) _ _ (fun j => ?_) _ _ (fun j => ?_)
+  · simp only [decode, tailLabel, digit, show ¬ 5 + j.val < 5 by omega, ↓reduceIte,
+      Nat.add_sub_cancel_left, fin9ToF9_eq_f9OfNat, Fin.val_ofNat]
+  · refine (GlynnPacked.ofNatRow_productWRange (by omega) _ _ (fun r => by
+        rw [fastEntry_eq (undo r.val) m.val m.isLt]; rfl) _ _ (fun r => ?_)).symm
+    simp only [nrcPencilTranspose, nrcUnpackRow210, GlynnPacked.ofNatRow,
+      GlynnSplitWords.pow2Fast_eq 210 (by omega),
+      GlynnSplitWords.pow2Fast_eq 420 (by omega),
+      GlynnSplitWords.pow2Fast_eq 630 (by omega),
+      Nat.shiftRight_eq_div_pow]
+
+def checkSyzConst (u v : Nat) (undo : Nat → Nat) (quadCon : Nat) : Bool :=
+  let lhs := nrcMulVecCode u undo 76
+  let rv := nrcMulVecCode v undo 75
+  GlynnPacked.eqRowW m210 lhs (GlynnPacked.scaleW m210 quadCon rv)
+
+theorem syz_const_of_check (u v : Nat) (undo : Nat → Nat) (quadCon : F9)
+    (hchk : checkSyzConst u v undo (f9ToNat quadCon) = true) :
+    nrcMulVecPacked (decode u) (invCol undo 76) =
+      GlynnPacked.scale quadCon (nrcMulVecPacked (decode v) (invCol undo 75)) := by
+  dsimp only [checkSyzConst] at hchk
+  rw [m210_eq] at hchk
+  rw [← nrcMulVecCode_eq u undo 76, ← nrcMulVecCode_eq v undo 75, ← f9OfNat_toNat quadCon,
+    ← GlynnPacked.ofNatRow_scaleW]
+  exact GlynnPacked.ofNatRow_eq_of_eqRowW _ _ hchk
+
+def checkSyzLin (u v : Nat) (undo : Nat → Nat) (quadLin : Nat) : Bool :=
+  let lu := nrcMulVecCode u undo 75
+  let lv := nrcMulVecCode v undo 76
+  let rv := nrcMulVecCode v undo 75
+  GlynnPacked.eqRowW m210 (GlynnPacked.addRowW m210 lu lv) (GlynnPacked.scaleW m210 quadLin rv)
+
+theorem syz_lin_of_check (u v : Nat) (undo : Nat → Nat) (quadLin : F9)
+    (hchk : checkSyzLin u v undo (f9ToNat quadLin) = true) :
+    GlynnPacked.add (nrcMulVecPacked (decode u) (invCol undo 75))
+        (nrcMulVecPacked (decode v) (invCol undo 76)) =
+      GlynnPacked.scale quadLin (nrcMulVecPacked (decode v) (invCol undo 75)) := by
+  dsimp only [checkSyzLin] at hchk
+  rw [m210_eq] at hchk
+  rw [← nrcMulVecCode_eq u undo 75, ← nrcMulVecCode_eq v undo 76, ← nrcMulVecCode_eq v undo 75,
+    ← GlynnPacked.ofNatRow_addRowW, ← f9OfNat_toNat quadLin, ← GlynnPacked.ofNatRow_scaleW]
+  exact GlynnPacked.ofNatRow_eq_of_eqRowW _ _ hchk
+
+def decodeCode (n p : Nat) : Nat :=
+  if p < 5 then 0 else (n / 9 ^ (p - 5)) % 9
+
+private theorem decode_eq_f9OfNat (n : Nat) (p : Fin 10) :
+    decode n p = f9OfNat (decodeCode n p.val) := by
+  unfold decode decodeCode
+  by_cases hp : p.val < 5
+  · simp [hp, f9OfNat_zero]
+  · simp [hp, digit, fin9ToF9_eq_f9OfNat]
+
+def lineResidualCode (n d p : Nat) : Nat :=
+  f9Sub (decodeCode n p)
+    (f9SumAux (fun i =>
+      f9Mul (weightsCode d p i) (decodeCode n (GlynnMinorData.label (5 * d + i) % 10))) 5)
+
+private theorem lineResidual_decode_eq_f9OfNat (n : Nat) (d : Fin 252) (p : Fin 10) :
+    lineResidual (decode n) d p = f9OfNat (lineResidualCode n d.val p.val) := by
+  unfold lineResidual lineResidualCode
+  rw [decode_eq_f9OfNat n p]
+  have hsum : (∑ i : Fin 5, weights d p i * decode n (label d i)) =
+      f9OfNat (f9SumAux (fun i =>
+        f9Mul (weightsCode d.val p.val i) (decodeCode n (GlynnMinorData.label (5 * d.val + i) % 10))) 5) := by
+    refine f9OfNat_sum_fin _ _ fun i => ?_
+    rw [weights_eq_f9OfNat, decode_eq_f9OfNat, f9OfNat_mul]
+    rfl
+  rw [hsum, f9OfNat_sub]
+
+def basisSyzygyCode (undo : Nat → Nat) (m col : Nat) : Nat :=
+  let r1 := GlynnPackedBasisData.rowOne m
+  let r2 := GlynnPackedBasisData.rowTwo m
+  f9SumRangeAux (fun r =>
+    let b := if fastTestBit r1 r then 1 else if fastTestBit r2 r then 2 else 0
+    f9Mul b (fastEntry (undo r) col)) 7 0 77
+
+private theorem basisSyzygy_eq_f9OfNat (undo : Nat → Nat) (m : Fin 21) (col : Fin 77) :
+    (∑ r : Fin 77, basisEntry ⟨m.val, by omega⟩ r * invCol undo col r) =
+      f9OfNat (basisSyzygyCode undo m.val col.val) := by
+  unfold basisSyzygyCode
+  refine f9OfNat_sumRange_fin (by omega) _ _ fun r => ?_
+  have hr := r.isLt
+  have hb : basisEntry ⟨m.val, by omega⟩ r =
+      f9OfNat (if fastTestBit (GlynnPackedBasisData.rowOne m.val) r.val then 1
+        else if fastTestBit (GlynnPackedBasisData.rowTwo m.val) r.val then 2 else 0) := by
+    rw [fastTestBit_eq _ r.val (by omega), fastTestBit_eq _ r.val (by omega),
+      ← read_basis ⟨m.val, by omega⟩ r]
+    unfold GlynnPacked.read GlynnPacked.trit packedBasis f9OfNat
+    simp only [BitVec.getLsbD, BitVec.toNat_ofNat, Nat.testBit_mod_two_pow,
+      hr, decide_true, Bool.true_and]
+    have hz : (BitVec.toNat (0 : BitVec 77)).testBit r.val = false := by simp
+    simp only [hz]
+    cases (GlynnPackedBasisData.rowOne m.val).testBit r.val <;>
+      cases (GlynnPackedBasisData.rowTwo m.val).testBit r.val <;> decide
+  rw [hb, fastEntry_eq (undo r.val) col.val col.isLt]
+  change f9OfNat _ * f9OfNat _ = _
+  exact f9OfNat_mul _ _
+
+private theorem f9Add_lt_nine (a b : Nat) : f9Add a b < 9 := by unfold f9Add; omega
+private theorem f9Mul_lt_nine (a b : Nat) : f9Mul a b < 9 := by unfold f9Mul; dsimp only; omega
+
+private theorem quadSB_pack_digits {t0 t1 t2 t3 : Nat}
+    (h0 : t0 < 9) (h1 : t1 < 9) (h2 : t2 < 9) (h3 : t3 < 9) :
+    let p := t0 + 9 * (t1 + 9 * (t2 + 9 * t3))
+    p % 9 = t0 ∧ (p / 9) % 9 = t1 ∧ (p / 81) % 9 = t2 ∧ (p / 729) % 9 = t3 := by
+  dsimp only; omega
+
+private def quadSBLeaf (u v : Nat) (undo : Nat → Nat) (pairLabel m : Nat) : Nat :=
+  let sc := basisSyzygyCode undo m 76
+  let sl := basisSyzygyCode undo m 75
+  let fo := lineResidualCode u m 3
+  let fd := lineResidualCode v m 3
+  let so := lineResidualCode u m pairLabel
+  let sd := lineResidualCode v m pairLabel
+  let qc := f9Mul fo so
+  let ql := f9Add (f9Mul fo sd) (f9Mul fd so)
+  let qs := f9Mul fd sd
+  let t0 := f9Mul sc qc
+  let t1 := f9Add (f9Mul sc ql) (f9Mul sl qc)
+  let t2 := f9Add (f9Mul sc qs) (f9Mul sl ql)
+  let t3 := f9Mul sl qs
+  t0 + 9 * (t1 + 9 * (t2 + 9 * t3))
+
+private theorem quadSBLeaf_digits (u v : Nat) (undo : Nat → Nat) (pairLabel m : Nat) :
+    let sc := basisSyzygyCode undo m 76
+    let sl := basisSyzygyCode undo m 75
+    let fo := lineResidualCode u m 3
+    let fd := lineResidualCode v m 3
+    let so := lineResidualCode u m pairLabel
+    let sd := lineResidualCode v m pairLabel
+    let qc := f9Mul fo so
+    let ql := f9Add (f9Mul fo sd) (f9Mul fd so)
+    let qs := f9Mul fd sd
+    let p := quadSBLeaf u v undo pairLabel m
+    p % 9 = f9Mul sc qc ∧
+    (p / 9) % 9 = f9Add (f9Mul sc ql) (f9Mul sl qc) ∧
+    (p / 81) % 9 = f9Add (f9Mul sc qs) (f9Mul sl ql) ∧
+    (p / 729) % 9 = f9Mul sl qs :=
+  quadSB_pack_digits (f9Mul_lt_nine _ _) (f9Add_lt_nine _ _) (f9Add_lt_nine _ _) (f9Mul_lt_nine _ _)
+
+private def quadSBAdd (a b : Nat) : Nat :=
+  let c0 := f9Add (a % 9) (b % 9)
+  let c1 := f9Add ((a / 9) % 9) ((b / 9) % 9)
+  let c2 := f9Add ((a / 81) % 9) ((b / 81) % 9)
+  let c3 := f9Add ((a / 729) % 9) ((b / 729) % 9)
+  c0 + 9 * (c1 + 9 * (c2 + 9 * c3))
+
+private theorem quadSBAdd_digits (a b : Nat) :
+    let p := quadSBAdd a b
+    p % 9 = f9Add (a % 9) (b % 9) ∧
+    (p / 9) % 9 = f9Add ((a / 9) % 9) ((b / 9) % 9) ∧
+    (p / 81) % 9 = f9Add ((a / 81) % 9) ((b / 81) % 9) ∧
+    (p / 729) % 9 = f9Add ((a / 729) % 9) ((b / 729) % 9) :=
+  quadSB_pack_digits (f9Add_lt_nine _ _) (f9Add_lt_nine _ _) (f9Add_lt_nine _ _) (f9Add_lt_nine _ _)
+
+private def quadSBRangeAux (u v : Nat) (undo : Nat → Nat) (pairLabel : Nat) :
+    Nat → Nat → Nat → Nat
+  | 0, lo, len => if len == 0 then 0 else quadSBLeaf u v undo pairLabel lo
+  | fuel + 1, lo, len =>
+    if len == 0 then 0
+    else if len == 1 then quadSBLeaf u v undo pairLabel lo
+    else
+      let h := len / 2
+      quadSBAdd
+        (quadSBRangeAux u v undo pairLabel fuel lo h)
+        (quadSBRangeAux u v undo pairLabel fuel (lo + h) (len - h))
+
+private theorem quadSBRangeAux_spec (u v : Nat) (undo : Nat → Nat) (pairLabel : Nat)
+    (g0 g1 g2 g3 : Nat → F9)
+    (hleaf : ∀ m, m < 21 →
+      let p := quadSBLeaf u v undo pairLabel m
+      f9OfNat (p % 9) = g0 m ∧
+      f9OfNat ((p / 9) % 9) = g1 m ∧
+      f9OfNat ((p / 81) % 9) = g2 m ∧
+      f9OfNat ((p / 729) % 9) = g3 m) :
+    ∀ fuel lo len, len ≤ 2 ^ fuel → lo + len ≤ 21 →
+      let p := quadSBRangeAux u v undo pairLabel fuel lo len
+      f9OfNat (p % 9) = ∑ j ∈ Finset.Ico lo (lo + len), g0 j ∧
+      f9OfNat ((p / 9) % 9) = ∑ j ∈ Finset.Ico lo (lo + len), g1 j ∧
+      f9OfNat ((p / 81) % 9) = ∑ j ∈ Finset.Ico lo (lo + len), g2 j ∧
+      f9OfNat ((p / 729) % 9) = ∑ j ∈ Finset.Ico lo (lo + len), g3 j := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro lo len hlen hbound
+    unfold quadSBRangeAux
+    by_cases h0 : len = 0
+    · subst h0; simp [f9OfNat_zero]
+    · have h1 : len = 1 := by omega
+      subst h1
+      have hne0 : ((1 : Nat) == 0) = false := rfl
+      simp only [hne0, Bool.false_eq_true, ↓reduceIte, Nat.Ico_succ_singleton, Finset.sum_singleton]
+      exact hleaf lo (by omega)
+  | succ fuel ih =>
+    intro lo len hlen hbound
+    unfold quadSBRangeAux
+    by_cases h0 : len = 0
+    · subst h0; simp [f9OfNat_zero]
+    · by_cases h1 : len = 1
+      · subst h1
+        have hne0 : ((1 : Nat) == 0) = false := rfl
+        have heq1 : ((1 : Nat) == 1) = true := rfl
+        simp only [hne0, heq1, Bool.false_eq_true, ↓reduceIte, Nat.Ico_succ_singleton, Finset.sum_singleton]
+        exact hleaf lo (by omega)
+      · have hne0 : (len == 0) = false := beq_false_of_ne h0
+        have hne1 : (len == 1) = false := beq_false_of_ne h1
+        simp only [hne0, hne1, Bool.false_eq_true, ↓reduceIte]
+        have hpow : 2 ^ (fuel + 1) = 2 * 2 ^ fuel := by ring
+        obtain ⟨a0, a1, a2, a3⟩ := ih lo (len / 2) (by omega) (by omega)
+        obtain ⟨b0, b1, b2, b3⟩ := ih (lo + len / 2) (len - len / 2) (by omega) (by omega)
+        obtain ⟨d0, d1, d2, d3⟩ := quadSBAdd_digits
+          (quadSBRangeAux u v undo pairLabel fuel lo (len / 2))
+          (quadSBRangeAux u v undo pairLabel fuel (lo + len / 2) (len - len / 2))
+        rw [d0, d1, d2, d3, ← f9OfNat_add, ← f9OfNat_add, ← f9OfNat_add, ← f9OfNat_add,
+          a0, a1, a2, a3, b0, b1, b2, b3,
+          show lo + len / 2 + (len - len / 2) = lo + len by omega]
+        exact ⟨Finset.sum_Ico_consecutive _ (by omega) (by omega),
+          Finset.sum_Ico_consecutive _ (by omega) (by omega),
+          Finset.sum_Ico_consecutive _ (by omega) (by omega),
+          Finset.sum_Ico_consecutive _ (by omega) (by omega)⟩
+
+private theorem sb_sum_eq_two_mul (f : Fin 21 → F9) :
+    (∑ i : Fin 7, ∑ j : Fin 6, f (sbIdx21 i j)) = (2 : F9) * ∑ m : Fin 21, f m := by
+  have hfib : ∀ m : Fin 21,
+      (univ.filter (fun p : Fin 7 × Fin 6 => sbIdx21 p.1 p.2 = m)).card = 2 := by
+    decide
+  rw [← Fintype.sum_prod_type', mul_sum]
+  rw [← Finset.sum_fiberwise_of_maps_to (g := fun p : Fin 7 × Fin 6 => sbIdx21 p.1 p.2)
+    (t := (univ : Finset (Fin 21))) (fun _ _ => mem_univ _)]
+  refine sum_congr rfl fun m _ => ?_
+  calc
+    (∑ p ∈ univ.filter (fun p : Fin 7 × Fin 6 => sbIdx21 p.1 p.2 = m), f (sbIdx21 p.1 p.2))
+      = ∑ p ∈ univ.filter (fun p : Fin 7 × Fin 6 => sbIdx21 p.1 p.2 = m), f m :=
+        sum_congr rfl fun p hp => by rw [(mem_filter.mp hp).2]
+    _ = ((univ.filter (fun p : Fin 7 × Fin 6 => sbIdx21 p.1 p.2 = m)).card : F9) * f m := by
+        rw [sum_const, nsmul_eq_mul]
+    _ = (2 : F9) * f m := by rw [hfib m]; norm_cast
+
+def checkSecondBoundaryNz (u v : Nat) (undo : Nat → Nat) (pairLabel quadLin quadCon : Nat) : Bool :=
+  let p := quadSBRangeAux u v undo pairLabel 5 0 21
+  remModQuadNz (f9Mul 2 (p % 9)) (f9Mul 2 ((p / 9) % 9))
+    (f9Mul 2 ((p / 81) % 9)) (f9Mul 2 ((p / 729) % 9)) 0 quadLin quadCon
+
+theorem second_boundary_nz_of_check (u v : Nat) (undo : Nat → Nat)
+    (pairLabel : Fin 10) (quadLin quadCon : F9)
+    (hchk : checkSecondBoundaryNz u v undo pairLabel.val (f9ToNat quadLin) (f9ToNat quadCon) = true) :
+    remModQuad (quadSecondBoundaryPoly u v undo pairLabel) quadLin quadCon ≠ (0, 0) := by
+  let syzygyConst : Fin 21 → F9 := fun m =>
+    ∑ r : Fin 77, basisEntry ⟨m.val, by omega⟩ r * invCol undo 76 r
+  let syzygyLinear : Fin 21 → F9 := fun m =>
+    ∑ r : Fin 77, basisEntry ⟨m.val, by omega⟩ r * invCol undo 75 r
+  let firstOrigin : Fin 21 → F9 := fun m => lineResidual (decode u) ⟨m.val, by omega⟩ 3
+  let firstDir : Fin 21 → F9 := fun m => lineResidual (decode v) ⟨m.val, by omega⟩ 3
+  let secondOrigin : Fin 21 → F9 := fun m => lineResidual (decode u) ⟨m.val, by omega⟩ pairLabel
+  let secondDir : Fin 21 → F9 := fun m => lineResidual (decode v) ⟨m.val, by omega⟩ pairLabel
+  let quadConstTerm : Fin 21 → F9 := fun m => firstOrigin m * secondOrigin m
+  let quadLinTerm : Fin 21 → F9 := fun m => firstOrigin m * secondDir m + firstDir m * secondOrigin m
+  let quadSqTerm : Fin 21 → F9 := fun m => firstDir m * secondDir m
+  let g0 : Nat → F9 := fun m => if h : m < 21 then syzygyConst ⟨m, h⟩ * quadConstTerm ⟨m, h⟩ else 0
+  let g1 : Nat → F9 := fun m => if h : m < 21 then
+    syzygyConst ⟨m, h⟩ * quadLinTerm ⟨m, h⟩ + syzygyLinear ⟨m, h⟩ * quadConstTerm ⟨m, h⟩ else 0
+  let g2 : Nat → F9 := fun m => if h : m < 21 then
+    syzygyConst ⟨m, h⟩ * quadSqTerm ⟨m, h⟩ + syzygyLinear ⟨m, h⟩ * quadLinTerm ⟨m, h⟩ else 0
+  let g3 : Nat → F9 := fun m => if h : m < 21 then syzygyLinear ⟨m, h⟩ * quadSqTerm ⟨m, h⟩ else 0
+  have hleaf : ∀ m, m < 21 →
+      let p := quadSBLeaf u v undo pairLabel.val m
+      f9OfNat (p % 9) = g0 m ∧
+      f9OfNat ((p / 9) % 9) = g1 m ∧
+      f9OfNat ((p / 81) % 9) = g2 m ∧
+      f9OfNat ((p / 729) % 9) = g3 m := by
+    intro m hm
+    let fm : Fin 21 := ⟨m, hm⟩
+    have hsc : syzygyConst fm = f9OfNat (basisSyzygyCode undo m 76) := basisSyzygy_eq_f9OfNat undo fm 76
+    have hsl : syzygyLinear fm = f9OfNat (basisSyzygyCode undo m 75) := basisSyzygy_eq_f9OfNat undo fm 75
+    have hfo : firstOrigin fm = f9OfNat (lineResidualCode u m 3) :=
+      lineResidual_decode_eq_f9OfNat u ⟨m, by omega⟩ 3
+    have hfd : firstDir fm = f9OfNat (lineResidualCode v m 3) :=
+      lineResidual_decode_eq_f9OfNat v ⟨m, by omega⟩ 3
+    have hso : secondOrigin fm = f9OfNat (lineResidualCode u m pairLabel.val) :=
+      lineResidual_decode_eq_f9OfNat u ⟨m, by omega⟩ pairLabel
+    have hsd : secondDir fm = f9OfNat (lineResidualCode v m pairLabel.val) :=
+      lineResidual_decode_eq_f9OfNat v ⟨m, by omega⟩ pairLabel
+    obtain ⟨d0, d1, d2, d3⟩ := quadSBLeaf_digits u v undo pairLabel.val m
+    dsimp only [g0, g1, g2, g3, quadConstTerm, quadLinTerm, quadSqTerm]
+    rw [d0, d1, d2, d3]
+    simp only [hm, ↓reduceDIte]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [hsc, hfo, hso, f9OfNat_mul, f9OfNat_mul]
+    · rw [hsc, hsl, hfo, hfd, hso, hsd,
+        f9OfNat_mul, f9OfNat_mul, f9OfNat_add, f9OfNat_mul, f9OfNat_mul, f9OfNat_mul, f9OfNat_add]
+    · rw [hsc, hsl, hfo, hfd, hso, hsd,
+        f9OfNat_mul, f9OfNat_mul, f9OfNat_mul, f9OfNat_mul, f9OfNat_add, f9OfNat_mul, f9OfNat_add]
+    · rw [hsl, hfd, hsd, f9OfNat_mul, f9OfNat_mul]
+  obtain ⟨r0, r1, r2, r3⟩ := quadSBRangeAux_spec u v undo pairLabel.val g0 g1 g2 g3 hleaf 5 0 21 (by omega) (by omega)
+  have hsum_eq (f : Fin 21 → F9) :
+      (∑ j ∈ Finset.Ico 0 (0 + 21), if h : j < 21 then f ⟨j, h⟩ else 0) = ∑ m : Fin 21, f m := by
+    rw [Nat.zero_add, Nat.Ico_zero_eq_range, ← Fin.sum_univ_eq_sum_range]
+    exact Finset.sum_congr rfl fun m _ => by simp [m.isLt]
+  have h0 : (∑ m : Fin 21, syzygyConst m * quadConstTerm m) =
+      f9OfNat (quadSBRangeAux u v undo pairLabel.val 5 0 21 % 9) :=
+    (r0.trans (hsum_eq (fun m => syzygyConst m * quadConstTerm m))).symm
+  have h1 : (∑ m : Fin 21, (syzygyConst m * quadLinTerm m + syzygyLinear m * quadConstTerm m)) =
+      f9OfNat ((quadSBRangeAux u v undo pairLabel.val 5 0 21 / 9) % 9) :=
+    (r1.trans (hsum_eq (fun m => syzygyConst m * quadLinTerm m + syzygyLinear m * quadConstTerm m))).symm
+  have h2 : (∑ m : Fin 21, (syzygyConst m * quadSqTerm m + syzygyLinear m * quadLinTerm m)) =
+      f9OfNat ((quadSBRangeAux u v undo pairLabel.val 5 0 21 / 81) % 9) :=
+    (r2.trans (hsum_eq (fun m => syzygyConst m * quadSqTerm m + syzygyLinear m * quadLinTerm m))).symm
+  have h3 : (∑ m : Fin 21, syzygyLinear m * quadSqTerm m) =
+      f9OfNat ((quadSBRangeAux u v undo pairLabel.val 5 0 21 / 729) % 9) :=
+    (r3.trans (hsum_eq (fun m => syzygyLinear m * quadSqTerm m))).symm
+  have htwo : (2 : F9) = f9OfNat 2 := by decide
+  refine remModQuad_ne_zero_of_check (quadSecondBoundaryPoly u v undo pairLabel) _ _ _ _ 0
+    ?_ ?_ ?_ ?_ rfl quadLin quadCon hchk
+  · change (∑ i : Fin 7, ∑ j : Fin 6, syzygyConst (sbIdx21 i j) * quadConstTerm (sbIdx21 i j)) = _
+    rw [sb_sum_eq_two_mul (fun m => syzygyConst m * quadConstTerm m), h0, htwo, f9OfNat_mul]
+  · change (∑ i : Fin 7, ∑ j : Fin 6, (syzygyConst (sbIdx21 i j) * quadLinTerm (sbIdx21 i j) +
+      syzygyLinear (sbIdx21 i j) * quadConstTerm (sbIdx21 i j))) = _
+    rw [sb_sum_eq_two_mul (fun m => syzygyConst m * quadLinTerm m + syzygyLinear m * quadConstTerm m),
+      h1, htwo, f9OfNat_mul]
+  · change (∑ i : Fin 7, ∑ j : Fin 6, (syzygyConst (sbIdx21 i j) * quadSqTerm (sbIdx21 i j) +
+      syzygyLinear (sbIdx21 i j) * quadLinTerm (sbIdx21 i j))) = _
+    rw [sb_sum_eq_two_mul (fun m => syzygyConst m * quadSqTerm m + syzygyLinear m * quadLinTerm m),
+      h2, htwo, f9OfNat_mul]
+  · change (∑ i : Fin 7, ∑ j : Fin 6, syzygyLinear (sbIdx21 i j) * quadSqTerm (sbIdx21 i j)) = _
+    rw [sb_sum_eq_two_mul (fun m => syzygyLinear m * quadSqTerm m), h3, htwo, f9OfNat_mul]
+
+theorem NrcBaseBlockCert.of_check {a b q : Nat → Nat × Nat} {p undo l r : Nat → Nat}
+    {k : Nat} {bez : Nat → Nat} {bezP : Nat → Nat × Nat}
+    {va vb : Fin 210 → Row 77}
+    (ha : ∀ s : Fin 210, wide a s.val = GlynnFast.encode (va s))
+    (hb : ∀ s : Fin 210, wide b s.val = GlynnFast.encode (vb s))
+    (hq : ∀ j : Fin 77, wide q j.val = GlynnFast.encode (cached q j))
+    (hbezEnc : GlynnSplitInputs.checkWideBlocks bezP 4 = true)
+    (hl : GlynnSplitInputs.checkRowsRange 210 p a l (wide q) 0 77 = true)
+    (hr : GlynnSplitInputs.checkRowsRange 210 p b r (wide q) 0 77 = true)
+    (hi : GlynnSplitInputs.checkRowsRange 77 undo q (fun _ => 1) (fun j => GlynnSplitWords.pow2Fast (12 * j)) 0 77 = true)
+    (hnz : GlynnSplitInputs.checkNonzeroRange l r k = true)
+    (hrk : 73 ≤ k)
+    (hbl : GlynnSplitInputs.checkRowsRange 210 bez a (fun _ => 1) (wide bezP) 0 16 = true)
+    (hbr : GlynnSplitInputs.checkRowsRange 210 bez b (fun _ => 1) (fun j => wide bezP (16 + j)) 0 16 = true) :
+    NrcBaseBlockCert a b q p undo l r k bez bezP := by
+  have hbe : ∀ j : Fin 32, wide bezP j.val = GlynnFast.encode (cached bezP j) :=
+    GlynnSplitInputs.wide_eq_of_checkWideBlocks bezP hbezEnc
+  exact {
+    basis_enc := hq
+    bez_enc := hbe
+    left_eq := fun j => GlynnSplitInputs.checkRowsRange_sound (by omega) p a
+      (fun s => ⟨va s, ha s⟩) l (wide q) 0 77
+      (fun m _ hm => ⟨cached q ⟨m, hm⟩, hq ⟨m, hm⟩⟩) hl j.val (Nat.zero_le _) j.isLt
+    right_eq := fun j => GlynnSplitInputs.checkRowsRange_sound (by omega) p b
+      (fun s => ⟨vb s, hb s⟩) r (wide q) 0 77
+      (fun m _ hm => ⟨cached q ⟨m, hm⟩, hq ⟨m, hm⟩⟩) hr j.val (Nat.zero_le _) j.isLt
+    inverse_eq := fun j => by
+      have h := GlynnSplitInputs.checkRowsRange_sound (by omega) undo q
+        (fun m => ⟨cached q m, hq m⟩) (fun _ => 1) (fun m => GlynnSplitWords.pow2Fast (12 * m)) 0 77
+        (fun m _ hm => ⟨GlynnBoundary.packedUnit ⟨m, hm⟩, by
+          rw [GlynnSplitWords.pow2Fast_eq (12 * m) (by omega),
+            ← GlynnFast.unitWord_eq_encode ⟨m, hm⟩, GlynnFast.unitWord, Nat.shiftLeft_eq, Nat.one_mul]⟩)
+        hi j.val (Nat.zero_le _) j.isLt
+      have hu : GlynnSplitWords.pow2Fast (12 * j.val) = GlynnFast.unitWord j := by
+        rw [GlynnSplitWords.pow2Fast_eq (12 * j.val) (by have := j.isLt; omega),
+          GlynnFast.unitWord, Nat.shiftLeft_eq, Nat.one_mul]
+      rwa [hu] at h
+    nonzero := GlynnSplitInputs.nonzero_of_checkNonzeroRange l r k hnz
+    rank_ge := hrk
+    bez_left := fun j => GlynnSplitInputs.checkRowsRange_sound (by omega) bez a
+      (fun s => ⟨va s, ha s⟩) (fun _ => 1) (wide bezP) 0 16
+      (fun m _ hm => ⟨cached bezP ⟨m, by omega⟩, hbe ⟨m, by omega⟩⟩) hbl j.val (Nat.zero_le _) j.isLt
+    bez_right := fun j => GlynnSplitInputs.checkRowsRange_sound (by omega) bez b
+      (fun s => ⟨vb s, hb s⟩) (fun _ => 1) (fun m => wide bezP (16 + m)) 0 16
+      (fun m _ hm => ⟨cached bezP ⟨16 + m, by omega⟩, hbe ⟨16 + m, by omega⟩⟩)
+      hbr j.val (Nat.zero_le _) j.isLt
+  }
+
+theorem NrcFullRankCert.of_check {a b q : Nat → Nat × Nat} {p undo l r : Nat → Nat}
+    {k : Nat} {bez : Nat → Nat} {bezP : Nat → Nat × Nat} {g : Fin 5 → F9}
+    {va vb : Fin 210 → Row 77}
+    (ha : ∀ s : Fin 210, wide a s.val = GlynnFast.encode (va s))
+    (hb : ∀ s : Fin 210, wide b s.val = GlynnFast.encode (vb s))
+    (hq : ∀ j : Fin 77, wide q j.val = GlynnFast.encode (cached q j))
+    (hbezEnc : GlynnSplitInputs.checkWideBlocks bezP 4 = true)
+    (hl : GlynnSplitInputs.checkRowsRange 210 p a l (wide q) 0 77 = true)
+    (hr : GlynnSplitInputs.checkRowsRange 210 p b r (wide q) 0 77 = true)
+    (hi : GlynnSplitInputs.checkRowsRange 77 undo q (fun _ => 1) (fun j => GlynnSplitWords.pow2Fast (12 * j)) 0 77 = true)
+    (hnz : GlynnSplitInputs.checkNonzeroRange l r k = true)
+    (hrk : 73 ≤ k)
+    (hbl : GlynnSplitInputs.checkRowsRange 210 bez a (fun _ => 1) (wide bezP) 0 16 = true)
+    (hbr : GlynnSplitInputs.checkRowsRange 210 bez b (fun _ => 1) (fun j => wide bezP (16 + j)) 0 16 = true)
+    (hdiag : checkBezDiag bezP undo k (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2))
+      (f9ToNat (g 3)) (f9ToNat (g 4)) = true)
+    (hirr : checkPolyIrred (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2))
+      (f9ToNat (g 3)) (f9ToNat (g 4)) = true) :
+    NrcFullRankCert a b q p undo l r k bez bezP g where
+  base := NrcBaseBlockCert.of_check ha hb hq hbezEnc hl hr hi hnz hrk hbl hbr
+  bez_diag := bez_diag_of_check bezP undo k g hdiag
+  poly_irred := poly_irred_of_check g hirr
+
+theorem NrcQuadDropCert.of_base {u v : Nat} {a b q : Nat → Nat × Nat} {p undo l r : Nat → Nat}
+    {k : Nat} {bez : Nat → Nat} {bezP : Nat → Nat × Nat} {g : Fin 5 → F9}
+    {quadLin quadCon : F9} {augBez : Nat → Nat} {augBezP : Nat → Nat × Nat}
+    {gAug : Fin 5 → F9} {pairLabel : Fin 10}
+    {va vb : Fin 210 → Row 77}
+    (hbase : NrcBaseBlockCert a b q p undo l r k bez bezP)
+    (ha : ∀ s : Fin 210, wide a s.val = GlynnFast.encode (va s))
+    (hb : ∀ s : Fin 210, wide b s.val = GlynnFast.encode (vb s))
+    (hrkc : k = 74 ∨ k = 75)
+    (hdiag : checkBezDiag bezP undo k (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2))
+      (f9ToNat (g 3)) (f9ToNat (g 4)) = true)
+    (honly : checkPolyOnlyQuad (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2))
+      (f9ToNat (g 3)) (f9ToNat (g 4)) (f9ToNat quadLin) (f9ToNat quadCon) = true)
+    (hsyzC : checkSyzConst u v undo (f9ToNat quadCon) = true)
+    (hsyzL : checkSyzLin u v undo (f9ToNat quadLin) = true)
+    (haugEnc : GlynnSplitInputs.checkWideBlocks augBezP 2 = true)
+    (hal : GlynnSplitInputs.checkRowsRange 210 augBez a (fun _ => 1) (wide augBezP) 0 8 = true)
+    (har : GlynnSplitInputs.checkRowsRange 210 augBez b (fun _ => 1) (fun j => wide augBezP (8 + j)) 0 8 = true)
+    (haugDiag : checkAugDiag augBezP undo k (f9ToNat (gAug 0)) (f9ToNat (gAug 1)) (f9ToNat (gAug 2))
+      (f9ToNat (gAug 3)) (f9ToNat (gAug 4)) = true)
+    (haugIrr : checkPolyIrred (f9ToNat (gAug 0)) (f9ToNat (gAug 1)) (f9ToNat (gAug 2))
+      (f9ToNat (gAug 3)) (f9ToNat (gAug 4)) = true)
+    (hpair : pairLabel = 4 ∨ pairLabel = 5)
+    (hsb : checkSecondBoundaryNz u v undo pairLabel.val (f9ToNat quadLin) (f9ToNat quadCon) = true) :
+    NrcQuadDropCert u v a b q p undo l r k bez bezP g quadLin quadCon augBez augBezP gAug pairLabel := by
+  have hae : ∀ j : Fin 16, wide augBezP j.val = GlynnFast.encode (cached augBezP j) :=
+    GlynnSplitInputs.wide_eq_of_checkWideBlocks augBezP haugEnc
+  exact {
+    base := hbase
+    rank_cases := hrkc
+    bez_diag := bez_diag_of_check bezP undo k g hdiag
+    poly_only_quad := poly_only_quad_of_check g quadLin quadCon honly
+    syz_const := syz_const_of_check u v undo quadCon hsyzC
+    syz_lin := syz_lin_of_check u v undo quadLin hsyzL
+    aug_enc := hae
+    aug_left := fun j => GlynnSplitInputs.checkRowsRange_sound (by omega) augBez a
+      (fun s => ⟨va s, ha s⟩) (fun _ => 1) (wide augBezP) 0 8
+      (fun m _ hm => ⟨cached augBezP ⟨m, by omega⟩, hae ⟨m, by omega⟩⟩) hal j.val (Nat.zero_le _) j.isLt
+    aug_right := fun j => GlynnSplitInputs.checkRowsRange_sound (by omega) augBez b
+      (fun s => ⟨vb s, hb s⟩) (fun _ => 1) (fun m => wide augBezP (8 + m)) 0 8
+      (fun m _ hm => ⟨cached augBezP ⟨8 + m, by omega⟩, hae ⟨8 + m, by omega⟩⟩)
+      har j.val (Nat.zero_le _) j.isLt
+    aug_diag := aug_diag_of_check augBezP undo k gAug haugDiag
+    aug_irred := poly_irred_of_check gAug haugIrr
+    pair_cases := hpair
+    second_boundary_nz := second_boundary_nz_of_check u v undo pairLabel quadLin quadCon hsb
+  }
 
 end NrcSplitInputs
 end TruthMines.FanSubfieldObstruction

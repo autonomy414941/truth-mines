@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.MultiplicativeBsdRegulator.ThetaAndThirdKindPeriods
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.GenusOne
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Piecewise
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Cover
 public import TruthMines.Core.NumberTheory.Transcendence.Deep.Lisse.EtGalois
@@ -146,61 +147,33 @@ theorem uParam_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (z : ℂ) :
 
 /-- Period lattice `Λ = ℤ ω₁ + ℤ ω₂ ⊂ ℂ`. -/
 def periodLattice (ω₁ : ℝ) (ω₂ : ℂ) : Set ℂ :=
-  {z : ℂ | ∃ m₁ m₂ : ℤ, z = (m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂}
+  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂ : Set ℂ)
 
 theorem zero_mem_periodLattice (ω₁ : ℝ) (ω₂ : ℂ) :
     (0 : ℂ) ∈ periodLattice ω₁ ω₂ :=
-  ⟨0, 0, by simp⟩
+  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).zero_mem
 
 theorem neg_mem_periodLattice {ω₁ : ℝ} {ω₂ z : ℂ} (hz : z ∈ periodLattice ω₁ ω₂) :
-    -z ∈ periodLattice ω₁ ω₂ := by
-  obtain ⟨m₁, m₂, rfl⟩ := hz
-  exact ⟨-m₁, -m₂, by push_cast; ring⟩
+    -z ∈ periodLattice ω₁ ω₂ :=
+  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).neg_mem hz
 
 theorem add_mem_periodLattice {ω₁ : ℝ} {ω₂ z₁ z₂ : ℂ}
     (h₁ : z₁ ∈ periodLattice ω₁ ω₂) (h₂ : z₂ ∈ periodLattice ω₁ ω₂) :
-    z₁ + z₂ ∈ periodLattice ω₁ ω₂ := by
-  obtain ⟨a₁, a₂, rfl⟩ := h₁
-  obtain ⟨b₁, b₂, rfl⟩ := h₂
-  exact ⟨a₁ + b₁, a₂ + b₂, by push_cast; ring⟩
+    z₁ + z₂ ∈ periodLattice ω₁ ω₂ :=
+  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).add_mem h₁ h₂
 
 theorem sub_mem_periodLattice {ω₁ : ℝ} {ω₂ z₁ z₂ : ℂ}
     (h₁ : z₁ ∈ periodLattice ω₁ ω₂) (h₂ : z₂ ∈ periodLattice ω₁ ω₂) :
-    z₁ - z₂ ∈ periodLattice ω₁ ω₂ := by
-  rw [sub_eq_add_neg]; exact add_mem_periodLattice h₁ (neg_mem_periodLattice h₂)
+    z₁ - z₂ ∈ periodLattice ω₁ ω₂ :=
+  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).sub_mem h₁ h₂
 
 /-- Fundamental characterization: for `ω₁ > 0`, `ω₂ = ω₁ * τ`, and `q = exp(2 π i τ)`,
 `z ∈ periodLattice ω₁ ω₂ ↔ ∃ m : ℤ, q ^ m * uParam ω₁ z = 1`. -/
 theorem mem_periodLattice_iff_pow_mul_uParam {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
     z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) ↔
       ∃ m : ℤ, (cexp (2 * Real.pi * I * (τ : ℂ))) ^ m * uParam ω₁ z = 1 := by
-  have hω₁_ne : (ω₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hω₁.ne'
-  have h2pi_ne : (2 : ℂ) * Real.pi * I ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
-      Complex.I_ne_zero
-  constructor
-  · rintro ⟨m₁, m₂, rfl⟩
-    refine ⟨-m₂, ?_⟩
-    rw [← Complex.exp_int_mul, uParam, ← Complex.exp_add]
-    have hexp : ((-m₂ : ℤ) : ℂ) * (2 * Real.pi * I * (τ : ℂ)) +
-        2 * Real.pi * I * ((m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))) / (ω₁ : ℂ) =
-        (m₁ : ℂ) * (2 * Real.pi * I) := by
-      push_cast; field_simp [hω₁_ne]; ring
-    rw [hexp, Complex.exp_int_mul_two_pi_mul_I]
-  · rintro ⟨m, hm⟩
-    rw [← Complex.exp_int_mul, uParam, ← Complex.exp_add, Complex.exp_eq_one_iff] at hm
-    obtain ⟨k, hk⟩ := hm
-    refine ⟨k, -m, ?_⟩
-    have hdiv : (m : ℂ) * (τ : ℂ) + z / (ω₁ : ℂ) = (k : ℂ) := by
-      apply mul_left_cancel₀ h2pi_ne
-      calc 2 * Real.pi * I * ((m : ℂ) * (τ : ℂ) + z / (ω₁ : ℂ))
-          = (m : ℂ) * (2 * Real.pi * I * (τ : ℂ)) + 2 * Real.pi * I * z / (ω₁ : ℂ) := by ring
-        _ = (k : ℂ) * (2 * Real.pi * I) := hk
-        _ = 2 * Real.pi * I * (k : ℂ) := by ring
-    have hmul := congrArg (· * (ω₁ : ℂ)) hdiv
-    rw [add_mul, div_mul_cancel₀ _ hω₁_ne] at hmul
-    push_cast
-    linear_combination hmul
+  exact TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+    (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z
 
 theorem countable_periodLattice (ω₁ : ℝ) (ω₂ : ℂ) :
     (periodLattice ω₁ ω₂).Countable := by
@@ -211,94 +184,8 @@ theorem countable_periodLattice (ω₁ : ℝ) (ω₂ : ℂ) :
 
 theorem isClosed_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) :
     IsClosed (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) := by
-  set ω₂ : ℂ := (ω₁ : ℂ) * (τ : ℂ)
-  have hω₂_im : 0 < ω₂.im := by
-    dsimp [ω₂]; simp [Complex.mul_im, hω₁, τ.im_pos]
-  rw [← isOpen_compl_iff, Metric.isOpen_iff]
-  intro z hz
-  -- Show there are only finitely many `(m₁, m₂) ∈ ℤ × ℤ` inside `closedBall z 1`.
-  let R_m₂ : ℕ := Nat.ceil ((|z.im| + 1) / ω₂.im) + 1
-  let R_m₁ : ℕ := Nat.ceil ((|z.re| + 1 + (R_m₂ : ℝ) * |ω₂.re|) / ω₁) + 1
-  let S_fin : Finset ℂ :=
-    ((Finset.Icc (-(R_m₁ : ℤ)) (R_m₁ : ℤ)) ×ˢ (Finset.Icc (-(R_m₂ : ℤ)) (R_m₂ : ℤ))).image
-      (fun p : ℤ × ℤ ↦ (p.1 : ℂ) * (ω₁ : ℂ) + (p.2 : ℂ) * ω₂)
-  have hz_not_S : z ∉ S_fin := by
-    intro hmem
-    obtain ⟨⟨m₁, m₂⟩, _, heq⟩ := Finset.mem_image.mp hmem
-    exact hz ⟨m₁, m₂, heq.symm⟩
-  have hS_closed : IsClosed (S_fin : Set ℂ) := S_fin.finite_toSet.isClosed
-  obtain ⟨ε, hε_pos, hball_S⟩ := Metric.isOpen_iff.mp hS_closed.isOpen_compl z hz_not_S
-  refine ⟨min ε 1, lt_min hε_pos zero_lt_one, fun w hw hlat ↦ ?_⟩
-  have hw_ε : w ∈ Metric.ball z ε :=
-    Metric.mem_ball.mpr ((Metric.mem_ball.mp hw).trans_le (min_le_left _ _))
-  have hw_1 : dist w z < 1 :=
-    (Metric.mem_ball.mp hw).trans_le (min_le_right _ _)
-  obtain ⟨m₁, m₂, rfl⟩ := hlat
-  apply hball_S hw_ε
-  rw [Finset.mem_coe]
-  refine Finset.mem_image.mpr ⟨(m₁, m₂), Finset.mem_product.mpr ⟨?_, ?_⟩, rfl⟩
-  · rw [Finset.mem_Icc]
-    have hre_diff : |((m₁ : ℝ) * ω₁ + (m₂ : ℝ) * ω₂.re) - z.re| < 1 := by
-      have h1 : |(((m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂) - z).re| ≤
-          ‖((m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂) - z‖ := Complex.abs_re_le_norm _
-      rw [← dist_eq_norm] at h1
-      simpa [Complex.sub_re, Complex.add_re, Complex.mul_re] using h1.trans_lt hw_1
-    have hm₂_abs : |(m₂ : ℝ)| ≤ (R_m₂ : ℝ) := by
-      have him_diff : |(m₂ : ℝ) * ω₂.im - z.im| < 1 := by
-        have h1 : |(((m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂) - z).im| ≤
-            ‖((m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂) - z‖ := Complex.abs_im_le_norm _
-        rw [← dist_eq_norm] at h1
-        simpa [Complex.sub_im, Complex.add_im, Complex.mul_im] using h1.trans_lt hw_1
-      have h2 : |(m₂ : ℝ) * ω₂.im| ≤ |z.im| + 1 := by
-        have htri := abs_add_le ((m₂ : ℝ) * ω₂.im - z.im) z.im
-        rw [sub_add_cancel] at htri; linarith [abs_lt.mp him_diff]
-      rw [abs_mul, abs_of_pos hω₂_im] at h2
-      have h3 : |(m₂ : ℝ)| ≤ (|z.im| + 1) / ω₂.im := (le_div_iff₀ hω₂_im).mpr h2
-      have hceil : (|z.im| + 1) / ω₂.im ≤ (R_m₂ : ℝ) := by
-        dsimp [R_m₂]; push_cast
-        linarith [Nat.le_ceil ((|z.im| + 1) / ω₂.im)]
-      exact h3.trans hceil
-    have hm₁_mul : |(m₁ : ℝ) * ω₁| ≤ |z.re| + 1 + (R_m₂ : ℝ) * |ω₂.re| := by
-      have htri1 := abs_add_le (((m₁ : ℝ) * ω₁ + (m₂ : ℝ) * ω₂.re) - z.re)
-        (z.re - (m₂ : ℝ) * ω₂.re)
-      have heq_s : (((m₁ : ℝ) * ω₁ + (m₂ : ℝ) * ω₂.re) - z.re) + (z.re - (m₂ : ℝ) * ω₂.re) =
-          (m₁ : ℝ) * ω₁ := by ring
-      rw [heq_s] at htri1
-      have htri2 := abs_sub (z.re) ((m₂ : ℝ) * ω₂.re)
-      rw [abs_mul] at htri2
-      have hm2w : |(m₂ : ℝ)| * |ω₂.re| ≤ (R_m₂ : ℝ) * |ω₂.re| :=
-        mul_le_mul_of_nonneg_right hm₂_abs (abs_nonneg _)
-      linarith [abs_lt.mp hre_diff]
-    rw [abs_mul, abs_of_pos hω₁] at hm₁_mul
-    have hm₁_div : |(m₁ : ℝ)| ≤ (|z.re| + 1 + (R_m₂ : ℝ) * |ω₂.re|) / ω₁ :=
-      (le_div_iff₀ hω₁).mpr hm₁_mul
-    have hm₁_R : |(m₁ : ℝ)| < (R_m₁ : ℝ) := by
-      refine hm₁_div.trans_lt ?_
-      dsimp [R_m₁]; push_cast
-      linarith [Nat.le_ceil ((|z.re| + 1 + (R_m₂ : ℝ) * |ω₂.re|) / ω₁)]
-    rw [abs_lt] at hm₁_R
-    have hm₁_lo : -(R_m₁ : ℤ) < m₁ := by exact_mod_cast hm₁_R.1
-    have hm₁_hi : m₁ < (R_m₁ : ℤ) := by exact_mod_cast hm₁_R.2
-    exact ⟨hm₁_lo.le, hm₁_hi.le⟩
-  · rw [Finset.mem_Icc]
-    have him_diff : |(m₂ : ℝ) * ω₂.im - z.im| < 1 := by
-      have h1 : |(((m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂) - z).im| ≤
-          ‖((m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂) - z‖ := Complex.abs_im_le_norm _
-      rw [← dist_eq_norm] at h1
-      simpa [Complex.sub_im, Complex.add_im, Complex.mul_im] using h1.trans_lt hw_1
-    have h2 : |(m₂ : ℝ) * ω₂.im| ≤ |z.im| + 1 := by
-      have htri := abs_add_le ((m₂ : ℝ) * ω₂.im - z.im) z.im
-      rw [sub_add_cancel] at htri; linarith [abs_lt.mp him_diff]
-    rw [abs_mul, abs_of_pos hω₂_im] at h2
-    have h3 : |(m₂ : ℝ)| ≤ (|z.im| + 1) / ω₂.im := (le_div_iff₀ hω₂_im).mpr h2
-    have hm₂_R : |(m₂ : ℝ)| < (R_m₂ : ℝ) := by
-      refine h3.trans_lt ?_
-      dsimp [R_m₂]; push_cast
-      linarith [Nat.le_ceil ((|z.im| + 1) / ω₂.im)]
-    rw [abs_lt] at hm₂_R
-    have hm₂_lo : -(R_m₂ : ℤ) < m₂ := by exact_mod_cast hm₂_R.1
-    have hm₂_hi : m₂ < (R_m₂ : ℤ) := by exact_mod_cast hm₂_R.2
-    exact ⟨hm₂_lo.le, hm₂_hi.le⟩
+  exact TruthMines.Core.Geometry.Hodge.isClosed_pairPeriodLattice
+    (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ
 
 /-- Scaled Weierstrass `X_E(z) = (2 π i / ω₁)² · tateShortX(u(z), q)`. -/
 def XE (ω₁ : ℝ) (q z : ℂ) : ℂ :=

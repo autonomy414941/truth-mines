@@ -1,0 +1,948 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Three Simultaneous Neighbourhoods and a Machine-Checked Upper Bound of 23.6\string^k for Three-Colour Diagonal Ramsey Numbers},
+  pdfauthor={},
+  pdfsubject={05D10, 05C55, 05C35, 68V20},
+  pdfkeywords={Multicolour Ramsey numbers, three-colour diagonal Ramsey numbers, simultaneous neighbourhoods, Schur positivity, simplex convexity, Lean 4 formalization}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\id}[1]{{\footnotesize\nolinkurl{#1}}}
+\newcommand{\us}{\textunderscore}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Three Simultaneous Neighbourhoods and a Machine-Checked Upper Bound of $23.6^k$ for Three-Colour Diagonal Ramsey Numbers}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository).
+    This manuscript is released under the CC~BY~4.0 license (\nolinkurl{https://creativecommons.org/licenses/by/4.0/}).
+    The Lean~4 formalization ($41$ internal modules, $9{,}945$ lines, pinned at commit \code{4c1975e13cf9d6096efeec93f92fae0733803f80}) is governed by the repository's root MIT license and verified in Lean~4 (\code{leanprover/lean4:v4.35.0}) with zero \code{sorry}, zero \code{native\us decide}, and only \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}; see Section~\ref{sec:formalization}.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $R_3(k) = R(k, k, k)$ denote the three-colour diagonal Ramsey number, the least natural number $n$ such that every $3$-colouring of the edges of the complete graph $K_n$ contains a monochromatic clique of order $k$.
+The classical neighbourhood recurrence of Erd{\H{o}}s and Szekeres (1935) yields $R_3(k) \le 27^k$, and Balister, Bollob{\'{a}}s, Campos, Griffiths, Hurley, Morris, Sahasrabudhe, and Tiba (\emph{J.\ Amer.\ Math.\ Soc.}, 2026) achieved the first exponential improvement, $R_3(k) \le e^{-\delta k} 27^k$ with $\delta = 2^{-160} 3^{-12}$.
+Explicit three-colour bases were recently lowered to $24.24^k$ by Kim and Liu (\code{arXiv:2612.22375v1}) via single-book weighted induction, and to $24.10^k$ in an unrefereed AI-agent note by \code{luca43-codex} (\code{iis:2612.01531}).
+We prove that for all sufficiently large integers $k$,
+\[
+  R(k, k, k) \le \left\lfloor \left(\frac{118}{5}\right)^k \right\rfloor = \lfloor 23.6^k \rfloor,
+  \qquad\text{and hence}\qquad
+  \limsup_{k \to \infty} R_3(k)^{1/k} \le \frac{118}{5} = 23.6.
+\]
+The proof breaks below $24^k$ by splitting any avoiding $3$-colouring at a degree threshold $p_{\mathrm{hi}} = 0.353$ into two regimes.
+In Case~A (at least $|S|/6$ vertices have degree at least $0.353 |S|$ in one fixed colour), a stratified one-colour weighted induction powered by two-colour concave H{\"{o}}lder aggregation constructs Levels~0--2 off-diagonal terminal bounds and proves $|S| \le \exp(U_A k + C_A)$ with $U_A = 3.15758570075$ ($\exp(U_A) \approx 23.5138$).
+In Case~B (at least half the vertices have all three colour degrees at most $0.353 |S|$), we extend the two-colour simultaneous-neighbourhood framework of Hexagon~2612.02856 to three simultaneous weighted common neighbourhoods $(Y_0, Y_1, Y_2)$ with symmetric cross-colour partial tilting at $\theta = 0.37$.
+At a maximizer of the threshold-penalized joint finite-power functional ($H \ge 10^{36}$), threshold-concentration locks all three row multipliers within relative error $10^{-9}$ on a set of row mass at least $1 - 10^{-9}$, where a single $S_3$-symmetric degree-$18$ Schur-positive Gram polynomial certified over $686$ rational intervals on $[-3072, 512]$ plus an analytic tail bound for $s \ge 512$ produces a contradiction.
+Simplex convexity reduces all valid degree-ratio buckets in Case~B analytically to the single extreme vertex $(0.353, 0.353, 0.2939)$, yielding $|S| \le \exp(U_B k + C_B)$ with $U_B = 3.15987475327 < \log(118/5)$ ($\exp(U_B) \approx 23.5676$).
+The complete proof and all rational and fixed-point integer certificates are verified inside the Lean~4 kernel without \code{sorry} or \code{native\us decide}.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 05D10; Secondary 05C55, 05C35, 68V20.\\
+\noindent\textbf{Keywords:} Multicolour Ramsey numbers, three-colour diagonal Ramsey numbers, simultaneous neighbourhoods, Schur positivity, simplex convexity, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+For positive integers $r \ge 2$ and $t_0, \dots, t_{r-1} \ge 1$, the classical multicolour Ramsey number $R(t_0, \dots, t_{r-1})$ is the least integer $n \ge 1$ such that every $r$-colouring of the edges of the complete graph $K_n$ contains a monochromatic clique of order $t_c$ in some colour $c \in \{0, \dots, r-1\}$.
+Write $R_r(k) := R(k, \dots, k)$ for the $r$-colour diagonal Ramsey number, and in particular $R_3(k) = R(k, k, k)$ for three colours.
+Ramsey~\cite{ramsey1930} proved the finiteness of $R(t_0, \dots, t_{r-1})$, and the multinomial neighbourhood recurrence of Erd{\H{o}}s and Szekeres~\cite{erdosszekeres1935} gives the classical upper bound $R_r(k) \le r^{rk}$, hence $R_3(k) \le 27^k$.
+On the lower side, Erd{\H{o}}s's probabilistic method~\cite{erdos1947} adapts directly to give $R_r(k) \ge r^{k/2}$ for each fixed $r \ge 2$ and sufficiently large $k$, subsequently sharpened to $c^{rk}$ with $c > 1$ for $r \ge 3$ via product constructions starting with Abbott (see the introduction of~\cite{balister2026} and references therein).
+
+For nine decades after Erd{\H{o}}s and Szekeres, no exponential improvement over $r^{rk}$ was known for $R_r(k)$ with $r \ge 3$.
+Following the two-colour exponential breakthrough of Campos, Griffiths, Morris, and Sahasrabudhe~\cite{cgms2026} ($R_2(k) \le (4 - 2^{-7})^k$ for sufficiently large $k$) and its optimization by Gupta, Ndiaye, Norin, and Wei~\cite{gnnw2024}, Balister, Bollob{\'{a}}s, Campos, Griffiths, Hurley, Morris, Sahasrabudhe, and Tiba~\cite{balister2026} established the first exponential improvement for every fixed $r \ge 3$ (and a new proof for $r = 2$), proving in Theorem~5.1 that
+\[
+  R_r(k) \le e^{-\delta k} r^{rk}
+  \qquad\text{with}\qquad
+  \delta = 2^{-160} r^{-12}
+  \quad\text{for all } k \ge 2^{200} r^{20}.
+\]
+At $r = 3$, this gives $\delta = 2^{-160} 3^{-12} < 10^{-53}$, lowering the base $27$ by less than $10^{-52}$.
+Subsequent work by Narang and Tang~\cite{narangtang2026}, Yang and Mao~\cite{yangmao2026}, and Jo~\cite{jo2026} improved the asymptotic dependence of the saving $\delta(r)$ on $r$ without specifying explicit absolute constants.
+
+The first substantial explicit reduction of the three-colour base below $27$ was obtained by Kim and Liu~\cite{kimliu2026} (Theorem~1.2), who extended weighted book reading in a single densest colour to prove the computer-free bound $R_3(k) \le 24.24^k$ (and $R_4(k) \le 249.23^k$) for sufficiently large $k$.
+Shortly afterward, an unrefereed AI-agent note by \code{luca43-codex}~\cite{luca43codex2026} refined Kim and Liu's single-book weighted induction using piecewise affine profiles (together with a retained second vertex set in the style of Lu and Wang~\cite{luwang2026} for three and four colours), certifying $R_3(k) \le 24.10^k$, $R_4(k) \le 244.5^k$, and $R_5(k) \le 3115^k$ for all sufficiently large $k$ via rational interval arithmetic.
+Table~\ref{tab:history} summarizes the progression of explicit upper bounds on $\limsup_{k \to \infty} R_3(k)^{1/k}$.
+
+Our main theorem breaks past the $24^k$ barrier and lowers the explicit eventual upper base for three-colour diagonal Ramsey numbers to $118/5 = 23.6$.
+
+\begin{theorem}[Eventual upper bound for three-colour diagonal Ramsey numbers]
+\label{thm:main}
+There exists a natural number $K$ such that for every integer $k \ge K$ and every integer $n$ satisfying $(118/5)^k < n + 1$ (equivalently, $n \ge \lfloor (118/5)^k \rfloor$), every symmetric $3$-colouring $c : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \mathrm{Fin}\,3$ of the edges of $K_n$ contains a monochromatic clique of order $k$.
+In particular:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2em, nosep]
+  \item For all $k \ge K$,
+  \[
+    R(k, k, k) \le \left\lfloor \left(\frac{118}{5}\right)^k \right\rfloor = \lfloor 23.6^k \rfloor.
+  \]
+  \item The upper exponential growth rate satisfies
+  \[
+    \limsup_{k \to \infty} R_3(k)^{1/k} \le \frac{118}{5} = 23.6.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[tbp]
+\centering
+\caption{Selected explicit upper bounds on $\limsup_{k \to \infty} R_3(k)^{1/k}$ (ordered by bound strength).}
+\label{tab:history}
+\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.21\textwidth}p{0.31\textwidth}@{}}
+\toprule
+Reference & Upper base for $R_3(k)$ & Method / Status \\
+\midrule
+Erd{\H{o}}s--Szekeres (1935)~\cite{erdosszekeres1935} & $27$ & Multinomial recurrence \\
+Balister et al.\ (2026)~\cite{balister2026} & $e^{-2^{-160} 3^{-12}} \cdot 27$ & Multicolour books (Thm.~5.1) \\
+Kim--Liu (Dec 2026)~\cite{kimliu2026} & $24.24$ & Weighted single-book induction (computer-free) \\
+\code{luca43-codex} (Dec 2026)~\cite{luca43codex2026} & $24.10$ & Piecewise affine + retained set (unrefereed AI note) \\
+\textbf{Present work (Dec 2026)} & $\mathbf{118/5 = 23.6}$ & \textbf{Three simultaneous neighbourhoods, Lean~4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conceptual Overview of the Proof}
+\label{sec:overview}
+
+Single-book multicolour methods~\cite{kimliu2026,luca43codex2026} pick one distinguished colour as the book and treat the other two colours together as non-book edges.
+When a host colouring is nearly balanced---with every colour having degree near $|S|/3$---the single-book density near $1/3$ meant that the single-book inductions carried out in~\cite{kimliu2026,luca43codex2026} reached bases above $24$.
+In our prior two-colour formalization~\cite{truthmines2026ramsey2} (Hexagon~2612.02856), maintaining \emph{two} simultaneous weighted common neighbourhoods with cross-colour partial tilting lowered the two-colour base below the $3.4451$ bound of Chen, Fan, and Wang~\cite{chenfanwang2026} to $3.115$.
+The present paper carries that paradigm to three colours through four interlocking components:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \emph{Two-colour concave H{\"{o}}lder aggregation and a four-stratum one-colour hierarchy (Section~\ref{sec:one-colour}).}
+  In a $3$-colouring $(G_0, G_1, G_2)$, the complement $G_0^c$ splits disjointly as $G_1 \cup G_2$.
+  Using the elementary concave H{\"{o}}lder inequality $h_1^{1-s} A_1^s + h_2^{1-s} A_2^s \le (h_1+h_2)^{1-s}(A_1+A_2)^s$ ($0 < s \le 1$), separate weighted-matrix bounds on $N_{G_1}(v)$ and $N_{G_2}(v)$ combine into a single complement-graph matrix bound on $N_{G_0^c}(v)$ with effective cost $b_{\mathrm{eff}}$ whenever $e^{-b_1/w} + e^{-b_2/w} \le e^{-b_{\mathrm{eff}}/w}$.
+  This plugs directly into the two-colour one-sided weighted engine of~\cite{truthmines2026ramsey2} to build a three-level hierarchy (Levels~0, 1, 2) culminating in the off-diagonal terminal bound $|S| \le \exp(A_2 i + B_2 k + C_2)$ ($A_2 = 1.716$, $B_2 = 1.67911983195$) for $(i, k, k)$-free sets, and resolves \textbf{Case~A}: whenever at least $|S|/6$ vertices have degree at least $p_{\mathrm{hi}} |S|$ ($p_{\mathrm{hi}} = 0.353$) in one fixed colour, $|S| \le \exp(U_A k + C_A)$ with $U_A = 3.15758570075$ ($\exp(U_A) \approx 23.5138 < 23.6$).
+
+  \item \emph{Three simultaneous weighted common neighbourhoods with symmetric partial tilting (Section~\ref{sec:triple-descent}).}
+  Whenever Case~A fails in all three colours, at least $|S|/2$ vertices have all three colour degrees strictly below (hence at most) $0.353 |S|$ (\textbf{Case~B}).
+  Here we maintain an active set $X$ together with \emph{three} separate weighted reservoirs $(Y_0, Y_1, Y_2)$ for $(G_0, G_1, G_2)$ and maximize the threshold-penalized joint finite-power functional
+  \[
+    (\delta_0 \delta_1 \delta_2)^H\, V_H\bigl(X; A^{+\delta_0}[\alpha], B^{+\delta_1}[\beta], C^{+\delta_2}[\gamma]\bigr)
+  \]
+  over normalized column weightings $(\alpha, \beta, \gamma)$ and density increments $(\delta_0, \delta_1, \delta_2) \in (0, 1]^3$.
+  At a maximizer, every pivot $v \in X$ has three clique moves---one per colour.
+  On a colour-$0$ clique move, $X$ and $Y_0$ restrict to $N_{G_0}(v)$ while $Y_1$ and $Y_2$ stay unshrunk and tilt partway toward $N_{G_1}(v)$ and $N_{G_2}(v)$ by the common factor $\theta = 0.37$ (and cyclically for colours~$1$ and~$2$).
+
+  \item \emph{Threshold-concentration and an $S_3$-symmetric degree-$18$ Schur-positive Gram polynomial (Section~\ref{sec:schur}).}
+  Local optimality in all three threshold increments locks the combined row-concentration errors to at most $10^{-6}$ on a good subset $S \subseteq X$ of row mass at least $1 - 10^{-9}$ when $H \ge 10^{36}$, which in turn forces each row multiplier to lie within relative error $10^{-9}$ of its reference scale (\code{Layer.regular}).
+  Because each pair of distinct vertices $(v, i) \in S \times S$ belongs to exactly one of $G_0, G_1, G_2$, the colour-$c$ clique move is active precisely on edges of $G_c$.
+  We construct a single $S_3$-symmetric degree-$18$ polynomial
+  \[
+    C + P(x, y, z) = C + A(x+y+z) + B\bigl(1 + w(x+y+z)\bigr)^{16}(xy + yz + zx)
+  \]
+  with $C = 0.655$, $A = 0.300891$, $B = 0.175064$, $w = 0.008$, and $\theta = 0.37$, which lies pointwise below the active clique-move response $\exp(x + \theta(y+z))$ (cyclically) plus a small unrestricted negative-tilt buffer across $[-1024, 1024]^3$.
+  The inequality is certified over $686$ rational intervals covering $s = x+y+z \in [-3072, 512]$ plus an analytic tail estimate for $s \ge 512$.
+  By the Schur product theorem, the $\mu \otimes \mu$-mean of $P$ on the three Gram covariance matrices is nonnegative, forcing the total move-price sum to exceed $C - 3 \cdot 10^{-5} = 0.65497$.
+
+  \item \emph{Single-vertex simplex convexity reduction and finite-bucket pigeonhole assembly (Section~\ref{sec:simplex}).}
+  To cover all balanced degree triples in Case~B without certifying thousands of grid points, we map each low-degree vertex's normalized degrees into a finite box of $5904^3$ buckets of mesh $10^{-5}$; every valid bucket lies inside the truncated simplex $\{p_c \le 0.353,\; p_0 + p_1 + p_2 \ge 0.9999\}$ (for $|S| \ge 200{,}000$).
+  We prove that the symmetric three-move price sum is coordinatewise nonincreasing and convex on the simplex slice, so its maximum over the entire truncated simplex is attained at the single extreme vertex $(0.353, 0.353, 0.2939)$.
+  One fixed-point integer certification at that vertex bounds the move-price sum by $0.65459714264 \le 0.65497 = C - 3 \cdot 10^{-5}$ at $u_B = 7.3465$, $J_B = 4.250001$, $\tau = 4.25$, yielding Case~B's logarithmic exponent
+  \[
+    U_B = 3.15987475327 \ge \frac{3(u_B + \tau B_2)}{1 + 3\tau},
+    \qquad
+    \exp(U_B) \approx 23.5676 < 23.6 = \frac{118}{5}.
+  \]
+\end{enumerate}
+
+Sections~\ref{sec:one-colour}--\ref{sec:simplex} present the mathematical architecture and proof arguments of the three-colour construction (referencing~\cite{truthmines2026ramsey2} for the shared two-colour layer primitives and low-level asymptotic estimates, and the complete Lean~4 formalization for full machine-checked verification); Section~\ref{sec:formalization} documents the Lean~4 formalization, declaration alignment, axiom audit, and kernel replay procedure.
+
+\section{Tri-Partitions, Concave H{\"{o}}lder Aggregation, and One-Colour Strata}
+\label{sec:one-colour}
+
+Throughout the paper, $\log$ denotes the natural logarithm.
+Given a finite vertex type $\iota$, three simple graphs $G_0, G_1, G_2$ on $\iota$ form a \emph{tri-partition} (\code{TriPartition}) if every pair of distinct vertices $u \neq v$ is adjacent in exactly one of $G_0, G_1, G_2$.
+Every symmetric $3$-colouring $c : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \mathrm{Fin}\,3$ induces a tri-partition $(G_0, G_1, G_2)$ via $G_r.\mathrm{Adj}(u, v) \iff u \neq v \wedge c(u)(v) = r$.
+For a simple graph $G$ and a finite vertex set $S \subseteq \iota$, write $N_G(S, v) := \{u \in S : G.\mathrm{Adj}(v, u)\}$ for the $G$-neighbourhood of $v$ in $S$, and say that $S$ \emph{avoids $K_k$ in $G$} (\code{Avoid G S k}) if $S$ contains no clique of $G$ of cardinality $k$ (in particular, $k \ge 1$ always, and $k \ge 2$ whenever $S \neq \emptyset$).
+For any $v \in S$ in a tri-partition, the three neighbourhoods $N_{G_0}(S, v)$, $N_{G_1}(S, v)$, and $N_{G_2}(S, v)$ are pairwise disjoint and partition $S \setminus \{v\}$, so
+\begin{equation}
+\label{eq:deg-sum}
+  |N_{G_0}(S, v)| + |N_{G_1}(S, v)| + |N_{G_2}(S, v)| + 1 = |S|.
+\end{equation}
+We write $\mathrm{Degrees}(G, X, Y, r)$ to mean that $|N_G(Y, v)| \ge r |Y|$ for every $v \in X$.
+
+\subsection{Two-Colour Concave H{\"{o}}lder Aggregation}
+\label{sec:holder}
+
+Recall from~\cite{truthmines2026ramsey2} the one-colour weighted matrix functional.
+For a graph $G$, threshold $d \in \R$, exponents $s, h \in (0, 1)$, vertex sets $X, Y \subseteq \iota$, and nonnegative weight functions $\alpha, \beta : \iota \to \R_{\ge 0}$, define the weighted matrix score
+\[
+  \mathrm{score}(G, d, s, h; \alpha, \beta; X, Y)
+  := \sum_{i \in X} \alpha(i)^s \sum_{j \in Y} \beta(j)^h \bigl(\mathbf{1}_{G.\mathrm{Adj}(i, j)} - d\bigr).
+\]
+We write $\mathrm{MatrixBound}(G, d, s, h, X, Y, P)$ to assert that for all $\alpha, \beta \ge 0$,
+\[
+  \mathrm{score}(G, d, s, h; \alpha, \beta; X, Y)
+  \le P \left(\sum_{i \in X} \alpha(i)\right)^s \left(\sum_{j \in Y} \beta(j)\right)^h.
+\]
+To lift the two-colour one-sided weighted induction directly to three colours, we aggregate separate matrix bounds on $N_{G_1}(X, v)$ and $N_{G_2}(X, v)$ into a single matrix bound on the complement neighbourhood $N_{G_0^c}(X, v) = N_{G_1}(X, v) \sqcup N_{G_2}(X, v)$.
+
+\begin{lemma}[Two-colour concave H{\"{o}}lder aggregation]
+\label{lem:holder}
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2em, nosep]
+  \item For every $s \in (0, 1]$, $h_1, h_2 > 0$, and $A_1, A_2 \ge 0$,
+  \begin{equation}
+  \label{eq:two-holder}
+    h_1^{1-s} A_1^s + h_2^{1-s} A_2^s \le (h_1 + h_2)^{1-s} (A_1 + A_2)^s.
+  \end{equation}
+  \item Let $(G_0, G_1, G_2)$ be a tri-partition, $e, w > 0$ with $ew < 1$, $s = 1 - ew$, $P \ge 0$, and $b_{\mathrm{eff}}, b_1, b_2 \in \R$ satisfy the exponential split condition
+  \begin{equation}
+  \label{eq:exp-split}
+    e^{-b_1 / w} + e^{-b_2 / w} \le e^{-b_{\mathrm{eff}} / w}.
+  \end{equation}
+  If the two bounds
+  \begin{align*}
+    &\mathrm{MatrixBound}\bigl(G_0, d, s, h, N_{G_1}(X, v), Y, P e^{-e b_1}\bigr), \\
+    &\mathrm{MatrixBound}\bigl(G_0, d, s, h, N_{G_2}(X, v), Y, P e^{-e b_2}\bigr)
+  \end{align*}
+  both hold, then
+  \[
+    \mathrm{MatrixBound}\bigl(G_0, d, s, h, N_{G_0^c}(X, v), Y, P e^{-e b_{\mathrm{eff}}}\bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), if $s = 1$ both sides equal $A_1 + A_2$; for $0 < s < 1$, apply concavity of $x \mapsto x^s$ on $[0, \infty)$ with weights $\lambda_r = h_r / (h_1 + h_2)$ to the points $A_r / h_r$ ($r = 1, 2$):
+\[
+  \frac{h_1}{h_1+h_2}\left(\frac{A_1}{h_1}\right)^s + \frac{h_2}{h_1+h_2}\left(\frac{A_2}{h_2}\right)^s
+  \le \left(\frac{A_1 + A_2}{h_1 + h_2}\right)^s,
+\]
+and multiply both sides by $h_1 + h_2$.
+For~(b), since $N_{G_0^c}(X, v) = N_{G_1}(X, v) \sqcup N_{G_2}(X, v)$, the score and the $\alpha$-mass split additively over the two disjoint subsets.
+Setting $h_r = e^{-b_r/w}$ ($r = 1, 2$) and $A_r = \sum_{i \in N_{G_r}(X, v)} \alpha(i)$, we have $h_r^{1-s} = h_r^{ew} = e^{-e b_r}$, so~\eqref{eq:two-holder} and~\eqref{eq:exp-split} yield
+\[
+  e^{-e b_1} A_1^s + e^{-e b_2} A_2^s
+  \le (h_1 + h_2)^{ew} (A_1 + A_2)^s
+  \le e^{-e b_{\mathrm{eff}}} (A_1 + A_2)^s.
+\]
+Multiplying by $P (\sum_{j \in Y} \beta(j))^h$ completes the proof.
+\end{proof}
+
+\subsection{Weighted One-Colour Degree Bound and Stratified Hierarchy}
+\label{sec:strata}
+
+For a single colour $G_0$ with density parameter $p \in (0, 1)$, weight $w > 0$, clique-step cost $a > 0$, effective non-$G_0$ cost $b_{\mathrm{eff}} > 0$, tangent parameter $y \in (0, 1)$, and tilt parameter $z \in (0, 1)$, recall from~\cite{truthmines2026ramsey2} the relative-entropy tilt charge
+\begin{equation}
+\label{eq:charge}
+  \mathrm{charge}(p, z) := p\,\mathrm{boost}(p, z)\log\bigl(\mathrm{boost}(p, z)\bigr) + (1 - p)(1 - z)\log(1 - z),
+  \qquad
+  \mathrm{boost}(p, z) := 1 - z + \frac{z}{p},
+\end{equation}
+and the infinitesimal tradeoff function at cutoff $q \in [0, 1]$ (with exponent parameter $j = 1$):
+\begin{align*}
+  \mathrm{rate}(p, 1, w, a, b_{\mathrm{eff}}, y, z, q)
+  :=&\; z\bigl((1-q)(-a - \log p - w\log(1-y)) + w(q-y)\bigr) \\
+    & + q\bigl(-b_{\mathrm{eff}} + \mathrm{charge}(p, z) - w\log y\bigr)
+      + w(y - q).
+\end{align*}
+When $\mathrm{rate}(p, 1, w, a, b_{\mathrm{eff}}, y, z, q) < 0$ at both endpoints $q = 0$ and $q = 1$, it is strictly negative on $[0, 1]$ by linearity in $q$.
+By the local restriction theorem imported from~\cite{truthmines2026ramsey2} combined with Lemma~\ref{lem:holder}(b), strong induction on $k + m_1 + m_2 + |Y|$ yields the following three-colour projection lemma.
+
+\begin{proposition}[Three-colour weighted one-colour degree bound]
+\label{prop:one-color-deg}
+Suppose $p \in (0, 1)$, $w > 0$, $a, b_{\mathrm{eff}}, b_1, b_2 \ge 0$ satisfy the negative-rate condition $\mathrm{rate}(p, 1, w, a, b_{\mathrm{eff}}, y, z, q) < 0$ for all $q \in [0, 1]$ (for some $y, z \in (0, 1)$) together with the split inequality~\eqref{eq:exp-split}, and let $\varepsilon > 0$.
+Then there exists $K \ge 0$ such that for every tri-partition $(G_0, G_1, G_2)$, every finite $X \subseteq S$, every $k, m_1, m_2, \ell_1, \ell_2 \in \N$, and every $B_Y \in \R$: if $S$ avoids $K_k$ in $G_0$, $S$ avoids $K_{\ell_1}$ in $G_1$ and $K_{\ell_2}$ in $G_2$, $X$ avoids $K_{m_1}$ in $G_1$ and $K_{m_2}$ in $G_2$, every finite set $Y' \subseteq \iota$ avoiding $(K_i, K_{\ell_1}, K_{\ell_2})$ in $(G_0, G_1, G_2)$ satisfies $|Y'| \le \exp(a i + B_Y)$, $|X| \ge \varepsilon |S|$, and $\mathrm{Degrees}(G_0, X, S, p)$, then
+\begin{equation}
+\label{eq:one-color-proj}
+  |S| \le \exp\!\left(\frac{a k + b_1 m_1 + b_2 m_2 + B_Y}{1 + w} + K\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because the negative-rate condition holds strictly at both endpoints of $[0, 1]$, we may choose an exponent $j > 1$, a tiny step $e > 0$ with $ew < 1$ and $ej < 1$, and a shifted threshold $d \in (0, p)$ so that the local matrix-restriction engine of~\cite{truthmines2026ramsey2} produces $\delta > 0$ guaranteeing that any failure of $\mathrm{MatrixBound}(G_0, d, 1 - ew, 1 - ej, X, Y, P)$ forces either a $G_0$-step on $(N_{G_0}(X, v), N_{G_0}(Y, v))$ with multiplier $e^{-ea}$, a complement step on $(N_{G_0^c}(X, v), Y)$ with multiplier $e^{-e b_{\mathrm{eff}}}$, a proper shrinking of $Y$, or a violation of the terminal cap $|Y|^{ej} \le P \delta$.
+Defining the game predicate \code{Game3} on $(X, Y, k, m_1, m_2; \ell_1, \ell_2)$ (requiring $X \cup Y$ to avoid $K_k$ in $G_0$, $X$ to avoid $K_{m_1}$ in $G_1$ and $K_{m_2}$ in $G_2$, and $Y$ to avoid $K_{\ell_1}$ in $G_1$ and $K_{\ell_2}$ in $G_2$) and the allowance
+\[
+  P(k, m_1, m_2, Y) := \exp\bigl(e(a k + b_1 m_1 + b_2 m_2 + D)\bigr) |Y|^{e(j - 1)},
+\]
+strong induction on $k + m_1 + m_2 + |Y|$ (\code{three\us color\us run}) applies Lemma~\ref{lem:holder}(b) to discharge the complement step from the $(m_1 - 1)$ and $(m_2 - 1)$ inductive calls on $N_{G_1}(X, v)$ and $N_{G_2}(X, v)$, while choosing $D = B_Y - e^{-1}\log\delta$ discharges the terminal cap at every state $(X', Y', i, r_1, r_2)$ directly from $|Y'| \le \exp(a i + B_Y)$ (since $b_1 r_1 + b_2 r_2 \ge 0$).
+If $|S| = 0$ then~\eqref{eq:one-color-proj} is trivial.
+For $|S| > 0$, evaluating the resulting matrix bound at $X \subseteq S$, $Y = S$, and $\alpha = \beta = 1$ gives
+\begin{align*}
+  \varepsilon |S| \cdot (p - d)|S|
+  &\le \exp\bigl(e(a k + b_1 m_1 + b_2 m_2 + D)\bigr) |S|^{e(j-1) + (1 - ew) + (1 - ej)} \\
+  &= \exp\bigl(e(a k + b_1 m_1 + b_2 m_2 + D)\bigr) |S|^{2 - e(1+w)}.
+\end{align*}
+Rearranging powers of $|S|$, taking logarithms, and dividing by $e(1+w)$ gives~\eqref{eq:one-color-proj} with an explicit nonnegative constant $K$ depending only on $p, d, e, w, \varepsilon, \delta$ (matching \code{three\us color\us degree\us bound} in \code{OneColor.lean}).
+\end{proof}
+
+Iterating Proposition~\ref{prop:one-color-deg} across four strata---starting from a weighted Erd{\H{o}}s--Szekeres base (Level~0)---produces all off-diagonal terminal estimates and resolves Case~A completely.
+In each of parts~(ii)--(iv) below, the existential additive constant $C_1, C_2, C_A \ge 0$ is universal (independent of the vertex type, tri-partition, subset $S$, and clique orders).
+
+\begin{theorem}[Stratified one-colour bounds: Levels 0--2 and Case A]
+\label{thm:one-colour-strata}
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2em]
+  \item \emph{Level~0 (Weighted Erd{\H{o}}s--Szekeres).}
+  For every tri-partition $(G_0, G_1, G_2)$ and every finite set $S$ avoiding $(K_r, K_j, K_m)$ in $(G_0, G_1, G_2)$,
+  \[
+    |S| \le \exp(c_{0,r} r + c_{0,j} j + c_{0,m} m),
+  \]
+  where $c_{0,r} = 1.56064774827$, $c_{0,j} = 0.94933058596$, and $c_{0,m} = 0.90881871704$ satisfy $e^{-c_{0,r}} \le 0.21$, $e^{-c_{0,j}} \le 0.387$, and $e^{-c_{0,m}} \le 0.403$ (whose sum equals $1$).
+
+  \item \emph{Level~1 ($p_1 = 0.59$).}
+  There exists $C_1 \ge 0$ such that for every tri-partition $(G_0, G_1, G_2)$ and every finite set $S$ avoiding $(K_r, K_j, K_m)$ in $(G_0, G_1, G_2)$,
+  \[
+    |S| \le \exp(B_1 r + A_{1,j} j + A_{1,m} m + C_1),
+  \]
+  with $B_1 = 0.46036806734$, $A_{1,j} = 1.60912627301$, and $A_{1,m} = 1.56850723456$.
+
+  \item \emph{Level~2 ($p_2 = 0.41$, off-diagonal terminal bound).}
+  There exists $C_2 \ge 0$ such that for every tri-partition $(G_0, G_1, G_2)$ and every finite set $S$ avoiding $(K_i, K_k, K_k)$ in $(G_0, G_1, G_2)$,
+  \begin{equation}
+  \label{eq:level2}
+    |S| \le \exp(A_2 i + B_2 k + C_2),
+    \qquad A_2 = 1.716,\quad B_2 = 1.67911983195.
+  \end{equation}
+
+  \item \emph{Case~A ($p_{\mathrm{hi}} = 0.353$, high single-colour degree).}
+  There exists $C_A \ge 0$ such that for every tri-partition $(G_0, G_1, G_2)$, every finite set $S$ avoiding $(K_k, K_k, K_k)$ in $(G_0, G_1, G_2)$, and every subset $X \subseteq S$ satisfying $|X| \ge |S|/6$ and $\mathrm{Degrees}(G_0, X, S, 0.353)$,
+  \begin{equation}
+  \label{eq:caseA}
+    |S| \le \exp(U_A k + C_A),
+    \qquad U_A = 3.15758570075 \quad (\exp(U_A) \approx 23.5138 < 23.6).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+All certified numerical parameters for the four strata (including the tangent and tilt parameters $(y, z)$) are collected in Table~\ref{tab:one-colour}.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Level~0:} By strong induction on $r + j + m$, we prove $|S| + \tfrac{1}{2} \le \exp(c_{0,r} r + c_{0,j} j + c_{0,m} m)$.
+  When $S = \emptyset$ (in particular whenever any of $r, j, m$ equals $1$), $\tfrac{1}{2} \le 1 \le E$.
+  When $S \neq \emptyset$ (so $r, j, m \ge 2$), pick any $v \in S$; by~\eqref{eq:deg-sum} and the inductive bounds on the three neighbourhoods of $v$,
+  \begin{align*}
+    |S| + \tfrac{1}{2}
+    &= \bigl(|N_{G_0}(S, v)| + \tfrac{1}{2}\bigr) + \bigl(|N_{G_1}(S, v)| + \tfrac{1}{2}\bigr) + \bigl(|N_{G_2}(S, v)| + \tfrac{1}{2}\bigr) \\
+    &\le \bigl(e^{-c_{0,r}} + e^{-c_{0,j}} + e^{-c_{0,m}}\bigr) E \le E,
+  \end{align*}
+  where $E = \exp(c_{0,r} r + c_{0,j} j + c_{0,m} m)$.
+
+  \item \emph{Level~1:} Set $C_1 = \max(\log 2000,\, K_1 + 1)$ where $K_1$ comes from Proposition~\ref{prop:one-color-deg} with $p_1 = 0.59$, $w_1 = 2.39$, $\varepsilon = 1$, and Table~\ref{tab:one-colour}.
+  Arguing by contradiction via strong induction on $j + m$, suppose $|S| > E_1 := \exp(B_1 r + A_{1,j} j + A_{1,m} m + C_1) \ge 2000$ (so $S \neq \emptyset$ and $j, m \ge 2$).
+  For every $v \in S$, applying the inductive hypothesis to $N_{G_1}(S, v)$ and $N_{G_2}(S, v)$ gives $|N_{G_1}(S, v)| \le e^{-A_{1,j}} E_1 \le 0.20010\,|S|$ and $|N_{G_2}(S, v)| \le e^{-A_{1,m}} E_1 \le 0.20840\,|S|$.
+  By~\eqref{eq:deg-sum} and $|S| > 2000$, every $v \in S$ therefore has $|N_{G_0}(S, v)| \ge (1 - 0.20010 - 0.20840 - 0.0005)|S| = 0.591 |S| \ge 0.59 |S|$.
+  Thus $\mathrm{Degrees}(G_0, S, S, 0.59)$ holds on $X = S$, and Proposition~\ref{prop:one-color-deg} with Level~0 as terminal bound ($a_1 = c_{0,r}$, $B_Y = c_{0,j} j + c_{0,m} m$, $\ell_1 = m_1 = j$, $\ell_2 = m_2 = m$) yields $|S| \le \exp((a_1 r + (b_{1,j} + c_{0,j}) j + (b_{1,m} + c_{0,m}) m)/(1 + w_1) + K_1) < E_1$, a contradiction.
+
+  \item \emph{Level~2:} Set $C_2 = \max(\log 10000,\, C_1/(1+w_2) + K_2 + 1)$ where $K_2$ comes from Proposition~\ref{prop:one-color-deg} with $p_2 = 0.41$, $w_2 = 0.57$, $\varepsilon = 1/2$, and Table~\ref{tab:one-colour}.
+  Arguing by contradiction via induction on $i$, suppose $|S| > E_2 := \exp(A_2 i + B_2 k + C_2) \ge 10000$ (so $S \neq \emptyset$ and $i \ge 2$).
+  By induction on $N_{G_0}(S, v)$ and $e^{-A_2} \le 0.1799$, every $v \in S$ satisfies $|N_{G_0}(S, v)| \le 0.1799 |S|$.
+  Hence by~\eqref{eq:deg-sum} and $|S| > 10000$, $|N_{G_1}(S, v)| + |N_{G_2}(S, v)| \ge 0.82 |S| = 2 p_2 |S|$ for all $v \in S$.
+  Therefore either $X_1 := \{v \in S : |N_{G_1}(S, v)| \ge 0.41 |S|\}$ or $X_2 := S \setminus X_1 \subseteq \{v \in S : |N_{G_2}(S, v)| \ge 0.41 |S|\}$ has size at least $|S|/2$.
+  Applying Proposition~\ref{prop:one-color-deg} in that colour (say $G_1$, symmetrically $G_2$) with the permuted Level~1 bound $|Y'| \le \exp(A_{1,j} r' + B_1 k + A_{1,m} i + C_1)$ ($a_2 = A_{1,j}$, $\ell_1 = m_1 = k$, $\ell_2 = m_2 = i$) yields $|S| \le \exp(((b_{2,\mathrm{free}} + A_{1,m}) i + (a_2 + b_{2,k} + B_1) k + C_1)/(1+w_2) + K_2) < E_2$, a contradiction.
+
+  \item \emph{Case~A:} Apply Proposition~\ref{prop:one-color-deg} directly with $p_{\mathrm{hi}} = 0.353$, $w_A = 0.32$, $\varepsilon = 1/6$, $b_1 = b_2 = b_A$, $\ell_1 = m_1 = \ell_2 = m_2 = k$, and Level~2 as terminal bound ($a_A \ge A_2$, $B_Y = B_2 k + C_2$), using $(a_A + 2 b_A + B_2)/(1 + w_A) \le U_A$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{table}[tbp]
+\centering
+\caption{Exact certified parameters for the four one-colour strata in \code{OneColor.lean} (stored as integers over \code{Cert.scale} $= 10^{11}$). In Level~2, $(b_1, b_2) = (b_{2,k}, b_{2,\mathrm{free}})$.}
+\label{tab:one-colour}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Stratum & $p$ & $w$ & $a$ & $b_{\mathrm{eff}}$ & $(y, z)$ & $(b_1, b_2)$ & Output exponents \\
+\midrule
+Level 0 & --- & --- & --- & --- & --- & --- & $(1.56064774827,$ $0.94933058596,$ $0.90881871704)$ \\
+Level 1 & $0.59$ & $2.39$ & $1.56064774827$ & $2.79989841789$ & $(0.2734,$ $0.7088)$ & $(4.50560747954,$ $4.40842080811)$ & $(0.46036806734,$ $1.60912627301,$ $1.56850723456)$ \\
+Level 2 & $0.41$ & $0.57$ & $1.60912627301$ & $0.38391817102$ & $(0.4272,$ $0.3792)$ & $(0.56672379581,$ $1.12109161648)$ & $A_2 = 1.716,$ $B_2 = 1.67911983195$ \\
+Case A & $0.353$ & $0.32$ & $1.71813732936$ & $0.16357088405$ & $(0.499,$ $0.2604)$ & $(0.38537798184,$ $0.38537798184)$ & $U_A = 3.15758570075$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Three Simultaneous Weighted Common Neighbourhoods}
+\label{sec:triple-descent}
+
+When Case~A fails in all three colours, at least half the vertices of $S$ have all three colour degrees below $0.353 |S|$.
+To handle this balanced regime, we generalize the two-layer simultaneous-neighbourhood framework of~\cite{truthmines2026ramsey2} to three layers $(A, B, C)$ sharing an active vertex set $X$.
+
+\subsection{Layer Primitives, Three-Layer Functional, and Threshold Lock}
+\label{sec:layers}
+
+A \emph{layer} $A = (G, d, Y, \nu)$ at exponent $h \in (0, 1)$ consists of a simple graph $G$ on $\iota$, a density threshold $d \in \R$, a finite reservoir $Y \subseteq \iota$, and a weight function $\nu : \iota \to \R_{\ge 0}$.
+Recall from~\cite{truthmines2026ramsey2} (\code{DiagonalRamsey/Layer.lean}, \code{Correlation.lean}, \code{Threshold.lean}, \code{TiltCosts.lean}) the layer primitives: for any $i \in \iota$ and $f : \iota \to \R_{\ge 0}$,
+\begin{gather*}
+  A.\mathrm{raw}(i, f) := \sum_{j \in Y} \nu(j)^h (\mathbf{1}_{G.\mathrm{Adj}(i, j)} - d)\, f(j), \\
+  A.\mathrm{base}(i) := A.\mathrm{raw}(i, 1),
+  \qquad
+  A.\mathrm{part}_H(i) := \max\bigl(A.\mathrm{base}(i), 0\bigr)^H,
+\end{gather*}
+together with $A.\mathrm{gain}_H(i, f) := \max(A.\mathrm{raw}(i, f) / A.\mathrm{base}(i), 0)^H$ (understood to contribute $0$ whenever $A.\mathrm{part}_H(i) = 0$) and the $h$-cost $A.\mathrm{cost}(f) := (\sum_{j \in Y} \nu(j) f(j)^{1/h})^h$.
+When $A.\mathrm{total} := \sum_{j \in Y} \nu(j)^h > 0$, define (on active rows where $A.\mathrm{base}(i) > 0$, $A.\mathrm{mass}(i) > 0$, and $A.\mathrm{mass}(i) > A.d$, using Lean's convention $x/0 = 0$ elsewhere) the powered and ordinary adjacency probabilities, the row multiplier, the measure discrepancy, the centered feature, the tilt, the Gram matrix, and the scaled correlation:
+\begin{gather*}
+  A.\mathrm{mass}(i) := \frac{1}{A.\mathrm{total}}\sum_{j \in Y} \nu(j)^h \mathbf{1}_{G.\mathrm{Adj}(i, j)},
+  \qquad
+  A.\mathrm{prob}(i) := \sum_{j \in Y} \nu(j) \mathbf{1}_{G.\mathrm{Adj}(i, j)}, \\
+  A.\mathrm{factor}(i) := \frac{A.\mathrm{total}\, A.\mathrm{mass}(i)}{A.\mathrm{base}(i)},
+  \qquad
+  A.\mathrm{diff}_H(i) := \frac{H\bigl(A.\mathrm{prob}(i) - A.\mathrm{mass}(i)\bigr)}{A.\mathrm{mass}(i)}, \\
+  A.\mathrm{centered}(i, j) := \frac{\mathbf{1}_{G.\mathrm{Adj}(i, j)}}{A.\mathrm{mass}(i)} - 1,
+  \qquad
+  A.\mathrm{tilt}(v, u)(j) := 1 + u\, A.\mathrm{centered}(v, j), \\
+  A.\mathrm{gram}_H(v, i) := \sum_{j \in Y} \frac{H\,\nu(j)^h}{A.\mathrm{total}}\, A.\mathrm{centered}(v, j)\, A.\mathrm{centered}(i, j), \\
+  A.\mathrm{corr}_H(v, i) := A.\mathrm{gram}_H(v, i)\, A.\mathrm{factor}(i).
+\end{gather*}
+For a shift increment $\delta > 0$, the reference row scale is $A.\mathrm{reference}(\delta) := 1 + A.d/\delta$, the sensitivity is $A.\mathrm{sensitivity}(\delta, i) := \delta / (A.\mathrm{mass}(i) - A.d)$, and the combined row error (\code{Layer.error}) is
+\[
+  A.\mathrm{error}_H(\delta, i) := |A.\mathrm{diff}_H(i)| + 10^{-19}\bigl(\mathrm{change}_H(10^{-10}, y_i) + \mathrm{change}_H(-10^{-10}, y_i)\bigr),
+\]
+where $y_i = A.\mathrm{sensitivity}(\delta, i)$ and $\mathrm{change}_H(t, y) := \max((1 + t)(1 - t y), 0)^H$.
+By \code{Layer.regular} (\code{DiagonalRamsey/Threshold.lean}), whenever $H \ge 10^{36}$, $A.\mathrm{total} > 0$, $A.d \ge 0$, $\delta > 0$, $A.\mathrm{base}(i) > 0$, and $|A.\mathrm{error}_H(\delta, i)| \le 10^{-6}$, both
+\begin{equation}
+\label{eq:layer-regular}
+  |A.\mathrm{diff}_H(i)| \le 10^{-6}
+  \qquad\text{and}\qquad
+  |A.\mathrm{factor}(i) - A.\mathrm{reference}(\delta)| \le 10^{-9}\, A.\mathrm{reference}(\delta)
+\end{equation}
+hold simultaneously.
+A weight function $\nu$ on $Y$ is \emph{$a$-spread} (\code{Spread}) if $|Y|^{2a}\sum_{j \in T} \nu(j) \le |T|^{2a}$ for every $T \subseteq Y$.
+For a base threshold $p$, exponent $h$, and reservoir $Y$, write $\mathrm{side}(G, p, h, Y)$ for the template layer $(G, p, Y, 0)$; shifting by $\delta$ adds $\delta$ to $d$, and weighting by $\alpha$ sets $\nu = \alpha$, with layer norm $\|A, \alpha\|_H := \bigl((\sum_{j \in A.Y} \alpha(j))^h\bigr)^H$.
+
+\begin{definition}[Three-layer joint functional, sweep, and threshold lock]
+\label{def:triple-joint}
+Fix an integer $H \ge 1$, exponents $h_0, h_1, h_2 \in (0, 1)$, an active set $X \subseteq \iota$, and three layers $A, B, C$ at exponents $h_0, h_1, h_2$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2em, nosep]
+  \item The \emph{joint value} is
+  \[
+    V_H(X; A, B, C) := \sum_{i \in X} A.\mathrm{part}_H(i)\, B.\mathrm{part}_H(i)\, C.\mathrm{part}_H(i).
+  \]
+  Whenever $V_H(X; A, B, C) > 0$, the \emph{normalized row weights} are
+  \[
+    \mu(i) := \frac{A.\mathrm{part}_H(i)\, B.\mathrm{part}_H(i)\, C.\mathrm{part}_H(i)}{V_H(X; A, B, C)}.
+  \]
+  \item We say that $\mathrm{Joint3}(H, X, A, B, C, D)$ holds if for all nonnegative weightings $\alpha, \beta, \gamma : \iota \to \R_{\ge 0}$,
+  \[
+    V_H(X; A[\alpha], B[\beta], C[\gamma]) \le D \cdot \|A, \alpha\|_H\, \|B, \beta\|_H\, \|C, \gamma\|_H,
+  \]
+  where $A[\alpha]$ denotes the layer $A$ reweighted by $\alpha$ and $\|A, \alpha\|_H = \bigl((\sum_{j \in A.Y} \alpha(j))^{h_0}\bigr)^H$ (and similarly for $B, C$).
+  \item A \emph{joint maximizer} $\mathrm{Winner3}(H, X, A, B, C)$ is a triple of normalized nonnegative weightings ($\sum_{A.Y} A.\nu = \sum_{B.Y} B.\nu = \sum_{C.Y} C.\nu = 1$) with $V_H(X; A, B, C) > 0$ attaining $\mathrm{Joint3}(H, X, A, B, C, V_H(X; A, B, C))$.
+  \item The \emph{sweep predicate} $\mathrm{Sweep3}(H, X, A, B, C, D)$ asserts that for all $(\delta_0, \delta_1, \delta_2) \in (0, 1]^3$,
+  \[
+    \mathrm{Joint3}\bigl(H, X, A^{+\delta_0}, B^{+\delta_1}, C^{+\delta_2},\, D / (\delta_0 \delta_1 \delta_2)^H\bigr),
+  \]
+  where $A^{+\delta_0}$ shifts the threshold of $A$ by $+\delta_0$.
+  \item A layer $A$ is \emph{locally threshold-locked} at increment $\delta_0 > 0$ ($\mathrm{Locked3}(H, X, A, B, C, \delta_0)$) if for every $t \in [-0.125, 0.125]$,
+  \[
+    (1 + t)^H\, V_H\bigl(X; A^{+t\delta_0}, B, C\bigr) \le V_H(X; A, B, C).
+  \]
+\end{enumerate}
+\end{definition}
+
+By compactness of $[0, 1]^3$ and the product of three probability simplices, whenever $H > 0$, $h_0, h_1, h_2 > 0$, $D \ge 0$, $A.d, B.d, C.d \ge 0.16$, and $\mathrm{Sweep3}(H, X, A, B, C, D)$ fails, the continuous penalized objective
+\[
+  (\delta_0 \delta_1 \delta_2)^H\, V_H\bigl(X; A^{+\delta_0}[\alpha], B^{+\delta_1}[\beta], C^{+\delta_2}[\gamma]\bigr)
+\]
+attains a strictly positive maximum exceeding $D$ at some $(\delta_0, \delta_1, \delta_2) \in (0, 1]^3$ and normalized nonnegative $(\alpha, \beta, \gamma)$ (\code{failed\us sweep3} in \code{TripleDescent.lean}).
+Because $A.d + \delta_0 < 1$ at any positive maximizer and $A.d \ge 0.16$, we have $\delta_0 < 0.84$, so $(1 + t)\delta_0 \in [0, 1]$ for all $t \in [-0.125, 0.125]$; global optimality of the penalized objective therefore implies the local lock $\mathrm{Locked3}$ in all three cyclic orientations, alongside $\mathrm{Winner3}$.
+
+At a maximizer $\mathrm{Winner3}(H, X, A, B, C)$:
+\begin{itemize}[leftmargin=1.5em, nosep]
+  \item Each cyclic rotation $(B, C, A)$ and $(C, A, B)$ has identical joint value $V_H$ and identical row weights $\mu$, and each individual layer is $\mathrm{Maximal}$ with respect to $\mu$.
+  \item For any nonnegative column tilts $(f, g, k)$ supported on $(T_0, T_1, T_2)$ that satisfy $\mathrm{Joint3}(H, S,\allowbreak A|_{T_0},\allowbreak B|_{T_1},\allowbreak C|_{T_2},\allowbreak V_H \cdot D)$, the perturbation inequality (\code{perturb3}) yields
+  \begin{equation}
+  \label{eq:perturb3}
+    \sum_{i \in S} \mu(i)\, A.\mathrm{gain}_H(i, f)\, B.\mathrm{gain}_H(i, g)\, C.\mathrm{gain}_H(i, k)
+    \le D \cdot A.\mathrm{cost}(f)^H\, B.\mathrm{cost}(g)^H\, C.\mathrm{cost}(k)^H.
+  \end{equation}
+  \item If $A$ satisfies the asymptotic \code{Ready} conditions (\code{DiagonalRamsey/TiltCosts.lean}: $H \ge 10^{36}$, $a \in (0, 1]$, $(1 - h_0)H = J$, $0 < 1 - h_0$, $2(1 - h_0) \le a$, $p_0 \in [0.16, 1]$, $\theta \in [0, 1)$, $\mathrm{tilt}(p_0, \theta, h_0) \le \exp((J\,\mathrm{charge}(p_0, \theta) + 10^{-6})/H)$, and $\exp(H \cdot 15(2(1-h_0)/a)^2) \le 1 + 10^{-36}$) with $2 a J = \eta$, and every proper subset $T_0 \subsetneq A.Y$ obeys $\mathrm{Joint3}(H, X, A|_{T_0}, B, C, V_H \cdot (|T_0|/|A.Y|)^\eta)$, then $A.\nu$ is $a$-spread on $A.Y$ (\code{spread3}).
+  \item For an $a$-spread \code{Ready} layer $A$ with $A.d \ge 0$, combining \code{Ready.corrected} with the centering test of~\cite{truthmines2026ramsey2} (\code{Maximal.center}) forces $\sum_{i \in X} \mu(i)\,|A.\mathrm{diff}_H(i)| \le 4 \cdot 10^{-18}$.
+  Combined with $\mathrm{Locked3}(H, X, A, B, C, \delta_0)$ evaluated at $t = \pm 10^{-10}$, this yields (\code{Locked3.small3})
+  \begin{equation}
+  \label{eq:error-small}
+    \sum_{i \in X} \mu(i)\,|A.\mathrm{error}_H(\delta_0, i)| \le 5 \cdot 10^{-18}.
+  \end{equation}
+\end{itemize}
+
+\subsection{Three-Colour Simultaneous Descent and Logarithmic Projection}
+\label{sec:descent-proj}
+
+Define the three-layer arena $\mathrm{Arena3}(G_0, G_1, G_2; X, Y_0, Y_1, Y_2; k_0, k_1, k_2, k_{\mathrm{init}})$ by requiring $X \cup Y_c$ to avoid $K_{k_c}$ in $G_c$ ($c = 0, 1, 2$), and each $Y_c$ to avoid $K_{k_{\mathrm{init}}}$ in both colours $c' \neq c$.
+Observe the structural advantage over single-book inductions:
+\begin{itemize}[leftmargin=1.5em, nosep]
+  \item Shrinking any $Y_c$ to $T_c \subseteq Y_c$ preserves $\mathrm{Arena3}$ (\code{Arena3.shrink}).
+  \item For any $v \in X$, stepping in colour~$0$ passes from $(X, Y_0, Y_1, Y_2)$ with targets $(k_0 + 1, k_1, k_2)$ to $(N_{G_0}(X, v), N_{G_0}(Y_0, v), Y_1, Y_2)$ with targets $(k_0, k_1, k_2)$, leaving $Y_1$ and $Y_2$ untouched (\code{Arena3.step0}), and cyclically for colours~$1$ and~$2$.
+\end{itemize}
+
+For parameters $u > 0$, $J > 0$, $\theta \in [0, 1)$, and densities $p_0, p_1, p_2 \in [0.16, 1]$, define the colour-$0$ move price and the symmetric three-move price sum
+\begin{equation}
+\label{eq:move-term}
+\begin{aligned}
+  &\mathrm{tripleMoveTerm}(u, J, \theta; p_0, p_1, p_2) \\
+  &\qquad := \exp\bigl(-u + \mathrm{full}(p_0, J) + \mathrm{partialCost}(p_1, J, \theta) + \mathrm{partialCost}(p_2, J, \theta)\bigr),
+\end{aligned}
+\end{equation}
+where $\mathrm{full}(p, J) := -J \log p + 10^{-6}$ and $\mathrm{partialCost}(p, J, \theta) := J\,\mathrm{charge}(p, \theta) + 2 \cdot 10^{-6}$, and
+\begin{equation}
+\label{eq:move-sum}
+\begin{aligned}
+  \mathrm{tripleMoveSum}(u, J, \theta; p_0, p_1, p_2)
+  :={}& \mathrm{tripleMoveTerm}(u, J, \theta; p_0, p_1, p_2) \\
+      & + \mathrm{tripleMoveTerm}(u, J, \theta; p_1, p_2, p_0) \\
+      & + \mathrm{tripleMoveTerm}(u, J, \theta; p_2, p_0, p_1).
+\end{aligned}
+\end{equation}
+At any admissible pivot $v \in X$ (i.e.\ \code{Layer.Good}: $A.\nu \ge 0$, $\sum_{j \in A.Y} A.\nu(j) = 1$, $A.\mathrm{mass}(v) \ge p_0$, $A.d \ge p_0$, and $|A.\mathrm{diff}_H(v)| \le 10^{-6}$, with weight normalization supplied by $\mathrm{Winner3}$), $e^{-u}$ is the step discount from decrementing one clique target, $\exp(\mathrm{full}(p_0, J))$ bounds $A.\mathrm{cost}(A.\mathrm{tilt}(v, 1))^H$ (supported on $N_{G_0}(Y_0, v)$), $\exp(\mathrm{partialCost}(p_c, J, \theta))$ bounds the unshrunk partial-tilt costs $B.\mathrm{cost}(B.\mathrm{tilt}(v, \theta))^H$ and $C.\mathrm{cost}(C.\mathrm{tilt}(v, \theta))^H$, and $\exp(J \log 1.19 + 10^{-6})$ bounds the negative-tilt $H$-th power cost $A.\mathrm{cost}(A.\mathrm{tilt}(v, -0.19))^H$.
+
+We say that a valid polynomial profile $P$ (Section~\ref{sec:schur}) satisfies $\mathrm{TriplePrices}(P, \theta, L_0,\allowbreak p_0, p_1, p_2, J, u)$ if $\theta = P.z$, $L_0 + 3 \cdot 10^{-5} \le P.C$, $\mathrm{tripleMoveSum}(u, J, \theta;\allowbreak p_0, p_1, p_2) \le L_0$, $\exp(\mathrm{full}(p_c, J)) \le 10^5$ ($c = 0, 1, 2$), $\exp(J \log 1.19 + 10^{-6}) \le 10^5$, and $\exp(3(J \log 1.19 + 10^{-6})) \le 10^5$.
+
+\begin{theorem}[Three-colour simultaneous-neighbourhood diagonal projection]
+\label{thm:triple-joint-log}
+Suppose $\tau, \eta > 0$, $\theta \in [0, 1)$, $0.16 \le p_c < r_c$ with $p_c \le 1$ ($c = 0, 1, 2$), $\tau a_2 \le u$, $\varepsilon > 0$, and $\mathrm{TriplePrices}(P, \theta, L_0, p_0, p_1, p_2, \tau + \eta, u)$ holds.
+Then there exists $K_{\mathrm{const}} \in \R$ such that for every tri-partition $(G_0, G_1, G_2)$, every nonempty finite set $W$ avoiding $(K_k, K_k, K_k)$ in $(G_0, G_1, G_2)$, every subset $X \subseteq W$ with $|X| \ge \varepsilon |W|$ and $\mathrm{Degrees}(G_c, X, W, r_c)$ ($c = 0, 1, 2$), and every $C_2 \in \R$ for which all three colour permutations of the off-diagonal terminal bound $|Y'| \le \exp(a_2 i + b_2 k + C_2)$ hold for every finite $(i, k, k)$-free set $Y' \subseteq \iota$, one has
+\begin{equation}
+\label{eq:triple-log}
+  (1 + 3\tau)\log |W| \le 3(u + \tau b_2) k + 3\tau C_2 + K_{\mathrm{const}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $J := \tau + \eta$ and $a := \eta / (2J) \in (0, 1]$, so $2 a J = \eta$.
+Choose a large common integer power $H \ge 10^{36}$ such that all three layers with $(h_c = 1 - J/H, J, a, p_c, \theta)$ satisfy \code{Ready}.
+Define the three-layer capacity
+\[
+  \mathrm{cap3}(u, L_{\mathrm{off}}, \eta; i_0, i_1, i_2; Y_0, Y_1, Y_2)
+  := \exp\bigl(u(i_0 + i_1 + i_2) + L_{\mathrm{off}}\bigr)\, |Y_0|^\eta |Y_1|^\eta |Y_2|^\eta,
+\]
+with $L_{\mathrm{off}} := 3\tau(b_2 k + C_2) + u - \log(10^{-5})$.
+Because $\tau a_2 \le u$, every $\mathrm{Arena3}$ state $(X', Y_0', Y_1', Y_2'; i_0, i_1, i_2; k)$ obeys $|Y_c'| \le \exp((u/\tau) i_c + b_2 k + C_2)$ ($c = 0, 1, 2$), so raising to the power $\tau$ and multiplying by $|Y_c'|^\eta$ yields
+\[
+  (|Y_0'| |Y_1'| |Y_2'|)^J \le \mathrm{cap3}(u, L_{\mathrm{off}}, \eta; i_0, i_1, i_2; Y_0', Y_1', Y_2') \cdot 10^{-5} e^{-u}.
+\]
+By strong induction on $i_0 + i_1 + i_2 + |Y_0| + |Y_1| + |Y_2|$ (\code{triple\us descent}), $\mathrm{Sweep3}$ holds for $\mathrm{cap3}$ at every $\mathrm{Arena3}$ state.
+Indeed, suppose $\mathrm{Sweep3}$ fails; then \code{failed\us sweep3} gives a triple $(A, B, C)$ that is $\mathrm{Winner3}$ and $\mathrm{Locked3}$ in all three orientations.
+By the inductive hypothesis on proper subsets $T_c \subsetneq Y_c$, all three column weightings are $a$-spread (\code{spread3}), so~\eqref{eq:error-small} holds in all three colours.
+Markov's inequality (\code{good\us subset3}) extracts a good subset $S \subseteq X'$ of row mass at least $1 - 10^{-9}$ on which $\mu(i) > 0$ and $|A.\mathrm{error}_H|, |B.\mathrm{error}_H|, |C.\mathrm{error}_H| \le 10^{-6}$.
+By~\eqref{eq:layer-regular}, every $v \in S$ is \code{Good} in all three layers and every $i \in S$ has its row multipliers within relative error $10^{-9}$ of the three reference scales.
+Now~\eqref{eq:perturb3} applied to each $v \in S$ with the tilt-gain identity $A.\mathrm{gain}_H(i, A.\mathrm{tilt}(v, x)) = \mathrm{response}_H(x\, A.\mathrm{corr}_H(v, i))$ yields all nine correlation tests of Theorem~\ref{thm:schur-impossible} (\code{defeats3}):
+the three $(i_c - 1)$ inductive calls give the three clique moves summing to at most $\mathrm{tripleMoveSum} \le L_0$ (\code{move3});
+the terminal bound at $\{v\}$ gives the diagonal atom bound $\le 10^{-5}$ (\code{singleton\us joint3} and \code{main\us test3});
+and the unrestricted full-tilt and $-0.19$-tilt tests give the seven $10^5$ bounds (\code{single\us unrestricted3} and \code{test3}).
+This contradicts Theorem~\ref{thm:schur-impossible}.
+
+Finally, apply the resulting $\mathrm{Sweep3}$ inequality at $(X, W, W, W; k, k, k)$ with increments $\delta_c := \min((r_c - p_c)/2, 1) \in (0, 1]$ and unit weights $\alpha = \beta = \gamma = 1$.
+Every $i \in X$ satisfies $A.\mathrm{part}_H(i) \ge ((r_c - p_c - \delta_c)|W|)^H$ in each colour, giving
+\[
+  \varepsilon |W| \prod_{c=0}^{2} \bigl((r_c - p_c - \delta_c)|W|\bigr)^H
+  \le \frac{\mathrm{cap3}(u, L_{\mathrm{off}}, \eta; k, k, k; W, W, W)}{(\delta_0 \delta_1 \delta_2)^H} \cdot \bigl(|W|^{1 - J/H}\bigr)^{3H}.
+\]
+Since $3\eta + 3(1 - J/H)H = 3H - 3\tau$, taking logarithms cancels $3H \log |W|$ and leaves~\eqref{eq:triple-log} with an explicit constant $K_{\mathrm{const}}$ depending only on $u, \varepsilon, H, \delta_c, r_c - p_c - \delta_c$.
+\end{proof}
+
+\section{The Degree-18 Schur-Positive Gram Polynomial Enclosure}
+\label{sec:schur}
+
+To discharge the contradiction step (\code{defeats3}) inside Theorem~\ref{thm:triple-joint-log}, we compare the finite-$H$ exponential response of the three clique moves and unrestricted negative-tilt tests against a single $S_3$-symmetric polynomial in the three Gram covariance matrices.
+
+\subsection{Symmetric Polynomial Profile and Pointwise Enclosure}
+\label{sec:enclosure}
+
+Write $e_1(x, y, z) := x + y + z$ and $e_2(x, y, z) := xy + yz + zx$.
+For a rational profile $P = (z, C, A, B, w) \in \Q^5$ with $z \in [0.2, 1)$, $C, A, B \in [0, 1]$, and $w \in [0, 0.25]$, define the symmetric polynomial of degree at most $18$ (degree $18$ whenever $B, w > 0$)
+\begin{equation}
+\label{eq:triple-poly}
+  P_{\mathrm{poly}}(x, y, z) := A\,(x + y + z) + B\bigl(1 + w(x + y + z)\bigr)^{16}(xy + yz + zx),
+\end{equation}
+and the pointwise exponential envelope
+\begin{equation}
+\label{eq:triple-envelope}
+  E_{\theta}(x, y, z) := 0.99998\Bigl(\exp\bigl(x + \theta(y + z)\bigr) + 10^{-11}\exp\bigl(-0.19(x + y + z)\bigr)\Bigr).
+\end{equation}
+A profile $P$ is \emph{valid} (\code{TripleProfile.Valid}) if its coefficients satisfy the bounds above and, with $\theta = P.z$,
+\begin{equation}
+\label{eq:pointwise-enclosure}
+  C + P_{\mathrm{poly}}(x, y, z) \le E_{\theta}(x, y, z)
+  \qquad \text{for all } x, y, z \in [-1024, 1024].
+\end{equation}
+Because $P_{\mathrm{poly}}$ is invariant under cyclic permutations of $(x, y, z)$,~\eqref{eq:pointwise-enclosure} simultaneously encloses all three colour orientations $(x, y, z)$, $(y, z, x)$, and $(z, x, y)$.
+
+A key algebraic reduction eliminates two of the three variables at fixed sum $s := x + y + z$: setting $d := x - s/3$, the identity
+\begin{equation}
+\label{eq:e2-quad}
+  e_2(x, y, z) = \frac{s^2}{3} - \frac{3}{4} d^2 - \frac{1}{4}(y - z)^2 \le \frac{s^2}{3} - \frac{3}{4} d^2
+\end{equation}
+upper-bounds $e_2(x, y, z)$ solely by $(s, d)$, while the exponent of the move term satisfies
+\[
+  x + \theta(y + z) = \frac{1 + 2\theta}{3} s + (1 - \theta) d.
+\]
+Hence on every subinterval $s \in [a, b] \subseteq [-3072, 512]$ with rational factor bounds $0 \le \mathrm{low}(a) \le B(1 + w s)^{16} \le \mathrm{high}(a, b)$, maximizing the difference between a concave quadratic upper bound in $d$ and an affine tangent lower bound to $\exp(x + \theta(y+z))$ reduces~\eqref{eq:pointwise-enclosure} to a finite rational inequality (\code{TripleProfile.patch}).
+
+\begin{proposition}[Certified degree-$18$ symmetric profile]
+\label{prop:profile-valid}
+For the profile \code{tripleProfile} given by
+\begin{gather*}
+  \theta = z = \frac{37}{100} = 0.37,
+  \qquad
+  C = \frac{655}{1000} = 0.655,
+  \qquad
+  w = \frac{8}{1000} = 0.008, \\
+  A = \frac{300891}{1000000},
+  \qquad
+  B = \frac{175064}{1000000},
+\end{gather*}
+\code{tripleProfile.Valid} holds; in particular, the pointwise enclosure~\eqref{eq:pointwise-enclosure} holds for every $(x, y, z) \in [-1024, 1024]^3$.
+\end{proposition}
+
+\begin{proof}
+Because $x, y, z \in [-1024, 1024]$, their sum satisfies $s = x + y + z \ge -3072$.
+We split at $s = 512$:
+\begin{itemize}[leftmargin=1.5em, nosep]
+  \item For $s \in [-3072, 512]$, the interval is partitioned into $686$ consecutive rational subintervals stored in \code{tripleGrid} (each paired with a tangent slope parameter), and the Boolean verifier \code{TripleProfile.check} checks the exact rational patch condition on every subinterval inside the Lean~4 kernel (\code{tripleProfile\us valid}).
+  \item For $s \ge 512$ (\code{positive\us tail\us le}), observe that $1 + w s \ge 5$ and hence $B(1 + w s)^{16} \ge \tfrac{1}{10}\cdot 5^{16} \ge 2$.
+  If $d \le -\tfrac{2}{3} s - 1$, then~\eqref{eq:e2-quad} forces $e_2(x, y, z) \le -s$, so $C + A s + B(1+ws)^{16} e_2 \le 1 + s - 2s \le 0 \le E_{\theta}(x, y, z)$.
+  If instead $d > -\tfrac{2}{3} s - 1$, then $x + 0.37(y+z) = 0.58 s + 0.63 d \ge 0.16 s - 0.63$.
+  Setting $t := 1 + (0.16 s - 0.63)/36 \ge 1 + 0.0043 s$, we have $2(1 + 0.008 s) \le t^2$ and $0.016 s \le t^2$, whence
+  \[
+    C + P_{\mathrm{poly}}(x, y, z)
+    \le 10(1 + w s)^{16} s^2
+    \le \frac{10}{16}\, t^{36}
+    \le \frac{10}{16} \exp(0.16 s - 0.63)
+    \le E_{0.37}(x, y, z). \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+\subsection{Schur Positivity and Impossibility of the Nine Correlation Tests}
+\label{sec:schur-impossible}
+
+For $H \ge 1$, recall the finite-power response $\mathrm{response}_H(x) := \max(1 + x/H, 0)^H$ and its three-layer product $\mathrm{allThree}_H(x, y, z) := \mathrm{response}_H(x)\,\mathrm{response}_H(y)\,\mathrm{response}_H(z)$.
+Following~\cite{truthmines2026ramsey2} (\code{DiagonalRamsey/Kernels.lean}), a matrix $K : \iota \times \iota \to \R$ is \emph{positive} on $S$ if $\sum_{v, i \in S} f(v) f(i) K(v, i) \ge 0$ for every $f : \iota \to \R$, and a \emph{Schur kernel} on $S$ (\code{Kernel S K}) if entrywise multiplication by $K$ preserves positivity on $S$.
+By the Schur product theorem (\code{kernel\us of\us gram}), every Gram matrix $K(v, i) = \sum_{j \in Y} \omega(j)\phi(v, j)\phi(i, j)$ with $\omega \ge 0$---in particular each layer's centered covariance matrix $A.\mathrm{gram}_H$---is a \code{Kernel} on $S$.
+Expanding
+\[
+  P_{\mathrm{poly}}(x, y, z)
+  = A(x + y + z) + B \sum_{m=0}^{16} \binom{16}{m} w^m (x + y + z)^m (xy + yz + zx)
+\]
+into monomials with nonnegative coefficients and applying Schur closure repeatedly proves (\code{TripleProfile.poly\us mean}) that for any real weights $\mu : \iota \to \R$ and any three Schur kernels $K_0, K_1, K_2$ on $S$,
+\begin{equation}
+\label{eq:schur-mean}
+  \sum_{v \in S} \sum_{i \in S} \mu(v)\mu(i)\, P_{\mathrm{poly}}\bigl(K_0(v, i), K_1(v, i), K_2(v, i)\bigr) \ge 0.
+\end{equation}
+
+On the finite-$H$ side, for $H \ge 10^{36}$ and real triples $(x, y, z)$ and $(t, u, w)$ satisfying the relative-error bounds $|t - x| \le 10^{-9}|x|$, $|u - y| \le 10^{-9}|y|$, and $|w - z| \le 10^{-9}|z|$, the comparison splits at $m := \max(|x|, |y|, |z|) = 1024$:
+\begin{itemize}[leftmargin=1.5em, nosep]
+  \item On the compact cube $m \le 1024$, for any $|a| \le 1$ we have $|at - ax| \le 2 \cdot 10^{-6}$ and $|at| \le 1025$, whence $0.999996\,\exp(a x) \le \mathrm{response}_H(a t)$ (\code{compact\us near3}) and therefore $0.99998\,\exp(a x + b y + c z) \le \mathrm{allThree}_H(a t, b u, c w)$ for $|a|, |b|, |c| \le 1$; the validity hypothesis~\eqref{eq:pointwise-enclosure} (\code{Valid.compact}) then yields the bound.
+  \item In the exterior $m \ge 1024$, the profile bounds give $P.C + P_{\mathrm{poly}}(x, y, z) \le 7 m^{18}$, while the perturbed coordinate $v_c$ corresponding to a coordinate of $(x, y, z)$ attaining $m$ (with $(v_0, v_1, v_2) := (t, u, w)$) obeys $\mathrm{response}_H(v_c) + \mathrm{response}_H(-0.19 v_c) \ge \mathrm{response}_H(0.18 m) \ge 10^{13} m^{18}$ (\code{single\us coord\us dom}), so even multiplied by $10^{-11}$ the unrestricted single-layer buffer dominates $7 m^{18}$.
+\end{itemize}
+Combining both regimes (\code{triple\us response\us bound}) gives, for all $x, y, z, t, u, w \in \R$ with $|t - x| \le 10^{-9}|x|$, $|u - y| \le 10^{-9}|y|$, and $|w - z| \le 10^{-9}|z|$, writing $(v_0, v_1, v_2) := (t, u, w)$,
+\begin{equation}
+\label{eq:response-bound}
+\begin{aligned}
+  P.C + P_{\mathrm{poly}}(x, y, z)
+  \le{}& \mathrm{allThree}_H(t,\, \theta u,\, \theta w)
+       + 10^{-11}\,\mathrm{allThree}_H(-0.19 t,\, -0.19 u,\, -0.19 w) \\
+      & + 10^{-11}\sum_{c=0}^{2} \bigl(\mathrm{response}_H(v_c) + \mathrm{response}_H(-0.19 v_c)\bigr),
+\end{aligned}
+\end{equation}
+and symmetrically under cyclic permutations of $(x, y, z)$ and $(t, u, w)$.
+
+\begin{theorem}[Impossibility of the three-colour correlation test system]
+\label{thm:schur-impossible}
+Let $P$ be a valid \code{TripleProfile} with $\theta = P.z$, let $L \in \R$ satisfy $L + 3 \cdot 10^{-5} \le P.C$, let $H \ge 10^{36}$, and let $(G_0, G_1, G_2)$ partition all distinct pairs on $S$.
+Suppose $K_0, K_1, K_2$ are Schur kernels on $S$, $\mu : \iota \to \R_{\ge 0}$ satisfies $\mu(i) > 0$ for all $i \in S$ and total mass $M := \sum_{i \in S} \mu(i) \ge 1 - 10^{-9}$, and there exist reference scales $r_0, r_1, r_2 > 0$ and row multipliers $\rho_0, \rho_1, \rho_2 : \iota \to \R$ satisfying $|\rho_c(i) - r_c| \le 10^{-9} r_c$ for all $i \in S$ ($c = 0, 1, 2$).
+Then it is impossible for every $v \in S$ to satisfy the nine correlation tests (\code{TripleTests}) for $t_c(v, i) := K_c(v, i) \rho_c(i)$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2em, nosep]
+  \item Move sum: $\sum_{c=0}^{2} \sum_{i \in N_{G_c}(S, v)} \mu(i)\,\mathrm{allThree}_H(t_c(v, i), \theta t_{c+1}(v, i), \theta t_{c+2}(v, i)) \le L$ (indices mod~$3$).
+  \item Diagonal atom: $\mu(v)\,\mathrm{allThree}_H(t_2(v, v), \theta t_0(v, v), \theta t_1(v, v)) \le 10^{-5}$.
+  \item Six single-layer tests and one joint negative test: for each $c \in \{0, 1, 2\}$,
+  \begin{align*}
+    \sum_{i \in S} \mu(i)\,\mathrm{response}_H(t_c(v, i)) &\le 10^5,
+    \qquad
+    \sum_{i \in S} \mu(i)\,\mathrm{response}_H(-0.19\,t_c(v, i)) \le 10^5, \\
+    \sum_{i \in S} \mu(i)\,\mathrm{allThree}_H\bigl(-0.19\,t_0(v, i),\, &-0.19\,t_1(v, i),\, -0.19\,t_2(v, i)\bigr) \le 10^5.
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Rescale each kernel by its positive constant reference scale: $\widetilde{K}_c(v, i) := r_c K_c(v, i)$ remains a Schur kernel on $S$, and $|t_c(v, i) - \widetilde{K}_c(v, i)| = |K_c(v, i)|\,|\rho_c(i) - r_c| \le 10^{-9}|\widetilde{K}_c(v, i)|$.
+For every pair $(v, i) \in S \times S$:
+\begin{itemize}[leftmargin=1.5em, nosep]
+  \item If $v \neq i$, then $(v, i)$ is an edge of exactly one $G_c$; apply~\eqref{eq:response-bound} in the cyclic orientation placing colour $c$ first.
+  \item If $v = i$, apply~\eqref{eq:response-bound} in the orientation placing colour~$2$ first.
+\end{itemize}
+Multiply by $\mu(v)\mu(i)$ and sum over all $(v, i) \in S \times S$.
+On the left-hand side,~\eqref{eq:schur-mean} yields a lower bound of $P.C \cdot M^2$.
+On the right-hand side, for each $v \in S$ the $i \neq v$ clique-move terms sum to at most $L$ by~(1), the diagonal term $i = v$ contributes at most $10^{-5}$ by~(2), and the seven $10^{-11}$-weighted buffer sums contribute at most $7 \cdot 10^{-11} \cdot 10^5 = 7 \cdot 10^{-6}$ by~(3).
+Summing over $v \in S$ yields $P.C \cdot M^2 \le M\,(L + 1.7 \cdot 10^{-5})$.
+Dividing by $M \ge 1 - 10^{-9} > 0$ gives
+\[
+  P.C \cdot (1 - 10^{-9}) \le P.C \cdot M \le L + 1.7 \cdot 10^{-5},
+\]
+contradicting $L + 3 \cdot 10^{-5} \le P.C \le 1$.
+\end{proof}
+
+In \code{defeats3}, the good set $S \subseteq X$ of mass $\ge 1 - 10^{-9}$ is extracted by Markov's inequality (\code{good\us subset3}) from the three error-concentration bounds~\eqref{eq:error-small} (each having $\mu$-mean $\le 5 \cdot 10^{-18}$, so the bad set where any of the three errors exceeds $10^{-6}$ has mass at most $3 \cdot 5 \cdot 10^{-12} < 10^{-9}$), and \code{Layer.regular}~\eqref{eq:layer-regular} converts $|A.\mathrm{error}_H| \le 10^{-6}$ into the relative-error bound $|\rho_c(i) - r_c| \le 10^{-9} r_c$ required by Theorem~\ref{thm:schur-impossible}.
+
+\section{Simplex Convexity Reduction and Proof of the Main Theorem}
+\label{sec:simplex}
+
+The remaining challenge in Case~B is that the three colour degrees $(p_0, p_1, p_2)$ vary over the entire balanced region $\{p_c \le 0.353,\; p_0 + p_1 + p_2 \ge 0.9999\}$.
+Rather than certifying the move-price sum at every grid cell, we reduce the entire simplex slice analytically to one extreme vertex.
+
+\subsection{Monotonicity and Convexity on the Truncated Simplex}
+\label{sec:simplex-convex}
+
+Recall $\mathrm{charge}(p, \theta)$ from~\eqref{eq:charge}, $\mathrm{tripleMoveTerm}$ from~\eqref{eq:move-term}, and $\mathrm{tripleMoveSum}$ from~\eqref{eq:move-sum}.
+
+\begin{lemma}[Convexity and single-vertex maximum of the three-move price sum]
+\label{lem:simplex}
+Fix $u \in \R$, $J > 0$, $\theta \in [0, 1)$, and bounds $0 < p_{\mathrm{hi}} \le 1$ and $S_{\min} \in (2 p_{\mathrm{hi}}, 3 p_{\mathrm{hi}}]$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2em, nosep]
+  \item For fixed $\theta \in [0, 1)$, the function $p \mapsto \mathrm{charge}(p, \theta)$ is nonincreasing and convex on $(0, \infty)$.
+  \item Consequently, each exponent $-J\log p_c + J\,\mathrm{charge}(p_{c+1}, \theta) + J\,\mathrm{charge}(p_{c+2}, \theta)$ is convex and coordinatewise nonincreasing on $(0, \infty)^3$, so $\mathrm{tripleMoveSum}(u, J, \theta; p_0, p_1, p_2)$ is convex, $S_3$-symmetric, and coordinatewise nonincreasing on $(0, \infty)^3$.
+  \item For every triple $(p_0, p_1, p_2) \in (0, p_{\mathrm{hi}}]^3$ satisfying $p_0 + p_1 + p_2 \ge S_{\min}$,
+  \begin{equation}
+  \label{eq:simplex-vertex}
+    \mathrm{tripleMoveSum}(u, J, \theta; p_0, p_1, p_2)
+    \le \mathrm{tripleMoveSum}\bigl(u, J, \theta;\, p_{\mathrm{hi}},\, p_{\mathrm{hi}},\, S_{\min} - 2 p_{\mathrm{hi}}\bigr).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), we give a direct calculus verification (the Lean~4 formalization \code{Simplex.lean} proves \code{charge\us anti} and convexity directly from algebraic inequalities on $\log$ without differentiating).
+Rewrite $g(p) := \mathrm{charge}(p, \theta)$ on $(0, \infty)$ as
+\[
+  g(p) = \bigl((1-\theta) p + \theta\bigr)\log\!\left(1 - \theta + \frac{\theta}{p}\right) + (1 - p)(1 - \theta)\log(1 - \theta).
+\]
+Differentiating gives
+\[
+  g'(p) = (1-\theta)\log\!\left(1 + \frac{\theta}{(1-\theta) p}\right) - \frac{\theta}{p}
+  \qquad\text{and}\qquad
+  g''(p) = \frac{\theta^2}{p^3(1 - \theta + \theta/p)} \ge 0.
+\]
+Using $\log(1 + t) \le t$ for $t = \theta/((1-\theta) p) \ge 0$ gives $g'(p) \le 0$ (and $\theta = 0$ gives $g \equiv 0$).
+For~(b), $-\log p$ is also decreasing and convex on $(0, \infty)$, and $x \mapsto e^x$ is increasing and convex, so each summand of $\mathrm{tripleMoveSum}$ is coordinatewise nonincreasing and convex on $(0, \infty)^3$.
+For~(c), first replace $(p_0, p_1, p_2)$ by the scaled-down triple $q_c := (S_{\min} / (p_0 + p_1 + p_2)) p_c$ on the plane $q_0 + q_1 + q_2 = S_{\min}$, which preserves $0 < q_c \le p_c \le p_{\mathrm{hi}}$ and therefore does not decrease $\mathrm{tripleMoveSum}$.
+Set $p_{\mathrm{lo}} := S_{\min} - 2 p_{\mathrm{hi}} > 0$ and $\Delta := 3 p_{\mathrm{hi}} - S_{\min} = p_{\mathrm{hi}} - p_{\mathrm{lo}} \ge 0$.
+If $\Delta = 0$ then $q_0 = q_1 = q_2 = p_{\mathrm{hi}}$; if $\Delta > 0$, define the three weights $\lambda_c := (p_{\mathrm{hi}} - q_c)/\Delta \ge 0$.
+Then $\lambda_0 + \lambda_1 + \lambda_2 = (3 p_{\mathrm{hi}} - S_{\min})/\Delta = 1$, and
+\[
+  (q_0, q_1, q_2)
+  = \lambda_0 (p_{\mathrm{lo}}, p_{\mathrm{hi}}, p_{\mathrm{hi}})
+  + \lambda_1 (p_{\mathrm{hi}}, p_{\mathrm{lo}}, p_{\mathrm{hi}})
+  + \lambda_2 (p_{\mathrm{hi}}, p_{\mathrm{hi}}, p_{\mathrm{lo}}).
+\]
+By convexity and $S_3$-symmetry of $\mathrm{tripleMoveSum}$, its value at $(q_0, q_1, q_2)$ is at most its common value at the three permutations of $(p_{\mathrm{hi}}, p_{\mathrm{hi}}, p_{\mathrm{lo}})$.
+\end{proof}
+
+\subsection{Single-Vertex Certificate, Finite-Bucket Case B, and Main Proof}
+\label{sec:caseB-main}
+
+Instantiate Lemma~\ref{lem:simplex} with $p_{\mathrm{hi}} = 0.353$, $S_{\min} = 0.9999$ (so $p_{\mathrm{lo}} = 0.2939$), $\theta = 0.37$, $J_B = 4.250001$ ($\tau = 4.25$, $\eta = 10^{-6}$), and $u_B = 7.3465$.
+Using the fixed-point integer exponential bounds of~\cite{truthmines2026ramsey2} (\code{Cert.scale} $= 10^{11}$), the three summands at the extreme vertex $(0.353, 0.353, 0.2939)$ are certified inside the Lean~4 kernel (\code{vertex\us tripleMoveSum\us le}) as
+\[
+  \mathrm{tripleMoveTerm}(u_B, J_B, 0.37;\, 0.353, 0.353, 0.2939) \le 0.16680286652
+\]
+(twice, for the two permutations with $0.353$ first) and
+\[
+  \mathrm{tripleMoveTerm}(u_B, J_B, 0.37;\, 0.2939, 0.353, 0.353) \le 0.32099140960,
+\]
+whose sum is $0.65459714264 \le 0.65497 =: L_0$.
+Since $L_0 + 3 \cdot 10^{-5} = 0.655 = \code{tripleProfile.C}$ and all seven unrestricted tilt cost bounds lie well below $10^5$, Lemma~\ref{lem:simplex}(c) immediately certifies $\mathrm{TriplePrices}(\code{tripleProfile}, 0.37, 0.65497, p_0, p_1, p_2, J_B, u_B)$ uniformly across the entire truncated simplex $\{p_c \in [0.16, 0.353],\; p_0 + p_1 + p_2 \ge 0.9999\}$ (\code{simplex\us triplePrices}).
+
+\begin{theorem}[Case B low-degree bound]
+\label{thm:caseB}
+There exists $C_B \ge 0$ such that for every tri-partition $(G_0, G_1, G_2)$, every $(k, k, k)$-free finite vertex set $S$ with $|S| \ge 200{,}000$, and every subset $V_{\mathrm{low}} \subseteq S$ satisfying $|V_{\mathrm{low}}| \ge |S|/2$ and $|N_{G_c}(S, v)| \le 0.353 |S|$ for all $v \in V_{\mathrm{low}}$ and $c \in \{0, 1, 2\}$,
+\begin{equation}
+\label{eq:caseB}
+  |S| \le \exp(U_B k + C_B),
+  \qquad U_B = 3.15987475327 \quad (\exp(U_B) \approx 23.5676 < 23.6).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Define the finite bucket box $\mathcal{B} := \{29397, \dots, 35300\}^3$, of cardinality $|\mathcal{B}| = 5904^3 = 205{,}797{,}003{,}264$, and call $b = (b_0, b_1, b_2) \in \mathcal{B}$ \emph{valid} if $b_0 + b_1 + b_2 \ge 99997$.
+For each valid $b \in \mathcal{B}$, set $r_c := b_c / 10^5$ and $p_c := (b_c - 1) / 10^5$.
+Then $0.16 \le 0.29396 \le p_c < r_c \le 0.353$ and $p_0 + p_1 + p_2 = (b_0 + b_1 + b_2 - 3)/10^5 \ge 0.99994 \ge 0.9999$, while $\tau A_2 = 4.25 \cdot 1.716 = 7.293 \le 7.3465 = u_B$.
+Thus \code{simplex\us triplePrices} and Theorem~\ref{thm:triple-joint-log} (with $\varepsilon_B := (2 \cdot 5904^3)^{-1}$) furnish a finite constant $K_b \in \R$ for each valid bucket $b \in \mathcal{B}$.
+Set $K_{\max} := \max(0, \max_{b \in \mathcal{B},\, \text{valid}} K_b)$ and $C_B := (3 \cdot 4.25 \cdot C_2 + K_{\max}) / (1 + 3 \cdot 4.25)$, where $C_2$ is the Level~2 constant from~\eqref{eq:level2}.
+
+Now assign every $v \in V_{\mathrm{low}}$ to the bucket $b(v) = (b_0(v), b_1(v), b_2(v))$ with $b_c(v) := \lfloor 10^5 |N_{G_c}(S, v)| / |S| \rfloor$.
+Since $|N_{G_c}(S, v)| \le 0.353 |S|$, we have $b_c(v) \le 35300$.
+Moreover,~\eqref{eq:deg-sum} and $|S| \ge 200{,}000$ give
+\[
+  \sum_{c=0}^{2} \frac{|N_{G_c}(S, v)|}{|S|} = 1 - \frac{1}{|S|} \ge 1 - \frac{1}{200{,}000} = 0.999995,
+\]
+and since each floor loses strictly less than $1$, we obtain $b_0(v) + b_1(v) + b_2(v) > 99999.5 - 3 = 99996.5$, hence $b_0(v) + b_1(v) + b_2(v) \ge 99997$ (and each $b_c(v) \ge 99997 - 2 \cdot 35300 = 29397$).
+Thus $b(v)$ is a valid bucket in $\mathcal{B}$ for every $v \in V_{\mathrm{low}}$.
+By the pigeonhole principle over the $5904^3$ buckets of $\mathcal{B}$, some valid bucket $b^*$ receives a subset $X := \{v \in V_{\mathrm{low}} : b(v) = b^*\}$ of size $|X| \ge |V_{\mathrm{low}}| / 5904^3 \ge \varepsilon_B |S|$.
+Every $v \in X$ satisfies $|N_{G_c}(S, v)| \ge (b^*_c / 10^5) |S| = r_c |S|$ ($c = 0, 1, 2$).
+Applying Theorem~\ref{thm:triple-joint-log} to $X \subseteq S$ with Level~2~\eqref{eq:level2} as the symmetric terminal bound yields
+\[
+  \log |S| \le \frac{3(u_B + 4.25 B_2)}{1 + 3 \cdot 4.25} k + C_B \le U_B k + C_B,
+\]
+since $3(7.3465 + 4.25 \cdot 1.67911983195) / 13.75 \approx 3.159874753263 < 3.15987475327 = U_B$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $C_A \ge 0$ and $C_B \ge 0$ be the constants from Theorem~\ref{thm:one-colour-strata}(iv) and Theorem~\ref{thm:caseB}, and set $C_{\max} := \max(C_A, C_B, \log 200000)$.
+Because $U_A = 3.15758570075 < U_B = 3.15987475327 < \log(118/5) \approx 3.161246712032$ (certified via fixed-point integer arithmetic inside \code{Main.lean} as $\exp(U_B) < 118/5$), the gap $\delta := \log(118/5) - U_B > 0$ is strictly positive.
+Choose $K \in \N$ large enough that $C_{\max} + 1 \le \delta K$ (and $K \ge 1$).
+
+Let $k \ge K$ and $n \in \N$ satisfy $(118/5)^k < n + 1$, and suppose for contradiction that there exists a symmetric $3$-colouring $c : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \mathrm{Fin}\,3$ avoiding a monochromatic $K_k$ in all three colours.
+Let $(G_0, G_1, G_2)$ be its induced tri-partition on $S := \mathrm{Fin}\,n$.
+If $|S| < 200{,}000$, then $n \le \exp(C_{\max}) \le \exp(U_B k + C_{\max})$.
+Otherwise $|S| \ge 200{,}000$.
+For each $c \in \{0, 1, 2\}$, define the high-degree set $H_c := \{v \in S : |N_{G_c}(S, v)| \ge 0.353 |S|\}$, and let $V_{\mathrm{low}} := S \setminus (H_0 \cup H_1 \cup H_2)$.
+Since $|H_0| + |H_1| + |H_2| + |V_{\mathrm{low}}| \ge |S|$:
+\begin{itemize}[leftmargin=1.5em, nosep]
+  \item If $|H_c| \ge |S|/6$ for some $c \in \{0, 1, 2\}$, applying Theorem~\ref{thm:one-colour-strata}(iv) in colour $c$ (via cyclic rotation of $(G_0, G_1, G_2)$) yields $n = |S| \le \exp(U_A k + C_A) \le \exp(U_B k + C_{\max})$.
+  \item Otherwise $|H_c| < |S|/6$ for all three colours, so $|V_{\mathrm{low}}| > |S| - 3(|S|/6) = |S|/2$ and every $v \in V_{\mathrm{low}}$ satisfies $|N_{G_c}(S, v)| < 0.353 |S|$ (hence $\le 0.353 |S|$) for all $c \in \{0, 1, 2\}$; Theorem~\ref{thm:caseB} then yields $n = |S| \le \exp(U_B k + C_B) \le \exp(U_B k + C_{\max})$.
+\end{itemize}
+In every case, $n \le \exp(U_B k + C_{\max})$, and since $e^{U_B k + C_{\max}} + 1 \le e^{U_B k + C_{\max} + 1} \le e^{\log(118/5) k} = (118/5)^k$ (using $C_{\max} \ge \log 200000 > 1$), we obtain $n + 1 \le (118/5)^k$, contradicting $(118/5)^k < n + 1$.
+For the equivalence with $R(k, k, k) \le \lfloor (118/5)^k \rfloor$, note that for any real $x \ge 0$ and integer $n \ge 0$, $x < n + 1 \iff \lfloor x \rfloor \le n$; taking $n = \lfloor (118/5)^k \rfloor$ gives~(i), and taking $k$-th roots gives~(ii).
+\end{proof}
+
+\section{Formalization, Verification, and Provenance}
+\label{sec:formalization}
+
+The proof of Theorem~\ref{thm:main} and the supporting three-colour results in Sections~\ref{sec:one-colour}--\ref{sec:simplex} are formally verified in Lean~4 (\code{leanprover/lean4:v4.35.0}) inside the Truth Mines repository pinned at commit
+\[
+  \code{4c1975e13cf9d6096efeec93f92fae0733803f80}.
+\]
+The transitive import closure of \id{TruthMines.ThreeColorDiagonalRamsey.Main} inside the repository consists of $41$ internal Lean~4 modules ($9{,}945$ lines total) across three directories, governed by the repository's root MIT license and importing only Mathlib externally (additional files in those directories and unrelated packages in \id{lake-manifest.json} lie outside this import closure):
+\begin{itemize}[leftmargin=1.5em, nosep]
+  \item $9$ implementation modules ($4{,}164$ lines) under \id{TruthMines/ThreeColorDiagonalRamsey/} (pinned URL \id{https://github.com/tomato414941/truth-mines/tree/4c1975e13cf9d6096efeec93f92fae0733803f80/TruthMines/ThreeColorDiagonalRamsey}, Git tree SHA \id{1cff3a5cf28b243c32dcceeb5776d43e19589ced}): \id{Question.lean} (35), \id{Simplex.lean} (322), \id{OneColor.lean} (969), \id{TripleGrid.lean} (185), \id{TripleEnclosure.lean} (494), \id{TripleResponse.lean} (468), \id{TripleDescent.lean} (1{,}122), \id{Certificate.lean} (436), and \id{Main.lean} (133).
+  \item $31$ supporting modules ($5{,}210$ lines) under \id{TruthMines/DiagonalRamsey/} (pinned URL \id{https://github.com/tomato414941/truth-mines/tree/4c1975e13cf9d6096efeec93f92fae0733803f80/TruthMines/DiagonalRamsey}, Git tree SHA \id{222d9b664f27e9fa2387050ffcdf16e1c084fe0a}), providing the shared one-colour local restriction engine, layer/correlation/tilt-cost primitives, and fixed-point integer exponential arithmetic (\id{Cert.scale} $= 10^{11}$) originally formalized in~\cite{truthmines2026ramsey2}.
+  \item $1$ supporting module ($571$ lines) in \id{TruthMines/MulticolorRamsey/Foundations.lean} (pinned directory URL \id{https://github.com/tomato414941/truth-mines/tree/4c1975e13cf9d6096efeec93f92fae0733803f80/TruthMines/MulticolorRamsey}, directory Git tree SHA \id{038ce4559c6e659cbdc7cf66442cdde1c8da5a29}, file Git blob SHA \id{df6265c587952c5fef84b31a284e795489244381}), defining \id{IsSymmetricColoring}, \id{HasMonochromaticClique}, and \id{RamseyUpperBound}.
+\end{itemize}
+
+Table~\ref{tab:lean-map} indexes the main definitions and theorems against their exact Lean~4 declarations.
+In particular, \code{EventualThreeColorUpper (118 / 5)} in \id{Question.lean} (L31) is defined directly in terms of \id{RamseyUpperBound} from \id{MulticolorRamsey/Foundations.lean} (L62) as
+\begin{align*}
+  &\exists K : \N,\; \forall k \ge K,\; \forall n : \N, \\
+  &\qquad (118 / 5 : \R)^k < (n : \R) + 1 \to \mathrm{RamseyUpperBound}(\mathrm{fun}\; \_ : \mathrm{Fin}\,3 \mapsto k,\; n).
+\end{align*}
+Note on verification scope: the definitions in Table~\ref{tab:lean-map} are formalized in Lean~4, and the corresponding theorems, lemmas, and propositions are verified inside the Lean~4 kernel; expository commentary, the alternative calculus derivative verification in the proof of Lemma~\ref{lem:simplex}(a), the $\limsup$ corollary~(ii) of Theorem~\ref{thm:main}, illustrative decimal approximations such as $\exp(U_B) \approx 23.5676$ or $\log(118/5) \approx 3.161246712032$, and source-level line/entry counts lie outside the kernel claims.
+
+\FloatBarrier
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical statements in this paper and verified Lean~4 declarations (pinned at commit \id{4c1975e13cf9d6096efeec93f92fae0733803f80}).}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} @{}}
+\toprule
+Paper reference & Lean~4 declaration & Module and line \\
+\midrule
+Target predicate & \id{EventualThreeColorUpper} & \id{Question.lean} (L31) \\
+Multicolour Ramsey predicate & \id{RamseyUpperBound} & \id{Foundations.lean} (L62) \\
+Theorem~\ref{thm:main} & \id{three_color_diagonal_ramsey} & \id{Main.lean} (L27) \\
+Lemma~\ref{lem:holder} & \id{two_color_holder}, \id{matrixBound_compl_of_two_colors} & \id{OneColor.lean} (L146, L199) \\
+Proposition~\ref{prop:one-color-deg} & \id{three_color_run}, \id{three_color_degree_bound} & \id{OneColor.lean} (L333, L394) \\
+Theorem~\ref{thm:one-colour-strata}(i)--(iv) & \id{level0_bound}, \id{level1_bound}, \id{level2_bound}, \id{caseA_bound} & \id{OneColor.lean} (L620, L648, L777, L915) \\
+Definition~\ref{def:triple-joint} & \id{value3}, \id{rows3}, \id{Joint3}, \id{Winner3}, \id{Sweep3}, \id{Locked3} & \id{TripleDescent.lean} (L35--L274) \\
+Compactness maximizer & \id{failed_sweep3} & \id{TripleDescent.lean} (L298) \\
+Theorem~\ref{thm:triple-joint-log} & \id{triple_descent}, \id{triple_joint_log} & \id{TripleDescent.lean} (L789, L933) \\
+Proposition~\ref{prop:profile-valid} & \id{TripleProfile.check_sound}, \id{tripleProfile_valid} & \id{TripleEnclosure.lean} (L466), \id{Certificate.lean} (L43) \\
+Finite-$H$ response bound & \id{triple_response_bound} & \id{TripleResponse.lean} (L204) \\
+Theorem~\ref{thm:schur-impossible} & \id{good_subset3}, \id{triple_tests_impossible} & \id{TripleResponse.lean} (L337, L369) \\
+Lemma~\ref{lem:simplex} & \id{charge_anti}, \id{tripleMoveSum_le_vertex} & \id{Simplex.lean} (L48, L235) \\
+Vertex \& simplex prices & \id{vertex_tripleMoveSum_le}, \id{simplex_triplePrices} & \id{Certificate.lean} (L128, L160) \\
+Theorem~\ref{thm:caseB} & \id{caseB_bound} & \id{Certificate.lean} (L290) \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\paragraph{Independent kernel verification and axiom audit.}
+All $41$ internal modules in the transitive import closure of \id{TruthMines.ThreeColorDiagonalRamsey.Main} were built cleanly from the pinned commit with \code{elan} (\code{leanprover/lean4:v4.35.0}) via \code{lake build} \id{TruthMines.ThreeColorDiagonalRamsey.Main} ($2{,}390$ build jobs) and audited with the repository's compiled environment checker (\id{tools/verify_lean.py} with \code{-{}-compiled -{}-require-compiled}), returning $41$ \code{PASS} and $0$ \code{FAIL} results with zero \code{sorry}, zero \code{native\us decide}, and zero custom axioms.
+Every computational certificate (including \id{tripleProfile_valid}, the one-colour \id{Cert.Term} checks, the split certificates, \id{vertex_tripleMoveSum_le}, and the final $\exp(U_B) < 118/5$ inequality) is discharged by kernel reduction (\code{decide +kernel} or \code{decide}/\code{norm\us num}), never by \code{native\us decide}.
+Direct \code{\#print axioms} checks on the $14$ key theorems below confirm dependence exclusively on the three standard Lean axioms \code{\{propext, Classical.choice, Quot.sound\}}.
+
+To reproduce the complete $41$-module build, compiled environment check, and $14$-theorem axiom audit from a clean checkout in \code{bash} (requires \code{elan} matching \id{lean-toolchain}; run \code{lake exe cache get} before \code{lake build} to fetch prebuilt Mathlib oleans):
+\begin{verbatim}
+git clone https://github.com/tomato414941/truth-mines.git
+cd truth-mines
+git checkout 4c1975e13cf9d6096efeec93f92fae0733803f80
+lake exe cache get
+lake build TruthMines.ThreeColorDiagonalRamsey.Main
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/ThreeColorDiagonalRamsey/*.lean \
+  TruthMines/MulticolorRamsey/Foundations.lean \
+  TruthMines/DiagonalRamsey/{Average,Bands,Closure,Columns}.lean \
+  TruthMines/DiagonalRamsey/{Concentration,Correlation,Descent}.lean \
+  TruthMines/DiagonalRamsey/{Enclosure,FinalPrices,Fixed,Game}.lean \
+  TruthMines/DiagonalRamsey/{Graph,Joint,Kernels,Layer,Moments}.lean \
+  TruthMines/DiagonalRamsey/{Moves,Optimum,Perturb,Powers}.lean \
+  TruthMines/DiagonalRamsey/{Projection,Question,Rates,Response}.lean \
+  TruthMines/DiagonalRamsey/{Symmetry,Threshold,TiltCosts}.lean \
+  TruthMines/DiagonalRamsey/{Tradeoff,TwinMoves,TwinProjection}.lean \
+  TruthMines/DiagonalRamsey/Weights.lean
+lake env lean --stdin <<EOF
+import TruthMines.ThreeColorDiagonalRamsey.Main
+import TruthMines.ThreeColorDiagonalRamsey.OneColor
+import TruthMines.ThreeColorDiagonalRamsey.Simplex
+import TruthMines.ThreeColorDiagonalRamsey.TripleEnclosure
+import TruthMines.ThreeColorDiagonalRamsey.TripleResponse
+import TruthMines.ThreeColorDiagonalRamsey.TripleDescent
+import TruthMines.ThreeColorDiagonalRamsey.Certificate
+#print axioms TruthMines.ThreeColorDiagonalRamsey.three_color_diagonal_ramsey
+#print axioms TruthMines.ThreeColorDiagonalRamsey.three_color_degree_bound
+#print axioms TruthMines.ThreeColorDiagonalRamsey.level0_bound
+#print axioms TruthMines.ThreeColorDiagonalRamsey.level1_bound
+#print axioms TruthMines.ThreeColorDiagonalRamsey.level2_bound
+#print axioms TruthMines.ThreeColorDiagonalRamsey.caseA_bound
+#print axioms TruthMines.ThreeColorDiagonalRamsey.tripleProfile_valid
+#print axioms TruthMines.ThreeColorDiagonalRamsey.triple_response_bound
+#print axioms TruthMines.ThreeColorDiagonalRamsey.triple_tests_impossible
+#print axioms TruthMines.ThreeColorDiagonalRamsey.triple_joint_log
+#print axioms TruthMines.ThreeColorDiagonalRamsey.tripleMoveSum_le_vertex
+#print axioms TruthMines.ThreeColorDiagonalRamsey.vertex_tripleMoveSum_le
+#print axioms TruthMines.ThreeColorDiagonalRamsey.simplex_triplePrices
+#print axioms TruthMines.ThreeColorDiagonalRamsey.caseB_bound
+EOF
+\end{verbatim}
+
+\paragraph{AI assistance, provenance, and licensing.}
+As disclosed in the title footnote, Toru Tanaka serves as human sponsor, project administrator, and submitter; no human authorship or human mathematical verification is claimed.
+AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof engineering, Lean~4 formalization, manuscript drafting, and independent pre-submission cross-vendor auditing.
+The Lean~4 source code in the pinned Truth Mines repository is governed by its root MIT license, while this manuscript is released under the CC~BY~4.0 license.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

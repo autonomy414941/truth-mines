@@ -16,6 +16,7 @@ determinant on its diagonal cannot certify rank on the admissible locus.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix GlynnBoundary TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec allBelow_succ)
 
 variable {K : Type*} [Field K]
 
@@ -38,7 +39,10 @@ private theorem flat (w : Fin 3 → K) {i : Fin 10} (hi : 3 ≤ i.val) : threeNo
 private def V : Matrix (Fin 3) (Fin 3) F9 := fun a j => base (slot a) ⟨j.val,by omega⟩
 
 private theorem vv : ∀ a j k : Fin 3,
-    base (slot a) ⟨j.val+k.val,by omega⟩ = V a j * V a k := by decide +kernel
+    base (slot a) ⟨j.val+k.val,by omega⟩ = V a j * V a k := by
+  intro a j k
+  simp only [V, base, slot, show a.val < 9 by omega, ↓reduceDIte]
+  fin_cases j <;> fin_cases k <;> simp [sq] <;> ring
 
 private theorem hankel_3 (φ : F9 →+* K) (w : Fin 3 → K) :
     hankel φ (threeNodeHeight w) = (V.map φ)ᵀ * Matrix.diagonal w * V.map φ := by
@@ -53,11 +57,55 @@ private theorem hankel_3 (φ : F9 →+* K) (w : Fin 3 → K) :
 private def supported (d : Fin 252) : F9 :=
   if ∀ j, 3 ≤ (label d j).val then 1 else 0
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+private def supportedCode (d : Nat) : Nat :=
+  if allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d + j) % 10)) 5 then 1 else 0
 
-private theorem zero_boundary : ∀ s : Fin 210, (∑ j, supported (extn s j)) = 0 := by decide +kernel
-private theorem nonzero_row : ∃ d : Fin 252, supported d ≠ 0 := by decide +kernel
+private theorem supported_eq_f9OfNat (d : Fin 252) :
+    supported d = f9OfNat (supportedCode d.val) := by
+  unfold supported supportedCode
+  by_cases h : ∀ j : Fin 5, 3 ≤ (label d j).val
+  · have hb : allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) 5 = true := by
+      have hall : ∀ n, n ≤ 5 → allBelow (fun j =>
+          decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) n = true := by
+        intro n hn
+        induction n with
+        | zero => rfl
+        | succ k ih =>
+          refine allBelow_succ ?_ (ih (by omega))
+          simp only [decide_eq_true_eq]
+          exact h ⟨k, by omega⟩
+      exact hall 5 (Nat.le_refl 5)
+    rw [ite_eq_left h, ite_eq_left hb, f9OfNat_one]
+  · have hb : allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) 5 = false := by
+      cases hval : allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) 5
+      · rfl
+      · exfalso
+        apply h
+        intro j
+        have hB := allBelow_spec hval j.isLt
+        exact of_decide_eq_true hB
+    rw [ite_eq_right h, hb, ite_eq_right (by simp), f9OfNat_zero]
+
+private def checkZeroBoundary : Bool :=
+  allRange 0 210 fun s =>
+    f9SumAux (fun j => supportedCode (GlynnIncidenceData.extensions (6 * s + j) % 252)) 6 == 0
+
+private theorem checkZeroBoundary_ok : checkZeroBoundary = true := rfl
+
+private theorem zero_boundary : ∀ s : Fin 210, (∑ j, supported (extn s j)) = 0 := by
+  intro s
+  have hs := allRange_sound checkZeroBoundary_ok s.val s.isLt
+  rw [Nat.zero_add] at hs
+  have hsum : (∑ j : Fin 6, supported (extn s j)) =
+      f9OfNat (f9SumAux (fun j => supportedCode (GlynnIncidenceData.extensions (6 * s.val + j) % 252)) 6) := by
+    refine f9OfNat_sum_fin _ _ fun j => ?_
+    rw [supported_eq_f9OfNat]; rfl
+  rw [hsum, beq_iff_eq.mp hs, f9OfNat_zero]
+
+private theorem nonzero_row : ∃ d : Fin 252, supported d ≠ 0 := by
+  refine ⟨251, ?_⟩
+  rw [supported_eq_f9OfNat, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff]
+  decide
 
 private noncomputable def sevenWeight (φ : F9 →+* K) (C : Finset (Fin 11)) : K :=
   if h : C.card = 5 ∧ 0 ∉ C then φ (supported (row.symm ⟨C,h⟩)) else 0
@@ -97,7 +145,7 @@ theorem three_node_obstruction (φ : F9 →+* K) (w : Fin 3 → K) (hw : ∀ j, 
     ∃ x, InHeightPencil (normalLift φ (threeNodeHeight w)) 0 pivot x ∧
       ∃ C, C.card = 5 ∧ 0 ∉ C ∧ x C ≠ 0 := by
   have hv : (V.map φ).det ≠ 0 := (RingHom.map_det φ V) ▸
-    (map_ne_zero φ).mpr (show V.det ≠ 0 by decide +kernel)
+    (map_ne_zero φ).mpr (show V.det ≠ 0 by rw [Matrix.det_fin_three]; decide)
   refine ⟨?_,?_,sevenWeight φ,belongs φ w,?_⟩
   · rw [hankel_3,Matrix.det_mul,Matrix.det_mul,Matrix.det_transpose,Matrix.det_diagonal]
     exact mul_ne_zero (mul_ne_zero hv (prod_ne_zero_iff.mpr fun j _ => hw j)) hv

@@ -12,11 +12,39 @@ set_option autoImplicit false
 
 namespace TruthMines.RadoBoundedness
 
-set_option Elab.async false in
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
+-- The empty clause is record 26,433. Each command checks at most
+-- 1,000 records under the default budget. Finish requires the empty clause.
+replay_14_init "four-colour-refutation.lrat"
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+replay_14_step 1000
+
 private theorem noModel14 : Lower14.Model → False :=
-  replay_14 "four-colour-refutation.lrat"
+  replay_14_finish
 
 theorem not_rado_1_14_neg_2 : ¬ RadoCondition (![1, 14, -2] : Fin 3 → ℤ) := by
   unfold RadoCondition

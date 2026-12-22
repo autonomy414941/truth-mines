@@ -4,6 +4,7 @@ import TruthMines.FanSubfieldObstruction.NrcHeightSyndrome
 /-! Cremona coordinates of the five heights remaining after subtracting interpolation on the first five nodes. -/
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 variable {K : Type*} [Field K]
 
 namespace HeightCremona
@@ -41,6 +42,54 @@ private def ratios (p j : Fin 5) := weights 0 5 j / weights 0 (pointIndex p) j
 def ratioSlope (p : Fin 5) : F9 := (ratios p 1-ratios p 0)/(ratios 1 1-ratios 1 0)
 def ratioIntercept (p : Fin 5) : F9 := ratios p 0-ratioSlope p*ratios 1 0
 
+def ratiosCode (p j : Nat) : Nat :=
+  f9Mul (weightsCode 0 5 j) (f9Inv (weightsCode 0 (5 + p) j))
+
+def ratioSlopeCode (p : Nat) : Nat :=
+  f9Mul (f9Sub (ratiosCode p 1) (ratiosCode p 0))
+    (f9Inv (f9Sub (ratiosCode 1 1) (ratiosCode 1 0)))
+
+def ratioInterceptCode (p : Nat) : Nat :=
+  f9Sub (ratiosCode p 0) (f9Mul (ratioSlopeCode p) (ratiosCode 1 0))
+
+private theorem ratios_eq_code (p j : Fin 5) :
+    ratios p j = f9OfNat (ratiosCode p.val j.val) := by
+  simp only [ratios, ratiosCode, div_eq_mul_inv, weights_eq_f9OfNat, pointIndex,
+    f9OfNat_inv, f9OfNat_mul]; rfl
+
+theorem ratioSlope_eq_f9OfNat (p : Fin 5) :
+    ratioSlope p = f9OfNat (ratioSlopeCode p.val) := by
+  simp only [ratioSlope, ratioSlopeCode, div_eq_mul_inv, ratios_eq_code,
+    f9OfNat_sub, f9OfNat_inv, f9OfNat_mul]; rfl
+
+theorem ratioIntercept_eq_f9OfNat (p : Fin 5) :
+    ratioIntercept p = f9OfNat (ratioInterceptCode p.val) := by
+  simp only [ratioIntercept, ratioInterceptCode, ratios_eq_code, ratioSlope_eq_f9OfNat,
+    f9OfNat_mul, f9OfNat_sub]; rfl
+
+private def f9PowHC (a : Nat) : Nat → Nat
+  | 0 => 1
+  | n + 1 => f9Mul (f9PowHC a n) a
+
+private theorem f9OfNat_powHC (a n : Nat) : f9OfNat a ^ n = f9OfNat (f9PowHC a n) := by
+  induction n with
+  | zero => exact f9OfNat_one.symm
+  | succ n ih => rw [pow_succ, ih, f9OfNat_mul]; rfl
+
+private def baseCodeHC (u j : Nat) : Nat :=
+  if u < 9 then f9PowHC u j else if j == 4 then 1 else 0
+
+private theorem base_eq_baseCodeHC (u : Fin 10) (j : Fin 5) :
+    base u j = f9OfNat (baseCodeHC u.val j.val) := by
+  by_cases hu : u.val < 9
+  · have h1 : base u j = node ⟨u.val, hu⟩ ^ j.val := by
+      simp only [base, hu, ↓reduceDIte]
+      fin_cases j <;> simp [pow_zero, pow_one, sq]
+    rw [h1]
+    simp only [baseCodeHC, hu, ↓reduceIte, node, fin9ToF9_eq_f9OfNat, f9OfNat_powHC]
+  · simp only [base, baseCodeHC, hu, ↓reduceDIte, ↓reduceIte]
+    fin_cases j <;> rfl
+
 theorem linear_ratios (φ : F9 →+* K) (h : Fin 10 → K) (ha : IsArc (normalLift φ h))
     (hn : LiesOnNRC (normalLift φ h)) :
     let r := fun p => residual φ h (pointIndex p)
@@ -50,14 +99,21 @@ theorem linear_ratios (φ : F9 →+* K) (h : Fin 10 → K) (ha : IsArc (normalLi
   refine ⟨ne,fun p => ?_⟩
   by_cases hp : p=0
   · subst p
-    rw [div_self (ne 0),show ratioIntercept 0=1 by decide +kernel,show ratioSlope 0=0 by decide +kernel,map_one,map_zero,zero_mul,add_zero]
+    have hi0 : ratioIntercept 0 = 1 := by
+      rw [ratioIntercept_eq_f9OfNat, ← f9OfNat_one, f9OfNat_eq_iff]; rfl
+    have hs0 : ratioSlope 0 = 0 := by
+      rw [ratioSlope_eq_f9OfNat, ← f9OfNat_zero, f9OfNat_eq_iff]; rfl
+    rw [div_self (ne 0), hi0, hs0, map_one, map_zero, zero_mul, add_zero]
   obtain ⟨a,b,he⟩ := hr (pointIndex p).succ (by simp [pointIndex]; omega)
   have e (j : Fin 5) : φ (ratios p j) = a + b * φ (ratios 1 j) := by
     have eq := he j.succ
     change φ (weights 0 5 j) / φ (weights 0 (pointIndex p) j) = a + b*(φ (weights 0 5 j)/φ (weights 0 6 j)) at eq
     simp only [ratios,map_div₀]
     exact eq
-  have distinct := (map_ne_zero φ).mpr (show ratios 1 1-ratios 1 0 ≠ 0 by decide +kernel)
+  have hdist : ratios 1 1 - ratios 1 0 ≠ 0 := by
+    rw [ratios_eq_code, ratios_eq_code, f9OfNat_sub, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff]
+    decide
+  have distinct := (map_ne_zero φ).mpr hdist
   have eb : b = φ (ratioSlope p) := by
     rw [ratioSlope,map_div₀,eq_div_iff distinct,map_sub,map_sub]
     linear_combination e 0-e 1
@@ -67,17 +123,33 @@ theorem linear_ratios (φ : F9 →+* K) (h : Fin 10 → K) (ha : IsArc (normalLi
   rw [← ea,← eb]
   exact he 0
 
+private def checkMappedIdent : Bool :=
+  allBelow (fun i => allBelow (fun j =>
+    f9SumAux (fun p => f9Mul (baseCodeHC (5 + p) j) (weightsCode 0 (5 + p) i)) 5 ==
+      f9Neg (baseCodeHC i j)) 5) 5
+
+private theorem checkMappedIdent_ok : checkMappedIdent = true := rfl
+
 theorem mapped_syndrome (φ : F9 →+* K) (h : Fin 10 → K) (j : Fin 5) :
     syndrome φ h j = ∑ p, φ (base (pointIndex p) j) * residual φ h (pointIndex p) := by
+  have hcoord : ∀ (i : Fin 5), label 0 i = i.castAdd 5 := by decide
   have ident : ∀ (i j : Fin 5), ∑ p, base (pointIndex p) j * weights 0 (pointIndex p) i =
-      -base (label 0 i) j := by decide +kernel
+      -base (label 0 i) j := by
+    intro i j
+    have hsum : (∑ p : Fin 5, base (pointIndex p) j * weights 0 (pointIndex p) i) =
+        f9OfNat (f9SumAux (fun p => f9Mul (baseCodeHC (5 + p) j.val) (weightsCode 0 (5 + p) i.val)) 5) := by
+      refine f9OfNat_sum_fin _ _ fun p => ?_
+      simp only [base_eq_baseCodeHC, weights_eq_f9OfNat, pointIndex, f9OfNat_mul, Fin.val_zero]
+    have hMappedIdentI := allBelow_spec checkMappedIdent_ok i.isLt
+    have hcB := allBelow_spec hMappedIdentI j.isLt
+    have hc := beq_iff_eq.mp hcB
+    rw [hsum, hc, hcoord, base_eq_baseCodeHC, f9OfNat_neg]; rfl
   have eq (i : Fin 5) := congrArg φ (ident i j)
   simp only [map_sum,map_mul,map_neg] at eq
   change (∑ u : Fin 10, φ (base u j) * h u) = _
   change (∑ u : Fin (5+5), φ (base u j) * h u) = _
   rw [Fin.sum_univ_add]
   simp only [residual,mul_sub,sum_sub_distrib,mul_sum]
-  have hcoord : ∀ (i : Fin 5), label 0 i = i.castAdd 5 := by decide
   conv_rhs => rw [Finset.sum_comm (f := fun (p i : Fin 5) => φ (base (pointIndex p) j) * (φ (weights 0 (pointIndex p) i) * h (label 0 i)))]
   simp_rw [← mul_assoc, ← Finset.sum_mul, eq, neg_mul, Finset.sum_neg_distrib, sub_neg_eq_add, hcoord]
   exact add_comm _ _

@@ -1,0 +1,666 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={The 4-Zaremba Bound on 5-Smooth Cones and Composite Power Sequences via Half-Integer Continuant Pair Folding},
+  pdfauthor={},
+  pdfsubject={11A55, 11J70, 11K50, 11Y65, 68V20}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\band}{\mathbin{\&}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\id}[1]{{\footnotesize\nolinkurl{#1}}}
+\newcommand{\us}{\textunderscore}
+
+\title{The $4$-Zaremba Bound on $5$-Smooth Cones and Composite Power Sequences via Half-Integer Continuant Pair Folding}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository).
+    This manuscript is released under the CC~BY~4.0 license (\nolinkurl{https://creativecommons.org/licenses/by/4.0/}).
+    The transitive import closure of \code{TruthMines.ZarembaFourPowers.Main} inside the repository consists of nine implementation modules ($25{,}242$ lines) under \nolinkurl{https://github.com/tomato414941/truth-mines/tree/c9e3c39e6d14ba87be908456b858659fcbfa84b4/TruthMines/ZarembaFourPowers} and five supporting modules ($2{,}622$ lines) under \nolinkurl{https://github.com/tomato414941/truth-mines/tree/c9e3c39e6d14ba87be908456b858659fcbfa84b4/TruthMines/ZarembaHyperbinaryRadical} (pinned at commit \code{c9e3c39e6d14ba87be908456b858659fcbfa84b4}), governed by the repository's root MIT license and importing only Mathlib externally (additional files in those directories and unrelated packages in the repository's \code{lake-manifest.json} lie outside this import closure).
+    The definitions indexed in Table~\ref{tab:lean-map} are formalized in Lean~4 (\code{leanprover/lean4:v4.35.0}), and the corresponding theorems, lemmas, and propositions are verified inside the Lean~4 kernel with zero \code{sorry}, zero \code{native\us decide}, zero external proof certificates, and only the three standard Lean axioms \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}; expository remarks, illustrative numerical calculations, and source-level certificate counts lie outside the kernel claims.
+    See Section~5.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an integer $q \ge 2$, let $K(q) := \min_{\gcd(a,q)=1,\, 1 \le a < q} \max_i c_i(a/q)$ denote the minimal largest partial quotient among reduced proper fractions $a/q = [0; c_1, \dots, c_r]$ with canonical tail $c_r \ge 2$.
+Zaremba (1972) conjectured that $K(q) \le 5$ for all $q \ge 2$, while only three integers---$6$, $54$, and $150$---are known to fail the sharper bound $K(q) \le 4$ (Kontorovich, 2013; OEIS~A195901).
+Building on an unrefereed bound-$5$ continuant-pair construction with a $5/2$ cross-fold for powers of $10$ (Continuable Intelligence, 2026), we develop a $2 \times 2$ half-integer continuant pair-folding calculus at partial-quotient bound~$4$ (\code{HalfPair4}) whose asymmetric $z = 1$ seam cancellation unlocks $\mu = 3/2$ and closes the pair invariant under all eight integer and half-integer quadratic multipliers $\mu \in \{3/2, 2, 5/2, 3, 7/2, 4, 9/2, 5\}$ ($q \mapsto \mu q^2$).
+Combined with multi-parameter backward-invariant dyadic cone shell induction and pure-$\N$ kernel-verified finite shell and sharpness certificates, this yields three unconditional $4$-Zaremba theorems:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, nosep]
+  \item For every triple $(a, b, c) \in \N^3$ with $1 \le a + b + c$, $b + c \le 2a + 4$, and bitwise-disjoint odd-prime exponents $b \band c = 0$, we have
+  \[
+    K(2^a 3^b 5^c) \le 4 \iff (a, b, c) \notin \{(1, 1, 0),\; (1, 3, 0),\; (1, 1, 2)\},
+  \]
+  improving Shulga's radical bound $K(2^a 3^b 5^c) \le 29$ for $a, b, c \ge 1$ (\emph{Bull.\ London Math.\ Soc.}, 2024) to the optimal bound~$4$ across this three-parameter $5$-smooth cone and recovering the entire classical exceptional set $\{6, 54, 150\}$.
+  \item On the two-parameter cones $2^a 3^b$ ($1 \le a + b$, $b \le 2a + 4$) and $2^a 5^c$ ($1 \le a + c$, $c \le 2a + 4$)---each covering $3/4$ of $[0, N]^2$ asymptotically---we obtain the exact equivalence $K(2^a 3^b) \le 4 \iff (a, b) \notin \{(1, 1), (1, 3)\}$ and the exception-free bound $K(2^a 5^c) \le 4$, improving Shulga's bounds $5$ (all $2^a 3^b$) and $9$ ($a, c \ge 1$) respectively.
+  \item For the classical composite geometric sequences, we prove $K(6^n) \le 4 \iff n \ge 2$ (for $n \ge 1$) together with $K(10^n) \le 4$, $K(12^n) \le 4$, $K(18^n) \le 4$, $K(20^n) \le 4$ (all $n \ge 1$) and $K(2 \cdot 10^n) \le 4$ (all $n \ge 0$), improving published bounds of $5$ and $9$ (Yodphotong--Laohakosol, 2002; Dubno, \emph{Amer.\ Math.\ Monthly}, 2024; Shulga, 2024) and the unrefereed bound~$5$ on $10^n, 2 \cdot 10^n$ (Continuable Intelligence, 2026) to the uniform bound~$4$, which cannot be lowered to~$3$ on $\{6^n : n \ge 2\}$, $\{20^n : n \ge 1\}$, or $\{2 \cdot 10^n : n \ge 0\}$ (witnessed by $K(6^3) \ge 4$ and $K(20) \ge 4$).
+\end{enumerate}
+The main theorems and supporting mathematical results indexed in Table~\ref{tab:lean-map} are formally verified inside the Lean~4 kernel directly against Mathlib's \code{GenContFract.of} without \code{sorry} or \code{native\us decide}.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+In his study of good lattice points for quasi-Monte Carlo numerical integration, Zaremba~\cite{Zaremba1972} conjectured that there exists an absolute constant $M$---specifically $M = 5$---such that every integer $q \ge 2$ admits a coprime numerator $1 \le a < q$ whose regular simple continued fraction $a/q = [0; c_1, \dots, c_r]$ has all partial quotients $c_i \le M$.
+Writing $\mathcal{D}_M$ for the set of denominators $q \ge 2$ satisfying $K(q) \le M$, Zaremba's conjecture asserts $\mathcal{D}_5 = \Z_{\ge 2}$.
+The threshold $M = 5$ is necessary if no exceptions are allowed, because $6 \notin \mathcal{D}_4$; indeed, $6$, $54 = 2 \cdot 3^3$, and $150 = 2 \cdot 3 \cdot 5^2$ are the only three integers known to lie outside $\mathcal{D}_4$~\cite{Kontorovich2013,OEIS_A195901}.
+Stronger asymptotic conjectures predict that every sufficiently large integer lies in $\mathcal{D}_3$ (Niederreiter~\cite[p.~990]{Niederreiter1978}) and even in $\mathcal{D}_2$ (Hensley~\cite{Hensley1996}), which in particular would imply that $\Z_{\ge 2} \setminus \mathcal{D}_4$ is finite and is conjectured to equal $\{6, 54, 150\}$.
+
+On the density side, Bourgain and Kontorovich~\cite{BourgainKontorovich2014} proved that $\mathcal{D}_{50}$ has asymptotic density $1$ in $\N$, and Huang~\cite{Huang2015} sharpened this full-density theorem to $\mathcal{D}_5$ (see also Kan~\cite{Kan2019} for subsequent refinements and Kontorovich~\cite{Kontorovich2013} for a survey).
+On the explicit constructive side, however, proving membership in $\mathcal{D}_M$ for \emph{every} element of an infinite structured family remains much more delicate.
+Using the continued-fraction folding lemma~\cite{MendesFrance1973,vanderPoortenShallit1992}, Niederreiter~\cite{Niederreiter1986} proved $K(2^n) \le 3$, $K(3^n) \le 3$, and $K(5^n) \le 4$ for all $n \ge 1$; Yodphotong and Laohakosol~\cite{YodphotongLaohakosol2002} established $K(6^n) \le 5$; and Komatsu~\cite{Komatsu2005} proved $K(7^{c 2^n}) \le 3$ for all $n \ge 0$ and $c \in \{1, 3, 5, 7, 9, 11\}$.
+More recently, Dubno~\cite{Dubno2024} introduced a refined single-word folding algorithm (Algorithm~5 in \code{arXiv:2310.11279v1}) proving $K(d^n) \le xy - 1$ for $d = x^2 y$ with $xy \ge 4$ whenever $d$ and $xd$ admit $(xy - 1)$-bounded expansions whose first and last partial quotients lie in $[2, xy - 2]$, yielding $K(12^n) \le 5$ and $K(18^n) \le 5$ (Corollary~7 in \code{arXiv:2310.11279v1}).
+Independently, Shulga~\cite{Shulga2024} proved the universal radical bound $K(q) \le \rad(q) - 1$ for all $q \ge 2$ with $q \neq 2^n, 3^n$ (Theorem~1.2), giving $K(2^a 3^b) \le 5$ (Corollary~1.4, incorporating Niederreiter's prime-power bounds), $K(2^a 5^c) \le 9$ ($a, c \ge 1$), and $K(2^a 3^b 5^c) \le 29$ ($a, b, c \ge 1$).
+
+In standard single-word folding $q \mapsto z q^2$ with integer multiplier $z \ge 2$ and admissible boundary digits, inserting the partial quotient $z - 1$ requires $z \le M + 1$ (while $z = 1$ requires a separate zero-cancellation step).
+At $M = 4$, the available integer multipliers $z \in \{2, 3, 4, 5\}$ cannot realize the $2$-adic valuation cancellation associated with half-integer multipliers such as $3/2$ or $5/2$ when inserting an odd prime factor $3$ or $5$.
+To unlock half-integer multipliers, an unrefereed note and Lean~4 formalization by Continuable Intelligence~\cite{ContinuableIntelligence2026} introduced a bound-$5$ continuant-pair construction---pairing two words of common denominator $q$ whose forward numerators differ by $q/2$ and whose reversed numerators differ by $\pm q/2$---and used bridge-matrix folding with a $5/2$ cross-fold to prove $K(10^n) \le 5$ ($n \ge 1$) and $K(2 \cdot 10^n) \le 5$ ($n \ge 0$).
+In this paper we sharpen the continuant-pair calculus to partial-quotient bound~$4$ (\code{HalfPair4}), introduce an asymmetric $z = 1$ seam cancellation that unlocks $\mu = 3/2$ without exceeding partial quotient~$4$, establish closure under all eight integer and half-integer quadratic multipliers $\mu \in \{3/2, 2, 5/2, 3, 7/2, 4, 9/2, 5\}$, and develop multi-parameter backward-invariant dyadic cone shell induction.
+
+\subsection{Precise Statements of Main Theorems}
+
+\begin{definition}[Regular continued-fraction partial-quotient bound]\label{def:zaremba-bounded}
+For integers $q, M \in \N$, we say that $q$ satisfies the $M$-Zaremba bound, written $\operatorname{ZarembaBounded}(q, M)$ (and informally $K(q) \le M$ when $q \ge 2$), if there exists $a \in \N$ with $1 \le a < q$ and $\gcd(a, q) = 1$ such that every partial denominator $b$ in the regular simple continued fraction expansion of $a/q$ (formalized directly via Mathlib's \code{GenContFract.of ((a : $\Q$) / (q : $\Q$))}) satisfies $b \le M$.
+For a finite list $w = [c_1, \dots, c_r]$ of natural numbers, define its continued-fraction value recursively by $\operatorname{evalCF}([]) = 0$ and $\operatorname{evalCF}(c :: \mathrm{rest}) = (c + \operatorname{evalCF}(\mathrm{rest}))^{-1}$ (with the convention $0^{-1} = 0$ in $\Q$, matching Lean's rational division).
+A word $w$ is \emph{canonical} (\code{IsCanonicalCF}) if $w \neq []$, $c \ge 1$ for all $c \in w$, and its last entry satisfies $c_r \ge 2$.
+\end{definition}
+
+For natural numbers $b, c \in \N$, write $b \band c$ for their bitwise \textsc{and}, so that $b \band c = 0$ means $b$ and $c$ share no $1$-bit in base~$2$ (equivalently, $b + c$ has no binary carries).
+
+\begin{theorem}[Exact three-parameter $5$-smooth cone characterization]\label{thm:five-smooth-cone}
+For all $a, b, c \in \N$ satisfying $1 \le a + b + c$, $b + c \le 2a + 4$, and $b \band c = 0$,
+\[
+  \operatorname{ZarembaBounded}(2^a 3^b 5^c,\, 4)
+  \iff (a, b, c) \notin \bigl\{(1, 1, 0),\; (1, 3, 0),\; (1, 1, 2)\bigr\}.
+\]
+Equivalently, within this three-parameter $5$-smooth cone, $K(q) \le 4$ holds if and only if $q \notin \{6, 54, 150\}$.
+\end{theorem}
+
+Specializing Theorem~\ref{thm:five-smooth-cone} to $c = 0$ and $b = 0$ (which are proved first as independent cone theorems and then reused as boundary faces of the three-parameter cone) yields sharp two-parameter characterizations without any bitwise restriction.
+
+\begin{theorem}[Two-parameter $\{2, 3\}$- and $\{2, 5\}$-smooth cones]\label{thm:two-param-cones}
+The following two-parameter cone bounds hold unconditionally:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item For all $a, b \in \N$ with $1 \le a + b$ and $b \le 2a + 4$,
+  \[
+    \operatorname{ZarembaBounded}(2^a 3^b,\, 4)
+    \iff (a, b) \notin \bigl\{(1, 1),\; (1, 3)\bigr\}.
+  \]
+  \item For all $a, c \in \N$ with $1 \le a + c$ and $c \le 2a + 4$,
+  \[
+    \operatorname{ZarembaBounded}(2^a 5^c,\, 4).
+  \]
+\end{enumerate}
+\end{theorem}
+
+In each two-parameter cone of Theorem~\ref{thm:two-param-cones}, the excluded wedge $b > 2a + 4$ occupies asymptotically $1/4$ of $[0, N]^2$ (and $1/3$ of the simplex $\{a + b \le N\}$), so the accepted region covers $3/4$ of $[0, N]^2$ (and $2/3$ of $\{a + b \le N\}$).
+Theorem~\ref{thm:five-smooth-cone} also immediately instantiates to every composite power $(2^\alpha p^\beta)^n$ with $n \ge 1$, $p \in \{3, 5\}$, $\alpha \ge 1$, $\beta \in \N$, and $\beta \le 2\alpha$ except $(2 \cdot 3)^1 = 6$ (such as $50^n = (2 \cdot 5^2)^n$ for all $n \ge 1$), to $150^2$ and $150^4$ (since $2 \band 4 = 0$ and $4 \band 8 = 0$), and to $300^n = 2^{2n} 3^n 5^{2n}$ for every Fibbinary integer $n \ge 1$ ($n \band 2n = 0$).
+
+For the classical one-parameter composite geometric sequences, dedicated dyadic state-bundle engines cover all exponents with much smaller finite shells and include direct optimality certificates at bound~$3$ for three of the families.
+
+\begin{theorem}[Uniform $4$-Zaremba bounds for composite power sequences]\label{thm:composite-powers}
+The following hold unconditionally:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item For all $n \ge 1$, $\operatorname{ZarembaBounded}(6^n, 4) \iff n \ge 2$.
+  \item For all $n \ge 1$ and each $d \in \{10, 12, 18, 20\}$, $\operatorname{ZarembaBounded}(d^n, 4)$ holds.
+  \item For all $n \ge 0$, $\operatorname{ZarembaBounded}(2 \cdot 10^n, 4)$.
+  \item The uniform bound $M = 4$ cannot be lowered to $3$ on $\{6^n : n \ge 2\}$, $\{20^n : n \ge 1\}$, or $\{2 \cdot 10^n : n \ge 0\}$: specifically, $\neg \operatorname{ZarembaBounded}(6^3, 3)$ and $\neg \operatorname{ZarembaBounded}(20, 3)$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} summarizes how Theorems~\ref{thm:five-smooth-cone}--\ref{thm:composite-powers} improve prior upper bounds (both published and unrefereed).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of prior partial-quotient upper bounds with Theorems~\ref{thm:five-smooth-cone}--\ref{thm:composite-powers}.}
+\label{tab:comparison}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} @{}}
+\toprule
+Denominator family & Prior upper bound & This paper (Lean~4 verified) \\
+\midrule
+$2^a 3^b 5^c$ ($1 \le a+b+c$, $b+c \le 2a+4$, $b \band c = 0$) & $\le 29$ ($a,b,c \ge 1$) \cite[Thm.~1.2]{Shulga2024} & $\le 4 \iff q \notin \{6, 54, 150\}$ (Thm.~\ref{thm:five-smooth-cone}) \\
+$2^a 3^b$ ($1 \le a+b$, $b \le 2a+4$) & $\le 5$ \cite[Cor.~1.4]{Shulga2024} & $\le 4 \iff (a,b) \notin \{(1,1), (1,3)\}$ (Thm.~\ref{thm:two-param-cones}(a)) \\
+$2^a 5^c$ ($1 \le a+c$, $c \le 2a+4$) & $\le 9$ ($a,c \ge 1$) \cite[Thm.~1.2]{Shulga2024}; $\le 4$ ($a = 0$ or $c = 0$) \cite{Niederreiter1986} & $\le 4$, zero exceptions (Thm.~\ref{thm:two-param-cones}(b)) \\
+$6^n$ ($n \ge 1$) & $\le 5$ \cite{YodphotongLaohakosol2002,Shulga2024} & $\le 4 \iff n \ge 2$; sharp via $K(216) \ge 4$ (Thm.~\ref{thm:composite-powers}) \\
+$12^n$, $18^n$ ($n \ge 1$) & $\le 5$ \cite{Dubno2024,Shulga2024} & $\le 4$ for all $n \ge 1$ (Thm.~\ref{thm:composite-powers}(b)) \\
+$10^n$, $20^n$ ($n \ge 1$) & $\le 9$ \cite[Thm.~1.2]{Shulga2024}; unrefereed $\le 5$ on $10^n$ \cite{ContinuableIntelligence2026} & $\le 4$; sharp on $20^n$ via $K(20) \ge 4$ (Thm.~\ref{thm:composite-powers}) \\
+$2 \cdot 10^n$ ($n \ge 0$) & $\le 9$ ($n \ge 1$) \cite[Thm.~1.2]{Shulga2024}, $K(2) = 2$; unrefereed $\le 5$ \cite{ContinuableIntelligence2026} & $\le 4$; sharp via $K(20) \ge 4$ (Thm.~\ref{thm:composite-powers}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Scope, non-claims, and uniqueness of half-integer pairs at $M = 4$]\label{rem:scope}
+The following boundaries and heuristic context are noted explicitly:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item \emph{Regions outside Theorems~\ref{thm:five-smooth-cone}--\ref{thm:two-param-cones}.} Within $5$-smooth integers, the steeper cone $b + c > 2a + 4$ (outside known prime-power boundaries such as $3^b$ and $5^c$~\cite{Niederreiter1986}, where $2$-adic valuation is too small to feed the half-integer cancellation steps $a' = (a+1)/2$) and bit-overlapping odd-prime pairs $b \band c \neq 0$ (where odd $b$ and odd $c$ simultaneously demand a multiplier $15/2$ or $15 > 5$) are not covered by our theorems at bound~$4$. Likewise, Zaremba's full conjecture $\mathcal{D}_5 = \Z_{\ge 2}$ and the full $4$-Zaremba conjecture $\mathcal{D}_4 = \Z_{\ge 2} \setminus \{6, 54, 150\}$ remain open.
+  \item \emph{Why $d = 2$ (half-integer pairs) is uniquely feasible at $M = 4$.} Every canonical bound-$4$ continued fraction $x = [0; c_1, \dots, c_r]$ ($1 \le c_i \le 4$, $c_r \ge 2$) satisfies $\frac{1}{5} < x < \frac{5}{6}$: indeed, $c_1 + [0; c_2, \dots, c_r] < 4 + 1 = 5$ gives $x > 1/5$, and if $c_1 = 1$ then $[0; c_2, \dots, c_r] > 1/5$ gives $x < (1 + 1/5)^{-1} = 5/6$. Thus all canonical bound-$4$ rationals lie inside an interval of width $\frac{5}{6} - \frac{1}{5} = \frac{19}{30} < \frac{2}{3}$. A closed cyclic constellation of $d \ge 2$ fractions $\{x, x + 1/d, \dots, x + (d-1)/d\} \subset (0, 1)$ has span $(d - 1)/d \ge 2/3$ whenever $d \ge 3$, so no $d \ge 3$ constellation can exist at $M = 4$, singling out $d = 2$ (span $1/2 < 19/30$) as the unique feasible shift order. The case $d = 2$ is realized, for example, by $5/24$ and $17/24$ (Section~\ref{sec:certificates}). (This observation is expository and motivates the \code{HalfPair4} architecture; it is not formalized as a theorem in Lean.)
+\end{enumerate}
+\end{remark}
+
+\section{Continuant Matrices and Half-Integer Pair Folding}\label{sec:pair-engine}
+
+We first record the $2 \times 2$ matrix representation of finite simple continued fractions and its bridge to Mathlib's \code{GenContFract.of}.
+
+\begin{definition}[Continuant matrices]\label{def:mat2}
+For $k \in \Z$, let $E(k) := \begin{pmatrix} k & 1 \\ 1 & 0 \end{pmatrix} \in \mathrm{GL}_2(\Z)$.
+For a finite word $w = [c_1, \dots, c_r] \in \N^*$, define its continuant matrix recursively by $M([]) = I_2$ and $M(c :: \mathrm{rest}) = E(c) M(\mathrm{rest})$.
+Writing $M(w) = \begin{pmatrix} a(w) & b(w) \\ c(w) & d(w) \end{pmatrix}$, define $\operatorname{cfDen}(w) := a(w)$ and $\operatorname{cfNum}(w) := c(w)$ (formalized in Lean via the nonnegative projection \code{.toNat}; when all entries of $w$ are positive, $a(w) \ge 1$ and $b(w), c(w), d(w) \ge 0$).
+\end{definition}
+
+\begin{proposition}[Matrix-to-continued-fraction bridge]\label{prop:cf-bridge}
+For every word $w \in \N^*$:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $M(u \mathbin{+\!+} v) = M(u) M(v)$, $M(w^{\mathrm{rev}}) = M(w)^\top$, and $\det M(w) = (-1)^{|w|}$.
+  \item If every entry of $w$ is positive, then $\gcd(\operatorname{cfNum}(w), \operatorname{cfDen}(w)) = 1$ and $\operatorname{evalCF}(w) = \operatorname{cfNum}(w) / \operatorname{cfDen}(w)$.
+  \item If $w$ is canonical (\code{IsCanonicalCF}), then $1 \le \operatorname{cfNum}(w) < \operatorname{cfDen}(w)$, and every partial denominator $b$ emitted by \code{GenContFract.of (evalCF w)} equals $c$ for some entry $c \in w$.
+  \item Consequently, if $w$ is canonical with $\operatorname{cfDen}(w) = q$ and $c \le M$ for all $c \in w$, then $\operatorname{ZarembaBounded}(q, M)$ holds.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Part~(a) follows by list induction from $E(k)^\top = E(k)$ and $\det E(k) = -1$.
+For~(b), any common prime divisor of $a(w)$ and $c(w)$ divides $\det M(w) = \pm 1$, while induction on $w$ yields $\operatorname{evalCF}(c :: \mathrm{rest}) = (c + c(\mathrm{rest})/a(\mathrm{rest}))^{-1} = a(\mathrm{rest}) / (c\, a(\mathrm{rest}) + c(\mathrm{rest})) = c(c :: \mathrm{rest}) / a(c :: \mathrm{rest})$.
+For~(c), canonicity guarantees $0 < \operatorname{evalCF}(w) < 1$ and every step of Mathlib's \code{IntFractPair.stream} strips the leading integer part $c_1 = \lfloor \operatorname{evalCF}(c_1 :: \mathrm{rest})^{-1} \rfloor$ without collapsing the tail (since $c_r \ge 2$ prevents a trailing $1$ from merging into $c_{r-1}$).
+Part~(d) combines (b) and (c).
+\end{proof}
+
+Note that the upper-right entry $b(w) = c(w^{\mathrm{rev}})$ is the numerator of the reversed continued fraction $w^{\mathrm{rev}}$; because $a(w^{\mathrm{rev}}) = a(w) = q$ and $a(w) d(w) - b(w) c(w) = (-1)^{|w|}$, when $\det M(w) = 1$ (i.e., $|w|$ is even) we have $b(w) c(w) \equiv -1 \pmod{q}$.
+
+\subsection{Boundary Shapes and the \texorpdfstring{\code{HalfPair4}}{HalfPair4} Invariant}
+
+To fold two words $u$ and $r$ across a bridge matrix $B(z) = \begin{pmatrix} z & -1 \\ 1 & 0 \end{pmatrix}$ without producing entries outside $\{1, 2, 3, 4\}$, we track four simple prefix and suffix classes.
+
+\begin{definition}[Boundary shapes and half-integer continuant pairs]\label{def:halfpair4}
+For a word $w \in \N^*$, define:
+\begin{itemize}[leftmargin=2em, nosep]
+  \item $\mathrm{Digits}_4(w)$: $1 \le x \le 4$ for every $x \in w$;
+  \item $\mathrm{StartA}_4(w)$: $w = a_1 :: a_2 :: \mathrm{rest}$ with $2 \le a_1 \le 4$ and $|\mathrm{rest}| \ge 2$ (so, assuming $\mathrm{Digits}_4(w)$, $a(w)^{-1} c(w) \in (1/5, 1/2)$);
+  \item $\mathrm{StartB}_4(w)$: $w = 1 :: c :: \mathrm{rest}$ with $1 \le c \le 3$ and $|\mathrm{rest}| \ge 2$ (so, assuming $\mathrm{Digits}_4(w)$, $a(w)^{-1} c(w) \in (1/2, 4/5)$);
+  \item $\mathrm{EndA}_4(w)$: $w = \mathrm{init} \mathbin{+\!+} [k]$ with $|\mathrm{init}| \ge 3$ and $2 \le k \le 4$;
+  \item $\mathrm{EndB}_4(w)$: $w = \mathrm{init} \mathbin{+\!+} [c, 1]$ with $|\mathrm{init}| \ge 2$ and $1 \le c \le 3$.
+\end{itemize}
+For $q \in \N$, the predicate $\mathrm{HalfPair}_4(q)$ asserts that $q \ge 1$ and there exist words $w, v \in \N^*$ such that $\mathrm{Digits}_4(w)$, $\mathrm{Digits}_4(v)$, $\mathrm{StartA}_4(w)$, $\mathrm{StartB}_4(v)$, $\det M(w) = \det M(v) = 1$, $a(w) = a(v) = q$,
+\begin{equation}\label{eq:forward-shift}
+  2 c(v) = 2 c(w) + q,
+\end{equation}
+and either the \emph{plus-signed} or \emph{minus-signed} suffix condition holds:
+\begin{align}
+  &\mathrm{EndA}_4(w) \;\wedge\; \mathrm{EndB}_4(v) \;\wedge\; 2 b(v) = 2 b(w) + q, \label{eq:end-plus} \\
+  \text{or}\quad &\mathrm{EndB}_4(w) \;\wedge\; \mathrm{EndA}_4(v) \;\wedge\; 2 b(w) = 2 b(v) + q. \label{eq:end-minus}
+\end{align}
+\end{definition}
+
+Note that in both~\eqref{eq:end-plus} and~\eqref{eq:end-minus}, at least one of $w$ and $v$ satisfies $\mathrm{EndA}_4$ (hence ends with $k \in \{2, 3, 4\}$ and is canonical).
+In particular, Proposition~\ref{prop:cf-bridge}(d) gives immediately:
+
+\begin{lemma}[Extraction of bound-$4$ continued fractions]\label{lem:hp-to-zb}
+For every $q \in \N$, $\mathrm{HalfPair}_4(q) \implies \operatorname{ZarembaBounded}(q, 4)$.
+\end{lemma}
+
+Also notice that~\eqref{eq:forward-shift} forces $q$ to be even whenever $\mathrm{HalfPair}_4(q)$ holds, and $\mathrm{StartA}_4(w)$ / $\mathrm{StartB}_4(v)$ ensure $|w|, |v| \ge 4$, so chopping one or two trailing entries never destroys the leading two-entry prefix shape.
+
+\subsection{Bridge Matrix Folding and Asymmetric \texorpdfstring{$z = 1$}{z = 1} Seam Cancellation}
+
+For $X, Y \in \mathrm{Mat}_2(\Z)$ and $z \in \Z$, define the bridge matrix and folded matrix product
+\[
+  B(z) := \begin{pmatrix} z & -1 \\ 1 & 0 \end{pmatrix}, \qquad
+  \operatorname{fold}(X, z, Y) := X B(z) Y^\top.
+\]
+Direct matrix multiplication yields the exact entry formulas
+\begin{equation}\label{eq:fold-entries}
+\begin{aligned}
+  \operatorname{fold}(X, z, Y)_a &= z X_a Y_a + X_b Y_a - X_a Y_b, \\
+  \operatorname{fold}(X, z, Y)_b &= z X_a Y_c + X_b Y_c - X_a Y_d, \\
+  \operatorname{fold}(X, z, Y)_c &= z X_c Y_a + X_d Y_a - X_c Y_b, \\
+  \det \operatorname{fold}(X, z, Y) &= \det(X)\det(Y).
+\end{aligned}
+\end{equation}
+The following three elementary matrix identities convert $\operatorname{fold}(M(u), z, M(r))$ back into a legitimate bound-$4$ continuant word $M(w')$.
+
+\begin{lemma}[Three $2 \times 2$ seam identities and word realization]\label{lem:seam-identities}
+For all $z, k, c \in \Z$,
+\begin{align}
+  E(z - 1) E(1) E(k - 1) &= B(z) E(k), \label{eq:seam-ge2-A} \\
+  E(z - 1) E(c + 1) &= B(z) E(1) E(c), \label{eq:seam-ge2-B} \\
+  E(2) E(k - 1) &= E(1) B(1) E(k). \label{eq:seam-one-BA}
+\end{align}
+Consequently, let $u, r \in \N^*$ satisfy $\mathrm{Digits}_4(u)$ and $\mathrm{Digits}_4(r)$:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item If $2 \le z \le 5$ and $\mathrm{EndA}_4(r) \vee \mathrm{EndB}_4(r)$, then setting
+  \[
+    w' :=
+    \begin{cases}
+      u \mathbin{+\!+} [z - 1,\, 1,\, k - 1] \mathbin{+\!+} r_{\mathrm{init}}^{\mathrm{rev}} & \text{if } r = r_{\mathrm{init}} \mathbin{+\!+} [k]\; (\mathrm{EndA}_4), \\
+      u \mathbin{+\!+} [z - 1,\, c + 1] \mathbin{+\!+} r_{\mathrm{init}}^{\mathrm{rev}} & \text{if } r = r_{\mathrm{init}} \mathbin{+\!+} [c, 1]\; (\mathrm{EndB}_4),
+    \end{cases}
+  \]
+  gives $\mathrm{Digits}_4(w')$ and $M(w') = \operatorname{fold}(M(u), z, M(r))$. Moreover, $w'$ preserves the prefix class of $u$ ($\mathrm{StartA}_4(u) \Rightarrow \mathrm{StartA}_4(w')$ and $\mathrm{StartB}_4(u) \Rightarrow \mathrm{StartB}_4(w')$) and transfers the prefix class of $r$ to the suffix of $w'$ ($\mathrm{StartA}_4(r) \Rightarrow \mathrm{EndA}_4(w')$ and $\mathrm{StartB}_4(r) \Rightarrow \mathrm{EndB}_4(w')$).
+  \item If $z = 1$, $\mathrm{EndB}_4(u)$ ($u = u_{\mathrm{init}} \mathbin{+\!+} [c, 1]$), and $\mathrm{EndA}_4(r)$ ($r = r_{\mathrm{init}} \mathbin{+\!+} [k]$), then setting
+  \[
+    w' := (u_{\mathrm{init}} \mathbin{+\!+} [c]) \mathbin{+\!+} [2,\, k - 1] \mathbin{+\!+} r_{\mathrm{init}}^{\mathrm{rev}}
+  \]
+  gives $\mathrm{Digits}_4(w')$ and $M(w') = \operatorname{fold}(M(u), 1, M(r))$, with the same four prefix/suffix implications.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Direct $2 \times 2$ multiplication verifies~\eqref{eq:seam-ge2-A}--\eqref{eq:seam-one-BA}:
+\begin{align*}
+  E(z-1)E(1)E(k-1) &= \begin{pmatrix} z & z-1 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} k-1 & 1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} zk - 1 & z \\ k & 1 \end{pmatrix} = B(z) E(k), \\
+  E(z-1)E(c+1) &= \begin{pmatrix} (z-1)(c+1) + 1 & z - 1 \\ c + 1 & 1 \end{pmatrix} = B(z) E(1) E(c), \\
+  E(2)E(k-1) &= \begin{pmatrix} 2k - 1 & 2 \\ k - 1 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix} \begin{pmatrix} k - 1 & 1 \\ k & 1 \end{pmatrix} = E(1) B(1) E(k).
+\end{align*}
+In~(a), since $2 \le z \le 5$, $2 \le k \le 4$, and $1 \le c \le 3$, the inserted seam entries satisfy $z - 1 \in \{1, 2, 3, 4\}$, $k - 1 \in \{1, 2, 3\}$, and $c + 1 \in \{2, 3, 4\}$, so $\mathrm{Digits}_4(w')$ holds.
+By Proposition~\ref{prop:cf-bridge}(a), $M(r)^\top = E(k) M(r_{\mathrm{init}}^{\mathrm{rev}})$ in the $\mathrm{EndA}_4$ case and $M(r)^\top = E(1) E(c) M(r_{\mathrm{init}}^{\mathrm{rev}})$ in the $\mathrm{EndB}_4$ case, so~\eqref{eq:seam-ge2-A}--\eqref{eq:seam-ge2-B} give $M(w') = M(u) B(z) M(r)^\top$.
+In~(b), writing $M(u) = M(u_{\mathrm{init}} \mathbin{+\!+} [c]) E(1)$ and $M(r)^\top = E(k) M(r_{\mathrm{init}}^{\mathrm{rev}})$, identity~\eqref{eq:seam-one-BA} collapses the triple $E(1) B(1) E(k)$ to $E(2) E(k - 1)$ with seam entries $2, k - 1 \in \{1, 2, 3\} \subset \{1, 2, 3, 4\}$.
+Finally, because $|u|, |r| \ge 4$ under $\mathrm{StartA}_4$/$\mathrm{StartB}_4$ and each seam has length at least $2$, chopping the final one entry of $u$ (in~(b)) preserves the first two entries of $u$, while reversing $r_{\mathrm{init}}$ sends the leading two entries of $r$ to the matching $\mathrm{EndA}_4$/$\mathrm{EndB}_4$ suffix of $w'$.
+\end{proof}
+
+\subsection{Closure under All Eight Integer and Half-Integer Multipliers}
+
+Lemma~\ref{lem:seam-identities} closes $\mathrm{HalfPair}_4$ under all eight multipliers $\mu \in \{3/2, 2, 5/2, 3, 7/2, 4, 9/2, 5\}$.
+
+\begin{theorem}[Integer and half-integer quadratic closure of $\mathrm{HalfPair}_4$]\label{thm:hp-closure}
+Let $q \in \N$ satisfy $\mathrm{HalfPair}_4(q)$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item \emph{Integer multipliers:} For every $z \in \{2, 3, 4, 5\}$, $\mathrm{HalfPair}_4(z q^2)$ holds.
+  \item \emph{Half-integer multipliers:} For every $m \in \{2, 3, 4, 5\}$ and every $Q \in \N$ with $2Q = (2m - 1) q^2$ (multiplier $\mu = (2m - 1)/2 \in \{3/2, 5/2, 7/2, 9/2\}$), $\mathrm{HalfPair}_4(Q)$ holds.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $(w, v)$ witness $\mathrm{HalfPair}_4(q)$, and write $X = M(w)$, $Y = M(v)$, so $X_a = Y_a = q$, $X_a X_d - X_b X_c = Y_a Y_d - Y_b Y_c = 1$, and $2 Y_c = 2 X_c + q$.
+
+\emph{Part~(a).} Apply Lemma~\ref{lem:seam-identities}(a) separately to $(u, r) = (w, w)$ and $(u, r) = (v, v)$ at bridge parameter $z \in \{2, 3, 4, 5\}$ to obtain bound-$4$ words $w', v'$ with $M(w') = \operatorname{fold}(X, z, X)$ and $M(v') = \operatorname{fold}(Y, z, Y)$, $\mathrm{StartA}_4(w')$, $\mathrm{StartB}_4(v')$, $\mathrm{EndA}_4(w')$, $\mathrm{EndB}_4(v')$, and $\det M(w') = \det M(v') = 1$.
+By~\eqref{eq:fold-entries}, $a(w') = z q^2 + X_b q - q X_b = z q^2$ and similarly $a(v') = z q^2$.
+For the forward numerator shift, using $q X_d - X_b X_c = 1$ and $q Y_d - Y_b Y_c = 1$,
+\[
+  2 c(v') - 2 c(w')
+  = 2\bigl(z q Y_c + (q Y_d - Y_b Y_c)\bigr) - 2\bigl(z q X_c + (q X_d - X_b X_c)\bigr)
+  = z q (2 Y_c - 2 X_c) = z q^2.
+\]
+For the reversed numerator shift,
+\[
+  2 b(v') - 2 b(w')
+  = 2\bigl(z q Y_c - (q Y_d - Y_b Y_c)\bigr) - 2\bigl(z q X_c - (q X_d - X_b X_c)\bigr)
+  = z q (2 Y_c - 2 X_c) = z q^2,
+\]
+satisfying the plus-signed suffix condition~\eqref{eq:end-plus}. Thus $\mathrm{HalfPair}_4(z q^2)$ holds.
+
+\emph{Part~(b).} Since $q \ge 1$ and $2m - 1 \ge 3$, $2Q = (2m - 1)q^2 \ge 2$ forces $Q \ge 1$.
+We cross-fold $w$ with $v$ and $v$ with $w$, choosing bridge parameters $(x, y) \in \{(m, m - 1),\, (m - 1, m)\}$ according to the suffix sign of $(w, v)$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Plus-signed branch~\eqref{eq:end-plus}} ($\mathrm{EndA}_4(w)$, $\mathrm{EndB}_4(v)$, $2 Y_b = 2 X_b + q$): set $x = m \in \{2, 3, 4, 5\}$ and $y = m - 1 \in \{1, 2, 3, 4\}$.
+  Lemma~\ref{lem:seam-identities}(a) applied to $(w, v)$ at $z = m$ yields $w'$ with $M(w') = \operatorname{fold}(X, m, Y)$.
+  For $(v, w)$ at $z = m - 1$, if $m \ge 3$ we apply Lemma~\ref{lem:seam-identities}(a), while if $m = 2$ (so $z = 1$, i.e., $\mu = 3/2$) we have $\mathrm{EndB}_4(v)$ on the left and $\mathrm{EndA}_4(w)$ on the right---matching the exact asymmetric hypothesis of Lemma~\ref{lem:seam-identities}(b)---yielding $v'$ with $M(v') = \operatorname{fold}(Y, m - 1, X)$.
+  \item \emph{Minus-signed branch~\eqref{eq:end-minus}} ($\mathrm{EndB}_4(w)$, $\mathrm{EndA}_4(v)$, $2 X_b = 2 Y_b + q$): set $x = m - 1$ and $y = m$.
+  For $m \ge 3$, both bridge parameters lie in $\{2, 3, 4, 5\}$, so Lemma~\ref{lem:seam-identities}(a) applies to both cross-folds, giving $M(w') = \operatorname{fold}(X, m - 1, Y)$ and $M(v') = \operatorname{fold}(Y, m, X)$.
+  When $m = 2$ ($z = 1$), the left word $w$ has $\mathrm{EndB}_4(w)$ and the right word $v$ has $\mathrm{EndA}_4(v)$, again matching Lemma~\ref{lem:seam-identities}(b) to give $M(w') = \operatorname{fold}(X, 1, Y)$, while Lemma~\ref{lem:seam-identities}(a) gives $M(v') = \operatorname{fold}(Y, 2, X)$.
+\end{itemize}
+In both branches, cross-reversal sends $\mathrm{StartB}_4(v)$ to $\mathrm{EndB}_4(w')$ and $\mathrm{StartA}_4(w)$ to $\mathrm{EndA}_4(v')$, while preserving $\mathrm{StartA}_4(w')$, $\mathrm{StartB}_4(v')$, and $\det M(w') = \det M(v') = 1$.
+Writing $\sigma = +1$ in the plus branch and $\sigma = -1$ in the minus branch, so $2(Y_b - X_b) = \sigma q$, $x = m - \frac{1 - \sigma}{2}$, and $y = m - \frac{1 + \sigma}{2}$, formula~\eqref{eq:fold-entries} gives
+\begin{align*}
+  2 a(w') &= 2 x q^2 + 2 q (X_b - Y_b) = (2x - \sigma) q^2 = (2m - 1) q^2 = 2 Q, \\
+  2 a(v') &= 2 y q^2 + 2 q (Y_b - X_b) = (2y + \sigma) q^2 = (2m - 1) q^2 = 2 Q.
+\end{align*}
+For the numerator shifts, using $q X_d - X_b X_c = q Y_d - Y_b Y_c = 1$, $2(Y_c - X_c) = q$, and $2(Y_b - X_b) = \sigma q$:
+\begin{align*}
+  2\bigl(2 c(v') - 2 c(w')\bigr)
+  &= 4\bigl(y q Y_c + (1 + Y_b Y_c) - Y_c X_b\bigr) - 4\bigl(x q X_c + (1 + X_b X_c) - X_c Y_b\bigr) \\
+  &= 4 y q Y_c - 4 x q X_c + 2(Y_c + X_c)\cdot 2(Y_b - X_b) \\
+  &= (2m - 1) q \cdot 2(Y_c - X_c) + (-2\sigma + 2\sigma) q (Y_c + X_c) = (2m - 1) q^2 = 2 Q,
+\end{align*}
+giving $2 c(v') = 2 c(w') + Q$.
+Similarly, for the reversed numerators (with the opposite sign on $b(w') - b(v')$ because $w'$ now ends with $\mathrm{EndB}_4$ and $v'$ with $\mathrm{EndA}_4$),
+\begin{align*}
+  2\bigl(2 b(w') - 2 b(v')\bigr)
+  &= 4\bigl(x q Y_c + X_b Y_c - (1 + Y_b Y_c)\bigr) - 4\bigl(y q X_c + Y_b X_c - (1 + X_b X_c)\bigr) \\
+  &= 4 x q Y_c - 4 y q X_c - 2(Y_c + X_c)\cdot 2(Y_b - X_b) \\
+  &= (2m - 1) q \cdot 2(Y_c - X_c) + (2\sigma - 2\sigma) q (Y_c + X_c) = (2m - 1) q^2 = 2 Q,
+\end{align*}
+giving $2 b(w') = 2 b(v') + Q$, which is precisely the minus-signed suffix condition~\eqref{eq:end-minus}.
+Hence $\mathrm{HalfPair}_4(Q)$ holds in both branches.
+\end{proof}
+
+Notice the clean structural feature of Theorem~\ref{thm:hp-closure}: every integer fold~\ref{thm:hp-closure}(a) lands in the plus-signed branch~\eqref{eq:end-plus}, every half-integer fold~\ref{thm:hp-closure}(b) lands in the minus-signed branch~\eqref{eq:end-minus}, and both branches are closed under all eight operations.
+
+\section{Multi-Parameter Cone Shell Induction and State-Bundle Engines}\label{sec:cones}
+
+Using Theorem~\ref{thm:hp-closure}, we now prove backward-invariant dyadic shell-induction engines for two-parameter cones, three-parameter $5$-smooth cones, and one-parameter composite geometric sequences.
+
+\subsection{Two-Parameter and Three-Parameter \texorpdfstring{$5$}{5}-Smooth Cone Engines}
+
+\begin{theorem}[Two-parameter cone shell induction]\label{thm:cone2-shell}
+Let $p \in \{3, 5\}$ (so $p = 2m - 1$ with $m \in \{2, 3\}$).
+If $\mathrm{HalfPair}_4(2^a p^b)$ holds for every $(a, b) \in \N^2$ in the finite shell
+\[
+  2 \le a, \qquad b \le 2a + 4, \qquad 20 \le a + b < 42,
+\]
+then $\mathrm{HalfPair}_4(2^a p^b)$ holds for all $(a, b) \in \N^2$ satisfying $2 \le a$, $b \le 2a + 4$, and $a + b \ge 20$.
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $s = a + b \ge 20$.
+If $s < 42$, the hypothesis supplies $\mathrm{HalfPair}_4(2^a p^b)$ directly.
+Assume $s = a + b \ge 42$.
+Since $b \le 2a + 4$, we have $42 \le a + b \le 3a + 4$, whence $a \ge 13$.
+According to the parity pair $(a \bmod 2, b \bmod 2)$, define the predecessor $(a', b') \in \N^2$ and quadratic multiplier $\mu \in \{4, 2, p, p/2\}$ as follows:
+\begin{center}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$(a \bmod 2,\, b \bmod 2)$ & $(a', b')$ & Multiplier $\mu$ & Forward map & Cone check $2a' + 4 - b'$ \\
+\midrule
+$(0, 0)$ & $((a-2)/2,\, b/2)$ & $4$ & $(2a'+2, 2b')$ & $(2a + 4 - b)/2 \ge 0$ \\
+$(1, 0)$ & $((a-1)/2,\, b/2)$ & $2$ & $(2a'+1, 2b')$ & $(2a + 4 - b)/2 + 1 \ge 1$ \\
+$(0, 1)$ & $(a/2,\, (b-1)/2)$ & $p$ & $(2a', 2b'+1)$ & $(2a + 4 - b)/2 + \frac{5}{2} > 2$ \\
+$(1, 1)$ & $((a+1)/2,\, (b-1)/2)$ & $p/2$ & $(2a'-1, 2b'+1)$ & $(2a + 4 - b)/2 + \frac{7}{2} > 3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In all four branches, $a \ge 13$ ensures $a' \ge (13 - 2)/2 \ge 5 \ge 2$, the table verifies $b' \le 2a' + 4$, and the predecessor sum $s' = a' + b'$ satisfies
+\[
+  s' \ge \frac{a + b - 2}{2} \ge \frac{42 - 2}{2} = 20, \qquad
+  s' \le \frac{a + b}{2} < a + b = s.
+\]
+Hence the induction hypothesis gives $\mathrm{HalfPair}_4(2^{a'} p^{b'})$, and applying Theorem~\ref{thm:hp-closure} with multiplier $\mu$ yields $\mathrm{HalfPair}_4(2^a p^b)$ (since $2 \cdot (2^{2a'-1} p^{2b'+1}) = p (2^{a'} p^{b'})^2$ in the $(1, 1)$ branch).
+\end{proof}
+
+Note that in Lean, \code{coneHalfPair4\_of\_shell} is proved uniformly for any $p, m \in \N$ with $2 \le p \le 5$, $2 \le m \le 5$, and $2m - 1 = p$ (covering both $p = 3, m = 2$ and $p = 5, m = 3$).
+The same mechanism lifts cleanly to three-parameter $5$-smooth integers whenever $b$ and $c$ are bitwise disjoint.
+
+\begin{theorem}[Three-parameter $5$-smooth cone shell induction]\label{thm:cone235-shell}
+If $\mathrm{HalfPair}_4(2^a 3^b 5^c)$ holds for every $(a, b, c) \in \N^3$ in the finite shell
+\[
+  2 \le a, \qquad b + c \le 2a + 4, \qquad b \band c = 0, \qquad 20 \le a + b + c < 42,
+\]
+then $\mathrm{HalfPair}_4(2^a 3^b 5^c)$ holds for all $(a, b, c) \in \N^3$ satisfying $2 \le a$, $b + c \le 2a + 4$, $b \band c = 0$, and $a + b + c \ge 20$.
+\end{theorem}
+
+\begin{proof}
+Observe two elementary bitwise facts: if $b \band c = 0$, then (i) $\lfloor b/2 \rfloor \band \lfloor c/2 \rfloor = 0$ (bit $i$ of $\lfloor b/2 \rfloor$ is bit $i+1$ of $b$), and (ii) at least one of $b$ and $c$ is even (bit $0$ cannot be $1$ in both).
+Induct strongly on $s = a + b + c \ge 20$.
+For $s < 42$, the shell hypothesis applies directly.
+For $s \ge 42$, $b + c \le 2a + 4$ gives $3a + 4 \ge 42$, hence $a \ge 13$.
+Because $(b \bmod 2, c \bmod 2) \in \{(0, 0), (1, 0), (0, 1)\}$, the parity triple $(a \bmod 2, b \bmod 2, c \bmod 2)$ takes exactly six values, handled by the six multipliers $\mu \in \{4, 2, 3, 3/2, 5, 5/2\}$ with $(b', c') = (\lfloor b/2 \rfloor, \lfloor c/2 \rfloor)$:
+\begin{center}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$(a \bmod 2,\, b \bmod 2,\, c \bmod 2)$ & $a'$ & Multiplier $\mu$ & Forward map $(a', b', c') \mapsto (a, b, c)$ \\
+\midrule
+$(0, 0, 0)$ & $(a - 2)/2$ & $4$ & $(2a' + 2,\; 2b',\; 2c')$ \\
+$(1, 0, 0)$ & $(a - 1)/2$ & $2$ & $(2a' + 1,\; 2b',\; 2c')$ \\
+$(0, 1, 0)$ & $a/2$ & $3$ & $(2a',\; 2b' + 1,\; 2c')$ \\
+$(1, 1, 0)$ & $(a + 1)/2$ & $3/2$ & $(2a' - 1,\; 2b' + 1,\; 2c')$ \\
+$(0, 0, 1)$ & $a/2$ & $5$ & $(2a',\; 2b',\; 2c' + 1)$ \\
+$(1, 0, 1)$ & $(a + 1)/2$ & $5/2$ & $(2a' - 1,\; 2b',\; 2c' + 1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In every case, $a' \ge 5 \ge 2$, $b' \band c' = 0$, $b' + c' \le 2a' + 4$ (by the identical linear check as in Theorem~\ref{thm:cone2-shell} with $b + c$ in place of $b$), and $20 \le a' + b' + c' < a + b + c$.
+Applying the induction hypothesis to $(a', b', c')$ and Theorem~\ref{thm:hp-closure} with multiplier $\mu$ yields $\mathrm{HalfPair}_4(2^a 3^b 5^c)$.
+\end{proof}
+
+We also record the three prime-power boundary axes (where exactly one of $a, b, c$ is positive), obtained in \id{ConeEngine.lean} by specializing the \code{HyperbinaryAvoids} theorems of \id{TruthMines/ZarembaHyperbinaryRadical/HyperbinaryFamilies.lean} (recovering Niederreiter's bounds~\cite{Niederreiter1986}):
+
+\begin{proposition}[Prime-power boundary edges]\label{prop:prime-power-edges}
+For every $k \ge 1$, $\operatorname{ZarembaBounded}(2^k, 4)$, $\operatorname{ZarembaBounded}(3^k, 4)$, and $\operatorname{ZarembaBounded}(5^k, 4)$ hold.
+\end{proposition}
+
+\subsection{One-Parameter Dyadic State-Bundle Engines}
+
+For the individual composite power families in Theorem~\ref{thm:composite-powers}, packaging a small constant number of neighboring shifts of $d^k$ into a single state bundle reduces the finite shell to a short interval $[K_0, 2K_0 - 1]$.
+
+\begin{proposition}[Dyadic state-bundle propagation]\label{prop:state-bundles}
+Let $p \in \{3, 5\}$ ($p = 2m - 1$, $m \in \{2, 3\}$), and for $k \ge 1$ define three bundles of $\mathrm{HalfPair}_4$ assertions:
+\begin{align*}
+  \mathrm{TwoOddState}(p, k) &:\!\iff
+    \mathrm{HalfPair}_4\bigl(p(2p)^{k-1}\bigr)
+    \;\wedge\; \mathrm{HalfPair}_4\bigl((2p)^k\bigr)
+    \;\wedge\; \mathrm{HalfPair}_4\bigl(2(2p)^k\bigr), \\
+  \mathrm{FourOddState}(p, k) &:\!\iff
+    \mathrm{HalfPair}_4\bigl(2p(4p)^{k-1}\bigr)
+    \;\wedge\; \mathrm{HalfPair}_4\bigl((4p)^k\bigr) \\
+    &\qquad \wedge\; \mathrm{HalfPair}_4\bigl(2(4p)^k\bigr)
+    \;\wedge\; \mathrm{HalfPair}_4\bigl(4(4p)^k\bigr), \\
+  \mathrm{TwoSqState}(p, k) &:\!\iff
+    \bigwedge_{t \in \{0, 1\}} \Bigl(
+      \mathrm{HalfPair}_4\bigl(p^{2+t}(2p^2)^{k-1}\bigr) \\
+    &\qquad\qquad\qquad \wedge\; \mathrm{HalfPair}_4\bigl(p^t(2p^2)^k\bigr)
+      \;\wedge\; \mathrm{HalfPair}_4\bigl(2p^t(2p^2)^k\bigr)
+    \Bigr).
+\end{align*}
+Then each bundle $S(p, k)$ satisfies the dyadic branching implication $S(p, k) \implies S(p, 2k) \wedge S(p, 2k + 1)$ for all $k \ge 1$.
+Consequently, if $S(p, k)$ holds for all $k \in [K_0, 2K_0 - 1]$ ($K_0 \ge 1$), then $S(p, k)$ holds for all $k \ge K_0$.
+\end{proposition}
+
+\begin{proof}
+Each output component of $S(p, 2k)$ and $S(p, 2k+1)$ is obtained from one input component of $S(p, k)$ by a single application of Theorem~\ref{thm:hp-closure} with multiplier $\mu \in \{2, 4, p, p/2\}$:
+\begin{itemize}[leftmargin=2em, nosep]
+  \item \emph{$\mathrm{TwoOddState}(p, k)$} with components $(A, B, C) = (p(2p)^{k-1},\, (2p)^k,\, 2(2p)^k)$:
+  $S(p, 2k)$ uses $(2 A^2,\; 4 A^2,\; 2 B^2)$, and $S(p, 2k+1)$ uses $(p B^2,\; \frac{p}{2} C^2,\; p C^2)$.
+  \item \emph{$\mathrm{FourOddState}(p, k)$} with components $(A, B, C, D) = (2p(4p)^{k-1},\, (4p)^k,\, 2(4p)^k,\, 4(4p)^k)$:
+  $S(p, 2k)$ uses $(2 A^2,\; 4 A^2,\; 2 B^2,\; 4 B^2)$, and $S(p, 2k+1)$ uses $(\frac{p}{2} C^2,\; p C^2,\; \frac{p}{2} D^2,\; p D^2)$.
+  \item \emph{$\mathrm{TwoSqState}(p, k)$} with components $(A_0, B_0, C_0;\, A_1, B_1, C_1)$, where $A_t = p^{2+t}(2p^2)^{k-1}$, $B_t = p^t(2p^2)^k$, and $C_t = 2p^t(2p^2)^k$:
+  \begin{align*}
+    S(p, 2k) &\text{ uses } \bigl(2 A_0^2,\; 4 A_0^2,\; 2 B_0^2;\; \tfrac{p}{2} B_0^2,\; p B_0^2,\; \tfrac{p}{2} C_0^2\bigr), \\
+    S(p, 2k+1) &\text{ uses } \bigl(4 A_1^2,\; 2 B_1^2,\; 4 B_1^2;\; p B_1^2,\; \tfrac{p}{2} C_1^2,\; p C_1^2\bigr).
+  \end{align*}
+\end{itemize}
+Strong induction on $k \ge K_0$ via $k \mapsto \lfloor k/2 \rfloor$ closes every $k \ge K_0$ from the finite interval $[K_0, 2K_0 - 1]$.
+\end{proof}
+
+\section{Kernel Checkers, Finite Shell Certificates, and Proofs of Main Theorems}\label{sec:certificates}
+
+To discharge every finite shell and low-sum base case inside the Lean~4 kernel by definitional reduction (\code{rfl}) without \code{native\us decide}, we pair a pure-$\N$ continuant matrix evaluator with a pure-$\N$ Euclidean negative verifier.
+
+\subsection{Soundness of Positive and Negative Kernel Checkers}
+
+\begin{proposition}[Positive kernel checkers]\label{prop:pos-checkers}
+Define \code{wordMatNat : List $\N$ $\to$ NatMat2} recursively by \code{wordMatNat [] = $\langle 1, 0, 0, 1 \rangle$} and \code{wordMatNat (k :: ks) = $\langle k \cdot M.a + M.c,\; k \cdot M.b + M.d,\; M.a,\; M.b \rangle$} where \code{M = wordMatNat ks}.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Casting the entries of \code{wordMatNat w} to $\Z$ recovers $M(w)$ identically.
+  \item The Boolean predicate \code{checkHalfPair4}~$q$~$w$~$v$---which checks $q \ge 1$, $\mathrm{Digits}_4(w)$, $\mathrm{Digits}_4(v)$, $\mathrm{StartA}_4(w)$, $\mathrm{StartB}_4(v)$, $M_w.a = M_v.a = q$, $M_w.a M_w.d = M_w.b M_w.c + 1$, $M_v.a M_v.d = M_v.b M_v.c + 1$, $2 M_v.c = 2 M_w.c + q$, and either $(\mathrm{EndA}_4(w) \wedge \mathrm{EndB}_4(v) \wedge 2 M_v.b = 2 M_w.b + q)$ or $(\mathrm{EndB}_4(w) \wedge \mathrm{EndA}_4(v) \wedge 2 M_w.b = 2 M_v.b + q)$---is sound: \code{checkHalfPair4}~$q$~$w$~$v = \text{\code{true}}$ implies $\mathrm{HalfPair}_4(q)$.
+  \item The Boolean predicate \code{checkSingle4} $q$ $w$ checks $w \neq []$, $\mathrm{Digits}_4(w)$, $w.\mathrm{last} \ge 2$, and $(\text{\code{wordMatNat}}\; w).a = q$; evaluating it to \code{true} implies $\operatorname{ZarembaBounded}(q, 4)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) is a two-line list induction.
+Part~(b) converts each Boolean equality and decidable boundary test back to the corresponding $\Z$-equation of Definition~\ref{def:halfpair4} via~(a), using $a d = b c + 1 \iff a d - b c = 1$.
+Part~(c) applies Proposition~\ref{prop:cf-bridge}(d) directly.
+\end{proof}
+
+\begin{proposition}[Negative Euclidean kernel checker and sharpness]\label{prop:neg-checker}
+Define the fuel-bounded pure-$\N$ Euclidean predicate \code{euclidBadOrNotCoprime} by returning \code{false} at fuel~$0$, and at fuel $f + 1$ returning \code{decide (1 < x)} when $y = 0$, returning \code{true} when $x / y > M$, and recursing to \code{euclidBadOrNotCoprime} $f$ $y$ $(x \bmod y)$ $M$ otherwise.
+Define \code{allBinary d lo hi f} to return \code{true} on empty intervals ($hi \le lo$); at depth $d = 0$, a nonempty interval returns \code{f lo \&\& (lo + 1 == hi)}; at depth $d + 1$, it splits at $\lfloor (lo + hi)/2 \rfloor$ and conjoins the two recursive calls.
+Thus \code{allBinary d lo hi f} is a sound under-approximation of $\forall a \in [lo, hi),\, f(a) = \text{\code{true}}$ (exact whenever $hi - lo \le 2^d$).
+Set
+\begin{align*}
+  \text{\code{checkNotZarembaBounded}}\; q\; M
+  := {}&\text{\code{decide}}\; (2 \le q) \mathbin{\&\&} \text{\code{allBinary}}\; 8\; 1\; q \\
+       &\quad (\text{\code{fun}}\; a \Rightarrow \text{\code{euclidBadOrNotCoprime}}\; 16\; q\; a\; M).
+\end{align*}
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item \emph{Soundness:} For all $q, M \in \N$, evaluating \code{checkNotZarembaBounded} $q$ $M$ to \code{true} implies $\neg \operatorname{ZarembaBounded}(q, M)$.
+  \item \emph{Sharpness certificates:} Kernel evaluation (\code{rfl}) of \code{checkNotZarembaBounded} proves all five negations
+  \begin{gather*}
+    \neg \operatorname{ZarembaBounded}(6, 4), \qquad
+    \neg \operatorname{ZarembaBounded}(54, 4), \qquad
+    \neg \operatorname{ZarembaBounded}(150, 4), \\
+    \neg \operatorname{ZarembaBounded}(6^3, 3), \qquad
+    \neg \operatorname{ZarembaBounded}(20, 3).
+  \end{gather*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), induction on depth $d$ shows that \code{allBinary d lo hi f = true} implies $f(a) = \code{true}$ for all $lo \le a < hi$.
+For any $1 \le a < q$ with $\gcd(a, q) = 1$, structural induction on \code{fuel} links each Euclidean division step $(x, y) \mapsto (y, x \bmod y)$ directly to Mathlib's \code{GenContFract.of ((y : $\Q$) / (x : $\Q$))}: the leading partial denominator is $\lfloor x / y \rfloor$, and when $x \bmod y \ge 1$ the shifted partial denominators agree with those of $(x \bmod y)/y$.
+Since $\gcd(x, y) = 1$ prevents the branch $y = 0$ with $x > 1$ from returning \code{true}, a return value of \code{true} produces an index $n$ and partial denominator $b > M$, contradicting $\operatorname{ZarembaBounded}(q, M)$.
+Part~(b) holds by applying~(a) to \code{rfl} on $(6, 4)$, $(54, 4)$, $(150, 4)$, $(216, 3)$, and $(20, 3)$ (all satisfy $q \le 257 = 1 + 2^8$ and Euclidean length $\le 16$).
+\end{proof}
+
+\subsection{Finite Shell Certificates and Proofs of Theorems~\ref{thm:five-smooth-cone}--\ref{thm:composite-powers}}
+
+Rather than certifying every lattice point in a finite shell independently from scratch, each certificate module verifies a compact set of small direct \code{HalfPair4} seeds via \code{checkHalfPair4} (\code{rfl}) and propagates them up through the finite shell using the forward folding steps of Theorem~\ref{thm:hp-closure} (including the $\mu = 9/2$ step $(a', b') \mapsto (2a' - 1, 2b' + 2)$ inside the $p = 3$ and $5$-smooth shells), supplementing low-sum points that do not admit a \code{HalfPair4} (for example odd denominators or very small even denominators) with single canonical words verified by \code{checkSingle4} (\code{rfl}).
+
+For concreteness, representative direct \code{HalfPair4} seeds in the three-parameter cone module include:
+\begin{align*}
+  2^3 \cdot 3 = 24 &: \quad w = [4, 1, 3, 1]\; (5/24),\quad v = [1, 2, 2, 3]\; (17/24), \\
+  2^3 \cdot 5 = 40 &: \quad w = [4, 2, 3, 1]\; (9/40),\quad v = [1, 2, 1, 1, 1, 3]\; (29/40), \\
+  2^4 \cdot 3 \cdot 5^2 = 1200 &: \quad w = [4, 1, 3, 1, 1, 3, 2, 3]\; (251/1200),\\
+  &\quad\phantom{:\quad} v = [1, 2, 2, 3, 1, 1, 3, 1, 3, 1]\; (851/1200).
+\end{align*}
+In each pair, $c(v) - c(w) = q/2$, $\det M(w) = \det M(v) = 1$, and all partial quotients lie in $\{1, 2, 3, 4\}$.
+Table~\ref{tab:certificates} records the source-level counts of kernel-checked certificates and explicit folding calls across all five certificate modules.
+
+\begin{table}[htbp]
+\centering
+\caption{Source-level counts of kernel-checked certificates (\code{rfl}, zero \code{native\us decide}) and explicit folding calls across the five certificate modules.}
+\label{tab:certificates}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} r r r @{}}
+\toprule
+Certificate module & Shell / domain covered & \code{checkHalfPair4} & Explicit folds\textsuperscript{$\dagger$} & \code{checkSingle4} \\
+\midrule
+\id{CertificatesSixTen.lean} & $6^n$ ($K_0 = 10$), $10^n, 2 \cdot 10^n$ ($K_0 = 8$) & $37$ & $22$ & $23$ \\
+\id{CertificatesTwelveTwentyEighteen.lean} & $12^n$ ($K_0 = 6$), $18^n$ ($K_0 = 6$), $20^n$ ($K_0 = 5$) & $58$ & $27$ & $14$ \\
+\id{CertificatesConeThree.lean} & $2^a 3^b$: $491$ shell + low-sum pts & $168$ & $416$ & $56$ \\
+\id{CertificatesConeFive.lean} & $2^a 5^c$: $491$ shell + low-sum pts & $174$ & $417$ & $51$ \\
+\id{CertificatesConeFiveSmooth.lean} & $2^a 3^b 5^c$ ($b,c \ge 1$): $1{,}674$ shell + low-sum pts & $525$ & $1{,}479$ & $68$ \\
+\midrule
+\textbf{Total} & & \textbf{$962$} & \textbf{$2{,}361$} & \textbf{$212$} \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\raggedright\scriptsize $\dagger$ Counts explicit folding calls (including specialized cone lemmas implementing Theorem~\ref{thm:hp-closure}); excludes $8$ state-bundle \code{.step} calls (in \id{CertificatesSixTen.lean} and \id{CertificatesTwelveTwentyEighteen.lean}) and $26$ explicit individual boundary-face certificate reuses in \id{CertificatesConeFiveSmooth.lean}.
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two-param-cones}]
+For part~(a), necessity of $(a, b) \notin \{(1, 1), (1, 3)\}$ follows immediately from Proposition~\ref{prop:neg-checker}(b) ($\neg \operatorname{ZarembaBounded}(6, 4)$ and $\neg \operatorname{ZarembaBounded}(54, 4)$).
+For sufficiency, if $a = 0$ or $b = 0$, Proposition~\ref{prop:prime-power-edges} applies.
+If $a = 1$, then $b \le 2a + 4 = 6$ forces $a + b \le 7$, covered by the low-sum case table in \id{CertificatesConeThree.lean} outside $(1, 1)$ and $(1, 3)$.
+If $a \ge 2$ and $a + b < 20$, the same finite low-sum table applies.
+If $a \ge 2$ and $a + b \ge 20$, \id{CertificatesConeThree.lean} verifies $\mathrm{HalfPair}_4(2^a 3^b)$ on all $491$ shell points ($2 \le a$, $b \le 2a + 4$, $20 \le a + b < 42$); Theorem~\ref{thm:cone2-shell} ($p = 3, m = 2$) propagates $\mathrm{HalfPair}_4(2^a 3^b)$ to all $a + b \ge 20$, and Lemma~\ref{lem:hp-to-zb} yields $\operatorname{ZarembaBounded}(2^a 3^b, 4)$.
+
+Part~(b) follows by the identical case split using Proposition~\ref{prop:prime-power-edges}, \id{CertificatesConeFive.lean}, Theorem~\ref{thm:cone2-shell} ($p = 5, m = 3$), and Lemma~\ref{lem:hp-to-zb}, with no exceptional points in the low-sum range.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:five-smooth-cone}]
+Necessity of $(a, b, c) \notin \{(1, 1, 0), (1, 3, 0), (1, 1, 2)\}$ follows from Proposition~\ref{prop:neg-checker}(b) applied to $q = 6, 54, 150$.
+For sufficiency, if $c = 0$ we apply Theorem~\ref{thm:two-param-cones}(a), and if $b = 0$ we apply Theorem~\ref{thm:two-param-cones}(b).
+Assume therefore $b \ge 1$ and $c \ge 1$.
+If $a \le 1$, then $b + c \le 2a + 4 \le 6$ (and $b + c \ge 3$ since $b, c \ge 1$ with $b \band c = 0$) gives $3 \le a + b + c \le 7$, covered by the finite low-sum table in \id{CertificatesConeFiveSmooth.lean} outside $(1, 1, 2)$.
+If $a \ge 2$ and $a + b + c < 20$, the same low-sum table ($5 \le a + b + c \le 19$) yields $\operatorname{ZarembaBounded}(2^a 3^b 5^c, 4)$ directly.
+Finally, if $a \ge 2$ and $a + b + c \ge 20$, combining the two boundary faces $c = 0$ and $b = 0$ (from \id{CertificatesConeThree.lean} and \id{CertificatesConeFive.lean}) with the $1{,}674$ strict three-prime shell points ($b \ge 1, c \ge 1$) verified in \id{CertificatesConeFiveSmooth.lean} covers all $2{,}634$ points of the three-parameter shell $2 \le a$, $b + c \le 2a + 4$, $b \band c = 0$, $20 \le a + b + c < 42$.
+Theorem~\ref{thm:cone235-shell} propagates $\mathrm{HalfPair}_4(2^a 3^b 5^c)$ to all $a + b + c \ge 20$, and Lemma~\ref{lem:hp-to-zb} completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:composite-powers}]
+In each family, small exponents $n < K_0$ are discharged directly by finite kernel checks in \id{CertificatesSixTen.lean} and \id{CertificatesTwelveTwentyEighteen.lean}, while $n \ge K_0$ follows by instantiating Proposition~\ref{prop:state-bundles} on the verified dyadic shell $[K_0, 2K_0 - 1]$ and applying Lemma~\ref{lem:hp-to-zb}:
+\begin{itemize}[leftmargin=2em, nosep]
+  \item $6^n$: $\mathrm{TwoOddState}(3, k)$ for $k \in [10, 19]$ closes all $n \ge 10$; $2 \le n < 10$ are checked directly; and $n = 1$ is excluded by $\neg\operatorname{ZarembaBounded}(6, 4)$ (Proposition~\ref{prop:neg-checker}(b)), giving part~(a).
+  \item $10^n$ and $2 \cdot 10^n$: $\mathrm{TwoOddState}(5, k)$ for $k \in [8, 15]$ closes both $10^n$ and $2 \cdot 10^n$ for all $n \ge 8$; $1 \le n < 8$ (and $n = 0$ for $2 \cdot 10^0 = 2$) are checked directly.
+  \item $12^n$: $\mathrm{FourOddState}(3, k)$ for $k \in [6, 11]$ closes all $n \ge 6$; $1 \le n < 6$ are checked directly.
+  \item $18^n$: $\mathrm{TwoSqState}(3, k)$ for $k \in [6, 11]$ closes all $n \ge 6$; $1 \le n < 6$ are checked directly.
+  \item $20^n$: $\mathrm{FourOddState}(5, k)$ for $k \in [5, 9]$ closes all $n \ge 5$; $1 \le n < 5$ are checked directly.
+\end{itemize}
+Part~(d) is immediate from the last two certificates of Proposition~\ref{prop:neg-checker}(b).
+\end{proof}
+
+\section{Formalization Architecture, Verification, and Provenance}\label{sec:formalization}
+
+The definitions indexed in Table~\ref{tab:lean-map} are formalized in Lean~4 (\id{leanprover/lean4:v4.35.0}) in the Truth Mines repository at pinned commit \nolinkurl{c9e3c39e6d14ba87be908456b858659fcbfa84b4}, and the corresponding theorems, lemmas, and propositions are verified inside the Lean~4 kernel; expository remarks, illustrative numerical calculations, and the source-level counts in Table~\ref{tab:certificates} are not separate kernel-verified theorems.
+Table~\ref{tab:lean-map} records the exact correspondence between paper results and verified Lean~4 declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations under \id{TruthMines/ZarembaFourPowers/} (and \id{TruthMines/ZarembaHyperbinaryRadical/} for Definition~\ref{def:zaremba-bounded}, Definition~\ref{def:mat2}, and Proposition~\ref{prop:cf-bridge}) at commit \nolinkurl{c9e3c39e6d14ba87be908456b858659fcbfa84b4}.}
+\label{tab:lean-map}
+\begingroup
+\scriptsize
+\renewcommand{\id}[1]{{\scriptsize\nolinkurl{#1}}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} >{\raggedleft\arraybackslash}p{0.11\textwidth}@{}}
+\toprule
+Paper result & Lean module & Declaration name & Line \\
+\midrule
+Definition~\ref{def:zaremba-bounded} & \id{ZarembaHyperbinaryRadical/Defs.lean} & \id{ZarembaBounded}, \id{evalCF}, \id{IsCanonicalCF} & 38, 44, 50 \\
+Theorem~\ref{thm:five-smooth-cone} & \id{Main.lean}, \id{CertificatesConeFiveSmooth.lean} & \id{zarembaBounded_five_smooth_cone_four_iff}, \id{zarembaBounded_five_smooth_cone_four} & 48, 16906 \\
+Theorem~\ref{thm:two-param-cones}(a) & \id{Main.lean}, \id{CertificatesConeThree.lean} & \id{zarembaBounded_two_pow_mul_three_pow_four_cone_iff}, \id{zarembaBounded_two_pow_mul_three_pow_four_cone} & 72, 2982 \\
+Theorem~\ref{thm:two-param-cones}(b) & \id{CertificatesConeFive.lean} & \id{zarembaBounded_two_pow_mul_five_pow_four_cone} & 2953 \\
+Theorem~\ref{thm:composite-powers} & \id{Main.lean} & \id{zarembaBounded_six_pow_four_iff}, \id{zarembaBounded_ten_pow_four}, \id{zarembaBounded_two_mul_ten_pow_four}, \id{zarembaBounded_twelve_pow_four}, \id{zarembaBounded_eighteen_pow_four}, \id{zarembaBounded_twenty_pow_four}, \id{hensley_four_zaremba_composite_powers} & 97, 109, 118, 127, 136, 146, 166 \\
+Definition~\ref{def:mat2} & \id{ZarembaHyperbinaryRadical/ContinuedFractionBridge.lean} & \id{Mat2}, \id{elemMat}, \id{wordMat}, \id{cfDen}, \id{cfNum} & 21, 64, 72, 102, 105 \\
+Proposition~\ref{prop:cf-bridge} & \id{ZarembaHyperbinaryRadical/ContinuedFractionBridge.lean} & \id{wordMat_append}, \id{wordMat_reverse}, \id{wordMat_det}, \id{wordMat_entries_nonneg}, \id{wordMat_c_pos_of_ne_nil}, \id{wordMat_c_lt_a_of_canonical}, \id{cfNum_coprime_cfDen}, \id{evalCF_eq_rat}, \id{partDens_evalCF_mem}, \id{zarembaBounded_of_canonicalCF} & 81, 87, 94, 107, 120, 129, 170, 186, 307, 325 \\
+Definition~\ref{def:halfpair4} & \id{PairEngine.lean} & \id{IsDigits4}, \id{StartA4}, \id{StartB4}, \id{EndA4}, \id{EndB4}, \id{HalfPair4} & 56, 61, 67, 72, 78, 85 \\
+Lemma~\ref{lem:hp-to-zb} & \id{PairEngine.lean} & \id{HalfPair4.zarembaBounded} & 115 \\
+Lemma~\ref{lem:seam-identities} & \id{PairEngine.lean} & \id{seam_ge_two_endA}, \id{seam_ge_two_endB}, \id{seam_one_endB_endA}, \id{exists_word_fold_ge_two}, \id{exists_word_fold_one_endB_endA} (all \code{private}) & 269, 274, 279, 284, 329 \\
+Theorem~\ref{thm:hp-closure} & \id{PairEngine.lean} & \id{HalfPair4.mul_int}, \id{HalfPair4.mul_half} & 394, 428 \\
+Theorem~\ref{thm:cone2-shell} & \id{ConeEngine.lean} & \id{coneHalfPair4_of_shell} & 101 \\
+Theorem~\ref{thm:cone235-shell} & \id{ConeEngine.lean} & \id{coneHalfPair4_five_smooth_of_shell} & 258 \\
+Proposition~\ref{prop:prime-power-edges} & \id{ConeEngine.lean} & \id{zarembaBounded_two_pow_four}, \id{zarembaBounded_three_pow_four}, \id{zarembaBounded_five_pow_four} & 322, 328, 334 \\
+Proposition~\ref{prop:state-bundles} & \id{PairEngine.lean} & \id{TwoOddState.step}, \id{twoOddState_of_shell}, \id{FourOddState.step}, \id{fourOddState_of_shell}, \id{TwoSqState.step}, \id{twoSqState_of_shell} & 712, 749, 774, 816, 843, 915 \\
+Proposition~\ref{prop:pos-checkers} & \id{PairEngine.lean} & \id{wordMatNat_toMat2}, \id{halfPair4_of_check}, \id{zarembaBounded_of_checkSingle4} & 46, 632, 684 \\
+Proposition~\ref{prop:neg-checker} & \id{Sharpness.lean} & \id{not_zarembaBounded_of_check}, \id{not_zarembaBounded_six_four}, \id{not_zarembaBounded_54_four}, \id{not_zarembaBounded_150_four}, \id{not_zarembaBounded_216_three}, \id{not_zarembaBounded_twenty_three} & 186, 199, 204, 210, 215, 220 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\paragraph{Module breakdown and licensing.}
+The transitive import closure of \id{TruthMines.ZarembaFourPowers.Main} inside the repository consists of $14$ Lean~4 modules totaling $27{,}864$ lines: $9$ implementation modules ($25{,}242$ lines) under \id{TruthMines/ZarembaFourPowers/} (\id{PairEngine.lean} $932$, \id{ConeEngine.lean} $339$, \id{CertificatesSixTen.lean} $255$, \id{CertificatesTwelveTwentyEighteen.lean} $341$, \id{CertificatesConeThree.lean} $3{,}025$, \id{CertificatesConeFive.lean} $2{,}995$, \id{CertificatesConeFiveSmooth.lean} $16{,}956$, \id{Sharpness.lean} $223$, and \id{Main.lean} $176$) together with $5$ supporting modules ($2{,}622$ lines) under \id{TruthMines/ZarembaHyperbinaryRadical/} (\id{Defs.lean} $150$, \id{ContinuedFractionBridge.lean} $372$, \id{FoldingEngine.lean} $284$, \id{TopSeedBounds.lean} $557$, and \id{HyperbinaryFamilies.lean} $1{,}259$).
+All $14$ modules carry no separate third-party headers, are governed by the repository's root MIT \code{LICENSE}, and import only Mathlib externally (additional files in those directories and unrelated packages in the repository's \code{lake-manifest.json} lie outside this import closure).
+
+\paragraph{Kernel verification and axiom audit.}
+At pinned commit \nolinkurl{c9e3c39e6d14ba87be908456b858659fcbfa84b4} with toolchain \id{leanprover/lean4:v4.35.0}, the full target and all transitive dependencies build cleanly ($1{,}169$ jobs), and the verification script passes on all $14$ module paths listed above (confirming zero \code{sorry}, zero \code{admit}, zero custom axioms, and zero \code{native\us decide}) via:
+\begingroup\small
+\begin{verbatim}
+lake build TruthMines.ZarembaFourPowers.Main
+python3 -E -B tools/verify_lean.py --compiled --require-compiled <14 module paths>
+\end{verbatim}
+\endgroup
+Independent \code{\#print axioms} checks report exclusively the three standard Lean~4 axioms
+\[
+  \text{\code{propext}}, \qquad \text{\code{Classical.choice}}, \qquad \text{\code{Quot.sound}}
+\]
+for \id{zarembaBounded_five_smooth_cone_four_iff}, \id{zarembaBounded_two_pow_mul_three_pow_four_cone_iff}, \id{zarembaBounded_two_pow_mul_five_pow_four_cone}, \id{zarembaBounded_six_pow_four_iff}, \id{zarembaBounded_ten_pow_four}, \id{zarembaBounded_two_mul_ten_pow_four}, \id{zarembaBounded_twelve_pow_four}, \id{zarembaBounded_eighteen_pow_four}, \id{zarembaBounded_twenty_pow_four}, \id{hensley_four_zaremba_composite_powers}, and all five sharpness theorems in \id{Sharpness.lean}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,4 +1,5 @@
 import TruthMines.AbsolutePPTSeparability.FrobeniusWitnessBound
+import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
 
 /-!
 # Bipartite Partial Traces, Cross-Covariance Matrices, Nuclear Norm, and Separable States
@@ -9,7 +10,8 @@ Faithful Lean 4 formalization of the bipartite cross-covariance matrix `C(ρ, A,
 *Phys. Rev. A* **78**, 052319 (2008) (`arXiv:0803.0757`, Section II & Proposition IV.2):
 
 - `kron A B`: Kronecker tensor product `A ⊗ B` on `Matrix (α × β) (α × β) ℂ`.
-- `partialTraceB ρ` (`ρ_A = Tr_B(ρ)`) and `partialTraceA ρ` (`ρ_B = Tr_A(ρ)`).
+- Canonical Core partial traces `partialTraceRight ρ` (`ρ_A = Tr_B(ρ)`) and `partialTraceLeft ρ`
+  (`ρ_B = Tr_A(ρ)`) from `TruthMines.Core.InformationTheory.Quantum`.
 - `IsOrthonormalHermitianFamily A`: Hilbert–Schmidt orthonormal Hermitian observable families
   (`(A k).IsHermitian` and `Tr(A_k A_l) = δ_{k, l}`).
 - `crossCovarianceMatrix ρ A B`: the real `κA × κB` cross-covariance matrix
@@ -25,6 +27,7 @@ Faithful Lean 4 formalization of the bipartite cross-covariance matrix `C(ρ, A,
 set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
+open TruthMines.Core.InformationTheory.Quantum
 
 namespace TruthMines.AbsolutePPTSeparability
 
@@ -75,59 +78,10 @@ theorem swapBipartite_kron {α β : Type*} (A : Matrix α α ℂ) (B : Matrix β
   ext ⟨b₁, a₁⟩ ⟨b₂, a₂⟩
   simp [swapBipartite_apply, kron_apply, mul_comm]
 
-/-- Reduced state `ρ_A = Tr_B(ρ)` on the first subsystem `α`. -/
-def partialTraceB {α β : Type*} [Fintype β]
-    (ρ : Matrix (α × β) (α × β) ℂ) : Matrix α α ℂ :=
-  Matrix.of fun i₁ i₂ => ∑ j : β, ρ (i₁, j) (i₂, j)
-
-/-- Reduced state `ρ_B = Tr_A(ρ)` on the second subsystem `β`. -/
-def partialTraceA {α β : Type*} [Fintype α]
-    (ρ : Matrix (α × β) (α × β) ℂ) : Matrix β β ℂ :=
-  Matrix.of fun j₁ j₂ => ∑ i : α, ρ (i, j₁) (i, j₂)
-
-@[simp]
-theorem partialTraceB_apply {α β : Type*} [Fintype β]
-    (ρ : Matrix (α × β) (α × β) ℂ) (i₁ i₂ : α) :
-    partialTraceB ρ i₁ i₂ = ∑ j : β, ρ (i₁, j) (i₂, j) := rfl
-
-@[simp]
-theorem partialTraceA_apply {α β : Type*} [Fintype α]
-    (ρ : Matrix (α × β) (α × β) ℂ) (j₁ j₂ : β) :
-    partialTraceA ρ j₁ j₂ = ∑ i : α, ρ (i, j₁) (i, j₂) := rfl
-
-theorem partialTraceB_isHermitian {α β : Type*} [Fintype β]
-    {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.IsHermitian) :
-    (partialTraceB ρ).IsHermitian := by
-  ext i₁ i₂
-  simp only [Matrix.conjTranspose_apply, partialTraceB_apply, star_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have h := congrFun (congrFun hρ.eq (i₁, j)) (i₂, j)
-  simpa [Matrix.conjTranspose_apply] using h
-
-theorem partialTraceA_isHermitian {α β : Type*} [Fintype α]
-    {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.IsHermitian) :
-    (partialTraceA ρ).IsHermitian := by
-  ext j₁ j₂
-  simp only [Matrix.conjTranspose_apply, partialTraceA_apply, star_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h := congrFun (congrFun hρ.eq (i, j₁)) (i, j₂)
-  simpa [Matrix.conjTranspose_apply] using h
-
-theorem partialTraceB_trace {α β : Type*} [Fintype α] [Fintype β]
-    (ρ : Matrix (α × β) (α × β) ℂ) :
-    (partialTraceB ρ).trace = ρ.trace := by
-  simp [Matrix.trace, Matrix.diag, Fintype.sum_prod_type]
-
-theorem partialTraceA_trace {α β : Type*} [Fintype α] [Fintype β]
-    (ρ : Matrix (α × β) (α × β) ℂ) :
-    (partialTraceA ρ).trace = ρ.trace := by
-  simp only [Matrix.trace, Matrix.diag, partialTraceA_apply, Fintype.sum_prod_type]
-  exact Finset.sum_comm
-
 theorem trace_mul_kron_one {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     (ρ : Matrix (α × β) (α × β) ℂ) (A : Matrix α α ℂ) :
-    (ρ * kron A (1 : Matrix β β ℂ)).trace = (partialTraceB ρ * A).trace := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, kron_apply, partialTraceB_apply,
+    (ρ * kron A (1 : Matrix β β ℂ)).trace = (partialTraceRight ρ * A).trace := by
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, kron_apply, partialTraceRight_apply,
     Matrix.one_apply, Fintype.sum_prod_type, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i₁ _ => ?_
   rw [Finset.sum_comm]
@@ -138,21 +92,21 @@ theorem trace_mul_kron_one {α β : Type*} [Fintype α] [Fintype β] [DecidableE
   · intro j₂ _ hj₂; simp [hj₂]
   · intro h; exact (h (Finset.mem_univ _)).elim
 
-theorem partialTraceB_swapBipartite {α β : Type*} [Fintype α]
+theorem partialTraceRight_swapBipartite {α β : Type*} [Fintype α]
     (ρ : Matrix (α × β) (α × β) ℂ) :
-    partialTraceB (swapBipartite ρ) = partialTraceA ρ := by
+    partialTraceRight (swapBipartite ρ) = partialTraceLeft ρ := by
   ext j₁ j₂; rfl
 
-theorem partialTraceA_swapBipartite {α β : Type*} [Fintype β]
+theorem partialTraceLeft_swapBipartite {α β : Type*} [Fintype β]
     (ρ : Matrix (α × β) (α × β) ℂ) :
-    partialTraceA (swapBipartite ρ) = partialTraceB ρ := by
+    partialTraceLeft (swapBipartite ρ) = partialTraceRight ρ := by
   ext i₁ i₂; rfl
 
 theorem trace_mul_one_kron {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
     (ρ : Matrix (α × β) (α × β) ℂ) (B : Matrix β β ℂ) :
-    (ρ * kron (1 : Matrix α α ℂ) B).trace = (partialTraceA ρ * B).trace := by
+    (ρ * kron (1 : Matrix α α ℂ) B).trace = (partialTraceLeft ρ * B).trace := by
   rw [← swapBipartite_trace, swapBipartite_mul, swapBipartite_kron,
-    trace_mul_kron_one, partialTraceB_swapBipartite]
+    trace_mul_kron_one, partialTraceRight_swapBipartite]
 
 /-- A family of matrices `A : κ → Matrix α α ℂ` is a Hilbert–Schmidt orthonormal Hermitian
 observable family if every `A k` is Hermitian and `Tr(A_k A_l) = δ_{k, l}`. -/
@@ -255,7 +209,7 @@ def crossCovarianceMatrix {α β κA κB : Type*} [Fintype α] [Fintype β]
     (A : κA → Matrix α α ℂ) (B : κB → Matrix β β ℂ) : Matrix κA κB ℝ :=
   Matrix.of fun i j =>
     (ρ * kron (A i) (B j)).trace.re -
-      (partialTraceB ρ * A i).trace.re * (partialTraceA ρ * B j).trace.re
+      (partialTraceRight ρ * A i).trace.re * (partialTraceLeft ρ * B j).trace.re
 
 @[simp]
 theorem crossCovarianceMatrix_apply {α β κA κB : Type*} [Fintype α] [Fintype β]
@@ -263,7 +217,7 @@ theorem crossCovarianceMatrix_apply {α β κA κB : Type*} [Fintype α] [Fintyp
     (A : κA → Matrix α α ℂ) (B : κB → Matrix β β ℂ) (i : κA) (j : κB) :
     crossCovarianceMatrix ρ A B i j =
       (ρ * kron (A i) (B j)).trace.re -
-        (partialTraceB ρ * A i).trace.re * (partialTraceA ρ * B j).trace.re := rfl
+        (partialTraceRight ρ * A i).trace.re * (partialTraceLeft ρ * B j).trace.re := rfl
 
 theorem crossCovarianceMatrix_swapBipartite {α β κA κB : Type*} [Fintype α] [Fintype β]
     (ρ : Matrix (α × β) (α × β) ℂ)
@@ -271,7 +225,7 @@ theorem crossCovarianceMatrix_swapBipartite {α β κA κB : Type*} [Fintype α]
     crossCovarianceMatrix (swapBipartite ρ) B A = (crossCovarianceMatrix ρ A B)ᵀ := by
   ext j i
   simp only [crossCovarianceMatrix_apply, Matrix.transpose_apply,
-    partialTraceB_swapBipartite, partialTraceA_swapBipartite]
+    partialTraceRight_swapBipartite, partialTraceLeft_swapBipartite]
   have h1 : (swapBipartite ρ * kron (B j) (A i)).trace = (ρ * kron (A i) (B j)).trace := by
     rw [← swapBipartite_kron, ← swapBipartite_mul, swapBipartite_trace]
   rw [h1]
@@ -440,24 +394,24 @@ theorem exists_orthonormal_diag_sum_eq_nuclearNorm
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
       simp [Complex.mul_re]
-    have h2 : (partialTraceB ρ * A' s).trace.re =
-        ∑ i : κA, Ucol s i * (partialTraceB ρ * A i).trace.re := by
+    have h2 : (partialTraceRight ρ * A' s).trace.re =
+        ∑ i : κA, Ucol s i * (partialTraceRight ρ * A i).trace.re := by
       dsimp only [A']
       rw [Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
       refine Finset.sum_congr rfl fun i _ => by
         rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; simp [Complex.mul_re]
-    have h3 : (partialTraceA ρ * B' s).trace.re =
-        ∑ j : κB, Vcol s j * (partialTraceA ρ * B j).trace.re := by
+    have h3 : (partialTraceLeft ρ * B' s).trace.re =
+        ∑ j : κB, Vcol s j * (partialTraceLeft ρ * B j).trace.re := by
       dsimp only [B']
       rw [Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
       refine Finset.sum_congr rfl fun j _ => by
         rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; simp [Complex.mul_re]
     rw [crossCovarianceMatrix_apply, h1, h2, h3]
-    have hprod_sum : (∑ i : κA, Ucol s i * (partialTraceB ρ * A i).trace.re) *
-        (∑ j : κB, Vcol s j * (partialTraceA ρ * B j).trace.re) =
+    have hprod_sum : (∑ i : κA, Ucol s i * (partialTraceRight ρ * A i).trace.re) *
+        (∑ j : κB, Vcol s j * (partialTraceLeft ρ * B j).trace.re) =
         ∑ i : κA, ∑ j : κB,
-          (Ucol s i * (partialTraceB ρ * A i).trace.re) *
-            (Vcol s j * (partialTraceA ρ * B j).trace.re) := by
+          (Ucol s i * (partialTraceRight ρ * A i).trace.re) *
+            (Vcol s j * (partialTraceLeft ρ * B j).trace.re) := by
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun i _ => Finset.mul_sum _ _ _
     rw [hprod_sum, ← Finset.sum_sub_distrib]

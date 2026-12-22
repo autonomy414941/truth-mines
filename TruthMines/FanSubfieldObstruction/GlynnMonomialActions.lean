@@ -184,14 +184,88 @@ private def changeOf (g : Fin 4) : Matrix (Fin 5) (Fin 5) F9 :=
 private def undoChange (g : Fin 4) : Matrix (Fin 5) (Fin 5) F9 :=
   fun i j => fin9ToF9 (inverseTable g i j)
 
-set_option maxRecDepth 100000 in
-private theorem undo_change : ∀ g, undoChange g * changeOf g = 1 := by decide +kernel
+private def checkUndoChange : Bool :=
+  allRange 0 4 fun g =>
+    allRange 0 5 fun i =>
+      allRange 0 5 fun j =>
+        f9SumAux (fun k =>
+          f9Mul (inverseTable (Fin.ofNat 4 g) (Fin.ofNat 5 i) (Fin.ofNat 5 k)).val
+                (coordinateTable (Fin.ofNat 4 g) (Fin.ofNat 5 k) (Fin.ofNat 5 j)).val) 5 ==
+        if i == j then 1 else 0
 
-private theorem nonzero_factors : ∀ g i, fin9ToF9 (pointFactors g i) ≠ 0 := by decide +kernel
+private theorem checkUndoChange_eq : checkUndoChange = true := rfl
 
-set_option maxRecDepth 100000 in
+private theorem undo_change : ∀ g, undoChange g * changeOf g = 1 := by
+  intro g
+  apply Matrix.ext
+  intro i j
+  have h1 := allRange_sound checkUndoChange_eq g.val g.isLt
+  rw [Nat.zero_add] at h1
+  have h2 := allRange_sound h1 i.val i.isLt
+  rw [Nat.zero_add] at h2
+  have h3 := allRange_sound h2 j.val j.isLt
+  rw [Nat.zero_add] at h3
+  have h3 := beq_iff_eq.mp h3
+  rw [Matrix.mul_apply, Matrix.one_apply]
+  have hsum : (∑ k : Fin 5, undoChange g i k * changeOf g k j) =
+      f9OfNat (f9SumAux (fun k =>
+        f9Mul (inverseTable (Fin.ofNat 4 g.val) (Fin.ofNat 5 i.val) (Fin.ofNat 5 k)).val
+              (coordinateTable (Fin.ofNat 4 g.val) (Fin.ofNat 5 k) (Fin.ofNat 5 j.val)).val) 5) := by
+    apply f9OfNat_sum_fin
+    intro k
+    have hg : Fin.ofNat 4 g.val = g := Fin.ext (Nat.mod_eq_of_lt g.isLt)
+    have hi : Fin.ofNat 5 i.val = i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
+    have hj : Fin.ofNat 5 j.val = j := Fin.ext (Nat.mod_eq_of_lt j.isLt)
+    have hk : Fin.ofNat 5 k.val = k := Fin.ext (Nat.mod_eq_of_lt k.isLt)
+    simp only [undoChange, changeOf, hg, hi, hj, hk, fin9ToF9_eq_f9OfNat, f9OfNat_mul]
+  rw [hsum, h3]
+  by_cases hij : i = j
+  · subst hij; simp [f9OfNat_one]
+  · have hne : (i.val == j.val) = false := beq_false_of_ne (Fin.val_ne_of_ne hij)
+    simp [hij, hne, f9OfNat_zero]
+
+private theorem nonzero_factors : ∀ g i, fin9ToF9 (pointFactors g i) ≠ 0 := by
+  intro g i; fin_cases g <;> fin_cases i <;> decide
+
+private def checkFixedPoints : Bool :=
+  allRange 0 4 fun g =>
+    allRange 0 10 fun i =>
+      allRange 0 5 fun k =>
+        let fg := Fin.ofNat 4 g
+        let fi := Fin.ofNat 10 i
+        let fk := Fin.ofNat 5 k
+        let p := (permutationTable fg fi).val
+        f9Mul (pointFactors fg fi).val
+          (f9SumAux (fun j => f9Mul (coordinateTable fg fk (Fin.ofNat 5 j)).val (glynn10Code p j)) 5) ==
+        glynn10Code i k
+
+private theorem checkFixedPoints_eq : checkFixedPoints = true := rfl
+
 private theorem fixed_points : ∀ g i, fin9ToF9 (pointFactors g i) •
-    (changeOf g).mulVec (glynn10 (permutationTable g i)) = glynn10 i := by decide +kernel
+    (changeOf g).mulVec (glynn10 (permutationTable g i)) = glynn10 i := by
+  intro g i
+  funext k
+  have h1 := allRange_sound checkFixedPoints_eq g.val g.isLt
+  rw [Nat.zero_add] at h1
+  have h2 := allRange_sound h1 i.val i.isLt
+  rw [Nat.zero_add] at h2
+  have h3 := allRange_sound h2 k.val k.isLt
+  rw [Nat.zero_add] at h3
+  have h3 := beq_iff_eq.mp h3
+  have hg : Fin.ofNat 4 g.val = g := Fin.ext (Nat.mod_eq_of_lt g.isLt)
+  have hi : Fin.ofNat 10 i.val = i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
+  have hk : Fin.ofNat 5 k.val = k := Fin.ext (Nat.mod_eq_of_lt k.isLt)
+  simp only [Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct]
+  have hsum : (∑ j : Fin 5, changeOf g k j * glynn10 (permutationTable g i) j) =
+      f9OfNat (f9SumAux (fun j =>
+        f9Mul (coordinateTable g k (Fin.ofNat 5 j)).val
+              (glynn10Code (permutationTable g i).val j)) 5) := by
+    apply f9OfNat_sum_fin
+    intro j
+    have hj : Fin.ofNat 5 j.val = j := Fin.ext (Nat.mod_eq_of_lt j.isLt)
+    simp only [changeOf, hj, fin9ToF9_eq_f9OfNat, glynn10_eq_f9OfNat, f9OfNat_mul]
+  rw [hsum, fin9ToF9_eq_f9OfNat, f9OfNat_mul, glynn10_eq_f9OfNat]
+  exact congrArg f9OfNat (by simpa only [hg, hi, hk] using h3)
 
 /-- Translation by one, translation by a square root of minus one,
 multiplication by that root, and inversion on the projective parameter line. -/

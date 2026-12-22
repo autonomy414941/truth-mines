@@ -1,0 +1,937 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Constant-Query Non-Adaptive Simulation of Perfect-Completeness Adaptive Quantum PCPs},
+  pdfauthor={},
+  pdfsubject={quant-ph; cs.CC; MSC 81P68, 68Q15, 68Q12, 68V20}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\mathbb{I}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\QPCP}{\mathsf{QPCP}}
+\newcommand{\QMA}{\mathsf{QMA}}
+\newcommand{\acc}{\operatorname{acc}}
+\newcommand{\rej}{\operatorname{rej}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle\!\langle #2 \rvert}
+\newcommand{\braket}[2]{\langle #1 \mid #2 \rangle}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\Ugate}{\mathcal{G}_{\mathrm{univ}}}
+
+\title{\bfseries Constant-Query Non-Adaptive Simulation of\\
+Perfect-Completeness Adaptive Quantum PCPs}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+    The principal simulation, soundness, witness-restoration, polynomial-time uniformity, and non-vacuity theorems are machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.35.0}) against the pinned repository snapshot \texttt{0cb06683e527c672dba89e79d06aa287dd3045a2} at \url{https://github.com/tomato414941/truth-mines/tree/0cb06683e527c672dba89e79d06aa287dd3045a2} using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero external certificates and zero unproved stubs (see Section~\ref{sec:formalization}).
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.5em}December 2026\vspace{-1.2em}}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+\begin{abstract}
+Buhrman, Helsen, and Weggemans (\emph{Quantum} 9, 1791, 2025) proved that constant-query non-adaptive quantum probabilistically checkable proofs (quantum PCPs) simulate constant-query adaptive quantum PCPs by reducing the verifier to a local Hamiltonian via quantum learning and then running Kitaev's energy estimation protocol. Because Hamiltonian learning incurs nonzero estimation error, their reduction degrades completeness $c = 1$ to imperfect completeness, and they explicitly left open in Section~1.4 whether constant-query non-adaptive quantum PCPs can simulate constant-query adaptive ones in the perfect-completeness ($c = 1$) setting.
+
+We resolve this question in the affirmative in the per-instance hardcoded-circuit model over the fixed universal gate set $\{H, S, S^\dagger, T, T^\dagger, X, Z, \mathrm{CNOT}, \mathrm{Toffoli}\}$ with exact gate semantics and duplicate-free in-range queries. For every constant adaptive query count $q \ge 1$, soundness $s \in [0, 1)$, and target soundness $s' > 0$, every polynomial-time uniform $q$-query adaptive quantum PCP verifier deciding a promise problem with perfect completeness $c = 1$ and soundness $s$ compiles in deterministic polynomial time into a uniform non-adaptive quantum PCP verifier with exact perfect completeness $c' = 1$, target soundness $s'$, and simultaneous query count
+\[
+  q' = \min(Rq, M) \le Rq = O\!\left(q + \frac{q \cdot 2^q}{1 - s}\max\bigl(0, \log(1/s')\bigr)\right)
+\]
+on the unchanged single-copy $M$-qubit witness register, restoring every honest proof state identically ($\mathcal{E}_{\mathrm{out}}(\xi) = \xi$). Avoiding Hamiltonian learning altogether, the compiler combines (i)~Bell-pair dummy sampling to realize the exact maximally mixed path distribution $Q(S) = 2^{-M}\Tr(P_S^\dagger P_S)$ without touching the proof, (ii)~coherent reversible deduplication and $<M$-padding of $R$ independent dummy paths, and (iii)~independent dummy trials per round---$T = O(2^q M^q / (1 - s))$ at the instance level, or $T(x) = O(2^q (p_M(|x|)^q + 1) / (1 - s))$ uniformly given $M(x) \le p_M(|x|)$---driving an integer threshold-scheduled Jordan reflection loop whose kernel invariance preserves $c' = 1$ regardless of estimation noise. We also give an explicit infinite family of genuinely adaptive $2$-query basis-switching verifiers demonstrating non-vacuity. The principal simulation, soundness, restoration, uniformity, and non-vacuity theorems are machine-verified in Lean~4 across 19 modules (30,718 lines).
+\end{abstract}
+
+\noindent\textbf{Keywords:} quantum PCP conjecture, perfect completeness, adaptive versus non-adaptive queries, Jordan amplification, witness restoration, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 81P68 (primary); 68Q15, 68Q12, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+The quantum PCP conjecture asks whether deciding the ground-state energy of a constant-locality Hamiltonian up to a constant fraction of the number of terms is $\QMA$-complete~\cite{AharonovAradVidick2013}; recent breakthroughs such as the proof of the NLTS theorem~\cite{AnshuBreuckmannNirkhe2023} have established major structural consequences while leaving the full conjecture open. A parallel foundational question concerns the \emph{proof-checking} formulation of quantum PCPs: how sensitive is the power of a constant-query quantum PCP verifier to its query model (adaptive versus non-adaptive), its proof structure, and its completeness parameter?
+
+In a comprehensive study of quantum PCP verifiers, Buhrman, Helsen, and Weggemans~\cite{BuhrmanHelsenWeggemans2025} formalized general $q$-query adaptive verifiers (Definition~4) and non-adaptive verifiers (Definition~4a) and proved (Theorem~3) that for any constant $q = O(1)$ and constant promise gap $c - s = \Omega(1)$,
+\[
+  \QPCP_{c,s}[q] \subseteq \QPCP_{\mathrm{NA}}[q']
+  \qquad\text{with}\qquad
+  q' = O\!\left(q \left(\frac{4^q}{c - s}\right)^2\right).
+\]
+Their proof reduces an adaptive verifier $V_x$ to a $q$-local Hamiltonian $\hat{H}_x$ via a quantum learning procedure (Theorem~1), applies local smoothing, and simulates $\hat{H}_x$ non-adaptively using Kitaev's energy estimation protocol~\cite{KitaevShenVyalyi2002} together with weak error reduction via parallel repetition (Lemma~2). However, as they highlight in Section~1.4 (\emph{``Quantum PCPs with perfect completeness''}, p.~9 of~\cite{BuhrmanHelsenWeggemans2025}):
+\begin{quote}
+\emph{``A major downside of our technique---leveraging the $\QPCP$ to local Hamiltonian quantum reduction---is that it fails to preserve perfect completeness, which is due to the Hamiltonian being learned only up to some small error. It is an open question whether other techniques can be used to obtain similar results in the perfect completeness setting, for example whether non-adaptive quantum PCPs can simulate adaptive ones when the number of quantum proof queries is only allowed to be constant.''}
+\end{quote}
+Preserving exact completeness $c = 1$ is a recurring subtlety in quantum complexity theory: for $\QMA_1$ (quantum Merlin--Arthur with perfect completeness), Aaronson~\cite{Aaronson2009} gave a quantum oracle separation from $\QMA$ and highlighted potential gate-set subtleties, while zero-error reductions for quantum $k$-SAT~\cite{Bravyi2011,GossetNagaj2013} rely on exact algebraic invariants rather than $\epsilon$-approximations. Although Grewal and Rudolph~\cite{GrewalRudolph2026} recently established $\QMA = \QMA_1$ over $\{H, \mathrm{Toffoli}, X\}$ for unrestricted-query $\QMA$ verifiers, constant-query quantum PCPs do not inherit that equivalence directly because the verifier may access only $O(1)$ proof qubits. On the other hand, witness-preserving amplification techniques based on Jordan's lemma~\cite{Jordan1875}---pioneered by Marriott and Watrous~\cite{MarriottWatrous2005} and sharpened via Grover-like two-projector reflections by Nagaj, Wocjan, and Zhang~\cite{NagajWocjanZhang2009}---naturally keep zero-rejection eigenstates strictly fixed.
+
+In this paper we show that replacing Hamiltonian learning with \emph{Bell-pair dummy adaptive sampling} and \emph{integer threshold-scheduled Jordan reflection amplification} resolves the perfect-completeness adaptive-versus-non-adaptive simulation question affirmatively in the per-instance uniform exact-gate model specified below, while simultaneously achieving single-copy witness restoration and deterministic polynomial-time uniformity over a fixed universal gate set with exact gate semantics.
+
+\subsection{Main Results}
+\label{sec:main-results}
+
+Let $\Ugate = \{H, S, S^\dagger, T, T^\dagger, X, Z, \mathrm{CNOT}, \mathrm{Toffoli}\}$ be the fixed universal gate set with exact gate semantics on $N$ qubits. A gate-level $q$-query adaptive verifier $D$ on an $M$-qubit witness specifies register sizes $(M, w, L)$ with $M \le 2^L$ together with $q + 1$ finite gate lists over $\Ugate$ defining the stage unitaries $U_0, \dots, U_q$ (acting on an $L$-qubit index register, $1$ output qubit, $w$ ancilla qubits, and the $t$ previously queried proof qubits at stage $t$), subject to the duplicate-free in-range query invariant of~\cite[Definition~4]{BuhrmanHelsenWeggemans2025}. A gate-level non-adaptive verifier $D_{\mathrm{NA}}$ specifies $(M, q', w', L')$ with $M \le 2^{L'}$ and two gate lists over $\Ugate$ defining the query-selection unitary $W_1$ and verification unitary $W_2$, subject to the duplicate-free in-range simultaneous query invariant of~\cite[Definition~4a]{BuhrmanHelsenWeggemans2025}.
+
+Define the explicit round count and instance-level dummy-trial count
+\begin{equation}
+  R(q, s, s') \coloneqq \max\!\left(1,\; \left\lceil \frac{54 \cdot 2^q}{1 - s}\ln\!\left(\frac{1}{s'}\right) \right\rceil\right),
+  \qquad
+  T(M, q, s) \coloneqq \max\!\left(1,\; \left\lceil \frac{16 \cdot 2^q M^q}{1 - s} \right\rceil\right).
+  \label{eq:R-T-defs}
+\end{equation}
+(Here $T(M, q, s)$ suffices for instance-level compilation, while the polynomial-time uniform compiler of Theorem~\ref{thm:uniform-main} uses the explicit polynomial $p_T(n) = \max(1, \lceil 16 \cdot 2^q / (1 - s) \rceil)(p_M(n)^q + 1)$.) Our first theorem gives the exact instance-level zero-error gate compiler.
+
+\begin{theorem}[Instance-level zero-error non-adaptive compilation]
+\label{thm:instance-compilation}
+Let $q \in \N$, $R \ge 1$, and $T \ge 1$. There is an explicit deterministic gate-level compiler $D \mapsto D_{\mathrm{NA}} = \mathcal{C}_{R,T}(D)$ over $\Ugate$ such that for every duplicate-free $q$-query gate-level adaptive verifier $D$ with parameters $(M, w, L)$ and total stage gate count $G(D) = \sum_{t=0}^q |C_t(D)|$ (where $C_t(D)$ is the gate list of stage~$t$), the compiled non-adaptive verifier $D_{\mathrm{NA}}$ with selection and verification gate lists $C_{\mathrm{sel}}(D_{\mathrm{NA}})$ and $C_{\mathrm{ver}}(D_{\mathrm{NA}})$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{Unchanged proof and explicit polynomial resources:} $D_{\mathrm{NA}}$ acts on the same $M$-qubit proof with index width $L' = L$, simultaneous query count $q' = \min(Rq, M)$, ancilla width $w' = w_{\mathrm{comp}}(M, q, w, L, R, T)$ given explicitly in~\eqref{eq:workspace-width}, and elementary gate counts
+  \begin{align*}
+    |C_{\mathrm{sel}}(D_{\mathrm{NA}})| &\le B_{\mathrm{sel}}(M, q, L, R)\bigl(1 + 7 G(D)\bigr), \\
+    |C_{\mathrm{ver}}(D_{\mathrm{NA}})| &\le B_{\mathrm{ver}}(M, q, w, L, R, T)\bigl(1 + 7 G(D)\bigr),
+  \end{align*}
+  where $B_{\mathrm{sel}}$ and $B_{\mathrm{ver}}$ are the explicit positive polynomials in $(M, w, L, R, T)$ (for fixed $q$) given in~\eqref{eq:B-sel}--\eqref{eq:B-ver}.
+  \item \textbf{Duplicate-free in-range queries:} $D_{\mathrm{NA}}$ satisfies the duplicate-free in-range non-adaptive query invariant (Definition~\ref{def:na-verifier}).
+  \item \textbf{Exact perfect completeness and single-copy witness restoration:} for every $M$-qubit density matrix $\xi$ with $\acc_D(\xi) = 1$,
+  \[
+    \acc_{D_{\mathrm{NA}}}(\xi) = 1
+    \qquad\text{and}\qquad
+    \mathcal{E}_{\mathrm{out}}^{D_{\mathrm{NA}}}(\xi) = \xi.
+  \]
+  \item \textbf{Pointwise single-state rejection lower bound:} for every $M$-qubit density matrix $\xi$ (without assuming uniform soundness across all witnesses),
+  \begin{equation}
+    \rej_{D_{\mathrm{NA}}}(\xi) \ge \frac{\rej_D(\xi) - 8 \cdot 2^q M^q / T}{27 \cdot 2^q}.
+    \label{eq:pointwise-reject}
+  \end{equation}
+  \item \textbf{Multi-round exponential soundness decay:} for every $s \in \R$ such that $16 \cdot 2^q M^q \le (1 - s)T$ and $\acc_D(\rho) \le s$ for all $M$-qubit density matrices $\rho$, every $M$-qubit density matrix $\xi$ satisfies
+  \begin{equation}
+    \acc_{D_{\mathrm{NA}}}(\xi) \le \left(1 - \frac{1 - s}{54 \cdot 2^q}\right)^R.
+    \label{eq:multiround-soundness}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Lifting Theorem~\ref{thm:instance-compilation} to polynomial-time uniform verifier families---where a finite-stack multi-stack Turing machine maps each instance $x \in \{0,1\}^n$ to the flat serialization of its hardcoded gate-level verifier in $\poly(n)$ steps (Section~\ref{sec:uniformity})---yields our main complexity-theoretic inclusion.
+
+\begin{theorem}[Uniform non-adaptive simulation with perfect completeness]
+\label{thm:uniform-main}
+Let $q \ge 1$ be a constant integer, $s \in [0, 1)$, and $s' > 0$. For every bitstring promise problem $P = (P_{\mathrm{yes}}, P_{\mathrm{no}})$, if $P$ is decided by a polynomial-time uniform $q$-query adaptive quantum PCP verifier over $\Ugate$ with perfect completeness $c = 1$ and soundness $s$, then $P$ is decided by a polynomial-time uniform non-adaptive quantum PCP verifier over $\Ugate$ with exact perfect completeness $c' = 1$, target soundness $s'$, simultaneous query count at most $R(q, s, s') \cdot q$ (specifically $\min(R(q, s, s')q, M(x))$ on each instance $x$), and untouched single-copy witness restoration $\mathcal{E}_{\mathrm{out}}(\xi) = \xi$ on honest YES proofs.
+\end{theorem}
+
+Note that for fixed $q$, $s$, and $s'$, the round count $R(q, s, s')$ is independent of the instance length $n = |x|$, witness size $M(x)$, and workspace size $w(x)$, whereas the uniform trial count $T(x) = \max(1, \lceil 16 \cdot 2^q / (1 - s) \rceil) \cdot (p_M(n)^q + 1)$ grows polynomially in $n$ because $q$ is constant (at the instance level, $T(M, q, s) = O(2^q M^q / (1 - s))$ suffices). Compared with~\cite[Theorem~3]{BuhrmanHelsenWeggemans2025}, whose query count is $O(q \cdot 16^q / (c - s)^2)$ with imperfect completeness $c' = 2/3$ and soundness $s' = 1/3$ on an $R$-block witness register (with honest proof $\xi^{\otimes R}$), our compiler achieves query count $O(q + q \cdot 2^q \max(0, \log(1/s')) / (1 - s))$ in the $c = 1$ regime while preserving $c' = 1$ exactly on the unchanged single-copy $M$-qubit witness register.
+
+To verify that our uniform complexity classes and theorems are non-vacuous, we construct an explicit infinite family of genuinely adaptive verifiers.
+
+\begin{proposition}[Non-vacuity via adaptive basis switching]
+\label{prop:nonvacuity}
+Let $P_{\mathrm{bs}}$ be the infinite bitstring promise problem with $P_{\mathrm{bs},\mathrm{yes}} = 1\{0,1\}^*$ and $P_{\mathrm{bs},\mathrm{no}} = 0\{0,1\}^*$ (with the empty string outside the promise). There exists a polynomial-time uniform $2$-query gate-level adaptive verifier family over $\Ugate$ with $M(x) = |x| + 3$, $L(x) = \lceil \log_2(|x| + 3) \rceil$, $w = 1$, and total stage gate count at most $14$ whose second query index depends nontrivially on the first queried proof qubit on every YES instance (branching to qubit~$1$ on $\ket{0}_0$ and qubit~$2$ on $\ket{1}_0$), deciding $P_{\mathrm{bs}}$ with perfect completeness $c = 1$ and soundness $s = 1/2$. Applying Theorem~\ref{thm:uniform-main} yields a polynomial-time uniform non-adaptive verifier deciding $P_{\mathrm{bs}}$ with $c' = 1$, $s' = 1/3$, and single-copy witness restoration.
+\end{proposition}
+
+\subsection{Comparison with Buhrman--Helsen--Weggemans and Scope Boundaries}
+\label{sec:scope}
+
+Because the proof-checking quantum PCP literature uses several closely related modeling conventions, we state the exact scope boundaries of Theorems~\ref{thm:instance-compilation} and~\ref{thm:uniform-main} relative to~\cite{BuhrmanHelsenWeggemans2025}; our results resolve the perfect-completeness question of~\cite[Section~1.4]{BuhrmanHelsenWeggemans2025} within the explicit model below rather than claiming identity with every convention of~\cite[Definition~5]{BuhrmanHelsenWeggemans2025}:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Perfect completeness ($c = 1$) input only.} Our compiler preserves exact completeness $c = 1 \mapsto c' = 1$ and restores honest single-copy witnesses, whereas~\cite[Theorem~3]{BuhrmanHelsenWeggemans2025} handles general constant-gap $c - s = \Omega(1)$ (outputting $c' = 2/3$, $s' = 1/3$). The separate \emph{``Strong error reduction''} question raised in~\cite[Section~1.4 and Appendix~A]{BuhrmanHelsenWeggemans2025} for imperfect completeness $c < 1$ is outside the scope of this work.
+  \item \textbf{Per-instance hardcoded circuits ($x \mapsto V_x$) with unary integer fields.} Adopting the hardcoded-input circuit viewpoint noted in~\cite[Remark~1]{BuhrmanHelsenWeggemans2025} (\emph{``We will often write $V_x$ to denote the verifier with the input $x$ hardcoded''}), uniformity is formalized as finite-stack polynomial-time deterministic Turing-machine generation of the per-instance circuit $x \mapsto D_x$ over an injective flat symbol encoding with unary natural-number fields (Section~\ref{sec:uniformity}), rather than~\cite[Definition~5]{BuhrmanHelsenWeggemans2025}'s unary-length generator $1^n \mapsto V_n$ taking $x$ on a separate input register.
+  \item \textbf{Fixed universal gate set with exact gate semantics.} Stage unitaries are represented as finite gate lists over $\Ugate = \{H, S, S^\dagger, T, T^\dagger, X, Z, \mathrm{CNOT}, \mathrm{Toffoli}\}$, which is closed under exact inversion and zero-error $1$-controlled synthesis using one clean ancilla. Because our compilation does not invoke Solovay--Kitaev approximation, it incurs zero gate-synthesis error.
+  \item \textbf{Duplicate-free in-range query invariant.} Both adaptive and non-adaptive verifiers enforce exact zero amplitude on out-of-range ($\ge M$) or repeated proof-qubit indices, matching Definitions~4 and~4a of~\cite{BuhrmanHelsenWeggemans2025}.
+  \item \textbf{Single-copy witness register and input-dependent query distribution.} Our non-adaptive verifier queries $q' = \min(Rq, M)$ qubits of the unchanged single $M$-qubit witness register according to an instance-dependent distribution induced by $R$ Bell-pair dummy runs, rather than a uniform subset distribution over an $R$-block witness register (where honest proofs take the product form $\xi^{\otimes R}$, while soundness holds against arbitrary entangled proofs) as in~\cite[Remark~3 and Lemma~2]{BuhrmanHelsenWeggemans2025}.
+\end{enumerate}
+
+\subsection{Technical Overview}
+\label{sec:overview}
+
+At first glance, simulating an adaptive $q$-query verifier $V$ non-adaptively without learning a local Hamiltonian faces a severe obstacle. Suppose we attempt to guess a query path $S = (i_0, \dots, i_{q-1})$ of $q$ distinct proof indices ahead of time in Stage~1, query those $q$ qubits simultaneously, and then run $V$ coherently in Stage~2, rejecting only if the simulated adaptive verifier follows path $S$ \emph{and} outputs reject. Because an honest proof $\xi$ has $\acc_V(\xi) = 1$, it never rejects along any path $S$, so this naive postselected verifier preserves perfect completeness $c' = 1$ automatically.
+
+The obstacle is soundness. Suppose Stage~1 samples a query path $S$ from the maximally mixed path distribution $Q(S) = 2^{-M}\Tr(P_S^\dagger P_S)$ obtained by feeding one half of $q$ Bell pairs $\ket{\Phi^+}$ into $V$ in place of the proof, and Stage~2 runs $V$ coherently and rejects only if it follows path $S$ and outputs reject. Letting $p_{\rej}(S \mid \xi) = \Tr(A_{S,0}^\dagger A_{S,0} \xi)$ be the raw rejection probability on path $S$, the naive postselected verifier rejects with probability $\sum_S Q(S) p_{\rej}(S \mid \xi)$. Even though local spectral domination (Lemma~\ref{lem:spectral-domination}) guarantees $p_{\rej}(S \mid \xi) \le 2^q Q(S)$, so that $\sum_S Q(S) p_{\rej}(S \mid \xi) \ge 2^{-q} \sum_S p_{\rej}(S \mid \xi)^2 \ge \rej_V(\xi)^2 / (2^q M^q)$ by Cauchy--Schwarz, the rejection mass can be spread evenly across $\Theta(M^q)$ paths with $Q(S) = \Theta(M^{-q})$, shrinking the rejection probability by a factor of $\Theta(M^{-q})$.
+
+Our central observation is that the factor $Q(S)$ can be cancelled by combining three exact quantum-information ingredients:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Local spectral domination.} Because the prefix contraction $P_S$ acts nontrivially only on the $q$ proof qubits in $S$, the partial-trace inequality $\xi_S \preceq \id_q$ implies the operator bound
+  \begin{equation}
+    A_{S,0}^\dagger A_{S,0} \preceq P_S^\dagger P_S \preceq 2^q Q(S)\,\id_M.
+    \label{eq:intro-domination}
+  \end{equation}
+  Thus, conditioned on the $q$ qubits in $S$, every eigenvalue of the rejection operator $R_S = \Pi_{\mathrm{in}} U_{\mathrm{path}}^\dagger \Pi_{\mathrm{rej}}(S) U_{\mathrm{path}} \Pi_{\mathrm{in}}$ is bounded above by $\min(1, 2^q Q(S))$.
+  \item \textbf{Kernel-preserving Jordan amplification with an empirical integer schedule.} If $Q(S) > 0$ were known up to a constant factor, applying $K$ steps of the two-projector Jordan reflection $W(S) = (2\Pi_{\mathrm{in}} - \id) U_{\mathrm{path}}^\dagger (\id - 2\Pi_{\mathrm{rej}}(S)) U_{\mathrm{path}}$---with $K = 0$ when $2^q Q(S)$ is already $\Omega(1)$ and $K = \Theta(1 / \sqrt{2^q Q(S)})$ when $2^q Q(S)$ is small---amplifies every eigenvalue $\lambda \in [0, \min(1, 2^q Q(S))]$ from $\lambda$ to $\sin^2((2K+1)\arcsin\sqrt{\lambda}) = \Omega(\lambda / (2^q Q(S)))$, thereby multiplying the conditional rejection probability by $\Omega(1 / (2^q Q(S)))$ and cancelling the selection weight $Q(S)$. Since $Q(S)$ is unknown in advance, Stage~2 runs $T$ independent Bell-pair dummy trials on fresh ancillas, counts the empirical frequency $N$ of path $S$, and sets $K = K(q, T, N)$ via an exact integer quadratic threshold.
+  \item \textbf{Complete decoupling of completeness from estimation error.} Empirical noise in $N$ never harms completeness because on any honest proof $\xi$ with $\acc_V(\xi) = 1$, every vector in the support of $\xi$ (every eigenstate of $\xi$ with positive eigenvalue) lies in $\ker(\Pi_{\mathrm{rej}}(S) U_{\mathrm{path}} \Pi_{\mathrm{in}})$ on every complementary slice, and $W(S)^K$ fixes every such vector \emph{identically for every $K \in \N$}---even when $N$ falls outside its Chebyshev concentration window. Moreover, uncomputing $U_{\mathrm{path}}$ after coherently copying the round-rejection bit restores the honest proof state $\xi$ identically, allowing $R = O(1 + \frac{2^q}{1 - s}\max(0, \log(1/s')))$ sequential verification rounds on the \emph{same} single-copy proof using the deduplicated union of $R$ dummy paths chosen non-adaptively in Stage~1.
+\end{enumerate}
+For heavy paths ($Q(S) \ge 8/T$), Chebyshev's inequality guarantees $N \in [\frac{1}{2}TQ, \frac{3}{2}TQ]$ with probability at least $1/2$, in which case the integer schedule achieves amplification at least $\frac{2}{27 \cdot 2^q Q(S)}$; light paths ($Q(S) < 8/T$) contribute total rejection probability at most $M^q \cdot 2^q \cdot (8/T) = 8 \cdot 2^q M^q / T$ by~\eqref{eq:intro-domination}, yielding~\eqref{eq:pointwise-reject} and~\eqref{eq:multiround-soundness}.
+
+%======================================================================
+\section{Formal Model of Adaptive and Non-Adaptive Quantum PCPs}
+\label{sec:model}
+%======================================================================
+
+For $N \in \N$, let $\mathcal{H}_N = \C^{\{0,1\}^N}$ denote the $N$-qubit Hilbert space with computational basis $\{\ket{z} : z \in \{0,1\}^N\}$, and let $\id_N$ denote the identity operator on $\mathcal{H}_N$. A matrix $\rho \in \C^{2^M \times 2^M}$ is an \emph{$M$-qubit density matrix} if $\rho \succeq 0$ (positive semidefinite) and $\Tr(\rho) = 1$. For an injective tuple of wire indices $S : \{0, \dots, t-1\} \hookrightarrow \{0, \dots, M-1\}$ and a linear operator $U : \mathcal{W}_1 \otimes \mathcal{H}_t \to \mathcal{W}_2 \otimes \mathcal{H}_t$ (where either $\mathcal{W}_1$ or $\mathcal{W}_2$ may be the trivial space $\C$, covering both square unitaries and rectangular contractions), we write $\operatorname{Emb}_S(U) : \mathcal{W}_1 \otimes \mathcal{H}_M \to \mathcal{W}_2 \otimes \mathcal{H}_M$ for the operator that applies $U$ to the workspace and the $t$ proof qubits indexed by $S(0), \dots, S(t-1)$ in order, and acts as the identity $\id_{M-t}$ on the remaining $M - t$ proof qubits. We identify $L$-bit quantum index strings $b \in \{0,1\}^L$ with integers $\operatorname{nat}(b) = \sum_{j=0}^{L-1} b_j 2^j \in \{0, \dots, 2^L - 1\}$ in little-endian binary, and write $\operatorname{bits}_L(m)$ for the little-endian $L$-bit representation of $m < 2^L$.
+
+\subsection{Adaptive and Non-Adaptive Verifiers}
+\label{sec:verifiers}
+
+\begin{definition}[Adaptive quantum PCP verifier; cf.~\cite{BuhrmanHelsenWeggemans2025}, Definition~4]
+\label{def:adaptive-verifier}
+A \emph{$q$-query adaptive quantum PCP verifier} $V$ on an $M$-qubit proof with index width $L$ (satisfying $M \le 2^L$) and internal ancilla width $w$ consists of $q + 1$ unitary operators
+\[
+  U_t \in \mathrm{U}(\mathcal{W}_{\mathrm{A}} \otimes \mathcal{H}_t),
+  \qquad t \in \{0, \dots, q\},
+\]
+where $\mathcal{W}_{\mathrm{A}} = \mathcal{H}_L \otimes \mathcal{H}_1 \otimes \mathcal{H}_w$ comprises an $L$-qubit index register, a $1$-qubit output register, and $w$ internal ancilla qubits, initialized in $\ket{0_{\mathcal{W}_{\mathrm{A}}}} = \ket{0^L}\ket{0}\ket{0^w}$.
+
+For $0 \le t \le q$, the \emph{prefix contraction} $P_t(S) : \mathcal{H}_M \to \mathcal{W}_{\mathrm{A}} \otimes \mathcal{H}_M$ on an injective prefix $S : \{0, \dots, t-1\} \hookrightarrow \{0, \dots, M-1\}$ is defined recursively by $P_0(\emptyset) = \ket{0_{\mathcal{W}_{\mathrm{A}}}} \otimes \id_M$, and for $0 \le t < q$ and $S : \{0, \dots, t\} \hookrightarrow \{0, \dots, M-1\}$,
+\[
+  P_{t+1}(S) = \bigl(\Pi^{\mathrm{idx}}_{\operatorname{bits}_L(S(t))} \otimes \id_M\bigr)\,\operatorname{Emb}_{S|_{<t}}(U_t)\,P_t(S|_{<t}),
+\]
+where $\Pi^{\mathrm{idx}}_b = \ketbra{b}{b} \otimes \id_1 \otimes \id_w$ projects the index register onto $b \in \{0,1\}^L$. We write $P_S \coloneqq P_q(S)$ for full paths $S : \{0, \dots, q-1\} \hookrightarrow \{0, \dots, M-1\}$. The verifier satisfies the \emph{duplicate-free in-range query invariant} if $q \le M$ and for every $t < q$, every injective prefix $S$ of length $t$, and every $b \in \{0,1\}^L$ with $\operatorname{nat}(b) \ge M$ or $\operatorname{nat}(b) \in \operatorname{Im}(S)$,
+\[
+  \bigl(\Pi^{\mathrm{idx}}_b \otimes \id_M\bigr)\,\operatorname{Emb}_S(U_t)\,P_t(S) = 0.
+\]
+For a full injective path $S$ and outcome bit $a \in \{0,1\}$ ($1$ for accept, $0$ for reject), the \emph{branch operator} is
+\[
+  A_{S,a} \coloneqq \bigl(\Pi^{\mathrm{out}}_a \otimes \id_M\bigr)\,\operatorname{Emb}_S(U_q)\,P_S,
+\]
+where $\Pi^{\mathrm{out}}_a = \id_L \otimes \ketbra{a}{a} \otimes \id_w$. The path-outcome, total acceptance, and total rejection probabilities on an $M$-qubit density matrix $\xi$ are
+\[
+  p_V(\xi; S, a) \coloneqq \Tr(A_{S,a}^\dagger A_{S,a}\xi),
+  \qquad
+  \acc_V(\xi) \coloneqq \sum_{S} p_V(\xi; S, 1),
+  \qquad
+  \rej_V(\xi) \coloneqq \sum_{S} p_V(\xi; S, 0).
+\]
+Under the duplicate-free in-range query invariant, $\sum_S (A_{S,1}^\dagger A_{S,1} + A_{S,0}^\dagger A_{S,0}) = \id_M$, so $\acc_V(\xi) + \rej_V(\xi) = 1$ for every $M$-qubit density matrix $\xi$.
+\end{definition}
+
+\begin{definition}[Non-adaptive quantum PCP verifier; cf.~\cite{BuhrmanHelsenWeggemans2025}, Definition~4a]
+\label{def:na-verifier}
+A \emph{$q'$-query non-adaptive quantum PCP verifier} $V_{\mathrm{NA}}$ on an $M$-qubit proof with index width $L'$ ($M \le 2^{L'}$) and ancilla width $w'$ consists of two unitaries
+\[
+  W_1 \in \mathrm{U}(\mathcal{W}_{\mathrm{NA}}),
+  \qquad
+  W_2 \in \mathrm{U}(\mathcal{W}_{\mathrm{NA}} \otimes \mathcal{H}_{q'}),
+\]
+where $\mathcal{W}_{\mathrm{NA}} = (\mathcal{H}_{L'})^{\otimes q'} \otimes \mathcal{H}_1 \otimes \mathcal{H}_{w'}$ holds $q'$ index registers, $1$ output qubit, and $w'$ internal ancilla qubits, initialized in $\ket{0_{\mathcal{W}_{\mathrm{NA}}}}$. It satisfies the \emph{duplicate-free in-range query invariant} if $q' \le M$ and for every raw tuple $r = (r_0, \dots, r_{q'-1}) \in (\{0,1\}^{L'})^{q'}$ that either has some $\operatorname{nat}(r_a) \ge M$ or fails to be injective,
+\[
+  \Pi^{\mathrm{raw}}_r W_1 \ket{0_{\mathcal{W}_{\mathrm{NA}}}} = 0,
+\]
+where $\Pi^{\mathrm{raw}}_r = \bigotimes_{a=0}^{q'-1} \ketbra{r_a}{r_a} \otimes \id_1 \otimes \id_{w'}$. For each injective tuple $J : \{0, \dots, q'-1\} \hookrightarrow \{0, \dots, M-1\}$ and $a \in \{0,1\}$, let $\Pi^{\mathrm{tup}}_J = \Pi^{\mathrm{raw}}_{(\operatorname{bits}_{L'}(J(0)), \dots, \operatorname{bits}_{L'}(J(q'-1)))}$ and $\Pi^{\mathrm{out,NA}}_a = \id_{q'L'} \otimes \ketbra{a}{a} \otimes \id_{w'}$, and define the branch operator
+\[
+  B_{J,a} \coloneqq \bigl(\Pi^{\mathrm{out,NA}}_a \otimes \id_M\bigr)\,\operatorname{Emb}_J(W_2)\,\bigl((\Pi^{\mathrm{tup}}_J W_1 \ket{0_{\mathcal{W}_{\mathrm{NA}}}}) \otimes \id_M\bigr).
+\]
+The acceptance probability, rejection probability, and \emph{reduced output witness state} on an $M$-qubit density matrix $\xi$ are
+\[
+  \acc_{V_{\mathrm{NA}}}(\xi) \coloneqq \sum_J \Tr(B_{J,1}^\dagger B_{J,1}\xi),
+  \qquad
+  \rej_{V_{\mathrm{NA}}}(\xi) \coloneqq \sum_J \Tr(B_{J,0}^\dagger B_{J,0}\xi),
+\]
+\[
+  \mathcal{E}_{\mathrm{out}}^{V_{\mathrm{NA}}}(\xi) \coloneqq
+  \sum_J \sum_{a \in \{0,1\}} \Tr_{\mathcal{W}_{\mathrm{NA}}}\!\bigl(B_{J,a}\,\xi\,B_{J,a}^\dagger\bigr).
+\]
+Under the duplicate-free in-range invariant, $\acc_{V_{\mathrm{NA}}}(\xi) + \rej_{V_{\mathrm{NA}}}(\xi) = 1$.
+\end{definition}
+
+\subsection{Universal Gate Set with Exact Gate Semantics and Controlled Synthesis}
+\label{sec:gateset}
+
+Every $N$-qubit circuit in our gate-level verifiers is a finite list of elementary gates from the fixed universal gate set
+\[
+  \Ugate = \{H, S, S^\dagger, T, T^\dagger, X, Z, \mathrm{CNOT}, \mathrm{Toffoli}\},
+\]
+equipped with exact gate semantics and distinct target/control wire indices in $\{0, \dots, N-1\}$. Crucially, $\Ugate$ satisfies two exact algebraic closure properties:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Exact inversion:} Every gate $g \in \Ugate$ has an exact inverse $g^{-1} \in \Ugate$ ($S \leftrightarrow S^\dagger$, $T \leftrightarrow T^\dagger$, all others self-inverse), so reversing a gate list and replacing each gate by $g^{-1}$ implements $U^\dagger$ with identical gate count.
+  \item \textbf{Zero-error $1$-controlled synthesis with one clean ancilla:} Given a control wire $c$, a distinct clean ancilla wire $a$ initialized and returned to $\ket{0}$, and any gate $g \in \Ugate$ acting on wires disjoint from $\{c, a\}$, the controlled gate $\mathrm{ctrl}_c(g)$ is implemented \emph{exactly} using at most $7$ gates from $\Ugate$ while restoring $a$ to $\ket{0}$. Specifically, $\mathrm{ctrl}_c(X(t)) = \mathrm{CNOT}(c, t)$ ($1$ gate); $\mathrm{ctrl}_c(\mathrm{CNOT}(u, t)) = \mathrm{Toffoli}(c, u, t)$ ($1$ gate); $\mathrm{ctrl}_c(\mathrm{Toffoli}(u, v, t))$ computes $c \wedge u$ into $a$, applies $\mathrm{Toffoli}(a, v, t)$, and uncomputes $a$ ($3$ gates); every diagonal phase gate $P \in \{S, S^\dagger, T, T^\dagger, Z\}$ uses phase kickback $\mathrm{Toffoli}(c, t, a)\,P(a)\,\mathrm{Toffoli}(c, t, a)$ ($3$ gates); and $\mathrm{ctrl}_c(H(t))$ applies the exact $7$-gate sequence $(S^\dagger, H, T^\dagger)$ on $t$, $\mathrm{CNOT}(c, t)$, and $(T, H, S)$ on $t$ (reducing to $\id$ when $c = 0$ and to $S H T X T^\dagger H S^\dagger = H$ when $c = 1$). In our compilation of $D$ into $D_{\mathrm{NA}}$, the only gates expanded via $\mathrm{ctrl}_c$ are the stage gates of $D$ (incurring multiplicative overhead at most $7$), while all template control logic uses only $\{X, Z, H, \mathrm{CNOT}, \mathrm{Toffoli}\}$.
+\end{itemize}
+More generally, given a gate-level adaptive verifier $D$ with stage gate lists $C_0(D), \dots, C_q(D)$ over $\Ugate$, the total stage gate count is $G(D) \coloneqq \sum_{t=0}^q |C_t(D)|$. Each verifier-independent circuit template step in our compiler expands to at most $1 + 7 G(D)$ gates in $\Ugate$, giving the exact multiplicative factor $(1 + 7 G(D))$ in Theorem~\ref{thm:instance-compilation}(i).
+
+\subsection{Polynomial-Time Uniformity Model}
+\label{sec:uniformity}
+
+To formalize deterministic polynomial-time circuit generation without external oracles or unformalized asymptotics, we serialize gate-level verifiers injectively into strings over a finite alphabet $\Sigma_{\mathrm{circ}}$. Natural-number fields---including register sizes $(M, w, L)$, wire indices, and the trial count $T$ passed to the compiler---are encoded in \emph{unary} using a tally symbol repeated $n$ times followed by a field separator; $\Sigma_{\mathrm{circ}}$ also contains a stage separator and one symbol for each elementary gate constructor in $\Ugate$. Encoding $T$ in unary is natural in the complexity-theoretic setting because the compiled circuit itself has size $\poly(M, w, L, R, T, G(D))$, with quadratic dependence on $T$ for fixed remaining parameters, and in Theorem~\ref{thm:uniform-main} the uniform generator computes $T(x) = p_T(|x|)$ in unary from the binary instance $x \in \{0,1\}^n$ in $\poly(n)$ steps. For types equipped with encodings into arbitrary finite alphabets $\Sigma_1, \Sigma_2$, a function $f$ between them is \emph{finite-stack polynomial-time Turing computable} if there exists a multi-stack Turing machine (a finite-alphabet multi-stack $\mathrm{TM}_2$ model) whose every stack alphabet is finite and which, given the valid encoding $u \in \Sigma_1^*$ of any input, computes the encoding of its output in $\Sigma_2^*$ within $p(|u|)$ steps for an explicit polynomial $p \in \N[X]$.
+
+\begin{definition}[Uniform perfect-completeness quantum PCP classes]
+\label{def:uniform-classes}
+Let $P = (P_{\mathrm{yes}}, P_{\mathrm{no}})$ be a promise problem on $\{0,1\}^*$, let $q, q_{\max} \in \N$, and let $s, s' : \{0,1\}^* \to \R$.
+\begin{enumerate}[label=(\alph*)]
+  \item $P \in \mathsf{UniformAdaptiveQPCP}_1[q, s]$ if there exist polynomials $p_M, p_w, p_L, p_G \in \N[X]$ and a map $x \mapsto D_x$ producing a $q$-query gate-level adaptive verifier over $\Ugate$ whose flat serialization $x \mapsto \operatorname{enc}_{\mathrm{A}}(D_x)$ is finite-stack polynomial-time Turing computable, such that for every $x \in \{0,1\}^n$: $M(D_x) \le p_M(n)$, $w(D_x) \le p_w(n)$, $L(D_x) \le p_L(n)$, $G(D_x) \le p_G(n)$; $D_x$ satisfies the duplicate-free in-range query invariant; for every $x \in P_{\mathrm{yes}}$ there exists an $M(D_x)$-qubit density matrix $\xi$ with $\acc_{D_x}(\xi) = 1$; and for every $x \in P_{\mathrm{no}}$ and every $M(D_x)$-qubit density matrix $\xi$, $\acc_{D_x}(\xi) \le s(x)$.
+  \item $P \in \mathsf{UniformNonAdaptiveQPCP}_1[q_{\max}, s']$ if there exist polynomials $p_M, p_{w'}, p_{L'}, p_{G'} \in \N[X]$ and a map $x \mapsto D^{\mathrm{NA}}_x$ producing a gate-level non-adaptive verifier over $\Ugate$ whose flat serialization $x \mapsto \operatorname{enc}_{\mathrm{NA}}(D^{\mathrm{NA}}_x)$ is finite-stack polynomial-time Turing computable, such that for every $x \in \{0,1\}^n$: $q'(D^{\mathrm{NA}}_x) \le q_{\max}$, $M(D^{\mathrm{NA}}_x) \le p_M(n)$, $w'(D^{\mathrm{NA}}_x) \le p_{w'}(n)$, $L'(D^{\mathrm{NA}}_x) \le p_{L'}(n)$, $|C_{\mathrm{sel}}(D^{\mathrm{NA}}_x)| + |C_{\mathrm{ver}}(D^{\mathrm{NA}}_x)| \le p_{G'}(n)$; $D^{\mathrm{NA}}_x$ satisfies the duplicate-free in-range query invariant; for every $x \in P_{\mathrm{yes}}$ there exists an $M(D^{\mathrm{NA}}_x)$-qubit density matrix $\xi$ with $\acc_{D^{\mathrm{NA}}_x}(\xi) = 1$ and $\mathcal{E}_{\mathrm{out}}^{D^{\mathrm{NA}}_x}(\xi) = \xi$; and for every $x \in P_{\mathrm{no}}$ and every $M(D^{\mathrm{NA}}_x)$-qubit density matrix $\xi$, $\acc_{D^{\mathrm{NA}}_x}(\xi) \le s'(x)$.
+\end{enumerate}
+\end{definition}
+
+Because finite-stack polynomial-time Turing computability is closed under composition (by simulating two machines sequentially and transferring the finite output stack in linear time), and the intermediate map $x \mapsto \operatorname{enc}_{\mathrm{unary}}(p_T(|x|)) \mathbin{\Vert} \operatorname{enc}_{\mathrm{A}}(D_x)$ is finite-stack polynomial-time computable (evaluating $p_T(|x|)$ in unary and prepending it to the generator's output), showing that the compiler mapping the valid unary-prefixed encoding $\operatorname{enc}_{\mathrm{unary}}(T) \mathbin{\Vert} \operatorname{enc}_{\mathrm{A}}(D) \in \Sigma_{\mathrm{circ}}^*$ to $\operatorname{enc}_{\mathrm{NA}}(\mathcal{C}_{R,T}(D)) \in \Sigma_{\mathrm{circ}}^*$ is finite-stack polynomial-time computable yields Theorem~\ref{thm:uniform-main} from Theorem~\ref{thm:instance-compilation}.
+
+%======================================================================
+\section{Bell-Pair Dummy Sampling and Reversible Non-Adaptive Selection}
+\label{sec:stage1}
+%======================================================================
+
+Fix a $q$-query adaptive verifier $V$ on $M$ proof qubits with workspace parameters $(w, L)$ ($M \le 2^L$) satisfying the duplicate-free in-range query invariant (Definition~\ref{def:adaptive-verifier}).
+
+\subsection{Maximally Mixed Path Distribution and Local Spectral Domination}
+\label{sec:dummy-prob}
+
+For each injective query path $S : \{0, \dots, q-1\} \hookrightarrow \{0, \dots, M-1\}$, define its \emph{maximally mixed path probability}
+\begin{equation}
+  Q(S) \coloneqq \frac{1}{2^M}\,\Tr(P_S^\dagger P_S).
+  \label{eq:Q-def}
+\end{equation}
+Because $V$ satisfies the duplicate-free in-range query invariant, $\sum_S P_S^\dagger P_S = \id_M$, so $\sum_S Q(S) = 1$ and $Q$ is a bona fide probability distribution over injective $q$-tuples.
+
+Crucially, $Q(S)$ can be sampled \emph{coherently without accessing the $M$-qubit proof} by running $V$ on $q$ halves of maximally entangled Bell pairs. Specifically, consider a \emph{dummy trial register} of width
+\[
+  d_{\mathrm{dum}}(q, w, L) \coloneqq qL + (L + 1 + w) + 2q,
+\]
+partitioned into a $qL$-qubit path-history register $\mathsf{H}$, an $(L+1+w)$-qubit dummy adaptive workspace $\mathsf{W}_{\mathrm{dum}}$, and $q$ Bell-pair slots $(\mathsf{Sys}_0, \mathsf{Env}_0, \dots, \mathsf{Sys}_{q-1}, \mathsf{Env}_{q-1})$. Starting from $\ket{0^{d_{\mathrm{dum}}}}$, the dummy-trial unitary $U_{\mathrm{dum}}$ first applies $H$ and $\mathrm{CNOT}$ on each $(\mathsf{Sys}_t, \mathsf{Env}_t)$ to prepare $\bigotimes_{t=0}^{q-1} \ket{\Phi^+}_{\mathsf{Sys}_t \mathsf{Env}_t}$, where $\ket{\Phi^+} = \frac{1}{\sqrt{2}}(\ket{00} + \ket{11})$. Then, for $t = 0, \dots, q-1$ in order, $U_{\mathrm{dum}}$ applies stage unitary $U_t$ to $(\mathsf{W}_{\mathrm{dum}}, \mathsf{Sys}_0, \dots, \mathsf{Sys}_{t-1})$ and copies the $L$-bit index register of $\mathsf{W}_{\mathrm{dum}}$ via transversal $\mathrm{CNOT}$s into the $t$-th $L$-bit slot of $\mathsf{H}$.
+
+\begin{lemma}[Exactness of Bell-pair dummy sampling]
+\label{lem:dummy-exact}
+Let $\psi_{\mathrm{dum}} = U_{\mathrm{dum}} \ket{0^{d_{\mathrm{dum}}}}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every computational basis state $\ket{h, \omega, \sigma, \eta}$ with nonzero amplitude in $\psi_{\mathrm{dum}}$ has a path-history string $h = (h_0, \dots, h_{q-1}) \in (\{0,1\}^L)^q$ decoding to a valid duplicate-free in-range path $S : \{0, \dots, q-1\} \hookrightarrow \{0, \dots, M-1\}$.
+  \item For every injective path $S$, the marginal probability that $\mathsf{H}$ holds $\operatorname{bits}_L(S)$ equals $Q(S)$ exactly:
+  \[
+    \sum_{\omega, \sigma, \eta} \bigl|\braket{\operatorname{bits}_L(S), \omega, \sigma, \eta}{\psi_{\mathrm{dum}}}\bigr|^2 = Q(S).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $U_t$ acts only on $\mathcal{W}_{\mathrm{A}}$ and the first $t$ queried qubits, for every injective prefix $S' : \{0, \dots, t-1\} \hookrightarrow \{0, \dots, M-1\}$ the prefix contraction $P_t(S')$ factors as $\operatorname{Emb}_{S'}(P^{\mathrm{loc}}_t(S'))$ for a local contraction $P^{\mathrm{loc}}_t(S') : \mathcal{H}_t \to \mathcal{W}_{\mathrm{A}} \otimes \mathcal{H}_t$ whose action on the $M - t$ unqueried qubits is the identity. In particular, for a full path $S : \{0, \dots, q-1\} \hookrightarrow \{0, \dots, M-1\}$,
+\[
+  Q(S) = 2^{-M}\Tr(P_S^\dagger P_S) = 2^{-q}\Tr_{\mathcal{H}_q}\!\bigl((P^{\mathrm{loc}}_q(S))^\dagger P^{\mathrm{loc}}_q(S)\bigr).
+\]
+In the dummy trial circuit, the $\mathrm{CNOT}$ copy after stage $t$ coherently records the index register $\ket{b_t}$ into slot $\mathsf{H}_t$ without disturbing the computational-basis projection $\Pi^{\mathrm{idx}}_{b_t}$, so the amplitude on basis state $(\operatorname{bits}_L(S), \omega, \sigma, \eta)$ is precisely $2^{-q/2}\bra{\omega, \sigma} P^{\mathrm{loc}}_q(S) \ket{\eta}$. Summing $|\cdot|^2$ over $(\omega, \sigma, \eta)$ yields $2^{-q}\Tr((P^{\mathrm{loc}}_q(S))^\dagger P^{\mathrm{loc}}_q(S)) = Q(S)$. If $h$ is out of range or repeats an index at some earliest step $t < q$, the duplicate-free in-range invariant implies $(\Pi^{\mathrm{idx}}_{h_t} \otimes \id_t) U_t P^{\mathrm{loc}}_t(S|_{<t}) = 0$, forcing the amplitude to vanish identically.
+\end{proof}
+
+\begin{lemma}[Local spectral domination]
+\label{lem:spectral-domination}
+For every injective path $S : \{0, \dots, q-1\} \hookrightarrow \{0, \dots, M-1\}$ and every $M$-qubit density matrix $\xi$,
+\[
+  p_V(\xi; S, 0) \le \Tr(P_S^\dagger P_S \xi) \le 2^q Q(S).
+\]
+Equivalently, as Hermitian operators on $\mathcal{H}_M$,
+\begin{equation}
+  A_{S,0}^\dagger A_{S,0} \preceq P_S^\dagger P_S \preceq 2^q Q(S)\,\id_M.
+  \label{eq:op-domination}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $U_q$ is unitary and $\Pi^{\mathrm{out}}_0 \preceq \id_{\mathcal{W}_{\mathrm{A}}}$, we have
+\[
+  A_{S,0}^\dagger A_{S,0}
+  = P_S^\dagger \operatorname{Emb}_S(U_q)^\dagger (\Pi^{\mathrm{out}}_0 \otimes \id_M) \operatorname{Emb}_S(U_q) P_S
+  \preceq P_S^\dagger P_S.
+\]
+Writing $P_S^\dagger P_S = \operatorname{Emb}_S(E_S)$ with $E_S = (P^{\mathrm{loc}}_q(S))^\dagger P^{\mathrm{loc}}_q(S) \succeq 0$ on $\mathcal{H}_q$, let $\xi_S = \Tr_{[M] \setminus \operatorname{Im}(S)}(\xi)$ be the $q$-qubit reduced density matrix on the queried qubits ordered as $S(0), \dots, S(q-1)$. Because $\xi_S \succeq 0$ and $\Tr(\xi_S) = 1$, we have $\id_q - \xi_S \succeq 0$, hence $\Tr(E_S(\id_q - \xi_S)) \ge 0$. Therefore,
+\[
+  \Tr(P_S^\dagger P_S \xi) = \Tr(E_S \xi_S) \le \Tr(E_S) = 2^q \cdot 2^{-q}\Tr(E_S) = 2^q Q(S).
+\]
+Since this holds for all pure states $\xi = \ketbra{\psi}{\psi}$, the operator inequality $P_S^\dagger P_S \preceq 2^q Q(S)\,\id_M$ follows immediately.
+\end{proof}
+
+\subsection{Stage~1 Unitary: Reversible Deduplication and Padding}
+\label{sec:stage1-dedup}
+
+Fix $R \ge 1$ and $T \ge 1$, and set the compiled non-adaptive query count to $q' \coloneqq \min(Rq, M)$. The Stage~1 query-selection unitary $W_1$ acts on $\mathcal{W}_{\mathrm{NA}}$ without touching the proof register. Its internal workspace includes $R$ independent dummy-trial blocks of width $d_{\mathrm{dum}}(q, w, L)$ each, a dedicated clean deduplication scratch block, and additional registers reserved for Stage~2 (which $W_1$ leaves in $\ket{0}$).
+
+\begin{enumerate}[label=\textbf{Step 1.\arabic*.}, leftmargin=4.2em]
+  \item \textbf{Independent dummy path sampling:} Apply $U_{\mathrm{dum}}$ independently to each of the $R$ selection dummy blocks, preparing $\psi_{\mathrm{dum}}^{\otimes R}$. By Lemma~\ref{lem:dummy-exact}, every basis state in the support encodes $R$ valid injective paths $S_0, \dots, S_{R-1}$ of length $q$ inside $\{0, \dots, M-1\}$.
+  \item \textbf{Candidate list construction:} Form a candidate list of length $C \coloneqq Rq + M$ of $L$-bit indices by reversibly copying the $Rq$ path indices $(S_0(0), \dots, S_{R-1}(q-1))$ into slots $0, \dots, Rq - 1$ and loading the fixed canonical indices $\operatorname{bits}_L(0), \dots, \operatorname{bits}_L(M-1)$ into slots $Rq, \dots, Rq + M - 1$.
+  \item \textbf{Reversible deduplication and $<M$-padding:} Using purely classical reversible subcircuits over $\{X, \mathrm{CNOT}, \mathrm{Toffoli}\}$:
+  \begin{itemize}[leftmargin=1.5em]
+    \item Compute pairwise $L$-bit equality flags $\mathrm{dup}[i,j] = \mathbf{1}[c_i = c_j]$ for all $0 \le j < i < C$.
+    \item Compute first-occurrence uniqueness flags $\mathrm{uniq}[i] = \bigwedge_{j < i} \neg \mathrm{dup}[i,j]$ via prefix-match circuits.
+    \item Compute the one-hot running popcount $\mathrm{dp}[i, k] = \mathbf{1}[\sum_{j < i} \mathrm{uniq}[j] = k]$ for $0 \le i, k \le C$.
+    \item Compute write-match flags $\mathrm{wm}[i, a] = \mathrm{uniq}[i] \wedge \mathrm{dp}[i, a]$ for $i < C$ and $a < q'$, and $\mathrm{Toffoli}$-copy $c_i$ into the $a$-th non-adaptive output index register $\mathsf{Idx}_a$ controlled on $\mathrm{wm}[i, a]$.
+  \end{itemize}
+  \item \textbf{Bennett uncomputation:} Apply the exact reverse of the deduplication computation (everything before the copy into $\mathsf{Idx}_0, \dots, \mathsf{Idx}_{q'-1}$), restoring all deduplication scratch wires identically to $\ket{0}$~\cite{Bennett1973}.
+\end{enumerate}
+
+Because the suffix $\operatorname{bits}_L(0), \dots, \operatorname{bits}_L(M-1)$ contains all $M$ valid indices and every entry of $S_0, \dots, S_{R-1}$ lies in $\{0, \dots, M-1\}$, the list $c_0, \dots, c_{C-1}$ contains \emph{exactly} $M$ distinct values---all in $\{0, \dots, M-1\}$---with every index appearing in $\bigcup_{r=0}^{R-1} \operatorname{Im}(S_r)$ appearing among the first $q' = \min(Rq, M)$ unique elements.
+
+\begin{proposition}[Stage~1 exactness and Definition~4a validity]
+\label{prop:stage1-valid}
+For every duplicate-free adaptive verifier $V$ and all $R, T \ge 1$, the Stage~1 unitary $W_1$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every basis state with nonzero amplitude in $W_1 \ket{0_{\mathcal{W}_{\mathrm{NA}}}}$ has all deduplication scratch wires and all Stage~2 registers in $\ket{0}$, encodes $R$ valid dummy paths $S_0, \dots, S_{R-1}$ in the $R$ selection dummy blocks, and holds in $(\mathsf{Idx}_0, \dots, \mathsf{Idx}_{q'-1})$ a pairwise-distinct in-range tuple $J : \{0, \dots, q'-1\} \hookrightarrow \{0, \dots, M-1\}$ whose image contains $\bigcup_{r=0}^{R-1} \operatorname{Im}(S_r)$.
+  \item In particular, $W_1$ satisfies the duplicate-free in-range non-adaptive query invariant (Definition~\ref{def:na-verifier}).
+  \item The marginal distribution of the $R$ dummy paths $(S_0, \dots, S_{R-1})$ is the product distribution $\prod_{r=0}^{R-1} Q(S_r)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:dummy-exact}(i), every basis state with nonzero amplitude after Step~1.1 has $R$ valid injective paths $S_0, \dots, S_{R-1}$ with all indices in $\{0, \dots, M-1\}$. On any such basis state, the deterministic reversible circuit in Steps~1.2--1.4 writes the first $q' = \min(Rq, M)$ distinct entries of the candidate list $c = (S_0, \dots, S_{R-1}, 0, \dots, M-1)$ into $(\mathsf{Idx}_0, \dots, \mathsf{Idx}_{q'-1})$ and uncomputes its entire scratch register back to $\ket{0}$. Since $|\bigcup_{r=0}^{R-1} \operatorname{Im}(S_r)| \le Rq$ and $|\bigcup_{r=0}^{R-1} \operatorname{Im}(S_r)| \le M$, every queried index of every $S_r$ appears among the first $q'$ unique elements, and the resulting tuple $J$ is injective and in-range, establishing (i) and (ii). Because Steps~1.2--1.4 act as a classical bijection conditioned on the dummy-block basis states without altering their amplitudes, the marginal distribution of $(S_0, \dots, S_{R-1})$ equals $\prod_{r=0}^{R-1} Q(S_r)$ by Lemma~\ref{lem:dummy-exact}(ii).
+\end{proof}
+
+%======================================================================
+\section{Integer Threshold-Scheduled Jordan Reflection Amplification}
+\label{sec:jordan}
+%======================================================================
+
+We now develop the amplification engine that eliminates the $Q(S)$ factor in Stage~2 without degrading perfect completeness.
+
+\subsection{Two-Projector Reflection and Exact Kernel Invariance}
+\label{sec:kernel-invariance}
+
+Let $\mathcal{K}$ be a finite-dimensional Hilbert space, let $\Pi_{\mathrm{in}}$ and $\Pi_{\mathrm{rej}}$ be orthogonal projectors ($\Pi^2 = \Pi = \Pi^\dagger$) on $\mathcal{K}$, and let $U \in \mathrm{U}(\mathcal{K})$ be unitary. Define the \emph{Jordan reflection step}~\cite{Jordan1875,MarriottWatrous2005,NagajWocjanZhang2009}
+\begin{equation}
+  W(\Pi_{\mathrm{in}}, \Pi_{\mathrm{rej}}, U) \coloneqq (2\Pi_{\mathrm{in}} - \id)\,U^\dagger(\id - 2\Pi_{\mathrm{rej}})\,U.
+  \label{eq:jordan-step}
+\end{equation}
+Since $2\Pi_{\mathrm{in}} - \id$ and $\id - 2\Pi_{\mathrm{rej}}$ are unitary reflections, $W$ is unitary.
+
+\begin{lemma}[Exact kernel invariance]
+\label{lem:kernel-invariance}
+Let $v \in \mathcal{K}$ satisfy $\Pi_{\mathrm{in}} v = v$ and $\Pi_{\mathrm{rej}} U v = 0$. Then for \emph{every} integer $K \in \N$,
+\[
+  W(\Pi_{\mathrm{in}}, \Pi_{\mathrm{rej}}, U)^K v = v
+  \qquad\text{and}\qquad
+  \Pi_{\mathrm{rej}} U\,W(\Pi_{\mathrm{in}}, \Pi_{\mathrm{rej}}, U)^K v = 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\Pi_{\mathrm{rej}} U v = 0$, we have $(\id - 2\Pi_{\mathrm{rej}}) U v = U v$, hence $U^\dagger (\id - 2\Pi_{\mathrm{rej}}) U v = v$. Applying $2\Pi_{\mathrm{in}} - \id$ to $v = \Pi_{\mathrm{in}} v$ yields $W v = v$. By induction on $K \in \N$, $W^K v = v$ and therefore $\Pi_{\mathrm{rej}} U W^K v = \Pi_{\mathrm{rej}} U v = 0$.
+\end{proof}
+
+Lemma~\ref{lem:kernel-invariance} is the exact algebraic reason perfect completeness survives empirical estimation noise: no matter what integer $K \in \N$ is computed from the $T$ dummy estimation trials in Stage~2, any state in $\mathrm{Im}(\Pi_{\mathrm{in}}) \cap \ker(\Pi_{\mathrm{rej}} U)$ is left untouched by $W^K$ and produces identically zero rejection amplitude.
+
+\subsection{Integer Threshold Schedule and Quantitative Trigonometric Bound}
+\label{sec:trig-bound}
+
+For $q \in \N$ and integers $T \ge 1$ and $N \ge 0$, define the \emph{integer Grover/Jordan step count}
+\begin{equation}
+  K(q, T, N) \coloneqq
+  \begin{cases}
+    0 & \text{if } N = 0,\\[2pt]
+    \#\bigl\{r \in \{0, \dots, T\} : (2r + 3)^2 \cdot 2^{q+1} N \le 2T\bigr\} & \text{if } N \ge 1.
+  \end{cases}
+  \label{eq:integer-grover-steps}
+\end{equation}
+Notice that $K(q, T, N)$ is determined solely by integer comparisons $(2r + 3)^2 \cdot 2^{q+1} N \le 2T$, which require no transcendental functions and can be computed reversibly in $O(T^2)$ classical gates from the one-hot representation of $N$. Moreover, since $2^{q+1} \ge 2$ and $N \ge 1$, the condition $(2r + 3)^2 \cdot 2^{q+1} N \le 2T$ implies $(2r + 3)^2 \le T$, so $K(q, T, N) \le T$ always holds.
+
+\begin{lemma}[Trigonometric amplification lower bound]
+\label{lem:sin-sq-bound}
+For all $q \in \N$, $T \ge 1$, and $N \ge 1$, let
+\[
+  B \coloneqq \min\!\left(1,\; \frac{2^{q+1} N}{T}\right),
+  \qquad
+  K \coloneqq K(q, T, N).
+\]
+Then for every $\lambda \in [0, B]$,
+\begin{equation}
+  \sin^2\!\bigl((2K + 1)\arcsin\sqrt{\lambda}\bigr) \ge \frac{2}{9B}\,\lambda.
+  \label{eq:sin-sq-lower}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $\lambda = 0$, both sides vanish. Assume $\lambda \in (0, B]$ and set $\theta \coloneqq \arcsin\sqrt{\lambda} \in (0, \pi/2]$.
+
+\emph{Case 1: $2T < 9 \cdot 2^{q+1} N$.} Then $B > 2/9$ and no $r \ge 0$ satisfies $(2r + 3)^2 \cdot 2^{q+1} N \le 2T$ (since $(2r+3)^2 \ge 9$), so $K = 0$. Hence
+\[
+  \sin^2\!\bigl((2K + 1)\theta\bigr) = \sin^2(\theta) = \lambda = \frac{B}{B}\,\lambda \ge \frac{2}{9B}\,\lambda.
+\]
+
+\emph{Case 2: $9 \cdot 2^{q+1} N \le 2T$.} Then $B = 2^{q+1} N / T \le 2/9$. By definition of $K$, the largest $r$ satisfying $(2r+3)^2 B \le 2$ is $r = K - 1 \ge 0$ (so $K \ge 1$), giving the two-sided inequality
+\begin{equation}
+  (2K + 1)^2 B \le 2 < (2K + 3)^2 B.
+  \label{eq:K-bracket}
+\end{equation}
+Because $K \ge 1$, we have $\frac{2K+1}{2K+3} \ge \frac{3}{5}$, so the right inequality of~\eqref{eq:K-bracket} implies
+\[
+  (2K + 1)^2 B \ge \frac{9}{25}(2K + 3)^2 B > \frac{18}{25}.
+\]
+Next, we control the angle $\varphi \coloneqq (2K + 1)\theta$. Since $0 \le \lambda \le B \le 2/9$, we have $u \coloneqq \sqrt{\lambda} \le \sqrt{2}/3$. Applying the Taylor bound $\sin x \ge x - x^3/6$ (valid for all $x \ge 0$) at $x = \frac{11}{10}u$ gives
+\[
+  \sin\!\left(\frac{11}{10}u\right)
+  \ge \frac{11}{10}u - \frac{1}{6}\left(\frac{11}{10}\right)^3 u^3
+  \ge u\left(\frac{11}{10} - \frac{1331}{6000}\cdot \frac{2}{9}\right)
+  = u\left(\frac{11}{10} - \frac{1331}{27000}\right) > u,
+\]
+and since $\frac{11}{10}u \le \frac{11\sqrt{2}}{30} < \frac{\pi}{2}$, monotonicity of $\arcsin$ yields $\theta = \arcsin u \le \frac{11}{10}\sqrt{\lambda}$. Combining with the left inequality of~\eqref{eq:K-bracket} yields
+\[
+  \varphi^2 = (2K + 1)^2 \theta^2 \le \frac{121}{100}(2K + 1)^2 \lambda \le \frac{121}{100}(2K + 1)^2 B \le \frac{121}{100} \cdot 2 = \frac{242}{100}.
+\]
+Applying $\sin \varphi \ge \varphi - \varphi^3/6 = \varphi(1 - \varphi^2/6)$ (valid for all $\varphi \ge 0$) gives
+\[
+  \sin \varphi \ge \varphi\left(1 - \frac{242}{600}\right) = \frac{179}{300}\,\varphi \ge \frac{179}{300}\,(2K + 1)\sqrt{\lambda},
+\]
+where the last step uses $\theta = \arcsin\sqrt{\lambda} \ge \sqrt{\lambda}$ and $\frac{179}{300} > 0$. Squaring and applying $(2K + 1)^2 B > 18/25$, we conclude
+\[
+  \sin^2 \varphi
+  \ge \left(\frac{179}{300}\right)^2 (2K + 1)^2 \lambda
+  \ge \left(\frac{179}{300}\right)^2 \frac{18}{25B}\,\lambda
+  = \frac{32041 \cdot 18}{90000 \cdot 25 B}\,\lambda
+  = \frac{576738}{2250000 B}\,\lambda
+  > \frac{2}{9B}\,\lambda,
+\]
+since $9 \times 576738 = 5190642 > 4500000 = 2 \times 2250000$.
+\end{proof}
+
+\subsection{Operator-Level Jordan Amplification}
+\label{sec:op-jordan}
+
+Applying Lemma~\ref{lem:sin-sq-bound} to the spectral decomposition of the operator $H_{\mathrm{rej}} = \Pi_{\mathrm{in}} U^\dagger \Pi_{\mathrm{rej}} U \Pi_{\mathrm{in}}$ yields the matrix-level amplification inequality below.
+
+\begin{theorem}[Operator-level Jordan amplification]
+\label{thm:op-jordan}
+Let $\Pi_{\mathrm{in}}, \Pi_{\mathrm{rej}}$ be orthogonal projectors and $U \in \mathrm{U}(\mathcal{K})$. Let $q \in \N$, $T \ge 1$, $N \ge 1$, $B = \min(1, 2^{q+1}N / T)$, and $K = K(q, T, N)$. Suppose the Hermitian operator $H_{\mathrm{rej}} \coloneqq \Pi_{\mathrm{in}} U^\dagger \Pi_{\mathrm{rej}} U \Pi_{\mathrm{in}}$ satisfies
+\[
+  \bra{v} H_{\mathrm{rej}} \ket{v} \le B \braket{v}{v}
+  \qquad\text{for all } v \in \mathrm{Im}(\Pi_{\mathrm{in}}).
+\]
+Set $W \coloneqq W(\Pi_{\mathrm{in}}, \Pi_{\mathrm{rej}}, U)$, $A_{\mathrm{raw}} \coloneqq \Pi_{\mathrm{rej}} U \Pi_{\mathrm{in}}$, and $A_{\mathrm{amp}} \coloneqq \Pi_{\mathrm{rej}} U W^K \Pi_{\mathrm{in}}$. Then for every density matrix $\rho$ on $\mathcal{K}$ supported on $\mathrm{Im}(\Pi_{\mathrm{in}})$ (i.e., $\Pi_{\mathrm{in}} \rho \Pi_{\mathrm{in}} = \rho$),
+\begin{equation}
+  \Tr(A_{\mathrm{amp}}^\dagger A_{\mathrm{amp}} \rho)
+  \ge \frac{2}{9B}\,\Tr(A_{\mathrm{raw}}^\dagger A_{\mathrm{raw}} \rho).
+  \label{eq:op-jordan}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $H_{\mathrm{rej}} = A_{\mathrm{raw}}^\dagger A_{\mathrm{raw}} \succeq 0$ is Hermitian, it admits an orthonormal eigenbasis $\{e_j\}$ with eigenvalues $\lambda_j \ge 0$. Note that for every eigenvector $e_j$ with $\lambda_j > 0$, we have $\Pi_{\mathrm{in}} e_j = e_j$ (since $\Pi_{\mathrm{in}} H_{\mathrm{rej}} = H_{\mathrm{rej}}$ implies $\Pi_{\mathrm{in}} e_j = \lambda_j^{-1} \Pi_{\mathrm{in}} H_{\mathrm{rej}} e_j = e_j$), and hence $0 < \lambda_j = \bra{e_j} H_{\mathrm{rej}} \ket{e_j} \le B \le 1$. We analyze $A_{\mathrm{amp}} e_j$ in three cases:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Case $\lambda_j = 0$:} Set $v_j \coloneqq \Pi_{\mathrm{in}} e_j$. Then $\Pi_{\mathrm{in}} v_j = v_j$ and $\norm{\Pi_{\mathrm{rej}} U v_j}^2 = \bra{e_j} H_{\mathrm{rej}} \ket{e_j} = 0$, so $\Pi_{\mathrm{rej}} U v_j = 0$. Applying Lemma~\ref{lem:kernel-invariance} to $v_j$ yields $A_{\mathrm{amp}} e_j = \Pi_{\mathrm{rej}} U W^K v_j = 0$.
+  \item \emph{Case $\lambda_j = 1$:} Since $\lambda_j > 0$, we have $\Pi_{\mathrm{in}} e_j = e_j$, and $\norm{\Pi_{\mathrm{rej}} U e_j}^2 = \bra{e_j} H_{\mathrm{rej}} \ket{e_j} = 1 = \norm{U e_j}^2$, which forces $(\id - \Pi_{\mathrm{rej}}) U e_j = 0$, i.e., $\Pi_{\mathrm{rej}} U e_j = U e_j$. Hence $U^\dagger(\id - 2\Pi_{\mathrm{rej}}) U e_j = -e_j$ and $W e_j = (2\Pi_{\mathrm{in}} - \id)(-e_j) = -e_j$, so $W^K e_j = (-1)^K e_j$ and $A_{\mathrm{amp}} e_j = (-1)^K A_{\mathrm{raw}} e_j$. In particular, $\norm{A_{\mathrm{amp}} e_j}^2 = 1 = \sin^2((2K+1)\arcsin\sqrt{1})$.
+  \item \emph{Case $0 < \lambda_j < 1$:} Again $\Pi_{\mathrm{in}} e_j = e_j$. Let $\theta_j = \arcsin\sqrt{\lambda_j} \in (0, \pi/2)$ and define the unit vector orthogonal to $\mathrm{Im}(\Pi_{\mathrm{in}})$
+  \[
+    f_j \coloneqq \frac{1}{\sqrt{\lambda_j(1 - \lambda_j)}}\,(\id - \Pi_{\mathrm{in}}) U^\dagger \Pi_{\mathrm{rej}} U e_j,
+  \]
+  spanning the two-dimensional Jordan invariant subspace $\mathcal{J}_j = \operatorname{span}\{e_j, f_j\}$. Direct calculation shows that $U^\dagger(\id - 2\Pi_{\mathrm{rej}})U$ acts on $\{e_j, f_j\}$ as
+  \[
+    \begin{pmatrix} 1 - 2\lambda_j & -2\sqrt{\lambda_j(1-\lambda_j)} \\ -2\sqrt{\lambda_j(1-\lambda_j)} & 2\lambda_j - 1 \end{pmatrix}
+    = \begin{pmatrix} \cos(2\theta_j) & -\sin(2\theta_j) \\ -\sin(2\theta_j) & -\cos(2\theta_j) \end{pmatrix},
+  \]
+  while $2\Pi_{\mathrm{in}} - \id$ acts as $\operatorname{diag}(1, -1)$. Multiplying the two yields the planar rotation
+  \[
+    W|_{\mathcal{J}_j} = \begin{pmatrix} \cos(2\theta_j) & -\sin(2\theta_j) \\ \sin(2\theta_j) & \cos(2\theta_j) \end{pmatrix},
+    \qquad
+    W^K e_j = \cos(2K\theta_j)\,e_j + \sin(2K\theta_j)\,f_j.
+  \]
+  Moreover, $\Pi_{\mathrm{rej}} U e_j$ and $\Pi_{\mathrm{rej}} U f_j$ are collinear with $\Pi_{\mathrm{rej}} U f_j = \sqrt{\frac{1-\lambda_j}{\lambda_j}}\,\Pi_{\mathrm{rej}} U e_j$, so
+  \begin{align*}
+    A_{\mathrm{amp}} e_j = \Pi_{\mathrm{rej}} U W^K e_j
+    &= \left(\cos(2K\theta_j) + \frac{\cos\theta_j}{\sin\theta_j}\sin(2K\theta_j)\right)\Pi_{\mathrm{rej}} U e_j \\
+    &= \frac{\sin\bigl((2K+1)\theta_j\bigr)}{\sin\theta_j}\,A_{\mathrm{raw}} e_j.
+  \end{align*}
+\end{itemize}
+Because $\{A_{\mathrm{raw}} e_j\}$ are pairwise orthogonal (since $\braket{A_{\mathrm{raw}} e_i}{A_{\mathrm{raw}} e_j} = \bra{e_i} H_{\mathrm{rej}} \ket{e_j} = \lambda_j \delta_{ij}$), in all three cases the vectors $\{A_{\mathrm{amp}} e_j\}$ are pairwise orthogonal with $\norm{A_{\mathrm{amp}} e_j}^2 = \sin^2((2K+1)\arcsin\sqrt{\lambda_j})$. Expanding $\Tr(A_{\mathrm{amp}}^\dagger A_{\mathrm{amp}} \rho) = \sum_j \bra{e_j} \rho \ket{e_j}\norm{A_{\mathrm{amp}} e_j}^2$ and applying Lemma~\ref{lem:sin-sq-bound} to every eigenvalue $\lambda_j \in [0, B]$ yields~\eqref{eq:op-jordan}.
+\end{proof}
+
+%======================================================================
+\section{Single-Round Pass Map, Restoration, and Multi-Round Compilation}
+\label{sec:stage2}
+%======================================================================
+
+We now assemble Stage~2 of the compiled non-adaptive verifier and prove Theorems~\ref{thm:instance-compilation} and~\ref{thm:uniform-main}.
+
+\subsection{Stage~2 Unitary Architecture, Register Layout, and Gate-Count Polynomials}
+\label{sec:stage2-circuit}
+
+Given $(M, q, w, L, R, T)$ with $q' = \min(Rq, M)$ and $C = Rq + M$, the compiled non-adaptive verifier uses internal workspace width
+\begin{equation}
+  w_{\mathrm{comp}}(M, q, w, L, R, T)
+  \coloneqq 2 + R\,d_{\mathrm{dum}} + d_{\mathrm{dedup}} + RT\,d_{\mathrm{dum}} + R\,d_{\mathrm{rsim}} + d_{\mathrm{vscr}},
+  \label{eq:workspace-width}
+\end{equation}
+where $d_{\mathrm{dum}} = qL + (L + 1 + w) + 2q$ is the width of one Bell-pair dummy block, $d_{\mathrm{rsim}} = (L + 1 + w) + qL + q + 1$ is the width of one dedicated verification round block (holding an adaptive workspace, a $qL$-bit path-history register, $q$ active proof routing slots, and $1$ round-rejection flag), and
+\begin{align*}
+  d_{\mathrm{dedup}} &= CL + C^2 + C + (C+1)^2 + Cq' + (2L+1) + (C+1), \\
+  d_{\mathrm{vscr}}  &= T + (T+1)^2 + T + (2qL+1) + 1 + (L + 1 + w + qL + 1) + 1 + (R+1)
+\end{align*}
+are the clean scratch blocks for Stage~1 deduplication and Stage~2 schedule/reflection arithmetic (both uncomputed back to $\ket{0}$). The constant $2$ accounts for two helper control wires (a clean ancilla for zero-error controlled gate synthesis and a $\ket{1}$ constant wire set and reset by $X$).
+
+After Stage~1 ($W_1$) runs and the simultaneous PVM measures the $q'$ index registers $(\mathsf{Idx}_0, \dots, \mathsf{Idx}_{q'-1})$ to obtain an injective tuple $J : \{0, \dots, q'-1\} \hookrightarrow \{0, \dots, M-1\}$, the $q'$ queried proof qubits $\mathsf{Q}_0, \dots, \mathsf{Q}_{q'-1}$ (representing proof positions $J(0), \dots, J(q'-1)$) are handed to Stage~2 ($W_2$). The unitary $W_2$ proceeds as follows:
+\begin{enumerate}[label=\textbf{Step 2.\arabic*.}, leftmargin=4.2em]
+  \item \textbf{Estimation dummy trials:} Apply $U_{\mathrm{dum}}$ independently to all $R \cdot T$ estimation dummy blocks, preparing $T$ fresh independent samples of $Q$ for each round $r \in \{0, \dots, R-1\}$.
+  \item \textbf{Sequential rounds ($r = 0, \dots, R-1$):} Let $S_r$ be the valid $q$-tuple recorded in the $r$-th Stage~1 selection dummy block. By Proposition~\ref{prop:stage1-valid}(i), every index $S_r(t)$ appears at a unique slot $a_{r,t} \in \{0, \dots, q'-1\}$ with $J(a_{r,t}) = S_r(t)$. Round $r$ executes:
+  \begin{enumerate}[label=(\alph*)]
+    \item \emph{Empirical frequency and schedule:} Compare the $T$ estimation paths for round $r$ against $S_r$, count matches $N_r \in \{0, \dots, T\}$ via one-hot popcount, and set schedule flags $\mathrm{run}[k] = \mathbf{1}[k < K(q, T, N_r)]$ for $k = 0, \dots, T-1$.
+    \item \emph{Reversible qubit routing:} For each $t \in \{0, \dots, q-1\}$ and $a \in \{0, \dots, q'-1\}$, compare $\mathsf{Idx}_a$ against $S_r(t)$ and apply a controlled $\mathrm{SWAP}$ between queried proof qubit $\mathsf{Q}_a$ and round $r$'s active slot $t$. Since $J$ is injective and $\operatorname{Im}(S_r) \subseteq \operatorname{Im}(J)$, this swaps the exact $q$ proof qubits $(S_r(0), \dots, S_r(q-1))$ into round $r$'s active slots.
+    \item \emph{Local path simulation and controlled Jordan amplification:} Let $U_{\mathrm{path}}$ be the unitary on round $r$'s adaptive workspace, $qL$-bit history register, and $q$ active proof slots that executes $U_0, \dots, U_q$ while copying each intermediate index register into the $t$-th history slot. Let $\Pi_{\mathrm{in}}$ project round $r$'s adaptive workspace and history register onto $\ket{0}$, and let $\Pi_{\mathrm{rej}}(S_r)$ project the output qubit onto $\ket{0}$ (reject) and the history register onto $\operatorname{bits}_L(S_r)$. For $k = 0, \dots, T-1$, apply the controlled Jordan reflection step $\mathrm{ctrl}_{\mathrm{run}[k]}(W(\Pi_{\mathrm{in}}, \Pi_{\mathrm{rej}}(S_r), U_{\mathrm{path}}))$, where each stage gate $g$ of $U_t$ or $U_t^\dagger$ is synthesized with zero error via its controlled expansion in $\Ugate$.
+    \item \emph{Coherent rejection recording and uncomputation:} Apply $U_{\mathrm{path}}$ once more, $\mathrm{CNOT}$ the indicator of $\Pi_{\mathrm{rej}}(S_r)$ into round $r$'s rejection flag $\mathrm{flag}_r$, and then apply $U_{\mathrm{path}}^\dagger$. (Whenever no rejection occurs on a kernel vector of $\Pi_{\mathrm{rej}}(S_r) U_{\mathrm{path}} \Pi_{\mathrm{in}}$, $\mathrm{flag}_r$ stays $\ket{0}$ and $U_{\mathrm{path}}^\dagger U_{\mathrm{path}} = \id$ restores both the proof qubits and round $r$'s workspace identically.)
+    \item \emph{Reverse routing and schedule uncomputation:} Apply the exact inverse of the routing swaps (returning the $q$ proof qubits back to $\mathsf{Q}_{a_{r,0}}, \dots, \mathsf{Q}_{a_{r,q-1}}$) and uncompute the schedule scratch wires back to $\ket{0}$.
+  \end{enumerate}
+  \item \textbf{Final output aggregation:} Set the single non-adaptive output qubit to $\bigwedge_{r=0}^{R-1} (\neg \mathrm{flag}_r)$ (accept iff every round has $\mathrm{flag}_r = 0$) via a prefix-match circuit and uncompute its scratch.
+\end{enumerate}
+
+Direct gate counting of the verifier-independent templates for Steps~1.1--1.4 and~2.1--2.3 (with $C = Rq + M$ and $q' \le C$) yields the explicit positive polynomial template bounds referenced in Theorem~\ref{thm:instance-compilation}(i):
+\begin{align}
+  B_{\mathrm{sel}}(M, q, L, R) &\coloneqq
+  2 + R\bigl(2q + q(1 + L)\bigr) + 2 D_{\mathrm{cmp}} + C^2 L,
+  \label{eq:B-sel} \\
+  B_{\mathrm{ver}}(M, q, w, L, R, T) &\coloneqq
+  2 + RT\bigl(2q + q(1 + L)\bigr) + R\,D_{\mathrm{rnd}} + 2(1 + 3R) + 1,
+  \label{eq:B-ver}
+\end{align}
+where
+\begin{align*}
+  D_{\mathrm{cmp}} &= RqL + ML + C^2(12L + 3) + C\bigl(2(1 + 3C) + 1\bigr) + \bigl(1 + 4C(C + 1)\bigr) + C^2, \\
+  D_{\mathrm{rnd}} &= 2 S_{\mathrm{sch}} + 2 q M\bigl(2(12L + 3) + 3\bigr) + T\,S_{\mathrm{jor}} + 2\bigl(q(1 + L) + 1\bigr) + (2 S_{\mathrm{rej}} + 1),
+\end{align*}
+with $S_{\mathrm{sch}} = T(12qL + 3) + 1 + 4T(T + 1) + (T + 1)T$, $S_{\mathrm{rej}} = 2(12qL + 3) + 3$, and $S_{\mathrm{jor}} = 2(q(1 + L) + 1) + (2 S_{\mathrm{rej}} + 3) + 2(1 + 3(L + 1 + w + qL)) + 4$. Expanding each template step via Section~\ref{sec:gateset} multiplies the gate count by at most $1 + 7 G(D)$.
+
+\subsection{Exact Pass-Map Factorization and Single-Copy Witness Restoration}
+\label{sec:channel}
+
+For each injective path $S$, integer step count $K \in \N$, history/workspace basis label $b \in \{0,1\}^{L+1+w+qL}$, and round rejection bit $f \in \{0,1\}$, define the \emph{round Kraus operator} $E_{S, K, b, f} : \mathcal{H}_M \to \mathcal{H}_M$ obtained by embedding the $(b, f)$-branch of Step~2.2(c)--(d) onto the $q$ proof wires indexed by $S$:
+\[
+  E_{S, K, b, f} \coloneqq \operatorname{Emb}_S\!\Bigl(
+    \bigl(\bra{b} \otimes \id_q\bigr)\,U_{\mathrm{path}}^\dagger\,\Pi_{S, f}\,U_{\mathrm{path}}\,W(S)^K\,\bigl(\ket{0_{\mathrm{wh}}} \otimes \id_q\bigr)
+  \Bigr),
+\]
+where $\Pi_{S, 1} = \Pi_{\mathrm{rej}}(S)$ and $\Pi_{S, 0} = \id - \Pi_{\mathrm{rej}}(S)$, and $\ket{0_{\mathrm{wh}}}$ is the all-zero state on the local adaptive workspace and $qL$-bit history register. Defining the local path-rejection contraction $F_S \coloneqq \Pi_{\mathrm{rej}}(S) U_{\mathrm{path}} (\ket{0_{\mathrm{wh}}} \otimes \id_q)$, the unamplified ($K = 0$) rejection branch satisfies the exact embedding identity
+\begin{equation}
+  A_{S,0}^\dagger A_{S,0} = \operatorname{Emb}_S(F_S^\dagger F_S),
+  \label{eq:local-branch-embed}
+\end{equation}
+so $\Tr(F_S^\dagger F_S \rho_S) = p_V(\rho; S, 0)$ for every $M$-qubit state $\rho$ with $q$-qubit reduced state $\rho_S = \Tr_{[M] \setminus \operatorname{Im}(S)}(\rho)$. By unitarity of $U_{\mathrm{path}}$ and $W(S)$, these Kraus operators satisfy the completeness relation
+\[
+  \sum_{b} \bigl(E_{S, K, b, 0}^\dagger E_{S, K, b, 0} + E_{S, K, b, 1}^\dagger E_{S, K, b, 1}\bigr) = \id_M.
+\]
+For any dummy-trial basis outcome $e_j \in \{0,1\}^{d_{\mathrm{dum}}}$, write $\Pr[e_j] \coloneqq |\braket{e_j}{\psi_{\mathrm{dum}}}|^2$. Averaging the pass ($f = 0$) Kraus branch over one dummy selection path $S \sim Q$ and $T$ independent estimation dummy outcomes $e = (e_0, \dots, e_{T-1}) \in (\{0,1\}^{d_{\mathrm{dum}}})^T$ defines the \emph{single-round pass map} (a completely positive, trace-non-increasing linear map)
+\begin{equation}
+  \mathcal{P}_T(\rho) \coloneqq
+  \sum_{S} Q(S) \sum_{e} \left(\prod_{j=0}^{T-1} \Pr[e_j]\right)
+  \sum_{b} E_{S, K(q,T,N(e,S)), b, 0}\,\rho\,E_{S, K(q,T,N(e,S)), b, 0}^\dagger,
+  \label{eq:pass-map}
+\end{equation}
+where $N(e, S)$ counts how many of the $T$ estimation outcomes $e_j$ have path-history register equal to $\operatorname{bits}_L(S)$. If $\rho \succeq 0$, then $\mathcal{P}_T(\rho) \succeq 0$ and $\Tr(\mathcal{P}_T(\rho)) \le \Tr(\rho)$.
+
+\begin{theorem}[Exact pass-map factorization, completeness, and witness restoration]
+\label{thm:channel-and-restoration}
+Let $V$ be a duplicate-free $q$-query adaptive verifier, $R \ge 1$, $T \ge 1$, and $V_{\mathrm{NA}}$ the compiled non-adaptive verifier with unitaries $(W_1, W_2)$ from Sections~\ref{sec:stage1}--\ref{sec:stage2-circuit}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{Iterated pass-map identity:} For every $M$-qubit operator $\xi \in \C^{2^M \times 2^M}$, the unnormalized post-acceptance operator equals the $R$-fold iterate of $\mathcal{P}_T$:
+  \begin{equation}
+    \sum_J \Tr_{\mathcal{W}_{\mathrm{NA}}}\!\bigl(B_{J,1}\,\xi\,B_{J,1}^\dagger\bigr) = \mathcal{P}_T^R(\xi).
+    \label{eq:iterated-pass}
+  \end{equation}
+  In particular, for every $M$-qubit density matrix $\xi$, $\acc_{V_{\mathrm{NA}}}(\xi) = \Tr(\mathcal{P}_T^R(\xi))$ (and more generally $\operatorname{Re}\Tr(\mathcal{P}_T^R(\xi))$ for arbitrary operators $\xi$).
+  \item \textbf{Exact completeness and single-copy witness restoration:} For every $M$-qubit density matrix $\xi$ with $\acc_V(\xi) = 1$,
+  \[
+    \acc_{V_{\mathrm{NA}}}(\xi) = 1
+    \qquad\text{and}\qquad
+    \mathcal{E}_{\mathrm{out}}^{V_{\mathrm{NA}}}(\xi) = \xi.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Because the $R$ selection dummy blocks, $RT$ estimation dummy blocks, and $R$ round simulation blocks occupy pairwise-disjoint wire intervals in $\mathcal{W}_{\mathrm{NA}}$, tracing out $\mathcal{W}_{\mathrm{NA}}$ in $\sum_J \Tr_{\mathcal{W}_{\mathrm{NA}}}(B_{J,1} \xi B_{J,1}^\dagger)$ sums incoherently over all basis outcomes $d = (d_0, \dots, d_{R-1}) \in (\{0,1\}^{d_{\mathrm{dum}}})^R$ of the $R$ selection dummy trials, all $RT$ estimation dummy outcomes, and all $R$ round-history labels $b_0, \dots, b_{R-1}$, while the final output projector $\Pi^{\mathrm{out,NA}}_1$ forces every round flag $f_r = 0$. Because the Stage~1 deduplication map $d \mapsto J(d)$ is deterministic on the support of $\psi_{\mathrm{dum}}^{\otimes R}$, summing over $J$ and over $d$ collapses to an unrestricted product sum over the $R$ independent rounds, where round $r$ acts on the proof register by $E_{S_r, K_r, b_r, 0}$. Grouping the nested sums from round $0$ to round $R - 1$ gives~\eqref{eq:iterated-pass}. Taking the trace (which is real for $\xi \succeq 0$ since $\mathcal{P}_T^R(\xi) \succeq 0$) yields $\acc_{V_{\mathrm{NA}}}(\xi) = \Tr(\mathcal{P}_T^R(\xi))$.
+
+(ii) Suppose $\xi$ is an $M$-qubit density matrix with $\acc_V(\xi) = 1$, so $\rej_V(\xi) = 0$. Write $\xi = \sum_m \mu_m \ketbra{\phi_m}{\phi_m}$ in its spectral decomposition. For every eigenstate $\phi_m$ with $\mu_m > 0$ and every injective path $S$, nonnegativity of $\norm{A_{S,0} \phi_m}^2$ forces $A_{S,0} \phi_m = 0$. By~\eqref{eq:local-branch-embed}, splitting $\phi_m$ across the $q$ queried qubits $S$ and the $M - q$ complementary qubits shows that on every complementary slice, the local vector $\ket{0_{\mathrm{wh}}} \otimes \phi_{m,v}$ lies in $\mathrm{Im}(\Pi_{\mathrm{in}}) \cap \ker(\Pi_{\mathrm{rej}}(S) U_{\mathrm{path}})$. By Lemma~\ref{lem:kernel-invariance}, for \emph{every} $K \in \N$,
+\[
+  \Pi_{\mathrm{rej}}(S) U_{\mathrm{path}} W(S)^K (\ket{0_{\mathrm{wh}}} \otimes \phi_{m,v}) = 0
+  \qquad\text{and}\qquad
+  W(S)^K (\ket{0_{\mathrm{wh}}} \otimes \phi_{m,v}) = \ket{0_{\mathrm{wh}}} \otimes \phi_{m,v}.
+\]
+Consequently, $U_{\mathrm{path}}^\dagger \Pi_{S,1} U_{\mathrm{path}} W(S)^K (\ket{0_{\mathrm{wh}}} \otimes \phi_{m,v}) = 0$ and $U_{\mathrm{path}}^\dagger \Pi_{S,0} U_{\mathrm{path}} W(S)^K (\ket{0_{\mathrm{wh}}} \otimes \phi_{m,v}) = \ket{0_{\mathrm{wh}}} \otimes \phi_{m,v}$. Projecting onto $\bra{b}$ therefore gives the exact eigenvector identity
+\[
+  E_{S, K, b, f}\,\phi_m =
+  \begin{cases}
+    \phi_m & \text{if } b = 0_{\mathrm{wh}} \text{ and } f = 0,\\
+    0      & \text{otherwise},
+  \end{cases}
+\]
+for every $S$, every $K \in \N$, and every eigenstate $\phi_m$ with $\mu_m > 0$. Substituting into~\eqref{eq:pass-map} yields $\mathcal{P}_T(\xi) = \xi$ (since $\sum_S Q(S) = 1$ and the estimation trial probabilities sum to $1$), hence $\mathcal{P}_T^R(\xi) = \xi$ by induction on $R$, so $\acc_{V_{\mathrm{NA}}}(\xi) = \Tr(\xi) = 1$. Moreover, because every rejection branch ($f_r = 1$ for some $r$) annihilates every eigenstate $\phi_m$ of $\xi$ with $\mu_m > 0$ (equivalently, every vector in the support of $\xi$), we have $B_{J,0}\xi B_{J,0}^\dagger = 0$ for all $J$, and thus
+\[
+  \mathcal{E}_{\mathrm{out}}^{V_{\mathrm{NA}}}(\xi)
+  = \sum_J \Tr_{\mathcal{W}_{\mathrm{NA}}}\!\bigl(B_{J,1}\,\xi\,B_{J,1}^\dagger\bigr) + 0
+  = \mathcal{P}_T^R(\xi) = \xi. \qedhere
+\]
+\end{proof}
+
+\subsection{Chebyshev Concentration and Single-Round Rejection Lower Bound}
+\label{sec:chebyshev}
+
+We now lower-bound the trace drop $1 - \Tr(\mathcal{P}_T(\rho))$ on an arbitrary $M$-qubit density matrix $\rho$.
+
+\begin{theorem}[Pointwise single-round rejection lower bound]
+\label{thm:single-round-reject}
+For every duplicate-free $q$-query adaptive verifier $V$, every $T \ge 1$, and every $M$-qubit density matrix $\rho$,
+\begin{equation}
+  1 - \Tr\!\bigl(\mathcal{P}_T(\rho)\bigr)
+  \ge \frac{\rej_V(\rho) - 8 \cdot 2^q M^q / T}{27 \cdot 2^q}.
+  \label{eq:single-round-reject}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By completeness of the round Kraus operators $E_{S, K, b, f}$,
+\[
+  1 - \Tr\!\bigl(\mathcal{P}_T(\rho)\bigr)
+  = \sum_S Q(S)\,\mathbb{E}_{N \sim \mathrm{Bin}(T, Q(S))}\bigl[\mathrm{rej}_S(K(q, T, N); \rho)\bigr],
+\]
+where $\mathrm{rej}_S(K; \rho) \coloneqq \sum_b \Tr(E_{S, K, b, 1}^\dagger E_{S, K, b, 1} \rho) \ge 0$ is the conditional rejection probability of path $S$ after $K$ Jordan steps, and the law of the match count $N(e, S)$ over the $T$ independent estimation dummy trials is exactly $\mathrm{Bin}(T, Q(S))$ by Lemma~\ref{lem:dummy-exact}(ii).
+
+Partition all injective paths $S : \{0, \dots, q-1\} \hookrightarrow \{0, \dots, M-1\}$ into \emph{heavy} paths ($Q(S) \ge 8/T$) and \emph{light} paths ($Q(S) < 8/T$).
+
+\emph{Heavy paths ($Q(S) \ge 8/T$).} Write $Q = Q(S)$. Since $TQ \ge 8$, the binomial variance satisfies $\mathrm{Var}(N) = TQ(1 - Q) \le TQ$, so Chebyshev's inequality gives
+\[
+  \Pr\!\left[\left|N - TQ\right| > \frac{TQ}{2}\right]
+  \le \frac{TQ}{(TQ/2)^2} = \frac{4}{TQ} \le \frac{1}{2},
+\]
+meaning that $N$ lies in the two-sided concentration window $\mathcal{W}_S \coloneqq [\frac{1}{2}TQ,\, \frac{3}{2}TQ]$ with probability at least $1/2$. For every integer $N \in \mathcal{W}_S$, we have $N \ge \frac{1}{2}TQ \ge 4 \ge 1$, and the threshold parameter $B = \min(1, 2^{q+1} N / T)$ satisfies both
+\[
+  B \ge \min(1, 2^q Q)
+  \qquad\text{and}\qquad
+  B \le \frac{2^{q+1}}{T} \cdot \frac{3}{2} TQ = 3 \cdot 2^q Q.
+\]
+Let $\rho_S = \Tr_{[M] \setminus \operatorname{Im}(S)}(\rho)$ be the $q$-qubit reduced state on $S$, and set $\rho_{\mathrm{loc}} = \ketbra{0_{\mathrm{wh}}}{0_{\mathrm{wh}}} \otimes \rho_S$. By~\eqref{eq:local-branch-embed} and Lemma~\ref{lem:spectral-domination}, every $v \in \mathrm{Im}(\Pi_{\mathrm{in}})$ satisfies $\bra{v} R_S \ket{v} \le \min(1, 2^q Q)\braket{v}{v} \le B\braket{v}{v}$. Applying Theorem~\ref{thm:op-jordan} to $(\Pi_{\mathrm{in}}, \Pi_{\mathrm{rej}}(S), U_{\mathrm{path}}, \rho_{\mathrm{loc}})$ and noting via~\eqref{eq:local-branch-embed} that $\Tr(A_{\mathrm{raw}}^\dagger A_{\mathrm{raw}} \rho_{\mathrm{loc}}) = \Tr(F_S^\dagger F_S \rho_S) = p_V(\rho; S, 0)$ and $\Tr(A_{\mathrm{amp}}^\dagger A_{\mathrm{amp}} \rho_{\mathrm{loc}}) = \mathrm{rej}_S(K(q, T, N); \rho)$, we obtain
+\[
+  \mathrm{rej}_S(K(q, T, N); \rho)
+  \ge \frac{2}{9B}\,p_V(\rho; S, 0)
+  \ge \frac{2}{27 \cdot 2^q Q}\,p_V(\rho; S, 0)
+\]
+for every $N \in \mathcal{W}_S$. Multiplying by $Q$ and averaging over $N \sim \mathrm{Bin}(T, Q)$ (using $\Pr[N \in \mathcal{W}_S] \ge 1/2$ and $\mathrm{rej}_S \ge 0$) cancels $Q$ completely:
+\[
+  Q(S)\,\mathbb{E}_N\bigl[\mathrm{rej}_S(K(q, T, N); \rho)\bigr]
+  \ge Q(S) \cdot \frac{1}{2} \cdot \frac{2}{27 \cdot 2^q Q(S)}\,p_V(\rho; S, 0)
+  = \frac{p_V(\rho; S, 0)}{27 \cdot 2^q}.
+\]
+
+\emph{Light paths ($Q(S) < 8/T$).} By Lemma~\ref{lem:spectral-domination}, each light path satisfies $p_V(\rho; S, 0) \le 2^q Q(S) < 8 \cdot 2^q / T$, so $(p_V(\rho; S, 0) - 8 \cdot 2^q / T) / (27 \cdot 2^q) \le 0 \le Q(S)\,\mathbb{E}_N[\mathrm{rej}_S]$. Since there are at most $M^q$ injective $q$-tuples $S : \{0, \dots, q-1\} \hookrightarrow \{0, \dots, M-1\}$, summing over all heavy and light paths yields
+\[
+  1 - \Tr\!\bigl(\mathcal{P}_T(\rho)\bigr)
+  \ge \sum_S \frac{p_V(\rho; S, 0) - \mathbf{1}[Q(S) < 8/T] \cdot 8 \cdot 2^q / T}{27 \cdot 2^q}
+  \ge \frac{\rej_V(\rho) - 8 \cdot 2^q M^q / T}{27 \cdot 2^q}. \qedhere
+\]
+\end{proof}
+
+\subsection{Proofs of Theorems~\ref{thm:instance-compilation} and~\ref{thm:uniform-main}}
+\label{sec:proofs-main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:instance-compilation}]
+Items (i) and (ii) follow from the explicit register layout~\eqref{eq:workspace-width}, Proposition~\ref{prop:stage1-valid}, and elementary counting of the template gates in Steps~1.1--1.4 and~2.1--2.3 (each template step expands into at most $1 + 7 G(D)$ gates in $\Ugate$ via Section~\ref{sec:gateset}, yielding exact polynomials $B_{\mathrm{sel}}(M, q, L, R)$ and $B_{\mathrm{ver}}(M, q, w, L, R, T)$). Item (iii) is Theorem~\ref{thm:channel-and-restoration}(ii).
+
+For item (iv), let $\xi$ be any $M$-qubit density matrix. Because $\mathcal{P}_T$ is positive and trace-non-increasing, $\Tr(\mathcal{P}_T^R(\xi)) \le \Tr(\mathcal{P}_T(\xi))$ for all $R \ge 1$. Using Theorem~\ref{thm:channel-and-restoration}(i) and $\acc_{D_{\mathrm{NA}}}(\xi) + \rej_{D_{\mathrm{NA}}}(\xi) = 1$,
+\[
+  \rej_{D_{\mathrm{NA}}}(\xi)
+  = 1 - \Tr\!\bigl(\mathcal{P}_T^R(\xi)\bigr)
+  \ge 1 - \Tr\!\bigl(\mathcal{P}_T(\xi)\bigr)
+  \ge \frac{\rej_D(\xi) - 8 \cdot 2^q M^q / T}{27 \cdot 2^q}
+\]
+by Theorem~\ref{thm:single-round-reject}.
+
+For item (v), suppose $16 \cdot 2^q M^q \le (1 - s)T$ and $\acc_D(\rho) \le s$ (so $\rej_D(\rho) \ge 1 - s$) for every $M$-qubit density matrix $\rho$. Note that evaluating at any density matrix $\xi$ gives $0 \le \acc_D(\xi) \le s$, so $s \ge 0$ and hence $\delta \coloneqq (1 - s)/(54 \cdot 2^q) \le 1/54 < 1$, ensuring $1 - \delta \ge 0$. For every $M$-qubit density matrix $\rho$, Theorem~\ref{thm:single-round-reject} gives
+\[
+  1 - \Tr\!\bigl(\mathcal{P}_T(\rho)\bigr)
+  \ge \frac{(1 - s) - (1 - s)/2}{27 \cdot 2^q}
+  = \frac{1 - s}{54 \cdot 2^q},
+\]
+so $\Tr(\mathcal{P}_T(\rho)) \le (1 - \delta)\Tr(\rho)$. By linearity and positivity of $\mathcal{P}_T$, the trace contraction $\Tr(\mathcal{P}_T(\sigma)) \le (1 - \delta)\Tr(\sigma)$ holds for \emph{every} positive semidefinite matrix $\sigma \succeq 0$ (rescaling $\rho = \sigma / \Tr(\sigma)$ when $\Tr(\sigma) > 0$, and trivially when $\sigma = 0$). Since $1 - \delta \ge 0$, applying this inductively to $\sigma_r = \mathcal{P}_T^r(\xi) \succeq 0$ for $r = 0, \dots, R - 1$ gives $\acc_{D_{\mathrm{NA}}}(\xi) = \Tr(\mathcal{P}_T^R(\xi)) \le (1 - \delta)^R$, proving~\eqref{eq:multiround-soundness}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform-main}]
+Let $P$ be a promise problem in $\mathsf{UniformAdaptiveQPCP}_1[q, s]$, witnessed by polynomials $p_M, p_w, p_L, p_G \in \N[X]$ and a finite-stack polynomial-time Turing-computable circuit generator $x \mapsto D_x$. Set the constant round count $R \coloneqq R(q, s, s') \ge 1$ as in~\eqref{eq:R-T-defs}, set the constant integer $C_T \coloneqq \max(1, \lceil 16 \cdot 2^q / (1 - s) \rceil)$, and define the trial-count polynomial
+\[
+  p_T(X) \coloneqq C_T \cdot \bigl(p_M(X)^q + 1\bigr) \in \N[X].
+\]
+For every instance $x \in \{0,1\}^n$, set $D^{\mathrm{NA}}_x \coloneqq \mathcal{C}_{R,\, p_T(n)}(D_x)$. Since $M(D_x) \le p_M(n)$, we have
+\[
+  16 \cdot 2^q M(D_x)^q \le (1 - s) C_T \cdot p_M(n)^q < (1 - s)\,p_T(n),
+\]
+so Theorem~\ref{thm:instance-compilation}(v) yields on every $x \in P_{\mathrm{no}}$ and every $M(D_x)$-qubit density matrix $\xi$,
+\[
+  \acc_{D^{\mathrm{NA}}_x}(\xi)
+  \le \left(1 - \frac{1 - s}{54 \cdot 2^q}\right)^R
+  \le \exp\!\left(-R \cdot \frac{1 - s}{54 \cdot 2^q}\right)
+  \le \exp(\ln s') = s'.
+\]
+Exact completeness $c' = 1$, witness restoration $\mathcal{E}_{\mathrm{out}}^{D^{\mathrm{NA}}_x}(\xi) = \xi$ on YES instances, duplicate-free in-range queries, and the query bound $q'(D^{\mathrm{NA}}_x) = \min(Rq, M(D_x)) \le Rq$ follow directly from Theorem~\ref{thm:instance-compilation}(i)--(iii). The workspace width~\eqref{eq:workspace-width} and gate-count bounds~\eqref{eq:B-sel}--\eqref{eq:B-ver} of Theorem~\ref{thm:instance-compilation}(i) are upper-bounded by explicit polynomials $p_{w'}, p_{G'} \in \N[X]$ obtained by replacing $q' = \min(Rq, M) \le Rq$ and substituting $(p_M, p_w, p_L, p_T, p_G)$ into $w_{\mathrm{comp}}$, $B_{\mathrm{sel}}$, and $B_{\mathrm{ver}}$. Finally, constructing a finite-stack $\mathrm{TM}_2$ that evaluates $p_T(|x|)$ in unary and emits the flat serialized gate lists of $\mathcal{C}_{R, T}(D)$ in polynomial time (via structured polynomial-time combinators for loops, integer arithmetic, controlled gate expansion, and list concatenation), and composing it with the generator $\mathrm{TM}_2$ for $x \mapsto D_x$, proves $P \in \mathsf{UniformNonAdaptiveQPCP}_1[Rq, s']$.
+\end{proof}
+
+%======================================================================
+\section{Explicit Non-Vacuity Witness}
+\label{sec:nonvacuity}
+%======================================================================
+
+To demonstrate that Theorem~\ref{thm:uniform-main} applies to genuinely adaptive verifiers (where the second query depends nontrivially on the first queried proof qubit across an infinite family of instances), we analyze the \emph{adaptive basis-switching promise problem} $P_{\mathrm{bs}}$ of Proposition~\ref{prop:nonvacuity}, with $P_{\mathrm{bs},\mathrm{yes}} = 1\{0,1\}^*$ and $P_{\mathrm{bs},\mathrm{no}} = 0\{0,1\}^*$ (the empty string lies outside the promise; the circuit generator outputs the NO circuit on the empty string).
+
+For each $x \in \{0,1\}^n$, set $M(x) = n + 3 \ge 3$, $L(x) = \lceil \log_2(n + 3) \rceil \ge 2$, $w = 1$, and $q = 2$, and construct a $2$-query gate-level adaptive verifier $D_x$ over $\Ugate$ as follows:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{YES instances ($x \in 1\{0,1\}^*$):}
+  \begin{itemize}
+    \item \emph{Stage~0 ($0$ gates):} Leave the index register in $\ket{0^L}$, querying proof qubit~$0$.
+    \item \emph{Stage~1 ($4$ gates):} Conditioned on proof qubit~$0$ ($\mathrm{pf}_0$) in the computational basis, apply $X(\mathrm{pf}_0)$, $\mathrm{CNOT}(\mathrm{pf}_0, \mathrm{idx}_0)$, $X(\mathrm{pf}_0)$, and $\mathrm{CNOT}(\mathrm{pf}_0, \mathrm{idx}_1)$ to write $\operatorname{bits}_L(1)$ into the little-endian index register on $\ket{0}_0$ and $\operatorname{bits}_L(2)$ on $\ket{1}_0$. Thus the verifier adaptively queries qubit~$1$ on $\ket{0}_0$ and qubit~$2$ on $\ket{1}_0$.
+    \item \emph{Stage~2 ($10$ gates):} Apply the $7$-gate zero-error $1$-controlled Hadamard from the first queried proof wire ($\mathrm{pf}_0$) onto the second queried proof wire ($\mathrm{pf}_1$) from Section~\ref{sec:gateset} (which acts solely on $\mathrm{pf}_0$ and $\mathrm{pf}_1$ without touching $\mathrm{anc}_0$), then apply $3$ gates ($X$, $\mathrm{CNOT}$, $X$) to flip the output qubit to $\ket{1}$ (accept) iff the rotated second wire is $\ket{0}$. Equivalently, on branch $(0, 1)$ it checks $Z_1 = +1$ ($\ket{0}_1$), and on branch $(0, 2)$ it checks $X_2 = +1$ ($\ket{+}_2$).
+  \end{itemize}
+  \item \textbf{NO instances ($x \in 0\{0,1\}^*$):}
+  \begin{itemize}
+    \item \emph{Stage~0 ($1$ gate):} Apply $H$ to the single internal ancilla qubit $\mathrm{anc}_0$ (preparing $\ket{+}$) while leaving the index register at~$0$.
+    \item \emph{Stage~1 ($4$ gates):} Execute the identical adaptive query selection ($(0, 1)$ on $\ket{0}_0$, $(0, 2)$ on $\ket{1}_0$).
+    \item \emph{Stage~2 ($3$ gates):} Accept iff $\mathrm{pf}_0 = \mathrm{anc}_0$ in the computational basis (setting $\mathrm{out} = 1 \oplus \mathrm{pf}_0 \oplus \mathrm{anc}_0$).
+  \end{itemize}
+\end{itemize}
+
+\begin{proof}[Proof of Proposition~\ref{prop:nonvacuity}]
+Both $P_{\mathrm{bs},\mathrm{yes}}$ and $P_{\mathrm{bs},\mathrm{no}}$ are infinite and disjoint. On every instance $x$, the total stage gate count is at most $14$ ($14$ on YES instances and $8$ on NO instances), $M(x) = |x| + 3 \le 2^{L(x)}$, Stage~0 queries index~$0 \in \{0, \dots, M(x)-1\}$, and Stage~1 queries index~$1$ or~$2$, each lying in $\{0, \dots, M(x)-1\}$ and distinct from~$0$, establishing the duplicate-free in-range query invariant. On every YES instance, the pure witness $\ket{\psi_M} = \ket{+}_0 \otimes \ket{0}_1 \otimes \ket{+}_2 \otimes \ket{0^{M-3}}$ splits with equal weight onto branches $(0, 1)$ (where $\ket{0}_1$ passes $Z_1 = +1$ with probability~$1$) and $(0, 2)$ (where $\ket{+}_2$ is mapped by controlled-$H$ to $\ket{0}_2$ and passes with probability~$1$), giving $\acc_{D_x}(\ketbra{\psi_M}{\psi_M}) = 1$. On every NO instance, the two adaptive branches $(0, 1)$ (projecting proof qubit~$0$ onto $\ket{0}_0$) and $(0, 2)$ (projecting proof qubit~$0$ onto $\ket{1}_0$) are orthogonal, and on each branch the independent ancilla $\mathrm{anc}_0$ in state $\ket{+}$ matches $\mathrm{pf}_0$ with probability $1/2$; summing over the two branches yields the exact acceptance POVM element
+\[
+  E_{\mathrm{acc}}
+  = \frac{1}{2}\bigl(\ketbra{0}{0}_0 + \ketbra{1}{1}_0\bigr) \otimes \id_{M-1}
+  = \frac{1}{2}\id_M,
+\]
+so $\acc_{D_x}(\xi) = \Tr(E_{\mathrm{acc}}\xi) = 1/2 \le 1/2$ for every $M(x)$-qubit density matrix $\xi$.
+
+Because $M(x) = |x| + 3$, $L(x) = \lceil \log_2(|x| + 3) \rceil$, and the fixed-size gate lists depend only on whether $x$ begins with $1$ and on $L(x)$, the flat unary-field serialization $x \mapsto \operatorname{enc}_{\mathrm{A}}(D_x)$ is computed in polynomial time by an explicit finite-stack $\mathrm{TM}_2$. Hence $P_{\mathrm{bs}} \in \mathsf{UniformAdaptiveQPCP}_1[2, 1/2]$. Instantiating Theorem~\ref{thm:uniform-main} with $q = 2$, $s = 1/2$, and $s' = 1/3$ yields
+\[
+  P_{\mathrm{bs}} \in \mathsf{UniformNonAdaptiveQPCP}_1\bigl[2R(2, 1/2, 1/3),\, 1/3\bigr]
+\]
+(explicitly $R(2, 1/2, 1/3) = \lceil 432 \ln 3 \rceil = 475$, query bound $2R = 950$) with exact completeness $c' = 1$ and witness restoration.
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean~4 and Reproducibility}
+\label{sec:formalization}
+%======================================================================
+
+The principal simulation, soundness, witness-restoration, polynomial-time uniformity, and non-vacuity results of this paper have been formally verified in Lean~4 (\texttt{leanprover/lean4:v4.35.0}) within the \texttt{truth-mines} repository at pinned commit \path{0cb06683e527c672dba89e79d06aa287dd3045a2}. The transitive internal import closure over Mathlib comprises \textbf{19 Lean~4 modules totaling 30,718 lines}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{15 package modules under} \path{TruthMines/PerfectCompletenessQPCP/} (29,611 lines; Git tree SHA \path{11472724669721e87f8537e0be72dd2fa80b60a4}):
+  {\raggedright
+  \path{Defs.lean} (543 lines),
+  \path{GateSemantics.lean} (1,185),
+  \path{JordanAmplification.lean} (1,710),
+  \path{ReversiblePrimitives.lean} (1,278),
+  \path{CircuitLayout.lean} (1,195),
+  \path{ClassicalSubcircuits.lean} (2,912),
+  \path{CircuitSemantics.lean} (2,912),
+  \path{SelectSemantics.lean} (1,310),
+  \path{RoundKraus.lean} (1,411),
+  \path{VerifySemantics.lean} (4,480),
+  \path{UniformGateCompiler.lean} (1,801),
+  \path{PolyTimeUniformity.lean} (3,870),
+  \path{UniformCompilerTM.lean} (2,275),
+  \path{AdaptiveToNonAdaptive.lean} (429), and
+  \path{AdaptiveWitness.lean} (2,300).\par}
+  \item \textbf{4 shared supporting modules under} \path{TruthMines/Core/Complexity/FiniteStackTM2/} (1,107 lines; Git tree SHA \path{7038009afdb14f60265c724e294c2989d9970199}):
+  {\raggedright
+  \path{Simulation.lean} (437 lines),
+  \path{StackTransfer.lean} (199),
+  \path{Composition.lean} (300), and
+  \path{Certificates.lean} (171).\par}
+\end{itemize}
+
+Table~\ref{tab:lean-map} records the exact correspondence between the results stated in this paper and their machine-checked Lean~4 declarations (noting that a few auxiliary facts in the prose---such as the equivalent operator-order reformulation~\eqref{eq:op-domination} of Lemma~\ref{lem:spectral-domination}, the internal step $W^K v = v$ inside the proof of Lemma~\ref{lem:kernel-invariance}, and the literature comparison in Section~\ref{sec:intro}---are either proved inline inside the listed declarations or are expository commentary rather than standalone Lean theorems).
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations at pinned commit \texttt{0cb06683e527c672dba89e79d06aa287dd3045a2}. The prefixes \texttt{QPCP/} and \texttt{TM2/} abbreviate the two module directories listed above (all source files have extension \texttt{.lean}).}
+\label{tab:lean-map}
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\us}{\_\allowbreak}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.23\textwidth}
+  >{\raggedright\arraybackslash}p{0.44\textwidth}
+  >{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+\textbf{Paper Result / Concept} & \textbf{Lean~4 Declaration} & \textbf{Source File \& Line} \\
+\midrule
+Adaptive \& NA verifiers (Defs.~\ref{def:adaptive-verifier}, \ref{def:na-verifier}) & \texttt{AdaptiveQPCPVerifier},\newline \texttt{NonAdaptiveQPCPVerifier} & \path{QPCP/Defs}:128, 224 \\
+Duplicate-free invariants & \texttt{ValidDistinctQueries},\newline \texttt{ValidDistinctQueriesNA} & \path{QPCP/Defs}:152, 236 \\
+Output witness state $\mathcal{E}_{\mathrm{out}}$ & \texttt{NonAdaptiveQPCPVerifier.\allowbreak outputWitnessState} & \path{QPCP/Defs}:284 \\
+Elementary gate set and unitarity & \texttt{UnivGate},\newline \texttt{evalUnivGate\us mem\us unitaryGroup} & \path{QPCP/Defs}:384;\newline \path{QPCP/GateSemantics}:768 \\
+Controlled gate synthesis ($\le 7$) & \texttt{ctrlUnivGate}, \texttt{length\us ctrlUnivGate\us le},\newline \texttt{evalUnivCircuit\us ctrlUnivGate} & \path{QPCP/UniformGateCompiler}:209, 254, 808 \\
+Flat encodings \& injectivity & \texttt{encodeGateAdaptive\us injective},\newline \texttt{encodeGateNonAdaptive\us injective} & \path{QPCP/UniformCompilerTM}:196, 213 \\
+Finite-stack poly-time $\mathrm{TM}_2$ & \texttt{FinStackTM2ComputableInPolyTime},\newline \texttt{compFinStackTM2}, \texttt{compComputableInPolyTime} & \path{TM2/Certificates}:106, 117;\newline \path{TM2/Composition}:72 \\
+Uniform classes (Def.~\ref{def:uniform-classes}) & \texttt{UniformAdaptiveQPCP1},\newline \texttt{UniformNonAdaptiveQPCP1} & \path{QPCP/UniformCompilerTM}:2231, 2254 \\
+Bell-pair dummy sampling (Lem.~\ref{lem:dummy-exact}) & \texttt{dummyTrialAmp\us eq\us zero\us of\us not\us valid},\newline \texttt{sum\us norm\us sq\us dummyTrialAmp\us path} & \path{QPCP/SelectSemantics}:176, 189 \\
+Local domination (Lem.~\ref{lem:spectral-domination}) & \texttt{pathOutcomeProb\us le\us two\us pow\us mul\us dummyPathProb} & \path{QPCP/JordanAmplification}:486 \\
+Stage~1 exactness (Prop.~\ref{prop:stage1-valid}) & \texttt{evalTemplateCircuit\us selectTemplate},\newline \texttt{validDistinctQueriesNA\us compileNonAdaptive} & \path{QPCP/SelectSemantics}:766, 1088 \\
+Kernel invariance (Lem.~\ref{lem:kernel-invariance}) & \texttt{jordan\us reflection\us ker\us zero},\newline \texttt{locRoundBranchOp\us honest} & \path{QPCP/JordanAmplification}:849;\newline \path{QPCP/RoundKraus}:430 \\
+Integer schedule \& bound (Lem.~\ref{lem:sin-sq-bound}) & \texttt{integerGroverSteps},\newline \texttt{sin\us sq\us integerGroverSteps\us ge} & \path{QPCP/JordanAmplification}:893, 999 \\
+Operator amplification (Thm.~\ref{thm:op-jordan}) & \texttt{jordan\us reflection\us amplified\us lower} & \path{QPCP/JordanAmplification}:1190 \\
+Workspace layout~\eqref{eq:workspace-width} & \texttt{compiledWorkspaceWidth} & \path{QPCP/CircuitLayout}:200 \\
+Pass map \& restoration (Thm.~\ref{thm:channel-and-restoration}) & \texttt{roundKrausOp\us honest\us eigvec},\newline \texttt{compiledOutcomeMap\us true\us eq\us iteratedPassMap},\newline \texttt{compileNonAdaptive\us completeness\us and\us restoration} & \path{QPCP/RoundKraus}:588;\newline \path{QPCP/VerifySemantics}:4173, 4306 \\
+Chebyshev \& single-round bound (Thm.~\ref{thm:single-round-reject}) & \texttt{chebyshev\us binomial\us window},\newline \texttt{singleRoundPassMap\us reject\us lower} & \path{QPCP/JordanAmplification}:1533;\newline \path{QPCP/RoundKraus}:1083 \\
+Gate compiler \& explicit bounds~\eqref{eq:B-sel}--\eqref{eq:B-ver} & \texttt{compileGateNonAdaptive},\newline \texttt{selectTemplatePolyBound}, \texttt{verifyTemplatePolyBound},\newline \texttt{length\us selectTemplate\us le}, \texttt{length\us verifyTemplate\us le} & \path{QPCP/UniformGateCompiler}:1270, 1567, 1654, 1587, 1677 \\
+Compiler $\mathrm{TM}_2$ \& composition & \texttt{compileGateNonAdaptive\us finStackTM2ComputableInPolyTime},\newline \texttt{composeUniformCompilerTM} & \path{QPCP/UniformCompilerTM}:2181, 2200 \\
+Instance theorem (Thm.~\ref{thm:instance-compilation}) & \texttt{compileGateNonAdaptive\us simulation} & \path{QPCP/AdaptiveToNonAdaptive}:232 \\
+Family template interface & \texttt{qpcp\us adaptive\us perfect\us completeness\us to\us nonadaptive\us family} & \path{QPCP/AdaptiveToNonAdaptive}:288 \\
+Main uniform theorem (Thm.~\ref{thm:uniform-main}) & \texttt{uniform\us adaptive\us to\us nonadaptive\us perfect\us completeness} & \path{QPCP/AdaptiveToNonAdaptive}:341 \\
+Non-vacuity witness (Prop.~\ref{prop:nonvacuity}) & \texttt{adaptiveBasisSwitch\us uniformAdaptiveQPCP1},\newline \texttt{adaptiveBasisSwitch\us nonvacuity} & \path{QPCP/AdaptiveWitness}:2229, 2257 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification Scope, Axiom Audit, and Reproduction}
+\label{sec:repro}
+
+The Lean~4 kernel verifies all 19 modules end-to-end with zero external proof certificates, zero \texttt{sorry} or \texttt{admit} stubs, zero \texttt{native\_decide} calls, and zero custom axioms. In a clean checkout of pinned commit \texttt{0cb06683e527c672dba89e79d06aa287dd3045a2}, \texttt{lake build} compiles both top-level targets (\texttt{AdaptiveToNonAdaptive} and \texttt{AdaptiveWitness}) with exit status~0 (2,882 build jobs), the repository verifier \texttt{tools/verify\_lean.py -{}-compiled -{}-require-compiled} audits all public declarations across all 19/19 compiled modules with 0 failures, and \texttt{\#print axioms} on the 9 primary top-level declarations (8 theorems and 1 polynomial-time computability certificate) listed in the script below confirms that every checked declaration depends exclusively on the three standard Lean~4 axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+Anyone can independently reproduce the complete Lean~4 kernel verification and axiom audit using the following self-contained shell script:
+
+\begin{verbatim}
+git clone https://github.com/tomato414941/truth-mines.git
+cd truth-mines
+git checkout 0cb06683e527c672dba89e79d06aa287dd3045a2
+lake exe cache get
+lake build \
+  TruthMines.PerfectCompletenessQPCP.AdaptiveToNonAdaptive \
+  TruthMines.PerfectCompletenessQPCP.AdaptiveWitness
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/PerfectCompletenessQPCP/*.lean \
+  TruthMines/Core/Complexity/FiniteStackTM2/*.lean
+lake env lean --stdin <<'EOF'
+import TruthMines.PerfectCompletenessQPCP.AdaptiveToNonAdaptive
+import TruthMines.PerfectCompletenessQPCP.AdaptiveWitness
+open TruthMines.PerfectCompletenessQPCP
+#print axioms uniform_adaptive_to_nonadaptive_perfect_completeness
+#print axioms compileGateNonAdaptive_simulation
+#print axioms qpcp_adaptive_perfect_completeness_to_nonadaptive_family
+#print axioms adaptiveBasisSwitch_uniformAdaptiveQPCP1
+#print axioms adaptiveBasisSwitch_nonvacuity
+#print axioms encodeGateAdaptive_injective
+#print axioms encodeGateNonAdaptive_injective
+#print axioms encodeTimedGateAdaptive_injective
+#print axioms compileGateNonAdaptive_finStackTM2ComputableInPolyTime
+EOF
+\end{verbatim}
+
+\subsection{Provenance and Licensing}
+\label{sec:provenance}
+
+This paper and the underlying Lean~4 formalization were produced by an AI-assisted mathematical research pipeline (utilizing OpenAI Codex, Google Gemini, and Anthropic Claude) and curated for public dissemination by sponsor Toru Tanaka (ORCID:~0009-0000-1892-9641), without claiming human authorship or independent human mathematical proof checking; reliability rests on the machine-checked Lean~4 kernel proof and the reproducible verification procedure above. This manuscript is licensed under CC~BY~4.0, and the pinned Lean~4 formalization is available under the MIT license at \url{https://github.com/tomato414941/truth-mines/tree/0cb06683e527c672dba89e79d06aa287dd3045a2}.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

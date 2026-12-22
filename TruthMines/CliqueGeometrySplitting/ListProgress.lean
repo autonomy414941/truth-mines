@@ -18,12 +18,16 @@ finite carrier `R` (such as lines of a multi-type clique geometry on an edge-col
 with multi-vertex individualization tuples of bounded length `k`:
 
 * `FinProb Ω`: exact finite probability mass functions over a finite outcome space `Ω`.
-* `IsWitnessList`, `elemWeight`, `pairWeight`, and `potential`: reciprocal shortest-list weights
-  tracking partial progress toward distinguishing every pair of vertices under naive refinement.
-* `ObeysListRules`: abstract restriction and transfer rules along a random label `ρ : Ω → R → ℝ`
-  and random symmetric bounded-degree relation `Γ : Ω → R → Finset R`.
-* `progress_lemma` and `exists_discrete_pins_of_progress`: expected `1 / (64 B^4)` relative
-  potential drop per random step and logarithmic tuple existence.
+* `IsColWitnessList`, `colElemWeight`, `colPairWeight`, and `colPotential` (with undirected-graph
+  specializations `IsWitnessList`, `elemWeight`, and `pairWeight`): reciprocal shortest-list weights
+  tracking partial progress toward distinguishing every pair of vertices under an arbitrary refining
+  coloring `col : List V → V → ℕ`.
+* `ObeysColListRules` (and its symmetric `wlColor G` specialization `ObeysListRules`): abstract
+  restriction and transfer rules along a random label `ρ : Ω → R → ℝ` and random bounded-degree
+  relation `Γ : Ω → R → Finset R`.
+* `col_progress_lemma`, `exists_discrete_pins_of_col_progress`, and the `wlColor G` wrapper
+  `exists_discrete_pins_of_progress`: expected `1 / (64 B^4)` relative potential drop per random
+  step and logarithmic tuple existence.
 -/
 
 @[expose] public section
@@ -183,48 +187,48 @@ end FinProb
 undistinguished vertex pair `(x, y)`, current pins `pins`, and an admissible family `Vis` of
 readable subsets of `R`, if every `Vis`-admissible set containing `r` intersects `S` on every
 further refinement that still fails to distinguish `x` and `y`. -/
-def IsWitnessList {V R : Type*} [DecidableEq R]
+def IsColWitnessList {V R : Type*} [DecidableEq R]
     (Vis : (V → ℕ) → Finset R → Prop)
-    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (pins : List V) (x y : V) (r : R) (S : Finset R) : Prop :=
   r ∉ S ∧
     ∀ more : List V,
-      wlColor G (pins ++ more) x = wlColor G (pins ++ more) y →
-      ∀ T : Finset R, Vis (wlColor G (pins ++ more)) T → r ∈ T → (S ∩ T).Nonempty
+      col (pins ++ more) x = col (pins ++ more) y →
+      ∀ T : Finset R, Vis (col (pins ++ more)) T → r ∈ T → (S ∩ T).Nonempty
 
 /-- Set of cardinalities of all witness lists for `r : R` under `(Vis, G, pins, x, y)`. -/
-noncomputable def elemWeightSizes {V R : Type*} [Fintype R] [DecidableEq R]
+noncomputable def colElemWeightSizes {V R : Type*} [Fintype R] [DecidableEq R]
     (Vis : (V → ℕ) → Finset R → Prop)
-    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (pins : List V) (x y : V) (r : R) : Finset ℕ := by
   classical
   exact ((Finset.univ : Finset (Finset R)).filter
-    (fun S => IsWitnessList Vis G pins x y r S)).image Finset.card
+    (fun S => IsColWitnessList Vis col pins x y r S)).image Finset.card
 
 /-- Reciprocal length `1 / |S|` of a shortest witness list `S` for `r : R`, or `0` if none exists. -/
-noncomputable def elemWeight {V R : Type*} [Fintype R] [DecidableEq R]
+noncomputable def colElemWeight {V R : Type*} [Fintype R] [DecidableEq R]
     (Vis : (V → ℕ) → Finset R → Prop)
-    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (pins : List V) (x y : V) (r : R) : ℝ :=
-  if h : (elemWeightSizes Vis G pins x y r).Nonempty then
-    1 / (((elemWeightSizes Vis G pins x y r).min' h : ℕ) : ℝ)
+  if h : (colElemWeightSizes Vis col pins x y r).Nonempty then
+    1 / (((colElemWeightSizes Vis col pins x y r).min' h : ℕ) : ℝ)
   else 0
 
 /-- Total witness-list weight summed over all tracked elements `r ∈ tracked`. -/
-noncomputable def pairWeight {V R : Type*} [Fintype R] [DecidableEq R]
+noncomputable def colPairWeight {V R : Type*} [Fintype R] [DecidableEq R]
     (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
-    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (pins : List V) (x y : V) : ℝ :=
-  ∑ r ∈ tracked, elemWeight Vis G pins x y r
+  ∑ r ∈ tracked, colElemWeight Vis col pins x y r
 
 /-- Global reciprocal-weight potential summed over all ordered undistinguished pairs `(x, y)`. -/
-noncomputable def potential {V R : Type*} [Fintype R] [DecidableEq R]
+noncomputable def colPotential {V R : Type*} [Fintype R] [DecidableEq R]
     (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
-    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (col : List V → V → ℕ) [Fintype V] [DecidableEq V]
     (pins : List V) : ℝ :=
   ∑ p ∈ (Finset.univ ×ˢ Finset.univ).filter
-      (fun p : V × V => p.1 ≠ p.2 ∧ wlColor G pins p.1 = wlColor G pins p.2),
-    1 / pairWeight Vis tracked G pins p.1 p.2
+      (fun p : V × V => p.1 ≠ p.2 ∧ col pins p.1 = col pins p.2),
+    1 / colPairWeight Vis tracked col pins p.1 p.2
 
 /-- Union of `Γ r` over `r ∈ S`. -/
 def relImage {R : Type*} [DecidableEq R] (Γ : R → Finset R) (S : Finset R) : Finset R :=
@@ -232,225 +236,225 @@ def relImage {R : Type*} [DecidableEq R] (Γ : R → Finset R) (S : Finset R) : 
 
 /-- Random step `(stepPins, ρ, Γ)` obeys the abstract restriction and transfer rules on `R` with
 degree cap `D ≥ 1`. -/
-structure ObeysListRules {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
+structure ObeysColListRules {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
     (Vis : (V → ℕ) → Finset R → Prop)
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (stepPins : Ω → List V) (ρ : Ω → R → ℝ) (Γ : Ω → R → Finset R) (D : ℕ) : Prop where
   D_pos : 1 ≤ D
-  vis_univ : ∀ pins : List V, Vis (wlColor G pins) Finset.univ
+  col_append_refines : ∀ pins more : List V, Refines (col (pins ++ more)) (col pins)
+  vis_univ : ∀ pins : List V, Vis (col pins) Finset.univ
   rho_nonneg : ∀ (ω : Ω) (r : R), 0 ≤ ρ ω r
-  gamma_symm : ∀ (ω : Ω) (r₁ r₂ : R), r₂ ∈ Γ ω r₁ ↔ r₁ ∈ Γ ω r₂
-  gamma_self : ∀ (ω : Ω) (r : R), (Γ ω r).Nonempty → r ∈ Γ ω r
+  gamma_recip_self : ∀ (ω : Ω) (u w : R), w ∈ Γ ω u → w ∈ Γ ω w
   gamma_card_le : ∀ (ω : Ω) (r : R), (Γ ω r).card ≤ D
   restriction : ∀ (ω : Ω) (pins : List V) (x y : V) (r : R) (S : Finset R),
     x ≠ y →
-    wlColor G (pins ++ stepPins ω) x = wlColor G (pins ++ stepPins ω) y →
-    IsWitnessList Vis G pins x y r S →
+    col (pins ++ stepPins ω) x = col (pins ++ stepPins ω) y →
+    IsColWitnessList Vis col pins x y r S →
     0 < ρ ω r →
-    IsWitnessList Vis G (pins ++ stepPins ω) x y r (S.filter (fun r' => ρ ω r' = ρ ω r))
+    IsColWitnessList Vis col (pins ++ stepPins ω) x y r (S.filter (fun r' => ρ ω r' = ρ ω r))
   transfer : ∀ (ω : Ω) (pins : List V) (x y : V) (r w : R) (S : Finset R),
     x ≠ y →
-    wlColor G (pins ++ stepPins ω) x = wlColor G (pins ++ stepPins ω) y →
-    IsWitnessList Vis G pins x y r S →
+    col (pins ++ stepPins ω) x = col (pins ++ stepPins ω) y →
+    IsColWitnessList Vis col pins x y r S →
     w ∈ Γ ω r \ relImage (Γ ω) S →
-    IsWitnessList Vis G (pins ++ stepPins ω) x y w (relImage (Γ ω) S)
+    IsColWitnessList Vis col (pins ++ stepPins ω) x y w (relImage (Γ ω) S)
 
 /-- Relative decrease `1 - W / W'` of `1 / W` for a fixed undistinguished pair `(x, y)` after
 appending `stepPins ω` (equal to `1` when `(x, y)` becomes distinguished). -/
-noncomputable def pairRelDrop {V R : Type*} [Fintype V] [DecidableEq V]
-    [Fintype R] [DecidableEq R]
+noncomputable def colPairRelDrop {V R : Type*} [Fintype R] [DecidableEq R]
     (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (pins more : List V) (x y : V) : ℝ :=
-  if wlColor G (pins ++ more) x = wlColor G (pins ++ more) y then
-    1 - pairWeight Vis tracked G pins x y / pairWeight Vis tracked G (pins ++ more) x y
+  if col (pins ++ more) x = col (pins ++ more) y then
+    1 - colPairWeight Vis tracked col pins x y / colPairWeight Vis tracked col (pins ++ more) x y
   else
     1
 
 /-! ## Structural Properties of Witness Lists and Weights -/
 
-lemma isWitnessList_append {V R : Type*} [Fintype V] [DecidableEq V] [DecidableEq R]
-    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
+lemma isColWitnessList_append {V R : Type*} [Fintype V] [DecidableEq V] [DecidableEq R]
+    {Vis : (V → ℕ) → Finset R → Prop} {col : List V → V → ℕ}
     {pins : List V} (more₀ : List V) {x y : V} {r : R} {S : Finset R}
-    (hS : IsWitnessList Vis G pins x y r S) :
-    IsWitnessList Vis G (pins ++ more₀) x y r S := by
+    (hS : IsColWitnessList Vis col pins x y r S) :
+    IsColWitnessList Vis col (pins ++ more₀) x y r S := by
   refine ⟨hS.1, fun more₁ hEq T hT hr => ?_⟩
   rw [List.append_assoc] at hEq hT
   exact hS.2 (more₀ ++ more₁) hEq T hT hr
 
-lemma isWitnessList_card_pos {V R : Type*} [Fintype V] [DecidableEq V]
+lemma isColWitnessList_card_pos {V R : Type*} [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
-    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
+    {Vis : (V → ℕ) → Finset R → Prop} {col : List V → V → ℕ}
+    (hUniv : ∀ p : List V, Vis (col p) Finset.univ)
     {pins : List V} {x y : V} {r : R} {S : Finset R}
-    (hundist : wlColor G pins x = wlColor G pins y)
-    (hS : IsWitnessList Vis G pins x y r S) :
+    (hundist : col pins x = col pins y)
+    (hS : IsColWitnessList Vis col pins x y r S) :
     1 ≤ S.card := by
-  have hEq : wlColor G (pins ++ []) x = wlColor G (pins ++ []) y := by simpa using hundist
-  have hVis : Vis (wlColor G (pins ++ [])) Finset.univ := hUniv (pins ++ [])
+  have hEq : col (pins ++ []) x = col (pins ++ []) y := by simpa using hundist
+  have hVis : Vis (col (pins ++ [])) Finset.univ := hUniv (pins ++ [])
   have hne := hS.2 [] hEq Finset.univ hVis (Finset.mem_univ r)
   rw [Finset.inter_univ] at hne
   exact Finset.one_le_card.2 hne
 
-lemma elemWeight_nonneg {V R : Type*} [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
-    (Vis : (V → ℕ) → Finset R → Prop) (G : SimpleGraph V) [DecidableRel G.Adj]
+lemma colElemWeight_nonneg {V R : Type*} [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
+    (Vis : (V → ℕ) → Finset R → Prop) (col : List V → V → ℕ)
     (pins : List V) (x y : V) (r : R) :
-    0 ≤ elemWeight Vis G pins x y r := by
-  unfold elemWeight
+    0 ≤ colElemWeight Vis col pins x y r := by
+  unfold colElemWeight
   split_ifs with h
   · positivity
   · exact le_rfl
 
-lemma elemWeight_le_one {V R : Type*} [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
-    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
-    {pins : List V} {x y : V} (hundist : wlColor G pins x = wlColor G pins y) (r : R) :
-    elemWeight Vis G pins x y r ≤ 1 := by
+lemma colElemWeight_le_one {V R : Type*} [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
+    {Vis : (V → ℕ) → Finset R → Prop} {col : List V → V → ℕ}
+    (hUniv : ∀ p : List V, Vis (col p) Finset.univ)
+    {pins : List V} {x y : V} (hundist : col pins x = col pins y) (r : R) :
+    colElemWeight Vis col pins x y r ≤ 1 := by
   classical
-  unfold elemWeight
+  unfold colElemWeight
   split_ifs with h
-  · have hmem : (elemWeightSizes Vis G pins x y r).min' h ∈ elemWeightSizes Vis G pins x y r :=
+  · have hmem : (colElemWeightSizes Vis col pins x y r).min' h ∈ colElemWeightSizes Vis col pins x y r :=
       Finset.min'_mem _ h
-    unfold elemWeightSizes at hmem
+    unfold colElemWeightSizes at hmem
     rcases Finset.mem_image.1 hmem with ⟨S, hSf, hScard⟩
-    have hWL : IsWitnessList Vis G pins x y r S := (Finset.mem_filter.1 hSf).2
-    have h1 : 1 ≤ S.card := isWitnessList_card_pos hUniv hundist hWL
-    have hmin_ge : (1 : ℝ) ≤ (((elemWeightSizes Vis G pins x y r).min' h : ℕ) : ℝ) := by
+    have hWL : IsColWitnessList Vis col pins x y r S := (Finset.mem_filter.1 hSf).2
+    have h1 : 1 ≤ S.card := isColWitnessList_card_pos hUniv hundist hWL
+    have hmin_ge : (1 : ℝ) ≤ (((colElemWeightSizes Vis col pins x y r).min' h : ℕ) : ℝ) := by
       exact_mod_cast (hScard ▸ h1)
     exact div_le_one_of_le₀ hmin_ge (by positivity)
   · norm_num
 
-lemma le_elemWeight_of_isWitnessList {V R : Type*} [Fintype V] [DecidableEq V]
+lemma le_colElemWeight_of_isColWitnessList {V R : Type*} [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
-    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
+    {Vis : (V → ℕ) → Finset R → Prop} {col : List V → V → ℕ}
+    (hUniv : ∀ p : List V, Vis (col p) Finset.univ)
     {pins : List V} {x y : V} {r : R} {S : Finset R}
-    (hundist : wlColor G pins x = wlColor G pins y)
-    (hS : IsWitnessList Vis G pins x y r S) :
-    1 / (S.card : ℝ) ≤ elemWeight Vis G pins x y r := by
+    (hundist : col pins x = col pins y)
+    (hS : IsColWitnessList Vis col pins x y r S) :
+    1 / (S.card : ℝ) ≤ colElemWeight Vis col pins x y r := by
   classical
-  have hmem : S.card ∈ elemWeightSizes Vis G pins x y r := by
-    unfold elemWeightSizes
+  have hmem : S.card ∈ colElemWeightSizes Vis col pins x y r := by
+    unfold colElemWeightSizes
     exact Finset.mem_image.2 ⟨S, Finset.mem_filter.2 ⟨Finset.mem_univ S, hS⟩, rfl⟩
-  have hne : (elemWeightSizes Vis G pins x y r).Nonempty := ⟨S.card, hmem⟩
-  unfold elemWeight
+  have hne : (colElemWeightSizes Vis col pins x y r).Nonempty := ⟨S.card, hmem⟩
+  unfold colElemWeight
   simp only [hne, ↓reduceDIte]
-  have hmin_mem := Finset.min'_mem (elemWeightSizes Vis G pins x y r) hne
+  have hmin_mem := Finset.min'_mem (colElemWeightSizes Vis col pins x y r) hne
   have hmin_mem' := hmin_mem
-  unfold elemWeightSizes at hmin_mem'
+  unfold colElemWeightSizes at hmin_mem'
   rcases Finset.mem_image.1 hmin_mem' with ⟨S₀, hS₀f, hS₀c⟩
-  have hmin_pos : (0 : ℝ) < (((elemWeightSizes Vis G pins x y r).min' hne : ℕ) : ℝ) := by
-    have h1 : 1 ≤ S₀.card := isWitnessList_card_pos hUniv hundist (Finset.mem_filter.1 hS₀f).2
-    have h1' : 1 ≤ (elemWeightSizes Vis G pins x y r).min' hne := hS₀c ▸ h1
+  have hmin_pos : (0 : ℝ) < (((colElemWeightSizes Vis col pins x y r).min' hne : ℕ) : ℝ) := by
+    have h1 : 1 ≤ S₀.card := isColWitnessList_card_pos hUniv hundist (Finset.mem_filter.1 hS₀f).2
+    have h1' : 1 ≤ (colElemWeightSizes Vis col pins x y r).min' hne := hS₀c ▸ h1
     exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one h1')
-  have hmin_le : (((elemWeightSizes Vis G pins x y r).min' hne : ℕ) : ℝ) ≤ (S.card : ℝ) := by
+  have hmin_le : (((colElemWeightSizes Vis col pins x y r).min' hne : ℕ) : ℝ) ≤ (S.card : ℝ) := by
     exact_mod_cast (Finset.min'_le _ S.card hmem)
   exact one_div_le_one_div_of_le hmin_pos hmin_le
 
-lemma exists_shortest_witnessList {V R : Type*} [Fintype V] [DecidableEq V]
+lemma exists_shortest_colWitnessList {V R : Type*} [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
-    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
+    {Vis : (V → ℕ) → Finset R → Prop} {col : List V → V → ℕ}
+    (hUniv : ∀ p : List V, Vis (col p) Finset.univ)
     {pins : List V} {x y : V} {r : R}
-    (hundist : wlColor G pins x = wlColor G pins y)
-    (hpos : 0 < elemWeight Vis G pins x y r) :
+    (hundist : col pins x = col pins y)
+    (hpos : 0 < colElemWeight Vis col pins x y r) :
     ∃ S : Finset R,
-      IsWitnessList Vis G pins x y r S ∧
+      IsColWitnessList Vis col pins x y r S ∧
       1 ≤ S.card ∧
-      elemWeight Vis G pins x y r = 1 / (S.card : ℝ) := by
+      colElemWeight Vis col pins x y r = 1 / (S.card : ℝ) := by
   classical
-  have hEq : elemWeight Vis G pins x y r =
-      if h : (elemWeightSizes Vis G pins x y r).Nonempty then
-        1 / (((elemWeightSizes Vis G pins x y r).min' h : ℕ) : ℝ)
+  have hEq : colElemWeight Vis col pins x y r =
+      if h : (colElemWeightSizes Vis col pins x y r).Nonempty then
+        1 / (((colElemWeightSizes Vis col pins x y r).min' h : ℕ) : ℝ)
       else 0 := rfl
-  by_cases hne : (elemWeightSizes Vis G pins x y r).Nonempty
+  by_cases hne : (colElemWeightSizes Vis col pins x y r).Nonempty
   · simp only [hne, ↓reduceDIte] at hEq
-    have hmin_mem : (elemWeightSizes Vis G pins x y r).min' hne ∈
+    have hmin_mem : (colElemWeightSizes Vis col pins x y r).min' hne ∈
         ((Finset.univ : Finset (Finset R)).filter
-          (fun S => IsWitnessList Vis G pins x y r S)).image Finset.card :=
-      Finset.min'_mem (elemWeightSizes Vis G pins x y r) hne
+          (fun S => IsColWitnessList Vis col pins x y r S)).image Finset.card :=
+      Finset.min'_mem (colElemWeightSizes Vis col pins x y r) hne
     rcases Finset.mem_image.1 hmin_mem with ⟨S, hSf, hSc⟩
-    have hWL : IsWitnessList Vis G pins x y r S := (Finset.mem_filter.1 hSf).2
-    refine ⟨S, hWL, isWitnessList_card_pos hUniv hundist hWL, ?_⟩
+    have hWL : IsColWitnessList Vis col pins x y r S := (Finset.mem_filter.1 hSf).2
+    refine ⟨S, hWL, isColWitnessList_card_pos hUniv hundist hWL, ?_⟩
     rw [hEq, ← hSc]
   · simp only [hne, ↓reduceDIte] at hEq
     linarith
 
-lemma elemWeight_mono_append {V R : Type*} [Fintype V] [DecidableEq V]
+lemma colElemWeight_mono_append {V R : Type*} [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
-    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
+    {Vis : (V → ℕ) → Finset R → Prop} {col : List V → V → ℕ}
+    (hRef : ∀ p m : List V, Refines (col (p ++ m)) (col p))
+    (hUniv : ∀ p : List V, Vis (col p) Finset.univ)
     {pins more : List V} {x y : V}
-    (hundist' : wlColor G (pins ++ more) x = wlColor G (pins ++ more) y) (r : R) :
-    elemWeight Vis G pins x y r ≤ elemWeight Vis G (pins ++ more) x y r := by
-  have hundist : wlColor G pins x = wlColor G pins y :=
-    wlColor_append_refines G pins more x y hundist'
-  by_cases hpos : 0 < elemWeight Vis G pins x y r
-  · rcases exists_shortest_witnessList hUniv hundist hpos with ⟨S, hWL, _, hEq⟩
+    (hundist' : col (pins ++ more) x = col (pins ++ more) y) (r : R) :
+    colElemWeight Vis col pins x y r ≤ colElemWeight Vis col (pins ++ more) x y r := by
+  have hundist : col pins x = col pins y := hRef pins more x y hundist'
+  by_cases hpos : 0 < colElemWeight Vis col pins x y r
+  · rcases exists_shortest_colWitnessList hUniv hundist hpos with ⟨S, hWL, _, hEq⟩
     rw [hEq]
-    exact le_elemWeight_of_isWitnessList hUniv hundist' (isWitnessList_append more hWL)
-  · have h0 : elemWeight Vis G pins x y r = 0 :=
-      le_antisymm (not_lt.1 hpos) (elemWeight_nonneg Vis G pins x y r)
+    exact le_colElemWeight_of_isColWitnessList hUniv hundist' (isColWitnessList_append more hWL)
+  · have h0 : colElemWeight Vis col pins x y r = 0 :=
+      le_antisymm (not_lt.1 hpos) (colElemWeight_nonneg Vis col pins x y r)
     rw [h0]
-    exact elemWeight_nonneg Vis G (pins ++ more) x y r
+    exact colElemWeight_nonneg Vis col (pins ++ more) x y r
 
-lemma pairWeight_mono_append {V R : Type*} [Fintype V] [DecidableEq V]
+lemma colPairWeight_mono_append {V R : Type*} [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
     {Vis : (V → ℕ) → Finset R → Prop} (tracked : Finset R)
-    {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
+    {col : List V → V → ℕ}
+    (hRef : ∀ p m : List V, Refines (col (p ++ m)) (col p))
+    (hUniv : ∀ p : List V, Vis (col p) Finset.univ)
     {pins more : List V} {x y : V}
-    (hundist' : wlColor G (pins ++ more) x = wlColor G (pins ++ more) y) :
-    pairWeight Vis tracked G pins x y ≤ pairWeight Vis tracked G (pins ++ more) x y :=
-  Finset.sum_le_sum fun r _ => elemWeight_mono_append hUniv hundist' r
+    (hundist' : col (pins ++ more) x = col (pins ++ more) y) :
+    colPairWeight Vis tracked col pins x y ≤ colPairWeight Vis tracked col (pins ++ more) x y :=
+  Finset.sum_le_sum fun r _ => colElemWeight_mono_append hRef hUniv hundist' r
 
-lemma pairWeight_le_card {V R : Type*} [Fintype V] [DecidableEq V]
+lemma colPairWeight_le_card {V R : Type*} [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
     {Vis : (V → ℕ) → Finset R → Prop} (tracked : Finset R)
-    {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
-    {pins : List V} {x y : V} (hundist : wlColor G pins x = wlColor G pins y) :
-    pairWeight Vis tracked G pins x y ≤ (tracked.card : ℝ) := by
+    {col : List V → V → ℕ}
+    (hUniv : ∀ p : List V, Vis (col p) Finset.univ)
+    {pins : List V} {x y : V} (hundist : col pins x = col pins y) :
+    colPairWeight Vis tracked col pins x y ≤ (tracked.card : ℝ) := by
   calc
-    pairWeight Vis tracked G pins x y = ∑ r ∈ tracked, elemWeight Vis G pins x y r := rfl
+    colPairWeight Vis tracked col pins x y = ∑ r ∈ tracked, colElemWeight Vis col pins x y r := rfl
     _ ≤ ∑ _r ∈ tracked, (1 : ℝ) :=
-      Finset.sum_le_sum fun r _ => elemWeight_le_one hUniv hundist r
+      Finset.sum_le_sum fun r _ => colElemWeight_le_one hUniv hundist r
     _ = (tracked.card : ℝ) := by simp
 
 /-! ## Proof of the Randomized List Progress Lemma -/
 
-private lemma progress_light_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
+private lemma col_progress_light_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
     (μ : FinProb Ω)
     (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (stepPins : Ω → List V) (ρ : Ω → R → ℝ) (Γ : Ω → R → Finset R)
     (D : ℕ) (B η : ℝ)
     (hB : 2 ≤ B) (hη : 0 < η)
-    (hRules : ObeysListRules Vis G stepPins ρ Γ D)
+    (hRules : ObeysColListRules Vis col stepPins ρ Γ D)
     (hWeightLB : ∀ (pins : List V) (x y : V),
-      x ≠ y → wlColor G pins x = wlColor G pins y →
-      1 / B ≤ pairWeight Vis tracked G pins x y)
+      x ≠ y → col pins x = col pins y →
+      1 / B ≤ colPairWeight Vis tracked col pins x y)
     (hPosLabel : ∀ (ω : Ω) (r : R), 0 < ρ ω r → 4 * B ≤ ρ ω r)
     (hExpRho : ∀ r ∈ tracked, 1 ≤ μ.expect (fun ω => ρ ω r))
     (hExpPair : ∀ r ∈ tracked, ∀ r' : R, r' ≠ r →
       μ.expect (fun ω => ρ ω r * ρ ω r') ≤ B)
     (hExpSq : ∀ r ∈ tracked, η * μ.expect (fun ω => (ρ ω r) ^ 2) ≤ B)
-    (pins : List V) (x y : V) (hne : x ≠ y) (hundist : wlColor G pins x = wlColor G pins y) :
-    let W := pairWeight Vis tracked G pins x y
-    let b : R → ℝ := fun u => elemWeight Vis G pins x y u / W
+    (pins : List V) (x y : V) (hne : x ≠ y) (hundist : col pins x = col pins y) :
+    let W := colPairWeight Vis tracked col pins x y
+    let b : R → ℝ := fun u => colElemWeight Vis col pins x y u / W
     let light := tracked.filter (fun u => b u ≤ 4 * B ^ 2 * η)
     (∑ u ∈ light, b u) ≤
-      (8 * B + 20 * B ^ 3) * μ.expect (fun ω => pairRelDrop Vis tracked G pins (stepPins ω) x y) := by
+      (8 * B + 20 * B ^ 3) * μ.expect (fun ω => colPairRelDrop Vis tracked col pins (stepPins ω) x y) := by
   classical
   have hBpos : 0 < B := by linarith
-  let W : ℝ := pairWeight Vis tracked G pins x y
+  let W : ℝ := colPairWeight Vis tracked col pins x y
   have hW_lb : 1 / B ≤ W := hWeightLB pins x y hne hundist
   have hW_pos : 0 < W := lt_of_lt_of_le (by positivity) hW_lb
-  let a : R → ℝ := fun u => elemWeight Vis G pins x y u
+  let a : R → ℝ := fun u => colElemWeight Vis col pins x y u
   let b : R → ℝ := fun u => a u / W
-  have ha_nonneg : ∀ u : R, 0 ≤ a u := fun u => elemWeight_nonneg Vis G pins x y u
+  have ha_nonneg : ∀ u : R, 0 ≤ a u := fun u => colElemWeight_nonneg Vis col pins x y u
   have hb_nonneg : ∀ u : R, 0 ≤ b u := fun u => div_nonneg (ha_nonneg u) (le_of_lt hW_pos)
   have hsum_b : ∑ u ∈ tracked, b u = 1 := by
     dsimp [b]
@@ -466,25 +470,25 @@ private lemma progress_light_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
       _ = 1 := hsum_b
   let S : R → Finset R := fun u =>
     if h : 0 < a u then
-      Classical.choose (exists_shortest_witnessList hRules.vis_univ hundist h)
+      Classical.choose (exists_shortest_colWitnessList hRules.vis_univ hundist h)
     else ∅
   have hS_spec : ∀ u : R, 0 < a u →
-      IsWitnessList Vis G pins x y u (S u) ∧
+      IsColWitnessList Vis col pins x y u (S u) ∧
       1 ≤ (S u).card ∧
       a u = 1 / ((S u).card : ℝ) := by
     intro u hu
     dsimp [S]
     simp only [hu, ↓reduceDIte]
-    exact Classical.choose_spec (exists_shortest_witnessList hRules.vis_univ hundist hu)
-  let δ : Ω → ℝ := fun ω => pairRelDrop Vis tracked G pins (stepPins ω) x y
+    exact Classical.choose_spec (exists_shortest_colWitnessList hRules.vis_univ hundist hu)
+  let δ : Ω → ℝ := fun ω => colPairRelDrop Vis tracked col pins (stepPins ω) x y
   have hδ_nonneg : ∀ ω : Ω, 0 ≤ δ ω := by
     intro ω
-    dsimp [δ, pairRelDrop]
+    dsimp [δ, colPairRelDrop]
     split_ifs with hEq
-    · have hmono := pairWeight_mono_append tracked hRules.vis_univ hEq
-      have hW'_pos : 0 < pairWeight Vis tracked G (pins ++ stepPins ω) x y :=
+    · have hmono := colPairWeight_mono_append tracked hRules.col_append_refines hRules.vis_univ hEq
+      have hW'_pos : 0 < colPairWeight Vis tracked col (pins ++ stepPins ω) x y :=
         lt_of_lt_of_le hW_pos hmono
-      have hdiv : W / pairWeight Vis tracked G (pins ++ stepPins ω) x y ≤ 1 :=
+      have hdiv : W / colPairWeight Vis tracked col (pins ++ stepPins ω) x y ≤ 1 :=
         div_le_one_of_le₀ hmono (le_of_lt hW'_pos)
       linarith
     · norm_num
@@ -681,15 +685,15 @@ private lemma progress_light_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
       have hlhs : Z ω / (4 * B + Z ω) * (Z ω * (4 * B + Z ω)) = (Z ω) ^ 2 := by
         rw [mul_left_comm, div_mul_cancel₀ _ (ne_of_gt hden_pos), sq]
       linarith
-    dsimp [δ, pairRelDrop]
+    dsimp [δ, colPairRelDrop]
     split_ifs with hundist'
-    · let W' : ℝ := pairWeight Vis tracked G (pins ++ stepPins ω) x y
-      have hW'_ge : W ≤ W' := pairWeight_mono_append tracked hRules.vis_univ hundist'
+    · let W' : ℝ := colPairWeight Vis tracked col (pins ++ stepPins ω) x y
+      have hW'_ge : W ≤ W' := colPairWeight_mono_append tracked hRules.col_append_refines hRules.vis_univ hundist'
       have hW'_pos : 0 < W' := lt_of_lt_of_le hW_pos hW'_ge
       have hgain : W * (Z ω / (4 * B)) ≤ W' - W := by
-        let a' : R → ℝ := fun u => elemWeight Vis G (pins ++ stepPins ω) x y u
+        let a' : R → ℝ := fun u => colElemWeight Vis col (pins ++ stepPins ω) x y u
         have ha'_mono : ∀ u : R, a u ≤ a' u :=
-          fun u => elemWeight_mono_append hRules.vis_univ hundist' u
+          fun u => colElemWeight_mono_append hRules.col_append_refines hRules.vis_univ hundist' u
         have hhit_gain : ∀ u ∈ lightPos,
             (if hit u ω then a u * ρ ω u / (4 * B) else 0) ≤ a' u - a u := by
           intro u hu
@@ -700,12 +704,12 @@ private lemma progress_light_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
             have havg_le : avg u ω ≤ 2 * B := hhit.2
             have hρ_4B : 4 * B ≤ ρ ω u := hPosLabel ω u hρp
             let S' : Finset R := (S u).filter (fun r' => ρ ω r' = ρ ω u)
-            have hWL' : IsWitnessList Vis G (pins ++ stepPins ω) x y u S' :=
+            have hWL' : IsColWitnessList Vis col (pins ++ stepPins ω) x y u S' :=
               hRules.restriction ω pins x y u (S u) hne hundist' hWL hρp
             have hS'pos : (0 : ℝ) < (S'.card : ℝ) := by
-              exact_mod_cast (isWitnessList_card_pos hRules.vis_univ hundist' hWL')
+              exact_mod_cast (isColWitnessList_card_pos hRules.vis_univ hundist' hWL')
             have ha'_lb : 1 / (S'.card : ℝ) ≤ a' u :=
-              le_elemWeight_of_isWitnessList hRules.vis_univ hundist' hWL'
+              le_colElemWeight_of_isColWitnessList hRules.vis_univ hundist' hWL'
             have hScard_pos : (0 : ℝ) < ((S u).card : ℝ) := by exact_mod_cast hScard
             have hS'_card_mul : (S'.card : ℝ) * ρ ω u ≤ ((S u).card : ℝ) * (2 * B) := by
               have hsum_eq : (S'.card : ℝ) * ρ ω u = ∑ r' ∈ S', ρ ω r' := by
@@ -805,36 +809,36 @@ private lemma progress_light_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
     change β ≤ (8 * B + 20 * B ^ 3) * μ.expect δ
     nlinarith
 
-private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
+private lemma col_progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
     (μ : FinProb Ω)
     (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (stepPins : Ω → List V) (ρ : Ω → R → ℝ) (Γ : Ω → R → Finset R)
     (D : ℕ) (B η : ℝ)
     (hB : 2 ≤ B) (hη : 0 < η)
-    (hRules : ObeysListRules Vis G stepPins ρ Γ D)
+    (hRules : ObeysColListRules Vis col stepPins ρ Γ D)
     (hWeightLB : ∀ (pins : List V) (x y : V),
-      x ≠ y → wlColor G pins x = wlColor G pins y →
-      1 / B ≤ pairWeight Vis tracked G pins x y)
+      x ≠ y → col pins x = col pins y →
+      1 / B ≤ colPairWeight Vis tracked col pins x y)
     (hExpReach : ∀ r ∈ tracked,
       (D : ℝ) / B ≤ μ.expect (fun ω => (((Γ ω r ∩ tracked).erase r).card : ℝ)))
     (hExpOverlap : ∀ r ∈ tracked, ∀ r' : R, r' ≠ r →
       μ.expect (fun ω => ((Γ ω r ∩ Γ ω r').card : ℝ)) ≤ η * (D : ℝ))
-    (pins : List V) (x y : V) (hne : x ≠ y) (hundist : wlColor G pins x = wlColor G pins y) :
-    let W := pairWeight Vis tracked G pins x y
-    let b : R → ℝ := fun u => elemWeight Vis G pins x y u / W
+    (pins : List V) (x y : V) (hne : x ≠ y) (hundist : col pins x = col pins y) :
+    let W := colPairWeight Vis tracked col pins x y
+    let b : R → ℝ := fun u => colElemWeight Vis col pins x y u / W
     let light := tracked.filter (fun u => b u ≤ 4 * B ^ 2 * η)
-    1 ≤ 4 * B * μ.expect (fun ω => pairRelDrop Vis tracked G pins (stepPins ω) x y) +
+    1 ≤ 4 * B * μ.expect (fun ω => colPairRelDrop Vis tracked col pins (stepPins ω) x y) +
       (1 + 2 * B) * (∑ u ∈ light, b u) := by
   classical
   have hBpos : 0 < B := by linarith
-  let W : ℝ := pairWeight Vis tracked G pins x y
+  let W : ℝ := colPairWeight Vis tracked col pins x y
   have hW_lb : 1 / B ≤ W := hWeightLB pins x y hne hundist
   have hW_pos : 0 < W := lt_of_lt_of_le (by positivity) hW_lb
-  let a : R → ℝ := fun u => elemWeight Vis G pins x y u
+  let a : R → ℝ := fun u => colElemWeight Vis col pins x y u
   let b : R → ℝ := fun u => a u / W
-  have ha_nonneg : ∀ u : R, 0 ≤ a u := fun u => elemWeight_nonneg Vis G pins x y u
+  have ha_nonneg : ∀ u : R, 0 ≤ a u := fun u => colElemWeight_nonneg Vis col pins x y u
   have hb_nonneg : ∀ u : R, 0 ≤ b u := fun u => div_nonneg (ha_nonneg u) (le_of_lt hW_pos)
   have hsum_b : ∑ u ∈ tracked, b u = 1 := by
     dsimp [b]
@@ -859,17 +863,17 @@ private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
     linarith
   let S : R → Finset R := fun u =>
     if h : 0 < a u then
-      Classical.choose (exists_shortest_witnessList hRules.vis_univ hundist h)
+      Classical.choose (exists_shortest_colWitnessList hRules.vis_univ hundist h)
     else ∅
   have hS_spec : ∀ u : R, 0 < a u →
-      IsWitnessList Vis G pins x y u (S u) ∧
+      IsColWitnessList Vis col pins x y u (S u) ∧
       1 ≤ (S u).card ∧
       a u = 1 / ((S u).card : ℝ) := by
     intro u hu
     dsimp [S]
     simp only [hu, ↓reduceDIte]
-    exact Classical.choose_spec (exists_shortest_witnessList hRules.vis_univ hundist hu)
-  let δ : Ω → ℝ := fun ω => pairRelDrop Vis tracked G pins (stepPins ω) x y
+    exact Classical.choose_spec (exists_shortest_colWitnessList hRules.vis_univ hundist hu)
+  let δ : Ω → ℝ := fun ω => colPairRelDrop Vis tracked col pins (stepPins ω) x y
   have hHeavyPos : ∀ u ∈ heavy, 0 < a u := by
     intro u hu
     have hbu : 4 * B ^ 2 * η < b u := (Finset.mem_filter.1 hu).2
@@ -940,8 +944,7 @@ private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
       apply hw_not
       rw [relImage, Finset.mem_biUnion]
       refine ⟨w, Finset.mem_union.2 (Or.inr (Finset.mem_erase.2 ⟨hwu, hwh⟩)), ?_⟩
-      have hu_in_γw : u ∈ Γ ω w := (hRules.gamma_symm ω u w).1 hw_γ
-      exact hRules.gamma_self ω w ⟨u, hu_in_γw⟩
+      exact hRules.gamma_recip_self ω u w hw_γ
     have hnot : ¬ (4 * B ^ 2 * η < b w) := fun hlt =>
       hw_not_heavy (Finset.mem_filter.2 ⟨hw_tr, hlt⟩)
     exact Finset.mem_filter.2 ⟨hw_tr, not_lt.1 hnot⟩
@@ -1039,22 +1042,22 @@ private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
           b u * (((D : ℝ) / (2 * B)) / (D : ℝ)) by ring]
   have hδ_heavy_pt : ∀ ω : Ω, (Y ω - β) / 2 ≤ δ ω := by
     intro ω
-    dsimp [δ, pairRelDrop]
+    dsimp [δ, colPairRelDrop]
     split_ifs with hundist'
     · by_cases hYβ : Y ω ≤ β
-      · have hmono := pairWeight_mono_append tracked hRules.vis_univ hundist'
-        have hW'_pos : 0 < pairWeight Vis tracked G (pins ++ stepPins ω) x y :=
+      · have hmono := colPairWeight_mono_append tracked hRules.col_append_refines hRules.vis_univ hundist'
+        have hW'_pos : 0 < colPairWeight Vis tracked col (pins ++ stepPins ω) x y :=
           lt_of_lt_of_le hW_pos hmono
-        have hdiv : W / pairWeight Vis tracked G (pins ++ stepPins ω) x y ≤ 1 :=
+        have hdiv : W / colPairWeight Vis tracked col (pins ++ stepPins ω) x y ≤ 1 :=
           div_le_one_of_le₀ hmono (le_of_lt hW'_pos)
         linarith
       · have hYgt : β < Y ω := lt_of_not_ge hYβ
-        let W' : ℝ := pairWeight Vis tracked G (pins ++ stepPins ω) x y
-        let a' : R → ℝ := fun w => elemWeight Vis G (pins ++ stepPins ω) x y w
+        let W' : ℝ := colPairWeight Vis tracked col (pins ++ stepPins ω) x y
+        let a' : R → ℝ := fun w => colElemWeight Vis col (pins ++ stepPins ω) x y w
         have ha'_nonneg : ∀ w : R, 0 ≤ a' w :=
-          fun w => elemWeight_nonneg Vis G (pins ++ stepPins ω) x y w
+          fun w => colElemWeight_nonneg Vis col (pins ++ stepPins ω) x y w
         have ha'_mono : ∀ w : R, a w ≤ a' w :=
-          fun w => elemWeight_mono_append hRules.vis_univ hundist' w
+          fun w => colElemWeight_mono_append hRules.col_append_refines hRules.vis_univ hundist' w
         have hHeavyKeep : (1 - β) * W ≤ ∑ u ∈ heavy, a' u := by
           calc
             (1 - β) * W = ∑ u ∈ heavy, b u * W := by rw [← Finset.sum_mul, hsum_heavy]
@@ -1076,11 +1079,11 @@ private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
               hw_not (Finset.mem_biUnion.2 <| by
                 rcases Finset.mem_biUnion.1 hmem with ⟨v, hv, hwv⟩
                 exact ⟨v, Finset.mem_union.2 (Or.inl hv), hwv⟩)
-            have hWL' : IsWitnessList Vis G (pins ++ stepPins ω) x y w (relImage (Γ ω) (S u)) :=
+            have hWL' : IsColWitnessList Vis col (pins ++ stepPins ω) x y w (relImage (Γ ω) (S u)) :=
               hRules.transfer ω pins x y u w (S u) hne hundist' hWL
                 (Finset.mem_sdiff.2 ⟨hw_γu, hw_not_Su⟩)
             have hT'pos : (0 : ℝ) < ((relImage (Γ ω) (S u)).card : ℝ) := by
-              exact_mod_cast (isWitnessList_card_pos hRules.vis_univ hundist' hWL')
+              exact_mod_cast (isColWitnessList_card_pos hRules.vis_univ hundist' hWL')
             have hT'ub : ((relImage (Γ ω) (S u)).card : ℝ) ≤ (D : ℝ) * ((S u).card : ℝ) := by
               have hnat : (relImage (Γ ω) (S u)).card ≤ D * (S u).card := by
                 calc
@@ -1090,7 +1093,7 @@ private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
                     Finset.sum_le_sum fun v _ => hRules.gamma_card_le ω v
                   _ = D * (S u).card := by simp [Nat.mul_comm]
               exact_mod_cast hnat
-            have ha'w := le_elemWeight_of_isWitnessList hRules.vis_univ hundist' hWL'
+            have ha'w := le_colElemWeight_of_isColWitnessList hRules.vis_univ hundist' hWL'
             have h1 : a u / (D : ℝ) ≤ 1 / ((relImage (Γ ω) (S u)).card : ℝ) := by
               rw [haEq, div_div]
               refine one_div_le_one_div_of_le hT'pos ?_
@@ -1115,7 +1118,7 @@ private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
             _ ≤ ∑ w ∈ light, a' w :=
               Finset.sum_le_sum_of_subset_of_nonneg hsub_union (fun w _ _ => ha'_nonneg w)
         have hW'_split : W' = (∑ w ∈ light, a' w) + (∑ u ∈ heavy, a' u) := by
-          dsimp [W', pairWeight]
+          dsimp [W', colPairWeight]
           rw [← hunion_lh, Finset.sum_union hdisj_lh]
         have hW'_lb : (1 - β + Y ω) * W ≤ W' := by linarith
         have h1pos : 1 < 1 - β + Y ω := by linarith
@@ -1149,18 +1152,18 @@ private lemma progress_heavy_bound {Ω V R : Type*} [Fintype Ω] [Fintype V] [De
   linarith
 
 /-- Abstract randomized list-progress lemma over arbitrary finite witness carriers `R`. -/
-theorem progress_lemma {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
+theorem col_progress_lemma {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
     [Fintype R] [DecidableEq R]
     (μ : FinProb Ω)
     (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (stepPins : Ω → List V) (ρ : Ω → R → ℝ) (Γ : Ω → R → Finset R)
     (D : ℕ) (B η : ℝ)
     (hB : 2 ≤ B) (hη : 0 < η)
-    (hRules : ObeysListRules Vis G stepPins ρ Γ D)
+    (hRules : ObeysColListRules Vis col stepPins ρ Γ D)
     (hWeightLB : ∀ (pins : List V) (x y : V),
-      x ≠ y → wlColor G pins x = wlColor G pins y →
-      1 / B ≤ pairWeight Vis tracked G pins x y)
+      x ≠ y → col pins x = col pins y →
+      1 / B ≤ colPairWeight Vis tracked col pins x y)
     (hPosLabel : ∀ (ω : Ω) (r : R), 0 < ρ ω r → 4 * B ≤ ρ ω r)
     (hExpRho : ∀ r ∈ tracked, 1 ≤ μ.expect (fun ω => ρ ω r))
     (hExpPair : ∀ r ∈ tracked, ∀ r' : R, r' ≠ r →
@@ -1170,26 +1173,26 @@ theorem progress_lemma {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
       (D : ℝ) / B ≤ μ.expect (fun ω => (((Γ ω r ∩ tracked).erase r).card : ℝ)))
     (hExpOverlap : ∀ r ∈ tracked, ∀ r' : R, r' ≠ r →
       μ.expect (fun ω => ((Γ ω r ∩ Γ ω r').card : ℝ)) ≤ η * (D : ℝ))
-    (pins : List V) (x y : V) (hne : x ≠ y) (hundist : wlColor G pins x = wlColor G pins y) :
-    1 / (64 * B ^ 4) ≤ μ.expect (fun ω => pairRelDrop Vis tracked G pins (stepPins ω) x y) := by
+    (pins : List V) (x y : V) (hne : x ≠ y) (hundist : col pins x = col pins y) :
+    1 / (64 * B ^ 4) ≤ μ.expect (fun ω => colPairRelDrop Vis tracked col pins (stepPins ω) x y) := by
   classical
   have hBpos : 0 < B := by linarith
-  have hW_pos : 0 < pairWeight Vis tracked G pins x y :=
+  have hW_pos : 0 < colPairWeight Vis tracked col pins x y :=
     lt_of_lt_of_le (by positivity) (hWeightLB pins x y hne hundist)
-  let δ : Ω → ℝ := fun ω => pairRelDrop Vis tracked G pins (stepPins ω) x y
+  let δ : Ω → ℝ := fun ω => colPairRelDrop Vis tracked col pins (stepPins ω) x y
   have hδ_nonneg : ∀ ω : Ω, 0 ≤ δ ω := by
     intro ω
-    dsimp [δ, pairRelDrop]
+    dsimp [δ, colPairRelDrop]
     split_ifs with hEq
-    · have hmono := pairWeight_mono_append tracked hRules.vis_univ hEq
-      have hW'_pos : 0 < pairWeight Vis tracked G (pins ++ stepPins ω) x y :=
+    · have hmono := colPairWeight_mono_append tracked hRules.col_append_refines hRules.vis_univ hEq
+      have hW'_pos : 0 < colPairWeight Vis tracked col (pins ++ stepPins ω) x y :=
         lt_of_lt_of_le hW_pos hmono
       have hdiv := div_le_one_of_le₀ hmono (le_of_lt hW'_pos)
       linarith
     · norm_num
-  have hLight := progress_light_bound μ Vis tracked G stepPins ρ Γ D B η hB hη hRules
+  have hLight := col_progress_light_bound μ Vis tracked col stepPins ρ Γ D B η hB hη hRules
     hWeightLB hPosLabel hExpRho hExpPair hExpSq pins x y hne hundist
-  have hHeavy := progress_heavy_bound μ Vis tracked G stepPins ρ Γ D B η hB hη hRules
+  have hHeavy := col_progress_heavy_bound μ Vis tracked col stepPins ρ Γ D B η hB hη hRules
     hWeightLB hExpReach hExpOverlap pins x y hne hundist
   dsimp only at hLight hHeavy
   have hPoly : 1 ≤ (4 * B + (1 + 2 * B) * (8 * B + 20 * B ^ 3)) * μ.expect δ := by
@@ -1209,23 +1212,23 @@ theorem progress_lemma {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
 
 /-! ## Potential-Decay Iteration Theorem -/
 
-/-- Potential-decay iteration theorem: bounded-length random steps satisfying `progress_lemma`
-produce a discrete naive-refinement coloring using at most
+/-- Potential-decay iteration theorem: bounded-length random steps satisfying `col_progress_lemma`
+produce a discrete coloring `col pins` using at most
 `k * (Nat.floor (64 * B^4 * Real.log (2 * B * |tracked| * |V|^2)) + 1)` individualized vertices. -/
-theorem exists_discrete_pins_of_progress {Ω V R : Type*}
+theorem exists_discrete_pins_of_col_progress {Ω V R : Type*}
     [Fintype Ω] [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
     (μ : FinProb Ω)
     (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (col : List V → V → ℕ)
     (stepPins : Ω → List V) (ρ : Ω → R → ℝ) (Γ : Ω → R → Finset R)
     (D k : ℕ) (B η : ℝ)
     (hCardV : 2 ≤ Fintype.card V) (hTrackedPos : tracked.Nonempty)
     (hB : 2 ≤ B) (hη : 0 < η)
     (hLen : ∀ ω : Ω, (stepPins ω).length ≤ k)
-    (hRules : ObeysListRules Vis G stepPins ρ Γ D)
+    (hRules : ObeysColListRules Vis col stepPins ρ Γ D)
     (hWeightLB : ∀ (pins : List V) (x y : V),
-      x ≠ y → wlColor G pins x = wlColor G pins y →
-      1 / B ≤ pairWeight Vis tracked G pins x y)
+      x ≠ y → col pins x = col pins y →
+      1 / B ≤ colPairWeight Vis tracked col pins x y)
     (hPosLabel : ∀ (ω : Ω) (r : R), 0 < ρ ω r → 4 * B ≤ ρ ω r)
     (hExpRho : ∀ r ∈ tracked, 1 ≤ μ.expect (fun ω => ρ ω r))
     (hExpPair : ∀ r ∈ tracked, ∀ r' : R, r' ≠ r →
@@ -1239,13 +1242,13 @@ theorem exists_discrete_pins_of_progress {Ω V R : Type*}
       pins.length ≤
         k * (Nat.floor (64 * B ^ 4 *
           Real.log (2 * B * (tracked.card : ℝ) * ((Fintype.card V : ℝ) ^ 2))) + 1) ∧
-      IsDiscrete (wlColor G pins) := by
+      IsDiscrete (col pins) := by
   classical
   have hBpos : 0 < B := by linarith
   have hB2 : 4 ≤ B ^ 2 := by nlinarith [hB]
   have h64B4_ge1 : (1 : ℝ) ≤ 64 * B ^ 4 := by nlinarith [hB2]
   have h64B4_pos : (0 : ℝ) < 64 * B ^ 4 := lt_of_lt_of_le zero_lt_one h64B4_ge1
-  let Φ : List V → ℝ := potential Vis tracked G
+  let Φ : List V → ℝ := colPotential Vis tracked col
   let cDrop : ℝ := 1 - 1 / (64 * B ^ 4)
   have hcDrop_nonneg : 0 ≤ cDrop := by
     dsimp [cDrop]
@@ -1254,41 +1257,41 @@ theorem exists_discrete_pins_of_progress {Ω V R : Type*}
   have hStep : ∀ pins : List V, ∃ ω : Ω, Φ (pins ++ stepPins ω) ≤ cDrop * Φ pins := by
     intro pins
     let U := (Finset.univ ×ˢ Finset.univ).filter
-      (fun p : V × V => p.1 ≠ p.2 ∧ wlColor G pins p.1 = wlColor G pins p.2)
+      (fun p : V × V => p.1 ≠ p.2 ∧ col pins p.1 = col pins p.2)
     have hPotEq : ∀ ω : Ω,
         Φ (pins ++ stepPins ω) =
-          ∑ p ∈ U, (1 / pairWeight Vis tracked G pins p.1 p.2) *
-            (1 - pairRelDrop Vis tracked G pins (stepPins ω) p.1 p.2) := by
+          ∑ p ∈ U, (1 / colPairWeight Vis tracked col pins p.1 p.2) *
+            (1 - colPairRelDrop Vis tracked col pins (stepPins ω) p.1 p.2) := by
       intro ω
       let U' := (Finset.univ ×ˢ Finset.univ).filter
         (fun p : V × V => p.1 ≠ p.2 ∧
-          wlColor G (pins ++ stepPins ω) p.1 = wlColor G (pins ++ stepPins ω) p.2)
+          col (pins ++ stepPins ω) p.1 = col (pins ++ stepPins ω) p.2)
       have hsub : U' ⊆ U := by
         intro p hp
         rcases Finset.mem_filter.1 hp with ⟨hmem, hne, hEq'⟩
-        exact Finset.mem_filter.2 ⟨hmem, hne, wlColor_append_refines G pins (stepPins ω) p.1 p.2 hEq'⟩
-      dsimp [Φ, potential]
-      change ∑ p ∈ U', 1 / pairWeight Vis tracked G (pins ++ stepPins ω) p.1 p.2 = _
+        exact Finset.mem_filter.2 ⟨hmem, hne, hRules.col_append_refines pins (stepPins ω) p.1 p.2 hEq'⟩
+      dsimp [Φ, colPotential]
+      change ∑ p ∈ U', 1 / colPairWeight Vis tracked col (pins ++ stepPins ω) p.1 p.2 = _
       rw [← Finset.sum_subset hsub]
       · refine Finset.sum_congr rfl fun p hp => ?_
         rcases Finset.mem_filter.1 hp with ⟨_, hne, hEq'⟩
-        have hEq : wlColor G pins p.1 = wlColor G pins p.2 :=
-          wlColor_append_refines G pins (stepPins ω) p.1 p.2 hEq'
-        have hWpos : 0 < pairWeight Vis tracked G pins p.1 p.2 :=
+        have hEq : col pins p.1 = col pins p.2 :=
+          hRules.col_append_refines pins (stepPins ω) p.1 p.2 hEq'
+        have hWpos : 0 < colPairWeight Vis tracked col pins p.1 p.2 :=
           lt_of_lt_of_le (by positivity) (hWeightLB pins p.1 p.2 hne hEq)
-        dsimp [pairRelDrop]
+        dsimp [colPairRelDrop]
         simp only [hEq', ↓reduceIte]
-        have hW'pos : 0 < pairWeight Vis tracked G (pins ++ stepPins ω) p.1 p.2 :=
-          lt_of_lt_of_le hWpos (pairWeight_mono_append tracked hRules.vis_univ hEq')
+        have hW'pos : 0 < colPairWeight Vis tracked col (pins ++ stepPins ω) p.1 p.2 :=
+          lt_of_lt_of_le hWpos (colPairWeight_mono_append tracked hRules.col_append_refines hRules.vis_univ hEq')
         field_simp [ne_of_gt hWpos, ne_of_gt hW'pos]
         ring
       · intro p hpU hpNotU'
-        have hNotEq' : ¬ (wlColor G (pins ++ stepPins ω) p.1 =
-            wlColor G (pins ++ stepPins ω) p.2) := by
+        have hNotEq' : ¬ (col (pins ++ stepPins ω) p.1 =
+            col (pins ++ stepPins ω) p.2) := by
           intro hEq'
           apply hpNotU'
           exact Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hpU).1, (Finset.mem_filter.1 hpU).2.1, hEq'⟩
-        dsimp [pairRelDrop]
+        dsimp [colPairRelDrop]
         simp only [hNotEq', ↓reduceIte]
         ring
     have hExpPot : μ.expect (fun ω => Φ (pins ++ stepPins ω)) ≤ cDrop * Φ pins := by
@@ -1296,18 +1299,18 @@ theorem exists_discrete_pins_of_progress {Ω V R : Type*}
       rw [μ.expect_sum]
       calc
         ∑ p ∈ U, μ.expect (fun ω =>
-            (1 / pairWeight Vis tracked G pins p.1 p.2) *
-              (1 - pairRelDrop Vis tracked G pins (stepPins ω) p.1 p.2))
-            = ∑ p ∈ U, (1 / pairWeight Vis tracked G pins p.1 p.2) *
-                (1 - μ.expect (fun ω => pairRelDrop Vis tracked G pins (stepPins ω) p.1 p.2)) := by
+            (1 / colPairWeight Vis tracked col pins p.1 p.2) *
+              (1 - colPairRelDrop Vis tracked col pins (stepPins ω) p.1 p.2))
+            = ∑ p ∈ U, (1 / colPairWeight Vis tracked col pins p.1 p.2) *
+                (1 - μ.expect (fun ω => colPairRelDrop Vis tracked col pins (stepPins ω) p.1 p.2)) := by
               refine Finset.sum_congr rfl fun p _ => ?_
               rw [μ.expect_const_mul, μ.expect_sub, μ.expect_const]
-        _ ≤ ∑ p ∈ U, (1 / pairWeight Vis tracked G pins p.1 p.2) * cDrop := by
+        _ ≤ ∑ p ∈ U, (1 / colPairWeight Vis tracked col pins p.1 p.2) * cDrop := by
           refine Finset.sum_le_sum fun p hp => ?_
           rcases Finset.mem_filter.1 hp with ⟨_, hne, hEq⟩
-          have hWpos : 0 < pairWeight Vis tracked G pins p.1 p.2 :=
+          have hWpos : 0 < colPairWeight Vis tracked col pins p.1 p.2 :=
             lt_of_lt_of_le (by positivity) (hWeightLB pins p.1 p.2 hne hEq)
-          have hProg := progress_lemma μ Vis tracked G stepPins ρ Γ D B η hB hη hRules
+          have hProg := col_progress_lemma μ Vis tracked col stepPins ρ Γ D B η hB hη hRules
             hWeightLB hPosLabel hExpRho hExpPair hExpSq hExpReach hExpOverlap pins p.1 p.2 hne hEq
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           dsimp [cDrop]
@@ -1339,15 +1342,15 @@ theorem exists_discrete_pins_of_progress {Ω V R : Type*}
   rcases hIter T with ⟨pins, hlen, hpot⟩
   refine ⟨pins, hlen, ?_⟩
   have hΦ0 : Φ [] ≤ B * ((Fintype.card V : ℝ) ^ 2) := by
-    dsimp [Φ, potential]
+    dsimp [Φ, colPotential]
     let U0 := (Finset.univ ×ˢ Finset.univ).filter
-      (fun p : V × V => p.1 ≠ p.2 ∧ wlColor G [] p.1 = wlColor G [] p.2)
+      (fun p : V × V => p.1 ≠ p.2 ∧ col [] p.1 = col [] p.2)
     calc
-      ∑ p ∈ U0, 1 / pairWeight Vis tracked G [] p.1 p.2 ≤ ∑ _p ∈ U0, B := by
+      ∑ p ∈ U0, 1 / colPairWeight Vis tracked col [] p.1 p.2 ≤ ∑ _p ∈ U0, B := by
         refine Finset.sum_le_sum fun p hp => ?_
         rcases Finset.mem_filter.1 hp with ⟨_, hne, hEq⟩
         have hWlb := hWeightLB [] p.1 p.2 hne hEq
-        have hWpos : 0 < pairWeight Vis tracked G [] p.1 p.2 :=
+        have hWpos : 0 < colPairWeight Vis tracked col [] p.1 p.2 :=
           lt_of_lt_of_le (by positivity) hWlb
         rw [div_le_iff₀ hWpos]
         have := (div_le_iff₀ hBpos).1 hWlb
@@ -1412,24 +1415,136 @@ theorem exists_discrete_pins_of_progress {Ω V R : Type*}
   intro u v huv
   by_contra hne_uv
   let Uf := (Finset.univ ×ˢ Finset.univ).filter
-    (fun p : V × V => p.1 ≠ p.2 ∧ wlColor G pins p.1 = wlColor G pins p.2)
+    (fun p : V × V => p.1 ≠ p.2 ∧ col pins p.1 = col pins p.2)
   have hmemUf : (u, v) ∈ Uf :=
     Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨Finset.mem_univ u, Finset.mem_univ v⟩, hne_uv, huv⟩
-  have hterm_ge : 1 / (tracked.card : ℝ) ≤ 1 / pairWeight Vis tracked G pins u v := by
-    have hWpos : 0 < pairWeight Vis tracked G pins u v :=
+  have hterm_ge : 1 / (tracked.card : ℝ) ≤ 1 / colPairWeight Vis tracked col pins u v := by
+    have hWpos : 0 < colPairWeight Vis tracked col pins u v :=
       lt_of_lt_of_le (by positivity) (hWeightLB pins u v hne_uv huv)
-    have hWub := pairWeight_le_card tracked hRules.vis_univ huv
+    have hWub := colPairWeight_le_card tracked hRules.vis_univ huv
     exact one_div_le_one_div_of_le hWpos hWub
-  have hΦ_ge : 1 / pairWeight Vis tracked G pins u v ≤ Φ pins := by
-    let fPot : V × V → ℝ := fun p => 1 / pairWeight Vis tracked G pins p.1 p.2
+  have hΦ_ge : 1 / colPairWeight Vis tracked col pins u v ≤ Φ pins := by
+    let fPot : V × V → ℝ := fun p => 1 / colPairWeight Vis tracked col pins p.1 p.2
     have hsingle : fPot (u, v) ≤ ∑ p ∈ Uf, fPot p := by
       refine Finset.single_le_sum (f := fPot) (fun p hp => ?_) hmemUf
       rcases Finset.mem_filter.1 hp with ⟨_, hne_p, hEq_p⟩
-      have hWpos : 0 < pairWeight Vis tracked G pins p.1 p.2 :=
+      have hWpos : 0 < colPairWeight Vis tracked col pins p.1 p.2 :=
         lt_of_lt_of_le (by positivity) (hWeightLB pins p.1 p.2 hne_p hEq_p)
       dsimp [fPot]
       positivity
     exact hsingle
   linarith
+
+/-! ## Specialization to Undirected Simple Graphs (`wlColor G`) -/
+
+/-- Witness list with respect to `wlColor G` on an undirected graph `G`. -/
+abbrev IsWitnessList {V R : Type*} [DecidableEq R]
+    (Vis : (V → ℕ) → Finset R → Prop)
+    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (pins : List V) (x y : V) (r : R) (S : Finset R) : Prop :=
+  IsColWitnessList Vis (wlColor G) pins x y r S
+
+/-- Shortest reciprocal witness-list weight for `r : R` under `wlColor G`. -/
+noncomputable abbrev elemWeight {V R : Type*} [Fintype R] [DecidableEq R]
+    (Vis : (V → ℕ) → Finset R → Prop)
+    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (pins : List V) (x y : V) (r : R) : ℝ :=
+  colElemWeight Vis (wlColor G) pins x y r
+
+/-- Total witness-list weight over `tracked` under `wlColor G`. -/
+noncomputable abbrev pairWeight {V R : Type*} [Fintype R] [DecidableEq R]
+    (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
+    (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+    (pins : List V) (x y : V) : ℝ :=
+  colPairWeight Vis tracked (wlColor G) pins x y
+
+lemma elemWeight_nonneg {V R : Type*} [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
+    (Vis : (V → ℕ) → Finset R → Prop) (G : SimpleGraph V) [DecidableRel G.Adj]
+    (pins : List V) (x y : V) (r : R) :
+    0 ≤ elemWeight Vis G pins x y r :=
+  colElemWeight_nonneg Vis (wlColor G) pins x y r
+
+lemma le_elemWeight_of_isWitnessList {V R : Type*} [Fintype V] [DecidableEq V]
+    [Fintype R] [DecidableEq R]
+    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hUniv : ∀ p : List V, Vis (wlColor G p) Finset.univ)
+    {pins : List V} {x y : V} {r : R} {S : Finset R}
+    (hundist : wlColor G pins x = wlColor G pins y)
+    (hS : IsWitnessList Vis G pins x y r S) :
+    1 / (S.card : ℝ) ≤ elemWeight Vis G pins x y r :=
+  le_colElemWeight_of_isColWitnessList hUniv hundist hS
+
+/-- Symmetric graph specialization of `ObeysColListRules` for `wlColor G`. -/
+structure ObeysListRules {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
+    [Fintype R] [DecidableEq R]
+    (Vis : (V → ℕ) → Finset R → Prop)
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (stepPins : Ω → List V) (ρ : Ω → R → ℝ) (Γ : Ω → R → Finset R) (D : ℕ) : Prop where
+  D_pos : 1 ≤ D
+  vis_univ : ∀ pins : List V, Vis (wlColor G pins) Finset.univ
+  rho_nonneg : ∀ (ω : Ω) (r : R), 0 ≤ ρ ω r
+  gamma_symm : ∀ (ω : Ω) (r₁ r₂ : R), r₂ ∈ Γ ω r₁ ↔ r₁ ∈ Γ ω r₂
+  gamma_self : ∀ (ω : Ω) (r : R), (Γ ω r).Nonempty → r ∈ Γ ω r
+  gamma_card_le : ∀ (ω : Ω) (r : R), (Γ ω r).card ≤ D
+  restriction : ∀ (ω : Ω) (pins : List V) (x y : V) (r : R) (S : Finset R),
+    x ≠ y →
+    wlColor G (pins ++ stepPins ω) x = wlColor G (pins ++ stepPins ω) y →
+    IsWitnessList Vis G pins x y r S →
+    0 < ρ ω r →
+    IsWitnessList Vis G (pins ++ stepPins ω) x y r (S.filter (fun r' => ρ ω r' = ρ ω r))
+  transfer : ∀ (ω : Ω) (pins : List V) (x y : V) (r w : R) (S : Finset R),
+    x ≠ y →
+    wlColor G (pins ++ stepPins ω) x = wlColor G (pins ++ stepPins ω) y →
+    IsWitnessList Vis G pins x y r S →
+    w ∈ Γ ω r \ relImage (Γ ω) S →
+    IsWitnessList Vis G (pins ++ stepPins ω) x y w (relImage (Γ ω) S)
+
+lemma ObeysListRules.toObeysColListRules {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableEq V]
+    [Fintype R] [DecidableEq R]
+    {Vis : (V → ℕ) → Finset R → Prop} {G : SimpleGraph V} [DecidableRel G.Adj]
+    {stepPins : Ω → List V} {ρ : Ω → R → ℝ} {Γ : Ω → R → Finset R} {D : ℕ}
+    (h : ObeysListRules Vis G stepPins ρ Γ D) :
+    ObeysColListRules Vis (wlColor G) stepPins ρ Γ D where
+  D_pos := h.D_pos
+  col_append_refines := wlColor_append_refines G
+  vis_univ := h.vis_univ
+  rho_nonneg := h.rho_nonneg
+  gamma_recip_self := fun ω u w hw => h.gamma_self ω w ⟨u, (h.gamma_symm ω u w).1 hw⟩
+  gamma_card_le := h.gamma_card_le
+  restriction := h.restriction
+  transfer := h.transfer
+
+/-- Potential-decay iteration theorem for `wlColor G`. -/
+theorem exists_discrete_pins_of_progress {Ω V R : Type*}
+    [Fintype Ω] [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
+    (μ : FinProb Ω)
+    (Vis : (V → ℕ) → Finset R → Prop) (tracked : Finset R)
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (stepPins : Ω → List V) (ρ : Ω → R → ℝ) (Γ : Ω → R → Finset R)
+    (D k : ℕ) (B η : ℝ)
+    (hCardV : 2 ≤ Fintype.card V) (hTrackedPos : tracked.Nonempty)
+    (hB : 2 ≤ B) (hη : 0 < η)
+    (hLen : ∀ ω : Ω, (stepPins ω).length ≤ k)
+    (hRules : ObeysListRules Vis G stepPins ρ Γ D)
+    (hWeightLB : ∀ (pins : List V) (x y : V),
+      x ≠ y → wlColor G pins x = wlColor G pins y →
+      1 / B ≤ pairWeight Vis tracked G pins x y)
+    (hPosLabel : ∀ (ω : Ω) (r : R), 0 < ρ ω r → 4 * B ≤ ρ ω r)
+    (hExpRho : ∀ r ∈ tracked, 1 ≤ μ.expect (fun ω => ρ ω r))
+    (hExpPair : ∀ r ∈ tracked, ∀ r' : R, r' ≠ r →
+      μ.expect (fun ω => ρ ω r * ρ ω r') ≤ B)
+    (hExpSq : ∀ r ∈ tracked, η * μ.expect (fun ω => (ρ ω r) ^ 2) ≤ B)
+    (hExpReach : ∀ r ∈ tracked,
+      (D : ℝ) / B ≤ μ.expect (fun ω => (((Γ ω r ∩ tracked).erase r).card : ℝ)))
+    (hExpOverlap : ∀ r ∈ tracked, ∀ r' : R, r' ≠ r →
+      μ.expect (fun ω => ((Γ ω r ∩ Γ ω r').card : ℝ)) ≤ η * (D : ℝ)) :
+    ∃ pins : List V,
+      pins.length ≤
+        k * (Nat.floor (64 * B ^ 4 *
+          Real.log (2 * B * (tracked.card : ℝ) * ((Fintype.card V : ℝ) ^ 2))) + 1) ∧
+      IsDiscrete (wlColor G pins) :=
+  exists_discrete_pins_of_col_progress μ Vis tracked (wlColor G) stepPins ρ Γ D k B η
+    hCardV hTrackedPos hB hη hLen hRules.toObeysColListRules hWeightLB hPosLabel hExpRho
+    hExpPair hExpSq hExpReach hExpOverlap
 
 end TruthMines.CliqueGeometrySplitting
