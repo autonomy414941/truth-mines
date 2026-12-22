@@ -142,7 +142,8 @@ theorem shiftedEuclideanWaveCauchy_holds : shiftedEuclideanWaveCauchy E := by
       inner ℝ (realize (deriv G.mass r) w) w)/2-
         inner ℝ (cross e (fun i => deriv (fun y => M.sigma y i) r) u) w=_
     rw [realize_pair (deriv G.mass r) w w,realize_pair (deriv G.stiffness r) u u]
-    simp only [G,massRate_pair,stiffnessRate_pair,workRate,cross_pairing,physicalPower,L2.inner_def]
+    rw [cross_pairing e (fun i => deriv (fun y => M.sigma y i) r) u w]
+    simp only [G,massRate_pair,stiffnessRate_pair,workRate,physicalPower,L2.inner_def]
   refine ⟨S,?_⟩
   intro u₀ w₀ f
   obtain ⟨us,ws,cls,vel,work⟩ := h u₀ w₀ f
