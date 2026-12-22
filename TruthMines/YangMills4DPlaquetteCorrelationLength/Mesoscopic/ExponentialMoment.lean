@@ -31,9 +31,11 @@ private def ball (N : ℕ) (r : ℝ) : Set (SUN N) :=
 private theorem measurable_ball (N : ℕ) (r : ℝ) : MeasurableSet (ball N r) := by
   have hc : Continuous fun U : SUN N => hsNormSq (U.val - 1) := by
     unfold hsNormSq
-    exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
-      (((continuous_apply j).comp ((continuous_apply i).comp
-        (continuous_subtype_val.sub continuous_const))).norm.pow _)
+    simp only [Matrix.sub_apply]
+    refine continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => ?_
+    have he : Continuous (fun U : SUN N => U.val i j) :=
+      (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)
+    exact (he.sub continuous_const).norm.pow _
   exact measurableSet_le hc.measurable measurable_const
 
 private theorem action_control (hN : 2 ≤ N) {β : ℝ} (hβ : 1 ≤ β)
@@ -52,7 +54,7 @@ private theorem action_control (hN : 2 ≤ N) {β : ℝ} (hβ : 1 ≤ β)
     rw [unitary_hsNormSq_sub_one_eq_two_mul_defect
       (Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U p).property).1] at ha
     have hb : 1 - (plaquetteHolonomy U p).val.trace.re / N ≤ 8 * β⁻¹ ^ 2 := by
-      rw [sub_div' _ _ _ (by linarith : (N : ℝ) ≠ 0), div_le_iff₀ (by linarith : (0 : ℝ) < N)]
+      rw [sub_div' (by linarith : (N : ℝ) ≠ 0), div_le_iff₀ (by linarith : (0 : ℝ) < N)]
       nlinarith [mul_le_mul_of_nonneg_right hN' (sq_nonneg (β⁻¹))]
     refine (mul_le_mul_of_nonneg_left hb hβ'.le).trans ?_
     rw [show β * (8 * β⁻¹ ^ 2) = 8 * β⁻¹ by field_simp]
@@ -105,6 +107,7 @@ private theorem inverse_partition (hN : 2 ≤ N) {β c : ℝ} (hβ : 1 ≤ β) (
   rw [Real.exp_neg, mul_inv, inv_inv, mul_comm (128 : ℝ), Real.exp_nat_mul,
     ← inv_pow, mul_inv, ← inv_pow, inv_inv, Nat.mul_comm V, pow_mul, mul_pow, mul_pow,
     Nat.mul_comm 4 (N ^ 2 - 1), pow_mul, ← mul_pow, ← mul_pow]
+  ring
 
 /-- Uniformly over all sufficiently large all-even tori and all plaquettes,
 the exponential moment of the scaled energy grows at most polynomially in β. -/
