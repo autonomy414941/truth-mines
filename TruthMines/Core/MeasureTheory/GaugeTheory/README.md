@@ -358,6 +358,23 @@ It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderS
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
 
+## Dobrushin uniqueness and finite-range observables
+
+[`DobrushinComparison.lean`](DobrushinComparison.lean) proves Dobrushin's
+comparison theorem for single-site specifications on a countable product of
+compact metrizable spaces, with finitely many neighbours per site. If a change
+of one neighbour moves the log-density by at most `2 b` and there are `k`
+neighbours with multiplicity, then `k tanh b < 1` gives uniqueness of the Gibbs
+law and decay of covariances at the rate `k tanh b` per step
+(Dobrushin, *Theory Probab. Appl.* 15 (1970) 458–486; Georgii, *Gibbs Measures
+and Phase Transitions*, Theorems 8.7 and 8.20). No gauge structure is used.
+
+[`LocalObservables.lean`](LocalObservables.lean) proves that continuous
+gauge-invariant observables of finitely many links are uniformly dense among
+those of a bounded time window, for any compact metrizable gauge group. The
+[strong-coupling Wilson gap](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
+combines the two.
+
 ## Ranked-forest gauge fixing and periodic one-axis coarsening
 
 [`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) reduces Banach-valued product-Haar
