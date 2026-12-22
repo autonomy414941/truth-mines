@@ -269,4 +269,35 @@ theorem finiteTraceNorm_smul_one (z : ℂ) :
         rw [map_smul, LinearMap.trace_one, norm_smul, Complex.norm_natCast, mul_comm]
       _ ≤ finiteTraceNorm A := norm_trace_le_finiteTraceNorm A
 
+/-- A right singular basis and normalized test directions. Zero singular
+values use the zero test vector, so no inverse of a singular block is needed. -/
+theorem finiteSingularDirections (A : E →L[ℂ] E) {n : ℕ} (hn : finrank ℂ E = n) :
+    ∃ b : OrthonormalBasis (Fin n) ℂ E, ∃ u : Fin n → E,
+      (∀ j, ‖u j‖ ≤ 1) ∧
+      ∀ j, ⟪u j, A (b j)⟫_ℂ = (A.toLinearMap.singularValues j : ℂ) := by
+  let e := finCongr hn.symm
+  let b := (singularBasis A).reindex e.symm
+  have hr (j : Fin n) : ‖A (b j)‖ = A.toLinearMap.singularValues j := by
+    have hj : (e j).val = j.val := rfl
+    simpa only [b, OrthonormalBasis.reindex_apply, Equiv.symm_symm, σ, hj]
+      using norm_A_singularBasis A (e j)
+  let u (j : Fin n) := if ‖A (b j)‖ = 0 then (0 : E) else ((‖A (b j)‖⁻¹ : ℝ) : ℂ) • A (b j)
+  refine ⟨b,u,?_,?_⟩
+  · intro j
+    by_cases hj : ‖A (b j)‖ = 0
+    · simp [u,hj]
+    · change ‖if ‖A (b j)‖ = 0 then (0 : E) else ((‖A (b j)‖⁻¹ : ℝ) : ℂ) • A (b j)‖ ≤ 1
+      rw [ite_eq_right hj, norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
+        inv_mul_cancel₀ hj]
+  · intro j
+    rw [← hr j]
+    by_cases hj : ‖A (b j)‖ = 0
+    · simp [u,hj]
+    · change ⟪(if ‖A (b j)‖ = 0 then (0 : E) else ((‖A (b j)‖⁻¹ : ℝ) : ℂ) • A (b j)), A (b j)⟫_ℂ = _
+      rw [ite_eq_right hj, inner_smul_left, Complex.conj_ofReal, inner_self_eq_norm_sq_to_K]
+      push_cast
+      have hcomplex : (‖A (b j)‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hj
+      field_simp [hcomplex]
+      rfl
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.FiniteFourierTrace
