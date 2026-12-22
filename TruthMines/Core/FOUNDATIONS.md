@@ -10,7 +10,7 @@ A foundation PR must:
 - connect directly to existing `TruthMines/Core/` definitions rather than introducing parallel proxies, and
 - unconditionally prove at least one substantive established theorem from the standard literature for its track (standard Lean kernel axioms only, zero `sorry`).
 
-For a new track's first PR, opening a Draft PR with the core types and downstream interface signatures is encouraged before heavy proof work.
+For a new track's first PR, requesting early feedback via your early-feedback channel with the core types and downstream interface signatures is encouraged before heavy proof work, rather than opening a Draft PR.
 
 ---
 

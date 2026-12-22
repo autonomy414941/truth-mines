@@ -2,22 +2,24 @@ module
 
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.RingTheory.Finiteness.Finsupp
-public import TruthMines.HereditarilyIndecomposableIsometries.InducedActions
+public import TruthMines.DiscreteGroupsOfFiniteRankPerturbations.RankGrowth
+public import TruthMines.HereditarilyIndecomposableIsometries.MovedSpaceDimension
 
 /-!
 # Convergent sequences in groups of finite-rank isometries
 
-Let `𝒢` be an infinite group of isometries of a real normed space `E`, each a finite-rank
-perturbation of the identity. Then `𝒢` contains distinct elements `Γ 0, Γ 1, …` that converge, along
-an ultrafilter, on every vector of the form `Γ m x - x`.
+Let `𝒢` be a group of isometries of a real normed space `E`, each a finite-rank perturbation of the
+identity, such that the span of the vectors `g x - x` with `g ∈ 𝒢` is infinite-dimensional. Then
+`𝒢` contains elements `Γ 0, Γ 1, …` such that `Γ n - 1` has rank at least `n`, and which converge,
+along an ultrafilter, on every vector of the form `Γ m x - x`.
 
-If all vectors `T x - x` with `T ∈ 𝒢` lie in finite-dimensional invariant subspaces, then any
-sequence of distinct elements works. Otherwise some `T ∈ 𝒢` moves a vector out of the union of these
-subspaces. There is a finite-dimensional invariant subspace `U` such that in `E ⧸ U` the range of
-the operator induced by `T - 1` contains no nonzero vector with a finite-dimensional orbit. Hence
-`T` has conjugates `Γ n` such that the projections onto the ranges of the operators induced by
-`Γ n - 1` are almost orthogonal. On the vectors `Γ m x - x`, the sequence `Γ n` converges to the
-identity modulo `U`, and the components in `U` stay bounded.
+If all vectors `T x - x` with `T ∈ 𝒢` lie in finite-dimensional invariant subspaces, then elements
+of large rank exist by averaging, and every sequence in `𝒢` converges on these vectors. Otherwise
+some `T ∈ 𝒢` moves a vector out of the union of these subspaces. There is a finite-dimensional
+invariant subspace `U` such that in `E ⧸ U` the range of the operator induced by `T - 1` contains no
+nonzero vector with a finite-dimensional orbit. The theorem on the growth of the rank, applied in
+`E ⧸ U`, gives the sequence `Γ n`. On the vectors `Γ m x - x` it converges to the identity modulo
+`U`, and the components in `U` stay bounded.
 -/
 
 @[expose] public section
@@ -103,27 +105,44 @@ theorem mem_finiteDimOrbitSpace_of_mkQ {𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)} {U
     rw [← hhg]
     exact hW h hh _ hu
 
+/-- A bounded sequence that tends to zero modulo a finite-dimensional subspace converges along
+every nonprincipal ultrafilter on `ℕ`. -/
+theorem exists_tendsto_of_tendsto_mkQ (U : Submodule ℝ E) [FiniteDimensional ℝ U]
+    [IsClosed (U : Set E)] {v : ℕ → E} {R : ℝ} (hR : ∀ n, ‖v n‖ ≤ R)
+    (hv : Tendsto (fun n => ‖(U.mkQ (v n) : E ⧸ U)‖) atTop (𝓝 0)) :
+    ∃ y, Tendsto v (hyperfilter ℕ) (𝓝 y) := by
+  have hpow : Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  choose e he hen using fun n => Submodule.Quotient.norm_mk_lt (U.mkQ (v n))
+    (ε := (1 / 2) ^ n) (by positivity)
+  have he0 : Tendsto e atTop (𝓝 0) :=
+    squeeze_zero_norm (fun n => (hen n).le) (by simpa using hv.add hpow)
+  have hu : ∀ n, v n - e n ∈ U := fun n => (Submodule.Quotient.eq U).mp (he n).symm
+  obtain ⟨y, hy⟩ := exists_tendsto_of_norm_le U (hyperfilter ℕ) hu (R := R + (R + 1)) fun n => by
+    have h1 : ‖(U.mkQ (v n) : E ⧸ U)‖ ≤ ‖v n‖ := Submodule.Quotient.norm_mk_le U (v n)
+    have h2 : ((1 : ℝ) / 2) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    have h3 := (hen n).le
+    have h4 := hR n
+    refine (norm_sub_le _ _).trans ?_
+    linarith
+  refine ⟨y + 0, (hy.add (he0.mono_left Nat.hyperfilter_le_atTop)).congr fun n => ?_⟩
+  abel
+
 /-- If some element of `𝒢` moves a vector by an amount that lies in no finite-dimensional invariant
-subspace, then suitable conjugates of it form a sequence as required. -/
+subspace, then `𝒢` contains a sequence of unbounded rank that converges as required. -/
 theorem exists_convergent_of_notMem (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) {T : E ≃ₗᵢ[ℝ] E} (hT : T ∈ 𝒢) {x₀ : E}
     (hx₀ : T x₀ - x₀ ∉ finiteDimOrbitSpace 𝒢) :
-    ∃ Γ : ℕ → E ≃ₗᵢ[ℝ] E, Function.Injective Γ ∧ (∀ n, Γ n ∈ 𝒢) ∧
+    ∃ Γ : ℕ → E ≃ₗᵢ[ℝ] E, (∀ n, Γ n ∈ 𝒢 ∧ n ≤ moveRank (Γ n)) ∧
       ∀ m x, ∃ y, Tendsto (fun n => Γ n (Γ m x - x)) (hyperfilter ℕ) (𝓝 y) := by
-  classical
-  obtain ⟨M, hMfin, hM⟩ := hfin T hT
-  let D : E →ₗ[ℝ] E := (T.toLinearEquiv : E →ₗ[ℝ] E) - LinearMap.id
-  have hDM : D.range ≤ M := by
-    rintro _ ⟨x, rfl⟩
-    exact hM x
-  have hNfin : FiniteDimensional ℝ (D.range ⊓ finiteDimOrbitSpace 𝒢 : Submodule ℝ E) :=
-    Submodule.finiteDimensional_of_le (inf_le_left.trans hDM)
+  have hDfin := finiteDimensional_range_displacement (hfin T hT)
+  have hNfin : FiniteDimensional ℝ
+      ((displacement T).range ⊓ finiteDimOrbitSpace 𝒢 : Submodule ℝ E) :=
+    Submodule.finiteDimensional_of_le inf_le_left
   obtain ⟨U, hUfin, hU, hNU⟩ := exists_invariant_of_fg
-    ((Submodule.fg_iff_finiteDimensional _).mpr hNfin) (inf_le_right (a := D.range))
+    ((Submodule.fg_iff_finiteDimensional _).mpr hNfin) (inf_le_right (a := (displacement T).range))
   have hUcl : IsClosed (U : Set E) := U.closed_of_finiteDimensional
-  have hx₀U : T x₀ - x₀ ∉ U := fun h => hx₀ ⟨U, hUfin, hU, h⟩
-  let 𝒬 : Subgroup ((E ⧸ U) ≃ₗᵢ[ℝ] (E ⧸ U)) := quotientGroup U 𝒢
-  have h𝒬fin : ∀ h ∈ 𝒬, IsFiniteRankIsometry h := by
+  have h𝒬fin : ∀ h ∈ quotientGroup U 𝒢, IsFiniteRankIsometry h := by
     rintro h ⟨g, hg, hh⟩
     obtain ⟨N, hNfin, hN⟩ := hfin g hg
     refine ⟨N.map U.mkQ, inferInstance, fun q => ?_⟩
@@ -131,130 +150,70 @@ theorem exists_convergent_of_notMem (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     rw [hh, ← map_sub]
     exact ⟨_, hN x, rfl⟩
   obtain ⟨S, hS, hST⟩ := exists_mem_quotientGroup hU hT
-  obtain ⟨K, hKfin, hK⟩ := h𝒬fin S hS
-  obtain ⟨P, hP⟩ := exists_isMovingProjection S K hK
-  have horb : ∀ q, q ≠ 0 → P q = q → ¬ FiniteDimensional ℝ
-      (Submodule.span ℝ ((fun h : (E ⧸ U) ≃ₗᵢ[ℝ] (E ⧸ U) => h q) '' 𝒬)) := by
-    intro q hq hPq hO
-    obtain ⟨p, hp⟩ := hP.mem_range q
-    obtain ⟨x, rfl⟩ := U.mkQ_surjective p
-    rw [hPq, hST, ← map_sub] at hp
-    have h1 : T x - x ∈ finiteDimOrbitSpace 𝒢 := by
-      refine mem_finiteDimOrbitSpace_of_mkQ hU ?_
-      rw [← hp]
-      exact mem_finiteDimOrbitSpace_of_span hO
-    refine hq ?_
-    rw [hp]
-    exact (Submodule.Quotient.mk_eq_zero U).mpr (hNU ⟨⟨x, rfl⟩, h1⟩)
-  let R : ℕ × ((E ⧸ U) ≃ₗᵢ[ℝ] (E ⧸ U)) → ℕ × ((E ⧸ U) ≃ₗᵢ[ℝ] (E ⧸ U)) → Prop := fun a b =>
-    a.1 < b.1 ∧ ‖(conjIsometry b.2 P).comp (conjIsometry a.2 P)‖ ≤ (1 / 2) ^ (b.1 + 1)
-  obtain ⟨f, hf, hfR⟩ := exists_seq_of_forall_finset_exists (fun a => a.2 ∈ 𝒬) R (by
-    intro s hs
-    let n : ℕ := s.sup Prod.fst + 1
-    obtain ⟨h, hh, h1⟩ := exists_almost_orthogonal_conjugate 𝒬 h𝒬fin hS hP horb
-      (s.image Prod.snd) (by
-        intro h hh
-        obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hh
-        exact hs a ha) (η := (1 / 2) ^ (n + 1)) (by positivity)
-    refine ⟨(n, h), hh, fun a ha => ⟨Nat.lt_succ_of_le (Finset.le_sup (f := Prod.fst) ha), ?_⟩⟩
-    exact (h1 a.2 (Finset.mem_image_of_mem _ ha)).2)
-  have hfn : ∀ n, n ≤ (f n).1 :=
-    (strictMono_nat_of_lt_succ fun n => (hfR n (n + 1) n.lt_succ_self).1).id_le
-  let Q : ℕ → (E ⧸ U) →L[ℝ] (E ⧸ U) := fun n => conjIsometry (f n).2 P
-  let S' : ℕ → (E ⧸ U) ≃ₗᵢ[ℝ] (E ⧸ U) := fun n => (f n).2 * S * (f n).2⁻¹
-  have hQ : ∀ n, IsMovingProjection (S' n) (Q n) := fun n => hP.conj (f n).2
-  have hQQ : ∀ m n, m < n → ∀ q, ‖Q n (Q m q)‖ ≤ (1 / 2) ^ (n + 1) * ‖q‖ := by
-    intro m n hmn q
-    refine ContinuousLinearMap.le_of_opNorm_le _ ((hfR m n hmn).2.trans ?_) q
-    exact pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.succ_le_succ (hfn n))
-  choose g hg𝒢 hgf using hf
-  let Γ : ℕ → E ≃ₗᵢ[ℝ] E := fun n => g n * T * (g n)⁻¹
-  have hΓ𝒢 : ∀ n, Γ n ∈ 𝒢 := fun n => 𝒢.mul_mem (𝒢.mul_mem (hg𝒢 n) hT) (𝒢.inv_mem (hg𝒢 n))
-  have hΓS : ∀ n x, S' n (U.mkQ x) = U.mkQ (Γ n x) := by
-    intro n x
-    have h1 : (f n).2.symm (U.mkQ x) = U.mkQ ((g n).symm x) := by
-      rw [LinearIsometryEquiv.symm_apply_eq, hgf, (g n).apply_symm_apply]
-    change (f n).2 (S ((f n).2.symm (U.mkQ x))) = U.mkQ (g n (T ((g n).symm x)))
-    rw [h1, hST, hgf]
-  refine ⟨Γ, .of_lt_imp_ne fun m n hmn hΓ => ?_, hΓ𝒢, fun m x => ?_⟩
-  · have h1 : S' m = S' n := by
+  have hS1 : S ≠ 1 := by
+    rintro rfl
+    have h1 : U.mkQ (T x₀ - x₀) = 0 := by
+      rw [map_sub, ← hST]
+      exact sub_self _
+    exact hx₀ ⟨U, hUfin, hU, (Submodule.Quotient.mk_eq_zero U).mp h1⟩
+  obtain ⟨g, D, hg, hgD⟩ := exists_seq_le_moveRank (quotientGroup U 𝒢) h𝒬fin hS hS1 fun q hO => by
+    obtain ⟨x, rfl⟩ := U.mkQ_surjective q
+    rw [hST, ← map_sub] at hO
+    have h1 : T x - x ∈ finiteDimOrbitSpace 𝒢 :=
+      mem_finiteDimOrbitSpace_of_mkQ hU (mem_finiteDimOrbitSpace_of_span hO)
+    have h2 : U.mkQ (T x - x) = 0 :=
+      (Submodule.Quotient.mk_eq_zero U).mpr (hNU ⟨⟨x, rfl⟩, h1⟩)
+    rw [hST]
+    rwa [map_sub, sub_eq_zero] at h2
+  choose Γ hΓ𝒢 hΓ using fun n => (hg n).1
+  refine ⟨Γ, fun n => ⟨hΓ𝒢 n, (hg n).2.2.trans ?_⟩, fun m x => ?_⟩
+  · have h1 : (displacement (g n)).range = (displacement (Γ n)).range.map U.mkQ := by
       ext q
-      obtain ⟨x, rfl⟩ := U.mkQ_surjective q
-      rw [hΓS, hΓS, hΓ]
-    have h2 : ∀ q, Q m q = 0 := by
-      intro q
-      have h3 : Q n (Q m q) = Q m q := by
-        obtain ⟨p, hp⟩ := (hQ m).mem_range q
-        rw [hp, h1, (hQ n).apply_sub]
-      have h4 := hQQ m n hmn (Q m q)
-      rw [(hQ m).idem, h3] at h4
-      have h5 : ((1 : ℝ) / 2) ^ (n + 1) ≤ 1 / 2 := by
-        rw [pow_succ]
-        exact mul_le_of_le_one_left (by norm_num) (pow_le_one₀ (by norm_num) (by norm_num))
-      have h6 := mul_le_mul_of_nonneg_right h5 (norm_nonneg (Q m q))
-      exact norm_le_zero_iff.mp (by linarith)
-    have h3 := h2 ((f m).2 (S (U.mkQ x₀) - U.mkQ x₀))
-    change (f m).2 (P ((f m).2.symm ((f m).2 (S (U.mkQ x₀) - U.mkQ x₀)))) = 0 at h3
-    rw [LinearIsometryEquiv.symm_apply_apply, hP.apply_sub, LinearIsometryEquiv.map_eq_zero_iff,
-      hST, ← map_sub] at h3
-    exact hx₀U ((Submodule.Quotient.mk_eq_zero U).mp h3)
+      constructor
+      · rintro ⟨q, rfl⟩
+        obtain ⟨x, rfl⟩ := U.mkQ_surjective q
+        exact ⟨_, ⟨x, rfl⟩, by rw [displacement_apply, displacement_apply, map_sub, hΓ]⟩
+      · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
+        exact ⟨U.mkQ x, by rw [displacement_apply, displacement_apply, map_sub, hΓ]⟩
+    have h2 := finiteDimensional_range_displacement (hfin _ (hΓ𝒢 n))
+    change finrank ℝ (displacement (g n)).range ≤ finrank ℝ (displacement (Γ n)).range
+    rw [h1]
+    exact Submodule.finrank_map_le _ _
   · let z : E := Γ m x - x
-    have hz : Q m (U.mkQ z) = U.mkQ z := by
-      change Q m (U.mkQ (Γ m x - x)) = U.mkQ (Γ m x - x)
-      rw [map_sub, ← hΓS, (hQ m).apply_sub]
-    have h1 : ∀ n, m < n → ‖(U.mkQ (Γ n z - z) : E ⧸ U)‖ ≤ (1 / 2) ^ n * ‖U.mkQ z‖ := by
-      intro n hmn
-      have h2 : U.mkQ (Γ n z - z) = S' n (Q n (U.mkQ z)) - Q n (U.mkQ z) := by
-        rw [(hQ n).sub_apply, hΓS, map_sub]
-      have h3 := hQQ m n hmn (U.mkQ z)
-      rw [hz] at h3
-      rw [h2]
-      refine (norm_sub_le _ _).trans ?_
-      rw [LinearIsometryEquiv.norm_map]
-      calc ‖Q n (U.mkQ z)‖ + ‖Q n (U.mkQ z)‖
-          ≤ (1 / 2) ^ (n + 1) * ‖U.mkQ z‖ + (1 / 2) ^ (n + 1) * ‖U.mkQ z‖ := add_le_add h3 h3
-        _ = (1 / 2) ^ n * ‖U.mkQ z‖ := by rw [pow_succ]; ring
-    choose e he hen using fun n => Submodule.Quotient.norm_mk_lt (U.mkQ (Γ n z - z))
-      (ε := (1 / 2) ^ n) (by positivity)
-    have hpow : Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n) atTop (𝓝 0) :=
-      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-    have he0 : Tendsto e atTop (𝓝 0) := by
-      refine squeeze_zero_norm' (a := fun n => (1 / 2) ^ n * ‖U.mkQ z‖ + (1 / 2) ^ n) ?_ ?_
-      · filter_upwards [eventually_gt_atTop m] with n hn
-        exact (hen n).le.trans (add_le_add_left (h1 n hn) _)
-      · simpa using (hpow.mul_const ‖U.mkQ z‖).add hpow
-    have hu : ∀ n, Γ n z - z - e n ∈ U := fun n => (Submodule.Quotient.eq U).mp (he n).symm
-    have hΓz : ∀ n, ‖Γ n z - z‖ ≤ 2 * ‖z‖ := fun n => by
-      refine (norm_sub_le _ _).trans ?_
-      rw [LinearIsometryEquiv.norm_map, two_mul]
-    obtain ⟨y, hy⟩ := exists_tendsto_of_norm_le U (hyperfilter ℕ) hu (R := 4 * ‖z‖ + 1) fun n => by
-      have h2 := (hen n).le
-      have h3 := Submodule.Quotient.norm_mk_le U (Γ n z - z)
-      have h4 : ((1 : ℝ) / 2) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-      have h5 := hΓz n
-      have h6 := norm_sub_le (Γ n z - z) (e n)
-      have h7 : ‖(U.mkQ (Γ n z - z) : E ⧸ U)‖ ≤ ‖Γ n z - z‖ := h3
-      linarith
-    refine ⟨y + 0 + z, ?_⟩
-    have h2 := (hy.add (he0.mono_left Nat.hyperfilter_le_atTop)).add_const z
-    refine h2.congr fun n => ?_
-    abel
+    have hz : U.mkQ z ∈ D := by
+      have h1 := (hg m).2.1 (U.mkQ x)
+      rwa [hΓ, ← map_sub] at h1
+    obtain ⟨y, hy⟩ := exists_tendsto_of_tendsto_mkQ U (v := fun n => Γ n z - z) (R := 2 * ‖z‖)
+      (fun n => by
+        refine (norm_sub_le _ _).trans ?_
+        rw [LinearIsometryEquiv.norm_map, two_mul]) (by
+      refine (tendsto_iff_norm_sub_tendsto_zero.mp (hgD _ hz)).congr fun n => ?_
+      rw [hΓ, ← map_sub])
+    refine ⟨y + z, (hy.add_const z).congr fun n => ?_⟩
+    exact sub_add_cancel _ _
 
-/-- **Convergent sequences.** An infinite group of finite-rank isometries of a real normed space
-contains distinct elements `Γ 0, Γ 1, …` that converge along an ultrafilter on every vector
-`Γ m x - x`. -/
+/-- **Convergent sequences.** Let `𝒢` be a group of finite-rank isometries of a real normed space
+such that the vectors `g x - x` with `g ∈ 𝒢` span an infinite-dimensional space. Then `𝒢` contains
+elements `Γ 0, Γ 1, …` such that `Γ n - 1` has rank at least `n`, and which converge along an
+ultrafilter on every vector `Γ m x - x`. -/
 theorem exists_convergent_sequence (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
-    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) (hinf : (𝒢 : Set (E ≃ₗᵢ[ℝ] E)).Infinite) :
-    ∃ Γ : ℕ → E ≃ₗᵢ[ℝ] E, Function.Injective Γ ∧ (∀ n, Γ n ∈ 𝒢) ∧
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) (hinf : ¬ FiniteDimensional ℝ (movedSpace 𝒢)) :
+    ∃ Γ : ℕ → E ≃ₗᵢ[ℝ] E, (∀ n, Γ n ∈ 𝒢 ∧ n ≤ moveRank (Γ n)) ∧
       ∀ m x, ∃ y, Tendsto (fun n => Γ n (Γ m x - x)) (hyperfilter ℕ) (𝓝 y) := by
-  by_cases h : ∀ T ∈ 𝒢, ∀ x, T x - x ∈ finiteDimOrbitSpace 𝒢
-  · let Γ : ℕ ↪ (𝒢 : Set (E ≃ₗᵢ[ℝ] E)) := hinf.natEmbedding
-    refine ⟨fun n => Γ n, Subtype.val_injective.comp Γ.injective, fun n => (Γ n).2, fun m x => ?_⟩
-    obtain ⟨U, hUfin, hU, hxU⟩ := h _ (Γ m).2 x
-    exact exists_tendsto_of_norm_le U _ (fun n => hU _ (Γ n).2 _ hxU)
+  by_cases h : movedSpace 𝒢 ≤ finiteDimOrbitSpace 𝒢
+  · have hrank : ∀ n : ℕ, ∃ g ∈ 𝒢, 2 * n ≤ 2 * moveRank g := fun n =>
+      exists_le_two_mul_finrank_range 𝒢 hfin (Cardinal.natCast_le_aleph0.trans
+        (not_lt.mp fun h1 => hinf (Module.rank_lt_aleph0_iff.mp h1)))
+    choose Γ hΓ𝒢 hΓ using hrank
+    refine ⟨Γ, fun n => ⟨hΓ𝒢 n, by linarith [hΓ n]⟩, fun m x => ?_⟩
+    obtain ⟨U, hUfin, hU, hxU⟩ := h (sub_mem_movedSpace (hΓ𝒢 m) x)
+    exact exists_tendsto_of_norm_le U _ (fun n => hU _ (hΓ𝒢 n) _ hxU)
       fun n => (LinearIsometryEquiv.norm_map _ _).le
-  · push Not at h
-    obtain ⟨T, hT, x₀, hx₀⟩ := h
+  · obtain ⟨T, hT, x₀, hx₀⟩ : ∃ T ∈ 𝒢, ∃ x, T x - x ∉ finiteDimOrbitSpace 𝒢 := by
+      by_contra! hcon
+      refine h (Submodule.span_le.mpr ?_)
+      rintro _ ⟨g, hg, x, rfl⟩
+      exact hcon g hg x
     exact exists_convergent_of_notMem 𝒢 hfin hT hx₀
 
 end TruthMines.DiscreteGroupsOfFiniteRankPerturbations

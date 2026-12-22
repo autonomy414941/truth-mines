@@ -10,9 +10,9 @@ import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
 # Local Néron height on the smooth reduction subgroup
 
 We prove the smooth-reduction formula of Silverman, *The Arithmetic of
-Elliptic Curves*, Appendix C.18, Theorem 18.3(b), for the actual subgroup
-`E₀` of every minimal elliptic Weierstrass model over `ℚ_[p]`, for every
-prime. A smooth affine reduction cannot annihilate both duplication
+Elliptic Curves*, Appendix C.18, Theorem 18.3(b), on the native smooth-reduction
+subgroup, with the rational p-adic specialization for every prime.
+A smooth affine reduction cannot annihilate both duplication
 quartics, and in the infinity residue class the normalized numerator is a
 unit. The genuine subgroup law keeps every doubling iterate in these
 cases, so the Tate correction vanishes.
@@ -31,6 +31,8 @@ open TruthMines.Core.NumberTheory.Arith.Local (integers mem_integers norm_coe_le
 open scoped Padic Classical
 
 noncomputable section
+
+section NativeSmoothHeight
 
 private theorem evalPhi_two {A : Type*} [CommRing A] (W : WeierstrassCurve A) (x : A) :
     (W.Φ 2).eval x = x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈ := by
@@ -51,8 +53,8 @@ private theorem map_evalPsiTwoSq {A B : Type*} [CommRing A] [CommRing B] (f : A 
     f (W.Ψ₂Sq.eval x) = (W.map f).Ψ₂Sq.eval (f x) := by
   simp [evalPsiTwoSq]
 
-variable {p : ℕ} [Fact p.Prime]
-local notation "K" => ℚ_[p]
+variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
+variable [IsDiscreteValuationRing (integers K)]
 local notation "O" => integers K
 local notation "ρ" => residue O
 
@@ -138,10 +140,9 @@ private theorem logDuplicationRatio_normX_gt_one_eq_zero (W : WeierstrassCurve K
   ring
 
 /-- Genuine smooth specialization makes the local distortion vanish. -/
-theorem logDuplicationRatio_smooth_eq_zero (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal O]
-    (P : W.toAffine.Point) (hP : P ∈ padicNativeSmoothReductionSubgroup W) :
+theorem logDuplicationRatio_eq_zero_of_nativeSmoothSpecializes (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal O]
+    (P : W.toAffine.Point) (hP : ∃ Q, nativeSmoothSpecializes W P Q) :
     logDuplicationRatio (NormedField.toAbsoluteValue K) W P = 0 := by
-  change ∃ Q, nativeSmoothSpecializes W P Q at hP
   rcases hP with ⟨Q, hQ⟩
   match P, Q with
   | 0, _ => exact logDuplicationRatio_zero (NormedField.toAbsoluteValue K) W
@@ -162,19 +163,55 @@ theorem logDuplicationRatio_smooth_eq_zero (W : WeierstrassCurve K) [W.IsEllipti
     exact logDuplicationRatio_smoothAffine_eq_zero W X Y h hR
 
 
+
+
+
+private theorem localNeronHeight_eq_of_subgroup_with_zero_ratio (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (E₀ : AddSubgroup W.toAffine.Point)
+    (hE₀ : ∀ P ∈ E₀, logDuplicationRatio (NormedField.toAbsoluteValue K) W P = 0)
+    {x y : K} (h : W.toAffine.Nonsingular x y)
+    (hP : Affine.Point.some x y h ∈ E₀) :
+    localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
+      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 := by
+  have ht (n : ℕ) : localTateSeriesTerm (NormedField.toAbsoluteValue K) W
+      (Affine.Point.some x y h) n = 0 := by
+    rw [localTateSeriesTerm, hE₀ _ (E₀.nsmul_mem hP _), mul_zero]
+  rw [localNeronHeight, localNumberFieldNeronTateHeight_eq_half_logPos_of_tateSeries_zero _ _ _ ht]
+  simp [Real.posLog_eq_log_max_one, norm_nonneg]
+
+
+/-- On a subgroup consisting of smoothly specializing points, the local
+correction vanishes identically along every doubling orbit. -/
+theorem localNeronHeight_eq_of_smoothSubgroup (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (E₀ : AddSubgroup W.toAffine.Point)
+    (hE₀ : ∀ P ∈ E₀, ∃ Q, nativeSmoothSpecializes W P Q)
+    {x y : K} (h : W.toAffine.Nonsingular x y) (hP : Affine.Point.some x y h ∈ E₀) :
+    localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
+      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 :=
+  localNeronHeight_eq_of_subgroup_with_zero_ratio W E₀
+    (fun P hP ↦ logDuplicationRatio_eq_zero_of_nativeSmoothSpecializes W P (hE₀ P hP)) h hP
+
+end NativeSmoothHeight
+
+section RationalPadicSpecialization
+variable {p : ℕ} [Fact p.Prime]
+local notation "K" => ℚ_[p]
+local notation "O" => integers K
+
+theorem logDuplicationRatio_smooth_eq_zero (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal O]
+    (P : W.toAffine.Point) (hP : P ∈ padicNativeSmoothReductionSubgroup W) :
+    logDuplicationRatio (NormedField.toAbsoluteValue K) W P = 0 :=
+  logDuplicationRatio_eq_zero_of_nativeSmoothSpecializes W P hP
+
 /-- Silverman's smooth-reduction formula on the actual `E₀`, in the
 discriminant normalization. An affine point is automatically nonidentity. -/
 theorem padic_localNeronHeight_eq_of_smooth (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] {x y : K} (h : W.toAffine.Nonsingular x y)
     (hP : Affine.Point.some x y h ∈ padicNativeSmoothReductionSubgroup W) :
     localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
-      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 := by
-  have ht (n : ℕ) : localTateSeriesTerm (NormedField.toAbsoluteValue K) W
-      (Affine.Point.some x y h) n = 0 := by
-    rw [localTateSeriesTerm, logDuplicationRatio_smooth_eq_zero W _
-      ((padicNativeSmoothReductionSubgroup W).nsmul_mem hP _), mul_zero]
-  rw [localNeronHeight, localNumberFieldNeronTateHeight_eq_half_logPos_of_tateSeries_zero _ _ _ ht]
-  simp [Real.posLog_eq_log_max_one, norm_nonneg]
+      (1 / 2 : ℝ) * Real.log (max 1 ‖x‖) - Real.log ‖W.Δ‖ / 12 :=
+  localNeronHeight_eq_of_subgroup_with_zero_ratio W (padicNativeSmoothReductionSubgroup W)
+    (logDuplicationRatio_smooth_eq_zero W) h hP
 
 /-- The finite-place term over the rationals is computable directly on the
 actual p-adic smooth reduction subgroup, in the same normalization as the
@@ -193,6 +230,8 @@ theorem rat_localNeronHeight_eq_of_padic_smooth (v : PPlace ℚ p)
   rw [← localNeronHeight_baseChange_eq v.place.abv (NormedField.toAbsoluteValue K) hv]
   convert padic_localNeronHeight_eq_of_smooth (W.baseChange K) h hs using 2
   exact Subtype.ext he
+
+end RationalPadicSpecialization
 
 end
 
