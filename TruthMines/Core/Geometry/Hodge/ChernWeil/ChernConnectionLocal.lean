@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import TruthMines.Core.Geometry.Hodge.ComplexDifferential
 public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -35,27 +36,26 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- The (1,0) differential of a real-smooth complex-valued function,
 expressed without changing the real tangent space. -/
 def partialFDeriv (f : E → F) (x u : E) : F :=
-  (1 / 2 : ℂ) • (fderiv ℝ f x u - Complex.I • fderiv ℝ f x (Complex.I • u))
+  DerivativeTypes.plusPart (fderiv ℝ f x) u
 
-omit [IsScalarTower ℝ ℂ E] [IsScalarTower ℝ ℂ F] in
+/-- Directional evaluation of the shared holomorphic differential. -/
+theorem partialFDeriv_formula (f : E → F) (x u : E) :
+    partialFDeriv f x u =
+      (1 / 2 : ℂ) • (fderiv ℝ f x u - Complex.I • fderiv ℝ f x (Complex.I • u)) :=
+  DerivativeTypes.plusPart_apply (fderiv ℝ f x) u
+
 private theorem partialFDeriv_map_I (f : E → F) (x u : E) :
-    partialFDeriv f x (Complex.I • u) = Complex.I • partialFDeriv f x u := by
-  have h : Complex.I • (Complex.I • u) = -u := by
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
-  unfold partialFDeriv
-  rw [h, map_neg, smul_neg, sub_neg_eq_add, smul_comm Complex.I (1 / 2 : ℂ),
-    smul_sub, smul_smul Complex.I Complex.I, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add]
-  ac_rfl
+    partialFDeriv f x (Complex.I • u) = Complex.I • partialFDeriv f x u :=
+  DerivativeTypes.plusPart_J (fderiv ℝ f x) u
 
 theorem partialFDeriv_of_complexDifferentiable {f : E → F} {x : E} (hf : DifferentiableAt ℂ f x) (u : E) :
     partialFDeriv f x u = fderiv ℝ f x u := by
   have h : fderiv ℝ f x (Complex.I • u) = Complex.I • fderiv ℝ f x u := by
     rw [hf.fderiv_restrictScalars (𝕜 := ℝ)]
     exact (fderiv ℂ f x).map_smul Complex.I u
-  rw [partialFDeriv, h, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
+  rw [partialFDeriv_formula, h, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
   norm_num
 
-omit [IsScalarTower ℝ ℂ E] in
 private theorem partialFDeriv_mul {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     {f g : E → A} {x u : E}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
@@ -65,7 +65,7 @@ private theorem partialFDeriv_mul {A : Type*} [NormedRing A] [NormedAlgebra ℂ 
       f x * fderiv ℝ g x v + fderiv ℝ f x v * g x := by
     rw [fderiv_fun_mul' hf hg]
     rfl
-  simp only [partialFDeriv, h, smul_add, smul_sub, mul_sub, sub_mul,
+  simp only [partialFDeriv_formula, h, smul_add, smul_sub, mul_sub, sub_mul,
     Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
   abel
 
@@ -79,10 +79,9 @@ theorem partialFDeriv_conj_of_complexDifferentiable {f : E → ℂ} {x : E} (hf 
   have h : fderiv ℝ f x (Complex.I • u) = Complex.I • fderiv ℝ f x u := by
     rw [hf.fderiv_restrictScalars (𝕜 := ℝ)]
     exact (fderiv ℂ f x).map_smul Complex.I u
-  simp only [partialFDeriv, d, h, smul_eq_mul, map_mul, Complex.conj_I]
+  simp only [partialFDeriv_formula, d, h, smul_eq_mul, map_mul, Complex.conj_I]
   rw [← mul_assoc Complex.I, mul_neg, Complex.I_mul_I, neg_neg, one_mul, sub_self, mul_zero]
 
-omit [IsScalarTower ℝ ℂ E] [IsScalarTower ℝ ℂ F] in
 /-- Flat holomorphic directional differentiation inherits Hessian symmetry
 from the existing real Fréchet derivative. -/
 private theorem partialFDeriv_symmetric [SMulCommClass ℝ ℂ F] (f : E → F) {x u v : E}
@@ -98,33 +97,35 @@ private theorem partialFDeriv_symmetric [SMulCommClass ℝ ℂ F] (f : E → F) 
         (1 / 2 : ℂ) • (fderiv ℝ (fderiv ℝ f) x u v -
           Complex.I • fderiv ℝ (fderiv ℝ f) x u (Complex.I • v)) := by
     have h := ((L v).hasFDerivAt (x := fderiv ℝ f x)).comp x hf.hasFDerivAt
+    have he : (fun y => partialFDeriv f y v) = L v ∘ fderiv ℝ f :=
+      funext fun y => partialFDeriv_formula f y v
+    rw [he]
     exact congrArg (fun D : E →L[ℝ] F => D u) h.fderiv
-  change (1 / 2 : ℂ) • (fderiv ℝ (fun y => partialFDeriv f y v) x u -
-      Complex.I • fderiv ℝ (fun y => partialFDeriv f y v) x (Complex.I • u)) =
-    (1 / 2 : ℂ) • (fderiv ℝ (fun y => partialFDeriv f y u) x v -
-      Complex.I • fderiv ℝ (fun y => partialFDeriv f y u) x (Complex.I • v))
+  rw [partialFDeriv_formula (fun y => partialFDeriv f y v) x u,
+    partialFDeriv_formula (fun y => partialFDeriv f y u) x v]
   rw [d u v, d (Complex.I • u) v, d v u, d (Complex.I • v) u]
   rw [hs v u, hs v (Complex.I • u), hs (Complex.I • v) u,
     hs (Complex.I • v) (Complex.I • u)]
   module
 
-omit [IsScalarTower ℝ ℂ E] [IsScalarTower ℝ ℂ F] in
 private theorem differentiableAt_partialFDeriv [SMulCommClass ℝ ℂ F] (f : E → F)
     {x : E} (hf : DifferentiableAt ℝ (fderiv ℝ f) x) (v : E) :
     DifferentiableAt ℝ (fun y => partialFDeriv f y v) x := by
   let L : (E →L[ℝ] F) →L[ℝ] F :=
     (1 / 2 : ℂ) • (ContinuousLinearMap.apply ℝ F v -
       Complex.I • ContinuousLinearMap.apply ℝ F (Complex.I • v))
+  have he : (fun y => partialFDeriv f y v) = L ∘ fderiv ℝ f :=
+    funext fun y => partialFDeriv_formula f y v
+  rw [he]
   exact L.differentiableAt.comp x hf
 
-omit [IsScalarTower ℝ ℂ E] in
 private theorem partialFDeriv_inverse {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     {f g : E → A} {x u : E} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x)
     (hgf : (fun y => g y * f y) =ᶠ[𝓝 x] (fun _ => 1))
     (hfg : f x * g x = 1) :
     partialFDeriv g x u = -(g x * partialFDeriv f x u * g x) := by
   have hz : partialFDeriv (fun y => g y * f y) x u = 0 := by
-    unfold partialFDeriv
+    rw [partialFDeriv_formula]
     rw [hgf.fderiv_eq (𝕜 := ℝ)]
     simp
   rw [partialFDeriv_mul hg hf] at hz
@@ -137,7 +138,6 @@ private theorem partialFDeriv_inverse {A : Type*} [NormedRing A] [NormedAlgebra 
 def chernConnectionCoeff {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     (H Hinv : E → A) (x u : E) : A := Hinv x * partialFDeriv H x u
 
-omit [IsScalarTower ℝ ℂ E] in
 /-- The (2,0) Maurer–Cartan equation for the Chern connection coefficient
 in a holomorphic frame, after differentiability and matrix invertibility. -/
 private theorem localChern_flat {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
@@ -158,7 +158,6 @@ private theorem localChern_flat {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     partialFDeriv_symmetric H h₂ hs]
   noncomm_ring
 
-omit [IsScalarTower ℝ ℂ E] in
 private theorem chernConnectionCoeff_map_I {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     (H Hinv : E → A) (x u : E) :
     chernConnectionCoeff H Hinv x (Complex.I • u) = Complex.I • chernConnectionCoeff H Hinv x u := by
@@ -172,7 +171,6 @@ def chernLocalCurvature {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
       (chernConnectionCoeff H Hinv x u * chernConnectionCoeff H Hinv x v -
         chernConnectionCoeff H Hinv x v * chernConnectionCoeff H Hinv x u)
 
-omit [IsScalarTower ℝ ℂ E] in
 /-- The actual local curvature is invariant under simultaneous complex
 structure rotation of its two real tangent arguments. -/
 theorem chernLocalCurvature_type11 {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
@@ -201,7 +199,7 @@ theorem chernLocalCurvature_type11 {A : Type*} [NormedRing A] [NormedAlgebra ℂ
       partialFDeriv (fun y => chernConnectionCoeff H Hinv y u) x v +
       (chernConnectionCoeff H Hinv x u * chernConnectionCoeff H Hinv x v -
         chernConnectionCoeff H Hinv x v * chernConnectionCoeff H Hinv x u)) := by
-      unfold chernLocalCurvature partialFDeriv
+      simp only [chernLocalCurvature, partialFDeriv_formula]
       rw [hD, hD, chernConnectionCoeff_map_I, chernConnectionCoeff_map_I, hM, hM]
       module
     _ = 0 := by rw [localChern_flat hH hHi h₂ hs hgf hfg, smul_zero]

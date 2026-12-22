@@ -42,10 +42,12 @@ theorem gram_isUnit_of_leftInverse (U : Matrix ι κ ℂ) (V : Matrix κ ι ℂ)
   rw [Matrix.mulVec_zero, Matrix.mulVec_mulVec, h, Matrix.one_mulVec] at hV
   exact hV
 
-private def conjTransposeCLM :=
+/-- Hermitian transpose, as a real continuous linear map on finite matrices. -/
+def matrixConjTransposeRealCLM :=
   (Matrix.conjTransposeLinearEquiv ι κ ℝ ℂ).toLinearMap.toContinuousLinearMap
 
-private def rectangularMulCLM :=
+/-- Multiplication of finite rectangular matrices as a real continuous bilinear map. -/
+def matrixMulRealCLM :=
   (mulLinearMap (l := ι) (m := κ) (n := τ) (A := ℂ) ℝ).mkContinuous₂ 1
     (fun A B => by
       change ‖A * B‖ ≤ 1 * ‖A‖ * ‖B‖
@@ -59,8 +61,8 @@ omit [DecidableEq κ] in
 real-smooth along that family. -/
 theorem contDiffAt_gram (hU : ContDiffAt ℝ n U x) :
     ContDiffAt ℝ n (fun y => (U y)ᴴ * U y) x := by
-  have hA := (conjTransposeCLM (ι := ι) (κ := κ)).contDiff.contDiffAt.comp x hU
-  have hM := (rectangularMulCLM (ι := κ) (κ := ι) (τ := κ)).contDiff.contDiffAt.comp x hA
+  have hA := (matrixConjTransposeRealCLM (ι := ι) (κ := κ)).contDiff.contDiffAt.comp x hU
+  have hM := (matrixMulRealCLM (ι := κ) (κ := ι) (τ := κ)).contDiff.contDiffAt.comp x hA
   exact hM.clm_apply hU
 
 /-- The metric inverses needed for the Chern coefficient are smooth at

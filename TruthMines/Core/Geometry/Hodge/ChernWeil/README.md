@@ -140,24 +140,29 @@ isomorphism, or a statement about algebraic cycles. A separate Hodge
 comparison would need to connect the classes of holomorphic bundles to
 type `(k,k)` representatives.
 
-## Holomorphic first Chern type (comparison target)
+## Holomorphic first Chern type
 
-[HolomorphicBundleCharts.lean](HolomorphicBundleCharts.lean) restricts
-the native complex atlas and holomorphic bundle to the same underlying
-real geometry. [ChernConnectionLocal.lean](ChernConnectionLocal.lean)
-checks the local Chern curvature identity and affine gauge law, and
-[ChernGramMetric.lean](ChernGramMetric.lean) supplies the smooth
-invertible Hermitian Gram matrices of split frames.
-[HodgeCircleType.lean](HodgeCircleType.lean) states circle weights on
-genuine forms and identifies the two-form complex-structure test with
-circle weight zero.
+[HolomorphicFirstChernType.lean](HolomorphicFirstChernType.lean) proves
+that on any finite-dimensional compact Hausdorff complex manifold, the
+degree-two component of the existing native bundle Chern character has
+a closed representative of Hodge type (1,1). This weight is the same
+pointwise covector weight as in the torus Hodge development, applied to
+the manifold's genuine smooth forms.
 
-[HolomorphicFirstChernType.lean](HolomorphicFirstChernType.lean) states
-the still unproved global comparison: the existing first character
-component of a native holomorphic bundle has a closed representative
-of type (1,1). The comparison must glue local Chern forms and prove
-equality in the accepted de Rham quotient. It does not assert rational
-comparison or algebraic-cycle surjectivity.
+The proof keeps the actual Mathlib bundle atlas under realification.
+In every holomorphic frame, the accepted weighted presentation gives
+a split inclusion and retraction. The inherited Hermitian Gram metric
+gives the local Chern coefficient. The trace of its difference with
+the Grassmann connection descends under both bundle-frame changes and
+holomorphic changes of base coordinates. The two-form in
+[ChartFirstChern.lean](ChartFirstChern.lean) is the existing normalized
+projector curvature trace corrected by the exterior derivative of
+that global one-form. Its class is unchanged, and its local expression
+is the normalized trace of the type-(1,1) Chern curvature.
+
+This is the degree-two case. It does not identify de Rham with rational
+or singular cohomology, construct algebraic cycle classes, or address
+the Hodge conjecture.
 
 ## Related mechanization
 

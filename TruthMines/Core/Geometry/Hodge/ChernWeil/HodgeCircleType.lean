@@ -2,7 +2,9 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothForm
 public import TruthMines.Core.Geometry.Hodge.ComplexScalar
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.HodgeWeights
 import Mathlib.Analysis.Normed.Module.Alternating.Curry
+import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
@@ -18,6 +20,7 @@ The usual circle character for Hodge type `(p,q)` is `z ↦ z^(p-q)`.
 
 namespace TruthMines.Core.Geometry.Hodge
 
+open TorusHodge TorusHodge.Spectral
 open scoped ContDiff Manifold
 
 noncomputable section
@@ -26,11 +29,19 @@ variable {E M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace
   [IsScalarTower ℝ ℂ E] [TopologicalSpace M] [ChartedSpace E M]
   [AddCommGroup F] [Module ℝ F]
 
-/-- The circle-weight convention for Hodge type of complex-valued smooth
-forms on the realification of a complex manifold. -/
-def SmoothForm.HasHodgeCircleType {p q : ℕ} (α : SmoothForm E M (p + q)) : Prop :=
-  ∀ (x : M) (z : ℂ), ‖z‖ = 1 → ∀ (v : Fin (p + q) → E),
-    α.field x (fun j => z • v j) = z ^ ((p : ℤ) - q) • α.field x v
+/-- Hodge type `(p,k-p)` on a genuine smooth form, using exactly the
+existing pointwise covector weight used for complex tori. -/
+def SmoothForm.HasHodgeType {k : ℕ} (α : SmoothForm E M k) (p : ℕ) : Prop :=
+  ∀ x : M, let a : Alt k E := α.field x; K a = weight k p • a
+
+/-- The native form weight is equivalent to the existing circle character,
+pointwise on each tangent space. -/
+theorem SmoothForm.hasHodgeType_iff_rotationCharacter {k : ℕ}
+    (a : SmoothForm E M k) (p : ℕ) :
+    a.HasHodgeType p ↔ ∀ (x : M) (v : Fin k → E) (t : ℝ),
+      (a.field x : Alt k E) (rotateSlots (E := E) v t) =
+        Complex.exp (t • weight k p) * (a.field x : Alt k E) v :=
+  forall_congr' fun x => hodgeWeight_iff_rotationCharacter (E := E) (a.field x : Alt k E) p
 
 /-- A real bilinear form invariant under simultaneously applying the complex
 structure is invariant under the whole circle. This is the passage from
@@ -59,12 +70,16 @@ theorem bilinear_circle_invariant_of_complexStructure
 
 /-- The complex structure test for a genuine smooth two-form gives it
 circle type (1,1), through the canonical curry map on alternating forms. -/
-theorem SmoothForm.hasHodgeCircleType11_of_complexStructure
+theorem SmoothForm.hasHodgeType11_of_complexStructure
     (α : SmoothForm E M 2)
     (h : ∀ (x : M) (u v : E), α.field x (Matrix.vecCons (Complex.I • u) (fun _ : Fin 1 => Complex.I • v)) =
       α.field x (Matrix.vecCons u (fun _ : Fin 1 => v))) :
-    α.HasHodgeCircleType (p := 1) (q := 1) := by
-  intro x z hz w
+    α.HasHodgeType 1 := by
+  apply (α.hasHodgeType_iff_rotationCharacter 1).2
+  intro x w t
+  let z := Complex.exp (t • Complex.I)
+  have hz : ‖z‖ = 1 := by
+    simpa only [z, Complex.real_smul] using Complex.norm_exp_ofReal_mul_I t
   let f : E [⋀^Fin 2]→L[ℝ] ℂ := α.field x
   let e := (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℂ) (0 : Fin 1)).symm
   let C := e.toLinearEquiv.toLinearMap.comp f.curryLeft.toLinearMap
@@ -82,8 +97,9 @@ theorem SmoothForm.hasHodgeCircleType11_of_complexStructure
   have hrot := bilinear_circle_invariant_of_complexStructure B hI z hz (w 0) (w 1)
   rw [hB, hB, show Matrix.vecCons (z • w 0) (fun _ : Fin 1 => z • w 1) =
     (fun i => z • w i) from hvec (fun i => z • w i), hvec] at hrot
-  change f (fun i => z • w i) = z ^ ((1 : ℤ) - 1) • f w
-  simpa using hrot
+  change f (fun i => z • w i) = Complex.exp (t • weight 2 1) * f w
+  have hw : weight 2 1 = 0 := by norm_num [weight]
+  simpa only [hw, smul_zero, Complex.exp_zero, one_mul] using hrot
 
 end
 end TruthMines.Core.Geometry.Hodge
