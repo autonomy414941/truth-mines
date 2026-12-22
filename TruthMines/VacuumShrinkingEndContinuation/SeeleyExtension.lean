@@ -5633,14 +5633,25 @@ structure SeeleyPeriodicBackgroundData4 {M : Type*} [TopologicalSpace M]
   hs_tip_pos : 0 < s_tip
   H_tip : Matrix (Fin 3) (Fin 3) ℝ
   hH_tip_pos : H_tip.PosDef
+  hH_tip_spec :
+    ∀ w : Fin 3 → ℝ,
+      (4 * Λ)⁻¹ * (∑ i : Fin 3, (w i) ^ 2) ≤ dotProduct w (H_tip.mulVec w) ∧
+      dotProduct w (H_tip.mulVec w) ≤ 4 * Λ * (∑ i : Fin 3, (w i) ^ 2)
   r_u : ℝ
   r_x : ℝ
   P_box : ℝ
   hru_pos : 0 < r_u
   hrx_pos : 0 < r_x
   hrx_le_ru : r_x ≤ r_u
+  hru_le_stip4 : r_u ≤ s_tip / 4
+  hy_in_ball_a :
+    ∀ x ∈ Metric.closedBall (0 : Vec3) (2 * r_x),
+      y_tip + tipTriadCLM3 H_tip x ∈ Metric.ball (0 : Vec3) A.a
   hP_eq : P_box = 4 * r_x
   L_trans : Vec3 → ℝ
+  hL_trans_def :
+    ∀ x : Vec3,
+      L_trans x = patchStopTime R A.𝒟_open A.Z (y_tip + tipTriadCLM3 H_tip x) - s_tip
   hL_trans_zero : L_trans 0 = 0
   hL_trans_lip :
     ∀ x₁ ∈ Metric.closedBall (0 : Vec3) (2 * r_x),
@@ -7200,14 +7211,29 @@ theorem exists_seeley_periodic_background_near_tip {M : Type*} [TopologicalSpace
     hs_tip_pos := hL_tip_pos
     H_tip := H_tip
     hH_tip_pos := hH_pos
+    hH_tip_spec := hH_spec
     r_u := r_u
     r_x := r_x
     P_box := P_box
     hru_pos := hru_pos
     hrx_pos := hrx_pos
     hrx_le_ru := hrx_le_ru
+    hru_le_stip4 := by
+      have h1 : 8 * r_u ≤ u_cut := by
+        dsimp only [r_u]
+        linarith [min_le_left (min u_cut r_dom) δ_near, min_le_left u_cut r_dom]
+      dsimp only [u_cut] at h1
+      linarith [hL_tip_pos]
+    hy_in_ball_a := fun x hx =>
+      Metric.closedBall_subset_ball hρ_lt_a
+        (hy_in_ρ x (Metric.closedBall_subset_closedBall (by
+          have h1 : 8 * r_u ≤ r_dom := by
+            dsimp only [r_u]
+            linarith [min_le_left (min u_cut r_dom) δ_near, min_le_right u_cut r_dom]
+          linarith [hrx_le_ru, hru_pos]) hx))
     hP_eq := rfl
     L_trans := L_trans
+    hL_trans_def := fun _ => rfl
     hL_trans_zero := hL_trans_zero
     hL_trans_lip := hL_trans_lip_2rx
     hL_trans_bd := hL_trans_bd_2rx
