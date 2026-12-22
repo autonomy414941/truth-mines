@@ -48,7 +48,8 @@ the actual matrix inverse wherever the norm is positive. -/
 @[expose] public def deviation (f₁ u₁ f₂ u₂ : E → ℝ) (x : E) : ℝ :=
   trace (potential (f₂ x) (u₂ x) * inversePotential (f₁ x) (u₁ x)) - 2
 
-private theorem d_congr {v : E} {f g : E → F} {x : E} (h : f =ᶠ[𝓝 x] g) :
+/-- Eventually equal fields have the same true directional derivative at the base point. -/
+public theorem directional_congr (v : E) {f g : E → F} {x : E} (h : f =ᶠ[𝓝 x] g) :
     directional v f x = directional v g x := by
   unfold directional
   rw [h.fderiv_eq]
@@ -87,7 +88,7 @@ private theorem d_inverse {A B : E → Mat} {x v : E}
     (hA : DifferentiableAt ℝ A x) (hB : DifferentiableAt ℝ B x)
     (hAB : (fun y => A y * B y) =ᶠ[𝓝 x] (fun _ => 1)) (hBA : B x * A x = 1) :
     directional v B x = -(B x * directional v A x * B x) := by
-  have h := (d_congr (v := v) hAB).trans (d_const (1 : Mat))
+  have h := (directional_congr v hAB).trans (d_const (1 : Mat))
   rw [d_mul v hA hB] at h
   have h' := congrArg (fun T : Mat => B x * T) h
   rw [mul_add, ← Matrix.mul_assoc (B x) (directional v A x),
@@ -102,7 +103,7 @@ private theorem d_trace (v : E) {A : E → Mat} {x : E} (hA : DifferentiableAt �
 private theorem d_symm (v : E) {A : E → Mat} {x : E} (hA : DifferentiableAt ℝ A x)
     (he : (fun y => (A y)ᵀ) =ᶠ[𝓝 x] A) : (directional v A x)ᵀ = directional v A x := by
   let T : Mat →L[ℝ] Mat := (Matrix.transposeLinearEquiv (Fin 2) (Fin 2) ℝ ℝ).toLinearMap.toContinuousLinearMap
-  exact (directional_compL v T hA).symm.trans (d_congr he)
+  exact (directional_compL v T hA).symm.trans (directional_congr v he)
 
 private theorem d_trace_sub_two (v : E) {A : E → Mat} {x : E} (hA : DifferentiableAt ℝ A x) :
     directional v (fun y => trace (A y) - 2) x = trace (directional v A x) := by
@@ -336,7 +337,7 @@ public theorem mazur_identity_on (e : ι → E) (w : ι → E → ℝ) {U : Set 
     _ = 0 := by rw [hKSum, mul_zero, zero_mul, Matrix.trace_zero]
   unfold weightedLaplacian weightedDivergence
   simp only [show deviation f₁ u₁ f₂ u₂ = d₀ from rfl]
-  simp_rw [fun i => d_congr (v := e i) (hFlux i), hTrace, Finset.sum_add_distrib, hTraceSum, zero_add]
+  simp_rw [fun i => directional_congr (e i) (hFlux i), hTrace, Finset.sum_add_distrib, hTraceSum, zero_add]
   rfl
 
 /-- Positivity consequence of the identity on ordinary and pulled-back
