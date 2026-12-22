@@ -32,6 +32,7 @@ public import TruthMines.YangMills4DMassGap.SingleTorusClockShiftToronAndAbelian
 public import TruthMines.YangMills4DMassGap.SingleTorusExteriorSquareAndQuadraticDoubling
 public import TruthMines.YangMills4DMassGap.SingleTorusElectricFluxFourierAndFourAxisBootstrap
 public import TruthMines.YangMills4DMassGap.SingleTorusAnisoTransferAndFourAxisBootstrap
+public import TruthMines.YangMills4DMassGap.SingleTorusOddSliceSubmersionAndWeingartenBridge
 
 /-!
 # Four-Dimensional `SU(N)` Lattice Yang–Mills Theory and Active Two-Scale `(J)_{d_blk} + (U)_δ` Continuum Architecture (Draft)
