@@ -142,7 +142,7 @@ private lemma fixed_frequencies {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1)
     ((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2)) ≤ π * k := by
   set A := ((2 * π * N)^n)⁻¹ * (volume.real Ω * ∑ c, (1 - ∑ i, q c i ^ 2))
   set r : ℝ := (Fintype.card ι : ℝ)
-  refine le_of_errors (r := π * r) (D := 21 * T^2 * r) (m₀ := 12 * T) fun m J hm1 hJ => ?_
+  refine le_of_errors (r := π * r) (D := 13 * T^2 * r) (m₀ := 12 * T) fun m J hm1 hJ => ?_
   have hm0 : (0:ℝ) < m := by linarith
   have hJ0 : (0:ℝ) < J := by exact_mod_cast hJ
   obtain ⟨M, hs, hθ, hc⟩ := exists_mesh hT hbox hm0
@@ -152,9 +152,9 @@ private lemma fixed_frequencies {ι : Type*} [Fintype ι] {Ω : Set (Space (n+1)
       by_contra hcon
       exact hk (many_of_negative hc hS (not_le.mp hcon))) J
   rw [hs] at h
-  change J * A ≤ π * (J * k + r) + 21 * (T / m)^2 * r * (J * m) at h
-  have h2 : J * (π * k + π * r / J + 21 * T^2 * r / m) =
-      π * (J * k + r) + 21 * (T / m)^2 * r * (J * m) := by
+  change J * A ≤ π * (J * k + r) + 13 * (T / m)^2 * r * (J * m) at h
+  have h2 : J * (π * k + π * r / J + 13 * T^2 * r / m) =
+      π * (J * k + r) + 13 * (T / m)^2 * r * (J * m) := by
     field_simp
   exact le_of_mul_le_mul_left (h.trans_eq h2.symm) hJ0
 
