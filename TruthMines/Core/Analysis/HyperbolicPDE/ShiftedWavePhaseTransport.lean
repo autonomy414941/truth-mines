@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.ShiftedWavePhysicalMaterial
 import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongClosedSlab
-import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongEnergyLaw
+public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongEnergyLaw
 
 /-!
 # Transport between the physical wave primitives and the skew material law
