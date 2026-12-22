@@ -51,33 +51,73 @@ theorem boxPlaquetteDifferential_comp_vertex (m : Fin 4 → ℕ) :
   rw [boxShift_comm p.1.1 (ne_of_lt p.2.1) p.2.2.1 p.2.2.2]
   ring
 
-/-- In orientation `a`, the open edge coordinates omit the last point of
-the interval in that orientation alone. -/
-def boxLinkFiberSide (m : Fin 4 → ℕ) (a i : Fin 4) : ℕ :=
-  if i = a then m i - 1 else m i
+
+/-- The open-cell coordinates omit the last point in each active direction. -/
+def boxCellSide (m : Fin 4 → ℕ) (s : Finset (Fin 4)) (i : Fin 4) : ℕ :=
+  if i ∈ s then m i - 1 else m i
+
+/-- Reindex a site with room for its active directions into the smaller rectangle. -/
+def boxCellCoordinates (m : Fin 4 → ℕ) (s : Finset (Fin 4)) :
+    {x : BoxSite m // ∀ i ∈ s, (x i).1 + 1 < m i} ≃ BoxSite (boxCellSide m s) where
+  toFun x i := ⟨(x.1 i).1, by
+    by_cases hi : i ∈ s
+    · have h := x.2 i hi
+      simp [boxCellSide, hi]
+      omega
+    · simp [boxCellSide, hi]⟩
+  invFun z :=
+    let y : BoxSite m := fun i => ⟨(z i).1, by
+      have hi := (z i).isLt
+      unfold boxCellSide at hi
+      split at hi <;> omega⟩
+    ⟨y, by
+      intro i hi
+      have hj := (z i).isLt
+      simp [boxCellSide, hi] at hj
+      change (z i).1 + 1 < m i
+      omega⟩
+  left_inv x := Subtype.ext (funext fun _ => Fin.ext rfl)
+  right_inv z := funext fun _ => Fin.ext rfl
+
+/-- Index the native oriented links by direction and starting site. -/
+def boxLinkIndexedByDirection (m : Fin 4 → ℕ) :
+    BoxLink m ≃ (Σ a : Fin 4, {x : BoxSite m // ∀ i ∈ ({a} : Finset (Fin 4)), (x i).1 + 1 < m i}) where
+  toFun e := ⟨e.1.2, ⟨e.1.1, by
+    intro i hi
+    have h : i = e.1.2 := Finset.mem_singleton.mp hi
+    subst i
+    exact e.2⟩⟩
+  invFun z := ⟨(z.2.1, z.1), z.2.2 z.1 (by simp)⟩
+  left_inv _ := Subtype.ext rfl
+  right_inv z := Sigma.ext rfl (heq_of_eq (Subtype.ext rfl))
 
 /-- Separate the direction and the rectangular coordinates of a native box link. -/
 def boxLinkCoordinates (m : Fin 4 → ℕ) :
-    BoxLink m ≃ (Σ a : Fin 4, BoxSite (boxLinkFiberSide m a)) where
-  toFun e := ⟨e.1.2, fun i => ⟨(e.1.1 i).1, by
-    have he := e.2
-    unfold boxLinkFiberSide
-    split
-    · rename_i h
-      subst i
-      exact Nat.lt_sub_of_add_lt he
-    · exact (e.1.1 i).isLt⟩⟩
-  invFun z :=
-    let y : BoxSite m := fun i => ⟨(z.2 i).1, by
-      have hi := (z.2 i).isLt
-      unfold boxLinkFiberSide at hi
-      split at hi <;> omega⟩
-    ⟨(y, z.1), by
-      have hi := (z.2 z.1).isLt
-      simp [boxLinkFiberSide] at hi
-      change (z.2 z.1).1 + 1 < m z.1
-      omega⟩
-  left_inv e := Subtype.ext (Prod.ext (funext fun i => Fin.ext rfl) rfl)
-  right_inv z := Sigma.ext rfl (heq_of_eq (funext fun i => Fin.ext rfl))
+    BoxLink m ≃ (Σ a : Fin 4, BoxSite (boxCellSide m {a})) :=
+  (boxLinkIndexedByDirection m).trans (Equiv.sigmaCongrRight fun a => boxCellCoordinates m {a})
+
+/-- Index native plaquettes by their ordered coordinate plane and starting site. -/
+def boxPlaquetteIndexedByPlane (m : Fin 4 → ℕ) :
+    BoxPlaquette m ≃
+      (Σ a : {ij : Fin 4 × Fin 4 // ij.1 < ij.2},
+        {x : BoxSite m // ∀ i ∈ ({a.1.1, a.1.2} : Finset (Fin 4)), (x i).1 + 1 < m i}) where
+  toFun p := ⟨⟨p.1.2, p.2.1⟩, ⟨p.1.1, by
+    intro i hi
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+    rcases hi with hi | hi
+    · subst i
+      exact p.2.2.1
+    · subst i
+      exact p.2.2.2⟩⟩
+  invFun z := ⟨(z.2.1, z.1.1), z.1.2, z.2.2 z.1.1.1 (by simp), z.2.2 z.1.1.2 (by simp)⟩
+  left_inv _ := Subtype.ext rfl
+  right_inv z := Sigma.ext rfl (heq_of_eq (Subtype.ext rfl))
+
+/-- Separate the coordinate plane and rectangular coordinates of a native box plaquette. -/
+def boxPlaquetteCoordinates (m : Fin 4 → ℕ) :
+    BoxPlaquette m ≃
+      (Σ a : {ij : Fin 4 × Fin 4 // ij.1 < ij.2}, BoxSite (boxCellSide m {a.1.1, a.1.2})) :=
+  (boxPlaquetteIndexedByPlane m).trans
+    (Equiv.sigmaCongrRight fun a => boxCellCoordinates m {a.1.1, a.1.2})
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength
