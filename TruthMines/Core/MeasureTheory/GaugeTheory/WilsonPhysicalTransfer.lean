@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransferKernel
-import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Group.MeasurableEquiv
@@ -734,6 +734,30 @@ private theorem summable_gaussHilbertFeature {I : Type*} (a : I → ℝ)
       mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (J.le_opNorm (b w)) _) (ha w)
     _ = _ := by ring
 
+set_option maxHeartbeats 900000 in
+/-- Simultaneously expand the physical operator and its continuous Wilson
+slab kernel using the same projected Haar-L² features. -/
+theorem spatialPhysicalWilsonTransfer_squareExpansion {β : ℝ} (hβ : 0 ≤ β) :
+    ∃ (I : Type) (a : I → ℝ) (φ : I → C(SliceSpace S N, ℂ))
+      (v : I → gaugeFixed (S := S) (N := N)) (K : C(SliceSpace S N × SliceSpace S N, ℂ)),
+      (∀ i, 0 ≤ a i) ∧ Summable (fun i => a i * ‖v i‖ ^ 2) ∧
+      HasSum (fun i => (a i : ℂ) • FiniteKernelTrace.outerKernel (φ i)) K ∧
+      HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i))
+        (spatialPhysicalWilsonTransfer (S := S) (N := N) β) ∧
+      (∀ i, (v i : WilsonLinkL2 N (SliceLink S)) = sliceToLp (φ i)) ∧
+      (∀ U V, K (U,V) = ∫ W : SliceGaugeGroup (S := S) (N := N),
+        (slabWilsonWeight β U V W : ℂ) ∂(vertexHaar S N)) := by
+  have hSeed := wilsonKernelSquareExpansion (E := SliceLink S) (N := N) (β := β)
+    hβ (sliceWeight (S := S) (N := N) β)
+  rcases hSeed with ⟨I, a, b, ha, hb, ht, hu⟩
+  obtain ⟨K, hK, hs⟩ := endpointProjectedExpansion (S := S) (N := N) (β := β) a b ha hb hu
+  refine ⟨I, a, fun i => gaussContinuous (b i), fun i => gaussHilbertFeature (b i), K,
+    ha, ?_, hK, ?_, ?_, hs⟩
+  · exact summable_gaussHilbertFeature (S := S) (N := N) a b ha hb
+  · exact physicalRankExpansion (S := S) (N := N) (β := β) a b ht
+  · intro i
+    exact gaussHilbertFeature_apply (S := S) (N := N) (b i)
+
 set_option maxHeartbeats 800000 in
 private theorem diagonalSeries_of_physicalWilsonFeatures {β : ℝ} (hβ : 0 ≤ β)
     (n : ℕ) {ι : Type*} {I : Type*} (e : HilbertBasis ι ℂ (gaugeFixed (S := S) (N := N)))
@@ -793,15 +817,16 @@ theorem spatialPhysicalWilsonTransfer_hasSum_periodicKernel {β : ℝ} (hβ : 0 
       (∫ V : ZMod (n + 1) → SliceSpace S N, ∏ t : ZMod (n + 1),
         (∫ W : SliceGaugeGroup (S := S) (N := N), (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ)
           ∂(vertexHaar S N)) ∂(Measure.pi fun _ : ZMod (n + 1) => sunProductHaar N (SliceLink S))) := by
-  have hSeed := wilsonKernelSquareExpansion (E := SliceLink S) (N := N) (β := β)
-    hβ (sliceWeight (S := S) (N := N) β)
-  rcases hSeed with ⟨I, a, b, ha, hb, ht, hu⟩
-  obtain ⟨K, hK, hs⟩ := endpointProjectedExpansion (S := S) (N := N) (β := β) a b ha hb hu
-  exact diagonalSeries_of_physicalWilsonFeatures (S := S) (N := N) hβ n e a
-    (fun i => gaussContinuous (b i)) (fun i => gaussHilbertFeature (b i)) K
-    ha (summable_gaussHilbertFeature (S := S) (N := N) a b ha hb) hK
-    (physicalRankExpansion (S := S) (N := N) (β := β) a b ht)
-    (fun i => gaussHilbertFeature_apply (S := S) (N := N) (b i)) hs
+  obtain ⟨I, a, φ, v, K, ha, hv, hK, ht, heq, hs⟩ :=
+    spatialPhysicalWilsonTransfer_squareExpansion (S := S) (N := N) hβ
+  exact diagonalSeries_of_physicalWilsonFeatures (S := S) (N := N) hβ n e a φ v K ha hv hK ht heq hs
+
+/-- The actual physical transfer on a continuously represented state. -/
+theorem coe_spatialPhysicalWilsonTransfer_toLp (β : ℝ) (q : C(SliceSpace S N, ℂ))
+    (f : gaugeFixed (S := S) (N := N)) (hf : f.1 = sliceToLp q) :
+    (spatialPhysicalWilsonTransfer β f).1 =
+      sliceToLp (gaussContinuous (wilsonTransferContinuous β (sliceWeight β) (sliceToLp q))) := by
+  rw [coe_spatialPhysicalWilsonTransfer, hf]
 
 end PhysicalProjection
 

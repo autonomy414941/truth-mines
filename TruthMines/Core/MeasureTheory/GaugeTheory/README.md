@@ -106,3 +106,29 @@ real trace of the plaquette defect; ours divides it by `N`. Thus its
 double-layer action (Eq. (2.11)) agrees with ours at `β = 2N/g₀²`.
 The proof uses arbitrary positive spatial extents rather than requiring
 the source's three spatial lengths to be equal.
+
+[`WilsonSliceObservables.lean`](WilsonSliceObservables.lean) restricts
+Haar-L² multiplication by a continuous gauge-invariant spatial observable
+to the physical space. With one observable at each slice (the unit on
+unused slices), the normalized Hilbert trace of the ordered physical
+multipliers and transfers agrees with the original complex Wilson Gibbs
+correlation in [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean).
+This is the spatial-slice case of
+[Lüscher, Les Houches, Eqs. (2.14)–(2.15)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=10),
+including any number of insertions and a time extent of one. An observable
+that involves temporal links is not a spatial multiplication operator.
+
+The kernel-oriented product places the observed factor at the output of
+each transfer. For three distinct insertions it gives
+`M₀ T^a M₁ T^b M₂ T^c` in increasing time index, with the rightmost
+factor acting first. Lüscher's source-oriented convention is the reversed
+word `T^c M₂ T^b M₁ T^a M₀`. These need not be cyclic rotations.
+Self-adjointness of the projected transfer and the adjoint rule
+`M(F)* = M(conj F)` turn the reversed word into the adjoint of the
+kernel-oriented word with conjugated insertions. The real Wilson density
+cancels that conjugation in the expectation. The separate
+`wilsonExpectationC_hasSum_sourceOrderedTransfer` theorem verifies this
+identity for arbitrary complex families, not just the displayed example.
+It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
+also used by the joint spectral construction. The normalized formula
+includes circumference one, where the product has a single step.
