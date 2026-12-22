@@ -1,4 +1,4 @@
-import TruthMines.NeumannSlicing.Angle
+import TruthMines.NeumannSlicing.QuadraticAngle
 import TruthMines.NeumannSlicing.Copies
 
 /-!
@@ -6,10 +6,14 @@ import TruthMines.NeumannSlicing.Copies
 
 For a path `a₀, a₁, …` in a finite dimensional complex space consider
 `∑ (h⁻¹ ‖a_{j+1} - a_j‖² - ⟨a_j, P_j a_j⟩)` over `m` steps with free endpoints.
-Let `r` be the dimension of the space and `0 < h ≤ 1`. If every `P_j` is symmetric, satisfies
-`⟨v, P_j v⟩ ≤ h ‖v‖²` and has norm at most `B h`, then the index is at least
-`π⁻¹ (∑ tr P_j - (11 + B²) h² r m) - r` (`path_index`). The norm bound is a separate hypothesis for
-indefinite operators and controls the second order error. The operators need not commute.
+Let `r` be the dimension of the space, `0 < h ≤ 1`, and let every `P_j` be symmetric with norm
+at most `B h`. Fix an angle (`Phase`) with density `f`, half turn `2 c` and second order
+constant `K`. Suppose that `c_j` is at most `∑ (⟨u_i, P_j u_i⟩ + h α_i²) f(α_i)` for every
+orthonormal basis `u` and all real `α_i`. Then the index is at least
+`(2c)⁻¹ (∑ c_j - (1 + 2K + K B²) h² r m) - r` (`path_index`). The operators need not commute.
+
+Two rates are used. If `P_j ≤ h`, the arctangent allows `c_j = tr P_j` (`trace_rate`). Without
+an upper bound, the quadratic angle allows `c_j = tr P_j - h⁻¹ tr P_j²` (`square_rate`).
 The proof eliminates the last node. This is a Riccati step for the boundary
 operator, whose angle controls the number of negative directions gained.
 -/
@@ -142,14 +146,19 @@ private lemma avoid {n : ℕ} (h : ℝ) (l : Fin n → ℝ) (hh : 0 < h) :
   field_simp
   linarith
 
-variable {h B : ℝ} {P : ℕ → E →ₗ[ℂ] E}
+variable {h B : ℝ} {P : ℕ → E →ₗ[ℂ] E} {c : ℕ → ℝ}
 
-private lemma riccati (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric)
-    (hu : ∀ j v, (⟪v, P j v⟫_ℂ).re ≤ h * ‖v‖^2) (hn : ∀ j v, ‖P j v‖ ≤ B * h * ‖v‖) (m : ℕ) :
+/-- `c` is a lower bound for the rate of the angle `A` at the potential `P`. -/
+def Rate (A : Phase) (h : ℝ) (P : E →ₗ[ℂ] E) (c : ℝ) : Prop :=
+  ∀ (u : OrthonormalBasis (Fin (finrank ℂ E)) ℂ E) (α : Fin (finrank ℂ E) → ℝ),
+    c ≤ ∑ i, ((⟪u i, P (u i)⟫_ℂ).re + h * α i^2) * A.f (α i)
+
+private lemma riccati (A : Phase) (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric)
+    (hr : ∀ j, Rate A h (P j) (c j)) (hn : ∀ j v, ‖P j v‖ ≤ B * h * ‖v‖) (m : ℕ) :
     ∀ (R : E →ₗ[ℂ] E) (hR : R.IsSymmetric), ∃ S : Submodule ℂ (ℕ → E),
       Negative (fun a => pathEnergy h P m a + (⟪a m, R (a m)⟫_ℂ).re) S ∧
-      ∑ j ∈ range m, reTrace (P j) ≤ π * finrank ℂ S + angle hR +
-        finrank ℂ E * (π / 2) + (11 + B^2) * h^2 * finrank ℂ E * m := by
+      ∑ j ∈ range m, c j ≤ 2 * A.c * finrank ℂ S + A.angle hR +
+        finrank ℂ E * A.c + (1 + 2 * A.K + A.K * B^2) * h^2 * finrank ℂ E * m := by
   classical
   induction m with
   | zero =>
@@ -170,16 +179,14 @@ private lemma riccati (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric
       rw [hR', diagOp_form]
       exact negSpace_neg u l hz hz0
     · rw [← (Submodule.equivMapOfInjective ν hν _).finrank_eq, negSpace_finrank]
-      simp only [range_zero, sum_empty, Nat.cast_zero, mul_zero, add_zero, angle]
-      have : (finrank ℂ E : ℝ) * (π / 2) = ∑ _i : Fin (finrank ℂ E), π / 2 := by simp
+      simp only [range_zero, sum_empty, Nat.cast_zero, mul_zero, add_zero, Phase.angle]
+      have : (finrank ℂ E : ℝ) * A.c = ∑ _i : Fin (finrank ℂ E), A.c := by simp
       rw [this, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
       refine sum_nonneg fun i _ => ?_
-      have h2 := Real.neg_pi_div_two_lt_arctan (l i)
-      split_ifs with hc
-      · linarith [Real.pi_pos]
-      · have := Real.arctan_nonneg.mpr (not_lt.mp hc)
-        change 0 ≤ π * 0 + Real.arctan (l i) + π / 2
-        linarith [Real.pi_pos]
+      have h2 := A.lower (l i)
+      have h3 := A.c_nonneg
+      change 0 ≤ 2 * A.c * (if l i < 0 then 1 else 0) + A.Φ (l i) + A.c
+      split_ifs <;> linarith
   | succ m ih =>
     intro R hR
     let u := hR.eigenvectorBasis rfl
@@ -266,56 +273,91 @@ private lemma riccati (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric
       exact hneg x fun h => h0 (by simp [h])
     · rw [LinearMap.finrank_range_of_inj hinj, finrank_prod, Nat.cast_add, negSpace_finrank,
         sum_range_succ]
-      have hk := angle_klein hR' u α (P m) fun i => by
+      have hk := A.angle_klein hR' u α (P m) fun i => by
         simp [R', diagOp_basis]
-      have hstep : ∑ i, (Real.arctan (α i) - (⟪u i, P m (u i)⟫_ℂ).re / (1 + α i^2) +
-          ‖P m (u i)‖^2) + reTrace (P m) ≤
-          π * (∑ i, if d i < 0 then (1:ℝ) else 0) + angle hR + (11 + B^2) * h^2 * finrank ℂ E := by
-        have hc : (11 + B^2) * h^2 * (finrank ℂ E : ℝ) = ∑ _i : Fin (finrank ℂ E), (11 + B^2) * h^2 := by
+      have hstep : ∑ i, (A.Φ (α i) - (⟪u i, P m (u i)⟫_ℂ).re * A.f (α i) +
+          A.K * ‖P m (u i)‖^2) + c m ≤
+          2 * A.c * (∑ i, if d i < 0 then (1:ℝ) else 0) + A.angle hR +
+            (1 + 2 * A.K + A.K * B^2) * h^2 * finrank ℂ E := by
+        have hc : (1 + 2 * A.K + A.K * B^2) * h^2 * (finrank ℂ E : ℝ) =
+            ∑ _i : Fin (finrank ℂ E), (1 + 2 * A.K + A.K * B^2) * h^2 := by
           simp [mul_comm]
-        rw [reTrace_eq (P m) u, hc, angle, mul_sum, ← sum_add_distrib, ← sum_add_distrib,
-          ← sum_add_distrib]
+        refine (add_le_add_right (hr m u α) _).trans ?_
+        rw [hc, Phase.angle, mul_sum, ← sum_add_distrib, ← sum_add_distrib, ← sum_add_distrib]
         refine sum_le_sum fun i _ => ?_
-        have ha := free_step hh h1 (he i)
-        have ht := arctan_taylor (l i) (l i + e)
-        have hp := hu m (u i)
+        have hK := A.K_nonneg
+        have ha := A.free_step hh (he i)
+        have ht := A.taylor (l i) (l i + e)
         have hq := hn m (u i)
-        rw [u.norm_eq_one] at hp hq
+        rw [u.norm_eq_one] at hq
         have hq2 : ‖P m (u i)‖^2 ≤ B^2 * h^2 := by nlinarith [norm_nonneg (P m (u i))]
+        have hq3 := mul_le_mul_of_nonneg_left hq2 hK
         have hh2 : h^2 ≤ 1 := by nlinarith
-        have ht2 : (l i + e - l i) / (1 + l i^2) + (l i + e - l i)^2 ≤ 2 * h^2 := by
-          have : (l i + e - l i) / (1 + l i^2) ≤ e := by
-            rw [div_le_iff₀ (by positivity)]
-            nlinarith [mul_nonneg he0 (sq_nonneg (l i))]
-          nlinarith
-        have hr : (⟪u i, P m (u i)⟫_ℂ).re - (⟪u i, P m (u i)⟫_ℂ).re / (1 + α i^2) ≤
-            h * (α i^2 / (1 + α i^2)) := by
-          have hpos : 0 < 1 + α i^2 := by positivity
-          have : (⟪u i, P m (u i)⟫_ℂ).re - (⟪u i, P m (u i)⟫_ℂ).re / (1 + α i^2) =
-              (⟪u i, P m (u i)⟫_ℂ).re * (α i^2 / (1 + α i^2)) := by
-            field_simp
-            ring
-          rw [this]
-          refine mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-        change Real.arctan (α i) ≤ (if d i < 0 then π else 0) + Real.arctan (l i + e) -
-          h * (α i^2 / (1 + α i^2)) + 9 * h^2 at ha
-        have hite : (if d i < 0 then π else 0) = π * (if d i < 0 then (1:ℝ) else 0) := by
+        have he2 : e^2 ≤ h^2 := by nlinarith
+        have he3 := mul_le_mul_of_nonneg_left he2 hK
+        have he4 : e * A.f (l i) ≤ h^2 :=
+          (mul_le_of_le_one_right he0 (A.f_le_one _)).trans he1
+        rw [add_sub_cancel_left] at ht
+        change A.Φ (α i) ≤ (if d i < 0 then 2 * A.c else 0) + A.Φ (l i + e) -
+          h * (α i^2 * A.f (α i)) + A.K * h^2 at ha
+        have hite : (if d i < 0 then 2 * A.c else 0) =
+            2 * A.c * (if d i < 0 then (1:ℝ) else 0) := by
           split_ifs <;> simp
         rw [hite] at ha
-        change _ ≤ π * _ + Real.arctan (l i) + _
+        change _ ≤ 2 * A.c * _ + A.Φ (l i) + _
         linarith
       push_cast
       linarith
 
 /-- **Index of the discrete path energy.** -/
-theorem path_index (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric)
-    (hu : ∀ j v, (⟪v, P j v⟫_ℂ).re ≤ h * ‖v‖^2) (hn : ∀ j v, ‖P j v‖ ≤ B * h * ‖v‖) (m : ℕ) :
+theorem path_index (A : Phase) (hh : 0 < h) (h1 : h ≤ 1) (hs : ∀ j, (P j).IsSymmetric)
+    (hr : ∀ j, Rate A h (P j) (c j)) (hn : ∀ j v, ‖P j v‖ ≤ B * h * ‖v‖) (m : ℕ) :
     ∃ S : Submodule ℂ (ℕ → E), Negative (pathEnergy h P m) S ∧
-      ∑ j ∈ range m, reTrace (P j) ≤ π * (finrank ℂ S + finrank ℂ E) +
-        (11 + B^2) * h^2 * finrank ℂ E * m := by
-  obtain ⟨S, hS, hb⟩ := riccati hh h1 hs hu hn m 0 LinearMap.IsSymmetric.zero
+      ∑ j ∈ range m, c j ≤ 2 * A.c * (finrank ℂ S + finrank ℂ E) +
+        (1 + 2 * A.K + A.K * B^2) * h^2 * finrank ℂ E * m := by
+  obtain ⟨S, hS, hb⟩ := riccati A hh h1 hs hr hn m 0 LinearMap.IsSymmetric.zero
   refine ⟨S, ⟨hS.1, fun v hv h0 => by simpa using hS.2 v hv h0⟩, hb.trans ?_⟩
-  have := angle_le (LinearMap.IsSymmetric.zero (𝕜 := ℂ) (E := E))
+  have := A.angle_le (LinearMap.IsSymmetric.zero (𝕜 := ℂ) (E := E))
   linarith
+
+omit [FiniteDimensional ℂ E] in
+/-- For a potential at most `h` the arctangent sweeps at least the trace. -/
+theorem trace_rate {T : E →ₗ[ℂ] E} (hu : ∀ v, (⟪v, T v⟫_ℂ).re ≤ h * ‖v‖^2) :
+    Rate arctanPhase h T (reTrace T) := by
+  intro u α
+  rw [reTrace_eq T u]
+  refine sum_le_sum fun i _ => ?_
+  have h1 := hu (u i)
+  rw [u.norm_eq_one, one_pow, mul_one] at h1
+  change _ ≤ _ * (1 / (1 + α i^2))
+  rw [mul_one_div, le_div_iff₀ (by positivity)]
+  nlinarith [mul_le_mul_of_nonneg_right h1 (sq_nonneg (α i))]
+
+omit [FiniteDimensional ℂ E] in
+/-- For any symmetric potential the quadratic angle sweeps at least the trace minus the
+second moment. -/
+theorem square_rate (hh : 0 < h) {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric) :
+    Rate quadPhase h T (reTrace T - h⁻¹ * reTrace (T ∘ₗ T)) := by
+  intro u α
+  rw [reTrace_eq T u, reTrace_eq (T ∘ₗ T) u, mul_sum, ← sum_sub_distrib]
+  refine sum_le_sum fun i _ => ?_
+  set p := (⟪u i, T (u i)⟫_ℂ).re
+  have h1 : (⟪u i, (T ∘ₗ T) (u i)⟫_ℂ).re = ‖T (u i)‖^2 := by
+    rw [LinearMap.comp_apply, ← hT, ← inner_self_eq_norm_sq (𝕜 := ℂ)]
+    rfl
+  have h2 : p^2 ≤ ‖T (u i)‖^2 := by
+    refine sq_le_sq.mpr ?_
+    rw [abs_of_nonneg (norm_nonneg _)]
+    have h3 := (Complex.abs_re_le_norm _).trans (norm_inner_le_norm (𝕜 := ℂ) (u i) (T (u i)))
+    rwa [u.norm_eq_one, one_mul] at h3
+  have h3 := mul_le_mul_of_nonneg_left (quad_rate (p / h) (α i)) hh.le
+  have h4 : h * (p / h - (p / h)^2) = p - h⁻¹ * p^2 := by field_simp
+  have h5 : h * ((p / h + α i^2) * quadDensity (α i)) =
+      (p + h * α i^2) * quadPhase.f (α i) := by
+    change _ = _ * quadDensity (α i)
+    field_simp
+  rw [h4, h5] at h3
+  rw [h1]
+  linarith [mul_le_mul_of_nonneg_left h2 (inv_pos.mpr hh).le]
 
 end TruthMines.NeumannSlicing

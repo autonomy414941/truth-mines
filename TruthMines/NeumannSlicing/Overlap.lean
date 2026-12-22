@@ -11,7 +11,10 @@ For a ball of radius `R` and a shift `k` the integral of `(R² - ⟨x, x+k⟩)²
 points with `|x| < R` and `|x+k| < R` is at most `1.293` times its value at `k = 0`, in
 every dimension. After centring the overlap and turning `k` to the first axis this is an
 inequality on each line parallel to `k`, namely `(5/2) c² (1-c) - c⁵ ≤ 0.293` for
-`0 ≤ c ≤ 1`.
+`0 ≤ c ≤ 1`, where `c` is half the shift divided by half the chord of the ball on that line.
+
+`NeumannCount.lens_price` bounds the same integral by enlarging the overlap to a ball. Working
+line by line gives the better constant used here.
 -/
 
 open MeasureTheory Metric Set
