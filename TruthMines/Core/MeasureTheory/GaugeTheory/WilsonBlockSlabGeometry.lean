@@ -2,6 +2,13 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeShift
 
+/-!
+# Geometry of closed Wilson slabs
+An even number of width-k slabs fills the periodic time axis. This file
+identifies the coarse additive shift, the local midplane reflection, and
+how the first half of the slabs lies in the fine Osterwalder–Seiler half.
+-/
+
 @[expose] public section
 
 set_option autoImplicit false

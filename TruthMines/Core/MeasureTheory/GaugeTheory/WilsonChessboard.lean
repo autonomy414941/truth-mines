@@ -1487,4 +1487,100 @@ theorem wilsonMeasure_forall_temporalSlabDefect_ge_pow_le
     (wilsonExpectation_prod_exp_temporalSlabDefect_pow_le hN L heven hβ S)
     (pow_nonneg (le_of_lt (Real.exp_pos _)) _)
 
+/-- Tensorization of the four reflected block-word bounds. The nonnegative
+part of each bound is retained so that signed local observables are allowed. -/
+theorem chessboard_tensor4 {α : Type*} {m : Fin 4 → ℕ}
+    [∀ i, NeZero (m i)] (E : ((∀ i, ZMod (m i)) → α) → ℝ)
+    (hpow : ∀ (i : Fin 4) (w : (∀ j, ZMod (m j)) → α),
+      |E w| ^ (m i) ≤ ∏ t : ZMod (m i), E (fun x => w (Function.update x i t)))
+    (hnonneg : ∀ (i : Fin 4) (w : (∀ j, ZMod (m j)) → α) (t : ZMod (m i)),
+      0 ≤ E (fun x => w (Function.update x i t)))
+    (w : (∀ j, ZMod (m j)) → α) :
+    |E w| ^ Fintype.card (∀ i, ZMod (m i)) ≤
+      ∏ t : (∀ i, ZMod (m i)), E (fun _ => w t) := by
+  classical
+  let w₁ (t₀ : ZMod (m 0)) (x : ∀ i, ZMod (m i)) : α := w (Function.update x 0 t₀)
+  let w₂ (t₀ : ZMod (m 0)) (t₁ : ZMod (m 1)) (x : ∀ i, ZMod (m i)) : α :=
+    w₁ t₀ (Function.update x 1 t₁)
+  let w₃ (t₀ : ZMod (m 0)) (t₁ : ZMod (m 1)) (t₂ : ZMod (m 2))
+      (x : ∀ i, ZMod (m i)) : α := w₂ t₀ t₁ (Function.update x 2 t₂)
+  let w₄ (t₀ : ZMod (m 0)) (t₁ : ZMod (m 1)) (t₂ : ZMod (m 2)) (t₃ : ZMod (m 3))
+      (x : ∀ i, ZMod (m i)) : α := w₃ t₀ t₁ t₂ (Function.update x 3 t₃)
+  have hProdPow {τ : Type} (s : Finset τ) {f g : τ → ℝ} (n : ℕ)
+      (hf : ∀ x ∈ s, 0 ≤ f x) (hfg : ∀ x ∈ s, (f x) ^ n ≤ g x) :
+      (∏ x ∈ s, f x) ^ n ≤ ∏ x ∈ s, g x := by
+    rw [← Finset.prod_pow]
+    exact Finset.prod_le_prod₀ (fun x hx => pow_nonneg (hf x hx) _) hfg
+  have h1 : |E w| ^ (m 0) ≤ ∏ t₀ : ZMod (m 0), E (w₁ t₀) := hpow 0 w
+  have h2 : |E w| ^ (m 0 * m 1) ≤
+      ∏ t₀ : ZMod (m 0), ∏ t₁ : ZMod (m 1), E (w₂ t₀ t₁) := by
+    rw [pow_mul]
+    exact (pow_le_pow_left₀ (pow_nonneg (abs_nonneg _) _) h1 (m 1)).trans
+      (hProdPow (Finset.univ : Finset (ZMod (m 0))) (m 1) (f := fun t₀ => E (w₁ t₀))
+        (g := fun t₀ => ∏ t₁ : ZMod (m 1), E (w₂ t₀ t₁)) (fun t₀ _ => hnonneg 0 w t₀) fun t₀ _ => by
+        have hn : 0 ≤ E (w₁ t₀) := hnonneg 0 w t₀
+        have hh := hpow 1 (w₁ t₀)
+        rw [abs_of_nonneg hn] at hh
+        exact hh)
+  have h3 : |E w| ^ (m 0 * m 1 * m 2) ≤
+      ∏ t₀ : ZMod (m 0), ∏ t₁ : ZMod (m 1), ∏ t₂ : ZMod (m 2), E (w₃ t₀ t₁ t₂) := by
+    rw [pow_mul]
+    refine (pow_le_pow_left₀ (pow_nonneg (abs_nonneg _) _) h2 (m 2)).trans ?_
+    refine hProdPow (Finset.univ : Finset (ZMod (m 0))) (m 2)
+      (f := fun t₀ => ∏ t₁ : ZMod (m 1), E (w₂ t₀ t₁))
+      (g := fun t₀ => ∏ t₁ : ZMod (m 1), ∏ t₂ : ZMod (m 2), E (w₃ t₀ t₁ t₂))
+      (fun t₀ _ => Finset.prod_nonneg fun t₁ _ => hnonneg 1 (w₁ t₀) t₁) fun t₀ _ => ?_
+    exact hProdPow (Finset.univ : Finset (ZMod (m 1))) (m 2) (f := fun t₁ => E (w₂ t₀ t₁))
+      (g := fun t₁ => ∏ t₂ : ZMod (m 2), E (w₃ t₀ t₁ t₂)) (fun t₁ _ => hnonneg 1 (w₁ t₀) t₁) fun t₁ _ => by
+      have hn : 0 ≤ E (w₂ t₀ t₁) := hnonneg 1 (w₁ t₀) t₁
+      have hh := hpow 2 (w₂ t₀ t₁)
+      rw [abs_of_nonneg hn] at hh
+      exact hh
+  have h4 : |E w| ^ (m 0 * m 1 * m 2 * m 3) ≤
+      ∏ t₀ : ZMod (m 0), ∏ t₁ : ZMod (m 1), ∏ t₂ : ZMod (m 2), ∏ t₃ : ZMod (m 3),
+        E (w₄ t₀ t₁ t₂ t₃) := by
+    rw [pow_mul]
+    refine (pow_le_pow_left₀ (pow_nonneg (abs_nonneg _) _) h3 (m 3)).trans ?_
+    refine hProdPow (Finset.univ : Finset (ZMod (m 0))) (m 3)
+      (f := fun t₀ => ∏ t₁ : ZMod (m 1), ∏ t₂ : ZMod (m 2), E (w₃ t₀ t₁ t₂))
+      (g := fun t₀ => ∏ t₁ : ZMod (m 1), ∏ t₂ : ZMod (m 2), ∏ t₃ : ZMod (m 3),
+        E (w₄ t₀ t₁ t₂ t₃))
+      (fun t₀ _ => Finset.prod_nonneg fun t₁ _ => Finset.prod_nonneg fun t₂ _ =>
+        hnonneg 2 (w₂ t₀ t₁) t₂) fun t₀ _ => ?_
+    refine hProdPow (Finset.univ : Finset (ZMod (m 1))) (m 3)
+      (f := fun t₁ => ∏ t₂ : ZMod (m 2), E (w₃ t₀ t₁ t₂))
+      (g := fun t₁ => ∏ t₂ : ZMod (m 2), ∏ t₃ : ZMod (m 3), E (w₄ t₀ t₁ t₂ t₃))
+      (fun t₁ _ => Finset.prod_nonneg fun t₂ _ => hnonneg 2 (w₂ t₀ t₁) t₂) fun t₁ _ => ?_
+    exact hProdPow (Finset.univ : Finset (ZMod (m 2))) (m 3)
+      (f := fun t₂ => E (w₃ t₀ t₁ t₂))
+      (g := fun t₂ => ∏ t₃ : ZMod (m 3), E (w₄ t₀ t₁ t₂ t₃)) (fun t₂ _ => hnonneg 2 (w₂ t₀ t₁) t₂) fun t₂ _ => by
+      have hn : 0 ≤ E (w₃ t₀ t₁ t₂) := hnonneg 2 (w₂ t₀ t₁) t₂
+      have hh := hpow 3 (w₃ t₀ t₁ t₂)
+      rw [abs_of_nonneg hn] at hh
+      exact hh
+  let equiv4 : ((ZMod (m 0) × ZMod (m 1)) × ZMod (m 2)) × ZMod (m 3) ≃
+      (∀ j : Fin 4, ZMod (m j)) :=
+    { toFun := fun p => fun
+        | 0 => p.1.1.1
+        | 1 => p.1.1.2
+        | 2 => p.1.2
+        | 3 => p.2
+      invFun := fun t => (((t 0, t 1), t 2), t 3)
+      left_inv := fun ⟨⟨⟨_, _⟩, _⟩, _⟩ => rfl
+      right_inv := by intro t; funext i; fin_cases i <;> rfl }
+  have hw₄ (p : ((ZMod (m 0) × ZMod (m 1)) × ZMod (m 2)) × ZMod (m 3)) :
+      w₄ p.1.1.1 p.1.1.2 p.1.2 p.2 = fun _ => w (equiv4 p) := by
+    funext x
+    apply congrArg w
+    funext i
+    fin_cases i <;> simp [equiv4, Function.update]
+  have hcard : Fintype.card (∀ i, ZMod (m i)) = m 0 * m 1 * m 2 * m 3 := by
+    rw [Fintype.card_pi, Fin.prod_univ_four]
+    simp only [ZMod.card]
+  rw [hcard]
+  refine h4.trans (le_of_eq ?_)
+  rw [← Fintype.prod_prod_type', ← Fintype.prod_prod_type', ← Fintype.prod_prod_type']
+  exact Fintype.prod_equiv equiv4 _ _ fun p => congrArg E (hw₄ p)
+
+
 end TruthMines.Core.MeasureTheory.GaugeTheory

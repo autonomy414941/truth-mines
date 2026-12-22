@@ -3,6 +3,13 @@ module
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonChessboard
 public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionAction
 
+/-!
+# Rectangular Wilson block placement
+Alternate site reflections on every coarse coordinate, with an inverse
+exactly for links reversed along their own direction. The construction
+uses actual Wilson configurations and the existing axis permutations.
+-/
+
 @[expose] public section
 
 set_option autoImplicit false
