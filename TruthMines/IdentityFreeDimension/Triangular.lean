@@ -62,39 +62,10 @@ theorem pair_cases {γ : Type*} {c1 c2 d1 d2 : γ}
     rw [add_comm ({d1} : Multiset γ)] at h
     exact ⟨rfl, Multiset.singleton_inj.mp (add_left_cancel h)⟩
 
-/-- Cardinality bookkeeping for a bijective labelling of a node. -/
-theorem bij_of_parts {x y : FreeMagma ℕ} {K A B : Finset ℕ} {l : ℕ}
-    (hx : sc x A l ≠ 0) (hy : sc y B l ≠ 0) (hU : A ∪ B ∪ {l} = K)
-    (hc : K.card = ni x + ni y + 1) :
-    Disjoint A B ∧ l ∉ A ∧ l ∉ B ∧ A.card = ni x ∧ B.card = ni y ∧
-      (∀ q ∈ A, l < q) ∧ (∀ q ∈ B, l < q) := by
-  have h1 := Finset.card_union_le (A ∪ B) {l}
-  have h2 := Finset.card_union_le A B
-  have h3 := sc_ne_zero_card_le hx
-  have h4 := sc_ne_zero_card_le hy
-  rw [hU, Finset.card_singleton] at h1
-  have hd : Disjoint A B := Finset.card_union_eq_card_add_card.mp (by omega)
-  have hd' : Disjoint (A ∪ B) {l} := by
-    apply Finset.card_union_eq_card_add_card.mp
-    rw [hU, Finset.card_singleton]; omega
-  have hlAB : l ∉ A ∪ B := Finset.disjoint_singleton_right.mp hd'
-  have hlA : l ∉ A := fun h => hlAB (Finset.mem_union_left _ h)
-  have hlB : l ∉ B := fun h => hlAB (Finset.mem_union_right _ h)
-  refine ⟨hd, hlA, hlB, by omega, by omega, ?_, ?_⟩
-  · intro q hq
-    exact lt_of_le_of_ne (sc_ne_zero_le hx q hq) fun e => hlA (e ▸ hq)
-  · intro q hq
-    exact lt_of_le_of_ne (sc_ne_zero_le hy q hq) fun e => hlB (e ▸ hq)
-
 /-! ### Letters of the two children of a canonical node -/
 
 theorem ann_first_lt (A : FreeMagma α) (s : ℕ) :
     ∀ c ∈ leaves (ann A (s + 1) s), c.2 < s + 1 + ni A := by
-  intro c hc
-  rcases ann_snd_mem A (s + 1) s c hc with h | h <;> omega
-
-theorem ann_first_ge {A : FreeMagma α} (s : ℕ) (hA : 0 < ni A) :
-    ∀ c ∈ leaves (ann A (s + 1) s), s + 1 ≤ c.2 := by
   intro c hc
   rcases ann_snd_mem A (s + 1) s c hc with h | h <;> omega
 

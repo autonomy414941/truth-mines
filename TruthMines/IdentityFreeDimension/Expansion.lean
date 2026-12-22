@@ -77,13 +77,6 @@ theorem lift_pt_apply {R : Type*} [CommRing R] {k : ℕ} (c : X × ℕ → R) (w
     push_cast
     rfl
 
-omit [DecidableEq X] in
-private theorem lift_eq_sum' {R A : Type*} [CommRing R] [NonUnitalNonAssocSemiring A] [Module R A]
-    [IsScalarTower R A A] [SMulCommClass R A A] (x : X → A)
-    (f : FreeNonUnitalNonAssocAlgebra R X) :
-    FreeNonUnitalNonAssocAlgebra.lift R x f
-      = ∑ w ∈ f.coeff.support, f.coeff w • FreeMagma.lift x w := rfl
-
 private theorem toFinsupp_prod_pow {σ M : Type*} [DecidableEq σ] [CommMonoid M]
     (s : Multiset σ) (c : σ → M) :
     (Multiset.toFinsupp s).prod (fun a e => c a ^ e) = (s.map c).prod := by
@@ -109,7 +102,7 @@ theorem coeff_sum_eq_zero {K : Type*} [Field K] [Infinite K] {k : ℕ} (hk : 0 <
     have h0 : (FreeNonUnitalNonAssocAlgebra.lift K (pt k c) f) (⟨0, hk⟩ : Fin k) = 0 := by
       rw [hW]
       rfl
-    rw [lift_eq_sum', W.sum_apply] at h0
+    rw [lift_eq_sum, W.sum_apply] at h0
     rw [← h0]
     simp only [P, map_sum]
     refine Finset.sum_congr rfl fun w _ => ?_

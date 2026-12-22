@@ -1,4 +1,5 @@
 import TruthMines.IdentityFreeDimension.Defs
+import Mathlib.Algebra.FreeNonUnitalNonAssocAlgebra
 import Mathlib.Algebra.Module.Pi
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Pi
@@ -114,5 +115,12 @@ theorem lift_e_apply {X : Type*} (μ : X → Fin k) (w : FreeMagma X) (ρ : Fin 
     exact Finset.sum_congr rfl fun l _ => by simp
 
 end W
+
+/-- Evaluation of a non-associative polynomial as the sum over its monomials. -/
+theorem lift_eq_sum {R X A : Type*} [CommRing R] [NonUnitalNonAssocSemiring A] [Module R A]
+    [IsScalarTower R A A] [SMulCommClass R A A] (x : X → A)
+    (f : FreeNonUnitalNonAssocAlgebra R X) :
+    FreeNonUnitalNonAssocAlgebra.lift R x f
+      = ∑ w ∈ f.coeff.support, f.coeff w • FreeMagma.lift x w := rfl
 
 end TruthMines.IdentityFreeDimension

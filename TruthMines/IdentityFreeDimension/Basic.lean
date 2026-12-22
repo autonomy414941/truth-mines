@@ -77,11 +77,6 @@ theorem cntGE_eq_card {m : ℕ} {t : FreeMagma ℕ} (h : ∀ a ∈ leaves t, m �
   rw [cntGE_eq, ← card_leaves, Multiset.countP_eq_card]
   exact h
 
-theorem cntGE_eq_zero {m : ℕ} {t : FreeMagma ℕ} (h : ∀ a ∈ leaves t, a < m) :
-    cntGE m t = 0 := by
-  rw [cntGE_eq, Multiset.countP_eq_zero]
-  exact fun a ha => not_le.mpr (h a ha)
-
 theorem cntGE_le (m : ℕ) (t : FreeMagma ℕ) : cntGE m t ≤ ni t + 1 := by
   rw [cntGE_eq, ← card_leaves]
   exact Multiset.countP_le_card _ _
@@ -105,10 +100,6 @@ theorem psi_le {M : ℕ} (hM : 1 ≤ M) (t : FreeMagma α) : psi M t ≤ ni t * 
         = M ^ (ni x + ni y + 2) + ni x * M ^ (ni x + ni y + 1 + 1)
           + ni y * M ^ (ni x + ni y + 1 + 1) := by ring
     omega
-
-theorem pow_le_psi_mul (M : ℕ) (x y : FreeMagma α) :
-    M ^ (ni x + ni y + 2) ≤ psi M (FreeMagma.mul x y) := by
-  simp only [psi]; omega
 
 /-! ### The commutativity congruence -/
 
@@ -289,14 +280,14 @@ theorem sc_mul_ne_zero_letters {x y : FreeMagma ℕ} {K : Finset ℕ} {ρ : ℕ}
     rw [Finset.mem_insert] at this
     tauto
 
-/-- When the number of labels equals the number of internal nodes, the labelling is a bijection:
-the label sets of the two children and the root label partition `K`. -/
-theorem sc_mul_ne_zero_bij {x y : FreeMagma ℕ} {K : Finset ℕ} {ρ : ℕ}
-    (h : sc (FreeMagma.mul x y) K ρ ≠ 0) (hc : K.card = ni x + ni y + 1) :
-    ∃ l A B, l ∈ K ∧ ρ ≤ l ∧ A ∪ B ∪ {l} = K ∧ Disjoint A B ∧ l ∉ A ∧ l ∉ B ∧
-      A.card = ni x ∧ B.card = ni y ∧ sc x A l ≠ 0 ∧ sc y B l ≠ 0 ∧
+/-- Cardinality bookkeeping for a bijective labelling of a node: when the number of labels equals
+the number of internal nodes, the label sets of the two children and the root label partition
+`K`. -/
+theorem bij_of_parts {x y : FreeMagma ℕ} {K A B : Finset ℕ} {l : ℕ}
+    (hx : sc x A l ≠ 0) (hy : sc y B l ≠ 0) (hU : A ∪ B ∪ {l} = K)
+    (hc : K.card = ni x + ni y + 1) :
+    Disjoint A B ∧ l ∉ A ∧ l ∉ B ∧ A.card = ni x ∧ B.card = ni y ∧
       (∀ q ∈ A, l < q) ∧ (∀ q ∈ B, l < q) := by
-  obtain ⟨l, A, B, hl, hρ, hU, hx, hy⟩ := sc_mul_ne_zero h
   have h1 := Finset.card_union_le (A ∪ B) {l}
   have h2 := Finset.card_union_le A B
   have h3 := sc_ne_zero_card_le hx
@@ -309,11 +300,21 @@ theorem sc_mul_ne_zero_bij {x y : FreeMagma ℕ} {K : Finset ℕ} {ρ : ℕ}
   have hlAB : l ∉ A ∪ B := Finset.disjoint_singleton_right.mp hd'
   have hlA : l ∉ A := fun h => hlAB (Finset.mem_union_left _ h)
   have hlB : l ∉ B := fun h => hlAB (Finset.mem_union_right _ h)
-  refine ⟨l, A, B, hl, hρ, hU, hd, hlA, hlB, by omega, by omega, hx, hy, ?_, ?_⟩
+  refine ⟨hd, hlA, hlB, by omega, by omega, ?_, ?_⟩
   · intro q hq
     exact lt_of_le_of_ne (sc_ne_zero_le hx q hq) fun e => hlA (e ▸ hq)
   · intro q hq
     exact lt_of_le_of_ne (sc_ne_zero_le hy q hq) fun e => hlB (e ▸ hq)
+
+/-- A bijective labelling of a product node, decomposed at the root. -/
+theorem sc_mul_ne_zero_bij {x y : FreeMagma ℕ} {K : Finset ℕ} {ρ : ℕ}
+    (h : sc (FreeMagma.mul x y) K ρ ≠ 0) (hc : K.card = ni x + ni y + 1) :
+    ∃ l A B, l ∈ K ∧ ρ ≤ l ∧ A ∪ B ∪ {l} = K ∧ Disjoint A B ∧ l ∉ A ∧ l ∉ B ∧
+      A.card = ni x ∧ B.card = ni y ∧ sc x A l ≠ 0 ∧ sc y B l ≠ 0 ∧
+      (∀ q ∈ A, l < q) ∧ (∀ q ∈ B, l < q) := by
+  obtain ⟨l, A, B, hl, hρ, hU, hx, hy⟩ := sc_mul_ne_zero h
+  obtain ⟨hd, hlA, hlB, hcA, hcB, hAlt, hBlt⟩ := bij_of_parts hx hy hU hc
+  exact ⟨l, A, B, hl, hρ, hU, hd, hlA, hlB, hcA, hcB, hx, hy, hAlt, hBlt⟩
 
 theorem sc_commRel {t u : FreeMagma ℕ} (h : CommRel t u) (K : Finset ℕ) (ρ : ℕ) :
     sc t K ρ = sc u K ρ := by

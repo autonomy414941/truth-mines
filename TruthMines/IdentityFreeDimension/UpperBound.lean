@@ -58,12 +58,6 @@ theorem sum_by_class {α N : Type*} [AddCommGroup N] [Module R N] [DecidableEq (
 
 /-! ### Evaluation of polynomials -/
 
-theorem lift_eq_sum {X A : Type*} [NonUnitalNonAssocSemiring A] [Module R A]
-    [IsScalarTower R A A] [SMulCommClass R A A] (x : X → A)
-    (f : FreeNonUnitalNonAssocAlgebra R X) :
-    FreeNonUnitalNonAssocAlgebra.lift R x f
-      = ∑ w ∈ f.coeff.support, f.coeff w • FreeMagma.lift x w := rfl
-
 /-- The canonical annotation of a tree with distinct leaves is induced by a word. -/
 theorem exists_word {α : Type*} (T : FreeMagma α) (hnd : (leaves T).Nodup) :
     ∀ s p : ℕ, ∃ lam : α → ℕ, tmap (fun i => (i, lam i)) T = ann T s p := by

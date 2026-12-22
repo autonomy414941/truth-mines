@@ -9,7 +9,16 @@ Mukhopadhyay, Ramya and Shastri (*Efficient Polynomial Identity Testing Over Non
 Algebras*, APPROX/RANDOM 2025, arXiv:2509.11349) construct a unital commutative non-associative
 algebra of dimension `d (d + 1) ^ 2 + 1` satisfying no identity of degree `≤ d` beyond the
 consequences of commutativity, and ask (Section 5, Question 2) for the smallest possible
-dimension `k(d)` of such an algebra.
+dimension `k(d)` of such an algebra.  The paper states its result for all sufficiently large
+fields, but the product of its algebra is the anticommutator `a ⊙ b = a b + b a` of matrices
+(Section 3.2), so in characteristic two every square vanishes there and `x ^ 2` is a non-trivial
+identity of degree two; the comparison with the bound `d (d + 1) ^ 2 + 1` is therefore meant
+in characteristic different from two.
+
+Polynomials here have no constant term (they are elements of the free non-unital
+non-associative algebra), whereas the polynomials of the paper may have one.  For identities
+this makes no difference: evaluating at zero shows that the constant term of an identity
+vanishes.
 
 A polynomial is a *consequence of commutativity* when it vanishes on every commutative
 non-associative algebra, equivalently when its image in the free commutative non-associative
@@ -19,8 +28,8 @@ its monomials `w ∈ f.coeff.support` are binary trees whose degree is the numbe
 `Multiset.card (leaves w)`.  Write `d = k + 2`.
 
 * `minimal_dimension_of_char_ne_two`: over an infinite field of characteristic different from
-  two the smallest dimension of a commutative non-associative algebra without non-trivial identities of degree `≤ d` is exactly
-  `d - 1`.  It is attained by the suffix-sum algebra `W (d - 1) K` (`identity_of_W`), and every
+  two the smallest dimension of a commutative non-associative algebra without non-trivial
+  identities of degree `≤ d` is exactly `d - 1`.  It is attained by the suffix-sum algebra `W (d - 1) K` (`identity_of_W`), and every
   algebra of dimension `≤ d - 2`, commutative or not, satisfies a multilinear identity of degree
   `d` that fails in `W (d - 1) K` (`exists_multilinear_identity_of_finrank_le`: the alternating
   caterpillar, an instance of the classical fact that a multilinear polynomial which is
