@@ -201,6 +201,63 @@ result is due to [Kunze](https://doi.org/10.1090/S0002-9947-1958-0100235-1).
 The original continuous-map block API is a wrapper of the same integral
 used for arbitrary integrable kernels.
 
+
+[`CompactHomogeneousPeterWeyl.lean`](CompactHomogeneousPeterWeyl.lean)
+proves Peter–Weyl on the actual compact left-coset space `G ⧸ H` for
+any closed subgroup, with every irreducible appearing exactly
+`finrank ℂ (subgroupFixed H a)` times. The rows intertwine the left
+regular action and the same Core irreducibles as on the ambient group.
+[`CompactHomogeneousHaar.lean`](CompactHomogeneousHaar.lean) supplies the
+pushforward Haar probability and its isometric L² pullback;
+[`CompactHomogeneousCoefficients.lean`](CompactHomogeneousCoefficients.lean)
+uses Mathlib's invariant submodules and computes the subgroup average
+of each ambient matrix coefficient.
+
+
+The inverse-coset pushforward equals the ordinary quotient Haar
+pushforward, as proved by homogeneousMeasure_eq_quotient_pushforward.
+For a unit vector u from the chosen orthonormal basis of the subgroup-fixed
+space, the isometric row evaluated at xH sends v to the normalized
+coefficient √(dim ρ) · ⟪u, ρ(x⁻¹)v⟫. Mathlib's inner product is linear in
+v here; it equals √(dim ρ) · ⟪ρ(x)u, v⟫ by unitarity. This uses the
+conjugate coefficient convention relative to [Farashahi, Eq. (4.7)
+and Cor. 4.1](https://etamaths.com/ijaa/article/13-1-p22/ijaa-13-2017-22-31.pdf).
+The subgroup vector average uses the shared Haar representation projector.
+
+For a downstream use, install the quotient's Borel structure explicitly.
+With canonical Haar probability, no separate right-invariance or
+regularity assumption is required:
+
+```lean
+import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHomogeneousPeterWeyl
+
+noncomputable section
+open MeasureTheory
+open TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
+open TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous
+
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+  [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G]
+  (H : Subgroup G) [IsClosed (H : Set G)]
+
+local instance : MeasurableSpace (G ⧸ H) := borel _
+local instance : BorelSpace (G ⧸ H) := ⟨rfl⟩
+
+private abbrev sampleHaar : Measure G := Measure.haarMeasure
+  (⟨⟨Set.univ, isCompact_univ⟩, by simp⟩ : TopologicalSpace.PositiveCompacts G)
+
+local instance : IsProbabilityMeasure (sampleHaar (G := G)) := ⟨Measure.haarMeasure_self⟩
+
+example : IsHilbertSum ℂ (fun r : HomogeneousRow H => IrrepCarrier r.1)
+    (homogeneousFourierEmbed H (sampleHaar (G := G))) :=
+  compactHomogeneousPeterWeyl H (sampleHaar (G := G))
+
+example (r : HomogeneousRow H) (g : G) (v : IrrepCarrier r.1) :
+    homogeneousHaarLeftRegular H (sampleHaar (G := G)) g (homogeneousFourierEmbed H (sampleHaar (G := G)) r v) =
+      homogeneousFourierEmbed H (sampleHaar (G := G)) r (irrepActionCLM r.1 g v) :=
+  homogeneousFourierEmbed_leftRegular H (sampleHaar (G := G)) r g v
+```
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
