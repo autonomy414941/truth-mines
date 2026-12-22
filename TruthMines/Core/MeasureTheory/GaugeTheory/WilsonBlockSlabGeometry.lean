@@ -35,16 +35,6 @@ theorem wilsonBlockShift_natCast {L : Fin 4 → ℕ} {M k : ℕ}
   change ((t : ℤ) : ZMod (L 0)) * (k : ZMod (L 0)) = _
   simp only [Int.cast_natCast, Nat.cast_mul]
 
-theorem wilsonBlockShift_val {L : Fin 4 → ℕ} {M k : ℕ} [NeZero M]
-    (hL : L 0 = 2 * (M * k)) (hk : 0 < k) (t : ZMod (2 * M)) :
-    (wilsonBlockShift hL t).val = t.val * k := by
-  calc
-    _ = (wilsonBlockShift hL (t.val : ZMod (2 * M))).val := by rw [ZMod.natCast_zmod_val]
-    _ = _ := by
-      rw [wilsonBlockShift_natCast, ZMod.val_natCast_of_lt]
-      rw [hL, ← Nat.mul_assoc]
-      exact Nat.mul_lt_mul_of_pos_right (ZMod.val_lt t) hk
-
 /-- The positive coarse slabs lie in the actual fine closed positive half. -/
 theorem isClosedPosHalfLink_wilsonBlockShift {L : Fin 4 → ℕ} {M k : ℕ}
     [∀ i, NeZero (L i)] [NeZero M] (hL : L 0 = 2 * (M * k)) (hk : 0 < k)
