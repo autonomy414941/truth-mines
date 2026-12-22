@@ -1,0 +1,131 @@
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TruthMines.FanoThreefold43Manin.Torsor
+
+/-!
+# Thin-Set Manin–Peyre Asymptotic and Zariski-Open Peyre Excess for Smooth Fano Threefold No. 4-3
+
+Let `X = Bl_C(ℙ¹_ℚ × ℙ¹_ℚ × ℙ¹_ℚ)` be Mori–Mukai smooth Fano threefold **No. 4-3**, where
+`C = {([s : t], [s : t], [s² : t²]) : [s : t] ∈ ℙ¹_ℚ} = V(x₀ y₁ - x₁ y₀, x₀ y₀ z₁ - x₁ y₁ z₀)`
+(`(-K_X)³ = 30`, `ρ(X) = ρ(X_ℚ̄) = 4`, `Aut⁰(X_ℚ̄) ≅ 𝔾_m` of dimension `1 < 3`, complexity `2`),
+polarized by the `ℤ`-saturated `20`-section very ample anticanonical embedding `Ψ : X ↪ ℙ¹⁹_ℚ`
+(`anticanonicalHeight`), and let
+
+`Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (`InThinLST`)
+
+be the thin Lehmann–Sengupta–Tanimoto geometric exceptional set classified by Runxuan Gao
+(*The geometric exceptional set for Fano threefolds*, `arXiv:2610.23024v1`, Table 1 and Theorem 6.4).
+
+This module proves:
+
+1. **Strict positivity of Peyre's Tamagawa constant (`peyreConstant_pos`)**:
+   `0 < peyreConstant`, where
+   `peyreConstant = (5 / 144) · ω_∞(X(ℝ)) · ∏_p (1 - p⁻¹)⁴ (p + 1)(p² + 3 p + 1) / p³`.
+2. **Thin-set Manin–Peyre quantitative formula (`fano43_thin_manin_peyre_error`)**:
+   `∃ C > 0, ∀ B ≥ 3, |#(thinComplementBoundedHeight B) - c_Peyre(X) B (log B)³| ≤ C B (log B)² (log log B)²`.
+3. **Thin-set Manin–Peyre asymptotic (`fano43_thin_manin_peyre_asymptotic`)**:
+   `#(thinComplementBoundedHeight B) / (B (log B)³) → c_Peyre(X)` as `B → ∞`.
+4. **Failure of Zariski-open Manin–Peyre (`fano43_zariski_open_peyre_excess`)**:
+   For **every** non-empty Zariski-open subset `U ⊆ X(ℚ)` (`IsNonemptyZariskiOpen U`), there exists
+   `c_U > 0` such that eventually `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³`,
+   so removing a genuinely thin non-Zariski-closed subset is strictly necessary on smooth Fano
+   threefold No. 4-3.
+-/
+
+open Filter
+open scoped Topology
+
+@[expose] public noncomputable section
+
+namespace TruthMines.FanoThreefold43Manin
+
+/-- **Strict Positivity of Peyre's Constant for Smooth Fano Threefold No. 4-3**:
+`c_Peyre(X) = (5 / 144) · ω_∞(X(ℝ)) · ∏_p τ_p(X) > 0`. -/
+theorem peyreConstant_pos : 0 < peyreConstant := by
+  sorry
+
+/-- **Quantitative Thin-Set Manin–Peyre Formula for Smooth Fano Threefold No. 4-3**:
+Counting rational points `P ∈ X(ℚ) \ Z_LST(X)` of anticanonical height `H_{-K_X}(P) ≤ B` outside the
+thin Lehmann–Sengupta–Tanimoto exceptional set satisfies
+`|N(X(ℚ) \ Z_LST(X), B) - c_Peyre(X) B (log B)³| = O(B (log B)² (log log B)²)` for all `B ≥ 3`. -/
+theorem fano43_thin_manin_peyre_error :
+    ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 3 ≤ B →
+      |((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3| ≤
+        C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 := by
+  sorry
+
+private lemma tendsto_log_log_sq_div_log :
+    Tendsto (fun B : ℝ => (Real.log (Real.log B)) ^ 2 / Real.log B) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun u : ℝ => (Real.log u) ^ 2 / u) atTop (𝓝 0) := by
+    have hp := Real.tendsto_pow_log_div_mul_add_atTop (1 : ℝ) 0 2 one_ne_zero
+    simpa using hp
+  exact h1.comp Real.tendsto_log_atTop
+
+/-- **Thin-Set Manin–Peyre Asymptotic for Smooth Fano Threefold No. 4-3**:
+`N(X(ℚ) \ Z_LST(X), B) / (B (log B)³) → c_Peyre(X)` as `B → ∞`. -/
+theorem fano43_thin_manin_peyre_asymptotic :
+    Tendsto
+      (fun B : ℝ => ((thinComplementBoundedHeight B).ncard : ℝ) / (B * (Real.log B) ^ 3))
+      atTop (𝓝 peyreConstant) := by
+  obtain ⟨C, hC_pos, herr⟩ := fano43_thin_manin_peyre_error
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hlim : Tendsto (fun B : ℝ => C * ((Real.log (Real.log B)) ^ 2 / Real.log B))
+      atTop (𝓝 0) := by
+    simpa using tendsto_log_log_sq_div_log.const_mul C
+  have hev1 : ∀ᶠ B : ℝ in atTop,
+      dist (C * ((Real.log (Real.log B)) ^ 2 / Real.log B)) 0 < ε :=
+    (Metric.tendsto_nhds.mp hlim) ε hε
+  filter_upwards [hev1, eventually_ge_atTop (3 : ℝ)] with B hB_lt hB3
+  have hB_pos : 0 < B := by linarith
+  have hlog_pos : 0 < Real.log B := Real.log_pos (by linarith)
+  have hden_pos : 0 < B * (Real.log B) ^ 3 := mul_pos hB_pos (pow_pos hlog_pos 3)
+  rw [Real.dist_eq]
+  have hdiv : |((thinComplementBoundedHeight B).ncard : ℝ) / (B * (Real.log B) ^ 3) -
+        peyreConstant| =
+      |((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3| /
+        (B * (Real.log B) ^ 3) := by
+    have hne : B * (Real.log B) ^ 3 ≠ 0 := hden_pos.ne'
+    have hsub : ((thinComplementBoundedHeight B).ncard : ℝ) / (B * (Real.log B) ^ 3) -
+        peyreConstant =
+      (((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3) /
+        (B * (Real.log B) ^ 3) := by
+      field_simp [hne]
+    rw [hsub, abs_div, abs_of_pos hden_pos]
+  rw [hdiv]
+  have hbound :
+      |((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3| /
+        (B * (Real.log B) ^ 3) ≤
+      C * ((Real.log (Real.log B)) ^ 2 / Real.log B) := by
+    calc |((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3| /
+            (B * (Real.log B) ^ 3)
+        ≤ (C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2) / (B * (Real.log B) ^ 3) :=
+          div_le_div_of_nonneg_right (herr B hB3) hden_pos.le
+      _ = C * ((Real.log (Real.log B)) ^ 2 / Real.log B) := by
+          have hB_ne : B ≠ 0 := hB_pos.ne'
+          have hlog_ne : Real.log B ≠ 0 := hlog_pos.ne'
+          field_simp [hB_ne, hlog_ne]
+  have hnonneg : 0 ≤ C * ((Real.log (Real.log B)) ^ 2 / Real.log B) :=
+    mul_nonneg hC_pos.le (div_nonneg (sq_nonneg _) hlog_pos.le)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hnonneg] at hB_lt
+  exact lt_of_le_of_lt hbound hB_lt
+
+/-- **Failure of Zariski-Open Manin–Peyre on Smooth Fano Threefold No. 4-3**:
+Because the split square fibers `S_{[a² : b²]} ⊂ Z_LST(X)` of the degree-`6` del Pezzo fibration
+`π₃ : X → ℙ¹_ℚ` form a Zariski-dense family of split toric surfaces (`ρ(S_z) = ρ(X) = 4`), **every**
+non-empty Zariski-open subset `U ⊆ X(ℚ)` (`IsNonemptyZariskiOpen U`) meets infinitely many split
+square fibers in open subsets that each contribute `≍ B (log B)³`, forcing
+`liminf_{B → ∞} N(U, B) / (B (log B)³) > c_Peyre(X)`. -/
+theorem fano43_zariski_open_peyre_excess :
+    ∀ {U : Set Fano43Point}, IsNonemptyZariskiOpen U →
+      ∃ c_U : ℝ, 0 < c_U ∧
+        ∀ᶠ B : ℝ in atTop,
+          (peyreConstant + c_U) * B * (Real.log B) ^ 3 ≤
+            ((zariskiOpenBoundedHeight U B).ncard : ℝ) := by
+  sorry
+
+end TruthMines.FanoThreefold43Manin
+
+end
