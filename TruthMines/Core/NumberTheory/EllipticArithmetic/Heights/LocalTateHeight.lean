@@ -304,7 +304,8 @@ private theorem logDuplicationRatio_eq_zero_of_unit_coeffs
     radius_sym2x_self_eq_of_nonarch v hv, Real.log_pow, Real.log_pow]
   ring
 
-private theorem logDuplicationRatio_zero (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) :
+/-- The identity's Kummer coordinates are fixed and have radius one. -/
+theorem logDuplicationRatio_zero (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) :
     logDuplicationRatio v W 0 = 0 := by
   have h : addSubEval W (![1,0,0] : Fin 3 → K) = ![1,0,0] := by
     ext i : 1
@@ -367,36 +368,38 @@ section Iteration
 
 variable [DecidableEq K]
 
-private def doublingOrbitTerm (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+/-- The (n)-th geometric correction along the native doubling orbit. -/
+def localTateSeriesTerm (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (P : W.toAffine.Point) (n : ℕ) : ℝ :=
   (1 / 4 : ℝ) ^ (n + 1) * logDuplicationRatio v W ((2 ^ n) • P)
 
-private theorem summable_doublingOrbitTerm (v : AbsoluteValue K ℝ)
+/-- The bounded local distortion makes Tate's correction series summable. -/
+theorem summable_localTateSeriesTerm (v : AbsoluteValue K ℝ)
     (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point) :
-    Summable (doublingOrbitTerm v W P) := by
+    Summable (localTateSeriesTerm v W P) := by
   obtain ⟨C, hC, hC'⟩ := logDuplicationRatio_bounded v W
   have hs : Summable (fun n : ℕ ↦ (1 / 4 : ℝ) ^ (n + 1) * C) := by
     simpa only [pow_succ, mul_assoc] using
       (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
         (by norm_num : (1 / 4:ℝ) < 1)).mul_right ((1 / 4:ℝ) * C)
   refine Summable.of_norm_bounded hs (fun n ↦ ?_)
-  rw [doublingOrbitTerm, norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+  rw [localTateSeriesTerm, norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
     Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hC' _) (by positivity)
 
 private def localCorrection (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (P : W.toAffine.Point) : ℝ :=
-  ∑' n, doublingOrbitTerm v W P n
+  ∑' n, localTateSeriesTerm v W P n
 
 private theorem localCorrection_zero (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) :
     localCorrection v W 0 = 0 := by
-  simp [localCorrection, doublingOrbitTerm, logDuplicationRatio_zero]
+  simp [localCorrection, localTateSeriesTerm, logDuplicationRatio_zero]
 
 private theorem localCorrection_eq_zero_of_logDuplicationRatio_eq_zero
     {v : AbsoluteValue K ℝ} {W : WeierstrassCurve K} (P : W.toAffine.Point)
     (h : ∀ Q : W.toAffine.Point, logDuplicationRatio v W Q = 0) :
     localCorrection v W P = 0 := by
-  simp [localCorrection, doublingOrbitTerm, h]
+  simp [localCorrection, localTateSeriesTerm, h]
 
 /-- The model-dependent local summand of the relative Néron–Tate height,
 halved as in `numberFieldNeronTateHeight`. For Core's normalized `Place.abv`
@@ -409,7 +412,7 @@ the zero convention, not an assertion of continuity at the pole. -/
 def localNumberFieldNeronTateHeight (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (P : W.toAffine.Point) : ℝ :=
   (1 / 2 : ℝ) * (Real.log (⨆ j, v (P.xRep j)) +
-    ∑' n : ℕ, (1 / 4 : ℝ) ^ (n + 1) * logDuplicationRatio v W ((2 ^ n) • P))
+    ∑' n : ℕ, localTateSeriesTerm v W P n)
 
 private theorem localNumberFieldNeronTateHeight_eq (v : AbsoluteValue K ℝ)
     (W : WeierstrassCurve K) (P : W.toAffine.Point) :
@@ -441,7 +444,7 @@ theorem localNumberFieldNeronTateHeight_abv_pow [DecidableEq K] (v w : AbsoluteV
     rw [← tsum_mul_left]
     apply tsum_congr
     intro n
-    simp only [doublingOrbitTerm, ← logDuplicationRatio_abv_pow v w d h]
+    simp only [localTateSeriesTerm, ← logDuplicationRatio_abv_pow v w d h]
     ring
   simp only [localNumberFieldNeronTateHeight_eq, hc, radius_abv_pow v w d h, Real.log_pow]
   ring
@@ -463,6 +466,15 @@ private theorem log_radius_xRep (v : AbsoluteValue K ℝ) {W : WeierstrassCurve 
   match P with
   | 0 => simp
   | .some .. => simp [max_comm]
+
+/-- If the distortion vanishes along this orbit, the local function is exactly
+half the naive local height of the point. -/
+theorem localNumberFieldNeronTateHeight_eq_half_logPos_of_tateSeries_zero [DecidableEq K]
+    (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) (P : W.toAffine.Point)
+    (h : ∀ n, localTateSeriesTerm v W P n = 0) :
+    localNumberFieldNeronTateHeight v W P = (1 / 2 : ℝ) * Real.posLog (v (P.xRep 0)) := by
+  rw [localNumberFieldNeronTateHeight_eq, log_radius_xRep]
+  simp [localCorrection, h]
 
 /-- The extension at the identity is zero; no continuity at the pole is asserted. -/
 @[simp]
@@ -514,7 +526,6 @@ private theorem logDuplicationRatio_eq_double_sub {W : WeierstrassCurve K} [Deci
   have hv : v t ≠ 0 := v.ne_zero_iff.mpr ht
   have hr := radius_pos v (((2 : ℕ) • P).xRep_ne_zero)
   rw [logDuplicationRatio_eq, ← h, radius_smul, radius_sym2x_zero, Real.log_mul hv hr.ne']
-
 
 section NumberField
 
@@ -644,10 +655,10 @@ private theorem placeSum_eq_of_zero_outside (f : AbsoluteValue K ℝ → ℝ)
 private def scaledNaive {W : WeierstrassCurve K} (P : W.toAffine.Point) (n : ℕ) : ℝ :=
   (1 / 4 : ℝ) ^ n * ((2 ^ n) • P).naiveHeight
 
-private theorem placeSum_doublingOrbitTerm {W : WeierstrassCurve K}
+private theorem placeSum_localTateSeriesTerm {W : WeierstrassCurve K}
     (P : W.toAffine.Point) (n : ℕ) :
-    placeSum (fun v ↦ doublingOrbitTerm v W P n) = scaledNaive P (n + 1) - scaledNaive P n := by
-  simp only [doublingOrbitTerm, scaledNaive]
+    placeSum (fun v ↦ localTateSeriesTerm v W P n) = scaledNaive P (n + 1) - scaledNaive P n := by
+  simp only [localTateSeriesTerm, scaledNaive]
   rw [placeSum_mul, placeSum_logDuplicationRatio]
   have h : (2 ^ (n + 1) : ℕ) • P = (2 : ℕ) • ((2 ^ n) • P) := by
     rw [pow_succ, mul_nsmul]
@@ -655,26 +666,26 @@ private theorem placeSum_doublingOrbitTerm {W : WeierstrassCurve K}
   simp only [pow_succ]
   ring
 
-private theorem sum_placeSum_doublingOrbitTerm {W : WeierstrassCurve K}
+private theorem sum_placeSum_localTateSeriesTerm {W : WeierstrassCurve K}
     (P : W.toAffine.Point) (n : ℕ) :
-    (∑ j ∈ Finset.range n, placeSum (fun v ↦ doublingOrbitTerm v W P j)) =
+    (∑ j ∈ Finset.range n, placeSum (fun v ↦ localTateSeriesTerm v W P j)) =
       scaledNaive P n - P.naiveHeight := by
   induction n with
   | zero => simp [scaledNaive]
   | succ n ih =>
-    rw [Finset.sum_range_succ, ih, placeSum_doublingOrbitTerm]
+    rw [Finset.sum_range_succ, ih, placeSum_localTateSeriesTerm]
     ring
 
 -- Only the fixed finite exceptional set participates in the finite/infinite sum exchange.
 private theorem placeSum_comm_partial_sum {W : WeierstrassCurve K}
     (P : W.toAffine.Point) (n : ℕ) {S : Finset (FinitePlace K)}
     (hS : ∀ v ∉ S, ∀ P : W.toAffine.Point, logDuplicationRatio v.val W P = 0) :
-    placeSum (fun v ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j) =
-      ∑ j ∈ Finset.range n, placeSum (fun v ↦ doublingOrbitTerm v W P j) := by
+    placeSum (fun v ↦ ∑ j ∈ Finset.range n, localTateSeriesTerm v W P j) =
+      ∑ j ∈ Finset.range n, placeSum (fun v ↦ localTateSeriesTerm v W P j) := by
   have hzero (v : FinitePlace K) (hv : v ∉ S) (j : ℕ) :
-      doublingOrbitTerm v.val W P j = 0 := by simp [doublingOrbitTerm, hS v hv]
+      localTateSeriesTerm v.val W P j = 0 := by simp [localTateSeriesTerm, hS v hv]
   rw [placeSum_eq_of_zero_outside _ (S := S) (fun v hv ↦ by simp [hzero v hv])]
-  have hterm (j : ℕ) := placeSum_eq_of_zero_outside (fun v ↦ doublingOrbitTerm v W P j)
+  have hterm (j : ℕ) := placeSum_eq_of_zero_outside (fun v ↦ localTateSeriesTerm v W P j)
     (S := S) (fun v hv ↦ hzero v hv j)
   simp only [hterm, Finset.sum_add_distrib, Finset.mul_sum]
   exact congrArg₂ (· + ·) Finset.sum_comm Finset.sum_comm
@@ -682,17 +693,17 @@ private theorem placeSum_comm_partial_sum {W : WeierstrassCurve K}
 private theorem tendsto_placeSum_partial_sum {W : WeierstrassCurve K} [W.IsElliptic]
     (P : W.toAffine.Point) {S : Finset (FinitePlace K)}
     (hS : ∀ v ∉ S, ∀ P : W.toAffine.Point, logDuplicationRatio v.val W P = 0) :
-    Tendsto (fun n ↦ placeSum (fun v ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j))
+    Tendsto (fun n ↦ placeSum (fun v ↦ ∑ j ∈ Finset.range n, localTateSeriesTerm v W P j))
       atTop (𝓝 (placeSum (fun v ↦ localCorrection v W P))) := by
   have hterm (v : AbsoluteValue K ℝ) :
-      Tendsto (fun n ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j)
+      Tendsto (fun n ↦ ∑ j ∈ Finset.range n, localTateSeriesTerm v W P j)
         atTop (𝓝 (localCorrection v W P)) :=
-    (summable_doublingOrbitTerm v W P).hasSum.tendsto_sum_nat
+    (summable_localTateSeriesTerm v W P).hasSum.tendsto_sum_nat
   have hcorr := placeSum_eq_of_zero_outside (fun v ↦ localCorrection v W P) (S := S)
     (fun v hv ↦ localCorrection_eq_zero_of_logDuplicationRatio_eq_zero P (hS v hv))
   have hpart (n : ℕ) :=
-    placeSum_eq_of_zero_outside (fun v ↦ ∑ j ∈ Finset.range n, doublingOrbitTerm v W P j)
-      (S := S) (fun v hv ↦ by simp [doublingOrbitTerm, hS v hv])
+    placeSum_eq_of_zero_outside (fun v ↦ ∑ j ∈ Finset.range n, localTateSeriesTerm v W P j)
+      (S := S) (fun v hv ↦ by simp [localTateSeriesTerm, hS v hv])
   rw [hcorr]
   simp_rw [hpart]
   exact (tendsto_finsetSum _ (fun v _ ↦ (hterm v.val).const_mul (v.mult : ℝ))).add
@@ -703,7 +714,7 @@ private theorem numberFieldNeronTateHeight_eq_placeSum (W : WeierstrassCurve K)
     numberFieldNeronTateHeight W P = placeSum (fun v ↦ localNumberFieldNeronTateHeight v W P) := by
   obtain ⟨S, hS⟩ := logDuplicationRatio_finiteException W
   have hC := tendsto_placeSum_partial_sum P hS
-  simp_rw [placeSum_comm_partial_sum P _ hS, sum_placeSum_doublingOrbitTerm P] at hC
+  simp_rw [placeSum_comm_partial_sum P _ hS, sum_placeSum_localTateSeriesTerm P] at hC
   have hlim : Tendsto (scaledNaive P) atTop (𝓝 (2 * numberFieldNeronTateHeight W P)) := by
     change Tendsto (fun n : ℕ ↦ (1 / 4 : ℝ)^n * ((2 ^ n) • P).naiveHeight)
       atTop (𝓝 (2 * numberFieldNeronTateHeight W P))

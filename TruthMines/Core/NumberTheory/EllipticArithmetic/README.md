@@ -78,6 +78,17 @@ zero, not a continuity claim at the pole. The normalized theorem
 is carried by the weight, rather than being applied a second time to the
 Mathlib finite-place absolute value.
 
+[Heights/LocalNeronHeight.lean](Heights/LocalNeronHeight.lean) subtracts the
+logarithmic discriminant term from the local Tate series and proves
+invariance under every admissible Weierstrass change on nonidentity points.
+[Heights/LocalNeronHeightSmooth.lean](Heights/LocalNeronHeightSmooth.lean)
+proves Silverman's smooth-reduction formula for the actual subgroup
+`E₀` of any minimal elliptic model over `ℚ_[p]`, for every prime. Smooth
+affine specialization keeps at least one duplication quartic nonzero;
+at infinity the normalized numerator is a unit. Since `E₀` is a subgroup,
+the Tate correction is zero along the doubling orbit. These statements
+cover smooth points at bad reduction, not only good reduction.
+
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
 the regulator of the smaller lattice is the actual subgroup index squared
