@@ -48,15 +48,6 @@ theorem sum {s : Finset ι} {F : ι → Ω → K}
     simp only [sum_insert hi]
     exact V.add (h i (mem_insert_self _ _)) (ih fun j hj => h j (mem_insert_of_mem hj))
 
-theorem product {s : Finset ι} {F : ι → Ω → K}
-    (h : ∀ i ∈ s, V.mem d (F i)) : V.mem (d*s.card) (fun x => ∏ i ∈ s, F i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using V.constant 1
-  | @insert i s hi ih =>
-    simp only [prod_insert hi, card_insert_of_notMem hi, Nat.mul_succ, Nat.add_comm (d*s.card)]
-    exact V.mul (h i (mem_insert_self _ _)) (ih fun j hj => h j (mem_insert_of_mem hj))
-
 /-- The coefficient of order k of a product of binomials uses at most
 k nonconstant factors. This form also handles repeated wires. -/
 theorem choose_sum {w : ι → Ω → ℕ} {s : Finset ι}
