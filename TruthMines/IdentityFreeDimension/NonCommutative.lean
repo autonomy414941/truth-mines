@@ -21,6 +21,13 @@ of basis vectors vanish.  It is free of rank `3 k`, neither commutative nor asso
 * `multilinear_identity_of_T`, `identity_of_T`: hence an identity of `T k R` of degree `≤ k + 1`
   yields identities of `W k R` in which every commutativity class consists of a single monomial,
   and the theorems on `W k R` show that all coefficients vanish.
+* `eq_of_commRel_of_tmap_fst`: the classes of tagged trees have no symmetries, so the
+  multiplicities that force `2 ≠ 0` in the commutative case are all equal to one here, and
+  `identity_of_T` holds over every infinite field.
+
+The algebra `T k R` has no identity element when `k ≥ 1`: if `y` is supported on the tag `0`,
+then every product `x * y` is supported on the tag `1`.  The unital statements are about its
+unital hull `Unitization R (T k R)`, of rank `3 k + 1`.
 -/
 
 namespace TruthMines.IdentityFreeDimension
@@ -79,6 +86,49 @@ theorem ptag_injective (τ : Fin 3) : Function.Injective fun t : FreeMagma α =>
   intro u y h
   have h' : ptag u τ = ptag y τ := h
   exact (ptag_rigid y u τ τ (by rw [h']; exact CommRel.refl _)).2
+
+/-- **Labellings of tagged trees are rigid.**  Two labellings of a tree in the commutativity
+class of a positionally tagged tree that agree up to commutativity are equal: such a tree has no
+non-trivial symmetry. -/
+theorem eq_of_commRel_of_tmap_fst {β : Type*} : ∀ (w : FreeMagma α) (τ : Fin 3)
+    (t t' : FreeMagma ((α × Fin 3) × β)), CommRel (tmap Prod.fst t) (ptag w τ) →
+    tmap Prod.fst t' = tmap Prod.fst t → CommRel t t' → t = t' := by
+  intro w
+  induction w using FreeMagma.rec with
+  | of a =>
+    intro τ t t' h0 he h
+    have h0' : tmap Prod.fst t = FreeMagma.of (a, τ) := h0.eq_of
+    cases t' with
+    | of p' => exact h.eq_of
+    | mul t1' t2' =>
+      rw [h0'] at he
+      simp [tmap] at he
+  | mul w1 w2 ih1 ih2 =>
+    intro τ t t' h0 he h
+    cases t with
+    | of p => exact absurd h0 CommRel.not_of_mul
+    | mul t1 t2 =>
+      cases t' with
+      | of p' => simp [tmap] at he
+      | mul t1' t2' =>
+        have he' : FreeMagma.mul (tmap Prod.fst t1') (tmap Prod.fst t2')
+            = FreeMagma.mul (tmap Prod.fst t1) (tmap Prod.fst t2) := he
+        injection he' with e1 e2
+        have h0' : CommRel (FreeMagma.mul (tmap Prod.fst t1) (tmap Prod.fst t2))
+            (FreeMagma.mul (ptag w1 (τ + 1)) (ptag w2 (τ + 2))) := h0
+        have key : ∀ a : Fin 3, a + 1 ≠ a + 2 := by decide
+        rcases commRel_mul_iff.mp h with ⟨g1, g2⟩ | ⟨g1, g2⟩
+        · rcases commRel_mul_iff.mp h0' with ⟨a1, a2⟩ | ⟨a1, a2⟩
+          · rw [ih1 (τ + 1) t1 t1' a1 e1 g1, ih2 (τ + 2) t2 t2' a2 e2 g2]
+          · rw [ih2 (τ + 2) t1 t1' a1 e1 g1, ih1 (τ + 1) t2 t2' a2 e2 g2]
+        · -- a swap of the two labelled subtrees would make the two tagged subtrees equivalent
+          have h12 : CommRel (tmap Prod.fst t1) (tmap Prod.fst t2) := by
+            rw [← e2]; exact g1.tmap Prod.fst
+          rcases commRel_mul_iff.mp h0' with ⟨a1, a2⟩ | ⟨a1, a2⟩
+          · exact absurd (ptag_rigid w2 w1 (τ + 2) (τ + 1) ((a1.symm.trans h12).trans a2)).1
+              (key τ)
+          · exact absurd (ptag_rigid w2 w1 (τ + 2) (τ + 1) ((a2.symm.trans h12.symm).trans a1)).1
+              (key τ)
 
 /-- The positional tags of a tree with distinct leaves are induced by a tagging of the
 variables. -/
@@ -345,11 +395,15 @@ section General
 
 variable {K : Type*} [Field K] {k : ℕ} {X : Type*}
 
-/-- **Arbitrary identities of the tagged algebra.**  Let `K` be an infinite field of
-characteristic different from two and `k ≥ 1`.  A polynomial of the free non-associative algebra
-(no commutativity; any set of variables, not necessarily multilinear) all of whose monomials have
-degree at most `k + 1` and which vanishes identically on `T k K`, of dimension `3 k`, is zero. -/
-theorem identity_of_T [Infinite K] (h2 : (2 : K) ≠ 0) (hk : 0 < k)
+/-- **Arbitrary identities of the tagged algebra.**  Let `K` be an infinite field (of any
+characteristic) and `k ≥ 1`.  A polynomial of the free non-associative algebra (no commutativity;
+any set of variables, not necessarily multilinear) all of whose monomials have degree at most
+`k + 1` and which vanishes identically on `T k K`, of dimension `3 k`, is zero.
+
+Unlike for the commutative algebra `W k K`, characteristic two is allowed: the classes of tagged
+trees have no symmetries (`eq_of_commRel_of_tmap_fst`), so the multiplicities of
+`classSum_eq_zero_of_card_ne_zero` are all equal to one. -/
+theorem identity_of_T [Infinite K] (hk : 0 < k)
     {f : FreeNonUnitalNonAssocAlgebra K X}
     (hdeg : ∀ w ∈ f.coeff.support, Multiset.card (leaves w) ≤ k + 1)
     (hT : ∀ x : X → T k K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) : f = 0 := by
@@ -388,17 +442,33 @@ theorem identity_of_T [Infinite K] (h2 : (2 : K) ≠ 0) (hk : 0 < k)
     rw [hgs] at hs
     obtain ⟨w, -, rfl⟩ := Finset.mem_image.mp hs
     rw [(ptag_rigid w0 w 0 0 hrel).2]
-  have hcls := classSum_eq_zero_of_identity h2 hk hgdeg hgW (ptag w0 0)
+  -- every class met by `g` has exactly one labelling equivalent to the canonical annotation
+  have hcard : ∀ s : FreeMagma (X × Fin 3), (∃ u ∈ g.coeff.support, CommRel u s) →
+      ((((lab (range k) s).filter fun t => CommRel t (ann s 0 0)).card : ℕ) : K) ≠ 0 := by
+    rintro s ⟨u, hu, hus⟩
+    rw [hgs] at hu
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hu
+    have hs : ni s ≤ k := by rw [← hus.ni_eq, ni_ptag]; exact hni w hw
+    have hone : ((lab (range k) s).filter fun t => CommRel t (ann s 0 0)).card = 1 := by
+      refine Finset.card_eq_one.mpr ⟨ann s 0 0, Finset.eq_singleton_iff_unique_mem.mpr
+        ⟨Finset.mem_filter.mpr ⟨ann_mem_lab hk hs, CommRel.refl _⟩, fun t ht => ?_⟩⟩
+      obtain ⟨htl, hta⟩ := Finset.mem_filter.mp ht
+      have hfst : tmap Prod.fst t = s := (mem_lab.mp htl).1
+      exact eq_of_commRel_of_tmap_fst w 0 t (ann s 0 0) (by rw [hfst]; exact hus.symm)
+        (by rw [hfst, tmap_fst_ann]) hta
+    rw [hone, Nat.cast_one]
+    exact one_ne_zero
+  have hcls := classSum_eq_zero_of_card_ne_zero hk hgdeg hgW hcard (ptag w0 0)
     (by rw [ni_ptag]; exact hni w0 hw0)
   rwa [sum_commRel_eq_of_rigid g.coeff (ptag w0 0) hrig, hgc] at hcls
 
 /-- The same statement for the unital hull `Unitization K (T k K)`, of dimension `3 k + 1`. -/
-theorem identity_of_unitization_T [Infinite K] (h2 : (2 : K) ≠ 0) (hk : 0 < k)
+theorem identity_of_unitization_T [Infinite K] (hk : 0 < k)
     {f : FreeNonUnitalNonAssocAlgebra K X}
     (hdeg : ∀ w ∈ f.coeff.support, Multiset.card (leaves w) ≤ k + 1)
     (hU : ∀ x : X → Unitization K (T k K), FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :
     f = 0 :=
-  identity_of_T h2 hk hdeg (lift_eq_zero_of_unitization hU)
+  identity_of_T hk hdeg (lift_eq_zero_of_unitization hU)
 
 end General
 

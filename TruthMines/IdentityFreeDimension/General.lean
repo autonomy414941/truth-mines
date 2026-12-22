@@ -14,8 +14,9 @@ consequence of commutativity.
 The proof evaluates at a generic point.  The coefficient of the monomial attached to the canonical
 annotation of a tree `T` is the class sum of `T` times the number of labellings of `T` that are
 equivalent to the canonical one, plus contributions of classes of larger potential
-(`ann_unique`).  The multiplicity is a power of two (`exists_card_commRel_lab`), hence invertible
-when `2 ≠ 0`.
+(`ann_unique`).  So the class sums vanish as soon as these multiplicities are non-zero in `K`
+(`classSum_eq_zero_of_card_ne_zero`, valid in every characteristic).  In general the multiplicity
+is a power of two (`exists_card_commRel_lab`), hence invertible when `2 ≠ 0`.
 -/
 
 namespace TruthMines.IdentityFreeDimension
@@ -118,12 +119,23 @@ theorem sum_sc_lab_eq_zero [Infinite K] (hk : 0 < k) {f : FreeNonUnitalNonAssocA
   refine Finset.sum_congr rfl fun t _ => ?_
   ring
 
-/-- The coefficients of every commutativity class sum to zero. -/
-theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := X))]
-    [DecidableRel (CommRel (α := X × ℕ))] (h2 : (2 : K) ≠ 0)
+/-- The canonical annotation of a tree with at most `k` internal nodes is a labelling by
+`range k`. -/
+theorem ann_mem_lab (hk : 0 < k) {T : FreeMagma X} (hT : ni T ≤ k) :
+    ann T 0 0 ∈ lab (range k) T := by
+  refine mem_lab.mpr ⟨tmap_fst_ann T 0 0, fun p hp => ?_⟩
+  rw [Finset.mem_range]
+  rcases ann_snd_mem T 0 0 p hp with h | h <;> omega
+
+/-- The coefficients of every commutativity class sum to zero, as soon as for every class met by
+`f` the number of labellings equivalent to the canonical annotation is non-zero in `K`. -/
+theorem classSum_eq_zero_of_card_ne_zero [Infinite K] [DecidableRel (CommRel (α := X))]
+    [DecidableRel (CommRel (α := X × ℕ))]
     (hk : 0 < k) {f : FreeNonUnitalNonAssocAlgebra K X}
     (hdeg : ∀ w ∈ f.coeff.support, ni w ≤ k)
-    (hW : ∀ x : X → W k K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :
+    (hW : ∀ x : X → W k K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0)
+    (hcard : ∀ T : FreeMagma X, (∃ w ∈ f.coeff.support, CommRel w T) →
+      ((((lab (range k) T).filter fun t => CommRel t (ann T 0 0)).card : ℕ) : K) ≠ 0) :
     ∀ T : FreeMagma X, ni T ≤ k →
       ∑ w ∈ f.coeff.support with CommRel w T, f.coeff w = 0 := by
   have hbound : ∀ T : FreeMagma X, ni T ≤ k → psi (k + 2) T ≤ (k + 2) * (k + 2) ^ (k + 2) := by
@@ -151,8 +163,9 @@ theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := 
     rw [hsum] at hsum'
     have hsc1 : sc (tmap Prod.snd (ann T 0 0)) Ks 0 = 1 :=
       sc_ann T 0 0 0 (fun _ => rfl) (fun _ => le_rfl)
-    -- the multiplicity of the class of `T` is a power of two
-    have hNT : N T ≠ 0 := by
+    -- the multiplicity of the class of `T` is the number of labellings in the class of `ann T`
+    have hNT : (∃ w ∈ f.coeff.support, CommRel w T) → N T ≠ 0 := by
+      intro hexT
       have h01 : ∀ t ∈ (lab (range k) T).filter (fun t => leaves t = m),
           ((sc (tmap Prod.snd t) Ks 0 : ℤ) : K)
             = if sc (tmap Prod.snd t) Ks 0 ≠ 0 then 1 else 0 := by
@@ -166,12 +179,6 @@ theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := 
             exact absurd h (lt_irrefl _)
           · rw [sc_commRel (h.tmap Prod.snd), hsc1]
             simp
-      have hmem : ann T 0 0 ∈ ((lab (range k) T).filter (fun t => leaves t = m)).filter
-          (fun t => sc (tmap Prod.snd t) Ks 0 ≠ 0) := by
-        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨mem_lab.mpr
-          ⟨tmap_fst_ann T 0 0, fun p hp => ?_⟩, rfl⟩, by rw [hsc1]; exact one_ne_zero⟩
-        rw [Finset.mem_range]
-        rcases ann_snd_mem T 0 0 p hp with h | h <;> omega
       show ∑ t ∈ lab (range k) T with leaves t = m, ((sc (tmap Prod.snd t) Ks 0 : ℤ) : K) ≠ 0
       rw [Finset.sum_congr rfl h01, Finset.sum_boole]
       have hfilt : ((lab (range k) T).filter (fun t => leaves t = m)).filter
@@ -188,12 +195,8 @@ theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := 
           · exact ⟨htl, h⟩
         · rintro ⟨htl, h⟩
           exact ⟨⟨htl, h.leaves_eq⟩, by rw [sc_commRel (h.tmap Prod.snd), hsc1]; exact one_ne_zero⟩
-      rw [hfilt] at hmem ⊢
-      obtain ⟨e, he⟩ := exists_card_commRel_lab (range k) (ann T 0 0)
-      rcases he T with h0 | hpow
-      · exact absurd h0 (Finset.card_ne_zero.mpr ⟨_, hmem⟩)
-      · rw [hpow, Nat.cast_pow, Nat.cast_ofNat]
-        exact pow_ne_zero e h2
+      rw [hfilt]
+      exact hcard T hexT
     -- classes other than the class of `T` do not contribute
     have hzero : ∀ r ∈ f.coeff.support.image rep, ¬ CommRel r T →
         (∑ w ∈ f.coeff.support with CommRel w r, f.coeff w) * N r = 0 := by
@@ -218,6 +221,9 @@ theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := 
           rwa [hfst, tmap_fst_ann] at h'
     by_cases hex : ∃ r ∈ f.coeff.support.image rep, CommRel r T
     · obtain ⟨r0, hr0, hr0T⟩ := hex
+      have hexT : ∃ w ∈ f.coeff.support, CommRel w T := by
+        obtain ⟨w2, hw2, rfl⟩ := Finset.mem_image.mp hr0
+        exact ⟨w2, hw2, (rep_rel w2).symm.trans hr0T⟩
       have hz' : ∀ r ∈ f.coeff.support.image rep, r ≠ r0 →
           (∑ w ∈ f.coeff.support with CommRel w r, f.coeff w) * N r = 0 := by
         intro r hr hne
@@ -238,10 +244,30 @@ theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := 
       rw [hfil]
       rcases mul_eq_zero.mp hsum'.symm with h | h
       · exact h
-      · exact absurd h hNT
+      · exact absurd h (hNT hexT)
     · refine Finset.sum_eq_zero fun w hw => ?_
       rw [Finset.mem_filter] at hw
       exact absurd ⟨rep w, Finset.mem_image_of_mem _ hw.1, (rep_rel w).trans hw.2⟩ hex
+
+/-- The coefficients of every commutativity class sum to zero: the multiplicity is a power of two
+(`exists_card_commRel_lab`), hence invertible when `2 ≠ 0`. -/
+theorem classSum_eq_zero_of_identity [Infinite K] [DecidableRel (CommRel (α := X))]
+    [DecidableRel (CommRel (α := X × ℕ))] (h2 : (2 : K) ≠ 0)
+    (hk : 0 < k) {f : FreeNonUnitalNonAssocAlgebra K X}
+    (hdeg : ∀ w ∈ f.coeff.support, ni w ≤ k)
+    (hW : ∀ x : X → W k K, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :
+    ∀ T : FreeMagma X, ni T ≤ k →
+      ∑ w ∈ f.coeff.support with CommRel w T, f.coeff w = 0 := by
+  refine classSum_eq_zero_of_card_ne_zero hk hdeg hW fun T hexT => ?_
+  obtain ⟨w, hw, hwT⟩ := hexT
+  have hT : ni T ≤ k := by rw [← hwT.ni_eq]; exact hdeg w hw
+  have hmem : ann T 0 0 ∈ (lab (range k) T).filter (fun t => CommRel t (ann T 0 0)) :=
+    Finset.mem_filter.mpr ⟨ann_mem_lab hk hT, CommRel.refl _⟩
+  obtain ⟨e, he⟩ := exists_card_commRel_lab (range k) (ann T 0 0)
+  rcases he T with h0 | hpow
+  · exact absurd h0 (Finset.card_ne_zero.mpr ⟨_, hmem⟩)
+  · rw [hpow, Nat.cast_pow, Nat.cast_ofNat]
+    exact pow_ne_zero e h2
 
 omit [DecidableEq X] in
 /-- **Arbitrary identities.**  Let `K` be an infinite field of characteristic different from two

@@ -73,7 +73,8 @@ its monomials `w ∈ f.coeff.support` are binary trees whose degree is the numbe
 
 The analogous question for the free non-associative algebra without commutativity, asked in the
 same place, is treated in `TruthMines.IdentityFreeDimension.NonCommutativeMain`: there the
-smallest dimension lies between `d` and `3 (d - 1)`.
+smallest dimension of a unital algebra, which is what the question asks for, lies between `d`
+and `3 d - 2`; if no identity element is required it lies between `d` and `3 (d - 1)`.
 
 In characteristic two, and over finite fields, only the multilinear statements are proved here.
 The argument for arbitrary identities extracts coefficients of polynomial functions (which needs

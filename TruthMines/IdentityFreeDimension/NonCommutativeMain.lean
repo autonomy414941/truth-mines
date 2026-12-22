@@ -8,21 +8,25 @@ Mukhopadhyay, Ramya and Shastri (*Efficient Polynomial Identity Testing Over Non
 Algebras*, APPROX/RANDOM 2025, arXiv:2509.11349) also construct a unital non-associative,
 non-commutative algebra of dimension `d (d + 1) ^ 2 + 1` without identities of degree `≤ d` in
 the free non-associative algebra (no commutativity; Section 3.1, Lemma 10), and ask for the
-smallest possible dimension in this setting as well (Section 5, Question 2, last sentence).
+smallest possible dimension of a *unital* algebra in this setting as well (Section 5,
+Question 2, last sentence).
 
 Write `d = k + 2`.  The statements proved here are:
 
-* `noncommutative_dimension_of_char_ne_two`: over an infinite field `K` of characteristic
-  different from two, the algebra `T (d - 1) K` of dimension `3 (d - 1)` and its unital hull of
-  dimension `3 d - 2` satisfy no non-zero polynomial identity whose monomials have degree `≤ d`,
-  while every algebra of dimension `≤ d - 1` satisfies a non-zero multilinear identity of
-  degree `d`.  So the smallest dimension lies between `d` and `3 (d - 1)`, and between `d` and
-  `3 d - 2` for unital algebras: it grows linearly in `d`.
-* `noncommutative_dimension`: the same statements for multilinear identities over an arbitrary
-  field.
+* `noncommutative_dimension_of_infinite`: over every infinite field `K` (characteristic two
+  included), the unital hull of `T (d - 1) K`, of dimension `3 d - 2`, satisfies no non-zero
+  polynomial identity whose monomials have degree `≤ d`, and neither does the algebra
+  `T (d - 1) K` itself, of dimension `3 (d - 1)`, which has no identity element; while every
+  algebra of dimension `≤ d - 1` satisfies a non-zero multilinear identity of degree `d`.
 * `exists_multilinear_identity_of_unital_nc`: a unital algebra of even dimension `d` satisfies a
-  non-zero multilinear identity of degree `d`, so for even `d` the unital hull needs dimension
-  at least `d + 1`.
+  non-zero multilinear identity of degree `d`.
+* `noncommutative_dimension`: the statements of the first item for multilinear identities over
+  an arbitrary field.
+
+So the answer to the question of the source, the smallest dimension of a unital algebra without
+identities of degree `≤ d`, lies between `d` (`d + 1` if `d` is even) and `3 d - 2`.  If no
+identity element is required, the smallest dimension lies between `d` and `3 (d - 1)`.  In both
+forms it grows linearly in `d`.
 
 The lower bound is the alternating left-normed product
 `altLeftNormed K k = ∑ σ, sign σ • ((⋯((x_{σ 0} * x_{σ 1}) * x_{σ 2}) ⋯) * x_{σ k})` of degree
@@ -230,17 +234,17 @@ theorem exists_multilinear_identity_of_unital_nc (K : Type*) [Field K] (k : ℕ)
   ⟨altLeftNormed K k, isMultilinear_altLeftNormed K k, altLeftNormed_ne_zero K k,
     altLeftNormed_eq_zero_of_unital K k hk A hA⟩
 
-/-- **Non-commutative identities: the minimal dimension is between `d` and `3 (d - 1)`**, where
+/-- **Non-commutative identities: the minimal dimension of a unital algebra is between `d` and
+`3 d - 2`**, and between `d` and `3 (d - 1)` if no identity element is required, where
 `d = k + 2`.
 
-Let `K` be an infinite field of characteristic different from two.  The non-associative algebra
-`T (k + 1) K` has dimension `3 (k + 1)`, its unital hull has dimension `3 (k + 1) + 1` (and has
-an identity element), and a polynomial of the free non-associative algebra (no commutativity)
-whose monomials have degree at most `k + 2` and which vanishes identically on one of them is
-zero.  On the other hand, every `K`-algebra of dimension at most `k + 1` satisfies a non-zero
-multilinear identity of degree `k + 2`. -/
-theorem noncommutative_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite K]
-    (h2 : (2 : K) ≠ 0) (k : ℕ) :
+Let `K` be an infinite field, of any characteristic.  The non-associative algebra `T (k + 1) K`
+has dimension `3 (k + 1) = 3 (d - 1)`, its unital hull has dimension `3 (k + 1) + 1 = 3 d - 2`
+(and has an identity element), and a polynomial of the free non-associative algebra (no
+commutativity) whose monomials have degree at most `k + 2` and which vanishes identically on one
+of them is zero.  On the other hand, every `K`-algebra of dimension at most `k + 1`, unital or
+not, satisfies a non-zero multilinear identity of degree `k + 2`. -/
+theorem noncommutative_dimension_of_infinite (K : Type u) [Field K] [Infinite K] (k : ℕ) :
     Module.finrank K (T (k + 1) K) = 3 * (k + 1) ∧
     (∀ (X : Type x) (f : FreeNonUnitalNonAssocAlgebra K X),
       (∀ t ∈ f.coeff.support, Multiset.card (leaves t) ≤ k + 2) →
@@ -256,18 +260,18 @@ theorem noncommutative_dimension_of_char_ne_two (K : Type u) [Field K] [Infinite
       ∃ f : FreeNonUnitalNonAssocAlgebra K (Fin (k + 2)), IsMultilinear f ∧ f ≠ 0 ∧
         (∀ t ∈ f.coeff.support, Multiset.card (leaves t) = k + 2) ∧
         ∀ x : Fin (k + 2) → A, FreeNonUnitalNonAssocAlgebra.lift K x f = 0) :=
-  ⟨T.finrank_eq, fun _ _ hdeg hT => identity_of_T h2 (Nat.succ_pos k) hdeg hT,
+  ⟨T.finrank_eq, fun _ _ hdeg hT => identity_of_T (Nat.succ_pos k) hdeg hT,
     finrank_unitization_T, fun a => ⟨one_mul a, mul_one a⟩,
-    fun _ _ hdeg hU => identity_of_unitization_T h2 (Nat.succ_pos k) hdeg hU,
+    fun _ _ hdeg hU => identity_of_unitization_T (Nat.succ_pos k) hdeg hU,
     fun A _ _ _ _ _ hA => by
       obtain ⟨f, hf, hne, h0⟩ := exists_multilinear_identity_of_finrank_le_nc K (k + 1) A hA
       exact ⟨f, hf, hne, fun t ht => hf.card_leaves ht, h0⟩⟩
 
 /-- **Multilinear non-commutative identities over an arbitrary field.**  With `d = k + 2`: the
-algebra `T (k + 1) K` of dimension `3 (k + 1)` and its unital hull of dimension `3 (k + 1) + 1`
-satisfy no non-zero multilinear identity of degree `n ≤ k + 2` of the free non-associative
-algebra, while every `K`-algebra of dimension at most `k + 1` satisfies a non-zero multilinear
-identity of degree `k + 2`. -/
+algebra `T (k + 1) K` of dimension `3 (k + 1) = 3 (d - 1)` and its unital hull of dimension
+`3 (k + 1) + 1 = 3 d - 2` satisfy no non-zero multilinear identity of degree `n ≤ k + 2` of the
+free non-associative algebra, while every `K`-algebra of dimension at most `k + 1` satisfies a
+non-zero multilinear identity of degree `k + 2`. -/
 theorem noncommutative_dimension (K : Type u) [Field K] (k : ℕ) :
     Module.finrank K (T (k + 1) K) = 3 * (k + 1) ∧
     (∀ (n : ℕ) (f : FreeNonUnitalNonAssocAlgebra K (Fin n)), n ≤ k + 2 → IsMultilinear f →
