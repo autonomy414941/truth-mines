@@ -106,6 +106,23 @@ completion, including the unweighted local term of a global model after a
 specified change to a minimal local equation. In the global sum this
 local value is multiplied by the existing place weight.
 
+[LocalReduction/FinitePlacePointCharts.lean](LocalReduction/FinitePlacePointCharts.lean)
+identifies the identity residue subgroup with the open unit ball of the
+formal-parameter metric and proves continuity of the affine coordinates
+away from the identity, including at singular reduction.
+[Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
+uses the continuous duplication error and a summable uniform majorant to
+prove continuity of the actual local Néron function. Its logarithmic
+remainder tends to the discriminant normalization constant.
+[Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
+proves the finite-place minimal-model form of
+[Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465).
+The logarithmic limit and the duplication relation characterize the local
+function uniquely: a difference extends continuously across the origin,
+and compact boundedness and doubling force it to vanish. These statements
+concern the local point group and its formal-disc topology, not only
+global points; they do not cover the archimedean case.
+
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
 the regulator of the smaller lattice is the actual subgroup index squared
