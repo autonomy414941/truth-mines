@@ -94,13 +94,4 @@ theorem card_internalEdges_lt (hc : IsLooplessCubic G) (hcy : IsCyclicallyKEdgeC
     rw [cutEdges_compl_eq_hub] at h3'
     omega
 
-/-- A set of at most five vertices cannot span as many distinct edges as it has vertices. -/
-theorem not_card_le_of_subset_internalEdges (hc : IsLooplessCubic G)
-    (hcy : IsCyclicallyKEdgeConnected G 6) (hn : 10 ≤ Fintype.card V) {S : Finset V}
-    {T : Finset E} (hne : S.Nonempty) (hS : S.card ≤ 5) (hT : T ⊆ internalEdges G S)
-    (hcard : S.card ≤ T.card) : False := by
-  have h₁ := card_internalEdges_lt hc hcy hn hne hS
-  have h₂ := Finset.card_le_card hT
-  omega
-
 end TruthMines.TutteFiveFlowConjecture.WeakFour
