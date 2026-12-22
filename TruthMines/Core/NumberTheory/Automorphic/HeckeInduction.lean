@@ -284,7 +284,8 @@ end SatakeParameter
 
 section GaloisInvariance
 
-private theorem mem_above_smul {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+/-- The Galois group `Gal(L/F)` permutes the finite places `Artin.above e v` lying over `v`. -/
+theorem mem_above_smul {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (e : F ≤ L) (v : FinPlace F)
     (σ : letI := incAlg e; Gal(L/F)) (w : FinPlace L) :
     letI := incAlg e
@@ -360,7 +361,8 @@ private theorem coeff_zero_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
       ring
     rw [hsplit, coeff_sub, coeff_C_mul, coeff_mul_X_zero, mul_zero, sub_zero, ih]
 
-private theorem coeff_one_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
+/-- Linear coefficient of a finite product of inverse degree-one Euler factors `∏ (1 - a_i X)`. -/
+theorem coeff_one_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
     (s : Finset ι) (a : ι → R) :
     (∏ i ∈ s, (1 - C (a i) * X)).coeff 1 = - ∑ i ∈ s, a i := by
   induction s using Finset.induction_on with
@@ -375,7 +377,10 @@ private theorem coeff_one_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
       coeff_zero_prod_one_sub_C_mul_X, mul_one, ih]
     ring
 
-private theorem exists_char_eq_of_pointwise_sum_eq
+/-- Character-orthogonality extraction on a compact topological group: if two finite sums of
+continuous finite-order characters agree pointwise, every summand on the right occurs on the
+left. -/
+theorem exists_char_eq_of_pointwise_sum_eq
     {G I : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     [Fintype I] (α : I → CFT.Char G) (β : I → CFT.Char G) (i₀ : I)
     (hsum : ∀ g : G, ∑ i : I, (α i g : qbar) = ∑ i : I, (β i g : qbar)) :
@@ -407,7 +412,9 @@ private theorem exists_char_eq_of_pointwise_sum_eq
   · exact ⟨i, heq.symm⟩
   · exact (hi rfl).elim
 
-private theorem above_unramified_relF_sum
+/-- If every place `w` of `L` above `v` is absolutely unramified (`w.e = 1`), then the relative
+residue degrees above `v` sum to `[L : F]`. -/
+theorem above_unramified_relF_sum
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (e : F ≤ L) (v : FinPlace F)
     (hunram : ∀ w ∈ Artin.above e v, w.e = 1) :
