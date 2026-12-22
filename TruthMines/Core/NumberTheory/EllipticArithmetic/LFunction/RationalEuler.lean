@@ -271,89 +271,34 @@ theorem dvrWeierstrass_reductionTypes_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ 
     rw [WeierstrassCurve.hasMultiplicativeReduction_iff,
       WeierstrassCurve.hasMultiplicativeReduction_iff, hmin, hvΔ, hvc₄]
   refine ⟨hgood, hmult, ?_⟩
-  rw [WeierstrassCurve.hasSplitMultiplicativeReduction_iff,
-    WeierstrassCurve.hasSplitMultiplicativeReduction_iff]
-  have hmap_poly₁ : ∀ (I : WeierstrassCurve R₁),
-      Polynomial.map (algebraMap R₁ (IsLocalRing.ResidueField R₁))
-        (C I.c₄ * X ^ 2 + C (I.a₁ * I.c₄) * X -
-          C (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄)) =
-      C (IsLocalRing.residue R₁ I.c₄) * X ^ 2 +
-        C (IsLocalRing.residue R₁ (I.a₁ * I.c₄)) * X -
-        C (IsLocalRing.residue R₁ (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄)) := by
-    intro I
-    change Polynomial.map (IsLocalRing.residue R₁) _ = _
-    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
-      Polynomial.map_C, Polynomial.map_X]
-  have hmap_poly₂ : ∀ (I : WeierstrassCurve R₂),
-      Polynomial.map (algebraMap R₂ (IsLocalRing.ResidueField R₂))
-        (C I.c₄ * X ^ 2 + C (I.a₁ * I.c₄) * X -
-          C (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄)) =
-      C (IsLocalRing.residue R₂ I.c₄) * X ^ 2 +
-        C (IsLocalRing.residue R₂ (I.a₁ * I.c₄)) * X -
-        C (IsLocalRing.residue R₂ (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄)) := by
-    intro I
-    change Polynomial.map (IsLocalRing.residue R₂) _ = _
-    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
-      Polynomial.map_C, Polynomial.map_X]
+  let e := ResidueField.mapEquiv eR
+  have he : e.symm.toRingHom.comp e.toRingHom = RingHom.id _ := by
+    ext x
+    exact e.symm_apply_apply x
+  have hs {P : (IsLocalRing.ResidueField R₁)[X]} : (P.map e.toRingHom).Splits ↔ P.Splits := by
+    constructor
+    · intro h
+      have h' := h.map e.symm.toRingHom
+      rwa [Polynomial.map_map, he, Polynomial.map_id] at h'
+    · exact fun h ↦ h.map e.toRingHom
   constructor
-  · rintro ⟨hm₂, hsp₂⟩
-    have hm₁ := hmult.mp hm₂
+  · intro h₂
+    have hm₁ := hmult.mp h₂.toHasMultiplicativeReduction
     let _ := hm₁.toIsMinimal
+    let _ := h₂.toHasMultiplicativeReduction.toIsMinimal
+    rw [hasSplitMultiplicativeReduction_iff_nodePolynomial_splits R₁ hm₁]
+    have hS₂ := (hasSplitMultiplicativeReduction_iff_nodePolynomial_splits R₂
+      h₂.toHasMultiplicativeReduction).mp h₂
+    rw [dvrWeierstrass_reduction_map eR eK hcomm W, ← map_localNodePolynomial] at hS₂
+    exact hs.mp hS₂
+  · intro h₁
+    have hm₂ := hmult.mpr h₁.toHasMultiplicativeReduction
+    let _ := h₁.toHasMultiplicativeReduction.toIsMinimal
     let _ := hm₂.toIsMinimal
-    refine ⟨hm₁, ?_⟩
-    have hIM : (W.map eK.toRingHom).integralModel R₂ = (W.integralModel R₁).map eR.toRingHom :=
-      dvrWeierstrass_integralModel_map eR eK hcomm W
-    have hc₁ : IsLocalRing.residue R₁ (W.integralModel R₁).c₄ ≠ 0 := by
-      intro h0
-      rw [IsLocalRing.residue_eq_zero_iff] at h0
-      have hlt : ((IsDiscreteValuationRing.maximalIdeal R₁).valuation K₁)
-          (algebraMap R₁ K₁ (W.integralModel R₁).c₄) < 1 :=
-        (valuation_lt_one_iff_mem (IsDiscreteValuationRing.maximalIdeal R₁) _).mpr h0
-      rw [WeierstrassCurve.integralModel_c₄_eq] at hlt
-      exact hlt.ne hm₁.multiplicativeReduction
-    have hc₂ : IsLocalRing.residue R₂ ((W.map eK.toRingHom).integralModel R₂).c₄ ≠ 0 := by
-      rw [hIM, WeierstrassCurve.map_c₄]
-      change IsLocalRing.residue R₂ (eR (W.integralModel R₁).c₄) ≠ 0
-      exact (map_ne_zero (ResidueField.mapEquiv eR)).mpr hc₁
-    rw [hmap_poly₂ ((W.map eK.toRingHom).integralModel R₂),
-      quadratic_splits_iff_exists_root hc₂] at hsp₂
-    rw [hmap_poly₁ (W.integralModel R₁), quadratic_splits_iff_exists_root hc₁]
-    obtain ⟨y, hy⟩ := hsp₂
-    refine ⟨(ResidueField.mapEquiv eR).symm y, ?_⟩
-    apply (ResidueField.mapEquiv eR).injective
-    rw [map_zero, map_sub, map_add, map_mul, map_pow, map_mul,
-      (ResidueField.mapEquiv eR).apply_symm_apply]
-    rw [hIM] at hy
-    simpa [WeierstrassCurve.map_c₄, WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄,
-      WeierstrassCurve.map_b₆, map_ofNat] using hy
-  · rintro ⟨hm₁, hsp₁⟩
-    have hm₂ := hmult.mpr hm₁
-    let _ := hm₁.toIsMinimal
-    let _ := hm₂.toIsMinimal
-    refine ⟨hm₂, ?_⟩
-    have hIM : (W.map eK.toRingHom).integralModel R₂ = (W.integralModel R₁).map eR.toRingHom :=
-      dvrWeierstrass_integralModel_map eR eK hcomm W
-    have hc₁ : IsLocalRing.residue R₁ (W.integralModel R₁).c₄ ≠ 0 := by
-      intro h0
-      rw [IsLocalRing.residue_eq_zero_iff] at h0
-      have hlt : ((IsDiscreteValuationRing.maximalIdeal R₁).valuation K₁)
-          (algebraMap R₁ K₁ (W.integralModel R₁).c₄) < 1 :=
-        (valuation_lt_one_iff_mem (IsDiscreteValuationRing.maximalIdeal R₁) _).mpr h0
-      rw [WeierstrassCurve.integralModel_c₄_eq] at hlt
-      exact hlt.ne hm₁.multiplicativeReduction
-    have hc₂ : IsLocalRing.residue R₂ ((W.map eK.toRingHom).integralModel R₂).c₄ ≠ 0 := by
-      rw [hIM, WeierstrassCurve.map_c₄]
-      change IsLocalRing.residue R₂ (eR (W.integralModel R₁).c₄) ≠ 0
-      exact (map_ne_zero (ResidueField.mapEquiv eR)).mpr hc₁
-    rw [hmap_poly₁ (W.integralModel R₁), quadratic_splits_iff_exists_root hc₁] at hsp₁
-    rw [hmap_poly₂ ((W.map eK.toRingHom).integralModel R₂),
-      quadratic_splits_iff_exists_root hc₂]
-    obtain ⟨x, hx⟩ := hsp₁
-    refine ⟨ResidueField.mapEquiv eR x, ?_⟩
-    rw [hIM]
-    have hm := congrArg (ResidueField.mapEquiv eR) hx
-    simpa [WeierstrassCurve.map_c₄, WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄,
-      WeierstrassCurve.map_b₆, map_ofNat] using hm
+    rw [hasSplitMultiplicativeReduction_iff_nodePolynomial_splits R₂ hm₂,
+      dvrWeierstrass_reduction_map eR eK hcomm W, ← map_localNodePolynomial]
+    exact hs.mpr ((hasSplitMultiplicativeReduction_iff_nodePolynomial_splits R₁
+      h₁.toHasMultiplicativeReduction).mp h₁)
 
 theorem dvrWeierstrass_localEulerFactor_map_eq (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
     (hcomm : ∀ r : R₁, algebraMap R₂ K₂ (eR r) = eK (algebraMap R₁ K₁ r))

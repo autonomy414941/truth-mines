@@ -163,6 +163,16 @@ Core entry point now has one repository dependency,
 coefficient proof still uses these theorems, but changes to signed
 interpolation no longer invalidate their separate Lean modules.
 
+### Smooth reduction mass
+
+[LocalEulerMass.lean](LFunction/LocalEulerMass.lean) identifies the local
+Euler polynomial evaluated at the inverse residue cardinality with the
+number of nonsingular points of the actual reduced minimal curve divided
+by that cardinality. The theorem covers every finite residue field and
+all four reduction types. This is the geometric factor in the normalized
+local Tamagawa measure, separate from the index of the nonsingular
+reduction subgroup in the local point group.
+
 ### Rational Euler-product coefficients
 
 `LFunction/RationalEulerCoefficients.lean` consolidates the existing
