@@ -49,7 +49,8 @@ private theorem strong_joint (B : ℂ → Op) (hB : IsSupportedHolomorphicSemigr
   · intro x _
     exact hB.2.2.2.2.1 x
 
-private theorem vector_word_continuous (B : ℂ → Op) (hB : IsSupportedHolomorphicSemigroup B)
+/-- Ordered vector words are strongly continuous up to all imaginary faces of the closed tube. -/
+theorem vector_word_continuous (B : ℂ → Op) (hB : IsSupportedHolomorphicSemigroup B)
     (Ω : H) (n : ℕ) (A : Fin n → Op) :
     ContinuousOn (wordVector (fun t => B t) Ω n A) (tube closedHalf n) := by
   induction n with
@@ -63,22 +64,28 @@ private theorem vector_word_continuous (B : ℂ → Op) (hB : IsSupportedHolomor
     exact (strong_joint B hB).comp (he.continuousOn.prodMk v)
       (fun _ hz => ⟨hz 0,Set.mem_univ _⟩)
 
-private theorem vector_word_bound (B : ℂ → Op) (hB : IsSupportedHolomorphicSemigroup B)
-    (Ω : H) (n : ℕ) (A : Fin n → Op) (z : Fin n → ℂ) (hz : z ∈ tube closedHalf n) :
-    ‖wordVector (fun t => B t) Ω n A z‖ ≤ (∏ i, ‖A i‖) * ‖Ω‖ := by
+omit [CompleteSpace H] in
+/-- Word bound from only the sampled gap contractions, independent of any holomorphy. -/
+theorem word_contraction_bound {D : Type*} (B : D → H →L[ℂ] H) (Ω : H)
+    (n : ℕ) (A : Fin n → H →L[ℂ] H) (z : Fin n → D) (hB : ∀ i, ‖B (z i)‖ ≤ 1) :
+    ‖wordVector (fun t => B t) Ω n A z‖ ≤ (∏ i, ‖A i‖)*‖Ω‖ := by
   induction n with
   | zero => simp [wordVector]
   | succ n ih =>
     let v := wordVector (fun t => B t) Ω n (fun i => A i.succ) (fun i => z i.succ)
-    have hv := ih (fun i => A i.succ) (fun i => z i.succ) (fun i => hz i.succ)
+    have hv := ih (fun i => A i.succ) (fun i => z i.succ) (fun i => hB i.succ)
     change ‖B (z 0) (A 0 v)‖ ≤ _
     calc
       _ ≤ ‖B (z 0)‖ * ‖A 0 v‖ := (B (z 0)).le_opNorm _
-      _ ≤ ‖A 0 v‖ := mul_le_of_le_one_left (norm_nonneg _) (hB.1 (z 0) (hz 0))
-      _ ≤ ‖A 0‖ * ‖v‖ := (A 0).le_opNorm v
-      _ ≤ ‖A 0‖ * ((∏ i : Fin n, ‖A i.succ‖)*‖Ω‖) :=
-        mul_le_mul_of_nonneg_left hv (norm_nonneg _)
+      _ ≤ ‖A 0 v‖ := mul_le_of_le_one_left (norm_nonneg _) (hB 0)
+      _ ≤ ‖A 0‖ * ‖v‖ := (A 0).le_opNorm _
+      _ ≤ ‖A 0‖ * ((∏ i : Fin n, ‖A i.succ‖)*‖Ω‖) := mul_le_mul_of_nonneg_left hv (norm_nonneg _)
       _ = _ := by rw [Fin.prod_univ_succ]; ring
+
+private theorem vector_word_bound (B : ℂ → Op) (hB : IsSupportedHolomorphicSemigroup B)
+    (Ω : H) (n : ℕ) (A : Fin n → Op) (z : Fin n → ℂ) (hz : z ∈ tube closedHalf n) :
+    ‖wordVector (fun t => B t) Ω n A z‖ ≤ (∏ i, ‖A i‖) * ‖Ω‖ :=
+  word_contraction_bound B Ω n A z (fun i => hB.1 (z i) (hz i))
 
 omit [CompleteSpace H] in
 private theorem vector_word_samples (B : ℂ → Op) (T : Op)
