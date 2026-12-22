@@ -39,6 +39,22 @@ bundle, or any Hodge-cohomology theorem.
 Reference: Birkenhake and Lange, *Complex Abelian Varieties*, Ch. 4, §2,
 "The Riemann Relations."
 
+## Hermitian polarizations
+
+`ComplexTori/Hermitian.lean` proves that Riemann forms on a lattice
+correspond bijectively to positive definite Hermitian sesquilinear forms
+whose imaginary part is integral on the lattice, via
+`H(u, v) = E(u, iv) + iE(u, v)` and `E(u, v) = Im H(u, v)`.
+Both round trips are the identity
+(`riemannFormEquivHermitianPolarization`). The Hermitian side uses Mathlib
+sesquilinear forms with conjugate-linearity in the first argument.
+On a full discrete lattice this is the Hermitian form attached to its
+complex-torus polarization; the construction does not assert a
+polarizing line bundle.
+
+Reference: Birkenhake and Lange, *Complex Abelian Varieties*,
+Ch. 2, §1 and Ch. 4, §1.
+
 ## Maps and polarized complements
 
 `ComplexTori/Morphisms.lean` classifies every holomorphic map from a
