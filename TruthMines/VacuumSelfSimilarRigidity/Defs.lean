@@ -6,25 +6,32 @@ public import TruthMines.Core.Geometry.Lorentzian.KillingEquation
 public import TruthMines.Core.Geometry.Lorentzian.Vacuum
 
 /-!
-# Untwisted Self-Similar Fill-Ins in Four-Dimensional Einstein Vacuum Spacetimes
+# Causal Untwisted Self-Similar Fill-Ins in Four-Dimensional Einstein Vacuum Spacetimes
 
-Intrinsic geometric definitions for untwisted (Fefferman–Graham) self-similar past-cone fill-ins
-in four-dimensional pure Einstein vacuum spacetimes (`Ric(g) = 0`, signature `(-, +, +, +)`):
+Intrinsic one-sided geometric definitions for causal untwisted (Fefferman–Graham) self-similar
+past-cone fill-ins in four-dimensional pure Einstein vacuum spacetimes (`Ric(g) = 0`, signature
+`(-, +, +, +)`):
 
+* **`IsVacuumOn`**: pure Einstein vacuum equation `Ric(g) = 0` restricted to a spacetime region
+  `W ⊆ M` via a locally smooth metric-compatible torsion-free connection (implied for every `W`
+  by `LorentzianMetric.IsVacuum`).
 * **`IsIntrinsicHomotheticOn`**: smooth homothetic vector fields of conformal weight `2`
-  (`ℒ_K g = 2 g`) on an open spacetime region `U ⊆ M`, matching the Fefferman–Graham and
+  (`ℒ_K g = 2 g`) on an open spacetime region `W ⊆ M`, matching the Fefferman–Graham and
   Shlapentokh-Rothman scaling convention `K = u ∂_u + v ∂_v`.
 * **`homotheticBivector`**: the skew-symmetric `(0, 2)` tensor
   `ω_p(u, v) = (1/2) (g_p(D_u K, v) - g_p(D_v K, u))` (`ω = (1/2) d K^♭`) measuring the failure
   of the Fefferman–Graham straightness condition `D K = id`.
-* **`IsBoundaryTangent`**: intrinsic curve-velocity characterization of `T_x(∂Σ) ⊆ T_x Σ` at
-  boundary points `x ∈ J.boundary Σ` of a smooth manifold with boundary.
-* **`IsUntwistedHomotheticFillIn`**: a smooth spacelike immersion `ι : Σ → M` of a compact smooth
-  3-manifold with boundary `(Σ, 𝓡∂ 3)` into `(M, g)` with smooth unit timelike normal `N`,
-  past-directed causal homothety `-K` on `Σ` (`g(K, K) ≤ 0` and `0 < g(K, N)`), and untwisted
-  null-cone cross-section boundary `∂Σ` (`g(K, K) = 0` and `K ⊥ T(∂Σ)` along `∂Σ`), without
-  assuming straightness (`ω = 0`), strict interior timelikeness (`g(K, K) < 0`), spherical
-  cross-section topology, or orientability of `M` or `Σ`.
+* **`IsBoundaryTangent`**: intrinsic curve-velocity characterization of `T_x(∂S) ⊆ T_x S` at
+  boundary points `x ∈ J.boundary S` of a smooth manifold with boundary.
+* **`IsCausalUntwistedHomotheticFillIn`**: a smooth spacelike immersion `ι : S → M` of a compact
+  smooth 3-manifold with boundary `(S, 𝓡∂ 3)` into `(M, g)` with smooth unit timelike normal `N`,
+  where `K` is smooth on a neighborhood `U` of `ι(S)` while `Ric(g) = 0` and `ℒ_K g = 2 g` are
+  imposed **only on an open one-sided region `W` containing the interior `ι((𝓡∂ 3).interior S)`**
+  (imposing no field equations on or beyond the null cone cross-section `ι(∂S)`), `-K` is
+  future-directed causal on `S` (`g(K, K) ≤ 0` and `0 < g(K, N)`), and `∂S` is an untwisted
+  null-cone cross-section (`g(K, K) = 0` and `K ⊥ T(∂S)` along `∂S`), without assuming
+  straightness (`ω = 0`), strict interior timelikeness (`g(K, K) < 0`), spherical cross-section
+  topology, or orientability of `M` or `S`.
 -/
 
 @[expose] public noncomputable section
@@ -39,19 +46,28 @@ namespace TruthMines.VacuumSelfSimilarRigidity
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
 
-section Homothety
+section VacuumAndHomothety
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
+/-- A smooth Lorentzian metric `g` is pure Einstein vacuum (`Ric(g) = 0`) on a region `W ⊆ M` if
+its smooth metric-compatible torsion-free connection has vanishing bilinear Ricci tensor at every
+point of `W`. Global `g.IsVacuum` immediately implies `IsVacuumOn g W` for every `W ⊆ M`. -/
+def IsVacuumOn (g : LorentzianMetric I M) (W : Set M) : Prop :=
+  ∃ D : CovariantDerivative I E (TangentSpace I : M → Type _),
+    g.toPseudoRiemannianMetric.Compatible D ∧ ∃ ht : D.torsion = 0,
+      ∃ hs : ∀ V : Set M, IsOpen V → ContMDiffCovariantDerivativeOn E ∞ D.toFun V,
+        ∀ p ∈ W, ricciTensor D hs ht p = 0
+
 /-- A vector field `K` is an intrinsic smooth homothetic vector field of conformal weight `2`
-(`ℒ_K g = 2 g`) on `U ⊆ M` if `K` is smooth on `U` and its metric Lie derivative equals `2 g`
-on all local differentiable tangent-field tests at every point of `U`. -/
+(`ℒ_K g = 2 g`) on `W ⊆ M` if `K` is smooth on `W` and its metric Lie derivative equals `2 g`
+on all local differentiable tangent-field tests at every point of `W`. -/
 def IsIntrinsicHomotheticOn (g : PseudoRiemannianMetric I M)
-    (K : PseudoRiemannianMetric.TangentField I M) (U : Set M) : Prop :=
-  CMDiff[U] ∞ (T% K) ∧
-    ∀ p ∈ U, ∀ X Y : PseudoRiemannianMetric.TangentField I M,
+    (K : PseudoRiemannianMetric.TangentField I M) (W : Set M) : Prop :=
+  CMDiff[W] ∞ (T% K) ∧
+    ∀ p ∈ W, ∀ X Y : PseudoRiemannianMetric.TangentField I M,
       MDiffAt (T% X) p → MDiffAt (T% Y) p →
       g.lieMetric K X Y p = 2 * g.form p (X p) (Y p)
 
@@ -65,7 +81,7 @@ def homotheticBivector (g : PseudoRiemannianMetric I M)
   let L := (g.form p).comp (D K p)
   (1 / 2 : ℝ) • (L - L.flip)
 
-end Homothety
+end VacuumAndHomothety
 
 /-- A tangent vector `v ∈ T_x S` at a point `x` of a smooth manifold with boundary `(S, J)` is
 tangent to the boundary `J.boundary S` if `v` is the velocity at `t = 0` of a smooth curve
@@ -84,27 +100,33 @@ section FillIn
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
 
-/-- An **untwisted homothetic fill-in** `(Σ, ι, N)` in a Lorentzian manifold `(M, g)` for a smooth
-homothetic vector field `K` (`ℒ_K g = 2 g` on an open neighborhood `U` of `ι(Σ)`):
-* `ι : Σ → M` is a smooth spacelike immersion (`0 < (ι* g)(v, v)` for `v ≠ 0`) of a smooth
-  3-manifold with boundary `(Σ, 𝓡∂ 3)`, equipped with a smooth unit timelike normal field `N`
-  (`g(N, N) = -1`, `N ⊥ dι(TΣ)`);
-* `-K` is future-directed causal on `Σ` with respect to `N` (`g(K, K) ≤ 0` and `0 < g(K, N)` on
-  `Σ`; strict interior timelikeness `g(K, K) < 0` is **not** assumed);
-* along the boundary `∂Σ = (𝓡∂ 3).boundary Σ`, `K` is null (`g(K, K) = 0`) and orthogonal to
-  `T(∂Σ)` (`g(K, dι(v)) = 0` for every boundary-tangent vector `v`), as holds on any cross-section
-  of an untwisted Fefferman–Graham self-similar incoming null cone `{v = 0}`. -/
-structure IsUntwistedHomotheticFillIn
+/-- A **one-sided causal untwisted homothetic fill-in** `(S, ι, N)` in a Lorentzian manifold
+`(M, g)`:
+* `ι : S → M` is a smooth spacelike immersion (`0 < (ι* g)(v, v)` for `v ≠ 0`) of a smooth
+  3-manifold with boundary `(S, 𝓡∂ 3)`, equipped with a smooth unit timelike normal field `N`
+  (`g(N, N) = -1`, `N ⊥ dι(TS)`);
+* `K` is smooth on an open neighborhood `U` of `ι(S)`, while the homothetic equation `ℒ_K g = 2 g`
+  is required **only on an open one-sided region `W` containing `ι '' (𝓡∂ 3).interior S`** (no
+  homothety or field equation is imposed outside `W`);
+* `-K` is future-directed causal on `S` with respect to `N` (`g(K, K) ≤ 0` and `0 < g(K, N)` on
+  `S`; strict interior timelikeness `g(K, K) < 0` is **not** assumed);
+* along the boundary `∂S = (𝓡∂ 3).boundary S`, `K` is null (`g(K, K) = 0`) and orthogonal to
+  `T(∂S)` (`g(K, dι(v)) = 0` for every boundary-tangent vector `v`), matching any cross-section of
+  an untwisted Fefferman–Graham incoming null cone `{v = 0}`. -/
+structure IsCausalUntwistedHomotheticFillIn
     (g : LorentzianMetric 𝓘(ℝ, E) M)
     (K : PseudoRiemannianMetric.TangentField 𝓘(ℝ, E) M)
-    (U : Set M)
+    (U W : Set M)
     {S : Type*} [TopologicalSpace S] [ChartedSpace (EuclideanHalfSpace 3) S]
     [IsManifold (𝓡∂ 3) ∞ S]
     (ι : S → M)
     (N : (x : S) → TangentSpace 𝓘(ℝ, E) (ι x)) : Prop where
-  open_nbhd : IsOpen U
+  open_smooth_nbhd : IsOpen U
   range_subset : Set.range ι ⊆ U
-  homothetic : IsIntrinsicHomotheticOn g.toPseudoRiemannianMetric K U
+  smooth_field : CMDiff[U] ∞ (T% K)
+  open_interior_region : IsOpen W
+  interior_image_subset : ι '' (𝓡∂ 3).interior S ⊆ W
+  homothetic_on_interior : IsIntrinsicHomotheticOn g.toPseudoRiemannianMetric K W
   smooth_immersion : ContMDiff (𝓡∂ 3) 𝓘(ℝ, E) ∞ ι
   spacelike : ∀ (x : S) (v : TangentSpace (𝓡∂ 3) x),
     v ≠ 0 → 0 < g.sliceFlat (𝓡∂ 3) ι x v v
