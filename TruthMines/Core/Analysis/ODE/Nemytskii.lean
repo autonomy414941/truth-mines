@@ -171,6 +171,7 @@ def nemytskiiApplyInner {I : Type*} [TopologicalSpace I] [CompactSpace I]
           _ ≤ ‖A‖ * ‖h‖ := mul_le_mul (ContinuousMap.norm_coe_le_norm A s)
               (ContinuousMap.norm_coe_le_norm h s) (norm_nonneg (h s)) (norm_nonneg A))
 
+/-- Pointwise application `(A, h) ↦ (s ↦ A s (h s))` as a bilinear continuous linear map. -/
 def nemytskiiApplyCLM (I : Type*) [TopologicalSpace I] [CompactSpace I]
     (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] :
@@ -349,22 +350,6 @@ theorem contDiffAt_nemytskii {I : Type*} [TopologicalSpace I] [CompactSpace I]
       exact contDiffAt_nemytskii_nat_any hU (hf.of_le (by simp)) hγ₀
     | coe k =>
       exact contDiffAt_nemytskii_nat_any hU hf hγ₀
-
-/-- Point evaluation `γ ↦ γ s` as a continuous linear map on `C(I, E)`. -/
-def evalCLM (I : Type*) [TopologicalSpace I] [CompactSpace I]
-    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (s : I) :
-    C(I, E) →L[ℝ] E :=
-  LinearMap.mkContinuous
-    { toFun := fun γ => γ s
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-    1
-    (fun γ => by simpa using ContinuousMap.norm_coe_le_norm γ s)
-
-@[simp]
-theorem evalCLM_apply {I : Type*} [TopologicalSpace I] [CompactSpace I]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (s : I) (γ : C(I, E)) :
-    evalCLM I E s γ = γ s := rfl
 
 /-- Constant path embedding `x ↦ (fun _ ↦ x)` as a continuous linear map into `C(I, E)`. -/
 def constPathCLM (I : Type*) [TopologicalSpace I] [CompactSpace I]

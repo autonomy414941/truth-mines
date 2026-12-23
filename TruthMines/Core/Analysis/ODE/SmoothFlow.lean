@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
 public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Topology.ContinuousMap.Algebra
 public import TruthMines.Core.Analysis.ODE.LocalFlow
 public import TruthMines.Core.Analysis.ODE.Nemytskii
 import Mathlib.Tactic.NormNum
@@ -157,7 +158,7 @@ theorem exists_shortTime_smooth_flow {n : ℕ∞ω} (hn1 : 1 ≤ n) (hn : n ≤ 
       contDiff_snd.comp (contDiff_snd.comp contDiff_snd)
     exact h1.prodMk (h2.prodMk (h3.prodMk h4))
   let half : UnitTime := ⟨(1 / 2 : ℝ), by norm_num⟩
-  let φ : ℝ × ℝ × E × P → E := fun w => evalCLM UnitTime E half (ψ (rescale w))
+  let φ : ℝ × ℝ × E × P → E := fun w => ContinuousMap.evalCLM ℝ (M := E) half (ψ (rescale w))
   have hrescale₀ : rescale (t₀, t₀, x₀, p₀) = q₀ := by
     simp [rescale, q₀]
   have hres_tend : Tendsto rescale (𝓝 (t₀, t₀, x₀, p₀)) (𝓝 q₀) := by
@@ -165,7 +166,7 @@ theorem exists_shortTime_smooth_flow {n : ℕ∞ω} (hn1 : 1 ≤ n) (hn : n ≤ 
     exact hrescale_cd.continuous.continuousAt.tendsto
   have hcd_ev : ∀ᶠ w in 𝓝 (t₀, t₀, x₀, p₀), ContDiffAt ℝ n φ w := by
     filter_upwards [hres_tend.eventually hψ_cd_ev] with w hw
-    exact (evalCLM UnitTime E half).contDiff.contDiffAt.comp w (hw.comp w hrescale_cd.contDiffAt)
+    exact (ContinuousMap.evalCLM ℝ (M := E) half).contDiff.contDiffAt.comp w (hw.comp w hrescale_cd.contDiffAt)
   have hgood_ev : ∀ᶠ w in 𝓝 (t₀, t₀, x₀, p₀),
       F (rescale w, ψ (rescale w)) = 0 ∧ embed (rescale w, ψ (rescale w)) ∈ pathOpen UnitTime U :=
     hres_tend.eventually (hψ_eq.and hψ_mem)
@@ -469,142 +470,73 @@ theorem AutonomousLocalFlow.contDiffOn_flow {n : ℕ∞ω} (hn1 : 1 ≤ n) (hn :
     (hU : IsOpen U) (hV : ContDiffOn ℝ n V U) :
     ContDiffOn ℝ n (fun q : ℝ × E × P => Φ.flow q.1 q.2.1 q.2.2)
       (Ioo (-Φ.timeRadius) Φ.timeRadius ×ˢ ball x₀ Φ.xRadius ×ˢ ball p₀ Φ.pRadius) := by
-  let v : ℝ × E × P → E := fun q => V q.2
-  let U' : Set (ℝ × E × P) := Set.univ ×ˢ U
-  have hU' : IsOpen U' := isOpen_univ.prod hU
-  have hv : ContDiffOn ℝ n v U' := hV.comp contDiff_snd.contDiffOn (fun _ h => h.2)
   intro q hq
   rcases q with ⟨t, x, p⟩
   rcases hq with ⟨ht, hx, hp⟩
   let R := Φ.timeRadius
-  let τ : ℝ → ℝ := fun s => s * t
-  let ξ : ℝ → E := fun s => Φ.flow (τ s) x p
-  have hτ_mem : ∀ s ∈ Icc (0 : ℝ) 1, τ s ∈ Ioo (-R) R := by
-    intro s hs
-    constructor
-    · rcases le_or_gt 0 t with ht0 | ht0
-      · dsimp [τ]; nlinarith [hs.1, Φ.timeRadius_pos]
-      · dsimp [τ]; nlinarith [hs.2, ht.1]
-    · rcases le_or_gt 0 t with ht0 | ht0
-      · dsimp [τ]; nlinarith [hs.2, ht.2]
-      · dsimp [τ]; nlinarith [hs.1, Φ.timeRadius_pos]
-  have hlocal : ∀ s : Icc (0 : ℝ) 1,
-      ∃ (φ : ℝ × ℝ × E × P → E) (δ η : ℝ), 0 < δ ∧ 0 < η ∧
-        ContDiffOn ℝ n φ (ball (τ s.1, τ s.1, ξ s.1, p) δ) ∧
-        (∀ {u u₀' c d : ℝ} {x' : E} {p' : P} {β : ℝ → E},
-          (u, u₀', x', p') ∈ ball (τ s.1, τ s.1, ξ s.1, p) δ →
-          u ∈ Ioo c d → u₀' ∈ Ioo c d →
-          (∀ r ∈ Ioo c d, HasDerivAt β (v (r, β r, p')) r ∧ (r, β r, p') ∈ U') →
-          β u₀' = x' → β u = φ (u, u₀', x', p')) ∧
-        (∀ w ∈ Icc (0 : ℝ) 1, |w - s.1| < η →
-          dist (τ w) (τ s.1) < δ ∧ dist (ξ w) (ξ s.1) < δ) := by
-    intro s
-    obtain ⟨φ, δ, hδpos, hφ_cd, hφ_uniq⟩ :=
-      exists_shortTime_smooth_flow hn1 hn hU' hv ⟨trivial, Φ.mem_domain (hτ_mem s.1 s.2) hx hp⟩
-    have hc : ContinuousWithinAt (fun w => (τ w, ξ w)) (Icc (0 : ℝ) 1) s.1 := by
-      have hτs : ContinuousAt τ s.1 := (continuous_id.mul continuous_const).continuousAt
-      have hΦs : ContinuousAt (fun r => Φ.flow r x p) (τ s.1) :=
-        (Φ.hasDerivAt_flow (hτ_mem s.1 s.2) hx hp).continuousAt
-      exact (hτs.prodMk (hΦs.comp hτs)).continuousWithinAt
-    obtain ⟨η, hηpos, hη⟩ := Metric.continuousWithinAt_iff.mp hc δ hδpos
-    refine ⟨φ, δ, η, hδpos, hηpos, hφ_cd, hφ_uniq, ?_⟩
-    intro w hw hdist
-    have h := hη hw (by simpa [Real.dist_eq] using hdist)
-    rw [Prod.dist_eq, max_lt_iff] at h
-    exact h
-  choose φ δ η hδpos hηpos hφ_cd hφ_uniq hηbound using hlocal
-  have hcover : (Icc (0 : ℝ) 1) ⊆ ⋃ s : Icc (0 : ℝ) 1, ball s.1 (η s / 2) :=
-    fun s hs => mem_iUnion.mpr ⟨⟨s, hs⟩, mem_ball_self (half_pos (hηpos ⟨s, hs⟩))⟩
-  obtain ⟨fin, hfin⟩ := isCompact_Icc.elim_finite_subcover _ (fun _ => isOpen_ball) hcover
-  have hfin_ne : fin.Nonempty := by
-    have h0 := hfin ⟨le_rfl, zero_le_one⟩
-    simp only [mem_iUnion] at h0
-    obtain ⟨s, hs, _⟩ := h0
-    exact ⟨s, hs⟩
-  let ηmin : ℝ := fin.inf' hfin_ne (fun s => η s / 2)
-  have hηmin_pos : 0 < ηmin := (Finset.lt_inf'_iff hfin_ne).mpr (fun s _ => half_pos (hηpos s))
-  obtain ⟨m, hm⟩ := exists_nat_gt (1 / ηmin)
-  have hm_pos : 0 < m := by
-    by_contra hm0
-    push Not at hm0
-    have : m = 0 := Nat.eq_zero_of_le_zero hm0
-    subst this
-    have : (0 : ℝ) < 1 / ηmin := by positivity
-    linarith
-  have hm_step : (1 : ℝ) / m < ηmin := by
-    have hm_r : (0 : ℝ) < m := by exact_mod_cast hm_pos
-    rw [div_lt_iff₀ hm_r]
-    rw [div_lt_iff₀ hηmin_pos] at hm
-    linarith
-  let σ : ℕ → ℝ × E × P → ℝ := fun j q => ((j : ℝ) / m) * q.1
-  have hσ_cd : ∀ j : ℕ, ContDiff ℝ n (σ j) := fun j => contDiff_const.mul contDiff_fst
-  have hr_mem : ∀ j ≤ m, ((j : ℝ) / m) ∈ Icc (0 : ℝ) 1 := by
-    intro j hj
-    have hm_r : (0 : ℝ) < m := by exact_mod_cast hm_pos
-    exact ⟨by positivity, (div_le_one hm_r).mpr (by exact_mod_cast hj)⟩
-  have hD : IsOpen (Ioo (-R) R ×ˢ ball x₀ Φ.xRadius ×ˢ ball p₀ Φ.pRadius) :=
-    isOpen_Ioo.prod (isOpen_ball.prod isOpen_ball)
-  have hbuild : ∀ j ≤ m, ∃ g : ℝ × E × P → E,
-      ContDiffAt ℝ n g (t, x, p) ∧
-      (∀ᶠ q in 𝓝 (t, x, p), g q = Φ.flow (σ j q) q.2.1 q.2.2) := by
-    intro j hj
-    induction j with
-    | zero =>
-      refine ⟨fun q => q.2.1, (contDiff_fst.comp contDiff_snd).contDiffAt, ?_⟩
-      filter_upwards [hD.mem_nhds ⟨ht, hx, hp⟩] with q hq
-      simp [σ, Φ.flow_zero hq.2.1 hq.2.2]
-    | succ j ih =>
-      obtain ⟨g, hg_cd, hg_ev⟩ := ih (Nat.le_of_succ_le hj)
-      have hcov := hfin (hr_mem j (Nat.le_of_succ_le hj))
-      simp only [mem_iUnion, mem_ball, Real.dist_eq] at hcov
-      obtain ⟨s, hs_fin, hs_dist⟩ := hcov
-      have hη_s : η s / 2 ≥ ηmin := Finset.inf'_le (fun u => η u / 2) hs_fin
-      have hd1 : |(j : ℝ) / m - s.1| < η s := by linarith [hηpos s]
-      have hd2 : |((j + 1 : ℕ) : ℝ) / m - s.1| < η s := by
-        have hstep_eq : ((j + 1 : ℕ) : ℝ) / m - (j : ℝ) / m = (1 : ℝ) / m := by push_cast; ring
-        have htri : |((j + 1 : ℕ) : ℝ) / m - s.1| ≤ (1 : ℝ) / m + |(j : ℝ) / m - s.1| := by
-          calc
-            |((j + 1 : ℕ) : ℝ) / m - s.1|
-                = |(((j + 1 : ℕ) : ℝ) / m - (j : ℝ) / m) + ((j : ℝ) / m - s.1)| := by ring_nf
-            _ ≤ |((j + 1 : ℕ) : ℝ) / m - (j : ℝ) / m| + |(j : ℝ) / m - s.1| := abs_add_le _ _
-            _ = (1 : ℝ) / m + |(j : ℝ) / m - s.1| := by rw [hstep_eq, abs_of_pos (by positivity)]
-        linarith [hm_step, hη_s, hs_dist]
-      have hb1 := hηbound s ((j : ℝ) / m) (hr_mem j (Nat.le_of_succ_le hj)) hd1
-      have hb2 := hηbound s (((j + 1 : ℕ) : ℝ) / m) (hr_mem (j + 1) hj) hd2
-      let pack : ℝ × E × P → ℝ × ℝ × E × P := fun q => (σ (j + 1) q, σ j q, g q, q.2.2)
-      have hpack_cd : ContDiffAt ℝ n pack (t, x, p) :=
-        (hσ_cd (j + 1)).contDiffAt.prodMk
-          ((hσ_cd j).contDiffAt.prodMk
-            (hg_cd.prodMk (contDiff_snd.comp contDiff_snd).contDiffAt))
-      have hpack_mem : pack (t, x, p) ∈ ball (τ s.1, τ s.1, ξ s.1, p) (δ s) := by
-        have hgv := hg_ev.self_of_nhds
-        change (σ (j + 1) (t, x, p), σ j (t, x, p), g (t, x, p), p) ∈ _
-        rw [hgv]
-        change (τ (((j + 1 : ℕ) : ℝ) / m), τ ((j : ℝ) / m), ξ ((j : ℝ) / m), p) ∈ _
-        rw [mem_ball, Prod.dist_eq, max_lt_iff]
-        refine ⟨hb2.1, ?_⟩
-        rw [Prod.dist_eq, max_lt_iff]
-        refine ⟨hb1.1, ?_⟩
-        rw [Prod.dist_eq, max_lt_iff]
-        exact ⟨hb1.2, by simpa using hδpos s⟩
-      refine ⟨fun q => φ s (pack q),
-        ((hφ_cd s).contDiffAt (isOpen_ball.mem_nhds hpack_mem)).comp (t, x, p) hpack_cd, ?_⟩
-      have hpack_ev : ∀ᶠ q in 𝓝 (t, x, p), pack q ∈ ball (τ s.1, τ s.1, ξ s.1, p) (δ s) :=
-        hpack_cd.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hpack_mem)
-      have hσ_mem_ev : ∀ (k : ℕ), k ≤ m → ∀ᶠ q in 𝓝 (t, x, p), σ k q ∈ Ioo (-R) R := fun k hk =>
-        (hσ_cd k).continuous.continuousAt.preimage_mem_nhds (isOpen_Ioo.mem_nhds (hτ_mem _ (hr_mem k hk)))
-      filter_upwards [hpack_ev, hg_ev, hD.mem_nhds ⟨ht, hx, hp⟩,
-        hσ_mem_ev j (Nat.le_of_succ_le hj), hσ_mem_ev (j + 1) hj] with q hqp hqg hqD hσj hσj1
-      exact (hφ_uniq s hqp hσj1 hσj
-        (fun r hr => ⟨Φ.hasDerivAt_flow hr hqD.2.1 hqD.2.2, ⟨trivial, Φ.mem_domain hr hqD.2.1 hqD.2.2⟩⟩)
-        hqg.symm).symm
-  obtain ⟨g, hg_cd, hg_ev⟩ := hbuild m le_rfl
-  refine (hg_cd.congr_of_eventuallyEq ?_).contDiffWithinAt
-  filter_upwards [hg_ev] with q hq
-  have hσm : σ m q = q.1 := by
-    have hm_ne : (m : ℝ) ≠ 0 := by exact_mod_cast hm_pos.ne'
-    simp [σ, div_self hm_ne]
-  rw [hq, hσm]
+  have ht_abs : |t| < R := abs_lt.mpr ht
+  let ε : ℝ := (R - |t|) / (4 * (|t| + 1))
+  have hεpos : 0 < ε := by positivity
+  let Wt : Set ℝ := {t' : ℝ | (1 + 2 * ε) * |t'| < R}
+  have hWt_open : IsOpen Wt := isOpen_lt (continuous_const.mul continuous_id.abs) continuous_const
+  have ht_Wt : t ∈ Wt := by
+    change (1 + 2 * ε) * |t| < R
+    have hden : 0 < 4 * (|t| + 1) := by positivity
+    have hfrac : |t| / (|t| + 1) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
+    have hval : 2 * ε * |t| = ((R - |t|) / 2) * (|t| / (|t| + 1)) := by
+      dsimp [ε]; field_simp [hden.ne']; ring
+    nlinarith [sub_pos.mpr ht_abs]
+  let v_sc : ℝ × E × (ℝ × P) → E := fun w => w.2.2.1 • V (w.2.1, w.2.2.2)
+  let U_sc : Set (ℝ × E × (ℝ × P)) := {w | (w.2.1, w.2.2.2) ∈ U}
+  have hU_sc : IsOpen U_sc :=
+    hU.preimage ((continuous_fst.comp continuous_snd).prodMk
+      (continuous_snd.comp (continuous_snd.comp continuous_snd)))
+  have hv_sc : ContDiffOn ℝ n v_sc U_sc := by
+    have ht_cd : ContDiff ℝ n (fun w : ℝ × E × (ℝ × P) => w.2.2.1) :=
+      contDiff_fst.comp (contDiff_snd.comp contDiff_snd)
+    have harg_cd : ContDiff ℝ n (fun w : ℝ × E × (ℝ × P) => (w.2.1, w.2.2.2)) :=
+      (contDiff_fst.comp contDiff_snd).prodMk
+        (contDiff_snd.comp (contDiff_snd.comp contDiff_snd))
+    exact ht_cd.contDiffOn.smul (hV.comp harg_cd.contDiffOn (fun _ h => h))
+  have hscaled_mem : ∀ {s s₀ t' : ℝ},
+      s ∈ Ioo (-ε) (1 + ε) → s₀ ∈ Ioo (-ε) (1 + ε) → t' ∈ Wt →
+      (s - s₀) * t' ∈ Ioo (-R) R := by
+    intro s s₀ t' hs hs₀ ht'
+    rw [mem_Ioo, ← abs_lt, abs_mul]
+    have hs_diff : |s - s₀| ≤ 1 + 2 * ε := by
+      rw [abs_le]
+      constructor <;> linarith [hs.1, hs.2, hs₀.1, hs₀.2]
+    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hs_diff (abs_nonneg t')) ht'
+  let Ψ : ℝ → ℝ → E → (ℝ × P) → E := fun s s₀ y tp => Φ.flow ((s - s₀) * tp.1) y tp.2
+  have hΨ_cd := contDiffOn_flow_of_hasDerivAt (Φ := Ψ) hn1 hn hU_sc hv_sc isOpen_ball
+    (hWt_open.prod isOpen_ball)
+    (fun hs hs₀ hy htp => Φ.mem_domain (hscaled_mem hs hs₀ htp.1) hy htp.2)
+    (fun _ hy htp => by simp [Ψ, Φ.flow_zero hy htp.2])
+    (fun {s s₀ y tp} hs hs₀ hy htp => by
+      have hd0 := Φ.hasDerivAt_flow (hscaled_mem hs hs₀ htp.1) hy htp.2
+      have hlin : HasDerivAt (fun r : ℝ => (r - s₀) * tp.1) (1 * tp.1) s :=
+        ((hasDerivAt_id s).sub_const s₀).mul_const tp.1
+      have hcomp := hd0.hasFDerivAt.comp_hasDerivAt s hlin
+      exact hcomp.congr_deriv (by simp [Ψ, v_sc]))
+  let pack : ℝ × E × P → ℝ × ℝ × E × (ℝ × P) := fun w => (1, 0, w.2.1, (w.1, w.2.2))
+  have hpack_cd : ContDiff ℝ n pack :=
+    contDiff_const.prodMk (contDiff_const.prodMk
+      ((contDiff_fst.comp contDiff_snd).prodMk
+        (contDiff_fst.prodMk (contDiff_snd.comp contDiff_snd))))
+  have hopen_dom : IsOpen (Ioo (-ε) (1 + ε) ×ˢ Ioo (-ε) (1 + ε) ×ˢ
+      ball x₀ Φ.xRadius ×ˢ (Wt ×ˢ ball p₀ Φ.pRadius)) :=
+    isOpen_Ioo.prod (isOpen_Ioo.prod (isOpen_ball.prod (hWt_open.prod isOpen_ball)))
+  have hpack_mem : pack (t, x, p) ∈ Ioo (-ε) (1 + ε) ×ˢ Ioo (-ε) (1 + ε) ×ˢ
+      ball x₀ Φ.xRadius ×ˢ (Wt ×ˢ ball p₀ Φ.pRadius) :=
+    ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩, hx, ht_Wt, hp⟩
+  have hcomp_cd : ContDiffAt ℝ n (fun w : ℝ × E × P => Ψ (pack w).1 (pack w).2.1
+      (pack w).2.2.1 (pack w).2.2.2) (t, x, p) :=
+    (hΨ_cd.contDiffAt (hopen_dom.mem_nhds hpack_mem)).comp (t, x, p) hpack_cd.contDiffAt
+  have heq : (fun w : ℝ × E × P => Ψ (pack w).1 (pack w).2.1 (pack w).2.2.1 (pack w).2.2.2) =
+      (fun w : ℝ × E × P => Φ.flow w.1 w.2.1 w.2.2) := by
+    funext w; simp [Ψ, pack]
+  rw [heq] at hcomp_cd
+  exact hcomp_cd.contDiffWithinAt
 
 end ShortTime
 
@@ -857,6 +789,125 @@ theorem hasDerivAt_fderiv_p_flow
     hU hv hWx hWp hWp ht₀' hp₀ contDiff_const.contDiffOn contDiff_id.contDiffOn
     (fun _ _ => hx₀) (fun _ hp => hp) hmem hinit hderiv ht
   simpa [fderiv_id, fderiv_const_apply] using h
+
+/-- Local invertibility of the spatial Jacobian `D_x Φ(t, t₀', x, p)` of a `C¹` `LocalFlow`,
+with explicit continuous linear inverse `D_x Φ(t₀', t, Φ(t, t₀', x, p), p)`. -/
+theorem LocalFlow.isInvertible_fderiv_x_flow
+    {v : ℝ × E × P → E} {U : Set (ℝ × E × P)}
+    {t₀ : ℝ} {x₀ : E} {p₀ : P} (Φ : LocalFlow v U t₀ x₀ p₀)
+    (hU : IsOpen U) (hv : ContDiffOn ℝ 1 v U)
+    {t t₀' : ℝ} {x : E} {p : P}
+    (ht : t ∈ Ioo (t₀ - Φ.timeRadius) (t₀ + Φ.timeRadius))
+    (ht₀' : t₀' ∈ Ioo (t₀ - Φ.timeRadius) (t₀ + Φ.timeRadius))
+    (hx : x ∈ ball x₀ Φ.xRadius) (hp : p ∈ ball p₀ Φ.pRadius)
+    (hmid : Φ.flow t t₀' x p ∈ ball x₀ Φ.xRadius) :
+    ∃ e : E ≃L[ℝ] E,
+      (e : E →L[ℝ] E) = fderiv ℝ (fun y => Φ.flow t t₀' y p) x ∧
+      (e.symm : E →L[ℝ] E) = fderiv ℝ (fun z => Φ.flow t₀' t z p) (Φ.flow t t₀' x p) := by
+  let f₁ : E → E := fun y => Φ.flow t t₀' y p
+  let f₂ : E → E := fun z => Φ.flow t₀' t z p
+  have hflow_cd := Φ.contDiffOn_flow le_rfl (by simp) hU hv
+  have hdom : IsOpen (Ioo (t₀ - Φ.timeRadius) (t₀ + Φ.timeRadius) ×ˢ
+      Ioo (t₀ - Φ.timeRadius) (t₀ + Φ.timeRadius) ×ˢ
+      ball x₀ Φ.xRadius ×ˢ ball p₀ Φ.pRadius) :=
+    isOpen_Ioo.prod (isOpen_Ioo.prod (isOpen_ball.prod isOpen_ball))
+  have hf₁_cd : ContDiffAt ℝ 1 f₁ x :=
+    (hflow_cd.contDiffAt (hdom.mem_nhds ⟨ht, ht₀', hx, hp⟩)).comp x
+      (contDiffAt_const.prodMk (contDiffAt_const.prodMk (contDiffAt_id.prodMk contDiffAt_const)))
+  have hf₂_cd : ContDiffAt ℝ 1 f₂ (f₁ x) :=
+    (hflow_cd.contDiffAt (hdom.mem_nhds ⟨ht₀', ht, hmid, hp⟩)).comp (f₁ x)
+      (contDiffAt_const.prodMk (contDiffAt_const.prodMk (contDiffAt_id.prodMk contDiffAt_const)))
+  have hleft_val : f₂ (f₁ x) = x := by
+    change Φ.flow t₀' t (Φ.flow t t₀' x p) p = x
+    rw [Φ.cocycle hU hv ht₀' ht ht₀' hx hp hmid, Φ.flow_init ht₀' hx hp]
+  have hleft_ev : (f₂ ∘ f₁) =ᶠ[𝓝 x] id := by
+    have h1 : ∀ᶠ y in 𝓝 x, y ∈ ball x₀ Φ.xRadius := isOpen_ball.mem_nhds hx
+    have h2 : ∀ᶠ y in 𝓝 x, f₁ y ∈ ball x₀ Φ.xRadius :=
+      hf₁_cd.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hmid)
+    filter_upwards [h1, h2] with y hy hmy
+    change Φ.flow t₀' t (Φ.flow t t₀' y p) p = y
+    rw [Φ.cocycle hU hv ht₀' ht ht₀' hy hp hmy, Φ.flow_init ht₀' hy hp]
+  have hright_ev : (f₁ ∘ f₂) =ᶠ[𝓝 (f₁ x)] id := by
+    have h1 : ∀ᶠ z in 𝓝 (f₁ x), z ∈ ball x₀ Φ.xRadius := isOpen_ball.mem_nhds hmid
+    have h2 : ∀ᶠ z in 𝓝 (f₁ x), f₂ z ∈ ball x₀ Φ.xRadius :=
+      hf₂_cd.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds (by rwa [hleft_val]))
+    filter_upwards [h1, h2] with z hz hmz
+    change Φ.flow t t₀' (Φ.flow t₀' t z p) p = z
+    rw [Φ.cocycle hU hv ht ht₀' ht hz hp hmz, Φ.flow_init ht hz hp]
+  have hd₁ : HasFDerivAt f₁ (fderiv ℝ f₁ x) x := (hf₁_cd.differentiableAt one_ne_zero).hasFDerivAt
+  have hd₂ : HasFDerivAt f₂ (fderiv ℝ f₂ (f₁ x)) (f₁ x) :=
+    (hf₂_cd.differentiableAt one_ne_zero).hasFDerivAt
+  have hcomp_left : (fderiv ℝ f₂ (f₁ x)).comp (fderiv ℝ f₁ x) = ContinuousLinearMap.id ℝ E :=
+    (hd₂.comp x hd₁).unique ((hasFDerivAt_id x).congr_of_eventuallyEq hleft_ev)
+  have hd₁' : HasFDerivAt f₁ (fderiv ℝ f₁ x) (f₂ (f₁ x)) := by rwa [hleft_val]
+  have hcomp_right : (fderiv ℝ f₁ x).comp (fderiv ℝ f₂ (f₁ x)) = ContinuousLinearMap.id ℝ E :=
+    (hd₁'.comp (f₁ x) hd₂).unique ((hasFDerivAt_id (f₁ x)).congr_of_eventuallyEq hright_ev)
+  let e : E ≃L[ℝ] E :=
+    ContinuousLinearEquiv.equivOfInverse (fderiv ℝ f₁ x) (fderiv ℝ f₂ (f₁ x))
+      (fun u => by simpa [ContinuousLinearMap.comp_apply] using congrArg (fun M => M u) hcomp_left)
+      (fun u => by simpa [ContinuousLinearMap.comp_apply] using congrArg (fun M => M u) hcomp_right)
+  exact ⟨e, rfl, rfl⟩
+
+/-- Local invertibility of the spatial Jacobian `D_x Φ(t, x, p)` of a `C¹` `AutonomousLocalFlow`,
+with explicit continuous linear inverse `D_x Φ(-t, Φ(t, x, p), p)`. -/
+theorem AutonomousLocalFlow.isInvertible_fderiv_x_flow
+    {V : E × P → E} {U : Set (E × P)}
+    {x₀ : E} {p₀ : P} (Φ : AutonomousLocalFlow V U x₀ p₀)
+    (hU : IsOpen U) (hV : ContDiffOn ℝ 1 V U)
+    {t : ℝ} {x : E} {p : P}
+    (ht : t ∈ Ioo (-Φ.timeRadius) Φ.timeRadius)
+    (hx : x ∈ ball x₀ Φ.xRadius) (hp : p ∈ ball p₀ Φ.pRadius)
+    (hmid : Φ.flow t x p ∈ ball x₀ Φ.xRadius) :
+    ∃ e : E ≃L[ℝ] E,
+      (e : E →L[ℝ] E) = fderiv ℝ (fun y => Φ.flow t y p) x ∧
+      (e.symm : E →L[ℝ] E) = fderiv ℝ (fun z => Φ.flow (-t) z p) (Φ.flow t x p) := by
+  let f₁ : E → E := fun y => Φ.flow t y p
+  let f₂ : E → E := fun z => Φ.flow (-t) z p
+  have hnt : -t ∈ Ioo (-Φ.timeRadius) Φ.timeRadius := ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  have h0t : (0 : ℝ) ∈ Ioo (-Φ.timeRadius) Φ.timeRadius :=
+    ⟨by linarith [Φ.timeRadius_pos], Φ.timeRadius_pos⟩
+  have hflow_cd := Φ.contDiffOn_flow le_rfl (by simp) hU hV
+  have hdom : IsOpen (Ioo (-Φ.timeRadius) Φ.timeRadius ×ˢ ball x₀ Φ.xRadius ×ˢ ball p₀ Φ.pRadius) :=
+    isOpen_Ioo.prod (isOpen_ball.prod isOpen_ball)
+  have hf₁_cd : ContDiffAt ℝ 1 f₁ x :=
+    (hflow_cd.contDiffAt (hdom.mem_nhds ⟨ht, hx, hp⟩)).comp x
+      (contDiffAt_const.prodMk (contDiffAt_id.prodMk contDiffAt_const))
+  have hf₂_cd : ContDiffAt ℝ 1 f₂ (f₁ x) :=
+    (hflow_cd.contDiffAt (hdom.mem_nhds ⟨hnt, hmid, hp⟩)).comp (f₁ x)
+      (contDiffAt_const.prodMk (contDiffAt_id.prodMk contDiffAt_const))
+  have hleft_val : f₂ (f₁ x) = x := by
+    change Φ.flow (-t) (Φ.flow t x p) p = x
+    have hadd := Φ.flow_add hU hV ht hnt (by simpa using h0t) hx hp hmid
+    rw [← hadd, neg_add_cancel, Φ.flow_zero hx hp]
+  have hleft_ev : (f₂ ∘ f₁) =ᶠ[𝓝 x] id := by
+    have h1 : ∀ᶠ y in 𝓝 x, y ∈ ball x₀ Φ.xRadius := isOpen_ball.mem_nhds hx
+    have h2 : ∀ᶠ y in 𝓝 x, f₁ y ∈ ball x₀ Φ.xRadius :=
+      hf₁_cd.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hmid)
+    filter_upwards [h1, h2] with y hy hmy
+    change Φ.flow (-t) (Φ.flow t y p) p = y
+    have hadd := Φ.flow_add hU hV ht hnt (by simpa using h0t) hy hp hmy
+    rw [← hadd, neg_add_cancel, Φ.flow_zero hy hp]
+  have hright_ev : (f₁ ∘ f₂) =ᶠ[𝓝 (f₁ x)] id := by
+    have h1 : ∀ᶠ z in 𝓝 (f₁ x), z ∈ ball x₀ Φ.xRadius := isOpen_ball.mem_nhds hmid
+    have h2 : ∀ᶠ z in 𝓝 (f₁ x), f₂ z ∈ ball x₀ Φ.xRadius :=
+      hf₂_cd.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds (by rwa [hleft_val]))
+    filter_upwards [h1, h2] with z hz hmz
+    change Φ.flow t (Φ.flow (-t) z p) p = z
+    have hadd := Φ.flow_add hU hV hnt ht (by simpa using h0t) hz hp hmz
+    rw [← hadd, add_neg_cancel, Φ.flow_zero hz hp]
+  have hd₁ : HasFDerivAt f₁ (fderiv ℝ f₁ x) x := (hf₁_cd.differentiableAt one_ne_zero).hasFDerivAt
+  have hd₂ : HasFDerivAt f₂ (fderiv ℝ f₂ (f₁ x)) (f₁ x) :=
+    (hf₂_cd.differentiableAt one_ne_zero).hasFDerivAt
+  have hcomp_left : (fderiv ℝ f₂ (f₁ x)).comp (fderiv ℝ f₁ x) = ContinuousLinearMap.id ℝ E :=
+    (hd₂.comp x hd₁).unique ((hasFDerivAt_id x).congr_of_eventuallyEq hleft_ev)
+  have hd₁' : HasFDerivAt f₁ (fderiv ℝ f₁ x) (f₂ (f₁ x)) := by rwa [hleft_val]
+  have hcomp_right : (fderiv ℝ f₁ x).comp (fderiv ℝ f₂ (f₁ x)) = ContinuousLinearMap.id ℝ E :=
+    (hd₁'.comp (f₁ x) hd₂).unique ((hasFDerivAt_id (f₁ x)).congr_of_eventuallyEq hright_ev)
+  let e : E ≃L[ℝ] E :=
+    ContinuousLinearEquiv.equivOfInverse (fderiv ℝ f₁ x) (fderiv ℝ f₂ (f₁ x))
+      (fun u => by simpa [ContinuousLinearMap.comp_apply] using congrArg (fun M => M u) hcomp_left)
+      (fun u => by simpa [ContinuousLinearMap.comp_apply] using congrArg (fun M => M u) hcomp_right)
+  exact ⟨e, rfl, rfl⟩
 
 end Variational
 
