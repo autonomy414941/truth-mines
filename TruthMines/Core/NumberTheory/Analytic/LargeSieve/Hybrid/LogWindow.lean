@@ -1,0 +1,159 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Logarithmic diameter estimates adapted from openai/math, commit 25d68c071b4859f800ddbe07a3d51f37830104d2.
+-- The weighted character estimate below instead uses the existing Core multiplicative large sieve.
+module
+
+public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Multiplicative
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+/-! # The weighted multiplicative sieve restricted to the logarithmic window -/
+
+@[expose] public section
+
+namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve.Hybrid
+open scoped BigOperators Classical
+
+
+
+/-- Zero-extension to the interval permits the sharp integer-interval bound of the Core sieve. -/
+private theorem packed_sum {A : Type*} [AddCommMonoid A] (S : Finset ℕ) (J M : ℕ)
+    (hS : ∀ n ∈ S, J ≤ n ∧ n < J + M) (f : ℕ → A) :
+    (∑ n ∈ S, f n) = ∑ z ∈ Finset.Ioc ((J : ℤ) - 1) ((J : ℤ) - 1 + M),
+        if z.toNat ∈ S then f z.toNat else 0 := by
+  rw [← Finset.sum_filter]
+  apply Finset.sum_bij (fun (n : ℕ) _ => (n : ℤ))
+  · intro n hn
+    have := hS n hn
+    simp only [Finset.mem_filter, Finset.mem_Ioc, Int.toNat_natCast]
+    exact ⟨⟨by omega, by omega⟩, hn⟩
+  · intro a _ b _ hab
+    exact_mod_cast hab
+  · intro z hz
+    obtain ⟨hI, hzS⟩ := Finset.mem_filter.mp hz
+    have := (Finset.mem_Ioc.mp hI).1
+    exact ⟨z.toNat, hzS, by omega⟩
+  · intro n _
+    simp
+
+private theorem weighted_packed_sieve (S : Finset ℕ) (J M Q : ℕ)
+    (hS : ∀ n ∈ S, J ≤ n ∧ n < J + M) (a : ℕ → ℂ) :
+    (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+        ‖∑ n ∈ S, a n * χ (n : ZMod q)‖ ^ 2) ≤
+      ((M : ℝ) - 1 + (Q : ℝ) ^ 2) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+  let b : ℤ → ℂ := fun z => if z.toNat ∈ S then a z.toNat else 0
+  have hP (q : ℕ) (χ : DirichletCharacter ℂ q) :
+      (∑ n ∈ S, a n * χ (n : ZMod q)) =
+      ∑ z ∈ Finset.Ioc ((J : ℤ) - 1) ((J : ℤ) - 1 + M), b z * χ (z : ZMod q) := by
+    rw [packed_sum S J M hS]
+    apply Finset.sum_congr rfl
+    intro z hz
+    have hz0 : 0 ≤ z := by have := (Finset.mem_Ioc.mp hz).1; omega
+    have he : (z.toNat : ZMod q) = (z : ZMod q) := by
+      rw [← Int.cast_natCast, Int.toNat_of_nonneg hz0]
+    simp only [b, he]
+    split_ifs <;> simp
+  have hE : (∑ n ∈ S, ‖a n‖ ^ 2) =
+      ∑ z ∈ Finset.Ioc ((J : ℤ) - 1) ((J : ℤ) - 1 + M), ‖b z‖ ^ 2 := by
+    rw [packed_sum S J M hS]
+    apply Finset.sum_congr rfl
+    intro z _
+    simp only [b]
+    split_ifs <;> simp
+  simp_rw [hP]
+  rw [hE]
+  exact multiplicative_large_sieve Q ((J : ℤ) - 1) M b
+
+
+private theorem sub_le_mul_log_sub {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    y - x ≤ y * (Real.log y - Real.log x) := by
+  have h := mul_le_mul_of_nonneg_right (Real.log_le_sub_one_of_pos (div_pos hx hy)) hy.le
+  rw [Real.log_div hx.ne' hy.ne'] at h
+  field_simp at h
+  nlinarith
+
+ private theorem log_window_diameter {n m N : ℕ} {x h : ℝ}
+    (hn : 1 ≤ n) (hm : 1 ≤ m) (hnN : n ≤ N) (hmN : m ≤ N) (hh : 0 ≤ h)
+    (hln : |Real.log n - x| ≤ h) (hlm : |Real.log m - x| ≤ h) :
+    |(n : ℝ) - m| ≤ 2 * N * h := by
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hmpos : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+  have hnR : (n : ℝ) ≤ N := by exact_mod_cast hnN
+  have hmR : (m : ℝ) ≤ N := by exact_mod_cast hmN
+  have hdn := abs_le.mp hln
+  have hdm := abs_le.mp hlm
+  rcases le_total (m : ℝ) n with hmn | hnm
+  · rw [abs_of_nonneg (sub_nonneg.mpr hmn)]
+    have hlog : Real.log n - Real.log m ≤ 2 * h := by linarith
+    have hl := sub_le_mul_log_sub hmpos hnpos
+    have hprod := mul_le_mul_of_nonneg_left hlog hnpos.le
+    have hsize := mul_le_mul_of_nonneg_right hnR (by linarith : 0 ≤ 2 * h)
+    nlinarith
+  · rw [abs_of_nonpos (sub_nonpos.mpr hnm)]
+    have hlog : Real.log m - Real.log n ≤ 2 * h := by linarith
+    have hl := sub_le_mul_log_sub hnpos hmpos
+    have hprod := mul_le_mul_of_nonneg_left hlog hmpos.le
+    have hsize := mul_le_mul_of_nonneg_right hmR (by linarith : 0 ≤ 2 * h)
+    nlinarith
+
+ private theorem log_window_integer_interval (S : Finset ℕ) (N : ℕ) (x h : ℝ)
+    (hh : 0 ≤ h)
+    (hS : ∀ n ∈ S, 1 ≤ n ∧ n ≤ N ∧ |Real.log n - x| ≤ h) :
+    ∃ J : ℕ, ∀ n ∈ S, J ≤ n ∧ n < J + (⌈2 * N * h⌉₊ + 1) := by
+  by_cases hne : S.Nonempty
+  · refine ⟨S.min' hne, ?_⟩
+    intro n hn
+    have hm := hS (S.min' hne) (Finset.min'_mem S hne)
+    have hnn := hS n hn
+    have hmin := Finset.min'_le S n hn
+    refine ⟨hmin, ?_⟩
+    have hd := log_window_diameter hnn.1 hm.1 hnn.2.1 hm.2.1 hh hnn.2.2 hm.2.2
+    have hc := Nat.le_ceil (2 * (N : ℝ) * h)
+    have hb : (n : ℝ) - S.min' hne ≤ ⌈2 * (N : ℝ) * h⌉₊ := (le_abs_self _).trans (hd.trans hc)
+    have hi : n ≤ S.min' hne + ⌈2 * (N : ℝ) * h⌉₊ := by exact_mod_cast (by linarith : (n : ℝ) ≤ (S.min' hne : ℝ) + ⌈2 * (N : ℝ) * h⌉₊)
+    omega
+  · exact ⟨0, by simp [Finset.not_nonempty_iff_eq_empty.mp hne]⟩
+
+theorem localized_multiplicative_sieve (N Q : ℕ)
+    (x h : ℝ) (hh : 0 < h) (W : ℝ → ℂ)
+    (hW : ∀ y, 1 ≤ |y| → W y = 0) (a : ℕ → ℂ) :
+    (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+      ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2) ≤
+        (2 * N * h + (Q : ℝ) ^ 2 + 2) *
+          ∑ n ∈ Finset.Icc 1 N, ‖a n * W ((x - Real.log n) / h)‖ ^ 2 := by
+  let S : Finset ℕ := (Finset.Icc 1 N).filter fun n : ℕ => W ((x - Real.log n) / h) ≠ 0
+  have hS (n : ℕ) (hn : n ∈ S) :
+      1 ≤ n ∧ n ≤ N ∧ |Real.log n - x| ≤ h := by
+    obtain ⟨hnN, hne⟩ := Finset.mem_filter.mp hn
+    have hw : |(x - Real.log n) / h| < 1 := lt_of_not_ge (fun hy => hne (hW _ hy))
+    have hh' : |x - Real.log n| < h := by
+      rw [abs_div, abs_of_pos hh, div_lt_one hh] at hw
+      exact hw
+    exact ⟨(Finset.mem_Icc.mp hnN).1, (Finset.mem_Icc.mp hnN).2,
+      by rw [abs_sub_comm]; exact hh'.le⟩
+  obtain ⟨J, hJ⟩ := log_window_integer_interval S N x h hh.le hS
+  have hs := weighted_packed_sieve S J (⌈2 * N * h⌉₊ + 1) Q
+    hJ (fun n => a n * W ((x - Real.log n) / h))
+  have hsum {A : Type} [AddCommMonoid A] (g : ℕ → A)
+      (hg : ∀ n ∈ Finset.Icc 1 N, W ((x - Real.log n) / h) = 0 → g n = 0) :
+      (∑ n ∈ S, g n) = ∑ n ∈ Finset.Icc 1 N, g n := by
+    apply Finset.sum_subset (Finset.filter_subset _ _)
+    intro n hn hnot
+    apply hg n hn
+    by_contra hne
+    exact hnot (Finset.mem_filter.mpr ⟨hn, hne⟩)
+  have hpoly (q : ℕ) (χ : DirichletCharacter ℂ q) := hsum (A := ℂ)
+    (fun n => a n * W ((x - Real.log n) / h) * χ (n : ZMod q))
+    (by intro n _ hn; simp only [hn, mul_zero, zero_mul])
+  have henergy := hsum (A := ℝ) (fun n => ‖a n * W ((x - Real.log n) / h)‖ ^ 2)
+    (by intro n _ hn; simp [hn])
+  simp_rw [hpoly] at hs
+  rw [henergy] at hs
+  apply hs.trans
+  apply mul_le_mul_of_nonneg_right _ (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+  have hc := Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 * (N : ℝ) * h)
+  push_cast
+  linarith
+
+end TruthMines.Core.NumberTheory.Analytic.LargeSieve.Hybrid

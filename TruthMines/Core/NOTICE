@@ -573,3 +573,14 @@ and partial derivative arguments from
 under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
 family it obtains one equation with all partial derivatives nonzero
 at the point, and it allows arbitrary universes.
+
+## `NumberTheory/Analytic/LargeSieve/Hybrid` (Apache-2.0)
+
+The Fourier window, height localization, and logarithmic support diameter proofs in
+[Hybrid.lean](NumberTheory/Analytic/LargeSieve/Hybrid.lean) and its companion modules adapt
+parts of [Ostmann](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Ostmann)
+(Arithmetic/ScaledPoisson, Construction/LogWindowDiameter and PositiveFourierCutoff,
+Quadratic/QuadraticLogTranslation, and the DensityHybrid and DensityWindow modules)
+under the [Apache License 2.0](LICENSE-APACHE). The present proof uses the existing Core
+weighted multiplicative sieve on translated integer intervals, preserves the arithmetic
+weight through localization, and states the result for ordinary Dirichlet complex powers.
