@@ -178,6 +178,40 @@ lemma depth_plug_natAdd_le (d : Dag n s) (ρ : Fin m → Wire n s) {t : ℕ} (e 
   rw [depth, run_plug_natAdd _ _ _ (fun _ σ g v => g.depth_map σ v) d ρ e i]
   exact run_depth_le_add e _ δ h i
 
+lemma elim_eval_plug_map (d : Dag n s) (ρ : Fin m → Wire n s) {t : ℕ} (e : Dag m t)
+    (x : Fin n → Bool) (w : Wire n s) :
+    Sum.elim x ((d.plug ρ e).eval x) (Sum.map id (Fin.castAdd t) w) =
+      Sum.elim x (d.eval x) w := by
+  cases w with
+  | inl a => rfl
+  | inr b => exact eval_plug_castAdd d ρ e x b
+
+lemma elim_eval_plugWire (d : Dag n s) (ρ : Fin m → Wire n s) {t : ℕ} (e : Dag m t)
+    (x : Fin n → Bool) (w : Wire m t) :
+    Sum.elim x ((d.plug ρ e).eval x) (plugWire ρ t w) =
+      Sum.elim (fun i => Sum.elim x (d.eval x) (ρ i))
+        (e.eval fun i => Sum.elim x (d.eval x) (ρ i)) w := by
+  cases w with
+  | inl a => exact elim_eval_plug_map d ρ e x (ρ a)
+  | inr b => exact eval_plug_natAdd d ρ e x b
+
+lemma elim_depth_plug_map (d : Dag n s) (ρ : Fin m → Wire n s) {t : ℕ} (e : Dag m t)
+    (w : Wire n s) :
+    Sum.elim (fun _ => 0) (d.plug ρ e).depth (Sum.map id (Fin.castAdd t) w) =
+      Sum.elim (fun _ => 0) d.depth w := by
+  cases w with
+  | inl a => rfl
+  | inr b => exact depth_plug_castAdd d ρ e b
+
+lemma elim_depth_plugWire_le (d : Dag n s) (ρ : Fin m → Wire n s) {t : ℕ} (e : Dag m t)
+    (δ : ℕ) (h : ∀ i, Sum.elim (fun _ => 0) d.depth (ρ i) ≤ δ) (w : Wire m t) :
+    Sum.elim (fun _ => 0) (d.plug ρ e).depth (plugWire ρ t w) ≤
+      δ + Sum.elim (fun _ => 0) e.depth w := by
+  cases w with
+  | inl a =>
+    exact ((elim_depth_plug_map d ρ e (ρ a)).le.trans (h a)).trans (Nat.le_add_right _ _)
+  | inr b => exact depth_plug_natAdd_le d ρ e δ h b
+
 lemma fanIn_plug (d : Dag n s) (ρ : Fin m → Wire n s) {t : ℕ} (e : Dag m t) :
     (d.plug ρ e).fanIn = max d.fanIn e.fanIn := by
   induction e with
