@@ -4,6 +4,7 @@ public import TruthMines.Core.NumberTheory.Arith.Local.CycloBasis
 public import Mathlib.FieldTheory.NormalizedTrace
 public import Mathlib.NumberTheory.Padics.PadicNumbers
 public import TruthMines.Core.NumberTheory.Arith.Local.Basic
+import TruthMines.Core.NumberTheory.Arith.Local.Adic
 
 /-!
 # The normalized trace on the cyclotomic tower is bounded
@@ -27,15 +28,11 @@ have norm at most `p |y|` (`IsPrimitiveRoot.ultra_norm_coeff_lt`), and the norma
 namespace TruthMines.Core.NumberTheory.PadicHodge
 
 open Polynomial IntermediateField Algebra
+open TruthMines.Core.NumberTheory.Arith.Local (unramNorm_qp)
 open scoped TruthMines.Core.NumberTheory.Arith.Local
 
 variable {p : ℕ} [hp : Fact p.Prime] {L : Type*} [NormedField L] [NormedAlgebra ℚ_[p] L]
-
-/-- The norm of a nonzero element of `ℚ_p` is a power of `p`. -/
-theorem exists_norm_eq_zpow (x : ℚ_[p]) (hx : x ≠ 0) : ∃ m : ℤ, ‖x‖ = (p : ℝ) ^ m :=
-  ⟨_, Padic.norm_eq_zpow_neg_valuation hx⟩
-
-variable [IsUltrametricDist L] [Algebra.IsAlgebraic ℚ_[p] L]
+  [IsUltrametricDist L] [Algebra.IsAlgebraic ℚ_[p] L]
 
 /-- The normalized trace to `ℚ_p` of a `p`-power root of unity is a `p`-adic integer. -/
 theorem norm_normalizedTrace_le_one {ζ : L} {n : ℕ} (hζ : ζ ^ p ^ n = 1) :
@@ -46,7 +43,7 @@ theorem norm_normalizedTrace_le_one {ζ : L} {n : ℕ} (hζ : ζ ^ p ^ n = 1) :
   · have h1 : ζ = algebraMap ℚ_[p] L 1 := by simpa using h
     rw [h1, normalizedTrace_algebraMap_apply_eq_self, norm_one]
   rcases k with - | k
-  · rw [normalizedTrace_minpoly, h.ultra_minpoly Padic.norm_p exists_norm_eq_zpow,
+  · rw [normalizedTrace_minpoly, h.ultra_minpoly Padic.norm_p (unramNorm_qp p),
       natDegree_cyclotomic, smul_eq_mul, norm_mul, norm_inv]
     have h1 : ‖((p ^ (0 + 1)).totient : ℚ_[p])‖ = 1 := by
       rw [zero_add, pow_one, Nat.totient_prime hp.1, Padic.norm_natCast_eq_one_iff]
@@ -67,7 +64,7 @@ theorem norm_normalizedTrace_le_one {ζ : L} {n : ℕ} (hζ : ζ ^ p ^ n = 1) :
     have hgen : IsPrimitiveRoot (AdjoinSimple.gen ℚ_[p] ζ) (p ^ (k + 1 + 1)) :=
       IsPrimitiveRoot.of_map_of_injective (f := algebraMap ℚ_[p]⟮ζ⟯ L) h
         (algebraMap ℚ_[p]⟮ζ⟯ L).injective
-    rw [normalizedTrace_def, hgen.ultra_trace Padic.norm_p exists_norm_eq_zpow k.succ_pos,
+    rw [normalizedTrace_def, hgen.ultra_trace Padic.norm_p (unramNorm_qp p) k.succ_pos,
       smul_zero, norm_zero]
     exact zero_le_one
 
@@ -75,7 +72,7 @@ theorem norm_normalizedTrace_le_one {ζ : L} {n : ℕ} (hζ : ζ ^ p ^ n = 1) :
 bounded independently of `n`. -/
 theorem norm_normalizedTrace_le {ζ : L} {n : ℕ} (h : IsPrimitiveRoot ζ (p ^ (n + 1))) {y : L}
     (hy : y ∈ ℚ_[p]⟮ζ⟯) : ‖normalizedTrace ℚ_[p] L y‖ ≤ p * ‖y‖ := by
-  obtain ⟨f, hf, rfl⟩ := h.ultra_exists_aeval Padic.norm_p exists_norm_eq_zpow y hy
+  obtain ⟨f, hf, rfl⟩ := h.ultra_exists_aeval Padic.norm_p (unramNorm_qp p) y hy
   conv_lhs => rw [aeval_eq_sum_range, map_sum]
   refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (by positivity) fun i _ => ?_
   rw [map_smul, smul_eq_mul, norm_mul]
@@ -87,6 +84,6 @@ theorem norm_normalizedTrace_le {ζ : L} {n : ℕ} (h : IsPrimitiveRoot ζ (p ^ 
   · rw [h0, norm_zero]
     positivity
   · rw [mul_comm]
-    exact (h.ultra_norm_coeff_lt Padic.norm_p exists_norm_eq_zpow f hf i h0).le
+    exact (h.ultra_norm_coeff_lt Padic.norm_p (unramNorm_qp p) f hf i h0).le
 
 end TruthMines.Core.NumberTheory.PadicHodge

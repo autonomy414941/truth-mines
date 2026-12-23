@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.AxSenTate
 public import TruthMines.Core.NumberTheory.PadicHodge.CyclotomicTrace
+import TruthMines.Core.NumberTheory.Arith.Local.Adic
 import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
 
 /-!
@@ -147,7 +148,7 @@ theorem eq_zero_of_forall_smul_eq_cyc_zpow_mul {n : ℤ} (hn : n ≠ 0) {x : ℂ
   obtain ⟨m, ζ, hζ, hyζ⟩ := exists_mem_adjoin_of_mem_cyclotomicTower hyT
   obtain ⟨g, hg, hgζ⟩ := exists_cyc_eq_one_add_pow (p := p) m
   have hgy : g y = y := by
-    obtain ⟨f, -, rfl⟩ := hζ.ultra_exists_aeval Padic.norm_p exists_norm_eq_zpow y hyζ
+    obtain ⟨f, -, rfl⟩ := hζ.ultra_exists_aeval Padic.norm_p (unramNorm_qp p) y hyζ
     rw [← Polynomial.aeval_algHom_apply, hgζ ζ hζ.pow_eq_one]
   set c : ℚ_[p] := ((cyc p g : ℤ_[p]) : ℚ_[p]) ^ n with hc
   have hcnorm : ‖c‖ = 1 := by

@@ -20,7 +20,7 @@ over `K` are at distance at most `Δ` from `x`, then there is `a ∈ K` with
 depend on the degree of `x`.
 
 The proof is Ax's induction on the degree `n` of `x`. Let `P` be the minimal polynomial of `x`.
-For `q < n` the polynomial `P^(q) / q!` has coefficients in `K` and leading coefficient
+For `0 < q < n` the polynomial `P^(q) / q!` has coefficients in `K` and leading coefficient
 `n choose q`, and its value at `x` has norm at most `Δ ^ (n - q)`. So it has a root `b`, of degree
 less than `n`, with `|x - b| ^ (n - q) ≤ Δ ^ (n - q) / |n choose q|` (`exists_isRoot_hasseDeriv`).
 
