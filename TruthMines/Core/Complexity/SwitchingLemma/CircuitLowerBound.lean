@@ -19,7 +19,7 @@ with no `MOD` gates, i.e., `NOT` and unbounded fan-in `AND`/`OR` gates), we prov
 1. **Inductive depth collapse** (`depth_collapse`): under a suitable surviving restriction
    leaving `ℓ` free variables, any depth-`d` `AC⁰` circuit with fewer than `2 ^ t` `AND`/`OR` gates
    collapses to a decision tree of depth at most `t` (when `n ≥ 17 * (16 * t + 1) ^ (d - 1) * ℓ`).
-2. **Sharp counting lower bound for parity** (`parity_andOrCount_lower_bound`): any
+2. **Counting lower bound for parity (tight exponent up to constants)** (`parity_andOrCount_lower_bound`): any
    depth-`≤ d` (`d ≥ 2`) `AC⁰` circuit computing `parity` on `n ≥ 17 * (16 * t + 1) ^ (d - 2) * (t + 1)`
    inputs has at least `2 ^ t` `AND`/`OR` gates (and hence total size at least `2 ^ t`).
 3. **Exponential lower bound** (`parity_exponential_andOrCount`,
@@ -410,7 +410,7 @@ private lemma dag_propagate_nots {m n s k : ℕ} (d : Dag m n s) (hAC0 : isAC0Da
   | inr i => exact hgate i.1 i rfl hw
 
 private lemma dag_switching_step_le {m n s k t ℓ : ℕ} (d : Dag m n s) (hAC0 : isAC0Dag d)
-    (ρ₀ : Restriction n) (j : ℕ) (hk : 1 ≤ k) (hkt : k ≤ t) (_hj : 1 ≤ j)
+    (ρ₀ : Restriction n) (j : ℕ) (hk : 1 ≤ k) (hkt : k ≤ t)
     (hprev : ∀ w : Wire n s, depthWire d w < j → HasDT (restrictFn ρ₀ (fun x => evalWire d x w)) k)
     (hsize : d.andOrCount < 2 ^ t)
     (hℓ_lo : t ≤ ℓ) (hℓ_hi : (16 * k + 1) * ℓ ≤ freeCount ρ₀) :
@@ -542,7 +542,7 @@ private lemma dag_depth_collapse {m n s t : ℕ} (d : Dag m n s) (hAC0 : isAC0Da
         simp [freeCount, freeVars]
       have hn' : (16 * 1 + 1) * ℓ ≤ freeCount (fun _ : Fin n => (none : Option Bool)) := by
         rw [hf]; simpa using hn
-      rcases dag_switching_step_le d hAC0 (fun _ => none) 1 le_rfl ht le_rfl h0 hsize hℓ_lo hn' with
+      rcases dag_switching_step_le d hAC0 (fun _ => none) 1 le_rfl ht h0 hsize hℓ_lo hn' with
         ⟨ρ, hρ, hdt⟩
       exact ⟨ρ, by rwa [restrictSet_eq_restrictsSet], hdt⟩
     | succ j' =>
@@ -557,7 +557,7 @@ private lemma dag_depth_collapse {m n s t : ℕ} (d : Dag m n s) (hAC0 : isAC0Da
       rcases ih ℓ' (Nat.succ_pos j') hℓ'_lo hn' with ⟨ρ₁, hρ₁, hdt₁⟩
       have hfc₁ : freeCount ρ₁ = ℓ' := mem_restrictSet.mp hρ₁
       have hhi : (16 * t + 1) * ℓ ≤ freeCount ρ₁ := by rw [hfc₁]
-      rcases dag_switching_step_le d hAC0 ρ₁ (j' + 2) ht le_rfl (by omega)
+      rcases dag_switching_step_le d hAC0 ρ₁ (j' + 2) ht le_rfl
         (fun w hw => hdt₁ w (Nat.le_of_lt_succ hw)) hsize hℓ_lo hhi with ⟨ρ, hρ, hdt⟩
       exact ⟨ρ, mem_restrictSet.mpr (mem_restrictsSet.mp hρ).2, hdt⟩
 
@@ -915,18 +915,20 @@ lemma dnf_isAC0 {m n : ℕ} (ys : List (Fin n → Bool)) : isAC0Circuit (ACC.dnf
   exact ⟨hmin ys, trivial⟩
 
 /-- **Non-vacuity at depth two.**
-Depth-`≤ 2` `AC⁰` circuits computing `parity` exist for every `n`, and for `t ≥ 1` and
-`n ≥ 17 * (t + 1)` every such circuit has at least `2 ^ t` gates of type `AND` or `OR`. -/
-theorem parity_depth_two_ac0_circuits (m n t : ℕ) (ht : 1 ≤ t) (hn : 17 * (t + 1) ≤ n) :
+Depth-`≤ 2` `AC⁰` circuits computing `parity` exist unconditionally for every `m` and `n`, and for
+every `t ≥ 1` with `n ≥ 17 * (t + 1)` every such circuit has at least `2 ^ t` gates of type `AND`
+or `OR`. -/
+theorem parity_depth_two_ac0_circuits (m n : ℕ) :
     (∃ C : Circuit m n, isAC0Circuit C ∧ C.depth ≤ 2 ∧ ∀ x, C.eval x = parity x) ∧
-    ∀ C : Circuit m n, isAC0Circuit C → C.depth ≤ 2 → (∀ x, C.eval x = parity x) →
-      2 ^ t ≤ C.andOrCount := by
+    ∀ t : ℕ, 1 ≤ t → 17 * (t + 1) ≤ n →
+      ∀ C : Circuit m n, isAC0Circuit C → C.depth ≤ 2 → (∀ x, C.eval x = parity x) →
+        2 ^ t ≤ C.andOrCount := by
   constructor
   · refine ⟨ACC.dnf m (Finset.univ.filter fun y => parity y = true).toList,
       dnf_isAC0 _, dnf_depth_le _, fun x => ?_⟩
     rw [dnf_eval]
     cases h : parity x <;> simp [h]
-  · intro C hAC0 hdepth heval
+  · intro t ht hn C hAC0 hdepth heval
     exact parity_andOrCount_lower_bound C hAC0 le_rfl ht hdepth (by simpa using hn) heval
 
 end TruthMines.Core.Complexity.SwitchingLemma

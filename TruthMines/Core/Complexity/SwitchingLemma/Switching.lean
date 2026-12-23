@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Nat.Choose.Bounds
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
@@ -231,9 +232,12 @@ theorem canonicalDT_eval (F : DNF n) (ρ : Restriction n) (x : Fin n → Bool) :
 
 /-! ### Razborov's inductive encoding relation and fiber bound -/
 
-/-- Relational form of the Razborov–Beame canonical decision tree encoding for a DNF `F` and
-path length `t`.  Each pair `(ρ, ρ')` records that `ρ` admits a depth-`t` canonical path whose
-queried variables are rewritten to satisfy the corresponding terms, yielding `ρ'`. -/
+/-- Inductive overapproximation of the Razborov–Beame canonical decision tree encoding for a
+DNF `F` and path length `t`.  Each pair `(ρ, ρ')` satisfies `restricts ρ ρ'` and
+`freeCount ρ' + t = freeCount ρ`, with `full` allowing any `(t + 1)`-element subset of
+`freeLits T ρ` (not only the sorted prefix queried by `canonicalDT`).  Every restriction `ρ` with
+`t ≤ (canonicalDT F ρ).depth` admits some `ρ'` with `BadEncode F t ρ ρ'`, as proved in
+`exists_badEncode`. -/
 inductive BadEncode : DNF n → ℕ → Restriction n → Restriction n → Prop
   | zero (F : DNF n) (ρ : Restriction n) : BadEncode F 0 ρ ρ
   | skip {T : Restriction n} {F' : DNF n} {t : ℕ} {ρ ρ' : Restriction n}
@@ -323,25 +327,6 @@ private lemma exists_badEncode (F : DNF n) (t : ℕ) (ρ : Restriction n)
             rcases ih (t + 1 - (freeLits T ρ).card) (setAll ρ (freeLits T ρ) α) hd with
               ⟨ρ₁', hrec⟩
             exact ⟨override ρ₁' T (freeLits T ρ), .step hf hpos hlt hnr hrec⟩
-
-private lemma choose_le_pow (m r : ℕ) : m.choose r ≤ m ^ r := by
-  induction r generalizing m with
-  | zero => simp
-  | succ r ih =>
-    cases m with
-    | zero => simp
-    | succ m =>
-      have h : (m + 1).choose (r + 1) * (r + 1) = (m + 1) * m.choose r :=
-        (Nat.add_one_mul_choose_eq m r).symm
-      have hle : (m + 1).choose (r + 1) ≤ (m + 1) * m.choose r := by
-        calc (m + 1).choose (r + 1)
-            ≤ (m + 1).choose (r + 1) * (r + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos r)
-          _ = (m + 1) * m.choose r := h
-      calc (m + 1).choose (r + 1)
-          ≤ (m + 1) * m.choose r := hle
-        _ ≤ (m + 1) * m ^ r := Nat.mul_le_mul_left _ (ih m)
-        _ ≤ (m + 1) * (m + 1) ^ r := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ m) r)
-        _ = (m + 1) ^ (r + 1) := by rw [pow_succ, mul_comm]
 
 private lemma sum_two_four_le (t : ℕ) :
     ∑ r ∈ Finset.Icc 1 t, 2 ^ r * 4 ^ (t - r) ≤ 4 ^ t := by
@@ -506,7 +491,7 @@ private lemma card_fiber_badEncode_le (F : DNF n) {k : ℕ} (hF : HasWidth F k) 
           calc fullSet.card
               ≤ ((support T).powersetCard (t + 1)).card := Finset.card_image_le
             _ = (support T).card.choose (t + 1) := Finset.card_powersetCard _ _
-            _ ≤ (support T).card ^ (t + 1) := choose_le_pow _ _
+            _ ≤ (support T).card ^ (t + 1) := Nat.choose_le_pow _ _
             _ ≤ k ^ (t + 1) := Nat.pow_le_pow_left hT_w _
             _ ≤ (2 * k) ^ (t + 1) := Nat.pow_le_pow_left (by omega) _
         have hstep_card : (Uset.biUnion stepSet).card ≤
@@ -556,7 +541,7 @@ private lemma card_fiber_badEncode_le (F : DNF n) {k : ℕ} (hF : HasWidth F k) 
                 rw [Finset.card_powersetCard, ← mul_assoc]
                 refine Nat.mul_le_mul_right _ ?_
                 rw [mul_pow, mul_comm (2 ^ r)]
-                exact Nat.mul_le_mul_right _ ((choose_le_pow _ _).trans (Nat.pow_le_pow_left hT_w r))
+                exact Nat.mul_le_mul_right _ ((Nat.choose_le_pow _ _).trans (Nat.pow_le_pow_left hT_w r))
         have hIcc : ∑ r ∈ Finset.Icc 1 (t + 1), (2 * k) ^ r * (4 * k) ^ (t + 1 - r) =
             (∑ r ∈ Finset.Ico 1 (t + 1), (2 * k) ^ r * (4 * k) ^ (t + 1 - r)) +
               (2 * k) ^ (t + 1) := by
@@ -611,7 +596,9 @@ theorem hastad_switching_counting (F : DNF n) (ρ₀ : Restriction n) {k ℓ t :
     _ = (4 * k) ^ t * good.card := by
         rw [Finset.sum_const, smul_eq_mul, mul_comm]
 
-/-- Counting form of Håstad's switching lemma for width-`k` CNFs (by De Morgan duality). -/
+/-- Counting form of Håstad's switching lemma for width-`k` CNFs (by De Morgan duality).
+Bounds the depth of `canonicalDT (dualDNF G) ρ`, which computes `!evalCNF G (apply ρ x)`;
+applying `DT.negate` recovers `evalCNF G (apply ρ x)` at the exact same depth. -/
 theorem hastad_switching_counting_cnf (G : CNF n) (ρ₀ : Restriction n) {k ℓ t : ℕ}
     (hG : HasWidth G k) :
     ((restrictsSet ρ₀ ℓ).filter fun ρ => t ≤ (canonicalDT (dualDNF G) ρ).depth).card ≤
@@ -708,7 +695,9 @@ theorem hastad_switching_lemma (F : DNF n) {k s t : ℕ}
   have h := hastad_switching_lemma_relative F (fun _ => none) hF (hf.symm ▸ hn) (hf.symm ▸ hs) (t := t)
   rwa [hf] at h
 
-/-- Probability form of Håstad's switching lemma for width-`k` CNFs on $R(n, s)$. -/
+/-- Probability form of Håstad's switching lemma for width-`k` CNFs on $R(n, s)$.
+Bounds the depth of `canonicalDT (dualDNF G) ρ`, which computes `!evalCNF G (apply ρ x)`;
+applying `DT.negate` recovers `evalCNF G (apply ρ x)` at the exact same depth. -/
 theorem hastad_switching_lemma_cnf (G : CNF n) {k s t : ℕ}
     (hG : HasWidth G k) (hn : 1 ≤ n) (hs : s ≤ n) :
     (((restrictSet n s).filter fun ρ => t ≤ (canonicalDT (dualDNF G) ρ).depth).card : ℝ) /

@@ -24,7 +24,8 @@ depth-two non-vacuity).
   against shallow DNFs, CNFs, and decision trees (`not_dnf_parity_xor`, `not_dnf_parity`,
   `not_cnf_parity`, `not_dt_parity`).
 - [`Switching.lean`](Switching.lean): canonical decision trees (`canonicalDT`, `canonicalDT_eval`),
-  Razborov's inductive encoding relation (`BadEncode`) with direct fiber bound (no explicit code
+  inductive overapproximation (`BadEncode`) of the Razborov–Beame encoding with direct fiber bound
+  (no explicit code
   alphabet), counting switching lemmas (`hastad_switching_counting`,
   `hastad_switching_counting_cnf`), natural-number bound (`hastad_switching_nat_bound`), and
   real probability bounds (`hastad_switching_lemma_relative`, `hastad_switching_lemma`,
@@ -34,7 +35,8 @@ depth-two non-vacuity).
   (`not_parity_of_depth_le_one`), sharp counting lower bounds (`parity_andOrCount_lower_bound`,
   `parity_size_lower_bound`), quantitative exponential lower bounds
   (`parity_exponential_andOrCount`, `parity_exponential_size`), asymptotic separation
-  (`parity_not_in_AC0`), and depth-two non-vacuity (`parity_depth_two_ac0_circuits`).
+  (`parity_not_in_AC0`), and unconditional depth-two existence plus lower bound
+  (`parity_depth_two_ac0_circuits`).
 
 ## Literature references and theorem mapping
 
@@ -47,9 +49,8 @@ Standard references:
 - P. Beame, *A Switching Lemma Primer*, University of Washington CSE Technical Report 95-07-01,
   1994.
 - S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press,
-  2009, Ch. 14, §14.1 (Lemma 14.12, Theorem 14.1).
-- S. Jukna, *Boolean Function Complexity: Advances and Frontiers*, Springer, 2012, Ch. 11–12
-  (Theorem 11.4, Theorem 12.1).
+  2009, Ch. 14, §14.1 (Theorem 14.1, Lemma 14.2).
+- S. Jukna, *Boolean Function Complexity: Advances and Frontiers*, Springer, 2012, Ch. 11 (§11.3).
 
 | Classical result | Lean declaration |
 | --- | --- |
@@ -63,7 +64,7 @@ Standard references:
 | Depth-`≤ d` `AC⁰` circuit for `PARITY_n` has $\ge 2^t$ `AND`/`OR` gates for $n \ge 17(16t+1)^{d-2}(t+1)$ | `parity_andOrCount_lower_bound`, `parity_size_lower_bound` |
 | Depth-`≤ d` `AC⁰` circuit for `PARITY_n` has size $\ge 2^{n^{1/(d-1)}/34}$ for $n \ge 68^{d-1}$ | `parity_exponential_andOrCount`, `parity_exponential_size` |
 | `PARITY ∉ AC⁰` (asymptotic constant-depth polynomial-size separation) | `parity_not_in_AC0` |
-| Depth-`2` `AC⁰` circuits computing `PARITY_n` exist and obey the lower bound | `parity_depth_two_ac0_circuits` |
+| Depth-`≤ 2` `AC⁰` circuits computing `PARITY_n` exist for all `m, n` and obey the lower bound for `t ≥ 1, n ≥ 17(t+1)` | `parity_depth_two_ac0_circuits` |
 
 ## Scope
 
@@ -73,3 +74,12 @@ switching lemma with constant `10` in the probability bound (via the `(4k)^t` fi
 Razborov–Beame encoding proof) and the `2 ^ Ω(n ^ (1 / (d - 1)))` parity lower bound. It does not
 address optimal constants, multi-switching lemmas, or `AC⁰[m]` lower bounds with modular gates (for
 prime moduli, see [`../ACC/Majority.lean`](../ACC/Majority.lean)).
+
+## Related work
+
+- Within this repository (outside `Core`), [`TruthMines/BooleanOracle/Switching.lean`](../../../BooleanOracle/Switching.lean)
+  proves a different switching bound (`TruthMines.BooleanOracle.Switch.switching`) based on random
+  color buckets and certificate complexity rather than `R(n, s)` and decision-tree depth. `Core`
+  cannot import `TruthMines.BooleanOracle`.
+- External Lean formalization preprint: S. Wesonga, *Formalizing PARITY Circuit Lower Bounds in
+  Lean*, [arXiv:2609.24188](https://doi.org/10.48550/arxiv.2609.24188) (2026).
