@@ -5,6 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.EqualRankUn
 public import Mathlib.MeasureTheory.Group.Action
 public import Mathlib.Algebra.Polynomial.Laurent
 public import TruthMines.Core.NumberTheory.Arith.Place.Relative
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # The Laurent-polynomial subspace of the equal-rank local zeta integrals
@@ -268,6 +269,61 @@ theorem equalRankZetaKernel_projection
     (finitePlaceDetModule v (q.out⁻¹) : ℂ) ^ s = _
   rw [he, hTw, hR]
   simp only [finitePlaceDetModule, hdet]
+
+
+private theorem isLocallyConstant_whittakerCoefficient
+    (ρ : Representation ℂ G[v,n] V) (hρ : IsSmooth ρ) (ell : V →ₗ[ℂ] ℂ) (w : V) :
+    IsLocallyConstant (fun g : G[v,n] => ell (ρ g w)) := by
+  apply IsLocallyConstant.iff_isOpen_fiber_apply.2
+  intro g
+  apply isOpen_iff_mem_nhds.2
+  intro x hx
+  have ho : IsOpen ((fun y : G[v,n] => x⁻¹ * y) ⁻¹' (ρ.stabilizer w : Set G[v,n])) :=
+    (hρ w).preimage (continuous_const.mul continuous_id)
+  have hx₀ : x ∈ (fun y : G[v,n] => x⁻¹ * y) ⁻¹' (ρ.stabilizer w : Set G[v,n]) := by
+    change x⁻¹ * x ∈ ρ.stabilizer w
+    simp
+  refine Filter.mem_of_superset (ho.mem_nhds hx₀) fun y hy => ?_
+  have hy' : ρ (x⁻¹ * y) w = w := hy
+  have he : ell (ρ y w) = ell (ρ x w) := by
+    rw [← show x * (x⁻¹ * y) = y by simp, map_mul, Module.End.mul_apply, hy']
+  exact he.trans hx
+
+/-- The descended integrand is continuous on the actual quotient. The
+arbitrary choice of matrix representative does not enter this result. -/
+theorem continuous_equalRankZetaKernel
+    (ρ : Representation ℂ G[v,n] V) (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] ℂ)
+    (τ : Representation ℂ G[v,n] W) (hτ : IsSmooth τ) (m : W →ₗ[ℂ] ℂ)
+    (hcovl : ∀ (u : Gn.N (n + 1) Fv) w,
+      l (ρ u.val w) = (upperUnipotentWhittakerCharacter v (n + 1) u).val * l w)
+    (hcovm : ∀ (u : Gn.N (n + 1) Fv) z,
+      m (τ u.val z) = ((upperUnipotentWhittakerCharacter v (n + 1) u)⁻¹).val * m z)
+    (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (hΦ : IsLocallyConstant Φ) (s : ℂ) :
+    Continuous (equalRankZetaKernel v ρ l τ m w z Φ s) := by
+  let π := finitePlaceLeftUnipotentProjection (n := n) v
+  have ho : IsOpenMap π := QuotientGroup.isOpenMap_coe.comp (isOpenMap_inv _)
+  have hc : Continuous π := QuotientGroup.continuous_mk.comp continuous_inv
+  have hsurj : Function.Surjective π := fun q =>
+    ⟨q.out⁻¹, by dsimp [π, finitePlaceLeftUnipotentProjection]; rw [inv_inv, QuotientGroup.out_eq']⟩
+  apply (ho.isQuotientMap hc hsurj).continuous_iff.2
+  have hπ : (equalRankZetaKernel v ρ l τ m w z Φ s) ∘ π =
+      fun g => l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s :=
+    funext fun g => equalRankZetaKernel_projection v ρ l τ m hcovl hcovm w z Φ s g
+  rw [hπ]
+  have hD : Continuous (fun g : G[v,n] => (finitePlaceDetModule v g : ℂ)) :=
+    Complex.continuous_ofReal.comp ((Place.fin v).continuous_moduleCharacter.comp
+      (Units.continuous_val.comp GeneralLinearGroup.continuous_det))
+  have hp : Continuous (fun g : G[v,n] => (finitePlaceDetModule v g : ℂ) ^ s) := by
+    apply continuous_iff_continuousAt.2
+    intro g
+    let f : G[v,n] → ℂ := fun h => (finitePlaceDetModule v h : ℂ)
+    have h1 : ContinuousAt f g := hD.continuousAt
+    have h2 : ContinuousAt (fun x : ℂ => x ^ s) (f g) :=
+      continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr (finitePlaceDetModule_pos v g))
+    exact h2.comp h1
+  exact (((isLocallyConstant_whittakerCoefficient v ρ hρ l w).continuous.mul
+    (isLocallyConstant_whittakerCoefficient v τ hτ m z).continuous).mul
+      (hΦ.continuous.comp continuous_lastMatrixRow)).mul hp
 
 /-- A local zeta integral on the genuine quotient. Absolute convergence
 is stated separately for the tests to which the theorem is applied. -/
