@@ -386,19 +386,14 @@ theorem norm_stinespringRep_le (Φ : A →CP (H →L[ℂ] H)) (a : A) :
     ‖stinespringRep Φ a‖ ≤ ‖a‖ :=
   NonUnitalStarAlgHom.norm_apply_le (stinespringRep Φ) a
 
-/-- The algebraic linear map `H →ₗ[ℂ] PreStinespring Φ` sending `v ↦ 1 ⊗ₜ v`, bounded and
-composed with completion in `stinespringMap`. -/
-def stinespringMapPre (Φ : A →CP (H →L[ℂ] H)) : H →ₗ[ℂ] PreStinespring Φ where
-  toFun v := ((1 : A) ⊗ₜ[ℂ] v : A ⊗[ℂ] H)
-  map_add' v w := TensorProduct.tmul_add (1 : A) v w
-  map_smul' c v := TensorProduct.tmul_smul c (1 : A) v
-
-/-- The bounded linear map `V : H →L[ℂ] StinespringSpace Φ` lifting `v ↦ 1 ⊗ₜ v`. -/
+/-- The bounded linear map `V : H →L[ℂ] StinespringSpace Φ` lifting `v ↦ 1 ⊗ₜ v`,
+built from Mathlib's `TensorProduct.mk ℂ A H 1`. -/
 def stinespringMap (Φ : A →CP (H →L[ℂ] H)) : H →L[ℂ] StinespringSpace Φ :=
+  let mk1 : H →ₗ[ℂ] PreStinespring Φ := TensorProduct.mk ℂ A H 1
   (Completion.toComplL : PreStinespring Φ →L[ℂ] StinespringSpace Φ).comp <|
-    (stinespringMapPre Φ).mkContinuous (√‖Φ 1‖) fun v => by
+    mk1.mkContinuous (√‖Φ 1‖) fun v => by
       rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow,
-        Real.sq_sqrt (norm_nonneg _), norm_sq_eq_re_inner (𝕜 := ℂ) (stinespringMapPre Φ v)]
+        Real.sq_sqrt (norm_nonneg _), norm_sq_eq_re_inner (𝕜 := ℂ) (mk1 v)]
       change (stinespringInnerBilin Φ ((1 : A) ⊗ₜ[ℂ] v) ((1 : A) ⊗ₜ[ℂ] v)).re ≤ ‖Φ 1‖ * ‖v‖ ^ 2
       rw [stinespringInnerBilin_tmul, star_one, mul_one]
       calc (⟪v, Φ 1 v⟫_ℂ).re ≤ ‖⟪v, Φ 1 v⟫_ℂ‖ := Complex.re_le_norm _
@@ -494,19 +489,18 @@ theorem cpMap_norm_apply_le_of_map_one {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1
 `{π a (V h) | a : A, h : H}` equals `K`. -/
 def IsMinimalDilation {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
     (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K) : Prop :=
-  (Submodule.span ℂ {x : K | ∃ (a : A) (h : H), x = π a (V h)}).topologicalClosure = ⊤
+  EuclideanDilation.Total (fun p : A × H => π p.1 (V p.2))
 
 /-- The canonical Stinespring dilation is minimal. -/
 theorem stinespring_minimal (Φ : A →CP (H →L[ℂ] H)) :
     IsMinimalDilation (stinespringRep Φ) (stinespringMap Φ) := by
-  rw [IsMinimalDilation]
   let S : Submodule ℂ (StinespringSpace Φ) :=
-    Submodule.span ℂ {x | ∃ (a : A) (h : H), x = stinespringRep Φ a (stinespringMap Φ h)}
+    Submodule.span ℂ (Set.range fun p : A × H => stinespringRep Φ p.1 (stinespringMap Φ p.2))
   have hrange : Set.range (FormDomain.quantize (stinespringCore Φ)) ⊆ (S : Set _) := by
     rintro _ ⟨u, rfl⟩
     induction u using TensorProduct.inductionOn with
     | tmul a h =>
-      exact Submodule.subset_span ⟨a, h, (stinespringRep_apply_stinespringMap Φ a h).symm⟩
+      exact Submodule.subset_span ⟨(a, h), stinespringRep_apply_stinespringMap Φ a h⟩
     | add u₁ u₂ h1 h2 =>
       rw [map_add]
       exact S.add_mem h1 h2
@@ -591,22 +585,6 @@ theorem stinespring_unitary_equiv_of_minimal (Φ : A →CP (H →L[ℂ] H))
     (hmin₂ : IsMinimalDilation π₂ V₂) :
     ∃! U : K₁ ≃ₗᵢ[ℂ] K₂,
       (∀ h : H, U (V₁ h) = V₂ h) ∧ ∀ (a : A) (x : K₁), U (π₁ a x) = π₂ a (U x) := by
-  have hv : EuclideanDilation.Total (fun p : A × H => π₁ p.1 (V₁ p.2)) := by
-    have hset : Set.range (fun p : A × H => π₁ p.1 (V₁ p.2)) =
-        {x : K₁ | ∃ (a : A) (h : H), x = π₁ a (V₁ h)} := by
-      ext x
-      exact ⟨fun ⟨⟨a, h⟩, hx⟩ => ⟨a, h, hx.symm⟩, fun ⟨a, h, hx⟩ => ⟨(a, h), hx.symm⟩⟩
-    unfold EuclideanDilation.Total
-    rw [hset]
-    exact hmin₁
-  have hw : EuclideanDilation.Total (fun p : A × H => π₂ p.1 (V₂ p.2)) := by
-    have hset : Set.range (fun p : A × H => π₂ p.1 (V₂ p.2)) =
-        {x : K₂ | ∃ (a : A) (h : H), x = π₂ a (V₂ h)} := by
-      ext x
-      exact ⟨fun ⟨⟨a, h⟩, hx⟩ => ⟨a, h, hx.symm⟩, fun ⟨a, h, hx⟩ => ⟨(a, h), hx.symm⟩⟩
-    unfold EuclideanDilation.Total
-    rw [hset]
-    exact hmin₂
   have hgram : ∀ p q : A × H, ⟪π₂ p.1 (V₂ p.2), π₂ q.1 (V₂ q.2)⟫_ℂ =
       ⟪π₁ p.1 (V₁ p.2), π₁ q.1 (V₁ q.2)⟫_ℂ := by
     intro p q
@@ -625,12 +603,12 @@ theorem stinespring_unitary_equiv_of_minimal (Φ : A →CP (H →L[ℂ] H))
         ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.comp_apply,
         ContinuousLinearMap.comp_assoc, hdil₁]
     rw [h2, h1]
-  obtain ⟨U, hU⟩ := hv.unitary hw hgram
+  obtain ⟨U, hU⟩ := hmin₁.unitary hmin₂ hgram
   have hUV : ∀ h : H, U (V₁ h) = V₂ h := fun h => by
     simpa [map_one] using hU (1, h)
   have hUint : ∀ (a : A) (x : K₁), U (π₁ a x) = π₂ a (U x) := by
     intro a x
-    have he := hv.dense.equalizer (U.continuous.comp (π₁ a).continuous)
+    have he := hmin₁.dense.equalizer (U.continuous.comp (π₁ a).continuous)
       ((π₂ a).continuous.comp U.continuous) (by
         funext p
         simp only [Function.comp_apply, Finsupp.linearCombination_apply, Finsupp.sum,
@@ -643,7 +621,7 @@ theorem stinespring_unitary_equiv_of_minimal (Φ : A →CP (H →L[ℂ] H))
     exact congrFun he x
   refine ⟨U, ⟨hUV, hUint⟩, ?_⟩
   rintro W ⟨hWV, hWint⟩
-  exact hv.ext W U fun p => by rw [hWint, hUint, hWV, hUV]
+  exact hmin₁.ext W U fun p => by rw [hWint, hUint, hWV, hUV]
 
 /-! ### Kadison–Schwarz inequality -/
 
@@ -759,12 +737,11 @@ theorem stinespring_of_positiveLinearMap_equiv_gns (f : A →ₚ[ℂ] ℂ) :
     rw [map_smul, inner_smul_left, inner_smul_right, inner_gnsStarAlgHom_cyclicVector]
     simp [RCLike.inner_apply, mul_comm]
   have hmin : IsMinimalDilation f.gnsStarAlgHom V_gns := by
-    rw [IsMinimalDilation]
     have hsub : Set.range (fun a : A => f.gnsStarAlgHom a (gnsCyclicVector f)) ⊆
-        (Submodule.span ℂ {x : f.GNS | ∃ (a : A) (h : ℂ), x = f.gnsStarAlgHom a (V_gns h)} :
+        (Submodule.span ℂ (Set.range fun p : A × ℂ => f.gnsStarAlgHom p.1 (V_gns p.2)) :
           Set f.GNS) := by
       rintro _ ⟨a, rfl⟩
-      exact Submodule.subset_span ⟨a, 1, by simp [V_gns]⟩
+      exact Submodule.subset_span ⟨(a, 1), by simp [V_gns]⟩
     refine eq_top_iff.mpr fun x _ => ?_
     change x ∈ closure _
     exact (isCyclicRep_gns f).mono hsub x
