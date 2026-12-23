@@ -21,7 +21,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
 variable {μ : Measure X} [IsFiniteMeasure μ] {x : X}
 
-private theorem support_of_moments (hx : x ∈ μ.support)
+theorem support_of_moments (hx : x ∈ μ.support)
     {f : X → ℝ} (hf : Continuous f) (hf₀ : ∀ y, 0 ≤ f y)
     {C r : ℝ} (hr : 0 < r) (hb : ∀ n : ℕ, (∫ y, f y ^ n ∂μ) ≤ C * r^n) :
     f x ≤ r := by
