@@ -31,7 +31,8 @@ variable (hb : ∀ g h : G, act g (b h) = b (g * h))
 include hb
 
 omit [Fintype G] in
-private theorem normalBasis_repr_act (g h : G) (x : S) :
+/-- Coordinate action in an equivariant normal basis. -/
+theorem normalBasis_repr_act (g h : G) (x : S) :
     b.repr (act g x) (g * h) = b.repr x h := by
   let e := (act g).toLinearEquiv
   let p := Equiv.mulLeft g
