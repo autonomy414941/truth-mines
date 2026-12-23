@@ -1641,7 +1641,7 @@ theorem abs_contShavedYArea_sub_of_zeta_perturb {B H E E' δ_z S_min ε : ℝ}
     (_hδ_nn : 0 ≤ δ_z) (hζ_diff : realNorm2 (ζ' - ζ) ≤ δ_z)
     (hε_pos : 0 < ε) (hε_hi : ε ≤ 1 / 16)
     (hδ_z : δ_z ≤ (ε / 16) * realNorm2 ζ)
-    (hδ_S : ((realNorm2 ξ) ^ 2 * realNorm2 ζ * δ_z) / S_min ≤ ε / 64)
+    (hδ_S : ((realNorm2 ξ) ^ 2 * δ_z) / S_min ≤ ε / 64)
     (hE_diff : |E' - E| ≤ (ε / 4) * E) :
     |contShavedYArea B H E' ξ ζ' - contShavedYArea B H E ξ ζ| ≤
       (5000 * ε * E * H * Real.log B) / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) := by
@@ -1711,13 +1711,11 @@ theorem abs_contShavedYArea_sub_of_zeta_perturb {B H E E' δ_z S_min ε : ℝ}
             ≤ (((2 * X * M) / S_min) * (2 * δ_z * X ^ 2)) / X :=
               div_le_div_of_nonneg_right
                 (mul_le_mul hη_M hsq_δ (abs_nonneg _) (by positivity)) hX_pos.le
-          _ = (4 * ((X ^ 2 * Z * δ_z) / S_min)) * (M / Z) := by
-              field_simp [hX_pos.ne', hZ_pos.ne', hS_pos.ne']; ring
+          _ = (4 * ((X ^ 2 * δ_z) / S_min)) * M := by
+              field_simp [hX_pos.ne']; ring
           _ ≤ (4 * (ε / 64)) * M :=
-              mul_le_mul
-                (mul_le_mul_of_nonneg_left hδ_S (by norm_num))
-                (div_le_self hM_nn hZ_ge1)
-                (div_nonneg hM_nn hZ_pos.le) (by linarith)
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hδ_S (by norm_num)) hM_nn
           _ = (ε / 16) * M := by ring
       have ht2 : realNorm2 (ζ' - ζ) * |F1RealVec ξ η| ≤ (ε / 16) * M := by
         calc realNorm2 (ζ' - ζ) * |F1RealVec ξ η|
@@ -1935,7 +1933,7 @@ private lemma xi_perturb_inclusions {B H E E' δ_x W S_min ε : ℝ}
     (hξ_diff : realNorm2 (ξ' - ξ) ≤ δ_x)
     (hε_pos : 0 < ε) (hε_hi : ε ≤ 1 / 16)
     (hδ_W : δ_x ≤ (ε / 16) * W)
-    (hδ_S : (realNorm2 ξ * (realNorm2 ζ) ^ 2 * δ_x) / S_min ≤ ε / 64)
+    (hδ_S : (realNorm2 ξ * realNorm2 ζ * δ_x) / S_min ≤ ε / 64)
     (hE_diff : |E' - E| ≤ (ε / 8) * E) :
     let X := realNorm2 ξ
     let Z := realNorm2 ζ
@@ -2018,16 +2016,11 @@ private lemma xi_perturb_inclusions {B H E E' δ_x W S_min ε : ℝ}
                 ((le_max_right _ _).trans hsum_norm) (abs_nonneg _) (mul_nonneg hZ_pos.le hδ_nn))
         _ = 6 * X * Z * δ_x := by ring
     have h6_le : 6 * X * Z * δ_x ≤ S_min / 2 := by
-      have h1 : (6 * X * Z * δ_x) / S_min ≤ 6 * ((X * Z ^ 2 * δ_x) / S_min) := by
-        rw [mul_div_assoc']
-        refine div_le_div_of_nonneg_right ?_ hS_pos.le
-        have hXZδ_nn : 0 ≤ X * Z * δ_x := by positivity
-        nlinarith only [hZ_ge1, hXZδ_nn]
-      have h2 : 6 * ((X * Z ^ 2 * δ_x) / S_min) ≤ 1 / 2 := by
-        calc 6 * ((X * Z ^ 2 * δ_x) / S_min) ≤ 6 * (ε / 64) :=
-              mul_le_mul_of_nonneg_left hδ_S (by norm_num)
+      have h2 : (6 * X * Z * δ_x) / S_min ≤ 1 / 2 := by
+        calc (6 * X * Z * δ_x) / S_min = 6 * ((X * Z * δ_x) / S_min) := by ring
+          _ ≤ 6 * (ε / 64) := mul_le_mul_of_nonneg_left hδ_S (by norm_num)
           _ ≤ 1 / 2 := by linarith
-      have h3 := mul_le_mul_of_nonneg_right (h1.trans h2) hS_pos.le
+      have h3 := mul_le_mul_of_nonneg_right h2 hS_pos.le
       rw [div_mul_cancel₀ _ hS_pos.ne'] at h3
       linarith only [h3]
     have htri := abs_sub_abs_le_abs_sub (sQuadReal ζ ξ) (sQuadReal ζ ξ')
@@ -2123,13 +2116,10 @@ private lemma xi_perturb_inclusions {B H E E' δ_x W S_min ε : ℝ}
             mul_le_mul
               (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hξ_diff (by norm_num)) hZ_pos.le)
               hη_M (realNorm2_nonneg η) (by positivity)
-        _ = (4 * ((X * Z ^ 2 * δ_x) / S_min)) * (M / Z) := by
-            field_simp [hZ_pos.ne', hS_pos.ne']; ring
+        _ = (4 * ((X * Z * δ_x) / S_min)) * M := by ring
         _ ≤ (4 * (ε / 64)) * M :=
-            mul_le_mul
-              (mul_le_mul_of_nonneg_left hδ_S (by norm_num))
-              (div_le_self hM_nn hZ_ge1)
-              (div_nonneg hM_nn hZ_pos.le) (by linarith)
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hδ_S (by norm_num)) hM_nn
         _ ≤ (ε / 8) * M := by nlinarith only [hε_pos, hM_nn]
     have hM'_hi : M' ≤ (1 + ε / 8) * M := by
       refine max_le ?_ ?_
@@ -2194,21 +2184,16 @@ private lemma xi_perturb_inclusions {B H E E' δ_x W S_min ε : ℝ}
         _ ≤ (2 * δ_x * ((4 * realNorm2 ξ' * M') / S_min)) * Z :=
             mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_left hη_M' (by positivity)) hZ_pos.le
-        _ ≤ (16 * ((X * Z ^ 2 * δ_x) / S_min)) * M' := by
+        _ ≤ (16 * ((X * Z * δ_x) / S_min)) * M' := by
             have hX'_2X : realNorm2 ξ' ≤ 2 * X := by nlinarith only [hX'_hi, hε_hi, hX_pos]
-            have h1 : (2 * δ_x * ((4 * realNorm2 ξ' * M') / S_min)) * Z ≤
-                (2 * δ_x * ((4 * (2 * X) * M') / S_min)) * (Z ^ 2) := by
-              have hZ_Z2 : Z ≤ Z ^ 2 := by nlinarith only [hZ_ge1]
-              refine mul_le_mul
-                (mul_le_mul_of_nonneg_left
-                  (div_le_div_of_nonneg_right
-                    (mul_le_mul_of_nonneg_right (by linarith) hM'_nn) hS_pos.le)
-                  (by positivity))
-                hZ_Z2 hZ_pos.le (by positivity)
             calc (2 * δ_x * ((4 * realNorm2 ξ' * M') / S_min)) * Z
-                ≤ (2 * δ_x * ((4 * (2 * X) * M') / S_min)) * Z ^ 2 := h1
-              _ = (16 * ((X * Z ^ 2 * δ_x) / S_min)) * M' := by
-                  field_simp [hS_pos.ne']; ring
+                ≤ (2 * δ_x * ((4 * (2 * X) * M') / S_min)) * Z :=
+                  mul_le_mul_of_nonneg_right
+                    (mul_le_mul_of_nonneg_left
+                      (div_le_div_of_nonneg_right
+                        (mul_le_mul_of_nonneg_right (by linarith) hM'_nn) hS_pos.le)
+                      (by positivity)) hZ_pos.le
+              _ = (16 * ((X * Z * δ_x) / S_min)) * M' := by ring
         _ ≤ (16 * (ε / 64)) * M' :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hδ_S (by norm_num)) hM'_nn
         _ ≤ (1 / 2 : ℝ) * M' := mul_le_mul_of_nonneg_right (by linarith) hM'_nn
@@ -2229,15 +2214,7 @@ private lemma xi_perturb_inclusions {B H E E' δ_x W S_min ε : ℝ}
               (hη_M'.trans (div_le_div_of_nonneg_right
                 (mul_le_mul_of_nonneg_right (by linarith) hM'_nn) hS_pos.le))
               (by positivity)
-        _ ≤ (16 * ((X * Z ^ 2 * δ_x) / S_min)) * M' := by
-            have hZ_Z2 : Z ≤ Z ^ 2 := by nlinarith only [hZ_ge1]
-            have h1 : 2 * δ_x * Z * ((4 * (2 * X) * M') / S_min) ≤
-                2 * δ_x * Z ^ 2 * ((4 * (2 * X) * M') / S_min) :=
-              mul_le_mul_of_nonneg_right
-                (mul_le_mul_of_nonneg_left hZ_Z2 (by positivity)) (by positivity)
-            calc 2 * δ_x * Z * ((4 * (2 * X) * M') / S_min)
-                ≤ 2 * δ_x * Z ^ 2 * ((4 * (2 * X) * M') / S_min) := h1
-              _ = (16 * ((X * Z ^ 2 * δ_x) / S_min)) * M' := by field_simp [hS_pos.ne']; ring
+        _ = (16 * ((X * Z * δ_x) / S_min)) * M' := by ring
         _ ≤ (16 * (ε / 64)) * M' :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hδ_S (by norm_num)) hM'_nn
         _ ≤ (1 / 2 : ℝ) * M' := mul_le_mul_of_nonneg_right (by linarith) hM'_nn
@@ -2416,7 +2393,7 @@ theorem abs_contShavedYArea_sub_of_xi_perturb {B H E E' δ_x W S_min ε : ℝ}
     (hξ_diff : realNorm2 (ξ' - ξ) ≤ δ_x)
     (hε_pos : 0 < ε) (hε_hi : ε ≤ 1 / 16)
     (hδ_W : δ_x ≤ (ε / 16) * W)
-    (hδ_S : (realNorm2 ξ * (realNorm2 ζ) ^ 2 * δ_x) / S_min ≤ ε / 64)
+    (hδ_S : (realNorm2 ξ * realNorm2 ζ * δ_x) / S_min ≤ ε / 64)
     (hE_diff : |E' - E| ≤ (ε / 8) * E) :
     |contShavedYArea B H E' ξ' ζ - contShavedYArea B H E ξ ζ| ≤
       (6000 * ε * E * H * Real.log B) / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) +
