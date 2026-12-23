@@ -24,13 +24,12 @@ from intrinsic curvature blow-up beyond special holonomy:
   (`futureBoundary4`), future Sobolev extendibility (`IsFutureC0W1pLocExtendible4`), and the future
   Sobolev extension spectrum (`futureSobolevSpectrum4`).
 * Lowered coordinate Riemann curvature (`loweredRiemann4`, matching the exact slot order
-  `g(R(∂_a, ∂_b) ∂_c, ∂_d)` of `CurvatureOperator.loweredRiemann`), Euclidean Frobenius norms on
-  Christoffel arrays and `4 × 4` bivectors (`christoffelFrobSq4`, `bivectorFrobSq4`), and
+  `g(R(∂_a, ∂_b) ∂_c, ∂_d)` of `CurvatureOperator.loweredRiemann`), the Euclidean Frobenius norm on
+  `4 × 4` bivectors (`bivectorFrobSq4`), and
   shifted Lipschitz-graph curvature integrals (`shiftedCurvatureIntegral4`, explicitly defined as a
   chart-coordinate Euclidean component sum).
-* General four-dimensional double-null coordinate metrics (`doubleNullMetric4`) and symmetric
-  bifurcate colliding-wave pure-vacuum domains and metrics (`bifurcateSquareDomain4`,
-  `collidingWaveMetric4`) possessing full generic Lorentz holonomy.
+* Symmetric four-dimensional Szekeres colliding-plane-wave pure-vacuum coordinate metrics
+  (`collidingWaveMetric4`) possessing full generic Lorentz holonomy.
 -/
 
 @[expose] public noncomputable section
@@ -185,10 +184,6 @@ convention of `TruthMines.Core.Geometry.Lorentzian.CurvatureOperator.loweredRiem
 def loweredRiemann4 (g : Sym2Field4) (y : Vec4) (a b c d : Fin 4) : ℝ :=
   ∑ lam : Fin 4, g y d lam * riemann4 g y lam c a b
 
-/-- Squared Euclidean Frobenius norm `∑_{σ,μ,ν} (Γ^σ_{μν}(y))²` of `christoffel4 g y`. -/
-def christoffelFrobSq4 (g : Sym2Field4) (y : Vec4) : ℝ :=
-  ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, (christoffel4 g y σ μ ν) ^ 2
-
 /-- Squared Euclidean Frobenius norm `∑_{μ,ν} (W_{μν})²` of a `4 × 4` matrix / bivector `W`. -/
 def bivectorFrobSq4 (W : Matrix (Fin 4) (Fin 4) ℝ) : ℝ :=
   ∑ μ : Fin 4, ∑ ν : Fin 4, (W μ ν) ^ 2
@@ -207,28 +202,6 @@ def shiftedCurvatureIntegral4
       ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
         T_test (joinTimeSpatial4 (f y' - s) y') a b c d *
           loweredRiemann4 g_chart (joinTimeSpatial4 (f y' - s) y') a b c d)
-
-/-- General four-dimensional double-null coordinate metric
-`g = -4 Ω(x)² du dv + ∑_{A,B ∈ {0,1}} γ_{AB}(x) (dx^{A+2} - b^A(x) dv)(dx^{B+2} - b^B(x) dv)`
-in coordinates `(u, v, θ⁰, θ¹) = (x₀, x₁, x₂, x₃)`. -/
-def doubleNullMetric4 (Ω : Vec4 → ℝ) (b : Fin 2 → Vec4 → ℝ)
-    (γ : Vec4 → Matrix (Fin 2) (Fin 2) ℝ) : Sym2Field4 := fun x =>
-  !![(0 : ℝ), -2 * (Ω x) ^ 2, 0, 0;
-     -2 * (Ω x) ^ 2, ∑ A : Fin 2, ∑ B : Fin 2, γ x A B * b A x * b B x,
-       -(∑ A : Fin 2, γ x A 0 * b A x), -(∑ A : Fin 2, γ x A 1 * b A x);
-     0, -(∑ B : Fin 2, γ x 0 B * b B x), γ x 0 0, γ x 0 1;
-     0, -(∑ B : Fin 2, γ x 1 B * b B x), γ x 1 0, γ x 1 1]
-
-/-- Symmetric bifurcate open double-null domain
-`(-1, 0)_u × (-1, 0)_v × ℝ² = {x ∈ ℝ⁴ | -1 < x₀ < 0 ∧ -1 < x₁ < 0}`, whose entire future boundary
-approaches `{u = 0} ∪ {v = 0}`. -/
-def bifurcateSquareDomain4 : TopologicalSpace.Opens Vec4 :=
-  ⟨{x : Vec4 | -1 < x 0 ∧ x 0 < 0 ∧ -1 < x 1 ∧ x 1 < 0}, by
-    have c0 : Continuous fun x : Vec4 => x 0 := PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0
-    have c1 : Continuous fun x : Vec4 => x 1 := PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 1
-    exact (isOpen_lt continuous_const c0).inter
-      ((isOpen_lt c0 continuous_const).inter
-        ((isOpen_lt continuous_const c1).inter (isOpen_lt c1 continuous_const)))⟩
 
 /-- Symmetric four-dimensional colliding-wave coordinate metric
 `g_{η,ψ} = -2 e^{2 η(u, v)} du dv + (3 + u + v)(e^{2 ψ(u, v)} dx² + e^{-2 ψ(u, v)} dy²)`

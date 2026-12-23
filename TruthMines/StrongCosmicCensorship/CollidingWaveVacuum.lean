@@ -1,6 +1,33 @@
-import TruthMines.StrongCosmicCensorship.CollidingWaveKernel
+module
 
-noncomputable section
+public import TruthMines.StrongCosmicCensorship.CollidingWaveKernel
+
+/-!
+# Non-Special-Holonomy 4D Pure-Vacuum Colliding Plane Waves and Exact Future Sobolev Spectra
+
+Construction and complete `C⁰ ∩ W^{1,p}_{loc}` future extendibility/inextendibility classification
+of the four-dimensional pure Einstein vacuum (`IsVacuum`) colliding-plane-wave family
+`collidingVacuumMetric4 p_star α h` on `futureHorizonDomain4 = (-1, +∞)_u × (-1, 0)_v × ℝ²`:
+
+* **Section 1 (`collidingVacuumMetric4_isVacuum`)**: Exact 4D pure Einstein vacuum (`Ric = 0`)
+  verification via the symmetric Euler–Poisson–Darboux wave equation and null constraints, together
+  with the coordinate comparison `collidingVacuumField_eq_collidingWaveMetric4`.
+* **Section 2 (`collidingVacuum_riemannBivector_ker_trivial`,
+  `collidingVacuum_no_curvatureKernel_tangent`)**: Full rank-`6` Riemann bivector operator at
+  `collidingRefPoint4 = (0, -1/2, 0, 0)`, ruling out all special Lorentz holonomy subalgebras and
+  all non-vanishing parallel / curvature-kernel tangent vectors.
+* **Section 3 (`collidingTidalGaugeSpec4`, `not_isFutureC0W1pLocExtendible4_collidingVacuum`)**:
+  Optical double-null tidal gauge (`v_optColl`, `u_affColl u = √(2 + u)`) and supercritical/critical
+  future `C⁰ ∩ W^{1,p}_{loc}` inextendibility via Main Theorem I.
+* **Section 4 (`collidingEvenReflectionSpec4`, `futureSobolevSpectrum4_collidingVacuum_Ico`,
+  `futureSobolevSpectrum4_collidingVacuum_Icc`, `futureSobolevSpectrum4_collidingVacuum_Icc_two`)**:
+  Two-sided even-reflection `C⁰ ∩ W^{1,p}_{loc}` extension across `{w = 0}` onto
+  `extHorizonDomain4 1`, realizing exact half-open future Sobolev spectra `[1, p_*)` for all
+  `p_* ∈ (2, ∞)` and exact closed future Sobolev spectra `[1, p_*]` for all `p_* ∈ [2, ∞)`
+  (including critical `[1, 2]`).
+-/
+
+@[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
