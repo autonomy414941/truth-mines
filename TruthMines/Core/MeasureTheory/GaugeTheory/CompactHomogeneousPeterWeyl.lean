@@ -22,6 +22,8 @@ open scoped InnerProductSpace ENNReal Topology ComplexConjugate
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous
 
+open TruthMines.Core.MeasureTheory.InverseCoset
+
 open CompactGraph
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

@@ -24,10 +24,57 @@ section UniformSmoothness
 
 variable {G H : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Group H]
 
+/-- Support covered by a compact set of representatives modulo the left subgroup. -/
+def HasCompactSupportModulo {W : Type*} [Zero W] (φ : H →* G) (f : G → W) : Prop :=
+  ∃ C : Set G, IsCompact C ∧ ∀ g, f g ≠ 0 → ∃ u : H, ∃ c ∈ C, g = φ u * c
+
+namespace HasCompactSupportModulo
+
+variable {W : Type*} [AddCommGroup W] [Module ℂ W] {φ : H →* G} {f g : G → W}
+
+omit [IsTopologicalGroup G] [Module ℂ W] in
+theorem zero (φ : H →* G) : HasCompactSupportModulo φ (0 : G → W) :=
+  ⟨∅, isCompact_empty, fun _ hx => (hx rfl).elim⟩
+
+omit [IsTopologicalGroup G] [Module ℂ W] in
+theorem add (hf : HasCompactSupportModulo φ f) (hg : HasCompactSupportModulo φ g) :
+    HasCompactSupportModulo φ (f + g) := by
+  classical
+  obtain ⟨C, hC, hfc⟩ := hf
+  obtain ⟨D, hD, hgc⟩ := hg
+  refine ⟨C ∪ D, hC.union hD, fun p hp => ?_⟩
+  change f p + g p ≠ 0 at hp
+  by_cases hfp : f p = 0
+  · have hgp : g p ≠ 0 := by simpa only [hfp, zero_add] using hp
+    obtain ⟨u, c, hc, he⟩ := hgc p hgp
+    exact ⟨u, c, Set.mem_union_right C hc, he⟩
+  · obtain ⟨u, c, hc, he⟩ := hfc p hfp
+    exact ⟨u, c, Set.mem_union_left D hc, he⟩
+
+omit [IsTopologicalGroup G] in
+theorem smul (a : ℂ) (hf : HasCompactSupportModulo φ f) :
+    HasCompactSupportModulo φ (a • f) := by
+  obtain ⟨C, hC, hs⟩ := hf
+  refine ⟨C, hC, fun p hp => hs p fun he => hp ?_⟩
+  change a • f p = 0
+  rw [he, smul_zero]
+
+omit [Module ℂ W] in
+theorem rightTranslate (g : G) (hf : HasCompactSupportModulo φ f) :
+    HasCompactSupportModulo φ (fun p => f (p * g)) := by
+  obtain ⟨C, hC, hs⟩ := hf
+  refine ⟨(fun c => c * g⁻¹) '' C, hC.image (continuous_id.mul_const g⁻¹), fun p hp => ?_⟩
+  obtain ⟨u, c, hc, he⟩ := hs (p * g) hp
+  refine ⟨u, c * g⁻¹, ⟨c, hc, rfl⟩, ?_⟩
+  simpa only [mul_assoc, mul_inv_cancel, mul_one] using congrArg (fun y : G => y * g⁻¹) he
+
+end HasCompactSupportModulo
+
 /-- Locally constant covariant functions with compact support modulo the
 left subgroup have a common right neighborhood fixing the whole function. -/
-theorem exists_covariant_compact_right_neighborhood (φ : H →* G) (χ : H →* ℂˣ)
-    (f : G → ℂ) (hf : IsLocallyConstant f) (hcov : ∀ u g, f (φ u * g) = (χ u).val * f g)
+theorem exists_covariant_compact_right_neighborhood {W : Type*} [Zero W]
+    (φ : H →* G) (act : H → W → W) (f : G → W) (hf : IsLocallyConstant f)
+    (hcov : ∀ u g, f (φ u * g) = act u (f g))
     {C : Set G} (hC : IsCompact C)
     (hcover : ∀ g, f g ≠ 0 → ∃ u : H, ∃ c ∈ C, g = φ u * c) :
     ∃ U : Set G, IsOpen U ∧ (1 : G) ∈ U ∧ ∀ g k, k ∈ U → f (g * k) = f g := by
@@ -76,8 +123,7 @@ local notation "Fv" => Place.Completion (Place.fin v)
 def IsMirabolicCompactTest (f : Gn n Fv → ℂ) : Prop :=
   IsLocallyConstant f ∧
     (∀ (u : Gn.N n Fv) g, f (u.val * g) = (upperUnipotentWhittakerCharacter v n u).val * f g) ∧
-    ∃ C : Set (Gn n Fv), IsCompact C ∧
-      ∀ g, f g ≠ 0 → ∃ u : Gn.N n Fv, ∃ c ∈ C, g = u.val * c
+    HasCompactSupportModulo (Gn.N n Fv).subtype f
 
 theorem IsMirabolicCompactTest.exists_right_neighborhood {f : Gn n Fv → ℂ}
     (hf : IsMirabolicCompactTest v f) :
@@ -85,7 +131,7 @@ theorem IsMirabolicCompactTest.exists_right_neighborhood {f : Gn n Fv → ℂ}
       ∀ g k, k ∈ U → f (g * k) = f g := by
   obtain ⟨hloc, hcov, C, hC, hsupp⟩ := hf
   exact exists_covariant_compact_right_neighborhood (Gn.N n Fv).subtype
-    (upperUnipotentWhittakerCharacter v n) f hloc hcov hC hsupp
+    (fun u z => (upperUnipotentWhittakerCharacter v n u).val * z) f hloc hcov hC hsupp
 
 section Realization
 
