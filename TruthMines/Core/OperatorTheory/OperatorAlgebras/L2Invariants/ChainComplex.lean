@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.GroupFactor
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.L2Invariants.Dimension
 
 /-!
@@ -489,8 +490,7 @@ def cayleyOneComplex {m : ℕ} (S : Fin m → Γ) : L2ChainComplex Γ where
             simp [entryCLM]
           change entryCLM 0 b _ ∈ groupVonNeumann Γ
           rw [heq]
-          exact sub_mem ((mem_groupVonNeumann_iff Γ _).mpr fun h =>
-            (leftTranslation_commute_rightTranslation (S b) h).symm) (one_mem _)
+          exact sub_mem (leftTranslation_mem_groupVonNeumann (S b)) (one_mem _)
         · have heq : entryCLM 0 b
               (coordIncl 1 0 ∘L (leftTranslation (S i) - 1) ∘L coordProj m i) = 0 := by
             ext f k

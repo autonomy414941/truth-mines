@@ -4,6 +4,7 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Bicommutant
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.GroupTrace
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.GroupTheory.Index
@@ -104,15 +105,6 @@ theorem coordIncl_apply (n : ℕ) (i j : Fin n) (f : lp (fun _ : Γ => ℂ) 2) :
     coordIncl n i f j = Pi.single (M := fun _ : Fin n => lp (fun _ : Γ => ℂ) 2) i f j := rfl
 
 omit [Group Γ] in
-@[simp]
-theorem coordProj_comp_coordIncl (n : ℕ) (i j : Fin n) :
-    coordProj (Γ := Γ) n i ∘L coordIncl n j = if i = j then 1 else 0 := by
-  ext f g
-  by_cases h : i = j
-  · subst h; simp
-  · simp [h]
-
-omit [Group Γ] in
 theorem sum_coordIncl_comp_coordProj (n : ℕ) :
     ∑ i : Fin n, coordIncl (Γ := Γ) n i ∘L coordProj n i = 1 := by
   ext x j g
@@ -150,7 +142,9 @@ private lemma sum_coordIncl_apply {n : ℕ} (x : l2Vec Γ n) :
 def stdBasis (n : ℕ) (i : Fin n) : l2Vec Γ n :=
   coordIncl n i (pointMass (1 : Γ))
 
-/-- The `(i, j)` matrix entry of a bounded operator `ℓ²(Γ)^n → ℓ²(Γ)^m`. -/
+/-- The `(i, j)` matrix entry of a bounded operator `ℓ²(Γ)^n → ℓ²(Γ)^m`.
+Generalizes `Bicommutant.entry` from square (`ι → ι`) to rectangular (`n → m`) operators,
+and agrees with `Bicommutant.entry` definitionally when `m = n`. -/
 def entryCLM {m n : ℕ} (i : Fin m) (j : Fin n)
     (T : l2Vec Γ n →L[ℂ] l2Vec Γ m) :
     lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2 :=
@@ -626,17 +620,6 @@ theorem l2Dim_mono {n : ℕ} {V W : Submodule ℂ (l2Vec Γ n)} (hVW : V ≤ W) 
 /-! ### Rank–nullity via bounded resolvent approximations -/
 
 omit [Group Γ] in
-private lemma norm_mul_le_of_coercive {n : ℕ} {T : l2Vec Γ n →L[ℂ] l2Vec Γ n}
-    {ε : ℝ} (hcoerc : ∀ x, ε * ‖x‖ ^ 2 ≤ (⟪x, T x⟫_ℂ).re) (x : l2Vec Γ n) :
-    ε * ‖x‖ ≤ ‖T x‖ := by
-  by_cases hx : ‖x‖ = 0
-  · rw [hx, mul_zero]; exact norm_nonneg _
-  · have hxpos : 0 < ‖x‖ := lt_of_le_of_ne (norm_nonneg x) (Ne.symm hx)
-    have hcs : (⟪x, T x⟫_ℂ).re ≤ ‖x‖ * ‖T x‖ :=
-      le_trans (Complex.re_le_norm _) (norm_inner_le_norm x (T x))
-    nlinarith [hcoerc x]
-
-omit [Group Γ] in
 private lemma isUnit_adjoint_comp_self_add_smul {m n : ℕ}
     (T : l2Vec Γ n →L[ℂ] l2Vec Γ m) {ε : ℝ} (hε : 0 < ε) :
     IsUnit (T.adjoint ∘L T + (ε : ℂ) • (1 : l2Vec Γ n →L[ℂ] l2Vec Γ n)) := by
@@ -651,54 +634,13 @@ private lemma isUnit_adjoint_comp_self_add_smul {m n : ℕ}
     have hxsq : (⟪x, x⟫_ℂ).re = ‖x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) x
     rw [hTsq, hxsq]
     nlinarith [sq_nonneg ‖T x‖]
-  have hbound : ∀ x, ε * ‖x‖ ≤ ‖Aε x‖ := norm_mul_le_of_coercive hcoerc
-  have hinj : Function.Injective Aε := by
-    intro x y hxy
-    have h := hbound (x - y)
-    rw [map_sub, hxy, sub_self, norm_zero] at h
-    have : ‖x - y‖ = 0 := by nlinarith [norm_nonneg (x - y)]
-    exact sub_eq_zero.mp (norm_eq_zero.mp this)
-  have hclosed : IsClosed (Aε.range : Set (l2Vec Γ n)) := by
-    rw [← isSeqClosed_iff_isClosed]
-    intro u y hu hlim
-    choose x hx using hu
-    have hcauchy : CauchySeq x := by
-      rw [Metric.cauchySeq_iff]
-      intro δ hδ
-      obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hlim.cauchySeq (ε * δ) (mul_pos hε hδ)
-      refine ⟨N, fun a ha b hb => ?_⟩
-      have hd := hbound (x a - x b)
-      have hdist : ‖Aε (x a - x b)‖ < ε * δ := by
-        rw [map_sub]
-        change ‖(Aε : l2Vec Γ n →ₗ[ℂ] l2Vec Γ n) (x a) -
-          (Aε : l2Vec Γ n →ₗ[ℂ] l2Vec Γ n) (x b)‖ < ε * δ
-        rw [hx a, hx b, ← dist_eq_norm]
-        exact hN a ha b hb
-      rw [dist_eq_norm]
-      nlinarith
-    obtain ⟨x0, hx0⟩ := cauchySeq_tendsto_of_complete hcauchy
-    have hAεx0 : Tendsto (fun k => Aε (x k)) atTop (nhds (Aε x0)) :=
-      (Aε.continuous.tendsto x0).comp hx0
-    have hux : (fun k => Aε (x k)) = u := funext hx
-    have heq : Aε x0 = y := tendsto_nhds_unique hAεx0 (hux.symm ▸ hlim)
-    exact ⟨x0, heq⟩
-  have hself : Aε.adjoint = Aε := by
-    have hsmul : ((ε : ℂ) • (1 : l2Vec Γ n →L[ℂ] l2Vec Γ n)).adjoint = (ε : ℂ) • 1 := by
-      rw [← ContinuousLinearMap.star_eq_adjoint, star_smul, star_one, Complex.star_def,
-        Complex.conj_ofReal]
-    rw [show Aε = T.adjoint ∘L T + (ε : ℂ) • 1 from rfl, map_add,
-      ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_adjoint, hsmul]
-  have hsurj : Function.Surjective Aε := by
-    change Function.Surjective (Aε : l2Vec Γ n →ₗ[ℂ] l2Vec Γ n)
-    rw [← LinearMap.range_eq_top]
-    have horth : Aε.rangeᗮ = ⊥ := by
-      rw [Aε.orthogonal_range, hself]
-      ext x
-      simp only [LinearMap.mem_ker, Submodule.mem_bot]
-      exact ⟨fun hx => hinj (by simpa using hx), fun hx => by simp [hx]⟩
-    rw [← hclosed.submodule_topologicalClosure_eq, ← Submodule.orthogonal_orthogonal_eq_closure,
-      horth, Submodule.bot_orthogonal_eq_top]
-  exact ContinuousLinearMap.isUnit_iff_bijective.mpr ⟨hinj, hsurj⟩
+  refine Aε.isUnit_of_forall_le_norm_inner_map (c := ⟨ε, hε.le⟩) hε fun x => ?_
+  calc ‖x‖ ^ 2 * ε = ε * ‖x‖ ^ 2 := mul_comm _ _
+    _ ≤ (⟪x, Aε x⟫_ℂ).re := hcoerc x
+    _ = (⟪Aε x, x⟫_ℂ).re := by
+      rw [← inner_conj_symm (Aε x) x]
+      exact (Complex.conj_re _).symm
+    _ ≤ ‖⟪Aε x, x⟫_ℂ‖ := Complex.re_le_norm _
 
 private lemma tendsto_resolvent_trace {m n : ℕ}
     {T : l2Vec Γ n →L[ℂ] l2Vec Γ m} :
@@ -1092,20 +1034,10 @@ theorem tendsto_l2Dim_iInf_of_antitone {n : ℕ}
   have hmono : Monotone (fun k => (V k)ᗮ) := fun _ _ h => Submodule.orthogonal_le (hanti h)
   have hsup := tendsto_l2Dim_iSup_of_monotone hmono (fun k => (V k).isClosed_orthogonal)
   have hcompl : (⨆ k, (V k)ᗮ)ᗮ = ⨅ k, V k := by
-    ext x
-    rw [Submodule.mem_iInf]
-    constructor
-    · intro hx k
-      let _ : (V k).HasOrthogonalProjection := hasOrthogonalProjection_of_isClosed (hclosed k)
-      rw [← Submodule.orthogonal_orthogonal (V k)]
-      intro y hy
-      exact hx y (Submodule.mem_iSup_of_mem k hy)
-    · intro hx
-      have hle : ⨆ k, (V k)ᗮ ≤ (Submodule.span ℂ ({x} : Set (l2Vec Γ n)))ᗮ :=
-        iSup_le fun k y hy =>
-          (Submodule.mem_orthogonal_singleton_iff_inner_right).mpr (hy x (hx k))
-      intro y hy
-      exact inner_eq_zero_symm.mp (hle hy x (Submodule.mem_span_singleton_self x))
+    rw [← Submodule.iInf_orthogonal]
+    refine iInf_congr fun k => ?_
+    let _ : (V k).HasOrthogonalProjection := hasOrthogonalProjection_of_isClosed (hclosed k)
+    exact Submodule.orthogonal_orthogonal (V k)
   have hlim := (tendsto_const_nhds (x := (n : ℝ))).sub hsup
   have hlhs : (fun k => (n : ℝ) - l2Dim (V k)ᗮ) = fun k => l2Dim (V k) := by
     ext k; linarith [l2Dim_add_orthogonal (V k)]
@@ -1263,7 +1195,6 @@ theorem exists_restrictEquiv_l2Dim (H : Subgroup Γ) [Finite (Γ ⧸ H)] (n : �
         ⟨fun g => f (eIdx (i, (eG.symm g).1)) (eG.symm g).2, hmem_inv f i⟩
       left_inv := fun f => by
         ext i g
-        have := eG.apply_symm_apply g
         simp [eG]
       right_inv := fun f => by
         ext k h
@@ -1367,17 +1298,7 @@ theorem exists_restrictEquiv_l2Dim (H : Subgroup Γ) [Finite (Γ ⧸ H)] (n : �
         (V.map U.toLinearMap).starProjection (stdBasis (n * d) (eIdx (i, j)))⟫_ℂ =
       ⟪stdBasis n i, V.starProjection (stdBasis n i)⟫_ℂ := by
     intro i j
-    have hmap : (V.map U.toLinearMap).starProjection (stdBasis (n * d) (eIdx (i, j))) =
-        U (V.starProjection (U.symm (stdBasis (n * d) (eIdx (i, j))))) := by
-      refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
-        ⟨_, V.starProjection_apply_mem _, rfl⟩ ?_
-      rintro _ ⟨v, hv, rfl⟩
-      change ⟪stdBasis (n * d) (eIdx (i, j)) -
-        U (V.starProjection (U.symm (stdBasis (n * d) (eIdx (i, j))))), U v⟫_ℂ = 0
-      nth_rw 1 [← U.apply_symm_apply (stdBasis (n * d) (eIdx (i, j)))]
-      rw [← map_sub, U.inner_map_map]
-      exact V.starProjection_inner_eq_zero _ v hv
-    rw [hmap]
+    rw [Submodule.starProjection_map_apply U V]
     conv_lhs => rw [← U.apply_symm_apply (stdBasis (n * d) (eIdx (i, j)))]
     rw [U.inner_map_map, U.symm_apply_apply, hbasis (i, j)]
     exact inner_diagRight_pointMass (starProjection_isGammaEquiv hV) i (r j)

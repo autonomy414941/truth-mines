@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.GroupFactor
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.L2Invariants.Dimension
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Algebra.Star.SelfAdjoint
@@ -234,8 +235,7 @@ theorem groupRing_direct_finite {a b : MonoidAlgebra ℂ Γ} (hab : a * b = 1) :
       rw [show leftRep (MonoidAlgebra.single g c) = c • leftTranslation g by
         simp [leftRep]]
       exact (groupVonNeumann Γ).toStarSubalgebra.smul_mem
-        ((mem_groupVonNeumann_iff Γ _).mpr fun h =>
-          (leftTranslation_commute_rightTranslation g h).symm) c
+        (leftTranslation_mem_groupVonNeumann g) c
   have heval : ∀ (x : MonoidAlgebra ℂ Γ) (g : Γ), leftRep x (pointMass 1) g = x.coeff g := by
     intro x
     induction x using MonoidAlgebra.induction_linear with
