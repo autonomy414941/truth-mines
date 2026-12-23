@@ -57,13 +57,11 @@ work for every pair of Whittaker data and every compact locally constant
 row test. The integer origin may be chosen separately for each test. -/
 theorem exists_pairedChamber_common_denominator
     (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
-    (hρadm : ∀ (J : Subgroup G), IsCompact (J : Set G) → IsOpen (J : Set G) →
-      Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype)))
+    (hρadm : IsAdmissible ρ)
     {I : Type*} [Finite I] (gρ : I → V)
     (hρgen : Submodule.span ℂ (Set.range (fun gi : G × I => ρ gi.1 (gρ gi.2))) = ⊤)
     (τ : Representation ℂ G W) (hτ : IsSmooth τ)
-    (hτadm : ∀ (J : Subgroup G), IsCompact (J : Set G) → IsOpen (J : Set G) →
-      Module.Finite ℂ ↥(Representation.invariants (τ.comp J.subtype)))
+    (hτadm : IsAdmissible τ)
     {J : Type*} [Finite J] (gτ : J → W)
     (hτgen : Submodule.span ℂ (Set.range (fun gi : G × J => τ gi.1 (gτ gi.2))) = ⊤)
     (T : Fin (n+1) → Polynomial ℂ) (hT : ∀ i, (T i).eval 0 = 0) :

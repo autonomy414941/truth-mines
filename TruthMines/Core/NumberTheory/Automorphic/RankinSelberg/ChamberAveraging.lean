@@ -77,13 +77,11 @@ integer chamber have one common denominator, an explicit Laurent origin,
 and an absolutely summable series of genuine Haar integrals of norms. -/
 theorem exists_compactChamber_common_denominator
     (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
-    (hρadm : ∀ (J : Subgroup G), IsCompact (J : Set G) → IsOpen (J : Set G) →
-      Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype)))
+    (hρadm : IsAdmissible ρ)
     {I : Type*} [Finite I] (gρ : I → V)
     (hρgen : Submodule.span ℂ (Set.range (fun gi : G × I => ρ gi.1 (gρ gi.2))) = ⊤)
     (τ : Representation ℂ G W) (hτ : IsSmooth τ)
-    (hτadm : ∀ (J : Subgroup G), IsCompact (J : Set G) → IsOpen (J : Set G) →
-      Module.Finite ℂ ↥(Representation.invariants (τ.comp J.subtype)))
+    (hτadm : IsAdmissible τ)
     {J : Type*} [Finite J] (gτ : J → W)
     (hτgen : Submodule.span ℂ (Set.range (fun gi : G × J => τ gi.1 (gτ gi.2))) = ⊤) :
     ∃ (D : Polynomial ℂ) (r : ℝ), D.eval 0 = 1 ∧ 0 < r ∧

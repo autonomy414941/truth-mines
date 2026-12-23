@@ -42,9 +42,7 @@ theorem finitePlaceMaximalJacquetShift_monic {n p : ℕ} (hp : p ≤ n)
     (a : Fvˣ) (ha : ‖a.val‖ ≤ 1)
     {V : Type*} [AddCommGroup V] [Module ℂ V]
     (ρ : Representation ℂ (FinitePlaceGL n v) V) (hρ : IsSmooth ρ)
-    (hadm : ∀ (J : Subgroup (FinitePlaceGL n v)),
-      IsCompact (J : Set (FinitePlaceGL n v)) → IsOpen (J : Set (FinitePlaceGL n v)) →
-        Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype)))
+    (hadm : IsAdmissible ρ)
     {I : Type*} [Finite I] (generators : I → V)
     (hgen : Submodule.span ℂ (Set.range
         (fun gi : FinitePlaceGL n v × I => ρ gi.1 (generators gi.2))) = ⊤) :
@@ -107,10 +105,7 @@ theorem exists_finitePlace_whittaker_root_recurrence {n : ℕ} (i : Fin n)
     (a : Fvˣ) (ha : ‖a.val‖ ≤ 1)
     {V : Type*} [AddCommGroup V] [Module ℂ V]
     (ρ : Representation ℂ (FinitePlaceGL (n + 1) v) V) (hρ : IsSmooth ρ)
-    (hadm : ∀ (J : Subgroup (FinitePlaceGL (n + 1) v)),
-      IsCompact (J : Set (FinitePlaceGL (n + 1) v)) →
-        IsOpen (J : Set (FinitePlaceGL (n + 1) v)) →
-          Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype)))
+    (hadm : IsAdmissible ρ)
     {I : Type*} [Finite I] (generators : I → V)
     (hgen : Submodule.span ℂ (Set.range
         (fun gi : FinitePlaceGL (n + 1) v × I => ρ gi.1 (generators gi.2))) = ⊤) :

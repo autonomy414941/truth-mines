@@ -47,6 +47,13 @@ def CompactFixedVectorExactness (H : Subgroup G) (f : ρ.IntertwiningMap σ)
 
 
 
+/-- Admissibility of a smooth complex representation is finite-dimensionality
+of the fixed-vector spaces of every compact open subgroup. Smoothness itself
+is the separate existing predicate `IsSmooth`. -/
+abbrev IsAdmissible [TopologicalSpace G] (ρ : Representation ℂ G V) : Prop :=
+  ∀ (J : Subgroup G), IsCompact (J : Set G) → IsOpen (J : Set G) →
+    Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype))
+
 variable [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-- A smooth vector has locally constant orbit on any subgroup. -/

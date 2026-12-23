@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Simple
 public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
+public import TruthMines.Core.NumberTheory.Automorphic.LocalCongruence
 import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Topology.MetricSpace.Ultra.Basic
@@ -36,10 +37,8 @@ local notation "K₂" => finitePlaceIntegralSubgroup 2 v
 local notation "B₂" => upperBorel (F := Fv) 2
 local notation "O" => Place.subring (Place.fin v)
 
-theorem rankTwoIntegralEntryNorm (g : K₂) (a b : Fin 2) : ‖g.val.val a b‖ ≤ 1 := by
-  have hg : g.val ∈ integralSubgroup 2 (Place.fin v).subring := g.property
-  rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff] at hg
-  exact Local.mem_integers.mp (hg.1 a b)
+theorem rankTwoIntegralEntryNorm (g : K₂) (a b : Fin 2) : ‖g.val.val a b‖ ≤ 1 :=
+  finitePlaceIntegralEntryNorm v g.prop a b
 
 theorem rankTwoDetNorm (g : K₂) : ‖g.val.val.det‖ = 1 :=
   finitePlaceIntegralSubgroup_norm_det v g.prop

@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.RecurrenceAnalytic
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.RecurrenceGrids
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import TruthMines.Core.Analysis.FiniteProductSum
 import Mathlib.Topology.Algebra.Polynomial
 
 /-!
@@ -20,37 +20,9 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
 
-open Finset Polynomial
+open Finset Polynomial TruthMines.Core.Analysis
 
 variable {k : Type*} [NormedField k] [CompleteSpace k]
-
-/-- Absolute Fubini for a finite product of countable coordinates. -/
-theorem summable_norm_prod_and_tsum {n : ℕ} (f : Fin n → ℕ → k)
-    (h : ∀ i, Summable fun m => ‖f i m‖) :
-    (Summable fun a : Fin n → ℕ => ‖∏ i, f i (a i)‖) ∧
-      (∑' a : Fin n → ℕ, ∏ i, f i (a i)) = ∏ i, ∑' m, f i m := by
-  induction n with
-  | zero =>
-    constructor
-    · exact (hasSum_fintype _).summable
-    · rw [tsum_fintype]
-      simp
-  | succ n ih =>
-    let e := Fin.consEquiv (fun _ : Fin (n + 1) => ℕ)
-    obtain ⟨hs, ht⟩ := ih (fun i => f i.succ) (fun i => h i.succ)
-    have hp (a : ℕ × (Fin n → ℕ)) :
-        (∏ i, f i (e a i)) = f 0 a.1 * ∏ i : Fin n, f i.succ (a.2 i) := by
-      rw [Fin.prod_univ_succ]
-      simp only [e, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
-    constructor
-    · apply e.summable_iff.mp
-      convert (h 0).mul_norm hs using 1
-      funext a
-      exact congrArg norm (hp a)
-    · rw [← e.tsum_eq (fun a : Fin (n + 1) → ℕ => ∏ i, f i (a i)),
-        Fin.prod_univ_succ, ← ht, tsum_mul_tsum_of_summable_norm (h 0) hs]
-      exact tsum_congr hp
-
 
 /-- A common Laurent-series denominator, after any polynomial
 specialization with zero constant term, for the full finite-dimensional

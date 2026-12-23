@@ -131,10 +131,7 @@ with the start of its recurrence uniform in every other torus index. -/
 theorem chamberWhittaker_simpleRoot_tail {n : ℕ} (i : Fin n)
     {V : Type*} [AddCommGroup V] [Module ℂ V]
     (ρ : Representation ℂ (FinitePlaceGL (n+1) v) V) (hρ : IsSmooth ρ)
-    (hadm : ∀ (J : Subgroup (FinitePlaceGL (n+1) v)),
-      IsCompact (J : Set (FinitePlaceGL (n+1) v)) →
-      IsOpen (J : Set (FinitePlaceGL (n+1) v)) →
-        Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype)))
+    (hadm : IsAdmissible ρ)
     {I : Type*} [Finite I] (generators : I → V)
     (hgen : Submodule.span ℂ (Set.range
       (fun gi : FinitePlaceGL (n+1) v × I => ρ gi.1 (generators gi.2))) = ⊤) :
@@ -186,9 +183,7 @@ Jacquet polynomial is an actual central operator annihilator. -/
 theorem finitePlaceCentralShift_monic {m : ℕ}
     {V : Type*} [AddCommGroup V] [Module ℂ V]
     (ρ : Representation ℂ (FinitePlaceGL m v) V) (hρ : IsSmooth ρ)
-    (hadm : ∀ (J : Subgroup (FinitePlaceGL m v)),
-      IsCompact (J : Set (FinitePlaceGL m v)) → IsOpen (J : Set (FinitePlaceGL m v)) →
-        Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype)))
+    (hadm : IsAdmissible ρ)
     {I : Type*} [Finite I] (generators : I → V)
     (hgen : Submodule.span ℂ (Set.range
       (fun gi : FinitePlaceGL m v × I => ρ gi.1 (generators gi.2))) = ⊤) :
@@ -228,10 +223,7 @@ direction and the central direction, with independently variable tails. -/
 theorem chamberWhittaker_grid_tail {n : ℕ}
     {V : Type*} [AddCommGroup V] [Module ℂ V]
     (ρ : Representation ℂ (FinitePlaceGL (n+1) v) V) (hρ : IsSmooth ρ)
-    (hadm : ∀ (J : Subgroup (FinitePlaceGL (n+1) v)),
-      IsCompact (J : Set (FinitePlaceGL (n+1) v)) →
-      IsOpen (J : Set (FinitePlaceGL (n+1) v)) →
-        Module.Finite ℂ ↥(Representation.invariants (ρ.comp J.subtype)))
+    (hadm : IsAdmissible ρ)
     {I : Type*} [Finite I] (generators : I → V)
     (hgen : Submodule.span ℂ (Set.range
       (fun gi : FinitePlaceGL (n+1) v × I => ρ gi.1 (generators gi.2))) = ⊤) :
