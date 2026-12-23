@@ -71,6 +71,31 @@ theorem residualAt_translated (f : cocycles₂ (twistUnitRep W (MonoidHom.id G) 
   exact hs.trans (hm.trans (ht.trans (hf.trans
     (H2π_comp_map_apply d (completionLineCoeff W w a') f'))))
 
+private theorem H2π_coeff_apply {Γ : Type} [Group Γ] {B C : Rep.{0,0,0} ℤ Γ}
+    (k : B ⟶ C) (x : cocycles₂ B) :
+    (groupCohomology.functor ℤ Γ 2).map k (H2π B x) =
+      H2π C (mapCocycles₂ (MonoidHom.id Γ) k x) :=
+  H2π_comp_map_apply (MonoidHom.id Γ) k x
+
+theorem H2π_translatedLineCocycle (f : cocycles₂ (twistUnitRep W (MonoidHom.id G) a)) :
+    H2π (twistUnitRep W (MonoidHom.id G) a') (translatedLineCocycle W a Q f) =
+      (groupCohomology.functor ℤ G 2).map (translatedTwistCoefficient W (MonoidHom.id G) a Q)
+        (H2π (twistUnitRep W (MonoidHom.id G) a) f) :=
+  by
+    let B := twistUnitRep W (MonoidHom.id G) a
+    let C := twistUnitRep W (MonoidHom.id G) a'
+    let k : B ⟶ C := translatedTwistCoefficient W (MonoidHom.id G) a Q
+    have h : translatedLineCocycle W a Q f = mapCocycles₂ (MonoidHom.id G) k f := rfl
+    have e := congrArg (fun u : cocycles₂ C => H2π C u) h
+    exact e.trans (H2π_coeff_apply k f).symm
+
+theorem residualAt_translatedLine (f : cocycles₂ (twistUnitRep W (MonoidHom.id G) a))
+    (r : placeScalarSource (K := K) (w := w)) (hr : IsResidualAt (K := K) (L := L) W a f w r) :
+    IsResidualAt (K := K) (L := L) W a' (translatedLineCocycle W a Q f) w r :=
+  residualAt_translated W w a Q f (translatedLineCocycle W a Q f) (H2π_translatedLineCocycle W a Q f) r hr
+
+#print axioms residualAt_translatedLine
+
 #print axioms residualAt_translated
 
 end CasselsTateGaugeResidueScratch
