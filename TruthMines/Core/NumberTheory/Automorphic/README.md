@@ -48,6 +48,38 @@ right stabilizers for all vectors in the locally constant model
 (`unramifiedPrincipalSeries_isSmooth`). No Satake classification or
 Hecke-algebra isomorphism is assumed here.
 
+## Minuscule spherical Hecke eigenvalues
+
+[Minuscule/Theorem.lean](Minuscule/Theorem.lean) computes the actual
+finite-place double-coset operator on the normalized unramified principal
+series for every rank and every minuscule degree. Write `K` for the
+standard integral subgroup, `q` for the cardinality of the residue field,
+and `a_I` for the diagonal with the existing uniformizer in the positions
+`I`. The operator sums once over each class `xK` inside `Ka_IK`. The generic
+`sphericalHeckeOperator` acts on the actual `K`-invariants of any complex
+representation and does not depend on representatives.
+
+The minuscule eigenvalue for `r = |I|` is
+`(√q)^(r(n-r)) e_r(α)`, where `e_r(α)` is the signed coefficient of
+the existing `SatakeParameter.eulerPolynomial`. See
+[Macdonald, Chapter V, §§2–4](https://math.berkeley.edu/~corteel/MATH249/macdonald.pdf#page=311)
+and [Li–Rapoport–Zhang, §3.4](https://doi.org/10.1007/s00229-024-01572-0) for the
+usual Satake transform normalization. Their `q_F` is the residue
+cardinality of the group field, denoted by `q` here. At rank two the
+one-uniformizer double coset gives `√q (α₀ + α₁)`, not the individual
+normalized vector value `α₀ / √q` at the diagonal.
+
+The integral conjugation criterion identifies classes with the images
+of the reduced matrices. The explicit Schubert charts then give a
+bijection with the varying pivot pattern and its free residue
+coordinates. Each cell has `q^d` representatives with the same Borel
+weight. The root count cancels the pattern-dependent exponent; the
+remaining square-free sum is the native Euler coefficient, including
+when inducing values coincide. Evaluation at the identity is sufficient
+by the existing fixed-line theorem. The package does not use or claim
+the whole Satake isomorphism, arbitrary spherical irreducibles, or a
+global multiplicity-one theorem.
+
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 [HeckeInduction.lean](HeckeInduction.lean) extends
@@ -68,3 +100,39 @@ automorphic induction and its `Gal(L/F)`-orbit fiber at the level of local
 unramified `SatakeParameter` families and `CFT.Hecke` characters (distinct from
 the base-change character-twist descent fiber); it does not construct global
 cuspidal `GL_n(𝔸_F)` representations or prove the Satake isomorphism.
+
+## Unramified local base change, Mackey projection formulas, and Hecke base-change fibers
+
+[BaseChange.lean](BaseChange.lean) adds local unramified base change
+`SatakeParameter.baseChange` (raising Satake eigenvalues to the relative
+residue degree `w.relF i`), character twists `twist` / `twistHecke`, finite
+isobaric direct sums `finsetDirectSum`, complex conjugation `conj`,
+Rankin–Selberg tensor products `tensor` (bridged to
+`RankinSelberg.eigenProducts` via `complexEigenvalues_tensor_conj`), and
+all-rank unramified automorphic induction `SatakeParameter.induce` (recovering
+`induceUnramifiedHecke` at rank one). It proves all-rank Galois Mackey
+restriction `baseChange_induce_eq_finsetDirectSum` (with rank-one Hecke
+specialization `baseChange_induceUnramifiedHecke_eq_finsetDirectSum`), the
+Artin-reciprocity base-change kernel isomorphism
+`galCharEquivHeckeBaseChangeKer : (Gal(L/F) →* (↥qbar)ˣ) ≃* heckeBaseChangeKer e`
+(agreeing with `CFT.Descent.ann χ` when `L = χ.H`,
+`heckeBaseChangeKer_eq_descentAnn`), exact cardinality
+`card_heckeBaseChangeKer` (`Nat.card (Abelianization Gal(L/F))` for arbitrary
+finite Galois extensions, and `Module.finrank F L` when abelian),
+unramifiedness at base places unramified in `L / F`
+(`unramified_of_mem_heckeBaseChangeKer`), the all-rank
+principal-series global base-change fiber equivalences for finite-order Hecke
+character families (`Fin n → CFT.Hecke F`)
+`finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff` and
+`finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff_galChar`
+(`Equiv.Perm (Fin n) ⋉ (heckeBaseChangeKer e)^n`, specializing at `n = 1` to
+`ofUnramifiedHecke_baseChange_eventually_eq_iff`), and the all-rank abelian
+projection formula `induce_baseChange_eq_finsetDirectSum_twists` with local
+`L`-factor and Rankin–Selberg corollaries
+`eulerDen_baseChange_prod_above_eq_prod_twists` and
+`rankinSelberg_eulerDen_baseChange_prod_above_eq_prod_twists`. As in
+`Spherical.lean` and `HeckeInduction.lean`, these results cover the unramified
+local `SatakeParameter` side and global finite-order `CFT.Hecke`
+principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations, Strong
+Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
+lift remain separate work.

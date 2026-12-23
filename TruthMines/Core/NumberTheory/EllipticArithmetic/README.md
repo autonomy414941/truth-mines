@@ -105,6 +105,37 @@ uses it to compute the normalized local height on E₀ over any finite
 completion, including the unweighted local term of a global model after a
 specified change to a minimal local equation. In the global sum this
 local value is multiplied by the existing place weight.
+[Heights/LocalNeronMultiplicativeHeight.lean](Heights/LocalNeronMultiplicativeHeight.lean)
+proves [Silverman's explicit coordinate formula](https://cr.yp.to/bib/1997/silverman.pdf#page=3)
+at every finite number-field completion of multiplicative reduction,
+including split and nonsplit reduction in residue characteristics 2
+and 3. On the singular branch let $M=-\log|\Delta|$ and
+$n=-\log\max(|2y+a_1x+a_3|,\sqrt{|\Delta|})$. The existing normalized
+height is $M/12-n(M-n)/(2M)$ there, and the existing smooth-reduction
+formula still applies on $E_0$. The proof lifts the residual node to
+a critical point by a unit-scale integral translation, compares the
+genuine Kummer quartics, and telescopes the resulting bounded potential
+in the local Tate series. No Tate uniformization or numbering of
+components is assumed.
+
+[Heights/LocalNeronFiniteFormula.lean](Heights/LocalNeronFiniteFormula.lean)
+also computes both additive-reduction branches of the same coordinate
+formula. At a singular specialization let $b=|2y+a_1x+a_3|$ and
+$c=|\Psi_3(x)|$, where $\Psi_3$ is Mathlib's usual third division polynomial.
+The normalized answer is $-\log|\Delta|/12+\log b/3$ if $c\le b^3$, and
+$-\log|\Delta|/12+\log c/8$ otherwise. The weak norm comparison handles
+the zero values at torsion without evaluating a logarithm of zero in
+the selected branch. For minimal equations, the proof uses an integral
+cusp-centered change of coordinates, the exact Kummer orbit, and
+minimality to force uniformizer depth in the shallow tangent branch.
+It includes residue characteristics 2 and 3. The formula is Silverman's
+finite-place coordinate formula as restated in
+[*Computing Canonical Heights with Little (or No) Factorization*, p. 789](https://cr.yp.to/bib/1997/silverman.pdf#page=3),
+with the discriminant term for the normalization used here. The module
+combines the additive formula with the smooth and multiplicative ones,
+and evaluates the actual local term of a global elliptic point after any
+admissible minimalizing change. Such a change exists by Mathlib's
+`WeierstrassCurve.exists_isMinimal` over the completion's DVR.
 
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
@@ -127,8 +158,9 @@ a finite logarithmic remainder there, and duplication at points with
 nonzero double uniquely characterize the existing normalized height. The
 remainder for this normalization is $-\log |\Delta|/12$. The existing
 weighted all-place height sum can be evaluated using any family of local
-functions satisfying these clauses. The quasi-parallelogram alternative
-(iii′) and the explicit local formulas of Theorem 18.3 are not asserted here.
+functions satisfying these clauses. The alternate quasi-parallelogram
+condition is treated in
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean).
 [LocalReduction/CompactifiedAffineX.lean](LocalReduction/CompactifiedAffineX.lean)
 controls the reciprocal x-coordinate through properness of the affine projection;
 [LocalReduction/LocalPointArcs.lean](LocalReduction/LocalPointArcs.lean)
@@ -143,6 +175,24 @@ and [Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness
 use the proven metric comparison. Independently, the finite-place formal
 parameter is an isometry onto the open unit ball, as recorded by the chart
 modules above; those are geometric interfaces rather than height estimates.
+
+[Heights/LocalNeronQuasiParallelogram.lean](Heights/LocalNeronQuasiParallelogram.lean)
+proves the exact local quasi-parallelogram law (Silverman C.18.1(iii′)).
+The genuine addition–subtraction lift, applied twice to a symmetric pair,
+is homogeneous doubling in both factors. Comparing its even and odd orbits
+gives the correction $-\log|x(P)-x(Q)|+\log|\Delta|/6$ for actual points
+with $P,Q,P+Q,P-Q\ne O$.
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean)
+proves that the same analytic regularity plus this law is equivalent to
+the duplication characterization. The difference of candidates extends
+continuously over the identity; along suitable translates or multiples of a
+point its constant second difference vanishes by compact boundedness.
+The result applies over every finite and infinite number-field completion,
+without a model restriction. The equivalence lets the existing weighted
+all-place height formula use the same functions through either characterization.
+The archimedean formula (C.18.3(a)) and the component-index description
+(C.18.3(c)) are separate. The finite-place formulas above use coordinates
+rather than assigning a component number.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:

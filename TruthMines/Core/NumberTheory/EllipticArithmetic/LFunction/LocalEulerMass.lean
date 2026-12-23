@@ -1,7 +1,7 @@
 module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalMinimalPolynomials
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SingularWeierstrass
 import Mathlib.SetTheory.Cardinal.NatCard
-import Mathlib.FieldTheory.Perfect
 import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 
 /-!
@@ -123,13 +123,6 @@ private theorem card_normalizedSingularPoint_add_tangentRoots [Finite F] (a b : 
     Nat.card {t : F // tangentValue a b t ≠ 0} = Nat.card F at hsplit
   omega
 
-private theorem prime_power_surj_of_natCast_eq_zero [Finite F] {p : ℕ}
-    (hp : p.Prime) (hzero : (p : F) = 0) :
-    Function.Surjective (fun x : F ↦ x ^ p) := by
-  have : CharP F p := (CharP.charP_iff_prime_eq_zero (R := F) hp).mpr hzero
-  have : Fact p.Prime := ⟨hp⟩
-  exact surjective_frobenius F p
-
 private theorem tangent_roots_eq_pair {a b t : F} (ht : tangentValue a b t = 0) :
     ({x : F | tangentValue a b x = 0} : Set F) = {t, -a - t} := by
   ext x
@@ -145,24 +138,6 @@ private theorem tangent_discr_eq_zero_of_double {a b t : F} (ht : tangentValue a
   unfold tangentValue at ht
   linear_combination -4 * ht
 
-private theorem tangent_exists_double_of_discr_eq_zero [Finite F] {a b : F}
-    (hd : a ^ 2 + 4 * b = 0) : ∃ t, tangentValue a b t = 0 ∧ -a - t = t := by
-  by_cases h2 : (2 : F) = 0
-  · have ha2 : a ^ 2 = 0 := by linear_combination hd - 2 * b * h2
-    have ha : a = 0 := by by_contra h; exact pow_ne_zero 2 h ha2
-    obtain ⟨t, ht⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two h2 b
-    refine ⟨t, ?_, ?_⟩
-    · change t ^ 2 = b at ht
-      simp [tangentValue, ha, ht]
-    · rw [ha]
-      linear_combination -t * h2
-  · refine ⟨-a / 2, ?_, ?_⟩
-    · unfold tangentValue
-      field_simp
-      linear_combination -hd
-    · field_simp
-      ring
-
 private theorem card_singular_tangent_roots [Finite F] (a b : F) :
     Nat.card {t : F // tangentValue a b t = 0} =
       if a ^ 2 + 4 * b = 0 then 1
@@ -171,8 +146,10 @@ private theorem card_singular_tangent_roots [Finite F] (a b : F) :
   change Nat.card (({t : F | tangentValue a b t = 0} : Set F)) = _
   rw [Nat.card_coe_set_eq]
   by_cases hd : a ^ 2 + 4 * b = 0
-  · obtain ⟨t, ht, hdouble⟩ := tangent_exists_double_of_discr_eq_zero hd
-    rw [ite_eq_left hd, tangent_roots_eq_pair ht, hdouble, Set.pair_eq_singleton, Set.ncard_singleton]
+  · obtain ⟨t, ht, hdouble⟩ := LocalReduction.exists_repeated_tangent_root hd
+    have hroot : tangentValue a b t = 0 := ht
+    rw [ite_eq_left hd, tangent_roots_eq_pair hroot, hdouble, Set.pair_eq_singleton,
+      Set.ncard_singleton]
   · rw [ite_eq_right hd]
     by_cases hex : ∃ t, tangentValue a b t = 0
     · obtain ⟨t, ht⟩ := hex
@@ -211,8 +188,8 @@ private theorem exists_affine_singular_of_discr_eq_zero [Finite F]
     by_cases ha : V.a₁ = 0
     · have ha3pow : V.a₃ ^ 4 = 0 := by simpa [V.Δ_of_char_two, ha] using hΔ
       have ha₃ : V.a₃ = 0 := by by_contra hn; exact pow_ne_zero 4 hn ha3pow
-      obtain ⟨x, hx⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two htwo V.a₄
-      obtain ⟨y, hy⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two htwo
+      obtain ⟨x, hx⟩ := LocalReduction.surjective_pow_of_prime_cast_zero Nat.prime_two htwo V.a₄
+      obtain ⟨y, hy⟩ := LocalReduction.surjective_pow_of_prime_cast_zero Nat.prime_two htwo
         (x ^ 3 + V.a₂ * x ^ 2 + V.a₄ * x + V.a₆)
       change x ^ 2 = V.a₄ at hx
       change y ^ 2 = x ^ 3 + V.a₂ * x ^ 2 + V.a₄ * x + V.a₆ at hy
@@ -268,7 +245,7 @@ private theorem exists_affine_singular_of_discr_eq_zero [Finite F]
       by_cases hA : A = 0
       · have hB3 : B ^ 3 = 0 := by simpa [hA] using hd
         have hB : B = 0 := by by_contra hn; exact pow_ne_zero 3 hn hB3
-        obtain ⟨r, hr⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_three hthree (-C)
+        obtain ⟨r, hr⟩ := LocalReduction.surjective_pow_of_prime_cast_zero Nat.prime_three hthree (-C)
         change r ^ 3 = -C at hr
         exact sendBack T r 0 (singularPoint_of_charNeTwoNF W r
           (by change r ^ 3 + A * r ^ 2 + B * r + C = 0; simp [hA,hB,hr])
@@ -340,16 +317,9 @@ private theorem isOrigin_of_singular {V : WeierstrassCurve F} {x y : F}
     singularShift x y • V = singularOriginCurve (singularShift x y • V).a₁
       (singularShift x y • V).a₂ := by
   let W := singularShift x y • V
-  have he : W.a₆ = 0 :=
-    Affine.equation_zero.mp ((Affine.equation_iff_variableChange (W := V.toAffine) x y).mp hE)
-  have hn : ¬ (W.a₃ ≠ 0 ∨ W.a₄ ≠ 0) := by
-    have h' : ¬ W.toAffine.Nonsingular 0 0 :=
-      fun hh ↦ hNS ((Affine.nonsingular_iff_variableChange x y).mpr hh)
-    simpa only [Affine.nonsingular_zero, he, true_and] using h'
-  have ha₃ : W.a₃ = 0 := by by_contra h; exact hn (Or.inl h)
-  have ha₄ : W.a₄ = 0 := by by_contra h; exact hn (Or.inr h)
+  obtain ⟨ha₃, ha₄, ha₆⟩ := LocalReduction.singularTranslation_coefficients V hE hNS
   change W = singularOriginCurve W.a₁ W.a₂
-  exact WeierstrassCurve.ext rfl rfl ha₃ ha₄ he
+  exact WeierstrassCurve.ext rfl rfl ha₃ ha₄ ha₆
 
 private theorem origin_c₄ (a b : F) : (singularOriginCurve a b).c₄ = (a ^ 2 + 4 * b) ^ 2 := by
   simp [singularOriginCurve, WeierstrassCurve.c₄, b₂, b₄]
@@ -432,11 +402,6 @@ private theorem red_mult_iff {W : WeierstrassCurve K} [W.IsMinimal R]
   have hval (z : R) : v (algebraMap R K z) < 1 ↔ residue R z = 0 :=
     (valuation_lt_one_iff_mem (IsDiscreteValuationRing.maximalIdeal R) z).trans
       (residue_eq_zero_iff z).symm
-  have hval1 (z : R) : v (algebraMap R K z) = 1 ↔ residue R z ≠ 0 := by
-    have hle : v (algebraMap R K z) ≤ 1 :=
-      valuation_le_one (IsDiscreteValuationRing.maximalIdeal R) z
-    exact ⟨fun he hn ↦ ((hval z).mpr hn).ne he,
-      fun hn ↦ le_antisymm hle (le_of_not_gt fun hl ↦ hn ((hval z).mp hl))⟩
   have hd' : residue R I.Δ = 0 := by
     change ((integralModel R W).map (residue R)).Δ = 0 at hd
     rwa [map_Δ] at hd
@@ -444,10 +409,9 @@ private theorem red_mult_iff {W : WeierstrassCurve K} [W.IsMinimal R]
     rw [← integralModel_Δ_eq R W]
     exact (hval I.Δ).mpr hd'
   have hc4 : v W.c₄ = 1 ↔ (W.reduction R).c₄ ≠ 0 := by
-    rw [← integralModel_c₄_eq R W]
-    change v (algebraMap R K I.c₄) = 1 ↔ (I.map (residue R)).c₄ ≠ 0
+    change v W.c₄ = 1 ↔ (I.map (residue R)).c₄ ≠ 0
     rw [map_c₄]
-    exact hval1 I.c₄
+    exact (LocalReduction.integralModel_residue_c4_ne_zero_iff W).symm
   exact ⟨fun h ↦ hc4.mp h.multiplicativeReduction, fun h ↦
     ⟨hbad, hc4.mpr h⟩⟩
 

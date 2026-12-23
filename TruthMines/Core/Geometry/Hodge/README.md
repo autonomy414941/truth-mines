@@ -290,9 +290,9 @@ implies exactness of the genuine enveloping modules. Tensoring along
 multiplication kills all diagonal differences. The construction never
 inverts an integer and includes positive characteristic and the zero
 ring. It uses the actual exterior power and the actual Kähler differential
-module. There is no additional comparison to the bar complex, to
-Hochschild contraction on Hodge cohomology, or to the smooth or global
-geometric HKR theorem.
+module. The general smooth affine comparison is described below. No
+comparison to the bar complex or Hochschild contraction on Hodge
+cohomology is asserted by this polynomial calculation.
 
 Reference: J.-L. Loday, [*Cyclic Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf),
 2nd ed., §§3.2.2, 3.4.4–3.4.6. For the diagonal method in the regular affine
@@ -329,3 +329,110 @@ used here is the classical relative Hochschild homology. This
 formalization does not identify the nonflat model with the paper's
 ground-split relative Tor, identify its map with a bar-chain map, or
 assert derived-enveloping-algebra or sheaf descent results.
+
+## Smooth affine Hochschild–Kostant–Rosenberg
+
+Import [`HKR/SmoothAffineHKR.lean`](HKR/SmoothAffineHKR.lean).
+For every smooth commutative algebra `A` over a commutative ground ring
+`R`, and every degree `n`, `Hochschild.smoothAffineHKR` is an
+`A`-linear isomorphism
+$$
+  HH_n(A/R) \cong \bigwedge_A^n \Omega_{A/R}.
+$$
+Here `HH_n(A/R)` is the native ordinary Tor model above. Smoothness
+implies ground flatness, so the ordinary Tor model is classical
+relative Hochschild homology in this range. There is no restriction on
+characteristic, relative dimension, or the existence of a global
+polynomial chart. `Hochschild.smoothAffineHKR_on_wedge` evaluates the
+comparison on the actual classes of exterior products of lifted
+degree-one generators in the reduced Koszul resolution.
+
+The diagonal ideal has the genuine Kähler module as its conormal
+module. Projectivity lifts that conormal module to the diagonal ideal;
+the determinant trick chooses a single principal open containing the
+entire diagonal on which these projective generators generate the
+ideal. On each maximal localization at the diagonal, the standard
+étale polynomial chart gives a positively exact Koszul complex, and
+Nakayama's lemma compares the two systems of generators. Away from
+the diagonal, the covector hits one and wedge with a preimage
+contracts the complex. The resulting ordinary projective resolution
+has zero differential after multiplication of the two envelope
+factors, giving the displayed comparison in all degrees.
+
+This is the affine homological theorem in
+[Loday, *Cyclic Homology*, 2nd ed., §§3.4.4–3.4.9](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf#page=119).
+It reuses the existing polynomial diagonal resolution and the affine
+étale-diagonal localization. The comparison uses a choice of
+projective lift and denominator; we do not assert independence of
+these choices or naturality in the algebra here. No bar-chain
+comparison, product comparison, scheme-level decomposition, or
+Hochschild contraction on Hodge cohomology is asserted.
+
+## Smooth affine cohomological Hochschild–Kostant–Rosenberg
+
+Import [`HKR/SmoothAffineCohomology.lean`](HKR/SmoothAffineCohomology.lean).
+For a smooth commutative `R`-algebra `A`, the coefficient `M` is an
+arbitrary `A`-module restricted along multiplication
+`A ⊗[R] A → A`. In every degree, `Hochschild.relativeCohomology` is
+Mathlib's derived-category `Ext` from the actual diagonal to this
+symmetric bimodule. The two comparison forms give
+$$
+  \operatorname{Ext}^n_{A\otimes_R A}(A,M)
+    \cong \operatorname{Hom}_A\bigl(\wedge_A^n\Omega_{A/R},M\bigr)
+    \cong \bigl(\wedge_A^n\Omega_{A/R}^{\vee}\bigr)\otimes_A M.
+$$
+`Hochschild.smoothCohomologicalHKRHomIso` is natural in the coefficient
+module. The comparison on actual Ext classes is specified by
+`Hochschild.smoothCohomologicalHKRHom_on_class`: the input represented
+by `ProjectiveResolution.extMk` on the localized Koszul resolution,
+then transported by the derived scalar adjunction, returns the given
+form-coordinate map.
+`Hochschild.smoothCohomologicalHKR` is the polyvector form, with
+explicit naturality. The determinant evaluation
+`smoothCohomologicalHKR_inverse_wedge` describes duality between the
+native exterior coordinates, and no factorial is inverted.
+With coefficient `A` itself, `Hochschild.smoothAffineHKRDerivations`
+gives the exterior power of Mathlib's relative derivation module.
+When restating the linear equivalences, enable the
+`ModuleCat.Algebra` scope for the restricted scalar action.
+
+The proof uses the same projective diagonal resolution as the homological
+comparison. Derived scalar adjunction localizes the enveloping Ext at
+the chosen open containing the entire diagonal. Ordinary scalar
+adjunction then sends the differentials on the localized Hom complex
+to the zero differentials of its reduction. Mathlib's native
+projective-resolution Ext classes compute the cohomology, and the
+determinant pairing on exterior powers is perfect by finite projectivity.
+No ground-module projectivity or characteristic restriction is imposed.
+
+For the field case with diagonal coefficients and its Koszul proof, see
+[D. Kaledin, Theorem 1.2](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf#page=6)
+and the Ext statement of [Hochschild–Kostant–Rosenberg (1962),
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf#page=13).
+For the general-base regularity of the smooth diagonal underlying the
+argument, see [Stacks, Lemma 31.23.8](https://stacks.math.columbia.edu/tag/067R).
+The comparison uses the chosen smooth diagonal data from the previous
+section. The standard comparison with bar cochain cohomology under
+ground-module projectivity is not asserted here for the general smooth
+case. Choice independence, global HKR, and the contraction action on
+homology are not asserted.
+
+### Multiplicative smooth affine cohomological HKR
+
+[HKR/SmoothAffineYoneda.lean](HKR/SmoothAffineYoneda.lean) takes diagonal
+coefficients and removes the final tensor factor with the tensor unitor.
+The inverse identification from polyvectors to actual diagonal Ext is
+`Hochschild.smoothAffineHKRClass`. Its inverse sends the native derived
+Yoneda product to exterior multiplication in all degrees
+(`Hochschild.smoothAffineHKR_yoneda`), and sends the identity extension to
+the exterior unit (`Hochschild.smoothAffineHKR_yoneda_unit`). The order is
+Mathlib's `x.comp y`: first `x`, then the shift of `y`, corresponding to
+the wedge of their images in that order. The normalization is the same
+determinant pairing as above; no factorial or additional sign appears.
+
+This is the derived Yoneda-composition version of multiplicative HKR.
+The cited classical results use cup multiplication; a separate comparison
+of cup multiplication with this native composition is not included.
+The proof computes Yoneda action using genuine contraction on the localized
+Koszul resolution and transports it through the exact scalar adjunction.
+It uses the same chosen smooth diagonal data as the additive comparison.
