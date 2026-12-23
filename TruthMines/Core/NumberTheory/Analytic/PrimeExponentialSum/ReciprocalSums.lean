@@ -282,7 +282,7 @@ private lemma recipBound_le_ite (hq : 0 < q) {M M' : ℝ} (hM : 0 ≤ M) (hMM : 
     rw [div_le_div_iff₀ (by positivity) h1]
     linarith
 
-private lemma sum_range_mul_le {F : ℕ → ℝ} (K J : ℕ) :
+private lemma sum_range_mul_eq {F : ℕ → ℝ} (K J : ℕ) :
     ∑ t ∈ range (J * K), F t = ∑ j ∈ range J, ∑ r ∈ range K, F (j * K + r) := by
   induction J with
   | zero => simp
@@ -334,7 +334,7 @@ theorem sum_recipBound_le (hq : 0 < q) (ha : IsCoprime a (q : ℤ))
     exact this.le
   rw [h1]
   refine (sum_le_sum_of_subset_of_nonneg h2 fun t _ _ ↦ recipBound_nonneg hM _).trans ?_
-  rw [sum_range_mul_le]
+  rw [sum_range_mul_eq]
   have h3 : ∀ j ∈ range (D / K + 1),
       ∑ r ∈ range K, recipBound M (α * (j * K + r : ℕ) + (α + β)) ≤
         2 * M + 2 * q * (1 + Real.log q) := by
@@ -381,7 +381,7 @@ theorem sum_recipBound_div_le (hq : 0 < q) (ha : IsCoprime a (q : ℤ))
     exact ht.2.trans_lt (Nat.lt_mul_div_succ T hKpos)
   rw [h1]
   refine (sum_le_sum_of_subset_of_nonneg h2 fun t _ _ ↦ hF0 t).trans ?_
-  rw [sum_range_mul_le, sum_range_succ']
+  rw [sum_range_mul_eq, sum_range_succ']
   have hfirst : ∑ r ∈ range K, F (0 * K + r) ≤ 2 * q * (1 + Real.log q) := by
     rw [sum_block_eq K 0 F]
     refine (sum_block_le hq ha hα 0 _ (block_diam q 0) _
