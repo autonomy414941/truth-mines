@@ -5,12 +5,11 @@ public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootE
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Standard
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.InversionHaarProduct
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Conductor
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootIntegration
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootIntegration
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet
+
 
 /-! # The simple-root local functional equation
 
