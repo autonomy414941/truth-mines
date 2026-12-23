@@ -3,17 +3,17 @@ module
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
-public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 
 /-!
 # Finiteness of `K(S, n)` over number fields
 
-For a number field `K`, a finite set `S` of maximal ideals of `𝓞 K` and `n > 0`, the classes in
-`Kˣ / (Kˣ)ⁿ` of elements whose order at every prime outside `S` is divisible by `n` form a finite
-set. This is the arithmetic finiteness input of the weak Mordell–Weil theorem.
+For a number field `K`, a finite set `S` of finite places and `n > 0`, the classes in
+`Kˣ / (Kˣ)ⁿ` of elements whose Core order `ordPlace w` at every finite place `w ∉ S` is divisible
+by `n` form a finite set. This is the arithmetic finiteness input of the weak Mordell–Weil theorem.
 
 The proof is the classical one: writing `(x) = Jⁿ · ∏_v v^{ord_v(x) mod n}` with
-`J = ∏_v v^{⌊ord_v(x) / n⌋}`, the residues at `v ∈ S` and the ideal class of `J` determine the
+`J = ∏_v v^{⌊ord_v(x) / n⌋}`, the residues at `w ∈ S` and the ideal class of `J` determine the
 class of `x` up to the image of `(𝓞 K)ˣ`, and `(𝓞 K)ˣ / ((𝓞 K)ˣ)ⁿ` is finite by Dirichlet's unit
 theorem while the class group is finite.
 
@@ -29,64 +29,71 @@ noncomputable section
 open NumberField IsDedekindDomain FractionalIdeal
 open scoped nonZeroDivisors
 
-namespace TruthMines.Core.NumberTheory.EllipticArithmetic
+namespace TruthMines.Core
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- The order of `x : K` at a maximal ideal `v` of `𝓞 K`, read off from the principal fractional
-ideal `(x)`; it is `0` when `x = 0`. -/
-def idealOrd (v : HeightOneSpectrum (𝓞 K)) (x : K) : ℤ :=
-  count K v (spanSingleton (𝓞 K)⁰ x)
+lemma count_spanSingleton_eq_ordPlace (v : HeightOneSpectrum (𝓞 K)) (x : K) :
+    count K v (spanSingleton (𝓞 K)⁰ x) = ordPlace (FinitePlace.mk v) x := by
+  unfold ordPlace
+  rw [FinitePlace.maximalIdeal_mk]
 
-lemma spanSingleton_ne_zero_of_ne_zero {x : K} (hx : x ≠ 0) :
-    spanSingleton (𝓞 K)⁰ x ≠ 0 :=
-  spanSingleton_eq_zero_iff.not.mpr hx
-
-lemma idealOrd_mul (v : HeightOneSpectrum (𝓞 K)) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    idealOrd v (x * y) = idealOrd v x + idealOrd v y := by
-  unfold idealOrd
-  rw [map_mul]
-  exact count_mul K v (spanSingleton_ne_zero_of_ne_zero hx) (spanSingleton_ne_zero_of_ne_zero hy)
-
-lemma idealOrd_pow (v : HeightOneSpectrum (𝓞 K)) (x : K) (n : ℕ) :
-    idealOrd v (x ^ n) = n * idealOrd v x := by
-  unfold idealOrd
-  rw [map_pow, count_pow]
-
-lemma idealOrd_one (v : HeightOneSpectrum (𝓞 K)) : idealOrd v (1 : K) = 0 := by
-  unfold idealOrd
-  rw [map_one, count_one]
-
-lemma idealOrd_zero (v : HeightOneSpectrum (𝓞 K)) : idealOrd v (0 : K) = 0 := by
-  unfold idealOrd
+lemma ordPlace_zero (w : FinitePlace K) : ordPlace w (0 : K) = 0 := by
+  unfold ordPlace
   rw [map_zero, count_zero]
 
-lemma idealOrd_neg (v : HeightOneSpectrum (𝓞 K)) (x : K) : idealOrd v (-x) = idealOrd v x := by
-  unfold idealOrd
+lemma ordPlace_one (w : FinitePlace K) : ordPlace w (1 : K) = 0 := by
+  unfold ordPlace
+  rw [map_one, count_one]
+
+lemma ordPlace_neg (w : FinitePlace K) (x : K) : ordPlace w (-x) = ordPlace w x := by
+  unfold ordPlace
   congr 1
   exact spanSingleton_eq_spanSingleton.mpr ⟨-1, by simp⟩
 
-lemma idealOrd_inv (v : HeightOneSpectrum (𝓞 K)) {x : K} (hx : x ≠ 0) :
-    idealOrd v x⁻¹ = -idealOrd v x := by
-  have h := idealOrd_mul v (inv_ne_zero hx) hx
-  rw [inv_mul_cancel₀ hx, idealOrd_one] at h
-  omega
+lemma finite_ordPlace_ne_zero (x : K) : {w : FinitePlace K | ordPlace w x ≠ 0}.Finite := by
+  by_cases hx : x = 0
+  · simp [hx, ordPlace_zero]
+  · refine (sUnitSupport x hx).finite_toSet.subset fun w hw => ?_
+    by_contra hmem
+    exact hw (ordPlace_eq_zero_of_notMem_sUnitSupport hx hmem)
 
-lemma idealOrd_div (v : HeightOneSpectrum (𝓞 K)) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    idealOrd v (x / y) = idealOrd v x - idealOrd v y := by
-  rw [div_eq_mul_inv, idealOrd_mul v hx (inv_ne_zero hy), idealOrd_inv v hy]
-  ring
+lemma eventually_ordPlace_eq_zero (x : K) :
+    ∀ᶠ w : FinitePlace K in Filter.cofinite, ordPlace w x = 0 :=
+  Filter.eventually_cofinite.mpr (by simpa using finite_ordPlace_ne_zero x)
 
-lemma eventually_idealOrd_eq_zero (x : K) :
-    ∀ᶠ v : HeightOneSpectrum (𝓞 K) in Filter.cofinite, idealOrd v x = 0 :=
-  finite_factors _
+/-- The ultrametric inequality for `ordPlace`, as a disjunction. -/
+lemma ordPlace_add (w : FinitePlace K) {a b : K} (hab : a + b ≠ 0) :
+    ordPlace w a ≤ ordPlace w (a + b) ∨ ordPlace w b ≤ ordPlace w (a + b) := by
+  by_cases ha : a = 0
+  · right
+    rw [ha, zero_add]
+  by_cases hb : b = 0
+  · left
+    rw [hb, add_zero]
+  have hN : (1 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
+    exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm w.maximalIdeal
+  have hle := FinitePlace.add_le w a b
+  rw [finitePlace_eq_absNorm_zpow_neg_ordPlace w ha, finitePlace_eq_absNorm_zpow_neg_ordPlace w hb,
+    finitePlace_eq_absNorm_zpow_neg_ordPlace w hab] at hle
+  rcases le_total ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ (-ordPlace w a))
+      ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ (-ordPlace w b)) with h | h
+  · rw [max_eq_right h] at hle
+    right
+    have := (zpow_le_zpow_iff_right₀ hN).mp hle
+    omega
+  · rw [max_eq_left h] at hle
+    left
+    have := (zpow_le_zpow_iff_right₀ hN).mp hle
+    omega
 
-/-- An element of order zero at every maximal ideal is a unit of the ring of integers. -/
-lemma exists_unit_of_forall_idealOrd_eq_zero {x : K} (hx : x ≠ 0)
-    (h : ∀ v, idealOrd v x = 0) : ∃ u : (𝓞 K)ˣ, ((u : 𝓞 K) : K) = x := by
+/-- An element of order zero at every finite place is a unit of the ring of integers. -/
+lemma exists_unit_of_forall_ordPlace_eq_zero {x : K} (hx : x ≠ 0)
+    (h : ∀ w : FinitePlace K, ordPlace w x = 0) : ∃ u : (𝓞 K)ˣ, ((u : 𝓞 K) : K) = x := by
   have hI := finprod_heightOneSpectrum_factorization' (K := K)
-    (spanSingleton_ne_zero_of_ne_zero hx)
-  have h0 : ∀ v : HeightOneSpectrum (𝓞 K), count K v (spanSingleton (𝓞 K)⁰ x) = 0 := h
+    (show spanSingleton (𝓞 K)⁰ x ≠ 0 from spanSingleton_eq_zero_iff.not.mpr hx)
+  have h0 : ∀ v : HeightOneSpectrum (𝓞 K), count K v (spanSingleton (𝓞 K)⁰ x) = 0 :=
+    fun v => by rw [count_spanSingleton_eq_ordPlace]; exact h _
   have h1 : spanSingleton (𝓞 K)⁰ (1 : K) = spanSingleton (𝓞 K)⁰ x := by
     rw [map_one, ← hI]
     simp only [h0, zpow_zero, finprod_one]
@@ -94,22 +101,29 @@ lemma exists_unit_of_forall_idealOrd_eq_zero {x : K} (hx : x ≠ 0)
   refine ⟨z, ?_⟩
   rw [← hz, Units.smul_def, Algebra.smul_def, mul_one]
 
+end TruthMines.Core
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic
+
+variable {K : Type*} [Field K] [NumberField K]
+
 /-- The fractional ideal `∏_v v^{⌊ord_v(x) / n⌋}`. -/
 def floorDivIdeal (n : ℕ) (x : K) : FractionalIdeal (𝓞 K)⁰ K :=
   ∏ᶠ v : HeightOneSpectrum (𝓞 K),
-    (v.asIdeal : FractionalIdeal (𝓞 K)⁰ K) ^ (idealOrd v x / (n : ℤ))
+    (v.asIdeal : FractionalIdeal (𝓞 K)⁰ K) ^ (ordPlace (FinitePlace.mk v) x / (n : ℤ))
 
-lemma eventually_idealOrd_div_eq_zero (n : ℕ) (x : K) :
-    ∀ᶠ v : HeightOneSpectrum (𝓞 K) in Filter.cofinite, idealOrd v x / (n : ℤ) = 0 := by
-  filter_upwards [eventually_idealOrd_eq_zero x] with v hv
-  rw [hv, Int.zero_ediv]
+lemma eventually_ordPlace_div_eq_zero (n : ℕ) (x : K) :
+    ∀ᶠ v : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
+      ordPlace (FinitePlace.mk v) x / (n : ℤ) = 0 := by
+  filter_upwards [finite_factors (spanSingleton (𝓞 K)⁰ x)] with v hv
+  rw [← count_spanSingleton_eq_ordPlace, hv, Int.zero_ediv]
 
 lemma count_floorDivIdeal (n : ℕ) (x : K) (v : HeightOneSpectrum (𝓞 K)) :
-    count K v (floorDivIdeal n x) = idealOrd v x / (n : ℤ) :=
-  count_finprod K v _ (eventually_idealOrd_div_eq_zero n x)
+    count K v (floorDivIdeal n x) = ordPlace (FinitePlace.mk v) x / (n : ℤ) :=
+  count_finprod K v _ (eventually_ordPlace_div_eq_zero n x)
 
 lemma floorDivIdeal_ne_zero (n : ℕ) (x : K) : floorDivIdeal n x ≠ 0 := by
-  have hfin := Filter.eventually_cofinite.mp (eventually_idealOrd_div_eq_zero (K := K) n x)
+  have hfin := Filter.eventually_cofinite.mp (eventually_ordPlace_div_eq_zero (K := K) n x)
   unfold floorDivIdeal
   rw [finprod_eq_prod_of_mulSupport_subset (s := hfin.toFinset)]
   · exact Finset.prod_ne_zero_iff.mpr fun v _ => zpow_ne_zero _ (coeIdeal_ne_zero.mpr v.ne_bot)
@@ -125,7 +139,7 @@ def floorDivIdealUnit (n : ℕ) (x : K) : (FractionalIdeal (𝓞 K)⁰ K)ˣ :=
 /-- If the residues of the orders modulo `n` and the classes of `∏_v v^{⌊ord_v / n⌋}` agree, then
 the two elements differ by a unit times an `n`-th power. -/
 theorem exists_unit_mul_pow_of_eq (n : ℕ) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0)
-    (hrem : ∀ v, idealOrd v x % (n : ℤ) = idealOrd v y % (n : ℤ))
+    (hrem : ∀ w : FinitePlace K, ordPlace w x % (n : ℤ) = ordPlace w y % (n : ℤ))
     (hcl : ClassGroup.mk K (floorDivIdealUnit n x) = ClassGroup.mk K (floorDivIdealUnit n y)) :
     ∃ (u : (𝓞 K)ˣ) (t : K), t ≠ 0 ∧ y = ((u : 𝓞 K) : K) * x * t ^ n := by
   set I := floorDivIdealUnit (K := K) n x with hIdef
@@ -144,47 +158,52 @@ theorem exists_unit_mul_pow_of_eq (n : ℕ) {x y : K} (hx : x ≠ 0) (hy : y ≠
     rw [hF, h0, map_zero]
   have hJ : (J : FractionalIdeal (𝓞 K)⁰ K) = I * spanSingleton (𝓞 K)⁰ t := by
     rw [← hF, ← Units.val_mul, mul_inv_cancel_left]
-  have hcount : ∀ v, idealOrd v y / (n : ℤ) = idealOrd v x / (n : ℤ) + idealOrd v t := by
+  have hcount : ∀ v : HeightOneSpectrum (𝓞 K),
+      ordPlace (FinitePlace.mk v) y / (n : ℤ) =
+        ordPlace (FinitePlace.mk v) x / (n : ℤ) + ordPlace (FinitePlace.mk v) t := by
     intro v
     have := congrArg (count K v) hJ
-    rw [count_mul K v I.ne_zero (spanSingleton_ne_zero_of_ne_zero ht)] at this
-    simpa [hIdef, hJdef, floorDivIdealUnit, count_floorDivIdeal, idealOrd] using this
-  have hord : ∀ v, idealOrd v y = idealOrd v x + n * idealOrd v t := by
-    intro v
-    have hx' := Int.mul_ediv_add_emod (idealOrd v x) n
-    have hy' := Int.mul_ediv_add_emod (idealOrd v y) n
-    rw [hcount v] at hy'
-    have := hrem v
+    rw [count_mul K v I.ne_zero (spanSingleton_eq_zero_iff.not.mpr ht)] at this
+    simpa [hIdef, hJdef, floorDivIdealUnit, count_floorDivIdeal,
+      count_spanSingleton_eq_ordPlace] using this
+  have hord : ∀ w : FinitePlace K, ordPlace w y = ordPlace w x + n * ordPlace w t := by
+    intro w
+    rw [← FinitePlace.mk_maximalIdeal w]
+    have hx' := Int.mul_ediv_add_emod (ordPlace (FinitePlace.mk w.maximalIdeal) x) n
+    have hy' := Int.mul_ediv_add_emod (ordPlace (FinitePlace.mk w.maximalIdeal) y) n
+    rw [hcount w.maximalIdeal] at hy'
+    have := hrem (FinitePlace.mk w.maximalIdeal)
     linear_combination hy'.symm + hx' - this
-  have hc : y / (x * t ^ n) ≠ 0 := div_ne_zero hy (mul_ne_zero hx (pow_ne_zero n ht))
-  obtain ⟨u, hu⟩ := exists_unit_of_forall_idealOrd_eq_zero hc fun v => by
-    rw [idealOrd_div v hy (mul_ne_zero hx (pow_ne_zero n ht)),
-      idealOrd_mul v hx (pow_ne_zero n ht), idealOrd_pow, hord v]
+  have hxt : x * t ^ n ≠ 0 := mul_ne_zero hx (pow_ne_zero n ht)
+  obtain ⟨u, hu⟩ := exists_unit_of_forall_ordPlace_eq_zero (div_ne_zero hy hxt) fun w => by
+    rw [ordPlace_div w hy hxt, ordPlace_mul w hx (pow_ne_zero n ht), ordPlace_pow w ht, hord w]
     ring
   refine ⟨u, t, ht, ?_⟩
   rw [hu]
   field_simp
 
-/-- The classes in `Kˣ / (Kˣ)ⁿ` of elements whose order at every maximal ideal outside `S` is
+/-- The classes in `Kˣ / (Kˣ)ⁿ` of elements whose order at every finite place outside `S` is
 divisible by `n`; this is the group `K(S, n)`. -/
-def powClassSet (S : Finset (HeightOneSpectrum (𝓞 K))) (n : ℕ) :
+def powClassSet (S : Finset (FinitePlace K)) (n : ℕ) :
     Set (Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range) :=
   {c | ∃ x : Kˣ, (x : Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range) = c ∧
-    ∀ v ∉ S, (n : ℤ) ∣ idealOrd v (x : K)}
+    ∀ w ∉ S, (n : ℤ) ∣ ordPlace w (x : K)}
 
-/-- **Finiteness of `K(S, n)`** for a number field `K`, a finite set `S` of primes and `n > 0`. -/
-theorem finite_powClassSet (S : Finset (HeightOneSpectrum (𝓞 K))) {n : ℕ} (hn : 0 < n) :
+/-- **Finiteness of `K(S, n)`** for a number field `K`, a finite set `S` of finite places and
+`n > 0`. -/
+theorem finite_powClassSet (S : Finset (FinitePlace K)) {n : ℕ} (hn : 0 < n) :
     (powClassSet S n).Finite := by
   classical
   have : NeZero n := ⟨hn.ne'⟩
   let q : Kˣ →* Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range := QuotientGroup.mk' _
   let data : Kˣ → (S → ZMod n) × ClassGroup (𝓞 K) := fun x =>
-    (fun v => ((idealOrd (v : HeightOneSpectrum (𝓞 K)) (x : K) : ℤ) : ZMod n),
+    (fun w => ((ordPlace (w : FinitePlace K) (x : K) : ℤ) : ZMod n),
       ClassGroup.mk K (floorDivIdealUnit n (x : K)))
-  let good : Kˣ → Prop := fun x => ∀ v ∉ S, (n : ℤ) ∣ idealOrd v (x : K)
+  let good : Kˣ → Prop := fun x => ∀ w ∉ S, (n : ℤ) ∣ ordPlace w (x : K)
   let pick : (S → ZMod n) × ClassGroup (𝓞 K) → Kˣ := fun c =>
     if h : ∃ x, good x ∧ data x = c then h.choose else 1
-  let φ : (𝓞 K)ˣ →* Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range := q.comp (Units.map (algebraMap (𝓞 K) K : 𝓞 K →* K))
+  let φ : (𝓞 K)ˣ →* Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range :=
+    q.comp (Units.map (algebraMap (𝓞 K) K : 𝓞 K →* K))
   have hU : (Set.range φ).Finite := by
     have hker : (powMonoidHom n : (𝓞 K)ˣ →* (𝓞 K)ˣ).range ≤ φ.ker := by
       rintro _ ⟨u, rfl⟩
@@ -206,13 +225,13 @@ theorem finite_powClassSet (S : Finset (HeightOneSpectrum (𝓞 K))) {n : ℕ} (
     have hpick : pick (data x) = hex.choose := dite_eq_left hex
     rw [hpick]
     exact hex.choose_spec
-  have hrem : ∀ v, idealOrd v ((pick (data x) : Kˣ) : K) % (n : ℤ) =
-      idealOrd v (x : K) % (n : ℤ) := by
-    intro v
-    by_cases hv : v ∈ S
-    · have := congrFun (congrArg Prod.fst hp.2) ⟨v, hv⟩
+  have hrem : ∀ w : FinitePlace K, ordPlace w ((pick (data x) : Kˣ) : K) % (n : ℤ) =
+      ordPlace w (x : K) % (n : ℤ) := by
+    intro w
+    by_cases hw : w ∈ S
+    · have := congrFun (congrArg Prod.fst hp.2) ⟨w, hw⟩
       exact (ZMod.intCast_eq_intCast_iff' _ _ _).mp this
-    · rw [Int.emod_eq_zero_of_dvd (hp.1 v hv), Int.emod_eq_zero_of_dvd (hx v hv)]
+    · rw [Int.emod_eq_zero_of_dvd (hp.1 w hw), Int.emod_eq_zero_of_dvd (hx w hw)]
   obtain ⟨u, t, ht, hxt⟩ := exists_unit_mul_pow_of_eq n (pick (data x)).ne_zero x.ne_zero hrem
     (congrArg Prod.snd hp.2)
   refine ⟨q (pick (data x)), ⟨data x, rfl⟩, φ u, ⟨u, rfl⟩, ?_⟩

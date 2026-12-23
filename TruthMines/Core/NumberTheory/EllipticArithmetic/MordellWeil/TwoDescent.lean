@@ -11,8 +11,8 @@ in a field `F`, the map sending an affine point `(x, y)` with `x ≠ e₁` to th
 square class of `x - e₁`, the two-torsion point `(e₁, 0)` to the class of
 `(e₁ - e₂)(e₁ - e₃)`, and the identity to `1`, is a group homomorphism into
 `Fˣ / (Fˣ)²` (Silverman, *The Arithmetic of Elliptic Curves*, X.1.4).
-The two maps attached to `e₁` and `e₂` have common kernel exactly `2 E(F)`
-when `2 ≠ 0` in `F`.
+When `2 ≠ 0` in `F`, every point in the common kernel of the maps attached
+to `e₁` and `e₂` is twice an explicit point of `E(F)`.
 -/
 
 @[expose] public section
@@ -81,9 +81,6 @@ lemma squareClass_mul_self (g : SquareClass F) : g * g = 1 := by
   obtain ⟨u, rfl⟩ := SquareClass.mk_surjective g
   rw [← map_mul, ← sq, SquareClass.mk_sq]
 
-lemma squareClass_inv (g : SquareClass F) : g⁻¹ = g :=
-  inv_eq_of_mul_eq_one_right (squareClass_mul_self g)
-
 lemma squareClass_sq {a : F} (ha : a ≠ 0) : squareClass (pow_ne_zero 2 ha) = 1 :=
   (squareClass_eq_one_iff _).mpr ⟨a, sq a⟩
 
@@ -124,6 +121,7 @@ variable {W : WeierstrassCurve F} {e₁ e₂ e₃ : F}
 
 namespace IsSplitModel
 
+omit [DecidableEq F] in
 lemma swap₁₂ (h : IsSplitModel W e₁ e₂ e₃) : IsSplitModel W e₂ e₁ e₃ where
   a₁ := h.a₁
   a₃ := h.a₃
@@ -134,24 +132,17 @@ lemma swap₁₂ (h : IsSplitModel W e₁ e₂ e₃) : IsSplitModel W e₂ e₁ 
   ne₁₃ := h.ne₂₃
   ne₂₃ := h.ne₁₃
 
-lemma swap₂₃ (h : IsSplitModel W e₁ e₂ e₃) : IsSplitModel W e₁ e₃ e₂ where
-  a₁ := h.a₁
-  a₃ := h.a₃
-  a₂ := by rw [h.a₂]; ring
-  a₄ := by rw [h.a₄]; ring
-  a₆ := by rw [h.a₆]; ring
-  ne₁₂ := h.ne₁₃
-  ne₁₃ := h.ne₁₂
-  ne₂₃ := h.ne₂₃.symm
-
+omit [DecidableEq F] in
 lemma equation_iff (h : IsSplitModel W e₁ e₂ e₃) (x y : F) :
     W.toAffine.Equation x y ↔ y ^ 2 = (x - e₁) * (x - e₂) * (x - e₃) := by
   rw [Affine.equation_iff, h.a₁, h.a₂, h.a₃, h.a₄, h.a₆]
   constructor <;> intro hh <;> linear_combination hh
 
+omit [DecidableEq F] in
 lemma negY_eq (h : IsSplitModel W e₁ e₂ e₃) (x y : F) : W.toAffine.negY x y = -y := by
   simp [Affine.negY, h.a₁, h.a₃]
 
+omit [DecidableEq F] in
 lemma nonsingular_root (h : IsSplitModel W e₁ e₂ e₃) : W.toAffine.Nonsingular e₁ 0 := by
   rw [Affine.nonsingular_iff, h.equation_iff]
   refine ⟨by ring, Or.inl ?_⟩
@@ -166,11 +157,13 @@ lemma nonsingular_root (h : IsSplitModel W e₁ e₂ e₃) : W.toAffine.Nonsingu
 def torsionPoint (h : IsSplitModel W e₁ e₂ e₃) : W.toAffine.Point :=
   .some e₁ 0 h.nonsingular_root
 
+omit [DecidableEq F] in
 lemma y_eq_zero_of_x_eq (h : IsSplitModel W e₁ e₂ e₃) {x y : F} (hxy : W.toAffine.Equation x y)
     (hx : x = e₁) : y = 0 := by
   rw [h.equation_iff, hx, sub_self, zero_mul, zero_mul] at hxy
   exact pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hxy
 
+omit [DecidableEq F] in
 lemma some_eq_torsionPoint (h : IsSplitModel W e₁ e₂ e₃) {x y : F}
     (hxy : W.toAffine.Nonsingular x y) (hx : x = e₁) :
     (Point.some x y hxy : W.toAffine.Point) = h.torsionPoint := by
@@ -182,12 +175,10 @@ lemma torsionPoint_add_self (h : IsSplitModel W e₁ e₂ e₃) :
     h.torsionPoint + h.torsionPoint = 0 :=
   Point.add_of_Y_eq rfl (by rw [h.negY_eq, neg_zero])
 
-lemma neg_torsionPoint (h : IsSplitModel W e₁ e₂ e₃) : -h.torsionPoint = h.torsionPoint :=
-  neg_eq_of_add_eq_zero_right h.torsionPoint_add_self
-
 /-- The special value `(e₁ - e₂)(e₁ - e₃)` at the two-torsion point. -/
 def special (_h : IsSplitModel W e₁ e₂ e₃) : F := (e₁ - e₂) * (e₁ - e₃)
 
+omit [DecidableEq F] in
 lemma special_ne_zero (h : IsSplitModel W e₁ e₂ e₃) : h.special ≠ 0 :=
   mul_ne_zero (sub_ne_zero.mpr h.ne₁₂) (sub_ne_zero.mpr h.ne₁₃)
 
@@ -376,6 +367,7 @@ lemma exists_two_nsmul_eq_of_roots (h : IsSplitModel W e₁ e₂ e₃) (h2 : (2 
   simp only [Point.some.injEq]
   exact ⟨hX, hY⟩
 
+omit [DecidableEq F] in
 lemma isSquare_of_isSquare_mul {a b : F} (ha : IsSquare a) (ha0 : a ≠ 0)
     (hab : IsSquare (a * b)) : IsSquare b := by
   obtain ⟨r, rfl⟩ := ha
@@ -405,7 +397,7 @@ lemma descentFun_eq_one_iff (h : IsSplitModel W e₁ e₂ e₃) {x y : F}
     h.descentFun (.some x y hxy) = 1 ↔ IsSquare (h.descentValue (.some x y hxy)) :=
   squareClass_eq_one_iff _
 
-/-- The common kernel of the `x - e₁` and `x - e₂` descent maps is `2 E(F)`. -/
+/-- A point in the common kernel of the `x - e₁` and `x - e₂` descent maps lies in `2 E(F)`. -/
 theorem exists_two_nsmul_eq_of_descent (h : IsSplitModel W e₁ e₂ e₃) (h2 : (2 : F) ≠ 0)
     (P : W.toAffine.Point) (hP₁ : h.descentFun P = 1) (hP₂ : h.swap₁₂.descentFun P = 1) :
     ∃ Q : W.toAffine.Point, 2 • Q = P := by

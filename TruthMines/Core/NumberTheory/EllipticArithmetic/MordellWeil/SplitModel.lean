@@ -23,47 +23,9 @@ set_option autoImplicit false
 
 noncomputable section
 
-open NumberField IsDedekindDomain WeierstrassCurve WeierstrassCurve.Affine
+open NumberField WeierstrassCurve WeierstrassCurve.Affine
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
-
-section Ultrametric
-
-variable {K : Type*} [Field K] [NumberField K]
-
-lemma idealOrd_eq_ordPlace (v : HeightOneSpectrum (𝓞 K)) (γ : K) :
-    idealOrd v γ = ordPlace (FinitePlace.mk v) γ := by
-  unfold idealOrd ordPlace
-  rw [FinitePlace.maximalIdeal_mk]
-
-/-- The ultrametric inequality for `idealOrd`, as a disjunction. -/
-lemma idealOrd_add (v : HeightOneSpectrum (𝓞 K)) {a b : K} (hab : a + b ≠ 0) :
-    idealOrd v a ≤ idealOrd v (a + b) ∨ idealOrd v b ≤ idealOrd v (a + b) := by
-  by_cases ha : a = 0
-  · right
-    rw [ha, zero_add]
-  by_cases hb : b = 0
-  · left
-    rw [hb, add_zero]
-  simp only [idealOrd_eq_ordPlace]
-  set w := FinitePlace.mk v
-  have hN : (1 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
-    exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm w.maximalIdeal
-  have hle := FinitePlace.add_le w a b
-  rw [finitePlace_eq_absNorm_zpow_neg_ordPlace w ha, finitePlace_eq_absNorm_zpow_neg_ordPlace w hb,
-    finitePlace_eq_absNorm_zpow_neg_ordPlace w hab] at hle
-  rcases le_total ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ (-ordPlace w a))
-      ((Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ^ (-ordPlace w b)) with h | h
-  · rw [max_eq_right h] at hle
-    right
-    have := (zpow_le_zpow_iff_right₀ hN).mp hle
-    omega
-  · rw [max_eq_left h] at hle
-    left
-    have := (zpow_le_zpow_iff_right₀ hN).mp hle
-    omega
-
-end Ultrametric
 
 namespace IsSplitModel
 
@@ -72,23 +34,23 @@ variable {L : Type*} [Field L] [NumberField L] [DecidableEq L]
 
 /-- At a prime where the roots are integral and their differences are units, every descent value
 has even order. -/
-theorem even_idealOrd_descentValue (h : IsSplitModel W e₁ e₂ e₃) (v : HeightOneSpectrum (𝓞 L))
-    (h₁ : 0 ≤ idealOrd v e₁) (h₂ : 0 ≤ idealOrd v e₂) (h₃ : 0 ≤ idealOrd v e₃)
-    (h₁₂ : idealOrd v (e₁ - e₂) = 0) (h₁₃ : idealOrd v (e₁ - e₃) = 0)
-    (h₂₃ : idealOrd v (e₂ - e₃) = 0) (P : W.toAffine.Point) :
-    Even (idealOrd v (h.descentValue P)) := by
+theorem even_ordPlace_descentValue (h : IsSplitModel W e₁ e₂ e₃) (v : FinitePlace L)
+    (h₁ : 0 ≤ ordPlace v e₁) (h₂ : 0 ≤ ordPlace v e₂) (h₃ : 0 ≤ ordPlace v e₃)
+    (h₁₂ : ordPlace v (e₁ - e₂) = 0) (h₁₃ : ordPlace v (e₁ - e₃) = 0)
+    (h₂₃ : ordPlace v (e₂ - e₃) = 0) (P : W.toAffine.Point) :
+    Even (ordPlace v (h.descentValue P)) := by
   rcases P with _ | ⟨x, y, hxy⟩
-  · simp [descentValue, idealOrd_one]
+  · simp [descentValue, ordPlace_one]
   have heq := (h.equation_iff x y).mp hxy.1
   simp only [descentValue]
   split_ifs with hx₁
-  · rw [special, idealOrd_mul v (sub_ne_zero.mpr h.ne₁₂) (sub_ne_zero.mpr h.ne₁₃), h₁₂, h₁₃]
+  · rw [special, ordPlace_mul v (sub_ne_zero.mpr h.ne₁₂) (sub_ne_zero.mpr h.ne₁₃), h₁₂, h₁₃]
     exact ⟨0, by simp⟩
   by_cases hx₂ : x = e₂
-  · rw [hx₂, ← neg_sub, idealOrd_neg, h₁₂]
+  · rw [hx₂, ← neg_sub, ordPlace_neg, h₁₂]
     exact ⟨0, by simp⟩
   by_cases hx₃ : x = e₃
-  · rw [hx₃, ← neg_sub, idealOrd_neg, h₁₃]
+  · rw [hx₃, ← neg_sub, ordPlace_neg, h₁₃]
     exact ⟨0, by simp⟩
   have ha₁ : x - e₁ ≠ 0 := sub_ne_zero.mpr hx₁
   have ha₂ : x - e₂ ≠ 0 := sub_ne_zero.mpr hx₂
@@ -97,32 +59,32 @@ theorem even_idealOrd_descentValue (h : IsSplitModel W e₁ e₂ e₃) (v : Heig
     rintro rfl
     have h0 : (x - e₁) * (x - e₂) * (x - e₃) = 0 := by rw [← heq]; ring
     simp [ha₁, ha₂, ha₃] at h0
-  have hsum : 2 * idealOrd v y =
-      idealOrd v (x - e₁) + idealOrd v (x - e₂) + idealOrd v (x - e₃) := by
-    have := congrArg (idealOrd v) heq
-    rw [idealOrd_pow, idealOrd_mul v (mul_ne_zero ha₁ ha₂) ha₃, idealOrd_mul v ha₁ ha₂] at this
+  have hsum : 2 * ordPlace v y =
+      ordPlace v (x - e₁) + ordPlace v (x - e₂) + ordPlace v (x - e₃) := by
+    have := congrArg (ordPlace v) heq
+    rw [ordPlace_pow v hy, ordPlace_mul v (mul_ne_zero ha₁ ha₂) ha₃, ordPlace_mul v ha₁ ha₂] at this
     push_cast at this
     linarith
   have key : ∀ {a b c : L}, a + b = c → c ≠ 0 →
-      idealOrd v a ≤ idealOrd v c ∨ idealOrd v b ≤ idealOrd v c := by
+      ordPlace v a ≤ ordPlace v c ∨ ordPlace v b ≤ ordPlace v c := by
     intro a b c hc hc0
     subst hc
-    exact idealOrd_add v hc0
+    exact ordPlace_add v hc0
   have u₁ := key (a := x) (b := -e₁) (by ring) ha₁
   have u₂ := key (a := x) (b := -e₂) (by ring) ha₂
   have u₃ := key (a := x) (b := -e₃) (by ring) ha₃
-  rw [idealOrd_neg] at u₁ u₂ u₃
+  rw [ordPlace_neg] at u₁ u₂ u₃
   have d₁₂ := key (a := x - e₂) (b := -(x - e₁)) (by ring) (sub_ne_zero.mpr h.ne₁₂)
   have d₁₃ := key (a := x - e₃) (b := -(x - e₁)) (by ring) (sub_ne_zero.mpr h.ne₁₃)
   have d₂₃ := key (a := x - e₃) (b := -(x - e₂)) (by ring) (sub_ne_zero.mpr h.ne₂₃)
-  rw [idealOrd_neg, h₁₂] at d₁₂
-  rw [idealOrd_neg, h₁₃] at d₁₃
-  rw [idealOrd_neg, h₂₃] at d₂₃
+  rw [ordPlace_neg, h₁₂] at d₁₂
+  rw [ordPlace_neg, h₁₃] at d₁₃
+  rw [ordPlace_neg, h₂₃] at d₂₃
   rw [Int.even_iff]
-  by_cases hneg : idealOrd v x < 0
+  by_cases hneg : ordPlace v x < 0
   · have hx0 : x ≠ 0 := by
       rintro rfl
-      rw [idealOrd_zero] at hneg
+      rw [ordPlace_zero] at hneg
       omega
     have w₁ := key (a := x - e₁) (b := e₁) (by ring) hx0
     have w₂ := key (a := x - e₂) (b := e₂) (by ring) hx0
@@ -133,23 +95,23 @@ theorem even_idealOrd_descentValue (h : IsSplitModel W e₁ e₂ e₃) (v : Heig
 omit [DecidableEq L] in
 /-- The finite set of primes outside of which the roots are integral with unit differences. -/
 lemma finite_badPrimes (e₁ e₂ e₃ : L) :
-    {v : HeightOneSpectrum (𝓞 L) | ¬(idealOrd v e₁ = 0 ∧ idealOrd v e₂ = 0 ∧
-      idealOrd v e₃ = 0 ∧ idealOrd v (e₁ - e₂) = 0 ∧ idealOrd v (e₁ - e₃) = 0 ∧
-      idealOrd v (e₂ - e₃) = 0)}.Finite :=
-  Filter.eventually_cofinite.mp ((eventually_idealOrd_eq_zero e₁).and
-    ((eventually_idealOrd_eq_zero e₂).and ((eventually_idealOrd_eq_zero e₃).and
-      ((eventually_idealOrd_eq_zero (e₁ - e₂)).and ((eventually_idealOrd_eq_zero (e₁ - e₃)).and
-        (eventually_idealOrd_eq_zero (e₂ - e₃)))))))
+    {v : FinitePlace L | ¬(ordPlace v e₁ = 0 ∧ ordPlace v e₂ = 0 ∧
+      ordPlace v e₃ = 0 ∧ ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧
+      ordPlace v (e₂ - e₃) = 0)}.Finite :=
+  Filter.eventually_cofinite.mp ((eventually_ordPlace_eq_zero e₁).and
+    ((eventually_ordPlace_eq_zero e₂).and ((eventually_ordPlace_eq_zero e₃).and
+      ((eventually_ordPlace_eq_zero (e₁ - e₂)).and ((eventually_ordPlace_eq_zero (e₁ - e₃)).and
+        (eventually_ordPlace_eq_zero (e₂ - e₃)))))))
 
 lemma descentFun_mem_powClassSet (h : IsSplitModel W e₁ e₂ e₃)
-    (S : Finset (HeightOneSpectrum (𝓞 L)))
-    (hS : ∀ v ∉ S, 0 ≤ idealOrd v e₁ ∧ 0 ≤ idealOrd v e₂ ∧ 0 ≤ idealOrd v e₃ ∧
-      idealOrd v (e₁ - e₂) = 0 ∧ idealOrd v (e₁ - e₃) = 0 ∧ idealOrd v (e₂ - e₃) = 0)
+    (S : Finset (FinitePlace L))
+    (hS : ∀ v ∉ S, 0 ≤ ordPlace v e₁ ∧ 0 ≤ ordPlace v e₂ ∧ 0 ≤ ordPlace v e₃ ∧
+      ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧ ordPlace v (e₂ - e₃) = 0)
     (P : W.toAffine.Point) :
     (show Lˣ ⧸ (powMonoidHom 2 : Lˣ →* Lˣ).range from h.descentFun P) ∈ powClassSet S 2 := by
   refine ⟨Units.mk0 (h.descentValue P) (h.descentValue_ne_zero P), rfl, fun v hv => ?_⟩
   obtain ⟨h₁, h₂, h₃, h₁₂, h₁₃, h₂₃⟩ := hS v hv
-  have := h.even_idealOrd_descentValue v h₁ h₂ h₃ h₁₂ h₁₃ h₂₃ P
+  have := h.even_ordPlace_descentValue v h₁ h₂ h₃ h₁₂ h₁₃ h₂₃ P
   rw [Units.val_mk0]
   exact_mod_cast even_iff_two_dvd.mp this
 
@@ -158,22 +120,22 @@ theorem finiteIndex_two_nsmul (h : IsSplitModel W e₁ e₂ e₃) :
     (nsmulAddMonoidHom (α := W.toAffine.Point) 2).range.FiniteIndex := by
   classical
   let S := (finite_badPrimes e₁ e₂ e₃).toFinset
-  have hgood : ∀ v ∉ S, idealOrd v e₁ = 0 ∧ idealOrd v e₂ = 0 ∧ idealOrd v e₃ = 0 ∧
-      idealOrd v (e₁ - e₂) = 0 ∧ idealOrd v (e₁ - e₃) = 0 ∧ idealOrd v (e₂ - e₃) = 0 := by
+  have hgood : ∀ v ∉ S, ordPlace v e₁ = 0 ∧ ordPlace v e₂ = 0 ∧ ordPlace v e₃ = 0 ∧
+      ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧ ordPlace v (e₂ - e₃) = 0 := by
     intro v hv
     by_contra hc
     exact hv ((finite_badPrimes e₁ e₂ e₃).mem_toFinset.mpr hc)
-  have hS : ∀ v ∉ S, 0 ≤ idealOrd v e₁ ∧ 0 ≤ idealOrd v e₂ ∧ 0 ≤ idealOrd v e₃ ∧
-      idealOrd v (e₁ - e₂) = 0 ∧ idealOrd v (e₁ - e₃) = 0 ∧ idealOrd v (e₂ - e₃) = 0 := by
+  have hS : ∀ v ∉ S, 0 ≤ ordPlace v e₁ ∧ 0 ≤ ordPlace v e₂ ∧ 0 ≤ ordPlace v e₃ ∧
+      ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧ ordPlace v (e₂ - e₃) = 0 := by
     intro v hv
     obtain ⟨g₁, g₂, g₃, g₁₂, g₁₃, g₂₃⟩ := hgood v hv
     exact ⟨g₁.ge, g₂.ge, g₃.ge, g₁₂, g₁₃, g₂₃⟩
-  have hS' : ∀ v ∉ S, 0 ≤ idealOrd v e₂ ∧ 0 ≤ idealOrd v e₁ ∧ 0 ≤ idealOrd v e₃ ∧
-      idealOrd v (e₂ - e₁) = 0 ∧ idealOrd v (e₂ - e₃) = 0 ∧ idealOrd v (e₁ - e₃) = 0 := by
+  have hS' : ∀ v ∉ S, 0 ≤ ordPlace v e₂ ∧ 0 ≤ ordPlace v e₁ ∧ 0 ≤ ordPlace v e₃ ∧
+      ordPlace v (e₂ - e₁) = 0 ∧ ordPlace v (e₂ - e₃) = 0 ∧ ordPlace v (e₁ - e₃) = 0 := by
     intro v hv
     obtain ⟨g₁, g₂, g₃, g₁₂, g₁₃, g₂₃⟩ := hS v hv
     refine ⟨g₂, g₁, g₃, ?_, g₂₃, g₁₃⟩
-    rw [← neg_sub, idealOrd_neg, g₁₂]
+    rw [← neg_sub, ordPlace_neg, g₁₂]
   let φ := h.descent.prod h.swap₁₂.descent
   have hT := finite_powClassSet (K := L) S two_pos
   let T : Set (SquareClass L) := powClassSet S 2
