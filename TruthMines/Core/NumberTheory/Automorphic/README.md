@@ -242,12 +242,36 @@ the exponent s + aᵢ − 1 on each positive diagonal. The off-diagonal
 Gaussians integrate to one. Finally, an absolutely integrable compact
 average gives the normalized matrix coefficient identity. The argument
 does not claim the nonspherical or complex-place case, or a global
-functional equation. To integrate this factor into the adelic API, the next
-step is to transport it through the existing real completion equivalence
-and compare its Haar normalization with the additive measure in
-[Arith/Thesis/LocalHaar.lean](../Arith/Thesis/LocalHaar.lean).
-The Fourier transform can use the Euclidean Frobenius coordinates; the
-exported matrix Schwartz function uses the operator norm.
+functional equation.
+
+### Real completions, matrix Fourier transform, and normalization
+
+[GodementJacquet/RealCompletion.lean](GodementJacquet/RealCompletion.lean)
+transports the spherical integral to each real completion of a number field,
+on the same local type used by the adelic restricted product. It uses
+the existing real-place equivalence, additive Haar, module character, and
+standard additive character from [Arith](../Arith). It places the Gaussian
+in the actual Schwartz space over the completion.
+
+On real matrices,
+[GodementJacquet/RealMatrixFourier.lean](GodementJacquet/RealMatrixFourier.lean)
+proves that the singular locus has zero entry Lebesgue measure and that
+the normalized Gaussian is fixed by Fourier transform for the trace
+pairing. The singular-locus argument slices along the identity; every
+slice is the zero set of a monic characteristic polynomial. The
+Fourier proof uses the existing scalar Gaussian transform in each entry
+and the exact matrix trace identity.
+
+[GodementJacquet/RealPlaceHaar.lean](GodementJacquet/RealPlaceHaar.lean)
+identifies the real Iwasawa Haar with the determinant-density measure
+on the actual group, with explicit scale
+∏_{j=1}ⁿ Γℝ(j). The density is |det X|⁻ⁿ relative to entrywise self-dual
+additive Haar. To compute the scale, the trivial spherical coefficient
+and an exact Gaussian determinant moment cancel the density. This is
+compatible with the probability Haar on the compact factor, not a claim
+that the orthogonal subgroup has full-group Haar mass one.
+The matrix Fourier normalization is the real case of
+[Humphries, §§2.1.2–4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-and-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
 
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 

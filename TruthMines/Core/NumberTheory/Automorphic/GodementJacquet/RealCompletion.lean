@@ -5,6 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealPlace
 public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedProduct
 
 import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+import TruthMines.Core.MeasureTheory.WithDensityMap
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalHaar
 
 /-! # Transport to a real completion
@@ -105,6 +106,66 @@ theorem realPlace_determinant_module (n : ℕ) (hw : w.IsReal)
   rw [Place.Infinity.moduleReal hw, realPlaceGL_val]
   congr 1
   exact RingHom.map_det (Place.Infinity.equivReal hw).toRingEquiv.toRingHom g.val
+
+private theorem realPlaceAddMeasure_transport (n : ℕ) (hw : w.IsReal) :
+    (realGLAddMeasure n).map (realPlaceGL n hw).symm =
+      (infinitePlaceMatrixMeasure n w).comap (fun g : PlaceGL n (Place.inf w) => g.val) := by
+  let e := (realPlaceGL n hw).toHomeomorph.toMeasurableEquiv
+  let E := (realPlaceMatrixEquiv n hw).toLinearEquiv.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+  let fR : Gn n ℝ → Matrix (Fin n) (Fin n) ℝ := fun g => g.val
+  let fW : PlaceGL n (Place.inf w) → Matrix (Fin n) (Fin n) (Place.inf w).Completion := fun g => g.val
+  have hR : MeasurableEmbedding fR := (realGL_chart n).measurableEmbedding
+  have hE : MeasurePreserving E (infinitePlaceMatrixMeasure n w) (realMatrixMeasure n) :=
+    realPlaceMatrix_measurePreserving n hw
+  have hEq (g : PlaceGL n (Place.inf w)) : E (fW g) = fR (e g) :=
+    (realPlaceGL_val n hw g).symm
+  have hW : MeasurableEmbedding fW := by
+    have heq : fW = E.symm ∘ fR ∘ e := by
+      funext g
+      apply E.injective
+      exact (hEq g).trans (E.apply_symm_apply (fR (e g))).symm
+    rw [heq]
+    exact E.symm.measurableEmbedding.comp (hR.comp e.measurableEmbedding)
+  have hsEq (g : Gn n ℝ) : fW (e.symm g) = E.symm (fR g) := by
+    apply E.injective
+    rw [hEq, e.apply_symm_apply, E.apply_symm_apply]
+  change ((realMatrixMeasure n).comap fR).map e.symm = (infinitePlaceMatrixMeasure n w).comap fW
+  ext S hS
+  rw [Measure.map_apply e.symm.measurable hS, hR.comap_apply, hW.comap_apply,
+    ← hE.symm.map_eq, Measure.map_apply E.symm.measurable (hW.measurableSet_image' hS)]
+  congr 1
+  ext X
+  constructor
+  · rintro ⟨g, hg, rfl⟩
+    exact ⟨e.symm g, hg, hsEq g⟩
+  · rintro ⟨g, hg, hX⟩
+    refine ⟨e g, ?_, ?_⟩
+    · change e.symm (e g) ∈ S
+      simpa using hg
+    · simpa only [hEq, E.apply_symm_apply] using congrArg E hX
+
+/-- On the genuine real completion the Iwasawa-normalized multiplicative
+Haar is exactly the determinant-module density of the arithmetic additive
+matrix measure, with the explicit real gamma normalization. -/
+theorem realPlaceHaar_eq_entry_determinant_density (n : ℕ) (hw : w.IsReal) :
+    realPlaceHaar n hw =
+      ENNReal.ofReal ((∏ j : Fin n, Complex.Gammaℝ ((j.val : ℂ) + 1)).re) •
+        (((infinitePlaceMatrixMeasure n w).comap fun g : PlaceGL n (Place.inf w) => g.val).withDensity
+          fun g => ENNReal.ofReal (((Place.inf w).moduleCharacter g.val.det)⁻¹ ^ n)) := by
+  let e := (realPlaceGL n hw).toHomeomorph.toMeasurableEquiv
+  rw [realPlaceHaar, realGLHaar_eq_entry_determinant_density]
+  change Measure.map e.symm (_ • realGLWeighted n) = _
+  rw [Measure.map_smul _ e.symm.measurable.aemeasurable]
+  congr 1
+  change ((realGLAddMeasure n).withDensity (realGLDensity (n := n))).map e.symm = _
+  rw [TruthMines.Core.MeasureTransport.map_withDensity_equiv e.symm _ (realGLDensity_measurable n)]
+  have h := realPlaceAddMeasure_transport n hw
+  change (realGLAddMeasure n).map e.symm = _ at h
+  rw [h]
+  congr 1
+  funext g
+  simp only [Function.comp_apply, realGLDensity, realPlace_determinant_module n hw,
+    MeasurableEquiv.symm_symm, e]
 
 /-- The genuine Schwartz Gaussian on matrices over the real completion. -/
 def realPlaceSchwartzGaussian (n : ℕ) (hw : w.IsReal) :

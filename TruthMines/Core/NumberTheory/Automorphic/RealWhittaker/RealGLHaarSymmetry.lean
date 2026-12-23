@@ -91,7 +91,7 @@ private theorem realGLDensity_real_continuous (n : ℕ) :
     (generalLinearGroup_val_isEmbedding (F := ℝ) n).continuous.matrix_det.abs
   exact (hd.inv₀ (fun g => (abs_pos.mpr g.det_ne_zero).ne')).pow n
 
-private theorem realGLDensity_measurable (n : ℕ) : Measurable (realGLDensity (n := n)) :=
+theorem realGLDensity_measurable (n : ℕ) : Measurable (realGLDensity (n := n)) :=
   (realGLDensity_real_continuous n).measurable.ennreal_ofReal
 
 private theorem realGLDensity_mul {n : ℕ} (a b : GLR[n]) :
