@@ -66,6 +66,35 @@ def twistedNorm (F : MulAut G) : ℕ → G → G
   | 0, _ => 1
   | n + 1, x => twistedNorm F n x * (F ^ n) x
 
+theorem mulAut_pow_map_intertwining {G' : Type*} [Group G'] (F : MulAut G) (F' : MulAut G') (r : G →* G')
+    (hr : ∀ x, r (F x) = F' (r x)) (d : ℕ) (x : G) :
+    r ((F ^ d) x) = (F' ^ d) (r x) := by
+  induction d with
+  | zero => rfl
+  | succ d ih => rw [pow_succ', pow_succ', MulAut.mul_apply, MulAut.mul_apply, hr, ih]
+
+/-- Every homomorphism intertwining the automorphisms also
+intertwines their ordered norm products. -/
+theorem twistedNorm_map_intertwining {H : Type*} [Group H] (i : G →* H)
+    (F : MulAut G) (E : MulAut H) (hi : ∀ x : G, i (F x) = E (i x)) (m : ℕ) (x : G) :
+    i (twistedNorm F m x) = twistedNorm E m (i x) := by
+  induction m with
+  | zero => simp [twistedNorm]
+  | succ m hm =>
+    rw [twistedNorm, twistedNorm, map_mul, hm, mulAut_pow_map_intertwining F E i hi]
+
+/-- Twisted conjugation telescopes in the ordered norm. -/
+theorem orderedNorm_twisted_conjugate (F : MulAut G) (a x : G) (m : ℕ) :
+    twistedNorm F m (a⁻¹ * x * F a) = a⁻¹ * twistedNorm F m x * (F ^ m) a := by
+  induction m with
+  | zero => simp [twistedNorm]
+  | succ m ih =>
+    rw [twistedNorm, twistedNorm, ih]
+    simp only [map_mul, map_inv]
+    have hp : (F ^ m) (F a) = (F ^ (m + 1)) a := by rw [pow_succ, MulAut.mul_apply]
+    rw [hp]
+    group
+
 theorem pow_apply_of_lang_equation (F : MulAut G) {a x : G} (ha : F a = a * x) (m : ℕ) :
     (F ^ m) a = a * twistedNorm F m x := by
   induction m with
