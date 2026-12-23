@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateCorrection
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Ideal.Quotient.Index
 
 /-!
 # Finite precision for local Kummer duplication
@@ -51,6 +52,43 @@ noncomputable def tatePrecisionIdeal (n : ℕ) : Ideal O :=
 
 /-- Residue classes of local integers given to precision n. -/
 abbrev TateResidue (n : ℕ) := O ⧸ tatePrecisionIdeal v n
+
+/-- The given digit modulus is exactly the corresponding power of the
+maximal ideal in the completed field's integer ring. -/
+theorem tatePrecisionIdeal_eq_maximalIdeal_pow (n : ℕ) :
+    tatePrecisionIdeal v n = (IsLocalRing.maximalIdeal O)^n := by
+  have hGen : Ideal.span ({tateUniformizer v} : Set O) = IsLocalRing.maximalIdeal O := by
+    ext a
+    rw [mem_span_iff_norm_le,mem_maximalIdeal_iff_norm]
+    have hc : ‖(tateUniformizer v : K)‖ = v.step ^ (-1 : ℤ) := by
+      simpa only [pow_one,Int.natCast_one] using norm_tateUniformizer_pow v 1
+    change ‖(a : K)‖ ≤ ‖(tateUniformizer v : K)‖ ↔ ‖(a : K)‖ < 1
+    rw [hc]
+    constructor
+    · intro h
+      have hp : v.step ^ (-1 : ℤ) < 1 := by
+        rw [zpow_neg_one]
+        exact inv_lt_one_of_one_lt₀ v.one_lt_step
+      exact h.trans_lt hp
+    · intro h
+      by_cases ha : (a : K) = 0
+      · rw [ha,norm_zero]
+        exact zpow_nonneg v.step_pos.le _
+      obtain ⟨j,hj⟩ := v.norm_eq_step ha
+      rw [hj,← zpow_zero v.step,zpow_lt_zpow_iff_right₀ v.one_lt_step] at h
+      rw [hj,zpow_le_zpow_iff_right₀ v.one_lt_step]
+      omega
+  rw [← hGen,Ideal.span_singleton_pow]
+  rfl
+
+/-- All of the residue rings used by the precision loop are finite. -/
+theorem finite_tateResidue (n : ℕ) : Finite (TateResidue v n) := by
+  change Finite (O ⧸ tatePrecisionIdeal v n)
+  rw [tatePrecisionIdeal_eq_maximalIdeal_pow]
+  let M := IsLocalRing.maximalIdeal O
+  let : Finite (O ⧸ M) := inferInstanceAs (Finite (res K))
+  have hM : M.FG := IsNoetherian.noetherian M
+  exact Ideal.finite_quotient_pow hM n
 
 /-- Reduce a local integer to the specified precision. -/
 noncomputable def tateReduce (n : ℕ) : O →+* TateResidue v n :=
@@ -116,16 +154,29 @@ theorem tatePrecisionScale_injective (n e : ℕ) :
   simpa only [tatePrecisionScale_tateReduce, tateScale_iff_congruent] using hab
 
 /-- Exact division on the image of the precision-raising scaling map.
-Values outside the image are immaterial to the algorithm. -/
-noncomputable def tatePrecisionDivide (n e : ℕ) : TateResidue v (n+e) → TateResidue v n :=
-  invFun (tatePrecisionScale v n e)
+Search the smaller finite ring for the unique quotient. The sum is zero
+outside the image, a case which does not occur on genuine input. -/
+noncomputable def tatePrecisionDivide (n e : ℕ) (z : TateResidue v (n+e)) : TateResidue v n := by
+  letI : Finite (TateResidue v n) := finite_tateResidue v n
+  letI : Fintype (TateResidue v n) := Fintype.ofFinite _
+  exact ∑ y ∈ Finset.univ.filter (fun y ↦ tatePrecisionScale v n e y = z), y
 
 @[simp]
 theorem tatePrecisionDivide_tateReduce (n e : ℕ) (a : O) :
     tatePrecisionDivide v n e (tateReduce v (n+e) ((tateUniformizer v)^e*a)) =
       tateReduce v n a := by
   rw [← tatePrecisionScale_tateReduce]
-  exact leftInverse_invFun (tatePrecisionScale_injective v n e) _
+  let : Finite (TateResidue v n) := finite_tateResidue v n
+  let : Fintype (TateResidue v n) := Fintype.ofFinite _
+  have h : Finset.univ.filter (fun y ↦
+      tatePrecisionScale v n e y = tatePrecisionScale v n e (tateReduce v n a)) =
+      {tateReduce v n a} := by
+    ext y
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    exact (tatePrecisionScale_injective v n e).eq_iff
+  change (∑ y ∈ Finset.univ.filter (fun y ↦
+      tatePrecisionScale v n e y = tatePrecisionScale v n e (tateReduce v n a)), y) = _
+  rw [h,Finset.sum_singleton]
 
 /-- The input is a primitive integral scalar representative of the actual
 Kummer point, with either one of its two coordinates a unit. -/
@@ -187,7 +238,11 @@ private theorem logDuplicationRatio_eq_of_kummerRep (W : WeierstrassCurve K)
     Real.log_mul ha' (radius_pos _ P.xRep_ne_zero).ne', Real.log_pow]
   ring
 
-private theorem tateDuplication_primitive_step (W : WeierstrassCurve K) [W.IsElliptic]
+/-- The duplication loss on a primitive Kummer vector is precisely the
+common uniformizer order of its two quartic outputs: their maximum norm
+is the norm of that uniformizer power. After division by that power the
+outputs are a primitive representative of the doubled point. -/
+theorem tateDuplication_primitive_step (W : WeierstrassCurve K) [W.IsElliptic]
     [W.IsIntegral O] (P : W.toAffine.Point) {X : Fin 2 → O} (hX : IsPrimitiveKummerRep v P X) :
     let e := (discreteDuplicationLoss v W P).toNat
     let U := W.integralModel O
@@ -267,25 +322,33 @@ private theorem tateResidueLoss_eq {n e d : ℕ} (Z : Fin 2 → O)
   · exact Finset.le_sup (f := id) (Finset.mem_filter.mpr
       ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hd), (ht e).mpr ⟨hn,le_rfl⟩⟩)
 
-/-- The finite-precision doubling loop. At each step evaluate the genuine
-quartics in the residue ring, detect the common power, and divide exactly.
-Dropping any surplus precision leaves at least `N*d+1` places for the
-remaining (N) steps. The fallback branch never occurs on genuine input. -/
-noncomputable def finiteTateResiduePartial (U : WeierstrassCurve O) (d : ℕ) :
-    (N : ℕ) → (Fin 2 → TateResidue v (N*d+1)) → ℚ
-  | 0, _ => 0
-  | N+1, X =>
+/-- The finite-precision doubling loop. The equation coefficients and
+the Kummer vector are given in the same residue ring. Evaluate the
+quartics, detect the common power, divide exactly, and lower the
+coefficient and vector precisions to the digits needed by the next
+step. The fallback branch never occurs on genuine input. -/
+noncomputable def finiteTateResiduePartial (d : ℕ) :
+    (N : ℕ) → WeierstrassCurve (TateResidue v (N*d+1)) →
+      (Fin 2 → TateResidue v (N*d+1)) → ℚ
+  | 0, _, _ => 0
+  | N+1, U, X =>
     let n := N*d+1
-    let Z := duplicationLift (U.map (tateReduce v ((N+1)*d+1))) X
+    let Z := duplicationLift U X
     let e := tateResidueLoss v Z d
     if h : e ≤ d then
       let hPrec : n+e ≤ (N+1)*d+1 := by
         dsimp [n]
         rw [Nat.succ_mul]
         omega
+      let hCoeff : n ≤ (N+1)*d+1 := (Nat.le_add_right n e).trans hPrec
       let Y := tatePrecisionDivide v n e ∘ tateLowerPrecision v hPrec ∘ Z
-      ((e : ℚ) + finiteTateResiduePartial U d N Y)/4
+      ((e : ℚ) + finiteTateResiduePartial d N (U.map (tateLowerPrecision v hCoeff)) Y)/4
     else 0
+
+private theorem map_tateLowerPrecision_tateReduce (U : WeierstrassCurve O)
+    {n m : ℕ} (h : n ≤ m) :
+    (U.map (tateReduce v m)).map (tateLowerPrecision v h) = U.map (tateReduce v n) := by
+  ext <;> simp
 
 private theorem tateCorrectionPartial_succ (W : WeierstrassCurve K) (P : W.toAffine.Point) (N : ℕ) :
     finiteTateCorrectionPartial v W P (N+1) =
@@ -307,7 +370,8 @@ residue characteristics two and three. -/
 theorem finiteTateResiduePartial_eq (W : WeierstrassCurve K) [W.IsElliptic] [W.IsIntegral O]
     {d : ℕ} (hd : completionOrder v W.Δ = d) (N : ℕ) (P : W.toAffine.Point)
     {X : Fin 2 → O} (hX : IsPrimitiveKummerRep v P X) :
-    finiteTateResiduePartial v (W.integralModel O) d N (tateReduce v (N*d+1) ∘ X) =
+    finiteTateResiduePartial v d N ((W.integralModel O).map (tateReduce v (N*d+1)))
+      (tateReduce v (N*d+1) ∘ X) =
       finiteTateCorrectionPartial v W P N := by
   induction N generalizing P X with
   | zero => simp [finiteTateResiduePartial, finiteTateCorrectionPartial]
@@ -326,7 +390,9 @@ theorem finiteTateResiduePartial_eq (W : WeierstrassCurve K) [W.IsElliptic] [W.I
     let step (Q : Fin 2 → TateResidue v m) (f : ℕ) : ℚ :=
       if h : f ≤ d then
         let hPrec : n+f ≤ m := by dsimp [n,m]; rw [Nat.succ_mul]; omega
-        ((f : ℚ) + finiteTateResiduePartial v U d N
+        let hCoeff : n ≤ m := (Nat.le_add_right n f).trans hPrec
+        let U' := (U.map (tateReduce v m)).map (tateLowerPrecision v hCoeff)
+        ((f : ℚ) + finiteTateResiduePartial v d N U'
           (tatePrecisionDivide v n f ∘ tateLowerPrecision v hPrec ∘ Q))/4
       else 0
     let Q := duplicationLift (U.map (tateReduce v m)) (tateReduce v m ∘ X)
@@ -345,7 +411,8 @@ theorem finiteTateResiduePartial_eq (W : WeierstrassCurve K) [W.IsElliptic] [W.I
       change Z i = (tateUniformizer v)^e * Y i at hh
       change tatePrecisionDivide v n e (tateReduce v (n+e) (Z i)) = tateReduce v n (Y i)
       rw [hh, tatePrecisionDivide_tateReduce]
-    rw [hYmod, ih ((2 : ℕ) • P) hY, tateCorrectionPartial_succ, ← he, Int.cast_natCast]
+    rw [map_tateLowerPrecision_tateReduce, hYmod, ih ((2 : ℕ) • P) hY,
+      tateCorrectionPartial_succ, ← he, Int.cast_natCast]
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic
 

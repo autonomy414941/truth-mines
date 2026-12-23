@@ -33,7 +33,7 @@ theorem log_max_one_norm_eq_poleOrder (v : FinPlace A) (x : v.place.Completion) 
     Real.log (max 1 ‖x‖) = completionPoleOrder v x * Real.log v.step := by
   by_cases hx : x = 0
   · subst x
-    simp [completionPoleOrder, completionOrder]
+    simp [completionPoleOrder, completionOrder_zero]
   by_cases hb : ‖x‖ ≤ 1
   · have hp : 0 < ‖x‖ := norm_pos_iff.mpr hx
     have hl : Real.log ‖x‖ ≤ 0 := Real.log_nonpos hp.le hb
