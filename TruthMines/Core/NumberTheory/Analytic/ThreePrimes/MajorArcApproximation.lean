@@ -28,13 +28,6 @@ open scoped FourierTransform ArithmeticFunction.Moebius
 
 namespace TruthMines.Core.NumberTheory.Analytic
 
-/-- Integers lie in the kernel of the additive character `e`. -/
-theorem fourierChar_add_intCast (x : ℝ) (k : ℤ) : (𝐞 (x + k) : ℂ) = 𝐞 x := by
-  have h : (𝐞 (k : ℝ) : ℂ) = 1 := by
-    rw [Real.fourierChar_apply, Complex.exp_eq_one_iff]
-    exact ⟨k, by push_cast; ring⟩
-  rw [AddChar.map_add_eq_mul, Circle.coe_mul, h, mul_one]
-
 /-- Ramanujan's sum as a sum over the reduced residues modulo `q`. -/
 theorem sum_coprime_fourierChar_eq_ramanujanSum {q : ℕ} (hq : 0 < q) (n : ℕ) :
     ∑ b ∈ range q with b.Coprime q, (𝐞 (b * n / q) : ℂ) = ramanujanSum q n := by

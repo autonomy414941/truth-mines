@@ -24,6 +24,13 @@ open scoped FourierTransform
 
 namespace TruthMines.Core.NumberTheory.Analytic
 
+/-- The additive character `e` has period `1`. -/
+theorem fourierChar_add_intCast (x : ℝ) (k : ℤ) : (𝐞 (x + k) : ℂ) = 𝐞 x := by
+  have h : (𝐞 (k : ℝ) : ℂ) = 1 := by
+    rw [Real.fourierChar_apply, Complex.exp_eq_one_iff]
+    exact ⟨k, by push_cast; ring⟩
+  rw [AddChar.map_add_eq_mul, Circle.coe_mul, h, mul_one]
+
 /-- The exponential sum over integers `T(β) = ∑_{n ≤ N} e(β n)`. -/
 noncomputable def linearExpSum (N : ℕ) (β : ℝ) : ℂ := ∑ n ∈ Ioc 0 N, (𝐞 (β * n) : ℂ)
 
@@ -192,13 +199,8 @@ theorem norm_integral_linearExpSum_cube_sub_le {N : ℕ} (hN : 0 < N) {δ : ℝ}
     dsimp only
     rw [norm_mul, Circle.norm_coe, mul_one, norm_pow]
   have hper : Function.Periodic g 1 := by
-    have h1 : ∀ (β : ℝ) (k : ℤ), (𝐞 ((β + 1) * k) : ℂ) = 𝐞 (β * k) := by
-      intro β k
-      rw [add_mul, one_mul, AddChar.map_add_eq_mul, Circle.coe_mul]
-      have h2 : (𝐞 (k : ℝ) : ℂ) = 1 := by
-        rw [Real.fourierChar_apply, Complex.exp_eq_one_iff]
-        exact ⟨k, by push_cast; ring⟩
-      rw [h2, mul_one]
+    have h1 : ∀ (β : ℝ) (k : ℤ), (𝐞 ((β + 1) * k) : ℂ) = 𝐞 (β * k) := fun β k ↦ by
+      rw [add_mul, one_mul, fourierChar_add_intCast]
     intro β
     simp only [hgdef, linearExpSum]
     have h3 := h1 β (-(N : ℤ))
