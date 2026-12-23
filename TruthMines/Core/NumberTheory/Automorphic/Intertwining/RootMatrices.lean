@@ -59,6 +59,21 @@ private theorem swap_inv (i j : Fin n) :
     (Equiv.swap i j : Equiv.Perm (Fin n))⁻¹ = Equiv.swap i j :=
   Equiv.symm_swap i j
 
+/-- The additive root parametrization in the actual topological matrix group. -/
+theorem transvection_continuous [TopologicalSpace F] [IsTopologicalRing F]
+    {a b : Fin n} (hab : a ≠ b) :
+    Continuous (fun x : F => GeneralLinearGroup.transvection a b hab x) := by
+  have h₁ : Continuous (fun x : F => Matrix.transvection a b x) := by
+    apply continuous_matrix
+    intro i₀ j₀
+    simp only [Matrix.transvection, Matrix.add_apply, Matrix.single_apply]
+    by_cases he : a = i₀ ∧ b = j₀
+    · simp only [he]
+      exact continuous_const.add continuous_id
+    · simp only [he, ite_false, add_zero]
+      exact continuous_const
+  exact Units.continuous_iff.mpr ⟨h₁, h₁.comp continuous_neg⟩
+
 theorem transvection_mem_integralSubgroup (O : Subring F) {i j : Fin n}
     (hij : i ≠ j) {x : F} (hx : x ∈ O) :
     GeneralLinearGroup.transvection i j hij x ∈ integralSubgroup n O := by

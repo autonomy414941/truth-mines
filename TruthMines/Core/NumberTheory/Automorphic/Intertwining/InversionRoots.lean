@@ -134,6 +134,42 @@ theorem exists_simple_descent (w : Equiv.Perm (Fin n)) (hw : w ≠ 1) :
       congrArg (fun u : Fin (n+1) ≃o Fin (n+1) => u (w x)) he
     simpa only [Equiv.symm_apply_apply, OrderIso.refl_apply, Equiv.Perm.one_apply] using hpoint.symm
 
+theorem weylInversion_one_isEmpty (n : ℕ) : IsEmpty (WeylInversion (1 : Equiv.Perm (Fin n))) :=
+  ⟨fun p => p.property.1.asymm p.property.2⟩
+
+/-- A left-to-right construction by genuine length-increasing adjacent reflections. -/
+inductive ReducedSimpleWord : Equiv.Perm (Fin n) → Type
+  | one : ReducedSimpleWord 1
+  | step (w : Equiv.Perm (Fin n)) {i j : Fin n} : IsSimpleRoot i j →
+      w.symm i < w.symm j → ReducedSimpleWord w → ReducedSimpleWord (Equiv.swap i j * w)
+
+theorem reducedSimpleWord_exists (w : Equiv.Perm (Fin n)) : Nonempty (ReducedSimpleWord w) := by
+  have H (m : ℕ) (u : Equiv.Perm (Fin n)) (hm : Fintype.card (WeylInversion u) ≤ m) :
+      Nonempty (ReducedSimpleWord u) := by
+    induction m using Nat.strong_induction_on generalizing u with
+    | h m ih =>
+      by_cases hu : u = 1
+      · subst u
+        exact ⟨ReducedSimpleWord.one⟩
+      · obtain ⟨i,j,hij,hd⟩ := exists_simple_descent u hu
+        let s₀ := Equiv.swap i j
+        let u₀ := s₀ * u
+        have hs₀ : s₀*s₀ = 1 := by
+          apply Equiv.ext
+          exact fun a => Equiv.swap_apply_self i j a
+        have hu₀ : s₀*u₀ = u := by rw [show u₀ = s₀*u by rfl,← mul_assoc,hs₀,one_mul]
+        have hinc : u₀.symm i < u₀.symm j := by
+          change u.symm (s₀ i) < u.symm (s₀ j)
+          simpa only [s₀,Equiv.swap_apply_left,Equiv.swap_apply_right] using hd
+        have hlen := simpleMul_inversionCard u₀ hij hinc
+        change Fintype.card (WeylInversion (s₀*u₀)) = _ at hlen
+        rw [hu₀] at hlen
+        have hlt : Fintype.card (WeylInversion u₀) < m := by omega
+        obtain ⟨p⟩ := ih _ hlt u₀ le_rfl
+        rw [← hu₀]
+        exact ⟨ReducedSimpleWord.step u₀ hij hinc p⟩
+  exact H _ w le_rfl
+
 end
 
 end TruthMines.Core.NumberTheory.Automorphic.Intertwining

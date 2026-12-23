@@ -31,7 +31,8 @@ local notation "Gv" => FinitePlaceGL n v
 local notation "Bv" => upperBorel (F := Fv) n
 local notation "Kv" => finitePlaceIntegralSubgroup n v
 
-private def swappedDiagonal (b : Bv) (s : Equiv.Perm (Fin n)) : Bv :=
+/-- The Weyl-permuted diagonal, regarded as a Borel element. -/
+def swappedDiagonal (b : Bv) (s : Equiv.Perm (Fin n)) : Bv :=
   diagonalInBorel (upperBorelDiagonal n b ∘ s)
 
 private theorem simpleIntertwiningKernel_covariant (h : IsSimpleRoot i j)
@@ -45,7 +46,8 @@ private theorem simpleIntertwiningKernel_covariant (h : IsSimpleRoot i j)
   rw [normalizedUnramifiedCharacter_eq_of_diagonal_eq v α c
     (swappedDiagonal v b (Equiv.swap i j)) (by simpa [swappedDiagonal] using hc)]
 
-private theorem simpleCell_inducingCharacter (h : IsSimpleRoot i j) (b : Bv) :
+/-- The Haar Jacobian converts the transported Borel character. -/
+theorem simpleCell_inducingCharacter (h : IsSimpleRoot i j) (b : Bv) :
     (normalizedUnramifiedCharacter v α (swappedDiagonal v b (Equiv.swap i j)) : ℂ) *
       (↑(((Place.fin v).moduleCharacter (simpleCellSlope b i j))⁻¹) : ℂ) =
         (normalizedUnramifiedCharacter v (weylTwist (Equiv.swap i j) α) b : ℂ) := by

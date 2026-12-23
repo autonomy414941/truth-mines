@@ -135,16 +135,7 @@ variable [TopologicalSpace F] [IsTopologicalRing F]
 
 private theorem continuous_inversionSimpleSection :
     Continuous (fun x : F => (N (Multiplicative.ofAdd x)).val) := by
-  have hV : Continuous (fun x : F => Matrix.transvection i j x) := by
-    apply continuous_matrix
-    intro a b
-    simp only [Matrix.transvection,Matrix.add_apply,Matrix.single_apply]
-    by_cases he : i = a ∧ j = b
-    · simp only [he]
-      exact continuous_const.add continuous_id
-    · simp only [he,ite_false,add_zero]
-      exact continuous_const
-  exact Units.continuous_iff.mpr ⟨hV,hV.comp continuous_neg⟩
+  exact transvection_continuous h.lt.ne
 
 private theorem continuous_simpleConjugation : Continuous (C : GeneralLinearGroup (Fin n) F → _) := by
   change Continuous (fun g : GeneralLinearGroup (Fin n) F =>
