@@ -177,7 +177,7 @@ private theorem mul_ballEscape_le (hH : IsWiring G H) (hconn : G.Connected)
   set A : Set (Set (Sym2 V)) := {ω | Escapes G ω Set.univ (graphBall G o n) o}
   set S := ∑ k ∈ Finset.range n, ballEscape G H o (2 * k) k p q
   have hS : 0 ≤ S := Finset.sum_nonneg fun k _ ↦ (ballEscape_mem_Icc hq₀).1
-  have hFE : F ⊆ E := edgesMeeting_mono (graphBall_mono o (Nat.le_mul_of_pos_left n two_pos))
+  have hFE : F ⊆ E := edgesMeeting_graphBall_mono o (Nat.le_mul_of_pos_left n two_pos)
   let T : ℕ → DecisionTree (Sym2 V) := fun k ↦ clusterTree G F {x | G.dist o x = k}
   let w := clusterWeight (H Λ) E p q (H Λ).edgeSet
   let r : ℕ → Sym2 V → ℝ := fun k e ↦ weightedMean E w fun s ↦ coordIndicator e ((T k).queries s)
@@ -260,7 +260,7 @@ private theorem ballEscape_lt_one (hq : 0 < q) (hp : (p : ℝ) ∈ Set.Ioo (0 : 
     (hn : 1 ≤ n) (hnm : n ≤ m) : ballEscape G H o m n p q < 1 := by
   classical
   have hE : edgesMeeting G (graphBall G o n) ⊆ edgesMeeting G (graphBall G o m) :=
-    edgesMeeting_mono (graphBall_mono o hnm)
+    edgesMeeting_graphBall_mono o hnm
   rw [ballEscape, volumeMeasure, measureReal_randomCluster hq (measurableSet_escapes _ _ o),
     div_lt_one (partitionFunction_pos hq), partitionFunction]
   have hw := clusterWeight_pos (G := H (graphBall G o m))

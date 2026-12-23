@@ -64,7 +64,8 @@ noncomputable def volumeMeasure (H : Finset V → SimpleGraph V) (Λ : Finset V)
     Measure (Set (Sym2 V)) :=
   randomCluster (H Λ) (edgesMeeting G Λ) p q (H Λ).edgeSet
 
-theorem edgesMeeting_mono (h : Λ ⊆ Λ') : edgesMeeting G Λ ⊆ edgesMeeting G Λ' := fun e he ↦ by
+private theorem edgesMeeting_subset_of_subset (h : Λ ⊆ Λ') :
+    edgesMeeting G Λ ⊆ edgesMeeting G Λ' := fun e he ↦ by
   obtain ⟨h₁, y, hy, hye⟩ := mem_edgesMeeting.1 he
   exact mem_edgesMeeting.2 ⟨h₁, y, h hy, hye⟩
 
@@ -85,6 +86,9 @@ theorem mem_graphBall_iff_dist (hconn : G.Connected) {y : V} :
 
 theorem graphBall_mono (x : V) : Monotone (graphBall G x) := fun m n h y hy ↦
   mem_graphBall.2 ((mem_graphBall.1 hy).trans_le (by exact_mod_cast h))
+
+theorem edgesMeeting_graphBall_mono (x : V) : Monotone fun n ↦ edgesMeeting G (graphBall G x n) :=
+  fun _ _ h ↦ edgesMeeting_subset_of_subset (graphBall_mono x h)
 
 private theorem graphBall_map (hconn : G.Connected) (φ : G ≃g G) (x : V) (n : ℕ) :
     graphBall G (φ x) n = (graphBall G x n).map φ.toEquiv.toEmbedding := by
@@ -109,7 +113,7 @@ theorem volumeMeasure_anti (hH : IsWiring G H) (hq : 1 ≤ q) (h : Λ ⊆ Λ') (
   have hE (Λ₁ Λ₂ : Finset V) : ↑(edgesMeeting G Λ₁) ⊆ (H Λ₂).edgeSet :=
     (edgesMeeting_subset Λ₁).trans (SimpleGraph.edgeSet_mono (hH.le Λ₂))
   rw [volumeMeasure, ← randomCluster_of_le (hH.anti h) (hE _ _) subset_rfl]
-  exact randomCluster_le_wired hq (edgesMeeting_mono h) (hE _ _)
+  exact randomCluster_le_wired hq (edgesMeeting_subset_of_subset h) (hE _ _)
     (SimpleGraph.edgeSet_mono (hH.anti h)) hAm hA
 
 omit [Countable V] in
