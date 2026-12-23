@@ -1,0 +1,148 @@
+module
+
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicBernsteinZelevinskyNaturality
+
+@[expose] public section
+
+noncomputable section
+
+set_option autoImplicit false
+
+namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker
+
+open NumberField Representation Set Filter Topology
+open TruthMines.Core.NumberTheory.Arith
+
+variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K) {n : ℕ}
+  {V : Type*} [AddCommGroup V] [Module ℂ V]
+
+local notation "Fv" => Place.Completion (Place.fin v)
+local notation "P" => mirabolicSubgroup (n + 2) Fv
+local notation "H" => mirabolicColumnOrbitStabilizer n Fv
+local notation "X" => Fin (n + 1) → Fv
+
+private theorem probe_orbit {τ : Representation ℂ H V} (hτ : IsSmooth τ) (x : V) :
+    IsLocallyConstant (fun h : H => τ h x) := by
+  apply (IsLocallyConstant.iff_isOpen_fiber_apply).2
+  intro h
+  have he : (fun k : H => τ k x) ⁻¹' {τ h x} =
+      (fun k : H => h⁻¹ * k) ⁻¹' (τ.stabilizer x : Set H) := by
+    ext k
+    change τ k x = τ h x ↔ τ (h⁻¹ * k) x = x
+    rw [map_mul, Module.End.mul_apply, τ.inv_apply_eq_iff]
+  rw [he]
+  exact (hτ x).preimage (continuous_const.mul continuous_id)
+
+private theorem probe_leftH_row (h : H) (q : P) :
+    mirabolicColumnOrbitRow (h.val * q) = mirabolicColumnOrbitRow q :=
+  (mirabolicColumnOrbitRow_eq_iff _ _).2 (by simpa only [mul_assoc, mul_inv_cancel, mul_one] using h.prop)
+
+private theorem probe_compact_clopen_row_nhds (r : X) {B : Set X} (hB : B ∈ 𝓝 r) :
+    ∃ C : Set X, IsCompact C ∧ IsClopen C ∧ r ∈ C ∧ C ⊆ B := by
+  let G := Multiplicative X
+  let t : G → X := fun b => r + b.toAdd
+  have ht : Continuous t := continuous_const.add continuous_id
+  have ht1 : t 1 = r := add_zero r
+  have hS : t ⁻¹' B ∈ 𝓝 (1 : G) :=
+    (ht.tendsto 1).eventually (ht1 ▸ hB)
+  obtain ⟨c, hc, hsmall⟩ := exists_mirabolicScaledColumnLattice_subset_nhds v hS
+  let L := mirabolicScaledColumnLattice v (n + 1) c
+  let C := t '' (L : Set G)
+  have hcompact : IsCompact C := (isCompact_mirabolicScaledColumnLattice v c).image ht
+  have hC : C = (fun y : X => Multiplicative.ofAdd (y - r)) ⁻¹' (L : Set G) := by
+    ext y
+    constructor
+    · rintro ⟨b, hb, rfl⟩
+      change Multiplicative.ofAdd (r + b.toAdd - r) ∈ L
+      rwa [add_comm r, add_sub_cancel_right, ofAdd_toAdd]
+    · intro hy
+      refine ⟨Multiplicative.ofAdd (y - r), hy, ?_⟩
+      change r + (y - r) = y
+      exact (add_comm r (y - r)).trans (sub_add_cancel y r)
+  have hCopen : IsOpen C := by
+    rw [hC]
+    have he : Continuous (fun y : X => Multiplicative.ofAdd (y - r)) :=
+      (continuous_id.sub continuous_const : Continuous (fun y : X => y - r))
+    exact (isOpen_mirabolicScaledColumnLattice v c hc).preimage he
+  refine ⟨C, hcompact, ⟨hcompact.isClosed, hCopen⟩, ⟨1, L.one_mem, ht1⟩, ?_⟩
+  rintro y ⟨b, hb, he⟩
+  exact he ▸ hsmall hb
+
+/-- A test section supported in any compact clopen subset of one row chart
+takes an arbitrary prescribed coefficient at any point above that set. -/
+theorem probe_compactInd_eval_section
+    {τ : Representation ℂ (mirabolicColumnOrbitStabilizer n (Place.fin v).Completion) V}
+    (hτ : IsSmooth τ) (j : Fin (n + 1)) (C : Set X)
+    (hC : IsCompact C) (hCcl : IsClopen C) (hChart : ∀ r ∈ C, r j ≠ 0)
+    (p0 : P) (h0 : mirabolicColumnOrbitRow p0 ∈ C) (w : V) :
+    ∃ f : (mirabolicOrbitCompactInduction v τ).toSubmodule,
+      f.val.val p0 = w ∧ ∀ p : P, mirabolicColumnOrbitRow p ∉ C → f.val.val p = 0 := by
+  classical
+  let R := mirabolicColumnOrbitRow ⁻¹' C
+  have hR : IsClopen R := hCcl.preimage continuous_mirabolicColumnOrbitRow
+  let sC (r : C) := mirabolicColumnOrbitSection j ⟨r.val, hChart r.val r.prop⟩
+  have hsC : Continuous sC :=
+    (continuous_mirabolicColumnOrbitSection j).comp (Continuous.subtype_mk continuous_subtype_val _)
+  let s (p : R) := sC ⟨mirabolicColumnOrbitRow p.val, p.prop⟩
+  have hs : Continuous s := hsC.comp
+    (Continuous.subtype_mk (continuous_mirabolicColumnOrbitRow.comp continuous_subtype_val) _)
+  have hrs (p : R) : mirabolicColumnOrbitRow (s p) = mirabolicColumnOrbitRow p.val :=
+    mirabolicColumnOrbitRow_section j _
+  let γ (p : R) : H :=
+    ⟨p.val * (s p)⁻¹, (mirabolicColumnOrbitRow_eq_iff p.val (s p)).1 (hrs p).symm⟩
+  have hγ : Continuous γ := Continuous.subtype_mk (continuous_subtype_val.mul hs.inv) _
+  let q0 : R := ⟨p0, h0⟩
+  let z := τ (γ q0)⁻¹ w
+  have hl : IsLocallyConstant (fun p : R => τ (γ p) z) :=
+    (probe_orbit v hτ z).comp_continuous hγ
+  let f (p : P) := if hp : p ∈ R then τ (γ ⟨p, hp⟩) z else 0
+  have hloc : IsLocallyConstant f := by
+    rw [IsLocallyConstant.iff_exists_open]
+    intro p
+    by_cases hp : p ∈ R
+    · obtain ⟨D, hD, hpD, heq⟩ :=
+        (IsLocallyConstant.iff_exists_open _).1 hl ⟨p, hp⟩
+      refine ⟨Subtype.val '' D, hR.2.isOpenMap_subtype_val _ hD,
+        ⟨⟨p,hp⟩, hpD, rfl⟩, ?_⟩
+      rintro q ⟨q, hq, rfl⟩
+      simpa only [f, dite_eq_left q.prop, dite_eq_left hp] using heq q hq
+    · refine ⟨Rᶜ, hR.1.isOpen_compl, hp, fun q hq => ?_⟩
+      have hq' : q ∉ R := hq
+      simp only [f, dite_eq_right hq', dite_eq_right hp]
+  have hcov (h : H) (p : P) : f (h.val * p) = τ h (f p) := by
+    have hr := probe_leftH_row v h p
+    have hm : h.val * p ∈ R ↔ p ∈ R := by
+      change mirabolicColumnOrbitRow (h.val * p) ∈ C ↔ mirabolicColumnOrbitRow p ∈ C
+      rw [hr]
+    by_cases hp : p ∈ R
+    · let hp' : h.val * p ∈ R := hm.2 hp
+      have hs' : s ⟨h.val * p, hp'⟩ = s ⟨p, hp⟩ :=
+        congrArg sC (Subtype.ext hr)
+      have he : γ ⟨h.val * p, hp'⟩ = h * γ ⟨p, hp⟩ := by
+        apply Subtype.ext
+        change h.val * p * (s ⟨h.val * p, hp'⟩)⁻¹ = h.val * (p * (s ⟨p, hp⟩)⁻¹)
+        rw [hs', mul_assoc]
+      change (if hq : h.val * p ∈ R then τ (γ ⟨h.val * p, hq⟩) z else 0) =
+        τ h (if hq : p ∈ R then τ (γ ⟨p, hq⟩) z else 0)
+      rw [dite_eq_left hp', dite_eq_left hp, he, map_mul]
+      rfl
+    · simp [f, hp, mt hm.mp hp]
+  have hsupport : HasCompactSupportModulo (H).subtype f := by
+    let D := Set.range sC
+    let : CompactSpace C := isCompact_iff_compactSpace.mp hC
+    refine ⟨D, isCompact_range hsC, fun p hp => ?_⟩
+    have hpR : p ∈ R := by
+      by_contra hn
+      exact hp (dite_eq_right hn)
+    let q : R := ⟨p, hpR⟩
+    refine ⟨γ q, s q, ⟨⟨mirabolicColumnOrbitRow p,hpR⟩, rfl⟩, ?_⟩
+    change p = (p * (s q)⁻¹) * s q
+    rw [mul_assoc, inv_mul_cancel, mul_one]
+  refine ⟨⟨⟨f, hcov⟩, hloc, hsupport⟩, ?_, fun p hp => dite_eq_right hp⟩
+  change (if hp : p0 ∈ R then τ (γ ⟨p0,hp⟩) z else 0) = w
+  rw [dite_eq_left (show p0 ∈ R from h0)]
+  change ((τ (γ q0)) * (τ (γ q0)⁻¹)) w = w
+  rw [← map_mul, mul_inv_cancel, map_one]
+  rfl
+
+end TruthMines.Core.NumberTheory.Automorphic.Whittaker
