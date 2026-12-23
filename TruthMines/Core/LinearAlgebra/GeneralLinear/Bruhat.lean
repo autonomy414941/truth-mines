@@ -4,6 +4,7 @@
 module
 
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Unitriangular
+public import Mathlib.RingTheory.Valuation.ValuationSubring
 
 /-!
 # Gaussian elimination and Bruhat decomposition
@@ -170,7 +171,7 @@ lemma right_mem_N (hj : ∀ c, c < j → A i c = 0) : right A i j ∈ Gn.N n F :
     simp [hj s (lt_of_le_of_ne hs h)]
   · simp
 
-lemma exists_best {α : Type} [LinearOrder α] (f : Fin m → Fin n → α)
+lemma exists_best {α : Type*} [LinearOrder α] (f : Fin m → Fin n → α)
     (h : ∃ i j, Bad A i j) :
     ∃ i j, Bad A i j ∧
       (∀ r, A r j ≠ 0 → f r j ≤ f i j) ∧ (∀ c, A i c ≠ 0 → f i c ≤ f i j) := by
@@ -180,7 +181,7 @@ lemma exists_best {α : Type} [LinearOrder α] (f : Fin m → Fin n → α)
   change Bad A i j at hij
   exact ⟨i, j, hij, fun r h => hb (r, j) (hij.col h), fun c h => hb (i, c) (hij.row h)⟩
 
-lemma pivotable_N {K : Subgroup (Gn n F)} {α : Type} [LinearOrder α]
+lemma pivotable_N {K : Subgroup (Gn n F)} {α : Type*} [LinearOrder α]
     (f : Mat m n F → Fin m → Fin n → α)
     (hf : ∀ A i j, A i j ≠ 0 → (∀ c, A i c ≠ 0 → f A i c ≤ f A i j) → right A i j ∈ K) :
     Pivotable (Gn.N m F) K := by
@@ -199,6 +200,69 @@ lemma pivotable_bruhat : Pivotable (Gn.N m F) (Gn.N n F) :=
   pivotable_N (fun _ _ j => OrderDual.toDual j) fun _ _ _ _ h =>
     right_mem_N fun c hc => by_contra fun hn => hc.not_ge (h c hn)
 
+lemma left_mem_range_map {R : Type*} [CommRing R] (f : R →+* F)
+    (hf : Function.Injective f) {A : Mat m n F} {i : Fin m} {j : Fin n}
+    (h : ∀ r, r ≠ i → A r j / A i j ∈ Set.range f) :
+    left A i j ∈ (Gn.map f).range := by
+  rw [Gn.mem_range_map f hf, val_left, val_left_inv]
+  have h1 : ∀ a b, (1 : Mat m m F) a b ∈ Set.range f := by
+    intro a b
+    rw [Matrix.one_apply]
+    split
+    · exact ⟨1, map_one f⟩
+    · exact ⟨0, map_zero f⟩
+  have hop : ∀ a b, op i (fun r => A r j / A i j) a b ∈ Set.range f := by
+    intro a b
+    rw [op_apply]
+    split
+    · rename_i hab
+      exact h a hab.2
+    · exact ⟨0, map_zero f⟩
+  refine ⟨fun a b => ?_, fun a b => ?_⟩
+  · rcases h1 a b with ⟨x, hx⟩
+    rcases hop a b with ⟨y, hy⟩
+    exact ⟨x - y, by rw [map_sub, hx, hy]; rfl⟩
+  · rcases h1 a b with ⟨x, hx⟩
+    rcases hop a b with ⟨y, hy⟩
+    exact ⟨x + y, by rw [map_add, hx, hy]; rfl⟩
+
+lemma right_mem_range_map {R : Type*} [CommRing R] (f : R →+* F)
+    (hf : Function.Injective f) {A : Mat m n F} {i : Fin m} {j : Fin n}
+    (h : ∀ c, c ≠ j → A i c / A i j ∈ Set.range f) :
+    right A i j ∈ (Gn.map f).range :=
+  Gn.tinv_mem_range_map f ((Gn.map f).range.inv_mem
+    (left_mem_range_map f hf (A := Aᵀ) (i := j) (j := i) h))
+
+lemma div_mem_of_valuation_le (O : ValuationSubring F) {x y : F} (hy : y ≠ 0)
+    (h : O.valuation x ≤ O.valuation y) : x / y ∈ O := by
+  rw [← O.valuation_le_one_iff, map_div₀,
+    div_le_one₀ (pos_iff_ne_zero.mpr ((map_ne_zero O.valuation).2 hy))]
+  exact h
+
+lemma left_mem_valuation (O : ValuationSubring F) {A : Mat m n F} {i : Fin m} {j : Fin n}
+    (h0 : A i j ≠ 0)
+    (h : ∀ r, A r j ≠ 0 → O.valuation (A r j) ≤ O.valuation (A i j)) :
+    left A i j ∈ (Gn.map O.subtype).range :=
+  left_mem_range_map O.subtype Subtype.val_injective fun r _ => by
+    by_cases hr : A r j = 0
+    · exact ⟨0, by simp [hr]⟩
+    · exact ⟨⟨A r j / A i j, div_mem_of_valuation_le O h0 (h r hr)⟩, rfl⟩
+
+lemma right_mem_valuation (O : ValuationSubring F) {A : Mat m n F} {i : Fin m} {j : Fin n}
+    (h0 : A i j ≠ 0)
+    (h : ∀ c, A i c ≠ 0 → O.valuation (A i c) ≤ O.valuation (A i j)) :
+    right A i j ∈ (Gn.map O.subtype).range :=
+  right_mem_range_map O.subtype Subtype.val_injective fun c _ => by
+    by_cases hc : A i c = 0
+    · exact ⟨0, by simp [hc]⟩
+    · exact ⟨⟨A i c / A i j, div_mem_of_valuation_le O h0 (h c hc)⟩, rfl⟩
+
+lemma pivotable_valuation (O : ValuationSubring F) :
+    Pivotable (m := m) (n := n) (Gn.map O.subtype).range (Gn.map O.subtype).range := by
+  intro A bad
+  obtain ⟨i, j, hij, hL, hR⟩ := exists_best (fun i j => O.valuation (A i j)) bad
+  exact ⟨i, j, hij, left_mem_valuation O hij.ne hL, right_mem_valuation O hij.ne hR⟩
+
 end TruthMines.Core.LinearAlgebra.GeneralLinear.Elimination
 
 namespace TruthMines.Core.LinearAlgebra.GeneralLinear.Gn
@@ -209,7 +273,7 @@ theorem bruhat (g : Gn n F) :
     ∃ x ∈ N n F, ∃ y ∈ N n F, ∃ a w, g = x * diag a * perm F w * y :=
   Elimination.pivotable_bruhat.decomp g
 
-lemma perm_weight_eq {ι α : Type} [Finite ι] [PartialOrder α] (w : Equiv.Perm ι)
+lemma perm_weight_eq {ι α : Type*} [Finite ι] [PartialOrder α] (w : Equiv.Perm ι)
     (f : ι → α) (h : ∀ i, f (w i) ≤ f i) (i : ι) : f (w i) = f i := by
   apply (h i).antisymm
   have e := w.perm_symm_on_of_perm_on_finite (p := fun j => f j ≤ f (w i))
@@ -242,7 +306,7 @@ theorem bruhat_unique {x y : Gn n F} (hx : x ∈ N n F) (hy : y ∈ N n F)
 
 /-- Uniqueness of the parabolic Bruhat permutation up to block-permutations.
 Read a determinant term through both sides. -/
-theorem perm_double_unique {ι κ : Type} [PartialOrder ι] [PartialOrder κ]
+theorem perm_double_unique {ι κ : Type*} [PartialOrder ι] [PartialOrder κ]
     (r : Fin n → ι) (s : Fin n → κ) {x y : Gn n F}
     (hx : ∀ i j, x i j ≠ 0 → r i ≤ r j) (hy : ∀ i j, y i j ≠ 0 → s i ≤ s j)
     {w v : Equiv.Perm (Fin n)} (h : x * perm F w = perm F v * y) :
