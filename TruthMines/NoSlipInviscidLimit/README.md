@@ -1,7 +1,8 @@
 # The no-slip inviscid limit in two dimensions
 
 **Status: open. Nothing in this package proves or refutes the problem.** The package contains a
-formal statement of the problem and a proved reformulation of it.
+formal statement of the problem, a proved reformulation of it, and a criterion for convergence in
+terms of the time derivative of the velocity near the wall.
 
 ## The problem
 
@@ -37,6 +38,31 @@ It involves only products of two velocity components, with no derivative of `u^�
 
 The constants depend only on `Ω`, `T` and the Euler flow, not on `ν`, `h` or the solution.
 
+## A time-derivative criterion
+
+`Unsteady` adds two hypotheses on the solutions and derives convergence from them.
+
+* `IsClassicalNoSlipFlow`: for `0 < t < T` the solution is smooth up to the boundary and satisfies the
+  momentum equation pointwise. This is classical in two dimensions, but it is assumed here, not proved.
+* The speed is bounded by a constant `M`, uniformly in `ν`, in the layers of thickness `K ν`.
+
+Let `unsteadiness Ω T h u` be the integral of `|∂ₜ u|` over `0 < t < T` and the wall layer of
+thickness about `h`.
+
+* `convergesToEuler_of_unsteadiness`: if `unsteadiness Ω T (K ν) (u ν) → 0` as `ν → 0` for every `K`,
+  then `u ν` converges to the Euler flow.
+* `IsEulerFlow.exists_unsteadiness_criterion`: the quantitative form, with one `K` and one threshold
+  for each tolerance `ε`.
+* `exists_unsteadiness_of_not_convergesToEuler`: if convergence fails, then for some `K` the
+  unsteadiness of the layer of thickness `K ν` stays above a positive constant along a sequence
+  `ν → 0`.
+
+The integral does not change under the scaling `x ↦ ν x`, `t ↦ ν t`. A wall layer that is steady in
+the frame of the wall, or changes slowly on its own time scale, therefore cannot cause a failure of the
+limit. The proof tests the momentum equation at a fixed time with a truncated stream function
+(`Truncation`), absorbs the errors by hole filling over many scales (`exists_hole_filling`), and bounds
+the wall flux by the vorticity in the layer (`abs_wallFlux_le`).
+
 ## Relation to the literature
 
 The argument is the relative energy method of Kato (1984), applied with a test field cut off at an
@@ -48,4 +74,5 @@ wall.
 ## Files
 
 `Basic` (definitions and statement), `Calculus`, `Domain`, `Cutoff`, `Layer`, `LayerBounds`,
-`Euler`, `Integrability`, `Gronwall`, `FluxBalance`, `Estimates`, `TwoSided`, `Equivalence`.
+`Euler`, `Integrability`, `Gronwall`, `FluxBalance`, `Estimates`, `TwoSided`, `Equivalence`. For the
+time-derivative criterion: `Vorticity`, `Truncation`, `TraceGradient`, `HoleFilling`, `Unsteady`.

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.NoSlipInviscidLimit.Calculus
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 public import Mathlib.Topology.Order.IntermediateValue
@@ -235,9 +236,11 @@ theorem exists_strip_volume : ∃ C h₀ : ℝ, 0 ≤ C ∧ 0 < h₀ ∧
     _ ≤ B / (m ^ 2 / (2 * h)) := by gcongr
     _ = 2 * B / m ^ 2 * h := by field_simp
 
-/-- Near the boundary, the distance to the zero set of `ρ` is at most a multiple of `-ρ`. -/
-theorem exists_near_zero : ∃ C δ : ℝ, 0 < C ∧ 0 < δ ∧ ∀ x ∈ Ω.carrier, -(Ω.ρ x) ≤ δ →
-    ∃ z, Ω.ρ z = 0 ∧ ‖x - z‖ ≤ C * (-(Ω.ρ x)) := by
+/-- Near the boundary, a segment of length at most a multiple of `-ρ` leads from a point of the
+domain to the zero set of `ρ`, and along it `ρ` stays between its initial value and zero. -/
+theorem exists_path_to_zero : ∃ C δ : ℝ, 0 < C ∧ 0 < δ ∧ ∀ x ∈ Ω.carrier, -(Ω.ρ x) ≤ δ →
+    ∃ (v : Plane) (s : ℝ), ‖v‖ ≤ 1 ∧ 0 ≤ s ∧ s ≤ C * (-(Ω.ρ x)) ∧ Ω.ρ (x + s • v) = 0 ∧
+      ∀ r ∈ Icc 0 s, Ω.ρ x ≤ Ω.ρ (x + r • v) ∧ Ω.ρ (x + r • v) ≤ 0 := by
   obtain ⟨m, hm, hnd⟩ := Ω.exists_nondegenerate
   obtain ⟨R, hR, hball⟩ := Ω.exists_radius
   have hρD : ContDiff ℝ ∞ (fderiv ℝ Ω.ρ) := Ω.smooth.fderiv_right (by simp)
@@ -326,10 +329,26 @@ theorem exists_near_zero : ∃ C δ : ℝ, 0 < C ∧ 0 < δ ∧ ∀ x ∈ Ω.car
     linarith
   obtain ⟨s, hs, hz⟩ := intermediate_value_Icc hs₀ hcont.continuousOn
     (show (0 : ℝ) ∈ Icc _ _ from ⟨by simpa using hρx.le, hend⟩)
+  have hmono : MonotoneOn (fun s : ℝ => Ω.ρ (x + s • v)) (Icc 0 s₀) :=
+    monotoneOn_of_deriv_nonneg (convex_Icc 0 s₀) hcont.continuousOn
+      (fun r _ => (hg r).differentiableAt.differentiableWithinAt) fun r hr => by
+        rw [(hg r).deriv]
+        exact (by positivity : 0 ≤ m / 4).trans (hder r (interior_subset hr))
+  refine ⟨v, s, hv1, hs.1, hs.2, hz, fun r hr => ⟨?_, ?_⟩⟩
+  · have h1 := hmono (left_mem_Icc.mpr hs₀) ⟨hr.1, hr.2.trans hs.2⟩ hr.1
+    simpa using h1
+  · have h1 := hmono ⟨hr.1, hr.2.trans hs.2⟩ hs hr.2
+    exact h1.trans hz.le
+
+/-- Near the boundary, the distance to the zero set of `ρ` is at most a multiple of `-ρ`. -/
+theorem exists_near_zero : ∃ C δ : ℝ, 0 < C ∧ 0 < δ ∧ ∀ x ∈ Ω.carrier, -(Ω.ρ x) ≤ δ →
+    ∃ z, Ω.ρ z = 0 ∧ ‖x - z‖ ≤ C * (-(Ω.ρ x)) := by
+  obtain ⟨C, δ, hC, hδ, h⟩ := Ω.exists_path_to_zero
+  refine ⟨C, δ, hC, hδ, fun x hx hxδ => ?_⟩
+  obtain ⟨v, s, hv, hs, hsC, hz, -⟩ := h x hx hxδ
   refine ⟨x + s • v, hz, ?_⟩
-  rw [sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hs.1]
-  calc s * ‖v‖ ≤ s := mul_le_of_le_one_right hs.1 hv1
-    _ ≤ 4 / m * (-(Ω.ρ x)) := hs.2
+  rw [sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hs]
+  exact (mul_le_of_le_one_right hs hv).trans hsC
 
 end SmoothDomain
 
