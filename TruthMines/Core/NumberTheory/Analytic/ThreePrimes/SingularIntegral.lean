@@ -8,8 +8,10 @@ import Mathlib.Algebra.BigOperators.Intervals
 
 Let `T(β) = ∑_{n ≤ N} e(β n)`. The integral of `T(β)³ e(-β N)` over a full period counts the ordered
 triples of positive integers with sum `N`, of which there are `(N - 1)(N - 2) / 2`. Since
-`|T(β)| ≤ 1 / (2 |β|)` for `|β| ≤ 1 / 2`, the range `|β| ≤ δ` already gives `N² / 2` up to
-`1 / (8 δ²) + 3 N / 2` (`norm_integral_linearExpSum_cube_sub_le`).
+`|T(β)| ≤ 1 / (2 |β|)` for `|β| ≤ 1 / 2`, the range `|β| ≤ δ` with `0 < δ ≤ 1 / 2` already gives
+`N² / 2` up to `1 / (8 δ²) + 3 N / 2` (`norm_integral_linearExpSum_cube_sub_le`). The comparison of
+the two ranges is proved for every power `T(β)ᵏ` with `k ≥ 2`
+(`norm_integral_linearExpSum_pow_sub_le`), and the binary problem uses it too.
 
 ## References
 
@@ -150,21 +152,21 @@ private theorem sum_piAntidiag_pos {N : ℕ} (hN : 0 < N) :
   rw [add_sub_cancel_right, h7]
   ring
 
-private theorem linearExpSum_eq (N : ℕ) (β : ℝ) : linearExpSum N β =
+theorem linearExpSum_eq_sum_ite (N : ℕ) (β : ℝ) : linearExpSum N β =
     ∑ m ∈ Ioc 0 N, (if m = 0 then (0 : ℂ) else 1) * (𝐞 (β * m) : ℂ) := by
   refine sum_congr rfl fun m hm ↦ ?_
   rw [mem_Ioc] at hm
   rw [ite_eq_right (by omega), one_mul]
 
-private theorem integral_cube_tail_le (N : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 2)
-    {g : ℝ → ℂ} (hg : ∀ β, ‖g β‖ ≤ ‖linearExpSum N β‖ ^ 3) {s : ℝ} (hs : |s| = 1) :
-    ‖∫ β in δ..1 / 2, g (s * β)‖ ≤ 1 / (16 * δ ^ 2) := by
+private theorem integral_pow_tail_le (N k : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1 / 2)
+    {g : ℝ → ℂ} (hg : ∀ β, ‖g β‖ ≤ ‖linearExpSum N β‖ ^ (k + 2)) {s : ℝ} (hs : |s| = 1) :
+    ‖∫ β in δ..1 / 2, g (s * β)‖ ≤ 1 / (2 ^ (k + 2) * (k + 1) * δ ^ (k + 1)) := by
   have h0 : (0 : ℝ) ∉ Set.uIcc δ (1 / 2) := by
     rw [Set.uIcc_of_le hδ', Set.mem_Icc]
     intro h
     linarith [h.1]
-  have hint : IntervalIntegrable (fun β : ℝ ↦ 1 / 8 * β ^ (-3 : ℤ)) volume δ (1 / 2) :=
-    (intervalIntegral.intervalIntegrable_zpow (.inr h0)).const_mul _
+  have hint : IntervalIntegrable (fun β : ℝ ↦ (1 / 2) ^ (k + 2) * β ^ (-(k + 2 : ℕ) : ℤ))
+      volume δ (1 / 2) := (intervalIntegral.intervalIntegrable_zpow (.inr h0)).const_mul _
   refine (intervalIntegral.norm_integral_le_of_norm_le hδ'
     (Filter.Eventually.of_forall fun β hβ ↦ ?_) hint).trans ?_
   · rw [Set.mem_Ioc] at hβ
@@ -174,28 +176,40 @@ private theorem integral_cube_tail_le (N : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδ' 
       rw [← abs_pos, h1]
       exact hβ0
     refine (hg _).trans ((pow_le_pow_left₀ (norm_nonneg _)
-      (norm_linearExpSum_le_inv N h2 (by rw [h1]; exact hβ.2)) 3).trans (le_of_eq ?_))
-    rw [h1, zpow_neg]
-    norm_cast
+      (norm_linearExpSum_le_inv N h2 (by rw [h1]; exact hβ.2)) (k + 2)).trans (le_of_eq ?_))
+    rw [h1, zpow_neg, zpow_natCast, ← inv_pow, ← mul_pow]
+    congr 1
     field_simp
-    norm_num
-  · rw [intervalIntegral.integral_const_mul, integral_zpow (.inr ⟨by norm_num, h0⟩)]
-    norm_num
-    have : 0 < (δ ^ 2)⁻¹ := by positivity
-    linarith
+  · rw [intervalIntegral.integral_const_mul, integral_zpow (.inr ⟨by omega, h0⟩)]
+    have h1 : (-(k + 2 : ℕ) : ℤ) + 1 = -(k + 1 : ℕ) := by
+      push_cast
+      ring
+    have h2 : ((-(k + 2 : ℕ) : ℤ) : ℝ) + 1 = -(k + 1) := by
+      push_cast
+      ring
+    rw [h1, h2, zpow_neg, zpow_neg, zpow_natCast, zpow_natCast, div_neg, ← neg_div, neg_sub]
+    have h3 : 0 < (((1 : ℝ) / 2) ^ (k + 1))⁻¹ := by positivity
+    calc (1 / 2 : ℝ) ^ (k + 2) * (((δ ^ (k + 1))⁻¹ - ((1 / 2) ^ (k + 1))⁻¹) / (k + 1))
+        ≤ (1 / 2 : ℝ) ^ (k + 2) * ((δ ^ (k + 1))⁻¹ / (k + 1)) := by
+          gcongr
+          linarith
+      _ = _ := by
+          rw [one_div_pow]
+          field_simp
 
-/-- **The singular integral.** The range `|β| ≤ δ` of the integral of `T(β)³ e(-β N)` gives the main
-term `N² / 2`. -/
-theorem norm_integral_linearExpSum_cube_sub_le {N : ℕ} (hN : 0 < N) {δ : ℝ} (hδ : 0 < δ)
+/-- For `0 < δ ≤ 1 / 2` and an exponent `k + 2 ≥ 2`, the integral of `T(β)^(k + 2) e(-β n)` over a
+full period differs from the one over `|β| ≤ δ` by at most `1 / (2^(k + 1) (k + 1) δ^(k + 1))`. -/
+theorem norm_integral_linearExpSum_pow_sub_le (N n k : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ ≤ 1 / 2) :
-    ‖(∫ β in (-δ)..δ, linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ)) - (N : ℂ) ^ 2 / 2‖ ≤
-      1 / (8 * δ ^ 2) + 3 * N / 2 := by
-  set g : ℝ → ℂ := fun β ↦ linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ) with hgdef
+    ‖(∫ β in (-δ)..δ, linearExpSum N β ^ (k + 2) * (𝐞 (-(β * n)) : ℂ)) -
+        ∫ β in (0 : ℝ)..1, linearExpSum N β ^ (k + 2) * (𝐞 (-(β * n)) : ℂ)‖ ≤
+      1 / (2 ^ (k + 1) * (k + 1) * δ ^ (k + 1)) := by
+  set g : ℝ → ℂ := fun β ↦ linearExpSum N β ^ (k + 2) * (𝐞 (-(β * n)) : ℂ) with hgdef
   have hgc : Continuous g := by
     have := continuous_linearExpSum N
     fun_prop
   have hgi (a b : ℝ) : IntervalIntegrable g volume a b := hgc.intervalIntegrable a b
-  have hgn : ∀ β, ‖g β‖ ≤ ‖linearExpSum N β‖ ^ 3 := fun β ↦ by
+  have hgn : ∀ β, ‖g β‖ ≤ ‖linearExpSum N β‖ ^ (k + 2) := fun β ↦ by
     rw [hgdef]
     dsimp only
     rw [norm_mul, Circle.norm_coe, mul_one, norm_pow]
@@ -204,20 +218,18 @@ theorem norm_integral_linearExpSum_cube_sub_le {N : ℕ} (hN : 0 < N) {δ : ℝ}
       rw [add_mul, one_mul, fourierChar_add_intCast]
     intro β
     simp only [hgdef, linearExpSum]
-    have h3 := h1 β (-(N : ℤ))
+    have h3 := h1 β (-(n : ℤ))
     push_cast at h3
     rw [← mul_neg, ← mul_neg, h3]
     congr 2
     refine sum_congr rfl fun m _ ↦ ?_
     exact_mod_cast h1 β m
-  have hfull : ∫ β in (-(1 / 2) : ℝ)..1 / 2, g β = ((N : ℂ) - 1) * (N - 2) / 2 := by
+  have hfull : ∫ β in (0 : ℝ)..1, g β = ∫ β in (-(1 / 2) : ℝ)..1 / 2, g β := by
     have h1 := hper.intervalIntegral_add_eq (-(1 / 2)) 0
     rw [show (-(1 / 2) : ℝ) + 1 = 1 / 2 by norm_num, zero_add] at h1
-    rw [h1, ← sum_piAntidiag_pos hN,
-      ← integral_sum_mul_fourierChar_pow (c := fun m ↦ if m = 0 then 0 else 1) (by simp) 3 le_rfl]
-    simp only [hgdef, linearExpSum_eq]
-  have hsplit : ∫ β in (-δ)..δ, g β = (∫ β in (-(1 / 2) : ℝ)..1 / 2, g β) -
-      (∫ β in δ..1 / 2, g (-1 * β)) - ∫ β in δ..1 / 2, g (1 * β) := by
+    exact h1.symm
+  have hsplit : (∫ β in (-δ)..δ, g β) - ∫ β in (-(1 / 2) : ℝ)..1 / 2, g β =
+      -((∫ β in δ..1 / 2, g (-1 * β)) + ∫ β in δ..1 / 2, g (1 * β)) := by
     have h1 : ∫ β in δ..1 / 2, g (-1 * β) = ∫ β in (-(1 / 2) : ℝ)..(-δ), g β := by
       simp only [neg_one_mul]
       exact intervalIntegral.integral_comp_neg g
@@ -226,8 +238,26 @@ theorem norm_integral_linearExpSum_cube_sub_le {N : ℕ} (hN : 0 < N) {δ : ℝ}
     simp only [one_mul]
     rw [h1, ← h3, ← h2]
     ring
-  have h1 := integral_cube_tail_le N hδ hδ' hgn (s := -1) (by simp)
-  have h2 := integral_cube_tail_le N hδ hδ' hgn (s := 1) (by simp)
+  rw [hfull, hsplit, norm_neg]
+  refine (norm_add_le _ _).trans ((add_le_add
+    (integral_pow_tail_le N k hδ hδ' hgn (s := -1) (by simp))
+    (integral_pow_tail_le N k hδ hδ' hgn (s := 1) (by simp))).trans (le_of_eq ?_))
+  field_simp
+  ring
+
+/-- **The singular integral.** The range `|β| ≤ δ` of the integral of `T(β)³ e(-β N)` gives the main
+term `N² / 2`. -/
+theorem norm_integral_linearExpSum_cube_sub_le {N : ℕ} (hN : 0 < N) {δ : ℝ} (hδ : 0 < δ)
+    (hδ' : δ ≤ 1 / 2) :
+    ‖(∫ β in (-δ)..δ, linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ)) - (N : ℂ) ^ 2 / 2‖ ≤
+      1 / (8 * δ ^ 2) + 3 * N / 2 := by
+  have hfull : ∫ β in (0 : ℝ)..1, linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ) =
+      ((N : ℂ) - 1) * (N - 2) / 2 := by
+    rw [← sum_piAntidiag_pos hN,
+      ← integral_sum_mul_fourierChar_pow (c := fun m ↦ if m = 0 then 0 else 1) (by simp) 3 le_rfl]
+    simp only [linearExpSum_eq_sum_ite]
+  have h1 := norm_integral_linearExpSum_pow_sub_le N N 1 hδ hδ'
+  norm_num only [hfull] at h1
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have h3 : ‖((N : ℂ) - 1) * (N - 2) / 2 - (N : ℂ) ^ 2 / 2‖ ≤ 3 * N / 2 := by
     have h4 : ((N : ℂ) - 1) * (N - 2) / 2 - (N : ℂ) ^ 2 / 2 = ((1 - 3 * N / 2 : ℝ) : ℂ) := by
@@ -235,15 +265,6 @@ theorem norm_integral_linearExpSum_cube_sub_le {N : ℕ} (hN : 0 < N) {δ : ℝ}
       ring
     rw [h4, Complex.norm_real, Real.norm_eq_abs, abs_le]
     constructor <;> linarith
-  rw [hsplit, hfull]
-  calc _ = ‖(((N : ℂ) - 1) * (N - 2) / 2 - (N : ℂ) ^ 2 / 2) -
-        (∫ β in δ..1 / 2, g (-1 * β)) - ∫ β in δ..1 / 2, g (1 * β)‖ := by
-        congr 1
-        ring
-    _ ≤ 3 * N / 2 + 1 / (16 * δ ^ 2) + 1 / (16 * δ ^ 2) :=
-        (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add h3 h1)) h2)
-    _ = _ := by
-        field_simp
-        ring
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h1 h3)
 
 end TruthMines.Core.NumberTheory.Analytic
