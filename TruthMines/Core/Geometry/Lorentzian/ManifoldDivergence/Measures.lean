@@ -1541,25 +1541,6 @@ theorem boundaryMeasure_compl_boundary [CompactSpace M] [T2Space M]
   rw [lintegral_congr_ae ((ae_restrict_iff' (isOpen_boundaryDom _).measurableSet).mpr
     (Filter.Eventually.of_forall h0)), lintegral_zero]
 
-private lemma measurable_indicator_of_continuousOn_closed {s : Set M} (hs : IsClosed s)
-    {f : M → ℝ} (hf : ContinuousOn f s) :
-    Measurable (s.indicator f) := by
-  classical
-  intro t ht
-  have heq : s.indicator f ⁻¹' t =
-      (Subtype.val : s → M) '' ((f ∘ Subtype.val) ⁻¹' t) ∪ (if (0 : ℝ) ∈ t then sᶜ else ∅) := by
-    ext x
-    by_cases hx : x ∈ s
-    · simp [hx]
-    · by_cases h0 : (0 : ℝ) ∈ t <;> simp [hx, h0]
-  rw [heq]
-  have h1 : MeasurableSet ((Subtype.val : s → M) '' ((f ∘ Subtype.val) ⁻¹' t)) :=
-    (MeasurableEmbedding.subtype_coe hs.measurableSet).measurableSet_image.mpr
-      ((continuousOn_iff_continuous_domRestrict.mp hf).measurable ht)
-  have h2 : MeasurableSet (if (0 : ℝ) ∈ t then sᶜ else ∅) := by
-    split_ifs <;> [exact hs.measurableSet.compl; exact MeasurableSet.empty]
-  exact h1.union h2
-
 /-- Expresses the boundary integral of a function continuous on the boundary as a finite sum
 of chart boundary integrals via a subordinate smooth partition of unity. -/
 theorem boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary
@@ -1579,7 +1560,12 @@ theorem boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary
   have hs_closed : IsClosed ((𝓡∂ (m + 1)).boundary M) :=
     (𝓡∂ (m + 1)).isClosed_boundary (by simp : (∞ : ℕ∞ω) ≠ 0)
   let f₀ : M → ℝ := ((𝓡∂ (m + 1)).boundary M).indicator f
-  have hf₀_meas : Measurable f₀ := measurable_indicator_of_continuousOn_closed hs_closed hf_cont
+  have hf₀_meas : Measurable f₀ := by
+    classical
+    have hpw := hf_cont.measurable_piecewise (continuousOn_const (c := (0 : ℝ))) hs_closed.measurableSet
+    have heq : f₀ = ((𝓡∂ (m + 1)).boundary M).piecewise f (fun _ => (0 : ℝ)) := by
+      ext x; by_cases hx : x ∈ (𝓡∂ (m + 1)).boundary M <;> simp [f₀, hx]
+    rwa [heq]
   have hf₀_ae : f =ᵐ[boundaryMeasure g] f₀ := by
     rw [Filter.EventuallyEq, ae_iff]
     refine measure_mono_null (fun x hx => ?_) (boundaryMeasure_compl_boundary g)

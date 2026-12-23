@@ -14,7 +14,8 @@ parallel metric proxies or re-implemented partitions of unity:
 * `TruthMines.Core.Geometry.Lorentzian.Basic` (`PseudoRiemannianMetric`,
   `LorentzianMetric`), `ChartIndex` (`ChartMetricGram.gram`,
   `ChartMetricGram.gram_unit`), `LeviCivitaChart` (`Compatible`, `koszul`),
-  `ChartFrame` (`constVector_bracket`), `TruthMines.Core.Analysis.CompactTests`
+  `ChartFrame` (`constVector_bracket`), `NullOptics.TraceRate` (`connection_sum`),
+  `NullOptics.Expansion` (`expansion`), `TruthMines.Core.Analysis.CompactTests`
   (`IsC1TestOn`), and `TruthMines.Core.LinearAlgebra.Determinant.Jacobi`
   (derivation counterpart of `hasFDerivWithinAt_det`).
 * Mathlib's `ModelWithCorners` (including the half-space model `𝓡∂ (m + 1)` and
@@ -23,8 +24,10 @@ parallel metric proxies or re-implemented partitions of unity:
   `uniqueDiffOn_extendCoordChange_source`, `extendCoordChange_source_mem_nhdsWithin`,
   `isInvertible_fderivWithin_extendCoordChange`), `isInvertible_mfderiv_extend`,
   `SmoothPartitionOfUnity`, `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
-  `MeasureTheory.IntegrableOn.of_forall_sdiff_eq_zero`, `Continuous.matrix_det`,
-  `WithLp.ofLp_sum`, and the Jacobian change-of-variables formula.
+  `MeasureTheory.IntegrableOn.of_forall_sdiff_eq_zero`,
+  `ContinuousOn.measurable_piecewise`, `Continuous.matrix_det`,
+  `LinearEquiv.isUnit_det'`, `WithLp.ofLp_sum`, and the Jacobian
+  change-of-variables formula.
 
 ## Module layout
 
@@ -64,7 +67,7 @@ parallel metric proxies or re-implemented partitions of unity:
   `riemannian_divergence_theorem`, `lorentzian_divergence_theorem`,
   `global_divergence_eq_zero_of_boundary_empty`),
   `metricVolumeMeasure_boundary_eq_zero`, the Levi-Civita bridge
-  (`covDivergence`, `metricDivergence_eq_covDivergence`,
+  (`NullOptics.expansion`, `NullOptics.connection_sum`, `metricDivergence_eq_covDivergence`,
   `global_divergence_theorem_of_leviCivita`,
   `boundaryless_divergence_eq_zero_of_leviCivita`), and non-vacuity witnesses on
   `Set.Icc (0 : ℝ) 1` (`riemannian_divergence_witness_Icc` with `g = dx²`,
@@ -86,9 +89,9 @@ parallel metric proxies or re-implemented partitions of unity:
 * `metricDivergence_eq_covDivergence`,
   `global_divergence_theorem_of_leviCivita`, and
   `boundaryless_divergence_eq_zero_of_leviCivita`: identification of
-  `metricDivergence` with the trace `covDivergence` of any compatible
+  `metricDivergence` with the trace `NullOptics.expansion` of any compatible
   torsion-free Mathlib `CovariantDerivative` at interior points (under
-  `hadm : AdmissibleModel I M`), lifting the global theorems to `covDivergence`.
+  `hadm : AdmissibleModel I M`), lifting the global theorems to `NullOptics.expansion`.
 
 ## References and sign conventions
 

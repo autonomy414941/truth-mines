@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Measures
+public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
 public import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Geometry.Manifold.VectorField.LieBracket
@@ -25,7 +26,7 @@ theorems on compact Hausdorff smooth manifolds with boundary (`𝓡∂ (m + 1)`)
 3. `lorentzian_divergence_theorem`: the Lorentzian specialization with signed flux `ε = g(ν, ν) ∈ {±1}`.
 4. `global_divergence_eq_zero_of_boundary_empty` and `boundaryless_divergence_eq_zero`:
    closed-manifold corollaries.
-5. Levi-Civita connection bridge (`covDivergence`, `metricVolumeMeasure_boundary_eq_zero`,
+5. Levi-Civita connection bridge (`NullOptics.expansion`, `metricVolumeMeasure_boundary_eq_zero`,
    `metricDivergence_eq_covDivergence`, `global_divergence_theorem_of_leviCivita`,
    `boundaryless_divergence_eq_zero_of_leviCivita`) connecting `metricDivergence` to
    `g.Compatible` / `cov.torsion = 0` from `LeviCivitaChart.lean` via `g.koszul` and Jacobi's
@@ -679,36 +680,9 @@ variable {n : ℕ} {H M : Type*} [TopologicalSpace H]
 
 local notation "Euc" => EuclideanSpace ℝ (Fin n)
 
-/-- Intrinsic covariant divergence `div_cov(X) = tr(v ↦ ∇_v X)` of a vector field with respect to
-a Mathlib `CovariantDerivative` on the tangent bundle. -/
-def covDivergence
-    (cov : CovariantDerivative I Euc (TangentSpace I : M → Type _))
-    (X : PseudoRiemannianMetric.TangentField I M) (p : M) : ℝ :=
-  LinearMap.trace ℝ (TangentSpace I p) (cov X p).toLinearMap
-
-private lemma cov_finset_sum {ι : Type*}
-    (cov : CovariantDerivative I Euc (TangentSpace I : M → Type _))
-    {s : Finset ι} {σ : ι → PseudoRiemannianMetric.TangentField I M} {p : M}
-    (hσ : ∀ i ∈ s, MDiffAt (T% (σ i)) p) :
-    cov (fun q => ∑ i ∈ s, σ i q) p = ∑ i ∈ s, cov (σ i) p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    have h0 : (fun q : M => ∑ i ∈ (∅ : Finset ι), σ i q) = 0 := by funext q; simp
-    rw [h0, Finset.sum_empty]
-    exact congrFun cov.zero p
-  | @insert a t hat ih =>
-    have ha : MDiffAt (T% (σ a)) p := hσ a (Finset.mem_insert_self a t)
-    have ht : ∀ i ∈ t, MDiffAt (T% (σ i)) p := fun i hi => hσ i (Finset.mem_insert_of_mem hi)
-    have hsum_d := MDifferentiableAt.sum_section ht
-    have hfn : (fun q => ∑ i ∈ insert a t, σ i q) =
-        (σ a) + (fun q => ∑ i ∈ t, σ i q) := by
-      funext q; simp [Finset.sum_insert hat]
-    rw [hfn, cov.isCovariantDerivativeOnUniv.add ha hsum_d, ih ht, Finset.sum_insert hat]
-
 /-- At every interior point `p ∈ I.interior M`, assuming `hadm : AdmissibleModel I M`, the
 coordinate divergence `metricDivergence g X p` agrees with the intrinsic covariant divergence
-`covDivergence cov X p` of any metric-compatible torsion-free connection `cov` (Levi-Civita
+`NullOptics.expansion cov X p` of any metric-compatible torsion-free connection `cov` (Levi-Civita
 connection from `LeviCivitaChart.lean`), via Koszul's six-term identity and Jacobi's determinant
 derivative formula. -/
 theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space M]
@@ -718,7 +692,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
     {X : PseudoRiemannianMetric.TangentField I M}
     (hX : ContMDiff I I.tangent 1 (T% X))
     {p : M} (hp_int : I.IsInteriorPoint p) :
-    metricDivergence g X p = covDivergence cov X p := by
+    metricDivergence g X p = NullOptics.expansion cov X p := by
   let e := chartAt H p
   have he : e ∈ IsManifold.maximalAtlas I ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp : p ∈ e.source := mem_chart_source H p
@@ -1045,7 +1019,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       (hU_open.mem_nhds hpU) hX_eq_sum
     rw [hcongr]
     change (cov (fun q => ∑ j ∈ Finset.univ, (Xc j • E_fld j) q) p) (b i) = _
-    rw [cov_finset_sum cov (σ := fun j => Xc j • E_fld j) (fun j _ => (hXc_md j).smul_section (hE_md j p hpU)),
+    rw [NullOptics.connection_sum cov p (fun j => Xc j • E_fld j) Finset.univ (fun j _ => (hXc_md j).smul_section (hE_md j p hpU)),
       sum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [cov.isCovariantDerivativeOnUniv.leibniz (hE_md j p hpU) (hXc_md j),
@@ -1064,11 +1038,11 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       rw [hleft_p]
     rw [hev2.fderivWithin_eq hval2]
   -- Compute trace of `cov X p` in basis `b`.
-  have hcov_div : covDivergence cov X p =
+  have hcov_div : NullOptics.expansion cov X p =
       ∑ i : Fin n, fderivWithin ℝ (fun y => chartVecCoord e X y i) (range I) (e.extend I p)
         (EuclideanSpace.single i 1) +
       ∑ j : Fin n, chartVecCoord e X (e.extend I p) j * ∑ i : Fin n, Γ i j i := by
-    unfold covDivergence
+    unfold NullOptics.expansion
     rw [LinearMap.trace_eq_matrix_trace ℝ b, Matrix.trace]
     simp only [Matrix.diag, LinearMap.toMatrix_apply, ContinuousLinearMap.coe_coe]
     simp_rw [hcov_X, map_sum, map_add, map_smul, Finsupp.coe_finsetSum, Finsupp.coe_add,
@@ -1126,7 +1100,7 @@ theorem global_divergence_theorem_of_leviCivita {m : ℕ} {M' : Type*} [Topologi
     (hc : g.Compatible cov) (ht : cov.torsion = 0)
     {X : PseudoRiemannianMetric.TangentField (𝓡∂ (m + 1)) M'}
     (hX : ContMDiff (𝓡∂ (m + 1)) (𝓡∂ (m + 1)).tangent 1 (T% X)) :
-    ∫ x, covDivergence cov X x ∂(metricVolumeMeasure g) =
+    ∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g) =
       ∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g) := by
   rw [← global_divergence_theorem g hnn hX]
   refine integral_congr_ae ?_
@@ -1148,7 +1122,7 @@ theorem boundaryless_divergence_eq_zero_of_leviCivita {M' : Type*} [TopologicalS
     (hc : g.Compatible cov) (ht : cov.torsion = 0)
     {X : PseudoRiemannianMetric.TangentField 𝓘(ℝ, Euc) M'}
     (hX : ContMDiff 𝓘(ℝ, Euc) (𝓘(ℝ, Euc)).tangent 1 (T% X)) :
-    ∫ x, covDivergence cov X x ∂(metricVolumeMeasure g) = 0 := by
+    ∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g) = 0 := by
   rw [← boundaryless_divergence_eq_zero g hX]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
   have hpi : (𝓘(ℝ, Euc)).IsInteriorPoint x := by

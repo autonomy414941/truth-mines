@@ -214,12 +214,7 @@ theorem transitionJac_isUnit {e₁ e₂ : OpenPartialHomeomorph M H}
   rw [fderivWithin_congr_set (extendCoordChange_source_eventuallyEq_range e₁ e₂ hy)] at hinv
   obtain ⟨L, hL⟩ := hinv
   rw [transitionJac_det, ← hL]
-  refine isUnit_iff_exists_inv'.mpr ⟨L.symm.toLinearMap.det, ?_⟩
-  show L.symm.toLinearMap.det * L.toLinearMap.det = 1
-  rw [← LinearMap.det_comp]
-  have hcomp : L.symm.toLinearMap.comp L.toLinearMap = LinearMap.id :=
-    LinearMap.ext fun v => L.symm_apply_apply v
-  rw [hcomp, LinearMap.det_id]
+  exact LinearEquiv.isUnit_det' L.toLinearEquiv
 
 omit [IsManifold I ∞ M] in
 /-- Chain rule for `mfderivWithin (e₁.extend I).symm` under a chart transition. -/
