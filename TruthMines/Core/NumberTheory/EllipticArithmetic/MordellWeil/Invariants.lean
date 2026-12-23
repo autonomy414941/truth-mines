@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.RegulatorLattice
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil
-public import TruthMines.Core.NumberTheory.SingleFold.Rank
+public import Mathlib.GroupTheory.IndexNSmul
 public import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
 public import Mathlib.LinearAlgebra.FreeModule.PID
 
@@ -16,7 +16,7 @@ invariants of `W(K)` that enter the Birch–Swinnerton-Dyer formula.
 * `PointsModTorsion W` is a free `ℤ`-module of finite rank, and its rank is
   `Module.finrank ℤ W(K)` (`finrank_pointsModTorsion`).
 * `nonempty_addEquiv_prod_torsion`: `W(K) ≃ ℤ^r × W(K)_tors`, and
-  `index_two_nsmul_eq`: `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`.
+  `index_nsmul_eq`: `[W(K) : n W(K)] = n^r · #W(K)[n]` for every `n ≠ 0`.
 * `exists_basis_modTorsion`: there are `r` points whose classes form a basis of
   `W(K)` modulo torsion.
 * `mordellWeilRegulator W`: the Néron–Tate regulator of `W` over `K`, the Gram
@@ -117,14 +117,76 @@ theorem nonempty_addEquiv_prod_torsion :
       · simp only [map_add, Prod.snd_add, AddSubgroup.coe_add]
         abel }⟩
 
+/-- For a product `A ≃ ℤ^r × T` of a free group of rank `r` and a finite group and `n ≠ 0`,
+`[A : n A] = n ^ r · #A[n]`. -/
+private theorem index_range_nsmul_of_addEquiv {A T : Type*} [AddCommGroup A] [AddCommGroup T]
+    [Finite T] {r : ℕ} (e : A ≃+ (Fin r → ℤ) × T) {n : ℕ} (hn : n ≠ 0) :
+    (nsmulAddMonoidHom (α := A) n).range.index =
+      n ^ r * Nat.card (nsmulAddMonoidHom (α := A) n).ker := by
+  have hrange : (nsmulAddMonoidHom (α := A) n).range.map (e : A →+ (Fin r → ℤ) × T) =
+      (nsmulAddMonoidHom (α := Fin r → ℤ) n).range.prod (nsmulAddMonoidHom (α := T) n).range := by
+    ext x
+    rw [AddSubgroup.mem_prod]
+    constructor
+    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
+      exact ⟨⟨(e a).1, congrArg Prod.fst (map_nsmul e n a).symm⟩,
+        ⟨(e a).2, congrArg Prod.snd (map_nsmul e n a).symm⟩⟩
+    · rintro ⟨⟨u, hu⟩, ⟨t, ht⟩⟩
+      refine ⟨n • e.symm (u, t), ⟨e.symm (u, t), rfl⟩, ?_⟩
+      change e (n • e.symm (u, t)) = x
+      rw [map_nsmul, AddEquiv.apply_symm_apply]
+      exact Prod.ext hu ht
+  have hker : Nat.card (nsmulAddMonoidHom (α := A) n).ker =
+      Nat.card (nsmulAddMonoidHom (α := T) n).ker := by
+    have hsmul : ∀ x : (nsmulAddMonoidHom (α := A) n).ker, n • e x.1 = 0 := fun x ↦
+      (map_nsmul e n x.1).symm.trans ((congrArg e (AddMonoidHom.mem_ker.mp x.2)).trans (map_zero e))
+    have hfst : ∀ x : (nsmulAddMonoidHom (α := A) n).ker, (e x.1).1 = 0 := fun x ↦ by
+      funext i
+      have h := congrFun (congrArg Prod.fst (hsmul x)) i
+      simp only [Prod.smul_fst, Pi.smul_apply, nsmul_eq_mul, Prod.fst_zero, Pi.zero_apply] at h
+      exact (mul_eq_zero.mp h).resolve_left (Nat.cast_ne_zero.mpr hn)
+    refine Nat.card_congr
+      { toFun := fun x ↦ ⟨(e x.1).2, AddMonoidHom.mem_ker.mpr (congrArg Prod.snd (hsmul x))⟩
+        invFun := fun t ↦ ⟨e.symm (0, t.1), AddMonoidHom.mem_ker.mpr ?_⟩
+        left_inv := fun x ↦ Subtype.ext ?_
+        right_inv := fun t ↦ Subtype.ext ?_ }
+    · have ht : n • (t.1 : T) = 0 := AddMonoidHom.mem_ker.mp t.2
+      change n • e.symm (0, t.1) = 0
+      rw [← map_nsmul, Prod.smul_mk, smul_zero, ht, Prod.mk_zero_zero, map_zero]
+    · change e.symm (0, (e x.1).2) = x.1
+      rw [← hfst x, Prod.mk.eta, AddEquiv.symm_apply_apply]
+    · change (e (e.symm (0, t.1))).2 = t.1
+      rw [AddEquiv.apply_symm_apply]
+  rw [← AddSubgroup.index_map_equiv _ e, hrange, AddSubgroup.index_prod,
+    AddSubgroup.index_range_nsmul, Module.finrank_fin_fun, AddSubgroup.index_range, hker]
+
+/-- `[W(K) : n W(K)] = n ^ r · #W(K)[n]` for every `n ≠ 0`, with `r = rank W(K)`. -/
+theorem index_nsmul_eq {n : ℕ} (hn : n ≠ 0) :
+    (nsmulAddMonoidHom (α := W.toAffine.Point) n).range.index =
+      n ^ finrank ℤ W.toAffine.Point *
+        Nat.card (nsmulAddMonoidHom (α := W.toAffine.Point) n).ker := by
+  obtain ⟨e⟩ := nonempty_addEquiv_prod_torsion W
+  have : Finite (AddCommGroup.torsion W.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
+  exact index_range_nsmul_of_addEquiv e hn
+
+/-- The `n`-torsion subgroup `W(K)[n]` is finite for `n ≠ 0`. -/
+theorem finite_ker_nsmul {n : ℕ} (hn : n ≠ 0) :
+    Finite (nsmulAddMonoidHom (α := W.toAffine.Point) n).ker := by
+  have : Finite (AddCommGroup.torsion W.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
+  exact Finite.of_injective
+    (fun x : (nsmulAddMonoidHom (α := W.toAffine.Point) n).ker ↦
+      (⟨x.1, isOfFinAddOrder_iff_nsmul_eq_zero.mpr
+        ⟨n, Nat.pos_of_ne_zero hn, AddMonoidHom.mem_ker.mp x.2⟩⟩ :
+        AddCommGroup.torsion W.toAffine.Point))
+    fun _ _ h ↦ Subtype.ext
+      (congrArg (fun z : AddCommGroup.torsion W.toAffine.Point ↦ (z : W.toAffine.Point)) h)
+
 /-- `[W(K) : 2 W(K)] = 2 ^ r · #W(K)[2]`, with `r = rank W(K)`. -/
 theorem index_two_nsmul_eq :
     (nsmulAddMonoidHom (α := W.toAffine.Point) 2).range.index =
       2 ^ finrank ℤ W.toAffine.Point *
-        Nat.card (nsmulAddMonoidHom (α := W.toAffine.Point) 2).ker := by
-  obtain ⟨e⟩ := nonempty_addEquiv_prod_torsion W
-  have : Finite (AddCommGroup.torsion W.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
-  exact SingleFold.AbstractRank.index_rank_formula _ e
+        Nat.card (nsmulAddMonoidHom (α := W.toAffine.Point) 2).ker :=
+  index_nsmul_eq W two_ne_zero
 
 /-- The Néron–Tate regulator `Reg(W/K)` of an elliptic curve over a number field: the Gram
 determinant of the canonical height pairing on a basis of `W(K)` modulo torsion. It equals `1`
