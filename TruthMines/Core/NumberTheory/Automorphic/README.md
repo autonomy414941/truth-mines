@@ -320,10 +320,12 @@ principal-series vectors.
 
 ## Local mirabolic compact Whittaker tests
 
-[Whittaker/README.md](Whittaker/README.md) describes the classical compact
-test realization and essential socle on the shared mirabolic subgroup.
-The actual local API gives compact tests in arbitrary smooth generic
-representations, a common identity-normalized test agreeing on the
-whole mirabolic for two representations, and the irreducible essential
-compact induction in the algebraic Whittaker coinduction. The adopted
-global character restricts to the same standard finite-place character.
+[Whittaker/README.md](Whittaker/README.md) describes compact test realization
+on the shared mirabolic subgroup at finite places of number fields. The
+local API gives compact tests in arbitrary smooth generic representations
+and a common identity-normalized test whose two Whittaker evaluations
+agree on the whole mirabolic. The compact induction is irreducible and
+is contained in every nonzero smooth subrepresentation of the full
+algebraic Whittaker coinduction. Essentiality here concerns smooth
+subrepresentations only. The adopted global character restricts to the
+same standard finite-place character.

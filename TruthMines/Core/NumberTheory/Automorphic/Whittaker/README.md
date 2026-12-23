@@ -58,6 +58,7 @@ The fixed source
 [LocalGelfand.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Transcendence/Modularity/Aut/LocalGelfand.lean#L380-L428)
 already proves rank-two rational-local-field restriction injectivity
 and later a controlled unit-indicator specialization. The native
-integration here is different: arbitrary finite completions, all ranks
-and compact tests, and the essential compact subrepresentation, without
+integration here is different: completions of all number fields at finite
+places, all ranks and compact tests, and the essential compact subrepresentation
+among nonzero smooth subrepresentations, without
 a local injectivity assumption.
