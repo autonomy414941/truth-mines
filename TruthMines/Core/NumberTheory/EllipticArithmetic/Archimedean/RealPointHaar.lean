@@ -51,17 +51,14 @@ private theorem realGaugeAbscissas_exists_distinct (W : WeierstrassCurve ℝ) [W
 Hausdorff. Its compactness is `nativePointAffineCompactification_compactSpace`. -/
 theorem nativeRealPointHausdorff (W : WeierstrassCurve ℝ) [W.IsElliptic] :
     letI : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
-    T2Space W.toAffine.Point := by
-  let : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
-  let : LocallyCompactSpace (NativeAffineLocus W) := (nativeAffineLocus_isClosed W).locallyCompactSpace
-  exact (nativePointAffineCompactificationHomeomorph W).symm.t2Space
+    T2Space W.toAffine.Point :=
+  nativePointAffineCompactification_t2Space W
 
 /-- The actual real affine point type with its existing addition and ordinary
 compactification topology is a topological additive group. -/
 theorem nativeRealPointTopologicalAddGroup (W : WeierstrassCurve ℝ) [W.IsElliptic] :
     letI : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
     IsTopologicalAddGroup W.toAffine.Point := by
-  let : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
   obtain ⟨x, hx, z, hz, hne⟩ := realGaugeAbscissas_exists_distinct W
   let y := realGaugeBranchY W 1 x
   let v := realGaugeBranchY W 1 z
@@ -71,9 +68,7 @@ theorem nativeRealPointTopologicalAddGroup (W : WeierstrassCurve ℝ) [W.IsEllip
     Affine.equation_iff_nonsingular.mp (realGaugeBranchY_equation W 1 x (by norm_num) hX.le)
   have hB : W.toAffine.Nonsingular z v :=
     Affine.equation_iff_nonsingular.mp (realGaugeBranchY_equation W 1 z (by norm_num) hZ.le)
-  exact
-    { continuous_add := nativePointAdd_continuous_of_distinct_abscissas W hA hB hne
-      continuous_neg := nativePointNeg_continuous W }
+  exact nativePointTopologicalAddGroup_of_distinct_abscissas W hA hB hne
 
 private theorem nativeRealPointBorelSpace (W : WeierstrassCurve ℝ) [W.IsElliptic] :
     letI : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
