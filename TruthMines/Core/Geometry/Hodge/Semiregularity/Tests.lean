@@ -89,7 +89,7 @@ theorem test_of_functional (k : ℕ) (i : ℤ) (hi : Even i)
 
 /-- Vanishing of the scalar expressions suffices to kill the class in
 the full cohomology of the truncated cyclic quotient. -/
-theorem sigma_eq_zero (k : ℕ) (z : P.lieQuotient.cycles 2)
+theorem sigma_eq_zero [CharZero K] (k : ℕ) (z : P.lieQuotient.cycles 2)
     (h : ∀ τ : R →ₗ[K] K, P.Test k τ → τ (P.F ^ k * z.val) = 0) :
     P.sigma k (P.lieQuotient.toH 2 z) = 0 := by
   let N := P.truncation k ⊔ LinearMap.range P.D

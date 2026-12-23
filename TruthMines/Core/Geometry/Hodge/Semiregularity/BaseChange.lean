@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.Semiregularity.Pair
-public import Mathlib.RingTheory.TensorProduct.Maps
+public import TruthMines.Core.Geometry.Hodge.Semiregularity.Slices
 import Mathlib.Tactic.Abel
 
 /-!
@@ -30,14 +30,6 @@ def extendedTrace (τ : R →ₗ[K] K) : B ⊗[K] R →ₗ[K] B :=
     extendedTrace B τ (b ⊗ₜ[K] x) = τ x • b := by
   simp [extendedTrace]
 
-/-- Extract a coefficient along a K-linear functional on B. -/
-def extract (l : B →ₗ[K] K) : B ⊗[K] R →ₗ[K] R :=
-  (TensorProduct.lid K R).toLinearMap.comp (l.rTensor R)
-
-@[simp] theorem extract_tmul (l : B →ₗ[K] K) (b : B) (x : R) :
-    extract B l (b ⊗ₜ[K] x) = l b • x := by
-  simp [extract]
-
 theorem extract_trace (τ : R →ₗ[K] K) (l : B →ₗ[K] K) (w : B ⊗[K] R) :
     τ (extract B l w) = l (extendedTrace B τ w) := by
   induction w using TensorProduct.inductionOn with
@@ -58,13 +50,6 @@ def curvatureB : B ⊗[K] R := 1 ⊗ₜ[K] P.F
 
 @[simp] theorem signB_tmul (b : B) (x : R) :
     P.signB B (b ⊗ₜ[K] x) = b ⊗ₜ[K] P.s x := rfl
-
-theorem extract_diff (l : B →ₗ[K] K) (w : B ⊗[K] R) :
-    P.D (extract B l w) = extract B l (P.D.lTensor B w) := by
-  induction w using TensorProduct.inductionOn with
-
-  | tmul a b => simp
-  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
 
 theorem extract_curve_mul (l : B →ₗ[K] K) (w : B ⊗[K] R) (k : ℕ) :
     P.F ^ k * extract B l w = extract B l (P.curvatureB B ^ k * w) := by

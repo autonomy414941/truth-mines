@@ -21,11 +21,12 @@ open DirectSum
 variable {K R : Type*} [Field K] [Ring R] [Algebra K R] (P : Pair K R)
 
 /-- Subspaces giving honest graded quotient complexes. -/
-structure QuotientData (P : Pair K R) where
-  N : Submodule K R
-  graded : ∀ n, ∀ z ∈ N, GradedAlgebra.proj P.degree n z ∈ N
-  stable : ∀ z ∈ N, P.D z ∈ N
-  square : ∀ z, P.D (P.D z) ∈ N
+structure QuotientData {V : Type*} [AddCommGroup V] [Module K V]
+    (G : ℤ → Submodule K V) [Decomposition G] (d : V →ₗ[K] V) where
+  N : Submodule K V
+  graded : ∀ n, ∀ z ∈ N, (decompose G z n : V) ∈ N
+  stable : ∀ z ∈ N, d z ∈ N
+  square : ∀ z, d (d z) ∈ N
 
 private theorem proj_mem {z : R} {i : ℤ} (hz : z ∈ P.degree i) {U : Submodule K R}
     (hu : z ∈ U) (j : ℤ) : GradedAlgebra.proj P.degree j z ∈ U := by
@@ -45,7 +46,7 @@ theorem sign_mem {z : R} (hz : z ∈ P.I) : P.s z ∈ P.I := by
   · exact P.I.neg_mem h
 
 /-- D descends to a differential on A/I. -/
-def lieQuotient : P.QuotientData where
+def lieQuotient : QuotientData P.degree P.D where
   N := P.I
   graded := P.homogeneous
   stable := P.stable
@@ -125,7 +126,7 @@ private theorem commutator_stable (z : R) (hz : z ∈ P.commutators) :
     exact P.diff_bracket hx y
   exact h hz
 
-private theorem ideal_graded (k : ℕ) (n : ℤ) (z : R) (hz : z ∈ P.I^k * ⊤) :
+theorem ideal_graded (k : ℕ) (n : ℤ) (z : R) (hz : z ∈ P.I^k * ⊤) :
     GradedAlgebra.proj P.degree n z ∈ P.I^k * ⊤ := by
   classical
   induction k generalizing n z with
@@ -146,7 +147,7 @@ private theorem ideal_graded (k : ℕ) (n : ℤ) (z : R) (hz : z ∈ P.I^k * ⊤
       rw [map_add]
       exact Submodule.add_mem _ ha hb
 
-private theorem ideal_stable (k : ℕ) (z : R) (hz : z ∈ P.I^k * ⊤) :
+theorem ideal_stable (k : ℕ) (z : R) (hz : z ∈ P.I^k * ⊤) :
     P.D z ∈ P.I^k * ⊤ := by
   induction k generalizing z with
   | zero => simp
@@ -163,10 +164,11 @@ private theorem ideal_stable (k : ℕ) (z : R) (hz : z ∈ P.I^k * ⊤) :
 
 /-- The cyclic quotient modulo products of k+1 elements of I followed
 by an arbitrary element. -/
-def cyclicQuotient (k : ℕ) : P.QuotientData where
+def cyclicQuotient (k : ℕ) : QuotientData P.degree P.D where
   N := P.truncation k
   graded n z hz := by
     obtain ⟨x,hx,y,hy,rfl⟩ := Submodule.mem_sup.mp hz
+    change GradedAlgebra.proj P.degree n (x + y) ∈ _
     rw [map_add]
     exact Submodule.add_mem_sup (P.commutator_graded n x hx) (P.ideal_graded _ n y hy)
   stable z hz := by
