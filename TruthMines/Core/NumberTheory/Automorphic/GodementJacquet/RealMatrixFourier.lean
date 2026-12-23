@@ -84,7 +84,7 @@ theorem realMatrixMeasure_singular (n : ℕ) :
 
 private theorem matrixGaussian_entries {n : ℕ} (A : RMat[n]) :
     matrixGaussian A = ∏ i : Fin n, ∏ j : Fin n, realGaussian (A i j) := by
-  rw [matrixGaussian, matrixEnergy, Finset.sum_comm]
+  rw [matrixGaussian, matrixEnergy_eq_sum_sq, Finset.sum_comm]
   simp only [Finset.mul_sum, Real.exp_sum, Complex.ofReal_prod, realGaussian, gaussian]
 
 private def scalarGaussianKernel (t x : ℝ) : ℂ := phase (-(x*t)) * realGaussian x
