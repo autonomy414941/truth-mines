@@ -8,7 +8,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonLoopReflection
 
 Reflection in a plane of sites supplies the even-distance diagonal forms;
 reflection halfway between two slices supplies the odd-distance diagonal forms.
-The spatial winding trace is gauge invariant because the path closes exactly
+The winding trace is gauge invariant because the path closes exactly
 after its own period (also for a one-link period).
 -/
 
@@ -19,7 +19,7 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux
 
 open SU2WilsonBessel
 
-variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+variable {L : Fin 4 → ℕ}
 
 /-- Same transverse site but with arbitrary separation coordinate on the periodic axis. -/
 def slice (x : Site4D L) (t : ZMod (L 0)) : Site4D L := Function.update x 0 t
@@ -77,6 +77,8 @@ private theorem winding_linkReflect (d : Fin 4) (hd : d ≠ 0) (x : Site4D L) (t
     windingTrace d (slice x t) (linkReflectConfig U) = windingTrace d (slice x (1-t)) U := by
   simp only [linkReflectConfig, winding_reflect d hd, winding_shift, sub_eq_neg_add]
 
+variable [∀ μ, NeZero (L μ)]
+
 /-- The actual two-point function of two identical parallel Polyakov lines. -/
 noncomputable def correlation (β : ℝ) (d : Fin 4) (x : Site4D L) (r : ZMod (L 0)) : ℝ :=
   wilsonExpectation 2 L β (fun U => windingTrace d (slice x 0) U * windingTrace d (slice x r) U)
@@ -112,7 +114,7 @@ private theorem positive_site {M : ℕ} (he : L 0 = 2*M) (β : ℝ) (d : Fin 4) 
     (Complex.continuous_ofReal.comp (continuous_windingTrace _ _))
     (fun U V h => congrArg Complex.ofReal (winding_support d hd _ hs U V h))).2
   simpa only [F, Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul,
-    wilsonExpectationC_ofReal, Complex.ofReal_re, site_pair β d hd] using h
+    wilsonExpectationC_ofReal_eq, Complex.ofReal_re, site_pair β d hd] using h
 
 private theorem positive_link {M : ℕ} (he : L 0 = 2*M) (hm : 2 ≤ M) {β : ℝ} (hβ : 0 ≤ β)
     (d : Fin 4) (hd : d ≠ 0) (x : Site4D L) (i : ℕ) (hi : i < M) :
@@ -126,7 +128,7 @@ private theorem positive_link {M : ℕ} (he : L 0 = 2*M) (hm : 2 ≤ M) {β : �
     (fun g U => congrArg Complex.ofReal (winding_gauge d _ g U))
     (fun U V h => congrArg Complex.ofReal (winding_linkSupport d hd _ hs U V h))).2
   simpa only [F, Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul,
-    wilsonExpectationC_ofReal, Complex.ofReal_re, link_pair β d hd] using h
+    wilsonExpectationC_ofReal_eq, Complex.ofReal_re, link_pair β d hd] using h
 
 private theorem site_schwarz {M : ℕ} (he : L 0 = 2*M) (β : ℝ) (d : Fin 4) (hd : d ≠ 0)
     (x : Site4D L) (i j : ℕ) (hi : i ≤ M) (hj : j ≤ M) :

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteWilsonTranslation
+public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeShift
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.Holonomy
 import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionPositivity
 import TruthMines.Core.MeasureTheory.GaugeTheory.OSReflectionPositivity

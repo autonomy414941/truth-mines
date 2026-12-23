@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Tactic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # The finite geometric maximum principle for reflection-positive correlators

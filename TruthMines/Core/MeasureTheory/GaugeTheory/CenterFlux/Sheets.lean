@@ -5,9 +5,9 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Insertion
 /-!
 # Two adjacent parallel vortex sheets on the Wilson torus
 
-The link change is carried by a hyperplane at time zero, transverse to a
-spatial winding line. Its cellular coboundary is the pair of neighboring
-stacks of temporal-spatial plaquettes. We retain every transverse coordinate.
+The link change is carried at zero separation coordinate on the plane cut by
+a winding line. Its cellular coboundary is the pair of neighboring stacks
+of separation–winding plaquettes. Both remaining coordinates are unrestricted.
 -/
 
 @[expose] public section
@@ -19,7 +19,7 @@ open _root_.MeasureTheory
 
 variable {L : Fin 4 → ℕ}
 
-/-- Complete coclosed stack of (time,`d`) plaquettes based at the specified two coordinates. -/
+/-- Complete coclosed stack of (axis 0, winding axis `d`) plaquettes based at the specified two coordinates. -/
 def stack (d : Fin 4) (v : ZMod (L d)) (a : ZMod (L 0)) (p : Plaquette4D L) : Bool :=
   decide (p.1.2.1 = 0 ∧ p.1.2.2 = d ∧ p.1.1 0 = a ∧ p.1.1 d = v)
 

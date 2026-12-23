@@ -75,15 +75,4 @@ theorem expectation_insertion_change (β : ℝ) (t : Plaquette4D L → Bool) (s 
   exact (integral_mul_left_eq_self (μ := configHaar 2 L)
     (fun U => twistedWeight β t U * F U) c).symm
 
-/-- Without normalizing by the twisted partition, reflection preserves the inserted integral. -/
-theorem expectation_siteReflect (β : ℝ) (F : GaugeConfig 2 L → ℝ) :
-    wilsonExpectation 2 L β (fun U => F (siteReflectConfig U)) =
-    wilsonExpectation 2 L β F := by
-  unfold wilsonExpectation
-  congr 1
-  have h := (measurePreserving_siteReflectConfig 2 L).integral_comp'
-    (fun U => F U * boltzmannWeight β U)
-  change (∫ U, F (siteReflectConfig U) * boltzmannWeight β (siteReflectConfig U) ∂configHaar 2 L) = _ at h
-  simpa only [boltzmannWeight, wilsonAction_siteReflectConfig] using h
-
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux

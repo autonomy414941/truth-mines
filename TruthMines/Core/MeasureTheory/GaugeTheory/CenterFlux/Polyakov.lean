@@ -21,7 +21,7 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux
 
 open SU2WilsonBessel
 
-variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+variable {L : Fin 4 → ℕ}
 
 /-- Fundamental normalized Polyakov trace winding once in direction `d`. -/
 noncomputable def windingTrace (d : Fin 4) (x : Site4D L) (U : GaugeConfig 2 L) : ℝ :=
@@ -39,7 +39,7 @@ theorem abs_windingTrace_le (d : Fin 4) (x : Site4D L) (U : GaugeConfig 2 L) :
   simpa only [abs_div, abs_of_pos (by norm_num : (0:ℝ)<2), div_le_one (by norm_num : (0:ℝ)<2),
     Nat.cast_ofNat] using h
 
-private theorem flip_winding_zero (d : Fin 4) (hd : d ≠ 0) (x : Site4D L)
+private theorem flip_winding_zero [∀ μ, NeZero (L μ)] (d : Fin 4) (x : Site4D L)
     (hx : x 0 = 0) (U : GaugeConfig 2 L) :
     windingTrace d x (flipConfig (seam d (x d)) U) = - windingTrace d x U := by
   have hpos : 0 < L d := NeZero.pos _
@@ -55,8 +55,10 @@ private theorem flip_winding_zero (d : Fin 4) (hd : d ≠ 0) (x : Site4D L)
       rw [ZMod.val_natCast_of_lt hj', ZMod.val_zero] at hv
       omega
     have hcoord : shiftSiteN (shiftSite x d) d j d ≠ x d := by
-      rw [← shiftSiteN_succ, shiftSiteN_coord, if_pos rfl]
-      exact fun H => hc ((add_right_eq_self).mp H)
+      rw [← shiftSiteN_succ, shiftSiteN_coord, ite_eq_left rfl]
+      intro H
+      apply hc
+      simpa using (add_left_cancel (show x d + ((j+1 : ℕ) : ZMod (L d)) = x d + 0 by simpa using H))
     simp [flipConfig, seam, hcoord]
   unfold windingTrace
   rw [hn, straightHolonomy, straightHolonomy, unchanged]
@@ -64,7 +66,7 @@ private theorem flip_winding_zero (d : Fin 4) (hd : d ≠ 0) (x : Site4D L)
     simp [flipConfig, seam, hx]
   rw [hfirst]
   unfold halfTrace
-  simp [Submonoid.coe_mul]
+  simp [Submonoid.coe_mul]; ring
 
 private theorem flip_winding_away (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d))
     (x : Site4D L) (hx : x 0 ≠ 0) (U : GaugeConfig 2 L) :
@@ -82,6 +84,8 @@ theorem winding_support (d : Fin 4) (hd : d ≠ 0) {M : ℕ} (x : Site4D L)
   apply straightHolonomy_congr_slots
   intro j _
   exact h _ (by simpa [IsClosedPosHalfLink, hd, shiftSiteN_coord, Ne.symm hd] using hx)
+
+variable [∀ μ, NeZero (L μ)]
 
 private theorem winding_fixed {M : ℕ} (he : L 0 = 2*M) (d : Fin 4) (hd : d ≠ 0)
     (x : Site4D L) (hx : (x 0).val = 0 ∨ (x 0).val = M) (U : GaugeConfig 2 L) :
@@ -115,6 +119,6 @@ theorem tomboulisYaffe_half_period_sq {M : ℕ} (he : L 0 = 2*M) (β : ℝ)
   · intro U
     rw [winding_fixed he d hd x (Or.inl hx') U, winding_fixed he d hd y (Or.inr hy) U]
   · intro U
-    rw [flip_winding_zero d hd x hx U, flip_winding_away d hd (x d) y hy' U, neg_mul]
+    rw [flip_winding_zero d x hx U, flip_winding_away d hd (x d) y hy' U, neg_mul]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux

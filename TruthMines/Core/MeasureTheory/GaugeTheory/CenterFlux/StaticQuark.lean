@@ -1,12 +1,13 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Correlator
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Representative
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.GeometricBound
 
 /-!
 # The finite-volume Tomboulis–Yaffe static-quark criterion at every separation
 
-For separation `r ≤ M` on a torus of transverse length `2M`, the actual
+For separation `r ≤ M` on a torus of separation-axis period `2M`, the actual
 normalized two-Polyakov-line expectation satisfies
 `|G(r)|^(2M) ≤ (4 F)^r`, where `F = (1-Z⁻/Z)/2`.
 This is the exponential (hence zero-safe) form of Appendix I, (A1.9), in
@@ -77,14 +78,21 @@ free-energy bound when logarithms exist but also valid when a sector
 or correlator vanishes. No dyadic restrictions on the distance or period. -/
 theorem tomboulisYaffe_static_quark {M : ℕ} (he : L 0 = 2*M) {β : ℝ} (hβ : 0 ≤ β)
     (d : Fin 4) (hd : d ≠ 0) (x : Site4D L) (r : ℕ) (hr : r ≤ M) :
-    |correlation β d x (r : ZMod (L 0))|^(2*M) ≤ (4 * electricFlux β d (x d))^r := by
-  let K := 4 * electricFlux β d (x d)
-  have hK : 0 ≤ K := (sq_nonneg _).trans (correlation_half_sq he β d hd x)
+    |correlation β d x (r : ZMod (L 0))|^(2*M) ≤ (4 * electricFlux (L := L) β d 0)^r := by
+  let K := 4 * electricFlux (L := L) β d 0
+  have hhalf := correlation_half_sq he β d hd x
+  rw [electricFlux_eq_zero_sheet β d hd (x d)] at hhalf
+  have hK : 0 ≤ K := (sq_nonneg _).trans hhalf
   let s : ℝ := K ^ (((2*M : ℕ) : ℝ)⁻¹)
   have hs : 0 ≤ s := Real.rpow_nonneg hK _
   have hpow : s^(2*M) = K := Real.rpow_inv_natCast_pow hK (by have := NeZero.pos (L 0); omega)
-  have h := tomboulisYaffe_static_rate he hβ d hd x hs hpow.ge r hr
+  have h := tomboulisYaffe_static_rate he hβ d hd x hs (by
+    rw [electricFlux_eq_zero_sheet β d hd (x d)]
+    exact hpow.ge) r hr
   have h' := pow_le_pow_left₀ (abs_nonneg _) h (2*M)
-  rwa [← pow_mul, Nat.mul_comm r (2*M), pow_mul, hpow] at h'
+  calc
+    _ ≤ (s^r)^(2*M) := h'
+    _ = (s^(2*M))^r := by rw [← pow_mul, ← pow_mul, Nat.mul_comm r]
+    _ = _ := by rw [hpow]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux

@@ -38,7 +38,7 @@ theorem reflectedCS {M : ℕ} (hM : L 0 = 2*M) (β : ℝ) (f g : GaugeConfig 2 L
     (fun _ U V hw => congrArg Complex.ofReal (hf' U V hw))
     (fun _ U V hw => congrArg Complex.ofReal (hg' U V hw))
   simpa only [Fintype.sum_unique, Complex.star_def, Complex.conj_ofReal,
-    ← Complex.ofReal_mul, wilsonExpectationC_ofReal, Complex.norm_real, Real.norm_eq_abs,
+    ← Complex.ofReal_mul, wilsonExpectationC_ofReal_eq, Complex.norm_real, Real.norm_eq_abs,
     sq_abs, Complex.ofReal_re] using h
 
 theorem electricFlux_boundary_sq {M : ℕ} (hM : L 0 = 2*M) (β : ℝ)
@@ -85,7 +85,7 @@ theorem electricFlux_boundary_sq {M : ℕ} (hM : L 0 = 2*M) (β : ℝ)
   have odd0 : E (fun U => A U * P U) = 0 := by
     have hcng := expectation_insertion_change β (stack d v 0) (seam d v) P
     have hb' : E (fun U => B U * P U) = E (fun U => A U * P U) := by
-      simpa only [e, reflA, hθ] using expectation_siteReflect β (fun U => A U * P U)
+      simpa only [e, reflA, hθ] using wilsonExpectation_comp_siteReflect β (fun U => A U * P U)
     have hneg : E (fun U => B U * -P U) = - E (fun U => B U * P U) := by
       simp only [E, mul_neg, integral_neg]
     simp only [seam_moves_stack d hd, hodd, e] at hcng
@@ -121,7 +121,7 @@ theorem electricFlux_boundary_sq {M : ℕ} (hM : L 0 = 2*M) (β : ℝ)
     have pos := (wilsonExpectationC_siteReflect_pos hM β (F := fun U => (Q U : ℂ))
       (Complex.continuous_ofReal.comp (continuous_const.sub contA))
       (fun U V hw => congrArg Complex.ofReal (congrArg (1 - ·) (insertion_stack_local hM β d hd v U V hw)))).2
-    simpa only [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, wilsonExpectationC_ofReal,
+    simpa only [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, wilsonExpectationC_ofReal_eq,
       Complex.ofReal_re, e, Q, reflA, quad] using pos
   rw [e]
   exact CS.trans ((mul_le_mul_of_nonneg_right hp hq0).trans_eq (one_mul _))

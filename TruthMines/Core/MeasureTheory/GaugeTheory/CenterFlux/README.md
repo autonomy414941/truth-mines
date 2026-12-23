@@ -7,26 +7,36 @@ We use the existing periodic four-dimensional SU(2) Wilson action, normalized
 product Haar law and half trace. This is a formalization of an established
 theorem, not a solution of confinement or the continuum mass-gap problem.
 
-Write the reflection-axis period as `2M`, and let `d` be any other axis. A
-time-like Polyakov line winds once around the *entire* period in direction
-`d`. On a coclosed stack of (reflection-axis, `d`)-plaquettes fix the two
-base coordinates and vary both transverse coordinates freely. Reverse the
-sign of the fundamental Wilson character on exactly this stack. With twisted
-and ordinary partition functions `Zminus` and `Z`, set
-`F = (1 - Zminus / Z) / 2`. If `G(r)` denotes the two-point function of the
-normalized Polyakov traces at axial separation `r`, the source bound reads
+## Source and formal statement
+
+Use separation axis `0` of period `2M`, winding axis `d ≠ 0` of period `L d`,
+and two remaining transverse axes. Each Polyakov line winds once in direction
+`d`. Reverse the fundamental Wilson character on the complete coclosed stack
+of (0, `d`)-plaquettes with both base coordinates zero. If `Zminus` and `Z`
+are the twisted and ordinary partition functions, write `F = (1 - Zminus/Z)/2`.
+This is the *electric-sector weight* (the paper's exponential of minus the
+electric free energy divided by temperature), not the free energy itself.
+Moving the stack in the winding direction leaves `F` unchanged.
+
+[Page 332, Appendix I.C](https://scispace.com/pdf/finite-temperature-su-2-lattice-gauge-theory-530spmhqyk.pdf#page=20)
+bounds the two normalized winding traces at half the spatial period:
+(A1.8) gives `G(M) ≤ 2 √F`. For `0 < r ≤ M`, (A1.9) states the free-energy
+per separation is at least the electric free energy divided by `2M`, minus
+the logarithmic correction `(T/M) log 2`. Substituting `G(r) = exp(-V(r)/T)`
+gives the power form implemented here:
 
 ```
 |G(r)|^(2M) ≤ (4 F)^r,     0 ≤ r ≤ M.
 ```
 
-The power form includes zero correlations without defining a logarithm at
-zero. At opposite planes the squared expectation is bounded by `4 F`, also
-for different transverse base points. No infinite-volume or uniform weak
-coupling estimate for `F` is claimed. The static-charge theorem concerns
-the product of **two winding traces**; the related sharp inequality for the
-trace of **one contractible rectangular Wilson loop** is a different statement
-and is not asserted here.
+The power form also covers vanishing weights and correlations and the
+trivial origin bound. No divisibility between the separation and the
+period is required. For `r > 0` the bound improves on the elementary
+unit bound only if `4F < 1`. Neither a uniform estimate for `F` nor
+a continuum gap is proved. Kanazawa's single contractible rectangle
+inequality (Theorem 1, [arXiv:0808.3442](https://arxiv.org/abs/0808.3442))
+instead bounds a *single* normalized trace by twice an area power of `F`;
+it is not the two-Polyakov-trace theorem proved here.
 
 ## Proof architecture
 
@@ -39,11 +49,26 @@ and is not asserted here.
    change has zero twisted insertion against it. The reflected square of
    `1 - insertion` is exactly `4 F`. The first winding holonomy changes sign
    once and the holonomy on the opposite plane is untouched.
-3. [Correlator](Correlator.lean) and [GeometricBound](GeometricBound.lean):
+3. [Representative](Representative.lean) moves the sheet by an explicit central
+   translation of the separation links to obtain the fixed zero-coordinate flux.
+4. [Correlator](Correlator.lean) and [GeometricBound](GeometricBound.lean):
    site and link reflections give positivity and the adjacent log-convexity
    inequalities for the true Polyakov two-point function. A finite geometric
    maximum principle interpolates between the endpoint and zero separation,
    without assuming a positive lower bound for any of the correlations.
-4. [StaticQuark](StaticQuark.lean): the all-distance bound follows for every
-   nonnegative coupling, every nonzero transverse period, and every even
-   reflection period. No power-of-two restriction is used.
+5. [StaticQuark](StaticQuark.lean): the all-distance bound follows for every
+   nonnegative coupling, any nonzero periods off axis 0, and every even
+   separation-axis period. No power-of-two restriction is used.
+
+## Related formal work
+
+[YMGap/TomboulisYaffe](https://github.com/latticedefect/ym_gap/blob/master/YMGap/TomboulisYaffe.lean)
+bounds the normalized vortex and electric-sector weights on a different
+lattice and states the single-rectangle inequality as a proposition. Those
+sector bounds are not an all-distance estimate on the two winding
+fundamental traces. No result about that external proposition is claimed.
+
+[Eriksson, Theorem 1](https://airr.science/papers/ARR-2026-2AEFVB7NTX8XVA1F/)
+relates twisted partition functions to electric-sector weights for general
+rank. The observable bounded here instead is a two-point function of
+fundamental winding traces at arbitrary finite separation.
