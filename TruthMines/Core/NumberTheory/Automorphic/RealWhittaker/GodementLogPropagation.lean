@@ -17,7 +17,7 @@ def logUpperModulus (h:Fin n→ℝ):ℝ≥0:=
   ⟨(2:ℝ)^n*rootJacobian (expUnits h),mul_nonneg (by positivity)
     (Finset.prod_nonneg (fun p _=>div_nonneg (Real.exp_pos _).le (Real.exp_pos _).le))⟩
 
-private theorem logUpperModulus_measurable (n:ℕ):Measurable (logUpperModulus (n:=n)):=by
+theorem logUpperModulus_measurable (n:ℕ):Measurable (logUpperModulus (n:=n)):=by
   apply Measurable.subtype_mk
   change Measurable (fun h:Fin n→ℝ=>(2:ℝ)^n*∏p:Unitriangular.UpperIndex n,Real.exp (h p.val.2)/Real.exp (h p.val.1))
   fun_prop
