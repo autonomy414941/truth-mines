@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Simple
+import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Topology.MetricSpace.Ultra.Basic
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootExpansion
@@ -161,17 +162,6 @@ def upperIntegral (x : O) : K₂ :=
   ⟨(upperTransvection rankTwoSimple.lt x.val).val,
     transvection_mem_integralSubgroup O rankTwoSimple.lt.ne x.property⟩
 
-theorem smallerThanOne_norm_le_step_inv {x : Fv} (hx : ‖x‖ < 1) : ‖x‖ ≤ v.step⁻¹ := by
-  by_cases h0 : x = 0
-  · simp [h0,inv_nonneg.mpr v.step_pos.le]
-  · obtain ⟨k,hk⟩ := v.norm_eq_step h0
-    have hm := zpow_right_strictMono₀ v.one_lt_step
-    have hk' : k < 0 := hm.lt_iff_lt.mp (by simpa [← hk] using hx)
-    calc
-      ‖x‖ = v.step^k := hk
-      _ ≤ v.step^(-1 : ℤ) := hm.monotone (by omega)
-      _ = _ := by rw [_root_.zpow_neg_one]
-
 theorem rankTwoBorel_of_bottomLeft_zero (g : G₂) (h : g.val 1 0 = 0) :
     g ∈ B₂ := by
   have h' : (g⁻¹).val 1 0 = 0 := by rw [lowerLeftInv v g,h,neg_zero,mul_zero]
@@ -230,7 +220,8 @@ theorem factorRankTwoNonFirst (g : K₂) (hg : g ∉ rankTwoOpenLevel v 1) :
   have hc : ‖g.val.val 1 0‖ = 1 := by
     apply (rankTwoIntegralEntryNorm v g 1 0).antisymm
     by_contra! hcl
-    exact hg ((mem_rankTwoOpenLevel v 1 g).2 (by simpa using smallerThanOne_norm_le_step_inv v hcl))
+    exact hg ((mem_rankTwoOpenLevel v 1 g).2 (by
+      simpa only [pow_one,_root_.zpow_neg_one] using (v.norm_lt_one_iff_le_inv_step _).mp hcl))
   have hcn : g.val.val 1 0 ≠ 0 := by
     intro hz
     rw [hz,norm_zero] at hc

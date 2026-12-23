@@ -9,6 +9,7 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 
 /-! # Rank-two Haar calibration on the two Iwahori cells -/
 
@@ -102,7 +103,7 @@ private theorem unitKernel_swap (ψ : V₁ v) (α : Fin 2 → ℂˣ)
   · rw [ite_eq_left hlt]
     apply flag_value_in_level
     rw [lowerIntegral_mem_level_iff,pow_one]
-    exact smallerThanOne_norm_le_step_inv v hlt
+    simpa only [_root_.zpow_neg_one] using (v.norm_lt_one_iff_le_inv_step _).mp hlt
   · rw [ite_eq_right hlt]
     apply flag_value_other_cell
     intro h

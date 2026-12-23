@@ -8,7 +8,7 @@ import Mathlib.Algebra.Polynomial.Eval.Coeff
 /-! # Joint rationality of the genuine normalized smooth intertwiner
 
 On each open compact level all coordinates have polynomial numerators in the
-inducing characters and their inverses, with a common product of simple-root
+inducing characters and their inverses, with a common product of inverted-root
 pole factors. Rationality is in the whole parameter torus, not only along
 the one-variable curves used for uniqueness.
 -/

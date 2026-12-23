@@ -61,7 +61,7 @@ theorem rootRatio_ne_q_of_norm_lt (z : ℂ) (hz : ‖z‖ < 1) : z ≠ (q : ℂ)
   rw [h,Complex.norm_natCast] at hz
   exact hz.not_ge hq
 
-/-- The split simple-root denominator is nonzero exactly off its stated pole. -/
+/-- The split simple-root denominator is nonzero when its parameter avoids the pole. -/
 theorem simplePoleDen_ne_zero (z : ℂ) (hz : z ≠ (q : ℂ)) : 1-(q : ℂ)⁻¹*z ≠ 0 := by
   have hq : (q : ℂ) ≠ 0 := by
     exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'

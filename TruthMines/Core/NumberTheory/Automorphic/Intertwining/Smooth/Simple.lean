@@ -159,27 +159,6 @@ theorem genuineNormalizedSimple_compact (h : IsSimpleRoot i j) (α : Fin n → �
     (rootCompactLinear v h ((α i : ℂ)/α j) (compactPictureEquiv v α f))) = _
   simp
 
-/-- Agreement on the genuine unramified convergence domain, over the whole
-representation and at every argument, with the originally integrated map. -/
-theorem genuineNormalizedSimple_eq_integral (h : IsSimpleRoot i j) (α : Fin n → ℂˣ)
-    (hr : ‖(α i : ℂ)/α j‖ < 1) (f : UnramifiedPrincipalSeriesSpace v α) :
-    genuineNormalizedSimple v h α (rootRatio_ne_q_of_norm_lt v _ hr) f =
-      (gindikinKarpelevichFactor v ((α i : ℂ)/α j))⁻¹ • fullSimpleIntertwiningMap v α h hr f := by
-  apply (compactPictureEquiv v (weylTwist s α)).injective
-  rw [genuineNormalizedSimple_compact,map_smul]
-  let ψ := compactPictureEquiv v α f
-  let U := compactStabilizer v ψ
-  let ψ' := compactStabilizerElement v ψ
-  let L := rootCutoffLevel v h U
-  have hL := rootCutoffLevel_spec v h U
-  change rootCompactFn v h ((α i : ℂ)/α j) ψ'.val = _
-  rw [rootCompactFn_from_level v h _ U L hL ψ',
-    normalizedRootAtLevel_eq_preexisting v h U L hL ψ' α hr]
-  change (gindikinKarpelevichFactor v ((α i : ℂ)/α j))⁻¹ •
-    compactPictureEquiv v (weylTwist s α)
-      (fullSimpleIntertwiningMap v α h hr ((compactPictureEquiv v α).symm (compactPictureEquiv v α f))) = _
-  simp
-
 end
 
 end

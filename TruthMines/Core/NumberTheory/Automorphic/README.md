@@ -103,12 +103,13 @@ with the common nonzero denominator `∏_(inverted roots) (1 - q⁻¹ r)` on tha
 domain. The finite quotient is the actual compact group modulo any open right
 level; the coefficient formula is not an Iwahori-only proxy.
 
-The proof uses the genuine Iwasawa compact picture and the Haar change of
-coordinates and convergence mechanism of
+The proof uses the genuine Iwasawa compact picture and the spherical
+Gindikin–Karpelevich bound to obtain absolute convergence. For the
+length-additive Haar change of coordinates and analytic dependence on the
+regular locus, compare
 [Casselman, §6.4, Theorem 6.4.4 and Remark 6.4.5](https://personal.math.ubc.ca/~cass/courses/seminar/casselman.pdf#page=64).
-Casselman's §6.4 length-additive and analytic statements are under a
-regularity assumption. The absolute shell estimates and polynomial identity
-here do not need distinct inducing characters. For normalization and the
+The absolute shell estimates and polynomial identity here do not require
+distinct inducing characters. For normalization and the
 full product law, compare the universal
 Iwahori-fixed module of
 [Haines–Kottwitz–Prasad, §2.2, (2.2.1)–(2.2.2)](https://www.math.umd.edu/~tjh/IHA.apr.09.pdf#page=9).
