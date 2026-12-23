@@ -1,9 +1,8 @@
 module
 
-public import Mathlib.Analysis.Fourier.AddCircle
 public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.Space
 
-import Mathlib.MeasureTheory.Integral.Prod
+import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -23,7 +22,8 @@ This module develops differential operators on the periodic Sobolev scale `H^s(�
 * `besselPotentialEquiv s : H^{s+2}(𝕋^d) ≃ₗᵢ[ℂ] H^s(𝕋^d)`: the surjective linear isometry
   `f ↦ (1 - Δ) f`.
 * `meanZeroSubmodule d s`: the closed subspace `{f ∈ H^s(𝕋^d) | f.coeff 0 = 0}`, the sharp
-  periodic **Poincaré inequality** `2π * ‖f‖_{H^s} ≤ √(∑ i, ‖∂_i f‖_{H^s}²)`, and the continuous
+  periodic **Poincaré inequality** `(2π)² * ‖f‖_{H^s}² ≤ ∑ i, ‖∂_i f‖_{H^s}²` (`poincare_sq_le`,
+  with equality attained on unit modes by `poincare_sq_attained`), and the continuous
   linear isomorphism `negLaplacianMeanZeroEquiv s : Ḣ^{s+2}(𝕋^d) ≃L[ℂ] Ḣ^s(𝕋^d)` realizing
   `(-Δ)⁻¹` with explicit norm bound.
 * `mFourierCoeff_partialDeriv_of_hasDerivAt`: integration-by-parts bridge connecting the
@@ -293,6 +293,46 @@ theorem poincare_sq_le (s : ℝ) (f : PeriodicSobolev d (s + 1)) (hf0 : f.coeff 
       (Real.rpow_nonneg (one_add_norm_torusFreq_sq_pos k).le s)
     linarith
 
+/-- Equality in `poincare_sq_le` is attained on every unit coordinate Fourier mode
+`PeriodicSobolev.mode (s + 1) (Pi.single i 1)` (`d ≥ 1`), proving sharpness of `(2π)²`. -/
+theorem poincare_sq_attained (s : ℝ) (i : Fin d) :
+    let f : PeriodicSobolev d (s + 1) := PeriodicSobolev.mode (s + 1) (Pi.single i 1)
+    f.coeff 0 = 0 ∧
+      (2 * Real.pi) ^ 2 * ‖PeriodicSobolev.inclusionCLM (by linarith : s ≤ s + 1) f‖ ^ 2 =
+        ∑ j : Fin d, ‖partialDerivCLM j s f‖ ^ 2 := by
+  intro f
+  have hk0 : (0 : Fin d → ℤ) ≠ Pi.single i 1 := by
+    intro h
+    have hi := congr_fun h i
+    simp at hi
+  refine ⟨by simp [f, hk0], ?_⟩
+  have hinc : PeriodicSobolev.inclusionCLM (by linarith : s ≤ s + 1) f =
+      PeriodicSobolev.mode s (Pi.single i 1) := by
+    apply PeriodicSobolev.ext_coeff
+    intro k
+    simp [f]
+  have hpd : ∀ j : Fin d, partialDerivCLM j s f =
+      (Complex.I * (torusFreq (Pi.single i 1) j : ℂ)) •
+        PeriodicSobolev.mode s (Pi.single i 1) := by
+    intro j
+    apply PeriodicSobolev.ext_coeff
+    intro k
+    simp only [coeff_partialDerivCLM, f, PeriodicSobolev.coeff_mode, PeriodicSobolev.coeff_smul,
+      mul_ite, mul_one, mul_zero]
+    split_ifs with h
+    · subst h; rfl
+    · rfl
+  rw [hinc, PeriodicSobolev.norm_mode]
+  simp_rw [hpd, norm_smul, PeriodicSobolev.norm_mode, mul_pow, norm_mul, Complex.norm_I, one_mul,
+    Complex.norm_real, Real.norm_eq_abs, sq_abs, ← Finset.sum_mul]
+  congr 1
+  rw [Finset.sum_eq_single i]
+  · simp [torusFreq_apply]; ring
+  · intro j _ hj
+    simp [torusFreq_apply, Pi.single_eq_of_ne hj]
+  · intro hi
+    exact (hi (Finset.mem_univ i)).elim
+
 /-- **Spectral Inverse Laplacian** `(-Δ)⁻¹ : H^s(𝕋^d) →L[ℂ] H^{s+2}(𝕋^d)` (annihilating the zero
 mode and multiplying `k ≠ 0` by `‖2π k‖⁻²`), with explicit operator norm bound
 `‖(-Δ)⁻¹‖ ≤ 1 + (2π)⁻²`. -/
@@ -367,181 +407,75 @@ theorem mFourierCoeff_partialDeriv_of_hasDerivAt {f df : UnitAddTorus (Fin d) �
     (k : Fin d → ℤ) :
     UnitAddTorus.mFourierCoeff df k =
       Complex.I * (torusFreq k i : ℂ) * UnitAddTorus.mFourierCoeff f k := by
-  cases d with
-  | zero => exact Fin.elim0 i
-  | succ n =>
-    let e : (Fin (n + 1) → ℝ) ≃ᵐ ℝ × (Fin n → ℝ) :=
-      MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) i
-    let Q : Set (Fin (n + 1) → ℝ) := {x | ∀ j, x j ∈ Set.Ioc (0 : ℝ) 1}
-    let Qrest : Set (Fin n → ℝ) := {y | ∀ j, y j ∈ Set.Ioc (0 : ℝ) 1}
-    have hpre : e.symm ⁻¹' Q = Set.Ioc (0 : ℝ) 1 ×ˢ Qrest := by
-      ext ⟨t, y⟩
-      simp only [e, Q, Qrest, Set.mem_preimage, Set.mem_prod, Set.mem_ofPred_eq,
-        MeasurableEquiv.piFinSuccAbove_symm_apply]
-      constructor
-      · intro h
-        exact ⟨by simpa using h i, fun j => by simpa using h (i.succAbove j)⟩
-      · rintro ⟨ht, hy⟩ j
-        exact i.succAboveCases (by simpa using ht) (fun r => by simpa using hy r) j
-    have hfactor : ∀ (g : UnitAddTorus (Fin (n + 1)) → ℂ) (t : ℝ) (y : Fin n → ℝ),
-        UnitAddTorus.mFourier (-k) (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle)) •
-            g (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle)) =
-          (∏ r : Fin n, fourier (-k (i.succAbove r)) (y r : UnitAddCircle)) *
-            (fourier (-k i) (t : UnitAddCircle) *
-              g (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle))) := by
-      intro g t y
-      simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, Pi.neg_apply, smul_eq_mul]
-      rw [Fin.prod_univ_succAbove _ i]
-      simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
-      ring
-    have hrewrite : ∀ (g : UnitAddTorus (Fin (n + 1)) → ℂ), Continuous g →
-        UnitAddTorus.mFourierCoeff g k =
-          ∫ y in Qrest,
-            (∏ r : Fin n, fourier (-k (i.succAbove r)) (y r : UnitAddCircle)) *
-              ∫ t in (0 : ℝ)..1,
-                fourier (-k i) (t : UnitAddCircle) *
-                  g (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle)) := by
-      intro g hg
-      rw [UnitAddTorus.mFourierCoeff_eq_integral g k (fun _ => 0)]
-      simp only [zero_add]
-      have hmp : MeasurePreserving e.symm volume volume :=
-        (volume_preserving_piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) i).symm
-      have hmeas_prod :
-          ∫ x in Q, UnitAddTorus.mFourier (-k) (fun j => (x j : UnitAddCircle)) •
-              g (fun j => (x j : UnitAddCircle)) =
-            ∫ p in Set.Ioc (0 : ℝ) 1 ×ˢ Qrest,
-              UnitAddTorus.mFourier (-k) (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : ℝ) : UnitAddCircle)) •
-                g (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : ℝ) : UnitAddCircle)) := by
-        rw [← hpre]
-        exact (hmp.setIntegral_preimage_emb e.symm.measurableEmbedding _ Q).symm
-      change (∫ x in Q, _) = _
-      rw [hmeas_prod]
-      have hcont_p : Continuous (fun p : ℝ × (Fin n → ℝ) =>
-          UnitAddTorus.mFourier (-k) (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : ℝ) : UnitAddCircle)) •
-            g (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : ℝ) : UnitAddCircle))) := by
-        have hinj : Continuous (fun p : ℝ × (Fin n → ℝ) =>
-            (fun j : Fin (n + 1) => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : ℝ) : UnitAddCircle))) := by
-          refine continuous_pi fun j => ?_
-          refine i.succAboveCases ?_ ?_ j
-          · simp only [Fin.insertNth_apply_same]
-            exact continuous_quotient_mk'.comp continuous_fst
-          · intro r
-            simp only [Fin.insertNth_apply_succAbove]
-            exact continuous_quotient_mk'.comp ((continuous_apply r).comp continuous_snd)
-        exact ((UnitAddTorus.mFourier (-k)).continuous.comp hinj).smul (hg.comp hinj)
-      have hQrest_eq : Qrest = Set.univ.pi fun _ : Fin n => Set.Ioc (0 : ℝ) 1 := by
-        ext y; simp [Qrest]
-      have hcomp_eq : IsCompact (Set.Icc (0 : ℝ) 1 ×ˢ Set.univ.pi fun _ : Fin n => Set.Icc (0 : ℝ) 1) :=
-        isCompact_Icc.prod (isCompact_univ_pi fun _ => isCompact_Icc)
-      have hint : IntegrableOn (fun p : ℝ × (Fin n → ℝ) =>
-          UnitAddTorus.mFourier (-k) (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : ℝ) : UnitAddCircle)) •
-            g (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : ℝ) : UnitAddCircle)))
-          (Set.Ioc (0 : ℝ) 1 ×ˢ Qrest) volume := by
-        refine (hcont_p.continuousOn.integrableOn_compact hcomp_eq).mono_set ?_
-        rw [hQrest_eq]
-        exact Set.prod_mono Set.Ioc_subset_Icc_self
-          (Set.pi_mono fun _ _ => Set.Ioc_subset_Icc_self)
-      rw [show ∫ p in Set.Ioc (0 : ℝ) 1 ×ˢ Qrest,
-            UnitAddTorus.mFourier (-k) (fun j => (Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : UnitAddCircle)) •
-              g (fun j => (Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : UnitAddCircle)) =
-          ∫ p, UnitAddTorus.mFourier (-k) (fun j => (Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : UnitAddCircle)) •
-              g (fun j => (Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i p.1 p.2 j : UnitAddCircle))
-            ∂((volume.restrict (Set.Ioc (0 : ℝ) 1)).prod (volume.restrict Qrest)) by
-        rw [Measure.prod_restrict, ← Measure.volume_eq_prod]]
-      rw [MeasureTheory.integral_prod_symm _ (by rwa [Measure.prod_restrict, ← Measure.volume_eq_prod])]
-      refine setIntegral_congr_fun ?_ fun y _ => ?_
-      · rw [hQrest_eq]; exact MeasurableSet.univ_pi fun _ => measurableSet_Ioc
-      · simp_rw [hfactor g _ y]
-        rw [integral_const_mul, ← intervalIntegral.integral_of_le zero_le_one]
-    rw [hrewrite df hdf_cont, hrewrite f hf_cont, ← integral_const_mul]
-    refine setIntegral_congr_fun ?_ fun y _ => ?_
-    · have : Qrest = Set.univ.pi fun _ : Fin n => Set.Ioc (0 : ℝ) 1 := by ext y; simp [Qrest]
-      rw [this]; exact MeasurableSet.univ_pi fun _ => measurableSet_Ioc
-    · have h1d :
-          (∫ t in (0 : ℝ)..1,
-            fourier (-k i) (t : UnitAddCircle) *
-              df (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle))) =
-          Complex.I * (torusFreq k i : ℂ) *
-            ∫ t in (0 : ℝ)..1,
-              fourier (-k i) (t : UnitAddCircle) *
-                f (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle)) := by
-        let g1 : ℝ → ℂ := fun u => f (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i u y j : ℝ) : UnitAddCircle))
-        let dg1 : ℝ → ℂ := fun u => df (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i u y j : ℝ) : UnitAddCircle))
-        have hg1_deriv : ∀ u ∈ Set.Icc (0 : ℝ) 1, HasDerivAt g1 (dg1 u) u := by
-          intro u hu
-          have hd := hderiv (Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i 0 y) u hu
-          have hfun_eq : (fun v : ℝ => f (fun j => ((Function.update (Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i 0 y) i v j : ℝ) : UnitAddCircle))) = g1 := by
-            ext v
-            congr 1; funext j
-            refine i.succAboveCases ?_ ?_ j <;> simp
-          have hval_eq : df (fun j => ((Function.update (Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i 0 y) i u j : ℝ) : UnitAddCircle)) = dg1 u := by
-            congr 1; funext j
-            refine i.succAboveCases ?_ ?_ j <;> simp
-          rwa [hfun_eq, hval_eq] at hd
-        have hg1_per : g1 1 = g1 0 := by
-          dsimp only [g1]
-          congr 1; funext j
-          refine i.succAboveCases ?_ ?_ j
-          · simp only [Fin.insertNth_apply_same]
-            have h10 : ((1 : ℝ) : UnitAddCircle) = ((0 : ℝ) : UnitAddCircle) := by
-              rw [QuotientAddGroup.eq]; simp
-            exact h10
-          · intro r; simp
-        have hdg1_cont : Continuous dg1 := by
-          refine hdf_cont.comp (continuous_pi fun j => ?_)
-          refine i.succAboveCases ?_ ?_ j
-          · simp only [Fin.insertNth_apply_same]; exact continuous_quotient_mk'
-          · intro r; simp only [Fin.insertNth_apply_succAbove]; exact continuous_const
-        by_cases hki : k i = 0
-        · simp only [hki, neg_zero, fourier_zero, one_mul, torusFreq_apply, Int.cast_zero,
-            mul_zero, Complex.ofReal_zero, zero_mul]
-          have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-            (fun u hu => hg1_deriv u (by simpa [Set.uIcc_of_le zero_le_one] using hu))
-            (hdg1_cont.intervalIntegrable 0 1)
-          rw [hftc, hg1_per, sub_self]
-        · have hcoeff := fourierCoeffOn_of_hasDerivAt (a := (0 : ℝ)) (b := 1) zero_lt_one hki
-            (fun u hu => hg1_deriv u (by simpa [Set.uIcc_of_le zero_le_one] using hu))
-            (hdg1_cont.intervalIntegrable 0 1)
-          simp only [sub_zero, hg1_per, sub_self, mul_zero, zero_sub,
-            fourierCoeffOn_eq_integral, div_one, one_div, one_smul, Complex.ofReal_one,
-            Complex.ofReal_zero, one_mul, smul_eq_mul] at hcoeff
-          have hnz : (-2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ)) ≠ 0 :=
-            mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
-              Complex.I_ne_zero) (Int.cast_ne_zero.mpr hki)
-          have hmul := congr_arg (fun z : ℂ => (-2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ)) * z) hcoeff
-          simp only [← mul_assoc, mul_inv_cancel₀ hnz, one_mul] at hmul
-          have hneg := congr_arg Neg.neg hmul
-          simp only [neg_neg] at hneg
-          have hdg_eq : (∫ x in (0 : ℝ)..1, fourier (-k i) (x : UnitAddCircle) * dg1 x) =
-              2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ) *
-                ∫ x in (0 : ℝ)..1, fourier (-k i) (x : UnitAddCircle) * g1 x := by
-            have hconv : ∀ (h : ℝ → ℂ),
-                (∫ x in (0 : ℝ)..1, @fourier (1 - 0) (-k i) (x : AddCircle ((1 : ℝ) - 0)) * h x) =
-                (∫ x in (0 : ℝ)..1, fourier (-k i) (x : UnitAddCircle) * h x) := by
-              intro h
-              refine intervalIntegral.integral_congr fun x _ => ?_
-              simp only [fourier_coe_apply, sub_zero]
-            convert hneg.symm using 1
-            · exact (hconv dg1).symm
-            · calc 2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ) *
-                      ∫ x in (0 : ℝ)..1, fourier (-k i) (x : UnitAddCircle) * g1 x
-                  = -(-2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ) *
-                      ∫ x in (0 : ℝ)..1, fourier (-k i) (x : UnitAddCircle) * g1 x) := by ring
-                _ = _ := by
-                    congr 2
-                    exact (hconv g1).symm
-          rw [show (∫ t in (0 : ℝ)..1, fourier (-k i) (t : UnitAddCircle) * dg1 t) =
-                (∫ x in (0 : ℝ)..1, fourier (-k i) (x : UnitAddCircle) * dg1 x) from rfl,
-              hdg_eq, torusFreq_apply]
-          push_cast
-          ring
-      change _ * (∫ t in (0 : ℝ)..1, fourier (-k i) (t : UnitAddCircle) *
-            df (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle))) =
-          Complex.I * (torusFreq k i : ℂ) *
-            (_ * ∫ t in (0 : ℝ)..1, fourier (-k i) (t : UnitAddCircle) *
-              f (fun j => ((Fin.insertNth (α := fun _ : Fin (n + 1) => ℝ) i t y j : ℝ) : UnitAddCircle)))
-      rw [h1d]
-      ring
+  let γ : ℝ → UnitAddTorus (Fin d) := fun t => Pi.single i (t : UnitAddCircle)
+  have hγ₀ : γ 0 = 0 := by
+    ext j
+    by_cases hj : j = i <;> simp [γ, hj]
+  have hmF : (fun t : ℝ => UnitAddTorus.mFourier k (γ t)) =
+      fun t : ℝ => Complex.exp ((2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ)) * (t : ℂ)) := by
+    funext t
+    simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, γ]
+    rw [Finset.prod_eq_single i]
+    · simp only [Pi.single_eq_same, fourier_coe_apply]
+      congr 1; push_cast; ring
+    · intro j _ hj
+      simp [Pi.single_eq_of_ne hj, fourier_apply]
+    · intro hi
+      exact (hi (Finset.mem_univ i)).elim
+  have hγ : HasDerivAt (fun t : ℝ => UnitAddTorus.mFourier k (γ t))
+      (Complex.I * (torusFreq k i : ℂ)) 0 := by
+    rw [hmF]
+    have hlin : HasDerivAt
+        (fun t : ℝ => (2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ)) * (t : ℂ))
+        (2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ)) 0 := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ))).const_mul
+        (2 * (Real.pi : ℂ) * Complex.I * (k i : ℂ))
+    simpa [torusFreq_apply, mul_comm, mul_left_comm, mul_assoc] using hlin.cexp
+  have hdir : ∀ (x : UnitAddTorus (Fin d)) (t : ℝ),
+      HasDerivAt (fun r => f (x + γ r)) (df (x + γ t)) t := by
+    intro x t
+    have hx_lift : ∀ j : Fin d, ∃ r : ℝ, (r : UnitAddCircle) = x j :=
+      fun j => QuotientAddGroup.mk_surjective (x j)
+    choose x₀ hx₀ using hx_lift
+    let s₀ : ℝ := x₀ i + t
+    let n : ℤ := ⌊s₀⌋
+    let t₀ : ℝ := Int.fract s₀
+    have ht₀ : t₀ ∈ Set.Icc (0 : ℝ) 1 := ⟨Int.fract_nonneg s₀, (Int.fract_lt_one s₀).le⟩
+    have hd := hderiv x₀ t₀ ht₀
+    have haff : HasDerivAt (fun r : ℝ => x₀ i + r - (n : ℝ)) 1 t := by
+      simpa using ((hasDerivAt_id t).const_add (x₀ i)).sub_const (n : ℝ)
+    have ht_eq : x₀ i + t - (n : ℝ) = t₀ := rfl
+    have hcomp : HasDerivAt
+        (fun r : ℝ => f (fun j => (Function.update x₀ i (x₀ i + r - (n : ℝ)) j : UnitAddCircle)))
+        (df (fun j => (Function.update x₀ i t₀ j : UnitAddCircle))) t := by
+      have hd' : HasDerivAt
+          (fun u : ℝ => f (fun j => (Function.update x₀ i u j : UnitAddCircle)))
+          (df (fun j => (Function.update x₀ i t₀ j : UnitAddCircle)))
+          (x₀ i + t - (n : ℝ)) := by rwa [ht_eq]
+      simpa only [Function.comp_def, one_smul] using hd'.scomp t haff
+    have hpt : ∀ r : ℝ,
+        (fun j : Fin d => (Function.update x₀ i (x₀ i + r - (n : ℝ)) j : UnitAddCircle)) =
+          x + γ r := by
+      intro r
+      funext j
+      by_cases hj : j = i
+      · subst hj
+        simp only [Function.update_self, Pi.add_apply, γ, Pi.single_eq_same]
+        have hper : ((x₀ j + r - (n : ℝ) : ℝ) : UnitAddCircle) =
+            ((x₀ j + r : ℝ) : UnitAddCircle) := by
+          rw [QuotientAddGroup.eq]
+          refine ⟨n, ?_⟩
+          simp [zsmul_eq_mul]
+        rw [hper, QuotientAddGroup.mk_add, hx₀ j]
+      · simp [Function.update_of_ne hj, γ, Pi.single_eq_of_ne hj, hx₀ j]
+    have hval :
+        df (fun j => (Function.update x₀ i t₀ j : UnitAddCircle)) = df (x + γ t) := by
+      rw [← ht_eq, hpt t]
+    rw [hval] at hcomp
+    exact hcomp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun r => by dsimp only; rw [hpt r])
+  simpa only [smul_eq_mul] using
+    TruthMines.Core.Geometry.Hodge.TorusFourierCharacters.coefficient_derivative_of_translate
+      k hf_cont hdf_cont hγ₀ hγ hdir
 
 end
 

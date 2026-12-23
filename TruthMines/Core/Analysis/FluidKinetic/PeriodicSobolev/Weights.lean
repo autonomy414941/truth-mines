@@ -18,15 +18,14 @@ Sobolev weight `sobolevWeight s k = (1 + ‖torusFreq k‖ ^ 2) ^ (s / 2)` for a
 `s : ℝ`, and establishes the algebraic, comparison, decay, and lattice summability estimates needed
 throughout the periodic Sobolev package:
 
-* `sobolevWeight_pos`, `sobolevWeight_neg_mode`, `sobolevWeight_add`, `sobolevWeight_mono`,
+* `sobolevWeight_pos`, `sobolevWeight_add`, `sobolevWeight_mono`,
   `sobolevWeight_sq`, and `sobolevWeight_zero`.
-* `sobolevWeight_subadd_mul`: subadditivity bound
-  `sobolevWeight s k ≤ max 1 (2 ^ (s - 1)) * (sobolevWeight s m + sobolevWeight s (k - m))`
+* `sobolevWeight_le_subadd`: subadditivity bound
+  `sobolevWeight s k ≤ sobolevSubaddConst s * (sobolevWeight s m + sobolevWeight s (k - m))`
   for `0 ≤ s`.
-* `four_pi_sq_le_norm_torusFreq_sq` and `freq_tail_weight_le`: uniform lower bounds on nonzero
+* `four_pi_sq_le_norm_torusFreq_sq` and `sobolevWeight_tail_le`: uniform lower bounds on nonzero
   frequencies and frequencies outside `[-R, R]^d`.
-* `tendsto_sobolevWeight_neg_cofinite`: decay `sobolevWeight (-r) k → 0` along `Filter.cofinite`
-  for every `0 < r`.
+* `tendsto_freqTailBound_zero`: decay `freqTailBound r R → 0` as `R → ∞` for every `0 < r`.
 * `summable_one_add_norm_torusFreq_sq_rpow_neg` and `summable_sobolevWeight_neg_sq`:
   `∑' k : Fin d → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ (-s) < ∞` whenever `(d : ℝ) < 2 * s`.
 -/
@@ -65,11 +64,6 @@ theorem torusFreq_add {d : ℕ} (k m : Fin d → ℤ) : torusFreq (k + m) = toru
   simp [torusFreq_apply]
   ring
 
-theorem torusFreq_sub {d : ℕ} (k m : Fin d → ℤ) : torusFreq (k - m) = torusFreq k - torusFreq m := by
-  ext i
-  simp [torusFreq_apply]
-  ring
-
 theorem torusFreq_ne_zero {d : ℕ} {k : Fin d → ℤ} (hk : k ≠ 0) : torusFreq k ≠ 0 := by
   intro hzero
   apply hk
@@ -89,9 +83,6 @@ theorem norm_torusFreq_sq {d : ℕ} (k : Fin d → ℤ) :
 theorem norm_torusFreq_sq_pos {d : ℕ} {k : Fin d → ℤ} (hk : k ≠ 0) :
     0 < ‖torusFreq k‖ ^ 2 :=
   sq_pos_of_pos (norm_pos_iff.mpr (torusFreq_ne_zero hk))
-
-theorem norm_torusFreq_neg {d : ℕ} (k : Fin d → ℤ) : ‖torusFreq (-k)‖ = ‖torusFreq k‖ := by
-  rw [torusFreq_neg, norm_neg]
 
 theorem four_pi_sq_mul_sq_le_norm_torusFreq_sq {d : ℕ} (k : Fin d → ℤ) (i : Fin d) :
     (2 * Real.pi * (k i : ℝ)) ^ 2 ≤ ‖torusFreq k‖ ^ 2 := by
@@ -142,19 +133,10 @@ theorem sobolevWeight_zero_mode {d : ℕ} (s : ℝ) :
     sobolevWeight (d := d) s 0 = 1 := by
   simp [sobolevWeight]
 
-theorem sobolevWeight_neg_mode {d : ℕ} (s : ℝ) (k : Fin d → ℤ) :
-    sobolevWeight s (-k) = sobolevWeight s k := by
-  simp [sobolevWeight, norm_torusFreq_neg]
-
 theorem sobolevWeight_add {d : ℕ} (s t : ℝ) (k : Fin d → ℤ) :
     sobolevWeight (s + t) k = sobolevWeight s k * sobolevWeight t k := by
   unfold sobolevWeight
   rw [add_div, Real.rpow_add (one_add_norm_torusFreq_sq_pos k)]
-
-theorem sobolevWeight_sub {d : ℕ} (s t : ℝ) (k : Fin d → ℤ) :
-    sobolevWeight (s - t) k = sobolevWeight s k / sobolevWeight t k := by
-  unfold sobolevWeight
-  rw [sub_div, Real.rpow_sub (one_add_norm_torusFreq_sq_pos k)]
 
 theorem sobolevWeight_neg_order {d : ℕ} (s : ℝ) (k : Fin d → ℤ) :
     sobolevWeight (-s) k = (sobolevWeight s k)⁻¹ := by
@@ -348,22 +330,6 @@ theorem tendsto_freqTailBound_zero {r : ℝ} (hr : 0 < r) :
   have hcomp := (tendsto_rpow_neg_atTop (by linarith : 0 < r / 2)).comp hbase
   refine hcomp.congr fun R => ?_
   simp only [Function.comp_apply, freqTailBound, neg_div]
-
-/-- For every `r > 0`, `sobolevWeight (-r) k → 0` along the cofinite filter on `Fin d → ℤ`. -/
-theorem tendsto_sobolevWeight_neg_cofinite {d : ℕ} {r : ℝ} (hr : 0 < r) :
-    Tendsto (fun k : Fin d → ℤ => sobolevWeight (-r) k) cofinite (nhds 0) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have htail := (tendsto_freqTailBound_zero hr).eventually (gt_mem_nhds hε)
-  obtain ⟨R, hR⟩ := htail.exists
-  refine (freqCube d R).finite_toSet.subset ?_
-  intro k hk
-  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hk
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg (sobolevWeight_nonneg (-r) k)] at hk
-  by_contra hnot
-  have hle : sobolevWeight (-r) k ≤ freqTailBound r R := by
-    simpa only [zero_sub, sub_zero] using sobolevWeight_tail_le (s := r) (t := 0) hr.le hnot
-  linarith
 
 /-! ## Lattice Summability of Negative Sobolev Weights -/
 

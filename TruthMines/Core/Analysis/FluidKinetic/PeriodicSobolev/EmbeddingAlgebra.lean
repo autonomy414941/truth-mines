@@ -5,6 +5,7 @@ public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.Differential
 
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -73,14 +74,6 @@ def sobolevEmbedConst (d : ℕ) (r : ℝ) : ℝ :=
 theorem sobolevEmbedConst_nonneg (d : ℕ) (r : ℝ) : 0 ≤ sobolevEmbedConst d r :=
   Real.sqrt_nonneg _
 
-theorem sobolevEmbedConst_pos (d : ℕ) (r : ℝ) (hr : (d : ℝ) < 2 * r) :
-    0 < sobolevEmbedConst d r := by
-  unfold sobolevEmbedConst
-  apply Real.sqrt_pos.mpr
-  have hsum := summable_sobolevWeight_neg_sq hr
-  exact lt_of_lt_of_le (sq_pos_of_pos (sobolevWeight_pos (-r) 0))
-    (hsum.le_tsum 0 fun k _ => sq_nonneg _)
-
 /-- Cauchy–Schwarz bound for weighted Fourier coefficients: for `(d : ℝ) < 2 * r`, every finite
 sum satisfies `∑ k ∈ S, ⟨2π k⟩^{s - r} |û(k)| ≤ C_{d,r} ‖u‖_{H^s}`. -/
 private theorem sum_weight_mul_norm_coeff_le (hr : (d : ℝ) < 2 * r)
@@ -139,44 +132,7 @@ theorem tsum_norm_coeff_le (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
 
 /-! ## Continuous Embedding `H^s(𝕋^d) ↪ C(UnitAddTorus (Fin d), ℂ)` -/
 
-/-- Continuous linear map extracting the `k`-th Fourier coefficient of a continuous function on
-`UnitAddTorus (Fin d)`. -/
-private def mFourierCoeffContCLM (k : Fin d → ℤ) : C(UnitAddTorus (Fin d), ℂ) →L[ℂ] ℂ :=
-  LinearMap.mkContinuous
-    { toFun := fun f => UnitAddTorus.mFourierCoeff f k
-      map_add' := fun f g => by
-        unfold UnitAddTorus.mFourierCoeff
-        have hf : Integrable (fun t => UnitAddTorus.mFourier (-k) t • f t) volume :=
-          ((UnitAddTorus.mFourier (-k)).continuous.smul f.continuous).integrable_of_hasCompactSupport
-            (HasCompactSupport.of_compactSpace _)
-        have hg : Integrable (fun t => UnitAddTorus.mFourier (-k) t • g t) volume :=
-          ((UnitAddTorus.mFourier (-k)).continuous.smul g.continuous).integrable_of_hasCompactSupport
-            (HasCompactSupport.of_compactSpace _)
-        simp_rw [ContinuousMap.add_apply, smul_add]
-        exact integral_add hf hg
-      map_smul' := fun c f => by
-        unfold UnitAddTorus.mFourierCoeff
-        simp only [ContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply]
-        have : (fun t => UnitAddTorus.mFourier (-k) t * (c * f t)) =
-            fun t => c * (UnitAddTorus.mFourier (-k) t * f t) := by ext t; ring
-        rw [this, integral_const_mul] }
-    1
-    (fun f => by
-      change ‖∫ t, UnitAddTorus.mFourier (-k) t • f t‖ ≤ 1 * ‖f‖
-      rw [one_mul]
-      calc ‖∫ t, UnitAddTorus.mFourier (-k) t • f t‖
-          ≤ ∫ t, ‖UnitAddTorus.mFourier (-k) t • f t‖ := norm_integral_le_integral_norm _
-        _ ≤ ∫ _t : UnitAddTorus (Fin d), ‖f‖ := by
-            refine integral_mono_of_nonneg (ae_of_all _ fun _ => norm_nonneg _)
-              (integrable_const _) (ae_of_all _ fun t => ?_)
-            dsimp only
-            rw [norm_smul]
-            have hm : ‖UnitAddTorus.mFourier (-k) t‖ ≤ 1 :=
-              ((UnitAddTorus.mFourier (-k)).norm_coe_le_norm t).trans_eq UnitAddTorus.mFourier_norm
-            exact mul_le_of_le_one_left (norm_nonneg _) hm |>.trans (f.norm_coe_le_norm t)
-        _ = ‖f‖ := by simp)
-
-private theorem hasSum_mFourier_smul (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
+private theorem summable_mFourier_smul (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
     Summable (fun k : Fin d → ℤ => f.coeff k • UnitAddTorus.mFourier k) := by
   refine Summable.of_norm ?_
   refine (summable_norm_coeff hs f).congr fun k => ?_
@@ -189,7 +145,7 @@ def toContinuousMapCLM (hs : (d : ℝ) < 2 * s) :
   LinearMap.mkContinuous
     { toFun := fun f => ∑' k : Fin d → ℤ, f.coeff k • UnitAddTorus.mFourier k
       map_add' := fun f g => by
-        have h := (hasSum_mFourier_smul hs f).tsum_add (hasSum_mFourier_smul hs g)
+        have h := (summable_mFourier_smul hs f).tsum_add (summable_mFourier_smul hs g)
         rw [← h]
         refine tsum_congr fun k => ?_
         ext x
@@ -197,7 +153,7 @@ def toContinuousMapCLM (hs : (d : ℝ) < 2 * s) :
           PeriodicSobolev.coeff_add, add_mul]
       map_smul' := fun c f => by
         simp only [RingHom.id_apply]
-        have h := (hasSum_mFourier_smul hs f).tsum_const_smul c
+        have h := (summable_mFourier_smul hs f).tsum_const_smul c
         rw [← h]
         refine tsum_congr fun k => ?_
         ext x
@@ -215,7 +171,7 @@ def toContinuousMapCLM (hs : (d : ℝ) < 2 * s) :
         have hsum_x : HasSum (fun k : Fin d → ℤ => f.coeff k * UnitAddTorus.mFourier k x)
             ((∑' k : Fin d → ℤ, f.coeff k • UnitAddTorus.mFourier k) x) := by
           simpa only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply, smul_eq_mul] using
-            (ContinuousMap.evalCLM ℂ x).hasSum (hasSum_mFourier_smul hs f).hasSum
+            (ContinuousMap.evalCLM ℂ x).hasSum (summable_mFourier_smul hs f).hasSum
         rw [← hsum_x.tsum_eq]
         calc ‖∑' k : Fin d → ℤ, f.coeff k * UnitAddTorus.mFourier k x‖
             ≤ ∑' k : Fin d → ℤ, ‖f.coeff k * UnitAddTorus.mFourier k x‖ :=
@@ -245,7 +201,7 @@ def toContinuousMapCLM (hs : (d : ℝ) < 2 * s) :
 
 theorem hasSum_toContinuousMapCLM (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
     HasSum (fun k : Fin d → ℤ => f.coeff k • UnitAddTorus.mFourier k) (toContinuousMapCLM hs f) :=
-  (hasSum_mFourier_smul hs f).hasSum
+  (summable_mFourier_smul hs f).hasSum
 
 theorem hasSum_toContinuousMapCLM_apply (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s)
     (x : UnitAddTorus (Fin d)) :
@@ -264,24 +220,14 @@ theorem norm_toContinuousMapCLM_le (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev
 theorem mFourierCoeff_toContinuousMapCLM (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s)
     (k : Fin d → ℤ) :
     UnitAddTorus.mFourierCoeff (toContinuousMapCLM hs f) k = f.coeff k := by
-  have hsum := (mFourierCoeffContCLM k).hasSum (hasSum_toContinuousMapCLM hs f)
-  have hterm : ∀ m : Fin d → ℤ,
-      mFourierCoeffContCLM k (f.coeff m • UnitAddTorus.mFourier m) =
-        if m = k then f.coeff k else 0 := by
-    intro m
-    rw [map_smul, smul_eq_mul]
-    change f.coeff m * UnitAddTorus.mFourierCoeff (UnitAddTorus.mFourier m) k = _
-    rw [← UnitAddTorus.mFourierCoeff_toLp, ← UnitAddTorus.mFourierBasis_repr,
-      HilbertBasis.repr_apply_apply]
-    have hm : ContinuousMap.toLp 2 volume ℂ (UnitAddTorus.mFourier m) =
-        UnitAddTorus.mFourierBasis m := by
-      rw [UnitAddTorus.coe_mFourierBasis]
-    rw [hm, orthonormal_iff_ite.mp UnitAddTorus.mFourierBasis.orthonormal]
-    by_cases hmk : m = k
-    · subst hmk; simp
-    · simp [hmk, Ne.symm hmk]
-  have hsum' := hsum.congr_fun fun m => (hterm m).symm
-  exact hsum'.unique (hasSum_ite_eq k (f.coeff k))
+  have hfun : (⇑(toContinuousMapCLM hs f) : UnitAddTorus (Fin d) → ℂ) =
+      fun x => ∑' n : Fin d → ℤ, UnitAddTorus.mFourier n x • f.coeff n := by
+    funext x
+    rw [← (hasSum_toContinuousMapCLM_apply hs f x).tsum_eq]
+    exact tsum_congr fun n => by simp only [smul_eq_mul, mul_comm]
+  rw [hfun]
+  exact TruthMines.Core.Geometry.Hodge.TorusFourierCoefficients.fourierCoeff_series
+    f.coeff (summable_norm_coeff hs f) k
 
 theorem toContinuousMapCLM_injective (hs : (d : ℝ) < 2 * s) :
     Function.Injective (toContinuousMapCLM (d := d) hs) := by
@@ -504,8 +450,6 @@ theorem hasDerivAt_liftReal (hs : (d : ℝ) < 2 * s) (hs1 : (d : ℝ) + 2 < 2 * 
     HasDerivAt (fun t : ℝ => liftReal hs f (x + t • EuclideanSpace.single i 1))
       (liftReal (by linarith : (d : ℝ) < 2 * (s - 1))
         (partialDerivCLM i (s - 1) (by rwa [sub_add_cancel])) x) 0 := by
-  let f' : PeriodicSobolev d s := f
-  let g : PeriodicSobolev d (s - 1) := partialDerivCLM i (s - 1) (by simpa [sub_add_cancel] using f)
   have heq : ∀ y : Space d, liftReal hs f y =
       ∑' m : Fin d → ℤ, f.coeff m • UnitAddTorus.mFourier m (torusProj y) := fun y =>
     (hasSum_toContinuousMapCLM_apply hs f (torusProj y)).tsum_eq.symm
@@ -688,12 +632,6 @@ private theorem young_l1_l2 {a b : (Fin d → ℤ) → ℝ}
 `H^s(𝕋^d)` when `(d : ℝ) < 2 * s`. -/
 def sobolevAlgebraConst (d : ℕ) (s : ℝ) : ℝ :=
   2 * sobolevSubaddConst s * sobolevEmbedConst d s
-
-theorem sobolevAlgebraConst_nonneg (d : ℕ) (s : ℝ) : 0 ≤ sobolevAlgebraConst d s := by
-  unfold sobolevAlgebraConst
-  have := sobolevSubaddConst_pos s
-  have := sobolevEmbedConst_nonneg d s
-  positivity
 
 theorem conv_mem_and_tame (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
     (∀ k, Summable (fun m => f.coeff m * g.coeff (k - m))) ∧

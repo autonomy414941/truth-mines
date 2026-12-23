@@ -31,7 +31,7 @@ Main definitions and theorems:
 * `inclusionCLM hst : PeriodicSobolev d s →L[ℂ] PeriodicSobolev d t` for `t ≤ s`, with contractivity,
   injectivity, functoriality, and compatibility with `toL2CLM`.
 * `mode s k` and `span_mode_closure_eq_top`: trigonometric polynomial density in `H^s(𝕋^d)`.
-* `mulCLM_diag` helper `ofCoeff`: construct elements from weighted `ℓ²` bounds.
+* `multiplierCLM` and `ofCoeff`: bounded Fourier multipliers and elements from weighted `ℓ²` bounds.
 * `IsRealValued` predicate matching a.e. real-valued `L²` functions.
 -/
 
@@ -173,10 +173,6 @@ theorem norm_toWeighted_eq (f : PeriodicSobolev d s) (k : Fin d → ℤ) :
     ‖f.toWeighted k‖ = sobolevWeight s k * ‖f.coeff k‖ := by
   rw [toWeighted_eq_weight_mul_coeff, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (sobolevWeight_nonneg s k)]
-
-theorem norm_coeff_eq (f : PeriodicSobolev d s) (k : Fin d → ℤ) :
-    ‖f.coeff k‖ = sobolevWeight (-s) k * ‖f.toWeighted k‖ := by
-  simp only [coeff, norm_mul, Complex.norm_real, Real.norm_of_nonneg (sobolevWeight_nonneg (-s) k)]
 
 @[simp] theorem coeff_zero (k : Fin d → ℤ) : (0 : PeriodicSobolev d s).coeff k = 0 := by
   simp [coeff]
@@ -492,7 +488,8 @@ theorem toL2CLM_mode (hs : 0 ≤ s) (k : Fin d → ℤ) :
   rw [← UnitAddTorus.mFourierBasis_repr, ← UnitAddTorus.coe_mFourierBasis]
   rw [HilbertBasis.repr_apply_apply, orthonormal_iff_ite.mp UnitAddTorus.mFourierBasis.orthonormal]
 
-/-- Trigonometric polynomials (the `ℂ`-linear span of `mode s`) are dense in `H^s(𝕋^d)`. -/
+/-- Every element `f ∈ H^s(𝕋^d)` equals the unconditionally convergent Fourier-mode series
+`∑' k, f.coeff k • mode s k` in the `H^s(𝕋^d)` norm. -/
 theorem hasSum_mode_series (f : PeriodicSobolev d s) :
     HasSum (fun k : Fin d → ℤ => f.coeff k • mode s k) f := by
   have h := ((toWeightedEquiv d s).symm.toContinuousLinearEquiv.hasSum).mpr
