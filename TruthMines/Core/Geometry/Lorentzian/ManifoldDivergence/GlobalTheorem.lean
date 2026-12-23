@@ -55,11 +55,10 @@ omit [ChartedSpace H M] [IsManifold I ∞ M] in
 private lemma extend_target_mem_nhdsWithin_range (e : OpenPartialHomeomorph M H)
     {y : Euc} (hy : y ∈ (e.extend I).target) :
     (e.extend I).target ∈ 𝓝[range I] y := by
-  rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
-  refine ⟨I.symm ⁻¹' e.target,
-    (e.open_target.preimage I.continuous_invFun).mem_nhds ((mem_extend_target_iff (I := I) e).mp hy).2,
-    ?_⟩
-  rw [e.extend_target, inter_comm]
+  have hs : (e.extend I).symm y ∈ e.source :=
+    (e.extend_source (I := I)) ▸ (e.extend I).map_target hy
+  have h := e.extend_target_mem_nhdsWithin (I := I) hs
+  rwa [(e.extend I).right_inv hy] at h
 
 private lemma chartDivergence_finsetSum_smul {ι : Type*}
     (g : PseudoRiemannianMetric I M)
@@ -120,7 +119,7 @@ private lemma metricDivergence_smul_eq_zero_of_notMem_tsupport
     (e.extend I).left_inv ((e.extend_source (I := I)).symm ▸ hps)
   have hmem_tgt : (e.extend I).symm ⁻¹' (tsupport φ)ᶜ ∈ 𝓝[range I] (e.extend I p) := by
     have hnb : (e.extend I).symm ⁻¹' (tsupport φ)ᶜ ∈ 𝓝[(e.extend I).target] (e.extend I p) :=
-      ((continuousOn_extend_symm (I := I) e).continuousWithinAt hy_t).preimage_mem_nhdsWithin
+      ((e.continuousOn_extend_symm (I := I)).continuousWithinAt hy_t).preimage_mem_nhdsWithin
         ((isClosed_tsupport φ).isOpen_compl.mem_nhds (by
           change (e.extend I).symm (e.extend I p) ∉ tsupport φ
           rwa [hleft]))
@@ -318,7 +317,8 @@ omit [ChartedSpace H∂ M] [IsManifold (𝓡∂ (m + 1)) ∞ M] [MeasurableSpace
 private lemma mem_extend_target_nhdsWithin_halfSpace (e : OpenPartialHomeomorph M H∂)
     {y : EucH} (hy : y ∈ (e.extend I∂).target) :
     (e.extend I∂).target ∈ 𝓝[halfSpaceSet m] y := by
-  rw [← range_modelWithCornersEuclideanHalfSpace m]
+  dsimp only [halfSpaceSet]
+  rw [← range_modelWithCornersEuclideanHalfSpace (m + 1)]
   exact extend_target_mem_nhdsWithin_range e hy
 
 omit [MeasurableSpace M] [BorelSpace M] in
@@ -383,7 +383,8 @@ theorem chart_divergence_integral_eq_boundary_flux
   have hdiv := integral_halfSpace_divergence_of_hasCompactSupport F hF_c1
     ⟨(e.extend I∂) '' tsupport X, hK_comp, fun y _ hy => hF_zero_out y hy⟩
   have htarget_sub : (e.extend I∂).target ⊆ halfSpaceSet m := by
-    rw [← range_modelWithCornersEuclideanHalfSpace m, e.extend_target]
+    dsimp only [halfSpaceSet]
+    rw [← range_modelWithCornersEuclideanHalfSpace (m + 1), e.extend_target]
     exact inter_subset_right
   have hlhs : ∫ y in halfSpaceSet m,
       ∑ i : Fin (m + 1), fderivWithin ℝ (fun z => F z i) (halfSpaceSet m) y
@@ -404,7 +405,7 @@ theorem chart_divergence_integral_eq_boundary_flux
           (fun z => chartVolumeDensity g e z * chartVecCoord e X z i) := by
         filter_upwards [hnb] with z hz
         rw [hF_mem z hz, PiLp.smul_apply, smul_eq_mul]
-      rw [range_modelWithCornersEuclideanHalfSpace m,
+      rw [range_modelWithCornersEuclideanHalfSpace (m + 1), show { y : EucH | 0 ≤ y.ofLp 0 } = halfSpaceSet m from rfl,
         hev.fderivWithin_eq (by rw [hF_mem y hyt, PiLp.smul_apply, smul_eq_mul])]
     · rw [Set.indicator_of_notMem hyt]
       by_cases hyh : y ∈ halfSpaceSet m
@@ -449,22 +450,15 @@ private lemma boundaryFlux_continuousOn
   let e := chartAt H∂ p
   have he : e ∈ IsManifold.maximalAtlas I∂ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hps : p ∈ e.source := mem_chart_source H∂ p
-  let proj : EucH → EucB := fun y => WithLp.toLp 2 fun i : Fin m => y i.succ
-  have hproj_cont : Continuous proj :=
-    (PiLp.continuous_toLp 2 (fun _ : Fin m => ℝ)).comp
-      (continuous_pi fun i => PiLp.continuous_apply 2 _ i.succ)
+  let proj : EucH → EucB := halfSpaceProj m
+  have hproj_cont : Continuous proj := (halfSpaceProj m).continuous
   have he_cont : ContinuousOn (e.extend I∂) e.source :=
     (e.contMDiffOn_extend (I := I∂) he).continuousOn
   have he_maps : ∀ q ∈ e.source, e.extend I∂ q ∈ (e.extend I∂).target := fun q hq =>
     (e.extend I∂).map_source ((e.extend_source (I := I∂)).symm ▸ hq)
   have hproj_eq : ∀ q ∈ e.source ∩ (𝓡∂ (m + 1)).boundary M,
-      halfSpaceEmbedding m (proj (e.extend I∂ q)) = e.extend I∂ q := by
-    intro q ⟨hqs, hqb⟩
-    ext i
-    refine Fin.cases ?_ ?_ i
-    · rw [halfSpaceEmbedding_zero]
-      exact ((isBoundaryPoint_iff_extend_zero he hqs).mp hqb).symm
-    · intro j; exact halfSpaceEmbedding_succ m (proj (e.extend I∂ q)) j
+      halfSpaceEmbedding m (proj (e.extend I∂ q)) = e.extend I∂ q := fun q ⟨hqs, hqb⟩ =>
+    halfSpaceEmbedding_proj_of_zero ((isBoundaryPoint_iff_extend_zero he hqs).mp hqb)
   have hproj_mem : ∀ q ∈ e.source ∩ (𝓡∂ (m + 1)).boundary M,
       proj (e.extend I∂ q) ∈ boundaryDom e := by
     intro q hq
@@ -692,32 +686,6 @@ def covDivergence
     (X : PseudoRiemannianMetric.TangentField I M) (p : M) : ℝ :=
   LinearMap.trace ℝ (TangentSpace I p) (cov X p).toLinearMap
 
-private lemma mdifferentiableAt_add_section
-    {σ₁ σ₂ : PseudoRiemannianMetric.TangentField I M} {p : M}
-    (h₁ : MDiffAt (T% σ₁) p) (h₂ : MDiffAt (T% σ₂) p) :
-    MDiffAt (T% (σ₁ + σ₂)) p := by
-  rw [mdifferentiableAt_section] at h₁ h₂ ⊢
-  refine (h₁.add h₂).congr_of_eventuallyEq ?_
-  filter_upwards [(trivializationAt Euc (TangentSpace I) p).open_baseSet.mem_nhds
-    (mem_baseSet_trivializationAt Euc (TangentSpace I) p)] with q hq
-  exact ((trivializationAt Euc (TangentSpace I) p).linear ℝ hq).map_add (σ₁ q) (σ₂ q)
-
-private lemma mdifferentiableAt_sum_section {ι : Type*}
-    {s : Finset ι} {σ : ι → PseudoRiemannianMetric.TangentField I M} {p : M}
-    (hσ : ∀ i ∈ s, MDiffAt (T% (σ i)) p) :
-    MDiffAt (T% (fun q => ∑ i ∈ s, σ i q)) p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    exact (Bundle.mdifferentiableAt_zeroSection (IB := I) (F := Euc) (E := TangentSpace I) (x := p)).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun q => by simp [Bundle.zeroSection])
-  | @insert a t hat ih =>
-    have ha : MDiffAt (T% (σ a)) p := hσ a (Finset.mem_insert_self a t)
-    have ht : MDiffAt (T% (fun q => ∑ i ∈ t, σ i q)) p :=
-      ih fun i hi => hσ i (Finset.mem_insert_of_mem hi)
-    exact (mdifferentiableAt_add_section ha ht).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun q => by simp [Finset.sum_insert hat])
-
 private lemma cov_finset_sum {ι : Type*}
     (cov : CovariantDerivative I Euc (TangentSpace I : M → Type _))
     {s : Finset ι} {σ : ι → PseudoRiemannianMetric.TangentField I M} {p : M}
@@ -732,7 +700,7 @@ private lemma cov_finset_sum {ι : Type*}
   | @insert a t hat ih =>
     have ha : MDiffAt (T% (σ a)) p := hσ a (Finset.mem_insert_self a t)
     have ht : ∀ i ∈ t, MDiffAt (T% (σ i)) p := fun i hi => hσ i (Finset.mem_insert_of_mem hi)
-    have hsum_d := mdifferentiableAt_sum_section (I := I) ht
+    have hsum_d := MDifferentiableAt.sum_section ht
     have hfn : (fun q => ∑ i ∈ insert a t, σ i q) =
         (σ a) + (fun q => ∑ i ∈ t, σ i q) := by
       funext q; simp [Finset.sum_insert hat]
@@ -1079,7 +1047,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       (σ := X) (σ' := fun q => ∑ j : Fin n, Xc j q • E_fld j q)
       (s := U)
       (hX.mdifferentiableAt one_ne_zero)
-      (mdifferentiableAt_sum_section (I := I) fun j _ => (hXc_md j).smul_section (hE_md j p hpU))
+      (MDifferentiableAt.sum_section fun j _ => (hXc_md j).smul_section (hE_md j p hpU))
       (hU_open.mem_nhds hpU) hX_eq_sum
     rw [hcongr]
     change (cov (fun q => ∑ j ∈ Finset.univ, (Xc j • E_fld j) q) p) (b i) = _
@@ -1717,7 +1685,7 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
       have htgt : ((IccLeftChart 0 1).extend I₁).target = e1 ⁻¹' Ico (0 : ℝ) 1 := by
         ext y
         simp only [OpenPartialHomeomorph.extend_target, Set.mem_inter_iff, Set.mem_preimage,
-          Set.mem_Ico, he1_apply, range_modelWithCornersEuclideanHalfSpace, halfSpaceSet]
+          Set.mem_Ico, he1_apply, range_modelWithCornersEuclideanHalfSpace (0 + 1)]
         constructor
         · rintro ⟨hy2, hy0⟩
           have hsym := icc_halfSpace_symm_zero hy0
@@ -1748,7 +1716,7 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
       have htgt : ((IccRightChart 0 1).extend I₁).target = e1 ⁻¹' Ico (0 : ℝ) 1 := by
         ext y
         simp only [OpenPartialHomeomorph.extend_target, Set.mem_inter_iff, Set.mem_preimage,
-          Set.mem_Ico, he1_apply, range_modelWithCornersEuclideanHalfSpace, halfSpaceSet]
+          Set.mem_Ico, he1_apply, range_modelWithCornersEuclideanHalfSpace (0 + 1)]
         constructor
         · rintro ⟨hy2, hy0⟩
           have hsym := icc_halfSpace_symm_zero hy0

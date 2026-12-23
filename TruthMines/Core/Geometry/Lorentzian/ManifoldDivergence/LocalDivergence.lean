@@ -7,6 +7,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Tactic.Linarith
 import TruthMines.Core.Analysis.CompactTests
 
@@ -24,7 +25,7 @@ set_option autoImplicit false
 noncomputable section
 
 open Set MeasureTheory
-open scoped BigOperators ContDiff Topology
+open scoped BigOperators ContDiff ENNReal Topology
 
 namespace TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence
 
@@ -42,29 +43,19 @@ lemma isClosed_halfSpaceSet (m : ℕ) : IsClosed (halfSpaceSet m) :=
 lemma isOpen_openHalfSpaceSet (m : ℕ) : IsOpen (openHalfSpaceSet m) :=
   isOpen_lt continuous_const (EuclideanSpace.proj (0 : Fin (m + 1))).continuous
 
-lemma interior_halfSpaceSet (m : ℕ) : interior (halfSpaceSet m) = openHalfSpaceSet m := by
-  let f : EuclideanSpace ℝ (Fin (m + 1)) → ℝ := fun y => y 0
-  change interior (f ⁻¹' Ici 0) = f ⁻¹' Ioi 0
-  rw [← (PiLp.isOpenMap_apply 2 _ 0).preimage_interior_eq_interior_preimage, interior_Ici]
-  exact (EuclideanSpace.proj (0 : Fin (m + 1))).continuous
-
-lemma frontier_halfSpaceSet (m : ℕ) :
-    frontier (halfSpaceSet m) = { y : EuclideanSpace ℝ (Fin (m + 1)) | y 0 = 0 } := by
-  rw [frontier, (isClosed_halfSpaceSet m).closure_eq, interior_halfSpaceSet]
-  ext y
-  simp only [mem_sdiff, halfSpaceSet, openHalfSpaceSet, mem_ofPred_eq, not_lt]
-  exact ⟨fun ⟨h1, h2⟩ => le_antisymm h2 h1, fun h => ⟨h.ge, h.le⟩⟩
-
 lemma volume_frontier_halfSpaceSet (m : ℕ) : volume (frontier (halfSpaceSet m)) = 0 := by
-  rw [frontier_halfSpaceSet]
+  have hfr : frontier (halfSpaceSet m) = { y : EuclideanSpace ℝ (Fin (m + 1)) | y 0 = 0 } := by
+    simp [halfSpaceSet, eq_comm]
+  rw [hfr]
   exact volume_hyperplane_zero_eq_zero m
 
 lemma uniqueDiffOn_halfSpaceSet (m : ℕ) : UniqueDiffOn ℝ (halfSpaceSet m) :=
   uniqueDiffOn_convex (fun _ hx _ hy _ _ _ _ _ => by dsimp [halfSpaceSet] at hx hy ⊢; positivity)
     ⟨EuclideanSpace.single 0 1, by
-      rw [interior_halfSpaceSet]
-      change (0 : ℝ) < (EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) 0
-      simp⟩
+      change EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ) ∈
+        interior { y : EuclideanSpace ℝ (Fin (m + 1)) | 0 ≤ y 0 }
+      rw [interior_halfSpace]
+      simp [EuclideanSpace.single]⟩
 
 private lemma toLp_single {n : ℕ} (i : Fin n) :
     (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n => ℝ)).symm (Pi.single i (1 : ℝ)) =

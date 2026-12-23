@@ -36,25 +36,15 @@ local notation "EucB" => EuclideanSpace ℝ (Fin m)
 local notation "H∂" => EuclideanHalfSpace (m + 1)
 local notation "I∂" => modelWithCornersEuclideanHalfSpace (m + 1)
 
-lemma range_modelWithCornersEuclideanHalfSpace (m : ℕ) :
-    range (modelWithCornersEuclideanHalfSpace (m + 1)) = halfSpaceSet m := by
-  ext y
-  simp only [modelWithCornersEuclideanHalfSpace, mem_range, halfSpaceSet, mem_ofPred_eq]
-  constructor
-  · rintro ⟨⟨v, hv⟩, rfl⟩
-    exact hv
-  · intro hy
-    exact ⟨⟨y, hy⟩, rfl⟩
-
 lemma volume_frontier_range_halfSpace (m : ℕ) :
     MeasureTheory.volume (frontier (range (modelWithCornersEuclideanHalfSpace (m + 1)))) = 0 := by
-  rw [range_modelWithCornersEuclideanHalfSpace]
+  rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
   exact volume_frontier_halfSpaceSet m
 
 lemma halfSpaceEmbedding_mem_range (m : ℕ) (y' : EuclideanSpace ℝ (Fin m)) :
     halfSpaceEmbedding m y' ∈ range (modelWithCornersEuclideanHalfSpace (m + 1)) := by
-  rw [range_modelWithCornersEuclideanHalfSpace]
-  simp [halfSpaceSet, halfSpaceEmbedding_zero]
+  rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
+  simp [halfSpaceEmbedding_zero]
 
 private lemma euc_sum_apply {ι α : Type*} (t : Finset ι) (f : ι → EuclideanSpace ℝ α) (k : α) :
     (∑ i ∈ t, f i).ofLp k = ∑ i ∈ t, (f i).ofLp k := by
@@ -163,8 +153,8 @@ theorem transition_zero_of_zero {e₁ e₂ : OpenPartialHomeomorph M H∂}
   have hpos : 0 < chartTransition I∂ e₁ e₂ y 0 :=
     lt_of_le_of_ne (by
       have hm := chartTransition_mapsTo e₁ e₂ hy
-      have hr : chartTransition I∂ e₁ e₂ y ∈ halfSpaceSet m :=
-        range_modelWithCornersEuclideanHalfSpace m ▸ chartOverlap_subset_range e₂ e₁ hm
+      have hr : chartTransition I∂ e₁ e₂ y ∈ { y | 0 ≤ y.ofLp 0 } :=
+        range_modelWithCornersEuclideanHalfSpace (m + 1) ▸ chartOverlap_subset_range e₂ e₁ hm
       exact hr) (Ne.symm hne)
   set z : Euc := chartTransition I∂ e₁ e₂ y
   have hz : z ∈ chartOverlap I∂ e₂ e₁ := chartTransition_mapsTo e₁ e₂ hy
@@ -172,7 +162,7 @@ theorem transition_zero_of_zero {e₁ e₂ : OpenPartialHomeomorph M H∂}
     simp only [z, chartTransition, Function.comp_apply]
     rw [(e₂.extend I∂).left_inv hy.2, (e₁.extend I∂).right_inv hy.1]
   have hnh : range I∂ ∈ 𝓝 z := by
-    rw [range_modelWithCornersEuclideanHalfSpace]
+    rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
     exact Filter.mem_of_superset ((isOpen_openHalfSpaceSet m).mem_nhds hpos)
       (fun _ hw => show 0 ≤ _ from le_of_lt hw)
   have hopen_z : ∀ᶠ w in 𝓝 z, w ∈ chartOverlap I∂ e₂ e₁ := by
@@ -188,8 +178,8 @@ theorem transition_zero_of_zero {e₁ e₂ : OpenPartialHomeomorph M H∂}
     filter_upwards [hopen_z] with w hw
     show chartTransition I∂ e₂ e₁ z 0 ≤ chartTransition I∂ e₂ e₁ w 0
     rw [hinv_z, hy0]
-    have hr : chartTransition I∂ e₂ e₁ w ∈ halfSpaceSet m :=
-      range_modelWithCornersEuclideanHalfSpace m ▸
+    have hr : chartTransition I∂ e₂ e₁ w ∈ { y | 0 ≤ y.ofLp 0 } :=
+      range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
         chartOverlap_subset_range e₁ e₂ (chartTransition_mapsTo e₂ e₁ hw)
     exact hr
   have hzero_deriv : fderiv ℝ (fun w : Euc => chartTransition I∂ e₂ e₁ w 0) z = 0 :=
@@ -230,8 +220,8 @@ theorem isBoundaryPoint_iff_extend_zero {e : OpenPartialHomeomorph M H∂}
   have hstd : I∂.IsBoundaryPoint p ↔ (chartAt H∂ p).extend I∂ p 0 = 0 := by
     rw [ModelWithCorners.isBoundaryPoint_iff]
     change (chartAt H∂ p).extend I∂ p ∈ frontier (range I∂) ↔ _
-    rw [range_modelWithCornersEuclideanHalfSpace, frontier_halfSpaceSet]
-    rfl
+    rw [frontier_range_modelWithCornersEuclideanHalfSpace (m + 1)]
+    exact eq_comm
   rw [hstd]
   have hp_src : p ∈ ((chartAt H∂ p).extend I∂).source :=
     ((chartAt H∂ p).extend_source (I := I∂)).symm ▸ mem_chart_source H∂ p
@@ -262,7 +252,7 @@ theorem transitionJac_zero_succ {e₁ e₂ : OpenPartialHomeomorph M H∂}
     exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
       (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
   have hmaps : ∀ t : ℝ, y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ range I∂ := fun t => by
-    rw [range_modelWithCornersEuclideanHalfSpace]
+    rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
     show 0 ≤ (y + t • EuclideanSpace.single j.succ (1 : ℝ)) 0
     simp [hy0, EuclideanSpace.single, (Fin.succ_ne_zero j).symm]
   have hline : HasDerivAt (fun t : ℝ => y + t • EuclideanSpace.single j.succ (1 : ℝ))
@@ -286,9 +276,9 @@ theorem transitionJac_zero_succ {e₁ e₂ : OpenPartialHomeomorph M H∂}
       (show (y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ chartOverlap I∂ e₁ e₂) =
         (y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ range I∂) from ht).symm ▸ hmaps t
     simp only [zero_smul, add_zero, hΦ0]
-    exact (range_modelWithCornersEuclideanHalfSpace m ▸
+    exact (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
       chartOverlap_subset_range e₂ e₁ (chartTransition_mapsTo e₁ e₂ hmem) :
-      chartTransition I∂ e₁ e₂ (y + t • EuclideanSpace.single j.succ (1 : ℝ)) ∈ halfSpaceSet m)
+      chartTransition I∂ e₁ e₂ (y + t • EuclideanSpace.single j.succ (1 : ℝ)) ∈ { y | 0 ≤ y.ofLp 0 })
   exact (transitionJac_apply e₁ e₂ y 0 j.succ).trans (hmin.hasDerivAt_eq_zero hcurve_deriv)
 
 omit [IsManifold I∂ ∞ M] in
@@ -315,7 +305,7 @@ theorem transitionJac_zero_zero_pos {e₁ e₂ : OpenPartialHomeomorph M H∂}
     have hmaps : MapsTo (fun t : ℝ => y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))
         (Ici 0) (range I∂) := by
       intro t ht
-      rw [range_modelWithCornersEuclideanHalfSpace]
+      rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
       show 0 ≤ (y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) 0
       simpa [EuclideanSpace.single, Pi.single_apply, hy0] using ht
     have hdiff0 : HasFDerivWithinAt (fun z => (chartTransition I∂ e₁ e₂ z).ofLp 0)
@@ -338,9 +328,9 @@ theorem transitionJac_zero_zero_pos {e₁ e₂ : OpenPartialHomeomorph M H∂}
           (y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ) ∈ range I∂) from ht).symm ▸
           hmaps (le_of_lt htpos)
       have hr : 0 ≤ (chartTransition I∂ e₁ e₂ (y + t • EuclideanSpace.single 0 1)).ofLp 0 :=
-        (range_modelWithCornersEuclideanHalfSpace m ▸
+        (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
           chartOverlap_subset_range e₂ e₁ (chartTransition_mapsTo e₁ e₂ hmem) :
-          chartTransition I∂ e₁ e₂ (y + t • EuclideanSpace.single 0 1) ∈ halfSpaceSet m)
+          chartTransition I∂ e₁ e₂ (y + t • EuclideanSpace.single 0 1) ∈ { y | 0 ≤ y.ofLp 0 })
       simp only [zero_smul, add_zero, hΦ0, sub_zero]
       exact mul_nonneg (inv_nonneg.mpr (le_of_lt htpos)) hr
     have htend := hasDerivWithinAt_iff_tendsto_slope.mp (hcurve.mono Ioi_subset_Ici_self)

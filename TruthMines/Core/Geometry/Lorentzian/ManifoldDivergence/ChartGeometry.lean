@@ -58,11 +58,10 @@ omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma extend_target_eventuallyEq_range (e : OpenPartialHomeomorph M H)
     {y : Euc} (hy : y ∈ (e.extend I).target) :
     (e.extend I).target =ᶠ[𝓝 y] range I := by
-  have hmem := (mem_extend_target_iff (I := I) e).mp hy
-  have hopen : IsOpen (I.symm ⁻¹' e.target) := e.open_target.preimage I.continuous_invFun
-  filter_upwards [hopen.mem_nhds hmem.2] with z hz
-  exact propext ⟨fun h => e.extend_target_subset_range h,
-    fun h => (mem_extend_target_iff (I := I) e).mpr ⟨h, hz⟩⟩
+  have hs : (e.extend I).symm y ∈ e.source :=
+    (e.extend_source (I := I)) ▸ (e.extend I).map_target hy
+  have h := e.extend_target_eventuallyEqSet (I := I) hs
+  rwa [(e.extend I).right_inv hy] at h
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma chartOverlap_subset_range (e₁ e₂ : OpenPartialHomeomorph M H) :
@@ -86,16 +85,12 @@ lemma chartOverlap_eventuallyEq_range (e₁ e₂ : OpenPartialHomeomorph M H)
   exact ⟨(mem_extend_target_iff (I := I) e₁).mpr ⟨hz, hz1⟩,
     (e₂.extend_source (I := I)).symm ▸ hz2⟩
 
-private lemma nhdsWithin_eq_of_eventuallyEq {α : Type*} [TopologicalSpace α]
-    {s t : Set α} {x : α} (h : s =ᶠ[𝓝 x] t) : 𝓝[s] x = 𝓝[t] x :=
-  nhdsWithin_eq_iff_eventuallyEqSet.mpr h
-
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma chartOverlap_uniqueDiffOn (e₁ e₂ : OpenPartialHomeomorph M H) :
     UniqueDiffOn ℝ (chartOverlap I e₁ e₂) := by
   intro y hy
   have h := I.uniqueDiffOn y (chartOverlap_subset_range e₁ e₂ hy)
-  exact h.mono_nhds (nhdsWithin_eq_of_eventuallyEq
+  exact h.mono_nhds (nhdsWithin_eq_iff_eventuallyEqSet.mpr
     (chartOverlap_eventuallyEq_range (I := I) e₁ e₂ hy).symm).le
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
@@ -103,7 +98,7 @@ lemma extend_target_uniqueDiffOn (e : OpenPartialHomeomorph M H) :
     UniqueDiffOn ℝ (e.extend I).target := by
   intro y hy
   have h := I.uniqueDiffOn y (e.extend_target_subset_range hy)
-  exact h.mono_nhds (nhdsWithin_eq_of_eventuallyEq
+  exact h.mono_nhds (nhdsWithin_eq_iff_eventuallyEqSet.mpr
     (extend_target_eventuallyEq_range (I := I) e hy).symm).le
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
@@ -449,22 +444,6 @@ theorem chartVecCoord_transform (X : PseudoRiemannianMetric.TangentField I M)
   rw [(e₁.extend I).right_inv hy.1] at hid
   exact (congrArg (fun L => L (X ((e₁.extend I).symm y))) hid).symm
 
-/-- Smoothness of a finite product of `ContDiffOn` real functions. -/
-private lemma contDiffOn_finset_prod {ι : Type*} (s : Finset ι)
-    {f : ι → Euc → ℝ} {t : Set Euc} {k : ℕ∞ω}
-    (hf : ∀ i ∈ s, ContDiffOn ℝ k (f i) t) :
-    ContDiffOn ℝ k (fun y => ∏ i ∈ s, f i y) t := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using contDiffOn_const
-  | @insert a s ha ih =>
-    have heq : (fun y => ∏ i ∈ insert a s, f i y) =
-        fun y => f a y * ∏ i ∈ s, f i y := by
-      funext y; exact Finset.prod_insert ha
-    rw [heq]
-    exact (hf a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
-
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
 private lemma eventually_mem_chartOverlap {e₁ e₂ : OpenPartialHomeomorph M H}
     {y₀ : Euc} (hy₀ : y₀ ∈ chartOverlap I e₁ e₂) :
@@ -628,7 +607,7 @@ theorem chartVolumeDensity_contDiffOn (g : PseudoRiemannianMetric I M)
       funext y; rw [Matrix.det_apply']
     rw [heq]
     exact ContDiffOn.sum fun σ _ =>
-      contDiffOn_const.mul (contDiffOn_finset_prod Finset.univ fun i _ =>
+      contDiffOn_const.mul (contDiffOn_prod fun i _ =>
         chartGram_contDiffOn g he (σ i) i)
   intro y hy
   have hne : (chartGram g e y).det ≠ 0 := (chartGram_isUnit g he hy).ne_zero

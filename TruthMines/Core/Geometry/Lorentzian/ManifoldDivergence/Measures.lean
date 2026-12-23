@@ -27,7 +27,7 @@ On a compact Hausdorff smooth manifold `M` (with or without boundary), this modu
    interior), defining the canonical global `metricDivergence g X p`.
 3. For half-space manifolds `𝓡∂ (m + 1)`, the intrinsic boundary measure `boundaryMeasure` glued
    from `boundaryVolumeDensity` on the open boundary chart domains in `ℝ^m`, together with chart
-   independence, finiteness, and support on the manifold boundary `∂M`.
+   independence and support on the manifold boundary `∂M`.
 -/
 
 @[expose] public section
@@ -47,12 +47,6 @@ variable {n : ℕ} {H M : Type*} [TopologicalSpace H]
   [MeasurableSpace M] [BorelSpace M]
 
 local notation "Euc" => EuclideanSpace ℝ (Fin n)
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] [MeasurableSpace M] [BorelSpace M] in
-lemma continuousOn_extend_symm (e : OpenPartialHomeomorph M H) :
-    ContinuousOn (e.extend I).symm (e.extend I).target :=
-  e.continuousOn_symm.comp I.continuous_invFun.continuousOn
-    (fun _ hy => ((mem_extend_target_iff (I := I) e).mp hy).2)
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] [MeasurableSpace M] [BorelSpace M] in
 private lemma mem_interior_extend_target_iff (e : OpenPartialHomeomorph M H) {y : Euc} :
@@ -75,19 +69,6 @@ private lemma setLIntegral_eq_of_subset_of_ae_sdiff_eq_zero {α : Type*} [Measur
   have h0 : ∫⁻ x in s₂ \ s₁, f x ∂μ = 0 := by
     rw [lintegral_congr_ae ((ae_restrict_iff' (hs₂.diff hs₁)).mpr hzero), lintegral_zero]
   rw [h0, add_zero]
-
-private lemma setIntegral_eq_of_subset_of_ae_sdiff_eq_zero' {α : Type*} [MeasurableSpace α]
-    {μ : Measure α} {s₁ s₂ : Set α} {f : α → ℝ}
-    (hs₁ : MeasurableSet s₁) (hs₂ : MeasurableSet s₂) (hsub : s₁ ⊆ s₂)
-    (hzero : ∀ᵐ x ∂μ, x ∈ s₂ \ s₁ → f x = 0) :
-    ∫ x in s₁, f x ∂μ = ∫ x in s₂, f x ∂μ := by
-  rw [← integral_indicator hs₁, ← integral_indicator hs₂]
-  refine integral_congr_ae (hzero.mono fun x hx => ?_)
-  by_cases h1 : x ∈ s₁
-  · simp [h1, hsub h1]
-  · by_cases h2 : x ∈ s₂
-    · simp [h1, h2, hx ⟨h2, h1⟩]
-    · simp [h1, h2]
 
 private lemma integrableOn_of_compact_subset {α : Type*} [MeasurableSpace α]
     [TopologicalSpace α] [OpensMeasurableSpace α] [T2Space α]
@@ -138,14 +119,14 @@ theorem admissibleModel_halfSpace {m : ℕ} {N : Type*} [TopologicalSpace N]
     AdmissibleModel (𝓡∂ (m + 1)) N := by
   refine ⟨volume_frontier_range_halfSpace m, ?_, ?_⟩
   · intro e₁ e₂ he₁ he₂ y hy
-    rw [range_modelWithCornersEuclideanHalfSpace, interior_halfSpaceSet]
+    rw [interior_range_modelWithCornersEuclideanHalfSpace (m + 1)]
     have h1 : 0 ≤ y.ofLp 0 :=
-      (range_modelWithCornersEuclideanHalfSpace m ▸ chartOverlap_subset_range e₁ e₂ hy :
-        y ∈ halfSpaceSet m)
+      (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸ chartOverlap_subset_range e₁ e₂ hy :
+        y ∈ { y | 0 ≤ y.ofLp 0 })
     have h2 : 0 ≤ (chartTransition (𝓡∂ (m + 1)) e₁ e₂ y).ofLp 0 :=
-      (range_modelWithCornersEuclideanHalfSpace m ▸
+      (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
         chartOverlap_subset_range e₂ e₁ (chartTransition_mapsTo e₁ e₂ hy) :
-        chartTransition (𝓡∂ (m + 1)) e₁ e₂ y ∈ halfSpaceSet m)
+        chartTransition (𝓡∂ (m + 1)) e₁ e₂ y ∈ { y | 0 ≤ y.ofLp 0 })
     change 0 < (chartTransition (𝓡∂ (m + 1)) e₁ e₂ y).ofLp 0 ↔ 0 < y.ofLp 0
     rw [lt_iff_le_and_ne, lt_iff_le_and_ne]
     simp only [h1, h2, true_and]
@@ -161,7 +142,7 @@ theorem admissibleModel_halfSpace {m : ℕ} {N : Type*} [TopologicalSpace N]
     have hleft : (e.extend (𝓡∂ (m + 1))).symm y = p :=
       (e.extend (𝓡∂ (m + 1))).left_inv ((e.extend_source (I := 𝓡∂ (m + 1))).symm ▸ hp)
     have hcont : ContinuousWithinAt (e.extend (𝓡∂ (m + 1))).symm (e.extend (𝓡∂ (m + 1))).target y :=
-      (continuousOn_extend_symm (I := 𝓡∂ (m + 1)) e) y hy
+      (e.continuousOn_extend_symm (I := 𝓡∂ (m + 1))) y hy
     have hpre : (e.extend (𝓡∂ (m + 1))).symm ⁻¹' U ∈ 𝓝[(e.extend (𝓡∂ (m + 1))).target] y :=
       hcont.preimage_mem_nhdsWithin (by rwa [hleft])
     rw [nhdsWithin_eq_iff_eventuallyEqSet.mpr (extend_target_eventuallyEq_range e hy)] at hpre
@@ -169,7 +150,7 @@ theorem admissibleModel_halfSpace {m : ℕ} {N : Type*} [TopologicalSpace N]
       fun k => y + ((k + 1 : ℝ)⁻¹) • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)
     have hseq_pos : ∀ k : ℕ, 0 < (seq k).ofLp 0 := fun k => by
       have hy0 : 0 ≤ y.ofLp 0 :=
-        (range_modelWithCornersEuclideanHalfSpace m ▸ e.extend_target_subset_range hy : y ∈ halfSpaceSet m)
+        (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸ e.extend_target_subset_range hy : y ∈ { y | 0 ≤ y.ofLp 0 })
       have hpos : (0 : ℝ) < (k + 1 : ℝ)⁻¹ := inv_pos.mpr (by positivity)
       have hval : (seq k).ofLp 0 = y.ofLp 0 + (k + 1 : ℝ)⁻¹ := by
         simp [seq, EuclideanSpace.single]
@@ -181,13 +162,13 @@ theorem admissibleModel_halfSpace {m : ℕ} {N : Type*} [TopologicalSpace N]
     have hseq_nh : Tendsto seq atTop (𝓝[range (𝓡∂ (m + 1))] y) :=
       tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hseq_tend
         (Filter.Eventually.of_forall fun k => by
-          rw [range_modelWithCornersEuclideanHalfSpace]
+          rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
           exact le_of_lt (hseq_pos k))
     have hev_tgt : ∀ᶠ k in atTop, seq k ∈ (e.extend (𝓡∂ (m + 1))).target := by
       filter_upwards [hseq_tend.eventually (extend_target_eventuallyEq_range e hy)] with k hk
       exact (show (seq k ∈ (e.extend (𝓡∂ (m + 1))).target) =
         (seq k ∈ range (𝓡∂ (m + 1))) from hk).symm ▸ (by
-          rw [range_modelWithCornersEuclideanHalfSpace]; exact le_of_lt (hseq_pos k))
+          rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]; exact le_of_lt (hseq_pos k))
     obtain ⟨k, hkU, hkt⟩ := (hseq_nh.eventually hpre |>.and hev_tgt).exists
     have hpk_src : (e.extend (𝓡∂ (m + 1))).symm (seq k) ∈ e.source :=
       (e.extend_source (I := 𝓡∂ (m + 1))) ▸ (e.extend (𝓡∂ (m + 1))).map_target hkt
@@ -314,10 +295,8 @@ theorem chartIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
       ∫ y in chartOverlap I ea eb ∩ interior (range I),
         chartVolumeDensity g ea y * f ((ea.extend I).symm y) ∂volume := by
     intro ea eb hsup
-    symm
-    refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero'
-      (isOpen_chartOverlap_inter_interior ea eb).measurableSet
-      (measurableSet_extend_target ea) (fun _ hy => hy.1.1) ?_
+    refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
+      (measurableSet_extend_target ea).nullMeasurableSet (fun _ hy => hy.1.1) ?_
     filter_upwards [compl_mem_ae_iff.mpr hadm.volume_frontier_zero] with y hy_nfr hy_diff
     have hy_r : y ∈ range I := ea.extend_target_subset_range hy_diff.1
     have hy_int : y ∈ interior (range I) := by
@@ -371,7 +350,7 @@ lemma chartMeasure_lintegral (g : PseudoRiemannianMetric I M) {e : OpenPartialHo
   have hsymm_aem : AEMeasurable (e.extend I).symm
       ((volume.restrict (e.extend I).target).withDensity
         (fun y => ENNReal.ofReal (chartVolumeDensity g e y))) :=
-    ((continuousOn_extend_symm e).aemeasurable ht_meas).mono_ac
+    ((e.continuousOn_extend_symm).aemeasurable ht_meas).mono_ac
       (withDensity_absolutelyContinuous _ _)
   have hρ_aem : AEMeasurable (fun y => ENNReal.ofReal (chartVolumeDensity g e y))
       (volume.restrict (e.extend I).target) :=
@@ -380,7 +359,7 @@ lemma chartMeasure_lintegral (g : PseudoRiemannianMetric I M) {e : OpenPartialHo
   rw [chartMeasure, lintegral_map' hf.aemeasurable hsymm_aem,
     show (fun a => f ((e.extend I).symm a)) = f ∘ (e.extend I).symm from rfl,
     lintegral_withDensity_eq_lintegral_mul₀ hρ_aem
-      (hf.comp_aemeasurable ((continuousOn_extend_symm e).aemeasurable ht_meas))]
+      (hf.comp_aemeasurable ((e.continuousOn_extend_symm).aemeasurable ht_meas))]
   rfl
 
 lemma chartMeasure_integral_eq_chartIntegral (g : PseudoRiemannianMetric I M)
@@ -393,7 +372,7 @@ lemma chartMeasure_integral_eq_chartIntegral (g : PseudoRiemannianMetric I M)
   have hsymm_aem : AEMeasurable (e.extend I).symm
       ((volume.restrict (e.extend I).target).withDensity
         (fun y => ENNReal.ofReal (chartVolumeDensity g e y))) :=
-    ((continuousOn_extend_symm e).aemeasurable ht_meas).mono_ac
+    ((e.continuousOn_extend_symm).aemeasurable ht_meas).mono_ac
       (withDensity_absolutelyContinuous _ _)
   have hρ_aem : AEMeasurable (fun y => ENNReal.ofReal (chartVolumeDensity g e y))
       (volume.restrict (e.extend I).target) :=
@@ -421,7 +400,7 @@ lemma chartMeasure_integrable_of_hasCompactSupport [T2Space M]
   have hρf_cont : ContinuousOn (fun y => chartVolumeDensity g e y * f ((e.extend I).symm y))
       (e.extend I).target :=
     (chartVolumeDensity_contDiffOn g he).continuousOn.mul
-      (hf_cont.comp_continuousOn (continuousOn_extend_symm e))
+      (hf_cont.comp_continuousOn (e.continuousOn_extend_symm))
   have hρf_int : IntegrableOn (fun y => chartVolumeDensity g e y * f ((e.extend I).symm y))
       (e.extend I).target volume := by
     have hK_int : IntegrableOn (fun y => chartVolumeDensity g e y * f ((e.extend I).symm y))
@@ -433,7 +412,7 @@ lemma chartMeasure_integrable_of_hasCompactSupport [T2Space M]
   have hsymm_aem : AEMeasurable (e.extend I).symm
       ((volume.restrict (e.extend I).target).withDensity
         (fun y => ENNReal.ofReal (chartVolumeDensity g e y))) :=
-    ((continuousOn_extend_symm e).aemeasurable ht_meas).mono_ac
+    ((e.continuousOn_extend_symm).aemeasurable ht_meas).mono_ac
       (withDensity_absolutelyContinuous _ _)
   have hρ_aem : AEMeasurable (fun y => ENNReal.ofReal (chartVolumeDensity g e y))
       (volume.restrict (e.extend I).target) :=
@@ -493,7 +472,7 @@ private lemma metricVolumeMeasureFrom_split (g : PseudoRiemannianMetric I M) {ι
   exact lintegral_finsetSum' sB fun j _ =>
     hρ_aem.mul (((ENNReal.continuous_ofReal.comp ((ρA i).contMDiff.continuous.mul (ρB j).contMDiff.continuous)).measurable.mul
       (measurable_const.indicator hA)).comp_aemeasurable
-      ((continuousOn_extend_symm (eA i)).aemeasurable hte_meas))
+      (((eA i).continuousOn_extend_symm).aemeasurable hte_meas))
 
 /-- Independence of `metricVolumeMeasureFrom` from the choice of atlas charts and partition of
 unity. -/
@@ -524,24 +503,13 @@ theorem metricVolumeMeasureFrom_eq (hadm : AdmissibleModel I M) (g : PseudoRiema
   simpa only [mul_comm (ρ₁ i _)] using heq
 
 omit [MeasurableSpace M] [BorelSpace M] in
-/-- On a compact space, a locally finite family of sets has only finitely many nonempty members. -/
-lemma finite_nonempty_of_locallyFinite [CompactSpace M] {ι : Type*}
-    {f : ι → Set M} (hf : LocallyFinite f) :
-    { i : ι | (f i).Nonempty }.Finite := by
-  choose U hU hfin using hf
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_nhds_subcover U (fun x _ => hU x)
-  refine (t.finite_toSet.biUnion fun x _ => hfin x).subset fun i ⟨p, hp⟩ => ?_
-  obtain ⟨x, hx, hpx⟩ := mem_iUnion₂.mp (ht.2 (mem_univ p))
-  exact mem_iUnion₂.mpr ⟨x, hx, p, hp, hpx⟩
-
-omit [MeasurableSpace M] [BorelSpace M] in
 lemma exists_finite_chart_partition [CompactSpace M] [T2Space M] :
     ∃ (ρ : SmoothPartitionOfUnity M I M univ) (s : Finset M),
       (∀ x, tsupport (ρ x) ⊆ (chartAt H x).source) ∧
       (∀ x, ∑ i ∈ s, ρ i x = 1) := by
   obtain ⟨ρ, hsub⟩ := SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source I M
   have hfin : { i : M | (Function.support (ρ i)).Nonempty }.Finite :=
-    finite_nonempty_of_locallyFinite (fun x =>
+    LocallyFinite.finite_nonempty_of_compact (fun x =>
       let ⟨U, hU, hf⟩ := ρ.locallyFinite x
       ⟨U, hU, hf⟩)
   refine ⟨ρ, hfin.toFinset, hsub, fun x => ?_⟩
@@ -694,7 +662,7 @@ theorem metricVolumeMeasure_integral_eq_chartIntegral [CompactSpace M] [T2Space 
     have hcont : ContinuousOn (fun y => chartVolumeDensity g e y *
         (ρ i ((e.extend I).symm y) * f ((e.extend I).symm y))) (e.extend I).target :=
       (chartVolumeDensity_contDiffOn g he).continuousOn.mul
-        (((ρ i).contMDiff.continuous.mul hf_cont).comp_continuousOn (continuousOn_extend_symm e))
+        (((ρ i).contMDiff.continuous.mul hf_cont).comp_continuousOn (e.continuousOn_extend_symm))
     refine integrableOn_of_compact_subset (measurableSet_extend_target e) hK_comp hK_sub
       ((hcont.mono hK_sub).integrableOn_compact hK_comp) fun y hyt hnot => ?_
     have hnt : (e.extend I).symm y ∉ tsupport f := fun hts =>
@@ -788,7 +756,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
         exact (hxy ▸ hleft) ▸ hxW
       have hK_comp : IsCompact K_M :=
         (isCompact_closedBall _ _).image_of_continuousOn
-          ((continuousOn_extend_symm ea).mono (by
+          ((ea.continuousOn_extend_symm).mono (by
             intro y hy; obtain ⟨x, hxW, rfl⟩ := hK_sub hy
             exact (ea.extend I).map_source ((ea.extend_source (I := I)).symm ▸ hxW.1.1.1)))
       let φ : M → ℝ := fun x => if x ∈ ea.source then b (ea.extend I x) else 0
@@ -948,7 +916,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             rw [chartDivergence_smul g hec (hφ_smooth.of_le (by simp)) hX
               ((ec.extend_source (I := I)) ▸ (ec.extend I).map_target hy), hnt_φ, zero_mul, zero_add]
             have hcomp_ev : φ ∘ (ec.extend I).symm =ᶠ[𝓝[range I] y] 0 := by
-              have hcont := (continuousOn_extend_symm ec).continuousWithinAt hy
+              have hcont := (ec.continuousOn_extend_symm).continuousWithinAt hy
               have htend : Tendsto (ec.extend I).symm (𝓝[range I] y) (𝓝 ((ec.extend I).symm y)) :=
                 hcont.tendsto.mono_left (nhdsWithin_eq_iff_eventuallyEqSet.mpr
                   (extend_target_eventuallyEq_range (I := I) ec hy)).symm.le
@@ -1025,8 +993,8 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               (φ ((ec.extend I).symm y) * chartDivergence g ec X ((ec.extend I).symm y)))
               (ec.extend I).target :=
             (chartVolumeDensity_contDiffOn g hec).continuousOn.mul
-              ((hφ_smooth.continuous.comp_continuousOn (continuousOn_extend_symm ec)).mul
-                ((chartDivergence_continuousOn g hec hX).comp (continuousOn_extend_symm ec)
+              ((hφ_smooth.continuous.comp_continuousOn (ec.continuousOn_extend_symm)).mul
+                ((chartDivergence_continuousOn g hec hX).comp (ec.continuousOn_extend_symm)
                   (fun y hy => (ec.extend_source (I := I)) ▸ (ec.extend I).map_target hy)))
           refine integrableOn_of_compact_subset (measurableSet_extend_target ec) hKc hKs
             ((hc.mono hKs).integrableOn_compact hKc) fun y hyt hnot => ?_
@@ -1041,7 +1009,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               directionalDeriv φ (X ((ec.extend I).symm y)))
               (ec.extend I).target :=
             (chartVolumeDensity_contDiffOn g hec).continuousOn.mul
-              (hmf_cont.comp_continuousOn (continuousOn_extend_symm ec))
+              (hmf_cont.comp_continuousOn (ec.continuousOn_extend_symm))
           refine integrableOn_of_compact_subset (measurableSet_extend_target ec) hKc hKs
             ((hc.mono hKs).integrableOn_compact hKc) fun y hyt hnot => ?_
           have hnt : (ec.extend I).symm y ∉ tsupport φ := fun hts =>
@@ -1146,8 +1114,8 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             rintro _ ⟨x, hx, rfl⟩
             exact (ea.extend I).map_source ((ea.extend_source (I := I)).symm ▸ (hK_W hx).1.1.1)
           have hc := (chartVolumeDensity_contDiffOn g hea).continuousOn.mul
-            ((hφ_smooth.continuous.comp_continuousOn (continuousOn_extend_symm ea)).mul
-              (hd.comp (continuousOn_extend_symm ea)
+            ((hφ_smooth.continuous.comp_continuousOn (ea.continuousOn_extend_symm)).mul
+              (hd.comp (ea.continuousOn_extend_symm)
                 (fun y hy => (ea.extend_source (I := I)) ▸ (ea.extend I).map_target hy)))
           refine integrableOn_of_compact_subset (measurableSet_extend_target ea) hKc hKs
             ((hc.mono hKs).integrableOn_compact hKc) fun y hyt hnot => ?_
@@ -1176,9 +1144,9 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
           have hcd : ContinuousOn (fun y => chartVolumeDensity g ea y * (φ ((ea.extend I).symm y) *
               chartDivergence g eb X ((ea.extend I).symm y))) ((ea.extend I) '' K_M) :=
             ((chartVolumeDensity_contDiffOn g hea).continuousOn.mono hKs).mul
-              ((hφ_smooth.continuous.comp_continuousOn ((continuousOn_extend_symm ea).mono hKs)).mul
+              ((hφ_smooth.continuous.comp_continuousOn ((ea.continuousOn_extend_symm).mono hKs)).mul
                 ((chartDivergence_continuousOn g heb hX).comp
-                  ((continuousOn_extend_symm ea).mono hKs)
+                  ((ea.continuousOn_extend_symm).mono hKs)
                   (by rintro _ ⟨x, hx, rfl⟩
                       rw [(ea.extend I).left_inv ((ea.extend_source (I := I)).symm ▸ (hK_W hx).1.1.1)]
                       exact (hK_W hx).1.1.2)))
@@ -1202,8 +1170,8 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             (chartDivergence g ea X ((ea.extend I).symm y) -
               chartDivergence g eb X ((ea.extend I).symm y)))) ((ea.extend I) '' K_M) :=
           ((chartVolumeDensity_contDiffOn g hea).continuousOn.mono hKs).mul
-            ((hφ_smooth.continuous.comp_continuousOn ((continuousOn_extend_symm ea).mono hKs)).mul
-              (hδ_cont.comp ((continuousOn_extend_symm ea).mono hKs)
+            ((hφ_smooth.continuous.comp_continuousOn ((ea.continuousOn_extend_symm).mono hKs)).mul
+              (hδ_cont.comp ((ea.continuousOn_extend_symm).mono hKs)
                 (by rintro _ ⟨x, hx, rfl⟩
                     rw [(ea.extend I).left_inv ((ea.extend_source (I := I)).symm ▸ (hK_W hx).1.1.1)]
                     exact (hK_W hx).1.1)))
@@ -1372,7 +1340,7 @@ lemma boundaryChartMeasure_lintegral (g : PseudoRiemannianMetric I∂ M)
   have hd_meas : MeasurableSet (boundaryDom e) := (isOpen_boundaryDom e).measurableSet
   have hcont_map : ContinuousOn (fun y' => (e.extend I∂).symm (halfSpaceEmbedding m y'))
       (boundaryDom e) :=
-    (continuousOn_extend_symm e).comp ((halfSpaceEmbedding m).continuous).continuousOn
+    (e.continuousOn_extend_symm).comp ((halfSpaceEmbedding m).continuous).continuousOn
       (fun _ hy' => hy')
   have hmap_aem : AEMeasurable (fun y' => (e.extend I∂).symm (halfSpaceEmbedding m y'))
       ((volume.restrict (boundaryDom e)).withDensity
@@ -1411,7 +1379,7 @@ lemma boundaryChartMeasure_integrable_of_hasCompactSupport [T2Space M]
     exact (e.extend I∂).map_source ((e.extend_source (I := I∂)).symm ▸ hp_s)
   have hcont_map : ContinuousOn (fun y' => (e.extend I∂).symm (halfSpaceEmbedding m y'))
       (boundaryDom e) :=
-    (continuousOn_extend_symm e).comp ((halfSpaceEmbedding m).continuous).continuousOn
+    (e.continuousOn_extend_symm).comp ((halfSpaceEmbedding m).continuous).continuousOn
       (fun _ hy' => hy')
   have hρf_cont : ContinuousOn (fun y' => boundaryVolumeDensity g e y' *
       f ((e.extend I∂).symm (halfSpaceEmbedding m y'))) (boundaryDom e) :=
@@ -1487,7 +1455,7 @@ private lemma boundaryMeasureFrom_split (g : PseudoRiemannianMetric I∂ M) {ιA
   have hd_meas : MeasurableSet (boundaryDom (eA i)) := (isOpen_boundaryDom (eA i)).measurableSet
   have hcont_map : ContinuousOn (fun y' => ((eA i).extend I∂).symm (halfSpaceEmbedding m y'))
       (boundaryDom (eA i)) :=
-    (continuousOn_extend_symm (eA i)).comp ((halfSpaceEmbedding m).continuous).continuousOn
+    ((eA i).continuousOn_extend_symm).comp ((halfSpaceEmbedding m).continuous).continuousOn
       (fun _ hy' => hy')
   have hρ_aem : AEMeasurable (fun y' => ENNReal.ofReal (boundaryVolumeDensity g (eA i) y'))
       (volume.restrict (boundaryDom (eA i))) :=
@@ -1658,7 +1626,7 @@ theorem boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary
   have hd_meas : MeasurableSet (boundaryDom (e i.1)) := (isOpen_boundaryDom (e i.1)).measurableSet
   have hcont_map : ContinuousOn (fun y' => ((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))
       (boundaryDom (e i.1)) :=
-    (continuousOn_extend_symm (I := I∂) (e i.1)).comp
+    ((e i.1).continuousOn_extend_symm (I := I∂)).comp
       ((halfSpaceEmbedding m).continuous).continuousOn (fun _ hy' => hy')
   have hmap_aem : AEMeasurable (fun y' => ((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))
       ((volume.restrict (boundaryDom (e i.1))).withDensity
