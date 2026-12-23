@@ -7,7 +7,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
-# Norm-Euclidean Quaternion Order `𝒪_max` (`D = 6`), Hecke Multiplicativity of `X₀(24)` Theta Coefficients, Mod-`24` `2`-Sylow Point Counts, and Cyclic Cubic Archimedean Periods
+# Norm-Euclidean Quaternion Maximal Order `𝒪_max` (Reduced Discriminant `3`), Hecke Multiplicativity of `X₀(24)` Theta Coefficients, Mod-`24` `2`-Sylow Point Counts, and Cyclic Cubic Archimedean Periods
 
 Establishes the exact Hecke / Euler-product arithmetic of the `X₀(24)` Fourier coefficients
 `x024An : ℕ → ℤ`, the `2`-Sylow valuation `padicValNat 2 #X₀(24)(𝔽_q) = 3` for all primes
@@ -718,7 +718,7 @@ theorem r1133_eq_add_and_four_mul_x024An_eq_sum_quatEps {n : ℕ} (hn : n % 2 = 
 
 end ElementaryBijections
 
-/-! ## Section 3: Norm-Euclidean Quaternion Maximal Order `QuatMax` (`14 M² < 16 M²`) and Index-`3` Suborder -/
+/-! ## Section 3: Norm-Euclidean Quaternion Maximal Order `QuatMax` (Reduced Discriminant `3`, `14 M² < 16 M²`) and Additive-Index-`4` All-Even Suborder -/
 
 section NormEuclideanQuaternionOrder
 
@@ -1269,7 +1269,10 @@ theorem right_gcd_exists (a b : QuatMax) (hb : b ≠ 0) :
           abel
   exact hwf (qnorm b).toNat a b hb rfl
 
-/-- The index-`3` suborder predicate `z ∈ 𝒪̃ = ℤ[i] ⊕ ℤ[i] J` (`2 ∣ X₁, X₂, Y₁, Y₂`). -/
+/-- The additive-index-`4` all-even suborder predicate `z ∈ 𝒪̃ = ℤ[i] ⊕ ℤ[i] J`
+(`2 ∣ X₁, X₂, Y₁, Y₂`, corresponding to one of the four independent coordinate-parity cosets in
+`QuatMax`; for odd-norm elements, multiplication by `{1, ω, ω²}` permutes the three non-zero
+cosets against `𝒪̃`). -/
 def IsSub (z : QuatMax) : Prop :=
   z.x1 % 2 = 0 ∧ z.x2 % 2 = 0 ∧ z.y1 % 2 = 0 ∧ z.y2 % 2 = 0
 

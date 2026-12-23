@@ -22,7 +22,7 @@ Establishes the five class-field-theoretic and Dedekind-domain descent results o
    `exists_norm_one_unit_mul_neg_pow_cyclicCubicField`.
 3. `isSquare_adicCompletion_of_norm_eq_one_and_odd_inert`.
 4. `unit_isSquare_of_four_dvd_sub_sq`.
-5. `exists_everywhere_local_square_nonSquare_of_even_classNumber`.
+5. `exists_even_val_principal_prime_local_square_nonSquare_of_even_classNumber`.
 -/
 
 @[expose] public section
@@ -1830,12 +1830,13 @@ theorem exists_quadratic_char_of_two_dvd_card {G : Type*} [CommGroup G] [Fintype
   · left; exact ite_eq_left hcM
   · right; exact ite_eq_right hcM
 
-/-- **Everywhere-Locally-Square Non-Square Witness When `2 ∣ classNumber (CyclicCubicField p)`**:
+/-- **Even-Valuation Principal-Prime-Locally-Square Global Non-Square Witness When
+`2 ∣ classNumber (CyclicCubicField p)`**:
 Whenever `p` is prime (`p % 3 = 1`) and `2 ∣ NumberField.classNumber (CyclicCubicField p)`, there
 exists `a : CyclicCubicField p` (`a ≠ 0`) that is not a global square in `CyclicCubicField p`, yet
 has even `v`-adic valuation at every prime ideal `v` and becomes a square in every real completion
 `w.Completion` and in every principal prime completion `v.adicCompletion (CyclicCubicField p)`. -/
-theorem exists_everywhere_local_square_nonSquare_of_even_classNumber
+theorem exists_even_val_principal_prime_local_square_nonSquare_of_even_classNumber
     (p : ℕ) [hp : Fact p.Prime] (hp3 : p % 3 = 1)
     (heven : letI : NeZero p := ⟨hp.out.ne_zero⟩
       2 ∣ NumberField.classNumber (CyclicCubicField p)) :

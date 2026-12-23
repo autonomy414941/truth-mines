@@ -19,10 +19,11 @@ bidirectional arithmetic equivalences for `x024Curve.baseChange (CyclicCubicFiel
      `K`-rational `x`-coordinate to `G_{K_v}`-invariant points of `numberFieldEllipticTopRep`,
      and constructs local points at good odd primes matching any even-valuation diagonal square class.
 3. **Section 3 (`EvenClassNumberTwoSelmerAndEquivalence`)**:
-   - Realizes the everywhere-locally-square non-square witness `a ∈ K_pˣ \ (K_pˣ)²` of
-     `exists_everywhere_local_square_nonSquare_of_even_classNumber` (`2 ∣ classNumber K_p`) as a
-     nontrivial `2`-Selmer class `s_a ∈ cubicNumberFieldTwoSelmer`, rules out all torsion images,
-     and proves `x024Curve_twoDescent_iff_odd_classNumber` and
+   - Realizes the even-valuation principal-prime-locally-square global non-square witness
+     `a ∈ K_pˣ \ (K_pˣ)²` of
+     `exists_even_val_principal_prime_local_square_nonSquare_of_even_classNumber`
+     (`2 ∣ classNumber K_p`) as a nontrivial `2`-Selmer class `s_a ∈ cubicNumberFieldTwoSelmer`,
+     rules out all torsion images, and proves `x024Curve_twoDescent_iff_odd_classNumber` and
      `x024Twist_twoDescent_iff_odd_classNumber`.
 -/
 
@@ -1406,10 +1407,10 @@ private theorem cubicClassicalKummer_congr_roots {K L : Type*} [Field K] [Field 
       cubicClassicalKummer hb₁₂ hb₂₃ hb₃₁ L (Point.some x y hb) := by
   subst h1; subst h2; subst h3; rfl
 
-/-- Realization of an everywhere-locally-square witness `a ∈ Kˣ` (square at every real place and
-at every principal prime ideal, with even valuation everywhere) as a `2`-Selmer element
-`s_a ∈ cubicNumberFieldTwoSelmer` on `cubicTwistKCurve K d` (`d = 1` or `d` inert). -/
-theorem mem_cubicNumberFieldTwoSelmer_of_everywhere_principal_square
+/-- Realization of an even-valuation witness `a ∈ Kˣ` (locally a square at every real place and
+at every principal prime ideal, with even valuation at every finite prime ideal) as a `2`-Selmer
+element `s_a ∈ cubicNumberFieldTwoSelmer` on `cubicTwistKCurve K d` (`d = 1` or `d` inert). -/
+theorem mem_cubicNumberFieldTwoSelmer_of_even_val_principal_prime_local_square
     {K : Type} [Field K] [NumberField K]
     (h2 : IsInertPrimeInNumberField K 2)
     (h3 : IsInertPrimeInNumberField K 3)
@@ -1694,12 +1695,12 @@ theorem x024Curve_twoDescent_iff_odd_classNumber
       rank_zero_and_shaPrimary_of_eq d_orig (Classical.decEq K) hW_eq.symm hrk_orig hsha_orig
     obtain ⟨h₁₂, h₂₃, h₃₁⟩ := cubicTwistKCurve_roots_distinct (K := K) one_pos
     obtain ⟨a, ha_ne, ha_not_sq, ha_inf, ha_prin, ha_even⟩ :=
-      exists_everywhere_local_square_nonSquare_of_even_classNumber p hp3 heven
+      exists_even_val_principal_prime_local_square_nonSquare_of_even_classNumber p hp3 heven
     let s_a := (cubicGlobalCohomologyEquiv h₁₂ h₂₃ h₃₁).symm
       (fieldSquareClassOf K ha_ne, fieldSquareClassOf K ha_ne)
     have hs_a_sel : s_a ∈ cubicNumberFieldTwoSelmer h₁₂ h₂₃ h₃₁ :=
-      mem_cubicNumberFieldTwoSelmer_of_everywhere_principal_square h2 h3 one_pos (Or.inl rfl)
-        ha_ne ha_inf ha_prin ha_even
+      mem_cubicNumberFieldTwoSelmer_of_even_val_principal_prime_local_square h2 h3 one_pos
+        (Or.inl rfl) ha_ne ha_inf ha_prin ha_even
     have h2s_a : (2 : ℕ) • s_a = 0 := by
       apply (cubicGlobalCohomologyEquiv h₁₂ h₂₃ h₃₁).injective
       rw [map_nsmul, map_zero, AddEquiv.apply_symm_apply, Prod.smul_mk]
@@ -1916,12 +1917,12 @@ theorem x024Twist_twoDescent_iff_odd_classNumber
       rank_zero_and_shaPrimary_of_eq d_orig (Classical.decEq K) hW_eq.symm hrk_orig hsha_orig
     obtain ⟨h₁₂, h₂₃, h₃₁⟩ := cubicTwistKCurve_roots_distinct (K := K) hq_pos
     obtain ⟨a, ha_ne, ha_not_sq, ha_inf, ha_prin, ha_even⟩ :=
-      exists_everywhere_local_square_nonSquare_of_even_classNumber p hp3 heven
+      exists_even_val_principal_prime_local_square_nonSquare_of_even_classNumber p hp3 heven
     let s_a := (cubicGlobalCohomologyEquiv h₁₂ h₂₃ h₃₁).symm
       (fieldSquareClassOf K ha_ne, fieldSquareClassOf K ha_ne)
     have hs_a_sel : s_a ∈ cubicNumberFieldTwoSelmer h₁₂ h₂₃ h₃₁ :=
-      mem_cubicNumberFieldTwoSelmer_of_everywhere_principal_square h2 h3 hq_pos (Or.inr hq_inert)
-        ha_ne ha_inf ha_prin ha_even
+      mem_cubicNumberFieldTwoSelmer_of_even_val_principal_prime_local_square h2 h3 hq_pos
+        (Or.inr hq_inert) ha_ne ha_inf ha_prin ha_even
     have h2s_a : (2 : ℕ) • s_a = 0 := by
       apply (cubicGlobalCohomologyEquiv h₁₂ h₂₃ h₃₁).injective
       rw [map_nsmul, map_zero, AddEquiv.apply_symm_apply, Prod.smul_mk]
