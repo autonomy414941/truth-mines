@@ -163,14 +163,13 @@ theorem ordinaryHochschildTruncation_quasiIso (d : ℕ)
     QuasiIso ((ordinaryHochschildCochain f).πTruncGE (-(d : ℤ))) := by
   rwa [CochainComplex.quasiIso_πTruncGE_iff]
 
-variable [hqc : CompactSpace X]
-
 /-- A genuine bounded-below complex of the ordinary exterior sheaves. -/
 def ordinaryExteriorPlus (d : ℕ)
     (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p)) : CochainComplex.Plus X.Modules :=
   ⟨ordinaryExteriorCochain f, -(d : ℤ), ordinaryExteriorCochain_isStrictlyGE f d hd⟩
 
-private theorem exteriorTruncationIsIso (d : ℕ)
+omit hK hχ in
+theorem exteriorTruncationIsIso (d : ℕ)
     (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p)) :
     IsIso ((ordinaryExteriorCochain f).πTruncGE (-(d : ℤ))) :=
   (CochainComplex.isIso_πTruncGE_iff _ _).2 (ordinaryExteriorCochain_isStrictlyGE f d hd)
@@ -179,28 +178,31 @@ private theorem exteriorTruncationIsIso (d : ℕ)
 def ordinaryTruncatedHKRMap (d : ℕ)
     (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p)) :
     ordinaryHochschildTruncation f d ⟶ ordinaryExteriorPlus f d hd := by
-  haveI := exteriorTruncationIsIso f d hd
-  exact ObjectProperty.homMk (CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f)
-    (-(d : ℤ)) ≫ inv ((ordinaryExteriorCochain f).πTruncGE (-(d : ℤ))))
+  let projection := (ordinaryExteriorCochain f).πTruncGE (-(d : ℤ))
+  let e := @inv _ _ _ _ projection (exteriorTruncationIsIso f d hd)
+  let ψ := CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f) (-(d : ℤ)) ≫ e
+  exact ObjectProperty.homMk ψ
 
 /-- The factorization recovers the original signed map, before localization. -/
 @[reassoc] theorem ordinaryTruncatedHKRMap_factorization (d : ℕ)
     (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p)) :
     (ordinaryHochschildCochain f).πTruncGE (-(d : ℤ)) ≫
       (ordinaryTruncatedHKRMap f d hd).hom = ordinarySignedHKRCochainMap f := by
-  haveI := exteriorTruncationIsIso f d hd
-  change _ ≫ CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f) _ ≫ inv _ = _
+  have := exteriorTruncationIsIso f d hd
+  change _ ≫ CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f) (-(d : ℤ)) ≫
+    inv ((ordinaryExteriorCochain f).πTruncGE (-(d : ℤ))) = _
   rw [← Category.assoc, CochainComplex.πTruncGE_naturality, Category.assoc,
     IsIso.hom_inv_id, Category.comp_id]
 
-private theorem ordinaryTruncatedHKRMap_quasiIso (d : ℕ)
+theorem ordinaryTruncatedHKRMap_quasiIso (d : ℕ)
     (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p)) :
     CochainComplex.Plus.quasiIso X.Modules (ordinaryTruncatedHKRMap f d hd) := by
-  haveI := exteriorTruncationIsIso f d hd
-  haveI := ordinarySignedHKRCochainMap_quasiIso f
-  haveI : QuasiIso (CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f) (-(d : ℤ))) :=
+  have := exteriorTruncationIsIso f d hd
+  have := ordinarySignedHKRCochainMap_quasiIso f
+  have : QuasiIso (CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f) (-(d : ℤ))) :=
     (CochainComplex.quasiIso_truncGEMap_iff _ _).2 (fun i _ => inferInstance)
-  change QuasiIso (CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f) _ ≫ inv _)
+  change QuasiIso (CochainComplex.truncGEMap (ordinarySignedHKRCochainMap f) (-(d : ℤ)) ≫
+    inv ((ordinaryExteriorCochain f).πTruncGE (-(d : ℤ))))
   infer_instance
 
 /-- The actual signed map induces the derived comparison, not just an abstract
@@ -284,10 +286,11 @@ def ordinaryBarProjectionIso (d : ℕ)
     DerivedCategory.Q.obj (ordinaryHochschildCochain f) ≅
       DerivedCategory.Plus.ι.obj (DerivedCategory.Plus.Q.obj (ordinaryHochschildTruncation f d)) := by
   let π := (ordinaryHochschildCochain f).πTruncGE (-(d : ℤ))
-  haveI : IsIso (DerivedCategory.Q.map π) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso π).2 (ordinaryHochschildTruncation_quasiIso f d
+  have hπ : IsIso (DerivedCategory.Q.map π) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso X.Modules π).2 (ordinaryHochschildTruncation_quasiIso f d
       (ordinaryHochschildCochain_isGE f d hd))
-  exact asIso (DerivedCategory.Q.map π)
+  let e := @asIso _ _ _ _ (DerivedCategory.Q.map π) hπ
+  exact e
 
 /-- Change the exterior bound without changing the bounded-below derived
 Hochschild object. The map comes from the two canonical bar projections. -/
@@ -306,12 +309,16 @@ def ordinaryBarChangeBoundIso (d e : ℕ)
     (ordinaryBarProjectionIso f d hd).hom ≫
         DerivedCategory.Plus.ι.map (ordinaryBarChangeBoundIso f d e hd he).hom =
       (ordinaryBarProjectionIso f e he).hom := by
-  simp [ordinaryBarChangeBoundIso]
+  simp only [ordinaryBarChangeBoundIso, Functor.preimageIso_hom, Functor.map_preimage,
+    Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc]
+
+variable [hqc : CompactSpace X]
 
 /-- Fix a finite exterior bound guaranteed by smoothness and quasi-compactness. -/
-private def exteriorBound : ℕ := Classical.choose (ordinaryForms_exists_bound f)
+def exteriorBound : ℕ := Classical.choose (ordinaryForms_exists_bound f)
 
-private theorem exteriorBound_spec :
+omit hK hχ in
+theorem exteriorBound_spec :
     ∀ p : ℕ, exteriorBound f < p → IsZero (ordinaryForms f p) :=
   Classical.choose_spec (ordinaryForms_exists_bound f)
 

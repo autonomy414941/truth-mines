@@ -167,15 +167,19 @@ def mapFiniteZeroDifferentialSplit (F : CochainComplex.Plus C ⥤ A) [F.Additive
         · subst k
           rw [dite_eq_left rfl, eqToHom_refl]
           apply ObjectProperty.hom_ext
-          simpa using B.ι_π j j
+          exact bicone_ι_π_self B j
         · rw [dite_eq_right e]
           apply ObjectProperty.hom_ext
-          simpa [e] using B.ι_π j k }
+          exact bicone_ι_π_ne B e }
   have ht' : ∑ j : J, B'.π j ≫ B'.ι j = 𝟙 B'.pt := by
     apply (CochainComplex.Plus.ι C).map_injective
-    simp only [Functor.map_sum, Functor.map_comp, Functor.map_id]
+    simp only [Functor.map_sum, Functor.map_comp]
     exact ht
-  exact (isBilimitOfPreserves F (isBilimitOfTotal B' ht')).isLimit.conePointUniqueUpToIso
+  have hF : ∑ j : J, (F.mapBicone B').π j ≫ (F.mapBicone B').ι j = 𝟙 (F.mapBicone B').pt := by
+    change (∑ j : J, F.map (B'.π j) ≫ F.map (B'.ι j)) = 𝟙 (F.obj B'.pt)
+    simp_rw [← F.map_comp]
+    rw [← F.map_sum, ht', F.map_id]
+  exact (isBilimitOfTotal _ hF).isLimit.conePointUniqueUpToIso
     (biproduct.isLimit (F.obj ∘ P))
 
 end FiniteSplit
