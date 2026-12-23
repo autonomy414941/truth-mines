@@ -62,8 +62,14 @@ $\Omega(n^2)$ symbols. No superlinear line bound and no superquadratic symbol bo
   $\neg^{2n} T$ the Prover needs at least $\log_2(2n)$ queries, whatever their size
   (`not_forces_tower`): the Adversary hides a single truth-table violation among the $2n$
   negations and each answer keeps half of the candidate positions. This is the game form of the
-  linear bound on proof lines and shows where the known technique stops — one hidden defect among
-  polynomially many positions is worth only $O(\log n)$ rounds.
+  linear bound on proof lines.
+- [CountingLimit.lean](CountingLimit.lean): why that technique stops there. The Prover's task is a
+  total search problem with constant-size certificates inside $\tau$: every labelling that makes a
+  tautology false violates a truth table at a connective occurrence of $\tau$
+  (`exists_defect_of_label_false`). Hence among any finite family of such labellings a
+  $1/(|\tau| \cdot 2^{r+1})$ fraction is consistent with one and the same contradictory record
+  (`exists_contradictory_common`, $r$ a bound on the arities), and an argument that only counts
+  surviving candidate labellings cannot certify more than $\log_2 |\tau| + r + 1$ rounds.
 
 ## Modelling conventions
 
