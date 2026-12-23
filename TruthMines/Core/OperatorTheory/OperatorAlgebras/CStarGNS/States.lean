@@ -1,0 +1,334 @@
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.Normed.Module.HahnBanach
+public import Mathlib.Analysis.Normed.Module.WeakDual
+public import Mathlib.LinearAlgebra.Isomorphisms
+
+/-!
+# Positive linear functionals and states on unital C*-algebras
+
+This module builds on Mathlib's `PositiveLinearMap` (`A →ₚ[ℂ] ℂ`), `PositiveContinuousLinearMap`
+(`A →P[ℂ] ℂ`), `PositiveLinearMap.cauchy_schwarz_star_mul`,
+`PositiveContinuousLinearMap.ofReal_opNorm_eq_map_one`, and
+`ContinuousLinearMap.monotone_iff_opNorm_eq_map_one` to supply the basic API for positive linear
+functionals and states on a unital C*-algebra `A`:
+
+- Positivity of `f (star a * a)` (with Hermitian symmetry `f (star a) = star (f a)` provided
+  directly by Mathlib's `map_star`).
+- Automatic continuity with operator norm `‖toCLM f‖ = (f 1).re` and the sharp bound
+  `‖f a‖ ≤ (f 1).re * ‖a‖`.
+- The real-part Cauchy–Schwarz inequality for `f (star x * y)`.
+- The positive cone `positiveCone A` and the state space `stateSet A` (with predicate `IsState`),
+  convexity, norm-closedness, weak*-compactness in `WeakDual ℂ A`, and the norm-1 characterization.
+- Vector states `vectorStateMap π ξ` induced by a `*`-representation and a vector.
+- Existence of a state attaining `‖a‖ ^ 2` on `star a * a` (and `‖h‖` on a nonnegative element `h`)
+  via Hahn–Banach and `CStarAlgebra.norm_mem_spectrum_of_nonneg`.
+
+## References
+
+* M. Takesaki, *Theory of Operator Algebras I*, Section I.9.
+* J. Dixmier, *C*-Algebras*, Section 2.1.
+* G. J. Murphy, *C*-Algebras and Operator Theory*, Sections 3.3 and 3.4.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Complex Topology Filter
+open scoped ComplexOrder InnerProductSpace NNReal
+
+namespace TruthMines.Core.OperatorTheory.OperatorAlgebras
+
+/-- A bounded operator on a complex inner product space is positive if and only if its
+right-hand quadratic form is nonnegative in `ComplexOrder`. -/
+theorem isPositive_iff_inner_right {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] (T : H →L[ℂ] H) :
+    T.IsPositive ↔ ∀ v, 0 ≤ ⟪v, T v⟫_ℂ := by
+  refine ⟨fun h v => h.inner_nonneg_right v, ?_⟩
+  rw [ContinuousLinearMap.isPositive_iff_complex]
+  intro h v
+  have hv := Complex.nonneg_iff.mp (h v)
+  refine ⟨Complex.ext rfl ?_, ?_⟩
+  · change (0 : ℝ) = (⟪T v, v⟫_ℂ).im
+    have hi : (⟪T v, v⟫_ℂ).im = -(⟪v, T v⟫_ℂ).im :=
+      inner_im_symm (𝕜 := ℂ) (T v) v
+    rw [hi, ← hv.2, neg_zero]
+  · rw [inner_re_symm]
+    exact hv.1
+
+section PositiveFunctional
+
+variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+
+/-- View a positive linear functional `f : A →ₚ[ℂ] ℂ` as a continuous linear functional using
+Mathlib's `PositiveContinuousLinearMap.ofClass` and automatic continuity instance. -/
+def toCLM (f : A →ₚ[ℂ] ℂ) : A →L[ℂ] ℂ :=
+  ((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)
+
+@[simp]
+theorem toCLM_apply (f : A →ₚ[ℂ] ℂ) (a : A) : toCLM f a = f a := rfl
+
+theorem map_star_mul_self_nonneg (f : A →ₚ[ℂ] ℂ) (a : A) : 0 ≤ f (star a * a) :=
+  f.map_nonneg (star_mul_self_nonneg a)
+
+theorem map_star_mul_self_re_nonneg (f : A →ₚ[ℂ] ℂ) (a : A) : 0 ≤ (f (star a * a)).re :=
+  (Complex.nonneg_iff.mp (map_star_mul_self_nonneg f a)).1
+
+theorem map_star_mul_self_im_eq_zero (f : A →ₚ[ℂ] ℂ) (a : A) : (f (star a * a)).im = 0 :=
+  (Complex.nonneg_iff.mp (map_star_mul_self_nonneg f a)).2.symm
+
+theorem map_star_mul_self_eq_re (f : A →ₚ[ℂ] ℂ) (a : A) :
+    f (star a * a) = ((f (star a * a)).re : ℂ) :=
+  Complex.ext rfl (by simp [map_star_mul_self_im_eq_zero f a])
+
+/-- Operator norm of a positive linear functional equals `f 1` (as a complex number). -/
+theorem ofReal_opNorm_toCLM_eq_map_one (f : A →ₚ[ℂ] ℂ) : (‖toCLM f‖ : ℂ) = f 1 :=
+  PositiveContinuousLinearMap.ofReal_opNorm_eq_map_one (PositiveContinuousLinearMap.ofClass f)
+
+/-- Operator norm formula for a positive linear functional: `‖toCLM f‖ = (f 1).re`. -/
+theorem opNorm_toCLM_eq_map_one_re (f : A →ₚ[ℂ] ℂ) : ‖toCLM f‖ = (f 1).re := by
+  have h := congr_arg Complex.re (ofReal_opNorm_toCLM_eq_map_one f)
+  simpa using h
+
+/-- Boundedness of a positive linear functional with sharp constant `(f 1).re`. -/
+theorem norm_map_le_map_one_re_mul_norm (f : A →ₚ[ℂ] ℂ) (a : A) :
+    ‖f a‖ ≤ (f 1).re * ‖a‖ := by
+  simpa [opNorm_toCLM_eq_map_one_re] using (toCLM f).le_opNorm a
+
+/-- Real-part form of the Cauchy–Schwarz inequality for positive linear functionals. -/
+theorem norm_map_star_mul_sq_le_re (f : A →ₚ[ℂ] ℂ) (x y : A) :
+    ‖f (star x * y)‖ ^ 2 ≤ (f (star x * x)).re * (f (star y * y)).re := by
+  have hre : ∀ z : A, ‖f (star z * z)‖ = (f (star z * z)).re := fun z => by
+    conv_lhs => rw [map_star_mul_self_eq_re f z]
+    rw [Complex.norm_real, Real.norm_of_nonneg (map_star_mul_self_re_nonneg f z)]
+  simpa [hre] using PositiveLinearMap.norm_map_star_mul_sq_le f x y
+
+end PositiveFunctional
+
+section States
+
+variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+
+/-- A positive linear functional `f : A →ₚ[ℂ] ℂ` is a **state** if `f 1 = 1`. -/
+def IsState (f : A →ₚ[ℂ] ℂ) : Prop := f 1 = 1
+
+omit [StarOrderedRing A] in
+theorem IsState.map_one {f : A →ₚ[ℂ] ℂ} (hf : IsState f) : f 1 = 1 := hf
+
+/-- The positive cone of continuous linear functionals on `A`. -/
+def positiveCone (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
+    Set (A →L[ℂ] ℂ) :=
+  {φ | Monotone φ}
+
+/-- The state space of a unital C*-algebra `A`, as a subset of `A →L[ℂ] ℂ`. -/
+def stateSet (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
+    Set (A →L[ℂ] ℂ) :=
+  {φ | Monotone φ ∧ φ 1 = 1}
+
+/-- Convert an element of `positiveCone A` (or `stateSet A`) to a Mathlib `PositiveLinearMap`. -/
+def toPositiveLinearMap {φ : A →L[ℂ] ℂ} (hφ : Monotone φ) : A →ₚ[ℂ] ℂ :=
+  { toLinearMap := φ.toLinearMap
+    monotone' := hφ }
+
+omit [StarOrderedRing A] in
+@[simp]
+theorem toPositiveLinearMap_apply {φ : A →L[ℂ] ℂ} (hφ : Monotone φ) (a : A) :
+    toPositiveLinearMap hφ a = φ a := rfl
+
+@[simp]
+theorem toCLM_toPositiveLinearMap {φ : A →L[ℂ] ℂ} (hφ : Monotone φ) :
+    toCLM (toPositiveLinearMap hφ) = φ := by
+  ext a; rfl
+
+theorem mem_stateSet_iff_isState {φ : A →L[ℂ] ℂ} :
+    φ ∈ stateSet A ↔ ∃ hφ : Monotone φ, IsState (toPositiveLinearMap hφ) :=
+  ⟨fun ⟨h1, h2⟩ => ⟨h1, h2⟩, fun ⟨h1, h2⟩ => ⟨h1, h2⟩⟩
+
+/-- Norm characterization of states: a continuous linear functional `φ` is a state if and only if
+`‖φ‖ = 1` and `φ 1 = 1`. -/
+theorem mem_stateSet_iff_opNorm_eq_one_and_map_one {φ : A →L[ℂ] ℂ} :
+    φ ∈ stateSet A ↔ ‖φ‖ = 1 ∧ φ 1 = 1 := by
+  constructor
+  · rintro ⟨hmono, hone⟩
+    refine ⟨?_, hone⟩
+    have := (ContinuousLinearMap.monotone_iff_opNorm_eq_map_one (f := φ)).mp hmono
+    rw [hone] at this
+    exact_mod_cast this
+  · rintro ⟨hnorm, hone⟩
+    refine ⟨(ContinuousLinearMap.monotone_iff_opNorm_eq_map_one (f := φ)).mpr ?_, hone⟩
+    rw [hnorm, hone]
+    norm_num
+
+/-- The positive cone of continuous linear functionals is convex over `ℝ`. -/
+theorem positiveCone_convex : Convex ℝ (positiveCone A) := by
+  intro φ hφ ψ hψ s t hs ht _ a b hab
+  change (s : ℂ) * φ a + (t : ℂ) * ψ a ≤ (s : ℂ) * φ b + (t : ℂ) * ψ b
+  exact add_le_add
+    (mul_le_mul_of_nonneg_left (hφ hab) (Complex.zero_le_real.mpr hs))
+    (mul_le_mul_of_nonneg_left (hψ hab) (Complex.zero_le_real.mpr ht))
+
+/-- The state space of a unital C*-algebra is convex over `ℝ`. -/
+theorem stateSet_convex : Convex ℝ (stateSet A) := by
+  intro φ hφ ψ hψ s t hs ht hst
+  refine ⟨positiveCone_convex hφ.1 hψ.1 hs ht hst, ?_⟩
+  change (s : ℂ) * φ 1 + (t : ℂ) * ψ 1 = 1
+  rw [hφ.2, hψ.2, mul_one, mul_one]
+  exact_mod_cast hst
+
+/-- The state space is norm-closed in `A →L[ℂ] ℂ`. -/
+theorem stateSet_isClosed : IsClosed (stateSet A) := by
+  have h : stateSet A = {φ : A →L[ℂ] ℂ | ‖φ‖ = 1} ∩ {φ : A →L[ℂ] ℂ | φ 1 = 1} := by
+    ext φ; exact mem_stateSet_iff_opNorm_eq_one_and_map_one
+  rw [h]
+  exact (isClosed_eq continuous_norm continuous_const).inter
+    (isClosed_eq (ContinuousLinearMap.apply ℂ ℂ (1 : A)).continuous continuous_const)
+
+/-- The state space viewed inside the weak-* dual `WeakDual ℂ A` is compact (Banach–Alaoglu). -/
+theorem isCompact_stateSet_weakDual :
+    IsCompact ((StrongDual.toWeakDual (𝕜 := ℂ) (E := A)) '' stateSet A) := by
+  let B : Set (WeakDual ℂ A) := WeakDual.toStrongDual ⁻¹' Metric.closedBall (0 : StrongDual ℂ A) 1
+  let S : Set (WeakDual ℂ A) := StrongDual.toWeakDual '' stateSet A
+  have hB : IsCompact B := WeakDual.isCompact_closedBall (0 : StrongDual ℂ A) 1
+  have hsub : S ⊆ B := by
+    rintro _ ⟨φ, hφ, rfl⟩
+    have hnorm : ‖φ‖ = 1 := (mem_stateSet_iff_opNorm_eq_one_and_map_one.mp hφ).1
+    change φ ∈ Metric.closedBall (0 : StrongDual ℂ A) 1
+    simp [hnorm]
+  have heq : S = B ∩ {ψ : WeakDual ℂ A | ψ 1 = 1} := by
+    ext ψ
+    constructor
+    · rintro ⟨φ, hφ, rfl⟩
+      exact ⟨hsub ⟨φ, hφ, rfl⟩, hφ.2⟩
+    · rintro ⟨hball, hone⟩
+      refine ⟨WeakDual.toStrongDual ψ, ?_, rfl⟩
+      rw [mem_stateSet_iff_opNorm_eq_one_and_map_one]
+      have hle : ‖WeakDual.toStrongDual ψ‖ ≤ 1 := by simpa [B] using hball
+      have h1le : ‖(1 : A)‖ ≤ 1 := by
+        rcases subsingleton_or_nontrivial A with _ | _
+        · rw [Subsingleton.elim (1 : A) 0, norm_zero]; norm_num
+        · exact norm_one.le
+      have hge : 1 ≤ ‖WeakDual.toStrongDual ψ‖ := by
+        have h := (WeakDual.toStrongDual ψ).le_opNorm (1 : A)
+        have h1 : WeakDual.toStrongDual ψ 1 = 1 := hone
+        rw [h1, norm_one] at h
+        calc (1 : ℝ) ≤ ‖WeakDual.toStrongDual ψ‖ * ‖(1 : A)‖ := h
+          _ ≤ ‖WeakDual.toStrongDual ψ‖ * 1 := mul_le_mul_of_nonneg_left h1le (norm_nonneg _)
+          _ = ‖WeakDual.toStrongDual ψ‖ := mul_one _
+      exact ⟨le_antisymm hle hge, hone⟩
+  have hclosed : IsClosed S := by
+    rw [heq]
+    exact hB.isClosed.inter (isClosed_eq (WeakDual.eval_continuous (1 : A)) continuous_const)
+  exact hB.of_isClosed_subset hclosed hsub
+
+/-- Pull back a vector state `a ↦ ⟪ξ, π a ξ⟫_ℂ` along a `*`-homomorphism. -/
+def vectorStateMap {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H) : A →ₚ[ℂ] ℂ where
+  toFun a := ⟪ξ, π a ξ⟫_ℂ
+  map_add' a b := by simp [inner_add_right]
+  map_smul' c a := by simp [inner_smul_right]
+  monotone' a b hab := by
+    change ⟪ξ, π a ξ⟫_ℂ ≤ ⟪ξ, π b ξ⟫_ℂ
+    rw [← sub_nonneg, ← inner_sub_right, ← sub_apply, ← map_sub]
+    exact (ContinuousLinearMap.nonneg_iff_isPositive.mp
+      (map_nonneg π (sub_nonneg.mpr hab))).inner_nonneg_right ξ
+
+@[simp]
+theorem vectorStateMap_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H) (a : A) :
+    vectorStateMap π ξ a = ⟪ξ, π a ξ⟫_ℂ := rfl
+
+theorem isState_vectorStateMap {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) {ξ : H} (hξ : ‖ξ‖ = 1) :
+    IsState (vectorStateMap π ξ) := by
+  simp [IsState, inner_self_eq_norm_sq_to_K, hξ]
+
+/-- For every nonnegative element `h` of a nontrivial unital C*-algebra `A`, there exists a state
+`φ ∈ stateSet A` with `φ h = (‖h‖ : ℂ)`. -/
+theorem exists_state_map_eq_norm_of_nonneg [Nontrivial A] {h : A} (hh : 0 ≤ h) :
+    ∃ φ ∈ stateSet A, φ h = (‖h‖ : ℂ) := by
+  have hmem : (‖h‖ : ℂ) ∈ spectrum ℂ h := by
+    have := CStarAlgebra.norm_mem_spectrum_of_nonneg h hh
+    simpa using spectrum.algebraMap_mem ℂ this
+  let p : Subspace ℂ A := Submodule.span ℂ ({1, h} : Set A)
+  have hbound : ∀ z w : ℂ, ‖z + w * (‖h‖ : ℂ)‖ ≤ ‖z • (1 : A) + w • h‖ := by
+    intro z w
+    have hspec : z + w * (‖h‖ : ℂ) ∈ spectrum ℂ (z • (1 : A) + w • h) := by
+      rw [add_comm z, ← Algebra.algebraMap_eq_smul_one, spectrum.add_mem_add_iff,
+        spectrum.smul_eq_smul w h ⟨(‖h‖ : ℂ), hmem⟩]
+      exact ⟨(‖h‖ : ℂ), hmem, rfl⟩
+    exact spectrum.norm_le_norm_of_mem hspec
+  let π : (ℂ × ℂ) →ₗ[ℂ] p :=
+    { toFun := fun q => ⟨q.1 • (1 : A) + q.2 • h,
+        Submodule.mem_span_pair.mpr ⟨q.1, q.2, rfl⟩⟩
+      map_add' := fun q₁ q₂ => Subtype.ext (by simp [add_smul]; abel)
+      map_smul' := fun c q => Subtype.ext (by simp [smul_add, mul_smul]) }
+  have hπ_surj : Function.Surjective π := fun x => by
+    obtain ⟨z, w, hzw⟩ := Submodule.mem_span_pair.mp x.2
+    exact ⟨(z, w), Subtype.ext hzw⟩
+  let g : (ℂ × ℂ) →ₗ[ℂ] ℂ :=
+    { toFun := fun q => q.1 + q.2 * (‖h‖ : ℂ)
+      map_add' := fun q₁ q₂ => by simp; ring
+      map_smul' := fun c q => by simp; ring }
+  have hker : LinearMap.ker π ≤ LinearMap.ker g := by
+    intro q hq
+    have h0 : q.1 • (1 : A) + q.2 • h = 0 := congr_arg Subtype.val hq
+    have hb := hbound q.1 q.2
+    rw [h0, norm_zero, norm_le_zero_iff] at hb
+    exact hb
+  let f₀_lin : p →ₗ[ℂ] ℂ := π.liftOfSurjective hπ_surj ⟨g, hker⟩
+  have hf₀_eval : ∀ q : ℂ × ℂ, f₀_lin (π q) = q.1 + q.2 * (‖h‖ : ℂ) :=
+    fun q => LinearMap.equivOfSurjective_apply hπ_surj hker
+  let f₀ : StrongDual ℂ p := f₀_lin.mkContinuous 1 fun x => by
+    obtain ⟨q, rfl⟩ := hπ_surj x
+    rw [one_mul, hf₀_eval q]
+    exact hbound q.1 q.2
+  obtain ⟨φ, hφ_ext, hφ_norm⟩ := exists_extension_norm_eq p f₀
+  have h1_mem : (1 : A) ∈ p := Submodule.subset_span (by simp)
+  have hh_mem : h ∈ p := Submodule.subset_span (by simp)
+  have hf01 : f₀ ⟨1, h1_mem⟩ = 1 := by
+    have : (⟨1, h1_mem⟩ : p) = π (1, 0) := Subtype.ext (by simp [π])
+    change f₀_lin ⟨1, h1_mem⟩ = 1
+    rw [this, hf₀_eval]; simp
+  have hf0h : f₀ ⟨h, hh_mem⟩ = (‖h‖ : ℂ) := by
+    have : (⟨h, hh_mem⟩ : p) = π (0, 1) := Subtype.ext (by simp [π])
+    change f₀_lin ⟨h, hh_mem⟩ = (‖h‖ : ℂ)
+    rw [this, hf₀_eval]; simp
+  have hφ1 : φ 1 = 1 := by rw [hφ_ext ⟨1, h1_mem⟩, hf01]
+  have hφh : φ h = (‖h‖ : ℂ) := by rw [hφ_ext ⟨h, hh_mem⟩, hf0h]
+  have hnorm_eq : ‖φ‖ = 1 := by
+    rw [hφ_norm]
+    apply le_antisymm
+    · exact LinearMap.mkContinuous_norm_le _ zero_le_one _
+    · have hle := f₀.le_opNorm ⟨1, h1_mem⟩
+      rw [hf01, norm_one] at hle
+      have hn1 : ‖(⟨1, h1_mem⟩ : p)‖ = 1 := by
+        change ‖(1 : A)‖ = 1
+        exact norm_one
+      rw [hn1, mul_one] at hle
+      exact hle
+  exact ⟨φ, mem_stateSet_iff_opNorm_eq_one_and_map_one.mpr ⟨hnorm_eq, hφ1⟩, hφh⟩
+
+/-- Every nontrivial unital C*-algebra admits at least one state. -/
+theorem stateSet_nonempty [Nontrivial A] : (stateSet A).Nonempty := by
+  obtain ⟨φ, hφ, _⟩ := exists_state_map_eq_norm_of_nonneg (A := A) (h := 0) le_rfl
+  exact ⟨φ, hφ⟩
+
+/-- For every element `a` of a nontrivial unital C*-algebra `A`, there exists a state
+`φ ∈ stateSet A` attaining `‖a‖ ^ 2` on `star a * a`. -/
+theorem exists_state_map_star_mul_self_eq_norm_sq [Nontrivial A] (a : A) :
+    ∃ φ ∈ stateSet A, φ (star a * a) = ((‖a‖ ^ 2 : ℝ) : ℂ) := by
+  obtain ⟨φ, hφ, hval⟩ := exists_state_map_eq_norm_of_nonneg (star_mul_self_nonneg a)
+  refine ⟨φ, hφ, ?_⟩
+  rw [hval, CStarRing.norm_star_mul_self, sq]
+
+end States
+
+end TruthMines.Core.OperatorTheory.OperatorAlgebras

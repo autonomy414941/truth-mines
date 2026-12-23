@@ -390,6 +390,28 @@ See [Dokchitser–Evans–Wiersema, Lemma 36(2)–(3)](https://doi.org/10.1515/c
 for the relative pairing and index correction. This does not assert
 finite generation or the BSD leading-term formula.
 
+With the Mordell–Weil theorem,
+[MordellWeil/QuadraticBaseChange.lean](MordellWeil/QuadraticBaseChange.lean)
+turns these family-level statements into statements about the curves. Let
+`L = K(√e)` be a quadratic extension of number fields, `W` an elliptic curve
+over `K` with short model `y² = x³ + A x + B`, and
+`Wᵉ : y² = x³ + e² A x + e³ B` its quadratic twist.
+
+- `finrank_quadratic_baseChange`: `rank W(L) = rank W(K) + rank Wᵉ(K)`
+  (Silverman, Exercise 10.16; related work: Kramer, *Arithmetic of elliptic
+  curves upon quadratic extension*, Trans. Amer. Math. Soc. 264 (1981)).
+- `mordellWeilRegulator_quadratic_baseChange`: with `ρ = rank W(L)`, there
+  is `k ≤ ρ` such that `4^k · Reg(W/L) = 2^ρ · Reg(W/K) · Reg(Wᵉ/K)`. In the
+  proof `2^k` is the index of the image of `W(K) ⊕ Wᵉ(K)` in `W(L)` modulo
+  torsion; the statement records only the existence of `k`. The factor `2^ρ`
+  comes from the relative normalization of the heights.
+- `exists_quadraticTwist_baseChange`: every elliptic curve over `K` and
+  every quadratic extension `L/K` admit such a model and such an `e`.
+
+The factorization `L(W/L, s) = L(W/K, s) · L(Wᵉ/K, s)`, the behaviour of the
+Tate–Shafarevich group, the torsion and the Tamagawa numbers under quadratic
+base change, and the value of `k` are not treated.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;
