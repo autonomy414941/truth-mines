@@ -13,9 +13,9 @@ public import Mathlib.Tactic.FieldSimp
 # The logarithm on a complete `ℚ`-algebra
 
 Let `B` be a commutative `ℚ`-algebra which is complete for an ideal `I`. For `u ∈ 1 + I` the series
-`log u = ∑ (-1) ^ n (u - 1) ^ (n + 1) / (n + 1)` converges for the `I`-adic topology. Its partial sums
-are the values of the truncations of Mathlib's power series `PowerSeries.log`. The limit is taken with
-`IsPrecomplete`, so `B` needs no topology.
+`log u = ∑ (-1) ^ n (u - 1) ^ (n + 1) / (n + 1)` converges for the `I`-adic topology. Its partial
+sums are the values of the truncations of Mathlib's power series `PowerSeries.log`. The limit is
+taken with `IsPrecomplete`, so `B` needs no topology.
 
 * `adicLog_sub_logPartial_mem`: the partial sums approximate `adicLog I u`;
 * `adicLog_mul`: `log (u v) = log u + log v`;

@@ -38,7 +38,7 @@ local notation "ι" => wittToBDeRhamPlus (integers C) p
 theorem maximalIdeal_bDeRhamPlus_eq_span_xi : maximalIdeal B⁺ = span {ι (xi p C)} :=
   (irreducible_xi p C).maximalIdeal_eq
 
-/-- `W(𝒪♭) ∩ 𝔪 ^ k = ξ ^ k W(𝒪♭)`. -/
+/-- An element of `W(𝒪♭)` whose image in `B_dR⁺` is in `𝔪 ^ k` is a multiple of `ξ ^ k`. -/
 theorem exists_eq_xi_pow_mul {k : ℕ} {w : W♭} (hw : ι w ∈ maximalIdeal B⁺ ^ k) :
     ∃ v : W♭, w = xi p C ^ k * v := by
   induction k with
@@ -213,8 +213,8 @@ theorem smul_periodLog (g : GQp p) {ε : PreTilt (integers ℂ_[p]) p} (hε : ε
   exact congrArg Subtype.val h
 
 variable (p) in
-/-- `B_dR⁺` has a uniformizer on which the absolute Galois group of `ℚ_p` acts through the cyclotomic
-character. -/
+/-- `B_dR⁺` has a uniformizer on which the absolute Galois group of `ℚ_p` acts through the
+cyclotomic character. -/
 theorem exists_irreducible_smul_eq_cyc_mul :
     ∃ t : BDeRhamPlus (integers ℂ_[p]) p, Irreducible t ∧ ∀ g : GQp p,
       g • t = algebraMap ℚ_[p] (BDeRhamPlus (integers ℂ_[p]) p) (cyc p g : ℤ_[p]) * t := by

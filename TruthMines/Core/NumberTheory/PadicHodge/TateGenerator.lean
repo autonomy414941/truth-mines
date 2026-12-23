@@ -12,8 +12,10 @@ generator of the Tate module `ℤ_p(1)` if its `n`-th member is a primitive `p ^
 (`IsTateGenerator`).
 
 For a generator `ε` put `ω = 1 + [ε^{1/p}] + ⋯ + [ε^{1/p}] ^ (p - 1)`, so that
-`ω ([ε^{1/p}] - 1) = [ε] - 1`. Over a complete algebraically closed extension of `ℚ_p`, `ω` generates
-the kernel of Fontaine's map `θ` (`ker_fontaineTheta_eq_span_cyclotomicOmega`).
+`ω ([ε^{1/p}] - 1) = [ε] - 1`. If `ε` is in the tilt of the ring of integers of a complete
+ultrametric extension of `ℚ_p`, then `ω` generates the kernel of Fontaine's map `θ`
+(`ker_fontaineTheta_eq_span_cyclotomicOmega`). If the extension is also algebraically closed, then a
+generator `ε` exists (`exists_isTateGenerator`).
 -/
 
 @[expose] public section
@@ -113,7 +115,7 @@ end General
 
 section Field
 
-open TruthMines.Core.NumberTheory.Arith.Local (integers integers_cp p_int_ne_zero dvd_iff_norm_le
+open TruthMines.Core.NumberTheory.Arith.Local (integers p_int_ne_zero dvd_iff_norm_le
   norm_p_integers_lt_one)
 
 variable (p : ℕ) [Fact p.Prime] (C : Type*) [NormedField C] [IsUltrametricDist C]
@@ -160,7 +162,7 @@ theorem norm_untilt_frobeniusEquiv_symm_sub_one_pow {ε : PreTilt (integers C) p
 
 variable [IsAlgClosed C]
 
-/-- The Tate module has a generator. -/
+/-- If `C` is complete and algebraically closed, then the Tate module has a generator. -/
 theorem exists_isTateGenerator : ∃ ε : PreTilt (integers C) p, IsTateGenerator ε := by
   have hp := (Fact.out : p.Prime)
   have := TruthMines.Core.NumberTheory.Arith.Local.charZero p C

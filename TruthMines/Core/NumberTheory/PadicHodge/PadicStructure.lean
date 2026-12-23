@@ -8,9 +8,11 @@ public import TruthMines.Core.NumberTheory.PadicHodge.Functoriality
 /-!
 # `B_dR⁺` as a `ℚ_p`-algebra
 
-There is a unique ring homomorphism from `ℤ_p` to a `p`-adically separated ring. It gives
-`ℤ_p → W(R♭)`, and `ℚ_p → B_dR⁺` after inverting `p`. The induced maps on `B_dR⁺` are `ℚ_p`-linear,
-and `θ : B_dR⁺ → C` is a homomorphism of `ℚ_p`-algebras.
+For a ring `A` of characteristic `p` there is a canonical map `ℤ_p = W(𝔽_p) → W(A)`
+(`padicIntToWitt`). For `A = R♭` it gives `ℚ_p → B_dR⁺` after inverting `p`. There is at most one
+ring homomorphism from `ℤ_p` to a given `p`-adically separated ring (`padicInt_ringHom_ext`). Hence
+the induced maps on `B_dR⁺` are `ℚ_p`-linear, and `θ : B_dR⁺ → C` is a homomorphism of
+`ℚ_p`-algebras.
 -/
 
 @[expose] public section
@@ -31,7 +33,7 @@ theorem exists_eq_natCast_add (a : ℤ_[p]) (n : ℕ) :
   obtain ⟨b, hb⟩ := h
   exact ⟨b, by rw [← hb]; ring⟩
 
-/-- A ring homomorphism from `ℤ_p` to a `p`-adically separated ring is unique. -/
+/-- Two ring homomorphisms from `ℤ_p` to the same `p`-adically separated ring are equal. -/
 theorem padicInt_ringHom_ext {S : Type*} [CommRing S] [IsHausdorff (span {(p : S)}) S]
     (f g : ℤ_[p] →+* S) : f = g := by
   refine RingHom.ext fun a => ?_
