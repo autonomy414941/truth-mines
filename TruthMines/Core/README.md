@@ -179,6 +179,7 @@ connect ordered Schwartz tests to the existing Wilson boundary and future observ
 | [Probability/ProbabilityMixtures.lean](Probability/ProbabilityMixtures.lean) | MIT | Equal mixtures of probability measures |
 | [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
+| [Probability/StatMech/](Probability/StatMech/README.md) | MIT | Local events of Bernoulli random sets with Russo's formula, the Harris–FKG inequality for increasing events in infinite volume and the van den Berg–Kesten inequality, and Bernoulli bond percolation on connected, locally finite, vertex-transitive graphs: sharpness of the phase transition in the Duminil-Copin–Tassion form, with exponential decay below $p_c$ and $\theta(p) \ge \frac{p-p_c}{p(1-p_c)}$ above it, and the case of $\mathbb{Z}^d$; planar duality on $\mathbb{Z}^2$ with crossing probability $\frac12$ at $p = \frac12$, and $\frac{1}{2d} \le p_c(\mathbb{Z}^d) \le \frac12$ for $d \ge 2$ |
 
 ### Operator Theory
 
@@ -199,6 +200,7 @@ connect ordered Schwartz tests to the existing Wilson boundary and future observ
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
 | [OperatorTheory/CoupledBlocks/Step.lean](OperatorTheory/CoupledBlocks/Step.lean) | Apache-2.0 | Coupled-block inductive steps (2-root and 3-root DFT splitting in $I_1^{(3)}$) |
 | [OperatorTheory/CoupledBlocks/Tower.lean](OperatorTheory/CoupledBlocks/Tower.lean) | Apache-2.0 | Coupled-block towers, Hilbert embeddings into $\ell^2$, SOT limit operators, and $(T^2, T^3)$-transitivity (`Tower.no_invariant_subspace_of_sq_and_cube`) |
+| [OperatorTheory/OperatorAlgebras/](OperatorTheory/OperatorAlgebras/README.md) | MIT | Von Neumann bicommutant theorem on Mathlib's `VonNeumannAlgebra` in the strong and weak operator topologies; discrete group von Neumann algebras $L(\Gamma)$ on $\ell^2(\Gamma)$ with the commutation theorem $L(\Gamma)' = R(\Gamma)$, the canonical faithful trace, and the infinite-conjugacy-class factor criterion |
 | [OperatorTheory/OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) | MIT | Osterwalder–Schrader Hilbert completion, bounded-orbit contractivity, reflection-positive transfer quantization and semigroups, Koopman `L²(μ)` pullback, compact positive operator eigenbases, cyclic spectral reconstruction, and vacuum spectral gap / exponential temporal clustering equivalence |
 
 ### Verification and Pure-Kernel Certificate Engines
