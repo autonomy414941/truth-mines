@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Probability.Distributions.SetBernoulli
 public import Mathlib.Probability.Independence.InfinitePi
+public import TruthMines.Core.Combinatorics.LovaszLocalLemma
 
 /-!
 # Local events of a Bernoulli random set and Russo's formula
@@ -13,12 +14,14 @@ Mathlib's `setBer(u, p)` is the law of a random subset of `u` which contains eac
 independently with probability `p`. This file studies events which depend on finitely many
 coordinates.
 
-* `DependsOnCoords A F`: whether `ω ∈ A` is determined by `ω ∩ F`;
-* `DependsOnCoords.measure_inter`: events depending on disjoint finite sets are independent;
-* `DependsOnCoords.measureReal_eq`: the probability of a local event is a polynomial in `p`;
-* `russo_formula`: for an increasing local event `A`, the derivative in `p` of its probability is
-  the expected number of pivotal coordinates;
-* `DependsOnCoords.measureReal_mono`: the probability of an increasing local event is monotone.
+* `coordEvent A`: the event `A` as a predicate on the coordinates. Whether `ω ∈ A` is determined by
+  `ω ∩ F` is expressed by Mathlib's `DependsOn (coordEvent A) F`. For finite `F` this is Core's
+  `ProbabilisticCombinatorics.DependsOnCoords` (`dependsOnCoords_iff_dependsOn`);
+* `measure_inter_of_dependsOn`: events depending on disjoint finite sets are independent;
+* `measureReal_eq_localPoly`: the probability of a local event is a polynomial in `p`;
+* `russo_formula`: for an increasing local event `A` and `0 < p < 1`, the derivative in `p` of its
+  probability is the expected number of pivotal coordinates;
+* `measureReal_mono_parameter`: the probability of an increasing local event is monotone in `p`.
 
 References: L. Russo, *Z. Wahrsch. Verw. Gebiete* 56 (1981) 229–237;
 G. Grimmett, *Percolation*, 2nd ed., Theorem 2.25.
@@ -32,53 +35,51 @@ open MeasureTheory Measure ProbabilityTheory unitInterval
 
 variable {ι : Type*} {A B : Set (Set ι)} {u : Set ι}
 
-/-- The event `A` is determined by the coordinates in `F`. -/
-def DependsOnCoords (A : Set (Set ι)) (F : Set ι) : Prop :=
-  DependsOn (fun g : ι → Prop ↦ {i | g i} ∈ A) F
+/-- Core's finite-support predicate `DependsOnCoords` agrees with Mathlib's `DependsOn`. -/
+theorem dependsOnCoords_iff_dependsOn {Ω : ι → Type*} {S : Finset ι} {E : (Π i, Ω i) → Prop} :
+    ProbabilisticCombinatorics.DependsOnCoords S E ↔ DependsOn E S :=
+  ⟨fun h _ _ H ↦ propext (h _ _ H), fun h _ _ H ↦ iff_of_eq (h H)⟩
 
-theorem dependsOnCoords_iff {F : Set ι} :
-    DependsOnCoords A F ↔ ∀ ⦃ω ω' : Set ι⦄, (∀ i ∈ F, i ∈ ω ↔ i ∈ ω') → (ω ∈ A ↔ ω' ∈ A) :=
+/-- An event of a random set, as a predicate on the coordinates. The event `A` is determined by the
+coordinates in `F` if `DependsOn (coordEvent A) F`. -/
+def coordEvent (A : Set (Set ι)) (g : ι → Prop) : Prop := {i | g i} ∈ A
+
+theorem dependsOn_coordEvent_iff {F : Set ι} : DependsOn (coordEvent A) F ↔
+    ∀ ⦃ω ω' : Set ι⦄, (∀ i ∈ F, i ∈ ω ↔ i ∈ ω') → (ω ∈ A ↔ ω' ∈ A) :=
   ⟨fun h ω ω' H ↦ iff_of_eq (h (x := (· ∈ ω)) (y := (· ∈ ω')) fun i hi ↦ propext (H i hi)),
     fun h _ _ H ↦ propext (h fun i hi ↦ iff_of_eq (H i hi))⟩
 
 /-- It suffices to transfer membership in one direction. -/
-theorem dependsOnCoords_of_imp {F : Set ι}
+theorem dependsOn_coordEvent_of_imp {F : Set ι}
     (h : ∀ ⦃ω ω' : Set ι⦄, (∀ i ∈ F, i ∈ ω ↔ i ∈ ω') → ω ∈ A → ω' ∈ A) :
-    DependsOnCoords A F :=
-  dependsOnCoords_iff.2 fun _ _ H ↦ ⟨h H, h fun i hi ↦ (H i hi).symm⟩
+    DependsOn (coordEvent A) F :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ ⟨h H, h fun i hi ↦ (H i hi).symm⟩
 
-namespace DependsOnCoords
-
-theorem mono {E F : Set ι} (h : DependsOnCoords A E) (hEF : E ⊆ F) : DependsOnCoords A F :=
-  DependsOn.mono hEF h
-
-theorem inter {E F : Set ι} (hA : DependsOnCoords A E) (hB : DependsOnCoords B F) :
-    DependsOnCoords (A ∩ B) (E ∪ F) :=
-  dependsOnCoords_iff.2 fun _ _ H ↦ and_congr
-    (dependsOnCoords_iff.1 hA fun i hi ↦ H i (.inl hi))
-    (dependsOnCoords_iff.1 hB fun i hi ↦ H i (.inr hi))
-
-theorem compl {F : Set ι} (hA : DependsOnCoords A F) : DependsOnCoords Aᶜ F :=
-  dependsOnCoords_iff.2 fun _ _ H ↦ not_congr (dependsOnCoords_iff.1 hA H)
+theorem dependsOn_coordEvent_inter {E F : Set ι} (hA : DependsOn (coordEvent A) E)
+    (hB : DependsOn (coordEvent B) F) : DependsOn (coordEvent (A ∩ B)) (E ∪ F) :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ and_congr
+    (dependsOn_coordEvent_iff.1 hA fun i hi ↦ H i (.inl hi))
+    (dependsOn_coordEvent_iff.1 hB fun i hi ↦ H i (.inr hi))
 
 /-- A local event is the preimage of a set of finite configurations. -/
-private theorem preimage_eq {F : Set ι} (h : DependsOnCoords A F) :
+private theorem preimage_eq_of_dependsOn {F : Set ι} (h : DependsOn (coordEvent A) F) :
     (fun g : ι → Prop ↦ {i | g i}) ⁻¹' A =
       (fun g (i : F) ↦ g i) ⁻¹' {g : F → Prop | {i | ∃ hi : i ∈ F, g ⟨i, hi⟩} ∈ A} := by
   ext g
-  exact dependsOnCoords_iff.1 h fun i hi ↦ ⟨fun hg ↦ ⟨hi, hg⟩, fun ⟨_, hg⟩ ↦ hg⟩
+  exact dependsOn_coordEvent_iff.1 h fun i hi ↦ ⟨fun hg ↦ ⟨hi, hg⟩, fun ⟨_, hg⟩ ↦ hg⟩
 
-theorem measurableSet {F : Finset ι} (h : DependsOnCoords A F) : MeasurableSet A := by
+theorem measurableSet_of_dependsOn {F : Finset ι} (h : DependsOn (coordEvent A) F) :
+    MeasurableSet A := by
   rw [← MeasurableEquiv.setOfPred.measurableSet_preimage]
   change MeasurableSet ((fun g : ι → Prop ↦ {i | g i}) ⁻¹' A)
-  rw [h.preimage_eq]
+  rw [preimage_eq_of_dependsOn h]
   have hm : Measurable fun (g : ι → Prop) (i : (F : Set ι)) ↦ g i :=
     Measurable.of_eval fun i ↦ measurable_pi_apply (i : ι)
   exact hm .of_discrete
 
 /-- Events which depend on disjoint finite sets of coordinates are independent. -/
-theorem measure_inter {E F : Finset ι} (hA : DependsOnCoords A E) (hB : DependsOnCoords B F)
-    (hEF : Disjoint E F) (p : I) :
+theorem measure_inter_of_dependsOn {E F : Finset ι} (hA : DependsOn (coordEvent A) E)
+    (hB : DependsOn (coordEvent B) F) (hEF : Disjoint E F) (p : I) :
     setBer(u, p) (A ∩ B) = setBer(u, p) A * setBer(u, p) B := by
   have key := ((iIndepFun_infinitePi (P := fun i : ι ↦ Ber(i ∈ u, False, p))
     (X := fun _ x ↦ x) fun _ ↦ measurable_id).indepFun_finset E F hEF
@@ -86,15 +87,13 @@ theorem measure_inter {E F : Finset ι} (hA : DependsOnCoords A E) (hB : Depends
       {g : E → Prop | {i | ∃ hi : i ∈ E, g ⟨i, hi⟩} ∈ A}
       {g : F → Prop | {i | ∃ hi : i ∈ F, g ⟨i, hi⟩} ∈ B} .of_discrete .of_discrete
   rw [setBernoulli_apply', setBernoulli_apply', setBernoulli_apply', Set.preimage_inter,
-    hA.preimage_eq, hB.preimage_eq]
+    preimage_eq_of_dependsOn hA, preimage_eq_of_dependsOn hB]
   exact key
 
-theorem measureReal_inter {E F : Finset ι} (hA : DependsOnCoords A E) (hB : DependsOnCoords B F)
-    (hEF : Disjoint E F) (p : I) :
+theorem measureReal_inter_of_dependsOn {E F : Finset ι} (hA : DependsOn (coordEvent A) E)
+    (hB : DependsOn (coordEvent B) F) (hEF : Disjoint E F) (p : I) :
     setBer(u, p).real (A ∩ B) = setBer(u, p).real A * setBer(u, p).real B := by
-  simp only [measureReal_def, hA.measure_inter hB hEF, ENNReal.toReal_mul]
-
-end DependsOnCoords
+  simp only [measureReal_def, measure_inter_of_dependsOn hA hB hEF, ENNReal.toReal_mul]
 
 /-- The law `setBer(u, p)` is invariant under permutations of the index set which preserve `u`. -/
 theorem setBernoulli_preimage_equiv (e : ι ≃ ι) (he : ∀ i, e i ∈ u ↔ i ∈ u)
@@ -119,7 +118,7 @@ theorem setBernoulli_preimage_equiv (e : ι ≃ ι) (he : ∀ i, e i ∈ u ↔ i
 /-! ## Finite configurations -/
 
 open Classical in
-/-- The probability that the trace on `F` of a Bernoulli set is `s`. -/
+/-- The probability that the trace on `F` of a Bernoulli set is `s ∩ F`. -/
 noncomputable def traceWeight (F s : Finset ι) (t : ℝ) : ℝ :=
   ∏ i ∈ F, if i ∈ s then t else 1 - t
 
@@ -128,10 +127,10 @@ theorem traceWeight_nonneg (F s : Finset ι) {t : ℝ} (ht : t ∈ Set.Icc (0 : 
   Finset.prod_nonneg fun i _ ↦ by split_ifs <;> linarith [ht.1, ht.2]
 
 theorem dependsOn_trace (F s : Finset ι) :
-    DependsOnCoords {ω : Set ι | ∀ i ∈ F, i ∈ ω ↔ i ∈ s} F :=
-  dependsOnCoords_iff.2 fun _ _ H ↦ forall₂_congr fun i hi ↦ iff_congr (H i hi) Iff.rfl
+    DependsOn (coordEvent {ω : Set ι | ∀ i ∈ F, i ∈ ω ↔ i ∈ s}) F :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ forall₂_congr fun i hi ↦ iff_congr (H i hi) Iff.rfl
 
-/-- The trace on `F` is `s` with probability `traceWeight F s p`. -/
+/-- The trace on `F` is `s ∩ F` with probability `traceWeight F s p`. -/
 theorem measureReal_trace {F : Finset ι} (hF : ↑F ⊆ u) (s : Finset ι) (p : I) :
     setBer(u, p).real {ω | ∀ i ∈ F, i ∈ ω ↔ i ∈ s} = traceWeight F s p := by
   classical
@@ -156,7 +155,7 @@ theorem continuous_localPoly (F : Finset ι) (A : Set (Set ι)) : Continuous (lo
   split_ifs <;> fun_prop
 
 /-- The probability of a local event is a polynomial in the parameter. -/
-theorem DependsOnCoords.measureReal_eq {F : Finset ι} (hA : DependsOnCoords A F) (hF : ↑F ⊆ u)
+theorem measureReal_eq_localPoly {F : Finset ι} (hA : DependsOn (coordEvent A) F) (hF : ↑F ⊆ u)
     (p : I) : setBer(u, p).real A = localPoly F A p := by
   classical
   have h : A = ⋃ s ∈ F.powerset.filter fun s : Finset ι ↦ (s : Set ι) ∈ A,
@@ -167,9 +166,9 @@ theorem DependsOnCoords.measureReal_eq {F : Finset ι} (hA : DependsOnCoords A F
     · intro hω
       have H : ∀ i ∈ F, i ∈ ω ↔ i ∈ F.filter (· ∈ ω) := fun i hi ↦ by simp [hi]
       exact ⟨F.filter (· ∈ ω), ⟨Finset.filter_subset _ _,
-        (dependsOnCoords_iff.1 hA fun i hi ↦ H i hi).1 hω⟩, H⟩
+        (dependsOn_coordEvent_iff.1 hA fun i hi ↦ H i hi).1 hω⟩, H⟩
     · rintro ⟨s, ⟨-, hs⟩, H⟩
-      exact (dependsOnCoords_iff.1 hA fun i hi ↦ H i hi).2 hs
+      exact (dependsOn_coordEvent_iff.1 hA fun i hi ↦ H i hi).2 hs
   conv_lhs => rw [h]
   rw [measureReal_biUnion_finset, localPoly]
   · exact Finset.sum_congr rfl fun s _ ↦ measureReal_trace hF s p
@@ -179,30 +178,30 @@ theorem DependsOnCoords.measureReal_eq {F : Finset ι} (hA : DependsOnCoords A F
     ext i
     exact ⟨fun hi ↦ (h₂ i (hs.1 hi)).1 ((h₁ i (hs.1 hi)).2 hi),
       fun hi ↦ (h₁ i (ht.1 hi)).1 ((h₂ i (ht.1 hi)).2 hi)⟩
-  · exact fun s _ ↦ (dependsOn_trace F s).measurableSet
+  · exact fun s _ ↦ measurableSet_of_dependsOn (dependsOn_trace F s)
 
 /-! ## Russo's formula -/
 
-/-- The coordinate `e` is pivotal for `A`: adding it gives `A`, and removing it leaves `A`. -/
+/-- The coordinate `e` is pivotal for `A`: adding it gives a configuration in `A`, and removing it
+gives one outside `A`. -/
 def pivotal (A : Set (Set ι)) (e : ι) : Set (Set ι) := {ω | insert e ω ∈ A ∧ ω \ {e} ∉ A}
 
 open Classical in
-theorem DependsOnCoords.pivotal {F : Finset ι} (hA : DependsOnCoords A F) (e : ι) :
-    DependsOnCoords (pivotal A e) (F.erase e : Finset ι) :=
-  dependsOnCoords_iff.2 fun ω ω' H ↦ by
-    refine and_congr (dependsOnCoords_iff.1 hA fun i hi ↦ ?_)
-      (not_congr (dependsOnCoords_iff.1 hA fun i hi ↦ ?_)) <;>
+theorem dependsOn_pivotal {F : Finset ι} (hA : DependsOn (coordEvent A) F) (e : ι) :
+    DependsOn (coordEvent (pivotal A e)) (F.erase e : Finset ι) :=
+  dependsOn_coordEvent_iff.2 fun ω ω' H ↦ by
+    refine and_congr (dependsOn_coordEvent_iff.1 hA fun i hi ↦ ?_)
+      (not_congr (dependsOn_coordEvent_iff.1 hA fun i hi ↦ ?_)) <;>
     · by_cases hie : i = e
       · simp [hie]
       · simp [hie, H i (by simpa [hie] using hi)]
 
 open Classical in
 /-- The probability that `e` is pivotal, as a polynomial. -/
-theorem DependsOnCoords.measureReal_pivotal_eq {F : Finset ι} (hA : DependsOnCoords A F)
+theorem measureReal_pivotal_eq {F : Finset ι} (hA : DependsOn (coordEvent A) F)
     (hF : ↑F ⊆ u) (e : ι) (p : I) :
-    setBer(u, p).real (StatMech.pivotal A e) =
-      localPoly (F.erase e) (StatMech.pivotal A e) p :=
-  (hA.pivotal e).measureReal_eq (fun _ hi ↦ hF (Finset.mem_of_mem_erase hi)) p
+    setBer(u, p).real (pivotal A e) = localPoly (F.erase e) (pivotal A e) p :=
+  measureReal_eq_localPoly (dependsOn_pivotal hA e) (fun _ hi ↦ hF (Finset.mem_of_mem_erase hi)) p
 
 private theorem localPoly_eq_sum_ite (F : Finset ι) (A : Set (Set ι)) [DecidablePred (· ∈ A)]
     (t : ℝ) : localPoly F A t = ∑ s ∈ F.powerset, if (s : Set ι) ∈ A then traceWeight F s t else 0 := by
@@ -248,18 +247,19 @@ theorem hasDerivAt_localPoly {F : Finset ι} (hA : IsUpperSet A) (t : ℝ) :
   · simp [h1, hup h1]
   · by_cases h2 : insert e (s : Set ι) ∈ A <;> simp [h1, h2]
 
-/-- **Russo's formula.** For an increasing event `A` depending on the finite set `F`, the
-derivative of its probability is the sum over `e ∈ F` of the probability that `e` is pivotal. -/
-theorem russo_formula {F : Finset ι} (hA : DependsOnCoords A F) (hF : ↑F ⊆ u)
+/-- **Russo's formula.** For an increasing event `A` depending on the finite set `F` and
+`0 < p < 1`, the derivative of its probability at `p` is the sum over `e ∈ F` of the probability
+that `e` is pivotal. -/
+theorem russo_formula {F : Finset ι} (hA : DependsOn (coordEvent A) F) (hF : ↑F ⊆ u)
     (hup : IsUpperSet A) (p : I) (hp : (p : ℝ) ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (fun t : ℝ ↦ setBer(u, Set.projIcc 0 1 zero_le_one t).real A)
       (∑ e ∈ F, setBer(u, p).real (pivotal A e)) p := by
   classical
   have h := hasDerivAt_localPoly (F := F) hup p
-  rw [Finset.sum_congr rfl fun e _ ↦ hA.measureReal_pivotal_eq hF e p]
+  rw [Finset.sum_congr rfl fun e _ ↦ measureReal_pivotal_eq hA hF e p]
   refine HasDerivAt.congr_of_eventuallyEq (by convert h) ?_
   filter_upwards [Icc_mem_nhds hp.1 hp.2] with t ht
-  rw [hA.measureReal_eq hF, Set.projIcc_of_mem _ ht]
+  rw [measureReal_eq_localPoly hA hF, Set.projIcc_of_mem _ ht]
 
 theorem localPoly_nonneg (F : Finset ι) (A : Set (Set ι)) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     0 ≤ localPoly F A t :=
@@ -273,22 +273,22 @@ theorem monotoneOn_localPoly (F : Finset ι) (hA : IsUpperSet A) :
   exact Finset.sum_nonneg fun e _ ↦ localPoly_nonneg _ _ (interior_subset ht)
 
 /-- The probability of an increasing local event is monotone in the parameter. -/
-theorem DependsOnCoords.measureReal_mono {F : Finset ι} (hA : DependsOnCoords A F) (hF : ↑F ⊆ u)
-    (hup : IsUpperSet A) {p q : I} (hpq : p ≤ q) :
+theorem measureReal_mono_parameter {F : Finset ι} (hA : DependsOn (coordEvent A) F)
+    (hF : ↑F ⊆ u) (hup : IsUpperSet A) {p q : I} (hpq : p ≤ q) :
     setBer(u, p).real A ≤ setBer(u, q).real A := by
-  rw [hA.measureReal_eq hF, hA.measureReal_eq hF]
+  rw [measureReal_eq_localPoly hA hF, measureReal_eq_localPoly hA hF]
   exact monotoneOn_localPoly F hup p.2 q.2 hpq
 
 /-- A local event which excludes the empty configuration is not almost sure if `p < 1`. -/
-theorem DependsOnCoords.measureReal_lt_one {F : Finset ι} (hA : DependsOnCoords A F)
+theorem measureReal_lt_one_of_dependsOn {F : Finset ι} (hA : DependsOn (coordEvent A) F)
     (hF : ↑F ⊆ u) (h : ∅ ∉ A) {p : I} (hp : (p : ℝ) < 1) : setBer(u, p).real A < 1 := by
   have h₁ : 0 < setBer(u, p).real {ω | ∀ i ∈ F, i ∈ ω ↔ i ∈ (∅ : Finset ι)} := by
     rw [measureReal_trace hF, traceWeight]
     exact Finset.prod_pos fun i _ ↦ by simpa using hp
   have h₂ : {ω | ∀ i ∈ F, i ∈ ω ↔ i ∈ (∅ : Finset ι)} ⊆ Aᶜ := fun ω hω hωA ↦
-    h ((dependsOnCoords_iff.1 hA fun i hi ↦ by simpa using hω i hi).1 hωA)
+    h ((dependsOn_coordEvent_iff.1 hA fun i hi ↦ by simpa using hω i hi).1 hωA)
   have h₃ := h₁.trans_le (MeasureTheory.measureReal_mono (μ := setBer(u, p)) h₂)
-  rw [probReal_compl_eq_one_sub hA.measurableSet] at h₃
+  rw [probReal_compl_eq_one_sub (measurableSet_of_dependsOn hA)] at h₃
   linarith
 
 end TruthMines.Core.Probability.StatMech

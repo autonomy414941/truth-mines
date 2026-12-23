@@ -13,9 +13,12 @@ which each edge of `G` is open independently with probability `p`.
 ## Modules
 
 - [`BernoulliEvents.lean`](BernoulliEvents.lean): events of a Bernoulli random set depending on
-  finitely many coordinates (`DependsOnCoords`), independence over disjoint coordinate sets,
-  probabilities as polynomials in `p`, **Russo's formula** (`russo_formula`), and monotonicity in
-  `p` of the probability of an increasing event.
+  finitely many coordinates, independence over disjoint coordinate sets, probabilities as
+  polynomials in `p`, **Russo's formula** for `0 < p < 1` (`russo_formula`), and monotonicity in `p`
+  of the probability of an increasing event. Locality is Mathlib's `DependsOn`, applied to the
+  event as a predicate on coordinates (`coordEvent`); `dependsOnCoords_iff_dependsOn` identifies it
+  with `DependsOnCoords` of
+  [`Combinatorics/LovaszLocalLemma.lean`](../../Combinatorics/LovaszLocalLemma.lean).
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.
@@ -41,6 +44,12 @@ For a connected, locally finite, vertex-transitive graph `G` and a vertex `o`:
 `integerLattice_sharpness` states items 1 and 2 for `ℤ^d`, with the distance measured by the
 largest coordinate. The strict inequality `p_c < 1` for `d ≥ 2` (Peierls) is not proved here, and
 item 2 is vacuous when `p_c = 1`, as for `d = 1`.
+
+## Related formalizations
+
+The Lean 4 repository [`zijie123123/Sharpness`](https://github.com/zijie123123/Sharpness)
+(Apache-2.0) proves sharpness on `ℤ^d` for `d ≥ 2` in a finite-volume model. No code is taken from
+it.
 
 ## References
 

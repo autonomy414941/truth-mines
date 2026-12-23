@@ -16,7 +16,8 @@ This is the theorem of Menshikov and of Aizenman–Barsky, in the form and with 
 Duminil-Copin and Tassion. The proof also gives the finite-size criterion
 `p_c = sup {p | φ_p(S) < 1 for some finite S ∋ o}`.
 
-References: H. Duminil-Copin and V. Tassion, *Comm. Math. Phys.* 343 (2016) 725–745;
+References: H. Duminil-Copin and V. Tassion, *Comm. Math. Phys.* 343 (2016) 725–745, Theorem 1.1
+and Section 1.2 (the bound `(p - p_c) / (p (1 - p_c))` for nearest-neighbour percolation);
 M. V. Menshikov, *Dokl. Akad. Nauk SSSR* 288 (1986) 1308–1311;
 M. Aizenman and D. J. Barsky, *Comm. Math. Phys.* 108 (1987) 489–526.
 -/
@@ -57,7 +58,7 @@ theorem le_theta (o : V) (p : I) {c : ℝ}
     (h : ∀ n, c ≤ setBer(G.edgeSet, p).real (far G o n)) : c ≤ theta G o p := by
   rw [theta, infinite_cluster_eq_iInter_far]
   have hlim := tendsto_measure_iInter_atTop (μ := setBer(G.edgeSet, p))
-    (fun n ↦ (dependsOn_far (G := G) o n).measurableSet.nullMeasurableSet) (far_antitone o)
+    (fun n ↦ (measurableSet_of_dependsOn (dependsOn_far (G := G) o n)).nullMeasurableSet) (far_antitone o)
     ⟨0, measure_ne_top _ _⟩
   exact ge_of_tendsto' ((ENNReal.tendsto_toReal (measure_ne_top _ _)).comp hlim) h
 
@@ -65,8 +66,9 @@ theorem phi_mono (o : V) (S : Finset V) {p q : I} (hpq : p ≤ q) : phi G o S p 
   classical
   refine mul_le_mul hpq (Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ ?_)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ measureReal_nonneg) q.2.1
-  exact ((dependsOn_connectedIn (G := G) S o x).mono (F := edgesMeeting G S)
-    fun _ h ↦ h.1).measureReal_mono (edgesMeeting_subset S) isUpperSet_connectedIn hpq
+  exact measureReal_mono_parameter (F := edgesMeeting G S)
+    ((dependsOn_connectedIn (G := G) S o x).mono fun _ h ↦ h.1) (edgesMeeting_subset S)
+    isUpperSet_connectedIn hpq
 
 /-- If `φ_p(S) < 1` for some finite `S` containing `o`, there is no percolation at `p`. -/
 theorem theta_eq_zero_of_phi_lt_one (hconn : G.Connected)

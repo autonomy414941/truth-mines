@@ -59,19 +59,19 @@ theorem one_sub_measureReal_escapes_le {o : V} {Λ : Finset V} (ho : o ∈ Λ) (
   set P := setBer(G.edgeSet, p)
   set A : Set (Set (Sym2 V)) := {ω | Escapes G ω Set.univ Λ o}
   set F := edgesMeeting G Λ
-  have hA : DependsOnCoords A F := (dependsOn_escapes Λ Set.univ o).mono fun _ h ↦ h.1
+  have hA : DependsOn (coordEvent A) F := (dependsOn_escapes Λ Set.univ o).mono fun _ h ↦ h.1
   have hTm (S : Finset V) : MeasurableSet (trapped G Λ S) :=
-    DependsOnCoords.measurableSet (F := F)
+    measurableSet_of_dependsOn (F := F)
       ((dependsOn_nonescaping_eq Λ (S : Set V)).mono fun _ h ↦ h.1)
   have hTd : Set.PairwiseDisjoint (Set.univ : Set (Finset V)) (trapped G Λ) := fun S _ S' _ hne ↦
     Set.disjoint_left.2 fun ω h h' ↦ hne (Finset.coe_injective (Eq.trans (Eq.symm h) h'))
   -- Closed pivotal edges.
   have hclosed (e : Sym2 V) (he : e ∈ F) :
       P.real (pivotal A e ∩ {ω | e ∉ ω}) = P.real (pivotal A e) * (1 - p) := by
-    have hpiv : DependsOnCoords (pivotal A e) (F.erase e : Finset (Sym2 V)) := by
-      convert hA.pivotal e
-    have hmem : MeasurableSet {ω : Set (Sym2 V) | e ∈ ω} := (dependsOn_mem e).measurableSet
-    rw [hpiv.measureReal_inter (B := {ω | e ∉ ω}) (dependsOn_mem e).compl (by simp)]
+    have hpiv : DependsOn (coordEvent (pivotal A e)) (F.erase e : Finset (Sym2 V)) := by
+      convert dependsOn_pivotal hA e
+    have hmem : MeasurableSet {ω : Set (Sym2 V) | e ∈ ω} := measurableSet_of_dependsOn (dependsOn_mem e)
+    rw [measureReal_inter_of_dependsOn (B := {ω | e ∉ ω}) hpiv (dependsOn_notMem e) (by simp)]
     congr 1
     have := probReal_compl_eq_one_sub (μ := P) hmem
     rw [measureReal_mem_edge (edgesMeeting_subset Λ he)] at this
@@ -86,11 +86,11 @@ theorem one_sub_measureReal_escapes_le {o : V} {Λ : Finset V} (ho : o ∈ Λ) (
         P.real ({ω | ConnectedIn G ω S o x} ∩ trapped G Λ S) := by
       let E₁ := (edgesMeeting G S).filter fun e ↦ ∀ z ∈ e, z ∈ S
       let E₂ := F.filter fun e ↦ ∃ z ∈ e, z ∉ S
-      have h₁ : DependsOnCoords {ω | ConnectedIn G ω S o x} (E₁ : Set (Sym2 V)) :=
+      have h₁ : DependsOn (coordEvent {ω | ConnectedIn G ω S o x}) (E₁ : Set (Sym2 V)) :=
         (dependsOn_connectedIn S o x).mono fun e he ↦ by simpa [E₁] using he
-      have h₂ : DependsOnCoords (trapped G Λ S) (E₂ : Set (Sym2 V)) :=
+      have h₂ : DependsOn (coordEvent (trapped G Λ S)) (E₂ : Set (Sym2 V)) :=
         (dependsOn_nonescaping_eq Λ (S : Set V)).mono fun e he ↦ by simpa [E₂, F] using he
-      refine (h₁.measureReal_inter h₂ (Finset.disjoint_left.2 fun e he he' ↦ ?_) p).symm
+      refine (measureReal_inter_of_dependsOn h₁ h₂ (Finset.disjoint_left.2 fun e he he' ↦ ?_) p).symm
       obtain ⟨z, hz, hzS⟩ := (Finset.mem_filter.1 he').2
       exact hzS ((Finset.mem_filter.1 he).2 z hz)
     have hinj : Set.InjOn (fun d : Σ _ : V, V ↦ s(d.1, d.2)) D := by
@@ -130,7 +130,7 @@ theorem one_sub_measureReal_escapes_le {o : V} {Λ : Finset V} (ho : o ∈ Λ) (
     refine ⟨Λ.filter fun x ↦ ¬ Escapes G ω Set.univ Λ x, ?_, by ext; simp⟩
     exact Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.filter_subset _ _),
       Finset.mem_filter.2 ⟨ho, hω⟩⟩
-  calc 1 - P.real A = P.real Aᶜ := (probReal_compl_eq_one_sub hA.measurableSet).symm
+  calc 1 - P.real A = P.real Aᶜ := (probReal_compl_eq_one_sub (measurableSet_of_dependsOn hA)).symm
     _ ≤ ∑ S ∈ Λ.powerset with o ∈ S, P.real (trapped G Λ S) :=
         (measureReal_mono hcover (measure_ne_top _ _)).trans (measureReal_biUnion_finset_le _ _)
     _ ≤ ∑ S ∈ Λ.powerset with o ∈ S,
@@ -143,7 +143,8 @@ theorem one_sub_measureReal_escapes_le {o : V} {Λ : Finset V} (ho : o ∈ Λ) (
     _ ≤ p * ∑ e ∈ F, P.real (pivotal A e ∩ {ω | e ∉ ω}) := by
         refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun e _ ↦ ?_) p.2.1
         have hm : MeasurableSet (pivotal A e ∩ {ω | e ∉ ω}) :=
-          (hA.pivotal e).measurableSet.inter (dependsOn_mem e).compl.measurableSet
+          (measurableSet_of_dependsOn (dependsOn_pivotal hA e)).inter
+            (measurableSet_of_dependsOn (dependsOn_notMem e))
         rw [← measureReal_biUnion_finset (fun S _ S' _ hne ↦
           (hTd trivial trivial hne).mono Set.inter_subset_right Set.inter_subset_right)
           fun S _ ↦ hm.inter (hTm S)]
@@ -207,16 +208,16 @@ theorem le_measureReal_escapes {o : V} {Λ : Finset V} (ho : o ∈ Λ) {a : ℝ}
   classical
   set A : Set (Set (Sym2 V)) := {ω | Escapes G ω Set.univ Λ o}
   set F := edgesMeeting G Λ
-  have hA : DependsOnCoords A F := (dependsOn_escapes Λ Set.univ o).mono fun _ h ↦ h.1
+  have hA : DependsOn (coordEvent A) F := (dependsOn_escapes Λ Set.univ o).mono fun _ h ↦ h.1
   have hF : (F : Set (Sym2 V)) ⊆ G.edgeSet := edgesMeeting_subset Λ
-  rw [hA.measureReal_eq hF]
+  rw [measureReal_eq_localPoly hA hF]
   refine le_of_hasDerivAt_of_one_sub_le ha (fun t ↦ hasDerivAt_localPoly isUpperSet_escapes t)
     (localPoly_nonneg _ _ ⟨ha.1, ha.2.le⟩) (fun t ht ↦ ?_) ⟨hp, p.2.2⟩
   let t' : I := ⟨t, ha.1.trans ht.1.le, ht.2.le⟩
   have key := one_sub_measureReal_escapes_le (G := G) ho t' fun S _ hoS ↦ hφ t' ht.1 ht.2 S hoS
-  rw [hA.measureReal_eq hF] at key
+  rw [measureReal_eq_localPoly hA hF] at key
   refine key.trans_eq ?_
   congr 1
-  exact Finset.sum_congr rfl fun e _ ↦ hA.measureReal_pivotal_eq hF e t'
+  exact Finset.sum_congr rfl fun e _ ↦ measureReal_pivotal_eq hA hF e t'
 
 end TruthMines.Core.Probability.StatMech

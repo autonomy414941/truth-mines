@@ -212,25 +212,27 @@ theorem edgesMeeting_subset (Λ : Finset V) : ↑(edgesMeeting G Λ) ⊆ G.edgeS
 
 /-- Escaping `Λ` inside `T` depends only on the edges in `T` which meet `Λ`. -/
 theorem dependsOn_escapes (Λ : Finset V) (T : Set V) (x : V) :
-    DependsOnCoords {ω | Escapes G ω T Λ x} {e ∈ edgesMeeting G Λ | ∀ z ∈ e, z ∈ T} := by
-  refine dependsOnCoords_of_imp fun ω ω' H h ↦ ?_
+    DependsOn (coordEvent {ω | Escapes G ω T Λ x})
+      {e ∈ edgesMeeting G Λ | ∀ z ∈ e, z ∈ T} := by
+  refine dependsOn_coordEvent_of_imp fun ω ω' H h ↦ ?_
   refine Escapes.transfer h fun a ha b hab hω haT hb ↦ (H _ ⟨?_, ?_⟩).1 hω
   · exact mem_edgesMeeting.2 ⟨hab, a, ha, by simp⟩
   · simpa using ⟨haT, hb.mem⟩
 
 /-- Connection inside `S` depends only on the edges in `S`. -/
 theorem dependsOn_connectedIn (S : Finset V) (x y : V) :
-    DependsOnCoords {ω | ConnectedIn G ω S x y} {e ∈ edgesMeeting G S | ∀ z ∈ e, z ∈ S} := by
-  refine dependsOnCoords_of_imp fun ω ω' H h ↦ ?_
+    DependsOn (coordEvent {ω | ConnectedIn G ω S x y})
+      {e ∈ edgesMeeting G S | ∀ z ∈ e, z ∈ S} := by
+  refine dependsOn_coordEvent_of_imp fun ω ω' H h ↦ ?_
   refine ConnectedIn.transfer h fun a b ha hb hab hω ↦ (H _ ⟨?_, ?_⟩).1 hω
   · exact mem_edgesMeeting.2 ⟨hab, a, ha.right_mem, by simp⟩
   · simpa using ⟨ha.right_mem, hb.right_mem⟩
 
 /-- The cluster of `x` in `S` is explored through edges in `S` which meet the cluster. -/
 theorem dependsOn_clusterIn_eq (S : Finset V) (x : V) (C : Set V) (hx : x ∈ S) :
-    DependsOnCoords {ω | {y | ConnectedIn G ω S x y} = C}
+    DependsOn (coordEvent {ω | {y | ConnectedIn G ω S x y} = C})
       {e ∈ edgesMeeting G S | (∀ z ∈ e, z ∈ S) ∧ ∃ z ∈ e, z ∈ C} := by
-  refine dependsOnCoords_of_imp fun ω ω' H h ↦ ?_
+  refine dependsOn_coordEvent_of_imp fun ω ω' H h ↦ ?_
   have h' : ∀ y, ConnectedIn G ω S x y ↔ y ∈ C := fun y ↦ Set.ext_iff.1 h y
   have key {a b : V} (ha : a ∈ C) (hb : b ∈ S) (hab : G.Adj a b) : s(a, b) ∈ ω ↔ s(a, b) ∈ ω' := by
     have haS : a ∈ (S : Set V) := ((h' a).2 ha).right_mem
@@ -251,9 +253,9 @@ theorem dependsOn_clusterIn_eq (S : Finset V) (x : V) (C : Set V) (hx : x ∈ S)
 /-- The set of vertices of `Λ` which do not escape `Λ` is explored through edges which are not
 contained in it. -/
 theorem dependsOn_nonescaping_eq (Λ : Finset V) (S : Set V) :
-    DependsOnCoords {ω | {x | x ∈ Λ ∧ ¬ Escapes G ω Set.univ Λ x} = S}
+    DependsOn (coordEvent {ω | {x | x ∈ Λ ∧ ¬ Escapes G ω Set.univ Λ x} = S})
       {e ∈ edgesMeeting G Λ | ∃ z ∈ e, z ∉ S} := by
-  refine dependsOnCoords_of_imp fun ω ω' H h ↦ ?_
+  refine dependsOn_coordEvent_of_imp fun ω ω' H h ↦ ?_
   have h' : ∀ x, (x ∈ Λ ∧ ¬ Escapes G ω Set.univ Λ x) ↔ x ∈ S := fun x ↦ Set.ext_iff.1 h x
   have hesc {x : V} (hx : Escapes G ω Set.univ Λ x) : x ∉ S := fun hS ↦ ((h' x).2 hS).2 hx
   have hω {x : V} (hx : Escapes G ω Set.univ Λ x) : Escapes G ω' Set.univ Λ x :=

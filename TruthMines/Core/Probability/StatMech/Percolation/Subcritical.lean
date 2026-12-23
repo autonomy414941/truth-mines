@@ -46,8 +46,12 @@ theorem measureReal_mem_edge {e : Sym2 V} (he : e ∈ G.edgeSet) (p : I) :
   simpa [traceWeight] using h
 
 theorem dependsOn_mem (e : Sym2 V) :
-    DependsOnCoords {ω : Set (Sym2 V) | e ∈ ω} (({e} : Finset (Sym2 V)) : Set (Sym2 V)) :=
-  dependsOnCoords_iff.2 fun _ _ H ↦ H e (by simp)
+    DependsOn (coordEvent {ω : Set (Sym2 V) | e ∈ ω}) (({e} : Finset (Sym2 V)) : Set (Sym2 V)) :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ H e (by simp)
+
+theorem dependsOn_notMem (e : Sym2 V) :
+    DependsOn (coordEvent {ω : Set (Sym2 V) | e ∉ ω}) (({e} : Finset (Sym2 V)) : Set (Sym2 V)) :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ not_congr (H e (by simp))
 
 /-- **Decoupling at the boundary of `S`.** If every outer neighbour of `S` escapes `Λ` with
 probability at most `g`, then `o ∈ S` escapes `Λ` with probability at most `φ_p(S) g`. -/
@@ -65,7 +69,7 @@ theorem measureReal_escapes_le {o : V} {S Λ : Finset V} (ho : o ∈ S) (hS : S 
       SimpleGraph.mem_neighborFinset]
     exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, a, h.1, h.2.1⟩, h.2⟩⟩
   have hKm (C : Finset V) : MeasurableSet (K C) :=
-    DependsOnCoords.measurableSet (F := edgesMeeting G S)
+    measurableSet_of_dependsOn (F := edgesMeeting G S)
       ((dependsOn_clusterIn_eq S o C ho).mono fun _ h ↦ h.1)
   -- The escape event is covered by the choices of the cluster and of the last exit from it.
   have hcover : {ω | Escapes G ω Set.univ Λ o} ⊆
@@ -95,9 +99,9 @@ theorem measureReal_escapes_le {o : V} {S Λ : Finset V} (ho : o ∈ S) (hS : S 
     obtain ⟨haS, hab, hbS⟩ := hD.1 he
     let E₁ := (edgesMeeting G S).filter fun e ↦ (∀ z ∈ e, z ∈ S) ∧ ∃ z ∈ e, z ∈ C
     let E₂ := (edgesMeeting G Λ).filter fun e ↦ ∀ z ∈ e, z ∉ C
-    have h₁ : DependsOnCoords (K C) (E₁ : Set (Sym2 V)) :=
+    have h₁ : DependsOn (coordEvent (K C)) (E₁ : Set (Sym2 V)) :=
       (dependsOn_clusterIn_eq S o C ho).mono fun e he ↦ by simpa [E₁] using he
-    have h₂ : DependsOnCoords {ω | Escapes G ω (C : Set V)ᶜ Λ b} (E₂ : Set (Sym2 V)) :=
+    have h₂ : DependsOn (coordEvent {ω | Escapes G ω (C : Set V)ᶜ Λ b}) (E₂ : Set (Sym2 V)) :=
       (dependsOn_escapes Λ (C : Set V)ᶜ b).mono fun e he ↦ by simpa [E₂] using he
     have h₃ : Disjoint E₁ {s(a, b)} := by
       rw [Finset.disjoint_singleton_right]
@@ -111,9 +115,10 @@ theorem measureReal_escapes_le {o : V} {S Λ : Finset V} (ho : o ∈ S) (hS : S 
         exact he₂ z hz hzC
       · rw [Finset.mem_singleton.1 he] at he₂
         exact he₂ a (by simp) heC
-    have h₁₂ := h₁.inter (dependsOn_mem s(a, b))
+    have h₁₂ := dependsOn_coordEvent_inter h₁ (dependsOn_mem s(a, b))
     rw [← Finset.coe_union] at h₁₂
-    rw [h₁₂.measureReal_inter h₂ h₄, h₁.measureReal_inter (dependsOn_mem _) h₃,
+    rw [measureReal_inter_of_dependsOn h₁₂ h₂ h₄,
+      measureReal_inter_of_dependsOn h₁ (dependsOn_mem _) h₃,
       measureReal_mem_edge hab]
     refine mul_le_mul_of_nonneg_left (le_trans ?_ (hg a haS b hbS hab))
       (mul_nonneg measureReal_nonneg p.2.1)
@@ -163,7 +168,7 @@ theorem measureReal_escapes_le {o : V} {S Λ : Finset V} (ho : o ∈ S) (hS : S 
 
 /-! ## Graph balls -/
 
-theorem finite_edist_lt (x : V) (n : ℕ) : {y | G.edist x y < n}.Finite := by
+theorem finite_ball (x : V) (n : ℕ) : (G.ball x n).Finite := by
   have h (k : ℕ) : ∀ x, {y | ∃ w : G.Walk x y, w.length = k}.Finite := by
     induction k with
     | zero =>
@@ -179,19 +184,20 @@ theorem finite_edist_lt (x : V) (n : ℕ) : {y | G.edist x y < n}.Finite := by
         simp only [Set.mem_iUnion, exists_prop]
         exact ⟨z, by simpa using h, w, by simpa using hw⟩
   refine ((Set.finite_Iio n).biUnion fun k _ ↦ h k x).subset fun y hy ↦ ?_
+  rw [SimpleGraph.mem_ball_comm, SimpleGraph.mem_ball] at hy
   obtain ⟨w, hw⟩ := SimpleGraph.exists_walk_of_edist_ne_top (ne_top_of_lt hy)
   simp only [Set.mem_iUnion, exists_prop]
   refine ⟨w.length, ?_, w, rfl⟩
-  rw [Set.mem_ofPred_eq, ← hw] at hy
+  rw [← hw] at hy
   exact_mod_cast hy
 
 variable (G) in
-/-- The open ball of radius `n` for the graph distance. -/
-noncomputable def graphBall (x : V) (n : ℕ) : Finset V := (finite_edist_lt (G := G) x n).toFinset
+/-- The open ball `G.ball x n` for the graph distance, as a finite set. -/
+noncomputable def graphBall (x : V) (n : ℕ) : Finset V := (finite_ball (G := G) x n).toFinset
 
 @[simp]
 theorem mem_graphBall {x y : V} {n : ℕ} : y ∈ graphBall G x n ↔ G.edist x y < n := by
-  simp [graphBall]
+  rw [graphBall, Set.Finite.mem_toFinset, SimpleGraph.mem_ball_comm, SimpleGraph.mem_ball]
 
 omit [G.LocallyFinite] in
 variable (G) in
@@ -209,7 +215,7 @@ theorem far_eq (x : V) (n : ℕ) :
   exact Nat.cast_le.symm
 
 theorem dependsOn_far (x : V) (n : ℕ) :
-    DependsOnCoords (far G x n) (edgesMeeting G (graphBall G x n)) :=
+    DependsOn (coordEvent (far G x n)) (edgesMeeting G (graphBall G x n)) :=
   far_eq (G := G) x n ▸ (dependsOn_escapes _ _ x).mono fun _ h ↦ h.1
 
 omit [G.LocallyFinite] in
@@ -259,7 +265,7 @@ theorem measureReal_far_map (φ : G ≃g G) (x : V) (n : ℕ) (p : I) :
     · rintro ⟨y, hy, hn⟩
       exact ⟨φ y, (hc y).2 hy, (hd hy).symm ▸ hn⟩
   rw [measureReal_def, measureReal_def, h,
-    setBernoulli_preimage_equiv e he (dependsOn_far x n).measurableSet]
+    setBernoulli_preimage_equiv e he (measurableSet_of_dependsOn (dependsOn_far x n))]
 
 /-! ## Exponential decay -/
 
@@ -323,7 +329,7 @@ theorem exists_exp_decay (hconn : G.Connected) (htrans : ∀ x y : V, ∃ φ : G
   have hL0 : 0 < L := by simpa using hL o ho
   set P := setBer(G.edgeSet, p)
   have ha : P.real (far G o 1) < 1 :=
-    (dependsOn_far o 1).measureReal_lt_one (edgesMeeting_subset _) (empty_notMem_far o) hp
+    measureReal_lt_one_of_dependsOn (dependsOn_far o 1) (edgesMeeting_subset _) (empty_notMem_far o) hp
   set r := max (max (P.real (far G o 1)) (phi G o S p)) (1 / 2)
   have hr1 : r < 1 := max_lt (max_lt ha hφ) (by norm_num)
   have hr0 : 0 < r := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
