@@ -13,11 +13,13 @@ public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Hybrid.LogWindow
 
 Gallagher's continuous hybrid mean-square inequality averages a Dirichlet polynomial over
 both all primitive characters of moduli at most Q and a symmetric interval of heights.
-The arithmetic weight q/φ(q) is retained; the bound costs N + Q²T rather than T(N + Q²).
+The arithmetic weight q/φ(q) is retained and each coefficient has its own cost n + Q²T.
+In particular a polynomial of length N costs at most N + Q²T, rather than T(N + Q²).
 Fourier phases below have the usual 2π normalization.
 
 * P. X. Gallagher, *A large sieve density estimate near σ = 1*, Invent. Math. 11
   (1970), 329–339, doi:10.1007/BF01403187.
+* H.-E. Richert, *Lectures on Sieve Methods*, Chapter 5, Theorem 5.1 (5.21).
 -/
 
 @[expose] public section
@@ -26,40 +28,38 @@ namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve
 open MeasureTheory Set Hybrid
 open scoped BigOperators SchwartzMap FourierTransform Classical
 
-
-
 private theorem density_integrated_localized_sieve (N Q : ℕ)
-    (W : 𝓢(ℝ, ℂ)) (h : ℝ) (hh : 0 < h)
+    (W : 𝓢(ℝ, ℂ)) (h : ℝ) (hh : 0 < h) (hsmall : h ≤ 1)
     (hW : ∀ y, 1 ≤ |y| → W y = 0) (a : ℕ → ℂ) :
     (∫ x : ℝ, ∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
       ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
       ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2) ≤
-        (2 * N * h + (Q : ℝ) ^ 2 + 2) * h *
-          (∫ x : ℝ, ‖W x‖ ^ 2) * ∑ n ∈ Finset.Icc 1 N, ‖a n‖ ^ 2 := by
-  have hi : Integrable (fun x : ℝ => (2 * N * h + (Q : ℝ) ^ 2 + 2) *
-      ∑ n ∈ Finset.Icc 1 N, ‖a n * W ((x - Real.log n) / h)‖ ^ 2) := by
-    apply Integrable.const_mul
+        h * (∫ x : ℝ, ‖W x‖ ^ 2) *
+          ∑ n ∈ Finset.Icc 1 N, (2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2) * ‖a n‖ ^ 2 := by
+  have hi : Integrable (fun x : ℝ => ∑ n ∈ Finset.Icc 1 N,
+      (2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2) * ‖a n * W ((x - Real.log n) / h)‖ ^ 2) := by
     apply integrable_finsetSum
     intro n _
+    apply Integrable.const_mul
     simpa only [norm_mul, mul_pow] using
       (density_shifted_window_integrable W h hh (Real.log n)).const_mul (‖a n‖ ^ 2)
   have hm := integral_mono_of_nonneg
     (Filter.Eventually.of_forall (fun x => Finset.sum_nonneg (fun q _ =>
       mul_nonneg (by positivity) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))))) hi
-    (Filter.Eventually.of_forall (fun x => localized_multiplicative_sieve N Q x h hh W hW a))
-  rw [integral_const_mul, density_window_energy_integral _ W h hh] at hm
+    (Filter.Eventually.of_forall (fun x => localized_multiplicative_sieve N Q x h hh hsmall W hW a))
+  rw [density_window_energy_integral _ W h hh] at hm
   simpa only [mul_assoc] using hm
 
 private theorem density_hybrid_window (N Q : ℕ)
-    (W : 𝓢(ℝ, ℂ)) (c h T : ℝ) (hc : 0 < c) (hh : 0 < h)
+    (W : 𝓢(ℝ, ℂ)) (c h T : ℝ) (hc : 0 < c) (hh : 0 < h) (hsmall : h ≤ 1)
     (hwindow : h * T ≤ 1) (hW : ∀ y, 1 ≤ |y| → W y = 0)
     (hWlower : ∀ t, |t| ≤ 1 → c ≤ ‖𝓕 W t‖) (a : ℕ → ℂ) :
     h ^ 2 * c ^ 2 * (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
       ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
       ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
-        a n * χ (n : ZMod q) * phase (-(Real.log n * t))‖ ^ 2) ≤
-      (2 * N * h + (Q : ℝ) ^ 2 + 2) * h *
-        (∫ x : ℝ, ‖W x‖ ^ 2) * ∑ n ∈ Finset.Icc 1 N, ‖a n‖ ^ 2 := by
+        a n * χ (n : ZMod q) * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2) ≤
+      h * (∫ x : ℝ, ‖W x‖ ^ 2) *
+        ∑ n ∈ Finset.Icc 1 N, (2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2) * ‖a n‖ ^ 2 := by
   have hint (q : ℕ) (χ : DirichletCharacter ℂ q) :
       Integrable (fun x : ℝ => ‖∑ n ∈ Finset.Icc 1 N,
         a n * χ (n : ZMod q) * W ((x - Real.log n) / h)‖ ^ 2) :=
@@ -70,11 +70,11 @@ private theorem density_hybrid_window (N Q : ℕ)
       (fun n : Finset.Icc 1 N => Real.log n)
   have he1 (q : ℕ) (χ : DirichletCharacter ℂ q) (t : ℝ) :
       (∑ n : Finset.Icc 1 N, a n * χ (n.val : ZMod q) *
-        phase (-(Real.log n * t))) =
+        (Real.fourierChar (-(Real.log n * t)) : ℂ)) =
       ∑ n ∈ Finset.Icc 1 N, a n * χ (n : ZMod q) *
-        phase (-(Real.log n * t)) :=
+        (Real.fourierChar (-(Real.log n * t)) : ℂ) :=
     Finset.sum_coe_sort (Finset.Icc 1 N) (fun n : ℕ =>
-      a n * χ (n : ZMod q) * phase (-(Real.log n * t)))
+      a n * χ (n : ZMod q) * (Real.fourierChar (-(Real.log n * t)) : ℂ))
   have he2 (q : ℕ) (χ : DirichletCharacter ℂ q) (x : ℝ) :
       (∑ n : Finset.Icc 1 N, a n * χ (n.val : ZMod q) *
         W ((x - Real.log n) / h)) =
@@ -86,7 +86,7 @@ private theorem density_hybrid_window (N Q : ℕ)
   let w := fun q : ℕ => (q / q.totient : ℝ)
   let K := h ^ 2 * c ^ 2
   let A := fun (q : ℕ) (χ : DirichletCharacter ℂ q) => ∫ t in Icc (-T) T,
-    ‖∑ n ∈ Finset.Icc 1 N, a n * χ (n : ZMod q) * phase (-(Real.log n * t))‖ ^ 2
+    ‖∑ n ∈ Finset.Icc 1 N, a n * χ (n : ZMod q) * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2
   let B := fun (q : ℕ) (χ : DirichletCharacter ℂ q) (x : ℝ) =>
     ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2
   have hi (q : ℕ) (χ : DirichletCharacter ℂ q) : Integrable (B q χ) := by
@@ -109,8 +109,7 @@ private theorem density_hybrid_window (N Q : ℕ)
         rw [integral_const_mul, integral_finsetSum _ (fun χ _ => hi q χ)]
       · intro q _
         exact (integrable_finsetSum _ (fun χ _ => hi q χ)).const_mul _
-    _ ≤ _ := density_integrated_localized_sieve N Q W h hh hW a
-
+    _ ≤ _ := density_integrated_localized_sieve N Q W h hh hsmall hW a
 
 /-- The weighted hybrid large sieve in Fourier-frequency units, uniformly for all cutoffs. -/
 private theorem hybrid_fourier :
@@ -119,67 +118,61 @@ private theorem hybrid_fourier :
       (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
       ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
         ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
-          a n * χ (n : ZMod q) * phase (-(Real.log n * t))‖ ^ 2) ≤
-        C * ((N : ℝ) + (Q : ℝ) ^ 2 * T) * ∑ n ∈ Finset.Icc 1 N, ‖a n‖ ^ 2 := by
+          a n * χ (n : ZMod q) * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2) ≤
+        C * ∑ n ∈ Finset.Icc 1 N, ((n : ℝ) + (Q : ℝ) ^ 2 * T) * ‖a n‖ ^ 2 := by
   obtain ⟨c, W, hc, hW, hWlower⟩ := exists_window
   let K : ℝ := ∫ x : ℝ, ‖W x‖ ^ 2
+  let D := 2 * Real.exp 2
   have hK : 0 ≤ K := integral_nonneg (fun _ => sq_nonneg _)
-  refine ⟨3 * (K + 1) / c ^ 2, by positivity, ?_⟩
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  refine ⟨(K + 1) * (D + 3) / c ^ 2, by positivity, ?_⟩
   intro N Q hQ T hT a
   have hTpos : 0 < T := by linarith
-  have hc2 : 0 < c ^ 2 := pow_pos hc 2
   have hh : 0 < T⁻¹ := inv_pos.mpr hTpos
   have hb := density_hybrid_window N Q W c T⁻¹ T hc hh
-    (by rw [inv_mul_cancel₀ hTpos.ne']) hW hWlower a
-  let E : ℝ := ∑ n ∈ Finset.Icc 1 N, ‖a n‖ ^ 2
-  have hE : 0 ≤ E := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
-  have hd : 0 < T⁻¹ ^ 2 * c ^ 2 := mul_pos (pow_pos hh 2) hc2
-  have hb' := (le_div_iff₀' hd).mpr hb
-  have hid : ((2 * (N : ℝ) * T⁻¹ + (Q : ℝ) ^ 2 + 2) * T⁻¹ * K * E) /
-      (T⁻¹ ^ 2 * c ^ 2) =
-        (K / c ^ 2) * (2 * N + ((Q : ℝ) ^ 2 + 2) * T) * E := by
-    field_simp
-    ring
-  change _ ≤ ((2 * (N : ℝ) * T⁻¹ + (Q : ℝ) ^ 2 + 2) * T⁻¹ * K * E) /
-    (T⁻¹ ^ 2 * c ^ 2) at hb'
-  rw [hid] at hb'
-  apply hb'.trans
+    ((inv_le_one₀ hTpos).mpr hT) (by rw [inv_mul_cancel₀ hTpos.ne']) hW hWlower a
+  apply le_of_mul_le_mul_left _ (mul_pos (pow_pos hh 2) (pow_pos hc 2))
+  apply hb.trans
+  rw [← mul_assoc (T⁻¹ ^ 2 * c ^ 2), Finset.mul_sum, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro n _
   have hq : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
-  have hq2 : (1 : ℝ) ≤ (Q : ℝ) ^ 2 := by nlinarith
-  have hsize : 2 * (N : ℝ) + ((Q : ℝ) ^ 2 + 2) * T ≤
-      3 * ((N : ℝ) + (Q : ℝ) ^ 2 * T) := by
-    nlinarith [Nat.cast_nonneg (α := ℝ) N, mul_nonneg (by linarith : 0 ≤ (Q : ℝ) ^ 2 - 1) hTpos.le]
-  have hbase : 0 ≤ (N : ℝ) + (Q : ℝ) ^ 2 * T := by positivity
-  have hfirst := mul_le_mul_of_nonneg_left hsize (div_nonneg hK hc2.le)
-  have hsecond := mul_le_mul_of_nonneg_right
-    (div_le_div_of_nonneg_right (by linarith : K ≤ K + 1) hc2.le)
-    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) hbase)
-  have hbound : (K / c ^ 2) * (2 * (N : ℝ) + ((Q : ℝ) ^ 2 + 2) * T) ≤
-      (3 * (K + 1) / c ^ 2) * ((N : ℝ) + (Q : ℝ) ^ 2 * T) := by
-    calc
-      _ ≤ (K / c ^ 2) * (3 * ((N : ℝ) + (Q : ℝ) ^ 2 * T)) := hfirst
-      _ ≤ ((K + 1) / c ^ 2) * (3 * ((N : ℝ) + (Q : ℝ) ^ 2 * T)) := hsecond
-      _ = _ := by ring
-  exact mul_le_mul_of_nonneg_right hbound hE
+  have hq2 : 1 ≤ (Q : ℝ) ^ 2 := by nlinarith
+  have he : 0 ≤ ‖a n‖ ^ 2 := sq_nonneg _
+  have ha : D * n + ((Q : ℝ) ^ 2 + 2) * T ≤ (D + 3) * (n + (Q : ℝ) ^ 2 * T) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hq2) hTpos.le,
+      mul_nonneg hD (mul_nonneg (sq_nonneg (Q : ℝ)) hTpos.le), Nat.cast_nonneg (α := ℝ) n]
+  have hbase : 0 ≤ (D + 3) * (n + (Q : ℝ) ^ 2 * T) := by positivity
+  change T⁻¹ * K * ((D * n * T⁻¹ + (Q : ℝ) ^ 2 + 2) * ‖a n‖ ^ 2) ≤ _
+  calc
+    _ = T⁻¹ ^ 2 * ((K * (D * n + ((Q : ℝ) ^ 2 + 2) * T)) * ‖a n‖ ^ 2) := by
+      field_simp
+      ring
+    _ ≤ T⁻¹ ^ 2 * (((K + 1) * ((D + 3) * (n + (Q : ℝ) ^ 2 * T))) * ‖a n‖ ^ 2) := by
+      apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
+      apply mul_le_mul_of_nonneg_right _ he
+      exact (mul_le_mul_of_nonneg_left ha hK).trans
+        (mul_le_mul_of_nonneg_right (by linarith : K ≤ K + 1) hbase)
+    _ = _ := by field_simp
 
 /-- Conversion between the harmonic-analysis frequency and the Dirichlet height.
 The slightly larger height interval costs only the fixed factor 2π. -/
 private theorem height_rescale {T : ℝ} (hT : 0 ≤ T) (N : ℕ) (b : ℕ → ℂ) :
     (∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N, b n * (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ ^ 2) ≤
     (2 * Real.pi) * ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
-      b n * phase (-(Real.log n * t))‖ ^ 2 := by
+      b n * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2 := by
   let k := 2 * Real.pi
   have hk : 0 < k := by dsimp [k]; positivity
   have hk1 : 1 ≤ k := by dsimp [k]; linarith [Real.pi_gt_three]
-  let f := fun t : ℝ => ‖∑ n ∈ Finset.Icc 1 N, b n * phase (-(Real.log n * t))‖ ^ 2
-  have hf : Continuous f := by dsimp [f, phase]; fun_prop
+  let f := fun t : ℝ => ‖∑ n ∈ Finset.Icc 1 N, b n * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2
+  have hf : Continuous f := by dsimp [f]; fun_prop
   have hsmall : T / k ≤ T := (div_le_iff₀ hk).2 (by nlinarith)
   have hinc : Icc (-(T / k)) (T / k) ⊆ Icc (-T) T := Icc_subset_Icc (by linarith) hsmall
   have hpoly (t : ℝ) (n : ℕ) (hn : n ∈ Finset.Icc 1 N) :
-      (n : ℂ) ^ (-(t : ℂ) * Complex.I) = phase (-(Real.log n * (t / k))) := by
+      (n : ℂ) ^ (-(t : ℂ) * Complex.I) = (Real.fourierChar (-(Real.log n * (t / k))) : ℂ) := by
     have hn' : n ≠ 0 := by have := (Finset.mem_Icc.mp hn).1; omega
     rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast hn'), ← Complex.natCast_log]
-    unfold phase
+    rw [Real.fourierChar_apply]
     congr 1
     dsimp [k]
     push_cast
@@ -204,20 +197,20 @@ private theorem height_rescale {T : ℝ} (hT : 0 ≤ T) (N : ℕ) (b : ℕ → �
 
 /-- Gallagher's continuous hybrid large sieve: the sum over all primitive characters of all
 moduli up to Q and all ordinates of absolute value at most T is bounded by a single absolute
-constant times (N + Q²T) times the coefficient energy, retaining the weight q/φ(q). -/
+constant times the sum of (n + Q²T) times the individual coefficient energies, retaining the weight q/φ(q). -/
 theorem hybrid_multiplicative_large_sieve :
     ∃ C : ℝ, 0 < C ∧ ∀ N Q : ℕ, 1 ≤ Q → ∀ T : ℝ, 1 ≤ T → ∀ a : ℕ → ℂ,
       (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
         ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
           ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
             a n * χ (n : ZMod q) * (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ ^ 2) ≤
-        C * ((N : ℝ) + (Q : ℝ) ^ 2 * T) * ∑ n ∈ Finset.Icc 1 N, ‖a n‖ ^ 2 := by
+        C * ∑ n ∈ Finset.Icc 1 N, ((n : ℝ) + (Q : ℝ) ^ 2 * T) * ‖a n‖ ^ 2 := by
   obtain ⟨C, hC, h⟩ := hybrid_fourier
   refine ⟨(2 * Real.pi) * C, by positivity, ?_⟩
   intro N Q hQ T hT a
   have hk : 0 ≤ 2 * Real.pi := by positivity
   have h' := mul_le_mul_of_nonneg_left (h N Q hQ T hT a) hk
-  rw [← mul_assoc, ← mul_assoc] at h'
+  rw [← mul_assoc] at h'
   apply le_trans _ h'
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum

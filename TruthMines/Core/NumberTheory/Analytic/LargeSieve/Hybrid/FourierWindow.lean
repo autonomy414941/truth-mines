@@ -25,18 +25,6 @@ namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve.Hybrid
 open MeasureTheory Set
 open scoped BigOperators FourierTransform SchwartzMap Classical
 
-/-- The usual Fourier phase, with the same normalization as the real Fourier transform. -/
-noncomputable abbrev phase (x : ℝ) : ℂ := Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)
-
-private theorem phase_add (x y : ℝ) : phase (x+y) = phase x * phase y := by
-  unfold phase
-  rw [← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
-
-
 private noncomputable def narrowBump : ContDiffBump (0 : ℝ) :=
   ⟨1 / 200, 1 / 100, by norm_num, by norm_num⟩
 
@@ -106,7 +94,6 @@ theorem exists_window : ∃ (c : ℝ) (W : 𝓢(ℝ, ℂ)), 0 < c ∧
   · intro t ht
     exact (narrow_fourier_lower t ht).trans (Complex.re_le_norm _)
 
-
 private theorem fourier_comp_positive_mul (f : ℝ → ℂ) {a : ℝ} (ha : 0 < a) (ξ : ℝ) :
     𝓕 (fun x => f (a * x)) ξ = (a : ℂ)⁻¹ * 𝓕 f (ξ / a) := by
   rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
@@ -139,7 +126,7 @@ private theorem positiveDilate_fourier (f : 𝓢(ℝ, ℂ)) (a : ℝ) (ha : 0 < 
   exact fourier_comp_positive_mul f ha ξ
 
 private theorem window_fourier_phase_integral (f : 𝓢(ℝ, ℂ)) (u : ℝ) :
-    𝓕 f u = ∫ x : ℝ, phase (-(x * u)) * f x := by
+    𝓕 f u = ∫ x : ℝ, (Real.fourierChar (-(x * u)) : ℂ) * f x := by
   rw [SchwartzMap.fourier_coe, Real.fourier_real_eq_integral_exp_smul]
   apply integral_congr_ae
   filter_upwards with x
@@ -149,17 +136,17 @@ private theorem window_fourier_phase_integral (f : 𝓢(ℝ, ℂ)) (u : ℝ) :
   ring
 
 private theorem window_fourier_translate (f : 𝓢(ℝ, ℂ)) (a u : ℝ) :
-    𝓕 (f.compSubConstCLM ℂ a) u = phase (-(a * u)) * 𝓕 f u := by
+    𝓕 (f.compSubConstCLM ℂ a) u = (Real.fourierChar (-(a * u)) : ℂ) * 𝓕 f u := by
   rw [window_fourier_phase_integral, window_fourier_phase_integral]
   have ht := integral_add_right_eq_self (μ := volume)
-    (fun x : ℝ => phase (-(x * u)) * f (x - a)) a
-  change (∫ x : ℝ, phase (-(x * u)) * f (x - a)) = _
+    (fun x : ℝ => (Real.fourierChar (-(x * u)) : ℂ) * f (x - a)) a
+  change (∫ x : ℝ, (Real.fourierChar (-(x * u)) : ℂ) * f (x - a)) = _
   rw [← ht, ← integral_const_mul]
   apply integral_congr_ae
   filter_upwards with x
   rw [add_sub_cancel_right]
   have he : -((x + a) * u) = -(a * u) + -(x * u) := by ring
-  rw [he, phase_add]
+  rw [he, AddChar.map_add_eq_mul, Circle.coe_mul]
   ring
 
 private noncomputable def densityLocalizedPolynomial {ι : Type*} [Fintype ι]
@@ -179,7 +166,7 @@ private theorem densityLocalizedPolynomial_apply {ι : Type*} [Fintype ι]
 private theorem densityLocalizedPolynomial_fourier {ι : Type*} [Fintype ι]
     (W : 𝓢(ℝ, ℂ)) (h : ℝ) (hh : 0 < h) (a : ι → ℂ) (freq : ι → ℝ) (t : ℝ) :
     𝓕 (densityLocalizedPolynomial W h hh a freq) t =
-      (h : ℂ) * 𝓕 W (h * t) * ∑ j, a j * phase (-(freq j * t)) := by
+      (h : ℂ) * 𝓕 W (h * t) * ∑ j, a j * (Real.fourierChar (-(freq j * t)) : ℂ) := by
   simp only [densityLocalizedPolynomial, FourierTransform.fourier_sum, FourierTransform.fourier_smul,
     sum_apply, smul_apply, window_fourier_translate,
     positiveDilate_fourier, div_inv_eq_mul, smul_eq_mul]
@@ -195,7 +182,7 @@ private theorem density_localized_pointwise_bound {ι : Type*} [Fintype ι]
     (W : 𝓢(ℝ, ℂ)) (c h T : ℝ) (hc : 0 < c) (hh : 0 < h)
     (hwindow : h * T ≤ 1) (hW : ∀ t, |t| ≤ 1 → c ≤ ‖𝓕 W t‖)
     (a : ι → ℂ) (freq : ι → ℝ) (t : ℝ) (ht : |t| ≤ T) :
-    h ^ 2 * c ^ 2 * ‖∑ j, a j * phase (-(freq j * t))‖ ^ 2 ≤
+    h ^ 2 * c ^ 2 * ‖∑ j, a j * (Real.fourierChar (-(freq j * t)) : ℂ)‖ ^ 2 ≤
       ‖𝓕 (densityLocalizedPolynomial W h hh a freq) t‖ ^ 2 := by
   have ht' : |h * t| ≤ 1 := by
     rw [abs_mul, abs_of_pos hh]
@@ -214,19 +201,18 @@ theorem density_height_window_bound {ι : Type*} [Fintype ι]
     (hwindow : h * T ≤ 1) (hW : ∀ t, |t| ≤ 1 → c ≤ ‖𝓕 W t‖)
     (a : ι → ℂ) (freq : ι → ℝ) :
     h ^ 2 * c ^ 2 * (∫ t in Icc (-T) T,
-      ‖∑ j, a j * phase (-(freq j * t))‖ ^ 2) ≤
+      ‖∑ j, a j * (Real.fourierChar (-(freq j * t)) : ℂ)‖ ^ 2) ≤
         ∫ x : ℝ, ‖∑ j, a j * W ((x - freq j) / h)‖ ^ 2 := by
   let P := densityLocalizedPolynomial W h hh a freq
   have hi : Integrable (fun t : ℝ => ‖𝓕 P t‖ ^ 2) :=
     density_schwartz_square_integrable (𝓕 P)
   have hl : IntegrableOn (fun t : ℝ => h ^ 2 * c ^ 2 *
-      ‖∑ j, a j * phase (-(freq j * t))‖ ^ 2) (Icc (-T) T) := by
+      ‖∑ j, a j * (Real.fourierChar (-(freq j * t)) : ℂ)‖ ^ 2) (Icc (-T) T) := by
     apply ContinuousOn.integrableOn_Icc
     apply Continuous.continuousOn
-    unfold phase
     fun_prop
   have hm : (∫ t in Icc (-T) T, h ^ 2 * c ^ 2 *
-      ‖∑ j, a j * phase (-(freq j * t))‖ ^ 2) ≤
+      ‖∑ j, a j * (Real.fourierChar (-(freq j * t)) : ℂ)‖ ^ 2) ≤
         ∫ t in Icc (-T) T, ‖𝓕 P t‖ ^ 2 := by
     apply setIntegral_mono_on hl hi.integrableOn measurableSet_Icc
     intro t ht
@@ -276,9 +262,9 @@ theorem density_finite_localized_integrable (S : Finset ℕ)
   simpa only [he] using hi
 
 theorem density_window_energy_integral (S : Finset ℕ)
-    (W : 𝓢(ℝ, ℂ)) (h : ℝ) (hh : 0 < h) (a : ℕ → ℂ) :
-    (∫ x : ℝ, ∑ n ∈ S, ‖a n * W ((x - Real.log n) / h)‖ ^ 2) =
-      h * (∫ x : ℝ, ‖W x‖ ^ 2) * ∑ n ∈ S, ‖a n‖ ^ 2 := by
+    (W : 𝓢(ℝ, ℂ)) (h : ℝ) (hh : 0 < h) (a : ℕ → ℂ) (v : ℕ → ℝ) :
+    (∫ x : ℝ, ∑ n ∈ S, v n * ‖a n * W ((x - Real.log n) / h)‖ ^ 2) =
+      h * (∫ x : ℝ, ‖W x‖ ^ 2) * ∑ n ∈ S, v n * ‖a n‖ ^ 2 := by
   rw [integral_finsetSum]
   · rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
@@ -287,6 +273,6 @@ theorem density_window_energy_integral (S : Finset ℕ)
     ring
   · intro n _
     simpa only [norm_mul, mul_pow] using
-      (density_shifted_window_integrable W h hh (Real.log n)).const_mul (‖a n‖ ^ 2)
+      ((density_shifted_window_integrable W h hh (Real.log n)).const_mul (‖a n‖ ^ 2)).const_mul (v n)
 
 end TruthMines.Core.NumberTheory.Analytic.LargeSieve.Hybrid
