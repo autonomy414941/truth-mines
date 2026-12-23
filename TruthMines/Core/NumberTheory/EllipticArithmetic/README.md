@@ -64,19 +64,21 @@ classical complete `2`-descent followed by the height descent.
 
 - [MordellWeil/TwoDescent.lean](MordellWeil/TwoDescent.lean) defines the
   `x - e` descent homomorphism `E(F) → Fˣ/(Fˣ)²` for a split model
-  `y² = (x - e₁)(x - e₂)(x - e₃)` over any field, and halves explicitly every
+  `y² = (x - e₁)(x - e₂)(x - e₃)` over any field, with values in the existing
+  Core square classes `SingleFold.Descent.Classes`. It halves explicitly every
   point in the common kernel of the maps for `e₁` and `e₂` when `2 ≠ 0`
   (Silverman X.1.4).
-- [MordellWeil/PowerClasses.lean](MordellWeil/PowerClasses.lean) proves that
-  `K(S, n)`, the classes in `Kˣ/(Kˣ)ⁿ` whose Core `ordPlace` is divisible by
-  `n` outside a finite set `S` of finite places, is finite for every `n > 0`.
-  It uses the finiteness of the class group and Dirichlet's unit theorem
-  (Silverman VIII.1.6). The corresponding statement for Mathlib's
-  `IsDedekindDomain.selmerGroup`, listed there as a TODO, is not derived here.
+- [MordellWeil/PowerClasses.lean](MordellWeil/PowerClasses.lean) proves
+  `finite_selmerGroup`: Mathlib's Selmer group `K⟮S, n⟯`
+  (`IsDedekindDomain.selmerGroup` over `𝓞 K`) is finite for every finite set
+  `S` of primes and every `n > 0` (Silverman VIII.1.6). Mathlib lists this
+  finiteness as a TODO. `mk_mem_selmerGroup_iff` expresses membership through
+  the Core `ordPlace`, and the proof uses the finiteness of the class group and
+  Dirichlet's unit theorem.
 - [MordellWeil/SplitModel.lean](MordellWeil/SplitModel.lean) shows that
   every descent value has even order at each finite place where the roots are
-  integral with unit differences. Hence `2 E(L)` has finite index for a split
-  model over a number field `L`. Mathlib's naive height, approximate
+  integral with unit differences, so the descent values lie in `L⟮S, 2⟯`.
+  Hence `2 E(L)` has finite index for a split model over a number field `L`. Mathlib's naive height, approximate
   parallelogram law and Northcott property then give finite generation
   through `AddCommGroup.fg_of_descent'`.
 - `mordellWeil` completes the square over `K` and passes to the splitting

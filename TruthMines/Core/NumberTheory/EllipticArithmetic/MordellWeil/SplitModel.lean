@@ -11,7 +11,8 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.TwoDes
 
 For `y² = (x - e₁)(x - e₂)(x - e₃)` over a number field `L`, the `x - e₁` descent value of every
 point has even order at each prime where the `eᵢ` are integral and their differences are units.
-Hence the pair of descent maps lands in the finite group `L(S, 2)²`, so `2 E(L)` has finite index
+Hence the pair of descent maps lands in the square of Mathlib's Selmer group `L⟮S, 2⟯`, which
+is finite, so `2 E(L)` has finite index
 (weak Mordell–Weil), and the naive-height descent gives finite generation of `E(L)`.
 
 Reference: Silverman, *The Arithmetic of Elliptic Curves*, Proposition X.1.4 and Theorem VIII.1.1.
@@ -23,9 +24,11 @@ set_option autoImplicit false
 
 noncomputable section
 
-open NumberField WeierstrassCurve WeierstrassCurve.Affine
+open NumberField IsDedekindDomain WeierstrassCurve WeierstrassCurve.Affine
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
+
+open SingleFold.Descent (Classes)
 
 namespace IsSplitModel
 
@@ -95,23 +98,36 @@ theorem even_ordPlace_descentValue (h : IsSplitModel W e₁ e₂ e₃) (v : Fini
 omit [DecidableEq L] in
 /-- The finite set of primes outside of which the roots are integral with unit differences. -/
 lemma finite_badPrimes (e₁ e₂ e₃ : L) :
-    {v : FinitePlace L | ¬(ordPlace v e₁ = 0 ∧ ordPlace v e₂ = 0 ∧
-      ordPlace v e₃ = 0 ∧ ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧
-      ordPlace v (e₂ - e₃) = 0)}.Finite :=
-  Filter.eventually_cofinite.mp ((eventually_ordPlace_eq_zero e₁).and
-    ((eventually_ordPlace_eq_zero e₂).and ((eventually_ordPlace_eq_zero e₃).and
-      ((eventually_ordPlace_eq_zero (e₁ - e₂)).and ((eventually_ordPlace_eq_zero (e₁ - e₃)).and
-        (eventually_ordPlace_eq_zero (e₂ - e₃)))))))
+    {v : HeightOneSpectrum (𝓞 L) | ¬(ordPlace (FinitePlace.mk v) e₁ = 0 ∧
+      ordPlace (FinitePlace.mk v) e₂ = 0 ∧ ordPlace (FinitePlace.mk v) e₃ = 0 ∧
+      ordPlace (FinitePlace.mk v) (e₁ - e₂) = 0 ∧ ordPlace (FinitePlace.mk v) (e₁ - e₃) = 0 ∧
+      ordPlace (FinitePlace.mk v) (e₂ - e₃) = 0)}.Finite := by
+  have hfin : {w : FinitePlace L | ¬(ordPlace w e₁ = 0 ∧ ordPlace w e₂ = 0 ∧
+      ordPlace w e₃ = 0 ∧ ordPlace w (e₁ - e₂) = 0 ∧ ordPlace w (e₁ - e₃) = 0 ∧
+      ordPlace w (e₂ - e₃) = 0)}.Finite :=
+    Filter.eventually_cofinite.mp ((eventually_ordPlace_eq_zero e₁).and
+      ((eventually_ordPlace_eq_zero e₂).and ((eventually_ordPlace_eq_zero e₃).and
+        ((eventually_ordPlace_eq_zero (e₁ - e₂)).and ((eventually_ordPlace_eq_zero (e₁ - e₃)).and
+          (eventually_ordPlace_eq_zero (e₂ - e₃)))))))
+  have hinj : Function.Injective (FinitePlace.mk (K := L)) :=
+    Function.LeftInverse.injective (g := FinitePlace.maximalIdeal) FinitePlace.maximalIdeal_mk
+  exact hfin.preimage hinj.injOn
 
-lemma descentFun_mem_powClassSet (h : IsSplitModel W e₁ e₂ e₃)
-    (S : Finset (FinitePlace L))
-    (hS : ∀ v ∉ S, 0 ≤ ordPlace v e₁ ∧ 0 ≤ ordPlace v e₂ ∧ 0 ≤ ordPlace v e₃ ∧
-      ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧ ordPlace v (e₂ - e₃) = 0)
+/-- Outside a set of primes containing the bad ones, the descent values lie in Mathlib's Selmer
+group `L⟮S, 2⟯`. -/
+lemma descentFun_mem_selmerGroup (h : IsSplitModel W e₁ e₂ e₃)
+    (S : Set (HeightOneSpectrum (𝓞 L)))
+    (hS : ∀ v ∉ S, 0 ≤ ordPlace (FinitePlace.mk v) e₁ ∧ 0 ≤ ordPlace (FinitePlace.mk v) e₂ ∧
+      0 ≤ ordPlace (FinitePlace.mk v) e₃ ∧ ordPlace (FinitePlace.mk v) (e₁ - e₂) = 0 ∧
+      ordPlace (FinitePlace.mk v) (e₁ - e₃) = 0 ∧ ordPlace (FinitePlace.mk v) (e₂ - e₃) = 0)
     (P : W.toAffine.Point) :
-    (show Lˣ ⧸ (powMonoidHom 2 : Lˣ →* Lˣ).range from h.descentFun P) ∈ powClassSet S 2 := by
-  refine ⟨Units.mk0 (h.descentValue P) (h.descentValue_ne_zero P), rfl, fun v hv => ?_⟩
+    h.descentFun P ∈ IsDedekindDomain.selmerGroup (R := 𝓞 L) (K := L) (S := S) (n := 2) := by
+  have hcl : h.descentFun P = ((Units.mk0 _ (h.descentValue_ne_zero P) : Lˣ) :
+      Lˣ ⧸ (powMonoidHom 2 : Lˣ →* Lˣ).range) := dite_eq_right (h.descentValue_ne_zero P)
+  rw [hcl, mk_mem_selmerGroup_iff]
+  intro v hv
   obtain ⟨h₁, h₂, h₃, h₁₂, h₁₃, h₂₃⟩ := hS v hv
-  have := h.even_ordPlace_descentValue v h₁ h₂ h₃ h₁₂ h₁₃ h₂₃ P
+  have := h.even_ordPlace_descentValue (FinitePlace.mk v) h₁ h₂ h₃ h₁₂ h₁₃ h₂₃ P
   rw [Units.val_mk0]
   exact_mod_cast even_iff_two_dvd.mp this
 
@@ -119,36 +135,37 @@ lemma descentFun_mem_powClassSet (h : IsSplitModel W e₁ e₂ e₃)
 theorem finiteIndex_two_nsmul (h : IsSplitModel W e₁ e₂ e₃) :
     (nsmulAddMonoidHom (α := W.toAffine.Point) 2).range.FiniteIndex := by
   classical
-  let S := (finite_badPrimes e₁ e₂ e₃).toFinset
-  have hgood : ∀ v ∉ S, ordPlace v e₁ = 0 ∧ ordPlace v e₂ = 0 ∧ ordPlace v e₃ = 0 ∧
-      ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧ ordPlace v (e₂ - e₃) = 0 := by
+  let S : Set (HeightOneSpectrum (𝓞 L)) := {v | ¬(ordPlace (FinitePlace.mk v) e₁ = 0 ∧
+      ordPlace (FinitePlace.mk v) e₂ = 0 ∧ ordPlace (FinitePlace.mk v) e₃ = 0 ∧
+      ordPlace (FinitePlace.mk v) (e₁ - e₂) = 0 ∧ ordPlace (FinitePlace.mk v) (e₁ - e₃) = 0 ∧
+      ordPlace (FinitePlace.mk v) (e₂ - e₃) = 0)}
+  have hSfin : S.Finite := finite_badPrimes e₁ e₂ e₃
+  have hS : ∀ v ∉ S, 0 ≤ ordPlace (FinitePlace.mk v) e₁ ∧ 0 ≤ ordPlace (FinitePlace.mk v) e₂ ∧
+      0 ≤ ordPlace (FinitePlace.mk v) e₃ ∧ ordPlace (FinitePlace.mk v) (e₁ - e₂) = 0 ∧
+      ordPlace (FinitePlace.mk v) (e₁ - e₃) = 0 ∧ ordPlace (FinitePlace.mk v) (e₂ - e₃) = 0 := by
     intro v hv
-    by_contra hc
-    exact hv ((finite_badPrimes e₁ e₂ e₃).mem_toFinset.mpr hc)
-  have hS : ∀ v ∉ S, 0 ≤ ordPlace v e₁ ∧ 0 ≤ ordPlace v e₂ ∧ 0 ≤ ordPlace v e₃ ∧
-      ordPlace v (e₁ - e₂) = 0 ∧ ordPlace v (e₁ - e₃) = 0 ∧ ordPlace v (e₂ - e₃) = 0 := by
-    intro v hv
-    obtain ⟨g₁, g₂, g₃, g₁₂, g₁₃, g₂₃⟩ := hgood v hv
+    obtain ⟨g₁, g₂, g₃, g₁₂, g₁₃, g₂₃⟩ := not_not.mp hv
     exact ⟨g₁.ge, g₂.ge, g₃.ge, g₁₂, g₁₃, g₂₃⟩
-  have hS' : ∀ v ∉ S, 0 ≤ ordPlace v e₂ ∧ 0 ≤ ordPlace v e₁ ∧ 0 ≤ ordPlace v e₃ ∧
-      ordPlace v (e₂ - e₁) = 0 ∧ ordPlace v (e₂ - e₃) = 0 ∧ ordPlace v (e₁ - e₃) = 0 := by
+  have hS' : ∀ v ∉ S, 0 ≤ ordPlace (FinitePlace.mk v) e₂ ∧ 0 ≤ ordPlace (FinitePlace.mk v) e₁ ∧
+      0 ≤ ordPlace (FinitePlace.mk v) e₃ ∧ ordPlace (FinitePlace.mk v) (e₂ - e₁) = 0 ∧
+      ordPlace (FinitePlace.mk v) (e₂ - e₃) = 0 ∧ ordPlace (FinitePlace.mk v) (e₁ - e₃) = 0 := by
     intro v hv
     obtain ⟨g₁, g₂, g₃, g₁₂, g₁₃, g₂₃⟩ := hS v hv
     refine ⟨g₂, g₁, g₃, ?_, g₂₃, g₁₃⟩
     rw [← neg_sub, ordPlace_neg, g₁₂]
   let φ := h.descent.prod h.swap₁₂.descent
-  have hT := finite_powClassSet (K := L) S two_pos
-  let T : Set (SquareClass L) := powClassSet S 2
+  let T : Set (Classes L) :=
+    (IsDedekindDomain.selmerGroup (R := 𝓞 L) (K := L) (S := S) (n := 2) : Set _)
+  have hT : T.Finite := Set.finite_coe_iff.mp (finite_selmerGroup hSfin two_pos)
   have hrange : Set.range φ ⊆
-      (fun p : SquareClass L × SquareClass L => (Additive.ofMul p.1, Additive.ofMul p.2)) ''
+      (fun p : Classes L × Classes L => (Additive.ofMul p.1, Additive.ofMul p.2)) ''
         (T ×ˢ T) := by
     rintro _ ⟨P, rfl⟩
     exact ⟨(h.descentFun P, h.swap₁₂.descentFun P),
-      ⟨h.descentFun_mem_powClassSet S hS P, h.swap₁₂.descentFun_mem_powClassSet S hS' P⟩, rfl⟩
+      ⟨h.descentFun_mem_selmerGroup S hS P, h.swap₁₂.descentFun_mem_selmerGroup S hS' P⟩, rfl⟩
   have hfin : (Set.range φ).Finite := ((hT.prod hT).image _).subset hrange
-  have : Finite φ.range := by
-    rw [← AddMonoidHom.coe_range] at hfin
-    exact hfin.to_subtype
+  have : Finite (φ.range : AddSubgroup (Additive (Classes L) × Additive (Classes L))) :=
+    hfin.to_subtype
   have hker : φ.ker ≤ (nsmulAddMonoidHom (α := W.toAffine.Point) 2).range := by
     intro P hP
     rw [AddMonoidHom.mem_ker, AddMonoidHom.prod_apply, Prod.mk_eq_zero] at hP
@@ -156,6 +173,8 @@ theorem finiteIndex_two_nsmul (h : IsSplitModel W e₁ e₂ e₃) :
     rw [descent_apply, ofMul_eq_zero] at hP₁ hP₂
     obtain ⟨Q, hQ⟩ := h.exists_two_nsmul_eq_of_descent two_ne_zero P hP₁ hP₂
     exact ⟨Q, hQ⟩
+  have hkerfin : φ.ker.FiniteIndex :=
+    AddSubgroup.finiteIndex_ker (G' := Additive (Classes L) × Additive (Classes L)) φ
   exact AddSubgroup.finiteIndex_of_le hker
 
 /-- **Mordell–Weil** for a split model of an elliptic curve over a number field. -/

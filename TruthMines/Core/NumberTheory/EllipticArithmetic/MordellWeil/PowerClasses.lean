@@ -3,17 +3,20 @@ module
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+public import Mathlib.RingTheory.DedekindDomain.SelmerGroup
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 
 /-!
-# Finiteness of `K(S, n)` over number fields
+# Finiteness of the Selmer group `K⟮S, n⟯` over number fields
 
-For a number field `K`, a finite set `S` of finite places and `n > 0`, the classes in
-`Kˣ / (Kˣ)ⁿ` of elements whose Core order `ordPlace w` at every finite place `w ∉ S` is divisible
-by `n` form a finite set. This is the arithmetic finiteness input of the weak Mordell–Weil theorem.
+For a number field `K`, a finite set `S` of primes of `𝓞 K` and `n > 0`, Mathlib's Selmer group
+`IsDedekindDomain.selmerGroup`, the subgroup `K⟮S, n⟯` of `Kˣ / (Kˣ)ⁿ` of classes whose valuation
+at every prime outside `S` is divisible by `n`, is finite (`finite_selmerGroup`). This is the
+arithmetic finiteness input of the weak Mordell–Weil theorem.
 
-The proof is the classical one: writing `(x) = Jⁿ · ∏_v v^{ord_v(x) mod n}` with
-`J = ∏_v v^{⌊ord_v(x) / n⌋}`, the residues at `w ∈ S` and the ideal class of `J` determine the
+Membership is expressed through the Core order `ordPlace` (`mk_mem_selmerGroup_iff`), and the
+proof is the classical one: writing `(x) = Jⁿ · ∏_v v^{ord_v(x) mod n}` with
+`J = ∏_v v^{⌊ord_v(x) / n⌋}`, the residues at `v ∈ S` and the ideal class of `J` determine the
 class of `x` up to the image of `(𝓞 K)ˣ`, and `(𝓞 K)ˣ / ((𝓞 K)ˣ)ⁿ` is finite by Dirichlet's unit
 theorem while the class group is finite.
 
@@ -103,7 +106,7 @@ lemma exists_unit_of_forall_ordPlace_eq_zero {x : K} (hx : x ≠ 0)
   refine ⟨z, ?_⟩
   rw [← hz, Units.smul_def, Algebra.smul_def, mul_one]
 
-/-! ## The group `K(S, n)` -/
+/-! ## Elements determined up to units and `n`-th powers -/
 
 /-- The fractional ideal `∏_v v^{⌊ord_v(x) / n⌋}`. -/
 def floorDivIdeal (n : ℕ) (x : K) : FractionalIdeal (𝓞 K)⁰ K :=
@@ -180,24 +183,69 @@ theorem exists_unit_mul_pow_of_eq (n : ℕ) {x y : K} (hx : x ≠ 0) (hy : y ≠
   rw [hu]
   field_simp
 
-/-- The classes in `Kˣ / (Kˣ)ⁿ` of elements whose order at every finite place outside `S` is
-divisible by `n`; this is the group `K(S, n)`. -/
-def powClassSet (S : Finset (FinitePlace K)) (n : ℕ) :
-    Set (Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range) :=
-  {c | ∃ x : Kˣ, (x : Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range) = c ∧
-    ∀ w ∉ S, (n : ℤ) ∣ ordPlace w (x : K)}
+/-! ## Mathlib's Selmer group `K⟮S, n⟯` -/
 
-/-- **Finiteness of `K(S, n)`** for a number field `K`, a finite set `S` of finite places and
-`n > 0`. -/
-theorem finite_powClassSet (S : Finset (FinitePlace K)) {n : ℕ} (hn : 0 < n) :
-    (powClassSet S n).Finite := by
+/-- Mathlib's `v`-adic valuation is `exp (-ordPlace)`. -/
+lemma valuation_eq_exp_neg_ordPlace (v : HeightOneSpectrum (𝓞 K)) {x : K} (hx : x ≠ 0) :
+    v.valuation K x = WithZero.exp (-ordPlace (FinitePlace.mk v) x) := by
+  obtain ⟨a, b, hb_mem, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 K) x
+  have hb : b ≠ 0 := nonZeroDivisors.ne_zero hb_mem
+  have ha : a ≠ 0 := by
+    rintro rfl
+    simp at hx
+  have hIa : (Ideal.span {a} : Ideal (𝓞 K)) ≠ 0 := by
+    rw [Ideal.zero_eq_bot, ne_eq, Ideal.span_singleton_eq_bot]
+    exact ha
+  have hIb : (Ideal.span {b} : Ideal (𝓞 K)) ≠ 0 := by
+    rw [Ideal.zero_eq_bot, ne_eq, Ideal.span_singleton_eq_bot]
+    exact hb
+  have hcount : ordPlace (FinitePlace.mk v) (algebraMap (𝓞 K) K a / algebraMap (𝓞 K) K b) =
+      ((Associates.mk v.asIdeal).count (Associates.mk (Ideal.span {a} : Ideal (𝓞 K))).factors : ℤ) -
+        ((Associates.mk v.asIdeal).count (Associates.mk (Ideal.span {b} : Ideal (𝓞 K))).factors : ℤ) := by
+    rw [← count_spanSingleton_eq_ordPlace, map_div₀, div_eq_mul_inv,
+      ← coeIdeal_span_singleton a, ← coeIdeal_span_singleton b,
+      count_mul K v (coeIdeal_ne_zero.mpr hIa) (inv_ne_zero (coeIdeal_ne_zero.mpr hIb)),
+      count_inv, count_coe K v hIa, count_coe K v hIb, sub_eq_add_neg]
+  rw [map_div₀, HeightOneSpectrum.valuation_of_algebraMap,
+    HeightOneSpectrum.valuation_of_algebraMap, v.intValuation_if_neg ha,
+    v.intValuation_if_neg hb, ← WithZero.exp_sub, hcount]
+  congr 1
+  ring
+
+lemma toAdd_valuationOfNeZero (v : HeightOneSpectrum (𝓞 K)) (x : Kˣ) :
+    Multiplicative.toAdd (v.valuationOfNeZero x) = -ordPlace (FinitePlace.mk v) (x : K) := by
+  have h := v.valuationOfNeZero_eq (K := K) x
+  rw [valuation_eq_exp_neg_ordPlace v x.ne_zero] at h
+  exact congrArg Multiplicative.toAdd (WithZero.coe_inj.mp h)
+
+lemma valuationOfNeZeroMod_eq_one_iff (v : HeightOneSpectrum (𝓞 K)) (n : ℕ) (x : Kˣ) :
+    v.valuationOfNeZeroMod n (x : Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range) = 1 ↔
+      (n : ℤ) ∣ ordPlace (FinitePlace.mk v) (x : K) := by
+  have key : v.valuationOfNeZeroMod n (x : Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range) =
+      Multiplicative.ofAdd ((Multiplicative.toAdd (v.valuationOfNeZero x) : ℤ) : ZMod n) := rfl
+  rw [key, ofAdd_eq_one, CharP.intCast_eq_zero_iff (ZMod n) n, toAdd_valuationOfNeZero, dvd_neg]
+
+/-- A class lies in Mathlib's Selmer group `K⟮S, n⟯` exactly when the Core order of a
+representative is divisible by `n` at every prime outside `S`. -/
+lemma mk_mem_selmerGroup_iff {S : Set (HeightOneSpectrum (𝓞 K))} {n : ℕ} (x : Kˣ) :
+    (x : Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range) ∈
+        IsDedekindDomain.selmerGroup (R := 𝓞 K) (K := K) (S := S) (n := n) ↔
+      ∀ v ∉ S, (n : ℤ) ∣ ordPlace (FinitePlace.mk v) (x : K) :=
+  forall₂_congr fun v _ => valuationOfNeZeroMod_eq_one_iff v n x
+
+/-- **Finiteness of the Selmer group `K⟮S, n⟯`** of a number field `K`, for a finite set `S` of
+primes of `𝓞 K` and `n > 0`. -/
+theorem finite_selmerGroup {S : Set (HeightOneSpectrum (𝓞 K))} (hS : S.Finite) {n : ℕ}
+    (hn : 0 < n) :
+    Finite (IsDedekindDomain.selmerGroup (R := 𝓞 K) (K := K) (S := S) (n := n)) := by
   classical
   have : NeZero n := ⟨hn.ne'⟩
+  have : Finite S := hS.to_subtype
   let q : Kˣ →* Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range := QuotientGroup.mk' _
   let data : Kˣ → (S → ZMod n) × ClassGroup (𝓞 K) := fun x =>
-    (fun w => ((ordPlace (w : FinitePlace K) (x : K) : ℤ) : ZMod n),
+    (fun v => ((ordPlace (FinitePlace.mk (v : HeightOneSpectrum (𝓞 K))) (x : K) : ℤ) : ZMod n),
       ClassGroup.mk K (floorDivIdealUnit n (x : K)))
-  let good : Kˣ → Prop := fun x => ∀ w ∉ S, (n : ℤ) ∣ ordPlace w (x : K)
+  let good : Kˣ → Prop := fun x => ∀ v ∉ S, (n : ℤ) ∣ ordPlace (FinitePlace.mk v) (x : K)
   let pick : (S → ZMod n) × ClassGroup (𝓞 K) → Kˣ := fun c =>
     if h : ∃ x, good x ∧ data x = c then h.choose else 1
   let φ : (𝓞 K)ˣ →* Kˣ ⧸ (powMonoidHom n : Kˣ →* Kˣ).range :=
@@ -216,8 +264,10 @@ theorem finite_powClassSet (S : Finset (FinitePlace K)) {n : ℕ} (hn : 0 < n) :
       exact ⟨u, rfl⟩
     exact (Set.finite_range _).subset hsub
   have hR : (Set.range fun c => q (pick c)).Finite := Set.finite_range _
-  refine (hR.image2 (· * ·) hU).subset ?_
-  rintro _ ⟨x, rfl, hx⟩
+  refine Set.Finite.to_subtype ((hR.image2 (· * ·) hU).subset ?_)
+  intro c hc
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective c
+  have hx : good x := (mk_mem_selmerGroup_iff x).mp hc
   have hex : ∃ x', good x' ∧ data x' = data x := ⟨x, hx, rfl⟩
   have hp : good (pick (data x)) ∧ data (pick (data x)) = data x := by
     have hpick : pick (data x) = hex.choose := dite_eq_left hex
@@ -226,10 +276,11 @@ theorem finite_powClassSet (S : Finset (FinitePlace K)) {n : ℕ} (hn : 0 < n) :
   have hrem : ∀ w : FinitePlace K, ordPlace w ((pick (data x) : Kˣ) : K) % (n : ℤ) =
       ordPlace w (x : K) % (n : ℤ) := by
     intro w
-    by_cases hw : w ∈ S
-    · have := congrFun (congrArg Prod.fst hp.2) ⟨w, hw⟩
+    rw [← FinitePlace.mk_maximalIdeal w]
+    by_cases hw : w.maximalIdeal ∈ S
+    · have := congrFun (congrArg Prod.fst hp.2) ⟨w.maximalIdeal, hw⟩
       exact (ZMod.intCast_eq_intCast_iff' _ _ _).mp this
-    · rw [Int.emod_eq_zero_of_dvd (hp.1 w hw), Int.emod_eq_zero_of_dvd (hx w hw)]
+    · rw [Int.emod_eq_zero_of_dvd (hp.1 _ hw), Int.emod_eq_zero_of_dvd (hx _ hw)]
   obtain ⟨u, t, ht, hxt⟩ := exists_unit_mul_pow_of_eq n (pick (data x)).ne_zero x.ne_zero hrem
     (congrArg Prod.snd hp.2)
   refine ⟨q (pick (data x)), ⟨data x, rfl⟩, φ u, ⟨u, rfl⟩, ?_⟩

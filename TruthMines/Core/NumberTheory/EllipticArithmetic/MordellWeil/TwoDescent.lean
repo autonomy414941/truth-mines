@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import TruthMines.Core.NumberTheory.SingleFold.DescentMap
 
 /-!
 # The classical `x - e` two-descent map
@@ -25,78 +25,20 @@ open WeierstrassCurve WeierstrassCurve.Affine
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
+open SingleFold.Descent (Classes classOf classOf_mul classOf_eq_one_iff classOf_square
+  classOf_one squareClass_self_mul)
+
 /-! ## Square classes -/
 
 section SquareClass
 
-variable (F : Type*) [Field F]
-
-/-- The square-class group `Fˣ / (Fˣ)²`. -/
-def SquareClass : Type _ := Fˣ ⧸ (powMonoidHom 2 : Fˣ →* Fˣ).range
-
-instance : CommGroup (SquareClass F) := QuotientGroup.Quotient.commGroup _
-
-variable {F}
-
-/-- The quotient map `Fˣ → Fˣ / (Fˣ)²`. -/
-def SquareClass.mk : Fˣ →* SquareClass F := QuotientGroup.mk' _
-
-lemma SquareClass.mk_eq_one_iff (u : Fˣ) :
-    SquareClass.mk u = 1 ↔ u ∈ (powMonoidHom 2 : Fˣ →* Fˣ).range :=
-  QuotientGroup.eq_one_iff u
-
-lemma SquareClass.mk_surjective : Function.Surjective (SquareClass.mk (F := F)) :=
-  QuotientGroup.mk'_surjective _
-
-lemma SquareClass.mk_sq (u : Fˣ) : SquareClass.mk (u ^ 2) = 1 :=
-  (SquareClass.mk_eq_one_iff _).mpr ⟨u, rfl⟩
-
-/-- The square class of a nonzero element of `F`. -/
-def squareClass {a : F} (ha : a ≠ 0) : SquareClass F :=
-  SquareClass.mk (Units.mk0 a ha)
-
-lemma squareClass_mul {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
-    squareClass (mul_ne_zero ha hb) = squareClass ha * squareClass hb := by
-  rw [squareClass, squareClass, squareClass, ← map_mul]
-  congr 1
-  ext
-  simp
-
-lemma squareClass_eq_one_iff {a : F} (ha : a ≠ 0) :
-    squareClass ha = 1 ↔ IsSquare a := by
-  rw [squareClass, SquareClass.mk_eq_one_iff, MonoidHom.mem_range]
-  constructor
-  · rintro ⟨u, hu⟩
-    refine ⟨u, ?_⟩
-    have := congrArg Units.val hu
-    simp only [powMonoidHom_apply, Units.val_pow_eq_pow_val, Units.val_mk0] at this
-    rw [← this, sq]
-  · rintro ⟨r, rfl⟩
-    have hr : r ≠ 0 := fun h => ha (by simp [h])
-    refine ⟨Units.mk0 r hr, ?_⟩
-    ext
-    simp [sq]
-
-lemma squareClass_mul_self (g : SquareClass F) : g * g = 1 := by
-  obtain ⟨u, rfl⟩ := SquareClass.mk_surjective g
-  rw [← map_mul, ← sq, SquareClass.mk_sq]
-
-lemma squareClass_sq {a : F} (ha : a ≠ 0) : squareClass (pow_ne_zero 2 ha) = 1 :=
-  (squareClass_eq_one_iff _).mpr ⟨a, sq a⟩
-
-lemma squareClass_congr {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) (h : a = b) :
-    squareClass ha = squareClass hb := by
-  subst h; rfl
+variable {F : Type*} [Field F] [DecidableEq F]
 
 /-- If `a * b = c * s²` with all factors nonzero then the classes satisfy `[a][b] = [c]`. -/
-lemma squareClass_mul_eq_of_eq_mul_sq {a b c s : F} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
-    (hs : s ≠ 0) (h : a * b = c * s ^ 2) :
-    squareClass ha * squareClass hb = squareClass hc := by
-  calc squareClass ha * squareClass hb = squareClass (mul_ne_zero ha hb) :=
-        (squareClass_mul ha hb).symm
-    _ = squareClass (mul_ne_zero hc (pow_ne_zero 2 hs)) := squareClass_congr _ _ h
-    _ = squareClass hc * squareClass (pow_ne_zero 2 hs) := squareClass_mul _ _
-    _ = squareClass hc := by rw [squareClass_sq hs, mul_one]
+lemma classOf_mul_eq_of_eq_mul_sq {a b c s : F} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hs : s ≠ 0) (h : a * b = c * s ^ 2) : classOf a * classOf b = classOf c := by
+  rw [← classOf_mul ha hb, h, sq, classOf_mul hc (mul_ne_zero hs hs), classOf_square]
+  exact mul_one (classOf c)
 
 end SquareClass
 
@@ -198,20 +140,20 @@ lemma descentValue_ne_zero (h : IsSplitModel W e₁ e₂ e₃) (P : W.toAffine.P
     · exact sub_ne_zero.mpr hx
 
 /-- The `x - e₁` descent map to square classes, as a function. -/
-def descentFun (h : IsSplitModel W e₁ e₂ e₃) (P : W.toAffine.Point) : SquareClass F :=
-  squareClass (h.descentValue_ne_zero P)
+def descentFun (h : IsSplitModel W e₁ e₂ e₃) (P : W.toAffine.Point) : Classes F :=
+  classOf (h.descentValue P)
 
 lemma descentFun_zero (h : IsSplitModel W e₁ e₂ e₃) : h.descentFun 0 = 1 :=
-  (squareClass_eq_one_iff _).mpr ⟨1, (mul_one 1).symm⟩
+  classOf_one
 
 lemma descentFun_some_of_ne (h : IsSplitModel W e₁ e₂ e₃) {x y : F}
     (hxy : W.toAffine.Nonsingular x y) (hx : x ≠ e₁) :
-    h.descentFun (.some x y hxy) = squareClass (sub_ne_zero.mpr hx) :=
-  squareClass_congr _ _ (by simp [descentValue, hx])
+    h.descentFun (.some x y hxy) = classOf (x - e₁) :=
+  congrArg classOf (by simp [descentValue, hx])
 
 lemma descentFun_torsionPoint (h : IsSplitModel W e₁ e₂ e₃) :
-    h.descentFun h.torsionPoint = squareClass h.special_ne_zero :=
-  squareClass_congr _ _ (by simp [descentValue, torsionPoint])
+    h.descentFun h.torsionPoint = classOf h.special :=
+  congrArg classOf (by simp [descentValue, torsionPoint])
 
 lemma descentFun_neg (h : IsSplitModel W e₁ e₂ e₃) (P : W.toAffine.Point) :
     h.descentFun (-P) = h.descentFun P := by
@@ -221,10 +163,11 @@ lemma descentFun_add_torsionPoint (h : IsSplitModel W e₁ e₂ e₃) (P : W.toA
     h.descentFun (P + h.torsionPoint) = h.descentFun P * h.descentFun h.torsionPoint := by
   rcases P with _ | ⟨x, y, hxy⟩
   · change h.descentFun (0 + h.torsionPoint) = h.descentFun 0 * _
-    rw [zero_add, descentFun_zero, one_mul]
+    rw [zero_add, descentFun_zero]
+    exact (one_mul (M := Classes F) _).symm
   by_cases hx : x = e₁
   · rw [h.some_eq_torsionPoint hxy hx, h.torsionPoint_add_self, descentFun_zero,
-      squareClass_mul_self]
+      squareClass_self_mul]
   have hx' : x - e₁ ≠ 0 := sub_ne_zero.mpr hx
   have heq := (h.equation_iff x y).mp hxy.1
   have hadd : (Point.some x y hxy : W.toAffine.Point) + h.torsionPoint =
@@ -243,7 +186,7 @@ lemma descentFun_add_torsionPoint (h : IsSplitModel W e₁ e₂ e₃) (P : W.toA
     rw [h3, sub_self, zero_mul] at hx3
     exact h.special_ne_zero hx3.symm
   rw [h.descentFun_some_of_ne _ hx3ne, h.descentFun_some_of_ne _ hx, descentFun_torsionPoint]
-  exact (squareClass_mul_eq_of_eq_mul_sq hx' h.special_ne_zero (sub_ne_zero.mpr hx3ne) hx'
+  exact (classOf_mul_eq_of_eq_mul_sq hx' h.special_ne_zero (sub_ne_zero.mpr hx3ne) hx'
     (by rw [← hx3]; ring)).symm
 
 /-- The chord identity: if the line through two affine points meets the curve a third time,
@@ -276,7 +219,7 @@ lemma descentFun_add_some (h : IsSplitModel W e₁ e₂ e₃) {x₁ y₁ x₂ y�
     intro ht
     rw [ht, zero_pow two_ne_zero] at hsq
     exact mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr hx₁) (sub_ne_zero.mpr hx₂)) h3 hsq
-  refine (squareClass_mul_eq_of_eq_mul_sq (sub_ne_zero.mpr hx₁) (sub_ne_zero.mpr hx₂) h3
+  refine (classOf_mul_eq_of_eq_mul_sq (sub_ne_zero.mpr hx₁) (sub_ne_zero.mpr hx₂) h3
     (div_ne_zero ht h3) ?_).symm
   field_simp
   linear_combination hsq
@@ -285,19 +228,22 @@ lemma descentFun_add (h : IsSplitModel W e₁ e₂ e₃) (P Q : W.toAffine.Point
     h.descentFun (P + Q) = h.descentFun P * h.descentFun Q := by
   rcases P with _ | ⟨x₁, y₁, h₁⟩
   · change h.descentFun (0 + Q) = h.descentFun 0 * _
-    rw [zero_add, descentFun_zero, one_mul]
+    rw [zero_add, descentFun_zero]
+    exact (one_mul (M := Classes F) _).symm
   rcases Q with _ | ⟨x₂, y₂, h₂⟩
   · change h.descentFun (_ + 0) = _ * h.descentFun 0
-    rw [add_zero, descentFun_zero, mul_one]
+    rw [add_zero, descentFun_zero]
+    exact (mul_one (M := Classes F) _).symm
   by_cases hx₁ : x₁ = e₁
-  · rw [h.some_eq_torsionPoint h₁ hx₁, add_comm, h.descentFun_add_torsionPoint, mul_comm]
+  · rw [h.some_eq_torsionPoint h₁ hx₁, add_comm, h.descentFun_add_torsionPoint]
+    exact mul_comm (G := Classes F) _ _
   by_cases hx₂ : x₂ = e₁
   · rw [h.some_eq_torsionPoint h₂ hx₂, h.descentFun_add_torsionPoint]
   by_cases hxy : x₁ = x₂ ∧ y₁ = W.toAffine.negY x₂ y₂
   · rw [Point.add_of_Y_eq hxy.1 hxy.2, descentFun_zero, h.descentFun_some_of_ne _ hx₁,
       h.descentFun_some_of_ne _ hx₂]
     obtain ⟨rfl, -⟩ := hxy
-    exact (squareClass_mul_self _).symm
+    exact (squareClass_self_mul _).symm
   by_cases hx₃ : W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) = e₁
   · have hPQ : (Point.some x₁ y₁ h₁ : W.toAffine.Point) + .some x₂ y₂ h₂ = h.torsionPoint := by
       rw [Point.add_some hxy]
@@ -305,12 +251,15 @@ lemma descentFun_add (h : IsSplitModel W e₁ e₂ e₃) (P Q : W.toAffine.Point
     have hQ : (Point.some x₂ y₂ h₂ : W.toAffine.Point) =
         -(Point.some x₁ y₁ h₁) + h.torsionPoint := by
       rw [← hPQ]; abel
-    rw [hPQ, hQ, h.descentFun_add_torsionPoint, descentFun_neg, ← mul_assoc,
-      squareClass_mul_self, one_mul]
+    rw [hPQ, hQ, h.descentFun_add_torsionPoint, descentFun_neg]
+    have hself := squareClass_self_mul (h.descentFun (Point.some x₁ y₁ h₁))
+    exact ((mul_assoc (G := Classes F) _ _ _).symm.trans
+      ((congrArg (· * h.descentFun h.torsionPoint) hself).trans
+        (one_mul (M := Classes F) _))).symm
   exact h.descentFun_add_some h₁ h₂ hxy hx₁ hx₂ hx₃
 
 /-- The `x - e₁` descent homomorphism `E(F) → Fˣ / (Fˣ)²`. -/
-def descent (h : IsSplitModel W e₁ e₂ e₃) : W.toAffine.Point →+ Additive (SquareClass F) where
+def descent (h : IsSplitModel W e₁ e₂ e₃) : W.toAffine.Point →+ Additive (Classes F) where
   toFun P := Additive.ofMul (h.descentFun P)
   map_zero' := by rw [descentFun_zero]; rfl
   map_add' P Q := by rw [descentFun_add]; rfl
@@ -395,7 +344,7 @@ lemma exists_two_nsmul_eq (h : IsSplitModel W e₁ e₂ e₃) (h2 : (2 : F) ≠ 
 lemma descentFun_eq_one_iff (h : IsSplitModel W e₁ e₂ e₃) {x y : F}
     (hxy : W.toAffine.Nonsingular x y) :
     h.descentFun (.some x y hxy) = 1 ↔ IsSquare (h.descentValue (.some x y hxy)) :=
-  squareClass_eq_one_iff _
+  classOf_eq_one_iff (h.descentValue_ne_zero _)
 
 /-- A point in the common kernel of the `x - e₁` and `x - e₂` descent maps lies in `2 E(F)`. -/
 theorem exists_two_nsmul_eq_of_descent (h : IsSplitModel W e₁ e₂ e₃) (h2 : (2 : F) ≠ 0)
