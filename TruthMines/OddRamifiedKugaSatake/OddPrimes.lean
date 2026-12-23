@@ -35,6 +35,7 @@ theorem eta_class (m x y : ℚ) :
 theorem prescribed_arithmetic (P : Finset ℕ) (hne : P.Nonempty)
     (hP : ∀ p ∈ P, Poles.Inert p) :
     ∃ u : ℚ, 0 < Spin.disc u ∧
+      (∃ a b : E ℚ, a ^ 2 + b ^ 2 = coefficient u) ∧
       (∃ i : ternary u →qᵢ ambient ℚ, Function.Injective i) ∧
       (∃ v : Fin 3 → E ℚ, v ≠ 0 ∧ transfer u v = 0) ∧
       (∀ S : Submodule ℚ (Fin 3 → E ℚ), (∀ v ∈ S, transfer u v = 0) → finrank ℚ S ≤ 1) ∧
@@ -51,7 +52,7 @@ theorem prescribed_arithmetic (P : Finset ℕ) (hne : P.Nonempty)
   let : Fact p.Prime := ⟨(hP p hp).1⟩
   have hu : ‖(u : ℚ_[p])‖ = (p : ℝ) := h p hp
   have hn := (hP p hp).nonsquare
-  refine ⟨u, hd, ⟨embed hab, embed_injective hab⟩, ?_, isotropic_bound hn hu,
+  refine ⟨u, hd, ⟨a, b, hab⟩, ⟨embed hab, embed_injective hab⟩, ?_, isotropic_bound hn hu,
     no_embedding hn hu, ⟨toKummer u, toKummer_injective u⟩, ?_⟩
   · refine ⟨![1, 0, 0], fun e => one_ne_zero (congrFun e 0), ?_⟩
     simp [transfer_apply, QuadraticAlgebra.im_one]

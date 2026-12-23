@@ -1,8 +1,6 @@
 module
 
 public import TruthMines.OddRamifiedKugaSatake.Realization
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Oriented planes and the weight-one complex structure
@@ -48,12 +46,11 @@ def push (P : Frame q) (g : q.IsometryEquiv r) : Frame r where
 def volume (P : Frame q) : even q := (even.ι q).bilin P.x P.y
 
 theorem anticommuting (P : Frame q) : (even.ι q).bilin P.y P.x = -P.volume := by
-  have h := (even.ι q).contract (P.x + P.y)
-  rw [map_add (even.ι q).bilin, LinearMap.add_apply, map_add, map_add,
-    EvenHom.contract, EvenHom.contract, QuadraticMap.map_add q, P.perp,
-    add_zero, map_add] at h
-  unfold volume
-  exact eq_neg_of_add_eq_zero_left (by linear_combination (norm := abel) h)
+  apply Subtype.ext
+  change ι q P.y * ι q P.x = -(ι q P.x * ι q P.y)
+  have h := ι_mul_ι_add_swap (Q := q) P.x P.y
+  rw [P.perp, map_zero] at h
+  exact eq_neg_of_add_eq_zero_right h
 
 theorem volume_square (P : Frame q) : P.volume * P.volume = -1 := by
   have h := (even.ι q).contract_mid P.x P.y P.x
