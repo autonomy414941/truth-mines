@@ -13,8 +13,10 @@ parallel metric proxies or re-implemented partitions of unity:
 
 * `TruthMines.Core.Geometry.Lorentzian.Basic` (`PseudoRiemannianMetric`,
   `LorentzianMetric`), `ChartIndex` (`ChartMetricGram.gram`,
-  `ChartMetricGram.gram_unit`), `LeviCivitaChart` (`Compatible`, `koszul`), and
-  `ChartFrame` (`constVector_bracket`).
+  `ChartMetricGram.gram_unit`), `LeviCivitaChart` (`Compatible`, `koszul`),
+  `ChartFrame` (`constVector_bracket`), `TruthMines.Core.Analysis.CompactTests`
+  (`IsC1TestOn`), and `TruthMines.Core.LinearAlgebra.Determinant.Jacobi`
+  (derivation counterpart of `hasFDerivWithinAt_det`).
 * Mathlib's `ModelWithCorners` (including the half-space model `𝓡∂ (m + 1)` and
   boundaryless model `𝓘(ℝ, EuclideanSpace ℝ (Fin n))`),
   `SmoothPartitionOfUnity`, `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
@@ -22,35 +24,36 @@ parallel metric proxies or re-implemented partitions of unity:
 
 ## Module layout
 
-* [Algebra.lean](Algebra.lean) (441 lines): Jacobi's formula for `det` and
+* [Algebra.lean](Algebra.lean): Jacobi's formula for `det` and
   `√|det G|` (`hasFDerivWithinAt_det`, `hasFDerivWithinAt_sqrt_abs_det`),
   `det_blockLowerTriangular`, `outwardSign` (with `outwardSign_eq_one_of_posDef`),
   half-space boundary embedding/projection (`halfSpaceEmbedding`,
   `halfSpaceProj`), and `volume_hyperplane_zero_eq_zero`.
-* [LocalDivergence.lean](LocalDivergence.lean) (395 lines): compactly supported
+* [LocalDivergence.lean](LocalDivergence.lean): compactly supported
   `C¹` divergence theorems on `ℝⁿ`
-  (`integral_divergence_eq_zero_of_hasCompactSupport`) and on the closed
-  half-space `EuclideanHalfSpace (m + 1)`
-  (`integral_halfSpace_divergence_of_hasCompactSupport`), derived from Mathlib's
-  `MeasureTheory.Integral.DivergenceTheorem`.
-* [ChartGeometry.lean](ChartGeometry.lean) (888 lines): chart overlaps and
+  (`integral_divergence_eq_zero_of_hasCompactSupport`, via
+  `TruthMines.Core.Analysis.IsC1TestOn`) and on the closed half-space
+  `EuclideanHalfSpace (m + 1)`
+  (`integral_halfSpace_divergence_of_hasCompactSupport`, derived from Mathlib's
+  `MeasureTheory.Integral.DivergenceTheorem`).
+* [ChartGeometry.lean](ChartGeometry.lean): chart overlaps and
   transitions, `chartGram` (matched to `ChartMetricGram.gram` via
   `chartGram_eq_gram`), `chartVolumeDensity` (`√|det g|`) with change-of-variables
   transformation law, `chartVecCoord`, and `chartDivergence`.
-* [BoundaryGeometry.lean](BoundaryGeometry.lean) (1,067 lines):
+* [BoundaryGeometry.lean](BoundaryGeometry.lean):
   `HasNonNullBoundary`, `IsRiemannian`, induced `boundaryGram` and
   `boundaryVolumeDensity`, `outwardUnitNormal`, `boundarySign` (`g(ν, ν) ∈ {±1}`,
   equal to `1` via `boundarySign_eq_one_of_isRiemannian`), boundary transition
   invariance, and `boundary_flux_chart_identity`.
-* [Measures.lean](Measures.lean) (1,821 lines): intrinsic
+* [Measures.lean](Measures.lean): intrinsic
   `metricVolumeMeasure` and `boundaryMeasure` assembled via
-  `SmoothPartitionOfUnity` (with partition-independence theorems such as
-  `boundaryMeasure_eq_of_partition`), finiteness
-  (`isFiniteMeasure_metricVolumeMeasure`, `isFiniteMeasure_boundaryMeasure`),
-  strict positivity (`metricVolumeMeasure_univ_pos`), and chart-independent
-  `metricDivergence` agreeing with `chartDivergence` in every maximal-atlas
-  chart (`metricDivergence_eq_chartDivergence`).
-* [GlobalTheorem.lean](GlobalTheorem.lean) (2,055 lines): single-chart and
+  `SmoothPartitionOfUnity` (with partition-independence theorems
+  `metricVolumeMeasureFrom_eq`, `boundaryMeasureFrom_eq`, and
+  `boundaryMeasure_eq_of_partition`), `isFiniteMeasure_metricVolumeMeasure`,
+  `boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary`, and
+  chart-independent `metricDivergence` agreeing with `chartDivergence` in every
+  maximal-atlas chart (`metricDivergence_eq_chartDivergence`).
+* [GlobalTheorem.lean](GlobalTheorem.lean): single-chart and
   global divergence theorems (`chart_divergence_integral_eq_zero_boundaryless`,
   `boundaryless_divergence_eq_zero`,
   `chart_divergence_integral_eq_boundary_flux`, `global_divergence_theorem`,
@@ -82,6 +85,41 @@ parallel metric proxies or re-implemented partitions of unity:
   `metricDivergence` with the trace `covDivergence` of any compatible
   torsion-free Mathlib `CovariantDerivative` at interior points, lifting the
   global theorems to `covDivergence`.
+
+## References and sign conventions
+
+* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed. (Springer, 2012,
+  GTM 218), Theorem 16.32 (divergence theorem on oriented Riemannian manifolds
+  with boundary; see also *Introduction to Riemannian Manifolds*, 2nd ed.,
+  Springer, 2018, GTM 176, Problem 2-22). Here the volume and boundary measures
+  are built from coordinate densities `√|det g|` and `√|det g∂|` via smooth
+  partitions of unity, so no global orientation is required.
+* B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*
+  (Academic Press, 1983), Chapters 3 and 7 (semi-Riemannian metrics, covariant
+  differentiation, and volume constructions with metric signature).
+* R. M. Wald, *General Relativity* (University of Chicago Press, 1984),
+  Appendix B.2 (integration, Stokes's theorem, and Gauss's theorem in curved
+  spacetime, expressing `∇ₐ vᵃ = |g|⁻¹/² ∂ₐ(|g|¹/² vᵃ)` and relating the
+  volume integral to the boundary flux with induced density and unit normal).
+* E. Poisson, *A Relativist's Toolkit: The Mathematics of Black-Hole Mechanics*
+  (Cambridge University Press, 2004), Section 3.3 (Gauss–Stokes theorem with
+  sign factor `ε = g(ν, ν) ∈ {±1}` for non-null hypersurfaces).
+
+`HasNonNullBoundary g` states that the induced boundary Gram matrix `g∂` is
+nondegenerate at every boundary point (equivalently `(g⁻¹)₀₀ ≠ 0` in half-space
+charts). Under this hypothesis, `outwardUnitNormal g` is the unique outward
+unit normal `ν` orthogonal to `T(∂M)` satisfying `|g(ν, ν)| = 1`, and
+`boundarySign g x = g(ν, ν) ∈ {±1}` equals `outwardSign` of the chart Gram
+matrix:
+
+* For Riemannian metrics (`IsRiemannian g`), `g(ν, ν) = 1`, so `ε = 1` and the
+  boundary integrand reduces to `g(X, ν)`.
+* For Lorentzian metrics in mostly-plus signature `(-, +, …, +)`, `ε = 1` on a
+  timelike boundary (spacelike outward normal) and `ε = -1` on a spacelike
+  boundary (timelike outward normal). Multiplying the boundary pairing by `ε`
+  unifies both cases: in `lorentzian_divergence_witness_Icc` (`M = [0, 1]`,
+  `g = -dt²`, `X = t ∂_t`), the boundary is spacelike with `ε = -1` and the
+  signed outward flux equals `(-1) · (-1) = 1`, matching `∫₀¹ div_g(X) dV_g = 1`.
 
 ## Scope and assumptions
 

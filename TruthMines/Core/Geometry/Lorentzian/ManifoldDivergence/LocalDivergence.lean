@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.Tactic.Linarith
+import TruthMines.Core.Analysis.CompactTests
 
 /-!
 # Local Euclidean and half-space divergence theorems
@@ -76,108 +77,12 @@ theorem integral_divergence_eq_zero_of_hasCompactSupport {n : ℕ}
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (hF : ContDiff ℝ 1 F) (hsupp : HasCompactSupport F) :
     ∫ y, ∑ i : Fin n, fderiv ℝ (fun z => F z i) y (EuclideanSpace.single i 1) = 0 := by
-  cases n with
-  | zero => simp
-  | succ m =>
-    obtain ⟨R, hR⟩ :=
-      hsupp.isCompact.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin (m + 1)))
-    set M : ℝ := max R 0 + 1
-    have hM : 0 < M := by positivity
-    let a : Fin (m + 1) → ℝ := fun _ => -M
-    let b : Fin (m + 1) → ℝ := fun _ => M
-    have hle : a ≤ b := fun _ => by simp only [a, b]; linarith
-    let e : (Fin (m + 1) → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin (m + 1)) :=
-      (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin (m + 1) => ℝ)).symm
-    have hvanish : ∀ x : Fin (m + 1) → ℝ, (∃ i, |x i| ≥ M) → F (e x) = 0 := by
-      intro x ⟨i, hi⟩
-      apply image_eq_zero_of_notMem_tsupport
-      intro hx
-      have hnorm : ‖e x‖ ≤ R := by simpa [Metric.mem_closedBall, dist_zero_right] using hR hx
-      have hcoord : |x i| ≤ ‖e x‖ := by
-        simpa [Real.norm_eq_abs, e] using PiLp.norm_apply_le (e x) i
-      have : R < M := lt_of_le_of_lt (le_max_left R 0) (by linarith)
-      linarith
-    let f : (Fin (m + 1) → ℝ) → (Fin (m + 1) → ℝ) := fun x => (F (e x)).ofLp
-    let f' : (Fin (m + 1) → ℝ) → (Fin (m + 1) → ℝ) →L[ℝ] (Fin (m + 1) → ℝ) :=
-      fun x => (e.symm.toContinuousLinearMap.comp (fderiv ℝ F (e x))).comp e.toContinuousLinearMap
-    have hf_cont : Continuous f := e.symm.continuous.comp (hF.continuous.comp e.continuous)
-    have hf_diff : ∀ x, HasFDerivAt f (f' x) x := fun x => by
-      have h1 : HasFDerivAt F (fderiv ℝ F (e x)) (e x) :=
-        (hF.differentiable one_ne_zero (e x)).hasFDerivAt
-      exact e.symm.toContinuousLinearMap.hasFDerivAt.comp x (h1.comp x e.hasFDerivAt)
-    have hdiv_eq : ∀ x : Fin (m + 1) → ℝ,
-        ∑ i : Fin (m + 1), f' x (Pi.single i 1) i =
-        ∑ i : Fin (m + 1), fderiv ℝ (fun z => F z i) (e x) (EuclideanSpace.single i 1) := by
-      intro x
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have hcoord : HasFDerivAt (fun z => F z i)
-          ((EuclideanSpace.proj (𝕜 := ℝ) i).comp (fderiv ℝ F (e x))) (e x) :=
-        (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.comp (e x)
-          (hF.differentiable one_ne_zero (e x)).hasFDerivAt
-      rw [hcoord.fderiv]
-      change (fderiv ℝ F (e x) (e (Pi.single i 1))) i =
-        (fderiv ℝ F (e x) (EuclideanSpace.single i 1)) i
-      exact congrArg (fun v => (fderiv ℝ F (e x) v) i) (toLp_single i)
-    have hbox_int : IntegrableOn (fun x => ∑ i : Fin (m + 1), f' x (Pi.single i 1) i) (Icc a b) := by
-      refine Continuous.integrableOn_Icc ?_
-      refine continuous_finsetSum _ fun i _ => ?_
-      have heq_i : (fun x => f' x (Pi.single i 1) i) =
-          fun x => ((fderiv ℝ F (e x)) (EuclideanSpace.single i 1)) i := by
-        funext x
-        change (fderiv ℝ F (e x) (e (Pi.single i 1))) i = _
-        exact congrArg (fun v => (fderiv ℝ F (e x) v) i) (toLp_single i)
-      rw [heq_i]
-      exact (EuclideanSpace.proj i).continuous.comp
-        (((ContinuousLinearMap.apply ℝ _ (EuclideanSpace.single i 1)).continuous).comp
-          ((hF.continuous_fderiv one_ne_zero).comp e.continuous))
-    have hdiv_box := integral_divergence_of_hasFDerivAt_off_countable a b hle f f' ∅ countable_empty
-      hf_cont.continuousOn (fun x _ => hf_diff x) hbox_int
-    have hfaces : ∑ i : Fin (m + 1),
-        ((∫ x in Icc (a ∘ i.succAbove) (b ∘ i.succAbove), f (i.insertNth (b i) x) i) -
-         (∫ x in Icc (a ∘ i.succAbove) (b ∘ i.succAbove), f (i.insertNth (a i) x) i)) = 0 := by
-      refine Finset.sum_eq_zero fun i _ => ?_
-      have hf1 : ∀ x, f (i.insertNth (b i) x) i = 0 := fun x => by
-        have := hvanish (i.insertNth (b i) x) ⟨i, by simp [b, abs_of_pos hM]⟩
-        exact congrFun (congrArg WithLp.ofLp this) i
-      have hf2 : ∀ x, f (i.insertNth (a i) x) i = 0 := fun x => by
-        have := hvanish (i.insertNth (a i) x) ⟨i, by simp [a, abs_of_pos hM]⟩
-        exact congrFun (congrArg WithLp.ofLp this) i
-      simp [hf1, hf2]
-    rw [hfaces] at hdiv_box
-    have hset_eq : ∫ x in Icc a b,
-        ∑ i : Fin (m + 1), fderiv ℝ (fun z => F z i) (e x) (EuclideanSpace.single i 1) =
-        ∫ x, ∑ i : Fin (m + 1), fderiv ℝ (fun z => F z i) (e x) (EuclideanSpace.single i 1) := by
-      refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_
-      have houtside : ∃ i, |x i| > M := by
-        by_contra hall
-        push Not at hall
-        apply hx
-        exact ⟨fun i => by have := (abs_le.mp (hall i)).1; simpa [a] using this,
-               fun i => by have := (abs_le.mp (hall i)).2; simpa [b] using this⟩
-      obtain ⟨i, hi⟩ := houtside
-      have hnot : e x ∉ tsupport F := by
-        intro hmem
-        have hnorm : ‖e x‖ ≤ R := by
-          simpa [Metric.mem_closedBall, dist_zero_right] using hR hmem
-        have hcoord : |x i| ≤ ‖e x‖ := by
-          simpa [Real.norm_eq_abs, e] using PiLp.norm_apply_le (e x) i
-        have : R < M := lt_of_le_of_lt (le_max_left R 0) (by linarith)
-        linarith
-      have hev : F =ᶠ[𝓝 (e x)] 0 := notMem_tsupport_iff_eventuallyEq.mp hnot
-      refine Finset.sum_eq_zero fun j _ => ?_
-      have hevj : (fun z => F z j) =ᶠ[𝓝 (e x)] 0 :=
-        hev.mono fun z hz => by simp [hz]
-      rw [hevj.fderiv_eq]
-      simp
-    have hvp : MeasurePreserving e volume volume := PiLp.volume_preserving_toLp (Fin (m + 1))
-    have hchg : ∫ y, ∑ i : Fin (m + 1), fderiv ℝ (fun z => F z i) y (EuclideanSpace.single i 1) =
-        ∫ x, ∑ i : Fin (m + 1), fderiv ℝ (fun z => F z i) (e x) (EuclideanSpace.single i 1) := by
-      have := hvp.setIntegral_preimage_emb e.toHomeomorph.measurableEmbedding
-        (fun y => ∑ i : Fin (m + 1), fderiv ℝ (fun z => F z i) y (EuclideanSpace.single i 1))
-        univ
-      simpa using this.symm
-    rw [hchg, ← hset_eq]
-    simpa only [hdiv_eq] using hdiv_box
+  have hφ : ∀ i : Fin n, TruthMines.Core.Analysis.IsC1TestOn Set.univ (fun z => F z i) := fun i =>
+    ⟨(EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.comp hF, hsupp.comp_left (g := fun v : EuclideanSpace ℝ (Fin n) => v.ofLp i) rfl, Set.subset_univ _⟩
+  rw [integral_finsetSum Finset.univ fun i _ =>
+    (hφ i).integrable_fderiv (EuclideanSpace.single i 1)]
+  exact Finset.sum_eq_zero fun i _ =>
+    (hφ i).integral_fderiv_eq_zero (EuclideanSpace.single i 1)
 
 /-- Coordinate divergence theorem on the closed half-space `{y ∈ ℝ^{m+1} | 0 ≤ y 0}` for a
 compactly supported `C¹` vector field. The outward direction is `-e₀`, producing the minus sign

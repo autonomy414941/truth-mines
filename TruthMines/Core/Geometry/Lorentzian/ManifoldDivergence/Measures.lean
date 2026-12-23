@@ -49,7 +49,7 @@ variable {n : ℕ} {H M : Type*} [TopologicalSpace H]
 local notation "Euc" => EuclideanSpace ℝ (Fin n)
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] [MeasurableSpace M] [BorelSpace M] in
-private lemma continuousOn_extend_symm (e : OpenPartialHomeomorph M H) :
+lemma continuousOn_extend_symm (e : OpenPartialHomeomorph M H) :
     ContinuousOn (e.extend I).symm (e.extend I).target :=
   e.continuousOn_symm.comp I.continuous_invFun.continuousOn
     (fun _ hy => ((mem_extend_target_iff (I := I) e).mp hy).2)
@@ -451,8 +451,6 @@ def metricVolumeMeasureFrom (g : PseudoRiemannianMetric I M) {ι : Type*}
     (s : Finset ι) : Measure M :=
   Measure.sum fun i : s => (chartMeasure g (e i.1)).withDensity (fun x => ENNReal.ofReal (ρ i.1 x))
 
-/-- Independence of `metricVolumeMeasureFrom` from the choice of atlas charts and partition of
-unity. -/
 private lemma metricVolumeMeasureFrom_apply (g : PseudoRiemannianMetric I M) {ι : Type*}
     (e : ι → OpenPartialHomeomorph M H) (ρ : SmoothPartitionOfUnity ι I M univ)
     (s : Finset ι) (he : ∀ i ∈ s, e i ∈ IsManifold.maximalAtlas I ∞ M)
@@ -497,6 +495,8 @@ private lemma metricVolumeMeasureFrom_split (g : PseudoRiemannianMetric I M) {ι
       (measurable_const.indicator hA)).comp_aemeasurable
       ((continuousOn_extend_symm (eA i)).aemeasurable hte_meas))
 
+/-- Independence of `metricVolumeMeasureFrom` from the choice of atlas charts and partition of
+unity. -/
 theorem metricVolumeMeasureFrom_eq (hadm : AdmissibleModel I M) (g : PseudoRiemannianMetric I M)
     {ι₁ ι₂ : Type*}
     {e₁ : ι₁ → OpenPartialHomeomorph M H} {ρ₁ : SmoothPartitionOfUnity ι₁ I M univ} {s₁ : Finset ι₁}
@@ -704,114 +704,6 @@ theorem metricVolumeMeasure_integral_eq_chartIntegral [CompactSpace M] [T2Space 
   refine setIntegral_congr_fun (measurableSet_extend_target e) fun y _ => ?_
   simp_rw [← mul_assoc]
   rw [← Finset.sum_mul, ← Finset.mul_sum, hfin _, mul_one]
-
-/-- On a compact Hausdorff nonempty manifold, `metricVolumeMeasure g` assigns strictly positive
-total volume. -/
-theorem metricVolumeMeasure_univ_pos [CompactSpace M] [T2Space M] [Nonempty M]
-    (hadm : AdmissibleModel I M) (g : PseudoRiemannianMetric I M) :
-    0 < (metricVolumeMeasure g univ).toReal := by
-  classical
-  have : IsFiniteMeasure (metricVolumeMeasure g) := isFiniteMeasure_metricVolumeMeasure g
-  obtain ⟨p⟩ := ‹Nonempty M›
-  obtain ⟨q, hq_int, _⟩ := hadm.dense_interior.exists_mem_open isOpen_univ ⟨p, mem_univ p⟩
-  let e := chartAt H q
-  have he : e ∈ IsManifold.maximalAtlas I ∞ M := IsManifold.chart_mem_maximalAtlas q
-  have hq_src : q ∈ e.source := mem_chart_source H q
-  have hq_tgt : e.extend I q ∈ (e.extend I).target ∩ interior (range I) :=
-    (mem_interior_extend_target_iff e).mp (ModelWithCorners.isInteriorPoint_iff.mp hq_int)
-  have hopen : IsOpen ((e.extend I).target ∩ interior (range I)) := by
-    have : (e.extend I).target ∩ interior (range I) =
-        (I.symm ⁻¹' e.target) ∩ interior (range I) := by
-      ext y
-      simp only [mem_inter_iff, mem_extend_target_iff, mem_preimage]
-      exact ⟨fun ⟨⟨_, h1⟩, hi⟩ => ⟨h1, hi⟩, fun ⟨h1, hi⟩ => ⟨⟨interior_subset hi, h1⟩, hi⟩⟩
-    rw [this]
-    exact (e.open_target.preimage I.continuous_invFun).inter isOpen_interior
-  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.isOpen_iff.mp hopen _ hq_tgt
-  let K : Set Euc := Metric.closedBall (e.extend I q) (r / 2)
-  have hK_sub : K ⊆ (e.extend I).target ∩ interior (range I) :=
-    (Metric.closedBall_subset_ball (by linarith : r / 2 < r)).trans hr_sub
-  let b' : ContDiffBump (e.extend I q) := ⟨r / 4, r / 2, by linarith, by linarith⟩
-  let φ' : M → ℝ := fun x => if x ∈ e.source then b' (e.extend I x) else 0
-  have hφ'_sub : tsupport φ' ⊆ e.source := by
-    have hKm_sub : (e.extend I).symm '' K ⊆ e.source := by
-      rintro _ ⟨y, hy, rfl⟩
-      exact (e.extend_source (I := I)) ▸ (e.extend I).map_target (hK_sub hy).1
-    have hKm_closed : IsClosed ((e.extend I).symm '' K) :=
-      ((isCompact_closedBall _ _).image_of_continuousOn
-        ((continuousOn_extend_symm e).mono (hK_sub.trans inter_subset_left))).isClosed
-    refine (closure_minimal (fun x hx => ?_) hKm_closed).trans hKm_sub
-    by_cases hxs : x ∈ e.source
-    · have hbne : b' (e.extend I x) ≠ 0 := by simpa [φ', hxs] using hx
-      have hmem : e.extend I x ∈ Metric.ball (e.extend I q) (r / 2) :=
-        b'.support_eq ▸ Function.mem_support.mpr hbne
-      exact ⟨e.extend I x, Metric.ball_subset_closedBall hmem,
-        (e.extend I).left_inv ((e.extend_source (I := I)).symm ▸ hxs)⟩
-    · exfalso; exact hx (ite_eq_right hxs)
-  have hφ'_cont : Continuous φ' := by
-    rw [continuous_iff_continuousAt]
-    intro x
-    by_cases hxs : x ∈ e.source
-    · refine ((b'.continuous.comp_continuousOn
-        (e.contMDiffOn_extend (I := I) he).continuousOn).continuousAt
-        (e.open_source.mem_nhds hxs)).congr ?_
-      filter_upwards [e.open_source.mem_nhds hxs] with z hz
-      exact (ite_eq_left hz).symm
-    · have hnot_ts : x ∉ tsupport φ' := fun hts => hxs (hφ'_sub hts)
-      exact continuousAt_const.congr (by
-        filter_upwards [isClosed_tsupport φ' |>.isOpen_compl.mem_nhds hnot_ts] with z hz
-        exact (image_eq_zero_of_notMem_tsupport hz).symm)
-  have hφ'_nonneg : ∀ x, 0 ≤ φ' x := fun x => by
-    by_cases hxs : x ∈ e.source
-    · change 0 ≤ if x ∈ e.source then b' (e.extend I x) else 0; rw [ite_eq_left hxs]; exact b'.nonneg
-    · change 0 ≤ if x ∈ e.source then b' (e.extend I x) else 0; rw [ite_eq_right hxs]
-  have hφ'_le : ∀ x, φ' x ≤ 1 := fun x => by
-    by_cases hxs : x ∈ e.source
-    · change (if x ∈ e.source then b' (e.extend I x) else 0) ≤ 1; rw [ite_eq_left hxs]; exact b'.le_one
-    · change (if x ∈ e.source then b' (e.extend I x) else 0) ≤ 1; rw [ite_eq_right hxs]; norm_num
-  have hpos : 0 < ∫ x, φ' x ∂(metricVolumeMeasure g) := by
-    rw [metricVolumeMeasure_integral_eq_chartIntegral hadm g he hφ'_cont hφ'_sub]
-    have hint : IntegrableOn (fun y => chartVolumeDensity g e y * φ' ((e.extend I).symm y))
-        (e.extend I).target volume := by
-      have hK_int : IntegrableOn (fun y => chartVolumeDensity g e y * φ' ((e.extend I).symm y))
-          K volume :=
-        ((chartVolumeDensity_contDiffOn g he).continuousOn.mul
-          (hφ'_cont.comp_continuousOn (continuousOn_extend_symm e)) |>.mono
-            (hK_sub.trans inter_subset_left)).integrableOn_compact (isCompact_closedBall _ _)
-      refine integrableOn_of_compact_subset (measurableSet_extend_target e)
-        (isCompact_closedBall _ _) (hK_sub.trans inter_subset_left) hK_int fun y hyt hnot => ?_
-      have hsymm_s : (e.extend I).symm y ∈ e.source :=
-        (e.extend_source (I := I)) ▸ (e.extend I).map_target hyt
-      have hrt := (e.extend I).right_inv hyt
-      have hb0 : b' y = 0 := b'.zero_of_le_dist (le_of_lt (not_le.mp fun hd =>
-        hnot (Metric.mem_closedBall.mpr hd)))
-      change chartVolumeDensity g e y *
-        (if (e.extend I).symm y ∈ e.source then b' (e.extend I ((e.extend I).symm y)) else 0) = 0
-      rw [ite_eq_left hsymm_s, hrt, hb0, mul_zero]
-    rw [setIntegral_pos_iff_support_of_nonneg_ae
-      (Filter.Eventually.of_forall fun y => mul_nonneg (chartVolumeDensity_nonneg g e y) (hφ'_nonneg _))
-      hint]
-    refine lt_of_lt_of_le (Metric.measure_ball_pos volume (e.extend I q) (by linarith : 0 < r / 4)) ?_
-    refine measure_mono fun y hy => ⟨?_, ?_⟩
-    · have hy_half : y ∈ Metric.ball (e.extend I q) (r / 2) :=
-        Metric.ball_subset_ball (by linarith : r / 4 ≤ r / 2) hy
-      have hyt : y ∈ (e.extend I).target := (hK_sub (Metric.ball_subset_closedBall hy_half)).1
-      have hsymm_s : (e.extend I).symm y ∈ e.source :=
-        (e.extend_source (I := I)) ▸ (e.extend I).map_target hyt
-      have hrt := (e.extend I).right_inv hyt
-      have hρp : 0 < chartVolumeDensity g e y := chartVolumeDensity_pos g he hyt
-      have hbp : 0 < b' y := b'.pos_of_mem_ball hy_half
-      simp only [Function.mem_support, φ', hsymm_s, ite_true, hrt]
-      exact (mul_pos hρp hbp).ne'
-    · exact (hK_sub (Metric.ball_subset_closedBall
-        (Metric.ball_subset_ball (by linarith : r / 4 ≤ r / 2) hy))).1
-  have hle : ∫ x, φ' x ∂(metricVolumeMeasure g) ≤ (metricVolumeMeasure g univ).toReal := by
-    calc ∫ x, φ' x ∂(metricVolumeMeasure g)
-        ≤ ∫ _, (1 : ℝ) ∂(metricVolumeMeasure g) :=
-          integral_mono (hφ'_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-            (integrable_const 1) hφ'_le
-      _ = (metricVolumeMeasure g univ).toReal := by simp [Measure.real]
-  exact lt_of_lt_of_le hpos hle
 
 omit [MeasurableSpace M] [BorelSpace M] in
 /-- Chart-independence of `chartDivergence g e X p` across overlapping maximal-atlas charts,
@@ -1465,52 +1357,6 @@ theorem boundaryChartLIntegral_eq_of_support_subset (g : PseudoRiemannianMetric 
   rw [hbase, boundaryVolumeDensity_transform g he₁ he₂ hy', ENNReal.ofReal_mul (abs_nonneg _),
     mul_assoc]
 
-omit [MeasurableSpace M] [BorelSpace M] in
-/-- Real-valued boundary change-of-variables invariance for Bochner integrals. -/
-theorem boundaryChartIntegral_eq_of_support_subset (g : PseudoRiemannianMetric I∂ M)
-    {e₁ e₂ : OpenPartialHomeomorph M H∂}
-    (he₁ : e₁ ∈ IsManifold.maximalAtlas I∂ ∞ M)
-    (he₂ : e₂ ∈ IsManifold.maximalAtlas I∂ ∞ M)
-    {f : M → ℝ} (hsupp : ∀ p : M, f p ≠ 0 → p ∈ e₁.source ∩ e₂.source) :
-    ∫ y' in boundaryDom e₁,
-      boundaryVolumeDensity g e₁ y' * f ((e₁.extend I∂).symm (halfSpaceEmbedding m y')) ∂volume =
-    ∫ y' in boundaryDom e₂,
-      boundaryVolumeDensity g e₂ y' * f ((e₂.extend I∂).symm (halfSpaceEmbedding m y')) ∂volume := by
-  have hrestrict : ∀ (ea eb : OpenPartialHomeomorph M H∂)
-      (hsup : ∀ p, f p ≠ 0 → p ∈ ea.source ∩ eb.source),
-      ∫ y' in boundaryDom ea,
-        boundaryVolumeDensity g ea y' * f ((ea.extend I∂).symm (halfSpaceEmbedding m y')) ∂volume =
-      ∫ y' in boundaryOverlap ea eb,
-        boundaryVolumeDensity g ea y' * f ((ea.extend I∂).symm (halfSpaceEmbedding m y')) ∂volume := by
-    intro ea eb hsup
-    symm
-    refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero'
-      (isOpen_boundaryOverlap ea eb).measurableSet
-      (isOpen_boundaryDom ea).measurableSet (fun _ hy' => hy'.1) ?_
-    filter_upwards with y' hy'_diff
-    have hnot_eb : (ea.extend I∂).symm (halfSpaceEmbedding m y') ∉ eb.source := fun hmem =>
-      hy'_diff.2 ⟨hy'_diff.1, (eb.extend_source (I := I∂)).symm ▸ hmem⟩
-    have hf0 : f ((ea.extend I∂).symm (halfSpaceEmbedding m y')) = 0 := by
-      by_contra hne; exact hnot_eb (hsup _ hne).2
-    rw [hf0, mul_zero]
-  rw [hrestrict e₁ e₂ hsupp, hrestrict e₂ e₁ (fun p hp => (hsupp p hp).symm)]
-  have hf' : ∀ y' ∈ boundaryOverlap e₁ e₂,
-      HasFDerivWithinAt (boundaryTransition e₁ e₂)
-        (fderiv ℝ (boundaryTransition e₁ e₂) y') (boundaryOverlap e₁ e₂) y' := fun y' hy' => by
-    have hf := boundaryTransition_hasFDerivAt he₁ he₂ hy'
-    exact (hf.fderiv.symm ▸ hf).hasFDerivWithinAt
-  rw [← boundaryTransition_image he₁ he₂,
-    integral_image_eq_integral_abs_det_fderiv_smul volume
-      (isOpen_boundaryOverlap e₁ e₂).measurableSet hf' (boundaryTransition_injOn he₁ he₂)]
-  refine setIntegral_congr_fun (isOpen_boundaryOverlap e₁ e₂).measurableSet fun y' hy' => ?_
-  have hbase : (e₂.extend I∂).symm (halfSpaceEmbedding m (boundaryTransition e₁ e₂ y')) =
-      (e₁.extend I∂).symm (halfSpaceEmbedding m y') := by
-    rw [boundaryTransition_embed_eq he₁ he₂ hy']
-    change (e₂.extend I∂).symm (e₂.extend I∂ ((e₁.extend I∂).symm (halfSpaceEmbedding m y'))) = _
-    exact (e₂.extend I∂).left_inv hy'.2
-  simp only [smul_eq_mul, hbase]
-  rw [boundaryVolumeDensity_transform g he₁ he₂ hy', mul_assoc]
-
 /-- The local boundary measure obtained by pushing forward `√|det g∂| dS` along
 `y' ↦ (e.extend I∂).symm (0, y')`. -/
 def boundaryChartMeasure (g : PseudoRiemannianMetric I∂ M) (e : OpenPartialHomeomorph M H∂) :
@@ -1606,7 +1452,6 @@ def boundaryMeasureFrom (g : PseudoRiemannianMetric I∂ M) {ι : Type*}
   Measure.sum fun i : s =>
     (boundaryChartMeasure g (e i.1)).withDensity (fun x => ENNReal.ofReal (ρ i.1 x))
 
-/-- Independence of `boundaryMeasureFrom` from the choice of charts and partition of unity. -/
 private lemma boundaryMeasureFrom_apply (g : PseudoRiemannianMetric I∂ M) {ι : Type*}
     (e : ι → OpenPartialHomeomorph M H∂) (ρ : SmoothPartitionOfUnity ι I∂ M univ)
     (s : Finset ι) (he : ∀ i ∈ s, e i ∈ IsManifold.maximalAtlas I∂ ∞ M)
@@ -1652,6 +1497,7 @@ private lemma boundaryMeasureFrom_split (g : PseudoRiemannianMetric I∂ M) {ιA
     hρ_aem.mul (((ENNReal.continuous_ofReal.comp ((ρA i).contMDiff.continuous.mul (ρB j).contMDiff.continuous)).measurable.mul
       (measurable_const.indicator hA)).comp_aemeasurable (hcont_map.aemeasurable hd_meas))
 
+/-- Independence of `boundaryMeasureFrom` from the choice of charts and partition of unity. -/
 theorem boundaryMeasureFrom_eq (g : PseudoRiemannianMetric I∂ M)
     {ι₁ ι₂ : Type*}
     {e₁ : ι₁ → OpenPartialHomeomorph M H∂} {ρ₁ : SmoothPartitionOfUnity ι₁ I∂ M univ} {s₁ : Finset ι₁}
@@ -1697,63 +1543,6 @@ theorem boundaryMeasure_eq_of_partition [CompactSpace M] [T2Space M]
     h.choose_spec.choose_spec.1 h.choose_spec.choose_spec.2
     he hsub hfin
 
-theorem boundaryMeasure_integral_eq_sum_chartIntegral [CompactSpace M] [T2Space M]
-    (g : PseudoRiemannianMetric I∂ M)
-    {ι : Type*} {e : ι → OpenPartialHomeomorph M H∂}
-    {ρ : SmoothPartitionOfUnity ι I∂ M univ} {s : Finset ι}
-    (he : ∀ i ∈ s, e i ∈ IsManifold.maximalAtlas I∂ ∞ M)
-    (hsub : ∀ i, tsupport (ρ i) ⊆ (e i).source)
-    (hfin : ∀ x : M, ∑ i ∈ s, ρ i x = 1)
-    {f : M → ℝ} (hf_cont : Continuous f) :
-    ∫ x, f x ∂(boundaryMeasure g) =
-      ∑ i ∈ s, ∫ y' in boundaryDom (e i),
-        boundaryVolumeDensity g (e i) y' *
-          (ρ i (((e i).extend I∂).symm (halfSpaceEmbedding m y')) *
-            f (((e i).extend I∂).symm (halfSpaceEmbedding m y'))) ∂volume := by
-  rw [boundaryMeasure_eq_of_partition g he hsub hfin]
-  unfold boundaryMeasureFrom
-  have hint_term : ∀ i ∈ s,
-      Integrable f ((boundaryChartMeasure g (e i)).withDensity (fun x => ENNReal.ofReal (ρ i x))) := by
-    intro i hi
-    have hρ_m : Measurable (fun x => ENNReal.ofReal (ρ i x)) :=
-      (ENNReal.continuous_ofReal.comp (ρ i).contMDiff.continuous).measurable
-    rw [integrable_withDensity_iff_integrable_smul₀' hρ_m.aemeasurable
-      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
-    exact (boundaryChartMeasure_integrable_of_hasCompactSupport g (he i hi)
-      ((ρ i).contMDiff.continuous.mul hf_cont) (HasCompactSupport.of_compactSpace _)
-      ((tsupport_mul_subset_left (f := fun x => ρ i x) (g := f)).trans (hsub i))).congr
-      (Filter.Eventually.of_forall fun x => by
-        simp [smul_eq_mul, ENNReal.toReal_ofReal (ρ.nonneg i x)])
-  rw [Measure.sum_fintype, integral_finsetSum_measure (fun i _ => hint_term i.1 i.2),
-    ← Finset.sum_attach s]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hd_meas : MeasurableSet (boundaryDom (e i.1)) := (isOpen_boundaryDom (e i.1)).measurableSet
-  have hcont_map : ContinuousOn (fun y' => ((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))
-      (boundaryDom (e i.1)) :=
-    (continuousOn_extend_symm (e i.1)).comp ((halfSpaceEmbedding m).continuous).continuousOn
-      (fun _ hy' => hy')
-  have hmap_aem : AEMeasurable (fun y' => ((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))
-      ((volume.restrict (boundaryDom (e i.1))).withDensity
-        (fun y' => ENNReal.ofReal (boundaryVolumeDensity g (e i.1) y'))) :=
-    (hcont_map.aemeasurable hd_meas).mono_ac (withDensity_absolutelyContinuous _ _)
-  have hρ_m : Measurable (fun x => ENNReal.ofReal (ρ i.1 x)) :=
-    (ENNReal.continuous_ofReal.comp (ρ i.1).contMDiff.continuous).measurable
-  have hdens_aem : AEMeasurable (fun y' => ENNReal.ofReal (boundaryVolumeDensity g (e i.1) y'))
-      (volume.restrict (boundaryDom (e i.1))) :=
-    (ENNReal.continuous_ofReal.comp_continuousOn
-      (boundaryVolumeDensity_continuousOn g (he i.1 i.2))).aemeasurable hd_meas
-  rw [integral_withDensity_eq_integral_toReal_smul hρ_m
-    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
-  have hfn : (fun x => (ENNReal.ofReal (ρ i.1 x)).toReal • f x) = fun x => ρ i.1 x * f x := by
-    funext x; simp [smul_eq_mul, ENNReal.toReal_ofReal (ρ.nonneg i.1 x)]
-  rw [hfn, boundaryChartMeasure,
-    integral_map (f := fun x => ρ i.1 x * f x) hmap_aem
-      ((ρ i.1).contMDiff.continuous.mul hf_cont).aestronglyMeasurable,
-    integral_withDensity_eq_integral_toReal_smul₀ hdens_aem
-      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
-  refine setIntegral_congr_fun hd_meas fun y' _ => by
-    rw [smul_eq_mul, ENNReal.toReal_ofReal (by unfold boundaryVolumeDensity; exact Real.sqrt_nonneg _)]
-
 /-- `boundaryMeasure g` is supported on the manifold boundary `I∂.boundary M`. -/
 theorem boundaryMeasure_compl_boundary [CompactSpace M] [T2Space M]
     (g : PseudoRiemannianMetric I∂ M) :
@@ -1788,25 +1577,121 @@ theorem boundaryMeasure_compl_boundary [CompactSpace M] [T2Space M]
   rw [lintegral_congr_ae ((ae_restrict_iff' (isOpen_boundaryDom _).measurableSet).mpr
     (Filter.Eventually.of_forall h0)), lintegral_zero]
 
-/-- `boundaryMeasure g` is a finite measure on every compact Hausdorff half-space manifold. -/
-theorem isFiniteMeasure_boundaryMeasure [CompactSpace M] [T2Space M]
-    (g : PseudoRiemannianMetric I∂ M) :
-    IsFiniteMeasure (boundaryMeasure g) := by
-  refine ⟨?_⟩
-  let h := exists_finite_chart_partition (I := I∂) (M := M)
-  let ρ := h.choose
-  let s := h.choose_spec.choose
-  have hsub := h.choose_spec.choose_spec.1
-  change boundaryMeasureFrom g (fun x => chartAt H∂ x) ρ s univ < (⊤ : ℝ≥0∞)
+private lemma measurable_indicator_of_continuousOn_closed {s : Set M} (hs : IsClosed s)
+    {f : M → ℝ} (hf : ContinuousOn f s) :
+    Measurable (s.indicator f) := by
+  classical
+  intro t ht
+  have heq : s.indicator f ⁻¹' t =
+      (Subtype.val : s → M) '' ((f ∘ Subtype.val) ⁻¹' t) ∪ (if (0 : ℝ) ∈ t then sᶜ else ∅) := by
+    ext x
+    by_cases hx : x ∈ s
+    · simp [hx]
+    · by_cases h0 : (0 : ℝ) ∈ t <;> simp [hx, h0]
+  rw [heq]
+  have h1 : MeasurableSet ((Subtype.val : s → M) '' ((f ∘ Subtype.val) ⁻¹' t)) :=
+    (MeasurableEmbedding.subtype_coe hs.measurableSet).measurableSet_image.mpr
+      ((continuousOn_iff_continuous_domRestrict.mp hf).measurable ht)
+  have h2 : MeasurableSet (if (0 : ℝ) ∈ t then sᶜ else ∅) := by
+    split_ifs <;> [exact hs.measurableSet.compl; exact MeasurableSet.empty]
+  exact h1.union h2
+
+/-- Expresses the boundary integral of a function continuous on the boundary as a finite sum
+of chart boundary integrals via a subordinate smooth partition of unity. -/
+theorem boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary
+    [CompactSpace M] [T2Space M]
+    (g : PseudoRiemannianMetric I∂ M)
+    {ι : Type*} {e : ι → OpenPartialHomeomorph M H∂}
+    {ρ : SmoothPartitionOfUnity ι I∂ M univ} {s : Finset ι}
+    (he : ∀ i ∈ s, e i ∈ IsManifold.maximalAtlas I∂ ∞ M)
+    (hsub : ∀ i, tsupport (ρ i) ⊆ (e i).source)
+    (hfin : ∀ x : M, ∑ i ∈ s, ρ i x = 1)
+    {f : M → ℝ} (hf_cont : ContinuousOn f ((𝓡∂ (m + 1)).boundary M)) :
+    ∫ x, f x ∂(boundaryMeasure g) =
+      ∑ i ∈ s, ∫ y' in boundaryDom (e i),
+        boundaryVolumeDensity g (e i) y' *
+          (ρ i (((e i).extend I∂).symm (halfSpaceEmbedding m y')) *
+            f (((e i).extend I∂).symm (halfSpaceEmbedding m y'))) ∂volume := by
+  have hs_closed : IsClosed ((𝓡∂ (m + 1)).boundary M) :=
+    (𝓡∂ (m + 1)).isClosed_boundary (by simp : (∞ : ℕ∞ω) ≠ 0)
+  let f₀ : M → ℝ := ((𝓡∂ (m + 1)).boundary M).indicator f
+  have hf₀_meas : Measurable f₀ := measurable_indicator_of_continuousOn_closed hs_closed hf_cont
+  have hf₀_ae : f =ᵐ[boundaryMeasure g] f₀ := by
+    rw [Filter.EventuallyEq, ae_iff]
+    refine measure_mono_null (fun x hx => ?_) (boundaryMeasure_compl_boundary g)
+    intro hmem; exact hx (Set.indicator_of_mem hmem f).symm
+  rw [integral_congr_ae hf₀_ae, boundaryMeasure_eq_of_partition g he hsub hfin]
   unfold boundaryMeasureFrom
-  rw [Measure.sum_apply_of_countable _ univ, tsum_fintype]
-  refine ENNReal.sum_lt_top.mpr fun i _ => ?_
-  rw [withDensity_apply _ MeasurableSet.univ, setLIntegral_univ]
-  have he : chartAt H∂ i.1 ∈ IsManifold.maximalAtlas I∂ ∞ M := IsManifold.chart_mem_maximalAtlas i.1
-  have hρ_int := boundaryChartMeasure_integrable_of_hasCompactSupport g he
-    (ρ i.1).contMDiff.continuous (HasCompactSupport.of_compactSpace _) (hsub i.1)
-  have hlt := hρ_int.hasFiniteIntegral
-  rwa [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall (ρ.nonneg i.1))] at hlt
+  have hcomp_bd : IsCompact ((𝓡∂ (m + 1)).boundary M) := hs_closed.isCompact
+  have hbound : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ (𝓡∂ (m + 1)).boundary M, ‖f x‖ ≤ C := by
+    rcases ((𝓡∂ (m + 1)).boundary M).eq_empty_or_nonempty with hemp | hne
+    · exact ⟨0, le_rfl, fun x hx => (hemp ▸ hx).elim⟩
+    · obtain ⟨x₀, hx₀, hmax⟩ := hcomp_bd.exists_isMaxOn hne hf_cont.norm
+      exact ⟨‖f x₀‖, norm_nonneg _, fun x hx => hmax hx⟩
+  obtain ⟨C, hC_nn, hC⟩ := hbound
+  have hf₀_bound : ∀ x : M, ‖f₀ x‖ ≤ C := fun x => by
+    by_cases hx : x ∈ (𝓡∂ (m + 1)).boundary M
+    · simpa [f₀, hx] using hC x hx
+    · rw [show f₀ x = 0 from Set.indicator_of_notMem hx f, norm_zero]; exact hC_nn
+  have hint_term : ∀ i ∈ s,
+      Integrable f₀ ((boundaryChartMeasure g (e i)).withDensity
+        (fun x => ENNReal.ofReal (ρ i x))) := by
+    intro i hi
+    have hρ_m : Measurable (fun x => ENNReal.ofReal (ρ i x)) :=
+      (ENNReal.continuous_ofReal.comp (ρ i).contMDiff.continuous).measurable
+    rw [integrable_withDensity_iff_integrable_smul₀' hρ_m.aemeasurable
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    have hdom := boundaryChartMeasure_integrable_of_hasCompactSupport g (he i hi)
+      ((ρ i).contMDiff.continuous.mul continuous_const)
+      (HasCompactSupport.of_compactSpace (fun x => ρ i x * C))
+      ((tsupport_mul_subset_left (f := fun x => ρ i x) (g := fun _ => C)).trans (hsub i))
+    refine hdom.mono' (((ρ i).contMDiff.continuous.measurable.mul hf₀_meas).aestronglyMeasurable.congr
+      (Filter.Eventually.of_forall fun x => by
+        simp [smul_eq_mul, ENNReal.toReal_ofReal (ρ.nonneg i x)]))
+      (Filter.Eventually.of_forall fun x => ?_)
+    have hρ_nn : 0 ≤ ρ i x := ρ.nonneg i x
+    rw [ENNReal.toReal_ofReal hρ_nn, smul_eq_mul, norm_mul, Real.norm_of_nonneg hρ_nn]
+    exact mul_le_mul_of_nonneg_left (hf₀_bound x) hρ_nn
+  rw [Measure.sum_fintype, integral_finsetSum_measure (fun i _ => hint_term i.1 i.2),
+    ← Finset.sum_attach s]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hd_meas : MeasurableSet (boundaryDom (e i.1)) := (isOpen_boundaryDom (e i.1)).measurableSet
+  have hcont_map : ContinuousOn (fun y' => ((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))
+      (boundaryDom (e i.1)) :=
+    (continuousOn_extend_symm (I := I∂) (e i.1)).comp
+      ((halfSpaceEmbedding m).continuous).continuousOn (fun _ hy' => hy')
+  have hmap_aem : AEMeasurable (fun y' => ((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))
+      ((volume.restrict (boundaryDom (e i.1))).withDensity
+        (fun y' => ENNReal.ofReal (boundaryVolumeDensity g (e i.1) y'))) :=
+    (hcont_map.aemeasurable hd_meas).mono_ac (withDensity_absolutelyContinuous _ _)
+  have hρ_m : Measurable (fun x => ENNReal.ofReal (ρ i.1 x)) :=
+    (ENNReal.continuous_ofReal.comp (ρ i.1).contMDiff.continuous).measurable
+  have hdens_aem : AEMeasurable (fun y' => ENNReal.ofReal (boundaryVolumeDensity g (e i.1) y'))
+      (volume.restrict (boundaryDom (e i.1))) :=
+    (ENNReal.continuous_ofReal.comp_continuousOn
+      (boundaryVolumeDensity_continuousOn g (he i.1 i.2))).aemeasurable hd_meas
+  rw [integral_withDensity_eq_integral_toReal_smul hρ_m
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  have hfn : (fun x => (ENNReal.ofReal (ρ i.1 x)).toReal • f₀ x) = fun x => ρ i.1 x * f₀ x := by
+    funext x; simp [smul_eq_mul, ENNReal.toReal_ofReal (ρ.nonneg i.1 x)]
+  rw [hfn, boundaryChartMeasure,
+    integral_map (f := fun x => ρ i.1 x * f₀ x) hmap_aem
+      ((ρ i.1).contMDiff.continuous.measurable.mul hf₀_meas).aestronglyMeasurable,
+    integral_withDensity_eq_integral_toReal_smul₀ hdens_aem
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  refine setIntegral_congr_fun hd_meas fun y' hy' => ?_
+  have hps : ((e i.1).extend I∂).symm (halfSpaceEmbedding m y') ∈ (e i.1).source :=
+    ((e i.1).extend_source (I := I∂)) ▸ ((e i.1).extend I∂).map_target hy'
+  have hbd : I∂.IsBoundaryPoint (((e i.1).extend I∂).symm (halfSpaceEmbedding m y')) := by
+    rw [isBoundaryPoint_iff_extend_zero (he i.1 i.2) hps, ((e i.1).extend I∂).right_inv hy']
+    exact halfSpaceEmbedding_zero m y'
+  rw [smul_eq_mul, ENNReal.toReal_ofReal (by unfold boundaryVolumeDensity; exact Real.sqrt_nonneg _)]
+  have hbd_mem : ((e i.1).extend I∂).symm (halfSpaceEmbedding m y') ∈ (𝓡∂ (m + 1)).boundary M := hbd
+  change boundaryVolumeDensity g (e i.1) y' *
+    (ρ i.1 (((e i.1).extend I∂).symm (halfSpaceEmbedding m y')) *
+      ((𝓡∂ (m + 1)).boundary M).indicator f (((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))) = _
+  rw [Set.indicator_of_mem hbd_mem]
+
 
 theorem boundaryMeasure_eq_zero_of_boundary_empty [CompactSpace M] [T2Space M]
     (g : PseudoRiemannianMetric I∂ M) (hempty : I∂.boundary M = ∅) :

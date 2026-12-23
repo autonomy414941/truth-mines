@@ -65,21 +65,6 @@ lemma extend_target_eventuallyEq_range (e : OpenPartialHomeomorph M H)
     fun h => (mem_extend_target_iff (I := I) e).mpr ⟨h, hz⟩⟩
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
-lemma chartOverlap_eq_image (e₁ e₂ : OpenPartialHomeomorph M H) :
-    chartOverlap I e₁ e₂ = (e₁.extend I) '' (e₁.source ∩ e₂.source) := by
-  ext y
-  constructor
-  · rintro ⟨hy₁, hy₂⟩
-    refine ⟨(e₁.extend I).symm y, ⟨?_, ?_⟩, (e₁.extend I).right_inv hy₁⟩
-    · exact (e₁.extend_source (I := I)) ▸ (e₁.extend I).map_target hy₁
-    · exact (e₂.extend_source (I := I)) ▸ hy₂
-  · rintro ⟨x, ⟨hx₁, hx₂⟩, rfl⟩
-    refine ⟨(e₁.extend I).map_source ((e₁.extend_source (I := I)).symm ▸ hx₁), ?_⟩
-    show (e₁.extend I).symm (e₁.extend I x) ∈ (e₂.extend I).source
-    rw [(e₁.extend I).left_inv ((e₁.extend_source (I := I)).symm ▸ hx₁)]
-    exact (e₂.extend_source (I := I)).symm ▸ hx₂
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma chartOverlap_subset_range (e₁ e₂ : OpenPartialHomeomorph M H) :
     chartOverlap I e₁ e₂ ⊆ range I :=
   fun _ hy => e₁.extend_target_subset_range hy.1
@@ -140,17 +125,6 @@ lemma chartTransition_injOn (e₁ e₂ : OpenPartialHomeomorph M H) :
   have h2 := congrArg (e₁.extend I) h1
   rw [(e₁.extend I).right_inv hy₁.1, (e₁.extend I).right_inv hy₂.1] at h2
   exact h2
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] in
-lemma chartTransition_image (e₁ e₂ : OpenPartialHomeomorph M H) :
-    chartTransition I e₁ e₂ '' chartOverlap I e₁ e₂ = chartOverlap I e₂ e₁ := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩; exact chartTransition_mapsTo e₁ e₂ hy
-  · intro hz
-    refine ⟨chartTransition I e₂ e₁ z, chartTransition_mapsTo e₂ e₁ hz, ?_⟩
-    simp only [chartTransition, Function.comp_apply,
-      (e₁.extend I).left_inv hz.2, (e₂.extend I).right_inv hz.1]
 
 omit [IsManifold I ∞ M] in
 /-- Any transition map between charts in the maximal `C^∞` atlas is `C^∞` on their overlap. -/
@@ -500,7 +474,7 @@ private lemma eventually_mem_chartOverlap {e₁ e₂ : OpenPartialHomeomorph M H
   exact (Eq.mp hy.symm hyr)
 
 omit [IsManifold I ∞ M] in
-private lemma contMDiffWithinAt_extend_symm_range {e : OpenPartialHomeomorph M H}
+lemma contMDiffWithinAt_extend_symm_range {e : OpenPartialHomeomorph M H}
     (he : e ∈ IsManifold.maximalAtlas I ∞ M) {y₀ : Euc} (hy₀ : y₀ ∈ (e.extend I).target) :
     ContMDiffWithinAt 𝓘(ℝ, Euc) I ∞ (e.extend I).symm (range I) y₀ := by
   have h1 : ContMDiffWithinAt 𝓘(ℝ, Euc) I ∞ (e.extend I).symm (e.extend I).target y₀ :=

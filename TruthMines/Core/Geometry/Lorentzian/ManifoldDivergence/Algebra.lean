@@ -85,7 +85,8 @@ theorem hasFDerivWithinAt_det_of_eq_one {E ι : Type*}
   · intro h; exact (h (Finset.mem_univ _)).elim
 
 /-- Jacobi's formula: derivative of `z ↦ (G z).det` within `s` at a point where `G y` is
-invertible. -/
+invertible. This is the Fréchet-derivative counterpart of the abstract derivation identity
+`TruthMines.Core.LinearAlgebra.Determinant.jacobi`. -/
 theorem hasFDerivWithinAt_det {E ι : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ι] [DecidableEq ι]
     {G : E → Matrix ι ι ℝ} {G' : ι → ι → E →L[ℝ] ℝ} {s : Set E} {y : E}
@@ -363,11 +364,6 @@ theorem outwardNormalVec_flux_identity {m : ℕ}
     rw [sq]; exact outwardSign_sq G
   field_simp [hsq_inv.ne']
   rw [hss, one_mul]
-
-/-- Any principal submatrix of a positive-definite real matrix is positive definite. -/
-theorem submatrix_posDef_of_posDef {m : ℕ} {G : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ}
-    (hpos : G.PosDef) : (G.submatrix Fin.succ Fin.succ).PosDef :=
-  hpos.submatrix (Fin.succ_injective m)
 
 /-- For a positive-definite real matrix, `(G⁻¹) 0 0 > 0`, so `outwardSign G = 1`. -/
 theorem outwardSign_eq_one_of_posDef {m : ℕ} {G : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ}

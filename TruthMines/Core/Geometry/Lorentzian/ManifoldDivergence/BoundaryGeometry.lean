@@ -100,12 +100,6 @@ private lemma chartBasis_form_eq_chartGram (g : PseudoRiemannianMetric I∂ M)
     rintro p₁ _ rfl z₁ _ rfl; rfl
   exact hcast _ _ hleft.symm _ _ hrt
 
-private def coord0 (m : ℕ) : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun y => y.ofLp 0
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-
 /-- The open boundary coordinate domain `y' ∈ ℝ^m` where `(0, y')` lies in `(e.extend I∂).target`. -/
 def boundaryDom (e : OpenPartialHomeomorph M H∂) : Set EucB :=
   halfSpaceEmbedding m ⁻¹' (e.extend I∂).target
@@ -261,11 +255,11 @@ theorem transitionJac_zero_succ {e₁ e₂ : OpenPartialHomeomorph M H∂}
     transitionJac I∂ e₁ e₂ y 0 j.succ = 0 := by
   have hΦ0 : chartTransition I∂ e₁ e₂ y 0 = 0 := transition_zero_of_zero he₁ he₂ hy hy0
   have hdiff : HasFDerivWithinAt (fun z => (chartTransition I∂ e₁ e₂ z).ofLp 0)
-      ((coord0 m).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
+      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
       (range I∂) y := by
     have hcd := ((chartTransition_contDiffOn he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ ∞) y hy).congr_set
       (chartOverlap_eventuallyEq_range (I := I∂) e₁ e₂ hy)
-    exact (coord0 m).hasFDerivAt.comp_hasFDerivWithinAt y
+    exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
       (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
   have hmaps : ∀ t : ℝ, y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ range I∂ := fun t => by
     rw [range_modelWithCornersEuclideanHalfSpace]
@@ -276,7 +270,7 @@ theorem transitionJac_zero_succ {e₁ e₂ : OpenPartialHomeomorph M H∂}
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const
       (EuclideanSpace.single j.succ (1 : ℝ))).const_add y
   have hdiff0 : HasFDerivWithinAt (fun z => (chartTransition I∂ e₁ e₂ z).ofLp 0)
-      ((coord0 m).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
+      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
       (range I∂) (y + (0 : ℝ) • EuclideanSpace.single j.succ (1 : ℝ)) := by
     simpa using hdiff
   have hcurve_deriv := hdiff0.comp_hasDerivAt 0 hline (Filter.Eventually.of_forall hmaps)
@@ -307,11 +301,11 @@ theorem transitionJac_zero_zero_pos {e₁ e₂ : OpenPartialHomeomorph M H∂}
   have hΦ0 : chartTransition I∂ e₁ e₂ y 0 = 0 := transition_zero_of_zero he₁ he₂ hy hy0
   have hnonneg : 0 ≤ transitionJac I∂ e₁ e₂ y 0 0 := by
     have hdiff : HasFDerivWithinAt (fun z => (chartTransition I∂ e₁ e₂ z).ofLp 0)
-        ((coord0 m).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
         (range I∂) y := by
       have hcd := ((chartTransition_contDiffOn he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ ∞) y hy).congr_set
         (chartOverlap_eventuallyEq_range (I := I∂) e₁ e₂ hy)
-      exact (coord0 m).hasFDerivAt.comp_hasFDerivWithinAt y
+      exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
         (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
     have hline : HasDerivWithinAt
         (fun t : ℝ => y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))
@@ -325,7 +319,7 @@ theorem transitionJac_zero_zero_pos {e₁ e₂ : OpenPartialHomeomorph M H∂}
       show 0 ≤ (y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) 0
       simpa [EuclideanSpace.single, Pi.single_apply, hy0] using ht
     have hdiff0 : HasFDerivWithinAt (fun z => (chartTransition I∂ e₁ e₂ z).ofLp 0)
-        ((coord0 m).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (chartTransition I∂ e₁ e₂) (range I∂) y))
         (range I∂) (y + (0 : ℝ) • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) := by
       simpa using hdiff
     have hcurve := hdiff0.comp_hasDerivWithinAt 0 hline hmaps
@@ -367,16 +361,6 @@ theorem transitionJac_zero_zero_pos {e₁ e₂ : OpenPartialHomeomorph M H∂}
     rw [h0, zero_mul] at hdet
     exact (transitionJac_isUnit he₁ he₂ hy).ne_zero hdet
   exact lt_of_le_of_ne hnonneg (Ne.symm hne)
-
-omit [IsManifold I∂ ∞ M] in
-/-- Smoothness of the induced boundary transition map on the open overlap. -/
-theorem boundaryTransition_contDiffOn {e₁ e₂ : OpenPartialHomeomorph M H∂}
-    (he₁ : e₁ ∈ IsManifold.maximalAtlas I∂ ∞ M)
-    (he₂ : e₂ ∈ IsManifold.maximalAtlas I∂ ∞ M) :
-    ContDiffOn ℝ ∞ (boundaryTransition e₁ e₂) (boundaryOverlap e₁ e₂) :=
-  (halfSpaceProj m).contDiff.comp_contDiffOn
-    ((chartTransition_contDiffOn he₁ he₂).comp (halfSpaceEmbedding m).contDiff.contDiffOn
-      (fun _ hy => hy))
 
 omit [IsManifold I∂ ∞ M] in
 lemma boundaryTransition_embed_eq {e₁ e₂ : OpenPartialHomeomorph M H∂}
@@ -513,7 +497,7 @@ theorem boundaryVolumeDensity_transform (g : PseudoRiemannianMetric I∂ M)
     simp
   rw [hdet]
 
-/-- Smoothness of `boundaryVolumeDensity` on `boundaryDom e` when `det g∂ ≠ 0`. -/
+/-- Continuity of `boundaryVolumeDensity` on `boundaryDom e`. -/
 theorem boundaryVolumeDensity_continuousOn (g : PseudoRiemannianMetric I∂ M)
     {e : OpenPartialHomeomorph M H∂} (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M) :
     ContinuousOn (boundaryVolumeDensity g e) (boundaryDom e) := by
