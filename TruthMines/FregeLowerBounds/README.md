@@ -1,0 +1,58 @@
+# Frege proof systems: the superpolynomial lower-bound problem and its verified baseline
+
+**Status: work in progress. This package does not resolve the open problem.** It fixes a faithful
+Lean 4 model of the problem and machine-checks the currently best known lower bound, so that any
+future attack has a checked statement and a checked baseline to start from.
+
+## The open problem
+
+A *Frege system* (Cook–Reckhow) is a finite set of sound schematic inference rules over a finite
+complete basis of Boolean connectives that is implicationally complete. Whether Frege systems are
+*polynomially bounded* — whether some fixed polynomial bounds the symbol length of the shortest
+proof of every tautology in terms of the length of the tautology — is open; a positive answer
+would give $\mathrm{NP} = \mathrm{coNP}$.
+
+- S. A. Cook, R. A. Reckhow, *The relative efficiency of propositional proof systems*,
+  J. Symbolic Logic 44 (1979), 36–50.
+- J. Krajíček, *Bounded Arithmetic, Propositional Logic and Complexity Theory*, CUP 1995, §4.4.
+- S. R. Buss, *Some remarks on lengths of propositional proofs*, Arch. Math. Logic 34 (1995),
+  377–394.
+
+The best unconditional bounds for unrestricted-depth Frege systems are $\Omega(n)$ proof lines and
+$\Omega(n^2)$ symbols. No superlinear line bound and no superquadratic symbol bound is known.
+
+## Contents
+
+- [Defs.lean](Defs.lean): bases, formulas, substitution, Frege rules, sequence-like derivations,
+  proof size, `FregeSystem`, `FregeSystem.PolynomiallyBounded`, and the statement of the open
+  problem `SuperpolynomialFregeLowerBound` (a `Prop`, not a theorem).
+- [ActiveSubformula.lean](ActiveSubformula.lean): soundness; replacing an inactive formula by a
+  variable maps proofs to proofs (`Derivation.map_repl`); the active-subformula bound
+  `FregeSystem.essential_bound` for every Frege system over every basis.
+- [MethodLimit.lean](MethodLimit.lean): essential formulas are subformulas, hence the quantities
+  bounded by `essential_bound` never exceed $|\tau|$ and $|\tau|^2$ (`essential_sum_le_sq`): the
+  method stops at the quadratic barrier.
+- [Quadratic.lean](Quadratic.lean): `FregeSystem.quadratic_lower_bound` — for any basis with a
+  negation connective, the towers $\neg^{2n} T$ need $\ge (2n+1)/c_F$ lines and $\ge 2n^2/c_F$
+  symbols, with $c_F$ the total symbol size of the rules of $F$.
+- [Simulation.lean](Simulation.lean): Frege systems over the same basis simulate each other with
+  at most quadratic blow-up in size (`FregeSystem.simulation`); polynomial boundedness is
+  independent of the system over a fixed basis (`FregeSystem.polynomiallyBounded_iff`).
+- [Hilbert.lean](Hilbert.lean), [HilbertSystem.lean](HilbertSystem.lean): the Hilbert calculus over
+  $\{\to, \neg\}$ with Kalmár's completeness proof; it is a Frege system (`hilbert`), its basis is
+  finite and complete (`inBasis_finite`, `inBasis_complete`), and
+  `hilbert_quadratic_lower_bound` gives $2n^2 \le 32 \cdot \mathrm{size}(\pi)$ for proofs of
+  $\neg^{2n}(p_0 \to p_0)$.
+- [Main.lean](Main.lean): over $\{\to, \neg\}$ the open problem for all Frege systems is
+  equivalent to `¬ hilbert.PolynomiallyBounded`
+  (`forall_not_polynomiallyBounded_iff_hilbert`).
+
+## Modelling conventions
+
+- Size counts occurrences of connectives and variables. Writing variable indices in binary
+  changes sizes by at most a logarithmic factor after renaming variables, so polynomial
+  boundedness is unaffected.
+- A proof is a list of formulas (most recent first), each obtained from earlier lines by a
+  substitution instance of a rule; `F.Proves π τ` asks that `τ` occurs in `π`.
+- Independence of the basis (Reckhow's theorem) is not formalized; `SuperpolynomialFregeLowerBound`
+  therefore quantifies over all finite complete bases and all Frege systems over them.
