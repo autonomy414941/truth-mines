@@ -6,7 +6,14 @@ public import TruthMines.Core.Analysis.FluidKinetic.WeightedDuality
 /-!
 # The resolvent of a directional derivative
 
-`(δ + a · ∇)⁻¹` on `L²`.
+If `a · ∇ u = w` on a finite-dimensional real inner product space, then `u = (δ + a · ∇)⁻¹ (δ u + w)`
+for every `δ > 0`. On the Fourier side the resolvent is multiplication by `(δ + 2πi ξ · a)⁻¹`.
+
+* `resolventSymbol`: this symbol, with `norm_resolventSymbol_sq` for its size and
+  `hasTemperateGrowth_resolventSymbol`, which makes it a multiplier of Schwartz functions;
+* `integral_mul_fourier_eq_resolvent`: the identity, tested against Fourier transforms of Schwartz
+  functions;
+* `enorm_integral_mul_fourier_le`: the resulting estimate by Cauchy–Schwarz and Plancherel.
 -/
 
 @[expose] public section

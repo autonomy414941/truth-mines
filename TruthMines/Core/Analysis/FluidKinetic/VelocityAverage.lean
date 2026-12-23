@@ -5,6 +5,15 @@ public import TruthMines.Core.Analysis.FluidKinetic.VelocityNondegeneracy
 
 /-!
 # Velocity averages of weak solutions of the transport equation
+
+* `velocityAverage`: the average `∫ f(x, v) ψ(v) dμ(v)`;
+* `eLpNorm_velocityAverage_le`: averages with a weight in `L²(μ)` map `L²(X × V)` to `L²(X)`;
+* `enorm_integral_velocityAverage_mul_fourier_le`: if `a(v) · ∇ₓ f = g`, then the average tested
+  against the Fourier transform of a Schwartz function `φ` is at most `‖δ f + g‖` times the norm of `φ`
+  in `L²` with the weight `∫ |ψ(v)|² |δ + 2πi ξ · a(v)|⁻² dμ(v)`.
+
+The last estimate applies the resolvent identity at almost every velocity and Cauchy–Schwarz in `v`. It
+does not use a partial Fourier transform of functions on `X × V`.
 -/
 
 @[expose] public section

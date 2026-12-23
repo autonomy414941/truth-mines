@@ -7,6 +7,14 @@ public import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
 # Duality in weighted `L²`
+
+A function `r ∈ L²(X)` whose pairing with Schwartz functions `φ` is bounded by `H ‖w φ‖`, for a bounded
+weight `w` with `w(ξ)² ≤ K |ξ|^{-α}`, satisfies `∫ |ξ|^α |r|² ≤ H² K`
+(`lintegral_rpow_mul_le_of_dual`). In the averaging lemma `r` is the Fourier transform of a velocity
+average, and the weight comes from the resolvent of the transport operator.
+
+The preliminaries are forms of the Cauchy–Schwarz inequality for `eLpNorm` and `lintegral` used in the
+other modules.
 -/
 
 @[expose] public section

@@ -8,6 +8,23 @@ public import TruthMines.Core.Analysis.FluidKinetic.TransportResolvent
 
 /-!
 # Nondegenerate velocity fields
+
+The averaging lemma needs that the weight `ψ` puts little mass on the velocities for which `a(v)` is
+almost orthogonal to a given direction: `∫_{|e · a(v)| ≤ ε} |ψ|² dμ ≤ C ε^α` for all unit vectors `e`
+and all `ε > 0` (`IsNondegenerate`).
+
+* `lintegral_resolventSymbol_le`: for `α < 2` this gives the bound
+  `∫ |ψ(v)|² |δ + 2πi ξ · a(v)|⁻² dμ ≤ C c(α) δ^{α-2} (2π|ξ|)^{-α}`, by dyadic layers of
+  `|ξ · a(v)|`;
+* `volume_slab_le`: the volume of a slab in a ball is at most linear in its width;
+* `isNondegenerate_id` and `exists_isNondegenerate_spacetimeVelocity`: for the stationary operator
+  `v · ∇ₓ` and the time-dependent operator `∂ₜ + v · ∇ₓ`, every bounded weight that vanishes outside a
+  ball satisfies the condition with `α = 1`.
+
+## References
+
+* F. Golse, P.-L. Lions, B. Perthame, R. Sentis, *Regularity of the moments of the solution of a
+  transport equation*, J. Funct. Anal. 76 (1988), 110–125.
 -/
 
 @[expose] public section

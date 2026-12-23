@@ -10,9 +10,25 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-!
-# Weak solutions of the free transport equation
+# Weak solutions of the transport equation `a(v) · ∇ₓ f = g`
 
-`a(v) · ∇ₓ f = g` on `X × V`.
+Let `X` be a finite-dimensional real inner product space (position, or time and position), `V` a
+finite-dimensional real normed space of velocities with a locally finite measure `μ`, and
+`a : V → X` a continuous velocity field. The equation `a(v) · ∇ₓ f = g` on `X × V` is understood in
+the sense of distributions.
+
+* `IsWeakTransport`: the weak formulation, tested against smooth compactly supported functions of
+  `(x, v)`;
+* `isWeakTransport_of_contDiff`: continuously differentiable functions are weak solutions, with their
+  classical derivative on the right-hand side;
+* `IsWeakTransport.ae_slice`: for `f, g ∈ L²(X × V)` the equation holds on `X` at almost every
+  velocity, tested against every Schwartz function. The exceptional null set does not depend on the
+  test function, because the test functions are separable for the norm of `H¹(X)`.
+
+## References
+
+* F. Golse, P.-L. Lions, B. Perthame, R. Sentis, *Regularity of the moments of the solution of a
+  transport equation*, J. Funct. Anal. 76 (1988), 110–125.
 -/
 
 @[expose] public section

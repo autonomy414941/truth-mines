@@ -5,6 +5,27 @@ public import TruthMines.Core.Analysis.FluidKinetic.VelocityAverage
 
 /-!
 # The velocity averaging lemma
+
+Let `f, g ∈ L²(X × V)` with `a(v) · ∇ₓ f = g` in the sense of distributions, and let the weight
+`ψ ∈ L²(μ)` satisfy the nondegeneracy condition `∫_{|e · a(v)| ≤ ε} |ψ|² dμ ≤ C ε^α` for all unit
+vectors `e` and all `ε > 0`, with `0 < α < 2`. Then the average `ρ(x) = ∫ f(x, v) ψ(v) dμ(v)` lies in
+the Sobolev space `H^{α/2}(X)`, although `f` itself need not have any regularity in `x`.
+
+* `lintegral_rpow_mul_fourier_velocityAverage_le`: the homogeneous estimate
+  `∫ |ξ|^α |ρ̂|² ≤ C' ‖f‖^{2-α} ‖g‖^α` with an explicit constant `C'`;
+* `memSobolev_velocityAverage`: `ρ ∈ H^{α/2}(X)`, in the sense of Mathlib's
+  `TemperedDistribution.MemSobolev`.
+
+The proof writes `f = (δ + a(v) · ∇ₓ)⁻¹ (δ f + g)` with one parameter `δ > 0` for all frequencies and
+optimizes over `δ` at the end.
+
+## References
+
+* F. Golse, B. Perthame, R. Sentis, *Un résultat de compacité pour les équations de transport et
+  application au calcul de la limite de la valeur propre principale d'un opérateur de transport*,
+  C. R. Acad. Sci. Paris 301 (1985), 341–344.
+* F. Golse, P.-L. Lions, B. Perthame, R. Sentis, *Regularity of the moments of the solution of a
+  transport equation*, J. Funct. Anal. 76 (1988), 110–125.
 -/
 
 @[expose] public section
@@ -53,7 +74,7 @@ variable {X V : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteD
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
   {μ : Measure V} [IsLocallyFiniteMeasure μ] {a : V → X} {f g : X × V → ℂ} {ψ : V → ℂ}
 
-/-- The estimate for one resolvent parameter `δ`. -/
+/-- The homogeneous estimate with the resolvent parameter `δ`, before optimization. -/
 theorem lintegral_rpow_mul_fourier_velocityAverage_le_resolvent (ha : Continuous a)
     (hf : MemLp f 2 (volume.prod μ)) (hg : MemLp g 2 (volume.prod μ)) (h : IsWeakTransport μ a f g)
     (hψ : MemLp ψ 2 μ) {α : ℝ} {C : ℝ≥0} (hC : IsNondegenerate μ a ψ α C) (hα0 : 0 < α)
@@ -117,7 +138,9 @@ theorem lintegral_rpow_mul_fourier_velocityAverage_le_resolvent (ha : Continuous
     rw [e1, ← e2]
     exact enorm_integral_velocityAverage_mul_fourier_le ha hf hg h hψ hδ φ
 
-/-- **The velocity averaging lemma, homogeneous form.** -/
+/-- **The velocity averaging lemma, homogeneous form.** If `a(v) · ∇ₓ f = g` with `f, g ∈ L²` and `ψ` is
+nondegenerate with exponent `0 < α < 2`, then the average `ρ = ∫ f ψ dμ` satisfies
+`∫ |ξ|^α |ρ̂(ξ)|² dξ ≤ 4 C c(α) (2π)^{-α} ‖f‖^{2-α} ‖g‖^α` with `c(α) = averagingConst α`. -/
 theorem lintegral_rpow_mul_fourier_velocityAverage_le (ha : Continuous a)
     (hf : MemLp f 2 (volume.prod μ)) (hg : MemLp g 2 (volume.prod μ)) (h : IsWeakTransport μ a f g)
     (hψ : MemLp ψ 2 μ) {α : ℝ} {C : ℝ≥0} (hC : IsNondegenerate μ a ψ α C) (hα0 : 0 < α)
@@ -156,7 +179,9 @@ theorem lintegral_rpow_mul_fourier_velocityAverage_le (ha : Continuous a)
   refine ENNReal.ofReal_le_ofReal (le_of_forall_resolvent hα0 hα2 hF0 hG0 fun δ h0 => ?_)
   exact ENNReal.toReal_le_of_le_ofReal (by positivity) (hδ δ h0)
 
-/-- **The velocity averaging lemma** (Golse–Lions–Perthame–Sentis). -/
+/-- **The velocity averaging lemma** (Golse–Lions–Perthame–Sentis). If `a(v) · ∇ₓ f = g` in the sense of
+distributions with `f, g ∈ L²(X × V)`, and `ψ ∈ L²(μ)` is nondegenerate with exponent `0 < α < 2`,
+then the average `∫ f(x, v) ψ(v) dμ(v)` lies in `H^{α/2}(X)`. -/
 theorem memSobolev_velocityAverage (ha : Continuous a)
     (hf : MemLp f 2 (volume.prod μ)) (hg : MemLp g 2 (volume.prod μ)) (h : IsWeakTransport μ a f g)
     (hψ : MemLp ψ 2 μ) {α : ℝ} {C : ℝ≥0} (hC : IsNondegenerate μ a ψ α C) (hα0 : 0 < α)
