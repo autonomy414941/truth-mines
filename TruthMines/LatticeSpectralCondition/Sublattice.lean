@@ -22,7 +22,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 def erase (i : Fin 3) (a : Fin 3 → ℤ) : Fin 3 → ℤ := Function.update a i 0
 
 /-- Coordinates of an insertion on the diagonal sublattice. -/
-def tilt (i : Fin 3) (n : ℕ) (a : Fin 3 → ℤ) : ℤ × (Fin 3 → ℤ) :=
+def tilt {d : ℕ} (i : Fin d) (n : ℕ) (a : Fin d → ℤ) : ℤ × (Fin d → ℤ) :=
   (n + a i, Function.update a i ((n : ℤ) - a i))
 
 theorem kernel_mask (i : Fin 3) (n : ℕ) (a : Fin 3 → ℤ) :

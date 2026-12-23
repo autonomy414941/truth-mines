@@ -19,12 +19,13 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 open scoped ComplexOrder
 
 /-- The site and translated Hankel matrices of a single lattice covariance. -/
-def reflectionMatrix (f : ℕ → (Fin 3 → ℤ) → ℂ) (ε : ℕ) : Matrix Index Index ℂ :=
+def reflectionMatrix {d : ℕ} (f : ℕ → (Fin d → ℤ) → ℂ) (ε : ℕ) :
+    Matrix (ℕ × (Fin d → ℤ)) (ℕ × (Fin d → ℤ)) ℂ :=
   Matrix.of fun x y => f (x.1 + y.1 + ε) (y.2 - x.2)
 
 /-- Standard two-point reflection positivity, with the boundedness along
 the time ray that holds by Cauchy–Schwarz in a stationary field. -/
-structure Reflected (f : ℕ → (Fin 3 → ℤ) → ℂ) : Prop where
+structure Reflected {d : ℕ} (f : ℕ → (Fin d → ℤ) → ℂ) : Prop where
   site : (reflectionMatrix f 0).PosSemidef
   shifted : (reflectionMatrix f 1).PosSemidef
   bounded : ∃ B : ℝ, ∀ n, ‖f n 0‖ ≤ B
