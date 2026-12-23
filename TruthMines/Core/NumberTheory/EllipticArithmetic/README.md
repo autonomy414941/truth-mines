@@ -137,6 +137,37 @@ and evaluates the actual local term of a global elliptic point after any
 admissible minimalizing change. Such a change exists by Mathlib's
 `WeierstrassCurve.exists_isMinimal` over the completion's DVR.
 
+[Heights/LocalNeronHeightCertified.lean](Heights/LocalNeronHeightCertified.lean)
+gives the two-sided Tate–Silverman enclosure for the degree-normalized
+canonical height at any nonidentity point over a number field. The height
+is half the canonical x-height of [Müller–Stoll, §3](https://arxiv.org/pdf/1509.08748#page=4).
+The finite terms are exact on minimal equations, and the existing
+homogeneous Tate series is truncated separately at each real or complex
+place. At finite places only nonintegral coefficients or x-coordinates
+or a nonunit discriminant can force terms into the support cover.
+In particular primes dividing only the numerator of the x-coordinate
+need no local model when the other good-integrality conditions hold.
+A caller may supply any finite cover of this support and its minimalizing
+changes; the result does not depend on the choices of minimal model.
+
+For a place with absolute value $v$, let
+$M=1+v(b_2)+v(b_4)+v(b_6)+v(b_8)$ and
+$B=\max(1,192M^3/v(\Delta))$.
+[Heights/LocalTateModelBounds.lean](Heights/LocalTateModelBounds.lean)
+bounds the genuine duplication ratio by the existing homogeneous
+certificate. These bounds depend on the Weierstrass equation, even though
+the enclosed height does not. The signed tail after $N$ terms lies between
+$-4^{-N}\log(3B)/6$ and $4^{-N}\log(20M)/6$.
+The theorem sums these bounds with the existing place weights.
+`numberFieldBsdHeightMatrix_certified_coordinate_enclosure` combines
+three such enclosures to bound each actual BSD height-matrix entry divided
+by $[K:\mathbf Q]$, including when an input or sum is the identity.
+Multiplying by $[K:\mathbf Q]$ recovers the relative convention used in
+the regulator. The estimates do not require optimal extrema
+(compare [Cremona–Prickett–Siksek, Proposition 7](https://johncremona.github.io/papers/CPS.pdf#page=14)).
+The enclosure is an exact-real statement, not an executable
+implementation or a bit-complexity bound.
+
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
 adjoined as the point at infinity.
