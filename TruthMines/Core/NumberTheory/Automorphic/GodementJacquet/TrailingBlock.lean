@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RowDecomposition
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
 
 import Mathlib.LinearAlgebra.Matrix.Reindex
 
@@ -59,14 +60,16 @@ theorem trailingBlock_det {R : Type*} [CommRing R] {n : ℕ}
     _ = _ := congrArg (A.det * ·)
       (Matrix.det_fin_one ((fun _ _ => a) : Matrix (Fin 1) (Fin 1) R))
 
-private theorem trailingBlock_mul_lift {R : Type*} [Semiring R] {n : ℕ}
+/-- Right multiplication by a block with final diagonal entry one. -/
+theorem trailingBlock_mul_lift {R : Type*} [Semiring R] {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) R) (b : Fin n → R) (a : R) :
     trailingBlock A b a * trailingBlock B 0 1 = trailingBlock (A * B) b a := by
   ext i j
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.mul_apply, Fin.sum_univ_castSucc]
 
-private def trailingLiftHom (R : Type*) [Semiring R] (n : ℕ) :
+/-- Adjoin the final identity coordinate to a square matrix. -/
+def trailingLiftHom (R : Type*) [Semiring R] (n : ℕ) :
     Matrix (Fin n) (Fin n) R →* Matrix (Fin (n + 1)) (Fin (n + 1)) R where
   toFun A := trailingBlock A 0 1
   map_one' := by
@@ -132,7 +135,83 @@ theorem normalizedCharacter_trailingBorel (α : Fin (n + 1) → ℂˣ)
           residueCardSqrt v ^ ∑ i : Fin n, (v.ord a - v.ord (upperBorelDiagonal n A i))) := by
   simp only [normalizedUnramifiedCharacter, MonoidHom.mul_apply, borelHalfModulus_eq_zpow,
     unramifiedBorelCharacter, MonoidHom.coe_mk, OneHom.coe_mk, positiveRootOrderSum_castSucc,
-    Fin.prod_univ_castSucc, trailingBorelDiagonal_castSucc, trailingBorelDiagonal_last, zpow_add]
+    Fin.prod_univ_castSucc, trailingBorelDiagonal_castSucc, trailingBorelDiagonal_last, _root_.zpow_add]
   exact mul_mul_mul_comm _ _ _ _
+
+/-- The resulting rank inclusion on actual invertible matrices. -/
+def trailingLiftGL (k : Gv n) : Gv (n + 1) :=
+  Units.map (trailingLiftHom Fv n) k
+
+/-- The lower-rank hyperspecial subgroup acts on the first coordinates of
+the actual ambient matrix, fixing the last coordinate. -/
+def trailingIntegralLift (k : finitePlaceIntegralSubgroup n v) :
+    finitePlaceIntegralSubgroup (n + 1) v := by
+  refine ⟨trailingLiftGL v k.val, ?_⟩
+  obtain ⟨j, hj⟩ := k.property
+  let f := (Place.fin v).subring.subtype
+  refine ⟨Units.map (trailingLiftHom (Place.fin v).subring n) j, ?_⟩
+  rw [← hj]
+  apply Units.ext
+  change (trailingBlock j.val 0 1).map f = trailingBlock (j.val.map f) 0 1
+  ext i j
+  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
+    simp
+
+private theorem trailingBlockGL_mul_lift (A k : Gv n) (b : Fin n → Fv) (a : Fvˣ) :
+    trailingBlockGL v A b a * trailingLiftGL v k = trailingBlockGL v (A * k) b a := by
+  apply Units.ext
+  exact trailingBlock_mul_lift A.val k.val b a
+
+private theorem upperBorel_det_eq_prod (B : Bv n) :
+    Matrix.GeneralLinearGroup.det B.val = ∏ i, upperBorelDiagonal n B i := by
+  apply Units.ext
+  change B.val.val.det = (Units.coeHom Fv) (∏ i, upperBorelDiagonal n B i)
+  rw [map_prod]
+  exact Matrix.det_of_isUpperTriangular (M := B.val.val) B.property.1
+
+/-- This is a pointwise block recursion for the true induced vector, with
+no summability or factorization assumption. Its lower-rank determinant is
+that of the genuine upper-left general-linear block. -/
+theorem normalizedSphericalVector_trailingBlock (α : Fin (n + 1) → ℂˣ)
+    (A : Gv n) (b : Fin n → Fv) (a : Fvˣ) :
+    (normalizedSphericalVector v α).valueAt v α (trailingBlockGL v A b a) =
+      (normalizedSphericalVector v (fun i => α i.castSucc)).valueAt v (fun i => α i.castSucc) A *
+        ((α (Fin.last n) : ℂ) ^ v.ord a *
+          (residueCardSqrt v : ℂ) ^ ((n : ℤ) * v.ord a - v.ord A.det)) := by
+  obtain ⟨B, hB, k, hk, hA⟩ := finitePlace_iwasawa n v A
+  let B' : Bv n := ⟨B, hB⟩
+  let k' : finitePlaceIntegralSubgroup n v := ⟨k, hk⟩
+  have hL : trailingBlockGL v A b a = (trailingBorel v B' b a).val *
+      (trailingIntegralLift v k').val := by
+    change trailingBlockGL v A b a = trailingBlockGL v B b a * trailingLiftGL v k
+    rw [trailingBlockGL_mul_lift, ← hA]
+  have hR : (normalizedSphericalVector v (fun i => α i.castSucc)).valueAt v
+      (fun i => α i.castSucc) A =
+      (normalizedUnramifiedCharacter v (fun i => α i.castSucc) B' : ℂ) := by
+    rw [hA]
+    exact normalizedSphericalVector_apply v _ B' k'
+  have hord (x y : Fvˣ) : v.ord (x * y) = v.ord x + v.ord y := map_mul v.ordHom x y
+  have hProd (s : Finset (Fin n)) :
+      v.ord (∏ i ∈ s, upperBorelDiagonal n B' i) =
+        ∑ i ∈ s, v.ord (upperBorelDiagonal n B' i) := by
+    classical
+    induction s using Finset.induction_on with
+    | empty =>
+      simpa only [Finset.prod_empty, Finset.sum_empty] using
+        (show v.ord (1 : Fvˣ) = 0 from map_one v.ordHom)
+    | insert i S hi ih => simp [hi, hord, ih]
+  have hVal : v.ord A.det = ∑ i, v.ord (upperBorelDiagonal n B' i) := by
+    calc
+      _ = v.ord (Matrix.GeneralLinearGroup.det B) := by
+        rw [hA, map_mul, hord, determinant_order_eq_zero_of_integral v k hk, add_zero]
+      _ = _ := by
+        change v.ord (Matrix.GeneralLinearGroup.det B'.val) = _
+        rw [upperBorel_det_eq_prod v B', hProd]
+  have hsum : (∑ i : Fin n, (v.ord a - v.ord (upperBorelDiagonal n B' i))) =
+      (n : ℤ) * v.ord a - v.ord A.det := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      hVal]
+  rw [hL, normalizedSphericalVector_apply, hR, normalizedCharacter_trailingBorel, hsum]
+  simp only [Units.val_mul, Units.val_zpow_eq_zpow_val]
 
 end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet

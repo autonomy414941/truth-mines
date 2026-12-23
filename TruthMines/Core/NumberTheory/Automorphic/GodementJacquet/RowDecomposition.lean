@@ -11,8 +11,8 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 A single matrix row can be moved onto the last basis line by an actual
 hyperspecial element. The argument uses the adopted Iwasawa decomposition.
-The companion diagonal formula uses the same arithmetic valuations and
-Borel half-modulus as the normalized induction.
+Splitting off that last line also splits the positive-root order sum in
+the existing Borel half-modulus.
 -/
 
 @[expose] public noncomputable section
@@ -31,29 +31,6 @@ theorem positiveRootOrderSum_castSucc {n : ℕ} (ℓ : Fin (n + 1) → ℤ) :
   simp only [positiveRootOrderSum, positiveRootPairs, Finset.sum_filter, Fintype.sum_prod_type]
   have hnot (i : Fin (n + 1)) : ¬ Fin.last n < i := not_lt_of_ge (Fin.le_last i)
   simp [Fin.sum_univ_castSucc, Finset.sum_add_distrib, hnot]
-
-/-- At the true diagonal with entries `π^(e i)`, the normalized
-spherical vector retains the common Satake/valuation conventions. -/
-theorem normalizedSphericalVector_diag_powers {K : Type*} [Field K] [NumberField K]
-    {n : ℕ} (v : FinPlace K) (α : Fin n → ℂˣ) (e : Fin n → ℤ) :
-    (normalizedSphericalVector v α).valueAt v α
-      (diagonalInBorel (fun i => v.uniformizer ^ e i)).val =
-      (∏ i : Fin n, (α i : ℂ) ^ e i) *
-        (residueCardSqrt v : ℂ) ^ positiveRootOrderSum e := by
-  let a := diagonalInBorel (fun i => v.uniformizer ^ e i)
-  have h := normalizedSphericalVector_apply v α a (1 : finitePlaceIntegralSubgroup n v)
-  change (normalizedSphericalVector v α).valueAt v α (a.val * 1) = _ at h
-  rw [mul_one] at h
-  change (normalizedSphericalVector v α).valueAt v α a.val = _
-  rw [h]
-  simp only [normalizedUnramifiedCharacter, MonoidHom.mul_apply, Units.val_mul,
-    unramifiedBorelCharacter, MonoidHom.coe_mk, OneHom.coe_mk, borelHalfModulus_eq_zpow,
-    a, upperBorelDiagonal_diagonalInBorel, FinPlace.ord_zpow, FinPlace.ord_uniformizer,
-    mul_one, Units.val_zpow_eq_zpow_val]
-  congr 1
-  change (Units.coeHom ℂ) (∏ i, α i ^ e i) = _
-  rw [map_prod]
-  simp only [Units.coeHom_apply, Units.val_zpow_eq_zpow_val]
 
 end TruthMines.Core.NumberTheory.Automorphic
 
