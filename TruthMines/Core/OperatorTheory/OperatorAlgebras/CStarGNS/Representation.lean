@@ -21,9 +21,11 @@ three classical consequences of the GNS construction for a unital C*-algebra `A`
    (`gns_closure_strong_eq_bicommutant`, `gns_closure_weak_eq_bicommutant`), directly invoking
    `TruthMines.Core.OperatorTheory.OperatorAlgebras.closure_strong_eq_bicommutant` and
    `closure_weak_eq_bicommutant`.
-3. **Pure states and irreducibility**: a state `φ ∈ stateSet A` is a pure state (an extreme point
-   of `stateSet A`) if and only if the commutant of its GNS representation consists solely of
-   scalar multiples of the identity (`isPureState_iff_commutant_eq_scalars`).
+3. **Pure states and scalar commutant**: a state `φ ∈ stateSet A` is a pure state (an extreme
+   point of `stateSet A`) if and only if the commutant of its GNS representation consists solely
+   of scalar multiples of the identity (`isPureState_iff_commutant_eq_scalars`). The standard
+   equivalence between scalar commutant and having no nontrivial closed invariant subspace is not
+   formalized here.
 
 ## References
 
@@ -233,8 +235,9 @@ of `stateSet A` (over `ℝ`). -/
 def IsPureState (φ : A →L[ℂ] ℂ) : Prop :=
   φ ∈ (stateSet A).extremePoints ℝ
 
-/-- A unital `*`-representation `π : A →⋆ₐ[ℂ] (H →L[ℂ] H)` has **scalar commutant** (is
-Schur-irreducible) if every operator commuting with `π(A)` is a scalar multiple of `1`. -/
+/-- A unital `*`-representation `π : A →⋆ₐ[ℂ] (H →L[ℂ] H)` has **scalar commutant** if every
+operator commuting with `π(A)` is a scalar multiple of `1`. (The standard equivalence with having
+no nontrivial closed invariant subspace is not formalized here.) -/
 def HasScalarCommutant {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) : Prop :=
   ∀ T ∈ centralizer (π.range : Set (H →L[ℂ] H)), ∃ c : ℂ, T = c • (1 : H →L[ℂ] H)

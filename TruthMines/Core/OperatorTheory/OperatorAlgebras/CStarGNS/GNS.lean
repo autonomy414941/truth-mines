@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.EuclideanDilation.Unitary
 
 /-!
 # The Gelfand–Naimark–Segal (GNS) representation theorem
@@ -23,8 +24,9 @@ C*-algebra `A` with a positive linear functional `f : A →ₚ[ℂ] ℂ`:
   continuity of `f.gnsStarAlgHom`.
 - Cyclicity of `gnsCyclicVector f` (`IsCyclicRep`) and the packaged GNS representation theorem
   `exists_gns_representation`.
-- Uniqueness up to unitary equivalence of cyclic GNS representations (`gnsIntertwiningEquiv`,
-  `gnsIntertwining_unique`, and `gns_unitary_equiv_of_cyclic`).
+- Uniqueness up to unique unitary equivalence of cyclic GNS representations
+  (`gns_unitary_equiv_of_cyclic`), reusing
+  `OsterwalderSchrader.EuclideanDilation.Total.unitary` and `Total.ext`.
 
 ## References
 
@@ -40,7 +42,7 @@ C*-algebra `A` with a positive linear functional `f : A →ₚ[ℂ] ℂ`:
 noncomputable section
 
 open Complex ContinuousLinearMap UniformSpace Completion
-open scoped ComplexOrder InnerProductSpace
+open scoped ComplexOrder InnerProductSpace CStarAlgebra
 
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras
 
@@ -195,20 +197,8 @@ theorem norm_gnsStarAlgHom_le (f : A →ₚ[ℂ] ℂ) (a : A) :
     ‖f.gnsStarAlgHom a‖ ≤ ‖a‖ :=
   norm_gnsNonUnitalStarAlgHom_le f a
 
-/-- The unital GNS representation bundled as a continuous linear map. -/
-def gnsStarAlgHomCLM (f : A →ₚ[ℂ] ℂ) : A →L[ℂ] (f.GNS →L[ℂ] f.GNS) :=
-  LinearMap.mkContinuous
-    { toFun := f.gnsStarAlgHom
-      map_add' := map_add f.gnsStarAlgHom
-      map_smul' := map_smul f.gnsStarAlgHom }
-    1 fun a => by simpa using norm_gnsStarAlgHom_le f a
-
-@[simp]
-theorem gnsStarAlgHomCLM_apply (f : A →ₚ[ℂ] ℂ) (a : A) :
-    gnsStarAlgHomCLM f a = f.gnsStarAlgHom a := rfl
-
 theorem gnsStarAlgHom_continuous (f : A →ₚ[ℂ] ℂ) : Continuous f.gnsStarAlgHom :=
-  (gnsStarAlgHomCLM f).continuous
+  map_continuous f.gnsStarAlgHom
 
 /-- A vector `ξ : H` is **cyclic** for a unital `*`-representation `π : A →⋆ₐ[ℂ] (H →L[ℂ] H)`
 if the orbit `{π a ξ | a : A}` is dense in `H`. -/
@@ -240,128 +230,12 @@ theorem exists_gns_representation (f : A →ₚ[ℂ] ℂ) :
   ⟨f.gnsStarAlgHom, gnsCyclicVector f, isCyclicRep_gns f,
     inner_gnsStarAlgHom_cyclicVector f, norm_gnsStarAlgHom_le f, norm_gnsCyclicVector_sq f⟩
 
-def gnsIntertwiningPre (f : A →ₚ[ℂ] ℂ)
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H)
-    (hvec : ∀ a : A, ⟪ξ, π a ξ⟫_ℂ = f a) : f.PreGNS →ₗᵢ[ℂ] H where
-  toFun x := π (f.ofPreGNS x) ξ
-  map_add' x y := by simp [map_add]
-  map_smul' c x := by simp [map_smul]
-  norm_map' x := by
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← Complex.ofReal_inj,
-      Complex.ofReal_pow, Complex.ofReal_pow]
-    have hlhs : ((‖π (f.ofPreGNS x) ξ‖ : ℂ) ^ 2) =
-        ⟪π (f.ofPreGNS x) ξ, π (f.ofPreGNS x) ξ⟫_ℂ := by
-      rw [inner_self_eq_norm_sq_to_K]; rfl
-    have hrhs : ((‖x‖ : ℂ) ^ 2) = f (star (f.ofPreGNS x) * f.ofPreGNS x) := by
-      simpa [Complex.ofReal_pow] using PositiveLinearMap.preGNS_norm_sq f x
-    change ((‖π (f.ofPreGNS x) ξ‖ : ℂ) ^ 2) = ↑‖x‖ ^ 2
-    rw [hlhs, hrhs, ← hvec]
-    rw [map_mul, show ∀ S T : H →L[ℂ] H, (S * T) ξ = S (T ξ) from fun _ _ => rfl,
-      map_star, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
-
-def gnsIntertwiningIso (f : A →ₚ[ℂ] ℂ)
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H)
-    (hvec : ∀ a : A, ⟪ξ, π a ξ⟫_ℂ = f a) : f.GNS →ₗᵢ[ℂ] H where
-  toLinearMap := (gnsIntertwiningPre f π ξ hvec).toContinuousLinearMap.fromCompletion.toLinearMap
-  norm_map' z := by
-    induction z using Completion.induction_on with
-    | hp =>
-      exact isClosed_eq
-        (gnsIntertwiningPre f π ξ hvec).toContinuousLinearMap.fromCompletion.continuous.norm
-        continuous_norm
-    | ih x =>
-      change ‖(gnsIntertwiningPre f π ξ hvec).toContinuousLinearMap.fromCompletion (x : f.GNS)‖ =
-        ‖(x : f.GNS)‖
-      rw [ContinuousLinearMap.fromCompletion_apply_coe, Completion.norm_coe]
-      exact (gnsIntertwiningPre f π ξ hvec).norm_map x
-
-/-- Construct the unitary intertwining operator `U : f.GNS ≃ₗᵢ[ℂ] H` from the canonical GNS
-representation to any cyclic `*`-representation `(H, π, ξ)` implementing `f`. -/
-def gnsIntertwiningEquiv (f : A →ₚ[ℂ] ℂ)
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H)
-    (hcyc : IsCyclicRep π ξ) (hvec : ∀ a : A, ⟪ξ, π a ξ⟫_ℂ = f a) :
-    f.GNS ≃ₗᵢ[ℂ] H :=
-  LinearIsometryEquiv.ofSurjective (gnsIntertwiningIso f π ξ hvec) <| by
-    let U_iso := gnsIntertwiningIso f π ξ hvec
-    have hcl : IsClosed (Set.range U_iso) := U_iso.isometry.isClosedEmbedding.isClosed_range
-    have hsub : Set.range (fun a : A => π a ξ) ⊆ Set.range U_iso := by
-      rintro _ ⟨a, rfl⟩
-      refine ⟨((f.toPreGNS a : f.PreGNS) : f.GNS), ?_⟩
-      change (gnsIntertwiningPre f π ξ hvec).toContinuousLinearMap.fromCompletion
-        ((f.toPreGNS a : f.PreGNS) : f.GNS) = π a ξ
-      rw [ContinuousLinearMap.fromCompletion_apply_coe]
-      rfl
-    intro y
-    exact hcl.closure_subset_iff.mpr hsub (hcyc y)
-
-@[simp]
-theorem gnsIntertwiningEquiv_apply_coe (f : A →ₚ[ℂ] ℂ)
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H)
-    (hcyc : IsCyclicRep π ξ) (hvec : ∀ a : A, ⟪ξ, π a ξ⟫_ℂ = f a) (x : A) :
-    gnsIntertwiningEquiv f π ξ hcyc hvec ((f.toPreGNS x : f.PreGNS) : f.GNS) = π x ξ := by
-  change (gnsIntertwiningPre f π ξ hvec).toContinuousLinearMap.fromCompletion
-      ((f.toPreGNS x : f.PreGNS) : f.GNS) = π x ξ
-  rw [ContinuousLinearMap.fromCompletion_apply_coe]
-  rfl
-
-@[simp]
-theorem gnsIntertwiningEquiv_cyclicVector (f : A →ₚ[ℂ] ℂ)
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H)
-    (hcyc : IsCyclicRep π ξ) (hvec : ∀ a : A, ⟪ξ, π a ξ⟫_ℂ = f a) :
-    gnsIntertwiningEquiv f π ξ hcyc hvec (gnsCyclicVector f) = ξ := by
-  simp [gnsCyclicVector]
-
-/-- The unitary operator `gnsIntertwiningEquiv` intertwines `f.gnsStarAlgHom` and `π`. -/
-theorem gnsIntertwiningEquiv_intertwines (f : A →ₚ[ℂ] ℂ)
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (ξ : H)
-    (hcyc : IsCyclicRep π ξ) (hvec : ∀ a : A, ⟪ξ, π a ξ⟫_ℂ = f a) (a : A) (z : f.GNS) :
-    gnsIntertwiningEquiv f π ξ hcyc hvec (f.gnsStarAlgHom a z) =
-      π a (gnsIntertwiningEquiv f π ξ hcyc hvec z) := by
-  let U := gnsIntertwiningEquiv f π ξ hcyc hvec
-  induction z using Completion.induction_on with
-  | hp =>
-    exact isClosed_eq (U.continuous.comp (f.gnsStarAlgHom a).continuous)
-      ((π a).continuous.comp U.continuous)
-  | ih x =>
-    have hx := gnsIntertwiningEquiv_apply_coe f π ξ hcyc hvec (f.ofPreGNS x)
-    have hax := gnsIntertwiningEquiv_apply_coe f π ξ hcyc hvec (a * f.ofPreGNS x)
-    have hfx : f.gnsStarAlgHom a (x : f.GNS) = ((f.toPreGNS (a * f.ofPreGNS x) : f.PreGNS) : f.GNS) := by
-      simp [PositiveLinearMap.gnsStarAlgHom_apply,
-        PositiveLinearMap.gnsNonUnitalStarAlgHom_apply_coe,
-        PositiveLinearMap.leftMulMapPreGNS_apply]
-    change U (f.gnsStarAlgHom a (x : f.GNS)) = π a (U (x : f.GNS))
-    rw [hfx, hax, show (x : f.GNS) = ((f.toPreGNS (f.ofPreGNS x) : f.PreGNS) : f.GNS) by simp, hx,
-      map_mul]; rfl
-
-omit [PartialOrder A] [StarOrderedRing A] in
-/-- Uniqueness of the intertwining operator between cyclic GNS representations. -/
-theorem gnsIntertwining_unique {H₁ H₂ : Type*}
-    [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
-    [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [CompleteSpace H₂]
-    (π₁ : A →⋆ₐ[ℂ] (H₁ →L[ℂ] H₁)) (ξ₁ : H₁) (hcyc₁ : IsCyclicRep π₁ ξ₁)
-    (π₂ : A →⋆ₐ[ℂ] (H₂ →L[ℂ] H₂)) (ξ₂ : H₂)
-    {U V : H₁ ≃ₗᵢ[ℂ] H₂}
-    (hUξ : U ξ₁ = ξ₂) (hUint : ∀ a x, U (π₁ a x) = π₂ a (U x))
-    (hVξ : V ξ₁ = ξ₂) (hVint : ∀ a x, V (π₁ a x) = π₂ a (V x)) :
-    U = V := by
-  ext z
-  have hcl : IsClosed {w : H₁ | U w = V w} := isClosed_eq U.continuous V.continuous
-  have hsub : Set.range (fun a : A => π₁ a ξ₁) ⊆ {w : H₁ | U w = V w} := by
-    rintro _ ⟨a, rfl⟩
-    change U (π₁ a ξ₁) = V (π₁ a ξ₁)
-    rw [hUint, hVint, hUξ, hVξ]
-  exact hcl.closure_subset_iff.mpr hsub (hcyc₁ z)
-
+omit [StarOrderedRing A] in
 /-- **Unitary equivalence of cyclic GNS representations**: any two cyclic unital
 `*`-representations `(H₁, π₁, ξ₁)` and `(H₂, π₂, ξ₂)` implementing the same positive linear
 functional `f : A →ₚ[ℂ] ℂ` are uniquely unitarily equivalent via an intertwiner taking `ξ₁` to
-`ξ₂`. -/
+`ξ₂`. Proved directly from `OsterwalderSchrader.EuclideanDilation.Total.unitary` and
+`Total.ext`. -/
 theorem gns_unitary_equiv_of_cyclic (f : A →ₚ[ℂ] ℂ)
     {H₁ H₂ : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
@@ -372,26 +246,39 @@ theorem gns_unitary_equiv_of_cyclic (f : A →ₚ[ℂ] ℂ)
     (hcyc₂ : IsCyclicRep π₂ ξ₂) (hvec₂ : ∀ a : A, ⟪ξ₂, π₂ a ξ₂⟫_ℂ = f a) :
     ∃! U : H₁ ≃ₗᵢ[ℂ] H₂,
       U ξ₁ = ξ₂ ∧ ∀ (a : A) (x : H₁), U (π₁ a x) = π₂ a (U x) := by
-  let U₁ := gnsIntertwiningEquiv f π₁ ξ₁ hcyc₁ hvec₁
-  let U₂ := gnsIntertwiningEquiv f π₂ ξ₂ hcyc₂ hvec₂
-  let U : H₁ ≃ₗᵢ[ℂ] H₂ := U₁.symm.trans U₂
-  have hUξ : U ξ₁ = ξ₂ := by
-    simp only [U, LinearIsometryEquiv.trans_apply]
-    have h1 : U₁.symm ξ₁ = gnsCyclicVector f := by
-      rw [← gnsIntertwiningEquiv_cyclicVector f π₁ ξ₁ hcyc₁ hvec₁,
-        LinearIsometryEquiv.symm_apply_apply]
-    rw [h1, gnsIntertwiningEquiv_cyclicVector]
+  have hv : OsterwalderSchrader.EuclideanDilation.Total (fun a : A => π₁ a ξ₁) :=
+    Submodule.dense_iff_topologicalClosure_eq_top.mp (hcyc₁.mono Submodule.subset_span)
+  have hw : OsterwalderSchrader.EuclideanDilation.Total (fun a : A => π₂ a ξ₂) :=
+    Submodule.dense_iff_topologicalClosure_eq_top.mp (hcyc₂.mono Submodule.subset_span)
+  have hgram : ∀ a b : A, ⟪π₂ a ξ₂, π₂ b ξ₂⟫_ℂ = ⟪π₁ a ξ₁, π₁ b ξ₁⟫_ℂ := by
+    intro a b
+    have h2 : ⟪π₂ a ξ₂, π₂ b ξ₂⟫_ℂ = f (star a * b) := by
+      rw [← hvec₂, map_mul,
+        show (π₂ (star a) * π₂ b) ξ₂ = π₂ (star a) (π₂ b ξ₂) from rfl,
+        map_star, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+    have h1 : ⟪π₁ a ξ₁, π₁ b ξ₁⟫_ℂ = f (star a * b) := by
+      rw [← hvec₁, map_mul,
+        show (π₁ (star a) * π₁ b) ξ₁ = π₁ (star a) (π₁ b ξ₁) from rfl,
+        map_star, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+    rw [h2, h1]
+  obtain ⟨U, hU⟩ := hv.unitary hw hgram
+  have hUξ : U ξ₁ = ξ₂ := by simpa [map_one] using hU 1
   have hUint : ∀ (a : A) (x : H₁), U (π₁ a x) = π₂ a (U x) := by
     intro a x
-    simp only [U, LinearIsometryEquiv.trans_apply]
-    have h1 : U₁.symm (π₁ a x) = f.gnsStarAlgHom a (U₁.symm x) := by
-      apply U₁.injective
-      rw [LinearIsometryEquiv.apply_symm_apply, gnsIntertwiningEquiv_intertwines,
-        LinearIsometryEquiv.apply_symm_apply]
-    rw [h1, gnsIntertwiningEquiv_intertwines]
+    have he := hv.dense.equalizer (U.continuous.comp (π₁ a).continuous)
+      ((π₂ a).continuous.comp U.continuous) (by
+        funext p
+        simp only [Function.comp_apply, Finsupp.linearCombination_apply, Finsupp.sum,
+          map_sum, map_smul]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        congr 1
+        have hm₁ : π₁ a (π₁ b ξ₁) = π₁ (a * b) ξ₁ := by rw [map_mul]; rfl
+        have hm₂ : π₂ a (π₂ b ξ₂) = π₂ (a * b) ξ₂ := by rw [map_mul]; rfl
+        rw [hm₁, hU (a * b), hU b, hm₂])
+    exact congrFun he x
   refine ⟨U, ⟨hUξ, hUint⟩, ?_⟩
   rintro V ⟨hVξ, hVint⟩
-  exact gnsIntertwining_unique π₁ ξ₁ hcyc₁ π₂ ξ₂ hVξ hVint hUξ hUint
+  exact hv.ext V U fun a => by rw [hVint, hUint, hVξ, hUξ]
 
 end UnitalGNS
 

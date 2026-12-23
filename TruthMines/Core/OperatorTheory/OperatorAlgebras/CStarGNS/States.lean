@@ -50,19 +50,10 @@ section PositiveFunctional
 
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
-/-- View a positive linear functional `f : A →ₚ[ℂ] ℂ` as a positive continuous linear functional
-using Mathlib's automatic continuity instance. -/
-def toPositiveCLM (f : A →ₚ[ℂ] ℂ) : A →P[ℂ] ℂ :=
-  { toLinearMap := f.toLinearMap
-    cont := map_continuous f
-    monotone' := f.monotone' }
-
-/-- View a positive linear functional `f : A →ₚ[ℂ] ℂ` as a continuous linear functional. -/
+/-- View a positive linear functional `f : A →ₚ[ℂ] ℂ` as a continuous linear functional using
+Mathlib's `PositiveContinuousLinearMap.ofClass` and automatic continuity instance. -/
 def toCLM (f : A →ₚ[ℂ] ℂ) : A →L[ℂ] ℂ :=
-  (toPositiveCLM f : A →L[ℂ] ℂ)
-
-@[simp]
-theorem toPositiveCLM_apply (f : A →ₚ[ℂ] ℂ) (a : A) : toPositiveCLM f a = f a := rfl
+  ((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)
 
 @[simp]
 theorem toCLM_apply (f : A →ₚ[ℂ] ℂ) (a : A) : toCLM f a = f a := rfl
@@ -82,7 +73,7 @@ theorem map_star_mul_self_eq_re (f : A →ₚ[ℂ] ℂ) (a : A) :
 
 /-- Operator norm of a positive linear functional equals `f 1` (as a complex number). -/
 theorem ofReal_opNorm_toCLM_eq_map_one (f : A →ₚ[ℂ] ℂ) : (‖toCLM f‖ : ℂ) = f 1 :=
-  PositiveContinuousLinearMap.ofReal_opNorm_eq_map_one (toPositiveCLM f)
+  PositiveContinuousLinearMap.ofReal_opNorm_eq_map_one (PositiveContinuousLinearMap.ofClass f)
 
 /-- Operator norm formula for a positive linear functional: `‖toCLM f‖ = (f 1).re`. -/
 theorem opNorm_toCLM_eq_map_one_re (f : A →ₚ[ℂ] ℂ) : ‖toCLM f‖ = (f 1).re := by

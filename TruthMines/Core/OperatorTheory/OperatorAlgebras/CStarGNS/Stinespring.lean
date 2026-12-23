@@ -1,18 +1,20 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.Completion
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.CompletePositivity
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.GNS
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.EuclideanDilation.Unitary
 
 /-!
 # The Stinespring dilation theorem and Kadison–Schwarz inequality
 
 Given a unital C*-algebra `A`, a complex Hilbert space `H`, and a completely positive map
-`Φ : A →CP (H →L[ℂ] H)`, this module constructs the Stinespring Hilbert space `StinespringSpace Φ`
-by completing the algebraic tensor product `A ⊗[ℂ] H` with respect to the positive semi-definite
-sesquilinear form `⟪a ⊗ₜ v, b ⊗ₜ w⟫_ℂ = ⟪v, Φ (star a * b) w⟫_ℂ`, and proves:
+`Φ : A →CP (H →L[ℂ] H)`, this module constructs the Stinespring Hilbert space `StinespringSpace Φ` via
+`OsterwalderSchrader.FormDomain.PhysicalHilbert` applied to the positive semi-definite inner
+product core `stinespringCore Φ` on the algebraic tensor product `A ⊗[ℂ] H`
+(`⟪a ⊗ₜ v, b ⊗ₜ w⟫_ℂ = ⟪v, Φ (star a * b) w⟫_ℂ`), and proves:
 
 - The unital contractive `*`-representation
   `stinespringRep Φ : A →⋆ₐ[ℂ] (StinespringSpace Φ →L[ℂ] StinespringSpace Φ)` and bounded linear
@@ -27,7 +29,8 @@ sesquilinear form `⟪a ⊗ₜ v, b ⊗ₜ w⟫_ℂ = ⟪v, Φ (star a * b) w⟫
 - Converse (`cpMapOfDilation`) and complete characterization
   `isCompletelyPositive_iff_exists_stinespring_dilation`.
 - Uniqueness up to unique unitary equivalence of minimal Stinespring dilations
-  (`stinespringIntertwiningEquiv`, `stinespring_unitary_equiv_of_minimal`).
+  (`stinespring_unitary_equiv_of_minimal`), reusing
+  `OsterwalderSchrader.EuclideanDilation.Total.unitary` and `Total.ext`.
 - The Kadison–Schwarz inequality in both general form
   `(Φ a).adjoint * Φ a ≤ ‖Φ 1‖ • Φ (star a * a)` (`kadison_schwarz_general`) and unital form
   `(Φ a).adjoint * Φ a ≤ Φ (star a * a)` (`kadison_schwarz`, plus vector-norm forms).
@@ -47,7 +50,7 @@ sesquilinear form `⟪a ⊗ₜ v, b ⊗ₜ w⟫_ℂ = ⟪v, Φ (star a * b) w⟫
 
 noncomputable section
 
-open Complex ContinuousLinearMap UniformSpace Completion
+open Complex ContinuousLinearMap UniformSpace Completion TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped BigOperators ComplexOrder InnerProductSpace TensorProduct CStarAlgebra
 
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras
@@ -74,32 +77,7 @@ section StinespringConstruction
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The pre-Hilbert space underlying the Stinespring dilation of `Φ : A →CP (H →L[ℂ] H)`, a type
-synonym of the algebraic tensor product `A ⊗[ℂ] H`. -/
-@[nolint unusedArguments]
-def PreStinespring (_Φ : A →CP (H →L[ℂ] H)) := A ⊗[ℂ] H
 
-instance (Φ : A →CP (H →L[ℂ] H)) : AddCommGroup (PreStinespring Φ) :=
-  inferInstanceAs (AddCommGroup (A ⊗[ℂ] H))
-
-instance (Φ : A →CP (H →L[ℂ] H)) : Module ℂ (PreStinespring Φ) :=
-  inferInstanceAs (Module ℂ (A ⊗[ℂ] H))
-
-/-- Linear equivalence from `A ⊗[ℂ] H` to `PreStinespring Φ`. -/
-def toPreStinespring (Φ : A →CP (H →L[ℂ] H)) : (A ⊗[ℂ] H) ≃ₗ[ℂ] PreStinespring Φ :=
-  LinearEquiv.refl ℂ _
-
-/-- Linear equivalence from `PreStinespring Φ` to `A ⊗[ℂ] H`. -/
-def ofPreStinespring (Φ : A →CP (H →L[ℂ] H)) : PreStinespring Φ ≃ₗ[ℂ] (A ⊗[ℂ] H) :=
-  (toPreStinespring Φ).symm
-
-@[simp]
-theorem toPreStinespring_ofPreStinespring (Φ : A →CP (H →L[ℂ] H)) (x : PreStinespring Φ) :
-    toPreStinespring Φ (ofPreStinespring Φ x) = x := rfl
-
-@[simp]
-theorem ofPreStinespring_toPreStinespring (Φ : A →CP (H →L[ℂ] H)) (x : A ⊗[ℂ] H) :
-    ofPreStinespring Φ (toPreStinespring Φ x) = x := rfl
 
 /-- Right-hand linear functional `b ⊗ₜ w ↦ ⟪v, Φ (star a * b) w⟫_ℂ` on `A ⊗[ℂ] H`. -/
 def stinespringInnerRight (Φ : A →CP (H →L[ℂ] H)) (a : A) (v : H) : (A ⊗[ℂ] H) →ₗ[ℂ] ℂ :=
@@ -185,62 +163,42 @@ theorem stinespringInnerBilin_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (v w
   change starRingEnd ℂ (starRingEnd ℂ (stinespringInnerRight Φ a v (b ⊗ₜ[ℂ] w))) = _
   simp
 
-/-- The positive semi-definite inner product core on `PreStinespring Φ`. -/
+/-- The positive semi-definite inner product core on `A ⊗[ℂ] H`. -/
 @[instance_reducible]
-def preStinespringCore (Φ : A →CP (H →L[ℂ] H)) :
-    PreInnerProductSpace.Core ℂ (PreStinespring Φ) where
-  inner x y := stinespringInnerBilin Φ (ofPreStinespring Φ x) (ofPreStinespring Φ y)
-  conj_inner_symm x y := by
-    have h : ∀ u₁ u₂ : A ⊗[ℂ] H,
-        starRingEnd ℂ (stinespringInnerBilin Φ u₂ u₁) = stinespringInnerBilin Φ u₁ u₂ := by
-      intro u₁
-      induction u₁ using TensorProduct.inductionOn with
-      | tmul a v =>
-        intro u₂
-        induction u₂ using TensorProduct.inductionOn with
-        | tmul b w =>
-          rw [stinespringInnerBilin_tmul, stinespringInnerBilin_tmul, inner_conj_symm,
-            ← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
-            ← map_star Φ, star_mul, star_star]
-        | add u₂ u₂' h1 h2 => simp [map_add, h1, h2]
-      | add u₁ u₁' h1 h2 =>
-        intro u₂; simp [map_add, h1, h2]
-    exact h (ofPreStinespring Φ x) (ofPreStinespring Φ y)
-  re_inner_nonneg x := by
-    obtain ⟨k, a, v, hu⟩ := exists_fin_sum_tmul (ofPreStinespring Φ x)
-    have hsum : stinespringInnerBilin Φ (ofPreStinespring Φ x) (ofPreStinespring Φ x) =
+def stinespringCore (Φ : A →CP (H →L[ℂ] H)) : PreInnerProductSpace.Core ℂ (A ⊗[ℂ] H) where
+  inner u₁ u₂ := stinespringInnerBilin Φ u₁ u₂
+  conj_inner_symm u₁ u₂ := by
+    induction u₁ using TensorProduct.inductionOn with
+    | tmul a v =>
+      induction u₂ using TensorProduct.inductionOn with
+      | tmul b w =>
+        rw [stinespringInnerBilin_tmul, stinespringInnerBilin_tmul, inner_conj_symm,
+          ← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
+          ← map_star Φ, star_mul, star_star]
+      | add u₂ u₂' h1 h2 => simp [map_add, h1, h2]
+    | add u₁ u₁' h1 h2 =>
+      simp [map_add, h1, h2]
+  re_inner_nonneg u := by
+    obtain ⟨k, a, v, hu⟩ := exists_fin_sum_tmul u
+    have hsum : stinespringInnerBilin Φ u u =
         ∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * a j) (v j)⟫_ℂ := by
       rw [hu]
       simp [map_sum]
       exact Finset.sum_comm
     rw [hsum]
     exact cpMap_sum_inner_re_nonneg Φ k a v
-  add_left x y z := by
-    change stinespringInnerBilin Φ (ofPreStinespring Φ x + ofPreStinespring Φ y) _ = _
+  add_left u₁ u₂ u₃ := by
     simp [map_add]
-  smul_left x y c := by
-    change stinespringInnerBilin Φ (c • ofPreStinespring Φ x) _ = _
+  smul_left u₁ u₂ c := by
     simp [map_smulₛₗ]
 
-noncomputable instance (Φ : A →CP (H →L[ℂ] H)) : SeminormedAddCommGroup (PreStinespring Φ) :=
-  InnerProductSpace.Core.toSeminormedAddCommGroup (c := preStinespringCore Φ)
+/-- The pre-Hilbert space underlying the Stinespring dilation of `Φ : A →CP (H →L[ℂ] H)`, reusing
+`OsterwalderSchrader.FormDomain`. -/
+abbrev PreStinespring (Φ : A →CP (H →L[ℂ] H)) := FormDomain (stinespringCore Φ)
 
-noncomputable instance (Φ : A →CP (H →L[ℂ] H)) : InnerProductSpace ℂ (PreStinespring Φ) :=
-  InnerProductSpace.ofCore (preStinespringCore Φ)
-
-theorem preStinespring_inner_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (v w : H) :
-    ⟪toPreStinespring Φ (a ⊗ₜ[ℂ] v), toPreStinespring Φ (b ⊗ₜ[ℂ] w)⟫_ℂ =
-      ⟪v, Φ (star a * b) w⟫_ℂ :=
-  stinespringInnerBilin_tmul Φ a b v w
-
-theorem preStinespring_norm_sq (Φ : A →CP (H →L[ℂ] H)) (x : PreStinespring Φ) :
-    ‖x‖ ^ 2 = (⟪x, x⟫_ℂ).re := by
-  have h := congr_arg Complex.re (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x)
-  norm_cast at h
-  exact h.symm
-
-/-- The Hilbert space of the minimal Stinespring dilation of `Φ : A →CP (H →L[ℂ] H)`. -/
-abbrev StinespringSpace (Φ : A →CP (H →L[ℂ] H)) := UniformSpace.Completion (PreStinespring Φ)
+/-- The Hilbert space of the minimal Stinespring dilation of `Φ : A →CP (H →L[ℂ] H)`, reusing
+`OsterwalderSchrader.FormDomain.PhysicalHilbert`. -/
+abbrev StinespringSpace (Φ : A →CP (H →L[ℂ] H)) := FormDomain.PhysicalHilbert (stinespringCore Φ)
 
 /-- Helper: for any `d ≥ 0` in `A`, the kernel `(a_i, v_i) ↦ ⟪v_i, Φ (star a_i * d * a_j) v_j⟫`
 is positive semi-definite. -/
@@ -274,30 +232,24 @@ private theorem cpMap_sandwich_re_nonneg (Φ : A →CP (H →L[ℂ] H))
 /-- Left multiplication by `a : A` on the first tensor factor of `PreStinespring Φ`. -/
 def leftMulPreStinespring (Φ : A →CP (H →L[ℂ] H)) (a : A) :
     PreStinespring Φ →L[ℂ] PreStinespring Φ :=
-  ((toPreStinespring Φ).toLinearMap.comp
-    ((TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id).comp
-      (ofPreStinespring Φ).toLinearMap)).mkContinuous ‖a‖ fun x => by
-    obtain ⟨k, b, v, hu⟩ := exists_fin_sum_tmul (ofPreStinespring Φ x)
-    rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow,
-      preStinespring_norm_sq, preStinespring_norm_sq]
-    have hx_inner : (⟪x, x⟫_ℂ).re =
+  let L : A ⊗[ℂ] H →ₗ[ℂ] A ⊗[ℂ] H := TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id
+  let L' : PreStinespring Φ →ₗ[ℂ] PreStinespring Φ := L
+  L'.mkContinuous ‖a‖ fun x => by
+    let u : A ⊗[ℂ] H := x
+    obtain ⟨k, b, v, hu⟩ := exists_fin_sum_tmul u
+    rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow]
+    have hx_inner : ‖x‖ ^ 2 =
         (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (b i) * b j) (v j)⟫_ℂ).re := by
-      change (stinespringInnerBilin Φ (ofPreStinespring Φ x) (ofPreStinespring Φ x)).re = _
+      rw [norm_sq_eq_re_inner (𝕜 := ℂ) x]
+      change (stinespringInnerBilin Φ u u).re = _
       rw [hu]; simp [map_sum]; exact Finset.sum_comm
-    have hax_eq : ofPreStinespring Φ (((toPreStinespring Φ).toLinearMap.comp
-        ((TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id).comp
-          (ofPreStinespring Φ).toLinearMap)) x) = ∑ i : Fin k, (a * b i) ⊗ₜ[ℂ] v i := by
-      change TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id (ofPreStinespring Φ x) = _
+    have hax_eq : L u = ∑ i : Fin k, (a * b i) ⊗ₜ[ℂ] v i := by
       rw [hu, map_sum]
       refine Finset.sum_congr rfl fun i _ => rfl
-    have hax_inner : (⟪((toPreStinespring Φ).toLinearMap.comp
-        ((TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id).comp
-          (ofPreStinespring Φ).toLinearMap)) x,
-        ((toPreStinespring Φ).toLinearMap.comp
-        ((TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id).comp
-          (ofPreStinespring Φ).toLinearMap)) x⟫_ℂ).re =
+    have hax_inner : ‖L' x‖ ^ 2 =
         (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a * b i) * (a * b j)) (v j)⟫_ℂ).re := by
-      change (stinespringInnerBilin Φ _ _).re = _
+      rw [norm_sq_eq_re_inner (𝕜 := ℂ) (L' x)]
+      change (stinespringInnerBilin Φ (L u) (L u)).re = _
       rw [hax_eq]; simp [map_sum]; exact Finset.sum_comm
     rw [hx_inner, hax_inner]
     set d : A := ((‖a‖ ^ 2 : ℝ) : ℂ) • (1 : A) - star a * a
@@ -322,11 +274,6 @@ def leftMulPreStinespring (Φ : A →CP (H →L[ℂ] H)) (a : A) :
         zero_mul, sub_zero]
     linarith [cpMap_sandwich_re_nonneg Φ hd b v]
 
-@[simp]
-theorem leftMulPreStinespring_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (v : H) :
-    leftMulPreStinespring Φ a (toPreStinespring Φ (b ⊗ₜ[ℂ] v)) =
-      toPreStinespring Φ ((a * b) ⊗ₜ[ℂ] v) := rfl
-
 /-- The unital `*`-representation `π : A →⋆ₐ[ℂ] (StinespringSpace Φ →L[ℂ] StinespringSpace Φ)`
 of the Stinespring dilation. -/
 def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
@@ -339,13 +286,12 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
     | ih x =>
       rw [ContinuousLinearMap.completion_apply_coe, one_apply_eq_self]
       have hpre : ∀ u : A ⊗[ℂ] H,
-          leftMulPreStinespring Φ 1 (toPreStinespring Φ u) = toPreStinespring Φ u := by
+          TensorProduct.map (LinearMap.mulLeft ℂ (1 : A)) LinearMap.id u = u := by
         intro u
         induction u using TensorProduct.inductionOn with
         | tmul b v => simp
-        | add u₁ u₂ h1 h2 =>
-          rw [map_add, map_add, h1, h2]
-      exact congr_arg ((↑) : PreStinespring Φ → StinespringSpace Φ) (hpre (ofPreStinespring Φ x))
+        | add u₁ u₂ h1 h2 => rw [map_add, h1, h2]
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
   map_mul' a₁ a₂ := by
     ext x
     induction x using Completion.induction_on with
@@ -356,28 +302,27 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
           ((leftMulPreStinespring Φ a₂).completion (x : StinespringSpace Φ))
       simp only [ContinuousLinearMap.completion_apply_coe]
       have hpre : ∀ u : A ⊗[ℂ] H,
-          leftMulPreStinespring Φ (a₁ * a₂) (toPreStinespring Φ u) =
-            leftMulPreStinespring Φ a₁ (leftMulPreStinespring Φ a₂ (toPreStinespring Φ u)) := by
+          TensorProduct.map (LinearMap.mulLeft ℂ (a₁ * a₂)) LinearMap.id u =
+            TensorProduct.map (LinearMap.mulLeft ℂ a₁) LinearMap.id
+              (TensorProduct.map (LinearMap.mulLeft ℂ a₂) LinearMap.id u) := by
         intro u
         induction u using TensorProduct.inductionOn with
-        | tmul b v => simp [mul_assoc]
-        | add u₁ u₂ h1 h2 =>
-          simp [map_add, h1, h2]
-      exact congr_arg ((↑) : PreStinespring Φ → StinespringSpace Φ) (hpre (ofPreStinespring Φ x))
+        | tmul b v => simp
+        | add u₁ u₂ h1 h2 => rw [map_add, map_add, map_add, h1, h2]
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
   map_zero' := by
     ext x
     induction x using Completion.induction_on with
     | hp => apply isClosed_eq <;> fun_prop
     | ih x =>
       rw [ContinuousLinearMap.completion_apply_coe, zero_apply]
-      have hpre : ∀ u : A ⊗[ℂ] H, leftMulPreStinespring Φ 0 (toPreStinespring Φ u) = 0 := by
+      have hpre : ∀ u : A ⊗[ℂ] H,
+          TensorProduct.map (LinearMap.mulLeft ℂ (0 : A)) LinearMap.id u = 0 := by
         intro u
         induction u using TensorProduct.inductionOn with
         | tmul b v => simp
-        | add u₁ u₂ h1 h2 =>
-          simp [map_add, h1, h2]
-      rw [show x = toPreStinespring Φ (ofPreStinespring Φ x) from rfl,
-        hpre (ofPreStinespring Φ x), Completion.coe_zero]
+        | add u₁ u₂ _ _ => simp [map_add]
+      exact (congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)).trans (map_zero _)
   map_add' a₁ a₂ := by
     ext x
     induction x using Completion.induction_on with
@@ -389,32 +334,31 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
       simp only [ContinuousLinearMap.completion_apply_coe]
       rw [← Completion.coe_add]
       have hpre : ∀ u : A ⊗[ℂ] H,
-          leftMulPreStinespring Φ (a₁ + a₂) (toPreStinespring Φ u) =
-            leftMulPreStinespring Φ a₁ (toPreStinespring Φ u) +
-            leftMulPreStinespring Φ a₂ (toPreStinespring Φ u) := by
+          TensorProduct.map (LinearMap.mulLeft ℂ (a₁ + a₂)) LinearMap.id u =
+            TensorProduct.map (LinearMap.mulLeft ℂ a₁) LinearMap.id u +
+            TensorProduct.map (LinearMap.mulLeft ℂ a₂) LinearMap.id u := by
         intro u
         induction u using TensorProduct.inductionOn with
-        | tmul b v => simp [add_mul, TensorProduct.add_tmul, map_add]
-        | add u₁ u₂ h1 h2 =>
-          simp [map_add, h1, h2]; abel
-      exact congr_arg ((↑) : PreStinespring Φ → StinespringSpace Φ) (hpre (ofPreStinespring Φ x))
+        | tmul b v => simp [add_mul, TensorProduct.add_tmul]
+        | add u₁ u₂ h1 h2 => simp [map_add, h1, h2]; abel
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
   commutes' c := by
     ext x
     induction x using Completion.induction_on with
     | hp => apply isClosed_eq <;> fun_prop
     | ih x =>
       rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
-        smul_apply, one_apply_eq_self, ContinuousLinearMap.completion_apply_coe]
-      rw [← Completion.coe_smul]
+        smul_apply, one_apply_eq_self, ContinuousLinearMap.completion_apply_coe,
+        ← Completion.coe_smul]
       have hpre : ∀ u : A ⊗[ℂ] H,
-          leftMulPreStinespring Φ (c • (1 : A)) (toPreStinespring Φ u) =
-            c • toPreStinespring Φ u := by
+          TensorProduct.map (LinearMap.mulLeft ℂ (c • (1 : A))) LinearMap.id u = c • u := by
         intro u
         induction u using TensorProduct.inductionOn with
-        | tmul b v => rw [leftMulPreStinespring_tmul, smul_mul_assoc, one_mul, ← TensorProduct.smul_tmul', map_smul]
-        | add u₁ u₂ h1 h2 =>
-          simp [map_add, h1, h2, smul_add]
-      exact congr_arg ((↑) : PreStinespring Φ → StinespringSpace Φ) (hpre (ofPreStinespring Φ x))
+        | tmul b v =>
+          change ((c • (1 : A)) * b) ⊗ₜ[ℂ] v = c • (b ⊗ₜ[ℂ] v)
+          rw [smul_mul_assoc, one_mul, TensorProduct.smul_tmul']
+        | add u₁ u₂ h1 h2 => simp [map_add, h1, h2, smul_add]
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
   map_star' a := by
     refine (ContinuousLinearMap.eq_adjoint_iff
       (leftMulPreStinespring Φ (star a)).completion
@@ -423,51 +367,56 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
     | hp => apply isClosed_eq <;> fun_prop
     | ih x y =>
       simp only [ContinuousLinearMap.completion_apply_coe, Completion.inner_coe]
+      change stinespringInnerBilin Φ
+          (TensorProduct.map (LinearMap.mulLeft ℂ (star a)) LinearMap.id x) y =
+        stinespringInnerBilin Φ x
+          (TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id y)
       have hpre : ∀ u₁ u₂ : A ⊗[ℂ] H,
-          ⟪leftMulPreStinespring Φ (star a) (toPreStinespring Φ u₁), toPreStinespring Φ u₂⟫_ℂ =
-          ⟪toPreStinespring Φ u₁, leftMulPreStinespring Φ a (toPreStinespring Φ u₂)⟫_ℂ := by
+          stinespringInnerBilin Φ
+            (TensorProduct.map (LinearMap.mulLeft ℂ (star a)) LinearMap.id u₁) u₂ =
+          stinespringInnerBilin Φ u₁
+            (TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id u₂) := by
         intro u₁
         induction u₁ using TensorProduct.inductionOn with
         | tmul b v =>
           intro u₂
           induction u₂ using TensorProduct.inductionOn with
           | tmul c w =>
-            simp only [leftMulPreStinespring_tmul, preStinespring_inner_tmul, star_mul,
-              star_star, mul_assoc]
-          | add u₂ u₂' h1 h2 =>
-            simp only [map_add, inner_add_right, h1, h2]
+            change stinespringInnerBilin Φ ((star a * b) ⊗ₜ[ℂ] v) (c ⊗ₜ[ℂ] w) =
+              stinespringInnerBilin Φ (b ⊗ₜ[ℂ] v) ((a * c) ⊗ₜ[ℂ] w)
+            simp only [stinespringInnerBilin_tmul, star_mul, star_star, mul_assoc]
+          | add u₂ u₂' h1 h2 => simp only [map_add, h1, h2]
         | add u₁ u₁' h1 h2 =>
-          intro u₂
-          simp only [map_add, inner_add_left, h1, h2]
-      exact hpre (ofPreStinespring Φ x) (ofPreStinespring Φ y)
+          intro u₂; simp only [map_add, LinearMap.add_apply, h1, h2]
+      exact hpre x y
 
 @[simp]
 theorem stinespringRep_apply_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (v : H) :
-    stinespringRep Φ a ((toPreStinespring Φ (b ⊗ₜ[ℂ] v) : PreStinespring Φ) : StinespringSpace Φ) =
-      ((toPreStinespring Φ ((a * b) ⊗ₜ[ℂ] v) : PreStinespring Φ) : StinespringSpace Φ) := by
-  change ((leftMulPreStinespring Φ a).completion _) = _
-  rw [ContinuousLinearMap.completion_apply_coe, leftMulPreStinespring_tmul]
+    stinespringRep Φ a (FormDomain.quantize (stinespringCore Φ) (b ⊗ₜ[ℂ] v)) =
+      FormDomain.quantize (stinespringCore Φ) ((a * b) ⊗ₜ[ℂ] v) := by
+  change (leftMulPreStinespring Φ a).completion _ = _
+  exact ContinuousLinearMap.completion_apply_coe (leftMulPreStinespring Φ a) _
 
 /-- Contractivity of the Stinespring representation: `‖stinespringRep Φ a‖ ≤ ‖a‖`. -/
 theorem norm_stinespringRep_le (Φ : A →CP (H →L[ℂ] H)) (a : A) :
     ‖stinespringRep Φ a‖ ≤ ‖a‖ :=
   NonUnitalStarAlgHom.norm_apply_le (stinespringRep Φ) a
 
-/-- The bounded linear map `V : H →L[ℂ] StinespringSpace Φ` lifting `v ↦ 1 ⊗ₜ v`. -/
+/-- The algebraic linear map `H →ₗ[ℂ] PreStinespring Φ` sending `v ↦ 1 ⊗ₜ v`, bounded and
+composed with completion in `stinespringMap`. -/
 def stinespringMapPre (Φ : A →CP (H →L[ℂ] H)) : H →ₗ[ℂ] PreStinespring Φ where
-  toFun v := toPreStinespring Φ ((1 : A) ⊗ₜ[ℂ] v)
-  map_add' v w := by rw [TensorProduct.tmul_add, map_add]
-  map_smul' c v := by rw [TensorProduct.tmul_smul, map_smul]; rfl
+  toFun v := ((1 : A) ⊗ₜ[ℂ] v : A ⊗[ℂ] H)
+  map_add' v w := TensorProduct.tmul_add (1 : A) v w
+  map_smul' c v := TensorProduct.tmul_smul c (1 : A) v
 
 /-- The bounded linear map `V : H →L[ℂ] StinespringSpace Φ` lifting `v ↦ 1 ⊗ₜ v`. -/
 def stinespringMap (Φ : A →CP (H →L[ℂ] H)) : H →L[ℂ] StinespringSpace Φ :=
   (Completion.toComplL : PreStinespring Φ →L[ℂ] StinespringSpace Φ).comp <|
     (stinespringMapPre Φ).mkContinuous (√‖Φ 1‖) fun v => by
       rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow,
-        Real.sq_sqrt (norm_nonneg _), preStinespring_norm_sq]
-      change (⟪toPreStinespring Φ ((1 : A) ⊗ₜ[ℂ] v),
-        toPreStinespring Φ ((1 : A) ⊗ₜ[ℂ] v)⟫_ℂ).re ≤ ‖Φ 1‖ * ‖v‖ ^ 2
-      rw [preStinespring_inner_tmul, star_one, mul_one]
+        Real.sq_sqrt (norm_nonneg _), norm_sq_eq_re_inner (𝕜 := ℂ) (stinespringMapPre Φ v)]
+      change (stinespringInnerBilin Φ ((1 : A) ⊗ₜ[ℂ] v) ((1 : A) ⊗ₜ[ℂ] v)).re ≤ ‖Φ 1‖ * ‖v‖ ^ 2
+      rw [stinespringInnerBilin_tmul, star_one, mul_one]
       calc (⟪v, Φ 1 v⟫_ℂ).re ≤ ‖⟪v, Φ 1 v⟫_ℂ‖ := Complex.re_le_norm _
         _ ≤ ‖v‖ * ‖Φ 1 v‖ := norm_inner_le_norm _ _
         _ ≤ ‖v‖ * (‖Φ 1‖ * ‖v‖) :=
@@ -476,12 +425,11 @@ def stinespringMap (Φ : A →CP (H →L[ℂ] H)) : H →L[ℂ] StinespringSpace
 
 @[simp]
 theorem stinespringMap_apply (Φ : A →CP (H →L[ℂ] H)) (v : H) :
-    stinespringMap Φ v = ((toPreStinespring Φ ((1 : A) ⊗ₜ[ℂ] v) : PreStinespring Φ) :
-      StinespringSpace Φ) := rfl
+    stinespringMap Φ v = FormDomain.quantize (stinespringCore Φ) ((1 : A) ⊗ₜ[ℂ] v) := rfl
 
 theorem stinespringRep_apply_stinespringMap (Φ : A →CP (H →L[ℂ] H)) (a : A) (v : H) :
     stinespringRep Φ a (stinespringMap Φ v) =
-      ((toPreStinespring Φ (a ⊗ₜ[ℂ] v) : PreStinespring Φ) : StinespringSpace Φ) := by
+      FormDomain.quantize (stinespringCore Φ) (a ⊗ₜ[ℂ] v) := by
   simp
 
 /-- **Stinespring dilation identity**: `V.adjoint ∘ π(a) ∘ V = Φ(a)` for every `a : A`. -/
@@ -492,7 +440,9 @@ theorem stinespring_eq (Φ : A →CP (H →L[ℂ] H)) (a : A) :
   intro v
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.adjoint_inner_right, stinespringRep_apply_stinespringMap,
-    stinespringMap_apply, Completion.inner_coe, preStinespring_inner_tmul, star_one, one_mul]
+    stinespringMap_apply, FormDomain.inner_quantize]
+  change stinespringInnerBilin Φ ((1 : A) ⊗ₜ[ℂ] v) (a ⊗ₜ[ℂ] w) = _
+  rw [stinespringInnerBilin_tmul, star_one, one_mul]
 
 /-- Vector norm identity: `‖V v‖ ^ 2 = (⟪v, Φ 1 v⟫_ℂ).re`. -/
 theorem norm_stinespringMap_apply_sq (Φ : A →CP (H →L[ℂ] H)) (v : H) :
@@ -500,7 +450,9 @@ theorem norm_stinespringMap_apply_sq (Φ : A →CP (H →L[ℂ] H)) (v : H) :
   have hsq : ((‖stinespringMap Φ v‖ ^ 2 : ℝ) : ℂ) = ⟪v, Φ 1 v⟫_ℂ := by
     rw [show ((‖stinespringMap Φ v‖ ^ 2 : ℝ) : ℂ) = ⟪stinespringMap Φ v, stinespringMap Φ v⟫_ℂ by
       rw [inner_self_eq_norm_sq_to_K]; norm_cast]
-    rw [stinespringMap_apply, Completion.inner_coe, preStinespring_inner_tmul, star_one, mul_one]
+    rw [stinespringMap_apply, FormDomain.inner_quantize]
+    change stinespringInnerBilin Φ ((1 : A) ⊗ₜ[ℂ] v) ((1 : A) ⊗ₜ[ℂ] v) = _
+    rw [stinespringInnerBilin_tmul, star_one, mul_one]
   have h := congr_arg Complex.re hsq
   rw [Complex.ofReal_re] at h
   exact h
@@ -541,16 +493,17 @@ theorem cpMap_norm_apply_le_norm_one_mul (Φ : A →CP (H →L[ℂ] H)) (a : A) 
     _ ≤ ‖Φ 1‖ * ‖a‖ :=
           mul_le_mul_of_nonneg_left (norm_stinespringRep_le Φ a) (norm_nonneg _)
 
+private theorem norm_map_one_le_one {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) : ‖Φ 1‖ ≤ 1 := by
+  rw [h1]
+  rcases subsingleton_or_nontrivial H with _ | _
+  · rw [Subsingleton.elim (1 : H →L[ℂ] H) 0, norm_zero]; norm_num
+  · exact ContinuousLinearMap.norm_id_le
+
 /-- Every unital completely positive map is contractive: `‖Φ a‖ ≤ ‖a‖`. -/
 theorem cpMap_norm_apply_le_of_map_one {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) :
     ‖Φ a‖ ≤ ‖a‖ := by
   calc ‖Φ a‖ ≤ ‖Φ 1‖ * ‖a‖ := cpMap_norm_apply_le_norm_one_mul Φ a
-    _ = ‖(1 : H →L[ℂ] H)‖ * ‖a‖ := by rw [h1]
-    _ ≤ 1 * ‖a‖ := by
-      gcongr
-      rcases subsingleton_or_nontrivial H with _ | _
-      · rw [Subsingleton.elim (1 : H →L[ℂ] H) 0, norm_zero]; norm_num
-      · exact ContinuousLinearMap.norm_id_le
+    _ ≤ 1 * ‖a‖ := mul_le_mul_of_nonneg_right (norm_map_one_le_one h1) (norm_nonneg a)
     _ = ‖a‖ := one_mul _
 
 /-- A Stinespring dilation `(K, π, V)` of `Φ` is **minimal** if the closed linear span of
@@ -565,23 +518,17 @@ theorem stinespring_minimal (Φ : A →CP (H →L[ℂ] H)) :
   rw [IsMinimalDilation]
   let S : Submodule ℂ (StinespringSpace Φ) :=
     Submodule.span ℂ {x | ∃ (a : A) (h : H), x = stinespringRep Φ a (stinespringMap Φ h)}
-  have hrange : Set.range ((↑) : PreStinespring Φ → StinespringSpace Φ) ⊆ (S : Set _) := by
-    rintro _ ⟨x, rfl⟩
-    have hmem : ∀ u : A ⊗[ℂ] H,
-        ((toPreStinespring Φ u : PreStinespring Φ) : StinespringSpace Φ) ∈ S := by
-      intro u
-      induction u using TensorProduct.inductionOn with
-      | tmul a h =>
-        exact Submodule.subset_span ⟨a, h, (stinespringRep_apply_stinespringMap Φ a h).symm⟩
-      | add u₁ u₂ h1 h2 =>
-        change ((toPreStinespring Φ u₁ + toPreStinespring Φ u₂ : PreStinespring Φ) :
-          StinespringSpace Φ) ∈ S
-        rw [Completion.coe_add]
-        exact S.add_mem h1 h2
-    exact hmem (ofPreStinespring Φ x)
+  have hrange : Set.range (FormDomain.quantize (stinespringCore Φ)) ⊆ (S : Set _) := by
+    rintro _ ⟨u, rfl⟩
+    induction u using TensorProduct.inductionOn with
+    | tmul a h =>
+      exact Submodule.subset_span ⟨a, h, (stinespringRep_apply_stinespringMap Φ a h).symm⟩
+    | add u₁ u₂ h1 h2 =>
+      rw [map_add]
+      exact S.add_mem h1 h2
   refine eq_top_iff.mpr fun z _ => ?_
   change z ∈ closure (S : Set (StinespringSpace Φ))
-  exact Completion.denseRange_coe.mono hrange z
+  exact (FormDomain.denseRange_quantize (stinespringCore Φ)).mono hrange z
 
 /-- The underlying linear map `a ↦ V.adjoint ∘ π(a) ∘ V` of a Stinespring dilation. -/
 def dilationLinearMap {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
@@ -644,230 +591,75 @@ theorem exists_stinespring_dilation (Φ : A →CP (H →L[ℂ] H)) :
 
 /-! ### Uniqueness of minimal Stinespring dilations -/
 
-/-- Auxiliary linear map `a ⊗ₜ h ↦ π a (V h)` on `A ⊗[ℂ] H`. -/
-def stinespringIntertwiningLin {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
-    [CompleteSpace K] (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K) : (A ⊗[ℂ] H) →ₗ[ℂ] K :=
-  TensorProduct.lift
-    { toFun := fun a =>
-        { toFun := fun h => π a (V h)
-          map_add' := fun h₁ h₂ => by simp [map_add]
-          map_smul' := fun c h => by simp [map_smul] }
-      map_add' := fun a₁ a₂ => by ext h; simp [map_add]
-      map_smul' := fun c a => by ext h; simp [map_smul] }
-
-omit [PartialOrder A] [StarOrderedRing A] [CompleteSpace H] in
-@[simp]
-theorem stinespringIntertwiningLin_tmul {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
-    [CompleteSpace K] (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K) (a : A) (h : H) :
-    stinespringIntertwiningLin π V (a ⊗ₜ[ℂ] h) = π a (V h) := rfl
-
-/-- Auxiliary pre-Hilbert isometry from `PreStinespring Φ` to a dilation `(K, π, V)`. -/
-def stinespringIntertwiningPre (Φ : A →CP (H →L[ℂ] H))
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
-    (hdil : ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a) :
-    PreStinespring Φ →ₗᵢ[ℂ] K where
-  toLinearMap := (stinespringIntertwiningLin π V).comp (ofPreStinespring Φ).toLinearMap
-  norm_map' x := by
-    obtain ⟨k, a, v, hu⟩ := exists_fin_sum_tmul (ofPreStinespring Φ x)
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← Complex.ofReal_inj]
-    have hrhs : ((‖x‖ ^ 2 : ℝ) : ℂ) =
-        ∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * a j) (v j)⟫_ℂ := by
-      have hsq : ((‖x‖ ^ 2 : ℝ) : ℂ) = ⟪x, x⟫_ℂ := by
-        rw [inner_self_eq_norm_sq_to_K]; norm_cast
-      rw [hsq]
-      change stinespringInnerBilin Φ (ofPreStinespring Φ x) (ofPreStinespring Φ x) = _
-      rw [hu]; simp [map_sum]; exact Finset.sum_comm
-    have hlhs : ((‖stinespringIntertwiningLin π V (ofPreStinespring Φ x)‖ ^ 2 : ℝ) : ℂ) =
-        ⟪∑ i : Fin k, π (a i) (V (v i)), ∑ j : Fin k, π (a j) (V (v j))⟫_ℂ := by
-      have hval : stinespringIntertwiningLin π V (ofPreStinespring Φ x) =
-          ∑ i : Fin k, π (a i) (V (v i)) := by
-        rw [hu, map_sum]; rfl
-      rw [hval, inner_self_eq_norm_sq_to_K]; norm_cast
-    change ((‖stinespringIntertwiningLin π V (ofPreStinespring Φ x)‖ ^ 2 : ℝ) : ℂ) =
-      ((‖x‖ ^ 2 : ℝ) : ℂ)
-    rw [hlhs, hrhs, sum_inner]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [inner_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← hdil (star (a i) * a j), ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right,
-      map_mul, map_star, ContinuousLinearMap.star_eq_adjoint,
-      show ((π (a i)).adjoint * π (a j)) (V (v j)) = (π (a i)).adjoint (π (a j) (V (v j))) from rfl,
-      ContinuousLinearMap.adjoint_inner_right]
-
-/-- Auxiliary linear isometry from `StinespringSpace Φ` to a dilation `(K, π, V)`. -/
-def stinespringIntertwiningIso (Φ : A →CP (H →L[ℂ] H))
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
-    (hdil : ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a) :
-    StinespringSpace Φ →ₗᵢ[ℂ] K where
-  toLinearMap :=
-    (stinespringIntertwiningPre Φ π V hdil).toContinuousLinearMap.fromCompletion.toLinearMap
-  norm_map' z := by
-    induction z using Completion.induction_on with
-    | hp =>
-      exact isClosed_eq
-        (stinespringIntertwiningPre Φ π V hdil).toContinuousLinearMap.fromCompletion.continuous.norm
-        continuous_norm
-    | ih x =>
-      change ‖(stinespringIntertwiningPre Φ π V hdil).toContinuousLinearMap.fromCompletion
-        (x : StinespringSpace Φ)‖ = ‖(x : StinespringSpace Φ)‖
-      rw [ContinuousLinearMap.fromCompletion_apply_coe, Completion.norm_coe]
-      exact (stinespringIntertwiningPre Φ π V hdil).norm_map x
-
-/-- Construct the unitary intertwining operator `U : StinespringSpace Φ ≃ₗᵢ[ℂ] K` to any minimal
-Stinespring dilation `(K, π, V)` of `Φ`. -/
-def stinespringIntertwiningEquiv (Φ : A →CP (H →L[ℂ] H))
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
-    (hdil : ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a)
-    (hmin : IsMinimalDilation π V) :
-    StinespringSpace Φ ≃ₗᵢ[ℂ] K :=
-  LinearIsometryEquiv.ofSurjective (stinespringIntertwiningIso Φ π V hdil) <| by
-    let U_iso := stinespringIntertwiningIso Φ π V hdil
-    have hcl : IsClosed (Set.range U_iso) := U_iso.isometry.isClosedEmbedding.isClosed_range
-    have hsub : {x : K | ∃ (a : A) (h : H), x = π a (V h)} ⊆ Set.range U_iso := by
-      rintro _ ⟨a, h, rfl⟩
-      refine ⟨((toPreStinespring Φ (a ⊗ₜ[ℂ] h) : PreStinespring Φ) : StinespringSpace Φ), ?_⟩
-      change (stinespringIntertwiningPre Φ π V hdil).toContinuousLinearMap.fromCompletion
-        ((toPreStinespring Φ (a ⊗ₜ[ℂ] h) : PreStinespring Φ) : StinespringSpace Φ) = π a (V h)
-      rw [ContinuousLinearMap.fromCompletion_apply_coe]
-      rfl
-    have hspan : (Submodule.span ℂ {x : K | ∃ (a : A) (h : H), x = π a (V h)} : Set K) ⊆
-        Set.range U_iso := by
-      intro x hx
-      induction hx using Submodule.span_induction with
-      | mem _ hy => exact hsub hy
-      | zero => exact ⟨0, map_zero U_iso⟩
-      | add x y _ _ hx hy =>
-        obtain ⟨ux, rfl⟩ := hx
-        obtain ⟨uy, rfl⟩ := hy
-        exact ⟨ux + uy, map_add U_iso ux uy⟩
-      | smul c x _ hx =>
-        obtain ⟨ux, rfl⟩ := hx
-        exact ⟨c • ux, map_smul U_iso c ux⟩
-    intro y
-    have hy : y ∈ (Submodule.span ℂ {x : K | ∃ (a : A) (h : H), x = π a (V h)}).topologicalClosure := by
-      rw [hmin]; trivial
-    exact hcl.closure_subset_iff.mpr hspan hy
-
-@[simp]
-theorem stinespringIntertwiningEquiv_apply_tmul (Φ : A →CP (H →L[ℂ] H))
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
-    (hdil : ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a)
-    (hmin : IsMinimalDilation π V) (a : A) (h : H) :
-    stinespringIntertwiningEquiv Φ π V hdil hmin
-      ((toPreStinespring Φ (a ⊗ₜ[ℂ] h) : PreStinespring Φ) : StinespringSpace Φ) = π a (V h) := by
-  change (stinespringIntertwiningPre Φ π V hdil).toContinuousLinearMap.fromCompletion
-    ((toPreStinespring Φ (a ⊗ₜ[ℂ] h) : PreStinespring Φ) : StinespringSpace Φ) = π a (V h)
-  rw [ContinuousLinearMap.fromCompletion_apply_coe]
-  rfl
-
-theorem stinespringIntertwiningEquiv_map (Φ : A →CP (H →L[ℂ] H))
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
-    (hdil : ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a)
-    (hmin : IsMinimalDilation π V) (h : H) :
-    stinespringIntertwiningEquiv Φ π V hdil hmin (stinespringMap Φ h) = V h := by
-  rw [stinespringMap_apply, stinespringIntertwiningEquiv_apply_tmul, map_one,
-    one_apply_eq_self]
-
-theorem stinespringIntertwiningEquiv_intertwines (Φ : A →CP (H →L[ℂ] H))
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (π : A →⋆ₐ[ℂ] (K →L[ℂ] K)) (V : H →L[ℂ] K)
-    (hdil : ∀ a : A, V.adjoint.comp ((π a).comp V) = Φ a)
-    (hmin : IsMinimalDilation π V) (a : A) (z : StinespringSpace Φ) :
-    stinespringIntertwiningEquiv Φ π V hdil hmin (stinespringRep Φ a z) =
-      π a (stinespringIntertwiningEquiv Φ π V hdil hmin z) := by
-  let U := stinespringIntertwiningEquiv Φ π V hdil hmin
-  induction z using Completion.induction_on with
-  | hp =>
-    exact isClosed_eq (U.continuous.comp (stinespringRep Φ a).continuous)
-      ((π a).continuous.comp U.continuous)
-  | ih x =>
-    have hpre : ∀ u : A ⊗[ℂ] H,
-        U (stinespringRep Φ a ((toPreStinespring Φ u : PreStinespring Φ) : StinespringSpace Φ)) =
-          π a (U ((toPreStinespring Φ u : PreStinespring Φ) : StinespringSpace Φ)) := by
-      intro u
-      induction u using TensorProduct.inductionOn with
-      | tmul b h =>
-        rw [stinespringRep_apply_tmul, stinespringIntertwiningEquiv_apply_tmul,
-          stinespringIntertwiningEquiv_apply_tmul, map_mul]
-        rfl
-      | add u₁ u₂ h1 h2 =>
-        change U (stinespringRep Φ a (((toPreStinespring Φ u₁ + toPreStinespring Φ u₂ : PreStinespring Φ) : StinespringSpace Φ))) =
-          π a (U (((toPreStinespring Φ u₁ + toPreStinespring Φ u₂ : PreStinespring Φ) : StinespringSpace Φ)))
-        rw [Completion.coe_add, map_add, map_add, map_add, map_add, h1, h2]
-    exact hpre (ofPreStinespring Φ x)
-
-omit [PartialOrder A] [StarOrderedRing A] [CompleteSpace H] in
-theorem stinespringIntertwining_unique
-    {K₁ K₂ : Type*}
-    [NormedAddCommGroup K₁] [InnerProductSpace ℂ K₁] [CompleteSpace K₁]
-    [NormedAddCommGroup K₂] [InnerProductSpace ℂ K₂] [CompleteSpace K₂]
-    (π₁ : A →⋆ₐ[ℂ] (K₁ →L[ℂ] K₁)) (V₁ : H →L[ℂ] K₁) (hmin₁ : IsMinimalDilation π₁ V₁)
-    (π₂ : A →⋆ₐ[ℂ] (K₂ →L[ℂ] K₂)) (V₂ : H →L[ℂ] K₂)
-    {U W : K₁ ≃ₗᵢ[ℂ] K₂}
-    (hUV : ∀ h, U (V₁ h) = V₂ h) (hUint : ∀ a x, U (π₁ a x) = π₂ a (U x))
-    (hWV : ∀ h, W (V₁ h) = V₂ h) (hWint : ∀ a x, W (π₁ a x) = π₂ a (W x)) :
-    U = W := by
-  ext z
-  have hcl : IsClosed {w : K₁ | U w = W w} := isClosed_eq U.continuous W.continuous
-  have hspan : (Submodule.span ℂ {x : K₁ | ∃ (a : A) (h : H), x = π₁ a (V₁ h)} : Set K₁) ⊆
-      {w : K₁ | U w = W w} := by
-    intro x hx
-    induction hx using Submodule.span_induction with
-    | mem _ hy =>
-      obtain ⟨a, h, rfl⟩ := hy
-      change U (π₁ a (V₁ h)) = W (π₁ a (V₁ h))
-      rw [hUint, hWint, hUV, hWV]
-    | zero => change U 0 = W 0; simp
-    | add x y _ _ hx hy =>
-      change U (x + y) = W (x + y)
-      rw [map_add, map_add, hx, hy]
-    | smul c x _ hx =>
-      change U (c • x) = W (c • x)
-      rw [map_smul, map_smul, hx]
-  have hz : z ∈ (Submodule.span ℂ {x : K₁ | ∃ (a : A) (h : H), x = π₁ a (V₁ h)}).topologicalClosure := by
-    rw [hmin₁]; trivial
-  exact hcl.closure_subset_iff.mpr hspan hz
-
 /-- **Uniqueness of minimal Stinespring dilations**: any two minimal Stinespring dilations
-`(K₁, π₁, V₁)` and `(K₂, π₂, V₂)` of `Φ` are uniquely unitarily equivalent via an intertwiner
-sending `V₁` to `V₂`. -/
+`(K₁, π₁, V₁)` and `(K₂, π₂, V₂)` of the same completely positive map `Φ : A →CP (H →L[ℂ] H)`
+are uniquely unitarily equivalent via an intertwiner taking `V₁ h` to `V₂ h`. Proved directly from
+`OsterwalderSchrader.EuclideanDilation.Total.unitary` and `Total.ext`. -/
 theorem stinespring_unitary_equiv_of_minimal (Φ : A →CP (H →L[ℂ] H))
     {K₁ K₂ : Type*}
     [NormedAddCommGroup K₁] [InnerProductSpace ℂ K₁] [CompleteSpace K₁]
     [NormedAddCommGroup K₂] [InnerProductSpace ℂ K₂] [CompleteSpace K₂]
     (π₁ : A →⋆ₐ[ℂ] (K₁ →L[ℂ] K₁)) (V₁ : H →L[ℂ] K₁)
-    (hdil₁ : ∀ a : A, V₁.adjoint.comp ((π₁ a).comp V₁) = Φ a) (hmin₁ : IsMinimalDilation π₁ V₁)
+    (hdil₁ : ∀ a : A, V₁.adjoint.comp ((π₁ a).comp V₁) = Φ a)
+    (hmin₁ : IsMinimalDilation π₁ V₁)
     (π₂ : A →⋆ₐ[ℂ] (K₂ →L[ℂ] K₂)) (V₂ : H →L[ℂ] K₂)
-    (hdil₂ : ∀ a : A, V₂.adjoint.comp ((π₂ a).comp V₂) = Φ a) (hmin₂ : IsMinimalDilation π₂ V₂) :
+    (hdil₂ : ∀ a : A, V₂.adjoint.comp ((π₂ a).comp V₂) = Φ a)
+    (hmin₂ : IsMinimalDilation π₂ V₂) :
     ∃! U : K₁ ≃ₗᵢ[ℂ] K₂,
       (∀ h : H, U (V₁ h) = V₂ h) ∧ ∀ (a : A) (x : K₁), U (π₁ a x) = π₂ a (U x) := by
-  let U₁ := stinespringIntertwiningEquiv Φ π₁ V₁ hdil₁ hmin₁
-  let U₂ := stinespringIntertwiningEquiv Φ π₂ V₂ hdil₂ hmin₂
-  let U : K₁ ≃ₗᵢ[ℂ] K₂ := U₁.symm.trans U₂
-  have hUV : ∀ h : H, U (V₁ h) = V₂ h := by
-    intro h
-    simp only [U, LinearIsometryEquiv.trans_apply]
-    have h1 : U₁.symm (V₁ h) = stinespringMap Φ h := by
-      rw [← stinespringIntertwiningEquiv_map Φ π₁ V₁ hdil₁ hmin₁ h,
-        LinearIsometryEquiv.symm_apply_apply]
-    rw [h1, stinespringIntertwiningEquiv_map]
+  have hv : EuclideanDilation.Total (fun p : A × H => π₁ p.1 (V₁ p.2)) := by
+    have hset : Set.range (fun p : A × H => π₁ p.1 (V₁ p.2)) =
+        {x : K₁ | ∃ (a : A) (h : H), x = π₁ a (V₁ h)} := by
+      ext x
+      exact ⟨fun ⟨⟨a, h⟩, hx⟩ => ⟨a, h, hx.symm⟩, fun ⟨a, h, hx⟩ => ⟨(a, h), hx.symm⟩⟩
+    unfold EuclideanDilation.Total
+    rw [hset]
+    exact hmin₁
+  have hw : EuclideanDilation.Total (fun p : A × H => π₂ p.1 (V₂ p.2)) := by
+    have hset : Set.range (fun p : A × H => π₂ p.1 (V₂ p.2)) =
+        {x : K₂ | ∃ (a : A) (h : H), x = π₂ a (V₂ h)} := by
+      ext x
+      exact ⟨fun ⟨⟨a, h⟩, hx⟩ => ⟨a, h, hx.symm⟩, fun ⟨a, h, hx⟩ => ⟨(a, h), hx.symm⟩⟩
+    unfold EuclideanDilation.Total
+    rw [hset]
+    exact hmin₂
+  have hgram : ∀ p q : A × H, ⟪π₂ p.1 (V₂ p.2), π₂ q.1 (V₂ q.2)⟫_ℂ =
+      ⟪π₁ p.1 (V₁ p.2), π₁ q.1 (V₁ q.2)⟫_ℂ := by
+    intro p q
+    have h2 : ⟪π₂ p.1 (V₂ p.2), π₂ q.1 (V₂ q.2)⟫_ℂ = ⟪p.2, Φ (star p.1 * q.1) q.2⟫_ℂ := by
+      rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
+        ← map_star, show (π₂ (star p.1)) (π₂ q.1 (V₂ q.2)) =
+          (π₂ (star p.1) * π₂ q.1) (V₂ q.2) from rfl,
+        ← map_mul, ← ContinuousLinearMap.adjoint_inner_right,
+        ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.comp_assoc, hdil₂]
+    have h1 : ⟪π₁ p.1 (V₁ p.2), π₁ q.1 (V₁ q.2)⟫_ℂ = ⟪p.2, Φ (star p.1 * q.1) q.2⟫_ℂ := by
+      rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
+        ← map_star, show (π₁ (star p.1)) (π₁ q.1 (V₁ q.2)) =
+          (π₁ (star p.1) * π₁ q.1) (V₁ q.2) from rfl,
+        ← map_mul, ← ContinuousLinearMap.adjoint_inner_right,
+        ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.comp_assoc, hdil₁]
+    rw [h2, h1]
+  obtain ⟨U, hU⟩ := hv.unitary hw hgram
+  have hUV : ∀ h : H, U (V₁ h) = V₂ h := fun h => by
+    simpa [map_one] using hU (1, h)
   have hUint : ∀ (a : A) (x : K₁), U (π₁ a x) = π₂ a (U x) := by
     intro a x
-    simp only [U, LinearIsometryEquiv.trans_apply]
-    have h1 : U₁.symm (π₁ a x) = stinespringRep Φ a (U₁.symm x) := by
-      apply U₁.injective
-      rw [LinearIsometryEquiv.apply_symm_apply, stinespringIntertwiningEquiv_intertwines,
-        LinearIsometryEquiv.apply_symm_apply]
-    rw [h1, stinespringIntertwiningEquiv_intertwines]
+    have he := hv.dense.equalizer (U.continuous.comp (π₁ a).continuous)
+      ((π₂ a).continuous.comp U.continuous) (by
+        funext p
+        simp only [Function.comp_apply, Finsupp.linearCombination_apply, Finsupp.sum,
+          map_sum, map_smul]
+        refine Finset.sum_congr rfl fun q _ => ?_
+        congr 1
+        have hm₁ : π₁ a (π₁ q.1 (V₁ q.2)) = π₁ (a * q.1) (V₁ q.2) := by rw [map_mul]; rfl
+        have hm₂ : π₂ a (π₂ q.1 (V₂ q.2)) = π₂ (a * q.1) (V₂ q.2) := by rw [map_mul]; rfl
+        rw [hm₁, hU (a * q.1, q.2), hU q, hm₂])
+    exact congrFun he x
   refine ⟨U, ⟨hUV, hUint⟩, ?_⟩
   rintro W ⟨hWV, hWint⟩
-  exact stinespringIntertwining_unique π₁ V₁ hmin₁ π₂ V₂ hWV hWint hUV hUint
+  exact hv.ext W U fun p => by rw [hWint, hUint, hWV, hUV]
 
 /-! ### Kadison–Schwarz inequality -/
 
@@ -935,11 +727,7 @@ theorem kadison_schwarz_general (Φ : A →CP (H →L[ℂ] H)) (a : A) :
 theorem kadison_schwarz_norm_sq {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) (x : H) :
     ‖Φ a x‖ ^ 2 ≤ (⟪x, Φ (star a * a) x⟫_ℂ).re := by
   have h := kadison_schwarz_norm_sq_general Φ a x
-  have hn : ‖Φ 1‖ ≤ 1 := by
-    rw [h1]
-    rcases subsingleton_or_nontrivial H with _ | _
-    · rw [Subsingleton.elim (1 : H →L[ℂ] H) 0, norm_zero]; norm_num
-    · exact ContinuousLinearMap.norm_id_le
+  have hn : ‖Φ 1‖ ≤ 1 := norm_map_one_le_one h1
   have hnn : 0 ≤ (⟪x, Φ (star a * a) x⟫_ℂ).re := by
     have hpos : 0 ≤ Φ (star a * a) := map_nonneg Φ (star_mul_self_nonneg a)
     have hval := (ContinuousLinearMap.isPositive_iff_complex (Φ (star a * a))).mp
@@ -959,11 +747,7 @@ theorem kadison_schwarz {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) :
     (Φ a).adjoint * Φ a ≤ Φ (star a * a) := by
   have hgen := kadison_schwarz_general Φ a
   have hpos : 0 ≤ Φ (star a * a) := map_nonneg Φ (star_mul_self_nonneg a)
-  have hn : ‖Φ 1‖ ≤ 1 := by
-    rw [h1]
-    rcases subsingleton_or_nontrivial H with _ | _
-    · rw [Subsingleton.elim (1 : H →L[ℂ] H) 0, norm_zero]; norm_num
-    · exact ContinuousLinearMap.norm_id_le
+  have hn : ‖Φ 1‖ ≤ 1 := norm_map_one_le_one h1
   have hle : ((‖Φ 1‖ : ℝ) : ℂ) • Φ (star a * a) ≤ Φ (star a * a) := by
     have hdiff : Φ (star a * a) - ((‖Φ 1‖ : ℝ) : ℂ) • Φ (star a * a) =
         ((1 - ‖Φ 1‖ : ℝ) : ℂ) • Φ (star a * a) := by
