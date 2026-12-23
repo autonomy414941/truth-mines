@@ -14,6 +14,8 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
+open RankinSelberg
+
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity Whittaker.Support
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
@@ -25,7 +27,7 @@ def centralMonomial (α : Fin n → ℂˣ) (z : ℤ) : ℂ :=
   ∏ i, (α i : ℂ)^z
 
 private theorem diagonalUniform_commute (z : ℤ) (g : Gv) :
-    g * torusDiagonal v (fun _ => z) = torusDiagonal v (fun _ => z) * g := by
+    g * iwasawaDiagonal v (fun _ => z) = iwasawaDiagonal v (fun _ => z) * g := by
   apply Units.ext
   change g.val * Matrix.diagonal (fun _ : Fin n => ((v.uniformizer^z : Fvˣ) : Fv)) =
     Matrix.diagonal (fun _ : Fin n => ((v.uniformizer^z : Fvˣ) : Fv)) * g.val
@@ -68,12 +70,12 @@ private theorem center_character (α : Fin n → ℂˣ) (z : ℤ) :
   exact Finset.prod_congr rfl (fun i _ => by rw [congrFun horders i])
 
 private theorem center_acts (α : Fin n → ℂˣ) (z : ℤ) (f : UnramifiedPrincipalSeriesSpace v α) :
-    unramifiedPrincipalSeries v α (torusDiagonal v (fun _ => z)) f =
+    unramifiedPrincipalSeries v α (iwasawaDiagonal v (fun _ => z)) f =
       centralMonomial α z • f := by
   apply Subtype.ext
   apply Subtype.ext
   funext g
-  change value v α (g * torusDiagonal v (fun _ => z)) f = centralMonomial α z * value v α g f
+  change value v α (g * iwasawaDiagonal v (fun _ => z)) f = centralMonomial α z * value v α g f
   rw [diagonalUniform_commute]
   let b := diagonalInBorel (torusUnits v (fun _ : Fin n => z))
   change value v α (b.val*g) f = _
@@ -87,14 +89,14 @@ theorem normalizedTorusValue_uniform_shift (α : Fin n → ℂˣ) (ψ : Nv →* 
   unfold normalizedTorusValue
   rw [torusHalf_uniform]
   have hW :
-      sphericalWhittaker v α ψ hψ (torusDiagonal v (m + fun _ => z)) =
-        centralMonomial α z * sphericalWhittaker v α ψ hψ (torusDiagonal v m) := by
+      sphericalWhittaker v α ψ hψ (iwasawaDiagonal v (m + fun _ => z)) =
+        centralMonomial α z * sphericalWhittaker v α ψ hψ (iwasawaDiagonal v m) := by
     rw [torusDiagonal_mul]
     unfold sphericalWhittaker
     rw [map_mul]
     change whittakerFunctional v α ψ hψ
-      (unramifiedPrincipalSeries v α (torusDiagonal v m)
-        (unramifiedPrincipalSeries v α (torusDiagonal v (fun _ => z))
+      (unramifiedPrincipalSeries v α (iwasawaDiagonal v m)
+        (unramifiedPrincipalSeries v α (iwasawaDiagonal v (fun _ => z))
           (normalizedSphericalVector v α).val)) = _
     rw [center_acts,LinearMap.map_smul,LinearMap.map_smul,smul_eq_mul]
   rw [hW,mul_div_assoc]

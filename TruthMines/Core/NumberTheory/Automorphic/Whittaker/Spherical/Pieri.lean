@@ -16,6 +16,8 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
+open RankinSelberg
+
 open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Genericity
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
@@ -65,11 +67,11 @@ private theorem torusHalf_step (I : Finset (Fin n)) :
   exact congrArg (Units.coeHom ℂ) h
 
 def normalizedTorusValue (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) : ℂ :=
-  sphericalWhittaker v α ψ hψ (torusDiagonal v m) / torusHalf v m
+  sphericalWhittaker v α ψ hψ (iwasawaDiagonal v m) / torusHalf v m
 
 /-- Recover the ordinary value from the modulus-normalized value. -/
 theorem torus_value_eq (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) :
-    sphericalWhittaker v α ψ hψ (torusDiagonal v m) =
+    sphericalWhittaker v α ψ hψ (iwasawaDiagonal v m) =
       torusHalf v m * normalizedTorusValue v α ψ hψ m := by
   unfold normalizedTorusValue
   rw [mul_comm,div_mul_cancel₀ _ (torusHalf_ne_zero v m)]
@@ -99,19 +101,19 @@ theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v �
   let F := normalizedTorusValue v α ψ hψ.smoothGeneric
   let W := sphericalWhittaker v α ψ hψ.smoothGeneric
   let JT := {J : Finset (Fin n) // J.card = I.card}
-  have hW (x : Fin n → ℤ) : W (torusDiagonal v x) = torusHalf v x * F x :=
+  have hW (x : Fin n → ℤ) : W (iwasawaDiagonal v x) = torusHalf v x * F x :=
     torus_value_eq v α ψ hψ.smoothGeneric x
   have hC : C ≠ 0 := pow_ne_zero _ (residueCardSqrt v).ne_zero
   have hD : D ≠ 0 := torusHalf_ne_zero v m
   change e*F m = ∑ J : JT, F (m+stepTuple J.val)
   apply mul_left_cancel₀ (a := C*D) (mul_ne_zero hC hD)
   calc
-    _ = (C*e) * W (torusDiagonal v m) := by
+    _ = (C*e) * W (iwasawaDiagonal v m) := by
       rw [hW]
       change (C*D)*(e*F m) = (C*e)*(D*F m)
       ring
     _ = ∑ J : JT, (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions J.val).card *
-      W (torusDiagonal v (m+stepTuple J.val)) := minusculeWhittaker_raw v α ψ hψ m hm I
+      W (iwasawaDiagonal v (m+stepTuple J.val)) := minusculeWhittaker_raw v α ψ hψ m hm I
     _ = ∑ J : JT, (C*D) * F (m+stepTuple J.val) := by
       apply Finset.sum_congr rfl
       intro J _

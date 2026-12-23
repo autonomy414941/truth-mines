@@ -1,5 +1,7 @@
 module
 
+import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
+
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Cone
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.TailMinors
 
@@ -37,14 +39,9 @@ def iwasawaOrders (g : Gv) : Exponent n := bOrders v (borelIntegralFactor v g).v
 
 theorem iwasawaOrders_eq_of_factorization {g : Gv} {b : Bv} {k : Kv}
     (h : g = b.val*k.val) : iwasawaOrders v g = bOrders v b := by
-  let z := borelIntegralFactor v g
-  have hb : (b⁻¹*z.val.1).val ∈ Kv := borelIntegralOverlap_mem v (z.property.symm.trans h)
   funext i
-  have hz := diagonalOrder_eq_zero_of_integral v (b⁻¹*z.val.1) hb i
-  rw [map_mul,map_inv,Pi.mul_apply,Pi.inv_apply,v.ord_mul] at hz
-  rw [v.ord_inv] at hz
-  change v.ord (upperBorelDiagonal n z.val.1 i) = v.ord (upperBorelDiagonal n b i)
-  omega
+  exact RankinSelberg.diagonalOrder_eq_of_hyperspecial_eq v
+    ((borelIntegralFactor v g).property.symm.trans h) i
 
 theorem iwasawaOrders_right_integral (g : Gv) (k : Kv) :
     iwasawaOrders v (g*k.val) = iwasawaOrders v g := by
@@ -94,23 +91,24 @@ private theorem tail_sum_eq_filter (e : Exponent n) (j : Fin n) :
   have hJ := j.isLt
   change (∑ t : Fin R,e (tailRow hR t)) = _
   apply Finset.sum_bij (fun t _ => tailRow hR t)
-  · intro t ht
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Fin.lt_def,not_lt]
-    change j.val ≤ n-R+t.val
-    dsimp only [R]
+  · intro t _
+    have ht := t.isLt
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def, not_lt,
+      tailRow, Fin.val_rev, Fin.val_castLE]
+    dsimp only [R] at ht
     omega
-  · intro i hi k hk he
-    apply Fin.ext
+  · intro i _ k _ he
     have hh := congrArg Fin.val he
-    change n-R+i.val = n-R+k.val at hh
-    omega
+    have hi := i.isLt
+    have hk := k.isLt
+    simp only [tailRow, Fin.val_rev, Fin.val_castLE] at hh
+    exact Fin.ext (by omega)
   · intro i hi
     have hI := i.isLt
     have hb : j.val ≤ i.val := by simpa using (Finset.mem_filter.mp hi).2
-    let t : Fin R := ⟨i.val-j.val,by dsimp [R]; omega⟩
+    let t : Fin R := ⟨n-1-i.val,by dsimp [R]; omega⟩
     refine ⟨t,Finset.mem_univ _,Fin.ext ?_⟩
-    change n-R+(i.val-j.val)=i.val
-    dsimp only [R]
+    simp only [tailRow, Fin.val_rev, Fin.val_castLE, t]
     omega
   · intro _ _; rfl
 

@@ -68,8 +68,8 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
   let r : ℂ := (α i : ℂ)/α j
   let k := simpleRawWeight v r
   let f := simpleIntertwiningKernel v α h 1
-  let D₊ : ℝ≥0 := (Finset.Icc (0 : ℤ) m).sup (fun z => ‖q^z * r^(-z)‖₊)
-  let D : ℝ := D₊
+  let Dnn : ℝ≥0 := (Finset.Icc (0 : ℤ) m).sup (fun z => ‖q^z * r^(-z)‖₊)
+  let D : ℝ := Dnn
   have hD : 0 ≤ D := by positivity
   have hDint : Integrable ((closedBall (0:Fv) 1).indicator (fun _ => D)) μ := by
     apply IntegrableOn.integrable_indicator _ measurableSet_closedBall
@@ -105,7 +105,7 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
           apply (zpow_right_strictMono₀ v.one_lt_step).le_iff_le.mp
           simpa only [← hinv,zpow_natCast] using hwin
         rw [Set.indicator_of_mem hO, hka]
-        have hb : ‖q^v.ord a * r^(-v.ord a)‖₊ ≤ D₊ :=
+        have hb : ‖q^v.ord a * r^(-v.ord a)‖₊ ≤ Dnn :=
           Finset.le_sup (f := fun z => ‖q^z * r^(-z)‖₊) (Finset.mem_Icc.mpr ⟨hlow, hhigh⟩)
         exact (show ‖q^v.ord a * r^(-v.ord a)‖ ≤ D from hb).trans
           (le_add_of_nonneg_right (norm_nonneg (f x)))

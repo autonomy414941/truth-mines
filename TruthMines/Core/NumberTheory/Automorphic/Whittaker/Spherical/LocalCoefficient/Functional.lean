@@ -23,6 +23,8 @@ set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
+open RankinSelberg
+
 open Arith Intertwining
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
@@ -288,8 +290,8 @@ private theorem contraction_simpleRoot {i j : Fin n} (h : IsSimpleRoot i j) (x :
     contraction v m (upperUnipotentRoot h.lt x) = upperUnipotentRoot h.lt (π^m*x) := by
   let b : Fin n → ℤ := fun k => ((m*k.val : ℕ) : ℤ)
   let d := Gn.diag (diagonalPowers (n := n) v m)
-  have he : torusDiagonal v b = d := by
-    unfold torusDiagonal
+  have he : iwasawaDiagonal v b = d := by
+    unfold iwasawaDiagonal
     apply congrArg (Gn.diag : (Fin n → Fvˣ) → _)
     funext k
     change v.uniformizer ^ ((m*k.val : ℕ) : ℤ) = v.uniformizer ^ (m*k.val)

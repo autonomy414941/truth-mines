@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Conductor
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
 
 /-! # Support -/
 
@@ -12,6 +13,8 @@ set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open RankinSelberg
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity
 
@@ -46,9 +49,6 @@ theorem sphericalWhittaker_right (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (
     (normalizedSphericalVector v α).val at hu
   rw [hu]
 
-def torusDiagonal (m : Fin n → ℤ) : Gv :=
-  Gn.diag (fun i => v.uniformizer ^ m i)
-
 private theorem diagonal_conjugate_transvection {F : Type*} [Field F]
     (a : Fin n → Fˣ) {i j : Fin n} (h : i ≠ j) (x : F) :
     Gn.diag a * GeneralLinearGroup.transvection i j h x * (Gn.diag a)⁻¹ =
@@ -68,7 +68,7 @@ private theorem diagonal_conjugate_transvection {F : Type*} [Field F]
     · simp [Matrix.transvection,Matrix.one_apply_ne hrs,he]
 
 theorem torusDiagonal_conj_upperRoot (m : Fin n → ℤ) {i j : Fin n} (h : i < j) (x : Fv) :
-    (torusDiagonal v m)⁻¹ * (upperUnipotentRoot h x).val * torusDiagonal v m =
+    (iwasawaDiagonal v m)⁻¹ * (upperUnipotentRoot h x).val * iwasawaDiagonal v m =
       (upperUnipotentRoot h (π ^ (m j - m i) * x)).val := by
   let a : Fin n → Fvˣ := fun k => v.uniformizer ^ m k
   change (Gn.diag a)⁻¹ * GeneralLinearGroup.transvection i j h.ne x * Gn.diag a =
@@ -86,9 +86,9 @@ theorem torusDiagonal_conj_upperRoot (m : Fin n → ℤ) {i j : Fin n} (h : i < 
 theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
     (hψ : IsConductorZero v ψ) (m : Fin n → ℤ)
     {i j : Fin n} (hij : IsSimpleRoot i j) (hm : m i < m j) :
-    sphericalWhittaker v α ψ hψ.smoothGeneric (torusDiagonal v m) = 0 := by
+    sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v m) = 0 := by
   obtain ⟨x,hx,hne⟩ := hψ.simple_witness i j hij
-  let d := torusDiagonal v m
+  let d := iwasawaDiagonal v m
   let u := upperUnipotentRoot hij.lt x
   have hn : ‖π ^ (m j-m i) * x‖ ≤ 1 := by
     have hstep : 0 < v.step := lt_trans zero_lt_one v.one_lt_step

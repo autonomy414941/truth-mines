@@ -28,33 +28,32 @@ local notation "L" => (Fin.revPerm (n := n))
 local notation "Nv" => inversionUnipotent Fv L
 local notation "w₀" => Gn.perm Fv L
 
-def tailRow (hr : r ≤ n) (i : Fin r) : Fin n :=
-  Fin.cast (Nat.sub_add_cancel hr) (Fin.natAdd (n-r) i)
+/-- The last rows in descending order, so the longest permutation sends
+them directly to the first rows in order. -/
+def tailRow (hr : r ≤ n) (i : Fin r) : Fin n := (Fin.castLE hr i).rev
 
 private theorem tailRow_injective (hr : r ≤ n) : Function.Injective (tailRow hr) := by
   intro a b h
   have he := congrArg Fin.val h
-  change n-r+a.val = n-r+b.val at he
-  exact Fin.ext (Nat.add_left_cancel he)
+  have ha := a.isLt
+  have hb := b.isLt
+  simp only [tailRow, Fin.val_rev, Fin.val_castLE] at he
+  exact Fin.ext (by omega)
 
-private theorem tailRow_lt (hr : r ≤ n) {a b : Fin r} (h : a < b) : tailRow hr a < tailRow hr b := by
-  change n-r+a.val < n-r+b.val
-  exact Nat.add_lt_add_left h _
-
-private theorem tailRow_reverse (hr : r ≤ n) (i : Fin r) :
-    Fin.rev (tailRow hr (Fin.rev i)) = Fin.castLE hr i := by
-  apply Fin.ext
-  simp only [Fin.val_rev,tailRow,Fin.val_castLE,Fin.val_cast,Fin.val_natAdd]
-  have := i.isLt
+private theorem tailRow_lt (hr : r ≤ n) {a b : Fin r} (h : a < b) : tailRow hr b < tailRow hr a := by
+  have ha := a.isLt
+  have hb := b.isLt
+  simp only [Fin.lt_def, tailRow, Fin.val_rev, Fin.val_castLE] at h ⊢
   omega
 
 private theorem low_if_outside_tail (hr : r ≤ n) (t : Fin n)
     (ht : ∀ i : Fin r, tailRow hr i ≠ t) : t.val < n-r := by
   by_contra hh
-  let i : Fin r := ⟨t.val-(n-r),by have := t.isLt; omega⟩
+  have hT := t.isLt
+  let i : Fin r := ⟨n-1-t.val,by omega⟩
   apply ht i
   apply Fin.ext
-  change n-r+(t.val-(n-r)) = t.val
+  simp only [tailRow, Fin.val_rev, Fin.val_castLE, i]
   omega
 
 theorem tailSubmatrix_borel_mul (hr : r ≤ n) (b : Bv) (g : Gv) (cols : Fin r → Fin n) :
@@ -73,26 +72,14 @@ theorem tailSubmatrix_borel_mul (hr : r ≤ n) (b : Bv) (g : Gv) (cols : Fin r �
         apply ht
         exact Finset.mem_map.mpr ⟨x,Finset.mem_univ _,h⟩
       have hlt : t < tailRow hr i := by
-        change t.val < n-r+i.val
-        exact (low_if_outside_tail hr t ht').trans_le (Nat.le_add_right _ _)
+        have ht₀ := low_if_outside_tail hr t ht'
+        have hi := i.isLt
+        simp only [Fin.lt_def, tailRow, Fin.val_rev, Fin.val_castLE]
+        omega
       have hz : b.val.val (tailRow hr i) t = 0 := b.property.1 hlt
       change b.val.val (tailRow hr i) t * g.val t (cols j) = 0
       rw [hz,zero_mul]
     _ = _ := Finset.sum_map _ _ _
-
-private theorem tailSubmatrix_borel_mul_reverse (hr : r ≤ n) (b : Bv) (g : Gv)
-    (cols : Fin r → Fin n) :
-    (b.val*g).val.submatrix (tailRow hr ∘ Fin.rev) cols =
-     b.val.val.submatrix (tailRow hr ∘ Fin.rev) (tailRow hr ∘ Fin.rev) *
-      g.val.submatrix (tailRow hr ∘ Fin.rev) cols := by
-  classical
-  ext i j
-  have hh := congrFun (congrFun (tailSubmatrix_borel_mul v hr b g cols) (Fin.rev i)) j
-  simp only [Matrix.submatrix_apply,Function.comp_apply,Matrix.mul_apply] at hh ⊢
-  rw [hh]
-  exact ((Equiv.Perm.sum_comp (Fin.revPerm (n := r)) Finset.univ
-    (fun k => b.val.val (tailRow hr (Fin.rev i)) (tailRow hr k) * g.val (tailRow hr k) (cols j))
-    (by intro k _; exact Finset.mem_univ k)).symm)
 
 theorem integral_det_minor (k : Kv) (a b : Fin r → Fin n) :
     (k.val.val.submatrix a b).det ∈ O := by
@@ -106,28 +93,20 @@ def tailDiagonalProduct (hr : r ≤ n) (b : Bv) : Fvˣ :=
 
 theorem determinant_borel_tail (hr : r ≤ n) (b : Bv) :
     (b.val.val.submatrix (tailRow hr) (tailRow hr)).det = (tailDiagonalProduct v hr b : Fv) := by
-  have hb : (b.val.val.submatrix (tailRow hr) (tailRow hr)).IsUpperTriangular := by
+  have hb : (b.val.val.submatrix (tailRow hr) (tailRow hr)).IsLowerTriangular := by
     intro i j hij
     exact b.property.1 (tailRow_lt hr hij)
-  rw [Matrix.det_of_isUpperTriangular hb]
+  rw [Matrix.det_of_isLowerTriangular _ hb]
   change _ = Units.coeHom Fv (∏ i, upperBorelDiagonal n b (tailRow hr i))
   rw [map_prod]
   exact Finset.prod_congr rfl (fun i _ => (upperBorelDiagonal_val b (tailRow hr i)).symm)
 
-private theorem determinant_borel_tail_reverse (hr : r ≤ n) (b : Bv) :
-    (b.val.val.submatrix (tailRow hr ∘ Fin.rev) (tailRow hr ∘ Fin.rev)).det =
-      (tailDiagonalProduct v hr b : Fv) := by
-  rw [← Matrix.submatrix_submatrix]
-  exact (Matrix.det_submatrix_equiv_self Fin.revPerm _).trans (determinant_borel_tail v hr b)
-
-theorem longest_reverse_tail_submatrix (hr : r ≤ n) (u : Nv) (cols : Fin r → Fin n) :
-    (w₀*u.val).val.submatrix (tailRow hr ∘ Fin.rev) cols =
+theorem longest_tail_submatrix (hr : r ≤ n) (u : Nv) (cols : Fin r → Fin n) :
+    (w₀*u.val).val.submatrix (tailRow hr) cols =
       u.val.val.submatrix (Fin.castLE hr) cols := by
   ext i j
-  simp only [Units.val_mul,Matrix.submatrix_apply,Function.comp_apply,Gn.perm_mul,
-    Fin.revPerm_symm]
-  change u.val.val (Fin.rev (tailRow hr (Fin.rev i))) (cols j) = _
-  rw [tailRow_reverse]
+  simp only [Units.val_mul, Matrix.submatrix_apply, Gn.perm_mul, Fin.revPerm_symm,
+    tailRow, Fin.revPerm_apply, Fin.rev_rev]
 
 private theorem determinant_unipotent_head (hr : r ≤ n) (u : Nv) :
     (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)).det = 1 := by
@@ -148,14 +127,14 @@ private theorem determinant_unipotent_head (hr : r ≤ n) (u : Nv) :
 theorem tailOrder_nonpos_of_isLongestOrbit (hr : r ≤ n) (u : Nv) (b : Bv) (k : Kv)
     (h : w₀*u.val = b.val*k.val) : v.ord (tailDiagonalProduct v hr b) ≤ 0 := by
   let cols := Fin.castLE hr
-  have hm := congrArg (fun g : Gv => (g.val.submatrix (tailRow hr ∘ Fin.rev) cols).det) h
-  change ((w₀*u.val).val.submatrix (tailRow hr ∘ Fin.rev) cols).det =
-    ((b.val*k.val).val.submatrix (tailRow hr ∘ Fin.rev) cols).det at hm
-  rw [longest_reverse_tail_submatrix v hr,determinant_unipotent_head v hr,
-    tailSubmatrix_borel_mul_reverse v hr,Matrix.det_mul,determinant_borel_tail_reverse v hr] at hm
+  have hm := congrArg (fun g : Gv => (g.val.submatrix (tailRow hr) cols).det) h
+  change ((w₀*u.val).val.submatrix (tailRow hr) cols).det =
+    ((b.val*k.val).val.submatrix (tailRow hr) cols).det at hm
+  rw [longest_tail_submatrix v hr,determinant_unipotent_head v hr,
+    tailSubmatrix_borel_mul v hr,Matrix.det_mul,determinant_borel_tail v hr] at hm
   have hnorm := congrArg norm hm
   rw [norm_one,norm_mul] at hnorm
-  have hk := Local.mem_integers.mp (integral_det_minor v k (tailRow hr ∘ Fin.rev) cols)
+  have hk := Local.mem_integers.mp (integral_det_minor v k (tailRow hr) cols)
   have hD : 1 ≤ ‖(tailDiagonalProduct v hr b : Fv)‖ := by
     calc
       1 = _ := hnorm
@@ -169,9 +148,9 @@ private theorem longest_head_minor_integral_of_zero_orders (hr : r ≤ n) (u : N
     (b : Bv) (k : Kv) (h : w₀*u.val = b.val*k.val)
     (hzero : ∀ i, v.ord (upperBorelDiagonal n b i) = 0) (cols : Fin r → Fin n) :
     (u.val.val.submatrix (Fin.castLE hr) cols).det ∈ O := by
-  rw [← longest_reverse_tail_submatrix v hr u cols,h,tailSubmatrix_borel_mul_reverse v hr,
-    Matrix.det_mul,determinant_borel_tail_reverse v hr]
-  apply (Place.fin v).subring.mul_mem _ (integral_det_minor v k (tailRow hr ∘ Fin.rev) cols)
+  rw [← longest_tail_submatrix v hr u cols,h,tailSubmatrix_borel_mul v hr,
+    Matrix.det_mul,determinant_borel_tail v hr]
+  apply (Place.fin v).subring.mul_mem _ (integral_det_minor v k (tailRow hr) cols)
   change (Units.coeHom Fv (∏ i, upperBorelDiagonal n b (tailRow hr i))) ∈ O
   rw [map_prod]
   apply (Place.fin v).subring.prod_mem

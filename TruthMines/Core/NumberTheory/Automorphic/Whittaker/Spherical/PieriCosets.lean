@@ -16,6 +16,8 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
+open RankinSelberg
+
 open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Exhaustion
 open Whittaker.Genericity
 
@@ -39,14 +41,14 @@ theorem borel_diag_orders (m : Fin n → ℤ) :
   simp [torusUnits,v.ord_zpow,v.ord_uniformizer]
 
 private theorem minusculeDiagonal_eq_torus (I : Finset (Fin n)) :
-    minusculeDiagonal v I = torusDiagonal v (stepTuple I) := by
+    minusculeDiagonal v I = iwasawaDiagonal v (stepTuple I) := by
   apply congrArg (Gn.diag : (Fin n → Fvˣ) → Gv)
   funext i
   by_cases hi : i ∈ I <;> simp [stepTuple,hi]
 
 theorem torusDiagonal_mul (m l : Fin n → ℤ) :
-    torusDiagonal v (m + l) = torusDiagonal v m * torusDiagonal v l := by
-  rw [torusDiagonal,torusDiagonal,torusDiagonal,← map_mul]
+    iwasawaDiagonal v (m + l) = iwasawaDiagonal v m * iwasawaDiagonal v l := by
+  rw [iwasawaDiagonal,iwasawaDiagonal,iwasawaDiagonal,← map_mul]
   congr 1
   funext i
   simp [Pi.add_apply, _root_.zpow_add]
@@ -77,15 +79,15 @@ theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n))
     (c : minusculeFreePositions I → Local.res Fv) :
     sphericalWhittaker v α ψ hψ.smoothGeneric
-      (torusDiagonal v m * (schubertRepresentative v I c).val) =
-    sphericalWhittaker v α ψ hψ.smoothGeneric (torusDiagonal v (m+stepTuple I)) := by
+      (iwasawaDiagonal v m * (schubertRepresentative v I c).val) =
+    sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v (m+stepTuple I)) := by
   let u := liftedUnipotentLongest v I c
   let u' := diagConjUpper v (torusUnits v m) u
-  let d := torusDiagonal v m
+  let d := iwasawaDiagonal v m
   have hu : u ∈ Nint := (liftedUnipotent v I c).property
   have hu' := hψ.trivial_integral u' (conj_dominant_integral v m hm u hu)
   have he : d * (schubertRepresentative v I c).val =
-      u'.val * torusDiagonal v (m+stepTuple I) := by
+      u'.val * iwasawaDiagonal v (m+stepTuple I) := by
     rw [schubertRepresentative_val, torusDiagonal_mul, ← minusculeDiagonal_eq_torus]
     change d * (u.val * minusculeDiagonal v I) =
       (d*u.val*d⁻¹)*(d*minusculeDiagonal v I)
@@ -97,13 +99,13 @@ set_option maxHeartbeats 400000 in
 theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
     ((residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card) *
-       sphericalWhittaker v α ψ hψ.smoothGeneric (torusDiagonal v m) =
+       sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v m) =
     ∑ J : {J : Finset (Fin n) // J.card = I.card},
       (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions J.val).card *
-        sphericalWhittaker v α ψ hψ.smoothGeneric (torusDiagonal v (m+stepTuple J.val)) := by
+        sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v (m+stepTuple J.val)) := by
   classical
   let a := minusculeDiagonal v I
-  let d := torusDiagonal v m
+  let d := iwasawaDiagonal v m
   let πG := unramifiedPrincipalSeries v α
   let w := normalizedSphericalVector v α
   let W := sphericalWhittaker v α ψ hψ.smoothGeneric

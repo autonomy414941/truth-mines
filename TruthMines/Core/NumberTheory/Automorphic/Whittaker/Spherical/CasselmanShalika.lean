@@ -18,6 +18,8 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
+open RankinSelberg
+
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity
 open Whittaker.Spherical.CasselmanAlgebra
 
@@ -117,8 +119,8 @@ omit [NeZero n] in
 private theorem normalizedTorusValue_zero (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
     (hψ : SmoothGeneric ψ) :
     normalizedTorusValue v α ψ hψ 0 = sphericalWhittaker v α ψ hψ 1 := by
-  have hT : torusDiagonal v (0 : Fin n → ℤ) = 1 := by
-    unfold torusDiagonal
+  have hT : iwasawaDiagonal v (0 : Fin n → ℤ) = 1 := by
+    unfold iwasawaDiagonal
     have h : (fun i : Fin n => v.uniformizer ^ (0 : Fin n → ℤ) i) = 1 := by
       funext i
       change v.uniformizer ^ (0 : ℤ) = 1
@@ -132,7 +134,7 @@ private theorem normalizedTorusValue_zero (α : Fin n → ℂˣ) (ψ : Nv →* �
 /-- The full Haar-normalized formula, including repeated parameters and off-chamber vanishing. -/
 theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) :
-    sphericalWhittaker v α ψ hψ.smoothGeneric (torusDiagonal v m) =
+    sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v m) =
       if hm : Antitone m then
         torusHalf v m * casselmanShalikaEuler v α * integralSchur α m hm
       else 0 := by
