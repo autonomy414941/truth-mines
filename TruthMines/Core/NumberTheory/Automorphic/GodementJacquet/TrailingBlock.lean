@@ -5,6 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RowDecomp
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
 
 import Mathlib.LinearAlgebra.Matrix.Reindex
+import TruthMines.Core.NumberTheory.Arith.Place.ValuationProducts
 
 /-! The genuine trailing one-dimensional Borel block and its spherical character. -/
 
@@ -195,23 +196,13 @@ theorem normalizedSphericalVector_trailingBlock (α : Fin (n + 1) → ℂˣ)
       (normalizedUnramifiedCharacter v (fun i => α i.castSucc) B' : ℂ) := by
     rw [hA]
     exact normalizedSphericalVector_apply v _ B' k'
-  have hord (x y : Fvˣ) : v.ord (x * y) = v.ord x + v.ord y := map_mul v.ordHom x y
-  have hProd (s : Finset (Fin n)) :
-      v.ord (∏ i ∈ s, upperBorelDiagonal n B' i) =
-        ∑ i ∈ s, v.ord (upperBorelDiagonal n B' i) := by
-    classical
-    induction s using Finset.induction_on with
-    | empty =>
-      simpa only [Finset.prod_empty, Finset.sum_empty] using
-        (show v.ord (1 : Fvˣ) = 0 from map_one v.ordHom)
-    | insert i S hi ih => simp [hi, hord, ih]
   have hVal : v.ord A.det = ∑ i, v.ord (upperBorelDiagonal n B' i) := by
     calc
       _ = v.ord (Matrix.GeneralLinearGroup.det B) := by
-        rw [hA, map_mul, hord, determinant_order_eq_zero_of_integral v k hk, add_zero]
+        rw [hA, map_mul, v.ord_mul, determinant_order_eq_zero_of_integral v k hk, add_zero]
       _ = _ := by
         change v.ord (Matrix.GeneralLinearGroup.det B'.val) = _
-        rw [upperBorel_det_eq_prod v B', hProd]
+        rw [upperBorel_det_eq_prod v B', v.ord_prod]
   have hsum : (∑ i : Fin n, (v.ord a - v.ord (upperBorelDiagonal n B' i))) =
       (n : ℤ) * v.ord a - v.ord A.det := by
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,

@@ -5,6 +5,10 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.IntegralMatrix
 import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.IntegralGroupVolume
 import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
+import TruthMines.Core.NumberTheory.Arith.Place.ValuationProducts
+import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnipotentCoordinates
+import TruthMines.Core.NumberTheory.Automorphic.Whittaker.BruhatRanks
+import TruthMines.Core.LinearAlgebra.Unitriangular.Determinant
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Cone
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
@@ -56,40 +60,30 @@ private theorem tailRow_lt (hr : r ≤ n) {a b : Fin r} (h : a < b) : tailRow hr
   simp only [Fin.lt_def, tailRow, Fin.val_rev, Fin.val_castLE] at h ⊢
   omega
 
-private theorem low_if_outside_tail (hr : r ≤ n) (t : Fin n)
-    (ht : ∀ i : Fin r, tailRow hr i ≠ t) : t.val < n-r := by
-  by_contra hh
-  have hT := t.isLt
-  let i : Fin r := ⟨n-1-t.val,by omega⟩
-  apply ht i
-  apply Fin.ext
-  simp only [tailRow, Fin.val_rev, Fin.val_castLE, i]
-  omega
-
 theorem tailSubmatrix_borel_mul (hr : r ≤ n) (b : Bv) (g : Gv) (cols : Fin r → Fin n) :
     (b.val*g).val.submatrix (tailRow hr) cols =
     b.val.val.submatrix (tailRow hr) (tailRow hr) * g.val.submatrix (tailRow hr) cols := by
-  classical
-  let e : Fin r ↪ Fin n := ⟨tailRow hr,tailRow_injective hr⟩
-  ext i j
-  simp only [Units.val_mul,Matrix.submatrix_apply,Matrix.mul_apply]
-  calc
-    _ = ∑ t ∈ Finset.univ.map e, b.val.val (tailRow hr i) t * g.val t (cols j) := by
-      symm
-      refine Finset.sum_subset (Finset.subset_univ _) (fun t _ ht => ?_)
-      have ht' (x : Fin r) : tailRow hr x ≠ t := by
-        intro h
-        apply ht
-        exact Finset.mem_map.mpr ⟨x,Finset.mem_univ _,h⟩
-      have hlt : t < tailRow hr i := by
-        have ht₀ := low_if_outside_tail hr t ht'
-        have hi := i.isLt
-        simp only [Fin.lt_def, tailRow, Fin.val_rev, Fin.val_castLE]
-        omega
-      have hz : b.val.val (tailRow hr i) t = 0 := b.property.1 hlt
-      change b.val.val (tailRow hr i) t * g.val t (cols j) = 0
-      rw [hz,zero_mul]
-    _ = _ := Finset.sum_map _ _ _
+  let e' (i : Fin r) : RankInvariance.Tail n (n-r) :=
+    ⟨tailRow hr i, by
+      simp only [tailRow, Fin.val_rev, Fin.val_castLE]
+      have hi := i.isLt
+      omega⟩
+  let e : Fin r ≃ RankInvariance.Tail n (n-r) := Equiv.ofBijective e' ⟨by
+    intro i j h
+    exact tailRow_injective hr (congrArg Subtype.val h), by
+    intro t
+    have ht := t.property
+    have hn := t.val.isLt
+    let j : Fin r := ⟨n-1-t.val.val, by omega⟩
+    refine ⟨j, Subtype.ext (Fin.ext ?_)⟩
+    simp only [e', tailRow, Fin.val_rev, Fin.val_castLE, j]
+    omega⟩
+  have he := RankInvariance.submatrix_tail_mul_upper_left b.val.val g.val
+    (fun _ _ hij => b.property.1 hij) (n-r) cols
+  have he' := congrArg (fun A : Matrix (RankInvariance.Tail n (n-r)) (Fin r) Fv =>
+    A.submatrix e id) he
+  rw [Matrix.submatrix_mul _ _ e e id e.bijective] at he'
+  exact he'
 
 theorem integral_det_minor (k : Kv) (a b : Fin r → Fin n) :
     (k.val.val.submatrix a b).det ∈ O := by
@@ -119,19 +113,9 @@ theorem longest_tail_submatrix (hr : r ≤ n) (u : Nv) (cols : Fin r → Fin n) 
     tailRow, Fin.revPerm_apply, Fin.rev_rev]
 
 private theorem determinant_unipotent_head (hr : r ≤ n) (u : Nv) :
-    (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)).det = 1 := by
-  have hu := (congrArg (fun H : Subgroup Gv => u.val ∈ H)
-      (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
-  have he : (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)).IsUpperTriangular := by
-    intro i j hij
-    have hj : Fin.castLE hr j < Fin.castLE hr i := hij
-    change u.val.val (Fin.castLE hr i) (Fin.castLE hr j) = 0
-    rw [(Gn.mem_N u.val).mp hu hj.le,Matrix.one_apply_ne hj.ne']
-  rw [Matrix.det_of_isUpperTriangular he]
-  have hd (i : Fin r) :
-      (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)) i i = 1 := by
-    rw [Matrix.submatrix_apply,(Gn.mem_N u.val).mp hu le_rfl,Matrix.one_apply_eq]
-  simp only [hd,Finset.prod_const_one]
+    (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)).det = 1 :=
+  LinearAlgebra.Unitriangular.det_toMatrix
+    (LinearAlgebra.Unitriangular.leadingBlock hr ((RealWhittaker.longestUnipotentEquiv n Fv).symm u))
 
 /-- The pivot exponents lie in the positive-root cone. -/
 theorem tailOrder_nonpos_of_isLongestOrbit (hr : r ≤ n) (u : Nv) (b : Bv) (k : Kv)
@@ -279,15 +263,6 @@ theorem iwasawaOrders_isLocallyConstant : IsLocallyConstant (iwasawaOrders (n :=
   have he : g*k.val = x := by change g*(g⁻¹*x)=x; group
   rw [← he,iwasawaOrders_right_integral]
 
-private theorem ord_prod {T : Type*} (s : Finset T) (f : T → Fvˣ) :
-    v.ord (∏ i ∈ s, f i) = ∑ i ∈ s, v.ord (f i) := by
-  calc
-    v.ord (∏ i ∈ s, f i) = (v.ordHom (∏ i ∈ s, f i)).toAdd := rfl
-    _ = (∏ i ∈ s, v.ordHom (f i)).toAdd :=
-      congrArg Multiplicative.toAdd (map_prod v.ordHom f s)
-    _ = ∑ i ∈ s, (v.ordHom (f i)).toAdd := toAdd_prod s _
-    _ = ∑ i ∈ s, v.ord (f i) := Finset.sum_congr rfl (fun _ _ => rfl)
-
 private theorem bOrders_sum_zero (u : Nv) (b : Bv) (k : Kv)
     (h : w₀*u.val = b.val*k.val) : (∑ i, bOrders v b i) = 0 := by
   have hK : w₀ ∈ Kv := perm_mem_finitePlaceIntegralSubgroup v L
@@ -297,7 +272,7 @@ private theorem bOrders_sum_zero (u : Nv) (b : Bv) (k : Kv)
   rw [map_mul,map_mul,v.ord_mul,v.ord_mul,longest_unipotent_det_one v u,
     v.ord_one, GodementJacquet.determinant_order_eq_zero_of_integral v w₀ hK,
     GodementJacquet.determinant_order_eq_zero_of_integral v k.val k.property,
-    GodementJacquet.upperBorel_det_eq_prod v b, ord_prod v] at he
+    GodementJacquet.upperBorel_det_eq_prod v b, v.ord_prod] at he
   simpa [bOrders] using he.symm
 
 private theorem tail_sum_eq_filter (e : Exponent n) (j : Fin n) :
@@ -340,7 +315,7 @@ theorem iwasawaOrders_positiveCone (u : Nv) : PositiveCone (iwasawaOrders v (w�
   have ht := tailOrder_nonpos_of_isLongestOrbit v (Nat.sub_le n j.val) u f.val.1 f.val.2 f.property
   change v.ord (∏ i : Fin (n-j.val), upperBorelDiagonal n f.val.1
     (tailRow (Nat.sub_le n j.val) i)) ≤ 0 at ht
-  rw [ord_prod v] at ht
+  rw [v.ord_prod] at ht
   have ht' : (∑ i : Fin (n-j.val), e (tailRow (Nat.sub_le n j.val) i)) ≤ 0 := ht
   rw [tail_sum_eq_filter] at ht'
   have hf := Finset.sum_filter_add_sum_filter_not (s := Finset.univ) (p := fun i : Fin n => i<j) (f := e)

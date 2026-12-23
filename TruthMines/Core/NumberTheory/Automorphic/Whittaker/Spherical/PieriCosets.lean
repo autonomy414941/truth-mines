@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Theorem
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
+import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
 
 /-! # Pieri Cosets -/
 
@@ -64,16 +65,12 @@ theorem conj_dominant_integral (m : Fin n → ℤ) (hm : Antitone m)
   rw [hk, zpow_natCast]
   exact uniformizer_natPow_integral v k
 
-private def liftedUnipotentLongest (I : Finset (Fin n)) (c : minusculeFreePositions I → Local.res Fv) : Nv :=
+private def liftedUnipotentLongest (I : Finset (Fin n))
+    (c : minusculeFreePositions I → Local.res Fv) : Nv :=
   ⟨(liftedUnipotent v I c).val, by
-    rw [longestInversion_eq_upperUnipotent,Gn.mem_N]
-    intro i j h
-    rcases h.lt_or_eq with h|h
-    · rw [Matrix.one_apply_ne h.ne']
-      exact (liftedUnipotentBorel v I c).property.1 h
-    · subst j
-      rw [Matrix.one_apply_eq]
-      exact congrArg Units.val (congrFun (liftedUnipotentBorel_diagonal v I c) i)⟩
+    rw [longestInversion_eq_upperUnipotent]
+    exact mem_upperUnipotent_of_diagonal_one v (liftedUnipotentBorel v I c)
+      (liftedUnipotentBorel_diagonal v I c)⟩
 
 theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n))
