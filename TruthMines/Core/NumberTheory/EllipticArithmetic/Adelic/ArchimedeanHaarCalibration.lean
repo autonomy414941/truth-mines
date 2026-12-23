@@ -33,7 +33,10 @@ private theorem map_scaled_localGauge {F : Type*} [NontriviallyNormedField F]
   let : BorelSpace V.toAffine.Point := ⟨nativePointAmbientBorel_eq_borel_compactification V⟩
   let f := completionPointHomeomorph W e he
   change Measure.map f (c • Measure.map f.symm ρ) = c • ρ
-  rw [Measure.map_smul _ f.continuous.measurable.aemeasurable, MeasurableEquiv.map_map_symm f.toMeasurableEquiv]
+  rw [Measure.map_smul _ f.continuous.measurable.aemeasurable]
+  congr 1
+  simpa only [Homeomorph.toMeasurableEquiv_coe, Homeomorph.toMeasurableEquiv_symm_coe] using
+    (MeasurableEquiv.map_map_symm (ν := ρ) f.toMeasurableEquiv)
 
 variable (σ : ∀ v : Place K, Measure v.Completion) [∀ v : Place K, (σ v).IsAddHaarMeasure]
 
@@ -43,7 +46,10 @@ private theorem realCoordinateHaar_eq (v : InfinitePlace K) (h : v.IsReal) :
   let e := (Place.Infinity.equivReal h).toLinearEquiv.toContinuousLinearEquiv.toHomeomorph
   rw [localHaar_eq_smul σ, integralNormalizedLocalHaar, Place.dx_real h]
   change Measure.map e (localAdditiveScale σ (.inf v) • Measure.map e.symm volume) = _
-  rw [Measure.map_smul _ e.continuous.measurable.aemeasurable, MeasurableEquiv.map_map_symm e.toMeasurableEquiv]
+  rw [Measure.map_smul _ e.continuous.measurable.aemeasurable]
+  congr 1
+  simpa only [Homeomorph.toMeasurableEquiv_coe, Homeomorph.toMeasurableEquiv_symm_coe] using
+    (MeasurableEquiv.map_map_symm (ν := (volume : Measure ℝ)) e.toMeasurableEquiv)
 
 private theorem complexCoordinateHaar_eq (v : InfinitePlace K) (h : v.IsComplex) :
     Measure.map (Place.Infinity.equivComplex h) (σ (.inf v)) =
@@ -51,7 +57,10 @@ private theorem complexCoordinateHaar_eq (v : InfinitePlace K) (h : v.IsComplex)
   let e := (Place.Infinity.equivComplex h).toLinearEquiv.toContinuousLinearEquiv.toHomeomorph
   rw [localHaar_eq_smul σ, integralNormalizedLocalHaar, Place.dx_complex h]
   change Measure.map e (localAdditiveScale σ (.inf v) • Measure.map e.symm ((2 : ℝ≥0∞) • volume)) = _
-  rw [Measure.map_smul _ e.continuous.measurable.aemeasurable, MeasurableEquiv.map_map_symm e.toMeasurableEquiv]
+  rw [Measure.map_smul _ e.continuous.measurable.aemeasurable]
+  congr 1
+  simpa only [Homeomorph.toMeasurableEquiv_coe, Homeomorph.toMeasurableEquiv_symm_coe] using
+    (MeasurableEquiv.map_map_symm (ν := ((2 : ℝ≥0∞) • (volume : Measure ℂ))) e.toMeasurableEquiv)
 
 /-- A real affine sheet weighted by the actual transported additive Haar. -/
 def realSheetMeasure (V : WeierstrassCurve ℝ) (v : InfinitePlace K) (h : v.IsReal) : Measure ℝ :=
