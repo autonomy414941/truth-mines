@@ -98,6 +98,11 @@ def residueCardSqrt (v : FinPlace K) : ℂˣ :=
   Units.mk0 (Real.sqrt (v.asIdeal.absNorm : ℝ) : ℂ)
     (by exact_mod_cast (Real.sqrt_pos.2 (finitePlace_residueCard_pos v)).ne')
 
+theorem residueCardSqrt_sq (v : FinPlace K) :
+    (residueCardSqrt v : ℂ)^2 = (v.asIdeal.absNorm : ℂ) := by
+  change (↑(Real.sqrt (v.asIdeal.absNorm : ℝ)) : ℂ)^2 = _
+  rw [← Complex.ofReal_pow,Real.sq_sqrt (by positivity),Complex.ofReal_natCast]
+
 /-- The positive square root of the standard upper-Borel modulus.
 Each positive root contributes `|b_ii / b_jj|_v^(1/2)`. -/
 def borelHalfModulus (v : FinPlace K) (n : ℕ) :
@@ -283,6 +288,21 @@ theorem sphericalValue_mul (f : UnramifiedSphericalSpace v α)
     f.valueAt v α (b.val * k.val) =
       (normalizedUnramifiedCharacter v α b : ℂ) * sphericalEvaluation v α f :=
   fixed_apply_bk v α f b k
+
+/-- Left Borel covariance and right integral invariance on an arbitrary argument. -/
+theorem sphericalValue_mul_left_right (f : UnramifiedSphericalSpace v α)
+    (b : upperBorel (F := (Place.fin v).Completion) n) (g : Gv)
+    (k : finitePlaceIntegralSubgroup n v) :
+    f.valueAt v α (b.val * g * k.val) =
+      (normalizedUnramifiedCharacter v α b : ℂ) * f.valueAt v α g := by
+  change f.val.val.val (b.val * g * k.val) = _ * f.val.val.val g
+  rw [fixed_right_translate]
+  exact f.val.val.property b g
+
+/-- Evaluation of a hyperspecial fixed vector is continuous on the full local group. -/
+theorem UnramifiedSphericalSpace.continuous_valueAt (f : UnramifiedSphericalSpace v α) :
+    Continuous (f.valueAt v α) :=
+  f.val.property.continuous
 
 /-- Casselman's hyperspecial fixed-line theorem, expressed as bijectivity of evaluation. -/
 theorem sphericalEvaluation_bijective : SphericalPrincipalSeriesStatement v α := by
