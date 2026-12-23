@@ -313,7 +313,8 @@ theorem tsum_abs_binaryCoeff_le_log {n N : ℕ} (hn : 0 < n) (hnN : n ≤ N) :
     ∑' q, |binaryCoeff n q| ≤ 6 * (1 + Real.log N) := by
   refine (tsum_abs_binaryCoeff_le hn).trans ?_
   have h1 := card_primeFactors_mul_log_two_le hn
-  have h2 : Real.log n ≤ Real.log N := Real.log_le_log (by exact_mod_cast hn) (by exact_mod_cast hnN)
+  have h2 : Real.log n ≤ Real.log N :=
+    Real.log_le_log (by exact_mod_cast hn) (by exact_mod_cast hnN)
   nlinarith [Real.log_two_gt_d9, (Nat.cast_nonneg #n.primeFactors : (0 : ℝ) ≤ _)]
 
 /-- The partial sums of the singular series are at most `6 (1 + log N)` for `n ≤ N`. -/
