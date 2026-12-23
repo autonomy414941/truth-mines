@@ -38,7 +38,7 @@ namespace TruthMines.Core.NumberTheory.Analytic
 noncomputable def primeExpSum (N : ℕ) (α : ℝ) : ℂ :=
   ∑ n ∈ Ioc 0 N, (Λ n : ℂ) * (𝐞 (α * n) : ℂ)
 
-private lemma chebyshevConst_le : Real.log 4 + 4 ≤ 5.4 := by
+private lemma log_four_add_four_le : Real.log 4 + 4 ≤ 5.4 := by
   have h1 : Real.log 4 = 2 * Real.log 2 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
     norm_num
@@ -49,9 +49,9 @@ private lemma chebyshevConst_le : Real.log 4 + 4 ≤ 5.4 := by
 private lemma sum_vonMangoldt_le (N : ℕ) : ∑ n ∈ Ioc 0 N, Λ n ≤ 5.4 * N := by
   have h1 := Chebyshev.psi_le_const_mul_self (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
   rw [Chebyshev.psi, Nat.floor_natCast] at h1
-  exact h1.trans (mul_le_mul_of_nonneg_right chebyshevConst_le (Nat.cast_nonneg N))
+  exact h1.trans (mul_le_mul_of_nonneg_right log_four_add_four_le (Nat.cast_nonneg N))
 
-theorem norm_vonMangoldt_mul_fourierChar (n : ℕ) (x : ℝ) :
+private lemma norm_vonMangoldt_mul_fourierChar (n : ℕ) (x : ℝ) :
     ‖(Λ n : ℂ) * (𝐞 x : ℂ)‖ = Λ n := by
   rw [norm_mul, Circle.norm_coe, mul_one, Complex.norm_real,
     Real.norm_of_nonneg vonMangoldt_nonneg]
