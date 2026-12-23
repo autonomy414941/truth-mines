@@ -26,17 +26,20 @@ arbitrary signature `(r₁, r₂)`) on the complete `Aut_{K̄}(E) ≠ {±1}` CM 
    `P : Fin r → (C • (W.baseChange K)).toAffine.Point` (`0 < r`),
    `AlgebraicIndependent ℚ ![realPeriod W, Real.pi, numberFieldBsdRegulator (C • (W.baseChange K)) P]`
    (and hence also `![realPeriod W, Real.pi, mordellWeilRegulator (C • (W.baseChange K))]` whenever
-   `0 < Module.finrank ℤ (C • (W.baseChange K)).toAffine.Point`). On CM curves,
-   `(complexPeriod W)² ∈ ℚˣ · (realPeriod W)⁴`, so 3-tuple independence is sharp.
+   `0 < Module.finrank ℤ (C • (W.baseChange K)).toAffine.Point`). Informally, since `τ` lies in
+   `ℚ(√-3)` or `ℚ(i)` on these CM curves, `(complexPeriod W)²` is a rational multiple of
+   `(realPeriod W)⁴`, so 3-tuple independence cannot be enlarged by `complexPeriod W`.
 2. **Canonical Height and BSD Regulator Transcendence on `j(E) ∈ {0, 1728}` Over Arbitrary Number
    Fields (`transcendental_numberFieldBsdRegulator_of_j_zero_or_1728`,
    `transcendental_mordellWeilRegulator_of_j_zero_or_1728`,
    `transcendental_numberFieldNeronTateHeight_of_j_zero_or_1728`)**:
-   Resolves J. H. Silverman's canonical-height and elliptic-regulator transcendence conjectures
-   (MathOverflow #56331, 2013; MathOverflow #291723, 2018; AWS 2024 Lecture Notes Question 5.8)
+   Resolves J. H. Silverman's canonical-height transcendence conjecture (MathOverflow #56331, 2011)
+   and the elliptic-regulator transcendence question posed on MathOverflow #291723 (`user19475`,
+   2018) on the `j ∈ {0, 1728}` locus across all number fields:
    for every number field `K` and every `K`-curve `E : WeierstrassCurve K` (`[E.IsElliptic]`) with
    `E.j = 0 ∨ E.j = 1728` (including intrinsic `K`-sextic and `K`-quartic twists that do not descend
-   to quadratic twists of any rational curve).
+   to quadratic twists of any rational curve), `numberFieldBsdRegulator E P`,
+   `mordellWeilRegulator E`, and `numberFieldNeronTateHeight E P` are transcendental over `ℚ`.
 -/
 
 @[expose] public section
@@ -1005,12 +1008,6 @@ private def pointEquivOfCurveEqCM {F : Type*} [Field F] [DecidableEq F]
     W₁.toAffine.Point ≃+ W₂.toAffine.Point :=
   h ▸ AddEquiv.refl _
 
-private theorem pointEquivOfCurveEqCM_some {F : Type*} [Field F] [DecidableEq F]
-    {W₁ W₂ : WeierstrassCurve F} (h : W₁ = W₂) (x y : F)
-    (hns₁ : W₁.toAffine.Nonsingular x y) (hns₂ : W₂.toAffine.Nonsingular x y) :
-    pointEquivOfCurveEqCM h (Point.some x y hns₁) = Point.some x y hns₂ := by
-  subst h; rfl
-
 private theorem numberFieldBsdRegulator_of_curveEqCM
     {K : Type*} [Field K] [NumberField K] [DecidableEq K]
     {W₁ W₂ : WeierstrassCurve K} [h₁ : W₁.IsElliptic] [h₂ : W₂.IsElliptic]
@@ -1349,8 +1346,9 @@ private theorem exists_pow_root_extension
   exact ⟨L_ext, inferInstance, ι_KL, u_L, hu_ne, hu_pow⟩
 
 /-- **Transcendence of the Arbitrary-Rank Number-Field Regulator for All `j ∈ {0, 1728}` Curves
-Over Arbitrary Number Fields `K`** (Silverman, MathOverflow #56331, #291723, AWS 2024 Question 5.8,
-complete `Aut_{K̄}(E) ≠ {±1}` sextic/quartic twist locus):
+Over Arbitrary Number Fields `K`** (answering the elliptic-regulator transcendence question of
+MathOverflow #291723, `user19475`, 2018, on the complete `Aut_{K̄}(E) ≠ {±1}` sextic/quartic twist
+locus across all number fields):
 
 For every algebraic number field `K`, every elliptic curve `E : WeierstrassCurve K` (`[E.IsElliptic]`)
 with `E.j = 0 ∨ E.j = 1728`, and every `ℤ`-linearly independent `r`-tuple
@@ -1533,8 +1531,8 @@ theorem transcendental_mordellWeilRegulator_of_j_zero_or_1728
     E hj hrk (exists_basis_modTorsion E).choose_spec.1
 
 /-- **Transcendence of Silverman's Canonical Néron–Tate Height `numberFieldNeronTateHeight` for All
-`j ∈ {0, 1728}` Curves Over Arbitrary Number Fields `K`** (Silverman, MathOverflow #56331 & #291723,
-AWS 2024 Lecture Notes Question 5.8):
+`j ∈ {0, 1728}` Curves Over Arbitrary Number Fields `K`** (J. H. Silverman, MathOverflow #56331,
+2011; cf. MathOverflow #291723, 2018):
 
 For every number field `K`, every elliptic curve `E : WeierstrassCurve K` (`[E.IsElliptic]`) with
 `E.j = 0 ∨ E.j = 1728`, and every non-torsion `K`-rational point `P : E.toAffine.Point`
