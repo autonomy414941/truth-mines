@@ -168,6 +168,34 @@ the regulator. The estimates do not require optimal extrema
 The enclosure is an exact-real statement, not an executable
 implementation or a bit-complexity bound.
 
+[Heights/LocalNeronHeightRealAGM.lean](Heights/LocalNeronHeightRealAGM.lean)
+proves real Bost–Mestre correctness and certified truncation, following
+[Müller–Stoll, §5](https://doi.org/10.1112/S1461157016000139) and
+[Bradshaw, §6.1](https://www.sagemath.org/files/thesis/bradshaw-thesis-2010.pdf#page=54).
+`IsBostMestreSeed` records actual roots, changes of Weierstrass coordinates,
+and the homogeneous isogeny and doubling equations for the supplied
+point. It never refers to the unknown height. A constant seed requires
+doubling to the identity; otherwise the nonnegative x-coordinate and
+both logarithmic scales come from those equations. The formalization
+doubles every point, not only on the second connected component, using
+the exact native homogeneous scale (for an affine split point with
+nonidentity double, `4y²`); it does not use the logarithmic term printed
+in (5.2). Every real point has
+a seed and every such seed gives valid intervals.
+
+For the positive split chart, the finite upper endpoint has lower allowance
+`(4/3) * 2^N * (a_N / b_N - 1)`. If the initial ratio is at most
+`2^(2^m)`, the width at step `m+n` is bounded by an explicit multiple of
+`2^(m+n) * (1/8)^(2^n)`. This differs from the linear Tate-series
+truncation above and does not use the unrestricted initial-gap estimate
+displayed before (5.5) of the paper's arXiv v2. The normalized real-place
+entries certify the existing number-field local Néron-height summand
+from any admissible seed and guarantee that such a seed exists.
+Their width is divided by two. The rate depends on the initial ratio,
+not a proved bound on that ratio or on the step count in terms of the
+Weierstrass coefficients. No bit-complexity bound, certified
+floating-point implementation, or complex-place AGM is asserted.
+
 [Heights/LocalTateReconstruction.lean](Heights/LocalTateReconstruction.lean)
 formalizes exact finite-place reconstruction for a specified completion of
 a number field, following [Müller–Stoll, Algorithm 4.4 and Proposition 4.5](https://arxiv.org/pdf/1509.08748#page=6).
