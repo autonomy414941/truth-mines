@@ -684,8 +684,9 @@ At `szekeresRefPoint4 = (0, -1/2, 0, 0) ∈ futureHorizonDomain4`, the lowered R
 bivector operator `B ↦ (a, b) ↦ ∑_{c, d} R_{abcd}(z₀) B^{cd}` of `polarizedSzekeresVacuumExpData4 p_star α h`
 has trivial kernel on the `6`-dimensional space of skew-symmetric `4 × 4` bivectors `B`.
 Equivalently, the curvature endomorphisms at `z₀` span the entire `6`-dimensional Lorentz Lie
-algebra `𝔰𝔬(1, 3)` (excluding all special Lorentz holonomy subalgebras such as pp-wave `sim(2)`
-holonomy). -/
+algebra `𝔰𝔬(1, 3)`, excluding all proper special Lorentz holonomy subalgebras (both the abelian
+null-rotation subalgebras `⊆ ℝ²` of 4D pp-waves — see Globke–Leistner, `arXiv:1410.3572`, Section 3,
+p. 8 — and the larger `4`-dimensional null-line stabilizer subalgebra `𝔰𝔦𝔪(2) ⊂ 𝔰𝔬(1, 3)`). -/
 theorem polarizedSzekeresVacuum_riemannBivector_ker_trivial
     {p_star α : ℝ} (h : ValidEpdParams p_star α)
     (B : Matrix (Fin 4) (Fin 4) ℝ)

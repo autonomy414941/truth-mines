@@ -71,19 +71,27 @@ connection bounds (`p / (p - 1) ∈ (1, 2)`).
    in Main Theorems 1A–1B have `H_conn ∈ L^2` via `memLp_envVSzek_two`, so that extra generality is
    not exercised by those examples.)
 
-   This advances the general `C⁰ ∩ W^{1,p}_{loc}` (`1 < p < ∞`) curvature-driven inextendibility
-   problem highlighted in J. Sbierski, *Invent. Math.* **243** (2026), 961–991
-   (`arXiv:2409.18838v2`, pp. 3–4), across the super-quadratic range `2 < p < ∞` (whereas Y. Li,
-   `hexagon:2612.01346v1`, Theorem 4.2 and Remark 4.3, p. 11, derives local first-order shear
-   `p`-energy transfer for `1 < p ≤ 2` from off-tube volume integrability `q ∈ L^1`, noting that
-   this bound gives no estimate for `q^{p/2}` when `p > 2` so `2612.01346v1`'s argument does not
-   cover `p > 2` from those optical inputs). For the critical `p = 2` (`C⁰ ∩ W^{1,2}_{loc}`) case,
-   Sbierski's Remark 3.38 (p. 20) separately notes that squaring and integrating his Step 3
-   curvature estimate gives a possible approach, and identifies the Step 2 obstacle that below
-   Lipschitz regularity the boundary chart identification map need not extend as a `C¹`
-   diffeomorphism to the boundary; Main Theorem 2 requires `2 < p < ∞` (dual exponent
-   `p / (p - 1) ∈ (1, 2)`), so `p = 2` (where the dual exponent becomes `p / (p - 1) = 2`,
-   corresponding to `H_conn ∈ L^2(-V_max, 0)`) lies outside Main Theorem 2 and remains open.
+   J. Sbierski, *Invent. Math.* **243** (2026), 961–991 (`arXiv:2409.18838v2`, pp. 3–4), poses
+   *"the problem of how to capture geometrically the 'rate of the blow up' of the connection, i.e.,
+   an inextendibility statement in `C⁰ ∩ W^{1,p}_{loc}`, `1 < p < ∞`"* as *"a challenging open
+   problem"*. Y. Li, `hexagon:2612.01346v1` (Theorem 1.1, Corollary 1.2, Theorem 1.3, Theorem 4.2,
+   and Remark 4.3, p. 11), settles this in Luk's 4D bifurcate vacuum characteristic class under
+   two-sided initial shear `L^2`- or `L^p`-energy divergence (`1 < p ≤ 2`, extending to `p ≤ s ≤ ∞`
+   by finite-volume `L^s ⊆ L^p` inclusion, while Remark 4.3 notes that its off-tube `q ∈ L^1` bound
+   does not yield an analogous `p > 2` local shear-transfer statement). Here we take a
+   curvature-driven specialization across the super-quadratic range `2 < p < ∞`, covering 4D
+   pure-vacuum spacetimes without parallel vectors whose connection is locally square-integrable
+   (`H_conn ∈ L^2`, hence future `C⁰ ∩ W^{1,2}_{loc}`-extendible and outside Li's `1 < p ≤ 2`
+   shear-divergence hypotheses) yet fails `L^p` above a prescribed threshold `p_* ≥ 2`. Separately,
+   for `p = 2` (`C⁰ ∩ W^{1,2}_{loc}`), Sbierski's Remark 3.38 (p. 20) proposes squaring and
+   integrating his Step 3 curvature estimate and identifies the Step 2 obstacle that below Lipschitz
+   regularity the boundary chart identification map need not extend as a `C¹` diffeomorphism to the
+   boundary; while `C⁰ ∩ W^{1,2}_{loc}` inextendibility is proved via shear energy in Li's
+   `hexagon:2612.01346v1` (Theorem 1.1) and generically near a fixed two-ended rotating subextremal
+   Kerr bridge in OpenAI's `doi:10.83295/42jj-ered`, Sbierski's curvature-based `p = 2` route is not
+   resolved here: Main Theorem 2 is scoped to `2 < p < ∞` (at `p = 2` its dual exponent
+   `p / (p - 1) = 2` requires `H_conn ∈ L^2(-V_max, 0)`, and all models in Main Theorems 1A–1B have
+   `H_conn ∈ L^2` and contain `2` in their spectrum).
 -/
 
 @[expose] public noncomputable section

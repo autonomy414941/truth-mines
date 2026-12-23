@@ -27,11 +27,14 @@ Analytical core of the non-pp-wave curvature-blow-up obstruction to `C⁰ ∩ W^
 3. Shifted-slice spatial and time integration by parts (`shifted_slice_pderiv4_ibp`) under a
    Lipschitz boundary graph `y₀ = f(y')` via Rademacher's theorem (`LipschitzWith.ae_differentiableAt`
    and `LipschitzWith.integral_lineDeriv_mul_eq`).
-4. `shiftedCurvatureIntegral4_memLp`: whenever `2 ≤ p < ∞`, `g_chart` is `C²` on the open depth-`2τ₀`
-   collar `U_<` with weak `L^p` derivatives on the compact collar `K_collar`, and the test tensor
-   `T_test` is `C¹` and bounded on `U_<` with conjugate-exponent derivatives
-   `pderiv4 a T_test ∈ L^{p/(p-1)}(U_<)`, the shifted-graph curvature integral
-   `τ ↦ shiftedCurvatureIntegral4 g_chart T_test f χ τ₀ τ` lies in `L^p(0, τ₀)`.
+4. `shiftedCurvatureIntegral4_memLp`: whenever `2 ≤ p < ∞` with Hölder conjugate `q`, `f` is
+   Lipschitz, `χ` is smooth and compactly supported in `ball 0 r`, `g_chart` is `C^∞` on the open
+   depth-`2τ₀` collar `U_<` with uniformly bounded metric components (`|g_chart y μ ν| ≤ Cg`),
+   uniformly bounded inverse-metric components (`|(g_chart y)⁻¹ μ ν| ≤ 2`), nonvanishing determinant
+   (`(g_chart y).det ≠ 0`), and distributional `L^p` weak derivatives on the compact collar
+   `K_collar ⊆ c_target`, and the test tensor `T_test` is `C¹` and uniformly bounded (`|T_test| ≤ CT`)
+   on `U_<` with conjugate-exponent derivatives `pderiv4 e T_test ∈ L^q(U_<)`, the shifted-graph
+   curvature integral `τ ↦ shiftedCurvatureIntegral4 g_chart T_test f χ τ₀ τ` lies in `L^p(0, τ₀)`.
 -/
 
 @[expose] public noncomputable section

@@ -121,54 +121,76 @@ connection bounds ($p/(p-1) \in (1, 2)$).
   $\hat{e}_A = e_A - (e_{A,0}/\xi_0)\xi$ and $(1 + q)^{-4}$ boost-damped null bivector test tensor
   (`auxWindowedBoostTestArray4`, `BoostBivectorAlgebra.lean`,
   `DoubleNullCurvatureObstruction.lean`), ensuring $|T_{\mathrm{test}}| \le 20$ and
-  $\partial T_{\mathrm{test}} \in L^{p/(p-1)}(U_{\mathrm{col}})$ across $U_{\mathrm{col}}$ while
-  maintaining a uniform positive lower bound on the tidal curvature contraction along
-  $E_{\mathrm{good}}$.
+  $\partial T_{\mathrm{test}} \in L^{p/(p-1)}(U_{\mathrm{col}})$ across $U_{\mathrm{col}}$. Along
+  $E_{\mathrm{good}}$ (where $q \le Q_{\max}$), the curvature contraction
+  $\Phi_{\mathrm{curv}}(y) = \sum T_{\mathrm{test},abcd} R_{abcd}$ satisfies the pointwise lower
+  bound $c_0\,\xi_0(y)\,R_{\mathrm{low}}(V(y)) - C_{\mathrm{rem,tot}} F_{\mathrm{rem}}(y) \le \Phi_{\mathrm{curv}}(y)$
+  with strictly positive coefficient $c_0 = \tfrac{30\,b_{\min}}{(1 + Q_{\max})^4} c_{\mathrm{low,band}} > 0$
+  (where $R_{\mathrm{low}} \ge 0$ is nonnegative and $F_{\mathrm{rem}}$ is controlled by the
+  $L^1(-V_{\max}, 0)$ remainder $H_{\mathrm{rem}}$), while everywhere on $U_{\mathrm{col}}$ one has
+  $-C_{\mathrm{rem,tot}} F_{\mathrm{rem}}(y) \le \Phi_{\mathrm{curv}}(y)$, so the integrated
+  remainder over the collar contributes a uniformly bounded error when bounding the shifted
+  curvature integral from below by $\int_{-\delta}^{-\sigma} R_{\mathrm{low}}(v)\,dv$.
 * **Yangcheng Li, [`hexagon:2612.01346v1`](https://hexagonmath.org/pdf/2612.01346v1) (Dec 12, 2026) & [`hexagon:2612.02729v1`](https://hexagonmath.org/pdf/2612.02729v1) (Dec 16, 2026):**
-  `2612.01346v1` (Theorem 4.2, Proposition 4.8, Corollary 4.9, Proposition 4.10) proves local
-  generatorwise first-order optical shear $p$-energy transfer for $1 < p \le 2$ (realizing exact
-  optical warped-product spectra with $\beta_{\max} \le 1/2$, i.e. $p_* \in (1, 2]$, in Proposition
-  4.8 / Corollary 4.9 and $p_* \in (1, 2)$ in Proposition 4.10), and constructs actual 4D
-  pure-vacuum characteristic developments (from Luk's singular characteristic data with diverging
-  initial shear $q$-energy for every $q > 1$ a.e. on both initial null faces) realizing the exact
-  singleton future Sobolev extension spectrum $\{1\}$ (Corollary 6.2 and Proposition 6.3, pp. 19–21;
-  this is the closest exact 4D vacuum Sobolev spectrum outside the plane-wave class and is disjoint
-  from the thresholds $p_* \ge 2$ proved here). Unlike our `hw₀_collinear` / $(\xi_0, \zeta_0, U_{\mathrm{aff}})$
-  window setup, `2612.01346v1` uses optical hypotheses under which the available off-tube boost
-  control on the $b$-cutoff support $D_b$ is the volume integral $\int_{D_b} q\,d\mu_g \le C$
-  (from monotonicity of $u$); Remark 4.3 (p. 11) notes that `(4.13)` bounds $q^{p/2}$ for
-  $1 < p \le 2$ (`1 + \sqrt{q} \in L^p(D_b)`) whereas that argument gives no bound for $q^{p/2}$
-  when $p > 2$, so `2612.01346v1`'s argument does not cover $p > 2$ local shear transfer from those
-  inputs (while exclusion at larger exponents $s \ge p$ in Theorem 4.6 and Corollaries 6.1–6.2
-  follows from exclusion at $p \in (1, 2]$ by finite-volume $L^s \subseteq L^p$ inclusion), and
-  Remark 6.4 (p. 21) notes that `2612.01346v1` does not infer inextendibility from curvature blow-up
-  alone. `2612.02729v1` excludes $C^0 \cap W^{1,4}_{\mathrm{loc}}$ extensions of non-flat periodic
-  $T^2$-symmetric vacuum developments on $T^3$ with nonzero twist via connection concentration. Main
-  Theorems 1A–1B and 2 operate directly from tidal curvature blow-up across $2 < p < \infty$,
-  yielding exact thresholds $p_* \ge 2$ in polarized pure vacuum without parallel vectors.
-* **Jan Sbierski, [*Invent. Math.* **243** (2026), 961–991 (`arXiv:2409.18838v2`)](https://arxiv.org/pdf/2409.18838), pp. 3–4 & Remark 3.38 (p. 20), and `p = 2` Scope:**
-  Sbierski (pp. 3–4) highlights that establishing curvature-driven inextendibility of weak null
-  singularities in $C^0 \cap W^{1,p}_{\mathrm{loc}}$ ($1 < p < \infty$) *"remains a challenging open
-  problem"*, and proves Theorem 3.14 establishing $C^{0,1}_{\mathrm{loc}}$ (Lipschitz)
-  inextendibility of unpolarized weak null singularities. Separately, in Remark 3.38 (p. 20),
-  Sbierski observes that squaring his Step 3 integrated-curvature estimate and integrating once more
-  in $\underline{u}_k$ *"gives a possible approach"* to $\tilde{g} \in C^0$ with
+  In `2612.01346v1`, for Luk's full 4D bifurcate vacuum characteristic product
+  $(0, U_*) \times (0, V_*) \times S^2$, **Theorem 1.1** (p. 2) excludes all future
+  $C^0 \cap W^{1,2}_{\mathrm{loc}}$ metric extensions (with arbitrary smooth extension structure,
+  answering Luk's Remark 6 question in the negative in that setting) when **both** initial null
+  faces have a.e. infinite shear square-energy ($L^2$); **Corollary 1.2** (p. 2) extends that
+  exclusion to every $2 \le p \le \infty$; and **Theorem 1.3** (p. 2; proved via local transfer
+  **Theorem 4.2** and global **Theorem 4.6**) excludes future $C^0 \cap W^{1,s}_{\mathrm{loc}}$
+  extensions ($p \le s \le \infty$, $1 < p \le 2$) when both initial null faces have a.e. infinite
+  shear $p$-energy. In addition, Propositions 4.8 and 4.10 / Corollary 4.9 realize exact non-vacuum
+  optical warped-product spectra with $p_* \in (1, 2]$, and **Corollary 6.2** and **Proposition 6.3**
+  (pp. 19–21) construct actual 4D pure-vacuum characteristic developments (with diverging initial
+  shear $q$-energy for every $q > 1$ a.e. on both initial null faces) realizing the exact singleton
+  future Sobolev extension spectrum $\{1\}$ (the closest exact 4D vacuum Sobolev spectrum outside
+  the plane-wave class, disjoint from the thresholds $p_* \ge 2$ proved here). Under
+  `2612.01346v1`'s optical hypotheses, the off-tube boost control on the $b$-cutoff support $D_b$
+  is the volume integral $\int_{D_b} q\,d\mu_g \le C$; **Remark 4.3** (p. 11) notes that `(4.13)`
+  bounds $q^{p/2}$ for $1 < p \le 2$ (`1 + \sqrt{q} \in L^p(D_b)`) whereas that argument gives no
+  bound for $q^{p/2}$ when $p > 2$, so `2612.01346v1`'s argument does not cover $p > 2$ local shear
+  transfer from those inputs (while exclusion at larger exponents $s \ge p$ in Corollary 1.2,
+  Theorem 1.3, Theorem 4.6, and Corollaries 6.1–6.2 follows from exclusion at $p \in (1, 2]$ by
+  finite-volume $L^s \subseteq L^p$ inclusion), and **Remark 6.4** (p. 21) notes that `2612.01346v1`
+  does not infer inextendibility from curvature blow-up alone. `2612.02729v1` (Theorem 1.1, p. 8)
+  excludes $C^0 \cap W^{1,4}_{\mathrm{loc}}$ extensions of non-flat periodic $T^2$-symmetric vacuum
+  developments on $T^3$ with nonzero twist via a one-sided Killing estimate and twist rigidity.
+  Relative to `2612.01346v1`, what is new here for $p > 2$ is covering 4D pure-vacuum spacetimes
+  without parallel vector fields whose connection is locally square-integrable ($H_{\mathrm{conn}} \in L^2$,
+  so they **are** future $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible and are not covered by Li's
+  $1 < p \le 2$ initial shear-divergence hypotheses) yet fails $L^p$ above a prescribed threshold
+  $p_* \ge 2$, deduced directly from tidal curvature blow-up.
+* **Jan Sbierski, [*Invent. Math.* **243** (2026), 961–991 (`arXiv:2409.18838v2`)](https://arxiv.org/pdf/2409.18838), pp. 3–4 & Remark 3.38 (p. 20), and Scoped `p = 2` Status:**
+  Sbierski (pp. 3–4) poses *"the problem of how to capture geometrically the 'rate of the blow up'
+  of the connection, i.e., an inextendibility statement in $C^0 \cap W^{1,p}_{\mathrm{loc}}$,
+  $1 < p < \infty$"* as *"a challenging open problem"*, and proves Theorem 3.14 establishing
+  $C^{0,1}_{\mathrm{loc}}$ (Lipschitz) inextendibility of unpolarized weak null singularities from
+  curvature blow-up. (Restricting that general $1 < p < \infty$ problem to curvature-driven
+  obstructions across $2 < p < \infty$ is this package's specialization; as noted above, Li's
+  `hexagon:2612.01346v1` Theorems 1.1 and 1.3 address the shear-energy regime $1 < p \le 2$ on
+  bifurcate vacuum characteristic products.) Separately, in Remark 3.38 (p. 20), Sbierski observes
+  that squaring his Step 3 integrated-curvature estimate and integrating once more in
+  $\underline{u}_k$ *"gives a possible approach"* to $\tilde{g} \in C^0$ with
   $\partial \tilde{g} \in L^2_{\mathrm{loc}}$, and identifies the obstacle as Step 2 (*"the main
   problem with implementing this idea of proof is that the analogue of Step 2 is not known to
   hold"*): below Lipschitz regularity, the boundary chart identification map need not extend as a
   $C^1$ diffeomorphism to the boundary.
 
-  **The critical $p = 2$ ($C^0 \cap W^{1,2}_{\mathrm{loc}}$) problem remains open and is not solved
-  here.** Main Theorem 2 (`polarized_double_null_curvature_obstruction_W1p`, `Main.lean`) explicitly
-  requires $2 < p < \infty$, pairing $\partial g_{\mathrm{ext}} \in L^p_{\mathrm{loc}}$ against
-  $\partial T_{\mathrm{test}} \in L^{p/(p-1)}_{\mathrm{loc}}$ with dual exponent
-  $p/(p-1) \in (1, 2)$ via Rademacher under-graph collar integration by parts; the endpoint $p = 2$
-  (where the dual exponent becomes $p/(p-1) = 2$, corresponding to reference connection control
-  $H_{\mathrm{conn}} \in L^2(-V_{\max}, 0)$) is outside Main Theorem 2. Likewise, all polarized
-  Szekeres models in Main Theorems 1A–1B contain $2$ in their verified spectrum ($[1, p_*)$ with
-  $p_* > 2$ or $[1, p_*]$ with $p_* \ge 2$, including $[1, 2]$ at $p_* = 2$), so all of them **are**
-  future $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible (and are future
-  $C^0 \cap W^{1,p}_{\mathrm{loc}}$-inextendible for $p > p_*$, or $p \ge p_*$ when $\alpha = 0$).
+  **Sbierski's curvature-based $p = 2$ ($C^0 \cap W^{1,2}_{\mathrm{loc}}$) route in Remark 3.38 is
+  not resolved here** (whereas $C^0 \cap W^{1,2}_{\mathrm{loc}}$ future inextendibility has been
+  proved under two-sided initial shear $L^2$-divergence in Li's `hexagon:2612.01346v1` Theorem 1.1
+  and generically near a fixed two-ended rotating subextremal Kerr bridge in OpenAI's
+  `doi:10.83295/42jj-ered`). Although the shifted-collar integration-by-parts helper
+  `shiftedCurvatureIntegral4_memLp` (`ShiftedCurvatureLp.lean`) holds for $2 \le p < \infty$, Main
+  Theorem 2 (`polarized_double_null_curvature_obstruction_W1p`, `Main.lean`) is scoped to
+  $2 < p < \infty$ (dual exponent $p/(p-1) \in (1, 2)$): at $p = 2$ the dual exponent becomes
+  $p/(p-1) = 2$, requiring $H_{\mathrm{conn}} \in L^2(-V_{\max}, 0)$, and every polarized Szekeres
+  model in Main Theorems 1A–1B satisfies $H_{\mathrm{conn}} \in L^2$ (`memLp_envVSzek_two`) and
+  contains $2$ in its verified spectrum ($[1, p_*)$ with $p_* > 2$ or $[1, p_*]$ with $p_* \ge 2$,
+  including $[1, 2]$ at $p_* = 2$), so every model in this family **is** future
+  $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible (and future $C^0 \cap W^{1,p}_{\mathrm{loc}}$-inextendible
+  for $p > p_*$, or $p \ge p_*$ when $\alpha = 0$).
 * **Other 2026 Results:**
   - [Jonathan Luk & Jan Sbierski, `arXiv:2604.04877`](https://arxiv.org/abs/2604.04877) and
     [Sebastian Gurriaran, `arXiv:2603.17911`](https://arxiv.org/abs/2603.17911) prove formation of
@@ -177,9 +199,9 @@ connection bounds ($p/(p-1) \in (1, 2)$).
   - [Peter Cameron & Jan Sbierski, `arXiv:2609.05167`](https://arxiv.org/abs/2609.05167) proves
     inextendibility *within the class of spherically symmetric extensions* with continuous metric and
     Christoffel symbols in $L^s_{\mathrm{loc}}$ ($s > 1$).
-  - [Preprint `doi:10.83295/42jj-ered` (Sept 23, 2026)](https://doi.org/10.83295/42jj-ered) proves
-    that in a weighted smooth neighborhood of a fixed two-ended subextremal rotating Kerr initial
-    data set, the data whose maximal globally hyperbolic development admits a future
+  - [OpenAI, *"Generic Future Inextendibility with Square-Integrable Connection Near a Fixed Kerr Spacetime"*, `doi:10.83295/42jj-ered` (Sept 23, 2026)](https://doi.org/10.83295/42jj-ered)
+    proves that in a tenth-seminorm weighted smooth neighborhood of a fixed two-ended subextremal
+    rotating Kerr bridge, the data whose maximal globally hyperbolic development admits a future
     $C^0 \cap W^{1,2}_{\mathrm{loc}}$ extension form a Baire-meagre subset.
   - [Sergio L. Cacciatori & Pietro Ursino, `arXiv:2612.31023`](https://arxiv.org/abs/2612.31023)
     proves residual $C^2$ strong cosmic censorship for smooth vacuum Gowdy spacetimes on $S^3$.

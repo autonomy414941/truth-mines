@@ -75,15 +75,6 @@ lemma convex_gt_band_helper {x y c : ℝ} (hx : x < c) (hy : y < c)
   have := convex_lt_band_helper (neg_lt_neg hx) (neg_lt_neg hy) ha hb hab
   linarith
 
-lemma convex_futureHorizonDomain4 : Convex ℝ (futureHorizonDomain4 : Set Vec4) := by
-  intro x hx y hy a b ha hb hab
-  rcases hx with ⟨hx0, hx1, hx2⟩
-  rcases hy with ⟨hy0, hy1, hy2⟩
-  refine ⟨?_, ?_, ?_⟩
-  · simpa using convex_lt_band_helper hx0 hy0 ha hb hab
-  · simpa using convex_lt_band_helper hx1 hy1 ha hb hab
-  · simpa using convex_gt_band_helper hx2 hy2 ha hb hab
-
 lemma convex_extHorizonDomain4 (V_max : ℝ) : Convex ℝ (extHorizonDomain4 V_max : Set Vec4) := by
   intro x hx y hy a b ha hb hab
   rcases hx with ⟨hx0, hx1, hx2⟩
@@ -92,11 +83,6 @@ lemma convex_extHorizonDomain4 (V_max : ℝ) : Convex ℝ (extHorizonDomain4 V_m
   · simpa using convex_lt_band_helper hx0 hy0 ha hb hab
   · simpa using convex_lt_band_helper hx1 hy1 ha hb hab
   · simpa using convex_gt_band_helper hx2 hy2 ha hb hab
-
-instance connectedSpace_futureHorizonDomain4 : ConnectedSpace futureHorizonDomain4 := by
-  have hne : (futureHorizonDomain4 : Set Vec4).Nonempty :=
-    ⟨mkVec4 0 (-1 / 2) 0 0, by simp [futureHorizonDomain4, mkVec4]; norm_num⟩
-  exact isConnected_iff_connectedSpace.mp ⟨hne, convex_futureHorizonDomain4.isPreconnected⟩
 
 lemma connectedSpace_extHorizonDomain4 {V_max : ℝ} (hV : 0 < V_max) :
     ConnectedSpace (extHorizonDomain4 V_max) := by
