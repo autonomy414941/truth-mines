@@ -319,6 +319,14 @@ private theorem fixed_span_of_conjugate_level
   · intro c y _ hy
     rw [LinearMap.map_smul,hy]
 
+/-- Evaluate an invariant functional through its coinvariant factorization. -/
+private theorem eval_eq_of_coinvariants_eq {T E : Type*}
+    [Monoid T] [AddCommGroup E] [Module ℂ E] (ρ : Representation ℂ T E)
+    (A : E →ₗ[ℂ] ℂ) (hA : ∀ g : T, A.comp (ρ g) = A) {x y : E}
+    (h : Coinvariants.mk ρ x = Coinvariants.mk ρ y) : A x = A y :=
+  congrArg (Coinvariants.lift ρ A hA) h
+
+set_option maxHeartbeats 400000 in
 /-- Uniform Bruhat averaging preserves the evaluations fixed by its level. -/
 theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
     (r : ℕ) (hr : r < reverseScore n)
@@ -368,8 +376,8 @@ theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
       exact ⟨g.val,rfl⟩
     · intro A hA
       have hτA (g : J) : A.comp (τ g) = A := LinearMap.ext (hA g)
-      have he := congrArg (fun u : Coinvariants τ => Coinvariants.lift τ A hτA u) hq
-      simpa only [Coinvariants.lift_mk] using he
+      exact eval_eq_of_coinvariants_eq
+        (T := ↥J) (E := UnramifiedPrincipalSeriesSpace v (a i)) τ A hτA hq
   choose z hspan hq hfix using hAvg
   refine ⟨M,z,?_,?_,hq⟩
   · obtain ⟨H,hH⟩ := hf

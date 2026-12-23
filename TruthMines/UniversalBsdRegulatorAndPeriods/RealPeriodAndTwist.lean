@@ -2,6 +2,7 @@ module
 
 public import TruthMines.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PeriodScaling
 
 /-!
 # Archimedean Néron Real Period and Complete Real-`q` Uniformization (`j ∈ ℚ`)
@@ -72,83 +73,27 @@ theorem measurableSet_realPosLocus (W : WeierstrassCurve ℚ) :
 theorem realCubic_comp_variableChange (C : VariableChange ℚ) (W : WeierstrassCurve ℚ) (x' : ℝ) :
     realCubic W (((C.u : ℚ) : ℝ) ^ 2 * x' + (C.r : ℝ)) =
       ((C.u : ℚ) : ℝ) ^ 6 * realCubic (C • W) x' := by
-  unfold realCubic
-  rw [WeierstrassCurve.variableChange_b₂, WeierstrassCurve.variableChange_b₄,
-    WeierstrassCurve.variableChange_b₆]
-  have hu : ((C.u : ℚ) : ℝ) ≠ 0 := Rat.cast_ne_zero.mpr C.u.ne_zero
-  push_cast
-  field_simp [hu]
-  ring
+  let φ := algebraMap ℚ ℝ
+  let B := C.map φ
+  have h := TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.eval_Ψ₂Sq_variableChange
+    (W.map φ) B x'
+  rw [W.map_variableChange C φ] at h
+  simpa [φ, B, TruthMines.Core.NumberTheory.EllipticArithmetic.variableChangeX,
+    VariableChange.map, realCubic, WeierstrassCurve.Ψ₂Sq] using h
 
 /-- **Exact Scaling of `realPeriod` Under Rational Weierstrass Variable Changes**:
 For every `C : VariableChange ℚ` and `W : WeierstrassCurve ℚ`,
 `realPeriod (C • W) = |((C.u : ℚ) : ℝ)| * realPeriod W`. -/
 theorem realPeriod_variableChange (C : VariableChange ℚ) (W : WeierstrassCurve ℚ) :
     realPeriod (C • W) = |((C.u : ℚ) : ℝ)| * realPeriod W := by
-  set u_r : ℝ := ((C.u : ℚ) : ℝ)
-  set r_r : ℝ := (C.r : ℝ)
-  have hu_ne : u_r ≠ 0 := Rat.cast_ne_zero.mpr C.u.ne_zero
-  have hu2_pos : 0 < u_r ^ 2 := sq_pos_of_ne_zero hu_ne
-  have hu6_pos : 0 < u_r ^ 6 := Even.pow_pos (by decide) hu_ne
-  let f : ℝ → ℝ := fun x' ↦ u_r ^ 2 * x' + r_r
-  have hf_inj : Set.InjOn f (realPosLocus (C • W)) := by
-    intro x₁ _ x₂ _ h
-    dsimp [f] at h
-    exact mul_left_cancel₀ hu2_pos.ne' (by linarith)
-  have hf_deriv : ∀ x' ∈ realPosLocus (C • W),
-      HasDerivWithinAt f (u_r ^ 2) (realPosLocus (C • W)) x' := by
-    intro x' _
-    have hd : HasDerivAt f (u_r ^ 2 * 1 + 0) x' :=
-      ((hasDerivAt_id x').const_mul (u_r ^ 2)).add (hasDerivAt_const x' r_r)
-    rw [mul_one, add_zero] at hd
-    exact hd.hasDerivWithinAt
-  have himg : f '' realPosLocus (C • W) = realPosLocus W := by
-    ext x
-    constructor
-    · rintro ⟨x', hx', rfl⟩
-      change 0 < realCubic W (f x')
-      dsimp [f]
-      rw [realCubic_comp_variableChange]
-      exact mul_pos hu6_pos hx'
-    · intro hx
-      refine ⟨(x - r_r) / u_r ^ 2, ?_, ?_⟩
-      · change 0 < realCubic (C • W) ((x - r_r) / u_r ^ 2)
-        have hfx : f ((x - r_r) / u_r ^ 2) = x := by
-          dsimp [f]; field_simp [hu2_pos.ne']; ring
-        have hcub := realCubic_comp_variableChange C W ((x - r_r) / u_r ^ 2)
-        change realCubic W (f ((x - r_r) / u_r ^ 2)) = _ at hcub
-        rw [hfx] at hcub
-        have hpos : 0 < u_r ^ 6 * realCubic (C • W) ((x - r_r) / u_r ^ 2) := hcub ▸ hx
-        exact pos_of_mul_pos_right hpos hu6_pos.le
-      · dsimp [f]; field_simp [hu2_pos.ne']; ring
-  have hchg : realPeriod W =
-      ∫ x' in realPosLocus (C • W), |u_r ^ 2| • (2 / Real.sqrt (realCubic W (f x'))) := by
-    unfold realPeriod
-    rw [← himg]
-    exact MeasureTheory.integral_image_eq_integral_abs_deriv_smul
-      (measurableSet_realPosLocus (C • W)) hf_deriv hf_inj
-      (fun x ↦ 2 / Real.sqrt (realCubic W x))
-  have hsqrt_u6 : Real.sqrt (u_r ^ 6) = |u_r| * u_r ^ 2 := by
-    have h6 : u_r ^ 6 = (|u_r| * u_r ^ 2) ^ 2 := by
-      calc u_r ^ 6 = u_r ^ 2 * (u_r ^ 2) ^ 2 := by ring
-        _ = |u_r| ^ 2 * (u_r ^ 2) ^ 2 := by rw [sq_abs]
-        _ = (|u_r| * u_r ^ 2) ^ 2 := by ring
-    rw [h6, Real.sqrt_sq (mul_nonneg (abs_nonneg u_r) (sq_nonneg u_r))]
-  have hint_eq :
-      (∫ x' in realPosLocus (C • W), |u_r ^ 2| • (2 / Real.sqrt (realCubic W (f x')))) =
-        |u_r|⁻¹ * realPeriod (C • W) := by
-    unfold realPeriod
-    rw [← MeasureTheory.integral_const_mul]
-    refine MeasureTheory.setIntegral_congr_fun (measurableSet_realPosLocus (C • W)) fun x' hx' ↦ ?_
-    rw [smul_eq_mul]
-    dsimp [f]
-    rw [abs_of_pos hu2_pos, realCubic_comp_variableChange,
-      Real.sqrt_mul hu6_pos.le, hsqrt_u6]
-    have habs_ne : |u_r| ≠ 0 := abs_ne_zero.mpr hu_ne
-    have hsq_ne : Real.sqrt (realCubic (C • W) x') ≠ 0 :=
-      (Real.sqrt_pos.mpr hx').ne'
-    field_simp [habs_ne, hu2_pos.ne', hsq_ne]
-  rw [hchg, hint_eq, ← mul_assoc, mul_inv_cancel₀ (abs_ne_zero.mpr hu_ne), one_mul]
+  let φ := algebraMap ℚ ℝ
+  let B := C.map φ
+  have h :=
+    TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.realCompletedSquareIntegral_variableChange
+      (W.map φ) B
+  rw [W.map_variableChange C φ] at h
+  simpa [φ, B, VariableChange.map, realPeriod, realPosLocus, realCubic,
+    WeierstrassCurve.Ψ₂Sq] using h
 
 /-! ## Section 2: Complete Real-`q` Tate Period Existence for All `A, B ∈ ℤ` (`4 A³ + 27 B² ≠ 0`) -/
 
