@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone.Disk
+public import TruthMines.LatticeSpectralCondition.Disk
 
 /-!
 # The quantitative Cayley-sector inequality
@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+namespace TruthMines.LatticeSpectralCondition
 
 /-- The spectral coordinate tanh(E/2) at transfer parameter exp(−E). -/
 def halfEnergy (r : ℝ) : ℝ := (1 - r) / (1 + r)
@@ -98,4 +98,4 @@ theorem PolynomialTest.sector (h : PolynomialTest z q)
     positivity
   · exact algebra_sector _ _ _ hq hl (raw_flip hq hl hz h)
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+end TruthMines.LatticeSpectralCondition

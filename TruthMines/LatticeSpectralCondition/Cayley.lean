@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+namespace TruthMines.LatticeSpectralCondition
 
 open Complex
 open scoped Real
@@ -119,4 +119,4 @@ theorem wave_ge {t : ℝ} (ht : 0 ≤ t) (v : ℂ) :
     rw [norm_neg, sub_neg_eq_add] at hh
     exact (sub_le_iff_le_add.mp hh).trans (add_le_add le_rfl h)
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+end TruthMines.LatticeSpectralCondition

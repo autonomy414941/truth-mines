@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+namespace TruthMines.LatticeSpectralCondition
 
 open scoped NNReal ENNReal
 open Polynomial Filter
@@ -74,4 +74,4 @@ theorem exists_even_approx {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metri
     rw [mul_sub, hP, mul_neg]; ring, norm_mul, Complex.norm_ofNat] at bound
   linarith
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+end TruthMines.LatticeSpectralCondition

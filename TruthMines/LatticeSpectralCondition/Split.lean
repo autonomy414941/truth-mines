@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone.Sector
+public import TruthMines.LatticeSpectralCondition.Sector
 
 /-!
 # A single momentum component with a residual energy bound
@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+namespace TruthMines.LatticeSpectralCondition
 
 private theorem separation_algebra {B A u : ℝ}
     (hB : 0 ≤ B) (hB' : B ≤ 1 / 16) (hu : 0 ≤ u)
@@ -98,4 +98,4 @@ theorem two_planes {b c a u : ℝ} (hb : b ≤ 1 / 8) (hc : 0 ≤ c)
   rw [mul_add]
   linarith [hr ha, double_lower hc hcb]
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+end TruthMines.LatticeSpectralCondition

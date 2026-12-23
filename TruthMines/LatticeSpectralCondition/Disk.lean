@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone.Separation
+public import TruthMines.LatticeSpectralCondition.Separation
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+namespace TruthMines.LatticeSpectralCondition
 
 open Polynomial
 
@@ -110,4 +110,4 @@ theorem PolynomialTest.flip (h : PolynomialTest z q) (hq : 0 ≤ q)
     rw [closure_Ioo hp.ne]; exact ⟨le_rfl, hp.le⟩
   simpa [S] using (closure_minimal sub hs hcl : (0 : ℝ) ∈ S)
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+end TruthMines.LatticeSpectralCondition

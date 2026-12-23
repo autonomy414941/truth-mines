@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone.Approximation
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone.Cayley
+public import TruthMines.LatticeSpectralCondition.Approximation
+public import TruthMines.LatticeSpectralCondition.Cayley
 
 /-!
 # Separating forbidden lattice momenta by analytic polynomials
@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+namespace TruthMines.LatticeSpectralCondition
 
 open Polynomial
 open scoped Real
@@ -101,4 +101,4 @@ theorem PolynomialTest.cone {z : ℂ} (hz : ‖z‖ ≤ 1) (h : PolynomialTest z
   have ha : 2 * (‖f 1‖ - (f 1).re) ≤ (1 - ‖f 1‖)^2 := closure_minimal sub hs h1
   simpa [f] using ha
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength.DiagonalCone
+end TruthMines.LatticeSpectralCondition
