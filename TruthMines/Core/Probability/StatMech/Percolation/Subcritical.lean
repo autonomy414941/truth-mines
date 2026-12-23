@@ -75,14 +75,15 @@ theorem measureReal_escapes_le {o : V} {S Λ : Finset V} (ho : o ∈ S) (hS : S 
       exact ⟨fun h ↦ ⟨h.right_mem, h⟩, fun h ↦ h.2⟩
     have hoC : o ∈ (C : Set V) := by simpa [C, ho] using ConnectedIn.refl (G := G) (ω := ω) ho
     have hyC : y ∉ (C : Set V) := fun h ↦ hy (hS (Finset.mem_filter.1 h).1)
-    obtain ⟨a, ha, b, hab, hby⟩ := hoy.exists_last_exit hoC hyC
+    obtain ⟨a, ⟨-, ha⟩, b, hab, hby⟩ := hoy.exists_last_exit hoC hyC
     have hadj := openGraph_adj.1 hab
     have haS := Finset.mem_filter.1 (Finset.mem_coe.1 ha)
-    have hbS : b ∉ S := fun hb ↦ hby.left_mem <| Finset.mem_coe.2 <| Finset.mem_filter.2
+    have hbS : b ∉ S := fun hb ↦ hby.left_mem.2 <| Finset.mem_coe.2 <| Finset.mem_filter.2
       ⟨hb, haS.2.trans (.of_adj hab haS.1 hb)⟩
     simp only [Set.mem_iUnion, exists_prop]
     exact ⟨C, Finset.mem_powerset.2 (Finset.filter_subset _ _), (a, b),
-      Finset.mem_filter.2 ⟨hD.2 ⟨haS.1, hadj.1, hbS⟩, ha⟩, ⟨hC, hadj.2⟩, y, hy, hby⟩
+      Finset.mem_filter.2 ⟨hD.2 ⟨haS.1, hadj.1, hbS⟩, ha⟩, ⟨hC, hadj.2⟩, y, hy,
+        hby.mono subset_rfl fun _ h ↦ h.2⟩
   -- The three events in each term are independent.
   have hterm (C : Finset V) (e : V × V) (he : e ∈ D) (heC : e.1 ∈ C) :
       P.real ((K C ∩ {ω | s(e.1, e.2) ∈ ω}) ∩ {ω | Escapes G ω (C : Set V)ᶜ Λ e.2}) ≤

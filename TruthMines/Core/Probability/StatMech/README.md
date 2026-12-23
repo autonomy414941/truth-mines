@@ -1,4 +1,4 @@
-# Bernoulli Percolation and its Phase Transition
+# Bernoulli Percolation and the Random-Cluster Model
 
 ## Scope and track alignment
 
@@ -7,10 +7,17 @@ This directory covers part of Target 1 (*Percolation & correlation inequalities*
 namespace `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase
 transition for Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the
 uniqueness of the infinite cluster, planar duality on `ℤ²`, the bounds
-`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, and the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`.
+`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the
+continuity of the percolation probability away from `p_c`, and the Russo–Seymour–Welsh theorem on
+`ℤ²` with its consequences at `p = 1 / 2`. It also covers the random-cluster (Fortuin–Kasteleyn)
+measures: positive association and comparison inequalities, the free and the wired measure in
+infinite volume, and the phase transition for `q ≥ 1`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
-which each edge of `G` is open independently with probability `p`.
+which each edge of `G` is open independently with probability `p`. The random-cluster measures are
+laws of random sets of edges too. For `q = 1`, the free and the wired measure in infinite volume are
+equal to the percolation measure. A measure on a finite set `E` of edges agrees with it for `q = 1`
+only on `E`, because the edges off `E` are given by the boundary condition.
 
 ## Modules
 
@@ -25,6 +32,8 @@ which each edge of `G` is open independently with probability `p`.
 - [`Resampling.lean`](Resampling.lean): resampling the coordinates off a finite set, the
   approximation of measurable events by local events, the zero-one law for events which are not
   affected by finite changes, and insertion tolerance.
+- [`Coupling.lean`](Coupling.lean): the standard coupling of the laws `setBer(u, p)` for all `p` by
+  uniform labels, and monotonicity in `p` of the probability of a measurable increasing event.
 - [`Exploration.lean`](Exploration.lean): random sets of coordinates which are determined by the
   values they reveal, the change of the parameter `p` for functions of the revealed values, and a
   bound for the derivative in `p` of their means.
@@ -51,11 +60,37 @@ which each edge of `G` is open independently with probability `p`.
 - [`Percolation/Uniqueness.lean`](Percolation/Uniqueness.lean): existence and **uniqueness of the
   infinite cluster** on amenable, vertex-transitive graphs and on `ℤ^d`.
 - [`Percolation/PlanarDuality.lean`](Percolation/PlanarDuality.lean): the dual configuration on
-  `ℤ²`, its law, the duality of rectangle crossings, and the crossing probability `1 / 2` of
-  `[0, n + 1] × [0, n]` at `p = 1 / 2`.
+  `ℤ²`, its law, the duality of the crossings of any rectangle, and the crossing probability `1 / 2`
+  of `[0, n + 1] × [0, n]` at `p = 1 / 2`.
 - [`Percolation/PhaseTransition.lean`](Percolation/PhaseTransition.lean): monotonicity of `p_c`
   under graph embeddings, and the nontrivial phase transition on `ℤ^d` for `d ≥ 2`.
 - [`Percolation/HarrisKesten.lean`](Percolation/HarrisKesten.lean): the **Harris–Kesten theorem**.
+- [`Percolation/Continuity.lean`](Percolation/Continuity.lean): **continuity of the percolation
+  probability** away from `p_c`, and on `[0, 1]` for `ℤ²`.
+- [`Percolation/PlanarCrossings.lean`](Percolation/PlanarCrossings.lean): two open crossings of a
+  rectangle in different directions meet, and crossings of overlapping rectangles are joined to a
+  crossing of their union.
+- [`Percolation/Interface.lean`](Percolation/Interface.lean): the cluster of the left side of a
+  rectangle, the set `filled C` which it separates from the right side, and the dual open paths
+  along the boundary of this set.
+- [`Percolation/RussoSeymourWelsh.lean`](Percolation/RussoSeymourWelsh.lean): the
+  **Russo–Seymour–Welsh theorem**.
+- [`Percolation/CriticalCrossings.lean`](Percolation/CriticalCrossings.lean): the **box-crossing
+  property** and **power-law bounds for the one-arm probability** at `p = 1 / 2` on `ℤ²`.
+- [`LocalConvergence.lean`](LocalConvergence.lean): limits of laws of random sets for the
+  probabilities of local events, and stochastic domination and positive association for all
+  measurable increasing events from the case of local events.
+- [`RandomCluster/ClusterCount.lean`](RandomCluster/ClusterCount.lean): the number of open clusters
+  which meet a finite set of vertices, and its supermodularity.
+- [`RandomCluster/FiniteVolume.lean`](RandomCluster/FiniteVolume.lean): random-cluster measures on
+  finite sets of edges with any boundary condition, **positive association** and the **comparison
+  inequalities**.
+- [`RandomCluster/SpatialMarkov.lean`](RandomCluster/SpatialMarkov.lean): the **spatial Markov
+  property**, and monotonicity in the volume for the free and the wired boundary condition.
+- [`RandomCluster/InfiniteVolume.lean`](RandomCluster/InfiniteVolume.lean): the free and the wired
+  measure in **infinite volume**.
+- [`RandomCluster/PhaseTransition.lean`](RandomCluster/PhaseTransition.lean): bounds for the
+  critical probabilities, and the phase transition on `ℤ^d` for `d ≥ 2`.
 
 ## Sharpness
 
@@ -114,8 +149,65 @@ for the exploration of each cluster.
    probability tending to `1` (`tendsto_measureReal_crossing`).
 
 Items 1 and 2 follow from item 3, because the crossing probability is `1 / 2` at `p = 1 / 2`. The
-proof of item 3 uses the uniqueness of the infinite cluster and the square-root trick. The
-Russo–Seymour–Welsh theorem is not used and not proved here.
+proof of item 3 uses the uniqueness of the infinite cluster and the square-root trick instead of the
+Russo–Seymour–Welsh theorem.
+
+## Continuity of the percolation probability
+
+Let `G` be a graph as in the uniqueness theorem. Then `θ` is continuous at every `p ≠ p_c`, and at
+`p_c` if `θ(p_c) = 0` (`continuousAt_theta`, van den Berg–Keane). This applies to `ℤ^d`
+(`continuousAt_theta_integerLattice`). On `ℤ²`, `θ` is continuous on `[0, 1]`
+(`continuous_theta_integerLattice_two`). The value `θ(p_c)` on `ℤ^d` for `d ≥ 3` is not treated
+here.
+
+## The Russo–Seymour–Welsh theorem
+
+Consider bond percolation on `ℤ²`. A rectangle `[0, m] × [0, n]` is crossed if an open path inside
+it joins its left side to its right side.
+
+1. Let `n ≥ 1`, and suppose that `[0, n]²` and `[0, 2 n]²` are crossed with probability at least
+   `δ`. Then `[0, (j + 2) n] × [0, 2 n]` is crossed with probability at least `δ (δ ^ 6 / 4) ^ j`,
+   for every `p` and `j` (`russo_seymour_welsh`).
+2. At `p = 1 / 2`, for every `K` there is `c > 0` such that for all `n ≥ 1` the rectangle
+   `[0, K n] × [0, n]` is crossed with probability at least `c`, and `[0, n] × [0, K n]` with
+   probability at most `1 - c` (`box_crossing_property_half`).
+3. At `p = 1 / 2`, there are `α > 0` and `C` such that for all `n ≥ 1` the open cluster of the
+   origin contains a point `y` with `max |y i| ≥ n` with probability at least `n ^ (-1 / 2) / 2` and
+   at most `C n ^ (-α)` (`one_arm_half`).
+
+The proof of item 1 follows Bollobás and Riordan, but it conditions on the dual cluster of a side of
+a square instead of the leftmost crossing. Item 3 uses the van den Berg–Kesten inequality for the
+lower bound, and independent annuli for the upper bound. The value of the one-arm exponent, which is
+expected to be `5 / 48`, is not treated here.
+
+## The random-cluster model
+
+For a finite set `E` of edges, `p ∈ [0, 1]`, `q > 0` and a configuration `ξ`, the measure
+`randomCluster G E p q ξ` gives a configuration `ω` which agrees with `ξ` off `E` a probability
+proportional to `p ^ |ω ∩ E| (1 - p) ^ |E \ ω| q ^ k(ω)`. Here `k(ω)` is the number of open clusters
+which meet an edge of `E`; edges off `E` can join them. Let `q ≥ 1`. Items 1 and 2 hold for every
+graph `G`. From item 3 on, `G` has countably many vertices.
+
+1. `φ(A) φ(B) ≤ φ(A ∩ B)` for measurable increasing events (`randomCluster_fkg`).
+2. The measures increase stochastically if `p` increases, `q` decreases and `ξ` increases
+   (`randomCluster_le_of_le`), and if `q` and `p / (q (1 - p))` increase
+   (`randomCluster_le_of_odds_le`).
+3. The spatial Markov property holds (`setIntegral_randomCluster_volume`, for all `q > 0`). As `E`
+   increases to `G.edgeSet`, the measures with `ξ = ∅` (free) and those with `ξ = G.edgeSet` (wired)
+   converge (`exists_isInfiniteVolumeLimit`). The limits satisfy items 1 and 2 and are invariant
+   under automorphisms of `G`. Every other limit lies between them
+   (`infiniteRandomCluster_mem_Icc_of_tendsto`).
+4. Let `p_c⁰(q)` and `p_c¹(q)` be the critical probabilities for the free and the wired measure, and
+   `p_c` that of percolation. On every countable, locally finite graph,
+   `p_c ≤ p_c¹(q) ≤ p_c⁰(q) ≤ q p_c / (1 + (q - 1) p_c)`. The probability that the cluster of a
+   given vertex is infinite vanishes below the critical probability and is positive above it
+   (`randomClusterTheta_eq_zero_of_lt`, `randomClusterTheta_pos_of_lt`).
+5. On `ℤ^d` with `d ≥ 2`, both lie strictly between `0` and `1`
+   (`integerLattice_randomClusterCriticalProbability_mem_Ioo`). On `ℤ²` they lie between `1 / 2` and
+   `q / (q + 1)` (`integerLattice_two_randomClusterCriticalProbability_mem_Icc`).
+
+The equality `p_c⁰(q) = p_c¹(q)` on `ℤ^d`, the value `√q / (1 + √q)` on `ℤ²`, and the coupling with
+the Potts model are not treated here.
 
 ## Related formalizations
 
@@ -124,8 +216,17 @@ The Lean 4 repository [`zijie123123/Sharpness`](https://github.com/zijie123123/S
 READMEs, [`nitromannitol/Lattice-Probability`](https://github.com/nitromannitol/Lattice-Probability)
 (Apache-2.0) covers sharpness, Russo's formula, the Harris–FKG and BK inequalities and Kesten's
 theorem, and [`tomhutchcroft/perclib`](https://github.com/tomhutchcroft/perclib) (Apache-2.0)
-covers the Harris–FKG and BK inequalities, Russo's formula, sharpness and several lattice models. No
-code is taken from them.
+covers the Harris–FKG and BK inequalities, Russo's formula, sharpness, several lattice models and
+results on `p_c(ℤ²)`; it also has a module on the Russo–Seymour–Welsh theorem.
+[`PeaBrane/statmech-lean`](https://github.com/PeaBrane/statmech-lean) (Apache-2.0) covers
+random-cluster measures on finite networks, with positive association, monotonicity and the
+Edwards–Sokal coupling, and results on Potts models on `ℤ^d`.
+[`zijie123123/PottsContinuity-lean`](https://github.com/zijie123123/PottsContinuity-lean) and
+[`zijie123123/PottsDiscontinuity-lean`](https://github.com/zijie123123/PottsDiscontinuity-lean)
+(both Apache-2.0) go much further on `ℤ²`. The first one proves `p_c(q) = √q / (1 + √q)` for
+`q ≥ 1`, and that the phase transition of the random-cluster and Potts models is continuous for
+`q ≤ 4`. The second one proves that the free and the wired measure at `p = √q / (1 + √q)` are
+different for `q > 4`. No code is taken from any of these.
 
 ## References
 
@@ -144,9 +245,16 @@ code is taken from them.
   model*, Comm. Math. Phys. 114 (1988) 549–552.
 - R. M. Burton, M. Keane, *Density and uniqueness in percolation*, Comm. Math. Phys. 121 (1989)
   501–505.
+- J. van den Berg, M. Keane, *On the continuity of the percolation probability function*, Contemp.
+  Math. 26 (1984) 61–65.
 - R. Cerf, *A lower bound on the two-arms exponent for critical percolation on the lattice*, Ann.
   Probab. 43 (2015) 2458–2480 ([arXiv:1306.3105](https://arxiv.org/abs/1306.3105)).
-- G. Grimmett, *Percolation*, 2nd ed., Springer, 1999, Sections 8.2 and 11.3.
+- G. Grimmett, *Percolation*, 2nd ed., Springer, 1999, Sections 8.2, 11.3, 11.7 and 11.8.
+- L. Russo, *A note on percolation*, Z. Wahrsch. Verw. Gebiete 43 (1978) 39–48.
+- P. D. Seymour, D. J. A. Welsh, *Percolation probabilities on the square lattice*, Ann. Discrete
+  Math. 3 (1978) 227–245.
+- B. Bollobás, O. Riordan, *A short proof of the Harris–Kesten theorem*, Bull. London Math. Soc. 38
+  (2006) 470–484 ([arXiv:math/0410359](https://arxiv.org/abs/math/0410359)), Lemma 6.
 - H. Kesten, *The critical probability of bond percolation on the square lattice equals 1/2*, Comm.
   Math. Phys. 74 (1980) 41–59.
 - S. R. Broadbent, J. M. Hammersley, *Percolation processes. I. Crystals and mazes*, Proc. Cambridge
@@ -163,3 +271,11 @@ code is taken from them.
   Appl. Probab. 22 (1985) 556–569.
 - L. Russo, *On the critical percolation probabilities*, Z. Wahrsch. Verw. Gebiete 56 (1981)
   229–237.
+- G. Grimmett, *The Random-Cluster Model*, Grundlehren 333, Springer, 2006, Chapters 2–5.
+- C. M. Fortuin, P. W. Kasteleyn, *On the random-cluster model I. Introduction and relation to other
+  models*, Physica 57 (1972) 536–564.
+- C. M. Fortuin, *On the random-cluster model III. The simple random-cluster model*, Physica 59
+  (1972) 545–570.
+- R. Holley, *Remarks on the FKG inequalities*, Comm. Math. Phys. 36 (1974) 227–231.
+- M. Aizenman, J. T. Chayes, L. Chayes, C. M. Newman, *Discontinuity of the magnetization in
+  one-dimensional 1/|x − y|² Ising and Potts models*, J. Stat. Phys. 50 (1988) 1–40.
