@@ -60,8 +60,8 @@ theorem completionOrder_zero (v : FinPlace A) : completionOrder v 0 = 0 := by
   simp [completionOrder]
 
 private theorem floor_neg_log_step_power (v : FinPlace A) (n : ℤ) :
-    ⌊(-Real.log (v.step ^ n)) / Real.log v.step⌋ = -n := by
-  rw [Real.log_zpow, ← neg_mul, mul_div_assoc, div_self (Real.log_pos v.one_lt_step).ne',
+    v.floorLog (-Real.log (v.step ^ n)) = -n := by
+  rw [FinPlace.floorLog, Real.log_zpow, ← neg_mul, mul_div_assoc, div_self (Real.log_pos v.one_lt_step).ne',
     mul_one, ← Int.cast_neg, Int.floor_intCast]
 
 /-- The order agrees with the exponent of the normalized discrete norm. -/
@@ -101,8 +101,7 @@ private theorem kummer_radius_step (v : FinPlace A) {X : Fin 2 → v.place.Compl
 /-- The exact integer valuation loss of the genuine Kummer doubling lift. -/
 noncomputable def discreteDuplicationLoss (v : FinPlace A)
     (W : WeierstrassCurve v.place.Completion) (P : W.toAffine.Point) : ℤ :=
-  ⌊(-logDuplicationRatio (NormedField.toAbsoluteValue v.place.Completion) W P) /
-    Real.log v.step⌋
+  v.floorLog (-logDuplicationRatio (NormedField.toAbsoluteValue v.place.Completion) W P)
 
 /-- The logarithm and the integer loss represent the same correction. -/
 theorem logDuplicationRatio_eq_negative_loss (v : FinPlace A)
@@ -117,7 +116,7 @@ theorem logDuplicationRatio_eq_negative_loss (v : FinPlace A)
     rw [logDuplicationRatio_eq_log_radius_duplicationLift, ha, hb]
     simp only [Real.log_zpow, Int.cast_sub, Int.cast_mul, Int.cast_ofNat]
     ring
-  change h = -((⌊-h / Real.log v.step⌋ : ℤ) : ℝ) * Real.log v.step
+  change h = -(v.floorLog (-h) : ℝ) * Real.log v.step
   rw [hh, floor_neg_log_step_power, Real.log_zpow, Int.cast_neg, neg_neg]
 
 /-- Integral Weierstrass equations have nonpositive log duplication ratio,

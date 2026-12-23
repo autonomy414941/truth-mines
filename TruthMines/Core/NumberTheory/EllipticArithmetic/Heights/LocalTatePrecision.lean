@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateCorrection
+public import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.Ideal.Quotient.Index
 
@@ -28,27 +29,9 @@ variable {A : Type*} [Field A] [NumberField A] (v : FinPlace A)
 local notation "K" => v.place.Completion
 local notation "O" => integers K
 
-/-- The fixed normalized uniformizer, regarded as an integer of the local field. -/
-noncomputable def tateUniformizer : O :=
-  ⟨(v.uniformizer : K), mem_integers.mpr (by
-    have h := v.norm_eq v.uniformizer
-    rw [v.ord_uniformizer, zpow_neg_one] at h
-    rw [h]
-    exact inv_le_one_of_one_le₀ v.one_lt_step.le)⟩
-
-/-- Radius of the n-th power of the fixed uniformizer. -/
-theorem norm_tateUniformizer_pow (n : ℕ) :
-    ‖((tateUniformizer v : K) ^ n)‖ = v.step ^ (-(n : ℤ)) := by
-  have h : ‖(tateUniformizer v : K)‖ = v.step ^ (-1 : ℤ) := by
-    change ‖(v.uniformizer : K)‖ = _
-    simpa only [v.ord_uniformizer] using v.norm_eq v.uniformizer
-  rw [norm_pow, h, ← zpow_natCast, ← zpow_mul]
-  congr 1
-  ring
-
 /-- The principal ideal of the precision modulus, including precision zero. -/
 noncomputable def tatePrecisionIdeal (n : ℕ) : Ideal O :=
-  Ideal.span {(tateUniformizer v)^n}
+  Ideal.span {(integerUniformizer v)^n}
 
 /-- Residue classes of local integers given to precision n. -/
 abbrev TateResidue (n : ℕ) := O ⧸ tatePrecisionIdeal v n
@@ -57,27 +40,11 @@ abbrev TateResidue (n : ℕ) := O ⧸ tatePrecisionIdeal v n
 maximal ideal in the completed field's integer ring. -/
 theorem tatePrecisionIdeal_eq_maximalIdeal_pow (n : ℕ) :
     tatePrecisionIdeal v n = (IsLocalRing.maximalIdeal O)^n := by
-  have hGen : Ideal.span ({tateUniformizer v} : Set O) = IsLocalRing.maximalIdeal O := by
+  have hGen : Ideal.span ({integerUniformizer v} : Set O) = IsLocalRing.maximalIdeal O := by
     ext a
-    rw [mem_span_iff_norm_le,mem_maximalIdeal_iff_norm]
-    have hc : ‖(tateUniformizer v : K)‖ = v.step ^ (-1 : ℤ) := by
-      simpa only [pow_one,Int.natCast_one] using norm_tateUniformizer_pow v 1
-    change ‖(a : K)‖ ≤ ‖(tateUniformizer v : K)‖ ↔ ‖(a : K)‖ < 1
-    rw [hc]
-    constructor
-    · intro h
-      have hp : v.step ^ (-1 : ℤ) < 1 := by
-        rw [zpow_neg_one]
-        exact inv_lt_one_of_one_lt₀ v.one_lt_step
-      exact h.trans_lt hp
-    · intro h
-      by_cases ha : (a : K) = 0
-      · rw [ha,norm_zero]
-        exact zpow_nonneg v.step_pos.le _
-      obtain ⟨j,hj⟩ := v.norm_eq_step ha
-      rw [hj,← zpow_zero v.step,zpow_lt_zpow_iff_right₀ v.one_lt_step] at h
-      rw [hj,zpow_le_zpow_iff_right₀ v.one_lt_step]
-      omega
+    rw [Ideal.mem_span_singleton]
+    exact (residue_eq_zero_iff_dvd_integerUniformizer v a).symm.trans
+      (residue_eq_zero_iff_norm.trans mem_maximalIdeal_iff_norm.symm)
   rw [← hGen,Ideal.span_singleton_pow]
   rfl
 
@@ -100,15 +67,15 @@ theorem tateReduce_eq_iff_norm_le (n : ℕ) (a b : O) :
   rw [← sub_eq_zero, ← map_sub]
   change Ideal.Quotient.mk (tatePrecisionIdeal v n) (a-b) = 0 ↔ _
   rw [Ideal.Quotient.eq_zero_iff_mem, tatePrecisionIdeal, mem_span_iff_norm_le]
-  change ‖(a : K) - (b : K)‖ ≤ ‖(tateUniformizer v : K)^n‖ ↔ _
-  rw [norm_tateUniformizer_pow]
+  change ‖(a : K) - (b : K)‖ ≤ ‖(integerUniformizer v : K)^n‖ ↔ _
+  rw [norm_integerUniformizer_pow]
 
 /-- Increasing precision shrinks the defining principal ideal. -/
 theorem tatePrecisionIdeal_antitone {k n : ℕ} (h : k ≤ n) :
     tatePrecisionIdeal v n ≤ tatePrecisionIdeal v k := by
   rw [tatePrecisionIdeal, tatePrecisionIdeal, Ideal.span_singleton_le_iff_mem,
     Ideal.mem_span_singleton]
-  exact pow_dvd_pow (tateUniformizer v) h
+  exact pow_dvd_pow (integerUniformizer v) h
 
 /-- Forget the upper digits of a local residue class. -/
 noncomputable def tateLowerPrecision {k n : ℕ} (h : k ≤ n) :
@@ -123,15 +90,15 @@ theorem tateLowerPrecision_tateReduce {k n : ℕ} (h : k ≤ n) (a : O) :
 /-- Multiplication by π^e from precision n to precision n+e. This is
 a well-defined injection of residue *sets*, not a ring homomorphism. -/
 noncomputable def tatePrecisionScale (n e : ℕ) (a : TateResidue v n) : TateResidue v (n+e) :=
-  tateReduce v (n+e) ((tateUniformizer v)^e * (Ideal.Quotient.mk_surjective a).choose)
+  tateReduce v (n+e) ((integerUniformizer v)^e * (Ideal.Quotient.mk_surjective a).choose)
 
 private theorem tateScale_iff_congruent (n e : ℕ) (a b : O) :
-    tateReduce v (n+e) ((tateUniformizer v)^e*a) =
-      tateReduce v (n+e) ((tateUniformizer v)^e*b) ↔
+    tateReduce v (n+e) ((integerUniformizer v)^e*a) =
+      tateReduce v (n+e) ((integerUniformizer v)^e*b) ↔
     tateReduce v n a = tateReduce v n b := by
   rw [tateReduce_eq_iff_norm_le, tateReduce_eq_iff_norm_le]
-  change ‖(tateUniformizer v : K)^e * (a : K) - (tateUniformizer v : K)^e * (b : K)‖ ≤ _ ↔ _
-  rw [← mul_sub, norm_mul, norm_tateUniformizer_pow]
+  change ‖(integerUniformizer v : K)^e * (a : K) - (integerUniformizer v : K)^e * (b : K)‖ ≤ _ ↔ _
+  rw [← mul_sub, norm_mul, norm_integerUniformizer_pow]
   have he : 0 < v.step ^ (-(e : ℤ)) := zpow_pos v.step_pos _
   rw [Nat.cast_add, neg_add, zpow_add₀ v.step_pos.ne', mul_comm (v.step ^ (-(n : ℤ))),
     mul_le_mul_iff_of_pos_left he]
@@ -139,7 +106,7 @@ private theorem tateScale_iff_congruent (n e : ℕ) (a b : O) :
 @[simp]
 theorem tatePrecisionScale_tateReduce (n e : ℕ) (a : O) :
     tatePrecisionScale v n e (tateReduce v n a) =
-      tateReduce v (n+e) ((tateUniformizer v)^e * a) := by
+      tateReduce v (n+e) ((integerUniformizer v)^e * a) := by
   apply (tateScale_iff_congruent v n e _ a).mpr
   exact (Ideal.Quotient.mk_surjective (tateReduce v n a)).choose_spec
 
@@ -163,7 +130,7 @@ noncomputable def tatePrecisionDivide (n e : ℕ) (z : TateResidue v (n+e)) : Ta
 
 @[simp]
 theorem tatePrecisionDivide_tateReduce (n e : ℕ) (a : O) :
-    tatePrecisionDivide v n e (tateReduce v (n+e) ((tateUniformizer v)^e*a)) =
+    tatePrecisionDivide v n e (tateReduce v (n+e) ((integerUniformizer v)^e*a)) =
       tateReduce v n a := by
   rw [← tatePrecisionScale_tateReduce]
   let : Finite (TateResidue v n) := finite_tateResidue v n
@@ -249,7 +216,7 @@ theorem tateDuplication_primitive_step (W : WeierstrassCurve K) [W.IsElliptic]
     let Z := duplicationLift U X
     radius (NormedField.toAbsoluteValue K) (fun i ↦ (Z i : K)) = v.step ^ (-(e : ℤ)) ∧
       ∃ Y : Fin 2 → O, IsPrimitiveKummerRep v ((2 : ℕ) • P) Y ∧
-        Z = (tateUniformizer v)^e • Y := by
+        Z = (integerUniformizer v)^e • Y := by
   let w := NormedField.toAbsoluteValue K
   let U := W.integralModel O
   let Z := duplicationLift U X
@@ -277,8 +244,8 @@ theorem tateDuplication_primitive_step (W : WeierstrassCurve K) [W.IsElliptic]
     apply Real.strictMonoOn_log.injOn (radius_pos _ hRK) (zpow_pos v.step_pos _)
     rw [← hlog, Real.log_zpow, Int.cast_neg]
   refine ⟨hRadius, ?_⟩
-  let c : K := (tateUniformizer v : K)^e
-  have hcNorm : ‖c‖ = v.step ^ (-(e : ℤ)) := norm_tateUniformizer_pow v e
+  let c : K := (integerUniformizer v : K)^e
+  have hcNorm : ‖c‖ = v.step ^ (-(e : ℤ)) := norm_integerUniformizer_pow v e
   have hc₀ : c ≠ 0 := norm_pos_iff.mp (hcNorm ▸ zpow_pos v.step_pos _)
   have hi (i : Fin 2) : ‖RK i‖ ≤ ‖c‖ := by
     change w (RK i) ≤ ‖c‖
@@ -305,18 +272,21 @@ theorem tateDuplication_primitive_step (W : WeierstrassCurve K) [W.IsElliptic]
 /-- The largest detectable common power of the uniformizer, bounded by
 the discriminant depth (d). On genuine input this recovers the exact
 integer duplication loss. -/
-noncomputable def tateResidueLoss {n : ℕ} (X : Fin 2 → TateResidue v n) (d : ℕ) : ℕ :=
-  ((Finset.range (d+1)).filter (tateResidueDivisible v X)).sup id
+noncomputable def tateResidueLoss {n : ℕ} (X : Fin 2 → TateResidue v n) (d : ℕ) : Fin (d+1) :=
+  let S := (Finset.range (d+1)).filter (tateResidueDivisible v X)
+  ⟨S.sup id, Nat.lt_succ_of_le
+    (Finset.sup_le (fun _k hk ↦ Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_filter.mp hk).1)))⟩
 
 private theorem tateResidueLoss_eq {n e d : ℕ} (Z : Fin 2 → O)
     (hd : e ≤ d) (hn : e ≤ n)
     (hZ : radius (NormedField.toAbsoluteValue K) (fun i ↦ (Z i : K)) = v.step ^ (-(e : ℤ))) :
-    tateResidueLoss v (tateReduce v n ∘ Z) d = e := by
+    (tateResidueLoss v (tateReduce v n ∘ Z) d : ℕ) = e := by
   have ht (k : ℕ) : tateResidueDivisible v (tateReduce v n ∘ Z) k ↔ k ≤ n ∧ k ≤ e := by
     rw [tateResidueDivisible_tateReduce, hZ, zpow_le_zpow_iff_right₀ v.one_lt_step,
       neg_le_neg_iff]
     norm_cast
   unfold tateResidueLoss
+  dsimp only
   apply le_antisymm
   · exact Finset.sup_le (fun k hk ↦ ((ht k).mp (Finset.mem_filter.mp hk).2).2)
   · exact Finset.le_sup (f := id) (Finset.mem_filter.mpr
@@ -326,7 +296,8 @@ private theorem tateResidueLoss_eq {n e d : ℕ} (Z : Fin 2 → O)
 the Kummer vector are given in the same residue ring. Evaluate the
 quartics, detect the common power, divide exactly, and lower the
 coefficient and vector precisions to the digits needed by the next
-step. The fallback branch never occurs on genuine input. -/
+step. The detected loss has type `Fin (d+1)` so the precision drop is
+bounded for any data. -/
 noncomputable def finiteTateResiduePartial (d : ℕ) :
     (N : ℕ) → WeierstrassCurve (TateResidue v (N*d+1)) →
       (Fin 2 → TateResidue v (N*d+1)) → ℚ
@@ -334,16 +305,16 @@ noncomputable def finiteTateResiduePartial (d : ℕ) :
   | N+1, U, X =>
     let n := N*d+1
     let Z := duplicationLift U X
-    let e := tateResidueLoss v Z d
-    if h : e ≤ d then
-      let hPrec : n+e ≤ (N+1)*d+1 := by
-        dsimp [n]
-        rw [Nat.succ_mul]
-        omega
-      let hCoeff : n ≤ (N+1)*d+1 := (Nat.le_add_right n e).trans hPrec
-      let Y := tatePrecisionDivide v n e ∘ tateLowerPrecision v hPrec ∘ Z
-      ((e : ℚ) + finiteTateResiduePartial d N (U.map (tateLowerPrecision v hCoeff)) Y)/4
-    else 0
+    let E := tateResidueLoss v Z d
+    let e := (E : ℕ)
+    let h : e ≤ d := Nat.le_of_lt_succ E.isLt
+    let hPrec : n+e ≤ (N+1)*d+1 := by
+      dsimp [n]
+      rw [Nat.succ_mul]
+      omega
+    let hCoeff : n ≤ (N+1)*d+1 := (Nat.le_add_right n e).trans hPrec
+    let Y := tatePrecisionDivide v n e ∘ tateLowerPrecision v hPrec ∘ Z
+    ((e : ℚ) + finiteTateResiduePartial d N (U.map (tateLowerPrecision v hCoeff)) Y)/4
 
 private theorem map_tateLowerPrecision_tateReduce (U : WeierstrassCurve O)
     {n m : ℕ} (h : n ≤ m) :
@@ -386,29 +357,30 @@ theorem finiteTateResiduePartial_eq (W : WeierstrassCurve K) [W.IsElliptic] [W.I
     have hed : e ≤ d := by rw [hd, ← he] at heD; exact_mod_cast heD
     have hem : e ≤ m := by dsimp [m]; rw [Nat.succ_mul]; omega
     obtain ⟨hr, Y, hY, hYZ⟩ := tateDuplication_primitive_step v W P hX
-    have hLoss := tateResidueLoss_eq v Z hed hem hr
-    let step (Q : Fin 2 → TateResidue v m) (f : ℕ) : ℚ :=
-      if h : f ≤ d then
-        let hPrec : n+f ≤ m := by dsimp [n,m]; rw [Nat.succ_mul]; omega
-        let hCoeff : n ≤ m := (Nat.le_add_right n f).trans hPrec
-        let U' := (U.map (tateReduce v m)).map (tateLowerPrecision v hCoeff)
-        ((f : ℚ) + finiteTateResiduePartial v d N U'
-          (tatePrecisionDivide v n f ∘ tateLowerPrecision v hPrec ∘ Q))/4
-      else 0
+    let E : Fin (d+1) := ⟨e, Nat.lt_succ_of_le hed⟩
+    have hLoss : tateResidueLoss v (tateReduce v m ∘ Z) d = E :=
+      Fin.ext (tateResidueLoss_eq v Z hed hem hr)
+    let step (Q : Fin 2 → TateResidue v m) (F : Fin (d+1)) : ℚ :=
+      let f := (F : ℕ)
+      let hf : f ≤ d := Nat.le_of_lt_succ F.isLt
+      let hPrec : n+f ≤ m := by dsimp [n,m]; rw [Nat.succ_mul]; omega
+      let hCoeff : n ≤ m := (Nat.le_add_right n f).trans hPrec
+      let U' := (U.map (tateReduce v m)).map (tateLowerPrecision v hCoeff)
+      ((f : ℚ) + finiteTateResiduePartial v d N U'
+        (tatePrecisionDivide v n f ∘ tateLowerPrecision v hPrec ∘ Q))/4
     let Q := duplicationLift (U.map (tateReduce v m)) (tateReduce v m ∘ X)
     rw [finiteTateResiduePartial]
     change step Q (tateResidueLoss v Q d) = _
     have hQ : Q = tateReduce v m ∘ Z := map_duplicationLift _ _ _
     rw [hQ, hLoss]
-    dsimp only [step]
-    rw [dite_eq_left hed]
+    dsimp only [step,E,Fin.val_mk]
     have hYmod (hPrec : n+e ≤ m) :
         tatePrecisionDivide v n e ∘ tateLowerPrecision v hPrec ∘ (tateReduce v m ∘ Z) =
           tateReduce v n ∘ Y := by
       funext i
       simp only [Function.comp_apply, tateLowerPrecision_tateReduce]
       have hh := congrFun hYZ i
-      change Z i = (tateUniformizer v)^e * Y i at hh
+      change Z i = (integerUniformizer v)^e * Y i at hh
       change tatePrecisionDivide v n e (tateReduce v (n+e) (Z i)) = tateReduce v n (Y i)
       rw [hh, tatePrecisionDivide_tateReduce]
     rw [map_tateLowerPrecision_tateReduce, hYmod, ih ((2 : ℕ) • P) hY,

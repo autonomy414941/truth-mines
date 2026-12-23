@@ -126,7 +126,7 @@ algorithm directly whenever its completed Weierstrass equation is
 integral: base change the point and supply the primitive digits on that
 equation, without inserting a minimalizing coordinate change. -/
 theorem numberField_localNeronHeight_eq_of_reconstructedFiniteTateCorrection
-    (W : WeierstrassCurve A) [W.IsElliptic] [(W.baseChange K).IsIntegral O]
+    [DecidableEq A] (W : WeierstrassCurve A) [W.IsElliptic] [(W.baseChange K).IsIntegral O]
     {x y : A} (hP : W.toAffine.Nonsingular x y) :
     let B := W.baseChange K
     let x₀ := algebraMap A K x

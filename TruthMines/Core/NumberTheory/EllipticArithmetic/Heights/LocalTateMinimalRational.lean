@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateCorrection
+public import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 
 /-!
 # Rational local correction on a minimal Weierstrass equation
@@ -245,16 +246,6 @@ theorem tateDiscriminantDepth_eq_order (v : FinPlace A)
   Int.toNat_of_nonneg ((discreteDuplicationLoss_bounds v W 0).1.trans
     (discreteDuplicationLoss_bounds v W 0).2)
 
-private theorem norm_le_inverse_step (v : FinPlace A) {z : v.place.Completion}
-    (h : ‖z‖ < 1) : ‖z‖ ≤ v.step ^ (-1 : ℤ) := by
-  by_cases hz : z = 0
-  · rw [hz,norm_zero]
-    exact zpow_nonneg v.step_pos.le _
-  obtain ⟨n,hn⟩ := v.norm_eq_step hz
-  rw [hn, ← zpow_zero v.step, zpow_lt_zpow_iff_right₀ v.one_lt_step] at h
-  rw [hn, zpow_le_zpow_iff_right₀ v.one_lt_step]
-  omega
-
 private theorem completionPoleOrder_zero_of_norm_le_one (v : FinPlace A)
     {x : v.place.Completion} (hx : ‖x‖ ≤ 1) : completionPoleOrder v x = 0 := by
   have h := log_max_one_norm_eq_poleOrder v x
@@ -318,10 +309,10 @@ private theorem finiteTateCorrection_singularAdditive (W : WeierstrassCurve K)
     have hn := norm_eq_step_neg_order w (x := W.Δ) W.isUnit_Δ.ne_zero
     rw [hd] at hn
     exact hn
-  have h₁' := norm_le_inverse_step w h₁
-  have h₂' := norm_le_inverse_step w h₂
-  have h₃' := norm_le_inverse_step w h₃
-  have h₄' := norm_le_inverse_step w h₄
+  have h₁' := (w.norm_lt_one_iff_le_inv_step _).mp h₁
+  have h₂' := (w.norm_lt_one_iff_le_inv_step _).mp h₂
+  have h₃' := (w.norm_lt_one_iff_le_inv_step _).mp h₃
+  have h₄' := (w.norm_lt_one_iff_le_inv_step _).mp h₄
   obtain ⟨hDepth,hDepth3⟩ := small_centered_discriminant V h₆ hu hu₁ h₁' h₂' h₃' h₄'
   have hu3 : u^3 = w.step ^ (-3 : ℤ) := by
     dsimp [u]
