@@ -559,6 +559,46 @@ constructed differential sheaf on arbitrary opens.
 
 This establishes the smooth Zariski homology-sheaf comparison in
 [Weibel–Geller, Corollary 0.4 and Section 4](https://www.e-periodica.ch/cntmng?pid=com-001%3A1991%3A66%3A%3A27#page=4)
-in the ordinary envelope model. No scheme hypercohomology
-decomposition, étale cohomology comparison, sheaf-level cap action
-or Todd correction is asserted.
+in the ordinary envelope model. This homology comparison alone does
+not address scheme hypercohomology, the étale cohomology comparison,
+sheaf cap, or a Todd correction.
+
+### Smooth Zariski self-Ext and the HKR pairing squares
+
+[ZariskiHKRCohomology.lean](HKR/ZariskiHKRCohomology.lean) assembles
+ordinary diagonal self-Ext in each degree on the same small affine
+Zariski site. The restrictions are the native étale Ext maps, not maps
+defined using the forms. Finite projective descent gives the module
+sheaf; `ZariskiHKR.siteExtHKRSheafIso` identifies it with the duals of
+the exterior Kähler modules. Each such dual is identified with the
+exterior power of the relative tangent module on its chart.
+
+[ZariskiHKRCalculus.lean](HKR/ZariskiHKRCalculus.lean) shows that the
+chart tensors in both pairings are already sheaves, using the strong
+monoidal scalar-extension comparison and finite projective descent.
+Their affine-chart sections are therefore the ordinary tensor modules.
+`ZariskiHKR.siteCapSheaf` and `ZariskiHKR.siteYonedaSheaf` use the
+native cap and Yoneda maps. The exterior counterparts are constructed
+from the chartwise exterior algebra operations. The commuting squares
+`ZariskiHKR.siteCapHKRSquare` and `ZariskiHKR.siteYonedaHKRSquare`
+identify these binary pairings under HKR in all degrees, with no
+extra sign or factorial in the native formulas.
+
+This is the graded chartwise Ext/Tor comparison, with its module-sheaf
+descent and compatibility, over an arbitrary affine base. Only the
+additive HKR isomorphism is carried to ordinary opens here. The
+chart-built sheaf is not yet compared with the intrinsic Ext sheaf on
+the scheme fiber product. No full graded module laws, signed bar cup,
+global derived or Dolbeault hypercohomology, or Todd correction are
+asserted.
+
+For the affine normalization see [Hochschild–Kostant–Rosenberg,
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf).
+In the passage after Corollary 4.6 on p. 1334 of
+[Yekutieli](https://doi.org/10.4153/CJM-2002-051-8), the identification
+induced from his different derived comparison is stated to differ
+from HKR by a factor of `q!`. For related functoriality and contraction,
+see [Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3,
+p. 912](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf#page=48).
+Their characteristic-zero homotopy and Todd-corrected comparison is
+not the assertion proved here.

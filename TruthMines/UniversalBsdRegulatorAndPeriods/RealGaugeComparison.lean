@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.RealGaugeFinite
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.RealPointHaar
 public import TruthMines.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 import Mathlib.Tactic.NormNum
 
@@ -17,6 +17,8 @@ existing scalar period of the real base change of a rational model.
 set_option autoImplicit false
 
 open MeasureTheory WeierstrassCurve
+open TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean
+open scoped ENNReal
 
 namespace TruthMines.UniversalBsdRegulatorAndPeriods
 
@@ -40,5 +42,23 @@ theorem realPeriod_eq_realGaugeMeasure_univ_toReal (W : WeierstrassCurve ℚ) [W
   exact integral_eq_lintegral_of_nonneg_ae
     (ae_of_all _ fun x ↦ inv_nonneg.mpr (Real.sqrt_nonneg (realCubic W x)))
     (continuous_realCubic W).sqrt.measurable.inv.aestronglyMeasurable
+
+/-- On a rational Weierstrass model, the actual invariant-differential
+Haar measure after real base change is the canonical invariant probability
+scaled by the real period of that differential. -/
+theorem realGaugeMeasure_eq_realPeriod_smul_probability (W : WeierstrassCurve ℚ) [W.IsElliptic] :
+    let E := W.map (algebraMap ℚ ℝ)
+    realGaugeMeasure E = ENNReal.ofReal (realPeriod W) •
+      (realGaugeProbability E : @Measure E.toAffine.Point
+        (TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativePointAmbientBorel E)) := by
+  let E := W.map (algebraMap ℚ ℝ)
+  let : MeasurableSpace E.toAffine.Point :=
+    TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativePointAmbientBorel E
+  have hmass : ENNReal.ofReal (realPeriod W) = realGaugeMeasure E Set.univ := by
+    rw [realPeriod_eq_realGaugeMeasure_univ_toReal]
+    exact ENNReal.ofReal_toReal (realGaugeMeasure_finite E).ne
+  change realGaugeMeasure E = ENNReal.ofReal (realPeriod W) • _
+  rw [hmass, realGaugeProbability_toMeasure, smul_smul,
+    ENNReal.mul_inv_cancel (realGaugeMeasure_pos E).ne' (realGaugeMeasure_finite E).ne, one_smul]
 
 end TruthMines.UniversalBsdRegulatorAndPeriods

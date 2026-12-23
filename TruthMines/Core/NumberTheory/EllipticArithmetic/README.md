@@ -412,8 +412,7 @@ using the coordinate Borel space also used by the finite-place comparison.
 The two sign charts have density `1/√(Ψ₂Sq(x))` and together give exactly
 the usual real-period integral. The actual affine addition formulas
 give the signed Jacobian in each chart. The resulting Borel measure has
-no atoms and is invariant under every translation; no topological-group
-or topological Haar instance is asserted here.
+no atoms and is invariant under every translation.
 
 [Archimedean/RealGaugeFinite.lean](Archimedean/RealGaugeFinite.lean) proves
 positive finite mass. The density is locally dominated by an inverse
@@ -424,6 +423,21 @@ after real base change in
 [RealGaugeComparison.lean](../../../UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
 equation; the mass is the BSD real factor when it is a Néron differential,
 for example for a global minimal model over the rationals.
+
+[Archimedean/RealPointHaar.lean](Archimedean/RealPointHaar.lean)
+makes the original real Weierstrass point group a compact Hausdorff
+topological group in its affine one-point compactification, identifies
+its Borel structure with the existing coordinate Borel structure, and
+shows that the differential measure is Haar. Addition is continuous
+also at the identity and at inverse pairs, including the vertical
+tangents at two-torsion. The normalized measure is the unique
+translation-invariant probability. After rational real base change,
+`realGaugeMeasure_eq_realPeriod_smul_probability` identifies the original
+measure with that probability scaled by the real period. This follows
+the real-group and invariant-differential descriptions in
+[Husemöller, §7](https://people.math.rochester.edu/faculty/doug/otherpapers/Husemoller.pdf#page=42)
+and [Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19);
+no analytic uniformization or global BSD identity is required.
 
 ### Gauge measure on the smooth specialization locus
 
