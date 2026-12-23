@@ -1,22 +1,346 @@
 module
 
+public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Pieri
+public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Parameters
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.LinearAlgebra.Vandermonde
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Alternant
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.LaurentLines
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurCharacter
 import Mathlib.Order.Fin.Basic
 
-/-! # Schur Shape -/
+/-! # Schur recurrence and alternants
+
+The triangular Schur basis and the vertical-strip recurrence identify the dominant torus values through the bialternant.
+-/
 
 @[expose] public section
 
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
-open scoped BigOperators
-
 set_option autoImplicit false
 noncomputable section
+
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+section SchurTriangularPart
+
+open scoped BigOperators
+
+variable {n : ℕ}
+
+def schurRows (shape : Fin n → ℕ) : Finset (Fin n) :=
+  Finset.univ.filter fun i => 0 < shape i
+
+def peelShape (shape : Fin n → ℕ) (i : Fin n) : ℕ := shape i - 1
+
+def addStrip (shape : Fin n → ℕ) (J : Finset (Fin n)) (i : Fin n) : ℕ :=
+  shape i + if i ∈ J then 1 else 0
+
+def cellRank (i : Fin n) : ℕ := n - i.val
+
+def shapeRank (shape : Fin n → ℕ) : ℕ := ∑ i, cellRank i * shape i
+
+theorem addStrip_peel_self (shape : Fin n → ℕ) : addStrip (peelShape shape) (schurRows shape) = shape := by
+  funext i
+  by_cases h : 0 < shape i
+  · simp [addStrip,peelShape,schurRows,h,Nat.sub_add_cancel (show 1 ≤ shape i from h)]
+  · have h0 : shape i = 0 := by omega
+    simp [addStrip,peelShape,schurRows,h0]
+
+private theorem cellRank_lt_of_lt {i j : Fin n} (h : i < j) : cellRank j < cellRank i := by
+  change i.val < j.val at h
+  have hj := j.isLt
+  simp only [cellRank]
+  omega
+
+private theorem rows_prefix (shape : Fin n → ℕ) (hshape : Antitone shape) {i j : Fin n}
+    (hi : i ∈ schurRows shape) (hj : j ∉ schurRows shape) : i < j := by
+  by_contra h
+  have hi0 : 0 < shape i := (Finset.mem_filter.mp hi).2
+  exact hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi0.trans_le (hshape (le_of_not_gt h))⟩)
+
+private theorem rank_addStrip (shape : Fin n → ℕ) (I : Finset (Fin n)) :
+    shapeRank (addStrip shape I) = shapeRank shape + ∑ i ∈ I, cellRank i := by
+  simp only [shapeRank,addStrip,Nat.mul_add,Finset.sum_add_distrib]
+  congr 1
+  have he (i : Fin n) : cellRank i * (if i∈I then 1 else 0) =
+      if i∈I then cellRank i else 0 := by by_cases hi : i∈I <;> simp [hi]
+  simp only [he,← Finset.sum_filter]
+  simp
+
+private theorem prefix_rank_max (shape : Fin n → ℕ) (hshape : Antitone shape)
+    (I : Finset (Fin n)) (hI : I.card = (schurRows shape).card) (hne : I ≠ schurRows shape) :
+    (∑ i ∈ I, cellRank i) < ∑ i ∈ schurRows shape, cellRank i := by
+  let J := schurRows shape
+  change I.card = J.card at hI
+  change I ≠ J at hne
+  have hN : (I\J).Nonempty := by
+    by_contra h
+    apply hne
+    apply Finset.eq_of_subset_of_card_le _ hI.ge
+    intro i hi
+    by_contra hj
+    exact h ⟨i,Finset.mem_sdiff.mpr ⟨hi,hj⟩⟩
+  have hJ : J.Nonempty := by
+    have hi : 0 < I.card := Finset.card_pos.mpr (hN.mono Finset.sdiff_subset)
+    exact Finset.card_pos.mp (hI ▸ hi)
+  let a := J.max' hJ
+  have ha : a ∈ J := Finset.max'_mem J hJ
+  have hcard : (I\J).card = (J\I).card := by
+    have h₁ := Finset.card_sdiff_add_card_inter I J
+    have h₂ := Finset.card_sdiff_add_card_inter J I
+    rw [Finset.inter_comm J I] at h₂
+    omega
+  have hs₁ : (∑ i ∈ I\J, cellRank i) < ∑ i ∈ I\J, cellRank a := by
+    have hlt (i : Fin n) (hi : i∈I\J) : cellRank i < cellRank a :=
+      cellRank_lt_of_lt (rows_prefix shape hshape ha (Finset.mem_sdiff.mp hi).2)
+    obtain ⟨i,hi⟩ := hN
+    exact Finset.sum_lt_sum (fun j hj => (hlt j hj).le) ⟨i,hi,hlt i hi⟩
+  have hs₂ : (∑ i ∈ J\I, cellRank a) ≤ ∑ i ∈ J\I, cellRank i := by
+    apply Finset.sum_le_sum
+    intro i hi
+    have hh := Finset.le_max' J i (Finset.mem_sdiff.mp hi).1
+    change i.val ≤ a.val at hh
+    unfold cellRank
+    omega
+  have hs : (∑ i ∈ I\J, cellRank i) < ∑ i ∈ J\I, cellRank i := by
+    have he : (∑ i ∈ I\J, cellRank a) = ∑ i ∈ J\I, cellRank a := by simp [hcard]
+    exact (hs₁.trans_eq he).trans_le hs₂
+  have h₁ := Finset.sum_inter_add_sum_sdiff I J cellRank
+  have h₂ := Finset.sum_inter_add_sum_sdiff J I cellRank
+  rw [Finset.inter_comm J I] at h₂
+  change (∑ i ∈ I, cellRank i) < ∑ i ∈ J, cellRank i
+  omega
+
+theorem rank_addStrip_peel_lt (shape : Fin n → ℕ) (hshape : Antitone shape)
+    (I : Finset (Fin n)) (hI : I.card = (schurRows shape).card) (hne : I ≠ schurRows shape) :
+    shapeRank (addStrip (peelShape shape) I) < shapeRank shape := by
+  rw [← addStrip_peel_self shape,rank_addStrip,rank_addStrip,addStrip_peel_self shape]
+  exact Nat.add_lt_add_left (prefix_rank_max shape hshape I hI hne) _
+
+theorem rank_peel_lt (shape : Fin n → ℕ) (hshape : shape ≠ 0) : shapeRank (peelShape shape) < shapeRank shape := by
+  classical
+  have hx : ∃ i, shape i ≠ 0 := by
+    by_contra h
+    apply hshape
+    funext i
+    by_contra hi
+    exact h ⟨i,hi⟩
+  obtain ⟨i,hi⟩ := hx
+  unfold shapeRank
+  apply Finset.sum_lt_sum (fun j _ => Nat.mul_le_mul_left _ (Nat.sub_le (shape j) 1))
+  refine ⟨i,Finset.mem_univ i,?_⟩
+  have hw : 0 < cellRank i := Nat.sub_pos_of_lt i.isLt
+  exact Nat.mul_lt_mul_of_pos_left (show shape i - 1 < shape i by omega) hw
+
+theorem antitone_peel {shape : Fin n → ℕ} (hshape : Antitone shape) : Antitone (peelShape shape) :=
+  fun _ _ h => Nat.sub_le_sub_right (hshape h) _
+
+abbrev SchurPartition (n : ℕ) := {shape : Fin n → ℕ // Antitone shape}
+
+abbrev StripSet (r : ℕ) := {I : Finset (Fin n) // I.card = r}
+
+/-- The triangular Pieri recurrence decreases weighted shape rank. -/
+noncomputable def schurTriangular (shape : SchurPartition n) : MvPolynomial (Fin n) ℂ :=
+  if _h0 : shape.val = 0 then 1 else
+  let p : SchurPartition n := ⟨peelShape shape.val,antitone_peel shape.property⟩
+  let J := schurRows shape.val
+  MvPolynomial.esymm (Fin n) ℂ J.card * schurTriangular p -
+    ∑ I : StripSet (n := n) J.card,
+      if hI : I.val ≠ J ∧ Antitone (addStrip p.val I.val)
+      then schurTriangular ⟨addStrip p.val I.val,hI.2⟩ else 0
+termination_by shapeRank shape.val
+decreasing_by
+  · exact rank_peel_lt shape.val _h0
+  · exact rank_addStrip_peel_lt shape.val shape.property I.val I.property hI.1
+
+end SchurTriangularPart
+
+section SchurCharacterPart
+
+open scoped BigOperators
+
+variable {n : ℕ} (x : Fin n → ℂ)
+
+/-- Uniqueness of the vertical-strip recurrence. -/
+theorem eq_eval_schurTriangular_of_pieri (F : (Fin n → ℕ) → ℂ)
+    (hzero : ∀ s, ¬ Antitone s → F s = 0)
+    (hP : ∀ s, Antitone s → ∀ J : Finset (Fin n),
+      MvPolynomial.eval x (MvPolynomial.esymm (Fin n) ℂ J.card) * F s =
+        ∑ I : StripSet (n := n) J.card, F (addStrip s I.val))
+    (s : SchurPartition n) :
+    F s.val = F 0 * MvPolynomial.eval x (schurTriangular s) := by
+  classical
+  refine (measure (fun p : SchurPartition n => shapeRank p.val)).wf.induction
+    (C := fun t => F t.val = F 0 * MvPolynomial.eval x (schurTriangular t)) s ?_
+  intro s ih
+  by_cases h0 : s.val = 0
+  · rw [schurTriangular,dite_eq_left h0,h0,map_one,mul_one]
+  let p : SchurPartition n := ⟨peelShape s.val,antitone_peel s.property⟩
+  let J := schurRows s.val
+  let T := StripSet (n := n) J.card
+  let I₀ : T := ⟨J,rfl⟩
+  let altTerm (I : T) : ℂ :=
+    if I.val ≠ J ∧ Antitone (addStrip p.val I.val) then F (addStrip p.val I.val) else 0
+  let altP (I : T) : MvPolynomial (Fin n) ℂ :=
+    if hI : I.val ≠ J ∧ Antitone (addStrip p.val I.val)
+    then schurTriangular ⟨addStrip p.val I.val,hI.2⟩ else 0
+  have hp : F p.val = F 0 * MvPolynomial.eval x (schurTriangular p) :=
+    ih p (rank_peel_lt s.val h0)
+  have hsum : (∑ I : T, F (addStrip p.val I.val)) = F s.val + ∑ I : T, altTerm I := by
+    have hsplit (I : T) : F (addStrip p.val I.val) =
+        (if I = I₀ then F s.val else 0) + altTerm I := by
+      by_cases hI : I = I₀
+      · subst I
+        have hs : addStrip p.val I₀.val = s.val := addStrip_peel_self s.val
+        simp [altTerm,hs,I₀]
+      · have hIne : I.val ≠ J := fun h => hI (Subtype.ext h)
+        by_cases hk : Antitone (addStrip p.val I.val)
+        · simp [hI,altTerm,hIne,hk]
+        · simp [hI,altTerm,hIne,hk,hzero _ hk]
+    simp only [hsplit,Finset.sum_add_distrib]
+    congr 1
+    rw [Finset.sum_eq_single I₀]
+    · simp
+    · intro I _ hI
+      simp [hI]
+    · simp
+  have hAE : (∑ I : T, altTerm I) = F 0 * MvPolynomial.eval x (∑ I : T, altP I) := by
+    rw [map_sum,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro I _
+    by_cases hI : I.val ≠ J ∧ Antitone (addStrip p.val I.val)
+    · let s' : SchurPartition n := ⟨addStrip p.val I.val,hI.2⟩
+      have hrank : shapeRank s'.val < shapeRank s.val :=
+        rank_addStrip_peel_lt s.val s.property I.val I.property hI.1
+      simpa only [altP,altTerm,dite_eq_left hI,ite_eq_left hI] using (ih s' hrank)
+    · simp only [altP,altTerm,dite_eq_right hI,ite_eq_right hI,map_zero,mul_zero]
+  have hPp := hP p.val p.property J
+  rw [hsum] at hPp
+  calc
+    F s.val = MvPolynomial.eval x (MvPolynomial.esymm (Fin n) ℂ J.card) * F p.val - ∑ I : T, altTerm I := by
+      linear_combination -hPp
+    _ = _ := by
+      have hdef : schurTriangular s = MvPolynomial.esymm (Fin n) ℂ J.card*schurTriangular p - ∑ I : T, altP I := by
+        rw [schurTriangular,dite_eq_right h0]
+      rw [hp,hAE,hdef]
+      rw [map_sub,map_mul]
+      ring
+
+end SchurCharacterPart
+
+section AlternantPart
+
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
+open Matrix
+open scoped BigOperators
+
+variable {n : ℕ} (α : Fin n → ℂˣ)
+
+def alternantMatrix (m : Fin n → ℤ) : Matrix (Fin n) (Fin n) ℂ :=
+  fun i j => (α i : ℂ) ^ m j
+
+def alternant (m : Fin n → ℤ) : ℂ := (alternantMatrix α m).det
+
+def staircase (i : Fin n) : ℤ := (descentExponents i : ℤ)
+
+private theorem staircase_eq (i : Fin n) : staircase i = (n : ℤ) - 1 - i.val := by
+  have hi := i.isLt
+  simp only [staircase,descentExponents]
+  omega
+
+def centeredAlternant (m : Fin n → ℤ) : ℂ := alternant α (m+staircase)
+
+private theorem coeff_invariant (σ : Equiv.Perm (Fin n)) (r : ℕ) :
+    minusculeEulerCoefficient (α ∘ σ) r = minusculeEulerCoefficient α r := by
+  unfold minusculeEulerCoefficient
+  rw [eulerPolynomial_ofInducingValues,eulerPolynomial_ofInducingValues]
+  have hp : (∏ i, (1-Polynomial.C (α (σ i) : ℂ)*Polynomial.X)) =
+      ∏ i, (1-Polynomial.C (α i : ℂ)*Polynomial.X) :=
+    σ.prod_comp Finset.univ (fun i => 1 - Polynomial.C (α i : ℂ)*Polynomial.X)
+      (by intro i _; exact Finset.mem_univ i)
+  change (-1 : ℂ)^r * (∏ i, (1-Polynomial.C (α (σ i) : ℂ)*Polynomial.X)).coeff r =
+    (-1 : ℂ)^r * (∏ i, (1-Polynomial.C (α i : ℂ)*Polynomial.X)).coeff r
+  rw [hp]
+
+private theorem coeff_subset_after_perm (σ : Equiv.Perm (Fin n)) (r : ℕ) :
+    (∑ J : StripSet (n := n) r, ∏ i ∈ J.val, (α (σ i) : ℂ)) = minusculeEulerCoefficient α r := by
+  rw [← coeff_invariant α σ, minusculeEulerCoefficient_eq_sum]
+  exact (Finset.sum_subtype _ (by intro J; simp [Finset.mem_powersetCard])
+    (fun J => ∏ i ∈ J, (α (σ i) : ℂ))).symm
+
+private theorem product_add_step (σ : Equiv.Perm (Fin n)) (m : Fin n → ℤ)
+    (I : Finset (Fin n)) :
+    (∏ i, (α (σ i) : ℂ)^(m i + stepTuple I i)) =
+      (∏ i, (α (σ i) : ℂ)^m i) * ∏ i ∈ I, (α (σ i) : ℂ) := by
+  simp only [zpow_add₀ (α (σ _)).ne_zero,Finset.prod_mul_distrib]
+  congr 1
+  have h (i : Fin n) : (α (σ i) : ℂ)^stepTuple I i = if i∈I then (α (σ i) : ℂ) else 1 := by
+    by_cases hi : i ∈ I <;> simp [stepTuple,hi]
+  simp only [h,← Finset.prod_filter]
+  simp
+
+theorem alternant_pieri (m : Fin n → ℤ) (r : ℕ) :
+    minusculeEulerCoefficient α r * alternant α m =
+    ∑ J : StripSet (n := n) r, alternant α (m+stepTuple J.val) := by
+  classical
+  let E := minusculeEulerCoefficient α r
+  let c (σ : Equiv.Perm (Fin n)) : ℂ := ((Equiv.Perm.sign σ : ℤ) : ℂ)
+  let term (σ : Equiv.Perm (Fin n)) (x : Fin n → ℤ) : ℂ :=
+    c σ * ∏ i, (α (σ i) : ℂ)^x i
+  have hd (x : Fin n → ℤ) : alternant α x = ∑ σ : Equiv.Perm (Fin n), term σ x :=
+    Matrix.det_apply' _
+  change E * alternant α m = _
+  calc
+    _ = ∑ σ, E * term σ m := by rw [hd,Finset.mul_sum]
+    _ = ∑ σ, ∑ J : StripSet (n := n) r, term σ (m+stepTuple J.val) := by
+      apply Finset.sum_congr rfl
+      intro σ _
+      have hterm (J : StripSet (n := n) r) : term σ (m+stepTuple J.val) =
+          term σ m * (∏ i ∈ J.val, (α (σ i) : ℂ)) := by
+        unfold term
+        rw [mul_assoc]
+        exact congrArg (c σ * ·) (product_add_step α σ m J.val)
+      simp only [hterm]
+      rw [← Finset.mul_sum,coeff_subset_after_perm α σ r]
+      exact mul_comm _ _
+    _ = ∑ J : StripSet (n := n) r, ∑ σ, term σ (m+stepTuple J.val) := Finset.sum_comm
+    _ = _ := by simp only [hd]
+
+theorem centeredAlternant_pieri (m : Fin n → ℤ) (r : ℕ) :
+    minusculeEulerCoefficient α r * centeredAlternant α m =
+    ∑ J : StripSet (n := n) r, centeredAlternant α (m+stepTuple J.val) := by
+  unfold centeredAlternant
+  rw [alternant_pieri]
+  apply Finset.sum_congr rfl
+  intro J _
+  congr 1
+  abel
+
+theorem centeredAlternant_add_eq_zero_of_ascent (m : Fin n → ℤ) (hm : Antitone m)
+    (J : Finset (Fin n)) {i j : Fin n} (h : i.val+1=j.val)
+    (ha : (m+stepTuple J) i < (m+stepTuple J) j) :
+    centeredAlternant α (m+stepTuple J) = 0 := by
+  have hij : i < j := by change i.val < j.val; omega
+  have hm' := hm hij.le
+  have hs (x : Fin n) : 0 ≤ stepTuple J x ∧ stepTuple J x ≤ 1 := by
+    by_cases hx : x ∈ J <;> simp [stepTuple,hx]
+  change m i + stepTuple J i < m j + stepTuple J j at ha
+  have he : ((m + stepTuple J)+staircase (n := n)) i = ((m+stepTuple J)+staircase (n := n)) j := by
+    simp only [Pi.add_apply,staircase_eq]
+    have hi' := hs i
+    have hj' := hs j
+    omega
+  apply Matrix.det_zero_of_column_eq hij.ne
+  intro x
+  change (α x : ℂ)^(((m+stepTuple J)+staircase (n := n)) i) =
+    (α x : ℂ)^(((m+stepTuple J)+staircase (n := n)) j)
+  rw [he]
+
+end AlternantPart
+
+section SchurShapePart
+
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
+open scoped BigOperators
 
 open Arith Intertwining Whittaker.Genericity Matrix CasselmanAlgebra
 
@@ -169,5 +493,7 @@ theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductor
   rw [show F 0 = normalizedTorusValue v α ψ hψ.smoothGeneric 0 from
     congrArg (normalizedTorusValue v α ψ hψ.smoothGeneric) castShape_zero] at hh
   exact hh
+
+end SchurShapePart
 
 end Spherical

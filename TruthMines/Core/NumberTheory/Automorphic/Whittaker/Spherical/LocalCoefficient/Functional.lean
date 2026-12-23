@@ -9,7 +9,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Condu
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootIntegration
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RadialCalibration
+
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet
 
 /-! # The simple-root local functional equation
@@ -29,6 +29,9 @@ open Arith Intertwining
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
+local notation "InvN" => inversionUnipotent Fv
+local notation "InvInt" => inversionUnipotentIntegers v
+local notation "haarN" => inversionUnipotentHaar v
 
 section SimpleCell
 
@@ -115,7 +118,7 @@ end SimpleCell
 
 section LongestSplit
 
-open Matrix MeasureTheory MeasureTheory.Measure Topology
+open Matrix _root_.MeasureTheory _root_.MeasureTheory.Measure Topology
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
 open Whittaker.HaarIntegral Whittaker.Witness
@@ -124,7 +127,7 @@ variable (α : Fin n → ℂˣ)
 local notation "Gv" => FinitePlaceGL n v
 local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
 local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
+local notation "Nv" => InvN L
 local notation "w₀" => Gn.perm Fv L
 local notation "O" => Place.subring (Place.fin v)
 
@@ -145,42 +148,42 @@ theorem removeSimple_ascent {i j : Fin n} (h : IsSimpleRoot i j) :
   simpa only [Fin.rev_lt_rev] using h.lt
 
 def inversionChange {w w' : Equiv.Perm (Fin n)} (h : w = w') :
-    inversionUnipotent Fv w ≃ₜ inversionUnipotent Fv w' := by
+    InvN w ≃ₜ InvN w' := by
   subst w'
   exact Homeomorph.refl _
 
 private theorem inversionChange_val {w w' : Equiv.Perm (Fin n)} (h : w=w')
-    (x : inversionUnipotent Fv w) : (inversionChange v h x).val = x.val := by
+    (x : InvN w) : (inversionChange v h x).val = x.val := by
   subst w'
   rfl
 
 private theorem inversionChange_integral {w w' : Equiv.Perm (Fin n)} (h : w=w')
-    (x : inversionUnipotent Fv w) :
-    inversionChange v h x ∈ inversionUnipotentIntegers v w' ↔ x ∈ inversionUnipotentIntegers v w := by
+    (x : InvN w) :
+    inversionChange v h x ∈ InvInt w' ↔ x ∈ InvInt w := by
   subst w'
   rfl
 
 private theorem inversionChange_measurePreserving {w w' : Equiv.Perm (Fin n)} (h : w=w') :
-    MeasurePreserving (inversionChange v h) (inversionUnipotentHaar v w) (inversionUnipotentHaar v w') := by
+    MeasurePreserving (inversionChange v h) (haarN w) (haarN w') := by
   subst w'
   exact MeasurePreserving.id _
 
 def longSplit {i j : Fin n} (h : IsSimpleRoot i j) :
-    Fv × inversionUnipotent Fv (removeSimple i j) ≃ₜ Nv :=
+    Fv × InvN (removeSimple i j) ≃ₜ Nv :=
   (inversionSimpleSplitHomeomorph h (removeSimple i j) (removeSimple_ascent h)).trans
     (inversionChange v (removeSimple_mul i j))
 
 theorem longSplit_measurePreserving {i j : Fin n} (h : IsSimpleRoot i j) :
     MeasurePreserving (longSplit v h)
-      ((unitAdditiveHaar v).prod (inversionUnipotentHaar v (removeSimple i j)))
-      (inversionUnipotentHaar v L) :=
+      ((unitAdditiveHaar v).prod (haarN (removeSimple i j)))
+      (haarN L) :=
   (inversionChange_measurePreserving v (removeSimple_mul i j)).comp
     (inversionSimpleSplit_measurePreserving v h (removeSimple i j) (removeSimple_ascent h))
 
 theorem longSplit_integral_iff {i j : Fin n} (h : IsSimpleRoot i j)
-    (t : Fv) (z : inversionUnipotent Fv (removeSimple i j)) :
-    longSplit v h (t,z) ∈ inversionUnipotentIntegers v L ↔
-      t ∈ O ∧ z ∈ inversionUnipotentIntegers v (removeSimple i j) := by
+    (t : Fv) (z : InvN (removeSimple i j)) :
+    longSplit v h (t,z) ∈ InvInt L ↔
+      t ∈ O ∧ z ∈ InvInt (removeSimple i j) := by
   unfold longSplit
   change inversionChange v (removeSimple_mul i j)
     (inversionSimpleSplitHomeomorph h (removeSimple i j) (removeSimple_ascent h) (t,z)) ∈ _ ↔ _
@@ -188,11 +191,11 @@ theorem longSplit_integral_iff {i j : Fin n} (h : IsSimpleRoot i j)
   exact inversionSimpleSplitHomeomorph_integral_iff v h (removeSimple i j) (removeSimple_ascent h) t z
 
 def longSplitBase {i j : Fin n} (h : IsSimpleRoot i j)
-    (z : inversionUnipotent Fv (removeSimple i j)) : Gv :=
+    (z : InvN (removeSimple i j)) : Gv :=
   (inversionSimpleEmbedding h (removeSimple i j) (removeSimple_ascent h) z).val
 
 theorem longSplit_val {i j : Fin n} (h : IsSimpleRoot i j)
-    (t : Fv) (z : inversionUnipotent Fv (removeSimple i j)) :
+    (t : Fv) (z : InvN (removeSimple i j)) :
     (longSplit v h (t,z)).val = longSplitBase v h z * (upperUnipotentRoot h.lt t).val := by
   unfold longSplit
   change (inversionChange v (removeSimple_mul i j) _).val = _
@@ -201,7 +204,7 @@ theorem longSplit_val {i j : Fin n} (h : IsSimpleRoot i j)
 
 /-- Split off the final root from the common zero-coordinate representative. -/
 theorem longSplit_zero_mul_root {i j : Fin n} (h : IsSimpleRoot i j)
-    (t : Fv) (z : inversionUnipotent Fv (removeSimple i j)) :
+    (t : Fv) (z : InvN (removeSimple i j)) :
     longSplit v h (t,z) = longSplit v h (0,z) * upperUnipotentRoot h.lt t := by
   apply Subtype.ext
   change (longSplit v h (t,z)).val =
@@ -214,7 +217,7 @@ theorem longSplit_zero_mul_root {i j : Fin n} (h : IsSimpleRoot i j)
   rw [hz, mul_one]
 
 theorem longSplit_inv {i j : Fin n} (h : IsSimpleRoot i j)
-    (t : Fv) (z : inversionUnipotent Fv (removeSimple i j)) :
+    (t : Fv) (z : InvN (removeSimple i j)) :
     (longSplit v h (t,z)).val⁻¹ =
       (upperUnipotentRoot h.lt (-t)).val * (longSplitBase v h z)⁻¹ := by
   rw [longSplit_val,_root_.mul_inv_rev]
@@ -226,12 +229,12 @@ theorem longSplit_inv {i j : Fin n} (h : IsSimpleRoot i j)
 open scoped Classical in
 theorem simpleKernel_seed_longSplit {i j : Fin n} (h : IsSimpleRoot i j)
     (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : IsConductorZero v ψ) (t : Fv)
-    (z : inversionUnipotent Fv (removeSimple (Fin.rev j) (Fin.rev i))) (x : Fvˣ) :
+    (z : InvN (removeSimple (Fin.rev j) (Fin.rev i))) (x : Fvˣ) :
     fullSimpleKernel v α h (seedVector v α ψ hopen).val
       (w₀*(longSplit v (rev_simple_root h) (t,z)).val⁻¹) x =
       ((v.asIdeal.absNorm : ℂ)^v.ord x * ((α i : ℂ)/α j)^(-v.ord x)) *
         (if t-x.val⁻¹ ∈ O ∧
-          z ∈ inversionUnipotentIntegers v (removeSimple (Fin.rev j) (Fin.rev i))
+          z ∈ InvInt (removeSimple (Fin.rev j) (Fin.rev i))
          then (1 : ℂ) else 0) := by
   classical
   let hj := rev_simple_root h
@@ -251,13 +254,13 @@ theorem simpleKernel_seed_longSplit {i j : Fin n} (h : IsSimpleRoot i j)
     seedVector_value v α ψ hopen _
   rw [hseed]
   have hm : longSplit v hj (t-x.val⁻¹,z) ∈ seedNeighborhood v ψ ↔
-      t-x.val⁻¹ ∈ O ∧ z ∈ inversionUnipotentIntegers v (removeSimple (Fin.rev j) (Fin.rev i)) := by
+      t-x.val⁻¹ ∈ O ∧ z ∈ InvInt (removeSimple (Fin.rev j) (Fin.rev i)) := by
     refine ⟨fun hu => (longSplit_integral_iff v hj _ _).mp hu.1,?_⟩
     intro hu
     have hI := (longSplit_integral_iff v hj _ _).mpr hu
     exact ⟨hI,hψ.trivial_integral _ hI⟩
   by_cases hz : t-x.val⁻¹ ∈ O ∧
-      z ∈ inversionUnipotentIntegers v (removeSimple (Fin.rev j) (Fin.rev i))
+      z ∈ InvInt (removeSimple (Fin.rev j) (Fin.rev i))
   · rw [Set.indicator_of_mem (hm.mpr hz),ite_eq_left hz]
   · rw [Set.indicator_of_notMem (fun h => hz (hm.mp h)),ite_eq_right hz]
 
@@ -270,8 +273,8 @@ open Matrix
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Genericity
 
 local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
-local notation "Nint" => inversionUnipotentIntegers v L
+local notation "Nv" => InvN L
+local notation "Nint" => InvInt L
 local notation "O" => Place.subring (Place.fin v)
 local notation "π" => (v.uniformizer : Fv)
 
@@ -315,8 +318,8 @@ theorem upperUnipotentRoot_mem_level_iff {i j : Fin n} (h : IsSimpleRoot i j)
   rw [uniformizer_norm v,inv_pow,inv_mul_le_iff₀ (pow_pos v.step_pos _),mul_one]
 
 theorem longSplit_level_iff_of_integral_base {i j : Fin n} (h : IsSimpleRoot i j)
-    (t : Fv) (z : inversionUnipotent Fv (removeSimple i j))
-    (hz : z ∈ inversionUnipotentIntegers v (removeSimple i j)) (m : ℕ) :
+    (t : Fv) (z : InvN (removeSimple i j))
+    (hz : z ∈ InvInt (removeSimple i j)) (m : ℕ) :
     longSplit v h (t,z) ∈ unipotentLevel v m ↔ t ∈ rootCutoff v m := by
   let u₀ := longSplit v h (0,z)
   let e := upperUnipotentRoot h.lt t
@@ -337,15 +340,15 @@ end LongestCutoff
 
 section Functional
 
-open Matrix MeasureTheory MeasureTheory.Measure Topology Representation
+open Matrix _root_.MeasureTheory _root_.MeasureTheory.Measure Topology Representation
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
 open Whittaker.HaarIntegral Whittaker.Witness
 
 variable (α : Fin n → ℂˣ) {i j : Fin n}
 local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
-local notation "Nint" => inversionUnipotentIntegers v L
+local notation "Nv" => InvN L
+local notation "Nint" => InvInt L
 local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
 local notation "s" => Equiv.swap i j
 local notation "r" => ((α i : ℂ)/(α j : ℂ))
@@ -415,7 +418,7 @@ end Functional
 
 section SeedIntegral
 
-open Matrix MeasureTheory MeasureTheory.Measure Topology Filter
+open Matrix _root_.MeasureTheory _root_.MeasureTheory.Measure Topology Filter
 open scoped Classical
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Exhaustion
@@ -423,7 +426,7 @@ open Whittaker.Genericity Whittaker.Witness
 
 variable (α : Fin n → ℂˣ) {i j : Fin n}
 local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
+local notation "Nv" => InvN L
 local notation "O" => Place.subring (Place.fin v)
 local notation "w₀" => Gn.perm Fv L
 local notation "μ" => unitAdditiveHaar v
@@ -431,7 +434,7 @@ local notation "q" => (v.asIdeal.absNorm : ℂ)
 local notation "r" => ((α i : ℂ)/(α j : ℂ))
 
 def simpleRootToLongest {a b : Fin n} (h : IsSimpleRoot a b) : Multiplicative Fv →* Nv :=
-  (Subgroup.inclusion (show inversionUnipotent Fv (Equiv.swap a b * Spherical.removeSimple a b) ≤
+  (Subgroup.inclusion (show InvN (Equiv.swap a b * Spherical.removeSimple a b) ≤
       Nv by rw [Spherical.removeSimple_mul])).comp
     (inversionSimpleSection h _ (Spherical.removeSimple_ascent h))
 
@@ -445,14 +448,14 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     (∫ u in ((unipotentLevel v m : OpenSubgroup Nv) : Set Nv),
       (ψ u : ℂ) *
         (fullSimpleIntertwiningMap v α h hr (seedVector v α ψ hopen).val).val.val
-          (w₀*u.val⁻¹) ∂inversionUnipotentHaar v L) =
+          (w₀*u.val⁻¹) ∂haarN L) =
       ∫ x, simpleRawWeight v r x *
         (rootCutoff v m : Set Fv).indicator (charVal v (lowerRootCharacter v ψ h)) x⁻¹ ∂μ := by
   let h' := rev_simple_root h
   let w := Spherical.removeSimple (Fin.rev j) (Fin.rev i)
-  let Z := inversionUnipotent Fv w
-  let OOld : Set Z := inversionUnipotentIntegers v w
-  let ν := inversionUnipotentHaar v w
+  let Z := InvN w
+  let OOld : Set Z := InvInt w
+  let ν := haarN w
   let e := Spherical.longSplit v h'
   let χ := lowerRootCharacter v ψ h
   let R := simpleRawWeight v r
@@ -505,7 +508,7 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
       have hchar : (ψ (e (t,z)) : ℂ) = charVal v χ t := by
         have hmul : e (t,z) = e (0,z) * upperUnipotentRoot h'.lt t :=
           Spherical.longSplit_zero_mul_root v h' t z
-        have hI : e (0,z) ∈ inversionUnipotentIntegers v L :=
+        have hI : e (0,z) ∈ InvInt L :=
           (Spherical.longSplit_integral_iff v h' 0 z).mpr ⟨(Place.fin v).subring.zero_mem,hz⟩
         rw [hmul,map_mul,hψ.trivial_integral _ hI,one_mul]
         rfl
@@ -522,16 +525,16 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     have hzmeas : MeasurableSet OOld := (inversionUnipotentIntegers_isOpen v w).measurableSet
     change (∫ z, OOld.indicator (fun _ => (1 : ℂ)) z ∂ν) = _
     rw [integral_indicator_const (1 : ℂ) hzmeas]
-    change ((inversionUnipotentHaar v w)
-      (inversionUnipotentIntegers v w : Set Z)).toReal • (1 : ℂ) = 1
-    have hmass : (inversionUnipotentHaar v w)
-      (inversionUnipotentIntegers v w : Set Z) = 1 := inversionUnipotentHaar_integers v w
+    change ((haarN w)
+      (InvInt w : Set Z)).toReal • (1 : ℂ) = 1
+    have hmass : (haarN w)
+      (InvInt w : Set Z) = 1 := inversionUnipotentHaar_integers v w
     exact congrArg (fun l : ENNReal => l.toReal • (1 : ℂ)) hmass |>.trans (by simp)
-  have heμ : MeasurePreserving e (Measure.prod μ ν) (inversionUnipotentHaar v L) :=
+  have heμ : MeasurePreserving e (Measure.prod μ ν) (haarN L) :=
     Spherical.longSplit_measurePreserving v h'
-  change (∫ u in J, (ψ u : ℂ)*M.val.val (w₀*u.val⁻¹) ∂inversionUnipotentHaar v L) = _
+  change (∫ u in J, (ψ u : ℂ)*M.val.val (w₀*u.val⁻¹) ∂haarN L) = _
   rw [← integral_indicator hJ]
-  change (∫ u, H u ∂inversionUnipotentHaar v L) = _
+  change (∫ u, H u ∂haarN L) = _
   calc
     _ = ∫ p, H (e p) ∂Measure.prod μ ν :=
       (heμ.integral_comp e.toMeasurableEquiv.measurableEmbedding H).symm
@@ -548,7 +551,7 @@ end SeedIntegral
 
 section Exact
 
-open Matrix Set Topology Filter MeasureTheory Representation
+open Matrix Set Topology Filter _root_.MeasureTheory Representation
 open scoped Classical
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
@@ -556,7 +559,7 @@ open Whittaker.Witness
 
 variable (α : Fin n → ℂˣ) {i j : Fin n}
 local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
+local notation "Nv" => InvN L
 local notation "q" => (v.asIdeal.absNorm : ℂ)
 local notation "r" => ((α i : ℂ)/(α j : ℂ))
 local notation "s" => Equiv.swap i j
