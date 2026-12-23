@@ -5,8 +5,8 @@
 This directory covers part of Target 1 (*Percolation & correlation inequalities*) of the approved
 `lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the
 namespace `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase
-transition for Bernoulli bond percolation, planar duality on `ℤ²`, and the bounds
-`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`.
+transition for Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, planar
+duality on `ℤ²`, and the bounds `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`.
@@ -14,12 +14,17 @@ which each edge of `G` is open independently with probability `p`.
 ## Modules
 
 - [`BernoulliEvents.lean`](BernoulliEvents.lean): events of a Bernoulli random set depending on
-  finitely many coordinates, independence over disjoint coordinate sets, probabilities as
-  polynomials in `p`, **Russo's formula** for `0 < p < 1` (`russo_formula`), and monotonicity in `p`
-  of the probability of an increasing event. Locality is Mathlib's `DependsOn`, applied to the
+  finitely many coordinates, independence over disjoint coordinate sets, traces along injective maps
+  and complements of the law, probabilities as polynomials in `p`, **Russo's formula** for
+  `0 < p < 1` (`russo_formula`), and monotonicity in `p` of the probability of an increasing event.
+  Locality is Mathlib's `DependsOn`, applied to the
   event as a predicate on coordinates (`coordEvent`); `dependsOnCoords_iff_dependsOn` identifies it
   with `DependsOnCoords` of
   [`Combinatorics/LovaszLocalLemma.lean`](../../Combinatorics/LovaszLocalLemma.lean).
+- [`CorrelationInequalities.lean`](CorrelationInequalities.lean): the **Harris–FKG inequality**
+  (`harris_fkg`), the disjoint occurrence `A □ B` (`disjointOccurrence`), the **van den Berg–Kesten
+  inequality** (`bk_inequality`), and the approximation of increasing events by increasing local
+  events.
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.
@@ -29,6 +34,8 @@ which each edge of `G` is open independently with probability `p`.
   `f' ≥ (1 - f) / (p (1 - p))` and its integration.
 - [`Percolation/Sharpness.lean`](Percolation/Sharpness.lean): the theorem on connected, locally
   finite, vertex-transitive graphs.
+- [`Percolation/BasePoint.lean`](Percolation/BasePoint.lean): on a connected, locally finite graph,
+  the critical probability does not depend on the vertex.
 - [`Percolation/Lattice.lean`](Percolation/Lattice.lean): the nearest-neighbour graph on `ℤ^d` and
   the theorem in its classical form.
 - [`Percolation/PlanarDuality.lean`](Percolation/PlanarDuality.lean): the dual configuration on
@@ -51,6 +58,19 @@ For a connected, locally finite, vertex-transitive graph `G` and a vertex `o`:
 `integerLattice_sharpness` states items 1 and 2 for `ℤ^d`, with the distance measured by the
 largest coordinate. Item 2 is vacuous when `p_c = 1`, as for `d = 1`.
 
+## Correlation inequalities
+
+Let `P = setBer(u, p)` be the law of a random subset of `u` in any index type.
+
+1. `P(A) P(B) ≤ P(A ∩ B)` for all measurable increasing events `A` and `B` (`harris_fkg`). The
+   events may depend on infinitely many coordinates.
+2. `P(A □ B) ≤ P(A) P(B)` for all increasing events `A` and `B`, if the index type is countable
+   (`bk_inequality`). Here `A □ B` is the event that there are disjoint finite sets `K` and `L` of
+   coordinates such that the values of the configuration on `K` force `A` and those on `L` force
+   `B`.
+3. On a connected, locally finite graph, `p ^ dist(x, y) θ_x(p) ≤ θ_y(p)` (`pow_dist_mul_theta_le`),
+   so `p_c` does not depend on the vertex (`criticalProbability_eq_of_connected`).
+
 ## The phase transition on `ℤ^d`
 
 1. The rectangle `[0, n + 1] × [0, n]` of `ℤ²` is crossed by an open path from left to right with
@@ -64,8 +84,11 @@ lower bound (Harris) is not proved here.
 ## Related formalizations
 
 The Lean 4 repository [`zijie123123/Sharpness`](https://github.com/zijie123123/Sharpness)
-(Apache-2.0) proves sharpness on `ℤ^d` for `d ≥ 2` in a finite-volume model. No code is taken from
-it.
+(Apache-2.0) proves sharpness on `ℤ^d` for `d ≥ 2` in a finite-volume model. According to its README,
+[`nitromannitol/Lattice-Probability`](https://github.com/nitromannitol/Lattice-Probability)
+(Apache-2.0) covers sharpness, Russo's formula, the Harris–FKG and BK inequalities and Kesten's
+theorem. [`tomhutchcroft/perclib`](https://github.com/tomhutchcroft/perclib) (Apache-2.0) contains the
+BK inequality on countable index sets and results on `p_c(ℤ²)`. No code is taken from them.
 
 ## References
 
@@ -85,5 +108,11 @@ it.
   288 (1986) 1308–1311.
 - M. Aizenman, D. J. Barsky, *Sharpness of the phase transition in percolation models*, Comm. Math.
   Phys. 108 (1987) 489–526.
+- T. E. Harris, *A lower bound for the critical probability in a certain percolation process*, Proc.
+  Cambridge Philos. Soc. 56 (1960) 13–20.
+- C. M. Fortuin, P. W. Kasteleyn, J. Ginibre, *Correlation inequalities on some partially ordered
+  sets*, Comm. Math. Phys. 22 (1971) 89–103.
+- J. van den Berg, H. Kesten, *Inequalities with applications to percolation and reliability*, J.
+  Appl. Probab. 22 (1985) 556–569.
 - L. Russo, *On the critical percolation probabilities*, Z. Wahrsch. Verw. Gebiete 56 (1981)
   229–237.
