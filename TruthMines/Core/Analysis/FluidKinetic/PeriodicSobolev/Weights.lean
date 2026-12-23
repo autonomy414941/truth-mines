@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.TorusSpectralDual
 
 import Mathlib.Analysis.PSeries
+import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Summable
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -361,32 +362,10 @@ private theorem summable_prod_one_dim_weight (d : ℕ) {p : ℝ} (hp : 1 < p) :
   let w : ℤ → ℝ := fun n => (1 + (2 * Real.pi * (n : ℝ)) ^ 2) ^ (-p / 2)
   have hw_nn : ∀ n, 0 ≤ w n := fun n => by dsimp only [w]; positivity
   have hw_sum : Summable w := summable_one_dim_weight hp
-  refine summable_of_sum_le (c := (∑' n : ℤ, w n) ^ d)
-    (fun k => Finset.prod_nonneg fun i _ => hw_nn (k i)) fun S => ?_
-  let T : Finset ℤ := S.biUnion fun k => Finset.univ.image k
-  have hsub : S ⊆ Fintype.piFinset fun _ : Fin d => T := by
-    intro k hk
-    rw [Fintype.mem_piFinset]
-    intro i
-    exact Finset.mem_biUnion.mpr ⟨k, hk, Finset.mem_image_of_mem k (Finset.mem_univ i)⟩
-  calc ∑ k ∈ S, ∏ i : Fin d, w (k i)
-      ≤ ∑ k ∈ Fintype.piFinset (fun _ : Fin d => T), ∏ i : Fin d, w (k i) :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ =>
-          Finset.prod_nonneg fun i _ => hw_nn (k i)
-    _ = ∑ x : Fin d → T, ∏ i : Fin d, w (x i).1 := by
-        symm
-        refine Finset.sum_bij (fun (x : Fin d → T) _ i => (x i).1)
-          (fun x _ => Fintype.mem_piFinset.mpr fun i => (x i).2)
-          (fun x _ y _ hxy => funext fun i => Subtype.ext (congr_fun hxy i))
-          (fun k hk => ⟨fun i => ⟨k i, Fintype.mem_piFinset.mp hk i⟩, Finset.mem_univ _, rfl⟩)
-          (fun _ _ => rfl)
-    _ = ∏ _i : Fin d, ∑ n : T, w n.1 := (Fintype.prod_sum (fun (_ : Fin d) (n : T) => w n.1)).symm
-    _ = ∏ _i : Fin d, ∑ n ∈ T, w n :=
-        Finset.prod_congr rfl fun _ _ => Finset.sum_coe_sort T w
-    _ = (∑ n ∈ T, w n) ^ d := by simp
-    _ ≤ (∑' n : ℤ, w n) ^ d :=
-        pow_le_pow_left₀ (Finset.sum_nonneg fun n _ => hw_nn n)
-          (hw_sum.sum_le_tsum T fun n _ => hw_nn n) d
+  exact summable_of_sum_le (c := ∏ _i : Fin d, ∑' n : ℤ, w n)
+    (fun k => Finset.prod_nonneg fun i _ => hw_nn (k i))
+    (TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.sum_pi_le
+      (fun _ : Fin d => w) (fun _ n => hw_nn n) (fun _ => hw_sum) Function.injective_id)
 
 /-- **Lattice Summability Theorem**: for every `d : ℕ` and `s : ℝ` with `(d : ℝ) < 2 * s`,
 the series `∑' k : Fin d → ℤ, (1 + ‖2π k‖²) ^ (-s)` converges. -/

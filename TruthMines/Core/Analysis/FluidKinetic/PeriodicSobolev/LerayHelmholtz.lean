@@ -277,22 +277,8 @@ theorem coeff_divCLM (s : ℝ) (u : PeriodicSobolevVec d (s + 1)) (k : Fin d →
 
 /-- Spectral gradient `grad : H^{s+1}(𝕋^d) →L[ℂ] H^s(𝕋^d)^d`. -/
 def gradCLM (d : ℕ) (s : ℝ) : PeriodicSobolev d (s + 1) →L[ℂ] PeriodicSobolevVec d s :=
-  LinearMap.mkContinuous
-    { toFun := fun q => WithLp.toLp 2 fun i : Fin d => partialDerivCLM i s q
-      map_add' := fun p q => by
-        apply PiLp.ext; intro i; simp
-      map_smul' := fun c q => by
-        apply PiLp.ext; intro i; simp }
-    (√(d : ℝ))
-    (fun q => by
-      have hsq : ‖WithLp.toLp 2 (fun i : Fin d => partialDerivCLM i s q)‖ ^ 2 ≤ (√(d : ℝ) * ‖q‖) ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
-        calc ∑ i : Fin d, ‖partialDerivCLM i s q‖ ^ 2
-            ≤ ∑ _i : Fin d, ‖q‖ ^ 2 := Finset.sum_le_sum fun i _ =>
-                pow_le_pow_left₀ (norm_nonneg _) (norm_partialDerivCLM_le i s q) 2
-          _ = (d : ℝ) * ‖q‖ ^ 2 := by simp
-      exact (sq_le_sq₀ (norm_nonneg _)
-        (mul_nonneg (Real.sqrt_nonneg d) (norm_nonneg q))).mp hsq)
+  (PiLp.continuousLinearEquiv 2 ℂ (fun _ : Fin d => PeriodicSobolev d s)).symm.toContinuousLinearMap.comp
+    (ContinuousLinearMap.pi fun i : Fin d => partialDerivCLM i s)
 
 @[simp]
 theorem gradCLM_apply (s : ℝ) (q : PeriodicSobolev d (s + 1)) (i : Fin d) :
