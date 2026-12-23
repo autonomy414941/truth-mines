@@ -61,10 +61,10 @@ theorem latticeShift_apply (v x : ι → ℤ) : latticeShift v x = x + v := rfl
 private theorem abs_unit_mul (s : ℤˣ) (a : ℤ) : |(s : ℤ) * a| = |a| := by
   rcases Int.units_eq_one_or s with rfl | rfl <;> simp
 
-/-- The symmetry of the lattice which permutes the coordinates and multiplies them by a sign. -/
-def latticeSignedPerm (s : ℤˣ) (e : Equiv.Perm ι) : integerLattice ι ≃g integerLattice ι where
-  toFun x i := s * x (e i)
-  invFun x i := s * x (e.symm i)
+/-- The symmetry of the lattice which permutes the coordinates and multiplies them by signs. -/
+def latticeSignedPerm (s : ι → ℤˣ) (e : Equiv.Perm ι) : integerLattice ι ≃g integerLattice ι where
+  toFun x i := s i * x (e i)
+  invFun x i := s (e.symm i) * x (e.symm i)
   left_inv x := by ext i; simp [← mul_assoc, ← Units.val_mul, Int.units_mul_self]
   right_inv x := by ext i; simp [← mul_assoc, ← Units.val_mul, Int.units_mul_self]
   map_rel_iff' := by
@@ -73,8 +73,8 @@ def latticeSignedPerm (s : ℤˣ) (e : Equiv.Perm ι) : integerLattice ι ≃g i
     rw [Equiv.sum_comp e fun i ↦ |a i - b i|]
 
 @[simp]
-theorem latticeSignedPerm_apply (s : ℤˣ) (e : Equiv.Perm ι) (x : ι → ℤ) (i : ι) :
-    latticeSignedPerm s e x i = s * x (e i) := rfl
+theorem latticeSignedPerm_apply (s : ι → ℤˣ) (e : Equiv.Perm ι) (x : ι → ℤ) (i : ι) :
+    latticeSignedPerm s e x i = s i * x (e i) := rfl
 
 /-- Translations act transitively on the lattice. -/
 theorem integerLattice_transitive (x y : ι → ℤ) :
