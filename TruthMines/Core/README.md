@@ -200,6 +200,7 @@ connect ordered Schwartz tests to the existing Wilson boundary and future observ
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
 | [OperatorTheory/CoupledBlocks/Step.lean](OperatorTheory/CoupledBlocks/Step.lean) | Apache-2.0 | Coupled-block inductive steps (2-root and 3-root DFT splitting in $I_1^{(3)}$) |
 | [OperatorTheory/CoupledBlocks/Tower.lean](OperatorTheory/CoupledBlocks/Tower.lean) | Apache-2.0 | Coupled-block towers, Hilbert embeddings into $\ell^2$, SOT limit operators, and $(T^2, T^3)$-transitivity (`Tower.no_invariant_subspace_of_sq_and_cube`) |
+| [OperatorTheory/OperatorAlgebras/](OperatorTheory/OperatorAlgebras/README.md) | MIT | Von Neumann bicommutant theorem on Mathlib's `VonNeumannAlgebra` in the strong and weak operator topologies; discrete group von Neumann algebras $L(\Gamma)$ on $\ell^2(\Gamma)$ with the commutation theorem $L(\Gamma)' = R(\Gamma)$, the canonical faithful trace, and the infinite-conjugacy-class factor criterion |
 | [OperatorTheory/OsterwalderSchrader/](OperatorTheory/OsterwalderSchrader/README.md) | MIT | Osterwalder–Schrader Hilbert completion, bounded-orbit contractivity, reflection-positive transfer quantization and semigroups, Koopman `L²(μ)` pullback, compact positive operator eigenbases, cyclic spectral reconstruction, and vacuum spectral gap / exponential temporal clustering equivalence |
 
 ### Verification and Pure-Kernel Certificate Engines
